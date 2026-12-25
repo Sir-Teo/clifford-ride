@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ride 祈福新村</title>
+<meta name="claude:search" content="A 3D bike ride through 祈福新村 (Clifford Estates) in Panyu, Guangzhou. Fly over the estate, click any street to land on a bike, then pedal past the main gate, Clifford School, Clifford Hospital, terraces, towers and the lake in first person. A browser riding game and explorable neighbourhood map with day, sunset and night light.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff;--pane:rgba(20,30,28,.72);--hot:#ff6a3d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#a9c3cf;color:var(--ink);font:16px/1.45 Outfit,"Noto Sans SC","PingFang SC",sans-serif;overscroll-behavior:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:var(--pane);touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#7fb0c8,#dfe6d6 62%,#8fa56c 62.2%,#6f8a52);text-align:center;padding:20px;transition:opacity .7s;z-index:9}#load[style*=opacity]{pointer-events:none}
+#load h1{margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05;font-weight:700;color:#16302b}
+#load p{margin:0;color:#16302b;font-size:18px}
+#bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#c8401a}
+#head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
+#head h2{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:700}
+#head p{margin:6px 0 0;font-size:16px}
+#pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#pins button{position:absolute;left:0;top:0;padding:5px 11px;border-radius:15px;pointer-events:auto;font-size:14px;line-height:1.25;white-space:nowrap;text-align:center}
+#pins button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;background:rgba(255,255,255,.85)}
+#pins button:hover{background:var(--hot)}
+#pins small{display:block;font-size:13px;opacity:.85}
+#hud{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+#mini{width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.55);flex:none}
+#street{font-size:22px;font-weight:700;line-height:1.2}#zone{font-size:15px}
+#tools{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:8px}
+#tools button{min-width:46px;height:46px;padding:0 13px;border-radius:23px;font-size:15px}
+#tools button:hover,#tools button[aria-pressed=true]{background:var(--hot)}
+#tip{position:fixed;left:50%;top:15%;transform:translateX(-50%);padding:11px 18px;border-radius:14px;background:var(--pane);text-align:center;transition:opacity .6s;pointer-events:none;width:max-content;max-width:88vw}
+#stick{position:fixed;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid rgba(255,255,255,.6);pointer-events:none}
+#stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.7)}
+#pause{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,22,22,.5);padding:16px;z-index:5}
+#pause>div{background:#17302b;border-radius:20px;padding:26px;width:min(460px,100%);max-height:92vh;overflow:auto}
+#pause h2{margin:0 0 12px;font-size:32px;line-height:1.05}
+#pause dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 16px}#pause dt{font-weight:600}#pause dd{margin:0}
+#pause p{font-size:14px;margin:0 0 16px;color:#d5e2dc}#pause a{color:#ffb79c}
+#pause .row{display:flex;gap:10px;flex-wrap:wrap}#pause .row button{padding:0 20px;height:46px;border-radius:23px;background:#2c5048}#pause .row #resume{background:#c8401a}
+#find{position:fixed;right:22px;bottom:26px;width:min(340px,calc(100vw - 44px));padding:14px 18px 15px 70px;border-radius:14px;background:var(--pane);opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none}#find.on{opacity:1;transform:none}
+#find::before{content:'福';position:absolute;left:15px;top:16px;width:40px;height:40px;border-radius:7px;background:#b8281c;color:#fff3e4;font-size:27px;font-weight:700;line-height:39px;text-align:center;transform:rotate(-4deg)}#fT{font-weight:700;font-size:19px;line-height:1.2}#fD{font-size:15px;line-height:1.4;margin-top:3px}#fN{font-size:13px;margin-top:5px;color:#c8d6cf}
+#book{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,18,16,.55);z-index:6}#book[hidden]{display:none}#book>div{background:#17302b;border-radius:20px;padding:26px;width:min(560px,100%);max-height:88vh;overflow:auto}#book h2{margin:0;font-size:32px}#book h3{margin:18px 0 6px;font-size:17px}#book ul{margin:0;padding:0;list-style:none}#book li{padding:5px 0;font-size:15px;line-height:1.4;color:#d5e2dc}#book li b{color:#fff}#book p{margin:4px 0 0;color:#d5e2dc}#kC{margin-top:18px;padding:0 22px;height:46px;border-radius:23px;background:#c8401a}
+@media(max-width:620px){#find{bottom:auto;top:23%;right:22px}#tip{top:44%}#mini{width:92px;height:92px}#street{font-size:18px}#tools{flex-wrap:wrap;justify-content:flex-end;max-width:210px}#pins small{display:none}#head{max-width:46vw}#head p{font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
+<div id="pins"></div>
+<div id="head" hidden><h2>祈福新村</h2><p id="sub"></p></div>
+<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div></div></div>
+<div id="tools" hidden>
+<button id="bMap"></button><button id="bCruise" aria-pressed="false"></button><button id="bTime"></button><button id="bBell"></button><button id="bLang"></button><button id="bBook"></button><button id="bPause"></button></div>
+<div id="find" role="status"><div id="fT"></div><div id="fD"></div><div id="fN"></div></div>
+<div id="book" role="dialog" aria-modal="true" aria-labelledby="kT" hidden><div><h2 id="kT"></h2><p id="kS"></p><div id="kL"></div><button id="kC"></button></div></div>
+<div id="tip" style="opacity:0" role="status"></div>
+<div id="stick" hidden><i></i></div>
+<div id="pause" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><div><h2 id="pT"></h2><dl id="keys"></dl><p id="about"></p>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Elevation: Terrain Tiles (Mapzen, SRTM). Surface textures and sky photographs: <a href="https://polyhaven.com">Poly Haven</a> (CC0). Cars: "Generic passenger car pack" by comrade1280 (<a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">source</a>), eight cars, repainted, given new plates and simplified. Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (<a href="https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b">source</a>), simplified, one emblem removed. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. People: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, © 2020 Microsoft, MIT licence (models/ROCKETBOX-LICENSE.txt), simplified. 3D: three.js. An independent hobby project, not run by Clifford Estates or the places shown.</p>
+<div class="row"><button id="resume"></button><button id="sound"></button></div></div></div>
+<div id="load"><h1>祈福新村</h1><p id="loadT">Opening the estate</p><div id="bar"><i></i></div></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+// Detailed cars, scooters and people. Shapes come from openly licensed models (see README), packed as base64 inside json.
+import * as T from './lib/three.module.min.js';
+import {carLight} from './models.js';
+import {plateSheet} from './fittings.js';
+const tl=new T.TextureLoader(),pic=(f,srgb=true)=>{const t=tl.load('./models/'+f);if(srgb)t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t};
+async function pack(f){const r=await fetch('./models/'+f+'.json');if(!r.ok)throw Error(f+' '+r.status);const j=await r.json(),s=atob(j.data),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return{h:j.head,b:b.buffer}}
+// one geometry for each level of detail; they share the same corners
+function geos({b},g){const q=new Uint16Array(b,g.p[0],g.p[1]),n8=new Int8Array(b,g.nn[0],g.nn[1]),p=new Float32Array(g.n*3),k=new Float32Array(g.n);for(let i=0;i<g.n;i++){k[i]=n8[i*4+3];for(let j=0;j<3;j++)p[i*3+j]=g.mn[j]+q[i*4+j]/65535*g.s[j]}
+  const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(n8,4,true),uv:new T.BufferAttribute(new Uint16Array(b,g.u[0],g.u[1]),2,true),kind:new T.BufferAttribute(k,1)};
+  return g.lod.map(([o,l])=>{const e=new T.BufferGeometry();for(const n in A)e.setAttribute(n,A[n]);e.setIndex(new T.BufferAttribute(g.n<65536?new Uint16Array(b,o,l):new Uint32Array(b,o,l),1));return e})}
+// kinds: 0 body, 1 glass, 2 lamps, 3 wheels, 4 plates. the alpha of the picture says how much of the paint colour a spot takes
+let SHEET;
+function carPaint(map,moving){SHEET||=plateSheet();const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
+  m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK,vFr;flat varying float vNo;uniform float carL;uniform sampler2D sheet;').replace('#include <color_fragment>',`float pt=vK<.5?clamp(sampledDiffuseColor.a*2.-1.,0.,1.):0.;bool gl=vK>.5&&vK<1.5,lp=vK>1.5&&vK<2.5;
+#ifdef USE_COLOR
+diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
+#endif
+if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
+if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
+     .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
+  m.customProgramCacheKey=()=>'car'+!!moving;return m}
+export async function loadCars(){const a=await pack('cars'),b=await pack('scooter'),t=pic('cars.webp'),u=pic('scooter.webp');
+  const sc=new T.MeshStandardMaterial({map:u,roughness:.38,metalness:.1});
+  // this scooter was built facing backwards: turn it to face +z like everything else
+  const g=b.h.cars[0].geo,scoot=geos(b,g);for(const n of['position','normal']){const A=scoot[0].attributes[n];for(let i=0;i<A.count;i++){A.setX(i,-A.getX(i));A.setZ(i,-A.getZ(i))}}
+  return{cars:a.h.cars.map(c=>geos(a,c.geo)),still:carPaint(t,false),moving:carPaint(t,true),scoot,scootM:sc}}
+// ---------- people: bone matrices for every frame sit in a small picture that the graphics card reads
+const HEAD=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones;vec4 R0,R1,R2;
+void bone(){R0=R1=R2=vec4(0.);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;for(int f=0;f<2;f++){float k=w*(f==0?1.-iF.z:iF.z);int y=int((f==0?iF.x:iF.y)+.5);R0+=k*texelFetch(bones,ivec2(b,y),0);R1+=k*texelFetch(bones,ivec2(b+1,y),0);R2+=k*texelFetch(bones,ivec2(b+2,y),0);}}}
+vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
+`;
+export async function loadPeople(S,few,cap=24){const a=await pack('people'),h=a.h,who=few?h.who.filter((_,i)=>[0,2,5,7,9,12].includes(i)):h.who;
+  return{clips:h.clips,dur:h.dur,who:who.map(w=>{const j=new T.BufferAttribute(new Uint8Array(a.b,...w.j),4),ww=new T.BufferAttribute(new Uint8Array(a.b,...w.w),4,true),tx=new T.DataTexture(new Uint16Array(a.b,...w.anim),h.bones*3,h.frames,T.RGBAFormat,T.HalfFloatType);tx.needsUpdate=true;
+    const m=new T.MeshStandardMaterial({map:pic(w.name+'.webp'),normalMap:pic(w.name+'_n.jpg',false),roughness:.8,envMapIntensity:.8,side:T.DoubleSide,alphaTest:.42}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
+    m.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','bone();vec3 objectNormal=vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal));').replace('#include <begin_vertex>','vec3 transformed=bp(position);')};m.customProgramCacheKey=()=>'folk';
+    d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
+    const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.count=0;S.add(e);return{m:e,iF}});
+    return{f:w.f,kid:/child/.test(w.name),step:w.step,lod}})}}

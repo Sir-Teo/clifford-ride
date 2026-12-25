@@ -1,0 +1,62 @@
+# Ride 祈福新村
+
+A 3D bike ride through Clifford Estates, Panyu. No build step.
+
+Run it: `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
+To host it, upload the folder as it is (`tools/` is not needed).
+
+- `index.html`, `app.js`: page, controls, riding, traffic, lighting
+- `world.js`: ground, streets, buildings, water. `models.js`: trees, cars, buses, grass, the bike
+- `life.js`: people on foot, electric scooters
+- `assets.js`, `models/`: loads the detailed cars, scooters and people
+- `finds.js`: things to find: made-up street scenes, moments, real places, and every named street with its measurements. Progress stays in the browser
+- `fittings.js`: window surrounds, security grilles, air conditioners, number plates (made-up numbers)
+- `landmarks.js`: main gate, schools, hospital, hotel, Clifford Wonderland, metro exits, lake, front yards, crossings, benches
+- `post.js`: camera look: soft shading in corners, haze, glow, film colour
+- `tex/`: photographed surfaces and skies from Poly Haven (CC0). Skies: Sunflowers (morning), Wasteland Clouds (sunset)
+- `data/world.json`: the map, made by `tools/prep.py osm.json dem_dir out.json`
+- `tools/places.py`: the lake, both schools and the real widths of estate roads, traced off aerial pictures
+- `tools/layout.py`: houses, schools and sports grounds missing from the map, and corrections to it
+
+## Models by other people
+
+- Cars: "Generic passenger car pack" by comrade1280, CC BY 4.0, https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5 .
+  Changed: eight of the cars used, turned and scaled, repainted, plates added, simplified versions made.
+- Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (jake.martinez), CC BY 4.0, https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b .
+  Changed: scaled, simplified, one emblem removed.
+- People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Changed: simplified, textures resized and merged, movements baked.
+
+## What is real
+
+- From OpenStreetMap: streets, names, lakes, most building outlines, some heights.
+- By eye from aerial pictures, good to a few metres: terraces in Zones A, B, C, E and 湖景居, villas, 海晴居 and 山泉居 blocks,
+  祈福新村学校, tracks, courts, pools. Clifford Lake's shore, islands and woods, the outlines and courtyards of both schools,
+  road widths, the roundabout, the avenue's palms and parking rows. Outlines in 青怡居, 康怡居, 绿怡居, the school and the hospital are moved 3 to 7 m to match.
+- After photographs of each zone (looked at on a property site, not copied): white walls, arches in zones A to E, bowed
+  balconies and green glass in the later zones, garden walls with hedges, pale concrete lanes, building years.
+- Towers after photographs: green bay windows stacked up the corners, bowed balconies, peach or stone lower floors, an open
+  frame on the roof. Floors come from sales records (天湖居 17, 迎风阁 18 and 31, 倚云居 31, 倚湖湾 30). Which wall has which
+  window, and the towers' exact outlines, are not surveyed.
+- 青怡居 (5 floors), 康怡居 and 蝶舞轩 (6) follow sales records. 蝶舞轩's corner bays, tiled eaves, gables and wall butterflies follow photographs.
+- Zones A to E have three window layouts and the later low zones two. Mosaic, steel double gates and dark glass follow photographs; which row
+  gets which layout is made up. Phones keep one layout per zone to save memory. Zone cards quote build years and home counts from fang.com.
+- Stair towers, rooms built out over the gardens and roof edge heights on the low houses are made up. The pilasters follow a photograph of 绿怡居.
+- Small white wall tiles follow photos of 祈福新村C区; which other houses have them is a guess. They are drawn in the shader (`MOSAIC` in world.js).
+- Shop row on 福怡路: names come from map listings and a 2013 residents' guide that put them at or near 钟福广场, 祈福名都 or 福怡路. Only 包道 has coordinates that match its building; which unit each shop has, and three generic shops, are made up.
+- Shopfronts: awnings, hanging signs, fruit crates and the two standing signs on 福怡路 are made up. The inside is drawn behind the glass in the shader (`shopRoom` in world.js).
+- Neighbours at the garden gates (`GATES` in landmarks.js) are made up.
+- Garden fences, gates, house numbers, couplets, letterboxes, canopies, washing and parasols are made up; numbers count along each row.
+- Garden zones: the channel, lagoon and wave court of 海晴居, the pool of 康怡居 and the basins of 蝶舞轩 have outlines from
+  aerial pictures. The shell sign, picket fence, butterflies and stone screens follow photographs; where exactly they stand is a guess.
+- After photographs: main gate, Clifford School gate, hospital, hotel, traffic centre, metro exits, 312 bus, lake pier.
+- 祈福名都, 缤纷汇 and 名望天下 towers have dark window bands and white floors, after photographs of 祈福名都.
+- Owners' changes (paint, tiled ground floors, awnings, glazed balconies, roof sheds, pergolas, solar heaters) are the kinds of
+  thing seen in photographs or common in the region; which house has which is made up.
+- Shopfront names round 祈福缤纷世界 are tenants named in a 2017 trade listing and in restaurant pages; some may have closed, and which
+  unit each has is made up. Shop names elsewhere are plain trade words (fruit, pharmacy, hair), apart from a few mapped restaurants.
+- Imagined: the exact windows of any one house, the rooms behind them, small shops and their insides, plants, cars,
+  scooters, people, laundry, crossings, manholes, benches and bins, exact sign lettering, some storey counts.
+
+No photograph or aerial picture of the estate is included in this folder.
+
+Map data © OpenStreetMap contributors, ODbL. Elevation: Terrain Tiles (Mapzen, SRTM). Textures and skies: Poly Haven, CC0. three.js: MIT.

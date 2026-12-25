@@ -1,0 +1,76 @@
+// People on foot and electric scooters. Everyone is one shared figure, posed and coloured on the graphics card.
+import * as T from './lib/three.module.min.js';
+import {rng} from './world.js';
+import {merge,tintPaint} from './models.js';
+const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
+// zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
+function figure(woman){
+  const P=[],N=[],Z=[],K=[],add=(g,z,part)=>{g=g.index?g.toNonIndexed():g;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++){Z.push(z);K.push(part)}};
+  const loft=(rows,z,part,n=12)=>{const p=[],I=[];for(const[y,x,zz,a,b]of rows)for(let i=0;i<n;i++){const t=i/n*2*PI;p.push(x+Math.cos(t)*a,y,zz+Math.sin(t)*b)}for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();add(g,z,part)};
+  const orb=(x,y,z,a,b,c,zone,part,rx=0,cut=PI)=>{const g=new T.SphereGeometry(1,14,10,0,2*PI,0,cut);g.applyMatrix4(M(x,y,z,rx,0,0,a,b,c));add(g,zone,part)};
+  const w=woman?.92:1,hip=woman?.165:.155;
+  loft([[1.515,0,-.01,.052,.052],[1.49,0,-.01,.09,.064],[1.45,0,-.008,.165*w,.085],[1.38,0,0,.185*w,.108],[1.27,0,.008,.168*w,.112],[1.13,0,.004,.142*w,.098],...(woman?[[1.02,0,0,.146,.1],[.99,0,0,.14,.09]]:[[1.0,0,0,hip+.004,.116],[.9,0,0,hip+.014,.124]])],1,0,16);
+  loft([[.97,0,0,hip-.008,.108],[.9,0,0,hip-.004,.11],[.83,0,0,hip*.9,.1]],2,0,16);
+  loft([[1.57,0,.004,.05,.052],[1.47,0,-.008,.058,.056]],0,0);
+  orb(0,1.638,.012,.081,.112,.096,0,0);orb(0,1.63,.11,.013,.021,.014,0,0);for(const s of[-1,1]){orb(s*.03,1.653,.102,.0085,.005,.005,3,0);orb(s*.031,1.672,.1,.015,.0035,.006,3,0);orb(s*.082,1.635,.008,.012,.027,.018,0,0)}orb(0,1.594,.1,.021,.0045,.006,0,0);
+  orb(0,1.655,-.002,.09,.114,.106,3,0,-.36,PI*.55);if(woman)loft([[1.72,0,-.045,.062,.05],[1.64,0,-.062,.087,.054],[1.5,0,-.084,.084,.038],[1.38,0,-.1,.055,.02]],5,0);
+  if(woman)loft([[1.04,0,0,.15,.106],[.95,0,0,.172,.122],[.85,0,.008,.19,.16],[.6,0,.015,.215,.215]],2,0,18);
+  for(const s of[-1,1]){const p=s<0?1:2,x=s*.082,leg=woman?0:2;loft([[.94,x,0,.086,.096],[.78,x,.004,.078,.084],[.6,x,.004,.062,.068],[.5,x,.002,.054,.06],[.36,x*.98,-.008,.052,.058],[.18,x*.97,-.004,.042,.046],[.07,x*.97,0,.044,.05]],leg,p);
+    orb(x*.98,.045,.045,.044,.048,.122,4,p);orb(x*.98,.022,.045,.047,.022,.127,4,p);
+    const a=s<0?3:4,X=s*.2*w;loft([[1.455,X*.86,-.005,.04,.045],[1.42,X,-.005,.053,.056],[1.3,X*1.06,-.005,.047,.05],[1.2,X*1.09,-.004,.046,.048]],1,a,10);loft([[1.24,X*1.08,-.004,.037,.038],[1.13,X*1.1,0,.034,.035],[1.0,X*1.12,.006,.032,.031],[.86,X*1.13,.012,.023,.02]],0,a,10);orb(X*1.13,.8,.018,.02,.062,.036,0,a)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zone',new T.Float32BufferAttribute(Z,1));g.setAttribute('part',new T.Float32BufferAttribute(K,1));return g}
+const HEAD=`attribute float zone,part;attribute vec4 iA;attribute vec3 iTop,iBot,iHair;uniform float life;varying vec3 vC;
+void turn(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);p.y-=y;p.yz=vec2(p.y*c+p.z*s,p.z*c-p.y*s);p.y+=y;n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s);}
+void pose(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y,sit=iA.z,el=iA.w,o=(part==2.||part==3.)?3.14159:0.;
+ if(part>.5&&part<2.5){float a=mix(sin(ph+o)*.48*am,1.32,sit),k=mix(max(0.,cos(ph+o))*.72*am+.05,1.3,sit);turn(p,n,.5,-k*smoothstep(.57,.43,position.y));turn(p,n,.92,a*smoothstep(1.,.86,position.y));if(sit>.5)p.x*=1.35;}
+ else if(part>2.5){float a=mix(sin(ph+o)*.42*am,.62,sit),b=mix(.22+.25*am+(part>3.5?el:0.),.5,sit);turn(p,n,1.17,b*smoothstep(1.24,1.1,position.y));turn(p,n,1.42,a);}
+ else p.x+=sin(life*.9+ph)*.012*(1.-am)*smoothstep(.9,1.6,position.y)*(1.-sit);
+ p.y+=abs(cos(ph))*.022*am;}
+`,COL='vC=zone>4.5?vec3(.006,.0045,.004):zone<.5?vec3(.56,.33,.215)*(.82+.3*fract(iA.x*7.13)):zone<1.5?iTop:zone<2.5?iBot:zone<3.5?iHair:(fract(iA.x*3.7)<.5?vec3(.62):vec3(.03));';
+const time={value:0};
+function posed(){const m=new T.MeshStandardMaterial({roughness:.82,envMapIntensity:.7,side:T.DoubleSide}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','vec3 lp=position,objectNormal=normal;pose(lp,objectNormal);'+COL).replace('#include <begin_vertex>','vec3 transformed=lp;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;')};
+  d.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','vec3 transformed=position,ln=vec3(0.,1.,0.);pose(transformed,ln);vC=ln;')};return[m,d]}
+export function scooterModel(){const b=(x,y,z)=>new T.BoxGeometry(x,y,z),c=(r,h,n=10)=>new T.CylinderGeometry(r,r,h,n),o=(n=14)=>new T.SphereGeometry(1,n,10),L=[],q=(g,m,k)=>L.push([g,m,k]);
+  for(const z of[.62,-.56]){q(new T.TorusGeometry(.185,.05,8,22),M(0,.235,z,0,PI/2),'#131415');q(c(.13,.06,14),M(0,.235,z,0,0,PI/2),'#4c5053')}
+  q(b(.3,.05,.5),M(0,.31,.12),'#1c1e1f');q(b(.32,.1,.46),M(0,.25,.12),'#fff');q(o(),M(0,.52,-.38,.12,0,0,.165,.2,.42),'#fff');q(o(),M(0,.78,-.28,.04,0,0,.15,.075,.38),'#17181a');
+  q(o(),M(0,.62,.44,-.3,0,0,.2,.36,.09),'#fff');q(o(),M(0,.42,.62,0,0,0,.075,.1,.24),'#fff');q(c(.028,.62),M(0,.68,.5,-.25),'#2a2c2e');q(o(),M(0,.98,.42,0,0,0,.13,.1,.1),'#fff');q(o(10),M(0,.96,.51,0,0,0,.075,.055,.03),'#dfe6ff');
+  q(c(.014,.62,8),M(0,1.03,.36,0,0,PI/2),'#26282a');for(const s of[-1,1]){q(c(.021,.12,8),M(s*.29,1.03,.36,0,0,PI/2),'#111');q(c(.006,.17,6),M(s*.2,1.12,.38,0,0,-s*.4),'#222');q(o(8),M(s*.24,1.2,.38,0,0,0,.05,.035,.012),'#1b1d1e')}
+  q(b(.18,.05,.03),M(0,.6,-.79),'#c01616');q(b(.2,.13,.01),M(0,.44,-.8,.2),'#1f8a58');q(c(.012,.3,6),M(-.12,.15,.0,0,0,.5),'#333');return merge(L)}
+const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60','#e0a0a8'],TOP=['#e8e6e0','#24272b','#6f8fb0','#b7473c','#d8c48a','#4f6f57','#c98f9f','#8b8f94','#f2f0ea','#2f4468'],BOT=['#1d2126','#2c3a52','#4a4d50','#6d6250','#20262e','#8a8577'],SK=['#2a2e38','#7d3c46','#c9b89a','#3f5a6b','#1e2024'],HR=['#0b0a0a','#120d0b','#1b1310','#0b0a0a','#5c5a58'];
+const SEAT=[.88,-.1];   // where a rider sits: height, and metres ahead of the middle of the scooter
+export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,gates=[]}){
+  const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
+  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  const bikes=new T.InstancedMesh(scoot.scoot[0],scoot.scootM,NS);let folk=null;bikes.castShadow=bikes.receiveShadow=true;bikes.frustumCulled=false;S.add(bikes);
+  const walk=q=>q.c>=2&&q.c<=9&&q.len>10,roll=q=>q.c>=3&&q.c<=7&&q.len>12,PT=[];for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){const a=W.at(q,d);if(!blocked(a[0],a[1]))PT.push([a[0],a[1],q,d])}
+  const all=[];for(let i=0;i<TOT;i++){const rider=i>=NP,w=r()<.5?1:0,kid=!rider&&r()<.12;all.push({i,rider,w,s:kid?.66+r()*.12:w?.93+r()*.05:.98+r()*.07,chat:!rider&&i%7<2,top:kc(TOP[r()*TOP.length|0]),bot:kc((w?SK:BOT)[r()*(w?SK:BOT).length|0]),hair:kc(rider&&r()<.8?PAINT[r()*8|0]:HR[r()*HR.length|0]),sp:rider?4.6+r()*2.2:.95+r()*.5,side:r()<.5?1:-1,ph:r()*50,el:r()<.3?1.5:0,road:null});if(rider)bikes.setColorAt(i-NP,new T.Color(PAINT[r()*8|0]))}
+  let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
+  const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
+  const place=(o,x,z,min)=>{for(let k=0;k<30;k++){const a=near[r()*near.length|0];if(!a)break;if(o.rider?!roll(a[2]):o.chat&&!a[2].s)continue;const d=Math.hypot(a[0]-x,a[1]-z);if(d<min)continue;o.r=a[2];o.d=a[3];o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;return true}o.r=null};
+  // swaps the plain figures for the detailed ones: everyone gets a person of the same build
+  const dress=P=>{folk=P;const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];for(const o of all){const L=o.s<.8&&A[2].length?A[2]:A[o.w];o.who=L[(L.k=(L.k||0)+1)%L.length];o.S=o.s<.8?.82+o.s*.2:.955*(.96+(o.i*37%11)*.007)}for(const k of kinds)k.m.visible=false};
+  const frame=(o,am)=>{const C=folk.clips,run=(c,u)=>{const[s,n]=C[c];u=(u%1+1)%1*n;const i=Math.floor(u);return[s+i,s+i+1,u-i]};if(o.rider)return[C.ride[0],C.ride[0],0];if(o.chat||am<.12){const c=o.chat?'talk':o.i%3?'idle':'phone';return run(c,time.value/folk.dur[c]+o.i*.37)}return run('walk',o.gone||0)};
+  return{people:all,dress,update(dt,x,z,on,n,bell){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}bikes.visible=on;if(!on){first=true;return}time.value+=dt;tick++;
+    if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
+    const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.x=null}else if(!place(o,x,z,first?9:80))continue}
+      let mv=0;if(!o.chat){let v=o.sp;if(o.rider&&o.x!=null){const fx=Math.sin(o.h),fz=Math.cos(o.h),see=(X,Z,R)=>{const dx=X-o.x,dz=Z-o.z,a=dx*fx+dz*fz;if(a>0&&a<R&&Math.abs(dx*fz-dz*fx)<1.1)v=Math.min(v,Math.max(0,(a-2.6)*.9))};see(x,z,9);for(const c of veh)if(c.x!=null)see(c.x,c.z,9)}o.v=(o.v??v)+(v-(o.v??v))*Math.min(1,dt*3);mv=o.v;if(!advance(o,mv*dt,o.rider?roll:walk,r)){o.r=null;o.x=null;continue}}
+      const a=W.at(o.r,o.d),tx=a[2]*o.dir,tz=a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
+      // where a wall comes right up to the pavement, walk on the road side of it
+      if(!o.rider&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
+      const O=(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);let X=a[0]-tz*O,Z=a[1]+tx*O;
+      if(o.chat){const m=o.i%7;X+=tx*(m?.42:-.42);Z+=tz*(m?.42:-.42)}else if(o.rider||!o.r.s)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5);
+      if(o.x==null){o.x=X;o.z=Z;o.h=o.chat?Math.atan2(tx,tz)+(o.i%7?PI:0):Math.atan2(tx,tz)}
+      if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){const dx=o.x-u.x,dz=o.z-u.z,d=dx*dx+dz*dz;if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}}
+      // step aside for the rider
+      if(!o.rider){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);o.out=(o.out||0)+((d<7&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);if(d<.7){o.x+=dx/(d||1)*(.7-d);o.z+=dz/(d||1)*(.7-d)}}
+      const px=o.x,pz=o.z,k=o.chat?0:1-Math.exp(-dt*(o.rider?4:2.6)),lx=X-o.x,lz=Z-o.z,lag=Math.hypot(lx,lz),cap=(o.rider?8:2)*dt,f=lag?Math.min(k,cap/lag):0;o.x+=lx*f;o.z+=lz*f;if(!o.rider&&blocked(o.x,o.z)){const e=Math.min(1,dt*3);o.x+=(a[0]-o.x)*e;o.z+=(a[1]-o.z)*e;o.wall=1}if(lag>9){o.r=null;o.x=null;continue}
+      const gx=o.x-px,gz=o.z-pz,g=Math.hypot(gx,gz);if(!o.chat&&g>.1*dt){const t=Math.atan2(gx,gz);o.h+=Math.atan2(Math.sin(t-o.h),Math.cos(t-o.h))*Math.min(1,dt*(o.rider?5:4))}
+      const am=o.chat?0:Math.min(1,g/dt/.9||0);o.am=(o.am??am)+(am-(o.am??am))*Math.min(1,dt*6);o.ph+=o.rider?0:g/o.s*4.6;if(folk&&!o.rider)o.gone=(o.gone??o.i*.31)+g/(o.who.step*o.S);
+      const K=kinds[o.w],c=cnt[o.w]++,y=surf(o.x,o.z);p0.set(o.x,y,o.z);q0.setFromAxisAngle(UP,o.h);if(o.rider){bikes.setMatrixAt(sc,mx.compose(p0,q0,s0.setScalar(1)));sc++;p0.y-=.05;p0.x-=Math.sin(o.h)*.24;p0.z-=Math.cos(o.h)*.24}
+      if(folk){const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;if(n>=l.iF.count)continue;if(o.rider){p0.set(o.x+Math.sin(o.h)*SEAT[1],y+SEAT[0],o.z+Math.cos(o.h)*SEAT[1])}l.m.setMatrixAt(n,mx.compose(p0,q0,s0.setScalar(o.S)));l.iF.setXYZ(n,...frame(o,o.am));l.m.count=n+1;continue}
+      K.m.setMatrixAt(c,mx.compose(p0,q0,s0.setScalar(o.s)));K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,...o.top);K.iBot.setXYZ(c,...o.bot);K.iHair.setXYZ(c,...o.hair)}
+    // neighbours at their gates; they stay where they are, and fewer are out at night
+    if(folk)for(const g of gs){const D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length],l=w.lod[D<(touch?9:20)?0:1],k=l.m.count;if(k>=l.iF.count)continue;const[s0_,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);p0.set(g[0],surf(g[0],g[1]),g[1]);q0.setFromAxisAngle(UP,g[2]);l.m.setMatrixAt(k,mx.compose(p0,q0,s0.setScalar(.935+(g[4]%5)*.01)));l.iF.setXYZ(k,s0_+f,s0_+f+1,u-f);l.m.count=k+1}
+    if(folk)for(const w of folk.who)for(const l of w.lod){l.m.instanceMatrix.needsUpdate=true;l.iF.needsUpdate=true}
+    kinds.forEach((k,i)=>{k.m.count=folk?0:cnt[i];k.m.instanceMatrix.needsUpdate=true;for(const a of['iA','iTop','iBot','iHair'])k[a].needsUpdate=true});bikes.count=sc;bikes.instanceMatrix.needsUpdate=true;first=false}}}
