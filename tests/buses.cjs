@@ -1,4 +1,4 @@
-// Render just the two buses at 80 pixels per metre. Optional PNG review sheet.
+// Render three bus liveries at 80 pixels per metre. Optional PNG review sheet.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -24,10 +24,12 @@ async function run(){
       sun.position.set(-3,5,6);
       scene.add(sky,sun);
       const c=document.createElement('canvas');
-      c.width=1536;c.height=1152;
+      c.width=1536;c.height=1728;
       const ctx=c.getContext('2d'),checks=[];
-      for(const city of [true,false]){
+      for(const [row,city] of [true,false,false].entries()){
+        const shuttle=row===2;
         const {g,m,w}=busModel(city);
+        g.setAttribute('shuttle',new T.InstancedBufferAttribute(Float32Array.of(+shuttle),1));
         g.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(1),1));
         const body=new T.InstancedMesh(g,m,1),trim=new T.InstancedMesh(w,
           new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.2}),1);
@@ -38,7 +40,7 @@ async function run(){
           sun.intensity=night?0:1.6;
           carLight.value=night?1.6:0;
           scene.background=new T.Color(night?'#19232a':'#cbd6dd');
-          const y=(city?0:576)+(night?288:0);
+          const y=row*576+(night?288:0);
           for(const [x,z,dx,width] of [[night?15:-15,0,0,896],[0,15,896,320],[0,-15,1216,320]]){
             cam.position.set(x,0,z);cam.lookAt(0,0,0);
             renderer.render(scene,cam);
@@ -46,7 +48,7 @@ async function run(){
           }
           const rgb=(x,h)=>Array.from(ctx.getImageData(x,y+h,1,1).data.slice(0,3));
           const sample=(z,h)=>rgb(Math.round(448+(night?-80:80)*z),Math.round((3.45-h)*80));
-          checks.push({city,night,triangles:(g.attributes.position.count+w.attributes.position.count)/3,
+          checks.push({city,night,shuttle,body:sample(-2.45,1.08),triangles:(g.attributes.position.count+w.attributes.position.count)/3,
             hubs:[sample(-3.1,.49),sample(3,.49)],tyres:[sample(-3.1,.88),sample(3,.88)],
             glass:sample(.42,1.99),doors:[sample(-.70,.75),sample(4.45,.75)],head:rgb(1126,188),tail:rgb(1306,191)});
         }
@@ -78,7 +80,8 @@ async function run(){
     if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(sheet.split(',')[1],'base64'));
     console.log(JSON.stringify(checks));
     assert.deepEqual(errors,[]);
-    for(const {city,night,hubs,tyres,doors,head,tail,glass,triangles,changed,axles,calls} of checks){
+    for(const {city,night,shuttle,body,hubs,tyres,doors,head,tail,glass,triangles,changed,axles,calls} of checks){
+      if(shuttle&&!night)assert(body[2]>body[1]+28&&body[1]>body[0]+16,'cobalt boarding shuttle');
       assert(triangles<2500,'bus geometry budget');
       for(let axle=0;axle<2;axle++){
         assert(Math.min(...hubs[axle])>Math.max(...tyres[axle])+(night?8:55),'visible steel wheel');
@@ -86,7 +89,7 @@ async function run(){
       }
       // Day views face the boarding side, night views the opposite flank.
       for(const [r,g,b] of doors){
-        if(night)assert(city?r>g+12:g>r+12,'uninterrupted offside livery');
+        if(night)assert(city?r>g+12:shuttle?b>g+12:g>r+12,'uninterrupted offside livery');
         else assert(Math.max(r,g,b)<42,'dark kerbside door glass');
       }
       if(night){

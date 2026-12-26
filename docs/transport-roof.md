@@ -1,24 +1,35 @@
-# 祈福交通中心 · Transport centre roof
+# 祈福交通中心 · Clifford Traffic Center
 
-From above, find the striped sphere east of [Clifford Hotel](clifford-hotel.md). The transport centre follows the bend of the roads south of 市广路. The pale roof grid changes width towards the western end. From the street, look for one narrow canopy by the hotel and a second over the two roads south of the centre.
+[Ride under the covered crossing](https://teozeng.dev/clifford-ride/#terminal) and stop opposite the station doors. The bicycle follows the outer eastbound lane for 69 metres at up to 6.7 km/h. [Compare the two game plans](https://teozeng.dev/clifford-ride/layout.html#terminal) to see where the south crossing used to stop short.
 
-## What the images support
+| View | Detail |
+| --- | --- |
+| [South entrance](https://teozeng.dev/clifford-ride/#boarding) | Follow the thin white line under the Chinese lettering. Behind the suspended glass canopy, two multicolour fans hang over the upper coach floor. |
+| [Across the bus lanes](https://teozeng.dev/clifford-ride/#trafficbridge) | Look west through gallery 6-4. There is an opening between the tall glass parapet and the louvred canopy. |
+| [Hotel crossing](https://teozeng.dev/clifford-ride/#hotelwalk) | The enclosed link has a colourful WELCOME panel above the approach from 市广路. |
+| [Metro B](https://teozeng.dev/clifford-ride/#wonderland2) | The striped emblem sits high against the blue glass of 祈福缤纷世界 II. The flared canopy in front belongs to 市广路站. |
 
-The [municipal environmental filing, figure 3 on printed page 98](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=111) shows the relationship between the hotel, the broad diagonal roof and the school. For a closer check, [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) at zoom 19 shows long pale beams, shorter transverse runs, bands of dark ribbing and several paired circular forms near the northern edge. Rotate the view about 23° counterclockwise to put the long north wall horizontally across the top. Roof edges sit a few metres off some of the mapped walls in this view. The model keeps the existing six-corner footprint and four floors of record 38.
+## Identifying the building
 
-[Guangzhou’s hotel photograph](https://wglj.gz.gov.cn/img/0/867/867348/8942493.jpg) and [the Hotel Association view](https://20109036.s21i.faiusr.com/2/1/ABUIABACGAAg2rOAyQYozMrkogcw3Ag4sAk.jpg) show the adjoining hotel podium and forecourt. [南方+, 17 September 2025](https://static.nfnews.com/content/202509/17/c11734386.html?enterColumnId=94) identifies a bus boarding point beside the centre at the hotel’s east entrance. Neither the photographs nor the report establishes the use or height of the two narrow roofs in the aerial. The adjoining blue glass hall remains unresolved.
+The [Guangzhou Daily opening report](https://huacheng.gz-cmc.com/pages/2022/04/01/7e96f4d0810b4ed99af7d25f04a0a5fd.html) dates the move from the [old bus yard](oldyard.md) to 31 March 2022. It describes four above-ground storeys, two basement levels and a sheltered connection to 祈福名望天下. It describes the connection to 祈福缤纷汇 as underground. The game models the visible exterior.
 
-## Reconstruction
+The [21 November 2024 plan for BC0104013](https://ghzyj.gz.gov.cn/attachment/7/7729/7729143/10004980.pdf) shows commercial hall A, the adjacent hotel and podium 7-1. The model keeps the six corners of building 38 and uses the plan’s main height of 33.7 m relative to an estimated northern datum. The ground falls about six metres along the boarding wall. The shuttle bays and tyres follow that slope. The floor inside the recessed lobby is an interpretation of the entrance photographs.
 
-The [roof model](../transport-roof.js) fits 150 dark panels between pale ribs and interprets the circular forms as eight grilles. Equipment, colours, the number of panels and structural sections are estimates. The original sign bands and rooftop sphere stay clear of the new geometry.
-
-| Modelled cover | Length × width | Sampled clearance over the game roads |
+| Connection | Model span | Minimum clearance sampled over the road |
 | --- | --- | --- |
-| Hotel side, near Z −936 | 22.36 × 4.85 m | Over 8.5 m |
-| Southern diagonal, starting near (801, −887) | 26.6 × 5.65 m | Over 5.5 m |
+| 6-3 to [Clifford Hotel](clifford-hotel.md) | 22.36 × 4.85 m | Over 8.5 m |
+| 6-4 to [Mingwang](mingwang.md) | 34.13 × 5.90 m | Over 6 m |
 
-The hotel side cover reaches the opposite wall in the reconstruction. Its far end is hard to resolve from above. The other cover ends at two piers beyond the far kerb. Both are open underneath. The game assumes no walkable connection between buildings. Five generated trees that intersect their clearances are omitted. Lamps and parking stay in place.
+Both galleries meet the corresponding walls in the game. The southern gallery is slightly skewed to reach the northwest end of 7-1 without clipping a lamp. The supports stand beyond both carriageways. The galleries and boarding bays are scenery. Dimensions describe the reconstruction.
 
-Run `node --test tests/transport-roof.test.mjs tests/hotel.test.mjs` to check the outline, roof fittings, signs, piers, light poles and vehicle clearance. The dimensions describe game geometry only.
+## Matching the photographs
+
+The [南方+ opening photographs](https://www.sohu.com/a/533957177_100116740) show the lettering, glass visor, dark columns, hanging fans and opposite façade. The striped disc belongs on the north wall. The separate spherical sign at the shopping plaza stands farther west. [钟村生活圈](https://www.sohu.com/a/534846108_121123881) shows the rainbow fins facing the end of the south gallery.
+
+The [transit archive’s 26 October 2025 photographs](https://ctwiki.top/index.php?title=祈福新邨总站) show the different treatments of the two links, a blue shuttle ahead of a red bus, the west-side bus approach, white road hoops and the updated shop hoardings. The vehicle colours and frontages recall this period. The 312 still displays the historical 祈福新邨 destination. [Guangzhou Transport Bureau](https://jtj.gz.gov.cn/zwgg/ywgg/ggjt/gjxldzgg/content/post_11058335.html) announced a terminus change from 24 October 2026. The simulation has no fixed timetable.
+
+[Municipal filing, Figure 3](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=111) and [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) show the diagonal roof, repeated ribs and paired circular forms. The model treats the circles as eight grilles. It keeps a level roof at the east end where the plan suggests a lower terrace. The roof datum, pier positions, service walls, advertising artwork and the skyline reflected in the glazing remain approximate. No reference photograph ships as a texture.
+
+Run `node --test tests/transport-*.test.mjs` to check the outline, façades, roof details, clearances and route. With a local server open, use `node tests/garden-ride.cjs '#terminal'` and `node tests/buses.cjs` to check the bike and vehicles in Chromium.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

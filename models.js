@@ -217,7 +217,9 @@ export function busModel(city){
   // rounded rectangles, keeping the red city bus body dark around them.
   paint.onBeforeCompile=shader=>{
     shader.uniforms.busNight=carLight;
-    shader.fragmentShader='uniform float busNight;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.vertexShader='attribute float shuttle; varying float vShuttle;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvShuttle=shuttle;');
+    shader.fragmentShader='varying float vShuttle; uniform float busNight;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
       vec2 atlas=vMapUv*vec2(2048.,1024.);
       vec2 tail=abs(atlas-vec2(768.,124.));
@@ -232,6 +234,18 @@ export function busModel(city){
         vec2((atlas.x-1030.144)/.494,(512.-atlas.y-3.072)/.988);
       bool signPanel=flank?abs(panel.x-770.)<210.&&abs(panel.y-64.)<22.:
         abs(mod(atlas.x,512.)-256.)<186.&&abs(atlas.y-461.)<28.;
+      // The cobalt wrap in the October 2025 boarding photographs.
+      // Reuse the white shuttle atlas and reverse its teal lettering.
+      if(vShuttle>.5&&!signPanel){
+        vec3 paint=diffuseColor.rgb;
+        float lettering=flank&&panel.y>312.&&panel.y<364.&&abs(panel.x-1030.)<395.?
+          (1.-smoothstep(.18,.43,paint.g))*smoothstep(.06,.127,paint.g):0.;
+        float enamel=max(smoothstep(.55,.8,min(paint.g,paint.r)),
+          smoothstep(.08,.17,paint.g-paint.r)*smoothstep(.10,.2,paint.b));
+        vec3 blue=mix(vec3(.007,.062,.37),vec3(.026,.28,.78),smoothstep(.13,.97,paint.g));
+        if(!flank&&atlas.y>82.&&atlas.y<170.)enamel*=1.-max(headLamp,stopLamp);
+        diffuseColor.rgb=mix(mix(paint,blue,enamel),vec3(.94,.97,.98),lettering);
+      }
       if(signPanel)totalEmissiveRadiance+=diffuseColor.rgb*(.45+.85*night);
       if(flank){
         if(abs(panel.x-1024.)<990.&&abs(panel.y-200.)<104.)

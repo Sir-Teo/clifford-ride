@@ -42,6 +42,8 @@ import {crescentTrip,crescentSpeed,crescentView} from './crescent-ride.js';
 import {crescentBlocked,crescentLift} from './crescent-club.js';
 import {eastCourtBlocked,eastCourtLift} from './east-court.js';
 import {lakesideBlocked,lakesideLift} from './lakeside-site.js';
+import {terminalLook,terminalTrip,terminalView,terminalSpeed} from './transport-ride.js';
+import {terminalBuses,terminalForecourt} from './transport-site.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
 import {estatesTrip,estatesSpeed,estatesView} from './estates-ride.js';
@@ -247,8 +249,10 @@ function setTime(i){
   // Sun over the mall roof reaches the west-facing clock and the lane.
   const westClub=i===0&&D.waterClub&&location.hash==='#club';
   const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
-  const t=TIMES[i],a=(court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
+  const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
+  const t=TIMES[i],a=(station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -321,6 +325,7 @@ const bays=(D.bays||[]).filter(([x,z,s])=>
 if(D.hujing)bays.push(...hujingBays());
 if(D.shan)bays.push(...shanBays());
 W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);
+const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip);
@@ -369,7 +374,7 @@ const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(D.luyi25&&atLuyi25(t)) &&
-  !onPrivateGround(t) && !transportBlocked(t) &&
+  !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&schoolGround(t)) &&
   !(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
@@ -536,7 +541,18 @@ const vcar=CARS.cars.map(([body],k)=>{
 });
 const BM=[busModel(true),busModel(false)];
 const busTrim=new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.2});
-const vbus=BM.map(b=>new T.InstancedMesh(b.g,b.m,2)),vbw=BM.map(b=>new T.InstancedMesh(b.w,busTrim,2));
+const waiting=terminal?terminalBuses(terminal.p,ground):[[],[]];
+const vbus=BM.map((b,i)=>new T.InstancedMesh(b.g,b.m,2+waiting[i].length));
+const vbw=BM.map((b,i)=>new T.InstancedMesh(b.w,busTrim,2+waiting[i].length));
+waiting.forEach((bays,k)=>bays.forEach(({x,y,z,heading,pitch},i)=>{
+  vbus[k].setMatrixAt(i+2,mx.makeRotationFromEuler(new T.Euler(-pitch,heading,0,'YXZ')).setPosition(x,y,z));
+}));
+// Only the shuttle at the boarding apron carries the blue wrap.
+vbus.forEach((mesh,i)=>{
+  const wrap=new Float32Array(mesh.count);
+  if(terminal&&i===1)wrap[2]=1;
+  mesh.geometry.setAttribute('shuttle',new T.InstancedBufferAttribute(wrap,1));
+});
 const drive=r=>r.c>=2&&r.c<=6&&r.len>12,VR=W.roads.filter(r=>drive(r)&&r.len>60);
 vbw.forEach((m,i)=>m.instanceMatrix=vbus[i].instanceMatrix);
 for(const m of [...vcar,...vbus,...vbw]){
@@ -648,6 +664,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#terminal':return terminal&&{route:terminalTrip(W.roads),speed:terminalSpeed,view:terminalView};
     case '#club':return D.waterClub&&{route:clubTrip(W.roads),speed:clubSpeed,view:clubView};
     case '#mingwang':return D.mingwang&&{route:mingwangTrip(W.roads),speed:mingwangSpeed,view:mingwangView};
     case '#busyard':return D.oldYard&&{route:yardTrip(W.roads),speed:yardSpeed,view:yardView};
@@ -692,7 +709,7 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 const viewMin=()=>atGarden?6:sitePreset?.d<35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
@@ -1158,7 +1175,7 @@ if (hot?.ready) {
     tour.begin(guided);
     // Start on the opening composition instead of whipping the camera
     // through the first glance in a fraction of a second.
-    if(!calm&&(district?.view===mingwangView||district?.view===clubView)){
+    if(!calm&&(district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
       const {pan,tilt}=district.view(0,guided.length);
       look.x=pan;look.y=tilt;
     }

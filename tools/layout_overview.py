@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/terminal-before.png --tiles 20 854385 455502 6 5 --indexed --terminal before
+python tools/layout_overview.py media/terminal-after.png --tiles 20 854385 455502 6 5 --indexed --terminal after
 python tools/layout_overview.py media/club-before.png --tiles 20 854382 455504 7 7 --indexed --without-club
 python tools/layout_overview.py media/club-after.png --tiles 20 854382 455504 7 7 --indexed
 python tools/layout_overview.py media/mingwang-before.png --tiles 20 854382 455506 8 8 --indexed --without-mingwang
@@ -63,6 +65,124 @@ from pathlib import Path
 import subprocess
 
 from PIL import Image, ImageDraw, PngImagePlugin
+
+
+def draw_terminal(draw, plan, point, ppm):
+    """Roof plan with the three recessed boarding positions shown in cutaway."""
+    revised = plan['revised']
+    p = plan['p']
+
+    def polygon(ring, colour, edge=None, width=.16):
+        draw.polygon([point(*q) for q in ring], colour, edge, max(1, round(width*ppm)))
+
+    def stroke(a, b, ink, width):
+        draw.line([point(*a), point(*b)], ink, max(1, round(width*ppm)))
+
+    def frame(a, b):
+        length = math.dist(a, b)
+        c, s = ((n-m)/length for m, n in zip(a, b))
+        return lambda u, v: (a[0]+u*c-v*s, a[1]+u*s+v*c)
+
+    def slab(F, a, b, v, V, *ink):
+        polygon([F(a, v), F(b, v), F(b, V), F(a, V)], *ink)
+
+    def circle(x, z, radius, ink):
+        cx, cy = point(x, z)
+        r = radius*ppm
+        draw.ellipse((cx-r, cy-r, cx+r, cy+r), ink)
+
+    north, south = frame(p[4], p[5]), frame(p[2], p[3])
+    roof = frame(p[5], p[4])
+    # Line 22 exit B. Both snapshots have the same portal and alignment.
+    if plan['metro']:
+        start, end = plan['metro']
+        B = frame(start, end)
+        length = math.dist(start, end)
+        slab(B, -2.72, 0, -3.95, 3.95, '#e0dacd', '#787975')
+        for i in range(1, 5):
+            stroke(B(-.54*i, -3.9), B(-.54*i, 3.9), '#9b9b91', .1)
+        slab(B, -1.4, length+.7, -4.2, 4.2, '#266ba2', '#243353', .29)
+        for i in range(1, 10):
+            x = -1.4 + (length+2.1)*i/10
+            stroke(B(x, -4), B(x, 4), '#639dbe', .15)
+        slab(B, -1.48, -.78, -4.2, 4.2, '#ba404a')
+
+    # Project the actual roof fields. In the earlier model an extra seam
+    # split each of the six double bays east of the north plant row.
+    polygon(p, '#e8e3d6', '#454e4f', .35)
+    for (a, b, c, d), ink in plan['panels']:
+        polygon([a, b, c, d], ink, '#a6a9a3', .084)
+        if not revised and math.dist(a, b) > 11:
+            stroke(tuple((x+y)*.5 for x, y in zip(a, b)),
+                   tuple((x+y)*.5 for x, y in zip(d, c)), '#e8e3d6', .48)
+    for x, z, w, d, angle in plan['caps']:
+        F = frame((x, z), (x+math.cos(angle), z-math.sin(angle)))
+        slab(F, -w/2, w/2, -d/2, d/2, '#deded5', '#515958', .26)
+        stroke(F(-w/2, d/2-.29), F(w/2, d/2-.29), '#adb0aa', .43)
+    if not revised:
+        for u, v, w, d in [(127.86, 21, 10.7, 14.2), (47.5, 14.5, 3.65, 4.2),
+                           (16.9, 31.8, 6.07, 3.14), (77.8, 43.7, 5.18, 4.13),
+                           (111.2, 6.22, 3.3, 8.84)]:
+            slab(roof, u-w/2, u+w/2, v-d/2, v+d/2, '#deded5', '#515958')
+        # Old roof globe. Each coloured gore alternated with ivory.
+        cx, cy = point(806, -900)
+        r = ppm*8
+        bounds = cx-r, cy-r, cx+r, cy+r
+        draw.ellipse(bounds, '#f6f2e9')
+        for i, hue in enumerate(['#c44939', '#eda03d', '#efd466', '#358351', '#2689ae', '#785180']):
+            draw.pieslice(bounds, i*60, i*60+30, hue)
+        draw.ellipse(bounds, outline='#45585d', width=round(ppm*.28))
+    for x, z in plan['fans']:
+        for r, colour in [(2.04, '#e9e3d4'), (1.77, '#424f52'), (.46, '#aab1ad')]:
+            circle(x, z, r, colour)
+
+    if revised:
+        # A cut through the boarding floor keeps the buses at their true
+        # offsets behind the wall. White lines mark the limits of each bay.
+        for i, u, count in [(0, 9.6, 1), (2, 53.5, 3)]:
+            F = frame(p[i], p[i+1])
+            for j in range(count):
+                m = u+15*j
+                slab(F, m-7.5, m+7.5, -5.2, 0, '#525e65', '#eee8d8', .22)
+        for x, z, h, kind in plan['buses']:
+            F = frame((x, z), (x+math.sin(h), z+math.cos(h)))
+            tint = '#167cca' if kind else '#c73f3c'
+            slab(F, -6, 6, -1.26, 1.26, tint, '#fffaf0', .19)
+            slab(F, 4.95, 5.56, -.94, .94, '#294557')
+            slab(F, -2.1, .65, -.77, .77, '#d5dedd')
+        for stroke_plan, yellow in plan['paint']:
+            polygon(stroke_plan, '#be8e36' if yellow else '#8e968b')
+        stroke(south(1.4, 9.68), south(90.53, 9.68), '#82938b', .78)
+        stroke(south(1.4, 9.68), south(90.53, 9.68), '#ffffff', .44)
+        # Fins at the west edge of the Mingwang landing.
+        for x, z, w, d, angle, ink in plan['screen']:
+            F = frame((x, z), (x+math.cos(angle), z-math.sin(angle)))
+            w = max(w, .29)
+            slab(F, -w/2, w/2, -d/2, d/2, ink)
+
+        # Glazed entrance canopies and frames, facing the bus road and B.
+        for F, u, w, d, n in [(south, 35.5, 18.72, 5.08, 8),
+                              (north, math.dist(p[4], p[5])/2, 20.52, 4.38, 10)]:
+            slab(F, u-w/2, u+w/2, 0, d, '#9fc7d1', '#325963', .26)
+            for j in range(1, n):
+                x = u-w/2+w*j/n
+                stroke(F(x, 0), F(x, d), '#527681', .13)
+            for j in range(1, 4):
+                stroke(F(u-w/2, d*j/4), F(u+w/2, d*j/4), '#527681', .13)
+
+    for span in plan['spans']:
+        a, dx, dz, length, width = (span[k] for k in ['a', 'dx', 'dz', 'length', 'width'])
+        F = frame(a, (a[0]+dx, a[1]+dz))
+        edge = '#315861' if revised else '#6d706e'
+        fill = '#afdae0' if revised else '#e8e3d8'
+        slab(F, 0, length, -width/2, width/2, fill, edge, .36)
+        n = round(length/(1.31 if revised else 2.45))
+        for j in range(1, n):
+            u = length*j/n
+            stroke(F(u, -width/2), F(u, width/2), '#699da7' if revised else '#bdbbb2', .14)
+        if revised:
+            for sign in [-1, 1]:
+                stroke(F(0, sign*width*.38), F(length, sign*width*.38), '#effafd', .23)
 
 
 def render(data, tiles, scale=1, zones=True, trees=True):
@@ -738,6 +858,8 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         for home in group[1:]:
             draw.line(path([home[0], home[3]]), '#e9a28a', max(1, round(.2*ppm)))
         draw.line(outline+[outline[0]], '#454541', max(1, round(.32*ppm)))
+    if data.get('terminal'):
+        draw_terminal(draw, data['terminal'], point, ppm)
     if zones:
         for polygon in data['zones'] + data['estate']:
             if len(polygon) > 2:
@@ -753,6 +875,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--terminal', choices=['before', 'after'], help='Draw the terminal roof and crossings in the selected game revision')
     parser.add_argument('--without-club', action='store_true', help='Use the earlier resort plan with two oval pools and one spiral')
     parser.add_argument('--without-mingwang', action='store_true', help='Use the earlier Mingwang plan without shop wings and sunken courts')
     parser.add_argument('--without-busyard', action='store_true', help='Use the previous plan west of Clifford Square')
@@ -781,6 +904,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.terminal:
+        command.append('--terminal='+args.terminal)
     if args.without_club:
         command.append('--without-club')
     if args.without_mingwang:

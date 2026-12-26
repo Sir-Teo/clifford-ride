@@ -21,7 +21,9 @@ import {xiaofengBlocked,xiaofengMap} from '../xiaofeng-site.js';
 import {lakesideBlocked,lakesideMap} from '../lakeside-site.js';
 import {eastCourtBlocked,eastCourtMap} from '../east-court.js';
 import {crescentBlocked,crescentMap} from '../crescent-club.js';
-import {transportBlocked} from '../transport-roof.js';
+import {boardingPaint} from '../transport-sides.js';
+import {terminalBuses,terminalForecourt,terminalTop,isTerminal} from '../transport-site.js';
+import {makeTransportRoof,transportBlocked} from '../transport-roof.js';
 import {westBlocked,westMap} from '../west.js';
 import {estatesBlocked,estatesMap} from '../estates-school.js';
 import {cultureClubBlocked,cultureClubMap} from '../culture-club.js';
@@ -165,6 +167,64 @@ if(beforeKangyi){
   delete D.kangyi;
 }
 W.prepRoads();
+// Archive the previous two short covers. Keep their tree clearances in
+// every prior district snapshot, even after revising the live galleries.
+const terminalMode=process.argv.find(s=>s.startsWith('--terminal='))?.split('=')[1];
+const southLength=Math.hypot(86.3,33.4),ux=86.3/southLength,uz=33.4/southLength;
+const covers=[
+  {a:[742.81,-935.65],dx:1,dz:0,length:22.36,width:4.85},
+  {a:[785.8+16*ux,-892.8+16*uz],dx:-uz,dz:ux,length:26.6,width:5.65}
+];
+function terminalTree(t){
+  if(terminalMode==='after')return transportBlocked(t)||terminalForecourt(t);
+  const {x,z,k}=t;
+  if(k!==0||x<741||x>805||z< -945||z> -855)return false;
+  return covers.some(({a,dx,dz,length,width})=>{
+    const u=(x-a[0])*dx+(z-a[1])*dz,v=(z-a[1])*dx-(x-a[0])*dz;
+    return u> -1&&u<length+2.5&&Math.abs(v)<width/2+2.34;
+  });
+}
+function terminalPlan(){
+  const b=D.buildings[38];
+  if(!terminalMode||!isTerminal(b))return;
+  const revised=terminalMode==='after',p=pts(b[4]);
+  const t={name:b[3],floors:b[1],p,top:terminalTop};
+  const panels=[],caps=[],fans=[],screen=[],paint=[];
+  const project=(...q)=>q.map(([x,,z])=>[x,z]);
+  const deck={
+    nv:0,v(){this.nv++},tri(){},
+    quad(a,b,c,d,normal,uv,col){
+      if(normal[1]===1)panels.push([project(a,b,c,d),col]);
+    }
+  };
+  const result=makeTransportRoof({
+    D,tops:[t],ground:W.ground,solid(){},lin:x=>x,
+    buf:()=>deck,
+    box(m,x,y,z,w,h,d,col,angle){
+      // Keep the four fan plinths on both plans. Stair head positions
+      // changed, as did the slatted screen at the shop landing.
+      if(y>t.top&&w>1&&d>1&&(revised||y<t.top+1))caps.push([x,z,w,d,angle]);
+      if(m==='white'&&y<40&&h>5)screen.push([x,z,w,d,angle,col]);
+    },
+    cyl(m,x,y,z,r){
+      if(r>2)fans.push([x,z]);
+    }
+  });
+  if(!result)return;
+  // Use the same strokes as the street view, with darker inks on
+  // the ivory ground plan. Omit sub-metre service covers at this scale.
+  if(revised)boardingPaint({
+    ground:W.ground,lin:W.lin,buf:m=>({quad(a,b,c,d,normal,uv,[,green,blue]){
+      if(m==='white')paint.push([project(a,b,c,d),blue<green*.64]);
+    }})
+  },t);
+  const metro=metroSite.portals.find(q=>q.ref==='B');
+  const buses=revised?terminalBuses(p,W.ground).flatMap((bays,kind)=>
+    bays.map(({x,z,heading})=>[x,z,heading,kind])):[];
+  return {revised,p,panels,caps,fans,screen,paint,buses,spans:revised?result.spans:covers,
+    metro:metro&&[metro.point(0,0),metro.point(0,-metro.length)]};
+}
+
 // Compare to the pre-rebuild game model at the same scale. Keep the
 // tennis deck in both, and only clear the clock and new hall in the latter.
 function clubBlocked(t){
@@ -233,7 +293,7 @@ for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
   if((D.lakeside&&lakesideBlocked(t))||(D.eastCourt&&eastCourtBlocked(t))||
-      (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
+      (D.crescent&&crescentBlocked(t))||(!beforeEstates&&terminalTree(t)))continue;
   if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
      (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
   if(D.mingwang&&mingwangBlocked(t,!beforeClub))continue;
@@ -483,7 +543,7 @@ process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,
   estates:D.estatesSchool?estatesMap:null,cultureClub:D.cultureClub?cultureClubMap:null,
   hilltop:D.hilltop?hilltopMap:null,
   yuxiu:D.yuxiu?yuxiuMap:null,mingjia:D.mingjia?mingjiaMap:null,
-  waterClub,
+  waterClub,terminal:terminalPlan(),
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   fireStation:D.fireStation?fireStationMap:null,

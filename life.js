@@ -1,5 +1,6 @@
 // People on foot and electric scooters. Everyone is one shared figure, posed and coloured on the graphics card.
 import * as T from './lib/three.module.min.js';
+import {stationWalk,isTerminal} from './transport-site.js';
 import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
 import {walkProfile,walkFrame} from './walk.js';
@@ -86,6 +87,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
     }
   }
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
+  const terminal=isTerminal(W.D?.buildings?.[38]);
   const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
   const place=(o,x,z,min)=>{
     zebras.release(o);
@@ -155,6 +157,10 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
       const O=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(o.chat){const m=o.i%7;X+=tx*(m?.42:-.42);Z+=tz*(m?.42:-.42)}else if(o.rider||!o.r.s)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5);
+      if(terminal&&!o.rider&&!o.cross){
+        const shift=stationWalk(o.r.i,X,Z);
+        X-=a[3]*shift;Z+=a[2]*shift;
+      }
       if(o.x==null){o.x=X;o.z=Z;o.h=o.chat?Math.atan2(tx,tz)+(o.i%7?PI:0):Math.atan2(tx,tz)}
       if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){const dx=o.x-u.x,dz=o.z-u.z,d=dx*dx+dz*dz;if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}}
       // step aside for the rider

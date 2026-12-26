@@ -3,6 +3,7 @@ import {towerFace,towerWindows} from './mingwang-tower.js';
 import {mingwangModel,crownHeights} from './mingwang-site.js';
 import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
+import {isTerminal,terminalTop} from './transport-site.js';
 import {officeModel} from './office-site.js';
 import {roof as officeRoof} from './office-tower.js';
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
@@ -615,7 +616,7 @@ export function gardenKerbSamples(r,side){
   return samples.sort((a,b)=>a-b);
 }
 function kerbs(bays){
-  const shut=kerbCuts(bays);
+  const shut=kerbCuts(bays),terminal=isTerminal(D.buildings?.[38]);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
   for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
     const n=Math.max(1,Math.round(r.len/1.5));
@@ -626,7 +627,8 @@ function kerbs(bays){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
-        const driveway=(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
+        // The bus apron crosses the pavement at the boarding bays.
+        const driveway=(terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
           (D.aqu&&!r.s&&aquStreet(r.i,k[0]))||
           (D.bqu&&!r.s&&k[0]>605&&k[0]<856&&/^福华.+街$/.test(r.n))||
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
@@ -720,6 +722,11 @@ export function makeBuildings(){
     const pair=pairs.get(D.buildings[bi]),luyi=rows.get(D.buildings[bi]);
     if(pair&&pair.owner!==D.buildings[bi])return;
     let p=pair?.p||pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
+    if(bi===38&&isTerminal(D.buildings[bi])){
+      tops.push({p,lo:floorRange(p).hi,top:terminalTop,st,name,floors:4,terminal:true});
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     if(D.office?.block===D.buildings[bi]){
       const base=floorRange(pts(D.office.old[4])).hi;
       tops.push({p,lo:base,top:base+officeRoof,st,name,floors:23,office:true});

@@ -30,16 +30,16 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'].includes(label)){
+  if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'].includes(label)){
     const report=await page.evaluate(async label=>{
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
       const {seg}=await import('./navigation.js');
       const [name,maxSeconds]={
         '#shanquan':['shan',360], '#hujing':['hujing',360], '#cqu':['cqu',470],
         '#bqu':['bqu',470], '#aqu':['aqu',510], '#equ':['equ',570],
-        '#yihu':['yihu',350], '#tianhu':['tianhu',410], '#breeze':['breeze',565], '#yuxian':['yuxian',255], '#huoli':['huoli',265], '#mingdu':['mingdu',170], '#station':['station',90], '#yuxiu':['yuxiu',200], '#estates':['estates',190], '#culture':['culture',75], '#mingwang':['mingwang',185], '#club':['club',95], '#busyard':['yard',145], '#office':['office',120], '#academy':['academy',270], '#xueyuan':['xueyuan',150],'#hospital':['hospital',140], '#hujing1':['lakeStreet',110], '#yard':['vehicleYard',45], '#xiaofeng':['xiaofeng',118], '#lakeside':['lakeside',145], '#crescent':['crescent',92]
+        '#yihu':['yihu',350], '#tianhu':['tianhu',410], '#breeze':['breeze',565], '#yuxian':['yuxian',255], '#huoli':['huoli',265], '#mingdu':['mingdu',170], '#station':['station',90], '#yuxiu':['yuxiu',200], '#estates':['estates',190], '#culture':['culture',75], '#mingwang':['mingwang',185], '#club':['club',95], '#terminal':['terminal',80], '#busyard':['yard',145], '#office':['office',120], '#academy':['academy',270], '#xueyuan':['xueyuan',150],'#hospital':['hospital',140], '#hujing1':['lakeStreet',110], '#yard':['vehicleYard',45], '#xiaofeng':['xiaofeng',118], '#lakeside':['lakeside',145], '#crescent':['crescent',92]
       }[label];
-      const district=name==='yard'?await import('./oldyard-ride.js'):['hospital','lakeStreet','vehicleYard'].includes(name)?await import('./hospital-ride.js'):['yihu','tianhu'].includes(name)?await import('./shore-ride.js'):await import('./'+name+'-ride.js');
+      const district=name==='terminal'?await import('./transport-ride.js'):name==='yard'?await import('./oldyard-ride.js'):['hospital','lakeStreet','vehicleYard'].includes(name)?await import('./hospital-ride.js'):['yihu','tianhu'].includes(name)?await import('./shore-ride.js'):await import('./'+name+'-ride.js');
       const trip=district[name+'Trip'](W.roads),limit=district[name+'Speed'];
       const polys=new Set(mapFootprints(W));
       const mapped=name==='yard'&&W.D.oldYard?Number(!!W.mats.yardLamp)+Number(!!W.mats.yardGlass):W.tops.filter(t=>(name==='hospital'?t.st===8&&['二号楼','一号楼'].includes(t.name):name==='station'?(t.fireStation||t.serviceHall):t[({mingwang:'crown',club:'waterClub',xueyuan:'gardenVilla',tianhu:'atrium',estates:'estatesSchool',culture:'cultureClub'})[name]??name])&&polys.has(t.p)).length;
@@ -81,7 +81,7 @@ async function run(browser,label){
     const [count,roads]={
       '#yihu':[7,[19]],'#tianhu':[1,[241,240]],'#breeze':[14,[20,14]],'#yuxian':[13,[707,705]],
       '#huoli':[12,[332,570,568,569]],'#mingdu':[11,[20]],'#station':[2,[647]],'#yuxiu':[2,[14,20]],
-      '#estates':[11,[243,20]],'#culture':[2,[174]],'#mingwang':[5,[437,568]],'#club':[1,[614]],'#busyard':[2,[538]],'#office':[1,[333]],'#academy':[10,[192,409]],'#xueyuan':[136,[192]],'#hospital':[2,[613]],'#hujing1':[2,[647]],'#yard':[2,[332]],'#xiaofeng':[5,[20]],'#lakeside':[1,[19]],'#crescent':[3,[20]],
+      '#estates':[11,[243,20]],'#culture':[2,[174]],'#mingwang':[5,[437,568]],'#club':[1,[614]],'#terminal':[1,[724]],'#busyard':[2,[538]],'#office':[1,[333]],'#academy':[10,[192,409]],'#xueyuan':[136,[192]],'#hospital':[2,[613]],'#hujing1':[2,[647]],'#yard':[2,[332]],'#xiaofeng':[5,[20]],'#lakeside':[1,[19]],'#crescent':[3,[20]],
       '#equ':[68,[679,681,675,682,651,192,678]],
       '#aqu':[1035,[251,48,703,698,259]],'#bqu':[738,[251,698,261]],
       '#cqu':[590,[261,230,686]],'#hujing':[366,[667,622,650]],'#shanquan':[44,[22,15,12,13]]
@@ -94,7 +94,7 @@ async function run(browser,label){
       // the centreline. The rider must hold the right lane and pass inside them.
       assert.ok(Math.abs(report.along)<1.05);
       assert.ok(report.lateral>.4&&report.lateral<1.2);
-    }else if(['#tianhu','#breeze','#yuxian','#huoli','#station','#yuxiu','#estates','#culture','#mingwang','#club','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'].includes(label))assert.ok(report.laneError<1.1);
+    }else if(['#tianhu','#breeze','#yuxian','#huoli','#station','#yuxiu','#estates','#culture','#mingwang','#club','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'].includes(label))assert.ok(report.laneError<1.1);
     else assert.ok(report.error<1.8);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
     if(label==='#bqu')assert.equal(report.limit,2.12);
@@ -111,6 +111,10 @@ async function run(browser,label){
       assert.equal(report.limit,2.15);
       assert.equal(report.metres,140);
       assert.ok(report.left>1.9&&report.right===0);
+    }else if(label==='#terminal'){
+      assert.equal(report.limit,1.86);
+      assert.equal(report.metres,69);
+      assert.ok(report.left>1.48&&report.right===0);
     }else if(label==='#busyard'){
       assert.equal(report.limit,1.89);
       assert.equal(report.metres,168);
@@ -381,6 +385,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
