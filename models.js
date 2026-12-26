@@ -91,7 +91,7 @@ export function parkedCarSilhouette(){
   cab.computeVertexNormals();
   const parts=[[body,null,'#fff'],[cab,null,'#10171b']];
   for(const side of [-1,1]) for(const z of [-1.35,1.35]){
-    parts.push([new T.PlaneGeometry(.56,.52),M(side*.91,.28,z,0,side*Math.PI/2),'#141414']);
+    parts.push([new T.PlaneGeometry(.56,.56),M(side*.91,.28,z,0,side*Math.PI/2),'#141414']);
   }
   const g=merge(parts);
   const {normal,color}=g.attributes;

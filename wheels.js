@@ -2,31 +2,41 @@ import * as T from './lib/three.module.min.js';
 
 // The local X axis is the axle and the car moves along +Z. Measure the
 // four hubs separately, since even opposite wheels can be offset slightly.
-function measure(geometry){
+const corner=(position,i)=>(position.getZ(i)<0?2:0)+(position.getX(i)<0?1:0);
+export function wheelLayout(geometry){
   const {position,kind}=geometry.attributes;
   if(!kind)return null;
   const bounds=Array.from({length:4},()=>new T.Box3());
-  const corner=i=>(position.getZ(i)<0?2:0)+(position.getX(i)<0?1:0);
   const point=new T.Vector3();
   for(let i=0;i<position.count;i++){
-    if(kind.getX(i)===3)bounds[corner(i)].expandByPoint(point.fromBufferAttribute(position,i));
+    if(kind.getX(i)===3)bounds[corner(position,i)].expandByPoint(point.fromBufferAttribute(position,i));
   }
   if(bounds.some(b=>b.isEmpty()||b.max.y<=b.min.y))return null;
   const centres=bounds.map(b=>b.getCenter(new T.Vector3()));
+  return {
+    centres,
+    half:centres.reduce((sum,c)=>sum+Math.abs(c.x),0)/4,
+    front:(centres[0].z+centres[1].z)/2,
+    rear:-(centres[2].z+centres[3].z)/2,
+    radius:bounds.reduce((sum,b)=>sum+b.max.y-b.min.y,0)/8
+  };
+}
+
+function measure(geometry){
+  const layout=wheelLayout(geometry);
+  if(!layout)return null;
+  const {position,kind}=geometry.attributes;
+  const {centres,front,rear,radius}=layout;
   // Leave non-wheel vertices at (0,0). This mask also works in the depth
   // shader, where the car paint's material-kind attribute is unavailable.
   const hub=new T.BufferAttribute(new Float32Array(position.count*2),2);
   for(let i=0;i<position.count;i++){
     if(kind.getX(i)!==3)continue;
-    const {y,z}=centres[corner(i)];
+    const {y,z}=centres[corner(position,i)];
     hub.setXY(i,y,z);
   }
   geometry.setAttribute('wheelHub',hub);
-  return {
-    front:(centres[0].z+centres[1].z)/2,
-    rear:-(centres[2].z+centres[3].z)/2,
-    radius:bounds.reduce((sum,b)=>sum+b.max.y-b.min.y,0)/8
-  };
+  return {front,rear,radius};
 }
 
 function rotateWheels(material){

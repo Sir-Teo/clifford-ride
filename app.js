@@ -1,6 +1,7 @@
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {streetLighting} from './street-lighting.js';
@@ -173,9 +174,18 @@ const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i
 const distantCanopy = distantTrees(S,by[0],TM.tree.low[0]);
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
-// parked cars: eight makes, close, middling and far
-{const o=by[4],MIX=[0,1,2,4,0,3,1,5,2,1,6,4,0,5,2,7,1,3];split(o,(t,i)=>MIX[(i*7+(i>>4))%18],8).forEach((p,k)=>{if(!p.n)return;const g=CARS.cars[k];layer(p,[[g[0],CARS.still]],0,34*q,1,120);layer(p,[[g[1],CARS.still]],34*q,150*q,1,500)});
- layer(o,[[parkedCarSilhouette(),cl.m]],150*q,420,1,2600)}
+// Fit parked cars once, before splitting the same matrices across all LODs.
+{
+  const o=by[4];
+  poseParkedCars(o,CARS.cars,S,W.mats,ground);
+  split(o,parkedModel,8).forEach((p,k)=>{
+    if(!p.n)return;
+    const g=CARS.cars[k];
+    layer(p,[[g[0],CARS.still]],0,34*q,1,120);
+    layer(p,[[g[1],CARS.still]],34*q,150*q,1,500);
+  });
+  layer(o,[[parkedCarSilhouette(),cl.m]],150*q,420,1,2600);
+}
 layer(by[5],[[CARS.scoot[0],CARS.scootM]],0,14*q,1,80);layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
 {const FT=fittingModels(),K=[FT.win,FT.bare,FT.pots,FT.ac],L=[[],[],[],[]];for(const f of W.fits)L[f[0]].push(f);W.fits.length=0;L.forEach((a,t)=>{if(!a.length)return;const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));a.forEach((f,i)=>{mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);o.c.set(f[7],i*3)});layer(o,[K[t]],0,(t===0?70:t===3?80:60)*q,1,[3500,900,900,1800][t])})}

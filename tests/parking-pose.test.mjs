@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import {blocksTravelLane,roadIndex,seg} from '../navigation.js';
+import {zebraCrossings} from '../tactile.js';
+import {carLow,parkedCarSilhouette} from '../models.js';
+import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
+
+const read=name=>JSON.parse(readFileSync(new URL('../'+name+'.json',import.meta.url)));
+const pack=read('models/cars'),bytes=Buffer.from(pack.data,'base64');
+const cars=pack.head.cars.map(({geo:g})=>{
+  const p=new T.BufferAttribute(new Float32Array(g.n*3),3);
+  const kind=new T.BufferAttribute(new Float32Array(g.n),1);
+  for(let i=0;i<g.n;i++){
+    for(let k=0;k<3;k++)p.array[i*3+k]=g.mn[k]+g.s[k]*bytes.readUInt16LE(g.p[0]+8*i+2*k)/65535;
+    kind.setX(i,bytes[g.nn[0]+4*i+3]);
+  }
+  return g.lod.map(([offset,count])=>new T.BufferGeometry().setAttribute('position',p)
+    .setAttribute('kind',kind).setIndex(new T.BufferAttribute(
+      new Uint16Array(bytes.buffer,bytes.byteOffset+offset,count),1)));
+});
+// Assess each LOD independently at the bottoms of the actual indexed tyres,
+// including any asymmetric wheels and the silhouette's wheel planes.
+function treadCentres(g){
+  const {position:p,kind}=g.attributes;
+  const bounds=Array.from({length:4},()=>new T.Box3());
+  for(let j=0;j<(g.index?.count??p.count);j++){
+    const i=g.index?g.index.getX(j):j;
+    if((kind&&kind.getX(i)!==3)||p.getY(i)>.021)continue;
+    const v=new T.Vector3().fromBufferAttribute(p,i);
+    bounds[(v.x<0?0:1)+(v.z>0?0:2)].expandByPoint(v);
+  }
+  return bounds.map(b=>{
+    assert(!b.isEmpty());
+    const point=b.getCenter(new T.Vector3());
+    point.y=b.min.y;
+    return point;
+  });
+}
+
+function instances(a,surface){
+  const m=new Float32Array(16*a.length);
+  a.forEach(({x,z,s},i)=>new T.Matrix4().makeRotationY(s).setPosition(x,surface(x,z),z).toArray(m,16*i));
+  return {a,m};
+}
+
+test('measures all eight makes and retains the original make order',()=>{
+  const mix=[0,1,2,4,0,3,1,5,2,1,6,4,0,5,2,7,1,3];
+  for(let i=0;i<8000;i++)assert.equal(parkedModel(null,i),mix[(i*7+(i>>4))%18]);
+  for(const [g] of cars){
+    const {front,rear,half}=footprint(g);
+    assert(front>1&&front<1.65&&rear<-1.2&&rear>-1.5&&half>.60&&half<.85);
+  }
+  assert.deepEqual(footprint(carLow().g),{front:1.35,rear:-1.35,half:.82});
+});
+
+test('rigid support plane preserves position and heading at arbitrary yaw',()=>{
+  const a=Array.from({length:100},(_,i)=>Object.freeze({x:i-50,z:2*i,s:.37*i}));
+  for(const models of [cars,Array(8).fill([carLow().g])]){
+    const grade=(x,z)=>3+.13*x-.18*z;
+    const o=instances(a,grade);
+    poseParkedCars(o,models,new T.Scene(),{},grade);
+    a.forEach(({x,z,s},i)=>{
+      const matrix=new T.Matrix4().fromArray(o.m,16*i);
+      assert(Math.abs(matrix.determinant()-1)<1e-6);
+      const axes=[0,1,2].map(j=>new T.Vector3().setFromMatrixColumn(matrix,j));
+      for(const axis of axes)assert(Math.abs(axis.length()-1)<1e-6);
+      assert(Math.abs(axes[2].x*Math.cos(s)-axes[2].z*Math.sin(s))<1e-6);
+      assert.equal(matrix.elements[12],x);
+      assert.equal(matrix.elements[14],z);
+      for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+        const tread=new T.Vector3(u,0,v).applyMatrix4(matrix);
+        assert(Math.abs(tread.y-grade(tread.x,tread.z))<1e-5);
+      }
+    });
+  }
+});
+
+test('sample actual overlapping triangles and ignore scenery',()=>{
+  const scene=new T.Scene(),lane=new T.MeshBasicMaterial();
+  function triangle(h,m){
+    const g=new T.BufferGeometry().setFromPoints([new T.Vector3(-8,h,-8),new T.Vector3(-8,h+.16,8),new T.Vector3(8,h+.32,-8)]).setIndex([0,1,2]);
+    scene.add(new T.Mesh(g,m));
+  }
+  triangle(.07,lane);triangle(.04,lane);triangle(.15,new T.MeshBasicMaterial());
+  const y=parkingHeights([-8,-4,0,8],[-8,-4,0,8],scene,{lane},()=>0);
+  assert.deepEqual(Array.from(y,h=>Math.round(h*100)),[7,19,31,0]);
+});
+
+test('actual parked fleet settles on generated street and bay surfaces',()=>{
+  const data=read('data/world');
+  W.setData(data);W.prepRoads();
+  const {roadH}=roadIndex(W.roads);
+  const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
+  const cross=[];
+  for(const [r,ds] of zebraCrossings(W.roads))for(const d of ds){
+    const [x,z]=W.at(r,d);cross.push([x,z,r.w/2]);
+  }
+  const carsHere=data.items.filter(t=>t[2]===4).map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+    !cross.some(([x,z,r])=>Math.hypot(x-t.x,z-t.z)<r+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
+  const scene=new T.Scene();
+  for(const key of ['road','lane','pave','kerb','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  W.makeRoads(bays);W.flush(scene);
+  const surface=(x,z)=>{
+    let y=0,p=0;
+    for(const [a,b,r] of roadH.get(x,z)){
+      const d=seg(x,z,a,b)[0];
+      if(d<r.w/2)y=Math.max(y,W.roadY(r.c));
+      else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11);
+    }
+    return W.ground(x,z)+(y||p);
+  };
+  const o=instances(carsHere,surface),original=o.m.slice();
+  const start=performance.now();
+  poseParkedCars(o,cars,scene,W.mats,W.ground);
+  const elapsed=performance.now()-start;
+  const far=treadCentres(parkedCarSilhouette());
+  assert(far.every(point=>Math.abs(point.y)<1e-6));
+  const treads=cars.map(([near,mid])=>[treadCentres(near),treadCentres(mid),far]);
+  function measure(m){
+    const X=[],Y=[],Z=[];
+    for(let i=0;i<carsHere.length;i++){
+      const matrix=new T.Matrix4().fromArray(m,i*16);
+      assert(Math.abs(matrix.determinant()-1)<1e-6);
+      assert.equal(m[i*16+12],original[i*16+12]);
+      assert.equal(m[i*16+14],original[i*16+14]);
+      for(const level of treads[parkedModel(null,i)])for(const point of level){
+        const p=point.clone();
+        // The original distant planes stopped 2 cm above the model origin.
+        if(m===original && level===far)p.y=.02;
+        p.applyMatrix4(matrix);
+        X.push(p.x);Y.push(p.y);Z.push(p.z);
+      }
+    }
+    const H=parkingHeights(X,Z,scene,W.mats,W.ground);
+    const errors=[[],[],[]];
+    Y.forEach((y,i)=>errors[Math.floor(i/4)%3].push(Math.abs(y-H[i])));
+    return errors.map(gaps=>{
+      gaps.sort((a,b)=>a-b);
+      return {mean:gaps.reduce((a,b)=>a+b,0)/gaps.length,over5cm:gaps.filter(h=>h>.05).length,
+        p95:gaps[Math.floor(gaps.length*.95)],max:gaps.at(-1)};
+    });
+  }
+  const before=measure(original),after=measure(o.m);
+  console.log({n:carsHere.length,elapsed,before,after});
+  assert.equal(carsHere.length,7546);
+  for(let i=0;i<3;i++){
+    assert(after[i].mean<before[i].mean*.1);
+    assert(after[i].over5cm<before[i].over5cm*.1);
+  }
+});
