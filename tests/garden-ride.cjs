@@ -30,33 +30,37 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(label==='#shanquan'){
-    const report=await page.evaluate(async()=>{
+  if(label==='#shanquan'||label==='#hujing'){
+    const lake=label==='#hujing';
+    const report=await page.evaluate(async lake=>{
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
       const {shanSpeed,shanTrip}=await import('./shan-ride.js');
-      const trip=shanTrip(W.roads),polys=new Set(mapFootprints(W));
-      const mapped=W.tops.filter(t=>t.shan&&polys.has(t.p)).length;
+      const {hujingSpeed,hujingTrip}=await import('./hujing-ride.js');
+      const trip=(lake?hujingTrip:shanTrip)(W.roads),polys=new Set(mapFootprints(W));
+      const mapped=W.tops.filter(t=>(lake?t.hujing:t.shan)&&polys.has(t.p)).length;
       const {bike,look,tick}=ride,roads=new Set();
       const state=()=>document.getElementById('journey').dataset.state;
-      let time=0,speed=0,gap=0,pool=0;
-      while(time<310&&state()==='riding'){
+      let time=0,speed=0,gap=0,left=0,right=0;
+      while(time<360&&state()==='riding'){
         tick(.05);time+=.05;
         speed=Math.max(speed,bike.v);
         gap=Math.max(gap,bike.on.e);
         roads.add(W.roads.indexOf(bike.on.r));
-        if(Math.abs(bike.z-168)<10)pool=Math.min(pool,look.x);
+        if(lake||Math.abs(bike.z-168)<10)right=Math.min(right,look.x);
+        left=Math.max(left,look.x);
       }
-      const end=W.at(W.roads[13],W.roads[13].L[1]-5);
-      return {time,speed,gap,pool,mapped,limit:shanSpeed,metres:trip.length,roads:[...roads],
-        error:Math.hypot(bike.x-end[0],bike.z-end[1]),stopped:bike.v===0,state:state(),z:bike.z};
-    });
+      const end=trip.point(trip.length);
+      return {time,speed,gap,left,right,mapped,limit:lake?hujingSpeed:shanSpeed,metres:trip.length,
+        roads:[...roads],error:Math.hypot(bike.x-end[0],bike.z-end[1]),
+        stopped:bike.v===0,state:state(),x:bike.x,z:bike.z};
+    },lake);
     console.log(label,report);
     assert.equal(report.state,'arrived');
-    assert.equal(report.mapped,44);
-    assert.deepEqual(report.roads,[22,15,12,13]);
+    assert.equal(report.mapped,lake?366:44);
+    assert.deepEqual(report.roads,lake?[667,622,650]:[22,15,12,13]);
     assert.ok(report.stopped&&report.error<1.8);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
-    assert.ok(report.pool< -1);
+    assert.ok(report.right<(lake?-.6:-1)&&report.left>.6);
     assert.deepEqual(errors,[]);
     await page.close();
     return;
@@ -282,6 +286,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

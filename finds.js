@@ -168,7 +168,7 @@ const KIND={school:['A school on the real map.','真实地图上的学校。'],h
 // building years as listed on fang.com
 const YEARS=[[/A区/,1993],[/B区/,1995],[/C区/,1996],[/E区/,1997],[/绿怡居/,1999],[/青怡居|康怡居|绿怡花园/,2002],[/湖景居/,2000],[/D区/,1996],[/活力花园$/,2006],[/海晴居/,2004],[/祈福名都/,2014],[/缤纷汇/,2018]],YR=n=>(YEARS.find(y=>y[0].test(n))||[])[1];
 // homes and buildings per zone, from the same listings
-const HOMES=[[/青怡居/,3220,164],[/康怡居/,2160,90],[/绿怡居/,1600,336],[/绿怡花园/,270,221],[/海晴居/,1788,74],[/C区/,4500,1023],[/D区/,880,220],[/湖景居/,3200,730],[/活力花园$/,1200,12],[/祈福名都/,2063,15]],HM=n=>HOMES.find(h=>h[0].test(n));
+const HOMES=[[/青怡居/,3220,164],[/康怡居/,2160,90],[/绿怡居/,1600,336],[/绿怡花园/,270,221],[/海晴居/,1788,74],[/C区/,4500,1023],[/D区/,880,220],[/活力花园$/,1200,12],[/祈福名都/,2063,15]],HM=n=>HOMES.find(h=>h[0].test(n));
 // what street names mean, word for word
 const NAMES={湖景:'lake view',福华:'fortune and splendour',绿怡:'green and at ease',康怡:'healthy and at ease',翠湖:'emerald lake',蝶舞:'dancing butterflies',倚湖:'leaning on the lake',青怡:'fresh and at ease',祈福天湖:'lake in the sky',环湖:'round the lake',福荫:'in the shade of good fortune',福怡:'fortune and ease',福宁:'fortune and calm',担水涌:'carry-water creek',一条树:'one tree',十字:'crossroads',水松:'water pine',石桥屋:'stone bridge house',红祠堂:'red ancestral hall',塘边:'beside the pond',大塘基:'big pond dyke',钟一飞鹅:'flying goose, Zhong First village',莲塘里:'lotus pond lane',望楼岗:'watchtower hill',永安:'lasting peace',文明:'civility',礼贤:'honour the wise',学艺:'learn a craft',兴学:'let learning flourish',新六亩:'the new six mu, a mu being a fifteenth of a hectare',沙田:'sand fields',岗顶:'top of the hill',白山:'white mountain',人民:'the people',解放:'liberation',石仔岗:'pebble hill'};
 // things seen in photographs or aerial pictures of the estate: id, x, z, how near, words
@@ -221,7 +221,19 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
     list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
                en:[en||name,f[0]],zh:[name,f[1]]});
   }
-  for(const z of W.D.zones){const o=W.pts(z[3]);if(o.length<3)continue;let n=0;for(const b of sceneBuildings(W.D))if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
+  for(const z of W.D.zones){
+    const o=W.pts(z[3]);
+    if(o.length<3)continue;
+    if(W.D.hujing&&z[0]==='祈福新邨湖景居'){
+      // Property databases count different things as a building. Use
+      // the observable stairs and a detail the rider can spot instead.
+      const n=W.D.hujing.sites.length;
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:[z[0],`The model has ${n} stair entrances here. At the east end of 湖景十八街, look for four under one roof opposite a pair across the street.`],
+        zh:[z[0],`模型中有${n}个楼梯入口。湖景十八街东端，南侧长排楼有四个入口，街对面的楼有两个。`]});
+      continue;
+    }
+    let n=0;for(const b of sceneBuildings(W.D))if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
   performance.mark('F-places');
   // every named street, measured on the map
   const ST=new Map();for(const q of W.roads){if(!rideable(q)||!q.n)continue;let s=ST.get(q.n);if(!s)ST.set(q.n,s={n:q.n,len:0,lo:1e9,hi:-1e9,b:0,P:[]});const n=Math.max(1,Math.round(q.len/6)),m=s.P.length;for(let i=0;i<n;i++){const a=W.at(q,(i+.5)*q.len/n),y=ground(a[0],a[1]);s.lo=Math.min(s.lo,y);s.hi=Math.max(s.hi,y);

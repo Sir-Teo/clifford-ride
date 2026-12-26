@@ -16,7 +16,7 @@ W.prepRoads();
 const {shan}=W.D,{sites}=shan;
 const label=s=>s.row+' #'+s.index;
 const near=(a,b,d=.001)=>assert.ok(Math.abs(a-b)<d,a+' vs '+b);
-const mapped=sceneBuildings({...W.D,shan:undefined});
+const mapped=sceneBuildings({...W.D,hujing:undefined,shan:undefined});
 
 test('山泉居 protects source records, prior districts and unrecognised geometry',()=>{
   const raw={...data,buildings:structuredClone(data.buildings),roads:structuredClone(data.roads)};
@@ -33,7 +33,7 @@ test('山泉居 protects source records, prior districts and unrecognised geomet
     assert.equal(shanModel(changed),changed,key+' '+i);
   }
   assert.deepEqual(shan.removed,new Set(W.D.buildings.slice(5430,5470)));
-  const scene=sceneBuildings(W.D);
+  const scene=shan.buildings;
   assert.equal(scene.length,mapped.length+4+shanAncillary.length);
   for(const [i,b] of mapped.entries())if(!shan.removed.has(b))assert.equal(scene[i],b);
   const old=sites.map(s=>s.source).filter(n=>n!==null);
@@ -201,7 +201,7 @@ test('three level basins fill the D inside the entrance drive and clear parked c
 });
 
 test('two rectangular roofs on the western slope remain separate from the apartment census',()=>{
-  const scene=sceneBuildings(W.D);
+  const scene=shan.buildings;
   assert.equal(shanAncillary.length,2);
   for(const [j,s] of shanAncillary.entries()){
     assert.deepEqual(scene.at(j-2),[3,1,1,'',s.p.flat().map(n=>n*10),0]);

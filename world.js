@@ -26,6 +26,7 @@ import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
 import {wonderlandOpening} from './wonderland-front.js';
 import {isSuites} from './wonderland-plaza.js';
+import {hujingModel} from './hujing-site.js';
 import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
 import {haiqingModel} from './haiqing-site.js';
@@ -39,6 +40,7 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(D.shan)shanBasin(terr,box,grid);
+  D=hujingModel(D,grid);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -538,7 +540,7 @@ function kerbs(bays){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
-        const driveway=(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
+        const driveway=(D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
         const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
@@ -610,7 +612,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(metroSite.replaced.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
+    if(metroSite.replaced.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){
