@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,pose} from '../tools/ride-footage.cjs';
+import {haiqingDrive} from '../haiqing-site.js';
+import {seg} from '../navigation.js';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
 
@@ -81,4 +83,34 @@ test('Kornville keeps the same wheel speed through the straight and the fountain
       assert.ok(b.h<a.h);
     }else assert.ok(b.x>a.x&&Math.abs(a.z-425.6)<.15);
   }
+});
+
+test('Haiqing looks up at the flats, then coasts to a stop facing the fountain',async()=>{
+  const W=await import('../world.js');
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
+  W.prepRoads();
+  assert.equal(haiqing[1],7.5*24);
+  assert.equal(watermark[1],4.5*24);
+  for(const shot of [haiqing,watermark]){
+    const east=shot===haiqing,sign=east?1:-1;
+    const [start,end]=W.roads[east?467:haiqingDrive].p.slice(-2);
+    for(let i=0;i<shot[1];i++){
+      const a=pose(shot,i),b=pose(shot,i+1);
+      assert.ok(seg(a.x,a.z,start,end)[0]<1e-6);
+      assert.ok(sign*(b.x-a.x)>0);
+      assert.ok(sign*(b.pan-a.pan)>=0&&Math.abs(b.pan-a.pan)*24<.19);
+      assert.ok(sign*(b.tilt-a.tilt)>=0&&Math.abs(b.tilt-a.tilt)*24<.04);
+      if(east||i<=shot[1]*.62)assert.equal(a.v,2.28);
+      assert.ok(b.v>=0&&b.v<=a.v);
+      // Compare the frame displacement with the mean wheel speed.
+      // Simpson's rule is exact on each cubic part of the brake curve.
+      const mean=(a.v+4*pose(shot,i+.5).v+b.v)/6;
+      assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-mean)<1e-5);
+    }
+  }
+  const flats=pose(haiqing,haiqing[1]-1),stop=pose(watermark,watermark[1]);
+  assert.ok(flats.pan>1.08&&flats.tilt>.4);
+  assert.equal(stop.v,0);
+  const fountain=Math.atan2(-706-stop.x,stop.z-148.3);
+  assert.ok(Math.abs(stop.h-stop.pan-fountain)<Math.PI/180);
 });

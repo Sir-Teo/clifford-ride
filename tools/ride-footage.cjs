@@ -28,7 +28,11 @@ const haojing=['haojing',288,164.46,478.1,-.000768,2.50,.53,-.53,.145,0];
 // drive around the shell fountain. The bike follows the arc itself.
 const kornville=['kornville',180,-653.3,425.6531,Math.atan2(62.7,.6),2.38,.17,-.66,.162,0];
 const pearl=['pearl',108,-593.35+19.45*Math.cos(.35),511+19.45*Math.sin(.35),.35,2.38,.91,1.59,.048,0];
-const takes=[...shots,ninth,haojing,kornville,pearl];
+// 海晴居. Follow the slight fall in the centreline on road 467, then
+// cut to the last westbound segment of road 458 facing the fountain.
+const haiqing=['haiqing',180,-766,277-23.8*.5/167.6,Math.atan2(167.6,.5),2.28,.285,1.085,.235,0];
+const watermark=['watermark',108,-676.3,147.1-36.3*.8/52.4,Math.atan2(-52.4,.8),2.28,.345,.116,.161,0];
+const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -41,10 +45,17 @@ function pose(shot,frame){
     pan=from+(to-from)*turn;
     tilt=pitch-.11*Math.sin(Math.PI*turn);
   }
-  if(name==='kornville'||name==='pearl'){
+  if(name==='kornville'||name==='pearl'||name==='haiqing'||name==='watermark'){
     const turn=ease(Math.min(1,Math.max(0,(u-.055)/.883)));
     pan=from+(to-from)*turn;
-    tilt=pitch-(name==='pearl'?.08:.115)*Math.sin(Math.PI*turn);
+    if(name==='haiqing'||name==='watermark')tilt=pitch+(name==='haiqing'?.167:-.082)*turn;
+    else tilt=pitch-(name==='pearl'?.08:.115)*Math.sin(Math.PI*turn);
+    if(name==='watermark'){
+      // Integrate the smooth stop over the final 38% of the approach.
+      const b=Math.max(0,(u-.62)/.38);
+      v=speed*(1-ease(b));
+      distance=speed*span*(u-.38*b**3*(1-b/2));
+    }
     if(name==='pearl'){
       const a=h-distance/19.45;
       return {x:-593.35+19.45*Math.cos(a),z:511+19.45*Math.sin(a),h:a,v,pan,tilt};
@@ -63,7 +74,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,haojing,kornville,pearl,pose};
+module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);
