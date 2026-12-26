@@ -30,12 +30,14 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(label==='#kornville'){
-    const report=await page.evaluate(async()=>{
+  if(label==='#haiqing'||label==='#kornville'){
+    const north=label==='#haiqing';
+    const report=await page.evaluate(async north=>{
       const {kornvilleDrive,kornvilleSpeed}=await import('./kangyi-site.js');
+      const {haiqingDrive,haiqingSpeed}=await import('./haiqing-site.js');
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
-      const mapped=new Set(mapFootprints(W)),homes=W.tops.filter(t=>t.kangyi&&mapped.has(t.p));
-      const r=W.roads[W.D.kangyi.start+kornvilleDrive],end=W.at(r,r.len-6);
+      const mapped=new Set(mapFootprints(W)),homes=W.tops.filter(t=>(north?t.haiqing:t.kangyi)&&mapped.has(t.p));
+      const r=W.roads[north?haiqingDrive:W.D.kangyi.start+kornvilleDrive],end=W.at(r,r.len-6);
       const {bike,look,tick}=ride;
       const state=()=>document.getElementById('journey').dataset.state;
       const start=bike.z;
@@ -48,14 +50,15 @@ async function run(browser,label){
         speed=Math.max(speed,bike.v);
       }
       return {start,end:bike.z,error:Math.hypot(bike.x-end[0],bike.z-end[1]),speed,time,
-        left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,kornvilleSpeed};
-    });
+        left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,limit:north?haiqingSpeed:kornvilleSpeed,pan:look.x};
+    },north);
     console.log(label,report);
     assert.equal(report.state,'arrived');
-    assert.equal(report.homes,222);
-    assert.ok(report.stopped&&report.error<1.5&&report.end-report.start>330);
-    assert.ok(report.speed<=report.kornvilleSpeed&&report.gap<.4);
+    assert.equal(report.homes,north?74:222);
+    assert.ok(report.stopped&&report.error<1.5&&(north?report.start-report.end>145:report.end-report.start>330));
+    assert.ok(report.speed<=report.limit&&report.gap<.4);
     assert.ok(report.left>.17&&report.right<-.5);
+    if(north)assert.ok(Math.abs(report.pan-.13)<.05);
     assert.deepEqual(errors,[]);
     await page.close();
     return;
@@ -240,6 +243,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

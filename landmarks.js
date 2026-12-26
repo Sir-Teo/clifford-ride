@@ -2,6 +2,7 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {makeHaiqing} from './haiqing.js';
 import {makeKangyi} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
@@ -76,13 +77,15 @@ const SPH=new T.SphereGeometry(1,14,9),blob=(x,y,z,s,c,ry=0,rz=0)=>put('plain',S
 const butterfly=(x,z,ry,c)=>{const y=ground(x,z),q=Math.cos(ry),t=Math.sin(ry);cyl('plain',x,y-.3,z,.42,1.1,'#d9c3a0',12);blob(x,y+1.2,z,[.42,.42,.42],WH);for(const s of[-1,1]){blob(x+q*s*.44,y+2.08,z-t*s*.44,[.5,.3,.05],c,ry,s*.75);blob(x+q*s*.32,y+1.68,z-t*s*.32,[.32,.22,.05],[c[0]*.8,c[1]*.9,c[2]],ry,-s*.45)}blob(x,y+1.8,z,[.06,.36,.06],DK,ry);solid(x,z,.9,.9)};
 // pools, channel and ornaments of the garden zones: outlines from aerial pictures, looks from photographs
 function gardens(){
-  // 海晴居: lagoon on one side of the entrance, stepped channel on the other
-  pond([[-754,101.5],[-742,103.5],[-730,104.5],[-722.5,107],[-723,114],[-730,120],[-735,129],[-741,126],[-739,116],[-748,112]]);
-  pond([[-690,102.5],[-678,102],[-668,103],[-667,110],[-672,117],[-678,124],[-685,122],[-689,113]]);
-  for(let i=0;i<7;i++){const a=-665.5+i*21.6,b=a+21.2,y=Math.max(ground(a,103),ground(b,103),ground(a,109),ground(b,109))+.12;pond([[a,102.6],[b,102.6],[b,108.6],[a,108.6]],{sharp:1,y});if(i%2)for(let k=0;k<5;k++)blob(a+3+k*1.1,y+.12,108.1-(k%2)*.5,[.75,.45,.6],[.42,.38,.31],k)}
-  patch(-710,176,-681,197,14,(g,w,h)=>{g.beginPath();g.moveTo(3,1);g.bezierCurveTo(12,3,18,-2,w-1,5);g.bezierCurveTo(w-3,12,w-1,16,w-6,h-1);g.bezierCurveTo(18,h-4,12,h+1,5,h-3);g.bezierCurveTo(7,14,1,9,3,1);g.fillStyle='#a9c8d2';g.fill();g.clip();g.lineWidth=.55;for(let i=-3;i<16;i++){g.strokeStyle=i%2?'#eef4f3':'#6fa9bd';g.beginPath();for(let x=0;x<=w;x+=.5)g.lineTo(x,i*1.7+Math.sin(x*.42+i*.5)*1.5);g.stroke()}speck(g,w,h,4000,.06)});
-  // the shell with the name of the zone
-  {const x=-721.5,z=100,y=ground(x,z);for(const s of[-1,1])sign('',x,y+1.65,z+s*.05,s>0?0:PI,4.4,3.3,{glow:.35,draw:(g,w,h)=>{const cx=w*.5,cy=h*.93,n=8,P=[];for(let i=0;i<=n;i++){const a=PI*(1.04+.92*i/n);P.push([cx+Math.cos(a)*w*.46,cy+Math.sin(a)*h*.86])}g.beginPath();g.moveTo(cx-w*.08,cy);g.lineTo(...P[0]);for(let i=0;i<n;i++){const a=P[i],b=P[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;g.quadraticCurveTo(cx+(mx-cx)*1.13,cy+(my-cy)*1.13,...b)}g.lineTo(cx+w*.08,cy);g.closePath();g.fillStyle='#a9c0b4';g.fill();g.strokeStyle='#f6f6f1';g.lineWidth=w*.022;g.stroke();for(const p of P.slice(1,-1)){g.beginPath();g.moveTo(cx,cy);g.lineTo(...p);g.stroke()}g.fillStyle='#1f78ad';g.font=`700 ${h*.15}px ${FONT}`;g.textAlign='center';[...'海晴居'].forEach((t,i)=>g.fillText(t,w*.3,h*(.36+i*.17)));g.font=`italic 700 ${h*.13}px Georgia,serif`;g.fillText('Watermark',w*.67,h*.72)}});box('pave',x,y-.3,z,3.2,.42,.7,'#d9c3a0');solid(x,z,3.6,.8)}
+  if(!W.D.haiqing){
+    // 海晴居: lagoon on one side of the entrance, stepped channel on the other
+    pond([[-754,101.5],[-742,103.5],[-730,104.5],[-722.5,107],[-723,114],[-730,120],[-735,129],[-741,126],[-739,116],[-748,112]]);
+    pond([[-690,102.5],[-678,102],[-668,103],[-667,110],[-672,117],[-678,124],[-685,122],[-689,113]]);
+    for(let i=0;i<7;i++){const a=-665.5+i*21.6,b=a+21.2,y=Math.max(ground(a,103),ground(b,103),ground(a,109),ground(b,109))+.12;pond([[a,102.6],[b,102.6],[b,108.6],[a,108.6]],{sharp:1,y});if(i%2)for(let k=0;k<5;k++)blob(a+3+k*1.1,y+.12,108.1-(k%2)*.5,[.75,.45,.6],[.42,.38,.31],k)}
+    patch(-710,176,-681,197,14,(g,w,h)=>{g.beginPath();g.moveTo(3,1);g.bezierCurveTo(12,3,18,-2,w-1,5);g.bezierCurveTo(w-3,12,w-1,16,w-6,h-1);g.bezierCurveTo(18,h-4,12,h+1,5,h-3);g.bezierCurveTo(7,14,1,9,3,1);g.fillStyle='#a9c8d2';g.fill();g.clip();g.lineWidth=.55;for(let i=-3;i<16;i++){g.strokeStyle=i%2?'#eef4f3':'#6fa9bd';g.beginPath();for(let x=0;x<=w;x+=.5)g.lineTo(x,i*1.7+Math.sin(x*.42+i*.5)*1.5);g.stroke()}speck(g,w,h,4000,.06)});
+    // the shell with the name of the zone
+    {const x=-721.5,z=100,y=ground(x,z);for(const s of[-1,1])sign('',x,y+1.65,z+s*.05,s>0?0:PI,4.4,3.3,{glow:.35,draw:(g,w,h)=>{const cx=w*.5,cy=h*.93,n=8,P=[];for(let i=0;i<=n;i++){const a=PI*(1.04+.92*i/n);P.push([cx+Math.cos(a)*w*.46,cy+Math.sin(a)*h*.86])}g.beginPath();g.moveTo(cx-w*.08,cy);g.lineTo(...P[0]);for(let i=0;i<n;i++){const a=P[i],b=P[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;g.quadraticCurveTo(cx+(mx-cx)*1.13,cy+(my-cy)*1.13,...b)}g.lineTo(cx+w*.08,cy);g.closePath();g.fillStyle='#a9c0b4';g.fill();g.strokeStyle='#f6f6f1';g.lineWidth=w*.022;g.stroke();for(const p of P.slice(1,-1)){g.beginPath();g.moveTo(cx,cy);g.lineTo(...p);g.stroke()}g.fillStyle='#1f78ad';g.font=`700 ${h*.15}px ${FONT}`;g.textAlign='center';[...'海晴居'].forEach((t,i)=>g.fillText(t,w*.3,h*(.36+i*.17)));g.font=`italic 700 ${h*.13}px Georgia,serif`;g.fillText('Watermark',w*.67,h*.72)}});box('pave',x,y-.3,z,3.2,.42,.7,'#d9c3a0');solid(x,z,3.6,.8)}
+  }
   // 康怡居: free-form pool with boulders behind a white picket fence
   patch(-211,492,-175,517,10,(g,w,h)=>{g.beginPath();g.roundRect(.3,.3,w-.6,h-.6,5);g.fillStyle='#d2ab93';g.fill();g.clip();g.strokeStyle='rgba(120,80,60,.35)';g.lineWidth=.05;for(let i=0;i<w;i+=.8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke()}for(let i=0;i<h;i+=.8){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,h,5000,.05)});
   {const y=pond([[-206,497],[-198,498.5],[-190,497],[-181,497],[-180,503],[-187,508],[-192,513],[-199,511],[-204,504]],{c:'#ddc6ae'});for(let i=0;i<9;i++)blob(-196+i*1.1,y+.2,497.4+Math.sin(i*2)*.35,[.8,.5+.2*(i%3),.6],[.62,.47,.34],i);for(let i=0;i<4;i++){const x=-207.5,z=500+i*2.3,g=ground(x,z);box('white',x,g+.35,z,1.3,.07,.55,WH);box('white',x-.6,g+.4,z,.07,.6,.55,WH,0,0,.3)}}
@@ -117,7 +120,7 @@ function gate(){const z=-529,y=ground(-139,z),b=5.1,h=2.3;for(const[x0,x1]of[[-1
   for(let q=-500;q<=850;q+=45){const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])sign([...'祈福倚湖湾'],X+.75,Y+6.6,q+s*.02,s>0?0:PI,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8});box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
 // ---------- the big lawn roundabout and the fountains
 function rounds(){patch(-174.6,51,-102.6,123,10,(g,w)=>{const c=w/2,ring=(R,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,R,0,7);g.fill()};ring(35.8,'#43592c');ring(23.5,'#c9bd72');ring(20,'#6a8a3c');ring(14.4,'#36501f');ring(13.4,'#5d8a35');g.save();g.beginPath();g.arc(c,c,13.4,0,7);g.clip();for(let i=0;i<14;i++){g.fillStyle=i%2?'rgba(255,255,200,.07)':'rgba(0,30,0,.08)';g.fillRect(c-14+i*2,0,2,w)}g.restore();g.globalCompositeOperation='source-atop';speck(g,w,w,16000,.06)},.05);hedge(-138.6,87,24.5,0,2*PI,.9,1);hedge(-138.6,87,33,0,2*PI,.7,.9,'#3d5a24');hedge(-138.6,87,13.9,0,2*PI,.45,.6,'#8a7a2c');
-  fountain(-706,148.3,8.5);
+  if(!W.D.haiqing)fountain(-706,148.3,8.5);
   if(W.D.kangyi)pearlFountain({ground,put,at,ball,cyl,water,walls,rng});
   else fountain(-593.3,511,11);
   fountain(-247.4,483.8,8.5);fountain(-482.9,849.8,7)}
@@ -689,7 +692,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let hupanPlants=[],kangyiPlants=[];
+export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
@@ -701,6 +704,8 @@ export function makeLandmarks(scene){
   const lamp=(mat,x,y,z,r,c)=>put(mat,globe,at(x,y,z,0,0,0,[r,r,r]),c);
   kangyiPlants=W.D.kangyi?makeKangyi({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     ball:lamp,roads:W.roads},W.D.kangyi.sites):[];
+  haiqingPlants=W.D.haiqing?makeHaiqing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.haiqing.sites):[];
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

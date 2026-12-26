@@ -33,3 +33,4 @@ The counts describe visible roof groups and may differ from legal parcels. Check
 
 - [湖畔豪庭](hupan.md) compares the roof groups and pools with the ground photographs. Count from the opposite end when the camera looks back along 豪景西路.
 - [康怡居](kangyi-evidence.md) compares the shared entrance and six-storey façades with the apartments visible from [02:50 to 03:00](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=170) in the 康怡雅园 flight.
+- [海晴居 and 月明轩](haiqing-evidence.md) compares the stepped apartment roofs and diagonal boundary in the [last part of the 康怡雅园 flight](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=180) with the overhead imagery and housing counts.

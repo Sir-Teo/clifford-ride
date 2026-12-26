@@ -4,6 +4,8 @@ python tools/layout_overview.py overview.png
 python tools/layout_overview.py detail.png --tiles 17 106795 56938 3 4
 python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769 7 8 --indexed --without-kangyi
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
+python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
+python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
 python tools/layout_overview.py media/estate-after.png --scale 2 --indexed
 
 The five numbers are zoom, west column, north row, width and height in tiles.
@@ -117,6 +119,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-haiqing', action='store_true', help='Use the earlier 海晴居 layout')
     parser.add_argument('--without-kangyi', action='store_true', help='Use the earlier 康怡雅园 layout')
     parser.add_argument('--indexed', action='store_true', help='Export the compact 128-colour web version')
     args = parser.parse_args()
@@ -124,6 +127,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_haiqing:
+        command.append('--without-haiqing')
     if args.without_kangyi:
         command.append('--without-kangyi')
     data = json.loads(subprocess.check_output(command))

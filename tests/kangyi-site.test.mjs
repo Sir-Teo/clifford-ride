@@ -30,7 +30,7 @@ test('康怡雅园 guards the source layout and preserves unrelated buildings, r
 
   assert.deepEqual(kangyi.removed,new Set(W.D.buildings.slice(5519,5688)));
   assert.deepEqual(W.D.roads.slice(0,kangyi.start),data.roads);
-  const scene=sceneBuildings(W.D);
+  const scene=kangyi.buildings;
   assert.equal(scene.length,hupan.buildings.length+222-169);
   for(const [i,b] of hupan.buildings.entries())
     if(!kangyi.removed.has(b))assert.equal(scene[i],b);
