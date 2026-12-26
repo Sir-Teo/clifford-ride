@@ -36,6 +36,13 @@ section{grid-area:stops}
 video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
 .index{padding:0 0 .7rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--soft);font-size:.78rem}
 .chapters{display:grid;gap:0 .9rem}
+.other-film{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;
+  margin-top:.35rem;color:var(--gold);font-size:.94rem;min-height:46px}
+.other-film small{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--soft)}
+.other-film:hover{text-decoration:underline;text-underline-offset:.28em}
+.other-film svg{width:17px;height:17px;fill:currentColor;stroke:none}
+.street-note{flex:1;color:var(--soft);padding:1rem 0;line-height:1.75;font-size:.93rem;border-bottom:1px solid var(--line)}
+.street-note p+p{margin-top:.7rem}
 button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .25em;
   min-height:44px;display:flex;align-items:center;text-align:left;gap:.95rem;font-size:.94rem}
 button span{min-width:7ch;color:var(--soft);font:normal .79rem ui-monospace,monospace}
@@ -90,7 +97,7 @@ nav .primary:hover{background:#ffd5ad}
   </header>
   <div class="film">
     <div class="player">
-      <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, 48 seconds of first-person cycling in Clifford Estates"
+      <video id="film" controls playsinline preload="none" aria-label="Clifford Ride, 48 seconds of first-person cycling in Clifford Estates"
         poster="./media/ride-pov.jpg?v=ride48" src="./media/clifford-ride.mp4?v=ride48">
         <a href="./media/clifford-ride.mp4?v=ride48">Watch the film as an MP4</a>
       </video>
@@ -114,11 +121,15 @@ nav .primary:hover{background:#ffd5ad}
         <button data-time="37.333"><span>0:37.33</span>祈福湖</button>
         <button data-time="42.667"><span>0:42.67</span>缤纷世界夜景</button>
       </div>
+      <a class="other-film" href="./tour.html?street=9">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>9th Street <span lang="zh-Hans">· 九街</span></span><small>00:12</small>
+      </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
       <a class="action primary" href="./#ride18">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l4-8 4 8H5m8 0 4-8 2 8M9 8h8l-1-4h-3M9 8V6H6"/></svg>
-        Ride 18th Street
+        <span>Ride 18th Street</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
       </a>
       <a class="action" href="./#garden" aria-describedby="estimate">
@@ -134,10 +145,40 @@ nav .primary:hover{background:#ffd5ad}
       </a>
     </nav>
   </div>
+  <noscript><p class="note"><a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a></p></noscript>
   <p class="note" id="estimate">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates. <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
 <script>
 const film = document.getElementById('film');
+const download = document.querySelector('a[download]');
+if (new URLSearchParams(location.search).get('street') === '9') {
+  document.title = 'Clifford Ride / 绿怡花园九街 · Bicycle POV';
+  document.querySelector('.caption').textContent = '9th Street · One continuous ride through Lüyi Garden';
+  const guided = document.querySelector('nav .primary');
+  guided.href = './#ride9';
+  guided.querySelector('span').textContent = 'Ride 9th Street';
+  const duration = document.querySelector('.index time');
+  duration.dateTime = 'PT12S';
+  duration.textContent = '00:12';
+  const title = document.getElementById('chapters');
+  title.lang = 'zh-Hans';
+  title.textContent = '绿怡花园九街';
+  const notes = document.querySelector('.chapters');
+  notes.className = 'street-note';
+  notes.removeAttribute('lang');
+  notes.innerHTML = '<p>Ride east at 9 km/h. Look left for the detached villas and their upper terraces, then right for the pairs of entrances under one roof.</p><p>Garden boundaries and individual renovations are estimates.</p>';
+  const other = document.querySelector('.other-film');
+  other.href = './tour.html';
+  other.querySelector('span').textContent = 'Estate tour';
+  other.querySelector('small').textContent = '00:48';
+  download.href = film.querySelector('a').href = './media/ninth-street.mp4';
+  film.poster = './media/ninth-street.jpg';
+  film.setAttribute('aria-label','12 seconds cycling through 绿怡花园九街 at bicycle height');
+}
+// Defer the metadata request until we know which cut to load.
+if (film.src !== download.href) film.src = download.href;
+film.preload = 'metadata';
+film.load();
 const rates = Array.from(document.querySelectorAll('[data-rate]'));
 const nativeRate = document.getElementById('nativeRate');
 function showRate() {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {shots,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,pose} from '../tools/ride-footage.cjs';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
 
@@ -35,4 +35,24 @@ test('school camera clears the booth and the last street frame faces the gate',(
   const target=Math.atan2(COURT.x-p.x,p.z-COURT.z);
   assert.ok(Math.abs(target-(p.h-p.pan))<Math.PI/180);
   assert.ok(p.v<.13&&p.x<COURT.x);
+});
+
+
+test('the 12 second Ninth Street take looks from the detached homes to the shared roofs at a steady pace',async()=>{
+  const W=await import('../world.js');
+  const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
+  W.setData(data);W.prepRoads();
+  const road=W.roads.find(r=>r.n==='绿怡花园九街');
+  const [[x,z],[X,Z]]=road.p;
+  assert.equal(ninth[1],12*24);
+  for(let i=0;i<ninth[1];i++){
+    const here=pose(ninth,i),next=pose(ninth,i+1);
+    const centre=z+(here.x-x)*(Z-z)/(X-x);
+    assert.ok(Math.abs(centre-here.z)<.02);
+    assert.ok(here.x>Math.min(x,X)&&here.x<Math.max(x,X));
+    assert.ok(Math.abs(Math.hypot(next.x-here.x,next.z-here.z)*24-2.54)<1e-6);
+    assert.ok(Math.abs(next.pan-here.pan)*24<.24);
+    assert.ok(next.pan<=here.pan);
+  }
+  assert.ok(pose(ninth,0).pan>.5&&pose(ninth,287).pan<-.6);
 });

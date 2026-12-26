@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48)
+[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -23,7 +23,9 @@ For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `mo
 
 The 48-second cut runs at half the pace of the first edit. Use the **0.75×** or **0.5×** playback controls for more time at each stop. The two passes at the school and 十八街 were captured again at a lower cycling speed. The [entrance canopy](docs/school-garage.md#vehicle-entrance-opposite-十八街) appears from both sides of the fence. The edit uses frame interpolation for 24 fps playback. Longer journeys between locations are cut. Audio includes an original instrumental score, tyres, chain and a bell. The MP4 contains only rendered scenes and original sound.
 
-Run `node tests/tour-film.cjs` against the local server to test the video, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
+The [12-second 九街 film](https://teozeng.dev/clifford-ride/tour.html?street=9) follows a single eastbound pass at 9 km/h, with tyres, a bicycle chain and a bell. The ride uses the game's bike camera, recorded at 12 fps and interpolated to 24 fps. The [playable version](https://teozeng.dev/clifford-ride/#ride9) also allows time to start, yield, brake and stop.
+
+Run `node tests/tour-film.cjs` against the local server to test both films, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 
 #### Revisit a camera angle
 
@@ -35,7 +37,7 @@ node tools/ride-footage.cjs street /tmp/ride-take
 ffmpeg -framerate 24 -i /tmp/ride-take/street-%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 17 /tmp/street.mp4
 ```
 
-The available shots in order are `gate`, `hospital`, `bridge`, `school`, `street`, `lake` and `night`. The tool records clean game frames for editing. Titles and sound are separate. Traffic, pedestrians, shadows and level of detail can differ between recordings.
+Use `ninth` for the separate 九街 ride. The seven tour shots in order are `gate`, `hospital`, `bridge`, `school`, `street`, `lake` and `night`. The tool records clean game frames for editing. Titles and sound are separate. Traffic, pedestrians, shadows and level of detail can differ between recordings.
 
 ### Explore District D in 3D
 

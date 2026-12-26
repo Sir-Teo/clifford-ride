@@ -93,6 +93,26 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert(speedBox.x>=0&&speedBox.x+speedBox.width<=width+1,'speed options fit viewport');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
+    const bonus=page.locator('.other-film');
+    await bonus.click();
+    await page.waitForURL(new URL('tour.html?street=9',root).href);
+    await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
+    const extra=await player.evaluate(async v=>{
+      const poster=new Image();poster.src=v.poster;await poster.decode();
+      return [v.duration,v.currentSrc,v.videoWidth,v.videoHeight,poster.naturalWidth,poster.naturalHeight];
+    });
+    assert.ok(Math.abs(extra[0]-12)<.08);
+    assert.equal(extra[1],new URL('media/ninth-street.mp4',root).href);
+    assert.deepEqual(extra.slice(2),[1280,720,1280,720]);
+    assert.equal(await page.locator('a[download]').evaluate(a=>a.href),extra[1]);
+    assert.equal(await stops.count(),0);
+    assert.equal(await page.locator('nav .primary').evaluate(a=>a.href),new URL('#ride9',root).href);
+    assert.equal(await bonus.evaluate(a=>a.href),new URL('tour.html',root).href);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await rates.nth(2).click();
+    await checkRate(.5);
+    await player.evaluate(v=>v.play());
+    await page.waitForFunction(()=>document.querySelector('video').currentTime>.2);
     assert.deepEqual(errors,[]);
     console.log('Film playback, speeds, chapter seeks and relative links passed.',meta);
   }finally{await browser.close()}

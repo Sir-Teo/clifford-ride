@@ -3,6 +3,7 @@
 // Add a frame index for a single proof. No titles, audio, HUD or photos.
 const fs=require('node:fs');
 const path=require('node:path');
+const {ninthPass,ninthView}=require('../garden-rows.js');
 
 // Frames on the 24 fps edit timeline. X is east, Z south, and yaw is
 // clockwise from north. Speeds are in m/s at the slower playback pace.
@@ -16,12 +17,18 @@ const shots=[
   ['lake',128,557.118,807.982,.79346,2.075,.28,.86,-.022,1],
   ['night',128,595.9,-867,3.11108,3.35,-.28,-.72,-.043,2],
 ];
+// Independent, uncut take east along the boundary between the two
+// building types. It has its own player link and no chapter offsets.
+const ninth=['ninth',ninthPass.seconds*24,ninthPass.x,ninthPass.z,ninthPass.heading,
+  ninthPass.speed,ninthView(0).pan,ninthView(1).pan,ninthView(0).tilt,0];
+const takes=[...shots,ninth];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
   const ease=t=>t*t*(3-2*t),q=ease(u);
   let v=speed,distance=speed*frame/24,pan=from+(to-from)*q;
   let tilt=pitch+(name==='gate'?.088:name==='bridge'?.085:0)*q;
+  if(name==='ninth')({pan,tilt}=ninthView(u));
   if(name==='street'){
     // Integrate the braking curve, so the wheel speed always matches
     // the position. Glance across the street, then look at the gate.
@@ -35,13 +42,13 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,pose};
+module.exports={shots,ninth,pose};
 
 async function capture([name,out,only]){
-  const shot=shots.find(([tag])=>name===tag);
+  const shot=takes.find(([tag])=>name===tag);
   const frame=only===undefined?null:Number(only);
   if(!shot||!out||frame!==null&&(!Number.isInteger(frame)||frame<0||frame>=shot[1]))
-    throw Error('Use node tools/ride-footage.cjs '+shots.map(s=>s[0]).join('|')+' output-folder [frame]');
+    throw Error('Use node tools/ride-footage.cjs '+takes.map(s=>s[0]).join('|')+' output-folder [frame]');
   const files=Array.from({length:shot[1]},(_,i)=>path.join(out,name+'-'+String(i).padStart(4,'0')+'.jpg'));
   const targets=files.filter((_,i)=>frame===null||frame===i);
   if(targets.some(f=>fs.existsSync(f)))throw Error('Choose an empty output folder or a new frame');
