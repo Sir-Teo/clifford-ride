@@ -2,7 +2,11 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-Run it: `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
+[Start the ride](https://teozeng.dev/clifford-ride/) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+
+The [east-facing courtyard](docs/garden-lane.md) and 24 villas fill a gap between 绿怡花园十七街 and 十九街. The plot is approximate. Across 学院路, the [school athletics deck](docs/school-garage.md) sits over the garage.
+
+Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/` and `tex/`. Keep the model credits and licences. Use a WebGL 2 browser.
 
 ### Explore District D in 3D

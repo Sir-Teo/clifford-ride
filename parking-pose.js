@@ -3,7 +3,7 @@ import {wheelLayout} from './wheels.js';
 // Use the same make for measuring the footprint and selecting the two
 // detailed meshes. The distant silhouette inherits that exact transform.
 const mix=[0,1,2,4,0,3,1,5,2,1,6,4,0,5,2,7,1,3];
-export const parkedModel=(_,i)=>mix[(i*7+(i>>4))%mix.length];
+export const parkedModel=(item,i)=>item?.parkModel??mix[(i*7+(i>>4))%mix.length];
 
 // The two packed LODs share positions. Wheel vertices carry material tag 3.
 // No tags on the built-in model, so use carLow's own dimensions there.

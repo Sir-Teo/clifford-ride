@@ -22,6 +22,11 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #retry{background:#16302b;color:white;border-radius:24px;padding:11px 24px}
 #bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
+#gardenStop{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 10px 10px 17px;background:#123730f2;border-radius:18px;box-shadow:0 4px 18px #09251f40}
+#gardenStop b{font-size:18px}
+#gardenFacing{display:block;color:#dfede5;font-size:13px}
+#gardenMap{background:#286453;min-height:46px;padding:0 16px;border-radius:12px;flex:none}
+#gardenMap:hover{background:#387661}
 #head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
 #head h2{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:700}
 #head p{margin:6px 0 0;font-size:16px}
@@ -190,6 +195,10 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
+<aside id="gardenStop" hidden>
+  <div><b>绿怡花园18街2号</b><small id="gardenFacing"></small></div>
+  <button type="button" id="gardenMap"></button>
+</aside>
 <section id="guidedRides" aria-labelledby="ridesTitle" hidden>
 <div class="rideRow">
   <p id="ridesTitle"></p>

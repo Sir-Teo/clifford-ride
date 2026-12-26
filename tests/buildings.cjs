@@ -57,6 +57,9 @@ const path=require('node:path');
         .reduce((n,m)=>n+m.geometry.index.count/6,0);
       const grilles=scene.children.filter(m=>m.material===W.mats.walkupIron);
       if(!grilles.length||!W.mats.walkupIron.map)throw new Error('Missing walk-up railings');
+      const garden=W.tops.filter(t=>t.gardenVilla);
+      if(garden.length!==24||garden.filter(t=>t.name==='绿怡花园18街2号').length!==1)
+        throw new Error('Villa rows or address missing');
       const dqu=W.tops.filter(t=>t.dqu);
       if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
       const panes=scene.children.filter(m=>m.material===W.mats.dquPane)
@@ -133,6 +136,8 @@ const path=require('node:path');
         ['qingyi',[-378,21,-16],[-382,22,-42],false],
         ['cuiyi',[109,47,-445],[46,29,-505],false],
         ['luyi',[42,34,-44],[42,31,-70],false],
+        ['garden',[209.35,26.4,-527.65],[220,22.9,-528.2],false],
+        ['gardenHouse',[224,27,-523],[204,26.5,-528],false],
         ['districtD',[893,34.5,82],[888,35.5,99],false],
         ['dPorch',[886.35,33.23,93.6],[886.35,34.25,99.35],false],
         ['dTerrace',[1020,39.26,76],[1020,39.6,69.55],false],
@@ -159,7 +164,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51); // metro, hospital parts and pairs sharing a stair
+    assert.equal(stats.count,5785-4+2-74-51+24); // metro, hospital parts and pairs sharing a stair
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);

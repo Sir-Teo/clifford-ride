@@ -1,0 +1,266 @@
+import {DoubleSide,MeshStandardMaterial,Vector3} from './lib/three.module.min.js';
+
+// A single close-up courtyard. Blades have actual folded edges and tips,
+// so they can be seen and cast shadows from either side of the gate.
+function leafMaterial(cv,tx,rng){
+  const [c,g]=cv(128,256),r=rng(309);
+  const wash=g.createLinearGradient(0,0,128,0);
+  for(const [x,colour] of [[0,'#ebebc4'],[.05,'#dadaba'],[.45,'#fbfbea'],
+    [.5,'#ebefab'],[.53,'#d6dccf'],[.96,'#fbfff4'],[1,'#dce1ae']])
+    wash.addColorStop(x,colour);
+  g.fillStyle=wash;g.fillRect(0,0,128,256);
+  g.lineCap='round';
+  for(let j=0;j<14;j++)for(const side of [-1,1]){
+    const y=248-j*17-r()*8;
+    g.beginPath();g.moveTo(64,y);
+    g.quadraticCurveTo(64+side*39,y-12,64+side*64,y-37-r()*19);
+    g.strokeStyle='rgba(255,255,198,.56)';g.lineWidth=1.2+r();g.stroke();
+  }
+  g.fillStyle='#ffffbc';g.fillRect(63,0,2,256);
+  return new MeshStandardMaterial({map:tx(c),side:DoubleSide,vertexColors:true,roughness:.39});
+}
+
+const V=(x,y,z)=>new Vector3(x,y,z),tau=2*Math.PI;
+const offset=(origin,angle,reach,rise)=>V(Math.cos(angle)*reach,rise,Math.sin(angle)*reach).add(origin);
+const greens=[
+  ['#285629','#376d2c','#598f36','#85a940'], // ficus
+  ['#1b4a34','#326533','#3c783e','#639748'],
+  ['#759a20','#90b32a','#b9cd35','#d1d54a'], // new growth
+  ['#396827','#548534','#77983a','#97ae46']
+];
+
+export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,depth}){
+  mats.gardenLeaf??=leafMaterial(cv,tx,rng);
+  const r=rng(54717),solid=buf('white',x,z),leaves=buf('gardenLeaf',x,z);
+  const palettes=greens.map(row=>row.map(c=>lin(c)));
+  const bark=lin('#79634b'),wood=lin('#594533'),stem=lin('#556329');
+  const edge=width*.5-.1,inner=Math.max(2.02,edge-2.01),mid=edge-.785;
+  const root=(s,d)=>V(s,ground(x+dx*s-dz*d,z+dz*s+dx*d),d);
+  const fits=p=>Math.abs(p.x)>(p.z> -1.78?2.06:inner)&&Math.abs(p.x)<edge&&p.z<-.1&&p.z>.1-depth;
+
+  function vertex(b,p,n,c,f=1,u=0,v=0){
+    return b.v(x+dx*p.x-dz*p.z,p.y,z+dz*p.x+dx*p.z,
+      dx*n.x-dz*n.z,n.y,dz*n.x+dx*n.z,u,v,c[0]*f,c[1]*f,c[2]*f);
+  }
+
+  // Taper each branch in a frame perpendicular to its own growth direction.
+  function branch(a,b,base,tip,c,sides=4){
+    const axis=b.clone().sub(a).normalize();
+    const i=axis.clone().cross(Math.abs(axis.y)>.96?V(1,0,0):V(0,1,0)).normalize();
+    const j=axis.clone().cross(i),start=solid.nv;
+    for(let k=0;k<sides;k++){
+      const t=k*tau/sides,n=i.clone().multiplyScalar(Math.cos(t)).addScaledVector(j,Math.sin(t));
+      const light=.76+r()*.35;
+      vertex(solid,a.clone().addScaledVector(n,base),n,c,light*.83);
+      vertex(solid,b.clone().addScaledVector(n,tip),n,c,light);
+    }
+    for(let k=0;k<sides;k++){
+      const u=start+2*k,v=start+2*((k+1)%sides);
+      solid.tri(u,v,u+1,v,v+1,u+1);
+    }
+  }
+
+  // Two tapered halves curve around the leaf's midrib. A gentle roll
+  // catches highlights even on leaves from the same shoot.
+  function blade(p,a,len,rise,bend,w,c,f){
+    const dir=V(Math.cos(a),0,Math.sin(a)),side=V(-dir.z,0,dir.x);
+    const roll=(r()-.5)*.76;
+    const end=offset(p,a,len,rise);
+    if(!fits(end)||!fits(p))return;
+    const start=leaves.nv;
+    for(let k=0;k<4;k++){
+      const t=k/3,span=k===0||k===3?0:w*(k===1?1:.83);
+      const q=p.clone().lerp(end,t);
+      q.y+=4*bend*t*(1-t);
+      const dy=rise+4*bend*(1-2*t);
+      for(let j=span?-1:0;j<=(span?1:0);j++){
+        const point=q.clone().addScaledVector(side,j*span);
+        point.y+=span*(roll*j-.25*Math.abs(j));
+        const normal=V(-dir.x*dy,len,-dir.z*dy).normalize().addScaledVector(side,.36*j-roll).normalize();
+        vertex(leaves,point,normal,c,f*(.68+.43*t),.5+j*.49,.01+.98*t);
+      }
+    }
+    const k=start;
+    leaves.tri(k,k+2,k+1,k,k+3,k+2,
+      k+1,k+2,k+4,k+2,k+5,k+4,k+2,k+3,k+5,k+3,k+6,k+5,
+      k+4,k+5,k+7,k+5,k+6,k+7);
+  }
+
+  function spray(a,b,palette,size,light,count){
+    branch(a,b,.006*size,.0025*size,stem,3);
+    const angle=Math.atan2(b.z-a.z,b.x-a.x),phase=r()*tau;
+    for(let i=0;i<count;i++){
+      const t=(i+.6)/count,p=a.clone().lerp(b,t);
+      const len=(.115+r()*.083)*size*(1-.24*t);
+      const direction=angle+.95*Math.sin(phase+2.4*i)+.48*(r()-.5);
+      const shade=Math.min(3,Math.floor(2.35*r()+t*1.25));
+      blade(p,direction,len,len*(r()*.94-.55+.48*t),len*.18,
+        len*(.23+r()*.11),palette[shade],light*(.76+r()*.38));
+    }
+  }
+
+  function bush(base,height,palette,small=false,potted=false){
+    const trunk=height*(small?.19:potted?.22:.32);
+    const fork=offset(base,r()*tau,.06,trunk);
+    const crown=offset(fork,r()*tau,.06,height*.38);
+    const thick=small?.019:potted?.035:.079;
+    branch(base,fork,thick*1.27,thick*.83,wood,8);
+    branch(fork,crown,thick*.86,thick*.38,bark,7);
+    const phase=r()*tau,n=small?8:potted?12:15;
+    for(let i=0;i<n;i++){
+      const t=i/(n-1),angle=phase+2.4*i;
+      const a=fork.clone().lerp(crown,t);
+      const reach=(small?.45:potted?.44:.51)*(.73+r()*.43)*(1-.5*t*t);
+      const joint=offset(a,angle,reach*.57,height*(.055+.05*r()));
+      const b=offset(joint,angle+.7*(r()-.5),reach*.43,height*(.033+.055*r()));
+      branch(a,joint,thick*.48,thick*.27,bark,5);
+      branch(joint,b,thick*.29,thick*.10,bark,4);
+      const shoots=small?5:8;
+      for(let j=0;j<shoots;j++){
+        const q=joint.clone().lerp(b,j/shoots);
+        const turn=angle+2.4*j;
+        const tip=offset(q,turn,(.12+.21*r())*(small?.68:1),
+          height*(.018+.139*r())+(small?.075:0));
+        if(!fits(tip))continue;
+        spray(q,tip,palette,small?.80:potted?1.16:1.16,.77+t*.36,small?17:22);
+      }
+    }
+  }
+
+  function palm(base,size){
+    const heart=offset(base,0,0,.32*size);
+    branch(base,heart,.035,.021,wood,7);
+    for(let i=0;i<12;i++){
+      const a=i*2.4,tall=i/12,extent=(.68-.42*tall)*size;
+      let last=heart;
+      for(let j=1;j<=12;j++){
+        const t=j/12;
+        const p=offset(heart,a,extent*t,size*t*(1.12+.53*tall-t*(.95-.55*tall)));
+        if(!fits(p))break;
+        branch(last,p,.011-.008*t,.010-.008*t,stem,3);
+        last=p;
+        if(j<3)continue;
+        for(const k of [-1,1]){
+          const L=size*(.086+.225*Math.sin(t*Math.PI))*(.84+r()*.24);
+          blade(p,a+k*(.82+.43*(1-t)),L,L*(tall-.58),L*.18,L*.087,
+            palettes[3][Math.floor(r()*3+.75)],.72+.38*t);
+        }
+      }
+    }
+  }
+
+  function planter(p,height,half,paint){
+    const terracotta=lin(paint),soil=lin('#2d251d');
+    const section=[[.79,0,.58],[.81,.045,.73],[.78,.085,.64],[.79,.13,.81],
+      [.92,.73,1],[.94,.76,1.08],[.93,.80,.8],[1,.82,.68],[1,.96,1.05],
+      [.97,1,1.15],[.84,1,1.04],[.84,.86,.46]];
+    const corner=([scale,level],i)=>V(p.x+(i===0||i===3?-1:1)*half*scale,
+      p.y+height*level,p.z+(i<2?-1:1)*half*scale);
+    for(let i=1;i<section.length;i++)for(let j=0;j<4;j++){
+      const lo=section[i-1],hi=section[i],k=(j+1)%4;
+      const a=corner(lo,j),b=corner(lo,k),c=corner(hi,k),d=corner(hi,j);
+      const n=d.clone().sub(a).cross(b.clone().sub(a)).normalize();
+      const start=solid.nv;
+      for(const v of [a,b])vertex(solid,v,n,terracotta,lo[2]);
+      for(const v of [c,d])vertex(solid,v,n,terracotta,hi[2]);
+      solid.tri(start,start+2,start+1,start,start+3,start+2);
+    }
+    const start=solid.nv;
+    for(let j=0;j<4;j++)vertex(solid,corner(section.at(-1),j),V(0,1,0),soil);
+    solid.tri(start,start+2,start+1,start,start+3,start+2);
+    return p.clone().add(V(0,height*.85,0));
+  }
+
+  // Keep the gate axis open. Use a staggered planting rhythm so both beds
+  // have gaps for trunks, understory and light between the large crowns.
+  // Looking from the house toward (-dz, dx), the camera's right is
+  // (-dx, -dz). Use hand=+1 for the potted side in that view.
+  for(const hand of [-1,1]){
+    const sign=-hand;
+    for(const [f,h] of hand<0?[[.23,4.2],[.71,5.35]]:[[.42,4.65],[.81,3.88]])
+      bush(root(sign*(mid+.07),-depth*f),h,palettes[hand<0?0:1]);
+    for(let i=0;i<7;i++){
+      if(hand>0&&i<2)continue;
+      const d=-depth*(i+.63)/7.29;
+      const p=root(sign*(mid-.18+r()*.26),d);
+      bush(p,1.13+r()*.63,palettes[hand<0&&i<2?2:i%3===0?3:0],true);
+    }
+    for(const f of hand<0?[.36,.84]:[.34,.65])
+      palm(root(sign*(mid-.14),-depth*f),.86+r()*.32);
+    // Clusters of glossy broad leaves with long petioles under the canopy.
+    for(let j=0;j<13;j++){
+      if(hand>0&&j<3)continue;
+      const base=root(sign*(mid-.16+r()*.29),-depth*(j+.86)/13.9);
+      for(let i=0;i<26;i++){
+        const a=i*2.4+j,spread=.06+r()*.23;
+        const q=offset(base,a,spread,.14+r()*.36);
+        const L=.165+r()*.205;
+        branch(base,q,.005,.003,stem,3);
+        blade(q,a,L,L*(.32-spread*2),L*.27,.35*L,palettes[1][i%4],.86+r()*.42);
+      }
+    }
+    for(let j=0;j<40;j++){
+      const base=root(sign*(inner+.17+r()*.34),hand>0?-1.78-r()*(depth-2.04):-.32-r()*(depth-.7));
+      for(let i=0;i<12;i++){
+        const L=.16+r()*.23;
+        blade(base,r()*tau,L,.05+r()*.24,.094,.017,palettes[3][i%3],.72);
+      }
+    }
+  }
+  const large=planter(root(-2.96,-.60),.59,.35,'#ad502e');
+  const small=planter(root(-3.77,-.94),.50,.30,'#984127');
+  bush(root(2.70,-.91),1.82,palettes[2],true);
+  bush(large,2.32,palettes[0],false,true);
+  bush(small,1.62,palettes[1],false,true);
+
+  // Lime foliage spreads down from the left border. Smaller shoots
+  // also cover the potting soil under the two standard trees.
+  bush(root(3.08,-.83),1.24,palettes[2],true);
+  bush(root(2.80,-1.22),.85,palettes[3],true);
+  for(const base of [large,small,root(2.66,-1.18),root(3.08,-1.43)]){
+    for(let i=0;i<10;i++){
+      const a=i*2.4;
+      const tip=offset(base,a,.14+r()*.08,.08+r()*.12);
+      spray(base,tip,palettes[3],.77,.96,11);
+    }
+  }
+
+  // Fill in the gaps between the tall crowns with a staggered second
+  // layer, retaining a clear view across the middle of the double gate.
+  for(const [s,d,h,palette] of [[-4.10,-.52,2.13,0],[-3.37,-1.93,1.62,3],
+    [-2.97,-3.08,1.13,1],[3.30,-2.12,1.36,2],[3.03,-3.34,.95,0],
+    [-3.11,-4.39,1.51,0],[3.06,-5.06,1.22,3],[-3.02,-6.4,1.08,3]])
+    bush(root(Math.sign(s)*Math.min(Math.abs(s),edge-.33),d),h,palettes[palette],true);
+  palm(root(-edge+.41,-1.84),1.18);
+  palm(root(-3.09,-2.62),1.06);
+
+  // Dark, slightly uneven planting soil behind the raised borders.
+  // Leafy clumps arc outward toward the paving in loose rosettes.
+  const earth=lin('#463a28');
+  for(const sign of [-1,1]){
+    const near=sign<0?1.39:.41;
+    for(let j=0;j<=42;j++)for(let i=0;i<=12;i++){
+      const a=i/12,t=j/42;
+      const q=root(sign*(2.58+(edge-2.58)*a),-near-t*(depth-near-.14));
+      q.y+=.115+r()*.018;
+      vertex(solid,q,V(0,1,0),earth,.49+r()*.41);
+      if(i&&j){
+        const k=solid.nv-1;
+        if(sign>0)solid.tri(k-14,k-13,k,k-14,k,k-1);
+        else solid.tri(k-14,k,k-13,k-14,k-1,k);
+      }
+    }
+    for(let j=0;j<32;j++){
+      const d=near+.19+(j+r()*.46)/32*(depth-near-.45);
+      const base=root(sign*(inner+.17+r()*.32),-d);
+      base.y+=.12;
+      const height=.19+r()*.41,phase=r()*tau;
+      const palette=palettes[j%5===0?3:1];
+      for(let i=0;i<23;i++){
+        const t=i/23,L=(.38-.34*t)*(.88+r()*.35);
+        blade(base,phase+2.4*i,L,height*(.16+.92*t),.18*(1-t),.024+r()*.033,
+          palette[Math.floor((r()+t)*1.98)],.66+.44*t);
+      }
+    }
+  }
+}

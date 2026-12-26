@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from '../lib/three.module.min.js';
+import {Buf,lin,rng} from '../world.js';
+import {gardenPlants} from '../garden-plants.js';
+
+function beds(dx,dz,width){
+  const buffers={},x=216,z=-534;
+  const ground=(X,Z)=>3+(X-x)*.04-(Z-z)*.025;
+  gardenPlants({x,z,dx,dz,width,depth:6.85,rng,ground,lin,
+    mats:{gardenLeaf:true},buf:name=>buffers[name]??=new Buf()});
+  return {buffers,ground,x,z};
+}
+
+test('the vegetation fits the garden and leaves the centre open in both orientations',()=>{
+  for(const [dx,dz,w] of [[0,-1,9.4],[.8,.6,8.9]]){
+    const {buffers,ground,x,z}=beds(dx,dz,w);
+    let triangles=0,canopy=0,low=0;
+    const rightBed=[0,0,0,0];
+    for(const [name,b] of Object.entries(buffers)){
+      triangles+=b.ni/3;
+      for(let i=0;i<b.nv;i++){
+        const X=b.P[i*3],Y=b.P[i*3+1],Z=b.P[i*3+2];
+        const s=(X-x)*dx+(Z-z)*dz,d=(Z-z)*dx-(X-x)*dz;
+        assert.ok(Math.abs(s)>=2&&Math.abs(s)<=w/2);
+        assert.ok(d<=0&&d>=-6.85);
+        const above=Y-ground(X,Z);
+        assert.ok(above>-.10&&above<6.1);
+        if(name==='gardenLeaf'){
+          if(above>3)canopy++;
+          if(above<.5)low++;
+          if(s<0&&d> -2)rightBed[Math.floor(-d*2)]++;
+        }
+      }
+      for(let i=0;i<b.ni;i++)assert.ok(b.I[i]<b.nv);
+    }
+    assert.ok(canopy>10000&&low>5000);
+    // Each half-metre of the right-hand planting strip has foliage.
+    assert.ok(rightBed.every(n=>n>3000));
+    assert.ok(triangles<=232778+100000,triangles+' triangles');
+  }
+});
+
+test('terracotta planters are beside the gate on the right from the house',()=>{
+  const {buffers:{white:b},x,z}=beds(0,-1,9.4);
+  const pots=new Set();
+  for(let i=0;i<b.nv;i++){
+    // Both paints contain substantially more red than their surrounding wood.
+    if(b.C[i*4]<4*b.C[i*4+1])continue;
+    const s=z-b.P[i*3+2],d=b.P[i*3]-x;
+    assert.ok(s< -2.59&&d> -1.25);
+    pots.add(s> -3.4?'near':'far');
+  }
+  assert.equal(pots.size,2);
+  // Reversed faces invert lighting on double-sided terracotta.
+  for(let i=0;i<b.ni;i+=3){
+    const v=b.I[i];
+    if(b.C[v*4]<4*b.C[v*4+1])continue;
+    const point=k=>new Vector3().fromArray(b.P,b.I[i+k]*3);
+    const face=point(1).sub(point(0)).cross(point(2).sub(point(0)));
+    assert.ok(face.dot(new Vector3().fromArray(b.N,v*4))>0);
+  }
+});

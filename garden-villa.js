@@ -1,0 +1,182 @@
+import {wallSeed} from './architecture.js';
+import {dquPlants} from './dqu-plants.js';
+
+// Detached courtyard house. Local +u is to the right from the garden and
+// +v faces the garden. Heights are measured from the entry landing.
+export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature}){
+  const dx=feature?0:front,dz=feature?-1:0,yaw=Math.atan2(-dz,dx);
+  const P=(u,h,v)=>[x+dx*u-dz*v,base+h,z+dz*u+dx*v];
+  const N=(u,h,v)=>[dx*u-dz*v,h,dz*u+dx*v];
+  const a=width/2-.12,b=depth/2-.12,f=b-2.2,k=a-4.02;
+  const r=rng(seed),fh=3.16,high=3*fh,low=high-.5;
+  const cream=lin(['#f0efeb','#eeeae0','#f4f2ec'][r()*3|0]);
+  const white=lin('#f7f6ef'),grey=lin('#c8c7be'),aluminium=lin('#393d39');
+  const pane=buf('dquPane',x,z),tile=buf('tile',x,z),ceramic=buf('white',x,z);
+  const glassUV=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
+  const block=(u,h,v,w,H,d,c=cream,m='plain')=>{
+    box(m,...P(u,h,v),w,H,d,c,yaw);
+  };
+  // Each panel has recessed glazing. Stop the wall at the jambs so the
+  // overhanging head and the exposed sill cast real shadows in the reveal.
+  let opening=0;
+  function wall(A,B,y,Y,sill,head,light,split,wide=false){
+    const [u,v]=A,U=B[0]-u,V=B[1]-v,L=Math.hypot(U,V),s=U/L,t=V/L;
+    const point=(i,h,d)=>P(u+i*s-d*t,h,v+i*t+d*s);
+    const put=(i,j,h,H,d,D,c,m='plain')=>box(m,...point((i+j)/2,h,(d+D)/2),
+      j-i,H-h,D-d,c,yaw-Math.atan2(t,s));
+    const [l,q]=light;
+    put(0,l,y,Y,-.21,0,cream);
+    put(q,L,y,Y,-.21,0,cream);
+    put(l,q,y,sill,-.21,0,cream);
+    put(l,q,head,Y,-.21,0,cream);
+    put(l-.033,q+.033,sill-.071,sill,-.17,.051,grey);
+    const inset=wide?-.17:-.106;
+    put(l,q,sill,head,inset-.033,inset,aluminium,'metal');
+    const id=wallSeed(seed,opening++);
+    const tint=[[.028,.052,.051],[.048,.078,.071],[.033,.056,.061]][id%3];
+    const glass=(i,h)=>point(i,h,inset+.007);
+    pane.quad(glass(l+.044,sill+.045),glass(q-.044,sill+.045),
+      glass(q-.044,head-.045),glass(l+.044,head-.045),N(-t,0,s),glassUV,tint,id);
+    for(let j=1;j<split;j++){
+      const i=l+(q-l)*j/split;
+      put(i-.024,i+.024,sill,head,inset,inset+.041,aluminium,'metal');
+    }
+    const cross=head-(wide?.417:.305);
+    put(l,q,cross-.019,cross+.019,inset+.007,inset+.049,aluminium,'metal');
+    if(wide){
+      for(const side of [-1,1]){
+        const mid=(q+l)/2+side*.08;
+        put(mid-.011,mid+.011,sill+.82,sill+1.15,inset+.015,inset+.086,grey,'metal');
+      }
+    }
+  }
+
+  // Main slab and projecting corner share a datum but have distinct roofs.
+  const foundation=Math.min(-.14,lo-base);
+  block(0,foundation,(f-b)/2,2*a,-foundation,b+f,grey);
+  block((a+k)/2,foundation,(b+f)/2,a-k,-foundation,b-f,grey);
+  for(let j=0;j<3;j++){
+    const y=j*fh,Y=y+fh,H=j===2?low:Y;
+    const sill=y+.793,head=y+2.456;
+    // Rear dining room, service light and staircase, then both side walls.
+    wall([a,-b],[1.24,-b],y,Y,sill,head,[.46,a-1.69],3);
+    wall([1.24,-b],[-1.24,-b],y,Y,y+1.08,head,[.71,1.77],2);
+    wall([-1.24,-b],[-a,-b],y,Y,sill,head,[.41,a-1.71],3);
+    for(const side of [-1,1]){
+      const stops=side>0?[f,.4,-2.96,-b]:[-b,-2.96,.4,f];
+      for(let i=0;i<3;i++){
+        const span=Math.abs(stops[i+1]-stops[i]);
+        wall([side*a,stops[i]],[side*a,stops[i+1]],y,Y,i===1?y+1.26:sill,
+          head,i===1?[1.1,span-1.1]:[.65,span-.65],i===1?2:3);
+      }
+    }
+    // Wrap the broad front window around a narrow corner post.
+    const bayHead=Math.min(head,H-.29);
+    wall([k,b],[a,b],y,H,sill,bayHead,[.31,a-k-.118],4);
+    wall([a,b],[a,f],y,H,sill,bayHead,[.118,1.885],2);
+    block(k+.105,y,(b+f)/2,.21,H-y,b-f);
+    if(j>0){
+      block((k+a)/2,y-.074,b+.026,a-k+.052,.123,.059,white,'white');
+      block(a+.026,y-.074,(b+f)/2,.059,.123,b-f,white,'white');
+    }
+    // Sliding terrace doors and the narrow sheltered entry or stair light.
+    wall([-a,f],[-1.18,f],y,Y,y+(j?.105:.63),head,[.255,a-1.475],4,!!j);
+    if(j)wall([-1.18,f],[k,f],y,Y,y+.56,head,[.476,k+.751],2);
+    else{
+      const center=(k-1.18)/2;
+      block(center,0,f-.194,k+1.18,fh,.28);
+      block(center,0,f-.036,1.405,2.53,.105,aluminium,'metal');
+      block(center,.068,f+.029,1.282,2.363,.053,'#564339','metal');
+      for(const s of [-1,1]){
+        block(center+s*.31,.18,f+.068,.531,1.82,.031,'#3d3129','metal');
+        block(center+s*.078,.924,f+.119,.033,.405,.104,'#c49245','metal');
+      }
+      block(center,2.127,f+.063,1.23,.247,.025,'#426362','metal');
+      for(let i=0;i<6;i++)block(center+(i-2.5)*.205,2.117,f+.089,.019,.269,.023,aluminium,'metal');
+      for(let i=0;i<3;i++)block(center,foundation,f+.6+i*.153,1.79,
+        -foundation*(1-i/3),1.2+i*.306,grey);
+    }
+
+    if(j){
+      // White box balcony with returned parapets, coping, rail and brackets.
+      const left=-a+.06,right=-1.024,mid=(left+right)/2,span=right-left;
+      const edge=b-.35;
+      block(mid,y-.186,(edge+f)/2,span,.215,edge-f);
+      block(mid,y+.01,edge-.065,span,.714,.13);
+      block(mid,y+.724,edge-.065,span+.066,.075,.182,white,'white');
+      block(mid,y+1.005,edge-.065,span,.045,.046,aluminium,'metal');
+      for(const u of [left+.065,right-.065]){
+        block(u,y+.01,(edge+f)/2,.13,.714,edge-f);
+        block(u,y+.724,(edge+f)/2,.182,.075,edge-f,white,'white');
+        block(u,y+1.005,(edge+f)/2,.044,.045,edge-f,aluminium,'metal');
+        block(u,y+.795,f+.14,.033,.216,.033,aluminium,'metal');
+      }
+      for(let i=0;i<=4;i++)block(left+.065+i*(span-.13)/4,y+.795,edge-.065,.034,.231,.034,aluminium,'metal');
+      if(feature||r()<.46){
+        const s=mid+(r()<.5?.851:-.851);
+        block(s,y+.669,edge-.243,1.39,.063,.267,grey,'white');
+        dquPlants({s,y:y+.732,d:edge-.242,w:1.32,point:P,buf,x,z,dx,dz,rng,seed:wallSeed(seed,61,j)});
+      }
+    }
+  }
+  // Portico roof ties into the first balcony. Smooth columns with a base
+  // and capital distinguish the entrance from the tiled living-room bay.
+  block(-.19,fh-.203,f+.92,1.91,.223,1.84,white,'white');
+  for(const u of [-a+.215,-1.13,k-.138]){
+    block(u,foundation,f+1.637,.258,fh-foundation-.17,.258,white,'white');
+    for(const h of [foundation,fh-.353])
+      block(u,h,f+1.637,.324,h===foundation?.219-foundation:.166,.324,grey,'white');
+  }
+  // Visitor bell on the sheltered face, paired overhead light fittings.
+  block(k-.109,1.228,f+.033,.108,.196,.081,aluminium,'metal');
+  block(k-.109,1.252,f+.079,.046,.046,.017,grey,'metal');
+  for(const u of [-.653,.197]){
+    block(u,fh-.258,f+.69,.193,.056,.193,aluminium,'metal');
+    block(u,fh-.275,f+.69,.142,.018,.142,'#fff1c2','white');
+  }
+  // Collect the eaves at the blank rear corners, clear of the windows.
+  for(const side of [-1,1]){
+    const u=side*(a-.22);
+    block(u,foundation,-b-.061,.079,high-foundation,.077,grey,'white');
+    for(let j=0;j<6;j++)block(u,.51+j*1.55,-b-.058,.097,.052,.115,aluminium,'metal');
+  }
+
+  // Slopes are mapped in metres along each eave. Round terracotta covers
+  // follow the four hips in 3D and meet the short horizontal ridge.
+  const red=[1.05,.745+r()*.111,.65],clay=lin('#b45940');
+  function ridge(A,B){
+    const X=B[0]-A[0],Y=B[1]-A[1],Z=B[2]-A[2],w=Math.hypot(X,Z),len=Math.hypot(w,Y);
+    if(w<.001)return;
+    const side=[Z/w,0,-X/w],top=[-Y*X/(w*len),w/len,-Y*Z/(w*len)];
+    const start=ceramic.nv;
+    for(let i=0;i<=8;i++){
+      const q=i*Math.PI/4,n=side.map((v,k)=>v*Math.cos(q)+top[k]*Math.sin(q));
+      for(const p of [A,B])
+        ceramic.v(...P(...p.map((v,k)=>v+n[k]*.093)),...N(...n),0,0,...clay);
+      const j=start+2*i;
+      if(i)ceramic.tri(j-2,j-1,j,j,j-1,j+1);
+    }
+  }
+  function hip(L,R,D,F,h,rise){
+    const w=R-L,d=F-D,half=Math.min(w,d)/2;
+    const corners=[[L,F],[R,F],[R,D],[L,D]],H=h+rise;
+    const foot=corners.map(([u,v])=>[u,h,v]);
+    const peak=corners.map(([u,v])=>[u+(u===L?half:-half),H,v+(v===D?half:-half)]);
+    block((L+R)/2,h-.135,(F+D)/2,w,.13,d,white,'white');
+    block((L+R)/2,h-.049,(F+D)/2,w+.02,.049,d+.02,'#994634','white');
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,A=foot[i],B=foot[j],U=peak[i],V=peak[j];
+      const length=i%2?d:w,slant=Math.hypot(half,rise),s=rise/slant/length;
+      const n=N((A[2]-B[2])*s,half/slant,(B[0]-A[0])*s);
+      const t=tile.nv;
+      for(const [p,u,v] of [[A,0,0],[B,length,0],[V,length-half,slant],[U,half,slant]])
+        tile.v(...P(...p),...n,u/2.27,v/2.27,...red);
+      tile.tri(t,t+1,t+2);
+      if(length>2*half+.001)tile.tri(t,t+2,t+3);
+      ridge(A,U);
+    }
+    ridge(peak[0],peak[2]);
+  }
+  hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,2.15);
+  hip(k-.37,a+.37,f-2.56,b+.412,low+.097,1.12);
+}
