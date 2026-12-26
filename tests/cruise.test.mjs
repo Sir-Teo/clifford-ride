@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blocksNarrowLane,narrowLaneTarget,spatialHash} from '../navigation.js';
+import {blocksNarrowLane,narrowLaneTarget,spatialHash,vehicleContact} from '../navigation.js';
 
 test('a parking space clear of one arm can obstruct the next arm of the hospital bend',()=>{
   const roads=spatialHash(24);
@@ -43,5 +43,24 @@ test('opposing rows leave the target on the road, independent of insertion order
     const [X,Z]=narrowLaneTarget(0,0,1,0,1.1,5.5,parking(...cars));
     assert.equal(X,0);
     assert.ok(Math.abs(Z)<1e-8);
+  }
+});
+
+test('bumper contacts move the rider out through the nearest face at any heading',()=>{
+  for(const bus of [false,true])for(const h of [0,.23,Math.PI/2,Math.PI,-1.8]){
+    const car={x:-175,z:-597,h,bus};
+    const hl=bus?5.7:2.6, hw=bus?1.6:1.3, s=Math.sin(h), c=Math.cos(h);
+    const point=(l,w)=>[car.x+s*l+c*w,car.z+c*l-s*w];
+    for(const dir of [-1,1]){
+      const bumper=point(dir*(hl-.05),.25);
+      const side=point(.4,dir*(hw-.1));
+      for(const [before,expected] of [[bumper,point(dir*hl,.25)],[side,point(.4,dir*hw)]]){
+        const [x,z]=vehicleContact(...before,car);
+        assert(Math.hypot(x-expected[0],z-expected[1])<1e-8);
+        assert(Math.hypot(x-before[0],z-before[1])<.11);
+      }
+      assert.equal(vehicleContact(...point(dir*(hl+.01),0),car),null);
+      assert.equal(vehicleContact(...point(0,dir*(hw+.01)),car),null);
+    }
   }
 });

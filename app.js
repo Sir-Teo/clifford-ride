@@ -12,7 +12,7 @@ import {distantTrees} from './distance.js';
 import {roadFollower} from './follower.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane} from './navigation.js';
+import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane,vehicleContact} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -327,7 +327,10 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;
     for(const w of wallH.get(x,z)){const s=seg(x,z,[w[0],w[1]],[w[2],w[3]]);if(s[0]<.6){const k=(.6-s[0])/(s[0]||1);x+=(x-s[1])*k;z+=(z-s[2])*k;hit=1}}
     for(const t of thingH.get(x,z)){if(t.k===4){const c=Math.cos(t.s),s=Math.sin(t.s),dx=x-t.x,dz=z-t.z;let l=dx*s+dz*c,w=dx*c-dz*s;if(Math.abs(l)<2.6&&Math.abs(w)<1.2){const e=Math.sign(w||1)*1.2-w,f=Math.sign(l||1)*2.6-l;if(Math.abs(e)<Math.abs(f)){x+=e*c;z-=e*s}else{x+=f*s;z+=f*c}hit=1}}else{const r=t.k===3?.4:.5,d=Math.hypot(x-t.x,z-t.z);if(d<r){x+=(x-t.x)*(r-d)/(d||1);z+=(z-t.z)*(r-d)/(d||1);hit=1}}}
-    for(const c of veh)if(c.x!=null){const s=Math.sin(c.h),k=Math.cos(c.h),dx=x-c.x,dz=z-c.z,l=dx*s+dz*k,w=dx*k-dz*s,hl=c.bus?5.7:2.6,hw=c.bus?1.6:1.3;if(Math.abs(l)<hl&&Math.abs(w)<hw){const e=Math.sign(w||1)*hw-w;x+=e*k;z-=e*s;hit=1}}
+    for(const car of veh)if(car.x!=null){
+      const contact=vehicleContact(x,z,car);
+      if(contact){[x,z]=contact;hit=1}
+    }
     if(W.inWater(x,z)&&!(n&&n.e<.5)){bike.v=0;break}
     if(hit)bike.v*=1-Math.min(.5,2.5*dt);bike.x=clamp(x,D.box[0]+30,D.box[1]-30);bike.z=clamp(z,D.box[2]+30,D.box[3]-30)}
   if(cruise&&pull<=0){stuckT=go>0&&Math.hypot(bike.x-px0,bike.z-pz0)<.2*dt?stuckT+dt:0;if(stuckT>1){stuckT=0;pull=1.3;fails++}

@@ -148,3 +148,15 @@ export function mapPlaces(data,roads) {
   }
   return pins.sort((a,b)=>a.pr-b.pr);
 }
+
+// Resolve the shortest penetration of a bike point into a vehicle's padded
+// rectangle. A nose or tail contact should not throw the rider sideways.
+export function vehicleContact(x,z,car) {
+  const s=Math.sin(car.h), c=Math.cos(car.h), dx=x-car.x, dz=z-car.z;
+  const along=dx*s+dz*c, across=dx*c-dz*s;
+  const halfLength=car.bus?5.7:2.6, halfWidth=car.bus?1.6:1.3;
+  if(Math.abs(along)>=halfLength || Math.abs(across)>=halfWidth)return null;
+  const side=Math.sign(across||1)*halfWidth-across;
+  const end=Math.sign(along||1)*halfLength-along;
+  return Math.abs(end)<Math.abs(side)?[x+end*s,z+end*c]:[x+side*c,z-side*s];
+}
