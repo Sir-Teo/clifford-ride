@@ -88,7 +88,7 @@ test('real places retain existing finds and use distance to a rideable segment',
 
 test('Cruise can enter each repaired loop in order, complete a lap and leave',()=>{
   const advance=roadFollower(W.roads);
-  for(const [roadId,loopId] of [[403,113],[46,118],[458,455]]){
+  for(const [roadId,loopId] of [[403,113],[46,118],[458,455],[67,120]]){
     const road=W.roads[roadId], loop=W.roads[loopId];
     assert(loop.one);
     const enter=loop.p.findIndex(p=>key(p)===key(road.p[0]));
@@ -110,4 +110,20 @@ test('Cruise can enter each repaired loop in order, complete a lap and leave',()
     assert.equal(f.r.i,roadId);
     assert.equal(f.dir,atStart?1:-1);
   }
+});
+
+test('southbound traffic can enter the gate circle, without a reverse turn up the one-way road',()=>{
+  const advance=roadFollower(W.roads), road=W.roads[327], ring=W.roads[120];
+  assert(road.one && ring.one);
+  const i=ring.p.findIndex(p=>key(p)===key(road.p.at(-1)));
+  assert(i>0);
+  const f={r:road,dir:1,d:road.len-.05};
+  assert(advance(f,.1,cruiseRoad,()=>0,true));
+  assert.equal(f.r,ring);
+  assert.equal(f.dir,1);
+  assert.equal(f.d,ring.L[i]);
+  f.d-=.05;
+  assert(advance(f,.1,cruiseRoad,()=>0,true));
+  assert.equal(f.r,ring);
+  assert.equal(f.dir,1);
 });

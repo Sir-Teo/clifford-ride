@@ -69,3 +69,10 @@ class LoopTests(unittest.TestCase):
         ways[10] = (5, '', 0, self.refs)
         roads[0][3] = 0
         self.assertEqual(recover(roads, nodes, ways, set()), ({}, {}))
+
+    def test_each_span_of_a_loop_must_match_including_the_closure(self):
+        pts = self.ring[:-1] + [(30, 50), (0, 0)]
+        refs = [1, 2, 3, 4, 5, 1]
+        self.assertEqual(fit_closed_loop(pts, self.line, refs), {0, 2, 3, 5})
+        pts[-2] = (19, 50)
+        self.assertIsNone(fit_closed_loop(pts, self.line, refs))

@@ -80,8 +80,7 @@ def audit(paths):
                             and fit([nodes[n] for n in refs[oid]], pts)]
             if len(alternatives) == 1:
                 discrepancies[i] = alternatives[0]
-        # Review a one-way closed ring only if exactly one omitted point explains
-        # its entire difference from the shipped road. Never modify the graph.
+        # Validate one-way rings with the same ordered checks as the overlay.
         if one and pts[0] == pts[-1]:
             for oid in lookup[kind, pts[0], pts[-1]]:
                 nd = refs[oid]
@@ -90,8 +89,9 @@ def audit(paths):
                     continue
                 keep = fit_closed_loop([nodes[n] for n in nd], pts, nd)
                 if keep:
-                    missing = next(j for j in range(len(nd)) if j not in keep)
-                    loops[oid, nd[missing]] = i
+                    for j, node in enumerate(nd):
+                        if j not in keep:
+                            loops[oid, node] = i
     counts = Counter(matches.values())
     matched = {oid: i for i, oid in matches.items() if counts[oid] == 1}
     west, east, north, south = data['box']

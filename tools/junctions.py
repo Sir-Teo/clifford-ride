@@ -77,15 +77,17 @@ def fit(pts, line):
 
 
 def fit_closed_loop(pts, line, refs):
-    """Allow one missing interior vertex on a simple, fully retained one-way loop."""
-    if (len(line) < 4 or len(pts) != len(line)+1 or refs[0] != refs[-1]
-            or line[0] != line[-1] or len(set(pts[:-1])) != len(pts)-1):
+    """Allow the shared closing ID only. Validate every simplified span."""
+    if (len(line) < 4 or len(pts) < len(line) or refs[0] != refs[-1]
+            or line[0] != line[-1] or pts[0] != line[0]
+            or len(set(pts[:-1])) != len(pts)-1 or len(set(line[:-1])) != len(line)-1):
         return None
-    for j in range(1, len(pts)-1):
-        if (pts[:j]+pts[j+1:] == line
-                and fit(pts[j-1:j+2], [pts[j-1], pts[j+1]])):
-            return set(range(len(pts))) - {j}
-    return None
+    indices = {pt: i for i, pt in enumerate(pts[:-1])}
+    kept = [indices.get(pt, -1) for pt in line[:-1]] + [len(pts)-1]
+    for i, j in zip(kept, kept[1:]):
+        if j <= i or not fit(pts[i:j+1], [pts[i], pts[j]]):
+            return None
+    return set(kept)
 
 
 def recover(roads, nodes, ways, blocked):

@@ -4,7 +4,7 @@ The Cruise graph now has **871 roads in 54 groups** when ignoring direction. For
 
 ## Recovered loop junctions
 
-The first overlay left 48 roads isolated. Its matcher rejected repeated coordinates, even when a one-way loop ended at its original OSM node. [The new check](../tools/junctions.py) accepts one missing interior vertex on a one-way ring. It requires the same closing node ID, unique interior points, the original direction and a projected error of at most 40 cm. The shared-node, access and restriction checks still apply.
+The first overlay left 48 roads isolated. Its matcher rejected repeated coordinates, even when a one-way loop ended at its original OSM node. [The new check](../tools/junctions.py) checks each simplified span of a one-way ring independently. It requires the same closing node ID, unique interior points, the original direction and a projected error of at most 40 cm. The shared-node, access and restriction checks still apply.
 
 | Spur and loop | Shared node | Result |
 | --- | --- | --- |
@@ -12,7 +12,14 @@ The first overlay left 48 roads isolated. Its matcher rejected repeated coordina
 | [46](https://www.openstreetmap.org/way/102470120) and [118](https://www.openstreetmap.org/way/199892200) | [1183403043](https://www.openstreetmap.org/node/1183403043) | A separate group grew from 45 roads to 46. |
 | [458](https://www.openstreetmap.org/way/1289126886) and [455](https://www.openstreetmap.org/way/1289126883) | [11953856495](https://www.openstreetmap.org/node/11953856495) | Both were already connected. This restores a direct turn. |
 
-All six ways are tagged residential. The snapshots show no blocking node tags, explicit grade separation or matched restriction at these turns. The [simulation test](../tests/navigation.test.mjs) enters, completes a lap in the permitted direction and leaves each loop using [the game’s actual route follower](../follower.js). This tests turn selection. Local vehicle clearance, elevation and physical access still require independent checks.
+The six ways above are tagged residential. Two further turns were missing from the gate roundabout, a tertiary one-way street.
+
+| Approach and roundabout | Shared node | Result |
+| --- | --- | --- |
+| [67](https://www.openstreetmap.org/way/102472344) and [120](https://www.openstreetmap.org/way/199893954) | [13126331493](https://www.openstreetmap.org/node/13126331493) | Traffic can enter the circle from the west and leave it going west. The previous false dead end made a car turn around in the rider’s path. |
+| [327](https://www.openstreetmap.org/way/865809831) and [120](https://www.openstreetmap.org/way/199893954) | [8070385687](https://www.openstreetmap.org/node/8070385687) | Southbound traffic can enter. Leaving via the north approach would be against the stored direction and is tested separately. |
+
+The snapshots show no blocking node tags, explicit grade separation or matched restriction at these turns. [Restriction 11818802](https://www.openstreetmap.org/relation/11818802) refers to the other end of road 327 at node 8070385685. The route follower does not implement general turn restrictions. The [simulation test](../tests/navigation.test.mjs) enters, completes a lap in the permitted direction and leaves each loop via its two-way approach using [the game’s actual route follower](../follower.js). This tests turn selection. Local vehicle clearance, elevation and physical access still require independent checks.
 
 ## The remaining 46 isolated roads
 
