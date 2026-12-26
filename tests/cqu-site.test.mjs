@@ -14,7 +14,7 @@ const near=(a,b,t=.001)=>assert.ok(Math.abs(a-b)<t,a+' vs '+b);
 
 test('C区 keeps the other overlays and rejects changed source streets, yards and terraces',()=>{
   assert.equal(cquModel(W.D,W.ground),W.D);
-  const before=sceneBuildings({...W.D,bqu:null,cqu:null}),after=cqu.buildings;
+  const before=sceneBuildings({...W.D,aqu:null,bqu:null,cqu:null}),after=cqu.buildings;
   assert.equal(after.length,before.length-820+590);
   assert.deepEqual(cqu.removed,new Set(W.D.buildings.slice(3522,4342)));
   let cursor=0;

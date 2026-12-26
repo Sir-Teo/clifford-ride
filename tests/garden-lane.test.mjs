@@ -18,7 +18,7 @@ const cv=(w,h)=>[{width:w,height:h},{fillRect(){},beginPath(){},ellipse(){},fill
   arc(){},strokeRect(){},fillText(s){letters.push(s)}}];
 const box=(m,x,y,z,w,h,d,col,s=0)=>{
   assert.ok([x,y,z,w,h,d,s].every(Number.isFinite)&&w>0&&h>0&&d>0);
-  boxes.push({x,z,w:w/2,d:d/2,s});
+  boxes.push({x,y,z,w:w/2,d:d/2,s});
 };
 G.gardenLane({ground:W.ground,roadGap:W.roadGap,box,buf,walls,tops,rng:W.rng,lin:W.lin,night:[],
   mats:{gardenLeaf:true},fits:[],cv,tx:v=>v});
@@ -81,12 +81,17 @@ test('the full garden strip follows the change from six to four homes per row',(
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
 });
 
-test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
+function balconyCamera(){
   const {x,z,p,yaw,d}=view,y=W.ground(x,z);
   const cam=new PerspectiveCamera(G.gardenFov,4/3,.05,1000);
   cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
   cam.lookAt(x,y,z);
   cam.updateMatrixWorld();
+  return cam;
+}
+
+test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
+  const cam=balconyCamera();
   // Match the outer stiles and the lower rail in garden-gate.js.
   const height=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))))+.073;
   for(const [u,px,py] of [[1.654,420,748],[-1.654,692,690]]){
@@ -94,8 +99,31 @@ test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
     const q=new Vector3(X,height,Z).project(cam);
     assert.ok(Math.hypot((1+q.x)*640-px,(1-q.y)*480-py)<10);
   }
-  const horizon=480*(1-Math.tan(p)/Math.tan(G.gardenFov*Math.PI/360));
+  const horizon=480*(1-Math.tan(view.p)/Math.tan(G.gardenFov*Math.PI/360));
   assert.ok(Math.abs(horizon-249)<5);
+});
+
+test('both planted beds frame the parked vehicles, gate and globes on the balcony',()=>{
+  const cam=balconyCamera();
+  const {P,nv}=cells.gardenLeaf,point=new Vector3();
+  let left=0,right=0;
+  for(let i=0;i<nv;i++){
+    point.fromArray(P,3*i).project(cam);
+    const u=(1+point.x)*640,v=(1-point.y)*480;
+    // Bounds of the three vehicles in the 1280 × 960 reference framing.
+    if(v>440&&v<563&&u>540&&u<810 ||
+       v>315&&v<380&&u>500&&u<625 ||
+       v>346&&v<430&&u>842&&u<1000)
+      assert.fail('foliage cuts into a vehicle at '+[u,v]);
+    if(v>530&&v<755&&u>410&&u<702 ||
+       Math.hypot(u-384,v-602)<19 || Math.hypot(u-720,v-548)<18)
+      assert.fail('foliage cuts into the gate or lamps at '+[u,v]);
+    if(v>400&&v<680){
+      if(u>50&&u<320)left++;
+      if(u>810&&u<1130)right++;
+    }
+  }
+  assert.ok(left>10000&&right>10000,'both upper canopies should remain visible');
 });
 
 test('the balcony looks across the east end of 十八街 toward the school',()=>{
@@ -116,7 +144,7 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   const rail=boxes.find(q=>q.d===.027 && q.w>2 && Math.abs(q.x-home.x)<home.w &&
     q.z<home.z-home.d && q.z>home.z-home.d-1.5);
   assert.ok(rail && Math.abs(eye[0]-rail.x)<rail.w);
-  assert.ok(eye[1]>=rail.z-.3 && eye[1]<home.z-home.d);
+  assert.ok(eye[1]>=rail.z-.3 && eye[1]<rail.z-rail.d,'the lens clears the handrail');
   const ends=[...G.courtPoint(-2.17,0),...G.courtPoint(2.17,0)];
   assert.ok(walls.some(row=>row.every((n,i)=>Math.abs(ends[i]-n)<1e-5)));
   const perimeter=Math.max(...walls.flatMap(([x,z,u])=>[x,u]));
@@ -170,6 +198,28 @@ test('sign text runs left to right from the intended viewing side',()=>{
     const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
     assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }
+});
+
+test('three school-facing round plates have blank west backs and paired clamps',()=>{
+  const face=cells.gardenSign,{P,N,nv}=cells.metal;
+  let plates=0;
+  for(let i=0;i<face.nv;i+=4){
+    if(face.N[i*4]!==127)continue;
+    const x=face.P[i*3],y=(face.P[i*3+1]+face.P[i*3+7])/2,z=(face.P[i*3+2]+face.P[i*3+8])/2;
+    let rim=0;
+    for(let j=0;j<nv;j++){
+      const depth=x-P[3*j];
+      if(depth<.004||depth>.02||N[4*j]!==-127)continue;
+      const r=Math.hypot(y-P[3*j+1],z-P[3*j+2]);
+      if(Math.abs(r-.30)<.001)rim++;
+    }
+    assert.ok(rim>=16,'missing back disc matching the printed circle');
+    const clamps=boxes.filter(q=>Math.abs(q.z-z)<.001&&x-q.x>.03&&x-q.x<.08&&
+      q.d>.03&&q.d<.05&&Math.abs(q.y-y)<.2);
+    assert.ok(clamps.some(q=>q.y<y)&&clamps.some(q=>q.y>y));
+    plates++;
+  }
+  assert.equal(plates,3);
 });
 
 test('original props and marked parking leave the new garden walls and three cars clear',()=>{

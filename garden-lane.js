@@ -17,10 +17,10 @@ export function courtPoint(u,v){
   return [x+dx*u-dz*v,z+dz*u+dx*v];
 }
 // Matched to the 4:3 reference using the gate feet and the horizon.
-export const gardenFov=57.8;
-const yaw=-.745,p=.260,d=20.2;
-export const gardenView={x:204.55-Math.sin(yaw)*Math.cos(p)*d,
-  z:-508.50-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
+export const gardenFov=59.26;
+const yaw=-.7405,p=.2669,d=19.74;
+export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
+  z:-508.68-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
 export const gardenFenceX=z=>228.26+.0036*(z+524);
 // Local estimates from the aerial and balcony view. Avoid assigning lot
 // numbers or repeating parked vehicles mechanically along the curb.
@@ -116,7 +116,7 @@ for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459
   gardenTrees.push({x:226.34,z,k:0,s:z===-529?.65:1.21});
 gardenTrees.push({x:212.28,z:-528.55,k:0,s:.91},
   {x:205.9,z:-529.83,k:0,s:1.15},
-  {x:215.87,z:-512.6,k:0,s:.82});
+  {x:216.32,z:-510.51,k:0,s:.84});
 // A low, irregular understorey runs inside each of the eleven frontages.
 // Shrubs share the existing near-field instance layer and have no colliders.
 for(const {x,z,row,feature,front,edge,seed} of villas){
@@ -145,7 +145,7 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
 // service lane and the rear of the car clear.
 for(const [x,z,s] of [[204.1,-518.45,1.5],[205.29,-518.23,1.13],[204.66,-516.7,1.68],
     [205.62,-517.87,.94],[205.97,-519.43,.89],[204.85,-519.69,.88],
-    [214.84,-515.48,1.4],[213.65,-515.53,1.27],[215.9,-516.01,1.13],
+    [214.84,-515.48,1.4],[213.65,-515.53,.91],[215.9,-516.01,1.13],
     [216.97,-515.83,1.47],[217.09,-514.64,1.32],[216.2,-513.2,1.7],
     [214.69,-529.12,1.42],[215.91,-529.75,1.47],[216.92,-529.19,1.62]])
   gardenTrees.push({x,z,k:2,s,c:[1.25,1.48,.71]});
@@ -183,7 +183,7 @@ function tiles({cv,tx,mats,rng}){
   const map=tx(c);map.wrapS=map.wrapT=RepeatWrapping;
   mats.gardenTile=new MeshStandardMaterial({map,roughness:.69,vertexColors:true,side:DoubleSide});
 }
-function signs({mats,night,cv,tx,box,buf,ground}){
+function signs({mats,night,cv,tx,box,buf,ground,lin}){
   const [c,g]=cv(1024,1024);
   g.fillStyle='#16598b';g.fillRect(0,0,1024,224);
   g.strokeStyle='#f3f4ed';g.lineWidth=7;g.strokeRect(6,6,1012,212);
@@ -222,11 +222,35 @@ function signs({mats,night,cv,tx,box,buf,ground}){
   }
   plate(...courtPoint(1.935,.251),ground(COURT.x,COURT.z)+1.13,.385,.142,
     289,241,1023,511,-COURT.dz,COURT.dx);
+  // The markings face 学院路. From the villa the two poles show the
+  // bare aluminium backs, rolled edges and mounting straps. The painted
+  // circle occupies 480 of the 512 texels on each 64 cm square plate.
+  const back=lin('#adb5b8'),rim=lin('#737d83');
+  function roundSign(X,Y,Z,left){
+    const q=buf('metal',X,Z),n=24;
+    plate(X+.038,Z,Y-.32,.64,.64,left,512,left+512,1024,1,0);
+    const centre=q.v(X+.029,Y,Z,-1,0,0,0,0,...back);
+    for(let i=0;i<n;i++){
+      const angle=i*2*Math.PI/n,h=Math.sin(angle),w=Math.cos(angle);
+      const y=Y+.30*h,z=Z+.30*w;
+      q.v(X+.029,y,z,-1,0,0,0,0,...back);
+      q.v(X+.029,y,z,0,h,w,0,0,...rim);
+      q.v(X+.038,y,z,0,h,w,0,0,...rim);
+    }
+    for(let i=0;i<n;i++){
+      const j=centre+1+i*3,k=centre+1+(i+1)%n*3;
+      q.tri(centre,j,k,j+1,j+2,k+1,k+1,j+2,k+2);
+    }
+    for(const y of [Y-.13,Y+.10]){
+      box('metal',X+.02,y,Z,.018,.03,.42,'#758084');
+      box('metal',X-.005,y-.004,Z,.068,.038,.078,'#626a70');
+    }
+  }
   for(const Z of [-520.8,-527.4]){
     const X=218.33,Y=ground(X,Z);
     box('metal',X,Y-.11,Z,.055,2.89,.055,'#879198');
-    plate(X+.038,Z,Y+2.22,.64,.64,0,512,512,1024,1,0);
-    if(Z< -524)plate(X+.038,Z,Y+1.56,.64,.64,512,512,1024,1024,1,0);
+    roundSign(X,Y+2.54,Z,0);
+    if(Z< -524)roundSign(X,Y+1.88,Z,512);
   }
 }
 

@@ -1,4 +1,4 @@
-// 祈福 B区. One house per front door. Mirror the private stair
+// 祈福 A区 and B区. One house per front door. Mirror the private stair
 // and the rest of the house together about the local centreline.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -29,6 +29,13 @@ function mosaic({mats,cv,tx,rng}){
 function tools(env,s,wall){
   const {buf,lin,box}=env,angle=-Math.atan(s.slope);
   const door=bquDoor(s),hand=Math.sign(door),a=s.width/2;
+  const aqu=s.district==='A';
+  // Localise the two sign photographs to the end pairs. The exact
+  // individual lots are estimates. Keep all other terraces seeded.
+  const eighth=aqu&&s.side<0&&s.road===251&&s.x<876;
+  const tenth=aqu&&s.side>0&&s.road===259&&s.x>1109;
+  const corner=eighth&&s.first,glazed=eighth&&s.last;
+  const opaque=tenth&&s.last,canopy=tenth&&s.first;
   const point=(u,y,v)=>{
     const [x,z]=bquPoint(s,u*hand,v);
     return [x,y+s.base,z];
@@ -82,7 +89,12 @@ function tools(env,s,wall){
     if(env.fits)env.fits.push([3,...point(x,y,v+.01*dir),
       angle+(s.side*dir<0?Math.PI:0),1,1,[.88,.89,.83]]);
   };
-  return {block,panel,face,front,flat,light,ac,wall,hand,a,foot:s.foundation-s.base,
+  function endAC(d,v,h){
+    if(env.fits)env.fits.push([3,...point(d*(a+.015),h,v),
+      angle+d*hand*Math.PI/2,1,1,[.91,.9,.84]]);
+  }
+  return {aqu,corner,glazed,opaque,canopy,endAC,
+    block,panel,face,front,flat,light,ac,wall,hand,a,foot:s.foundation-s.base,
     door:Math.abs(door),wide:s.width>=7};
 }
 
@@ -122,6 +134,19 @@ function entrance(k,s,c,r){
         panel('metal',[p(i,j),p(i,j,.018),p(i+1,j,.018),p(i+1,j)],'#cea059');
     }
   }
+  if(k.aqu&&s.index%4===0){
+    // Accordion grille, seen at the paired entries. Each diagonal
+    // meets its neighbour inside the top and bottom crossbars.
+    for(let i=0;i<6;i++){
+      const a=x-d+.086+i*(2*d-.172)/6,b=a+(2*d-.172)/6;
+      for(let j=0;j<3;j++){
+        const y=.427+j*.517;
+        for(const [l,h] of [[a,b],[b,a]])panel('metal',[
+          [l-.01,y,10.848],[l+.01,y,10.848],[h+.01,y+.522,10.848],[h-.01,y+.522,10.848]
+        ],silver);
+      }
+    }
+  }
   const switchX=x-d-.147;
   block(switchX,1.191,v+.017,.129,.225,.042,'#4b5250','metal');
   front(switchX-.045,switchX+.045,v+.042,1.218,1.259,'#b4986c','metal');
@@ -156,6 +181,13 @@ function entrance(k,s,c,r){
   for(const y of [3.17,5.337,6.028]){
     block(pipe,y,recess+.045,.101,.029,.108,'#8d8a7d','metal');
   }
+  if(k.aqu){
+    // Triangular steel stays below the paired condenser shelves.
+    for(const u of [x-.48,x+.48]){
+      panel('metal',[[u,4.247,recess+.44],[u,4.247,recess+.38],
+        [u,4.12,recess],[u,4.097,recess]],steel);
+    }
+  }
   if(r()<.69){
     ac(x,4.704,recess);
     const u=x-.45,v=recess+.099;
@@ -163,7 +195,7 @@ function entrance(k,s,c,r){
     panel('metal',[[u,4.45,v],[u-.158,4.337,v],[u-.127,4.312,v],[u+.02,4.41,v]],silver);
     face(u-.135,v,u-.135,recess,4.31,4.354,silver,'metal');
   }
-  if(s.index%5===0){
+  if(s.index%5===0||k.aqu&&(s.index%7===3||k.glazed)){
     block(x,5.216,recess+.227,span*1.65,.085,.5,stone);
     ac(x,5.651,recess);
   }
@@ -193,23 +225,77 @@ function arch(k,l,r,c){
   }
 }
 
+// Small additions to individual 福祥 homes. A projecting striped
+// valance with a scalloped hem, or a framed glass rain shield.
+function awning(k,l,r,glass,colour){
+  const {front,face,panel,flat}=k;
+  const edge=11.74,high=2.664,low=glass?2.594:2.366;
+  const at=(u,v)=>[u,high+(low-high)*(v-recess)/(edge-recess),v];
+  if(glass){
+    panel('aquCanopy',[at(l,recess),at(l,edge),at(r,edge),at(r,recess)],'#c9dfd7');
+    const n=Math.ceil((r-l)/.73);
+    for(let i=0;i<=n;i++){
+      const u=l+.018+i*(r-l-.036)/n;
+      panel('metal',[[u,high-.067,recess],[u,low-.067,edge],at(u,edge),at(u,recess)],steel);
+      const bar=(x,z)=>{const p=at(x,z);p[1]+=.012;return p};
+      panel('metal',[bar(u-.016,recess),bar(u-.016,edge),bar(u+.016,edge),bar(u+.016,recess)],silver);
+    }
+    front(l,r,edge,low-.073,low+.014,silver,'metal');
+  }else{
+    const n=Math.ceil((r-l)/.302),w=(r-l)/(2*n);
+    for(let i=0;i<2*n;i++){
+      const x=l+i*w,c=i%2?white:colour;
+      panel('white',[at(x,recess),at(x,edge),at(x+w,edge),at(x+w,recess)],c);
+      panel('white',[[x,low-(i%2?.19:.122),edge],[x+w,low-(i%2?.122:.19),edge],
+        at(x+w,edge),at(x,edge)],c);
+    }
+  }
+  for(const u of [l+.048,r-.048]){
+    face(u,recess,u,edge,low-.088,low-.06,silver,'metal');
+    if(!glass)face(u,edge-.034,u,edge,low-.072,low+.009,silver,'metal');
+    flat(u-.016,u+.016,recess,edge,low-.088,steel,'metal');
+    panel('metal',[[u,low-.07,edge-.06],[u,low-.07,edge-.138],
+      [u,low-.44,recess],[u,low-.47,recess]],steel);
+  }
+}
+
+// Aluminium kick panels on a few converted ground-floor rooms.
+function infill(k,a,b,h){
+  k.front(a,b,recess+.016,.042,h,stone,'metal');
+  const n=Math.max(3,Math.ceil((b-a)/.7));
+  for(let i=0;i<n;i++){
+    const x=a+(b-a)*i/n;
+    k.front(x+.026,x+(b-a)/n-.026,recess+.028,.087,h-.041,'#9fa59f','metal');
+    k.front(x+.026,x+(b-a)/n-.026,recess+.032,h-.062,h-.041,'#737b77','metal');
+  }
+}
+
 function bay(k,s,l,r,c,id,rnd){
   const {front,face,light,flat,block,foot}=k;
   const w=r-l,x=(l+r)/2,a=l+.143,b=r-.143;
-  const frame=rnd()<.44?'#c2c4bd':steel;
+  const frame=k.glazed?'#e4e5df':k.corner||k.opaque?'#353833':rnd()<.44?'#c2c4bd':steel;
+  const panels=k.opaque||k.aqu&&!k.corner&&!k.glazed&&s.index%11===2;
+  const square=k.glazed||k.aqu&&!k.corner&&!k.opaque&&s.index%15===1;
+  const twin=k.corner||k.aqu&&!square&&!k.opaque&&w>3.1&&s.first&&s.index%7===0;
   const seed=i=>wallSeed(s.seed,id,i);
-  const sill=rnd()<.5 ? .419 : .218;
+  const sill=panels ? .856 : k.aqu&&!k.glazed&&s.index%3!==1 ? .762 : rnd()<.5 ? .419 : .218;
   front(l,r,recess,foot,0,shadow,'pave');
   front(l,r,recess,0,2.72,c);
   light(x,recess,sill,w-.36,2.46-sill,w>3.17?4:3,seed(0),1,frame);
   block(x,sill-.082,recess+.074,w-.22,.082,.21,stone);
-  if(rnd()<.37){
+  if(panels)infill(k,l+.154,r-.154,sill-.078);
+  if(k.corner||(!panels&&!k.glazed&&rnd()<.37)){
     const z=recess+.143;
     for(let i=1;i<(w-.32)/.134;i++){
       const u=l+.16+i*.134;
       front(u-.009,u+.009,z,sill,2.446,silver,'metal');
     }
     for(const h of [sill,.866,1.65,2.41])front(l+.14,r-.14,z+.014,h,h+.034,steel,'metal');
+  }
+  if(k.aqu&&!k.corner&&!k.opaque&&!k.glazed){
+    const type=seed(18)%17;
+    if(k.canopy||type<4)awning(k,l+.055,r-.055,k.canopy||type===0,
+      ['#59784e','#a64737','#53685e','#9b8043'][type%4]);
   }
   flat(l,r,lip,recess,2.72,shadow);
   front(l,r,lip,2.72,2.962,white,'dquTrim',uv(w/5.8,.23,.004,.01+.25*(seed(4)%4)));
@@ -218,18 +304,30 @@ function bay(k,s,l,r,c,id,rnd){
   front(a,b,lip,2.962,4.306,c);
   front(b,a,lip-.207,3.11,4.306,stone);
   flat(a,b,lip-.207,lip,4.306,stone);
-  arch(k,a,b,c);
-  const closed=rnd()<.436;
+  if(twin){
+    arch(k,a,x-.078,c);
+    arch(k,x+.078,b,c);
+    front(x-.078,x+.078,lip,4.306,cap,c);
+    for(const u of [x-.078,x+.078])face(u,lip,u,lip-.207,4.306,6.06,stone);
+  }else if(square){
+    front(a,b,lip,5.889,cap,c);
+    flat(a,b,lip,lip-.207,5.889,stone);
+  }else arch(k,a,b,c);
+  if(k.aqu){
+    front(a,b,lip+.015,4.272,4.306,steel,'metal');
+    flat(a,b,lip,lip+.015,4.306,steel,'metal');
+  }
+  const closed=square||(!k.opaque&&!twin&&rnd()<.436);
   const z=closed?lip-.309:back;
   flat(a,b,back,lip-.207,3.11,stone,'pave');
   flat(a,b,lip-.207,back,6.062,shadow);
   face(a,lip,a,back,3.11,6.062,c);
   face(b,back,b,lip,3.11,6.062,c);
   front(a,b,z,3.11,6.062,stone);
-  light(x,z,closed?4.275:3.147,b-a-.036,closed?1.718:2.662,w>3?4:3,seed(1),1,frame);
+  light(x,z,closed?4.275:3.147,b-a-.036,closed?1.718:2.662,square?6:w>3?4:3,seed(1),1,frame);
   if(closed){
     front(a,b,z+.081,5.041,5.087,frame,'metal');
-    if(seed(7)%3===0){
+    if(!square&&seed(7)%3===0){
       // Narrow cross-lattice screens on retrofitted balcony glazing.
       const width=b-a,n=Math.floor(width/.146);
       for(let i=1;i<n;i++){
@@ -238,7 +336,7 @@ function bay(k,s,l,r,c,id,rnd){
       }
     }
   }
-  if(!closed&&rnd()<.62){
+  if(!closed&&!k.opaque&&!k.corner&&rnd()<.62){
     const U=x+(rnd()-.5)*(w-1.37);
     block(U,4.294,lip-.116,.761,.16,.203,rnd()<.4?'#965239':'#b5afa6');
     for(let j=-1;j<=1;j++){
@@ -255,7 +353,7 @@ function bay(k,s,l,r,c,id,rnd){
   flat(l,r,lip-.151,lip,cap,white);
   // A narrow shadow line under the coping.
   front(l,r,lip+.008,cap-.061,cap-.035,'#d5d4c9','white');
-  if(rnd()<.35){
+  if(k.opaque||rnd()<.35){
     const y=8.642,Z=11.301;
     const ch=['#d8dccf','#a3bdbc','#598676','#ded6bc'][rnd()*4|0];
     const p=(u,v)=>[u,y+(Z-v)*.103,v];
@@ -306,7 +404,27 @@ function flanks(k,s,d,c,rnd){
   // The eaves of two adjoining houses step with the foundations.
   // Only the higher one closes the exposed vertical strip.
   if(free){
-    cheek(x,0,back,foot,top,c);
+    if(k.aqu){
+      // Continuous plinth follows the stepped house floor, with
+      // a weathered tiled band where the grade falls away.
+      cheek(x,0,back,foot,0,shadow);
+      cheek(x,0,back,0,top,c);
+      cheek(x+d*.011,0,back,.035,.128,stone);
+      const q=x+d*.018;
+      cheek(q,4.398,4.942,9.546,9.927,steel);
+      for(let j=0;j<5;j++){
+        const h=9.567+j*.072;
+        cheek(q+d*.014,4.409,4.931,h,h+.036,stone);
+      }
+      if(k.corner||s.index%4===0){
+        const y=k.corner?2.19:4.484;
+        k.endAC(d,5.73,y);
+        for(const v of [5.412,6.048]){
+          k.panel('metal',[[x,y-.71,v],[x,y-.65,v],
+            [x+d*.349,y-.346,v],[x+d*.404,y-.346,v]],steel);
+        }
+      }
+    }else cheek(x,0,back,foot,top,c);
     for(let i=0;i<3;i++){
       const y=i*3.11;
       light(x,3.41,y+1.087,1.116,1.242,2,wallSeed(s.seed,d+13,i),d*2);
@@ -374,7 +492,7 @@ function services(k,s,c,rnd){
 function roof(k,s,c,rnd){
   const {a,hand,flat,panel,front,block,wall,face}=k;
   const ridge=4.67,peak=top+1.447;
-  const sheet=rnd()<.132;
+  const sheet=rnd()<(k.aqu ? .052 : .132);
   const laid=sheet?'metal':'tile';
   const shade=sheet?['#e4e1d4','#bfc5c1','#6b6963','#ebe8de'][rnd()*4|0]:
     [1.02+rnd()*.35,.76+rnd()*.24,.62+rnd()*.18];
@@ -436,6 +554,10 @@ function roof(k,s,c,rnd){
 
 export function bquBlock(env,s){
   const k=tools(env,s,mosaic(env)),r=env.rng(s.seed);
+  if(k.aqu&&!env.mats.aquCanopy)env.mats.aquCanopy=new MeshStandardMaterial({
+    vertexColors:true,metalness:.17,roughness:.22,side:DoubleSide,
+    transparent:true,opacity:.56,depthWrite:false
+  });
   const c=['#eeefed','#f9f8f2','#faf9f6','#f1efea'][r()*4|0];
   const {a,door,wide,face}=k;
   const edge=2*door-a;

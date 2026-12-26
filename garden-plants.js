@@ -102,7 +102,11 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   function bush(base,height,palette,small=false,potted=false){
     const trunk=height*(small?.19:potted?.22:.32);
     const fork=offset(base,r()*tau,.06,trunk);
+    // The potted standards bend back over the bed, away from the globes.
+    // Keep their low trunks visible between the terracotta and the crowns.
+    if(potted)fork.add(V(-.08,0,-.21));
     const crown=offset(fork,r()*tau,.06,height*.38);
+    if(potted)crown.add(V(-.03,0,-.19));
     const thick=small?.019:potted?.035:.079;
     branch(base,fork,thick*1.27,thick*.83,wood,8);
     branch(fork,crown,thick*.86,thick*.38,bark,7);
@@ -122,7 +126,7 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
         const tip=offset(q,turn,(.12+.21*r())*(small?.68:1),
           height*(.018+.139*r())+(small?.075:0));
         if(!fits(tip))continue;
-        spray(q,tip,palette,small?.80:potted?1.16:1.16,.77+t*.36,small?17:22);
+        spray(q,tip,palette,small?.90:1.16,.77+t*.36,small?17:22);
       }
     }
   }
@@ -177,7 +181,7 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   // (-dx, -dz). Use hand=+1 for the potted side in that view.
   for(const hand of [-1,1]){
     const sign=-hand;
-    for(const [f,h] of hand<0?[[.23,4.2],[.71,5.35]]:[[.28,4.31],[.7,3.98]])
+    for(const [f,h] of hand<0?[[.23,4.4],[.71,5.35]]:[[.425,4.68],[.7,4.11]])
       bush(root(sign*(mid+.07),-depth*f),h,palettes[hand<0?0:1]);
     for(let i=0;i<7;i++){
       if(hand>0&&i<2)continue;
@@ -207,11 +211,11 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       }
     }
   }
-  const large=planter(root(-2.96,-.60),.59,.35,'#ad502e');
-  const small=planter(root(-3.77,-.94),.50,.30,'#984127');
-  bush(root(2.70,-.91),1.82,palettes[2],true);
-  bush(large,2.88,palettes[0],false,true);
-  bush(small,2.25,palettes[1],false,true);
+  const large=planter(root(-3.19,-.86),.59,.35,'#ad502e');
+  const small=planter(root(-3.96,-.83),.50,.30,'#984127');
+  bush(root(2.81,-.91),2.21,palettes[2],true);
+  bush(large,2.69,palettes[0],false,true);
+  bush(small,2.56,palettes[3],false,true);
 
   // Lime foliage spreads down from the left border. Smaller shoots
   // also cover the potting soil under the two standard trees.
@@ -225,10 +229,20 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
     }
   }
 
+  // Trailing stems spill over the terracotta rims towards the front wall.
+  for(const base of [large,small])for(let i=0;i<12;i++){
+    const lateral=(i-5.5)*.043;
+    const start=base.clone().add(V(lateral*.7,0,.09));
+    const rim=base.clone().add(V(lateral,.16,.34));
+    const tip=base.clone().add(V(lateral+.04*Math.sin(i),.02-.13*r(),.46+r()*.1));
+    spray(start,rim,palettes[1],.64,.89,9);
+    spray(rim,tip,palettes[3],.67,1.12,19);
+  }
+
   // Fill in the gaps between the tall crowns with a staggered second
   // layer, retaining a clear view across the middle of the double gate.
-  for(const [s,d,h,palette] of [[-4.10,-.52,2.89,0],[-3.37,-1.93,2.54,3],
-    [-2.97,-3.08,2.24,1],[3.30,-2.12,1.36,2],[3.03,-3.34,.95,0],
+  for(const [s,d,h,palette] of [[-3.32,-2.11,2.84,3],
+    [-2.97,-3.08,2.24,1],[3.14,-2.12,2.95,0],[3.03,-3.34,1.52,3],
     [-3.11,-4.39,1.51,0],[3.06,-5.06,1.22,3],[-3.02,-6.4,1.08,3]])
     bush(root(Math.sign(s)*Math.min(Math.abs(s),edge-.33),d),h,palettes[palette],true);
   palm(root(-edge+.41,-1.84),1.18);

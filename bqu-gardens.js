@@ -7,7 +7,7 @@ import {spatialHash} from './navigation.js';
 
 const door=10.8,half=.66,apron=.07;
 const mix=(a,b,t)=>a+(b-a)*t;
-const limit=(s,u)=>s.kerb(u)-(s.road===4?2.1:0);
+const limit=(s,u)=>s.apron?s.apron(u):s.kerb(u)-(s.road===4?2.1:0);
 const grade=(s,ground,u,v)=>ground(...bquPoint(s,u,v));
 const cache=new WeakMap();
 
@@ -22,7 +22,7 @@ export function bquGate(s){
 function approach(s,ground){
   const {u:centre,v:gate}=bquGate(s);
   const left=limit(s,centre-half),right=limit(s,centre+half);
-  const lip=s.road===4?.26:.13;
+  const lip=s.kerb(centre)-limit(s,centre)>.05?.26:.13;
   const y=(u,v)=>grade(s,ground,centre+u,v);
   const start=door+.54,end=Math.min(left,right)-.36;
   const a=y(-half,left)+lip,b=y(half,right)+lip;
@@ -140,7 +140,7 @@ function path({s,gate,at,quad,steps,start,end,surface,centre,gap,joined}){
 
 const black='#2f3030',brass='#caa159',cream='#e8e1ce';
 const strip=n=>[[0,0],[n,0],[n,1],[0,1]];
-const focus=s=>s.index===247||s.index===248;
+const focus=s=>s.district!=='A'&&(s.index===247||s.index===248);
 
 function finishes({mats,cv,tx,roads,night}){
   if(mats.bquIron)return;
@@ -192,23 +192,30 @@ function finishes({mats,cv,tx,roads,night}){
   night.push([mats.bquGlass,.72]);
   mats.bquPorch=new MeshStandardMaterial({color:0xbed1ce,transparent:true,opacity:.42,
     depthWrite:false,roughness:.24,side:DoubleSide});
-  const [canvas,p]=cv(768,360);
+}
+
+// Both estates use the same small enamel plate format, with different
+// road prefixes. Each district only needs one material for all its gates.
+function plates({mats,cv,tx,roads},ids,name,key){
+  if(mats[key])return;
+  const height=120*Math.ceil(ids.length/4);
+  const [canvas,p]=cv(768,height);
   p.textAlign='center';p.textBaseline='middle';
-  for(const [i,id] of bquRoads.entries()){
+  for(const [i,id] of ids.entries()){
     const x=i%4*192,y=Math.floor(i/4)*120;
     p.fillStyle='#135276';p.fillRect(x,y,192,120);
     p.lineWidth=3;p.strokeStyle='#cde6e6';p.strokeRect(x+6,y+6,180,108);
     p.fillStyle='#f5f7e9';p.font='bold 25px "Noto Sans CJK SC",sans-serif';
     // 福临十一街 is photographed. Extension of 福临 to other numbered
     // streets is an inference within B区 only. No invented unit numbers.
-    const street=id===261?'福临十一街':roads?.[id]?.n?.replace(/^福华/,'福临');
+    const street=roads?.[id]?.n?.replace(/^福华/,name==='A'?'福祥':'福临');
     p.fillText(street||'祈福新邨',x+96,y+31,164);
-    p.font='bold 52px "Noto Sans CJK SC",sans-serif';p.fillText('B区',x+96,y+79);
+    p.font='bold 52px "Noto Sans CJK SC",sans-serif';p.fillText(name+'区',x+96,y+79);
   }
-  mats.bquPlate=new MeshStandardMaterial({map:tx(canvas),roughness:.41,side:DoubleSide});
+  mats[key]=new MeshStandardMaterial({map:tx(canvas),roughness:.41,side:DoubleSide});
 }
 
-function gateway({s,centre,gate,at,post,quad,face,surface,collision,random}){
+function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,key){
   const hand=Math.sign(centre),a=s.width/2;
   const front=gate-.055,v=front-.245;
   const h=Math.max(s.base+1.91,surface(centre,v)+2.09);
@@ -226,9 +233,9 @@ function gateway({s,centre,gate,at,post,quad,face,surface,collision,random}){
     const w=a-Math.abs(centre)-.67;
     pier(hand*(a-(free?w/2:0)),free?w:2*w);
   }
-  const i=bquRoads.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
-  const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/768,1-(y+3+(1-v)*114)/360]);
-  face('bquPlate','#fff',inner-.134,inner+.134,front+.008,h-.446,h-.284,uv);
+  const i=ids.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
+  const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/768,1-(y+3+(1-v)*114)/(120*Math.ceil(ids.length/4))]);
+  face(key,'#fff',inner-.134,inner+.134,front+.008,h-.446,h-.284,uv);
   if(!focus(s)&&random()<.43){
     post(inner,v,.16,.16,h+.124,h+.18,black,'metal');
     post(inner,v,.137,.137,h+.18,h+.366,'#ffe2a7','white');
@@ -276,8 +283,9 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
     face(tile,tint,u(x),u(X),v,y,Y);face(tile,tint,u(X),u(x),back,y,Y);
   };
   const edge=(x,X,y,c)=>quad(tile,[[u(x),y,v],[u(X),y,v],[u(X),y,back],[u(x),y,back]],c);
-  const glazed=!focus(s)&&(s.width>=7||random()<.48);
-  if(s.index===247){
+  const pierced=s.district==='A'&&s.width>4.4&&random()<.36;
+  const glazed=!focus(s)&&!pierced&&(s.width>=7||random()<.48);
+  if(focus(s)&&s.index===247){
     // The corner photo shows a closed iron double gate beside the green
     // post. The pedestrian entrance stays open to the east of the gate.
     const sill=Math.max(at(l,v),at(r,v))+.182;
@@ -303,6 +311,17 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
       const [X,Z]=bquPoint(s,x,z);
       plants.push({x:X,z:Z,k:2,s:.383,y:top-.035,c:[1.22,1.37,.78]});
       collision(x-.16,z,x+.16,z);
+    }
+  }else if(pierced){
+    // Stone balusters with coloured ceramic infill on the A2 terraces.
+    const base=H-1.23,rail=H-.55;
+    solid(0,w,low,base);edge(0,w,base,cream);
+    solid(0,w,rail,rail+.092);edge(0,w,rail+.092,cream);
+    const n=Math.ceil(w/.255),tone=random()<.35?'#8db5a0':cream;
+    for(let i=0;i<n;i++){
+      const x=u((i+.5)*w/n);
+      post(x,v-.094,.086,.105,base,rail,tone);
+      post(x,v-.094,.138,.149,base+.132,base+.34,tone);
     }
   }else if(glazed){
     const n=Math.max(1,Math.round(w/2.44)),span=w/n;
@@ -354,15 +373,18 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
   }
 }
 
-export function makeBquGardens(env,sites){
+export function makeBquGardens(env,sites,ids=bquRoads,details=null){
   if(!sites?.length)return [];
   finishes(env);
+  const name=sites[0].district??'B',key=name==='A'?'aquPlate':'bquPlate';
+  plates(env,ids,name,key);
   const plants=[];
   for(const e of approaches(sites,env.ground).entries){
     const local=kit(env,e);
     path(local);
-    gateway(local);
+    gateway(local,ids,key);
     boundary(local,plants);
+    details?.(local,plants);
   }
   return plants;
 }

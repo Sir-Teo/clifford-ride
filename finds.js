@@ -224,6 +224,12 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.aqu&&z[0]==='祈福新邨A区'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:[z[0],'On Fuxiang 8th Street, look for the green A marker and the globe lamp. A red no-entry sign marks the far end of 10th Street.'],
+        zh:[z[0],'福祥八街的绿色A区街牌旁有一盏球形路灯。到福祥十街东端，可以看到红色的禁止驶入标志。']});
+      continue;
+    }
     if(W.D.bqu&&z[0]==='祈福新邨B区'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:[z[0],'Look for the green B marker beside the blue sign for Fulin 11th Street. Along the lane, adjacent front doors often share a single tiled canopy.'],

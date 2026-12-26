@@ -1,0 +1,32 @@
+# A区 and the 福祥 streets
+
+[Ride from 福祥八街 to 福祥十街](https://teozeng.dev/clifford-ride/#aqu) · [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#aqu)
+
+The ride passes the old green A区 marker on the right, turns onto 福宁路, returns west along 福祥九街 and doubles back at 福临路. On the final approach, look left for the blue plate and the potted palm. The route covers 865 m at up to 7.5 km/h.
+
+## Roofs and entrances
+
+I traced 26 frontages across 13 strips using Esri World Imagery at [zoom 19](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227759/427195). The area spans tile columns 427190–427199 and rows 227756–227765. The [site plan](../aqu-site.js) stores approximate ends of roof groups in game metres. At the northeast bends the first three strips were adjusted by several metres for clearance from the mapped kerbs. The western end of the first strip has a short extension with an open space opposite.
+
+A [view from above](https://image1.ljcdn.com/hdic-resblock/2945b427-8d01-434e-9457-8e8847f660fe.jpg) shows narrow white party walls crossing the red tiles. Their spacing on the overhead view suggests two common widths. For example, across about 50 metres of the eighth strip, one roof has 12 divisions at 4.15 m and the opposite one has ten at 5 m.
+
+| Roof type | Groups | Estimated homes |
+| --- | ---: | ---: |
+| Single | 22 | 22 |
+| Paired | 55 | 110 |
+| Long terraces | 86 | 434 narrow and 469 wider |
+| Total | 163 | 1,035 |
+
+The previous scene had 623 building records and 585 garden records here. [Fang's villa directory](https://www.fang.com/xiaoqu/gz-2811514702/) lists 1,089 homes, while the [broader A区 listing](https://www.fang.com/xiaoqu/gz-2811513384/) gives 1,341. Trees, rebuilt roofs and different listing boundaries make an exact count uncertain. The model has higher confidence in the large roof groups than in individual doors or renovations.
+
+## What the cyclist sees
+
+- A [paired ground floor](https://img1.soufunimg.com/viewimage/agents/2011_05/20/15/29/88/gz/houseinfo/407547287100/1400x1050.jpg?t=1) shows mirrored 5 × 16.5 m lots with adjacent front gates. The [upper floor](https://img1.soufunimg.com/viewimage/agents1/2011_05/25/21/60/13/gz/houseinfo/402875327800/1400x1050.jpg?t=1) steps back to a terrace. A [narrower plan](https://img13.jiwu.com/xqroom/20/201910/011/117743_m.jpg) shows a deeper front garden. The [wider pair](https://img3.soufunimg.com/viewimage/agents/2013_08/12/M09/01/9B/wKgFr1IIrbaIeSA-AADGySGPFsoAACgmAAz_9MAAMbh588/1400x1050.jpg?t=1) has side passages. These plans informed the proportions and spacing of the three-storey homes.
+- [Entrance photographs](https://imgs.soufunimg.com/viewimage/house/2011_11/18/gz/1321593534802_000/1400x1050.jpg?t=1) show a short terracotta awning, a square pier, barred gates and AC shelves. [Other frontages](https://imgs.soufunimg.com/viewimage/house/2011_11/18/gz/1321593532274_000/1400x1050.jpg?t=1) have enclosed arches, white tile and grilles. The game varies these features along each terrace. Steps and handrails follow the slope between the doors and the street.
+- The [Eighth Street photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/30/40f7409e-82ba-49eb-85b1-b05a6d9295b5/1400x1050.jpg?t=1) shows the green A marker and newer blue 祈福福祥八街 plate, a globe lamp, clipped hedge, upward arrow, angled cars and a short rubber hump. The [Tenth Street photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/0d653399-5a33-4473-bc42-a1f8e35e8c71/1400x1050.jpg?t=1) has a no-entry disc and a 祈福福祥十街 plate with arrows to 福临路 and 福祥路. Positions and setbacks are estimates. The two photographs identify the streets without locating specific gates.
+- [Gaode](https://www.amap.com/place/B00141TKJA) identifies 福祥路7街 and the [municipal register](https://ghzyj.gz.gov.cn/sjb/yw/bdcdj/content/post_11004680.html) uses 祈福福祥十五街. The game's map joins several districts under a single 福华 name. Street plates and the rider display now use 福祥 on the A sections, 福临 in B and 福华 in C. The eastern through road retains its mapped name 福宁路.
+- Parking and landscaping are inferred from visible clusters and canopy. The simulation leaves clear strips at gates, turns and handrails. No individual vehicle or planting position has been surveyed.
+
+## Checks
+
+Run `node --test tests/aqu-*.test.mjs tests/street-signs.test.mjs tests/speed-humps.test.mjs` for site boundaries, street names, entrances, paving, roof geometry, parking, wheel contact and camera movement. Use `node tests/garden-ride.cjs '#aqu'` with a local game server for the complete ride.

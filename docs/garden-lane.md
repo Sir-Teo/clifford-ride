@@ -54,7 +54,7 @@ The mapped cross streets skip 四街 and 十四街. The change from six to four 
 
 ## Balcony framing
 
-The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 57.8° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within ten pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
+The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 59.26° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within ten pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
 
 ## Visible details
 

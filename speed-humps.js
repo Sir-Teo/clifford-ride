@@ -40,11 +40,15 @@ export function speedHumps(roads,roadH,crossings){
       }
     }
   }
-  // One short strip visible in the 福临十一街 corner photograph.
+  // The 福临十一街 and 福祥八街 corner photographs each show a short strip.
   // Use the same three-metre mesh grid as the avenue strips.
-  const r=roads[261];
-  if(D?.bqu && r?.n==='福华十一街'){
-    const d=3*Math.floor((r.L[1]+17)/3)+1.5;
+  for(const [enabled,id,name,vertex,offset] of [
+    [D?.bqu,261,'福华十一街',1,17],
+    [D?.aqu,251,'福华八街',2,14]
+  ]){
+    const r=roads[id];
+    if(!enabled||r?.n!==name)continue;
+    const d=3*Math.floor((r.L[vertex]+offset)/3)+1.5;
     const [x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:2,count:8,point,r,d});

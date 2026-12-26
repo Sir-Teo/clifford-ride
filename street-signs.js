@@ -32,7 +32,7 @@ const names={
   胜石大街:'SHENGSHI DAJIE',石路街:'SHILU JIE',
   水松巷:'SHUISONG XIANG',塘边巷:'TANGBIAN XIANG',文明大街:'WENMING DAJIE',永安街:"YONG'AN JIE"
 };
-const rows={福华:'FUHUA',青怡:'QINGYI',湖景:'HUJING',祈福天湖:'QIFUTIANHU',康怡:'KANGYI',
+const rows={福华:'FUHUA',福临:'FULIN',福祥:'FUXIANG',青怡:'QINGYI',湖景:'HUJING',祈福天湖:'QIFUTIANHU',康怡:'KANGYI',
   蝶舞:'DIEWU',绿怡:'LÜYI',绿怡花园:'LÜYIHUAYUAN',翠湖:'CUIHU',钟四工业:'ZHONGSIGONGYE'};
 const digits='〇一二三四五六七八九';
 for(let i=1;i<=26;i++){
@@ -52,7 +52,7 @@ export function bladeAxis(tx,tz){
   return {angle:Math.atan2(-tz*sign,tx*sign),eastWest};
 }
 
-export function signSites(roads,index){
+export function signSites(roads,index,streetName=r=>r.n){
   const sites=[];
   for(const r of roads){
     if(!r.n||r.c<=2||r.c>=8||r.len<=30)continue;
@@ -63,8 +63,9 @@ export function signSites(roads,index){
         for(const side of [1,-1]){
           const offset=(r.w/2+1)*side,x=cx-tz*offset,z=cz+tx*offset;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
-          if(!sites.some(s=>s.name===r.n&&Math.hypot(s.x-x,s.z-z)<70))
-            sites.push({x,z,name:r.n,...bladeAxis(tx,tz)});
+          const name=streetName(r,x);
+          if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))
+            sites.push({x,z,name,...bladeAxis(tx,tz)});
           break placement;
         }
       }
@@ -118,8 +119,8 @@ export function bladeGeometry(){
   return box;
 }
 
-export function streetSigns(scene,roads,index){
-  const sites=signSites(roads,index),materials=new Map(),blade=bladeGeometry();
+export function streetSigns(scene,roads,index,streetName){
+  const sites=signSites(roads,index,streetName),materials=new Map(),blade=bladeGeometry();
   const group=new T.Group(),matrix=new T.Matrix4();
   // A flared foot, two collars and a tapered post in one shared profile.
   const profile=[[.092,0],[.092,.07],[.067,.09],[.055,.42],[.062,.43],[.062,.47],
