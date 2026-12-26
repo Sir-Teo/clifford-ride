@@ -56,13 +56,25 @@ async function capture([name,out,only]){
     // Hold the game clock like the guided ride test. The physical bike,
     // steering head, basket, wheels and pedestrians still advance on ticks.
     await page.addInitScript(()=>{
+      // Skip the full estate's opening flyover on software WebGL.
+      // All geometry still uploads. The first requested frame forces
+      // the street shadow map to be drawn with its own camera.
+      const gl=WebGL2RenderingContext.prototype;
+      window.captureDraw=false;
+      for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){
+        const draw=gl[name];
+        gl[name]=function(...args){if(window.captureDraw)draw.apply(this,args)};
+      }
       const raf=window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:raf(fn);
       let seed=34;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
     await page.goto(process.env.RIDE_URL||'http://127.0.0.1:8791/');
-    await page.waitForFunction(()=>!!window.ride&&!document.getElementById('load'));
+    await page.waitForFunction(()=>document.querySelector('#load.failed')||
+      (window.ride&&!document.getElementById('load')));
+    if(await page.locator('#load').count())throw Error('Game did not load');
+    console.log('Loaded',name);
     await page.evaluate(({first,time})=>{
       const {hop,cam,bike,tick,setTime}=window.ride;
       hop(first.x,first.z,first.h);
@@ -78,7 +90,7 @@ async function capture([name,out,only]){
         Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:p.v});
         tick(1/24);
         if(!write)return;
-        render();
+        window.captureDraw=true;R.shadowMap.needsUpdate=true;render();
         if(R.getContext().isContextLost())throw Error('Lost WebGL context');
         return R.domElement.toDataURL('image/jpeg',.975).split(',')[1];
       },{p:pose(shot,i),write});
