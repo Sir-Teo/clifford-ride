@@ -1,0 +1,110 @@
+// Run alongside tests/tour.cjs against the static server. Exercise startup
+// failures and the asset modules in isolation, without building the full world.
+const {chromium} = require('playwright');
+const assert = require('node:assert/strict');
+const url = process.env.RIDE_URL || 'http://127.0.0.1:8791/';
+
+async function bootFailures(page) {
+  await page.addInitScript(() => {
+    if (location.hash !== '#webgl') return;
+    localStorage.setItem('ride-lang','zh');
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (name,...args) {
+      return name.startsWith('webgl') ? null : original.call(this,name,...args);
+    };
+  });
+  await page.route('**/data/world.json', r => r.abort());
+  const retry = page.locator('#retry');
+  const message = page.locator('#loadT');
+  await page.goto(url + '#webgl');
+  await retry.waitFor();
+  assert.match(await message.innerText(), /开启硬件加速/);
+  assert.equal(await retry.innerText(), '重试');
+
+  await page.evaluate(() => {
+    location.hash = 'map';
+    localStorage.setItem('ride-lang','en');
+  });
+  await Promise.all([page.waitForEvent('load'), retry.click()]);
+  await retry.waitFor();
+  assert.match(await message.innerText(), /map did not load/);
+  await page.route('**/app.js', r => r.abort());
+  await page.reload();
+  await retry.waitFor();
+  assert.match(await message.innerText(), /could not start/);
+}
+
+async function assets(page) {
+  // An empty document on the same origin lets us exercise the real modules.
+  await page.route(url, r => r.fulfill({contentType:'text/html',body:'<html></html>'}));
+  await page.goto(url);
+  let extraRequests = 0;
+  page.on('request',r => {
+    if (r.url().endsWith('/people-extra.bin')) extraRequests++;
+  });
+  for (const mode of ['mobile','desktop','missing-extra']) {
+    if (mode === 'missing-extra') await page.route('**/people-extra.bin', r => r.abort());
+    const data = await page.evaluate(async few => {
+      const {loadPeople} = await import('./assets.js');
+      const {Scene} = await import('./lib/three.module.min.js');
+      const scene = new Scene();
+      const {who} = await loadPeople(scene, few);
+      return {
+        count: who.length,
+        meshes: scene.children.length,
+        ready: who.every(w => w.lod.every(({m}) =>
+          m.material.map.image.width && m.material.normalMap.image.height))
+      };
+    },mode === 'mobile');
+    const count = mode === 'desktop' ? 13 : 6;
+    assert.deepEqual(data, {count,meshes:2*count,ready:true});
+    if (mode === 'mobile') assert.equal(extraRequests,0);
+  }
+
+  for (const blocked of [false,true]) {
+    if (blocked) {
+      for (const file of ['scooter.json','cars.webp','road.jpg']) {
+        await page.route('**/'+file, r => r.abort());
+      }
+      await page.reload(); // Clear the previous document's in-memory images.
+    }
+    const data = await page.evaluate(async () => {
+      const {loadCars} = await import('./assets.js');
+      const world = await import('./world.js');
+      await world.loadTextures(true);
+      const fleet = await loadCars();
+      return {
+        cars: fleet.cars.length, scooter: fleet.scoot.length,
+        painted: !!fleet.still.map, detailed: !!fleet.scootM.map,
+        road: Array.from(world.IM.road.getContext('2d').getImageData(50,50,1,1).data)
+      };
+    });
+    assert.equal(data.cars,8);
+    assert.equal(data.scooter,2);
+    assert.equal(data.painted,!blocked);
+    assert.equal(data.detailed,!blocked);
+    if (blocked) assert.deepEqual(data.road,[128,128,128,255]);
+  }
+}
+
+async function run() {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+    args: ['--enable-unsafe-swiftshader','--use-angle=swiftshader']
+  });
+  try {
+    for (const check of [bootFailures,assets]) {
+      const page = await browser.newPage({viewport:{width:390,height:844}});
+      const errors = [];
+      page.on('pageerror',e => errors.push(e.message));
+      await page.route('https://fonts.googleapis.com/**', r => r.abort());
+      await check(page);
+      assert.deepEqual(errors,[]);
+      await page.close();
+      console.log(check.name + ' passed');
+    }
+  } finally {
+    await browser.close();
+  }
+}
+run().catch(e => {console.error(e); process.exitCode=1});

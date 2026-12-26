@@ -3,7 +3,25 @@
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 Run it: `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
-To host it, upload the folder as it is (`tools/` is not needed).
+For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/` and `tex/`. Keep the model credits and licences. Use a WebGL 2 browser.
+
+## Start riding
+
+- Choose **School to Lake at Sunset** for a guided 709 m ride. Steer or brake to take over. Use **Follow** to rejoin while nearby. At the end, **View from above** frames the lake and **Resume** returns to the bike.
+- **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
+- Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
+- Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
+
+Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts before and after the junction repair. Open the generated HTML in a browser.
+
+See [city research, map updates and checks](docs/city-methods.md) for the New York and Boston comparisons, source links, limitations and test commands.
+
+## Files
+
+- `navigation.js`, `controls.js`, `tour.js` handle road queries, the Places menu and the guided ride.
+- `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.
+- `data/junctions.js` restores shared OpenStreetMap nodes to the matching export. Regenerate with `tools/junctions.py` after a map update.
+- `tools/people.json` is the source for the avatar packs. Run `python3 tools/pack_people.py` after editing it.
 
 - `index.html`, `app.js`: page, controls, riding, traffic, lighting
 - `world.js`: ground, streets, buildings, water. `models.js`: trees, cars, buses, grass, the bike

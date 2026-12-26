@@ -2,6 +2,7 @@
 import * as T from './lib/three.module.min.js';
 import {rng,ground,roadY} from './world.js';
 import {merge} from './models.js';
+import {withinRoadDistance} from './navigation.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 const O=(x,y,z,a,b,c,k,rx=0,ry=0,rz=0)=>[new T.SphereGeometry(1,16,12),M(x,y,z,rx,ry,rz,a,b,c),k],B=(x,y,z,w,h,d,k,rx=0,ry=0,rz=0)=>[new T.BoxGeometry(w,h,d),M(x,y,z,rx,ry,rz),k],C=(x,y,z,r,h,k,R=r,n=14,rx=0,ry=0,rz=0)=>[new T.CylinderGeometry(r,R,h,n),M(x,y,z,rx,ry,rz),k],
  tube=(pts,r,k,n=14)=>[new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,7),null,k],lathe=(pr,k,m,n=18)=>[new T.LatheGeometry(pr.map(p=>new T.Vector2(...p)),n),m||null,k];
@@ -198,7 +199,14 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   performance.mark('F-scenes');
   let got0=new Set(),streets0=new Set();try{const s=JSON.parse(localStorage.getItem('ride-finds')||'{}');got0=new Set(s.g||[]);streets0=new Set(s.s||[])}catch{}
   for(const[id,x,z,R,en,zh]of SIGHTS)list.push({id:'v'+id,t:1,x,z,R,en,zh});
-  for(const p of W.D.pois){if(p[4]==='peak')continue;const n=nearRoad(p[2],p[3],rideable);if(!n&&!FACT[p[0]])continue;const f=FACT[p[0]]||KIND[p[4]]||KIND.place;list.push({id:'p'+p[0],t:1,x:p[2],z:p[3],R:p[0]==='祈福湖'?190:75,en:[p[1]||p[0],f[0]],zh:[p[0],f[1]]})}
+  // Keep discoveries independent of how many vertices a street has.
+  // 85 m includes the furthest original non-featured place (钟村第二小学).
+  for(const [name,en,x,z,kind] of W.D.pois) {
+    if(kind==='peak' || (!FACT[name] && !withinRoadDistance(W.roads,x,z,85)))continue;
+    const f=FACT[name]||KIND[kind]||KIND.place;
+    list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
+               en:[en||name,f[0]],zh:[name,f[1]]});
+  }
   for(const z of W.D.zones){const o=W.pts(z[3]);if(o.length<3)continue;let n=0;for(const b of W.D.buildings)if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
   performance.mark('F-places');
   // every named street, measured on the map

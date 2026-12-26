@@ -1,5 +1,6 @@
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
 import * as T from './lib/three.module.min.js';
+import {junctions} from './data/junctions.js';
 export let D, box, terr;
 export function setData(d){D=d;box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
@@ -23,7 +24,23 @@ const GRAIN=(()=>{const r=rng(5),a=new Float32Array(65536);for(let i=0;i<65536;i
 function noise(g,w,h,amt,r,step=1){const d=g.getImageData(0,0,w,h),a=d.data,W4=w*4;for(let y=0;y<h;y+=step){const o=r()*65536|0,Y=Math.min(h,y+step);for(let yy=y;yy<Y;yy++){let i=yy*W4;for(let x=0;x<w;x++,i+=4){const n=GRAIN[(o+(step===1?x:x/step|0))&65535]*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}}}g.putImageData(d,0,0)}
 // photographed surfaces (CC0, Poly Haven), kept as canvases so they can be evened out and given relief
 export const IM={};
-export async function loadTextures(small){await Promise.all(['road','worn','tile','pave','bark','grass','plaster'].map(async k=>{const i=new Image();await new Promise((ok,no)=>{i.onload=ok;i.onerror=()=>no(Error('tex/'+k));i.src=`./tex/${k}.jpg`});const n=small?512:1024,[c,g]=cv(n);g.drawImage(i,0,0,n,n);IM[k]=c}))}
+import {loadImage} from './loading.js';
+export async function loadTextures(small) {
+  const n=small?512:1024;
+  const defaults={road:'#808080',worn:'#85837c',tile:'#afa89c',pave:'#bab7ae',
+    bark:'#79583e',grass:'#719350',plaster:'#dad9d1'};
+  await Promise.all(Object.entries(defaults).map(async ([name, color]) => {
+    const [canvas,ctx]=cv(n);
+    try {
+      ctx.drawImage(await loadImage('./tex/'+name+'.jpg'),0,0,n,n);
+    } catch (error) {
+      console.warn('Using a plain surface',error);
+      ctx.fillStyle=color;
+      ctx.fillRect(0,0,n,n);
+    }
+    IM[name]=canvas;
+  }));
+}
 // k = target brightness, mix = how much of the photo's own colour to keep
 function photo(name,k,mix=1,con=1){const c0=IM[name],n=c0.width,[c,g]=cv(n);g.drawImage(c0,0,0);const d=g.getImageData(0,0,n,n),a=d.data;let m=[0,0,0];for(let i=0;i<a.length;i+=64)for(let j=0;j<3;j++)m[j]+=a[i+j];m=m.map(v=>v/(a.length/64));const L=(m[0]+m[1]+m[2])/3;
   for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){const v=l+(a[i+j]-l)*mix;a[i+j]=((v-L)*con+L)/L*k}}g.putImageData(d,0,0);return c}
@@ -277,7 +294,24 @@ export function makeTerrain(){
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;return mesh}
 // ---------- roads
 export const roads=[];
-export function prepRoads(){D.roads.forEach((r,i)=>{const p=pts(r[5]),L=[0];for(let k=1;k<p.length;k++)L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]})})}
+// Apply the verified OSM junctions to both street geometry and navigation.
+// A fresh world export may reorder roads. Never apply only half a crossing.
+export function prepRoads(overlay=junctions){
+  const compatible = [...overlay].every(([i, [before]]) => {
+    const line = D.roads[i]?.[5];
+    return line?.length === before.length && before.every((n, k) => line[k] === n);
+  });
+  if (!compatible) console.warn('Junction data needs rebuilding. Using original roads.');
+  roads.length = 0;
+  D.roads.forEach((r, i) => {
+    const p = pts(compatible ? overlay.get(i)?.[1] ?? r[5] : r[5]);
+    const L = [0];
+    for(let k=1;k<p.length;k++){
+      L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
+    }
+    roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]});
+  });
+}
 export function at(r,d){d=clamp(d,0,r.len);let k=1;while(k<r.L.length-1&&r.L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=r.L[k]-r.L[k-1]||1,t=(d-r.L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
 function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){

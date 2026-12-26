@@ -57,6 +57,26 @@ export function litterModels(){
   return{grass:g,gm,leaf:l,lm:new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.8})}}
 export function lampModel(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4}),h=new T.MeshStandardMaterial({color:0xf4efe2,emissive:0xffd08a,emissiveIntensity:0,roughness:.4});
   return{m,h,g:merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(-.7,6.45,0,0,0,1.4),'#4b5652']]),k:merge([[box(.62,.09,.24),M(-1.5,6.53,0,0,0,-.12)]])}}
+// Distant parked cars: a body, tapered glass cabin and four wheel faces.
+// White vertices pick up the original instance paint, including the roof.
+export function parkedCarSilhouette(){
+  const body=box(1.8,.69,4.48).translate(0,.6,0);
+  const cab=box(1.58,.5,2.8);
+  const pos=cab.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    if(pos.getY(i)>0) pos.setXYZ(i,pos.getX(i)*.91,.25,pos.getZ(i)*.56-.14);
+  }
+  cab.translate(0,1.18,-.28);
+  cab.computeVertexNormals();
+  const parts=[[body,null,'#fff'],[cab,null,'#10171b']];
+  for(const side of [-1,1]) for(const z of [-1.35,1.35]){
+    parts.push([new T.PlaneGeometry(.56,.52),M(side*.91,.28,z,0,side*Math.PI/2),'#141414']);
+  }
+  const g=merge(parts);
+  const {normal,color}=g.attributes;
+  for(let i=0;i<normal.count;i++) if(normal.getY(i)>.99) color.setXYZ(i,1,1,1);
+  return g;
+}
 export function carLow(){
   const ex=(pt,w,b)=>{const s=new T.Shape();pt.forEach((p,i)=>s[i?'lineTo':'moveTo'](p[0],p[1]));const g=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(0,0,-(w-2*b)/2);return g};
   const L=[[ex([[-2.15,.34],[2.1,.34],[2.2,.52],[2.12,.78],[1.15,.93],[-1.75,.98],[-2.2,.92],[-2.25,.5]],1.8,.07),null,'#ffffff'],[ex([[-1.75,.95],[1.05,.92],[.28,1.38],[-1.2,1.42]],1.56,.05),null,'#10171b'],[ex([[-1.2,1.41],[.24,1.38],[.1,1.45],[-1,1.48]],1.4,.04),null,'#ffffff']];
