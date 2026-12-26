@@ -93,7 +93,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert(speedBox.x>=0&&speedBox.x+speedBox.width<=width+1,'speed options fit viewport');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
-    for(const [query,file,link] of [['9','ninth-street','ride9'],['haojing','haojing','haojing'],
+    for(const [query,file,link,seconds=12] of [['18','eighteenth-street','ride18',20],['9','ninth-street','ride9'],['haojing','haojing','haojing'],
       ['kornville','kornville','kornville'],['haiqing','haiqing','haiqing'],['yueming','yueming','yueming']]){
       const selector='tour.html?street='+query;
       await page.locator('a[href="./'+selector+'"]').click();
@@ -103,7 +103,13 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
         const poster=new Image();poster.src=v.poster;await poster.decode();
         return [v.duration,v.currentSrc,v.videoWidth,v.videoHeight,poster.naturalWidth,poster.naturalHeight];
       });
-      assert.ok(Math.abs(extra[0]-12)<.08);
+      assert.ok(Math.abs(extra[0]-seconds)<.08);
+      assert.equal(await page.locator('.index time').getAttribute('datetime'),'PT'+seconds+'S');
+      assert.equal(await page.locator('.index time').innerText(),'00:'+seconds);
+      if(query==='18'){
+        assert.equal(await page.locator('#chapters').innerText(),'绿怡花园18街2号');
+        assert.match(await page.locator('.street-note').innerText(),/two-thirds speed/);
+      }
       assert.equal(extra[1],new URL('media/'+file+'.mp4',root).href);
       assert.equal(await player.evaluate(v=>v.poster),new URL('media/'+file+'.jpg',root).href);
       assert.deepEqual(extra.slice(2),[1280,720,1280,720]);

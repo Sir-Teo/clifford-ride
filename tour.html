@@ -122,6 +122,10 @@ nav .primary:hover{background:#ffd5ad}
         <button data-time="37.333"><span>0:37.33</span>祈福湖</button>
         <button data-time="42.667"><span>0:42.67</span>缤纷世界夜景</button>
       </div>
+      <a class="other-film" href="./tour.html?street=18">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>18th Street <span lang="zh-Hans">· 18街2号</span></span><small>00:20</small>
+      </a>
       <a class="other-film" href="./tour.html?street=9">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>9th Street <span lang="zh-Hans">· 九街</span></span><small>00:12</small>
@@ -167,6 +171,7 @@ nav .primary:hover{background:#ffd5ad}
     </nav>
   </div>
   <noscript><p class="note">
+    <a href="./media/eighteenth-street.mp4">Watch 18th Street as an MP4</a> ·
     <a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a> ·
     <a href="./media/haojing.mp4">Watch 豪景西路 as an MP4</a> ·
     <a href="./media/kornville.mp4">Watch 康怡雅园 as an MP4</a> ·
@@ -181,6 +186,12 @@ const download = document.querySelector('a[download]');
 const query = new URLSearchParams(location.search);
 const street = query.get('street');
 const clips = new Map([
+  ['18', {
+    place:'绿怡花园18街2号', file:'eighteenth-street', route:'ride18', action:'Ride 18th Street',
+    seconds:20, caption:'18th Street · A slower approach to No. 2',
+    notes:['Follow the garden walls east, then look right past the white Mercedes as the bike slows at the gate.',
+           'This cut plays the approach at two-thirds speed. The bike display shows the original riding speed.']
+  }],
   ['9', {
     place:'绿怡花园九街', file:'ninth-street', route:'ride9', action:'Ride 9th Street',
     caption:'9th Street · One continuous ride through Lüyi Garden',
@@ -217,15 +228,15 @@ const clips = new Map([
   }]
 ]);
 if (clips.has(street)) {
-  const {place,file,route,action,caption,notes,layout,estimate} = clips.get(street);
+  const {place,file,route,action,caption,notes,layout,estimate,seconds=12} = clips.get(street);
   document.title = 'Clifford Ride / ' + place + ' · Bicycle POV';
   document.querySelector('.caption').textContent = caption;
   const guided = document.querySelector('nav .primary');
   guided.href = './#' + route;
   guided.querySelector('span').textContent = action;
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT12S';
-  duration.textContent = '00:12';
+  duration.dateTime = 'PT' + seconds + 'S';
+  duration.textContent = '00:' + String(seconds).padStart(2,'0');
   const title = document.getElementById('chapters');
   title.lang = 'zh-Hans';
   title.textContent = place;
@@ -247,7 +258,7 @@ if (clips.has(street)) {
   }
   download.href = film.querySelector('a').href = './media/' + file + '.mp4';
   film.poster = './media/' + file + '.jpg';
-  film.setAttribute('aria-label','12 seconds cycling through ' + place + ' at bicycle height');
+  film.setAttribute('aria-label',seconds + ' seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
   document.title = 'Clifford Ride / Twelve chapters · Bicycle POV';
   document.querySelector('.caption').textContent = 'All twelve chapters · From the main gate to Wonderland at night';
