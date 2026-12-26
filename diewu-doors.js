@@ -1,0 +1,154 @@
+// Entrance positions are estimates. See docs/diewu-doors.md.
+// All rings use the winding and metre coordinates of makeBuildings.
+const itemKey=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
+
+// Test each wall segment against the whole approach, including narrow
+// returns between the corners. Also reject an enclosing footprint.
+function obstructed(p,{x,z,dx,dz},half,depth){
+  let inside=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i],[c,d]=p[j];
+    const u=(a-x)*dx+(b-z)*dz,v=(b-z)*dx-(a-x)*dz;
+    const s=(c-x)*dx+(d-z)*dz,t=(d-z)*dx-(c-x)*dz;
+    if((v>1)!==(t>1) && u+(1-v)*(s-u)/(t-v)>0)inside=!inside;
+    if(Math.min(u,s)>half||Math.max(u,s)<-half||Math.max(v,t)<.01||Math.min(v,t)>depth)continue;
+    if(Math.abs(u*(t-v)-(v-(depth+.01)*.5)*(s-u))<=half*Math.abs(t-v)+(depth-.01)*.5*Math.abs(s-u))return true;
+  }
+  return inside;
+}
+
+export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
+  const blocks=tops.filter(t=>t.diewu),clear=new Set();
+  if(!blocks.length)return ()=>false;
+  const bounds=p=>{
+    const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);
+    return {p,l:Math.min(...X),r:Math.max(...X),a:Math.min(...Z),b:Math.max(...Z)};
+  };
+  const site=bounds(blocks.flatMap(t=>t.p));
+  const near=({l,r,a,b})=>l<site.r+8&&r>site.l-8&&a<site.b+8&&b>site.a-8;
+  const rings=tops.map(t=>bounds(t.p)).filter(near),cells=new Map();
+  const cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16);
+  for(const item of items){
+    const x=item[0]/10,z=item[1]/10;
+    if(x<site.l-8||x>site.r+8||z<site.a-8||z>site.b+8)continue;
+    const key=cell(x,z);
+    if(!cells.has(key))cells.set(key,[]);
+    cells.get(key).push({x,z,k:item[2],angle:item[3]/100});
+  }
+  for(const t of blocks){
+    const {p,diewu,lo}=t,{l,r,a,b}=bounds(p);
+    const walls=rings.filter(q=>q.l<r+6&&q.r>l-6&&q.a<b+6&&q.b>a-6);
+    const edges=diewu.frontEdges||[diewu.frontEdge];
+    let best=null;
+    for(const edge of edges){
+      const [X,Z]=p[edge],[U,V]=p[(edge+1)%p.length],L=Math.hypot(U-X,V-Z);
+      const dx=(U-X)/L,dz=(V-Z)/L,nx=-dz,nz=dx;
+      const count=Math.max(1,Math.round(L/3.4)),width=L/count;
+      // Keep the outer cells available for corner window stacks.
+      const margin=L>9?1:0;
+      for(let bay=margin;bay<count-margin;bay++){
+        const s=(bay+.5)*width,x=X+dx*s,z=Z+dz*s;
+        const at=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
+        const entry={edge,bay,x,z,width,dx,dz,nx,nz};
+        if(width<2.65||walls.some(q=>obstructed(q.p,entry,1.35,2.45)))continue;
+        // Sampling the approach in 0.6 m intervals leaves room for
+        // the canopy even at a bend in the kerb.
+        let gap=99;
+        for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
+        if(gap<1.92)continue;
+        let depth=Math.min(4.5,gap-.53);
+        while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;
+
+        const hits=[];
+        let penalty=0;
+        for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+          for(const o of cells.get(cell(x+16*i,z+16*j))||[]){
+            const u=(o.x-x)*dx+(o.z-z)*dz,v=(o.x-x)*nx+(o.z-z)*nz;
+            if(v<-.1||v>depth+3||Math.abs(u)>4)continue;
+            if(o.k===4){
+              // Project the parked car's padded envelope onto the two
+              // axes of the approach. Heading is measured from world Z.
+              const c=Math.cos(o.angle),s=Math.sin(o.angle);
+              const side=Math.abs(s*dx+c*dz),ahead=Math.abs(c*dx-s*dz);
+              if(Math.abs(u)>1.1+2.6*side+1.2*ahead||v>depth+2.6*ahead+1.2*side)continue;
+            }else if(Math.hypot(Math.max(0,Math.abs(u)-1.08),Math.max(0,v-depth))>(o.k===2?.6:.36))continue;
+            hits.push(itemKey(o.x,o.z,o.k));
+            penalty+=o.k===4||o.k===3?14:o.k===2?.55:2;
+          }
+        }
+        const grades=[];
+        for(const u of [-1,0,1])for(const d of [0,.8,1.4])grades.push(ground(...at(u,d)));
+        const low=Math.min(...grades),high=Math.max(...grades);
+        if(high-low>.42)continue;
+        const grade=ground(...at(0,1.38))+.055;
+        // Deep downhill foundations need a lower vestibule. Limit the
+        // exterior flight to three risers, with the rest inside.
+        const y=Math.min(lo,grade+.48);
+        if(y<high+.04||y<=grade)continue;
+        const steps=Math.max(1,Math.ceil((y-grade)/.17));
+        const score=penalty+Math.abs(s-L/2)*.47+4*(high-low)+Math.max(0,lo-y)+.06*gap;
+        if(!best||score<best.score)best={...entry,y,steps,low,grade,depth,hits,score};
+      }
+    }
+    t.walkup=best;
+    if(best)for(const key of best.hits)clear.add(key);
+  }
+  return ({x,z,k})=>clear.has(itemKey(x,z,k));
+}
+
+export function diewuDoors(tops,{ground,box,buf}){
+  for(const {diewu,walkup:entry,lo} of tops){
+    if(!diewu||!entry)continue;
+    const {x,z,dx,dz,nx,nz,width,y,low,grade,depth,steps}=entry;
+    const angle=Math.atan2(-dz,dx),normal=[nx,0,nz];
+    const point=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
+    const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w,H,D,c,angle);
+    const trim='#e7e2d6',stone='#a59c8b',dark='#293633';
+    const tile=diewu.group==='diewu'?[.93,.8,.73]:[1,.95,.87];
+    // Ground floor surround seals the original painted bay at grade.
+    block(0,low-y-.08,.035,width-.025,lo-low+3.05,.09,trim);
+    block(0,0,.126,1.78,2.44,.11,'#526d65','lobbyGlass');
+    const rail=buf('rail',x,z);
+    rail.quad(point(-.88,.12,.19),point(.88,.12,.19),point(.88,2.16,.19),point(-.88,2.16,.19),
+      normal,[[0,0],[1.7,0],[1.7,1],[0,1]],[.022,.033,.03]);
+    for(const side of [-1,1]){
+      block(side*.995,0,.21,.24,2.49,.42,stone);
+      block(side*.11,.86,.225,.035,.6,.105,'#c2b18b','metal');
+      // Black wall lantern with a tapered frosted pane and sloping lid.
+      const s=side*.995,uv=[[0,0],[1,0],[1,1],[0,1]];
+      block(s,1.78,.49,.19,.28,.16,'#222320','metal');
+      buf('lobbyGlass',x,z).quad(point(s-.057,1.82,.582),point(s+.057,1.82,.582),
+        point(s+.077,2.03,.582),point(s-.077,2.03,.582),normal,uv,[1,.87,.62]);
+      buf('metal',x,z).quad(point(s-.13,2.055,.61),point(s+.13,2.055,.61),
+        point(s+.037,2.16,.412),point(s-.037,2.16,.412),
+        [nx*.47,.883,nz*.47],uv,[.025,.025,.022]);
+    }
+    block(0,0,.2,.066,2.42,.056,dark,'metal');
+    block(0,2.13,.19,1.8,.085,.06,dark,'metal');
+    block(0,2.43,.61,2.51,.16,1.24,trim);
+    // The short tile roof is tucked between the projecting balconies.
+    const cap=buf('tile',x,z),uv=[[0,0],[1.26,0],[1.26,.68],[0,.68]];
+    cap.quad(point(-1.29,2.59,1.25),point(1.29,2.59,1.25),
+      point(1.29,2.97,0),point(-1.29,2.97,0),[nx*.291,.957,nz*.291],uv,tile);
+    for(const side of [-1,1]){
+      const s=side*1.28;
+      const q=[point(s,2.57,1.245),point(s,2.57,0),point(s,2.968,0),point(s,2.59,1.245)];
+      buf('plain',x,z).quad(...(side<0?q.reverse():q),[side*dx,0,side*dz],uv,[.76,.74,.69]);
+    }
+    block(.995,1.19,.437,.135,.24,.042,dark,'metal');
+    for(let i=0;i<steps;i++){
+      const D=1.37-.28*i,h=grade+(y-grade)*(i+1)/steps;
+      box('plain',x+nx*D/2,low-.18,z+nz*D/2,2.17,h-low+.18,D,i===steps-1?trim:stone,angle);
+    }
+    const pad=buf('pave',x,z),n=Math.ceil((depth-1.25)/.75);
+    const foot=(u,j)=>{
+      const p=point(u*.94,0,1.25+(depth-1.25)*j/n);
+      p[1]=ground(p[0],p[2])+.055;
+      return p;
+    };
+    for(let j=0;j<n;j++){
+      const corners=[foot(1,j),foot(-1,j),foot(-1,j+1),foot(1,j+1)];
+      pad.quad(...corners,[0,1,0],corners.map(([u,,v])=>[u*.7,v*.7]),[.85,.78,.7]);
+    }
+  }
+}

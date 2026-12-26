@@ -6,8 +6,8 @@ Keep the current geometry until a block is identified in a source that specifies
 
 | Review group | Exported records | Game | OpenStreetMap | What the other evidence says |
 | --- | ---: | ---: | ---: | --- |
-| North of 蝶舞七街 | 68 | 6 | 4 | Six is plausible across both adjoining developments. Confirm which street belongs to which group. |
-| South of 蝶舞七街 | 92 | 6 | 4 | Two additional road-trimmed records appear here, 1026 and 1029. No approved floor schedule was found. |
+| North of 蝶舞七街 | 68 | 6 | 4 | A photo shows six levels in one stack. Lianjia lists 68 buildings averaging 24 homes each. |
+| South of 蝶舞七街 | 92 | 6 | 4 | The transactions support six storeys. Portals report 89–90 buildings. No verified schedule was found. |
 | 倚湖湾 | 14 | 30 | 33 | A September 2017 property guide supports 33. A separate phase includes low-rise housing. |
 | 天湖居 | 12 | 17 | 18 | The same guide reports 12 towers of 18 floors. Individual listings report 17. Check the treatment of the ground floor and roof. |
 
@@ -16,6 +16,8 @@ The [2017 guide by 广州买楼](https://www.sohu.com/a/193641579_692817) covers
 ## Why the two street filters matter
 
 The [Guangzhou Gazette, May 2025, PY0108, page 24](https://www.gz.gov.cn/attachment/7/7950/7950443/10611451.pdf#page=24) lists 康怡居 and 蝶舞轩 separately. Game zone 7 covers both. The 2017 guide describes the groups as neighbours and assigns street seven to both ranges. It describes six floors with four units per landing. [A historical transaction list](https://gz.esf.fang.com/chengjiao-a078-b07467/h37-i35/) also contains six-floor examples for 康怡居, without a link to individual game outlines. The evidence supports targeted review of the four-level tags.
+
+A [review of sixteen exterior views, sales records and building totals](diewu-evidence.md) supports six as the typical floor count in both groups. The [game façade model](diewu-model.md) uses this estimate for all 160. None of these sources maps all the individual outlines to an approved plan.
 
 The [map tool](../tools/building_review.py) finds the single exported 蝶舞七街 street, then compares **every** exterior vertex of each disputed ring against the street’s full north–south extent. Local Z increases southward. The 68 northern outlines lie wholly north of Z 402.2 m, including new match 1062. The 92 southern outlines lie wholly south of Z 402.6 m. The export's named 蝶舞八街, 蝶舞九街 and 蝶舞十街 are north. Several 康怡 streets are south. The dashed street and the CSV column `review_filter` show a geographic partition for checking the map. It has no legal boundary status. A future footprint overlapping that band requires review.
 

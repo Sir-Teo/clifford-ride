@@ -2,6 +2,7 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
 import {wonderlandFront} from './wonderland-front.js';
 import {northPlaza} from './wonderland-plaza.js';
@@ -39,9 +40,7 @@ function sign(text,x,y,z,ry,w,h,o={}){const k=Math.min(110,2000/w),[c,g]=cv(Math
   o.draw?.(g,c.width,c.height);const t=tx(c),m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}
-// street pieces filed by 32 m squares; anything further than 14 m counts as far away
-let RG=null;export const roadGap=(x,z)=>{if(!RG){RG=new Map();for(const r of W.roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],c=r.p[k],v=[a,c,r.w/2];for(let i=Math.floor((Math.min(a[0],c[0])-14)/32);i<=Math.floor((Math.max(a[0],c[0])+14)/32);i++)for(let j=Math.floor((Math.min(a[1],c[1])-14)/32);j<=Math.floor((Math.max(a[1],c[1])+14)/32);j++){const q=i*8192+j;RG.has(q)?RG.get(q).push(v):RG.set(q,[v])}}}
-  let b=99;for(const[a,c,h]of RG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a[0],c[0])-14>x||Math.max(a[0],c[0])+14<x||Math.min(a[1],c[1])-14>z||Math.max(a[1],c[1])+14<z)continue;const dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-h)}return b};
+export const roadGap=W.roadGap;
 let BG=null,BN=0;export const inBld=(x,z)=>{if(!BG||BN!==tops.length){BG=new Map();BN=tops.length;for(const t of tops){const X=t.p.map(q=>q[0]),Z=t.p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/32);i<=Math.floor(Math.max(...X)/32);i++)for(let j=Math.floor(Math.min(...Z)/32);j<=Math.floor(Math.max(...Z)/32);j++){const k=i*8192+j;BG.has(k)?BG.get(k).push(t.p):BG.set(k,[t.p])}}}
   return(BG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]).some(p=>inside(p,x,z))};
 // iron railings between white piers, left open where a street passes
@@ -515,12 +514,30 @@ function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{const r=rng(i*13+5),r2=rng(i*
   if(pt)for(const[o,q]of[[-1,q0],[1,q1]])if(q>1)for(let j=0,n=1+r()*3|0;j<n;j++){const X=(o<0?gx:gx+gw)+o*(.3+j*.34),Z=z+s*(.38+(j%2)*.2),e=.17+r()*.12,Y=g(X,Z);if(roadGap(X,Z)<.35)continue;stamp('plain',POT,X,Y+e*.7,Z,e,['#a5583a','#8c4a32','#d9d5ca','#3f5f6a'][r()*4|0]);PLANTS.push([X,Z,Y+e*1.1,e*(2.2+r()*1.4),r()<.3?[4.8,.5,1.6]:r()<.2?[4.6,2.6,.4]:[.9+r()*.4,1.1+r()*.4,.8]])}})}
 // railings between white piers, with a hedge outside, round the ground floor gardens of the later blocks
 function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.add((X/10>>2)+','+(Z/10>>2));const cars=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(car.has(((x>>2)+i)+','+((z>>2)+j)))return true;return false};
-  for(const[x0,z0,x1,z1,nx,nz]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
+  for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
     for(let i=0;i<n;i++){const l=L/n,P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o],a=P(i*l,1.7),b=P((i+1)*l,1.7),m=P((i+.5)*l,1.7),h=P((i+.5)*l,2.15);
       const G=roadGap(m[0],m[1]);if(G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}
       const ya=ground(a[0],a[1]),yb=ground(b[0],b[1]);if(Math.abs(ya-yb)>.8){open=true;continue}
-      if(open)box('plain',a[0],ya-.2,a[1],.3,1.35,.3,[.86,.85,.81],ry);box('plain',b[0],yb-.2,b[1],.3,1.35,.3,[.86,.85,.81],ry);open=false;
-      const y=(ya+yb)/2;box('plain',m[0],y-.3,m[1],l,.55,.16,[.82,.81,.77],ry);buf('rail',m[0],m[1]).quad([a[0],ya+.25,a[1]],[b[0],yb+.25,b[1]],[b[0],yb+1.1,b[1]],[a[0],ya+1.1,a[1]],[nx,0,nz],[[0,0],[l/1.04,0],[l/1.04,1],[0,1]],[.018,.024,.026]);walls.push([...a,...b]);
+      const column=([x,z],y,gate)=>{
+        const h=gate?2.02:walkup?1.63:1.15,w=gate?.42:.3;
+        box('plain',x,y-.2,z,w,h+.2,w,[.86,.85,.81],ry);
+        if(walkup){
+          box('plain',x,y+h,z,w+.12,.095,w+.12,[.77,.74,.69],ry);
+          if(gate){
+            pyr('plain',x,y+h+.095,z,w+.14,.16,'#e6decd',ry);
+            box('plain',x,y+.2,z,.49,.26,.49,'#d3cbbf',ry);
+          }
+        }
+      };
+      if(open)column(a,ya,leftGate&&i===0);
+      column(b,yb,rightGate&&i===n-1);
+      open=false;
+      const y=(ya+yb)/2,railHeight=walkup?1.54:1.1;
+      box('plain',m[0],y-.3,m[1],l,.55,.16,[.82,.81,.77],ry);
+      buf(walkup?'walkupIron':'rail',m[0],m[1]).quad([a[0],ya+.25,a[1]],[b[0],yb+.25,b[1]],
+        [b[0],yb+railHeight,b[1]],[a[0],ya+railHeight,a[1]],[nx,0,nz],
+        [[0,0],[l/1.04,0],[l/1.04,1],[0,1]],[.018,.024,.026]);
+      walls.push([...a,...b]);
       if(G>1.35){const k=.5+r()*.16;box('hedge',h[0],ground(h[0],h[1])-.12,h[1],l+.02,.7+r()*.08,.5,[k,k,k*.9],ry)}}}}
 // zebra crossings, manhole covers, benches and bins
 function streets(){
@@ -541,7 +558,7 @@ function streets(){
 export function makeLandmarks(scene){S=scene;const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
   for(const[k,a,b,c,d]of W.D.sport)k==='track'?track(a,b,c,d,a<0):courts(a,b,c,d,k==='blue'||k==='tennis',k);for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
   const entries=tops.filter(t=>t.lobby);
-  if(entries.length){
+  if(entries.length||tops.some(t=>t.walkup)){
     const [c,g]=cv(1024,2048),uv=lobbyPlates(entries.map(t=>t.name),g),map=tx(c);
     mats.blockNumber=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
       emissiveIntensity:0,side:T.DoubleSide,roughness:.54});
@@ -553,6 +570,7 @@ export function makeLandmarks(scene){S=scene;const M=n=>performance.mark('L-'+n)
     mats.lobbyGlass.emissiveMap=tx(hall);
     mats.lobbyGlass.emissiveIntensity=0;
     night.push([mats.lobbyGlass,.68]);
+    diewuDoors(tops,{ground,box,buf});
     for(const t of entries)buildLobby(t.lobby,box,buf,uv,ground);
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
