@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
+[Watch all nine chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -11,6 +11,8 @@ The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52
 On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. The bike slows for traffic. Drag to look around or steer to take over. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
 
 [Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. The bike travels 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).
+
+[Ride through 康怡雅园](https://teozeng.dev/clifford-ride/#kornville) along the 479-metre perimeter lane. Follow the curve past the orange tile roofs and garden gates, or steer into the side lanes to find the fountain. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) and [see how the 222 homes were placed](docs/kangyi-villas-evidence.md).
 
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
@@ -29,7 +31,9 @@ The [12-second 九街 film](https://teozeng.dev/clifford-ride/tour.html?street=9
 
 The [12-second 湖畔豪庭 film](https://teozeng.dev/clifford-ride/tour.html?street=haojing) covers 30 metres on 豪景西路. The camera stays on the bike and looks from the western garages to the eastern balconies. The [MP4](media/haojing.mp4) plays at 9 km/h with bicycle sounds. This take was also recorded at 12 fps and interpolated to 24 fps. The [guided ride](https://teozeng.dev/clifford-ride/#haojing) covers the longer 485-metre stretch.
 
-Run `node tests/tour-film.cjs` against the local server to test all three films, chapter seeking, posters and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
+To rebuild the [72-second MP4](media/estate-tour.mp4), run `python3 tools/ride-reel.py tour-72s.mp4` with FFmpeg and ffprobe installed. The combined film follows 18th Street with 9th Street and 豪景西路 before the lake and night scenes. All three source films stay intact.
+
+Run `node tests/tour-film.cjs` against the local server to test all four films, chapter seeking, posters and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 
 #### Revisit a camera angle
 

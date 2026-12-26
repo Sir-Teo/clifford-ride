@@ -77,7 +77,7 @@ nav .primary:hover{background:#ffd5ad}
   .film{grid-template-areas:"movie stops" "links links";grid-template-columns:minmax(0,1fr) minmax(15rem,22%);
     gap:clamp(16px,2.8vh,32px) clamp(25px,3vw,46px)}
   section{display:flex;flex-direction:column;align-self:stretch}
-  .chapters{flex:1;grid-template-rows:repeat(7,1fr)}
+  .chapters{flex:1;grid-auto-rows:1fr}
   nav{grid-template-columns:1.5fr 1.5fr .86fr .9fr;align-items:center;gap:1.4rem}
   nav a:not(.action){border-bottom:1px solid var(--line)}
 }
@@ -130,6 +130,10 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>Hupan <span lang="zh-Hans">· 湖畔豪庭</span></span><small>00:12</small>
       </a>
+      <a class="other-film" id="longer" href="./tour.html?cut=full">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>All nine chapters</span><small>01:12</small>
+      </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
       <a class="action primary" href="./#ride18">
@@ -156,7 +160,8 @@ nav .primary:hover{background:#ffd5ad}
 <script>
 const film = document.getElementById('film');
 const download = document.querySelector('a[download]');
-const street = new URLSearchParams(location.search).get('street');
+const query = new URLSearchParams(location.search);
+const street = query.get('street');
 const hupan = street === 'haojing';
 if (street === '9' || hupan) {
   const place = hupan ? '湖畔豪庭' : '绿怡花园九街';
@@ -193,6 +198,32 @@ if (street === '9' || hupan) {
   download.href = film.querySelector('a').href = './media/' + file + '.mp4';
   film.poster = './media/' + file + '.jpg';
   film.setAttribute('aria-label','12 seconds cycling through ' + place + ' at bicycle height');
+} else if (query.get('cut') === 'full') {
+  document.title = 'Clifford Ride / Nine chapters · Bicycle POV';
+  document.querySelector('.caption').textContent = 'All nine chapters · From the main gate to Wonderland at night';
+  const duration = document.querySelector('.index time');
+  duration.dateTime = 'PT72S';
+  duration.textContent = '01:12';
+  const list = document.querySelector('.chapters');
+  const [lake, night] = Array.from(list.children).slice(-2);
+  lake.dataset.time = '61.333';
+  lake.querySelector('span').textContent = '1:01.33';
+  night.dataset.time = '66.667';
+  night.querySelector('span').textContent = '1:06.67';
+  for (const [at, label] of [['37.333','绿怡花园九街'],['49.333','湖畔豪庭 · 豪景西路']]) {
+    const stop = document.createElement('button');
+    stop.dataset.time = at;
+    const stamp = document.createElement('span');
+    stamp.textContent = '0:' + Number(at).toFixed(2);
+    stop.append(stamp, label);
+    lake.before(stop);
+  }
+  const other = document.getElementById('longer');
+  other.href = './tour.html';
+  other.querySelector('span').textContent = 'Estate highlights';
+  other.querySelector('small').textContent = '00:48';
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4';
+  film.setAttribute('aria-label','Clifford Ride, all nine cycling chapters in 72 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;

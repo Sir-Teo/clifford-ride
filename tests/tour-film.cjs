@@ -120,6 +120,24 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       await page.waitForFunction(()=>document.querySelector('video').currentTime>.2);
       await player.evaluate(v=>v.pause());
     }
+    await page.locator('#longer').click();
+    await page.waitForURL(new URL('tour.html?cut=full',root).href);
+    await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
+    const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
+    assert.ok(Math.abs(long[0]-72)<.08);
+    assert.equal(long[1],new URL('media/estate-tour.mp4',root).href);
+    assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
+    assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
+      [0,8,13.333,18.667,24,37.333,49.333,61.333,66.667]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const [chapter,seconds] of [[6,49.333],[4,24]]){
+      await stops.nth(chapter).click();
+      await page.waitForFunction(t=>{
+        const v=document.querySelector('video');
+        return !v.paused&&v.currentTime>=t&&v.currentTime<t+2;
+      },seconds);
+      await player.evaluate(v=>v.pause());
+    }
     assert.deepEqual(errors,[]);
     console.log('Film playback, speeds, chapter seeks and relative links passed.',meta);
   }finally{await browser.close()}
