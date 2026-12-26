@@ -1,3 +1,5 @@
+import {officeModel} from './office-site.js';
+import {roof as officeRoof} from './office-tower.js';
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
 import {dquPlantMaterial} from './dqu-plants.js';
 import {drawRooms,roomLayers} from './room-layers.js';
@@ -71,7 +73,9 @@ import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
-export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(huoliModel(academyModel(campusLayout(campusModel(d))))))))));
+export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
+  const north=huoliModel(officeModel(campus));
+  D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(north))))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
@@ -708,6 +712,12 @@ export function makeBuildings(){
     const pair=pairs.get(D.buildings[bi]),luyi=rows.get(D.buildings[bi]);
     if(pair&&pair.owner!==D.buildings[bi])return;
     let p=pair?.p||pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
+    if(D.office?.block===D.buildings[bi]){
+      const base=floorRange(pts(D.office.old[4])).hi;
+      tops.push({p,lo:base,top:base+officeRoof,st,name,floors:23,office:true});
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     const {diewu,walkup,qingyi,cuiyi}=plans.get(D.buildings[bi])||{};
     const district=!!(qingyi||cuiyi||luyi);
     const elevations=diewu?walkupPlan(p,diewu,walkup):

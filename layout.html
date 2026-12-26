@@ -29,7 +29,7 @@ body.huoli figure,body.hospital figure{max-width:max(520px,calc((100svh - 145px)
 body.mingdu figure,body.yuxian figure,body.estates figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.academy figure{max-width:max(340px,calc((100svh - 145px)*4/11))}
 body.breeze figure{max-width:max(375px,calc((100svh - 145px)*5/7))}
-body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
+body.office figure,body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
 body.bqu figure{max-width:max(390px,calc((100svh - 145px)*5/8))}
 body.cqu figure{max-width:max(285px,calc((100svh - 145px)*2/7))}
@@ -40,7 +40,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .kornville .map{aspect-ratio:9/11}
 :is(.haiqing,.equ) .map{aspect-ratio:7/5}
 .yihu .map{aspect-ratio:12/6}
-.tianhu .map{aspect-ratio:1}
+.office .map,.tianhu .map{aspect-ratio:1}
 .huoli .map,.hospital .map{aspect-ratio:6/5}
 .mingdu .map,.yuxian .map,.estates .map,.yuxiu .map{aspect-ratio:6/5}
 .academy .map{aspect-ratio:4/11}
@@ -71,6 +71,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .estates .district,.estates .pin:not(.campus),body:not(.estates) .campus,
 .yuxiu .district,.yuxiu .pin:not(.primary),body:not(.yuxiu) .primary,
 .mingdu .district,.mingdu .pin:not(.landmark),body:not(.mingdu) .landmark,
+.office .district,.office .pin:not(.hq),body:not(.office) .hq,
 .academy .district,.academy .pin:not(.english),body:not(.academy) .english,
 .hospital .district,.hospital .pin:not(.clinic),body:not(.hospital) .clinic,
 .huoli .district,.huoli .pin:not(.dynamic),body:not(.huoli) .dynamic,
@@ -88,6 +89,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .yihu .scale{width:11.84%}
 .aqu .scale{width:8.88%}
 .bqu .scale,.breeze .scale{width:14.21%}
+.office .scale{width:28.42%}
 .academy .scale,.cqu .scale{width:17.76%}
 .wide .scale{width:11.1%}
 .hujing .scale,:is(.haiqing,.equ) .scale{width:10.15%}
@@ -118,8 +120,8 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #right{right:5px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #right{right:5px}
 }
 </style>
 <main>
@@ -148,6 +150,7 @@ a{color:inherit}
 <button id="hospital" aria-pressed="false" aria-label="Clifford Hospital · 祈福医院">Hospital<span lang="zh-Hans">祈福医院</span></button>
 <button id="estates" aria-pressed="false" aria-label="Clifford Estates School · 祈福新邨学校">School<span lang="zh-Hans">新邨学校</span></button>
 <button id="academy" aria-pressed="false" aria-label="Clifford School · 祈福英语实验学校">Clifford<span lang="zh-Hans">英语学校</span></button>
+<button id="office" aria-pressed="false" aria-label="Clifford Group Centre · 祈福集团中心">Office<span lang="zh-Hans">祈福集团</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -207,6 +210,9 @@ a{color:inherit}
 <span class="pin primary" style="left:31.33%;top:34.39%">1</span>
 <span class="pin primary" style="left:53.83%;top:39.24%">2</span>
 <span class="pin primary" style="left:63.78%;top:48.10%">3</span>
+<span class="pin hq" style="left:38.90%;top:35.78%">1</span>
+<span class="pin hq" style="left:67.21%;top:35.78%">2</span>
+<span class="pin hq" style="left:57.09%;top:71.37%">3</span>
 <span class="pin english" style="left:48.04%;top:20.13%">1</span>
 <span class="pin english" style="left:66.79%;top:53.31%">2</span>
 <span class="pin english" style="left:48.8%;top:64.15%">3</span>
@@ -336,6 +342,11 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">教学楼 · 内院</span><p>The courtyard opens onto a path. Follow it under the five-storey block towards the detached hall.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yuxiu">Ride to Yuxiu Primary School</a></p>
 </div>
+<div class="hq">
+<article><b>1</b><div><span lang="zh-Hans">祈福集团中心 · 裙楼</span><p><a href="./#headquarters">Look down on the 23-storey tower</a>. The lower wing wraps around its west and south sides towards Clifford Hotel.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">入口花园 · 金叶喷泉</span><p><a href="./#leaf">See the gold leaf at ground level</a> between the two rows of trees. The larger circle to the south sits on the roof terrace.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">迎福路 · 连廊</span><p><a href="./#office">Ride west along Yingfu Road</a> under the covered crossing. Its span towards the clubhouse is an estimate.</p></div></article>
+</div>
 <div class="english">
 <article><b>1</b><div><span lang="zh-Hans">祈福英语实验学校 · 运动场</span><p><a href="./#track">Look down on the running track</a> above the garage. The sports hall stands at its southern end.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">游泳池 · 看台</span><p><a href="./#swim">Look across the 50 m pool</a> towards the classroom wing. Open stands line its eastern edge.</p></div></article>
@@ -373,6 +384,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  office:['./media/office-before.png','./media/office-after.png'],
   academy:['./media/academy-before.png','./media/academy-after.png'],
   hospital:['./media/hospital-before.png','./media/hospital-after.png'],
   estates:['./media/estates-before.png','./media/estates-after.png'],
@@ -403,6 +415,7 @@ function split(value){
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
 const comparison=()=>document.body.classList.contains('hupan')?49:
+  document.body.classList.contains('office')?26:
   document.body.classList.contains('estates')?18:
   document.body.classList.contains('yuxiu')?24:
   document.body.classList.contains('yuxian')?27:
@@ -412,7 +425,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',academy:'#academy',estates:'#estates'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',office:'#office',academy:'#academy',estates:'#estates'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -424,6 +437,7 @@ function mode(view){
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
   document.body.classList.toggle('mingdu',view==='mingdu');
+  document.body.classList.toggle('office',view==='office');
   document.body.classList.toggle('academy',view==='academy');
   document.body.classList.toggle('hospital',view==='hospital');
   document.body.classList.toggle('estates',view==='estates');

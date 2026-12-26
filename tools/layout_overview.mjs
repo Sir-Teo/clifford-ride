@@ -1,3 +1,6 @@
+import {officeBlocked,tower,podium} from '../office-site.js';
+import {officeGardensBlocked,makeOfficeGardens,officeBeds} from '../office-gardens.js';
+import {officeLinkBlocked} from '../office-link.js';
 import {academyMap,academyBlocked} from '../academy-site.js';
 import {academyPlazaBlocked} from '../academy-plaza.js';
 import {hospitalMap,hospitalBlocked} from '../hospital-courts.js';
@@ -94,6 +97,7 @@ const beforeAcademy=beforeHospital||process.argv.includes('--without-academy');
 // Skip the early overlays at source so later district snapshots retain
 // the original rings, swimming pool bounds and planting clearances.
 const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
+if(beforeAcademy||process.argv.includes('--without-office'))raw.office=false;
 if(beforeAcademy)raw.academy=false;
 if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
@@ -175,6 +179,7 @@ for(const [X,Z,k,s] of D.items){
       (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
   if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
      (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
+  if(D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))continue;
   if(D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))continue;
   if(D.xiaofeng&&xiaofengBlocked(t))continue;
   if(D.west&&westBlocked(t))continue;
@@ -193,6 +198,10 @@ for(const [X,Z,k,s] of D.items){
      (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
+}
+if(D.office){
+  const batch=new W.Buf();
+  for(const {x,z,k,s} of makeOfficeGardens({...W,buf:()=>batch}))if(k<2)trees.push([x,z,s,k]);
 }
 // Six crowns at the ends of the four galleries in academy-plaza.js.
 if(D.academy)for(const sx of [-1,1])for(const sz of [-1,1]){
@@ -381,6 +390,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  office:D.office?{tower,podium,beds:officeBeds}:null,
   academy:D.academy?academyMap:null,
   hospital:D.hospitalNorth?hospitalMap:null,vehicleYard:D.vehicleYard?vehicleYardMap:null,
   lakeStreet:D.lakeStreet?lakeStreetMap:null,

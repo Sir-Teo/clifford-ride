@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {tower} from '../office-site.js';
+import {makeOfficeTower,terrace,roof} from '../office-tower.js';
+
+W.setData(data);
+W.prepRoads();
+const p=W.pts(W.D.office.block[4]);
+function sample(ring,step,fn){
+  ring.forEach(([x,z],i)=>{
+    const [X,Z]=ring[(i+1)%ring.length],L=Math.hypot(X-x,Z-z),n=Math.ceil(L/step);
+    for(let j=0;j<n;j++)fn(x+j*(X-x)/n,z+j*(Z-z)/n,(z-Z)/L,(X-x)/L);
+  });
+}
+let lo=-Infinity;
+sample(tower,2,(x,z)=>{lo=Math.max(lo,W.ground(x,z)+.25)});
+const boxes=[],walls=[],solids=[],signs=[],cyls=[],balls=[],mats={},night=[];
+const context={fillRect(){},createLinearGradient(){return {addColorStop(){}}}};
+const plants=makeOfficeTower({...W,mats,night,
+  cv:(width,height)=>[{width,height},context],tx:image=>({image}),
+  buf:m=>({quad:(a,b,c,d,n,uv,color)=>walls.push({m,a,b,c,d,n,uv,color})}),
+  box:(m,x,y,z,w,h,d,col,yaw=0)=>boxes.push({m,x,y,z,w,h,d,col,yaw}),
+  solid:(x,z,w,d,yaw=0)=>solids.push({x,z,w,d,yaw}),
+  sign:(...s)=>signs.push(s),cyl:(...a)=>cyls.push(a),ball:(...a)=>balls.push(a),
+  patch:(x,z,X,Z,res,draw)=>draw(context,X-x,Z-z),speck(){}
+},{lo,top:lo+roof,p});
+
+function covers({x,z,w,d,yaw},u,v,margin=0){
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  return Math.abs((u-x)*c-(v-z)*s)<=w/2+margin&&Math.abs((u-x)*s+(v-z)*c)<=d/2+margin;
+}
+
+test('tower and podium curtains cover the entire combined perimeter with outward normals',()=>{
+  const coversWall=(x,z,nx,nz,y)=>walls.some(({a,b,d,n,m})=>{
+    if(m!=='officePane'||a[1]>y||d[1]<y||nx*n[0]+nz*n[2]<.99)return false;
+    const dx=x-a[0],dz=z-a[2],u=dx*n[2]-dz*n[0];
+    return Math.abs(dx*n[0]+dz*n[2])<.12&&u>=-.1&&u<=Math.hypot(b[0]-a[0],b[2]-a[2])+.1;
+  });
+  for(const [r,height] of [[p,2],[p,terrace-1],[tower,terrace+2],[tower,roof-1]]){
+    sample(r,.5,(x,z,nx,nz)=>assert.ok(coversWall(x,z,nx,nz,lo+height),[x,z,height].join()));
+  }
+  assert.ok(mats.officePane.map&&mats.officePane.emissiveMap);
+  assert.ok(night.some(([mat,k])=>mat===mats.officePane&&k>0));
+  for(const {a,b,c,d,n,uv,color} of walls){
+    assert.ok([a,b,c,d,n,uv,color].flat(2).every(Number.isFinite));
+    assert.ok(Math.abs(Math.hypot(...n)-1)<.001);
+    for(const [A,B,C] of [[a,b,c],[a,c,d]]){
+      const [x,y,z]=B.map((q,i)=>q-A[i]),[u,v,w]=C.map((q,i)=>q-A[i]);
+      assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-5);
+    }
+  }
+});
+
+test('terrace slabs support all planters and the circular garden without crossing the east face',()=>{
+  const deck=boxes.filter(b=>b.m==='plain'&&b.w>2&&b.d>2&&b.y<lo+terrace&&b.y+b.h>=lo+terrace);
+  const paved=(x,z)=>deck.some(b=>covers(b,x,z,.002));
+  for(let x=630.45;x<722;x+=.5)for(let z=-970.75;z<-918.6;z+=.5){
+    if(!W.inside(tower,x,z))assert.equal(paved(x,z),W.inside(p,x,z),[x,z].join());
+  }
+  assert.ok(plants.length>90);
+  for(const {x,y,z} of plants){
+    assert.ok(paved(x,z)&&!W.inside(tower,x,z));
+    assert.ok(y>=lo+terrace&&y<lo+terrace+.5);
+  }
+  const garden=cyls.filter(([,x,y,z,r])=>r>6);
+  assert.ok(garden.length>=3);
+  for(const [,x,y,z,r,h] of garden){
+    assert.ok(y>=lo+terrace&&h>0);
+    for(let j=0;j<72;j++)assert.ok(paved(x+r*Math.cos(j*Math.PI/36),z+r*Math.sin(j*Math.PI/36)));
+  }
+});
+
+test('both lobby approaches have headroom and continuous door collision, with the A plaque visible',()=>{
+  const lobbies=[[677.27,-968.5,1,0],[692.2,-946.23,0,-1]];
+  for(const [x,z,nx,nz] of lobbies){
+    const at=(u,d)=>[x+u*nz+d*nx,z-u*nx+d*nz];
+    for(let i=-6;i<=6;i++){
+      const gate=at(i*.2,.6);
+      assert.ok(solids.some(b=>covers(b,...gate)));
+      for(let j=0;j<=32;j++){
+        const [a,c]=at(i*.2,1.6+j*.2);
+        assert.ok(!solids.some(b=>covers(b,a,c)));
+        assert.ok(!boxes.some(b=>covers(b,a,c)&&b.y<W.ground(a,c)+4.6&&b.y+b.h>W.ground(a,c)));
+      }
+      assert.ok(boxes.some(b=>covers(b,...at(i*.2,3))&&b.y>W.ground(x,z)+4.6&&b.y<W.ground(x,z)+5.4));
+    }
+  }
+  const [,x,y,z,angle]=signs.find(([s])=>s==='A');
+  assert.equal(angle,Math.PI/2);
+  const hit=(u)=>boxes.some(b=>covers(b,u,z)&&y>=b.y&&y<b.y+b.h);
+  assert.ok(hit(x-.025)&&!hit(x));
+  assert.equal(signs.filter(([s])=>s.includes('CLIFFORD')).length,2);
+});
+
+test('forecourt and rooftop elements have positive dimensions, finite coordinates and clear the roads',()=>{
+  for(const {x,y,z,w,h,d,yaw} of boxes){
+    assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&Math.min(w,h,d)>0);
+    assert.ok(W.roadGap(x,z)>4);
+  }
+  for(const [,x,y,z,r,h] of cyls)assert.ok([x,y,z,r,h].every(Number.isFinite)&&Math.min(r,h)>0);
+  assert.equal(balls.length,3);
+  for(const [,x,,z] of balls)assert.ok(solids.some(b=>covers(b,x,z)));
+  assert.equal(walls.filter(q=>q.m==='white').length,42);
+});
+
+test('lobby pulls are mounted to the glazing and recessed lights meet the soffits',()=>{
+  const pulls=boxes.filter(b=>b.w<.05&&b.h>1.4&&b.h<1.6);
+  assert.equal(pulls.length,8);
+  for(const b of pulls){
+    const fixtures=boxes.filter(q=>q.h<.09&&q.w<.09&&q.y>=b.y&&q.y<=b.y+b.h&&covers(q,b.x,b.z));
+    assert.equal(fixtures.length,2);
+    for(const f of fixtures){
+      const a=f.x-Math.sin(f.yaw)*f.d/2,c=f.z-Math.cos(f.yaw)*f.d/2;
+      assert.ok(walls.some(({m,a:[x,,z],n})=>m==='lobbyGlass'&&Math.abs((a-x)*n[0]+(c-z)*n[2])<.03));
+    }
+  }
+  const lamps=boxes.filter(b=>b.m==='white'&&b.h<.1&&b.w<.2);
+  assert.ok(lamps.length>15);
+  for(const b of lamps){
+    assert.ok(boxes.some(q=>q.d>3&&q.w>8&&covers(q,b.x,b.z)&&b.y<=q.y&&b.y+b.h>=q.y));
+  }
+});
+
+test('each flag meets its pole and condenser banks leave the planted roof edge clear',()=>{
+  const fabric=walls.filter(q=>q.m==='white');
+  for(const [,x,,z] of balls){
+    assert.ok(fabric.some(({a,b})=>[a,b].every(([u,,v])=>Math.hypot(x-u,z-v)<.068)));
+  }
+  const fans=boxes.filter(b=>b.m==='metal'&&b.y===lo+terrace&&b.w>2&&b.d>3);
+  assert.equal(fans.length,12);
+  for(const fan of fans)for(const {x,z} of plants)assert.ok(!covers(fan,x,z,.7));
+});

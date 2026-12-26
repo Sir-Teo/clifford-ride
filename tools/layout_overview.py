@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/office-before.png --tiles 20 854382 455501 5 5 --indexed --without-office
+python tools/layout_overview.py media/office-after.png --tiles 20 854382 455501 5 5 --indexed
 python tools/layout_overview.py media/academy-before.png --tiles 19 427185 227756 4 11 --indexed --without-academy
 python tools/layout_overview.py media/academy-after.png --tiles 19 427185 227756 4 11 --indexed
 python tools/layout_overview.py media/xueyuan-after.png --tiles 17 106795 56938 3 4 --scale 2 --indexed
@@ -100,6 +102,14 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), '#5c9db1')
         for hole in holes:
             draw.polygon(path(hole), '#aec995')
+    office = data.get('office')
+    if office:
+        draw.polygon(path([[619, -993], [678, -993], [693, -991.6], [722, -986.8],
+                           [722, -915], [710, -913], [619, -913]]), '#d5cdbf')
+        for bed in office['beds']:
+            draw.polygon(path(bed), '#81a05f', '#7c8868')
+        draw.ellipse(rect(694, -973, 702, -965), '#488da2', '#445f62', max(1, round(.3*ppm)))
+        draw.polygon(path([[697, -971], [699, -970], [699, -968], [698, -967], [697, -968]]), '#eab959')
     academy = data.get('academy')
     if academy:
         for deck in academy['decks']:
@@ -506,6 +516,17 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.line(path([[x, -257], [x, -216]]), '#938678')
             for z in (-247.5, -225.5):
                 draw.rectangle(rect(375, z-.7, 386, z+.7), '#dbd5c4')
+    if office:
+        # The lower terrace wraps the retained tower, then meets the covered bridge.
+        draw.polygon(path(office['podium']), '#86817c', '#434843')
+        draw.polygon(path(office['tower']), '#475767', '#35424f')
+        for r, colour in [(8.26, '#d7cfc1'), (7.74, '#beb8aa'), (6.1, '#637842')]:
+            draw.ellipse(rect(697.9-r, -937.23-r, 697.9+r, -937.23+r), colour)
+        draw.rectangle(rect(676.5, -918.6, 683, -882.9), '#a4cdbb', '#456660', max(1, round(.16*ppm)))
+        if ppm >= 2:
+            for i in range(1, 12):
+                z = -918.6+35.7*i/12
+                draw.line(path([[676.5, z], [683, z]]), '#69908b', max(1, round(.13*ppm)))
     # The four tennis courts occupy the elevated deck above the club.
     if club := data.get('waterClub'):
         for deck in club['decks']:
@@ -549,6 +570,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-office', action='store_true', help='Use the earlier headquarters outline and planting')
     parser.add_argument('--without-academy', action='store_true', help='Use the earlier Clifford School courtyards and pool')
     parser.add_argument('--without-hospital', action='store_true', help='Use the previous hospital, yard and Hujing plans')
     parser.add_argument('--without-estates', action='store_true', help='Use the earlier Estates School and Cultural Club plans')
@@ -573,6 +595,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_office:
+        command.append('--without-office')
     if args.without_academy:
         command.append('--without-academy')
     if args.without_hospital:

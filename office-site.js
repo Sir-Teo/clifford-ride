@@ -1,0 +1,28 @@
+// BC0104009, west of Clifford Hotel. The tower keeps the four surveyed
+// corners. See docs/office.md for the podium plan and photo identification.
+import {isCliffordHotel} from './hotel.js';
+
+const original='6404,-9883,6408,-9332,6775,-9334,6771,-9886';
+export const tower=[[640.4,-988.3],[640.8,-933.2],[677.5,-933.4],[677.1,-988.6]];
+export const podium=[[630.2,-971],[630.2,-918.6],[718.4,-918.6],[718.4,-926.4],
+  [722,-926.4],[722,-944],[718.4,-944],[718.4,-946.2],[677.4,-946.2],[677.2,-971]];
+const combined=[tower[0],[640.5,-971],...podium.slice(0,-1),tower[3]].flat().map(v=>Math.round(v*10));
+const roads=[[191,-787197846],[245,214974122],[333,-1788448056],[724,-1332698807]];
+export function officeModel(d){
+  const b=d.buildings?.[1465];
+  if(d.office!==undefined||b?.[0]!==9||b[1]!==25||b[3]!=='祈福总部'||b[4]?.join()!==original||
+     !isCliffordHotel(d.buildings[922])||!roads.every(([i,h])=>
+       d.roads?.[i]?.[5]?.reduce((v,x)=>Math.imul(v,31)+x|0,0)===h))return d;
+  const block=b.with(1,23).with(4,combined);
+  return {...d,buildings:d.buildings.with(1465,block),office:{old:b,block}};
+}
+
+export function officeBlocked({x,z,k}){
+  if(k>2||x<628||x>722||z< -996||z> -917)return false;
+  return x>=630&&x<=722&&z>= -971||x>637&&x<712&&z>= -992;
+}
+
+export function officeLook(hash){
+  if(hash==='#leaf')return {x:697.9,z:-969,d:10.71,yaw:1.422,p:.058};
+  if(hash==='#headquarters')return {x:664,z:-951,d:202,yaw:.891,p:.612};
+}

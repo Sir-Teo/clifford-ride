@@ -76,7 +76,7 @@ const path=require('node:path');
         if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
           throw new Error(tag+' profiles or entries missing');
       }
-      for(const [name,n] of Object.entries({academy:10,lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
+      for(const [name,n] of Object.entries({office:1,academy:10,lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
         if(W.tops.filter(t=>t[name]).length!==n)throw new Error(name+' count mismatch');
       }
       const mingdu=W.tops.filter(t=>t.mingdu);
@@ -210,6 +210,12 @@ const path=require('node:path');
         ['hilltopYards',[-1033,61,42],[-982,28,72],false],
         ['hill454',[-192.2,W.ground(-192.2,-549.5)+1.71,-549.5],[-189,W.ground(-189,-541.85)+2.17,-541.85],false],
         ['hill49',[-114,W.ground(-114,-511)+1.71,-511],[-107.4,W.ground(-107.4,-511)+2.13,-511],false],
+        ['officeHigh',[776,150,-842],[665,55,-937],false],
+        ['officeLow',[738,35,-909],[659,61,-928],false],
+        ['officeLink',[698,32,-908],[673,35,-907],false],
+        ['officeLeaf',[707,29.5,-966],[697.8,29,-969],false],
+        ['officeDoor',[688,29,-972],[677,31,-968.5],false],
+        ['officeNight',[719,38,-994],[673,64,-955],true],
         ['learnTrack',[236,101,-582],[310,37,-447],false],
         ['learnHall',[293,36,-452],[300,40,-397],false],
         ['learnEnd',[245,34,-374],[265,39,-374],false],
