@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as W from '../world.js';
+import {roadIndex,seg} from '../navigation.js';
+import {bladeAxis,bladeGeometry,pinyin,signSites} from '../street-signs.js';
+
+test('blades track either travel direction with east or south on the front right',()=>{
+  for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.8,.6],[-.6,-.8]]){
+    const {angle,eastWest}=bladeAxis(x,z);
+    const dx=Math.cos(angle),dz=-Math.sin(angle);
+    assert(Math.abs(dx*z-dz*x)<1e-8,'blade parallel to street');
+    assert((eastWest?dx:dz)>.7);
+    assert.equal(eastWest,Math.abs(x)>Math.abs(z));
+  }
+});
+
+test('front and back sample distinct rows of upright lettering',()=>{
+  const {normal,uv,position}=bladeGeometry().attributes;
+  for(let i=0;i<uv.count;i++){
+    const face=normal.getZ(i);
+    if(!face)continue;
+    assert.equal(uv.getY(i),(position.getY(i)>0?.5:0)+(face>0?.5:0));
+    assert.equal(uv.getX(i),position.getX(i)*face>0?1:0);
+  }
+});
+
+test('street labels use full pinyin, numbered rows and a safe map-only fallback',()=>{
+  assert.equal(pinyin('祈福大道'),'QIFU DADAO');
+  assert.equal(pinyin('学院路'),'XUEYUAN LU');
+  assert.equal(pinyin('鸿福路'),'HONGFU LU');
+  assert.equal(pinyin('绿怡花园十九街'),'LÜYIHUAYUAN 19 JIE');
+  assert.equal(pinyin('翠湖二十六路'),'CUIHU 26 LU');
+  assert.equal(pinyin('福华十街'),'FUHUA 10 JIE');
+  assert.equal(pinyin('Y872（旧市广路）'),'');
+  assert.equal(pinyin('未知路'),'');
+});
+
+test('posts keep the original junction count and stay off the carriageway',()=>{
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const {roadH}=roadIndex(W.roads);
+  const sites=signSites(W.roads,roadH);
+  assert.equal(sites.length,439);
+  console.log('Plates with pinyin',sites.filter(s=>pinyin(s.name)).length);
+  for(const {x,z,name} of sites){
+    assert(W.roads.some(r=>r.n===name));
+    for(const [a,b,q] of roadH.get(x,z))if(q.c<8)assert(seg(x,z,a,b)[0]>=q.w/2+.5);
+  }
+});

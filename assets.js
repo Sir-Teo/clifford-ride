@@ -1,6 +1,8 @@
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
-import {carLight,carLow,tintPaint} from './models.js';
+import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
+import {scooterTrim} from './scooter-trim.js';
+import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
 import {fetchAsset,loadImage} from './loading.js';
@@ -24,9 +26,11 @@ function geos({b},g){const q=new Uint16Array(b,g.p[0],g.p[1]),n8=new Int8Array(b
   const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(n8,4,true),uv:new T.BufferAttribute(new Uint16Array(b,g.u[0],g.u[1]),2,true),kind:new T.BufferAttribute(k,1)};
   return g.lod.map(([o,l])=>{const e=new T.BufferGeometry();for(const n in A)e.setAttribute(n,A[n]);e.setIndex(new T.BufferAttribute(g.n<65536?new Uint16Array(b,o,l):new Uint32Array(b,o,l),1));return e})}
 // kinds: 0 body, 1 glass, 2 lamps, 3 wheels, 4 plates. the alpha of the picture says how much of the paint colour a spot takes
+// All sixteen packed plate panels are centred on X=0 and 440 mm wide.
+// Column four of the atlas needs 20 mm more at each side for green plates.
 let SHEET;
 function carPaint(map,moving){SHEET||=plateSheet();const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
-  m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif');
+  m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif\nif(kind>3.5 && mod(vNo,4.)>2.5)transformed.x*=480./440.;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK,vFr;flat varying float vNo;uniform float carL;uniform sampler2D sheet;').replace('#include <color_fragment>',`float pt=vK<.5?clamp(sampledDiffuseColor.a*2.-1.,0.,1.):0.;bool gl=vK>.5&&vK<1.5,lp=vK>1.5&&vK<2.5;
 #ifdef USE_COLOR
 diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
@@ -34,7 +38,8 @@ diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
 if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
 if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
      .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
-  m.customProgramCacheKey=()=>'car'+!!moving;return m}
+  m.customProgramCacheKey=()=>'car'+!!moving;
+  return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.'):m}
 async function cars() {
   try {
     const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
@@ -47,6 +52,24 @@ async function cars() {
     const moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.25}),true);
     return {cars:Array.from({length:8},()=>[g,g]),still:m,moving};
   }
+}
+// The photo atlas contains dark, baked-in shading. Keep the seat, rims,
+// tyres and lamps neutral and limit paint to the front and side fairings.
+function scooterPaint(map){
+  const m=new T.MeshStandardMaterial({map,roughness:.38,metalness:.1});
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`
+      #ifdef USE_INSTANCING_COLOR
+        float y=position.y,z=position.z,x=abs(position.x);
+        float side=smoothstep(.08,.145,x)*smoothstep(.46,.59,y)*(1.-smoothstep(.71,.77,y))
+          *(1.-smoothstep(-.15,-.04,z))*smoothstep(-.76,-.65,z);
+        float front=smoothstep(.24,.33,z)*smoothstep(.41,.55,y)*(1.-smoothstep(.88,.97,y));
+        vColor=mix(vec3(1.),.42+5.2*instanceColor,max(side,front));
+      #endif
+    `);
+  };
+  m.customProgramCacheKey=()=>'scooter-fairings';
+  return m;
 }
 async function scooter() {
   try {
@@ -61,7 +84,7 @@ async function scooter() {
         attr.setZ(i,-attr.getZ(i));
       }
     }
-    return {scoot,scootM:new T.MeshStandardMaterial({map,roughness:.38,metalness:.1})};
+    return {scoot,trim:scooterTrim(),scootM:scooterPaint(map)};
   } catch (error) {
     console.warn('Using the built-in scooters',error);
     const g=scooterModel();
@@ -77,7 +100,7 @@ const HEAD=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones
 void bone(){R0=R1=R2=vec4(0.);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;for(int f=0;f<2;f++){float k=w*(f==0?1.-iF.z:iF.z);int y=int((f==0?iF.x:iF.y)+.5);R0+=k*texelFetch(bones,ivec2(b,y),0);R1+=k*texelFetch(bones,ivec2(b+1,y),0);R2+=k*texelFetch(bones,ivec2(b+2,y),0);}}}
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
-export async function loadPeople(S,few,cap=24) {
+export async function loadPeople(S,few,cap=24,scan=true) {
   const readPart=name=>fetchAsset('./models/people-'+name+'.bin',r=>r.arrayBuffer());
   const [h,base,extra]=await Promise.all([
     fetchAsset('./models/people-index.json',r=>r.json()),
@@ -98,4 +121,6 @@ export async function loadPeople(S,few,cap=24) {
     m.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','bone();vec3 objectNormal=vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal));').replace('#include <begin_vertex>','vec3 transformed=bp(position);')};m.customProgramCacheKey=()=>'folk';
     d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
     const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.count=0;S.add(e);return{m:e,iF}});
-    return{f:w.f,kid:/child/.test(w.name),step:w.step,lod}})}}
+    const kid=/child/.test(w.name);
+    const fit=kid?null:fitRider(lod[0].m.geometry,tx.image.data,h.clips.ride[0],h.bones,w.f,scan);
+    return{f:w.f,kid,step:w.step,lod,fit}})}}

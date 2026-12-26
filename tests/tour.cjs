@@ -13,9 +13,10 @@ async function test() {
       viewport: {width:390,height:844}, hasTouch:true, isMobile:true,
       reducedMotion:'reduce'
     });
+    page.setDefaultTimeout(120000);
     const errors = [];
     page.on('pageerror',e => errors.push(e.message));
-    await page.addInitScript(() => {
+    const hold=() => {
       // Suppress draw submission. Hold the game clock and advance explicitly.
       const gl = WebGL2RenderingContext.prototype;
       for (const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']) {
@@ -25,10 +26,19 @@ async function test() {
       window.requestAnimationFrame = fn => fn.name==='frame' ? 0 : raf(fn);
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-    });
-    await page.goto(process.env.RIDE_URL || 'http://127.0.0.1:8791/');
+    };
+    const singleFile=process.env.RIDE_HTML;
+    if(singleFile){
+      await page.context().setOffline(true);
+      page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected request '+r.url())});
+      await page.evaluate(hold);
+      await page.setContent(require('node:fs').readFileSync(singleFile,'utf8'),{timeout:240000});
+    }else{
+      await page.addInitScript(hold);
+      await page.goto(process.env.RIDE_URL || 'http://127.0.0.1:8791/');
+    }
     await page.waitForFunction(() => !document.getElementById('load') ||
-      document.getElementById('load').classList.contains('failed'),null,{timeout:180000});
+      document.getElementById('load').classList.contains('failed'),null,{timeout:360000});
     assert.equal(await page.locator('#load').count(),0,'Boot failed');
     const ids=await page.evaluate(()=>window.ride.finds.list.map(item=>item.id));
     assert.equal(ids.length,482);
@@ -191,6 +201,58 @@ async function test() {
     }
     assert.equal(starts.size,19);
     console.log(starts.size,'distinct starts passed');
+    // Isolate one pedestrian at each end of Xueyuan Road. The same
+    // crowd and driving code runs as in the game, including the stop lamps.
+    const crossing=await page.evaluate(async path=>{
+      const W=await import(path);
+      const {bike,veh,life,tick,setCruise,S}=ride;
+      const r=W.roads[192],walker=life.people[2],bus=veh.find(f=>f.bus),car=veh[0];
+      const lamp=S.children.filter(m=>m.geometry?.attributes.brake)[8].geometry.attributes.brake;
+      for(const p of life.people)life.zebras.release(p);
+      life.people.splice(0,life.people.length,walker);
+      veh.length=0;
+      const walk=(d,dir)=>{
+        Object.assign(walker,{r,d,dir,side:-1,x:null,wall:0,out:0,v:1.25,sp:1.25});
+      };
+      // Pedal north in Cruise. Wait outside the near edge, then resume.
+      setCruise(false);
+      Object.assign(bike,{x:242.5,z:-552.3,h:0,v:5,st:0,lean:0});
+      walk(9,1);
+      setCruise(true);
+      let bikeWait=0,bikeGap=100;
+      for(let i=0;i<355;i++){
+        tick(.05);
+        if(walker.cross?.started){
+          bikeGap=Math.min(bikeGap,bike.z+579.8-1);
+          if(bike.v===0)bikeWait+=.05;
+        }
+      }
+      const resumed=bike.v;
+      setCruise(false);
+      Object.assign(bike,{x:240.4,z:366,h:0,v:0,st:0,lean:0});
+      // Send the bus south to the other crossing.
+      walk(r.len-9,-1);
+      Object.assign(bus,{r,d:r.len-38,dir:1,h:0,v:6,x:null,braking:0,wait:0});
+      Object.assign(car,{r,d:r.len-57,dir:1,h:0,v:7,sp:8,x:null,braking:0,wait:0});
+      veh.push(bus,car);
+      let busGap=100,busWait=0,dark=0,queueGap=100;
+      for(let i=0;i<340;i++){
+        tick(.05);
+        if(walker.cross?.started){
+          queueGap=Math.min(queueGap,bus.z-car.z-5.3-2.5);
+          busGap=Math.min(busGap,359.4-bus.z-5.3);
+          if(bus.v<.05)busWait+=.05;
+          if(bus.v<3 && !lamp.getX(bus.i))dark++;
+        }
+      }
+      return {bikeWait,bikeGap,resumed,busWait,busGap,dark,busSpeed:bus.v,queueGap,carSpeed:car.v,active:life.zebras.active.length};
+    },singleFile?'ride/world.js':'./world.js');
+    console.log('Crossings',crossing);
+    assert(crossing.bikeGap>=1.6 && crossing.bikeWait>2 && crossing.resumed>1);
+    assert(crossing.busGap>=1.6 && crossing.busWait>2 && crossing.busSpeed>1);
+    assert(crossing.queueGap>.8 && crossing.queueGap<3 && crossing.carSpeed>1);
+    assert.equal(crossing.dark,0);
+    assert.equal(crossing.active,0);
     assert.deepEqual(errors,[]);
   } finally {
     await browser.close();

@@ -27,6 +27,16 @@ async function test() {
       }
       const raf = window.requestAnimationFrame;
       window.requestAnimationFrame = fn => fn.name==='frame' ? 0 : raf(fn);
+      // Inspect the Web Audio lifecycle without changing the game module.
+      window.contexts=[];
+      window.AudioContext=class extends AudioContext {
+        constructor(...args){
+          super(...args);
+          this.panners=0;
+          window.contexts.push(this);
+        }
+        createStereoPanner(){this.panners++;return super.createStereoPanner()}
+      };
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     };
@@ -75,8 +85,14 @@ async function test() {
     await el('lightChoice').locator('button').nth(2).tap();
     await el('rideTrip').tap();
     await step();
-    assert.equal(await state(),'riding');
+    assert.equal(await state(),'riding',errors.join(' ')||undefined);
     assert.equal(await el('bTime').textContent(),'Night');
+    await el('bMore').tap();
+    assert.equal(await el('bRain').textContent(),'Rain');
+    assert.equal(await el('bRain').getAttribute('aria-pressed'),'false');
+    await el('bRain').tap();
+    assert.equal(await el('bRain').getAttribute('aria-pressed'),'true');
+    assert.equal(await el('bMore').getAttribute('aria-expanded'),'false');
     assert.equal(await el('bCruise').getAttribute('aria-pressed'),'true');
     await page.keyboard.down('a');
     await step();
@@ -91,6 +107,10 @@ async function test() {
       return i;
     });
     assert.equal(await state(),'arrived');
+    const wet=()=>page.evaluate(()=>[ride.weather.rain.value,ride.weather.wet.value,
+      ride.S.getObjectByName('Rain').visible,ride.PO.out.showers.value,ride.weather.clock.value]);
+    // The reduced-motion setting disables falling drops and moving ripples.
+    assert.deepEqual(await wet(),[1,1,false,true,0]);
     assert.match(await el('tourNotice').textContent(),/Arrived · Metro/);
     assert.equal(await el('bLake').textContent(),'View on map');
     await el('bLake').focus();
@@ -100,6 +120,7 @@ async function test() {
     await el('bLake').tap();
     await step();
     assert.equal(await page.evaluate(()=>ride.mode),'air');
+    assert.deepEqual(await wet(),[1,1,false,false,0]);
     const centre=await page.evaluate(()=>[ride.goal.x,ride.goal.z]);
     assert(Math.hypot(centre[0]-end[0],centre[1]-end[1])<8);
     await el('bMore').tap();
@@ -111,10 +132,63 @@ async function test() {
     await el('lightChoice').locator('button').nth(0).tap();
     await el('rideTrip').tap();
     await step(80);
-    assert.equal(await state(),'riding');
+    assert.equal(await state(),'riding',errors.join(' ')||undefined);
     assert.equal(await el('bTime').textContent(),'早晨');
+    assert.equal(await el('bRain').textContent(),'下雨');
+    assert.deepEqual(await wet(),[1,1,false,true,0]);
+    await page.keyboard.press('r');
+    assert.equal(await el('bRain').getAttribute('aria-pressed'),'false');
+    await step(45);
+    const damp=await wet();
+    assert.equal(damp[0],0);
+    assert(damp[1]>0&&damp[1]<1&&damp[3]);
+    await step(210);
+    assert.deepEqual(await wet(),[0,0,false,false,0]);
+    // Exercise the real traffic loop after the UI checks. Put a queued car
+    // behind the bike, then remove the obstruction for long enough to release.
+    const lights=await page.evaluate(()=>{
+      const {S,veh,bike,tick}=ride;
+      const scooters=S.getObjectByName('Moving scooters');
+      const meshes=S.children.filter(m=>m!==scooters&&m.geometry?.attributes.brake);
+      const count=meshes.reduce((n,m)=>n+m.count,0);
+      const vehicles=veh.length,car=veh[0],lamp=meshes[0].geometry.attributes.brake;
+      veh.length=1; // Isolate the signal from unrelated moving traffic.
+      car.r??=bike.on.r;
+      car.d=car.r.len/2;
+      const samples=[];
+      for(let i=0;i<10;i++){
+        Object.assign(car,{x:bike.x,z:bike.z-(i<2?5:30),h:0,v:i===0?6:0});
+        tick(.05);
+        samples.push(lamp.getX(0));
+      }
+      return {count,vehicles,samples,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
+    });
+    assert.equal(lights.count,lights.vehicles);
+    assert.equal(lights.scooters,lights.helmets);
+    assert.deepEqual(lights.samples.slice(0,5),[1,1,1,1,1]);
+    assert.equal(lights.samples.at(-1),0);
+    const soundState=state=>page.waitForFunction(s=>window.contexts.at(-1)?.state===s,state);
+    await soundState('running');
+    assert.equal(await page.evaluate(()=>window.contexts[0].panners),4);
+    await page.evaluate(()=>ride.book(true));
+    await soundState('suspended');
+    await el('kC').tap();
+    await soundState('running');
+    await page.keyboard.press('Escape');
+    await soundState('suspended');
+    await el('sound').tap();
+    await soundState('closed');
+    await el('resume').tap();
+    await step();
+    assert.equal(await page.evaluate(()=>window.contexts.length),1);
+    await page.keyboard.press('Escape');
+    await el('sound').tap();
+    await el('resume').tap();
+    await soundState('running');
+    await step();
+    assert.deepEqual(await page.evaluate(()=>window.contexts.map(c=>c.panners)),[4,4]);
     assert.deepEqual(errors,[]);
-    console.log('Planner UI and bilingual guidance passed. Main gate to Metro',frames,'simulation steps');
+    console.log('Rain, planner UI and bilingual guidance passed. Main gate to Metro',frames,'simulation steps');
   } finally {
     await browser.close();
   }

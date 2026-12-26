@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {trafficLighting} from '../traffic-lighting.js';
+import {spatialHash} from '../navigation.js';
+
+const car=(x,z,h=0)=>({x,z,h,r:{},k:0});
+const close=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' versus '+b);
+
+test('paired low beams follow the heading and stop behind moving and parked vehicles',()=>{
+  const {uniforms,update}=trafficLighting();
+  const lens=uniforms.beamReach.value[0],origin=uniforms.beamAxes.value[0];
+  const source=car(0,0),other=car(0,15,Math.PI/2);
+  update([source,other],0,0,1);
+  close(lens.x,15-.9-2.25);
+  close(lens.y,lens.x);
+  other.h=0;
+  other.bus=true;
+  update([source,other],0,0,1);
+  close(lens.x,15-5.3-2.25);
+  other.x=-1;
+  update([source,other],0,0,1);
+  close(lens.x,15-5.3-2.25);
+  close(lens.y,34);
+  other.x=null;
+  source.h=Math.PI/2;
+  const things=spatialHash(8),walls=spatialHash(12);
+  things.put(13.5,-1.5,16.5,1.5,{k:4,x:15,z:0,s:0});
+  update([source,other],0,0,1,null,things,walls);
+  close(origin.z,1);
+  close(origin.w,0);
+  close(lens.x,15-.9-2.25);
+  close(lens.y,lens.x);
+  walls.put(6,-4,8,4,[7,-3,7,3]);
+  update([source],0,0,1,null,things,walls);
+  close(lens.x,7-2.25);
+  close(lens.y,lens.x);
+  source.h=-Math.PI/2;
+  update([source],0,0,1,null,things,walls);
+  close(lens.x,34);
+  close(lens.y,34);
+});
+
+test('light selection fades at the fifth vehicle, excludes inactive vehicles and clears on return to daylight',()=>{
+  const {uniforms,update}=trafficLighting();
+  const fleet=[car(1,0),car(2,0),car(3,0),car(6,0),car(6,0),car(91,0),car(null,null),{x:0,z:0,r:null}];
+  const {beamShape:shape,beamCount:count,beamReach:reach}=uniforms;
+  update(fleet,0,0,1);
+  assert.equal(count.value,4);
+  close(shape.value[3].w,0);
+  fleet[4].x=6.01;
+  update(fleet,0,0,1);
+  assert(shape.value[3].w>0 && shape.value[3].w<.001);
+  fleet[0].bus=true;
+  fleet[0].braking=.25;
+  update(fleet,0,0,.35);
+  assert.deepEqual(shape.value[0].toArray(),[5.3,5.3,.87,.35]);
+  assert.equal(reach.value[0].z,1);
+  assert.equal(reach.value[1].z,.12);
+  update(fleet,0,0,0);
+  assert.equal(count.value,0);
+  update(fleet.slice(5),0,0,1);
+  assert.equal(count.value,0);
+});

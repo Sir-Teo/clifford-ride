@@ -1,0 +1,107 @@
+// Local map units are metres, +x east and +z south. The lens is 1.5 m
+// along the bracket in lampModel. Keep the lit footprint under that lens.
+import * as T from './lib/three.module.min.js';
+import {beamShader,trafficLighting} from './traffic-lighting.js';
+import {spatialHash} from './navigation.js';
+
+export function lensPosition(lamp){
+  return {x:lamp.x+1.5*Math.cos(lamp.s),z:lamp.z-1.5*Math.sin(lamp.s)};
+}
+
+// A single-channel ground light map keeps every row of lamps visible beyond
+// the four lights that shade moving characters. Approximate a downward beam
+// incident on a horizontal surface, with a soft cutoff at a 0.96 rad cone.
+const height=6.4,radius=height*Math.tan(.96);
+function smooth(t){
+  t=Math.min(1,Math.max(0,t));
+  return t*t*(3-2*t);
+}
+
+export function bakeStreetLights(lenses,box,width=2048){
+  const [west,east,north,south]=box;
+  const rows=Math.ceil(width*(south-north)/(east-west));
+  const sx=width/(east-west),sz=rows/(south-north);
+  const data=new Uint8Array(width*rows);
+  for(const {x,z} of lenses){
+    const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
+    const i0=Math.max(0,Math.ceil(cx-radius*sx)),i1=Math.min(width-1,Math.floor(cx+radius*sx));
+    const j0=Math.max(0,Math.ceil(cz-radius*sz)),j1=Math.min(rows-1,Math.floor(cz+radius*sz));
+    for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+      const d2=((i-cx)/sx)**2+((j-cz)/sz)**2;
+      if(d2>=radius*radius)continue;
+      const cos=height/Math.sqrt(height*height+d2);
+      const light=cos**3*smooth((radius-Math.sqrt(d2))/(radius*.4));
+      const index=j*width+i;
+      data[index]=Math.min(255,data[index]+Math.round(180*light));
+    }
+  }
+  return {width,rows,data};
+}
+
+// Fade each real light out before another one takes its slot. Only consider
+// lights within 34 m. The fifth closest lens defines the cutoff in a cluster.
+export function localLights(lenses,ground){
+  const grid=spatialHash(40);
+  for(const {x,z} of lenses)grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+height});
+  return (x,z,lights)=>{
+    const candidates=[];
+    for(const p of grid.get(x,z)){
+      const d=Math.hypot(p.x-x,p.z-z);
+      if(d<34)candidates.push({p,d});
+    }
+    candidates.sort((a,b)=>a.d-b.d);
+    const cutoff=candidates[lights.length]?.d??34;
+    lights.forEach((light,i)=>{
+      const c=candidates[i];
+      if(!c){light.intensity=0;return}
+      light.position.set(c.p.x,c.p.y,c.p.z);
+      light.intensity=32*smooth((cutoff-c.d)/Math.max(.01,cutoff*.38));
+    });
+  };
+}
+
+export function streetLighting(lamps,box,ground,mats,lights){
+  const lenses=lamps.map(lensPosition);
+  const {width,rows,data}=bakeStreetLights(lenses,box);
+  const field=new T.DataTexture(data,width,rows,T.RedFormat);
+  field.magFilter=T.LinearFilter;
+  field.minFilter=T.LinearMipmapLinearFilter;
+  field.generateMipmaps=true;
+  field.needsUpdate=true;
+  const strength={value:0},traffic=trafficLighting();
+  const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
+  // These static batches use map coordinates directly. Modulate diffuse
+  // irradiance to preserve the asphalt texture, markings and surface colour.
+  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra']){
+    if((name==='tactile'||name==='zebra') && !mats[name])continue;
+    const mat=mats[name],prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+    mat.onBeforeCompile=(shader,renderer)=>{
+      prepare.call(mat,shader,renderer);
+      shader.uniforms.streetField={value:field};
+      shader.uniforms.streetTransform={value:transform};
+      shader.uniforms.streetStrength=strength;
+      Object.assign(shader.uniforms,traffic.uniforms);
+      shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv,vStreetPoint;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+          vStreetPoint=position.xz;
+          vStreetUv=(position.xz-streetTransform.xy)*streetTransform.zw;`);
+      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv,vStreetPoint;\n'+beamShader+shader.fragmentShader
+        .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
+          if(streetStrength>0.0){
+            float pool=texture2D(streetField,vStreetUv).r;
+            irradiance+=vec3(1.,.63,.32)*pool*streetStrength;
+          }
+          if(beamCount>0)irradiance+=trafficSpill(vStreetPoint);`);
+    };
+    mat.customProgramCacheKey=()=>key+'-street-light';
+  }
+  const update=localLights(lenses,ground);
+  return {
+    traffic:traffic.update,
+    setLevel(level){strength.value=level*1.75},
+    update(x,z,air){
+      if(air){for(const l of lights)l.intensity=0}
+      else update(x,z,lights);
+    }
+  };
+}

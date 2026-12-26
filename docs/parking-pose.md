@@ -1,0 +1,25 @@
+# Parked cars on slopes
+
+Each parked car keeps its map coordinates, heading, make and paint. Its render matrix now follows the ground under four tyres. The game computes this once during loading, before splitting the instance list into near, middle and distant models. All three levels use the same rigid transform. Collision records, moving traffic and the rider's surface query are unchanged.
+
+The eight packed models have wheel vertices tagged with material 3. Their bounds give the front and rear axle positions and average track width. The built-in fallback uses its own 2.70 m wheelbase and 1.64 m track.
+
+The existing street meshes include raised parking bays and breaks in the kerb. While the mesh arrays are still available, the loader groups the wheel samples in 6 m cells and projects the road, lane, paving and kerb triangles onto the samples. Each wheel takes the highest supporting surface within 0.5 m of terrain to exclude elevated structures that reuse the same material. A least-squares plane through those four samples gives the pitch, roll and centre height. The temporary grid is discarded after loading.
+
+## Map check
+
+Run `node --test tests/parking-pose.test.mjs`. The test loads the map, applies the game's junction corrections and clearance filters, builds the street and bay geometry and reconstructs both packed models for each make. It checks 7,546 cars and 30,184 tyre positions per level of detail. The baseline is the previous level orientation at the centre surface height.
+
+The table gives absolute vertical separation between each tyre tread centre and the surface beneath it. The test measures the bottoms of the indexed tyres after transformation, independently of the average track width used to fit the car.
+
+| Model | Mean before | Mean after | 95th percentile before | 95th percentile after | Over 5 cm before | Over 5 cm after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Near | 76.8 mm | 2.0 mm | 221.2 mm | 4.3 mm | 16,123 | 188 |
+| Middle | 76.8 mm | 2.0 mm | 221.2 mm | 4.3 mm | 16,123 | 188 |
+| Distant | 78.9 mm | 3.4 mm | 230.6 mm | 8.4 mm | 16,498 | 492 |
+
+The distant silhouette has a fixed wheelbase. Extending its flat wheel faces to the local ground plane removes the previous 20 mm gap. Preserving the same matrix avoids a change in pose when the model switches. A rigid body cannot exactly meet four uneven heights at a step or abrupt change of grade. The largest remaining measured gap is 19.4 cm on detailed cars and 26.1 cm on silhouettes. These figures cover generated terrain and streets, excluding painted markings and decorative landmark geometry.
+
+## Check the rendered wheels
+
+With the [local server and Chromium setup](city-methods.md#running-the-checks), run `node tests/parking-view.cjs /tmp/parking.png`. The test isolates two steep bays together with the overlapping road geometry. It casts rays through the lower tyre vertices and checks all four wheels against the surface triangles. At the hatchback on a 16.8% grade and the off-roader on a 19.6% cross slope, maximum tyre error fell from 347 mm and 339 mm respectively to under 1 mm in each case. These grades come from the game terrain. The two examples illustrate unusually steep parking locations.

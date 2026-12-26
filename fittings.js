@@ -17,11 +17,85 @@ export function fittingModels(){
   for(const x of[-.32,.32])a.tint(a.box(x-.02,x+.02,-.35,-.29,0,.36),[.35,.36,.36]);
   const wall=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),steel=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35});
   return{win:[w.done(),wall],bare:[grille(false),steel],pots:[grille(true),steel],ac:[a.done(),new T.MeshStandardMaterial({vertexColors:true,roughness:.55})]}}
-// a sheet of number plates. they all hold an I or an O, letters that real plates never use
-export function plateSheet(){const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');let s=9;const r=()=>(s=s*16807%2147483647)/2147483647,D='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ',d=n=>D[r()*n|0];g.textBaseline='middle';g.textAlign='center';
-  for(let j=0;j<16;j++)for(let i=0;i<4;i++){const x=i*256,y=j*64,e=i===3,k='IO'[r()*2|0];g.fillStyle=e?'#86cda2':'#1c4fa8';g.fillRect(x,y,256,64);if(e){const q=g.createLinearGradient(0,y,0,y+64);q.addColorStop(0,'#e4f3ea');q.addColorStop(1,'#6fc08f');g.fillStyle=q;g.fillRect(x,y,256,64)}g.strokeStyle=e?'#1a1f1c':'#f4f6fa';g.lineWidth=3;g.strokeRect(x+5,y+5,246,54);g.fillStyle=e?'#14181a':'#fbfcff';g.font='600 40px "Noto Sans SC",sans-serif';g.fillText('粤',x+34,y+34);g.font='600 42px Outfit,Arial,sans-serif';g.fillText('A',x+72,y+34);g.fillRect(x+91,y+31,5,5);
-    const t=e?'D'+k+d(10)+d(10)+d(10)+d(10):[d(10),d(34),d(10),d(10)];if(!e)t.splice(1+r()*3|0,0,k);[...t].forEach((q,n)=>g.fillText(q,x+(e?116:120)+n*(e?24:29),y+34))}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t}
+// Guangzhou passenger cars. Every fictional serial deliberately includes
+// I or O. Keep 4 × 16 cells and top-down rows in sync with assets.js.
+export function plateSheet(){
+  const c=document.createElement('canvas');
+  c.width=c.height=1024;
+  const g=c.getContext('2d');
+  let seed=9;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  const pick=chars=>chars[Math.floor(random()*chars.length)];
+  const digit=()=>pick('0123456789');
+  const disc=(x,y,r,color)=>{
+    g.fillStyle=color;
+    g.beginPath();
+    g.arc(x,y,r,0,Math.PI*2);
+    g.fill();
+  };
+  // The 256 × 64 tiles wrap onto narrower panels. Fit the actual ink bounds
+  // to fixed slots so the province glyph, letters and digits share a baseline.
+  const glyph=(ch,x,width,color)=>{
+    g.font=ch==='粤'?'bold 44px "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif':
+      ch==='I'?'bold 48px monospace':'bold 48px Arial,sans-serif';
+    const m=g.measureText(ch);
+    const w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft,h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+    if(!(w>0&&h>0))return;
+    g.save();
+    g.translate(x,32);
+    const narrow=ch==='I'||ch==='1';
+    g.scale(width*(narrow?.8:1)/w,39/h);
+    g.fillStyle=color;
+    g.fillText(ch,(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,
+      (m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+    g.restore();
+  };
+  for(let row=0;row<16;row++)for(let col=0;col<4;col++){
+    g.save();
+    g.translate(col*256,row*64);
+    const green=col===3,marker=pick('IO');
+    const bg=g.createLinearGradient(0,0,0,64);
+    bg.addColorStop(0,green?'#f4faf5':'#1453bf');
+    bg.addColorStop(1,green?'#56de72':'#053ba6');
+    g.fillStyle=bg;
+    g.fillRect(0,0,256,64);
+    const ink=green?'#11211c':'#fff';
+    g.strokeStyle=ink;
+    g.lineWidth=2.5;
+    g.beginPath();
+    g.roundRect(5,3.5,246,57,5);
+    g.stroke();
+    glyph('粤',green?25:29,green?28:33,ink);
+    glyph('A',green?55:62,green?22:26,ink);
+    let serial;
+    if(green){
+      // A simple leaf identifies the colour family on the game artwork.
+      disc(77,32,8,'#128351');
+      g.fillStyle='#efffee';
+      g.beginPath();
+      g.ellipse(77,32,5.8,2.8,-.73,0,Math.PI*2);
+      g.fill();
+      serial=['DFPH'[row%4],marker,digit(),digit(),digit(),digit()];
+    }else{
+      disc(86,32,4,ink);
+      serial=[digit(),pick('0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'),digit(),digit()];
+      serial.splice(1+Math.floor(random()*3),0,marker);
+    }
+    serial.forEach((ch,i)=>glyph(ch,green?100+i*26.5:108+i*31,green?20:24,ink));
+    // Four shallow fasteners outside the lettering.
+    for(const x of [52,204])for(const y of [8,56]){
+      disc(x,y,3.5,green?'#609779':'#072979');
+      disc(x,y-.45,2.7,green?'#b2d9bf':'#457ac6');
+      disc(x-.65,y-1.3,1,green?'#ecf9ee':'#a2bfea');
+    }
+    g.restore();
+  }
+  const t=new T.CanvasTexture(c);
+  t.colorSpace=T.SRGBColorSpace;
+  t.flipY=false;
+  t.anisotropy=4;
+  return t;
+}
 
 // Zone E's shallow arches are a local motif. The exact bays and planted sills
 // are artistic choices. Only use exposed end walls next to the school road.

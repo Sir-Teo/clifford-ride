@@ -1,0 +1,156 @@
+// Guangzhou street plates. See docs/street-signs.md for sources and scope.
+import * as T from './lib/three.module.min.js';
+import {at,ground} from './world.js';
+import {seg} from './navigation.js';
+
+// Only supply readings for recognised names. In particular, never turn a
+// route code or the contents of an OSM annotation into a guessed street name.
+const names={
+  市广路:'SHIGUANG LU',祈福大道:'QIFU DADAO',学院路:'XUEYUAN LU',鸿福路:'HONGFU LU',
+  福怡路:'FUYI LU',福华路:'FUHUA LU',福荫路:'FUYIN LU',福宁路:'FUNING LU',福临路:'FULIN LU',
+  环湖南路:'HUANHU NANLU',环湖北路:'HUANHU BEILU',环湖西路:'HUANHU XILU',
+  倚湖路:'YIHU LU',倚湖街:'YIHU JIE',湖景径:'HUJING JING',祈福天湖路:'QIFUTIANHU LU',
+  康怡径:'KANGYI JING',青怡路:'QINGYI LU',绿怡南路:'LÜYI NANLU',绿怡东路:'LÜYI DONGLU',
+  豪景西路:'HAOJING XILU',莲花大道:'LIANHUA DADAO',兴学路:'XINGXUE LU',学艺路:'XUEYI LU',
+  金山大道西:'JINSHAN DADAO XI',兴业大道西:'XINGYE DADAO XI',东艺路:'DONGYI LU',
+  人民路:'RENMIN LU',解放路:'JIEFANG LU',景观大道:'JINGGUAN DADAO',耀福街:'YAOFU JIE',
+  白山路:'BAISHAN LU',中心路:'ZHONGXIN LU',礼贤路:'LIXIAN LU',南堤路:'NANDI LU',
+  骏业路:'JUNYE LU',骏业西路:'JUNYE XILU',骏兴街:'JUNXING JIE',工业横街:'GONGYE HENGJIE',
+  捷进西路:'JIEJIN XILU',捷进中路:'JIEJIN ZHONGLU',银平路:'YINPING LU',裕丰街:'YUFENG JIE',
+  钟灵北路:'ZHONGLING BEILU',钟灵南路:'ZHONGLING NANLU',嘉胜路:'JIASHENG LU',
+  毓秀西路:'YUXIU XILU',毓秀东路:'YUXIU DONGLU',毓宏路:'YUHONG LU',望楼岗路:'WANGLOUGANG LU',
+  云市西路:'YUNSHI XILU',云市东路:'YUNSHI DONGLU',社学东路:'SHEXUE DONGLU',社学西路:'SHEXUE XILU',
+  钟韦公路:'ZHONGWEI GONGLU',新六亩路:'XINLIUMU LU',宏达大街:'HONGDA DAJIE',沙南路:'SHANAN LU',
+  钟四环村路:'ZHONGSIHUANCUN LU',马庄工业街:'MAZHUANGGONGYE JIE',一条树路:'YITIAOSHU LU',
+  彭地大街:'PENGDI DAJIE',大市街:'DASHI JIE',钟一飞鹅街:"ZHONGYIFEI'E JIE",南浦大街:'NANPU DAJIE',
+  沙田大街:'SHATIAN DAJIE',钟三横街:'ZHONGSAN HENGJIE',波兰社大街:'BOLANSHE DAJIE',
+  红祠堂大街:'HONGCITANG DAJIE',石桥屋大街:'SHIQIAOWU DAJIE',趣园后街:'QUYUAN HOUJIE',
+  环村中路:'HUANCUN ZHONGLU',南区大街:'NANQU DAJIE',西城大街:'XICHENG DAJIE',塘坊大街:'TANGFANG DAJIE',
+  十字街:'SHIZI JIE',岗顶大街:'GANGDING DAJIE',坑口路:'KENGKOU LU',西轩大街:'XIXUAN DAJIE',
+  颖川路:'YINGCHUAN LU',大塘基路:'DATANGJI LU',临海坊街:'LINHAIFANG JIE',元地社大街:'YUANDISHE DAJIE',
+  西坊街:'XIFANG JIE',莲塘里大街:'LIANTANGLI DAJIE',北基街一巷:'BEIJIJIE 1 XIANG',
+  胜石大街:'SHENGSHI DAJIE',石路街:'SHILU JIE',
+  水松巷:'SHUISONG XIANG',塘边巷:'TANGBIAN XIANG',文明大街:'WENMING DAJIE',永安街:"YONG'AN JIE"
+};
+const rows={福华:'FUHUA',青怡:'QINGYI',湖景:'HUJING',祈福天湖:'QIFUTIANHU',康怡:'KANGYI',
+  蝶舞:'DIEWU',绿怡:'LÜYI',绿怡花园:'LÜYIHUAYUAN',翠湖:'CUIHU',钟四工业:'ZHONGSIGONGYE'};
+const digits='〇一二三四五六七八九';
+for(let i=1;i<=26;i++){
+  const number=(i<10?'':i<20?'十':'二十')+(i%10?digits[i%10]:'');
+  for(const [row,reading] of Object.entries(rows)){
+    const road=row==='翠湖'||row==='钟四工业';
+    names[row+number+(road?'路':'街')]=reading+' '+i+(road?' LU':' JIE');
+  }
+}
+export const pinyin=name=>Object.hasOwn(names,name)?names[name]:'';
+
+// Local +X is the right end as seen from the front (+Z). Map +Z points south.
+// Canonicalising tangents lets opposite sides of a street reuse the artwork.
+export function bladeAxis(tx,tz){
+  const eastWest=Math.abs(tx)>=Math.abs(tz);
+  const sign=(eastWest?tx:tz)<0?-1:1;
+  return {angle:Math.atan2(-tz*sign,tx*sign),eastWest};
+}
+
+export function signSites(roads,index){
+  const sites=[];
+  for(const r of roads){
+    if(!r.n||r.c<=2||r.c>=8||r.len<=30)continue;
+    for(const end of [false,true]){
+      placement: for(const d of [7,10,14,19]){
+        if(d>r.len-7)break;
+        const [cx,cz,tx,tz]=at(r,end?r.len-d:d);
+        for(const side of [1,-1]){
+          const offset=(r.w/2+1)*side,x=cx-tz*offset,z=cz+tx*offset;
+          if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
+          if(!sites.some(s=>s.name===r.n&&Math.hypot(s.x-x,s.z-z)<70))
+            sites.push({x,z,name:r.n,...bladeAxis(tx,tz)});
+          break placement;
+        }
+      }
+    }
+  }
+  return sites;
+}
+
+export function paintBlade(name,eastWest){
+  const canvas=document.createElement('canvas');
+  canvas.width=336;canvas.height=208;
+  const ctx=canvas.getContext('2d'),reading=pinyin(name);
+  const font='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+  const ends=eastWest?['西W','东E']:['北N','南S'];
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const back of [0,1]){
+    ctx.fillStyle='#d1d8da';ctx.fillRect(0,0,336,104);
+    ctx.fillStyle='#fff';ctx.fillRect(2,2,332,100);
+    const blue=ctx.createLinearGradient(0,0,0,104);
+    blue.addColorStop(0,'#1262ad');blue.addColorStop(1,'#034796');
+    ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(5,5,326,94,6);ctx.fill();
+    ctx.fillStyle='#fff';
+    for(const side of [0,1]){
+      const [zh,letter]=ends[back^side],x=side?313:23;
+      ctx.font='600 23px '+font;ctx.fillText(zh,x,37);
+      ctx.font='bold 20px sans-serif';ctx.fillText(letter,x,73);
+      ctx.fillRect(side?293:41,17,2,70);
+    }
+    const size=Math.min(reading?51:62,234/name.length);
+    ctx.font='700 '+size+'px '+font;
+    const spacing=Math.min(69,239/name.length);
+    if(/[0-9]/.test(name))ctx.fillText(name,168,54,236);
+    else [...name].forEach((ch,i)=>ctx.fillText(ch,168+(i-(name.length-1)/2)*spacing,reading?42:56,spacing));
+    if(reading){
+      ctx.font='bold 19px sans-serif';ctx.fillText(reading,168,81,236);
+    }
+    ctx.translate(0,104);
+  }
+  return canvas;
+}
+
+export function bladeGeometry(){
+  const box=new T.BoxGeometry(1.75,.54,.046);
+  const {uv,normal}=box.attributes;
+  for(let i=0;i<uv.count;i++){
+    // Two separately lettered faces. The narrow metal rim samples the edge.
+    const nz=normal.getZ(i);
+    if(!nz)uv.setXY(i,.002,.002);
+    else uv.setY(i,(uv.getY(i)+(nz>0?1:0))/2);
+  }
+  return box;
+}
+
+export function streetSigns(scene,roads,index){
+  const sites=signSites(roads,index),materials=new Map(),blade=bladeGeometry();
+  const group=new T.Group(),matrix=new T.Matrix4();
+  // A flared foot, two collars and a tapered post in one shared profile.
+  const profile=[[.092,0],[.092,.07],[.067,.09],[.055,.42],[.062,.43],[.062,.47],
+    [.041,.49],[.035,2.31],[.054,2.32],[.054,2.37],[.04,2.39],[.04,2.46]];
+  const poles=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),10),
+    new T.MeshStandardMaterial({color:0x9aa1a3,metalness:.6,roughness:.4}),sites.length);
+  poles.count=0;poles.castShadow=true;scene.add(group,poles);
+  function material({name,eastWest}){
+    const key=name+(eastWest?'EW':'NS');
+    if(!materials.has(key)){
+      const map=new T.CanvasTexture(paintBlade(name,eastWest));
+      map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+      materials.set(key,new T.MeshStandardMaterial({map,roughness:.45,emissiveMap:map,emissive:0x333333}));
+    }
+    return materials.get(key);
+  }
+  let sx=Infinity,sz=Infinity;
+  return (x,z)=>{
+    if(Math.hypot(x-sx,z-sz)<20)return;
+    sx=x;sz=z;group.clear();poles.count=0;
+    for(const s of sites){
+      if(Math.hypot(s.x-x,s.z-z)>=130)continue;
+      const y=ground(s.x,s.z);
+      poles.setMatrixAt(poles.count++,matrix.makeTranslation(s.x,y,s.z));
+      if(!s.mesh){
+        const m=s.mesh=new T.Mesh(blade,material(s));
+        m.castShadow=true;m.position.set(s.x,y+2.68,s.z);m.rotation.y=s.angle;
+      }
+      group.add(s.mesh);
+    }
+    poles.instanceMatrix.needsUpdate=true;
+    poles.computeBoundingSphere();
+  };
+}

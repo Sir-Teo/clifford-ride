@@ -49,6 +49,8 @@ The [street sweep](../tests/route_replay.cjs) therefore places the bike on each 
 
 ## What the traffic runs measured
 
+These figures describe the planner build merged in `3440619`. See [traffic and brake lights](traffic.md) for the subsequent comparison at 50 ms and 25 ms, including how long contact lasted.
+
 | Test | Arrivals | Steps | Largest step | Longest stop | Rides with vehicle contact |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Static placement | 342 / 342 | 2,359,532 | 0.667 m | 0.05 s | 0 |
