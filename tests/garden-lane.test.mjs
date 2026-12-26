@@ -195,6 +195,10 @@ test('both sides of 18th Street have connected, planted entrances',()=>{
     const [a,,b]=gates[0];
     assert.ok(b-a>2.2&&b-a<3.1);
     types.add((b-a).toFixed(1));
+    const kerb=edge+front*1.32;
+    for(const u of [a,(a+b)/2,b])assert.equal(W.drivewayKerb(u,kerb),0);
+    for(const u of [a-.4,b+.4])assert.ok(W.drivewayKerb(u,kerb)>0&&W.drivewayKerb(u,kerb)<.12);
+    for(const u of [a-.9,b+.9])assert.equal(W.drivewayKerb(u,kerb),.12);
     const sides=G.gardenTrees.filter(t=>t.k===2&&Math.abs(t.x-x)<5.5&&
       (edge-t.z)*front>.9&&(edge-t.z)*front<4);
     assert.ok(sides.some(t=>t.x<a)&&sides.some(t=>t.x>b));

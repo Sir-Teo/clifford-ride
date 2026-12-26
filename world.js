@@ -14,6 +14,7 @@ import {staticRange} from './static-range.js';
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
+import {entranceSpan} from './garden-frontages.js';
 import {gardenRoad,gardenCuts,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
 import {terraceDoorIndex} from './terrace-doors.js';
 import {huoliModel} from './huoli-layout.js';
@@ -479,13 +480,29 @@ export function streetDrains(r,shut,emit=drawDrain){
   }
 }
 
+// Ease the kerb down at each actual driveway. The ramps at the street
+// edge meet the road height, with a short bevel at each edge of the gate.
+const gardenDrives=gardenFootprints.filter(v=>v.plan).map(v=>{
+  const {gate,half}=entranceSpan(v,rng);
+  return {gate,half,edge:v.edge};
+});
+export function drivewayKerb(x,z){
+  for(const {gate,half,edge} of gardenDrives){
+    if(Math.abs(z-edge)>2)continue;
+    const side=Math.abs(x-gate)-half-.22;
+    if(side<.4)return .12*clamp(side/.4,0,1);
+  }
+  return .12;
+}
 function kerbs(bays){
   const shut=kerbCuts(bays);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
-  for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],top=y+.12,n=Math.max(1,Math.round(r.len/1.5));
+  for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],garden=r.n==='绿怡花园十八街';
+    const n=Math.max(1,Math.round(r.len/(garden?.17:1.5)));
     streetDrains(r,shut);
     for(const s of[-1,1]){let p0=null,w0=null;for(let i=0;i<=n;i++){const d=r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
+        const top=y+(garden?drivewayKerb(k[0],k[2]):.12);
         const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
           Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;

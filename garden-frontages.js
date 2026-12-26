@@ -6,16 +6,22 @@ const paints=['#32423c','#48484a','#513c34','#283739'];
 const renders=['#d4cfc0','#e4ded0','#d7d7cf','#d8c9b6'];
 const paving=[[.86,.8,.72],[.76,.73,.71],[.83,.69,.57],[.94,.87,.76]];
 
+// The kerbs are built first. Generate the same gate spans in both passes.
+export function entranceSpan({x,seed},rng){
+  const r=rng(seed+457),stone=renders[Math.floor(r()*4)];
+  const gate=x+(r()-.5)*.74,half=1.13+r()*.4;
+  return {r,stone,gate,half};
+}
+
 export function gardenFrontage(env,v,wall){
   const {x,z,edge,front,seed}=v;
   const {ground,box,buf,walls,rng}=env;
-  const r=rng(seed+457),style=seed%4;
-  const iron=paints[style],stone=renders[Math.floor(r()*4)];
+  const {r,stone,gate,half}=entranceSpan(v,rng),style=seed%4;
+  const iron=paints[style];
   const west=x<150?143.18:x-6.115;
   const corner=front<0&&x>195,opposite=front>0&&x>205;
   const east=opposite?214.115:corner?203.007:x+6.115;
   const depth=Math.abs(edge-z),door=x+front*v.plan.mirror*(v.plan.jamb-1.18)/2;
-  const gate=x+(r()-.5)*.74,half=1.13+r()*.4;
   const y=ground(gate,edge),pier=.36+.05*style;
   const high=1.49+r()*.24,low=.75+r()*.34;
   const body=high-.31,cap=style===0?.025:style===1?.23:.11;
@@ -41,7 +47,7 @@ export function gardenFrontage(env,v,wall){
   // Taper the driveway into the narrower porch. Repeat the paving in world
   // metres across each grade break and border it with a contrasting course.
   const finish=depth-4.82;
-  const approach=1.4-(x-179.66)*.00361*front-.21;
+  const approach=1.4-(gate-179.66)*.00361*front-.147;
   const sections=[[-approach,gate,half+.19],[0,gate,half+.07],[1.34,gate,half+.07]];
   for(let j=1;j<=7;j++){
     const t=j/7;
@@ -50,7 +56,7 @@ export function gardenFrontage(env,v,wall){
   const court=buf(style===2?'gardenTile':'pave',x,z);
   const lines=sections.map(([d,m,w])=>{
     const Z=edge-d*front;
-    return [m-w,m-w+.103,m+w-.103,m+w].map(X=>[X,ground(X,Z)+.078,Z]);
+    return [m-w,m-w+.103,m+w-.103,m+w].map(X=>[X,ground(X,Z)+(d<0?.13:.078),Z]);
   });
   for(let j=1;j<lines.length;j++)for(let i=0;i<3;i++){
     const p=lines[j-1],q=lines[j];
