@@ -68,6 +68,9 @@ def assemble(output):
             *[arg for file in inputs for arg in ('-threads', '2', '-i', file)],
             '-f', 'ffmetadata', '-i', metadata, '-filter_complex', ';'.join(filters),
             '-map', '[v]', '-map', '[a]', '-map_metadata', str(len(inputs)), '-map_chapters', str(len(inputs)),
+            # The concat filter uses microsecond timestamps. Give the
+            # muxer an exact frame duration so it includes the final fade.
+            '-r:v', '24', '-fps_mode:v', 'cfr', '-video_track_timescale', '24000',
             '-c:v', 'libx264', '-threads', '3', '-preset', 'fast', '-crf', '17',
             '-maxrate', '3520k', '-bufsize', '7M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output
@@ -91,7 +94,10 @@ def slow_copy(output):
             'ffmpeg', '-nostdin', '-v', 'error', '-n',
             '-itsscale', str(4/3), '-i', source, '-i', source, '-f', 'ffmetadata', '-i', metadata,
             '-map', '0:v:0', '-map', '1:a:0', '-map_metadata', '2', '-map_chapters', '2',
-            '-c:v', 'copy', '-video_track_timescale', '18000', '-bsf:v', 'h264_metadata=tick_rate=36/1',
+            # -itsscale moves packet starts only. Extend the duration of
+            # the last packet to a full 18 fps frame as well.
+            '-c:v', 'copy', '-video_track_timescale', '18000',
+            '-bsf:v', 'h264_metadata=tick_rate=36/1,setts=pts=PTS:dts=DTS:duration=round(1/(TB*18))',
             '-af', f'atempo=0.75,apad,atrim=end_sample={frames * 48000 // 18}',
             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output,
         ], check=True)

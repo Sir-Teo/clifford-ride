@@ -41,6 +41,11 @@ class RideReel(unittest.TestCase):
         starts = [0, 192, 320, 448, 576] + [1056 + 288*i for i in range(8)] + [3360, 3488]
         ends = starts[1:] + [3616]
         self.check_streams(movie, ends[-1])
+        video = movie['streams'][0]
+        # A truncated edit list can report all packets but hide the last
+        # frame from decoders. Check the display duration as well.
+        self.assertEqual(video['avg_frame_rate'], '24/1')
+        self.assertAlmostEqual(float(video['duration']), ends[-1] / 24, delta=.001)
         self.assertEqual(len(markers), len(starts))
         self.assertIn('18街2号', markers[4]['tags']['title'])
         for marker, start, end in zip(markers, starts, ends):

@@ -167,7 +167,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
     assert.ok(Math.abs(long[0]-3616/24)<.08);
     assert.equal(await page.locator('#watchTime').innerText(),'5:01 at this speed');
-    assert.equal(long[1],new URL('media/estate-tour.mp4?v=151',root).href);
+    assert.equal(long[1],new URL('media/estate-tour.mp4?v=151b',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
       [0,8,13.333,18.667,24,44,56,68,80,92,104,116,128,140,145.333]);
