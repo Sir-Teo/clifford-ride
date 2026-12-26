@@ -1,6 +1,7 @@
 // People on foot and electric scooters. Everyone is one shared figure, posed and coloured on the graphics card.
 import * as T from './lib/three.module.min.js';
 import {rng} from './world.js';
+import {walkProfile,walkFrame} from './walk.js';
 import {merge,tintPaint} from './models.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 // zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
@@ -19,6 +20,8 @@ function figure(woman){
     orb(x*.98,.045,.045,.044,.048,.122,4,p);orb(x*.98,.022,.045,.047,.022,.127,4,p);
     const a=s<0?3:4,X=s*.2*w;loft([[1.455,X*.86,-.005,.04,.045],[1.42,X,-.005,.053,.056],[1.3,X*1.06,-.005,.047,.05],[1.2,X*1.09,-.004,.046,.048]],1,a,10);loft([[1.24,X*1.08,-.004,.037,.038],[1.13,X*1.1,0,.034,.035],[1.0,X*1.12,.006,.032,.031],[.86,X*1.13,.012,.023,.02]],0,a,10);orb(X*1.13,.8,.018,.02,.062,.036,0,a)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zone',new T.Float32BufferAttribute(Z,1));g.setAttribute('part',new T.Float32BufferAttribute(K,1));return g}
+// Keep colouring tied to each figure’s fixed clothing attributes. The gait
+// phase changes every step and would make skin and shoe colours flicker.
 const HEAD=`attribute float zone,part;attribute vec4 iA;attribute vec3 iTop,iBot,iHair;uniform float life;varying vec3 vC;
 void turn(inout vec3 p,inout vec3 n,float y,float a){float c=cos(a),s=sin(a);p.y-=y;p.yz=vec2(p.y*c+p.z*s,p.z*c-p.y*s);p.y+=y;n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s);}
 void pose(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y,sit=iA.z,el=iA.w,o=(part==2.||part==3.)?3.14159:0.;
@@ -26,7 +29,7 @@ void pose(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y,sit=iA.z,el=iA.w,o=(p
  else if(part>2.5){float a=mix(sin(ph+o)*.42*am,.62,sit),b=mix(.22+.25*am+(part>3.5?el:0.),.5,sit);turn(p,n,1.17,b*smoothstep(1.24,1.1,position.y));turn(p,n,1.42,a);}
  else p.x+=sin(life*.9+ph)*.012*(1.-am)*smoothstep(.9,1.6,position.y)*(1.-sit);
  p.y+=abs(cos(ph))*.022*am;}
-`,COL='vC=zone>4.5?vec3(.006,.0045,.004):zone<.5?vec3(.56,.33,.215)*(.82+.3*fract(iA.x*7.13)):zone<1.5?iTop:zone<2.5?iBot:zone<3.5?iHair:(fract(iA.x*3.7)<.5?vec3(.62):vec3(.03));';
+`,COL='vC=zone>4.5?vec3(.006,.0045,.004):zone<.5?vec3(.56,.33,.215)*(.82+.3*fract(dot(iTop,vec3(7.13,3.17,2.71)))):zone<1.5?iTop:zone<2.5?iBot:zone<3.5?iHair:(fract(dot(iBot,vec3(3.7,6.2,11.9)))<.5?vec3(.62):vec3(.03));';
 const time={value:0};
 function posed(){const m=new T.MeshStandardMaterial({roughness:.82,envMapIntensity:.7,side:T.DoubleSide}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
   m.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','vec3 lp=position,objectNormal=normal;pose(lp,objectNormal);'+COL).replace('#include <begin_vertex>','vec3 transformed=lp;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;')};
@@ -49,8 +52,32 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,gates=[
   const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
   const place=(o,x,z,min)=>{for(let k=0;k<30;k++){const a=near[r()*near.length|0];if(!a)break;if(o.rider?!roll(a[2]):o.chat&&!a[2].s)continue;const d=Math.hypot(a[0]-x,a[1]-z);if(d<min)continue;o.r=a[2];o.d=a[3];o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;return true}o.r=null};
   // swaps the plain figures for the detailed ones: everyone gets a person of the same build
-  const dress=P=>{folk=P;const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];for(const o of all){const L=o.s<.8&&A[2].length?A[2]:A[o.w];o.who=L[(L.k=(L.k||0)+1)%L.length];o.S=o.s<.8?.82+o.s*.2:.955*(.96+(o.i*37%11)*.007)}for(const k of kinds)k.m.visible=false};
-  const frame=(o,am)=>{const C=folk.clips,run=(c,u)=>{const[s,n]=C[c];u=(u%1+1)%1*n;const i=Math.floor(u);return[s+i,s+i+1,u-i]};if(o.rider)return[C.ride[0],C.ride[0],0];if(o.chat||am<.12){const c=o.chat?'talk':o.i%3?'idle':'phone';return run(c,time.value/folk.dur[c]+o.i*.37)}return run('walk',o.gone||0)};
+  const dress=P=>{
+    folk=P;
+    const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
+    for(const o of all){
+      const L=o.s<.8&&A[2].length?A[2]:A[o.w];
+      o.who=L[(L.k=(L.k||0)+1)%L.length];
+      o.gait=walkProfile(o.who.step,P.clips.walk[1]);
+      o.S=o.s<.8?.82+o.s*.2:.955*(.96+(o.i*37%11)*.007);
+    }
+    for(const k of kinds)k.m.visible=false;
+  };
+  const frame=(o,am)=>{
+    const C=folk.clips;
+    const run=(c,u)=>{
+      const [s,n]=C[c];
+      u=(u%1+1)%1*n;
+      const i=Math.floor(u);
+      return [s+i,s+i+1,u-i];
+    };
+    if(o.rider)return [C.ride[0],C.ride[0],0];
+    if(o.chat||am<.12){
+      const c=o.chat?'talk':o.i%3?'idle':'phone';
+      return run(c,time.value/folk.dur[c]+o.i*.37);
+    }
+    return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):run('walk',o.gone);
+  };
   return{people:all,dress,update(dt,x,z,on,n,bell){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}bikes.visible=on;if(!on){first=true;return}time.value+=dt;tick++;
     if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
     const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.x=null}else if(!place(o,x,z,first?9:80))continue}
@@ -66,9 +93,26 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,gates=[
       if(!o.rider){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);o.out=(o.out||0)+((d<7&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);if(d<.7){o.x+=dx/(d||1)*(.7-d);o.z+=dz/(d||1)*(.7-d)}}
       const px=o.x,pz=o.z,k=o.chat?0:1-Math.exp(-dt*(o.rider?4:2.6)),lx=X-o.x,lz=Z-o.z,lag=Math.hypot(lx,lz),cap=(o.rider?8:2)*dt,f=lag?Math.min(k,cap/lag):0;o.x+=lx*f;o.z+=lz*f;if(!o.rider&&blocked(o.x,o.z)){const e=Math.min(1,dt*3);o.x+=(a[0]-o.x)*e;o.z+=(a[1]-o.z)*e;o.wall=1}if(lag>9){o.r=null;o.x=null;continue}
       const gx=o.x-px,gz=o.z-pz,g=Math.hypot(gx,gz);if(!o.chat&&g>.1*dt){const t=Math.atan2(gx,gz);o.h+=Math.atan2(Math.sin(t-o.h),Math.cos(t-o.h))*Math.min(1,dt*(o.rider?5:4))}
-      const am=o.chat?0:Math.min(1,g/dt/.9||0);o.am=(o.am??am)+(am-(o.am??am))*Math.min(1,dt*6);o.ph+=o.rider?0:g/o.s*4.6;if(folk&&!o.rider)o.gone=(o.gone??o.i*.31)+g/(o.who.step*o.S);
+      const am=o.chat?0:Math.min(1,g/dt/.9||0);
+      o.am=(o.am??am)+(am-(o.am??am))*Math.min(1,dt*6);
+      o.ph+=o.rider?0:g/o.s*4.6;
+      if(folk&&!o.rider){
+        // Follow actual progress after avoidance and smoothing, in model metres.
+        const stride=(o.gait?.stride??o.who.step)*o.S;
+        o.gone=(o.gone??o.i*.31)+g/stride;
+      }
       const K=kinds[o.w],c=cnt[o.w]++,y=surf(o.x,o.z);p0.set(o.x,y,o.z);q0.setFromAxisAngle(UP,o.h);if(o.rider){bikes.setMatrixAt(sc,mx.compose(p0,q0,s0.setScalar(1)));sc++;p0.y-=.05;p0.x-=Math.sin(o.h)*.24;p0.z-=Math.cos(o.h)*.24}
-      if(folk){const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;if(n>=l.iF.count)continue;if(o.rider){p0.set(o.x+Math.sin(o.h)*SEAT[1],y+SEAT[0],o.z+Math.cos(o.h)*SEAT[1])}l.m.setMatrixAt(n,mx.compose(p0,q0,s0.setScalar(o.S)));l.iF.setXYZ(n,...frame(o,o.am));l.m.count=n+1;continue}
+      if(folk){
+        const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
+        if(n>=l.iF.count)continue;
+        if(o.rider)p0.set(o.x+Math.sin(o.h)*SEAT[1],y+SEAT[0],o.z+Math.cos(o.h)*SEAT[1]);
+        const [from,to,blend,sole=0]=frame(o,o.am);
+        p0.y-=sole*o.S;
+        l.m.setMatrixAt(n,mx.compose(p0,q0,s0.setScalar(o.S)));
+        l.iF.setXYZ(n,from,to,blend);
+        l.m.count=n+1;
+        continue;
+      }
       K.m.setMatrixAt(c,mx.compose(p0,q0,s0.setScalar(o.s)));K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,...o.top);K.iBot.setXYZ(c,...o.bot);K.iHair.setXYZ(c,...o.hair)}
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(folk)for(const g of gs){const D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length],l=w.lod[D<(touch?9:20)?0:1],k=l.m.count;if(k>=l.iF.count)continue;const[s0_,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);p0.set(g[0],surf(g[0],g[1]),g[1]);q0.setFromAxisAngle(UP,g[2]);l.m.setMatrixAt(k,mx.compose(p0,q0,s0.setScalar(.935+(g[4]%5)*.01)));l.iF.setXYZ(k,s0_+f,s0_+f+1,u-f);l.m.count=k+1}
