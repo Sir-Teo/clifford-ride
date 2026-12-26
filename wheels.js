@@ -39,7 +39,7 @@ function measure(geometry){
   return {front,rear,radius};
 }
 
-function rotateWheels(material){
+export function rotateWheels(material){
   const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);

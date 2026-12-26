@@ -151,3 +151,22 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
     assert(after[i].over5cm<before[i].over5cm*.1);
   }
 });
+
+test('parked scooter contacts account for the scan offset and the grade at any heading',()=>{
+  const a=Array.from({length:80},(_,i)=>({x:2*i,z:i-10,s:i*.16}));
+  for(const ground of [()=>0,(x,z)=>4+.13*x-.07*z]){
+    const group=instances(a,ground);
+    poseParkedCars(instances([],ground),[],new T.Scene(),{},ground,group);
+    a.forEach(({x,z,s},i)=>{
+      const matrix=new T.Matrix4().fromArray(group.m,i*16);
+      assert(Math.abs(matrix.determinant()-1)<1e-6);
+      assert.equal(matrix.elements[12],x);
+      assert.equal(matrix.elements[14],z);
+      for(const [y,d] of [[0,.662],[.027075,-.570]]){
+        const p=new T.Vector3(0,y,d).applyMatrix4(matrix);
+        assert(Math.abs(p.y-ground(p.x,p.z))<.0001);
+        assert(Math.abs((p.x-x)*Math.cos(s)-(p.z-z)*Math.sin(s))<1e-6);
+      }
+    });
+  }
+});

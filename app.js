@@ -180,7 +180,7 @@ layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lam
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,ground);
+  poseParkedCars(o,CARS.cars,S,W.mats,ground,CARS.trim?by[5]:null);
   split(o,parkedModel,8).forEach((p,k)=>{
     if(!p.n)return;
     const g=CARS.cars[k];
@@ -189,7 +189,10 @@ layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lam
   });
   layer(o,[[parkedCarSilhouette(),cl.m]],150*q,420,1,2600);
 }
-layer(by[5],[[CARS.scoot[0],CARS.scootM]],0,14*q,1,80);layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
+const closeScooters=[[CARS.scoot[0],CARS.scootM]];
+if(CARS.trim)closeScooters.push([CARS.trim.g,CARS.trim.m]);
+layer(by[5],closeScooters,0,14*q,1,80);
+layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
 {const FT=fittingModels(),K=[FT.win,FT.bare,FT.pots,FT.ac],L=[[],[],[],[]];for(const f of W.fits)L[f[0]].push(f);W.fits.length=0;L.forEach((a,t)=>{if(!a.length)return;const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));a.forEach((f,i)=>{mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);o.c.set(f[7],i*3)});layer(o,[K[t]],0,(t===0?70:t===3?80:60)*q,1,[3500,900,900,1800][t])})}
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
@@ -288,7 +291,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
-const life=makeLife({sites,S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
+const life=makeLife({sites,S,touch,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH);
 await step(96);
@@ -600,7 +603,7 @@ function tick(dt){wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=
   if(low){const a=-bike.h+look.x;light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);R.shadowMap.autoUpdate=true;shK=''}else{const r=lk.d>1500?2000:lk.d>600?1100:500;const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,5200);R.shadowMap.autoUpdate=false;if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}}
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
   streetLights.traffic(veh,fx,fz,low?TIMES[time].n:0,lampSizes,thingH,wallH);
-  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise,time===2);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;
     wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);
@@ -621,7 +624,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     setTimeout(()=>{
       $('load').remove();
       // Keep the first usable view independent of the optional avatar pack.
-      loadPeople(S,touch).then(p=>life.dress(p)).catch(e=>console.warn('Using the plain figures',e));
+      loadPeople(S,touch,24,!!CARS.trim).then(p=>life.dress(p)).catch(e=>console.warn('Using the plain figures',e));
     },750);
   },30);
 };

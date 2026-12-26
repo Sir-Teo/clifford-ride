@@ -1,6 +1,8 @@
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
 import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
+import {scooterTrim} from './scooter-trim.js';
+import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
 import {fetchAsset,loadImage} from './loading.js';
@@ -51,6 +53,24 @@ async function cars() {
     return {cars:Array.from({length:8},()=>[g,g]),still:m,moving};
   }
 }
+// The photo atlas contains dark, baked-in shading. Keep the seat, rims,
+// tyres and lamps neutral and limit paint to the front and side fairings.
+function scooterPaint(map){
+  const m=new T.MeshStandardMaterial({map,roughness:.38,metalness:.1});
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`
+      #ifdef USE_INSTANCING_COLOR
+        float y=position.y,z=position.z,x=abs(position.x);
+        float side=smoothstep(.08,.145,x)*smoothstep(.46,.59,y)*(1.-smoothstep(.71,.77,y))
+          *(1.-smoothstep(-.15,-.04,z))*smoothstep(-.76,-.65,z);
+        float front=smoothstep(.24,.33,z)*smoothstep(.41,.55,y)*(1.-smoothstep(.88,.97,y));
+        vColor=mix(vec3(1.),.42+5.2*instanceColor,max(side,front));
+      #endif
+    `);
+  };
+  m.customProgramCacheKey=()=>'scooter-fairings';
+  return m;
+}
 async function scooter() {
   try {
     const [data,map]=await Promise.all([pack('scooter'),pic('scooter.webp')]);
@@ -64,7 +84,7 @@ async function scooter() {
         attr.setZ(i,-attr.getZ(i));
       }
     }
-    return {scoot,scootM:new T.MeshStandardMaterial({map,roughness:.38,metalness:.1})};
+    return {scoot,trim:scooterTrim(),scootM:scooterPaint(map)};
   } catch (error) {
     console.warn('Using the built-in scooters',error);
     const g=scooterModel();
@@ -80,7 +100,7 @@ const HEAD=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones
 void bone(){R0=R1=R2=vec4(0.);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;for(int f=0;f<2;f++){float k=w*(f==0?1.-iF.z:iF.z);int y=int((f==0?iF.x:iF.y)+.5);R0+=k*texelFetch(bones,ivec2(b,y),0);R1+=k*texelFetch(bones,ivec2(b+1,y),0);R2+=k*texelFetch(bones,ivec2(b+2,y),0);}}}
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
-export async function loadPeople(S,few,cap=24) {
+export async function loadPeople(S,few,cap=24,scan=true) {
   const readPart=name=>fetchAsset('./models/people-'+name+'.bin',r=>r.arrayBuffer());
   const [h,base,extra]=await Promise.all([
     fetchAsset('./models/people-index.json',r=>r.json()),
@@ -101,4 +121,6 @@ export async function loadPeople(S,few,cap=24) {
     m.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','bone();vec3 objectNormal=vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal));').replace('#include <begin_vertex>','vec3 transformed=bp(position);')};m.customProgramCacheKey=()=>'folk';
     d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
     const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.count=0;S.add(e);return{m:e,iF}});
-    return{f:w.f,kid:/child/.test(w.name),step:w.step,lod}})}}
+    const kid=/child/.test(w.name);
+    const fit=kid?null:fitRider(lod[0].m.geometry,tx.image.data,h.clips.ride[0],h.bones,w.f,scan);
+    return{f:w.f,kid,step:w.step,lod,fit}})}}

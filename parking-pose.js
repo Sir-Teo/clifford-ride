@@ -62,9 +62,20 @@ export function parkingHeights(X,Z,scene,mats,ground){
   return Y;
 }
 
-export function poseParkedCars({a,m},cars,scene,mats,ground){
+export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
   const models=cars.map(([body])=>footprint(body));
-  const X=new Float64Array(4*a.length),Z=new Float64Array(X.length);
+  const offset=4*a.length,count=scooters?.a.length??0;
+  const X=new Float64Array(offset+2*count),Z=new Float64Array(X.length);
+  // The near scan has a flat front contact and a rear tyre that stops
+  // 27 mm above it. Include both samples in the car surface pass.
+  const frontZ=.662,rearZ=-.570,rearY=.0271;
+  for(let i=0;i<count;i++){
+    const j=i*16,k=offset+2*i,t=scooters.m;
+    X[k]=t[j+12]+frontZ*t[j+8];
+    X[k+1]=t[j+12]+rearZ*t[j+8];
+    Z[k]=t[j+14]+frontZ*t[j+10];
+    Z[k+1]=t[j+14]+rearZ*t[j+10];
+  }
   for(let i=0;i<a.length;i++){
     const {front,rear,half}=models[parkedModel(a[i],i)],j=i*16;
     for(let k=0;k<4;k++){
@@ -74,6 +85,19 @@ export function poseParkedCars({a,m},cars,scene,mats,ground){
     }
   }
   const Y=parkingHeights(X,Z,scene,mats,ground);
+  for(let i=0;i<count;i++){
+    const j=i*16,k=offset+2*i,t=scooters.m,span=frontZ-rearZ;
+    const slope=(Y[k]-Y[k+1])/span;
+    const pitch=Math.atan(slope)+Math.atan(rearY/span);
+    const c=Math.cos(pitch),s=Math.sin(pitch);
+    t[j+4]=-s*t[j+8];
+    t[j+5]=c;
+    t[j+6]=-s*t[j+10];
+    t[j+8]*=c;
+    t[j+9]=s;
+    t[j+10]*=c;
+    t[j+13]=Y[k]-frontZ*(s+slope*(1-c));
+  }
   for(let i=0;i<a.length;i++){
     const {front,rear,half}=models[parkedModel(a[i],i)],j=i*16,k=i*4;
     const fl=Y[k],fr=Y[k+1],rl=Y[k+2],rr=Y[k+3];

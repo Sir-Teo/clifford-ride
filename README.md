@@ -21,7 +21,8 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.c
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
 - Watch people cross at the zebra markings on 学院路. Cruise waits for them. When steering yourself, brake with S, the down arrow or a downward drag.
-- Watch for **brake lights** when cars and buses slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
+- Look for helmeted scooter riders near the crossings. They lean through turns, slow down at night and wait for walkers.
+- Watch for **brake lights** when cars, buses and scooters slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
 - Listen with headphones as traffic passes. Drag to look around and hear the direction change. Help includes the sound switch.
 - Listen for both tyres crossing the black and yellow speed humps. Look down to see the cable adjusters and bell striker. Dotted yellow tiles mark some crossing ends.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
@@ -40,6 +41,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
 - [Pedestrian crossings](docs/pedestrian-crossings.md) covers the 122 usable paths and yielding behaviour. [Crossing paint](docs/zebra-paint.md) explains how the stripes follow the road surface.
 - [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares vehicle contacts across guided rides. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
+- [Scooter riders](docs/scooter-riders.md) covers seated poses and local references. See also [wheels](docs/scooter-wheels.md), [lamps](docs/scooter-lamps.md) and [mirrors and plates](docs/scooter-trim.md).
 - [Passing traffic](docs/traffic-sound.md) covers stereo sound and bus research. [Parked cars](docs/parking-pose.md) explains how tyres follow sloping streets and raised bays.
 - [Moving headlights](docs/traffic-lighting.md), [wheel motion](docs/wheels.md), [Guangzhou plates](docs/plates.md) and [bus details](docs/buses.md) cover the vehicle models and lighting checks.
 - [Speed humps](docs/speed-humps.md) and [tactile paving](docs/tactile.md) cover street geometry and Chinese design references. [The handlebars](docs/cockpit.md) and [walking animation](docs/walking.md) include measurements from the bike and pedestrian models.
@@ -75,8 +77,8 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - Cars: "Generic passenger car pack" by comrade1280, CC BY 4.0, https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5 .
   Changed: eight of the cars used, turned and scaled, repainted, plates added, simplified versions made.
 - Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (jake.martinez), CC BY 4.0, https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b .
-  Changed: scaled, simplified, one emblem removed.
-- People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Changed: simplified, textures resized and merged, movements baked.
+  Scaled, simplified and repainted. Removed an emblem and added mirrors, fictional plates, running and brake lights and rebuilt moving wheels.
+- People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Changed: simplified, textures resized and merged, movements baked, seated poses fitted to the scooter.
 
 ## What is real
 
