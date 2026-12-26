@@ -7,6 +7,11 @@ import {makeYuxian} from './yuxian.js';
 import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeBanshanGarden} from './banshan-garden.js';
+import {waterClub} from './water-club.js';
+import {makeMingjia} from './mingjia.js';
+import {makeHilltop} from './hilltop.js';
+import {makeYuxiu} from './yuxiu.js';
+import {kangyiInfill} from './kangyi-infill.js';
 import {fireStation} from './fire-station.js';
 import {serviceHall} from './service-hall.js';
 import {eastGate} from './huoli2-gate.js';
@@ -191,7 +196,7 @@ function schoolGoal(x,y,z,dx,dz,w,h){
   }
 }
 function hoop(x,z,ry){const y=ground(x,z),s=Math.sin(ry),c=Math.cos(ry);cyl('metal',x,y,z,.09,3.1,'#2d5a8c',8);beam('metal',V(x,y+3,z),V(x+s*1.1,y+3.2,z+c*1.1),.1,.1,'#2d5a8c');box('white',x+s*1.2,y+2.9,z+c*1.2,1.8,1.05,.06,WH,ry);put('metal',new T.TorusGeometry(.23,.02,6,14).rotateX(PI/2),at(x+s*1.5,y+3.05,z+c*1.5),'#d8552b');walls.push([x-.1,z,x+.1,z])}
-function courts(x0,z0,x1,z1,blue,kind){const w=x1-x0,d=z1-z0,base=blue?'#2f5f92':kind==='dark'?'#2c5a4c':'#2f7a5c',tennis=blue;const long=d>=w,nx=Math.max(1,Math.round(w/17)),nz=Math.max(1,Math.round(d/(long&&!blue?28:tennis?31:17)));patch(x0,z0,x1,z1,12,g=>{g.fillStyle=kind==='tennis'?'#64786a':blue?'#3d7a63':'#b5574a';g.fillRect(0,0,w,d);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cw=w/nx,cd=d/nz,p=1.3,X=i*cw+p,Y=j*cd+p,A=cw-2*p,B=cd-2*p;g.fillStyle=kind==='tennis'?'#6f8a80':blue?'#34559a':base;g.fillRect(X,Y,A,B);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.08;g.strokeRect(X,Y,A,B);if(tennis){g.beginPath();g.moveTo(X,Y+B/2);g.lineTo(X+A,Y+B/2);g.moveTo(X+A*.14,Y);g.lineTo(X+A*.14,Y+B);g.moveTo(X+A*.86,Y);g.lineTo(X+A*.86,Y+B);g.moveTo(X+A*.14,Y+B*.27);g.lineTo(X+A*.86,Y+B*.27);g.moveTo(X+A*.14,Y+B*.73);g.lineTo(X+A*.86,Y+B*.73);g.moveTo(X+A/2,Y+B*.27);g.lineTo(X+A/2,Y+B*.73);g.stroke()}
+function courts(x0,z0,x1,z1,blue,kind){const w=x1-x0,d=z1-z0,base=blue?'#2f5f92':kind==='dark'?'#2c5a4c':'#2f7a5c',tennis=blue;const long=d>=w,nx=Math.max(1,Math.round(w/17)),nz=W.D.yuxiu&&x0===-1095&&z0===132?1:Math.max(1,Math.round(d/(long&&!blue?28:tennis?31:17)));patch(x0,z0,x1,z1,12,g=>{g.fillStyle=kind==='tennis'?'#64786a':blue?'#3d7a63':'#b5574a';g.fillRect(0,0,w,d);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const cw=w/nx,cd=d/nz,p=1.3,X=i*cw+p,Y=j*cd+p,A=cw-2*p,B=cd-2*p;g.fillStyle=kind==='tennis'?'#6f8a80':blue?'#34559a':base;g.fillRect(X,Y,A,B);g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.08;g.strokeRect(X,Y,A,B);if(tennis){g.beginPath();g.moveTo(X,Y+B/2);g.lineTo(X+A,Y+B/2);g.moveTo(X+A*.14,Y);g.lineTo(X+A*.14,Y+B);g.moveTo(X+A*.86,Y);g.lineTo(X+A*.86,Y+B);g.moveTo(X+A*.14,Y+B*.27);g.lineTo(X+A*.86,Y+B*.27);g.moveTo(X+A*.14,Y+B*.73);g.lineTo(X+A*.86,Y+B*.73);g.moveTo(X+A/2,Y+B*.27);g.lineTo(X+A/2,Y+B*.73);g.stroke()}
     else{g.fillStyle='#c98274';for(const q of[Y,Y+B-5.2])g.fillRect(X+A/2-2.45,q,4.9,5.2);for(const q of[Y,Y+B-5.2])g.strokeRect(X+A/2-2.45,q,4.9,5.2);g.beginPath();g.arc(X+A/2,Y+B/2,1.8,0,7);g.fillStyle='#c98274';g.fill();g.stroke();g.beginPath();g.moveTo(X,Y+B/2);g.lineTo(X+A,Y+B/2);g.stroke();g.beginPath();g.arc(X+A/2,Y+1.2,6.4,0,PI);g.stroke();g.beginPath();g.arc(X+A/2,Y+B-1.2,6.4,PI,2*PI);g.stroke()}}speck(g,w,d,5000,.05)});
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+w*(i+.5)/nx,a=z0+d*j/nz+1,b=z0+d*(j+1)/nz-1;if(tennis){const z=(a+b)/2,y=ground(x,z);box('metal',x,y,z,w/nx-3,.95,.05,'#e6e6e0');walls.push([x-w/nx/2+1.5,z,x+w/nx/2-1.5,z])}else if(w/nx>9){hoop(x,a,0);hoop(x,b,PI)}}}
 // ---------- schools
@@ -469,7 +474,7 @@ function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
     // spiral slide
     const sx=690,sz=-822,P=[];for(let i=0;i<=70;i++){const t=i/70,a=t*4*PI+1;P.push(V(sx+Math.cos(a)*4.2,gy+9.6-8.6*t,sz+Math.sin(a)*4.2))}for(let i=0;i<70;i++)put('white',new T.TubeGeometry(new T.LineCurve3(P[i],P[i+1]),1,.75,12,false),new T.Matrix4(),RB[(i/6|0)%6]);cyl('metal',sx,gy-.2,sz,.4,11,'#d8dcdc',12);cyl('white',sx,gy+10,sz,2.4,.3,'#e9e4d4',16);put('white',new T.ConeGeometry(3.4,2.4,16),at(sx,gy+14.4,sz),RB[1]);for(let i=0;i<4;i++)cyl('metal',sx+Math.cos(i*PI/2)*2.1,gy+10.2,sz+Math.sin(i*PI/2)*2.1,.07,3,'#d8dcdc',6);solid(sx,sz,2,2);
     for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1.8,0,Math.cos(b)*7,0,Math.sin(b)*7,Math.cos(a)*7,0,Math.sin(a)*7],3));g.computeVertexNormals();put('white',g,at(732,gy+4.4,-790),i%2?'#f6f6f2':RB[(i>>1)%6])}cyl('white',732,gy-.2,-790,.25,6.4,WH,10);solid(732,-790,.6,.6);
-    const f=face(676,-806,1,0,40);f&&sign('CLIFFORD WONDERLAND',f.x+f.nx*.3,f.top-1.6,f.z+f.nz*.3,f.ry,30,3,{fg:RB,glow:2});const h=face(655,-733,0,1,40)||face(684,-721,0,1,40);h&&sign(['祈福水上世界','CLIFFORD WONDERLAND'],h.x+h.nx*.3,h.top-2.4,h.z+h.nz*.3,h.ry,Math.min(30,h.L*.8),4,{fg:RB,glow:2})}
+    if(!W.D.waterClub){const f=face(676,-806,1,0,40);f&&sign('CLIFFORD WONDERLAND',f.x+f.nx*.3,f.top-1.6,f.z+f.nz*.3,f.ry,30,3,{fg:RB,glow:2});const h=face(655,-733,0,1,40)||face(684,-721,0,1,40);h&&sign(['祈福水上世界','CLIFFORD WONDERLAND'],h.x+h.nx*.3,h.top-2.4,h.z+h.nz*.3,h.ry,Math.min(30,h.L*.8),4,{fg:RB,glow:2})}}
   // names over the shop row on 福怡路
   for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
@@ -724,6 +729,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
+export let mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[];
 export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
@@ -757,6 +763,8 @@ export function makeLandmarks(scene){
     cyl,ball,sign,fits:W.fits,roads:W.roads,waterMat:W.waterMat},W.D.shore):null;
   // Keep physical walls, planner outlines and local site heights together.
   for(const [b,draw,meta] of [
+    ...(W.D.kangyiInfill??[]).map(b=>[b,kangyiInfill,{kangyiInfill:true,st:1,name:''}]),
+    [W.D.waterClub,waterClub,{waterClub:true,st:5,name:''}],
     [W.D.fireStation,fireStation,{fireStation:true,st:5,name:W.D.fireStation?.[3]}],
     [W.D.serviceHall,serviceHall,{serviceHall:true,st:5,name:''}],
     [W.D.luyi25,luyi25,{luyi25:true,st:0,name:'绿怡十五街25号',floors:4}],
@@ -765,9 +773,13 @@ export function makeLandmarks(scene){
     if(!b)continue;
     const p=W.pts(b[4]);
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
-    const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls},p);
+    const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls,ball,mats},p,b);
     tops.push({p,...meta,...levels});
   }
+  const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck};
+  mingjiaTrees=W.D.mingjia?makeMingjia(campus,W.D.mingjia):[];
+  hilltopTrees=W.D.hilltop?makeHilltop(campus,W.D.hilltop):[];
+  yuxiuTrees=W.D.yuxiu?makeYuxiu(campus,W.D.yuxiu):[];
   banshanTrees=W.D.banshan?makeBanshanGarden({box,cyl,ground,buf,lin,walls,solid,sign}):[];
   if(W.D.huoli2)eastGate({ground,box,buf,lin,walls,cyl,solid,sign});
   mingduTrees=W.D.mingdu?makeMingduCourt({ground,box,buf,lin,walls,cyl}):[];
@@ -781,7 +793,13 @@ export function makeLandmarks(scene){
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
-  for(const[k,a,b,c,d]of W.D.sport)k==='track'?track(a,b,c,d,a<0):courts(a,b,c,d,k==='blue'||k==='tennis',k);for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
+  for(const[k,a,b,c,d]of W.D.sport){
+    if(W.D.waterClub&&k==='blue'&&a===641&&b===-850&&c===671&&d===-783)continue;
+    if(W.D.yuxiu&&k==='track'&&a===-1097&&b===164&&c===-1013&&d===212)continue;
+    if(k==='track')track(a,b,c,d,a<0);
+    else courts(a,b,c,d,k==='blue'||k==='tennis',k);
+  }
+  for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
   const entries=tops.filter(t=>t.lobby);
   if(entries.length||tops.some(t=>t.walkup||t.luyi||t.dqu)){
     const [c,g]=cv(1024,2048),uv=lobbyPlates(entries.map(t=>t.name),g),map=tx(c);

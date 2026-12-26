@@ -22,7 +22,9 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
-[Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. The bike stops opposite the [two-storey hall](docs/service-hall.md).
+[Ride to 毓秀小学](https://teozeng.dev/clifford-ride/#yuxiu). Follow the bend beside 迎风阁 and turn north along the sports ground. After 328 metres the bike stops opposite the uphill drive. Turn right and climb past [Hilltop Kindergarten](docs/hilltop.md) to explore the school courtyard. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu) or [check the evidence](docs/yuxiu-evidence.md).
+
+[Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. The bike stops opposite the [two-storey hall](docs/service-hall.md). Continue east to see the [two long buildings](docs/kangyi-infill.md) between 湖景一街 and 康怡一街.
 
 [Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. The bike stops opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
 

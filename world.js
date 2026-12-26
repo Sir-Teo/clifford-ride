@@ -28,6 +28,12 @@ import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
+import {kangyiInfillModel} from './kangyi-infill.js';
+import {mingjiaModel} from './mingjia.js';
+import {waterClubModel} from './water-club.js';
+import {edgeHeight,edgeMesh} from './terrain-edge.js';
+import {hilltopModel} from './hilltop.js';
+import {yuxiuModel} from './yuxiu.js';
 import {fireStationModel} from './fire-station.js';
 import {serviceHallModel} from './service-hall.js';
 import {mingduModel} from './mingdu-site.js';
@@ -69,6 +75,8 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=dynamicGarden(D);
   D=mingduModel(D);
   D=fireStationModel(serviceHallModel(D));
+  D=yuxiuModel(mingjiaModel(waterClubModel(kangyiInfillModel(D))),terr,box);
+  D=hilltopModel(D);
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
   if(hash(705)===1000086064&&hash(241)===-2089870213&&
       [1138,1139,1140].every(i=>banshanProfile(i,D.buildings[i],D.zones[19]?.[0])))D={...D,banshan:true};
@@ -85,6 +93,8 @@ export function ground(x,z){
 function grid(x,z){
   const g=terr,fx=clamp((x-box[0])/g.step,0,g.nx-1.001),fz=clamp((z-box[2])/g.step,0,g.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,H=g.H,o=j*g.nx+i;
   const a=H[o],d=H[o+1],b=H[o+g.nx],c=H[o+g.nx+1];
+  const edge=g.edge;
+  if(edge&&i===edge.i&&j>=edge.j&&j<edge.j+edge.rows.length)return edgeHeight(edge,j-edge.j,u,v,d,c);
   return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
 }
 export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
@@ -399,10 +409,11 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const p=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),idx=new Uint32Array((nx-1)*(nz-1)*6);
+  const n=edge?.rows.length??0,vertices=nx*nz+(n?2*n+1:0);
+  const p=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),idx=new Uint32Array((nx-1)*(nz-1)*6+12*n);
   let k=0;
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const o=j*nx+i,x=Math.min(w,i*step),z=Math.min(h,j*step);
@@ -412,6 +423,7 @@ export function terrainGeometry({nx:cols,nz:rows,step,H},bounds){
     uv[o*2]=x/w;uv[o*2+1]=1-z/h;
     if(i<nx-1&&j<nz-1){idx.set([o,o+nx,o+1,o+nx,o+nx+1,o+1],k);k+=6}
   }
+  if(edge)edgeMesh(edge,nx,nz,p,uv,idx);
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.BufferAttribute(p,3));
   g.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -654,6 +666,8 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
+    if(D.waterClub===D.buildings[bi]||D.mingjia?.old===D.buildings[bi]||
+      D.yuxiu?.school===D.buildings[bi]||D.yuxiu?.hall===D.buildings[bi])return;
     if(D.serviceHall===D.buildings[bi]||D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
     if(D.yuxian?.old===D.buildings[bi]||D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;

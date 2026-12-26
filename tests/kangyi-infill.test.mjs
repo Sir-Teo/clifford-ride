@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {diewuSite} from '../diewu-site.js';
+import {kangyiInfillModel,kangyiInfill,atKangyiInfill,kangyiInfillLift} from '../kangyi-infill.js';
+
+W.setData(data);
+W.prepRoads();
+const {ground,lin,inside,roadGap}=W;
+const enriched=kangyiInfillModel(data),bars=enriched.kangyiInfill;
+
+test('Supplement keeps the original numbered-street records and retires on changed surveys',()=>{
+  assert.equal(bars.length,2);
+  assert.equal(enriched.buildings,data.buildings);
+  assert.equal(data.buildings.filter(b=>diewuSite(b)?.group==='kangyi').length,92);
+  assert.equal(kangyiInfillModel(enriched),enriched);
+  for(const b of bars){
+    assert.deepEqual(b.slice(0,4),[1,6,1,'']);
+    assert.ok(b[4].every(Number.isInteger));
+    const updated={...data,buildings:data.buildings.concat([b])};
+    assert.equal(kangyiInfillModel(updated),updated);
+  }
+  for(const [key,i,ring] of [['roads',494,5],['roads',85,5],['roads',647,5],
+    ['buildings',950,4],['buildings',954,4]]){
+    const changed={...data,[key]:data[key].slice()};
+    changed[key][i]=structuredClone(data[key][i]);
+    changed[key][i][ring][0]++;
+    assert.equal(kangyiInfillModel(changed),changed);
+  }
+});
+
+function build(b){
+  const p=W.pts(b[4]),mesh={},parts=[],vents=[],piers=[];
+  const result=kangyiInfill({lin,ground,buf:k=>mesh[k]??=new W.Buf(),solid:(...s)=>piers.push(s),
+    cyl:(...c)=>vents.push(c),box:(...s)=>parts.push(s)},p,b);
+  return {...result,p,mesh,parts,vents,piers};
+}
+
+test('Paired continuous roofs, one pale headhouse and four lit stair stacks apiece',()=>{
+  const [west,east]=bars.map(build);
+  assert.ok(west.top-west.lo>east.top-east.lo+1.5);
+  const guards=[950,954].map(i=>W.pts(data.buildings[i][4]));
+  for(const t of [west,east]){
+    const {top,lo,p,mesh,parts,piers,vents}=t;
+    const other=t===west?east:west;
+    function check(x,z){
+      if(roadGap(x,z)<.1||inside(other.p,x,z)||guards.some(r=>inside(r,x,z)))
+        assert.fail('obstruction at '+x+','+z);
+    }
+    assert.ok(p.every(([x,z])=>lo>ground(x,z)));
+    assert.equal(piers.length,8);
+    assert.equal(mesh.foyer.nv,4*4*5);
+    assert.ok(mesh.dquPane.nv>=4*6*20&&mesh.rail.nv>0);
+    assert.ok(vents.length>=28&&vents.length<=32);
+    for(const [,x,y,z,w,h,d,,angle=0] of parts){
+      assert.ok([x,y,z,angle].every(Number.isFinite)&&w>0&&h>0&&d>0&&y+h<=top+.001);
+      for(const a of [-w/2,w/2])for(const b of [-d/2,d/2])
+        check(x+a*Math.cos(angle)+b*Math.sin(angle),z-a*Math.sin(angle)+b*Math.cos(angle));
+    }
+    for(const B of Object.values(mesh)){
+      B.orient();
+      assert.ok(B.P.subarray(0,3*B.nv).every(Number.isFinite));
+      for(let j=0;j<B.nv;j++)check(B.P[3*j],B.P[3*j+2]);
+    }
+    for(let i=0;i<piers.length;i+=2){
+      const x=(piers[i][0]+piers[i+1][0])/2,z=(piers[i][1]+piers[i+1][1])/2+.265;
+      let previous=lo;
+      for(let j=1;j<96;j++){
+        const Z=z-.02*j,y=ground(x,Z)+kangyiInfillLift(x,Z,ground);
+        assert.ok(Math.abs(y-previous)<.18);
+        previous=y;
+      }
+    }
+  }
+});
+
+test('Footprint mask clears under-building props and retains the tree belt and road junction',()=>{
+  const p=bars.map(b=>W.pts(b[4]));
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+  const removed=items.filter(atKangyiInfill);
+  assert.ok(removed.length>0&&removed.every(t=>t.z<834&&t.k<3));
+  assert.ok(!items.some(t=>p.some(r=>inside(r,t.x,t.z))&&!atKangyiInfill(t)));
+  for(const [x,z] of [[-309.9,811],[-301,844],[-380,820],[-222,825]]){
+    assert.equal(kangyiInfillLift(x,z,ground),0);
+    assert.equal(atKangyiInfill({x,z,k:1,s:1}),false);
+  }
+});

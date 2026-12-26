@@ -1,3 +1,8 @@
+import {atKangyiInfill} from '../kangyi-infill.js';
+import {atWaterClub,waterClubMap} from '../water-club.js';
+import {mingjiaBlocked,mingjiaMap} from '../mingjia.js';
+import {hilltopBlocked,hilltopMap} from '../hilltop.js';
+import {atYuxiu,yuxiuMap} from '../yuxiu.js';
 import {banshanMap,banshanBlocked,banshanPlants} from '../banshan-garden.js';
 import {eastMap,eastBlocked,eastPlants} from '../huoli2-gate.js';
 import {atFireStation,fireStationMap} from '../fire-station.js';
@@ -68,12 +73,21 @@ const beforeYuxian=beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||bef
   beforeBreeze||process.argv.includes('--without-yuxian');
 const beforeHuoli=beforeYuxian||process.argv.includes('--without-huoli');
 const beforeMingdu=beforeHuoli||process.argv.includes('--without-mingdu');
+const beforeYuxiu=beforeMingdu||process.argv.includes('--without-yuxiu');
 // Skip both overlays at source. The south-D houses are appended before
 // the older district models, and their planting clearances remove items.
 const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
+if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
+if(beforeYuxiu){
+  delete D.hilltop;
+  delete D.yuxiu;
+  delete D.mingjia;
+  delete D.waterClub;
+  delete D.kangyiInfill;
+}
 if(beforeYuxian)delete D.banshan;
 if(beforeHuoli)delete D.huoli2;
 if(beforeMingdu){delete D.mingdu;delete D.serviceHall;delete D.fireStation}
@@ -100,7 +114,12 @@ W.prepRoads();
 const homes=dquSiteIndex(D,W),rows=luyiSiteIndex(D,W);
 const buildings=[],pairs=cuiyiIndex(D.buildings,W.roads);
 if(D.fireStation)buildings.push([5,3,pts(D.fireStation[4])]);
+// Keep the surveyed Yuxiu and club rings. Only Mingjia replaces a
+// building, and the two additions on Kangyi First Street are independent.
+for(const b of [...(D.kangyiInfill??[]),...(D.mingjia?.plan??[]),...(D.hilltop?.plan??[])])
+  buildings.push([b[0],b[1],pts(b[4])]);
 for(const b of sceneBuildings(D)){
+  if(b===D.mingjia?.old)continue;
   const pair=pairs.get(b);
   if(metroSite.replaced.has(b)||homes.skipped.has(b)||replacedGardenBuilding(b)||
       (pair&&pair.owner!==b))continue;
@@ -115,6 +134,8 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
+  if((D.hilltop&&hilltopBlocked(t))||(D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
+     (D.waterClub&&atWaterClub(t))||(D.kangyiInfill&&atKangyiInfill(t)))continue;
   if(D.luyi25&&atLuyi25(t))continue;
   if(D.fireStation&&atFireStation(t))continue;
   if((D.serviceHall&&atServiceHall(t))||(D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t)))continue;
@@ -128,7 +149,10 @@ for(const [X,Z,k,s] of D.items){
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
-const {origin,box,attribution,sport}=D;
+for(const campus of [D.hilltop&&hilltopMap,D.yuxiu&&yuxiuMap,D.mingjia&&mingjiaMap])
+  for(const {x,z,k=0,s=1} of campus?.trees??[])if(k<2)trees.push([x,z,s,k]);
+const {origin,box,attribution}=D;
+const sport=D.waterClub?D.sport.filter(s=>s.join(',')!=='blue,641,-850,671,-783'):D.sport;
 const privatePools=[],walks=[],parking=[];
 // Phase II is already in both maps. The new overlay adds the garden
 // surfaces, footbridge and entrance between the two southern towers.
@@ -290,6 +314,9 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  hilltop:D.hilltop?hilltopMap:null,
+  yuxiu:D.yuxiu?yuxiuMap:null,mingjia:D.mingjia?mingjiaMap:null,
+  waterClub:D.waterClub?waterClubMap:null,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   fireStation:D.fireStation?fireStationMap:null,

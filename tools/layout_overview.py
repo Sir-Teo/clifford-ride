@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/yuxiu-before.png --tiles 19 427165 227765 6 5 --indexed --without-yuxiu
+python tools/layout_overview.py media/yuxiu-after.png --tiles 19 427165 227765 6 5 --indexed
 python tools/layout_overview.py media/mingdu-before.png --tiles 19 427170 227759 6 5 --indexed --without-mingdu
 python tools/layout_overview.py media/mingdu-after.png --tiles 19 427170 227759 6 5 --indexed
 python tools/layout_overview.py media/huoli-before.png --tiles 19 427180 227753 6 4 --indexed --without-huoli
@@ -100,6 +102,14 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    for campus in (data.get('hilltop'), data.get('yuxiu'), data.get('mingjia')):
+        if campus:
+            for deck in campus['decks']:
+                draw.polygon(path(deck), '#d8c8ae', '#b3a590')
+            for bed in campus['beds']:
+                draw.polygon(path(bed), '#7c9f5c', '#779259')
+            for court in campus.get('courts', []):
+                draw.polygon(path(court), '#5b9ece', '#c2614d')
     if landmark := data.get('mingdu'):
         gate = landmark['gate']
         for ring in gate['decks']:
@@ -190,12 +200,50 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.line([corner, centre], '#c7b79f', max(1, scale))
         for tablet in breeze['signs']:
             draw.polygon(path(tablet), '#383a35', '#c99a51')
+    if hilltop := data.get('hilltop'):
+        for ring, colour in zip(hilltop['courts'], ('#81b391', '#508757')):
+            draw.polygon(path(ring), colour, '#d5d8bb')
+        line = max(1, round(.13*ppm))
+        for i in range(5):
+            x = -1009 + i*5.2
+            draw.rectangle(rect(x, 40, x+2.6, 55), '#598f5e')
+        draw.rectangle(rect(-1007, 41, -985, 54), outline='ivory', width=line)
+        draw.line(path([[-996, 41], [-996, 54]]), 'ivory', line)
+        draw.rectangle(rect(-1005.52, 69.2, -988.48, 87.8), '#ecd8b8', '#c1ac87')
+        for x in (-1003, -997, -991):
+            draw.line(path([[x, 69.2], [x, 87.8]]), '#d1b995', line)
     for kind, a, b, c, d in data['sport']:
-        if kind == 'track':
+        if data.get('yuxiu') and (kind, a, b, c, d) == ('track', -1097, 164, -1013, 212):
+            line = max(1, round(.13*ppm))
+            draw.rectangle(rect(a, b, c, d), '#ac5141')
+            for i in range(6):
+                r = 23.55 - i*1.11
+                draw.rounded_rectangle(rect(-1073-r, 188-r, -1037+r, 188+r), r*ppm,
+                                       '#b75d50' if i < 5 else '#778d50', '#f2c8a5', line)
+            draw.rectangle(rect(-1084, 174, -1026, 202), outline='ivory', width=line)
+            draw.line(path([[-1055, 174], [-1055, 202]]), 'ivory', line)
+            draw.ellipse(rect(-1059.6, 183.4, -1050.4, 192.6), outline='ivory', width=line)
+            for x in (-1084, -1034):
+                draw.rectangle(rect(x, 181, x+8, 195), outline='ivory', width=line)
+            draw.rectangle(rect(-1017.75, 120.35, -1002.25, 123.65), '#565b53')
+            draw.ellipse(rect(-970.64, 148.36, -965.36, 153.64), '#bb8743', '#726152')
+        elif kind == 'track':
             r = min(c-a, d-b)/2
             draw.rounded_rectangle(rect(a, b, c, d), r*ppm, '#ad6147')
             pad = min(9, r/3)
             draw.rounded_rectangle(rect(a+pad, b+pad, c-pad, d-pad), (r-pad)*ppm, '#77a65a')
+        elif data.get('yuxiu') and (kind, a, b, c, d) == ('courts', -1095, 132, -1022, 160):
+            # Four long courts retain the surveyed extent of the old patch.
+            line = max(1, round(.14*ppm))
+            draw.rectangle(rect(a, b, c, d), '#b5574a')
+            for i in range(4):
+                x, z = a+(i+.5)*(c-a)/4, (b+d)/2
+                half = (c-a)/8-1.3
+                draw.rectangle(rect(x-half, b+1.3, x+half, d-1.3), '#2f7a5c', 'ivory', line)
+                draw.line(path([[x-half, z], [x+half, z]]), 'ivory', line)
+                draw.ellipse(rect(x-1.8, z-1.8, x+1.8, z+1.8), '#c98274', 'ivory', line)
+                for start in (b+1.3, d-6.5):
+                    draw.rectangle(rect(x-2.45, start, x+2.45, start+5.2), '#c98274', 'ivory', line)
         else:
             draw.rectangle(rect(a, b, c, d), '#6994a3' if kind == 'blue' else '#428c7a', 'white')
 
@@ -281,6 +329,18 @@ def render(data, tiles, scale=1, zones=True, trees=True):
             continue
         fill = '#b27554' if style == 0 else '#475767' if levels >= 10 else '#86817c'
         draw.polygon(path(ring), fill, '#434843')
+    # The four tennis courts occupy the elevated deck above the club.
+    if club := data.get('waterClub'):
+        for deck in club['decks']:
+            draw.polygon(path(deck), '#326e56', '#214e42')
+        line = max(1, round(.14*ppm))
+        for court in club['courts']:
+            draw.polygon(path(court), '#305984', '#f6f8ec', line)
+            x, z = (sum(axis)/4 for axis in zip(*court))
+            draw.rectangle(rect(x-4.115, z-11.885, x+4.115, z+11.885), outline='ivory', width=line)
+            draw.rectangle(rect(x-4.115, z-6.4, x+4.115, z+6.4), outline='ivory', width=line)
+            draw.line(path([[x, z-6.4], [x, z+6.4]]), 'ivory', line)
+            draw.line(path([[x-6.39, z], [x+6.39, z]]), 'ivory', line)
     if school:
         for canopy in school['canopies']:
             draw.polygon(path(canopy), '#c7c3ae', '#77776d')
@@ -312,6 +372,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-yuxiu', action='store_true', help='Use the earlier Yuxiu, Mingjia, club and Kangyi plans')
     parser.add_argument('--without-mingdu', action='store_true', help='Use the earlier Clifford Landmark layout')
     parser.add_argument('--without-huoli', action='store_true', help='Use the earlier Dynamic Garden layout')
     parser.add_argument('--without-yuxian', action='store_true', help='Use the earlier school and south D plans')
@@ -332,6 +393,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_yuxiu:
+        command.append('--without-yuxiu')
     if args.without_mingdu:
         command.append('--without-mingdu')
     if args.without_huoli:
