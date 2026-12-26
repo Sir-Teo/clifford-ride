@@ -6,6 +6,7 @@ import {clearLobbyApproaches} from './tower-entry.js';
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {ninthPass,ninthView} from './garden-rows.js';
 import {gardenCar} from './garden-cars.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
@@ -425,6 +426,17 @@ function gardenTrip(){
   const finish={x:end.x,z:end.z,en:'No. 2, 18th Street',zh:'绿怡花园18街2号'};
   return itinerary([{r,start:from,end:end.at}],{x,z},finish);
 }
+function ninthTrip(){
+  const start=nearRoad(ninthPass.x,ninthPass.z,r=>r.n==='绿怡花园九街');
+  if(!start)return null;
+  const {r}=start,dir=Math.sign(r.p.at(-1)[0]-r.p[0][0]);
+  const end=start.at+dir*ninthPass.speed*ninthPass.seconds;
+  if(end<0||end>r.len)return null;
+  const [x,z]=W.at(r,end);
+  return itinerary([{r,start:start.at,end}],{x:start.x,z:start.z},
+    {x,z,en:'Lüyi Garden, 9th Street',zh:'绿怡花园九街'});
+}
+const ninthRoute=location.hash==='#ride9'?ninthTrip():null;
 let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=51;cam.updateProjectionMatrix()}
@@ -563,10 +575,12 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
   if(cruise&&(tn||go<0))setCruise(null);
   const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;let top=on?(key.shift?11.5:7.6):3.4;
+  const onNinth=cruise&&tour.active&&ninthRoute&&tour.destination===ninthRoute.finish;
   if(cruise){
     const f=cruise;
     if(tour.active){
       Object.assign(f,tour.target(bike));
+      if(onNinth)top=Math.min(top,ninthPass.speed);
       top=Math.min(top,1+Math.max(0,tour.remaining)*.28);
     }else{
       const road=f.r,dir=f.dir,p=W.at(road,f.d),gap=Math.hypot(p[0]-bike.x,p[1]-bike.z);
@@ -621,9 +635,16 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(Math.abs(bike.v)>2)fails=0;if(fails>2||blocked(bike.x,bike.z)){const t=W.at(cruise.r,cruise.d);bike.h=Math.atan2(t[2]*cruise.dir,-t[3]*cruise.dir);bike.x=schoolLaneX(t[0],t[1],bike.h);bike.z=t[1];bike.v=0;fails=0}}
   // Turn towards the brass gate as the guided bike comes to a stop.
   // A manual camera drag or takeover always has priority.
-  const approachingGate=cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
-    tour.remaining<24&&!ptr.size&&look.t<=0&&!calm;
-  if(approachingGate){
+  const autoLook=!ptr.size&&look.t<=0&&!calm;
+  const approachingGate=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
+    tour.remaining<24;
+  const lookingAcross=autoLook&&onNinth;
+  if(lookingAcross){
+    const {pan,tilt}=ninthView(1-tour.remaining/ninthRoute.length);
+    const blend=1-Math.exp(-dt*3);
+    look.x+=(pan-look.x)*blend;
+    look.y+=(tilt-look.y)*blend;
+  }else if(approachingGate){
     const u=clamp((24-tour.remaining)/22,0,1);
     const bearing=Math.atan2(COURT.x-bike.x,bike.z-COURT.z);
     const k=1-Math.exp(-dt*7);
@@ -637,7 +658,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(finish==='off')tip(tour.off);
   }
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
-  if(look.t>0&&!ptr.size)look.t-=dt;if(!approachingGate&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
+  if(look.t>0&&!ptr.size)look.t-=dt;if(!approachingGate&&!lookingAcross&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
   B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
@@ -821,9 +842,10 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  if(location.hash==='#ride18'&&eastApproach){
-    const start=safeStart(eastApproach.pose);
-    tour.begin(eastApproach);
+  const guided=location.hash==='#ride18'?eastApproach:ninthRoute;
+  if(guided){
+    const start=safeStart(guided.pose);
+    tour.begin(guided);
     await begin({...start,ride:true,time:0});
     setCruise(true);
     tip(tour.override);

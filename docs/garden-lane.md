@@ -42,14 +42,24 @@ Six houses face south and six face north in this part of the model. The aerial p
 * [Upper floors](../garden-verandas.js) mix open balconies and glazed rooms with transoms, ironwork, flower boxes, AC units and awnings.
 * [Porches](../garden-porch.js) include four solid canopies, four glazed canopies and three open pergolas. The [garden boundaries](../garden-frontages.js) follow the grade, with stepped entrance piers, paired gates and planted returns. Each path runs from its gate to the corresponding door.
 
+## Where the house types change
+
+[Ride east on 九街](https://teozeng.dev/clifford-ride/#ride9). Detached homes are on your left. On the right, each wide roof covers two street entrances and two more facing 八街. The guided bike follows about 30 metres at up to 9 km/h. The camera turns with distance so a traffic stop also pauses the turn. Drag to look around, steer to take over or enable reduced motion to keep looking straight ahead.
+
+* **96 more detached villas.** Compare [00:30](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=30) and the reverse angle at [01:35](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=95). Outside the two rows on 十八街 the model puts the long wing on the west, even when the entrance faces the opposite street. The [hip roof](../garden-row-roof.js) follows both arms, with an open valley at the inside corner. The top floor steps back about six metres from the garden. Some lower verandas have been enclosed and some roof terraces have light canopies.
+* **28 broad buildings.** The [00:15 preview](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=15) and [opposite view at 02:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=120) show low hipped roofs, long window bands and garden fronts on both sides. An [Anjuke listing](https://gz.zu.anjuke.com/fangyuan/4841845069045766) distinguishes 田字型 and detached villas. The [southern model](../garden-block.js) interprets the wider roofs as four quarters, with one shared hip, occasional rooflights and separate entrances. The precise boundaries, number of households and modifications to each building remain uncertain.
+* **208 garden approaches.** The [frontages](../garden-row-frontage.js) combine gate piers, two iron leaves, paving and steps rising from the local ground. Kerb heights drop at the same openings. The [row plans](../garden-rows.js) use representative variations in glazing, tiles, planting and gates. Only the featured address on 十八街 has a dedicated balcony reference.
+
+The mapped cross streets skip 四街 and 十四街. The change from six to four buildings across happens south of 九街. The seven broad rows sit midway between the adjacent streets to leave a garden on both sides. These proportions follow aerial comparisons and street spacing. They are estimates.
+
 ## Visible details
 
-* Each [villa](../garden-villa.js) has three levels, a projecting glazed bay, two hipped tiled roofs, shaded windows and balconies. Wider villas include a room on each side of the entrance. The featured villa has an extra balcony overlooking the junction.
+* The [detached villas on 十八街](../garden-villa.js) have three levels, projecting glazed bays, two hipped tile roofs, shaded windows and balconies. The featured villa has an extra balcony overlooking the junction.
 * Peach tiles lead to a [two-leaf gate](../garden-gate.js) with a raised crown, curled ironwork, brass flowers and handles. Tiled piers support two globe lights. A hand basin faces the paving. [The beds](../garden-plants.js) include low borders, shrubs, palms and terracotta planters.
 * [Across 学院路](school-garage.md), an elevated running track and striped football pitch overlook the garage.
 
 ## Verification
 
-Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs both guided entries and checks the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
+Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs the 九街 clip route, checks both ways of starting the 十八街 ride and verifies the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
 
 After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).

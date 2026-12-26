@@ -15,7 +15,8 @@ import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
 import {entranceSpan} from './garden-frontages.js';
-import {gardenRoad,gardenCuts,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
+import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
+import {rowGardens,gardenRoad,gardenCuts,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
 import {terraceDoorIndex} from './terrace-doors.js';
 import {huoliModel} from './huoli-layout.js';
 import {campusLayout} from './campus-layout.js';
@@ -485,7 +486,7 @@ export function streetDrains(r,shut,emit=drawDrain){
 const gardenDrives=gardenFootprints.filter(v=>v.plan).map(v=>{
   const {gate,half}=entranceSpan(v,rng);
   return {gate,half,edge:v.edge};
-});
+}).concat(rowGardens.map(v=>({gate:gardenRowGateX(v),half:gardenRowGateHalf(v),edge:v.edge})));
 export function drivewayKerb(x,z){
   for(const {gate,half,edge} of gardenDrives){
     if(Math.abs(z-edge)>2)continue;
@@ -494,13 +495,38 @@ export function drivewayKerb(x,z){
   }
   return .12;
 }
+// Sample the four slope transitions of each driveway explicitly. Keep the
+// usual spacing between them instead of tessellating a whole street at
+// apron resolution. Side is relative to the order of the road nodes.
+export function gardenKerbSamples(r,side){
+  const n=Math.round(r.len/(r.n==='绿怡花园十八街'?.17:1.5));
+  const samples=Array.from({length:n+1},(_,i)=>r.len*i/n);
+  for(let i=1;i<r.p.length;i++){
+    const [x,z]=r.p[i-1],[X,Z]=r.p[i],len=r.L[i]-r.L[i-1];
+    if(Math.abs(X-x)<1)continue;
+    const dx=(X-x)/len,dz=(Z-z)/len,offset=(r.w/2+.08)*side;
+    for(const {gate,half,edge} of gardenDrives){
+      const d=(gate-x+dz*offset)/dx;
+      if(d<0||d>len||Math.abs(z+d*dz+dx*offset-edge)>2)continue;
+      for(const sign of [-1,1])for(const extra of [.22,.62]){
+        const t=d+sign*(half+extra)/dx;
+        if(t>0&&t<len)samples.push(r.L[i-1]+t);
+      }
+    }
+  }
+  return samples.sort((a,b)=>a-b);
+}
 function kerbs(bays){
   const shut=kerbCuts(bays);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
-  for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],garden=r.n==='绿怡花园十八街';
-    const n=Math.max(1,Math.round(r.len/(garden?.17:1.5)));
+  for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    const n=Math.max(1,Math.round(r.len/1.5));
     streetDrains(r,shut);
-    for(const s of[-1,1]){let p0=null,w0=null;for(let i=0;i<=n;i++){const d=r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+    for(const s of[-1,1]){
+      const cuts=garden?gardenKerbSamples(r,s):null;
+      let p0=null,w0=null;
+      for(let i=0;i<=(cuts?cuts.length-1:n);i++){
+        const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
         const top=y+(garden?drivewayKerb(k[0],k[2]):.12);
         const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);

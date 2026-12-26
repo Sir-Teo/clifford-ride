@@ -4,8 +4,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 
-async function run(browser,button){
-  const label=button?'#garden':'#ride18';
+async function run(browser,label){
+  const button=label==='#garden';
   const page=await browser.newPage({
     viewport:button?{width:390,height:844}:{width:1280,height:800},
     isMobile:button,hasTouch:button,reducedMotion:'no-preference'
@@ -30,6 +30,39 @@ async function run(browser,button){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
+  if(label==='#ride9'){
+    const result=await page.evaluate(async()=>{
+      const {ninthPass}=await import('./garden-rows.js');
+      const {bike,look,tick}=ride;
+      const state=()=>document.getElementById('journey').dataset.state;
+      const start=bike.x;
+      let left=0,right=0,maxSpeed=0,maxDrift=0,elapsed=0;
+      const roads=new Set();
+      while(elapsed<40&&state()==='riding'){
+        tick(.05);
+        left=Math.max(look.x,left);
+        right=Math.min(look.x,right);
+        maxSpeed=Math.max(maxSpeed,bike.v);
+        maxDrift=Math.max(maxDrift,Math.abs(bike.z-ninthPass.z));
+        roads.add(bike.on?.r?.n);
+        elapsed+=.05;
+      }
+      return {start,end:bike.x,speed:bike.v,roads:[...roads],elapsed,left,right,maxSpeed,
+        maxDrift,state:state(),notice:document.getElementById('tourNotice').textContent};
+    });
+    console.log(label,result);
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(result.roads,['绿怡花园九街']);
+    assert.equal(result.state,'arrived');
+    assert.ok(result.elapsed>=12&&result.elapsed<40);
+    assert.ok(result.left>.42&&result.right<-.55);
+    assert.ok(result.maxDrift<2&&result.maxSpeed<2.61);
+    assert.ok(Math.abs(result.start-152.1)<.4&&Math.abs(result.end-182.58)<1.1);
+    assert.equal(result.speed,0);
+    assert.match(result.notice,/Arrived · Lüyi Garden, 9th Street/);
+    await page.close();
+    return;
+  }
   const buttonEl=page.locator('#gardenRide');
   if(button){
     assert.equal(await page.evaluate(()=>ride.mode),'air');
@@ -140,7 +173,6 @@ async function run(browser,button){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
-    await run(browser,true);
-    await run(browser,false);
+    for(const hash of ['#ride9','#garden','#ride18'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

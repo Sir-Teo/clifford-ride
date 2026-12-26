@@ -4,11 +4,13 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48)
 
-[Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+[Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
 The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 past eleven villas and stops by No. 2. The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
 
-The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villas in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
+On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. The bike slows for traffic. Drag to look around or steer to take over. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
+
+The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. Use a WebGL 2 browser.

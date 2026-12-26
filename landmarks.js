@@ -680,7 +680,7 @@ export function makeDquDoors(homes,segments=walls){
 }
 
 export function makeGarden(){
-  gardenLane({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
+  gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
 export let blocksDquPath=()=>false;

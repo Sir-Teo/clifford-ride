@@ -3,6 +3,9 @@ import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module
 import {gardenGate} from './garden-gate.js';
 import {gardenPlants} from './garden-plants.js';
 import {gardenFrontage} from './garden-frontages.js';
+import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
+import {gardenRowFrontage,gardenRowGateX} from './garden-row-frontage.js';
+import {gardenBlock} from './garden-block.js';
 import {gardenVilla,villaPlan} from './garden-villa.js';
 
 // South lip of the 18th Street junction. The balcony looks obliquely
@@ -67,13 +70,18 @@ function row(j,z,front,street,wide=false){
     const edge=street-front*4.15;
     const style=!feature&&(j===1||j===2)?(j-1)*6+i:undefined;
     const plan=style===undefined?null:villaPlan(style);
-    // Map the recessed porch separately from the projecting room on
-    // both sides of 18th Street. Use the same handedness as the glazing.
-    const F=d-2.2,K=plan?.jamb??.66;
-    const p=plan||feature?[[-w,-d],[-w,F],[K,F],[K,d],[w,d],[w,-d]]
-      .map(([u,v])=>[X+front*(plan?.mirror??1)*u,Z+front*v]):
-      [[X-w,Z-d],[X-w,Z+d],[X+w,Z+d],[X+w,Z-d]];
-    villas.push({x:X,z:Z,width,depth,seed:9100+j*6+i,feature,front,p,edge,row:j,style,plan});
+    const rowPlan=feature||plan?null:gardenRowPlan(j,i,front);
+    const design=plan??rowPlan;
+    const F=d-2.2,K=design?.jamb??.66;
+    const p=wide?[[X-w,Z-d],[X-w,Z+d],[X+w,Z+d],[X+w,Z-d]]:
+      [[-w,-d],[-w,F],[K,F],[K,d],[w,d],[w,-d]]
+        .map(([u,v])=>[X+front*(design?.mirror??1)*u,Z+front*v]);
+    const v={x:X,z:Z,width,depth,seed:9100+j*6+i,feature,front,p,edge,row:j,style,plan,rowPlan};
+    villas.push(v);
+    if(wide){
+      v.quarters=gardenQuarters(v,streets[j-9]+4.15);
+      continue;
+    }
     if(!feature&&!(j===1&&i===5)){
       const offset=width/2-1.2;
       gardenTrees.push({x:X+offset*(i%2?-1:1),z:edge-front*1.35,k:0,s:.8+.065*((i+j)%5)});
@@ -87,7 +95,19 @@ for(let i=0;i<9;i++){
 }
 for(let i=9;i<16;i++){
   const a=streets[i],b=streets[i+1];
-  row(18+i-9,(a+b)/2-1,1,b,true);
+  row(18+i-9,(a+b)/2,1,b,true);
+}
+export const rowGardens=villas.flatMap(v=>v.quarters??(v.rowPlan?[v]:[]));
+for(const {x,z,edge,front,seed,partition} of rowGardens){
+  const side=partition??(seed%2?1:-1);
+  if(partition)gardenTrees.push({x:x+side*2.83,z:edge-front*1.42,k:0,s:.74+.05*(seed%6)});
+  // Keep the approaches and the fronts of short gardens free of foliage.
+  for(const s of [-1,1]){
+    const t=Math.sin(seed*4+s),off=partition?2.48:3;
+    gardenTrees.push({x:x+s*(off+.2*t),z:edge-front*(1.43+.25*t),k:2,
+      s:1.16+.18*t,c:[1.17+.2*t,1.23+.2*t,.85]});
+    if(Math.abs(z-edge)>12)gardenTrees.push({x:x+s*3.78,z:edge-front*(4.12+.8*t),k:2,s:1.32+t*.23});
+  }
 }
 // Tree belts break at the junction and at the two different garage openings.
 for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459])
@@ -128,8 +148,9 @@ for(const [x,z,s] of [[204.1,-518.45,1.5],[205.29,-518.23,1.13],[204.66,-516.7,1
     [214.69,-529.12,1.42],[215.91,-529.75,1.47],[216.92,-529.19,1.62]])
   gardenTrees.push({x,z,k:2,s,c:[1.25,1.48,.71]});
 const approach=(x,z)=>x>201.8&&x<228.5&&z> -539.2&&z< -505;
-export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<69&&
-  villas.some(v=>Math.abs(x-v.x)<v.width/2+.3&&Math.abs(z-v.z)<7);
+export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<72&&(
+  villas.some(v=>Math.abs(x-v.x)<v.width/2+.3&&Math.abs(z-v.z)<7)||
+  rowGardens.some(v=>Math.abs(x-v.x)<v.width/2+.3&&(z-v.z)*v.front>0&&(z-v.edge)*v.front<1.8));
 export const gardenBayBlocked=(x,z)=>x>130&&x<247&&z> -586&&z<76;
 export function gardenBlocked({x,z,k}){
   if(k===4)return gardenBayBlocked(x,z);
@@ -140,7 +161,8 @@ export function gardenBlocked({x,z,k}){
   if(k>2||x<134||x>230||z< -585||z>74)return false;
   if(z< -450&&x>=136&&x<224&&streets.slice(0,3).some(a=>Math.abs(a-z)<3.36))return true;
   return x>=224&&z< -455||villas.some(v=>Math.abs(x-v.x)<v.width/2+1.24&&
-    Math.abs(z-v.z)<Math.max(7.3,Math.abs(v.edge-v.z)+.7));
+    Math.abs(z-v.z)<Math.max(7.3,Math.abs(v.edge-v.z)+.7))||
+    rowGardens.some(v=>Math.abs(z-v.edge)<1.8&&Math.abs(x-gardenRowGateX(v))<2.35);
 }
 
 function tiles({cv,tx,mats,rng}){
@@ -221,26 +243,15 @@ export function gardenLane(env){
     walls.push([a,b,c,d]);
   }
   for(const v of villas){
-    const {p,x:X,z:Z,front}=v,heights=p.map(q=>ground(...q));
+    const {p}=v,heights=p.map(q=>ground(...q));
     const base=Math.max(...heights)+.19,lo=Math.min(...heights)-.35;
-    gardenVilla({...env,...v,lo,base});
-    tops.push({p,st:0,lo:base,top:base+9.58+(v.plan?.rise??2.15),floors:3,name:v.feature?'绿怡花园18街2号':'',gardenVilla:v});
+    if(v.quarters)gardenBlock(env,v,lo,base);
+    else gardenVilla({...env,...v,lo,base});
+    tops.push({p,st:0,lo:base,top:base+9.58+(v.plan?.rise??v.rowPlan?.rise??2.15),floors:3,name:v.feature?'绿怡花园18街2号':'',gardenVilla:v});
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
     if(v.feature)continue;
-    if(v.row===1||v.row===2){
-      gardenFrontage(env,v,wall);
-      continue;
-    }
-    const edge=v.edge,end=v.width/2-.08;
-    for(const side of [-1,1]){
-      wall(X+side*1.46,edge,X+side*end,edge,1);
-      const u=X+side*1.58;
-      box('plain',u,ground(u,edge)-.15,edge,.35,1.71,.35,'#e3dfd0');
-      const hx=X+side*(end+1.78)/2;
-      box('hedge',hx,ground(hx,edge)-.07,edge-front*.58,end-1.78,1.34,.8,[.5,.61,.43]);
-    }
-    const q=buf('pave',X,Z),pts=[[X-1.4,Z+front*4],[X+1.4,Z+front*4],[X+1.4,edge+front*.62],[X-1.4,edge+front*.62]];
-    q.quad(...pts.map(([a,b])=>[a,ground(a,b)+.069,b]),[0,1,0],[[0,0],[2,0],[2,4],[0,4]],[.82,.73,.65]);
+    if(v.plan)gardenFrontage(env,v,wall);
+    else for(const g of v.quarters??[v])gardenRowFrontage(env,g,base);
   }
   const q=buf('gardenTile',x,z);
   for(let i=0;i<10;i++)for(let j=0;j<10;j++){

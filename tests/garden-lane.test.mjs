@@ -19,7 +19,7 @@ const box=(m,x,y,z,w,h,d,col,s=0)=>{
   assert.ok([x,y,z,w,h,d,s].every(Number.isFinite)&&w>0&&h>0&&d>0);
   boxes.push({x,z,w:w/2,d:d/2,s});
 };
-G.gardenLane({ground:W.ground,box,buf,walls,tops,rng:W.rng,lin:W.lin,night:[],
+G.gardenLane({ground:W.ground,roadGap:W.roadGap,box,buf,walls,tops,rng:W.rng,lin:W.lin,night:[],
   mats:{gardenLeaf:true},fits:[],cv,tx:v=>v});
 
 // Half widths and half lengths follow the park and ride collision models.
@@ -63,12 +63,20 @@ test('the full garden strip follows the change from six to four homes per row',(
     assert.equal(strip.length,12);
     assert.equal(strip.filter(h=>h.z<(north+south)/2).length,6);
   }
-  // Check the actual overhanging tiled roofs, including the rotated corner home.
-  const {P,nv}=cells.tile,perRoof=nv/tops.length;
-  const roofs=tops.map((_,i)=>footprint(Array.from({length:perRoof},(_,j)=>{
-    const k=(i*perRoof+j)*3;
-    return [P[k],P[k+2]];
-  })));
+  // Each roof type has its own topology. Attribute every actual tile to
+  // exactly one building, independent of emission order or vertex counts.
+  const {P,nv}=cells.tile;
+  const roofs=villas.map(()=>[]);
+  for(let i=0;i<nv;i++){
+    const x=P[i*3],z=P[i*3+2];
+    const near=villas.filter(v=>Math.abs(x-v.x)<v.width/2+.5&&Math.abs(z-v.z)<v.depth/2+.5);
+    assert.equal(near.length,1,[x,z]);
+    roofs[villas.indexOf(near[0])].push([x,z]);
+  }
+  for(const [i,v] of villas.entries()){
+    assert.equal(roofs[i].length,v.quarters?28:v.rowPlan?22:32,v.seed);
+    roofs[i]=footprint(roofs[i]);
+  }
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
 });
 
