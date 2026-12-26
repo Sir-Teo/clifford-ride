@@ -63,6 +63,8 @@ const path=require('node:path');
       const hq=W.tops.filter(t=>t.haiqing);
       if(hq.length!==74||hq.some(t=>t.floors!==6||t.p.length!==20)||!W.mats.haiqingFan.map)
         throw new Error('海晴居 blocks or entrance missing');
+      if(W.tops.filter(t=>t.yihu).length!==7||W.tops.filter(t=>t.atrium).length!==1||
+        W.tops.filter(t=>t.lakeClub).length!==1)throw new Error('Lakeside buildings missing');
       const equ=W.tops.filter(t=>t.equ);
       if(equ.length!==68||equ.filter(t=>t.equ.k==='T').length!==20)throw new Error('E区 and 翠湖居 roofs missing');
       const aqu=W.tops.filter(t=>t.aqu);
@@ -171,6 +173,12 @@ const path=require('node:path');
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
         ['shanBridge',[-1246.8,24.85,165],[-1247,27,141],false],
+        ['shoreHouses',[181,19,919.3],[176,21.5,927],false],
+        ['shoreLane',[502,20,920],[486,21.8,925],false],
+        ['shoreEntrance',[1309,33,200],[1307,35,214],false],
+        ['shoreAtrium',[1301,38,262],[1307,33,238],false],
+        ['shorePool',[1370,62,395],[1360,18,335],false],
+        ['shoreClub',[688,41,853],[651,20,818],false],
         ['equRow',[177,34,217.4],[183,34.7,227],false],
         ['equWings',[284,34,134.5],[291,37,124],false],
         ['equWalk',[301,33,137.9],[300,35,151],false],
@@ -240,7 +248,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);

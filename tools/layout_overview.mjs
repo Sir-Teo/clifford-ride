@@ -5,6 +5,8 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {lakePools,lakeBlocked,lakePlants} from '../lake-courts.js';
+import {lowBlocked,shorePaths} from '../shore-gardens.js';
 import {equPoint} from '../equ-site.js';
 import {equCars,equBlocked} from '../equ-parking.js';
 import {equGardens} from '../equ-gardens.js';
@@ -48,6 +50,8 @@ const beforeCqu=process.argv.includes('--without-cqu');
 const beforeBqu=process.argv.includes('--without-bqu');
 const beforeAqu=process.argv.includes('--without-aqu');
 const beforeEqu=process.argv.includes('--without-equ');
+const beforeShore=process.argv.includes('--without-shore');
+if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore)delete D.shore;
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu)delete D.equ;
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu)delete D.aqu;
 if(beforeHujing||beforeCqu||beforeBqu)delete D.bqu;
@@ -79,6 +83,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
+  if(D.shore&&(lakeBlocked(t)||lowBlocked(t)))continue;
   if((D.equ&&equBlocked(t))||(D.aqu&&aquBlocked(t))||(D.bqu&&bquBlocked(t))||(D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
      (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
@@ -86,6 +91,14 @@ for(const [X,Z,k,s] of D.items){
 }
 const {origin,box,attribution,sport}=D;
 const privatePools=[],walks=[],parking=[];
+// The seven low rises, atrium and curved building are in sceneBuildings.
+// Include their street approaches and both gardens' palms. Flower bowls
+// and hedge plants are smaller than the map's canopy symbols.
+if(D.shore){
+  const paths=shorePaths(D.shore.sites,W.ground,W.roads);
+  for(const w of paths.walks)walks.push([9,2*w.half,[w.point(0),w.point(w.l)]]);
+  for(const t of lakePlants())if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+}
 function parkingPads(bays){
   for(const [X,Z,A] of bays){
     const c=Math.cos(A/100),sn=Math.sin(A/100);
@@ -204,7 +217,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
-  parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
+  lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));

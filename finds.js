@@ -224,6 +224,18 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.shore&&z[0]==='祈福新邨天湖居'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['Tianhu · Horizon','At the north entrance, look between the palms for the curved glass front. The twelve towers rise behind it.'],
+        zh:['天湖居','从北入口的棕榈树之间望过去，可以看见弧形玻璃幕墙。后面是十二栋高楼。']});
+      continue;
+    }
+    if(W.D.shore&&z[0]==='祈福新邨倚湖湾'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['Yihu Bay','Follow the bend on Yihu Road. Across from the lakefront towers, seven low buildings step down the slope. Look up for the open frames over the roof terraces.'],
+        zh:['倚湖湾','沿倚湖路拐弯，临湖高楼对面有七栋依坡而建的洋房。抬头看看天台上的白色花架。']});
+      continue;
+    }
     if(W.D.equ&&z[0]==='祈福新邨E区'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:['E区 · 翠湖居','Follow Cuihu 26th Road between the apartment wings and the lake-side row. Look for the five angled roofs near Haojing West Road.'],

@@ -6,6 +6,10 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/yihu-before.png --tiles 19 427183 227774 11 6 --indexed --without-shore
+python tools/layout_overview.py media/yihu-after.png --tiles 19 427183 227774 11 6 --indexed
+python tools/layout_overview.py media/tianhu-before.png --tiles 19 427199 227767 6 6 --indexed --without-shore
+python tools/layout_overview.py media/tianhu-after.png --tiles 19 427199 227767 6 6 --indexed
 python tools/layout_overview.py media/equ-before.png --tiles 19 427184 227766 7 5 --indexed --without-equ
 python tools/layout_overview.py media/equ-after.png --tiles 19 427184 227766 7 5 --indexed
 python tools/layout_overview.py media/aqu-before.png --tiles 19 427191 227756 8 9 --indexed --without-aqu
@@ -84,6 +88,10 @@ def render(data, tiles, scale=1, zones=True, trees=True):
 
     for polygon in data.get('privatePools', []):
         draw.polygon(path(polygon), '#489cb9')
+    # Two 2.28 m stone promenades follow the waterline in lake-courts.js.
+    for pool in data.get('lakePools', []):
+        draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
+        draw.polygon(path(pool), '#489cb9', '#699d9d')
     for kind, a, b, c, d in data['sport']:
         if kind == 'track':
             r = min(c-a, d-b)/2
@@ -156,6 +164,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-shore', action='store_true', help='Use the earlier 倚湖湾 and 天湖居 layouts')
     parser.add_argument('--without-equ', action='store_true', help='Use the earlier E区 layout')
     parser.add_argument('--without-aqu', action='store_true', help='Use the earlier A区 layout')
     parser.add_argument('--without-bqu', action='store_true', help='Use the earlier B区 layout')
@@ -171,6 +180,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_shore:
+        command.append('--without-shore')
     if args.without_equ:
         command.append('--without-equ')
     if args.without_aqu:

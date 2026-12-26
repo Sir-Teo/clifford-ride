@@ -92,7 +92,11 @@ export function hupanModel(data){
     pools:data.pools.filter(p=>!oldPool(p))};
 }
 
-export const sceneBuildings=data=>data.equ?.buildings??data.aqu?.buildings??data.bqu?.buildings??data.cqu?.buildings??data.hujing?.buildings??data.shan?.buildings??data.yue?.buildings??data.haiqing?.buildings??data.kangyi?.buildings??data.hupan?.buildings??data.buildings;
+export function sceneBuildings(data){
+  const base=data.equ?.buildings??data.aqu?.buildings??data.bqu?.buildings??data.cqu?.buildings??data.hujing?.buildings??data.shan?.buildings??data.yue?.buildings??data.haiqing?.buildings??data.kangyi?.buildings??data.hupan?.buildings??data.buildings;
+  // The shore overlay is valid only on the version it was fitted to.
+  return data.shore?.source===base&&base ? data.shore.buildings : base;
+}
 export const oldHupanPlant=({x,z,k})=>k<=2&&hupanStreet(x,z);
 
 export const hupanStreet=(x,z)=>x>125&&x<223&&z>352&&z<856;

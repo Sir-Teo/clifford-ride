@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {hujingBays,hujingTrees} from './hujing-parking.js';
+import {makeShore} from './shore.js';
 import {makeEqu} from './equ.js';
 import {makeAqu} from './aqu.js';
 import {makeBqu} from './bqu.js';
@@ -710,7 +711,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let equGround=null;
+export let equGround=null,shoreGround=null;
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
@@ -739,6 +740,8 @@ export function makeLandmarks(scene){
     cyl,sign,fits:W.fits,roads:W.roads},W.D.aqu.sites):[];
   equGround=W.D.equ?makeEqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.equ.sites):null;
+  shoreGround=W.D.shore?makeShore({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    cyl,ball,sign,fits:W.fits,roads:W.roads,waterMat:W.waterMat},W.D.shore):null;
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
