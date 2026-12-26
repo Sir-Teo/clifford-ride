@@ -30,6 +30,36 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
+  if(label==='#kornville'){
+    const report=await page.evaluate(async()=>{
+      const {kornvilleDrive,kornvilleSpeed}=await import('./kangyi-site.js');
+      const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
+      const mapped=new Set(mapFootprints(W)),homes=W.tops.filter(t=>t.kangyi&&mapped.has(t.p));
+      const r=W.roads[W.D.kangyi.start+kornvilleDrive],end=W.at(r,r.len-6);
+      const {bike,look,tick}=ride;
+      const state=()=>document.getElementById('journey').dataset.state;
+      const start=bike.z;
+      let time=0,left=0,right=0,speed=0,gap=0;
+      while(time<260&&state()==='riding'){
+        tick(.05);time+=.05;
+        left=Math.max(left,look.x);
+        right=Math.min(right,look.x);
+        gap=Math.max(gap,bike.on.e);
+        speed=Math.max(speed,bike.v);
+      }
+      return {start,end:bike.z,error:Math.hypot(bike.x-end[0],bike.z-end[1]),speed,time,
+        left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,kornvilleSpeed};
+    });
+    console.log(label,report);
+    assert.equal(report.state,'arrived');
+    assert.equal(report.homes,222);
+    assert.ok(report.stopped&&report.error<1.5&&report.end-report.start>330);
+    assert.ok(report.speed<=report.kornvilleSpeed&&report.gap<.4);
+    assert.ok(report.left>.17&&report.right<-.5);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    return;
+  }
   if(label==='#haojing'){
     const report=await page.evaluate(async()=>{
       const {hupanPass,laneX}=await import('./hupan-site.js');
@@ -210,6 +240,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

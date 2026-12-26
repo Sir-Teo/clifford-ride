@@ -1,5 +1,5 @@
-// Local villa coordinates: U runs across the frontage, V points at 豪景西路.
-// The two rows face one another. Heights start at the front door threshold.
+// U runs across each frontage, V points at the street. Heights start at
+// the threshold. The original Hupan plans use the reverse U convention.
 import {wallSeed} from './architecture.js';
 
 const square=[[0,0],[1,0],[1,1],[0,1]];
@@ -7,14 +7,18 @@ const paneUV=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 export function hupanEnv(env,site){
   const {buf,box,lin}=env,{front:f,base,x,z,seed}=site;
   const color=c=>typeof c==='string'?lin(c):c;
-  const point=(u,y,v)=>[x+f*v,base+y,z+f*u];
+  const vx=site.fx??f,vz=site.fz??0,ux=site.fz??0,uz=site.fx===undefined?f:-site.fx;
+  const angle=Math.atan2(vx,vz);
+  const point=(u,y,v)=>[x+vx*v+ux*u,base+y,z+vz*v+uz*u];
   const block=(u,y,v,w,h,d,c,material='plain',yaw=0)=>
-    box(material,...point(u,y,v),d,h,w,color(c),-yaw);
+    site.fx===undefined?box(material,...point(u,y,v),d,h,w,color(c),-yaw):
+      box(material,...point(u,y,v),w,h,d,color(c),angle+yaw);
   function quad(material,points,c,uv=square,id){
     const [a,b,t]=points;
     const U=b[0]-a[0],Y=b[1]-a[1],V=b[2]-a[2];
     const p=t[0]-a[0],q=t[1]-a[1],r=t[2]-a[2];
-    const nx=f*(U*q-Y*p),ny=V*p-U*r,nz=f*(Y*r-V*q);
+    const nv=U*q-Y*p,nu=Y*r-V*q,ny=V*p-U*r;
+    const nx=vx*nv+ux*nu,nz=vz*nv+uz*nu;
     const l=Math.hypot(nx,ny,nz);
     if(l)buf(material,x,z).quad(...points.map(t=>point(...t)),[nx/l,ny/l,nz/l],uv,color(c),id);
   }
@@ -25,7 +29,7 @@ export function hupanEnv(env,site){
     const side=Math.abs(direction)===2,sign=Math.sign(direction);
     const at=(s,t,d)=>side?[u+sign*d,y+t,v+s]:[u+s,y+t,v+sign*d];
     const id=wallSeed(seed,opening++),frame=color(c);
-    const n=side?[0,0,f*sign]:[f*sign,0,0];
+    const n=side?[ux*sign,0,uz*sign]:[vx*sign,0,vz*sign];
     function panel(a,b,y0,y1,d,col,glass=false){
       buf(glass?'dquPane':'metal',x,z).quad(...[at(a,y0,d),at(b,y0,d),at(b,y1,d),at(a,y1,d)]
         .map(p=>point(...p)),n,glass?paneUV:square,col,glass?id:undefined);

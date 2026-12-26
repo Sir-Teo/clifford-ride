@@ -2,6 +2,8 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {makeKangyi} from './kangyi.js';
+import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
 import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
@@ -115,7 +117,10 @@ function gate(){const z=-529,y=ground(-139,z),b=5.1,h=2.3;for(const[x0,x1]of[[-1
   for(let q=-500;q<=850;q+=45){const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])sign([...'祈福倚湖湾'],X+.75,Y+6.6,q+s*.02,s>0?0:PI,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8});box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
 // ---------- the big lawn roundabout and the fountains
 function rounds(){patch(-174.6,51,-102.6,123,10,(g,w)=>{const c=w/2,ring=(R,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,R,0,7);g.fill()};ring(35.8,'#43592c');ring(23.5,'#c9bd72');ring(20,'#6a8a3c');ring(14.4,'#36501f');ring(13.4,'#5d8a35');g.save();g.beginPath();g.arc(c,c,13.4,0,7);g.clip();for(let i=0;i<14;i++){g.fillStyle=i%2?'rgba(255,255,200,.07)':'rgba(0,30,0,.08)';g.fillRect(c-14+i*2,0,2,w)}g.restore();g.globalCompositeOperation='source-atop';speck(g,w,w,16000,.06)},.05);hedge(-138.6,87,24.5,0,2*PI,.9,1);hedge(-138.6,87,33,0,2*PI,.7,.9,'#3d5a24');hedge(-138.6,87,13.9,0,2*PI,.45,.6,'#8a7a2c');
-  fountain(-706,148.3,8.5);fountain(-593.3,511,11);fountain(-247.4,483.8,8.5);fountain(-482.9,849.8,7)}
+  fountain(-706,148.3,8.5);
+  if(W.D.kangyi)pearlFountain({ground,put,at,ball,cyl,water,walls,rng});
+  else fountain(-593.3,511,11);
+  fountain(-247.4,483.8,8.5);fountain(-482.9,849.8,7)}
 // ---------- sports grounds
 const RED='#a8432f';
 function track(x0,z0,x1,z1,worn){const w=x1-x0,d=z1-z0,k=w>110?1:0,raised=x0===259&&z0===-578;const field=patch(x0,z0,x1,z1,8,g=>{const lane=8.4,oval=(i,f)=>{g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,(Math.min(w,d)-2*i)/2);f?(g.fillStyle=f,g.fill()):g.stroke()};oval(0,RED);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=.07;for(let i=0;i<=7;i++)oval(.5+i*1.12);oval(lane+.4,worn?'#7d8648':'#8f3a2a');g.save();g.beginPath();g.roundRect(lane+.4,lane+.4,w-2*lane-.8,d-2*lane-.8,(Math.min(w,d)-2*lane)/2);g.clip();
@@ -684,7 +689,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let hupanPlants=[];
+export let hupanPlants=[],kangyiPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
@@ -692,6 +697,10 @@ export function makeLandmarks(scene){
   makeGarden();
   hupanPlants=W.D.hupan?makeHupan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     roads:W.roads,roadGap,waterMat:W.waterMat},W.D.hupan.sites):[];
+  const globe=new T.SphereGeometry(1,14,9).toNonIndexed();
+  const lamp=(mat,x,y,z,r,c)=>put(mat,globe,at(x,y,z,0,0,0,[r,r,r]),c);
+  kangyiPlants=W.D.kangyi?makeKangyi({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    ball:lamp,roads:W.roads},W.D.kangyi.sites):[];
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

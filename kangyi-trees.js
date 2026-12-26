@@ -1,0 +1,138 @@
+// 康怡雅园. The aerial shows a low red ring around the fountain, mature
+// canopy outside the drive and narrow strips of planting inside the gates.
+import {gardenPoint,oldKangyiPlant} from './kangyi-site.js';
+import {rng} from './world.js';
+import {roadIndex,spatialHash} from './navigation.js';
+
+const leaves=[[1.14,1.36,.96],[1.53,1.61,.78],[.86,1.09,.81],[1.04,1.27,.85],[1.64,1.53,.81]];
+const crimson=[[5.3,.37,.86],[4.7,.33,.61],[5.1,.44,1.07]];
+const pick=(palette,r)=>palette[Math.floor(r()*palette.length)];
+
+export function kangyiTrees(sites,lanes){
+  if(!sites.length)return [];
+  const plants=[],homes=spatialHash(14),trees=spatialHash(8);
+  const X=-593.35,Z=511;
+  // Index only the roads around the plots and the central garden.
+  const xs=sites.map(s=>s.x),zs=sites.map(s=>s.z);
+  const left=Math.min(X-42,...xs)-30,right=Math.max(X+42,...xs)+30;
+  const top=Math.min(Z-42,...zs)-30,bottom=Math.max(Z+42,...zs)+30;
+  const {nearRoad}=roadIndex(lanes.filter(r=>r.p.some(([x,z],i)=>{
+    const [u,v]=r.p[i+1]??[x,z];
+    return Math.min(x,u)<right&&Math.max(x,u)>left&&Math.min(z,v)<bottom&&Math.max(z,v)>top;
+  })));
+  for(const s of sites)homes.put(s.x-25,s.z-25,s.x+25,s.z+25,s);
+  // Bound crowns by the widest horizontal extent of the rotating meshes
+  // in models.js, including the larger leaf cards in the middle LOD.
+  function room(x,z,owner){
+    const road=nearRoad(x,z);
+    const edge=road?road.e-(road.r.s?2.1:0):Infinity;
+    let crown=12,root=edge-.16;
+    for(const s of homes.get(x,z)){
+      const u=(x-s.x)*s.fz-(z-s.z)*s.fx,v=(x-s.x)*s.fx+(z-s.z)*s.fz;
+      const a=s.width/2,b=s.depth/2,dx=Math.abs(u)-a;
+      crown=Math.min(crown,Math.hypot(Math.max(0,dx),Math.max(0,Math.abs(v)-b))-.35);
+      // Other lots exclude the full front path to the lane, even where
+      // the fence has stepped back from a bend or a junction.
+      if(s!==owner)root=Math.min(root,Math.hypot(Math.max(0,dx),
+        Math.max(0,-b-1.8-v,v-s.reach))-.22);
+    }
+    return {root,crown};
+  }
+  function tree(x,z,k,max,owner,space=room(x,z,owner)){
+    const {root,crown}=space;
+    if(root<.56)return false;
+    const spread=k===1?3.11:6.25;
+    let radius=Math.min(crown,max*spread);
+    // The outermost cards can overlap. Keep trunks distinct through
+    // the understory, even where crowns merge above a garden path.
+    for(const t of trees.get(x,z))
+      radius=Math.min(radius,Math.hypot(x-t.x,z-t.z)*1.92-t.r);
+    if(radius<spread*(k===1?.42:.19))return false;
+    trees.put(x-13,z-13,x+13,z+13,{x,z,r:radius});
+    plants.push({x,z,k,s:radius/spread});
+    return true;
+  }
+  function bush(x,z,s,c,owner){
+    const {root,crown}=room(x,z,owner);
+    s=Math.min(root,crown+.15,s);
+    if(s>=.42)plants.push({x,z,k:2,s,c});
+  }
+  const random=rng(59511);
+  // Offset the two rows so that the clipped border has no radial gaps.
+  for(const [radius,count] of [[12.79,98],[13.59,105]]){
+    for(let i=0;i<count;i++){
+      const t=(i+.5)*Math.PI*2/count,r=radius+random()*.065-.0325;
+      bush(X+Math.cos(t)*r,Z+Math.sin(t)*r,.82+random()*.09,pick(crimson,random));
+    }
+  }
+  for(const [radius,count] of [[28,19],[38,25],[48,32],[58,38]]){
+    for(let j=0;j<count;j++){
+      const a=(j+random()*.7)*Math.PI*2/count,r=radius+random()*3-1.5;
+      if(Math.cos(a)>.88)continue; // avenue and the entrance sign
+      const palm=random()<.08;
+      tree(X+Math.cos(a)*r,Z+Math.sin(a)*r,palm?1:0,palm?1.13:1.52+random()*.36);
+    }
+  }
+
+  for(const s of sites){
+    const a=s.width/2,b=s.depth/2,rand=rng(s.seed+637);
+    const bed=s.gate-b,point=(u,v)=>gardenPoint(s,s.mirror*u,v);
+    const shade=pick(leaves,rand),blossom=rand()<.24;
+    // The positive half (before reflection) is opposite the garage.
+    // Shrubs stop at the gate piers. Taller crowns overhang the garden
+    // fence and shade the lane, keeping the trunks inside the fence.
+    if(bed>2.18){
+      const u=2.51+rand()*(a-3.32),v=s.gate-.78-rand()*.49;
+      const k=bed<3.82||rand()<.27?1:0;
+      tree(...point(u,v),k,.65+rand()*.29,s);
+    }
+    const n=Math.min(5,Math.floor(bed/.94));
+    for(let j=0;j<n;j++){
+      const t=(j+.5)/n;
+      const u=a-.91-rand()*.31,v=b+.46+t*(bed-.92);
+      const r=Math.min(u-1.65,a-u-.19,s.gate-v-.21,.68+rand()*.37);
+      bush(...point(u,v),r,j===0&&blossom?pick(crimson,rand):shade,s);
+    }
+    if(bed>3.1){
+      bush(...point(2.36,s.gate-1.03),.67,blossom?pick(crimson,rand):pick(leaves,rand),s);
+    }
+    // A broken border inside the rear wall. Where two rows back onto
+    // a wide shared green strip, use it for the larger shade trees.
+    for(const side of [-1,1]){
+      if(side===1&&s.variant===177)continue;
+      const u=side*(a-.93-rand()*.78);
+      bush(...point(u,-b-.97),.54+rand()*.09,pick(leaves,rand),s);
+    }
+    if(s.row!=='outer'&&s.row!=='inner'&&s.row!=='A'&&rand()<.81){
+      const u=(rand()-.5)*a;
+      tree(...point(u,-b-3.71-rand()*1.64),rand()<.14?1:0,.79+rand()*.13);
+    }
+  }
+  // The triangular green strips are widest on the inside of the
+  // crescent. Prioritise big crowns there before filling smaller gaps
+  // among the rear gardens and on either side of the frontage walls.
+  const openings=[];
+  for(let Z0=top;Z0<bottom;Z0+=3.7)for(let X0=left;X0<right;X0+=3.7){
+    const x=X0+random()*3.7,z=Z0+random()*3.7;
+    if(!oldKangyiPlant({x,z,k:0})||Math.hypot(x-X,z-Z)<24)continue;
+    if(x>X&&Math.abs(z-Z)<20)continue; // parked cars beside the avenue
+    const space=room(x,z);
+    if(space.root<.73||space.crown<1.6)continue;
+    const size=Math.min(space.crown/6.25,1.18+random()*.53);
+    openings.push({x,z,size,space});
+  }
+  openings.sort((a,b)=>b.size-a.size);
+  for(const {x,z,size,space} of openings){
+    if(plants.length>=3200)break;
+    tree(x,z,0,size,null,space);
+  }
+  // A narrow strip between neighbouring gable ends may miss every
+  // sample above. Plant one small tree if both façades stay clear.
+  for(const s of sites){
+    if(plants.length>=3200)break;
+    const side=s.width/2+1.58;
+    const [x,z]=gardenPoint(s,s.fz>=0?side:-side,(random()-.5)*s.depth*.55);
+    tree(x,z,0,.39);
+  }
+  return plants;
+}

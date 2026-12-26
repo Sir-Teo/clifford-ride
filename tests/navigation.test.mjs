@@ -39,7 +39,9 @@ test('only six shared garden junctions move in the final road network',()=>{
   ]);
   const uses=new Map();
   for(const [i,r] of W.roads.entries()){
-    const raw=W.pts(junctions.get(i)?.[1]??data.roads[i][5]);
+    // Kornville's internal drives follow the original export in the scene.
+    const record=i<data.roads.length?data.roads[i]:W.D.roads[i];
+    const raw=W.pts(junctions.get(i)?.[1]??record[5]);
     const expected=raw.map(p=>{
       const key=p.join(',');
       if(!moved.has(key))return p;

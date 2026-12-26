@@ -2,6 +2,8 @@
 // station exclusions, courtyard transforms and vegetation clearances.
 import {hupanPools,fitHupan,oldHupanPlant,sceneBuildings} from '../hupan-site.js';
 import {hupanTrees} from '../hupan-trees.js';
+import {oldKangyiPlant} from '../kangyi-site.js';
+import {kangyiTrees} from '../kangyi-trees.js';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {villas, gardenTrees, gardenBlocked, replacedGardenBuilding} from '../garden-lane.js';
@@ -11,8 +13,13 @@ import {dquSiteIndex} from '../dqu-site.js';
 import {luyiSiteIndex} from '../luyi-site.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
-W.prepRoads();
 const {D,pts,metroSite}=W;
+// Compare just this estate revision while retaining earlier overlays.
+if(process.argv.includes('--without-kangyi')){
+  D.roads=D.roads.slice(0,D.kangyi.start);
+  delete D.kangyi;
+}
+W.prepRoads();
 const homes=dquSiteIndex(D,W),rows=luyiSiteIndex(D,W);
 const buildings=[],pairs=cuiyiIndex(D.buildings,W.roads);
 for(const b of sceneBuildings(D)){
@@ -28,11 +35,15 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k};
-  if((D.hupan&&oldHupanPlant(t))||gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
+  if((D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
+     gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
 const {origin,box,attribution,sport}=D;
 const privatePools=[],walks=[];
+if(D.kangyi){
+  for(const t of kangyiTrees(D.kangyi.sites,W.roads))if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+}
 if(D.hupan){
   const sites=Array.from(D.hupan.sites,s=>fitHupan(s,W.ground));
   for(const t of hupanTrees(sites))if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
@@ -45,6 +56,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));

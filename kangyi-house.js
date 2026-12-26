@@ -1,0 +1,169 @@
+// 康怡雅园. See docs/kangyi-villas-evidence.md for the three house types.
+// Each roof covers a distinct part of the upper floor. The rear rectangle
+// runs the width of the lot. The short front return can sit inboard.
+export function kangyiPlan({width:w,depth:d,variant,mirror:m,index,row}){
+  const rear=Math.min(w-.22,d*(variant===177?.64:variant===234?.60:.57));
+  const wing=w*(variant===177?.45:variant===234?.50:.48);
+  const inset=variant!==260&&row!=='outer'&&row!=='inner'&&index%3===1?.16*w:0;
+  return [{u:0,v:(rear-d)/2,w,d:rear},
+    {u:m*((w-wing)/2-inset),v:(rear-.26)/2,w:wing,d:d-rear-.26}];
+}
+export const kangyiDoor=()=>0;
+
+export function kangyiHouse({block,quad,windowBay,lin},site){
+  const {width:w,depth:d,foundation,mirror:m,index:i,seed}=site;
+  const [rear,wing]=kangyiPlan(site);
+  const a=w/2,b=d/2,join=rear.d-b,outer=b-.26;
+  const wingL=m*wing.u-wing.w/2,wingR=wingL+wing.w;
+  const stone=lin(['#c6b29d','#b6a693','#d5caba','#bda896'][seed&3]);
+  const wall=lin(['#eeede8','#f5f4ef','#ebe9e1','#faf7f0'][i%4]);
+  const trim=lin('#fdfbf3'),sill=lin('#d3ccbe'),shade=lin('#948573');
+  const frame=i%6===3?'#5e635f':'#283435',iron=lin('#333538'),light=lin('#fff2cb');
+  const oak=lin(i%3===1?'#815037':'#643d2c'),reveal=lin('#342d27');
+  const box=(u,y,v,W,h,D,c,mat)=>block(m*u,y,v,W,h,D,c,mat);
+  const glass=(u,y,v,W,h,n,dir=1)=>windowBay(m*u,y,v,W,h,n,frame,Math.abs(dir)===2?dir*m:dir);
+  function face(points,c,mat='white',uv){
+    const p=points.map(([u,y,v])=>[m*u,y,v]);
+    if(m<0){p.reverse();uv?.reverse()}
+    quad(mat,p,c,uv);
+  }
+  function panel(u,y,v,W,h,c,mat='white'){
+    const l=u-W/2,r=u+W/2;
+    face([[l,y,v],[r,y,v],[r,y+h,v],[l,y+h,v]],c,mat);
+  }
+
+  // The garage roof forms the lower terrace. Another setback on the
+  // storey above creates the larger terrace beside the front bedroom.
+  const step=-.166*w,bal=b-1.87;
+  box(0,foundation,0,w,3.15-foundation,d,stone);
+  box(0,foundation,0,w+.095,.115-foundation,d+.095,shade);
+  box(0,3.15,rear.v,w,6.3,rear.d,wall);
+  box((a+step)/2,3.15,wing.v,a-step,3.15,wing.d,wall);
+  box((step-a)/2,3.15,(bal+join)/2,a+step,3.15,bal-join,wall);
+  box(m*wing.u,6.30,wing.v,wing.w,3.15,wing.d,wall);
+  box(0,2.9,0,w+.16,.09,d+.16,shade);
+  box(0,2.99,0,w+.28,.16,d+.28,sill);
+  box(0,6.08,-.13,w+.11,.077,d-.15,sill);
+  box(0,6.157,-.13,w+.18,.143,d-.08,trim);
+  // Project the upper deck over the front of the lower terrace.
+  box((step-a)/2,6.288,(outer+bal)/2,a+step,.022,outer-bal,sill);
+  glass(.317*w,.61,b,.285*w,1.86,3);
+  glass(-.317*w,3.21,bal,.25*w,2.43,3);
+  glass((step+a)/2,3.81,outer,(a-step)-.95,1.84,5);
+  box((step+a)/2,3.22,outer+.052,.124,2.84,.135,trim);
+  glass(m*wing.u,6.99,outer,wing.w-.76,1.77,3);
+  glass(wingL,6.36,wing.v-.12,Math.min(2.17,wing.d-.81),2.4,3,-2);
+  const exposed=wingL+a;
+  glass((wingL-a)/2,6.94,join,Math.min(2.58,exposed-.82),1.83,3);
+  if(a-wingR>.6)glass(wingR,7.18,wing.v,1.21,1.45,2,2);
+  for(const x of [m*wing.u-wing.w/2+.125,m*wing.u+wing.w/2-.125])
+    box(x,6.31,outer+.036,.215,2.98,.108,trim);
+
+  // The dark cross-braces are thin ribbons. A short metal cap rail
+  // gives each row a continuous silhouette from the street and above.
+  function guard(u,v,U,V,y){
+    const du=U-u,dv=V-v,len=Math.hypot(du,dv),n=Math.max(1,Math.round(len/1.03));
+    const pt=(t,h)=>[u+du*t,y+h,v+dv*t];
+    function ribbon(t,s,h,H,r){
+      face([pt(t,h-r),pt(s,H-r),pt(s,H+r),pt(t,h+r)],iron,'metal');
+    }
+    box((u+U)/2,y+.924,(v+V)/2,Math.abs(du)+.045,.066,Math.abs(dv)+.045,iron,'metal');
+    ribbon(0,1,.091,.091,.019);
+    for(let j=0;j<=n;j++){
+      const t=j/n,p=.018/len;
+      face([pt(t-p,.06),pt(t+p,.06),pt(t+p,.96),pt(t-p,.96)],iron,'metal');
+      if(j===n)break;
+      ribbon(t,t+1/n,.096,.94,.022);
+      ribbon(t,t+1/n,.94,.096,.022);
+      const f=t+.5/n,r=.071/len;
+      face([pt(f-r,.518),pt(f,.425),pt(f+r,.518),pt(f,.611)],iron,'metal');
+    }
+  }
+  function terrace(left,right,front,back,y){
+    for(const x of [left,right]){
+      box(x,y,front,.211,1.05,.211,wall);
+      box(x,y+1.05,front,.27,.08,.27,trim);
+    }
+    guard(left,front,right,front,y);
+    guard(left,back,left,front,y);
+    guard(right,front,right,back,y);
+  }
+  terrace(-a+.13,step-.11,b-.09,bal,3.15);
+  terrace(-a+.13,wingL-.1,outer-.08,join,6.31);
+  if(a-wingR>.6)terrace(wingR+.105,a-.13,outer-.08,join,6.31);
+
+  // Ashlar porch with a shallow arch, tiled hip, paired lights and
+  // recessed timber doors. Preserve clear passage through the piers.
+  box(0,.015,b+.039,1.82,2.55,.078,reveal);
+  for(const s of [-1,1]){
+    const p=s*1.025;
+    box(p,0,b+.325,.27,2.78,.65,stone);
+    // The stair is narrower than the porch. Return both bases down to
+    // the foundation even where the first tread is high over the lawn.
+    box(p,foundation,b+.33,.335,.25-foundation,.71,sill);
+    box(p,2.55,b+.34,.34,.13,.72,sill);
+    for(let j=1;j<9;j++)panel(p,.25+j*.249,b+.655,.267,.012,shade);
+    box(p,1.84,b+.737,.14,.33,.158,iron,'metal');
+    panel(p,1.894,b+.82,.101,.221,light);
+    box(p,2.153,b+.742,.202,.062,.202,iron,'metal');
+    panel(s*.401,.096,b+.092,.781,2.235,oak);
+    for(const y of [.235,1.244]){
+      panel(s*.401,y,b+.102,.57,.878,reveal);
+      panel(s*.401,y+.037,b+.113,.509,.802,oak);
+    }
+    box(s*.093,.921,b+.16,.04,.397,.087,'#d0a364','metal');
+  }
+  const arch=t=>[.89*t,2.30+.25*(1-t*t),b+.64];
+  for(let j=0;j<8;j++){
+    const l=arch(j/4-1),r=arch((j+1)/4-1);
+    face([l,r,[r[0],2.804,r[2]],[l[0],2.804,l[2]]],stone);
+    face([[l[0],l[1],b+.082],[r[0],r[1],b+.082],r,l],shade);
+    face([l,r,[r[0],r[1]+.07,b+.65],[l[0],l[1]+.07,b+.65]],sill);
+  }
+  box(0,2.77,b+.353,2.54,.134,.786,sill);
+  const ridge=[-.716,3.258,b],other=[.716,3.258,b];
+  const eave=[-1.307,2.904,b+.8],end=[1.307,2.904,b+.8];
+  face([ridge,eave,end,other],trim,'tile',[[.3,.68],[0,0],[1.68,0],[1.38,.68]]);
+  for(const s of [-1,1]){
+    const rim=s<0?eave:end,high=s<0?ridge:other,edge=[rim[0],rim[1],b];
+    const mid=[rim[0],rim[1],b+.4];
+    face(s<0?[mid,rim,high,edge]:[mid,edge,high,rim],trim,'tile',
+      s<0?[[.29,0],[.58,0],[0,.61],[0,0]]:[[.29,0],[0,0],[0,.61],[.58,0]]);
+  }
+  // Garage floors follow the drive independently of the porch. Take
+  // the frame past the projecting stone plinth and keep a human-scale
+  // head on the steepest plots rather than stretching the door indefinitely.
+  const ga=-w*.317,gw=w*.305,{garageY=0}=site;
+  const height=Math.min(2.60-garageY,2.92),head=garageY+height;
+  box(ga,garageY-.04,b+.024,gw+.10,height+.04,.076,reveal);
+  box(ga,head,b+.061,gw+.258,.153,.152,sill);
+  if(i%5===2)glass(ga,garageY+.055,b+.062,gw,height-.11,4);
+  else{
+    const door=i%4===1?iron:sill,n=Math.round((height-.08)/.31),stepH=(height-.08)/n;
+    for(let j=0;j<n;j++)panel(ga,garageY+.04+j*stepH,b+.073,gw,stepH-.014,door);
+    panel(ga,garageY+.12+3*stepH,b+.085,.312,.045,reveal,'metal');
+  }
+  // A narrow divided fanlight fills the taller masonry band.
+  if(head<2.04){
+    const y=(head+2.93)/2;
+    panel(ga,y-.147,b+.022,gw,.294,iron,'metal');
+    for(let j=-1;j<=1;j++)panel(ga+j*gw/3,y-.115,b+.031,gw/3-.054,.23,'#465857','metal');
+  }
+  // Garden elevations and service flanks. Keep the tall side walls
+  // largely unbroken apart from stair lights, pipes and AC brackets.
+  for(let j=0;j<3;j++){
+    const y=3.15*j;
+    glass(.218*w,y+(j?.72:.066),-b,.35*w,j?1.75:2.43,4,-1);
+    glass(-.242*w,y+.76,-b,.237*w,1.69,3,-1);
+    glass(-a,y+.73,-d*.267,.73,1.74,1,-2);
+    glass(a,y+1.22,-d*.065,.532,.583,1,2);
+    const v=-d*.345;
+    box(a+.172,y+1.579,v,.344,.083,.835,sill);
+    box(a+.176,y+1.662,v,.27,.523,.727,trim);
+    for(let k=0;k<5;k++){
+      const h=y+1.74+k*.079;
+      face([[a+.313,h,v+.28],[a+.313,h,v-.28],[a+.313,h+.034,v-.28],[a+.313,h+.034,v+.28]],shade);
+    }
+  }
+  for(const s of [-1,1])box(s*(a-.137),.08,-b-.125,.081,9.25,.081,sill);
+}

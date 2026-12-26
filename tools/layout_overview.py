@@ -2,6 +2,9 @@
 
 python tools/layout_overview.py overview.png
 python tools/layout_overview.py detail.png --tiles 17 106795 56938 3 4
+python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769 7 8 --indexed --without-kangyi
+python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
+python tools/layout_overview.py media/estate-after.png --scale 2 --indexed
 
 The five numbers are zoom, west column, north row, width and height in tiles.
 Only local game data is read. Pixel (0,0) is the north-west tile corner.
@@ -82,6 +85,13 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     # Concentric plantings in the main roundabout (landmarks.js).
     for radius, colour in [(35.8, '#537141'), (23.5, '#c9bd72'), (20, '#658443'), (14.4, '#405829')]:
         draw.ellipse(rect(-138.6-radius, 87-radius, -138.6+radius, 87+radius), colour)
+    # The fountain was already here. The new garden adds a ring of shrubs.
+    x, z = -593.35, 511
+    if data.get('kangyi'):
+        draw.ellipse(rect(x-14.35, z-14.35, x+14.35, z+14.35), '#985249')
+        draw.ellipse(rect(x-12, z-12, x+12, z+12), '#7da568')
+    for radius, colour in [(11.32, '#e2d9c5'), (10.9, '#489cb9'), (4.62, '#e2d9c5')]:
+        draw.ellipse(rect(x-radius, z-radius, x+radius, z+radius), colour)
     if trees:
         for x, z, size, palm in data['trees']:
             px, py = point(x, z)
@@ -107,12 +117,19 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-kangyi', action='store_true', help='Use the earlier 康怡雅园 layout')
+    parser.add_argument('--indexed', action='store_true', help='Export the compact 128-colour web version')
     args = parser.parse_args()
     if args.tiles[3] < 1 or args.tiles[4] < 1 or args.tiles[0] < 0:
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
-    data = json.loads(subprocess.check_output(['node', helper]))
+    command = ['node', helper]
+    if args.without_kangyi:
+        command.append('--without-kangyi')
+    data = json.loads(subprocess.check_output(command))
     plan = render(data, args.tiles, args.scale, not args.no_zones, not args.no_trees)
+    if args.indexed:
+        plan = plan.quantize(128, dither=Image.Dither.NONE)
     meta = PngImagePlugin.PngInfo()
     meta.add_text('Copyright', data['attribution'])
     meta.add_text('XYZ', ' '.join(map(str, args.tiles)))

@@ -1,0 +1,48 @@
+# 康怡雅园 · detached villas
+
+The [entrance photograph](https://img7.jiwu.com/xiaoqupic/20/0183/183527_m.jpg) reads 康怡雅园 and KORNVILLE. These houses occupy a triangular site around a circular garden. The [康怡居 walk-ups](kangyi-evidence.md) stand across the avenue.
+
+## Matching the roofs
+
+[Andy’s aerial](https://www.bilibili.com/video/BV1wt4y1s7S8/) was published on 24 May 2022. These are approximate times from public storyboard samples. Full playback was unavailable and the capture date is unknown.
+
+| Time | What the samples show |
+| --- | --- |
+| [00:45–00:55](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=45) | Straight rows with pale end walls, orange hipped roofs and bright eaves. A smaller roof projects from the long rectangle to form an L or a T. The return changes sides. |
+| [01:20](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=80) | The curved houses turn individually around the circular garden. |
+| [01:45](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=105) and [02:20](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=140) | The creator annotates examples of the 177, 234 and 260 m² types. These figures describe total floor areas. The annotations cannot assign every individual outline. |
+| [02:45–03:00](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=165) | The long diagonal perimeter row meets the avenue. At 03:00 the label 康怡居 identifies the apartment rows beyond it. |
+
+The [Fang gallery](https://www.fang.com/xiaoqu/gz-2811625602/) adds an [oblique view along the perimeter](https://img3.soufunimg.com/viewimage/agents/2013_11/22/M09/08/FF/wKgFr1KPTU2IeOGDAAPN2uMpBv0AAODtgFfRJEAA83y524/1400x1050.jpg?t=1) dated 22 November 2013 in its file path. Several consecutive L-shaped roofs have their short wing facing the lane. The [flank view](https://imgs.soufunimg.com/viewimage/house/2012_04/26/gz/1335424844889_000/1400x1050.jpg?t=1) dated 26 April 2012 shows red tile hips with narrow, stepped white eaves, small square service windows and exposed AC shelves. File dates may reflect uploads.
+
+## Street details
+
+The [Jiwu gallery](https://gz.jiwu.com/loupan/84280.html) supplies a [corner view](https://img7.jiwu.com/xiaoqupic/20/0183/183524_m.jpg), a [doorway](https://img7.jiwu.com/xiaoqupic/20/0183/183525_m.jpg) and a [lane view](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg). The first two images have server modification dates of 20 June 2018. The corner and lane views also appear in Fang under 5 September 2013. Repeated photographs count as one observation.
+
+- Three visible levels. The tan stone porch has a shallow arch, a small orange tile hip, paired dark lanterns and timber doors. One adjoining opening has a roller door.
+- Pale upper walls step back into terraces. A broad dark-framed window faces the street in the uppermost projecting room. The open railings use black crosses with small central diamonds. Some terraces have additional shade covers.
+- White square piers with globe lights, dark gates, clipped hedges and small trees line a narrow, mostly unmarked paved street.
+
+[Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599351.html) lists all three sizes and shows [a three-level 177 m² plan](https://image1.ljcdn.com/x-se/hdic-frame/standard_f38c7e0e-010f-462c-a1e5-b274bdf3aaef.png.533x400.jpg) with a wraparound garden. Its lead exterior photo shows apartments, so it was excluded. Lianjia reports 222 buildings and 222 homes. Fang reports 161 buildings and 393 homes. The counts remain unresolved. The [model](../kangyi-house.js) estimates storey height, roof proportions, handedness, openings and exact terrace positions from representative views.
+
+## Reconstructing the layout
+
+[Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) or [follow the outer bend](https://teozeng.dev/clifford-ride/#kornville). The model uses 222 homes. That total agrees with the count of visible roof groups and the Lianjia figure. It does not settle the discrepancy between listings.
+
+We compared the [Esri World Imagery view around the fountain](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227772/427174) with the oblique views above. The [site plan](../kangyi-site.js) uses the circular garden as a local anchor. Roof centres and slopes were read on a north-up grid from tile 427170, 227770 at level 19, with about 0.275 metres per pixel. The model allows small shifts for clearance, especially where the southern boundary narrows. Tree cover, perspective, unknown image dates and the width of the roof overhang limit the accuracy of ground positions.
+
+| Location | Homes in the model |
+| --- | ---: |
+| Three northern rows, including 29 by 绿怡南路 | 29 + 25 + 24 |
+| Ten shorter rows around the park | 20 + 14 + 6 + 5 + 9 + 13 + 10 + 9 + 6 + 4 |
+| Outer curve along the wooded edge | 40 |
+| Inner curve west of the fountain | 8 |
+| **Total** | **222** |
+
+The original [export](footprint-sources.md) keeps its 169 generated records, indices 5519–5687. The runtime replaces their footprints, retaining the original junctions at the fountain. The game uses 14 inferred lane sections totalling about 2.31 km. These reflect canopy gaps, visible paving and driveway orientations. The game does not establish public right of way or individual street addresses. The numbered rows and group names in the code are for layout checks.
+
+Roof collectors, individual gate designs, planted borders and the garage thresholds on the slope are illustrative. The game checks for overlapping houses, access to both sides of the fountain loop, door clearance and garden plants intruding into the lanes. The [map generator](../tools/layout_overview.py) rebuilds the two plans from game geometry. No source imagery is embedded in the maps.
+
+## Fountain
+
+The [ground-level photograph](https://imgs.soufunimg.com/viewimage/house/2012_04/26/gz/1335424848981_000/1400x1050.jpg?t=1) shows open shell sculptures with pale pearls on a rocky plinth, inside three concentric basins. The [01:20 aerial](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=80) shows the planting border and the three lobes of the central group. The game estimates the shell curvature, size, water levels and materials.

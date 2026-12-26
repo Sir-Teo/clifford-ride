@@ -60,6 +60,9 @@ const path=require('node:path');
       const garden=W.tops.filter(t=>t.gardenVilla);
       if(garden.length!==136||garden.filter(t=>t.name==='绿怡花园18街2号').length!==1)
         throw new Error('Villa rows or address missing');
+      const ky=W.tops.filter(t=>t.kangyi);
+      if(ky.length!==222||ky.some(t=>t.floors!==3||!(t.top-t.lo>10.8)))
+        throw new Error('康怡雅园 roofs missing');
       const hupan=W.tops.filter(t=>t.hupan);
       if(hupan.length!==78||hupan.filter(t=>t.hupan.pool).length!==46)
         throw new Error('Hupan villa count or pools missing');
@@ -140,6 +143,11 @@ const path=require('node:path');
         ['cuiyi',[109,47,-445],[46,29,-505],false],
         ['luyi',[42,34,-44],[42,31,-70],false],
         ['garden',[204.75,28.99,-508.84],[217,23.2,-523.3],false],
+        ['kyPark',[-588,97,593],[-669,21,499],false],
+        ['kyPearls',[-578,14.05,510],[-593.35,14.45,511],false],
+        ['kyNorth',[-646,15,425],[-641,16,413],false],
+        ['kyNight',[-607,14,425],[-613,13,439],true],
+        ['kyLane',[-608,13,478],[-583,15,458],false],
         ['hupanWest',[116,36,502],[148,26,486],false],
         ['hupanEast',[221,38,562],[184,28,543],false],
         ['gardenHouse',[214.6,26.41,-526.13],[209,26.28,-503],false],
@@ -169,7 +177,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78); // metro, hospital, paired entrances, Lüyi, Huoli and Hupan
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan and Kangyi
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);
