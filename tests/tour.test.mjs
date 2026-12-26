@@ -105,7 +105,8 @@ test('directions follow the rider through the roundabout, takeover and continuat
   guide.begin('school');
   assert.equal(guide.update({x:237,z:-156},.05),'arrived');
   assert.equal($('bLake').textContent,'继续前往祈福湖');
-  assert(guide.atSchool);
+  guide.update({x:237,z:-156},30);
+  assert(guide.atSchool && !$('bLake').hidden);
   guide.update({x:238,z:-140},.05);
   assert(!guide.atSchool && $('bLake').hidden);
   guide.begin('school');

@@ -91,6 +91,9 @@ async function test() {
         for(const id of [8,120,569,11,192])assert(school.roads.includes(id));
         for(const cue of ['First exit','Right on Xueyuan Rd','School on left'])assert(school.cues.includes(cue));
         assert(Math.hypot(school.x-237,school.z+156)<3);
+        await step(220);
+        assert.equal(await state(),'arrived');
+        assert.equal(await page.locator('#bLake').textContent(),'Continue to lake');
         await page.locator('#bLake').tap();
         assert.equal(await state(),'riding');
         assert.equal(await page.locator('#bTime').textContent(),'Sunset');

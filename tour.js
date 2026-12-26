@@ -126,6 +126,8 @@ export function lakeTour(roads, $, lang) {
         // Once the rider moves away, an onward ride would have the wrong origin.
         const [x,z]=route.course.at(-1);
         if(Math.hypot(bike.x-x,bike.z-z)>10)return stop();
+        // Keep the onward choice available while the rider is parked at school.
+        if(route===school && lake)return;
         arrived-=dt;
         if(arrived<=0)stop();
         return;
