@@ -80,3 +80,13 @@ The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 59.26° ver
 Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs the 九街 clip route, checks both ways of starting the 十八街 ride and verifies the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
 
 After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).
+
+## How the trees change on the ride
+
+From the [school junction](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP), the street trees fork below a mass of overlapping leaves. The balcony photograph shows the open trunks between the hedges and the lower branches. The [municipal street tree guide](https://lyylj.gz.gov.cn/attachment/7/7361/7361382/3034203.pdf#page=19) gives examples of spreading trees in Guangzhou. The species and pruning of individual trees here remain unknown.
+
+Each [broadleaf model](../street-trees.js) carries a continuous tapered trunk through the largest branch. Other branches leave it at different heights. Variations of the two common forms follow the planting position. Close up, groups of folded leaves grow from the tips of twigs. The intermediate model keeps the same shoot centres. At long distances a pair of upright profiles and a top view represent each family. Individual branches can still change at this transition.
+
+The [aerial flight](bilibili-references.md) and [overhead imagery](qianse.md) show heavier shade on the western strip and clearer patches on the southern cross streets. The six values per row in [the planting plan](../garden-lane.js) estimate crown cover above each frontage. The trees at the twelve 十八街 homes use their own positions. The city map and the photographs do not identify each individual trunk.
+
+Run `node --test tests/{street-trees,distance-canopy,school-canopy,qianse,garden-lane}.test.mjs` to check branch connections, the planting around the two streets, the plaza and the balcony sightlines.

@@ -21,6 +21,18 @@ The [site model](../cqu-site.js) follows the street axes, adjusting for the wide
 
 The [school visible in Andy’s 绿怡花园 preview](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=190) helps place these streets across the campus from the villas. Its public storyboard lacks the detail to distinguish individual C区 façades.
 
+## The roofs beyond the school courts
+
+[Look across the field](https://teozeng.dev/clifford-ride/#schoolfield) in a 4∶3 window. The low terraces beyond the courts on the left are C区. Counting south from the first all-tiled strip, strips 2–5 have flat roofs in the west and middle, then a long red roof and a short detached section in the east.
+
+Compare Esri World Imagery Wayback releases [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227758/427189), [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427189) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227758/427189) at zoom 19, columns 427188–427191 and rows 227757–227759. The ends of each roof, gaps between groups and pale dividing walls give more stable bearings across releases than the tree crowns. Colours and some additions vary between releases.
+
+The [roof notes](../cqu-roofs.js) record the two sides of each stair in west-to-east order on both faces of the strip. Of 152 flat-roof halves, 84 appear exposed and 33 have light, blue-grey or buff patches consistent with covers. The remaining 35 keep their previous estimates. Five more patches interrupt the clay tiles in the east. Cover materials, the exact edges of repairs and any walls beneath them are estimates.
+
+For example, the light patch in the south row of [strip 5](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227759/427190) lies about two fifths of the way across the eastern group from the west. In strips 2 and 4 the brightest patches along the south row are closer to three quarters of the way across. These fractions include the detached end section.
+
+Strip 2 has three particularly clear square hatches close to the street along each western and central frontage. The model estimates five stairs along each. Only the centre hatches line up confidently enough to move toward the street. The four outer positions per frontage, entrance spacing and building outlines are unchanged. The red caps in the 二十二街 photograph belong to the southern rows.
+
 ## What remains uncertain
 
 [Fang](https://www.fang.com/xiaoqu/gz-2811513356/), [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599362.html) and [Kfang](https://m.kfang.com/gzbk/3860.html) report 901, 688 and 1,025 buildings respectively. None establishes a unique mapping from buildings to shared stairs. Listings include [three](https://zu.fang.com/gz/chuzu/8_1020121246_1.htm) and [four](https://zu.fang.com/gz/chuzu/8_1019395531_1.htm) floors. The reconstruction uses three full storeys plus varying roof additions, following the two identified street photographs.

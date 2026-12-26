@@ -344,8 +344,8 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   // The tips overlap the bonnet from upstairs, leaving the lamp below
   // and the rear quarter of the car visible between the branches.
   for(const [i,[u,d,h]] of [
-    [-2.12,-.39,2.48],[-2.17,-.52,2.63],[-2.26,-.38,2.37],
-    [-2.25,-.8,2.79],[-2.37,-.55,2.47],[-2.63,-.73,2.35],
+    [-2.12,-.39,2.71],[-2.17,-.52,2.63],[-2.26,-.38,2.37],
+    [-2.25,-.8,2.79],[-2.37,-.55,2.72],[-2.63,-.73,2.35],
     [-2.87,-.47,2.43],[-3.23,-.82,2.5],[-3.64,-1.15,2.48]
   ].entries()){
     const end=large.clone().add(V(u+3.19,h,d+.86));
@@ -357,6 +357,104 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       const b=offset(a,1.81*i+2.4*k,.14+.21*r(),.04+.16*r());
       if(b.z>-.13||b.x> -2.08)continue;
       spray(a,b,olive,.53,.99+.71*r(),14);
+    }
+  }
+
+  // Slender outer branches cross the edge of the denser crown. Their
+  // lowest shoots bend down over the rim, keeping the globe in the clear.
+  // Distances are relative to the bed, independent of the camera.
+  const tips=[];
+  for(const [i,[u,d,h]] of [
+    [-2.09,-.17,2.19],[-2.13,-.31,2.33],[-2.08,-.24,2.55],
+    [-2.43,-.19,2.72],[-2.71,-.34,2.49],[-3.12,-.35,2.41],
+    [-3.47,-.39,2.26],[-3.89,-.82,2.53],[-4.07,-1.15,2.4],
+    [-3.54,-1.91,2.6],[-3.01,-1.63,2.77]
+  ].entries()){
+    const end=V(u,large.y+h,d);
+    tips.push(end);
+    let previous=union;
+    const arch=.17+.14*r();
+    for(let j=1;j<=4;j++){
+      const t=j/4;
+      const point=union.clone().lerp(end,t);
+      point.y+=arch*4*t*(1-t);
+      if(j<4)point.x-=.075*r();
+      branch(previous,point,.011-.002*j,.009-.002*j,bark,4);
+      if(j>=2)for(const hand of [-1,1]){
+        const turn=2.4*i+1.4*j+hand*1.09;
+        const side=offset(point,turn,.13+.116*r(),r()*.21-.038);
+        if(!fits(side))continue;
+        spray(point,side,olive,.49,1.08+.38*r(),9);
+        const tip=offset(side,turn+.98*hand,.07+.11*r(),r()*.13-.031);
+        if(fits(tip))spray(side,tip,olive,.39,1.12+.58*r(),7);
+      }
+      previous=point;
+    }
+  }
+  // Short new leaves curl back towards the bed at otherwise bare tips.
+  for(const end of tips){
+    const angle=Math.atan2(union.z-end.z,union.x-end.x);
+    for(let j=0;j<6;j++){
+      const len=.042+.034*r();
+      blade(end,angle+(j-2.5)*.51,len,len*(r()-.28),len*.13,
+        len*.21,olive[j%3+1],1.21+.32*r());
+    }
+  }
+
+  // The front standard has long, low branches over the planter. A second
+  // series of shoots climbs the back of the bed above the denser hedge.
+  // Each end is a point in the courtyard, with height measured from soil.
+  const twigs=[],high=small.clone().add(V(.02,1.39,-1.06));
+  branch(small,high,.027,.016,wood,7);
+  const fresh=['#395227','#577932','#859c41','#b6bd5e'].map(t=>lin(t));
+  for(const [i,[u,d,h]] of [
+    [-2.21,-.39,1.65],[-2.27,-.34,1.45],[-2.24,-.83,1.84],
+    [-2.24,-.52,1.97],[-2.21,-.54,2.22],[-2.12,-.51,2.21],
+    [-2.54,-.29,2.57],[-2.68,-.93,2.47],[-2.49,-1.41,2.67],
+    [-2.87,-.93,2.63],[-3.18,-.67,2.40],[-3.42,-1.22,2.67],
+    [-3.27,-1.53,2.71],[-3.86,-1.31,2.55],[-3.78,-1.89,2.74],
+    [-4.13,-2.23,2.92],[-4.15,-2.85,3.17],[-4.27,-3.14,3.39],
+    [-4.04,-3.49,3.12],[-3.68,-3.77,3.1],[-4.12,-4.21,3.02],
+    [-3.69,-4.75,2.98],[-3.17,-3.27,3.08],[-3.38,-3.04,3.2]
+  ].entries()){
+    const back=d< -1.85;
+    const base=back?small.clone().lerp(high,.64+.36*Math.sin(i*1.71)**2):
+      large.clone().lerp(union,.63+.37*Math.cos(i*1.88)**2);
+    const end=V(u,(back?small:large).y+h,d);
+    twigs.push(end);
+    const bow=.13+r()*.24;
+    const azimuth=Math.atan2(end.z-base.z,end.x-base.x);
+    let last=base;
+    for(let j=1;j<=6;j++){
+      const t=j/6;
+      const node=base.clone().lerp(end,t);
+      node.y+=4*bow*t*(1-t);
+      if(j<6){
+        node.x-=r()*.083;
+        node.z+=.21*Math.sin(i*2.9)*4*t*(1-t);
+      }
+      branch(last,node,.013-j*.0015,.0115-j*.0015,bark,4);
+      if(j>1)for(const hand of [-1,1]){
+        const a=azimuth+hand*(.54+.81*r());
+        const tip=offset(node,a,.12+.21*r(),r()*.21-.073);
+        if(!fits(tip))continue;
+        const light=.91+.4*t+.24*r();
+        spray(node,tip,i%3?fresh:olive,.58,light,11);
+        const bud=offset(tip,a-hand*(.71+.47*r()),.08+.08*r(),r()*.093);
+        if(fits(bud))spray(tip,bud,olive,.48,light+.16,7);
+      }
+      last=node;
+    }
+  }
+  // Lower laterals trail between the two crowns.
+  for(const [i,u,d,rise] of [[10,-3.67,-.94,.12],[12,-3.64,-1.25,-.16],
+    [13,-4.24,-1.61,.07],[14,-4.12,-1.97,-.06]]){
+    const start=twigs[i],end=V(u,start.y+rise,d);
+    branch(start,end,.004,.002,bark,3);
+    for(let j=0;j<6;j++){
+      const node=start.clone().lerp(end,(j+1)/6);
+      const side=offset(node,j*2.4,.09+.1*r(),r()*.074-.028);
+      if(fits(side))spray(node,side,fresh,.48,1.32,8);
     }
   }
 }

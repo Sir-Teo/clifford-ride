@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {fitCqu,cquSites} from '../cqu-site.js';
 import {cquBlock} from '../cqu-block.js';
+import {terraceSurvey,tileRepair} from '../cqu-roofs.js';
 import {bquBlock} from '../bqu-block.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
@@ -11,7 +12,7 @@ const sites=fitCqu(cquSites,W.ground);
 const near=(x,y)=>Math.abs(x-y)<1e-6;
 
 function inspect(s,mats={bquTile:{}}){
-  const a=s.width/2,fits=[],lights=[],tiles=[],arches=[],steps=[],door=[],brows=[],boxes=[];
+  const a=s.width/2,fits=[],lights=[],tiles=[],sheets=[],arches=[],steps=[],door=[],brows=[],boxes=[];
   let triangles=0;
   function local([x,y,z]){
     return [x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
@@ -25,6 +26,7 @@ function inspect(s,mats={bquTile:{}}){
       assert.ok(y>=s.foundation-s.base-.001&&y<=11.33);
     }
     if(m==='tile')tiles.push(p);
+    if(m==='metal'&&p.some(([,y])=>y>10.9)&&p.some(([,y])=>near(y,9.36)))sheets.push(p);
     if(m==='dquTrim')brows.push(p);
     if(m==='foyer')door.push(p);
     if(m==='dquPane'){
@@ -53,8 +55,47 @@ function inspect(s,mats={bquTile:{}}){
     triangles+=12;
   };
   cquBlock({mats,box,buf,rng:W.rng,lin:W.lin,fits},s);
-  return {triangles,fits,tiles,lights,arches,door,steps,brows,boxes};
+  return {triangles,fits,tiles,sheets,lights,arches,door,steps,brows,boxes};
 }
+
+test('C区 school-facing roofs keep east and west aligned across both sides of the court',()=>{
+  let open=0,covered=0;
+  const hatches=[],patches=[];
+  for(const s of sites){
+    const survey=terraceSurvey(s),repair=tileRepair(s);
+    if(!survey&&!repair)continue;
+    assert.ok(s.n>=2&&s.n<=5);
+    const {boxes,sheets,tiles}=inspect(s);
+    if(repair){
+      const [side]=repair;
+      patches.push(side*s.index);
+      const clay=tiles.filter(p=>p.some(([,y])=>y>10.9));
+      for(const [faces,d] of [[sheets,side],[clay,-side]]){
+        assert.equal(faces.length,2);
+        for(const face of faces){
+          const us=face.map(([u])=>u*d);
+          assert.ok(near(Math.min(...us),0)&&near(Math.max(...us),s.width/2));
+        }
+      }
+      continue;
+    }
+    const hatch=boxes.find(b=>near(b.H,9.36)&&near(b.w,1.37));
+    if(near(hatch.v,8.26))hatches.push(s.index);
+    else assert.ok(near(hatch.v,5.36));
+    const roofs=boxes.filter(b=>b.m==='metal'&&near(b.H,11.22)&&near(b.h,.09)&&near(b.d,9.36));
+    for(const [mark,d] of [[survey.west,-1],[survey.east,1]]){
+      if(mark==='?')continue;
+      const half=roofs.filter(b=>b.u*d>b.w/2);
+      assert.equal(half.length,mark==='.'?0:1);
+      if(mark==='.')open++;
+      else covered++;
+    }
+  }
+  assert.equal(open,84);
+  assert.equal(covered,33);
+  assert.deepEqual(hatches,[34,39,44,49]);
+  assert.deepEqual(patches,[-65,88,99,-133,162]);
+});
 
 test('C区 stair pairs preserve arched openings, street glazing and the service court on both hands',()=>{
   let total=0;

@@ -44,63 +44,202 @@ function vault(W,y){
   }
 }
 
-// The field is elevated above the lane, obscuring the lowest part of
-// the north wall. Keep each window level continuous around both corners.
-function hall(W,t){
-  const h=t.top-t.lo;
-  for(const [x,z,ry,span,bays] of [[299.8,-397.4,Math.PI,69.6,5],
-    [265,-373.95,-Math.PI/2,46.9,3],[334.6,-373.95,Math.PI/2,46.9,3]]){
-    const {p,block,window}=facade(W,x,t.lo,z,ry);
-    const short=bays===3,step=(span-(short?21.6:26))/bays;
-    block(0,-5,.06,span,5.48,.19,plinth);
-    block(0,h-.26,.47,span+.84,.23,1.18,grey);
-    block(0,h-.035,.64,span+1.64,.31,1.75,white);
-    for(let j=0;j<bays;j++){
-      const u=(j-(bays-1)*.5)*step,w=step*.604;
-      block(u,.03,.14,w+1.65,h-2.63,.32,white);
-      block(u,.04,.34,w+.17,h-3.43,.117,teal);
-      for(let k=0;k<5;k++)window(u,.36+k*3.22,w,1.66,8,.422);
-      window(u,h-2.195,w,1.07,9);
-      for(const side of [-1,1])block(u+side*(w+.13)/2,.04,.375,.14,h-3.34,.12,sash);
-    }
-    for(let j=0;j<=bays;j++){
-      const u=(j-bays/2)*step;
-      block(u,h-6,.37,.55,5.87,.77,white);
-      block(u,h-6.4,.38,1.08,.85,.79,white);
-      block(u,h-6.46,.45,1.24,.11,.91,stone);
-      block(u,h-5.68,.46,1.36,.12,.93,white);
-      block(u,h-6.05,.798,.46,.33,.058,'#e2dece');
-    }
-    for(const side of [-1,1]){
-      const u=side*(span/2-3.48),w=3.16;
-      block(u,-5,.41,7,5,.86,stone);
-      block(u,0,.41,7,h+2.13,.88,white);
-      block(u,.17,.87,w,h-.2,.134,teal);
-      for(let k=0;k<5;k++){
-        const v=.38+k*3.59;
-        if(short||side===1){
-          block(u,v,.946,w,1.94,.084,vent,'metal');
-          for(let l=0;l<11;l++)block(u,v+l*.18,.995,w,.047,.04,sash,'metal');
-        }else window(u,v,w,1.93,5,.991);
-        for(let j=0;j<(short?1:2);j++)window(side*(span/2-7.9-j*2.2),v+.29,.86,.9,2);
+// The facade continues below the school datum at the track. Five ranks
+// of panes and a shorter clerestory fit between the two stair towers.
+function hallFace(W,t,x,z,ry,north){
+  const h=t.top-t.lo,half=north?34.8:23.45,step=north?11.65:8.25;
+  const {p,block,window}=facade(W,x,t.lo,z,ry,(u,v)=>{
+    const a=.18+.005*u,b=.05+.01*v;
+    const k=.54+.24*Math.cos(u*4.62+v*.6);
+    return [[[a,b],[a+.64,b],[a+.64,b+.73],[a,b+.73]],[k,k*1.14,k*1.23]];
+  });
+  const base=north?-2.78:-1.94,floor=(h-4.12-base)/4.58;
+  const reserve=(u,w,d)=>{
+    const [X,,Z]=p(u,0,d/2);
+    W.solid(X,Z,w,d,ry);
+  };
+  block(0,-5.43,.06,2*half,5.43+base,.19,plinth);
+  block(0,base-.19,.18,2*half,.24,.44,stone);
+  // The thin central eave stops against each tower. Darken the soffit
+  // and the shallow reveal below it even when shadows are out of range.
+  const wing=2*half-13.9;
+  block(0,h-1.03,.13,wing,.79,.31,'#cccabe');
+  block(0,h-.39,.82,wing,.21,1.85,'#bab8ab');
+  block(0,h-.18,.96,wing,.23,2.12,white);
+  block(0,h+.05,.98,wing,.08,2.21,stone);
+  for(let j=-1;j<=1;j++){
+    const u=j*step,w=north?5.99:6.31;
+    // Projecting frame around a shadowed recess, with boxed heads.
+    const jamb=north?1.09:.65;
+    for(const s of [-1,1])block(u+s*(w+jamb)/2,base,.32,jamb,h-3.36-base,.72,white);
+    block(u,h-3.56,.31,w,.77,.73,white);
+    block(u,h-3.72,.28,w,.16,.63,plinth);
+    for(let k=0;k<5;k++){
+      const y=base+k*floor,H=floor*.556;
+      if(k>0){
+        block(u,y+H-floor,.19,w,floor-H,.34,north?'#337f7d':stone);
+        block(u,y-.13,.35,w,.12,.15,north?'#426463':plinth);
       }
-      window(u,h+.37,3.12,1.31,5,.993);
-      for(const a of [-2.63,2.63])block(u+a,h-4.26,1.01,.33,6.39,.44,white);
-      block(u,h+1.91,.94,8.15,.29,2.13,stone);
-      block(u,h+2.2,1.05,8.51,.21,2.55,white);
-      const [X,,Z]=p(u,0,.46);
-      W.solid(X,Z,7,.94,ry);
+      window(u,y,w-.09,H,8,.174);
+      block(u,y+H*.31,.204,w,.058,.05,sash,'metal');
+      block(u,y-.06,.36,w+.11,.088,.25,stone);
     }
-    W.solid(x,z,.999*span,.76,ry);
+    window(u,h-2.61,w-.37,1.38,8,.16);
+    reserve(u,w+2*jamb,.68);
   }
+  for(const s of [-1,1]){
+    // Long narrow fins descend from the eave into boxed corbels.
+    for(const offset of [.5,1.5]){
+      const u=s*step*offset;
+      block(u,h-6.29,.48,.42,5.93,.99,white);
+      block(u,h-6.56,.49,1.31,1.05,1.05,white);
+      block(u,h-6.65,.52,1.45,.12,1.17,stone);
+      block(u,h-5.55,.54,1.45,.12,1.19,white);
+      block(u,h-6.38,1.039,.76,.63,.056,stone);
+      if(north){
+        block(u,h-12.86,.059,2.18,4.72,.132,plinth);
+        block(u,h-12.72,.14,1.97,4.49,.21,'#eeede6');
+      }
+    }
+    // The end chimneys are wider at the crown than the glazed shaft.
+    const a=s*(half-3.86),width=3.76;
+    block(a,-5.47,.43,7.76,5.47+base,.94,stone);
+    block(a,base,.43,7.76,h+2.42-base,.97,white);
+    block(a,base,.93,width+.23,h-1.49-base,.14,stone);
+    const pitch=(h-1.75-base)/4.53;
+    for(let k=0;k<5;k++){
+      const y=base+pitch*k,H=pitch*.53;
+      if(k>0)block(a,y+H-pitch,1.05,width,pitch-H,.14,teal);
+      if(!north||s===1){
+        block(a,y,1.008,width,H,.08,vent,'metal');
+        for(let l=0;l<10;l++)block(a,y+H*(l+.5)/10,1.09,width,.056,.083,sash,'metal');
+        block(a,y,1.10,.06,H,.085,sash,'metal');
+      }else window(a,y,width,H,6,1.063);
+    }
+    block(a,h-1.43,.934,5.91,3.57,.13,'#d6dbd4');
+    block(a,h+1.93,1,6.03,.22,.26,plinth);
+    for(const sign of [-1,1]){
+      block(a+sign*3.12,h-6.21,1.05,.39,8.65,.71,white);
+      block(a+sign*3.12,h-6.39,.91,1.05,.82,1.21,white);
+    }
+    reserve(a,7.76,1.14);
+    const stairs=north?[9.36,13.15]:[9.12];
+    for(const offset of stairs)for(let k=0;k<6;k++){
+      const u=s*(half-offset),y=base+.65+k*(h-3.17-base)/5;
+      window(u,y,1.07,1.09,2,.09);
+      block(u,y-.127,.15,1.23,.12,.35,stone);
+    }
+  }
+  reserve(0,half*2,.4);
+}
+
+// The field-side trees have clear trunks and flat, widely separated
+// whorls. Draw one branching spray, then fold its two sides around a
+// radial stem. All the tiers share a single mipmapped material.
+function spray({mats,cv,tx,rng}){
+  if(!mats?.white||mats.hallSpray)return;
+  const [c,g]=cv(512,512),rand=rng(5773);
+  g.scale(2,2);
+  const twig=(x,y,X,Y,w)=>{
+    g.strokeStyle='#60553d';g.lineWidth=w;g.beginPath();
+    g.moveTo(x,y);g.lineTo(X,Y);g.stroke();
+  };
+  twig(128,256,126,28,5);
+  const colors=['#2c3620','#394926','#435c31','#536b32','#738548','#81984e'];
+  for(let j=0;j<28;j++){
+    const u=j/28,y=216-u*186,x=128+(j%2?-1:1)*(33+67*Math.sin(u*3.2))*(.6+.4*rand());
+    const Y=Math.max(22,y-16-rand()*43);
+    twig(128,y,x,Y,2);
+    for(let k=0;k<94;k++){
+      const t=k/94,X=128+(x-128)*t+(rand()-.5)*33,Z=y+(Y-y)*t+(rand()-.5)*31;
+      g.fillStyle=colors[Math.floor(rand()*4+1.9*t)];
+      g.beginPath();g.ellipse(X,Z,3+rand()*6,1.7+rand()*2.4,rand()*3,0,Math.PI*2);g.fill();
+    }
+  }
+  const m=mats.hallSpray=mats.white.clone();
+  m.map=tx(c);m.map.anisotropy=4;m.alphaTest=.31;m.roughness=.94;
+}
+
+function fieldTrees(W){
+  spray(W);
+  for(const [a,b] of [[268,292],[295,312],[315,332]]){
+    for(let x=a;x<b;x+=3){
+      const width=Math.min(3,b-x),X=x+width/2,y=W.ground(X,-401.06);
+      W.box('hedge',X,y-.18,-401.06,width,1.37+.056*Math.sin(X),1.14,[.45,.52,.32]);
+    }
+    W.solid((a+b)/2,-401.06,b-a,1.14);
+  }
+  for(const [x,height,spread] of [[271,8.7,2.23],[276.5,11.9,2.49],[282.6,9.6,2.46],
+    [288.2,11.2,2.53],[296.4,9.5,2.23],[302.1,10.7,2.49],[309.7,12.4,2.52],
+    [315.9,10.2,2.45],[323.1,8.4,2.16],[329.4,9.6,2.23]]){
+    const z=-400.98+.25*Math.sin(x),y=W.ground(x,z);
+    W.cyl('plain',x,y-.26,z,.134,height+.26,'#554736',8,.037);
+    if(!W.mats?.hallSpray)continue;
+    const b=W.buf('hallSpray',x,z),rand=W.rng(Math.round(x*10));
+    const levels=Math.round(height*.58)+2,tip=.22+rand()*.48,bare=.27+.17*rand();
+    const leaf=W.rng(Math.round(x*40));
+    for(let i=0;i<levels;i++){
+      const t=i/(levels-1),Y=y+height*(bare+(.965-bare)*t),phase=rand()*6.28;
+      const radius=spread*(1-(1-tip)*t**3),n=7+Math.floor(rand()*4);
+      for(let j=0;j<n;j++){
+        const angle=phase+(j+rand()*.47)*Math.PI*2/n,c=Math.cos(angle),s=Math.sin(angle);
+        const r=radius*(.69+.38*rand()),h=Y+rand()*.86-.43,rise=-.07+.84*rand();
+        const col=.65+.38*t+.25*rand();
+        for(const sign of [-1,1]){
+          const w=sign*r*(.37+.31*rand()),drop=.22+.59*rand();
+          const side=(v,d)=>[x+c*v-s*w,h+d-drop,z+s*v+c*w];
+          const root=[x,h,z],end=[x+c*r,h+rise,z+s*r],normal=[-s*sign*.6,.8,c*sign*.6];
+          if(sign>0)b.quad(root,side(0,0),side(r,rise),end,normal,
+            [[.5,0],[1,0],[1,1],[.5,1]],[col,col,col]);
+          else b.quad(side(0,0),root,end,side(r,rise),normal,
+            [[0,0],[.5,0],[.5,1],[0,1]],[col,col,col]);
+        }
+        // A smaller upright spray breaks up the flat edge of each fan.
+        const along=(t,v)=>[x+c*r*t,h+rise*t+v,z+s*r*t],lift=.37+.31*leaf();
+        const tint=col*(.88+.38*leaf());
+        b.quad(along(.19,0),along(1.08,0),along(1.08,lift),along(.19,lift),
+          [-s*.8,.6,c*.8],uv,[tint,tint,tint]);
+      }
+    }
+  }
+}
+
+function hall(W,t){
+  fieldTrees(W);
+  hallFace(W,t,299.8,-397.4,Math.PI,true);
+  hallFace(W,t,265,-373.95,-Math.PI/2,false);
+  hallFace(W,t,334.6,-373.95,Math.PI/2,false);
   vault(W,t.top);
-  for(const x of [270.7,328.9])for(const z of [-391.7,-356.3]){
-    W.box('plain',x,t.top-.4,z,11.35,2.48,11.36,stone);
-    W.box('white',x,t.top+2.08,z,12.42,.35,12.42,white);
-    for(const a of [-1,1]){
-      W.box('plain',x+1.88*a,t.top+2.4,z,1.08,2.3,1.12,white);
-      W.box('metal',x+1.88*a,t.top+4.66,z,1.09,.34,1.14,vent);
-      W.box('plain',x+1.88*a,t.top+5,z,1.33,.11,1.35,white);
+  // Low service roofs flank the barrel. The north caps sit above the
+  // lower eave, with slimmer paired stacks and recessed weathering decks.
+  const roof=(x,z,w,d,y,h,c)=>W.box('plain',x,t.top+y,z,w,h,d,c);
+  for(const x of [270.7,328.9]){
+    roof(x,-374,10.38,23.92,-.62,.74,'#998b7e');
+    for(const sign of [-1,1])roof(x+sign*4.87,-374,.21,23.91,.1,.42,stone);
+    // Low parallel strips on the darker flat roof, beside the vault.
+    for(const s of [-1,1]){
+      const u=x+s*1.61;
+      roof(u,-374,.49,16.9,.12,.17,plinth);
+      for(const z of [-378.3,-369.7]){
+        roof(u,z,1.12,5.76,.29,.29,stone);
+        for(let i=-3;i<=3;i++)roof(u,z+i*.77,.88,.53,.58,.055,grey);
+      }
+    }
+    for(const z of [-391.7,-356.3]){
+      const X=x+(x>300?.4:-.4),Z=z+(z<-375?-.41:.41);
+      roof(x,z,11.38,11.32,-.65,2.79,stone);
+      roof(X,Z,13.47,13.47,2.13,.19,plinth);
+      roof(X,Z,14.35,14.35,2.32,.23,white);
+      roof(X,Z,13.84,13.84,2.55,.07,'#9e9486');
+      for(const s of [-1,1]){
+        roof(X+s*7.03,Z,.25,14.31,2.54,.21,white);
+        roof(X,Z+s*7.03,13.87,.25,2.54,.21,white);
+        const u=x+1.17*s;
+        roof(u,z,1.57,1.79,2.62,.35,stone);
+        roof(u,z,1.02,1.31,2.97,2.48,white);
+        roof(u,z,.93,1.2,5.45,.22,vent);
+        roof(u,z,1.15,1.4,5.67,.11,white);
+      }
     }
   }
 }

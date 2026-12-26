@@ -1,3 +1,4 @@
+import {luyiVergeCuts} from './luyi-verge.js';
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
 import {canopyMesh} from './canopy-ends.js';
 import {courtRepeat,gardenPaving} from './garden-paving.js';
@@ -27,10 +28,12 @@ export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
 // 学院路, using the athletic field and the villa roofs as landmarks.
 export function gardenLook(hash){
   switch(hash){
+    case '#qianse':return {x:119.2,z:-258.6,d:33,yaw:-.44,p:1.24,focus:0};
     case '#luyiroofs':return {x:180,z:-523.6,d:54,yaw:.006,p:1.33,focus:6};
     // Fitted to the canopy, scoreboard and first three rows in the
     // south-facing photo. The track runs to the left of the road.
-    case '#schoolside':return {x:193,z:-310,d:301,yaw:Math.PI-.069,p:.072,focus:19.4,fov:46};
+    case '#schoolside':return {x:193,z:-310,d:301,yaw:Math.PI-.069,p:.006,focus:31.5,fov:46};
+    case '#schoolfield':return {x:309.76,z:-494.21,d:150,p:.0206,yaw:-2.40889,focus:31.94,fov:47.27};
   }
 }
 export const gardenFenceX=z=>228.26+.0036*(z+524);
@@ -55,7 +58,7 @@ export function gardenDriveway(x,z){
     gardenAprons.some(([a,b,c,d])=>x>=a-1.2&&x<=b+1.2&&z>=c-1.2&&z<=d+1.2);
 }
 export const gardenCuts=[[214.6,-521.62],[208.8,-521.62],[218,-521.62],
-  [223.65,-518],[223.65,-522.7],[223.65,-535.6]].map(([x,z])=>[10*x,10*z]);
+  [223.65,-518],[223.65,-522.7],[223.65,-535.6]].map(([x,z])=>[10*x,10*z]).concat(luyiVergeCuts);
 // Adjust the same nodes for the cross streets, both service lanes and the
 // planner. Match the original coordinates so a new export cannot drift twice.
 const fittedNodes=new Map([
@@ -77,6 +80,20 @@ export const replacedGardenYard=(a,z)=>a>=1420&&a<=2160&&z>=-3920&&z<=-1280;
 export const villas=[],gardenTrees=[];
 const streets=[-581.45,-523.85,-460.25,-395.64,-350.45,-305.3,-260.18,-215.05,
   -169.8,-124.58,-96.58,-68.7,-40.52,-12.38,15.63,43.6,71.77];
+// Broad crown cover at the six gates in each detached row, west to east.
+// 1 = breaks in the line, 3 = overlapping shade. Estimated from two
+// editions of the overhead imagery. Keep the individual 18街 trees below.
+const frontShade=[
+  '232233',null,null,'332231','322122','223133','212121','332132','332232',
+  '322333','222332','122221','112221','121121','221221','222132','122232','323222'
+];
+function frontTree(x,z,i,j){
+  const cover=Number(frontShade[j]?.[i]);
+  if(!cover)return {x,z,k:0,s:.8+.065*((i+j)%5)};
+  const a=Math.sin(j*2.138+i*13.34);
+  return {x,z,k:0,s:.57+.217*cover+.088*a,crown:a>.11?0:1};
+}
+
 function row(j,z,front,street,wide=false){
   // Six detached roofs down to 九街, then seven rows of four broader roofs.
   const shift=(z+575)*.0036;
@@ -104,7 +121,7 @@ function row(j,z,front,street,wide=false){
     }
     if(!feature&&!(j===1&&i===5)){
       const offset=width/2-1.2;
-      gardenTrees.push({x:X+offset*(i%2?-1:1),z:edge-front*1.35,k:0,s:.8+.065*((i+j)%5)});
+      gardenTrees.push(frontTree(X+offset*(i%2?-1:1),edge-front*1.35,i,j));
     }
   }
 }
@@ -132,14 +149,14 @@ for(const {x,z,edge,front,seed,partition} of rowGardens){
 // Between the villas and the track, the two rows of crowns overlap in
 // the balcony photo. Retain the mapped positions on the public pavement
 // and the break to the south at the garage. Heights are estimated.
-const pavementTrees=new Map([[-562.5,1.08],[-555.4,1.21],[-547.3,1.29],[-541.6,1.37],[-535.2,1.48]]);
+const pavementTrees=new Map([[-562.5,1.14],[-555.4,1.27],[-547.3,1.35],[-541.6,1.42],[-535.2,1.52]]);
 export function gardenCanopy(items){
   for(const t of items){
     if(t.k!==0)continue;
     // The southward aerial shows the trees forming a nearly continuous
     // windbreak. Keep the original trunk spacing and the road openings.
     if(t.x>=231&&t.x<=232.2&&t.z> -511&&t.z< -322){
-      t.s=1.3+.16*Math.sin(t.z*1.75);
+      t.s=1.39+.16*Math.sin(t.z*1.75);
       continue;
     }
     if(t.x!==232.3||!pavementTrees.has(t.z))continue;
@@ -149,7 +166,7 @@ export function gardenCanopy(items){
 }
 // Tree belts break at the junction and at the two different garage openings.
 for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459])
-  gardenTrees.push({x:226.34,z,k:0,s:z===-529?.8:1.21,
+  gardenTrees.push({x:z>=-494&&z<=-467?226.95:226.34,z,k:0,s:z===-529?.8:1.27,
     crown:z===-529?1:z>=-561&&z<=-543?0:undefined});
 gardenTrees.push({x:212.28,z:-528.55,k:0,s:.91},
   {x:205.9,z:-529.83,k:0,s:1.15},
@@ -188,6 +205,13 @@ for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
 // Small, overlapping clusters on the potted standards and the hedge
 // behind them. Retain the uneven top and expose the terracotta bases.
 // Use their own azimuths to leave the random sequence on other streets intact.
+// The olive standards have open crowns. Keep the darker leaves in
+// their centres and let the outer silhouette come from the actual twigs.
+function potCore(u,height,size){
+  if(u>=0)return size;
+  const exposure=Math.max(0,Math.min(1,(height-1.58)/.98));
+  return size*(1-exposure*(u> -3?.44:.33));
+}
 const hedge=[
   [-3.2,-1.32,1.51,.93],[-3.39,-1.16,1.93,1.01],[-3.29,-1.56,2.27,.87],
   [-3.75,-1.38,1.79,1.09],[-4.04,-1.4,2.13,.99],[-3.76,-1.22,2.46,.87],
@@ -201,7 +225,7 @@ const hedge=[
 for(const [i,[u,v,lift,s]] of hedge.entries()){
   const [x,z]=courtPoint(u,v),light=.95+.18*Math.sin(i*1.5);
   const c=u<0?[1.68*light,1.32*light,.69]:[2.29*light,2.33*light,.61];
-  gardenTrees.push({x,z,k:2,lift,s,c,azimuth:i*2.4});
+  gardenTrees.push({x,z,k:2,lift,s:potCore(u,lift,s),c,azimuth:i*2.4});
 }
 // Plant the returns at both ends of the low wall, leaving the
 // service lane and the rear of the car clear.
@@ -265,7 +289,7 @@ for(const [j,[u,v,h,s]] of [
   [2.82,-1.27,3.34,.89],[3.14,-1.81,3.79,.74],[2.99,-4.21,1.22,1.1]
 ].entries()){
   const [x,z]=courtPoint(u,v);
-  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:j*2.397,c:u<0?
+  gardenTrees.push({x,z,k:2,lift:h,s:potCore(u,h,s),azimuth:j*2.397,c:u<0?
     (j%3?[1.89,1.64,1.05]:[2.08,1.79,1.07]):[1.93,1.78,.68]});
 }
 // Sunlit twigs at the neighbour’s meter, with a gap under the crown.
@@ -284,7 +308,7 @@ for(const [i,[u,v,h,s]] of [
   [-3.07,-2.57,2.8,.78],[-2.79,-1.72,2.03,.72],[-2.72,-2.2,1.63,.92]
 ].entries()){
   const [x,z]=courtPoint(u,v);
-  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*1.71,c:i%2?[2.06,1.74,1.12]:[2.61,2.2,1.25]});
+  gardenTrees.push({x,z,k:2,lift:h,s:potCore(u,h,s),azimuth:i*1.71,c:i%2?[2.06,1.74,1.12]:[2.61,2.2,1.25]});
 }
 const approach=(x,z)=>x>201.8&&x<228.5&&z> -539.2&&z< -505;
 export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<72&&(

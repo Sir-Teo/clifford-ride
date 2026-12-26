@@ -7,7 +7,7 @@ The original map contains 98 records in its high-rise residential class. Of thos
 | Place | Change in this build | Confidence |
 | --- | --- | --- |
 | 天湖居, 12 numbered towers | Pale façades, green glazing in a two-storey band, white piers and layered cornices | The photographed building has this treatment. The game applies it to the top two of the existing 17 floors. The image may show one more physical level. |
-| 倚湖湾, 14 towers | Stone-toned bases, projecting bays on short wall segments, curved green balcony rails and a raised pierced band tracing the lake elevation | The photographed row has an open crown. The transition to flatter crowns near the bend is unclear, so all 14 share one construction. |
+| 倚湖湾, 14 towers | A recessed centre crossed by pale bridges, gold diamond, paired bowed balconies, two solid end walls and open roof trellises | The two widths follow the map. The [photographs](shore-evidence.md#倚湖湾--towers-and-clubhouse) show both curved and flatter crowns. Their exact distribution remains uncertain. |
 | 祈福缤纷汇, 24 towers | Upper balconies clear the shopping centre. The tower doors open onto its roof. | The shared outline is mapped. Access arrangements, roof level and balcony placement are inferred. |
 | Other numbered towers, 45 buildings | Double doors, stair treads, covered entrances, glazing and signs | Block numbers follow the map. The side with the entrance and its proportions are estimates. |
 | 祈福酒店 | Four new elevations, an east entrance and a paved approach | Photographs show two elevations. The rear and opposite end repeat those details. |
@@ -23,7 +23,7 @@ Two unnamed high-rise records have since been reclassified. The game replaces re
 Run the checks from the repository root.
 
 ```sh
-node --test tests/tower-entry.test.mjs tests/tower-stacks.test.mjs tests/hotel.test.mjs
+node --test tests/tower-entry.test.mjs tests/tower-stacks.test.mjs tests/yihu-towers.test.mjs tests/hotel.test.mjs
 python3 -m http.server 8791 --bind 127.0.0.1
 # In a second terminal with Playwright and Chromium installed
 CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/ride-buildings

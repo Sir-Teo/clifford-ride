@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {gardenLook} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {schoolDeckHeight} from '../school-garage.js';
@@ -86,4 +88,24 @@ test('every basketball board is on its mapped court and all anchors clear nearby
     assert.ok(Math.abs(Math.hypot(...q[4])-1)<1e-6);
   }
   assert.ok(walls.flat().every(Number.isFinite));
+});
+
+test('west lights rise behind the risers and frame the two views across the pitch',()=>{
+  const west=poles.filter(([,x,,,,height])=>height>17&&x<305.5).sort((a,b)=>a[3]-b[3]);
+  assert.equal(west.length,3);
+  for(const [,x,,z,r,h] of west){
+    assert.ok(x-r>251.2&&x+r<253.47);
+    assert.ok(z>-580&&z< -404&&h>24&&h<27);
+  }
+  for(const [hash,index,u,v] of [['#schoolfield',0,416,639],['#schoolside',2,251,552]]){
+    const {x,z,d,p,yaw,focus,fov}=gardenLook(hash),y=W.ground(x,z)+focus;
+    const camera=new PerspectiveCamera(fov,4/3,.1,9000);
+    camera.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
+    camera.lookAt(x,y,z);camera.updateMatrixWorld();
+    const [,X,,Z]=west[index];
+    const lights=boxes.filter(([m,a,,b])=>m==='schoolFlood'&&Math.abs(X-a)<1&&Math.abs(Z-b)<2);
+    const height=lights.reduce((sum,b)=>sum+b[2]+b[5]/2,0)/lights.length;
+    const q=new Vector3(X,height,Z).project(camera);
+    assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24);
+  }
 });

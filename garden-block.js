@@ -6,7 +6,7 @@ import {dquPlants} from './dqu-plants.js';
 // Solar hot-water unit. The absorber tilts south on both sides of the
 // ridge. The rack legs reach the roof individually, including on the
 // north face where its angle opposes that of the collector.
-function collector({box,buf,lin},x,y,z,u,v,pitch,flat){
+export function gardenCollector({box,buf,lin},x,y,z,u,v,pitch,flat){
   const blue=lin('#50789a'),steel=lin('#aeb3af'),iron=lin('#515d65');
   const slope=.56,angle=Math.atan(slope),scale=Math.hypot(1,slope);
   const roof=t=>y-pitch*Math.max(Math.abs(t),Math.abs(u)-flat);
@@ -110,7 +110,7 @@ function broadHip(env,{x,z,rowPlan:plan},y,a,b){
     }
   }
   box('white',x,y+r-.041,z,2*l+.091,.15,.185,tile);
-  for(const [u,v] of plan.collectors)collector(env,x,y+r,z,u,v,r/d,l);
+  for(const [u,v] of plan.collectors)gardenCollector(env,x,y+r,z,u,v,r/d,l);
   if(!plan.light)return;
   // A short raised clerestory spans most of the horizontal ridge.
   const h=y+r+.274;

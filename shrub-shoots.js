@@ -1,16 +1,16 @@
 // A small-leaf evergreen used for the clipped beds and taller garden pots.
 // Angles alternate about a shared shoot, with a pair of paler terminal
 // leaves. The taper, cast shade and midrib are baked once per load.
-export function shrubShoots(g,rng){
-  const random=rng(18241),tau=Math.PI*2;
+export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}={}){
+  const random=rng(seed),tau=Math.PI*2;
   const shift=()=>random()-.5;
   const fork=(x,y,angle,length)=>[x+Math.cos(angle)*length,y+Math.sin(angle)*length];
   const twig=(a,b,w,colour)=>{
     g.strokeStyle=colour;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();
   };
   function blade(x,y,angle,len,light,newTip){
-    const w=len*(.14+random()*.105),tip=w*shift()*.93,r=shift();
-    const hue=(newTip?75:95)+r*23,colour=l=>'hsl('+hue+','+(newTip?47:31+random()*12)+'%,'+l+'%)';
+    const w=len*width*(.14+random()*.105),tip=w*shift()*.93,r=shift();
+    const hue=(newTip?75:baseHue)+r*23,colour=l=>'hsl('+hue+','+(newTip?47:31+random()*12)+'%,'+l+'%)';
     // A folded, slightly asymmetrical blade, brighter on the outward side.
     g.save();g.translate(x,y);g.rotate(angle);
     g.beginPath();g.moveTo(0,0);
@@ -26,7 +26,7 @@ export function shrubShoots(g,rng){
   g.lineCap='round';
   // Build up the shaded inner shoots first. Keep small notches between
   // tips at the perimeter so that the cards never read as circular discs.
-  for(let i=0;i<35;i++){
+  for(let i=0;i<density;i++){
     const a=2.40*i+random()*.31,radial=.71+.25*random();
     let base=[128+shift()*19,128+shift()*19];
     const turn=shift()*.52;
@@ -40,7 +40,7 @@ export function shrubShoots(g,rng){
         const branch=base.map((u,k)=>u+(joint[k]-u)*t);
         const end=fork(...branch,angle,11+10*random());
         twig(branch,end,.86,'#6b6936');
-        const tone=13+i*.34+j*2.5+4*shift();
+        const tone=13+i*(11.9/density)+j*2.5+4*shift();
         for(let k=0;k<4;k++){
           const f=k/3,dir=k===3?angle+shift()*.51:angle+(k%2?1:-1)*(.99-.45*f+shift()*.53);
           const p=branch.map((u,n)=>u+(end[n]-u)*f);

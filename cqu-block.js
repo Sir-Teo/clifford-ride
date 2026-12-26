@@ -3,6 +3,7 @@
 import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
+import {terraceSurvey,tileRepair} from './cqu-roofs.js';
 
 const white='#fafaf5',stone='#d3d1c7',shadow='#aca99f',silver='#a9acaa',steel='#414342';
 const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]];
@@ -295,14 +296,24 @@ function exterior(k,s,env,d,c,rnd){
 
 function pitched(k,s,rnd){
   const {front,block,panel,flat}=k,a=s.width/2;
-  const ridge=5.68,high=top+1.624;
+  const ridge=5.68,high=top+1.624,repair=tileRepair(s);
   flat(-a,a,11.56,-.116,top-.095,stone);
   const clay=[1.11+rnd()*.24,.85+rnd()*.13,.67+rnd()*.12];
   for(const d of [-1,1]){
     const v=d<0?-.116:11.56;
     const left=-a*d,right=a*d;
-    panel('tile',[[left,high,ridge],[left,top,v],[right,top,v],[right,high,ridge]],
-      clay,[[0,2.39],[0,0],[s.width/2.43,0],[s.width/2.43,2.39]]);
+    const slope=(l,r,material,tint)=>{
+      const u=(l-left)*d/2.43,U=(r-left)*d/2.43;
+      panel(material,[[l,high,ridge],[l,top,v],[r,top,v],[r,high,ridge]],
+        tint,[[u,2.39],[u,0],[U,0],[U,2.39]]);
+    };
+    if(repair){
+      const [side,tint]=repair;
+      for(const [l,r] of [[left,0],[0,right]]){
+        const changed=(l+r)*side>0;
+        slope(l,r,changed?'metal':'tile',changed?tint:clay);
+      }
+    }else slope(left,right,'tile',clay);
     front(left,right,v,top-.095,top,white);
     for(const x of [-a,a]){
       const end=d<0?0:recess;
@@ -330,20 +341,32 @@ function pitched(k,s,rnd){
 }
 
 function terrace(k,s,rnd){
-  const {block,flat,face,panel}=k,a=s.width/2;
+  const {block,flat}=k,a=s.width/2;
   const color=['#77756c','#867f71','#757675','#716e67'][s.seed%4];
   flat(-a,a,0,recess,top,color,'pave');
   // Square hatch above the stair, usually nearer the street on the
-  // broadest rows. Rooftop extensions cover only one flat at a time.
-  const z=s.n>=9&&s.n<=11?8.42:5.36;
+  // broadest rows. Each canopy covers just one side of a stair.
+  const survey=terraceSurvey(s),z=survey?.hatch??(s.n>=9&&s.n<=11?8.42:5.36);
   block(0,top,z,1.37,.21,1.24,stone);
   block(0,top+.21,z,1.147,.048,1.03,'#424341','metal');
-  if(rnd()>.49)return;
-  const side=rnd()<.5?-1:1;
+  // Always consume the original per-section draws. A cloudy or
+  // otherwise unresolved half keeps its existing extension.
+  const generated=rnd()<=.49?{
+    side:rnd()<.5?-1:1,opaque:rnd()<.61,
+    tint:['#e9e6d9','#d3d1c7','#d7dfe1','#e3ddcd','#976654','#678594'][rnd()*6|0]
+  }:null;
+  for(const side of [-1,1]){
+    const previous=generated?.side===side?generated:null;
+    const mark=survey?.[side<0?'west':'east']??'?';
+    if(mark==='.'||(mark==='?'&&!previous))continue;
+    roofCover(k,s,side,mark==='?'?previous.tint:mark,previous?.opaque);
+  }
+}
+
+function roofCover(k,s,side,tint,opaque){
+  const {block,face,panel}=k,a=s.width/2;
   const x=(.56*a)*side,w=.77*a;
   const l=x-w*.5,r=x+w*.5,h=top+1.86;
-  const opaque=rnd()<.61;
-  const tint=['#e9e6d9','#d3d1c7','#d7dfe1','#e3ddcd','#976654','#678594'][rnd()*6|0];
   if(opaque){
     face(r,.8,l,.8,top,h,shadow);
     face(l,.8,l,9.91,top,h,stone);

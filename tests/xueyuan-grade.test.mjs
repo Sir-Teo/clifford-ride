@@ -77,3 +77,32 @@ test('the southward school view keeps the track to the left and the first six ro
   }
   assert.equal(gardenLook('#other'),undefined);
 });
+
+test('both photo angles hold the skyline and the field sightlines at 4:3',()=>{
+  function camera(hash){
+    const {x,z,p,yaw,d,focus,fov}=gardenLook(hash),y=W.ground(x,z)+focus;
+    const cam=new PerspectiveCamera(fov,4/3,.05,9000);
+    cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
+    cam.lookAt(x,y,z);
+    cam.updateMatrixWorld();
+    return cam;
+  }
+  const field=camera('#schoolfield'),avenue=camera('#schoolside');
+  assert.ok(field.position.distanceTo(avenue.position)<8);
+  const deck=schoolDeckHeight(W.ground);
+  for(const [x,y,z,u,v,tolerance] of [
+    [305.5,deck,-491.5,678,707,10],
+    [305.5,deck+1.22,-544,321,779,24],
+    [305.5,deck+1.22,-439,880,648,15],
+    [252.91,deck+4.76,-491.5,1028,711,45]
+  ]){
+    const q=new Vector3(x,y,z).project(field);
+    assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<tolerance);
+  }
+  for(const cam of [avenue,field]){
+    const dir=cam.getWorldDirection(new Vector3());
+    dir.y=0;
+    const horizon=cam.position.clone().addScaledVector(dir,3000).project(cam);
+    assert.ok((1-horizon.y)*480>450&&(1-horizon.y)*480<480);
+  }
+});

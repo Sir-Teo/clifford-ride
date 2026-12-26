@@ -4,7 +4,7 @@
 
 | View | What to look for |
 | --- | --- |
-| [Track](https://teozeng.dev/clifford-ride/#track) | Six goals sit on striped turf. The white sports hall behind them has teal panels between tall piers. |
+| [Track](https://teozeng.dev/clifford-ride/#track) | Six goals sit on striped turf. Three banks of windows face the track behind a line of trees. Look for the paired stair windows and teal panels beneath the corner roofs. |
 | [Pool](https://teozeng.dev/clifford-ride/#swim) | Ten marked lanes face the north wing. The stand rises to the east with stair aisles at both ends. |
 | [Main lawn](https://teozeng.dev/clifford-ride/#courtyard) | Three entrances face the lawn. The curved drop-off drive passes between the west gate and the gardens. |
 | [Lower Elementary](https://teozeng.dev/clifford-ride/#schoolyard) | A bowed classroom wall forms the south side of a court with open galleries. Look north for a smaller light well. |
@@ -19,6 +19,12 @@
 - The [school gallery](https://www.cliffordelementarybilingual.com/facilities/) shows the sports hall from the [track](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ie6519e334dc7c7f2/version/1789630139/image.jpg) and the [recreation entrance](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i7434e4ec6b7af7a6/version/1789630139/image.jpg). Repeated white piers, small stair windows, teal panels, corner caps and a wide flight of steps distinguish those walls from neighbouring classrooms. The more recent views across the field guide the roofline and the placement of the lights.
 - In the [south-facing view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ic3e5f3991e434a2e/version/1789630139/image.jpg), an open stand with turquoise rails occupies the strip previously drawn as a shed. Beyond it, two rows of windows and a gold awning sit under a low roof. The [reverse view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/id483b4e696d9815f/version/1789630139/image.jpg) places the same seating on the right. See [the International wing](international-wing.md) for the provisional identification of the building north of the water and [the plaza](academy-plaza.md) for the elementary and administration entrances.
 - [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) at zoom 19 and [Wayback](https://livingatlas.arcgis.com/wayback/) layers 239 and 13192 help separate courts from flat roofs in the south. The southwest block has two small end courts and a longer central opening. The southeast wings step around a narrow open space. Dark parallel bands on the western roof are interpreted as solar collectors. Their purpose and number are uncertain.
+
+## The sports hall
+
+On the [track side](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ie6519e334dc7c7f2/version/1789630139/image.jpg), the three middle bays each have five tall windows and a shorter row of glass under the eaves. Four fins end in square blocks above the wall panels. Pairs of small windows flank those bays. At the corners, the narrower teal strips climb higher into the towers. The [oblique view from the entrance](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i76a417e94cadc361/version/1789630139/image.jpg) shows the depth of a roof overhang and a return with louvres. The [model](../academy-hall.js) keeps the mapped footprint and uses paler panels between the windows along 学院路.
+
+The newer views from above the field show taller trees along the wall and pairs of narrow stacks above the end roofs. The trees occupy three beds in the strip between the hall and the garage parapet. Their spacing, the street-facing window grid and the low service strips beside the curved roof are estimates.
 
 ## Model limits
 

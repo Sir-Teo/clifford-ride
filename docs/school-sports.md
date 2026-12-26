@@ -9,8 +9,16 @@
 - The existing 64 × 105 m pitch and its centre stay fixed. The penalty areas, corner arcs and net frames use typical football dimensions. The smaller frames, pole heights, lights, stand breaks, court edging and supporting wall are visual estimates. The eastern courts appear level with the track in the field photograph. The extra slab represents that surface and makes no assumption about the interior below it.
 - [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and the game’s mapped sports outlines agree on the rows east of the track and south of the covered strip. Area records 73–83 give two volleyball courts, eight basketball courts and one tennis court on the east side. Records 67–72 give three longer and three shorter basketball rectangles to the south. The campus page lists ten outdoor basketball courts. The eleven full-length marked rectangles in the map could include another use or a different date. The model follows the visible markings, with a single basket on each short court. The individual fittings and their present use remain uncertain.
 
+The western lights in the end-on field photograph rise about half the apparent distance from the pitch axis to the mast line. The model puts the lamp groups around 24.5 m above the deck. The three west masts sit between the deck edge and the top riser of the stand. The northern one lines up with the large foreground mast in the oblique photo. The two smaller rows of courts keep their own low lights.
+
 ## Integration and checks
 
 The builder returns the three existing sports records it replaces. The landmark loop skips only those records to avoid duplicate surfaces, goals and hoops. A change in the expected court coordinates, sports types or legacy patch bounds leaves the generic loop active. The raised extension retains the original east rail as a divider. Court netting and goals share one repeating cutout texture. The pole arrays and smaller court lights use one night material. No photographic material ships with the model.
 
 Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for the map checks, surface levels, 400 m measuring line, fixture counts, pole spacing, support clearances and garage ramps.
+
+## Two aerial views
+
+[Look across the running track](https://teozeng.dev/clifford-ride/#schoolfield) or [turn south along 学院路](https://teozeng.dev/clifford-ride/#schoolside). These two angles match the supplied photographs most closely in a 4∶3 window. The [higher view](https://teozeng.dev/clifford-ride/#track) shows the track and the court markings in plan.
+
+The camera fit keeps the near canopy, goal frames and first rows of villas in view. At 1280 × 960 the pitch centre projects within 4 pixels of the photograph. The two full-size goals differ by about 21 and 7 pixels. The back of the scoreboard is still about 34 pixels to the right and 24 pixels low. Neither camera is a surveyed position. The turf colours, court paint and sunlight approximate the photographs. See the [projection checks](../tests/xueyuan-grade.test.mjs).

@@ -1,3 +1,7 @@
+import {luyiVerge,luyiCars,onLuyiVerge} from './luyi-verge.js';
+import {qianseGrove} from './qianse-grove.js';
+import {qiansePlaza,inQiansePlaza} from './qianse.js';
+import {companionTree} from './street-trees.js';
 import {worksBlocked,worksTrees} from './east-works.js';
 import {parkingShade} from './parking-shade.js';
 import {clubTrip,clubSpeed,clubView,clubLook} from './club-ride.js';
@@ -264,7 +268,7 @@ function setTime(i){
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
   const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
   const luyiDay=i===0&&gardenLook(location.hash);
-  const schoolside=luyiDay&&location.hash==='#schoolside';
+  const schoolside=luyiDay&&(location.hash==='#schoolside'||location.hash==='#schoolfield');
   const clinicDay=i===0&&hospitalLook(location.hash);
   // Keep the U-shaped roof garden visible between the two tower wings.
   const roofDay=clinicDay&&location.hash==='#skycourt';
@@ -351,6 +355,8 @@ if(D.shan)bays.push(...shanBays());
 W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
+qiansePlaza(W);
+luyiVerge(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip);
 performance.mark('L-marks');W.flush(S);await step(90);
@@ -410,6 +416,8 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 gardenCanopy(items);
+qianseGrove(items);
+const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenTrees);
 if(schoolRoad)items.push(...xueyuanCars());
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
@@ -432,6 +440,7 @@ if(D.yue)items.push(...yueGardens(D.yue.sites,W.roads,D.items));
 if(D.haiqing)items.push(...haiqingCars(),...haiqingGardens(D.haiqing.sites,W.roads,D.items));
 if(D.hupan)items.push(...hupanCars(D.hupan.sites));
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
+items.push(...vergeCars);
 clearSchoolRoofs(items);
 clearMedianLamps(items);
 performance.mark('I-list');
@@ -458,7 +467,7 @@ function indexFootprint(p){
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(touch?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d)continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
@@ -476,7 +485,19 @@ const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i
 // each neighbourhood was planted with one kind of tree, with a few strangers
 const canopyTiles=[];
 {const mixT=(t,i)=>{if(t.crown!==undefined)return t.crown;const h=Math.abs(Math.sin(Math.floor(t.x/130+t.z*.0011)*12.9898+Math.floor(t.z/170)*78.233)*43758.5453)%1,s=Math.abs(Math.sin(i*91.7+3)*9973)%1,g=s<.13?(s*77)%1:h;return g<.5?0:g<.8?1:g<.86?2:3};
- split(by[0],mixT,4).forEach((o,k)=>{if(!o.n)return;const m=k?TM.more[k-1]:TM.tree;layer(o,m.hi,0,HI,1,1000);layer(o,m.mid,HI,MI,1,5000);canopyTiles.push(distantTrees(S,o,TM.low[k]))});const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
+ split(by[0],mixT,4).forEach((o,k)=>{
+   if(!o.n)return;
+   const main=k?TM.more[k-1]:TM.tree;
+   const groups=TM.twins[k]?split(o,companionTree,2):[o];
+   groups.forEach((group,index)=>{
+     if(!group.n)return;
+     const m=index?TM.twins[k]:main;
+     layer(group,m.hi,0,HI,1,1000);
+     layer(group,m.mid,HI,MI,1,5000);
+   });
+   canopyTiles.push(distantTrees(S,o,TM.low[k]));
+ });
+ const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
@@ -1175,7 +1196,8 @@ function tick(dt){
     // Leave roughly three quarters of the distant façades' contrast
     // at 1.2 km. The tower group stays legible behind the school.
     S.fog.density+=.00024*air;
-    PO.out.sat.value*=1-.03*air;
+    PO.out.sat.value*=1-.055*air;
+    PO.out.con.value+=.057*air;
     PO.out.ex.value*=1-.125*air*Math.cos(lk.p)**2;
   }
   const nearGround=low?1-clamp((al-3)/20,0,1):0;

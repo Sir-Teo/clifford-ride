@@ -88,3 +88,17 @@ test('orbit detail falls off with height, respects touch budgets and staggers ad
   assert.ok(flags.includes(true) && flags.includes(false));
   assert.deepEqual(flags,ring.map(t => closeToOrbit(low,t)));
 });
+
+test('distant car keeps red rear and cool front lenses independent of body paint',()=>{
+  const {position,color,normal}=parkedCarSilhouette().attributes;
+  const pairs=new Set();
+  for(let i=0;i<position.count;i++){
+    const z=position.getZ(i);
+    if(Math.abs(z)<2.245)continue;
+    const r=color.getX(i),g=color.getY(i),b=color.getZ(i);
+    assert.ok(z<0?r>.4&&g<.02&&b<.02:r<.8&&b>.97);
+    assert.ok(normal.getZ(i)*z>2);
+    pairs.add(Math.sign(position.getX(i))+','+Math.sign(z));
+  }
+  assert.equal(pairs.size,4);
+});

@@ -177,6 +177,48 @@ test('vault closes on the hall and window bays sit on the selected facades',()=>
   assert.ok(gap>.001&&gap<.1,'lettering must clear the front of its fascia');
 });
 
+test('the three banks facing the track have clerestories and paired stair lights',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  const front=f.planes.filter(([m,a])=>m==='foyer'&&a[2]<-397.4);
+  const centre=([,a,b])=>(a[0]+b[0])/2;
+  const bays=front.filter(([,a,b])=>Math.abs(a[0]-b[0])>5);
+  const stair=front.filter(([,a,b])=>Math.abs(a[0]-b[0])<1.2);
+  assert.equal(bays.length,18);
+  assert.equal(stair.length,24);
+  for(const x of [288.15,299.8,311.45]){
+    const panes=bays.filter(q=>close(centre(q),x)).sort((a,b)=>a[1][1]-b[1][1]);
+    assert.equal(panes.length,6);
+    assert.equal(new Set(panes.map(q=>q[7].join())).size,6);
+    assert.ok(panes[5][3][1]-panes[5][1][1]<1.5);
+    for(let i=1;i<6;i++)assert.ok(panes[i][1][1]>panes[i-1][3][1]);
+  }
+  const columns=new Set(stair.map(centre));
+  assert.equal(columns.size,4);
+  for(const x of columns)assert.equal(stair.filter(q=>close(x,centre(q))).length,6);
+  const soffit=top(5773).top-1.03;
+  for(const q of [...bays,...stair])assert.ok(q[3][1]<soffit);
+});
+
+test('the trees beside the hall stand inside the hedges and clear the track',()=>{
+  const f=fixture();
+  f.env.mats.hallSpray={};
+  f.env.rng=W.rng;
+  makeAcademyHall(f.env);
+  geometryChecks(f);
+  const trees=f.cylinders.filter(([,,,z])=>z>-404&&z<-398);
+  assert.equal(trees.length,10);
+  for(const [,x,y,z,r,h] of trees){
+    assert.ok(y<W.ground(x,z)&&h>8);
+    assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(x-a)+r<w/2&&Math.abs(z-b)+r<d/2));
+  }
+  const leaves=f.planes.filter(([m])=>m==='hallSpray');
+  assert.ok(leaves.length>500);
+  for(const [,a,b,c,d] of leaves){
+    for(const [,y,z] of [a,b,c,d])assert.ok(z>-404.5&&z<-397.4&&y>28);
+  }
+});
+
 test('recreation centre ride height follows each tread and clears the approach',()=>{
   const f=fixture(),base=top(5774).lo;
   makeAcademyHall(f.env);
@@ -272,7 +314,7 @@ test('the small wing south of the stand has a recessed entry, stair lights and a
   assert.ok(Math.abs(piers[1][1]-piers[0][1])-piers[0][3]>3);
 });
 
-test('pool wing reflections shift across a storey without changing the school or lit doors',()=>{
+test('hall and pool wing reflections vary without changing classroom or door glazing',()=>{
   const f=fixture();
   makeAcademyHall(f.env);
   const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
@@ -280,7 +322,7 @@ test('pool wing reflections shift across a storey without changing the school or
   assert.equal(wing.length,38);
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
-    if(wing.includes(q)){
+    if(wing.includes(q)||(m==='foyer'&&a[2]<-350)){
       assert.ok(uv.flat().every(t=>t>.02&&t<.98));
       assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
     }else{

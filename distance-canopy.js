@@ -87,30 +87,3 @@ export function canopyProfile({tips,W},radius,height,cluster,type,leafMat,rng){
   geo.setIndex(I);
   return [geo,mat];
 }
-
-// Keep the fork that joins each limb to its leaves. At middle distance
-// the three secondary limbs taper to triangle fans, without the small
-// terminal twigs. These end at the same positions in both versions.
-export function broadleafWood(branches, close) {
-  const out = [];
-  for (const segment of branches) {
-    const [a,b,base,tip,level] = segment;
-    if (!close) {
-      if (level < 2) out.push(segment);
-      else if (level === 2) out.push([a,b,base,0,level]);
-    } else if (level === 1) {
-      // Bow out before turning up towards the light. Keep the two ends
-      // fixed so the same forks and crowns work at every distance.
-      const phase = b.x*17 + b.z*11;
-      const joint = a.clone().lerp(b,.47+.129*Math.sin(phase));
-      const dx=b.x-a.x, dz=b.z-a.z;
-      const bow=.083+.023*Math.cos(phase), side=.065*Math.sin(phase*3);
-      joint.x += bow*dx-side*dz;
-      joint.z += bow*dz+side*dx;
-      joint.y -= .05;
-      const width = base*.86;
-      out.push([a,joint,base,width,level],[joint,b,width,tip,level]);
-    } else out.push(segment);
-  }
-  return out;
-}

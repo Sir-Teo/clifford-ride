@@ -3,29 +3,43 @@
 const finishes=['#f0efe7','#e9e6dd','#efebe4','#f7f6ee','#dddcd4','#e6e2d9'];
 const frames=['#414640','#353e41','#556869','#695444','#81827b'];
 const tiles=[[.476,.494,1.29],[.406,.417,1.13],[.518,.537,1.41],[.381,.421,1.18],[.44,.452,1.16]];
-// Comparing the opposite passes over the last two detached pairs reveals
-// light extensions covering different amounts of the east terrace. Use
-// a mix of depths for these rows. Exact materials and renovations vary.
-const covers=[
-  ['open','glass','white','open','clay','open'],
-  ['glass','white','open','glass','open','clay'],
-  ['white','open','glass','open','clay','open'],
-  ['open','clay','glass','open','glass','white']
+// Six east recesses per row, west to east. Read from the Wayback
+// mosaics in docs/garden-terraces.md, using Andy's paired views at
+// the southern transition. Upper-case W is a deep, pale addition.
+// The footprint is clearer than the material or the wall below it.
+const recesses=[
+  'w.w.gc',null,null, // 十八街 uses its own two sets of elevations.
+  'WccgcW','.gw.gw','..cwcw','w..gw.',
+  'w...cw','w..w.w','.w..cg','w.cw.w',
+  'gWWgg.','.W.w.g','...gcw','.gw.c.',
+  'gw.g.c','w.g.c.','.cg.gw'
 ];
+const roofCover={'.':'open',w:'white',W:'white',g:'glass',c:'clay'};
+const faded=[.64,.62,1.38],russet=[.525,.454,1.03];
 export function gardenRowPlan(row,column,front){
   const variant=(row*7+column*3+Math.floor(row/2))%11;
   const common={finish:finishes[(row+column*5)%6],frame:frames[(row*2+column)%5],
     red:tiles[(row+3*column)%5],variant};
   if(row<18){
-    const cover=covers[row-14]?.[column]??
-      ['open','open','white','open','glass','clay','open','open','glass','open','white'][variant];
+    const mark=recesses[row]?.[column],cover=roofCover[mark]??'open';
+    const enclosed=mark==='W';
     const service=column===5&&row%3!==1;
-    const glazed=!service&&[1,4,6,7,10].includes(variant);
+    const loggia=!enclosed&&(service||column===5&&row===4);
+    const glazed=!service&&!loggia&&[1,4,6,7,10].includes(variant);
+    const upperIron=!enclosed&&(service||[0,1,3,5,8,9].includes(variant));
+    // Stagger details independently. Using variant + column here
+    // would accidentally give most neighbours identical rear walls.
+    const rear=(variant+column*2+Math.floor(row/3))%4;
+    const weather=(row*3+column*7+variant)%9;
     return {...common,mirror:-front,jamb:[.61,.49,.71,.54][(row+column)%4],
+      red:weather<2?faded:weather===3?russet:common.red,
+      collector:(row===7&&column===0)||(row===8&&column===1),
+      rail:enclosed?'closed':upperIron?'diamond':'low',upperIron,
+      unit:!upperIron&&[0,1,2,6,7,9].includes(variant),rear,
+      piers:variant%3!==2,plants:!enclosed&&(service||rear!==2),
       lights:[3,4,4,5,3][variant%5],rise:1.62+.065*(variant%5),
-      glazed,service,arch:service||variant%2===0,cover,shade:cover!=='open',
-      lowerIron:!glazed&&(service||variant%3!==0),
-      upperIron:service||[0,1,3,5,8,9].includes(variant)};
+      glazed,service,loggia,arch:service||loggia||variant%2===0,cover,shade:cover!=='open',
+      lowerIron:!glazed&&(loggia||service||variant%3!==0)};
   }
   // North to south, west to east. Each four-letter group reads NW,
   // NE, SW, SE. Pale patches and dark sectors recur at these corners

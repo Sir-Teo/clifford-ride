@@ -109,6 +109,7 @@ test('both planted beds frame the parked vehicles, gate and globes on the balcon
   const cam=balconyCamera();
   const {P,nv}=cells.gardenLeaf,point=new Vector3();
   let left=0,right=0;
+  const fringe=new Set();
   for(let i=0;i<nv;i++){
     point.fromArray(P,3*i).project(cam);
     const u=(1+point.x)*640,v=(1-point.y)*480;
@@ -121,11 +122,16 @@ test('both planted beds frame the parked vehicles, gate and globes on the balcon
     if(v>530&&v<755&&u>410&&u<702 ||
        Math.hypot(u-384,v-602)<19 || Math.hypot(u-720,v-548)<18)
       assert.fail('foliage cuts into the gate or lamps at '+[u,v]);
+    // A few fine tips reach over the bonnet in the balcony picture.
+    // Each occupied cell spans five pixels on the reference photograph.
+    if(u>730&&u<760&&v>426&&v<517)
+      fringe.add(Math.floor((u-730)/5)+','+Math.floor((v-426)/5));
     if(v>400&&v<680){
       if(u>50&&u<320)left++;
       if(u>810&&u<1130)right++;
     }
   }
+  assert.ok(fringe.size>15&&fringe.size<54,'the narrow fringe on the right is open and irregular');
   assert.ok(left>10000&&right>10000,'both upper canopies should remain visible');
 });
 

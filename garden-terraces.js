@@ -4,7 +4,7 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // A line of iron diamonds between full-height stanchions. The upper deck
 // returns all the way to the setback. The lower one has two short returns.
-export function openRailing({block,P,N,buf,lin,x,z,left,right,y,f,edge,upper}){
+export function openRailing({block,P,N,buf,lin,x,z,left,right,y,f,edge,upper,piers,returnAt=f}){
   const dark=lin('#242b2a'),cap=lin('#f4efe5'),metal=buf('metal',x,z);
   function run(u,v,du,dv,L){
     const point=(s,h,d=0)=>P(u+s*du-d*dv,y+h,v+s*dv+d*du);
@@ -35,10 +35,20 @@ export function openRailing({block,P,N,buf,lin,x,z,left,right,y,f,edge,upper}){
       rod(m,.58,m,.735,.032);
     }
     if(du)strip(L,.182,.041,.898,.041,dark,'metal');
+    if(piers&&upper){
+      // Leave the short diamond panels between square, capped piers.
+      // The side run ends at the same corner as the first front pier.
+      for(let i=du?0:2;i<n;i+=2){
+        const center=i*step;
+        strip(center,.182,.183,.956,.183,cap,'white');
+        strip(center,1.122,.223,.078,.225,lin('#dad9cc'),'white');
+        strip(center,1.201,.254,.047,.253,cap,'white');
+      }
+    }
   }
   const l=left+.076,r=right-.076,a=edge-.076;
   run(l,a,1,0,r-l);
-  run(l,f,0,1,a-f);
+  run(l,returnAt,0,1,a-returnAt);
   if(!upper)run(r,f,0,1,a-f);
 }
 
@@ -97,6 +107,11 @@ export function gardenService({a,fh,block,P,N,x,z,lin,buf,foundation}){
   block(-a-.087,.085,d,.021,2.03,.951,'#664e40','white');
   block(-a-.148,1.01,d+.369,.059,.291,.033,'#bc9563','metal');
   block(-a-.248,foundation,d,.491,-foundation+.018,1.363,trim,'white');
+  for(const side of [-1,1]){
+    block(-a-.156,0,d+.723*side,.32,2.26,.195,trim,'white');
+    block(-a-.177,2.142,d+.723*side,.354,.124,.272,trim,'white');
+  }
+  block(-a-.218,2.182,d,.444,.086,1.92,lin('#c9c4b4'),'white');
   block(-a-.247,2.262,d,.494,.144,2.05,trim,'white');
   const color=lin('#b85f46'),roof=buf('white',x,z);
   for(let i=-5;i<=5;i++){

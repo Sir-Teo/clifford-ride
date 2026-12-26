@@ -64,7 +64,7 @@ import {mingduModel} from './mingdu-site.js';
 import {mingduProfile,mingduEnd} from './mingdu-fronts.js';
 import {breezeProfile,breezeEnd} from './breeze-fronts.js';
 import {towerStackIndex} from './tower-stacks.js';
-import {lakesideProfile,glassPanel} from './lake-towers.js';
+import {lakesideProfile,glassPanel,yihuPlan,yihuElevation} from './lake-towers.js';
 import {fuhuaKerb} from './fuhua-paving.js';
 import {wonderlandWestCuts} from './wonderland-west.js';
 import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
@@ -799,6 +799,8 @@ export function makeBuildings(){
     const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    const yihu=lake==='yihu'&&yihuPlan(p);
+    if(yihu)yihuElevation(yihu,{Q,B,bay:buf('bay',cx,cz),glass:buf('foyer',cx,cz),hi,fh,top,bi,tint,lin});
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       if(hospitalCourt)continue;
       if(approved){
@@ -819,6 +821,12 @@ export function makeBuildings(){
       }
       if((diewu||qingyi||cuiyi)&&hi-lo>1.85)hillsideBase({buf,lin,ground},{a,b,hi,elevation,stone});
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
+      if(yihu&&(yihu.edges[i].front||yihu.edges[i].end)){
+        if(!entry)W(Q,hi,hi+fh,0,L/3,0,fh/3,stone);
+        if(yihu.edges[i].end)W(Q,hi+fh,top,0,L/3,0,(top-hi-fh)/3,tint);
+        W(Q,top,top+par,0,L/3,0,par/3,trim);
+        continue;
+      }
       if(L<2){W(Q,hi,top+par,0,L/3,0,(top-hi)/3,tint);continue}
       const end=banshan?.[i]??huoli2?.[i]??mingdu?.[i]??huoli?.[i]??breeze?.[i];
       const nb=end?.nb??elevation?.cells.length??Math.max(1,Math.round(L/3.4)),start=sty==='hi'?(L>13?0:L>6?3:i%2?2:1):st===0?(r()*2|0)*2:r()*4|0,v0=st===0?0:(r()*4|0);

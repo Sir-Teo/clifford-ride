@@ -40,7 +40,7 @@ function pitch(g,w,d){
   function oval(i){
     g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
   }
-  oval(0);g.fillStyle='#913f37';g.fill();
+  oval(0);g.fillStyle='#833432';g.fill();
   g.lineWidth=.084;g.strokeStyle='#f1dace';
   for(let i=0;i<=8;i++){oval(i*lane);g.stroke()}
   for(let i=0;i<8;i++){
@@ -54,13 +54,13 @@ function pitch(g,w,d){
   }
   line(g,0,w/2,8*lane,w/2);
   g.save();oval(8*lane);g.clip();
-  g.fillStyle='#8a3c38';g.fillRect(0,0,w,d);
+  g.fillStyle='#823330';g.fillRect(0,0,w,d);
   g.translate(w/2,d/2);
   // The green run-off at the camera end reaches the track. Keep the
   // lighter strips inside the two goals, as in the school photograph.
-  g.fillStyle='#235b32';g.fillRect(-36,-58,72,d/2+58);
+  g.fillStyle='#354921';g.fillRect(-36,-58,72,d/2+58);
   for(let i=0;i<20;i++){
-    g.fillStyle=i%2?'#316736':'#567c38';
+    g.fillStyle=i%2?'#314e20':'#4c6023';
     g.fillRect(-36,-52.5+i*5.25,72,5.26);
   }
   // Fine fibres, slight roll seams and wear concentrated in the goal
@@ -89,7 +89,6 @@ function pitch(g,w,d){
     arc(g,-32,0,1,0,PI/2);arc(g,32,0,1,PI/2,PI);
     g.restore();
   }
-  g.lineWidth=.08;g.strokeRect(-12,-70,24,10);line(g,0,-70,0,-60);
   g.restore();
 }
 
@@ -97,7 +96,7 @@ function courtPaint(g,{kind,x,z,w,d,half}){
   g.save();g.translate(x,z);
   const a=w/2,b=d/2;
   g.lineWidth=.086;g.strokeStyle='#efeada';
-  g.fillStyle=kind==='volleyball'?'#3a876e':'#33775e';
+  g.fillStyle=kind==='volleyball'?'#52655d':'#4a5f55';
   g.fillRect(-a,-b,w,d);g.strokeRect(-a,-b,w,d);
   if(kind==='tennis'){
     line(g,0,-b,0,b);
@@ -110,11 +109,11 @@ function courtPaint(g,{kind,x,z,w,d,half}){
     for(const v of [-3,0,3])line(g,-a,v,a,v);
   }else{
     if(!half){
-      line(g,-a,0,a,0);arc(g,0,0,1.8,0,PI*2,'#b76b52');
+      line(g,-a,0,a,0);arc(g,0,0,1.8,0,PI*2,'#914b42');
     }
     for(const s of half?[1]:[1,-1]){
       g.save();g.scale(1,s);g.translate(0,-b);
-      g.fillStyle='#b6684f';g.fillRect(-2.45,0,4.9,5.8);g.strokeRect(-2.45,0,4.9,5.8);
+      g.fillStyle='#8b4d42';g.fillRect(-2.45,0,4.9,5.8);g.strokeRect(-2.45,0,4.9,5.8);
       arc(g,0,5.8,1.8);arc(g,0,1.575,1.25,0,PI);
       const a=Math.acos(6.6/6.75);
       arc(g,0,1.575,6.75,a,PI-a);
@@ -209,8 +208,13 @@ function courtKit(env,q,y){
 }
 
 function flood({box,cyl},x,y,z,face){
-  cyl('metal',x,y-.04,z,.20,18.35,steel,10,.095);
+  // The lamps stand about half the field-to-mast distance above the
+  // deck in the school's end-on view. Keep the two rows at the same
+  // spacing and raise the whole bracket rather than scaling the lamps.
+  const lift=7.18;
+  cyl('metal',x,y-.04,z,.216,18.35+lift,steel,10,.106);
   cyl('metal',x,y,z,.29,.41,steel,10);
+  y+=lift;
   cyl('metal',x,y+18.31,z,.041,1.12,steel,7,.012);
   box('metal',x-face*.23,y+16.59,z,.85,.09,3.68,steel);
   for(const dy of [16.96,17.65]){
@@ -292,13 +296,15 @@ export function makeSchoolSports(env,data){
   for(const side of [-1,1]){
     goal(env,305.5,y,-491.5+side*52.5,0,side,true);
     for(const z of [-520,-463])goal(env,305.5+side*32,y,z,side,0,false);
-    for(const z of [-560,-499,-420])flood(env,side<0?256.5:354.5,y,z,-side);
+    // The west poles pass outside the last riser of the stand.
+    const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
+    for(const z of stations)flood(env,side<0?253.1:354.5,y,z,-side);
   }
   eastDeck(env,y);
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){
     const courts=p.courts.filter(q=>q.east===east);
     surface(x,z,X,Z,east,(g,w,d)=>{
-      g.fillStyle=east?'#478876':'#ae5d49';g.fillRect(0,0,w,d);
+      g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);
       for(const q of courts)courtPaint(g,q);
       g.restore();
