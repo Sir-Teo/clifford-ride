@@ -11,7 +11,7 @@ W.setData(data);
 W.prepRoads();
 const {kangyi,hupan}=W.D;
 const sites=kangyi.sites;
-const lanes=W.roads.slice(kangyi.start);
+const lanes=W.roads.slice(kangyi.start,W.D.yue.start);
 const label=s=>s.row+' #'+s.index;
 
 test('康怡雅园 guards the source layout and preserves unrelated buildings, roads and 湖畔豪庭',()=>{

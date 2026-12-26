@@ -63,6 +63,9 @@ const path=require('node:path');
       const hq=W.tops.filter(t=>t.haiqing);
       if(hq.length!==74||hq.some(t=>t.floors!==6||t.p.length!==20)||!W.mats.haiqingFan.map)
         throw new Error('海晴居 blocks or entrance missing');
+      const yue=W.tops.filter(t=>t.yue);
+      if(yue.length!==52||yue.some(t=>t.floors!==7||t.p.length!==t.yue.outline.length)||!W.mats.yueGuard)
+        throw new Error('月明轩 crescents or glazing missing');
       const ky=W.tops.filter(t=>t.kangyi);
       if(ky.length!==222||ky.some(t=>t.floors!==3||!(t.top-t.lo>10.8)))
         throw new Error('康怡雅园 roofs missing');
@@ -153,6 +156,11 @@ const path=require('node:path');
         ['hqGarden',[-706,82,98],[-705,15,176],false],
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
+        ['yueArcs',[-902,144,756],[-889,35,628],false],
+        ['yueStair',[-963.45,40.46,637.44],[-976.05,48.19,612.72],false],
+        ['yuePorch',[-928,36.2,626],[-926,39.1,633],false],
+        ['yueIsland',[-982,45,679],[-969,42.8,665],false],
+        ['yueNight',[-829.25,31.89,637.54],[-819.34,36.93,620.38],true],
         ['kyLane',[-608,13,478],[-583,15,458],false],
         ['hupanWest',[116,36,502],[148,26,486],false],
         ['hupanEast',[221,38,562],[184,28,543],false],
@@ -183,7 +191,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi and Haiqing
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing and Yueming
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);

@@ -5,6 +5,9 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {yueGardens,yueBlocked} from '../yue-gardens.js';
+import {yuePools,yueBanks} from '../yue-park.js';
+import {yuePoint} from '../yue-site.js';
 import {gardenPoint,oldKangyiPlant} from '../kangyi-site.js';
 import {kangyiTrees} from '../kangyi-trees.js';
 import {readFileSync} from 'node:fs';
@@ -17,9 +20,15 @@ import {luyiSiteIndex} from '../luyi-site.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
 const {D,pts,metroSite}=W;
-// Compare just this estate revision while retaining earlier overlays.
-if(process.argv.includes('--without-haiqing')||process.argv.includes('--without-kangyi'))delete D.haiqing;
-if(process.argv.includes('--without-kangyi')){
+// Each revision builds on the previous scene. Unwrap them newest first.
+const beforeKangyi=process.argv.includes('--without-kangyi');
+const beforeHaiqing=beforeKangyi||process.argv.includes('--without-haiqing');
+if(beforeHaiqing||process.argv.includes('--without-yueming')){
+  D.roads=D.roads.slice(0,D.yue.start);
+  delete D.yue;
+}
+if(beforeHaiqing)delete D.haiqing;
+if(beforeKangyi){
   D.roads=D.roads.slice(0,D.kangyi.start);
   delete D.kangyi;
 }
@@ -39,12 +48,21 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
-  if((D.haiqing&&haiqingBlocked(t))||(D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
+  if(yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
+     (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
 const {origin,box,attribution,sport}=D;
 const privatePools=[],walks=[];
+if(D.yue){
+  const {sites}=D.yue;
+  privatePools.push(...yuePools());
+  for(const t of yueBanks())trees.push([t.x,t.z,t.s,t.k]);
+  for(const t of yueGardens(sites,W.roads,D.items))if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+  for(const s of sites)
+    walks.push([9,2.74,[yuePoint(s,0,s.entry*s.sill),yuePoint(s,0,s.entry*s.reach)]]);
+}
 if(D.haiqing){
   privatePools.push(...haiqingPools());
   for(const t of haiqingBanks())if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);

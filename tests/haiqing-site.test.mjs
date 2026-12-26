@@ -29,8 +29,7 @@ test('海晴居 replaces only the original 57 placeholders and retains the earli
   assert.equal(haiqingModel(moved),moved);
   const missingLane={...raw,roads:raw.roads.slice(0,478)};
   assert.equal(haiqingModel(missingLane),missingLane);
-  const scene=sceneBuildings(W.D);
-  assert.equal(scene,haiqing.buildings);
+  const scene=haiqing.buildings;
   assert.deepEqual(haiqing.removed,new Set(W.D.buildings.slice(5373,5430)));
   assert.equal(scene.length,kangyi.buildings.length+17);
   for(const [i,b] of kangyi.buildings.entries())

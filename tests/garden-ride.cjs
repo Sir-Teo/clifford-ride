@@ -30,14 +30,16 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(label==='#haiqing'||label==='#kornville'){
-    const north=label==='#haiqing';
-    const report=await page.evaluate(async north=>{
+  if(label==='#yueming'||label==='#haiqing'||label==='#kornville'){
+    const north=label==='#haiqing',hill=label==='#yueming';
+    const report=await page.evaluate(async ({north,hill})=>{
+      const {yueTour,yueTourEnd}=await import('./yue-roads.js');
+      const {yueSpeed}=await import('./yue-site.js');
       const {kornvilleDrive,kornvilleSpeed}=await import('./kangyi-site.js');
       const {haiqingDrive,haiqingSpeed}=await import('./haiqing-site.js');
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
-      const mapped=new Set(mapFootprints(W)),homes=W.tops.filter(t=>(north?t.haiqing:t.kangyi)&&mapped.has(t.p));
-      const r=W.roads[north?haiqingDrive:W.D.kangyi.start+kornvilleDrive],end=W.at(r,r.len-6);
+      const mapped=new Set(mapFootprints(W)),homes=W.tops.filter(t=>(hill?t.yue:north?t.haiqing:t.kangyi)&&mapped.has(t.p));
+      const r=W.roads[hill?W.D.yue.start+yueTour:north?haiqingDrive:W.D.kangyi.start+kornvilleDrive],end=W.at(r,r.len-(hill?yueTourEnd:6));
       const {bike,look,tick}=ride;
       const state=()=>document.getElementById('journey').dataset.state;
       const start=bike.z;
@@ -54,14 +56,14 @@ async function run(browser,label){
       const dx=bike.x-end[0],dz=bike.z-end[1];
       const along=dx*end[2]+dz*end[3],lateral=dz*end[2]-dx*end[3];
       return {start,end:bike.z,along,lateral,width:r.w,speed,time,
-        left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,limit:north?haiqingSpeed:kornvilleSpeed,pan:look.x};
-    },north);
+        left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,limit:hill?yueSpeed:north?haiqingSpeed:kornvilleSpeed,pan:look.x};
+    },{north,hill});
     console.log(label,report);
     assert.equal(report.state,'arrived');
-    assert.equal(report.homes,north?74:222);
+    assert.equal(report.homes,hill?52:north?74:222);
     assert.ok(report.stopped&&Math.abs(report.along)<=1);
     assert.ok(Math.abs(report.lateral)<report.width/2-.6);
-    assert.ok(north?report.start-report.end>145:report.end-report.start>330);
+    assert.ok(hill?report.end-report.start>65:north?report.start-report.end>145:report.end-report.start>330);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
     assert.ok(report.left>.17&&report.right<-.5);
     if(north)assert.ok(Math.abs(report.pan-.13)<.05);
@@ -249,6 +251,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

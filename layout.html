@@ -14,7 +14,7 @@ h1{font:normal clamp(42px,4.6vw,65px)/1.1 Georgia,serif;letter-spacing:-.05em}
 h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:.18em}
 .group{display:flex;gap:3px;border-radius:11px;padding:3px;background:#e5e9e1;width:fit-content}
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
-header .group{width:100%}
+header .group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 header button{flex:1;padding:8px 2px;font-size:.8rem;line-height:1.45}
 header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
@@ -24,10 +24,12 @@ figure{margin:auto;width:100%;max-width:max(405px,calc((100svh - 145px)*.75))}
 body.wide figure{max-width:max(540px,calc((100svh - 145px)*1.333))}
 body.kornville figure{max-width:max(455px,calc((100svh - 145px)*.875))}
 body.haiqing figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
+body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .map{position:relative;aspect-ratio:3/4;background:#d8d8c5;overflow:hidden;border-radius:9px;box-shadow:0 1px 5px #132d202b;isolation:isolate;user-select:none}
 .wide .map{aspect-ratio:4/3}
 .kornville .map{aspect-ratio:7/8}
 .haiqing .map{aspect-ratio:7/5}
+.yueming .map{aspect-ratio:9/7}
 .map img{width:100%;display:block;position:absolute}
 #before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .badge{position:absolute;top:12px;left:12px;background:#fffef4ed;border-radius:5px;font-size:12px;font-weight:600;padding:5px 9px}
@@ -41,11 +43,13 @@ body.haiqing figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 .wide .frame{display:block}
 .wide .pin,.hupan .district,.hupan .pin:not(.south),body:not(.hupan) .south,
 .kornville .district,.kornville .pin:not(.villa),body:not(.kornville) .villa,
-.haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark{display:none}
+.haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark,
+.yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon{display:none}
 figcaption{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#52685e;margin:10px 0 13px;gap:10px}
 .scale{width:11.84%;text-align:center;border:solid currentColor;border-width:0 1px 2px;font:11px/1.2 system-ui;white-space:nowrap}
 .wide .scale{width:11.1%}
 .kornville .scale,.haiqing .scale{width:10.15%}
+.yueming .scale{width:7.89%}
 figure .group{margin:auto}
 .notes{display:grid;gap:0}
 article{display:grid;grid-template-columns:26px 1fr;gap:13px;border-top:1px solid var(--line);padding:14px 0}
@@ -56,7 +60,7 @@ footer p+p{margin-top:6px}
 a{color:inherit}
 @media(min-width:830px){
  main{grid-template-columns:minmax(320px,355px) 1fr;grid-template-rows:auto auto;column-gap:clamp(32px,6vw,95px);max-width:1000px}
- .wide main,.haiqing main{max-width:1220px}
+ .wide main,.haiqing main,.yueming main{max-width:1220px}
  header{align-self:end;gap:19px}
  figure{grid-area:1/2/3/3}
  .notes{align-self:start}
@@ -71,8 +75,8 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- .haiqing .badge{top:5px;padding:3px 7px;font-size:11px}
- .haiqing #left{left:5px}.haiqing #right{right:5px}
+ :is(.haiqing,.yueming) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming) #left{left:5px}:is(.haiqing,.yueming) #right{right:5px}
 }
 </style>
 <main>
@@ -84,6 +88,7 @@ a{color:inherit}
 <button id="south" aria-pressed="false">Hupan<span lang="zh-Hans">湖畔豪庭</span></button>
 <button id="villa" aria-pressed="false">Kornville<span lang="zh-Hans">康怡雅园</span></button>
 <button id="watermark" aria-pressed="false">Haiqing<span lang="zh-Hans">海晴居</span></button>
+<button id="crescent" aria-pressed="false">Yueming<span lang="zh-Hans">月明轩</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -104,6 +109,9 @@ a{color:inherit}
 <span class="pin watermark" style="left:28.46%;top:19.22%">1</span>
 <span class="pin watermark" style="left:62.07%;top:15.24%">2</span>
 <span class="pin watermark" style="left:82.14%;top:80.47%">3</span>
+<span class="pin moon" style="left:29.66%;top:19.65%">1</span>
+<span class="pin moon" style="left:41.46%;top:46.83%">2</span>
+<span class="pin moon" style="left:49.06%;top:77.13%">3</span>
 <span id="left" class="badge">Before · 原版</span><span id="right" class="badge">After · 新版</span>
 <div class="pointer"><svg width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0c5549" stroke="white" stroke-width="2"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="white" stroke-width="2" fill="none"/></svg></div>
 <input id="drag" aria-label="Portion showing the earlier plan" type="range" min="0" max="100" value="34">
@@ -137,6 +145,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">海晴居 · 南排</span><p>The southern row has 13 buildings in four sizes. Across 海晴居, the revised plan shows 74 blocks, up from 57.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#haiqing">Ride through 海晴居</a></p>
 </div>
+<div class="moon">
+<article><b>1</b><div><span lang="zh-Hans">月明轩 · 北排</span><p>Six blocks curve around the northern edge near the pool. The revised plan shows 52 blocks across 月明轩, up from 49.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">弧形车道</span><p>Trace the winding drive from the fountain around the central group of four buildings.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">南侧边界</span><p>Fourteen apartment blocks follow the southern boundary. A gap separates the first ten from the four to the east.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#yueming">Ride through 月明轩</a></p>
+</div>
 <footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
@@ -146,7 +160,8 @@ const maps={
   wide:['./media/estate-before.png','./media/estate-after.png'],
   south:['./media/hupan-before.png','./media/hupan-after.png'],
   villa:['./media/kangyi-before.png','./media/kangyi-after.png'],
-  watermark:['./media/haiqing-before.png','./media/haiqing-after.png']
+  watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
+  crescent:['./media/yueming-before.png','./media/yueming-after.png']
 };
 const el=id=>document.getElementById(id),drag=el('drag'),map=document.querySelector('.map');
 const presets=document.querySelectorAll('[data-split]');
@@ -162,11 +177,12 @@ function split(value){
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
 const comparison=()=>document.body.classList.contains('hupan')?49:
+  document.body.classList.contains('yueming')?55:
   document.body.classList.contains('haiqing')?39:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -175,10 +191,11 @@ function mode(view){
   document.body.classList.toggle('hupan',south);
   document.body.classList.toggle('kornville',villa);
   document.body.classList.toggle('haiqing',haiqing);
+  document.body.classList.toggle('yueming',view==='crescent');
   if(wasDefault)split(comparison());
   for(const id of views)el(id).setAttribute('aria-pressed',id===view);
   [el('before').src,el('after').src]=maps[view];
-  document.querySelector('.scale').textContent=wide?'500 m':south||villa||haiqing?'50 m':'100 m';
+  document.querySelector('.scale').textContent=wide?'500 m':view==='detail'?'100 m':'50 m';
   el('hint').textContent=wide?'District outlined · 街区范围':'Drag to compare · 左右拖动对照';
 }
 for(const id of views)el(id).onclick=()=>{
@@ -193,7 +210,7 @@ fromHash();
 </script>
 <style>
 .corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}
-.wide .corner,.haiqing .corner{max-width:1220px;width:min(92%,1220px)}
+.wide .corner,.haiqing .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
 .corner h2{font:normal clamp(32px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:9px 0 15px}
 .corner h2 span{display:block;font:500 18px/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:4px}
 .corner p{font-size:14px;color:#50665f;max-width:46ch}
@@ -207,7 +224,7 @@ fromHash();
 #cornerReadout{display:block;color:var(--rust);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:25px}
 .corner .cornerNote{font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 @media(max-width:829px){
- .corner,.wide .corner,.haiqing .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
+ .corner,.wide .corner,.haiqing .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
  .corner h2{margin-bottom:6px}
  .corner .cornerNote{margin:0;padding:0;border:0}
  .corner button{padding:8px 12px}

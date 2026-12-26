@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import {mapFootprints} from '../ride-charts.js';
 import * as W from '../world.js';
-import {hupanModel,hupanSites,hupanPools,fitHupan,sceneBuildings,laneX,hupanPass,hupanView} from '../hupan-site.js';
+import {hupanModel,hupanSites,hupanPools,fitHupan,laneX,hupanPass,hupanView} from '../hupan-site.js';
 
 W.setData(data);
 W.prepRoads();
@@ -13,10 +13,10 @@ const {hupan}=W.D;
 test('the plot overlay preserves unrelated records and stops if the subdivision changes',()=>{
   assert.equal(hupan.removed.size,77);
   assert.equal(data.pools.length-W.D.pools.length,22);
-  assert.equal(sceneBuildings(W.D).length,W.D.buildings.length+1+53+17);
+  assert.equal(hupan.buildings.length,W.D.buildings.length+1);
   assert.equal(hupanModel(W.D),W.D);
   for(const [i,b] of W.D.buildings.entries())
-    if(!hupan.removed.has(b)&&!W.D.kangyi.removed.has(b)&&!W.D.haiqing.removed.has(b))assert.equal(sceneBuildings(W.D)[i],b);
+    if(!hupan.removed.has(b))assert.equal(hupan.buildings[i],b);
   const changed={...data,buildings:data.buildings.slice()};
   changed.buildings[5689]=structuredClone(changed.buildings[5689]);
   changed.buildings[5689][4][2]++;

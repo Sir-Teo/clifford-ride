@@ -1,0 +1,39 @@
+# 月明轩 · apartments along the wooded crescent
+
+**52 roof sections and seven visible levels on a photographed block** are the strongest findings. The original export has 49 seven-storey outlines in the `CRES` group of [the layout generator](../tools/layout.py). [Fang](https://www.fang.com/xiaoqu/gz-2811070493/) and [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599339.html) both report 52 buildings and 1,248 homes. A roof section can span more than one address. No verified parcel numbers or measured heights were available.
+
+## Where the rows lie
+
+[Andy’s 康怡雅园 aerial at 03:00](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=180), published 24 May 2022, labels 月明轩 beyond the wooded diagonal on the southwest edge of the villas. Only the public preview sample was available. The neighbouring [海晴居 and 山泉居 groups](haiqing-evidence.md) lie farther north.
+
+I counted the stepped outlines in [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) at level 19, tile columns 427167–427175 and rows 227771–227777. Starting by the pool, the first two arcs have six and four apartment roofs. Behind them are two groups of five and a central group of four. The two southern bands divide into six plus eight, then ten plus four. Two plain rectangular roofs lack the recurring recessed profile and were excluded. The imagery date is unknown.
+
+The trace distinguishes nine wide, 25 medium and 18 narrow roof cores. Typical widths between the ends are about 28, 23 and 18 metres. The straight parapets enclose grey decks, with shallow service recesses on the short sides and rounded projections beyond the long sides. The source view shows part of the south walls. The initial trace moved the roof centres approximately eight metres south to estimate the positions at ground level. Expect several metres of uncertainty, especially beside the southwest perimeter road.
+
+## What to count on the façade
+
+The [Lianjia entrance photo](https://image1.ljcdn.com/hdic-resblock/e4303b4e-d41d-42fc-9ca1-16bcab6ce15e.jpg) carries a camera date of 22 November 2016. Start at the central ground-floor entrance. Four balcony levels follow, then two floors behind a curved glazed screen. A vertical slot through the screen lines up with the shared landings. The upper glazing on the adjacent building runs continuously across the centre.
+
+[Fang sales](https://m.fang.com/chengjiao/gz/?projcode=2811070493) include north- and south-facing seven-level examples. [One listing](https://fangchan.toutiao.com/ershoufang/gz-7698929301013397545.html) also gives seven while [another](https://m.xflapp.com/ershoufang/gz-7551700984809685046.html) gives six. The reason for the discrepancy is unresolved. The game applies the photographed seven-level section across the group and estimates a 2.96 m floor pitch.
+
+## Street and garden photographs
+
+The [Fang gallery](https://gz.esf.fang.com/loupan/2811070493/photo/) dates these files to 19 January 2020. The paths may record uploads.
+
+- [End view](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/dad3d143-1bdb-4bb6-b792-cc3ee2eb2a7d/1400x1050.jpg?t=1). Tall cream walls have horizontal joints and pale vertical fins. Small windows and AC shelves line the recessed service courts.
+- [Corner bays](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/0fb1677e-a435-44ee-88f0-49b262069920/1400x1050.jpg?t=1) and [paired wings](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/7ca77d44-11cf-467d-832d-84b4584b1f60/1400x1050.jpg?t=1). Rounded stacks of green-tinted windows flank rectangular casements. Narrow horizontal shades follow some upper corners. The [wing model](../yue-wings.js) approximates each curve with five panes.
+- [Stair opening](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/8855d047-154c-4dae-a5e9-595c6d8be106/1400x1050.jpg?t=1) and [open roof frame](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/e384e7ec-876e-493a-a55f-2849d16dcbb8/1400x1050.jpg?t=1). A projecting dark curved rim and narrow radial supports shade the two-storey glass. Pale metal rails with translucent panels follow the balcony curves below.
+- [District entrance](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/ddc3cb1b-2a2b-41fe-9602-b04c15683841/1400x1050.jpg?t=1) and [ornamental pool](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/f7418b65-765d-4234-9d68-06efa57828b4/1400x1050.jpg?t=1). A vertical 月明轩 sign stands beside the teal-glass booth and clipped shrubs. The pond has low chains, a pale bench and a cluster of palms. Their exact positions remain estimates.
+
+The [78 m² floor plan](https://image1.ljcdn.com/x-se/hdic-frame/prod-50264265-cb73-422f-a135-1f9b1414a2c4.png.533x400.jpg) and [another south-facing plan](https://imgwcs2.soufunimg.com/viewimage/house/2019_10/15/35fa9b31-5f3b-445c-9446-11232d59de95/1400x1050.jpg?t=1) put the broad bowed living-room balcony and rounded bedroom bay to the south. [A third plan](https://imgwcs2.soufunimg.com/viewimage/house/2019_10/15/6c185410-aa5f-440d-80d2-8bc1c23f757a/1400x1050.jpg?t=1) faces east. These apartment plans do not establish shared entrance directions for entire rows.
+
+## What the ride estimates
+
+The [lane network](../yue-roads.js) joins the perimeter road through a split gate and connects to the central fountain. The street photographs and overhead view leave gaps under the trees. The route through those gaps, lane widths, one-way circulation, pond steps and precise gate position are estimates. Entrances face a nearby path or lane. Their landings and steps follow the terrain, with local adjustments beneath steep plots. The surrounding public road keeps its original elevation.
+
+The [bike route](https://teozeng.dev/clifford-ride/#yueming) covers approximately 307 metres from the fountain through the two central rows. Compare the previous and current plans [on the map](https://teozeng.dev/clifford-ride/layout.html#yueming). To regenerate the view, run these commands from the repository root.
+
+```sh
+python3 tools/layout_overview.py media/yueming-before.png --tiles 19 427167 227771 9 7 --indexed --without-yueming
+python3 tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
+```
