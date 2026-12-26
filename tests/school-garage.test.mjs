@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {garageOpenings,blocksSchoolGarage,schoolGarage,schoolDeckHeight} from '../school-garage.js';
+import {garageOpenings,blocksSchoolGarage,schoolGarage,schoolDeckHeight,schoolGarageLift} from '../school-garage.js';
 
 W.setData(data);
 W.prepRoads();
@@ -69,6 +69,10 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
     assert.deepEqual(n,[-1,0,0]);
     assert.ok(uv.flat().every(v=>v>=0&&v<=1));
     assert.ok(a[2]<b[2]&&c[1]>a[1]&&d[1]===c[1]);
+    // The two higher driveways have their signs on the lip of the canopy.
+    for(const x of [a[0],248.48])for(const z of [a[2],b[2]]){
+      assert.ok(a[1]-W.ground(x,z)-schoolGarageLift(x,z,W.ground)>2.25);
+    }
   }
 });
 
@@ -82,4 +86,43 @@ test('only vegetation on the slab or in the driveway is filtered',()=>{
   assert.ok(cleared.every(([, ,k])=>k<3));
   for(const k of [3,4,5])assert.ok(!blocksSchoolGarage({x:249,z:-535,k}));
   assert.ok(!blocksSchoolGarage({x:248,z:-525,k:0}));
+});
+
+test('the two school-side railings follow the kerb and leave the garage open',()=>{
+  const rails=walls.filter(([x,z])=>x<247);
+  const [a,b]=garageOpenings[0];
+  assert.equal(rails.length,2);
+  assert.ok(rails[0][3]<a-.75&&rails[1][1]>b+.75);
+  const posts=boxes.filter(([,x,,z,w])=>x<247&&w===.067);
+  assert.equal(posts.length,18);
+  for(const [,x,y,z,w,h] of posts){
+    assert.ok(Math.abs(y-.058-W.ground(x,z)-.26)<1e-5);
+    assert.ok(W.roadGap(x,z)-w/2>.35);
+    assert.ok(2.1-W.roadGap(x,z)-w/2>1.5);
+    assert.ok(z<a||z>b);
+    assert.ok(h>1&&h<1.1);
+  }
+  // The last post must also stay clear of the nearest road lamp.
+  for(const [x,z,k] of data.items)if(k===3){
+    for(const [,X,,Z] of posts)assert.ok(Math.hypot(x/10-X,z/10-Z)>.6);
+  }
+});
+
+test('ramp lift follows both triangles of every cell and the barrier arms meet their readers',()=>{
+  const surf=(x,z)=>W.ground(x,z)+schoolGarageLift(x,z,W.ground);
+  for(const [,a,b,c,d] of quads.filter(([m])=>m==='lane')){
+    for(const q of [b,d]){
+      const [x,y,z]=a.map((v,i)=>(v+q[i]+c[i])/3);
+      assert.ok(Math.abs(surf(x,z)-y)<1e-6);
+    }
+  }
+  const arms=boxes.filter(([,x,,,,,d])=>x===254.25&&d===7.21);
+  assert.equal(arms.length,3);
+  for(const [,x,y,z,,,d] of arms){
+    const reader=boxes.find(([,X,,Z,w])=>x===X&&w===.54&&Math.abs(Z-z+d/2)<.23);
+    assert.ok(reader&&reader[2]<y&&reader[2]+reader[5]>y+.121);
+    for(let i=-3;i<=3;i++)assert.ok(Math.abs(y-surf(x,z+i)-.91)<.19);
+  }
+  for(const [x,z] of [[245.82,-536],[251,-529],[247,-442],[252,-420],[259,-537],[250,-510]])
+    assert.equal(schoolGarageLift(x,z,W.ground),0);
 });

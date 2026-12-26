@@ -14,6 +14,12 @@ Baidu Maps distinguishes a [two-way opening](https://map.baidu.com/mobile/webapp
 
 Run `node --test tests/school-garage.test.mjs` to check the deck clearance, ramp surface, collision boundary, bilingual signs and plant filter.
 
+## Northern exit and railings
+
+The [southbound Baidu view](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP) shows a pale pedestrian railing along the school kerb, with a break for vehicles before the cross-road canopy. The balcony reference shows a pale metal fascia, dark lane indicators, square supports and a small camera below the canopy edge. The two runs of railing in the model leave the exit open and approximately 1.6 m of pavement behind them. Their ends, picket spacing and the reader assemblies are estimated.
+
+The bike and ramp use the same paving triangles. Each ramp crosses the pavement, rises beneath the roof and falls away behind a barrier. The lower north approach has a suspended sign. Both southern signs sit on the fascia to provide clearance above the uphill approach. The slopes and sign positions are reconstruction choices.
+
 ## Vehicle entrance opposite 十八街
 
 The [southbound approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP) shows the school deck on the left and a clipped hedge on the right. A red panel spans the western part of an open-sided entrance with raised white beams. A second [view from beneath the roof](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=177.19&pitch=0&l=19&tn=B_NORMAL_MAP) shows a light tiled booth, glossy soffit panels, square light grilles and barrier arms. The [reverse view across the fence](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP) aligns this opening with the east end of 十八街. The [aerial preview at 01:15](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75) and overhead imagery give a second check on its position. The views show different dates and finishes.

@@ -1,6 +1,6 @@
 # 绿怡花园十八街
 
-[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). The guided ride follows the street east for 52 metres and brakes beside the gate. It turns the camera towards the courtyard as the bike stops. Drag to look around or take over the bike at any time. The automatic camera turn is disabled when the browser requests reduced motion.
+[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). The guided ride follows the street east for 52 metres at up to 9.1 km/h. The rider glances up at the houses on the left, faces the street again, then slows down over the last 28 metres. It turns the camera towards the courtyard as the bike stops. Drag to look around or take over the bike at any time. The automatic camera turn is disabled when the browser requests reduced motion.
 
 On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
 
@@ -36,9 +36,17 @@ For future checks, start with [中山珠海Andy仔房產’s 绿怡花园 aerial
 
 The game hides the old parking pads and parked cars along the villa strip. At the featured junction, the three paved areas have matching kerb openings. The aerial view keeps the three vehicles visible within its draw range when the car batch fills up. The route planner uses the generated building footprints, including the villas.
 
+## Height of the road and the playing field
+
+[Look south along 学院路](https://teozeng.dev/clifford-ride/#schoolside). The school field is on the left and 绿怡花园 is on the right. The field sits on a garage. The coarse elevation grid originally averaged that raised deck into the street. From the fixed balcony camera, the deck edge appeared about 60 pixels too high compared with the supplied 1280 × 960 photograph.
+
+The [local grade](../xueyuan-grade.js) fits the road independently of the deck. It leaves the house, gate and camera datum untouched. The [projection check](../tests/xueyuan-grade.test.mjs) uses the line through the tops of the fence panels and the near edge of the white fascia. The road at the garage is about 2.1 m lower than the raw grid. The [garage section](school-garage.md) sets the deck and the ramp clearance relative to that road. These are photographic estimates. The ride, terrain triangles and parked vehicles all use the same adjusted grid.
+
 ## The other houses on 十八街
 
-Six houses face south and six face north in this part of the model. The aerial photos and [aerial video previews](bilibili-references.md) show the red-roofed villas in groups, with projecting rooms on different sides. Street photos elsewhere in the garden show arched porticos, black diamond railings, masonry piers and carports. The eleven neighbours of No. 2 use those details in different combinations. The arrangement is an estimate. It does not establish an individual villa’s address or current alterations.
+[Look down at the roofs](https://teozeng.dev/clifford-ride/#luyiroofs) to compare the two rows. Six houses face south and six face north. The long wing projects on the west of the building on **both** sides of the road. The [roof study](garden-roofs.md) compares historical overhead imagery with the supplied photos and the aerial footage. It also identifies patched roofs and rooftop equipment in the seven broad rows south of 九街.
+
+Street photos elsewhere in the garden show arched porticos, black diamond railings, masonry piers and carports. The eleven neighbours of No. 2 use those details in different combinations. Renovations and individual addresses remain uncertain.
 
 * [Villa plans](../garden-villa.js) set the side of each projecting room, window divisions, roof slopes and eave heights. The street map, collision walls and planner follow the L-shaped outlines.
 * [Upper floors](../garden-verandas.js) mix open balconies and glazed rooms with transoms, ironwork, flower boxes, AC units and awnings.

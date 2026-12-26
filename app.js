@@ -22,6 +22,7 @@ import {qingyiBayBlocked} from './qingyi-lanes.js';
 import {blocksWonderlandWest} from './wonderland-west.js';
 import {blocksWonderlandSouth} from './wonderland-south.js';
 import {blocksHuoliAnnex} from './huoli-annex.js';
+import {fuyiTrip,fuyiSpeed,fuyiView,fuyiLook} from './fuyi-ride.js';
 import {wonderlandTrip,wonderlandSpeed,wonderlandView,wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
@@ -34,6 +35,7 @@ import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleS
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
 import {xueyuanSite,xueyuanTrip,xueyuanSpeed,xueyuanView,carriageOffset,xueyuanCars,clippedHedges} from './xueyuan-ride.js';
 import {southCourtBlocked,southCourtLift} from './hospital-court.js';
+import {fuyiBlocked,fuyiLift} from './fuyi.js';
 import {hospitalLook,hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
   vehicleYardTrip,vehicleYardSpeed,vehicleYardView} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
@@ -124,8 +126,8 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {COURT,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
-import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
+import {COURT,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
+import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
@@ -238,10 +240,10 @@ const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i
 let gardenFill=0,courtyardLight=0;
 function atmosphere(){
   const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
-  sun.color.set(t.sun).lerp(col.set(storm.sun),r);
+  sun.color.set(t.sun).lerp(col.set(storm.sun),r).lerp(col.set('#fffaff'),courtyardLight);
   sun.intensity=t.si+(storm.direct-t.si)*r-1.78*gardenFill-.52*courtyardLight;
-  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.18*gardenFill+.71*courtyardLight;
-  hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5).lerp(SU.stormHorizon.value,r);
+  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.34*gardenFill+1.12*courtyardLight;
+  hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
   S.environmentIntensity=t.env*(1+.22*r);
@@ -260,6 +262,9 @@ function setTime(i){
   const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
   const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
+  const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
+  const luyiDay=i===0&&gardenLook(location.hash);
+  const schoolside=luyiDay&&location.hash==='#schoolside';
   const clinicDay=i===0&&hospitalLook(location.hash);
   // Keep the U-shaped roof garden visible between the two tower wings.
   const roofDay=clinicDay&&location.hash==='#skycourt';
@@ -268,8 +273,8 @@ function setTime(i){
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(markets?103:schoolside?281:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(markets?43:schoolside?37:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -316,6 +321,7 @@ const onPrivateGround=t=>
   (D.eastWorks&&worksBlocked(t,W.inside))||
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
+  (D.fuyi&&fuyiBlocked(t))||
   (D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)))||
   (D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
@@ -354,7 +360,8 @@ const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podi
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
-    D.academy?Math.max(academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
+    D.fuyi?fuyiLift(x,z):0,
+    D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
     D.lakeside?lakesideLift(x,z):0,
     D.eastCourt?eastCourtLift(x,z,W.ground):0,
@@ -695,6 +702,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#fuyi':return D.fuyi&&{route:fuyiTrip(W.roads),speed:fuyiSpeed,view:fuyiView};
     case '#wonderland':return mall&&{route:wonderlandTrip(W.roads),speed:wonderlandSpeed,view:wonderlandView};
     case '#terminal':return terminal&&{route:terminalTrip(W.roads),speed:terminalSpeed,view:terminalView};
     case '#club':return D.waterClub&&{route:clubTrip(W.roads),speed:clubSpeed,view:clubView};
@@ -741,8 +749,9 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
+if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>atGarden?6:sitePreset?.d<=35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
 function leaveGarden(){
@@ -811,6 +820,7 @@ function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matri
 function airCam(P,Q){const y=ground(lk.x,lk.z)+(sitePreset?.focus??0);P.set(lk.x+Math.sin(lk.yaw)*Math.cos(lk.p)*lk.d,y+Math.sin(lk.p)*lk.d,lk.z+Math.cos(lk.yaw)*Math.cos(lk.p)*lk.d);mx.lookAt(P,v0.set(lk.x,y,lk.z),UP);Q.setFromRotationMatrix(mx)}
 function start(to){
   if(sitePreset&&to==='ride'){
+    if(sitePreset.fov){cam.fov=rideFov;cam.updateProjectionMatrix()}
     sitePreset=null;
     if(siteLook(location.hash)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
   }
@@ -889,6 +899,9 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(tour.active){
       Object.assign(f,tour.target(bike));
       if(onRoute)top=Math.min(top,district.speed);
+      // Leave time to see both frontages before the final turn to the gate.
+      if(eastApproach&&tour.destination===eastApproach.finish)
+        top=Math.min(top,1.7+.83*clamp((tour.remaining-5)/23,0,1));
       top=Math.min(top,1+Math.max(0,tour.remaining)*.28);
     }else{
       const road=f.r,dir=f.dir,p=W.at(road,f.d),gap=Math.hypot(p[0]-bike.x,p[1]-bike.z);
@@ -945,20 +958,27 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   // Turn towards the brass gate as the guided bike comes to a stop.
   // A manual camera drag or takeover always has priority.
   const autoLook=!ptr.size&&look.t<=0&&!calm;
-  const approachingGate=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
-    tour.remaining<24;
+  const alongVillas=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish;
   const lookingAcross=autoLook&&onRoute;
   if(lookingAcross){
     const {pan,tilt}=district.view(district.route.length-tour.remaining,tour.remaining);
     const blend=1-Math.exp(-dt*3);
     look.x+=(pan-look.x)*blend;
     look.y+=(tilt-look.y)*blend;
-  }else if(approachingGate){
+  }else if(alongVillas&&tour.remaining>=24){
+    // A single unhurried look up at the opposite row. Finish facing
+    // along the street before turning right towards the courtyard.
+    const d=eastApproach.length-tour.remaining;
+    const u=Math.sin(Math.PI*clamp(d/21.5,0,1))**2;
+    const k=1-Math.exp(-dt*5);
+    look.x+=(.79*u-look.x)*k;
+    look.y+=(.332*u-look.y)*k;
+  }else if(alongVillas){
     const u=clamp((24-tour.remaining)/22,0,1);
     const bearing=Math.atan2(COURT.x-bike.x,bike.z-COURT.z);
     const k=1-Math.exp(-dt*7);
     look.x+=((bike.h-bearing)*u*u*(3-2*u)-look.x)*k;
-    look.y+=(.12*u-look.y)*k;
+    look.y+=(.245*u-look.y)*k;
   }
   const finish=tour.update(bike,dt);
   if(finish){
@@ -967,7 +987,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(finish==='off')tip(tour.off);
   }
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
-  if(look.t>0&&!ptr.size)look.t-=dt;if(!approachingGate&&!lookingAcross&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
+  if(look.t>0&&!ptr.size)look.t-=dt;if(!alongVillas&&!lookingAcross&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
   B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
@@ -1142,6 +1162,18 @@ function tick(dt){
   if(fill){
     PO.out.ex.value*=1+(low?.015:.18)*fill+.039*bounce;
     PO.out.con.value*=1-.38*fill;
+    // In the balcony reference the distant high-rises read as cool grey
+    // through humid air, while the gate and kerb retain their contrast.
+    S.fog.density+=.00078*bounce;
+    PO.out.sat.value*=1-.105*bounce;
+  }
+  // Atmospheric perspective between the villas and the distant hill
+  // in the southward aerial. Blend out as we approach the ground or map.
+  if(!low&&time===0){
+    const air=clamp((al-17)/23,0,1)*clamp((147-al)/60,0,1)*
+      clamp((455-Math.hypot(c.x-215,c.z+596))/220,0,1);
+    S.fog.density+=.00068*air;
+    PO.out.sat.value*=1-.065*air;
   }
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
@@ -1207,7 +1239,7 @@ if (hot?.ready) {
     tour.begin(guided);
     // Start on the opening composition instead of whipping the camera
     // through the first glance in a fraction of a second.
-    if(!calm&&(district?.view===wonderlandView||district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
+    if(!calm&&(district?.view===fuyiView||district?.view===wonderlandView||district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
       const {pan,tilt}=district.view(0,guided.length);
       look.x=pan;look.y=tilt;
     }

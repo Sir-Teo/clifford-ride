@@ -2,7 +2,7 @@
 // flight. The wall finishes, enclosures and gate offsets are illustrative.
 const finishes=['#f0efe7','#e9e6dd','#efebe4','#f7f6ee','#dddcd4','#e6e2d9'];
 const frames=['#414640','#353e41','#556869','#695444','#81827b'];
-const tiles=[[1.04,.77,.66],[.94,.63,.53],[1.12,.83,.74],[.89,.69,.62],[1,.68,.56]];
+const tiles=[[.476,.494,1.29],[.406,.417,1.13],[.518,.537,1.41],[.381,.421,1.18],[.44,.452,1.16]];
 // Comparing the opposite passes over the last two detached pairs reveals
 // light extensions covering different amounts of the east terrace. Use
 // a mix of depths for these rows. Exact materials and renovations vary.
@@ -27,17 +27,32 @@ export function gardenRowPlan(row,column,front){
       lowerIron:!glazed&&(service||variant%3!==0),
       upperIron:service||[0,1,3,5,8,9].includes(variant)};
   }
-  // Four parts share a ridge. The first two broad rows can be compared
-  // in the paired 00:15 and 02:00 views, including a few retiled corners.
-  const panels=[common.red,common.red,common.red,common.red]; // NW, NE, SW, SE
-  const dark=[.48,.37,.33];
-  if(row===18&&column===1)panels[1]=panels[3]=[.74,.49,.41];
-  if(row===19){
-    if(column===0)panels[1]=dark;
-    if(column===1)panels[0]=dark;
-    if(column===3){panels[0]=dark;panels[2]=[1.52,1.66,1.63]}
-  }
-  return {...common,panels,rise:1.86+.075*(variant%5),light:row===18?column!==3:variant%4!==0};
+  // North to south, west to east. Each four-letter group reads NW,
+  // NE, SW, SE. Pale patches and dark sectors recur at these corners
+  // in multiple editions of the overhead imagery (docs/garden-roofs.md).
+  const spans=[
+    ['....','...b','....','....'],
+    ['.b..','ab..','....','b.w.'],
+    ['....','....','..a.','....'],
+    ['....','....','....','a..b'],
+    ['....','....','....','....'],
+    ['....','..b.','....','p..w'],
+    ['...w','..p.','....','...a']
+  ];
+  const treatment=spans[row-18][column];
+  const tones={'.':common.red,b:[.188,.284,.664],a:[.347,.403,.883],p:[.81,1.34,1.75],w:[1.15,1.72,1.95]};
+  const panels=Array.from(treatment,c=>tones[c]);
+  // Offsets of blue glazed collectors relative to the ridge, positive
+  // towards the south. Two stand together on the eastern penultimate roof.
+  const collectors=({
+    20:[[[-.92,2.24]],[[-.85,2.17]],[[-.95,2.19]],[]],
+    21:[[[.92,3.38]],[],[],[]],
+    22:[[[-1.01,2.31]],[],[],[]],
+    23:[[],[],[[-.81,2.04]],[[.92,1.93],[3.24,1.93]]],
+    24:[[],[],[[0,-2.18]],[[-1.06,-2.24]]]
+  })[row]?.[column]??[];
+  return {...common,panels,treatment,collectors,rise:1.63+.071*(variant%5),
+    light:row!==18||column!==3};
 }
 
 // The inset porch and the boundary share one coordinate system. Each

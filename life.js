@@ -130,7 +130,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
       first=true;return;
     }time.value+=dt;tick++;
     if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
-    const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.x=null}else if(!place(o,x,z,first?9:80))continue}
+    const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp;
         if(o.rider)v+=(Math.min(v,3.65)-v)*water;
@@ -156,12 +156,19 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
       const O=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);let X=a[0]-tz*O,Z=a[1]+tx*O;
-      if(o.chat){const m=o.i%7;X+=tx*(m?.42:-.42);Z+=tz*(m?.42:-.42)}else if(o.rider||!o.r.s)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5);
+      if(o.chat){
+        // Turn a pair slightly across the pavement so they face one
+        // another without lining up exactly along the rider’s sightline.
+        const v=o.i%7?1:-1,offset=o.wall?0:.16;
+        X+=v*(tx*.42-tz*offset);
+        Z+=v*(tz*.42+tx*offset);
+        o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
+      }else if(o.rider||!o.r.s)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5);
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
         X-=a[3]*shift;Z+=a[2]*shift;
       }
-      if(o.x==null){o.x=X;o.z=Z;o.h=o.chat?Math.atan2(tx,tz)+(o.i%7?PI:0):Math.atan2(tx,tz)}
+      if(o.x==null){o.x=X;o.z=Z;if(!o.chat)o.h=Math.atan2(tx,tz)}
       if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){const dx=o.x-u.x,dz=o.z-u.z,d=dx*dx+dz*dz;if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}}
       // step aside for the rider
       if(!o.rider){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);o.out=(o.out||0)+((d<7&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);if(d<.7){o.x+=dx/(d||1)*(.7-d);o.z+=dz/(d||1)*(.7-d)}}

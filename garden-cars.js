@@ -11,6 +11,21 @@ const finishes={
   amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
   white:[0xf3f4ef,.29,.17]
 };
+// The background PMREM has no street or treeline. Add a broad band of
+// skylight above the reflected horizon on the tinted laminated glass.
+// Use the live hemisphere light so this also fades under rain or at dusk.
+function glazing(shader){
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+    #if NUM_HEMI_LIGHTS > 0
+      vec3 ray=reflect(-normalize(vViewPosition),normal);
+      float up=dot(ray,viewMatrix[1].xyz);
+      float band=smoothstep(-.19,.39,up)*(.082-.041*smoothstep(.39,1.,up));
+      float slope=abs(dot(normal,viewMatrix[1].xyz));
+      band*=.25+.75*smoothstep(.18,.59,slope);
+      outgoingLight+=hemisphereLights[0].skyColor*vec3(.76,.87,1.)*(.006+band);
+    #endif
+    #include <opaque_fragment>`);
+}
 export function gardenCar(model){
   const groups=new Map(),root=new T.Group();
   const glc=model==='glc350';
@@ -23,6 +38,7 @@ export function gardenCar(model){
   for(const [key,parts] of groups){
     const [color,roughness,metalness]=key==='paint'?[glc?0xfafaf8:0x101113,.235,.225]:finishes[key];
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
+    if(key==='glass')material.onBeforeCompile=glazing;
     material.name=key;
     const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);
     const position=new Float32Array(3*size),normal=new Float32Array(3*size);

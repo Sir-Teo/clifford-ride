@@ -6,7 +6,7 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
-The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 past eleven villas and stops by No. 2. The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
+The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 at up to 9.1 km/h. It passes eleven villas and stops by No. 2. [Compare the two rows of roofs](https://teozeng.dev/clifford-ride/#luyiroofs) or [look south along the school field](https://teozeng.dev/clifford-ride/#schoolside). The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
 
 [Ride past 祈福缤纷世界](https://teozeng.dev/clifford-ride/#wonderland) on the westbound side of 鸿福路. The 185 m ride follows the bend towards 学院路. Look back [from the school field](https://teozeng.dev/clifford-ride/#schoolpitch) or see the [east bridge at night](https://teozeng.dev/clifford-ride/#eastbridge). [Compare the two street plans](https://teozeng.dev/clifford-ride/layout.html#wonderland) and [read the photo notes](docs/wonderland-front.md).
 
@@ -51,6 +51,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 [Ride to 祈福文化会所网球场](https://teozeng.dev/clifford-ride/#culture). Follow 福华七街 west for 76 metres. Look right for the two blue tennis courts between the pool and the [basketball courts](docs/culture-club.md).
 
 [Ride to 毓秀小学](https://teozeng.dev/clifford-ride/#yuxiu). Follow the bend beside 迎风阁 and turn north along the sports ground. After 328 metres the bike stops opposite the uphill drive. Turn right and climb past [Hilltop Kindergarten](docs/hilltop.md) to explore the school courtyard. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu) or [check the evidence](docs/yuxiu-evidence.md).
+
+[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) past two rows of shops opposite the hospital. The 278 m ride looks towards [包道](https://teozeng.dev/clifford-ride/#baodao) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops). The [street notes](docs/fuyi.md) link the building outlines, aerial views and shop listings.
 
 [Ride past Clifford Hospital](https://teozeng.dev/clifford-ride/#hospital). The 197-metre ride heads east past the curved entrance of 一号楼 and stops opposite the fountain at 二号楼. Pass either side of the basin to reach the lit steps. [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital) or [check the hospital’s photographs and plans](docs/hospital.md). Visit the [south entrance](https://teozeng.dev/clifford-ride/#southdoors), [roof garden](https://teozeng.dev/clifford-ride/#skycourt) and [west hall](https://teozeng.dev/clifford-ride/#westhall).
 
@@ -234,8 +236,8 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
   gets which layout is made up. Phones keep one layout per zone to save memory. Zone cards quote build years and home counts from fang.com.
 - Stair towers, rooms built out over the gardens and roof edge heights on the low houses are made up. The pilasters follow a photograph of 绿怡居.
 - Small white wall tiles follow photos of 祈福新村C区; which other houses have them is a guess. They are drawn in the shader (`MOSAIC` in world.js).
-- Shop row on 福怡路: names come from map listings and a 2013 residents' guide that put them at or near 钟福广场, 祈福名都 or 福怡路. Only 包道 has coordinates that match its building; which unit each shop has, and three generic shops, are made up.
-- Shopfronts: awnings, hanging signs, fruit crates and the two standing signs on 福怡路 are made up. The inside is drawn behind the glass in the shader (`shopRoom` in world.js).
+- The [two shop buildings on 福怡路](docs/fuyi.md) follow mapped footprints. The 39 storefronts illustrate a mix of tenants from listings of different dates. The precise units, frontages, displays and awnings are estimates.
+- Generic shops elsewhere use an interior drawn behind the glass in the shader (`shopRoom` in world.js).
 - Neighbours at the garden gates (`GATES` in landmarks.js) are made up.
 - Garden fences, gates, house numbers, couplets, letterboxes, canopies, washing and parasols are made up; numbers count along each row.
 - Garden zones: the channel, lagoon and wave court of 海晴居, the pool of 康怡居 and the basins of 蝶舞轩 have outlines from

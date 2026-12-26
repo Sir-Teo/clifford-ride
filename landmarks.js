@@ -30,6 +30,7 @@ import {clubPool} from './club-pool.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeFuyi} from './fuyi.js';
 import {makeHospitalSouth} from './hospital-court.js';
 import {makeHospitalWest} from './hospital-west.js';
 import {makeHospitalEast} from './hospital-east.js';
@@ -566,8 +567,8 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
       boardingPaint(site,terminal);
     }
   }
-  // names over the shop row on 福怡路
-  for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
+  // Fallback for data without the two fitted retail buildings on 福怡路.
+  if(!W.D.fuyi)for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
     let X=x+9;while(X>x+2&&roadGap(X,z)<.75)X-=.25;const y=ground(X,z);box('metal',X,y-.3,z,1.02,4.5,.3,c);box('white',X,y-.2,z,1.3,.42,.6,'#b9b4aa');for(const s of[1,-1])sign([...t],X,y+2.35,z+s*.165,s>0?0:PI,.86,3.3,{bg:c,fg:'#fff',glow:1.5,fill:.8});solid(X,z,1.3,.6)}
   const centre=tops.find(t=>t.mall);
@@ -886,6 +887,7 @@ export function makeLandmarks(scene){
   lakeItems=[];
   const annex=tops.find(t=>t.huoliAnnex);
   if(annex)lakeItems.push(...buildHuoliAnnex(site,annex));
+  if(W.D.fuyi)lakeItems.push(...makeFuyi(site));
   if(W.D.waterClub)lakeItems.push(...clubPool(site));
   if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
   if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));

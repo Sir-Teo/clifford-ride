@@ -15,12 +15,15 @@ for(let id=926;id<=949;id++){
   });
 }
 
-test('only the four identified south faces take the screened roof profile',()=>{
+test('eight mapped towers expose the expected faces toward the field and 18街',()=>{
   assert.deepEqual(surfaces.map(([id,i])=>[data.buildings[id][3],i]),
-    [['22座',3],['21座',0],['23座',1],['20座',0]]);
+    [['22座',2],['22座',3],['21座',0],['21座',3],['23座',0],['23座',1],
+     ['20座',0],['20座',2],['20座',7],['19座',0],['19座',1],['24座',0],['24座',10],
+     ['10座',0],['10座',2],['10座',7],['9座',0],['9座',1]]);
   for(const [id,i,a,b] of surfaces){
-    assert.ok(b[0]>a[0]&&Math.abs(b[1]-a[1])<.5);
+    assert.ok(b[0]>a[0]&&Math.abs(b[1]-a[1])<.5||b[1]>a[1]&&Math.abs(b[0]-a[0])<.5);
     assert.ok(!schoolFace(id,i,b,a));
+    assert.ok(!schoolFace(id,(i+1)%4,a,b));
     assert.ok(!schoolFace(id,i,a,[b[0],b[1]+.1]));
   }
 });
@@ -33,7 +36,8 @@ test('the lower lobby stays clear and the two tall vents step above each twin bl
     const buf=m=>({quad:(...args)=>quads.push([m,...args])});
     wonderlandSkyline({buf,lin,rng},id,i,a,b,base,3.1,31,1.4);
     const u=b[0]-a[0],v=b[1]-a[1],length=Math.hypot(u,v);
-    let tall=0,short=0;
+    const front=u>17,side=v>15;
+    let tall=0,short=0,guards=0;
     for(const [m,A,B,C,D,N,uv,col,seed] of quads){
       assert.ok([A,B,C,D,N,uv,col].flat(2).every(Number.isFinite));
       const [a0,b0,c0,d0,n]=[A,B,C,D,N].map(p=>new Vector3(...p));
@@ -48,12 +52,55 @@ test('the lower lobby stays clear and the two tall vents step above each twin bl
         assert.ok(d<1.31&&d>=-3.81);
         assert.ok(y>base+2.9&&y<roof+4.83);
       }
+      if(id===932&&i===0&&A[2]< -636.8){
+        // 23座 abuts the east end of 22座. Projecting detail here
+        // would pierce its wall at the shared part of the west face.
+        assert.equal(m,'plain');
+        assert.ok(Math.abs(A[0]-a[0])<.01);
+      }
+      if(m==='foyer'&&C[1]<roof)guards++;
       if(m==='foyer'&&C[1]>roof+4)tall++;
       if(m==='foyer'&&C[1]>roof&&C[1]<roof+4)short++;
     }
-    assert.equal(tall,id===938?1:2);
-    assert.equal(short,2*tall);
-    assert.ok(seeds.size>=tall*3);
+    if(front){
+      assert.equal(tall,id===938||id===946?1:2);
+      assert.equal(short,2*tall);
+      assert.ok(seeds.size>=tall*3);
+      assert.ok(guards>=30*tall);
+    }else if(side){
+      assert.equal(tall+short,0);
+      const stair=id===930||id===931||id===932;
+      assert.equal(guards,stair?30:0);
+      assert.equal(seeds.size,stair?id===932?1:2:3);
+    }else{
+      assert.equal(tall,0);
+      assert.equal(short,2);
+      assert.equal(guards,30);
+      assert.equal(seeds.size,3);
+    }
     assert.ok(quads.length<2250);
+  }
+});
+
+test('distant glazing stays ahead of its solid back wall at grazing angles',()=>{
+  for(const [id,i,a,b] of surfaces){
+    const u=b[0]-a[0],v=b[1]-a[1],length=Math.hypot(u,v);
+    const local=([x,y,z])=>[((x-a[0])*u+(z-a[1])*v)/length,y,((z-a[1])*u-(x-a[0])*v)/length];
+    const plaster=[],glass=[];
+    const buf=m=>({quad:(A,B,C,D,N)=>{
+      if(m!=='plain'&&m!=='glass')return;
+      const [l,y,d]=local(A),[h,Y]=local(C);
+      if(N[2]*u-N[0]*v<length-.001)return;
+      (m==='glass'?glass:plaster).push([l,h,y,Y,d]);
+    }});
+    wonderlandSkyline({buf,lin,rng},id,i,a,b,41.25,3.1,31,1.4);
+    for(const [l,h,y,Y,d] of glass){
+      const x=(l+h)/2,z=(y+Y)/2;
+      // Sample the window centre, ignoring overlapping sills and fins.
+      const walls=plaster.filter(([L,H,a,A,D])=>L<x&&x<H&&a<z&&z<A&&D<d);
+      assert.ok(walls.length>0);
+      const gap=d-Math.max(...walls.map(w=>w[4]));
+      assert.ok(gap>.159,`tower ${id} edge ${i} glass clearance ${gap}`);
+    }
   }
 });

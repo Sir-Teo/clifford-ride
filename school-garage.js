@@ -12,6 +12,70 @@ export const blocksSchoolGarage=({x,z,k})=>k<3&&(
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
   x>=245.8&&x<=251&&garageOpenings.some(([a,b])=>z>=a-.5&&z<=b+.5));
 
+// The two ramps share a profile. The kerb crosses in front of the portals,
+// then the deck over the cut-and-cover garage constrains the crest height.
+const rampStart=245.85,cell=.45,columnsAcross=28;
+function rampY(ground,deck,x,z){
+  // Cross the pavement at its height. Limit the rise at the north
+  // entrance, where the road sits lower than the southern approach.
+  const toe=rampStart+3*cell,curb=ground(toe,z)+.282;
+  const crest=Math.min(deck-2.95,curb+.81);
+  if(x<toe)return ground(x,z)+.15+.132*Math.min(1,(x-rampStart)/cell);
+  const t=Math.min(1,(x-toe)/(254-toe));
+  const profile=curb+(crest-curb)*t-.077*Math.max(0,x-254);
+  return Math.max(ground(x,z)+.064,profile);
+}
+
+export function schoolGarageLift(x,z,ground){
+  if(x<rampStart||x>rampStart+columnsAcross*cell||z< -541||z> -420)return 0;
+  for(const [a,b] of garageOpenings){
+    if(z<a+.1||z>b-.1)continue;
+    // Use the same diagonal as the paving quads. In particular, the
+    // crest falls between two samples just before the barrier.
+    const deck=schoolDeckHeight(ground),step=(b-a-.2)/10;
+    const i=(x-rampStart)/cell,j=(z-a-.1)/step;
+    const I=Math.min(columnsAcross-1,Math.floor(i)),J=Math.max(0,Math.min(9,Math.floor(j)));
+    const u=i-I,v=j-J;
+    const at=(p,q)=>rampY(ground,deck,rampStart+(I+p)*cell,a+.1+(J+q)*step);
+    const h=u>v?(1-u)*at(0,0)+(u-v)*at(1,0)+v*at(1,1)
+      :(1-v)*at(0,0)+(v-u)*at(0,1)+u*at(1,1);
+    return h-ground(x,z);
+  }
+  return 0;
+}
+
+// Powder-coated pavement rails on either side of the northern exit. Each
+// section follows the kerb, with a local datum at the foot of each post.
+function schoolRails({ground,box,walls}){
+  const pale='#d4d6d1',silver='#abb2b4',post='#e4e5df';
+  const curb=z=>240.4-.4*(z+590.3)/194.5+5.95;
+  for(const [a,b,n] of [[-570.25,-541.88,12],[-528.05,-518.6,4]]){
+    walls.push([curb(a),a,curb(b),b]);
+    const pitch=(b-a)/n;
+    for(let i=0;i<=n;i++){
+      const z=a+i*pitch,x=curb(z),y=ground(x,z)+.26;
+      box('metal',x,y-.074,z,.15,.132,.16,silver);
+      box('white',x,y+.058,z,.067,1.038,.067,post);
+      box('metal',x,y+1.096,z,.083,.032,.083,silver);
+      if(i===n)continue;
+      const Z=z+pitch*.5,X=curb(Z);
+      const dy=ground(curb(z+pitch),z+pitch)+.26-y,Y=y+.5*dy;
+      const rx=-Math.atan2(dy,pitch),length=Math.hypot(pitch,dy)-.061;
+      box('white',X,Y+.146,Z,.04,.044,length,pale,0,rx);
+      box('white',X,Y+1.008,Z,.05,.053,length,pale,0,rx);
+      // Connect the pickets to the actual crossbars, even on a slope.
+      for(let j=1;j<13;j++){
+        const t=z+j*pitch/13;
+        box('white',curb(t),y+j*dy/13+.188,t,.032,.822,.032,'#aeb4b4');
+      }
+      for(const s of [-1,1]){
+        const t=s*(pitch*.5-.072);
+        box('metal',curb(Z+t),Y+1.002+t*dy/pitch,Z+t,.054,.061,.08,silver,0,rx);
+      }
+    }
+  }
+}
+
 function laneSigns({cv,tx,mats,night}){
   if(mats.schoolParking)return;
   const [c,g]=cv(1024,256);
@@ -33,7 +97,7 @@ function laneSigns({cv,tx,mats,night}){
 
 export function schoolGarage(env){
   const {box,buf,ground,lin,walls}=env,deck=schoolDeckHeight(ground);
-  const white='#efede8',ash='#acb2b5',slate='#525c62',dark='#242b2e',black='#11171b';
+  const white='#efede8',ash='#ced1d1',slate='#525c62',dark='#242b2e',black='#11171b';
   const block=(x0,x1,z0,z1,y,Y,c,m='plain')=>box(m,(x0+x1)/2,y,(z0+z1)/2,x1-x0,Y-y,z1-z0,c);
   const wall=(x,z,u,v)=>walls.push([x,z,u,v]);
   const west=(m,x,z,Z,y,Y,c,uv=[[0,0],[1,0],[1,1],[0,1]])=>
@@ -74,23 +138,31 @@ export function schoolGarage(env){
     }
   }
 
+  schoolRails(env);
   laneSigns(env);
   for(const [a,b] of garageOpenings){
     const single=b-a<16,mid=(a+b)/2;
     // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
     block(248.4,251.1,a,b,ceiling,deck-.24,white,'white');
     block(248.28,251.3,a-.2,b+.2,deck-.24,deck-.08,ash,'metal');
+    // Folded upper lip, reveal and coping above the dark band. The
+    // pale panels are wider than the narrow joints between them.
+    block(248.13,248.41,a-.24,b+.24,deck-.13,deck+.072,white,'white');
+    block(248.09,248.18,a-.25,b+.25,deck+.06,deck+.103,ash,'metal');
+    block(248.13,248.43,a-.22,b+.22,deck-.79,deck-.735,slate,'metal');
     block(248.19,248.4,a-.2,b+.2,deck-.76,deck-.1,dark,'metal');
     const ribs=single?9:16,pitch=(b-a+.4)/ribs;
     for(let i=0;i<ribs;i++){
       const z=a-.2+i*pitch;
-      block(248.15,248.22,z+.016,z+pitch-.016,deck-.732,deck-.12,ash,'metal');
+      block(248.15,248.22,z+.009,z+pitch-.009,deck-.732,deck-.12,ash,'white');
       block(248.2,251.06,z,z+.105,deck-.08,deck+.046,white,'metal');
     }
     for(const z of single?[a+.38,b-.38]:[a+.38,mid,b-.38]){
       for(const x of [249.52,253.6]){
-        box('metal',x,low,z,.58,ceiling-low,.68,slate);
-        box('metal',x-.296,low,z,.024,ceiling-low-.025,.61,'#707980');
+        const h=ground(x,z)+.66;
+        box('metal',x,low,z,.58,h-low,.68,slate);
+        box('white',x,h,z,.58,ceiling-h,.68,x<250?'#d0d3d4':'#929ca0');
+        box('metal',x-.296,h,z,.024,ceiling-h-.025,.61,x<250?'#b5bdbf':'#707980');
         box('white',x,ceiling-.18,z,.8,.18,.94,white);
         wall(x-.3,z-.34,x-.3,z+.34);
       }
@@ -98,35 +170,58 @@ export function schoolGarage(env){
       block(249.49,258.5,z-.26,z+.26,deck-2.8,deck-2.71,'#e4bf54','white');
     }
     for(const [i,z] of (single?[mid]:[mid-5.3,mid+5.3]).entries()){
-      const v=i?.015:.515;
-      block(248.21,248.48,z-2.4,z+2.4,deck-1.31,deck-.73,black,'metal');
-      west('schoolParking',248.19,z-2.38,z+2.38,deck-1.3,deck-.74,[1,1,1],
+      // The southern approach is uphill. Hang the exit sign at the
+      // northern ramp, but set both southern signs against the fascia.
+      const v=i?.015:.515,face=single?248.21:248.11,y=deck-(single?1.26:.72);
+      block(face,248.48,z-2.4,z+2.4,y,y+.53,black,'metal');
+      // Small hanging camera beside the sign and a pair of recessed
+      // lamps under the leading edge. Keep the centre of the span free.
+      const end=z-3.31,foot=deck-(single?1.18:.975);
+      box('metal',248.38,foot+.07,end,.093,ceiling-foot-.07,.093,ash);
+      box('white',248.27,foot,end,.34,.174,.212,white);
+      box('metal',248.089,foot+.019,end,.034,.118,.158,dark);
+      for(const s of [-1,1]){
+        block(248.59,248.82,z+3*s-.56,z+3*s+.56,ceiling-.081,ceiling,slate,'metal');
+        block(248.62,248.79,z+3*s-.5,z+3*s+.5,ceiling-.095,ceiling-.08,'#f7f2d9','white');
+      }
+      west('schoolParking',face-.02,z-2.38,z+2.38,y+.01,y+.464,[1,1,1],
         [[.005,v],[.995,v],[.995,v+.47],[.005,v+.47]]);
-      west('white',258.47,z-4.98,z+4.98,low,ceiling,lin('#10141a'));
+      // Shadowed returns and recessed header mark the descent behind
+      // the barriers. Continue the edge stripe into the shade.
+      west('white',258.47,z-4.98,z+4.98,low,ceiling,lin('#0e1419'));
+      block(258.19,258.49,z-4.98,z+4.98,ceiling-.21,ceiling,'#2d3335');
+      for(const s of [-1,1]){
+        const t=z+s*4.51;
+        block(257.51,258.49,t-.42,t+.42,low,ceiling-.21,'#272f32');
+        block(257.47,257.52,t-.41,t+.41,deck-2.8,deck-2.71,'#84764f');
+        block(257.98,258.49,t-.57,t+.57,ceiling-.35,ceiling-.21,'#373b39');
+        block(258.35,258.46,z+s*2-.69,z+s*2+.69,ceiling-.48,ceiling-.44,'#9c9d8e','white');
+      }
       for(const x of [250.1,253.5,256.4])
         block(x-.047,x+.047,z-2,z+2,ceiling-.072,ceiling,'#f8f5db','white');
       // Barrier arms and ticket readers. The exit and entry arrows face the road.
-      const stop=254.25;
-      box('metal',stop,deck-3.68,z-3.76,.54,1.48,.52,'#b8b8b2');
-      box('white',stop-.28,deck-2.58,z-3.76,.038,.22,.36,black);
-      box('white',stop,deck-2.52,z-.03,.082,.121,7.21,white);
-      for(let j=0;j<10;j++)box('white',stop-.05,deck-2.52,z-3.21+j*.712,.025,.121,.31,'#ce4733');
+      const stop=254.25,base=rampY(ground,deck,stop,z-3.76),arm=base+.91;
+      box('metal',stop,base-.09,z-3.76,.54,1.27,.52,'#b8b8b2');
+      box('white',stop-.28,base+.81,z-3.76,.038,.22,.36,black);
+      box('white',stop,arm,z-.03,.082,.121,7.21,white);
+      for(let j=0;j<10;j++)box('white',stop-.05,arm,z-3.21+j*.712,.025,.121,.31,'#ce4733');
     }
 
     // Conform to the rising verge, crest just inside the canopy, then slope
     // gently down to the screened opening. The below-grade storeys are hidden.
-    const rampY=(x,z)=>{
-      const curb=ground(245.85,z)+.15,crest=deck-2.95;
-      const t=Math.min(1,(x-245.85)/8.15);
-      const profile=curb+(crest-curb)*t-.077*Math.max(0,x-254);
-      return Math.max(ground(x,z)+.064,profile);
-    };
-    for(let i=0;i<28;i++){
-      const x=245.85+i*.45,X=x+.45;
+    for(let i=0;i<columnsAcross;i++){
+      const x=rampStart+i*cell,X=x+cell;
+      // Close both exposed ramp edges up to the masonry side walls.
+      for(const [z,n] of [[a+.1,-1],[b-.1,1]]){
+        const l=n>0?x:X,r=n>0?X:x;
+        const h=rampY(ground,deck,l,z),H=rampY(ground,deck,r,z);
+        buf('plain',x,z).quad([l,low,z],[r,low,z],[r,H,z],[l,h,z],[0,0,n],
+          [[0,0],[.15,0],[.15,(H-low)/3],[0,(h-low)/3]],lin('#9e9b95'));
+      }
       for(let j=0;j<10;j++){
         const step=(b-a-.2)/10,z=a+.1+step*j,Z=z+step;
         const p=[[x,z],[x,Z],[X,Z],[X,z]];
-        buf('lane',x,z).quad(...p.map(([u,v])=>[u,rampY(u,v),v]),[0,1,0],
+        buf('lane',x,z).quad(...p.map(([u,v])=>[u,rampY(ground,deck,u,v),v]),[0,1,0],
           p.map(([u,v])=>[u*.32,v*.32]),lin(i<10?'#cecbc4':i<20?'#918e88':'#555a5c'));
       }
     }

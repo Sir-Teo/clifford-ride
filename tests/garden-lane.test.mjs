@@ -75,7 +75,7 @@ test('the full garden strip follows the change from six to four homes per row',(
     roofs[villas.indexOf(near[0])].push([x,z]);
   }
   for(const [i,v] of villas.entries()){
-    assert.equal(roofs[i].length,v.quarters?28:v.rowPlan?22:32,v.seed);
+    assert.equal(roofs[i].length,v.quarters?28:v.row===1||v.row===2?24:22,v.seed);
     roofs[i]=footprint(roofs[i]);
   }
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
@@ -112,8 +112,9 @@ test('both planted beds frame the parked vehicles, gate and globes on the balcon
   for(let i=0;i<nv;i++){
     point.fromArray(P,3*i).project(cam);
     const u=(1+point.x)*640,v=(1-point.y)*480;
-    // Bounds of the three vehicles in the 1280 × 960 reference framing.
-    if(v>440&&v<563&&u>540&&u<810 ||
+    // The photo shows fine leaves over the front of the GLC and the
+    // yellow van. Protect the visible rear, tail lights and roof lines.
+    if(v>440&&v<563&&u>540&&u<685 ||
        v>315&&v<380&&u>500&&u<625 ||
        v>346&&v<430&&u>842&&u<1000)
       assert.fail('foliage cuts into a vehicle at '+[u,v]);
@@ -306,7 +307,7 @@ test('the paved surfaces under the three vehicles follow the slope and darken un
   }
 });
 
-test('the two rows mirror the projecting bay in the same direction as the 3D windows',()=>{
+test('both rows put their projecting glazed bays at the west end',()=>{
   for(const row of [1,2]){
     const homes=villas.filter(v=>v.row===row);
     const hands=new Set(),rises=new Set();
@@ -330,7 +331,7 @@ test('the two rows mirror the projecting bay in the same direction as the 3D win
       }
       assert.ok(count>=12);
     }
-    assert.equal(hands.size,2);
+    assert.deepEqual([...hands],[-1]);
     assert.ok(rises.size>=5);
   }
 });

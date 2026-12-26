@@ -13,7 +13,8 @@ function build(front,feature,width=9.6){
     const extra=y>8.9?.6:0;
     assert.ok(extX<=width/2+extra);
     const balcony=feature&&y>=2.98&&y<4.22&&front*z>=6.35;
-    assert.ok(extZ<=(balcony?7.62:6.5+extra));
+    const condenser=feature&&y>=6.18&&y<7&&front*z>6;
+    assert.ok(extZ<=(balcony?7.62:condenser?6.62:6.5+extra));
     boxes.push([m,x,y,z,w,h,d,c,yaw]);
   }
   gardenVilla({x:0,z:0,width,depth:13,front,base:0,lo:-.4,
@@ -21,7 +22,7 @@ function build(front,feature,width=9.6){
   return {cells,boxes};
 }
 
-test('both villa orientations and the balcony variant have two tiled hips and three glazed floors',()=>{
+test('both villa orientations and the balcony variant have tiled roofs and three glazed floors',()=>{
   for(const [front,feature] of [[1,false],[-1,false],[-1,true]]){
     const {cells}=build(front,feature);
     const {tile,dquPane:g}=cells;

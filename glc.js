@@ -102,7 +102,7 @@ export function glc350(add){
   skin(14,8,(u,v)=>{
     const [x,y,z]=cap(lerp(-.825,.315,u),lerp(-.825,.825,v));
     return [x,y+.004,z];
-  },'black');
+  },'glass');
   for(const side of [-1,1]){
     skin(66,8,(u,v)=>flank(lerp(-2.135,1.175,u),v,side),'paint');
     const windowEdge=(t,h)=>{

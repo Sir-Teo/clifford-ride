@@ -13,6 +13,41 @@ export function entranceSpan({x,seed},rng){
   return {r,stone,gate,half};
 }
 
+// Rounded upper corners and shallow scallops catch a moving highlight
+// above the coping. Match the raised leaves to the shape of the plot.
+function border({ground,buf},x,z,length,height,tint){
+  const b=buf('hedge',x,z),n=Math.ceil(length/.22);
+  const normals=[[0,0,-1],[0,.71,-.71],[0,1,0],[0,.71,.71],[0,0,1]];
+  function cut(i){
+    const X=x+length*(i/n-.5),y=ground(X,z);
+    const r=.263+.023*Math.cos(7.3*X+z);
+    const h=height+y-.06+.037*Math.sin(X*5.8+z)+.034*Math.cos(12*X-z);
+    return [[-r,y-.14],[-r,h-.1],[-r+.1,h],[r-.1,h],[r,h-.11],[r,y-.14]]
+      .map(([d,Y])=>[X,Y,z+d]);
+  }
+  const face=(q,normal,level)=>{
+    const uv=q.map(([X,Y,Z])=>[(normal[0]?Z:X)*.74,(normal[1]===1?Z:Y)*.74]);
+    b.quad(...q,normal,uv,[level*tint,.64*level,.46*level]);
+  };
+  let a=cut(0);
+  for(let i=1;i<=n;i++){
+    const p=cut(i);
+    for(let k=0;k<5;k++){
+      const q=[a[k],a[k+1],p[k+1],p[k]];
+      face(q,normals[k],k===2?1.05:k===1||k===3?.92:.61);
+    }
+    a=p;
+  }
+  for(const sign of [-1,1]){
+    const p=cut(sign<0?0:n);
+    for(let k=0;k<2;k++){
+      const q=[p[k],p[k+1],p[4-k],p[5-k]];
+      if(sign<0)q.reverse();
+      face(q,[sign,0,0],.68);
+    }
+  }
+}
+
 export function gardenFrontage(env,v,wall){
   const {x,z,edge,front,seed}=v;
   const {ground,box,buf,walls,rng}=env;
@@ -127,8 +162,7 @@ export function gardenFrontage(env,v,wall){
     // A recessed green border leaves room for the existing street trees.
     const narrow=opposite&&side>0;
     const length=narrow?1.25:span*.79,hx=narrow?213.35:mid;
-    box('hedge',hx,ground(hx,edge)-.06,edge-front*.49,length,
-      low+.21+r()*.32,.58,[.56+r()*.27,.7+r()*.25,.48]);
+    border(env,hx,edge-front*.49,length,low+.21+r()*.32,.81+r()*.21+r()*.1);
     // Reuse the glazed flowerpot and shoot atlas, scaled for the ground.
     for(let i=0;i<(side===front?2:1);i++){
       const X=gate+side*(half+.41+i*.1),Z=edge-front*(1.15+i*.98);

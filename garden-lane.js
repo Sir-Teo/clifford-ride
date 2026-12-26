@@ -23,6 +23,16 @@ export const gardenFov=59.26;
 const yaw=-.7405,p=.2669,d=19.74;
 export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
   z:-508.68-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
+// A plan view of the two sides of 18街 and a southward view along
+// 学院路, using the athletic field and the villa roofs as landmarks.
+export function gardenLook(hash){
+  switch(hash){
+    case '#luyiroofs':return {x:180,z:-523.6,d:54,yaw:.006,p:1.33,focus:6};
+    // Fitted to the canopy, scoreboard and first three rows in the
+    // south-facing photo. The track runs to the left of the road.
+    case '#schoolside':return {x:193,z:-310,d:301,yaw:Math.PI-.069,p:.072,focus:19.4,fov:46};
+  }
+}
 export const gardenFenceX=z=>228.26+.0036*(z+524);
 // Local estimates from the aerial and balcony view. Avoid assigning lot
 // numbers or repeating parked vehicles mechanically along the curb.
@@ -125,7 +135,14 @@ for(const {x,z,edge,front,seed,partition} of rowGardens){
 const pavementTrees=new Map([[-562.5,1.08],[-555.4,1.21],[-547.3,1.29],[-541.6,1.37],[-535.2,1.48]]);
 export function gardenCanopy(items){
   for(const t of items){
-    if(t.k!==0||t.x!==232.3||!pavementTrees.has(t.z))continue;
+    if(t.k!==0)continue;
+    // The southward aerial shows the trees forming a nearly continuous
+    // windbreak. Keep the original trunk spacing and the road openings.
+    if(t.x>=231&&t.x<=232.2&&t.z> -511&&t.z< -322){
+      t.s=1.3+.16*Math.sin(t.z*1.75);
+      continue;
+    }
+    if(t.x!==232.3||!pavementTrees.has(t.z))continue;
     t.s=pavementTrees.get(t.z);
     t.crown=1;
   }
@@ -194,6 +211,81 @@ for(const [x,z,s] of [[204.1,-518.45,1.5],[205.29,-518.23,1.13],[204.66,-516.7,1
     [216.97,-515.83,1.47],[217.09,-514.64,1.32],[216.2,-513.2,1.7],
     [214.69,-529.12,1.42],[215.91,-529.75,1.47],[216.92,-529.19,1.62]])
   gardenTrees.push({x,z,k:2,s,c:[1.25,1.48,.71]});
+// The 2021 oblique view shows an almost continuous line of crowns on
+// the south side of 十八街. Reserve the space through each gateway and
+// the sightline between the last garden, the street sign and the fence.
+for(const t of gardenTrees){
+  if(t.k!==0||t.x>205||t.x<143||Math.abs(t.z+524)>7)continue;
+  t.s*=1.19+.11*Math.cos(t.x);
+  t.crown=t.x<171?0:1;
+}
+for(const [x,z,s,crown] of [
+  [151.82,-515.58,1.19,0],[156.36,-530.84,.91,1],[164.49,-516.74,1.41,0],
+  [168.42,-529.89,.88,0],[176.51,-517.36,1.21,1],[181.38,-530.79,1.07,1],
+  [189.03,-516.14,1.27,0],[193.48,-531.71,1.24,0],[201.18,-516.6,.96,1],
+  [213.48,-535.13,1.03,0]
+]){
+  if(!gardenTrees.some(t=>t.k===0&&Math.hypot(t.x-x,t.z-z)<3.4))
+    gardenTrees.push({x,z,s,crown,k:0,azimuth:x*.45});
+}
+// Interrupted rear garden belts between the first three pairs of rows.
+// The roofs constrain trunk positions much more tightly than crown spread.
+for(const [j,z] of [-552.65,-492.05,-427.945].entries()){
+  for(let i=0;i<11;i++){
+    const a=(i+11*j)*2.132;
+    if(Math.sin(a)>.91)continue;
+    const x=147.8+i*6.21+1.18*Math.cos(1.4*a);
+    const Z=z+1.17*Math.sin(a);
+    gardenTrees.push({x,z:Z,k:0,s:1.17+.19*Math.cos(a),azimuth:a,crown:i%2});
+    for(const off of [-1.8,1.24])gardenTrees.push({x:x+off,z:Z-.49*Math.cos(a+off),
+      k:2,s:1.67+.44*Math.sin(a+off),azimuth:a+off,c:[1,1.17,.85]});
+  }
+}
+// Secondary growth behind the front wall. Vary the height and depth of
+// the clipped beds, with occasional small gold-green leaves above them.
+for(const {feature,seed,x,edge,row,front} of villas){
+  if(feature||row!==1&&row!==2)continue;
+  for(const sign of [-1,1])for(let j=0;j<5;j++){
+    const a=seed*1.648+j*7.76+sign;
+    const X=x+sign*(2.78+.52*j+.13*Math.cos(a)),Z=edge-front*(.97+.43*Math.sin(a)*Math.sin(a));
+    if(row===2&&X>202.02||X<144||X>213.5)continue;
+    const s=.88+.46*Math.cos(a*.26)**2;
+    gardenTrees.push({x:X,z:Z,k:2,s,lift:.47+.52*Math.sin(a*.15)**2,
+      c:j%3?[1.11,1.16,.8]:[1.62,1.44,.79],azimuth:a});
+  }
+}
+// The olive-coloured fan rising from the pots in the photograph partially
+// masks the van, with a lower, more yellow flush to the left of the sink.
+for(const [j,[u,v,h,s]] of [
+  [-2.75,-.84,2.01,1.03],[-2.84,-1.03,2.43,1.13],[-2.93,-1.33,2.62,.96],
+  [-2.56,-1.18,2.42,.83],[-2.72,-1.51,2.85,.69],[-3.38,-1.67,2.38,1.01],
+  [-3.56,-1.98,2.65,.85],[-3.14,-1.93,2.77,1.07],[-3.79,-2.48,2.92,.87],
+  [-3.19,-2.92,2.97,.76],[-3.01,-3.32,2.67,1.23],[-3.85,-3.9,2.79,1.39],
+  [2.83,-1.45,2.03,1.12],[2.96,-1.56,2.79,1.27],[3.31,-1.81,3.05,.87],
+  [2.82,-1.27,3.34,.89],[3.14,-1.81,3.79,.74],[2.99,-4.21,1.22,1.1]
+].entries()){
+  const [x,z]=courtPoint(u,v);
+  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:j*2.397,c:u<0?
+    (j%3?[1.89,1.64,1.05]:[2.08,1.79,1.07]):[1.93,1.78,.68]});
+}
+// Sunlit twigs at the neighbour’s meter, with a gap under the crown.
+// The potted trees on the right of the gate overlap the car in elevation
+// only. Their branches stay above the lintel and clear of the path.
+for(const [i,[x,z,h,s]] of [
+  [213.12,-528.97,2.21,1.66],[213.58,-529.29,2.83,1.58],
+  [214.24,-528.84,2.45,1.69],[214.91,-529.23,2.64,1.31],
+  [215.34,-528.68,2.36,1.35],[214.12,-528.84,3.15,1.44],
+  [213.64,-528.53,3.08,1.41],[213.98,-529.61,1.31,1.51],
+  [212.5,-529.16,2.63,1.41],[215.55,-529.12,1.71,1.68]
+].entries())gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*1.29,c:i%3?[1.85,1.72,.93]:[2.5,2.11,1.09]});
+for(const [i,[u,v,h,s]] of [
+  [-2.49,-.68,2.49,.76],[-2.81,-.57,2.53,.83],
+  [-3.56,-1.62,3.06,.72],[-3.61,-1.66,2.84,.95],[-3.14,-1.27,2.59,.77],
+  [-3.07,-2.57,2.8,.78],[-2.79,-1.72,2.03,.72],[-2.72,-2.2,1.63,.92]
+].entries()){
+  const [x,z]=courtPoint(u,v);
+  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*1.71,c:i%2?[2.06,1.74,1.12]:[2.61,2.2,1.25]});
+}
 const approach=(x,z)=>x>201.8&&x<228.5&&z> -539.2&&z< -505;
 export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<72&&(
   villas.some(v=>Math.abs(x-v.x)<v.width/2+.3&&Math.abs(z-v.z)<7)||
@@ -355,6 +447,18 @@ export function gardenLane(env){
   box('plain',postX,postH-.06,postZ,.53,1.65,.53,'#e4e2d9');
   box('white',postX,postH+1.58,postZ,.62,.085,.62,'#f3eee6');
   box('hedge',215.85,postH,postZ,2.39,.67,.68,[.41,.58,.26]);
+  // The recessed meter panel, capped pier and iron top on the return wall
+  // are visible across the road to the left of the no-entry sign.
+  box('metal',postX,postH+.42,postZ+.273,.402,.85,.025,'#8f9694');
+  box('plain',postX,postH+.445,postZ+.29,.363,.798,.022,'#b6b7ae');
+  box('metal',postX+.133,postH+.784,postZ+.31,.031,.14,.022,'#766e65');
+  box('plain',postX,postH+1.52,postZ,.586,.071,.586,'#c3beb0');
+  for(let i=0;i<15;i++){
+    const X=211.72+i*.166;
+    box('metal',X,postH+.971,postZ+.122,.023,.692,.022,'#272835');
+  }
+  for(const h of [1.282,1.563])
+    box('metal',212.882,postH+h,postZ+.122,2.375,.028,.034,'#343137');
   // Perimeter wall is separate from the oblique villa gate.
   for(let i=0;i<32;i++){
     const a=-583+4*i,b=a+4,X=gardenFenceX(a),U=gardenFenceX(b),H=ground(X,a);

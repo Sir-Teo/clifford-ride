@@ -1,3 +1,4 @@
+import {shrubShoots} from './shrub-shoots.js';
 import {canopyProfile,broadleafWood} from './distance-canopy.js';
 // Procedural models: trees, cars, lamps, the bike and its rider.
 import * as T from './lib/three.module.min.js';
@@ -68,7 +69,7 @@ const barkDraw=(lo,hi)=>(g,w,h)=>{const r=rng(31);g.fillStyle=lo;g.fillRect(0,0,
 export function treeModels(){
   const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,map:photoTex('bark',150,.7,1.15),bumpMap:canvasTex(256,512,barkDraw('#777','#fff')),bumpScale:5});
   const leafDraw=(n,sz,h0)=>g=>{const r=rng(2);for(let i=0;i<n;i++){const k=i/n,a=r()*7,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=sz*(.7+r()*.6),l=13+k*15+r()*9;g.save();g.translate(x,y);g.rotate(r()*7);g.scale(s,s*(.55+r()*.45));const q=g.createLinearGradient(0,-6,0,6);q.addColorStop(0,`hsl(${h0+r()*22},${34+r()*18}%,${l+5}%)`);q.addColorStop(.5,`hsl(${h0+r()*18},${34+r()*18}%,${l}%)`);q.addColorStop(1,`hsl(${h0+10},38%,${l*.72}%)`);g.fillStyle=q;g.beginPath();g.moveTo(-11,0);g.bezierCurveTo(-5,-7.5,5,-6,12,0);g.bezierCurveTo(5,6,-5,7.5,-11,0);g.fill();g.restore()}};
-  const leaf=leafMat(leafDraw(420,.92,76)),bush=leafMat(leafDraw(330,1.05,82));
+  const leaf=leafMat(leafDraw(420,.92,76)),bush=leafMat(g=>shrubShoots(g,rng));
   const frond=leafMat(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
   // a grown skeleton: limbs fork, foliage gathers round the twig ends
   const grow=(det,{seed=17,n0=6,sp=.62,sq=.4,len=.78,trunk=3,rise=.1}={})=>{const r=rng(seed),W=[],tips=[],lim=(p,d,l,rad,k)=>{const e=p.clone().addScaledVector(d,l);if(det||k<2)W.push([p,e,rad,rad*.68,k]);if(k===3){tips.push(e);return}if(k===2)tips.push(e.clone());const n=k===0?n0:k===1?3:2,a0=r()*7;for(let i=0;i<n;i++){const a=a0+i/n*6.283+r()*.6,an=k===0?sp+r()*sq:.45+r()*.4,s=new T.Vector3(Math.cos(a),0,Math.sin(a)),v=d.clone().multiplyScalar(Math.cos(an)).addScaledVector(s,Math.sin(an)).add(new T.Vector3(0,rise,0)).normalize(),o=k===0?e.clone().addScaledVector(d,-r()*.7):e;lim(o,v,l*(k===0?len:.66)*(.8+r()*.35),rad*(k===0?.46:.58),k+1)}};lim(new T.Vector3(0,-.1,0),new T.Vector3(.03,1,.02).normalize(),trunk,.2,0);return{W,tips}};
@@ -118,7 +119,7 @@ export function treeModels(){
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}
       g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L)};
   const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']]),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
-  const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58))}return merge(L)})();
+  const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L)})();
   const low=[
     [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,6.04,1.25],[TI,4.45,10.28,1.03],
     [{},3.7,9.38,0]

@@ -58,7 +58,7 @@ export function clippedHedges({ground,buf}){
       for(let j=0;j<3;j++){
         const q=[p[j],p[7-j],p[6-j],p[j+1]];
         if(dir<0)q.reverse();
-        b.quad(...q,[0,0,dir],q.map(([x,y])=>[x*.6,y*.6]),[.88,.97,.81]);
+        b.quad(...q,[0,0,dir],q.map(([x,y])=>[x*.6,y*.6]),[.72,.73,.62]);
       }
     };
     let a=profile(0);cap(a,-1);
@@ -66,7 +66,7 @@ export function clippedHedges({ground,buf}){
       const p=profile(i),b=buf('hedge',a[0][0],a[0][2]);
       const u=a[0][2]*.59,U=p[0][2]*.59;
       for(let j=0;j<7;j++){
-        const k=j+1,col=j===0||j===6?[.49,.58,.44]:j===3?[1.27,1.28,.93]:[.95,1.07,.85];
+        const k=j+1,col=j===0||j===6?[.34,.35,.27]:j===3?[1.08,1.03,.82]:[.78,.74,.65];
         b.quad(a[j],p[j],p[k],a[k],normals[j],[[u,v[j]],[U,v[j]],[U,v[k]],[u,v[k]]],col);
       }
       a=p;

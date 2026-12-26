@@ -45,7 +45,7 @@ export function wonderlandLook(hash){
     case '#shopfront':return {x:313,z:-621,d:20.6,yaw:-.172,p:-.205,focus:6.85};
     case '#southbridge':return {x:353,z:-607,d:35,yaw:1.477,p:-.068,focus:7.3};
     // Look over both goals from just north of the sports hall.
-    case '#schoolpitch':return {x:300.1,z:-522.3,d:120,yaw:.0104,p:.081,focus:5.5};
+    case '#schoolpitch':return {x:300.1,z:-522.3,d:120,yaw:.0104,p:.081,focus:3.37};
     case '#eastbridge':return {x:600.4,z:-832,d:43.3,yaw:Math.PI,p:.207,focus:5.06};
     case '#westdrive':return {x:260.1,z:-747,d:20.7,yaw:-1.483,p:-.19,focus:4.55};
   }

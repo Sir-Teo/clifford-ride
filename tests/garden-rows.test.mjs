@@ -96,3 +96,67 @@ test('208 new aprons meet flush kerbs on the correct sides of all 16 other cross
     assert.ok(!gardenTrees.some(t=>Math.abs(t.x-gate)<half+.25&&Math.abs(t.z-g.edge)<2.4));
   }
 });
+
+test('broad roof treatments keep the pale end repairs and dark sectors on the correct corners',()=>{
+  const row=n=>villas.filter(v=>v.row===n).map(v=>v.rowPlan);
+  assert.equal(row(18)[1].treatment[3],'b');
+  assert.equal(row(19)[3].treatment,'b.w.');
+  assert.equal(row(21)[3].treatment[3],'b');
+  assert.equal(row(23)[1].treatment[2],'b');
+  assert.equal(row(23)[3].treatment,'p..w');
+  assert.equal(row(24)[0].treatment[3],'w');
+  assert.equal(row(24)[1].treatment[2],'p');
+  assert.equal(row(23)[3].collectors.length,2);
+  assert.ok(row(24)[2].collectors[0][1]<0);
+  for(const {rowPlan:p} of villas.filter(v=>v.quarters)){
+    assert.equal(p.panels.length,4);
+    assert.ok(p.panels.flat().every(c=>c>0&&c<2));
+  }
+});
+
+test('hot water racks meet both roof slopes and keep the absorbers above the tile',()=>{
+  for(const v of villas.filter(v=>v.quarters)){
+    const cells={},boxes=[];
+    gardenBlock({box:(m,x,y,z,w,h,d,c,ry,rx)=>boxes.push({m,x:x-v.x,y,z:z-v.z,w,h,d,rx}),
+      buf:k=>cells[k]??=new W.Buf(),lin:W.lin,rng:W.rng},v,-.5,0);
+    const panels=boxes.filter(b=>b.w===2.14&&b.rx>0);
+    assert.equal(panels.length,v.rowPlan.collectors.length);
+    const rise=v.rowPlan.rise,top=9.577+rise;
+    const height=(x,z)=>top-Math.max(Math.abs(z),Math.abs(x)-1.8)*rise/6.81;
+    for(const panel of panels){
+      const legs=boxes.filter(b=>b.w===.073&&Math.abs(b.x-panel.x)<.81);
+      assert.equal(legs.length,4);
+      for(const leg of legs){
+        const floor=height(leg.x,leg.z);
+        assert.ok(leg.y<=floor&&leg.y+leg.h>floor);
+        near(leg.y+leg.h,panel.y+.029-(leg.z-panel.z)*Math.tan(panel.rx));
+      }
+      for(const s of [-1,1])for(const t of [-1,1]){
+        const z=panel.z+t*panel.d/2*Math.cos(panel.rx);
+        const bottom=panel.y-t*panel.d/2*Math.sin(panel.rx);
+        assert.ok(bottom>height(panel.x+s*panel.w/2,z)+.09);
+      }
+    }
+    for(const b of Object.values(cells)){
+      assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
+      assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
+    }
+  }
+});
+
+test('each pale repair covers one whole quarter through the hip without collapsed faces',()=>{
+  for(const v of villas.filter(v=>v.quarters&&/[pw]/.test(v.rowPlan.treatment))){
+    const cells={};
+    gardenBlock({box(){},buf:k=>cells[k]??=new W.Buf(),lin:W.lin,rng:W.rng},v,-.5,0);
+    const {P,I,N,ni}=cells.white,areas=[0,0,0,0];
+    for(let i=0;i<ni;i+=3){
+      const [p,q,r]=Array.from(I.subarray(i,i+3),j=>j*3);
+      if(N[I[i]*4+1]<120||P[p+1]<9.58)continue;
+      const area=Math.abs((P[q]-P[p])*(P[r+2]-P[p+2])-(P[q+2]-P[p+2])*(P[r]-P[p]))/2;
+      assert.ok(area>1e-6);
+      const east=P[p]+P[q]+P[r]>3*v.x,south=P[p+2]+P[q+2]+P[r+2]>3*v.z;
+      areas[(south?2:0)+(east?1:0)]+=area;
+    }
+    areas.forEach((area,j)=>near(area,/[pw]/.test(v.rowPlan.treatment[j])?8.61*6.81:0,.001));
+  }
+});

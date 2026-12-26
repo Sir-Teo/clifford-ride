@@ -3,14 +3,93 @@
 import {wallSeed} from './architecture.js';
 import {dquPlants} from './dqu-plants.js';
 
-function broadHip({buf,box,lin},{x,z,rowPlan:plan},y,a,b){
+// Solar hot-water unit. The absorber tilts south on both sides of the
+// ridge. The rack legs reach the roof individually, including on the
+// north face where its angle opposes that of the collector.
+function collector({box,buf,lin},x,y,z,u,v,pitch,flat){
+  const blue=lin('#50789a'),steel=lin('#aeb3af'),iron=lin('#515d65');
+  const slope=.56,angle=Math.atan(slope),scale=Math.hypot(1,slope);
+  const roof=t=>y-pitch*Math.max(Math.abs(t),Math.abs(u)-flat);
+  const plane=t=>roof(v+.94)+.16+(v+.94-t)*slope;
+  function bar(i,t,h,w,H,d,col=steel,tilt=0){
+    box('metal',x+u+i,h,z+t,w,H,d,col,0,tilt);
+  }
+  for(const i of [-.801,.801]){
+    for(const t of [v-.78,v+.78]){
+      const floor=y-pitch*Math.max(Math.abs(t),Math.abs(u+i)-flat);
+      bar(i,t,floor-.081,.073,plane(t)-floor+.073,.071,iron);
+      bar(i,t,floor-.058,.176,.138,.195,steel);
+    }
+    bar(i,v,plane(v)-.092,.061,.093,1.96*scale,iron,angle);
+  }
+  bar(0,v,plane(v)-.037,2.14,.074,1.92*scale,blue,angle);
+  for(const i of [-1.065,0,1.065])bar(i,v,plane(v)+.014,.053,.05,1.945*scale,steel,angle);
+  for(const t of [v-.943,v+.943])bar(0,t,plane(t)-.044,2.183,.102,.059);
+  // Stainless cylinder lying parallel to the ridge, with dark end caps.
+  const shell=buf('metal',x,z),h=plane(v-.91)+.124,t=v-.874;
+  const point=(i,c,s)=>[x+u+i,h+.17*c,z+t+.17*s];
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/6,b=a+Math.PI/6,mid=(a+b)/2;
+    const ring=(i,q)=>point(i,Math.cos(q),Math.sin(q));
+    shell.quad(ring(-1.114,a),ring(1.114,a),ring(1.114,b),ring(-1.114,b),
+      [0,Math.cos(mid),Math.sin(mid)],uv,steel);
+    for(const side of [-1,1]){
+      const d=side*1.114,start=shell.nv;
+      for(const p of [point(d,0,0),ring(d,a),ring(d,b)])shell.v(...p,side,0,0,0,0,...iron);
+      shell.tri(start,start+1,start+2);
+    }
+  }
+}
+
+// Light resurfacing on selected quarters. Work in horizontal courses
+// measured inward from each eave and clip the last piece at the hip.
+// A few exposed clay ends break up the worn, pinker repairs.
+function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
+  const length=end?d:w,run=r/d;
+  const rows=Math.ceil(d/.35),columns=Math.ceil(length/.374);
+  const uv=[[0,0],[1,0],[1,1],[0,1]],slope=Math.hypot(1,run);
+  const normal=end?[side*run/slope,1/slope,0]:[0,1/slope,front*run/slope];
+  const pt=(i,j,h)=>[x+side*(end?w-j:i),y+j*run+h,z+front*(end?i:d-j)];
+  const fresh=patch==='w',clay=lin('#ad6355'),wash=lin(fresh?'#d5d1c7':'#d4b4a1');
+  for(let row=0;row<rows;row++)for(let col=0;col<columns;col++){
+    const a=col*length/columns,b=a+length/columns;
+    const lo=row*d/rows,hi=Math.min(lo+d/rows,length-a);
+    if(hi-lo<.002)continue;
+    const phase=Math.sin(col*10+row*3.11)+Math.cos(col*33.8-row*9.7);
+    const stain=Math.sin(col*.216+row*.44)+Math.cos(col*.47-row*.164);
+    const k=fresh?0:Math.min(.84,Math.max(0,.3*stain+.12*phase+.12));
+    const colour=wash.map((v,i)=>(v*(1-k)+clay[i]*k)*(1+.036*phase));
+    const height=.041+.0024*phase;
+    const A=pt(a,lo,height),B=pt(Math.min(b,length-lo),lo,height);
+    const C=pt(Math.min(b,length-hi),hi,.024),D=pt(a,hi,.024);
+    const corner=length-b;
+    if(corner>lo+1e-7&&corner<hi-1e-7){
+      const E=pt(b,corner,height+(.024-height)*(corner-lo)/(hi-lo));
+      cap.quad(A,B,E,D,normal,uv,colour);
+      if(hi<length-a-1e-7){
+        const start=cap.nv;
+        for(const p of [D,E,C])cap.v(...p,...normal,0,0,...colour);
+        cap.tri(start,start+1,start+2);
+      }
+    }else if(hi>=length-a-1e-7){
+      const start=cap.nv;
+      for(const p of [A,B,D])cap.v(...p,...normal,0,0,...colour);
+      cap.tri(start,start+1,start+2);
+    }else cap.quad(A,B,C,D,normal,uv,colour);
+  }
+}
+
+function broadHip(env,{x,z,rowPlan:plan},y,a,b){
+  const {buf,box,lin}=env;
   const roof=buf('tile',x,z),cap=buf('white',x,z);
   const w=a+.43,d=b+.43,r=plan.rise,l=w-d;
-  const slant=Math.hypot(d,r),tile=lin('#b45d43');
+  const slant=Math.hypot(d,r),tile=lin('#925143');
   box('white',x,y-.23,z,2*w,.18,2*d,'#eeeae2');
-  box('white',x,y-.05,z,2*w+.021,.05,2*d+.021,'#ad5b45');
+  box('white',x,y-.05,z,2*w+.021,.05,2*d+.021,'#9e503d');
   for(const front of [-1,1])for(const side of [-1,1]){
-    const colour=plan.panels[(front>0?2:0)+(side>0?1:0)];
+    const index=(front>0?2:0)+(side>0?1:0);
+    const colour=plan.panels[index];
     const A=[x+side*w,y,z+front*d],B=[x+side*l,y+r,z];
     // Split each hip at the party line so a repaired quarter can change
     // tile colour without breaking either the pitch or the ridge.
@@ -20,6 +99,9 @@ function broadHip({buf,box,lin},{x,z,rowPlan:plan},y,a,b){
     for(const [point,u,v] of [[A,d,0],[[x+side*w,y,z],0,0],[B,0,slant]])
       roof.v(...point,side*r/slant,d/slant,0,u/2.27,v/2.27,...colour);
     roof.tri(start,start+1,start+2);
+    const patch=plan.treatment[index];
+    if(patch==='w'||patch==='p')for(const end of [false,true])
+      patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end});
     for(const t of [-1,1]){
       const strip=([u,h,v])=>[u+side*t*.082,h-.082*r/d-.003,v-front*t*.082];
       const crown=([u,h,v])=>[u,h+.126,v];
@@ -28,13 +110,16 @@ function broadHip({buf,box,lin},{x,z,rowPlan:plan},y,a,b){
     }
   }
   box('white',x,y+r-.041,z,2*l+.091,.15,.185,tile);
+  for(const [u,v] of plan.collectors)collector(env,x,y+r,z,u,v,r/d,l);
   if(!plan.light)return;
-  // Small ridge light with metal capping and a divided glazed top.
-  const h=y+r+.276;
-  box('white',x,y+r-.28,z,1.87,.55,1.31,'#e1dfd3');
-  box('metal',x,h-.006,z,2.025,.066,1.457,'#726858');
-  box('metal',x,h+.06,z,1.862,.047,1.32,'#678689');
-  for(const i of [-1,0,1])box('white',x+i*.79,h+.092,z,.05,.044,1.38,'#dbded6');
+  // A short raised clerestory spans most of the horizontal ridge.
+  const h=y+r+.274;
+  box('white',x,y+r-.298,z,3.185,.396,1.372,'#e1dfd3');
+  box('metal',x,y+r+.091,z,3.147,.192,1.332,'#444d4f');
+  for(let i=-2;i<=2;i++)box('white',x+i*.779,y+r+.09,z,.071,.19,1.365,'#dedacf');
+  box('metal',x,h,z,3.354,.066,1.491,'#726858');
+  box('metal',x,h+.06,z,3.244,.047,1.403,'#678689');
+  for(let i=-2;i<=2;i++)box('white',x+i*.79,h+.092,z,.05,.044,1.438,'#dbded6');
 }
 
 export function gardenBlock(env,v,lo,base){
@@ -107,6 +192,16 @@ export function gardenBlock(env,v,lo,base){
         dquPlants({s:m*s*front,y:y+.18,d:b+.31,w:2.61,point:(u,h,d)=>P(u*s*front,h,d),
           buf,x,z,dx:front,dz:0,rng,seed:wallSeed(seed,19,j)});
       }
+    }
+    // Bright fascia just below the eaves, a recessed shadow line and a
+    // thin drip on the floor band continue around the outside corners.
+    for(const [h,w,t,c] of [[high-.457,.081,.071,sill],[high-.336,.191,.208,trim]]){
+      block(-.06,h,b+t/2,8.18+t,w,t,c,'white');
+      block(4.03+t/2,h,(b+t)/2,t,w,b+t,c,'white');
+    }
+    for(const h of [fh,2*fh]){
+      block(4.043,h-.103,b/2,.147,.103,b,trim,'white');
+      block(-.06,h-.19,b+.027,8.18,.052,.101,sill,'white');
     }
     const u=-.26;
     metal(u,.004,b+.027,1.51,2.587,.061);

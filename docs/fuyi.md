@@ -1,0 +1,29 @@
+# 福怡路 · Shops opposite Clifford Hospital
+
+[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) or look across the road at [包道](https://teozeng.dev/clifford-ride/#baodao) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops).
+
+## What the map fixes
+
+OpenStreetMap marks the [southern building](https://www.openstreetmap.org/way/1558746489) and the [northern building](https://www.openstreetmap.org/way/1558746492) as retail. The two ways share a short boundary. The southern street elevation runs for about 114 m. At the join the northern building steps closer to road 649, runs straight for about 185 m, then tapers towards the junction. Records 1710 and 1713 retain their original footprints and collisions. The larger market buildings behind them have separate footprints.
+
+I compared Esri World Imagery Wayback editions 239, 29260, 45134, 13192 and 12718 at zoom 19, columns 427174–427176, rows 227753–227759. Useful details include the [northern tree line](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227754/427175), [change in setback](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227756/427175) and [pale southern cover with patches of colour](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227758/427175). Trees, shadows and the apparent tilt of the taller roofs behind this row obscure parts of the street edge. I kept the frontage continuous where the map joins it.
+
+## Which names have evidence
+
+These listings span several years. They give clues to the mix of businesses along the road. A current tenant list and a street panorama confirming each doorway were unavailable.
+
+| Shop | Location evidence |
+| --- | --- |
+| 包道广式点心专门店 | [Trip](https://hk.trip.com/restaurant/china/guangzhou/detail/restaurant-129516253/) places it at 28, across from the hospital emergency department. A [2022 food inspection](https://www.cqn.com.cn/ms/content/2022-05/30/content_8825784.htm) records a bun shop under the name 钟村义中包子店 at that address. |
+| 运通锁业 and 粒上皇 | Listings give [34](https://www.kaisuogongsi.com/6766.html) and [34号之一](https://m.mxj.com.cn/map/guangdong/guangzhou-132852.html) respectively. |
+| 兰州拉面 | A [restaurant directory](https://www.qingzhen.com/guangzhou/panyu/1.html) gives 38号之一. |
+| 越和成 | [A 2016 food guide](https://mt.sohu.com/20160925/n469148554.shtml) gives 44 near 祈福医院. [Anjuke](https://m.anjuke.com/gz/loupan/240881/zhoubian/) gives 43 on the shopping street. The game leaves the number off. |
+| 渔鼎鼎 and 信和超市 | [Local](https://m.kfang.com/gzwd/7948.html) [guides](https://m.kfang.com/gzbk/6241.html) associate them with the wider 钟福广场 area. |
+
+Other names draw on the [existing neighbourhood shop lists](../world.js#L329-L331) for 福怡路, 钟福广场 and 祈福名都. Several signs simply describe a product or service.
+
+## Reconstruction choices
+
+The map gives no floor counts. The model retains the previous two-storey estimate and divides the frontage into 39 illustrative bays under ten roof spans. The roofs step to follow a change of more than four metres in the ground level. Cover depths, shutters, upper windows, cooling units, paving, plants and the individual bay assignments are estimates. The sign designs and window displays are original illustrations. The bamboo steamers, wrapped bouquets, fruit crates and hanging menus help distinguish the shops from a moving bicycle. Their placement is illustrative.
+
+Run `node --test tests/fuyi.test.mjs` to check the source match, sign and product displays, roof and paving geometry, and clearances along the street.

@@ -5,32 +5,132 @@ import {gardenPorch} from './garden-porch.js';
 import {wallSeed} from './architecture.js';
 import {dquPlants} from './dqu-plants.js';
 
-// Two facing rows, west to east in each row. The middle joints in the
-// roof groups alternate sides. Finishes and particular renovations are
-// representative of the estate, not a record of individual properties.
-// Hand, jamb, hip rise, front eave drop, front hip rise, render, window bays.
+// Both sides of 十八街 have the projecting room at the WEST end.
+// Looking out of the south row reverses the apparent hand. The lighter
+// patches on the east terraces differ even on adjacent houses. See
+// docs/garden-roofs.md for the successive aerials and interpretation.
+// Jamb, rise, render, lights, upper cover, rail, outdoor unit, tile batch.
 const profiles=[
-  [ 1,.72,1.95,.65,1.23,'#e7e1d6',3],
-  [-1,.46,2.12,.12,1.52,'#f4f2eb',4],
-  [-1,.89,1.68,.87,1.12,'#e2e0d6',3],
-  [ 1,.51,2.14,.21,1.31,'#eae9e4',4],
-  [ 1,.97,1.79,.47,1.08,'#ede8d9',3],
-  [-1,.61,2.04,.18,1.47,'#f5f4ef',5],
-  [-1,.49,1.88,.56,1.22,'#e8e6df',4],
-  [ 1,.86,2.11,.82,1.36,'#dedacf',3],
-  [ 1,.54,1.75,.24,1.27,'#f3f0ea',5],
-  [-1,.78,1.99,.43,1.46,'#ebe8dd',3],
-  [-1,.49,2.12,.15,1.52,'#f6f2ec',4]
+  [.72,1.85,'#e7e1d6',3,'clay',  'low',     true,  2],
+  [.46,1.92,'#f4f2eb',4,'room',  'closed',  false, 1],
+  [.89,1.68,'#e2e0d6',3,'glass', 'diamond', true,  3],
+  [.51,1.87,'#eae9e4',4,'open',  'low',     false, 0],
+  [.97,1.79,'#ede8d9',3,'open',  'diamond', true,  2],
+  [.61,1.94,'#f5f4ef',5,'room',  'closed',  true,  1],
+  [.49,1.88,'#e8e6df',4,'clay',  'low',     false, 3],
+  [.86,1.91,'#dedacf',3,'open',  'diamond', true,  0],
+  [.54,1.75,'#f3f0ea',5,'room',  'closed',  false, 4],
+  [.78,1.99,'#ebe8dd',3,'glass', 'diamond', true,  1],
+  [.49,1.82,'#f6f2ec',4,'white', 'low',     false, 2],
+  [.66,2.15,'#f0efeb',4,'open',  'low',     true,  0]
 ];
+// Colour multipliers are linear. Keep weathered caps distinct from the
+// lighter, more recently covered west wing in the third southern lot.
+const batches=[[.424,.454,1.21],[.493,.515,1.37],[.457,.461,1.19],[.362,.386,1.06],[.575,.672,1.61]];
 export function villaPlan(style){
-  const [mirror,jamb,rise,drop,hipRise,finish,lights]=profiles[style];
-  return {mirror,jamb,rise,drop,hipRise,finish,lights};
+  const [jamb,rise,finish,lights,cover,rail,unit,batch]=profiles[style];
+  return {mirror:style<6?-1:1,jamb,rise,finish,lights,cover,rail,unit,
+    variant:style,red:batches[batch]};
+}
+
+// A second set of doors opens onto a full depth upper terrace. The
+// front wall of the room below carries a pale band and a small drip.
+// On the enclosed terraces the pale cap spans a glazed addition.
+function streetTerrace({street,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed}){
+  const back=.4,run=edge-back,mid=(left+right)/2,w=right-left;
+  const stone=lin('#d9d5c7'),paint=lin('#f3f1e9'),dark=lin('#354445');
+  const metal=(u,h,v,width,height,depth,col=dark)=>
+    block(u,y+h,v,width,height,depth,col,'metal');
+  // Slip-resistant tiled finish running continuously under the rails.
+  const surface=buf('pave',x,z);
+  const corners=[[left,back],[left,edge],[right,edge],[right,back]];
+  surface.quad(...corners.map(([u,v])=>P(u,y+.022,v)),N(0,1,0),
+    corners.map(([u,v])=>[u/2.63,v/2.63]),lin(street.variant%3?'#dabfa0':'#b99679'));
+  block(mid,y-.147,edge+.037,w+.072,.119,.114,paint,'white');
+  block(left-.036,y-.147,(edge+back)/2,.114,.119,run,paint,'white');
+  if(street.rail==='closed'){
+    // Recess the side panes behind the band, with a lightweight cap
+    // tucked underneath the tile eaves, flashing and a gutter at the lip.
+    const top=y+fh-.386,sill=y+.736;
+    wall([left,edge],[right,edge],y+.018,top,sill,top-.144,[.15,w-.188],street.lights+1);
+    wall([left,back],[left,edge],y+.018,top,sill,top-.144,[.233,run-.15],5);
+    const lip=street.variant===5?.31:.165;
+    block(mid,top,(back+edge+lip)/2,w+.13,.109,run+lip,paint,'white');
+    for(let i=0;i<=7;i++)block(left+i*w/7,top+.107,(back+edge+lip)/2,
+      .039,.031,run+lip,stone,'metal');
+    block(mid,top-.036,edge+lip,w+.182,.083,.079,dark,'metal');
+    // Gutter outlet, turn into the slab and two clips to the corner pier.
+    const pipe=left+.085;
+    metal(pipe,-.085,edge+lip-.015,.067,top-y+.085,.067,stone);
+    metal(pipe,-.087,edge+lip/2,.077,.078,lip+.038,stone);
+    for(const h of [.49,2.17])metal(pipe,h,edge+lip/2,.079,.032,lip+.031);
+  }else{
+    if(street.rail==='diamond'){
+      openRailing({block,P,N,buf,lin,x,z,left,right,y,f:back,edge,upper:true});
+    }else{
+      // Low rendered parapet, narrow iron uprights and a broad cap
+      // carried round the open eastern return.
+      for(const side of [false,true]){
+        const length=side?run-.162:w,bays=Math.ceil(length/1.24);
+        function strip(s,h,l,H,D,c,m){
+          block(side?left+.081:left+s,y+h,side?back+s:edge-.081,
+            side?D:l,H,side?l:D,c,m);
+        }
+        strip(length/2,.013,length,.584,.162,paint,'plain');
+        strip(length/2,.597,length,.077,.204,stone,'white');
+        strip(length/2,1.07,length,.053,.057,dark,'metal');
+        strip(length/2,.724,length,.03,.032,dark,'metal');
+        for(let j=0;j<=bays;j++){
+          const s=.036+j*(length-.072)/bays;
+          strip(s,.669,.047,.418,.045,dark,'metal');
+          if(j<bays)for(const m of [.25,.5,.75])
+            strip(s+m*(length-.072)/bays,.739,.025,.333,.028,dark,'metal');
+        }
+      }
+    }
+    terraceShade({rowPlan:street,y,fh,left,right,block,buf,x,z,P,N,lin});
+    if(rng){
+      // A pair of pots in the exposed corner. Keep the drop between the
+      // doors and the pots open when a sunshade has supports on the deck.
+      const inner=street.rail==='diamond';
+      const side=street.mirror;
+      const c=left+.96,d=edge-.47;
+      if(inner){
+        block(c,y+.017,d,1.34,.18,.46,paint,'white');
+        block(c,y+.197,d,1.4,.063,.49,stone,'white');
+      }
+      dquPlants({s:0,y:y+(inner?.26:.022),d,w:1.25,
+        point:(u,h,v)=>P(c+side*u,h,v),buf,x,z,
+        dx,dz:0,rng,seed:wallSeed(seed,591)});
+    }
+  }
+  if(!street.unit)return;
+  // Two steel brackets hang a condenser off the slab. Its compact
+  // circular grille has a dark recess, central hub and a service cover.
+  const u=right-.76,d=edge+.295,h=.093;
+  for(const t of [-.304,.304]){
+    metal(u+t,-.124,edge+.076,.045,.231,.048);
+    metal(u+t,.053,d-.011,.052,.049,.494);
+    metal(u+t,.076,d,.089,.022,.289,stone);
+  }
+  block(u,y+h,d,.879,.574,.367,paint,'white');
+  const face=d+.186,c=u-.102;
+  metal(c,h+.046,face,.472,.48,.021,lin('#495451'));
+  for(let j=-6;j<=6;j++){
+    const k=j*.033;
+    metal(c,h+.278+k,face+.016,2*Math.sqrt(.047-k*k),.015,.022,stone);
+  }
+  metal(c,h+.246,face+.029,.082,.081,.029,paint);
+  metal(u+.276,h+.032,face,.018,.502,.021,stone);
+  for(let j=0;j<4;j++)metal(u+.349,h+.08+j*.038,face,.082,.019,.013,dark);
+  metal(u+.379,h+.018,edge+.137,.042,.049,.286,stone);
 }
 
 // Detached courtyard house. Local +u is to the right from the garden and
 // +v faces the garden. Heights are measured from the entry landing.
 export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan}){
-  const design=plan??rowPlan;
+  const street=plan??(feature?villaPlan(11):null);
+  const design=street??rowPlan;
   const dx=front,dz=0,yaw=Math.atan2(-dz,dx);
   const mirror=design?.mirror??1,hand=mirror*dx;
   const P=(u,h,v)=>[x+hand*u-dz*v,base+h,z+dz*u+dx*v];
@@ -39,7 +139,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   // The wider southern houses add a room on each side of the entry.
   // Keep the landing, canopy and columns aligned to the original bay.
   const core=width>15?4.68:a,entry=width>15?.66:k;
-  const r=rng(seed),fh=3.16,high=3*fh,low=rowPlan?high:high-(plan?.drop??.5);
+  const r=rng(seed),fh=3.16,high=3*fh,low=design?high:high-.5;
   const cream=lin(design?.finish??['#f0efeb','#eeeae0','#f4f2ec'][r()*3|0]);
   const white=lin('#f7f6ef'),grey=lin('#c8c7be'),aluminium=lin(plan?['#354644','#242e31','#807d70','#554038'][style%4]:rowPlan?.frame??'#393d39');
   const pane=buf('dquPane',x,z),tile=buf('tile',x,z),ceramic=buf('white',x,z);
@@ -82,7 +182,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
   }
 
-  // Main slab and projecting corner share a datum but have distinct roofs.
+  // Main slab and projecting corner share a datum but have different upper setbacks.
   const foundation=Math.min(-.14,lo-base);
   block(0,foundation,(f-b)/2,2*a,-foundation,b+f,grey);
   block((a+k)/2,foundation,(b+f)/2,a-k,-foundation,b-f,grey);
@@ -100,7 +200,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     wall([core,-b],[1.24,-b],y,Y,sill,head,[.46,core-1.69],3);
     wall([1.24,-b],[-1.24,-b],y,Y,y+1.08,head,[.71,1.77],2);
     wall([-1.24,-b],[-core,-b],y,Y,sill,head,[.41,core-1.71],3);
-    const terrace=rowPlan&&j===2;
+    const terrace=design&&j===2;
     for(const side of [-1,1]){
       const stops=side>0?[f,.4,-2.96,-b]:terrace?[-b,-2.96,.4]:[-b,-2.96,.4,f];
       for(let i=0;i<stops.length-1;i++){
@@ -120,26 +220,33 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
     // Wrap the broad front window around a narrow corner post.
     const bayHead=Math.min(head,H-.29);
-    const setBack=(style??rowPlan?.variant)%3===0?.32:.118;
-    const baySill=(style??rowPlan?.variant)%4===1&&j>0?y+.46:sill;
+    const setBack=design?.variant%3===0?.32:.118;
+    const baySill=design?.variant%4===1&&j>0?y+.46:sill;
     wall([k,b],[a,b],y,H,baySill,bayHead,[.31,a-k-setBack],design?.lights??4);
     wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
-    if(plan){
+    if(street){
       // A projecting sill and painted pilasters frame the wraparound window.
-      const trim=style%3===0?grey:white;
+      const trim=street.variant%3===0?grey:white;
       block((k+a)/2,baySill-.115,b+.034,a-k,.095,.124,trim,'white');
       block(a+.038,baySill-.115,(b+f)/2,.127,.095,b-f,trim,'white');
-      if(style%3!==1){
+      if(street.variant%3!==1){
         for(const u of [k+.12,a-setBack/2])
           block(u,y,b+.047,u>a-.4?setBack*.94:.22,H-y-.084,.107,trim,'white');
       }
-      if(j===2||style%2===1)
-        block((a+k)/2,H-.194,b+.071,a-k+.173,.096,.212,trim,'white');
+      if(j===2||street.variant%2===1)
+        block((a+k)/2,H-.194,b+.047,a-k+.173,.096,.132,trim,'white');
     }
     block(k+.105,y,(b+f)/2,.21,H-y,b-f);
     if(j>0){
       block((k+a)/2,y-.074,b+.026,a-k+.052,.123,.059,white,'white');
       block(a+.026,y-.074,(b+f)/2,.059,.123,b-f,white,'white');
+    }
+    if(street&&j===1&&(street.rail==='closed'||street.cover==='clay')){
+      // Continue the outermost porch column through the rendered parapet
+      // to carry the heavier additions. Keep clear of the rail and panes.
+      const u=-a+.215,v=f+1.637;
+      block(u,y+.79,v,.154,fh-.96,.154,white,'white');
+      block(u,Y-.287,v,.214,.118,.214,grey,'white');
     }
     if(terrace){
       // The third storey steps back almost six metres. Full-height doors
@@ -149,6 +256,10 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const left=-a+.06,right=k,span=right-left,mid=(left+right)/2;
       const edge=b-.295,run=edge-.4;
       block(mid,y-.172,.4+run/2,span,.188,run,grey,'white');
+      if(street){
+        streetTerrace({street,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed});
+        continue;
+      }
       if(rowPlan.upperIron){
         openRailing({block,P,N,buf,lin,x,z,left,right,y,f:.4,edge,upper:true});
       }else{
@@ -249,11 +360,19 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   }
   if(plan){
     gardenPorch({style,block,point:P,buf,x,z,lin,foundation,fh,f,b,a,k,entry,core});
+  }
+  if(street){
     // Actual depth at the eaves is visible from the street. Narrow shadow
     // bands wrap the projecting room and continue along the return walls.
     for(const [h,d,w,c] of [[high-.34,.14,.082,grey],[high-.24,.22,.14,white]]){
-      block(0,h,f+d/2,2*a+.16,w,d,c,'white');
-      for(const side of [-1,1])block(side*(a+d/2),h,(f-b)/2,d,w,b+f,c,'white');
+      // The cap follows the return through the terrace, leaving the sky
+      // above the outdoor room completely clear on the open houses.
+      block((k-a)/2,h,.4+d/2,a+k+.07,w,d,c,'white');
+      block(k-d/2,h,(.4+b)/2,d,w,b-.4,c,'white');
+      for(const side of [-1,1]){
+        const v=side===1?b:.4;
+        block(side*(a+d/2),h,(v-b)/2,d,w,b+v,c,'white');
+      }
     }
   }
   // Collect the eaves at the blank rear corners, clear of the windows.
@@ -265,8 +384,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
 
   // Slopes are mapped in metres along each eave. Round terracotta covers
   // follow the four hips in 3D and meet the short horizontal ridge.
-  const red=rowPlan?rowPlan.red:plan?[[.94,.65,.59],[1.11,.82,.71],[.89,.71,.65],[1.04,.69,.58]][style%4]
-    :[1.05,.745+r()*.111,.65],clay=lin('#b45940');
+  const red=design?.red??[1.05,.745+r()*.111,.65],clay=lin('#995449');
   function ridge(A,B){
     const X=B[0]-A[0],Y=B[1]-A[1],Z=B[2]-A[2],w=Math.hypot(X,Z),len=Math.hypot(w,Y);
     if(w<.001)return;
@@ -300,12 +418,12 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
     ridge(peak[0],peak[2]);
   }
-  if(rowPlan){
-    if(rowPlan.arch)porchArch({entry,f,fh,block,P,N,buf,x,z,lin});
-    if(rowPlan.service)gardenService({a,fh,block,P,N,x,z,lin,buf,foundation});
-    gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan});
+  if(design){
+    if(rowPlan?.arch)porchArch({entry,f,fh,block,P,N,buf,x,z,lin});
+    if(rowPlan?.service)gardenService({a,fh,block,P,N,x,z,lin,buf,foundation});
+    gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan:design,matchPitch:!!street});
     return;
   }
-  hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,plan?.rise??2.15);
-  hip(k-.37,a+.37,f-2.56,b+.412,low+.097,plan?.hipRise??1.12);
+  hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,2.15);
+  hip(k-.37,a+.37,f-2.56,b+.412,low+.097,1.12);
 }

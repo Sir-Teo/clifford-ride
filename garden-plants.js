@@ -67,9 +67,11 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
     const roll=(r()-.5)*.76;
     const end=offset(p,a,len,rise);
     if(!fits(end)||!fits(p))return;
-    const start=leaves.nv;
-    for(let k=0;k<4;k++){
-      const t=k/3,span=k===0||k===3?0:w*(k===1?1:.83);
+    // New growth only needs one intermediate rib. Keep the folded
+    // profile, UVs and seed sequence without spending eight faces per tip.
+    const start=leaves.nv,steps=len<.112?2:3;
+    for(let k=0;k<=steps;k++){
+      const t=k/steps,span=k===0||k===steps?0:w*(k===1?1:.83);
       const q=p.clone().lerp(end,t);
       q.y+=4*bend*t*(1-t);
       const dy=rise+4*bend*(1-2*t);
@@ -81,6 +83,10 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       }
     }
     const k=start;
+    if(steps===2){
+      leaves.tri(k,k+2,k+1,k,k+3,k+2,k+1,k+2,k+4,k+2,k+3,k+4);
+      return;
+    }
     leaves.tri(k,k+2,k+1,k,k+3,k+2,
       k+1,k+2,k+4,k+2,k+5,k+4,k+2,k+3,k+5,k+3,k+6,k+5,
       k+4,k+5,k+7,k+5,k+6,k+7);
@@ -331,6 +337,26 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       const f=(j+1)/8,node=joint.clone().lerp(bud,f);
       const tip=offset(node,angle+Math.sin(j*2.4),.15+.23*r(),.08+.21*r());
       if(fits(tip))spray(node,tip,olive,.74,.96+f*.51,13);
+    }
+  }
+
+  // A few long, open sprays grow towards the light over the driveway.
+  // The tips overlap the bonnet from upstairs, leaving the lamp below
+  // and the rear quarter of the car visible between the branches.
+  for(const [i,[u,d,h]] of [
+    [-2.12,-.39,2.48],[-2.17,-.52,2.63],[-2.26,-.38,2.37],
+    [-2.25,-.8,2.79],[-2.37,-.55,2.47],[-2.63,-.73,2.35],
+    [-2.87,-.47,2.43],[-3.23,-.82,2.5],[-3.64,-1.15,2.48]
+  ].entries()){
+    const end=large.clone().add(V(u+3.19,h,d+.86));
+    const bend=union.clone().lerp(end,.47).add(V(-.06,.18,.04));
+    branch(union,bend,.013,.009,wood,4);
+    branch(bend,end,.009,.003,bark,4);
+    for(let k=0;k<10;k++){
+      const a=bend.clone().lerp(end,.1+.1*k);
+      const b=offset(a,1.81*i+2.4*k,.14+.21*r(),.04+.16*r());
+      if(b.z>-.13||b.x> -2.08)continue;
+      spray(a,b,olive,.53,.99+.71*r(),14);
     }
   }
 }

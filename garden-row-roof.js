@@ -1,14 +1,18 @@
-// One tiled hip roof over both arms of the third storey. The shorter span
-// of the projecting room needs a steeper pitch to meet the same ridge.
-export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan}){
+// One tiled hip roof over both arms of the third storey. The shorter
+// span either meets the main ridge or keeps the same pitch and drops.
+export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,matchPitch=false}){
   const h=high+.097,rise=rowPlan.rise,H=h+rise;
   const left=-a-.476,right=a+.476,rear=-b-.476,front=b+.476;
   const jamb=k-.37,court=.4+.37;
   const rearRun=(court-rear)/2,wingRun=(right-jamb)/2;
   const A=[left,h,rear],B=[right,h,rear],C=[right,h,front];
   const D=[jamb,h,front],E=[jamb,h,court],F=[left,h,court];
-  const elbow=[right-wingRun,H,rear+rearRun];
-  const west=[left+rearRun,H,elbow[2]],tip=[elbow[0],H,front-wingRun];
+  // At a uniform pitch the valley ends where the two narrower faces
+  // meet. A short diagonal hip then carries the ridge up to the main one.
+  const arm=matchPitch?rearRun:wingRun,level=h+rise*wingRun/arm;
+  const elbow=[right-arm,H,rear+rearRun];
+  const west=[left+rearRun,H,elbow[2]],tip=[right-wingRun,level,front-wingRun];
+  const joint=matchPitch?[tip[0],level,court-wingRun]:elbow;
 
   // L-shaped soffit and flush clay fascia, split across the inside corner.
   for(const [x,z,Z] of [[left,rear,court],[jamb,court,front]]){
@@ -28,7 +32,7 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan}){
     for(const p of [A,B,...peaks]){
       // Measure texture distances along the eave and up the incline.
       const u=(p[0]-A[0])*dx+(p[2]-A[2])*dz;
-      tile.v(...P(...p),...n,u/2.27,(p[1]===h?0:slant)/2.27,...red);
+      tile.v(...P(...p),...n,u/2.27,((p[1]-h)/rise)*slant/2.27,...red);
     }
     for(let i=1;i<=peaks.length;i++){
       if(mirror)tile.tri(t,t+i,t+i+1);
@@ -36,12 +40,14 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan}){
     }
   }
   slope(rearRun,A,B,elbow,west);
-  slope(wingRun,B,C,tip,elbow);
-  slope(wingRun,C,D,tip);
-  slope(wingRun,D,E,elbow,tip);
-  slope(rearRun,E,F,west,elbow);
+  const fold=matchPitch?[joint]:[];
+  slope(arm,B,C,tip,...fold,elbow);
+  slope(arm,C,D,tip);
+  slope(arm,D,E,joint,tip);
+  slope(rearRun,E,F,west,elbow,...fold);
   slope(rearRun,F,A,west);
-  // Cap convex joints only. E to elbow is the draining valley.
+  // Cap convex joints only. E to joint is the draining valley.
   ridge(A,west);ridge(B,elbow);ridge(C,tip);ridge(D,tip);ridge(F,west);
-  ridge(west,elbow);ridge(elbow,tip);
+  ridge(west,elbow);ridge(joint,tip);
+  if(matchPitch)ridge(elbow,joint);
 }

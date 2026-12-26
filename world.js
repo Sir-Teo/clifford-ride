@@ -36,6 +36,8 @@ import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {hospitalCourtPart} from './hospital-court.js';
+import {fuyiPart} from './fuyi.js';
+import {xueyuanGrade} from './xueyuan-grade.js';
 import {isHuoliAnnex} from './huoli-annex.js';
 import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
 import {kangyiInfillModel} from './kangyi-infill.js';
@@ -118,6 +120,8 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   if(hash(569)===-38922380&&[5787,5788].every(i=>huoli2Profile(i,D.buildings[i],D.zones[37]?.[0])))
     D={...D,huoli2:true};
   D=eastWorksModel(mingwangModel(oldYardModel(individualSites(D,terr,box,pts))));
+  if([1710,1713].every(i=>fuyiPart(i,D.buildings[i])))D={...D,fuyi:true};
+  xueyuanGrade(D,terr,box);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -758,6 +762,12 @@ export function makeBuildings(){
     const {floors:sourceFloors,podium,height,crown}=buildingProfile(D.buildings[bi],lk?.[7]);
     const levels=cuiyi?5:sourceFloors;
     let {lo,hi}=floorRange(p);
+    const fuyi=D.fuyi&&fuyiPart(bi,D.buildings[bi]);
+    if(fuyi){
+      tops.push({p,st,name,lo:hi,top:hi+9.4,floors:2,fuyi});
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     if(isHuoliAnnex(D.buildings[bi])){
       tops.push({p,st,name,lo:hi,top:hi+16.5,floors:levels,huoliAnnex:true});
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
