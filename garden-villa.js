@@ -1,3 +1,4 @@
+import {openRailing,terraceShade,gardenService,porchArch} from './garden-terraces.js';
 import {gardenRowRoof} from './garden-row-roof.js';
 import {gardenVeranda} from './garden-verandas.js';
 import {gardenPorch} from './garden-porch.js';
@@ -104,6 +105,15 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const stops=side>0?[f,.4,-2.96,-b]:terrace?[-b,-2.96,.4]:[-b,-2.96,.4,f];
       for(let i=0;i<stops.length-1;i++){
         const span=Math.abs(stops[i+1]-stops[i]);
+        if(rowPlan?.service&&side<0&&i<2){
+          if(i===0||j!==1){
+            // Blank side wall above the small red-tiled service door.
+            block(-a+.105,y,(stops[i]+stops[i+1])/2,.21,H-y,span);
+          }else{
+            wall([-a,stops[i]],[-a,stops[i+1]],y,H,y+1.433,y+2.051,[1.359,1.998],1);
+          }
+          continue;
+        }
         wall([side*a,stops[i]],[side*a,stops[i+1]],y,Y,i===1?y+1.26:sill,
           head,i===1?[1.1,span-1.1]:[.65,span-.65],i===1?2:3);
       }
@@ -139,25 +149,21 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const left=-a+.06,right=k,span=right-left,mid=(left+right)/2;
       const edge=b-.295,run=edge-.4;
       block(mid,y-.172,.4+run/2,span,.188,run,grey,'white');
-      for(const h of [.01,.636,.967]){
-        const H=h===.01?.63:.068,thick=h===.967?.051:.159;
-        const mat=h===.967?'metal':'white',color=h===.967?aluminium:white;
-        block(mid,y+h,edge-.073,span,H,thick,color,mat);
-        block(left+.073,y+h,.4+run/2,thick,H,run-.036,color,mat);
+      if(rowPlan.upperIron){
+        openRailing({block,P,N,buf,lin,x,z,left,right,y,f:.4,edge,upper:true});
+      }else{
+        for(const h of [.01,.636,.967]){
+          const H=h===.01?.63:.068,thick=h===.967?.051:.159;
+          const mat=h===.967?'metal':'white',color=h===.967?aluminium:white;
+          block(mid,y+h,edge-.073,span,H,thick,color,mat);
+          block(left+.073,y+h,.4+run/2,thick,H,run-.036,color,mat);
+        }
+        for(let i=0;i<=5;i++){
+          block(left+.073+i*(span-.174)/5,y+.698,edge-.073,.039,.283,.039,aluminium,'metal');
+          if(i<5)block(left+.073,y+.698,.51+i*(run-.14)/5,.039,.283,.039,aluminium,'metal');
+        }
       }
-      for(let i=0;i<=5;i++){
-        block(left+.073+i*(span-.174)/5,y+.698,edge-.073,.039,.283,.039,aluminium,'metal');
-        if(i<5)block(left+.073,y+.698,.51+i*(run-.14)/5,.039,.283,.039,aluminium,'metal');
-      }
-      if(rowPlan.shade){
-        // A shallow canopy sits below the main rear eave.
-        const end=rowPlan.glazed?4.34:3.17;
-        block(mid,Y-.614,(end+.4)/2,span,.091,end-.4,aluminium,'metal');
-        for(const u of [left+.149,right-.118])
-          block(u,y+.011,end-.116,.091,fh-.598,.091,aluminium,'metal');
-        for(let i=0;i<=5;i++)block(left+.04+i*(span-.08)/5,Y-.528,(end+.4)/2,
-          .064,.051,end-.4,grey,'white');
-      }
+      terraceShade({rowPlan,y,fh,left,right,block,buf,x,z,P,N,lin});
       continue;
     }
     // Sliding terrace doors and the narrow sheltered entry or stair light.
@@ -183,6 +189,10 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const left=-core+.06,right=-1.024,mid=(left+right)/2,span=right-left;
       const edge=b-.35;
       block(mid,y-.186,(edge+f)/2,span,.215,edge-f);
+      if(rowPlan?.lowerIron){
+        openRailing({block,P,N,buf,lin,x,z,left,right,y,f,edge});
+        continue;
+      }
       block(mid,y+.01,edge-.065,span,.714,.13);
       block(mid,y+.724,edge-.065,span+.066,.075,.182,white,'white');
       const infill=rowPlan?.glazed;
@@ -291,6 +301,8 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     ridge(peak[0],peak[2]);
   }
   if(rowPlan){
+    if(rowPlan.arch)porchArch({entry,f,fh,block,P,N,buf,x,z,lin});
+    if(rowPlan.service)gardenService({a,fh,block,P,N,x,z,lin,buf,foundation});
     gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan});
     return;
   }

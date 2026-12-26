@@ -1,3 +1,4 @@
+import {westBlocked,westMap} from '../west.js';
 import {estatesBlocked,estatesMap} from '../estates-school.js';
 import {cultureClubBlocked,cultureClubMap} from '../culture-club.js';
 import {atKangyiInfill} from '../kangyi-infill.js';
@@ -85,6 +86,7 @@ if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
 if(beforeEstates){
+  delete D.west;
   delete D.estatesSchool;
   delete D.cultureClub;
   D.pois=raw.pois;
@@ -124,9 +126,9 @@ const buildings=[],pairs=cuiyiIndex(D.buildings,W.roads);
 if(D.fireStation)buildings.push([5,3,pts(D.fireStation[4])]);
 // The Cultural Club reuses one original ring in its new plan. Draw every
 // plan in full and suppress the source records by identity in the main loop.
-const replaced=new Set([D.mingjia?.old,D.cultureClub?.old,...(D.estatesSchool?.old??[])]);
+const replaced=new Set([D.mingjia?.old,D.cultureClub?.old,...(D.estatesSchool?.old??[]),...(D.west?.old??[])]);
 for(const b of [...(D.kangyiInfill??[]),...(D.mingjia?.plan??[]),...(D.hilltop?.plan??[]),
-    ...(D.estatesSchool?.plan??[]),...(D.cultureClub?.plan??[])])
+    ...(D.west?.plan??[]),...(D.estatesSchool?.plan??[]),...(D.cultureClub?.plan??[])])
   buildings.push([b[0],b[1],pts(b[4])]);
 for(const b of sceneBuildings(D)){
   if(replaced.has(b))continue;
@@ -144,6 +146,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
+  if(D.west&&westBlocked(t))continue;
   if((D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t)))continue;
   if((D.hilltop&&hilltopBlocked(t))||(D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
      (D.waterClub&&atWaterClub(t))||(D.kangyiInfill&&atKangyiInfill(t)))continue;
@@ -160,7 +163,7 @@ for(const [X,Z,k,s] of D.items){
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
-for(const campus of [D.estatesSchool&&estatesMap,D.cultureClub&&cultureClubMap,
+for(const campus of [D.west&&westMap,D.estatesSchool&&estatesMap,D.cultureClub&&cultureClubMap,
     D.hilltop&&hilltopMap,D.yuxiu&&yuxiuMap,D.mingjia&&mingjiaMap])
   for(const {x,z,k=0,s=1} of campus?.trees??[])if(k<2)trees.push([x,z,s,k]);
 const {origin,box,attribution}=D;
@@ -337,6 +340,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  west:D.west?westMap:null,
   estates:D.estatesSchool?estatesMap:null,cultureClub:D.cultureClub?cultureClubMap:null,
   hilltop:D.hilltop?hilltopMap:null,
   yuxiu:D.yuxiu?yuxiuMap:null,mingjia:D.mingjia?mingjiaMap:null,

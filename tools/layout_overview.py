@@ -104,6 +104,11 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    if data.get('west'):
+        for deck in data['west']['decks']:
+            draw.polygon(path(deck), '#c4bfb1')
+        for ring in data['west']['circles']:
+            draw.polygon(path(ring), '#496666', '#aaa79b', max(1, round(.65*ppm)))
     for campus in (data.get('estates'), data.get('cultureClub')):
         if not campus:
             continue

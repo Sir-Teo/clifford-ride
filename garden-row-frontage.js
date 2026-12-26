@@ -19,6 +19,9 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
   const y=ground(gate,edge)+.03,pier=.334+.022*kind;
   const high=1.51+.103*Math.sin(seed),low=.746+.047*kind;
   const distance=Math.abs(edge-z),Z=d=>edge-front*d;
+  const shortPlot=!v.partition&&v.row>=6;
+  const globe=!v.partition&&(v.rowPlan.service||shortPlot&&kind===0);
+  const diamonds=shortPlot&&(kind===1||kind===2||kind===4&&!globe);
   const leaves=buf('dquFoliage',x,z);
   const bars=buf('metal',x,z),masonry=buf('plain',x,z),porcelain=buf('white',x,z);
   const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0],out=[0,0,front];
@@ -65,12 +68,28 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
       wall(to,edge,to,end,low+.204);
       if(!v.partition)wall(to,end,x+s*(width/2-.12),end,low+.204);
     }
+    if(diamonds){
+      // The low plinth and clipped hedge stay below two open iron lozenges.
+      const U=(t,h)=>[from+s*t,ground(from+s*t,edge)+low+h,edge];
+      function rail(a,h,b,H){
+        const len=Math.hypot(b-a,H-h),dx=.016*(H-h)/len,dy=.016*(a-b)/len;
+        bars.quad(U(a-dx,h-dy),U(a+dx,h+dy),U(b+dx,H+dy),U(b-dx,H-dy),out,uv,black);
+      }
+      rail(0,.625,span,.625);
+      rail(0,.108,span,.108);
+      rail(span*.5,.044,span*.5,.652);
+      rail(span,.264,span,.643);
+      for(const c of [.25*span,.75*span])for(const q of [-1,1]){
+        rail(c+.14*q*span,.364,c,.111);
+        rail(c+.14*q*span,.364,c,.625);
+      }
+    }
     // Clipped lengths leave room for the existing tree trunks farther in.
     const runs=Math.ceil(span/2.75);
     for(let i=0;i<runs;i++){
       const X=from+s*span*(i+.5)/runs,V=Z(.52);
       const tone=.067*Math.sin(seed+X),length=span/runs-.099;
-      const Y=ground(X,V)-.095,H=low+.294+tone;
+      const Y=ground(X,V)-.095,H=low+(diamonds?.173:.294)+tone;
       box('hedge',X,Y,V,length,H,.608,[.51+tone,.62+tone,.32+tone]);
       // Break up the top of the clipped hedge with leafy sprays from
       // the existing balcony atlas. Vary tilt and cell along each run.
@@ -79,9 +98,10 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
         const phase=seed+X*21+j*4.36,c=Math.cos(phase),t=Math.sin(phase);
         const u=X+(length-.22)*(j/(count-1)-.5),h=Y+H-.235;
         const d=V+front*(.195+.053*t),w=.186+.023*t;
-        const cell=(j+seed+i)%8===0&&kind===3?1:4+(j+seed)%4;
+        const bloom=!v.partition&&v.rowPlan.upperIron&&((j+i)%3===1||j===1);
+        const cell=bloom?0:(j+seed+i)%8===0&&kind===3?1:4+(j+seed)%4;
         const left=(cell%4+.018)/4,bottom=1-((cell>>2)+.989)/2;
-        const top=h+.415+.094*c;
+        const top=h+.415+.094*c+(bloom?.345+.23*t:0);
         const point=(j,y,q)=>[u+w*j+q*.117*c,y,d+q*.129*front+w*j*.48*c];
         leaves.quad(point(-1,h,0),point(1,h,0),point(1,top,1),point(-1,top,1),
           [-.4*c*front,.34,front*.877],[[left,bottom],[left+.241,bottom],
@@ -91,7 +111,24 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
     box('plain',u,y-.17,edge,pier,high+.17,pier,stone);
     box('plain',u,y-.104,edge,pier+.049,.423,pier+.049,trim);
     box('white',u,y+high,edge,pier+.093,.088,pier+.093,top);
-    if(kind===0||kind===3){
+    if(globe){
+      // Opaque opal sphere seated on the coping. Closed with three quads
+      // across its octagonal crown so it also reads from overhead.
+      const band=[[.063,.088],[.153,.181],[.136,.302],[.067,.371]];
+      const point=(k,j)=>{
+        const [r,h]=band[k];
+        return [u+r*Math.cos(j*Math.PI/4),y+high+h,edge+r*Math.sin(j*Math.PI/4)];
+      };
+      const glass=lin('#fffcec');
+      for(let k=0;k<3;k++)for(let j=0;j<8;j++){
+        const a=(j+.5)*Math.PI/4;
+        const [r,h]=band[k],[R,H]=band[k+1],l=Math.hypot(R-r,H-h);
+        porcelain.quad(point(k,j),point(k+1,j),point(k+1,j+1),point(k,j+1),
+          [(H-h)*Math.cos(a)/l,(r-R)/l,(H-h)*Math.sin(a)/l],uv,glass);
+      }
+      for(let j=1;j<=5;j+=2)
+        porcelain.quad(point(3,0),point(3,j+2),point(3,j+1),point(3,j),up,uv,glass);
+    }else if(kind===0||kind===3){
       box('metal',u,y+high+.088,edge,.195,.044,.195,metal);
       box('white',u,y+high+.132,edge,.164,.167,.164,'#f6ebce');
       box('metal',u,y+high+.299,edge,.211,.049,.211,metal);

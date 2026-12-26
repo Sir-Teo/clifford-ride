@@ -3,13 +3,30 @@
 const finishes=['#f0efe7','#e9e6dd','#efebe4','#f7f6ee','#dddcd4','#e6e2d9'];
 const frames=['#414640','#353e41','#556869','#695444','#81827b'];
 const tiles=[[1.04,.77,.66],[.94,.63,.53],[1.12,.83,.74],[.89,.69,.62],[1,.68,.56]];
+// Comparing the opposite passes over the last two detached pairs reveals
+// light extensions covering different amounts of the east terrace. Use
+// a mix of depths for these rows. Exact materials and renovations vary.
+const covers=[
+  ['open','glass','white','open','clay','open'],
+  ['glass','white','open','glass','open','clay'],
+  ['white','open','glass','open','clay','open'],
+  ['open','clay','glass','open','glass','white']
+];
 export function gardenRowPlan(row,column,front){
   const variant=(row*7+column*3+Math.floor(row/2))%11;
   const common={finish:finishes[(row+column*5)%6],frame:frames[(row*2+column)%5],
     red:tiles[(row+3*column)%5],variant};
-  if(row<18)return {...common,mirror:-front,jamb:[.61,.49,.71,.54][(row+column)%4],
-    lights:[3,4,4,5,3][variant%5],rise:1.62+.065*(variant%5),
-    glazed:[1,4,6,7,10].includes(variant),shade:[2,4,5,8,10].includes(variant)};
+  if(row<18){
+    const cover=covers[row-14]?.[column]??
+      ['open','open','white','open','glass','clay','open','open','glass','open','white'][variant];
+    const service=column===5&&row%3!==1;
+    const glazed=!service&&[1,4,6,7,10].includes(variant);
+    return {...common,mirror:-front,jamb:[.61,.49,.71,.54][(row+column)%4],
+      lights:[3,4,4,5,3][variant%5],rise:1.62+.065*(variant%5),
+      glazed,service,arch:service||variant%2===0,cover,shade:cover!=='open',
+      lowerIron:!glazed&&(service||variant%3!==0),
+      upperIron:service||[0,1,3,5,8,9].includes(variant)};
+  }
   // Four parts share a ridge. The first two broad rows can be compared
   // in the paired 00:15 and 02:00 views, including a few retiled corners.
   const panels=[common.red,common.red,common.red,common.red]; // NW, NE, SW, SE

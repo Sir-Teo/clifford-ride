@@ -44,6 +44,8 @@ Six houses face south and six face north in this part of the model. The aerial p
 
 ## Where the house types change
 
+[Terrace details and reference photographs](garden-terraces.md) show the iron railings, sheltered balconies and service doors used in the other detached rows.
+
 [Ride east on 九街](https://teozeng.dev/clifford-ride/#ride9). Detached homes are on your left. On the right, each wide roof covers two street entrances and two more facing 八街. The guided bike follows about 30 metres at up to 9 km/h. The camera turns with distance so a traffic stop also pauses the turn. Drag to look around, steer to take over or enable reduced motion to keep looking straight ahead.
 
 * **96 more detached villas.** Compare [00:30](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=30) and the reverse angle at [01:35](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=95). Outside the two rows on 十八街 the model puts the long wing on the west, even when the entrance faces the opposite street. The [hip roof](../garden-row-roof.js) follows both arms, with an open valley at the inside corner. The top floor steps back about six metres from the garden. Some lower verandas have been enclosed and some roof terraces have light canopies.

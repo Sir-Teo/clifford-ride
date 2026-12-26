@@ -10,6 +10,7 @@ import {makeBanshanGarden} from './banshan-garden.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeWest} from './west.js';
 import {makeEstatesSchool} from './estates-school.js';
 import {makeCultureClub} from './culture-club.js';
 import {makeYuxiu} from './yuxiu.js';
@@ -731,7 +732,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let estatesPlants=[],clubPlants=[];
+export let westItems=[],estatesPlants=[],clubPlants=[];
 export let mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[];
 export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
@@ -780,6 +781,7 @@ export function makeLandmarks(scene){
     tops.push({p,...meta,...levels});
   }
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
+  westItems=W.D.west?makeWest({...W,...campus}):[];
   estatesPlants=W.D.estatesSchool?makeEstatesSchool(campus,W.D.estatesSchool):[];
   clubPlants=W.D.cultureClub?makeCultureClub(campus,W.D.cultureClub):[];
   mingjiaTrees=W.D.mingjia?makeMingjia(campus,W.D.mingjia):[];

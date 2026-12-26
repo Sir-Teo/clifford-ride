@@ -100,12 +100,12 @@ export function sceneBuildings(data){
 }
 // Planner and terrain must use the same rings even before scene assembly.
 export function siteBuildings(data){
-  const {fireStation,kangyiInfill,mingjia,hilltop,estatesSchool,cultureClub}=data;
-  const removed=new Set([mingjia?.old,cultureClub?.old,...(estatesSchool?.old??[])]);
+  const {fireStation,kangyiInfill,mingjia,hilltop,estatesSchool,cultureClub,west}=data;
+  const removed=new Set([mingjia?.old,cultureClub?.old,...(estatesSchool?.old??[]),...(west?.old??[])]);
   const sites=sceneBuildings(data).filter(b=>!removed.has(b));
   if(fireStation)sites.push(fireStation);
   sites.push(...(kangyiInfill??[]));
-  for(const site of [mingjia,hilltop,estatesSchool,cultureClub])if(site)sites.push(...site.plan);
+  for(const site of [mingjia,hilltop,estatesSchool,cultureClub,west])if(site)sites.push(...site.plan);
   return sites;
 }
 export const oldHupanPlant=({x,z,k})=>k<=2&&hupanStreet(x,z);

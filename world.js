@@ -32,6 +32,7 @@ import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeHeight,edgeMesh} from './terrain-edge.js';
+import {westModel} from './west.js';
 import {estatesSchoolModel} from './estates-school.js';
 import {cultureClubModel} from './culture-club.js';
 import {hilltopModel} from './hilltop.js';
@@ -79,7 +80,7 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=fireStationModel(serviceHallModel(D));
   D=yuxiuModel(mingjiaModel(waterClubModel(kangyiInfillModel(D))),terr,box);
   D=hilltopModel(D);
-  D=estatesSchoolModel(cultureClubModel(D));
+  D=westModel(estatesSchoolModel(cultureClubModel(D)));
   if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
     ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
@@ -675,7 +676,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(D.estatesSchool?.old.includes(D.buildings[bi])||D.cultureClub?.old===D.buildings[bi])return;
+    if(D.west?.old.includes(D.buildings[bi])||D.estatesSchool?.old.includes(D.buildings[bi])||D.cultureClub?.old===D.buildings[bi])return;
     if(D.waterClub===D.buildings[bi]||D.mingjia?.old===D.buildings[bi]||
       D.yuxiu?.school===D.buildings[bi]||D.yuxiu?.hall===D.buildings[bi])return;
     if(D.serviceHall===D.buildings[bi]||D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
