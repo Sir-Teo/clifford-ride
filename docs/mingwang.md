@@ -1,0 +1,49 @@
+# 祈福名望天下 · Five towers and the southern shopping courts
+
+[Ride to 5座](https://teozeng.dev/clifford-ride/#mingwang) · [Two open courts](https://teozeng.dev/clifford-ride/#sunken) · [View from the south](https://teozeng.dev/clifford-ride/#hongfuview) · [Compare plans](https://teozeng.dev/clifford-ride/layout.html#mingwang)
+
+From 鸿福路, look for the straight front of 5座 on the west and the angled face of 4座 on the east. Between them, a narrow link crosses the entrance. The broad green roof beside 5座 belongs to the shops below. Farther back, two openings in the plaza lead down to another level.
+
+## What the city plans show
+
+[Guangzhou’s first detailed plan](https://ghzyj.gz.gov.cn/ywpd/cxgh/ghxkgsgb/phgbnew/gbt/content/post_7606307.html) was approved on 14 February 2018. The [large drawing](https://ghzyj.gz.gov.cn/attachment/6/6904/6904823/7606307.jpg) distinguishes the rectangular fifth tower from the four rotated towers. The [municipal permit for towers 2, 3 and 4](https://ghzyj.gz.gov.cn/ywpd/cxgh/ghxkgsgb/phgbnew/gcghxkz/content/mpost_7658971.html) describes each as a 54-storey mixed residential and commercial building.
+
+For the heights, the [21 November 2024 approved plan for parcel BC0104013](https://ghzyj.gz.gov.cn/attachment/7/7729/7729143/10004980.pdf) is more specific than the [advertised 179 m](qifu-references.md). The changes concern commercial Building A at the transport centre. The same sheet labels the five existing residential towers B through F. These are plan heights. The precise heights of the rooftop equipment and screens remain uncertain.
+
+| Tower | Building | Above ground | Height on 2024 plan |
+| --- | --- | --- | --- |
+| 1座 | B | 54 storeys | 178.30 m |
+| 2座, 3座, 4座 | C, D, E | 54 storeys each | 177.45 m |
+| 5座 | F | 54 storeys | 177.93 m |
+
+The commercial wings change height around 5座. The part immediately beside the tower is marked one storey and 11.5 m. The eastern shop block, numbered 11 on the plan, and the L-shaped wing to the north and west are each marked two storeys and 12.5 m. Roof pergolas appear on both. A passage for pedestrians and fire vehicles runs along the north side of the tower. The single-storey link from block 11 reaches the commercial base of 4座, also marked one storey and 11.5 m. The ramp to the underground garage lies farther south.
+
+The drawing labels **two uncovered sunken plazas** here. The longer one has stairs at the west and paired escalators along its southeast edge. The smaller one runs diagonally beside 4座. [Fang’s November 2020 preview](https://gz.newhouse.fang.com/2020-11-26/37913613.htm) describes a canal and a sunken water park. Neither the blue surfaces in aerial photographs nor the promotional text establishes the water depth, exact extent or current use of either opening.
+
+## What to look for at street level
+
+The [Fang neighbourhood gallery](https://www.fang.com/xiaoqu/gz-2811177020/) shows the contrast between white vertical fins, blue-grey glazing and recessed balconies. At the foot of the towers, [deep overhangs and red window frames](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2025-01-07/1dfb4688-61bb-475f-a6d1-414cec913ac9/0/1400x1050.jpg?t=1) shelter the shopfronts. [A second view](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2024-12-25/ab7a74e5-59cd-465e-b5a2-66ba4ef83aec/0/1400x1050.jpg?t=1) shows tan wall panels, broad dark signboards and striped awnings. [Glass rails and diagonal braces](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2025-01-07/996a2ac3-9094-4533-9d7d-92234bbd16de/0/1400x1050.jpg?t=1) edge one of the sunken areas. These photographs come from different points along the retail streets. The visible shop names cannot safely be assigned to individual bays by the southern towers.
+
+## Fitting the outlines
+
+Esri World Imagery Wayback shows the [excavations in March 2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227755/427192), [pale roof slabs in December 2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227755/427192), [green roofs and red borders in April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227755/427192) and the [southern forecourt in April 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227756/427192). The dates come from the source imagery metadata over the eastern shop block. The apparent positions of the tower tops shift substantially between photographs as the viewing angle changes.
+
+The comparison uses the existing south wall of 5座, the east edge of block 11 and the garage approach as ground references. In game metres the low frontage spans approximately X 634 to 717 along Z −633. The connector reaches X 741 around Z −643. The two drawings and the mapped towers differ by several metres in places. These positions, shop divisions, colours and entrance details are estimates. The plans do not establish public access.
+
+## East of the access road
+
+Compare the [earlier service yard](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227754/427196) with the [2 April 2025 aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227754/427196) and the [blue roof to its north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427196). In the later image the parking rows have disappeared. Graded earth and curved tracks form a loop around a stand of trees and the two-tone roof.
+
+The [work site](../east-works.js) follows the later image. It lies north of the [separate excavation and tower crane](hongfu-site.md). Surface records 0 and 187 overlap here. The new ground finish covers only the cleared parcel and leaves both original records available for comparison. The tracks do not carry through traffic. The [shed](../east-shed.js) has an estimated eave height, open sides and roof pitches. The individual trees, low pads and material stacks approximate the aerial pattern. Construction may have advanced since the image was taken.
+
+## Inside the model
+
+The [ride](../mingwang-ride.js) heads south along the eastern access road, then turns west onto 鸿福路. The bicycle follows 262 m of mapped roads at up to 2.04 m/s and stops facing 5座. The raised retail level and sunken courts are for viewing. The ride stays on the streets.
+
+The [terrace](../mingwang-terrace.js) covers 30 full cells removed from the terrain mesh. The original elevation samples remain in place for the garage road, rear drive and tower bases. The two courts descend an estimated 4.8 m from the pedestrian level. The blue tile channels, recessed shops, step counts, planting, pergolas, lettering and shop signs are interpretations. The original five apartment footprints share the low podiums and remain five records on the route planner. For 3座 the model approximates the skirt from the visible part of the plan.
+
+Run `node --test tests/mingwang*.test.mjs tests/east-*.test.mjs` to check the cuts, glazing, entrances, road alignment and trip. The guide starts with the camera aimed at the first tower and slows its final turn to keep the entrance lettering visible on a narrow screen.
+
+With the project served locally and Playwright installed, run `CHROMIUM_PATH=/usr/bin/chromium node tests/mingwang-play.cjs /tmp/mingwang 880`. Set `RIDE_URL` if the server uses a different address from `http://127.0.0.1:8791/`. This saves consecutive bridge frames, approach and arrival images, a manual steering view and a pose trace. It measures simulation steps at 60 Hz. Hardware rendering speed varies by device.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

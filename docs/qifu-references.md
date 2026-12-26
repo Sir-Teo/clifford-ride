@@ -35,7 +35,7 @@ The infill uses the four inner corners of the U. Its roof edge meets the tower's
 
 [landmarks.js](../landmarks.js) builds the north elevation of Building 2 with dark window bands, white piers, two tiers of tall arches and a glazed entrance. The stepped sign includes the English and Chinese names and a blue cross. The central red cap projects about 1.3 m above the nominal roof edge. The heights in the table exclude that decorative projection. The window divisions, lettering and depth of the entrance were estimated visually. The side and rear elevations use the general hospital material.
 
-The five 名望天下 models retain the original 54 floors and 3.1 m floor spacing. A stepped roof screen rises another 11.6 m from the top slab, bringing the model to 179 m. White fins project from the façades at alternate bays. The actual arrangement of roof equipment and the differences between the five towers remain unknown. This adjustment is limited to the named 54-floor towers in that zone.
+The [2024 approved plan](mingwang.md) gives separate heights of 178.30 m for 1座, 177.45 m for 2座 through 4座 and 177.93 m for 5座. Each tower retains 54 floors, with the final 11.6 m of the plan height allocated to a stepped roof screen. The equipment layout and precise floor spacing remain estimates. White fins project from the façades at alternate bays.
 
 ## Checking the models
 

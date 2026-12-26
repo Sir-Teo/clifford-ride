@@ -8,6 +8,8 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 past eleven villas and stops by No. 2. The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
 
+[Ride along 鸿福路](https://teozeng.dev/clifford-ride/#mingwang) at 祈福名望天下. Pass towers 2 to 5, look up at the glazed bridge, then explore the [sunken courts](https://teozeng.dev/clifford-ride/#sunken) and [tower skyline](https://teozeng.dev/clifford-ride/#hongfuview). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingwang) or [see the city drawings](docs/mingwang.md).
+
 [Ride past the former bus station](https://teozeng.dev/clifford-ride/#busyard) at 祈福广场. The 168 m ride takes about 90 seconds. See how the [three platforms](https://teozeng.dev/clifford-ride/#platforms) join the [flower plaza](https://teozeng.dev/clifford-ride/#square), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#busyard) or [check the dated aerials](docs/oldyard.md).
 
 [Ride under the crossing on 迎福路](https://teozeng.dev/clifford-ride/#office), then visit the [gold leaf fountain](https://teozeng.dev/clifford-ride/#leaf) at 祈福集团中心. [Look down on the terrace](https://teozeng.dev/clifford-ride/#headquarters), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#office) or read [how the headquarters was reconstructed](docs/office.md).

@@ -9,11 +9,13 @@ import {yardTrip} from '../oldyard-ride.js';
 
 W.setData(data);
 W.prepRoads();
-const boxes=[],solids=[],roofs=[],mats={},night=[];
+const boxes=[],solids=[],roofs=[],mats={},night=[],beds=[],sprays=[];
 const plants=makeYardPlatforms({...W,mats,night,box:(...q)=>boxes.push(q),solid:(...q)=>solids.push(q),
   buf:m=>{
     const faces=[];
     if(m==='yardGlass')roofs.push(faces);
+    if(m==='plain')return {quad:(...q)=>beds.push(q)};
+    if(m==='dquFoliage')return {quad:(...q)=>sprays.push(q)};
     return {quad:(...q)=>faces.push(q)};
   }});
 const runs=[...platforms,...gallery.slice(1).map((b,i)=>[gallery[i],b])];
@@ -128,6 +130,39 @@ test('the three open portals lead onto a continuous elevated gallery and the pla
       // Walk south of the strip centre to clear the transverse roof columns.
       const p=xy(u,w?.73:0);
       assert.ok(barriers.every(q=>distance(q,...p)>.62),'blocked at '+xy(u,0));
+    }
+  }
+});
+
+test('the two graded soil beds enclose the tree lines and the elevated planting stays behind the rail',()=>{
+  // Match patch()'s two triangles in each apron cell. The apron and
+  // planter grids don't coincide, so test the surface, not just grade.
+  function apron(x,z){
+    const u=(x-250)*49/146,v=(z+997)*36/106;
+    const X=Math.floor(u),Z=Math.floor(v),r=u-X,t=v-Z;
+    const g=(i,j)=>W.ground(250+(X+i)*146/49,-997+(Z+j)*106/36)+.085;
+    return r+t<=1?g(0,0)*(1-r-t)+r*g(1,0)+t*g(0,1):
+      g(1,1)*(r+t-1)+(1-r)*g(0,1)+(1-t)*g(1,0);
+  }
+  const soil=[];
+  for(const q of beds){
+    const corners=q.slice(0,4);
+    for(const [x,y,z] of corners)assert.ok(W.roadGap(x,z)>1);
+    if(corners.every(([x,y,z])=>close(y-W.ground(x,z),.157))){
+      soil.push(corners.map(([x,y,z])=>[x,z]));
+      const centre=corners[0].map((v,i)=>(v+corners[2][i])/2);
+      for(const [x,y,z] of [...corners,centre])assert.ok(y>apron(x,z)+.04);
+    }
+  }
+  for(const {x,z} of plants)assert.ok(soil.some(p=>W.inside(p,x,z)));
+  const [a,b]=platforms[0],{s,c}=frame(a,b);
+  assert.ok(sprays.length>0);
+  for(const q of sprays){
+    assert.ok(close(Math.hypot(...q[4]),1));
+    for(const [x,y,z] of q.slice(0,4)){
+      const v=(x-a[0])*(-s)+(z-a[1])*c;
+      assert.ok(v>2.53&&v<3.9);
+      assert.ok(y>deck+.58&&y<deck+1.21);
     }
   }
 });

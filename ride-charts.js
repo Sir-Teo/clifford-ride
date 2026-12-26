@@ -1,3 +1,4 @@
+import {shopRings,courtRings} from './mingwang-site.js';
 import {platformRings,gallery,galleryWidth} from './oldyard-site.js';
 import {yardApron} from './oldyard-apron.js';
 import {yardLinkPlan} from './oldyard-link.js';
@@ -60,6 +61,16 @@ export function paintMap(canvas,world,trip,footprints=mapFootprints(world)){
     line(ring);
     ctx.fillStyle='#89c7d3';
     ctx.fill();
+  }
+  if(world.D.mingwang){
+    for(const rings of [shopRings,courtRings]){
+      ctx.fillStyle=rings===shopRings?'#c49b80':'#8ebdc0';
+      for(const ring of rings){
+        ctx.beginPath();
+        line(ring);
+        ctx.fill();
+      }
+    }
   }
   if(world.D.oldYard){
     ctx.beginPath();

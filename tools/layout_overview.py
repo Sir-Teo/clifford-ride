@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/mingwang-before.png --tiles 20 854382 455506 8 8 --indexed --without-mingwang
+python tools/layout_overview.py media/mingwang-after.png --tiles 20 854382 455506 8 8 --indexed
 python tools/layout_overview.py media/busyard-before.png --tiles 20 854371 455501 9 5 --indexed --without-busyard
 python tools/layout_overview.py media/busyard-after.png --tiles 20 854371 455501 9 5 --indexed
 python tools/layout_overview.py media/office-before.png --tiles 20 854382 455501 5 5 --indexed --without-office
@@ -104,6 +106,61 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), '#5c9db1')
         for hole in holes:
             draw.polygon(path(hole), '#aec995')
+    if works := data.get('eastWorks'):
+        draw.polygon(path(works['worksRing']), '#d6bc97')
+        for ring in works['groves']:
+            draw.polygon(path(ring), '#89a275')
+        for track in works['tracks']:
+            draw.line(path(track), '#e8d5b1', width=max(1, round(5*ppm)))
+        draw.polygon(path(works['shedRing']), '#8198ad')
+    if precinct := data.get('mingwang'):
+        # Ground paving, then the podium roofs and the two open courts.
+        # Tower footprints come later, above the low wings.
+        for ring in precinct['forecourt']:
+            draw.polygon(path(ring), '#d3cdbf')
+        # Raised pedestrian floor and two flights from mingwang-terrace.js.
+        draw.polygon(path([[634, -712], [758, -712], [758, -701], [795, -701],
+                           [795, -680], [758, -680], [758, -638], [634, -638]]), '#e1d9c9')
+        for x, z, w, depth, count in [(729, -638, 19.1, 4.3, 12), (732.5, -712, 20, -2.13, 9)]:
+            draw.rectangle(rect(x-w/2, min(z, z+depth), x+w/2, max(z, z+depth)), '#d8cdbc')
+            for j in range(count):
+                v = z+depth*j/count
+                draw.line(path([[x-w/2, v], [x+w/2, v]]), '#938474')
+        for ring in precinct['shopRings']:
+            draw.polygon(path(ring), '#bf8062', '#814d39', max(1, round(.36*ppm)))
+        for ring in precinct['courtRings']:
+            draw.polygon(path(ring), '#cbbaa1', '#736652', max(1, round(.54*ppm)))
+        # The central landing, four diagonal stair flights and paired
+        # escalators are drawn to the dimensions in mingwang-court.js.
+        for ring in precinct['channels']:
+            draw.polygon(path(ring), '#477e8f', '#f4ead2', max(1, round(.3*ppm)))
+        draw.polygon(path(precinct['landing']), '#ebdec3', '#968873')
+        for side in (-1, 1):
+            for x, z, run in [(658.5, -675+side*5.61, -3.21*side),
+                             (672.11, -675+side*2.4, 3.21*side)]:
+                draw.line(path([[x, z], [x+3.21, z+run]]), '#f4ecda', max(1, round(3.1*ppm)))
+                for j in range(1, 15):
+                    a, b = x+3.21*j/15, z+run*j/15
+                    draw.line(path([[a-1.1, b+1.1*run/3.21], [a+1.1, b-1.1*run/3.21]]), '#817563')
+            z = -668.595+side*.8125
+            draw.rectangle(rect(695.1, z-.74, 716.45, z+.74), '#778584', '#474e4c')
+            for i in range(1, 30):
+                x = 699.2+11.52*i/30
+                draw.line(path([[x, z-.58], [x, z+.58]]), '#ece1c6')
+        for x, z, span in [(684, -680.85, 6), (697, -680.85, 9), (708, -680.85, 6),
+                           (686, -669.25, 7), (670.4, -682.95, 4.7), (670.4, -667.05, 4.7)]:
+            draw.rectangle(rect(x-span/2, z-.65, x+span/2, z+.65), '#6d8951')
+        for a, b in [([731.6, -689.05], [730.11, -684.86]), ([729.78, -683.96], [728.48, -680.25])]:
+            draw.line(path([a, b]), '#6d8951', max(1, round(.8*ppm)))
+        # Escalators beside the diagonal link joining Towers 3 and 4.
+        a, b, c, d = precinct['escalatorRing']
+        draw.polygon(path([a, b, c, d]), '#778584', '#474e4c')
+        for j in range(36):
+            t = (2+12.4*j/35)/16.2
+            tread = [[u+t*(v-u) for u, v in zip(p, q)] for p, q in [(a, d), (b, c)]]
+            draw.line(path(tread), '#ece1c6')
+        draw.line(path([[(x+X)/2, (z+Z)/2] for (x, z), (X, Z) in [(a, b), (c, d)]]),
+                  '#474e4c', max(1, round(.24*ppm)))
     # The nine existing flower sculptures and paving appear on both sides
     # of the comparison. Their scalloped crowns scale with their heights.
     yard = data.get('busyard')
@@ -606,6 +663,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-mingwang', action='store_true', help='Use the earlier Mingwang plan without shop wings and sunken courts')
     parser.add_argument('--without-busyard', action='store_true', help='Use the previous plan west of Clifford Square')
     parser.add_argument('--without-office', action='store_true', help='Use the earlier headquarters outline and planting')
     parser.add_argument('--without-academy', action='store_true', help='Use the earlier Clifford School courtyards and pool')
@@ -632,6 +690,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_mingwang:
+        command.append('--without-mingwang')
     if args.without_busyard:
         command.append('--without-busyard')
     if args.without_office:

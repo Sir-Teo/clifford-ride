@@ -1,3 +1,7 @@
+import {worksBlocked,worksTrees} from './east-works.js';
+import {parkingShade} from './parking-shade.js';
+import {mingwangTrip,mingwangSpeed,mingwangView} from './mingwang-ride.js';
+import {mingwangLook,mingwangBlocked,forecourtTrees} from './mingwang-site.js';
 import {yardTrip,yardSpeed,yardView} from './oldyard-ride.js';
 import {yardLook} from './oldyard-site.js';
 import {yardApronBlocked} from './oldyard-apron.js';
@@ -218,12 +222,12 @@ let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plight
 const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
 // wider scene continuously on the ride out and when pulling up to the map.
-let gardenFill=0;
+let gardenFill=0,courtyardLight=0;
 function atmosphere(){
   const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
   sun.color.set(t.sun).lerp(col.set(storm.sun),r);
-  sun.intensity=t.si+(storm.direct-t.si)*r-1.78*gardenFill;
-  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.18*gardenFill;
+  sun.intensity=t.si+(storm.direct-t.si)*r-1.78*gardenFill-.52*courtyardLight;
+  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.18*gardenFill+.71*courtyardLight;
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5).lerp(SU.stormHorizon.value,r);
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
@@ -281,6 +285,8 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  (D.mingwang&&mingwangBlocked(t))||
+  (D.eastWorks&&worksBlocked(t,W.inside))||
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
   (D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))||
@@ -368,6 +374,8 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
 items.push(...gardenSpaces,...gardenTrees);
 if(schoolRoad)items.push(...xueyuanCars());
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
+if(D.mingwang)items.push(...forecourtTrees);
+if(D.eastWorks)items.push(...worksTrees(W));
 items.push(...lakeItems,...westItems,...estatesPlants,...clubPlants,...mingjiaTrees,...yuxiuTrees,...hilltopTrees);
 if(D.banshan)items.push(...banshanTrees);
 if(D.huoli2)items.push(...eastPlants());
@@ -426,9 +434,9 @@ performance.mark('L-cells');const q=touch?.7:1,HI=75*q,MI=300*q;
 // split one list of things into several, keeping every place and colour
 const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i++)L[of(o.a[i],i)].push(i);return L.map(ix=>{const p=mk(ix.map(i=>o.a[i]));ix.forEach((i,j)=>{p.m.set(o.m.subarray(i*16,i*16+16),j*16);p.c.set(o.c.subarray(i*3,i*3+3),j*3)});return p})};
 // each neighbourhood was planted with one kind of tree, with a few strangers
+const canopyTiles=[];
 {const mixT=(t,i)=>{const h=Math.abs(Math.sin(Math.floor(t.x/130+t.z*.0011)*12.9898+Math.floor(t.z/170)*78.233)*43758.5453)%1,s=Math.abs(Math.sin(i*91.7+3)*9973)%1,g=s<.13?(s*77)%1:h;return g<.5?0:g<.8?1:g<.86?2:3};
- split(by[0],mixT,4).forEach((o,k)=>{if(!o.n)return;const m=k?TM.more[k-1]:TM.tree;layer(o,m.hi,0,HI,1,1000);layer(o,m.mid,HI,MI,1,5000)});const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
-const distantCanopy = distantTrees(S,by[0],TM.tree.low[0]);
+ split(by[0],mixT,4).forEach((o,k)=>{if(!o.n)return;const m=k?TM.more[k-1]:TM.tree;layer(o,m.hi,0,HI,1,1000);layer(o,m.mid,HI,MI,1,5000);canopyTiles.push(distantTrees(S,o,TM.low[k]))});const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
@@ -451,6 +459,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
 {
   const o=by[4];
   poseParkedCars(o,CARS.cars,S,W.mats,ground,CARS.trim?by[5]:null);
+  layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
   // Custom vehicles use the measured wheel planes through the close
   // and middle ranges. Only the overhead/distant layer is shared.
   for(const car of gardenSpaces)if(car.vehicle){
@@ -479,7 +488,7 @@ function bucket(x,z,mode,force){
   if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mode==='air'?120:mode==='low'?40:14))return;bx=x;bz=z;const chg=bm!==mode;bm=mode;const air=mode==='air',hov=mode==='low';
   for(const {car,body} of localSUVs)
     body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
-  distantCanopy(x,z,mode,MI);
+  for(const canopy of canopyTiles)canopy(x,z,mode,MI);
   distantPalms(x,z,mode,MI);
   for(const l of layers){
     const tree=l.o.a[0].k<2;
@@ -633,6 +642,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#mingwang':return D.mingwang&&{route:mingwangTrip(W.roads),speed:mingwangSpeed,view:mingwangView};
     case '#busyard':return D.oldYard&&{route:yardTrip(W.roads),speed:yardSpeed,view:yardView};
     case '#office':return D.office&&{route:officeTrip(W.roads),speed:officeSpeed,view:officeView};
     case '#academy':return D.academy&&{route:academyTrip(W.roads),speed:academySpeed,view:academyView};
@@ -675,7 +685,7 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 const viewMin=()=>atGarden?6:sitePreset?.d<35?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
@@ -979,7 +989,7 @@ const menu=mapControls($,pins,({x,z})=>{
   land(x,z);
 });
 const updatePlanner=plannerUI($,W,pins,()=>lang,()=>time,planTrip,rideTrip);
-function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=245);$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-155,536,155],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
+function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-155,536,155],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').style.opacity=0,5200)}
 function ui(){
   const air=mode==='air',garden=atGarden&&air&&!fly;
@@ -1059,14 +1069,20 @@ function tick(dt){
     // Ground bounce keeps shaded doors and recesses legible from the bike.
     .59*clamp((60-al)/44,0,1),
     clamp((96-Math.min(courtDistance,laneDistance))/47,0,1),
+    D.mingwang ? .72*clamp((152-Math.hypot(c.x-711,c.z+669,al*.72))/54,0,1):0,
     D.oldYard ? .71*clamp((158-Math.hypot(c.x-343,c.z+945,al*.54))/62,0,1):0,
     D.office ? .72*clamp((59-Math.hypot(c.x-697,c.z+969,al*1.4))/37,0,1):0,
     .74*clamp((133-schoolDistance)/61,0,1),
     .74*clamp((63-terraceDistance)/49,0,1),
     .68*clamp((48-villas)/37,0,1)):0;
-  if(fill!==gardenFill){gardenFill=fill;atmosphere()}
+  // In the open, pale-tiled courtyard the shaded leaves and walls pick
+  // up diffuse light. Ease the effect out by the next junction.
+  const bounce=fill*clamp((44-Math.hypot(c.x-210,c.z+516,al*1.65))/28,0,1);
+  if(fill!==gardenFill||bounce!==courtyardLight){
+    gardenFill=fill;courtyardLight=bounce;atmosphere();
+  }
   if(fill){
-    PO.out.ex.value*=1+(low?.015:.18)*fill;
+    PO.out.ex.value*=1+(low?.015:.18)*fill+.039*bounce;
     PO.out.con.value*=1-.38*fill;
   }
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
@@ -1079,7 +1095,19 @@ function tick(dt){
     PO.out.con.value*=1-.29*haze;
   }
   const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air');
-  if(low){const a=-bike.h+look.x;light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);R.shadowMap.autoUpdate=true;shK=''}else{const r=lk.d>1500?2000:lk.d>600?1100:lk.d<90?68:500;const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,5200);R.shadowMap.autoUpdate=false;if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}}
+  if(low){
+    const a=-bike.h+look.x;
+    light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);
+    R.shadowMap.autoUpdate=true;shK='';
+  }else{
+    // A 5.2 km shadow depth range offsets the shadow by over two metres
+    // at the normal bias setting. Bound the near views to the local block.
+    const r=lk.d>1500?2000:lk.d>600?1100:lk.d<90?68:lk.d<140?125:500;
+    const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();
+    light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,r<=125?560:5200);
+    R.shadowMap.autoUpdate=false;
+    if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}
+  }
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
   streetLights.traffic(veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH);
   life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
@@ -1119,6 +1147,12 @@ if (hot?.ready) {
   if(guided){
     const start=safeStart(guided.pose);
     tour.begin(guided);
+    // Start on the opening composition instead of whipping the camera
+    // through the first glance in a fraction of a second.
+    if(!calm&&district?.view===mingwangView){
+      const {pan,tilt}=mingwangView(0,guided.length);
+      look.x=pan;look.y=tilt;
+    }
     await begin({...start,ride:true,time:0});
     setCruise(true);
     tip(tour.override);

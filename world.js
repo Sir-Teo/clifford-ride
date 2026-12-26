@@ -1,3 +1,7 @@
+import {eastWorksModel,worksGround} from './east-works.js';
+import {towerFace,towerWindows} from './mingwang-tower.js';
+import {mingwangModel,crownHeights} from './mingwang-site.js';
+import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
 import {officeModel} from './office-site.js';
 import {roof as officeRoof} from './office-tower.js';
@@ -107,7 +111,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
       [1138,1139,1140].every(i=>banshanProfile(i,D.buildings[i],D.zones[19]?.[0])))D={...D,banshan:true};
   if(hash(569)===-38922380&&[5787,5788].every(i=>huoli2Profile(i,D.buildings[i],D.zones[37]?.[0])))
     D={...D,huoli2:true};
-  D=oldYardModel(individualSites(D,terr,box,pts));
+  D=eastWorksModel(mingwangModel(oldYardModel(individualSites(D,terr,box,pts))));
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -357,6 +361,7 @@ function shopfront(list){
 // The single-building view needs the same materials without the full
 // estate's high-resolution tower, shop and villa facade sheets.
 export function makeMaterials({singleBuilding=false}={}){
+  if(D?.mingwang)towerWindows({cv,tex,mats,night,rng});
   dquPlantMaterial({mats,tex,cv,rng});
   {
     const [canvas,g]=cv(1024);
@@ -458,6 +463,7 @@ export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
 }
 export function makeTerrain(){
   const g=terrainGeometry(terr,box);
+  if(D.mingwang)cutMingwang(g,terr.step,box);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
   const path=a=>{x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.closePath()};
@@ -469,6 +475,7 @@ export function makeTerrain(){
     if(D.estatesSchool&&(i===9||i>=84&&i<=90))continue;
     if(D.cultureClub&&[38,39,40,65,66,148].includes(i))continue;
     path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
+  if(D.eastWorks)worksGround(x,s,box,rng);
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   const sites=siteBuildings(D);
@@ -754,11 +761,21 @@ export function makeBuildings(){
     const streetBase=hi;
     if(deck!==null){hi=stacks.base;lo=hi-.32}
     const lobby=stacks&&entryFor(bi,p,hi,deck===null?null:hi-shoppingCentre.threshold);
+    // The 5座 entrance spans two shop bays. Retain the map approach
+    // and number, with a dedicated canopy and wider glazed lobby.
+    if(lobby&&D.mingwang&&bi===924)Object.assign(lobby,{mingwang:true,x:665.1,half:6.45,depth:3.12});
     const regular=solarium?F-2:F;
-    const fh=height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
+    // The municipal schedule specifies five overall heights. Keep all
+    // 54 storeys and the datum of each original footprint.
+    const approved=crown&&D.mingwang&&crownHeights[bi];
+    const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
-    tops.push({p,top:top+par,lo:streetBase,st,name,shop,academy,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
+      if(approved){
+        towerFace({buf,lin,rng},bi,i,a,b,lo,hi,top,par);
+        continue;
+      }
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
       // The two north elevations carry their own bands, arches and eaves.
@@ -950,8 +967,7 @@ export function makeBuildings(){
       const k=Q.nv;for(const w of c)Q.v(w[0],w[1]-.18,w[2],0,-1,0,0,0,.7,.67,.6);Q.tri(k,k+1,k+2,k,k+2,k+3)
     }else if(!mall){const v=p.map(q=>new T.Vector2(q[0],q[1])),k=Q.nv,rc=lin(st===4?'#7f97a3':st===7&&rf===1?'#9a5a45':rf===3?'#efe3c6':rf===2?['#8f8d86','#7d7b75','#a39f95'][r()*3|0]:'#a7a297');for(const q of p)Q.v(q[0],top+.05,q[1],0,1,0,q[0]/4,q[1]/4,...rc);for(const f of T.ShapeUtils.triangulateShape(v,[]))Q.tri(k+f[0],k+f[1],k+f[2]);
       if(!banshan&&!huoli2&&!mingdu&&!huoli&&!breeze&&A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
-        // Stepped equipment screen on the five 名望天下 towers. The 179 m
-        // project figure is a design cue, not an individual surveyed height.
+        // Stepped equipment screens above the top slabs of 名望天下.
         if(crown){
           const s=(o.a0+o.a1)/2,t=(o.b0+o.b1)/2,light=lin('#eceae3'),glass=lin('#53646b');
           for(const [w,d,h,y] of [[9,6,4,0],[7,4.8,4,4],[4.5,3.5,3.6,8]]){

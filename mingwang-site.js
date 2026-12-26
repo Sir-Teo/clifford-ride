@@ -1,0 +1,70 @@
+// 祈福·名望天下. Municipal plans and road alignment in docs/mingwang.md.
+// Positions in local metres, x east, z south. These are low shared bases
+// under existing apartment towers, not additional residential addresses.
+import {courtPlan} from './mingwang-court.js';
+import {eastCourtPlan} from './mingwang-east.js';
+import {linkRings} from './mingwang-links.js';
+
+const sum=p=>p?.reduce((h,n)=>Math.imul(h,31)+n|0,0);
+const shells=[[103,1203099747],[104,-610660602],[105,-1888101196],[106,-1766426152],[924,26017980],[923,556152552]];
+const roads=[[437,1105942143],[568,1268457762],[615,630036498],[616,-1810955936]];
+export function mingwangModel(d){
+  if(d.mingwang!==undefined||d.terrain?.step!==12||d.terrain.nx!==392||d.terrain.nz!==314||
+    d.box?.join(',')!=='-2350,2350,-1900,1860'||!shells.every(([i,h])=>sum(d.buildings?.[i]?.[4])===h)
+    ||!roads.every(([i,h])=>sum(d.roads?.[i]?.[5])===h))return d;
+  return {...d,mingwang:true};
+}
+export const crownHeights={103:178.3,104:177.45,105:177.45,106:177.45,924:177.93};
+export const plazaLevel=32.18;
+export const westPad=[[634,-660.4],[690.9,-660.4],[690.9,-632.7],[639.3,-632.7],[634,-637.6]];
+export const eastPad=[[690.9,-660.4],[717.4,-660.4],[717.4,-632.7],[699.6,-632.7],[699.6,-631.3],[690.9,-631.3]];
+export const arcade=[[633.9,-660.4],[633.9,-703.2],[637,-703.2],[637,-700.1],[682.4,-700.1],
+  [682.4,-706.1],[691.7,-706.1],[717.5,-696.4],[717.5,-689.7],[651.3,-689.7],[651.3,-660.4]];
+export const fourth=[[740.8,-637.9],[740.8,-662.9],[747.6,-680.4],[757.9,-686.3],[760.3,-686.2],
+  [764.4,-685.4],[772.1,-683.9],[787.4,-660.6],[784.7,-655.9],[779.6,-645.3],[764.4,-636.4]];
+export const third=[[755.6,-698.6],[757.4,-713.2],[767.3,-723.5],[778.3,-729.3],[792,-730.5],
+  [804.7,-709.4],[797.3,-697.9],[793.1,-693.4],[780.2,-687.5],[773.2,-691.65]];
+export const podiumRings=[westPad,eastPad,arcade,fourth,third];
+export const shopRings=[...podiumRings,...linkRings];
+export const courtRings=[courtPlan,eastCourtPlan];
+// 2025 aerial. Preserve the separate garage road and the narrow green
+// median of Hongfu Road. The paving pattern is based on the shop photos.
+export const forecourt=[
+  [[628,-641],[634,-647],[662,-642],[775,-639],[782,-628],[777,-622],
+   [767,-624],[762,-625],[742,-624],[735,-620],[728,-616.7],[637,-617.9],[629,-624]],
+  [[775,-639],[778,-677],[799,-719],[810,-711],[808,-690],
+   [800,-671],[795,-642],[782,-628]]
+];
+
+function onPaving(x,z){
+  return forecourt.some(p=>{
+    let inside=false;
+    for(let i=0,j=p.length-1;i<p.length;j=i++){
+      const [a,b]=p[i],[c,d]=p[j];
+      if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))inside=!inside;
+    }
+    return inside;
+  });
+}
+// Suppress the original random planting under the development. The bay
+// row against the garage drive and the real perimeter lights stay put.
+export function mingwangBlocked({x,z,k}){
+  if(k>2||x<628||x>810||z< -734||z> -615.5)return false;
+  if(onPaving(x,z))return true;
+  if(z> -638)return x<737||z< -627&&x<784||x<742&&z< -620;
+  return (x<722&&z> -710)||(x>=722&&x<762&&z> -709&&z< -634)||
+    (x>=752&&z< -632&&z> -734&&(x<789||z< -684));
+}
+// The aerial shows a paved frontage and isolated crowns, with an open
+// approach to the bicycle entrances. Keep the trees on the central median.
+export const forecourtTrees=[
+  {x:637,z:-623.4,k:0,s:.83},{x:703,z:-623.4,k:0,s:.78},
+  {x:714,z:-626,k:0,s:.59},{x:778.2,z:-626.7,k:0,s:.72},
+  {x:792.4,z:-668.4,k:1,s:.77},{x:793,z:-645.4,k:1,s:.76}
+];
+export function mingwangLook(hash){
+  switch(hash){
+    case '#sunken':return {x:703,z:-677,d:98,yaw:1.48,p:1.225,focus:3};
+    case '#hongfuview':return {x:735,z:-707,d:301,yaw:.58,p:.28,focus:81};
+  }
+}

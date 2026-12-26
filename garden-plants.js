@@ -280,4 +280,38 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       }
     }
   }
+
+  // The tall glossy evergreen at the upper left of the balcony photograph.
+  // Broad leaves turn down at the tip. The youngest few are still copper.
+  // Build it last to leave the seeded silhouettes of the other plants alone.
+  const trunk=root(Math.min(3.39,edge-.77),-2.78);
+  const fork=offset(trunk,.84,.127,3.14);
+  const leader=offset(fork,2.36,.266,2.24);
+  branch(trunk,fork,.097,.063,wood,9);
+  branch(fork,leader,.063,.018,bark,7);
+  const glossy=['#214228','#2f5729','#486f31','#658037','#a16232'].map(t=>lin(t));
+  for(let i=0;i<22;i++){
+    const t=i/22,angle=i*2.4+.34;
+    const reach=(.85+.42*r())*(1-.6*t*t);
+    const start=fork.clone().lerp(leader,t);
+    const crotch=offset(start,angle,reach*.55,.16+.21*r());
+    const tip=offset(crotch,angle+.16,reach*.45,.15+.16*r());
+    if(!fits(tip))continue;
+    branch(start,crotch,.031,.017,bark,5);
+    branch(crotch,tip,.017,.008,bark);
+    for(let j=0;j<6;j++){
+      const node=crotch.clone().lerp(tip,j/6);
+      const az=angle+2.4*j;
+      const bud=offset(node,az,.09+.177*r(),.105+.151*r());
+      if(!fits(bud))continue;
+      branch(node,bud,.007,.003,stem,3);
+      for(let k=0;k<13;k++){
+        const f=k/13,a=az+k*2.4;
+        const len=(.174+r()*.133)*(1-.32*f);
+        const col=k===12&&r()>.64?4:Math.floor(2.43*r()+1.28*f);
+        blade(node.clone().lerp(bud,f),a,len,len*(.92*f-.49+r()*.38),
+          .21*len,len*(.192+.055*r()),glossy[col],.96+.29*t);
+      }
+    }
+  }
 }

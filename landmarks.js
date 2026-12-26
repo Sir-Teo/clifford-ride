@@ -1,3 +1,5 @@
+import {makeEastWorks} from './east-works.js';
+import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeYardApron} from './oldyard-apron.js';
 import {makeYardLink} from './oldyard-link.js';
 import {makeYardPlatforms} from './oldyard-platforms.js';
@@ -519,6 +521,8 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     }
     apron.geometry.computeVertexNormals();
   }
+  if(W.D.mingwang)makeMingwangPodium(site);
+  if(W.D.eastWorks)makeEastWorks(site);
   if(W.D.oldYard){
     makeYardApron(site);
     lakeItems.push(...makeYardPlatforms(site));
@@ -911,7 +915,10 @@ export function makeLandmarks(scene){
       emissive:0xffffff,emissiveIntensity:.13,side:T.DoubleSide,roughness:.47});
     night.push([mats.qingyiNumber,.65,.13]);
     qingluDoors(tops,{ground,box,buf,plates});
-    for(const t of entries)buildLobby(t.lobby,box,buf,uv,ground);
+    for(const {lobby} of entries){
+      if(lobby.mingwang)mingwangLobby(site,lobby,uv);
+      else buildLobby(lobby,box,buf,uv,ground);
+    }
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});

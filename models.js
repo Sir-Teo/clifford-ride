@@ -1,3 +1,4 @@
+import {canopyProfile} from './distance-canopy.js';
 // Procedural models: trees, cars, lamps, the bike and its rider.
 import * as T from './lib/three.module.min.js';
 import {rng,photoTex} from './world.js';
@@ -33,7 +34,19 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true,roughness:1,envMapIntensity:.6,...opt});
   m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
-    s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))
+    // Stabilise cutout coverage against bright sky. A derivative-based
+    // threshold changes with the neighbouring pixels as a twig moves.
+    // Use a slightly coarser mip and a continuous, fixed coverage ramp.
+    s.fragmentShader=s.fragmentShader
+     .replace('#include <map_fragment>',T.ShaderChunk.map_fragment.replace('map, vMapUv )','map, vMapUv, .46 )'))
+     .replace('#include <alphatest_fragment>',`
+       #ifdef ALPHA_TO_COVERAGE
+         diffuseColor.a=smoothstep(.17,.97,diffuseColor.a);
+         if(diffuseColor.a==0.)discard;
+       #else
+         #include <alphatest_fragment>
+       #endif`)
+     .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))
      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
      #if NUM_DIR_LIGHTS > 0
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.42+.05);}
@@ -60,12 +73,12 @@ export function treeModels(){
       g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L)};
   const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']]),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
   const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58))}return merge(L)})();
-  const blobG=(sy,y,s)=>{const g=new T.IcosahedronGeometry(1,1),r=rng(3),p=g.attributes.position,h=new Map();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();if(!h.has(k))h.set(k,.74+r()*.42);const f=h.get(k);p.setXYZ(i,p.getX(i)*f*s,y+p.getY(i)*f*sy,p.getZ(i)*f*s)}g.computeVertexNormals();return merge([[g,null,'#34441f']])};
-  const lowG=(()=>{const g=new T.IcosahedronGeometry(1,0),r=rng(3),p=g.attributes.position,h=new Map();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();if(!h.has(k))h.set(k,.84+r()*.3);const f=h.get(k);g.attributes.normal.setXYZ(i,p.getX(i),p.getY(i)+.45,p.getZ(i));p.setXYZ(i,p.getX(i)*f*3.1,5.2+p.getY(i)*f*2.4,p.getZ(i)*f*3.1)}const o=merge([[g,null,'#ffffff']]),q=o.attributes.position,k=o.attributes.color;for(let i=0;i<q.count;i++){const t=Math.max(0,Math.min(1,(q.getY(i)-2.8)/4.8)),s=.42+.75*t;k.setXYZ(i,.052*s*1.05,.082*s,.02*s)}return o})();
-  const plow=merge([[new T.ConeGeometry(2.3,1.4,6),M(0,7,0),'#3a4a22'],[cyl(.17,.22,6.6,4,true),M(0,3.3,0),'#8a8172']]);
-  const flat=new T.MeshStandardMaterial({vertexColors:true,roughness:1,envMapIntensity:.5});
+  const low=[
+    [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,6.04,1.25],[TI,4.45,10.28,1.03],
+    [{},3.7,9.38,0]
+  ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,leafMat,rng));
   const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#ddd';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
-  return{more:[kind(B,leafB,5,1.4,5,1.3,1.2,2,2.7,2),kind(O,bloom,6,1.3,7,1.35,.9,2,2.6,2),kind(TI,fine,3,1.05,9,.8,.18,1,1.75,2)],tree:{hi:[[wood(A.W,7),bark],[crown(A.tips,6,1.5,1),leaf]],mid:[[wood(A.W.filter(w=>w[4]<2),3),bark],[crown(far,2,3,2),leaf]],low:[[lowG,flat]]},palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[[plow,flat]]},shrub:[[shrub,bush]]}}
+  return{low,more:[kind(B,leafB,5,1.4,5,1.3,1.2,2,2.7,2),kind(O,bloom,6,1.3,7,1.35,.9,2,2.6,2),kind(TI,fine,3,1.05,9,.8,.18,1,1.75,2)],tree:{hi:[[wood(A.W,7),bark],[crown(A.tips,6,1.5,1),leaf]],mid:[[wood(A.W.filter(w=>w[4]<2),3),bark],[crown(far,2,3,2),leaf]],low:[low[0]]},palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},shrub:[[shrub,bush]]}}
 // grass tufts and fallen leaves, scattered around the rider
 export function litterModels(){
   const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.32+q*.85;C.push(c,c,c*.9)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}
@@ -125,6 +138,7 @@ export function carModel(){
   const paintM=mv=>{const pm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.32,metalness:.05,clearcoat:1,clearcoatRoughness:.04,side:T.DoubleSide});
   pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(abs(oP.x)>.55&&min(distance(oP.zy,vec2(-1.36,.34)),distance(oP.zy,vec2(1.38,.34)))<.375)discard;')};return tintPaint(pm,mv)};
   return{g:paint,m:paintM(false),mv:paintM(true),w:merge(W),wm:tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.2}))}}
+import {busSide,busEnds,busWheel,busTrim,busGlass} from './bus-detail.js';
 // a city bus (red 312) or the estate's own white and teal bus, painted on one sheet
 export function busModel(city){
   const W0=1.25,L=5.3,Y0=.42,Y1=3.02,ring=[[-W0,Y0],[-W0,2.55],[-W0+.06,2.8],[-W0+.22,Y1-.06],[-W0+.5,Y1],[0,Y1+.05],[W0-.5,Y1],[W0-.22,Y1-.06],[W0-.06,2.8],[W0,2.55],[W0,Y0]],zs=[[-L,.93],[-L+.12,.985],[-L+.35,1],[L-.55,1],[L-.2,.985],[L,.9]];
@@ -137,27 +151,7 @@ export function busModel(city){
     g.save();
     if(!kerb){g.translate(1024,512);g.scale(.5,1)}
     if(!city){g.fillStyle='#1d8f8a';g.beginPath();g.moveTo(0,512);g.lineTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,512);g.fill();g.fillStyle='#7cc6bd';g.beginPath();g.moveTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,312);g.bezierCurveTo(1300,440,600,270,0,330);g.fill()}else{g.fillStyle='#8d0f1e';g.fillRect(0,430,2048,82);g.fillStyle='#fff';g.fillRect(0,350,2048,7)}
-    const glass=g.createLinearGradient(0,92,0,307);
-    glass.addColorStop(0,'#33454f');glass.addColorStop(.32,'#455561');glass.addColorStop(.34,'#35414b');glass.addColorStop(1,'#192127');
-    g.fillStyle=glass;g.fillRect(30,92,1990,215);
-    g.fillStyle='#879491';g.fillRect(36,104,1980,5);
-    for(let x=60;x<1970;x+=100){
-      g.fillStyle='#10191f';g.beginPath();g.roundRect(x,254,70,53,[13,13,0,0]);g.fill();
-      g.fillStyle='#ab8950';g.fillRect(x+9,254,52,4);
-    }
-    g.fillStyle='#131a1c';g.fillRect(30,159,1990,8);
-    for(const x of kerb?[30,262,500,736,946,1200,1460,1736,1950,2010]:[30,310,550,800,1040,1280,1520,1760,2010])g.fillRect(x,92,10,215);
-    if(kerb)for(const x of[736,1736]){
-      g.fillStyle='#111719';g.fillRect(x,92,220,405);
-      for(const leaf of [x+8,x+115]){
-        gl(leaf,109,97,360);g.fillStyle='#ddb456';g.fillRect(leaf+12,218,6,177);
-        g.fillStyle='#687071';g.fillRect(leaf-5,100,3,380);
-      }
-      g.fillStyle='#c6a357';g.fillRect(x+8,481,204,5);
-    }
-    g.fillStyle='#222829';for(let k=0;k<9;k++)g.fillRect(kerb?74:1782,358+k*11,192,6);
-    g.fillStyle='#ff9d29';
-    for(const px of [142,638,1362,1992])g.fillRect((kerb?px:2048-px)-10,464,20,9);
+    busSide(g,kerb);
     g.textAlign='center';g.textBaseline='middle';
     g.fillStyle='#111';g.fillRect(560,40,420,46);g.fillStyle='#ff9b2e';g.font=`700 38px ${F}`;g.fillText(city?'312 祈福新邨':'祈福新邨',770,64);
     g.fillStyle=city?'#fff':'#0d6b66';g.font=`700 ${city?56:42}px ${F}`;
@@ -167,12 +161,7 @@ export function busModel(city){
   g.textAlign='center';g.textBaseline='middle';
   // front 0..512, back 512..1024 on the lower half
   for(const X of[0,512]){const fr=X===0;g.fillStyle=body;g.fillRect(X,512,512,512);g.fillStyle='#121517';if(city||fr){g.beginPath();g.roundRect(X+14,524,484,fr?320:250,40);g.fill()}gl(X+34,fr?600:560,444,fr?215:150);g.fillStyle='#0a0a0a';g.fillRect(X+70,534,372,56);g.fillStyle='#ff8d24';g.font=`700 ${fr&&city?40:44}px ${F}`;g.fillText(city?(fr?'祈福新邨 312 滘口客运站':'312'):'祈福新邨',X+256,563,360);
-    if(fr){
-      g.strokeStyle='#0c1012';g.lineWidth=6;
-      for(const x of [74,268]){
-        g.beginPath();g.moveTo(x,826);g.lineTo(x+85,751);g.moveTo(x+20,735);g.lineTo(x+173,772);g.stroke();
-      }
-    }else{
+    if(!fr){
       g.fillStyle='#212326';for(let k=0;k<7;k++)g.fillRect(X+128,791+k*14,256,8);
     }
     if(!city){g.fillStyle='#1d8f8a';g.fillRect(X,890,512,134)}
@@ -184,6 +173,7 @@ export function busModel(city){
       g.fillStyle='#ff9d29';g.fillRect(X+x,y-16,84,7);
     }
     g.fillStyle='#137a48';g.fillRect(X+196,936,120,38);g.fillStyle='#fff';g.font='700 26px sans-serif';g.fillText(city?'粤A·033':'粤A·066',X+256,956);g.fillStyle='#16191a';g.fillRect(X,992,512,32)}
+  busEnds(g);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const P=[],N=[],U=[],Cc=[],tri=(q,uv)=>{const a=new T.Vector3(...q[0]),n=new T.Vector3(...q[1]).sub(a).cross(new T.Vector3(...q[2]).sub(a)).normalize();q.forEach((v,i)=>{P.push(...v);N.push(n.x,n.y,n.z);U.push(...uv(v,n));Cc.push(1,1,1)})};
   const side=(v,n)=>{
     if(Math.abs(n.x)<.5)return [.3,.99];
@@ -218,16 +208,10 @@ export function busModel(city){
   const K=[],rolling=[];
   for(const sign of [-1,1])for(const z of axles){
     K.push([box(.05,.73,1.2),M(sign*.86,.77,z),'#090c0d']);
-    rolling.push([cyl(tyre,tyre,.32,24),M(sign*1.06,tyre,z,0,0,PI2),'#16181a'],
-      [cyl(.295,.295,.03,20),M(sign*1.22,tyre,z,0,0,PI2),'#acb4b6'],
-      [cyl(.235,.235,.018,16),M(sign*1.235,tyre,z,0,0,PI2),'#566168'],
-      [cyl(.113,.113,.035,12),M(sign*1.246,tyre,z,0,0,PI2),'#929da1']);
-    for(let k=0;k<8;k++){
-      const a=k*Math.PI/4;
-      rolling.push([cyl(.033,.033,.008,5),M(sign*1.246,tyre+.181*Math.cos(a),z+.181*Math.sin(a),0,0,PI2),'#1e2426']);
-    }
+    busWheel(rolling,M,sign,z,tyre);
   }
-  K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);for(const s of[-1,1])K.push([box(.09,.62,.3),M(s*1.45,2.2,5.25),'#101213'],[cyl(.03,.03,.5,6),M(s*1.3,2.6,5.2,0,0,s*.9),'#101213']);
+  K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);
+  busTrim(K,M,axles,tyre,arch,angle);
   const paint=new T.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.08,side:T.DoubleSide});
   // Rear lamp centres in the 2048 × 1024 atlas. Match the painted 84 × 40
   // rounded rectangles, keeping the red city bus body dark around them.
@@ -239,8 +223,9 @@ export function busModel(city){
       vec2 tail=abs(atlas-vec2(768.,124.));
       vec2 lens=abs(tail-vec2(178.,0.))-vec2(28.,6.);
       float stopLamp=1.-smoothstep(12.,14.,length(max(lens,vec2(0.))));
-      vec2 head=abs(abs(atlas-vec2(256.,132.))-vec2(178.,0.))-vec2(28.,6.);
-      float headLamp=1.-smoothstep(12.,14.,length(max(head,vec2(0.))));
+      vec2 projector=vec2(abs(atlas.x-256.)-178.,atlas.y-132.);
+      projector.x-=clamp(floor(projector.x/32.+.5),-1.,1.)*32.;
+      float headLamp=1.-smoothstep(11.,13.,length(projector));
       float night=min(1.,busNight);
       bool flank=atlas.y>512.||atlas.x>1024.;
       vec2 panel=atlas.y>512.?vec2(atlas.x,(1024.-atlas.y-3.072)/.988):
@@ -256,6 +241,7 @@ export function busModel(city){
       }
       totalEmissiveRadiance+=night*(vec3(2.2,2.1,1.9)*headLamp+vec3(.16,.006,.002)*stopLamp);
     `);
+    busGlass(shader);
   };
   // Use the packed cars' wheel tag for tyres, hubs and fasteners. The
   // wheel wells and other fixed trim stay in this same draw call.

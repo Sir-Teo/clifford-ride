@@ -63,7 +63,7 @@ The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 59.26° ver
 ## Visible details
 
 * The [detached villas on 十八街](../garden-villa.js) have three levels, projecting glazed bays, two hipped tile roofs, shaded windows and balconies. The featured villa has an extra balcony overlooking the junction.
-* Peach tiles lead to a [two-leaf gate](../garden-gate.js) with a raised crown, curled ironwork, brass flowers and handles. Tiled piers support two globe lights. A hand basin faces the paving. [The beds](../garden-plants.js) include low borders, shrubs, palms and terracotta planters.
+* Around eleven [rose-tan tiles](../garden-paving.js) span the opening between the hinges in the balcony photograph. The model estimates a 300 mm pitch and a 6 mm joint. A tall evergreen with coppery new leaves fills the left bed. The paving leads to a [two-leaf gate](../garden-gate.js) with a raised crown, curled ironwork, brass flowers and handles. Tiled piers support two globe lights. A hand basin faces the paving. [The beds](../garden-plants.js) include low borders, shrubs, palms and terracotta planters.
 * [Across 学院路](school-garage.md), an elevated running track and striped football pitch overlook the garage.
 
 ## Verification

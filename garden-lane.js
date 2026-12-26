@@ -1,6 +1,7 @@
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
 import {canopyMesh} from './canopy-ends.js';
-import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
+import {courtRepeat,gardenPaving} from './garden-paving.js';
+import {MeshStandardMaterial} from './lib/three.module.min.js';
 import {gardenGate} from './garden-gate.js';
 import {gardenPlants} from './garden-plants.js';
 import {gardenFrontage} from './garden-frontages.js';
@@ -142,6 +143,12 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
       c:side===1?[2.03,1.94,.88]:[1.09,1.46,.9]});
   }
 }
+// Back the glossy tips of the tall evergreen with an inner crown.
+for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
+  [3.13,-2.11,4.44,1.29],[3.65,-2.78,4.74,1.23],[3.07,-1.39,2.94,1.51]]){
+  const [x,z]=courtPoint(u,v);
+  gardenTrees.push({x,z,k:2,lift,s,c:[1.29,1.43,.87]});
+}
 // Plant the returns at both ends of the low wall, leaving the
 // service lane and the rear of the car clear.
 for(const [x,z,s] of [[204.1,-518.45,1.5],[205.29,-518.23,1.13],[204.66,-516.7,1.68],
@@ -168,22 +175,6 @@ export function gardenBlocked({x,z,k}){
     rowGardens.some(v=>Math.abs(z-v.edge)<1.8&&Math.abs(x-gardenRowGateX(v))<2.35);
 }
 
-function tiles({cv,tx,mats,rng}){
-  const [c,g]=cv(512,512),r=rng(28914);
-  g.fillStyle='#877163';g.fillRect(0,0,512,512);
-  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
-    const x=i*64,y=j*64;
-    g.fillStyle='hsl('+(22+8*r())+' 32% '+(71+r()*9)+'%)';
-    g.fillRect(x+1,y+1,62.8,62.8);
-    g.fillStyle='#fff4';g.fillRect(x+1,y+1,62,1);
-    for(let k=0;k<60;k++){
-      g.fillStyle=k%2?'#58251409':'#fff4e511';g.beginPath();
-      g.ellipse(x+r()*64,y+r()*64,.7+r()*5,.6+r()*3,.2,0,Math.PI*2);g.fill();
-    }
-  }
-  const map=tx(c);map.wrapS=map.wrapT=RepeatWrapping;
-  mats.gardenTile=new MeshStandardMaterial({map,roughness:.69,vertexColors:true,side:DoubleSide});
-}
 function signs({mats,night,cv,tx,box,buf,ground,lin}){
   const [c,g]=cv(1024,1024);
   g.fillStyle='#16598b';g.fillRect(0,0,1024,224);
@@ -218,8 +209,8 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
   const x=217.88,z=-527.39,h=ground(x,z);
   box('metal',x,h-.1,z,.058,2.72,.058,'#b7c4c6');
   for(const n of [-1,1]){
-    plate(x-n*.021,z+n*.031,h+1.59,1.61,.352,1,1,1023,223,-.6*n,.8*n);
-    plate(x-n*.026,z+n*.037,h+2.04,.67,.67,1,234,276,510,-.6*n,.8*n);
+    plate(x-n*.042,z+n*.056,h+1.59,1.61,.352,1,1,1023,223,-.6*n,.8*n);
+    plate(x-n*.045,z+n*.06,h+2.04,.67,.67,1,234,276,510,-.6*n,.8*n);
   }
   plate(...courtPoint(1.935,.251),ground(COURT.x,COURT.z)+1.13,.385,.142,
     289,241,1023,511,-COURT.dz,COURT.dx);
@@ -258,7 +249,7 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
 export function gardenLane(env){
   const {ground,buf,box,rng,lin,walls,tops}=env;
   const {x,z,width,depth}=COURT;
-  tiles(env);
+  env.mats.gardenTile=gardenPaving(rng);
   function wall(a,b,c,d,h,w=.16,colour='#e2dfd2'){
     const len=Math.hypot(c-a,d-b),count=Math.ceil(len/2);
     for(let i=0;i<count;i++){
@@ -285,7 +276,7 @@ export function gardenLane(env){
     const local=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>[(a-5)*width/10,-depth*b/10]);
     q.quad(...local.map(([u,v])=>{
       const [a,b]=courtPoint(u,v);return [a,ground(a,b)+.061,b];
-    }),[0,1,0],local.map(([u,v])=>[u/3.2,v/3.2]),[1,.99,.96]);
+    }),[0,1,0],local.map(([u,v])=>[u/courtRepeat,v/courtRepeat]),[1,.99,.96]);
   }
   for(const side of [-1,1]){
     const edge=side*width/2;
@@ -303,8 +294,8 @@ export function gardenLane(env){
   const backEdge=X=>leftRear[1]+(rightRear[1]-leftRear[1])*(X-leftRear[0])/(rightRear[0]-leftRear[0]);
   const corners=[leftRear,[204.61,-507.43],[208.5,-507.43],[208.5,-505.23],
     [213.63,-505.23],rightRear];
-  const tileUV=([a,b])=>[((a-x)*COURT.dx+(b-z)*COURT.dz)/3.2,
-    (-(a-x)*COURT.dz+(b-z)*COURT.dx)/3.2];
+  const tileUV=([a,b])=>[((a-x)*COURT.dx+(b-z)*COURT.dz)/courtRepeat,
+    (-(a-x)*COURT.dz+(b-z)*COURT.dx)/courtRepeat];
   for(const [i,j] of [[0,1],[1,2],[3,4]]){
     const [a,b]=[corners[i],corners[j]];
     const end=Math.min(b[0],rightRear[0]);
@@ -349,12 +340,13 @@ export function gardenLane(env){
     };
     for(let j=0;j<countZ;j++)for(let k=0;k<countX;k++){
       const shade=.56+.115*r();
-      // Keep a bevel on all four sides of each concrete panel.
-      const samples=[0,.006,.016,.12,.25,.375,.5,.625,.75,.88,.984,.994,1],n=samples.length;
+      // Spread the bevel across 2–3 cm to keep the concrete joints
+      // visible without a dotted line of bright pixels at balcony scale.
+      const samples=[0,.012,.027,.12,.25,.375,.5,.625,.75,.88,.973,.988,1],n=samples.length;
       for(let v=0;v<n;v++)for(let u=0;u<n;u++){
         const m=Math.min(u,v,n-u-1,n-v-1);
         const id=surface(A+(B-A)*(k+samples[u])/countX,C+(D-C)*(j+samples[v])/countZ,
-          shade*(m===0?.27:m===1?1.18:1));
+          shade*(m===0?.61:m===1?1.035:1));
         if(v&&u)paving.tri(id-n-1,id-1,id,id-n-1,id,id-n);
       }
     }

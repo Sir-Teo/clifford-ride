@@ -1,5 +1,6 @@
 // Elevated canopies beside Clifford Square. The dated images and limits
 // of the reconstruction are documented in docs/oldyard.md.
+import {planterSprays} from './planter-sprays.js';
 import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {deck,frame,platforms,gallery,galleryWidth,yardTrees} from './oldyard-site.js';
 
@@ -111,8 +112,42 @@ function span(W,a,b){
 }
 const silver='#b2c0c1';
 
+// The apron is draped over the grade. Follow it on both sides of the
+// planting bands, even on the 1.2 m fall along the southern platform.
+// Shared mitres close the four corners without overlapping the soil.
+function bed(W,a,b,w){
+  const {L,c,s,xy}=frame(a,b),start=1.05,end=L-5.05,mid=w/2+1.53;
+  const faces=W.buf('plain',...a);
+  const point=(u,v,h)=>{
+    const [x,z]=xy(u,mid+v);
+    return [x,W.ground(x,z)+h,z];
+  };
+  const stone=W.lin('#aba28d'),cap=W.lin('#d7cebd'),up=[0,1,0];
+  const soil=[W.lin('#5c4b34'),W.lin('#584830'),W.lin('#604e36')];
+  function rim(u,v,U,V,du,dv,DU,DV,n){
+    const outer=(h)=>[point(u,v,h),point(U,V,h)];
+    const inner=(h)=>[point(DU,DV,h),point(du,dv,h)];
+    faces.quad(...outer(-.045),...outer(.218).reverse(),n,uv,stone);
+    faces.quad(...outer(.218),...inner(.218),up,uv,cap);
+    faces.quad(...inner(.218),...inner(.157).reverse(),n.map(t=>-t),uv,stone);
+  }
+  const count=Math.ceil((end-start)/1.45);
+  for(let i=0;i<count;i++){
+    const u=start+(end-start)*i/count,v=start+(end-start)*(i+1)/count;
+    const p=u+(i===0?.108:0),q=v-(i===count-1?.108:0);
+    for(const k of [-1,1])rim(u,k*.76,v,k*.76,p,k*.652,q,k*.652,[-s*k,0,c*k]);
+    faces.quad(point(p,-.652,.157),point(p,.652,.157),point(q,.652,.157),
+      point(q,-.652,.157),up,uv,soil[(i*7+Math.floor(i/5))%3]);
+  }
+  for(const [u,k] of [[start,-1],[end,1]]){
+    const p=u-k*.108;
+    rim(u,-.76,u,.76,p,-.652,p,.652,[k*c,0,k*s]);
+  }
+}
+
 function platform(W,row){
   const [a,b,w]=platforms[row],{L,block,rail,pier,cover,seats}=span(W,a,b);
+  if(row!==1)bed(W,a,b,w);
   const half=w/2,n=Math.round((L-7.3)/8.35),step=(L-7.3)/n;
   // Stop short of the transverse roof. Continue the floor into its slab.
   const last=L-3.91,u=L/2;
@@ -166,8 +201,10 @@ function platform(W,row){
       const x=4.2+i*7.81;
       block(x,3.23,deck,7.47,.89,.54,limestone);
       block(x,3.23,deck+.54,7.58,.97,.083,pearl);
-      for(let j=-4;j<=4;j++)block(x+j*.83,3.23,deck+.62,.85,.813,.37+.065*Math.cos(j+i),
+      for(let j=-4;j<=4;j++)block(x+j*.83,3.23,deck+.62,.816,.61,.19+.055*Math.cos(j+i),
         j%2?'#546e39':'#446836');
+      const {xy}=frame(a,b);
+      planterSprays(W,xy(x-3.68,3.23),xy(x+3.68,3.23),deck+.63,.84,.38);
     }
   }
   cover(.21,L-[3.39,1.58,3.13][row],half-(row?.12:.91),row?0:-.75,row?.395:.508,5.43);

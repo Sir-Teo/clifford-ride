@@ -147,6 +147,10 @@ const path=require('node:path');
           throw new Error('Misaligned tower at '+t.name);
       }
       const hospital=W.tops.find(t=>t.name==='二号楼');
+      for(const t of W.tops.filter(t=>t.crown)){
+        const planHeight=[0,178.3,177.45,177.45,177.45,177.93][parseInt(t.name)];
+        if(!(Math.abs(t.top-t.lo-planHeight)<1e-6))throw Error('Tower height '+t.name);
+      }
       const count=W.tops.length,crowns=W.tops.filter(t=>t.crown).length;
       // Catch boxes mistakenly centred on their bottom height. Check both
       // roof tiers and the regular wall panels before Buf releases its arrays.
@@ -210,6 +214,14 @@ const path=require('node:path');
         ['hilltopYards',[-1033,61,42],[-982,28,72],false],
         ['hill454',[-192.2,W.ground(-192.2,-549.5)+1.71,-549.5],[-189,W.ground(-189,-541.85)+2.17,-541.85],false],
         ['hill49',[-114,W.ground(-114,-511)+1.71,-511],[-107.4,W.ground(-107.4,-511)+2.13,-511],false],
+        ['mingwangHigh',[696,141,-659],[697,31,-683],false],
+        ['mingwangPark',[668,37,-671],[694,31,-676],false],
+        ['mingwangEast',[718,42,-676],[736,30,-682],false],
+        ['mingwangGate',[686,31.6,-613],[665.1,35,-632],false],
+        ['mingwangArcade',[733,33,-619],[730,37,-646],false],
+        ['mingwangSky',[740,64,-579],[705,39,-656],false],
+        ['mingwangFourth',[805,34,-650],[762,36,-663],false],
+        ['mingwangNight',[687,32,-618],[677,34,-634],true],
         ['formerAerial',[262,110,-981],[328,22,-944],false],
         ['formerPier',[299,20.3,-957],[339,21,-965],false],
         ['formerCourt',[272,21,-929],[372,25,-948],false],
@@ -396,6 +408,9 @@ const path=require('node:path');
         frames[name]=renderer.domElement.toDataURL().split(',')[1];
       }
       const entries=W.tops.filter(t=>t.lobby);
+      const m=entries.filter(t=>t.lobby.mingwang);
+      if(m.length!==1||m[0].name!=='5座'||Math.abs(m[0].lobby.z+632.7)>.001)
+        throw new Error('Unaligned Mingwang entrance');
       const lobbies=entries.length,plinth=entries.filter(t=>t.lobby.base-t.lo>1).length;
       return {dqu:dqu.length,panes,qingyi:qingyi.length,luyi:luyi.length,cuiyi:cuiyi.length,plates,walkups:walkups.length,lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
     });
