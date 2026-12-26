@@ -1,0 +1,85 @@
+// The long roof south of 倚湖街 and the smaller green court uphill.
+// Coordinates are metres east/south. See docs/lakeside-kindergarten.md.
+const hash=p=>p?.reduce((h,n)=>Math.imul(h,31)+n|0,0);
+export const campusFloor=31.48;
+export const teachingWing=[
+  [695,670],[695,691],[697,691],[697,698],[706,698],[706,691],
+  [728,691],[728,703],[719,703],[719,710],[728,710],
+  [728,724],[719,724],[719,731],[728,731],[728,743],[753,743],
+  [753,680],[744,680],[744,670]
+];
+const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
+export const entry=[692.55,709.92];
+// The gate lies parallel to the tangent of the drive by tower 16.
+export const angle=-Math.atan2(75.6,44.2);
+const C=Math.cos(angle),S=Math.sin(angle);
+export const gatePoint=(u,d)=>[entry[0]+u*C+d*S,entry[1]-u*S+d*C];
+const yard=[[695,699],[695,710],[704,726],[716,740],[728,740],[728,692],[707,692],[707,699]];
+const apron=[gatePoint(-4,4.65),gatePoint(4,4.65),gatePoint(4,-9),gatePoint(-4,-9)];
+const lane=[...yard.slice(0,2),[703,717],[705,701]];
+const beds=[rect(712.5,703,719,706.6),rect(711.5,726,718.9,730),
+  rect(721,733,727,738),rect(696,700,703,702.6)];
+export const plunge=rect(708,693.3,721,697.7);
+const trees=[[689.8,696,.91],[697,701,.83],[713.8,705,.74],[713,728,.94],[724,735,.95],
+  [691,676,1.08],[694,687,1.06],[699.8,724,.59],[721,747,.98],
+  [733,747,1.17],[744.6,748,.93],[754,747,1.04]];
+for(let k=0;k<13;k++)trees.push([756.2+(k%2)*2,668+6*k,.87+.14*Math.cos(k*2)]);
+for(let k=0;k<11;k++)trees.push([763.2+1.7*Math.sin(k*5),668+6.9*k,1.12+.11*Math.cos(k)]);
+for(let i=0;i<9;i++)trees.push([694+i*7.3,664+(i%3)*.56,1+.14*Math.sin(i)]);
+export const lakesideMap={decks:[yard,apron,lane],beds,pools:[plunge],courts:[],
+  trees:trees.map(([x,z,s])=>({x,z,k:0,s}))};
+export function lakesideModel(d){
+  const p=d.pois?.[26];
+  if(d.lakeside||p?.[0]!=='祈福倚湖湾幼儿园'||p[2]!==728||p[3]!==711||
+    hash(d.roads?.[19]?.[5])!==889006150||hash(d.roads?.[624]?.[5])!==-187153502||
+    hash(d.buildings?.[1130]?.[4])!==-208433360)return d;
+  // Let any subsequent building survey in this parcel supersede the trace.
+  for(const [,,,,p] of d.buildings){
+    for(let i=0;i<p.length;i+=2){
+      if(p[i]>=6940&&p[i]<=7540&&p[i+1]>=6690&&p[i+1]<=7440)return d;
+    }
+  }
+  return {...d,lakeside:{plan:[[7,3,1,p[0],teachingWing.flat().map(v=>v*10),2]]}};
+}
+
+// SRTM rises by over a storey between successive rows of the 12 m grid.
+// Bench only the occupied sites. The road stays below the forecourt.
+export function lakeTerraces(d,g,box){
+  if(g?.step!==12||box?.[0]!==-2350||box?.[2]!==-1900)return;
+  const set=(x,z,y,f=1)=>{
+    const i=(z-box[2])/12*g.nx+(x-box[0])/12;
+    g.H[i]+=(y-g.H[i])*f;
+  };
+  if(d.lakeside){
+    for(let z=668;z<=752;z+=12){
+      for(let x=z<=716?698:z===728?710:722;x<=758;x+=12)set(x,z,31.32);
+    }
+    for(let x=698;x<=758;x+=12)set(x,656,31.32,.5);
+    set(686,668,31.32);set(686,680,31.32);set(686,692,31.32,.66);
+  }
+  if(d.eastCourt){
+    for(let x=770;x<=866;x+=12){
+      for(let z=644;z<=728;z+=12)set(x,z,59.4);
+      set(x,740,59.4,.62);
+      set(x,752,59.4,.28);
+    }
+    for(let z=644;z<=740;z+=12)set(878,z,59.4,.43);
+  }
+}
+export function lakesideBlocked({x,z}){
+  if(z<659||z>754||x<682||x>766)return false;
+  return (x>=690&&z<=706)||(z>=700&&x>=686.1+(z-707)*44.2/75.6)||
+    (z<=700&&x>=684.6&&z>=690);
+}
+function inside(p,x,z){
+  let yes=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[j],[c,d]=p[i];
+    if((b>z)!==(d>z)&&x<a+(z-b)*(c-a)/(d-b))yes=!yes;
+  }
+  return yes;
+}
+export function lakesideLift(x,z){
+  if(x<685||x>731||z<690||z>743)return 0;
+  return inside(yard,x,z)||inside(apron,x,z) ? .102 : 0;
+}

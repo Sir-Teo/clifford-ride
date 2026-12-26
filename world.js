@@ -32,6 +32,9 @@ import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeHeight,edgeMesh} from './terrain-edge.js';
+import {lakesideModel,lakeTerraces} from './lakeside-site.js';
+import {eastCourtModel} from './east-court.js';
+import {crescentModel,crescentCuts} from './crescent-club.js';
 import {westModel} from './west.js';
 import {estatesSchoolModel} from './estates-school.js';
 import {cultureClubModel} from './culture-club.js';
@@ -81,6 +84,8 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=yuxiuModel(mingjiaModel(waterClubModel(kangyiInfillModel(D))),terr,box);
   D=hilltopModel(D);
   D=westModel(estatesSchoolModel(cultureClubModel(D)));
+  D=lakesideModel(eastCourtModel(crescentModel(D)));
+  lakeTerraces(D,terr,box);
   if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
     ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
@@ -612,7 +617,7 @@ function kerbs(bays){
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
 export function makeRoads(bays=D.bays||[]){
-  kerbs(bays.concat(gardenCuts));
+  kerbs(bays.concat(gardenCuts,D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[]));
   const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];

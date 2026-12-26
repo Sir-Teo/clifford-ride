@@ -18,8 +18,8 @@ python tools/layout_overview.py media/yuxian-before.png --tiles 19 427195 227766
 python tools/layout_overview.py media/yuxian-after.png --tiles 19 427195 227766 6 5 --indexed
 python tools/layout_overview.py media/breeze-before.png --tiles 19 427165 227768 5 7 --indexed --without-breeze
 python tools/layout_overview.py media/breeze-after.png --tiles 19 427165 227768 5 7 --indexed
-python tools/layout_overview.py media/yihu-before.png --tiles 19 427183 227774 11 6 --indexed --without-shore
-python tools/layout_overview.py media/yihu-after.png --tiles 19 427183 227774 11 6 --indexed
+python tools/layout_overview.py media/yihu-before.png --tiles 19 427183 227774 12 6 --indexed --without-shore
+python tools/layout_overview.py media/yihu-after.png --tiles 19 427183 227774 12 6 --indexed
 python tools/layout_overview.py media/tianhu-before.png --tiles 19 427199 227767 6 6 --indexed --without-shore
 python tools/layout_overview.py media/tianhu-after.png --tiles 19 427199 227767 6 6 --indexed
 python tools/layout_overview.py media/equ-before.png --tiles 19 427184 227766 7 5 --indexed --without-equ
@@ -104,6 +104,22 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    for name in ('lakeside', 'eastCourt', 'crescent'):
+        site = data.get(name)
+        if not site:
+            continue
+        for i, deck in enumerate(site['decks']):
+            colour = '#85beda' if name == 'lakeside' and i != 1 else '#d4c3a7'
+            draw.polygon(path(deck), colour)
+        for plot in site['beds']:
+            draw.polygon(path(plot), '#7e9e55')
+        for pool in site['pools']:
+            draw.polygon(path(pool), '#48a6bb', '#f3eedb', max(1, round(.5*ppm)))
+        for court in site['courts']:
+            draw.polygon(path(court), '#629555' if name == 'eastCourt' else '#a86150', '#f6eee0')
+            (a, b), (x, z) = court[0], court[2]
+            draw.line([point((a+x)/2, b), point((a+x)/2, z)], '#eee9d1')
+            draw.ellipse(rect((a+x)/2-1.9, (b+z)/2-1.9, (a+x)/2+1.9, (b+z)/2+1.9), outline='#eee9d1')
     if data.get('west'):
         for deck in data['west']['decks']:
             draw.polygon(path(deck), '#c4bfb1')

@@ -76,7 +76,7 @@ const path=require('node:path');
         if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
           throw new Error(tag+' profiles or entries missing');
       }
-      for(const [name,n] of Object.entries({west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
+      for(const [name,n] of Object.entries({lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
         if(W.tops.filter(t=>t[name]).length!==n)throw new Error(name+' count mismatch');
       }
       const mingdu=W.tops.filter(t=>t.mingdu);
@@ -208,6 +208,19 @@ const path=require('node:path');
         ['hillTerrace',[1143,59,372],[1173,30,334],false],
         ['hilltopGate',[-1019,35.6,114],[-1004,40,99],false],
         ['hilltopYards',[-1033,61,42],[-982,28,72],false],
+        ['lakeNewAerial',[684,127,775],[733,39,705],false],
+        ['lakeNewGate',[685.1,32.8,714.7],[695.2,34,708.1],false],
+        ['lakeNewEntry',[700.3,33.1,717],[719,36.5,717],false],
+        ['lakeNewPlay',[712,34.2,712],[706,33.5,705],false],
+        ['lakeNewRoof',[763,59,718],[721,39.6,685],false],
+        ['lakeNewEast',[868,103,744],[817,64,683],false],
+        ['lakeNewHill',[781,61.2,641.6],[785,64,666],false],
+        ['lakeNewCrescent',[-1119,77,480],[-1040,32,496],false],
+        ['lakeNewCurve',[-1095,29,499],[-1060,31,504],false],
+        ['lakeNewPool',[-1110,66,558],[-1048,29,500],false],
+        ['lakeNewHub',[760,143,-822],[820,48,-912],false],
+        ['lakeNewCanopy',[757.35,W.ground(757.35,-917)+1.74,-917],[757,31,-942],false],
+        ['lakeNewCrossing',[773,W.ground(773,-880.5)+1.76,-880.5],[797,32,-871],false],
         ['westWorks',[-917,19,-16],[-836,21.4,-19],false],
         ['westCorner',[-812,85,-49],[-883,11,-22],false],
         ['westAerial',[-938,152,93],[-908,9,-23],false],
@@ -343,7 +356,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5); // west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5); // lake campuses and western crescent, west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

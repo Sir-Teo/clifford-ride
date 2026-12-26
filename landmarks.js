@@ -10,6 +10,10 @@ import {makeBanshanGarden} from './banshan-garden.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeLakeside} from './lakeside-school.js';
+import {makeEastCourt} from './east-court.js';
+import {makeCrescent} from './crescent-club.js';
+import {makeTransportRoof} from './transport-roof.js';
 import {makeWest} from './west.js';
 import {makeEstatesSchool} from './estates-school.js';
 import {makeCultureClub} from './culture-club.js';
@@ -732,7 +736,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let westItems=[],estatesPlants=[],clubPlants=[];
+export let lakeItems=[],westItems=[],estatesPlants=[],clubPlants=[];
 export let mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[];
 export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
@@ -781,7 +785,12 @@ export function makeLandmarks(scene){
     tops.push({p,...meta,...levels});
   }
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
-  westItems=W.D.west?makeWest({...W,...campus}):[];
+  const site={...W,...campus};
+  lakeItems=[];
+  if(W.D.lakeside)lakeItems.push(...makeLakeside(site));
+  if(W.D.eastCourt)lakeItems.push(...makeEastCourt(site));
+  if(W.D.crescent)lakeItems.push(...makeCrescent(site));
+  westItems=W.D.west?makeWest(site):[];
   estatesPlants=W.D.estatesSchool?makeEstatesSchool(campus,W.D.estatesSchool):[];
   clubPlants=W.D.cultureClub?makeCultureClub(campus,W.D.cultureClub):[];
   mingjiaTrees=W.D.mingjia?makeMingjia(campus,W.D.mingjia):[];
@@ -838,6 +847,6 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
-  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
+  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital();M('hospital');northEast();makeTransportRoof(site);M('ne');metro();lake();M('lake');
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
   {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}
