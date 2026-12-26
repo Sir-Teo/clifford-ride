@@ -22,6 +22,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
+[Ride through E区 and 翠湖居](https://teozeng.dev/clifford-ride/#equ) at up to 7.3 km/h. Follow the terraces across 学院路 and look into the shaded courts on 翠湖二十六路. The route covers 999 metres. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#equ) and [check the roof counts against the maps and floor plans](docs/equ-evidence.md).
+
 [Ride through A区](https://teozeng.dev/clifford-ride/#aqu) at up to 7.5 km/h. Pass the green and blue signs on 福祥八街, return along 福祥九街 and stop by the palm on 福祥十街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#aqu) and [see how the roof spacing and photographs informed the houses](docs/aqu-evidence.md).
 
 [Ride through B区](https://teozeng.dev/clifford-ride/#bqu) at up to 7.6 km/h. Ride east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu) and [review the photographs and estimates for the 293 roof groups](docs/bqu-evidence.md).

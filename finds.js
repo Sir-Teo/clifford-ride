@@ -224,6 +224,12 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.equ&&z[0]==='祈福新邨E区'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['E区 · 翠湖居','Follow Cuihu 26th Road between the apartment wings and the lake-side row. Look for the five angled roofs near Haojing West Road.'],
+        zh:['E区 · 翠湖居','翠湖二十六路北侧的楼间有小径相通。往西到豪景西路拐弯处，可以看到五座斜排的楼房。']});
+      continue;
+    }
     if(W.D.aqu&&z[0]==='祈福新邨A区'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:[z[0],'On Fuxiang 8th Street, look for the green A marker and the globe lamp. A red no-entry sign marks the far end of 10th Street.'],

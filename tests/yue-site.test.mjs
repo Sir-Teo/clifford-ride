@@ -30,7 +30,7 @@ test('月明轩 replaces only the pinned crescent records in the layered scene',
   const detached={...raw,roads:raw.roads.with(20,road)};
   assert.equal(yueModel(detached),detached);
 
-  const previous=sceneBuildings({...W.D,aqu:null,bqu:null,cqu:undefined,hujing:undefined,shan:undefined,yue:undefined}),scene=yue.buildings;
+  const previous=sceneBuildings({...W.D,equ:null,aqu:null,bqu:null,cqu:undefined,hujing:undefined,shan:undefined,yue:undefined}),scene=yue.buildings;
   assert.deepEqual(yue.removed,new Set(W.D.buildings.slice(5470,5519)));
   assert.equal(scene.length,previous.length+3);
   for(const [i,b] of previous.entries())if(!yue.removed.has(b))assert.equal(scene[i],b);

@@ -5,6 +5,10 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {equPoint} from '../equ-site.js';
+import {equCars,equBlocked} from '../equ-parking.js';
+import {equGardens} from '../equ-gardens.js';
+import {equPaths} from '../equ-paths.js';
 import {aquDoor,aquPoint} from '../aqu-site.js';
 import {aquCars,aquTrees,aquBlocked} from '../aqu-parking.js';
 import {bquDoor,bquPoint} from '../bqu-site.js';
@@ -43,6 +47,8 @@ const beforeHujing=beforeShanquan||process.argv.includes('--without-hujing');
 const beforeCqu=process.argv.includes('--without-cqu');
 const beforeBqu=process.argv.includes('--without-bqu');
 const beforeAqu=process.argv.includes('--without-aqu');
+const beforeEqu=process.argv.includes('--without-equ');
+if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu)delete D.equ;
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu)delete D.aqu;
 if(beforeHujing||beforeCqu||beforeBqu)delete D.bqu;
 if(beforeHujing||beforeCqu)delete D.cqu;
@@ -73,7 +79,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
-  if((D.aqu&&aquBlocked(t))||(D.bqu&&bquBlocked(t))||(D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
+  if((D.equ&&equBlocked(t))||(D.aqu&&aquBlocked(t))||(D.bqu&&bquBlocked(t))||(D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
      (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
@@ -115,6 +121,26 @@ function earlierCars(blocked){
     if(blocked(t))parkedCar(t);
   }
 }
+// E区 keeps the full roof in the game data. Split the map face along
+// the same divisions as the door model, and retain the apartment courts.
+const cuihuBlocks=[];
+if(D.equ){
+  const {sites}=D.equ;
+  const paths=equPaths(sites,W.ground,W.roads);
+  const parked=equCars(sites,W.ground,W.roads,paths);
+  parked.forEach(parkedCar);
+  for(const t of equGardens(sites,W.ground,W.roads,parked,paths))
+    if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+  for(const {a,b,half} of paths.walks)walks.push([9,2*half,[a,b]]);
+  for(const s of sites){
+    if(!s.side){cuihuBlocks.push(s.p);continue;}
+    const d=s.d/2,w=s.w/s.n;
+    terraceRoofs.push(Array.from({length:s.n},(_,i)=>{
+      const x=i*w-s.w/2;
+      return [[x,-d],[x+w,-d],[x+w,d],[x,d]].map(([u,v])=>equPoint(s,u,v));
+    }));
+  }
+}else if(beforeEqu&&D.aqu)earlierCars(equBlocked);
 if(D.aqu)terraces(D.aqu,aquCars,aquTrees,aquPoint,aquDoor,(s,u)=>s.apron(u));
 else if(beforeAqu&&D.bqu)earlierCars(aquBlocked);
 if(D.bqu)terraces(D.bqu,bquCars,bquTrees,bquPoint,bquDoor,(s,u)=>s.kerb(u)-(s.road===4?2.1:0));
@@ -178,7 +204,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
-  parking,cars,pitched,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
+  parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));

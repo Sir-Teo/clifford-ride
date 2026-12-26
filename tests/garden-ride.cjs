@@ -30,13 +30,13 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(['#shanquan','#hujing','#cqu','#bqu','#aqu'].includes(label)){
+  if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ'].includes(label)){
     const report=await page.evaluate(async label=>{
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
       const {seg}=await import('./navigation.js');
       const [name,maxSeconds]={
         '#shanquan':['shan',360], '#hujing':['hujing',360], '#cqu':['cqu',470],
-        '#bqu':['bqu',470], '#aqu':['aqu',510]
+        '#bqu':['bqu',470], '#aqu':['aqu',510], '#equ':['equ',570]
       }[label];
       const district=await import('./'+name+'-ride.js');
       const trip=district[name+'Trip'](W.roads),limit=district[name+'Speed'];
@@ -50,10 +50,11 @@ async function run(browser,label){
         speed=Math.max(speed,bike.v);
         // At a crossing the nearest road can briefly be the cross street.
         // Check the actual corridor and record all traversed roads.
-        if(['cqu','bqu','aqu'].includes(name)){
+        if(['cqu','bqu','aqu','equ'].includes(name)){
           const offsets=trip.segments.map(s=>seg(bike.x,bike.z,s.a,s.b)[0]-s.r.w/2);
           gap=Math.max(gap,Math.min(...offsets));
-          if(trip.segments.some(s=>s.r===bike.on.r))roads.add(bike.on.r.i);
+          // An avenue can cross this road long before the route joins it.
+          if(trip.segments.some((s,i)=>s.r===bike.on.r&&offsets[i]<=0))roads.add(bike.on.r.i);
         }else{
           gap=Math.max(gap,bike.on.e);
           roads.add(W.roads.indexOf(bike.on.r));
@@ -69,6 +70,7 @@ async function run(browser,label){
     console.log(label,report);
     assert.equal(report.state,'arrived');
     const [count,roads]={
+      '#equ':[68,[679,681,675,682,651,192,678]],
       '#aqu':[1035,[251,48,703,698,259]],'#bqu':[738,[251,698,261]],
       '#cqu':[590,[261,230,686]],'#hujing':[366,[667,622,650]],'#shanquan':[44,[22,15,12,13]]
     }[label];
@@ -77,6 +79,7 @@ async function run(browser,label){
     assert.ok(report.stopped&&report.error<1.8);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
     if(label==='#bqu')assert.equal(report.limit,2.12);
+    if(label==='#equ')assert.equal(report.limit,2.04);
     if(label==='#aqu')assert.equal(report.limit,2.08);
     assert.ok(report.right<(label==='#shanquan'?-1:-.6)&&report.left>.6);
     assert.deepEqual(errors,[]);
@@ -304,6 +307,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

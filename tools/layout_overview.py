@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/equ-before.png --tiles 19 427184 227766 7 5 --indexed --without-equ
+python tools/layout_overview.py media/equ-after.png --tiles 19 427184 227766 7 5 --indexed
 python tools/layout_overview.py media/aqu-before.png --tiles 19 427191 227756 8 9 --indexed --without-aqu
 python tools/layout_overview.py media/aqu-after.png --tiles 19 427191 227756 8 9 --indexed
 python tools/layout_overview.py media/bqu-before.png --tiles 19 427190 227759 5 8 --indexed --without-bqu
@@ -129,6 +131,8 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), fill, '#434843')
     for polygon in data.get('pitched', []):
         draw.polygon(path(polygon), '#bc5136', '#434843')
+    for block in data.get('cuihuBlocks', []):
+        draw.polygon(path(block), '#6d8184', '#364749')
     for group in data.get('terraceRoofs', []):
         # First and last edges enclose the shared roof from west to east.
         first, last = group[0], group[-1]
@@ -152,6 +156,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-equ', action='store_true', help='Use the earlier E区 layout')
     parser.add_argument('--without-aqu', action='store_true', help='Use the earlier A区 layout')
     parser.add_argument('--without-bqu', action='store_true', help='Use the earlier B区 layout')
     parser.add_argument('--without-cqu', action='store_true', help='Use the earlier C区 layout')
@@ -166,6 +171,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_equ:
+        command.append('--without-equ')
     if args.without_aqu:
         command.append('--without-aqu')
     if args.without_bqu:

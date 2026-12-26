@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {layout} from '../equ-plan.js';
+import {equRow,rowDoors} from '../equ-row.js';
+
+W.setData(data);
+const rows=layout().filter(s=>s.side).map((s,index)=>({...s,index,seed:7171+index,
+  floors:s.k==='V'?3:4,base:W.ground(s.x,s.z)+.16}));
+const near=(x,y)=>Math.abs(x-y)<1e-6;
+
+function inspect(s){
+  const co=Math.cos(s.a),si=Math.sin(s.a),w=s.w/s.n,b=s.d/2;
+  const local=([x,y,z])=>[(x-s.x)*co+(z-s.z)*si,y,((z-s.z)*co-(x-s.x)*si)*s.side];
+  const doors=rowDoors(s,W.ground),rooms=[],fits=[],glass=[],feet=[];
+  let tris=0,curves=0;
+  const buf=m=>({quad(A,B,C,D,n,uv,col,key){
+    tris+=2;
+    assert.ok(near(Math.hypot(...n),1)&&col.every(Number.isFinite));
+    const p=[A,B,C,D].map(local);
+    for(const [u,y,v] of p)
+      assert.ok(Math.abs(u)<=s.w/2+.036&&v>=-b-.13&&v<=b+.3&&Number.isFinite(y));
+    const [x,y,v]=p[0],[X,Y,V]=p[2];
+    if(m==='dquPane'){
+      assert.ok(Number.isInteger(key)&&key>=0&&key<65535);
+      assert.ok(uv.every(pair=>pair.every(c=>c>0&&c<.25)));
+      rooms.push([(x+X)/2,(y+Y)/2,(v+V)/2,key]);
+    }
+    if(m==='foyer')glass.push([(x+X)/2,Math.min(y,Y),v]);
+    if(m==='bquTile'&&n[1]<-.05&&n[1]>-.9999)curves++;
+    if(m==='pave'&&near(v,V)&&near(y,p[1][1]))feet.push([Math.min(x,X),Math.max(x,X),v,Math.min(y,Y),Math.max(y,Y)]);
+  }});
+  const box=(m,X,y,Z,W,H,D,c,angle)=>{
+    tris+=12;
+    const [u,,v]=local([X,y,Z]);
+    assert.ok(Math.min(W,H,D)>0&&near(angle,-s.a));
+    assert.ok(Math.abs(u)+W/2<=s.w/2+.001&&v+D/2<=b+.3&&v-D/2>=-b-.13);
+    for(const door of doors)if(v+D/2>b-.5&&y<door.base+2.12&&y+H>door.base+.01)
+      assert.ok(Math.abs(u-door.u)-W/2>=(s.k==='V' ? .53:.8));
+  };
+  equRow({box,buf,mats:{bquTile:{}},fits,ground:W.ground,lin:W.lin,rng:W.rng},s);
+  assert.equal(doors.length,s.n);
+  for(const [i,d] of doors.entries()){
+    const left=w*i-s.w/2;
+    assert.ok(near(d.v*s.side,b-.65)&&d.u>left+.8&&d.u<left+w-.8);
+    assert.equal(glass.filter(([u,y,v])=>Math.abs(u-d.u)<.5&&near(y,d.base+.33)&&near(v,b-.637)).length,2);
+    if(s.k==='V')assert.ok(near(d.u,left+(i%2 ? .87:w-.87)));
+    else assert.ok(near(d.u,left+w/2));
+    for(let j=0;j<s.floors;j++)for(const sign of [-1,1]){
+      assert.ok(rooms.some(([u,y,v])=>u>left&&u<left+w&&v*sign>2.5&&Math.floor((y-d.base)/3.05)===j));
+    }
+    for(let j=0;j<=10;j++)for(const V of [b-1.41,-b]){
+      const u=left+j*w/10,v=V*s.side,grade=W.ground(s.x+co*u-si*v,s.z+si*u+co*v);
+      assert.ok(feet.some(([l,r,t,y,Y])=>near(Y,d.base)&&near(t,V)&&u>=l-1e-6&&u<=r+1e-6&&y<grade&&grade<Y));
+    }
+  }
+  for(const [kind,x,y,z,angle] of fits){
+    const [u,,v]=local([x,y,z]);
+    assert.ok(kind===3&&Math.abs(u)+.42<s.w/2&&Math.cos(angle)*v*s.side>0);
+  }
+  return {tris,doors,rooms,fits,curves};
+}
+
+test('E区 paired stairs, room glazing, foundations and clear entry lines follow the individual grades',()=>{
+  let total=0,count=0;
+  for(const s of rows){
+    const {tris,curves}=inspect(s);
+    if(s.k==='V')assert.ok(curves>=s.n*10);
+    total+=tris;count+=s.n;
+  }
+  assert.equal(rows.length,24);
+  assert.equal(count,158);
+  assert.ok(total/count<1300);
+});
+
+test('E区 each run remains reproducible independently of the previous run',()=>{
+  for(const k of ['L','S','B','V']){
+    const row=rows.find(s=>s.k===k);
+    assert.deepEqual(inspect(row),inspect(row));
+  }
+});

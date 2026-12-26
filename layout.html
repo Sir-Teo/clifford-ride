@@ -14,9 +14,8 @@ h1{font:normal clamp(42px,4.6vw,65px)/1.1 Georgia,serif;letter-spacing:-.05em}
 h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:.18em}
 .group{display:flex;gap:3px;border-radius:11px;padding:3px;background:#e5e9e1;width:fit-content}
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
-header .group{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%}
-header button{grid-column:span 4;padding:8px 2px;font-size:.8rem;line-height:1.45}
-header button:nth-last-child(-n+8){grid-column:span 3}
+header .group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+header button{padding:8px 2px;font-size:.8rem;line-height:1.45}
 header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
 button[aria-pressed=true]{background:var(--jade);color:#fff}
@@ -24,7 +23,7 @@ button:focus-visible,.map:focus-within{outline:3px solid #bf5b30;outline-offset:
 figure{margin:auto;width:100%;max-width:max(405px,calc((100svh - 145px)*.75))}
 body.wide figure{max-width:max(540px,calc((100svh - 145px)*1.333))}
 body.kornville figure{max-width:max(455px,calc((100svh - 145px)*.875))}
-body.haiqing figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
+body:is(.haiqing,.equ) figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
 body.bqu figure{max-width:max(390px,calc((100svh - 145px)*5/8))}
 body.cqu figure{max-width:max(285px,calc((100svh - 145px)*2/7))}
@@ -33,7 +32,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .map{position:relative;aspect-ratio:3/4;background:#d8d8c5;overflow:hidden;border-radius:9px;box-shadow:0 1px 5px #132d202b;isolation:isolate;user-select:none}
 .wide .map{aspect-ratio:4/3}
 .kornville .map{aspect-ratio:7/8}
-.haiqing .map{aspect-ratio:7/5}
+:is(.haiqing,.equ) .map{aspect-ratio:7/5}
 .aqu .map{aspect-ratio:8/9}
 .bqu .map{aspect-ratio:5/8}
 .cqu .map{aspect-ratio:2/7}
@@ -56,6 +55,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .kornville .district,.kornville .pin:not(.villa),body:not(.kornville) .villa,
 .haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark,
 .yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon,
+.equ .district,.equ .pin:not(.cuihu),body:not(.equ) .cuihu,
 .aqu .district,.aqu .pin:not(.fuxiang),body:not(.aqu) .fuxiang,
 .bqu .district,.bqu .pin:not(.fulin),body:not(.bqu) .fulin,
 .cqu .district,.cqu .pin:not(.fuhua),body:not(.cqu) .fuhua,
@@ -67,7 +67,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .bqu .scale{width:14.21%}
 .cqu .scale{width:17.76%}
 .wide .scale{width:11.1%}
-.hujing .scale,.kornville .scale,.haiqing .scale{width:10.15%}
+.hujing .scale,.kornville .scale,:is(.haiqing,.equ) .scale{width:10.15%}
 .yueming .scale{width:7.89%}
 figure .group{margin:auto}
 .notes{display:grid;gap:0}
@@ -80,7 +80,7 @@ a{color:inherit}
 @media(min-width:830px){
  main{grid-template-columns:minmax(320px,355px) 1fr;grid-template-rows:auto auto;column-gap:clamp(32px,6vw,95px);max-width:1000px}
  .cqu main{max-width:835px}
- .wide main,.haiqing main,.yueming main{max-width:1220px}
+ .wide main,.haiqing main,.equ main,.yueming main{max-width:1220px}
  header{align-self:end;gap:19px}
  figure{grid-area:1/2/3/3}
  .notes{align-self:start}
@@ -95,8 +95,8 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- :is(.haiqing,.yueming) .badge{top:5px;padding:3px 7px;font-size:11px}
- :is(.haiqing,.yueming) #left{left:5px}:is(.haiqing,.yueming) #right{right:5px}
+ :is(.haiqing,.yueming,.equ) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming,.equ) #left{left:5px}:is(.haiqing,.yueming,.equ) #right{right:5px}
 }
 </style>
 <main>
@@ -114,6 +114,7 @@ a{color:inherit}
 <button id="fuhua" aria-pressed="false">Fuhua<span lang="zh-Hans">C区</span></button>
 <button id="fulin" aria-pressed="false">Fulin<span lang="zh-Hans">B区</span></button>
 <button id="fuxiang" aria-pressed="false">Fuxiang<span lang="zh-Hans">A区</span></button>
+<button id="cuihu" aria-pressed="false">Cuihu<span lang="zh-Hans">E区</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -152,6 +153,9 @@ a{color:inherit}
 <span class="pin fuxiang" style="left:10.2%;top:13.53%">1</span>
 <span class="pin fuxiang" style="left:48.68%;top:50.77%">2</span>
 <span class="pin fuxiang" style="left:93.4%;top:62.29%">3</span>
+<span class="pin cuihu" style="left:18.28%;top:50.76%">1</span>
+<span class="pin cuihu" style="left:45.76%;top:28.97%">2</span>
+<span class="pin cuihu" style="left:79.64%;top:83.97%">3</span>
 <span id="left" class="badge">Before · 原版</span><span id="right" class="badge">After · 新版</span>
 <div class="pointer"><svg width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0c5549" stroke="white" stroke-width="2"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="white" stroke-width="2" fill="none"/></svg></div>
 <input id="drag" aria-label="Portion showing the earlier plan" type="range" min="0" max="100" value="34">
@@ -221,6 +225,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">福祥十街</span><p>A no-entry sign marks the eastern bend. Across A区, 163 roofs cover 22 single homes, 55 pairs and 86 longer terraces.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#aqu">Ride through A区</a></p>
 </div>
+<div class="cuihu">
+<article><b>1</b><div><span lang="zh-Hans">E区 · 学院路</span><p>On both sides of the road, pale lines divide 24 long red roofs into an estimated 158 sections, each with a private or shared stair.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">翠湖居 · 北排</span><p>Blue-grey outlines trace 44 apartment blocks. These four have deep courtyards between the wings. Smaller blocks to the south have shallower recesses.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">环湖北路</span><p>Fifteen T-shaped blocks face the lake road. Five more turn at an angle beside the bend in 豪景西路.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#equ">Ride through E区 and 翠湖居</a></p>
+</div>
 <footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
@@ -232,6 +242,7 @@ const maps={
   villa:['./media/kangyi-before.png','./media/kangyi-after.png'],
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
+  cuihu:['./media/equ-before.png','./media/equ-after.png'],
   fuxiang:['./media/aqu-before.png','./media/aqu-after.png'],
   fulin:['./media/bqu-before.png','./media/bqu-after.png'],
   fuhua:['./media/cqu-before.png','./media/cqu-after.png'],
@@ -257,7 +268,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -267,6 +278,7 @@ function mode(view){
   document.body.classList.toggle('kornville',villa);
   document.body.classList.toggle('haiqing',haiqing);
   document.body.classList.toggle('yueming',view==='crescent');
+  document.body.classList.toggle('equ',view==='cuihu');
   document.body.classList.toggle('aqu',view==='fuxiang');
   document.body.classList.toggle('bqu',view==='fulin');
   document.body.classList.toggle('cqu',view==='fuhua');
@@ -290,7 +302,7 @@ fromHash();
 </script>
 <style>
 .corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}
-.wide .corner,.haiqing .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
+.wide .corner,.haiqing .corner,.equ .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
 .corner h2{font:normal clamp(32px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:9px 0 15px}
 .corner h2 span{display:block;font:500 18px/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:4px}
 .corner p{font-size:14px;color:#50665f;max-width:46ch}
@@ -304,7 +316,7 @@ fromHash();
 #cornerReadout{display:block;color:var(--rust);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:25px}
 .corner .cornerNote{font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 @media(max-width:829px){
- .corner,.wide .corner,.haiqing .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
+ .corner,.wide .corner,.haiqing .corner,.equ .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
  .corner h2{margin-bottom:6px}
  .corner .cornerNote{margin:0;padding:0;border:0}
  .corner button{padding:8px 12px}

@@ -9,7 +9,7 @@ import {seg} from '../navigation.js';
 
 W.setData(data);
 W.prepRoads();
-const before={...W.D,aqu:null},model=W.D;
+const before={...W.D,equ:null,aqu:null},model={...W.D,equ:null};
 const {aqu}=model,{sites}=aqu;
 const near=(a,b,t=.001)=>assert.ok(Math.abs(a-b)<t,a+' vs '+b);
 const gap=([x,z],r)=>Math.min(...r.p.slice(1).map((q,j)=>seg(x,z,r.p[j],q)[0]))-r.w/2;
