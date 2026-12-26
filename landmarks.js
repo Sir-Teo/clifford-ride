@@ -207,8 +207,38 @@ function footbridge(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz
   for(let d=3;d<=L-3+.1;d+=(L-6)/Math.max(1,Math.round((L-6)/17))){const x=x0+ux*d,z=z0+uz*d;if(roadGap(x,z)<.9)continue;const g=ground(x,z);cyl('plain',x,g-.4,z,.55,y-g+.2,'#cfcbc0',14);solid(x,z,1,1)}
   for(const[x,z,s]of[[x0,z0,1],[x1,z1,-1]]){let k=[-uz,ux];if(roadGap(x+k[0]*9,z+k[1]*9)<1.5)k=[uz,-ux];const e=V(x+k[0]*11.5,ground(x+k[0]*11.5,z+k[1]*11.5)-.2,z+k[1]*11.5);if(roadGap(e.x,e.z)<1)continue;for(let i=0;i<18;i++){const t=(i+.5)/18;box('plain',x+(e.x-x)*t,y+.3+(e.y-y)*t-.35,z+(e.z-z)*t,2.4,.35,.75,'#cfcbc0',Math.atan2(k[0],k[1]))}walls.push([x,z,e.x,e.z])}}
 // ---------- Shiguanglu, Guangzhou Metro Line 22. Exterior only.
+// Contrast bands on the outside of the five glass bays. The colours and
+// diamond motif are illustrative. Keep each piece between the steel posts.
+export function metroGlassBands(batch,{point,angle,length},side){
+  const u=side*3.64,base=ground(...point(0,0)),step=length/5;
+  const normal=[side*Math.cos(angle),0,-side*Math.sin(angle)];
+  const uv=[[0,0],[1,0],[1,1],[0,1]],red=lin('#db2537');
+  const vertex=(v,h)=>{
+    const [x,z]=point(u,v);
+    return [x,h,z];
+  };
+  for(let i=0;i<5;i++){
+    const a=-step*(i+1)+.12,b=-step*i-.12;
+    // Step up with the slope behind A without covering the next crossbar.
+    const h=Math.min(base+2.48,Math.max(base,ground(...point(u,(a+b)/2)))+1.57);
+    const bar=(l,r,y,t,col)=>batch.quad(vertex(l,y),vertex(r,y),vertex(r,y+t),vertex(l,y+t),normal,uv,col);
+    bar(a,b,h-.105,.035,WH);
+    bar(a,b,h+.07,.035,WH);
+    const pitch=(b-a)/5;
+    let start=a;
+    for(let j=0;j<5;j++){
+      const v=a+pitch*(j+.5);
+      bar(start,v-.09,h-.055,.11,red);
+      start=v+.09;
+      batch.quad(vertex(v-.068,h),vertex(v,h-.055),vertex(v+.068,h),vertex(v,h+.055),normal,uv,WH);
+    }
+    bar(start,b,h-.055,.11,red);
+  }
+}
+
 function metro(){
-  for(const {ref,point:P,angle:ry,length:L,side} of W.metroSite.portals){
+  for(const portal of W.metroSite.portals){
+    const {ref,point:P,angle:ry,length:L,side}=portal;
     const y=ground(...P(0,0)),red='#bb2033',plum='#67234b',steel='#b8cbd2',blue='#195da1';
     const B=(mat,u,h,v,w,t,d,colour)=>{
       const [x,z]=P(u,v);
@@ -243,6 +273,7 @@ function metro(){
       for(let i=0;i<=5;i++)B('metal',u,.15,-L*i/5,.18,4.3,.18,plum);
       for(const h of [1.24,2.67,4])B('metal',u,h,-L/2,.13,.12,L,steel);
       B('metal',u,3.98,-L/2,.23,.2,L,plum);
+      metroGlassBands(buf('metal',...P(u,-L/2)),portal,Math.sign(u));
     }
     B('metal',0,.18,-L,7.1,4.05,.21,plum);
     // Sweeping blue canopy, raised edge and transverse ribs.

@@ -153,7 +153,8 @@ SCENES.push(['claypot','Crust at the bottom','The burnt rice is the part people 
 // Place sources and map measurements are recorded in docs/place-facts.md.
 const FACT={
  '祈福大道正门':['A service centre for Hong Kong and Macao residents opened on the estate in 2021.','2021年，祈福新邨内设立了为港澳居民服务的港澳（钟村）服务中心。'],
- '市广路站':['One suggestion was “Clifford Estates Station”. The city named it after Shiguang Road.','有人提议叫“祈福新邨站”。最后，车站以所在的市广路命名。'],
+ '市广路站':['One of Line 22’s first four stops, named after Shiguang Road. “Clifford Estates” was proposed too.','这里是地铁22号线首批开通的四座车站之一。有人提议叫“祈福新邨站”，最终以市广路命名。'],
+ '祈福交通中心':['Look for 祈福新邨 on the red 312. Clifford Estates was its terminus until October 2026.','留意红色312路车身上的“祈福新邨”。这是2026年10月线路调整前的总站。'],
  '祈福英语实验学校':['Clifford International School shares this campus. Its 400-metre track has eight lanes.','国际部与双语部共用这片校园。这里的400米环形跑道有八条分道。'],
  '祈福湖':['On this map the lake spans about 400 metres north to south, one lap of the school track.','在这张地图上，祈福湖南北长约400米，相当于祈福英语实验学校操场的一圈。'],
  '祈福医院':['The hospital dates to 2001. Its address covers Nos. 1 and 3 Hongfu Road.','祈福医院创办于2001年，在鸿福路上有两个门牌号，1号和3号。'],
