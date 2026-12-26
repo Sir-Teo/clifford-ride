@@ -11,7 +11,7 @@ import {fittingModels} from './fittings.js';
 import {distantTrees} from './distance.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces} from './navigation.js';
+import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -124,7 +124,9 @@ function advance(f,by,ok,rand,home){const r=f.r,d0=f.d,d1=d0+by*f.dir,loop=r.len
   f.d=d1;return(f.dir>0?f.d<r.len:f.d>0)||next(f,ok,rand,home)}
 performance.mark('I-graph');
 // ---------- plants, lamps, cars
-const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>t.k!==4||!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6)),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+  t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
+    !blocksNarrowLane(t.x,t.z,roadH))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
 performance.mark('I-list');
@@ -307,12 +309,25 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
       Object.assign(f,tour.target(bike));
       top=Math.min(top,1+Math.max(0,tour.remaining)*.28);
     }else{
-      const p=W.at(f.r,f.d),gap=Math.hypot(p[0]-bike.x,p[1]-bike.z);
+      const road=f.r,dir=f.dir,p=W.at(road,f.d),gap=Math.hypot(p[0]-bike.x,p[1]-bike.z);
       advance(f,Math.max(0,7-gap)*dt*4,cruiseRoad,Math.random,true)||(f.dir*=-1);
+      // The route reverses at a dead end. Slow down to turn across the lane.
+      if(f.r===road && f.dir!==dir && road.w<=5.5)f.uTurn=true;
     }
-    const t=W.at(f.r,f.d),o=f.r.one?f.r.w*.24:f.r.w*.2,[X,Z]=dodge(t[0]-t[3]*f.dir*o,t[1]+t[2]*f.dir*o,t[2]*f.dir,t[3]*f.dir,t[0],t[1],2.1),a=Math.atan2(X-bike.x,-(Z-bike.z)),e=Math.atan2(Math.sin(a-bike.h),Math.cos(a-bike.h));tn=clamp(e*2.2,-1,1);top=Math.min(top,Math.abs(e)>.6?1.7:Math.abs(e)>.3?2.8:5.6);go=bike.v<top?1:0;for(const c of[...veh])if(c.x!=null&&Math.hypot(c.x-bike.x,c.z-bike.z)<9&&(c.x-bike.x)*Math.sin(bike.h)-(c.z-bike.z)*Math.cos(bike.h)>1&&Math.cos(-c.h+Math.PI-bike.h)>0.3)go=bike.v>.4?-.5:0}
+    const t=W.at(f.r,f.d),o=f.r.one?f.r.w*.24:f.r.w*.2;
+    const tx=t[2]*f.dir,tz=t[3]*f.dir;
+    if(f.uTurn){
+      // Return to normal steering once heading within 45 degrees of the exit.
+      if(tx*Math.sin(bike.h)-tz*Math.cos(bike.h)>Math.SQRT1_2)f.uTurn=false;
+      else top=Math.min(top,1.5);
+    }
+    const [X,Z]=!tour.active && f.r.w<=5.5
+      ? narrowLaneTarget(t[0],t[1],tx,tz,o,f.r.w,thingH)
+      : dodge(t[0]-tz*o,t[1]+tx*o,tx,tz,t[0],t[1],2.1);
+    const a=Math.atan2(X-bike.x,-(Z-bike.z)),e=Math.atan2(Math.sin(a-bike.h),Math.cos(a-bike.h));tn=clamp(e*2.2,-1,1);top=Math.min(top,Math.abs(e)>.6?1.7:Math.abs(e)>.3?2.8:5.6);go=bike.v<top?1:0;for(const c of[...veh])if(c.x!=null&&Math.hypot(c.x-bike.x,c.z-bike.z)<9&&(c.x-bike.x)*Math.sin(bike.h)-(c.z-bike.z)*Math.cos(bike.h)>1&&Math.cos(-c.h+Math.PI-bike.h)>0.3)go=bike.v>.4?-.5:0}
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
-  const lim=.62/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
+  // Extra steering lock only for tight, low-speed Cruise turnarounds.
+  const lim=(cruise?.uTurn?1:.62)/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
   // cruising into a corner: ease back to the middle of the road and turn to face along it
   if(!cruise)pull=stuckT=0;if(pull>0&&n){pull-=dt;const k=1-Math.exp(-dt*4),t=W.at(cruise.r,cruise.d),h=Math.atan2(t[0]-n.x,-(t[1]-n.z));bike.x+=(n.x-bike.x)*k;bike.z+=(n.z-bike.z)*k;bike.h+=Math.atan2(Math.sin(h-bike.h),Math.cos(h-bike.h))*k;bike.v=.5;bike.st*=.8}
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;

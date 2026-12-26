@@ -28,6 +28,37 @@ export function seg(x,z,a,b) {
 export const rideable = r => r.c>=3 && r.c<=8;
 export const cruiseRoad = r => r.c>=3 && r.c<=7 && r.len>8;
 
+// At the inside of a bend a parking space may sit across the next segment.
+// Reject car centres within one collision half-width of its centreline.
+export function blocksNarrowLane(x,z,roadH) {
+  return roadH.get(x,z).some(([a,b,r])=>r.w<=5.5 && cruiseRoad(r) && seg(x,z,a,b)[0]<1.2);
+}
+
+// Project parked cars onto the road axes. An angled car can point into the
+// lane even when its centre is off the pavement. The half-extents match
+// the parked car collider in ride(). Leave 3 m along the lane to steer
+// around each end, and keep the target within the road edges.
+export function narrowLaneTarget(x,z,tx,tz,offset,width,things) {
+  const edge=width/2-.6;
+  let left=-edge,right=edge;
+  // The 8 m spatial hash can split a row of parked cars across cells.
+  // Repeated candidates are safe because each side only tightens.
+  for(let i=-6;i<=6;i+=6)for(let j=-6;j<=6;j+=6){
+    for(const car of things.get(x+i,z+j)){
+      if(car.k!==4)continue;
+      const dx=car.x-x,dz=car.z-z;
+      const s=Math.sin(car.s),c=Math.cos(car.s);
+      const along=Math.abs(tx*s+tz*c),across=Math.abs(tx*c-tz*s);
+      if(Math.abs(dx*tx+dz*tz)>2.6*along+1.2*across+3)continue;
+      const lateral=dz*tx-dx*tz,clearance=2.6*across+1.2*along+.45;
+      if(lateral>0)right=Math.min(right,lateral-clearance);
+      else left=Math.max(left,lateral+clearance);
+    }
+  }
+  const lane=left<=right?clamp(offset,left,right):clamp((left+right)/2,-edge,edge);
+  return [x-tz*lane,z+tx*lane];
+}
+
 // For offline/one-time place selection. The fast road index only visits a
 // single cell, so it can't answer a radius query beyond its padding.
 export function withinRoadDistance(roads,x,z,radius) {
