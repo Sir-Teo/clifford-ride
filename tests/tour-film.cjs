@@ -17,26 +17,37 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       poster.src=video.poster;
       await poster.decode();
       return {src:video.currentSrc,seconds:video.duration,dimensions:[video.videoWidth,video.videoHeight],
-        paused:video.paused,error:video.error?.message,posterWidth:poster.naturalWidth};
+        paused:video.paused,controls:video.controls,autoplay:video.autoplay,inline:video.playsInline,
+        error:video.error?.message,poster:poster.src,posterSize:[poster.naturalWidth,poster.naturalHeight]};
     });
     assert.ok(!meta.error,meta.error);
-    assert.ok(meta.paused&&Math.abs(meta.seconds-32)<.08);
-    assert.deepEqual(meta.dimensions,[1280,720]);
-    assert.ok(meta.posterWidth>=960);
-    assert.equal(meta.src,new URL('media/clifford-ride.mp4',root).href);
+    assert.ok(meta.paused&&meta.controls&&meta.inline&&!meta.autoplay);
+    assert.ok(Math.abs(meta.seconds-24)<.08);
+    assert.equal(await page.locator('time[datetime="PT24S"]').innerText(),'00:24');
+    for(const [w,h] of [meta.dimensions,meta.posterSize])
+      assert.ok(w>=768&&Math.abs(w/h-16/9)<.01,`Unexpected dimensions ${w}×${h}`);
+    assert.equal(meta.src,new URL('media/clifford-ride.mp4?v=pov',root).href);
+    assert.equal(meta.poster,new URL('media/ride-pov.jpg',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),meta.src);
     const links=await page.locator('nav a').evaluateAll(nodes=>nodes.map(a=>a.href));
-    assert.deepEqual(links,['#garden','dqu.html',''].map(path=>new URL(path,root).href));
+    assert.deepEqual(links,['#ride18','#garden','dqu.html',''].map(path=>new URL(path,root).href));
+    assert.equal(await page.locator('a[href="./layout.html"]').evaluate(a=>a.href),
+      new URL('layout.html',root).href);
     const stops=page.locator('button[data-time]');
-    assert.equal(await stops.count(),9);
-    for(const [width,height,i] of [[1366,860,5],[390,844,8],[320,650,0]]){
+    const times=[0,4,6.667,9.333,12,18.667,21.333];
+    const places=['祈福大道正门','祈福医院','缤纷世界天桥','学院路','绿怡花园18街2号','祈福湖','缤纷世界夜景'];
+    assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),times);
+    for(let i=0;i<times.length;i++)assert.ok((await stops.nth(i).textContent()).includes(places[i]));
+    for(const [width,height,i] of [[1366,860,4],[1024,768,2],[820,960,3],[540,850,1],
+      [390,844,6],[375,700,5],[320,650,0]]){
       await page.setViewportSize({width,height});
-      const button=stops.nth(i),target=Number(await button.getAttribute('data-time'));
-      if(i===5)assert.match(await button.textContent(),/绿怡花园18街2号/);
+      const button=stops.nth(i),target=times[i];
       await button.click();
       await page.waitForFunction(t=>{
         const film=document.querySelector('video');
-        return !film.paused&&!film.seeking&&film.currentTime>t+.1&&film.currentTime<t+2;
+        const current=document.querySelector('button[aria-current="time"]');
+        return !film.paused&&!film.seeking&&film.currentTime>t+.1&&film.currentTime<t+2&&
+          Number(current?.dataset.time)===t;
       },target);
       await page.locator('video').evaluate(v=>v.pause());
       assert.equal(await button.getAttribute('aria-current'),'time');

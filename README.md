@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Watch the 32-second tour](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4)
+[Watch the 24-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=pov)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -15,9 +15,11 @@ For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `mo
 
 ### Film
 
-[![The gate and tiled pillars at 绿怡花园18街2号](media/courtyard.jpg)](https://teozeng.dev/clifford-ride/tour.html)
+[![Cycling past the villas of 绿怡花园十八街](media/ride-pov.jpg)](https://teozeng.dev/clifford-ride/tour.html)
 
-[The film](tour.html) combines in-game views with a moving close-up rendered from the gate model and an original instrumental score. It covers the main gate, hospital, Wonderland, school, 学院路, 绿怡花园18街2号, lake and D区. Playback uses the browser’s native video controls. The chapter list jumps to each stop. Images in the film come from the reconstruction.
+[The film](tour.html) follows the bike through seven short stretches of the game. Start at the main gate, pass the hospital and Wonderland footbridge, then turn to 学院路 and 绿怡花园. The last two shots show the lakeside path at dusk and Wonderland after dark. Select **0:12** to ride down 十八街 towards No. 2.
+
+The edit uses scripted cycling passes in the game’s 3D scene, recorded at 12 frames per second and interpolated to 24 for playback. Longer journeys between locations are cut. Audio includes an original instrumental score, tyres, chain and a bell. The MP4 contains only rendered scenes and original sound.
 
 Run `node tests/tour-film.cjs` against the local server to test the video, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 

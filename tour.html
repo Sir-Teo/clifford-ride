@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101c1b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8281c'/%3E%3Ctext x='4' y='24' fill='white' font-size='24'%3E福%3C/text%3E%3C/svg%3E">
-<title>Clifford Ride / 祈福新村 · Film</title>
-<meta name="description" content="Watch a 32-second tour of the reconstructed Clifford Estates in Panyu, Guangzhou, then explore the courtyards, streets and lake in 3D.">
+<title>Clifford Ride / 祈福新村 · Bicycle POV</title>
+<meta name="description" content="Watch 24 seconds of first-person cycling highlights from Clifford Ride, then take a guided ride along 绿怡花园十八街 in Panyu, Guangzhou.">
 <style>
 :root{color-scheme:dark;--paper:#f7f4e9;--soft:#abc0b9;--line:#344744;--gold:#f5bc87;
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;
@@ -14,23 +14,25 @@
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 body{background:radial-gradient(ellipse at 23% 5%,#1a302b,transparent 66%);min-height:100vh}
-main{max-width:1350px;margin:auto;padding:clamp(23px,5vh,66px) clamp(16px,4vw,64px)}
+main{max-width:1350px;margin:auto;padding:clamp(20px,3.6vh,60px) clamp(16px,4vw,64px)}
 header,.index,nav a,.download{display:flex;align-items:center}
 header,.index{justify-content:space-between}
-header{flex-wrap:wrap;gap:.55rem 1rem;margin-bottom:clamp(14px,3vh,34px)}
+header{flex-wrap:wrap;gap:.45rem 1rem;margin-bottom:clamp(14px,2.6vh,30px)}
 h1{font:normal clamp(1.9rem,7.9vw,4.3rem)/1.16 Georgia,serif;letter-spacing:-.044em}
 h1 span{display:inline-block;font:normal .68em/1.3 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.05em}
 h1 i{font:normal .78em Georgia,serif;color:#79968d;margin:0 .25em}
 h2,.place{font-size:.69rem;letter-spacing:.17em;text-transform:uppercase;font-weight:600;color:var(--soft)}
 .place{margin-bottom:.4rem}
+.caption{margin-top:.35rem;color:var(--soft);font-size:.92rem}
 a,button{color:inherit;font:inherit;cursor:pointer}
 a{text-decoration:none}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 a:hover,button:hover{color:var(--gold)}
 .download{gap:.55rem;font-size:.87rem;min-height:44px}
-.film{display:grid;gap:1.25rem;align-items:start}
-video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
+.film{display:grid;gap:1.25rem;align-items:start;grid-template-areas:"movie" "links" "stops";grid-template-columns:minmax(0,1fr)}
+section{grid-area:stops}
+video{grid-area:movie;display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
 .index{padding:0 0 .7rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--soft);font-size:.78rem}
 .chapters{display:grid;gap:0 .9rem}
 button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .25em;
@@ -38,23 +40,29 @@ button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .2
 button span{min-width:7ch;color:var(--soft);font:normal .79rem ui-monospace,monospace}
 button[aria-current],button[aria-current] span{color:var(--gold)}
 button[aria-current]::after{content:"";margin-left:auto;border-left:7px solid;border-block:5px solid transparent}
-nav{display:grid;gap:0 1.4rem;margin-top:clamp(22px,4vh,44px)}
-nav a{gap:1rem;min-height:64px;border-top:1px solid var(--line)}
-nav a:first-child{color:var(--gold)}
-nav a:first-child:hover{color:var(--paper)}
+nav{grid-area:links;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 1rem}
+nav a{gap:.6rem;font-size:.94rem;min-height:44px}
 nav a svg:last-child{margin-left:auto}
-.note{font-size:.82rem;color:var(--soft);margin-top:.4rem}
+nav .action{grid-column:1/-1;padding:.78rem 1rem;min-height:56px;border-radius:5px;
+  color:var(--paper);background:#1b3833;border:1px solid #41675d;font-weight:600}
+nav .primary{color:#142e29;background:var(--gold);border-color:var(--gold)}
+nav .action:hover{background:#285146}
+nav .primary:hover{background:#ffd5ad}
+.note{font-size:.82rem;color:var(--soft);margin-top:1rem;line-height:1.8}
+.note a{text-decoration:underline;text-underline-offset:.23em}
+@media(min-width:33rem){
+  nav .action{grid-column:auto}
+}
 @media(min-width:33rem) and (max-width:59.99rem){
   .chapters{grid-template-columns:1fr 1fr}
 }
-@media(min-width:48rem){
-  nav{grid-template-columns:1.45fr 1fr 1fr}
-}
 @media(min-width:60rem){
-  .film{grid-template-columns:minmax(0,1fr) minmax(15rem,22%);gap:clamp(25px,3vw,46px)}
+  .film{grid-template-areas:"movie stops" "links links";grid-template-columns:minmax(0,1fr) minmax(15rem,22%);
+    gap:clamp(16px,2.8vh,32px) clamp(25px,3vw,46px)}
   section{display:flex;flex-direction:column;align-self:stretch}
-  .chapters{flex:1;grid-template-rows:repeat(9,1fr)}
-  button{min-height:39px}
+  .chapters{flex:1;grid-template-rows:repeat(7,1fr)}
+  nav{grid-template-columns:1.5fr 1.5fr .86fr .9fr;align-items:center;gap:1.4rem}
+  nav a:not(.action){border-bottom:1px solid var(--line)}
 }
 </style>
 </head>
@@ -64,46 +72,50 @@ nav a svg:last-child{margin-left:auto}
     <div>
       <p class="place">Panyu, Guangzhou</p>
       <h1>Clifford Ride<i aria-hidden="true">/</i><span lang="zh-Hans">祈福新村</span></h1>
+      <p class="caption">First-person cycling highlights from the game</p>
     </div>
-    <a class="download" download href="./media/clifford-ride.mp4">
+    <a class="download" download href="./media/clifford-ride.mp4?v=pov">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
       Download MP4
     </a>
   </header>
   <div class="film">
-    <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, a 32-second 3D tour of Clifford Estates"
-      poster="./media/courtyard.jpg" src="./media/clifford-ride.mp4">
-      <a href="./media/clifford-ride.mp4">Watch the film as an MP4</a>
+    <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, 24 seconds of first-person cycling in Clifford Estates"
+      poster="./media/ride-pov.jpg" src="./media/clifford-ride.mp4?v=pov">
+      <a href="./media/clifford-ride.mp4?v=pov">Watch the film as an MP4</a>
     </video>
     <section aria-labelledby="chapters">
-      <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT32S">00:32</time></div>
+      <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT24S">00:24</time></div>
       <div class="chapters" lang="zh-Hans">
-        <button data-time="0"><span>0:00</span>祈福新村</button>
+        <button data-time="0"><span>0:00</span>祈福大道正门</button>
         <button data-time="4"><span>0:04</span>祈福医院</button>
-        <button data-time="6.67"><span>0:06.67</span>祈福缤纷世界</button>
-        <button data-time="9.33"><span>0:09.33</span>祈福英语实验学校</button>
-        <button data-time="12"><span>0:12</span>学院路</button>
-        <button data-time="14.67"><span>0:14.67</span>绿怡花园18街2号</button>
-        <button data-time="24"><span>0:24</span>祈福湖</button>
-        <button data-time="26.67"><span>0:26.67</span>D区</button>
-        <button data-time="29.33"><span>0:29.33</span>缤纷世界夜景</button>
+        <button data-time="6.667"><span>0:06.67</span>缤纷世界天桥</button>
+        <button data-time="9.333"><span>0:09.33</span>学院路</button>
+        <button data-time="12"><span>0:12</span>绿怡花园18街2号</button>
+        <button data-time="18.667"><span>0:18.67</span>祈福湖</button>
+        <button data-time="21.333"><span>0:21.33</span>缤纷世界夜景</button>
       </div>
     </section>
+    <nav aria-label="Explore the 3D reconstruction">
+      <a class="action primary" href="./#ride18">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l4-8 4 8H5m8 0 4-8 2 8M9 8h8l-1-4h-3M9 8V6H6"/></svg>
+        Ride 18th Street
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="action" href="./#garden" aria-describedby="estimate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V7l10-5 10 5v14H2m6-1V10l4-2 4 2v10m-4-7v7"/></svg>
+        Balcony view
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="./dqu.html"><span>Explore <span lang="zh-Hans">D区</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="./">Full ride
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+    </nav>
   </div>
-  <nav aria-label="Explore the 3D reconstruction">
-    <a href="./#garden" aria-describedby="estimate">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V7l10-5 10 5v14H2m6-1V10l4-2 4 2v10m-4-7v7"/></svg>
-      <span lang="zh-Hans">绿怡花园18街2号</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-    </a>
-    <a href="./dqu.html"><span>Explore <span lang="zh-Hans">D区</span></span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-    </a>
-    <a href="./">Start the full ride
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-    </a>
-  </nav>
-  <p class="note" id="estimate">The courtyard dimensions and placement are estimates. <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+  <p class="note" id="estimate">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates. <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
 <script>
 const film = document.getElementById('film');
