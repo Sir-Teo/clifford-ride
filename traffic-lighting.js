@@ -1,5 +1,6 @@
 // Nearby low beams on the street materials. Vehicles face (sin h, cos h).
 // Their local +X axis points to the driver's left in this right-handed world.
+import {wallLimit} from './wall-ray.js';
 import * as T from './lib/three.module.min.js';
 
 const slots=4,range=34,visibility=90;
@@ -41,13 +42,6 @@ function bodyLimit(x,z,dx,dz,other,end){
   if(slab(a*s+b*c,dx*s+dz*c,other.bus?5.3:2.2) &&
      slab(a*c-b*s,dx*c-dz*s,other.bus?1.25:.9))return start;
   return limit;
-}
-
-function wallLimit(x,z,dx,dz,[ax,az,bx,bz],end){
-  const u=bx-ax,v=bz-az,det=dx*v-dz*u;
-  if(Math.abs(det)<1e-7)return end;
-  const t=((ax-x)*v-(az-z)*u)/det,w=((ax-x)*dz-(az-z)*dx)/det;
-  return t>=0 && w>=0 && w<=1?Math.min(t,end):end;
 }
 
 // Resolve the two paths separately so a car behind a queue can still light

@@ -3,6 +3,7 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
+import {trafficSound,roadNoise} from './traffic-sound.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
@@ -237,6 +238,11 @@ for(const mesh of [...vcar,...vbus]){
 const rollWheels=prepareRollingWheels([...vcar,...vbw]);
 const lampSizes=vcar.map(m=>lampDimensions(m.geometry));
 for(let i=0;i<NV+4;i++){const b=i>=NV;veh.push({bus:b,i:b?i-NV>>1:i>>3,k:b?(i-NV)&1:i&7,r:null,v:0,sp:b?7:6+rv()*4,h:0});if(!b)vcar[i&7].setColorAt(i>>3,col.set(CAR[rv()*8|0]))}
+// Use the same green-plate column as carPaint, including repeated instances.
+for(const f of veh)if(!f.bus){
+  const g=vcar[f.k].geometry;
+  f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
+}
 // shifts a lane point sideways so whoever follows it passes parked cars, on the side of the road centre
 function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
@@ -474,7 +480,39 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   B.root.position.y+=Math.sin(bike.dist*9)*buzz;
   const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}
 // ---------- sound
-let AC,snd=true,wg,tg,cg;function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l}const mkN=(type,f,Q)=>{const s=AC.createBufferSource();s.buffer=n;s.loop=true;const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;const g=AC.createGain();g.gain.value=0;s.connect(b).connect(g).connect(AC.destination);s.start();return g};wg=mkN('lowpass',480,.4);tg=mkN('bandpass',1500,.6);cg=mkN('bandpass',4700,14);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.35;lg.gain.value=.02;lf.connect(lg).connect(cg.gain);lf.start()}catch{AC=null}}
+let AC,snd=true,wg,tg,cg,passing;
+function audio(){
+  if(!snd)return;
+  if(AC){
+    if(!paused && AC.state==='suspended')AC.resume();
+    return;
+  }
+  try{
+    AC=new(window.AudioContext||webkitAudioContext)();
+    const n=roadNoise(AC);
+    const mkN=(type,f,Q)=>{
+      const s=AC.createBufferSource();
+      s.buffer=n;s.loop=true;
+      const b=AC.createBiquadFilter();
+      b.type=type;b.frequency.value=f;b.Q.value=Q;
+      const g=AC.createGain();
+      g.gain.value=0;
+      s.connect(b).connect(g).connect(AC.destination);
+      s.start();
+      return g;
+    };
+    wg=mkN('lowpass',480,.4);
+    tg=mkN('bandpass',1500,.6);
+    cg=mkN('bandpass',4700,14);
+    const lf=AC.createOscillator(),lg=AC.createGain();
+    lf.frequency.value=.35;lg.gain.value=.02;
+    lf.connect(lg).connect(cg.gain);lf.start();
+    if(AC.createStereoPanner)passing=trafficSound(AC,n);
+  }catch{
+    AC?.close();
+    AC=passing=null;
+  }
+}
 // A short, damped tyre thud per axle. Use the active effects context only.
 function tyreImpact(speed){
   if(!AC || !snd || AC.state!=='running')return;
@@ -519,11 +557,14 @@ function words(){updatePlanner();book0();document.documentElement.lang=lang==='z
 let paused=false;
 function pauseWorld(v) {
   paused=v;
+  if(v)AC?.suspend();
+  else if(AC)AC.resume();
+  else if(mode==='ride')audio();
   for(const id of ['view','tools','pins','guidedRides','bLake'])$(id).inert=v;
   for(const k in key)key[k]=0;
 }
-function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true});if(AC)v?AC.suspend():AC.resume()}
-const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bCruise',()=>setCruise(!cruise));tap('bTime',()=>setTime((time+1)%3));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=null}words()});
+function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
+const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bCruise',()=>setCruise(!cruise));tap('bTime',()=>setTime((time+1)%3));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function hud(){mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();w.o.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.fill()}
@@ -555,7 +596,14 @@ function tick(dt){wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
   streetLights.traffic(veh,fx,fz,low?TIMES[time].n:0,lampSizes,thingH,wallH);
   life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
-  if(AC&&wg){const v=mode==='ride'?Math.abs(bike.v):0,t=AC.currentTime;wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);tg.gain.setTargetAtTime(v*.0055,t,.1);cg.gain.setTargetAtTime(mode==='ride'?(time===2?.05:.032):0,t,.6)}}
+  if(AC && AC.state==='running'){
+    const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;
+    wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);
+    tg.gain.setTargetAtTime(v*.0055,t,.1);
+    cg.gain.setTargetAtTime(riding?(time===2?.05:.032):0,t,.6);
+    passing?.(veh,riding?bike:null,look.x,wallH,t);
+  }
+}
 // ---------- go
 size();words();setTime(0);snap();
 performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,card,note});book0();performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);

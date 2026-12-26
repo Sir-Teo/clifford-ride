@@ -27,6 +27,16 @@ async function test() {
       }
       const raf = window.requestAnimationFrame;
       window.requestAnimationFrame = fn => fn.name==='frame' ? 0 : raf(fn);
+      // Inspect the Web Audio lifecycle without changing the game module.
+      window.contexts=[];
+      window.AudioContext=class extends AudioContext {
+        constructor(...args){
+          super(...args);
+          this.panners=0;
+          window.contexts.push(this);
+        }
+        createStereoPanner(){this.panners++;return super.createStereoPanner()}
+      };
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     };
@@ -134,6 +144,26 @@ async function test() {
     assert.equal(lights.count,lights.vehicles);
     assert.deepEqual(lights.samples.slice(0,5),[1,1,1,1,1]);
     assert.equal(lights.samples.at(-1),0);
+    const soundState=state=>page.waitForFunction(s=>window.contexts.at(-1)?.state===s,state);
+    await soundState('running');
+    assert.equal(await page.evaluate(()=>window.contexts[0].panners),4);
+    await page.evaluate(()=>ride.book(true));
+    await soundState('suspended');
+    await el('kC').tap();
+    await soundState('running');
+    await page.keyboard.press('Escape');
+    await soundState('suspended');
+    await el('sound').tap();
+    await soundState('closed');
+    await el('resume').tap();
+    await step();
+    assert.equal(await page.evaluate(()=>window.contexts.length),1);
+    await page.keyboard.press('Escape');
+    await el('sound').tap();
+    await el('resume').tap();
+    await soundState('running');
+    await step();
+    assert.deepEqual(await page.evaluate(()=>window.contexts.map(c=>c.panners)),[4,4]);
     assert.deepEqual(errors,[]);
     console.log('Planner UI and bilingual guidance passed. Main gate to Metro',frames,'simulation steps');
   } finally {

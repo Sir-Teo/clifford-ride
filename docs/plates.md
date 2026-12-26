@@ -5,7 +5,7 @@ Look for 粤A at either end of a parked car. On the packed cars, blue plates car
 ## What the sources establish
 
 - [Panyu District’s July 2026 notice](https://www.panyu.gov.cn/gzhd/rxfw/zsk/cg/content/post_10871687.html) documents Guangzhou’s 粤A prefix and allocations beginning with P for small battery-electric cars and H for other small new-energy cars.
-- [The traffic police’s explanation of green plates](https://www.huaihua.gov.cn/sjjd/c100647/201804/1eda16fe7e024520ad3b4a0d2c3e47c9.shtml) describes the six-character serial, green gradient, 480 × 140 mm panel and earlier D and F series. The four initial letters provide variety in the game. The cars have no simulated powertrain classes.
+- [The traffic police’s explanation of green plates](https://www.huaihua.gov.cn/sjjd/c100647/201804/1eda16fe7e024520ad3b4a0d2c3e47c9.shtml) describes the six-character serial, green gradient, 480 × 140 mm panel and earlier D and F series. The four initial letters provide variety in the game. Moving cars with green plates use an [electric motor sound](traffic-sound.md). The game has no separate powertrain physics.
 - [The published plate specification](https://custom.huzhou.gov.cn/DFS/hzjj/updata/20130603/20130603092923587.pdf#page=6) describes a 440 × 140 mm blue passenger plate with white lettering and border. Its serial rules exclude I and O. The game deliberately keeps one of these letters in every generated serial.
 
 ## What the game approximates
