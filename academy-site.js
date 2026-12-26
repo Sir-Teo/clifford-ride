@@ -44,7 +44,7 @@ export function academyModel(d){
   }
   south.splice(18,0,...dm([[260,23],[264,23],[264,18.4],[301,18.4],
     [301,28.7],[264,28.7],[264,23.2],[260,23.2]]));
-  buildings[766]=buildings[766].with(4,south);
+  buildings[766]=buildings[766].with(4,south).with(1,6);
   buildings[767]=buildings[767].with(4,dm(lower));
   buildings[5773]=buildings[5773].with(1,5);
   buildings[5775]=buildings[5775].with(1,6).with(5,2);
@@ -55,6 +55,7 @@ export function academyModel(d){
 export function academyWall(id,a,b){
   const [x,z]=a,[X,Z]=b;
   switch(id){
+    case 765:case 766:case 5778:return true;
     case 5773:return Math.min(z,Z)<-351;
     case 5774:return z===-327&&Z===-327;
     case 5775:return x===X&&(x===338.5||x===396.5)||z===Z&&(z===-279.5||z===-336);
@@ -88,7 +89,18 @@ export function academyBlocked({x,z,k}){
     (x>258&&x<307&&z> -12&&z<60)||(x>344&&x<392&&z>26&&z<60);
 }
 
-export function academyLift(x,z,g,base){
+export function academyLift(x,z,g,base,poolWingBase){
+  if(poolWingBase!=null&&x>=340.9&&x<=389&&z>=-268.5&&z<=-200.5){
+    if(x>380.9&&x<=383&&Math.abs(z+208.03)<=1.86){
+      // Follow the deck, centre of the 33 cm tread and top landing without
+      // snapping the bike up the two risers at the edges of their slabs.
+      const foot=poolWingBase-.13-g(x,z);
+      const h=x<381.125 ? .079+(foot-.079)*(x-380.9)/.225 :
+        foot+.14*Math.min(1,(x-381.125)/.33);
+      return Math.max(.079,h);
+    }
+    if(x>=341.5)return .079;
+  }
   if(Math.abs(x-304.3)>6.32||z< -327||z> -322.44||base==null)return 0;
   const step=Math.max(0,Math.min(8,(z+326.48)/.472));
   return Math.max(0,base+1.13-step*.14-g(x,z));

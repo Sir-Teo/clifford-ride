@@ -13,6 +13,8 @@ import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
 import {officeTrip,officeView,officeSpeed} from './office-ride.js';
 import {academyBlocked,academyLift} from './academy-site.js';
+import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
+import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked} from './academy-plaza.js';
 import {academyTrip,academyView,academySpeed,academyLook} from './academy-ride.js';
 import {atLuyi25} from './hongfu-site.js';
@@ -31,7 +33,8 @@ import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
 import {xueyuanSite,xueyuanTrip,xueyuanSpeed,xueyuanView,carriageOffset,xueyuanCars,clippedHedges} from './xueyuan-ride.js';
-import {hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
+import {southCourtBlocked,southCourtLift} from './hospital-court.js';
+import {hospitalLook,hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
   vehicleYardTrip,vehicleYardSpeed,vehicleYardView} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
@@ -257,12 +260,16 @@ function setTime(i){
   const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
   const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
+  const clinicDay=i===0&&hospitalLook(location.hash);
+  // Keep the U-shaped roof garden visible between the two tower wings.
+  const roofDay=clinicDay&&location.hash==='#skycourt';
+  const dormDay=i===0&&(location.hash==='#dorms'||location.hash==='#dormcourt');
   const gardenDay=i===0&&huoliLook(location.hash);
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -309,13 +316,13 @@ const onPrivateGround=t=>
   (D.eastWorks&&worksBlocked(t,W.inside))||
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
-  (D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))||
+  (D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)))||
   (D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
   (D.crescent&&crescentBlocked(t))||(D.lakeside&&lakesideBlocked(t))||
   (D.eastCourt&&eastCourtBlocked(t))||
   (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t))||
-  (D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)||junctionBlocked(t)))||
+  (D.hospitalNorth&&(hospitalBlocked(t)||southCourtBlocked(t)||hospitalWestBlocked(t)||junctionBlocked(t)))||
   (D.xiaofeng&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
@@ -344,16 +351,17 @@ performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
+const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
-    D.academy?academyLift(x,z,ground,recreationBase):0,
+    D.academy?Math.max(academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
     D.lakeside?lakesideLift(x,z):0,
     D.eastCourt?eastCourtLift(x,z,W.ground):0,
     D.crescent?crescentLift(x,z,W.ground):0,
     D.vehicleYard?vehicleYardLift(x,z,W.ground):0,
     D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
-    hospitalDatum?Math.max(courtLift(x,z),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
+    hospitalDatum?Math.max(courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
     D.west?westLift(x,z,W.ground):0,
     D.estatesSchool?estatesLift(x,z,W.ground):0,
@@ -733,7 +741,7 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 const viewMin=()=>atGarden?6:sitePreset?.d<=35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;

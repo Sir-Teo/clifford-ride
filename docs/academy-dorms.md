@@ -1,0 +1,24 @@
+# Clifford School dormitories
+
+[See the paired bays](https://teozeng.dev/clifford-ride/#dorms) · [Look down on the courtyard](https://teozeng.dev/clifford-ride/#dormcourt)
+
+Two photographs in the [school facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) show different elevations of a student dormitory. The captions identify the use of the buildings but do not identify each wing. The dimensions below are estimates in game metres.
+
+The [entrance photo](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ia9bb6d8292bca6b8/version/1789630139/image.jpg) shows a glazed point, paired condensers between white-framed room windows, a second point with open landings and screens, and a recessed entrance below. The points are about 206 pixels apart. Four clear floor pitches measure 44–50 pixels each. At about 3.3 metres per storey this implies roughly 14–15 metres between points. The long sides of the southwest dormitory (766) fit that interval. Five room bands above an entrance and a screened crown suggest six occupied levels. The site overlay uses six and leaves the source record unchanged.
+
+The [other dormitory photo](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5efda91744ac5d9e/version/1789630139/image.jpg) shows high punched openings with individual hoods, narrow stair glazing and a sheltered walk on square columns. These details inform the short utility walls of the southeast dormitory (765), which retains the five storeys in the source.
+
+## Overhead checks
+
+The [Esri World Imagery tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427187) and [Wayback](https://livingatlas.arcgis.com/wayback/) imagery from 2017, 2019, 2021, 2022 and 2025 help separate projecting walls from shadows. The model uses the following approximate positions.
+
+* On 766, the large folds sit near z −4, 10.5, 35.5 and 49.5. The shorter folds come in four pairs with centres around x 268, 278, 288 and 298 on the north and south walls and one inner elevation. The model retains the three open courts and existing roof banks.
+* On 765, the stepped wings have points near x 358, 364, 373, 379 and 387, and a smaller one near x 350 on the north side. The pointed roofs over the short ends of the court are particularly visible in 2017 and 2021. An open interval remains between the tips near x 365 and 373.
+
+The door locations facing the shared garden, the repetition of window and air conditioner arrangements on unseen wings, the precise depths of bays and the canopy supports are inferred. The model uses original geometry and procedural textures. The photographs and map tiles are reference material only.
+
+## The garden between the dormitories
+
+The [2 April 2025 overhead](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427187) and its [southern continuation](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227766/427187) show a long oval with a pale rim and two dark crowns. The same area was mostly hidden by trees in [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227765/427187). These dates come from the local imagery metadata.
+
+[The model](../dorm-court.js) fits a 26.8 × 37.9 m oval between the blocks. The two broadleaf trees stand in low beds with curved stone coping, with room to walk between the facing entrance steps. The curved return to the north, the D-shaped beds, and the darker band down the centre are interpretations of partly obscured features. The surface and colours are estimates. The imagery does not establish a sport, designated use or public access.

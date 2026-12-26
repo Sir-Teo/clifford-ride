@@ -8,6 +8,10 @@
 | [Pool](https://teozeng.dev/clifford-ride/#swim) | Ten marked lanes face the north wing. The stand rises to the east with stair aisles at both ends. |
 | [Main lawn](https://teozeng.dev/clifford-ride/#courtyard) | Three entrances face the lawn. The curved drop-off drive passes between the west gate and the gardens. |
 | [Lower Elementary](https://teozeng.dev/clifford-ride/#schoolyard) | A bowed classroom wall forms the south side of a court with open galleries. Look north for a smaller light well. |
+| [Dormitory entrance](https://teozeng.dev/clifford-ride/#dorms) | Two pointed bays frame a covered entrance. Look up to see the paired condensers on shelves. |
+| [South court](https://teozeng.dev/clifford-ride/#dormcourt) | Two tree beds face each other across a paved oval. |
+
+[The dormitories and their courtyard](academy-dorms.md) use the gallery photographs and a more recent view of the southern boundary.
 
 ## What the sources establish
 
@@ -23,6 +27,12 @@ The sources span several years. Heights, unseen elevations, pool width, lane and
 The [site overlay](../academy-site.js) checks ten building outlines, seven roads and the original pool before changing any of them. The planner, collisions and comparison use the same replacement rings. Narrow seams connect interior courtyards to the outer boundaries for roof triangulation. The [sports surfaces](../school-sports.js) check the court records separately. The comparison keeps the older campus layout available with `--without-academy`.
 
 ```sh
-node --test tests/academy*.test.mjs tests/{campus-layout,dorm-roofs,international-wing,lower-court,school-garage,school-sports}.test.mjs
+node --test tests/academy*.test.mjs tests/{campus-layout,dorm-court,dorm-roofs,international-wing,lower-court,school-garage,school-sports}.test.mjs
 CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#academy'
 ```
+
+## The small wing beside the pool
+
+The [northward view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/id483b4e696d9815f/version/1789630139/image.jpg) and the [view back along the stand](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ic3e5f3991e434a2e/version/1789630139/image.jpg) show the spacing between the water, steps and return wall. The photographs give only a partial view of this narrow building.
+
+The roof and the small projecting cover are easier to distinguish by comparing Wayback editions [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227762/427188) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227762/427188). The [model](../academy-hall.js) retains the 8 × 21 m outline and three storeys. The doors, stair windows, drainpipes and concealed east elevation are estimates based on nearby school walls. We could not verify the use of this building.

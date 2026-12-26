@@ -247,3 +247,71 @@ test('the 50 metre water plane, start blocks and stepped stand share mapped foot
     assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(px-a)<=w/2&&Math.abs(pz-b)<=d/2));
   }
 });
+
+test('the small wing south of the stand has a recessed entry, stair lights and a clear passage',()=>{
+  const t=top(5778),f=fixture();
+  makeAcademyHall(f.env);
+  assert.ok(t.p.every((a,j)=>academyWall(5778,a,t.p[(j+1)%t.p.length])));
+  const roof=t.top-.95;
+  const supports=f.boxes.filter(([m,x,y,z,w,h])=>m==='white'&&x>383&&y<t.top&&y+h>t.top);
+  assert.equal(supports.length,2);
+  assert.ok(supports.every(([,,y])=>y<=roof&&y>roof-.1));
+  const panels=f.planes.filter(([m,a,b])=>m==='foyer'&&a[0]>390.8&&a[0]<391.5&&
+    a[2]>=-214&&b[2]<=-193&&a[1]>t.lo);
+  assert.equal(panels.length,15);
+  const lights=f.planes.filter(([m,a])=>m==='foyer'&&a[0]>382.5&&a[0]<383&&a[2]>-199&&a[2]<-195);
+  assert.equal(lights.length,5);
+  const piers=f.solids.filter(([x,z])=>Math.abs(x-381.68)<.01&&z> -214&&z< -193);
+  for(const x of [381.125,381.7,382.66]){
+    const z=-208.03;
+    const actual=W.ground(x,z)+academyLift(x,z,W.ground,null,t.lo);
+    assert.ok(close(actual,t.lo+(x<381.29?-.13:.01)));
+  }
+  assert.equal(academyLift(380.9,-208.03,W.ground,null,t.lo),.079);
+  assert.equal(piers.length,2);
+  assert.ok(Math.abs(piers[1][1]-piers[0][1])-piers[0][3]>3);
+});
+
+test('pool wing reflections shift across a storey without changing the school or lit doors',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
+  const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380);
+  assert.equal(wing.length,38);
+  for(const q of panes){
+    const [m,a,b,c,d,n,uv,col]=q;
+    if(wing.includes(q)){
+      assert.ok(uv.flat().every(t=>t>.02&&t<.98));
+      assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
+    }else{
+      assert.deepEqual(uv,[[0,0],[1,0],[1,1],[0,1]]);
+      assert.deepEqual(col,[.78,.94,1]);
+    }
+  }
+  const east=wing.filter(([,a])=>a[0]>391);
+  for(let i=0;i<3;i++){
+    const row=east.filter(([,a])=>close(a[1],top(5778).lo+1.04+i*3.6));
+    assert.equal(row.length,5);
+    assert.ok(new Set(row.map(q=>q[7].join())).size>=3);
+    for(let j=1;j<row.length;j++){
+      const [a,b]=[row[j-1][6],row[j][6]];
+      assert.ok(a[0][0]<b[0][0]&&a[0][1]===b[0][1]);
+    }
+  }
+});
+
+test('riding from the pool deck to the wing follows the nosing and landing smoothly',()=>{
+  const {lo}=top(5778);
+  for(const z of [-209.35,-208.03,-206.7]){
+    const y=x=>W.ground(x,z)+academyLift(x,z,W.ground,null,lo);
+    assert.ok(close(y(380.9),W.ground(380.9,z)+.079));
+    assert.ok(close(y(381.125),lo-.13));
+    assert.ok(close(y(381.455),lo+.01));
+    for(let i=0;i<180;i++){
+      const x=380.9+i*.01,h=y(x+.01)-y(x);
+      assert.ok(h>=-1e-6&&h<.007);
+    }
+  }
+  assert.equal(academyLift(381.125,-208.03,W.ground,null,null),0);
+  assert.equal(academyLift(381.125,-205,W.ground,null,lo),.079);
+});

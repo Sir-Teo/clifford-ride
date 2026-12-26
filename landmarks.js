@@ -10,6 +10,8 @@ import {makeOfficeGardens} from './office-gardens.js';
 import {makeAcademyTheatre} from './academy-theatre.js';
 import {makeAcademyHall} from './academy-hall.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
+import {makeDormFacades} from './academy-dorms.js';
+import {makeDormCourt} from './dorm-court.js';
 import {makeDormRoofs} from './dorm-roofs.js';
 import {makeInternationalWing} from './international-wing.js';
 import {makeLowerCourt} from './lower-court.js';
@@ -28,6 +30,7 @@ import {clubPool} from './club-pool.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeHospitalSouth} from './hospital-court.js';
 import {makeHospitalWest} from './hospital-west.js';
 import {makeHospitalEast} from './hospital-east.js';
 import {makeHospitalJunction} from './hospital-junction.js';
@@ -341,8 +344,12 @@ function cliffordSchool(site,sports){const x=251.5,z0=-157,y=ground(x,z0);
     makeInternationalWing(site,block(5775));
     makeLowerCourt(site,block(767));
     makeAcademyTheatre(site,block(5777));
-    for(const i of [765,766])makeDormRoofs(site,block(i));
-    lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site));
+    for(const i of [765,766]){
+      const t=block(i);
+      makeDormRoofs(site,t);
+      makeDormFacades(site,t);
+    }
+    lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site),...makeDormCourt(site));
   }else{
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
@@ -496,6 +503,7 @@ function hospital(site){
   if(north){
     lakeItems.push(...makeHospitalCourts({...site,cv,tx}));
     makeHospitalWest(site);
+    lakeItems.push(...makeHospitalSouth(site));
   }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
   if(tower)hospitalFront(tower,site);

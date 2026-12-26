@@ -49,3 +49,11 @@ export function vehicleYardTrip(roads){
 export function vehicleYardView(d,remaining){
   return {pan:-.36-1.01*ease((42-remaining)/38),tilt:.18};
 }
+
+export function hospitalLook(hash){
+  switch(hash){
+    case '#southdoors':return {x:-241.95,z:-640.95,d:28.7,yaw:0,p:-.39,focus:13.75};
+    case '#skycourt':return {x:-242,z:-666,d:60,yaw:.08,p:1.14,focus:27};
+    case '#westhall':return {x:-414.55,z:-615.9,d:32,yaw:.12,p:.15,focus:11.8};
+  }
+}

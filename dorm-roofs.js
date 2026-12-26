@@ -54,15 +54,15 @@ export function makeDormRoofs({box,buf,lin},t){
       [367.55,381.4,27.7,35.65],[382.4,390.45,30.15,38.85],
       [346.4,352.3,47.9,56.05],[353.5,364.3,50.55,58.45],
       [367.55,381.35,50.25,58.45],[382.5,390.45,47.7,56.1]
-    ].entries())cap(...v,i%3?[1.34,.88,.71]:[1.28,.79,.67]);
+    ].entries())cap(...v,i%3?[.82,.65,.64]:[.77,.57,.57]);
     shade(350.7,43.65,8.7,6.1);
     shade(385.8,43.18,8.2,6.9);
     return;
   }
 
   for(const z of [3.8,42]){
-    cap(260.89,269.15,z-10.18,z+10.18,[1.31,.83,.68]);
-    cap(296.4,304.29,z-10.18,z+10.18,[1.38,.9,.72]);
+    cap(260.89,269.15,z-10.18,z+10.18,[.79,.6,.58]);
+    cap(296.4,304.29,z-10.18,z+10.18,[.86,.67,.66]);
   }
   // Sun-facing collector banks. The repeated bands are visible overhead,
   // the frames, tilt and silver headers are a plausible interpretation.

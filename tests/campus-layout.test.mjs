@@ -25,7 +25,12 @@ test('the southwest school wing encloses two courts and a continuous central win
     assert(W.inside(p,300,z));
   }
   for(const z of [-6,23,53])assert(W.inside(p,282,z));
-  assert.equal(buildings[766][1],5);
+  // The source and the first campus overlay retain five storeys.
+  // The school gallery shows five room bands above a separate portico.
+  assert.equal(d.buildings[766][1],5);
+  assert.equal(overlay.buildings[766][1],5);
+  assert.equal(W.D.academy.old.get(766)[1],5);
+  assert.equal(buildings[766][1],6);
   assert.equal(campusLayout(W.D),W.D);
   const next={...d,buildings:d.buildings.slice()};
   next.buildings[766]=null;

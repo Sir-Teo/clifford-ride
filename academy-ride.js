@@ -29,6 +29,8 @@ export function academyView(d,remaining){
 export function academyLook(hash){
   switch(hash){
     case '#track':return {x:310,z:-447,d:181,p:.4,yaw:-2.62};
+    case '#dorms':return {x:305,z:42.5,d:26.8,yaw:1.56,p:-.235,focus:10.7};
+    case '#dormcourt':return {x:324,z:42,d:56,yaw:.025,p:.84,focus:3.8};
     case '#schoolyard':return {x:305,z:-84,d:41,p:1.02,yaw:3.47};
     case '#swim':return {x:360,z:-245,d:57,p:.68,yaw:-.38};
     case '#courtyard':return {x:311,z:-152,d:98,p:.685,yaw:-1.64};

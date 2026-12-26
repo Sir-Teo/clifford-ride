@@ -3,14 +3,16 @@
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
   vent='#566468',teal='#368384',grey='#87979b',ink='#3b4b51';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-function facade(W,x,y,z,angle){
+const defaultGlass=[uv,[.78,.94,1]];
+function facade(W,x,y,z,angle,glass){
   const c=Math.cos(angle),s=Math.sin(angle);
   const p=(u,v,h)=>[x+u*c+h*s,y+v,z-u*s+h*c];
   const block=(u,v,h,w,H,d,col,m='plain')=>W.box(m,...p(u,v,h),w,H,d,col,angle);
   const pane=(u,v,w,H,d,light=false)=>{
     const a=u-w/2,b=u+w/2;
+    const [texture,tint]=glass&&!light?glass(u,v,angle):defaultGlass;
     W.buf(light?'lobbyGlass':'foyer',x,z).quad(p(a,v,d),p(b,v,d),p(b,v+H,d),p(a,v+H,d),
-      [s,0,c],uv,[.78,.94,1]);
+      [s,0,c],texture,tint);
   };
   const window=(u,v,w,H,n,d=.13)=>{
     block(u,v-.04,d-.048,w+.11,H+.11,.079,vent);
@@ -152,14 +154,86 @@ function classrooms(W,t){
     }
   }
 }
+// The foyer material has a diagonal streak on its left. Shift the crop
+// across a row so the streak trails off instead of restarting in every bay.
+// Keep a common horizon per storey and mirror only on the opposite faces.
+const poolTints=[[.78,.94,1],[.71,.85,.94],[.83,.96,.97],[.74,.91,.98],[.67,.82,.89]];
+function poolGlass(u,v,angle){
+  const left=.03+(u+9)*.022,right=left+.56,low=.05+.019*v,high=.8+.015*v;
+  const [a,b]=angle>0?[right,left]:[left,right];
+  const tint=poolTints[Math.round((u+10+v)*10)%poolTints.length];
+  return [[[a,low],[b,low],[b,high],[a,high]],tint];
+}
+
+// Three-storey block south of the outdoor stand. The two survey views
+// show the north return and covered approach, with the east face hidden.
+function poolWing(W,t){
+  if(!t)return;
+  const {lo,top}=t;
+  for(const [x,z,angle,L] of [[391,-203.5,Math.PI/2,21],[383,-203.5,-Math.PI/2,21],
+    [387,-193,0,8],[387,-214,Math.PI,8]]){
+    const {block,window,pane}=facade(W,x,lo,z,angle,poolGlass);
+    const west=x===383,east=x===391,north=z===-214;
+    block(0,-.45,.026,L,.67,.075,plinth);
+    block(0,top-lo-.39,.08,L+.36,.23,.46,stone);
+    block(0,top-lo-.18,.09,L+.58,.18,.49,white);
+    for(let f=0;f<3;f++){
+      const y=f*3.6;
+      block(0,y+3.42,.052,L,.138,.119,stone);
+      if(north){
+        // The steps of the stand end two metres short of this crosswall.
+        if(f===0)window(-1.65,y+1.49,1.54,.72,3);
+        continue;
+      }
+      const bays=west?[-7.94,-4.53,-1.12,2.29]:east?[-7.78,-3.89,0,3.89,7.78]:[-1.74,1.74];
+      for(const u of bays){
+        if(west&&!f&&u===-4.53)continue;
+        const width=L===8?1.69:east?2.15:1.95;
+        window(u,y+1.04,width,1.69,4);
+        block(u,y+.91,.116,width+.23,.109,.31,stone);
+      }
+    }
+    if(north){
+      for(const u of [-2.74,2.74]){
+        block(u,0,.142,.095,top-lo-.29,.118,grey,'metal');
+        for(let j=0;j<5;j++)block(u,j*2.19+.5,.073,.19,.074,.25,sash,'metal');
+      }
+    }
+    if(west){
+      // Enclosed stairs behind the tall slot facing the pool.
+      block(6.52,0,.08,3.39,9.98,.22,white);
+      for(let j=0;j<5;j++){
+        window(6.52,.96+j*1.81,1.64,1.36,3,.246);
+        block(6.52,.78+j*1.81,.24,1.94,.115,.27,stone);
+      }
+      const door=-4.53;
+      block(door,-.13,.109,2.39,2.79,.24,ink);
+      pane(door,.015,2.16,2.5,.248,true);
+      block(door,0,.275,.065,2.55,.085,sash,'metal');
+      block(door,2.07,.28,2.21,.068,.086,sash,'metal');
+      for(const s of [-1,1]){
+        block(door+s*.117,.85,.32,.045,.46,.16,stone,'metal');
+        block(door+s*1.73,-.46,1.32,.13,3.44,.13,white);
+      }
+      block(door,-.49,.83,3.72,.5,1.76,plinth);
+      block(door,-.49,1.875,3.72,.36,.33,stone);
+      block(door,2.96,.82,4.08,.14,1.73,stone);
+      block(door,3.10,.82,4.2,.085,1.88,white);
+      for(const s of [-1,1])W.solid(381.68,z+door+s*1.73,.13,.13);
+    }
+  }
+}
+
 export function makeAcademyHall(W){
   const top=i=>W.tops.find(t=>t.academy===i);
   hall(W,top(5773));recreation(W,top(5774));classrooms(W,top(5776));
   // Pale rectangular cap on the small wing beside the spectator stand.
+  poolWing(W,top(5778));
   const h=top(5778)?.top;
   if(h!==undefined){
-    W.box('white',388.8,h-.34,-198.9,3.16,1.72,9.21,stone);
+    // h is the parapet crest. The flat roof sits 95 cm below it.
+    W.box('white',388.8,h-.98,-198.9,3.16,2.36,9.21,stone);
     W.box('white',388.8,h+1.38,-198.9,3.53,.17,9.55,white);
-    W.box('white',383.16,h-.11,-203.5,.32,.43,21.1,white);
+    W.box('white',383.17,h-.98,-203.5,.30,1.30,21.1,white);
   }
 }
