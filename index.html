@@ -5,7 +5,8 @@
 <title>Ride 祈福新村</title>
 <meta name="claude:search" content="A 3D bike ride through 祈福新村 (Clifford Estates) in Panyu, Guangzhou. Fly over the estate, click any street to land on a bike, then pedal past the main gate, Clifford School, Clifford Hospital, terraces, towers and the lake in first person. A browser riding game and explorable neighbourhood map with day, sunset and night light.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8281c'/%3E%3Ctext x='4' y='24' fill='white' font-size='24'%3E福%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#fff;--pane:rgba(20,30,28,.72);--hot:#ff6a3d}
 *{box-sizing:border-box;min-width:0}
@@ -16,7 +17,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 [hidden]{display:none!important}
 #load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#7fb0c8,#dfe6d6 62%,#8fa56c 62.2%,#6f8a52);text-align:center;padding:20px;transition:opacity .7s;z-index:9}#load[style*=opacity]{pointer-events:none}
 #load h1{margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05;font-weight:700;color:#16302b}
-#load p{margin:0;color:#16302b;font-size:18px}
+#load p{margin:0;color:#16302b;font-size:18px;max-width:32em}
+#load.failed{background:linear-gradient(#9ec1d0,#e7efe5);overflow:auto}
+#retry{background:#16302b;color:white;border-radius:24px;padding:11px 24px}
 #bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
 #head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
@@ -27,6 +30,39 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #pins button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;background:rgba(255,255,255,.85)}
 #pins button:hover{background:var(--hot)}
 #pins small{display:block;font-size:13px;opacity:.85}
+#guidedRides{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(490px,calc(100vw - 24px));padding:7px;line-height:1.25;background:#10332ff5;border:1px solid #ffffff36;border-radius:19px;box-shadow:0 4px 18px #09251f40}
+#ridesTitle{text-align:center;font-size:13px;letter-spacing:.08em;color:#d6eae1;margin:1px 0 6px}
+#guidedRides>div{display:flex;gap:6px}
+#guidedRides button{display:flex;flex:1;align-items:center;justify-content:center;gap:12px;padding:9px 4px;text-align:left;background:#245146;border-radius:12px}
+#guidedRides svg{width:38px;height:38px;flex:none;color:#ff9a60}
+#guidedRides #bSchool svg{color:#ffda8b}
+#guidedRides b{font-size:17px;font-weight:600}
+#guidedRides small{display:block;margin-top:2px;color:#d7e8e2;font-size:14px}
+#guidedRides button:hover{background:#316351}
+@media(max-width:480px){
+  #guidedRides button{gap:6px}
+  #guidedRides svg{width:27px;height:27px}
+  #guidedRides b{font-size:15px}
+  #guidedRides small{font-size:13px}
+  #hud.onTour{max-width:calc(100vw - 32px);gap:9px}
+}
+@media(max-width:366px){
+  #guidedRides svg{display:none}
+  #hud.onTour #mini{width:76px;height:76px}
+}
+#hud.onTour #zone{display:none}
+#hud.onTour>div{padding:9px 14px 11px;background:#0c2624df;border-radius:14px;text-shadow:none}
+#hud.onTour #street{font-size:15px;color:#d7e8e2}
+#journey{min-width:min(182px,45vw);margin-top:3px}
+.screenReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tourCue{font-size:16px;font-weight:600}
+#tourDistance{float:right;margin-left:10px;font-size:15px;font-variant-numeric:tabular-nums}
+#tourTrack{height:4px;margin-top:7px;border-radius:4px;background:#ffffff42;clear:both;overflow:hidden}
+#tourFill{height:100%;background:#ff985f;transform-origin:left}
+#journey[data-state="arrived"] #tourFill{background:#92eec1}
+#bLake{display:block;background:#fbaf75;color:#0c2624;min-height:44px;border-radius:10px;margin-top:9px;font-weight:600;width:100%;pointer-events:auto}
+#bLake::after{content:' ↗'}
+#bLake:hover{background:#ffc59a}
 #hud{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 #mini{width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,255,255,.55);flex:none}
 #street{font-size:22px;font-weight:700;line-height:1.2}#zone{font-size:15px}
@@ -45,16 +81,204 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #find{position:fixed;right:22px;bottom:26px;width:min(340px,calc(100vw - 44px));padding:14px 18px 15px 70px;border-radius:14px;background:var(--pane);opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s;pointer-events:none}#find.on{opacity:1;transform:none}
 #find::before{content:'福';position:absolute;left:15px;top:16px;width:40px;height:40px;border-radius:7px;background:#b8281c;color:#fff3e4;font-size:27px;font-weight:700;line-height:39px;text-align:center;transform:rotate(-4deg)}#fT{font-weight:700;font-size:19px;line-height:1.2}#fD{font-size:15px;line-height:1.4;margin-top:3px}#fN{font-size:13px;margin-top:5px;color:#c8d6cf}
 #book{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(8,18,16,.55);z-index:6}#book[hidden]{display:none}#book>div{background:#17302b;border-radius:20px;padding:26px;width:min(560px,100%);max-height:88vh;overflow:auto}#book h2{margin:0;font-size:32px}#book h3{margin:18px 0 6px;font-size:17px}#book ul{margin:0;padding:0;list-style:none}#book li{padding:5px 0;font-size:15px;line-height:1.4;color:#d5e2dc}#book li b{color:#fff}#book p{margin:4px 0 0;color:#d5e2dc}#kC{margin-top:18px;padding:0 22px;height:46px;border-radius:23px;background:#c8401a}
-@media(max-width:620px){#find{bottom:auto;top:23%;right:22px}#tip{top:44%}#mini{width:92px;height:92px}#street{font-size:18px}#tools{flex-wrap:wrap;justify-content:flex-end;max-width:210px}#pins small{display:none}#head{max-width:46vw}#head p{font-size:14px}}
+@media(max-width:620px){#find{bottom:auto;top:23%;right:22px}#tip{top:44%}#mini{width:92px;height:92px}#street{font-size:18px}#tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px)}#pins small{display:none}#head{max-width:46vw}#head p{font-size:14px}}
+
+#places{border:0;border-radius:20px;padding:0;width:min(520px,94vw);background:#17302b;color:white}
+#places::backdrop{background:#08121099}
+#places>div{padding:20px}
+#places header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#pHeading{margin:0;font-size:22px;line-height:1.2}
+#closePlaces{width:44px;height:44px;flex:none;font-size:25px;border-radius:50%;background:#2c5048}
+#placeList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:65dvh;overflow-y:auto;padding:3px;overscroll-behavior:contain}
+#placeList button{text-align:left;background:#23473f;padding:10px 12px;border-radius:10px;line-height:1.2}
+#placeList small{display:block;color:#cce1d7;font-size:13px;margin-top:4px}
+#placeList button:hover,#closePlaces:hover{background:#386858}
+#secondary{display:contents}
+#tools #bMore{display:none}
+@media(max-width:900px){
+  #tools{gap:6px}
+  #tools button{padding:0 11px;font-size:14px;min-width:44px;height:44px}
+  #tools #bMore{display:block;letter-spacing:2px}
+  #tools.expanded #bMore{background:#17302b}
+  #secondary{display:none}
+  #tools.expanded #secondary{position:absolute;display:grid;top:calc(100% + 6px);right:0;min-width:155px;max-height:calc(100dvh - 90px);overflow:auto;background:#17302bf7;border-radius:15px;padding:6px;box-shadow:0 6px 24px #001a1440}
+  #secondary button{text-align:left;background:none;border-radius:9px}
+  #secondary button:hover{background:#2c5048}
+  #tools.expanded{z-index:4}
+  #tools:has(#bPlaces:not([hidden])){max-width:50vw;justify-content:flex-end;flex-wrap:wrap}
+  #tools #bMap{max-width:140px;line-height:1.05}
+  #tip{top:clamp(76px,13vh,120px)}
+  #head{max-width:43vw}
+  #pins button{min-height:32px}
+}
+@media(max-width:420px){
+  #places>div{padding:13px}
+  #placeList button{font-size:14px;padding:10px 8px}
+  #placeList small{font-size:12px}
+  #tools button{padding:0 9px}
+}
+@media(max-height:500px){
+  #guidedRides{bottom:max(8px,env(safe-area-inset-bottom))}
+  #guidedRides button{padding:5px}
+  #guidedRides svg{width:32px;height:32px}
+  #head p{font-size:13px}
+  #tip{top:65px}
+  #mini{width:80px;height:80px}
+}
+#guidedRides .rideRow{align-items:center;justify-content:space-between;margin:0 0 6px;padding-left:10px}
+#guidedRides #ridesTitle{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+#guidedRides #bPlanner{flex:none;color:#ffcd97;padding:7px 12px;gap:7px;font-size:15px;min-height:40px;background:#163f38;border:1px solid #4d7167}
+#guidedRides #bPlanner:hover{background:#316351}
+#guidedRides #bPlanner svg{width:22px;height:22px;color:inherit}
+#planner{padding:0;border:0;color:#fff;background:#12372f;width:min(810px,94vw);max-height:94dvh;border-radius:22px;overscroll-behavior:contain}
+#planner::backdrop{background:#061a17ad;backdrop-filter:blur(6px)}
+.planBody{padding:20px 24px 24px}
+#planner header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#planTitle{font-size:25px;font-weight:600;margin:0}
+#closePlan,#swapTrip{background:#2a534a;border:1px solid #ffffff21;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;font-size:26px;padding:0}
+#closePlan:hover,#swapTrip:hover{background:#3d695d}
+.planLayout{display:grid;grid-template-columns:minmax(260px, .82fr) 1.18fr;grid-template-rows:1fr auto;gap:16px 24px}
+.planFields{position:relative;display:grid;gap:9px}
+.planFields label{display:grid;grid-template-columns:26px 1fr;gap:0 10px;align-items:center;min-height:72px;border:1px solid #ffffff23;border-radius:14px;padding:8px 36px 8px 12px;background:#21493f}
+.planFields b{grid-row:span 2;border-radius:50%;background:#a6e3c2;color:#112f2b;font-size:14px;text-align:center;line-height:26px}
+.planFields label+label b{background:#ffb67c}
+.planFields span,#lightChoice legend,#tripNumbers span,.plotHead,#planNote{font-size:14px;color:#beddd1}
+.planFields select{width:100%;line-height:1.3;font-family:inherit;font-size:16px;font-weight:600;padding:4px 0;color:white;background:#21493f;border:0;cursor:pointer;text-overflow:ellipsis}
+.planFields select:focus-visible,#scrub:focus-visible{outline:2px solid #ffab67;outline-offset:2px}
+#swapTrip{position:absolute;top:50%;transform:translateY(-50%);right:-10px;background:#335f52;box-shadow:0 0 0 4px #12372f}
+#lightChoice{padding:0;margin:18px 0 0;border:none}
+#lightChoice div{display:flex;background:#0b2822;padding:4px;border-radius:13px;margin-top:6px;gap:2px}
+#lightChoice button{line-height:1.2;background:none;font-size:14px;flex:1;min-height:40px;color:#daeee5;padding:2px}
+#lightChoice [aria-pressed=true]{background:#356659;color:white;border-radius:10px}
+.tripData{grid-column:2;grid-row:1 / span 2}
+#mapBox{position:relative;border-radius:15px;overflow:hidden;background:#d6e5d6}
+#tripMap{display:block;width:100%;height:clamp(215px,34vh,310px)}
+#mapBox a{position:absolute;bottom:4px;right:6px;padding:1px 5px;font-size:11px;background:#ffffffd9;border-radius:4px;color:#31534e;text-decoration:none}
+#positionDot{width:16px;height:16px;border-radius:50%;background:#13332e;border:3px solid white;box-shadow:0 1px 5px #14282380;position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#tripNumbers{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:15px 0 13px;gap:10px}
+#tripNumbers strong{display:block;font-size:clamp(18px,2vw,22px);font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.plotHead{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #ffffff25;padding-top:10px}
+#elevationReadout{color:#ffce9b;font-size:13px;font-variant-numeric:tabular-nums}
+#profile{position:relative;min-height:54px}
+#profile canvas{width:100%;height:48px;position:absolute;top:2px}
+#scrub{width:100%;position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#profile:focus-within{outline:2px solid #ffac77;border-radius:5px}
+#planNote{margin:0 0 13px;line-height:1.45}
+#rideTrip{min-height:52px;width:100%;border-radius:14px;background:#ffb47d;color:#122f29;font-size:17px;font-weight:600}
+#rideTrip:hover{background:#ffcd9d}
+#rideTrip:disabled{cursor:default;opacity:.5}
+@media(max-width:700px){
+  .planBody{padding:12px 16px 16px}
+  #planTitle{font-size:22px}
+  #planner header{margin-bottom:10px}
+  .planLayout{display:flex;flex-direction:column;gap:12px}
+  .planFields label{min-height:54px;padding:5px 36px 5px 10px;gap:0 8px}
+  .planFields{gap:6px}
+  .planFields span,#tripNumbers span,#planNote,.plotHead{font-size:13px}
+  .planFields select{padding:1px 0}
+  #lightChoice{margin-top:8px}
+  #lightChoice legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #lightChoice div{margin:0}
+  #tripMap{height:clamp(145px,25dvh,255px)}
+  #tripNumbers{margin:8px 0}
+  .plotHead{padding-top:7px}
+  #planNote{margin:0 0 9px}
+  #rideTrip{min-height:48px}
+}
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
+<section id="guidedRides" aria-labelledby="ridesTitle" hidden>
+<div class="rideRow">
+  <p id="ridesTitle"></p>
+  <button id="bPlanner" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/>
+      <path d="M8 18h8a3 3 0 1 0 0-6H8a3 3 0 1 1 0-6h8"/>
+    </svg><span id="plannerLabel"></span>
+  </button>
+</div>
+<div>
+<button id="bSchool" hidden>
+  <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+    <circle cx="21" cy="21" r="9" fill="currentColor"/>
+    <path d="M21 3v4m0 28v4M3 21h4m28 0h4M8 8l3 3m20 20 3 3M8 34l3-3m20-20 3-3"/>
+  </svg>
+  <span><b id="schoolName"></b><small id="schoolDetail"></small></span>
+</button>
+<button id="bTour" hidden>
+  <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+    <path d="M5 25h32M10 30h22M16 35h10M21 5v4M6 11l3 3M36 11l-3 3M3 19l3 1M39 19l-3 1"/>
+    <path d="M11 25a10 10 0 0 1 20 0" fill="currentColor"/>
+  </svg>
+  <span><b id="tourName"></b><small id="tourDetail"></small></span>
+</button>
+</div>
+</section>
 <div id="head" hidden><h2>祈福新村</h2><p id="sub"></p></div>
-<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div></div></div>
+<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div>
+<div id="journey" hidden>
+  <span id="tourDistance"></span><span id="tourCue"></span>
+  <span id="tourNotice" class="screenReader" role="status"></span>
+  <div id="tourTrack"><div id="tourFill"></div></div>
+  <button id="bLake" hidden></button>
+</div></div></div>
 <div id="tools" hidden>
-<button id="bMap"></button><button id="bCruise" aria-pressed="false"></button><button id="bTime"></button><button id="bBell"></button><button id="bLang"></button><button id="bBook"></button><button id="bPause"></button></div>
+<button id="bMap"></button><button id="bPlaces"></button>
+<button id="bCruise" aria-pressed="false"></button><button id="bBell"></button>
+<button id="bMore" aria-controls="secondary" aria-expanded="false">•••</button>
+<div id="secondary"><button id="bTime"></button><button id="bLang"></button><button id="bBook"></button><button id="bPause"></button></div>
+</div>
+<dialog id="planner" aria-labelledby="planTitle">
+  <div class="planBody">
+    <header>
+      <h2 id="planTitle"></h2>
+      <button id="closePlan" autofocus>×</button>
+    </header>
+    <div class="planLayout">
+      <div class="planStops">
+        <div class="planFields">
+          <label><b>A</b><span id="fromLabel"></span><select id="tripFrom"></select></label>
+          <label><b>B</b><span id="toLabel"></span><select id="tripTo"></select></label>
+          <button id="swapTrip">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/></svg>
+          </button>
+        </div>
+        <fieldset id="lightChoice"><legend id="lightLabel"></legend>
+          <div><button type="button"></button><button type="button"></button><button type="button"></button></div>
+        </fieldset>
+      </div>
+      <div class="tripData">
+        <div id="mapBox">
+          <canvas id="tripMap" role="img"></canvas>
+          <span id="positionDot" hidden></span>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        </div>
+        <div id="tripNumbers" role="status">
+          <div><span id="lengthLabel"></span><strong id="lengthValue"></strong></div>
+          <div><span id="climbLabel"></span><strong id="climbValue"></strong></div>
+          <div><span id="descentLabel"></span><strong id="descentValue"></strong></div>
+        </div>
+        <div class="plotHead"><label for="scrub" id="elevationLabel"></label><span id="elevationReadout"></span></div>
+        <div id="profile">
+          <canvas id="elevationPlot" aria-hidden="true"></canvas>
+          <input id="scrub" type="range" min="0" step="1" value="0">
+        </div>
+      </div>
+      <div class="planAction">
+        <p id="planNote" role="status"></p>
+        <button id="rideTrip"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+<dialog id="places" aria-labelledby="pHeading">
+  <div><header><h2 id="pHeading"></h2><button id="closePlaces" autofocus>×</button></header>
+    <div id="placeList"></div>
+  </div>
+</dialog>
 <div id="find" role="status"><div id="fT"></div><div id="fD"></div><div id="fN"></div></div>
 <div id="book" role="dialog" aria-modal="true" aria-labelledby="kT" hidden><div><h2 id="kT"></h2><p id="kS"></p><div id="kL"></div><button id="kC"></button></div></div>
 <div id="tip" style="opacity:0" role="status"></div>
@@ -62,7 +286,34 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><div><h2 id="pT"></h2><dl id="keys"></dl><p id="about"></p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Elevation: Terrain Tiles (Mapzen, SRTM). Surface textures and sky photographs: <a href="https://polyhaven.com">Poly Haven</a> (CC0). Cars: "Generic passenger car pack" by comrade1280 (<a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">source</a>), eight cars, repainted, given new plates and simplified. Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (<a href="https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b">source</a>), simplified, one emblem removed. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. People: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, © 2020 Microsoft, MIT licence (models/ROCKETBOX-LICENSE.txt), simplified. 3D: three.js. An independent hobby project, not run by Clifford Estates or the places shown.</p>
 <div class="row"><button id="resume"></button><button id="sound"></button></div></div></div>
-<div id="load"><h1>祈福新村</h1><p id="loadT">Opening the estate</p><div id="bar"><i></i></div></div>
-<script type="module" src="./app.js"></script>
+<div id="load"><h1>祈福新村</h1><p id="loadT" role="status">Opening the estate</p><div id="bar"><i></i></div><button id="retry" hidden>Try again</button></div>
+<script type="module">
+// Catch module download failures as well as exceptions during world assembly.
+function showFailure(error) {
+  console.error('Ride startup failed', error);
+  const screen = document.getElementById('load');
+  if (!screen) return;
+  let zh = false;
+  try { zh = localStorage.getItem('ride-lang') === 'zh'; } catch {}
+  const messages = {
+    file: ['Start a local web server in the game folder and open the game through localhost.', '请在游戏文件夹中启动本地服务器，然后通过 localhost 打开游戏。'],
+    webgl: ['This browser could not start WebGL 2. Enable hardware acceleration or try another browser.', '浏览器无法启动 WebGL 2。请开启硬件加速，或换一个浏览器再试。'],
+    map: ['The map did not load. Check your connection and try again.', '地图加载失败，请检查网络连接后重试。'],
+    game: ['The ride could not start. Check your connection and try again.', '游戏启动失败，请检查网络连接后重试。']
+  };
+  const stage = location.protocol === 'file:' ? 'file' : error?.rideStage;
+  screen.lang = zh ? 'zh-CN' : 'en';
+  screen.classList.add('failed');
+  document.getElementById('bar').hidden = true;
+  document.getElementById('loadT').textContent = (messages[stage] || messages.game)[zh ? 1 : 0];
+  const button = document.getElementById('retry');
+  button.textContent = zh ? '重试' : 'Try again';
+  button.hidden = false;
+  button.onclick = () => location.reload();
+  button.focus();
+}
+addEventListener('ride-boot-error', event => showFailure(event.detail));
+import('./app.js').catch(showFailure);
+</script>
 </body>
 </html>

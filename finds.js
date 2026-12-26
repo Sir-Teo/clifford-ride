@@ -2,6 +2,7 @@
 import * as T from './lib/three.module.min.js';
 import {rng,ground,roadY} from './world.js';
 import {merge} from './models.js';
+import {withinRoadDistance} from './navigation.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 const O=(x,y,z,a,b,c,k,rx=0,ry=0,rz=0)=>[new T.SphereGeometry(1,16,12),M(x,y,z,rx,ry,rz,a,b,c),k],B=(x,y,z,w,h,d,k,rx=0,ry=0,rz=0)=>[new T.BoxGeometry(w,h,d),M(x,y,z,rx,ry,rz),k],C=(x,y,z,r,h,k,R=r,n=14,rx=0,ry=0,rz=0)=>[new T.CylinderGeometry(r,R,h,n),M(x,y,z,rx,ry,rz),k],
  tube=(pts,r,k,n=14)=>[new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,7),null,k],lathe=(pr,k,m,n=18)=>[new T.LatheGeometry(pr.map(p=>new T.Vector2(...p)),n),m||null,k];
@@ -149,7 +150,17 @@ SCENES.push(['claypot','Crust at the bottom','The burnt rice is the part people 
 ['cardboard','By the kilo','The bottles are counted one by one.','论斤','瓶子是一个一个数的。'],
 ['cardboard','Steeper than it looks','Lend a hand if you are going uphill.','比看着陡','上坡的话帮忙推一把。']);
 // true lines for real places; others say what the map calls them
-const FACT={'祈福大道正门':['Work on the estate began in 1991. Before that this was village land and ponds.','小区1991年动工，此前这里是乡村水塘。'],'市广路站':['Line 22 opened in March 2022. Since December 2025 it runs through to Fangcun.','22号线2022年3月开通，2025年12月起直达芳村。'],'祈福湖':['The island is thick with trees, and no bridge leads to it.','湖心岛林木茂密，没有桥可以上去。'],'祈福缤纷世界':['More than 200,000 people call the estate home, from over a hundred countries.','小区居民超过二十万人，来自一百多个国家和地区。']};
+// Place sources and map measurements are recorded in docs/place-facts.md.
+const FACT={
+ '祈福大道正门':['A service centre for Hong Kong and Macao residents opened on the estate in 2021.','2021年，祈福新邨内设立了为港澳居民服务的港澳（钟村）服务中心。'],
+ '市广路站':['One suggestion was “Clifford Estates Station”. The city named it after Shiguang Road.','有人提议叫“祈福新邨站”。最后，车站以所在的市广路命名。'],
+ '祈福英语实验学校':['Clifford International School shares this campus. Its 400-metre track has eight lanes.','国际部与双语部共用这片校园。这里的400米环形跑道有八条分道。'],
+ '祈福湖':['On this map the lake spans about 400 metres north to south, one lap of the school track.','在这张地图上，祈福湖南北长约400米，相当于祈福英语实验学校操场的一圈。'],
+ '祈福医院':['The hospital dates to 2001. Its address covers Nos. 1 and 3 Hongfu Road.','祈福医院创办于2001年，在鸿福路上有两个门牌号，1号和3号。'],
+ '祈福酒店':['This was one of the official hotels for the 2010 Guangzhou Asian Games.','这里是2010年广州亚运会的指定接待酒店之一。'],
+ '祈福缤纷世界':['The shopping centre’s Starry Sky Canal stretches over 200 metres.','祈福缤纷世界的星空运河有200多米长。'],
+ '大夫山森林公园':['In 2024, volunteers tested the water at Nanhu Reservoir in this park.','2024年，志愿者在公园里的南湖水库检测水质。']
+};
 const KIND={school:['A school on the real map.','真实地图上的学校。'],hospital:['A hospital on the real map.','真实地图上的医院。'],kindergarten:['A kindergarten on the real map.','真实地图上的幼儿园。'],marketplace:['A market on the real map.','真实地图上的市场。'],bus_station:['Buses start and end here.','公交在这里始发和到站。'],place:['A landmark on the real map.','真实地图上的地标。'],station:['A metro station on the real map.','真实地图上的地铁站。']};
 // building years as listed on fang.com
 const YEARS=[[/A区/,1993],[/B区/,1995],[/C区/,1996],[/E区/,1997],[/绿怡居/,1999],[/青怡居|康怡居|绿怡花园/,2002],[/湖景居/,2000],[/D区/,1996],[/活力花园$/,2006],[/海晴居/,2004],[/祈福名都/,2014],[/缤纷汇/,2018]],YR=n=>(YEARS.find(y=>y[0].test(n))||[])[1];
@@ -198,7 +209,14 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   performance.mark('F-scenes');
   let got0=new Set(),streets0=new Set();try{const s=JSON.parse(localStorage.getItem('ride-finds')||'{}');got0=new Set(s.g||[]);streets0=new Set(s.s||[])}catch{}
   for(const[id,x,z,R,en,zh]of SIGHTS)list.push({id:'v'+id,t:1,x,z,R,en,zh});
-  for(const p of W.D.pois){if(p[4]==='peak')continue;const n=nearRoad(p[2],p[3],rideable);if(!n&&!FACT[p[0]])continue;const f=FACT[p[0]]||KIND[p[4]]||KIND.place;list.push({id:'p'+p[0],t:1,x:p[2],z:p[3],R:p[0]==='祈福湖'?190:75,en:[p[1]||p[0],f[0]],zh:[p[0],f[1]]})}
+  // Keep discoveries independent of how many vertices a street has.
+  // 85 m includes the furthest original non-featured place (钟村第二小学).
+  for(const [name,en,x,z,kind] of W.D.pois) {
+    if(kind==='peak' || (!FACT[name] && !withinRoadDistance(W.roads,x,z,85)))continue;
+    const f=FACT[name]||KIND[kind]||KIND.place;
+    list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
+               en:[en||name,f[0]],zh:[name,f[1]]});
+  }
   for(const z of W.D.zones){const o=W.pts(z[3]);if(o.length<3)continue;let n=0;for(const b of W.D.buildings)if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
   performance.mark('F-places');
   // every named street, measured on the map

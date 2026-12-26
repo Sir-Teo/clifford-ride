@@ -1,0 +1,129 @@
+// Road-network regressions run directly against the same data and landing
+// selection as the game. No renderer, network access or external packages.
+import test from 'node:test';
+import {roadFollower} from '../follower.js';
+import {key,buildGraph,distances} from '../tools/route_graph.mjs';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {junctions} from '../data/junctions.js';
+import * as W from '../world.js';
+import {cruiseRoad,rideable,mapPlaces,roadIndex,withinRoadDistance} from '../navigation.js';
+
+const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
+W.setData(data);
+W.prepRoads();
+
+test('junctions preserve the existing shapes, order and endpoints',()=>{
+  for(const [i,[before,after]] of junctions){
+    assert.deepEqual(data.roads[i][5],before, 'Stale junction data for road '+i);
+    const path=W.roads[i].p;
+    assert.deepEqual(path,W.pts(after));
+    assert.deepEqual(after.slice(0,2),before.slice(0,2));
+    assert.deepEqual(after.slice(-2),before.slice(-2));
+    let j=0;
+    for(const [k,[x,z]] of path.entries()){
+      if(k)assert(W.roads[i].L[k]>W.roads[i].L[k-1]);
+      if(x===before[j]/10 && z===before[j+1]/10)j+=2;
+    }
+    assert.equal(j,before.length);
+  }
+  for(const name of ['绿怡南路','学院路']){
+    assert(W.roads.some(r=>r.n===name && r.p.some(([x,z])=>x===238.9 && z===89.1)));
+  }
+});
+
+test('all destination pairs have a directed path under stored one-way flags',()=>{
+  const {nearRoad,landing}=roadIndex(W.roads);
+  const stops=mapPlaces(data,W.roads).map(({en,x,z})=>{
+    const pose=landing(x,z);
+    assert(pose,en+' has no landing');
+    const snap=nearRoad(pose.x,pose.z,rideable);
+    assert(cruiseRoad(snap.r),en+' needs a Cruise road');
+    return {en,...snap};
+  });
+  assert.equal(stops.length,19);
+  const graph=buildGraph(W.roads.filter(cruiseRoad),stops,true);
+  for(const source of stops){
+    const dist=distances(graph,source.en);
+    for(const target of stops)assert(dist.has(target.en),source.en+' to '+target.en);
+    if(source.en==='Main gate')assert(dist.get('Clifford School')<1000);
+    if(source.en==='Clifford School')assert(Math.abs(dist.get('Clifford Lake')-709)<3);
+  }
+});
+
+test('measure disconnected parts without assuming that every road must join',()=>{
+  const roads=W.roads.filter(cruiseRoad);
+  const graph=buildGraph(roads,[],false);
+  const labels=new Map(),groups=new Map();
+  for(const r of roads){
+    const start=key(r.p[0]);
+    if(!labels.has(start)){
+      for(const node of distances(graph,start).keys())labels.set(node,start);
+    }
+    const group=labels.get(start);
+    groups.set(group,(groups.get(group)??0)+1);
+  }
+  const sizes=[...groups.values()];
+  console.log({roads:roads.length,groups:groups.size,isolated:sizes.filter(n=>n===1).length,
+               largest:Math.max(...sizes)});
+  assert(groups.size<=54);
+  assert(Math.max(...sizes)>=748);
+});
+
+test('real places retain existing finds and use distance to a rideable segment',()=>{
+  const original=data.roads.map((r,i)=>({...W.roads[i],p:W.pts(r[5])}));
+  const {nearRoad}=roadIndex(original);
+  const added=[];
+  for(const [name,,x,z,kind] of data.pois){
+    if(kind==='peak' || ['祈福大道正门','祈福湖','市广路站','祈福缤纷世界'].includes(name))continue;
+    const near=withinRoadDistance(W.roads,x,z,85);
+    if(nearRoad(x,z,rideable)) assert(near,'Lost '+name);
+    else if(near) added.push(name);
+  }
+  assert.equal(added.length,14);
+  assert(added.includes('祈福新村学校'));
+  assert(added.includes('祈福水上世界'));
+  assert.equal(withinRoadDistance([{c:5,p:[[0,0],[100,100]]}],0,100,70),false);
+});
+
+test('Cruise can enter each repaired loop in order, complete a lap and leave',()=>{
+  const advance=roadFollower(W.roads);
+  for(const [roadId,loopId] of [[403,113],[46,118],[458,455],[67,120]]){
+    const road=W.roads[roadId], loop=W.roads[loopId];
+    assert(loop.one);
+    const enter=loop.p.findIndex(p=>key(p)===key(road.p[0]));
+    const atStart=enter>=0, junction=atStart?enter:loop.p.findIndex(p=>key(p)===key(road.p.at(-1)));
+    assert(junction>0 && junction<loop.p.length-1);
+    const f={r:road,dir:atStart?-1:1,d:atStart ? .1 : road.len-.1};
+    const step=(by,choice)=>assert(advance(f,by,cruiseRoad,()=>choice,true));
+    step(.2,.99);
+    assert.equal(f.r.i,loopId);
+    assert.equal(f.dir,1);
+    assert.equal(f.d,loop.L[junction]);
+    step(loop.len-f.d+.01,.99);
+    assert.equal(f.r.i,loopId);
+    assert.equal(f.dir,1);
+    assert.equal(f.d,0);
+    // Skip earlier exits, then choose the restored junction.
+    step(loop.L[junction]-.05,.99);
+    step(.1,0);
+    assert.equal(f.r.i,roadId);
+    assert.equal(f.dir,atStart?1:-1);
+  }
+});
+
+test('southbound traffic can enter the gate circle, without a reverse turn up the one-way road',()=>{
+  const advance=roadFollower(W.roads), road=W.roads[327], ring=W.roads[120];
+  assert(road.one && ring.one);
+  const i=ring.p.findIndex(p=>key(p)===key(road.p.at(-1)));
+  assert(i>0);
+  const f={r:road,dir:1,d:road.len-.05};
+  assert(advance(f,.1,cruiseRoad,()=>0,true));
+  assert.equal(f.r,ring);
+  assert.equal(f.dir,1);
+  assert.equal(f.d,ring.L[i]);
+  f.d-=.05;
+  assert(advance(f,.1,cruiseRoad,()=>0,true));
+  assert.equal(f.r,ring);
+  assert.equal(f.dir,1);
+});

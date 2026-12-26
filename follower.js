@@ -1,0 +1,62 @@
+// The same forward simulation drives free Cruise, traffic and junction tests.
+import {at} from './world.js';
+
+const key=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);
+
+export function roadFollower(roads) {
+  const nodes=new Map();
+  for(const r of roads)r.p.forEach((p,i)=>{
+    const k=key(p);
+    if(!nodes.has(k))nodes.set(k,[]);
+    nodes.get(k).push([r,i]);
+  });
+
+  // Compare the incoming tangent to each legal outgoing travel direction.
+  function choices(entries,allowed,tx,tz,visit) {
+    for(const [road,i] of entries)for(const dir of [1,-1]){
+      if(!allowed(road) || (dir>0?i===road.p.length-1:i===0) || (road.one && dir<0))continue;
+      const [x,z]=road.p[i], [X,Z]=road.p[i+dir];
+      const alignment=((X-x)*tx+(Z-z)*tz)/(Math.hypot(X-x,Z-z)||1);
+      visit(road,i,dir,alignment);
+    }
+  }
+
+  function next(f,allowed,random,home){
+    const r=f.r, end=f.dir>0?r.p.length-1:0;
+    const [,,tx,tz]=at(r,f.dir>0?r.len:0);
+    let best=null;
+    choices(nodes.get(key(r.p[end])),allowed,tx*f.dir,tz*f.dir,(road,i,dir,alignment)=>{
+      if(road===r && i===end || alignment<-.75)return;
+      const weight=alignment+random()*1.3+(home && road.n ? .35 : 0);
+      if(!best || weight>best.weight)best={weight,road,i,dir};
+    });
+    if(best){
+      f.r=best.road;
+      f.d=best.road.L[best.i];
+      f.dir=best.dir;
+    }else if(r.one)return false;
+    else f.dir*=-1;
+    return true;
+  }
+
+  return function advance(f,by,allowed,random,home){
+    const r=f.r, d0=f.d, d1=d0+by*f.dir;
+    const loop=r.len<400 && key(r.p[0])===key(r.p.at(-1));
+    for(let i=1;i<r.p.length-1;i++){
+      const l=r.L[i];
+      if(f.dir>0?(l<=d0 || l>d1):(l>=d0 || l<d1))continue;
+      const entries=nodes.get(key(r.p[i]));
+      if(entries.length<2 || random()>(loop ? .5 : home ? .3 : .14))continue;
+      const [,,tx,tz]=at(r,l-f.dir*.1), turns=[];
+      choices(entries,allowed,tx*f.dir,tz*f.dir,(road,j,dir,alignment)=>{
+        if(road!==r && alignment>-.5)turns.push([road,road.L[j],dir]);
+      });
+      if(turns.length){
+        [f.r,f.d,f.dir]=turns[Math.floor(random()*turns.length)];
+        return true;
+      }
+    }
+    f.d=d1;
+    return (f.dir>0?f.d<r.len:f.d>0) || next(f,allowed,random,home);
+  };
+}

@@ -1,9 +1,24 @@
-// Detailed cars, scooters and people. Shapes come from openly licensed models (see README), packed as base64 inside json.
+// Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
-import {carLight} from './models.js';
+import {carLight,carLow,tintPaint} from './models.js';
+import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
-const tl=new T.TextureLoader(),pic=(f,srgb=true)=>{const t=tl.load('./models/'+f);if(srgb)t.colorSpace=T.SRGBColorSpace;t.flipY=false;t.anisotropy=4;return t};
-async function pack(f){const r=await fetch('./models/'+f+'.json');if(!r.ok)throw Error(f+' '+r.status);const j=await r.json(),s=atob(j.data),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return{h:j.head,b:b.buffer}}
+import {fetchAsset,loadImage} from './loading.js';
+
+async function pic(file,srgb=true) {
+  const texture=new T.Texture(await loadImage('./models/'+file));
+  if (srgb) texture.colorSpace=T.SRGBColorSpace;
+  texture.flipY=false;
+  texture.anisotropy=4;
+  texture.needsUpdate=true;
+  return texture;
+}
+async function pack(f) {
+  const j=await fetchAsset('./models/'+f+'.json',r=>r.json());
+  const s=atob(j.data),b=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);
+  return {h:j.head,b:b.buffer};
+}
 // one geometry for each level of detail; they share the same corners
 function geos({b},g){const q=new Uint16Array(b,g.p[0],g.p[1]),n8=new Int8Array(b,g.nn[0],g.nn[1]),p=new Float32Array(g.n*3),k=new Float32Array(g.n);for(let i=0;i<g.n;i++){k[i]=n8[i*4+3];for(let j=0;j<3;j++)p[i*3+j]=g.mn[j]+q[i*4+j]/65535*g.s[j]}
   const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(n8,4,true),uv:new T.BufferAttribute(new Uint16Array(b,g.u[0],g.u[1]),2,true),kind:new T.BufferAttribute(k,1)};
@@ -20,19 +35,66 @@ if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
 if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
      .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
   m.customProgramCacheKey=()=>'car'+!!moving;return m}
-export async function loadCars(){const a=await pack('cars'),b=await pack('scooter'),t=pic('cars.webp'),u=pic('scooter.webp');
-  const sc=new T.MeshStandardMaterial({map:u,roughness:.38,metalness:.1});
-  // this scooter was built facing backwards: turn it to face +z like everything else
-  const g=b.h.cars[0].geo,scoot=geos(b,g);for(const n of['position','normal']){const A=scoot[0].attributes[n];for(let i=0;i<A.count;i++){A.setX(i,-A.getX(i));A.setZ(i,-A.getZ(i))}}
-  return{cars:a.h.cars.map(c=>geos(a,c.geo)),still:carPaint(t,false),moving:carPaint(t,true),scoot,scootM:sc}}
+async function cars() {
+  try {
+    const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
+    const cars=data.h.cars.map(c=>geos(data,c.geo));
+    if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
+    return {cars,still:carPaint(map,false),moving:carPaint(map,true)};
+  } catch (error) {
+    console.warn('Using the built-in cars',error);
+    const {g,m}=carLow();
+    const moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.25}),true);
+    return {cars:Array.from({length:8},()=>[g,g]),still:m,moving};
+  }
+}
+async function scooter() {
+  try {
+    const [data,map]=await Promise.all([pack('scooter'),pic('scooter.webp')]);
+    const scoot=geos(data,data.h.cars[0].geo);
+    if (scoot.length<2) throw new Error('Incomplete scooter pack');
+    // The two LODs share their vertices. Turn the model to face +z.
+    for (const name of ['position','normal']) {
+      const attr=scoot[0].attributes[name];
+      for (let i=0;i<attr.count;i++) {
+        attr.setX(i,-attr.getX(i));
+        attr.setZ(i,-attr.getZ(i));
+      }
+    }
+    return {scoot,scootM:new T.MeshStandardMaterial({map,roughness:.38,metalness:.1})};
+  } catch (error) {
+    console.warn('Using the built-in scooters',error);
+    const g=scooterModel();
+    return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
+  }
+}
+export async function loadCars() {
+  const [fleet,bikes]=await Promise.all([cars(),scooter()]);
+  return {...fleet,...bikes};
+}
 // ---------- people: bone matrices for every frame sit in a small picture that the graphics card reads
 const HEAD=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones;vec4 R0,R1,R2;
 void bone(){R0=R1=R2=vec4(0.);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;for(int f=0;f<2;f++){float k=w*(f==0?1.-iF.z:iF.z);int y=int((f==0?iF.x:iF.y)+.5);R0+=k*texelFetch(bones,ivec2(b,y),0);R1+=k*texelFetch(bones,ivec2(b+1,y),0);R2+=k*texelFetch(bones,ivec2(b+2,y),0);}}}
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
-export async function loadPeople(S,few,cap=24){const a=await pack('people'),h=a.h,who=few?h.who.filter((_,i)=>[0,2,5,7,9,12].includes(i)):h.who;
-  return{clips:h.clips,dur:h.dur,who:who.map(w=>{const j=new T.BufferAttribute(new Uint8Array(a.b,...w.j),4),ww=new T.BufferAttribute(new Uint8Array(a.b,...w.w),4,true),tx=new T.DataTexture(new Uint16Array(a.b,...w.anim),h.bones*3,h.frames,T.RGBAFormat,T.HalfFloatType);tx.needsUpdate=true;
-    const m=new T.MeshStandardMaterial({map:pic(w.name+'.webp'),normalMap:pic(w.name+'_n.jpg',false),roughness:.8,envMapIntensity:.8,side:T.DoubleSide,alphaTest:.42}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
+export async function loadPeople(S,few,cap=24) {
+  const readPart=name=>fetchAsset('./models/people-'+name+'.bin',r=>r.arrayBuffer());
+  const [h,base,extra]=await Promise.all([
+    fetchAsset('./models/people-index.json',r=>r.json()),
+    readPart('base'),
+    few?null:readPart('extra').catch(error=>{console.warn('Using six avatars',error);return null})
+  ]);
+  if (base.byteLength!==h.sizes[0]) throw new Error('Incomplete avatar pack');
+  const parts=[base,extra?.byteLength===h.sizes[1]?extra:null];
+  // Leave the procedural crowd in place until both the geometry and its textures are usable.
+  const who=await Promise.all(h.who.filter(w=>parts[w.part]).map(async w=>{
+    const [map,normalMap]=await Promise.all([pic(w.name+'.webp'),pic(w.name+'_n.jpg',false)]);
+    return {w,map,normalMap};
+  }));
+  return {clips:h.clips,dur:h.dur,who:who.map(({w,map,normalMap})=>{
+    const a={b:parts[w.part]};
+    const j=new T.BufferAttribute(new Uint8Array(a.b,...w.j),4),ww=new T.BufferAttribute(new Uint8Array(a.b,...w.w),4,true),tx=new T.DataTexture(new Uint16Array(a.b,...w.anim),h.bones*3,h.frames,T.RGBAFormat,T.HalfFloatType);tx.needsUpdate=true;
+    const m=new T.MeshStandardMaterial({map,normalMap,roughness:.8,envMapIntensity:.8,side:T.DoubleSide,alphaTest:.42}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
     m.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','bone();vec3 objectNormal=vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal));').replace('#include <begin_vertex>','vec3 transformed=bp(position);')};m.customProgramCacheKey=()=>'folk';
     d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
     const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.count=0;S.add(e);return{m:e,iF}});

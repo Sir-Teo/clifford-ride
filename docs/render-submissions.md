@@ -1,0 +1,74 @@
+# Static geometry at street level
+
+The renderer submitted **40.38% fewer triangles** across nine touch-sized street views and **23.49% fewer** across the nine desktop views. Three.js reported the same number of draw calls in all 20 comparisons, including the two map views. These measurements isolate the static mesh change against `b260c4f`, before other work from the same development pass.
+
+## Why this works
+
+Buildings and roads share 500 m cells grouped by material. A cell’s bounding sphere can intersect a narrow street view even when almost all its triangles are outside the camera. The directional light’s close shadow camera covers a smaller region still. On Clifford Avenue, the static batches accounted for about 8 million of 10.48 million submitted triangles in the touch view.
+
+[The range selector](../static-range.js) uses a tighter box on static batches of at least 1,000 triangles. For opaque batches of at least 15,000 triangles it also groups triangle indices in a 16 × 16 grid in Morton order. Every triangle keeps its orientation and original vertices. All three corners contribute to the bounds, including geometry that spans cells. Transparent geometry keeps its original order.
+
+Before each camera or shadow draw the selector projects the camera planes into mesh space. It skips invisible runs at both ends of the index buffer and leaves invisible runs between visible ones in place. Each material still uses a single draw per mesh. The shadow pass uses the light’s camera, so a building behind the rider can still cast a visible shadow. Texture resolution, detail distances, scene geometry and shadow resolution stay the same.
+
+There are costs. Clustering processes the index buffer at build time and needs temporary space for one copied index array and a byte per triangle. A mesh retains up to 256 box records after upload. Each view checks its own bounds. Three.js can report a zero-length draw for a rejected mesh. A change in opaque ordering can affect the appearance of exactly coplanar surfaces. Avoid this approach on vertex-deformed geometry without conservative displacement bounds.
+
+## Measurement
+
+| Nine street views combined | Before | With range selection | Reduction |
+| --- | ---: | ---: | ---: |
+| Touch triangles | 71,905,874 | 42,872,635 | 40.38% |
+| Touch shadow triangles | 23,144,814 | 9,904,903 | 57.20% |
+| Desktop triangles | 107,021,583 | 81,882,488 | 23.49% |
+| Desktop shadow triangles | 30,069,925 | 16,711,960 | 44.42% |
+
+Each row below compares one frame. Totals already include shadow triangles. The aerial frame reuses the cached shadow map. The touch viewport measured 390 × 844, the desktop viewport 1200 × 720 and both used pixel ratio 1.
+
+| Viewport | Place | Calls each | Total before | Total after | Shadow before | Shadow after |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Touch | Map | 767 | 10,023,645 | 9,166,072 | 0 | 0 |
+| Touch | Clifford Avenue | 790 | 10,482,228 | 6,175,684 | 3,531,633 | 1,597,687 |
+| Touch | Main gate | 574 | 5,308,582 | 2,663,850 | 2,317,519 | 935,363 |
+| Touch | Clifford School | 714 | 8,275,896 | 4,466,121 | 3,609,466 | 1,160,603 |
+| Touch | Clifford Lake | 573 | 6,460,796 | 2,783,686 | 3,362,823 | 1,135,550 |
+| Touch | Clifford Hospital | 770 | 7,260,261 | 4,022,186 | 2,124,187 | 862,477 |
+| Touch | Mall and towers | 774 | 8,934,455 | 5,212,782 | 2,635,697 | 964,772 |
+| Touch | Metro, Line 22 | 1,030 | 9,295,221 | 7,235,013 | 1,069,028 | 662,754 |
+| Touch | Zone A villas | 996 | 12,423,313 | 7,705,436 | 2,889,454 | 1,475,072 |
+| Touch | Lakeside towers | 506 | 3,465,122 | 2,607,877 | 1,605,007 | 1,110,625 |
+| Desktop | Map | 1,417 | 14,634,681 | 14,522,581 | 0 | 0 |
+| Desktop | Clifford Avenue | 1,265 | 16,840,713 | 12,274,672 | 4,547,751 | 2,599,385 |
+| Desktop | Main gate | 729 | 7,877,896 | 5,322,649 | 3,132,309 | 1,741,837 |
+| Desktop | Clifford School | 1,002 | 11,366,427 | 8,002,998 | 4,371,792 | 1,899,641 |
+| Desktop | Clifford Lake | 725 | 9,074,608 | 5,144,980 | 4,112,877 | 1,870,214 |
+| Desktop | Clifford Hospital | 1,105 | 11,959,967 | 8,791,221 | 2,766,741 | 1,505,251 |
+| Desktop | Mall and towers | 1,147 | 12,654,023 | 9,786,146 | 3,273,157 | 1,569,022 |
+| Desktop | Metro, Line 22 | 1,554 | 14,144,731 | 12,587,017 | 1,613,447 | 1,204,127 |
+| Desktop | Zone A villas | 1,523 | 17,395,807 | 14,998,168 | 3,750,107 | 2,315,561 |
+| Desktop | Lakeside towers | 584 | 5,707,411 | 4,974,637 | 2,501,744 | 2,006,922 |
+
+## Reproduce the comparison
+
+Run the game with the [local server and browser setup](city-methods.md#running-the-checks). Run these commands in the project directory.
+
+```sh
+node --test tests/static-range.test.mjs
+node tests/static-range.cjs
+node tests/render-submissions.cjs > submissions.json
+```
+
+To compare another build, serve it separately and point `RIDE_URL` at its local origin when running the same [profiling script](../tests/render-submissions.cjs). Keep the browser version, camera positions, assets and map revision fixed. Changing any of them may affect the counters.
+
+The profiling script uses Chromium, a seeded random generator and explicit 50 ms steps. It suppresses low-level GPU draws while Three.js performs its normal visibility and draw selection. The tests cover index integrity, changing camera headings, independent shadow selection and transparent ordering. The measurements do not establish a frame rate, startup time, battery benefit or visual equivalence on a physical phone.
+
+The separate [WebGL test](../tests/static-range.cjs) renders 1,600 packed boxes with directional shadows in Chromium using SwiftShader. All six 150 × 200 pixel buffers matched the unmodified mesh byte for byte. This synthetic scene checks the real draw path and does not prove whole-city pixel equivalence.
+
+## Combined build
+
+The final game at `2cc4605` matched the horizontal camera locations of all 20 samples. The combined results include changed station geometry, parking, scenery and terrain edges. Use the isolated measurements above when attributing the savings to range selection.
+
+| Nine street views combined | Submitted triangles | Included shadow triangles | Calls | Triangle reduction vs. `b260c4f` |
+| --- | ---: | ---: | ---: | ---: |
+| Touch | 42,738,976 | 9,831,038 | 6,709 | 40.56% |
+| Desktop | 81,626,309 | 16,584,260 | 9,611 | 23.73% |
+
+The combined aerial samples submitted 9,179,323 triangles in 766 calls on touch and 14,485,383 in 1,417 calls on desktop. These counters describe submitted work. The comparison does not measure actual phone FPS.

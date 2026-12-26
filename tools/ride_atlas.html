@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clifford Ride · Route atlas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ed;color:#113c34;font:16px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1210px;margin:auto;padding:30px 36px}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{border-bottom:1px solid #b3c9bc;padding-bottom:19px}
+.brand{font-weight:750;font-size:20px;letter-spacing:-.5px}
+.brand b{display:inline-block;padding:3px 7px;color:white;background:#bd4322;border-radius:9px;margin-right:11px;transform:rotate(-5deg)}
+button,select,input{font:inherit;cursor:pointer}
+button,select{color:inherit;border:1px solid #b3c9bc;background:transparent;border-radius:9px;padding:10px 15px;font-weight:600}
+button:hover,select:hover,button.chosen{background:#d7eadf}
+:focus-visible{outline:3px solid #d7552a;outline-offset:3px}
+h1{font-size:clamp(28px,3vw,42px);line-height:1.12;letter-spacing:-1.4px;margin:0 0 8px}
+h2{font-size:18px;margin:18px 0 9px;letter-spacing:-.3px}
+p,small,footer{font-size:14px;color:#4d6c60;margin:0}
+.layout{margin:24px 0;display:grid;grid-template-columns:minmax(300px,32%) minmax(0,1fr);gap:32px;align-items:start}
+.fields{position:relative;margin:18px 0 8px}
+.fields label{display:block;font-weight:600;font-size:13px}
+.fields label+label{margin-top:12px}
+select{width:100%;display:block;background:#fffefa;font-size:16px;padding:12px 14px;margin:5px 0 0}
+#swap{position:absolute;right:31px;top:50%;transform:translateY(-22%);background:#194c40;color:white;border:none;padding:5px 12px;font-size:22px;border-radius:50%;height:44px;width:44px}
+#swap:hover{background:#28705a}
+nav{gap:6px;margin-top:17px;flex-wrap:wrap;justify-content:start}
+nav button{font-size:13px;flex:auto;padding:9px 8px}
+#stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;border-block:1px solid #c8d6c7;margin:20px 0 12px;padding:13px 0}
+#stats strong{font-size:clamp(19px,1.9vw,25px);white-space:nowrap;line-height:1.4;font-variant-numeric:tabular-nums}
+#stats small{display:block}
+.figure{padding:8px;background:#123c33;color:#fffefa;border-radius:21px;overflow:hidden}
+.map{position:relative}
+#map{width:100%;height:clamp(350px,51vh,620px);border-radius:15px;display:block}
+#dot{pointer-events:none;position:absolute;width:18px;height:18px;border-radius:50%;background:#0e3c34;border:3px solid white;transform:translate(-50%,-50%);box-shadow:0 2px 8px #24392c88}
+#profile{height:93px;position:relative}
+#profile canvas,#seek{width:100%;position:absolute;inset:0;height:100%;display:block;margin:0}
+#seek{opacity:0;cursor:ew-resize;touch-action:pan-y}
+#profile:focus-within{outline:2px solid #ffac77}
+.chart{padding:16px 17px 10px}
+.chart small{color:#c1ddce;display:block;margin-top:5px}
+#readout{color:#ffcd9a;font-variant-numeric:tabular-nums;font-size:15px}
+#steps{max-height:232px;overflow:auto;margin:0;padding:0;list-style:none}
+#steps button{display:grid;grid-template-columns:78px 1fr auto;text-align:left;align-items:center;width:100%;font-size:14px;border:0;border-radius:6px;padding:9px 7px}
+#steps button:focus-visible{outline-offset:-3px}
+#steps span{color:#426c5c;font-weight:500;font-variant-numeric:tabular-nums}
+#steps b{color:#b84823;font-weight:700}
+footer{border-top:1px solid #b3c9bc;padding-top:16px;align-items:start}
+footer p{max-width:52ch}
+a{color:inherit}
+@media(max-width:850px){
+main{padding:18px}
+.layout{display:flex;flex-direction:column;gap:15px;margin:18px 0}
+.places{display:contents}
+.summary,.figure,.directions{width:100%}
+.directions{order:3}
+#steps{max-height:none}
+h2{margin:0 0 5px}
+#map{height:clamp(255px,40vh,420px)}
+#stats{margin:14px 0 0;padding:8px 0}
+#profile{height:70px}
+.chart{padding:10px}
+footer{flex-direction:column}
+.brand{font-size:17px}
+header{padding-bottom:12px}
+}
+</style>
+<main>
+<header><div class="brand"><b>福</b>Clifford Ride</div><button id="lang" lang="zh">中文</button></header>
+<div class="layout">
+ <div class="places">
+  <div class="summary">
+   <h1 id="title"></h1><p id="count"></p>
+   <div class="fields">
+    <label><span id="a"></span><select id="start"></select></label>
+    <label><span id="b"></span><select id="finish"></select></label>
+    <button id="swap">⇅</button>
+   </div>
+   <nav><button id="short"></button><button id="long"></button><button id="up"></button></nav>
+   <div id="stats" role="status">
+    <div><small id="length"></small><strong id="total"></strong></div>
+    <div><small id="gain"></small><strong id="rise"></strong></div>
+    <div><small id="loss"></small><strong id="drop"></strong></div>
+   </div>
+  </div>
+  <div class="directions"><h2 id="turns"></h2><ol id="steps"></ol></div>
+ </div>
+ <section class="figure">
+  <div class="map"><canvas id="map" role="img"></canvas><span id="dot" hidden></span></div>
+  <div class="chart">
+   <div class="row"><label for="seek" id="alt"></label><span id="readout"></span></div>
+   <div id="profile"><canvas id="plot" aria-hidden="true"></canvas><input type="range" id="seek" min="0" step="1" value="0"></div>
+   <small id="tip"></small>
+  </div>
+ </section>
+</div>
+<footer><p id="caution"></p><p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a><br>Mapzen Terrain Tiles · SRTM</p></footer>
+</main>
+<script type="module">
+/* PAINTERS */
+const world=/* DATA */null;
+const {routes,places}=world;
+world.pts=r=>{const p=[];for(let i=0;i<r.length;i+=2)p.push([r[i]/10,r[i+1]/10]);return p};
+world.D.buildings=world.D.buildings.map(r=>({4:r}));
+const $=id=>document.getElementById(id);
+const choices=[
+  ['short','Shortest','最短路线',(a,b)=>a.length<b.length],
+  ['long','Longest','最长路线',(a,b)=>a.length>b.length],
+  ['up','Most climbing','上升最多',(a,b)=>a.up>b.up]
+];
+const labels={
+  en:{title:'Route atlas',count:'19 places · 342 rides through Clifford Estates',a:'A · Start',b:'B · Destination',
+    length:'Distance',gain:'Climb',loss:'Descent',alt:'Elevation',tip:'Drag the profile or select a direction to locate it on the map.',
+    caution:'In-game streets and terrain. Stops use nearby rideable roads. Distances and elevations are estimates for play only.',
+    lang:'中文',turns:'Directions',swap:'Swap endpoints',left:'Left',right:'Right'},
+  zh:{title:'骑行路线图集',count:'祈福新邨 · 19 个地点 · 342 条路线',a:'A · 起点',b:'B · 终点',
+    length:'距离',gain:'累计上升',loss:'累计下降',alt:'海拔',tip:'拖动海拔图或选择转向提示，在地图上查看相应位置。',
+    caution:'路线和地形来自游戏，停靠点位于附近可骑行的道路上。距离和海拔为估算值，仅供游戏参考。',
+    lang:'English',turns:'路线指引',swap:'交换起点和终点',left:'左转',right:'右转'}
+};
+let lang='en',trip=routes.find(t=>t.i===3 && t.j===4),project,stops;
+const t=()=>labels[lang];
+const name=i=>places[i][lang];
+const metres=n=>Math.round(n)+(lang==='zh'?' 米':' m');
+const dist=n=>n<1000?metres(n):(n/1000).toFixed(2)+(lang==='zh'?' 公里':' km');
+const seek=$('seek');
+function inspect(){
+  if(!project)return;
+  const d=+seek.value,course=trip.course;
+  let i=0,u=d;
+  for(;i<course.length-2;i++){
+    const delta=Math.hypot(course[i+1][0]-course[i][0],course[i+1][1]-course[i][1]);
+    if(delta>u)break;
+    u-=delta;
+  }
+  const [x,y]=course[i],dx=course[i+1][0]-x,dy=course[i+1][1]-y;
+  const f=Math.min(1,u/(Math.hypot(dx,dy)||1));
+  const [left,top]=project([x+dx*f,y+dy*f]),dot=$('dot');
+  dot.hidden=d===0||d===+seek.max;
+  dot.style.left=left+'%';dot.style.top=top+'%';
+  const idx=(trip.samples.length-1)*d/seek.max;
+  const j=Math.floor(idx),a=trip.samples[j],b=trip.samples[j+1]??a;
+  $('readout').textContent=dist(d)+' · '+metres(a+(b-a)*(idx-j));
+  seek.setAttribute('aria-valuetext',$('readout').textContent);
+  paintProfile($('plot'),trip,idx);
+  let active=0;
+  while(active+1<stops.length && d>=Math.round(stops[active+1][0]))active++;
+  [...$('steps').children].forEach((li,k)=>li.firstChild.classList.toggle('chosen',k===active));
+}
+function draw(){
+  project=paintMap($('map'),world,trip);
+  inspect();
+}
+function show(r){
+  trip=r;
+  const {i,j,turns}=trip;
+  $('start').value=i;$('finish').value=j;
+  for(const o of $('finish').options)o.disabled=+o.value===i;
+  $('total').textContent=dist(trip.length);
+  $('rise').textContent=metres(trip.up);
+  $('drop').textContent=metres(trip.down);
+  $('map').setAttribute('aria-label',name(i)+' → '+name(j));
+  seek.max=Math.round(trip.length);seek.value=0;
+  stops=[[0,name(i),'A'],...turns.map(([d,theta,s])=>[d,(theta>0?t().right:t().left)+(s?' · '+s:''),Math.round(Math.abs(theta))+'°']),[trip.length,name(j),'B']];
+  $('steps').replaceChildren();
+  for(const [d,label,mark] of stops){
+    const li=document.createElement('li'),button=document.createElement('button');
+    const where=document.createElement('span'),sign=document.createElement('b');
+    where.textContent=metres(d);sign.textContent=mark;
+    button.append(where,label,sign);
+    button.onclick=()=>{seek.value=Math.round(d);inspect()};
+    li.append(button);$('steps').append(li);
+  }
+  draw();
+}
+function localize(){
+  document.documentElement.lang=lang;
+  $('lang').lang=lang==='zh'?'en':'zh';
+  for(const [id,s] of Object.entries(t()))if(id!=='swap' && $(id))$(id).textContent=s;
+  $('swap').setAttribute('aria-label',t().swap);
+  for(const s of [$('start'),$('finish')])s.replaceChildren(...places.map((p,i)=>new Option(name(i),i)));
+  for(const [id,en,zh,compare] of choices){
+    $(id).textContent=lang==='en'?en:zh;
+    $(id).onclick=()=>show(routes.reduce((a,b)=>compare(a,b)?a:b));
+  }
+  show(trip);
+}
+const go=(i,j)=>show(routes.find(r=>r.i===i && r.j===j));
+$('swap').onclick=()=>go(trip.j,trip.i);
+$('start').onchange=e=>go(+e.target.value,+e.target.value===trip.j?trip.i:trip.j);
+$('finish').onchange=e=>go(trip.i,+e.target.value);
+$('lang').onclick=()=>{lang=lang==='en'?'zh':'en';localize()};
+seek.oninput=inspect;
+localize();
+new ResizeObserver(draw).observe($('map'));
+</script>
+</html>

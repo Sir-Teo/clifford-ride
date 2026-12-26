@@ -67,8 +67,9 @@ function gardens(){
   {const y=pond([[-206,497],[-198,498.5],[-190,497],[-181,497],[-180,503],[-187,508],[-192,513],[-199,511],[-204,504]],{c:'#ddc6ae'});for(let i=0;i<9;i++)blob(-196+i*1.1,y+.2,497.4+Math.sin(i*2)*.35,[.8,.5+.2*(i%3),.6],[.62,.47,.34],i);for(let i=0;i<4;i++){const x=-207.5,z=500+i*2.3,g=ground(x,z);box('white',x,g+.35,z,1.3,.07,.55,WH);box('white',x-.6,g+.4,z,.07,.6,.55,WH,0,0,.3)}}
   picket([[-211.5,491.5],[-174.5,491.5],[-174.5,517.5],[-211.5,517.5],[-211.5,491.5]]);
   // 蝶舞轩: two small basins, butterflies on globes and a stone screen
-  for(const[a,b,s]of[[-324.6,-319.2,-1],[-306.8,-301.4,1]]){pond([[a,384],[b,384],[b,400],[a,400]],{sharp:1,c:'#d8c6a4'});const e=s<0?b+.9:a-.9;for(let i=0;i<3;i++)butterfly(e,386.5+i*5.4,s*.35,[[.93,.72,.3],[.35,.62,.8],[.9,.55,.6]][(i+(s>0))%3]);
-    const x=(a+b)/2,y=ground(x,402);for(const k of[-2.4,0,2.4]){box('plain',x+k,y-.4,402,.6,4,.6,'#d9c8a6')}box('plain',x,y+3.5,402,6,.45,.9,'#e2d3b4');for(const k of[-1.2,1.2]){box('metal',x+k,y+.2,402,1.7,3.2,.06,'#6d6353');for(let j=0;j<4;j++)put('metal',new T.TorusGeometry(.22+.16*j,.025,5,20),at(x+k,y+2,402.05),'#b8a06a')}solid(x,402,6,.9);
+  for(const[a,b,s]of[[-324.6,-319.2,-1],[-306.8,-301.4,1]]){pond([[a,384],[b,384],[b,397.5],[a,397.5]],{sharp:1,c:'#d8c6a4'});const e=s<0?b+.9:a-.9;for(let i=0;i<3;i++)butterfly(e,386.5+i*5.4,s*.35,[[.93,.72,.3],[.35,.62,.8],[.9,.55,.6]][(i+(s>0))%3]);
+    // Keep both stone screens and their collision faces north of 蝶舞七街.
+    const x=(a+b)/2,z=398.5,y=ground(x,z);for(const k of[-2.4,0,2.4]){box('plain',x+k,y-.4,z,.6,4,.6,'#d9c8a6')}box('plain',x,y+3.5,z,6,.45,.9,'#e2d3b4');for(const k of[-1.2,1.2]){box('metal',x+k,y+.2,z,1.7,3.2,.06,'#6d6353');for(let j=0;j<4;j++)put('metal',new T.TorusGeometry(.22+.16*j,.025,5,20),at(x+k,y+2,z+.05),'#b8a06a')}solid(x,z,6,.9);
     const w=y+.1;cyl('white',x,w-.2,392,.28,1,WH,12);cyl('white',x,w+.8,392,.3,.45,WH,20,1.05)}}
 // round fountain: rim, water, stacked bowls and spray
 let spray;function fountain(x,z,R,tiers=3){const y=ground(x,z)+.1;put('plain',new T.TorusGeometry(R,.32,8,40).rotateX(PI/2),at(x,y+.38,z),'#ddd6c8');put('plain',new T.CylinderGeometry(R,R,.7,40,1,true),at(x,y+.1,z),'#cfc7b7');const g=new T.CircleGeometry(R-.1,40).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*R/4,u.getY(i)*R/4);water(g,x,y+.32,z);for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI;walls.push([x+Math.cos(a)*R,z+Math.sin(a)*R,x+Math.cos(b)*R,z+Math.sin(b)*R])}
@@ -103,14 +104,37 @@ function courts(x0,z0,x1,z1,blue,kind){const w=x1-x0,d=z1-z0,base=blue?'#2f5f92'
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+w*(i+.5)/nx,a=z0+d*j/nz+1,b=z0+d*(j+1)/nz-1;if(tennis){const z=(a+b)/2,y=ground(x,z);box('metal',x,y,z,w/nx-3,.95,.05,'#e6e6e0');walls.push([x-w/nx/2+1.5,z,x+w/nx/2-1.5,z])}else if(w/nx>9){hoop(x,a,0);hoop(x,b,PI)}}}
 // ---------- schools
 function colonnade(P,y=3.4,w=2.8){for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/4)),ya=ground(...a),yb=ground(...b);beam('white',V(a[0],ya+y+.15,a[1]),V(b[0],yb+y+.15,b[1]),w,.3,WH);beam('white',V(a[0],ya+y+.36,a[1]),V(b[0],yb+y+.36,b[1]),w+.5,.12,[.88,.88,.86]);const nx=-(b[1]-a[1])/L*(w/2-.3),nz=(b[0]-a[0])/L*(w/2-.3);for(let i=0;i<=n;i++)for(const s of[-1,1]){const x=a[0]+(b[0]-a[0])*i/n+nx*s,z=a[1]+(b[1]-a[1])*i/n+nz*s,g=ground(x,z);cyl('white',x,g-.2,z,.17,y+.25+(ya+(yb-ya)*i/n-g),WH,10);if(i<n)walls.push([x-.12,z,x+.12,z])}}}
+// Estimated gatehouse positions. The two arms of the service loop are
+// asymmetric about the school gate. Keep the booths outside both lanes.
+export const schoolGatehouses={x:252.5,north:-187,south:-122,width:4.4,depth:5};
+// Move conflicting plants toward the fence ends. Keep their order and
+// count, so the seeded colours, traffic and street scenes remain stable.
+export function clearSchoolRoofs(items){
+  const {x,north,south}=schoolGatehouses;
+  for(const t of items){
+    if(t.k>2 || Math.abs(t.x-x)>3)continue;
+    if(Math.abs(t.z-north)<=3.3)t.z-=7;
+    else if(Math.abs(t.z-south)<=3.3)t.z+=7;
+  }
+}
+
 function cliffordSchool(){const x=251.5,z0=-157,y=ground(x,z0);
   // gate: a wide open pediment on paired columns
   for(const o of[-18,-10.8,-3.8,3.8,10.8,18])for(const p of[-.55,.55]){cyl('white',x,y-.3,z0+o+p,.3,4.1,WH,16);box('white',x,y-.3,z0+o+p,.8,.75,.8,WH);box('white',x,y+3.6,z0+o+p,.75,.2,.75,WH);solid(x,z0+o+p,.8,.8)}
   box('white',x,y+3.8,z0,2.2,1.25,40,WH);box('white',x,y+5.05,z0,2.8,.22,41,WH);for(const s of[-1,1]){beam('white',V(x,y+5.3,z0+s*20.4),V(x,y+9.4,z0),1.9,.75,WH);beam('white',V(x,y+5.75,z0+s*20.8),V(x,y+9.85,z0-s*.2),2.6,.2,[.88,.88,.86])}for(const o of[-6.5,0,6.5])box('white',x,y+5.2,z0+o,.6,3.9-Math.abs(o)*.2,.6,WH);
   for(const s of[-1,1]){const ry=s*PI/2,X=x+s*1.13;sign('祈福英语实验学校',X,y+4.42,z0-s*8.2,ry,11.5,1.05,{fg:'#23282a',glow:.4});sign('CLIFFORD SCHOOL',X,y+4.42,z0+s*8.2,ry,11,1,{fg:'#23282a',serif:true,glow:.4});sign('',X+s*.02,y+4.45,z0,ry,1.9,1.9,{draw:(g,w)=>{const c=w/2;g.fillStyle='#1d3f8f';for(let i=0;i<12;i++){g.beginPath();g.arc(c+Math.cos(i*PI/6)*c*.72,c+Math.sin(i*PI/6)*c*.72,c*.22,0,7);g.fill()}g.beginPath();g.arc(c,c,c*.76,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c,c,c*.55,0,7);g.fill();g.fillStyle='#1d3f8f';g.font=`700 ${w*.42}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('C',c,c*1.04)}})}
   fence([[x,z0-18],[x,z0-11]]);fence([[x,z0+11],[x,z0+18]]);for(const o of[-5.6,5.6]){ball('plain',x-3.2,ground(x-3.2,z0+o)+1,z0+o,1.05,'#2c4a1c')}
-  for(const s of[-1,1]){const z=z0+s*24.5,g=ground(x+1,z);box('white',x+1,g-.3,z,4.4,3.6,5,WH);box('glass',x+1,g+1,z,4.46,1.4,3.4,[.8,.95,1]);box('white',x+1,g+3.3,z,6,.28,6.6,WH);solid(x+1,z,4.4,5)}
-  fence([[250.5,-402],[250.5,-187]]);fence([[250.5,-127],[250.5,68]]);fence([[250.5,-592],[250.5,-402]],2.4);fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  const {x:boothX,north,south,width,depth}=schoolGatehouses;
+  for(const z of [north,south]){
+    const g=ground(boothX,z);
+    box('white',boothX,g-.3,z,width,3.6,depth,WH);
+    box('glass',boothX,g+1,z,4.46,1.4,3.4,[.8,.95,1]);
+    box('white',boothX,g+3.3,z,6,.28,6.6,WH);
+    solid(boothX,z,width,depth);
+  }
+  fence([[250.5,-402],[250.5,north-depth/2]]);
+  fence([[250.5,south+depth/2],[250.5,68]]);
+  fence([[250.5,-592],[250.5,-402]],2.4);fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
   const arc=(a0,a1,R=24.6)=>Array.from({length:9},(_,i)=>{const a=a0+(a1-a0)*i/8;return[307+Math.cos(a)*R,-154+Math.sin(a)*R]});colonnade(arc(-2.5,-.62));colonnade(arc(.62,2.5));fountain(307,-154,2.8,2);
@@ -182,13 +206,81 @@ function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
 function footbridge(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,y=Math.max(ground(x0,z0),ground(x1,z1),ground((x0+x1)/2,(z0+z1)/2))+5.4,ry=Math.atan2(ux,uz),a=V(x0,y,z0),b=V(x1,y,z1);beam('plain',a,b,3.4,.7,'#d9d6cc');for(const s of[-1,1]){const o=V(-uz*1.6*s,0,ux*1.6*s);for(const h of[.5,.85,1.25])beam('metal',a.clone().add(o).add(V(0,h+.2,0)),b.clone().add(o).add(V(0,h+.2,0)),.06,.06,'#c4cacb');for(let d=0;d<=L;d+=2.4)cyl('metal',x0+ux*d+o.x,y+.3,z0+uz*d+o.z,.04,1.2,'#c4cacb',5);for(let d=0;d<=L;d+=6)cyl('metal',x0+ux*d+o.x,y+.3,z0+uz*d+o.z,.06,3,'#c4cacb',6)}beam('metal',a.clone().add(V(0,3.4,0)),b.clone().add(V(0,3.4,0)),4.2,.12,'#5f8f86');
   for(let d=3;d<=L-3+.1;d+=(L-6)/Math.max(1,Math.round((L-6)/17))){const x=x0+ux*d,z=z0+uz*d;if(roadGap(x,z)<.9)continue;const g=ground(x,z);cyl('plain',x,g-.4,z,.55,y-g+.2,'#cfcbc0',14);solid(x,z,1,1)}
   for(const[x,z,s]of[[x0,z0,1],[x1,z1,-1]]){let k=[-uz,ux];if(roadGap(x+k[0]*9,z+k[1]*9)<1.5)k=[uz,-ux];const e=V(x+k[0]*11.5,ground(x+k[0]*11.5,z+k[1]*11.5)-.2,z+k[1]*11.5);if(roadGap(e.x,e.z)<1)continue;for(let i=0;i<18;i++){const t=(i+.5)/18;box('plain',x+(e.x-x)*t,y+.3+(e.y-y)*t-.35,z+(e.z-z)*t,2.4,.35,.75,'#cfcbc0',Math.atan2(k[0],k[1]))}walls.push([x,z,e.x,e.z])}}
-// ---------- metro exits
-function metro(){for(const[n,x,z,ry]of[['A',1013,-972,0],['B',781,-978,0],['C',974,-937,PI]]){const y=Math.max(ground(x-5,z-3),ground(x+5,z+3),ground(x,z)),c=Math.cos(ry),s=Math.sin(ry),P=(u,v)=>[x+u*c+v*s,z-u*s+v*c],B=(m,u,h,v,w,t,d,k,rx=0)=>{const p=P(u,v);box(m,p[0],y+h,p[1],w,t,d,k,ry,rx)},red='#c21f2f',pl='#7a1f5c';
-    B('pave',0,-.9,0,8.4,1.2,12,[.95,.95,.95]);B('pave',0,-.9,6.8,8.4,1.05,1.6,[.9,.9,.9]);B('white',0,.32,-1,4.4,.04,8,DK);for(const u of[-3,3]){B('plain',u,.3,-.6,.5,1.05,9.6,'#b9b4aa');B('glass',u,1.35,-.6,.08,2.1,9.4,[.9,1,1]);for(const v of[-5,-1.8,1.4,4.3])B('metal',u,.3,v,.24,3.9,.24,pl);for(const h of[1.3,3.9])B('metal',u,h,-.4,.18,.18,9.6,pl)}for(const v of[-5,4.3])B('metal',0,3.95,v,6.2,.25,.25,pl);
-    // sweeping blue canopy
-    for(let i=0;i<9;i++){const v=-6.6+i*1.65,h=4.1+Math.pow(i/8,1.7)*2.3,h1=4.1+Math.pow((i+1)/8,1.7)*2.3,a=P(0,v),b=P(0,v+1.68);beam('metal',V(a[0],y+h,a[1]),V(b[0],y+h1,b[1]),8.6,.22,'#1f5fc0')}
-    const q=P(0,4.5);sign(`市广路站  Shiguanglu   ${n} 入口`,q[0]+s*.1,y+3.45,q[1]+c*.1,ry,5.6,.75,{bg:red,fg:'#fff',glow:1.8});const t=P(-5.6,6);box('metal',t[0],y-.6,t[1],.95,6.6,.4,red,ry);for(const k of[0,PI]){const o=k?-.22:.22;sign([...'市广路站','','',n,'入口'],t[0]+s*o,y+3.1,t[1]+c*o,ry+k,.9,5.6,{bg:red,fg:'#fff',glow:1.4,fill:.8,draw:(g,w,h)=>{g.fillStyle='#f6c51a';g.beginPath();g.moveTo(w*.08,h*.51);g.lineTo(w*.92,h*.615);g.lineTo(w*.08,h*.72);g.fill();g.fillStyle='#c21f2f';g.font=`700 ${w*.3}px sans-serif`;g.fillText('Y',w*.34,h*.617)}})}solid(...t,1,.5,ry);
-    const m=P(0,-.6);solid(m[0],m[1],6.8,10.4,ry)}}
+// ---------- Shiguanglu, Guangzhou Metro Line 22. Exterior only.
+function metro(){
+  for(const {ref,point:P,angle:ry,length:L,side} of W.metroSite.portals){
+    const y=ground(...P(0,0)),red='#bb2033',plum='#67234b',steel='#b8cbd2',blue='#195da1';
+    const B=(mat,u,h,v,w,t,d,colour)=>{
+      const [x,z]=P(u,v);
+      box(mat,x,y+h,z,w,t,d,colour,ry);
+    };
+    const Vp=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
+    const rail=(a,b,w,t,col)=>beam('metal',Vp(...a),Vp(...b),w,t,col);
+    const text=(lines,u,h,v,angle,w,t,style)=>{
+      const [x,z]=P(u,v);
+      sign(lines,x,y+h,z,ry+angle,w,t,style);
+    };
+    // Fit the glazing to the actual door axis. The uphill end of A rises
+    // almost two metres. Keep the front landing tied to the door elevation.
+    const rear=Math.max(0,ground(...P(0,-L))-y);
+    B('pave',0,-1.1,-L/2,7.9,1.27,L,'#dfded6');
+    B('metal',0,.17,-L/2,6.75,.06,L,'#273544');
+    B('pave',0,-.9,1,7.9,1.27,2,'#e9e6dc');
+    B('pave',0,-.9,2.2,7.9,1.13,.4,'#cfcdc4');
+    B('pave',0,-.9,2.6,7.9,1,.4,'#cfcdc4');
+    // Warning strip across the stair landing and ribbed approach.
+    B('plain',0,.38,.65,5.8,.02,.35,'#e8af29');
+    for(let i=-4;i<=4;i++)B('plain',i*.07,.38,1.4,.045,.025,1.16,'#e8af29');
+    for(let i=0;i<3;i++)B('metal',0,.34-i*.06,-.16-i*.32,6.5,.04,.32,steel);
+    for(const u of [-2.98,-.62,.62,2.98]){
+      B('metal',u,.35,-.03,.075,.95,.075,steel);
+      rail([u,1.28,.3],[u,1.28,-.3],.09,.08,DK);
+      rail([u,1.28,-.3],[u,.23,-3.3],.09,.08,DK);
+    }
+    for(const u of [-3.58,3.58]){
+      B('plain',u,.17,-L/2,.55,1.12,L,'#bdbab2');
+      B('glass',u,1.29,-L/2,.09,2.75,L,[.81,.95,1]);
+      for(let i=0;i<=5;i++)B('metal',u,.15,-L*i/5,.18,4.3,.18,plum);
+      for(const h of [1.24,2.67,4])B('metal',u,h,-L/2,.13,.12,L,steel);
+      B('metal',u,3.98,-L/2,.23,.2,L,plum);
+    }
+    B('metal',0,.18,-L,7.1,4.05,.21,plum);
+    // Sweeping blue canopy, raised edge and transverse ribs.
+    const H=t=>4.32+rear*.5*(1-t)+1.85*t*t;
+    const D=t=>-L-.7+(L+2.1)*t;
+    for(let i=0;i<10;i++){
+      const a=i/10,b=(i+1)/10,h=H(a),k=H(b),v=D(a),w=D(b);
+      rail([0,h,v],[0,k,w+.03],8.45,.2,blue);
+      rail([0,h-.16,v],[0,h-.16,v+.09],8.35,.15,steel);
+      for(const u of [-4.2,4.2])rail([u,h-.12,v],[u,k-.12,w+.03],.14,.21,steel);
+      if(i%2===0)for(const u of [-3.58,3.58])B('metal',u,4,v,.14,h-4,.14,plum);
+    }
+    // Front and road-facing nameplates share a composition, with the
+    // entrance letter in a separate high-contrast panel.
+    const panel={bg:red,glow:1.2,draw:(g,w,h)=>{
+      g.fillStyle=plum;g.fillRect(0,0,h*1.2,h);
+      g.fillStyle='#f9cc64';g.fillRect(w-h*1.04,0,h*1.04,h);
+      const label=(word,x,y,size,col,limit)=>{
+        g.fillStyle=col;g.font='700 '+size+'px '+FONT;
+        g.fillText(word,x,y,limit);
+      };
+      label('22',h*.6,h*.49,h*.63,'white',h);
+      label('市广路站',w*.51,h*.33,h*.5,'white',w-2.4*h);
+      label('Shiguanglu',w*.51,h*.76,h*.31,'white',w-2.4*h);
+      label(ref,w-h*.52,h*.49,h*.75,'#2a2124',h*.9);
+    }};
+    B('metal',0,3.03,.04,7.28,1.26,.25,plum);
+    text('',0,3.66,.19,0,7.15,1.16,panel);
+    B('metal',side*3.64,2.87,-L/2,.21,1.22,8.1,plum);
+    text('',side*3.76,3.48,-L/2,side*PI/2,8,1.12,panel);
+    const u=side*3.48;
+    B('metal',u,.28,1.45,.95,5.45,.35,red);
+    for(const k of [0,PI])text(['22','','市','广','路','站','',ref],u,3.03,1.45+(k?-.19:.19),k,.9,5.3,
+      {bg:red,fg:'#fff',glow:1.2,fill:.87});
+    solid(...P(u,1.45),.95,.35,ry);
+    solid(...P(0,-L/2),7.8,L,ry);
+  }
+}
 // ---------- the lake
 function lake(){const wl=W.waters.find(w=>inside(w.o,300,600)),lv=wl?.y??ground(300,600)+1.5;
   // beach on the island
