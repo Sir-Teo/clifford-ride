@@ -1,6 +1,7 @@
 // Local map units are metres, +x east and +z south. The lens is 1.5 m
 // along the bracket in lampModel. Keep the lit footprint under that lens.
 import * as T from './lib/three.module.min.js';
+import {beamShader,trafficLighting} from './traffic-lighting.js';
 import {spatialHash} from './navigation.js';
 
 export function lensPosition(lamp){
@@ -67,7 +68,7 @@ export function streetLighting(lamps,box,ground,mats,lights){
   field.minFilter=T.LinearMipmapLinearFilter;
   field.generateMipmaps=true;
   field.needsUpdate=true;
-  const strength={value:0};
+  const strength={value:0},traffic=trafficLighting();
   const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
@@ -79,20 +80,24 @@ export function streetLighting(lamps,box,ground,mats,lights){
       shader.uniforms.streetField={value:field};
       shader.uniforms.streetTransform={value:transform};
       shader.uniforms.streetStrength=strength;
-      shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv;\n'+shader.vertexShader
+      Object.assign(shader.uniforms,traffic.uniforms);
+      shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv,vStreetPoint;\n'+shader.vertexShader
         .replace('#include <begin_vertex>',`#include <begin_vertex>
+          vStreetPoint=position.xz;
           vStreetUv=(position.xz-streetTransform.xy)*streetTransform.zw;`);
-      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv;\n'+shader.fragmentShader
+      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv,vStreetPoint;\n'+beamShader+shader.fragmentShader
         .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
           if(streetStrength>0.0){
             float pool=texture2D(streetField,vStreetUv).r;
             irradiance+=vec3(1.,.63,.32)*pool*streetStrength;
+            if(beamCount>0)irradiance+=trafficSpill(vStreetPoint);
           }`);
     };
     mat.customProgramCacheKey=()=>key+'-street-light';
   }
   const update=localLights(lenses,ground);
   return {
+    traffic:traffic.update,
     setLevel(level){strength.value=level*1.75},
     update(x,z,air){
       if(air){for(const l of lights)l.intensity=0}

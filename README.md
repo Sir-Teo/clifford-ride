@@ -20,7 +20,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.c
 - Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
-- Watch for **brake lights** when cars and buses slow or queue. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
+- Watch for **brake lights** when cars and buses slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
 - Listen for both tyres crossing the black and yellow speed humps. Look down to see the cable adjusters and bell striker. Dotted yellow tiles mark some crossing ends.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
 
@@ -37,6 +37,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
 - [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
 - [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares vehicle contacts across guided rides. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
+- [Moving headlights](docs/traffic-lighting.md), [wheel motion](docs/wheels.md), [Guangzhou plates](docs/plates.md) and [bus details](docs/buses.md) cover the vehicle models and lighting checks.
 - [Speed humps](docs/speed-humps.md) and [tactile paving](docs/tactile.md) cover street geometry and Chinese design references. [The handlebars](docs/cockpit.md) and [walking animation](docs/walking.md) include measurements from the bike and pedestrian models.
 - [Rendering measurements](docs/render-submissions.md) compare nine matched street views and the aerial map on both viewport sizes.
 - [Road audit](docs/cruise-islands.md) traces the repaired loops and the remaining disconnected roads.

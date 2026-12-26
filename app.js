@@ -1,6 +1,8 @@
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {prepareRollingWheels} from './wheels.js';
+import {lampDimensions} from './traffic-lighting.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
@@ -210,7 +212,8 @@ const vcar=CARS.cars.map(([body],k)=>{
   return new T.InstancedMesh(g,CARS.moving,n);
 });
 const BM=[busModel(true),busModel(false)];
-const vbus=BM.map(b=>new T.InstancedMesh(b.g,b.m,2)),vbw=BM.map(b=>new T.InstancedMesh(b.w,cl.m,2));
+const busTrim=new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.2});
+const vbus=BM.map(b=>new T.InstancedMesh(b.g,b.m,2)),vbw=BM.map(b=>new T.InstancedMesh(b.w,busTrim,2));
 const drive=r=>r.c>=2&&r.c<=6&&r.len>12,VR=W.roads.filter(r=>drive(r)&&r.len>60);
 vbw.forEach((m,i)=>m.instanceMatrix=vbus[i].instanceMatrix);
 for(const m of [...vcar,...vbus,...vbw]){
@@ -221,6 +224,8 @@ for(const m of [...vcar,...vbus,...vbw]){
 for(const mesh of [...vcar,...vbus]){
   mesh.geometry.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(mesh.count),1));
 }
+const rollWheels=prepareRollingWheels([...vcar,...vbw]);
+const lampSizes=vcar.map(m=>lampDimensions(m.geometry));
 for(let i=0;i<NV+4;i++){const b=i>=NV;veh.push({bus:b,i:b?i-NV>>1:i>>3,k:b?(i-NV)&1:i&7,r:null,v:0,sp:b?7:6+rv()*4,h:0});if(!b)vcar[i&7].setColorAt(i>>3,col.set(CAR[rv()*8|0]))}
 // shifts a lane point sideways so whoever follows it passes parked cars, on the side of the road centre
 function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
@@ -247,13 +252,22 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
     f.braking=lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
     const lamp=m.geometry.attributes.brake,signal=f.braking>0?1:0;
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
-    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;continue}
+    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
+    const previousX=f.x,previousZ=f.z;
     const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,o=f.r.one?f.r.w*.16:f.r.w*.23,[X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
-    const y=surf(f.x,f.z),sl=Math.atan2(ground(f.x+fx*2,f.z+fz*2)-ground(f.x-fx*2,f.z-fz*2),4);
-    const axle=f.bus?3:1.35,rear=f.bus?3.1:1.35,dx=Math.sin(f.h),dz=Math.cos(f.h);
-    const frontLift=lift(f.x+dx*axle,f.z+dz*axle),rearLift=lift(f.x-dx*rear,f.z-dz*rear);
-    const tilt=Math.atan2(frontLift-rearLift,axle+rear);
-    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+(frontLift+rearLift)*.5,f.z),q0.setFromEuler(new T.Euler(-sl-tilt,f.h,0,'YXZ')),v1.setScalar(1)))}
+    const y=surf(f.x,f.z),dx=Math.sin(f.h),dz=Math.cos(f.h);
+    // Use the rendered distance including start and stop smoothing. Lateral
+    // avoidance and a move to a new spawn point must not spin the wheels.
+    const wheelMesh=f.bus?vbw[f.k]:m;
+    if(previousX!=null)rollWheels(wheelMesh,f.i,(f.x-previousX)*dx+(f.z-previousZ)*dz);
+    const {front:axle=1.35,rear=1.35}=wheelMesh.userData.axles??{};
+    const frontX=f.x+dx*axle,frontZ=f.z+dz*axle,backX=f.x-dx*rear,backZ=f.z-dz*rear;
+    const frontLift=lift(frontX,frontZ),rearLift=lift(backX,backZ);
+    const slope=ground(frontX,frontZ)-ground(backX,backZ);
+    const pitch=Math.atan2(slope+frontLift-rearLift,axle+rear);
+    const rise=(frontLift*rear+rearLift*axle)/(axle+rear);
+    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+rise,f.z),q0.setFromEuler(new T.Euler(-pitch,f.h,0,'YXZ')),v1.setScalar(1)))
+  }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const life=makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
@@ -528,7 +542,9 @@ function tick(dt){wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
   const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air');
   if(low){const a=-bike.h+look.x;light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);R.shadowMap.autoUpdate=true;shK=''}else{const r=lk.d>1500?2000:lk.d>600?1100:500;const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,5200);R.shadowMap.autoUpdate=false;if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}}
-  finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
+  streetLights.traffic(veh,fx,fz,low?TIMES[time].n:0,lampSizes,thingH,wallH);
+  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC&&wg){const v=mode==='ride'?Math.abs(bike.v):0,t=AC.currentTime;wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);tg.gain.setTargetAtTime(v*.0055,t,.1);cg.gain.setTargetAtTime(mode==='ride'?(time===2?.05:.032):0,t,.6)}}
 // ---------- go
 size();words();setTime(0);snap();

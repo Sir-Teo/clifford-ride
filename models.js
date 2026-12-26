@@ -131,29 +131,140 @@ export function busModel(city){
   const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';g.fillStyle=body;g.fillRect(0,0,2048,1024);
   // side: 0..2048 x 0..512, one metre = 193 px along, 197 up
   const gl=(x,y,w,h)=>{const q=g.createLinearGradient(x,y,x+w*.3,y+h);q.addColorStop(0,'#46565e');q.addColorStop(.5,'#1a2226');q.addColorStop(1,'#0c1012');g.fillStyle=q;g.fillRect(x,y,w,h)};
-  if(!city){g.fillStyle='#1d8f8a';g.beginPath();g.moveTo(0,512);g.lineTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,512);g.fill();g.fillStyle='#7cc6bd';g.beginPath();g.moveTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,312);g.bezierCurveTo(1300,440,600,270,0,330);g.fill()}else{g.fillStyle='#8d0f1e';g.fillRect(0,430,2048,82);g.fillStyle='#fff';g.fillRect(0,350,2048,7)}
-  gl(30,92,1990,215);g.fillStyle=city?'#15181a':'#dfe3e0';for(let x=30;x<2020;x+=248)g.fillRect(x,92,9,215);for(const x of[330,1350]){gl(x,92,190,400);g.fillStyle='#8a9296';for(const q of[0,92,184])g.fillRect(x+q,92,7,400)}
-  g.fillStyle='#ff9b2e';g.fillStyle='#111';g.fillRect(560,40,420,46);g.fillStyle='#ff9b2e';g.font=`700 38px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(city?'312 祈福新邨':'祈福新邨 免费巴士'.replace(' 免费巴士',''),770,64);g.fillStyle=city?'#fff':'#0d6b66';g.font=`700 64px ${F}`;g.fillText(city?'广州公交':'祈福新邨 CLIFFORD ESTATES',1000,city?395:372);
+  // +Z is forward. The kerb side (-X) gets the full top row. Use the
+  // remaining half-width panel next to the end caps for the driver's side.
+  for(const kerb of [true,false]){
+    g.save();
+    if(!kerb){g.translate(1024,512);g.scale(.5,1)}
+    if(!city){g.fillStyle='#1d8f8a';g.beginPath();g.moveTo(0,512);g.lineTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,512);g.fill();g.fillStyle='#7cc6bd';g.beginPath();g.moveTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,312);g.bezierCurveTo(1300,440,600,270,0,330);g.fill()}else{g.fillStyle='#8d0f1e';g.fillRect(0,430,2048,82);g.fillStyle='#fff';g.fillRect(0,350,2048,7)}
+    const glass=g.createLinearGradient(0,92,0,307);
+    glass.addColorStop(0,'#33454f');glass.addColorStop(.32,'#455561');glass.addColorStop(.34,'#35414b');glass.addColorStop(1,'#192127');
+    g.fillStyle=glass;g.fillRect(30,92,1990,215);
+    g.fillStyle='#879491';g.fillRect(36,104,1980,5);
+    for(let x=60;x<1970;x+=100){
+      g.fillStyle='#10191f';g.beginPath();g.roundRect(x,254,70,53,[13,13,0,0]);g.fill();
+      g.fillStyle='#ab8950';g.fillRect(x+9,254,52,4);
+    }
+    g.fillStyle='#131a1c';g.fillRect(30,159,1990,8);
+    for(const x of kerb?[30,262,500,736,946,1200,1460,1736,1950,2010]:[30,310,550,800,1040,1280,1520,1760,2010])g.fillRect(x,92,10,215);
+    if(kerb)for(const x of[736,1736]){
+      g.fillStyle='#111719';g.fillRect(x,92,220,405);
+      for(const leaf of [x+8,x+115]){
+        gl(leaf,109,97,360);g.fillStyle='#ddb456';g.fillRect(leaf+12,218,6,177);
+        g.fillStyle='#687071';g.fillRect(leaf-5,100,3,380);
+      }
+      g.fillStyle='#c6a357';g.fillRect(x+8,481,204,5);
+    }
+    g.fillStyle='#222829';for(let k=0;k<9;k++)g.fillRect(kerb?74:1782,358+k*11,192,6);
+    g.fillStyle='#ff9d29';
+    for(const px of [142,638,1362,1992])g.fillRect((kerb?px:2048-px)-10,464,20,9);
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#111';g.fillRect(560,40,420,46);g.fillStyle='#ff9b2e';g.font=`700 38px ${F}`;g.fillText(city?'312 祈福新邨':'祈福新邨',770,64);
+    g.fillStyle=city?'#fff':'#0d6b66';g.font=`700 ${city?56:42}px ${F}`;
+    g.fillText(city?'广州公交':'祈福新邨 CLIFFORD ESTATES',kerb?1225:1024,city?395:338,kerb?500:720);
+    g.restore();
+  }
+  g.textAlign='center';g.textBaseline='middle';
   // front 0..512, back 512..1024 on the lower half
   for(const X of[0,512]){const fr=X===0;g.fillStyle=body;g.fillRect(X,512,512,512);g.fillStyle='#121517';if(city||fr){g.beginPath();g.roundRect(X+14,524,484,fr?320:250,40);g.fill()}gl(X+34,fr?600:560,444,fr?215:150);g.fillStyle='#0a0a0a';g.fillRect(X+70,534,372,56);g.fillStyle='#ff8d24';g.font=`700 ${fr&&city?40:44}px ${F}`;g.fillText(city?(fr?'祈福新邨 312 滘口客运站':'312'):'祈福新邨',X+256,563,360);
-    if(!city){g.fillStyle='#1d8f8a';g.fillRect(X,890,512,134)}g.fillStyle=fr?'#fbfdff':'#ff3a2a';for(const s of[36,392]){g.beginPath();g.roundRect(X+s,fr?872:880,84,40,14);g.fill()}g.fillStyle='#137a48';g.fillRect(X+196,936,120,38);g.fillStyle='#fff';g.font='700 26px sans-serif';g.fillText(city?'粤A·033':'粤A·066',X+256,956);g.fillStyle='#16191a';g.fillRect(X,992,512,32)}
+    if(fr){
+      g.strokeStyle='#0c1012';g.lineWidth=6;
+      for(const x of [74,268]){
+        g.beginPath();g.moveTo(x,826);g.lineTo(x+85,751);g.moveTo(x+20,735);g.lineTo(x+173,772);g.stroke();
+      }
+    }else{
+      g.fillStyle='#212326';for(let k=0;k<7;k++)g.fillRect(X+128,791+k*14,256,8);
+    }
+    if(!city){g.fillStyle='#1d8f8a';g.fillRect(X,890,512,134)}
+    for(const x of [36,392]){
+      const y=fr?872:880;
+      g.fillStyle='#303538';g.beginPath();g.roundRect(X+x-6,y-6,96,52,18);g.fill();
+      g.fillStyle=fr?'#fbfdff':'#ff3a2a';g.beginPath();g.roundRect(X+x,y,84,40,14);g.fill();
+      g.fillStyle=fr?'#929ea4':'#a8120d';g.fillRect(X+x+(x<256?32:47),y,5,40);
+      g.fillStyle='#ff9d29';g.fillRect(X+x,y-16,84,7);
+    }
+    g.fillStyle='#137a48';g.fillRect(X+196,936,120,38);g.fillStyle='#fff';g.font='700 26px sans-serif';g.fillText(city?'粤A·033':'粤A·066',X+256,956);g.fillStyle='#16191a';g.fillRect(X,992,512,32)}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const P=[],N=[],U=[],Cc=[],tri=(q,uv)=>{const a=new T.Vector3(...q[0]),n=new T.Vector3(...q[1]).sub(a).cross(new T.Vector3(...q[2]).sub(a)).normalize();q.forEach((v,i)=>{P.push(...v);N.push(n.x,n.y,n.z);U.push(...uv(v,n));Cc.push(1,1,1)})};
-  const side=(v,n)=>Math.abs(n.x)>.5?[(n.x>0?.5-v[2]/(2*L):.5+v[2]/(2*L))*.98+.01,1-(1-(v[1]-Y0)/(Y1-Y0))*.5]:[.7,.35],cap=o=>v=>[(o?.5-v[0]/(2*W0):.5+v[0]/(2*W0))*.25+(o?.25:0),(v[1]-Y0)/(Y1-Y0+.05)*.5];
-  const R=zs.map(([z,s])=>ring.map(([x,y])=>[x*s,Y0+(y-Y0)*(.94+.06*s/1),z]));for(let i=0;i<R.length-1;i++)for(let j=0;j<ring.length-1;j++){const a=R[i][j],b=R[i+1][j],d=R[i+1][j+1],e=R[i][j+1];tri([a,b,d],side);tri([a,d,e],side)}for(const[r,o]of[[R[R.length-1],0],[R[0],1]])for(let j=1;j<ring.length-1;j++)tri(o?[r[0],r[j],r[j+1]]:[r[0],r[j+1],r[j]],cap(o));
+  const side=(v,n)=>{
+    if(Math.abs(n.x)<.5)return [.3,.99];
+    const right=n.x<0,u=.5+(right?1:-1)*v[2]/(2*L),h=(v[1]-Y0)/(Y1-Y0);
+    return right?[u,.503+.494*h]:[.503+.494*u,.003+.494*h];
+  };
+  const cap=o=>v=>[(o?.5-v[0]/(2*W0):.5+v[0]/(2*W0))*.25+(o?.25:0),(v[1]-Y0)/(Y1-Y0+.05)*.5];
+  const R=zs.map(([z,s])=>ring.map(([x,y])=>[x*s,Y0+(y-Y0)*(.94+.06*s),z]));
+  // Replace each long side quad with a strip whose bottom edge follows
+  // the two wheel openings. The tyres stay just inside the body envelope.
+  const axles=[-3.1,3],arch=.58,tyre=.49,angle=Math.asin((tyre-Y0)/arch);
+  const sill=[[zs[2][0],Y0]];
+  for(const z of axles)for(let i=0;i<=14;i++){
+    const a=-angle+(Math.PI+2*angle)*i/14;
+    sill.push([z-arch*Math.cos(a),tyre+arch*Math.sin(a)]);
+  }
+  sill.push([zs[3][0],Y0]);
+  for(let i=0;i<R.length-1;i++)for(let j=0;j<ring.length-1;j++){
+    if(i===2&&(j===0||j===ring.length-2)){
+      const x=R[i][j][0];
+      for(let k=1;k<sill.length;k++){
+        const [z,y]=sill[k-1],[z1,y1]=sill[k];
+        const a=[x,y,z],b=[x,y1,z1],d=[x,2.55,z1],e=[x,2.55,z];
+        tri(x<0?[a,b,d]:[a,d,b],side);tri(x<0?[a,d,e]:[a,e,d],side);
+      }
+      continue;
+    }
+    const a=R[i][j],b=R[i+1][j],d=R[i+1][j+1],e=R[i][j+1];tri([a,b,d],side);tri([a,d,e],side)
+  }
+  for(const[r,o]of[[R[R.length-1],0],[R[0],1]])for(let j=1;j<ring.length-1;j++)tri(o?[r[0],r[j],r[j+1]]:[r[0],r[j+1],r[j]],cap(o));
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));
-  const K=[];for(const x of[-1.06,1.06])for(const z of[-3.1,3])K.push([cyl(.49,.49,.32,20),M(x,.49,z,0,0,PI2),'#121314'],[cyl(.27,.27,.34,14),M(x,.49,z,0,0,PI2),'#8c9396']);K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);for(const s of[-1,1])K.push([box(.09,.62,.3),M(s*1.45,2.2,5.25),'#101213'],[cyl(.03,.03,.5,6),M(s*1.3,2.6,5.2,0,0,s*.9),'#101213']);
+  const K=[],rolling=[];
+  for(const sign of [-1,1])for(const z of axles){
+    K.push([box(.05,.73,1.2),M(sign*.86,.77,z),'#090c0d']);
+    rolling.push([cyl(tyre,tyre,.32,24),M(sign*1.06,tyre,z,0,0,PI2),'#16181a'],
+      [cyl(.295,.295,.03,20),M(sign*1.22,tyre,z,0,0,PI2),'#acb4b6'],
+      [cyl(.235,.235,.018,16),M(sign*1.235,tyre,z,0,0,PI2),'#566168'],
+      [cyl(.113,.113,.035,12),M(sign*1.246,tyre,z,0,0,PI2),'#929da1']);
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4;
+      rolling.push([cyl(.033,.033,.008,5),M(sign*1.246,tyre+.181*Math.cos(a),z+.181*Math.sin(a),0,0,PI2),'#1e2426']);
+    }
+  }
+  K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);for(const s of[-1,1])K.push([box(.09,.62,.3),M(s*1.45,2.2,5.25),'#101213'],[cyl(.03,.03,.5,6),M(s*1.3,2.6,5.2,0,0,s*.9),'#101213']);
   const paint=new T.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.08,side:T.DoubleSide});
   // Rear lamp centres in the 2048 × 1024 atlas. Match the painted 84 × 40
   // rounded rectangles, keeping the red city bus body dark around them.
   paint.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.uniforms.busNight=carLight;
+    shader.fragmentShader='uniform float busNight;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
-      vec2 tail=abs(vMapUv*vec2(2048.,1024.)-vec2(768.,124.));
+      vec2 atlas=vMapUv*vec2(2048.,1024.);
+      vec2 tail=abs(atlas-vec2(768.,124.));
       vec2 lens=abs(tail-vec2(178.,0.))-vec2(28.,6.);
       float stopLamp=1.-smoothstep(12.,14.,length(max(lens,vec2(0.))));
+      vec2 head=abs(abs(atlas-vec2(256.,132.))-vec2(178.,0.))-vec2(28.,6.);
+      float headLamp=1.-smoothstep(12.,14.,length(max(head,vec2(0.))));
+      float night=min(1.,busNight);
+      bool flank=atlas.y>512.||atlas.x>1024.;
+      vec2 panel=atlas.y>512.?vec2(atlas.x,(1024.-atlas.y-3.072)/.988):
+        vec2((atlas.x-1030.144)/.494,(512.-atlas.y-3.072)/.988);
+      bool signPanel=flank?abs(panel.x-770.)<210.&&abs(panel.y-64.)<22.:
+        abs(mod(atlas.x,512.)-256.)<186.&&abs(atlas.y-461.)<28.;
+      if(signPanel)totalEmissiveRadiance+=diffuseColor.rgb*(.45+.85*night);
+      if(flank){
+        if(abs(panel.x-1024.)<990.&&abs(panel.y-200.)<104.)
+          totalEmissiveRadiance+=night*vec3(1.18,1.,.73)*diffuseColor.rgb;
+        if(abs(panel.y-468.5)<5.&&diffuseColor.g>.15&&diffuseColor.b<.06)
+          totalEmissiveRadiance+=night*vec3(.65,.18,.01);
+      }
+      totalEmissiveRadiance+=night*(vec3(2.2,2.1,1.9)*headLamp+vec3(.16,.006,.002)*stopLamp);
     `);
   };
-  return {g:G,m:brakeLamps(paint,'stopLamp'),w:merge(K)};
+  // Use the packed cars' wheel tag for tyres, hubs and fasteners. The
+  // wheel wells and other fixed trim stay in this same draw call.
+  const w=merge([...rolling,...K]);
+  const count=rolling.reduce((n,[g])=>n+(g.index?.count??g.attributes.position.count),0);
+  const kinds=new Uint8Array(w.attributes.position.count);
+  kinds.fill(3,0,count);
+  w.setAttribute('kind',new T.BufferAttribute(kinds,1));
+  return {g:G,m:brakeLamps(paint,'stopLamp'),w};
 }
 const PI2=Math.PI/2;
 // ---------- smooth organic shapes: a distance field turned into a mesh (surface nets)
