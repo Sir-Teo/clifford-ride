@@ -345,13 +345,60 @@ function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){
 }
 function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,...c);for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;b.v(X,ground(X,Z)+yo,Z,0,1,0,X*uv,Z*uv,...c);if(i)b.tri(k,k+i,k+i+1)}}
 // raised kerbs, and the pavement behind them, left open where another street or a parking bay comes in
-function kerbs(bays){
+export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const[X,Z]of bays){const x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
+  return shut;
+}
+
+// Decorative flat inlets in the existing kerb batches. The inner frame and
+// dark slots share edges with the bars, avoiding stacked coplanar surfaces.
+const concrete=lin('#b2ada1'),iron=lin('#45484a'),slat=lin('#686b6d'),slot=lin('#171919');
+export function drawDrain(batch,point){
+  const up=[0,1,0],uv=[[0,0],[0,.25],[.25,.25],[.25,0]];
+  const rect=(a,b,l,r,c)=>batch.quad(point(a,l),point(a,r),point(b,r),point(b,l),up,uv,c);
+  const frame=(w,l,r,t,c)=>{
+    rect(-w,w,l,l+t,c);
+    rect(-w,w,r-t,r,c);
+    rect(-w,t-w,l+t,r-t,c);
+    rect(w-t,w,l+t,r-t,c);
+  };
+  frame(.425,.04,.59,.05,concrete);
+  frame(.375,.09,.54,.035,iron);
+  // Transverse slots with solid bars perpendicular to the line of travel.
+  for(let i=0;i<25;i++)rect(-.34+i*.68/25,-.34+(i+1)*.68/25,.125,.505,i%2?slat:slot);
+}
+
+export function streetDrains(r,shut,emit=drawDrain){
+  if(!r.s || !r.n || r.c<3 || r.c>6 || r.w<6.4)return;
+  const span=r.w/Math.ceil(r.w/2.6);
+  // Use the centre of a straight three-metre road ribbon segment. The
+  // outside 59 cm of the inlet must lie on a single road triangle.
+  if(span*1.075/3<=.59)return;
+  for(const side of [-1,1])for(let d=19.5;d<r.len-16;d+=39){
+    if(r.L.some(l=>Math.abs(l-d)<2))continue;
+    const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
+    if(Math.hypot(x,z)>1200)continue; // Keep close detail in the estate core.
+    const X=x-nx*r.w/2,Z=z-nz*r.w/2;
+    // Check the whole kerb span, including the parking cut on either end.
+    if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    // Reconstruct the outer triangle in ribbon() so even a sloping inlet
+    // sits just above the tarmac where the terrain grid changes gradient.
+    const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
+    const a=height(-1.5,0),b=height(1.5,0);
+    const slope=(height(-side*1.5,span)-(side>0?a:b))/span;
+    const point=(u,v)=>[X+tx*u+nx*v,(a+b)/2+(b-a)*u/3+slope*v+RY[r.c]+.011,Z+tz*u+nz*v];
+    emit(buf('kerb',x,z),point,d,side);
+  }
+}
+
+function kerbs(bays){
+  const shut=kerbCuts(bays);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
   for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],top=y+.12,n=Math.max(1,Math.round(r.len/1.5));
+    streetDrains(r,shut);
     for(const s of[-1,1]){let p0=null,w0=null;for(let i=0;i<=n;i++){const d=r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
         const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);

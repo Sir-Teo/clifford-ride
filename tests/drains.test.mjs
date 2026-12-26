@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as W from '../world.js';
+import {blocksTravelLane,roadIndex} from '../navigation.js';
+
+const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
+W.setData(data);
+W.prepRoads();
+const {roadH,nearRoad}=roadIndex(W.roads);
+const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
+const shut=W.kerbCuts(bays);
+
+test('street inlets clear intersecting roads and marked bays on both kerbs',()=>{
+  let count=0,triangles=0;
+  const streets=new Set();
+  for(const r of W.roads){
+    if(Math.hypot(...W.at(r,r.len/2).slice(0,2))>1900)continue;
+    const last={};
+    W.streetDrains(r,shut,(batch,point,d,side)=>{
+      assert.equal(batch.m,'kerb');
+      assert.ok(d>16 && d<r.len-16);
+      if(last[side])assert.ok(d-last[side]>=39);
+      last[side]=d;
+      for(const u of [-.425,.425])for(const v of [.04,.59]){
+        const [x,,z]=point(u,v);
+        const road=nearRoad(x,z,q=>q!==r&&q.c<=8);
+        assert.ok(!road || road.e>0,r.n+' crosses road '+road?.r.i);
+      }
+      const [x,,z]=point(0,.315);
+      for(const [X,Z] of bays){
+        const dx=X/10-x,dz=Z/10-z;
+        // Bounding circles enclose the full 5.8 × 3.5 m bay and its inlet.
+        assert.ok(dx*dx+dz*dz>3.9**2,'parking overlap at '+r.n);
+      }
+      const start=batch.ni;
+      W.drawDrain(batch,point);
+      triangles+=(batch.ni-start)/3;
+      streets.add(r.n);
+      count++;
+    });
+  }
+  console.log({count,triangles,streets:streets.size});
+  assert.ok(count>=700&&triangles<=65000);
+  for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
+});
+
+test('grate sits on the road plane and fills the concrete inset without overlapping strips',()=>{
+  const road=W.roads.find(r=>r.n==='学院路'&&r.len>100);
+  // Isolate the actual road surface in its own batch for height checks.
+  const all=W.roads.slice();
+  try{
+    W.roads.length=0;
+    W.roads.push(road);
+    W.makeRoads([]);
+  }finally{
+    W.roads.length=0;
+    W.roads.push(...all);
+  }
+  const mesh=W.buf(road.c<5?'road':'lane',...road.p[0]);
+  function pavement(x,z){
+    for(let i=0;i<mesh.ni;i+=3){
+      const a=mesh.I[i]*3,b=mesh.I[i+1]*3,c=mesh.I[i+2]*3,p=mesh.P;
+      const u=p[b]-p[a],v=p[b+2]-p[a+2],s=p[c]-p[a],t=p[c+2]-p[a+2];
+      const det=u*t-s*v,dx=x-p[a],dz=z-p[a+2];
+      if(Math.abs(det)<1e-6)continue;
+      const m=(dx*t-dz*s)/det,n=(dz*u-dx*v)/det;
+      if(m>=0&&n>=0&&m+n<=1)return p[a+1]*(1-m-n)+m*p[b+1]+n*p[c+1];
+    }
+    assert.fail('No road triangle beneath grate');
+  }
+  const sides=new Set();
+  W.streetDrains(road,shut,(_,point,d,side)=>{
+    for(const u of [-.425,.425])for(const v of [.04,.59]){
+      const [x,y,z]=point(u,v);
+      assert.ok(Math.abs(y-pavement(x,z)-.011)<.0001);
+    }
+    if(sides.has(side))return;
+    sides.add(side);
+    const batch=new W.Buf();
+    W.drawDrain(batch,point);
+    batch.orient();
+    let area=0;
+    for(let i=0;i<batch.ni;i+=3){
+      const [a,b,c]=batch.I.subarray(i,i+3);
+      const dx=k=>batch.P[k*3]-batch.P[a*3],dz=k=>batch.P[k*3+2]-batch.P[a*3+2];
+      const face=(dz(b)*dx(c)-dx(b)*dz(c))/2;
+      assert.ok(face>0);
+      area+=face;
+    }
+    assert.ok(Math.abs(area-.85*.55)<.0002);
+    for(const u of [-1.5,1.5]){
+      const [x,y,z]=point(u,0);
+      assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.011)<1e-5);
+    }
+  });
+  assert.equal(sides.size,2);
+});
