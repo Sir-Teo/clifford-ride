@@ -7,6 +7,9 @@ import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
+import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
+import {cquSpeed,cquTrip,cquView} from './cqu-ride.js';
+import {cquLift} from './cqu-gardens.js';
 import {hujingCars,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
 import {hujingSpeed,hujingTrip,hujingView} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
@@ -39,7 +42,7 @@ import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
-import {makeLandmarks,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {makeLandmarks,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
@@ -203,6 +206,7 @@ await step(74);W.prepRoads();
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const bays=(D.bays||[]).filter(([x,z,s])=>
+  !(D.cqu&&cquBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.hujing&&hujingBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.shan&&shanBlocked({x:x/10,z:z/10,k:4,s:s/100},D.shan.sites))&&
   !(D.yue&&yueBlocked({x:x/10,z:z/10,k:4,s:s/100},D.yue.sites))&&
@@ -217,6 +221,7 @@ performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
+    D.cqu&&x>418&&x<600&&z> -575&&z<298?cquLift(x,z,D.cqu.sites,ground):0,
     D.hujing&&x> -115&&x<112&&z>97&&z<846?courtHeight(x,z)||hujingLift(x,z,D.hujing.sites,ground):0)};
 performance.mark('I-surf');
 // road graph
@@ -227,11 +232,12 @@ const hotel=D.buildings.some(isCliffordHotel);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
+  !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 items.push(...gardenSpaces,...gardenTrees);
-items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants);
+items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants);
+if(D.cqu)items.push(...cquCars(),...cquTrees());
 if(D.hujing)items.push(...hujingCars(),...hujingTrees());
 if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items));
 if(D.yue)items.push(...yueGardens(D.yue.sites,W.roads,D.items));
@@ -263,7 +269,7 @@ function indexFootprint(p){
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z)||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z)||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(touch?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d)continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
@@ -484,6 +490,7 @@ const kornvilleRoute=D.kangyi&&location.hash==='#kornville'?
   laneTrip(W.roads[D.kangyi.start+kornvilleDrive],'Kornville, perimeter lane','康怡雅园 · 外环小径'):null;
 const haiqingRoute=D.haiqing&&location.hash==='#haiqing'?
   laneTrip(W.roads[haiqingDrive],'Watermark, fountain','海晴居 · 喷泉'):null;
+const cquRoute=D.cqu&&location.hash==='#cqu'?cquTrip(W.roads):null;
 const hujingRoute=D.hujing&&location.hash==='#hujing'?hujingTrip(W.roads):null;
 const shanRoute=D.shan&&location.hash==='#shanquan'?shanTrip(W.roads):null;
 const yueRoute=D.yue&&location.hash==='#yueming'?
@@ -628,6 +635,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
   if(cruise&&(tn||go<0))setCruise(null);
   const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;let top=on?(key.shift?11.5:7.6):3.4;
+  const onCqu=cruise&&tour.active&&cquRoute&&tour.destination===cquRoute.finish;
   const onHujing=cruise&&tour.active&&hujingRoute&&tour.destination===hujingRoute.finish;
   const onShan=cruise&&tour.active&&shanRoute&&tour.destination===shanRoute.finish;
   const onYue=cruise&&tour.active&&yueRoute&&tour.destination===yueRoute.finish;
@@ -639,6 +647,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     const f=cruise;
     if(tour.active){
       Object.assign(f,tour.target(bike));
+      if(onCqu)top=Math.min(top,cquSpeed);
       if(onHujing)top=Math.min(top,hujingSpeed);
       if(onShan)top=Math.min(top,shanSpeed);
       if(onYue)top=Math.min(top,yueSpeed);
@@ -682,6 +691,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     else if(limit<.13)go=0;
   }
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
+  if(onCqu)bike.v=Math.min(bike.v,cquSpeed);
   if(onHujing)bike.v=Math.min(bike.v,hujingSpeed);
   if(onShan)bike.v=Math.min(bike.v,shanSpeed);
   if(onYue)bike.v=Math.min(bike.v,yueSpeed);
@@ -708,9 +718,10 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   const autoLook=!ptr.size&&look.t<=0&&!calm;
   const approachingGate=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
     tour.remaining<24;
-  const lookingAcross=autoLook&&(onNinth||onHupan||onKornville||onHaiqing||onYue||onShan||onHujing);
+  const lookingAcross=autoLook&&(onNinth||onHupan||onKornville||onHaiqing||onYue||onShan||onHujing||onCqu);
   if(lookingAcross){
-    const {pan,tilt}=onHujing?hujingView(hujingRoute.length-tour.remaining,tour.remaining):
+    const {pan,tilt}=onCqu?cquView(cquRoute.length-tour.remaining,tour.remaining):
+      onHujing?hujingView(hujingRoute.length-tour.remaining,tour.remaining):
       onShan?shanView(shanRoute.length-tour.remaining,tour.remaining):
       onYue?yueView(yueRoute.length-tour.remaining,tour.remaining):
       onHaiqing?haiqingView(haiqingRoute.length-tour.remaining,tour.remaining):
@@ -924,7 +935,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  const guided=location.hash==='#ride18'?eastApproach:ninthRoute??hupanRoute??kornvilleRoute??haiqingRoute??yueRoute??shanRoute??hujingRoute;
+  const guided=location.hash==='#ride18'?eastApproach:ninthRoute??hupanRoute??kornvilleRoute??haiqingRoute??yueRoute??shanRoute??hujingRoute??cquRoute;
   if(guided){
     const start=safeStart(guided.pose);
     tour.begin(guided);

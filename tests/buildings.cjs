@@ -63,6 +63,8 @@ const path=require('node:path');
       const hq=W.tops.filter(t=>t.haiqing);
       if(hq.length!==74||hq.some(t=>t.floors!==6||t.p.length!==20)||!W.mats.haiqingFan.map)
         throw new Error('海晴居 blocks or entrance missing');
+      const cqu=W.tops.filter(t=>t.cqu);
+      if(cqu.length!==590||cqu.filter(t=>t.cqu.pitched).length!==92)throw new Error('C区 roof groups missing');
       const hujing=W.tops.filter(t=>t.hujing);
       if(hujing.length!==366||hujing.some(t=>t.floors!==4)||
         W.tops.filter(t=>t.hujingNorth).length!==9)throw new Error('湖景居 rows missing');
@@ -163,6 +165,11 @@ const path=require('node:path');
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
         ['shanBridge',[-1246.8,24.85,165],[-1247,27,141],false],
+        ['cqu11',[598,W.ground(598,-207)+1.7,-207],[587,W.ground(587,-195)+4.3,-198],false],
+        ['cqu22',[421,W.ground(421,215)+1.7,215],[431,W.ground(431,225)+4.3,221],false],
+        ['cquGate',[571,W.ground(571,-207)+1.7,-207],[572,W.ground(572,-200)+3.2,-198],false],
+        ['cquTile',[580,48,-608],[550,16,-536],false],
+        ['cquBalcony',[522,W.ground(522,174)+2,174],[521,W.ground(521,169)+4.3,163],true],
         ['hujingDoor',[53, W.ground(53,512.4)+1.8,512.4],[49,W.ground(53,512.4)+4,524],false],
         ['hujingNorth',[34,W.ground(34,112)+3,112],[22,W.ground(22,102)+4,102],false],
         ['hujingRoof',[69,75,553],[39,27,510],false],
@@ -210,7 +217,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);
@@ -224,7 +231,7 @@ const path=require('node:path');
     assert.equal(stats.projecting,24);
     assert.equal(stats.solariums,12);
     assert.equal(stats.signs,95);
-    assert.equal(stats.aligned,3254-49-948);
+    assert.equal(stats.aligned,3254-49-948-780);
     assert.equal(stats.upstairs,0);
     assert.ok(stats.above>1 && stats.above<1.5);
     for(const png of Object.values(frames))assert.ok(png.length>20000);

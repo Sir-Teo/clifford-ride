@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {seg} from '../navigation.js';
+import {cquPoint,cquSites,fitCqu} from '../cqu-site.js';
+import {cquGate,cquLift,makeCquGardens} from '../cqu-gardens.js';
+
+W.setData(data);
+W.prepRoads();
+const sites=fitCqu(cquSites,W.ground);
+const close=(a,b,tolerance=.0001)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b);
+const lift=(x,z)=>cquLift(x,z,sites,W.ground);
+const height=(x,z)=>W.ground(x,z)+lift(x,z);
+const walls=[],faces={},mats={cquTile:{}},labels=[];
+const plants=makeCquGardens({
+  ground:W.ground,lin:W.lin,rng:W.rng,mats,walls,roads:W.roads,
+  buf(m){return {quad(a,b,c,d,n,uv,col){
+    (faces[m]??=[]).push([a,b,c,d]);
+    if(![...a,...b,...c,...d,...n,...uv.flat(),...col].every(Number.isFinite))
+      throw new Error('Non-finite '+m+' panel');
+    close(Math.hypot(...n),1);
+  }}},
+  cv:()=>[{},{fillRect(){},strokeRect(){},fillText(t){labels.push(t)},
+    beginPath(){},arc(){},stroke(){},lineTo(){},moveTo(){},fill(){}}],tx:()=>null
+},sites);
+
+test('paired gate piers leave 1.9 m clear across each stair',()=>{
+  assert.equal(faces.cquPlate.length,2*sites.length);
+  assert.equal(faces.cquIron.length,4*sites.length);
+  assert.ok(walls.every(w=>w.length===4&&w.every(Number.isFinite)));
+  assert.ok(Object.values(faces).reduce((sum,b)=>sum+2*b.length,0)<300*sites.length);
+  for(const s of sites){
+    const {v,half,reach}=cquGate(s);
+    assert.ok(labels.includes(W.roads[s.road].n));
+    const point=(u,t)=>cquPoint(s,u,t);
+    const near=walls.filter(([x,z,X,Z])=>Math.abs((x+X)/2-s.x)<s.width&&Math.abs((z+Z)/2-s.z)<22);
+    const gap=(u,t)=>Math.min(...near.map(([x,z,X,Z])=>seg(...point(u,t),[x,z],[X,Z])[0]));
+    assert.ok(v<=12.8&&v>=12.6&&reach>v);
+    for(const sign of [-1,1]){
+      close(gap(sign*(half+.5),v-.12),0);
+      close(gap(sign*(s.width/2-.14),v-.12),0);
+    }
+    for(let i=0;i<=10;i++)assert.ok(gap(0,10.8+(reach-10.8)*i/10)>.95,'gate '+s.index);
+    close(W.roadGap(...point(0,reach)),s.road===4?2.1:0,.056);
+  }
+});
+
+test('thresholds reach the kerb or the raised pavement on 绿怡南路',()=>{
+  for(const s of sites){
+    const {v,reach}=cquGate(s);
+    const point=(u,z)=>cquPoint(s,u,z);
+    close(height(...point(0,10.8)),s.base,.012);
+    close(lift(...point(0,reach)),s.road===4?.26:.13,.008);
+    close(lift(...point(3,(v+s.kerb(3)-(s.road===4?2.1:0))/2)),.07);
+    close(lift(...point(0,reach+.05)),0);
+    close(lift(...point(0,10.76)),0);
+    let last=height(...point(0,10.8));
+    for(let i=1;i<=60;i++){
+      const p=point(0,10.8+(reach-10.8)*i/60);
+      assert.ok(lift(...p)>.03,'submerged '+s.index);
+      const y=height(...p);
+      assert.ok(Math.abs(y-last)<.095,'surface jump at '+s.index);
+      last=y;
+    }
+  }
+});
+
+test('bicycle contact follows the paving triangles and smooths stair nosings',()=>{
+  let treads=0;
+  for(const p of faces.pave){
+    const step=p[0][1]===p[1][1]&&p[2][1]===p[3][1];
+    if(step)treads++;
+    for(const ids of [[0,1,2],[0,2,3]]){
+      const [x,y,z]=[0,1,2].map(a=>ids.reduce((sum,j)=>sum+p[j][a],0)/3);
+      close(height(x,z),y,step?.111:.0002);
+    }
+  }
+  assert.ok(treads>sites.length);
+});
+
+test('planted beds and pots clear the central passage and facade',()=>{
+  assert.ok(plants.length>sites.length*2);
+  for(const {x,y,z,k,s} of plants){
+    assert.ok(k===2&&s>0&&y>W.ground(x,z));
+    const site=sites.find(t=>Math.abs(x-t.x)<=t.width/2+.001&&Math.abs(z-t.z-12.5*t.side)<1);
+    assert.ok(site&&!W.inside(site.p,x,z));
+    const u=x-site.x,v=site.side*(z-site.z-u*site.slope);
+    assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
+  }
+});

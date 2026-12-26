@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {hujingBays,hujingTrees} from './hujing-parking.js';
+import {makeCqu} from './cqu.js';
 import {makeHujing} from './hujing.js';
 import {makeShan} from './shan.js';
 import {makeYue} from './yue.js';
@@ -608,7 +609,7 @@ const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=buf(mat,x,z),p=o.attributes.posit
 // black railings on top, a gate with a small tiled roof, and a clipped hedge along the kerb
 const HN=new Map();// house numbers run along each row
 /* where neighbours stand and chat: x, z, way to face, kind, seed */export const GATES=[];
-function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.hujing&&i<948||replacedGardenYard(a,f))return;const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=terraceGateX(x0,x1,r())-gw/2,old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92),k=r();
+function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.cqu&&i>=1533&&i<2313||W.D.hujing&&i<948||replacedGardenYard(a,f))return;const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=terraceGateX(x0,x1,r())-gw/2,old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92),k=r();
   const B=buf('pave',x0,z0),V4=(X,Z)=>[X,g(X,Z)+.07,Z];for(const[p,q]of[[x0,(x0+x1)/2],[(x0+x1)/2,x1]])B.quad(V4(p,z0),V4(q,z0),V4(q,z),V4(p,z),[0,1,0],[[p*.4,z0*.4],[q*.4,z0*.4],[q*.4,z*.4],[p*.4,z*.4]],[.9,.9,.88]);
   const R=buf('rail',x0,z0),bk=[.018,.024,.026],rail=(xa,xb,y,h)=>{const u=(xb-xa)/1.04;R.quad([xa,y,z],[xb,y,z],[xb,y+h,z],[xa,y+h,z],[0,0,s],[[0,0],[u,0],[u,1],[0,1]],bk)};
   const pier=(X,h)=>{const y=g(X,z);box('plain',X,y-.3,z,.36,h+.3,.36,c);box('plain',X,y+h,z,.46,.09,.46,cap);return y+h+.09};
@@ -706,7 +707,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[];
+export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
@@ -726,6 +727,8 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.shan.sites):[];
   hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
+  cquPlants=W.D.cqu?makeCqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    fits:W.fits,roads:W.roads},W.D.cqu.sites):[];
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

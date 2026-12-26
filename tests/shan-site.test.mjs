@@ -16,7 +16,7 @@ W.prepRoads();
 const {shan}=W.D,{sites}=shan;
 const label=s=>s.row+' #'+s.index;
 const near=(a,b,d=.001)=>assert.ok(Math.abs(a-b)<d,a+' vs '+b);
-const mapped=sceneBuildings({...W.D,hujing:undefined,shan:undefined});
+const mapped=sceneBuildings({...W.D,cqu:undefined,hujing:undefined,shan:undefined});
 
 test('山泉居 protects source records, prior districts and unrecognised geometry',()=>{
   const raw={...data,buildings:structuredClone(data.buildings),roads:structuredClone(data.roads)};
