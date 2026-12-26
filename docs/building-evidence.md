@@ -18,6 +18,20 @@ Start with 康怡居. A single district rule accounts for 157 discrepancies. [Th
 
 Before changing a district rule, check multiple identifiable blocks against dated, permitted street-level photographs or published plans. Record the source, date, reuse terms, building identifier, visible storeys and unresolved podium, roof or basement questions. Follow the [OSM level-count convention](https://wiki.openstreetmap.org/wiki/Key:building:levels) when comparing. Keep ambiguous counts unresolved and review exceptions individually. Do not copy the game’s estimates into OSM.
 
+### What a second source changes
+
+Listings can help pick the next building to inspect. These pages give district names without tying a listing to a specific outline. Several ads on one platform can share an upstream record. A stated total can include a podium or exclude a service floor.
+
+- **康怡居** · A [six-storey listing](https://fangchan.toutiao.com/ershoufang/gz-7561764104621588518.html) supports keeping six as a plausible game estimate. Check whether the 157 outlines represent apartments, stair sections or whole buildings before counting homes.
+- **倚湖湾** · [One listing](https://m.xflapp.com/ershoufang/gz-6950157912123670792.html) and [another](https://m.xflapp.com/ershoufang/gz-7206587383679025411.html) report 33, consistent with the map tags. [A third](https://m.xflapp.com/ershoufang/gz-7107127702498312479.html) reports five. Identify the tower, its base and the visible residential floors before replacing 30.
+- **天湖居** · [Two](https://m.xflapp.com/ershoufang/gz-7584076341558181951.html) [listings](https://m.xflapp.com/ershoufang/gz-7699405667735437352.html) report 17, matching the game. A one-level difference is small enough for a counting convention to matter.
+
+Treat the links as leads. They can expire. No photos, floor plans, personal details or commercial datasets are bundled. [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas#license-notice) separates ODbL polygons from its CC BY-NC height and LoD1 products. A predicted height does not determine the number of storeys. No atlas data is included.
+
+### Inspect a district
+
+Run `python3 -B tools/building_review.py review.html` and open the generated file. Select a district, pick a highlighted building or use the previous and next controls. The map shows the exported game footprints in their adjusted positions. The record links to the source way history and reports any alignment offset. The HTML works offline except for external links. The generator also writes a CSV with the same stem.
+
 ## Reading and reproducing the evidence
 
 Each array in `rows` follows `columns`. Building and zone indices are zero-based in the pinned world export. The zone is a review aid from the exported outline centroid, with null for no unique zone. The way ID and version refer to the comparison snapshot. A way version alone cannot reconstruct the positions of its member nodes. The table stores the raw levels string, with null for missing tags and `unparsed` for unsupported formats.

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clifford Ride · Building review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5ef;color:#153d39;font:16px/1.48 system-ui,sans-serif}
+main{width:min(1130px,94%);margin:auto;padding:30px 0}
+header{display:flex;align-items:center;gap:14px}
+header div{line-height:1.12;letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:750}
+h1{margin:12px 0 8px;font:500 clamp(28px,4vw,45px)/1.18 Georgia,serif}
+p{margin:0}a{color:#106858;text-underline-offset:3px}
+button,select{color:inherit;border:1px solid #b8c8bc;border-radius:8px;font:inherit;font-weight:600;background:white;padding:9px 14px;cursor:pointer}
+button:hover,select:hover{background:#e8f6ed}
+button:focus-visible,select:focus-visible{outline:3px solid #e58251}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 15px}
+#tabs button[aria-pressed=true]{color:white;background:#144d46;border-color:#144d46}
+article{overflow:hidden;display:grid;grid-template-columns:1fr min(355px,38%);border:1px solid #c8d4c9;border-radius:18px;background:#fff}
+figure{position:relative;min-height:530px;margin:0;background:#e1ebde}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+figcaption{position:absolute;bottom:12px;left:12px;padding:6px 11px;background:#fffffff0;border-radius:8px;font-size:13px;pointer-events:none}
+figcaption i{display:inline-block;border-radius:3px;width:12px;height:12px;background:#db793a;margin:0 6px -1px 0}
+figcaption i+i{margin-left:14px;background:#123c37}
+aside{padding:26px 25px}
+#step,dt,footer{font-size:13px;color:#4b655e}
+nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#step{font-variant-numeric:tabular-nums}
+nav button{min-width:44px}
+select{display:block;width:100%;margin-top:14px}
+h2{font-size:22px;margin:14px 0 6px}
+.values{display:flex;gap:10px;margin:0 0 14px}
+.values div{background:#f2f5ef;flex:1;padding:10px 15px;border-radius:11px;font-size:13px}
+b{display:block;font-size:30px;font-weight:550}
+dl{margin:14px 0;display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center}
+dd{margin:0;font-size:14px;font-weight:600;text-align:right}
+aside p{margin-top:18px;border-top:1px solid #d9dfd9;padding-top:14px;font-size:14px}
+footer{margin:15px 0;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:750px){
+main{padding:15px 0}article{display:block}figure{min-height:0;height:48vh}#tabs{gap:5px}#tabs button{padding:8px;font-size:14px}
+aside{padding:15px}figcaption{bottom:7px;left:7px}h2{font-size:18px}
+}
+</style>
+<main>
+<header>
+<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+<rect width="40" height="40" rx="10" fill="#144d46"/>
+<path fill="#f9ae64" d="M7 27V12l8-4v15zm11 5V17l7 3v15zm10-6V11l5-3v15z"/></svg>
+<div>Clifford Ride · 祈福新邨<br>Building review</div>
+</header>
+<h1 id="headline"></h1>
+<p>Select a district, then choose an orange footprint to compare its floor counts.</p>
+<div id="tabs" role="group" aria-label="Districts"></div>
+<article>
+<figure>
+<canvas id="map" aria-label="North-up map of the selected district. All highlighted buildings are also available by number."></canvas>
+<figcaption><i></i>Review <i></i>Selected</figcaption>
+</figure>
+<aside>
+<nav aria-label="Browse buildings">
+<button id="prev" aria-label="Previous building">←</button><span id="step"></span><button id="next" aria-label="Next building">→</button>
+</nav>
+<select id="record" aria-label="Game building and OSM way"></select>
+<div aria-live="polite">
+<h2 id="district"></h2>
+<div class="values">
+<div>Game floors<b id="game"></b></div><div>OSM levels<b id="osm"></b></div>
+</div>
+<dl>
+<dt>Game index</dt><dd id="index"></dd>
+<dt>Way version</dt><dd id="version"></dd>
+<dt>Northward shift</dt><dd id="shift"></dd>
+<dt>Vertices omitted</dt><dd id="simplified"></dd>
+</dl>
+<a id="source" target="_blank" rel="noopener"></a>
+</div>
+<p>These are possible matches. Check the way history and a dated view of the same block. An address can span several footprints. Count podiums and roof additions separately.</p>
+</aside>
+</article>
+<footer><span>Game coordinates · North is up · Context buildings shown in grey</span>
+<span>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></span></footer>
+</main>
+<script>
+const data=/* DATA */null;
+const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
+const groups=new Map();
+for(const row of data.rows){
+  if(!groups.has(row[5]))groups.set(row[5],[]);
+  groups.get(row[5]).push(row);
+}
+$('headline').textContent=data.rows.length+' footprints with conflicting floor counts';
+let rows,position=0,hit=[];
+function draw(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
+  if(!rows||w===0||h===0)return;
+  canvas.width=w*dpr;
+  canvas.height=h*dpr;
+  ctx.scale(dpr,dpr);
+  const xx=[],zz=[];
+  for(const [id] of rows)data.buildings[id].forEach((v,i)=>(i%2?zz:xx).push(v));
+  const x0=Math.min(...xx),x1=Math.max(...xx),z0=Math.min(...zz),z1=Math.max(...zz);
+  const s=Math.min((w-60)/(x1-x0),(h-85)/(z1-z0));
+  const X=x=>w/2+(x-(x0+x1)/2)*s, Z=z=>h/2-9+(z-(z0+z1)/2)*s;
+  function outline(ring,path=new Path2D()){
+    path.moveTo(X(ring[0]),Z(ring[1]));
+    for(let i=2;i<ring.length;i+=2)path.lineTo(X(ring[i]),Z(ring[i+1]));
+    return path;
+  }
+  ctx.fillStyle='#99cad4';
+  for(const rings of data.water){
+    const path=new Path2D();
+    for(const ring of rings)outline(ring,path);
+    ctx.fill(path,'evenodd');
+  }
+  ctx.strokeStyle='#fcfdf9';
+  ctx.lineCap=ctx.lineJoin='round';
+  for(const [width,ring] of data.roads){
+    ctx.lineWidth=width*s*10;
+    ctx.stroke(outline(ring));
+  }
+  ctx.fillStyle='#bccbc0';
+  for(const ring of data.buildings)ctx.fill(outline(ring));
+  hit=rows.map(([index])=>{
+    const p=outline(data.buildings[index]);
+    p.closePath();
+    ctx.fillStyle='#db793a';
+    ctx.fill(p);
+    ctx.strokeStyle='#804022';
+    ctx.lineWidth=.7;
+    ctx.stroke(p);
+    return p;
+  });
+  ctx.strokeStyle='#fff';
+  ctx.lineWidth=4;
+  ctx.fillStyle='#123c37';
+  ctx.stroke(hit[position]);
+  ctx.fill(hit[position]);
+  // A small locator ring makes narrow terrace units visible at district scale.
+  const selected=data.buildings[rows[position][0]];
+  const xs=selected.filter((_,i)=>!(i%2)),zs=selected.filter((_,i)=>i%2);
+  const span=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))*s;
+  if(span<30){
+    ctx.beginPath();
+    ctx.arc(X((Math.min(...xs)+Math.max(...xs))/2),Z((Math.min(...zs)+Math.max(...zs))/2),span*.6+5,0,2*Math.PI);
+    ctx.stroke();
+    ctx.lineWidth=2;
+    ctx.strokeStyle='#123c37';
+    ctx.stroke();
+  }
+  const m=[100,50,20,10,5,1].find(m=>10*s*m<w*.2);
+  ctx.fillStyle='#143d36';
+  ctx.font='600 12px system-ui';
+  ctx.textAlign='right';
+  ctx.fillText(m+' m',w-16,h-23);
+  ctx.fillRect(w-16-10*s*m,h-18,10*s*m,3);
+}
+function choose(i){
+  position=(i+rows.length)%rows.length;
+  const [id,way,v,shift,omit,zone,levels,osm]=rows[position];
+  $('step').textContent=(position+1)+' of '+rows.length;
+  $('record').selectedIndex=position;
+  $('district').textContent=data.zones[zone];
+  $('game').textContent=levels;
+  $('osm').textContent=osm;
+  $('index').textContent='#'+id;
+  $('version').textContent=v??'Unknown';
+  $('shift').textContent=(-shift)+' m';
+  $('simplified').textContent=omit;
+  $('source').textContent='Way '+way+' history';
+  $('source').href='https://www.openstreetmap.org/way/'+way+'/history';
+  draw();
+}
+for(const [id,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+  const button=document.createElement('button');
+  button.textContent=data.zones[id].replace('祈福新邨','')+' · '+items.length;
+  button.onclick=()=>{
+    for(const tab of $('tabs').children)tab.setAttribute('aria-pressed',tab===button);
+    rows=items;
+    $('record').replaceChildren(...rows.map(([id,way])=>new Option('#'+id+' · '+way)));
+    choose(0);
+  };
+  $('tabs').append(button);
+}
+$('prev').onclick=()=>choose(position-1);
+$('next').onclick=()=>choose(position+1);
+$('record').onchange=e=>choose(e.target.selectedIndex);
+canvas.onclick=e=>{
+  const box=canvas.getBoundingClientRect(),x=(e.clientX-box.left)*canvas.width/box.width,y=(e.clientY-box.top)*canvas.height/box.height;
+  const i=hit.findIndex(path=>ctx.isPointInPath(path,x,y));
+  if(i>=0)choose(i);
+};
+$('tabs').firstChild.click();
+new ResizeObserver(draw).observe(canvas);
+</script>
+</html>
