@@ -175,3 +175,32 @@ test('only a sustained mutual stop clears an oblique crossing',()=>{
     for(let i=0;i<4/dt;i++)assert(!clearMutualWait(car,bike,true,dt),'driver still moving');
   }
 });
+
+test('the tail clears a stationary guide on straight approaches at three step sizes',()=>{
+  let cases=0;
+  const r={len:60,p:[[0,-30],[0,30]],L:[0,60]};
+  for(const bus of [false,true])for(const dt of [.016,.025,.05]){
+    for(const degrees of [-32,-45,-60,-90,-120,-135,-148]){
+      for(const edge of [0,.025,.1,.15,.2,.25,.3,.4,.5,.55]){
+        for(const gap of [.26,.3,.4,.5,.75,1,1.5,2,2.5,3,4]){
+          const car={bus,x:0,z:0,h:0,v:0,wait:0,r,d:30,dir:1};
+          const bike={x:(bus?1.6:1.3)+edge,z:(bus?5.7:2.6)+gap,h:degrees*Math.PI/180,v:0};
+          if(bike.x>=1.9 || !yieldAtCrossing(car,bike))continue;
+          cases++;
+          // Hold the guide until its normal yield decision changes. Isolate
+          // the straight approach with the driver's acceleration and lag.
+          for(let t=0;t<10 && yieldAtCrossing(car,bike);t+=dt){
+            if(clearMutualWait(car,bike,true,dt) || besideVehicle(car,bike,0,1)){
+              car.v=Math.min(7,car.v+2.4*dt);
+              car.d+=car.v*dt;
+              car.z+=(car.d-30-car.z)*(1-Math.exp(-5*dt));
+            }
+            assert.equal(vehicleContact(bike.x,bike.z,car),null);
+          }
+          assert(!yieldAtCrossing(car,bike),'rider still waiting');
+        }
+      }
+    }
+  }
+  assert.equal(cases,366);
+});
