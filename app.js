@@ -1172,8 +1172,11 @@ function tick(dt){
   if(!low&&time===0){
     const air=clamp((al-17)/23,0,1)*clamp((147-al)/60,0,1)*
       clamp((455-Math.hypot(c.x-215,c.z+596))/220,0,1);
-    S.fog.density+=.00068*air;
-    PO.out.sat.value*=1-.065*air;
+    // Leave roughly three quarters of the distant façades' contrast
+    // at 1.2 km. The tower group stays legible behind the school.
+    S.fog.density+=.00024*air;
+    PO.out.sat.value*=1-.03*air;
+    PO.out.ex.value*=1-.125*air*Math.cos(lk.p)**2;
   }
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
