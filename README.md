@@ -36,6 +36,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ### Inspect the evidence
 
+- [Tower elevations](docs/tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](docs/lakeside-evidence.md). [Clifford Hotel](docs/clifford-hotel.md) documents the rebuilt façade and east approach.
 - [Hospital and tower references](docs/qifu-references.md) compare four buildings with a 2017 site plan and explain the five stepped roofs at 祈福名望天下. The runtime applies those corrections separately from the original export.
 - [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
 

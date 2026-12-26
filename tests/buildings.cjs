@@ -23,9 +23,17 @@ const path=require('node:path');
       const [data]=await Promise.all([fetch('./data/world.json').then(r=>r.json()),W.loadTextures(true)]);
       W.setData(data);W.prepRoads();W.makeMaterials();
       const match=terraceDoorIndex(data.yards,W.rng);
-      const aligned=new Set(),quad=W.Buf.prototype.quad;
+      const aligned=new Set(),projecting=new Set(),solariums=new Set(),quad=W.Buf.prototype.quad;
       let upstairs=0;
       W.Buf.prototype.quad=function(a,b,c,d,n,uv,...rest){
+        if(this.m==='solarium')solariums.add(W.tops.at(-1));
+        if(this.m==='plain'&&Math.abs(c[1]-a[1]-1.15)<.001){
+          const t=W.tops.at(-1);
+          if(t.lobby&&t.lobby.base>t.lo+1){
+            if(a[1]<=t.lobby.low+.95)throw new Error('Balcony below mall parapet');
+            projecting.add(t);
+          }
+        }
         if(hasEntrance(this.m)){
           const t=W.tops.at(-1),floor=Math.round((a[1]-t.lo)/3.1);
           const start=Math.round(4*uv[0][1]),end=Math.round(4*uv[2][1]);
@@ -47,11 +55,12 @@ const path=require('node:path');
       const count=W.tops.length,crowns=W.tops.filter(t=>t.crown).length;
       // Catch boxes mistakenly centred on their bottom height. Check both
       // roof tiers and the regular wall panels before Buf releases its arrays.
-      let highest=-Infinity,triangles=0;
+      let highest=-Infinity,triangles=0,signs=0;
       for(const mesh of scene.children){
         if(!mesh.isMesh||!Object.values(W.mats).includes(mesh.material))continue;
         const g=mesh.geometry;
         triangles+=g.index.count/3;
+        if(mesh.material===W.mats.blockNumber)signs+=g.index.count/6;
         const p=g.attributes.position.array;
         for(let i=0;i<p.length;i+=3){
           if(p[i]>-294&&p[i]<-190&&p[i+2]>-729&&p[i+2]<-716)
@@ -68,6 +77,10 @@ const path=require('node:path');
       for(const [name,eye,target,night] of [
         ['hospital',[-248,53,-878],[-242,61,-690],false],
         ['terraces',[256,34.6,217.5],[261,36.7,211],false],
+        ['tianhu',[1492,47,417],[1452,49,379],false],
+        ['clifford',[763,54,-898],[736,53,-941],false],
+        ['balconies',[154,72,796],[179,78,895],false],
+        ['lobby',[1464,15.95,384],[1456.9,15.6,379.85],false],
         ['windows',[154,43,976],[155,62,899],true]
       ]){
         for(const [m,k] of W.night)m.emissiveIntensity=night?k:0;
@@ -78,7 +91,9 @@ const path=require('node:path');
         renderer.render(scene,cam);
         frames[name]=renderer.domElement.toDataURL().split(',')[1];
       }
-      return {frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
+      const entries=W.tops.filter(t=>t.lobby);
+      const lobbies=entries.length,plinth=entries.filter(t=>t.lobby.base-t.lo>1).length;
+      return {lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
     });
     const {frames,...stats}=result;
     console.log(stats);
@@ -90,6 +105,11 @@ const path=require('node:path');
     assert.deepEqual(errors,[]);
     assert.equal(stats.count,5785-4+2); // four metro replacements and two hospital parts
     assert.equal(stats.crowns,5);
+    assert.equal(stats.lobbies,95);
+    assert.equal(stats.plinth,24);
+    assert.equal(stats.projecting,24);
+    assert.equal(stats.solariums,12);
+    assert.equal(stats.signs,95);
     assert.equal(stats.aligned,3254);
     assert.equal(stats.upstairs,0);
     assert.ok(stats.above>1 && stats.above<1.5);

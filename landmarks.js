@@ -2,6 +2,9 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {lobbyPlates,buildLobby,lobbyLight} from './tower-entry.js';
+import {lakeCanopy} from './lake-towers.js';
+import {isCliffordHotel,hotelFront} from './hotel.js';
 import {wallSeed} from './architecture.js';
 import {terraceGateX} from './terrace-doors.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
@@ -281,8 +284,26 @@ const RB=['#d8322b','#ee8a1e','#f2cf2b','#3aa648','#2b7fc9','#6b3fa0'];
 export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];const q0=(x,z)=>inBld(x,z)||x<679||x>742||z<-840||z>-776||Math.hypot(x-690,z+822)<7||Math.hypot(x-732,z+790)<8;
 // the big building site west of the workshops: hoardings all along the road
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
-function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);for(const[dx,dz]of[[1,0],[-1,0]]){const f=face(733,-950,dx,dz,30);if(f){sign('祈福酒店',f.x+f.nx*.7,f.top-3.6,f.z+f.nz*.7,f.ry,24,4.6,{fg:'#0d6b46',glow:2});sign('CLIFFORD HOTEL',f.x+f.nx*.7,f.lo+4.2,f.z+f.nz*.7,f.ry,16,1.4,{fg:'#0d6b46',serif:true,glow:1.4})}}
-  for(const dz of[-1,1]){const f=face(733,-950+dz*32,0,dz,16);f&&sign('CLIFFORD HOTEL',f.x+f.nx*.7,f.top-3,f.z+f.nz*.7,f.ry,15,1.9,{fg:'#0d6b46',serif:true,glow:2})}
+function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
+  const hotel=tops.find(t=>t.name==='祈福酒店');
+  if(hotel && W.D.buildings.some(isCliffordHotel)){
+    hotelFront(hotel,{box,sign,buf,ground});
+    // Meet the east lobby and the raised sidewalk without crossing the kerb.
+    const apron=patch(742.6,-954.6,752,-944.4,28,(g,w,d)=>{
+      g.fillStyle='#beb7a8';g.fillRect(0,0,w,d);
+      g.strokeStyle='#918d83';g.lineWidth=.032;
+      for(let x=0;x<w;x+=.95)for(let z=0;z<d;z+=.6)g.strokeRect(x,z,.95,.6);
+      g.fillStyle='#5c6866';
+      for(const z of [.32,d-.53])g.fillRect(0,z,w,.21);
+      speck(g,w,d,1800,.065);
+    },.065);
+    const positions=apron.geometry.attributes.position;
+    for(let i=0;i<positions.count;i++){
+      const t=(positions.getX(i)-742.6)/9.4;
+      positions.setY(i,positions.getY(i)+t*(W.roadY(6)+.11-.065));
+    }
+    apron.geometry.computeVertexNormals();
+  }
   for(const[x,z,d]of[[660,-934,1],[660,-988,-1]]){const f=face(x,z,0,d,24);f&&sign('祈福集团 CLIFFORD',f.x+f.nx*.3,f.top-3,f.z+f.nz*.3,f.ry,Math.min(26,f.L*.9),3,{fg:'#ffffff',glow:2})}
   const T0=tops.find(t=>inside(t.p,828,-910)),y=T0?.top??30;for(const[dx,dz,x,z]of[[-1,0,765,-910],[0,1,828,-857],[0,-1,828,-963],[1,0,893,-910]]){const f=face(x,z,dx,dz,40);if(!f)continue;const w=Math.min(46,f.L*.8);sign(['祈福交通中心','CLIFFORD TRAFFIC CENTER'],f.x+f.nx*.2,f.lo+4.1,f.z+f.nz*.2,f.ry,w*.6,2.8,{bg:'#e9ecec',fg:'#14559f',glow:.8});sign('CLIFFORD WONDERLAND II',f.x+f.nx*.3,f.top-2.2,f.z+f.nz*.3,f.ry,w,3.4,{fg:RB,glow:2});
     for(const s of[-1,1]){const X=f.x-f.nz*s*w*.42,Z=f.z+f.nx*s*w*.42;sign(s>0?['祈福缤纷世界','亲子 美食 娱乐']:['祈福水上世界','CLIFFORD WONDERLAND'],X+f.nx*.24,f.lo+9.6,Z+f.nz*.24,f.ry,9,5,{bg:s>0?'#c8261c':'#1787c4',fg:'#fff',glow:1.2})}}
@@ -505,5 +526,21 @@ function streets(){
       else{[['#2f6e9e',-.27],['#3f4346',.27]].forEach(([c,u])=>{const p=L(u,0);box('metal',p[0],g+.12,p[1],.46,.78,.4,c,ry);box('metal',p[0],g+.9,p[1],.5,.06,.44,'#25292b',ry);const f=L(u,.205);box('metal',f[0],g+.7,f[1],.3,.1,.02,'#0c0e0f',ry)});for(const u of[-.5,.5]){const p=L(u,0);box('metal',p[0],g,p[1],.05,1.1,.05,'#6f7679',ry)}walls.push([...L(-.5,.2),...L(.5,.2)])}}}}
 export function makeLandmarks(scene){S=scene;const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
   for(const[k,a,b,c,d]of W.D.sport)k==='track'?track(a,b,c,d,a<0):courts(a,b,c,d,k==='blue'||k==='tennis',k);for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
+  const entries=tops.filter(t=>t.lobby);
+  if(entries.length){
+    const [c,g]=cv(1024,2048),uv=lobbyPlates(entries.map(t=>t.name),g),map=tx(c);
+    mats.blockNumber=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
+      emissiveIntensity:0,side:T.DoubleSide,roughness:.54});
+    night.push([mats.blockNumber,.82]);
+    const [hall,ctx]=cv(256,512);
+    lobbyLight(ctx);
+    mats.lobbyGlass=mats.foyer.clone();
+    mats.lobbyGlass.emissive.set(0xfff2de);
+    mats.lobbyGlass.emissiveMap=tx(hall);
+    mats.lobbyGlass.emissiveIntensity=0;
+    night.push([mats.lobbyGlass,.68]);
+    for(const t of entries)buildLobby(t.lobby,box,buf,uv,ground);
+  }
+  for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');cliffordSchool();M('school');estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
   {const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2});const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}

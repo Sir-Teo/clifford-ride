@@ -1,3 +1,4 @@
+import {clearLobbyApproaches} from './tower-entry.js';
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
@@ -21,6 +22,7 @@ import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
 import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
+import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees} from './distance.js';
 import {plannerUI} from './plan-ui.js';
@@ -187,9 +189,10 @@ performance.mark('I-surf');
 const advance=roadFollower(W.roads);
 performance.mark('I-graph');
 // ---------- plants, lamps, cars
+const hotel=D.buildings.some(isCliffordHotel);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
+  !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
@@ -198,6 +201,7 @@ performance.mark('I-list');
 // parked scooters along the shops and by the flats
 const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};
 for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z))items.push({x,z,k:5,s:a});
+clearLobbyApproaches(W.tops,items);
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
 wetRoads(W.mats,weather.wet,weather.clock,impact);
