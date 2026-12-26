@@ -82,13 +82,18 @@ function porch({block,quad,windowBay},s,h){
   if(h< -1.93)windowBay(0,h+2.87,b,1.83,Math.min(1.55,-h-.64),3,trim,t);
 }
 
-function approach(local,s){
+export function yueWalk(local,s){
   const {block,quad,ground}=local,{depth,entry:t,sill,foundation}=s;
   const b=depth/2;
   const {width,grade,edge,flights,y0,end,h:finish}=yueApproach(s,ground);
   porch(local,s,y0);
   block(0,foundation,t*(b+sill)/2,2.947,y0-foundation,sill-b,'#c3b7a5','pave');
   const surface=(u,y,v)=>[u*t,y,v*t];
+  // Continue the stone facing along the flared join, including the
+  // short return to the road. A fixed depth can leave daylight below
+  // the downhill edge where the terrain drops away from the landing.
+  const foot=([u,y,v])=>[u,Math.min(y,ground(...yuePoint(s,u,v))-s.base)-.32,v];
+  const facing=(A,B)=>quad('plain',[foot(A),foot(B),B,A],stone);
   const strip=(l,r,v,V,y,Y,colour)=>{
     const p=[surface(l,y,v),surface(l,Y,V),surface(r,Y,V),surface(r,y,v)];
     quad('pave',p,colour,p.map(([x,,z])=>[x/1.5,z/1.5]));
@@ -108,9 +113,8 @@ function approach(local,s){
     }
     for(const side of [-1,1]){
       const x=width*side,A=surface(x,h,v),B=surface(x,Y,V);
-      const foot=([u,y,z])=>[u,y-.85,z];
       const raise=([u,y,z],d)=>[u,y+d,z];
-      quad('plain',[foot(A),foot(B),B,A],stone);
+      if(!steps)facing(A,B);
       if(steps){
         const u=t*x;
         for(const [z,y] of [[v,h],[V,Y]])block(u,y-.115,t*z,.056,.986,.056,iron,'metal');
@@ -123,6 +127,9 @@ function approach(local,s){
   for(let j=0;j<4;j++){
     const l=bands[j],r=bands[j+1];
     const p=[surface(l,finish,end),join(l),join(r),surface(r,finish,end)];
+    if(j===0)facing(p[0],p[1]);
+    if(j===3)facing(p[2],p[3]);
+    facing(p[1],p[2]);
     quad('pave',p,j===0||j===3?'#c8b697':'#a5a89b',p.map(([x,,z])=>[x/1.5,z/1.5]));
   }
 }
@@ -156,7 +163,7 @@ export function makeYue(env,records){
     env.tops.push({yue:s,p,st:1,name:'',floors:7,lo:base,top:base+21.7});
     p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
     shell(local,s);
-    approach(local,s);
+    yueWalk(local,s);
     gardens(local,s);
     yueCrescents(local,s);
     yueWings(local,s);

@@ -177,3 +177,23 @@ test('hillside entrance steps have room for a foot and end at the kerb',()=>{
   }
   assert.ok(stairs>0);
 });
+
+test('stone closes the two sides and road edge of each flared entrance',async()=>{
+  const {yueWalk}=await import('../yue.js');
+  for(const site of sites){
+    const s=fitYue(site,W.ground);
+    const {width,edge,end}=yueApproach(s,W.ground);
+    const faces=[];
+    yueWalk({ground:W.ground,block(){},windowBay(){},quad:(m,p)=>{
+      if(m==='plain')faces.push(p);
+    }},s);
+    const corners=[[-width,end],...[-width,-1.06,0,1.06,width].map(u=>[u,edge(u)]),[width,end]];
+    const at=([x,,z],[u,v])=>x===u*s.entry&&z===v*s.entry;
+    for(let i=1;i<corners.length;i++){
+      const wall=faces.find(p=>at(p[3],corners[i-1])&&at(p[2],corners[i]));
+      assert.ok(wall,label(s)+' return '+i);
+      for(const [u,y,v] of wall.slice(0,2))
+        assert.ok(y+s.base<W.ground(...yuePoint(s,u,v)),label(s));
+    }
+  }
+});
