@@ -74,6 +74,7 @@ try {
 try {
   D=await fetchAsset('./data/world.json',readMap,45000);
   W.setData(D);
+  D=W.D;
 } catch (error) {
   throw Object.assign(new Error('Could not load the map',{cause:error}),{rideStage:'map'});
 }
@@ -186,9 +187,10 @@ performance.mark('I-surf');
 const advance=roadFollower(W.roads);
 performance.mark('I-graph');
 // ---------- plants, lamps, cars
+const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
-    !blocksTravelLane(t.x,t.z,roadH,t.s))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+  !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
+    !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
 clearMedianLamps(items);

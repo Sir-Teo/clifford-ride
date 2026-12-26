@@ -2,6 +2,8 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {wallSeed} from './architecture.js';
+import {terraceGateX} from './terrace-doors.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
@@ -179,10 +181,99 @@ function estateSchool(){let f=face(-628,-78,0,1,40);f&&sign('祈福新村学校'
   patch(-600,-117,-577,-103,10,(g,w,d)=>{g.fillStyle='#3f7fa0';g.beginPath();g.roundRect(0,0,w,d,5);g.fill();g.fillStyle='#3c9a7c';g.beginPath();g.arc(9,6,4,0,7);g.fill();g.fillStyle='#d9b84a';g.beginPath();g.arc(15,9,2.2,0,7);g.fill();g.globalCompositeOperation='source-atop';speck(g,w,d,900,.05)});
   colonnade([[-655,-64],[-655,-90]]);colonnade([[-690,15],[-690,28]]);fence([[-500,-118],[-500,68]],2.2);fence([[-762,-121],[-502,-121]],2.2);fence([[-762,68],[-502,68]],2.2)}
 // ---------- hospital
-function hospital(){const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
-  for(const[x,z,dx,dz,w]of[[-376,-734,0,-1,26],[-240,-725,0,-1,24],[-240,-641,0,1,24],[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
+// The long north face and its two recessed wings. The 2017 plan gives
+// the levels, the spacing of piers and lights follows the 2023 photograph.
+function hospitalFront(tower){
+  const {p,top,lo,floors,podium}=tower,step=(top-lo-1)/floors;
+  const white=lin('#fffdf5'),red=lin('#aa291c'),shadow=lin('#344750');
+  for(let i=0;i<p.length;i++){
+    const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=Math.hypot(u-x,v-z);
+    if(L<10||u>x||Math.abs(z-v)>1||z>-710)continue;
+    const centre=L>50,dx=(u-x)/L,dz=(v-z)/L,angle=Math.atan2(-dz,dx);
+    const point=(s,y,d)=>[x+dx*s-dz*d,y,z+dz*s+dx*d];
+    // Local y denotes a centre. The shared landmark box takes a bottom.
+    const block=(s,y,d,w,h,depth,c)=>box('plain',...point(s,y-h/2,d),w,h,depth,c,angle);
+    const glass=buf('hosp',x,z);
+    function light(s,y,width,height,seed){
+      // Sample a single framed opening in the hospital atlas, retaining
+      // its night lighting and the parallax view through the glazing.
+      const a=s-width/2,b=s+width/2,h=y+height;
+      glass.quad(point(a,y,.34),point(b,y,.34),point(b,h,.34),point(a,h,.34),
+        [-dz,0,dx],[[18,846],[114,846],[114,970],[18,970]].map(([a,b])=>[a/1024,b/1024]),
+        [.82,.89,.95],seed);
+    }
+    const belt=lo+podium*step;
+    block(L/2,(top+lo)/2,.12,L,top-lo,.36,white);
+    // Alternating pairs of high openings on the podium frame the entry.
+    const bays=centre?13:3,span=L/bays;
+    for(let q=0;q<bays;q++){
+      const s=(q+.5)*span,r=span*.35;
+      if(centre&&Math.abs(s-L/2)<11)continue;
+      for(let j=0;j<2;j++){
+        const y=lo+step*3*j+.6,h=step*3-r-1.5;
+        block(s,y+h/2,.38,2*r,h,.13,shadow);
+        put('white',new T.CircleGeometry(r,20,0,PI),at(...point(s,y+h,.45),angle),shadow);
+        for(const offset of [-.35,.35])block(s+offset*r,y+h/2,.47,.1,h,.08,white);
+        for(const dy of [step,step*2])block(s,y+dy,.46,2*r,.23,.09,white);
+      }
+    }
+    block(L/2,belt,.5,L+.6,.64,1.4,white);
+    block(L/2,belt+.48,.44,L+.7,.36,1.6,red);
+    if(centre){
+      // A recessed glazed lobby with a fanlight over the entrance canopy.
+      const mid=L/2,spring=lo+9;
+      block(mid,lo+4.5,.38,15,9,.14,shadow);
+      put('white',new T.CircleGeometry(7.5,28,0,PI),at(...point(mid,spring,.45),angle),shadow);
+      for(let q=-5;q<=5;q++){
+        const dx=q*1.3,h=9+Math.sqrt(7.5**2-dx**2);
+        block(mid+dx,lo+h/2,.5,.13,h,.16,white);
+      }
+      for(const dy of [3.4,8.9,12.3])block(mid,lo+dy,.5,dy>9?13.4:15,.2,.18,white);
+      for(const side of [-1,1])block(mid+side*8.4,lo+step*3,.44,1.15,step*6,.7,white);
+      sign('祈 福 医 院',...point(mid,belt-3.2,.56),angle,14,3.4,{fg:'#14647b',glow:.36});
+      const columns=14,w=L/columns;
+      for(let q=0;q<columns;q++)for(let f=podium;f<floors-1;f++){
+        const s=w*(q+.5),y=lo+step*f+.68;
+        light(s,y,w-.68,step-1.04,wallSeed(919,q,f));
+      }
+      for(const q of [0,3,11,14]){
+        const s=Math.max(.6,Math.min(L-.6,q*w));
+        block(s,(top+belt)/2,.52,1.14,top-belt,.76,white);
+        block(s,top-1,.66,1.65,.65,1,white);
+      }
+      const cap=8*w;
+      block(L/2,top-1.66,.68,cap,5.3,1.2,white);
+      block(L/2,top+.91,-.42,cap+1,.78,4.2,red);
+      block(L/2,top-4.2,.74,cap+.6,.35,1.48,white);
+      sign('祈 福      医 院',...point(L/2,top-1.61,1.32),angle,cap,5.1,{
+        fg:'#172d37',glow:.48,fill:.86,draw:(g,w,h)=>{
+          const s=h*.38;
+          g.translate(w/2,h/2);
+          g.fillStyle='#079acf';g.beginPath();g.roundRect(-s,-s,2*s,2*s,s*.22);g.fill();
+          g.fillStyle='#fff';g.fillRect(-s*.24,-s*.82,s*.48,s*1.64);
+          g.fillRect(-s*.82,-s*.24,s*1.64,s*.48);
+        }});
+      for(const side of [-1,1])sign(side<0?'CLIFFORD':'HOSPITAL',
+        ...point(L/2+side*w*5.5,top-2.65,.48),angle,w*2.55,2.42,{fg:'#22333a',glow:.35});
+    }else{
+      for(const s of [L*.27,L*.72]){
+        block(s,(top+belt)/2,.32,1.85,top-belt-2,.13,shadow);
+        for(let f=podium+1;f<floors;f++)block(s,lo+f*step,.45,2,.2,.16,white);
+      }
+    }
+    for(const y of [belt+step*2,top-step*3]){
+      block(L/2,y,.44,L+.6,.52,1.5,white);
+    }
+    block(L/2,top-.65,.38,L+.5,.45,1.52,white);
+  }
+}
+function hospital(){
+  const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
+  if(tower)hospitalFront(tower);
+  const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
+  for(const[x,z,dx,dz,w]of[[-376,-734,0,-1,26],...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
   for(const[x,z,dx]of[[-292,-690,-1],[-191,-690,1]]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
-  for(const[x,z]of[[-376,-761],[-240,-725]]){const f=face(x,z,0,-1,45);if(!f)continue;const y=ground(f.x,f.z-7),X=f.x,Z=f.z-4.5;if(roadGap(X,Z)<4)continue;box('white',X,y+5,Z,22,.8,9,WH);box('white',X,y+5.8,Z,23,.3,10,lin('#b55a38'));for(const i of[-9.6,-3.4,3.4,9.6]){cyl('white',X+i,y-.3,Z-3.6,.42,5.4,WH,16);solid(X+i,Z-3.6,.8,.8)}sign('CLIFFORD HOSPITAL',X,y+5.42,Z-4.52,PI,15,.75,{fg:teal,serif:true,glow:1});for(let i=0;i<9;i++){const q=(i-4)*4.6;if(Math.abs(q)<3)continue;put('glass',new T.CircleGeometry(1.4,16,0,PI),at(X+q,y+10.6,f.z-.1,PI),[.8,.95,1]);box('glass',X+q,y+7.3,f.z-.06,2.8,3.3,.06,[.8,.95,1])}}
+  for(const[x,z]of[[-376,-761],[-240,-725]]){const f=face(x,z,0,-1,45);if(!f)continue;const y=ground(f.x,f.z-7),X=f.x,Z=f.z-4.5;if(roadGap(X,Z)<4)continue;box('white',X,y+5,Z,22,.8,9,WH);box('white',X,y+5.8,Z,23,.3,10,lin('#b55a38'));for(const i of[-9.6,-3.4,3.4,9.6]){cyl('white',X+i,y-.3,Z-3.6,.42,5.4,WH,16);solid(X+i,Z-3.6,.8,.8)}sign('CLIFFORD HOSPITAL',X,y+5.42,Z-4.52,PI,15,.75,{fg:teal,serif:true,glow:1});if(tower&&x===-240)continue;for(let i=0;i<9;i++){const q=(i-4)*4.6;if(Math.abs(q)<3)continue;put('glass',new T.CircleGeometry(1.4,16,0,PI),at(X+q,y+10.6,f.z-.1,PI),[.8,.95,1]);box('glass',X+q,y+7.3,f.z-.06,2.8,3.3,.06,[.8,.95,1])}}
   const fz=-776;if(roadGap(-376,fz)>7)fountain(-376,fz,6,2);if(roadGap(-240,-760)>9){hedge(-240,-760,7,0,2*PI,.7,.9);cyl('plain',-240,ground(-240,-760)-.2,-760,1,1.8,'#d9d3c6',16);cyl('plain',-240,ground(-240,-760)+1.6,-760,.42,2.4,'#f2f0ea',12,.24);ball('plain',-240,ground(-240,-760)+4.3,-760,.34,'#f2f0ea')}
   for(const[x,z]of[[-176,-833],[-113,-848]]){const y=ground(x,z);cyl('white',x,y,z,.22,7,WH,10);put('white',new T.ConeGeometry(8,2.6,24,1,true),at(x,y+6.4,z),[.97,.97,.95]);if(roadGap(x,z)>.5)solid(x,z,.5,.5)}}
 // ---------- hotel, offices, Clifford Wonderland, traffic centre
@@ -350,7 +441,7 @@ const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=buf(mat,x,z),p=o.attributes.posit
 // black railings on top, a gate with a small tiled roof, and a clipped hedge along the kerb
 const HN=new Map();// house numbers run along each row
 /* where neighbours stand and chat: x, z, way to face, kind, seed */export const GATES=[];
-function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=x0+w*(.6+r()*.12),old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92),k=r();
+function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=terraceGateX(x0,x1,r())-gw/2,old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92),k=r();
   const B=buf('pave',x0,z0),V4=(X,Z)=>[X,g(X,Z)+.07,Z];for(const[p,q]of[[x0,(x0+x1)/2],[(x0+x1)/2,x1]])B.quad(V4(p,z0),V4(q,z0),V4(q,z),V4(p,z),[0,1,0],[[p*.4,z0*.4],[q*.4,z0*.4],[q*.4,z*.4],[p*.4,z*.4]],[.9,.9,.88]);
   const R=buf('rail',x0,z0),bk=[.018,.024,.026],rail=(xa,xb,y,h)=>{const u=(xb-xa)/1.04;R.quad([xa,y,z],[xb,y,z],[xb,y+h,z],[xa,y+h,z],[0,0,s],[[0,0],[u,0],[u,1],[0,1]],bk)};
   const pier=(X,h)=>{const y=g(X,z);box('plain',X,y-.3,z,.36,h+.3,.36,c);box('plain',X,y+h,z,.46,.09,.46,cap);return y+h+.09};

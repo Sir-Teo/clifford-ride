@@ -1,22 +1,142 @@
-// Things fixed to house walls: window surrounds, security grilles and air conditioners. Drawn only near the rider.
+// Things fixed to house walls. Only drawn near the rider. +Z faces the street.
 import * as T from './lib/three.module.min.js';
-function build(){const P=[],N=[],C=[],I=[];
-  const quad=(a,b,c,d,n,k)=>{const o=P.length/3;for(const q of[a,b,c,d]){P.push(...q);N.push(...n);C.push(k,k,k)}I.push(o,o+1,o+2,o,o+2,o+3)};
-  const tint=(from,rgb)=>{for(let i=from;i<C.length;i+=3)for(let j=0;j<3;j++)C[i+j]*=rgb[j]};
-  const box=(x0,x1,y0,y1,z0,z1,k=1,back=false)=>{const f=C.length;quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],k);quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],k);quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],k*.8);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],k);quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],k);if(back)quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],k);return f};
-  const disc=(x,y,z,R,k,n=18)=>{const o=P.length/3,f=C.length;P.push(x,y,z);N.push(0,0,1);C.push(k,k,k);for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;P.push(x+Math.cos(a)*R,y+Math.sin(a)*R,z);N.push(0,0,1);C.push(k,k,k);if(i)I.push(o,o+i,o+i+1)}return f};
-  const done=()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g};
-  return{box,disc,tint,done}}
+
+function build(){
+  const P=[],N=[],C=[],I=[];
+  const quad=(a,b,c,d,n,rgb)=>{
+    const o=P.length/3;
+    for(const q of [a,b,c,d]){P.push(...q);N.push(...n);C.push(...rgb)}
+    I.push(o,o+1,o+2,o,o+2,o+3);
+  };
+  const white=[1,1,1];
+  const box=(x0,x1,y0,y1,z0,z1,color=white,back=false,caps=true)=>{
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],color);
+    if(caps){
+      quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],[0,1,0],color);
+      quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0],color.map(c=>c*.8));
+    }
+    quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],color);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],color);
+    if(back)quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],color);
+  };
+  const disc=(x,y,z,R,color,n)=>{
+    const o=P.length/3;
+    for(let i=-1;i<n;i++){
+      const a=i/n*Math.PI*2,r=i<0?0:R;
+      P.push(x+Math.cos(a)*r,y+Math.sin(a)*r,z);N.push(0,0,1);C.push(...color);
+      if(i>=0)I.push(o,o+i+1,o+(i+1)%n+1);
+    }
+  };
+  const done=()=>{
+    const g=new T.BufferGeometry();
+    for(const [name,values] of [['position',P],['normal',N],['color',C]])
+      g.setAttribute(name,new T.Float32BufferAttribute(values,3));
+    g.setIndex(I);
+    return g;
+  };
+  return {box,quad,disc,done};
+}
+
+// The cage is scaled in the wall plane. Depth stays in metres so the
+// planters can sit on the exposed part of the shelf, beyond the stone sill.
+function planter(b,x,rise,height,clay,flowers){
+  const y=-.56+rise,z=.28;
+  const rim=(i,r,h)=>[x+Math.sin(i*Math.PI/3)*r,h,z+Math.cos(i*Math.PI/3)*r];
+  for(let i=0;i<6;i++){
+    const t=(i+.5)*Math.PI/3,n=[Math.sin(t),0,Math.cos(t)];
+    b.quad(rim(i,.058,-.56),rim(i+1,.058,-.56),rim(i+1,.083,y-.025),rim(i,.083,y-.025),
+      new T.Vector3(n[0],-.025*Math.cos(Math.PI/6)/(rise-.025),n[2]).normalize().toArray(),clay);
+    b.quad(rim(i,.083,y-.025),rim(i+1,.083,y-.025),rim(i+1,.083,y),rim(i,.083,y),n,clay.map(c=>c*1.35));
+  }
+  for(const i of [1,3])b.quad(rim(0,.083,y),rim(i,.083,y),rim(i+1,.083,y),rim(i+2,.083,y),[0,1,0],[.09,.05,.03]);
+  // Overlap narrow lower leaves with broader, brighter tips.
+  for(let i=0;i<9;i++){
+    const dx=Math.sin(i*2.4+x)*.145,dy=height*(.45+.55*i/8),d=z+Math.cos(i*2.4+x)*.078;
+    const tip=[x+dx,y+dy,d],w=.038,len=Math.hypot(z-d,dy);
+    b.quad([x,y,z],[x+dx*.64+w,y+dy*.54,z+(d-z)*.54],tip,[x+dx*.64-w,y+dy*.54,z+(d-z)*.54],
+      [0,(z-d)/len,dy/len],[.06+i*.017,.22+i*.046,.042+i*.008]);
+    if(flowers&&i>=7){
+      const [u,v]=tip;
+      b.quad([u,v-.033,d+.012],[u+.054,v+.007,d+.012],[u+.018,v+.031,d+.012],[u-.014,v,d+.012],[0,0,1],[1,.055,.28]);
+      b.quad([u,v-.033,d+.016],[u+.003,v+.029,d+.016],[u-.035,v+.052,d+.016],[u-.041,v,d+.016],[0,0,1],[.83,.017,.15]);
+    }
+  }
+}
+
+function grille(pots){
+  const b=build(),d=.42;
+  // Both ends of each upright terminate inside the frame or stonework.
+  for(let i=0;i<=10;i++){
+    const x=-.52+i*.104;
+    b.box(x-.005,x+.005,-.56,.5,d-.012,d,undefined,true,false);
+  }
+  for(const s of [-1,1])for(const z of [.02,.15,.28])
+    b.box(s*.52-.005,s*.52+.005,z<.16 ? -.5 : -.56,.5,z,z+.012,undefined,true,false);
+  for(const y of [-.56,-.2,.16,.5]){
+    b.box(-.525,.525,y-.006,y+.006,d-.016,d+.004,undefined,true);
+    for(const s of [-1,1])b.box(s*.52-.006,s*.52+.006,y-.006,y+.006,y<-.5 ? .155 : 0,d,undefined,true);
+  }
+  b.box(-.525,.525,-.575,-.56,.155,d,[.8,.8,.8]);
+  if(pots){
+    planter(b,-.3,.14,.25,[.7,.21,.1],true);
+    planter(b,.02,.105,.16,[.15,.39,.37],false);
+    planter(b,.27,.155,.31,[.82,.37,.17],true);
+  }
+  return b.done();
+}
+
+function condenser(){
+  const b=build(),seam=[.23,.25,.26],steel=[.46,.49,.5];
+  const panel=(x,X,y,Y,z,c)=>b.quad([x,y,z],[X,y,z],[X,Y,z],[x,Y,z],[0,0,1],c);
+  // 845 x 595 x 300 mm including the lip of the lid. The rear rails
+  // meet the wall 10 mm behind the placement origin used in world.js.
+  b.box(-.417,.417,-.2975,.274,.065,.355,[.91,.9,.84],true);
+  b.box(-.4225,.4225,.274,.2975,.06,.36,undefined,true);
+  for(const x of [-.3,.3]){
+    b.box(x-.024,x+.024,-.35,.218,-.01,.018,steel);
+    b.box(x-.021,x+.021,-.344,-.2975,.018,.36,steel);
+  }
+  // Static propeller behind the wire grid. Space the layers in depth to
+  // keep them distinct when viewed obliquely from the street.
+  const cx=-.13;
+  b.disc(cx,0,.357,.244,steel,20);
+  b.disc(cx,0,.36,.225,[.045,.052,.06],20);
+  for(let i=0;i<3;i++){
+    const at=(r,a)=>[cx+r*Math.cos(i*2*Math.PI/3+a),r*Math.sin(i*2*Math.PI/3+a),.363];
+    b.quad(at(.025,-.45),at(.155,-.04),at(.15,.82),at(.035,.68),[0,0,1],[.17,.19,.2]);
+    b.quad(at(.155,-.04),at(.215,.2),at(.213,.83),at(.15,.82),[0,0,1],[.21,.23,.24]);
+  }
+  for(let i=-5;i<=5;i++){
+    const y=i*.042,w=Math.sqrt(.23**2-y*y);
+    panel(cx-w,cx+w,y-.004,y+.004,.366,[.65,.68,.68]);
+  }
+  for(let i=-2;i<=2;i++){
+    const x=i*.09,h=Math.sqrt(.23**2-x*x);
+    panel(cx+x-.004,cx+x+.004,-h,h,.369,[.74,.76,.76]);
+  }
+  b.disc(cx,0,.373,.047,[.82,.83,.8],10);
+  panel(.143,.148,-.296,.273,.358,seam);
+  panel(.195,.372,.122,.177,.358,[.12,.35,.41]);
+  for(let i=0;i<6;i++){
+    const y=-.206+i*.041;
+    panel(.21,.36,y,y+.014,.358,steel);
+    b.quad([-.419,y,.088],[-.419,y,.319],[-.419,y+.031,.319],[-.419,y+.031,.088],[-1,0,0],seam);
+  }
+  return b.done();
+}
+
 export function fittingModels(){
-  // window surround: one unit wide and high, scaled to each window
-  const w=build();w.box(-.58,.58,-.575,-.5,0,.17);w.box(-.56,.56,.5,.555,0,.12);w.box(-.55,-.5,-.5,.5,0,.065,.97);w.box(.5,.55,-.5,.5,0,.065,.97);
-  const grille=pots=>{const b=build(),d=.42;for(let i=0;i<=10;i++){const x=-.52+i*.104;b.box(x-.005,x+.005,-.56,.5,d-.012,d,1,true)}for(const s of[-1,1])for(const z of[.02,.15,.28])b.box(s*.52-.005,s*.52+.005,-.56,.5,z,z+.012,1,true);
-    for(const y of[-.56,-.2,.16,.5]){b.box(-.525,.525,y-.006,y+.006,d-.016,d+.004,1,true);for(const s of[-1,1])b.box(s*.52-.006,s*.52+.006,y-.006,y+.006,0,d,1,true)}b.box(-.525,.525,-.575,-.56,0,d,.8);
-    if(pots)for(const[x,h]of[[-.3,.2],[.02,.13],[.27,.24]]){b.tint(b.box(x-.05,x+.05,-.56,-.44,.14,.3),[.75,.36,.22]);b.tint(b.box(x-.085,x+.085,-.44,-.44+h,.1,.34),[.16,.34,.1]);b.tint(b.box(x-.05,x+.05,-.44+h,-.4+h+.03,.15,.29),[.24,.44,.14])}return b.done()};
-  const a=build();a.box(-.43,.43,-.29,.29,.06,.36,1,true);a.tint(a.disc(-.12,0,.363,.235,1),[.5,.52,.52]);a.tint(a.disc(-.12,0,.366,.215,1),[.13,.14,.14]);a.tint(a.disc(-.12,0,.369,.05,1),[.7,.72,.72]);for(let i=0;i<5;i++){a.tint(a.box(-.325,.085,-.17+i*.085-.004,-.17+i*.085+.004,.366,.374),[.62,.64,.64])}for(let i=0;i<6;i++)a.tint(a.box(.2,.37,-.2+i*.075,-.17+i*.075,.36,.364),[.6,.61,.61]);
-  for(const x of[-.32,.32])a.tint(a.box(x-.02,x+.02,-.35,-.29,0,.36),[.35,.36,.36]);
-  const wall=new T.MeshStandardMaterial({vertexColors:true,roughness:.8}),steel=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.35});
-  return{win:[w.done(),wall],bare:[grille(false),steel],pots:[grille(true),steel],ac:[a.done(),new T.MeshStandardMaterial({vertexColors:true,roughness:.55})]}}
+  // Window surround scaled to each opening.
+  const w=build(),jamb=[.97,.97,.97];
+  w.box(-.58,.58,-.575,-.5,0,.17);
+  w.box(-.56,.56,.5,.555,0,.12);
+  w.box(-.55,-.5,-.5,.5,0,.065,jamb);
+  w.box(.5,.55,-.5,.5,0,.065,jamb);
+  const material=(roughness,metalness=0)=>new T.MeshStandardMaterial({vertexColors:true,roughness,metalness});
+  const steel=material(.42,.35);
+  return {win:[w.done(),material(.8)],bare:[grille(false),steel],pots:[grille(true),steel],ac:[condenser(),material(.55)]};
+}
+
 // Guangzhou passenger cars. Every fictional serial deliberately includes
 // I or O. Keep 4 × 16 cells and top-down rows in sync with assets.js.
 export function plateSheet(){

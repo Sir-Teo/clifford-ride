@@ -36,6 +36,9 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ### Inspect the evidence
 
+- [Hospital and tower references](docs/qifu-references.md) compare four buildings with a 2017 site plan and explain the five stepped roofs at 祈福名望天下. The runtime applies those corrections separately from the original export.
+- [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
+
 - [Development notes](docs/development.md) cover the changes, repeatable checks and open questions.
 - [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicting counts.
 - [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
@@ -62,6 +65,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - `tools/people.json` is the source for the avatar packs. Run `python3 tools/pack_people.py` after editing it.
 
 - `index.html`, `app.js`: page, controls, riding, traffic, lighting
+- `architecture.js` and `terrace-doors.js` handle the hospital plan, tower profiles, roof supports and door placement.
 - `world.js`: ground, streets, buildings, water. `models.js`: trees, cars, buses, grass, the bike
 - `life.js`: people on foot, electric scooters
 - `assets.js`, `models/`: loads the detailed cars, scooters and people
