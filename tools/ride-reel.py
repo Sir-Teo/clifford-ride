@@ -1,4 +1,4 @@
-"""Join the three published rides in daylight order with MP4 chapter markers."""
+"""Join the four published rides in daylight order with MP4 chapter markers."""
 import json
 import pathlib
 import subprocess
@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 media = pathlib.Path(__file__).resolve().parents[1] / 'media'
-inputs = [media / name for name in ('clifford-ride.mp4', 'ninth-street.mp4', 'haojing.mp4')]
+inputs = [media / name for name in ('clifford-ride.mp4', 'ninth-street.mp4', 'haojing.mp4', 'kornville.mp4')]
 
 
 def chapters():
@@ -18,9 +18,10 @@ def chapters():
     assert len(marks) == 7 and marks[5][0] == 896
     marks = marks[:5] + [
         (896, '绿怡花园九街 · LÜYI GARDEN   /   9TH STREET'),
-        (1184, '湖畔豪庭 · HUPAN HAOTING   /   HAOJING WEST ROAD')
-    ] + [(frame + 576, title) for frame, title in marks[5:]]
-    ends = [frame for frame, _ in marks[1:]] + [1728]
+        (1184, '湖畔豪庭 · HUPAN HAOTING   /   HAOJING WEST ROAD'),
+        (1472, '康怡雅园 · KORNVILLE')
+    ] + [(frame + 864, title) for frame, title in marks[5:]]
+    ends = [frame for frame, _ in marks[1:]] + [2016]
     yield ';FFMETADATA1'
     yield 'title=Clifford Ride · 祈福新邨'
     yield 'comment=3D reconstruction. Map © OpenStreetMap contributors, ODbL.'
@@ -30,7 +31,7 @@ def chapters():
 
 def assemble(output):
     # At 24 fps and 48 kHz each frame spans exactly 2000 stereo samples.
-    parts = [(0, 0, 896), (1, 0, 288), (2, 0, 288), (0, 896, 1152)]
+    parts = [(0, 0, 896), (1, 0, 288), (2, 0, 288), (3, 0, 288), (0, 896, 1152)]
     filters = []
     for i, (source, a, b) in enumerate(parts):
         video = f'[{source}:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS'
@@ -38,11 +39,12 @@ def assemble(output):
         if i == 0:
             video += ',fade=out:s=889:n=7'
             audio += ',afade=out:ss=1777600:ns=14400'
-        if i == 3:
+        if i == len(parts) - 1:
             video += ',fade=in:s=0:n=7'
             audio += ',afade=in:ss=0:ns=14400'
         filters.extend([video + f'[v{i}]', audio + f'[a{i}]'])
-    filters.append('[v0][a0][v1][a1][v2][a2][v3][a3]concat=n=4:v=1:a=1[v][a]')
+    order = ''.join(f'[v{i}][a{i}]' for i in range(len(parts)))
+    filters.append(order + f'concat=n={len(parts)}:v=1:a=1[v][a]')
     with tempfile.TemporaryDirectory() as tmp:
         metadata = pathlib.Path(tmp) / 'chapters.txt'
         metadata.write_text('\n'.join(chapters()) + '\n', encoding='utf-8')
@@ -50,9 +52,9 @@ def assemble(output):
             'ffmpeg', '-nostdin', '-v', 'error', '-n',
             *[arg for file in inputs for arg in ('-threads', '2', '-i', file)],
             '-f', 'ffmetadata', '-i', metadata, '-filter_complex', ';'.join(filters),
-            '-map', '[v]', '-map', '[a]', '-map_metadata', '3', '-map_chapters', '3',
+            '-map', '[v]', '-map', '[a]', '-map_metadata', str(len(inputs)), '-map_chapters', str(len(inputs)),
             '-c:v', 'libx264', '-threads', '3', '-preset', 'fast', '-crf', '17',
-            '-maxrate', '5100k', '-bufsize', '9M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
+            '-maxrate', '4600k', '-bufsize', '9M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output
         ], check=True)
 

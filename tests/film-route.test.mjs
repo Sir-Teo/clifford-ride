@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,pose} from '../tools/ride-footage.cjs';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
 
@@ -68,4 +68,17 @@ test('Haojing West Road stays northbound at 9 km/h while looking from west to ea
     assert.ok(a.pan>=b.pan&&a.pan-b.pan<.009);
   }
   assert.ok(pose(haojing,0).pan>.5&&pose(haojing,287).pan<-.5);
+});
+
+test('Kornville keeps the same wheel speed through the straight and the fountain arc',()=>{
+  assert.equal(kornville[1]+pearl[1],12*24);
+  for(const shot of [kornville,pearl])for(let i=0;i<shot[1];i++){
+    const a=pose(shot,i),b=pose(shot,i+1);
+    assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-2.38)<.00001);
+    assert.ok(Math.abs(a.pan-b.pan)*24<.26);
+    if(shot===pearl){
+      assert.ok(Math.abs(Math.hypot(a.x+593.35,a.z-511)-19.45)<1e-6);
+      assert.ok(b.h<a.h);
+    }else assert.ok(b.x>a.x&&Math.abs(a.z-425.6)<.15);
+  }
 });

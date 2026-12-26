@@ -93,7 +93,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert(speedBox.x>=0&&speedBox.x+speedBox.width<=width+1,'speed options fit viewport');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
-    for(const [query,file,link] of [['9','ninth-street','ride9'],['haojing','haojing','haojing']]){
+    for(const [query,file,link] of [['9','ninth-street','ride9'],['haojing','haojing','haojing'],['kornville','kornville','kornville']]){
       const selector='tour.html?street='+query;
       await page.locator('a[href="./'+selector+'"]').click();
       await page.waitForURL(new URL(selector,root).href);
@@ -124,13 +124,13 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await page.waitForURL(new URL('tour.html?cut=full',root).href);
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
-    assert.ok(Math.abs(long[0]-72)<.08);
-    assert.equal(long[1],new URL('media/estate-tour.mp4',root).href);
+    assert.ok(Math.abs(long[0]-84)<.08);
+    assert.equal(long[1],new URL('media/estate-tour.mp4?v=84',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
-      [0,8,13.333,18.667,24,37.333,49.333,61.333,66.667]);
+      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,78.667]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for(const [chapter,seconds] of [[6,49.333],[4,24]]){
+    for(const [chapter,seconds] of [[7,61.333],[6,49.333],[4,24]]){
       await stops.nth(chapter).click();
       await page.waitForFunction(t=>{
         const v=document.querySelector('video');

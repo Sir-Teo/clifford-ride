@@ -24,7 +24,11 @@ const ninth=['ninth',ninthPass.seconds*24,ninthPass.x,ninthPass.z,ninthPass.head
 // Northbound on the straight stretch of 豪景西路, looking across the
 // paving circles from the narrow west side to the broad eastern plots.
 const haojing=['haojing',288,164.46,478.1,-.000768,2.50,.53,-.53,.145,0];
-const takes=[...shots,ninth,haojing];
+// The Kornville film cuts once, from a garden lane to the curved
+// drive around the shell fountain. The bike follows the arc itself.
+const kornville=['kornville',180,-653.3,425.6531,Math.atan2(62.7,.6),2.38,.17,-.66,.162,0];
+const pearl=['pearl',108,-593.35+19.45*Math.cos(.35),511+19.45*Math.sin(.35),.35,2.38,.91,1.59,.048,0];
+const takes=[...shots,ninth,haojing,kornville,pearl];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -36,6 +40,15 @@ function pose(shot,frame){
     const turn=ease(Math.min(1,Math.max(0,(u-.188)/.64)));
     pan=from+(to-from)*turn;
     tilt=pitch-.11*Math.sin(Math.PI*turn);
+  }
+  if(name==='kornville'||name==='pearl'){
+    const turn=ease(Math.min(1,Math.max(0,(u-.055)/.883)));
+    pan=from+(to-from)*turn;
+    tilt=pitch-(name==='pearl'?.08:.115)*Math.sin(Math.PI*turn);
+    if(name==='pearl'){
+      const a=h-distance/19.45;
+      return {x:-593.35+19.45*Math.cos(a),z:511+19.45*Math.sin(a),h:a,v,pan,tilt};
+    }
   }
   if(name==='street'){
     // Integrate the braking curve, so the wheel speed always matches
@@ -50,7 +63,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,haojing,pose};
+module.exports={shots,ninth,haojing,kornville,pearl,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);
@@ -99,16 +112,17 @@ async function capture([name,out,only]){
     },{first:pose(shot,0),time:shot[9]});
     for(let i=0;i<shot[1];i++){
       const write=frame===null||i===frame;
-      const jpeg=await page.evaluate(({p,write})=>{
+      const jpeg=await page.evaluate(({p,write,curve})=>{
         const {bike,look,tick,R,render}=window.ride;
         Object.assign(look,{x:p.pan,y:p.tilt,t:10});
         Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:p.v});
+        if(curve)Object.assign(bike,{st:-.057,lean:-.018});
         tick(1/24);
         if(!write)return;
         window.captureDraw=true;R.shadowMap.needsUpdate=true;render();
         if(R.getContext().isContextLost())throw Error('Lost WebGL context');
         return R.domElement.toDataURL('image/jpeg',.975).split(',')[1];
-      },{p:pose(shot,i),write});
+      },{p:pose(shot,i),write,curve:name==='pearl'});
       if(write){
         fs.writeFileSync(files[i],Buffer.from(jpeg,'base64'),{flag:'wx'});
         console.log(files[i]);
