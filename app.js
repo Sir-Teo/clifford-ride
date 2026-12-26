@@ -43,7 +43,7 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
+import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {makeLandmarks,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -514,7 +514,7 @@ function districtRide(hash){
 const district=districtRide(location.hash);
 let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
-if(atGarden){cam.fov=51;cam.updateProjectionMatrix()}
+if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
 const lk={...(atGarden?gardenView:overview)},goal={...lk};let fly=null;
 function leaveGarden(){

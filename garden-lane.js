@@ -16,9 +16,11 @@ export function courtPoint(u,v){
   const {x,z,dx,dz}=COURT;
   return [x+dx*u-dz*v,z+dz*u+dx*v];
 }
-const yaw=-.70,p=.282,d=20.45;
-export const gardenView={x:204.75-Math.sin(yaw)*Math.cos(p)*d,
-  z:-508.84-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
+// Matched to the 4:3 reference using the gate feet and the horizon.
+export const gardenFov=57.8;
+const yaw=-.745,p=.260,d=20.2;
+export const gardenView={x:204.55-Math.sin(yaw)*Math.cos(p)*d,
+  z:-508.50-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
 export const gardenFenceX=z=>228.26+.0036*(z+524);
 // Local estimates from the aerial and balcony view. Avoid assigning lot
 // numbers or repeating parked vehicles mechanically along the curb.

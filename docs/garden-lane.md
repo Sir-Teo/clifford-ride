@@ -52,6 +52,10 @@ Six houses face south and six face north in this part of the model. The aerial p
 
 The mapped cross streets skip 四街 and 十四街. The change from six to four buildings across happens south of 九街. The seven broad rows sit midway between the adjacent streets to leave a garden on both sides. These proportions follow aerial comparisons and street spacing. They are estimates.
 
+## Balcony framing
+
+The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 57.8° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within ten pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
+
 ## Visible details
 
 * The [detached villas on 十八街](../garden-villa.js) have three levels, projecting glazed bays, two hipped tile roofs, shaded windows and balconies. The featured villa has an extra balcony overlooking the junction.

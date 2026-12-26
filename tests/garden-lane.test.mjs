@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import * as G from '../garden-lane.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
@@ -78,6 +79,23 @@ test('the full garden strip follows the change from six to four homes per row',(
     roofs[i]=footprint(roofs[i]);
   }
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
+});
+
+test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
+  const {x,z,p,yaw,d}=view,y=W.ground(x,z);
+  const cam=new PerspectiveCamera(G.gardenFov,4/3,.05,1000);
+  cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
+  cam.lookAt(x,y,z);
+  cam.updateMatrixWorld();
+  // Match the outer stiles and the lower rail in garden-gate.js.
+  const height=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))))+.073;
+  for(const [u,px,py] of [[1.654,420,748],[-1.654,692,690]]){
+    const [X,Z]=G.courtPoint(u,0);
+    const q=new Vector3(X,height,Z).project(cam);
+    assert.ok(Math.hypot((1+q.x)*640-px,(1-q.y)*480-py)<10);
+  }
+  const horizon=480*(1-Math.tan(p)/Math.tan(G.gardenFov*Math.PI/360));
+  assert.ok(Math.abs(horizon-249)<5);
 });
 
 test('the balcony looks across the east end of 十八街 toward the school',()=>{
