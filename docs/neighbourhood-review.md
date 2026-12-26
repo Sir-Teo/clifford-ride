@@ -22,7 +22,7 @@ Use the main roundabout, the lake and island, the east side of the sports field,
 |---|---|---|
 | [绿怡花园](garden-lane.md) | Replaced 49 generic terrace outlines with 136 modelled roofs in 25 rows. The southern seven rows have four wide roofs each. | A roof can cover several households. Only the featured entrance is labelled. |
 | [十八街 junction](https://teozeng.dev/clifford-ride/layout.html#corner) | Moved the shared junctions on 十七街, 十八街 and 十九街. The featured villa sits south of 十八街. The corner plan shows three cars at different angles. | Gate direction, parking positions and the fence line are estimates. |
-| [Clifford School](school-garage.md) | Opened two courts in the southwest building, raised the pitch over the garage and separated the ramps on 学院路. | The garage openings use relative map offsets. The actual curb edges may differ. |
+| [Clifford School](school-garage.md) | Opened two courts in the southwest building, raised the pitch over the garage, separated the ramps on 学院路 and added the entrance canopy opposite 十八街 using [Baidu Panorama](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP). | The garage openings use relative map offsets. The actual curb edges may differ. |
 | C区 | Adjusted 84 of the 640 roof choices and kept their existing plots. | Roof colours do not establish construction dates or household boundaries. |
 | [活力花园二期](huoli-layout.md) | Added two residential towers and a lower northern annex. | Heights are estimated. The exact outlines at ground level remain unknown. |
 

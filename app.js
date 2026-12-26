@@ -6,6 +6,7 @@ import {clearLobbyApproaches} from './tower-entry.js';
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {gardenCar} from './garden-cars.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
@@ -21,7 +22,7 @@ import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
-import {blocksSchoolGarage} from './school-garage.js';
+import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {makeLandmarks,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
@@ -202,7 +203,7 @@ const hotel=D.buildings.some(isCliffordHotel);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
+  !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 items.push(...gardenSpaces,...gardenTrees);
@@ -255,7 +256,7 @@ const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
 // only its draw indices, preserving model assignments and street poses.
-const gardenCars=new Set(gardenSpaces);
+const gardenCars=new Set(gardenSpaces),localSUVs=[];
 const carOrder=new Uint32Array(by[4].n),carRange=new Float64Array(by[4].n);
 function overheadCars(cars,x,z,limit,radiusSq){
   let count=0;
@@ -273,7 +274,15 @@ function overheadCars(cars,x,z,limit,radiusSq){
 {
   const o=by[4];
   poseParkedCars(o,CARS.cars,S,W.mats,ground,CARS.trim?by[5]:null);
-  split(o,parkedModel,8).forEach((p,k)=>{
+  // Custom vehicles use the measured wheel planes through the close
+  // and middle ranges. Only the overhead/distant layer is shared.
+  for(const car of gardenSpaces)if(car.vehicle){
+    const i=o.a.indexOf(car);
+    const body=gardenCar(car.vehicle);
+    body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
+    body.matrixWorldNeedsUpdate=true;S.add(body);localSUVs.push({car,body});
+  }
+  split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
     if(!p.n)return;
     const g=CARS.cars[k];
     layer(p,[[g[0],CARS.still]],0,34*q,1,120);
@@ -291,6 +300,8 @@ performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
 function bucket(x,z,mode,force){
   if(time===2)streetLights.update(x,z,mode==='air');
   if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mode==='air'?120:mode==='low'?40:14))return;bx=x;bz=z;const chg=bm!==mode;bm=mode;const air=mode==='air',hov=mode==='low';
+  for(const {car,body} of localSUVs)
+    body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
   distantCanopy(x,z,mode,MI);
   distantPalms(x,z,mode,MI);
   for(const l of layers){
@@ -459,6 +470,7 @@ function safeStart(start){
     const shift=facadeOffset(n.x,n.z,tx,tz,o,wallH)-o;
     x-=tz*shift;z+=tx*shift;
   }
+  x=schoolLaneX(x,z,h);
   [x,z]=constrainBike(x,z,D.box);
   return {x,z,h};
 }
@@ -594,10 +606,10 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   // Extra steering lock only for tight, low-speed Cruise turnarounds.
   const lim=(cruise?.uTurn?1:.62)/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
   // cruising into a corner: ease back to the middle of the road and turn to face along it
-  if(!cruise)pull=stuckT=0;if(pull>0&&n){pull-=dt;const k=1-Math.exp(-dt*4),t=W.at(cruise.r,cruise.d),h=Math.atan2(t[0]-n.x,-(t[1]-n.z));bike.x+=(n.x-bike.x)*k;bike.z+=(n.z-bike.z)*k;bike.h+=Math.atan2(Math.sin(h-bike.h),Math.cos(h-bike.h))*k;bike.v=.5;bike.st*=.8}
+  if(!cruise)pull=stuckT=0;if(pull>0&&n){pull-=dt;const k=1-Math.exp(-dt*4),t=W.at(cruise.r,cruise.d),h=Math.atan2(t[0]-n.x,-(t[1]-n.z));bike.x+=(schoolLaneX(n.x,n.z,h)-bike.x)*k;bike.z+=(n.z-bike.z)*k;bike.h+=Math.atan2(Math.sin(h-bike.h),Math.cos(h-bike.h))*k;bike.v=.5;bike.st*=.8}
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;
     for(const w of wallH.get(x,z)){const s=seg(x,z,[w[0],w[1]],[w[2],w[3]]);if(s[0]<.6){const k=(.6-s[0])/(s[0]||1);x+=(x-s[1])*k;z+=(z-s[2])*k;hit=1}}
-    for(const t of thingH.get(x,z)){if(t.k===4){const c=Math.cos(t.s),s=Math.sin(t.s),dx=x-t.x,dz=z-t.z;let l=dx*s+dz*c,w=dx*c-dz*s;if(Math.abs(l)<2.6&&Math.abs(w)<1.2){const e=Math.sign(w||1)*1.2-w,f=Math.sign(l||1)*2.6-l;if(Math.abs(e)<Math.abs(f)){x+=e*c;z-=e*s}else{x+=f*s;z+=f*c}hit=1}}else{const r=t.k===3?.4:.5,d=Math.hypot(x-t.x,z-t.z);if(d<r){x+=(x-t.x)*(r-d)/(d||1);z+=(z-t.z)*(r-d)/(d||1);hit=1}}}
+    for(const t of thingH.get(x,z)){if(t.k===4){const c=Math.cos(t.s),s=Math.sin(t.s),dx=x-t.x,dz=z-t.z;const l=dx*s+dz*c,w=dx*c-dz*s,len=t.halfLength??2.6;if(Math.abs(l)<len&&Math.abs(w)<1.2){const e=Math.sign(w||1)*1.2-w,f=Math.sign(l||1)*len-l;if(Math.abs(e)<Math.abs(f)){x+=e*c;z-=e*s}else{x+=f*s;z+=f*c}hit=1}}else{const r=t.k===3?.4:.5,d=Math.hypot(x-t.x,z-t.z);if(d<r){x+=(x-t.x)*(r-d)/(d||1);z+=(z-t.z)*(r-d)/(d||1);hit=1}}}
     for(const car of veh)if(car.x!=null){
       const contact=vehicleContact(x,z,car);
       if(contact){[x,z]=contact;hit=1}
@@ -606,7 +618,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(hit)bike.v*=1-Math.min(.5,2.5*dt);[bike.x,bike.z]=constrainBike(x,z,D.box)}
   if(cruise&&pull<=0){stuckT=go>0&&Math.hypot(bike.x-px0,bike.z-pz0)<.2*dt?stuckT+dt:0;if(stuckT>1){stuckT=0;pull=1.3;fails++}
     // still stuck, or pushed through a wall: put the bike back on the road it was following
-    if(Math.abs(bike.v)>2)fails=0;if(fails>2||blocked(bike.x,bike.z)){const t=W.at(cruise.r,cruise.d);bike.x=t[0];bike.z=t[1];bike.h=Math.atan2(t[2]*cruise.dir,-t[3]*cruise.dir);bike.v=0;fails=0}}
+    if(Math.abs(bike.v)>2)fails=0;if(fails>2||blocked(bike.x,bike.z)){const t=W.at(cruise.r,cruise.d);bike.h=Math.atan2(t[2]*cruise.dir,-t[3]*cruise.dir);bike.x=schoolLaneX(t[0],t[1],bike.h);bike.z=t[1];bike.v=0;fails=0}}
   // Turn towards the brass gate as the guided bike comes to a stop.
   // A manual camera drag or takeover always has priority.
   const approachingGate=cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&

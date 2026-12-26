@@ -10,9 +10,15 @@ The deck height, absolute positions and widths of the openings, scoreboard propo
 
 Baidu Maps distinguishes a [two-way opening](https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=4555ed4bbad1b07cbb17e70f/) at the [west gate](https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=c61fb210d034c74114c8f619/) and a separate [outbound opening](https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=7218dda2dcff8008d92f2832/) approximately 104 m to the north. This is the difference between the two public map markers, adjusted for projection scale at the local latitude. The model splits the former single opening accordingly. The [estate east gate](https://map.baidu.com/mobile/webapp/place/detail/qt=ninf&uid=7ea7576110a0a0a5220262fb/) is roughly 34 m farther south than the two-way opening. We use the mapped connection to 学院路 near 十六街 as a tentative anchor for that gate. Shifting this anchor moves both openings.
 
-These are public place markers. They do not establish the position of any individual residence. No Baidu panoramas or tiles are included.
+[Gaode Maps](https://www.amap.com/place/B00140UFWL) lists the school at 祈福新村学院路1号. [Baidu’s street map](https://map.baidu.com/@12616811.20,2611933.44,19z) centres on the northern exit. These are public place markers. They do not establish the position of any individual residence. No Baidu panoramas or tiles are included.
 
 Run `node --test tests/school-garage.test.mjs` to check the deck clearance, ramp surface, collision boundary, bilingual signs and plant filter.
+
+## Vehicle entrance opposite 十八街
+
+The [southbound approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP) shows the school deck on the left and a clipped hedge on the right. A red panel spans the western part of an open-sided entrance with raised white beams. A second [view from beneath the roof](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=177.19&pitch=0&l=19&tn=B_NORMAL_MAP) shows a light tiled booth, glossy soffit panels, square light grilles and barrier arms. The [reverse view across the fence](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP) aligns this opening with the east end of 十八街. The [aerial preview at 01:15](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75) and overhead imagery give a second check on its position. The views show different dates and finishes.
+
+[The model](../school-garage.js) spans about 21.5 by 6.3 m. Its narrow central island separates the southbound and northbound lanes. The arms stay raised so bikes can pass. The clearance, island width, materials and colours are estimates. The ride keeps both pavements open, with the first pair of supports just inside the boundary on the street side of the fence. [The tests](../tests/school-canopy.test.mjs) sweep the bike and bus paths under the roof and check map starts near the island.
 
 ## Gymnasium facing the track
 

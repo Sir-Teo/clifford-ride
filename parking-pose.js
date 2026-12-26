@@ -77,7 +77,7 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
     Z[k+1]=t[j+14]+rearZ*t[j+10];
   }
   for(let i=0;i<a.length;i++){
-    const {front,rear,half}=models[parkedModel(a[i],i)],j=i*16;
+    const {front,rear,half}=a[i].axles??models[parkedModel(a[i],i)],j=i*16;
     for(let k=0;k<4;k++){
       const x=k%2?half:-half,z=k<2?front:rear;
       X[i*4+k]=m[j+12]+x*m[j]+z*m[j+8];
@@ -99,7 +99,7 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
     t[j+13]=Y[k]-frontZ*(s+slope*(1-c));
   }
   for(let i=0;i<a.length;i++){
-    const {front,rear,half}=models[parkedModel(a[i],i)],j=i*16,k=i*4;
+    const {front,rear,half}=a[i].axles??models[parkedModel(a[i],i)],j=i*16,k=i*4;
     const fl=Y[k],fr=Y[k+1],rl=Y[k+2],rr=Y[k+3];
     // Least-squares support plane at the four tread centres. Resolve its
     // normal and the car's forward direction into a rigid right-handed basis.

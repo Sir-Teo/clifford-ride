@@ -14,11 +14,13 @@ In the model the villa faces north. The gate turns **17.5° east of north**, and
 
 | Vehicle | Position in the plan | Acute angle to the gate direction |
 |---|---|---|
-| White SUV | Between the gate and 十八街, west of the service lane | 88.5° |
+| White Mercedes-Benz GLC 350 | Between the gate and 十八街, west of the service lane | 88.5° |
 | Yellow people carrier | Across the service lane near the fence, south of the junction | 34.5° |
-| Light grey car | Farther north along the same fence | 15.5° |
+| Black Infiniti QX80 | Farther north along the same fence | 15.5° |
 
-The white SUV appears almost broadside from the balcony. The angles above describe the vehicles relative to the gate, independent of camera perspective. Parking positions, vehicle choices, finishes and signs are estimates from visual references.
+The white SUV appears almost broadside from the balcony. The angles above describe the vehicles relative to the gate, independent of camera perspective. The [white GLC 350](../glc.js) uses the sloping Coupé roofline, dark roof panel and wraparound rear lamps visible from this angle. It has [separate tyres and rims](../glc-wheels.js). The [black QX80](../qx80.js) has a taller cabin, roof rails and a mesh grille. The models use their own axle dimensions to settle all four wheels on the sloping paving. The paved area behind the Mercedes is clear. The vehicles were selected for the reconstruction. Their positions, paint and trim are estimates.
+
+[Look west from 学院路 on Baidu Maps](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP). The view looks through the fence along the cross street. The paired straight-ahead signs, 20 sign, pale masonry piers, dark railings and projecting upper rooms are visible here. Each sign faces the side from which it was observed. The street map shows six footprints across the northern rows and a separate lane inside the fence. The panorama coverage line follows 学院路 and does not pass the individual villa doors. Use the street view for the boundary, the aerials for the roof groups and the balcony view for the foreground. None establishes an exact lot boundary.
 
 ## Streets and buildings
 

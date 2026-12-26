@@ -86,9 +86,10 @@ for(const v of G.villas.filter(v=>v.p.some(visible))){
 for(const t of G.gardenTrees.filter(t=>t.k===0&&visible([t.x,t.z])))draw(`<circle cx="${X(t.x)}" cy="${Y(t.z)}" r="${n(t.s*13)}" fill="#92aa78" stroke="#7b9566"/>`);
 for(const {x,z,s,parkModel} of spaces){
   const a=turn(Math.sin(s),Math.cos(s));
-  const fill=['#46525a','#f8f6ed','#babfc1','#ed9a40'][parkModel]??'#ccd5d8';
+  const fill=parkModel===6?'#171d23':parkModel===1?'#faf9f4':'#ed9a40';
+  const L=parkModel===6?26.65:parkModel===1?23.65:22;
   draw(`<g transform="translate(${point([x,z])}) rotate(${a})">
-<rect x="-22" y="-9" width="44" height="18" rx="4" fill="${fill}" stroke="#44515a" stroke-width="1.35"/>
+<rect x="${-L}" y="-9" width="${2*L}" height="18" rx="4" fill="${fill}" stroke="#44515a" stroke-width="1.35"/>
 <path d="M8 -7L14 -6V6L8 7ZM-11 -7L-15 -6V6L-11 7Z" fill="#3a5058"/>
 <path class="parkingAxis" d="M-26 0H26" stroke="#245496" stroke-width="4"/></g>`);
 }

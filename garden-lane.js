@@ -20,9 +20,11 @@ export const gardenFenceX=z=>228.26+.0036*(z+524);
 // Local estimates from the aerial and balcony view. Avoid assigning lot
 // numbers or repeating parked vehicles mechanically along the curb.
 export const gardenSpaces=[
-  {x:215.45,z:-519.26,k:4,parkModel:1,s:74*Math.PI/180,c:[.96,.96,.94]},
+  {x:215.45,z:-519.26,k:4,parkModel:1,vehicle:'glc350',
+    axles:{front:1.4365,rear:-1.4365,half:.814},s:74*Math.PI/180,c:[.96,.96,.94]},
   {x:225.98,z:-519.9,k:4,parkModel:3,s:17*Math.PI/180,c:[.99,.49,.026]},
-  {x:225.4,z:-535.6,k:4,parkModel:2,s:Math.PI-.035,c:[.9,.91,.9]},
+  {x:225.4,z:-535.6,k:4,parkModel:6,vehicle:'qx80',halfLength:2.86,
+    axles:{front:1.585,rear:-1.49,half:.868},s:Math.PI-.035,c:[.008,.009,.012]},
 ];
 export const gardenAprons=[
   [206.8,218.53,-521.32,-516.65],
@@ -158,7 +160,7 @@ function tiles({cv,tx,mats,rng}){
   mats.gardenTile=new MeshStandardMaterial({map,roughness:.69,vertexColors:true,side:DoubleSide});
 }
 function signs({mats,night,cv,tx,box,buf,ground}){
-  const [c,g]=cv(1024,512);
+  const [c,g]=cv(1024,1024);
   g.fillStyle='#16598b';g.fillRect(0,0,1024,224);
   g.strokeStyle='#f3f4ed';g.lineWidth=7;g.strokeRect(6,6,1012,212);
   g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';
@@ -170,6 +172,15 @@ function signs({mats,night,cv,tx,box,buf,ground}){
   g.strokeRect(297,249,718,254);
   g.fillStyle='#fff';g.font='bold 73px "Noto Sans CJK SC",sans-serif';g.fillText('绿怡花园十八街',655,304);
   g.font='bold 168px sans-serif';g.fillText('2',648,422);
+  // Facing west through the fence from 学院路, two blue arrows
+  // frame the mouth of the lane. The north one has a speed sign below.
+  function disk(x,r,color){
+    g.fillStyle=color;g.beginPath();g.arc(x,768,r,0,Math.PI*2);g.fill();
+  }
+  disk(256,240,'#154aaa');
+  g.fillStyle='#fffcf2';g.font='bold 398px sans-serif';g.fillText('⬆',256,789);
+  disk(768,240,'#b62536');disk(768,199,'#faf6ec');
+  g.fillStyle='#232627';g.font='bold 255px sans-serif';g.fillText('20',768,788);
   const map=tx(c);
   mats.gardenSign=new MeshStandardMaterial({map,alphaTest:.4,roughness:.53,
     emissive:0xffffff,emissiveMap:map,emissiveIntensity:.06});
@@ -177,7 +188,7 @@ function signs({mats,night,cv,tx,box,buf,ground}){
   function plate(x,z,height,w,h,l,t,r,b,nx,nz){
     const q=buf('gardenSign',x,z),point=(u,v)=>[x-nz*u,height+v,z+nx*u];
     q.quad(point(.5*w,0),point(-.5*w,0),point(-.5*w,h),point(.5*w,h),[nx,0,nz],
-      [[l/1024,1-b/512],[r/1024,1-b/512],[r/1024,1-t/512],[l/1024,1-t/512]],[1,1,1]);
+      [[l/1024,1-b/1024],[r/1024,1-b/1024],[r/1024,1-t/1024],[l/1024,1-t/1024]],[1,1,1]);
   }
   const x=217.88,z=-527.39,h=ground(x,z);
   box('metal',x,h-.1,z,.058,2.72,.058,'#b7c4c6');
@@ -187,7 +198,12 @@ function signs({mats,night,cv,tx,box,buf,ground}){
   }
   plate(...courtPoint(1.935,.251),ground(COURT.x,COURT.z)+1.13,.385,.142,
     289,241,1023,511,-COURT.dz,COURT.dx);
-
+  for(const Z of [-520.8,-527.4]){
+    const X=218.33,Y=ground(X,Z);
+    box('metal',X,Y-.11,Z,.055,2.89,.055,'#879198');
+    plate(X+.038,Z,Y+2.22,.64,.64,0,512,512,1024,1,0);
+    if(Z< -524)plate(X+.038,Z,Y+1.56,.64,.64,512,512,1024,1024,1,0);
+  }
 }
 
 export function gardenLane(env){
@@ -265,13 +281,6 @@ export function gardenLane(env){
   box('plain',postX,postH-.06,postZ,.53,1.65,.53,'#e4e2d9');
   box('white',postX,postH+1.58,postZ,.62,.085,.62,'#f3eee6');
   box('hedge',215.85,postH,postZ,2.39,.67,.68,[.41,.58,.26]);
-  const car=gardenSpaces[0];
-  const ax=Math.sin(car.s),az=Math.cos(car.s);
-  const stopX=car.x-ax*2.61,stopZ=car.z-az*2.61;
-  box('plain',stopX,ground(stopX,stopZ)+.086,stopZ,1.54,.137,.18,'#736e60',car.s);
-  for(const offset of [-.52,.52])
-    box('metal',stopX+offset*az,ground(stopX,stopZ)+.129,stopZ-offset*ax,
-      .435,.097,.184,'#dbaa44',car.s);
   // Perimeter wall is separate from the oblique villa gate.
   for(let i=0;i<32;i++){
     const a=-583+4*i,b=a+4,X=gardenFenceX(a),U=gardenFenceX(b),H=ground(X,a);

@@ -101,7 +101,7 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   assert.ok(west>Math.max(...street.p.map(q=>q[0]))+street.w/2);
   assert.ok(schoolDeckHeight(W.ground)>W.ground(street.p[0][0],c.z)+4);
   assert.equal(spaces.length,3);
-  assert.deepEqual(spaces.map(parkedModel),[1,3,2]);
+  assert.deepEqual(spaces.map(parkedModel),[1,3,6]);
   const [suv,van,background]=spaces;
   assert.ok(suv.x<east&&van.x>east&&background.z<edge);
   assert.ok(suv.z>edge&&suv.z<c.z&&van.z>edge);
@@ -135,10 +135,12 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
 test('sign text runs left to right from the intended viewing side',()=>{
   assert.ok(letters.includes('绿怡花园十八街')&&letters.includes('2'));
   const {P,N,U,nv}=cells.gardenSign;
-  assert.equal(nv,20);
+  assert.equal(nv,32);
+  assert.ok(letters.includes('20')&&letters.includes('⬆'));
   for(let i=0;i<nv;i+=4){
     const nx=N[i*4],nz=N[i*4+2];
     if(i===16)assert.ok(nx>0&&nz<-.9);
+    if(i>=20)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
     const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
     assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }

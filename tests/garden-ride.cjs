@@ -108,6 +108,31 @@ async function run(browser,button){
   assert.match(notice,/Arrived · No\. 2, 18th Street/);
   assert(await page.locator('#bLake').isVisible());
   assert.equal(await page.locator('#bLake').textContent(),'View on map');
+  // Continue the same playtest on 学院路 in the two travel directions.
+  // A centreline pick should put the bicycle in its own lane. A road
+  // with an island needs enough room to pass it without recovery.
+  const through=await page.evaluate(dir=>{
+    const {bike,tick,hop,setCruise}=window.ride;
+    const mid=-523.45;
+    hop(240.26,mid-13*dir,dir>0?Math.PI:0);
+    setCruise(true);
+    let nearest=Infinity,largest=0,samples=0,steps=0;
+    for(;steps<350&&(bike.z-mid)*dir<8;steps++){
+      const x=bike.x,z=bike.z;
+      tick(.05);
+      largest=Math.max(largest,Math.hypot(bike.x-x,bike.z-z));
+      if(Math.abs(bike.z-mid)<3.4){
+        nearest=Math.min(nearest,(240.26-bike.x)*dir);
+        samples++;
+      }
+    }
+    return {steps,samples,nearest,largest,road:bike.on?.r?.n};
+  },button?1:-1);
+  console.log('学院路',through);
+  assert.equal(through.road,'学院路');
+  assert(through.steps<350&&through.samples>15&&through.largest<.5,'ride interrupted at the booth');
+  assert(through.nearest>1.45,'rider touched or crossed the island');
+  assert.deepEqual(errors,[]);
   await page.close();
 }
 

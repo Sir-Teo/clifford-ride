@@ -3,7 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
-import {garageOpenings,schoolDeckHeight,schoolGarage} from './school-garage.js';
+import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {luyiDoors} from './luyi-doors.js';
@@ -718,5 +718,6 @@ export function makeLandmarks(scene){
     for(const t of entries)buildLobby(t.lobby,box,buf,uv,ground);
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
-  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});cliffordSchool();M('school');estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
+  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
+  schoolCanopy({ground,box,walls});cliffordSchool();M('school');estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
   {const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2});const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}
