@@ -1,6 +1,6 @@
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
-import {carLight,carLow,tintPaint} from './models.js';
+import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
 import {fetchAsset,loadImage} from './loading.js';
@@ -34,7 +34,8 @@ diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
 if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
 if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
      .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
-  m.customProgramCacheKey=()=>'car'+!!moving;return m}
+  m.customProgramCacheKey=()=>'car'+!!moving;
+  return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.'):m}
 async function cars() {
   try {
     const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);

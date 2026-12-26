@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blocksTravelLane,narrowLaneTarget,spatialHash,vehicleContact,crossingAhead,besideVehicle,yieldAtCrossing} from '../navigation.js';
+import {blocksTravelLane,narrowLaneTarget,spatialHash,vehicleContact,crossingAhead,besideVehicle,clearMutualWait,yieldAtCrossing} from '../navigation.js';
 
 test('a parking space clear of one arm can obstruct the next arm of the hospital bend',()=>{
   const roads=spatialHash(24);
@@ -111,4 +111,67 @@ test('a rider partly across a stopped bumper finishes crossing',()=>{
   assert(!yieldAtCrossing(car,{x:.4,z:2.6,h:-Math.PI/2,v:0}));
   assert(besideVehicle(car,{x:1.3,z:2},0,1));
   assert(!besideVehicle(car,{x:.2,z:2.7},0,1));
+});
+
+test('traffic checks both ends of the vehicle during a crossing',()=>{
+  const bus={x:0,z:0,h:0,bus:true,v:8};
+  const cyclist=(x,z)=>({x,z,h:-Math.PI/2,v:5});
+  // At centre alignment the rider is already 3 m clear on the far side.
+  // The front of the bus reaches the crossing 0.71 seconds earlier.
+  assert(crossingAhead(bus,cyclist(3,9.6),0,1));
+  // The front has passed when this rider arrives but the tail has not.
+  assert(crossingAhead(bus,cyclist(6,5),0,1));
+  assert(!crossingAhead({...bus,bus:false},cyclist(7,5),0,1),'shorter car clears the rider');
+  assert(!crossingAhead(bus,cyclist(3,16),0,1),'rider clears before the nose');
+  assert(!crossingAhead(bus,cyclist(10,11),0,1),'outside the 1.5 s horizon');
+  assert(!crossingAhead(bus,cyclist(-3,9.6),0,1),'moving away');
+});
+
+test('cars wait behind a parallel rider before the lane narrows',()=>{
+  const r={i:192};
+  const car={x:0,z:0,v:7,r};
+  const bike={x:2.4,z:8,h:Math.PI,v:4,on:{r}};
+  assert(crossingAhead(car,bike,0,1));
+  assert(!crossingAhead(car,{...bike,on:{r:{i:193}}},0,1),'neighbouring road');
+  assert(!crossingAhead(car,{...bike,x:4},0,1),'room to pass');
+  assert(!crossingAhead(car,{...bike,h:0},0,1),'opposite lane');
+});
+
+test('a rider waits outside a nearly flush bumper while the driver clears the crossing',()=>{
+  for(const bus of [false,true]){
+    const car={x:0,z:0,v:0,h:0,bus};
+    const length=bus?5.7:2.6;
+    for(const side of [-1,1]){
+      const bike={x:side*2.5,z:length-.005,v:1.8,h:-side*Math.PI/2};
+      assert(yieldAtCrossing(car,bike));
+      assert(besideVehicle(car,bike,0,1));
+      const clear={...bike,z:length+.5};
+      assert(!yieldAtCrossing(car,clear));
+      assert(!besideVehicle(car,clear,0,1));
+    }
+  }
+});
+
+test('only a sustained mutual stop clears an oblique crossing',()=>{
+  for(const bus of [false,true])for(const dt of [.016,.025,.05]){
+    const r={len:40,p:[[0,-20],[0,20]],L:[0,40]};
+    const car={x:0,z:0,h:0,v:0,bus,wait:0,r,d:20,dir:1};
+    const bike={x:1.8,z:bus?6:3.1,h:-Math.PI/4,v:0};
+    assert(yieldAtCrossing(car,bike));
+    assert(!besideVehicle(car,bike,0,1),'bumper has not reached the rider');
+    assert(!clearMutualWait({...car,d:39,wait:2.999},bike,true,dt),'possible turn ahead');
+    assert(!clearMutualWait({...car,h:.025,wait:2.999},bike,true,dt),'still turning');
+    for(let i=0;i<2.9/dt;i++)assert(!clearMutualWait(car,bike,true,dt));
+    for(let i=0;i<.2/dt;i++)clearMutualWait(car,bike,true,dt);
+    car.v=.2;
+    assert(clearMutualWait(car,bike,true,dt),'allow acceleration');
+    for(const [rider,auto] of [[bike,false],[{...bike,v:1},true],[{...bike,x:.5},true]]){
+      assert(!clearMutualWait({...car},rider,auto,dt));
+    }
+    car.z=13;
+    assert(!clearMutualWait(car,bike,true,dt),'tail cleared');
+    assert.equal(car.wait,0);
+    car.z=0;
+    for(let i=0;i<4/dt;i++)assert(!clearMutualWait(car,bike,true,dt),'driver still moving');
+  }
 });

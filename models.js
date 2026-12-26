@@ -6,9 +6,27 @@ export function merge(list){const P=[],N=[],U=[],C=[];for(let[g,m,c]of list){g=g
   const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('uv',new T.Float32BufferAttribute(U,2));o.setAttribute('color',new T.Float32BufferAttribute(C,3));return o}
 const box=(x,y,z)=>new T.BoxGeometry(x,y,z),cyl=(a,b,h,n=8,o=false)=>new T.CylinderGeometry(a,b,h,n,1,o);
 export const wind={value:0},carLight={value:0};
+// One brake signal per moving instance. Reuse the existing lamp surfaces
+// so a queue of braking cars costs no extra meshes, lights or draw calls.
+export function brakeLamps(material,mask){
+  const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
+  material.onBeforeCompile=(shader,renderer)=>{
+    prepare.call(material,shader,renderer);
+    shader.vertexShader='attribute float brake; varying float vBrake;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvBrake=brake;');
+    shader.fragmentShader='varying float vBrake;\n'+shader.fragmentShader
+      .replace('#include <lights_fragment_begin>',`
+        totalEmissiveRadiance+=vec3(1.65,.045,.012)*vBrake*(${mask});
+        #include <lights_fragment_begin>`);
+  };
+  material.customProgramCacheKey=()=>key+'-brake-'+mask;
+  return material;
+}
+
 // only white parts take the paint colour; lights, glass, plates and trim keep their own. moving ones light up at night
 export function tintPaint(m,moving){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>'tint'+!!moving+m.type+m.uuid;return m}
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>'tint'+!!moving+m.type+m.uuid;
+  return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.'):m}
 function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.scale(S/256,S/256);draw(g);
   // spread leaf colour into the empty pixels so edges stay green, not black
   const im=g.getImageData(0,0,S,S),a=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R/n;a[i+1]=G/n;a[i+2]=B/n;a[i+3]=1}g.putImageData(im,0,0);
@@ -121,7 +139,19 @@ export function busModel(city){
   const R=zs.map(([z,s])=>ring.map(([x,y])=>[x*s,Y0+(y-Y0)*(.94+.06*s/1),z]));for(let i=0;i<R.length-1;i++)for(let j=0;j<ring.length-1;j++){const a=R[i][j],b=R[i+1][j],d=R[i+1][j+1],e=R[i][j+1];tri([a,b,d],side);tri([a,d,e],side)}for(const[r,o]of[[R[R.length-1],0],[R[0],1]])for(let j=1;j<ring.length-1;j++)tri(o?[r[0],r[j],r[j+1]]:[r[0],r[j+1],r[j]],cap(o));
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));
   const K=[];for(const x of[-1.06,1.06])for(const z of[-3.1,3])K.push([cyl(.49,.49,.32,20),M(x,.49,z,0,0,PI2),'#121314'],[cyl(.27,.27,.34,14),M(x,.49,z,0,0,PI2),'#8c9396']);K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);for(const s of[-1,1])K.push([box(.09,.62,.3),M(s*1.45,2.2,5.25),'#101213'],[cyl(.03,.03,.5,6),M(s*1.3,2.6,5.2,0,0,s*.9),'#101213']);
-  return{g:G,m:new T.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.08,side:T.DoubleSide}),w:merge(K)}}
+  const paint=new T.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.08,side:T.DoubleSide});
+  // Rear lamp centres in the 2048 × 1024 atlas. Match the painted 84 × 40
+  // rounded rectangles, keeping the red city bus body dark around them.
+  paint.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec2 tail=abs(vMapUv*vec2(2048.,1024.)-vec2(768.,124.));
+      vec2 lens=abs(tail-vec2(178.,0.))-vec2(28.,6.);
+      float stopLamp=1.-smoothstep(12.,14.,length(max(lens,vec2(0.))));
+    `);
+  };
+  return {g:G,m:brakeLamps(paint,'stopLamp'),w:merge(K)};
+}
 const PI2=Math.PI/2;
 // ---------- smooth organic shapes: a distance field turned into a mesh (surface nets)
 function netMesh(f,lo,hi,h){const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/h)+1),[X,Y,Z]=n,F=new Float32Array(X*Y*Z),id=new Int32Array(X*Y*Z).fill(-1),ix=(x,y,z)=>x+X*(y+Y*z),P=[],I=[];

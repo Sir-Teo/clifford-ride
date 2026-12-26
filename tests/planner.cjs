@@ -113,6 +113,27 @@ async function test() {
     await step(80);
     assert.equal(await state(),'riding');
     assert.equal(await el('bTime').textContent(),'早晨');
+    // Exercise the real traffic loop after the UI checks. Put a queued car
+    // behind the bike, then remove the obstruction for long enough to release.
+    const lights=await page.evaluate(()=>{
+      const {S,veh,bike,tick}=ride;
+      const meshes=S.children.filter(m=>m.geometry?.attributes.brake);
+      const count=meshes.reduce((n,m)=>n+m.count,0);
+      const vehicles=veh.length,car=veh[0],lamp=meshes[0].geometry.attributes.brake;
+      veh.length=1; // Isolate the signal from unrelated moving traffic.
+      car.r??=bike.on.r;
+      car.d=car.r.len/2;
+      const samples=[];
+      for(let i=0;i<10;i++){
+        Object.assign(car,{x:bike.x,z:bike.z-(i<2?5:30),h:0,v:i===0?6:0});
+        tick(.05);
+        samples.push(lamp.getX(0));
+      }
+      return {count,vehicles,samples};
+    });
+    assert.equal(lights.count,lights.vehicles);
+    assert.deepEqual(lights.samples.slice(0,5),[1,1,1,1,1]);
+    assert.equal(lights.samples.at(-1),0);
     assert.deepEqual(errors,[]);
     console.log('Planner UI and bilingual guidance passed. Main gate to Metro',frames,'simulation steps');
   } finally {
