@@ -49,13 +49,19 @@ async function run(browser,label){
         gap=Math.max(gap,bike.on.e);
         speed=Math.max(speed,bike.v);
       }
-      return {start,end:bike.z,error:Math.hypot(bike.x-end[0],bike.z-end[1]),speed,time,
+      // Cruise follows the right-hand side at 20% of road width.
+      // Arrival uses distance along the road, independently of that offset.
+      const dx=bike.x-end[0],dz=bike.z-end[1];
+      const along=dx*end[2]+dz*end[3],lateral=dz*end[2]-dx*end[3];
+      return {start,end:bike.z,along,lateral,width:r.w,speed,time,
         left,right,gap,state:state(),stopped:bike.v===0,homes:homes.length,limit:north?haiqingSpeed:kornvilleSpeed,pan:look.x};
     },north);
     console.log(label,report);
     assert.equal(report.state,'arrived');
     assert.equal(report.homes,north?74:222);
-    assert.ok(report.stopped&&report.error<1.5&&(north?report.start-report.end>145:report.end-report.start>330));
+    assert.ok(report.stopped&&Math.abs(report.along)<=1);
+    assert.ok(Math.abs(report.lateral)<report.width/2-.6);
+    assert.ok(north?report.start-report.end>145:report.end-report.start>330);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
     assert.ok(report.left>.17&&report.right<-.5);
     if(north)assert.ok(Math.abs(report.pan-.13)<.05);
