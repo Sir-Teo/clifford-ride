@@ -80,3 +80,7 @@ The browser tests use a 390 × 844 touch viewport and 50 ms simulation steps. Th
 The street CSV uses zero-based game road indices. Direction 1 follows the source polyline, −1 reverses it. The planned coverage column merges repeated intervals in that direction. The isolated trial distance excludes the two endpoint margins. It is possible to have zero planned pairs and a successful street test. The JSON logs separately record the largest step, worst edge offset, contact resolutions and the longest interval under 1 cm of progress per step. A contact resolution can occur on several substeps of the same encounter.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Terrain uses the project’s Mapzen Terrain Tiles and SRTM grid plus game causeways.
+
+### Release checks
+
+The final 57 free Cruise runs covered 24.256 simulated km. Each of the 19 starts ran three times for 90 s with traffic, with no forced reset, step over 1 m or off-road sample. The longest pause measured 2.45 s. The standalone HTML also completed the English night ride to the metro, the takeover and the beginning of the Chinese return ride with networking disabled. Separate WebGL captures show the map, route planner, sunset approach and arrival. The 482 discovery IDs matched the previous order byte for byte. A managed Chromium policy blocked direct navigation to file URLs, so offline checks loaded the complete HTML into an empty tab. Device-specific file handling and saved-game persistence still need checks on physical phones.

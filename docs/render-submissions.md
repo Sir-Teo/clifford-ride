@@ -61,3 +61,14 @@ To compare another build, serve it separately and point `RIDE_URL` at its local 
 The profiling script uses Chromium, a seeded random generator and explicit 50 ms steps. It suppresses low-level GPU draws while Three.js performs its normal visibility and draw selection. The tests cover index integrity, changing camera headings, independent shadow selection and transparent ordering. The measurements do not establish a frame rate, startup time, battery benefit or visual equivalence on a physical phone.
 
 The separate [WebGL test](../tests/static-range.cjs) renders 1,600 packed boxes with directional shadows in Chromium using SwiftShader. All six 150 × 200 pixel buffers matched the unmodified mesh byte for byte. This synthetic scene checks the real draw path and does not prove whole-city pixel equivalence.
+
+## Combined build
+
+The final game at `2cc4605` matched the horizontal camera locations of all 20 samples. The combined results include changed station geometry, parking, scenery and terrain edges. Use the isolated measurements above when attributing the savings to range selection.
+
+| Nine street views combined | Submitted triangles | Included shadow triangles | Calls | Triangle reduction vs. `b260c4f` |
+| --- | ---: | ---: | ---: | ---: |
+| Touch | 42,738,976 | 9,831,038 | 6,709 | 40.56% |
+| Desktop | 81,626,309 | 16,584,260 | 9,611 | 23.73% |
+
+The combined aerial samples submitted 9,179,323 triangles in 766 calls on touch and 14,485,383 in 1,417 calls on desktop. These counters describe submitted work. The comparison does not measure actual phone FPS.
