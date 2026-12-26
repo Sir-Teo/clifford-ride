@@ -42,3 +42,19 @@ test('ornamental metalwork and lamp glass use indexed batches and a single night
   }
   assert.ok(cells.metal.nv<65536);
 });
+
+test('the red tie stays on the courtyard side above the gate handles',()=>{
+  for(const [dx,dz] of [[1,0],[.6,-.8]]){
+    const b=build(dx,dz).cells.plain;
+    let top=0,bottom=2;
+    for(let i=0;i<b.nv;i++){
+      if(b.C[4*i]<=4*b.C[4*i+1])continue;
+      const X=b.P[3*i]-89,Z=b.P[3*i+2]+201,Y=b.P[3*i+1]-10;
+      const u=X*dx+Z*dz,d=Z*dx-X*dz;
+      assert.ok(u>-.24&&u<.09&&d<0&&d>-.13);
+      top=Math.max(top,Y);
+      bottom=Math.min(bottom,Y);
+    }
+    assert.ok(bottom>1.12&&bottom<1.28&&top>1.6&&top<1.7);
+  }
+});

@@ -66,9 +66,9 @@ test('the southward school view keeps the track to the left and the first six ro
   };
   const deck=schoolDeckHeight(W.ground);
   const [u,v]=project(240,29,-525);
-  const [a,b]=project(253,deck+7.5,-492);
+  const [a,b]=project(252.91,deck+7.47,-491.5);
   assert.ok(u<320&&v>880&&v<980,'canopy at the near left');
-  assert.ok(a<215&&b>690&&b<800,'scoreboard above the canopy');
+  assert.ok(Math.hypot(a-184,b-733)<12,'scoreboard above the canopy');
   const row=villas.filter(t=>t.row===2);
   const images=row.map(t=>project(t.x,W.ground(t.x,t.z)+11,t.z));
   for(const [i,[u,v]] of images.entries()){
@@ -94,7 +94,8 @@ test('both photo angles hold the skyline and the field sightlines at 4:3',()=>{
     [305.5,deck,-491.5,678,707,10],
     [305.5,deck+1.22,-544,321,779,24],
     [305.5,deck+1.22,-439,880,648,15],
-    [252.91,deck+4.76,-491.5,1028,711,45]
+    // Boxes use the bottom edge as their y datum. Compare centres.
+    [252.91,deck+4.76+5.42/2,-491.5,1028,711,36]
   ]){
     const q=new Vector3(x,y,z).project(field);
     assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<tolerance);

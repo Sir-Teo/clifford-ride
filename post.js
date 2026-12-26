@@ -19,12 +19,12 @@ export function makePost(R,cam,low){
   const mBl=mat(DEP+`uniform sampler2D t;uniform vec2 d;void main(){float z=lz(u),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 p=u+d*float(i);float k=exp(-abs(lz(p)-z)/(z*.03+.02))*(1.-abs(float(i))*.2);s+=texture2D(t,p).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{...U,t:null,d:new T.Vector2()});
   const mDn=mat(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture2D(t,u+o*d).rgb,vec3(18.));c+=s;}c*=.25;float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th,th*2.5,l);gl_FragColor=vec4(c,1.);}`,{t:null,d:new T.Vector2(),th:0});
   const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(t,u+vec2(x,y)*d).rgb*(x==0?2.:1.)*(y==0?2.:1.);gl_FragColor=vec4(c/16.+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
-  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections;uniform bool showers;uniform float ex,aoK,hz,sat,con,asp;uniform vec3 sv,glow,lift;uniform mat3 toW;
+  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections;uniform bool showers;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
     vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     // Resolve single-pixel glints in swaying leaves and railings in
     // compressed luminance. Keep broad boundaries and text edges sharp.
     vec3 compressLight(vec3 c){return c/(1.+dot(c,vec3(.3,.6,.1)));}
-    vec3 resolveGlints(vec3 rgb){
+    vec3 resolveGlints(vec3 rgb,float haze){
       vec2 d=1./vec2(textureSize(t,0));
       vec3 a=compressLight(texture2D(t,u+vec2(d.x,0.)).rgb);
       vec3 b=compressLight(texture2D(t,u-vec2(d.x,0.)).rgb);
@@ -35,21 +35,26 @@ export function makePost(R,cam,low){
       float spread=abs(dot(v,vec4(.25)));
       float edge=length(vec2(v.x-v.y,v.z-v.w));
       float w=smoothstep(.048,.29,spread-.19*edge);
-      vec3 m=mix(p,.25*(a+b+c+e),.61*w);
+      // In the oblique school views single sub-pixel eaves and balustrades
+      // are lost in the afternoon haze before the hills disappear.
+      vec3 m=mix(p,.25*(a+b+c+e),mix(.61*w,.4+.31*w,haze));
       return m/max(.001,1.-dot(m,l));
     }
-    void main(){vec4 scene=texture2D(t,u);vec3 c=resolveGlints(scene.rgb);
+    void main(){vec4 scene=texture2D(t,u);float z=lz(u);
+    float distanceHaze=aerial*smoothstep(174.,520.,z)*(1.-smoothstep(1050.,1850.,z));
+    vec3 c=resolveGlints(scene.rgb,distanceHaze);
+    c*=1.-distanceHaze*(.10+.16*smoothstep(.24,1.5,dot(c,vec3(.3,.6,.1))));
     if(showers&&scene.a<.99){
       vec2 d=vec2(0.,1.4/float(textureSize(reflections,0).y));
       vec4 r=.5*texture2D(reflections,u)+.25*(texture2D(reflections,u+d)+texture2D(reflections,u-d));
       c+=(r.rgb-c*r.a)*(1.-scene.a);
     }
-    float z=lz(u);float a=mix(1.,texture2D(aot,u).r,aoK*smoothstep(260.,120.,z));float l=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(.5,2.2,l)*.55);c*=mix(vec3(a),pow(vec3(a),vec3(.86,.95,1.1)),.6);
+    float a=mix(1.,texture2D(aot,u).r,aoK*smoothstep(260.,120.,z));float l=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(.5,2.2,l)*.55);c*=mix(vec3(a),pow(vec3(a),vec3(.86,.95,1.1)),.6);
     vec3 v=normalize(vec3((u*2.-1.)*tn,-1.));float m=max(dot(v,sv),0.);float d=1.-exp(-min(z,2500.)*hz);c+=glow*(pow(m,5.)*.22+pow(m,24.)*.25+.018)*d;
     c+=texture2D(bl,u).rgb*.05;c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0].texture,ex:1,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
+    {...U,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0].texture,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   return{main,out:mOut.uniforms,ao:true,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(x>>1,y>>1);let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i].setSize(w,h)}},
     render(scene,sun){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);

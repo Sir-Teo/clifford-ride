@@ -28,7 +28,8 @@ class OfflineGameTests(unittest.TestCase):
             self.assertIn(name, imports)
         self.assertNotIn('ride/dqu-viewer.js', imports)
         for name in ('./data/world.json', './models/people-base.bin', './models/people-extra.bin',
-                     './tex/road.jpg', './tex/sky_day.jpg', './models/cars.webp'):
+                     './tex/road.jpg', './tex/sky_day.jpg', './tex/sky_cirrus.jpg',
+                     './tex/garden-street.webp', './models/cars.webp'):
             self.assertIn(name, files)
 
     def test_district_d_viewer_cli(self):

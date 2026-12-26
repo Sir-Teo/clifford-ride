@@ -27,7 +27,7 @@ const profiles=[
 ];
 // Colour multipliers are linear. Keep weathered caps distinct from the
 // lighter, more recently covered west wing in the third southern lot.
-const batches=[[.424,.454,1.21],[.493,.515,1.37],[.457,.461,1.19],[.362,.386,1.06],[.575,.672,1.61]];
+const batches=[[.424,.481,1.08],[.493,.57,1.2],[.457,.52,1.05],[.362,.43,.97],[.575,.723,1.47]];
 export function villaPlan(style){
   const [jamb,rise,finish,lights,cover,rail,unit,batch]=profiles[style];
   return {mirror:style<6?-1:1,jamb,rise,finish,lights,cover,rail,unit,
@@ -284,6 +284,18 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     const baySill=design?.variant%4===1&&j>0?y+.46:sill;
     wall([k,b],[a,b],y,H,baySill,bayHead,[.31,a-k-setBack],design?.lights??4);
     wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
+    if(feature&&j===2){
+      // A partly lowered woven shade breaks the alignment of the living
+      // room lights. Fit the fabric inside each upper glazing bar.
+      const span=a-k-setBack-.31;
+      for(let m=0;m<design.lights;m++){
+        const u=k+.31+(m+.5)*span/design.lights;
+        const w=span/design.lights-.094,h=.81+(m<2?.19:0);
+        const top=bayHead-.342;
+        block(u,top-h,b-.086,w,h,.006,'#777870','plain');
+        block(u,top-h-.018,b-.083,w,.022,.011,'#5b5e58','metal');
+      }
+    }
     if(design){
       // A projecting sill and painted pilasters frame the wraparound window.
       const trim=design.variant%3===0?grey:white;

@@ -2,6 +2,7 @@
 // window of the GLC Coupé. Dimensions are in metres, forward along +Z.
 import * as T from './lib/three.module.min.js';
 import {glcWheels} from './glc-wheels.js';
+import {rearBadge,plateCaps} from './rear-trim.js';
 
 export function glc350(add){
   const V=(x,y,z)=>new T.Vector3(x,y,z),pi=Math.PI;
@@ -135,8 +136,10 @@ export function glc350(add){
       const a=s*lerp(1.89,2.36,t);
       return [(2*u-1)*sideAt(a,arch(a)),arch(a),a];
     },'dark');
-    oval(0,.347,z*.974,.812,.117,.103,'paint');
-    oval(0,.266,z*.97,.765,.078,.112,'dark');
+    if(s>0){
+      oval(0,.347,z*.974,.812,.117,.103,'paint');
+      oval(0,.266,z*.97,.765,.078,.112,'dark');
+    }
   }
   oval(0,.605,2.363,.584,.242,.038,'chrome');
   oval(0,.605,2.37,.565,.222,.039,'dark');
@@ -153,21 +156,64 @@ export function glc350(add){
   };
   oval(0,.612,2.422,.143,.143,.018,'black');
   emblem(.612,2.45,.124);
-  // Rear lamps round the tail corners. Fine horizontal LED bands sit
-  // within a deeper ruby lens. The pale lower edge carries twin exhausts.
+  // Follow the lens around the tail corner. Each station sets the position
+  // of the outer glass, bottom and top edges. Sink both tips under the paint.
+  const cuts=[[.325,-2.353,.891,.927],[.342,-2.384,.878,.948],
+    [.36,-2.396,.855,.963],[.414,-2.399,.825,.966],[.505,-2.399,.82,.966],
+    [.587,-2.397,.815,.965],[.635,-2.386,.803,.964],[.73,-2.36,.799,.962],
+    [.765,-2.349,.803,.96],[.818,-2.306,.818,.958],[.88,-2.227,.836,.956],
+    [.9,-2.167,.85,.955],[.916,-2.101,.873,.955],[.923,-2.05,.91,.949],
+    [.885,-2.037,.922,.94]];
+  // Add a cubic midpoint to every span. Both the surround and the inset
+  // strips follow these samples, including the turn onto the rear wing.
+  const lens=cuts.flatMap((p,i)=>{
+    if(i===cuts.length-1)return [p];
+    const a=cuts[i-1]??p,q=cuts[i+1],b=cuts[i+2]??q;
+    return [p,p.map((v,j)=>(9*(v+q[j])-a[j]-b[j])/16)];
+  });
+  function rearLamp(s){
+    const at=(i,t,d)=>{
+      const [x,z,lo,hi]=lens[i];
+      const [a,b]=lens[Math.max(0,i-1)],[A,B]=lens[Math.min(lens.length-1,i+1)];
+      const k=d/Math.hypot(A-a,B-b);
+      return [s*(x+k*(B-b)),lerp(lo,hi,t),z-k*(A-a)];
+    };
+    const rim=[[0,-.045],[0,-.01],[.06,-.003],[.26,0],[.62,.002],[.94,-.002],[1,-.009],[1,-.045]];
+    skin(lens.length-1,rim.length-1,(u,v)=>
+      at(Math.round(u*(lens.length-1)),...rim[Math.round(v*(rim.length-1))]),'red');
+    // Taper both light guides and the pale reversing strip into the ends.
+    for(const [h,width,n,finish] of [[.18,.036,24,'amber'],[.8,.036,24,'amber'],[.49,.064,20,'lamp']]){
+      skin(n,1,(u,v)=>at(2+Math.round(u*n),
+        h+(2*v-1)*width*(.25+.75*Math.sin(u*pi)),.0038),finish);
+    }
+    line([[.587*s,.797,-2.36],...sequence(5,t=>at(10,t,.005)),[.587*s,.966,-2.354]],.003,'dark');
+  }
   oval(0,1.044,-2.256,.728,.033,.128,'paint');
-  pad(0,.614,-2.365,.481,.164,.016,'dark');
-  pad(0,.614,-2.376,.447,.129,.009,'plate');
-  pad(0,.739,-2.369,.64,.019,.028,'chrome');
   emblem(.928,-2.374,.069);
+  // On the C253 the script sits below the left lens. The plate belongs
+  // in the lower valance, leaving a continuous shut line across the lid.
+  rearBadge(add,'GLC 350',.409,.727,-2.36,.248,.028);
+  const corner=s=>sequence(6,t=>[s*(.444+.144*Math.cos(t*pi/2)),
+    .797-.142*Math.sin(t*pi/2),-2.361]);
+  line([...corner(1),[0,.654,-2.361],...corner(-1).reverse()],.0025,'dark');
+  const apron=[[0,.542,.197,-2.398],[.326,.542,.201,-2.398],[.412,.527,.206,-2.396],
+    [.464,.483,.21,-2.385],[.541,.391,.213,-2.369],[.613,.372,.219,-2.358],
+    [.746,.371,.245,-2.333],[.821,.389,.3,-2.261]];
+  pad(0,.407,-2.4,.483,.164,.016,'black');
+  pad(0,.407,-2.412,.447,.129,.009,'plate');
+  plateCaps(add,.407,-2.4165);
+  pad(0,.499,-2.407,.496,.022,.027,'dark');
   pad(0,.465,2.426,.442,.125,.015,'plate');
   for(const s of [-1,1]){
-    const tail=t=>[s*(.322+.574*t),.885+.048*t-.035*Math.sin(pi*t),-2.37+.254*t**3];
+    skin(apron.length-1,4,(u,v)=>{
+      const [x,top,bottom,z]=apron[Math.round(u*(apron.length-1))];
+      const [height,depth]=[[bottom,.099],[bottom+.02,0],[top-.018,0],[top,.007],[top,.087]][4*v];
+      return [x*s,height,z+depth];
+    },'dark');
+    pad(.124*s,.487,-2.412,.079,.007,.009,'lamp');
+    rearLamp(s);
     const f=t=>[s*(.476+.409*t),.754+.077*t,2.366-.282*t**2];
-    line(sequence(13,tail),.073,'red');
     line(sequence(13,f),.072,'glass');
-    for(const h of [-.022,.022])
-      line(sequence(14,t=>{const [x,y,z]=tail(t);return [x+.045*s*t,y+h,z-.067+.02*t]}),.01,'amber');
     line(sequence(13,t=>{const [x,y,z]=f(t);return [x+s*t*.034,y+.042,z+.055]}),.012,'lamp');
     for(const t of [.28,.63]){
       const [x,y,z]=f(t);
@@ -175,7 +221,8 @@ export function glc350(add){
     }
     oval(.575*s,.286,-2.368,.133,.052,.024,'chrome');
     oval(.575*s,.286,-2.381,.104,.034,.024,'black');
-    oval(.691*s,.452,-2.318,.115,.013,.027,'red');
+    add(new T.SphereGeometry(1,12,6).scale(.093,.013,.011).rotateY(-s*.271)
+      .translate(.672*s,.452,-2.342),'red');
     line([[.61*s,.348,2.342],[.72*s,.382,2.275],[.78*s,.426,2.232]],.066,'black');
   }
   // Rear wiper, narrow third brake lamp and rooftop fin.

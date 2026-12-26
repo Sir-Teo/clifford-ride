@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {towerStackIndex} from '../tower-stacks.js';
 import {lobbyIndex,lobbyPlates,buildLobby,clearLobbyApproaches} from '../tower-entry.js';
-import {lakesideProfile,lakeCanopy} from '../lake-towers.js';
+import {lakesideProfile,lakeCanopy,yihuPlan} from '../lake-towers.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
 W.prepRoads();
@@ -96,13 +96,33 @@ test('only the numbered lakeside towers receive roof treatments',()=>{
   const row=towers.filter(t=>t.lake==='yihu');
   assert.equal(row.length,14);
   for(const t of row){
-    let n=0;
-    lakeCanopy(t,(_,x,y,z,w,h,d)=>{
+    const {wide,P,dx,dz}=yihuPlan(t.p),[X,,Z]=P([0,0],0);
+    let n=0,peak=0,piers=0,lowPiers=0,slopes=0;
+    lakeCanopy(t,(_,x,y,z,w,h,d,c,yaw,rx=0,roll=0)=>{
       n++;
       assert.ok([w,h,d].every(v=>v>0&&Number.isFinite(v)));
-      assert.ok(y+h<=t.top+3);
-      if(h>2)assert.ok(W.inside(t.p,x,z));
+      assert.ok([x,y,z,yaw,roll].every(Number.isFinite));
+      assert.equal(rx,0);
+      const u=Math.abs((x-X)*dx+(z-Z)*dz);
+      const top=y-t.top+h/2+(h*Math.cos(roll)+w*Math.abs(Math.sin(roll)))/2;
+      peak=Math.max(top,peak);
+      // The end trellises remain below 3 m, even on arched towers.
+      assert.ok(top<=(u>14?3:wide?5.35:6.8));
+      if(roll){
+        assert.ok(!wide&&u<4);
+        slopes++;
+      }
+      if(h>2){
+        assert.ok(W.inside(t.p,x,z));
+        assert.ok(Math.abs(y-(t.top-1.4))<.001&&top>2);
+        piers++;
+        if(u>14)lowPiers++;
+      }
     });
-    assert.ok(n>30);
+    assert.ok(n>30&&n<=120);
+    assert.equal(piers,12);
+    assert.equal(lowPiers,4);
+    assert.equal(slopes,wide?0:12);
+    assert.ok(peak>(wide?5.3:6.7));
   }
 });

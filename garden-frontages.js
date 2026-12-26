@@ -1,16 +1,67 @@
 // 绿怡花园十八街. The two facing rows share their party walls. Individual
 // gate finishes and planting are illustrative, with no inferred house numbers.
 import {dquPlants} from './dqu-plants.js';
+import {SphereGeometry} from './lib/three.module.min.js';
 
 const paints=['#32423c','#48484a','#513c34','#283739'];
-const renders=['#d4cfc0','#e4ded0','#d7d7cf','#d8c9b6'];
+// Masonry, darker stone against the soil, height of the exposed course.
+const renders=[
+  ['#d4cfc0','#908b81',.195],['#e4ded0','#aaa79c',.253],
+  ['#d7d7cf','#939895',.287],['#d8c9b6','#9d8f80',.224]
+];
 const paving=[[.86,.8,.72],[.76,.73,.71],[.83,.69,.57],[.94,.87,.76]];
 
 // The kerbs are built first. Generate the same gate spans in both passes.
 export function entranceSpan({x,seed},rng){
-  const r=rng(seed+457),stone=renders[Math.floor(r()*4)];
+  const r=rng(seed+457);
+  const [stone,plinth,course]=renders[(seed+Math.floor(r()*4))%4];
   const gate=x+(r()-.5)*.74,half=1.13+r()*.4;
-  return {r,stone,gate,half};
+  return {r,stone,plinth,course,gate,half};
+}
+
+// The low globes are seated on the same dark shoes as the square lanterns.
+// Use the opal glass and night lighting of the corner gate, with fewer rings.
+const globe=new SphereGeometry(.137,12,7);
+function pierGlobe(buf,x,y,z){
+  const b=buf('gateGlobe',x,z),base=b.nv;
+  const {position:p,normal:n}=globe.attributes;
+  for(let i=0;i<p.count;i++)
+    b.v(x+p.getX(i),y+p.getY(i),z+p.getZ(i),
+      n.getX(i),n.getY(i),n.getZ(i),0,0,1,.94,.78);
+  const ids=globe.index.array;
+  for(let i=0;i<ids.length;i+=3)b.tri(base+ids[i],base+ids[i+1],base+ids[i+2]);
+}
+
+// A few flowering stems arch over one shoulder of a clipped hedge.
+// Start inside the foliage and turn the fans in different directions so
+// some of the spray remains visible as the rider passes the garden.
+function archingShoots({buf,ground,rng},x,z,front,height,seed){
+  const leaves=buf('dquFoliage',x,z),r=rng(seed*137);
+  const flower=seed%2?3:0,spread=.37+r()*.17;
+  for(let j=0;j<14;j++){
+    const t=(j+r())/7-1,angle=(r()-.5)*1.94;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const u=x+spread*t,v=z+front*(.03+.065*r());
+    const h=ground(u,v)+height-.21;
+    const bloom=j%3!==0,cell=bloom?flower:4+Math.floor(r()*4);
+    const w=.11+.053*r(),rise=Math.max(.25,.52+.26*r()-.2*t*t+.16*t*front-(bloom?0:.15));
+    const out=.107+.105*r(),lean=.226*t+.16*(r()-.5);
+    // Fold along the stem. With a single plane a spray disappears briefly
+    // when the rider crosses its silhouette.
+    const point=(side,k)=>{
+      const fold=side?0:.035*front;
+      return [u+lean*k+w*side*c-fold*s,h+k*rise,v+front*out*k+w*side*s+fold*c];
+    };
+    const left=(cell%4+.018)/4,bottom=1-((cell>>2)+.989)/2;
+    const light=.79+.21*r();
+    for(const side of [-1,1]){
+      const a=angle-side*front*Math.atan(.035/w);
+      const mid=left+.1205,end=mid+side*.1205;
+      leaves.quad(point(0,0),point(side,0),point(side,1),point(0,1),
+        [-front*Math.sin(a)*.94,.34,front*Math.cos(a)*.94],[[mid,bottom],[end,bottom],
+          [end,bottom+.489],[mid,bottom+.489]],[1.12*light,light,.87*light]);
+    }
+  }
 }
 
 // One continuous strip of leaf texture runs up the side, over the crown
@@ -83,13 +134,17 @@ export function gardenBorder({ground,buf,rng},x,z,length,height,tint){
 export function gardenFrontage(env,v,wall){
   const {x,z,edge,front,seed}=v;
   const {ground,box,buf,walls,rng}=env;
-  const {r,stone,gate,half}=entranceSpan(v,rng),style=seed%4;
+  const {r,stone,plinth,course,gate,half}=entranceSpan(v,rng),style=seed%4;
+  // Plot order follows the two rows in villaPlan, west to east.
+  const opal=[2,5,7].includes(v.style);
+  const floweringSide=[0,0,1,0,-1,0,0,-1,0,0,1][v.style];
+  const arched=v.style===2;
   const iron=paints[style];
   const west=x<150?143.18:x-6.115;
   const corner=front<0&&x>195,opposite=front>0&&x>205;
   const east=opposite?214.115:corner?203.007:x+6.115;
   const depth=Math.abs(edge-z),door=x+front*v.plan.mirror*(v.plan.jamb-1.18)/2;
-  const y=ground(gate,edge),pier=.36+.05*style;
+  const y=ground(gate,edge),pier=arched?.55:.36+.05*style;
   const high=1.49+r()*.24,low=.75+r()*.34;
   const body=high-.31,cap=style===0?.025:style===1?.23:.11;
 
@@ -143,18 +198,25 @@ export function gardenFrontage(env,v,wall){
     const span=Math.abs(stop-start),mid=(start+stop)/2;
     wall(start,edge,stop,edge,low,.195,stone);
     // A darker kick course and a cap carried around both cheeks.
-    box('plain',mid,ground(mid,edge)-.092,edge,span,.345,.222,'#aaa79c');
+    box('plain',mid,ground(mid,edge)-.092,edge,span,course+.092,.222,plinth);
     box('plain',X,y-.18,edge,pier,high+.18,pier,stone);
-    box('plain',X,y-.09,edge,pier+.041,.425,pier+.041,'#a39e91');
+    box('plain',X,y-.09,edge,pier+.041,course+.172,pier+.041,plinth);
     box('plain',X,y+high-.14,edge,pier+.024,.048,pier+.024,'#b0aa9c');
     box('white',X,y+high,edge,pier+.094,.081,pier+.094,'#f1ebdb');
     walls.push([X-pier/2,edge,X+pier/2,edge]);
-    if(style!==2){
+    if(opal){
+      metal(X,high+.081,0,.15,.027,.15);
+      pierGlobe(buf,X,y+high+.233,edge);
+    }else if(style!==2){
       metal(X,high+.081,0,.207,.068,.207);
       box('white',X,y+high+.149,edge,.167,.155,.167,'#fff2cb');
       metal(X,high+.304,0,.216,.048,.216);
     }
-    if(side===front){
+    if(arched&&side===front){
+      metal(X,.547,pier*.5+.013,.409,.724,.03,'#66665e');
+      metal(X,.574,pier*.5+.034,.365,.677,.023,'#4b4c47');
+      metal(X-.115,.914,pier*.5+.054,.055,.019,.027,'#c6bdae');
+    }else if(side===front){
       metal(X,1.08,pier*.5+.022,.14,.214,.048,'#534e48');
       metal(X,1.115,pier*.5+.052,.056,.051,.022,'#ccb886');
     }
@@ -167,12 +229,25 @@ export function gardenFrontage(env,v,wall){
 
     // Pair of framed iron leaves. The high point is at the closing stile.
     const m=gate+side*half/2;
-    const rise=u=>body+cap*(1-u/half);
+    const rise=u=>body+(arched?.151*(1+Math.cos(Math.PI*u/half)):cap*(1-u/half));
     for(const u of [.043,half-.043])
       metal(gate+side*u,.137,0,.058,rise(u)-.113,.065);
-    for(const h of [.145,.298,body-.188])metal(m,h,0,half-.074,.044,.063);
-    metal(m,body+cap*.5,0,Math.hypot(half-.074,cap),.046,.064,
-      iron,-side*Math.atan2(cap,half));
+    for(const h of [.145,.298])metal(m,h,0,half-.074,.044,.063);
+    if(arched){
+      // Two parallel curved rails follow the rising pickets. Join short
+      // lengths inside each other to hide gaps in the crown at grazing angles.
+      for(let i=0;i<7;i++){
+        const a=.043+(half-.086)*i/7,b=.043+(half-.086)*(i+1)/7;
+        const tilt=side*Math.atan2(rise(b)-rise(a),b-a);
+        for(const h of [0,-.151])
+          metal(gate+side*(a+b)/2,(rise(a)+rise(b))/2+h,0,
+            Math.hypot(b-a,rise(b)-rise(a))+.006,.031,.053,iron,tilt);
+      }
+    }else{
+      metal(m,body-.188,0,half-.074,.044,.063);
+      metal(m,body+cap*.5,0,Math.hypot(half-.074,cap),.046,.064,
+        iron,-side*Math.atan2(cap,half));
+    }
     const count=Math.round(half/.123);
     for(let i=1;i<count;i++){
       const u=half*i/count,X=gate+side*u;
@@ -180,7 +255,7 @@ export function gardenFrontage(env,v,wall){
         metal(X,.21,0,half/count-.014,body-.37,.026,'#725145');
         metal(X,body-.175,0,.022,rise(u)-body+.18,.024);
       }else{
-        metal(X,.185,0,.024,rise(u)-.142,.026);
+        metal(X,.185,0,.024,rise(u)-(arched?.073:.142),.026);
         if(i%2===1&&style===1)metal(X,rise(u)+.029,0,.041,.067,.041,brass);
       }
     }
@@ -194,7 +269,12 @@ export function gardenFrontage(env,v,wall){
     // A recessed green border leaves room for the existing street trees.
     const narrow=opposite&&side>0;
     const length=narrow?1.25:span*.79,hx=narrow?213.35:mid;
-    gardenBorder(env,hx,edge-front*.49,length,low+.21+r()*.32,.81+r()*.21+r()*.1);
+    const height=low+.21+r()*.32;
+    const outside=arched&&side<0;
+    gardenBorder(env,outside?hx+.32:hx,edge+front*(outside?.438:-.49),length,
+      outside?.648:height,.81+r()*.21+r()*.1);
+    if(side===floweringSide)
+      archingShoots(env,hx-side*length*.18,edge-front*.49,front,height,seed);
     // Reuse the glazed flowerpot and shoot atlas, scaled for the ground.
     for(let i=0;i<(side===front?2:1);i++){
       const X=gate+side*(half+.41+i*.1),Z=edge-front*(1.15+i*.98);

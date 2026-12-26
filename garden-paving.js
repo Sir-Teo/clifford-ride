@@ -23,7 +23,7 @@ export function gardenPaving(rng){
   }
   for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
     const bed=grain(3),vein=grain(8),sand=grain(21);
-    const base=193+17*(random()+random()-1),rose=(random()-.5)*12;
+    const base=186+22*(random()+random()-1),rose=(random()-.5)*12;
     for(let y=0;y<texels;y++)for(let x=0;x<texels;x++){
       const k=((j*texels+y)*span+i*texels+x)*4;
       const dx=Math.min(x,texels-x),dy=Math.min(y,texels-y);
@@ -39,9 +39,9 @@ export function gardenPaving(rng){
         const cloud=bed(x,y);
         const tone=base+cloud*16+vein(x,y)*12+fine*12+
           (random()-.5)*25+rim-Math.max(0,5-edge)*2.6;
-        pixels[k]=tone+29+rose+cloud*3;
+        pixels[k]=tone+33+rose+cloud*3;
         pixels[k+1]=tone;
-        pixels[k+2]=tone-16+rose*.58;
+        pixels[k+2]=tone-20+rose*.58;
       }
       pixels[k+3]=255;
     }

@@ -1,0 +1,11 @@
+# 倚湖湾 from the school
+
+In the [school panorama](https://teozeng.dev/clifford-ride/#schoolside) the row behind the white school buildings belongs to 倚湖湾. Projecting the map centres at a 1280 × 960 frame size puts 11座 through 1座 at x ≈ 230 to 609. The four blocks on the bend overlap around x ≈ 158–180. The supplied panorama shows dark vertical strips between the light piers. The [view across the lake](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347248496762_000/1400x1050.jpg?t=1) helps distinguish these from gaps between buildings.
+
+## Reading the elevations
+
+* [Two arched fronts from the lakeside garden](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/17/df83e591-810f-43f4-a3cc-ab107af8f632/1400x1050.jpg?t=1) show the key details. Two narrow rounded window stacks flank the central well. A beam crosses it halfway between projecting bridges. Two additional beams are visible below the gold panel. The openwork crown rises above paired supports aligned with the windows, with a separate lower frame over each outer wing.
+* [The oblique view along the curved fronts](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347248488242_000/1400x1050.jpg?t=1) makes the vertical spacing easier to read. The centre frame is roughly two residential storeys high. The [flatter row](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347248486462_000/1400x1050.jpg?t=1) has a similar step down at the ends and no clearly visible central arch.
+* The [earlier evidence notes](shore-evidence.md#倚湖湾--towers-and-clubhouse) cover block numbering, floor counts and plan widths. No photograph labels individual roof styles. The [model](../lake-towers.js) tentatively assigns the arched design to the narrower plan and the flatter one to the wider plan. The latter includes 7–11座 and 16座. At a 3.1 m floor pitch the estimated rises above the parapet are about 6.7 m for the arch, 5.3 m for the flatter centre and 2.7 m for both wings.
+
+The gold design is an approximation. Its raised border and coloured inlay share edges with the wall to avoid overlapping surfaces at long viewing distances. The shading of the well approximates reduced daylight under the bridges. The map footprints, 30 residential levels, entrances and unglazed end walls stay the same.

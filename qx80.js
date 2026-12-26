@@ -1,6 +1,7 @@
 // Infiniti QX80, second-generation facelift. The origin is on the road,
 // midway between the bumpers. Dimensions are in metres, nose along +Z.
 import * as T from './lib/three.module.min.js';
+import {rearBadge,plateCaps} from './rear-trim.js';
 
 export function qx80(add){
   const pi=Math.PI,TAU=pi*2,sides=[-1,1],up=new T.Vector3(0,1,0);
@@ -195,9 +196,19 @@ export function qx80(add){
   box('chrome',0,.338,2.631,1.15,.029,.041);
   box('paint',0,.484,-2.622,1.63,.243,.086);
   box('dark',0,.316,-2.583,1.55,.097,.114);
+  // The sill protector folds over the lip of the bumper.
+  box('alloy',0,.604,-2.648,1.414,.01,.054);
+  box('alloy',0,.586,-2.669,1.398,.032,.012);
   box('black',0,.825,-2.633,.625,.206,.026);
   box('plate',0,.826,-2.651,.431,.144,.012);
-  box('chrome',0,.958,-2.645,1.336,.039,.031);
+  plateCaps(add,.826,-2.657);
+  // The wordmark lies on the bright garnish between the two rear lamps.
+  // The smaller chrome model badge is on the passenger side of the lid.
+  box('chrome',0,.958,-2.645,1.336,.053,.031);
+  rearBadge(add,'INFINITI',0,.958,-2.6605,.47,.025,34,'caliper');
+  rearBadge(add,'QX80',-.603,.708,-2.625,.171,.035);
+  box('black',0,.921,-2.644,.193,.025,.03);
+  for(const s of sides)box('lamp',s*.157,.923,-2.642,.074,.013,.02);
   box('black',0,1.795,-2.497,1.621,.048,.312);
   box('red',0,1.782,-2.656,.536,.025,.014);
   line('black',[[-.31,1.287,-2.597],[.054,1.326,-2.577],[.432,1.349,-2.573]],.013);
@@ -233,7 +244,10 @@ export function qx80(add){
     line('red',[back(.548,.968,.011),back(.842,.995,.011),back(.91,.999,.011),
       back(.924,1.133,.011),back(.842,1.13,.011),back(.548,1.102,.011)],.012);
     box('red',s*.965,1.026,-2.371,.044,.132,.209);
-    box('red',s*.684,.49,-2.663,.2,.038,.004);
+    // The lens must sit proud of the bumper face at -2.665 m. Coplanar
+    // faces otherwise cause fragments to blink as the rider turns.
+    box('black',s*.665,.47,-2.667,.267,.066,.011);
+    box('red',s*.664,.47,-2.674,.239,.043,.007);
     box('chrome',s*.609,.277,-2.561,.209,.097,.151);
     box('dark',s*.609,.276,-2.639,.177,.066,.01);
   }

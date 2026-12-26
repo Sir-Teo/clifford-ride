@@ -11,22 +11,40 @@ const finishes={
   amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
   white:[0xf3f4ef,.29,.17]
 };
-// The background PMREM has no street or treeline. Add a broad band of
-// skylight above the reflected horizon on the tinted laminated glass.
-// Use the live hemisphere light so this also fades under rain or at dusk.
-function glazing(shader){
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+// One street panorama per parked SUV. The sky was left out of the
+// captures so that it still comes from the current weather and hour.
+function glazing(street,glc){
+  return shader=>{
+    shader.uniforms.streetView={value:street};
+    shader.uniforms.streetRow={value:glc?.75:.25};
+    shader.fragmentShader='uniform sampler2D streetView;\nuniform float streetRow;\n'+
+      shader.fragmentShader.replace('#include <opaque_fragment>',`
     #if NUM_HEMI_LIGHTS > 0
-      vec3 ray=reflect(-normalize(vViewPosition),normal);
-      float up=dot(ray,viewMatrix[1].xyz);
+      vec3 view=normalize(vViewPosition);
+      vec3 ray=inverseTransformDirection(reflect(-view,normal),viewMatrix);
+      vec3 light=hemisphereLights[0].skyColor;
+      float up=clamp(ray.y,-1.,1.);
       float band=smoothstep(-.19,.39,up)*(.082-.041*smoothstep(.39,1.,up));
       float slope=abs(dot(normal,viewMatrix[1].xyz));
       band*=.25+.75*smoothstep(.18,.59,slope);
-      outgoingLight+=hemisphereLights[0].skyColor*vec3(.76,.87,1.)*(.006+band);
+      outgoingLight+=light*vec3(.76,.87,1.)*(.006+band);
+      #ifdef GARDEN_STREET
+        // Select the mip level from the direction. Unlike the difference
+        // of two longitudes, this stays small across the panorama seam.
+        vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,streetRow+asin(up)*.15915494);
+        float cone=83.*max(length(dFdx(ray)),length(dFdy(ray)));
+        float lod=clamp(log2(max(cone,1.22)),.3,4.);
+        st.y=clamp(st.y,streetRow-.231,streetRow+.231);
+        vec4 street=textureLod(streetView,st,lod);
+        float rim=pow(max(0.,1.-abs(dot(view,normal))),4.);
+        vec3 local=pow(street.rgb,vec3(2.2))*light*vec3(.78,.89,1.)*(.046+rim*.15);
+        outgoingLight=mix(outgoingLight,outgoingLight*.21+local,street.a);
+      #endif
     #endif
     #include <opaque_fragment>`);
+  };
 }
-export function gardenCar(model){
+export function gardenCar(model,street=null){
   const groups=new Map(),root=new T.Group();
   const glc=model==='glc350';
   if(!glc&&model!=='qx80')throw Error('Unknown car '+model);
@@ -38,7 +56,10 @@ export function gardenCar(model){
   for(const [key,parts] of groups){
     const [color,roughness,metalness]=key==='paint'?[glc?0xfafaf8:0x101113,.235,.225]:finishes[key];
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
-    if(key==='glass')material.onBeforeCompile=glazing;
+    if(key==='glass'){
+      if(street)material.defines.GARDEN_STREET=1;
+      material.onBeforeCompile=glazing(street,glc);
+    }
     material.name=key;
     const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);
     const position=new Float32Array(3*size),normal=new Float32Array(3*size);

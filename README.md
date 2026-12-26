@@ -212,7 +212,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - `fittings.js`: window surrounds, security grilles, air conditioners, number plates (made-up numbers)
 - `landmarks.js`: main gate, schools, hospital, hotel, Clifford Wonderland, metro exits, lake, front yards, crossings, benches
 - `post.js`: camera look: soft shading in corners, haze, glow, film colour
-- `tex/`: photographed surfaces and skies from Poly Haven (CC0). Skies: Sunflowers (morning), Wasteland Clouds (sunset)
+- `tex/`: photographed surfaces and skies from Poly Haven (CC0). Morning rides use Sunflowers and sunset rides use Wasteland Clouds. The two school panoramas use [Rocky Ridge](https://polyhaven.com/a/rocky_ridge_puresky) by Greg Zaal and Jarod Guest.
 - `data/world.json`: the map, made by `tools/prep.py osm.json dem_dir out.json`
 - `tools/places.py`: the lake, both schools and the real widths of estate roads, traced off aerial pictures
 - `tools/layout.py`: houses, schools and sports grounds missing from the map, and corrections to it

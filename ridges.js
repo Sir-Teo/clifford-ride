@@ -74,14 +74,18 @@ export const lowlandHaze=`
     if(ray.y>.04||ray.y<-.25||height<12.||height>=380.)return base;
     float down=-ray.y/max(12.,height-8.);
     float wave=sin(dot(ray.xz,vec2(19.,31.)))+.52*sin(dot(ray.xz,vec2(48.,-37.)));
-    float weight=smoothstep(-.000070+.000040*wave,.000117,down)
+    float weight=smoothstep(-.000070+.000040*wave,.000157,down)
         *(1.-smoothstep(.000295,.000453,down));
     weight*=smoothstep(12.,42.,height)*(1.-smoothstep(140.,380.,height));
     vec2 metres=cameraPosition.xz+ray.xz/max(down,.00009);
     vec2 uv=.5+metres/20480.;
     float mask=1.-smoothstep(9400.,10240.,max(abs(metres.x),abs(metres.y)));
     vec3 cover=texture2D(land,uv).rgb;
-    vec3 mist=mix(vec3(.43,.49,.54),cover,mask*smoothstep(.000092,.000166,down));
+    // A grazing ray crosses kilometres of haze before it reaches the
+    // valley. Keep distant lowland colour near the air colour and let
+    // forest and water darken separately as the distance falls.
+    float nearPlain=smoothstep(.000095,.000295,down);
+    vec3 mist=mix(vec3(.50,.54,.59),cover,mask*nearPlain*.78);
     return mix(base,base*mist,weight*(1.-rain));
   }`;
 

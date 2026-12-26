@@ -1,3 +1,4 @@
+import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {outerDistricts} from './outer-districts.js';
 import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
@@ -222,8 +223,11 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
  }`}));sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
 const relief=distantRidges(S,SU);
 const PM=new T.PMREMGenerator(R),envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env;
-const [PHOTO]=await Promise.all([
-  Promise.all(['sky_day','sky_dusk'].map(async name=>{
+// The west-lit afternoon views have a much thinner cloud deck than the
+// morning ride. Load just one daytime hemisphere, also used for reflections.
+const fieldLight=()=>location.hash==='#schoolside'||location.hash==='#schoolfield';
+const [PHOTO,streetGlass]=await Promise.all([
+  Promise.all([fieldLight()?'sky_cirrus':'sky_day','sky_dusk'].map(async name=>{
     try {
       const t=new T.Texture(await loadImage('./tex/'+name+'.jpg'));
       t.generateMipmaps=false;
@@ -236,6 +240,15 @@ const [PHOTO]=await Promise.all([
       return null;
     }
   })),
+  loadImage('./tex/garden-street.webp').then(image=>{
+    const t=new T.Texture(image);
+    t.wrapS=T.RepeatWrapping;
+    t.needsUpdate=true;
+    return t;
+  }).catch(error=>{
+    console.warn('Using the sky alone for parked car reflections',error);
+    return null;
+  }),
   W.loadTextures(touch),
   Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,2500))])
 ]);
@@ -273,7 +286,7 @@ function setTime(i){
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
   const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
   const luyiDay=i===0&&gardenLook(location.hash);
-  const schoolside=luyiDay&&(location.hash==='#schoolside'||location.hash==='#schoolfield');
+  const schoolside=luyiDay&&fieldLight();
   const clinicDay=i===0&&hospitalLook(location.hash);
   // Keep the U-shaped roof garden visible between the two tower wings.
   const roofDay=clinicDay&&location.hash==='#skycourt';
@@ -282,8 +295,8 @@ function setTime(i){
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(markets?103:schoolside?281:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(markets?43:schoolside?37:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(markets?103:schoolside?283:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(markets?43:schoolside?31:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -532,7 +545,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
   // and middle ranges. Only the overhead/distant layer is shared.
   for(const car of gardenSpaces)if(car.vehicle){
     const i=o.a.indexOf(car);
-    const body=gardenCar(car.vehicle);
+    const body=gardenCar(car.vehicle,streetGlass);
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localSUVs.push({car,body});
   }
@@ -1135,7 +1148,15 @@ function hud(){mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc
   const n=bike.on,nm=n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
 // ---------- frame
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();PO.size();for(const p of pins)p.w=p.h=undefined}addEventListener('resize',size);
-let shK='';function light(x,z,y,r,far){const c=sun.shadow.camera;if(c.right!==r){c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=far;c.updateProjectionMatrix();sun.shadow.normalBias=r>200?1.2:.045}const g=r*2/sun.shadow.mapSize.x*4;x=Math.round(x/g)*g;z=Math.round(z/g)*g;sun.target.position.set(x,y,z);sun.position.set(x,y,z).addScaledVector(sdir,far/2)}
+let shK='';
+function light(x,z,y,r,far){
+  const shadow=sun.shadow;
+  fitSunShadow(shadow,r,far);
+  const g=r*2/shadow.mapSize.x*4;
+  x=Math.round(x/g)*g;z=Math.round(z/g)*g;
+  sun.target.position.set(x,y,z);
+  sun.position.set(x,y,z).addScaledVector(sdir,far/2);
+}
 const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();let slow=0,acc=0;
 function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(.05,raw);if(paused)return;tick(dt);PO.render(S,sdir);
   // lighten the picture on slow machines
@@ -1182,7 +1203,7 @@ function tick(dt){
     D.mingwang ? .72*clamp((152-Math.hypot(c.x-711,c.z+669,al*.72))/54,0,1):0,
     D.oldYard ? .71*clamp((158-Math.hypot(c.x-343,c.z+945,al*.54))/62,0,1):0,
     D.office ? .72*clamp((59-Math.hypot(c.x-697,c.z+969,al*1.4))/37,0,1):0,
-    .74*clamp((133-schoolDistance)/61,0,1),
+    .74*clamp((133-schoolDistance)/61,0,1)*clamp((60-al)/44,0,1),
     .74*clamp((63-terraceDistance)/49,0,1),
     .68*clamp((48-villas)/37,0,1)):0;
   // In the open, pale-tiled courtyard the shaded leaves and walls pick
@@ -1201,15 +1222,17 @@ function tick(dt){
   }
   // Atmospheric perspective between the villas and the distant hill
   // in the southward aerial. Blend out as we approach the ground or map.
+  PO.out.aerial.value=0;
   if(!low&&time===0){
     const air=clamp((al-17)/23,0,1)*clamp((147-al)/60,0,1)*
       clamp((455-Math.hypot(c.x-215,c.z+596))/220,0,1);
     // Leave roughly three quarters of the distant façades' contrast
     // at 1.2 km. The tower group stays legible behind the school.
+    PO.out.aerial.value=air*Math.cos(lk.p)**2;
     S.fog.density+=.00024*air;
     PO.out.sat.value*=1-.055*air;
     PO.out.con.value+=.057*air;
-    PO.out.ex.value*=1-.125*air*Math.cos(lk.p)**2;
+    PO.out.ex.value*=1-.26*PO.out.aerial.value;
   }
   // The outer relief is completely inside the atmospheric fade on the map.
   relief.visible=c.y<380;

@@ -2,7 +2,7 @@
 // flight. The wall finishes, enclosures and gate offsets are illustrative.
 const finishes=['#f0efe7','#e9e6dd','#efebe4','#f7f6ee','#dddcd4','#e6e2d9'];
 const frames=['#414640','#353e41','#556869','#695444','#81827b'];
-const tiles=[[.476,.494,1.29],[.406,.417,1.13],[.518,.537,1.41],[.381,.421,1.18],[.44,.452,1.16]];
+const tiles=[[.476,.526,1.06],[.406,.464,.98],[.518,.616,1.21],[.381,.482,1.07],[.44,.513,.96]];
 // Six east recesses per row, west to east. Read from the Wayback
 // mosaics in docs/garden-terraces.md, using Andy's paired views at
 // the southern transition. Upper-case W is a deep, pale addition.

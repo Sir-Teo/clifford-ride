@@ -90,6 +90,38 @@ for(const [i,{vehicle,axles}] of cars.entries()){
   });
 }
 
+test('rear model lettering reads from behind, with raised faces and open counters',()=>{
+  const [glc,qx]=bodies;
+  function rear(car,x,y,front,back,clearance=.004){
+    const ray=new T.Raycaster(new T.Vector3(x,y,-3),new T.Vector3(0,0,1),0,.8);
+    const hits=ray.intersectObject(car);
+    assert.equal(hits[0].object.material.name,front,[car.name,x,y]);
+    if(back){
+      const support=hits.find(hit=>hit.object.material.name===back);
+      assert.ok(support);
+      near(support.distance-hits[0].distance,clearance);
+    }
+  }
+  // Upright and foot of L, then the unobstructed middle of the final 0.
+  rear(glc,.488,.736,'chrome','paint');
+  rear(glc,.473,.736,'paint');
+  rear(glc,.473,.716,'chrome','paint');
+  rear(glc,.303,.727,'paint');
+  rear(glc,.303,.716,'chrome','paint');
+  // Outline of Q, waist of 8, then the first I on the crossbar.
+  rear(qx,-.521,.708,'chrome','paint');
+  rear(qx,-.536,.708,'paint');
+  rear(qx,-.626,.708,'chrome','paint');
+  rear(qx,.232,.958,'caliper','chrome');
+  rear(qx,.211,.958,'chrome');
+  for(const [car,y] of [[glc,.407],[qx,.826]]){
+    rear(car,0,y,'plate');
+    for(const x of [-.164,.164])for(const h of [-.046,.046])
+      rear(car,x,y+h,'alloy','plate',.0035);
+  }
+  for(const x of [-.665,.665])rear(qx,x,.47,'red','black',.005);
+});
+
 test('both SUVs sit on the built aprons and the GLC has clear space behind its rear tyres',()=>{
   assert.deepEqual(cars.map(c=>c.vehicle),['glc350','qx80']);
   W.setData(data);
@@ -122,4 +154,28 @@ test('both SUVs sit on the built aprons and the GLC has clear space behind its r
       near(y,heights[j],.015);
     });
   }
+});
+
+test('each glass batch samples its own half of the street and retains a sky-only fallback',()=>{
+  const texture=new T.Texture();
+  for(const [i,{vehicle}] of cars.entries()){
+    const batch=gardenCar(vehicle,texture);
+    const glass=batch.children.find(b=>b.material.name==='glass').material;
+    const plain=bodies[i].children.find(b=>b.material.name==='glass').material;
+    assert.equal(glass.defines.GARDEN_STREET,1);
+    assert.equal(plain.defines.GARDEN_STREET,undefined);
+    const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+    glass.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.streetView.value,texture);
+    // Texture images are flipped vertically at upload. The GLC is above
+    // the Infiniti in the file, so its UV ordinate is greater.
+    assert.equal(shader.uniforms.streetRow.value,vehicle==='glc350'?.75:.25);
+    assert.match(shader.fragmentShader,/textureLod\(streetView/);
+    assert.equal(batch.children.length,bodies[i].children.length);
+    for(const {geometry,material} of batch.children){
+      geometry.dispose();
+      material.dispose();
+    }
+  }
+  texture.dispose();
 });

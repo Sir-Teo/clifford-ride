@@ -1,0 +1,91 @@
+// Bake only the street around the stationary cars. Leave sky transparent
+// so the ride can still reflect the live sky at dusk and in the rain.
+// Serve the repo locally, then run with Node and Playwright installed.
+// node tools/garden-reflections.cjs http://127.0.0.1:8000/
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {writeFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+
+async function bake(){
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+  try{
+    const page=await browser.newPage({viewport:{width:512,height:512}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader'))errors.push(m.text())});
+    // Freeze the simulation before the first animation update.
+    await page.addInitScript(()=>{
+      const request=window.requestAnimationFrame;
+      window.requestAnimationFrame=fn=>fn.name==='frame'?0:request(fn);
+    });
+    page.setDefaultTimeout(900000);
+    await page.goto(new URL('#garden',process.argv[2]||'http://localhost:8000/').href);
+    await page.waitForFunction(()=>window.ride&&!document.getElementById('load')||document.querySelector('#load.failed'));
+    assert.deepEqual(errors,[]);
+    console.log("Capturing static street");
+    await page.evaluate(async()=>{
+      const T=await import('./lib/three.module.min.js');
+      const {S,R,tick}=ride;
+      tick(.016);
+      const sky=S.children.find(o=>o.renderOrder===-10&&o.isMesh);
+      if(!sky)throw Error('No sky dome');
+      sky.visible=false;
+      // Traffic and bus wheels share their instance matrices. Do not
+      // capture vehicles that can move away while these cars stand still.
+      const traffic=new Set(S.children.filter(m=>m.isInstancedMesh&&m.geometry.hasAttribute('brake'))
+        .map(m=>m.instanceMatrix));
+      for(const m of S.children)if(traffic.has(m.instanceMatrix))m.visible=false;
+      S.updateMatrixWorld(true);
+      const cube=new T.WebGLCubeRenderTarget(192,{type:T.HalfFloatType});
+      const capture=new T.CubeCamera(.14,170,cube);
+      const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+        uniforms:{street:{value:cube.texture}},
+        vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader:`varying vec2 st;
+          uniform samplerCube street;
+          void main(){
+            vec2 a=(st-.5)*vec2(6.2831853,3.14159265);
+            vec3 d=vec3(cos(a.x)*cos(a.y),sin(a.y),sin(a.x)*cos(a.y));
+            vec4 s=textureCube(street,d);
+            gl_FragColor=vec4(pow(clamp(s.rgb,0.,1.),vec3(1./2.2)),s.a);
+          }`
+      }));
+      const cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
+      const atlas=document.createElement('canvas');
+      atlas.width=atlas.height=512;
+      const ctx=atlas.getContext('2d');
+      const rect=new T.WebGLRenderTarget(512,256);
+      R.setClearColor(0,0);
+      R.shadowMap.autoUpdate=false;
+      window.sampleCar=(name,i)=>{
+        const car=S.getObjectByName(name);
+        car.getWorldPosition(capture.position);
+        capture.position.y+=i===0?1.25:1.43;
+        car.visible=false;
+        R.shadowMap.needsUpdate=true;
+        capture.update(R,S);
+        car.visible=true;
+        R.setRenderTarget(rect);
+        R.render(quad,cam);
+        const data=new Uint8Array(512*256*4);
+        R.readRenderTargetPixels(rect,0,0,512,256,data);
+        const img=ctx.createImageData(512,256);
+        for(let y=0;y<256;y++)img.data.set(data.subarray(y*2048,(y+1)*2048),(255-y)*2048);
+        ctx.putImageData(img,0,i*256);
+        return capture.position.toArray();
+      };
+      window.atlas=atlas;
+    });
+    for(const [i,name] of ['Mercedes-Benz GLC 350','Infiniti QX80'].entries()){
+      const position=await page.evaluate(([name,i])=>sampleCar(name,i),[name,i]);
+      console.log(name,position);
+    }
+    const data=await page.evaluate(()=>atlas.toDataURL('image/webp',.94));
+    assert.ok(data.startsWith('data:image/webp;base64,'));
+    assert.deepEqual(errors,[]);
+    writeFileSync(resolve(__dirname,'../tex/garden-street.webp'),Buffer.from(data.split(',')[1],'base64'));
+  }finally{await browser.close()}
+}
+bake().catch(e=>{console.error(e);process.exitCode=1});

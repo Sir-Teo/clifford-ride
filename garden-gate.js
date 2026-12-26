@@ -151,6 +151,26 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
       tube([[u,.828,s*.036],[u,.851,s*.099],[u,.99,s*.099],[u,1.015,s*.036]],.015,gold,16);
     }
   }
+  // The balcony photograph shows a small red tie on the centre stile.
+  // A folded cloth loop hangs from the upper hoop above the handles.
+  const knot=-.082;
+  function ribbon(path,w,colour){
+    const spine=new T.CatmullRomCurve3(path.map(v=>new T.Vector3(...v)));
+    const strip=new T.TubeGeometry(spine,14,w,6);
+    // Compress the cord across the gate for a soft, flattened ribbon.
+    strip.scale(1,1,.48).translate(knot,1.47,-.055);
+    mesh(strip,colour,'plain');
+  }
+  ribbon([[.02,.018,.04],[.031,.123,.012],[0,.158,.034],[-.018,.12,.023],[0,0,0]],.012,'#bc1d27');
+  for(const side of [-1,1]){
+    const turn=side*.088;
+    ribbon([[0,0,0],[turn,.066,-.02],[turn*1.26,.006,.001],[turn*.7,-.022,.009],[0,0,-.02]],
+      .023,side<0?'#e12742':'#b7122a');
+    ribbon([[0,0,0],[turn*.67,-.086,.012],[turn*.44,-.17,-.024],
+      [turn*.72,side<0?-.267:-.217,-.086]],.021,'#d91937');
+  }
+  mesh(new T.SphereGeometry(.039,10,6).scale(.86,1,.77).translate(knot,1.474,-.08),'#eb2e45','plain');
+
   // Oval ceramic washbasin, trap, drain grate and swan neck tap.
   const u=1.935;
   block(u,.665,-.284,.41,.194,.1,'#ecebe2','white');

@@ -75,6 +75,16 @@ The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 59.26° ver
 * Looking over the right gatepost, clusters of small leaves overlap above the terracotta pots. Farther back, five mature trees on the 学院路 pavement overlap the lower, spreading crowns inside the fence. The tree trunks keep their mapped positions. The crown heights and the mix of foliage are estimates from the balcony photograph. The two rows break beside the garage opening.
 * [Across 学院路](school-garage.md), an elevated running track and striped football pitch overlook the garage.
 
+The [towers across 学院路](wonderland-balconies.md) now have paired loggias, stair windows and service screens. At the gate, the small red shape visible above the handles is interpreted as a folded ribbon. The upstairs shade, new foliage, lamps and flower colours are illustrative. The [neighboring entrances](garden-terraces.md) use local exterior photographs as a guide.
+
+## The parked SUVs
+
+[The white Coupé](https://www.vegasautogallery.com/imagetag/1040/7/l/Used-2018-Mercedes-Benz-GLC-GLC-300-Coupe-1631036742.jpg) illustrates the C253 tailgate seam and plate recess. It is a different engine variant. The model number follows the requested GLC 350. [Infiniti’s rear view](https://wieck-infiniti-production.s3.amazonaws.com/photos/4b94153ad7f1462bf41f6506c80da3bec026d3ef/preview-928x522.jpg) shows the lettering on the chrome crossbar and the QX80 badge below the right lamp. The game uses small raised strokes for these details and leaves both registration numbers blank.
+
+The [vehicle glass](../garden-cars.js) combines the live sky with a small panorama captured at each parking position. The image moves across the curved glass with the camera. The stationary street image cannot reflect passing traffic or show exact parallax between the four corners of a vehicle. The shader softens small reflections with distance, and the local contribution dims with the sky light.
+
+To update the panoramas after changing the gate, the lane or the parking poses, run a local web server in the repository. With Playwright and Chromium installed, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/` against that server. Set `CHROMIUM_PATH` for a system browser. The script writes both captures to [one 512 × 512 texture](../tex/garden-street.webp) with a transparent sky.
+
 ## Verification
 
 Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs the 九街 clip route, checks both ways of starting the 十八街 ride and verifies the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
@@ -89,4 +99,6 @@ Each [broadleaf model](../street-trees.js) carries a continuous tapered trunk th
 
 The [aerial flight](bilibili-references.md) and [overhead imagery](qianse.md) show heavier shade on the western strip and clearer patches on the southern cross streets. The six values per row in [the planting plan](../garden-lane.js) estimate crown cover above each frontage. The trees at the twelve 十八街 homes use their own positions. The city map and the photographs do not identify each individual trunk.
 
-Run `node --test tests/{street-trees,distance-canopy,school-canopy,qianse,garden-lane}.test.mjs` to check branch connections, the planting around the two streets, the plaza and the balcony sightlines.
+Along the service lane south of 十八街 the [two overhead surveys](luyi-verge.md) show dark clusters near the gaps between pairs of houses. [The planting](../luyi-laneway.js) puts 19 trees and 28 shrubs near those gaps and end gardens. The long walls between clusters stay visible. The [clearance checks](../tests/luyi-laneway.test.mjs) use the generated branch positions. Neither the planting nor the use of the lane for parking at any particular time can be counted precisely from those images.
+
+Run `node --test tests/{luyi-laneway,street-trees,distance-canopy,school-canopy,qianse,garden-lane}.test.mjs` to check branch connections, the planting around the two streets, the plaza and the balcony sightlines.

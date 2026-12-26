@@ -2,6 +2,7 @@
 // Clifford School and 18街. Match edges rather than assuming that all
 // approximately rectangular towers have the same windows.
 import {wallSeed} from './architecture.js';
+import {balconyFloors,separatorWidth} from './wonderland-balconies.js';
 
 const rows={
   // Rectangular towers. 23座 partly adjoins 22座 on its west side.
@@ -33,9 +34,9 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   const sx=(b[0]-a[0])/length,sz=(b[1]-a[1])/length;
   const N=[-sz,0,sx],east=[sx,0,sz],west=[-sx,0,-sz],up=[0,1,0],down=[0,-1,0];
   const P=(s,d,y)=>[a[0]+sx*s-sz*d,y,a[1]+sz*s+sx*d];
-  const r=rng(id*173),top=base+fh*floors,roof=top+par,foot=base+fh;
+  const top=base+fh*floors,roof=top+par,foot=base+fh;
   const batch=m=>buf(m,a[0],a[1]),q=batch('plain'),m=batch('metal'),guard=batch('foyer');
-  const glass=batch('glass'),fabric=batch('cloth');
+  const glass=batch('glass'),fabric=batch('cloth'),rail=batch('rail');
   const trim=lin('#eceef0'),grey=lin('#999fa2'),dark=lin('#424d55'),stone=lin('#d4d7db');
   const uv=(u,v,x=0,y=0)=>[[x,y],[x+u,y],[x+u,y+v],[x,y+v]];
   function plane(B,l,h,y,Y,d,c,tex=uv((h-l)/3,(Y-y)/3),seed){
@@ -48,10 +49,10 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     if(underside)q.quad(P(l,d,y),P(h,d,y),P(h,D,y),P(l,D,y),down,tex,c);
     else q.quad(P(l,d,y),P(l,D,y),P(h,D,y),P(h,d,y),up,flip(tex),c);
   }
-  function cheek(x,y,Y,d,D,left,c){
+  function cheek(x,y,Y,d,D,left,c,B=q){
     const tex=uv((D-d)/3,(Y-y)/3);
-    if(left)q.quad(P(x,d,y),P(x,D,y),P(x,D,Y),P(x,d,Y),west,tex,c);
-    else q.quad(P(x,d,y),P(x,d,Y),P(x,D,Y),P(x,D,y),east,flip(tex),c);
+    if(left)B.quad(P(x,d,y),P(x,D,y),P(x,D,Y),P(x,d,Y),west,tex,c);
+    else B.quad(P(x,d,y),P(x,d,Y),P(x,D,Y),P(x,D,y),east,flip(tex),c);
   }
   function fin(x,w,y,Y,d,D,c){
     plane(q,x-w/2,x+w/2,y,Y,D,c);
@@ -62,18 +63,22 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   // returns makes the silhouette read correctly from either side.
   function screen(l,h,height){
     const Y=roof+height,d=.376;
-    plane(guard,l,h,roof-.07,Y,d,[.85,.94,1.04],uv(3,1));
+    plane(guard,l,h,roof-.07,Y,d,[.71,.58,.54],uv(3,1));
     for(const x of [l+.08,h-.08]){
       fin(x,.16,roof,Y+.35,-3.8,d+.14,trim);
     }
     const count=Math.max(3,Math.round((h-l)/.89));
     for(let j=1;j<count;j++){
       const x=l+j*(h-l)/count;
-      plane(m,x-.044,x+.044,roof,Y,d+.042,dark);
+      plane(m,x-.044,x+.044,roof,Y,d+.102,dark);
     }
-    plane(m,l,h,Y-.15,Y+.046,d+.066,grey);
-    cap(l,h,Y,-.07,d+.075,grey);
+    if(height>2)plane(m,l,h,Y-height*.51,Y-height*.51+.10,d+.18,dark);
+    plane(m,l,h,Y-.15,Y+.046,d+.19,grey);
+    cap(l,h,Y,-.07,d+.19,grey);
   }
+  const balcony=(l,h,projection,count,slot)=>balconyFloors(
+    {plane,cap,cheek,uv,q,m,guard,rail,fabric,lin,rng},
+    {l,h,projection,count,base,fh,floors,seed:id*16384+i*1024+slot*128});
   // Leave the entire first residential level to the existing lobby.
   plane(q,0,length,foot,roof,.002,stone);
   const kind=profile(id,i,a,b);
@@ -83,13 +88,22 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   // A few cm flicker on the more distant blocks from the street.
   // The glass atlas has four panes per cell.
   // Retain glass seeds for lights, including the tall, narrow stair lights.
-  const pane=[1.82,1.63,1.49],back=[.77,.85,.94];
+  const pane=[1.82,1.32,1.06],back=[.87,.62,.49];
+  // Pale and cool blinds cover some individual panes. Seed this
+  // independently from the hanging clothes on the neighbouring balconies.
+  const blinds=rng(id*1631+i);
+  const closed=['#5d6671','#8a92a1','#c8c3b7','#9ea9a4','#888180'].map(lin);
   if(kind!=='front'){
     const pale=lin('#e2e3e5'),edge=lin('#f2f2f3'),lining=lin('#b3bac1');
     const stack=(x,w,j,h,H,d,slot,c=pane)=>{
       const step=w>3?.25:w>1.9?.125:.0625;
       const y=base+j*fh;
       plane(glass,x,x+w,y+h,y+H,d,c,uv(step,.18,.25*(slot%4),.25*(j%4)+.061),wallSeed(id,i,slot));
+      if(w>3&&blinds()<.43){
+        const k=Math.floor(blinds()*4),left=x+w*k/4+.04;
+        plane(q,left,left+w/4-.08,y+h+.12+blinds()*.64,y+H-.06,d+.17,
+          closed[Math.floor(blinds()*closed.length)]);
+      }
       plane(q,x-.095,x+w+.095,y+h-.18,y+h,d+.134,pale);
       cap(x-.095,x+w+.095,y+h,d,d+.134,edge);
     };
@@ -99,14 +113,19 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       const start=from+(length-from)*.37,w=kind==='join'?2.78:4.24;
       plane(q,from,length,foot,roof,.072,pale);
       for(const x of [start-.27,start+w+.27])
-        fin(x,.54,foot,roof+.02,.078,.72,edge);
+        fin(x,.54,foot,roof+.02,.078,1.12,edge);
       plane(q,start,start+w,foot,top,.17,lining);
+      // Return the plaster around the narrow light beside the stair.
+      // This also screens the sub-pixel opening at grazing angles.
+      if(kind!=='join')for(const x of [start+w+.73,start+w+2.09])
+        fin(x,.18,foot,top,.078,.56,pale);
       for(let j=1;j<floors;j++){
         const y=base+j*fh;
         stack(start+.21,w-.42,j,.6,2.69,.34,0,back);
         plane(q,start,start+w,y-.12,y+.24,.59,pale);
         cap(start,start+w,y+.24,.17,.59,pale);
-        plane(guard,start,start+w,y+.24,y+1.03,.57,[.76,.84,.88],uv(2,1));
+        plane(guard,start,start+w,y+.24,y+.59,.57,[.73,.61,.53],uv(2,1));
+        plane(rail,start,start+w,y+.59,y+1.03,.57,dark,uv(2,1));
         plane(m,start,start+w,y+1.03,y+1.14,.61,dark);
         if(kind!=='join')stack(start+w+.82,1.18,j,1.21,2.56,.29,1);
       }
@@ -119,17 +138,8 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       const right=length-.29;
       plane(q,h+.14,right,foot,top,.091,pale);
       plane(glass,l,h,foot,top,.236,back,uv(.25,(floors-1)/4,0,0),wallSeed(id,i,0));
+      balcony(l,h,.974,1,0);
       for(let j=1;j<floors;j++){
-        const y=base+j*fh;
-        plane(q,l,h,y-.15,y+.19,.974,stone);
-        cap(l,h,y-.15,.106,.974,grey,true);
-        cap(l,h,y+.19,.106,.974,pale);
-        plane(guard,l,h,y+.19,y+1.19,.91,[.82,.88,.98],uv(2,1));
-        plane(m,l,h,y+1.16,y+1.26,.94,dark);
-        if(r()>.54){
-          const x=l+.12+r()*(h-l-.82);
-          plane(fabric,x,x+.63,y+1.04,y+2.36,.69,[1,.99,1],uv(.245,.245,(r()*4|0)/4,(r()*4|0)/4));
-        }
         const w=(right-h-.65)/2;
         stack(h+.32,w,j,.68,2.44,.283,1);
         stack(h+.55+w,w,j,.68,2.44,.283,2);
@@ -149,26 +159,33 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     plane(q,0,length,foot,roof,.043,pale);
     fin(X(.16,0),.31,foot,roof+.028,.05,.36,edge);
     fin(X(length-.19,0),.34,foot,roof+.028,.05,.57,edge);
-    const start=.47;
+    const start=.47,vent=lin('#64666b');
+    // Small projecting bays face the lane on the two stepped west
+    // returns of 24座. The dark head, sills and jambs wrap as one frame.
+    if(service){
+      for(const x of [start-.10,start+w+.205,start+2*w+.51])
+        fin(x,.17,foot,top,.09,.62,lining);
+    }
     for(let j=1;j<floors;j++){
       const y=base+j*fh;
       stack(X(start,w),w,j,.84,2.56,.29,0);
       stack(X(start+w+.41,w),w,j,.84,2.56,.29,1);
       const slit=service?1.93:1.61;
       stack(X(length-3.46,slit),slit,j,1.1,2.27,.28,2,back);
-      if(!service){
+      if(service){
+        plane(m,start-.1,start+2*w+.51,y+.35,y+.66,.55,dark);
+        cap(start-.1,start+2*w+.51,y+.35,.046,.55,grey,true);
+        plane(q,start-.1,start+2*w+.51,y+2.56,y+2.77,.55,edge);
+        cap(start-.1,start+2*w+.51,y+2.56,.046,.55,grey,true);
+      }else{
         const x=X(9.2,2.2);
-        plane(m,x,x+2.2,y+.67,y+2.14,.237,dark);
-        for(let l=0;l<4;l++)plane(q,x,x+2.2,y+.78+l*.33,y+.9+l*.33,.385,lining);
+        plane(m,x,x+2.2,y+.67,y+2.14,.237,vent);
+        for(let l=0;l<3;l++)plane(q,x,x+2.2,y+.83+l*.46,y+.98+l*.46,.422,grey);
         plane(q,x-.1,x+2.3,y+.48,y+.67,.389,pale);
       }
     }
     return;
   }
-  // Pale and cool blinds cover some individual panes. Seed this
-  // independently from the hanging clothes on the neighbouring balconies.
-  const blinds=rng(id*1631+i);
-  const closed=[lin('#61798a'),lin('#758b9d'),lin('#92a4af'),lin('#9ea9a4')];
   const twin=length>30,split=id===931?4.46:2.78;
   const width=(length-(twin?split:0))/(twin?2:1);
   if(twin){
@@ -184,7 +201,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     }
   }
   for(const offset of twin?[0,length-width]:[0]){
-    const inner=width*(id===931?.336:.382);
+    const inner=width*(id===931?.447:.468);
     const boundaries=[offset,offset+(width-inner)/2,offset+(width+inner)/2,offset+width];
     for(let k=0;k<3;k++){
       const l=boundaries[k]+.17,h=boundaries[k+1]-.17;
@@ -194,42 +211,28 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       const slot=(offset?3:0)+k,seed=wallSeed(id,i,slot);
       const c=open?back:pane;
       plane(glass,l,h,foot,top,open?.236:.284,c,uv(open?.5:.25,(floors-1)/4,.25*(slot%3),.25*(id%4)),seed);
-      for(let j=1;j<floors;j++){
-        const y=base+fh*j;
-        if(open){
-          plane(q,l,h,y-.155,y+.098,proj,stone);
-          cap(l,h,y-.155,.04,proj,grey,true);
-          cap(l,h,y+.098,.04,proj,trim);
-          plane(guard,l,h,y+.098,y+1.09,proj-.066,[.68,.76,.84],uv(4,1));
-          plane(m,l,h,y+1.07,y+1.14,proj-.024,dark);
-          if(r()<.49){
-            const n=1+Math.floor(r()*3),start=l+.45+r()*(h-l-2.63);
-            for(let j=0;j<n;j++){
-              const x=start+j*.58,d=.71+.09*r();
-              plane(fabric,x,x+.49,y+1+r()*.38,y+2.29,d,[1,.98,.97],uv(.245,.245,(r()*4|0)/4,(r()*4|0)/4));
-            }
-          }
-        }else{
-          const band=(j+id)%7===2?.74:.56;
-          plane(q,l,h,y-.14,y+band,proj,stone);
-          plane(q,l,h,y+band-.102,y+band+.012,proj+.036,trim);
-          cap(l,h,y+band,.268,proj+.029,trim);
-          const rail=r()<.26;
-          if(rail)plane(guard,l+.06,h-.06,y+band+.013,y+1.04,.447,[.83,.89,.95],uv(3,1));
+      if(open){
+        balcony(l,h,proj,2,slot);
+        fin((l+h)/2,separatorWidth,foot,top,.24,.72,stone);
+      }else{
+        for(let j=1;j<floors;j++){
+          const y=base+fh*j,band=.68;
+          plane(q,l,h,y-.19,y+band,proj,stone);
+          cap(l,h,y+band,.268,proj,trim);
+          cap(l,h,y-.19,.268,proj,grey,true);
+          plane(m,l,h,y+band,y+band+.13,.47,dark);
           if(blinds()<.57){
             const n=blinds()<.56?2:1,w=(h-l)/4;
             const begin=Math.floor(blinds()*(5-n));
-            const low=Math.max(rail?1.11:.9,band+.19)+blinds()**2*.61;
+            const low=.9+blinds()**2*.61;
             const tone=closed[Math.floor(blinds()*closed.length)];
             for(let k=begin;k<begin+n;k++)
-              plane(q,l+k*w+.07,l+(k+1)*w-.07,y+low,y+2.76,.428,tone);
+              plane(q,l+k*w+.07,l+(k+1)*w-.07,y+low,y+2.79,.456,tone);
           }
         }
-      }
-      const mullions=open?2:4;
-      for(let j=1;j<mullions;j++){
-        const x=l+(h-l)*j/mullions;
-        fin(x,open?.19:.092,foot,top,open?.24:.297,open?1.205:.49,open?grey:dark);
+        for(let j=1;j<4;j++){
+          fin(l+(h-l)*j/4,.092,foot,top,.297,.49,dark);
+        }
       }
       screen(l,h,open?4.47:1.92);
     }

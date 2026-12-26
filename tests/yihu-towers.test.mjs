@@ -55,3 +55,23 @@ test('each lake front has a solid core, two banks of balconies and a gold crown 
     assert.ok(surfaces.some(([u,v])=>Math.hypot(u-x,v-z)<1e-4));
   }
 });
+
+test('raised diamond and plaster fill one panel without stacked decals',()=>{
+  for(const {bi,plan} of row){
+    const Q=new Buf(),fh=3.1,hi=18,top=hi+30*fh;
+    yihuElevation(plan,{Q,B:new Buf(),bay:new Buf(),glass:new Buf(),hi,top,fh,bi,tint:[1,1,1],lin});
+    const {wide,P,dx,dz}=plan,half=wide?2.65:2.43;
+    const [X,Y,Z]=P([0,wide?27.58:27.19],top-2*fh);
+    const panel=i=>{
+      const x=Q.P[i*3]-X,y=Q.P[i*3+1]-Y,z=Q.P[i*3+2]-Z;
+      const u=-x*dx-z*dz,v=x*dz-z*dx;
+      return Math.abs(u)<=half+.001&&v>=-.001&&v<.141&&y>=-.001&&y<=2*fh+.001?[u,y]:null;
+    };
+    let area=0;
+    for(let i=0;i<Q.ni;i+=3){
+      const a=panel(Q.I[i]),b=panel(Q.I[i+1]),c=panel(Q.I[i+2]);
+      if(a&&b&&c)area+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))/2;
+    }
+    assert.ok(Math.abs(area-4*half*fh)<.005,bi+' projected area '+area);
+  }
+});

@@ -26,6 +26,8 @@ The [58 / Anjuke gallery](https://mfang.58.com/gz/xinfang/xq100452648/) mixes de
 
 The photographs establish useful details without establishing the street number, compass bearing or date of each house. The model assigns the sparse side walls to a selection of exposed eastern ends. The [open ironwork](../garden-terraces.js) wraps back to the recessed doors, while glazed verandas retain their masonry bases. [Gate treatments](../garden-row-frontage.js) vary along the street. The original approach paths, street lines, surveyed outlines and both custom rows on 十八街 stay in place.
 
+On the [十八街 ride](https://teozeng.dev/clifford-ride/#ride18), watch for the first pair of round gate lights on the left. The [garden elevation](https://pic1.ajkimg.com/display/ajk/434f0a7a2211b281f83d9c6718334c10/800x600.jpg) inspired the two rising rails, dark service panel, low clipped hedge and flowering branches at this entrance. Three of the eleven [neighbouring gardens](../garden-frontages.js) have opal globes and four have flowering shrubs. Their locations, planting and stone finishes are illustrative. The gate openings still follow the dropped kerbs.
+
 On eleven exposed ends the lower balcony turns the corner at the eastern wall. A recessed pair of doors opens onto the side deck above the solid ground floor, facing a long return of diamond ironwork. The [school view](https://teozeng.dev/clifford-ride/#schoolside) also shows the backs of alternating rows. The uneven window sizes, small service lights, condenser brackets, plant pots and exact positions of the piers there are illustrative.
 
 Run `node --test tests/garden-*.test.mjs` to check both orientations, roof geometry, gate clearances, terrace rails, approach paths and the balcony view.

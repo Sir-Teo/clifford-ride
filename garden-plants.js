@@ -62,14 +62,14 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
 
   // Two tapered halves curve around the leaf's midrib. A gentle roll
   // catches highlights even on leaves from the same shoot.
-  function blade(p,a,len,rise,bend,w,c,f){
+  function blade(p,a,len,rise,bend,w,c,f,short=false){
     const dir=V(Math.cos(a),0,Math.sin(a)),side=V(-dir.z,0,dir.x);
     const roll=(r()-.5)*.76;
     const end=offset(p,a,len,rise);
     if(!fits(end)||!fits(p))return;
     // New growth only needs one intermediate rib. Keep the folded
     // profile, UVs and seed sequence without spending eight faces per tip.
-    const start=leaves.nv,steps=len<.112?2:3;
+    const start=leaves.nv,steps=short||len<.112?2:3;
     for(let k=0;k<=steps;k++){
       const t=k/steps,span=k===0||k===steps?0:w*(k===1?1:.83);
       const q=p.clone().lerp(end,t);
@@ -289,13 +289,14 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
 
   // The tall glossy evergreen at the upper left of the balcony photograph.
   // Broad leaves turn down at the tip. The youngest few are still copper.
-  // Build it last to leave the seeded silhouettes of the other plants alone.
+  // Save the emerging shoots for a second flush of smaller leaves.
   const trunk=root(Math.min(3.39,edge-.77),-2.78);
   const fork=offset(trunk,.84,.127,3.14);
-  const leader=offset(fork,2.36,.266,2.24);
+  const leader=offset(fork,2.36,.266,2.2).add(V(0,0,-1.7));
   branch(trunk,fork,.097,.063,wood,9);
   branch(fork,leader,.063,.018,bark,7);
-  const glossy=['#214228','#2f5729','#486f31','#658037','#a16232'].map(t=>lin(t));
+  const shoots=[];
+  const glossy=['#17321e','#294023','#394c27','#626e33','#a94e26'].map(t=>lin(t));
   for(let i=0;i<22;i++){
     const t=i/22,angle=i*2.4+.34;
     const reach=(.85+.42*r())*(1-.6*t*t);
@@ -311,12 +312,13 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       const bud=offset(node,az,.09+.177*r(),.105+.151*r());
       if(!fits(bud))continue;
       branch(node,bud,.007,.003,stem,3);
+      shoots.push({node,bud,az,t});
       for(let k=0;k<13;k++){
         const f=k/13,a=az+k*2.4;
-        const len=(.174+r()*.133)*(1-.32*f);
+        const len=(.106+r()*.078)*(1-.32*f);
         const col=k===12&&r()>.64?4:Math.floor(2.43*r()+1.28*f);
         blade(node.clone().lerp(bud,f),a,len,len*(.92*f-.49+r()*.38),
-          .21*len,len*(.192+.055*r()),glossy[col],.96+.29*t);
+          .21*len,len*(.27+.067*r()),glossy[k===11&&(i+3*j)%4===0?4:col],.96+.29*t,true);
       }
     }
   }
@@ -455,6 +457,22 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       const node=start.clone().lerp(end,(j+1)/6);
       const side=offset(node,j*2.4,.09+.1*r(),r()*.074-.028);
       if(fits(side))spray(node,side,fresh,.48,1.32,8);
+    }
+  }
+
+  // Small side shoots cover the gaps between the leaders. Keep the tips
+  // below the crown so they do not form a uniform outer shell.
+  for(const {node,bud,az,t} of shoots){
+    const a=az+1.13+r()*.91;
+    const base=node.clone().lerp(bud,.33);
+    const tip=offset(base,a,.16+.14*r(),.14*r()-.073);
+    if(!fits(tip))continue;
+    branch(base,tip,.005,.002,stem,3);
+    for(let k=0;k<12;k++){
+      const u=(k+.5)/12,len=.082+.069*r();
+      const c=k===11&&r()>.73?4:Math.floor(.55+2.4*r()+t);
+      blade(base.clone().lerp(tip,u),a+k*2.4,len,len*(u-.7),
+        .19*len,.246*len,glossy[c],.88+.27*u,true);
     }
   }
 }
