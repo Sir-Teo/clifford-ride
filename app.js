@@ -8,6 +8,10 @@ import {lampDimensions} from './traffic-lighting.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
+import {shower,showerLight,rainClouds} from './showers.js';
+import {rainField} from './rain-field.js';
+import {wetRoads} from './wet-road.js';
+import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
@@ -33,15 +37,15 @@ T.ShaderChunk.fog_fragment='#ifdef USE_FOG\nfloat fogFactor=1.-exp(-fogDensity*f
 const $=i=>document.getElementById(i),{clamp,ground,rng}=W,touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=()=>new Promise(r=>setTimeout(r,20));
 // ---------- words
-const TX={en:{sub:'Pick a place, or click any street to start riding',load:'Opening the estate',build:'Building the streets',map:'Map',cruise:'Cruise',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Help',resume:'Ride on',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',
+const TX={en:{sub:'Pick a place, or click any street to start riding',load:'Opening the estate',build:'Building the streets',map:'Map',cruise:'Cruise',rain:'Rain',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Help',resume:'Ride on',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',
   tip:touch?'Hold and drag: up to pedal, sideways to steer':'W to pedal, A and D to steer. Drag to look around',cr:'Cruising. Steer to take over',back:'Resume',
   book:'Finds',close:'Close',groups:['Street scenes','Real places','Moments','Streets'],none:'Nothing yet. Dots on the small map show what is near.',streets:(a,b)=>`${a} of ${b} named streets ridden`,
-  keys:touch?[['Drag up / down','Pedal / brake'],['Drag sideways','Steer'],['Cruise','The bike follows the road'],['Map','Fly up, tap a street to land']]:[['W / S','Pedal / brake'],['A / D','Steer'],['Shift','Pedal harder'],['Space','Bell'],['C','Cruise along the road'],['M','Map'],['T','Time of day'],['Drag','Look around']],
+  keys:touch?[['Drag up / down','Pedal / brake'],['Drag sideways','Steer'],['Cruise','The bike follows the road'],['Map','Fly up, tap a street to land'],['••• → Rain','Toggle rain']]:[['W / S','Pedal / brake'],['A / D','Steer'],['Shift','Pedal harder'],['Space','Bell'],['C','Cruise along the road'],['M','Map'],['T','Time of day'],['R','Toggle rain'],['Drag','Look around']],
   about:'Streets, lakes, hills and most buildings follow the real map. Terraces, villas, schools, sports grounds and the workshops by the metro missing from the map were placed by eye from aerial pictures, good to a few metres. The gate, both schools, hospital, hotel, metro exits and lake pier are modelled after photographs. Window layouts, colours of single houses, small shops, street furniture, plants, cars, scooters, people and the street scenes you can find are imagined.'},
- zh:{sub:'选一个地点，或点击任意街道开始骑行',load:'正在打开小区',build:'正在铺设街道',map:'地图',cruise:'自动骑行',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'帮助',resume:'继续骑行',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',
+ zh:{sub:'选一个地点，或点击任意街道开始骑行',load:'正在打开小区',build:'正在铺设街道',map:'地图',cruise:'自动骑行',rain:'下雨',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'帮助',resume:'继续骑行',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',
   tip:touch?'按住拖动：向上踩踏，左右转向':'W 踩踏，A / D 转向，拖动鼠标环顾四周',cr:'自动骑行中，转向即可接管',back:'继续',
   book:'发现',close:'关闭',groups:['街头小景','真实地点','时刻','街道'],none:'还没有。小地图上的圆点表示附近有东西。',streets:(a,b)=>`已骑过 ${b} 条有名街道中的 ${a} 条`,
-  keys:touch?[['上 / 下拖动','踩踏 / 刹车'],['左右拖动','转向'],['自动骑行','沿着道路前进'],['地图','升空后点击街道降落']]:[['W / S','踩踏 / 刹车'],['A / D','转向'],['Shift','加速'],['空格','车铃'],['C','自动骑行'],['M','地图'],['T','切换时间'],['拖动','环顾四周']],
+  keys:touch?[['上 / 下拖动','踩踏 / 刹车'],['左右拖动','转向'],['自动骑行','沿着道路前进'],['地图','升空后点击街道降落'],['••• → 下雨','切换雨天']]:[['W / S','踩踏 / 刹车'],['A / D','转向'],['Shift','加速'],['空格','车铃'],['C','自动骑行'],['M','地图'],['T','切换时间'],['R','切换雨天'],['拖动','环顾四周']],
   about:'街道、湖泊、山坡和大部分建筑依据真实地图。地图上缺少的联排屋、别墅、学校、运动场和地铁站旁的厂房，是对照航拍图目测补上的，误差约几米。小区正门、两所学校、医院、酒店、地铁口和湖边码头参照照片建模。窗户排布、单栋房屋颜色、小店铺、街道设施、植物、车辆、电动车、行人和街头小景为想象。'}};
 let lang='en';try{lang=localStorage.getItem('ride-lang')||'en'}catch{}
 const L=k=>TX[lang][k];$('loadT').textContent=L('load');
@@ -79,15 +83,17 @@ let ratio=Math.min(devicePixelRatio,touch?1.5:2);R.setPixelRatio(ratio);R.shadow
 const S=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.12,9000),PO=makePost(R,cam,touch);S.fog=new T.FogExp2(0xc8d6dc,.0005);
 const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(touch?2048:4096);sun.shadow.bias=-.0004;S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
 // sky
-const SU={sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
+const weather=shower(),drops=rainField(S,touch),impact={value:0};
+const SU={rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniforms:SU,side:T.BackSide,depthWrite:false,depthTest:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p;}',
- fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl;uniform float tm,star,cov,pk,pa;uniform sampler2D ph;uniform vec3 pt;
+ fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa;uniform sampler2D ph;uniform vec3 pt;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(y,.48));float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)+glow*smoothstep(.9994,.9998,m)*6.;
  if(star>0.&&v.y>0.){vec2 q=floor(v.xz/(v.y+.35)*190.);float s=step(.9965,h(q));c+=s*star*.6*h(q+3.);}
  if(pk>0.){vec2 q=vec2(fract((atan(v.x,-v.z)-pa)/6.28318+.6),clamp(asin(clamp(y,0.,1.))/1.5708,.002,.998));vec3 e=pow(texture2D(ph,q).rgb,vec3(2.2));e=min(e/(1.-min(e,.93)),vec3(7.))*pt*pk;e+=glow*(pow(m,40.)*.25+smoothstep(.9994,.9998,m)*6.);c=mix(e,hor,exp(-y*15.));}
  else if(v.y>.015){vec2 p=v.xz/(v.y+.12)*1.15+tm*.004;float f=fb(p*1.3),k=smoothstep(cov,cov+.26,f),e=fb(p*1.3+sd.xz*.16);vec3 w=cl*mix(.66,1.12,smoothstep(.0,.3,f-e+.16));c=mix(c,w,k*.9*smoothstep(.015,.2,v.y));}
+ ${rainClouds}
  gl_FragColor=vec4(c,1.);
 
  }`}));sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
@@ -114,9 +120,53 @@ const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#fff0d6',si:5.2,ha:1.1,
  {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#9db8ff',si:.42,top:'#060d20',hor:'#26344f',glow:'#40557c',cl:'#2a3550',fog:'#26344f',he:.7,exp:1.9,env:1,n:1,cov:.55}];
 let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
-function setTime(i){time=i;const t=TIMES[i],a=t.az*Math.PI/180,e=t.el*Math.PI/180;sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));SU.sd.value.copy(sdir);SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);SU.star.value=i===2?1:0;SU.cov.value=t.cov;SU.pk.value=PHOTO[i]?t.pk:0;SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];W.roomLight.value=t.rl;sun.color.set(t.sun);sun.intensity=t.si;S.fog.color.set(t.fog);hemi.intensity=t.he;hemi.color.set(t.hor).lerp(col.set('#fff3dc'),i===2?0:.5);PO.out.ex.value=t.exp;PO.out.glow.value.set(t.sun).multiplyScalar(i===2?.05:t.ha);PO.out.hz.value=i===1?.0035:.0016;PO.out.aoK.value=i===2?.7:.95;S.environmentIntensity=t.env;
-  for(const[m,k]of W.night)m.emissiveIntensity=k*t.n;lamps.h.emissiveIntensity=t.n*5;streetLights.setLevel(t.n);carLight.value=t.n*1.6;for(const p of plights){p.visible=i===2;p.intensity=0}spot.visible=i===2;spot.intensity=i===2?60:0;
-  env?.dispose();env=PM.fromScene(envS,0,.1,100);S.environment=env.texture;$('bTime').textContent=L('time')[i];sun.shadow.needsUpdate=true}
+function atmosphere(){
+  const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
+  sun.color.set(t.sun).lerp(col.set(storm.sun),r);
+  sun.intensity=t.si+(storm.direct-t.si)*r;
+  hemi.intensity=t.he+(storm.ambient-t.he)*r;
+  hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5).lerp(SU.stormHorizon.value,r);
+  S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
+  PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
+  S.environmentIntensity=t.env*(1+.22*r);
+  carLight.value=Math.max(t.n*1.6,r);
+}
+function setTime(i){
+  time=i;
+  const t=TIMES[i],a=t.az*Math.PI/180,e=t.el*Math.PI/180,storm=showerLight(i);
+  sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
+  SU.sd.value.copy(sdir);
+  SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
+  SU.stormTop.value.set(storm.top);SU.stormHorizon.value.set(storm.horizon);SU.stormCloud.value.set(storm.cloud);
+  SU.star.value=i===2?1:0;SU.cov.value=t.cov;SU.pk.value=PHOTO[i]?t.pk:0;
+  SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];
+  W.roomLight.value=t.rl;
+  PO.out.ex.value=t.exp;PO.out.hz.value=i===1?.0035:.0016;PO.out.aoK.value=i===2?.7:.95;
+  for(const[m,k]of W.night)m.emissiveIntensity=k*t.n;
+  lamps.h.emissiveIntensity=t.n*5;
+  streetLights.setLevel(t.n);
+  for(const p of plights){p.visible=i===2;p.intensity=0}
+  spot.visible=i===2;spot.intensity=i===2?60:0;
+  atmosphere();
+  environment();
+  $('bTime').textContent=L('time')[i];sun.shadow.needsUpdate=true;
+}
+function environment(){
+  // Bake the destination sky once per switch, never during individual frames.
+  const r=SU.rain.value;
+  SU.rain.value=Number(weather.enabled);
+  env?.dispose();
+  env=PM.fromScene(envS,0,.1,100);
+  S.environment=env.texture;
+  SU.rain.value=r;
+}
+function setRain(on){
+  if(weather.enabled===!!on)return;
+  weather.set(on);
+  $('bRain').setAttribute('aria-pressed',String(weather.enabled));
+  environment();
+  if(on)audio();
+}
 // ---------- world
 await step(62);W.makeMaterials();await step(68);S.add(W.makeTerrain());
 {const s=new T.Mesh(new T.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#6d7c50',roughness:1}));s.position.y=-3.5;S.add(s)}
@@ -148,6 +198,7 @@ const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||
 for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z))items.push({x,z,k:5,s:a});
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
+wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
@@ -252,7 +303,8 @@ for(const f of veh)if(!f.bus){
 function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
-    let lim=f.sp,waitingForWalker=false;
+    const water=weather.wet.value;
+    let lim=f.sp*(1-.16*water),waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
     if(f.x!=null){
       const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
@@ -265,7 +317,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
         if(along>0 && along<18 && (crossingAhead(f,bike,fx,fz) || Math.abs(dx*fz-dz*fx)<1.9))
           lim=Math.min(lim,Math.max(0,(along-(f.bus?8:6))*.8));
       }
-      for(const o of veh)if(o!==f && o.x!=null)lim=Math.min(lim,queueSpeed(f,o,fx,fz));
+      for(const o of veh)if(o!==f && o.x!=null)lim=Math.min(lim,queueSpeed(f,o,fx,fz,water));
     }
     // Keep the signal visible through brief changes of target speed and
     // while stopped in a queue. Reset the timer when the vehicle respawns.
@@ -302,7 +354,7 @@ const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',l
 const lk={x:0,z:0,d:2350,yaw:.32,p:.62},goal={...lk};let fly=null;
 // ---------- input
 const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if($('planner').open||menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='c')setCruise(!cruise);if(k==='t')setTime((time+1)%3);if(k==='escape')pause(true)});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();if($('planner').open||menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='c')setCruise(!cruise);if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
 cvs.addEventListener('pointerdown',e=>{audio();cvs.focus({preventScroll:true});cvs.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=ptr.size>1?99:0;if(mode==='ride'&&e.pointerType==='touch'&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';$('stick').firstChild.style.transform=''}});
 cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
@@ -443,7 +495,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
       const shift=facadeOffset(t[0],t[1],tx,tz,lateral,wallH)-lateral;
       X-=tz*shift;Z+=tx*shift;
     }
-    const a=Math.atan2(X-bike.x,-(Z-bike.z)),e=Math.atan2(Math.sin(a-bike.h),Math.cos(a-bike.h));tn=clamp(e*2.2,-1,1);top=Math.min(top,Math.abs(e)>.6?1.7:Math.abs(e)>.3?2.8:5.6);go=bike.v<top?1:0;
+    const a=Math.atan2(X-bike.x,-(Z-bike.z)),e=Math.atan2(Math.sin(a-bike.h),Math.cos(a-bike.h));tn=clamp(e*2.2,-1,1);top=Math.min(top,Math.abs(e)>.6?1.7:Math.abs(e)>.3?2.8:5.6-.8*weather.wet.value);go=bike.v<top?1:0;
     for(const c of veh)if(c.x!=null){
       if(yieldAtCrossing(c,bike)){
         go=bike.v>.18?-1:0;
@@ -488,7 +540,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   B.root.position.y+=Math.sin(bike.dist*9)*buzz;
   const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}
 // ---------- sound
-let AC,snd=true,wg,tg,cg,passing;
+let AC,snd=true,wg,tg,cg,passing,showerSound;
 function audio(){
   if(!snd)return;
   if(AC){
@@ -518,7 +570,7 @@ function audio(){
     if(AC.createStereoPanner)passing=trafficSound(AC,n);
   }catch{
     AC?.close();
-    AC=passing=null;
+    AC=passing=showerSound=null;
   }
 }
 // A short, damped tyre thud per axle. Use the active effects context only.
@@ -561,7 +613,7 @@ const updatePlanner=plannerUI($,W,pins,()=>lang,()=>time,planTrip,rideTrip);
 function doPins(){const show=mode==='air'&&!fly;$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-155,536,155],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').style.opacity=0,5200)}
 function ui(){const air=mode==='air';tour.ui(air&&!fly);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
-function words(){updatePlanner();book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
+function words(){updatePlanner();book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;
 function pauseWorld(v) {
   paused=v;
@@ -572,7 +624,7 @@ function pauseWorld(v) {
   for(const k in key)key[k]=0;
 }
 function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
-const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bCruise',()=>setCruise(!cruise));tap('bTime',()=>setTime((time+1)%3));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
+const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bCruise',()=>setCruise(!cruise));tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function hud(){mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();w.o.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.fill()}
@@ -592,23 +644,40 @@ let finds=null,cardT;function card(l,n,m){const c=$('find'),[a,b]=l[lang];$('fT'
 function note(f,at,len,v,type){if(!AC||!snd||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.linearRampToValueAtTime(f*1.12,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
 function book0(){if(finds)$('bBook').textContent=L('book')+' '+finds.got.size+'/'+finds.list.length}
 function book(v){$('book').hidden=!v;pauseWorld(v);if(!v){cvs.focus({preventScroll:true});return}$('kT').textContent=L('book');$('kS').textContent=L('streets')(finds.streets.size,finds.total);$('kC').textContent=L('close');$('kL').replaceChildren(...[0,2,1,3].flatMap(t=>{const A=finds.list.filter(l=>l.t===t),G=A.filter(l=>finds.got.has(l.id)),h=document.createElement('h3'),u=document.createElement('ul');h.textContent=L('groups')[t]+' '+G.length+' / '+A.length;for(const l of G){const i=document.createElement('li'),b=document.createElement('b');b.textContent=l[lang][0];i.append(b,' '+l[lang][1]);u.append(i)}if(!G.length){const i=document.createElement('li');i.textContent=L('none');u.append(i)}return[h,u]}));$('kC').focus({preventScroll:true});$('book').firstElementChild.scrollTop=0}
-function tick(dt){wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
+function tick(dt){
+  const oldRain=weather.rain.value;
+  weather.tick(dt,calm);
+  const rain=weather.rain.value;
+  if(oldRain!==rain)atmosphere();
+  impact.value=calm?0:rain;
+  wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(mode==='ride')ride(dt);
   const k=1-Math.exp(-dt*7);for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm)goal.yaw+=dt*.012;
   if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?rideCam(P1,Q1):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){if(tour.active){setCruise(true);tip(tour.override)}else tip(L('tip'));hud()}}}
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
+  const nearGround=low?1-clamp((al-3)/20,0,1):0;
+  drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
+  PO.out.showers.value=weather.wet.value>0&&nearGround>0;
+  if(rain>0&&nearGround>0){
+    const haze=rain*nearGround;
+    S.fog.density+=haze*.00093;
+    PO.out.sat.value*=1-.15*haze;
+    PO.out.con.value*=1-.29*haze;
+  }
   const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air');
   if(low){const a=-bike.h+look.x;light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);R.shadowMap.autoUpdate=true;shK=''}else{const r=lk.d>1500?2000:lk.d>600?1100:500;const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,5200);R.shadowMap.autoUpdate=false;if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}}
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
-  streetLights.traffic(veh,fx,fz,low?TIMES[time].n:0,lampSizes,thingH,wallH);
-  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise,time===2);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  streetLights.traffic(veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH);
+  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;
     wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);
     tg.gain.setTargetAtTime(v*.0055,t,.1);
     cg.gain.setTargetAtTime(riding?(time===2?.05:.032):0,t,.6);
+    if(!showerSound&&rain>0)showerSound=rainSound(AC,AC.destination);
+    showerSound?.update(rain*nearGround,v);
     passing?.(veh,riding?bike:null,look.x,wallH,t);
   }
 }
@@ -629,7 +698,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
   },30);
 };
 $('view').addEventListener('webglcontextrestored',()=>location.reload());
-window.ride={life,finds,book,SHOPS,bike,land,setTime,setCruise,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={weather,setRain,life,finds,book,SHOPS,bike,land,setTime,setCruise,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z:bike.z,h:bike.h,time}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

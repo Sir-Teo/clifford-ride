@@ -90,8 +90,8 @@ export function streetLighting(lamps,box,ground,mats,lights){
           if(streetStrength>0.0){
             float pool=texture2D(streetField,vStreetUv).r;
             irradiance+=vec3(1.,.63,.32)*pool*streetStrength;
-            if(beamCount>0)irradiance+=trafficSpill(vStreetPoint);
-          }`);
+          }
+          if(beamCount>0)irradiance+=trafficSpill(vStreetPoint);`);
     };
     mat.customProgramCacheKey=()=>key+'-street-light';
   }

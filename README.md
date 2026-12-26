@@ -20,6 +20,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.c
 - Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
+- Select **Rain** or press **R** to start a summer shower at any time of day. On narrow screens open **•••** first. Try 学院路 at night, then switch the rain off to see the road dry. Reduced motion keeps the changing light and wet streets while hiding drops and ripple animation.
 - Watch people cross at the zebra markings on 学院路. Cruise waits for them. When steering yourself, brake with S, the down arrow or a downward drag.
 - Look for helmeted scooter riders near the crossings. They lean through turns, slow down at night and wait for walkers.
 - Watch for **brake lights** when cars, buses and scooters slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
@@ -39,6 +40,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicting counts.
 - [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
 - [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
+- [Summer rain](docs/showers.md) covers local weather records, wet-weather traffic, reflections and rain sound.
 - [Pedestrian crossings](docs/pedestrian-crossings.md) covers the 122 usable paths and yielding behaviour. [Crossing paint](docs/zebra-paint.md) explains how the stripes follow the road surface.
 - [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares vehicle contacts across guided rides. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
 - [Scooter riders](docs/scooter-riders.md) covers seated poses and local references. See also [wheels](docs/scooter-wheels.md), [lamps](docs/scooter-lamps.md) and [mirrors and plates](docs/scooter-trim.md).

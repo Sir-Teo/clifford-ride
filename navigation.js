@@ -169,7 +169,7 @@ export function mapPlaces(data,roads) {
 
 // Follow a queue by bumper clearance. A car can be shorter than half
 // a bus. Allow earlier braking when either vehicle has the longer body.
-export function queueSpeed(f,other,hx,hz){
+export function queueSpeed(f,other,hx,hz,water=0){
   const dx=other.x-f.x,dz=other.z-f.z;
   const bus=f.bus||other.bus,range=bus?26:16;
   if(Math.abs(dx)>range+1 || Math.abs(dz)>range+1)return Infinity;
@@ -177,7 +177,7 @@ export function queueSpeed(f,other,hx,hz){
   if(along<=0 || along>=range || Math.abs(dx*hz-dz*hx)>=1.9 ||
      Math.cos(other.h-f.h)<=.3)return Infinity;
   const spacing=bus?(f.bus?5.3:2.5)+(other.bus?5.3:2.5)+1.4:6;
-  return Math.max(0,(along-spacing)*.8);
+  return Math.max(0,(along-spacing-water*1.2)*.8);
 }
 
 // Resolve the shortest penetration of a bike point into a vehicle's padded

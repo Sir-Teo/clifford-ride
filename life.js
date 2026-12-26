@@ -119,7 +119,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
     }
     return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):run('walk',o.gone);
   };
-  return{people:all,dress,zebras,update(dt,x,z,on,n,bike,automatic,night=false){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
+  return{people:all,dress,zebras,update(dt,x,z,on,n,bike,automatic,night=false,water=0){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
         o.r=null;
@@ -131,6 +131,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
     const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp;
+        if(o.rider)v+=(Math.min(v,3.65)-v)*water;
         if(o.rider&&o.x!=null){
           const fx=Math.sin(o.h),fz=Math.cos(o.h),see=(X,Z,R)=>{
             const dx=X-o.x,dz=Z-o.z,a=dx*fx+dz*fz;
