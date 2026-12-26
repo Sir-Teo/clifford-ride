@@ -193,28 +193,115 @@ export function bikeModel(){makeHand();performance.mark('L-hand');
   const V=a=>new T.Vector3(...a),HB=[[-.335,1.1,-.6],[-.24,1.115,-.655],[-.13,1.13,-.735],[-.05,1.12,-.765],[.05,1.12,-.765],[.13,1.13,-.735],[.24,1.115,-.655],[.335,1.1,-.6]];
   add(bar,new T.TubeGeometry(new T.CatmullRomCurve3(HB.map(V)),48,.0135,12),alu);
   rod(bar,[0,1.12,-.765],[0,.72,-.9],.026,teal,.021);rod(bar,[0,1.145,-.755],[0,1.05,-.79],.03,alu,.028);
+  // Fixed hardware is batched below, independently of the bell and screen.
+  const graphite=std('#44494b',.42,.32),steel=std('#a2a6a7',.32,.48);
+  const curve=(points,r,m,n=16)=>add(bar,new T.TubeGeometry(
+    new T.CatmullRomCurve3(points.map(V)),n,r,7),m);
+  const bolt=(x,y,z,r)=>{
+    add(bar,cyl(r,r,.003,12),steel,x,y,z);
+    add(bar,cyl(r*.5,r*.5,.001,6),blk,x,y+.0016,z);
+  };
   for(const s of[-1,1]){
-    const a=[s*.332,1.1,-.602],b=[s*.225,1.117,-.664];rod(bar,a,b,.0175,grip);add(bar,new T.SphereGeometry(.0195,12,8),grip,...a);
-    rod(bar,[s*.215,1.12,-.67],[s*.3,1.108,-.69],.0052,alu);add(bar,box(.03,.026,.03),blk,s*.21,1.118,-.672);
-    const pts2=[[s*.2,1.115,-.68],[s*.13,1.13,-.84],[s*.03,1.02,-.93],[s*.02,.8,-.92]];add(bar,new T.TubeGeometry(new T.CatmullRomCurve3(pts2.map(V)),24,.0033,6),blk);
+    const a=[s*.332,1.1,-.602],b=[s*.225,1.117,-.664];
+    rod(bar,a,b,.0175,grip);
+    const along=t=>V(a).lerp(V(b),t).toArray();
+    rod(bar,along(-.07),along(.01),.019,graphite);
+    rod(bar,along(.01),along(.032),.0188,steel);
+    for(const t of [.06,.1,.14,.89,.93,.97])rod(bar,along(t),along(t+.018),.0182,grip);
+    // Split clamp, lever pivot, curved lever and a cable barrel inboard of the grip.
+    rod(bar,along(1),along(1.16),.020,graphite);
+    rod(bar,along(1.13),along(1.15),.0203,steel);
+    const pivot=[s*.207,1.118,-.7];
+    rod(bar,[s*.211,1.12,-.67],pivot,.014,graphite,.012);
+    bolt(s*.207,1.131,-.7,.0065);
+    curve([pivot,[s*.23,1.117,-.719],[s*.266,1.111,-.706],[s*.308,1.099,-.681]],.0056,steel,12);
+    add(bar,new T.SphereGeometry(.007,10,6),steel,s*.308,1.099,-.681);
+    rod(bar,pivot,[s*.188,1.125,-.721],.0056,steel);
+    rod(bar,[s*.202,1.12,-.706],[s*.198,1.121,-.71],.008,graphite);
+    // Each housing bends down the gap between the basket and the steering tube.
+    curve([[s*.188,1.125,-.721],[s*.138,1.15,-.789],[s*.058,1.084,-.844],
+      [s*.029,.99,-.842],[s*.023,.877,-.848]],.003,blk,24);
+    rod(bar,[s*.024,.897,-.847],[s*.021,.868,-.848],.005,graphite);
     const ax=V(b).sub(V(a)).normalize(),h=new T.Group();h.position.copy(V(a).lerp(V(b),.46));h.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),s<0?ax:ax.clone().negate());bar.add(h);
     const hm=new T.Mesh(HAND.g,HAND.m);hm.scale.x=s;h.add(hm);
-    const w=[s*.293,1.112,-.525],e=[s*.42,.95,-.13];armTube(bar,w,e,s);
+    // Follow the mirrored glove's cuff, even with the bar swept back.
+    const cuff=V([s*.004,.019,.147]).applyQuaternion(h.quaternion).add(h.position);
+    const elbow=V([s*.318,.87,-.13]);
+    armTube(bar,cuff.toArray(),elbow.toArray(),s);
+    // A short flared leather gauntlet bridges the change of wrist angle.
+    const wrist=t=>cuff.clone().lerp(elbow,t).toArray();
+    rod(bar,wrist(-.022),wrist(.055),.0295,grip,.029,20);
+    rod(bar,wrist(.038),wrist(.044),.0297,blk,.0297,20);
+    // Rubber computer bands and basket stays to the near edge of the wire rim.
+    rod(bar,[s*.052,1.121,-.765],[s*.065,1.123,-.762],.017,blk);
+    rod(bar,[s*.057,1.125,-.76],[s*.04,1.146,-.751],.009,graphite);
+    rod(bar,[s*.023,1.054,-.788],[s*.067,1.05,-.87],.006,graphite);
+    add(bar,box(.019,.019,.015),graphite,s*.067,1.05,-.87);
+    bolt(s*.067,1.06,-.87,.005);
   }
-  // bell, computer
-  const bell=add(bar,new T.SphereGeometry(.024,20,10,0,7,0,Math.PI/2),std('#d9a53a',.2,.9),-.155,1.142,-.715);add(bar,cyl(.024,.024,.006,20),blk,-.155,1.14,-.715);
-  const sc=document.createElement('canvas');sc.width=256;sc.height=160;const st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;const cp=new T.Group();cp.position.set(0,1.158,-.745);cp.rotation.x=.55;bar.add(cp);add(cp,box(.1,.022,.066),blk);const scr=add(cp,new T.PlaneGeometry(.088,.055),new T.MeshBasicMaterial({map:st,toneMapped:false}),0,.0115,0,-Math.PI/2);
+  // Rolled brass shell and a spring striker within reach of the left thumb.
+  const bellProfile=[[.024,0],[.024,.002],[.022,.003],[.022,.008],
+    [.02,.014],[.014,.02],[.007,.022],[.004,.022],[.004,.024],[0,.024]];
+  const bell=add(bar,new T.LatheGeometry(bellProfile.map(p=>new T.Vector2(...p)),28),
+    std('#d9a53a',.24,.82),-.155,1.15,-.715);
+  rod(bar,[-.164,1.126,-.71],[-.146,1.129,-.723],.0165,graphite);
+  add(bar,cyl(.021,.014,.009,20),blk,-.155,1.144,-.715);
+  rod(bar,[-.154,1.143,-.71],[-.179,1.145,-.68],.0035,steel);
+  add(bar,box(.016,.008,.022),blk,-.18,1.146,-.68,0,-.4,0);
+  for(let i=-1;i<=1;i++)add(bar,box(.012,.002,.002),graphite,-.18-i*.002,1.15,-.68+i*.005,0,-.4,0);
+
+  const sc=document.createElement('canvas');sc.width=256;sc.height=160;
+  const st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;
+  const cp=new T.Group();cp.position.set(0,1.158,-.745);cp.rotation.x=.55;bar.add(cp);
+  const bezel=new T.Shape();
+  bezel.moveTo(-.044,-.035);bezel.lineTo(.044,-.035);bezel.quadraticCurveTo(.051,-.035,.051,-.028);
+  bezel.lineTo(.051,.028);bezel.quadraticCurveTo(.051,.035,.044,.035);
+  bezel.lineTo(-.044,.035);bezel.quadraticCurveTo(-.051,.035,-.051,.028);
+  bezel.lineTo(-.051,-.028);bezel.quadraticCurveTo(-.051,-.035,-.044,-.035);
+  const shell=new T.ExtrudeGeometry(bezel,{depth:.018,bevelThickness:.002,bevelSize:.002,bevelSegments:2,curveSegments:3});
+  add(cp,shell,graphite,0,-.009,0,-Math.PI/2);
+  add(cp,box(.092,.002,.059),blk,0,.011,0);
+  for(const s of [-1,1])add(cp,box(.014,.003,.004),blk,s*.023,.011,-.032);
+  const scr=add(cp,new T.PlaneGeometry(.088,.055),new T.MeshBasicMaterial({map:st,toneMapped:false}),0,.0125,0,-Math.PI/2);
   // basket with market shopping
   const K=new T.Group();K.position.set(0,.93,-1.0);bar.add(K);const W2=.19,D2=.13,H2=.12;
   for(let j=0;j<5;j++){const y=-H2+j*H2/2,f=.86+.035*j;for(const[a,b]of[[[-W2,-D2],[W2,-D2]],[[W2,-D2],[W2,D2]],[[W2,D2],[-W2,D2]],[[-W2,D2],[-W2,-D2]]])rod(K,[a[0]*f,y,a[1]*f],[b[0]*f,y,b[1]*f],j===4?.006:.0028,wire,undefined,6)}
   for(let i=0;i<=12;i++)for(const z of[-1,1]){const x=-W2+i*W2/6;rod(K,[x*.86,-H2,z*D2*.86],[x,H2,z*D2],.0024,wire,undefined,5)}for(let i=1;i<8;i++)for(const x of[-1,1]){const z=-D2+i*D2/4;rod(K,[x*W2*.86,-H2,z*.86],[x*W2,H2,z],.0024,wire,undefined,5)}
-  add(K,box(.31,.004,.21),wire,0,-H2,0);const org=std('#d9680c',.5),r=rng(12);for(let i=0;i<9;i++)add(K,new T.SphereGeometry(.036,14,10),org,.03+r()*.11,-.05+(i>5?.06:0)+r()*.02,-.07+r()*.13);
-  const lf=std('#28521b',.55),stl=std('#a9bd84',.6);lf.side=T.DoubleSide;for(let i=0;i<16;i++){const x=-.12+r()*.09,z=-.07+r()*.14,g=add(K,new T.SphereGeometry(1,8,6),lf,x+(r()-.5)*.05,.13+r()*.06,z,r()-.5,r()*3,(r()-.5)*1.3,.034,.055,.006);rod(K,[x,-.06,z],[g.position.x,.11,z],.006,stl,.005,6)}
+  add(K,box(.31,.004,.21),wire,0,-H2,0);
+  // Two layers of shopping. Six fruits rest on the basket floor, with
+  // three smaller ones nestled in the gaps and a stem end on each.
+  const org=std('#e47412',.52),r=rng(12);
+  const fruit=(x,y,z,radius)=>{
+    add(K,new T.SphereGeometry(radius,14,10),org,x,y,z);
+    add(K,cyl(.003,.006,.003,6),grip,x,y+radius,z);
+  };
+  for(const x of [.037,.111])for(const z of [-.073,0,.073])fruit(x,-.082,z,.036);
+  for(const z of [-.0365,.0365])fruit(.074,-.036,z,.033);
+  fruit(.134,-.019,0,.032);
+  const lf=std('#28521b',.55),stl=std('#a9bd84',.6);lf.side=T.DoubleSide;for(let i=0;i<16;i++){const x=-.12+r()*.09,z=-.07+r()*.14,g=add(K,new T.SphereGeometry(1,8,6),lf,x+(r()-.5)*.05,.13+r()*.06,z,r()-.5,r()*3,(r()-.5)*1.3,.034,.055,.006);rod(K,[x,-.115,z],[g.position.x,g.position.y,z],.006,stl,.005,6)}
   // front wheel, fender, frame
   const wh=new T.Group();wh.position.set(0,.34,-1.07);bar.add(wh);add(wh,new T.TorusGeometry(.32,.021,10,48),blk,0,0,0,0,Math.PI/2);add(wh,new T.TorusGeometry(.295,.009,6,48),alu,0,0,0,0,Math.PI/2);for(let i=0;i<18;i++){const a=i/18*Math.PI*2;rod(wh,[0,0,0],[0,Math.sin(a)*.295,Math.cos(a)*.295],.0013,alu,undefined,4)}
   add(bar,new T.TorusGeometry(.36,.026,6,32,Math.PI*.95),teal,0,.34,-1.07,0,Math.PI/2,0);for(const s of[-1,1])rod(bar,[s*.035,.74,-.9],[s*.045,.34,-1.07],.013,teal);
+  rod(bar,[-.036,.735,-.902],[.036,.735,-.902],.016,teal);
+  rod(bar,[0,.75,-.89],[0,.78,-.88],.026,graphite);
   const F=new T.Group();root.add(F);rod(F,[0,.8,-.87],[0,.4,-.2],.022,teal);rod(F,[0,.4,-.2],[0,.86,.12],.018,teal);rod(F,[0,.4,-.2],[0,.34,.42],.012,teal);
   const bw=new T.Group();bw.position.set(0,.34,.42);F.add(bw);add(bw,new T.TorusGeometry(.32,.021,8,40),blk,0,0,0,0,Math.PI/2);
+  // Only collapse rigid siblings. Wheel rotation, bell feedback, rider
+  // animation and the changing CanvasTexture each retain their own transform.
+  for(const parent of [K,wh,bar,cp,F]){
+    const batches=new Map();
+    for(const child of parent.children){
+      if(!child.isMesh||child===bell||child===scr)continue;
+      const material=child.material;
+      if(!batches.has(material))batches.set(material,[]);
+      batches.get(material).push(child);
+    }
+    for(const [material,parts] of batches)if(parts.length>1){
+      const geometry=merge(parts.map(o=>{o.updateMatrix();return [o.geometry,o.matrix]}));
+      parent.remove(...parts);
+      add(parent,geometry,material);
+    }
+  }
   root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scr.castShadow=false;
   // unseen rider: only there to throw a shadow
   const gh=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),G=new T.Group();root.add(G);const cap=(r1,l,x,y,z,rx=0,rz=0)=>{const o=add(G,new T.CapsuleGeometry(r1,l,4,12),gh,x,y,z,rx,0,rz);o.castShadow=true;o.renderOrder=99;return o};
