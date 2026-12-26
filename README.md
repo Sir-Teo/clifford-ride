@@ -5,6 +5,10 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 Run it: `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/` and `tex/`. Keep the model credits and licences. Use a WebGL 2 browser.
 
+### Explore District D in 3D
+
+Open [dqu.html](dqu.html) on the same server to rotate, zoom and switch between five viewpoints and three lighting conditions. Choose any of the 249 modelled sections on the map. [The model notes](docs/dqu-model.md) explain how the 300 original outlines were interpreted. Build the standalone study with `python3 -B tools/standalone.py --district-d district-d.html`.
+
 ### Single-file offline edition
 
 Run `python3 -B tools/standalone.py clifford-offline.html` to bundle the game, map, models, images, code and licence texts into one file. Open that file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.

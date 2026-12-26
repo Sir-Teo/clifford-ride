@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clifford Ride · District D</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#233c37;background:#f6f5ef;--line:#d6d9ce;--jade:#19554a}
+body{margin:0;display:grid;grid-template-columns:clamp(302px,26vw,388px) 1fr;height:100dvh}
+h1,h2,p,dl{margin:0}
+aside{display:flex;flex-direction:column;padding:28px clamp(24px,2.2vw,40px);overflow:auto;gap:21px;border-right:1px solid var(--line)}
+header,nav,.row,.brand,.foot,.tools,.views,.zoom,.legend{display:flex;align-items:center;gap:8px}
+header,.foot,.legend{justify-content:space-between}
+button,select,a{font:inherit;color:inherit}
+button,select{border:1px solid var(--line);background:#ffffffa8;border-radius:8px;cursor:pointer;font-size:14px;padding:.63em .9em;font-weight:550}
+button:hover,select:hover{background:#e6ebe4}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #de8a43;outline-offset:2px}
+button[aria-pressed=true]{background:var(--jade);color:white}
+.brand{font-weight:730;font-size:.79rem;text-transform:uppercase;letter-spacing:.11em}
+.brand svg{color:var(--jade);width:29px;height:29px}
+header span,.legend,.foot{font-size:12px;color:#5b6963}
+h1{font:normal clamp(36px,3.5vw,56px)/1.08 Georgia,serif;letter-spacing:-.04em}
+h2{font-size:16px;font-weight:550;margin-bottom:10px}
+#street{color:#52635d;margin-top:.55em}
+.row select{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+.row button,.zoom button{font:20px/1 Arial;min-height:40px;min-width:40px;padding:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.53em;font-size:14px}
+dt{color:#5d7068}dd{margin:0;text-align:right;font-weight:550}
+#map{display:block;background:#e4e8df;border:1px solid #dbdfd5;border-radius:8px;width:100%;margin-bottom:8px}
+polygon{cursor:pointer;fill:#78968a;stroke:#e4e8df;stroke-width:1}
+polygon:hover,polygon.sel{fill:#ba521f;stroke:#9e4520}
+#marker{fill:none;stroke:#bc501c;stroke-width:3.3;pointer-events:none}
+#desc{font-size:13px;color:#586d64}
+.foot{margin-top:auto;padding-top:1.2em;border-top:1px solid var(--line)}
+a{text-underline-offset:3px}
+.foot button{border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding:4px 0;font:inherit}
+main{position:relative;min-width:0;min-height:0;background:radial-gradient(ellipse at 40% 32%,#f0f2ed,#ced6cf)}
+main.dark{background:radial-gradient(ellipse at 43% 48%,#344650,#11232b)}
+main.dusk{background:radial-gradient(ellipse at 42% 37%,#f6e2c6,#acaba8)}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.views,.tools,#loading{position:absolute;left:50%;transform:translateX(-50%);background:#faf9f3f5;border-radius:12px;padding:5px;box-shadow:0 3px 20px #1a36301a;gap:1px;white-space:nowrap}
+.views{top:22px}
+.views button,.tools button{border:0;background:transparent}
+.views button:hover,.tools button:hover{background:#e9ece6}
+.views button[aria-pressed=true],.tools button[aria-pressed=true]{background:var(--jade)}
+.tools{bottom:23px}
+.zoom{border-left:1px solid #ccd4ca;padding-left:5px;margin-left:5px;gap:0}
+#loading{top:45%;padding:16px 22px;white-space:normal;text-align:center}
+dialog{border:0;border-radius:13px;max-width:min(490px,90vw);color:inherit;padding:26px}
+#picker{width:min(890px,94vw);max-width:94vw}#picker section{margin-bottom:1em}dialog p{margin:1em 0}dialog::backdrop{background:#13251fcc}
+@media(max-height:760px) and (min-width:761px){aside{gap:13px;padding:16px 23px}.brand svg{width:23px;height:23px}dl{gap:.28em}#desc{font-size:12px}}
+@media(max-width:760px){
+ body{display:flex;flex-direction:column}
+ main{flex:1;order:-1}
+ aside{border:0;border-top:1px solid var(--line);padding:12px 16px;gap:8px;overflow:visible}
+ header,#desc,#facts,.legend,.map{display:none}
+ h1{font:600 17px system-ui;letter-spacing:0}#street{margin:0;font-size:13px}
+ .title{display:flex;align-items:center;justify-content:space-between}
+ .views{top:11px}.tools{bottom:11px}
+ .tools button,.views button{padding:.6em .65em;font-size:13px}
+ .zoom button{min-width:32px;font-size:18px;padding:.3em 0;min-height:34px}
+ .foot{padding:0;border:0}.row button{min-width:46px}
+}
+@media(max-height:480px) and (max-width:760px){body{display:grid;grid-template-columns:220px 1fr}main{order:0}aside{justify-content:center}.title{display:block}.foot{margin-top:0;flex-wrap:wrap}.row button{min-width:33px}.row{gap:3px}.row select{padding:.6em .3em}}
+</style>
+</head>
+<body>
+<aside>
+<header><div class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V9L15 2l13 7v19H2M9 27V13l6-3 6 3v14M15 18v9" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>Clifford Ride</div><span>祈福新村</span></header>
+<div class="title"><h1>District D</h1><p id="street" aria-live="polite">Panyu, Guangzhou</p></div>
+<nav class="row" aria-label="Choose a building">
+<button id="prev" aria-label="Previous building">←</button>
+<select id="record" aria-label="Mapped outlines"></select>
+<button id="next" aria-label="Next building">→</button>
+</nav>
+<dl id="facts"></dl>
+<div class="map">
+<svg id="map" viewBox="848 -88 543 315" aria-label="District D map"></svg>
+<div class="legend"><span>249 entrances · 300 outlines</span><span>N ↑</span></div>
+</div>
+<p id="desc">Drag to orbit. Scroll or pinch to zoom. The model shows one section at a time. Blank side walls meet neighbouring homes.</p>
+<footer class="foot"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><button id="browse">Map</button><button id="info">Model notes</button></footer>
+</aside>
+<main>
+<canvas tabindex="0" aria-label="Three-dimensional reconstruction. Use the arrow keys to orbit and plus or minus to zoom."></canvas>
+<nav class="views" aria-label="View"><button data-view="0" aria-pressed="true">Building</button><button data-view="1">Gate</button><button data-view="2">Balcony</button><button data-view="3">Roof</button><button data-view="4">Rear</button></nav>
+<div class="tools"><button data-sun="0" aria-pressed="true">Day</button><button data-sun="1">Dusk</button><button data-sun="2">Night</button><div class="zoom"><button id="smaller" aria-label="Zoom out">−</button><button id="larger" aria-label="Zoom in">+</button><button id="reset" aria-label="Reset camera">↺</button></div></div>
+<p id="loading">Building the model…</p>
+</main>
+<dialog id="picker"><h2>Select a building</h2><section></section><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="notes"><h2>About these homes</h2>
+<p>The numbers in the selector identify map records in Clifford Ride. They are not street addresses. The 300 outlines include 51 pairs modelled with shared entrances.</p>
+<p>Four floors and the front details follow neighbourhood photographs. The individual heights, gardens and roof fittings are estimates. Furniture and planting illustrate possible uses of the space. The angled light helps reveal surface detail.</p>
+<p id="details"></p><p id="sources"></p>
+<p><a href="https://github.com/Sir-Teo/clifford-ride/blob/codex/qifu-buildings/docs/dqu-evidence.md">Photographs and evidence</a> · Map data © OpenStreetMap contributors, ODbL. Surface textures from Poly Haven, CC0.</p>
+<!--LICENSE-->
+<form method="dialog"><button>Close</button></form></dialog>
+<script type="module">import('./dqu-viewer.js').catch(e=>{console.error(e);document.getElementById('loading').textContent='Could not open this 3D model. Use a WebGL 2 browser and the offline edition or a local server.'})</script>
+</body>
+</html>

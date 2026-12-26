@@ -2,6 +2,8 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {dquWalks} from './dqu-walks.js';
+import {dquDoors} from './dqu-doors.js';
 import {luyiDoors} from './luyi-doors.js';
 import {qingyiPaths} from './qingyi-lanes.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
@@ -558,14 +560,20 @@ function streets(){
     if(q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       if(r()<.55){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}
       else{[['#2f6e9e',-.27],['#3f4346',.27]].forEach(([c,u])=>{const p=L(u,0);box('metal',p[0],g+.12,p[1],.46,.78,.4,c,ry);box('metal',p[0],g+.9,p[1],.5,.06,.44,'#25292b',ry);const f=L(u,.205);box('metal',f[0],g+.7,f[1],.3,.1,.02,'#0c0e0f',ry)});for(const u of[-.5,.5]){const p=L(u,0);box('metal',p[0],g,p[1],.05,1.1,.05,'#6f7679',ry)}walls.push([...L(-.5,.2),...L(.5,.2)])}}}}
+export function makeDquDoors(homes,segments=walls){
+  dquDoors(homes,{ground,box,buf,walls:segments,mats,night,cv,tx});
+}
+
+export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
   S=scene;
+  blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
   for(const[k,a,b,c,d]of W.D.sport)k==='track'?track(a,b,c,d,a<0):courts(a,b,c,d,k==='blue'||k==='tennis',k);for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
   const entries=tops.filter(t=>t.lobby);
-  if(entries.length||tops.some(t=>t.walkup||t.luyi)){
+  if(entries.length||tops.some(t=>t.walkup||t.luyi||t.dqu)){
     const [c,g]=cv(1024,2048),uv=lobbyPlates(entries.map(t=>t.name),g),map=tx(c);
     mats.blockNumber=new T.MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
       emissiveIntensity:0,side:T.DoubleSide,roughness:.54});
@@ -578,6 +586,7 @@ export function makeLandmarks(scene){
     mats.lobbyGlass.emissiveIntensity=0;
     night.push([mats.lobbyGlass,.68]);
     diewuDoors(tops,{ground,box,buf});
+    makeDquDoors(tops);
     luyiDoors(tops,{ground,box,buf});
     const qingyi=tops.filter(t=>t.qingyi);
     const [sheet,pen]=cv(2048,2048),plates=qingyiPlates(qingyi,pen);

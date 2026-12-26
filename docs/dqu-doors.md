@@ -1,0 +1,19 @@
+# D区 entrances and garden walls
+
+The [D区 street photographs](dqu-evidence.md) show the same entrance pattern from several angles. [Fang’s lane view](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/30/717b1847-40c3-4510-b94f-d05186dca42c/1400x1050.jpg?t=1) shows paired blue plaques, black lanterns and hedges against pale garden walls with grey-green screens. The [Leyoujia close-up](https://fang-community.leyoujia.com//pic/hsl/2018-11/14/78f90679-a56c-4844-9178-374876afbe9f.jpg) shows small tiles on the square piers, horizontal trim and a recessed dark door.
+
+The plates in those two photos read 3 and 1, and 15 and 13. The [map data](../data/world.json) gives no house numbers for these outlines. The model uses **D区** and **祈福新邨** on the blue plates until individual addresses can be verified. Dimensions, the door grille and handles, panel divisions, weathering and night lighting are estimates. All textures are drawn procedurally. The photographs serve as references only.
+
+## Placement
+
+[The site planner](../dqu-site.js) groups 51 inferred pairs among 300 mapped outlines, producing 249 entrances. Each [entrance](../dqu-doors.js) has a double door behind a projecting lintel, two tiled piers and a pair of tapered lanterns. The steps meet the planned threshold, and paving samples the terrain at each corner. The opening between the piers remains clear. The doors are exterior scenery.
+
+At 238 entrances the planner finds room for a garden. The piers sit 54 cm behind the available garden boundary to leave room for the lanterns and hedge. Side walls return towards the building. The garden panels follow the grade in short sections. The other 11 entrances retain a shallower porch and omit the garden walls because of obstructions. The piers and garden walls add 1,450 collision segments in total.
+
+## Rendering and verification
+
+A single shared entrance material uses a 1024 × 1024 colour atlas and 512 × 512 relief and emission maps. The existing night control illuminates the lantern panes, transom, nearby tile and paving. The effect adds no point lights. Geometry joins the existing spatial batches.
+
+Run `node --test tests/dqu-doors.test.mjs` from the repository root. The tests check all 249 assemblies against one another and check box corners against the road margins. They test the remaining scenery with oriented 2.4 × 5.2 m parked-car bounds, 1.2 m square shrub bounds and 0.78 m square trunk and post bounds. These checks cover the solid boxes. Tree crowns, decorative surfaces and contacts within a single assembly are outside the overlap test. Separate checks cover collision openings, mesh indices, texture coordinates, triangle budget and material sharing.
+
+Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

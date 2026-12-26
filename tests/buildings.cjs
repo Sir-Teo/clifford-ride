@@ -57,19 +57,27 @@ const path=require('node:path');
         .reduce((n,m)=>n+m.geometry.index.count/6,0);
       const grilles=scene.children.filter(m=>m.material===W.mats.walkupIron);
       if(!grilles.length||!W.mats.walkupIron.map)throw new Error('Missing walk-up railings');
+      const dqu=W.tops.filter(t=>t.dqu);
+      if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
+      const panes=scene.children.filter(m=>m.material===W.mats.dquPane)
+        .reduce((n,m)=>n+m.geometry.index.count/6,0);
       const conflicts=[];
-      for(const t of [...walkups,...qingyi,...cuiyi,...luyi]){
-        const entry=t.walkup||t.luyi?.door;
-        if(!entry||t.floors!==(t.diewu?6:t.luyi?4:5))throw new Error('Missing residential entrance or floor');
+      for(const t of [...walkups,...qingyi,...cuiyi,...luyi,...dqu]){
+        const entry=t.walkup||t.luyi?.door||t.dqu?.door;
+        if(!entry||t.floors!==(t.diewu?6:t.luyi||t.dqu?4:5))throw new Error('Missing residential entrance or floor');
         const {x,z,dx,dz,nx,nz,depth}=entry;
         // Check the full generated collision set, including garden railings.
+        // The D paths fit between the actual portico jambs. Leave 5 mm
+        // on each side for the round trip through projected coordinates.
+        const half=t.dqu?Math.min(2.88,entry.width-.06)/2-.545:.91;
+        if(half<.58)throw new Error('Narrow portal');
         const reach=Math.max(6,depth+2);
         for(const [a,b,c,d] of W.walls){
           if(Math.min(a,c)>x+reach||Math.max(a,c)<x-reach||Math.min(b,d)>z+reach||Math.max(b,d)<z-reach)continue;
           const u=(a-x)*dx+(b-z)*dz,v=(a-x)*nx+(b-z)*nz;
           const U=(c-x)*dx+(d-z)*dz,V=(c-x)*nx+(d-z)*nz;
-          if(Math.min(u,U)>.91||Math.max(u,U)<-.91||Math.max(v,V)<.08||Math.min(v,V)>depth)continue;
-          if(Math.abs(u*(V-v)-(v-(depth+.08)/2)*(U-u))<=.91*Math.abs(V-v)+(depth-.08)/2*Math.abs(U-u))
+          if(Math.min(u,U)>half||Math.max(u,U)<-half||Math.max(v,V)<.08||Math.min(v,V)>depth)continue;
+          if(Math.abs(u*(V-v)-(v-(depth+.08)/2)*(U-u))<=half*Math.abs(V-v)+(depth-.08)/2*Math.abs(U-u))
             conflicts.push([x,z,a,b,c,d]);
         }
       }
@@ -125,19 +133,23 @@ const path=require('node:path');
         ['qingyi',[-378,21,-16],[-382,22,-42],false],
         ['cuiyi',[109,47,-445],[46,29,-505],false],
         ['luyi',[42,34,-44],[42,31,-70],false],
+        ['districtD',[893,34.5,82],[888,35.5,99],false],
+        ['dPorch',[886.35,33.23,93.6],[886.35,34.25,99.35],false],
+        ['dTerrace',[1020,39.26,76],[1020,39.6,69.55],false],
+        ['dRooms',[1025,35.41,75],[1025,35.76,69.53],true],
         ['windows',[154,43,976],[155,62,899],true]
       ]){
         for(const [m,k,day=0] of W.night)m.emissiveIntensity=night?k:day;
         W.roomLight.value=night?.004:.2;
         scene.background=new T.Color(night?0x0b152d:0xc7e1fa);
-        if(night)for(const o of scene.children)if(o.isLight)o.intensity*=.08;
+        if(name==='dRooms')for(const o of scene.children)if(o.isLight)o.intensity*=.08;
         cam.position.set(...eye);cam.lookAt(...target);
         renderer.render(scene,cam);
         frames[name]=renderer.domElement.toDataURL().split(',')[1];
       }
       const entries=W.tops.filter(t=>t.lobby);
       const lobbies=entries.length,plinth=entries.filter(t=>t.lobby.base-t.lo>1).length;
-      return {qingyi:qingyi.length,luyi:luyi.length,cuiyi:cuiyi.length,plates,walkups:walkups.length,lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
+      return {dqu:dqu.length,panes,qingyi:qingyi.length,luyi:luyi.length,cuiyi:cuiyi.length,plates,walkups:walkups.length,lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
     });
     const {frames,...stats}=result;
     console.log(stats);
@@ -147,7 +159,9 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74); // metro, hospital parts and pairs sharing a stair
+    assert.equal(stats.count,5785-4+2-74-51); // metro, hospital parts and pairs sharing a stair
+    assert.equal(stats.dqu,249);
+    assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);
     assert.equal(stats.plates,166);
     assert.equal(stats.luyi,348);

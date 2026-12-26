@@ -1,4 +1,8 @@
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
+import {dquPlantMaterial} from './dqu-plants.js';
+import {drawRooms,roomLayers} from './room-layers.js';
+import {dquSiteIndex} from './dqu-site.js';
+import {dquBuilding,drawDquTrim} from './dqu-elevation.js';
 import {qingyiSite} from './qingyi-site.js';
 import {cuiyiIndex} from './cuiyi-site.js';
 import {luyiSiteIndex} from './luyi-site.js';
@@ -100,7 +104,8 @@ function weather(m,wall){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.rep
   :`{float a=wn(vP.xz*.11)*.55+wn(vP.xz*.47)*.3+wn(vP.xz*2.1)*.15;float o=smoothstep(.62,.8,wn(vP.xz*.31+40.)*.7+wn(vP.xz*1.7)*.3);diffuseColor.rgb*=(.7+.52*a)*(1.-.26*o);diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.,.9),wn(vP.xz*.06+9.));}`)).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(wall?'':'roughnessFactor*=.82+.3*wn(vP.xz*.5);')).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+(wall===2?MOSAIC.replace('WALLMETAL',m.metalnessMap?1:0):''))};return m}
 // a room behind every pane: the view ray is followed into a box the size of one bay and one storey
 export const roomLight={value:1};
-function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s);s.uniforms.roomL=roomLight;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float roomL;').replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a=opacity;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+let roomAtlas;
+function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s);s.uniforms.roomL=roomLight;if(home)s.uniforms.roomAtlas={value:roomAtlas};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float roomL;'+(home?'uniform sampler2D roomAtlas;':'')).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a=opacity;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
   // The canvas only masks the panes. Pick occupancy and colour from the wall,
   // unwrapped floor and bay so the atlas repetition is invisible at night.
   vec2 roomCell=floor(vMapUv*4.);
@@ -118,6 +123,7 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     if(t==ty)c=g.y>0.?vec3(.72,.7,.66)+vec3(1.4,1.2,.9)*(1.-smoothstep(.1,.16,length(vec2(w.x,z)-.5))):mix(vec3(.3,.19,.11),vec3(.42,.4,.37),step(.5,h2));
     else if(t==tz){float lo=step(w.y,.34)*step(abs(w.x-.35-h2*.3),.26),pic=step(abs(w.y-.62),.1)*step(abs(w.x-.3-h*.4),.13),door=step(w.y,.72)*step(abs(w.x-.9+h2*.8),.09);c=mix(c,vec3(.2,.13,.09),door);c=mix(c,h2<.5?vec3(.2,.26,.3):vec3(.34,.2,.14),lo);c=mix(c,vec3(.12,.2,.24)+h*.25,pic);}
     else{float cab=step(w.y,.68)*step(abs(z-.6),.2);c=mix(c*.85,vec3(.3,.2,.13),cab*step(.45,h2));}
+    ${home?roomLayers:''}
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
       if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
     c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};return m}
@@ -262,8 +268,25 @@ function shopfront(list){
     g.fillStyle=k;g.fillRect(x+4,8,248,64);g.fillStyle='#fff';g.font=`700 ${n.length>3?38:42}px "Noto Sans SC","PingFang SC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,x+128,42);
     eg.drawImage(c,x+4,8,248,64,x+4,8,248,64);eg.drawImage(c,x+10,78,236,178,x+10,78,236,178);eg.globalAlpha=.3;eg.fillStyle='#ffc983';eg.fillRect(x+10,78,236,178);eg.globalAlpha=1});
   const m=new T.MeshStandardMaterial({map:tex(c,true),emissiveMap:tex(ec,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
-export function makeMaterials(){
+// The single-building view needs the same materials without the full
+// estate's high-resolution tower, shop and villa facade sheets.
+export function makeMaterials({singleBuilding=false}={}){
+  dquPlantMaterial({mats,tex,cv,rng});
+  {
+    const [canvas,g]=cv(1024);
+    drawRooms(g,rng(1743));roomAtlas=tex(canvas,true,false);
+    const [glass,pen]=cv(4);pen.fillStyle='#ffffff';pen.fillRect(0,0,4,4);
+    const pane=new T.MeshStandardMaterial({map:tex(glass,true),vertexColors:true,roughness:.23,
+      metalness:.60,emissive:0xffffff,emissiveIntensity:0});
+    mats.dquPane=rooms(weather(pane,1),true,false);
+    night.push([pane,1.25]);
+    const [trim,paint]=cv(1024,512);drawDquTrim(paint,rng(1986));
+    mats.dquTrim=weather(new T.MeshStandardMaterial({map:tex(trim,true),vertexColors:true,
+      roughness:.8,side:T.DoubleSide}),2);
+  }
+  if(!singleBuilding){
   for(const k of[...new Set(['old','mid',...Object.values(ALSO).flat()]),'hi','bay','city','villa','apt','tower','village','civic','retail','indus','school','hosp','glass'])mats[k]=facade(k);mats.shop=shopfront();mats.mall0=shopfront(MALL[0]);mats.mall1=shopfront(MALL[1]);mats.mall2=shopfront(MALL[2]);mats.mall3=shopfront(MALL[3]);for(const k in PLASTER){PLASTER[k].width=1;delete PLASTER[k]}
+  }
   const r=rng(3);
   const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(photo(k,128,0,1),nk),vertexColors:true,roughness:.92,...o}),wall)};
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
@@ -506,12 +529,13 @@ export let blocksWalkup=()=>false;
 export function makeBuildings(){
   const schoolRoad=roads.find(r=>r.n==='学院路');
   const plans=new Map(),outlines=[];
+  const dHomes=dquSiteIndex(D,{ground,roadGap});
   const pairs=cuiyiIndex(D.buildings,roads),rows=luyiSiteIndex(D,{ground,roadGap});
   const IN=new Map();for(const b of D.buildings){
-    if(b===metroSite.underground)continue;
+    if(b===metroSite.underground||dHomes.skipped.has(b))continue;
     const pair=pairs.get(b);
     if(pair&&pair.owner!==b)continue;
-    const p=pair?.p||pts(b[4]),diewu=diewuSite(b),qingyi=qingyiSite(b,roads),cuiyi=pair?.site;
+    const p=dHomes.get(b)?.p||pair?.p||pts(b[4]),diewu=diewuSite(b),qingyi=qingyiSite(b,roads),cuiyi=pair?.site;
     if(diewu||qingyi||cuiyi){
       const area=p.reduce((sum,[x,z],i)=>{const [u,v]=p[(i+1)%p.length];return sum+x*v-z*u},0);
       if(area>0)p.reverse();
@@ -521,7 +545,7 @@ export function makeBuildings(){
     }else outlines.push({p});
     const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){const k=i*8192+j;IN.has(k)?IN.get(k).push(p):IN.set(k,[p])}}
   const blocked=planDiewuDoors(outlines,{ground,roadGap,items:D.items});
-  blocksWalkup=t=>blocked(t)||rows.blocksItem(t);
+  blocksWalkup=t=>blocked(t)||rows.blocksItem(t)||dHomes.blocksItem(t);
   const ZN=D.zones.filter(z=>z[4]).map(z=>{const o=pts(z[3]),L=LOOK.find(l=>l[0].test(z[0]));return L&&[o,L[1],L[2],Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1])),z[0],L[3]]}).filter(Boolean),look=(x,z)=>ZN.find(q=>x>q[3]&&x<q[4]&&z>q[5]&&z<q[6]&&inside(q[0],x,z));
   const indoors=(x,z)=>(IN.get(Math.floor(x/16)*8192+Math.floor(z/16))||[]).some(p=>inside(p,x,z));
   const stacksFor=towerStackIndex(D.buildings,ground);
@@ -529,6 +553,15 @@ export function makeBuildings(){
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
     if(metroSite.replaced.has(D.buildings[bi]))return;
+    if(dHomes.skipped.has(D.buildings[bi]))return;
+    const dqu=dHomes.get(D.buildings[bi]);
+    if(dqu){
+      const {p,members,base}=dqu;
+      tops.push({p,members,st,name,floors:4,lo:base,top:base+13.13,dqu});
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      dquBuilding(dqu,{bi,lo:floorRange(p).lo,base,buf,fits,rng,lin});
+      return;
+    }
     const pair=pairs.get(D.buildings[bi]),luyi=rows.get(D.buildings[bi]);
     if(pair&&pair.owner!==D.buildings[bi])return;
     let p=pair?.p||pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
