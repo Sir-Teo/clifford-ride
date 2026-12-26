@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
+[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -27,11 +27,13 @@ The 48-second cut runs at half the pace of the first edit. Use the **0.75×** or
 
 The [12-second 九街 film](https://teozeng.dev/clifford-ride/tour.html?street=9) follows a single eastbound pass at 9 km/h, with tyres, a bicycle chain and a bell. The ride uses the game's bike camera, recorded at 12 fps and interpolated to 24 fps. The [playable version](https://teozeng.dev/clifford-ride/#ride9) also allows time to start, yield, brake and stop.
 
-Run `node tests/tour-film.cjs` against the local server to test both films, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
+The [12-second 湖畔豪庭 film](https://teozeng.dev/clifford-ride/tour.html?street=haojing) covers 30 metres on 豪景西路. The camera stays on the bike and looks from the western garages to the eastern balconies. The [MP4](media/haojing.mp4) plays at 9 km/h with bicycle sounds. This take was also recorded at 12 fps and interpolated to 24 fps. The [guided ride](https://teozeng.dev/clifford-ride/#haojing) covers the longer 485-metre stretch.
+
+Run `node tests/tour-film.cjs` against the local server to test all three films, chapter seeking, posters and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 
 #### Revisit a camera angle
 
-[The capture tool](tools/ride-footage.cjs) follows the seven paths at 24 frames per second. With the local server running and Playwright installed, run the following commands to check the view along 18th Street and record a new pass. Set `CHROMIUM_PATH` to an installed browser if needed. The optional frame index starts at zero within a shot.
+[The capture tool](tools/ride-footage.cjs) follows all nine camera paths at 24 frames per second. With the local server running and Playwright installed, run the following commands to check the view along 18th Street and record a new pass. Set `CHROMIUM_PATH` to an installed browser if needed. The optional frame index starts at zero within a shot.
 
 ```sh
 node tools/ride-footage.cjs street /tmp/ride-proof 151
@@ -39,7 +41,7 @@ node tools/ride-footage.cjs street /tmp/ride-take
 ffmpeg -framerate 24 -i /tmp/ride-take/street-%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 17 /tmp/street.mp4
 ```
 
-Use `ninth` for the separate 九街 ride. The seven tour shots in order are `gate`, `hospital`, `bridge`, `school`, `street`, `lake` and `night`. The tool records clean game frames for editing. Titles and sound are separate. Traffic, pedestrians, shadows and level of detail can differ between recordings.
+Use `ninth` for 九街 and `haojing` for 豪景西路. The seven tour shots in order are `gate`, `hospital`, `bridge`, `school`, `street`, `lake` and `night`. The tool records clean game frames for editing. Titles and sound are separate. Traffic, pedestrians, shadows and level of detail can differ between recordings.
 
 ### Explore District D in 3D
 

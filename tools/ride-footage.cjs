@@ -21,7 +21,10 @@ const shots=[
 // building types. It has its own player link and no chapter offsets.
 const ninth=['ninth',ninthPass.seconds*24,ninthPass.x,ninthPass.z,ninthPass.heading,
   ninthPass.speed,ninthView(0).pan,ninthView(1).pan,ninthView(0).tilt,0];
-const takes=[...shots,ninth];
+// Northbound on the straight stretch of 豪景西路, looking across the
+// paving circles from the narrow west side to the broad eastern plots.
+const haojing=['haojing',288,164.46,478.1,-.000768,2.50,.53,-.53,.145,0];
+const takes=[...shots,ninth,haojing];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -29,6 +32,11 @@ function pose(shot,frame){
   let v=speed,distance=speed*frame/24,pan=from+(to-from)*q;
   let tilt=pitch+(name==='gate'?.088:name==='bridge'?.085:0)*q;
   if(name==='ninth')({pan,tilt}=ninthView(u));
+  if(name==='haojing'){
+    const turn=ease(Math.min(1,Math.max(0,(u-.188)/.64)));
+    pan=from+(to-from)*turn;
+    tilt=pitch-.11*Math.sin(Math.PI*turn);
+  }
   if(name==='street'){
     // Integrate the braking curve, so the wheel speed always matches
     // the position. Glance across the street, then look at the gate.
@@ -42,7 +50,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,pose};
+module.exports={shots,ninth,haojing,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);

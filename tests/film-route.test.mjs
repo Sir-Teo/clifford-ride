@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {shots,ninth,pose} from '../tools/ride-footage.cjs';
+import {laneX} from '../hupan-site.js';
+import {shots,ninth,haojing,pose} from '../tools/ride-footage.cjs';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
 
@@ -55,4 +56,16 @@ test('the 12 second Ninth Street take looks from the detached homes to the share
     assert.ok(next.pan<=here.pan);
   }
   assert.ok(pose(ninth,0).pan>.5&&pose(ninth,287).pan<-.6);
+});
+
+test('Haojing West Road stays northbound at 9 km/h while looking from west to east',()=>{
+  assert.equal(haojing[1],12*24);
+  for(let i=0;i<haojing[1];i++){
+    const a=pose(haojing,i),b=pose(haojing,i+1);
+    assert.ok(Math.abs(a.x-laneX(a.z))<.2);
+    assert.ok(b.z<a.z);
+    assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-2.5)<1e-6);
+    assert.ok(a.pan>=b.pan&&a.pan-b.pan<.009);
+  }
+  assert.ok(pose(haojing,0).pan>.5&&pose(haojing,287).pan<-.5);
 });

@@ -38,6 +38,7 @@ video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;
 .chapters{display:grid;gap:0 .9rem}
 .other-film{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;
   margin-top:.35rem;color:var(--gold);font-size:.94rem;min-height:46px}
+.other-film+.other-film{margin-top:0;border-top:1px solid var(--line)}
 .other-film small{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--soft)}
 .other-film:hover{text-decoration:underline;text-underline-offset:.28em}
 .other-film svg{width:17px;height:17px;fill:currentColor;stroke:none}
@@ -125,6 +126,10 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>9th Street <span lang="zh-Hans">· 九街</span></span><small>00:12</small>
       </a>
+      <a class="other-film" href="./tour.html?street=haojing">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>Hupan <span lang="zh-Hans">· 湖畔豪庭</span></span><small>00:12</small>
+      </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
       <a class="action primary" href="./#ride18">
@@ -145,35 +150,49 @@ nav .primary:hover{background:#ffd5ad}
       </a>
     </nav>
   </div>
-  <noscript><p class="note"><a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a></p></noscript>
-  <p class="note" id="estimate">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates. <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+  <noscript><p class="note"><a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a> · <a href="./media/haojing.mp4">Watch 豪景西路 as an MP4</a></p></noscript>
+  <p class="note" id="estimate"><span id="locationNote">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates.</span> <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
 <script>
 const film = document.getElementById('film');
 const download = document.querySelector('a[download]');
-if (new URLSearchParams(location.search).get('street') === '9') {
-  document.title = 'Clifford Ride / 绿怡花园九街 · Bicycle POV';
-  document.querySelector('.caption').textContent = '9th Street · One continuous ride through Lüyi Garden';
+const street = new URLSearchParams(location.search).get('street');
+const hupan = street === 'haojing';
+if (street === '9' || hupan) {
+  const place = hupan ? '湖畔豪庭' : '绿怡花园九街';
+  const file = hupan ? 'haojing' : 'ninth-street';
+  document.title = 'Clifford Ride / ' + place + ' · Bicycle POV';
+  document.querySelector('.caption').textContent = hupan
+    ? 'Haojing West Road · One continuous ride through Hupan Haoting'
+    : '9th Street · One continuous ride through Lüyi Garden';
   const guided = document.querySelector('nav .primary');
-  guided.href = './#ride9';
-  guided.querySelector('span').textContent = 'Ride 9th Street';
+  guided.href = hupan ? './#haojing' : './#ride9';
+  guided.querySelector('span').textContent = hupan ? 'Ride 豪景西路' : 'Ride 9th Street';
   const duration = document.querySelector('.index time');
   duration.dateTime = 'PT12S';
   duration.textContent = '00:12';
   const title = document.getElementById('chapters');
   title.lang = 'zh-Hans';
-  title.textContent = '绿怡花园九街';
+  title.textContent = place;
   const notes = document.querySelector('.chapters');
   notes.className = 'street-note';
   notes.removeAttribute('lang');
-  notes.innerHTML = '<p>Ride east at 9 km/h. Look left for the detached villas and their upper terraces, then right for the pairs of entrances under one roof.</p><p>Garden boundaries and individual renovations are estimates.</p>';
-  const other = document.querySelector('.other-film');
+  notes.innerHTML = hupan
+    ? '<p>Head north at 9 km/h along the red and cream paving circles. The narrow villas on the left face a row of wider homes with curved balconies.</p><p>The guided ride covers the full 485 metres.</p>'
+    : '<p>Ride east at 9 km/h. Look left for the detached villas and their upper terraces, then right for the pairs of entrances under one roof.</p><p>Garden boundaries and individual renovations are estimates.</p>';
+  const other = document.querySelectorAll('.other-film')[hupan ? 1 : 0];
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate tour';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/ninth-street.mp4';
-  film.poster = './media/ninth-street.jpg';
-  film.setAttribute('aria-label','12 seconds cycling through 绿怡花园九街 at bicycle height');
+  if (hupan) {
+    const note = document.getElementById('estimate');
+    document.getElementById('locationNote').textContent =
+      'Villa dimensions, pool shapes and car positions are estimates.';
+    note.querySelector('a').href = './layout.html#hupan';
+  }
+  download.href = film.querySelector('a').href = './media/' + file + '.mp4';
+  film.poster = './media/' + file + '.jpg';
+  film.setAttribute('aria-label','12 seconds cycling through ' + place + ' at bicycle height');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;
