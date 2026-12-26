@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
 import {footprint,parkedModel,parkingHeights,poseParkedCars} from '../parking-pose.js';
 import {hupanSites,fitHupan,laneX} from '../hupan-site.js';
+import {apronHeight} from '../hupan-paving.js';
 import {makeHupan} from '../hupan.js';
 import {hupanTrees} from '../hupan-trees.js';
 import {hupanCars} from '../hupan-cars.js';
@@ -15,11 +16,11 @@ import {hupanWestDoor} from '../hupan-west.js';
 W.setData(data);
 W.prepRoads();
 const sites=hupanSites.map(s=>fitHupan(s,W.ground)),cars=hupanCars(sites);
-const layers={},mats={pave:new T.MeshBasicMaterial()},scene=new T.Scene();
+const tops=[],layers={},mats={pave:new T.MeshBasicMaterial()},scene=new T.Scene();
 // Take the driveway triangles from the villa builder. Wheels must land
 // directly on these, without support from steps, kerbs or the carriageway.
 makeHupan({box(){},buf:m=>layers[m]??=new W.Buf(),ground:W.ground,rng:W.rng,lin:W.lin,
-  mats,waterMat:{normalMap:null},tops:[],walls:[],roads:[]},hupanSites);
+  mats,waterMat:{normalMap:null},tops,walls:[],roads:[]},hupanSites);
 scene.add(new T.Mesh(layers.pave.geo(),mats.pave));
 
 // Retain the tyre tags for parking-pose and the entire model, including
@@ -57,6 +58,8 @@ test('the ride passes varied parked models with all four tyres supported on the 
   }
   const Y=parkingHeights(points.map(p=>p.x),points.map(p=>p.z),scene,mats,W.ground);
   for(const [i,p] of points.entries()){
+    const apron=apronHeight(tops.map(t=>t.hupan),p.x,p.z);
+    assert.ok(Math.abs(apron-Y[i])<.0001,[p.x,p.z,apron-Y[i]]);
     assert.ok(Y[i]-W.ground(p.x,p.z)>.1,[p.x,p.z]);
     assert.ok(Math.abs(Y[i]-p.y)<.035,[p.x,p.z,Y[i]-p.y]);
   }
@@ -78,4 +81,21 @@ test('full vehicle envelopes stay within individual aprons and clear of doors, l
       assert.ok(gap>(p.hupanPlanter?.73:p.k===2?p.s:1));
     }
   }
+});
+
+test('underbody contact is baked into the driveway and small props follow the same surface',()=>{
+  const {position,color}=scene.children[0].geometry.attributes;
+  const P=position.array,C=color.array,nv=position.count,sites=tops.map(t=>t.hupan);
+  for(const {x,z} of cars){
+    let contacts=0;
+    for(let i=0;i<nv;i++){
+      if(Math.abs(P[3*i]-x)>.46||Math.abs(P[3*i+2]-z)>.55)continue;
+      assert.ok(C[i*4]<6500);
+      contacts++;
+    }
+    assert.ok(contacts>0);
+  }
+  assert.equal(apronHeight(sites,laneX(465),465),undefined);
+  assert.equal(apronHeight(sites,168,443),undefined);
+  assert.ok(apronHeight(sites,168.3,456)>W.ground(168.3,456)+.14);
 });

@@ -1,5 +1,6 @@
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
+import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
 import {merge} from './models.js';
@@ -204,10 +205,11 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const shops=W.tops.filter(t=>t.shop).map(t=>[t.p.reduce((a,q)=>a+q[0],0)/t.p.length,t.p.reduce((a,q)=>a+q[1],0)/t.p.length]),schools=W.D.pois.filter(p=>p[4]==='school'||p[4]==='kindergarten').map(p=>[p[2],p[3]]),near=(L,x,z,d)=>{for(const p of L){const X=p[0]-x,Z=p[1]-z;if(X*X+Z*Z<d*d)return true}return false};
   const put=(s,i,x,y,z,ry)=>{const g=geo[s[0]]||(geo[s[0]]=merge(KINDS[s[0]]())),m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;S.add(m);used.push([x,z]);const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]})};
   performance.mark('F-prep');
+  const forecourts=W.tops.filter(t=>t.hupan).map(t=>t.hupan);
   SCENES.forEach((s,i)=>{const wet=s[0]==='egret'||s[0]==='fish';for(let k=0;k<2200;k++){let x,z,y,ry;
       if(wet){const p=shore[r()*shore.length|0],e=r()<.5?-1:1,o=p[2]+(p[5]?4.2:2)+r()*1.6;x=p[0]-p[4]*o*e;z=p[1]+p[3]*o*e;if(!open(x,z)||used.some(u=>Math.hypot(u[0]-x,u[1]-z)<(k<700?70:30)))continue;let L=1e9,B=null;for(const v of lake){const X=v[0]-x,Z=v[1]-z,l=X*X+Z*Z;if(l<L){L=l;B=v}}L=Math.sqrt(L);if(L>(k<700?45:75)||W.inside(lake,x,z)||Math.hypot(B[0]-x,B[1]-z)>Math.hypot(B[0]-p[0],B[1]-p[1])||Math.abs(ground(x,z)-ground(p[0],p[1]))>.7||(k<1300&&!seen(x,z,p[0],p[1],p[3],p[4]))||LM.roadGap(x,z)<1.5)continue;ry=Math.atan2(B[0]-x,B[1]-z)+(s[0]==='egret'?(r()-.5)*2:0);y=ground(x,z)}
       else{const q=RD[r()*RD.length|0],a=W.at(q,8+r()*(q.len-16)),e=r()<.5?-1:1,o=q.w/2+(q.s?2.75:1.25);x=a[0]-a[3]*o*e;z=a[1]+a[2]*o*e;if(s[5]&&k<1100&&!(s[5]==='shop'?near(shops,x,z,45):near(schools,x,z,130)))continue;if(used.some(u=>(u[0]-x)**2+(u[1]-z)**2<(k<700?4900:1764))||!free(x,z)||(k<1400&&!seen(x,z,...a))||LM.roadGap(x,z)<.95)continue;ry=Math.atan2(a[3]*e,-a[2]*e)+(r()-.5)*.5;y=ground(x,z)+(q.s?roadY(q.c)+.1:0)}
-      put(s,i,x,y,z,ry);break}});
+      put(s,i,x,apronHeight(forecourts,x,z)??y,z,ry);break}});
   performance.mark('F-scenes');
   let got0=new Set(),streets0=new Set();try{const s=JSON.parse(localStorage.getItem('ride-finds')||'{}');got0=new Set(s.g||[]);streets0=new Set(s.s||[])}catch{}
   for(const[id,x,z,R,en,zh]of SIGHTS)list.push({id:'v'+id,t:1,x,z,R,en,zh});

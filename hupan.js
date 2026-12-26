@@ -10,10 +10,12 @@ import {hupanFurniture} from './hupan-furniture.js';
 import {hupanTerrace} from './hupan-terrace.js';
 import {hupanRoad} from './hupan-road.js';
 import {hupanPaths} from './hupan-paths.js';
+import {apronSurface} from './hupan-paving.js';
 import {hupanTrees} from './hupan-trees.js';
 
 const render='#e4e1d7',cap='#f7f4ea';
-function approaches({block,quad,ground},s){
+function approaches(local,s){
+  const {block,quad,ground}=local;
   const {front:f,width:w,pitch,depth,foundation,base,x,z}=s;
   const west=f>0,b=depth/2,door=west?hupanWestDoor(s):hupanEastDoor(s);
   const car=west?-.19*w:hupanEastGarage(s),span=w*(west?.46:.35);
@@ -22,7 +24,7 @@ function approaches({block,quad,ground},s){
     return [u,ground(X,Z)+.15-base,f*(X-x)];
   };
   const top=west?s.garageY-.009:.018,reach=west?0:.24;
-  const pave=(p,c)=>quad('pave',p,c,p.map(([u,,v])=>[u*.4,v*.4]));
+  const pave=apronSurface(local,s);
   const colors=['#e3d3bf','#cecbc1','#b9b6ae','#d9baa1','#cabeae'];
   const l=-pitch/2,r=pitch/2;
   // The stair is independent of the garage ramp. Lower the paving
