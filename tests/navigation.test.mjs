@@ -1,6 +1,7 @@
 // Road-network regressions run directly against the same data and landing
 // selection as the game. No renderer, network access or external packages.
 import test from 'node:test';
+import {roadFollower} from '../follower.js';
 import {key,buildGraph,distances} from '../tools/route_graph.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -65,8 +66,8 @@ test('measure disconnected parts without assuming that every road must join',()=
   const sizes=[...groups.values()];
   console.log({roads:roads.length,groups:groups.size,isolated:sizes.filter(n=>n===1).length,
                largest:Math.max(...sizes)});
-  assert(groups.size<=56);
-  assert(Math.max(...sizes)>=747);
+  assert(groups.size<=54);
+  assert(Math.max(...sizes)>=748);
 });
 
 test('real places retain existing finds and use distance to a rideable segment',()=>{
@@ -83,4 +84,30 @@ test('real places retain existing finds and use distance to a rideable segment',
   assert(added.includes('祈福新村学校'));
   assert(added.includes('祈福水上世界'));
   assert.equal(withinRoadDistance([{c:5,p:[[0,0],[100,100]]}],0,100,70),false);
+});
+
+test('Cruise can enter each repaired loop in order, complete a lap and leave',()=>{
+  const advance=roadFollower(W.roads);
+  for(const [roadId,loopId] of [[403,113],[46,118],[458,455]]){
+    const road=W.roads[roadId], loop=W.roads[loopId];
+    assert(loop.one);
+    const enter=loop.p.findIndex(p=>key(p)===key(road.p[0]));
+    const atStart=enter>=0, junction=atStart?enter:loop.p.findIndex(p=>key(p)===key(road.p.at(-1)));
+    assert(junction>0 && junction<loop.p.length-1);
+    const f={r:road,dir:atStart?-1:1,d:atStart ? .1 : road.len-.1};
+    const step=(by,choice)=>assert(advance(f,by,cruiseRoad,()=>choice,true));
+    step(.2,.99);
+    assert.equal(f.r.i,loopId);
+    assert.equal(f.dir,1);
+    assert.equal(f.d,loop.L[junction]);
+    step(loop.len-f.d+.01,.99);
+    assert.equal(f.r.i,loopId);
+    assert.equal(f.dir,1);
+    assert.equal(f.d,0);
+    // Skip earlier exits, then choose the restored junction.
+    step(loop.L[junction]-.05,.99);
+    step(.1,0);
+    assert.equal(f.r.i,roadId);
+    assert.equal(f.dir,atStart?1:-1);
+  }
 });

@@ -76,6 +76,18 @@ def fit(pts, line):
     return set(retained)
 
 
+def fit_closed_loop(pts, line, refs):
+    """Allow one missing interior vertex on a simple, fully retained one-way loop."""
+    if (len(line) < 4 or len(pts) != len(line)+1 or refs[0] != refs[-1]
+            or line[0] != line[-1] or len(set(pts[:-1])) != len(pts)-1):
+        return None
+    for j in range(1, len(pts)-1):
+        if (pts[:j]+pts[j+1:] == line
+                and fit(pts[j-1:j+2], [pts[j-1], pts[j+1]])):
+            return set(range(len(pts))) - {j}
+    return None
+
+
 def recover(roads, nodes, ways, blocked):
     lookup = collections.defaultdict(list)
     for oid, (kind, name, one, refs) in ways.items():
@@ -94,7 +106,10 @@ def recover(roads, nodes, ways, blocked):
             _, raw_name, _, refs = ways[oid]
             if name != raw_name and not (width == 10.6 and name == '祈福大道' and not raw_name):
                 continue
-            keep = fit([nodes[n] for n in refs], line)
+            pts = [nodes[n] for n in refs]
+            keep = fit(pts, line)
+            if one and not keep and refs[0] == refs[-1]:
+                keep = fit_closed_loop(pts, line, refs)
             if keep:
                 candidates.append((oid, refs, keep))
         if len(candidates) == 1:

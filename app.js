@@ -9,6 +9,7 @@ import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees} from './distance.js';
+import {roadFollower} from './follower.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
 import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane} from './navigation.js';
@@ -114,14 +115,7 @@ const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.p
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+(y||p)};
 performance.mark('I-surf');
 // road graph
-const nodes=new Map(),nk=p=>Math.round(p[0]*10)+','+Math.round(p[1]*10);for(const r of W.roads)r.p.forEach((p,i)=>{const k=nk(p);nodes.has(k)?nodes.get(k).push([r,i]):nodes.set(k,[[r,i]])});
-function next(f,ok,rand,home){const r=f.r,end=f.dir>0?r.p.length-1:0,q=W.at(r,f.dir>0?r.len:0),hx=q[2]*f.dir,hz=q[3]*f.dir;let best=null;for(const[o,i]of nodes.get(nk(r.p[end]))||[])for(const s of[1,-1]){if(o===r&&i===end)continue;if(!ok(o)||(s>0?i===o.p.length-1:i===0)||(o.one&&s<0))continue;const b=o.p[i+s],a=o.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,c=((b[0]-a[0])*hx+(b[1]-a[1])*hz)/l;if(c<-.75)continue;const w=c+rand()*1.3+(home&&o.n?.35:0);if(!best||w>best.w)best={w,r:o,d:o.L[i],dir:s}}if(best){f.r=best.r;f.d=best.d;f.dir=best.dir}else if(r.one)return false;else f.dir*=-1;return true}
-// moves a follower along its road; it may turn off at junctions on the way, and leaves roundabouts
-function advance(f,by,ok,rand,home){const r=f.r,d0=f.d,d1=d0+by*f.dir,loop=r.len<400&&nk(r.p[0])===nk(r.p[r.p.length-1]);
-  for(let i=1;i<r.p.length-1;i++){const l=r.L[i];if(f.dir>0?(l<=d0||l>d1):(l>=d0||l<d1))continue;const N=nodes.get(nk(r.p[i]));if(N.length<2||rand()>(loop?.5:home?.3:.14))continue;const q=W.at(r,f.dir>0?l-.1:l+.1),c=[];
-    for(const[o,j]of N)if(o!==r&&ok(o))for(const s of[1,-1]){if((s>0?j===o.p.length-1:j===0)||(o.one&&s<0))continue;const a=o.p[j],b=o.p[j+s],m=Math.hypot(b[0]-a[0],b[1]-a[1])||1;if(((b[0]-a[0])*q[2]+(b[1]-a[1])*q[3])*f.dir/m>-.5)c.push([o,o.L[j],s])}
-    if(c.length){const[o,d,s]=c[rand()*c.length|0];f.r=o;f.d=d;f.dir=s;return true}}
-  f.d=d1;return(f.dir>0?f.d<r.len:f.d>0)||next(f,ok,rand,home)}
+const advance=roadFollower(W.roads);
 performance.mark('I-graph');
 // ---------- plants, lamps, cars
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>

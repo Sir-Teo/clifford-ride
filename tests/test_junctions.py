@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from junctions import recover
+from junctions import recover, fit_closed_loop
 
 
 class JunctionTests(unittest.TestCase):
@@ -42,3 +42,30 @@ class JunctionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class LoopTests(unittest.TestCase):
+    def setUp(self):
+        self.ring = [(0, 0), (50, 2), (100, 0), (60, 100), (0, 0)]
+        self.line = [self.ring[i] for i in [0, 2, 3, 4]]
+        self.refs = [1, 2, 3, 4, 1]
+
+    def test_only_the_same_node_can_close_a_loop(self):
+        self.assertEqual(fit_closed_loop(self.ring, self.line, self.refs), {0, 2, 3, 4})
+        self.assertIsNone(fit_closed_loop(self.ring, self.line, [1, 2, 3, 4, 5]))
+        self.assertIsNone(fit_closed_loop(self.ring, self.line[::-1], self.refs))
+        self.ring[1] = (60, 100)
+        self.assertIsNone(fit_closed_loop(self.ring, self.line, self.refs))
+
+    def test_oneway_status_shared_id_and_restrictions_are_required(self):
+        coords = [v for p in self.line for v in p]
+        roads = [[5, 7, 1, 1, '', coords], [5, 7, 1, 0, '', [50, 2, 50, -50]]]
+        nodes = dict(zip(self.refs, self.ring))
+        nodes[6] = (50, -50)
+        ways = {10: (5, '', 1, self.refs), 20: (5, '', 0, [2, 6])}
+        edits, audit = recover(roads, nodes, ways, set())
+        self.assertEqual(audit, {2: [(0, 10), (1, 20)]})
+        self.assertEqual(edits[0][1], [v for p in self.ring for v in p])
+        self.assertEqual(recover(roads, nodes, ways, {2}), ({}, {}))
+        ways[10] = (5, '', 0, self.refs)
+        roads[0][3] = 0
+        self.assertEqual(recover(roads, nodes, ways, set()), ({}, {}))
