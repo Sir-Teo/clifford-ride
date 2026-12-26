@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/bqu-before.png --tiles 19 427190 227759 5 8 --indexed --without-bqu
+python tools/layout_overview.py media/bqu-after.png --tiles 19 427190 227759 5 8 --indexed
 python tools/layout_overview.py media/cqu-before.png --tiles 19 427188 227756 4 14 --indexed --without-cqu
 python tools/layout_overview.py media/cqu-after.png --tiles 19 427188 227756 4 14 --indexed
 python tools/layout_overview.py media/hujing-before.png --tiles 19 427179 227766 7 12 --indexed --without-hujing
@@ -125,6 +127,14 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), fill, '#434843')
     for polygon in data.get('pitched', []):
         draw.polygon(path(polygon), '#bc5136', '#434843')
+    for group in data.get('fulinRoofs', []):
+        # First and last edges enclose the shared roof from west to east.
+        first, last = group[0], group[-1]
+        outline = path([first[0], last[1], last[2], first[3]])
+        draw.polygon(outline, '#b7563f')
+        for home in group[1:]:
+            draw.line(path([home[0], home[3]]), '#e9a28a', max(1, round(.2*ppm)))
+        draw.line(outline+[outline[0]], '#454541', max(1, round(.32*ppm)))
     if zones:
         for polygon in data['zones'] + data['estate']:
             if len(polygon) > 2:
@@ -140,6 +150,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-bqu', action='store_true', help='Use the earlier B区 layout')
     parser.add_argument('--without-cqu', action='store_true', help='Use the earlier C区 layout')
     parser.add_argument('--without-hujing', action='store_true', help='Use the earlier 湖景居 layout')
     parser.add_argument('--without-shanquan', action='store_true', help='Use the earlier 山泉居 layout')
@@ -152,6 +163,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_bqu:
+        command.append('--without-bqu')
     if args.without_cqu:
         command.append('--without-cqu')
     if args.without_hujing:

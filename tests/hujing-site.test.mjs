@@ -15,7 +15,7 @@ const close=(a,b,t=.001)=>assert.ok(Math.abs(a-b)<t,a+' vs '+b);
 
 test('the Lake View overlay replaces only the known terraces and keeps all raw seeds in place',()=>{
   assert.equal(hujingModel(W.D,W.ground),W.D);
-  const before=sceneBuildings({...W.D,cqu:null,hujing:null}),after=hujing.buildings;
+  const before=sceneBuildings({...W.D,bqu:null,cqu:null,hujing:null}),after=hujing.buildings;
   assert.equal(after.length,before.length-986+366+9);
   assert.deepEqual(hujing.removed,new Set(data.buildings.slice(1913,2899)));
   let cursor=0;

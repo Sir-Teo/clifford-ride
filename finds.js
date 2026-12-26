@@ -224,6 +224,12 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.bqu&&z[0]==='祈福新邨B区'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:[z[0],'Look for the green B marker beside the blue sign for Fulin 11th Street. Along the lane, adjacent front doors often share a single tiled canopy.'],
+        zh:[z[0],'福临十一街西端，蓝色路牌旁还有一块绿色的B区街牌。沿街许多相邻的入户门共用一个红瓦雨篷。']});
+      continue;
+    }
     if(W.D.cqu&&z[0]==='祈福新邨C区'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:[z[0],'Look south along Fuhua 11th Street for arches on the third floor. On 22nd Street, the arches sit one floor lower, often behind glass.'],

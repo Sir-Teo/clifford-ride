@@ -5,6 +5,8 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {bquDoor,bquPoint} from '../bqu-site.js';
+import {bquCars,bquTrees,bquBlocked} from '../bqu-parking.js';
 import {cquPoint} from '../cqu-site.js';
 import {cquCars,cquTrees,cquBlocked} from '../cqu-parking.js';
 import {hujingPoint} from '../hujing-site.js';
@@ -37,6 +39,8 @@ const beforeYueming=beforeHaiqing||process.argv.includes('--without-yueming');
 const beforeShanquan=beforeYueming||process.argv.includes('--without-shanquan');
 const beforeHujing=beforeShanquan||process.argv.includes('--without-hujing');
 const beforeCqu=process.argv.includes('--without-cqu');
+const beforeBqu=process.argv.includes('--without-bqu');
+if(beforeHujing||beforeCqu||beforeBqu)delete D.bqu;
 if(beforeHujing||beforeCqu)delete D.cqu;
 if(beforeHujing)delete D.hujing;
 if(beforeShanquan)delete D.shan;
@@ -65,7 +69,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
-  if((D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
+  if((D.bqu&&bquBlocked(t))||(D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
      (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
@@ -79,13 +83,32 @@ function parkingPads(bays){
       .map(([u,v])=>[X/10+sn*u+c*v,Z/10+c*u-sn*v]));
   }
 }
-// Fuhua has unmarked parking. Draw small car silhouettes separately from
+// Fuhua and Fulin have unmarked parking. Draw small car silhouettes separately from
 // painted bays, at the existing headings in both versions of the street.
 const cars=[],pitched=[];
 function parkedCar({x,z,s}){
   const c=Math.cos(s),sn=Math.sin(s);
   cars.push([[-2.22,-.91],[2.22,-.91],[2.22,.91],[-2.22,.91]]
     .map(([u,v])=>[x+sn*u+c*v,z+c*u-sn*v]));
+}
+// Dark outlines follow the B区 roof groups. Pale seams distinguish
+// their individual front doors, including the mirrored pairs.
+const fulinRoofs=[];
+if(D.bqu){
+  bquCars().forEach(parkedCar);
+  for(const t of bquTrees())if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+  for(const s of D.bqu.sites){
+    if(s.first)fulinRoofs.push([]);
+    fulinRoofs.at(-1).push(s.p);
+    const u=bquDoor(s);
+    walks.push([9,1.32,[bquPoint(s,u,10.8),bquPoint(s,u,s.kerb(u)-(s.road===4?2.1:0))]]);
+  }
+}else if(beforeBqu&&D.cqu){
+  for(const [X,Z,k,S] of D.items){
+    if(k!==4)continue;
+    const t={x:X/10,z:Z/10,k,s:S/100};
+    if(bquBlocked(t))parkedCar(t);
+  }
 }
 if(D.cqu){
   cquCars().forEach(parkedCar);
@@ -152,7 +175,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
-  parking,cars,pitched,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
+  parking,cars,pitched,fulinRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));

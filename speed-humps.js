@@ -1,6 +1,6 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
-import {at,buf,ground,lin,roadY} from './world.js';
+import {D,at,buf,ground,lin,roadY} from './world.js';
 import {seg,spatialHash} from './navigation.js';
 
 const north=[-480,-326,-107,5], south=[165,263,361,459,557,655,753];
@@ -39,6 +39,15 @@ export function speedHumps(roads,roadH,crossings){
         break;
       }
     }
+  }
+  // One short strip visible in the 福临十一街 corner photograph.
+  // Use the same three-metre mesh grid as the avenue strips.
+  const r=roads[261];
+  if(D?.bqu && r?.n==='福华十一街'){
+    const d=3*Math.floor((r.L[1]+17)/3)+1.5;
+    const [x,z,tx,tz]=at(r,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
   }
   return strips;
 }
