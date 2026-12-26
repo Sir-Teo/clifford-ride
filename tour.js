@@ -47,7 +47,8 @@ export function lakeRoute(roads) {
 export function lakeTour(roads, $, lang) {
   const lake=lakeRoute(roads), school=schoolRoute(roads);
   let route=lake, position=0;
-  const length=()=>route===school?school.length:endZ-startZ;
+  const custom=()=>route!==lake && route!==school;
+  const length=()=>route===lake?endZ-startZ:route.length;
   function schoolCue(t){
     const [circle,exit,hongfu,turn]=school.turns;
     if(position<circle-25)return t.gate;
@@ -58,16 +59,21 @@ export function lakeTour(roads, $, lang) {
     return position>school.length-65?t.left:t.south;
   }
   const panel=$('journey'), start=$('bTour'), hud=$('hud');
-  let active=false, arrived=0, z=startZ, lastCue='', lastDistance='';
+  let active=false, arrived=0, z=startZ, lastCue='', lastDistance='', lastNotice='';
   const words=()=>labels[lang()];
   function show() {
     const t=words();
-    if(arrived)$('bLake').textContent=route===school?t.next:t.view;
+    if(arrived)$('bLake').textContent=custom()?(lang()==='zh'?'查看地图':'View on map'):route===school?t.next:t.view;
     const distance=Math.max(1,Math.round(length()-position));
-    const cue=route===school?(arrived?t.south:schoolCue(t)):
+    const cue=custom()?(arrived?route.finish[lang()]:route.cue(position,lang())):
+      route===school?(arrived?t.south:schoolCue(t)):
       arrived?t.arrived:z>370?t.shore:z>36 && z<95?t.crossing:t.initial;
     const caption=arrived?t.done:distance+(lang()==='zh'?' 米':' m');
-    // Announce directions once. Metres can change several times per second.
+    const notice=arrived?t.done+' · '+cue:custom()?route.cue(position,lang(),true):cue;
+    if(notice!==lastNotice){
+      $('tourNotice').textContent=notice;
+      lastNotice=notice;
+    }
     if(lastCue!==cue) {
       $('tourCue').textContent=cue;
       lastCue=cue;
@@ -88,6 +94,8 @@ export function lakeTour(roads, $, lang) {
   return {
     get active(){return active},
     get remaining(){return length()-position},
+    get planned(){return custom()},
+    get destination(){return custom()?route.finish:null},
     get atSchool(){return !!arrived && route===school},
     startAt(kind){return (kind==='school'?school:lake)?.course[0]},
     get override(){return words().override},
@@ -105,10 +113,10 @@ export function lakeTour(roads, $, lang) {
       if(active || arrived)show();
     },
     begin(kind='lake') {
-      route=kind==='school'?school:lake;
+      route=typeof kind==='object'?kind:kind==='school'?school:lake;
       if(!route)return stop();
       $('bLake').hidden=true;
-      lastDistance='';
+      lastNotice=lastDistance='';
       position=0;
       z=startZ;
       active=true;
@@ -120,21 +128,21 @@ export function lakeTour(roads, $, lang) {
     },
     stop,
     // Aim ahead of the actual bike, so waiting in traffic cannot advance the trip.
-    target:bike=>route===school?school.target(bike):lake.target(bike.z+6),
+    target:bike=>custom()?route.target(position):route===school?school.target(bike):lake.target(bike.z+6),
     update(bike,dt) {
       if(arrived) {
         // Once the rider moves away, an onward ride would have the wrong origin.
         const [x,z]=route.course.at(-1);
         if(Math.hypot(bike.x-x,bike.z-z)>10)return stop();
-        // Keep the onward choice available while the rider is parked at school.
-        if(route===school && lake)return;
+        // Keep the action focusable for as long as the rider stays parked.
+        if(custom() || (route===school && lake))return;
         arrived-=dt;
         if(arrived<=0)stop();
         return;
       }
       if(!active)return;
       z=bike.z;
-      const match=route===school?school.project(bike):{position:z-startZ,gap:Math.abs(bike.x-lake.target(z).x)};
+      const match=custom()?route.project(bike,position):route===school?school.project(bike):{position:z-startZ,gap:Math.abs(bike.x-lake.target(z).x)};
       position=match.position;
       if(match.gap>16 || position< -20 || position>length()+10) {
         stop();

@@ -54,6 +54,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #hud.onTour>div{padding:9px 14px 11px;background:#0c2624df;border-radius:14px;text-shadow:none}
 #hud.onTour #street{font-size:15px;color:#d7e8e2}
 #journey{min-width:min(182px,45vw);margin-top:3px}
+.screenReader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #tourCue{font-size:16px;font-weight:600}
 #tourDistance{float:right;margin-left:10px;font-size:15px;font-variant-numeric:tabular-nums}
 #tourTrack{height:4px;margin-top:7px;border-radius:4px;background:#ffffff42;clear:both;overflow:hidden}
@@ -124,13 +125,81 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   #tip{top:65px}
   #mini{width:80px;height:80px}
 }
+#guidedRides .rideRow{align-items:center;justify-content:space-between;margin:0 0 6px;padding-left:10px}
+#guidedRides #ridesTitle{margin:0;font-size:15px;font-weight:600;letter-spacing:.02em}
+#guidedRides #bPlanner{flex:none;color:#ffcd97;padding:7px 12px;gap:7px;font-size:15px;min-height:40px;background:#163f38;border:1px solid #4d7167}
+#guidedRides #bPlanner:hover{background:#316351}
+#guidedRides #bPlanner svg{width:22px;height:22px;color:inherit}
+#planner{padding:0;border:0;color:#fff;background:#12372f;width:min(810px,94vw);max-height:94dvh;border-radius:22px;overscroll-behavior:contain}
+#planner::backdrop{background:#061a17ad;backdrop-filter:blur(6px)}
+.planBody{padding:20px 24px 24px}
+#planner header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#planTitle{font-size:25px;font-weight:600;margin:0}
+#closePlan,#swapTrip{background:#2a534a;border:1px solid #ffffff21;display:grid;place-items:center;border-radius:50%;width:44px;height:44px;font-size:26px;padding:0}
+#closePlan:hover,#swapTrip:hover{background:#3d695d}
+.planLayout{display:grid;grid-template-columns:minmax(260px, .82fr) 1.18fr;grid-template-rows:1fr auto;gap:16px 24px}
+.planFields{position:relative;display:grid;gap:9px}
+.planFields label{display:grid;grid-template-columns:26px 1fr;gap:0 10px;align-items:center;min-height:72px;border:1px solid #ffffff23;border-radius:14px;padding:8px 36px 8px 12px;background:#21493f}
+.planFields b{grid-row:span 2;border-radius:50%;background:#a6e3c2;color:#112f2b;font-size:14px;text-align:center;line-height:26px}
+.planFields label+label b{background:#ffb67c}
+.planFields span,#lightChoice legend,#tripNumbers span,.plotHead,#planNote{font-size:14px;color:#beddd1}
+.planFields select{width:100%;line-height:1.3;font-family:inherit;font-size:16px;font-weight:600;padding:4px 0;color:white;background:#21493f;border:0;cursor:pointer;text-overflow:ellipsis}
+.planFields select:focus-visible,#scrub:focus-visible{outline:2px solid #ffab67;outline-offset:2px}
+#swapTrip{position:absolute;top:50%;transform:translateY(-50%);right:-10px;background:#335f52;box-shadow:0 0 0 4px #12372f}
+#lightChoice{padding:0;margin:18px 0 0;border:none}
+#lightChoice div{display:flex;background:#0b2822;padding:4px;border-radius:13px;margin-top:6px;gap:2px}
+#lightChoice button{line-height:1.2;background:none;font-size:14px;flex:1;min-height:40px;color:#daeee5;padding:2px}
+#lightChoice [aria-pressed=true]{background:#356659;color:white;border-radius:10px}
+.tripData{grid-column:2;grid-row:1 / span 2}
+#mapBox{position:relative;border-radius:15px;overflow:hidden;background:#d6e5d6}
+#tripMap{display:block;width:100%;height:clamp(215px,34vh,310px)}
+#mapBox a{position:absolute;bottom:4px;right:6px;padding:1px 5px;font-size:11px;background:#ffffffd9;border-radius:4px;color:#31534e;text-decoration:none}
+#positionDot{width:16px;height:16px;border-radius:50%;background:#13332e;border:3px solid white;box-shadow:0 1px 5px #14282380;position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+#tripNumbers{display:grid;grid-template-columns:1.2fr 1fr 1fr;margin:15px 0 13px;gap:10px}
+#tripNumbers strong{display:block;font-size:clamp(18px,2vw,22px);font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+.plotHead{display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #ffffff25;padding-top:10px}
+#elevationReadout{color:#ffce9b;font-size:13px;font-variant-numeric:tabular-nums}
+#profile{position:relative;min-height:54px}
+#profile canvas{width:100%;height:48px;position:absolute;top:2px}
+#scrub{width:100%;position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#profile:focus-within{outline:2px solid #ffac77;border-radius:5px}
+#planNote{margin:0 0 13px;line-height:1.45}
+#rideTrip{min-height:52px;width:100%;border-radius:14px;background:#ffb47d;color:#122f29;font-size:17px;font-weight:600}
+#rideTrip:hover{background:#ffcd9d}
+#rideTrip:disabled{cursor:default;opacity:.5}
+@media(max-width:700px){
+  .planBody{padding:12px 16px 16px}
+  #planTitle{font-size:22px}
+  #planner header{margin-bottom:10px}
+  .planLayout{display:flex;flex-direction:column;gap:12px}
+  .planFields label{min-height:54px;padding:5px 36px 5px 10px;gap:0 8px}
+  .planFields{gap:6px}
+  .planFields span,#tripNumbers span,#planNote,.plotHead{font-size:13px}
+  .planFields select{padding:1px 0}
+  #lightChoice{margin-top:8px}
+  #lightChoice legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #lightChoice div{margin:0}
+  #tripMap{height:clamp(145px,25dvh,255px)}
+  #tripNumbers{margin:8px 0}
+  .plotHead{padding-top:7px}
+  #planNote{margin:0 0 9px}
+  #rideTrip{min-height:48px}
+}
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
 <section id="guidedRides" aria-labelledby="ridesTitle" hidden>
-<p id="ridesTitle"></p>
+<div class="rideRow">
+  <p id="ridesTitle"></p>
+  <button id="bPlanner" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/>
+      <path d="M8 18h8a3 3 0 1 0 0-6H8a3 3 0 1 1 0-6h8"/>
+    </svg><span id="plannerLabel"></span>
+  </button>
+</div>
 <div>
 <button id="bSchool" hidden>
   <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
@@ -151,7 +220,8 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="head" hidden><h2>祈福新村</h2><p id="sub"></p></div>
 <div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div>
 <div id="journey" hidden>
-  <span id="tourDistance"></span><span id="tourCue" role="status"></span>
+  <span id="tourDistance"></span><span id="tourCue"></span>
+  <span id="tourNotice" class="screenReader" role="status"></span>
   <div id="tourTrack"><div id="tourFill"></div></div>
   <button id="bLake" hidden></button>
 </div></div></div>
@@ -161,6 +231,49 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <button id="bMore" aria-controls="secondary" aria-expanded="false">•••</button>
 <div id="secondary"><button id="bTime"></button><button id="bLang"></button><button id="bBook"></button><button id="bPause"></button></div>
 </div>
+<dialog id="planner" aria-labelledby="planTitle">
+  <div class="planBody">
+    <header>
+      <h2 id="planTitle"></h2>
+      <button id="closePlan" autofocus>×</button>
+    </header>
+    <div class="planLayout">
+      <div class="planStops">
+        <div class="planFields">
+          <label><b>A</b><span id="fromLabel"></span><select id="tripFrom"></select></label>
+          <label><b>B</b><span id="toLabel"></span><select id="tripTo"></select></label>
+          <button id="swapTrip">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 20V4l-4 4m4-4 4 4m6-4v16l-4-4m4 4 4-4"/></svg>
+          </button>
+        </div>
+        <fieldset id="lightChoice"><legend id="lightLabel"></legend>
+          <div><button type="button"></button><button type="button"></button><button type="button"></button></div>
+        </fieldset>
+      </div>
+      <div class="tripData">
+        <div id="mapBox">
+          <canvas id="tripMap" role="img"></canvas>
+          <span id="positionDot" hidden></span>
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        </div>
+        <div id="tripNumbers" role="status">
+          <div><span id="lengthLabel"></span><strong id="lengthValue"></strong></div>
+          <div><span id="climbLabel"></span><strong id="climbValue"></strong></div>
+          <div><span id="descentLabel"></span><strong id="descentValue"></strong></div>
+        </div>
+        <div class="plotHead"><label for="scrub" id="elevationLabel"></label><span id="elevationReadout"></span></div>
+        <div id="profile">
+          <canvas id="elevationPlot" aria-hidden="true"></canvas>
+          <input id="scrub" type="range" min="0" step="1" value="0">
+        </div>
+      </div>
+      <div class="planAction">
+        <p id="planNote" role="status"></p>
+        <button id="rideTrip"></button>
+      </div>
+    </div>
+  </div>
+</dialog>
 <dialog id="places" aria-labelledby="pHeading">
   <div><header><h2 id="pHeading"></h2><button id="closePlaces" autofocus>×</button></header>
     <div id="placeList"></div>

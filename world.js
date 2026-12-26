@@ -270,12 +270,31 @@ export function makeMaterials(){
 // ---------- terrain
 let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(GW,GH);g.drawImage(c,0,0,GW,GH);const d=g.getImageData(0,0,GW,GH).data;GM=new Uint8Array(GW*GH);for(let i=0;i<GM.length;i++)GM[i]=d[i*4+1]>d[i*4]*1.04&&d[i*4+1]>d[i*4+2]*1.35?1:0}
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
+// The DEM stops up to one grid interval short of the east and south
+// boundaries. Continue the last samples to the same limits used by ground().
+export function terrainGeometry({nx:cols,nz:rows,step,H},bounds){
+  const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
+  const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
+  const p=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),idx=new Uint32Array((nx-1)*(nz-1)*6);
+  let k=0;
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+    const o=j*nx+i,x=Math.min(w,i*step),z=Math.min(h,j*step);
+    p[o*3]=bounds[0]+x;
+    p[o*3+1]=H[Math.min(j,rows-1)*cols+Math.min(i,cols-1)];
+    p[o*3+2]=bounds[2]+z;
+    uv[o*2]=x/w;uv[o*2+1]=1-z/h;
+    if(i<nx-1&&j<nz-1){idx.set([o,o+nx,o+1,o+nx,o+nx+1,o+1],k);k+=6}
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(p,3));
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  g.setIndex(new T.BufferAttribute(idx,1));
+  g.computeVertexNormals();
+  return g;
+}
 export function makeTerrain(){
-  const{nx,nz,step,H}=terr,p=new Float32Array(nx*nz*3),u=new Float32Array(nx*nz*2),idx=new Uint32Array((nx-1)*(nz-1)*6);let k=0;
+  const g=terrainGeometry(terr,box);
   const w=box[1]-box[0],h=box[3]-box[2];
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const o=j*nx+i;p[o*3]=box[0]+i*step;p[o*3+1]=H[o];p[o*3+2]=box[2]+j*step;u[o*2]=i*step/w;u[o*2+1]=1-j*step/h;
-    if(i<nx-1&&j<nz-1){idx.set([o,o+nx,o+1,o+nx,o+nx+1,o+1],k);k+=6}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('uv',new T.BufferAttribute(u,2));g.setIndex(new T.BufferAttribute(idx,1));g.computeVertexNormals();
   const CW=4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
   const path=a=>{x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.closePath()};
   x.fillStyle='#66703f';x.fillRect(0,0,c.width,c.height);
@@ -326,10 +345,10 @@ function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){
 }
 function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,...c);for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;b.v(X,ground(X,Z)+yo,Z,0,1,0,X*uv,Z*uv,...c);if(i)b.tri(k,k+i,k+i+1)}}
 // raised kerbs, and the pavement behind them, left open where another street or a parking bay comes in
-function kerbs(){
+function kerbs(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
-  for(const[X,Z]of D.bays||[]){const x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
+  for(const[X,Z]of bays){const x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
   for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],top=y+.12,n=Math.max(1,Math.round(r.len/1.5));
@@ -340,15 +359,15 @@ function kerbs(){
           Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
-export function makeRoads(){
-  kerbs();
+export function makeRoads(bays=D.bays||[]){
+  kerbs(bays);
   const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
     B.quad(q(a,m,-w,-.02),q(a,m,w,-.02),q(b,n,w,-.02),q(b,n,-w,-.02),[0,1,0],S,[.34*k,.32*k,.27*k]);for(const s of[-1,1]){const P=[q(a,m,s*w,-.02),q(a,m,s*(w+2.6),-3.6),q(b,n,s*(w+2.6),-3.6),q(b,n,s*w,-.02)];B.quad(...(s>0?P:P.reverse()),[m[0]*s*.8,.6,m[1]*s*.8],S,[.3*k,.29*k,.25*k])}}
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
-  for(const[X,Z,A]of D.bays||[]){const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100),q=(u,v)=>{const a=x+s*u+c*v,b=z+c*u-s*v;return[a,ground(a,b)+.07,b]},Q=[q(2.9,-1.75),q(2.9,1.75),q(-2.9,1.75),q(-2.9,-1.75)];buf('lane',x,z).quad(...Q,[0,1,0],Q.map(p=>[p[0]*.21,p[2]*.21]),[.8,.79,.76]);for(const v of[-1.4,1.4]){const L=[q(2.5,v-.05),q(2.5,v+.05),q(-2.3,v+.05),q(-2.3,v-.05)].map(p=>[p[0],p[1]+.012,p[2]]);buf('paint',x,z).quad(...L,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],W)}}
+  for(const[X,Z,A]of bays){const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100),q=(u,v)=>{const a=x+s*u+c*v,b=z+c*u-s*v;return[a,ground(a,b)+.07,b]},Q=[q(2.9,-1.75),q(2.9,1.75),q(-2.9,1.75),q(-2.9,-1.75)];buf('lane',x,z).quad(...Q,[0,1,0],Q.map(p=>[p[0]*.21,p[2]*.21]),[.8,.79,.76]);for(const v of[-1.4,1.4]){const L=[q(2.5,v-.05),q(2.5,v+.05),q(-2.3,v+.05),q(-2.3,v-.05)].map(p=>[p[0],p[1]+.012,p[2]]);buf('paint',x,z).quad(...L,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],W)}}
   for(const r of roads){const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave',c=main?(m==='road'?W:A[1]):P;
     const cs=[];const n=Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}

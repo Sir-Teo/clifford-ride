@@ -30,8 +30,26 @@ export const cruiseRoad = r => r.c>=3 && r.c<=7 && r.len>8;
 
 // At the inside of a bend a parking space may sit across the next segment.
 // Reject car centres within one collision half-width of its centreline.
-export function blocksNarrowLane(x,z,roadH) {
-  return roadH.get(x,z).some(([a,b,r])=>r.w<=5.5 && cruiseRoad(r) && seg(x,z,a,b)[0]<1.2);
+export function blocksTravelLane(x,z,roadH,angle) {
+  return roadH.get(x,z).some(([a,b,r,k])=>{
+    if(!cruiseRoad(r))return false;
+    const [distance,,,fraction]=seg(x,z,a,b);
+    if(distance<1.2)return true;
+    if(angle==null || distance>3 || fraction===0 || fraction===1)return false;
+    // The end of an angled car can project into the next segment. Check
+    // the padded corners within a car length of a bend of at least 45°.
+    const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+    const tx=dx/length,tz=dz/length,c=Math.cos(angle),s=Math.sin(angle);
+    if(distance>2.6*Math.abs(tx*c-tz*s)+1.2*Math.abs(tx*s+tz*c)+.05)return false;
+    for(const i of [k-1,k]){
+      if(i<=0 || i>=r.p.length-1)continue;
+      const [X,Z]=r.p[i];
+      if(Math.hypot(X-x,Z-z)>3.2)continue;
+      const u=X-r.p[i-1][0],v=Z-r.p[i-1][1],m=r.p[i+1][0]-X,n=r.p[i+1][1]-Z;
+      if(u*m+v*n<=Math.SQRT1_2*Math.hypot(u,v)*Math.hypot(m,n))return true;
+    }
+    return false;
+  });
 }
 
 // Project parked cars onto the road axes. An angled car can point into the
@@ -171,4 +189,58 @@ export function crossingAhead(car,bike,fx,fz) {
   const closing=car.v-vx*fx-vz*fz;
   if(closing<=0 || ahead>closing*1.5)return false;
   return Math.abs(side+(vx*fz-vz*fx)*ahead/closing)<1.9;
+}
+
+// A long vehicle can have its nose across a junction while its centre is
+// still metres short of the rider. Once past the front bumper, stopping the
+// driver for a rider beside the vehicle traps both against the side panel.
+export function besideVehicle(bus,bike,fx,fz){
+  const x=bike.x-bus.x,z=bike.z-bus.z;
+  const length=bus.bus?5.7:2.6,width=bus.bus?1.6:1.3;
+  return x*fx+z*fz<length && Math.abs(x*fz-z*fx)>=width-.01;
+}
+
+// Yield to a crossing vehicle that already occupies the rider's line, or is too
+// close to stop short of it. Use the bus's own axes for an oblique crossing.
+// At 5.6 m/s a rider braking at 6 m/s² needs 2.62 m plus a margin.
+export function yieldAtCrossing(bus,bike){
+  const x=bike.x-bus.x,z=bike.z-bus.z;
+  if(Math.abs(x)>19||Math.abs(z)>19)return false;
+  const fx=Math.sin(bus.h),fz=Math.cos(bus.h);
+  const dx=Math.sin(bike.h),dz=-Math.cos(bike.h);
+  const lateral=x*fz-z*fx,rate=dx*fz-dz*fx;
+  if(Math.abs(rate)<.48 || lateral*rate>=0)return false;
+  const length=bus.bus?5.7:2.6,width=bus.bus?1.6:1.3;
+  // If already crossing in front of a vehicle, finish the crossing.
+  // Braking on its nose would leave both drivers waiting indefinitely.
+  if(Math.abs(lateral)<width-.01)return false;
+  const clearance=(Math.abs(lateral)-width)/Math.abs(rate);
+  if(clearance>1.4+Math.max(0,bike.v)**2/12)return false;
+  const along=x*fx+z*fz+Math.max(0,clearance)*(dx*fx+dz*fz);
+  // Account for the position smoothing in traffic() as well as braking.
+  return along> -length-.4 && along<length-.01+bus.v*(bus.v/14+.2);
+}
+
+// Limit the right-hand offset when a mapped facade encroaches on a lane.
+// Clip each wall segment to a short strip across the bike's direction.
+// Wall normals may face either way. Measure the two sides independently.
+export function facadeOffset(x,z,tx,tz,offset,walls){
+  let left=-Infinity,right=Infinity;
+  for(const side of [-1,1]){
+    for(const [a,b,c,d] of walls.get(x-tz*side*1.4,z+tx*side*1.4)){
+      const u=(a-x)*tx+(b-z)*tz,du=(c-a)*tx+(d-b)*tz;
+      if(Math.min(u,u+du)>2 || Math.max(u,u+du)<-2)continue;
+      const v=(b-z)*tx-(a-x)*tz,dv=(d-b)*tx-(c-a)*tz;
+      const t0=du?clamp((-2-u)/du,0,1):0,t1=du?clamp((2-u)/du,0,1):1;
+      const lo=v+Math.min(t0*dv,t1*dv),hi=v+Math.max(t0*dv,t1*dv);
+      if(lo>0)right=Math.min(right,lo);
+      if(hi<0)left=Math.max(left,hi);
+    }
+  }
+  // Leave room for the 0.6 m collider, steering and interpolation.
+  return right-left<1.9?(right+left)/2:clamp(offset,left+.95,right-.95);
+}
+
+export function constrainBike(x,z,box){
+  return [clamp(x,box[0]+1,box[1]-1),clamp(z,box[2]+1,box[3]-1)];
 }
