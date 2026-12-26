@@ -33,6 +33,7 @@ Use the main roundabout, the lake and island, the east side of the sports field,
 | [A区](aqu-evidence.md) | Traced 13 strips of terraces and rebuilt the signed corners on 福祥八街 and 福祥十街. | The 163 roof groups suggest 1,035 homes. Party walls, entrances and unmarked end lots remain estimates. |
 | [B区](bqu-evidence.md) | Rebuilt eleven strips between 福华路 and 福临路 and placed the two signs on 福临十一街. | The aerial suggests 293 roof groups. The 738 entrances and individual renovations are estimates. |
 | [C区](cqu-evidence.md) | Rebuilt 21 strips of terraces and placed the arches on different floors along 福华十一街 and 福华二十二街. | Roof repeats suggest 590 stairs. The tree cover obscures some southern roof edges. |
+| [活力花园](huoli-garden.md) | Rebuilt twelve elevations, the south gate, the island and the footbridge between the two mapped basins. | The heights of the bridge and individual trellises, planting and the elephant locations are estimates. |
 | [活力花园二期](huoli-layout.md) | Added two residential towers and a lower northern annex. | Heights are estimated. The exact outlines at ground level remain unknown. |
 
 Newer buildings and roads may be missing from older imagery. In particular, building work around the metro and the streets outside the estate still need independent checks. The comparison did not establish a surveyed boundary for 绿怡花园18街2号.

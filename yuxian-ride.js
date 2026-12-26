@@ -17,6 +17,6 @@ const glance=(d,c,w)=>ease(1-Math.abs(d-c)/w);
 export function yuxianView(d,remaining){
   const end=ease((31-remaining)/28);
   const pan=-.78*glance(d,38,23)+.65*glance(d,78,22)-.97*glance(d,125,29)
-    -.8*glance(d,179,29)-.94*glance(remaining,85,23)-.82*glance(remaining,56,19)-1.38*end;
-  return {pan,tilt:.09+.105*pan*pan-.15*glance(remaining,85,23)-.12*end};
+    -.8*glance(d,179,29)-1.09*glance(remaining,84,23)-.82*glance(remaining,56,19)-1.23*end;
+  return {pan,tilt:.09+.105*pan*pan+.13*glance(remaining,84,23)+.055*end};
 }

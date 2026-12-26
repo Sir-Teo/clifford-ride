@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/huoli-before.png --tiles 19 427180 227753 6 4 --indexed --without-huoli
+python tools/layout_overview.py media/huoli-after.png --tiles 19 427180 227753 6 4 --indexed
 python tools/layout_overview.py media/yuxian-before.png --tiles 19 427195 227766 6 5 --indexed --without-yuxian
 python tools/layout_overview.py media/yuxian-after.png --tiles 19 427195 227766 6 5 --indexed
 python tools/layout_overview.py media/breeze-before.png --tiles 19 427165 227768 5 7 --indexed --without-breeze
@@ -96,6 +98,27 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    if garden := data.get('huoli'):
+        gate = garden['gate']
+        for deck in garden['decks']:
+            draw.polygon(path(deck), '#e3d4b6')
+        for pool in garden['pools']:
+            draw.polygon(path(pool), '#459ebe', '#57959f')
+        for island in garden['islands']:
+            draw.polygon(path(island), '#88a059', '#b69572')
+        for deck in gate['decks']:
+            draw.polygon(path(deck), '#ccc0ae', '#a79882')
+        for a, b, half in gate['tracks']:
+            draw.line(path([a, b]), '#cbbdab', max(1, round(2*half*ppm)))
+        # The bridge flares at two turns. Trace the mitred sides of the
+        # actual deck so that the palms land beside its edge.
+        for a, b, c, d in garden['spans']:
+            draw.polygon(path([a, b, c, d]), '#e1c39e')
+            for edge in [[a, d], [b, c]]:
+                draw.line(path(edge), '#836d5e', max(1, round(.21*ppm)))
+        draw.polygon(path(gate['island']), '#78924f', '#887563')
+        for roof in gate['canopies']:
+            draw.polygon(path(roof), '#f9f4e7', '#423e3c')
     if breeze := data.get('breeze'):
         for outline in breeze['decks']:
             draw.polygon(path(outline), '#e4d9bf')
@@ -239,6 +262,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-huoli', action='store_true', help='Use the earlier Dynamic Garden layout')
     parser.add_argument('--without-yuxian', action='store_true', help='Use the earlier school and south D plans')
     parser.add_argument('--without-breeze', action='store_true', help='Use the earlier 迎风阁 and 倚云居 gardens')
     parser.add_argument('--without-shore', action='store_true', help='Use the earlier 倚湖湾 and 天湖居 layouts')
@@ -257,6 +281,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_huoli:
+        command.append('--without-huoli')
     if args.without_yuxian:
         command.append('--without-yuxian')
     if args.without_breeze:

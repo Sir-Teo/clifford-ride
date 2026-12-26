@@ -68,6 +68,8 @@ const path=require('node:path');
       const school=W.tops.filter(t=>t.yuxian);
       if(school.filter(t=>t.yuxian==='school').length!==7||school.filter(t=>t.yuxian==='nursery').length!==3||
         school.filter(t=>t.yuxian==='gallery').length!==3)throw new Error('Yuxian School site missing');
+      const huoli=W.tops.filter(t=>t.huoli);
+      if(huoli.length!==12||!huoli.every(t=>t.floors===18&&t.lobby))throw new Error('Dynamic Garden tower fronts or lobbies missing');
       const breeze=W.tops.filter(t=>t.breeze);
       if(breeze.length!==14||breeze.filter(t=>t.floors===18).length!==3||
         !breeze.every(t=>t.lobby))throw new Error('Western tower elevations or lobbies missing');
@@ -179,6 +181,12 @@ const path=require('node:path');
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
         ['shanBridge',[-1246.8,24.85,165],[-1247,27,141],false],
+        ['huoliHigh',[30,101,-659],[32,32,-713],false],
+        ['huoliFrame',[17,64,-702],[16,65,-755],false],
+        ['huoliGate',[40,24,-599.55],[39,25.7,-612],false],
+        ['huoliBridge',[38,23.5,-682],[34.9,22.4,-705],false],
+        ['huoliElephants',[-5,23,-700],[-8,21,-715],false],
+        ['huoliHome',[54,31,-597],[75,34,-636],false],
         ['yuxianTrack',[1051,42,176],[1042,46,245],false],
         ['yuxianOverview',[1144,147,162],[1051,36,247],false],
         ['yuxianGate',[1170,37.6,266],[1155,39.8,271],false],

@@ -49,7 +49,7 @@ export function paintMap(canvas,world,trip,footprints=mapFootprints(world)){
     ctx.fillStyle='#89c7d3';
     ctx.fill('evenodd');
   }
-  for(const ring of world.D.breeze?.pools??[]){
+  for(const ring of [...world.D.breeze?.pools??[],...world.D.huoli?.pools??[]]){
     ctx.beginPath();
     line(ring);
     ctx.fillStyle='#89c7d3';

@@ -61,6 +61,9 @@ export function yuxianModel(data,terr,box){
 // Keep the forest above the retaining bank and the line of trees north
 // of the covered walk. Clear the four courts, playgrounds and arrival.
 export function schoolGround({x,z,k}){
+  // Unmarked generated cars on the west kerb occupied the steps and
+  // obscured the portal as soon as the rider turned towards the nursery.
+  if(k===4)return x>1164&&x<1170&&z>180&&z<198;
   if(k>2||x<946||x>1180||z<158||z>338)return false;
   return x>=950&&x<1099&&z<230||
     x>=1111&&x<1168&&z<=239||

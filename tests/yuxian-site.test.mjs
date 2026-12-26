@@ -62,3 +62,16 @@ test('The ride crosses the D frontage and slows to a view of the school gate',()
     assert.ok(Math.abs(v.tilt-w.tilt)*yuxianSpeed*5<.1);
   }
 });
+
+test('The approach keeps the kindergarten portal clear and the school signs in view',()=>{
+  const cars=data.items.filter(([x,z,k])=>schoolGround({x:x/10,z:z/10,k})&&k===4);
+  assert.deepEqual(cars.map(([x,z])=>[x,z]),[[11679,1838],[11679,1900],[11679,1962]]);
+  const trip=yuxianTrip(W.roads);
+  for(const [d,x,z] of [[84,1161.6,188.4],[0,1155.57,270.93]]){
+    const {pan,tilt}=yuxianView(trip.length-d,d);
+    const [u,v]=trip.point(trip.length-d),[a,b]=trip.point(trip.length-d-1);
+    const h=Math.atan2(u-a,b-v);
+    assert.ok(Math.cos(h-pan-Math.atan2(x-u,v-z))>.976);
+    assert.ok(tilt>.29&&tilt<.39);
+  }
+});
