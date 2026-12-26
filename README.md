@@ -2,12 +2,22 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Start the ride](https://teozeng.dev/clifford-ride/) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+[Watch the 32-second tour](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4)
 
-The [east-facing courtyard](docs/garden-lane.md) and 24 villas fill a gap between 绿怡花园十七街 and 十九街. The plot is approximate. Across 学院路, the [school athletics deck](docs/school-garage.md) sits over the garage.
+[Start the ride](https://teozeng.dev/clifford-ride/) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+
+The [east-facing courtyard](docs/garden-lane.md) sits among 136 modelled villas in 绿怡花园. The plot is approximate. [The layout notes](docs/neighbourhood-review.md) explain how we checked the 25 rows against overhead imagery. Across 学院路, the [school athletics deck](docs/school-garage.md) sits over the garage.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
-For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/` and `tex/`. Keep the model credits and licences. Use a WebGL 2 browser.
+For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. Use a WebGL 2 browser.
+
+### Film
+
+[![The gate and tiled pillars at 绿怡花园18街2号](media/courtyard.jpg)](https://teozeng.dev/clifford-ride/tour.html)
+
+[The film](tour.html) combines in-game views with a moving close-up rendered from the gate model and an original instrumental score. It covers the main gate, hospital, Wonderland, school, 学院路, 绿怡花园18街2号, lake and D区. Playback uses the browser’s native video controls. The chapter list jumps to each stop. Images in the film come from the reconstruction.
+
+Run `node tests/tour-film.cjs` against the local server to test the video, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 
 ### Explore District D in 3D
 

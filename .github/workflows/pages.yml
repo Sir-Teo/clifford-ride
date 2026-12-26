@@ -19,11 +19,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Collect static game and viewer
+      - name: Collect game, film and maps
         run: |
           mkdir site
-          cp -R index.html dqu.html *.js lib data models tex site/
-          if test -d media; then cp -R media site/; fi
+          cp -R index.html dqu.html tour.html layout.html *.js lib data models tex site/
+          cp -R media site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

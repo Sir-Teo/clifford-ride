@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8281c'/%3E%3Ctext x='4' y='24' fill='white' font-size='24'%3E福%3C/text%3E%3C/svg%3E">
+<title>Clifford Ride / 祈福新村 · Film</title>
+<meta name="description" content="Watch a 32-second tour of the reconstructed Clifford Estates in Panyu, Guangzhou, then explore the courtyards, streets and lake in 3D.">
+<style>
+:root{color-scheme:dark;--paper:#f7f4e9;--soft:#abc0b9;--line:#344744;--gold:#f5bc87;
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+  color:var(--paper);background:#101c1b}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{background:radial-gradient(ellipse at 23% 5%,#1a302b,transparent 66%);min-height:100vh}
+main{max-width:1350px;margin:auto;padding:clamp(23px,5vh,66px) clamp(16px,4vw,64px)}
+header,.index,nav a,.download{display:flex;align-items:center}
+header,.index{justify-content:space-between}
+header{flex-wrap:wrap;gap:.55rem 1rem;margin-bottom:clamp(14px,3vh,34px)}
+h1{font:normal clamp(1.9rem,7.9vw,4.3rem)/1.16 Georgia,serif;letter-spacing:-.044em}
+h1 span{display:inline-block;font:normal .68em/1.3 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.05em}
+h1 i{font:normal .78em Georgia,serif;color:#79968d;margin:0 .25em}
+h2,.place{font-size:.69rem;letter-spacing:.17em;text-transform:uppercase;font-weight:600;color:var(--soft)}
+.place{margin-bottom:.4rem}
+a,button{color:inherit;font:inherit;cursor:pointer}
+a{text-decoration:none}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;flex:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a:hover,button:hover{color:var(--gold)}
+.download{gap:.55rem;font-size:.87rem;min-height:44px}
+.film{display:grid;gap:1.25rem;align-items:start}
+video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
+.index{padding:0 0 .7rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--soft);font-size:.78rem}
+.chapters{display:grid;gap:0 .9rem}
+button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .25em;
+  min-height:44px;display:flex;align-items:center;text-align:left;gap:.95rem;font-size:.94rem}
+button span{min-width:7ch;color:var(--soft);font:normal .79rem ui-monospace,monospace}
+button[aria-current],button[aria-current] span{color:var(--gold)}
+button[aria-current]::after{content:"";margin-left:auto;border-left:7px solid;border-block:5px solid transparent}
+nav{display:grid;gap:0 1.4rem;margin-top:clamp(22px,4vh,44px)}
+nav a{gap:1rem;min-height:64px;border-top:1px solid var(--line)}
+nav a:first-child{color:var(--gold)}
+nav a:first-child:hover{color:var(--paper)}
+nav a svg:last-child{margin-left:auto}
+.note{font-size:.82rem;color:var(--soft);margin-top:.4rem}
+@media(min-width:33rem) and (max-width:59.99rem){
+  .chapters{grid-template-columns:1fr 1fr}
+}
+@media(min-width:48rem){
+  nav{grid-template-columns:1.45fr 1fr 1fr}
+}
+@media(min-width:60rem){
+  .film{grid-template-columns:minmax(0,1fr) minmax(15rem,22%);gap:clamp(25px,3vw,46px)}
+  section{display:flex;flex-direction:column;align-self:stretch}
+  .chapters{flex:1;grid-template-rows:repeat(9,1fr)}
+  button{min-height:39px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="place">Panyu, Guangzhou</p>
+      <h1>Clifford Ride<i aria-hidden="true">/</i><span lang="zh-Hans">祈福新村</span></h1>
+    </div>
+    <a class="download" download href="./media/clifford-ride.mp4">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      Download MP4
+    </a>
+  </header>
+  <div class="film">
+    <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, a 32-second 3D tour of Clifford Estates"
+      poster="./media/courtyard.jpg" src="./media/clifford-ride.mp4">
+      <a href="./media/clifford-ride.mp4">Watch the film as an MP4</a>
+    </video>
+    <section aria-labelledby="chapters">
+      <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT32S">00:32</time></div>
+      <div class="chapters" lang="zh-Hans">
+        <button data-time="0"><span>0:00</span>祈福新村</button>
+        <button data-time="4"><span>0:04</span>祈福医院</button>
+        <button data-time="6.67"><span>0:06.67</span>祈福缤纷世界</button>
+        <button data-time="9.33"><span>0:09.33</span>祈福英语实验学校</button>
+        <button data-time="12"><span>0:12</span>学院路</button>
+        <button data-time="14.67"><span>0:14.67</span>绿怡花园18街2号</button>
+        <button data-time="24"><span>0:24</span>祈福湖</button>
+        <button data-time="26.67"><span>0:26.67</span>D区</button>
+        <button data-time="29.33"><span>0:29.33</span>缤纷世界夜景</button>
+      </div>
+    </section>
+  </div>
+  <nav aria-label="Explore the 3D reconstruction">
+    <a href="./#garden" aria-describedby="estimate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V7l10-5 10 5v14H2m6-1V10l4-2 4 2v10m-4-7v7"/></svg>
+      <span lang="zh-Hans">绿怡花园18街2号</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
+    <a href="./dqu.html"><span>Explore <span lang="zh-Hans">D区</span></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
+    <a href="./">Start the full ride
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+    </a>
+  </nav>
+  <p class="note" id="estimate">The courtyard dimensions and placement are estimates. <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
+</main>
+<script>
+const film = document.getElementById('film');
+const chapters = Array.from(document.querySelectorAll('[data-time]'));
+function highlight() {
+  const current = chapters.filter(button => Number(button.dataset.time) <= film.currentTime).pop();
+  for (const button of chapters) {
+    if (button === current) button.setAttribute('aria-current', 'time');
+    else button.removeAttribute('aria-current');
+  }
+}
+for (const button of chapters) {
+  button.addEventListener('click', () => {
+    film.currentTime = Number(button.dataset.time);
+    film.play().catch(() => film.focus());
+    film.scrollIntoView({block:'nearest'});
+    highlight();
+  });
+}
+film.addEventListener('timeupdate', highlight);
+film.addEventListener('seeked', highlight);
+highlight();
+</script>
+</body>
+</html>
