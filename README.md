@@ -22,6 +22,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
+[Ride between 倚云居 and 迎风阁](https://teozeng.dev/clifford-ride/#breeze). This 984-metre ride passes the garden pools, follows the curve around eight towers and returns to the oval Rainbow Court sign. [Compare the gardens](https://teozeng.dev/clifford-ride/layout.html#breeze) or [see the photographs and modelling notes](docs/breeze-evidence.md).
+
 [Ride along 倚湖路](https://teozeng.dev/clifford-ride/#yihu) past the seven low blocks opposite the towers. [Circle 天湖居](https://teozeng.dev/clifford-ride/#tianhu) and stop at the glazed north entrance. Both rides stay below 8 km/h. Compare [倚湖湾](https://teozeng.dev/clifford-ride/layout.html#yihu) and [天湖居](https://teozeng.dev/clifford-ride/layout.html#tianhu) with the earlier map or [check the photos and height estimates](docs/shore-evidence.md).
 
 [Ride through E区 and 翠湖居](https://teozeng.dev/clifford-ride/#equ) at up to 7.3 km/h. Follow the terraces across 学院路 and look into the shaded courts on 翠湖二十六路. The route covers 999 metres. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#equ) and [check the roof counts against the maps and floor plans](docs/equ-evidence.md).

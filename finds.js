@@ -224,6 +224,18 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.breeze&&z[0]==='祈福新村迎风阁'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['The Breeze','Look for the square stone sign with gold reeds. Eight towers curve around the water, with open frames above the paired balconies.'],
+        zh:['迎风阁','方形石牌上刻着金色芦苇。八栋楼环池而立，成对的阳台上方是通透的屋顶构架。']});
+      continue;
+    }
+    if(W.D.breeze&&z[0]==='祈福新邨倚云居'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['Rainbow Court','An oval sign faces the bend. Between the six towers, a short bridge crosses the narrowest part of the garden pool.'],
+        zh:['倚云居','椭圆形的石牌朝着路口。六栋楼之间，一座小桥横跨水池最窄的地方。']});
+      continue;
+    }
     if(W.D.shore&&z[0]==='祈福新邨天湖居'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:['Tianhu · Horizon','At the north entrance, look between the palms for the curved glass front. The twelve towers rise behind it.'],

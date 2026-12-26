@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/breeze-before.png --tiles 19 427165 227768 5 7 --indexed --without-breeze
+python tools/layout_overview.py media/breeze-after.png --tiles 19 427165 227768 5 7 --indexed
 python tools/layout_overview.py media/yihu-before.png --tiles 19 427183 227774 11 6 --indexed --without-shore
 python tools/layout_overview.py media/yihu-after.png --tiles 19 427183 227774 11 6 --indexed
 python tools/layout_overview.py media/tianhu-before.png --tiles 19 427199 227767 6 6 --indexed --without-shore
@@ -92,6 +94,30 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    if breeze := data.get('breeze'):
+        for outline in breeze['decks']:
+            draw.polygon(path(outline), '#e4d9bf')
+        for i, pool in enumerate(breeze['pools']):
+            draw.polygon(path(pool), '#77bdc7' if i == 3 else '#489cb9')
+        for a, b, half, *_ in breeze['tracks']:
+            draw.line(path([a, b]), '#bc8c73', max(1, round(2*half*ppm)))
+        for landing in breeze['landings']:
+            draw.polygon(path(landing), '#d0ac8f')
+        draw.polygon(path(breeze['bridge']), '#916954', '#675648')
+        for court in breeze['courts']:
+            draw.polygon(path(court), '#d8bfa9', '#ae6f57')
+        # The square landings carry smaller hipped roofs.
+        for square in breeze['pavilions']:
+            corners = path(square)
+            draw.polygon(corners, '#ddcfae')
+            centre = tuple(sum(axis)/4 for axis in zip(*corners))
+            roof = [(centre[0]+(x-centre[0])*7.72/9.2, centre[1]+(y-centre[1])*7.72/9.2)
+                    for x, y in corners]
+            draw.polygon(roof, '#796f63', '#534e44')
+            for corner in roof:
+                draw.line([corner, centre], '#c7b79f', max(1, scale))
+        for tablet in breeze['signs']:
+            draw.polygon(path(tablet), '#383a35', '#c99a51')
     for kind, a, b, c, d in data['sport']:
         if kind == 'track':
             r = min(c-a, d-b)/2
@@ -164,6 +190,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-breeze', action='store_true', help='Use the earlier 迎风阁 and 倚云居 gardens')
     parser.add_argument('--without-shore', action='store_true', help='Use the earlier 倚湖湾 and 天湖居 layouts')
     parser.add_argument('--without-equ', action='store_true', help='Use the earlier E区 layout')
     parser.add_argument('--without-aqu', action='store_true', help='Use the earlier A区 layout')
@@ -180,6 +207,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_breeze:
+        command.append('--without-breeze')
     if args.without_shore:
         command.append('--without-shore')
     if args.without_equ:

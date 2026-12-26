@@ -16,7 +16,7 @@ h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;l
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
 header .group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
 header button{padding:8px 2px;font-size:.8rem;line-height:1.45}
-header #detail,header #wide{grid-column:span 2}
+header #detail{grid-column:span 2}
 header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
 button[aria-pressed=true]{background:var(--jade);color:#fff}
@@ -26,6 +26,7 @@ body.wide figure{max-width:max(540px,calc((100svh - 145px)*1.333))}
 body.kornville figure{max-width:max(455px,calc((100svh - 145px)*.875))}
 body:is(.haiqing,.equ) figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 body.yihu figure{max-width:max(540px,calc((100svh - 145px)*11/6))}
+body.breeze figure{max-width:max(375px,calc((100svh - 145px)*5/7))}
 body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
 body.bqu figure{max-width:max(390px,calc((100svh - 145px)*5/8))}
@@ -38,6 +39,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 :is(.haiqing,.equ) .map{aspect-ratio:7/5}
 .yihu .map{aspect-ratio:11/6}
 .tianhu .map{aspect-ratio:1}
+.breeze .map{aspect-ratio:5/7}
 .aqu .map{aspect-ratio:8/9}
 .bqu .map{aspect-ratio:5/8}
 .cqu .map{aspect-ratio:2/7}
@@ -61,6 +63,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark,
 .yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon,
 .yihu .district,.yihu .pin:not(.bay),body:not(.yihu) .bay,
+.breeze .district,.breeze .pin:not(.rainbow),body:not(.breeze) .rainbow,
 .tianhu .district,.tianhu .pin:not(.horizon),body:not(.tianhu) .horizon,
 .equ .district,.equ .pin:not(.cuihu),body:not(.equ) .cuihu,
 .aqu .district,.aqu .pin:not(.fuxiang),body:not(.aqu) .fuxiang,
@@ -72,7 +75,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .scale{width:11.84%;text-align:center;border:solid currentColor;border-width:0 1px 2px;font:11px/1.2 system-ui;white-space:nowrap}
 .yihu .scale{width:12.92%}
 .aqu .scale{width:8.88%}
-.bqu .scale{width:14.21%}
+.bqu .scale,.breeze .scale{width:14.21%}
 .cqu .scale{width:17.76%}
 .wide .scale{width:11.1%}
 .hujing .scale,.kornville .scale,:is(.haiqing,.equ) .scale{width:10.15%}
@@ -103,8 +106,8 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu) .badge{top:5px;padding:3px 7px;font-size:11px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu) #right{right:5px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze) #right{right:5px}
 }
 </style>
 <main>
@@ -125,6 +128,7 @@ a{color:inherit}
 <button id="cuihu" aria-pressed="false">Cuihu<span lang="zh-Hans">E区</span></button>
 <button id="yihu" aria-pressed="false">Yihu<span lang="zh-Hans">倚湖湾</span></button>
 <button id="tianhu" aria-pressed="false">Tianhu<span lang="zh-Hans">天湖居</span></button>
+<button id="breeze" aria-pressed="false" aria-label="Breeze · 迎风阁 and 倚云居">Breeze<span lang="zh-Hans">迎风阁</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -172,6 +176,9 @@ a{color:inherit}
 <span class="pin horizon" style="left:45.33%;top:23.41%">1</span>
 <span class="pin horizon" style="left:24.49%;top:40.31%">2</span>
 <span class="pin horizon" style="left:48.41%;top:59.11%">3</span>
+<span class="pin rainbow" style="left:56.35%;top:38.42%">1</span>
+<span class="pin rainbow" style="left:43.85%;top:51.89%">2</span>
+<span class="pin rainbow" style="left:44.99%;top:70.66%">3</span>
 <span id="left" class="badge">Before · 原版</span><span id="right" class="badge">After · 新版</span>
 <div class="pointer"><svg width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0c5549" stroke="white" stroke-width="2"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="white" stroke-width="2" fill="none"/></svg></div>
 <input id="drag" aria-label="Portion showing the earlier plan" type="range" min="0" max="100" value="34">
@@ -259,6 +266,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">中庭水池</span><p>A planted peninsula divides the southern edge of the new pool. The pale rim marks the stone walk around the water.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#tianhu">Ride through 天湖居</a></p>
 </div>
+<div class="rainbow">
+<article><b>1</b><div><span lang="zh-Hans">迎风阁 · The Breeze</span><p>Eight towers surround the pool. A tree stands on the new round terrace on the west bank. A square pavilion faces it from the east.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">两苑入口</span><p>Two entrance signs mark the junction on the bicycle loop. Both plans keep the same 14 tower footprints. The sign and garden positions are estimates.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">倚云居 · Rainbow Court</span><p>Two narrow pools sit between the road and the six towers to the west. A short bridge crosses between them.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#breeze">Ride both gardens in one loop</a></p>
+</div>
 <footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
@@ -271,6 +284,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  breeze:['./media/breeze-before.png','./media/breeze-after.png'],
   tianhu:['./media/tianhu-before.png','./media/tianhu-after.png'],
   cuihu:['./media/equ-before.png','./media/equ-after.png'],
   fuxiang:['./media/aqu-before.png','./media/aqu-after.png'],
@@ -293,12 +307,13 @@ function split(value){
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
 const comparison=()=>document.body.classList.contains('hupan')?49:
+  document.body.classList.contains('breeze')?24:
   document.body.classList.contains('yueming')?55:
   document.body.classList.contains('haiqing')?39:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -309,6 +324,7 @@ function mode(view){
   document.body.classList.toggle('haiqing',haiqing);
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
+  document.body.classList.toggle('breeze',view==='breeze');
   document.body.classList.toggle('tianhu',view==='tianhu');
   document.body.classList.toggle('equ',view==='cuihu');
   document.body.classList.toggle('aqu',view==='fuxiang');

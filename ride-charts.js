@@ -49,6 +49,12 @@ export function paintMap(canvas,world,trip,footprints=mapFootprints(world)){
     ctx.fillStyle='#89c7d3';
     ctx.fill('evenodd');
   }
+  for(const ring of world.D.breeze?.pools??[]){
+    ctx.beginPath();
+    line(ring);
+    ctx.fillStyle='#89c7d3';
+    ctx.fill();
+  }
   ctx.beginPath();
   for(const ring of footprints){
     if(Math.abs(ring[0][0]-cx)>w/2/k+250 || Math.abs(ring[0][1]-cz)>h/2/k+250)continue;

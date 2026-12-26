@@ -65,6 +65,9 @@ const path=require('node:path');
         throw new Error('海晴居 blocks or entrance missing');
       if(W.tops.filter(t=>t.yihu).length!==7||W.tops.filter(t=>t.atrium).length!==1||
         W.tops.filter(t=>t.lakeClub).length!==1)throw new Error('Lakeside buildings missing');
+      const breeze=W.tops.filter(t=>t.breeze);
+      if(breeze.length!==14||breeze.filter(t=>t.floors===18).length!==3||
+        !breeze.every(t=>t.lobby))throw new Error('Western tower elevations or lobbies missing');
       const equ=W.tops.filter(t=>t.equ);
       if(equ.length!==68||equ.filter(t=>t.equ.k==='T').length!==20)throw new Error('E区 and 翠湖居 roofs missing');
       const aqu=W.tops.filter(t=>t.aqu);
@@ -173,6 +176,14 @@ const path=require('node:path');
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
         ['shanBridge',[-1246.8,24.85,165],[-1247,27,141],false],
+        ['breezeLane',[-1066,37,440],[-1075,42,427],false],
+        ['breezeFrame',[-999,140,346],[-1008,116,262],false],
+        ['breezeCourt',[-1045,114,406],[-1041,28,322],false],
+        ['breezeSign',[-1107.5,W.ground(-1107.5,431)+1.7,431],[-1101.75,W.ground(-1101.75,426)+1,426.56],false],
+        ['breezeRainbow',[-1112,W.ground(-1112,437)+1.7,437],[-1119,W.ground(-1119,436)+1,436],false],
+        ['breezePool',[-1060,87,552],[-1123,31,511],false],
+        ['breezeBridge',[-1105,35,516],[-1120,32,520],false],
+        ['breezeNorth',[-1022,75,203],[-1034,74,253],false],
         ['shoreHouses',[181,19,919.3],[176,21.5,927],false],
         ['shoreLane',[502,20,920],[486,21.8,925],false],
         ['shoreEntrance',[1309,33,200],[1307,35,214],false],

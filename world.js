@@ -22,10 +22,12 @@ import {huoliModel} from './huoli-layout.js';
 import {campusLayout} from './campus-layout.js';
 import {campusModel,isWonderland,shoppingCentre,buildingProfile,hasEntrance,facadeRow,facadeBands,wallSeed,roofSupport} from './architecture.js';
 import {lobbyIndex} from './tower-entry.js';
+import {breezeProfile,breezeEnd} from './breeze-fronts.js';
 import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
 import {wonderlandOpening} from './wonderland-front.js';
 import {isSuites} from './wonderland-plaza.js';
+import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
@@ -51,6 +53,7 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=aquModel(D,grid);
   D=equModel(D,grid);
   D=shoreModel(D,terr,box,grid);
+  D=breezeModel(D,terr,box);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -647,6 +650,7 @@ export function makeBuildings(){
       // what owners have changed on their own house: paint, tiles below, awnings, glazed balconies, things on the roof
       rr=rng(bi*13+5),own=!district&&st===0&&(sty==='old'||sty==='mid'||sty==='villa'||es)?{paint:rr()<.2&&['#f3e3c0','#efd6c6','#dfe3e0','#f0dfae','#d9dfe4','#e9d2b4'][rr()*6|0],clad:rr()<.3&&['#c9a583','#b9b0a2','#d8bb98','#a9a39a','#c98f73','#ddd0b8'][rr()*6|0],awn:rr()<.3&&['#3f6fa0','#3d7a5c','#e6e8e6','#a8463c','#7fa7b8'][rr()*5|0],box:rr()<.32?.55:.06,roof:rr(),ped:sty==='mid'&&rr()<.3,bay:sty==='mid'&&rr()<.28}:null,
       tr=r(),tint=lin(own&&own.paint||t[tr*t.length|0]).map(v=>lk?v*1.17:v);
+    const breeze=D.breeze&&st===2?breezeProfile(bi,D.buildings[bi],lk?.[7]):null;
     const lake=lakesideProfile(D.buildings[bi],lk?.[7]),solarium=lake==='tianhu';
     const hotel=isCliffordHotel(D.buildings[bi]),suites=isSuites(D.buildings[bi]);
     const door=st===0&&!district&&matchDoor(p),entrance=hasEntrance(kd);
@@ -665,7 +669,7 @@ export function makeBuildings(){
     const regular=solarium?F-2:F;
     const fh=height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
-    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
@@ -674,8 +678,9 @@ export function makeBuildings(){
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(L<2){W(Q,hi,top+par,0,L/3,0,(top-hi)/3,tint);continue}
-      const nb=elevation?.cells.length??Math.max(1,Math.round(L/3.4)),start=sty==='hi'?(L>13?0:L>6?3:i%2?2:1):st===0?(r()*2|0)*2:r()*4|0,v0=st===0?0:(r()*4|0);
-      const u0=lake==='yihu'&&L>3&&L<=6?(L>5.5?0:2):door&&entrance?(i===door.edge?door.u0:nb<=3?2:start):start;
+      const end=breeze?.[i];
+      const nb=end?.nb??elevation?.cells.length??Math.max(1,Math.round(L/3.4)),start=sty==='hi'?(L>13?0:L>6?3:i%2?2:1):st===0?(r()*2|0)*2:r()*4|0,v0=st===0?0:(r()*4|0);
+      const u0=end?end.u0:lake==='yihu'&&L>3&&L<=6?(L>5.5?0:2):door&&entrance?(i===door.edge?door.u0:nb<=3?2:start):start;
       // shops stand at pavement level, whatever the slope
       // a long front on a hill steps down it in sections; tall bases without shops get windows
       const N=Math.ceil(L/10.5),at=t=>[a[0]+dx*t,a[1]+dz*t],sb=nb/N;
@@ -706,7 +711,7 @@ export function makeBuildings(){
       const streetArch=st===0 && sty==='old' && lk[7].endsWith('E区') && facesSchoolRoad(a,b,schoolRoad);
       const bays=stacks&&sty==='hi'?stacks.bays(i,nb,u0,Math.max(1,k)):null;
       // real sills, grilles and doorsteps over the painted ones
-      const fk=kd;if((st<3||st===6)&&F>k&&Math.hypot(cx,cz)<1700&&!indoors((a[0]+b[0])/2+n[0]*.8,(a[1]+b[1])/2+n[2]*.8)){const w=L/nb,ex=dx/L,ez=dz/L,an=Math.atan2(-ez,ex),put=(t,al,y,W,H,o,c)=>fits.push([t,a[0]+ex*al+n[0]*o,y,a[1]+ez*al+n[2]*o,an,W,H,c]);
+      const fk=kd;if(!end&&(st<3||st===6)&&F>k&&Math.hypot(cx,cz)<1700&&!indoors((a[0]+b[0])/2+n[0]*.8,(a[1]+b[1])/2+n[2]*.8)){const w=L/nb,ex=dx/L,ez=dz/L,an=Math.atan2(-ez,ex),put=(t,al,y,W,H,o,c)=>fits.push([t,a[0]+ex*al+n[0]*o,y,a[1]+ez*al+n[2]*o,an,W,H,c]);
         for(let q=0;q<nb;q++)for(let f=k;f<F&&f*fh<17;f++){const cell=elevation?elevation.cols[q]+4*(1+f%3):(u0+q)%4+4*(facadeRow(f,entrance,v0)%4),o1=f?out[q]:0,yt=hi+(f+1)*fh,X=(q+.5)*w,Z0=a[0]+ex*X+n[0]*.5,Z1=a[1]+ez*X+n[2]*.5;if((bays&&f>=bays[q])||(nb>2&&indoors(Z0,Z1)))continue;
           if(elevation){
             const type=elevation.cells[q];
@@ -727,8 +732,9 @@ export function makeBuildings(){
       const lowF=sty==='hi'&&lk[8]&&F>12?4:own&&own.clad&&F>1&&!k?1:0;
       const panel=(first,end,color)=>facadeBands(first,end,entrance,v0,(f,g,v,V)=>
         W(B,hi+f*fh,hi+g*fh,u0/4,(u0+nb)/4,v/4,V/4,color));
-      if(lowF)panel(k,lowF,lin(own?own.clad:lk[8]).map(v=>v*1.1));
-      if(elevation){
+      if(lowF&&!end)panel(k,lowF,lin(own?own.clad:lk[8]).map(v=>v*1.1));
+      if(end)breezeEnd({buf,lin,mats,cv,tex},end,{p,hi,k,bays});
+      else if(elevation){
         const detail={a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rng};
         walkupPanels(elevation,detail,B,i);
         if(district)qingluTrim(elevation,detail);
@@ -737,7 +743,7 @@ export function makeBuildings(){
       else panel(lowF||k,regular,tint);
       if(solarium)W(buf('solarium',cx,cz),top-2*fh,top,0,nb,0,1,[1,1,1]);
       // stacks of bay windows up the whole tower
-      if(elevation?.cells.includes('bay')||(sty==='hi'&&L>3)||(own&&own.bay&&L>6)){const w=L/nb,Y=buf('bay',cx,cz),dp=.85;for(let q=0;q<nb;q++){if(elevation?elevation.cells[q]!=='bay':bays?bays[q]>=regular:own?(u0+q)%4!==0:(u0+q)%4!==2&&(u0+q)%4!==(L>13||L<=6?-1:3))continue;const P=(s,o)=>[a[0]+dx/L*(q*w+s)+n[0]*o,a[1]+dz/L*(q*w+s)+n[2]*o],e=w*.08,c=w*.3,R=[P(e,0),P(c,dp),P(w-c,dp),P(w-e,0)],O=[P(e-.08,0),P(c-.05,dp+.13),P(w-c+.05,dp+.13),P(w-e+.08,0)],first=bays?bays[q]:k,b0=hi+first*fh+(first?0:.02),bayTop=hi+regular*fh,baySeed=wallSeed(bi,i,q);
+      if(!end&&(elevation?.cells.includes('bay')||(sty==='hi'&&L>3)||(own&&own.bay&&L>6))){const w=L/nb,Y=buf('bay',cx,cz),dp=.85;for(let q=0;q<nb;q++){if(elevation?elevation.cells[q]!=='bay':bays?bays[q]>=regular:own?(u0+q)%4!==0:(u0+q)%4!==2&&(u0+q)%4!==(L>13||L<=6?-1:3))continue;const P=(s,o)=>[a[0]+dx/L*(q*w+s)+n[0]*o,a[1]+dz/L*(q*w+s)+n[2]*o],e=w*.08,c=w*.3,R=[P(e,0),P(c,dp),P(w-c,dp),P(w-e,0)],O=[P(e-.08,0),P(c-.05,dp+.13),P(w-c+.05,dp+.13),P(w-e+.08,0)],first=bays?bays[q]:k,b0=hi+first*fh+(first?0:.02),bayTop=hi+regular*fh,baySeed=wallSeed(bi,i,q);
         for(let i=0;i<3;i++){const A=R[i],C=R[i+1],l=Math.hypot(C[0]-A[0],C[1]-A[1]),N=[-(C[1]-A[1])/l,0,(C[0]-A[0])/l];Y.quad([A[0],b0,A[1]],[C[0],b0,C[1]],[C[0],bayTop,C[1]],[A[0],bayTop,A[1]],N,[[i/4,(v0+first)/4],[(i+1)/4,(v0+first)/4],[(i+1)/4,(v0+regular)/4],[i/4,(v0+regular)/4]],tint,baySeed)}
         const S=[[0,0],[1,0],[1,.1],[0,.1]];for(let f=first;f<=regular;f++){const y=hi+f*fh-.06;for(let i=0;i<3;i++){const A=O[i],C=O[i+1],l=Math.hypot(C[0]-A[0],C[1]-A[1]),N=[-(C[1]-A[1])/l,0,(C[0]-A[0])/l];Q.quad([A[0],y,A[1]],[C[0],y,C[1]],[C[0],y+.2,C[1]],[A[0],y+.2,A[1]],N,S,trim)}Q.quad([O[0][0],y,O[0][1]],[O[3][0],y,O[3][1]],[O[2][0],y,O[2][1]],[O[1][0],y,O[1][1]],[0,-1,0],S,[.62,.61,.58]);if(f===regular||f<3)Q.quad([O[0][0],y+.2,O[0][1]],[O[1][0],y+.2,O[1][1]],[O[2][0],y+.2,O[2][1]],[O[3][0],y+.2,O[3][1]],[0,1,0],S,trim)}}}
       if(par&&st!==9)W(Q,top,top+par,0,L/3,0,par/3,trim);
@@ -801,7 +807,7 @@ export function makeBuildings(){
       }
       if(district)continue;
       // balconies
-      if((st<3||st===6)&&L>5.5&&F>1){const w=L/nb,dep=st===2?1.5:1.2,every=st===0?3:2;for(let q=0;q<nb;q++){if((own&&own.bay&&(u0+q)%4===0)||out[q])continue;if(elevation?elevation.cells[q]!=='balcony':sty==='hi'?(q+u0)%4!==0:sty?(q+u0)%2||r()<(sty==='mid'?.2:.1):(q+u0)%every!==1%every||r()<(st===6?.55:.12))continue;const s0=(q*w+.18)/L,s1=((q+1)*w-.18)/L;
+      if((st<3||st===6)&&L>5.5&&F>1){const w=L/nb,dep=st===2?1.5:1.2,every=st===0?3:2;for(let q=0;q<nb;q++){if((own&&own.bay&&(u0+q)%4===0)||out[q])continue;if(end?q!==1&&q!==2:elevation?elevation.cells[q]!=='balcony':sty==='hi'?(q+u0)%4!==0:sty?(q+u0)%2||r()<(sty==='mid'?.2:.1):(q+u0)%every!==1%every||r()<(st===6?.55:.12))continue;const s0=(q*w+.18)/L,s1=((q+1)*w-.18)/L;
         const x0=a[0]+dx*s0,z0=a[1]+dz*s0,x1=a[0]+dx*s1,z1=a[1]+dz*s1,X0=x0+n[0]*dep,Z0=z0+n[2]*dep,X1=x1+n[0]*dep,Z1=z1+n[2]*dep,sx=dx/L,sz=dz/L,uv=[[0,0],[1,0],[1,.4],[0,.4]];
         // Shared terrace walls and re-entrant corners cannot support a balcony
         // projecting into the next house. Test both the slab and its outer lip.
@@ -843,7 +849,7 @@ export function makeBuildings(){
       for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],l=Math.hypot(b[0]-a[0],b[2]-a[2]),nx=(b[2]-a[2])/l,nz=-(b[0]-a[0])/l;Q.quad([a[0],a[1]-.2,a[2]],[b[0],b[1]-.2,b[2]],[b[0],b[1]+.03,b[2]],[a[0],a[1]+.03,a[2]],[nx,0,nz],[[0,0],[1,0],[1,.1],[0,.1]],trim)}
       const k=Q.nv;for(const w of c)Q.v(w[0],w[1]-.18,w[2],0,-1,0,0,0,.7,.67,.6);Q.tri(k,k+1,k+2,k,k+2,k+3)
     }else if(!mall){const v=p.map(q=>new T.Vector2(q[0],q[1])),k=Q.nv,rc=lin(st===4?'#7f97a3':st===7&&rf===1?'#9a5a45':rf===3?'#efe3c6':rf===2?['#8f8d86','#7d7b75','#a39f95'][r()*3|0]:'#a7a297');for(const q of p)Q.v(q[0],top+.05,q[1],0,1,0,q[0]/4,q[1]/4,...rc);for(const f of T.ShapeUtils.triangulateShape(v,[]))Q.tri(k+f[0],k+f[1],k+f[2]);
-      if(A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
+      if(!breeze&&A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
         // Stepped equipment screen on the five 名望天下 towers. The 179 m
         // project figure is a design cue, not an individual surveyed height.
         if(crown){
