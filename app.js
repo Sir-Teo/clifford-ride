@@ -1,5 +1,7 @@
+import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
 import {makePost} from './post.js';
@@ -105,7 +107,7 @@ const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#fff0d6',si:5.2,ha:1.1,
 let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 function setTime(i){time=i;const t=TIMES[i],a=t.az*Math.PI/180,e=t.el*Math.PI/180;sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));SU.sd.value.copy(sdir);SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);SU.star.value=i===2?1:0;SU.cov.value=t.cov;SU.pk.value=PHOTO[i]?t.pk:0;SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];W.roomLight.value=t.rl;sun.color.set(t.sun);sun.intensity=t.si;S.fog.color.set(t.fog);hemi.intensity=t.he;hemi.color.set(t.hor).lerp(col.set('#fff3dc'),i===2?0:.5);PO.out.ex.value=t.exp;PO.out.glow.value.set(t.sun).multiplyScalar(i===2?.05:t.ha);PO.out.hz.value=i===1?.0035:.0016;PO.out.aoK.value=i===2?.7:.95;S.environmentIntensity=t.env;
-  for(const[m,k]of W.night)m.emissiveIntensity=k*t.n;lamps.h.emissiveIntensity=t.n*5;carLight.value=t.n*1.6;for(const p of plights){p.visible=i===2;p.intensity=60}spot.visible=i===2;spot.intensity=i===2?60:0;
+  for(const[m,k]of W.night)m.emissiveIntensity=k*t.n;lamps.h.emissiveIntensity=t.n*5;streetLights.setLevel(t.n);carLight.value=t.n*1.6;for(const p of plights){p.visible=i===2;p.intensity=0}spot.visible=i===2;spot.intensity=i===2?60:0;
   env?.dispose();env=PM.fromScene(envS,0,.1,100);S.environment=env.texture;$('bTime').textContent=L('time')[i];sun.shadow.needsUpdate=true}
 // ---------- world
 await step(62);W.makeMaterials();await step(68);S.add(W.makeTerrain());
@@ -133,7 +135,8 @@ performance.mark('I-list');
 const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};
 for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z))items.push({x,z,k:5,s:a});
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s+(k===3?0:0);mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
+const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
+performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(),layers=[];performance.mark('L-trees');
@@ -169,7 +172,9 @@ layer(by[5],[[CARS.scoot[0],CARS.scootM]],0,14*q,1,80);layer(by[5],[[CARS.scoot[
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
 {const FT=fittingModels(),K=[FT.win,FT.bare,FT.pots,FT.ac],L=[[],[],[],[]];for(const f of W.fits)L[f[0]].push(f);W.fits.length=0;L.forEach((a,t)=>{if(!a.length)return;const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));a.forEach((f,i)=>{mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);o.c.set(f[7],i*3)});layer(o,[K[t]],0,(t===0?70:t===3?80:60)*q,1,[3500,900,900,1800][t])})}
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
-function bucket(x,z,mode,force){if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mode==='air'?120:mode==='low'?40:14))return;bx=x;bz=z;const chg=bm!==mode;bm=mode;const air=mode==='air',hov=mode==='low';
+function bucket(x,z,mode,force){
+  if(time===2)streetLights.update(x,z,mode==='air');
+  if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mode==='air'?120:mode==='low'?40:14))return;bx=x;bz=z;const chg=bm!==mode;bm=mode;const air=mode==='air',hov=mode==='low';
   distantCanopy(x,z,mode,MI);
   distantPalms(x,z,mode,MI);
   for(const l of layers){
@@ -185,8 +190,7 @@ function bucket(x,z,mode,force){if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mod
     }
     if(air&&!chg&&tree)continue;n0*=n0;n1*=n1;let c=0;const A=l.o.a,mt=l.ms[0].instanceMatrix.array,ct=l.ms[0].instanceColor.array;for(let i=0;i<A.length&&c<l.max;i++){const dx=A[i].x-x,dz=A[i].z-z,d=dx*dx+dz*dz;if(d>=n0&&d<n1){const s=i*16,t=c*16;for(let k=0;k<16;k++)mt[t+k]=l.o.m[s+k];ct[c*3]=l.o.c[i*3];ct[c*3+1]=l.o.c[i*3+1];ct[c*3+2]=l.o.c[i*3+2];c++}}
     for(const m of l.ms){m.count=c;m.visible=c>0;m.castShadow=!!l.cast}const im=l.ms[0].instanceMatrix,ic=l.ms[0].instanceColor;im.clearUpdateRanges();ic.clearUpdateRanges();im.addUpdateRange(0,c*16);ic.addUpdateRange(0,c*3);im.needsUpdate=ic.needsUpdate=true}
-  if(time===2&&!air)setLights(x,z)}
-function setLights(x,z){const a=by[3].a.filter(l=>Math.abs(l.x-x)<70&&Math.abs(l.z-z)<70).sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z));plights.forEach((p,i)=>{const l=a[i];if(l)p.position.set(l.x-1.5*Math.cos(l.s),ground(l.x,l.z)+6.2,l.z+1.5*Math.sin(l.s));else p.position.y=-99})}
+}
 // traffic
 const NV=touch?14:26,veh=[];
 const vcar=CARS.cars.map(([body],k)=>{
@@ -244,10 +248,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const life=makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
-const signs=new T.Group();S.add(signs);const sgT=new Map(),sgAt=[],pole=new T.CylinderGeometry(.035,.035,2.7,8),bd=new T.BoxGeometry(1.75,.46,.04),pm=new T.MeshStandardMaterial({color:0x9aa1a3,metalness:.6,roughness:.4});
-{const seen=[];for(const r of W.roads)if(r.n&&r.c>2&&r.c<8&&r.len>30)for(const e of[0,1]){let p,X,Z,ok=false;for(const d of[7,10,14,19])for(const s of[1,-1]){if(ok||d>r.len-7)continue;p=W.at(r,e?r.len-d:d);const o=(r.w/2+1)*s;X=p[0]-p[3]*o;Z=p[1]+p[2]*o;ok=!roadH.get(X,Z).some(([a,c,q])=>q.c<8&&seg(X,Z,a,c)[0]<q.w/2+.5)}if(!ok)continue;if(seen.some(s=>s[2]===r.n&&Math.hypot(s[0]-X,s[1]-Z)<70))continue;seen.push([X,Z,r.n]);sgAt.push({x:X,z:Z,n:r.n,a:Math.atan2(p[2],p[3])})}}
-function signMat(n){if(!sgT.has(n)){const c=document.createElement('canvas');c.width=512;c.height=134;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,512,134);g.fillStyle='#14559f';g.fillRect(7,7,498,120);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${Math.min(74,460/n.length)}px "Noto Sans SC","PingFang SC",sans-serif`;g.fillText(n,256,70);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;sgT.set(n,new T.MeshStandardMaterial({map:t,roughness:.45}))}return sgT.get(n)}
-let sx=1e9,sz=1e9;function doSigns(x,z){if(Math.hypot(x-sx,z-sz)<20)return;sx=x;sz=z;signs.clear();for(const s of sgAt)if(Math.hypot(s.x-x,s.z-z)<130){const g=new T.Group(),p=new T.Mesh(pole,pm),b=new T.Mesh(bd,signMat(s.n));p.position.y=1.35;b.position.y=2.75;b.castShadow=p.castShadow=true;g.add(p,b);g.position.set(s.x,ground(s.x,s.z),s.z);g.rotation.y=s.a;signs.add(g)}}
+const doSigns=streetSigns(S,W.roads,roadH);
 await step(96);
 // ---------- bike
 const tour=lakeTour(W.roads,$,()=>lang);

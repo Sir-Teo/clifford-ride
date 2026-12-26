@@ -74,7 +74,10 @@ export function litterModels(){
   const l=new T.BufferGeometry(),q=[[-.035,0,0],[-.012,.004,.014],[.014,.006,.013],[.038,.012,0],[.014,.006,-.013],[-.012,.004,-.014]];l.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));l.setAttribute('normal',new T.Float32BufferAttribute(q.flatMap(()=>[0,1,0]),3));l.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);
   return{grass:g,gm,leaf:l,lm:new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.8})}}
 export function lampModel(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4}),h=new T.MeshStandardMaterial({color:0xf4efe2,emissive:0xffd08a,emissiveIntensity:0,roughness:.4});
-  return{m,h,g:merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(-.7,6.45,0,0,0,1.4),'#4b5652']]),k:merge([[box(.62,.09,.24),M(-1.5,6.53,0,0,0,-.12)]])}}
+  return{m,h,g:merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
+    [box(.73,.105,.32),M(1.5,6.56,0,0,0,.12),'#424b51'],
+    [box(.49,.04,.24),M(1.5,6.63,0,0,0,.12),'#636e72']]),
+    k:merge([[box(.60,.034,.24),M(1.508,6.49,0,0,0,.12)]])}}
 // Distant parked cars: a body, tapered glass cabin and four wheel faces.
 // White vertices pick up the original instance paint, including the roof.
 export function parkedCarSilhouette(){
