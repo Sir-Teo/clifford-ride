@@ -111,7 +111,7 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
+import {COURT,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -371,6 +371,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+gardenCanopy(items);
 items.push(...gardenSpaces,...gardenTrees);
 if(schoolRoad)items.push(...xueyuanCars());
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
@@ -404,7 +405,7 @@ clearBridgeApproaches(W.tops,items,W.ground);
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
 wetRoads(W.mats,weather.wet,weather.clock,impact);
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
+performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(),layers=[];performance.mark('L-trees');
@@ -435,7 +436,7 @@ performance.mark('L-cells');const q=touch?.7:1,HI=75*q,MI=300*q;
 const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i++)L[of(o.a[i],i)].push(i);return L.map(ix=>{const p=mk(ix.map(i=>o.a[i]));ix.forEach((i,j)=>{p.m.set(o.m.subarray(i*16,i*16+16),j*16);p.c.set(o.c.subarray(i*3,i*3+3),j*3)});return p})};
 // each neighbourhood was planted with one kind of tree, with a few strangers
 const canopyTiles=[];
-{const mixT=(t,i)=>{const h=Math.abs(Math.sin(Math.floor(t.x/130+t.z*.0011)*12.9898+Math.floor(t.z/170)*78.233)*43758.5453)%1,s=Math.abs(Math.sin(i*91.7+3)*9973)%1,g=s<.13?(s*77)%1:h;return g<.5?0:g<.8?1:g<.86?2:3};
+{const mixT=(t,i)=>{if(t.crown!==undefined)return t.crown;const h=Math.abs(Math.sin(Math.floor(t.x/130+t.z*.0011)*12.9898+Math.floor(t.z/170)*78.233)*43758.5453)%1,s=Math.abs(Math.sin(i*91.7+3)*9973)%1,g=s<.13?(s*77)%1:h;return g<.5?0:g<.8?1:g<.86?2:3};
  split(by[0],mixT,4).forEach((o,k)=>{if(!o.n)return;const m=k?TM.more[k-1]:TM.tree;layer(o,m.hi,0,HI,1,1000);layer(o,m.mid,HI,MI,1,5000);canopyTiles.push(distantTrees(S,o,TM.low[k]))});const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');

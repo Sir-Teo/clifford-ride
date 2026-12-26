@@ -113,9 +113,21 @@ for(const {x,z,edge,front,seed,partition} of rowGardens){
     if(Math.abs(z-edge)>12)gardenTrees.push({x:x+s*3.78,z:edge-front*(4.12+.8*t),k:2,s:1.32+t*.23});
   }
 }
+// Between the villas and the track, the two rows of crowns overlap in
+// the balcony photo. Retain the mapped positions on the public pavement
+// and the break to the south at the garage. Heights are estimated.
+const pavementTrees=new Map([[-562.5,1.08],[-555.4,1.21],[-547.3,1.29],[-541.6,1.37],[-535.2,1.48]]);
+export function gardenCanopy(items){
+  for(const t of items){
+    if(t.k!==0||t.x!==232.3||!pavementTrees.has(t.z))continue;
+    t.s=pavementTrees.get(t.z);
+    t.crown=1;
+  }
+}
 // Tree belts break at the junction and at the two different garage openings.
 for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459])
-  gardenTrees.push({x:226.34,z,k:0,s:z===-529?.65:1.21});
+  gardenTrees.push({x:226.34,z,k:0,s:z===-529?.8:1.21,
+    crown:z===-529?1:z>=-561&&z<=-543?0:undefined});
 gardenTrees.push({x:212.28,z:-528.55,k:0,s:.91},
   {x:205.9,z:-529.83,k:0,s:1.15},
   {x:216.32,z:-510.51,k:0,s:.84});
@@ -148,6 +160,24 @@ for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
   [3.13,-2.11,4.44,1.29],[3.65,-2.78,4.74,1.23],[3.07,-1.39,2.94,1.51]]){
   const [x,z]=courtPoint(u,v);
   gardenTrees.push({x,z,k:2,lift,s,c:[1.29,1.43,.87]});
+}
+// Small, overlapping clusters on the potted standards and the hedge
+// behind them. Retain the uneven top and expose the terracotta bases.
+// Use their own azimuths to leave the random sequence on other streets intact.
+const hedge=[
+  [-3.2,-1.32,1.51,.93],[-3.39,-1.16,1.93,1.01],[-3.29,-1.56,2.27,.87],
+  [-3.75,-1.38,1.79,1.09],[-4.04,-1.4,2.13,.99],[-3.76,-1.22,2.46,.87],
+  [-3.76,-1.58,2.67,.66],[-4.01,-1.97,2.61,.87],[-3.35,-2.14,2.39,.95],
+  [-3.06,-2.31,1.79,1.12],[-3.72,-2.47,2.24,1.02],[-3.43,-2.58,2.79,.86],
+  [-3.14,-2.95,2.38,1.06],[-3.68,-3.07,2.83,.93],[-4.07,-3.11,2.52,.83],
+  [-3.51,-3.43,2.15,1.26],[-3.17,-3.71,1.76,1.19],[-3.57,-4.33,2.51,1.1],
+  [3.36,-3.45,1.13,1.15],[3.12,-4.22,1.32,1.15],[3.39,-4.6,1.56,1.08],
+  [3.28,-4.73,1.23,1.45],[3.24,-5.27,1.71,1.29],[3.47,-5.59,2,1.15]
+];
+for(const [i,[u,v,lift,s]] of hedge.entries()){
+  const [x,z]=courtPoint(u,v),light=.95+.18*Math.sin(i*1.5);
+  const c=u<0?[1.68*light,1.32*light,.69]:[2.29*light,2.33*light,.61];
+  gardenTrees.push({x,z,k:2,lift,s,c,azimuth:i*2.4});
 }
 // Plant the returns at both ends of the low wall, leaving the
 // service lane and the rear of the car clear.
@@ -272,11 +302,19 @@ export function gardenLane(env){
     else for(const g of v.quarters??[v])gardenRowFrontage(env,g,base);
   }
   const q=buf('gardenTile',x,z);
-  for(let i=0;i<10;i++)for(let j=0;j<10;j++){
-    const local=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([a,b])=>[(a-5)*width/10,-depth*b/10]);
-    q.quad(...local.map(([u,v])=>{
-      const [a,b]=courtPoint(u,v);return [a,ground(a,b)+.061,b];
-    }),[0,1,0],local.map(([u,v])=>[u/courtRepeat,v/courtRepeat]),[1,.99,.96]);
+  // Skylight falls off beneath the overhanging branches and at the feet
+  // of the two piers. Follow the grade and share samples across each row.
+  const nx=48,nz=42;
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
+    const u=(i/nx-.5)*width,v=-depth*j/nz;
+    const [a,b]=courtPoint(u,v);
+    const bed=Math.max(0,2.52-Math.abs(u)),pier=Math.hypot(Math.abs(u)-1.97,v);
+    const cover=.26+.043*Math.sin(3*v+u)+.037*Math.sin(4.1*u-1.6*v);
+    const light=(.93-.18*Math.exp(5*v)-.34*Math.exp(-2.4*pier))*
+      (1-cover*Math.exp(-bed*1.44)-.19*Math.exp(-10*bed));
+    const k=q.v(a,ground(a,b)+.061,b,0,1,0,u/courtRepeat,v/courtRepeat,
+      light,light*.965,light*.912);
+    if(i&&j)q.tri(k-nx-2,k-nx-1,k,k-nx-2,k,k-1);
   }
   for(const side of [-1,1]){
     const edge=side*width/2;

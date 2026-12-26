@@ -314,4 +314,23 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
       }
     }
   }
+
+  // A fine, spreading fan on the pot nearest the gate. The older shoots
+  // bow out over the rim, with smaller olive tips on the sunlit side.
+  const olive=['#3c5021','#5c722f','#85923c','#afae53'].map(t=>lin(t));
+  const union=large.clone().add(V(-.35,.97,-.51));
+  branch(large,union,.035,.021,wood,7);
+  for(let i=0;i<12;i++){
+    const angle=i*2.4-.3,h=.47+.225*r(),len=.46+.26*r();
+    const joint=offset(union,angle,len*.52,h);
+    const bud=offset(joint,angle+.28,len*.48,h*(.52+r()*.83));
+    if(!fits(bud)||!fits(joint))continue;
+    branch(union,joint,.018,.011,wood,5);
+    branch(joint,bud,.011,.005,bark,4);
+    for(let j=0;j<8;j++){
+      const f=(j+1)/8,node=joint.clone().lerp(bud,f);
+      const tip=offset(node,angle+Math.sin(j*2.4),.15+.23*r(),.08+.21*r());
+      if(fits(tip))spray(node,tip,olive,.74,.96+f*.51,13);
+    }
+  }
 }

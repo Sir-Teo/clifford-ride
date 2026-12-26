@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {gardenFenceX,gardenTrees,gardenSpaces} from '../garden-lane.js';
+import {gardenCanopy,gardenFenceX,gardenTrees,gardenSpaces} from '../garden-lane.js';
 import {schoolLaneX,blocksSchoolCanopy,schoolCanopy,garageOpenings} from '../school-garage.js';
 
 W.setData(data);
@@ -108,4 +108,25 @@ test('a centreline start or recovery clears the island and keeps right',()=>{
     for(const x of [237.9,242.6])assert.equal(schoolLaneX(x,z,Math.PI),x);
   }
   assert.equal(schoolLaneX(240.26,-510,0),240.26);
+});
+
+test('the paired tree rows retain the mapped footway and break before the roof',()=>{
+  const items=data.items.filter(([x,z])=>x>2200&&x<2430&&z>=-5700&&z< -5100)
+    .map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+  const before=structuredClone(items);
+  gardenCanopy(items);
+  const raised=items.filter(t=>t.crown===1);
+  assert.equal(raised.length,5);
+  for(const [i,t] of items.entries()){
+    if(t.crown===undefined){assert.deepEqual(t,before[i]);continue}
+    assert.equal(t.k,0);
+    assert.equal(t.x,before[i].x);
+    assert.equal(t.z,before[i].z);
+    assert.ok(t.x>gardenFenceX(t.z)&&t.z< -532);
+    assert.ok(!blocksSchoolCanopy(t));
+    assert.ok(t.s>1&&t.s<1.6);
+  }
+  const inside=gardenTrees.filter(t=>t.crown===0);
+  assert.equal(inside.length,3);
+  for(const t of inside)assert.ok(t.x<gardenFenceX(t.z)&&!blocksSchoolCanopy(t));
 });

@@ -334,3 +334,26 @@ test('the two rows mirror the projecting bay in the same direction as the 3D win
     assert.ok(rises.size>=5);
   }
 });
+
+test('courtyard paving follows grade and darkens at both beds and gate piers',()=>{
+  const {P,C,nv}=cells.gardenTile;
+  const sample=(u,v)=>{
+    const [x,z]=G.courtPoint(u,v);
+    let nearest=.15,index=-1;
+    for(let i=0;i<nv;i++){
+      const d=Math.hypot(x-P[i*3],z-P[i*3+2]);
+      if(d<nearest){nearest=d;index=i}
+    }
+    assert.ok(index>=0);
+    const [a,y,b]=P.subarray(3*index,3*index+3);
+    assert.ok(Math.abs(y-W.ground(a,b)-.061)<.001);
+    return C[index*4]/32768;
+  };
+  const centre=sample(0,-3);
+  assert.ok(centre>.8);
+  for(const side of [-1,1]){
+    const edge=sample(2.45*side,-3);
+    assert.ok(edge>.3&&edge<sample(2*side,-3)&&edge<centre*.88);
+    assert.ok(sample(1.97*side,-.04)<sample(0,-.04)*.7);
+  }
+});
