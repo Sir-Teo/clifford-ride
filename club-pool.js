@@ -119,7 +119,9 @@ export function garden(env){
 }
 
 // Water from the two parrot beaks. Parameterise the mesh by flight time
-// so the fine spray accelerates towards the pool without a particle system.
+// so the fine spray accelerates towards the pool. UV.x holds flight time
+// for the jets. Values above two encode a splash phase for the droplets.
+// A single uniform drives both, with no per-frame buffer updates.
 function jets({mats,buf,lin}){
   if(!mats.clubSpray){
     const m=mats.clubSpray=new MeshStandardMaterial({
@@ -127,20 +129,57 @@ function jets({mats,buf,lin}){
     });
     m.onBeforeCompile=s=>{
       s.uniforms.jetTime=waterTime;
-      s.vertexShader='varying vec2 spray;\n'+s.vertexShader.replace('#include <begin_vertex>',
-        '#include <begin_vertex>\nspray=uv;');
-      s.fragmentShader='uniform float jetTime; varying vec2 spray;\n'+s.fragmentShader
-        .replace('#include <color_fragment>',`
-          #include <color_fragment>
+      const head='uniform float jetTime; varying vec2 spray;\n';
+      s.vertexShader=head+s.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        spray=uv;
+        if(uv.x>1.5){
+          float flight=.245+.21*fract(uv.y*6.95);
+          float t=fract(jetTime/flight+uv.x);
+          vec2 velocity=vec2(cos(uv.y),sin(uv.y))*(.4+.74*fract(uv.x*8.89));
+          transformed.xz+=velocity*t*flight;
+          transformed.y+=4.905*flight*flight*t*(1.-t);
+          spray.y=sin(3.141593*t);
+        }else{
+          float t=uv.x-jetTime;
+          transformed.z+=uv.x*uv.x*(.018*sin(t*35.)+.008*sin(t*58.));
+        }`);
+      s.fragmentShader=head+s.fragmentShader.replace('#include <color_fragment>',`
+        #include <color_fragment>
+        if(spray.x>1.5){
+          diffuseColor.a=.76*spray.y;
+        }else{
           float t=spray.x-jetTime;
-          float v=sin(t*61.+spray.y*3.)*.16+sin(t*111.+spray.y*7.)*.13;
-          diffuseColor.a=clamp(.46+v-spray.x*.18,.09,.85);
-          diffuseColor.rgb*=1.24+v;`);
+          float flow=.5+.3*sin(t*41.+spray.y*3.)+.2*sin(t*68.-spray.y*5.);
+          float mist=smoothstep(.16,.78,flow);
+          diffuseColor.a=spray.y<1.?(.24+flow*.33):mist*.32;
+          diffuseColor.rgb*=.95+flow*.42;
+        }`);
     };
   }
   const b=buf('clubSpray',706,-805),col=lin('#cff7ff');
+  // Each tiny elongated octahedron follows its own parabolic arc.
+  // Both endpoints vanish slightly below the surface before recycling.
+  const froth=(x,z,n,width)=>{
+    for(let i=0;i<n;i++){
+      const a=i*2.39996,r=.007+.012*((i*13)%23)/23,spread=width*Math.sqrt((i+.5)/n);
+      const X=x+Math.cos(a)*spread,Z=z+Math.sin(a)*spread;
+      const start=b.nv,phase=2+(i*37%61)/61,angle=(a+.48*Math.sin(i*9))%tau;
+      const add=(u,v,w)=>b.v(X+r*u,33.143+1.27*r*v,Z+r*w,u,v,w,phase,angle,...col);
+      add(0,1,0);add(0,-1,0);
+      for(let j=0;j<4;j++){
+        add(Math.cos(j*tau/4),0,Math.sin(j*tau/4));
+        const q=start+2+j,Q=start+2+(j+1)%4;
+        b.tri(start,Q,q,start+1,q,Q);
+      }
+    }
+  };
+  froth(724.64,-805.24,47,.33);
+  froth(704.31,-799.3,24,.18);
   for(const [x,y,z,vx,vz] of [[705.07,36.70,-807.15,-4.19,-.26],[706.97,37.32,-806.35,-4.54,.41]]){
     const vy=1.38,flight=(vy+Math.sqrt(vy*vy+19.62*(y-33.14)))/9.81;
+    const hit=(vy+Math.sqrt(vy*vy+19.62*(y-33.17)))/9.81;
+    froth(x+vx*hit,z+vz*hit,56,.207);
     for(let k=0;k<3;k++){
       const start=b.nv;
       for(let i=0;i<=26;i++){

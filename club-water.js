@@ -107,7 +107,9 @@ export function poolMaterial(){
         float r=length(hit);
         float phase=r*21.-poolTime*10.+wave.r*.61;
         float activity=(1.-smoothstep(.21,1.12,r))*(1.-smoothstep(.064,.21,length(fwidth(q))));
-        float foam=activity*mix(.52+.38*wave.r,.32*pow(.5+.5*sin(phase),4.),smoothstep(.06,.28,r));
+        float foam=activity*mix(.72+.27*wave.r,.49*pow(.5+.5*sin(phase),4.),smoothstep(.07,.32,r));
+        // Break up the reflected sky around each impact.
+        diffuseColor.rgb*=1.-.31*activity*smoothstep(.15,.6,swell.r+.3*slope.x);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,1.,.99),foam);
         slope+=hit*activity*cos(phase)*1.51;
       `).replace('#include <normal_fragment_begin>',`

@@ -89,3 +89,22 @@ test('the whole park builds finite indexed batches, rooted palms and clear appro
   assert.ok(atWaterClub({x:633,z:-809,k:2}));
   assert.ok(!atWaterClub({x:619,z:-809,k:2}));
 });
+
+test('the four splash plumes recycle below the surface and share the pool clock',async()=>{
+  const {waterTime}=await import('../club-water.js');
+  const b=panels.clubSpray;
+  const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>',uniforms:{}};
+  mats.clubSpray.onBeforeCompile(shader);
+  assert.equal(shader.uniforms.jetTime,waterTime);
+  const landing=[[700.878,-807.41],[702.107,-805.91],[724.64,-805.24],[704.31,-799.3]];
+  const count=landing.map(()=>0);
+  for(let j=0;j<b.nv;j++){
+    if(b.U[2*j]<1.5)continue;
+    const [x,y,z]=b.P.subarray(3*j,3*j+3);
+    assert.ok(y<33.17&&W.inside(lagoon,x,z));
+    const patch=landing.findIndex(([a,c])=>Math.hypot(x-a,z-c)<.38);
+    assert.ok(patch!==-1);
+    count[patch]++;
+  }
+  assert.ok(count.every(n=>n>100));
+});
