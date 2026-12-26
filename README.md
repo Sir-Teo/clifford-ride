@@ -10,6 +10,8 @@ The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52
 
 On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. The bike slows for traffic. Drag to look around or steer to take over. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
 
+[Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. The bike travels 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).
+
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.

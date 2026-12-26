@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {hupanSites,fitHupan,laneX} from '../hupan-site.js';
+import {hupanPaths} from '../hupan-paths.js';
+
+W.setData(data);
+W.prepRoads();
+const sites=hupanSites.map(s=>fitHupan(s,W.ground));
+const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,[a,b]);
+const walls=[],quads=[],boxes=[],mats={};
+const buf=(m,x,z)=>({quad(a,b,c,d,n,uv,color){quads.push({m,x,z,p:[a,b,c,d],n,uv,color})}});
+const box=(m,x,y,z,w,h,d,c)=>boxes.push({m,x,y,z,w,h,d,c});
+hupanPaths({buf,box,walls,mats,lin:W.lin,rng:W.rng,ground:W.ground,roads:W.roads},sites);
+const gaps=[];
+for(const f of [1,-1])for(let group=0;group<5;group++){
+  const a=sites.find(t=>t.group===group&&t.front===f&&t.end);
+  const b=sites.find(t=>t.group===group+1&&t.front===f&&t.start);
+  const north=a.z+a.pitch/2,south=b.z-b.pitch/2;
+  const sections=quads.filter(q=>q.m==='lane'&&q.n[1]===1&&q.z===(north+south)/2&&q.x===a.outer);
+  gaps.push({a,b,north,south,sections,f});
+}
+
+test('five passages per side have paired collision walls, stone bases, piers and clipped hedges',()=>{
+  assert.equal(walls.length,20);
+  assert.ok(mats.hupanStone.map.isDataTexture);
+  for(const {a,b,north,south} of gaps){
+    for(const [s,z] of [[a,north],[b,south]]){
+      const end=s.facade+s.front*.15;
+      assert.ok(walls.some(([x,Z,X,V])=>x===s.outer&&Z===z&&X===end&&V===z));
+      const strip=quads.filter(q=>q.z===z&&q.x===s.outer);
+      assert.ok(strip.some(q=>q.m==='hupanStone'));
+      assert.ok(strip.some(q=>q.m==='plain'));
+      const crowns=strip.filter(q=>q.m==='hedge'&&q.n[1]===1);
+      assert.ok(crowns.length>=20);
+      for(const q of crowns)for(const [x,y,Z] of q.p)
+        assert.ok(Math.abs(y-W.ground(x,Z)-.55)<.061);
+    }
+  }
+  assert.ok(boxes.length*12+quads.length*2<18000);
+});
+
+test('masonry, clipped hedges and footways stay outside villa plots, balconies and pool decks',()=>{
+  const clear=(x,z)=>{
+    const g=gaps.find(({f,north,south})=>(laneX(z)-x)*f>0&&z>=north-1e-6&&z<=south+1e-6);
+    assert.ok(g,[x,z]);
+    assert.ok((x-g.a.outer)*g.f>=-1e-5);
+    for(const s of [g.a,g.b]){
+      assert.ok(Math.abs(s.z-z)>s.width/2+.29);
+      if(s.pool){
+        const [l,n,r,h]=s.pool.bounds;
+        assert.ok(x<l-1||x>r+1||z<n-1||z>h+1);
+      }
+    }
+  };
+  for(const {p,n,uv,color} of quads){
+    assert.ok([...p.flat(),...n,...uv.flat(),...color].every(Number.isFinite));
+    for(const [x,,z] of p)clear(x,z);
+  }
+  for(const {x,z,w,h,d} of boxes){
+    assert.ok(w>0&&h>0&&d>0);
+    for(const a of [-1,1])for(const b of [-1,1])clear(x+a*w/2,z+b*d/2);
+  }
+});
+
+test('ten continuous paved strips meet the lowered kerb and follow the four mapped path axes',()=>{
+  const ids=new Set();
+  for(const {a,b,north,south,sections,f} of gaps){
+    assert.ok(sections.length>20);
+    const stub=W.roads.find(r=>r.c===9&&r.p.some(([x,z])=>z>north&&z<south&&f*(x-a.outer)>0&&f*(a.apron-x)>0));
+    let last;
+    for(const {p:[p,q,r,s]} of sections){
+      if(last)assert.deepEqual([p,q],last);
+      else near(p[0],a.outer);
+      last=[s,r];
+      const [x,,z]=p;
+      assert.ok(q[2]-z>=1.55&&z>north+1.05&&q[2]<south-1.05);
+      for(const [X,Y,Z] of [p,q,r,s]){
+        const rise=Y-W.ground(X,Z);
+        assert.ok(rise>.07&&rise<.16);
+      }
+      if(!stub)continue;
+      const [[u,v],[U,V]]=stub.p;
+      if((x-u)*(x-U)<=0){
+        ids.add(stub.i);
+        near((q[2]+z)/2,v+(V-v)*(x-u)/(U-u));
+        assert.ok(q[2]-z>stub.w);
+        assert.ok(p[1]>W.ground(x,z)+W.roadY(stub.c)+.04);
+      }
+    }
+    for(const [x,y,z] of last){
+      near(x,(a.apron+b.apron)/2);
+      near(y,W.ground(x,z)+.15);
+      assert.ok(Math.abs((laneX(z)-x)*f-2.93)<.01);
+    }
+  }
+  assert.deepEqual([...ids].sort(),[715,716,719,720]);
+});

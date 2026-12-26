@@ -1,3 +1,4 @@
+import {sceneBuildings} from './hupan-site.js';
 function surface(canvas){
   const {width:w,height:h}=canvas.getBoundingClientRect();
   const scale=Math.min(2,window.devicePixelRatio||1);
@@ -13,7 +14,7 @@ function surface(canvas){
 // runtime footprints include courtyard villas and merged walk-up blocks.
 // Metro entrances have dedicated geometry, so keep their surface outlines.
 export function mapFootprints(world){
-  if(!world.tops?.length)return world.D.buildings
+  if(!world.tops?.length)return sceneBuildings(world.D)
     .filter(b=>b!==world.metroSite?.underground).map(b=>world.pts(b[4]));
   const outlines=world.tops.map(t=>t.p);
   for(const entrance of world.metroSite?.portals??[])outlines.push(world.pts(entrance.ring));

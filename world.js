@@ -26,10 +26,11 @@ import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
 import {wonderlandOpening} from './wonderland-front.js';
 import {isSuites} from './wonderland-plaza.js';
+import {hupanModel,sceneBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
-export function setData(d){metroSite=stationSite(d.buildings);D=huoliModel(campusLayout(campusModel(d)));box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
+export function setData(d){metroSite=stationSite(d.buildings);D=hupanModel(huoliModel(campusLayout(campusModel(d))));box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -385,8 +386,8 @@ export function makeTerrain(){
   for(const[k,a,sp]of D.areas){path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
-  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of D.buildings)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
-  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
+  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sceneBuildings(D))if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
+  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sceneBuildings(D)){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){const X=r()*512,Y=r()*512,a=r()*7,l=6+r()*10;dg.strokeStyle=`rgba(${r()<.5?'25,28,20':'220,225,190'},.30)`;dg.lineWidth=1+r();dg.beginPath();dg.moveTo(X,Y);dg.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);dg.stroke()}
   const det=tex(dc,false),gt=tex(photo('grass',128,.55,1),false),m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
@@ -528,7 +529,8 @@ function kerbs(bays){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
-        const top=y+(garden?drivewayKerb(k[0],k[2]):.12);
+        const driveway=D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
+        const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
         const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
           Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;
@@ -578,7 +580,7 @@ export function makeBuildings(){
   const plans=new Map(),outlines=[];
   const dHomes=dquSiteIndex(D,{ground,roadGap});
   const pairs=cuiyiIndex(D.buildings,roads),rows=luyiSiteIndex(D,{ground,roadGap});
-  const IN=new Map();for(const b of D.buildings){
+  const IN=new Map();for(const b of sceneBuildings(D)){
     if(b===metroSite.underground||dHomes.skipped.has(b))continue;
     const pair=pairs.get(b);
     if(pair&&pair.owner!==b)continue;
@@ -599,7 +601,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(metroSite.replaced.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
+    if(metroSite.replaced.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){
@@ -848,7 +850,7 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
+export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){

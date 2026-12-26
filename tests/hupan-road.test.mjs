@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {hupanRoad} from '../hupan-road.js';
+
+W.setData(data);
+W.prepRoads();
+W.makeRoads();
+const road=W.roads.find(r=>r.n==='豪景西路');
+const source=W.buf('lane',...road.p[0]);
+const lane=new T.MeshStandardMaterial(),mats={lane};
+const batch=new W.Buf();
+const buf=(m,x,z)=>{
+  assert.deepEqual([x,z],road.p[0]);
+  assert.ok(m==='lane'||m==='hupanRoad');
+  return m==='lane'?source:batch;
+};
+hupanRoad({buf,mats,rng:W.rng,roads:W.roads});
+
+test('the inlay follows every triangle of the 507 m straight and leaves both junctions clear',()=>{
+  const coords=new Map();
+  for(let i=0;i<source.nv;i++)coords.set([source.P[i*3],source.P[i*3+2]].join(),i);
+  const original=new Set();
+  for(let i=0;i<source.ni;i+=3)original.add(source.I.subarray(i,i+3).join());
+  const [X,Z,tx,tz]=W.at(road,0),ids=[];
+  const near=(x,y)=>assert.ok(Math.abs(x-y)<.0001,[x,y]);
+  assert.equal(batch.nv,680);
+  assert.equal(batch.ni,1014*3);
+  let low=Infinity,high=-Infinity;
+  for(let i=0;i<batch.nv;i++){
+    const [x,y,z]=batch.P.subarray(3*i,3*i+3);
+    const d=(x-X)*tx+(z-Z)*tz,u=(z-Z)*tx-(x-X)*tz;
+    assert.ok(d>8.99&&d<516.01&&Math.abs(u)<2.7501);
+    near(batch.U[2*i],.5+u/road.w);
+    near(batch.U[2*i+1],(d-9)*92/507);
+    ids.push(coords.get([x,z].join()));
+    near(y,source.P[3*ids.at(-1)+1]+.004);
+    low=Math.min(low,y);high=Math.max(high,y);
+  }
+  assert.ok(high-low>5);
+  for(let i=0;i<batch.ni;i+=3){
+    const tri=Array.from(batch.I.subarray(i,i+3),j=>ids[j]);
+    assert.ok(original.has(tri.join()));
+  }
+});
+
+test('worn paving keeps two distinct brick courses, a continuous seam and grey corners',()=>{
+  const material=mats.hupanRoad,map=material.map;
+  assert.equal(material.onBeforeCompile,lane.onBeforeCompile);
+  assert.ok(material.polygonOffset&&material.polygonOffsetFactor<0);
+  assert.equal(map.wrapT,T.RepeatWrapping);
+  assert.equal(map.colorSpace,T.SRGBColorSpace);
+  assert.ok(map.generateMipmaps);
+  const {data,width,height}=map.image;
+  const rgb=(x,y)=>data.subarray((y*width+x)*4,(y*width+x)*4+3);
+  const courses=Array.from({length:9},()=>({red:0,green:0,blue:0,n:0}));
+  let seam=0,edge=0;
+  for(let y=0;y<height;y++){
+    seam+=rgb(width/2,y)[0];edge+=rgb(width/2+5,y)[0];
+    for(let x=0;x<width;x++){
+      const r=Math.hypot(x+.5-width/2,y+.5-height/2);
+      const c=courses[Math.min(8,Math.floor(r/31))];
+      const [red,green,blue]=rgb(x,y);
+      c.red+=red;c.green+=green;c.blue+=blue;c.n++;
+    }
+  }
+  assert.ok(seam<edge*.72);
+  for(const [i,c] of courses.entries()){
+    if(i===1||i===5)assert.ok((c.red-c.green)/c.n>47);
+    else if(i===8)assert.ok(Math.abs(c.red-c.blue)/c.n<12);
+    else assert.ok((c.green-c.blue)/c.n>26);
+  }
+});
+
+test('a district without this lane adds no mesh or material',()=>{
+  const mats={};
+  hupanRoad({roads:W.roads.filter(r=>r!==road),mats});
+  assert.deepEqual(mats,{});
+});

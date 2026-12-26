@@ -6,6 +6,8 @@ import {clearLobbyApproaches} from './tower-entry.js';
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {hupanCars} from './hupan-cars.js';
+import {hupanView,hupanPass,hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {ninthPass,ninthView} from './garden-rows.js';
 import {gardenCar} from './garden-cars.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
@@ -24,7 +26,7 @@ import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
-import {makeLandmarks,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {makeLandmarks,hupanPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
@@ -204,10 +206,12 @@ const hotel=D.buildings.some(isCliffordHotel);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
+  !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 items.push(...gardenSpaces,...gardenTrees);
+items.push(...hupanPlants);
+if(D.hupan)items.push(...hupanCars(D.hupan.sites));
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
 clearMedianLamps(items);
@@ -231,10 +235,10 @@ function indexFootprint(p){
   const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
   bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p);
 }
-for(const b of D.buildings)if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
+for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z)||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(touch?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d)continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
@@ -436,6 +440,14 @@ function ninthTrip(){
   return itinerary([{r,start:start.at,end}],{x:start.x,z:start.z},
     {x,z,en:'Lüyi Garden, 9th Street',zh:'绿怡花园九街'});
 }
+function hupanTrip(){
+  const onLane=r=>r.n==='豪景西路';
+  const a=nearRoad(164.5,hupanPass.start,onLane),b=nearRoad(164.2,hupanPass.end,onLane);
+  if(!a||!b||a.r!==b.r)return null;
+  return itinerary([{r:a.r,start:a.at,end:b.at}],{x:a.x,z:a.z},
+    {x:b.x,z:b.z,en:'Hupan Haoting, Haojing West Road',zh:'湖畔豪庭 · 豪景西路'});
+}
+const hupanRoute=D.hupan&&location.hash==='#haojing'?hupanTrip():null;
 const ninthRoute=location.hash==='#ride9'?ninthTrip():null;
 let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
@@ -575,11 +587,13 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
   if(cruise&&(tn||go<0))setCruise(null);
   const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;let top=on?(key.shift?11.5:7.6):3.4;
+  const onHupan=cruise&&tour.active&&hupanRoute&&tour.destination===hupanRoute.finish;
   const onNinth=cruise&&tour.active&&ninthRoute&&tour.destination===ninthRoute.finish;
   if(cruise){
     const f=cruise;
     if(tour.active){
       Object.assign(f,tour.target(bike));
+      if(onHupan)top=Math.min(top,hupanPass.speed);
       if(onNinth)top=Math.min(top,ninthPass.speed);
       top=Math.min(top,1+Math.max(0,tour.remaining)*.28);
     }else{
@@ -638,9 +652,9 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   const autoLook=!ptr.size&&look.t<=0&&!calm;
   const approachingGate=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
     tour.remaining<24;
-  const lookingAcross=autoLook&&onNinth;
+  const lookingAcross=autoLook&&(onNinth||onHupan);
   if(lookingAcross){
-    const {pan,tilt}=ninthView(1-tour.remaining/ninthRoute.length);
+    const {pan,tilt}=onHupan?hupanView(hupanRoute.length-tour.remaining):ninthView(1-tour.remaining/ninthRoute.length);
     const blend=1-Math.exp(-dt*3);
     look.x+=(pan-look.x)*blend;
     look.y+=(tilt-look.y)*blend;
@@ -790,7 +804,11 @@ function tick(dt){
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
-  const fill=time===0?(1-rain)*clamp((96-Math.hypot(c.x-183,c.z+524,al*1.75))/47,0,1):0;
+  // Diffuse sky fill on narrow streets where the opposing façades
+  // otherwise fall into deep shadow for most of the ride.
+  const courtDistance=Math.hypot(c.x-183,c.z+524,al*1.75);
+  const laneDistance=D.hupan?Math.hypot(c.x-164,c.z-clamp(c.z,355,855),al*1.3):Infinity;
+  const fill=time===0?(1-rain)*clamp((96-Math.min(courtDistance,laneDistance))/47,0,1):0;
   if(fill!==gardenFill){gardenFill=fill;atmosphere()}
   if(fill){
     PO.out.ex.value*=1+(low?.015:.18)*fill;
@@ -842,7 +860,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  const guided=location.hash==='#ride18'?eastApproach:ninthRoute;
+  const guided=location.hash==='#ride18'?eastApproach:ninthRoute??hupanRoute;
   if(guided){
     const start=safeStart(guided.pose);
     tour.begin(guided);

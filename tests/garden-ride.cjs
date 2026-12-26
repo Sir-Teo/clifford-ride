@@ -30,6 +30,42 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
+  if(label==='#haojing'){
+    const report=await page.evaluate(async()=>{
+      const {hupanPass,laneX}=await import('./hupan-site.js');
+      const W=await import('./world.js');
+      const {mapFootprints}=await import('./ride-charts.js');
+      const mapped=new Set(mapFootprints(W));
+      const homes=W.tops.filter(t=>t.hupan&&mapped.has(t.p));
+      const {bike,look,tick}=ride;
+      const state=()=>document.getElementById('journey').dataset.state;
+      let left=0,right=0,drift=0,speed=0,time=0;
+      const roads=new Set();
+      const start=bike.z;
+      while(time<230&&state()==='riding'){
+        tick(.05);time+=.05;
+        left=Math.max(left,look.x);
+        right=Math.min(right,look.x);
+        speed=Math.max(speed,bike.v);
+        drift=Math.max(drift,Math.abs(bike.x-laneX(bike.z)));
+        roads.add(bike.on?.r?.n);
+      }
+      return {start,end:bike.z,left,right,drift,speed,time,state:state(),roads:[...roads],
+        stopped:bike.v===0,homes:homes.length,hupanPass};
+    });
+    console.log(label,report);
+    const {hupanPass}=report;
+    assert.equal(report.homes,78);
+    assert.deepEqual(report.roads,['豪景西路']);
+    assert.equal(report.state,'arrived');
+    assert.ok(report.stopped&&Math.abs(report.end-hupanPass.end)<1.1);
+    assert.ok(report.left>.5&&report.right<-.55);
+    assert.ok(Math.abs(report.start-hupanPass.start)<.3);
+    assert.ok(report.speed<=hupanPass.speed&&report.drift<2.1);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    return;
+  }
   if(label==='#ride9'){
     const result=await page.evaluate(async()=>{
       const {ninthPass}=await import('./garden-rows.js');
@@ -173,6 +209,7 @@ async function run(browser,label){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
-    for(const hash of ['#ride9','#garden','#ride18'])await run(browser,hash);
+    const routes=process.argv.slice(2);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -14,6 +14,9 @@ h1{font:normal clamp(42px,4.6vw,65px)/1.1 Georgia,serif;letter-spacing:-.05em}
 h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:.18em}
 .group{display:flex;gap:3px;border-radius:11px;padding:3px;background:#e5e9e1;width:fit-content}
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
+header .group{width:100%}
+header button{flex:1;padding:8px 4px;line-height:1.45}
+header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
 button[aria-pressed=true]{background:var(--jade);color:#fff}
 button:focus-visible,.map:focus-within{outline:3px solid #bf5b30;outline-offset:3px}
@@ -31,7 +34,8 @@ body.wide figure{max-width:max(540px,calc((100svh - 145px)*1.333))}
 .pin,b{display:grid;place-content:center;font:600 13px system-ui;width:25px;height:25px;border-radius:50%;background:var(--rust);color:white}
 .pin{position:absolute;translate:-50% -50%;box-shadow:0 0 0 2px white}
 .frame{display:none;position:absolute;left:43.75%;top:16.6667%;width:18.75%;height:33.3333%;border:2px solid var(--rust);box-shadow:0 0 0 2px white}
-.wide .frame{display:block}.wide .pin{display:none}
+.wide .frame{display:block}
+.wide .pin,.hupan .district,.hupan .pin:not(.south),body:not(.hupan) .south{display:none}
 figcaption{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#52685e;margin:10px 0 13px;gap:10px}
 .scale{width:11.84%;text-align:center;border:solid currentColor;border-width:0 1px 2px;font:11px/1.2 system-ui;white-space:nowrap}
 .wide .scale{width:11.1%}
@@ -55,6 +59,7 @@ a{color:inherit}
  header .group{width:100%}header button{flex:1}
  figure{max-width:100%}
  button{padding:10px 13px}
+ header button{padding:7px 3px}
  .pin{width:20px;height:20px;font-size:11px}
 }
 </style>
@@ -63,7 +68,9 @@ a{color:inherit}
 <div class="eyebrow"><svg width="25" height="25" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 28V9L15 2l13 7v19H2M9 27V13l6-3 6 3v14M15 18v9" fill="none" stroke="currentColor" stroke-width="2.3"/></svg>Clifford Ride</div>
 <h1>Street plans<span lang="zh-Hans">祈福新村 · 街区对照</span></h1>
 <div class="group" role="group" aria-label="Map extent">
-<button id="detail" aria-pressed="true">District · 街区</button><button id="wide" aria-pressed="false">Estate · 全区</button>
+<button id="detail" aria-pressed="true">District<span lang="zh-Hans">绿怡花园</span></button>
+<button id="south" aria-pressed="false">Hupan<span lang="zh-Hans">湖畔豪庭</span></button>
+<button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
 <figure>
@@ -74,6 +81,9 @@ a{color:inherit}
 <span class="pin" style="left:48%;top:21.7%">1</span>
 <span class="pin" style="left:48%;top:46%">2</span>
 <span class="pin" style="left:61.5%;top:85%">3</span>
+<span class="pin south" style="left:45%;top:20%">1</span>
+<span class="pin south" style="left:53.7%;top:41.7%">2</span>
+<span class="pin south" style="left:58%;top:64.6%">3</span>
 <span id="left" class="badge">Before · 原版</span><span id="right" class="badge">After · 新版</span>
 <div class="pointer"><svg width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0c5549" stroke="white" stroke-width="2"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="white" stroke-width="2" fill="none"/></svg></div>
 <input id="drag" aria-label="Portion showing the earlier plan" type="range" min="0" max="100" value="34">
@@ -84,14 +94,22 @@ a{color:inherit}
 </div>
 </figure>
 <div class="notes">
+<div class="district">
 <article><b>1</b><div><span lang="zh-Hans">活力花园二期</span><p>Two residential towers sit east of the lagoon, with a lower building to the north.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">绿怡花园</span><p>25 rows now follow the lanes, with six homes per row in the north and four wider homes per row in the south.</p></div></article>
 <article><b>3</b><div><span lang="zh-Hans">祈福英语实验学校</span><p>Two open courtyards now break up the school’s southwest wing.</p></div></article>
+</div>
+<div class="south">
+<article><b>1</b><div><span lang="zh-Hans">豪景西路 · 西排</span><p>46 narrow villas line the west side. The terraces and pool gardens face away from the street.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">豪景西路 · 东排</span><p>Of the 32 villas facing west, eight in the middle occupy wider plots. Look for the two groups of four.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">花园小径</span><p>Five passages on each side divide the rows. Four of them connect with paths in the original map.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#haojing">Ride 豪景西路</a></p>
+</div>
 <footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
 <script>
-const maps=[['./media/xueyuan-before.png','./media/xueyuan-after.png'],['./media/estate-before.png','./media/estate-after.png']];
+const maps=[['./media/xueyuan-before.png','./media/xueyuan-after.png'],['./media/estate-before.png','./media/estate-after.png'],['./media/hupan-before.png','./media/hupan-after.png']];
 const el=id=>document.getElementById(id),drag=el('drag'),map=document.querySelector('.map');
 const presets=document.querySelectorAll('[data-split]');
 function split(value){
@@ -105,19 +123,30 @@ function split(value){
   for(const b of presets)b.setAttribute('aria-pressed',Number(b.dataset.split)===n||
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
-for(const b of presets)b.onclick=()=>split(b.dataset.split);
+const comparison=()=>document.body.classList.contains('hupan')?49:34;
+for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-function mode(wide){
+const views=['detail','wide','south'];
+function mode(view){
+  const wasDefault=Number(drag.value)===comparison();
+  const wide=view==='wide',south=view==='south';
   document.body.classList.toggle('wide',wide);
-  el('wide').setAttribute('aria-pressed',wide);
-  el('detail').setAttribute('aria-pressed',!wide);
-  [el('before').src,el('after').src]=maps[Number(wide)];
-  document.querySelector('.scale').textContent=wide?'500 m':'100 m';
+  document.body.classList.toggle('hupan',south);
+  if(wasDefault)split(comparison());
+  for(const id of views)el(id).setAttribute('aria-pressed',id===view);
+  [el('before').src,el('after').src]=maps[views.indexOf(view)];
+  document.querySelector('.scale').textContent=wide?'500 m':south?'50 m':'100 m';
   el('hint').textContent=wide?'District outlined · 街区范围':'Drag to compare · 左右拖动对照';
 }
-el('wide').onclick=()=>mode(true);
-el('detail').onclick=()=>mode(false);
-mode(false);split(34);
+for(const id of views)el(id).onclick=()=>{
+  mode(id);
+  if(location.protocol!=='file:')history.replaceState(null,'',id==='south'?'#hupan':id==='wide'?'#estate':location.pathname);
+};
+function fromHash(){
+  mode(location.hash==='#hupan'?'south':location.hash==='#estate'?'wide':'detail');
+}
+window.addEventListener('hashchange',fromHash);
+fromHash();
 </script>
 <style>
 .corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}

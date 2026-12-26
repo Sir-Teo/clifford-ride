@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {hupanSites,fitHupan} from '../hupan-site.js';
+import {hupanTrees} from '../hupan-trees.js';
+import {hupanEastDoor,hupanEastGarage} from '../hupan-east.js';
+import {hupanWestDoor} from '../hupan-west.js';
+
+W.setData(data);
+W.prepRoads();
+const sites=hupanSites.map(s=>fitHupan(s,W.ground));
+const plants=hupanTrees(sites);
+const trees=plants.filter(t=>t.k!==2);
+const fronts=trees.filter(t=>t.hupanPlanter);
+const radius=t=>(t.k===0?4.35:3.05)*t.s;
+
+test('each site has repeatable garden beds, above the deck and clear of water and adjoining paths',()=>{
+  const perSite=sites.map(s=>hupanTrees([s]));
+  assert.deepEqual(plants,perSite.flat());
+  for(const [i,list] of perSite.entries()){
+    const {pitch,front,outer,back,deck,base,z,facade,pool}=sites[i];
+    const beds=list.filter(t=>(t.x-facade)*front<0);
+    assert.ok(beds.some(t=>t.k===2));
+    for(const t of beds){
+      assert.ok([t.x,t.y,t.z,t.s].every(Number.isFinite)&&t.s>0);
+      assert.equal(t.y,base+deck);
+      assert.ok(Math.abs(t.z-z)<pitch/2-.5);
+      assert.ok((t.x-outer)*front>=.65);
+      assert.ok((back-t.x)*front>=(front>0?6.25:4.1));
+      if(pool){
+        const [a,c,b,d]=pool.bounds;
+        const distance=Math.hypot(Math.max(a-t.x,t.x-b,0),Math.max(c-t.z,t.z-d,0));
+        assert.ok(distance>(t.k===2?.86*t.s:radius(t))+.21);
+      }
+    }
+  }
+});
+
+test('street palms and their low planting fit square planters beside the entrances and garage approaches',()=>{
+  assert.ok(fronts.length>sites.length/2&&fronts.length<sites.length);
+  for(const site of sites){
+    const {front:f,facade,base,z,pitch,width}=site;
+    const street=hupanTrees([site]).filter(t=>(t.x-facade)*f>0);
+    if(!street.length)continue;
+    const planter=street.find(t=>t.hupanPlanter);
+    assert.equal(planter.k,1);
+    const u=(planter.z-z)*f,door=f>0?hupanWestDoor(site):hupanEastDoor(site);
+    const garage=f>0?-.19*width:hupanEastGarage(site);
+    assert.ok(Math.abs(u)+.51<pitch/2);
+    assert.ok(Math.abs(u-door)-.51>1.15);
+    assert.ok(Math.abs(u-garage)-.51>width*(f>0?.23:.175)+.8);
+    assert.ok(W.roadGap(planter.x,planter.z)>.51);
+    for(const t of street){
+      assert.equal(t.y,base+site.garageY-.06);
+      assert.ok(Math.abs(t.x-planter.x)<.51&&Math.abs(t.z-planter.z)<.51);
+    }
+  }
+});
+
+test('palm and tree crowns leave each other room, including across plot boundaries',()=>{
+  assert.ok(trees.some(t=>t.k===0)&&trees.some(t=>t.k===1&&!t.hupanPlanter));
+  for(const [i,t] of trees.entries()){
+    for(const n of trees.slice(i+1)){
+      assert.ok(Math.hypot(t.x-n.x,t.z-n.z)>=radius(t)+radius(n)-1e-6);
+    }
+  }
+});

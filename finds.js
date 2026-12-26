@@ -1,5 +1,6 @@
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
+import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
 import {merge} from './models.js';
 import {withinRoadDistance} from './navigation.js';
@@ -218,14 +219,14 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
     list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
                en:[en||name,f[0]],zh:[name,f[1]]});
   }
-  for(const z of W.D.zones){const o=W.pts(z[3]);if(o.length<3)continue;let n=0;for(const b of W.D.buildings)if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
+  for(const z of W.D.zones){const o=W.pts(z[3]);if(o.length<3)continue;let n=0;for(const b of sceneBuildings(W.D))if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
   performance.mark('F-places');
   // every named street, measured on the map
   const ST=new Map();for(const q of W.roads){if(!rideable(q)||!q.n)continue;let s=ST.get(q.n);if(!s)ST.set(q.n,s={n:q.n,len:0,lo:1e9,hi:-1e9,b:0,P:[]});const n=Math.max(1,Math.round(q.len/6)),m=s.P.length;for(let i=0;i<n;i++){const a=W.at(q,(i+.5)*q.len/n),y=ground(a[0],a[1]);s.lo=Math.min(s.lo,y);s.hi=Math.max(s.hi,y);
       // the other half of a divided road runs alongside, and is not extra length
       let twin=false;for(let k=0;k<m&&!twin;k++){const p=s.P[k],dx=p[0]-a[0],dz=p[1]-a[1];twin=dx*dx+dz*dz<3600&&Math.abs(p[2]*a[2]+p[3]*a[3])>.9&&Math.abs(dx*a[2]+dz*a[3])<4}if(!twin)s.len+=q.len/n;s.P.push(a)}}
   performance.mark('F-streets');
-  for(const b of W.D.buildings){let x=0,z=0;const g=b[4];for(let i=0;i<g.length;i+=2){x+=g[i];z+=g[i+1]}const n=nearRoad(x/g.length/5,z/g.length/5,q=>rideable(q)&&!!q.n);if(n&&n.e<16)ST.get(n.r.n).b++}
+  for(const b of sceneBuildings(W.D)){let x=0,z=0;const g=b[4];for(let i=0;i<g.length;i+=2){x+=g[i];z+=g[i+1]}const n=nearRoad(x/g.length/5,z/g.length/5,q=>rideable(q)&&!!q.n);if(n&&n.e<16)ST.get(n.r.n).b++}
   performance.mark('F-face');
   const A=[...ST.values()],best=(f,ok=()=>true)=>A.filter(ok).sort((a,b)=>f(b)-f(a))[0],TOP=new Map();for(const[s,e,z]of[[best(s=>s.len),'The longest named street on this map.','这张地图上最长的有名街道。'],[best(s=>-s.len),'The shortest named street on this map.','这张地图上最短的有名街道。'],[best(s=>s.hi),'It reaches higher than any other named street here.','这里地势最高的有名街道。'],[best(s=>-s.lo),'It dips lower than any other named street here.','这里地势最低的有名街道。'],[best(s=>(s.hi-s.lo)/s.len,s=>s.len>150),'The steepest climb of any longer street here.','较长的街道里数它最陡。'],[best(s=>s.b),'More buildings face it than any other street here.','临街建筑最多的一条街。']]){const o=TOP.get(s.n);TOP.set(s.n,o?[o[0]+' '+e,o[1]+z]:[e,z])}
   for(const s of A){const l=Math.round(s.len/10)*10,h=Math.round(s.hi-s.lo),k=Object.keys(NAMES).filter(k=>s.n.startsWith(k)).sort((a,b)=>b.length-a.length)[0],T0=TOP.get(s.n);list.push({id:'n'+s.n,t:3,n:s.n,en:[s.n,(T0?T0[0]+' ':'')+(k?`The name says “${NAMES[k]}”. `:'')+`About ${l} m of it is on this map${h>=3?`, with ${h} m between its lowest and highest point`:', almost level'}${s.b>1?`. ${s.b} buildings face it.`:'.'}`],zh:[s.n,(T0?T0[1]:'')+`在这张地图上约长${l}米，${h>=3?`最高处比最低处高${h}米`:'几乎平坦'}${s.b>1?`，${s.b}栋建筑临街。`:'。'}`]})}

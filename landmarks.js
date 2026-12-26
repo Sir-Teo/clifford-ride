@@ -2,6 +2,7 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
 import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
 import {dquWalks} from './dqu-walks.js';
@@ -683,11 +684,14 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
+export let hupanPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
   S=scene;
   makeGarden();
+  hupanPlants=W.D.hupan?makeHupan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    roads:W.roads,roadGap,waterMat:W.waterMat},W.D.hupan.sites):[];
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

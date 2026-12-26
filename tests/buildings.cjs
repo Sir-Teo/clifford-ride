@@ -60,6 +60,9 @@ const path=require('node:path');
       const garden=W.tops.filter(t=>t.gardenVilla);
       if(garden.length!==136||garden.filter(t=>t.name==='绿怡花园18街2号').length!==1)
         throw new Error('Villa rows or address missing');
+      const hupan=W.tops.filter(t=>t.hupan);
+      if(hupan.length!==78||hupan.filter(t=>t.hupan.pool).length!==46)
+        throw new Error('Hupan villa count or pools missing');
       const dqu=W.tops.filter(t=>t.dqu);
       if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
       const panes=scene.children.filter(m=>m.material===W.mats.dquPane)
@@ -137,6 +140,8 @@ const path=require('node:path');
         ['cuiyi',[109,47,-445],[46,29,-505],false],
         ['luyi',[42,34,-44],[42,31,-70],false],
         ['garden',[204.75,28.99,-508.84],[217,23.2,-523.3],false],
+        ['hupanWest',[116,36,502],[148,26,486],false],
+        ['hupanEast',[221,38,562],[184,28,543],false],
         ['gardenHouse',[214.6,26.41,-526.13],[209,26.28,-503],false],
         ['districtD',[893,34.5,82],[888,35.5,99],false],
         ['dPorch',[886.35,33.23,93.6],[886.35,34.25,99.35],false],
@@ -164,7 +169,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3); // metro, hospital, paired entrances, garden replacement and Huoli
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78); // metro, hospital, paired entrances, Lüyi, Huoli and Hupan
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);

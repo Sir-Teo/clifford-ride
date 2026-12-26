@@ -63,6 +63,8 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data['pools']:
         draw.rectangle(rect(*pool), '#489cb9')
 
+    for polygon in data.get('privatePools', []):
+        draw.polygon(path(polygon), '#489cb9')
     for kind, a, b, c, d in data['sport']:
         if kind == 'track':
             r = min(c-a, d-b)/2

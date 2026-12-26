@@ -77,7 +77,7 @@ const wetSurface=`
 // response to the environment and lights in Three's physical lighting path.
 export function wetRoads(mats,wetness,clock,impact=wetness){
   const field={value:rainField()};
-  for(const [name,retention] of [['road',1],['lane',.92],['pave',.74],['kerb',.54]]){
+  for(const [name,retention] of [['road',1],['lane',.92],['hupanRoad',.92],['pave',.74],['kerb',.54]]){
     const mat=mats[name];
     if(!mat)continue;
     const prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
