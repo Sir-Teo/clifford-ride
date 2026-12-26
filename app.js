@@ -1,3 +1,4 @@
+import {qingyiBayBlocked} from './qingyi-lanes.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
 import {onPlaza} from './wonderland-plaza.js';
@@ -19,7 +20,7 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {makeLandmarks,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {makeLandmarks,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
@@ -179,7 +180,7 @@ await step(62);W.makeMaterials();await step(68);S.add(W.makeTerrain());
 await step(74);W.prepRoads();
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
-const bays=(D.bays||[]).filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
+const bays=(D.bays||[]).filter(([x,z,s])=>!qingyiBayBlocked(x/10,z/10,s/100)&&!blocksTravelLane(x/10,z/10,roadH,s/100));
 W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip);
@@ -196,7 +197,7 @@ const hotel=D.buildings.some(isCliffordHotel);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-  !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
+  !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});

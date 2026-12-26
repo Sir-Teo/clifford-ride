@@ -17,33 +17,39 @@ function obstructed(p,{x,z,dx,dz},half,depth){
   return inside;
 }
 
+// Qingyi and Cuiyi have a central stair between two runs of balconies.
+export function entranceBays(length,centered){
+  return centered&&length>=9?Math.max(3,1+2*Math.round((length/3.38-1)/2)):Math.max(1,Math.round(length/3.4));
+}
+
 export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
-  const blocks=tops.filter(t=>t.diewu),clear=new Set();
+  const blocks=tops.filter(t=>t.diewu||t.qingyi||t.cuiyi),clear=new Set();
   if(!blocks.length)return ()=>false;
   const bounds=p=>{
     const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);
     return {p,l:Math.min(...X),r:Math.max(...X),a:Math.min(...Z),b:Math.max(...Z)};
   };
   const site=bounds(blocks.flatMap(t=>t.p));
-  const near=({l,r,a,b})=>l<site.r+8&&r>site.l-8&&a<site.b+8&&b>site.a-8;
+  const near=({l,r,a,b})=>l<site.r+16&&r>site.l-16&&a<site.b+16&&b>site.a-16;
   const rings=tops.map(t=>bounds(t.p)).filter(near),cells=new Map();
   const cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16);
   for(const item of items){
     const x=item[0]/10,z=item[1]/10;
-    if(x<site.l-8||x>site.r+8||z<site.a-8||z>site.b+8)continue;
+    if(x<site.l-16||x>site.r+16||z<site.a-16||z>site.b+16)continue;
     const key=cell(x,z);
     if(!cells.has(key))cells.set(key,[]);
     cells.get(key).push({x,z,k:item[2],angle:item[3]/100});
   }
   for(const t of blocks){
-    const {p,diewu,lo}=t,{l,r,a,b}=bounds(p);
-    const walls=rings.filter(q=>q.l<r+6&&q.r>l-6&&q.a<b+6&&q.b>a-6);
-    const edges=diewu.frontEdges||[diewu.frontEdge];
+    const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
+    const radius=t.cuiyi?14:6;
+    const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
+    const edges=sitePlan.frontEdges||[sitePlan.frontEdge];
     let best=null;
     for(const edge of edges){
       const [X,Z]=p[edge],[U,V]=p[(edge+1)%p.length],L=Math.hypot(U-X,V-Z);
       const dx=(U-X)/L,dz=(V-Z)/L,nx=-dz,nz=dx;
-      const count=Math.max(1,Math.round(L/3.4)),width=L/count;
+      const count=entranceBays(L,centered),width=L/count;
       // Keep the outer cells available for corner window stacks.
       const margin=L>9?1:0;
       for(let bay=margin;bay<count-margin;bay++){
@@ -55,8 +61,8 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         // the canopy even at a bend in the kerb.
         let gap=99;
         for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
-        if(gap<1.92)continue;
-        let depth=Math.min(4.5,gap-.53);
+        if(gap<(t.cuiyi?1.85:1.92))continue;
+        let depth=t.cuiyi?Math.min(12,gap-.22,t.cuiyi.faces.find(f=>f.edge===edge).gap-.12):Math.min(4.5,gap-.53);
         while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;
 
         const hits=[];
@@ -79,14 +85,15 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         const grades=[];
         for(const u of [-1,0,1])for(const d of [0,.8,1.4])grades.push(ground(...at(u,d)));
         const low=Math.min(...grades),high=Math.max(...grades);
-        if(high-low>.42)continue;
+        if(high-low>(centered?1.22:.42))continue;
         const grade=ground(...at(0,1.38))+.055;
         // Deep downhill foundations need a lower vestibule. Limit the
         // exterior flight to three risers, with the rest inside.
-        const y=Math.min(lo,grade+.48);
+        const y=Math.min(lo,centered?Math.max(high+.06,grade+.48):grade+.48);
         if(y<high+.04||y<=grade)continue;
         const steps=Math.max(1,Math.ceil((y-grade)/.17));
-        const score=penalty+Math.abs(s-L/2)*.47+4*(high-low)+Math.max(0,lo-y)+.06*gap;
+        if(steps>4)continue;
+        const score=penalty+Math.abs(s-L/2)*(centered?26:.47)+(centered&&edge!==sitePlan.frontEdge?40:0)+4*(high-low)+Math.max(0,lo-y)+.06*gap;
         if(!best||score<best.score)best={...entry,y,steps,low,grade,depth,hits,score};
       }
     }

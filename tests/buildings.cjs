@@ -52,15 +52,20 @@ const path=require('node:path');
       const scene=new T.Scene();
       W.makeWater(scene);makeLandmarks(scene);W.flush(scene);
       const walkups=W.tops.filter(t=>t.diewu);
+      const qingyi=W.tops.filter(t=>t.qingyi),luyi=W.tops.filter(t=>t.luyi),cuiyi=W.tops.filter(t=>t.cuiyi);
+      const plates=scene.children.filter(m=>m.material===W.mats.qingyiNumber)
+        .reduce((n,m)=>n+m.geometry.index.count/6,0);
       const grilles=scene.children.filter(m=>m.material===W.mats.walkupIron);
       if(!grilles.length||!W.mats.walkupIron.map)throw new Error('Missing walk-up railings');
       const conflicts=[];
-      for(const t of walkups){
-        if(!t.walkup||t.floors!==6)throw new Error('Missing residential entrance or floor');
-        const {x,z,dx,dz,nx,nz,depth}=t.walkup;
+      for(const t of [...walkups,...qingyi,...cuiyi,...luyi]){
+        const entry=t.walkup||t.luyi?.door;
+        if(!entry||t.floors!==(t.diewu?6:t.luyi?4:5))throw new Error('Missing residential entrance or floor');
+        const {x,z,dx,dz,nx,nz,depth}=entry;
         // Check the full generated collision set, including garden railings.
+        const reach=Math.max(6,depth+2);
         for(const [a,b,c,d] of W.walls){
-          if(Math.min(a,c)>x+6||Math.max(a,c)<x-6||Math.min(b,d)>z+6||Math.max(b,d)<z-6)continue;
+          if(Math.min(a,c)>x+reach||Math.max(a,c)<x-reach||Math.min(b,d)>z+reach||Math.max(b,d)<z-reach)continue;
           const u=(a-x)*dx+(b-z)*dz,v=(a-x)*nx+(b-z)*nz;
           const U=(c-x)*dx+(d-z)*dz,V=(c-x)*nx+(d-z)*nz;
           if(Math.min(u,U)>.91||Math.max(u,U)<-.91||Math.max(v,V)<.08||Math.min(v,V)>depth)continue;
@@ -117,6 +122,9 @@ const path=require('node:path');
         ['deck',[423,150,-798],[411,42,-741],false],
         ['diewu',[-305,24,139],[-335,25,121],false],
         ['kangyi',[-383.3,14.85,810.6],[-383.125,14.95,815.82],false],
+        ['qingyi',[-378,21,-16],[-382,22,-42],false],
+        ['cuiyi',[109,47,-445],[46,29,-505],false],
+        ['luyi',[42,34,-44],[42,31,-70],false],
         ['windows',[154,43,976],[155,62,899],true]
       ]){
         for(const [m,k,day=0] of W.night)m.emissiveIntensity=night?k:day;
@@ -129,7 +137,7 @@ const path=require('node:path');
       }
       const entries=W.tops.filter(t=>t.lobby);
       const lobbies=entries.length,plinth=entries.filter(t=>t.lobby.base-t.lo>1).length;
-      return {walkups:walkups.length,lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
+      return {qingyi:qingyi.length,luyi:luyi.length,cuiyi:cuiyi.length,plates,walkups:walkups.length,lobbies,plinth,signs,projecting:projecting.size,solariums:solariums.size,frames,count,crowns,triangles,aligned:aligned.size,upstairs,above:highest-hospital.top};
     });
     const {frames,...stats}=result;
     console.log(stats);
@@ -139,7 +147,11 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2); // four metro replacements and two hospital parts
+    assert.equal(stats.count,5785-4+2-74); // metro, hospital parts and pairs sharing a stair
+    assert.equal(stats.qingyi,166);
+    assert.equal(stats.plates,166);
+    assert.equal(stats.luyi,348);
+    assert.equal(stats.cuiyi,74);
     assert.equal(stats.crowns,5);
     assert.equal(stats.walkups,160);
     assert.equal(stats.lobbies,95);

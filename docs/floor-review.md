@@ -1,10 +1,12 @@
 # Which floor counts should change?
 
-Keep the current geometry until a block is identified in a source that specifies its above-ground storeys. The most useful next check is **天湖居**. An independent description identifies a set of 12 towers, the same number as the disputed footprints, and gives each one more floor than the game. The description is secondary evidence. It does not supply a numbered plan.
+The table compares the original game export with its pinned map sources. It records 186 disagreements. A separate [runtime change in 翠怡居](qinglu-model.md#joining-the-northern-pairs) joins 148 matching four-storey records into 74 estimated five-storey blocks. Both source counts stay at four in the export comparison.
+
+For the remaining groups, look for a source that identifies the block and specifies its above-ground storeys. The most useful next check is **天湖居**. An independent description identifies a set of 12 towers, the same number as the disputed footprints, and gives each one more floor than the game. The description is secondary evidence. It does not supply a numbered plan.
 
 ## Review the evidence by location
 
-| Review group | Exported records | Game | OpenStreetMap | What the other evidence says |
+| Review group | Exported records | Game export | OpenStreetMap | What the other evidence says |
 | --- | ---: | ---: | ---: | --- |
 | North of 蝶舞七街 | 68 | 6 | 4 | A photo shows six levels in one stack. Lianjia lists 68 buildings averaging 24 homes each. |
 | South of 蝶舞七街 | 92 | 6 | 4 | The transactions support six storeys. Portals report 89–90 buildings. No verified schedule was found. |

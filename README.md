@@ -37,6 +37,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ### Inspect the evidence
 
+- [青怡居, 绿怡居 and 翠怡居](docs/qinglu-model.md) cover 588 entrance models across 662 exported outlines. The [photographs and sales records](docs/qinglu-evidence.md) explain the paired northern blocks and the four- and five-storey rows.
 - [The 160 walk-ups](docs/diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. Select **Kangyi homes** in **Places** to explore the neighbourhood. The [photo and sales review](docs/diewu-evidence.md) explains the six-storey estimate.
 - [Clifford Wonderland](docs/wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](docs/wonderland-evidence.md) explain the height assumptions.
 - [Tower elevations](docs/tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](docs/lakeside-evidence.md). [Clifford Hotel](docs/clifford-hotel.md) documents the rebuilt façade and east approach.
@@ -44,7 +45,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
 
 - [Development notes](docs/development.md) cover the changes, repeatable checks and open questions.
-- [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicting counts.
+- [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicts in the export and a separate runtime change to 148 northern records.
 - [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
 - [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
 - [Summer rain](docs/showers.md) covers local weather records, wet-weather traffic, reflections and rain sound.

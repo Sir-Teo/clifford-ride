@@ -163,19 +163,20 @@ export function balconyKey(Q,A,B,y,normal,trim,center){
 export function walkupPanels(plan,{a,b,top,hi,tint,Q,buf,cx,cz,bi},B,i){
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
   const n=[-dz,0,dx],P=(s,y,d=0)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d];
-  const w=L/plan.cells.length,fh=(top-hi)/6;
+  const floors=plan.floors||6,w=L/plan.cells.length,fh=(top-hi)/floors;
   for(let q=0;q<plan.cells.length;q++){
     const kind=plan.cells[q],s=q*w,t=s+w,col=plan.cols[q],seed=wallSeed(bi,i,q);
     if(kind==='window'||kind==='balcony'){
-      for(let f=0;f<6;f+=3){
-        const y=hi+fh*f,Y=y+fh*3,u=col/4,v=f?1.25:.25;
+      for(let f=0;f<floors;f+=3){
+        const rows=Math.min(3,floors-f);
+        const y=hi+fh*f,Y=y+fh*rows,u=col/4,v=f?1.25:.25;
         B.quad(P(s,y),P(t,y),P(t,Y),P(s,Y),n,
-          [[u,v],[u+.25,v],[u+.25,v+.75],[u,v+.75]],tint,seed);
+          [[u,v],[u+.25,v],[u+.25,v+rows/4],[u,v+rows/4]],tint,seed);
       }
       continue;
     }
     Q.quad(P(s,hi),P(t,hi),P(t,top),P(s,top),n,uv(w/3,6),tint);
-    if(kind!=='stair')continue;
+    if(kind!=='stair'||plan.family)continue;
     const center=(s+t)/2;
     const panel=(m,l,r,y,h,d,c)=>m.quad(P(center+l,y,d),P(center+r,y,d),
       P(center+r,y+h,d),P(center+l,y+h,d),n,uv(),c);

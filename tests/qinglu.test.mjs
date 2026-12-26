@@ -1,0 +1,140 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as W from '../world.js';
+import {cuiyiIndex} from '../cuiyi-site.js';
+import {luyiSiteIndex} from '../luyi-site.js';
+import {qingyiSite} from '../qingyi-site.js';
+import {planDiewuDoors} from '../diewu-doors.js';
+import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
+import {qingyiPlates,qingluDoors} from '../qinglu-doors.js';
+import {walkupPanels} from '../diewu-elevation.js';
+
+const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
+const {osm}=JSON.parse(readFileSync(new URL('../docs/footprint-sources.json',import.meta.url)));
+W.setData(data);W.prepRoads();
+const {roads,ground,roadGap,pts}=W;
+const pairs=cuiyiIndex(data.buildings,roads);
+const rows=luyiSiteIndex(data,{ground,roadGap});
+const area=p=>p.reduce((s,[x,z],i)=>{
+  const [u,v]=p[(i+1)%p.length];return s+x*v-z*u;
+},0)/2;
+const tops=data.buildings.flatMap((b,i)=>{
+  const pair=pairs.get(b);
+  if(pair&&pair.owner!==b)return [];
+  const p=pair?.p||pts(b[4]),cuiyi=pair?.site,qingyi=qingyiSite(b,roads),luyi=rows.get(b);
+  if(!cuiyi&&!qingyi&&!luyi)return [{p}];
+  if(area(p)>0)p.reverse();
+  let high=-Infinity;
+  for(const [j,[x,z]] of p.entries()){
+    const [u,v]=p[(j+1)%p.length],count=Math.ceil(Math.hypot(u-x,v-z)/2);
+    for(let k=0;k<count;k++)high=Math.max(high,ground(x+(u-x)*k/count,z+(v-z)*k/count));
+  }
+  return [{i,p,qingyi,cuiyi,luyi,lo:high+.25}];
+});
+planDiewuDoors(tops,{ground,roadGap,items:data.items});
+const sites=tops.filter(t=>t.qingyi||t.cuiyi||t.luyi);
+
+test('74 shared walls close 148 records, leaving the shallow rows and outlier untouched',()=>{
+  assert.equal(pairs.size,148);
+  const ledger=osm.filter(row=>row[6]===34);
+  const expected=ledger.filter(([i])=>!rows.has(data.buildings[i])&&i!==843);
+  assert.equal(expected.length,148);
+  assert.ok(expected.every(([i,,,,,,,,levels])=>levels==='4'&&pairs.has(data.buildings[i])));
+  assert.equal(pairs.has(data.buildings[843]),false);
+  for(const pair of new Set(pairs.values())){
+    const [a,b]=pair.members.map(i=>data.buildings[i]);
+    assert.equal(pairs.get(a),pairs.get(b));
+    const A=pts(a[4]),B=pts(b[4]);
+    const seam=A.filter(([x,z])=>B.some(([u,v])=>u===x&&v===z));
+    assert.equal(seam.length,2);
+    assert.ok(Math.abs(seam[0][1]-seam[1][1])>=14);
+    assert.equal(pair.p.length,A.length+B.length-4);
+    assert.ok(area(pair.p)<0);
+    // Omitted seam endpoints differ slightly from the interpolated line
+    // because the source vertices were rounded to decimetres.
+    assert.ok(Math.abs(area(pair.p)+Math.abs(area(A))+Math.abs(area(B)))<2.4);
+    assert.equal(cuiyiIndex([a],roads).size,0);
+    const changed=b.slice();changed[1]++;
+    assert.equal(cuiyiIndex([a,changed],roads).size,0);
+  }
+});
+
+test('all 588 plans have one stair, matching level and independent window lighting',()=>{
+  assert.equal(sites.length,588);
+  const mats=new Map(),buf=m=>{
+    if(!mats.has(m))mats.set(m,new W.Buf());
+    return mats.get(m);
+  };
+  const fits=[];
+  for(const t of sites){
+    const {luyi,p,lo}=t,door=luyi?.door||t.walkup,F=luyi?4:5;
+    assert.ok(door,'door at '+t.i);
+    const walls=qingluPlan(p,t);
+    assert.equal(walls.flatMap(w=>w.cells).filter(k=>k==='stair').length,1);
+    assert.equal(walls[door.edge].cells[door.bay],'stair');
+    if(!luyi){
+      assert.equal(walls[door.edge].cells.filter(k=>k==='balcony').length,2);
+      assert.equal(door.bay,(walls[door.edge].cells.length-1)/2);
+      assert.equal(door.edge,(t.qingyi||t.cuiyi).frontEdge);
+    }
+    for(const [i,w] of walls.entries()){
+      assert.equal(w.floors,F);
+      if(w.party)assert.ok(w.cells.every(k=>k==='solid'));
+      const detail={a:p[i],b:p[(i+1)%p.length],hi:lo,top:lo+3.1*F,par:1,trim:[1,1,1],tint:[1,1,1],
+        Q:buf('plain'),buf,bi:t.i,rng:W.rng,cx:0,cz:0,fits};
+      if(Math.hypot(detail.a[0]-detail.b[0],detail.a[1]-detail.b[1])<2)continue;
+      let rowsDrawn=0;
+      walkupPanels(w,detail,{quad(a,b,c,d,n,uv,col,seed){
+        assert.ok(Number.isInteger(seed));
+        const rows=(uv[2][1]-uv[0][1])*4;
+        assert.equal(uv[0][1]%1,.25);
+        assert.ok(rows>0&&rows<=3&&Math.abs(c[1]-a[1]-rows*3.1)<1e-5);
+        rowsDrawn+=rows;
+      }},i);
+      assert.equal(rowsDrawn,w.cells.filter(c=>c==='window'||c==='balcony').length*F);
+      qingluTrim(w,detail);
+    }
+  }
+  for(const [name,b] of mats){
+    assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite),name);
+    assert.ok(b.I.subarray(0,b.ni).every(v=>v<b.nv));
+  }
+  for(const mat of ['crossRail','flowerRail','tile','foyer','cloth'])assert.ok(mats.get(mat).nv>0);
+});
+
+test('Qingyi plates retain the exact street and block. Cuiyi has no invented numbers',()=>{
+  const addresses=sites.filter(t=>t.qingyi),text=[];
+  const plates=qingyiPlates(addresses,{fillRect(){},strokeRect(){},fillText(s){text.push(s)}});
+  assert.equal(plates.size,166);
+  assert.equal(new Set([...plates.values()].map(String)).size,166);
+  for(const [i,t] of addresses.entries()){
+    assert.equal(text[2*i],'祈福'+t.qingyi.street);
+    assert.equal(text[2*i+1],data.buildings[t.i][3].match(/\d+/)[0]);
+    assert.ok(plates.get(t.qingyi.address).flat().every(v=>v>0&&v<1));
+  }
+  const counts={};
+  qingluDoors(sites,{ground,plates,box:(m,x,y,z,w,h,d)=>{
+    assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&Math.min(w,h,d)>0);
+  },buf:m=>({quad(a,b,c,d,n,uv){
+    assert.ok([a,b,c,d,n,uv].flat(2).every(Number.isFinite));
+    counts[m]=(counts[m]||0)+1;
+  }})});
+  assert.equal(counts.qingyiNumber,166);
+  assert.equal(counts.tile,74);
+});
+
+test('74 shared approaches reach their lane without paving over its edge',()=>{
+  const shared=sites.filter(t=>t.cuiyi);
+  assert.equal(shared.length,74);
+  assert.equal(shared.filter(t=>t.cuiyi.street).length,62);
+  for(const {i,cuiyi,walkup} of shared){
+    const {roadIndex,street,faces}=cuiyi;
+    assert.equal(roads[roadIndex].n||null,street);
+    assert.equal(faces[0].edge,walkup.edge);
+    assert.equal(faces[0].roadIndex,roadIndex);
+    const setback=faces[0].gap-walkup.depth;
+    assert.ok(walkup.depth>1.55,'canopy clearance at '+i);
+    assert.ok(setback>=.119&&setback<.25,'pavement setback at '+i);
+  }
+});
