@@ -66,7 +66,36 @@ async function test() {
         await page.keyboard.press('m');
         await step(2);
       }
-      await cta.tap();
+      if(i===0){
+        await page.locator('#bSchool').tap();
+        await step(2);
+        assert.equal(await page.locator('#bTime').textContent(),'Morning');
+        const school=await page.evaluate(()=>{
+          const {bike,tick}=window.ride, cues=new Set(), roads=new Set();
+          const status=document.getElementById('journey');
+          let jump=0,edge=-Infinity,steps=0;
+          while(steps<4500 && status.dataset.state==='riding'){
+            const {x,z}=bike;
+            tick(.05);
+            steps++;
+            jump=Math.max(jump,Math.hypot(bike.x-x,bike.z-z));
+            edge=Math.max(edge,bike.on.e);
+            roads.add(bike.on.r.i);
+            cues.add(document.getElementById('tourCue').textContent);
+          }
+          return {x:bike.x,z:bike.z,speed:bike.v,jump,edge,seconds:steps*.05,roads:[...roads],cues:[...cues]};
+        });
+        console.log('Morning',school);
+        assert.equal(await state(),'arrived');
+        assert(school.edge<.4 && school.jump<1 && school.speed===0);
+        for(const id of [8,120,569,11,192])assert(school.roads.includes(id));
+        for(const cue of ['First exit','Right on Xueyuan Rd','School on left'])assert(school.cues.includes(cue));
+        assert(Math.hypot(school.x-237,school.z+156)<3);
+        await page.locator('#bLake').tap();
+        assert.equal(await state(),'riding');
+        assert.equal(await page.locator('#bTime').textContent(),'Sunset');
+        assert.deepEqual(await page.evaluate(()=>[window.ride.bike.x,window.ride.bike.z]),[school.x,school.z]);
+      }else await cta.tap();
       await step(2);
       const trip=await page.evaluate(() => {
         const {bike,tick}=window.ride;
@@ -111,6 +140,7 @@ async function test() {
     await page.locator('#bMore').tap();
     await page.locator('#bLang').tap();
     assert.match(await cta.textContent(),/祈福湖/);
+    assert.match(await page.locator('#bSchool').textContent(),/正门到学校/);
     await cta.tap();
     await step(2);
     assert.equal(await page.locator('#tourCue').textContent(),'前往祈福湖');

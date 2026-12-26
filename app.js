@@ -252,6 +252,14 @@ function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
 }
 $('bLake').onclick=()=>{
   if(paused||fly||mode!=='ride'||$('bLake').hidden)return;
+  if(tour.atSchool){
+    setTime(1);
+    tour.begin();
+    tour.update(bike,0);
+    setCruise(true);
+    cvs.focus({preventScroll:true});
+    return;
+  }
   // Fit the 295 m wide lake in portrait too, leaving room for the shore.
   const d=clamp(340/(1.2*cam.aspect),435,850);
   toAir({x:425,z:607,d,yaw:.09,p:.83});
@@ -276,15 +284,17 @@ function setCruise(v){
   if(!cruise)pull=stuckT=fails=0;
   cruiseButton();
 }
-$('bTour').onclick=()=>{
-  if(paused||fly||mode!=='air')return;
+function startRide(kind){
+  const start=tour.startAt(kind);
+  if(!start||paused||fly||mode!=='air')return;
   audio();
-  setTime(1);
-  const [x,z]=tour.departure;
-  land(x,z,Math.PI);
-  if(fly)tour.begin();
+  setTime(kind==='school'?0:1);
+  land(...start,kind==='school'?0:Math.PI);
+  if(fly)tour.begin(kind);
   cvs.focus({preventScroll:true});
-};
+}
+$('bTour').onclick=()=>startRide('lake');
+$('bSchool').onclick=()=>startRide('school');
 // ---------- ride physics
 let stuckT=0,pull=0,fails=0;
 function ride(dt){const px0=bike.x,pz0=bike.z;
@@ -337,14 +347,14 @@ const menu=mapControls($,pins,({x,z})=>{
   audio();
   land(x,z);
 });
-function doPins(){const show=mode==='air'&&!fly;$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-176,innerHeight-106,352,106],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
+function doPins(){const show=mode==='air'&&!fly;$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-128,536,128],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').style.opacity=0,5200)}
 function ui(){const air=mode==='air';tour.ui(air&&!fly);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
 function words(){book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;
 function pauseWorld(v) {
   paused=v;
-  for(const id of ['view','tools','pins','bTour','bLake'])$(id).inert=v;
+  for(const id of ['view','tools','pins','guidedRides','bLake'])$(id).inert=v;
   for(const k in key)key[k]=0;
 }
 function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true});if(AC)v?AC.suspend():AC.resume()}

@@ -30,12 +30,26 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #pins button::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;background:rgba(255,255,255,.85)}
 #pins button:hover{background:var(--hot)}
 #pins small{display:block;font-size:13px;opacity:.85}
-#bTour{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 28px);width:max-content;padding:11px 18px 11px 12px;text-align:left;line-height:1.3;background:#13352ff2;border:1px solid #ffffff36;border-radius:18px;box-shadow:0 4px 18px #09251f40}
-#bTour svg{width:42px;height:42px;flex:none;color:#ff9a60}
-#bTour b{font-size:17px;font-weight:600}
-#bTour small{display:block;margin-top:2px;color:#d7e8e2;font-size:14px}
-#bTour::after{content:'';border:solid #ff9a60;border-width:2px 2px 0 0;transform:rotate(45deg);width:8px;height:8px;margin:0 3px 0 5px}
-#bTour:hover{background:#214f42}
+#guidedRides{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(490px,calc(100vw - 24px));padding:7px;line-height:1.25;background:#10332ff5;border:1px solid #ffffff36;border-radius:19px;box-shadow:0 4px 18px #09251f40}
+#ridesTitle{text-align:center;font-size:13px;letter-spacing:.08em;color:#d6eae1;margin:1px 0 6px}
+#guidedRides>div{display:flex;gap:6px}
+#guidedRides button{display:flex;flex:1;align-items:center;justify-content:center;gap:12px;padding:9px 4px;text-align:left;background:#245146;border-radius:12px}
+#guidedRides svg{width:38px;height:38px;flex:none;color:#ff9a60}
+#guidedRides #bSchool svg{color:#ffda8b}
+#guidedRides b{font-size:17px;font-weight:600}
+#guidedRides small{display:block;margin-top:2px;color:#d7e8e2;font-size:14px}
+#guidedRides button:hover{background:#316351}
+@media(max-width:480px){
+  #guidedRides button{gap:6px}
+  #guidedRides svg{width:27px;height:27px}
+  #guidedRides b{font-size:15px}
+  #guidedRides small{font-size:13px}
+  #hud.onTour{max-width:calc(100vw - 32px);gap:9px}
+}
+@media(max-width:366px){
+  #guidedRides svg{display:none}
+  #hud.onTour #mini{width:76px;height:76px}
+}
 #hud.onTour #zone{display:none}
 #hud.onTour>div{padding:9px 14px 11px;background:#0c2624df;border-radius:14px;text-shadow:none}
 #hud.onTour #street{font-size:15px;color:#d7e8e2}
@@ -103,8 +117,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   #tools button{padding:0 9px}
 }
 @media(max-height:500px){
-  #bTour{bottom:10px;padding:7px 14px}
-  #bTour svg{width:32px;height:32px}
+  #guidedRides{bottom:max(8px,env(safe-area-inset-bottom))}
+  #guidedRides button{padding:5px}
+  #guidedRides svg{width:32px;height:32px}
   #head p{font-size:13px}
   #tip{top:65px}
   #mini{width:80px;height:80px}
@@ -114,6 +129,16 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
+<section id="guidedRides" aria-labelledby="ridesTitle" hidden>
+<p id="ridesTitle"></p>
+<div>
+<button id="bSchool" hidden>
+  <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
+    <circle cx="21" cy="21" r="9" fill="currentColor"/>
+    <path d="M21 3v4m0 28v4M3 21h4m28 0h4M8 8l3 3m20 20 3 3M8 34l3-3m20-20 3-3"/>
+  </svg>
+  <span><b id="schoolName"></b><small id="schoolDetail"></small></span>
+</button>
 <button id="bTour" hidden>
   <svg viewBox="0 0 42 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
     <path d="M5 25h32M10 30h22M16 35h10M21 5v4M6 11l3 3M36 11l-3 3M3 19l3 1M39 19l-3 1"/>
@@ -121,6 +146,8 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   </svg>
   <span><b id="tourName"></b><small id="tourDetail"></small></span>
 </button>
+</div>
+</section>
 <div id="head" hidden><h2>祈福新村</h2><p id="sub"></p></div>
 <div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div>
 <div id="journey" hidden>

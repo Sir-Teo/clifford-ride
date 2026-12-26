@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as world from '../world.js';
 import {lakeRoute, lakeTour} from '../tour.js';
+import {schoolRoute} from '../itinerary.js';
 
 world.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
 world.prepRoads();
@@ -49,4 +50,67 @@ test('staying on the route, arriving and leaving restore the expected controls',
   assert.equal(tour.update({x:305,z:35},.05),'off');
   assert($('journey').hidden);
   assert(!tour.active);
+});
+
+
+test('the morning route uses real shared nodes and can be rebuilt after reordering',()=>{
+  const trip=schoolRoute([...world.roads].reverse());
+  assert(Math.abs(trip.length-866.21)<.01);
+  assert.deepEqual(trip.course.at(-1),lakeRoute(world.roads).course[0]);
+  const roads=new Set();
+  let progress=0;
+  for(let i=0;i<trip.course.length-1;i++){
+    const [x,z]=trip.course[i], [X,Z]=trip.course[i+1];
+    const l=Math.hypot(X-x,Z-z);
+    for(let j=0;j<l;j++){
+      const bike={x:x+(X-x)*j/l,z:z+(Z-z)*j/l};
+      const {position,gap}=trip.project(bike);
+      assert(gap<1e-6 && Math.abs(position-progress-j)<1e-6);
+      const {r,d,dir}=trip.target(bike);
+      roads.add(r.i);
+      assert.equal(dir,1);
+      const [tx,tz]=world.at(r,d);
+      const future=trip.project({x:tx,z:tz});
+      assert(Math.abs(future.position-Math.min(trip.length,position+6))<1e-6);
+    }
+    progress+=l;
+  }
+  assert.deepEqual([...roads],[8,120,569,11,192]);
+});
+
+test('missing, reversed or ambiguous roundabout connections disable the morning ride',()=>{
+  const roads=world.roads, missing=roads.filter(r=>r.i!==120);
+  assert.equal(schoolRoute(missing),null);
+  assert.equal(schoolRoute([...roads,roads[120]]),null);
+  assert.equal(schoolRoute([...missing,{...roads[120],p:[...roads[120].p].reverse()}]),null);
+});
+
+test('directions follow the rider through the roundabout, takeover and continuation',()=>{
+  const nodes={};
+  const $=id=>nodes[id]??={classList:new Set(),dataset:{},style:{}};
+  $('hud').classList.remove=$('hud').classList.delete;
+  const guide=lakeTour(world.roads,$,()=>'zh');
+  guide.ui(true);
+  assert.equal($('bSchool').hidden,false);
+  guide.begin('school');
+  assert.equal($('tourDistance').textContent,'866 米');
+  guide.update({x:-122,z:-582},.05);
+  assert.equal($('tourCue').textContent,'从第一出口驶出');
+  const held=guide.remaining;
+  guide.update({x:-122,z:-582},5);
+  assert.equal(guide.remaining,held);
+  guide.update({x:222,z:-589},.05);
+  assert.equal($('tourCue').textContent,'右转进入学院路');
+  assert.equal(guide.update({x:290,z:-480},.05),'off');
+  guide.begin('school');
+  assert.equal(guide.update({x:237,z:-156},.05),'arrived');
+  assert.equal($('bLake').textContent,'继续前往祈福湖');
+  assert(guide.atSchool);
+  guide.update({x:238,z:-140},.05);
+  assert(!guide.atSchool && $('bLake').hidden);
+  guide.begin('school');
+  guide.update({x:237,z:-156},.05);
+  guide.begin();
+  assert(guide.active && $('bLake').hidden);
+  assert.equal($('tourDistance').textContent,'709 米');
 });
