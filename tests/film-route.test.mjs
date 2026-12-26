@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose} from '../tools/ride-footage.cjs';
+import {shots,garden,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose} from '../tools/ride-footage.cjs';
 import {haiqingDrive} from '../haiqing-site.js';
 import {yueDrives,yueTour} from '../yue-roads.js';
 import {seg} from '../navigation.js';
@@ -41,6 +41,18 @@ test('school camera clears the booth and the last street frame faces the gate',(
   assert.ok(p.v<.13&&p.x<COURT.x);
 });
 
+
+test('the 20-second garden ride follows the gate approach at two thirds of its speed',()=>{
+  const original=shots.find(s=>s[0]==='street');
+  assert.equal(garden[1],20*24);
+  for(let i=0;i<garden[1];i++){
+    const a=pose(garden,i),b=pose(original,i*2/3),c=pose(garden,i+1);
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.0001);
+    assert.ok(Math.abs(a.v-b.v*2/3)<.00001);
+    assert.ok(Math.abs(a.v+c.v-48*Math.hypot(c.x-a.x,c.z-a.z))<.0001);
+    assert.ok(Math.abs(a.pan-b.pan)<.0001&&Math.abs(a.tilt-b.tilt)<.0001);
+  }
+});
 
 test('the 12 second Ninth Street take looks from the detached homes to the shared roofs at a steady pace',async()=>{
   const W=await import('../world.js');

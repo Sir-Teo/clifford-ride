@@ -42,7 +42,11 @@ const arch=['arch',108,-1235.5,163,-Math.PI/2,2.1,-.255,-1.027,.081,0];
 const hujing=['hujing',288,98.75,342.72,Math.atan2(-239.5,.4),2,-.066,-1.295,.118,0];
 // West across the rubber strip, coming to rest opposite the old green sign.
 const fulin=['fulin',288,635.58,-208.596,Math.atan2(-255.1,-.9),2.12,.045,1.264,.102,0];
-const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
+// A fresh 20-second ride over the same ground. The speedometer and
+// wheel rotation track the longer take independently of playback rate.
+const garden=[...shots.find(s=>s[0]==='street')];
+garden[0]='garden';garden[1]=480;garden[5]*=2/3;
+const takes=[...shots,garden,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -79,7 +83,7 @@ function pose(shot,frame){
       return {x:-593.35+19.45*Math.cos(a),z:511+19.45*Math.sin(a),h:a,v,pan,tilt};
     }
   }
-  if(name==='street'){
+  if(name==='street'||name==='garden'){
     // Integrate the braking curve, so the wheel speed always matches
     // the position. Glance across the street, then look at the gate.
     const b=Math.max(0,(u-.146)/.854);
@@ -92,7 +96,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose};
+module.exports={shots,garden,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);

@@ -54,6 +54,7 @@ button[aria-current]::after{content:"";margin-left:auto;border-left:7px solid;bo
 .speed{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;margin-top:.5rem;
   color:var(--soft);font-size:.83rem;font-variant-numeric:tabular-nums}
 .speed small{font-size:inherit;color:var(--gold)}
+#watchTime{margin-left:auto}
 .rates{display:flex;gap:2px}
 .rates button{min-width:46px;justify-content:center;border:0;border-radius:5px;
   font-size:inherit;padding:0 .6rem;font-weight:600}
@@ -111,6 +112,7 @@ nav .primary:hover{background:#ffd5ad}
           <button type="button" data-rate="0.75" aria-pressed="false" aria-controls="film">0.75×</button>
           <button type="button" data-rate="0.5" aria-pressed="false" aria-controls="film">0.5×</button>
         </div>
+        <span id="watchTime" aria-live="polite" hidden></span>
       </div>
     </div>
     <section aria-labelledby="chapters">
@@ -126,7 +128,7 @@ nav .primary:hover{background:#ffd5ad}
       </div>
       <a class="other-film" id="longer" href="./tour.html?cut=full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
-        <span>All fifteen chapters</span><small>02:24</small>
+        <span>All fifteen chapters</span><small>02:31</small>
       </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
@@ -212,7 +214,7 @@ const clips = new Map([
     place:'绿怡花园18街2号', file:'eighteenth-street', route:'ride18', action:'Ride 18th Street',
     seconds:20, caption:'18th Street · A slower approach to No. 2',
     notes:['Follow the garden walls east, then look right past the white Mercedes as the bike slows at the gate.',
-           'This cut plays the approach at two-thirds speed. The bike display shows the original riding speed.']
+           'The bike starts at 9.6 km/h and coasts to the gate. The display follows the slower ride.']
   }],
   ['9', {
     place:'绿怡花园九街', file:'ninth-street', route:'ride9', action:'Ride 9th Street',
@@ -299,26 +301,28 @@ if (clips.has(street)) {
     document.getElementById('locationNote').textContent = estimate;
     document.querySelector('#estimate a').href = './layout.html#' + layout;
   }
-  download.href = film.querySelector('a').href = './media/' + file + '.mp4';
-  film.poster = './media/' + file + '.jpg';
+  const version = street === '18' ? '?v=garden20' : '';
+  download.href = film.querySelector('a').href = './media/' + file + '.mp4' + version;
+  film.poster = './media/' + file + '.jpg' + version;
   film.setAttribute('aria-label',seconds + ' seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
   document.title = 'Clifford Ride / Fifteen chapters · Bicycle POV';
   document.querySelector('.caption').textContent = 'All fifteen chapters · From the main gate to Wonderland at night';
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT144S';
-  duration.textContent = '02:24';
+  duration.dateTime = 'PT150.667S';
+  duration.textContent = '02:31';
   const list = document.querySelector('.chapters');
   const [lake, night] = Array.from(list.children).slice(-2);
-  // Match the edit in tools/ride-reel.py. Insert each 12s ride at the
-  // original cut to the lake. Keep both the button and label in sync.
-  // The longer solo cut at No. 2 already has its own chapter in the highlights.
+  // The full cut uses the 20-second approach from the standalone film.
+  // Convert the original lake and night marks back to 24 fps frames
+  // before moving them so a rounded timestamp cannot shift a chapter.
   const labels = [...clips.keys()].filter(key => key !== '18');
-  const first = Number(lake.dataset.time);
+  const first = Number(list.querySelector('[data-place="18"]').dataset.time) + clips.get('18').seconds;
+  const shift = first + labels.length * 12 - Math.round(Number(lake.dataset.time)*24)/24;
   const stamp = (button, seconds) => {
     button.dataset.time = seconds.toFixed(3);
     button.querySelector('span').textContent =
-      Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(2).padStart(5,'0');
+      Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(2).padStart(5,'0').replace(/\.00$/, '');
   };
   for (const [index, label] of labels.entries()) {
     const stop = document.createElement('button');
@@ -328,13 +332,13 @@ if (clips.has(street)) {
     lake.before(stop);
   }
   for (const button of [lake, night])
-    stamp(button, Number(button.dataset.time) + labels.length * 12);
+    stamp(button, Math.round(Number(button.dataset.time)*24)/24 + shift);
   const other = document.getElementById('longer');
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate highlights';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=144';
-  film.setAttribute('aria-label','Clifford Ride, all fifteen cycling chapters in 144 seconds');
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=151';
+  film.setAttribute('aria-label','Clifford Ride, all fifteen cycling chapters in 2 minutes 31 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;
@@ -348,15 +352,26 @@ film.load();
 const nativeRate = document.getElementById('nativeRate');
 const moreFilms = Array.from(document.querySelectorAll('.other-film'));
 function shareChapter(place) {
-  if (!place || !/^https?:/.test(location.protocol)) return;
+  if (!/^https?:/.test(location.protocol)) return;
   const url = new URL(location.href);
-  url.searchParams.set('chapter',place);
+  if (place) url.searchParams.set('chapter',place);
   const rate = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
   if (rate && film.playbackRate < 1) url.searchParams.set('speed',rate.dataset.rate);
   else url.searchParams.delete('speed');
   if (url.href !== location.href) history.replaceState(null,'',url);
 }
+// The chapter list follows the native seek bar. Give the viewer the
+// actual run time separately, including for browser-supplied speeds.
+function showWatchTime() {
+  const time = document.getElementById('watchTime');
+  const seconds = Math.round(film.duration / film.playbackRate);
+  time.hidden = !Number.isFinite(seconds) || seconds <= 0 || film.playbackRate === 1;
+  time.textContent = time.hidden ? '' : Math.floor(seconds / 60) + ':' +
+    String(seconds % 60).padStart(2,'0') + ' at this speed';
+}
+film.addEventListener('durationchange',showWatchTime);
 function showRate() {
+  showWatchTime();
   const selected = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
   for (const button of rates) button.setAttribute('aria-pressed', button === selected);
   // Preserve a slower pace when opening a different ride.

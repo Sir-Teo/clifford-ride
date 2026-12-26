@@ -56,6 +56,8 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await rates.nth(1).click();
     await checkRate(.75);
     assert(await player.evaluate(v=>v.paused),'speed changes must not start playback');
+    assert.equal(new URL(page.url()).searchParams.get('speed'),'0.75');
+    assert.equal(await page.locator('#watchTime').innerText(),'1:04 at this speed');
     // Playback from zero could reach an early chapter before the timeout.
     // Require a completed seek near the target before checking playback.
     await page.locator('video').evaluate(v=>{
@@ -111,10 +113,12 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert.equal(await page.locator('.index time').innerText(),'00:'+seconds);
       if(query==='18'){
         assert.equal(await page.locator('#chapters').innerText(),'绿怡花园18街2号');
-        assert.match(await page.locator('.street-note').innerText(),/two-thirds speed/);
+        assert.match(await page.locator('.street-note').innerText(),/9\.6 km\/h/);
       }
-      assert.equal(extra[1],new URL('media/'+file+'.mp4',root).href);
-      assert.equal(await player.evaluate(v=>v.poster),new URL('media/'+file+'.jpg',root).href);
+      assert.equal(await page.locator('#watchTime').innerText(),query==='18'?'0:27 at this speed':'0:24 at this speed');
+      const version=query==='18'?'?v=garden20':'';
+      assert.equal(extra[1],new URL('media/'+file+'.mp4'+version,root).href);
+      assert.equal(await player.evaluate(v=>v.poster),new URL('media/'+file+'.jpg'+version,root).href);
       assert.deepEqual(extra.slice(2),[1280,720,1280,720]);
       assert.equal(await page.locator('a[download]').evaluate(a=>a.href),extra[1]);
       assert.equal(await page.locator('video a').evaluate(a=>a.href),extra[1]);
@@ -161,13 +165,14 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await page.waitForURL(new URL('tour.html?cut=full&speed=0.5',root).href);
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
-    assert.ok(Math.abs(long[0]-144)<.08);
-    assert.equal(long[1],new URL('media/estate-tour.mp4?v=144',root).href);
+    assert.ok(Math.abs(long[0]-3616/24)<.08);
+    assert.equal(await page.locator('#watchTime').innerText(),'5:01 at this speed');
+    assert.equal(long[1],new URL('media/estate-tour.mp4?v=151',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
-      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,85.333,97.333,109.333,121.333,133.333,138.667]);
+      [0,8,13.333,18.667,24,44,56,68,80,92,104,116,128,140,145.333]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for(const [chapter,seconds] of [[14,138.667],[12,121.333],[11,109.333],[10,97.333],[9,85.333],[8,73.333],[7,61.333],[6,49.333],[4,24]]){
+    for(const [chapter,seconds] of [[14,145.333],[12,128],[11,116],[10,104],[9,92],[8,80],[7,68],[6,56],[5,44],[4,24]]){
       await stops.nth(chapter).click();
       await page.waitForFunction(t=>{
         const v=document.querySelector('video');
@@ -179,6 +184,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     await checkRate(.75);
     assert.ok(await player.evaluate(v=>v.paused));
+    assert.equal(await page.locator('#watchTime').innerText(),'3:21 at this speed');
     await stops.nth(4).click();
     await page.waitForFunction(()=>{
       const v=document.querySelector('video');
@@ -189,7 +195,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await rates.first().click();
     await checkRate(1);
     assert.equal(new URL(page.url()).searchParams.get('speed'),null);
-    for(const [chapter,time] of [['18',24],['hujing',109.333],['fulin',121.333]]){
+    for(const [chapter,time] of [['18',24],['hujing',116],['fulin',128]]){
       await page.goto(new URL('tour.html?cut=full&speed=0.75&chapter='+chapter,root).href);
       await page.waitForFunction(t=>{
         const v=document.querySelector('video');

@@ -6,6 +6,10 @@ import sys
 import tempfile
 
 media = pathlib.Path(__file__).resolve().parents[1] / 'media'
+# Frame offsets in the 24 fps highlights. Preserve the lead-in and both
+# evening shots, and substitute the full approach for the short one.
+garden_start, lake_start, original = 24 * 24, 896, 48 * 24
+garden_frames, clip = 20 * 24, 12 * 24
 inserts = [
     ('ninth-street.mp4', '绿怡花园九街 · LÜYI GARDEN   /   9TH STREET'),
     ('haojing.mp4', '湖畔豪庭 · HUPAN HAOTING   /   HAOJING WEST ROAD'),
@@ -16,8 +20,9 @@ inserts = [
     ('hujing.mp4', '湖景居 · LAKE VIEW'),
     ('fulin.mp4', 'B区 · 福临十一街 · FULIN 11TH STREET'),
 ]
-inputs = [media / 'clifford-ride.mp4', *(media / name for name, _ in inserts)]
-splice, original, clip = 896, 48 * 24, 12 * 24
+inputs = [media / 'clifford-ride.mp4', media / 'eighteenth-street.mp4', *(media / name for name, _ in inserts)]
+first_insert = garden_start + garden_frames
+shift = first_insert + len(inserts) * clip - lake_start
 
 
 def chapters(rate=24):
@@ -26,11 +31,10 @@ def chapters(rate=24):
     ]))
     marks = [(round(float(c['start_time']) * 24), c['tags']['title']) for c in info['chapters']]
     # Hold the original 18th Street arrival at 00:24 and finish at night.
-    assert len(marks) == 7 and marks[5][0] == splice
-    extra = len(inserts) * clip
-    middle = [(splice + i * clip, title) for i, (_, title) in enumerate(inserts)]
-    marks = marks[:5] + middle + [(frame + extra, title) for frame, title in marks[5:]]
-    ends = [frame for frame, _ in marks[1:]] + [original + extra]
+    assert len(marks) == 7 and marks[4][0] == garden_start and marks[5][0] == lake_start
+    middle = [(first_insert + i * clip, title) for i, (_, title) in enumerate(inserts)]
+    marks = marks[:5] + middle + [(frame + shift, title) for frame, title in marks[5:]]
+    ends = [frame for frame, _ in marks[1:]] + [original + shift]
     yield ';FFMETADATA1'
     yield 'title=Clifford Ride · 祈福新邨'
     yield 'comment=3D reconstruction. Map © OpenStreetMap contributors, ODbL.'
@@ -40,16 +44,16 @@ def chapters(rate=24):
 
 def assemble(output):
     # At 24 fps and 48 kHz each frame spans exactly 2000 stereo samples.
-    parts = [(0, 0, splice)]
-    parts.extend((i, 0, clip) for i in range(1, len(inputs)))
-    parts.append((0, splice, original))
+    parts = [(0, 0, garden_start), (1, 0, garden_frames)]
+    parts.extend((i, 0, clip) for i in range(2, len(inputs)))
+    parts.append((0, lake_start, original))
     filters = []
     for i, (source, a, b) in enumerate(parts):
         video = f'[{source}:v]trim=start_frame={a}:end_frame={b},setpts=PTS-STARTPTS'
         audio = f'[{source}:a]atrim=start_sample={a*2000}:end_sample={b*2000},asetpts=PTS-STARTPTS'
         if i == 0:
-            video += ',fade=out:s=889:n=7'
-            audio += ',afade=out:ss=1777600:ns=14400'
+            video += f',fade=out:s={b-7}:n=7'
+            audio += f',afade=out:ss={b*2000-14400}:ns=14400'
         if i == len(parts) - 1:
             video += ',fade=in:s=0:n=7'
             audio += ',afade=in:ss=0:ns=14400'
@@ -77,7 +81,7 @@ def slow_copy(output):
         'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_streams',
         '-of', 'json', source,
     ]))['streams'][0]
-    frames = original + clip * len(inserts)
+    frames = original + shift
     if (video['codec_name'], video['r_frame_rate'], int(video['nb_frames'])) != ('h264', '24/1', frames):
         raise ValueError('Rebuild media/estate-tour.mp4 before making a slow copy')
     with tempfile.TemporaryDirectory() as tmp:
