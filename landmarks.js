@@ -24,6 +24,7 @@ import {makeYuxian} from './yuxian.js';
 import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeBanshanGarden} from './banshan-garden.js';
+import {clubPool} from './club-pool.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
@@ -498,7 +499,7 @@ function hospital(site){
   else for(const[x,z]of[[-176,-833],[-113,-848]]){const y=ground(x,z);cyl('white',x,y,z,.22,7,WH,10);put('white',new T.ConeGeometry(8,2.6,24,1,true),at(x,y+6.4,z),[.97,.97,.95]);if(roadGap(x,z)>.5)solid(x,z,.5,.5)}}
 // ---------- hotel, offices, Clifford Wonderland, traffic centre
 const RB=['#d8322b','#ee8a1e','#f2cf2b','#3aa648','#2b7fc9','#6b3fa0'];
-export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];const q0=(x,z)=>inBld(x,z)||x<679||x>742||z<-840||z>-776||Math.hypot(x-690,z+822)<7||Math.hypot(x-732,z+790)<8;
+export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];
 // the big building site west of the workshops: hoardings all along the road
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
 function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
@@ -537,14 +538,6 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
   const T0=tops.find(t=>inside(t.p,828,-910)),y=T0?.top??30;for(const[dx,dz,x,z]of[[-1,0,765,-910],[0,1,828,-857],[0,-1,828,-963],[1,0,893,-910]]){const f=face(x,z,dx,dz,40);if(!f)continue;const w=Math.min(46,f.L*.8);sign(['祈福交通中心','CLIFFORD TRAFFIC CENTER'],f.x+f.nx*.2,f.lo+4.1,f.z+f.nz*.2,f.ry,w*.6,2.8,{bg:'#e9ecec',fg:'#14559f',glow:.8});sign('CLIFFORD WONDERLAND II',f.x+f.nx*.3,f.top-2.2,f.z+f.nz*.3,f.ry,w,3.4,{fg:RB,glow:2});
     for(const s of[-1,1]){const X=f.x-f.nz*s*w*.42,Z=f.z+f.nx*s*w*.42;sign(s>0?['祈福缤纷世界','亲子 美食 娱乐']:['祈福水上世界','CLIFFORD WONDERLAND'],X+f.nx*.24,f.lo+9.6,Z+f.nz*.24,f.ry,9,5,{bg:s>0?'#c8261c':'#1787c4',fg:'#fff',glow:1.2})}}
   {const g=new T.SphereGeometry(8,36,24).toNonIndexed(),p=g.attributes.position,b=buf('white',806,-900),k=b.nv;for(let i=0;i<p.count;i++){const j=i-i%3,a=(Math.atan2(p.getZ(j)+p.getZ(j+1)+p.getZ(j+2),p.getX(j)+p.getX(j+1)+p.getX(j+2))/(2*PI)+1)*12|0,c=lin(a%2?RB[(a>>1)%6]:'#f6f6f2');b.v(806+p.getX(i),y+9+p.getY(i),-900+p.getZ(i),p.getX(i)/8,p.getY(i)/8,p.getZ(i)/8,0,0,...c);b.tri(k+i)}cyl('metal',806,y-1,-900,3,3,'#8c979b',20)}
-  // water park behind the clubhouse
-  {const px=703,pz=-808,gy=ground(px,pz);patch(676,-842,744,-774,8,(g,w,d)=>{g.fillStyle='#d9c9a6';g.beginPath();g.roundRect(0,0,w,d,8);g.fill();g.fillStyle='#e9f4f4';g.beginPath();g.ellipse(27,36,20.8,14.8,.35,0,7);g.ellipse(48,29,12.8,10.8,-.3,0,7);g.fill();g.globalCompositeOperation='source-atop';speck(g,w,d,5000,.05)});const s=new T.Shape(),e=(x,z,a,b,r,n=30)=>Array.from({length:n},(_,i)=>{const t=i/n*2*PI;return[x+Math.cos(t)*a*Math.cos(r)-Math.sin(t)*b*Math.sin(r),z+Math.cos(t)*a*Math.sin(r)+Math.sin(t)*b*Math.cos(r)]});for(const[q,dy]of[[e(703,-806,20,14,.35),0],[e(724,-813,12,10,-.3),.01]]){const g=new T.ShapeGeometry(new T.Shape(q.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/7,p.getZ(i)/7);water(g,0,gy+.16+dy,0);q.forEach((a,i)=>walls.push([...a,...q[(i+1)%q.length]]))}
-    // parasols and loungers round the water
-    {const r=rng(77);for(let i=0;i<34;i++){const a=i/34*2*PI,x=708+Math.cos(a)*(25+r()*5),z=-808+Math.sin(a)*(22+r()*5);if(q0(x,z))continue;const c=RB[i%6];cyl('white',x,gy,z,.04,2.5,WH,6);put('white',new T.ConeGeometry(1.5,.6,8,1,true),at(x,gy+2.6,z),i%2?c:[.95,.95,.92]);for(const s of[-1,1])box('white',x+s*.8,gy+.25,z,.65,.12,1.9,i%2?'#f1ede2':'#dfe9ee',a);walls.push([x-.1,z,x+.1,z])}}
-    // spiral slide
-    const sx=690,sz=-822,P=[];for(let i=0;i<=70;i++){const t=i/70,a=t*4*PI+1;P.push(V(sx+Math.cos(a)*4.2,gy+9.6-8.6*t,sz+Math.sin(a)*4.2))}for(let i=0;i<70;i++)put('white',new T.TubeGeometry(new T.LineCurve3(P[i],P[i+1]),1,.75,12,false),new T.Matrix4(),RB[(i/6|0)%6]);cyl('metal',sx,gy-.2,sz,.4,11,'#d8dcdc',12);cyl('white',sx,gy+10,sz,2.4,.3,'#e9e4d4',16);put('white',new T.ConeGeometry(3.4,2.4,16),at(sx,gy+14.4,sz),RB[1]);for(let i=0;i<4;i++)cyl('metal',sx+Math.cos(i*PI/2)*2.1,gy+10.2,sz+Math.sin(i*PI/2)*2.1,.07,3,'#d8dcdc',6);solid(sx,sz,2,2);
-    for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1.8,0,Math.cos(b)*7,0,Math.sin(b)*7,Math.cos(a)*7,0,Math.sin(a)*7],3));g.computeVertexNormals();put('white',g,at(732,gy+4.4,-790),i%2?'#f6f6f2':RB[(i>>1)%6])}cyl('white',732,gy-.2,-790,.25,6.4,WH,10);solid(732,-790,.6,.6);
-    if(!W.D.waterClub){const f=face(676,-806,1,0,40);f&&sign('CLIFFORD WONDERLAND',f.x+f.nx*.3,f.top-1.6,f.z+f.nz*.3,f.ry,30,3,{fg:RB,glow:2});const h=face(655,-733,0,1,40)||face(684,-721,0,1,40);h&&sign(['祈福水上世界','CLIFFORD WONDERLAND'],h.x+h.nx*.3,h.top-2.4,h.z+h.nz*.3,h.ry,Math.min(30,h.L*.8),4,{fg:RB,glow:2})}}
   // names over the shop row on 福怡路
   for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
@@ -850,6 +843,7 @@ export function makeLandmarks(scene){
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
   const site={...W,...campus,cv,tx};
   lakeItems=[];
+  if(W.D.waterClub)lakeItems.push(...clubPool(site));
   if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
   if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));
   if(W.D.xiaofeng){

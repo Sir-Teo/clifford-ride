@@ -1,7 +1,7 @@
 // 21 November 2024 municipal approval, BC0104013, retained development.
 // https://ghzyj.gz.gov.cn/attachment/7/7729/7729143/10004980.pdf
-// The plan shows an east-west link at wing 11 and an oblique one
-// between buildings E and D with a pair of outdoor escalators. Heights,
+// The plan shows an east-west link at wing 11 and three shorter ones
+// between buildings E, D, C and B. Two have outdoor escalators. Heights,
 // sections and the projected ends of the escalators are estimates.
 import {courtMaterials,courtEscalators} from './mingwang-court.js';
 
@@ -13,11 +13,12 @@ function span(x,z,L,c){
   const at=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
   return {L,at,yaw:Math.atan2(s,c)};
 }
-const strips=[span(717.4,-643.05,23.4,1),span(762.39,-685.43,10.25,.337)];
+const strips=[span(717.4,-643.05,23.4,1),span(762.39,-685.43,10.25,.337),
+  span(782.60,-728.67,13.43,.347),span(800.58,-783.9,10.45,.347)];
 export const linkRings=strips.map(({L,at})=>[at(0,-half),at(L,-half),at(L,half),at(0,half)]);
 
-const {at}=strips[1];
-export const escalatorRing=[at(3.525,half),at(6.875,half),at(6.875,18.25),at(3.525,18.25)];
+const flights=({at})=>[at(3.525,half),at(6.875,half),at(6.875,18.25),at(3.525,18.25)];
+export const escalatorRing=flights(strips[1]),escalatorBCRing=flights(strips[3]);
 
 // Street, interior handrail, open sky and soffit reflected across the whole
 // link. The same opaque glass as the podium adds view-dependent highlights.
@@ -98,11 +99,22 @@ function bridge(W,{L,at,yaw},access){
 
 export function makeMingwangLinks(W){
   courtMaterials(W);
-  bridge(W,strips[0],false);
-  bridge(W,strips[1],true);
-  const upper=at(5.2,half),lower=at(5.2,18.25);
-  courtEscalators(W,lower,upper,grade,sill,1.8,2,35);
-  // Obstruct only the inclined machine and its landings, not the ground
-  // under either span. It is not a rideable connection.
-  escalatorRing.forEach((a,i)=>W.walls.push([...a,...escalatorRing[(i+1)%4]]));
+  for(const strip of strips)bridge(W,strip,strip===strips[1]||strip===strips[3]);
+  for(const [i,ring] of [[1,escalatorRing],[3,escalatorBCRing]]){
+    const {at}=strips[i];
+    const upper=at(5.2,half),lower=at(5.2,18.25);
+    courtEscalators(W,lower,upper,grade,sill,1.8,2,35);
+    if(i===3){
+      // The terrain falls east. Return the last metre of the landing
+      // onto three stone treads beyond the comb plate.
+      for(let j=0;j<4;j++){
+        const [x,z]=at(5.2,j?18.257+j*.345:17.69);
+        W.box('plain',x,grade-1.5,z,3.61,1.488-.172*j,j?.345:1.478,
+          j%2?'#b2ada4':'#c5bfb0',strips[i].yaw);
+      }
+    }
+    // Block only the inclined machine and its landings. The fire drive
+    // continues under the span.
+    ring.forEach((a,j)=>W.walls.push([...a,...ring[(j+1)%4]]));
+  }
 }

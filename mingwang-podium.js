@@ -3,7 +3,7 @@ import {makeMingwangShops} from './mingwang-shops.js';
 // Shared commercial bases, using the November 2024 approved plan.
 // The estate photographs establish finishes, not the identity of tenants.
 import {MeshStandardMaterial,DoubleSide,ShapeUtils,Vector2} from './lib/three.module.min.js';
-import {arcade,third,fourth,eastPad,westPad,podiumRings,plazaLevel as y} from './mingwang-site.js';
+import {arcade,first,second,third,fourth,eastPad,westPad,podiumRings,plazaLevel as y} from './mingwang-site.js';
 import {makeMingwangCourt} from './mingwang-court.js';
 import {makeEastCourtMingwang} from './mingwang-east.js';
 import {makeMingwangTerrace} from './mingwang-terrace.js';
@@ -19,6 +19,63 @@ function roof(W,p,h){
   for(const [x,z] of p)b.v(x,h,z,0,1,0,x/3,z/3,...c);
   for(const [a,f,d] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))
     b.tri(k+a,k+d,k+f);
+}
+
+// Project one continuous folded cornice. Bisect each angled joint so
+// the fascia and soffit meet exactly at both re-entrant and outer bends.
+function cornice(W,p,h){
+  const n=p.length,mat=W.buf('white',...p[0]);
+  const normals=p.map(([x,z],i)=>{
+    const [X,Z]=p[(i+1)%n],L=Math.hypot(X-x,Z-z);
+    return [(Z-z)/L,(x-X)/L];
+  });
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const rims=p.map(([x,z],i)=>{
+    const [a,b]=normals[i],[c,d]=normals[(i+n-1)%n],q=1+a*c+b*d;
+    return (v,y)=>[x+v*(a+c)/q,h+y,z+v*(b+d)/q];
+  });
+  for(const [i,a] of rims.entries()){
+    const b=rims[(i+1)%n],[x,z]=normals[i];
+    function run(v,y,V,Y,normal,color){
+      mat.quad(a(v,y),b(v,y),b(V,Y),a(V,Y),normal,uv,W.lin(color));
+    }
+    run(-.19,.11,2.22,.11,[0,-1,0],'#dddacf');
+    run(2.22,.11,2.22,.24,[x,0,z],'#6b797f');
+    run(2.22,.24,2.22,.41,[x,0,z],'#394249');
+    run(2.22,.41,-.19,.41,[0,1,0],'#424a4f');
+    run(-.19,.41,-.19,0,[-x,0,-z],'#9a9384');
+  }
+}
+
+// The green arched opening and striped valance are visible from both
+// sides of the pedestrian promenade. The exact bay is an estimate.
+function greenDoor(W,part,point,u,low,c,s){
+  part(u,.52,low,4.65,.45,3.77,'#9a6557');
+  part(u,.792,low,1.72,.11,2.77,'#172f30','metal');
+  const q=W.buf('white',...first[8]);
+  const steps=[[2.03,2,.76,'#0d693b'],[1.92,1.98,.91,'#238449'],
+    [1.28,1.94,.97,'#138342'],[.79,1.46,1.01,'#26743c'],[.76,1.45,.854,'#14422a']];
+  const v=(t,[w,h,d])=>point(u+w*Math.cos(t),d,low+1.29+h*Math.sin(t));
+  for(let i=1;i<steps.length;i++){
+    const a=steps[i-1],b=steps[i];
+    const tint=W.lin(a[3]);
+    for(let j=0;j<18;j++){
+      const t=j*Math.PI/18,T=(j+1)*Math.PI/18,mid=(t+T)*.5;
+      const z=(b[2]-a[2])/(a[0]-b[0]),h=Math.hypot(1,z);
+      q.quad(v(t,a),v(T,a),v(T,b),v(t,b),[(s+z*c*Math.cos(mid))/h,
+        z*Math.sin(mid)/h,(-c+z*s*Math.cos(mid))/h],[[0,0],[1,0],[1,1],[0,1]],tint);
+    }
+  }
+  for(const side of [-1,1]){
+    part(u+side*1.37,.849,low-.05,1.21,.213,1.35,'#208446','white');
+    const icon=side===1?'#479a7e':'#b5596e',x=u+side*2.19;
+    part(x,.949,low+.52,.33,.086,.59,icon,'white');
+    part(x,.949,low+1.16,.183,.086,.187,icon,'white');
+    for(const k of [-1,1])part(x+k*.091,.949,low,.098,.086,.53,icon,'white');
+    part(u+side*.61,.884,low,.047,.04,1.72,'#609078','metal');
+  }
+  W.sign('TOILET',...point(u,.88,low+3.514),Math.atan2(s,-c),2.05,.49,
+    {fg:['#ffcf43','#69caac','#f6c964','#6eb4de','#eb86ac','#dd9367'],fill:.9,glow:.83});
 }
 
 function front(W,p,i,h){
@@ -43,7 +100,8 @@ function front(W,p,i,h){
   }
   if(party)return;
   // Project the shop bays beyond the ground-floor fins of the residential shell.
-  const wide=L>=4.6,red=tall(p)||p===westPad&&i===2||p===fourth&&[7,9,10].includes(i);
+  const poolside=p===first&&i>=7||p===second&&(i>=6||i===0);
+  const wide=L>=4.6,red=poolside||tall(p)||p===westPad&&i===2||p===fourth&&[7,9,10].includes(i);
   const off=wide?.55:.22,transom=y+5.16;
   band(.07,transom-.31,h-transom+.31,.53,ochre);
   band(.12,h-.66,.69,.56,red?rust:buff);
@@ -59,7 +117,8 @@ function front(W,p,i,h){
       // each run of storefronts. Only the main streets get projecting bays.
       const west=p===westPad&&i===2,corner=p===eastPad&&i===2,
         angle=p===fourth&&(i===6||i===10);
-      const oriel=west&&(j===0||j===5||j===6)||corner&&j===2||angle&&j===0;
+      const oriel=west&&(j===0||j===5||j===6)||corner&&j===2||angle&&j===0||
+        p===first&&i===8&&j===1||p===second&&i===0&&j===0;
       const clipped=west&&(j===3||j===4)||corner&&j===1||angle&&j===2;
       if(clipped)continue;
       if(oriel){
@@ -143,6 +202,10 @@ function front(W,p,i,h){
       x>758&&x<795&&z> -701&&z< -680;
     const low=inside?y:Math.max(W.ground(x,z),W.ground(...at(u-step/2,.6)),W.ground(...at(u+step/2,.6)))+.07;
     const w=step-.41;
+    if(p===first&&i===8&&j===1){
+      greenDoor(W,part,point,u,low,c,s);
+      continue;
+    }
     part(u,.21,low-.86,step,.88,.88,tile);
     part(u,off-.11,low,w+.17,.47,transom-.53-low,iron,'metal');
     if(step>3.6){
@@ -170,6 +233,15 @@ function front(W,p,i,h){
         const count=Math.round(step/.194);
         for(let k=0;k<count;k++)part(u-step/2+(k+.5)*step/count,1.368,paneTop,.128,.167,top-paneTop-.06,buff);
         part(u,1.41,paneTop-.13,step,.35,.15,brass,'metal');
+      }
+      if((p===first&&i===8&&j===0)||(p===second&&i===0&&j===1)||(p===second&&i===8&&j===2)){
+        // Narrow stripes below upper shop windows, as in the pool view.
+        const pitch=(w-.61)/17;
+        for(let k=0;k<17;k++){
+          const color=k%2?'#f4eedc':'#416965',v=u+(k-8)*pitch;
+          part(v,1.23,transom+.81,pitch+.001,1.43,.063,color,'white',-.477);
+          part(v,1.86,transom+.224,pitch+.001,.073,.28,color,'white');
+        }
       }
       if([0,2,3,9,11].includes(cell)&&((p===westPad&&i===2)||p===eastPad&&i===2||p===arcade&&i===8)){
         // Projecting striped fabric and the short vertical valance.
@@ -245,6 +317,7 @@ export function makeMingwangPodium(W){
   for(const ring of podiumRings){
     const h=y+(tall(ring)?12.5:11.5);
     roof(W,ring,h);
+    if(ring===first||ring===second)cornice(W,ring,h);
     for(let j=0;j<ring.length;j++)front(W,ring,j,h);
   }
   W.box('plain',642.6,y+4.53,-662.96,17.43,.37,5.19,bone);

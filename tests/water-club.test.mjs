@@ -35,7 +35,11 @@ test('four roof courts have doubles lines, three-foot net centres and screened e
   const mesh=panels.clubMesh;
   assert.ok(mesh&&mats.clubMesh?.alphaTest>0);
   assert.equal(waterClubMap.courts.length,4);
-  assert.equal(walls.length,0);
+  assert.ok(walls.length>0);
+  for(const [x,z,X,Z] of walls){
+    assert.ok(!inside(waterClubMap.decks[0],(x+X)/2,(z+Z)/2));
+    assert.ok(roadGap(x,z)>0&&roadGap(X,Z)>0);
+  }
   const [apron]=waterClubMap.decks;
   for(const court of waterClubMap.courts){
     const [x,z]=centre(court);
@@ -65,16 +69,16 @@ test('both wings and the swept forecourt clear the landing, road network and wat
   const east=bridgePlans(tops,ground).find(t=>t.east);
   const [X,Z]=east.point(east.length,0);
   assert.ok(Math.abs(X-635.35)<.01&&Z===-832);
-  assert.equal(floors,4);
-  assert.ok(top>52&&top<56&&lo<=ground(655,-721));
-  assert.ok(signs.some(([label])=>label.includes('祈福水上世界')));
+  assert.equal(floors,5);
+  assert.ok(top>57&&top<59&&lo<=ground(655,-721));
+  assert.ok(signs.some(([label])=>[].concat(label).join('').includes('祈福水上世界')));
   for(const [,x,y,z,w,h,d,,a=0] of boxes){
     assert.ok([x,y,z,w,h,d,a].every(Number.isFinite)&&w>0&&h>0&&d>0);
     assert.ok(y+h<=top+.001);
     const dx=(Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)))/2;
     const dz=(Math.abs(w*Math.sin(a))+Math.abs(d*Math.cos(a)))/2;
     if(x-dx<X&&Math.abs(z-Z)<2.39+dz)assert.ok(y+h<east.y-.35||y>east.roof+.36);
-    assert.ok(Math.abs(x-690)>5+dx||Math.abs(z+822)>5+dz);
+    assert.ok(Math.abs(x-708.3)>5+dx||Math.abs(z+792.6)>5+dz);
   }
   const patio=panels.pave;
   for(let i=0;i<patio.nv*3;i+=3){
@@ -97,5 +101,16 @@ test('surfaces have finite normals and valid winding within the club geometry bu
       assert.ok((y*w-z*v)*nx+(z*u-x*w)*ny+(x*v-y*u)*nz>1e-5);
     }
   }
-  assert.ok(triangles<25000,'triangles '+triangles);
+  assert.ok(triangles<51000,'triangles '+triangles);
+});
+
+test('clock and curved forecourt are paved from the doors to the edge of the lane',()=>{
+  for(const [x,z] of [[622.3,-808.7],[628,-809],[634,-808.7],[623,-739.4],[628.2,-736.7],[637.2,-742.2]]){
+    assert.ok(atWaterClub({x,z,k:0})&&atWaterClub({x,z,k:2}));
+    assert.ok(waterClubLift(x,z)>.05);
+  }
+  for(const z of [-814,-808.7,-744,-739.4,-731]){
+    assert.equal(waterClubLift(619,z),0);
+    assert.ok(!atWaterClub({x:619,z,k:0}));
+  }
 });

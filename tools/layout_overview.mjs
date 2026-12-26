@@ -2,8 +2,8 @@ import {worksBlocked,worksTrees,groves,tracks,worksRing} from '../east-works.js'
 import {shedRing} from '../east-shed.js';
 import {landing,westChannel} from '../mingwang-court.js';
 import {eastChannel} from '../mingwang-east.js';
-import {escalatorRing} from '../mingwang-links.js';
-import {forecourt,shopRings,courtRings,mingwangBlocked,forecourtTrees} from '../mingwang-site.js';
+import {escalatorRing,escalatorBCRing,linkRings} from '../mingwang-links.js';
+import {forecourt,podiumRings,shopRings,courtRings,mingwangBlocked,forecourtTrees} from '../mingwang-site.js';
 import {platformRings,gallery as yardGallery,galleryWidth,yardTrees} from '../oldyard-site.js';
 import {yardApron,yardApronBlocked} from '../oldyard-apron.js';
 import {yardLinkPlan,yardLinkBlocked} from '../oldyard-link.js';
@@ -27,6 +27,10 @@ import {estatesBlocked,estatesMap} from '../estates-school.js';
 import {cultureClubBlocked,cultureClubMap} from '../culture-club.js';
 import {atKangyiInfill} from '../kangyi-infill.js';
 import {atWaterClub,waterClubMap} from '../water-club.js';
+import {channelDeck} from '../club-water.js';
+import {flumeAt,flumeLength} from '../club-flume.js';
+import {garden as clubGarden} from '../club-pool.js';
+import {walkBeds} from '../club-walk.js';
 import {mingjiaBlocked,mingjiaMap} from '../mingjia.js';
 import {hilltopBlocked,hilltopMap} from '../hilltop.js';
 import {atYuxiu,yuxiuMap} from '../yuxiu.js';
@@ -110,6 +114,7 @@ const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),
 if(beforeAcademy||process.argv.includes('--without-office'))raw.office=false;
 if(raw.office===false||process.argv.includes('--without-busyard'))raw.oldYard=false;
 if(raw.oldYard===false||process.argv.includes('--without-mingwang'))raw.mingwang=false;
+const beforeClub=raw.mingwang===false||process.argv.includes('--without-club');
 if(beforeAcademy)raw.academy=false;
 if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
@@ -160,6 +165,46 @@ if(beforeKangyi){
   delete D.kangyi;
 }
 W.prepRoads();
+// Compare to the pre-rebuild game model at the same scale. Keep the
+// tennis deck in both, and only clear the clock and new hall in the latter.
+function clubBlocked(t){
+  if(!beforeClub)return atWaterClub(t);
+  return t.x<=654.801&&t.z>=-754.401&&Math.hypot(t.x-654.8,t.z+754.4)<=20.1;
+}
+function clubPlan(trees){
+  if(!beforeClub){
+    const flume=Array.from({length:225},(_,i)=>{
+      const {x,z}=flumeAt(flumeLength*i/224);
+      return [x,z];
+    });
+    // Project the island rims and the axes of the long raised planters.
+    const islands=[],beds=[];
+    const plants=clubGarden({
+      cyl(mat,x,y,z,r){if(mat==='white')islands.push([x,z,r])},
+      box(mat,x,y,z,w,h,d,c,yaw){
+        if(yaw===undefined||h<.1)return;
+        const u=Math.cos(yaw)*w/2,v=-Math.sin(yaw)*w/2;
+        beds.push([[x-u,z-v],[x+u,z+v],d]);
+      },
+      sign(){}
+    });
+    for(const {x,z,s,k} of plants)if(k<2)trees.push([x,z,s,k]);
+    for(const [x,z,,,dx=0,dz=0,s=.67] of walkBeds)trees.push([x+dx,z+dz,s,0]);
+    return {...waterClubMap,channelDeck,flume,islands,beds,walkBeds};
+  }
+  // Earlier ellipses, spiral and parasols from landmarks.js at 1f5ba8c.
+  const {courts,decks}=waterClubMap,r=W.rng(77),parasols=[];
+  const oval=(x,z,a,b,yaw)=>Array.from({length:30},(_,i)=>{
+    const u=a*Math.cos(i*Math.PI/15),v=b*Math.sin(i*Math.PI/15);
+    return [x+u*Math.cos(yaw)-v*Math.sin(yaw),z+u*Math.sin(yaw)+v*Math.cos(yaw)];
+  });
+  for(let i=0;i<34;i++){
+    const a=i/34*2*Math.PI,x=708+Math.cos(a)*(25+r()*5),z=-808+Math.sin(a)*(22+r()*5);
+    if(x<679||x>742||z< -840||z> -776||Math.hypot(x-690,z+822)<7||Math.hypot(x-732,z+790)<8)continue;
+    parasols.push([x,z,i]);
+  }
+  return {courts,decks,parasols,ovals:[oval(703,-806,20,14,.35),oval(724,-813,12,10,-.3)]};
+}
 const homes=dquSiteIndex(D,W),rows=luyiSiteIndex(D,W);
 const buildings=[],pairs=cuiyiIndex(D.buildings,W.roads);
 if(D.fireStation)buildings.push([5,3,pts(D.fireStation[4])]);
@@ -191,7 +236,7 @@ for(const [X,Z,k,s] of D.items){
       (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
   if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
      (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
-  if(D.mingwang&&mingwangBlocked(t))continue;
+  if(D.mingwang&&mingwangBlocked(t,!beforeClub))continue;
   if(D.eastWorks&&worksBlocked(t,W.inside))continue;
   if(onPlaza(t)||D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))continue;
   if(D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))continue;
@@ -200,7 +245,7 @@ for(const [X,Z,k,s] of D.items){
   if(D.west&&westBlocked(t))continue;
   if((D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t)))continue;
   if((D.hilltop&&hilltopBlocked(t))||(D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
-     (D.waterClub&&atWaterClub(t))||(D.kangyiInfill&&atKangyiInfill(t)))continue;
+     (D.waterClub&&clubBlocked(t))||(D.kangyiInfill&&atKangyiInfill(t)))continue;
   if(D.luyi25&&atLuyi25(t))continue;
   if(D.fireStation&&atFireStation(t))continue;
   if((D.serviceHall&&atServiceHall(t))||(D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t)))continue;
@@ -323,7 +368,7 @@ parkingPads(D.bays.filter(([x,z])=>yardParking({x:x/10,z:z/10,k:4})));
 earlierCars(yardParking);
 // Preserve the approach and kerbside cars unless displaced by the overlay.
 const mingwangParking=t=>t.x>618&&t.x<855&&t.z>=-779&&t.z< -609&&
-  (!D.mingwang||!mingwangBlocked(t));
+  (!D.mingwang||!mingwangBlocked(t,!beforeClub));
 parkingPads(D.bays.filter(([x,z,s])=>mingwangParking({x:x/10,z:z/10,k:4,s:s/100})));
 earlierCars(mingwangParking);
 // Mingdu keeps the eleven tower outlines. Show the new low shop links,
@@ -417,9 +462,15 @@ if(D.hupan){
     walks.push([9,1.56,[[a.outer,z],[a.apron,z]]]);
   }
 }
+const waterClub=D.waterClub?clubPlan(trees):null;
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
   eastWorks:D.eastWorks?{groves,tracks,worksRing,shedRing}:null,
-  mingwang:D.mingwang?{shopRings,courtRings,forecourt,channels:[westChannel,eastChannel],landing,escalatorRing}:null,
+  mingwang:D.mingwang?{
+    shopRings:beforeClub?[...podiumRings.slice(0,5),...linkRings.slice(0,2)]:shopRings,
+    courtRings,forecourt:beforeClub?forecourt.slice(0,2):forecourt,
+    channels:[westChannel,eastChannel],landing,
+    escalators:beforeClub?[escalatorRing]:[escalatorRing,escalatorBCRing]
+  }:null,
   flowers,busyard:D.oldYard?{platformRings,gallery:yardGallery,galleryWidth,yardApron,yardLinkPlan}:null,
   office:D.office?{tower,podium,beds:officeBeds}:null,
   academy:D.academy?academyMap:null,
@@ -432,7 +483,7 @@ process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,
   estates:D.estatesSchool?estatesMap:null,cultureClub:D.cultureClub?cultureClubMap:null,
   hilltop:D.hilltop?hilltopMap:null,
   yuxiu:D.yuxiu?yuxiuMap:null,mingjia:D.mingjia?mingjiaMap:null,
-  waterClub:D.waterClub?waterClubMap:null,
+  waterClub,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   fireStation:D.fireStation?fireStationMap:null,

@@ -24,7 +24,13 @@ export const fourth=[[740.8,-637.9],[740.8,-662.9],[747.6,-680.4],[757.9,-686.3]
   [764.4,-685.4],[772.1,-683.9],[787.4,-660.6],[784.7,-655.9],[779.6,-645.3],[764.4,-636.4]];
 export const third=[[755.6,-698.6],[757.4,-713.2],[767.3,-723.5],[778.3,-729.3],[792,-730.5],
   [804.7,-709.4],[797.3,-697.9],[793.1,-693.4],[780.2,-687.5],[773.2,-691.65]];
-export const podiumRings=[westPad,eastPad,arcade,fourth,third];
+// Commercial wings 7-1 and 8 on the November 2024 plan. Fit the
+// northeastern returns to the existing tower walls at doors and corners.
+export const first=[[784.1,-840.9],[789.1,-854.9],[822.9,-842.7],[842.8,-811.1],
+  [836,-806.8],[839.7,-800.5],[817.7,-788.2],[799,-794.8],[795.2,-805.5],[805.7,-832.8]];
+export const second=[[786.2,-779],[796.1,-785.4],[810.6,-782.6],[824.3,-761],
+  [816.9,-756.4],[822,-750],[797.9,-736.8],[782.7,-742.4],[776.8,-755.3]];
+export const podiumRings=[westPad,eastPad,arcade,fourth,third,first,second];
 export const shopRings=[...podiumRings,...linkRings];
 export const courtRings=[courtPlan,eastCourtPlan];
 // 2025 aerial. Preserve the separate garage road and the narrow green
@@ -33,24 +39,27 @@ export const forecourt=[
   [[628,-641],[634,-647],[662,-642],[775,-639],[782,-628],[777,-622],
    [767,-624],[762,-625],[742,-624],[735,-620],[728,-616.7],[637,-617.9],[629,-624]],
   [[775,-639],[778,-677],[799,-719],[810,-711],[808,-690],
-   [800,-671],[795,-642],[782,-628]]
+   [800,-671],[795,-642],[782,-628]],
+  [[779,-729],[767,-739],[771,-754],[781,-777],[784.9,-787],
+   [792.3,-805],[791,-813],[785,-824],[777,-839],[786,-858],[826,-846],
+   [848,-811],[838,-790],[830,-761],[826,-748],[800,-728],[793,-722]]
 ];
 
-function onPaving(x,z){
-  return forecourt.some(p=>{
-    let inside=false;
-    for(let i=0,j=p.length-1;i<p.length;j=i++){
-      const [a,b]=p[i],[c,d]=p[j];
-      if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))inside=!inside;
-    }
-    return inside;
-  });
+function onPaving(p,x,z){
+  let inside=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const [a,b]=p[i],[c,d]=p[j];
+    if((b>z)!==(d>z)&&x<a+(c-a)*(z-b)/(d-b))inside=!inside;
+  }
+  return inside;
 }
 // Suppress the original random planting under the development. The bay
 // row against the garage drive and the real perimeter lights stay put.
-export function mingwangBlocked({x,z,k}){
-  if(k>2||x<628||x>810||z< -734||z> -615.5)return false;
-  if(onPaving(x,z))return true;
+export function mingwangBlocked({x,z,k},includeNorth=true){
+  if(k>2)return false;
+  if(includeNorth&&x>=767&&x<=848&&z>=-858&&z<=-722&&onPaving(forecourt[2],x,z))return true;
+  if(x<628||x>810||z< -734||z> -615.5)return false;
+  if(onPaving(forecourt[0],x,z)||onPaving(forecourt[1],x,z))return true;
   if(z> -638)return x<737||z< -627&&x<784||x<742&&z< -620;
   return (x<722&&z> -710)||(x>=722&&x<762&&z> -709&&z< -634)||
     (x>=752&&z< -632&&z> -734&&(x<789||z< -684));

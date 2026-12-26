@@ -2,6 +2,17 @@
 
 The club stands across 福华路 from 祈福缤纷世界, at the end of the [east footbridge](wonderland-bridges.md). From street level, look for the cream curved entrance with dark windows and a sweeping canopy. From above, look for **four blue tennis courts** in two pairs with a green surround. The pool complex lies east of the courts.
 
+[Ride the 140 m lane](https://teozeng.dev/clifford-ride/#club) past the clock and the curved entrance. The ride takes about 69 seconds. [Compare the earlier game layout with this one](https://teozeng.dev/clifford-ride/layout.html#club). The comparison shows two versions of the model. It does not assign a construction date to either version.
+
+| View | What to look for |
+| --- | --- |
+| [Pool from the east](https://teozeng.dev/clifford-ride/#waterpark) | A long straight span joins two open spiral chutes. The runout enters the rounded end of the pool. |
+| [At water level](https://teozeng.dev/clifford-ride/#splash) | Two pink parrot sprayers, a strawberry tunnel and glimpses of the [shops beneath 1座 and 2座](mingwang.md). |
+| [Upper walk](https://teozeng.dev/clifford-ride/#frog) | A leaping frog on the green roof above the escalators. Beyond are the stepped water edge, white-lettered sign and mint shade. |
+| [Tennis deck](https://teozeng.dev/clifford-ride/#tennis) | Four courts with a chain-link perimeter, sagging nets, repair patches and floodlights. |
+
+The four inspection views allow zoom and orbit. The bicycle follows the mapped streets. The pools, escalators and decks are scenery.
+
 ## Reading the building
 
 [OpenStreetMap way 1427830803](https://www.openstreetmap.org/way/1427830803) gives the exterior of building 923. It has deep setbacks on the pool side, rounded corners along the west and a straight commercial frontage to the south. The earlier three-storey estimate applied one height to the entire footprint.
@@ -10,6 +21,22 @@ The [municipal environmental filing, page 35](https://sthjj.gz.gov.cn/attachment
 
 The aerial in Figure 2 shows one pair of courts near the edge of the picture. [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) at zoom 19 shows both pairs. The 41 × 71 m playing deck follows the mapped tennis polygon. Its edges agree with the surrounding roofs once we allow roughly 10 m for northward displacement of elevated features in the oblique view. No source images ship with the model.
 
-A [venue directory](https://huodong.com/venue/detail/aazwwu) places tennis at the club on level five and describes indoor play. The aerial shows open courts. We model the photographed condition, with a level roof above four floors and the south strip stepping down with the street. The heights of the main hall and tennis roof, the current enclosure, the service equipment and individual window placements remain estimates. The existing pools and slide have separate geometry and their positions are approximate.
+A [venue directory](https://huodong.com/venue/detail/aazwwu) places tennis at the club on level five and describes indoor play. The aerial shows open courts. We model the photographed condition, with a level roof above four floors and the south strip stepping down with the street. The heights of the main hall and tennis roof, the current enclosure, the service equipment and individual window placements remain estimates. The [court photograph](https://dimg04.c-ctrip.com/images/1mc3w12000te8tpmr6A2D.jpg) shows a pale wall, high fence and lighting masts. The pattern of wear is illustrative.
+
+The [approved drawing dated 21 November 2024](https://ghzyj.gz.gov.cn/attachment/7/7729/7729143/10004980.pdf) labels the existing north hall five floors and 24 m high. It shows the small angled northwest projection, upper returns, stepped roof plates, lower wing and bowed poolside gallery. A fit to 15 outline and deck points gave a residual just over 2 m per axis. The model joins those features to the existing building edges and preserves the office and shopping bridge landings. For the southern frontage, the more specific filing and street photographs above guide the floor count.
+
+The [west entrance photograph](https://huodong.com/venue/detail/ancavf) shows the bronze clock, number 35, both signs, the projecting canopy and a banded stone threshold. Its exact bay along the west elevation is uncertain. The clock stays at the photographed time, approximately 9:25. The glass uses an approximate view-dependent reflection of the opposite frontage.
+
+## Dating the pool
+
+[Earlier aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227753/427192) and [hotel photographs](https://clifford.guangzhoutophotels.com/en/) show a different pool with a rock island and lighthouse. [March 2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227753/427192) shows the rebuild. The [December 2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227753/427192), [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227753/427192) and [April 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427192) frames show the present arrangement of the main pool and walks.
+
+In the 2022 frame, the upper-left tile corner is near game coordinates (662.93, −856.58). Pixels correspond to about 0.275 m east and 0.274 m south. The two flume centres are estimated at (708.3, −792.6) and (719.5, −800.4). This moves the tall spiral about 35 m southeast of its old model location. The earlier overlapping ellipses are now a continuous water surface with a separate channel on higher ground to the east.
+
+The [29 April 2023 Huacheng report](https://huacheng.gz-cmc.com/pages/2023/04/29/be07b3ea6210497f82627fdc0530141e.html) shows the triangular paving, metro canopy, frog, stepped channel edge, mint roof, white truss and open slide. A [reverse view from Ctrip](https://dimg04.c-ctrip.com/images/1mc6112000te8x82i9314.jpg) shows the colourful fort, parrot jets, round palm beds, blue mats and red crawl-through. The channel edge in shadow, deck and flume heights, ladder and buoy positions, planting and exact colour sequence remain estimates. The water, wet tile pattern, spray and impact rings are procedural. Reduced-motion mode holds their animation clock still.
+
+## Checks
+
+Run `node --test tests/club-*.test.mjs tests/water-club.test.mjs tests/mingwang-*.test.mjs` to check footprints, lane clearance, walk openings, the slide descent, surface elevations, access to the ladder rails and the camera paths.
 
 [Source](../water-club.js) · [Geometry tests](../tests/water-club.test.mjs) · [Map attribution](https://www.openstreetmap.org/copyright)

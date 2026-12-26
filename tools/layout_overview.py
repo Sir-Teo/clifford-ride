@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/club-before.png --tiles 20 854382 455504 7 7 --indexed --without-club
+python tools/layout_overview.py media/club-after.png --tiles 20 854382 455504 7 7 --indexed
 python tools/layout_overview.py media/mingwang-before.png --tiles 20 854382 455506 8 8 --indexed --without-mingwang
 python tools/layout_overview.py media/mingwang-after.png --tiles 20 854382 455506 8 8 --indexed
 python tools/layout_overview.py media/busyard-before.png --tiles 20 854371 455501 9 5 --indexed --without-busyard
@@ -152,15 +154,15 @@ def render(data, tiles, scale=1, zones=True, trees=True):
             draw.rectangle(rect(x-span/2, z-.65, x+span/2, z+.65), '#6d8951')
         for a, b in [([731.6, -689.05], [730.11, -684.86]), ([729.78, -683.96], [728.48, -680.25])]:
             draw.line(path([a, b]), '#6d8951', max(1, round(.8*ppm)))
-        # Escalators beside the diagonal link joining Towers 3 and 4.
-        a, b, c, d = precinct['escalatorRing']
-        draw.polygon(path([a, b, c, d]), '#778584', '#474e4c')
-        for j in range(36):
-            t = (2+12.4*j/35)/16.2
-            tread = [[u+t*(v-u) for u, v in zip(p, q)] for p, q in [(a, d), (b, c)]]
-            draw.line(path(tread), '#ece1c6')
-        draw.line(path([[(x+X)/2, (z+Z)/2] for (x, z), (X, Z) in [(a, b), (c, d)]]),
-                  '#474e4c', max(1, round(.24*ppm)))
+        # The paired escalators beside the two diagonal links.
+        for a, b, c, d in precinct['escalators']:
+            draw.polygon(path([a, b, c, d]), '#778584', '#474e4c')
+            for j in range(36):
+                t = (2+12.4*j/35)/16.2
+                tread = [[u+t*(v-u) for u, v in zip(p, q)] for p, q in [(a, d), (b, c)]]
+                draw.line(path(tread), '#ece1c6')
+            draw.line(path([[(x+X)/2, (z+Z)/2] for (x, z), (X, Z) in [(a, b), (c, d)]]),
+                      '#474e4c', max(1, round(.24*ppm)))
     # The nine existing flower sculptures and paving appear on both sides
     # of the comparison. Their scalloped crowns scale with their heights.
     yard = data.get('busyard')
@@ -566,6 +568,71 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.ellipse(rect(x-12, z-12, x+12, z+12), '#7da568')
     for radius, colour in [(11.32, '#e2d9c5'), (10.9, '#489cb9'), (4.62, '#e2d9c5')]:
         draw.ellipse(rect(x-radius, z-radius, x+radius, z+radius), colour)
+    # Draw the club terraces below the hall and the four tennis courts.
+    # Both views show the water park as it appears in the corresponding
+    # game version, including its original circular slide and parasols.
+    club = data.get('waterClub')
+    if club:
+        rim = max(1, round(.36*ppm))
+        rainbow = ['#ce4654', '#ed8948', '#f5cb56', '#279876', '#39bdd9', '#416ab8', '#a64884']
+        if 'ovals' in club:
+            draw.rounded_rectangle(rect(676, -842, 744, -774), 8*ppm, '#dfceac')
+            for ring in club['ovals']:
+                draw.line(path(ring+[ring[0]]), '#fff5e0', max(1, round(1.6*ppm)), joint='curve')
+            for ring in club['ovals']:
+                draw.polygon(path(ring), '#46afc3')
+                draw.line(path(ring+[ring[0]]), '#74c6d2', max(1, rim//2))
+            ribbon = ['#ce4654', '#ed8948', '#f5cb56', '#4a9d57', '#427fbc', '#78568c']
+            loop = path([[690+4.2*math.cos(1+j*math.tau/35), -822+4.2*math.sin(1+j*math.tau/35)]
+                         for j in range(36)])
+            for i in reversed(range(35)):
+                draw.line(loop[i:i+2], ribbon[i//6], max(1, round(1.5*ppm)))
+            draw.ellipse(rect(686.6, -825.4, 693.4, -818.6), '#ed8948', '#f3ebca', rim)
+            for x, z, i in club['parasols']:
+                draw.ellipse(rect(x-1.5, z-1.5, x+1.5, z+1.5), ribbon[i % 6] if i % 2 else '#fffdf0', '#b19882')
+            for j in range(16):
+                draw.pieslice(rect(725, -797, 739, -783), j*22.5, (j+1)*22.5, '#fffdf0' if j % 2 else ribbon[(j//2) % 6])
+        else:
+            draw.polygon(path(club['apron']+[[654.8, -754.4]]), '#d3cabe', '#b3a89a')
+            draw.rectangle(rect(621.95, -811.66, 633, -805.74), '#c5c1b8', '#b4ada1')
+            draw.rectangle(rect(629.39, -813.14, 634.92, -804.26), '#c5c1b8')
+            draw.polygon(path(club['gardenDeck']), '#dfceac')
+            draw.polygon(path(club['channelDeck']), '#c4c1b3')
+            draw.polygon(path(club['lagoon']), '#46afc3', '#fff5e0', rim)
+            canal = path(club['canal'])
+            for edge, width_m in [('#575c60', 2.4), ('#94928a', 1.6), ('#525759', .9)]:
+                draw.line(canal+[canal[0]], edge, max(1, round(width_m*ppm)), joint='curve')
+            draw.polygon(canal, '#307b91')
+            for walk in ('upperWalk', 'lowerWalk'):
+                draw.polygon(path(club[walk]), '#e8e3d7', '#978c7e', max(1, round(.21*ppm)))
+            draw.polygon(path(club['verandaPlan']), '#bcb1a0', '#756d61')
+            draw.rectangle(rect(760.68, -836.21, 767.32, -822.79), '#639457', '#fff5df', rim)
+            for x, z, w, d, *_ in club['walkBeds']:
+                draw.rectangle(rect(x-w/2, z-d/2, x+w/2, z+d/2), '#799462', '#f3f0da', rim)
+            for a, b, w in club['beds']:
+                draw.line(path([a, b]), '#749356', max(1, round(w*ppm)))
+            for x, z, r in club['islands']:
+                draw.ellipse(rect(x-r, z-r, x+r, z+r), '#668b4d', '#fbf0d3', rim)
+            for j in range(32):
+                draw.pieslice(rect(730.18, -800.02, 745.22, -784.98), j*11.25, (j+1)*11.25,
+                              '#79b9a7' if j % 2 else '#9cd0ba')
+            draw.ellipse(rect(730.18, -800.02, 745.22, -784.98), outline='#f3f3d7', width=rim)
+            # Splash fort, strawberry tunnel, small chute and launch stair.
+            draw.rectangle(rect(704.8, -805.75, 709.2, -802.31), '#f5cb56', '#ce4654', rim)
+            draw.ellipse(rect(701.6, -811.4, 704.4, -808.6), '#ce4654', '#fbe0ad', rim)
+            draw.line(path([[708.595, -802.311], [704.4, -799.36]]), '#e9894d', max(1, round(1.1*ppm)))
+            draw.rectangle(rect(708.3, -789.91, 711.75, -787.45), '#f2e8ba', '#8f866c')
+            draw.rectangle(rect(710.02, -787.45, 711.46, -779.55), '#eae9de', '#978f80')
+            if ppm >= 3:
+                for i in range(28):
+                    z = -787.3+i*.282
+                    draw.line(path([[710.02, z], [711.46, z]]), '#958975')
+            # Match the 32 coloured sections of club-flume.js. Paint the
+            # upper loops last so the lower turns tuck under the launch.
+            curve = path(club['flume'])
+            draw.line(curve, '#f6eed5', max(1, round(2*ppm)), joint='curve')
+            for i in reversed(range(32)):
+                draw.line(curve[7*i:7*i+8], rainbow[(i+4) % 7], max(1, round(1.58*ppm)), joint='curve')
     if trees:
         for x, z, size, palm in data['trees']:
             px, py = point(x, z)
@@ -621,7 +688,30 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 z = -918.6+35.7*i/12
                 draw.line(path([[676.5, z], [683, z]]), '#69908b', max(1, round(.13*ppm)))
     # The four tennis courts occupy the elevated deck above the club.
-    if club := data.get('waterClub'):
+    if club:
+        # The covered crossing, stair and southern span stay in place.
+        draw.rectangle(rect(569.4, -834.17, 635.35, -829.83), '#a4cdbb', '#456660', max(1, round(.16*ppm)))
+        draw.rectangle(rect(629.55, -829.83, 632.35, -817), '#e3dfd2', '#756e64')
+        if ppm >= 3:
+            for j in range(1, 37):
+                z = -830+j*13/37
+                draw.line(path([[629.55, z], [632.35, z]]), '#948878')
+        sheets = [(683.6, -755.7, 21.5, 33.02)]
+        if 'ovals' in club:
+            sheets.extend([(667, -861.2, 23.4, 30.6), (698, -863.9, 37.88, 36.1)])
+        for x, z, w, d in sheets:
+            draw.rectangle(rect(x-w/2, z-d/2, x+w/2, z+d/2), '#e2dfd8', '#68665d')
+            for j in range(1, math.ceil(d/3)):
+                draw.line(path([[x-w/2, z-d/2+3*j], [x+w/2, z-d/2+3*j]]), '#afa99e')
+        if 'hall' in club:
+            for ring in club['hall']:
+                draw.polygon(path(ring), '#a39c92', '#605d56')
+            for a, b, c, d in [(681.97, -882.06, 718.89, -845.74), (656.12, -864.62, 680.36, -845.94),
+                               (663.82, -870.61, 680.36, -865.48)]:
+                draw.rectangle(rect(a, b, c, d), '#e2dfd8', '#68665d')
+                draw.line(path([[a, (b+d)/2], [c, (b+d)/2]]), '#afa99e', max(1, round(.19*ppm)))
+            draw.rectangle(rect(631.62, -814.25, 635.12, -803.15), '#ece3cb', '#95856d')
+            draw.rectangle(rect(631.65, -814.27, 635.04, -803.13), '#afc9bd', '#6d8075')
         for deck in club['decks']:
             draw.polygon(path(deck), '#326e56', '#214e42')
         line = max(1, round(.14*ppm))
@@ -663,6 +753,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-club', action='store_true', help='Use the earlier resort plan with two oval pools and one spiral')
     parser.add_argument('--without-mingwang', action='store_true', help='Use the earlier Mingwang plan without shop wings and sunken courts')
     parser.add_argument('--without-busyard', action='store_true', help='Use the previous plan west of Clifford Square')
     parser.add_argument('--without-office', action='store_true', help='Use the earlier headquarters outline and planting')
@@ -690,6 +781,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_club:
+        command.append('--without-club')
     if args.without_mingwang:
         command.append('--without-mingwang')
     if args.without_busyard:

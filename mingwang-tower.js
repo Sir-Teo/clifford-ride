@@ -95,22 +95,13 @@ export function towerFace({buf,lin,rng},id,i,a,b,lo,base,top,par){
     const U=(x+.011)/8,V=(z+.015)/8,A=(x+.989)/8,B=(z+.985)/8;
     front(glass,l,r,y,t,d,col,[[U,V],[A,V],[A,B],[U,B]]);
   }
-  const skirt=id>=105,fh=(top-base)/54,first=skirt?5:2;
-  const floor=base+first*fh,grade=skirt?plazaLevel+11.5:base;
+  const fh=(top-base)/54,first=5;
+  const floor=base+first*fh,grade=plazaLevel+11.5;
   const tower5=id===924;
   const main=tower5?(i===0||i===6):[2,5,8,11].includes(i);
   const recessed=main&&L>=15;
   front(light,0,L,lo,grade,-.04,warm);
   front(light,0,L,grade,floor,0,ivory);
-  if(!skirt){
-    const count=Math.max(1,Math.round(L/4.5));
-    for(let j=0;j<count;j++){
-      const l=j*L/count,r=(j+1)*L/count;
-      room(l+.11,r-.11,base+.12,floor-.31,.024);
-      blade(l,l+.29,base-.1,floor,.49,warm);
-    }
-    blade(0,L,floor-.3,floor,.88);
-  }
   const head=top+par;
   front(light,0,L,top,head,0,ivory);
   blade(0,L,head-.23,head,.57);

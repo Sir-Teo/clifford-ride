@@ -1,4 +1,4 @@
-# 祈福名望天下 · Five towers and the southern shopping courts
+# 祈福名望天下 · Five towers and the shopping courts
 
 [Ride to 5座](https://teozeng.dev/clifford-ride/#mingwang) · [Two open courts](https://teozeng.dev/clifford-ride/#sunken) · [View from the south](https://teozeng.dev/clifford-ride/#hongfuview) · [Compare plans](https://teozeng.dev/clifford-ride/layout.html#mingwang)
 
@@ -15,6 +15,10 @@ For the heights, the [21 November 2024 approved plan for parcel BC0104013](https
 | 1座 | B | 54 storeys | 178.30 m |
 | 2座, 3座, 4座 | C, D, E | 54 storeys each | 177.45 m |
 | 5座 | F | 54 storeys | 177.93 m |
+
+On the pool side, the same plan labels wings 7-1 and 8 beneath 1座 and 2座. Both rise 11.5 m, with single-level links between 1座, 2座 and 3座. The plan also shows two escalators beside the first link. A fit to 24 points on the mapped towers gave about 0.8 m root mean square error per axis. That measures agreement between drawings. The absolute ground positions can differ by more.
+
+The [poolside view](https://dimg04.c-ctrip.com/images/1mc6112000te8x82i9314.jpg) and [January 2025 shopping court](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2025-01-07/1dfb4688-61bb-475f-a6d1-414cec913ac9/0/1400x1050.jpg?t=1) both show the green arch and striped canopy. Look above the wall in the [splash view](https://teozeng.dev/clifford-ride/#splash). Shop divisions, the exact bay with the arch and escalator runs are estimates. The connection across the taxi area to the transport centre still needs a separate street check.
 
 The commercial wings change height around 5座. The part immediately beside the tower is marked one storey and 11.5 m. The eastern shop block, numbered 11 on the plan, and the L-shaped wing to the north and west are each marked two storeys and 12.5 m. Roof pergolas appear on both. A passage for pedestrians and fire vehicles runs along the north side of the tower. The single-storey link from block 11 reaches the commercial base of 4座, also marked one storey and 11.5 m. The ramp to the underground garage lies farther south.
 

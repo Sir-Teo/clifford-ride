@@ -15,6 +15,7 @@ h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;l
 .group{display:flex;gap:3px;border-radius:11px;padding:3px;background:#e5e9e1;width:fit-content}
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
 header .group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+header button:nth-child(4n+1):nth-last-child(2),header #wide:nth-child(4n+2){grid-column:span 2}
 header #wide:nth-child(4n+1){grid-column:1/-1}
 header button{padding:8px 2px;font-size:.8rem;line-height:1.45}
 header button span{display:block;font-weight:400}
@@ -31,7 +32,7 @@ body.huoli figure,body.hospital figure{max-width:max(520px,calc((100svh - 145px)
 body.mingdu figure,body.yuxian figure,body.estates figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.academy figure{max-width:max(340px,calc((100svh - 145px)*4/11))}
 body.breeze figure{max-width:max(375px,calc((100svh - 145px)*5/7))}
-body.mingwang figure,body.office figure,body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
+body.club figure,body.mingwang figure,body.office figure,body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
 body.bqu figure{max-width:max(390px,calc((100svh - 145px)*5/8))}
 body.cqu figure{max-width:max(285px,calc((100svh - 145px)*2/7))}
@@ -43,7 +44,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 :is(.haiqing,.equ) .map{aspect-ratio:7/5}
 .busyard .map{aspect-ratio:9/5}
 .yihu .map{aspect-ratio:12/6}
-.mingwang .map,.office .map,.tianhu .map{aspect-ratio:1}
+.club .map,.mingwang .map,.office .map,.tianhu .map{aspect-ratio:1}
 .huoli .map,.hospital .map{aspect-ratio:6/5}
 .mingdu .map,.yuxian .map,.estates .map,.yuxiu .map{aspect-ratio:6/5}
 .academy .map{aspect-ratio:4/11}
@@ -74,6 +75,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .estates .district,.estates .pin:not(.campus),body:not(.estates) .campus,
 .yuxiu .district,.yuxiu .pin:not(.primary),body:not(.yuxiu) .primary,
 .mingdu .district,.mingdu .pin:not(.landmark),body:not(.mingdu) .landmark,
+.club .district,.club .pin:not(.resort),body:not(.club) .resort,
 .mingwang .district,.mingwang .pin:not(.podium),body:not(.mingwang) .podium,
 .busyard .district,.busyard .pin:not(.apron),body:not(.busyard) .apron,
 .office .district,.office .pin:not(.hq),body:not(.office) .hq,
@@ -96,6 +98,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .bqu .scale,.breeze .scale{width:14.21%}
 .busyard .scale{width:15.79%}
 .office .scale{width:28.42%}
+.club .scale{width:20.3%}
 .mingwang .scale,.academy .scale,.cqu .scale{width:17.76%}
 .wide .scale{width:11.1%}
 .hujing .scale,:is(.haiqing,.equ) .scale{width:10.15%}
@@ -126,8 +129,11 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #right{right:5px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #right{right:5px}
+}
+@media(max-width:374px){
+ .club .badge{font-size:10px;padding:3px 4px}
 }
 </style>
 <main>
@@ -159,6 +165,7 @@ a{color:inherit}
 <button id="office" aria-pressed="false" aria-label="Clifford Group Centre · 祈福集团中心">Office<span lang="zh-Hans">祈福集团</span></button>
 <button id="busyard" aria-pressed="false" aria-label="Former bus station · 原祈福巴士总站">Bus yard<span lang="zh-Hans">旧总站</span></button>
 <button id="mingwang" aria-pressed="false" aria-label="Mingwang Tianxia · 祈福名望天下">Mingwang<span lang="zh-Hans">名望天下</span></button>
+<button id="club" aria-pressed="false" aria-label="Clifford Resort Center · 祈福度假俱乐部">Resort<span lang="zh-Hans">度假俱乐部</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -218,6 +225,9 @@ a{color:inherit}
 <span class="pin primary" style="left:31.33%;top:34.39%">1</span>
 <span class="pin primary" style="left:53.83%;top:39.24%">2</span>
 <span class="pin primary" style="left:63.78%;top:48.10%">3</span>
+<span class="pin resort" style="left:13%;top:48.11%">1</span>
+<span class="pin resort" style="left:44.2%;top:60.08%">2</span>
+<span class="pin resort" style="left:64.6%;top:39.62%">3</span>
 <span class="pin podium" style="left:77.95%;top:58.05%">1</span>
 <span class="pin podium" style="left:36.39%;top:64.84%">2</span>
 <span class="pin podium" style="left:39.59%;top:82.33%">3</span>
@@ -356,6 +366,11 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">教学楼 · 内院</span><p>The courtyard opens onto a path. Follow it under the five-storey block towards the detached hall.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yuxiu">Ride to Yuxiu Primary School</a></p>
 </div>
+<div class="resort">
+<article><b>1</b><div><span lang="zh-Hans">祈福度假俱乐部 · 西门</span><p><a href="./#club">Ride past the clock entrance</a> on the west side. The four <a href="./#tennis">rooftop tennis courts</a> appear in both plans.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">祈福水上世界 · 彩虹滑梯</span><p><a href="./#waterpark">Trace the two rainbow spirals</a> from the south terrace into the pool. <a href="./#splash">Look across the shallows</a> towards the play fort.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">东侧步道 · 青蛙</span><p><a href="./#frog">Find the leaping frog</a> on the green roof beside the eastern canal. The sculpture’s position and the terrace heights are estimates.</p></div></article>
+</div>
 <div class="podium">
 <article><b>1</b><div><span lang="zh-Hans">祈福名望天下 · 东侧</span><p><a href="./#mingwang">Ride past Towers 2 to 5</a> and turn onto Hongfu Road. The five dark blue outlines show the same 54-storey towers in both plans.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">下沉广场</span><p><a href="./#sunken">Look into the larger sunken plaza</a>. Stairs descend at its west end and two escalators run along the southeast edge. The smaller open court lies to the northeast.</p></div></article>
@@ -408,6 +423,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  club:['./media/club-before.png','./media/club-after.png'],
   mingwang:['./media/mingwang-before.png','./media/mingwang-after.png'],
   busyard:['./media/busyard-before.png','./media/busyard-after.png'],
   office:['./media/office-before.png','./media/office-after.png'],
@@ -445,6 +461,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('office')?26:
   document.body.classList.contains('estates')?18:
   document.body.classList.contains('yuxiu')?24:
+  document.body.classList.contains('club')?26:
   document.body.classList.contains('mingwang')?27:
   document.body.classList.contains('yuxian')?27:
   document.body.classList.contains('breeze')?24:
@@ -453,7 +470,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',office:'#office',busyard:'#busyard',mingwang:'#mingwang',academy:'#academy',estates:'#estates'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',office:'#office',busyard:'#busyard',club:'#club',mingwang:'#mingwang',academy:'#academy',estates:'#estates'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -465,6 +482,7 @@ function mode(view){
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
   document.body.classList.toggle('mingdu',view==='mingdu');
+  document.body.classList.toggle('club',view==='club');
   document.body.classList.toggle('mingwang',view==='mingwang');
   document.body.classList.toggle('busyard',view==='busyard');
   document.body.classList.toggle('office',view==='office');

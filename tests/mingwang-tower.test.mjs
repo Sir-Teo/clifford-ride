@@ -25,7 +25,7 @@ test('all five crowns have continuous façades and guard panels above the shop l
         assert.ok(c[1]<=top+.001);
       }
       if(m==='mingBalcony')guards++;
-      if(+id>=105&&['mingWindows','mingBalcony'].includes(m))
+      if(['mingWindows','mingBalcony'].includes(m))
         assert.ok(low>plazaLevel+11.5,'balcony protrudes through retail frontage');
       peak=Math.max(peak,a[1],b[1],c[1],d[1]);
     }});

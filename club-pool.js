@@ -1,0 +1,172 @@
+// The sunken garden between the resort and the first residential towers.
+// Dimensions of the planting islands and fabric shade are photographic fits.
+import {Vector3,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {waterCourt,waterTime,surface,strip,laps} from './club-water.js';
+import {clubCoping} from './club-coping.js';
+import {clubWalk} from './club-walk.js';
+import {clubFlume} from './club-flume.js';
+import {clubSplash} from './club-splash.js';
+
+const tau=2*Math.PI,V=(...p)=>new Vector3(...p);
+const cream='#f6f2dd',green='#526c42';
+function shade(env){
+  const {cyl,buf,beam,lin}=env,x=737.7,z=-792.5;
+  const plinth=laps(x,z,7.58,64);
+  surface(env,'plain',plinth,33.39,'#7bbfcc');
+  strip(env,'plain',plinth,33.2,33.39,cream);
+  // Radial seams in a stretched, double-pitched mint canopy, with a
+  // separate blue valance and a shorter ring of triangular braces.
+  const b=buf('white',x,z);
+  const p=(i,r,h)=>[x+r*Math.cos(i*tau/32),h,z+r*Math.sin(i*tau/32)];
+  const levels=[[.33,40.62],[2.6,39.63],[5.4,39.1],[7.52,38.85],[7.52,38.52]];
+  const brace=(a,d,w,c=cream)=>beam('white',V(...a),V(...d),w,w,c);
+  for(let i=0;i<32;i++){
+    const t=(i+.5)*tau/32;
+    for(let j=0;j<4;j++){
+      const [r,h]=levels[j],[R,H]=levels[j+1],a=Math.atan2(h-H,R-r);
+      b.quad(p(i,r,h),p(i+1,r,h),p(i+1,R,H),p(i,R,H),
+        [Math.sin(a)*Math.cos(t),Math.cos(a),Math.sin(a)*Math.sin(t)],
+        [[0,0],[0,1],[1,1],[1,0]],lin(j===3?'#9ed2df':i%2?'#69c9ac':'#8ddbc4'));
+      if(i%2===0&&j<3)brace(p(i,r,h),p(i,R,H),.058,'#e6efcc');
+    }
+    brace(p(i,7.52,38.51),p(i+1,7.52,38.51),.082);
+    if(i%4===0){
+      brace(p(i,5.44,33.35),p(i,5.44,39.1),.16);
+      for(const k of [i-2,i+2])brace(p(i,5.44,36.23),p(k,7.52,38.63),.095);
+      brace(p(i,5.44,36.23),p(i,1.24,40.14),.12,'#e1bb5c');
+    }
+  }
+  cyl('white',x,33.35,z,.32,7.31,'#efd17b',24);
+  cyl('white',x,40.6,z,.39,.22,cream,24);
+  // Suspended rippled lengths of fabric under the outer membrane.
+  for(let i=0;i<16;i++){
+    const a=i*tau/16;
+    brace(p(i*2,.24,37.76),p(i*2,4.28,34.70),.095,'#edaf4f');
+    for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+      const pos=(k,t)=>p(i*2+k,.4+3.88*t,37.86-4.87*t+1.73*t*t-.32*k*(2-k)*t);
+      b.quad(pos(k,j/3),pos(k+1,j/3),pos(k+1,(j+1)/3),pos(k,(j+1)/3),
+        [Math.cos(a)*.59,.81,Math.sin(a)*.59],[[0,0],[0,1],[1,1],[1,0]],lin(i%2?'#2c9cc6':'#327394'));
+    }
+  }
+}
+export function garden(env){
+  const {cyl,box,sign}=env,plants=[];
+  // Keep the variation local so successive loads and both LODs agree.
+  let state=2807;
+  const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+  function plant(x,z,k,s,y,c){
+    plants.push({x,z,k,s,y:y-.03,c,azimuth:random()*tau});
+  }
+  function bush(x,z,y,s=1){
+    const v=random(),c=v<.085?[3.97,.57,1.11]:v<.54?[1.25,1.51,1.08]:[.81,1.23,.84];
+    plant(x,z,2,s*(.6+random()*.43),y,c);
+  }
+  function island(x,z,r,s,y=33.26){
+    const h=y+.37,n=32;
+    cyl('plain',x,y-.16,z,r,.47,'#ebdebe',n);
+    cyl('white',x,h-.083,z,r+.032,.083,cream,n);
+    cyl('plain',x,h-.01,z,r-.16,.022,green,n);
+    const ring=Math.ceil(r*7);
+    for(let j=0;j<ring;j++){
+      const a=j*tau/ring,d=(r-.32)*(.6+random()*.39);
+      bush(x+Math.cos(a)*d,z+Math.sin(a)*d,h,Math.min(r,1.55));
+    }
+    if(s)plant(x,z,1,s,h,[1.12,1.26,1]);
+  }
+  // The west doorway is flanked by a palm, clear of the approach.
+  plants.push({x:630.4,z:-815.03,k:1,s:.64,c:[1.24,1.32,1.15],azimuth:1.52});
+  // Low planting under the first helix. Leave room for the radial arms.
+  island(708.3,-792.6,2.35,0,33.17);
+  island(719.5,-800.4,1.32,0,33.17);
+  for(const [x,z,r,s] of [[700.3,-791.98,1.76,.63],[700.35,-819.45,1.53,.61],
+    [731.48,-818.58,1.32,.57]])island(x,z,r,s,33.17);
+  for(const [x,z,r,s] of [[693,-816.21,1.2,.74],[727.9,-792.5,1.15,.56],[742.1,-801,1.53,.62],
+    [723.23,-824.11,1.75,.75],[717.8,-823.8,1.22,.61],[696,-786.62,1.43,.57],
+    [691.32,-796,1.56,.53],[689.3,-825.63,1.59,.69],[728.83,-787.7,1.28,.44]])
+    island(x,z,r,s);
+  // Narrow planted margins leave a clear circulation strip at pool level.
+  function bed(x,z,X,Z,y,count,w=1.6){
+    const L=Math.hypot(X-x,Z-z),yaw=Math.atan2(z-Z,X-x);
+    const block=(h,W,H,c)=>box('plain',(x+X)/2,h,(z+Z)/2,L,H,W,c,yaw);
+    block(y-.045,w,.405,'#efe7d3');block(y+.355,w-.19,.033,green);
+    for(let j=0;j<count;j++){
+      const t=(j+.33+random()*.36)/count;
+      plant(x+(X-x)*t,z+(Z-z)*t,1,.41+random()*.45,y+.38,[1.18,1.36,1.1]);
+    }
+    for(let j=0;j<L*1.82;j++){
+      const t=(j+.5)/Math.ceil(L*1.82),u=(random()-.5)*(w-.43);
+      bush(x+(X-x)*t+Math.sin(yaw)*u,z+(Z-z)*t+Math.cos(yaw)*u,y+.39,1.08);
+    }
+  }
+  bed(695,-829.1,710,-829.1,33.26,4);
+  bed(728,-829.44,739.6,-829.44,33.26,3);
+  bed(736,-824.36,741,-822.12,33.26,2);
+  bed(688,-801.41,688,-786.2,33.26,4);
+  bed(697.41,-784.72,705,-784.72,33.26,2);
+  bed(716,-784.72,725.2,-784.72,33.26,3);
+  bed(746.86,-817.92,747.99,-807.55,33.64,2);
+  bed(752.36,-797,753.14,-789.7,33.64,0,1.25);
+  bed(757.9,-781.12,762.3,-776.9,33.64,0,1.18);
+  // The letter line faces the elevated walk across the narrow canal.
+  bed(748.46,-801.74,748.83,-783.67,33.64,0,1.41);
+  box('plain',749.04,34.03,-792.72,.72,1.31,18.06,'#365537');
+  const fg=[...'CLIFFORD WONDERLAND'].map((_,i)=>({5:'#f64036',10:'#36adcd',11:'#efb728',14:'#77af47',17:'#fd9d28'}[i]||'#fffbee'));
+  const logo=['#fb5746','#f79c37','#fbdf49','#69bd43','#2aa4cc','#7889de'];
+  for(let i=0;i<6;i++)
+    box('white',749.5,34.23+i*.177,-784.58,.15,.162,1.1*Math.sqrt(1-((i-2.5)/3)**2),logo[i]);
+  sign('CLIFFORD WONDERLAND',749.44,34.74,-793.33,Math.PI/2,16.55,1.37,{fill:.96,weight:900,fg,glow:.47});
+  return plants;
+}
+
+// Water from the two parrot beaks. Parameterise the mesh by flight time
+// so the fine spray accelerates towards the pool without a particle system.
+function jets({mats,buf,lin}){
+  if(!mats.clubSpray){
+    const m=mats.clubSpray=new MeshStandardMaterial({
+      vertexColors:true,transparent:true,depthWrite:false,roughness:.17,side:DoubleSide
+    });
+    m.onBeforeCompile=s=>{
+      s.uniforms.jetTime=waterTime;
+      s.vertexShader='varying vec2 spray;\n'+s.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\nspray=uv;');
+      s.fragmentShader='uniform float jetTime; varying vec2 spray;\n'+s.fragmentShader
+        .replace('#include <color_fragment>',`
+          #include <color_fragment>
+          float t=spray.x-jetTime;
+          float v=sin(t*61.+spray.y*3.)*.16+sin(t*111.+spray.y*7.)*.13;
+          diffuseColor.a=clamp(.46+v-spray.x*.18,.09,.85);
+          diffuseColor.rgb*=1.24+v;`);
+    };
+  }
+  const b=buf('clubSpray',706,-805),col=lin('#cff7ff');
+  for(const [x,y,z,vx,vz] of [[705.07,36.70,-807.15,-4.19,-.26],[706.97,37.32,-806.35,-4.54,.41]]){
+    const vy=1.38,flight=(vy+Math.sqrt(vy*vy+19.62*(y-33.14)))/9.81;
+    for(let k=0;k<3;k++){
+      const start=b.nv;
+      for(let i=0;i<=26;i++){
+        const t=flight*i/26;
+        const u=V(vx,vy-9.81*t,vz).normalize(),right=V(-u.z,0,u.x).normalize();
+        const up=right.clone().cross(u),r=k?.014:.029+.012*t;
+        for(let j=0;j<5;j++){
+          const a=j*tau/5,n=right.clone().multiplyScalar(Math.cos(a)).addScaledVector(up,Math.sin(a));
+          b.v(x+vx*t+n.x*r,y+vy*t-4.905*t*t+n.y*r,z+vz*t+(k===1?-.14:k===2?.18:0)*t*t+n.z*r,
+            n.x,n.y,n.z,t,j/5+k,...col);
+          if(i){
+            const q=start+(i-1)*5+j,Q=start+(i-1)*5+(j+1)%5;
+            b.tri(q,Q,q+5,Q,Q+5,q+5);
+          }
+        }
+      }
+    }
+  }
+}
+
+export function clubPool(env){
+  waterCourt(env);
+  clubCoping(env);
+  clubFlume(env);
+  clubSplash(env);
+  jets(env);
+  shade(env);
+  return [...garden(env),...clubWalk(env)];
+}

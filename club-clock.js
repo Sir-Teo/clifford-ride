@@ -1,0 +1,253 @@
+// West entrance. The filename in the venue listing suggests 25 Oct
+// 2025. Actual image capture date unknown. https://huodong.com/venue/detail/ancavf
+// Heights, projection, horizontal station and fixed dial time estimated
+// from the arch, door, upper panes and the opposite end of the footbridge.
+const axis=-808.7,back=635.46,pi=Math.PI,ry=-pi/2;
+const cream='#eceae1',trim='#fffdf2',sand='#c5baa8',steel='#394449',
+  stone='#bdb8aa',gold='#ccaa69',bronze='#796345',dark='#232d30';
+const point=(u,y,v)=>[back-v,y,axis+u];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+
+function dial(g,w,h){
+  // The face and the two hands are separate from the metal case.
+  g.save();g.translate(w/2,h/2);g.scale(w/2,h/2);
+  const sky=g.createLinearGradient(-.35,-1,.3,1);
+  sky.addColorStop(0,'#a9b8af');sky.addColorStop(.53,'#c8dbd2');sky.addColorStop(1,'#92a9a4');
+  const circle=(r)=>{g.beginPath();g.arc(0,0,r,0,2*pi)};
+  circle(1);g.fillStyle=sky;g.fill();
+  g.strokeStyle='#708887';g.lineWidth=.008;
+  for(const r of [.976,.942,.703,.46]){circle(r);g.stroke()}
+  for(let i=0;i<60;i++){
+    g.fillStyle=i%5?'#657a79':'#364647';
+    g.fillRect(-.005,-.971,.01,i%5?.025:.05);
+    g.rotate(pi/30);
+  }
+  g.scale(.001,.001);g.fillStyle='#263b42';g.font='bold 183px Georgia, serif';
+  g.textAlign='center';g.textBaseline='middle';
+  for(const mark of ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']){
+    g.fillText(mark,0,-818);
+    g.rotate(pi/6);
+  }
+  g.restore();
+}
+
+function title(g,w,h,zh,en,crest){
+  g.save();g.scale(w/860,h/(crest?345:168));
+  const gilt=g.createLinearGradient(0,0,50,crest?345:168);
+  for(const [t,c] of [[0,'#ffedcc'],[.28,'#ceae77'],[.6,'#fff0ca'],[1,'#c9a26b']])
+    gilt.addColorStop(t,c);
+  g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle=gilt;g.strokeStyle='#62482b';g.lineWidth=1.7;
+  g.lineJoin='round';g.shadowColor='#372b25';g.shadowOffsetY=3;g.shadowOffsetX=-2;g.shadowBlur=2;
+  if(crest){
+    // Gilded diamond, three pointed lotus leaves and twin wave strokes.
+    g.save();g.translate(430,90);g.scale(1.17,1.08);
+    g.beginPath();g.moveTo(-99,0);g.lineTo(0,-80);g.lineTo(89,-5);
+    g.quadraticCurveTo(32,-12,15,8);
+    g.bezierCurveTo(-20,31,-29,-15,-48,7);
+    g.quadraticCurveTo(-20,7,-12,35);g.lineTo(18,52);
+    g.lineTo(0,75);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(-58,-8);g.lineTo(-47,-38);g.lineTo(-19,-25);
+    g.lineTo(0,-52);g.lineTo(19,-25);g.lineTo(47,-38);g.lineTo(58,-17);
+    g.quadraticCurveTo(4,19,-58,-8);g.fillStyle='#ebc88b';g.fill();g.stroke();
+    for(let j=0;j<2;j++){
+      g.beginPath();g.moveTo(18,21+j*13);g.bezierCurveTo(44,26+j*13,43,-4+j*13,89,4+j*13);
+      g.lineWidth=7;g.strokeStyle='#c19e64';g.stroke();
+    }
+    g.restore();g.translate(0,176);
+  }
+  // Both signs have widely tracked raised Chinese characters.
+  const step=792/zh.length,height=crest?89:79;
+  g.font='800 '+height+'px "Noto Sans CJK SC",sans-serif';
+  for(let i=0;i<zh.length;i++){
+    const x=430+(i-(zh.length-1)*.5)*step;
+    g.fillText(zh[i],x,55);g.strokeText(zh[i],x,55);
+  }
+  g.font='bold 58px Georgia,serif';
+  g.fillText(en,430,133,823);g.strokeText(en,430,133,823);
+  g.restore();
+}
+
+// Small openwork squares in the plaster either side of the upper name.
+function sunburst(b,q,lin,u){
+  const y=47.81;
+  b(u,y-.604,.309,1.197,1.208,.155,trim);
+  for(const s of [-1,1]){
+    b(u+s*.517,y-.531,.408,.047,1.062,.056,steel,'metal');
+    b(u,y+s*.507-.023,.411,1.006,.046,.055,steel,'metal');
+  }
+  for(let j=0;j<4;j++)
+    b(u,y-.018,.429,j%2?1.396:1.011,.036,.041,steel,'metal',j*pi/4);
+  const ring=(t,r)=>point(u+r*Math.cos(t),y+r*Math.sin(t),.454);
+  for(let j=0;j<24;j++){
+    const a=j*pi/12,c=(j+1)*pi/12;
+    q.quad(ring(a,.236),ring(a,.19),ring(c,.19),ring(c,.236),[-1,0,0],uv,lin(steel));
+  }
+}
+
+// Build the deep semicircular recess from its section. Horizontal
+// joints terminate at the radial reveal rather than crossing the dial.
+function arch({lin,buf}){
+  const q=buf('plain',back,axis);
+  const centre=42.79,outer=3.10;
+  const pointAt=(a,r,d)=>point(Math.cos(a)*r,centre+Math.sin(a)*r,d);
+  const section=[[2.53,.31],[2.53,.54],[2.72,.54],[2.72,.79],[3.1,.79]];
+  for(let j=0;j<40;j++){
+    const a=pi*j/40,b=pi*(j+1)/40,c=(a+b)/2;
+    for(let i=1;i<section.length;i++){
+      const [r,d]=section[i-1],[R,D]=section[i];
+      const n=r===R?[0,-Math.sin(c),-Math.cos(c)]:[-1,0,0];
+      q.quad(pointAt(a,r,d),pointAt(b,r,d),pointAt(b,R,D),pointAt(a,R,D),
+        n,uv,lin(r===R?sand:trim));
+    }
+    q.quad(pointAt(a,outer,.79),pointAt(b,outer,.79),point(outer*Math.cos(b),49.97,.79),
+      point(outer*Math.cos(a),49.97,.79),[-1,0,0],uv,lin(cream));
+  }
+}
+
+function forecourt({buf,lin,ground}){
+  // A pitched landing meets the cross-fall of the street. Narrow ivory
+  // strips alternate with dark bands of staggered stone pavers.
+  const q=buf('plain',back,axis);
+  const pt=(u,v)=>{
+    const edge=ground(back-3.84,axis+u)+.056;
+    return point(u,32.054+(edge-32.054)*(v-.34)/3.5,v);
+  };
+  const strip=(u,U,v,V,c)=>q.quad(pt(u,v),pt(U,v),pt(U,V),pt(u,V),
+    [-.113,.993,0],[[0,0],[(U-u)*.47,0],[(U-u)*.47,(V-v)*.47],[0,(V-v)*.47]],lin(c));
+  strip(-5.55,5.55,.34,3.84,'#736f69');
+  const rim=(a,b,n)=>{
+    const under=p=>[p[0],p[1]-.17,p[2]];
+    q.quad(a,b,under(b),under(a),n,uv,lin('#80786b'));
+  };
+  rim(pt(-5.55,3.84),pt(5.55,3.84),[-1,0,0]);
+  for(const u of [-5.55,5.55])rim(pt(u,.34),pt(u,3.84),[0,0,Math.sign(u)]);
+  const ash=['#a8a6a0','#b6b4ad','#ada9a2','#bfb8a8'];
+  const pale=['#f3e3c4','#d4c7b1','#ddccb3','#e9dfc8'];
+  for(let i=0;i<30;i++){
+    const u=(i-15)*.37,joint=i%2?.335:.664;
+    const colour=(i%8===3||i%8===2)?pale:ash;
+    for(let j=0,v=.34;v<3.83;j++){
+      const V=Math.min(3.84,v+(j===0?joint:.664));
+      const slab=(a,b)=>{const p=pt(a,b);p[1]+=.019;return p};
+      q.quad(slab(u+.005,v+.006),slab(u+.365,v+.006),
+        slab(u+.365,V-.006),slab(u+.005,V-.006),
+        [-.113,.993,0],uv,lin(colour[(i*3+j*j+3*j)%4]));
+      v=V;
+    }
+  }
+  // Taper to the clear gap between the two parked rows. Following the
+  // 10% crossfall in short panels avoids a floating lip on either side.
+  const landing=(u,t,dy=0)=>{
+    const x=back-3.84-9.67*t,z=axis+u;
+    return [x,ground(x,z)+.056+dy,z];
+  };
+  const panel=(a,b,l,r,c,dy=0)=>q.quad(landing(a,l,dy),landing(b,l,dy),
+    landing(b,r,dy),landing(a,r,dy),[-.101,.995,0],
+    [[0,0],[(b-a)*.49,0],[(b-a)*.49,(r-l)*4.75],[0,(r-l)*4.75]],lin(c));
+  for(let j=0;j<13;j++){
+    const l=j/13,r=(j+1)/13,w=j<3?4.44:2.96;
+    panel(-w,w,l,r,'#6b6a66');
+    for(let i=j<3?-12:-8;i<(j<3?12:8);i++){
+      const stripe=(Math.round(i)+15)%8;
+      const color=(stripe===2||stripe===3?pale:ash)[(j*j+(i+18)*3)%4];
+      panel(i*.37+.007,i*.37+.362,l+.0008,r-.0008,color,.018);
+    }
+    for(const u of [-w,w])rim(landing(u,l),landing(u,r),[0,0,Math.sign(u)]);
+    if(j===2)for(const s of [-1,1])rim(landing(s*2.96,r),landing(s*w,r),[-1,0,0]);
+  }
+  rim(landing(-2.96,1),landing(2.96,1),[-1,0,0]);
+}
+
+export function clubClock({box,sign,buf,lin,walls,ground}){
+  forecourt({buf,lin,ground});
+  const b=(u,y,v,w,h,d,col,m='plain',a=0)=>box(m,...point(u,y,v),w,h,d,col,ry,0,a);
+  const plate=(u,y,v,w,h,draw,glow=.28)=>sign('',...point(u,y,v),ry,w,h,{draw,glow,day:.095});
+  const q=buf('metal',back,axis);
+  // House piers stand proud of the sales windows and carry a layered cap.
+  b(0,31.49,.021,11.32,17.47,.23,cream);
+  b(0,32,.22,8.65,17.97,.206,cream);
+  for(const s of [-1,1]){
+    b(s*3.71,31.47,.526,1.22,18.5,.528,cream);
+    b(s*2.91,38.43,.545,.38,4.36,.49,trim);
+    b(s*2.63,38.43,.432,.2,4.36,.216,sand);
+    b(s*4.98,31.48,.165,1.27,17.83,.16,cream);
+    for(const y of [38.08,41.95,45.72,48.78])b(s*5,y,.25,1.354,.195,.23,trim);
+    for(const [y,h] of [[38.58,2.52],[42.39,2.52],[46.08,.912]]){
+      b(s*4.99,y,.258,.835,h,.049,'#486168','clubWest');
+      for(let i=0;i<(h>2?3:1);i++)b(s*4.99,y+.64+i*.71,.297,.865,.046,.046,steel,'metal');
+      b(s*4.99,y-.103,.313,.98,.105,.26,sand);
+    }
+    sunburst(b,q,lin,s*4.99);
+    // Shallow ashlar courses are visible on the back of the recess.
+    for(let i=0;i<6;i++)b(s*1.886,38.86+i*.897,.327,1.25,.018,.023,'#958d81');
+    b(s*1.271,38.45,.337,.028,3.44,.026,sand);
+  }
+  arch({lin,buf});
+  b(0,49.94,.295,8.94,.194,1.13,trim);
+  b(0,50.13,.322,9.14,.12,1.19,sand);
+  b(0,50.25,.33,9.45,.23,1.36,cream);
+  b(0,50.48,.43,9.81,.184,1.67,trim);
+  b(0,50.664,.232,8.73,.486,1.03,cream);
+
+  // Clock casing follows the curve through four stepped bands. Its thin
+  // front lip and projecting hands catch highlights at grazing angles.
+  const y=42.69;
+  for(const angle of [pi/4,pi/2,3*pi/4])
+    b(1.851*Math.cos(angle),y+1.851*Math.sin(angle)-.011,.337,1.402,.022,.024,sand,'plain',angle);
+  const circle=(t,r,v)=>point(r*Math.cos(t),y+r*Math.sin(t),v);
+  const rim=[[1.18,.316],[1.29,.42],[1.29,.544],[1.233,.583],[1.149,.583],[1.113,.515]];
+  for(let j=0;j<48;j++){
+    const a=j*pi/24,c=(j+1)*pi/24,t=(a+c)/2;
+    for(let k=1;k<rim.length;k++){
+      const [r,v]=rim[k-1],[R,V]=rim[k],l=Math.hypot(R-r,V-v);
+      q.quad(circle(a,r,v),circle(c,r,v),circle(c,R,V),circle(a,R,V),
+        [(R-r)/l,(V-v)*Math.sin(t)/l,(V-v)*Math.cos(t)/l],uv,
+        lin(k===2||k===5?bronze:gold));
+    }
+  }
+  plate(0,y,.52,2.264,2.264,dial,.68);
+  for(const [angle,len,w,v] of [[pi*(9+25/60)/6,.62,.086,.611],[pi*25/30,.905,.061,.656]]){
+    b(Math.sin(angle)*len*.38,y+Math.cos(angle)*len*.38-w/2,v,
+      len*1.18,w,.033,dark,'metal',pi/2-angle);
+  }
+  b(0,y-.084,.691,.17,.17,.057,bronze,'metal',pi/4);
+  plate(0,47.89,.819,7.14,3.34,(g,w,h)=>title(g,w,h,'祈福度假俱乐部','CLIFFORD RESORT CENTER',true),.69);
+
+  // The ground entrance is recessed under frosted glazing and a
+  // second gold inscription, with a pair of square fluted lights.
+  b(0,31.83,.386,5.82,.246,.76,stone);
+  b(0,32.076,.436,5.52,2.83,.18,steel,'metal');
+  for(let j=0;j<6;j++){
+    const a=(j-2.5)*.902;
+    b(a,32.119,.548,.851,2.71,.043,'#635c50','clubWest');
+    b(a,34.272,.579,.88,.055,.04,bronze,'metal');
+    if(j===2||j===3)b(Math.sign(a)*.147,33.02,.619,.043,.625,.106,gold,'metal');
+  }
+  plate(0,35.59,.377,4.86,.96,(g,w,h)=>title(g,w,h,'祈福集团展销厅','CLIFFORD GROUP SALES CENTER'),.43);
+  for(const s of [-1,1]){
+    b(s*3.785,31.54,.647,2.031,4.923,.796,cream);
+    for(let i=0;i<4;i++)b(s*3.785,36.28+i*.145,.683,2.13+i*.133,.145,1.03+i*.112,i%2?trim:stone);
+    b(s*3.785,33.84,1.087,.188,.69,.108,bronze,'metal');
+    b(s*3.785,33.878,1.149,.133,.608,.052,'#faecc8','white');
+    for(let j=0;j<4;j++)b(s*3.785,33.98+j*.141,1.186,.161,.024,.024,bronze,'metal');
+  }
+  sign('35',...point(3.78,33.52,1.083),ry,.345,.209,{bg:'#164576',fg:'#ffffff',glow:.26});
+  for(let i=0;i<10;i++)for(let j=0;j<4;j++)
+    b((i-4.5)*1.105,36.94,.84+j*.848,1.074,.079,.817,'#c7d7cc','foyer');
+  for(let i=0;i<=10;i++)b((i-5)*1.105,36.837,2.093,.086,.192,3.42,'#938f84','metal');
+  for(let i=0;i<=4;i++)b(0,36.814,.419+i*.848,11.139,.213,.072,trim);
+  b(0,37.024,3.806,11.138,.294,.056,'#a3b9b5','foyer');
+  b(0,38.13,.538,5.45,.244,.654,cream);
+  b(0,38.374,.557,5.69,.104,.791,trim);
+  for(let j=-2;j<=2;j++){
+    b(j,38.478,.83,.036,.35,.036,steel,'metal');
+    b(j,38.8,.793,.212,.117,.145,steel,'metal');
+    b(j,38.819,.714,.178,.076,.02,'#f7edc3','white');
+  }
+  const outline=[[-5.55,0],[-5.55,1.15],[5.55,1.15],[5.55,0]];
+  for(let i=1;i<outline.length;i++){
+    const [a,b]=outline[i-1],[c,d]=outline[i];
+    walls?.push([back-b,axis+a,back-d,axis+c]);
+  }
+}

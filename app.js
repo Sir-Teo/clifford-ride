@@ -1,5 +1,7 @@
 import {worksBlocked,worksTrees} from './east-works.js';
 import {parkingShade} from './parking-shade.js';
+import {clubTrip,clubSpeed,clubView,clubLook} from './club-ride.js';
+import {waterTime} from './club-water.js';
 import {mingwangTrip,mingwangSpeed,mingwangView} from './mingwang-ride.js';
 import {mingwangLook,mingwangBlocked,forecourtTrees} from './mingwang-site.js';
 import {yardTrip,yardSpeed,yardView} from './oldyard-ride.js';
@@ -242,8 +244,11 @@ function setTime(i){
   // Afternoon sunlight from the northwest clears the tall mall frontage
   // and falls across the open yard and the north-facing arcade.
   const yard=i===0&&D.oldYard&&(location.hash==='#busyard'||yardLook(location.hash));
-  const t=TIMES[i],a=(court?84:yard?282:t.az)*Math.PI/180,
-    e=(court?74:yard?56:t.el)*Math.PI/180,storm=showerLight(i);
+  // Sun over the mall roof reaches the west-facing clock and the lane.
+  const westClub=i===0&&D.waterClub&&location.hash==='#club';
+  const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
+  const t=TIMES[i],a=(court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -643,6 +648,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#club':return D.waterClub&&{route:clubTrip(W.roads),speed:clubSpeed,view:clubView};
     case '#mingwang':return D.mingwang&&{route:mingwangTrip(W.roads),speed:mingwangSpeed,view:mingwangView};
     case '#busyard':return D.oldYard&&{route:yardTrip(W.roads),speed:yardSpeed,view:yardView};
     case '#office':return D.office&&{route:officeTrip(W.roads),speed:officeSpeed,view:officeView};
@@ -686,9 +692,9 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
-const viewMin=()=>atGarden?6:sitePreset?.d<35?6:sitePreset?35:120;
+const viewMin=()=>atGarden?6:sitePreset?.d<35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
 function leaveGarden(){
   atGarden=false;cam.fov=rideFov;cam.updateProjectionMatrix();
@@ -712,7 +718,7 @@ addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);addEventListener('blur',
 cvs.addEventListener('pointerdown',e=>{audio();cvs.focus({preventScroll:true});cvs.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=ptr.size>1?99:0;if(mode==='ride'&&e.pointerType==='touch'&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';$('stick').firstChild.style.transform=''}});
 cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(mode==='ride'){if(joy?.id===e.pointerId){joy.a=clamp((e.clientX-joy.x)/55,-1,1);joy.b=clamp((joy.y-e.clientY)/55,-1,1);$('stick').firstChild.style.transform=`translate(${joy.a*45}px,${-joy.b*45}px)`}else{look.x=clamp(look.x-dx*.0042,-2.6,2.6);look.y=clamp(look.y-dy*.0032,-.75,.8);look.t=1.6}}
-  else if(mode==='air'&&!fly){if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.d=clamp(goal.d*pinch/d,viewMin(),4200);pinch=d;pan(dx/2,dy/2)}else if(e.buttons===2||e.shiftKey){goal.yaw-=dx*.005;goal.p=clamp(goal.p+dy*.004,.22,1.45)}else if(moved>5)pan(dx,dy)}});
+  else if(mode==='air'&&!fly){if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)goal.d=clamp(goal.d*pinch/d,viewMin(),4200);pinch=d;pan(dx/2,dy/2)}else if(e.buttons===2||e.shiftKey){goal.yaw-=dx*.005;goal.p=clamp(goal.p+dy*.004,Math.min(.22,sitePreset?.p??.22),1.45)}else if(moved>5)pan(dx,dy)}});
 const up=e=>{const was=ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}if(was&&e.type==='pointerup'&&mode==='air'&&!fly&&moved<=5&&e.button===0)pick(e.clientX,e.clientY)};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 cvs.addEventListener('wheel',e=>{e.preventDefault();if(mode==='air')goal.d=clamp(goal.d*Math.exp(clamp(e.deltaY,-120,120)*.0016),viewMin(),4200)},{passive:false});
 function pan(dx,dy){const k=goal.d*.0014,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);goal.x=clamp(goal.x-(dx*c+dy*s)*k,-2300,2300);goal.z=clamp(goal.z+(dx*s-dy*c)*k,-1850,1800)}
@@ -1045,6 +1051,7 @@ function tick(dt){
   if(oldRain!==rain)atmosphere();
   impact.value=calm?0:rain;
   if(W.mats.clinicFlow&&!calm)W.mats.clinicFlow.map.offset.y=(W.mats.clinicFlow.map.offset.y-1.96*dt)%1;
+  if(!calm&&D.waterClub)waterTime.value+=dt;
   wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(mode==='ride')ride(dt);
   const k=1-Math.exp(-dt*7);for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm&&!atGarden&&!sitePreset)goal.yaw+=dt*.012;
@@ -1070,6 +1077,7 @@ function tick(dt){
     // Ground bounce keeps shaded doors and recesses legible from the bike.
     .59*clamp((60-al)/44,0,1),
     clamp((96-Math.min(courtDistance,laneDistance))/47,0,1),
+    D.waterClub ? .78*clamp((147-Math.hypot(c.x-696,c.z+807,al*.82))/51,0,1):0,
     D.mingwang ? .72*clamp((152-Math.hypot(c.x-711,c.z+669,al*.72))/54,0,1):0,
     D.oldYard ? .71*clamp((158-Math.hypot(c.x-343,c.z+945,al*.54))/62,0,1):0,
     D.office ? .72*clamp((59-Math.hypot(c.x-697,c.z+969,al*1.4))/37,0,1):0,
@@ -1150,8 +1158,8 @@ if (hot?.ready) {
     tour.begin(guided);
     // Start on the opening composition instead of whipping the camera
     // through the first glance in a fraction of a second.
-    if(!calm&&district?.view===mingwangView){
-      const {pan,tilt}=mingwangView(0,guided.length);
+    if(!calm&&(district?.view===mingwangView||district?.view===clubView)){
+      const {pan,tilt}=district.view(0,guided.length);
       look.x=pan;look.y=tilt;
     }
     await begin({...start,ride:true,time:0});

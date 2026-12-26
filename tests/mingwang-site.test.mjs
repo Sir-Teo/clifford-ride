@@ -29,9 +29,9 @@ test('the approved tower and court overlay needs the exact five footprints, stre
   assert.deepEqual(Object.values(crownHeights),[178.3,177.45,177.45,177.45,177.93]);
 });
 
-test('tower skirts, the L, two connecting galleries and courts fit between roads and retain the garage bays',()=>{
-  assert.equal(shopRings.length,7);
-  assert.equal(podiumRings.length,5);
+test('tower skirts, the L, four connecting galleries and courts fit between roads and retain the garage bays',()=>{
+  assert.equal(shopRings.length,11);
+  assert.equal(podiumRings.length,7);
   for(const p of [...shopRings,...courtRings])for(let i=0;i<p.length;i++){
     const [x,z]=p[i],[X,Z]=p[(i+1)%p.length];
     for(let t=0;t<1;t+=.02){
