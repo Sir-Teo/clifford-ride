@@ -1,3 +1,4 @@
+import {isWonderland,shoppingCentre} from './architecture.js';
 // Horizontal outlines of the outermost slab edges in world.js. Test a
 // vertical stack once, then reuse its first unobstructed floor for all bays,
 // glazing, fittings and trim. Distances are in metres and floors start at 0.
@@ -77,23 +78,38 @@ function roof(building,ground){
     const [x,z]=p[i],[u,v]=p[(i+1)%p.length],n=Math.ceil(Math.hypot(u-x,v-z)/2);
     for(let j=0;j<n;j++)base=Math.max(base,ground(x+(u-x)*j/n,z+(v-z)*j/n));
   }
+  if(building.mall)return base+.25+shoppingCentre.height;
+  if(building.deck)return building.deck+(levels-shoppingCentre.floors)*storey+1.4;
   const step=style===3||style===9?4.2:style===4?4.5:style===7?3.6:storey;
   return base+.25+levels*step+(style===2?1.4:1);
 }
 
 export function towerStackIndex(buildings,ground){
-  const shells=buildings.map(([style,levels,,name,ring])=>{
+  const shells=buildings.map(b=>{
+    const [style,levels,,name,ring]=b;
     const p=[];
     for(let j=0;j<ring.length;j+=2)p.push([ring[j]/10,ring[j+1]/10]);
-    return {...bounds(p),style,levels,name};
+    return {...bounds(p),style,levels,name,mall:isWonderland(b)};
   });
+  const centre=shells.find(s=>s.mall);
+  if(centre){
+    centre.roof=roof(centre,ground);
+    for(const s of shells){
+      if(s.style!==2||s.levels!==33||!nearby(centre,s))continue;
+      const [x,z]=[0,1].map(k=>s.p.reduce((n,q)=>n+q[k],0)/s.p.length);
+      if(contains(centre.p,x,z))
+        s.deck=centre.roof-shoppingCentre.parapet+shoppingCentre.finish+shoppingCentre.threshold;
+    }
+  }
   const placed=[];
   return (index,p,hi)=>{
-    const owner=shells[index],floors=owner.levels;
+    const owner=shells[index],mall=owner.deck?centre:null;
+    const floors=owner.levels-(mall?shoppingCentre.floors:0);
+    // Start the residential storeys at the shared deck, even for neighbours
+    // visited before their own geometry is emitted.
+    if(mall)hi=owner.deck;
     const obstacles=shells.filter(s=>nearby(owner,s,2));
     const stacks=placed.filter(s=>nearby(owner,s,2));
-    const mall=obstacles.find(b=>b.style===3&&b.name==='祈福缤纷世界'&&
-      contains(b.p,p.reduce((s,v)=>s+v[0],0)/p.length,p.reduce((s,v)=>s+v[1],0)/p.length));
     const above=y=>Math.max(0,Math.ceil((y+clearance-hi)/storey));
     const podiumHeight=mall?(mall.roof??=roof(mall,ground)):null;
     const podiumFloor=mall?above(podiumHeight):0;
@@ -114,7 +130,7 @@ export function towerStackIndex(buildings,ground){
       return first;
     }
     return {
-      podiumHeight,podiumFloor,
+      podiumHeight,podiumFloor,base:hi,floors,
       bays(i,nb,u0,k){
         const [x,z]=p[i],[u,v]=p[(i+1)%p.length],length=Math.hypot(u-x,v-z);
         const first=Array(nb).fill(Infinity);

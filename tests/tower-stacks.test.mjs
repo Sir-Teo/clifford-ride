@@ -68,11 +68,13 @@ test('all 24 mall towers can project above the roof and no unrelated tower inher
     const stacks=index(i,p,hi);
     if(stacks.podiumHeight===null)continue;
     matched.push(i);
-    const {podiumFloor, podiumHeight}=stacks;
+    const {podiumFloor,podiumHeight,base}=stacks;
     floors.add(podiumFloor);
-    assert.ok(Math.abs(podiumHeight-47.87934)<.001);
-    assert.ok(hi+podiumFloor*3.1-.22>podiumHeight);
-    assert.ok(hi+(podiumFloor-1)*3.1-.22<=podiumHeight);
+    assert.ok(Math.abs(podiumHeight-42.07934)<.001);
+    assert.equal(stacks.floors,31);
+    assert.ok(Math.abs(base-41.24934)<.001);
+    assert.ok(base+podiumFloor*3.1-.22>podiumHeight);
+    assert.ok(base+(podiumFloor-1)*3.1-.22<=podiumHeight);
     let clear=0;
     for(let edge=0;edge<p.length;edge++){
       const [x,z]=p[edge],[u,v]=p[(edge+1)%p.length],length=Math.hypot(u-x,v-z);
@@ -84,5 +86,5 @@ test('all 24 mall towers can project above the roof and no unrelated tower inher
   }
   assert.equal(count,98);
   assert.deepEqual(matched,Array.from({length:24},(_,k)=>926+k));
-  assert.deepEqual([...floors].sort(),[6,7,8]);
+  assert.deepEqual([...floors].sort(),[1]);
 });

@@ -27,7 +27,7 @@ const path=require('node:path');
       let upstairs=0;
       W.Buf.prototype.quad=function(a,b,c,d,n,uv,...rest){
         if(this.m==='solarium')solariums.add(W.tops.at(-1));
-        if(this.m==='plain'&&Math.abs(c[1]-a[1]-1.15)<.001){
+        if(this.m==='foyer'&&Math.abs(c[1]-a[1]-.99)<.001){
           const t=W.tops.at(-1);
           if(t.lobby&&t.lobby.base>t.lo+1){
             if(a[1]<=t.lobby.low+.95)throw new Error('Balcony below mall parapet');
@@ -51,6 +51,18 @@ const path=require('node:path');
       try{W.makeBuildings()}finally{W.Buf.prototype.quad=quad}
       const scene=new T.Scene();
       W.makeWater(scene);makeLandmarks(scene);W.flush(scene);
+      const mall=W.tops.find(t=>t.mall);
+      const deck=scene.children.find(m=>m.material===W.mats.deck);
+      const surface=mall.top-.95;
+      if(!deck||deck.geometry.attributes.position.count!==mall.p.length)
+        throw new Error('Missing shopping centre roof');
+      for(let j=0;j<mall.p.length;j++)
+        if(Math.abs(deck.geometry.attributes.position.getY(j)-surface)>.001)
+          throw new Error('Shopping centre roof out of level');
+      for(const t of W.tops.filter(t=>t.deck!=null)){
+        if(Math.abs(t.lobby.low-surface)>.001 || Math.abs(t.top-(surface+.12+31*3.1+1.4))>.001)
+          throw new Error('Misaligned tower at '+t.name);
+      }
       const hospital=W.tops.find(t=>t.name==='二号楼');
       const count=W.tops.length,crowns=W.tops.filter(t=>t.crown).length;
       // Catch boxes mistakenly centred on their bottom height. Check both
@@ -81,9 +93,13 @@ const path=require('node:path');
         ['clifford',[763,54,-898],[736,53,-941],false],
         ['balconies',[154,72,796],[179,78,895],false],
         ['lobby',[1464,15.95,384],[1456.9,15.6,379.85],false],
+        ['wonderland',[491,27,-918],[491,32,-879],false],
+        ['eastBridge',[606,34,-890],[602,39,-832],false],
+        ['suites',[600,61,-1090],[526,55,-940],false],
+        ['deck',[423,150,-798],[411,42,-741],false],
         ['windows',[154,43,976],[155,62,899],true]
       ]){
-        for(const [m,k] of W.night)m.emissiveIntensity=night?k:0;
+        for(const [m,k,day=0] of W.night)m.emissiveIntensity=night?k:day;
         W.roomLight.value=night?.004:.2;
         scene.background=new T.Color(night?0x0b152d:0xc7e1fa);
         if(night)for(const o of scene.children)if(o.isLight)o.intensity*=.08;

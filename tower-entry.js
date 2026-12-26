@@ -41,7 +41,10 @@ export function lobbyIndex({buildings,water},roads,{pts,inside,ground}){
       const px=x-dz,pz=z+dx;
       if(rings.some(r=>{
         if(inside(r.p,px,pz)!==(deck!==null&&r===mall))return true;
-        return r.p.some((a,j)=>crosses(entry,a,r.p[(j+1)%r.p.length]));
+        // Above the shops, leave circulation space between the stairs
+        // and the parapet. A doorway in a narrow outer ledge is unusable.
+        const clearance=deck===null?entry:{...entry,depth:5.5};
+        return r.p.some((a,j)=>crosses(clearance,a,r.p[(j+1)%r.p.length]));
       }))continue;
       let street=60;
       if(deck===null)for(const r of paths){

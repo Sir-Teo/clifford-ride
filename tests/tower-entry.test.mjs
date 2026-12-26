@@ -18,9 +18,9 @@ for(const [i,b] of buildings.entries()){
   const mid=[0,1].map(k=>p.reduce((s,q)=>s+q[k]/p.length,0));
   const zone=zones.find(z=>z[4]&&W.inside(W.pts(z[3]),...mid))?.[0];
   const lo=Math.max(...p.map(q=>W.ground(...q)))+.25;
-  const {podiumHeight,podiumFloor}=stacks(i,p,lo);
+  const {podiumHeight,base}=stacks(i,p,lo);
   const deck=podiumHeight===null?null:podiumHeight-.95;
-  const lobby=plan(i,p,lo+podiumFloor*3.1,deck);
+  const lobby=plan(i,p,base,deck);
   towers.push({p,i,lo,lobby,deck,name:b[3],top:lo+b[1]*3.1+1.4,lake:lakesideProfile(b,zone)});
 }
 
@@ -37,6 +37,7 @@ test('entrances sit outside numbered blocks, on the correct level and clear of t
       assert.ok(!W.inside(p,X,Z));
       if(deck!==null){
         assert.ok(W.inside(mall,X,Z));
+        assert.ok(W.inside(mall,x+dx*s-dz*5.5,z+dz*s+dx*5.5));
         assert.ok(Math.abs(y-deck-.12)<.001);
         continue;
       }

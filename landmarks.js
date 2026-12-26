@@ -2,6 +2,10 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {buildDeck} from './wonderland-deck.js';
+import {wonderlandFront} from './wonderland-front.js';
+import {northPlaza} from './wonderland-plaza.js';
+import {buildWonderlandBridges} from './wonderland-bridges.js';
 import {lobbyPlates,buildLobby,lobbyLight} from './tower-entry.js';
 import {lakeCanopy} from './lake-towers.js';
 import {isCliffordHotel,hotelFront} from './hotel.js';
@@ -32,7 +36,7 @@ const FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 // words on a wall. o: fg, bg (none = letters only), glow at night, serif, draw
 function sign(text,x,y,z,ry,w,h,o={}){const k=Math.min(110,2000/w),[c,g]=cv(Math.round(w*k),Math.round(h*k));if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height)}g.textAlign='center';g.textBaseline='middle';const L=[].concat(text),n=L.length;L.forEach((t,i)=>{let s=c.height/n*(o.fill||.74);const f=()=>g.font=`${o.weight||700} ${s}px ${o.serif?'Georgia,"Songti SC",serif':FONT}`;f();const m=g.measureText(t).width;if(m>c.width*.95){s*=c.width*.95/m;f()}
     if(Array.isArray(o.fg)){let X=c.width/2-g.measureText(t).width/2;g.textAlign='left';[...t].forEach((ch,j)=>{g.fillStyle=o.fg[j%o.fg.length];g.fillText(ch,X,c.height*(i+.53)/n);X+=g.measureText(ch).width});g.textAlign='center'}else{if(!o.bg){g.fillStyle='rgba(0,0,0,.35)';g.fillText(t,c.width/2+k*.03,c.height*(i+.53)/n+k*.03)}g.fillStyle=o.fg||'#222';g.fillText(t,c.width/2,c.height*(i+.53)/n)}});
-  o.draw?.(g,c.width,c.height);const t=tx(c),m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});night.push([m,o.glow??.7]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
+  o.draw?.(g,c.width,c.height);const t=tx(c),m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}
 // street pieces filed by 32 m squares; anything further than 14 m counts as far away
@@ -322,10 +326,20 @@ function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
     let X=x+9;while(X>x+2&&roadGap(X,z)<.75)X-=.25;const y=ground(X,z);box('metal',X,y-.3,z,1.02,4.5,.3,c);box('white',X,y-.2,z,1.3,.42,.6,'#b9b4aa');for(const s of[1,-1])sign([...t],X,y+2.35,z+s*.165,s>0?0:PI,.86,3.3,{bg:c,fg:'#fff',glow:1.5,fill:.8});solid(X,z,1.3,.6)}
   // street restaurants that really trade here
   for(const[t,x,z,bg,fg]of[['大家乐 Café de Coral',63,-640,'#d6361f','#fff'],['麦当劳 McDonald’s',295,-633,'#1d1d1b','#ffc72c'],['72街',339,-625,'#e07a12','#fff'],['遇见小面',278,-673,'#b3201c','#fff'],['叹老鸡煲',381,-629,'#3a2016','#f3c75b']]){let b=null;for(const t0 of tops)for(let i=0;i<t0.p.length;i++){const a=t0.p[i],e=t0.p[(i+1)%t0.p.length],L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<7)continue;const ux=(e[0]-a[0])/L,uz=(e[1]-a[1])/L,k=Math.max(4,Math.min(L-4,(x-a[0])*ux+(z-a[1])*uz)),X=a[0]+ux*k,Z=a[1]+uz*k,nx=-uz,nz=ux,q0_=Math.hypot(X-x,Z-z)+(t0.shop?0:25);if(q0_>95||(b&&q0_>=b.q))continue;const q=q0_+(roadGap(X+nx*6,Z+nz*6)>20?15:0);if((b&&q>=b.q)||SHOPS.some(s=>Math.hypot(s[1]-X,s[2]-Z)<11)||inBld(X+nx*1.2,Z+nz*1.2))continue;b={q,x:X+nx*.12,z:Z+nz*.12,nx,nz,L:Math.min(L,2*Math.min(k,L-k)+3),lo:t0.shop?ground(X,Z)+.15:t0.lo,ry:Math.atan2(nx,nz)}}if(b){SHOPS.push([t,b.x,b.z,b.nx,b.nz]);const w=Math.min(11,b.L*.85);{const n=Math.max(2,Math.round(w/3.4)),e=w/n,B=buf('mall0',b.x,b.z);for(let i=0;i<n;i++){const j=[1,8,3,11][(i+t.length)%4],P=(k,y)=>[b.x+b.nx*-.03+b.nz*(k*e-w/2),b.lo+y,b.z+b.nz*-.03-b.nx*(k*e-w/2)];B.quad(P(i,-.03),P(i+1,-.03),P(i+1,2.9),P(i,2.9),[b.nx,0,b.nz],[[j/16,0],[(j+1)/16,0],[(j+1)/16,.694],[j/16,.694]],[1,1,1])}}sign(t,b.x+b.nx*.5,b.lo+3.35,b.z+b.nz*.5,b.ry,w,1.35,{bg,fg,glow:1.7});box('white',b.x+b.nx*.34,b.lo+2.6,b.z+b.nz*.34,w+.4,1.55,.22,bg,b.ry)}}
-  footbridge(567,-853,635,-853);footbridge(353,-632,353,-584)}
-function footbridge(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,y=Math.max(ground(x0,z0),ground(x1,z1),ground((x0+x1)/2,(z0+z1)/2))+5.4,ry=Math.atan2(ux,uz),a=V(x0,y,z0),b=V(x1,y,z1);beam('plain',a,b,3.4,.7,'#d9d6cc');for(const s of[-1,1]){const o=V(-uz*1.6*s,0,ux*1.6*s);for(const h of[.5,.85,1.25])beam('metal',a.clone().add(o).add(V(0,h+.2,0)),b.clone().add(o).add(V(0,h+.2,0)),.06,.06,'#c4cacb');for(let d=0;d<=L;d+=2.4)cyl('metal',x0+ux*d+o.x,y+.3,z0+uz*d+o.z,.04,1.2,'#c4cacb',5);for(let d=0;d<=L;d+=6)cyl('metal',x0+ux*d+o.x,y+.3,z0+uz*d+o.z,.06,3,'#c4cacb',6)}beam('metal',a.clone().add(V(0,3.4,0)),b.clone().add(V(0,3.4,0)),4.2,.12,'#5f8f86');
-  for(let d=3;d<=L-3+.1;d+=(L-6)/Math.max(1,Math.round((L-6)/17))){const x=x0+ux*d,z=z0+uz*d;if(roadGap(x,z)<.9)continue;const g=ground(x,z);cyl('plain',x,g-.4,z,.55,y-g+.2,'#cfcbc0',14);solid(x,z,1,1)}
-  for(const[x,z,s]of[[x0,z0,1],[x1,z1,-1]]){let k=[-uz,ux];if(roadGap(x+k[0]*9,z+k[1]*9)<1.5)k=[uz,-ux];const e=V(x+k[0]*11.5,ground(x+k[0]*11.5,z+k[1]*11.5)-.2,z+k[1]*11.5);if(roadGap(e.x,e.z)<1)continue;for(let i=0;i<18;i++){const t=(i+.5)/18;box('plain',x+(e.x-x)*t,y+.3+(e.y-y)*t-.35,z+(e.z-z)*t,2.4,.35,.75,'#cfcbc0',Math.atan2(k[0],k[1]))}walls.push([x,z,e.x,e.z])}}
+  const centre=tops.find(t=>t.mall);
+  if(centre){
+    // The illuminated lattice sits in deep shade under the north towers.
+    mats.goldScreen=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffa414,
+      roughness:.45,metalness:.22,emissiveIntensity:.3});
+    night.push([mats.goldScreen,.56,.3]);
+    wonderlandFront(centre,{box,sign,buf,ground,patch});
+    buildDeck(centre,tops.filter(t=>t.deck!=null),
+      {box,buf,cyl,patchCanvas:cv,texture:tx,mats,plants:PLANTS,rng});
+  }
+  const suites=tops.find(t=>t.suites);
+  if(suites)northPlaza(suites,{box,sign,buf,ground,patch,mats,night,solid,cyl,RB,cv,tx,plants:PLANTS});
+  buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,RB});
+}
 // ---------- Shiguanglu, Guangzhou Metro Line 22. Exterior only.
 // Contrast bands on the outside of the five glass bays. The colours and
 // diamond motif are illustrative. Keep each piece between the steel posts.

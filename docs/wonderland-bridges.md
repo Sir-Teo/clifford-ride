@@ -1,0 +1,11 @@
+# The pedestrian bridges at 祈福缤纷世界
+
+Ride past the shopping centre on 鸿福路 to see the covered south crossing. On the roads between the mall and the clubhouse, look for the paired white diagonals and coloured lettering above the east crossing.
+
+The [municipal environmental report, printed page 98, figure 3](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=111) shows a narrow east–west link about a sixth of the way down the mall's east side. The game's new crossing runs at local Z −832 m. The [Panyu District shopping guide](https://www.panyu.gov.cn/ztzx/fzqx/129q/content/post_9801441.html) includes a [panorama](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg). At its far left, a bridge with pale paired diagonal members carries a multicolour WONDERLAND sign. The model places that design on the east crossing. Only part of the inscription is visible, so the full wording, font, colour sequence and second face are inferred. The south crossing retains its earlier alignment and borrows the truss design.
+
+The [bridge builder](../wonderland-bridges.js) intersects the game's wall outlines to find the landings. The east span measures 66 m from the shopping centre to building 923. The 39 m south span runs from the wall to the outdoor landing. Earlier starting points put stairs inside the shopping centre and the south approach inside tower 21. The current glazed entrances are scenery. The game does not provide access to the upper floors.
+
+The deck heights follow the original game's terrain samples. The number of panels, pier locations, canopies, handrails and stairs are design estimates. Each outdoor staircase descends in three flights, with two intermediate landings. The renderer omits 21 generated trees, shrubs and lamps around the structures. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+Run `node --test tests/wonderland-bridges.test.mjs`. The tests check both wall joins, sample deck clearance over the roads, check all stair and pier collision rectangles, inspect the sign and truss geometry and compare the scenery list. The sampled vertical clearance exceeds 5 m over the game terrain on both roads. This is a measurement of the model.

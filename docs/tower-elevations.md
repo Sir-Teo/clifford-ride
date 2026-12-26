@@ -1,6 +1,6 @@
 # Tower elevations and entrances
 
-The game contains 98 records in its high-rise residential class. Of those, 95 have block numbers. This pass preserves their source rings, heights and map labels. The [lakeside evidence](lakeside-evidence.md) and [hotel references](clifford-hotel.md) link to the exterior photographs, reports and other records used for interpretation. The game generates its surfaces locally.
+The game contains 98 records in its high-rise residential class. Of those, 95 have block numbers. This pass preserves their source rings, storey counts and map labels. The [Wonderland section](wonderland-model.md) sets the 24 mall towers on a common base. The [lakeside evidence](lakeside-evidence.md) and [hotel references](clifford-hotel.md) link to the exterior photographs, reports and other records used for interpretation. The game generates its surfaces locally.
 
 ## What to look for
 
@@ -18,7 +18,7 @@ The three unnamed towers include an irregular building in the 天湖居 zone (re
 
 [The entrance planner](../tower-entry.js) compares wall midpoints, the nearest roads in front, and nine ground samples. It rejects entrances that would cross building outlines, mapped water or motor roads. The shared deck is a separate case. Its doors need space within the shopping centre footprint, clear of other towers. The short paved landings follow the terrain until they reach an obstacle, kerb or the distance limit. The interior visible through the doors at night is an illustrative texture. One texture holds all 36 distinct number strings. A local clearance check removes generated scenery at ground entrances while retaining objects on roads below elevated entrances. The steps follow simplified terrain and can disappear into the slope on the uphill side. Entrances are exterior scenery. The ride still uses the mapped wall for collision.
 
-[The projection check](../tower-stacks.js) clips each bay or balcony outline against nearby walls and earlier stacks. The first floor it can occupy has to clear the obstacle including the underside of the slab. That lets the mall towers project over the roof at different local floor numbers. Window fittings on a wall behind a projecting bay are skipped. The same test handles inward corners on a single tower.
+[The projection check](../tower-stacks.js) clips each bay or balcony outline against nearby walls and earlier stacks. The first floor it can occupy has to clear the obstacle including the underside of the slab. All 24 mall towers now start their apartment levels at the same roof height. Window fittings on a wall behind a projecting bay are skipped. The same test handles inward corners on a single tower.
 
 Run the checks from the repository root.
 

@@ -1,0 +1,25 @@
+# Clifford Wonderland in the ride
+
+Approach 祈福缤纷世界 from the north to see the blue glass tower, flower lights and gold entrance. Look east for the truss bridge towards the club. The [source notes](wonderland-evidence.md) distinguish the numbered apartment buildings, the commercial centre, the separate Clifford Suites building and the club across 福华路.
+
+## What changed in the model
+
+The [map](../data/world.json) represents the shopping centre as one solid retail building underneath 24 taller outlines. Previously the game raised a four-storey retail wall above the highest terrain point and started all the residential towers independently at street level. That buried the lowest six to eight tiers of balconies inside the shops and left the entrances on different landings.
+
+The [building profile](../architecture.js) now matches the centre by its exact ring and applies two above-ground commercial levels. The [projection code](../tower-stacks.js) places the remaining 31 levels of each 33-storey building above the same deck. It uses the same height for both the graphics and the checks against neighbouring walls. The commercial storeys are modelled at 5.5 m each, with a 1 m parapet. The deck surface is at 41.13 m in game coordinates. The common threshold is 12 cm higher. The apartment levels retain the game's existing 3.1 m spacing. These measurements describe the model. The [project sheet](https://house.leju.com/gz/132161/xinxi/) gives a typical storey count, while the precise dimensions and individual height differences remain unknown. Retail units step down to local grade on the lower sides.
+
+The [deck](../wonderland-deck.js) uses the light rectangular masses in the municipal filing's [aerial views](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=110) as a guide. Six low glazed ridges, five banks of ventilation equipment and 38 small planting beds are interpretations. The game leaves at least 5.5 m in front of residential doors before the parapet or another building. Equipment and planters avoid the entrances. Interior galleries, the basement and the precise course of the canal remain unresolved. The ride keeps the original exterior boundary for navigation.
+
+The long elevations have pale projecting piers and dark balcony guards inspired by the [first exterior photograph](https://gz.esf.fang.com/loupan/2811172254/photo/). The [shopfront notes](wonderland-front.md) explain the tenant order at the central entrance. The [bridge notes](wonderland-bridges.md) show how both landings meet the actual wall outlines.
+
+## The north plaza
+
+The [district panorama](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg) and the Fang gallery show the glass tower with a vertical Chinese sign beneath a striped disc. The game uses the existing hand-drawn rectangle at 5770. The glass pattern groups panes into broad horizontal bands as in the photographs. The export's 24-level height remains an estimate. The model has a canopy at the east entrance, an offset sign bay on the north face and a silver ribbon in a pool nearby.
+
+The opening report describes nine planted metal sculptures. The [plaza](../wonderland-plaza.js) gives the nine flowers heights ranging from 16 to 26 m, with cyan, amber and green lights following their ribs. The individual heights, spacing, paving, benches and shape of the silver sculpture are approximate. The renderer skips 210 generated scenery objects on the plaza and 17 at the north doors. No street has been removed.
+
+## Reproduce the checks
+
+Run `node --test tests/wonderland*.test.mjs tests/tower*.test.mjs` for the clearance checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/wonderland` checks the actual podium mesh, the base and roof of all 24 towers and their balcony batches. It also renders the entrance, roof, bridge and Suites building in isolation. The offline planner test covers the ride from the main gate to the metro.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The linked pictures and plans remain with their publishers.

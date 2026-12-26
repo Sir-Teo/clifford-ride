@@ -4,10 +4,12 @@ import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
 import {terraceDoorIndex} from './terrace-doors.js';
-import {campusModel,buildingProfile,hasEntrance,facadeRow,facadeBands,wallSeed,roofSupport} from './architecture.js';
+import {campusModel,isWonderland,shoppingCentre,buildingProfile,hasEntrance,facadeRow,facadeBands,wallSeed,roofSupport} from './architecture.js';
 import {lobbyIndex} from './tower-entry.js';
 import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
+import {wonderlandOpening} from './wonderland-front.js';
+import {isSuites} from './wonderland-plaza.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
@@ -479,9 +481,10 @@ export function makeBuildings(){
       bf=!!lk&&st<2&&/康怡居/.test(lk[7])&&cz>130&&cz<404,
       tr=r(),tint=lin(own&&own.paint||t[tr*t.length|0]).map(v=>lk?v*1.17:v);
     const lake=lakesideProfile(D.buildings[bi],lk?.[7]),solarium=lake==='tianhu';
-    const hotel=isCliffordHotel(D.buildings[bi]);
+    const hotel=isCliffordHotel(D.buildings[bi]),suites=isSuites(D.buildings[bi]);
     const door=st===0&&matchDoor(p),entrance=hasEntrance(kd);
-    const {floors:F,podium,height,crown}=buildingProfile(D.buildings[bi],lk?.[7]);
+    const mall=isWonderland(D.buildings[bi]);
+    const {floors:levels,podium,height,crown}=buildingProfile(D.buildings[bi],lk?.[7]);
     let lo=1e9,hi=-1e9;
     for(let i=0;i<p.length;i++){
       const [x,z]=p[i],[u,v]=p[(i+1)%p.length],steps=Math.ceil(Math.hypot(u-x,v-z)/2);
@@ -495,15 +498,18 @@ export function makeBuildings(){
     if(part?.base!==undefined)hi=bases.get(part.base);
     else if(part)bases.set(bi,hi);
     const stacks=st===2&&stacksFor(bi,p,hi),deck=stacks?.podiumHeight??null;
-    const lobby=stacks&&entryFor(bi,p,hi+stacks.podiumFloor*3.1,deck===null?null:deck-.95);
+    const F=stacks?stacks.floors:levels;
+    const streetBase=hi;
+    if(deck!==null){hi=stacks.base;lo=hi-.32}
+    const lobby=stacks&&entryFor(bi,p,hi,deck===null?null:hi-shoppingCentre.threshold);
     const regular=solarium?F-2:F;
     const fh=height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
-    tops.push({p,top:top+par,lo:hi,st,name,shop,floors:F,podium,crown,lobby,lake});let shopAt=r()*16|0;
+    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,mall,deck,suites});let shopAt=r()*16|0;
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const entry=lobby?.edge===i,retail=shop&&!entry;
-      const k=entry?stacks.podiumFloor+1:retail?1:0,y0=hi+fh*k;
+      const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(L<2){W(Q,hi,top+par,0,L/3,0,(top-hi)/3,tint);continue}
@@ -513,9 +519,16 @@ export function makeBuildings(){
       // a long front on a hill steps down it in sections; tall bases without shops get windows
       const N=Math.ceil(L/10.5),at=t=>[a[0]+dx*t,a[1]+dz*t],sb=nb/N;
       if(retail||(!entry&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
-        if(retail){const gl=Math.min(y0-fh,Math.max(lo+.5,g0+.12)),s=shopAt,m=Math.max(1,Math.floor((y0-gl)/fh+.02)),w=Math.max(1,Math.round(sb));
-          shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8)shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
-        else{const m=Math.floor((hi-g0-.3)/fh);if(m>0&&!hotel&&st!==0&&l>2)q(B,hi-m*fh,hi,(u0+e*sb)/4,(u0+(e+1)*sb)/4,(v0+4-m%4)/4,(v0+4-m%4+m)/4,tint)}}
+        if(mall&&wonderlandOpening(i,e,N)){
+          q(Q,hi,y0,0,l/3,0,fh/3,stone);
+          shopAt=(shopAt+Math.max(1,Math.round(sb)))%16;
+          continue;
+        }
+        if(retail){const gl=Math.min(y0-fh,Math.max(lo+.5,g0+.12)),m=Math.max(1,Math.floor((y0-gl)/fh+.02)),w=Math.max(1,Math.round(sb));
+          const brand=mall&&i===8&&N===18&&(e===4||e===10);
+          const s=brand?(e===4?0:15):shopAt;
+          shopAt=(shopAt+w)%16;const mt=brand?'mall0':cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8)shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
+        else{const m=Math.floor((hi-g0-.3)/fh);if(m>0&&!hotel&&!suites&&st!==0&&l>2)q(B,hi-m*fh,hi,(u0+e*sb)/4,(u0+(e+1)*sb)/4,(v0+4-m%4)/4,(v0+4-m%4+m)/4,tint)}}
       // outlines: stair towers that rise past the roof, rooms built out over the garden, or pilasters between the bays. Which house has which is made up
       const shape=own&&!own.bay&&!bf&&F>1&&L>2.8?(/绿怡居/.test(lk&&lk[7]||'')&&bi%3?3:[1,2,3,2,1,0,2,3][(row+(bi*11%5<3?bi:0))%8]):0,pd=hip?.62:.85,
         PJ=q=>nb===1?(shape===1&&(bi+i)%3===0||shape===2&&(bi+i)%3!==0?pd:0):shape===1&&((u0+q)%4===1||(nb===2&&q===1&&bi%2))||shape===2&&((u0+q)%4===2||(nb===2&&!q&&bi%2))?pd:0,out=[];for(let q=0;q<nb;q++){const M=(q+.5)*L/nb;out.push(PJ(q)&&!indoors(a[0]+dx/L*M+n[0]*3.2,a[1]+dz/L*M+n[2]*3.2)?pd:0)}
@@ -550,7 +563,7 @@ export function makeBuildings(){
       const panel=(first,end,color)=>facadeBands(first,end,entrance,v0,(f,g,v,V)=>
         W(B,hi+f*fh,hi+g*fh,u0/4,(u0+nb)/4,v/4,V/4,color));
       if(lowF)panel(k,lowF,lin(own?own.clad:lk[8]).map(v=>v*1.1));
-      if(hotel)W(Q,hi,top,0,L/3,0,(top-hi)/3,trim);
+      if(hotel||suites)W(Q,hi,top,0,L/3,0,(top-hi)/3,trim);
       else panel(lowF||k,regular,tint);
       if(solarium)W(buf('solarium',cx,cz),top-2*fh,top,0,nb,0,1,[1,1,1]);
       // stacks of bay windows up the whole tower
@@ -576,7 +589,7 @@ export function makeBuildings(){
         ledge(top+.35,.5,.68,trim);
         ledge(top+par-.27,.27,.97,trim);
       }
-      if(crown&&L>5){
+      if((crown||deck!==null)&&L>5){
         // Full-height projecting fins along the masonry between bays.
         const P=(s,d,y)=>[a[0]+dx/L*s+n[0]*d,y,a[1]+dz/L*s+n[2]*d];
         const uv=[[0,0],[.12,0],[.12,F],[0,F]];
@@ -620,8 +633,20 @@ export function makeBuildings(){
               Q.quad([a[0],y-.06,a[1]],[b[0],y-.06,b[1]],[b[0],up+.1,b[1]],[a[0],up+.1,a[1]],[sx*s,0,sz*s],uv,trim);
             for(const[a0,b0,s]of[[[x0,z0],pt(0,0),-1],[[x1,z1],pt(m,0),1]])R.quad([a0[0],up,a0[1]],[b0[0],up,b0[1]],[b0[0],up+1.02,b0[1]],[a0[0],up+1.02,a0[1]],[sx*s,0,sz*s],[[0,0],[.5,0],[.5,1],[0,1]],rc)
           }else{
+            if(deck!==null){
+              // Dark balcony guards with a separate pale slab edge.
+              const G=buf('foyer',cx,cz);
+              for(const [A,B,norm] of [[[X0,Z0],[X1,Z1],n],[[x0,z0],[X0,Z0],[-sx,0,-sz]],[[X1,Z1],[x1,z1],[sx,0,sz]]]){
+                const panel=(m,h,H,tint)=>m.quad([A[0],h,A[1]],[B[0],h,B[1]],
+                  [B[0],H,B[1]],[A[0],H,A[1]],norm,[[0,0],[2,0],[2,1],[0,1]],tint);
+                panel(G,up,Y,[.33,.34,.4]);
+                panel(Q,y,up,trim);
+              }
+              Q.quad([x0,y,z0],[x1,y,z1],[X1,y,Z1],[X0,y,Z0],[0,-1,0],uv,stone);
+              Q.quad([x0,up,z0],[X0,up,Z0],[X1,up,Z1],[x1,up,z1],[0,1,0],uv,trim);
+            }else{
             if(streetArch)terraceArch(Q,X0,y,Z0,sx,sz,w-.36,fh,trim,bi*31+q*7+f*3);
-            Q.quad([X0,y,Z0],[X1,y,Z1],[X1,Y,Z1],[X0,Y,Z0],n,uv,trim);Q.quad([x0,y,z0],[X0,y,Z0],[X0,Y,Z0],[x0,Y,z0],[-sx,0,-sz],uv,trim);Q.quad([X1,y,Z1],[x1,y,z1],[x1,Y,z1],[X1,Y,Z1],[sx,0,sz],uv,trim);Q.quad([x0,y,z0],[x1,y,z1],[X1,y,Z1],[X0,y,Z0],[0,-1,0],uv,[trim[0]*.75,trim[1]*.75,trim[2]*.75]);Q.quad([x0,up,z0],[X0,up,Z0],[X1,up,Z1],[x1,up,z1],[0,1,0],uv,stone)}
+            Q.quad([X0,y,Z0],[X1,y,Z1],[X1,Y,Z1],[X0,Y,Z0],n,uv,trim);Q.quad([x0,y,z0],[X0,y,Z0],[X0,Y,Z0],[x0,Y,z0],[-sx,0,-sz],uv,trim);Q.quad([X1,y,Z1],[x1,y,z1],[x1,Y,z1],[X1,Y,Z1],[sx,0,sz],uv,trim);Q.quad([x0,y,z0],[x1,y,z1],[X1,y,Z1],[X0,y,Z0],[0,-1,0],uv,[trim[0]*.75,trim[1]*.75,trim[2]*.75]);Q.quad([x0,up,z0],[X0,up,Z0],[X1,up,Z1],[x1,up,z1],[0,1,0],uv,stone)}}
           if((st!==0||r()<.4)&&!(sty==='hi'&&f>12)){if(r()<.34){const Y2=up+2.25,m=2+r()*4|0,Cb=buf('cloth',cx,cz);for(let j=0;j<m;j++){const t=(j+.6+r()*.3)/(m+.6),c0=[x0+n[0]*dep*.82+(x1-x0)*t,z0+n[2]*dep*.82+(z1-z0)*t],hw=.24+r()*.1,h=.55+r()*.4,s=r()*4|0,cl=lin(['#eceae4','#33425c','#b8544a','#d9c27a','#7fa0b8','#2a2c30','#d79aa8','#8fae90'][r()*8|0]),A=k=>[c0[0]+sx*hw*k,c0[1]+sz*hw*k],p1=A(-1),p2=A(1);Cb.quad([p1[0],Y2-h,p1[1]],[p2[0],Y2-h,p2[1]],[p2[0],Y2,p2[1]],[p1[0],Y2,p1[1]],n,[[s/4+.004,0],[s/4+.246,0],[s/4+.246,1],[s/4+.004,1]],cl)}}}}}}
     }
     // scooters stand outside shops and by the doors of flats
@@ -632,8 +657,8 @@ export function makeBuildings(){
       if(long){face([c[0],c[1],R1,R0],wa,h/2.2);face([c[2],c[3],R0,R1],wa,h/2.2);face([c[1],c[2],R1],wb);face([c[3],c[0],R0],wb)}else{face([c[1],c[2],R1,R0],wb,h/2.2);face([c[3],c[0],R0,R1],wb,h/2.2);face([c[0],c[1],R0],wa);face([c[2],c[3],R1],wa)}
       for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],l=Math.hypot(b[0]-a[0],b[2]-a[2]),nx=(b[2]-a[2])/l,nz=-(b[0]-a[0])/l;Q.quad([a[0],a[1]-.2,a[2]],[b[0],b[1]-.2,b[2]],[b[0],b[1]+.03,b[2]],[a[0],a[1]+.03,a[2]],[nx,0,nz],[[0,0],[1,0],[1,.1],[0,.1]],trim)}
       const k=Q.nv;for(const w of c)Q.v(w[0],w[1]-.18,w[2],0,-1,0,0,0,.7,.67,.6);Q.tri(k,k+1,k+2,k,k+2,k+3)
-    }else{const v=p.map(q=>new T.Vector2(q[0],q[1])),k=Q.nv,rc=lin(st===4?'#7f97a3':st===7&&rf===1?'#9a5a45':rf===3?'#efe3c6':rf===2?['#8f8d86','#7d7b75','#a39f95'][r()*3|0]:'#a7a297');for(const q of p)Q.v(q[0],top+.05,q[1],0,1,0,q[0]/4,q[1]/4,...rc);for(const f of T.ShapeUtils.triangulateShape(v,[]))Q.tri(k+f[0],k+f[1],k+f[2]);
-      if(A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
+    }else if(!mall){const v=p.map(q=>new T.Vector2(q[0],q[1])),k=Q.nv,rc=lin(st===4?'#7f97a3':st===7&&rf===1?'#9a5a45':rf===3?'#efe3c6':rf===2?['#8f8d86','#7d7b75','#a39f95'][r()*3|0]:'#a7a297');for(const q of p)Q.v(q[0],top+.05,q[1],0,1,0,q[0]/4,q[1]/4,...rc);for(const f of T.ShapeUtils.triangulateShape(v,[]))Q.tri(k+f[0],k+f[1],k+f[2]);
+      if(A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
         // Stepped equipment screen on the five 名望天下 towers. The 179 m
         // project figure is a design cue, not an individual surveyed height.
         if(crown){

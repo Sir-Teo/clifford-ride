@@ -40,7 +40,9 @@ export function campusModel(data){
   return {...data,buildings};
 }
 
-export function buildingProfile([style,levels,estate,name,,,part],zone){
+export function buildingProfile(building,zone){
+  if(isWonderland(building))return {...shoppingCentre,podium:0,crown:false};
+  const [style,levels,estate,name,,,part]=building;
   const floors=Math.max(1,Math.round(levels));
   const crown=style===2 && estate===1 && floors===54 && zone==='祈福·名望天下' && /^[1-5]座$/.test(name);
   return {floors,podium:part?.podium||0,height:part?.height,crown};
@@ -92,3 +94,12 @@ export function roofSupport(points,{ux,uz}){
     return inside;
   };
 }
+
+// 祈福缤纷汇 sits on the shopping centre. The export gives the commercial
+// shell a generic four-level estimate and the towers 33 levels each.
+// See docs/wonderland-evidence.md and docs/wonderland-model.md.
+export function isWonderland(b){
+  return b?.[0]===3&&b[1]===4&&b[2]===1&&b[3]==='祈福缤纷世界'&&
+    b[4]?.join(',')==='2958,-8385,2959,-8288,2592,-8284,2614,-6287,2683,-6220,5638,-6249,5714,-6326,5690,-8717,5609,-8795,3804,-8775,2956,-8570';
+}
+export const shoppingCentre={floors:2,height:12,parapet:1,finish:.05,threshold:.12};

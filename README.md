@@ -17,6 +17,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.c
 
 - **Gate to School** starts an 866 m morning ride. Take the first exit at the roundabout, ride east to 鸿福路, then turn right onto 学院路. The guide stops at Clifford School.
 - **Continue to lake** changes the light to sunset and sets off from the same spot. You can also pick **School to Lake** directly for the 709 m sunset ride. At the lake, **View from above** frames the shore and **Resume** returns to the bike.
+- Select **Mall and towers** (祈福缤纷世界) in **Places** for the shopping centre. Follow 福华路 north under the bridge to the flower lights. The separate **Clifford Wonderland** pin (祈福水上世界) points to the water park across the road.
 - Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
@@ -36,6 +37,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ### Inspect the evidence
 
+- [Clifford Wonderland](docs/wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](docs/wonderland-evidence.md) explain the height assumptions.
 - [Tower elevations](docs/tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](docs/lakeside-evidence.md). [Clifford Hotel](docs/clifford-hotel.md) documents the rebuilt façade and east approach.
 - [Hospital and tower references](docs/qifu-references.md) compare four buildings with a 2017 site plan and explain the five stepped roofs at 祈福名望天下. The runtime applies those corrections separately from the original export.
 - [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
