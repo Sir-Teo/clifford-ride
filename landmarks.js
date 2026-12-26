@@ -4,6 +4,7 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
+import {zebraPaint} from './zebra-paint.js';
 const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W,PI=Math.PI,C=c=>typeof c==='string'?lin(c):c;
 let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3();
 const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
@@ -398,11 +399,13 @@ function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.
 // zebra crossings, manhole covers, benches and bins
 function streets(){
   const RD=W.roads,crossings=zebraCrossings(RD);
+  const paint=zebraPaint(crossings);
+  if(paint){mats.zebra=paint.material;S.add(paint)}
   const tiles=crossingTiles(crossings,W.D,inBld);
   if(tiles){mats.tactile=tiles.material;S.add(tiles)}
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7)continue;const y=RYY(q.c);
-    for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2]);for(let o=-q.w/2+.55;o<q.w/2-.3;o+=.95)slab('paint',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],3.2,.45,y+.016,UV,[1,1,1])}
+    for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2])}
     for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){const a=W.at(q,d),o=(r()<.5?-1:1)*q.w*.24;slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8])}
     // cracks, sealed repairs, tar patches and oil spots
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){const a=W.at(q,d),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
