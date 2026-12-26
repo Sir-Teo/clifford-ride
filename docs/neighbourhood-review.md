@@ -1,8 +1,10 @@
 # Neighbourhood layout review
 
-[Start at the courtyard](https://teozeng.dev/clifford-ride/#garden) or [play the tour](https://teozeng.dev/clifford-ride/tour.html). The 3D scene is an interpretation of the neighbourhood across several dates. The map export stays intact, so it is possible to distinguish recorded addresses from estimates.
+[Look out from the balcony](https://teozeng.dev/clifford-ride/#garden), [inspect the junction](https://teozeng.dev/clifford-ride/layout.html#corner) or [play the tour](https://teozeng.dev/clifford-ride/tour.html). The 3D scene combines observations from several dates. The original map export stays intact, so the runtime changes can be checked against the starting outlines.
 
 ## Overhead comparison
+
+The [comparison viewer](https://teozeng.dev/clifford-ride/layout.html) shows two versions of the game at the same scale. Drag the divider across **District** to compare the streets. Switch to **Estate** to see where the district sits relative to the lake and main roundabout. Both sides are rendered from game data.
 
 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) was inspected at neighbourhood and street scales. The game uses metres east and south from its OpenStreetMap origin. [The plan renderer](../tools/layout_overview.py) places the corrected model on a north-up XYZ grid. It reads local data only. It never downloads or embeds the reference image. Roof outlines, tree centres and road centre lines have different tolerances. A leaning tower in aerial photography can put a roof well away from its ground-floor position.
 
@@ -19,6 +21,7 @@ Use the main roundabout, the lake and island, the east side of the sports field,
 | Area | What changed | Remaining uncertainty |
 |---|---|---|
 | [绿怡花园](garden-lane.md) | Replaced 49 generic terrace outlines with 136 modelled roofs in 25 rows. The southern seven rows have four wide roofs each. | A roof can cover several households. Only the featured entrance is labelled. |
+| [十八街 junction](https://teozeng.dev/clifford-ride/layout.html#corner) | Moved the shared junctions on 十七街, 十八街 and 十九街. The featured villa sits south of 十八街. The corner plan shows three cars at different angles. | Gate direction, parking positions and the fence line are estimates. |
 | [Clifford School](school-garage.md) | Opened two courts in the southwest building, raised the pitch over the garage and separated the ramps on 学院路. | The garage openings use relative map offsets. The actual curb edges may differ. |
 | C区 | Adjusted 84 of the 640 roof choices and kept their existing plots. | Roof colours do not establish construction dates or household boundaries. |
 | [活力花园二期](huoli-layout.md) | Added two residential towers and a lower northern annex. | Heights are estimated. The exact outlines at ground level remain unknown. |
@@ -27,7 +30,9 @@ Newer buildings and roads may be missing from older imagery. In particular, buil
 
 ## Video reference index
 
-These links point to public YouTube chapters or listings. The indexed descriptions helped identify which parts of the estate to compare. Direct playback was unavailable during the review. The timestamps are from the publishers, and no measurements were taken from unverified frames.
+Start future aerial checks with [中山珠海Andy仔房產](https://space.bilibili.com/1601899458). The [Bilibili reference index](bilibili-references.md) records what is visible in the public previews. In the 绿怡花园 sequence, compare [the roof groups around 00:25](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=25) with [the school track around 01:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=60). The camera turns during the flight. Use the track to check which side of the road the villas occupy.
+
+The following YouTube chapters and listings helped identify which parts of the estate to compare. Direct playback was unavailable during the review. The timestamps are from the publishers, and no measurements were taken from unverified frames.
 
 | Reference | Useful sections |
 |---|---|

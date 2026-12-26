@@ -1,0 +1,29 @@
+# Clifford Estates on Bilibili
+
+For future Clifford Estates aerial checks, start with [中山珠海Andy仔房產 on Bilibili](https://space.bilibili.com/1601899458). Search for **祈福新邨** and **祈福新村** alongside the neighbourhood name. The [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/) covers the villa streets beside the school. 绿怡居 is a separate neighbourhood.
+
+The observations below come from public Bilibili storyboard previews for five videos. Full playback was unavailable. The links point to approximate sample times, and dates refer to publication in China. Capture dates are unknown. The repository contains no video frames from this review.
+
+## 绿怡花园 · 24 May 2022 · 3 min 12 s
+
+The [original video](https://www.bilibili.com/video/BV1nP4y1F7Xw/) has 39 indexed previews at five-second intervals from 00:00 through 03:10.
+
+| Sample times | Visible details and how to use them |
+| --- | --- |
+| [00:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=0)–00:20 | Straight villa strip between tree-lined roads. Broad red hipped roofs and pale walls, with roughly four broad houses across some rows. Check the change in roof widths along the strip. |
+| [00:25](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=25)–00:30 | Narrower L-shaped red roofs, with about six detached houses across a row. Look for trees in the gaps and lighter roof extensions behind the main ridges. |
+| [01:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=60)–01:25 | The school’s red running track appears on the right. Use it to align the rows with the school boundary. |
+| [01:40](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=100)–01:55 | The camera looks back along the strip, with the track now on the left. The oblique view helps distinguish mirrored L-shaped roof groups and the roads between rows. |
+| [02:10](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=130)–02:45 | The wider view shows the school and buses to the left, denser dark roofs to the right and a change in the number of houses across the far end. Check both sides before rotating or shifting the villa grid. |
+| [02:50](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=170)–03:10 | The athletic oval, courts, towers, intersection and pedestrian bridge are visible across these samples. The [last view](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=190) places the end of the red-roofed strip relative to the towers. |
+
+The counts describe visible roof groups and may differ from legal parcels. Check scale against mapped streets and the track. Tree cover and preview resolution make individual gate angles, fence setbacks and parking orientations uncertain. Use ground photographs for those details. See the [garden lane notes](garden-lane.md) and [neighbourhood review](neighbourhood-review.md).
+
+## Four more videos from the same creator
+
+| Video and publication date | Preview landmarks |
+| --- | --- |
+| [湖畔豪庭](https://www.bilibili.com/video/BV1bR4y1w7YC/) · 24 May 2022 | [00:35](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=35) shows two long villa rows beside a green corridor. [01:20](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=80) shows adjoining roof terraces with different finishes. [02:45](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=165) shows narrow turquoise pools in individual yards. [03:20](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=200) gives an oblique view of white façades and stepped terraces. |
+| [康怡雅园](https://www.bilibili.com/video/BV1wt4y1s7S8/) · 24 May 2022 | [00:10](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=10) shows a winding turquoise water feature with a palm islet. Compare the short straight rows of pale, red-roofed houses at [00:50](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=50) with the curved lanes around a circular feature at [01:20](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=80). [02:45](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=165) shows how both fit into a triangular site. |
+| [市广路站 and 祈福缤纷汇 / 祈福缤纷世界](https://www.bilibili.com/video/BV18R4y1A7tP/) · 9 May 2022 | [00:05](https://www.bilibili.com/video/BV18R4y1A7tP/?t=5) shows towers, podium and pools. [00:21](https://www.bilibili.com/video/BV18R4y1A7tP/?t=21) shows the forecourt and road by a dark glazed tower. Look for orange storefronts at [01:17](https://www.bilibili.com/video/BV18R4y1A7tP/?t=77), a striped, undulating canopy at [02:53](https://www.bilibili.com/video/BV18R4y1A7tP/?t=173), circular paving at [03:38](https://www.bilibili.com/video/BV18R4y1A7tP/?t=218) and evening lighting at [14:04](https://www.bilibili.com/video/BV18R4y1A7tP/?t=844). |
+| [Possible 天湖居二期 construction site](https://www.bilibili.com/video/BV1A34y1E71u/) · 18 May 2022 | **The creator explicitly questions the phase name.** [00:20](https://www.bilibili.com/video/BV1A34y1E71u/?t=20) shows a pale narrow tower with dark vertical window bands against a wooded slope. [01:15](https://www.bilibili.com/video/BV1A34y1E71u/?t=75) shows school courts, a track and a covered link. [02:10](https://www.bilibili.com/video/BV1A34y1E71u/?t=130) places unfinished towers between the school and hillside. Independently confirm the site before assigning names or copying completion details. |

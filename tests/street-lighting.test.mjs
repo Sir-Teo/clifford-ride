@@ -26,15 +26,23 @@ test('every bracket points over the road, including both sides of Clifford Avenu
     if(kind!==3)continue;
     const lens=lensPosition({x,z,s});
     const pavement=(x,z)=>nearRoad(x,z,r=>r.c<=7);
-    if(pavement(2*x-lens.x,2*z-lens.z).e<0)before++;
+    const reversed=pavement(2*x-lens.x,2*z-lens.z);
+    if(reversed.e<0)before++;
     const over=pavement(lens.x,lens.z);
+    // The revised 19th Street now lies under the opposite end of this
+    // lamp. Keep the actual arm facing Hongfu Road across the narrow verge.
+    if(x===211.7 && z===-585.3){
+      assert.equal(over.r.n,'鸿福路');
+      assert.equal(reversed.r.n,'绿怡花园十九街');
+      assert(reversed.e<0 && pavement(x,z).e>0);
+    }
     assert(over.e<0 && over.e<pavement(x,z).e-.2);
     assert(pavement(x+offset*Math.cos(s),z-offset*Math.sin(s)).e<0);
     if(pavement(x,z).r.n==='祈福大道')avenue++;
     lenses.push(lens);
   }
   assert.equal(lenses.length,3656);
-  assert.equal(before,44);
+  assert.equal(before,45);
   assert.equal(avenue,61);
   const {width,rows,data:field}=bakeStreetLights(lenses,data.box);
   assert.equal(width,2048);

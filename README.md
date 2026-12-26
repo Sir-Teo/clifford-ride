@@ -4,9 +4,11 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 [Watch the 32-second tour](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4)
 
-[Start the ride](https://teozeng.dev/clifford-ride/) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+[Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
-The [east-facing courtyard](docs/garden-lane.md) sits among 136 modelled villas in 绿怡花园. The plot is approximate. [The layout notes](docs/neighbourhood-review.md) explain how we checked the 25 rows against overhead imagery. Across 学院路, the [school athletics deck](docs/school-garage.md) sits over the garage.
+The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 past eleven villas and stops by No. 2. The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
+
+The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villas in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. Use a WebGL 2 browser.
@@ -55,6 +57,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ### Inspect the evidence
 
+- For future aerial checks, start with [中山珠海Andy仔房產 on Bilibili](https://space.bilibili.com/1601899458). The [video reference index](docs/bilibili-references.md) links to useful timestamps and explains what the previews show.
 - [青怡居, 绿怡居 and 翠怡居](docs/qinglu-model.md) cover 588 entrance models across 662 exported outlines. The [photographs and sales records](docs/qinglu-evidence.md) explain the paired northern blocks and the four- and five-storey rows.
 - [The 160 walk-ups](docs/diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. Select **Kangyi homes** in **Places** to explore the neighbourhood. The [photo and sales review](docs/diewu-evidence.md) explains the six-storey estimate.
 - [Clifford Wonderland](docs/wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](docs/wonderland-evidence.md) explain the height assumptions.

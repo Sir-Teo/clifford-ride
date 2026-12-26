@@ -1,23 +1,48 @@
+import {gardenVeranda} from './garden-verandas.js';
+import {gardenPorch} from './garden-porch.js';
 import {wallSeed} from './architecture.js';
 import {dquPlants} from './dqu-plants.js';
 
+// Two facing rows, west to east in each row. The middle joints in the
+// roof groups alternate sides. Finishes and particular renovations are
+// representative of the estate, not a record of individual properties.
+// Hand, jamb, hip rise, front eave drop, front hip rise, render, window bays.
+const profiles=[
+  [ 1,.72,1.95,.65,1.23,'#e7e1d6',3],
+  [-1,.46,2.12,.12,1.52,'#f4f2eb',4],
+  [-1,.89,1.68,.87,1.12,'#e2e0d6',3],
+  [ 1,.51,2.14,.21,1.31,'#eae9e4',4],
+  [ 1,.97,1.79,.47,1.08,'#ede8d9',3],
+  [-1,.61,2.04,.18,1.47,'#f5f4ef',5],
+  [-1,.49,1.88,.56,1.22,'#e8e6df',4],
+  [ 1,.86,2.11,.82,1.36,'#dedacf',3],
+  [ 1,.54,1.75,.24,1.27,'#f3f0ea',5],
+  [-1,.78,1.99,.43,1.46,'#ebe8dd',3],
+  [-1,.49,2.12,.15,1.52,'#f6f2ec',4]
+];
+export function villaPlan(style){
+  const [mirror,jamb,rise,drop,hipRise,finish,lights]=profiles[style];
+  return {mirror,jamb,rise,drop,hipRise,finish,lights};
+}
+
 // Detached courtyard house. Local +u is to the right from the garden and
 // +v faces the garden. Heights are measured from the entry landing.
-export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature}){
-  const dx=feature?0:front,dz=feature?-1:0,yaw=Math.atan2(-dz,dx);
-  const P=(u,h,v)=>[x+dx*u-dz*v,base+h,z+dz*u+dx*v];
-  const N=(u,h,v)=>[dx*u-dz*v,h,dz*u+dx*v];
-  const a=width/2-.12,b=depth/2-.12,f=b-2.2,k=a-4.02;
+export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan}){
+  const dx=front,dz=0,yaw=Math.atan2(-dz,dx);
+  const mirror=plan?.mirror??1,hand=mirror*dx;
+  const P=(u,h,v)=>[x+hand*u-dz*v,base+h,z+dz*u+dx*v];
+  const N=(u,h,v)=>[hand*u-dz*v,h,dz*u+dx*v];
+  const a=width/2-.12,b=depth/2-.12,f=b-2.2,k=plan?.jamb??a-4.02;
   // The wider southern houses add a room on each side of the entry.
   // Keep the landing, canopy and columns aligned to the original bay.
   const core=width>15?4.68:a,entry=width>15?.66:k;
-  const r=rng(seed),fh=3.16,high=3*fh,low=high-.5;
-  const cream=lin(['#f0efeb','#eeeae0','#f4f2ec'][r()*3|0]);
-  const white=lin('#f7f6ef'),grey=lin('#c8c7be'),aluminium=lin('#393d39');
+  const r=rng(seed),fh=3.16,high=3*fh,low=high-(plan?.drop??.5);
+  const cream=lin(plan?.finish??['#f0efeb','#eeeae0','#f4f2ec'][r()*3|0]);
+  const white=lin('#f7f6ef'),grey=lin('#c8c7be'),aluminium=lin(plan?['#354644','#242e31','#807d70','#554038'][style%4]:'#393d39');
   const pane=buf('dquPane',x,z),tile=buf('tile',x,z),ceramic=buf('white',x,z);
   const glassUV=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
-  const block=(u,h,v,w,H,d,c=cream,m='plain')=>{
-    box(m,...P(u,h,v),w,H,d,c,yaw);
+  const block=(u,h,v,w,H,d,c=cream,m='plain',rx=0,rz=0)=>{
+    box(m,...P(u,h,v),w,H,d,c,yaw,rx,rz*mirror);
   };
   // Each panel has recessed glazing. Stop the wall at the jambs so the
   // overhanging head and the exposed sill cast real shadows in the reveal.
@@ -26,7 +51,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     const [u,v]=A,U=B[0]-u,V=B[1]-v,L=Math.hypot(U,V),s=U/L,t=V/L;
     const point=(i,h,d)=>P(u+i*s-d*t,h,v+i*t+d*s);
     const put=(i,j,h,H,d,D,c,m='plain')=>box(m,...point((i+j)/2,h,(d+D)/2),
-      j-i,H-h,D-d,c,yaw-Math.atan2(t,s));
+      j-i,H-h,D-d,c,yaw-Math.atan2(t,s*mirror));
     const [l,q]=light;
     put(0,l,y,Y,-.21,0,cream);
     put(q,L,y,Y,-.21,0,cream);
@@ -36,7 +61,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     const inset=wide?-.17:-.106;
     put(l,q,sill,head,inset-.033,inset,aluminium,'metal');
     const id=wallSeed(seed,opening++);
-    const tint=[[.028,.052,.051],[.048,.078,.071],[.033,.056,.061]][id%3];
+    const tint=plan&&style%3===1?[.024,.082,.089]:[[.028,.052,.051],[.048,.078,.071],[.033,.056,.061]][id%3];
     const glass=(i,h)=>point(i,h,inset+.007);
     pane.quad(glass(l+.044,sill+.045),glass(q-.044,sill+.045),
       glass(q-.044,head-.045),glass(l+.044,head-.045),N(-t,0,s),glassUV,tint,id);
@@ -82,8 +107,22 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
     // Wrap the broad front window around a narrow corner post.
     const bayHead=Math.min(head,H-.29);
-    wall([k,b],[a,b],y,H,sill,bayHead,[.31,a-k-.118],4);
-    wall([a,b],[a,f],y,H,sill,bayHead,[.118,1.885],2);
+    const setBack=plan&&style%3===0?.32:.118;
+    const baySill=plan&&style%4===1&&j>0?y+.46:sill;
+    wall([k,b],[a,b],y,H,baySill,bayHead,[.31,a-k-setBack],plan?.lights??4);
+    wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
+    if(plan){
+      // A projecting sill and painted pilasters frame the wraparound window.
+      const trim=style%3===0?grey:white;
+      block((k+a)/2,baySill-.115,b+.034,a-k,.095,.124,trim,'white');
+      block(a+.038,baySill-.115,(b+f)/2,.127,.095,b-f,trim,'white');
+      if(style%3!==1){
+        for(const u of [k+.12,a-setBack/2])
+          block(u,y,b+.047,u>a-.4?setBack*.94:.22,H-y-.084,.107,trim,'white');
+      }
+      if(j===2||style%2===1)
+        block((a+k)/2,H-.194,b+.071,a-k+.173,.096,.212,trim,'white');
+    }
     block(k+.105,y,(b+f)/2,.21,H-y,b-f);
     if(j>0){
       block((k+a)/2,y-.074,b+.026,a-k+.052,.123,.059,white,'white');
@@ -114,19 +153,33 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       block(mid,y-.186,(edge+f)/2,span,.215,edge-f);
       block(mid,y+.01,edge-.065,span,.714,.13);
       block(mid,y+.724,edge-.065,span+.066,.075,.182,white,'white');
-      block(mid,y+1.005,edge-.065,span,.045,.046,aluminium,'metal');
+      if(plan)gardenVeranda({style,j,block,point:P,buf,x,z,lin,left,right,edge,f,fh,y,rng});
+      else block(mid,y+1.005,edge-.065,span,.045,.046,aluminium,'metal');
       for(const u of [left+.065,right-.065]){
         block(u,y+.01,(edge+f)/2,.13,.714,edge-f);
         block(u,y+.724,(edge+f)/2,.182,.075,edge-f,white,'white');
+        if(plan)continue;
         block(u,y+1.005,(edge+f)/2,.044,.045,edge-f,aluminium,'metal');
         block(u,y+.795,f+.14,.033,.216,.033,aluminium,'metal');
       }
-      for(let i=0;i<=4;i++)block(left+.065+i*(span-.13)/4,y+.795,edge-.065,.034,.231,.034,aluminium,'metal');
-      if(feature||r()<.46){
+      if(!plan)for(let i=0;i<=4;i++)block(left+.065+i*(span-.13)/4,y+.795,edge-.065,.034,.231,.034,aluminium,'metal');
+      if(!plan&&(feature||r()<.46)){
         const s=mid+(r()<.5?.851:-.851);
         block(s,y+.669,edge-.243,1.39,.063,.267,grey,'white');
         dquPlants({s,y:y+.732,d:edge-.242,w:1.32,point:P,buf,x,z,dx,dz,rng,seed:wallSeed(seed,61,j)});
       }
+    }
+  }
+  if(feature){
+    // The additional balcony overlooks the end of 18th Street.
+    const mid=(a+k)/2,span=a-k+.12,edge=b+1.17;
+    block(mid,fh-.17,b+.56,span,.2,1.25,cream);
+    for(const h of [.08,.94,1.015])block(mid,fh+h,edge,span,.045,.054,aluminium,'metal');
+    for(let i=0;i<28;i++)block(mid-span/2+span*i/27,fh,edge,.026,1.04,.029,aluminium,'metal');
+    for(const side of [-1,1]){
+      const u=mid+side*(span-.052)/2;
+      block(u,fh,b+.58,.052,1.04,1.17,cream);
+      block(u,fh+1.04,b+.58,.072,.044,1.22,aluminium,'metal');
     }
   }
   // Portico roof ties into the first balcony. Smooth columns with a base
@@ -144,6 +197,15 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     block(u,fh-.258,f+.69,.193,.056,.193,aluminium,'metal');
     block(u,fh-.275,f+.69,.142,.018,.142,'#fff1c2','white');
   }
+  if(plan){
+    gardenPorch({style,block,point:P,buf,x,z,lin,foundation,fh,f,b,a,k,entry,core});
+    // Actual depth at the eaves is visible from the street. Narrow shadow
+    // bands wrap the projecting room and continue along the return walls.
+    for(const [h,d,w,c] of [[high-.34,.14,.082,grey],[high-.24,.22,.14,white]]){
+      block(0,h,f+d/2,2*a+.16,w,d,c,'white');
+      for(const side of [-1,1])block(side*(a+d/2),h,(f-b)/2,d,w,b+f,c,'white');
+    }
+  }
   // Collect the eaves at the blank rear corners, clear of the windows.
   for(const side of [-1,1]){
     const u=side*(a-.22);
@@ -153,7 +215,8 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
 
   // Slopes are mapped in metres along each eave. Round terracotta covers
   // follow the four hips in 3D and meet the short horizontal ridge.
-  const red=[1.05,.745+r()*.111,.65],clay=lin('#b45940');
+  const red=plan?[[.94,.65,.59],[1.11,.82,.71],[.89,.71,.65],[1.04,.69,.58]][style%4]
+    :[1.05,.745+r()*.111,.65],clay=lin('#b45940');
   function ridge(A,B){
     const X=B[0]-A[0],Y=B[1]-A[1],Z=B[2]-A[2],w=Math.hypot(X,Z),len=Math.hypot(w,Y);
     if(w<.001)return;
@@ -187,6 +250,6 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
     ridge(peak[0],peak[2]);
   }
-  hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,2.15);
-  hip(k-.37,a+.37,f-2.56,b+.412,low+.097,1.12);
+  hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,plan?.rise??2.15);
+  hip(k-.37,a+.37,f-2.56,b+.412,low+.097,plan?.hipRise??1.12);
 }

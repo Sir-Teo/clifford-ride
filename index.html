@@ -25,8 +25,17 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #gardenStop{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 10px 10px 17px;background:#123730f2;border-radius:18px;box-shadow:0 4px 18px #09251f40}
 #gardenStop b{font-size:18px}
 #gardenFacing{display:block;color:#dfede5;font-size:13px}
-#gardenMap{background:#286453;min-height:46px;padding:0 16px;border-radius:12px;flex:none}
+#gardenStop .actions{display:flex;flex-wrap:wrap;gap:7px}
+#gardenRide{background:#f6dbac;color:#182f28}
+#gardenRide:hover{background:#ffedca}
+#gardenMap{background:#286453}
+#gardenMap,#gardenRide{min-height:46px;padding:0 16px;border-radius:12px;flex:none}
 #gardenMap:hover{background:#387661}
+@media(max-width:620px){
+  #gardenStop{flex-direction:column;gap:6px;width:min(92%,350px);align-items:stretch;padding:10px 12px}
+  #gardenStop button{flex:auto;padding:0 8px}
+  #gardenStop b{font-size:16px}
+}
 #head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
 #head h2{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:700}
 #head p{margin:6px 0 0;font-size:16px}
@@ -197,7 +206,10 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="pins"></div>
 <aside id="gardenStop" hidden>
   <div><b>绿怡花园18街2号</b><small id="gardenFacing"></small></div>
-  <button type="button" id="gardenMap"></button>
+  <div class="actions">
+    <button type="button" id="gardenRide"></button>
+    <button type="button" id="gardenMap"></button>
+  </div>
 </aside>
 <section id="guidedRides" aria-labelledby="ridesTitle" hidden>
 <div class="rideRow">

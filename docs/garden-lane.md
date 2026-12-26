@@ -1,22 +1,53 @@
 # 绿怡花园十八街
 
-[Look east from the courtyard](https://teozeng.dev/clifford-ride/#garden) or open `/#garden` on a local server. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner. The garden view is an illustration. It should not be used for directions or property identification.
+[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). The guided ride follows the street east for 52 metres and brakes beside the gate. It turns the camera towards the courtyard as the bike stops. Drag to look around or take over the bike at any time. The automatic camera turn is disabled when the browser requests reduced motion.
 
-## Placement
+On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
 
-The game map includes the centrelines of 绿怡花园十七街, 十八街 and 十九街 west of 学院路. [The layout script](../tools/layout.py) fills strips between roads when their spacing is greater than 27 and less than 58 metres. Both gaps here are about 60 m. This left a rectangle without villas in the export. A first pass added 24 homes by hand. That still left a gap near 十六街, inconsistent counts in the middle and no broad southern rows.
+## Reading the corner plan
 
-A [wider aerial comparison](neighbourhood-review.md) showed a repeating pattern down to 九街 followed by a change in roof width. [The local model](../garden-lane.js) now replaces the original 49 terrace records and their yard treatments at runtime. Eighteen rows of six narrow villas and seven rows of four wider villas make 136 roof footprints. The mapped streets constrain the spacing. Wider villas include a room on each side of the entry. The roof count cannot be used to infer the number of residences.
+The [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) has north at the top. The red dot marks the gate and the dark green line follows the fence beside 学院路. Select **Gate** to see the outward direction, **Parking** to compare the long axes of the vehicles with that direction, or **Plan** to hide the guides.
 
-Oblique views along 学院路 informed the six-house rhythm, staggered rooflines, planting and relationship to the school. The gate of 绿怡花园18街2号 faces east toward 学院路. Its inferred position is near the eastern end of 十八街, on the north side. The exact plot, floor plan, roof dimensions, finishes, signs and nearby parking are estimates. The photographs are not redistributed.
+Tap any point to see its distance and bearing from the gate. For keyboard measurements, focus the diagram and use the arrow keys to move the target one metre at a time. Hold Shift for five-metre steps. Bearings run clockwise from north. These measurements describe the reconstruction and are unsuitable for navigation or identifying a property.
+
+In the model the villa faces north. The gate turns **17.5° east of north**, and the balcony camera looks farther east. The vehicles occupy three separate paved areas.
+
+| Vehicle | Position in the plan | Acute angle to the gate direction |
+|---|---|---|
+| White SUV | Between the gate and 十八街, west of the service lane | 88.5° |
+| Yellow people carrier | Across the service lane near the fence, south of the junction | 34.5° |
+| Light grey car | Farther north along the same fence | 15.5° |
+
+The white SUV appears almost broadside from the balcony. The angles above describe the vehicles relative to the gate, independent of camera perspective. Parking positions, vehicle choices, finishes and signs are estimates from visual references.
+
+## Streets and buildings
+
+The original [layout script](../tools/layout.py) fills strips between roads spaced more than 27 and less than 58 metres apart. Both gaps between 十七街, 十八街 and 十九街 were about 60 metres. A first pass filled the empty area with 24 villas. A [wider comparison](neighbourhood-review.md) showed further gaps and a change in roof width towards the south.
+
+For future checks, start with [中山珠海Andy仔房產’s 绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/). The [Bilibili reference index](bilibili-references.md) identifies the previews showing the broad southern roofs, narrower L-shaped roofs and the running track. Those landmarks establish the row pattern. Trees obscure much of the parking and ground-level boundary, so the balcony reference is especially useful at the corner.
+
+[The local layout](../garden-lane.js) replaces 49 generic terrace outlines and their yard treatments at runtime. Eighteen rows of six narrow villas and seven rows of four wider villas make 136 modelled footprints. A roof may cover more than one household.
+
+[Road preparation](../world.js) adjusts both ends of each cross street and the matching service-lane nodes together. Relative to the export, 十七街 moves 4.8 m north, 十八街 moves 8.5 m north and 十九街 moves 6.3 m north. The eastern end of 十八街 also moves about 0.6 m east. The riding surface, road graph and planner use the same revised points.
+
+The game hides the old parking pads and parked cars along the villa strip. At the featured junction, the three paved areas have matching kerb openings. The aerial view keeps the three vehicles visible within its draw range when the car batch fills up. The route planner uses the generated building footprints, including the villas.
+
+## The other houses on 十八街
+
+Six houses face south and six face north in this part of the model. The aerial photos and [aerial video previews](bilibili-references.md) show the red-roofed villas in groups, with projecting rooms on different sides. Street photos elsewhere in the garden show arched porticos, black diamond railings, masonry piers and carports. The eleven neighbours of No. 2 use those details in different combinations. The arrangement is an estimate. It does not establish an individual villa’s address or current alterations.
+
+* [Villa plans](../garden-villa.js) set the side of each projecting room, window divisions, roof slopes and eave heights. The street map, collision walls and planner follow the L-shaped outlines.
+* [Upper floors](../garden-verandas.js) mix open balconies and glazed rooms with transoms, ironwork, flower boxes, AC units and awnings.
+* [Porches](../garden-porch.js) include four solid canopies, four glazed canopies and three open pergolas. The [garden boundaries](../garden-frontages.js) follow the grade, with stepped entrance piers, paired gates and planted returns. Each path runs from its gate to the corresponding door.
 
 ## Visible details
 
-* Each [villa](../garden-villa.js) has three levels, a projecting glazed bay, two hipped tiled roofs, shaded windows, balconies and an entrance. The corner house turns to face east. Room details vary with the viewing angle and time of day.
+* Each [villa](../garden-villa.js) has three levels, a projecting glazed bay, two hipped tiled roofs, shaded windows and balconies. Wider villas include a room on each side of the entrance. The featured villa has an extra balcony overlooking the junction.
 * Peach tiles lead to a [two-leaf gate](../garden-gate.js) with a raised crown, curled ironwork, brass flowers and handles. Tiled piers support two globe lights. A hand basin faces the paving. [The beds](../garden-plants.js) include low borders, shrubs, palms and terracotta planters.
-* The blue street blade and number plaque face their respective readers. Four parked cars including a white SUV and a yellow people carrier sit inside the boundary railings. The game omits old parking pads that crossed the new walls or bays.
-* [Across 学院路](school-garage.md), an elevated running track and striped football pitch overlook the garage. The green turf is rendered on the deck itself. The ground-level sports fields use the terrain underneath.
+* [Across 学院路](school-garage.md), an elevated running track and striped football pitch overlook the garage.
 
 ## Verification
 
-Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for the footprint, roof, clearance, plate orientation, gate, vegetation and school checks. With Playwright and the local server running, `node tests/buildings.cjs` also exercises the WebGL batches and checks for exactly one labelled villa. The raw 5,785-record footprint export remains available for comparison. The 49 replaced outlines and their parking pads are hidden in the ride.
+Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs both guided entries and checks the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
+
+After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).

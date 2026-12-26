@@ -9,8 +9,19 @@ function surface(canvas){
   return {ctx,w,h};
 }
 
+// The route planner opens after landmark generation. At that point the
+// runtime footprints include courtyard villas and merged walk-up blocks.
+// Metro entrances have dedicated geometry, so keep their surface outlines.
+export function mapFootprints(world){
+  if(!world.tops?.length)return world.D.buildings
+    .filter(b=>b!==world.metroSite?.underground).map(b=>world.pts(b[4]));
+  const outlines=world.tops.map(t=>t.p);
+  for(const entrance of world.metroSite?.portals??[])outlines.push(world.pts(entrance.ring));
+  return outlines;
+}
+
 // Render the same local coordinates and northern orientation as the road audit.
-export function paintMap(canvas,world,trip){
+export function paintMap(canvas,world,trip,footprints=mapFootprints(world)){
   const {ctx,w,h}=surface(canvas);
   const points=trip.course;
   const xx=points.map(p=>p[0]),zz=points.map(p=>p[1]);
@@ -38,11 +49,9 @@ export function paintMap(canvas,world,trip){
     ctx.fill('evenodd');
   }
   ctx.beginPath();
-  for(const b of world.D.buildings){
-    if(b===world.metroSite?.underground)continue;
-    const ring=b[4];
-    if(Math.abs(ring[0]/10-cx)>w/2/k+250 || Math.abs(ring[1]/10-cz)>h/2/k+250)continue;
-    line(world.pts(ring));
+  for(const ring of footprints){
+    if(Math.abs(ring[0][0]-cx)>w/2/k+250 || Math.abs(ring[0][1]-cz)>h/2/k+250)continue;
+    line(ring);
   }
   ctx.fillStyle='#becfc1';
   ctx.fill();

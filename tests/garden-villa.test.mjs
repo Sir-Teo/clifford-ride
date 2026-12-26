@@ -11,8 +11,9 @@ function build(front,feature,width=9.6){
     const C=Math.abs(Math.cos(yaw)),S=Math.abs(Math.sin(yaw));
     const extX=Math.abs(x)+(w*C+d*S)/2,extZ=Math.abs(z)+(w*S+d*C)/2;
     const extra=y>8.9?.6:0;
-    assert.ok(extX<=(feature?6.5:width/2)+extra);
-    assert.ok(extZ<=(feature?width/2:6.5)+extra);
+    assert.ok(extX<=width/2+extra);
+    const balcony=feature&&y>=2.98&&y<4.22&&front*z>=6.35;
+    assert.ok(extZ<=(balcony?7.62:6.5+extra));
     boxes.push([m,x,y,z,w,h,d,c,yaw]);
   }
   gardenVilla({x:0,z:0,width,depth:13,front,base:0,lo:-.4,
@@ -20,8 +21,8 @@ function build(front,feature,width=9.6){
   return {cells,boxes};
 }
 
-test('south, north and east garden villas have two tiled hips and three glazed floors',()=>{
-  for(const [front,feature] of [[1,false],[-1,false],[1,true]]){
+test('both villa orientations and the balcony variant have two tiled hips and three glazed floors',()=>{
+  for(const [front,feature] of [[1,false],[-1,false],[-1,true]]){
     const {cells}=build(front,feature);
     const {tile,dquPane:g}=cells;
     assert.equal(tile.ni,36);
@@ -34,8 +35,8 @@ test('south, north and east garden villas have two tiled hips and three glazed f
     for(let j=0;j<g.nv;j+=4){
       const id=g.C[j*4+3];
       ids.add(id);
-      const s=feature?-g.P[j*3+2]:front*g.P[j*3];
-      const v=feature?g.P[j*3]:front*g.P[j*3+2];
+      const s=front*g.P[j*3];
+      const v=front*g.P[j*3+2];
       levels.add(Math.floor(g.P[j*3+1]/3.16));
       if(v>6&&s>.5)corner++;
       if(s>4.5&&v>6)returns++;
@@ -49,6 +50,12 @@ test('south, north and east garden villas have two tiled hips and three glazed f
     assert.equal(returns,3);
     assert.ok(ids.size>=37);
   }
+});
+
+test('the featured balcony projects over the north approach above ground level',()=>{
+  const rails=build(-1,true).boxes.filter(q=>q[3]<-7.5&&q[2]>3);
+  assert.equal(rails.filter(q=>q[4]===.026).length,28);
+  assert.equal(build(-1,false).boxes.filter(q=>q[3]<-7.5).length,0);
 });
 
 test('villa generation is deterministic',()=>{

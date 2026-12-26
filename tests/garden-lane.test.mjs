@@ -72,16 +72,27 @@ test('the full garden strip follows the change from six to four homes per row',(
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
 });
 
-test('gate, parking, perimeter, 学院路 and the raised school field run west to east',()=>{
-  const feature=tops.find(t=>t.gardenVilla.feature);
-  const home=footprint(feature.p);
-  assert.equal(home.z,c.z);
-  assert.ok(Math.abs(home.x+home.w-(c.x-c.depth))<1e-6);
-  assert.equal(-c.dz,1);
-  assert.equal(c.dx,0);
-  const eye=view.x+Math.sin(view.yaw)*Math.cos(view.p)*view.d;
-  assert.ok(eye>home.x+home.w&&eye<c.x&&view.x>c.x);
-  assert.ok(walls.some(([x,z,u,v])=>x===c.x&&u===c.x&&Math.min(z,v)<c.z-2&&Math.max(z,v)>c.z+2));
+test('the balcony looks across the east end of 十八街 toward the school',()=>{
+  const feature=tops.find(t=>t.gardenVilla.feature),home=footprint(feature.p);
+  const cross=W.roads.find(r=>r.n==='绿怡花园十八街');
+  const [east,edge]=cross.p.at(-1);
+  const side=W.roads.find(r=>!r.n&&r.p.some(([x,z])=>x===east&&z===edge));
+  assert.ok(side&&Math.abs(edge+524)<.5);
+  for(const r of W.roads.filter(r=>/^绿怡花园十[七八九]街$/.test(r.n))){
+    for(const [x,z] of r.p)
+      assert.ok(W.roads.some(q=>!q.n&&q.p.some(([u,v])=>u===x&&v===z)));
+  }
+  const eye=[view.x+Math.sin(view.yaw)*Math.cos(view.p)*view.d,
+    view.z+Math.cos(view.yaw)*Math.cos(view.p)*view.d];
+  assert.ok(home.z>eye[1]&&eye[1]>c.z&&c.z>edge+cross.w/2);
+  assert.ok(eye[0]<c.x&&c.x<east&&-c.dz>0&&c.dx<-.9);
+  // The camera peers over the projecting balcony, within its side rails.
+  const rail=boxes.find(q=>q.d===.027 && q.w>2 && Math.abs(q.x-home.x)<home.w &&
+    q.z<home.z-home.d && q.z>home.z-home.d-1.5);
+  assert.ok(rail && Math.abs(eye[0]-rail.x)<rail.w);
+  assert.ok(eye[1]>=rail.z-.3 && eye[1]<home.z-home.d);
+  const ends=[...G.courtPoint(-2.17,0),...G.courtPoint(2.17,0)];
+  assert.ok(walls.some(row=>row.every((n,i)=>Math.abs(ends[i]-n)<1e-5)));
   const perimeter=Math.max(...walls.flatMap(([x,z,u])=>[x,u]));
   const street=W.roads.find(r=>r.n==='学院路');
   const [,west,north,,south]=data.sport.find(([k,x])=>k==='track'&&x===259);
@@ -89,17 +100,33 @@ test('gate, parking, perimeter, 学院路 and the raised school field run west t
   assert.ok(perimeter<Math.min(...street.p.map(q=>q[0]))-street.w/2);
   assert.ok(west>Math.max(...street.p.map(q=>q[0]))+street.w/2);
   assert.ok(schoolDeckHeight(W.ground)>W.ground(street.p[0][0],c.z)+4);
-  assert.equal(spaces.length,4);
-  assert.deepEqual(spaces.map(parkedModel),[2,1,3,0]);
-  for(const [i,car] of spaces.entries()){
-    assert.ok(car.x-2.66>view.x&&car.x+2.66<perimeter-.25);
-    assert.ok(Math.abs(Math.cos(car.s))<1e-6);
-    if(i)assert.ok(car.z-spaces[i-1].z>=3);
+  assert.equal(spaces.length,3);
+  assert.deepEqual(spaces.map(parkedModel),[1,3,2]);
+  const [suv,van,background]=spaces;
+  assert.ok(suv.x<east&&van.x>east&&background.z<edge);
+  assert.ok(suv.z>edge&&suv.z<c.z&&van.z>edge);
+  assert.ok(Math.abs(suv.s-van.s)>.8);
+  assert.ok(suv.s<Math.PI/2&&suv.s>Math.PI/3);
+  // From the balcony, see the rear and long side of the SUV together.
+  const sight=Math.atan2(suv.x-eye[0],suv.z-eye[1]);
+  assert.ok(Math.abs(Math.cos(sight-suv.s))<.6);
+  const shut=W.kerbCuts(G.gardenCuts);
+  assert.ok(shut(c.x,edge+cross.w/2,cross,0));
+  assert.ok(shut(east+side.w/2,van.z,side,0));
+  for(const car of spaces){
     assert.ok(!blocksTravelLane(car.x,car.z,roadH,car.s));
+    for(const a of [-2.6,2.6])for(const b of [-1.2,1.2]){
+      const x=car.x+a*Math.sin(car.s)+b*Math.cos(car.s);
+      const z=car.z+a*Math.cos(car.s)-b*Math.sin(car.s);
+      assert.ok(W.roadGap(x,z)>0,[x,z]);
+      assert.ok(x<G.gardenFenceX(z)-.19);
+    }
+    assert.ok(!boxes.some(q=>Math.abs(car.x-q.x)<8&&Math.abs(car.z-q.z)<8&&
+      overlaps({...car,w:1.05,d:2.48},q)),[car.x,car.z]);
   }
   for(const [x,z,u,v] of walls)for(let j=0;j<=8;j++)
     assert.ok(W.roadGap(x+(u-x)*j/8,z+(v-z)*j/8)>.5);
-  for(const k of ['tile','lane','gardenTile','pave']){
+  for(const k of ['tile','gardenTile','pave']){
     const {P,nv}=cells[k];
     for(let i=0;i<nv;i++)assert.ok(W.roadGap(P[3*i],P[3*i+2])>.07,[k,P[3*i],P[3*i+2]]);
   }
@@ -110,14 +137,14 @@ test('sign text runs left to right from the intended viewing side',()=>{
   const {P,N,U,nv}=cells.gardenSign;
   assert.equal(nv,20);
   for(let i=0;i<nv;i+=4){
-    const normal=Math.sign(N[i*4]);
-    assert.equal(normal,[-1,1,-1,1,1][i/4]);
-    const z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
-    assert.ok(normal*z*u<0,'reversed street plate');
+    const nx=N[i*4],nz=N[i*4+2];
+    if(i===16)assert.ok(nx>0&&nz<-.9);
+    const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
+    assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }
 });
 
-test('original props and marked parking leave the new garden walls and four cars clear',()=>{
+test('original props and marked parking leave the new garden walls and three cars clear',()=>{
   const spacesAsBoxes=spaces.map(o=>({...o,w:1.2,d:2.6}));
   for(const [X,Z,k,A] of [...data.items,...data.bays.map(([x,z,s])=>[x,z,5,s])]){
     const x=X/10,z=Z/10;
@@ -129,5 +156,97 @@ test('original props and marked parking leave the new garden walls and four cars
     const p={x,z,w,d:k===5?2.9:k===4?2.6:w,s};
     assert.ok(!spacesAsBoxes.some(q=>overlaps(q,p)),[X,Z,k].join(','));
     assert.ok(!boxes.some(q=>Math.abs(x-q.x)<12&&Math.abs(z-q.z)<12&&overlaps(q,p)),[X,Z,k].join(','));
+  }
+});
+
+test('kerbs stay open across each paved apron at the fitted corner',()=>{
+  const cross=W.roads.find(r=>r.n==='绿怡花园十八街');
+  const east=cross.p.at(-1);
+  const side=W.roads.find(r=>!r.n&&r.p.some(([x,z])=>x===east[0]&&z===east[1]));
+  const shut=W.kerbCuts(G.gardenCuts);
+  for(const [i,[west,east,north,south]] of G.gardenAprons.entries()){
+    const road=i===0?cross:side;
+    const n=Math.round(road.len/1.5);
+    let last,covered=0;
+    // Match the sampled kerb ribbons. A raised segment survives only
+    // when neither sample is within the cut for a road or driveway.
+    for(let k=0;k<=n;k++){
+      const [x,z,tx,tz]=W.at(road,road.len*k/n),offset=road.w/2+.08;
+      const u=x-tz*offset,v=z+tx*offset;
+      const atApron=i===0?u>=west&&u<=east:v>=north&&v<=south;
+      const cut=shut(u,v,road,-.05);
+      if(atApron)covered++;
+      if(last&&(last.atApron||atApron))assert(last.cut||cut,'raised kerb across apron '+i);
+      last={atApron,cut};
+    }
+    assert(covered>=3);
+  }
+});
+
+test('both sides of 18th Street have connected, planted entrances',()=>{
+  const neighbours=villas.filter(v=>[1,2].includes(v.row)&&!v.feature);
+  assert.equal(neighbours.length,11);
+  const types=new Set();
+  for(const {x,edge,front} of neighbours){
+    // Trace a line up the driveway. Only a gate crossing the middle
+    // can close this span. A pair of isolated walls would leave it open.
+    const gates=walls.filter(([a,b,c,d])=>b===edge&&d===edge&&a<x&&c>x);
+    assert.equal(gates.length,1,x);
+    const [a,,b]=gates[0];
+    assert.ok(b-a>2.2&&b-a<3.1);
+    types.add((b-a).toFixed(1));
+    const sides=G.gardenTrees.filter(t=>t.k===2&&Math.abs(t.x-x)<5.5&&
+      (edge-t.z)*front>.9&&(edge-t.z)*front<4);
+    assert.ok(sides.some(t=>t.x<a)&&sides.some(t=>t.x>b));
+  }
+  assert.ok(types.size>=4);
+  for(const side of [-1,1]){
+    const [X,Z]=G.courtPoint(side*c.width/2,-c.depth);
+    assert.ok(walls.some(([a,b,u,v])=>a===X&&b===Z&&v>Z&&Math.abs(u-209.16)<4.68));
+  }
+});
+
+test('the paved surfaces under the three vehicles follow the slope and darken under the tyres',()=>{
+  const {P,C,nv}=cells.lane;
+  for(const item of spaces){
+    let centre=0,rim=0;
+    for(let i=0;i<nv;i++){
+      const [x,y,z]=P.subarray(3*i,3*i+3);
+      const u=x-item.x,v=z-item.z;
+      if(Math.hypot(u,v)>2)continue;
+      assert.ok(Math.abs(y-W.ground(x,z)-.124)<.001);
+      if(Math.hypot(u,v)<.25&&C[4*i]<.2*32768)centre++;
+      if(Math.abs(u*Math.cos(item.s)-v*Math.sin(item.s))>1.5&&C[4*i]>.38*32768)rim++;
+    }
+    assert.ok(centre&&rim);
+  }
+});
+
+test('the two rows mirror the projecting bay in the same direction as the 3D windows',()=>{
+  for(const row of [1,2]){
+    const homes=villas.filter(v=>v.row===row);
+    const hands=new Set(),rises=new Set();
+    for(const {x,z,front,p,plan} of homes){
+      assert.equal(p.length,6);
+      const side=Math.sign(p[4][0]-x);
+      assert.equal(side,front*(plan?.mirror??1));
+      assert.equal(Math.sign(p[4][1]-z),front);
+      assert.ok(Math.abs(Math.abs(p[3][1]-p[2][1])-2.2)<1e-6);
+      hands.add(side);
+      rises.add(plan?.rise??2.15);
+      // Match the projecting front bay to actual glazed vertices at
+      // the furthest face, not the recessed verandas or their screens.
+      const {P,nv}=cells.dquPane;
+      let count=0;
+      for(let i=0;i<nv;i++){
+        const u=P[3*i]-x,v=front*(P[3*i+2]-z);
+        if(Math.abs(u)>4.8||v<6.2||v>6.4)continue;
+        assert.equal(Math.sign(u),side);
+        count++;
+      }
+      assert.ok(count>=12);
+    }
+    assert.equal(hands.size,2);
+    assert.ok(rises.size>=5);
   }
 });

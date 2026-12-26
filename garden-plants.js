@@ -177,7 +177,7 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   // (-dx, -dz). Use hand=+1 for the potted side in that view.
   for(const hand of [-1,1]){
     const sign=-hand;
-    for(const [f,h] of hand<0?[[.23,4.2],[.71,5.35]]:[[.42,4.65],[.81,3.88]])
+    for(const [f,h] of hand<0?[[.23,4.2],[.71,5.35]]:[[.28,4.31],[.7,3.98]])
       bush(root(sign*(mid+.07),-depth*f),h,palettes[hand<0?0:1]);
     for(let i=0;i<7;i++){
       if(hand>0&&i<2)continue;
@@ -210,8 +210,8 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   const large=planter(root(-2.96,-.60),.59,.35,'#ad502e');
   const small=planter(root(-3.77,-.94),.50,.30,'#984127');
   bush(root(2.70,-.91),1.82,palettes[2],true);
-  bush(large,2.32,palettes[0],false,true);
-  bush(small,1.62,palettes[1],false,true);
+  bush(large,2.88,palettes[0],false,true);
+  bush(small,2.25,palettes[1],false,true);
 
   // Lime foliage spreads down from the left border. Smaller shoots
   // also cover the potting soil under the two standard trees.
@@ -227,8 +227,8 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
 
   // Fill in the gaps between the tall crowns with a staggered second
   // layer, retaining a clear view across the middle of the double gate.
-  for(const [s,d,h,palette] of [[-4.10,-.52,2.13,0],[-3.37,-1.93,1.62,3],
-    [-2.97,-3.08,1.13,1],[3.30,-2.12,1.36,2],[3.03,-3.34,.95,0],
+  for(const [s,d,h,palette] of [[-4.10,-.52,2.89,0],[-3.37,-1.93,2.54,3],
+    [-2.97,-3.08,2.24,1],[3.30,-2.12,1.36,2],[3.03,-3.34,.95,0],
     [-3.11,-4.39,1.51,0],[3.06,-5.06,1.22,3],[-3.02,-6.4,1.08,3]])
     bush(root(Math.sign(s)*Math.min(Math.abs(s),edge-.33),d),h,palettes[palette],true);
   palm(root(-edge+.41,-1.84),1.18);

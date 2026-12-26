@@ -13,11 +13,10 @@ const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)
 W.setData(data);
 W.prepRoads();
 
-test('junctions preserve the existing shapes, order and endpoints',()=>{
+test('junctions preserve the original node order and endpoints before the garden fit',()=>{
   for(const [i,[before,after]] of junctions){
     assert.deepEqual(data.roads[i][5],before, 'Stale junction data for road '+i);
-    const path=W.roads[i].p;
-    assert.deepEqual(path,W.pts(after));
+    const path=W.pts(after);
     assert.deepEqual(after.slice(0,2),before.slice(0,2));
     assert.deepEqual(after.slice(-2),before.slice(-2));
     let j=0;
@@ -30,6 +29,30 @@ test('junctions preserve the existing shapes, order and endpoints',()=>{
   for(const name of ['绿怡南路','学院路']){
     assert(W.roads.some(r=>r.n===name && r.p.some(([x,z])=>x===238.9 && z===89.1)));
   }
+});
+
+test('only six shared garden junctions move in the final road network',()=>{
+  const moved=new Map([
+    ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
+    ['138.1,-515.2',[138.1,-523.7]],['220.6,-515.5',[221.22,-524]],
+    ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[220.9,-460.4]]
+  ]);
+  const uses=new Map();
+  for(const [i,r] of W.roads.entries()){
+    const raw=W.pts(junctions.get(i)?.[1]??data.roads[i][5]);
+    const expected=raw.map(p=>{
+      const key=p.join(',');
+      if(!moved.has(key))return p;
+      uses.set(key,(uses.get(key)??0)+1);
+      return moved.get(key);
+    });
+    assert.deepEqual(r.p,expected,'road '+i);
+    assert.equal(r.L.length,expected.length);
+    const length=expected.slice(1).reduce((sum,[x,z],j)=>
+      sum+Math.hypot(x-expected[j][0],z-expected[j][1]),0);
+    assert.equal(r.len,length);
+  }
+  for(const key of moved.keys())assert.equal(uses.get(key),2,key);
 });
 
 test('all destination pairs have a directed path under stored one-way flags',()=>{

@@ -58,6 +58,35 @@ async function test() {
     const el=id=>page.locator('#'+id);
     const step=(n=2)=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
     const state=()=>el('journey').getAttribute('data-state');
+    if(!singleFile){
+      await step(1);
+      const map=await page.evaluate(async()=>{
+        const W=await import('./world.js');
+        const {gardenSpaces,villas,replacedGardenBuilding}=await import('./garden-lane.js');
+        const {mapFootprints}=await import('./ride-charts.js');
+        const polygons=mapFootprints(W);
+        const keys=new Set(polygons.map(p=>JSON.stringify(p)));
+        const obsolete=W.D.buildings.filter(replacedGardenBuilding);
+        // At the default estate camera the air batch is full. Custom cars
+        // are appended after the export, beyond the old first-2600 cutoff.
+        const batch=ride.S.children.find(m=>m.isInstancedMesh&&m.instanceMatrix.count===2600);
+        const poses=batch.instanceMatrix.array;
+        const parked=new Set();
+        for(let i=0;i<batch.count;i++)
+          parked.add(poses[i*16+12].toFixed(2)+','+poses[i*16+14].toFixed(2));
+        return {
+          villas:villas.length,
+          plotted:villas.filter(v=>keys.has(JSON.stringify(v.p))).length,
+          obsolete:obsolete.filter(b=>keys.has(JSON.stringify(W.pts(b[4])))).length,
+          visible:gardenSpaces.filter(t=>parked.has(t.x.toFixed(2)+','+t.z.toFixed(2))).length,
+          expected:gardenSpaces.length
+        };
+      });
+      assert(map.villas>0&&map.expected>0);
+      assert.equal(map.plotted,map.villas);
+      assert.equal(map.obsolete,0);
+      assert.equal(map.visible,map.expected);
+    }
     await el('bPlanner').tap();
     assert(await el('planner').isVisible());
     assert.equal(await el('tripFrom').locator('option').count(),19);

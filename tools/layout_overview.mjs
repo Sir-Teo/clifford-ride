@@ -22,7 +22,7 @@ for(const b of D.buildings){
 for(const v of villas)buildings.push([0,3,v.p]);
 for(const {point:P,length:L} of metroSite.portals)
   buildings.push([7,1,[P(-3.95,0),P(3.95,0),P(3.95,-L),P(-3.95,-L)]]);
-const trees=gardenTrees.map(({x,z,s,k})=>[x,z,s,k]);
+const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k};

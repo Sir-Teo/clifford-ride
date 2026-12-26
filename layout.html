@@ -87,7 +87,7 @@ a{color:inherit}
 <article><b>1</b><div><span lang="zh-Hans">活力花园二期</span><p>Two residential towers sit east of the lagoon, with a lower building to the north.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">绿怡花园</span><p>25 rows now follow the lanes, with six homes per row in the north and four wider homes per row in the south.</p></div></article>
 <article><b>3</b><div><span lang="zh-Hans">祈福英语实验学校</span><p>Two open courtyards now break up the school’s southwest wing.</p></div></article>
-<footer><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
+<footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
 <script>
@@ -118,5 +118,203 @@ function mode(wide){
 el('wide').onclick=()=>mode(true);
 el('detail').onclick=()=>mode(false);
 mode(false);split(34);
+</script>
+<style>
+.corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}
+.wide .corner{max-width:1220px;width:min(92%,1220px)}
+.corner h2{font:normal clamp(32px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:9px 0 15px}
+.corner h2 span{display:block;font:500 18px/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:4px}
+.corner p{font-size:14px;color:#50665f;max-width:46ch}
+.corner .group{margin:14px 0 8px}
+.corner button{padding:9px 14px}
+#cornerMap{display:block;width:100%;border-radius:9px;box-shadow:0 1px 5px #132d202b;cursor:crosshair;user-select:none}
+#cornerMap:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+#cornerMap text{paint-order:stroke;font-family:system-ui,"Noto Sans CJK SC",sans-serif}
+#cornerMap .parkingAxis,#cornerMap .gateAxis{display:none}
+.corner[data-layer=gate] #cornerMap .gateAxis,.corner[data-layer=parking] #cornerMap .parkingAxis{display:block}
+#cornerReadout{display:block;color:var(--rust);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:25px}
+.corner .cornerNote{font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+@media(max-width:829px){
+ .corner,.wide .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
+ .corner h2{margin-bottom:6px}
+ .corner .cornerNote{margin:0;padding:0;border:0}
+ .corner button{padding:8px 12px}
+}
+</style>
+<section class="corner" id="corner" aria-labelledby="cornerHeading" data-layer="gate">
+<div>
+<div class="eyebrow">Corner detail · 路口详图</div>
+<h2 id="cornerHeading">18th Street<span lang="zh-Hans">绿怡花园十八街</span></h2>
+<p>The red dot marks the courtyard gate. The dark green line traces the fence along Xueyuan Road. Tap the plan to measure from the gate.</p>
+<div class="group" role="group" aria-label="Direction guides">
+<button data-layer="gate" aria-pressed="true">Gate · 门</button>
+<button data-layer="parking" aria-pressed="false">Parking · 车位</button>
+<button data-layer="none" aria-pressed="false">Plan · 平面</button>
+</div>
+<output id="cornerReadout" aria-live="polite"></output>
+<p class="cornerNote">Bearings run clockwise from north. All measurements refer to the game’s estimated layout. <a href="./#garden">View in 3D</a></p>
+</div>
+<!-- garden-plan:start -->
+<svg id="cornerMap" viewBox="0 0 680 530" data-x="230" data-y="344" data-angle="-72.5" role="img" tabindex="0" aria-labelledby="cornerTitle cornerDesc">
+<title id="cornerTitle">18th Street • 绿怡花园十八街</title>
+<desc id="cornerDesc">North is up. The courtyard gate faces the junction. Cars sit at different angles between the villa and the fence along Xueyuan Road. Use arrow keys to measure from the gate.</desc>
+<rect width="680" height="530" fill="#dce4cc"/>
+<path d="M643,-40 757,-40 757,560 643,560Z" fill="#aaa99c" stroke="#646960" stroke-width="2"/>
+<path d="M580,90 673,90 673,210 580,210Z" fill="#eee6cf" />
+<path d="M643,90 673,90 673,210 643,210" fill="none" stroke="#646960" stroke-width="3" />
+<text text-anchor="middle" dominant-baseline="central" transform="translate(654,150) rotate(-90)" font-size="18" fill="#193f39">车库出口</text>
+<path d="M534,-403 530,1542 528,2445 525,3696 524,4219 519,6391 518,6840 517,7258 516,7675 515,8093 514,8472 514,8595 514,8799 513,8990 513,9199" fill="none" stroke="#aab1a1" stroke-width="112.6" />
+<path d="M-489,263 342.2,260" fill="none" stroke="#aab1a1" stroke-width="57.6" />
+<path d="M358,6391 358,6216 357,5936 356,5655 355,5375 354,5094 353,4814 352,4533 351,4253 349,3801 347,3349 346,2898 344,2446 342,1994 341,1542 339,896 342.2,260 334,-316" fill="none" stroke="#aab1a1" stroke-width="57.6" />
+<path d="M534,-403 530,1542 528,2445 525,3696 524,4219 519,6391 518,6840 517,7258 516,7675 515,8093 514,8472 514,8595 514,8799 513,8990 513,9199" fill="none" stroke="#fffaf0" stroke-width="110" />
+<path d="M-489,263 342.2,260" fill="none" stroke="#faf5e9" stroke-width="55" />
+<path d="M358,6391 358,6216 357,5936 356,5655 355,5375 354,5094 353,4814 352,4533 351,4253 349,3801 347,3349 346,2898 344,2446 342,1994 341,1542 339,896 342.2,260 334,-316" fill="none" stroke="#faf5e9" stroke-width="55" />
+<path d="M534,-403 530,1542 528,2445 525,3696 524,4219 519,6391 518,6840 517,7258 516,7675 515,8093 514,8472 514,8595 514,8799 513,8990 513,9199" fill="none" stroke="#b5ada0" stroke-width="1.8" stroke-dasharray="17 12"/>
+<path d="M198,286.8 198,333.5 315.3,333.5 315.3,286.8Z" fill="#c5baa9" />
+<path d="M369,239 369,334.2 410,334.2 410,239Z" fill="#c5baa9" />
+<path d="M367.8,112.7 367.8,176.5 408.5,176.5 408.5,112.7Z" fill="#c5baa9" />
+<path d="M209.3,337.47 250.7,350.53 255.1,333.5 205.1,333.5Z" fill="#e6d2b5" />
+<g text-anchor="middle" dominant-baseline="central" font-weight="600">
+<g stroke="#fffaf0" stroke-width="6">
+<text text-anchor="middle" dominant-baseline="central" transform="translate(532.64,260) rotate(-89.88)" font-size="23" fill="#193f39">学院路 · Xueyuan Rd</text>
+</g>
+<text text-anchor="middle" dominant-baseline="central" transform="translate(150,261.5) rotate(-0.21)" font-size="22" fill="#193f39">十八街 · 18th St</text>
+<path d="M-32.92,78.5 -5.92,78.5 -5.92,220 -32.92,220Z" fill="#f3ead7" />
+<path d="M-34.02,220 -66.62,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M-4.82,220 27.78,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M-67.42,13.5 -67.42,121.5 -14.32,121.5 -14.32,143.5 28.58,143.5 28.58,13.5Z" fill="#d6a281" stroke="#8c5b48" stroke-width="2"/>
+<path d="M-67.42,13.5 -19.42,67.5 -67.42,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M28.58,13.5 -19.42,67.5 28.58,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M-14.32,121.5 7.13,132.5 -14.32,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M28.58,121.5 7.13,132.5 28.58,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M-14.32,121.5 28.58,121.5" fill="none" stroke="#875840" stroke-width="1.5" />
+<path d="M89.38,78.5 116.38,78.5 116.38,220 89.38,220Z" fill="#f3ead7" />
+<path d="M88.28,220 55.68,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M117.48,220 150.08,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M54.88,13.5 54.88,121.5 112.58,121.5 112.58,143.5 150.88,143.5 150.88,13.5Z" fill="#d6a281" stroke="#8c5b48" stroke-width="2"/>
+<path d="M54.88,13.5 102.88,67.5 54.88,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M150.88,13.5 102.88,67.5 150.88,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M112.58,121.5 131.73,132.5 112.58,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M150.88,121.5 131.73,132.5 150.88,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M112.58,121.5 150.88,121.5" fill="none" stroke="#875840" stroke-width="1.5" />
+<path d="M211.68,78.5 238.68,78.5 238.68,220 211.68,220Z" fill="#f3ead7" />
+<path d="M210.58,220 177.98,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M239.78,220 272.38,220" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M273.18,13.5 273.18,121.5 219.08,121.5 219.08,143.5 177.18,143.5 177.18,13.5Z" fill="#d6a281" stroke="#8c5b48" stroke-width="2"/>
+<path d="M273.18,13.5 225.18,67.5 273.18,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M177.18,13.5 225.18,67.5 177.18,121.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M219.08,121.5 198.13,132.5 219.08,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M177.18,121.5 198.13,132.5 177.18,143.5" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M219.08,121.5 177.18,121.5" fill="none" stroke="#875840" stroke-width="1.5" />
+<path d="M-31.52,303 -4.52,303 -4.52,467 -31.52,467Z" fill="#f3ead7" />
+<path d="M-32.62,303 -65.22,303" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M-3.42,303 29.18,303" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M-66.02,532 -66.02,424 -10.22,424 -10.22,402 29.98,402 29.98,532Z" fill="#d6a281" stroke="#8c5b48" stroke-width="2"/>
+<path d="M-66.02,532 -18.02,478 -66.02,424" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M29.98,532 -18.02,478 29.98,424" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M-10.22,424 9.88,413 -10.22,402" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M29.98,424 9.88,413 29.98,402" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M-10.22,424 29.98,424" fill="none" stroke="#875840" stroke-width="1.5" />
+<path d="M90.78,303 117.78,303 117.78,467 90.78,467Z" fill="#f3ead7" />
+<path d="M89.68,303 57.08,303" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M118.88,303 151.48,303" fill="none" stroke="#7d9670" stroke-width="7" />
+<path d="M56.28,532 56.28,424 109.18,424 109.18,402 152.28,402 152.28,532Z" fill="#d6a281" stroke="#8c5b48" stroke-width="2"/>
+<path d="M56.28,532 104.28,478 56.28,424" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M152.28,532 104.28,478 152.28,424" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M109.18,424 130.73,413 109.18,402" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M152.28,424 130.73,413 152.28,402" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M109.18,424 152.28,424" fill="none" stroke="#875840" stroke-width="1.5" />
+<path d="M269.6,554.4 269.6,446.4 215,446.4 215,424.4 173.6,424.4 173.6,554.4Z" fill="#b74d2d" stroke="#8c5b48" stroke-width="2"/>
+<path d="M269.6,554.4 221.6,500.4 269.6,446.4" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M173.6,554.4 221.6,500.4 173.6,446.4" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M215,446.4 194.3,435.4 215,424.4" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M173.6,446.4 194.3,435.4 173.6,424.4" fill="none" stroke="#875840" stroke-width="1.5" opacity=".68"/>
+<path d="M215,446.4 173.6,446.4" fill="none" stroke="#875840" stroke-width="1.5" />
+<circle cx="138.88" cy="206.5" r="10.4" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="140.28" cy="316.5" r="11.24" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="-20" r="15.73" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="70" r="15.73" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="210" r="8.45" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="400" r="15.73" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="480" r="15.73" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="393.4" cy="560" r="15.73" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="252.8" cy="214.5" r="11.83" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="189" cy="201.7" r="14.95" fill="#92aa78" stroke="#7b9566"/>
+<circle cx="288.7" cy="374" r="10.66" fill="#92aa78" stroke="#7b9566"/>
+<g transform="translate(284.5,307.4) rotate(16)">
+<rect x="-22" y="-9" width="44" height="18" rx="4" fill="#f8f6ed" stroke="#44515a" stroke-width="1.35"/>
+<path d="M8 -7L14 -6V6L8 7ZM-11 -7L-15 -6V6L-11 7Z" fill="#3a5058"/>
+<path class="parkingAxis" d="M-26 0H26" stroke="#245496" stroke-width="4"/></g>
+<g transform="translate(389.8,301) rotate(73)">
+<rect x="-22" y="-9" width="44" height="18" rx="4" fill="#ed9a40" stroke="#44515a" stroke-width="1.35"/>
+<path d="M8 -7L14 -6V6L8 7ZM-11 -7L-15 -6V6L-11 7Z" fill="#3a5058"/>
+<path class="parkingAxis" d="M-26 0H26" stroke="#245496" stroke-width="4"/></g>
+<g transform="translate(384,144) rotate(-87.99)">
+<rect x="-22" y="-9" width="44" height="18" rx="4" fill="#babfc1" stroke="#44515a" stroke-width="1.35"/>
+<path d="M8 -7L14 -6V6L8 7ZM-11 -7L-15 -6V6L-11 7Z" fill="#3a5058"/>
+<path class="parkingAxis" d="M-26 0H26" stroke="#245496" stroke-width="4"/></g>
+<g class="parkingAxis">
+<g transform="translate(218.5,301.9)"><rect x="-34" y="-15" width="68" height="30" rx="6" fill="#245496"/><text font-size="20" fill="white">88.5°</text></g>
+<g transform="translate(340.3,301)"><rect x="-34" y="-15" width="68" height="30" rx="6" fill="#245496"/><text font-size="20" fill="white">34.5°</text></g>
+<g transform="translate(334.5,144)"><rect x="-34" y="-15" width="68" height="30" rx="6" fill="#245496"/><text font-size="20" fill="white">15.5°</text></g>
+</g>
+<path d="M411.66,0 411.7,10 411.74,20 411.77,30 411.81,40 411.84,50 411.88,60 411.92,70 411.95,80 411.99,90 412.02,100 412.06,110 412.1,120 412.13,130 412.17,140 412.2,150 412.24,160 412.28,170 412.31,180 412.35,190 412.38,200 412.42,210 412.46,220 412.49,230 412.53,240 412.56,250 412.6,260 412.64,270 412.67,280 412.71,290 412.74,300 412.78,310 412.82,320 412.85,330 412.89,340 412.92,350 412.96,360 413,370 413.03,380 413.07,390 413.1,400 413.14,410 413.18,420 413.21,430 413.25,440 413.28,450 413.32,460 413.36,470 413.39,480 413.43,490 413.46,500 413.5,510 413.54,520 413.57,530" fill="none" stroke="#234941" stroke-width="3.2" />
+<path d="M411.66,0 411.7,10 411.74,20 411.77,30 411.81,40 411.84,50 411.88,60 411.92,70 411.95,80 411.99,90 412.02,100 412.06,110 412.1,120 412.13,130 412.17,140 412.2,150 412.24,160 412.28,170 412.31,180 412.35,190 412.38,200 412.42,210 412.46,220 412.49,230 412.53,240 412.56,250 412.6,260 412.64,270 412.67,280 412.71,290 412.74,300 412.78,310 412.82,320 412.85,330 412.89,340 412.92,350 412.96,360 413,370 413.03,380 413.07,390 413.1,400 413.14,410 413.18,420 413.21,430 413.25,440 413.28,450 413.32,460 413.36,470 413.39,480 413.43,490 413.46,500 413.5,510 413.54,520 413.57,530" fill="none" stroke="#234941" stroke-width="6" stroke-dasharray="5 35"/>
+<path d="M249.72,437.77 160.07,409.5 185.18,329.87 274.82,358.13Z" fill="#f2cfa3" />
+<path d="M249.72,437.77 274.82,358.13 250.7,350.53" fill="none" stroke="#94543b" stroke-width="3.2" />
+<path d="M160.07,409.5 185.18,329.87 209.3,337.47" fill="none" stroke="#94543b" stroke-width="3.2" />
+<path d="M250.7,350.53 209.3,337.47" fill="none" stroke="#103f37" stroke-width="5" />
+<text text-anchor="middle" dominant-baseline="central" transform="translate(221.6,489.4) rotate(0)" font-size="25" fill="white">2号</text>
+<text text-anchor="middle" dominant-baseline="central" transform="translate(217.45,383.82) rotate(0)" font-size="18" fill="#193f39">庭院</text>
+<g transform="translate(230,344) rotate(-72.5)" class="gateAxis">
+<path d="M-12 0H134" stroke="white" stroke-width="6"/>
+<path d="M-12 0H134" stroke="#b44119" stroke-width="3" stroke-dasharray="8 4"/>
+<path d="M140 0L122 8V-8Z" fill="#b44119"/></g>
+<g id="cornerRuler" visibility="hidden" stroke="#a64021" fill="#fffef4" stroke-width="3"><line stroke-dasharray="8 4"/><circle r="6"/></g>
+<circle cx="230" cy="344" r="6.5" fill="#a64021" stroke="white" stroke-width="2"/>
+<g fill="#173d36" transform="translate(32 30)"><rect x="-19" y="-16" width="38" height="66" rx="4" fill="#fffef4" fill-opacity=".92"/><text y="0" font-size="20">N</text><path d="M0 12L10 43L0 38L-10 43Z"/></g>
+<g transform="translate(16 475)"><rect width="124" height="44" rx="5" fill="#fffdf3" fill-opacity=".92"/>
+<text x="62" y="16" font-size="18" fill="#173d36">10 m</text><path stroke="#173d36" stroke-width="3" fill="none" d="M12 27v7h100v-7"/></g></g></svg>
+<!-- garden-plan:end -->
+</section>
+<script>
+(()=>{
+  const corner=document.getElementById('corner'),svg=document.getElementById('cornerMap');
+  const readout=document.getElementById('cornerReadout'),ruler=document.getElementById('cornerRuler');
+  const buttons=corner.querySelectorAll('button[data-layer]');
+  const {x,y,angle}=svg.dataset;
+  const bearing=deg=>((deg+360)%360).toFixed(1)+'°';
+  function layer(id){
+    corner.dataset.layer=id;
+    for(const b of buttons)b.setAttribute('aria-pressed',b.dataset.layer===id);
+    ruler.setAttribute('visibility','hidden');
+    readout.textContent=id==='gate'?'Gate bearing  '+bearing(90+Number(angle)):
+      id==='parking'?'Car angles to the gate direction':
+      'Tap a point to measure · 点击测量';
+  }
+  for(const button of buttons)button.onclick=()=>layer(button.dataset.layer);
+  svg.onclick=e=>measure(new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()));
+  svg.onkeydown=e=>{
+    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!dir)return;
+    e.preventDefault();
+    const visible=ruler.getAttribute('visibility')==='visible';
+    const target=ruler.querySelector('circle');
+    const x0=visible?target.cx.baseVal.value:+x,y0=visible?target.cy.baseVal.value:+y;
+    const step=e.shiftKey?50:10;
+    measure({x:Math.max(0,Math.min(680,x0+step*dir[0])),y:Math.max(0,Math.min(530,y0+step*dir[1]))});
+  };
+  function measure(q){
+    const dx=q.x-x,dz=q.y-y,r=Math.hypot(dx,dz);
+    if(r<.1)return layer('gate');
+    layer('none');
+    const line=ruler.querySelector('line'),point=ruler.querySelector('circle');
+    for(const [key,value] of Object.entries({x1:x,y1:y,x2:q.x,y2:q.y}))line.setAttribute(key,value);
+    point.setAttribute('cx',q.x);point.setAttribute('cy',q.y);
+    ruler.setAttribute('visibility','visible');
+    readout.textContent='From gate  '+(r/10).toFixed(1)+' m  ·  '+bearing(Math.atan2(dx,-dz)*180/Math.PI);
+  };
+  layer('gate');
+})();
 </script>
 </html>

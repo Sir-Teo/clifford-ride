@@ -20,7 +20,7 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
+import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage} from './school-garage.js';
 import {makeLandmarks,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -32,7 +32,7 @@ import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees} from './distance.js';
 import {plannerUI} from './plan-ui.js';
-import {routePlanner} from './routing.js';
+import {itinerary,routePlanner} from './routing.js';
 import {roadFollower} from './follower.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
@@ -129,11 +129,14 @@ const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#fff0d6',si:5.2,ha:1.1,
  {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#9db8ff',si:.42,top:'#060d20',hor:'#26344f',glow:'#40557c',cl:'#2a3550',fog:'#26344f',he:.7,exp:1.9,env:1,n:1,cov:.55}];
 let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
+// Diffuse skylight in the shaded villa strip. Blend back into the
+// wider scene continuously on the ride out and when pulling up to the map.
+let gardenFill=0;
 function atmosphere(){
   const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
   sun.color.set(t.sun).lerp(col.set(storm.sun),r);
-  sun.intensity=t.si+(storm.direct-t.si)*r;
-  hemi.intensity=t.he+(storm.ambient-t.he)*r;
+  sun.intensity=t.si+(storm.direct-t.si)*r-1.78*gardenFill;
+  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.18*gardenFill;
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5).lerp(SU.stormHorizon.value,r);
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
@@ -215,7 +218,7 @@ clearBridgeApproaches(W.tops,items,W.ground);
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
 wetRoads(W.mats,weather.wet,weather.clock,impact);
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
+performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?rv()*6.28:t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(),layers=[];performance.mark('L-trees');
@@ -250,6 +253,22 @@ const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i
 const distantCanopy = distantTrees(S,by[0],TM.tree.low[0]);
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
+// The air view can see more cars than the silhouette batch holds. Rank
+// only its draw indices, preserving model assignments and street poses.
+const gardenCars=new Set(gardenSpaces);
+const carOrder=new Uint32Array(by[4].n),carRange=new Float64Array(by[4].n);
+function overheadCars(cars,x,z,limit,radiusSq){
+  let count=0;
+  for(let i=0;i<cars.length;i++){
+    const car=cars[i],dx=car.x-x,dz=car.z-z,d=dx*dx+dz*dz;
+    if(d>=radiusSq)continue;
+    carRange[i]=gardenCars.has(car)?-1:d;
+    carOrder[count++]=i;
+  }
+  const order=carOrder.subarray(0,count);
+  if(count>limit)order.sort((a,b)=>carRange[a]-carRange[b]);
+  return order;
+}
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
@@ -285,7 +304,19 @@ function bucket(x,z,mode,force){
       n0=0;
       n1=l.o.a[0].k===4&&l.far===420?1500:0;
     }
-    if(air&&!chg&&tree)continue;n0*=n0;n1*=n1;let c=0;const A=l.o.a,mt=l.ms[0].instanceMatrix.array,ct=l.ms[0].instanceColor.array;for(let i=0;i<A.length&&c<l.max;i++){const dx=A[i].x-x,dz=A[i].z-z,d=dx*dx+dz*dz;if(d>=n0&&d<n1){const s=i*16,t=c*16;for(let k=0;k<16;k++)mt[t+k]=l.o.m[s+k];ct[c*3]=l.o.c[i*3];ct[c*3+1]=l.o.c[i*3+1];ct[c*3+2]=l.o.c[i*3+2];c++}}
+    if(air&&!chg&&tree)continue;n0*=n0;n1*=n1;let c=0;const A=l.o.a,mt=l.ms[0].instanceMatrix.array,ct=l.ms[0].instanceColor.array;
+    const order=air&&n1>0?overheadCars(A,x,z,l.max,n1):null;
+    const count=order?order.length:A.length;
+    for(let row=0;row<count&&c<l.max;row++){
+      const i=order?order[row]:row;
+      if(!order){
+        const dx=A[i].x-x,dz=A[i].z-z,d=dx*dx+dz*dz;
+        if(d<n0||d>=n1)continue;
+      }
+      const s=i*16,t=c*16;
+      for(let k=0;k<16;k++)mt[t+k]=l.o.m[s+k];
+      ct[c*3]=l.o.c[i*3];ct[c*3+1]=l.o.c[i*3+1];ct[c*3+2]=l.o.c[i*3+2];c++;
+    }
     for(const m of l.ms){m.count=c;m.visible=c>0;m.castShadow=!!l.cast}const im=l.ms[0].instanceMatrix,ic=l.ms[0].instanceColor;im.clearUpdateRanges();ic.clearUpdateRanges();im.addUpdateRange(0,c*16);ic.addUpdateRange(0,c*3);im.needsUpdate=ic.needsUpdate=true}
 }
 // traffic
@@ -373,13 +404,31 @@ await step(96);
 const tour=lakeTour(W.roads,$,()=>lang);
 performance.mark('bike0');const B=bikeModel(),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);
 const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',look={x:0,y:0,t:0},cruise=null,placed=false;
+const eastApproach=gardenTrip();
+function gardenTrip(){
+  const end=nearRoad(COURT.x,COURT.z,r=>r.n==='绿怡花园十八街');
+  if(!end)return null;
+  const r=end.r,dir=Math.sign(r.p.at(-1)[0]-r.p[0][0]);
+  const from=clamp(end.at-52*dir,3,r.len-3);
+  const [x,z]=W.at(r,from);
+  const finish={x:end.x,z:end.z,en:'No. 2, 18th Street',zh:'绿怡花园18街2号'};
+  return itinerary([{r,start:from,end:end.at}],{x,z},finish);
+}
 let atGarden=location.hash==='#garden';
+const rideFov=cam.fov;
+if(atGarden){cam.fov=51;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
 const lk={...(atGarden?gardenView:overview)},goal={...lk};let fly=null;
 function leaveGarden(){
-  atGarden=false;
+  atGarden=false;cam.fov=rideFov;cam.updateProjectionMatrix();
   if(location.hash==='#garden'&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
 }
+$('gardenRide').onclick=()=>{
+  if(!atGarden||!eastApproach)return;
+  rideTrip(eastApproach,time);
+  // Cut to the bike to avoid crossing the neighbour's walls.
+  if(fly)fly.T=.01;
+};
 $('gardenMap').onclick=()=>{
   leaveGarden();
   toAir(overview);
@@ -558,6 +607,17 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   if(cruise&&pull<=0){stuckT=go>0&&Math.hypot(bike.x-px0,bike.z-pz0)<.2*dt?stuckT+dt:0;if(stuckT>1){stuckT=0;pull=1.3;fails++}
     // still stuck, or pushed through a wall: put the bike back on the road it was following
     if(Math.abs(bike.v)>2)fails=0;if(fails>2||blocked(bike.x,bike.z)){const t=W.at(cruise.r,cruise.d);bike.x=t[0];bike.z=t[1];bike.h=Math.atan2(t[2]*cruise.dir,-t[3]*cruise.dir);bike.v=0;fails=0}}
+  // Turn towards the brass gate as the guided bike comes to a stop.
+  // A manual camera drag or takeover always has priority.
+  const approachingGate=cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish&&
+    tour.remaining<24&&!ptr.size&&look.t<=0&&!calm;
+  if(approachingGate){
+    const u=clamp((24-tour.remaining)/22,0,1);
+    const bearing=Math.atan2(COURT.x-bike.x,bike.z-COURT.z);
+    const k=1-Math.exp(-dt*7);
+    look.x+=((bike.h-bearing)*u*u*(3-2*u)-look.x)*k;
+    look.y+=(.12*u-look.y)*k;
+  }
   const finish=tour.update(bike,dt);
   if(finish){
     if(finish==='arrived' && cruise)bike.v=0;
@@ -565,7 +625,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     if(finish==='off')tip(tour.off);
   }
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
-  if(look.t>0&&!ptr.size)look.t-=dt;if(look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
+  if(look.t>0&&!ptr.size)look.t-=dt;if(!approachingGate&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
   B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
@@ -648,8 +708,10 @@ let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTi
 function ui(){
   const air=mode==='air',garden=atGarden&&air&&!fly;
   $('gardenStop').hidden=!garden;
+  $('gardenRide').hidden=!eastApproach;
+  $('gardenRide').textContent=lang==='zh'?'骑行十八街':'Ride 18th Street';
   $('gardenMap').textContent=lang==='zh'?'全景地图':'Full map';
-  $('gardenFacing').textContent=lang==='zh'?'朝东 · 学院路 · 位置为估计':'Facing east toward 学院路 · Approximate site';
+  $('gardenFacing').textContent=lang==='zh'?'阳台视角 · 学院路 · 位置为估计':'Balcony toward 学院路 · Approximate site';
   tour.ui(air&&!fly&&!garden);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
 function words(){updatePlanner();book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;
@@ -695,6 +757,12 @@ function tick(dt){
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
+  const fill=time===0?(1-rain)*clamp((96-Math.hypot(c.x-183,c.z+524,al*1.75))/47,0,1):0;
+  if(fill!==gardenFill){gardenFill=fill;atmosphere()}
+  if(fill){
+    PO.out.ex.value*=1+(low?.015:.18)*fill;
+    PO.out.con.value*=1-.38*fill;
+  }
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;
@@ -741,5 +809,11 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  await begin(hot?.data);
+  if(location.hash==='#ride18'&&eastApproach){
+    const start=safeStart(eastApproach.pose);
+    tour.begin(eastApproach);
+    await begin({...start,ride:true,time:0});
+    setCruise(true);
+    tip(tour.override);
+  }else await begin(hot?.data);
 }

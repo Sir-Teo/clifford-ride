@@ -14,7 +14,7 @@ import {staticRange} from './static-range.js';
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
-import {replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
+import {gardenRoad,gardenCuts,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
 import {terraceDoorIndex} from './terrace-doors.js';
 import {huoliModel} from './huoli-layout.js';
 import {campusLayout} from './campus-layout.js';
@@ -382,7 +382,7 @@ export function makeTerrain(){
   const col=['#46532c','#66763a','#4a6a36','#8a4434','#3f9db3','#8d897e','#a98f68'];
   for(const[k,a,sp]of D.areas){path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
-  for(const rd of D.roads){if(rd[0]>7)continue;const a=pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
+  for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of D.buildings)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
   x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
@@ -410,7 +410,8 @@ export function prepRoads(overlay=junctions){
   if (!compatible) console.warn('Junction data needs rebuilding. Using original roads.');
   roads.length = 0;
   D.roads.forEach((r, i) => {
-    const p = pts(compatible ? overlay.get(i)?.[1] ?? r[5] : r[5]);
+    const raw = pts(compatible ? overlay.get(i)?.[1] ?? r[5] : r[5]);
+    const p = r[0]===7 ? gardenRoad(raw) : raw;
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
@@ -491,7 +492,7 @@ function kerbs(bays){
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
 export function makeRoads(bays=D.bays||[]){
-  kerbs(bays);
+  kerbs(bays.concat(gardenCuts));
   const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
