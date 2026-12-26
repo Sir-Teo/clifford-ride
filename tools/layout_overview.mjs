@@ -5,6 +5,11 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {shanGardens,shanBlocked} from '../shan-gardens.js';
+import {shanPools,shanBanks} from '../shan-park.js';
+import {courtPools,courtBanks} from '../shan-court.js';
+import {shanBays} from '../shan-parking.js';
+import {shanWalks} from '../shan-site.js';
 import {yueGardens,yueBlocked} from '../yue-gardens.js';
 import {yuePools,yueBanks} from '../yue-park.js';
 import {yuePoint} from '../yue-site.js';
@@ -23,7 +28,9 @@ const {D,pts,metroSite}=W;
 // Each revision builds on the previous scene. Unwrap them newest first.
 const beforeKangyi=process.argv.includes('--without-kangyi');
 const beforeHaiqing=beforeKangyi||process.argv.includes('--without-haiqing');
-if(beforeHaiqing||process.argv.includes('--without-yueming')){
+const beforeYueming=beforeHaiqing||process.argv.includes('--without-yueming');
+if(beforeYueming||process.argv.includes('--without-shanquan'))delete D.shan;
+if(beforeYueming){
   D.roads=D.roads.slice(0,D.yue.start);
   delete D.yue;
 }
@@ -48,13 +55,31 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
-  if(yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
+  if(shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
      (D.kangyi&&oldKangyiPlant(t))||(D.hupan&&oldHupanPlant(t))||
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
 const {origin,box,attribution,sport}=D;
-const privatePools=[],walks=[];
+const privatePools=[],walks=[],parking=[];
+if(D.shan){
+  const {sites}=D.shan;
+  for(const [X,Z,A] of shanBays()){
+    const c=Math.cos(A/100),sn=Math.sin(A/100);
+    parking.push([[-2.9,-1.75],[2.9,-1.75],[2.9,1.75],[-2.9,1.75]]
+      .map(([u,v])=>[X/10+sn*u+c*v,Z/10+c*u-sn*v]));
+  }
+  privatePools.push(...shanPools(),...courtPools());
+  for(const t of [...shanBanks(),...courtBanks(),...shanGardens(sites,W.roads,D.items)])
+    if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+  for(const w of shanWalks)walks.push([9,w.width,w.p]);
+  walks.push([9,5,[[-1310,163],[-1176.45,163]]],[9,4,[[-1308,128],[-1308,163]]],
+    [9,2.74,[[-1246.764442,151.5],[-1246.764442,160.5]]],
+    [9,3.5,[[-1313,107.55],[-1313,122]]],
+    [9,2.74,[[-1330.29,140],[-1330.29,138],[-1318.65,126]]]);
+  for(const s of sites)
+    walks.push([9,2.74,[yuePoint(s,0,s.entry*s.sill),yuePoint(s,0,s.entry*s.reach)]]);
+}
 if(D.yue){
   const {sites}=D.yue;
   privatePools.push(...yuePools());
@@ -85,7 +110,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
-  kangyi:!!D.kangyi,
+  parking,shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));

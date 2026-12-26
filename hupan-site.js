@@ -92,7 +92,7 @@ export function hupanModel(data){
     pools:data.pools.filter(p=>!oldPool(p))};
 }
 
-export const sceneBuildings=data=>data.yue?.buildings??data.haiqing?.buildings??data.kangyi?.buildings??data.hupan?.buildings??data.buildings;
+export const sceneBuildings=data=>data.shan?.buildings??data.yue?.buildings??data.haiqing?.buildings??data.kangyi?.buildings??data.hupan?.buildings??data.buildings;
 export const oldHupanPlant=({x,z,k})=>k<=2&&hupanStreet(x,z);
 
 export const hupanStreet=(x,z)=>x>125&&x<223&&z>352&&z<856;

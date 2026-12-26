@@ -14,8 +14,9 @@ h1{font:normal clamp(42px,4.6vw,65px)/1.1 Georgia,serif;letter-spacing:-.05em}
 h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:.18em}
 .group{display:flex;gap:3px;border-radius:11px;padding:3px;background:#e5e9e1;width:fit-content}
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
-header .group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-header button{flex:1;padding:8px 2px;font-size:.8rem;line-height:1.45}
+header .group{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%}
+header button{grid-column:span 3;padding:8px 2px;font-size:.8rem;line-height:1.45}
+header button:nth-child(n+5){grid-column:span 4}
 header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
 button[aria-pressed=true]{background:var(--jade);color:#fff}
@@ -44,7 +45,8 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .wide .pin,.hupan .district,.hupan .pin:not(.south),body:not(.hupan) .south,
 .kornville .district,.kornville .pin:not(.villa),body:not(.kornville) .villa,
 .haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark,
-.yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon{display:none}
+.yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon,
+.shanquan .district,.shanquan .pin:not(.spring),body:not(.shanquan) .spring{display:none}
 figcaption{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#52685e;margin:10px 0 13px;gap:10px}
 .scale{width:11.84%;text-align:center;border:solid currentColor;border-width:0 1px 2px;font:11px/1.2 system-ui;white-space:nowrap}
 .wide .scale{width:11.1%}
@@ -89,6 +91,7 @@ a{color:inherit}
 <button id="villa" aria-pressed="false">Kornville<span lang="zh-Hans">康怡雅园</span></button>
 <button id="watermark" aria-pressed="false">Haiqing<span lang="zh-Hans">海晴居</span></button>
 <button id="crescent" aria-pressed="false">Yueming<span lang="zh-Hans">月明轩</span></button>
+<button id="spring" aria-pressed="false">Shanquan<span lang="zh-Hans">山泉居</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -112,6 +115,9 @@ a{color:inherit}
 <span class="pin moon" style="left:29.66%;top:19.65%">1</span>
 <span class="pin moon" style="left:41.46%;top:46.83%">2</span>
 <span class="pin moon" style="left:49.06%;top:77.13%">3</span>
+<span class="pin spring" style="left:49.32%;top:14.16%">1</span>
+<span class="pin spring" style="left:47.76%;top:43.27%">2</span>
+<span class="pin spring" style="left:69.38%;top:55.42%">3</span>
 <span id="left" class="badge">Before · 原版</span><span id="right" class="badge">After · 新版</span>
 <div class="pointer"><svg width="42" height="42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#0c5549" stroke="white" stroke-width="2"/><path d="m16 15-6 6 6 6m10-12 6 6-6 6" stroke="white" stroke-width="2" fill="none"/></svg></div>
 <input id="drag" aria-label="Portion showing the earlier plan" type="range" min="0" max="100" value="34">
@@ -151,6 +157,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">南侧边界</span><p>Fourteen apartment blocks follow the southern boundary. A gap separates the first ten from the four to the east.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yueming">Ride through 月明轩</a></p>
 </div>
+<div class="spring">
+<article><b>1</b><div><span lang="zh-Hans">山泉居 · 北排</span><p>A second block completes this pair west of the drive. The revised plan shows 44 apartment blocks across 山泉居, up from 40.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">西侧水景步道</span><p>Follow the stream between two rows of three broad buildings. The garden path continues west to a single block beside the trees.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">东侧入口</span><p>Two new outlines sit just south of the D-shaped pool. Four pairs of buildings now line each side of the entrance garden.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#shanquan">Ride through 山泉居</a></p>
+</div>
 <footer><p><a href="#corner">Measure the 18th Street corner</a></p><p><a href="./#garden">Open the courtyard</a> &nbsp;·&nbsp; <a href="./tour.html">Watch the tour</a></p><p>Both plans come from the game. Building positions are estimates. Tree crowns are symbolic.</p><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</p></footer>
 </div>
 </main>
@@ -161,7 +173,8 @@ const maps={
   south:['./media/hupan-before.png','./media/hupan-after.png'],
   villa:['./media/kangyi-before.png','./media/kangyi-after.png'],
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
-  crescent:['./media/yueming-before.png','./media/yueming-after.png']
+  crescent:['./media/yueming-before.png','./media/yueming-after.png'],
+  spring:['./media/shanquan-before.png','./media/shanquan-after.png']
 };
 const el=id=>document.getElementById(id),drag=el('drag'),map=document.querySelector('.map');
 const presets=document.querySelectorAll('[data-split]');
@@ -182,7 +195,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -192,6 +205,7 @@ function mode(view){
   document.body.classList.toggle('kornville',villa);
   document.body.classList.toggle('haiqing',haiqing);
   document.body.classList.toggle('yueming',view==='crescent');
+  document.body.classList.toggle('shanquan',view==='spring');
   if(wasDefault)split(comparison());
   for(const id of views)el(id).setAttribute('aria-pressed',id===view);
   [el('before').src,el('after').src]=maps[view];

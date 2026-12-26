@@ -5,7 +5,7 @@ import * as W from '../world.js';
 import {sceneBuildings} from '../hupan-site.js';
 import {seg,rideable} from '../navigation.js';
 import {buildGraph,distances,key} from '../route-graph.js';
-import {fitYue,yueModel,yuePoint,yueApproach} from '../yue-site.js';
+import {fitYue,yueModel,yuePoint,yueApproach,yueTerraces} from '../yue-site.js';
 import {yueDrives,yueFountain,yueTour,yueTourStart,yueTourEnd,yueWidths,yueAnchor} from '../yue-roads.js';
 
 W.setData(data);
@@ -30,7 +30,7 @@ test('月明轩 replaces only the pinned crescent records in the layered scene',
   const detached={...raw,roads:raw.roads.with(20,road)};
   assert.equal(yueModel(detached),detached);
 
-  const previous=sceneBuildings({...W.D,yue:undefined}),scene=sceneBuildings(W.D);
+  const previous=sceneBuildings({...W.D,shan:undefined,yue:undefined}),scene=yue.buildings;
   assert.deepEqual(yue.removed,new Set(W.D.buildings.slice(5470,5519)));
   assert.equal(scene.length,previous.length+3);
   for(const [i,b] of previous.entries())if(!yue.removed.has(b))assert.equal(scene[i],b);
@@ -144,11 +144,20 @@ test('foundations bracket the terrain along every façade and terraces spare the
       }
     }
   }
-  const {H,h,nx,step}=W.terr;
+  // Isolate the Yue terrace pass. The Spring Garden pool also modifies
+  // the terrain on the far side of this road, well north of these rows.
+  const {h,nx,step}=W.terr;
+  const H=Float32Array.from(h,n=>n/20);
+  const fitted=W.terr.H;
+  try{
+    W.terr.H=H;
+    yueTerraces(W.terr,W.box,W.ground,sites,data.roads[20]);
+  }finally{W.terr.H=fitted}
   let changed=0;
   for(let i=0;i<H.length;i++){
     if(H[i]===Math.fround(h[i]/20))continue;
     changed++;
+    assert.equal(W.terr.H[i],H[i]);
     const x=W.box[0]+(i%nx)*step,z=W.box[2]+Math.floor(i/nx)*step;
     for(let j=1;j<publicRoad.p.length;j++){
       const d=seg(x,z,publicRoad.p[j-1],publicRoad.p[j])[0];

@@ -2,6 +2,7 @@
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
+import {makeShan} from './shan.js';
 import {makeYue} from './yue.js';
 import {makeHaiqing} from './haiqing.js';
 import {makeKangyi} from './kangyi.js';
@@ -693,7 +694,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[];
+export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
 export function makeLandmarks(scene){
@@ -709,6 +710,8 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.haiqing.sites):[];
   yuePlants=W.D.yue?makeYue({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.yue.sites):[];
+  shanPlants=W.D.shan?makeShan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+    fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.shan.sites):[];
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

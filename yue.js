@@ -11,7 +11,7 @@ const uv=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
 
 function shell({block,quad,rng},s){
   const {width,depth,bow,well,cut,foundation,seed}=s;
-  const a=width/2,b=depth/2,top=20.72,c=a-cut;
+  const a=width/2,b=depth/2,top=2.96*(s.levels??7),c=a-cut;
   const rand=rng(seed),plaster=['#f5f3ec','#f2f1ea','#fbfaf4','#f5f3e9'][Math.floor(rand()*4)];
   const wall=(u,v,U,V)=>{
     const w=Math.hypot(u-U,v-V);
@@ -39,11 +39,12 @@ function shell({block,quad,rng},s){
     for(const side of [-1,1]){
       // Keep a gap between each slatted shade and the rear parapet.
       const w=a-bow,x=(a+bow)*side*.5;
-      block(x,top+.26,sign*b,w+.05,.085,.21,trim);
+      if(!s.levels)block(x,top+.26,sign*b,w+.05,.085,.21,trim);
       block(side*(a-.09),top,sign*(b+well)/2,.2,.33,b-well,ivory);
       block(side*(a-.09),top+.32,sign*(b+well)/2,.26,.08,b-well+.11,trim);
     }
   }
+  if(s.levels===6)return;
   // Short rooftop stair enclosure, vents and two narrow ducts behind
   // the raised glazing. Keep equipment below the crescent shade.
   block(0,top,-.31,4.48,.78,2.69,'#ded8ca');
@@ -156,17 +157,25 @@ function gardens({ground,block,quad,walls},s){
   }
 }
 
+// Both estates share a recessed stair, paired loggias and bowed end
+// windows. Their floor counts, roof profiles and stairs differ.
+export function bowedBlock(env,s){
+  const {p}=s,local=hupanEnv(env,s);
+  p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
+  shell(local,s);
+  yueWalk(local,s);
+  gardens(local,s);
+  yueCrescents(local,s);
+  yueWings(local,s);
+  return local;
+}
+
 export function makeYue(env,records){
   const sites=records.map(s=>fitYue(s,env.ground));
   for(const s of sites){
-    const {p,base}=s,local=hupanEnv(env,s);
+    const {p,base}=s;
     env.tops.push({yue:s,p,st:1,name:'',floors:7,lo:base,top:base+21.7});
-    p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
-    shell(local,s);
-    yueWalk(local,s);
-    gardens(local,s);
-    yueCrescents(local,s);
-    yueWings(local,s);
+    bowedBlock(env,s);
   }
   return makeYuePark(env,sites);
 }

@@ -9,7 +9,7 @@ const slate='#606968',soffit='#c9c5ba',floor='#beb6a7';
 const pane=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const tinted=[[.057,.147,.137],[.052,.132,.128],[.073,.158,.15],[.062,.147,.15]];
 const cotton=['#eeeeea','#e6c5a8','#536277','#538096','#b84b58','#686084','#a2c5d0'];
-const fh=2.96,roof=7*fh;
+const fh=2.96;
 
 export function yueCrescents(local,s){
   // A single material for the lightly smoked panels. The posts, rails
@@ -21,7 +21,10 @@ export function yueCrescents(local,s){
 }
 
 function elevation({block,quad,windowBay,rng},s,sign){
-  const {seed,depth,bow:w,entry,foundation}=s;
+  const {seed,depth,bow:w,entry,foundation,levels=7}=s;
+  // Spring Garden has a sixth full-width storey below the setback.
+  // Several top-floor loggias stay open beneath the roof pergola.
+  const roof=levels*fh,open=levels===6&&!s.glazed,balconies=open?6:5;
   const split=entry===sign,H=sign>0?s.reachFront:s.reachBack,b=depth/2;
   const arc=x=>H-1.39*(x/w)**2;
   const p=(x,y,d)=>[sign*x,y,sign*(b+d)];
@@ -49,7 +52,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
       box(J,foundation,common/2,split?.22:.19,roof-foundation,common,ivory);
       box(J,0,common,split?.226:.191,roof,.056,chalk,'white');
     }
-    for(let j=0;j<5;j++){
+    for(let j=0;j<balconies;j++){
       const y=j*fh;
       light(x,y+.089,recess,width-(split?.77:1.28),2.265,split?3:4,
         wallSeed(seed,j,sign*side)%7?'#e0ded6':'#879089');
@@ -60,7 +63,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
       if(r()<(j?.33:.66))planter(x+side*width*.231,y,recess+.49,r);
     }
   }
-  if(split)for(let j=1;j<7;j++){
+  if(split)for(let j=1;j<levels;j++){
     // Recessed common stair and an unglazed slot above the half-landing.
     light(0,j*fh+.36,0,1.81,1.93,2,slate);
     sheet(-1.2,1.2,.032,.032,j*fh+2.51,j*fh+2.6,alloy);
@@ -93,12 +96,15 @@ function elevation({block,quad,windowBay,rng},s,sign){
       ledge(x,X,d,D,inner,inner,y,floor);
       sheet(x,X,d,D,y-.204,y+.012,ivory);
       sheet(x,X,d+.006,D+.006,y-.204,y-.164,'#b4b0a6');
-      if(j<5)guard(x,X,d-.067,D-.067,y);
+      if(j<balconies)guard(x,X,d-.067,D-.067,y);
     }
-    if(slot){
+    if(open){
+      ledge(x,X,d,D,inner,inner,roof-.21,soffit,true);
+      sheet(x,X,d,D,roof-.21,roof,ivory);
+    }else if(slot){
       ledge(x,X,d,D,0,0,fh*6-.21,soffit,true);
-      ledge(x,X,d,D,0,0,fh*6,floor);
-      for(const j of [5,6]){
+      if(levels===7)ledge(x,X,d,D,0,0,fh*6,floor);
+      for(let j=5;j<levels;j++){
         const y=j*fh;
         sheet(x,X,d-.053,D-.053,y-.21,y+.945,ivory,'plain');
         ledge(x,X,d-.034,D-.034,d-.21,D-.21,y+.945,ash);
@@ -106,7 +112,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
       }
     }else{
       const family=sign*5+Math.sign(c);
-      for(const j of [5,6]){
+      for(let j=5;j<levels;j++){
         const y=j*fh,id=wallSeed(seed,j,family);
         const tone=tinted[(id+(i%2))%4];
         sheet(x,X,d-.039,D-.039,y,y+fh,tone,'dquPane',pane,id);
@@ -134,7 +140,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
     }
     sheet(x,X,d+.012,D+.012,roof-.109,roof+.046,ash);
   }
-  crown();
+  if(levels===7)crown();
 
   function guard(x,X,d,D,y){
     const h=y+1.03,gap=.026,slope=(D-d)/(X-x);

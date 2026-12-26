@@ -20,10 +20,10 @@ function laneGap(grid,x,z){
   for(const {a,b,r} of grid.get(x,z))gap=Math.min(gap,seg(x,z,a,b)[0]-r);
   return gap;
 }
-function index(sites){
+function index(sites,area){
   if(cache.has(sites))return cache.get(sites);
   const lots=spatialHash(14),drives=spatialHash(12);
-  yueDrives.forEach((p,i)=>line(drives,p,yueWidths[i]/2));
+  area.lines.forEach(({p,width})=>line(drives,p,width/2));
   for(const s of sites){
     const end=s.edge?Math.max(s.edge(-1.48),s.edge(1.48),s.reach):s.reach??s.sill+18;
     const d=Math.max(Math.hypot(s.width/2,s.depth/2+5.8),end+1)+11;
@@ -54,12 +54,17 @@ function clear(lots,x,z,r){
 }
 
 const radius=(k,s)=>k===0?6.25*s:k===1?3.11*s:k===2?s:k===4?3.4:.46;
-const outside=(x,z)=>x< -1060||x> -477||z<442||z>871;
-export function yueBlocked(t,sites){
+const yueming={
+  outside:(x,z)=>x< -1060||x> -477||z<442||z>871,
+  park:yueParkBlocked,
+  lines:yueDrives.map((p,i)=>({p,width:yueWidths[i]}))
+};
+export function yueBlocked(t,sites,area=yueming){
+  const {outside,park}=area;
   const {x,z,k,s=1}=t;
   if(outside(x,z)||!sites?.length)return false;
-  if(yueParkBlocked(t))return true;
-  const {lots,drives}=index(sites);
+  if(park(t))return true;
+  const {lots,drives}=index(sites,area);
   const r=radius(k,s)+.08;
   // Crowns can shade a road. Keep the trunks off it, including the
   // swept inside of each bend. Public road 20 keeps its own parking.
@@ -69,9 +74,10 @@ export function yueBlocked(t,sites){
 const greens=[[.86,1.18,.98],[1.14,1.33,.84],[1.41,1.46,.74],
   [.87,1.12,.81],[1.31,1.43,.97],[1.05,1.18,.79]];
 const flowers=[[2.86,.64,1.07],[3.18,.86,1.54],[1.95,1.89,.74]];
-export function yueGardens(sites,roads,items){
+export function yueGardens(sites,roads,items,area=yueming){
+  const {outside,park}=area;
   if(!sites?.length)return [];
-  const {lots,drives}=index(sites),street=spatialHash(16),taken=spatialHash(8),plants=[];
+  const {lots,drives}=index(sites,area),street=spatialHash(16),taken=spatialHash(8),plants=[];
   for(const r of roads){
     if(r.p.some(([x,z])=>!outside(x,z)))line(street,r.p,r.w/2+(r.s?2.1:0));
   }
@@ -80,11 +86,12 @@ export function yueGardens(sites,roads,items){
     taken.put(x-d,z-d,x+d,z+d,{x,z,r});
   }
   function keep(x,z,k,s){
-    if(!outside(x,z)&&lots.get(x,z).length&&!yueBlocked({x,z,k,s},sites))
+    if(!outside(x,z)&&lots.get(x,z).length&&!yueBlocked({x,z,k,s},sites,area))
       reserve(x,z,radius(k,s));
   }
   for(const [X,Z,k,S] of items)keep(X/10,Z/10,k,S/100);
   for(const [X,Z,S] of D?.bays??[])keep(X/10,Z/10,4,S/100);
+  for(const [X,Z] of area.bays?.()??[])reserve(X/10,Z/10,3.4);
   function room(x,z,r){
     r=Math.min(clear(lots,x,z,r),laneGap(drives,x,z)-.21,laneGap(street,x,z)-.21);
     for(const p of taken.get(x,z))r=Math.min(r,Math.hypot(x-p.x,z-p.z)-p.r);
@@ -100,7 +107,7 @@ export function yueGardens(sites,roads,items){
         const u=side*(3.8+rand()*(s.width/2-3.9));
         const v=(rand()<.68?s.entry:-s.entry)*(s.depth/2+4.7+rand()*6.2);
         const [x,z]=yuePoint(s,u,v),gap=room(x,z,4);
-        if(gap>best&&!yueParkBlocked({x,z,k:1,s:gap/3})){spot={x,z};best=gap}
+        if(gap>best&&!park({x,z,k:1,s:gap/3})){spot={x,z};best=gap}
       }
       if(best<1.58)continue;
       const k=best<2.46||rand()<.27?1:0,r=Math.min(best,k?1.96+rand()*.78:2.9+rand());
@@ -109,12 +116,36 @@ export function yueGardens(sites,roads,items){
     }
   }
 
+  // A second line of broadleaf trees runs behind the Spring Garden
+  // blocks. Reserve the largest gaps first, including room for crowns
+  // between the buildings, lanes, existing trees and parking.
+  if(area.wooded){
+    const gaps=[];
+    for(const s of sites){
+      const rand=rng(s.seed+361);
+      for(let i=0;i<68;i++){
+        const u=(rand()-.5)*(s.width+11);
+        const v=-s.entry*(s.depth/2+4.6+rand()*10.8);
+        const [x,z]=yuePoint(s,u,v),r=room(x,z,4.8);
+        if(r>2.65)gaps.push({x,z,r});
+      }
+    }
+    for(const {x,z,r} of gaps.sort((a,b)=>b.r-a.r)){
+      const crown=room(x,z,r);
+      if(crown<2.65)continue;
+      const tree={x,z,k:0,s:crown/radius(0,1)};
+      if(park(tree))continue;
+      plants.push(tree);
+      reserve(x,z,crown);
+    }
+  }
+
   for(const s of sites){
     const rand=rng(s.seed+931),pick=a=>a[Math.floor(rand()*a.length)];
     const main=pick(greens),accent=rand()<.46?pick(flowers):pick(greens);
     const bed=(u,v,size)=>{
       const [x,z]=yuePoint(s,u,v),r=room(x,z,size);
-      if(r<.51||yueParkBlocked({x,z,k:2,s:r})||yueParkBlocked({x,z,k:1,s:r/3}))return;
+      if(r<.51||park({x,z,k:2,s:r})||park({x,z,k:1,s:r/3}))return;
       const c=rand()<.71?main:rand()<.5?accent:pick(greens);
       plants.push({x,z,k:2,s:r,c});
       // Shrub crowns knit into a continuous hedge, with breaks at the

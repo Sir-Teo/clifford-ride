@@ -28,13 +28,18 @@ for(const [row,units] of Object.entries(rows))for(const [u,v,bearing,type] of un
   const x=-1050+.274918*u,z=456+.27351*v;
   const fx=-Math.sin(angle),fz=Math.cos(angle);
   const [width,depth]=sizes[type],small=type==='S';
-  const a=width/2,b=depth/2,bow=small?5.35:5.82;
+  const bow=small?5.35:5.82;
   const entry=towardsGarden.has(row)?-1:1;
   const reachFront=small?(entry>0?3.45:2.66):5.42;
   const reachBack=small?(entry>0?2.66:3.45):5.42;
   const cut=type==='L'?4.65:small?3:3.1,well=small?1.15:1.77;
   const s={index,row,type,bearing,x,z,fx,fz,width,depth,seed:7883+index*233,
     entry,bow,reachFront,reachBack,cut,well};
+  yueSites.push(bowedOutline(s));
+}
+
+export function bowedOutline(s){
+  const {width,depth,bow,well,cut,entry,reachFront,reachBack}=s,a=width/2,b=depth/2;
   // V points towards local south. Each bowed façade has an eight-panel
   // sweep over the balconies, with narrower curved stacks at its ends.
   const face=sign=>{
@@ -52,7 +57,7 @@ for(const [row,units] of Object.entries(rows))for(const [u,v,bearing,type] of un
   s.outline=[...face(1),...face(-1)];
   s.p=s.outline.map(p=>yuePoint(s,...p));
   s.sill=b+(entry>0?reachFront:reachBack);
-  yueSites.push(s);
+  return s;
 }
 
 // Work in the door's frame and intersect with the swept width of the
@@ -171,11 +176,11 @@ export function yueView(metres,remaining){
 // landings only where the ground would otherwise break through.
 export function yueApproach(s,ground){
   const {depth,entry:t,base,sill}=s,b=depth/2;
-  const width=1.37,offset=s.drive===3?.096:.15;
+  const width=1.37,offset=s.walkHeight??(s.drive===3?.096:.15);
   const grade=(u,v)=>ground(...yuePoint(s,u*t,v*t))+offset-base;
   const level=v=>Math.max(grade(-width,v),grade(0,v),grade(width,v));
   const y0=Math.min(.04,Math.max(level(b),level(sill),level((sill+b)/2))+.045);
-  const edge=u=>s.edge(u*t)+.025;
+  const edge=u=>s.edge(u*t)+(s.walkHeight===undefined?.025:0);
   const end=Math.min(...[-width,0,width].map(edge))-.65;
   const n=Math.max(1,Math.ceil((end-sill)/2.3)),rise=level(end)+.014-y0;
   let v=sill,h=y0;

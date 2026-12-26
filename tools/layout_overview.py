@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/shanquan-before.png --tiles 19 427162 227764 6 8 --indexed --without-shanquan
+python tools/layout_overview.py media/shanquan-after.png --tiles 19 427162 227764 6 8 --indexed
 python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 227771 9 7 --indexed --without-yueming
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/estate-after.png --scale 2 --indexed
@@ -81,11 +83,16 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         else:
             draw.rectangle(rect(a, b, c, d), '#6994a3' if kind == 'blue' else '#428c7a', 'white')
 
+    for p in data.get('parking', []):
+        draw.polygon(path(p), '#d7d1c2', '#fbf9e8')
     roads = [(kind, max(1, round(w*ppm)), path(p)) for kind, w, p in data['roads']]
     for edge in [True, False]:
         for kind, w, p in roads:
             fill = '#99988e' if edge else '#fffcf2' if kind < 8 else '#e9e2d6'
             draw.line(p, fill, w+(2 if edge else 0), joint='curve')
+    if data.get('shan'):
+        for radius, colour in [(10.7, '#e5d5b7'), (9.3, '#ad9481'), (8.9, '#e5d5b7')]:
+            draw.ellipse(rect(-1313-radius, 120.7-radius, -1313+radius, 120.7+radius), colour)
     # Concentric plantings in the main roundabout (landmarks.js).
     for radius, colour in [(35.8, '#537141'), (23.5, '#c9bd72'), (20, '#658443'), (14.4, '#405829')]:
         draw.ellipse(rect(-138.6-radius, 87-radius, -138.6+radius, 87+radius), colour)
@@ -121,6 +128,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-shanquan', action='store_true', help='Use the earlier 山泉居 layout')
     parser.add_argument('--without-yueming', action='store_true', help='Use the earlier 月明轩 layout')
     parser.add_argument('--without-haiqing', action='store_true', help='Use the earlier 海晴居 layout')
     parser.add_argument('--without-kangyi', action='store_true', help='Use the earlier 康怡雅园 layout')
@@ -130,6 +138,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_shanquan:
+        command.append('--without-shanquan')
     if args.without_yueming:
         command.append('--without-yueming')
     if args.without_haiqing:

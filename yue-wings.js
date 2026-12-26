@@ -4,12 +4,12 @@ import {wallSeed} from './architecture.js';
 
 const pane=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const colours=[[.049,.116,.105],[.072,.142,.127],[.058,.106,.108],[.082,.149,.143]];
-const pitch=2.96,roof=20.72;
+const pitch=2.96;
 
 export function yueWings({quad,block,point,fits,lin},s){
   const {width,depth,bow,type,seed,fx,fz,foundation}=s;
   const a=width/2,b=depth/2,small=type==='S',large=type==='L';
-  const cut=large?4.65:small?3:3.1,well=small?1.15:1.77;
+  const {cut,well,levels=7}=s,roof=levels*pitch;
   const plaster=lin('#f4f1e9'),frame=lin('#dfdfd6'),ledge=lin('#d6d1c3');
   const seam=lin('#b1aba1'),shade=lin('#96958c'),steel=lin('#727573');
   // Each opening is a single room. Keep both its lighting ID and the
@@ -40,7 +40,7 @@ export function yueWings({quad,block,point,fits,lin},s){
         (1.062+extra)*(Math.cos(angle)-Math.cos(1.165))/(1-Math.cos(1.165))];
     };
     const pt=(p,y,d=0)=>P(p[0],y,p[1]+d);
-    const cap=21.36;
+    const cap=roof+.64;
     for(let j=0;j<5;j++){
       const l=arc(j),r=arc(j+1);
       const inset=.029/Math.hypot(r[0]-l[0],r[1]-l[1]);
@@ -50,7 +50,7 @@ export function yueWings({quad,block,point,fits,lin},s){
       quad('plain',[pt(l,foundation),pt(r,foundation),pt(r,cap),pt(l,cap)],plaster,
         [[0,0],[.36,0],[.36,7],[0,7]]);
       strip(cap-.103,cap,.034,shade);
-      for(let level=0;level<7;level++){
+      for(let level=0;level<levels;level++){
         const id=wallSeed(seed,cell,level),y=pitch*level+.529,H=y+1.95;
         strip(y,H,.015,frame,'metal');
         quad('dquPane',[pt(L,y+.068,.032),pt(R,y+.068,.032),
@@ -80,7 +80,7 @@ export function yueWings({quad,block,point,fits,lin},s){
         quad('metal',[shift(p,-1),shift(p,1),shift(q,1),shift(q,-1)],frame);
       }
     }
-    rim(21.25);
+    rim(roof+.53);
     if(small||(s.index+face)%3!==0)rim(roof-pitch-.126);
 
     // The wider blocks have one or two additional rectangular windows
@@ -90,7 +90,7 @@ export function yueWings({quad,block,point,fits,lin},s){
     for(let j=0;j<columns;j++){
       const spacing=(right-left)/columns,u=side*(left+(j+.5)*spacing);
       const at=(x,y,d)=>[u+x*face,y,face*(b+d)];
-      for(let floor=0;floor<7;floor++)
+      for(let floor=0;floor<levels;floor++)
         lights(at,spacing-.19,pitch*floor+.555,1.92,wallSeed(seed,cell+j+5,floor));
     }
   }
@@ -102,10 +102,10 @@ export function yueWings({quad,block,point,fits,lin},s){
       // A pale projecting blade marks the junction of each utility
       // court and the blank part of the gable, continuing above the roof.
       const blade=face*(well+(b-well)*.36);
-      block(side*(a+.067),foundation,blade,.134,21.54-foundation,.206,'#e3cfba');
+      block(side*(a+.067),foundation,blade,.134,roof+.82-foundation,.206,'#e3cfba');
       const inner=face*well;
       const P=(u,y,d)=>[side*(a-cut*.64)-face*u,y,inner-face*d];
-      for(let f=0;f<7;f++){
+      for(let f=0;f<levels;f++){
         const y=f*pitch,job=wallSeed(seed,31+id,f);
         lights(P,Math.min(1.38,cut*.4),y+1.01,1.24,job);
         if(job%6!==0){
@@ -121,7 +121,7 @@ export function yueWings({quad,block,point,fits,lin},s){
     const P=(v,y,d)=>[side*(a-cut+d),y,-side*v];
     for(const sign of [-1,1])
       block(...P(sign*(well-.218),0,.067),.105,roof,.105,ledge);
-    for(let f=0;f<7;f++)
+    for(let f=0;f<levels;f++)
       lights(P,Math.min(1.83,well*1.26),pitch*f+.88,1.56,wallSeed(seed,50+side,f));
   }
 }
