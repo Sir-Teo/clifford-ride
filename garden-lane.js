@@ -1,4 +1,5 @@
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
+import {canopyMesh} from './canopy-ends.js';
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {gardenGate} from './garden-gate.js';
 import {gardenPlants} from './garden-plants.js';
@@ -321,9 +322,11 @@ export function gardenLane(env){
   // Perimeter wall is separate from the oblique villa gate.
   for(let i=0;i<32;i++){
     const a=-583+4*i,b=a+4,X=gardenFenceX(a),U=gardenFenceX(b),H=ground(X,a);
-    wall(X,a,U,b,.6,.27);
+    if(a===-523)walls.push([X,a,U,b]);
+    else wall(X,a,U,b,.6,.27);
     box('plain',X,H-.21,a,.38,2.41,.38,'#e3e0d3');
     box('plain',X,H+2.2,a,.49,.112,.49,'#dbd6c9');
+    if(a===-523){canopyMesh(env,a,b,X,U);continue}
     const A=H+.62,B=ground(U,b)+.62;
     buf('rail',X,a).quad([X,A,a],[U,B,b],[U,B+1.47,b],[X,A+1.47,a],[-1,0,0],
       [[0,0],[3,0],[3,1],[0,1]],[.029,.031,.028]);

@@ -9,6 +9,7 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
+import {xueyuanSite,xueyuanTrip,xueyuanSpeed,xueyuanView,carriageOffset,xueyuanCars,clippedHedges} from './xueyuan-ride.js';
 import {hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
   vehicleYardTrip,vehicleYardSpeed,vehicleYardView} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
@@ -258,6 +259,7 @@ function setRain(on){
 await step(62);W.makeMaterials();await step(68);S.add(W.makeTerrain());
 {const s=new T.Mesh(new T.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#6d7c50',roughness:1}));s.position.y=-3.5;S.add(s)}
 await step(74);W.prepRoads();
+const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>(D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
@@ -286,6 +288,7 @@ const bays=(D.bays||[]).filter(([x,z,s])=>
 if(D.hujing)bays.push(...hujingBays());
 if(D.shan)bays.push(...shanBays());
 W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);
+if(schoolRoad)clippedHedges(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip);
 performance.mark('L-marks');W.flush(S);await step(90);
@@ -339,6 +342,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 items.push(...gardenSpaces,...gardenTrees);
+if(schoolRoad)items.push(...xueyuanCars());
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
 items.push(...lakeItems,...westItems,...estatesPlants,...clubPlants,...mingjiaTrees,...yuxiuTrees,...hilltopTrees);
 if(D.banshan)items.push(...banshanTrees);
@@ -539,7 +543,9 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
     f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const previousX=f.x,previousZ=f.z;
-    const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,o=f.r.one?f.r.w*.16:f.r.w*.23,[X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
+    const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,usual=f.r.one?f.r.w*.16:f.r.w*.23;
+    const o=f.r===schoolRoad?carriageOffset(p[1],usual):usual;
+    const [X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
     const y=surf(f.x,f.z),dx=Math.sin(f.h),dz=Math.cos(f.h);
     // Use the rendered distance including start and stop smoothing. Lateral
     // avoidance and a move to a new spawn point must not spin the wheels.
@@ -603,6 +609,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#xueyuan':return schoolRoad&&{route:xueyuanTrip(W.roads),speed:xueyuanSpeed,view:xueyuanView};
     case '#hospital':return D.hospitalNorth&&{route:hospitalTrip(W.roads),speed:hospitalSpeed,view:hospitalView};
     case '#hujing1':return D.lakeStreet&&{route:lakeStreetTrip(W.roads),speed:lakeStreetSpeed,view:lakeStreetView};
     case '#yard':return D.vehicleYard&&{route:vehicleYardTrip(W.roads),speed:vehicleYardSpeed,view:vehicleYardView};

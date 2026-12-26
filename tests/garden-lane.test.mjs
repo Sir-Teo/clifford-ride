@@ -93,10 +93,12 @@ function balconyCamera(){
 test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
   const cam=balconyCamera();
   // Match the outer stiles and the lower rail in garden-gate.js.
-  const height=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))))+.073;
+  const stiles=boxes.filter(b=>b.w===.026&&b.d===.028);
   for(const [u,px,py] of [[1.654,420,748],[-1.654,692,690]]){
     const [X,Z]=G.courtPoint(u,0);
-    const q=new Vector3(X,height,Z).project(cam);
+    const post=stiles.find(b=>Math.hypot(b.x-X,b.z-Z)<.001);
+    assert.ok(post&&post.y>W.ground(X,Z)+.128);
+    const q=new Vector3(X,post.y,Z).project(cam);
     assert.ok(Math.hypot((1+q.x)*640-px,(1-q.y)*480-py)<10);
   }
   const horizon=480*(1-Math.tan(view.p)/Math.tan(G.gardenFov*Math.PI/360));

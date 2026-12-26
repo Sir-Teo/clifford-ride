@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js';
 
-// Local coordinates are right, up and towards the street, viewed from the yard.
+// Local coordinates are left, up and towards the street, viewed from the yard.
 // Merge curved work into the same material batches as the straight rails.
 export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
   const at=(u,d)=>[x+dx*u-dz*d,z+dz*u+dx*d];
@@ -54,6 +54,22 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
     mats.gateGlobe=new T.MeshStandardMaterial({color:0xffe7ae,roughness:.34,emissive:0xffbd5b,emissiveIntensity:0});
     night.push([mats.gateGlobe,2.8,0]);
   }
+  // Stone between the 61 mm tiled court and 123 mm outside apron.
+  // A small bevel on both shoulders catches the light from the balcony.
+  const sill=buf('plain',x,z);
+  const section=[[-.24,.06],[-.22,.069],[-.075,.122],[-.067,.128],[.079,.128],[.102,.122]];
+  const edge=(u,[v,h])=>{
+    const [X,Z]=at(u,v);
+    return [X,ground(X,Z)+h,Z];
+  };
+  for(let i=1;i<section.length;i++){
+    const a=section[i-1],b=section[i],slope=(b[1]-a[1])/(b[0]-a[0]),n=Math.hypot(slope,1);
+    const uv=[[0,0],[0,.11],[1.4,.11],[1.4,0]];
+    sill.quad(edge(-1.71,a),edge(-1.71,b),edge(1.71,b),edge(1.71,a),
+      [dz*slope/n,1/n,-dx*slope/n],uv,lin(i===3?'#e2cfb5':i===5?'#9a8976':'#c2af97'));
+  }
+  // Clear the higher apron while leaving the arch and crest in place.
+  const lift=.065;
   const crown=u=>1.53+.19*Math.cos(pi*(u-.045)/1.61);
   for(const side of [-1,1]){
     const p=side*1.935;
@@ -74,9 +90,9 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
     mesh(new T.SphereGeometry(.143,24,16).translate(p,1.793,0),'#fff5c7','gateGlobe');
 
     for(const u of [.041,1.654])
-      block(side*u,.073,0,.052,crown(u)-.04,.056,black);
-    for(const h of [.085,.344])block(side*.85,h,0,1.63,.041,.046,black);
-    for(const h of [.187,1.047]){
+      block(side*u,.073+lift,0,.052,crown(u)-.04-lift,.056,black);
+    for(const h of [.085,.344])block(side*.85,h+lift,0,1.63,.041,.046,black);
+    for(const h of [.187+lift,1.047]){
       block(side*1.671,h,0,.11,.076,.054,iron);
       lathe(side*1.661,h-.026,0,[[.037,0],[.037,.129],[0,.129]],black);
     }
@@ -90,22 +106,22 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
     // Lower hoop course and gilded studs on both faces.
     for(let i=0;i<5;i++){
       const a=.207+i*.32;
-      ring(side*a,.236,0,.108,.012,black);
-      for(const s of [-1,1])flower(side*(a+s*.111),.236,0,.035);
+      ring(side*a,.236+lift,0,.108,.012,black);
+      for(const s of [-1,1])flower(side*(a+s*.111),.236+lift,0,.035);
       if(i<4){
-        block(side*(a+.16),.118,0,.016,.229,.017,iron);
-        block(side*(a+.16),.226,0,.111,.014,.014,iron);
+        block(side*(a+.16),.118+lift,0,.016,.229,.017,iron);
+        block(side*(a+.16),.226+lift,0,.111,.014,.014,iron);
       }
     }
     for(let i=0;i<7;i++){
       const a=.24+i*.203,u=side*a,h=crown(a)-.18;
-      block(u,.365,0,.026,h-.352,.026,black);
+      block(u,.365+lift,0,.026,h-.352-lift,.026,black);
       for(const s of [-1,1]){
-        curl(u,.388,0,s,1,.053,.008,iron);
+        curl(u,.388+lift,0,s,1,.053,.008,iron);
         curl(u,h-.02,0,s,-1,.054,.008,iron);
         curl(u,.78,s*.012,s,s,.058,.008,black);
       }
-      for(const H of [.55,.76,h-.2])
+      for(const H of [.55+lift,.76,h-.2])
         lathe(u,H,0,[[.016,0],[.024,.006],[.024,.016],[.016,.023]],H===.76?gold:iron,'metal',1,8);
       ring(u,h+.089,0,.078,.011,black);
       flower(u,h+.09,0,.051);

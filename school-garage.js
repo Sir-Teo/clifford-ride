@@ -1,5 +1,6 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
+import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
 export const schoolDeckHeight=ground=>ground(240.3,-530)+.15+4.7;
@@ -174,6 +175,7 @@ export function blocksSchoolCanopy({x,z,k,s=1}){
 }
 
 export function schoolCanopy({ground,box,walls}){
+  canopyEnds({ground,box,walls},columns[0],girders);
   const mid=(west+east)/2,z0=(north+south)/2,w=east-west,d=south-north;
   // The terrain slopes across both lanes. Size from the highest part of
   // the paved section including the raised pavements, not the lower verge.

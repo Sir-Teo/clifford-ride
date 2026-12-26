@@ -8,6 +8,8 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 past eleven villas and stops by No. 2. The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
 
+[Ride south on 学院路](https://teozeng.dev/clifford-ride/#xueyuan) through the [school gate canopy](docs/school-garage.md#south-through-the-booth). Look right through the fence towards 十八街, pass the two rows of cars and stop across from the garage entrance.
+
 On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. Look for [diamond railings, sheltered terraces and arched porches](docs/garden-terraces.md). Drag to look around or steer to take over. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
 
 [Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. The bike travels 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).

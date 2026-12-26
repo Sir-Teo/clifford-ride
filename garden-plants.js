@@ -154,6 +154,9 @@ export function gardenPlants({x,z,dx,dz,ground,buf,lin,mats,cv,tx,rng,width,dept
   }
 
   function planter(p,height,half,paint){
+    // The freestanding pots sit on the peach tiles.
+    // Embed the foot very slightly to follow the slope of the paving.
+    p.y+=.05; height-=.05;
     const terracotta=lin(paint),soil=lin('#2d251d');
     const section=[[.79,0,.58],[.81,.045,.73],[.78,.085,.64],[.79,.13,.81],
       [.92,.73,1],[.94,.76,1.08],[.93,.80,.8],[1,.82,.68],[1,.96,1.05],

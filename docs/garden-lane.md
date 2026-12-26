@@ -22,6 +22,8 @@ The white SUV appears almost broadside from the balcony. The angles above descri
 
 [Look west from 学院路 on Baidu Maps](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP). The view looks through the fence along the cross street. The paired straight-ahead signs, 20 sign, pale masonry piers, dark railings and projecting upper rooms are visible here. Each sign faces the side from which it was observed. The street map shows six footprints across the northern rows and a separate lane inside the fence. The panorama coverage line follows 学院路 and does not pass the individual villa doors. Use the street view for the boundary, the aerials for the roof groups and the balcony view for the foreground. None establishes an exact lot boundary.
 
+[Ride past the gate from 学院路](https://teozeng.dev/clifford-ride/#xueyuan) to see the fence from the other side. The model keeps the three vehicles on the residential side separate from the [public road parking](school-garage.md#south-through-the-booth). At the villa, the lower iron hoops clear the raised paving and a short sloping sill joins it to the courtyard tiles. The sill profile and finish are estimates.
+
 ## Streets and buildings
 
 The original [layout script](../tools/layout.py) fills strips between roads spaced more than 27 and less than 58 metres apart. Both gaps between 十七街, 十八街 and 十九街 were about 60 metres. A first pass filled the empty area with 24 villas. A [wider comparison](neighbourhood-review.md) showed further gaps and a change in roof width towards the south.
