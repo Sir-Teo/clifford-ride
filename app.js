@@ -1,3 +1,4 @@
+import {atLuyi25} from './hongfu-site.js';
 import {qingyiBayBlocked} from './qingyi-lanes.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
@@ -260,6 +261,7 @@ const hotel=D.buildings.some(isCliffordHotel);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+  !(D.luyi25&&atLuyi25(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&schoolGround(t)) &&
   !(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&

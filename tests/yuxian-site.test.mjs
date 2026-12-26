@@ -67,7 +67,7 @@ test('The approach keeps the kindergarten portal clear and the school signs in v
   const cars=data.items.filter(([x,z,k])=>schoolGround({x:x/10,z:z/10,k})&&k===4);
   assert.deepEqual(cars.map(([x,z])=>[x,z]),[[11679,1838],[11679,1900],[11679,1962]]);
   const trip=yuxianTrip(W.roads);
-  for(const [d,x,z] of [[84,1161.6,188.4],[0,1155.57,270.93]]){
+  for(const [d,x,z] of [[80,1161.6,188.4],[0,1155.57,270.93]]){
     const {pan,tilt}=yuxianView(trip.length-d,d);
     const [u,v]=trip.point(trip.length-d),[a,b]=trip.point(trip.length-d-1);
     const h=Math.atan2(u-a,b-v);

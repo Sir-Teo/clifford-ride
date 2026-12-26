@@ -1,3 +1,4 @@
+import {atLuyi25} from '../hongfu-site.js';
 // Ground-plan data only. Use the game's own road revisions, campus model,
 // station exclusions, courtyard transforms and vegetation clearances.
 import {hupanPools,fitHupan,oldHupanPlant,sceneBuildings} from '../hupan-site.js';
@@ -92,6 +93,7 @@ for(const b of sceneBuildings(D)){
   const pair=pairs.get(b);
   if(metroSite.replaced.has(b)||homes.skipped.has(b)||replacedGardenBuilding(b)||
       (pair&&pair.owner!==b))continue;
+  if(b===D.hongfu){buildings.push([5,0,pts(b[4])]);continue}
   buildings.push([b[0],b[1],homes.get(b)?.p??pair?.p??pts(b[4])]);
 }
 for(const v of villas)buildings.push([0,3,v.p]);
@@ -101,6 +103,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
+  if(D.luyi25&&atLuyi25(t))continue;
   if(D.huoli&&(huoliBlocked(t)||blocksHuoliGate(t)))continue;
   if(D.yuxian&&schoolGround(t))continue;
   if(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35)))continue;

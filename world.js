@@ -23,6 +23,7 @@ import {huoliModel} from './huoli-layout.js';
 import {campusLayout} from './campus-layout.js';
 import {campusModel,isWonderland,shoppingCentre,buildingProfile,hasEntrance,facadeRow,facadeBands,wallSeed,roofSupport} from './architecture.js';
 import {lobbyIndex} from './tower-entry.js';
+import {individualSites} from './hongfu-site.js';
 import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {breezeProfile,breezeEnd} from './breeze-fronts.js';
@@ -60,6 +61,7 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=breezeModel(D,terr,box);
   D=yuxianModel(D,terr,box);
   D=dynamicGarden(D);
+  D=individualSites(D,terr,box,pts);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -639,6 +641,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
+    if(D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
     if(D.yuxian?.old===D.buildings[bi]||D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);

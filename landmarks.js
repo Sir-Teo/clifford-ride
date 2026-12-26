@@ -4,6 +4,8 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {hujingBays,hujingTrees} from './hujing-parking.js';
 import {makeYuxian} from './yuxian.js';
+import {luyi25} from './luyi-25.js';
+import {hongfuSite} from './hongfu-site.js';
 import {huoliGate} from './huoli-gate.js';
 import {makeHuoliLake} from './huoli-lake.js';
 import {makeBreezePools} from './breeze-pools.js';
@@ -747,6 +749,17 @@ export function makeLandmarks(scene){
     cyl,sign,fits:W.fits,roads:W.roads},W.D.equ.sites):null;
   shoreGround=W.D.shore?makeShore({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,ball,sign,fits:W.fits,roads:W.roads,waterMat:W.waterMat},W.D.shore):null;
+  // Both sites retain their original clockwise survey outlines.
+  for(const [b,draw,meta] of [
+    [W.D.luyi25,luyi25,{luyi25:true,st:0,name:'绿怡十五街25号',floors:4}],
+    [W.D.hongfu,hongfuSite,{construction:true,st:5,name:'',floors:0}]
+  ]){
+    if(!b)continue;
+    const p=W.pts(b[4]);
+    for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+    const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls},p);
+    tops.push({p,...meta,...levels});
+  }
   huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];

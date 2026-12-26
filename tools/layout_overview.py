@@ -229,6 +229,9 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.ellipse((px-radius, py-radius, px+radius, py+radius),
                              '#63955a' if palm else '#598657')
     for style, levels, ring in data['buildings']:
+        if style == 5 and levels == 0:
+            draw.polygon(path(ring), '#c7b596', '#796857')
+            continue
         fill = '#b27554' if style == 0 else '#475767' if levels >= 10 else '#86817c'
         draw.polygon(path(ring), fill, '#434843')
     if school:
