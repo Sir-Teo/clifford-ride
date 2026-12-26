@@ -1,5 +1,6 @@
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
+import {gardenDriveway} from './garden-lane.js';
 import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
@@ -199,7 +200,9 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
   const WQ=new Map();for(const w of W.walls)for(let i=Math.floor((Math.min(w[0],w[2])-9)/32);i<=Math.floor((Math.max(w[0],w[2])+9)/32);i++)for(let j=Math.floor((Math.min(w[1],w[3])-9)/32);j<=Math.floor((Math.max(w[1],w[3])+9)/32);j++){const k=i*8192+j;WQ.has(k)?WQ.get(k).push(w):WQ.set(k,[w])}
-  const bays=W.D.bays.map(b=>[b[0]/10,b[1]/10]),free=(x,z)=>{let near=false;for(const b of bays)if(Math.abs(b[0]-x)<3.6&&Math.abs(b[1]-z)<3.6)return false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((Math.round(x)+i)*8192+Math.round(z)+j))return false;for(const[a,b,c,d]of WQ.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a,c)-9>x||Math.max(a,c)+9<x||Math.min(b,d)-9>z||Math.max(b,d)+9<z)continue;const X=c-a,Z=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));if(Math.hypot(x-a-X*t,z-b-Z*t)<1.05)return false;if(!near&&Math.hypot(x-a-X*t,z-b-Z*t)<9)near=true}return near&&!LM.inBld(x,z)},
+  const bays=W.D.bays.map(b=>[b[0]/10,b[1]/10]),free=(x,z)=>{
+    if(gardenDriveway(x,z))return false;
+    let near=false;for(const b of bays)if(Math.abs(b[0]-x)<3.6&&Math.abs(b[1]-z)<3.6)return false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((Math.round(x)+i)*8192+Math.round(z)+j))return false;for(const[a,b,c,d]of WQ.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a,c)-9>x||Math.max(a,c)+9<x||Math.min(b,d)-9>z||Math.max(b,d)+9<z)continue;const X=c-a,Z=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));if(Math.hypot(x-a-X*t,z-b-Z*t)<1.05)return false;if(!near&&Math.hypot(x-a-X*t,z-b-Z*t)<9)near=true}return near&&!LM.inBld(x,z)},
     // a rider a few metres before or after must have a clear line to it: no shrub, trunk or parked car between
     seen=(x,z,px,pz,tx,tz)=>[-6,6].every(d=>{const X=px+tx*d,Z=pz+tz*d,l=Math.hypot(x-X,z-Z);for(let t=1.2;t<l-.7;t+=.6){const a=Math.round(X+(x-X)*t/l),b=Math.round(Z+(z-Z)*t/l);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((a+i)*8192+b+j))return false}return true}),open=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((Math.round(x)+i)*8192+Math.round(z)+j))return false;return!LM.inBld(x,z)};
   const RD=W.roads.filter(q=>q.c>=5&&q.c<=7&&q.n&&q.len>50&&Math.abs(q.p[0][0])<1350&&Math.abs(q.p[0][1])<1050),lake=W.waters.map(w=>w.o).sort((a,b)=>Math.min(...a.map(p=>Math.hypot(p[0]-340,p[1]-553)))-Math.min(...b.map(p=>Math.hypot(p[0]-340,p[1]-553))))[0];

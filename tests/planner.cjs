@@ -52,9 +52,10 @@ async function test() {
     assert.equal(await page.locator('#load').count(),0,'Boot failed '+errors.join(' ').slice(0,200));
     if(singleFile)assert.equal(await page.locator('#pause details').count(),2);
     const ids=await page.evaluate(()=>window.ride.finds.list.map(item=>item.id));
-    assert.equal(ids.length,482);
+    assert.equal(ids.length,483);
     assert.equal(new Set(ids).size,ids.length);
     assert(ids.includes('p育英小学'));
+    assert(ids.includes('p广州番禺区毓贤学校'));
     const el=id=>page.locator('#'+id);
     const step=(n=2)=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
     const state=()=>el('journey').getAttribute('data-state');

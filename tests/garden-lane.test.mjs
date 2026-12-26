@@ -357,3 +357,16 @@ test('courtyard paving follows grade and darkens at both beds and gate piers',()
     assert.ok(sample(1.97*side,-.04)<sample(0,-.04)*.7);
   }
 });
+
+test('the gate approach and both fence aprons exclude freestanding finds',()=>{
+  for(const [a,b,c,d] of G.gardenAprons){
+    for(const x of [a-.5,(a+b)/2,b+.5]){
+      for(const z of [c-.5,(c+d)/2,d+.5]){
+        assert.ok(G.gardenDriveway(x,z));
+      }
+    }
+  }
+  assert.ok(G.gardenDriveway(208.9,-520.6));
+  assert.ok(!G.gardenDriveway(195,-520.6));
+  assert.ok(!G.gardenDriveway(226,-529));
+});

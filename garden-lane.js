@@ -38,6 +38,12 @@ export const gardenAprons=[
   [223.9,228,-526.1,-516.58],
   [223.78,227.85,-538.73,-532.35],
 ];
+// The export's parking list omits these raised slabs. Keep freestanding
+// street props and their bases clear of the cars and gate approach.
+export function gardenDriveway(x,z){
+  return x>205&&x<230&&z> -541&&z< -513&&
+    gardenAprons.some(([a,b,c,d])=>x>=a-1.2&&x<=b+1.2&&z>=c-1.2&&z<=d+1.2);
+}
 export const gardenCuts=[[214.6,-521.62],[208.8,-521.62],[218,-521.62],
   [223.65,-518],[223.65,-522.7],[223.65,-535.6]].map(([x,z])=>[10*x,10*z]);
 // Adjust the same nodes for the cross streets, both service lanes and the
@@ -144,9 +150,10 @@ for(const {x,z,row,feature,front,edge,seed} of villas){
 // Broad groups of evergreen leaves between the tall stems and over the wall.
 // Local distances keep the centre of the gate and the basin unobstructed.
 for(const side of [-1,1])for(let i=0;i<7;i++){
-  const depth=-.63-i*1.01;
+  // Allow for the full width of the angled leaf cards at the front wall.
+  const depth=i===0?-1.22:-.63-i*1.01;
   for(let j=0;j<2;j++){
-    const [x,z]=courtPoint(side*(j===0?3.27:4.12),depth-.21*j);
+    const [x,z]=courtPoint(side*(j===0?3.27:4.12),depth-(i===0?.56:.21)*j);
     const phase=Math.sin(1.9*i+j+side);
     const h=1.19+phase*.14+(j?.6:0);
     if(side<0&&i===0&&!j)continue;

@@ -41,9 +41,10 @@ async function test() {
       document.getElementById('load').classList.contains('failed'),null,{timeout:360000});
     assert.equal(await page.locator('#load').count(),0,'Boot failed');
     const ids=await page.evaluate(()=>window.ride.finds.list.map(item=>item.id));
-    assert.equal(ids.length,482);
+    assert.equal(ids.length,483);
     assert.equal(new Set(ids).size,ids.length);
     assert(ids.includes('p育英小学'));
+    assert(ids.includes('p广州番禺区毓贤学校'));
     const cta=page.locator('#bTour');
     await cta.tap();
     const step=async (frames=1) => page.evaluate(n=>{

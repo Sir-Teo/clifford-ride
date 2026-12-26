@@ -268,7 +268,12 @@ async function run(browser,label){
     await buttonEl.tap();
   }
   const report=await page.evaluate(async()=>{
-    const {COURT}=await import('./garden-lane.js');
+    const {COURT,gardenDriveway}=await import('./garden-lane.js');
+    const {list}=ride.finds;
+    if(list.length!==483||new Set(list.map(l=>l.id)).size!==list.length)
+      throw Error('Missing or duplicate finds');
+    for(const l of list)if(l.t===0&&gardenDriveway(l.x,l.z))
+      throw Error('Street prop on driveway: '+l.id);
     const W=await import('./world.js');
     const {bike,cam,tick}=window.ride;
     const gate=cam.position.clone().set(COURT.x,W.ground(COURT.x,COURT.z)+1.3,COURT.z);
