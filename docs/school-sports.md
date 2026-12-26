@@ -1,0 +1,16 @@
+# Clifford School outdoor sports, 学院路
+
+[School sports](../school-sports.js) places the track, football pitch and eastern courts on a shared level above the [garage](school-garage.md). From 学院路 the nearest features are the dark back of the scoreboard and the west floodlight poles. Looking north from the gym shows the two large goals, the striped pitch and the separate rows of courts on the right.
+
+## Evidence and estimates
+
+- [Clifford International School’s campus page](https://cliffordschool.org/about-us/our-campus/) specifies an eight-lane 400 m track and a 9 × 5 m digital board. The model uses these dimensions for the inner measuring line and the visible screen. The 93 × 173 m game oval fixes the straight length at 80 m. Assuming measurement 30 cm from the inside kerb gives an estimated lane width of 1.075 m. The screen faces east and remains dark.
+- The [school’s field photograph](https://cliffordschool.org/wp-content/uploads/2023/05/campus-soccer-field-clifford-international-school-guangzhou-panyu-china-scaled.jpg) shows the transverse turf stripes, white goal netting, red track, rows of tall floodlights and green courts with terracotta keys. The southeast view supplied for this reconstruction shows a pair of smaller goals on each touchline, the west display and two rows of five lamps on the dark towers. The visible fixtures combine evidence from different dates.
+- The existing 64 × 105 m pitch and its centre stay fixed. The penalty areas, corner arcs and net frames use typical football dimensions. The smaller frames, pole heights, lights, stand breaks, court edging and supporting wall are visual estimates. The eastern courts appear level with the track in the field photograph. The extra slab represents that surface and makes no assumption about the interior below it.
+- [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and the game’s mapped sports outlines agree on the rows east of the track and south of the covered strip. Area records 73–83 give two volleyball courts, eight basketball courts and one tennis court on the east side. Records 67–72 give three longer and three shorter basketball rectangles to the south. The campus page lists ten outdoor basketball courts. The eleven full-length marked rectangles in the map could include another use or a different date. The model follows the visible markings, with a single basket on each short court. The individual fittings and their present use remain uncertain.
+
+## Integration and checks
+
+The builder returns the three existing sports records it replaces. The landmark loop skips only those records to avoid duplicate surfaces, goals and hoops. A change in the expected court coordinates, sports types or legacy patch bounds leaves the generic loop active. The raised extension retains the original east rail as a divider. Court netting and goals share one repeating cutout texture. The pole arrays and smaller court lights use one night material. No photographic material ships with the model.
+
+Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for the map checks, surface levels, 400 m measuring line, fixture counts, pole spacing, support clearances and garage ramps.

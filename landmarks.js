@@ -1,3 +1,11 @@
+import {makeAcademyTheatre} from './academy-theatre.js';
+import {makeAcademyHall} from './academy-hall.js';
+import {makeAcademyPlaza} from './academy-plaza.js';
+import {makeDormRoofs} from './dorm-roofs.js';
+import {makeInternationalWing} from './international-wing.js';
+import {makeLowerCourt} from './lower-court.js';
+import {makeSchoolPool} from './school-pool.js';
+import {makeSchoolSports} from './school-sports.js';
 // Hand-built places: gates, schools, hospital, hotel, Clifford Wonderland, metro exits, the lake.
 // Positions come from the map and from aerial pictures; looks come from photographs. x east, z south, metres.
 import * as T from './lib/three.module.min.js';
@@ -283,7 +291,7 @@ function gymFront(){
   solid(x,z-.88,f.L,1.76);
 }
 
-function cliffordSchool(){const x=251.5,z0=-157,y=ground(x,z0);
+function cliffordSchool(site,sports){const x=251.5,z0=-157,y=ground(x,z0);
   // gate: a wide open pediment on paired columns
   for(const o of[-18,-10.8,-3.8,3.8,10.8,18])for(const p of[-.55,.55]){cyl('white',x,y-.3,z0+o+p,.3,4.1,WH,16);box('white',x,y-.3,z0+o+p,.8,.75,.8,WH);box('white',x,y+3.6,z0+o+p,.75,.2,.75,WH);solid(x,z0+o+p,.8,.8)}
   box('white',x,y+3.8,z0,2.2,1.25,40,WH);box('white',x,y+5.05,z0,2.8,.22,41,WH);for(const s of[-1,1]){beam('white',V(x,y+5.3,z0+s*20.4),V(x,y+9.4,z0),1.9,.75,WH);beam('white',V(x,y+5.75,z0+s*20.8),V(x,y+9.85,z0-s*.2),2.6,.2,[.88,.88,.86])}for(const o of[-6.5,0,6.5])box('white',x,y+5.2,z0+o,.6,3.9-Math.abs(o)*.2,.6,WH);
@@ -306,32 +314,48 @@ function cliffordSchool(){const x=251.5,z0=-157,y=ground(x,z0);
   }
   fence([[250.5,northEnd],[250.5,-402]],2.4);
   fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  const academy=W.D.academy;
+  if(academy){
+    const block=i=>tops.find(t=>t.academy===i);
+    makeAcademyHall(site);
+    makeInternationalWing(site,block(5775));
+    makeLowerCourt(site,block(767));
+    makeAcademyTheatre(site,block(5777));
+    for(const i of [765,766])makeDormRoofs(site,block(i));
+    lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site));
+  }else{
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
   const arc=(a0,a1,R=24.6)=>Array.from({length:9},(_,i)=>{const a=a0+(a1-a0)*i/8;return[307+Math.cos(a)*R,-154+Math.sin(a)*R]});colonnade(arc(-2.5,-.62));colonnade(arc(.62,2.5));fountain(307,-154,2.8,2);
+  }
   // roofs seen from the air: cream hall roof, white tent, blue play deck, pool
   const top=(X,Z)=>Math.max(...tops.filter(t=>t.p.length&&inside(t.p,X,Z)).map(t=>t.top),ground(X,Z)+9);
+  if(!academy){
   // sports hall: low cream vault between brown corner towers, terrace, curved glass canopy over the entrance
   {const h=top(300,-375);const g=new T.CylinderGeometry(70,70,50,20,1,true,-.262,.524).rotateX(PI/2).rotateY(PI/2);g.translate(0,-70*Math.cos(.262),0);put('white',g,at(300,h+.15,-376,PI/2),'#efe4c8');for(const x of[275,325])box('white',x,h-.3,-376,.3,2.6,36,'#e6dbc0');for(let i=1;i<10;i++)box('white',275+i*5,h-.2,-376,.12,2.45,30,'#d9cfb4');
     for(const[x,z,w,d]of[[270.8,-391.5,11.6,11.8],[328.4,-391.5,12.4,11.8],[270.8,-356.5,11.6,11.8]]){box('plain',x,h-.6,z,w,3.4,d,'#8c8378');box('plain',x,h+2.7,z,w+.8,.3,d+.8,'#a1978a')}box('white',294.3,h-.2,-354,6,1.6,5,WH);
     for(const x of[279,328]){const t=top(300,-333);box('plain',x,t-.6,-333.5,11,3.2,11,'#8f867a');box('plain',x,t+2.6,-333.5,11.8,.3,11.8,'#a1978a')}
     const y=ground(304,-318)+.05,n=16;let p=null;for(let i=0;i<=n;i++){const t=i/n,x=282+t*48,z=-326.6+13.6*Math.sin(PI*t)**.6;if(p){beam('white',V(p[0],y+5.2,p[1]),V(x,y+5.2,z),.5,.7,WH);const Q=buf('glass',x,z),c=[[p[0],y+5.4,-326.6],[x,y+5.4,-326.6],[x,y+5.4,z],[p[0],y+5.4,p[1]]];if(z>-326)Q.quad(...c,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],[.75,.9,.95])}if(i%2===0&&z>-324){cyl('white',x,y-.3,z-.3,.24,5.5,WH,12);solid(x,z-.3,.5,.5)}p=[x,z]}}
+  }
   // teaching block: rooftop drum, stair heads along both wings, green court in the yard
-  {const h=top(307,-215);cyl('plain',307.3,h-.5,-272.5,6.2,3.6,'#8b857b',28);cyl('white',307.3,h+3.1,-272.5,6.6,.35,WH,28);for(const x of[291.8,321.5])for(let i=0;i<5;i++){box('plain',x,h-.5,-260+i*10,8,2.9,7.6,'#a39d92');box('plain',x,h+2.4,-260+i*10,8.6,.22,8.2,'#b0a99c')}box('plain',307.2,h-.5,-209,9.5,1.6,34,'#99938a');
+  {const h=top(293,-215);cyl('plain',307.3,h-.5,-272.5,6.2,3.6,'#8b857b',28);cyl('white',307.3,h+3.1,-272.5,6.6,.35,WH,28);for(const x of[291.8,321.5])for(let i=0;i<5;i++){box('plain',x,h-.5,-260+i*10,8,2.9,7.6,'#a39d92');box('plain',x,h+2.4,-260+i*10,8.6,.22,8.2,'#b0a99c')}box('plain',307.2,h-.5,-209,9.5,1.6,34,'#99938a');
     patch(296.9,-253.7,317.3,-227.3,12,(g,w,d)=>{g.fillStyle='#b9ada0';g.fillRect(0,0,w,d);g.fillStyle='#b8574a';g.fillRect(.4,.4,15,21);g.fillStyle='#2f6b55';g.fillRect(1.6,4,6,14);g.fillRect(8.6,4,6,14);g.strokeStyle='#eee';g.lineWidth=.08;g.strokeRect(1.6,4,6,14);g.strokeRect(8.6,4,6,14);speck(g,w,d,1500,.05)})}
   // library and hall block round its open yard
-  {const h=top(345,-300);for(const x of[344.5,390.5])for(const z of[-330,-286]){box('plain',x,h-.5,z,11.6,1.9,11.4,'#8d4f3d');box('plain',x,h+1.4,z,12.2,.2,12,'#a8604b')}patch(353.3,-321.7,378.7,-293.3,10,(g,w,d)=>{g.fillStyle='#cbbf9f';g.fillRect(0,0,w,d);g.strokeStyle='rgba(90,75,55,.3)';g.lineWidth=.06;for(let i=0;i<w;i+=1.5){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.moveTo(0,i*1.2);g.lineTo(w,i*1.2);g.stroke()}speck(g,w,d,2500,.05)})}
+  {const h=top(345,-300);if(!academy)for(const x of[344.5,390.5])for(const z of[-330,-286]){box('plain',x,h-.5,z,11.6,1.9,11.4,'#8d4f3d');box('plain',x,h+1.4,z,12.2,.2,12,'#a8604b')}patch(353.3,-321.7,378.7,-293.3,10,(g,w,d)=>{g.fillStyle='#cbbf9f';g.fillRect(0,0,w,d);g.strokeStyle='rgba(90,75,55,.3)';g.lineWidth=.06;for(let i=0;i<w;i+=1.5){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.moveTo(0,i*1.2);g.lineTo(w,i*1.2);g.stroke()}speck(g,w,d,2500,.05)})}
   // theatre block by the plaza: white lean-to roofs
-  {const h=top(350,-157);box('white',362,h-.4,-189.6,33,.5,8.6,'#f1ece0');box('white',354,h-.1,-156,13,1.5,14,'#d8cfbe');box('white',334.5,ground(334,-157)+4.2,-157,9.5,.5,15,WH);for(const z of[-163.5,-150.5]){cyl('white',330.6,ground(331,z)-.3,z,.26,4.6,WH,12);solid(330.6,z,.6,.6)}for(const[x,z]of[[350,-175],[351,-138],[374,-160]]){box('plain',x,h-.5,z,9,2.6,6,'#9b958b');box('plain',x,h+2.1,z,9.6,.2,6.6,'#aaa498')}}
+  {const h=top(350,-157);if(!academy)box('white',362,h-.4,-189.6,33,.5,8.6,'#f1ece0');box('white',354,h-.1,-156,13,1.5,14,'#d8cfbe');if(!academy){box('white',334.5,ground(334,-157)+4.2,-157,9.5,.5,15,WH);for(const z of[-163.5,-150.5]){cyl('white',330.6,ground(331,z)-.3,z,.26,4.6,WH,12);solid(330.6,z,.6,.6)}}for(const[x,z]of[[350,-175],[351,-138],[374,-160]]){box('plain',x,h-.5,z,9,2.6,6,'#9b958b');box('plain',x,h+2.1,z,9.6,.2,6.6,'#aaa498')}}
   // forecourt, pool deck, dark covered court, coach shelter
   const slab=(x0,z0,x1,z1,c,k=.05)=>patch(x0,z0,x1,z1,8,(g,w,d)=>{g.fillStyle=c;g.fillRect(0,0,w,d);g.strokeStyle='rgba(80,65,45,.22)';g.lineWidth=.05;for(let i=0;i<w;i+=1.5){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}for(let i=0;i<d;i+=1.5){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,d,w*d*3|0,k)},.045);
-  slab(281,-326,331,-309,'#d3c5a6');slab(341.5,-268.5,389,-200.5,'#dccfae');slab(271,-405,398,-398.5,'#cbbd9d');
+  slab(281,-326,331,-309,'#d3c5a6');if(!academy)slab(341.5,-268.5,389,-200.5,'#dccfae');slab(271,-405,398,-398.5,'#cbbd9d');
   slab(358,-402.5,400,-388.6,'#2c3834');{const y=ground(379,-395.5);for(let i=0;i<=6;i++)for(const z of[-402,-389]){cyl('metal',358.5+i*6.8,y-.2,z,.11,6.4,'#8f9a9c',8);solid(358.5+i*6.8,z,.3,.3)}box('white',379,y+6.1,-395.5,43,.16,14.6,'#3b4743');box('white',379,y+6,-402.7,43.4,.4,.2,WH);box('white',379,y+6,-388.3,43.4,.4,.2,WH)}
   {const y=ground(256.6,-157),z=-157.5;for(const o of[-16,-8,0,8,16]){if(Math.abs(z+o+157)<8.5)continue;cyl('white',258.4,y-.2,z+o,.14,2.95,WH,10);solid(258.4,z+o,.3,.3)}for(const s of[-1,1])box('white',257.6,y+2.7,z+s*13.2,4.6,.16,9.4,[.95,.95,.92])}
   {const h=top(285,-45);pyr('white',307.5,h+1.2,-43,31,6.5,[.97,.97,.97],0,27);for(const a of[-1,1])for(const b of[-1,1])cyl('white',307.5+a*14,h-.4,-43+b*12,.2,2,WH,8)}
   {const h=top(352,-60);box('white',352.5,h-.6,-44.5,21,.7,25,'#243f9a');for(let i=0;i<7;i++)box('white',345+i*2.4,h+.1,-47+(i%3)*2.6,1.4,.5+i%3*.5,1.4,['#e07a24','#e9c02f','#d8432b'][i%3])}
+  if(!academy){
   pool(346,-262,370.5,-210,8);for(const[x,z]of[[374,-264],[343.4,-205],[373.4,-205]]){const y=ground(x,z);cyl('white',x,y,z,.07,2.4,WH,8);put('white',new T.ConeGeometry(1.7,.7,8,1,true),at(x,y+2.6,z),'#2f6fb0')}
   gymFront();
+  }
+  if(sports.size)return;
   // Elevated pitch and its fixtures share a level surface over the garage.
   const deck=schoolDeckHeight(ground),charcoal='#22262b';
   for(let i=0;i<5;i++)box('plain',256.85-i*.75,deck-.05,-490,.78,.44+i*.37,118,i%2?'#d9d5cb':'#c9c4b8');
@@ -803,7 +827,7 @@ export function makeLandmarks(scene){
     tops.push({p,...meta,...levels});
   }
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
-  const site={...W,...campus};
+  const site={...W,...campus,cv,tx};
   lakeItems=[];
   if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
   if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));
@@ -833,7 +857,10 @@ export function makeLandmarks(scene){
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
-  for(const[k,a,b,c,d]of W.D.sport){
+  const sports=makeSchoolSports(site,W.D);
+  for(const record of W.D.sport){
+    if(sports.has(record))continue;
+    const [k,a,b,c,d]=record;
     if(W.D.estatesSchool&&((k==='track'&&a===-597&&b===-110&&c===-505&&d===60)||
       (k==='dark'&&a===-643&&b===2&&c===-597&&d===62)))continue;
     if(W.D.cultureClub&&((k==='blue'&&a===673&&b===-425&&c===700&&d===-393)||
@@ -843,7 +870,7 @@ export function makeLandmarks(scene){
     if(k==='track')track(a,b,c,d,a<0);
     else courts(a,b,c,d,k==='blue'||k==='tennis',k);
   }
-  for(const[a,b,c,d]of W.D.pools){if(a===346)continue;pool(a,b,c,d,c-a>18?9:0)}
+  for(const[a,b,c,d]of W.D.pools){if(a===346||W.D.academy&&a===345.8)continue;pool(a,b,c,d,c-a>18?9:0)}
   const entries=tops.filter(t=>t.lobby);
   if(entries.length||tops.some(t=>t.walkup||t.luyi||t.dqu)){
     const [c,g]=cv(1024,2048),uv=lobbyPlates(entries.map(t=>t.name),g),map=tx(c);
@@ -871,6 +898,6 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
-  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast();makeTransportRoof(site);M('ne');metro();lake();M('lake');
+  schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast();makeTransportRoof(site);M('ne');metro();lake();M('lake');
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
   {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}

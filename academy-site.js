@@ -1,0 +1,95 @@
+// Clifford School, east of 学院路. Distances in game metres. The source
+// rings stay in the survey and are also used in the comparison viewer.
+const outlines=[
+  [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
+  [5773,4,543855610],[5774,3,2040528362],[5775,4,-750229160],
+  [5776,5,1710231874],[5777,4,590688676],[5778,3,288742460],[5779,1,-1973396456]
+];
+const drives=[[192,66022353],[409,321280832],[408,-977464016],[581,90209482],
+  [582,90520177],[583,92029445],[584,88529331]];
+const hash=p=>p?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
+const spine=[
+// The two residential wings at the SE corner are linked on both ends.
+  [345.6,32],[345.8,42],[355.7,42],[355.7,39.8],[381,39.8],[381,47.3],[355.7,47.3],
+  [355.7,42.2],[345.8,42.2],[345.8,56.6],[353,56.6],[353,59.1],[382,59.1],[382,56.8],
+  [391,56.8],[391,29.4],[382,29.4],[382,27.1],[367,27.1],[367,29.6],[352.7,29.6],[352.7,32]
+];
+// Single-ring representation. Paired vertices 20 cm apart join each
+// enclosed court to the outer edge, as on the original SW dormitory.
+const lower=[
+  [279.2,-125.1],[279.3,-105.5],[301,-105.5],[301,-109.4],[316,-109.4],
+  [316,-95.8],[301,-95.8],[301,-105.3],[279.3,-105.3],
+  [279.4,-87],[294.8,-87],[294.8,-95.4],[315.6,-95.4],[315.6,-71.4],
+  [312.5,-73],[309.4,-74],[305,-74.5],[300.8,-74],[297.8,-73],[294.8,-71.4],
+  [294.8,-86.8],[279.4,-86.8],[279.8,-16.4],[314.3,-16.6],[314.3,-23.2],
+  [327.6,-23.2],[327.6,-16.6],[364.4,-16.8],[364.4,-8.8],[393.6,-9],
+  [393.5,-26.4],[386.1,-26.3],[385.9,-79],[338,-78.7],[337.7,-125.5]
+];
+const dm=p=>p.flat().map(q=>Math.round(q*10));
+export function academyModel(d){
+  if(d.academy!==undefined||!d.buildings||!d.roads||!outlines.every(([i,f,h])=>{
+    const b=d.buildings[i];
+    return b?.[0]===7&&b[1]===f&&hash(b[4])===h;
+  })||!drives.every(([i,h])=>hash(d.roads[i]?.[5])===h)||
+    !d.pools?.some(p=>p.join(',')==='346,-262,370.5,-210'))return d;
+  const old=new Map(outlines.map(([i])=>[i,d.buildings[i]]));
+  const buildings=d.buildings.slice();
+  buildings[765]=buildings[765].with(4,dm(spine));
+  const south=buildings[766][4].slice();
+  // Narrow end courts between the roof banks, wider garden in the middle.
+  const ends=new Map([[-5,0],[120,100],[355,365],[480,465]]);
+  for(let i=0;i<south.length;i+=2)if(south[i]===2720||south[i]===2930){
+    south[i]=south[i]===2720?2771:2871;
+    south[i+1]=ends.get(south[i+1])??south[i+1];
+  }
+  south.splice(18,0,...dm([[260,23],[264,23],[264,18.4],[301,18.4],
+    [301,28.7],[264,28.7],[264,23.2],[260,23.2]]));
+  buildings[766]=buildings[766].with(4,south);
+  buildings[767]=buildings[767].with(4,dm(lower));
+  buildings[5773]=buildings[5773].with(1,5);
+  buildings[5775]=buildings[5775].with(1,6).with(5,2);
+  const pools=d.pools.map(p=>p[0]===346&&p[1]===-262?[345.8,-261,370.8,-211]:p);
+  return {...d,buildings,pools,academy:{old,pools:d.pools}};
+}
+
+export function academyWall(id,a,b){
+  const [x,z]=a,[X,Z]=b;
+  switch(id){
+    case 5773:return Math.min(z,Z)<-351;
+    case 5774:return z===-327&&Z===-327;
+    case 5775:return x===X&&(x===338.5||x===396.5)||z===Z&&(z===-279.5||z===-336);
+    case 5776:return Math.min(z,Z)>=-196||Math.abs(Z-z)>5.9&&
+      (Math.max(x,X)<280||Math.min(x,X)>333);
+    case 5777:return Math.max(x,X)<=342;
+    case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
+      Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
+    default:return false;
+  }
+}
+
+export const academyRect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
+export const poolWalls=[[342.2,-265.7,0,3.41,18],[342.2,-204.32,3.52,0,10]];
+export const poolTrees=poolWalls.flatMap(([x,z,dx,dz,n])=>
+  Array.from({length:n},(_,i)=>({x:x+(i+.5)*dx-(dz?1.36:0),
+    z:z+(i+.5)*dz+(dx?1.21:0),s:.63+.05*(i%3),k:0})));
+export const academyMap={
+  decks:[academyRect(341.5,-268.5,389,-200.5),academyRect(281,-326,331,-309),
+    academyRect(294.8,-95.4,315.6,-71.4),academyRect(353.3,-321.7,378.7,-293.3),
+    academyRect(296.9,-253.7,317.3,-227.3)],
+  pools:[],trees:poolTrees,beds:[],courts:[]
+};
+
+export function academyBlocked({x,z,k}){
+  if(k>2||x<253||x>400||z< -400||z>64)return false;
+  return (x>345&&x<379&&z> -199.3&&z< -183.9)||
+    (x>340.9&&x<390&&z> -269&&z< -200)||
+    (x>263&&x<336&&z< -350)||(x>271&&x<335&&z>=-350&&z< -307)||
+    (x>=278&&x<394&&z>=-126&&z< -9&&x<338)||
+    (x>258&&x<307&&z> -12&&z<60)||(x>344&&x<392&&z>26&&z<60);
+}
+
+export function academyLift(x,z,g,base){
+  if(Math.abs(x-304.3)>6.32||z< -327||z> -322.44||base==null)return 0;
+  const step=Math.max(0,Math.min(8,(z+326.48)/.472));
+  return Math.max(0,base+1.13-step*.14-g(x,z));
+}

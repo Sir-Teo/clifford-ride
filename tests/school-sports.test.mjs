@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {schoolDeckHeight} from '../school-garage.js';
+import {makeSchoolSports} from '../school-sports.js';
+
+W.setData(data);W.prepRoads();
+const deck=schoolDeckHeight(W.ground);
+const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],beams=[],patches=[];
+const env={ground:W.ground,lin:W.lin,mats,night,walls,
+  box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
+  buf:m=>({quad:(...a)=>nets.push([m,...a])}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
+  patch(x,z,X,Z,res,draw,lift){
+    const ovals=[],marks=[],yy=[];
+    const context=new Proxy({roundRect:(...a)=>ovals.push(a),strokeRect:(...a)=>marks.push(a)},
+      {get:(o,k)=>o[k]??(()=>{})});
+    draw(context,X-x,Z-z);
+    patches.push({x,z,X,Z,ovals,marks,yy,lift});
+    return {geometry:{attributes:{position:{count:4,setY:(i,y)=>yy[i]=y}},computeBoundingSphere(){}}};
+  },speck(){}};
+const old=makeSchoolSports(env,W.D);
+
+test('only matched school sports tuples are replaced, stale plans are inert',()=>{
+  assert.deepEqual([...old],[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]]);
+  assert.equal(W.D.sport.filter(t=>old.has(t)).length,3);
+  const areas=data.areas.slice();
+  areas[75]=structuredClone(areas[75]);areas[75][1][1]++;
+  for(const stale of [{},{...data,areas},{...data,sport:data.sport.slice(0,0)}])
+    assert.equal(makeSchoolSports({},stale).size,0);
+});
+
+test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
+  const [pitch,east,south]=patches;
+  for(const s of [pitch,east])assert.deepEqual(s.yy,Array(4).fill(deck));
+  assert.equal(south.yy.length,0);
+  const lines=[...new Set(pitch.ovals.map(o=>o[4]))];
+  assert.equal(lines.length,9);
+  const lap=2*(pitch.Z-pitch.z-(pitch.X-pitch.x))+2*Math.PI*(lines[8]+.3);
+  assert.ok(Math.abs(lap-400)<1e-6);
+  assert.ok(pitch.marks.some(([, ,w,d])=>w===64&&d===105));
+  const posts=poles.filter(([m])=>m==='white');
+  assert.equal(posts.filter(([, , , , ,h])=>h===2.44).length,4);
+  assert.equal(posts.filter(([, , , , ,h])=>h===2).length,8);
+  for(const [,x,y,z] of posts){
+    assert.equal(y,deck);
+    assert.ok(nets.some(([,p])=>p[0]===x&&p[1]===y&&p[2]===z));
+  }
+});
+
+test('one east-facing 9 by 5 display and six mast arrays share a night material',()=>{
+  const panels=boxes.filter(([, , , , ,h,d])=>h===5&&d===9);
+  assert.equal(panels.length,1);assert.ok(panels[0][1]>252.91);
+  const masts=poles.filter(([, , , , ,h])=>h>17);
+  assert.equal(masts.length,6);
+  for(const [,x,y,z] of masts){
+    assert.ok(Math.abs(y-deck)<.05);
+    const lamps=boxes.filter(([m,X,Y,Z])=>m==='schoolFlood'&&Math.abs(X-x)<1&&Math.abs(Z-z)<2&&Y>y+15);
+    assert.equal(lamps.length,10);
+    assert.equal(new Set(lamps.map(b=>b[2])).size,2);
+    assert.ok(lamps.every(([,X])=>Math.abs(X-305.5)<Math.abs(x-305.5)));
+  }
+  assert.equal(night.length,1);assert.equal(night[0][0],mats.schoolFlood);
+});
+
+test('every basketball board is on its mapped court and all anchors clear nearby fittings and roads',()=>{
+  const boards=boxes.filter(([m])=>m==='glass');
+  assert.equal(boards.length,25);
+  for(const [,p,kind] of data.areas.slice(67,84)){
+    const xs=p.filter((_,i)=>!(i%2)),zs=p.filter((_,i)=>i%2);
+    const inside=boards.filter(([,x,,z])=>10*x>Math.min(...xs)&&10*x<Math.max(...xs)&&10*z>Math.min(...zs)&&10*z<Math.max(...zs));
+    assert.equal(inside.length,kind!=='basketball'?0:Math.max(...zs)-Math.min(...zs)<150?1:2);
+    for(const [,x,y,z] of inside)assert.ok(Math.abs(y-2.9-(z< -400?deck:W.ground(x,z)+patches[2].lift))<1e-6);
+  }
+  const bases=boxes.filter(([, , , ,w,h,d])=>w===.51&&h===.16&&d===.56);
+  assert.equal(bases.length,boards.length);
+  for(const a of bases)for(const b of bases)if(a!==b)
+    assert.ok(Math.abs(a[1]-b[1])>.51||Math.abs(a[3]-b[3])>.56);
+  for(const [,x,y,z,w,h,d] of boxes){
+    assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&Math.min(w,h,d)>0);
+    for(const u of [x-w/2,x+w/2])for(const v of [z-d/2,z+d/2])assert.ok(W.roadGap(u,v)>1);
+  }
+  for(const [,a,b] of beams)assert.ok(a.distanceTo(b)>.01);
+  for(const [m,...q] of nets){
+    assert.equal(m,'schoolCord');assert.ok(q.flat(2).every(Number.isFinite));
+    assert.ok(Math.abs(Math.hypot(...q[4])-1)<1e-6);
+  }
+  assert.ok(walls.flat().every(Number.isFinite));
+});

@@ -1,0 +1,28 @@
+# Clifford School · 祈福英语实验学校
+
+[Ride the last 270 metres to the main lawn](https://teozeng.dev/clifford-ride/#academy). Start on 学院路 beside the sports hall, pass the classroom windows on your left and turn into the north side of the drop-off loop. The bike stops facing the Administration building across the lawn. The route takes about 2 minutes 24 seconds. [Compare the campus plans](https://teozeng.dev/clifford-ride/layout.html#academy) with the surrounding villa rows held in place.
+
+| View | What to look for |
+| --- | --- |
+| [Track](https://teozeng.dev/clifford-ride/#track) | Six goals sit on striped turf. The white sports hall behind them has teal panels between tall piers. |
+| [Pool](https://teozeng.dev/clifford-ride/#swim) | Ten marked lanes face the north wing. The stand rises to the east with stair aisles at both ends. |
+| [Main lawn](https://teozeng.dev/clifford-ride/#courtyard) | Three entrances face the lawn. The curved drop-off drive passes between the west gate and the gardens. |
+| [Lower Elementary](https://teozeng.dev/clifford-ride/#schoolyard) | A bowed classroom wall forms the south side of a court with open galleries. Look north for a smaller light well. |
+
+## What the sources establish
+
+- The [campus description](https://cliffordschool.org/about-us/our-campus/) specifies a 50 m pool with spectator seating, an eight-lane 400 m track and a six-storey International building. [Sports grounds](school-sports.md) explains the measured oval and the discrepancy between the published basketball count and the marked areas. [The garage](school-garage.md) covers the frontage opposite 绿怡花园 and the Baidu street panoramas.
+- The [school gallery](https://www.cliffordelementarybilingual.com/facilities/) shows the sports hall from the [track](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ie6519e334dc7c7f2/version/1789630139/image.jpg) and the [recreation entrance](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i7434e4ec6b7af7a6/version/1789630139/image.jpg). Repeated white piers, small stair windows, teal panels, corner caps and a wide flight of steps distinguish those walls from neighbouring classrooms. The more recent views across the field guide the roofline and the placement of the lights.
+- In the [south-facing view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ic3e5f3991e434a2e/version/1789630139/image.jpg), an open stand with turquoise rails occupies the strip previously drawn as a shed. Beyond it, two rows of windows and a gold awning sit under a low roof. The [reverse view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/id483b4e696d9815f/version/1789630139/image.jpg) places the same seating on the right. See [the International wing](international-wing.md) for the provisional identification of the building north of the water and [the plaza](academy-plaza.md) for the elementary and administration entrances.
+- [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) at zoom 19 and [Wayback](https://livingatlas.arcgis.com/wayback/) layers 239 and 13192 help separate courts from flat roofs in the south. The southwest block has two small end courts and a longer central opening. The southeast wings step around a narrow open space. Dark parallel bands on the western roof are interpreted as solar collectors. Their purpose and number are uncertain.
+
+## Model limits
+
+The sources span several years. Heights, unseen elevations, pool width, lane and seating counts, the south roof equipment, trees and the theatre extension are estimates. The ride uses the two existing road centrelines and an assumed stopping point. It does not establish public access to the campus. All geometry and markings are generated locally. No source photography or map tiles are included.
+
+The [site overlay](../academy-site.js) checks ten building outlines, seven roads and the original pool before changing any of them. The planner, collisions and comparison use the same replacement rings. Narrow seams connect interior courtyards to the outer boundaries for roof triangulation. The [sports surfaces](../school-sports.js) check the court records separately. The comparison keeps the older campus layout available with `--without-academy`.
+
+```sh
+node --test tests/academy*.test.mjs tests/{campus-layout,dorm-roofs,international-wing,lower-court,school-garage,school-sports}.test.mjs
+CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#academy'
+```

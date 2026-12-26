@@ -76,7 +76,7 @@ const path=require('node:path');
         if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
           throw new Error(tag+' profiles or entries missing');
       }
-      for(const [name,n] of Object.entries({lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
+      for(const [name,n] of Object.entries({academy:10,lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
         if(W.tops.filter(t=>t[name]).length!==n)throw new Error(name+' count mismatch');
       }
       const mingdu=W.tops.filter(t=>t.mingdu);
@@ -210,6 +210,20 @@ const path=require('node:path');
         ['hilltopYards',[-1033,61,42],[-982,28,72],false],
         ['hill454',[-192.2,W.ground(-192.2,-549.5)+1.71,-549.5],[-189,W.ground(-189,-541.85)+2.17,-541.85],false],
         ['hill49',[-114,W.ground(-114,-511)+1.71,-511],[-107.4,W.ground(-107.4,-511)+2.13,-511],false],
+        ['learnTrack',[236,101,-582],[310,37,-447],false],
+        ['learnHall',[293,36,-452],[300,40,-397],false],
+        ['learnEnd',[245,34,-374],[265,39,-374],false],
+        ['learnRec',[303,34,-298],[304,36,-327],false],
+        ['learnWing',[295,40,-303],[338.5,43,-307.75],false],
+        ['learnPool',[346,39,-219],[367,43,-279.5],false],
+        ['learnTheatre',[356,39,-224],[362,38,-194],false],
+        ['learnStand',[346,37,-235],[380,36,-235],false],
+        ['learnGate',[278,35,-153],[333,37,-153],false],
+        ['learnAdmin',[299,35,-152.45],[337,38,-152.45],false],
+        ['learnNorth',[307.65,35,-145],[307.65,40,-193],false],
+        ['learnLower',[307.65,35,-160],[307.65,40,-125],false],
+        ['learnYard',[300,40,-89],[315,41,-78],false],
+        ['learnDorm',[312,106,86],[322,37,26],false],
         ['clinic1',[-377.4,16.1,-769],[-377,23,-746],false],
         ['clinicWest',[-377,30,-824],[-377,43,-731],false],
         ['clinicWing',[-277,17,-752],[-326,41,-730],false],

@@ -33,6 +33,7 @@ import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeHeight,edgeMesh} from './terrain-edge.js';
 import {hillsideBase} from './hillside-base.js';
+import {academyModel,academyWall} from './academy-site.js';
 import {hospitalSite} from './hospital-courts.js';
 import {vehicleYardModel} from './vehicle-yard.js';
 import {lakeStreetModel} from './lake-street.js';
@@ -70,7 +71,7 @@ import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
-export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(huoliModel(campusLayout(campusModel(d)))))))));
+export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(huoliModel(academyModel(campusLayout(campusModel(d))))))))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
@@ -732,13 +733,20 @@ export function makeBuildings(){
     else if(part)bases.set(bi,hi);
     const stacks=st===2&&stacksFor(bi,p,hi),deck=stacks?.podiumHeight??null;
     const F=stacks?stacks.floors:levels;
+    const academy=D.academy?.old?.has(bi)?bi:undefined;
+    // The seating tiers and side walls take the place of the rectangular
+    // poolside shed. Keep the original ring on the planner.
+    if(academy===5779){
+      tops.push({p,st,lo:hi,top:hi+6.38,name,floors:1,academy});
+      return;
+    }
     const streetBase=hi;
     if(deck!==null){hi=stacks.base;lo=hi-.32}
     const lobby=stacks&&entryFor(bi,p,hi,deck===null?null:hi-shoppingCentre.threshold);
     const regular=solarium?F-2:F;
     const fh=height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
-    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    tops.push({p,top:top+par,lo:streetBase,st,name,shop,academy,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
@@ -748,6 +756,10 @@ export function makeBuildings(){
       const entry=lobby?.edge===i,retail=shop&&!entry;
       const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+      if(academy&&academyWall(academy,a,b)){
+        W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#efece2'));
+        continue;
+      }
       if((diewu||qingyi||cuiyi)&&hi-lo>1.85)hillsideBase({buf,lin,ground},{a,b,hi,elevation,stone});
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(L<2){W(Q,hi,top+par,0,L/3,0,(top-hi)/3,tint);continue}

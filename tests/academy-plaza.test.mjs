@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {academyWall} from '../academy-site.js';
+import {makeAcademyPlaza,academyPlazaBlocked} from '../academy-plaza.js';
+
+W.setData(data);
+W.prepRoads();
+const tops=[767,5776,5777].map(academy=>{
+  const [,floors,,,ring]=W.D.buildings[academy],p=W.pts(ring);
+  const lo=Math.max(...p.map(v=>W.ground(...v)))+.25;
+  return {academy,p,floors,lo,top:lo+3.6*floors+1};
+});
+const cells={},parts=[],signs=[],solids=[],patches=[];
+const finite=(...v)=>assert.ok(v.every(Number.isFinite),v.join(','));
+const env={...W,tops,buf:m=>cells[m]??=new W.Buf(),
+  box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0){
+    finite(x,y,z,w,h,d,ry,rx,rz);assert.ok(w>0&&h>0&&d>0);
+    parts.push({m,x,y,z,w,h,d,ry});
+  },
+  cyl(m,x,y,z,r,h,c,n){
+    finite(x,y,z,r,h,n);assert.ok(r>0&&h>0);
+    parts.push({m,x,y,z,w:r*2,h,d:r*2,ry:0});
+  },
+  solid(x,z,w,d,ry=0){finite(x,z,w,d,ry);solids.push({x,z,w,d,ry});},
+  sign(s,x,y,z,ry,w,h,o){finite(x,y,z,w,h,ry);signs.push({s,x,y,z,ry});},
+  patch(x,z,X,Z,k,draw,h){
+    patches.push([x,z,X,Z,k,h]);
+    const ctx=new Proxy({},{get:()=> (...args)=>finite(...args.filter(a=>typeof a==='number'))});
+    draw(ctx,X-x,Z-z);
+  }
+};
+const trees=makeAcademyPlaza(env);
+
+test('three academy tags are required before changing the school approach',()=>{
+  for(const t of tops)assert.deepEqual(makeAcademyPlaza({tops:tops.filter(u=>u!==t)}),[]);
+  assert.equal(patches.length,1);
+  const [x,z,X,Z,k,h]=patches[0];
+  assert.ok(x===254&&X===342&&Math.max(X-x,Z-z)*k<=2048);
+  assert.ok(h>W.roadY(W.roads[408].c)&&h<W.roadY(W.roads[409].c));
+  assert.ok(parts.some(p=>p.m==='hedge'&&p.x===307.65&&p.z===-152.45&&p.w>6));
+  assert.equal(trees.length,6);
+});
+
+test('the two school signs and the administration sign face the circular lawn',()=>{
+  const english=signs.filter(t=>/[A-Z]/.test(t.s));
+  assert.deepEqual(english.map(t=>t.s),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
+  for(const [i,{x,y,z,ry}] of english.entries()){
+    const dx=307.65-x,dz=-152.45-z;
+    assert.ok((dx*Math.sin(ry)+dz*Math.cos(ry))/Math.hypot(dx,dz)>.995);
+    assert.ok(y-W.ground(x,z)>(i===2?8:4.8));
+    assert.ok(!tops.some(t=>W.inside(t.p,x,z)));
+  }
+});
+
+test('glazing follows the curved wall and the two square fronts',()=>{
+  const panes=cells.foyer;assert.ok(panes.nv>500);
+  const panels=new Set();
+  for(let i=0;i<panes.nv;i+=4){
+    let x=0,y=0,z=0;
+    for(let j=i;j<i+4;j++){
+      const [u,h,v]=panes.P.subarray(j*3,j*3+3);
+      finite(u,v,h);x+=u/4;z+=v/4;y+=h/4;
+    }
+    const nx=panes.N[i*4]/127,nz=panes.N[i*4+2]/127;
+    // The projecting two-storey administration portico has five lights
+    // well in front of the school shell, in its own framed masonry bays.
+    if(nx<-.99&&x>329&&x<333){
+      assert.ok(parts.some(p=>p.m==='plain'&&p.x>x&&p.x-x<.54&&
+        y>p.y&&y<p.y+p.h&&Math.abs(z-p.z)<p.w/2),[x,z]);
+      continue;
+    }
+    const t=tops.find(t=>W.inside(t.p,x-.63*nx,z-.63*nz));
+    assert.ok(t&&y<t.top&&y>W.ground(x,z),[x,z]);
+    assert.ok(!W.inside(t.p,x,z),[x,z]);
+    assert.ok(t.p.some((a,j)=>{
+      const b=t.p[(j+1)%t.p.length];
+      if(!academyWall(t.academy,a,b))return false;
+      const dx=b[0]-a[0],dz=b[1]-a[1],v=((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz);
+      return v>=0&&v<=1&&Math.hypot(x-a[0]-dx*v,z-a[1]-dz*v)<.62;
+    }),[x,z]);
+    panels.add(t.academy);
+  }
+  assert.deepEqual([...panels].sort(),[5776,5777,767]);
+});
+
+test('support collisions and tree trunks leave the dropoff and all pedestrian approaches clear',()=>{
+  assert.ok(solids.length>40);
+  for(const id of [408,409,581,582,583,584]){
+    const r=W.roads[id];
+    for(let n=0;n<=r.len;n+=.25){
+      const [x,z]=W.at(r,n);
+      for(const p of [...solids,...trees.map(t=>({...t,w:.6,d:.6,ry:0}))]){
+        const c=Math.cos(p.ry),s=Math.sin(p.ry),u=x-p.x,v=z-p.z;
+        const gap=Math.hypot(Math.max(0,Math.abs(c*u-s*v)-p.w/2),Math.max(0,Math.abs(s*u+c*v)-p.d/2));
+        assert.ok(gap>r.w/2+.23,[id,x,z,p.x,p.z,gap]);
+      }
+    }
+  }
+  for(const [a,b,k,s] of W.D.items){
+    const x=a/10,z=b/10;
+    if(k>2||x<270||x>345||z< -200||z> -121)continue;
+    const radius=k===2?.78*s/100:2.4*s/100;
+    if(solids.some(p=>Math.hypot(p.x-x,p.z-z)<radius+Math.max(p.w,p.d)/2))
+      assert.ok(academyPlazaBlocked({x,z,k,s:s/100}),[x,z]);
+  }
+});

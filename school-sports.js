@@ -1,0 +1,285 @@
+// Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
+import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
+import {schoolDeckHeight} from './school-garage.js';
+
+const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
+const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
+
+// Take ownership of the three legacy patches together, only on the matching
+// map. Keep the original area centres and dimensions, rectifying slight skew.
+function plan(data){
+  const old=legacy.map(t=>data?.sport?.find(a=>a.length===5&&t.every((v,i)=>a[i]===v)));
+  if(old.some(r=>!r))return;
+  const courts=[];
+  let hash=0;
+  for(let i=67;i<=83;i++){
+    const [k,p,kind]=data.areas?.[i]||[];
+    if(k!==2||p?.length!==8||kind!==(i===83?'tennis':i===73||i===74?'volleyball':'basketball'))return;
+    for(const n of p)hash=Math.imul(hash,31)+n|0;
+    const [x,z,X,Z]=[0,1,0,1].map((axis,j)=>{
+      const v=p.filter((_,index)=>index%2===axis);
+      return (j<2?Math.min(...v):Math.max(...v))/10;
+    });
+    courts.push({x:(x+X)/2,z:(z+Z)/2,w:X-x,d:Z-z,kind,east:i>=73,half:i>=70&&i<=72});
+  }
+  if(hash===1778527675)return {old,courts};
+}
+
+function line(g,x,z,X,Z){
+  g.beginPath();g.moveTo(x,z);g.lineTo(X,Z);g.stroke();
+}
+function arc(g,x,z,r,a=0,b=2*PI,fill){
+  g.beginPath();g.arc(x,z,r,a,b);
+  if(fill){g.fillStyle=fill;g.fill()}
+  g.stroke();
+}
+
+function pitch(g,w,d){
+  // Fit a 400 m inner measuring line (30 cm from the kerb) to the existing oval.
+  const lane=(w/2+.30-(400-2*(d-w))/(2*PI))/8;
+  function oval(i){
+    g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
+  }
+  oval(0);g.fillStyle='#ae5041';g.fill();
+  g.lineWidth=.084;g.strokeStyle='#f1dace';
+  for(let i=0;i<=8;i++){oval(i*lane);g.stroke()}
+  for(let i=0;i<8;i++){
+    // Staggered sprint starts and the common finish.
+    const r=w/2-(i+.5)*lane,a=(7-i)*lane*2*PI/r;
+    const tick=R=>[w/2+R*Math.cos(a),d-w/2+R*Math.sin(a)];
+    line(g,...tick(r-lane/2),...tick(r+lane/2));
+    const u=(i+.5)*lane;
+    g.fillStyle=white;g.textAlign='center';g.font='bold .78px sans-serif';
+    g.fillText(String(8-i),u,w/2+1.5);
+  }
+  line(g,0,w/2,8*lane,w/2);
+  g.save();oval(8*lane);g.clip();
+  g.fillStyle='#994637';g.fillRect(0,0,w,d);
+  g.translate(w/2,d/2);
+  for(let i=0;i<30;i++){
+    g.fillStyle=i%2?'#4f843c':'#699844';
+    g.fillRect(-36,-57.75+i*5.25,72,5.26);
+  }
+  g.lineWidth=.135;g.strokeStyle=white;
+  g.strokeRect(-32,-52.5,64,105);line(g,-32,0,32,0);arc(g,0,0,9.15);
+  arc(g,0,0,.15,0,PI*2,white);
+  for(const s of [-1,1]){
+    g.save();g.scale(1,s);g.translate(0,-52.5);
+    g.strokeRect(-20.16,0,40.32,16.5);g.strokeRect(-9.16,0,18.32,5.5);
+    const a=Math.asin(5.5/9.15);
+    arc(g,0,11,9.15,a,PI-a);arc(g,0,11,.14,0,2*PI,white);
+    arc(g,-32,0,1,0,PI/2);arc(g,32,0,1,PI/2,PI);
+    g.restore();
+  }
+  g.lineWidth=.08;g.strokeRect(-12,-70,24,10);line(g,0,-70,0,-60);
+  g.restore();
+}
+
+function courtPaint(g,{kind,x,z,w,d,half}){
+  g.save();g.translate(x,z);
+  const a=w/2,b=d/2;
+  g.lineWidth=.086;g.strokeStyle='#efeada';
+  g.fillStyle=kind==='volleyball'?'#3a876e':'#33775e';
+  g.fillRect(-a,-b,w,d);g.strokeRect(-a,-b,w,d);
+  if(kind==='tennis'){
+    line(g,0,-b,0,b);
+    for(const side of [-1,1]){
+      line(g,-a,side*4.12,a,side*4.12);
+      line(g,side*6.4,-4.12,side*6.4,4.12);
+    }
+    line(g,-6.4,0,6.4,0);
+  }else if(kind==='volleyball'){
+    for(const v of [-3,0,3])line(g,-a,v,a,v);
+  }else{
+    if(!half){
+      line(g,-a,0,a,0);arc(g,0,0,1.8,0,PI*2,'#b76b52');
+    }
+    for(const s of half?[1]:[1,-1]){
+      g.save();g.scale(1,s);g.translate(0,-b);
+      g.fillStyle='#b6684f';g.fillRect(-2.45,0,4.9,5.8);g.strokeRect(-2.45,0,4.9,5.8);
+      arc(g,0,5.8,1.8);arc(g,0,1.575,1.25,0,PI);
+      const a=Math.acos(6.6/6.75);
+      arc(g,0,1.575,6.75,a,PI-a);
+      for(const u of [-6.6,6.6])line(g,u,0,u,1.575+6.75*Math.sin(a));
+      g.restore();
+    }
+  }
+  g.restore();
+}
+
+function materials({mats,night,cv,tx}){
+  if(mats.schoolCord)return;
+  const [c,g]=cv(128,128);
+  g.fillStyle='white';
+  for(let i=0;i<128;i+=16){g.fillRect(i,0,2,128);g.fillRect(0,i,128,2)}
+  const map=tx(c);
+  map.wrapS=map.wrapT=RepeatWrapping;
+  mats.schoolCord=new MeshStandardMaterial({map,vertexColors:true,roughness:.9,alphaTest:.39,side:DoubleSide});
+  const lamp=mats.schoolFlood=new MeshStandardMaterial({color:0xe2e3d8,roughness:.4,emissive:0xfff7e8,emissiveIntensity:.04});
+  night.push([lamp,1.45]);
+}
+
+// One cut-out mesh tile for goals, court nets and basket nets. Back and sides
+// meet at shared points even where the crossbar projects past its rear brace.
+function net({buf,lin},a,b,c,d,color=white,pitch=.108){
+  const A=new Vector3(...a),U=new Vector3(...b).sub(A),V=new Vector3(...d).sub(A);
+  const w=U.length()/(8*pitch),h=V.length()/(8*pitch);
+  buf('schoolCord',a[0],a[2]).quad(a,b,c,d,U.cross(V).normalize().toArray(),
+    [[0,0],[w,0],[w,h],[0,h]],lin(color));
+}
+function rod({beam},a,b,size,color=white){
+  beam('metal',new Vector3(...a),new Vector3(...b),size,size,color);
+}
+
+function goal(env,x,y,z,dx,dz,main){
+  const half=main?3.66:2.4,h=main?2.44:2,d=main?2.18:1.56,r=main?.058:.045;
+  const p=(u,v,H)=>[x+dx*v-dz*u,y+H,z+dz*v+dx*u];
+  for(const side of [-half,half]){
+    const a=p(side,0,0),b=p(side,d,0),c=p(side,d*.52,h),e=p(side,0,h);
+    env.cyl('white',...a,r,h,white,10);
+    rod(env,a,b,.055);rod(env,b,c,.041);rod(env,c,e,.044);
+    net(env,a,b,c,e);
+  }
+  for(const [v,H,w] of [[0,h,r*2],[d*.52,h,.042],[d,.022,.048]])
+    rod(env,p(-half,v,H),p(half,v,H),w);
+  net(env,p(-half,d,0),p(half,d,0),p(half,d*.52,h),p(-half,d*.52,h));
+  net(env,p(-half,0,h),p(half,0,h),p(half,d*.52,h),p(-half,d*.52,h));
+}
+
+function basket(env,x,y,z,s,raised){
+  const {box,walls}=env;
+  // Posts fit between adjacent baselines (smallest gap is 1.7 m).
+  const post=z-s*.49,board=z+s*1.2;
+  box('metal',x,y-.01,post,.23,3.06,.26,green);
+  box('metal',x,y,post,.51,.16,.56,'#245049');
+  rod(env,[x,y+2.35,post],[x,y+3.25,board],.125,green);
+  rod(env,[x,y+3.02,post],[x,y+3.44,board],.094,green);
+  box('glass',x,y+2.90,board,1.8,1.05,.055,'#adcec4');
+  for(const [w,h,H] of [[1.8,1.05,2.90],[.59,.45,3.05]]){
+    for(const t of [-1,1]){
+      box('white',x+t*(w-.042)/2,y+H,board+s*.032,.042,h,.036,white);
+      box('white',x,y+H+(t>0?h-.042:0),board+s*.032,w-.084,.042,.036,white);
+    }
+  }
+  const point=(i,r,H)=>[x+Math.sin(i*PI/6)*r,y+H,z+s*1.575+Math.cos(i*PI/6)*r];
+  box('metal',x,y+3.01,board+s*.10,.13,.05,.2,'#d25631');
+  for(let i=0;i<12;i++){
+    const a=point(i,.225,3.05),b=point(i+1,.225,3.05);
+    rod(env,a,b,.024,'#ce512b');
+    net(env,a,b,point(i+1,.123,2.67),point(i,.123,2.67),white,.047);
+  }
+  if(!raised)walls.push([x-.18,post,x+.18,post]);
+}
+
+function courtKit(env,q,y){
+  const {x,z,w,d,east,kind,half}=q;
+  if(kind==='basketball'){
+    for(const s of half?[1]:[1,-1])basket(env,x,y,z-s*d/2,s,east);
+    return;
+  }
+  const tennis=kind==='tennis',l=tennis?d/2+.5:w/2+.6,h=tennis?1.07:2.43;
+  const p=(u,v)=>[x+(tennis?0:u),y+v,z+(tennis?u:0)];
+  for(const u of [-l,l])env.cyl('metal',...p(u,0),.046,h+.095,green,8);
+  for(const u of [-l,l]){
+    const mid=tennis?.915:h-.03;
+    rod(env,p(u,h),p(0,mid),.047);
+    net(env,p(u,h),p(0,mid),p(0,tennis?.04:mid-1),p(u,tennis?.04:h-1),'#314541',tennis?.06:.1);
+  }
+}
+
+function flood({box,cyl},x,y,z,face){
+  cyl('metal',x,y-.04,z,.20,18.35,steel,10,.095);
+  cyl('metal',x,y,z,.29,.41,steel,10);
+  cyl('metal',x,y+18.31,z,.041,1.12,steel,7,.012);
+  box('metal',x-face*.23,y+16.59,z,.85,.09,3.68,steel);
+  for(const dy of [16.96,17.65]){
+    box('metal',x,y+dy,z,.18,.145,3.47,steel);
+    box('metal',x-face*.62,y+dy,z,.044,.045,3.6,steel);
+    for(let i=-2;i<=2;i++){
+      box('metal',x+face*.22,y+dy-.19,z+i*.7,.29,.56,.57,steel);
+      box('schoolFlood',x+face*.38,y+dy-.15,z+i*.7,.04,.46,.47,white);
+      box('metal',x+face*.34,y+dy+.37,z+i*.7,.31,.036,.57,steel);
+    }
+  }
+  for(const d of [-1.78,0,1.78])box('metal',x-face*.62,y+16.65,z+d,.044,1.05,.044,steel);
+}
+
+function westStand({box},y){
+  // Keep a gap around the mid-line fittings and separate short flights of steps.
+  for(const [a,b] of [[-549,-525],[-523,-502],[-484,-463],[-461,-433]]){
+    for(let i=0;i<5;i++){
+      const x=256.85-i*.75;
+      box('plain',x,y-.05,(a+b)/2,.75,.44+i*.37,b-a,i%2?'#d9d5cb':'#c9c4b8');
+      box('white',x+.34,y+.39+i*.37,(a+b)/2,.08,.03,b-a,white);
+    }
+  }
+  for(const z of [-524,-462])for(let j=0;j<10;j++)
+    box('plain',257.0325-j*.375,y-.05,z,.375,.255+j*.185,1.98,'#c7c5c0');
+  for(const z of [-494.6,-488.4])box('metal',252.8,y-.05,z,.33,5.2,.41,steel);
+  box('metal',252.91,y+4.76,-491.5,.6,5.42,9.42,steel);
+  box('white',253.24,y+4.97,-491.5,.072,5,9,'#101417');
+  for(let j=0;j<7;j++)box('metal',252.56,y+4.83,-496+j*1.5,.12,5.28,.085,'#394147');
+}
+
+function eastDeck(env,y){
+  const {box,walls,cyl}=env;
+  box('plain',376.15,y-4.45,-493.25,40.5,4.15,173.5,'#a9a9a2');
+  box('white',376.15,y-.3,-493.25,40.5,.265,173.5,'#d6d5cb');
+  walls.push([355.9,-580,396.4,-580],[396.4,-580,396.4,-406.5],[396.4,-406.5,355.9,-406.5]);
+  // The existing perimeter rail at x=355.57 remains as the track divider.
+  for(const [x,z,w,d] of [[376.15,-579.8,40,0],[396.18,-493.25,0,173.1],[376.15,-406.7,40,0]]){
+    const n=Math.ceil((w+d)/3);
+    box('plain',x,y-.04,z,w||.16,.24,d||.16,'#dad7ca');
+    box('metal',x,y+1.15,z,w||.065,.06,d||.065,steel);
+    for(let i=0;i<=n;i++)box('metal',x+w*(i/n-.5),y+.18,z+d*(i/n-.5),.06,.98,.06,steel);
+    const p=(s,h)=>[x+w*s,y+h,z+d*s];
+    net(env,p(-.5,.18),p(.5,.18),p(.5,1.15),p(-.5,1.15),steel,.097);
+  }
+  for(const z of [-552,-522,-492,-462,-432]){
+    box('plain',357.25,y,z+9,1.17,.35,15,'#c4bfaa');
+    box('plain',357.25,y+.35,z+9,1.1,.59,14.8,'#45632e');
+    for(const x of [359,395.5]){
+      const s=x<380?1:-1;
+      cyl('metal',x,y,z,.094,7.35,steel,8,.068);
+      box('metal',x+s*.22,y+7.19,z,.55,.165,.71,steel);
+      box('schoolFlood',x+s*.3,y+7.16,z,.36,.035,.62,white);
+    }
+  }
+}
+
+export function makeSchoolSports(env,data){
+  const p=plan(data);
+  if(!p)return new Set();
+  const y=schoolDeckHeight(env.ground);
+  materials(env);
+  function surface(x,z,X,Z,raised,draw){
+    const surface=env.patch(x,z,X,Z,12,(g,w,d)=>{
+      draw(g,w,d);
+      g.save();g.globalCompositeOperation='source-atop';env.speck(g,w,d,Math.round(w*d*.95),.066);g.restore();
+    },.085,.91,!raised);
+    if(raised){
+      const geo=surface.geometry,pos=geo.attributes.position;
+      for(let i=0;i<pos.count;i++)pos.setY(i,y);
+      pos.needsUpdate=true;geo.computeBoundingSphere();
+    }
+  }
+  surface(...p.old[0].slice(1),true,pitch);
+  westStand(env,y);
+  for(const side of [-1,1]){
+    goal(env,305.5,y,-491.5+side*52.5,0,side,true);
+    for(const z of [-520,-463])goal(env,305.5+side*32,y,z,side,0,false);
+    for(const z of [-560,-499,-420])flood(env,side<0?256.5:354.5,y,z,-side);
+  }
+  eastDeck(env,y);
+  for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){
+    const courts=p.courts.filter(q=>q.east===east);
+    surface(x,z,X,Z,east,(g,w,d)=>{
+      g.fillStyle=east?'#478876':'#ae5d49';g.fillRect(0,0,w,d);
+      g.save();g.translate(-x,-z);
+      for(const q of courts)courtPaint(g,q);
+      g.restore();
+    });
+    for(const q of courts)courtKit(env,q,east?y:env.ground(q.x,q.z)+.085);
+  }
+  return new Set(p.old);
+}

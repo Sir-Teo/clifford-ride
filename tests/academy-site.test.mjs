@@ -1,0 +1,249 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {campusLayout} from '../campus-layout.js';
+import {academyModel,academyWall,academyMap,academyBlocked,academyLift,poolTrees,poolWalls} from '../academy-site.js';
+import {makeAcademyHall} from '../academy-hall.js';
+import {makeSchoolPool} from '../school-pool.js';
+import {ShapeUtils,Vector2} from '../lib/three.module.min.js';
+
+const before=campusLayout(data),ids=[765,766,767,5773,5774,5775,5776,5777,5778,5779];
+const snapshot=JSON.stringify(ids.map(i=>before.buildings[i]));
+const current=academyModel(before);
+W.setData(data);
+W.prepRoads();
+const ring=id=>W.pts(current.buildings[id][4]);
+const close=(a,b)=>Math.abs(a-b)<1e-6;
+
+test('academy replaces matching school geometry once and preserves the comparison baseline',()=>{
+  assert.equal(academyModel(data),data); // Needs the initial two-court campus overlay.
+  assert.equal(academyModel(current),current);
+  assert.deepEqual([...current.academy.old.keys()].sort((a,b)=>a-b),ids);
+  assert.equal(JSON.stringify(ids.map(i=>before.buildings[i])),snapshot);
+  assert.equal(current.academy.pools,before.pools);
+  assert.equal(current.buildings.length,before.buildings.length);
+  before.buildings.forEach((b,i)=>{
+    if(ids.includes(i)){
+      assert.equal(current.academy.old.get(i),b);
+      assert.deepEqual(current.buildings[i],W.D.buildings[i]);
+    }else assert.equal(current.buildings[i],b);
+  });
+  assert.equal(current.buildings[5773][1],5);
+  assert.equal(current.buildings[5775][1],6);
+  assert.equal(current.buildings[5775][5],2);
+  assert.ok(academyBlocked({x:355,z:-230,k:0}));
+  assert.ok(!academyBlocked({x:355,z:-230,k:4}));
+  assert.ok(!academyBlocked({x:240,z:-230,k:0}));
+});
+
+test('changed outlines, floors, access ways or swimming pool disable the whole replacement',()=>{
+  for(const [key,indices,pos] of [['buildings',ids,4],['roads',[192,409,408,581,582,583,584],5]]){
+    for(const i of indices){
+      const record=before[key][i],stale={...before,[key]:before[key].slice()};
+      const variants=[null,record.with(pos,record[pos].with(0,record[pos][0]+1))];
+      if(key==='buildings')variants.push(record.with(0,1),record.with(1,record[1]+1));
+      for(const change of variants){
+        stale[key][i]=change;
+        assert.ok(academyModel(stale)===stale,key+' '+i);
+      }
+    }
+  }
+  const stale={...before,pools:before.pools.filter(p=>p[0]!==346)};
+  assert.equal(academyModel(stale),stale);
+});
+
+const turn=([x,z],[u,v],[X,Z])=>(u-x)*(Z-z)-(v-z)*(X-x);
+function intersects(a,b,c,d){
+  for(const axis of [0,1]){
+    const x=a[axis],y=b[axis],u=c[axis],v=d[axis];
+    if(Math.max(x,y)<Math.min(u,v)||Math.max(u,v)<Math.min(x,y))return false;
+  }
+  return turn(a,b,c)*turn(a,b,d)<=0&&turn(c,d,a)*turn(c,d,b)<=0;
+}
+
+test('school outlines are simple polygons with triangulatable roofs and navigable perimeter clearance',()=>{
+  for(const id of ids){
+    const p=ring(id),n=p.length;
+    for(let i=0;i<n;i++){
+      const a=p[i],b=p[(i+1)%n];
+      assert.ok(Math.hypot(b[0]-a[0],b[1]-a[1])>.15);
+      assert.ok(W.roadGap(...a)>1);
+      for(let j=i+2;j<n;j++){
+        if(i===0&&j===n-1)continue;
+        assert.ok(!intersects(a,b,p[j],p[(j+1)%n]),id+' edges '+i+', '+j);
+      }
+    }
+    const contour=p.map(q=>new Vector2(...q));
+    const faces=ShapeUtils.triangulateShape(contour,[]);
+    const area=faces.reduce((sum,[a,b,c])=>sum+Math.abs(turn(p[a],p[b],p[c]))/2,0);
+    assert.ok(close(area,Math.abs(ShapeUtils.area(contour))),id+' roof area');
+  }
+});
+
+test('the new courts and the existing interior voids have open centres and narrow cuts',()=>{
+  // Each join is 20 cm across. Check that the two sides remain solid.
+  for(const [i,x,z,u,v,dx,dz] of [
+    [765,370,44,350,42.1,0,.17],
+    [766,282,6,267,5.6,0,.17],[766,282,23,262,23.1,0,.17],[766,282,42,267,41.5,0,.17],
+    [767,308,-101,290,-105.4,0,.17],[767,305,-86,287,-86.9,0,.17],
+    [5774,304,-345,304.5,-330,.17,0],[5775,366,-300,366,-285,.17,0],
+    [5776,307,-240,307.1,-208,.17,0]
+  ]){
+    const p=ring(i);
+    assert.ok(!W.inside(p,x,z),i+' at '+[x,z]);
+    assert.ok(!W.inside(p,u,v));
+    for(const sign of [-1,1])assert.ok(W.inside(p,u+sign*dx,v+sign*dz));
+  }
+});
+
+test('southwest dorm has two 10 m end courts and a wider central garden',()=>{
+  const p=ring(766);
+  for(const [z,L,R] of [[4,277.1,287.1],[21,264,301],[40,277.1,287.1]]){
+    for(const x of [L-.05,R+.05])assert.ok(W.inside(p,x,z));
+    for(const x of [L+.05,(L+R)/2,R-.05])assert.ok(!W.inside(p,x,z));
+  }
+  for(const z of [0,36.5])for(const x of [277.2,287]){
+    for(const offset of [-.05,10.05])assert.ok(W.inside(p,x,z+offset));
+    for(const offset of [.05,9.95])assert.ok(!W.inside(p,x,z+offset));
+  }
+});
+
+// Replicate the terrain sampling and 3.6 m school floor height used by world.js.
+function top(academy){
+  const p=ring(academy);
+  let lo=-Infinity;
+  p.forEach(([x,z],i)=>{
+    const [u,v]=p[(i+1)%p.length],n=Math.ceil(Math.hypot(u-x,v-z)/2);
+    for(let j=0;j<n;j++)lo=Math.max(lo,W.ground(x+(u-x)*j/n,z+(v-z)*j/n)+.25);
+  });
+  return {academy,p,lo,top:lo+current.buildings[academy][1]*3.6+1};
+}
+function fixture(){
+  const boxes=[],planes=[],signs=[],solids=[],patches=[],cylinders=[];
+  const cutouts=[];
+  const ctx={clearRect:(...a)=>cutouts.push(a),fillRect(...rect){assert.ok(rect.every(Number.isFinite))}};
+  const env={lin:W.lin,ground:W.ground,mats:{},waterMat:{normalMap:{}},
+    cv:(w,h)=>[{width:w,height:h},ctx],tx:c=>c,tops:ids.map(top),
+    box:(...args)=>boxes.push(args),cyl:(...args)=>cylinders.push(args),
+    solid:(...args)=>solids.push(args),sign:(...args)=>signs.push(args),
+    buf:m=>({quad:(...q)=>planes.push([m,...q])}),
+    patch(x,z,X,Z,px,draw,y){draw(ctx,X-x,Z-z);patches.push([x,z,X,Z,y])}};
+  return {env,boxes,planes,signs,solids,patches,cylinders,cutouts};
+}
+
+function geometryChecks({boxes,planes,solids,cylinders}){
+  for(const [,x,y,z,w,h,d,,...angles] of boxes){
+    assert.ok([x,y,z,w,h,d,...angles].every(Number.isFinite)&&Math.min(w,h,d)>0);
+    assert.ok(W.roadGap(x,z)>.5);
+  }
+  for(const [,x,y,z,r,h] of cylinders)assert.ok([x,y,z,r,h].every(Number.isFinite)&&Math.min(r,h)>0);
+  for(const [m,...q] of planes){
+    assert.ok(q.flat(2).every(Number.isFinite),m);
+    assert.ok(close(Math.hypot(...q[4]),1));
+  }
+  for(const a of solids)assert.ok(a.every(Number.isFinite)&&Math.min(a[2],a[3])>0);
+}
+
+test('vault closes on the hall and window bays sit on the selected facades',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  geometryChecks(f);
+  const roof=f.planes.filter(([m,a,b,c,d,n])=>m==='white'&&n[1]>.9&&Math.abs(c[0]-a[0])>40);
+  const hall=top(5773);
+  assert.ok(roof.length>=12);
+  for(let i=1;i<roof.length;i++){
+    assert.ok(roof[i][1].every((v,k)=>close(v,roof[i-1][2][k])));
+    assert.ok(roof[i][4].every((v,k)=>close(v,roof[i-1][3][k])));
+  }
+  assert.ok(close(roof[0][1][1],roof.at(-1)[2][1]));
+  assert.ok(roof[0][1][1]>=hall.top&&Math.max(...roof.map(q=>q[1][1]))>hall.top+2);
+  const windows=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
+  for(const [i,x,z,sx,sz] of [[5773,300,-397.4,0,-1],[5773,265,-374,-1,0],[5773,334.6,-374,1,0],
+    [5774,300,-327,0,1],[5776,277.2,-269,-1,0],[5776,335.4,-269,1,0]]){
+    const p=ring(i);
+    assert.ok(p.some((a,j)=>{
+      const b=p[(j+1)%p.length];
+      return Math.abs(turn(a,b,[x,z]))<1e-6&&(x-a[0])*(x-b[0])<=0&&(z-a[1])*(z-b[1])<=0&&academyWall(i,a,b);
+    }));
+    assert.ok(windows.some(([,a,b,c,d,n])=>close(n[0],sx)&&close(n[2],sz)&&
+      Math.hypot((a[0]+c[0])/2-x,(a[2]+c[2])/2-z)<5));
+  }
+  const [,x,y,z,angle,w]=f.signs.find(([text])=>String(text).includes('RECREATION'));
+  assert.equal(angle,0);
+  const backing=f.boxes.filter(([,X,Y,Z,W,H])=>Math.abs(x-X)<.5&&Y<y&&Y+H>y&&W>=w);
+  assert.ok(backing.length>0);
+  const gap=z-Math.max(...backing.map(b=>b[3]+b[6]/2));
+  assert.ok(gap>.001&&gap<.1,'lettering must clear the front of its fascia');
+});
+
+test('recreation centre ride height follows each tread and clears the approach',()=>{
+  const f=fixture(),base=top(5774).lo;
+  makeAcademyHall(f.env);
+  const treads=f.boxes.filter(([,x,y,z,w,h,d])=>
+    close(x,304.3)&&w>12&&z> -327&&y<base&&d<.6);
+  assert.equal(treads.length,9);
+  for(const [,x,y,z,w,h] of treads){
+    for(const u of [x-w/2+.1,x,x+w/2-.1]){
+      assert.ok(close(W.ground(u,z)+academyLift(u,z,W.ground,base),y+h));
+    }
+    assert.equal(academyLift(x,z,W.ground,null),0);
+    assert.equal(academyLift(x+w/2+.1,z,W.ground,base),0);
+  }
+  const last=treads.reduce((a,b)=>a[3]>b[3]?a:b);
+  const lastRise=last[2]+last[5]-W.ground(last[1],last[3]);
+  assert.ok(lastRise>0&&lastRise<.19);
+  assert.equal(academyLift(304.3,-320,W.ground,base),0);
+});
+
+test('the 50 metre water plane, start blocks and stepped stand share mapped footprints and collision coverage',()=>{
+  const f=fixture(),plants=makeSchoolPool(f.env);
+  geometryChecks(f);
+  assert.deepEqual(plants,poolTrees);
+  assert.deepEqual(academyMap.trees,poolTrees);
+  assert.equal(plants.length,poolWalls.reduce((n,w)=>n+w[4],0));
+  for(const [x,z,dx,dz,count] of poolWalls)for(let i=0;i<count;i++){
+    const X=x+(i+.5)*dx,Z=z+(i+.5)*dz;
+    assert.ok(plants.some(t=>t.k===0&&(dx?close(t.x,X)&&t.z>Z:close(t.z,Z)&&t.x<X)&&
+      Math.hypot(t.x-X,t.z-Z)<1.5));
+  }
+  assert.ok(plants.length>0&&plants.every(({x,z,s})=>Number.isFinite(x+z+s)&&W.roadGap(x,z)>1));
+  const pools=current.pools.filter(p=>p[0]>=340&&p[0]<380&&p[1]<-210&&p[1]>-270);
+  assert.deepEqual(pools,[[345.8,-261,370.8,-211]]);
+  const [[x,z,X,Z]]=pools;
+  const water=f.planes.filter(q=>q[0]==='lapWater');
+  assert.equal(water.length,1);
+  const [,a,b,c,d,n]=water[0],y=a[1];
+  assert.deepEqual([a,b,c,d],[[x,y,z],[x,y,Z],[X,y,Z],[X,y,z]]);
+  assert.deepEqual(n,[0,1,0]);
+  assert.equal(f.env.mats.lapWater.normalMap,f.env.waterMat.normalMap);
+  const [u,v,U,V,lift]=f.patches.find(([u,v,U,V])=>u<x&&v<z&&U>X&&V>Z);
+  const [[cx,cz,cw,cd]]=f.cutouts;
+  assert.ok(u+cx<x&&v+cz<z&&u+cx+cw>X&&v+cz+cd>Z);
+  assert.ok(cw<X-x+.5&&cd<Z-z+.5);
+  assert.ok(academyMap.decks.some(p=>W.inside(p,360,-235)&&W.inside(p,380,-236)));
+  for(const p of [a,b,c,d]){
+    const gap=y-W.ground(p[0],p[2])-lift;
+    assert.ok(gap>0&&gap<.1);
+  }
+  for(const end of [z,Z]){
+    const starts=f.boxes.filter(([m,x0,y0,z0,w])=>m==='white'&&Math.abs(z0-end)<1&&y0>y+.35&&w>.5);
+    assert.equal(starts.length,10);
+    for(let i=0;i<10;i++)assert.ok(starts.some(q=>close(q[1],x+1.25+2.5*i)));
+  }
+  const stand=ring(5779);
+  const frontRail=f.boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x>374.5&&x<375&&z>=-257&&z<=-216&&w<.1&&h>1);
+  assert.ok(frontRail.length>2);
+  for(const [,px,py,pz] of frontRail)assert.ok(py<=W.ground(px,pz)+lift+.005);
+  const steps=f.boxes.filter(([,x0,y0,z0,w,h,d])=>W.inside(stand,x0,z0)&&y0<y&&d>=40&&w<1&&h>.6);
+  assert.ok(steps.length>=15);
+  assert.ok(steps.at(-1)[5]>steps[0][5]+5);
+  for(let i=1;i<steps.length;i++){
+    assert.ok(steps[i][5]>steps[i-1][5]);
+    assert.ok(steps[i][1]-steps[i-1][1]<=steps[i][4]+.01);
+  }
+  for(const [px,pz] of [[x,z],[X,Z],...stand]){
+    assert.ok(px>=u&&px<=U&&pz>=v&&pz<=V);
+    assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(px-a)<=w/2&&Math.abs(pz-b)<=d/2));
+  }
+});

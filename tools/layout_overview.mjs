@@ -1,3 +1,5 @@
+import {academyMap,academyBlocked} from '../academy-site.js';
+import {academyPlazaBlocked} from '../academy-plaza.js';
 import {hospitalMap,hospitalBlocked} from '../hospital-courts.js';
 import {hospitalWestBlocked} from '../hospital-west.js';
 import {vehicleYardMap,vehicleYardBlocked} from '../vehicle-yard.js';
@@ -87,14 +89,17 @@ const beforeHuoli=beforeYuxian||process.argv.includes('--without-huoli');
 const beforeMingdu=beforeHuoli||process.argv.includes('--without-mingdu');
 const beforeYuxiu=beforeMingdu||process.argv.includes('--without-yuxiu');
 const beforeEstates=beforeYuxiu||process.argv.includes('--without-estates');
-// Skip both overlays at source. The south-D houses are appended before
-// the older district models, and their planting clearances remove items.
+const beforeHospital=beforeEstates||process.argv.includes('--without-hospital');
+const beforeAcademy=beforeHospital||process.argv.includes('--without-academy');
+// Skip the early overlays at source so later district snapshots retain
+// the original rings, swimming pool bounds and planting clearances.
 const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
+if(beforeAcademy)raw.academy=false;
 if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
-if(beforeEstates||process.argv.includes('--without-hospital')){
+if(beforeHospital){
   delete D.hospitalNorth;
   delete D.vehicleYard;
   delete D.lakeStreet;
@@ -170,6 +175,7 @@ for(const [X,Z,k,s] of D.items){
       (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
   if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
      (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
+  if(D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))continue;
   if(D.xiaofeng&&xiaofengBlocked(t))continue;
   if(D.west&&westBlocked(t))continue;
   if((D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t)))continue;
@@ -188,7 +194,12 @@ for(const [X,Z,k,s] of D.items){
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
-for(const campus of [D.lakeStreet&&lakeStreetMap,D.vehicleYard&&vehicleYardMap,D.hospitalNorth&&hospitalMap,
+// Six crowns at the ends of the four galleries in academy-plaza.js.
+if(D.academy)for(const sx of [-1,1])for(const sz of [-1,1]){
+  trees.push([307.65+sx*18,-152.45+sz*17.65,sx>0?.94:.72,0]);
+  if(sx>0)trees.push([335.35,-152.45+sz*18.39,1.05,0]);
+}
+for(const campus of [D.academy&&academyMap,D.lakeStreet&&lakeStreetMap,D.vehicleYard&&vehicleYardMap,D.hospitalNorth&&hospitalMap,
     D.xiaofeng&&xiaofengMap,D.lakeside&&lakesideMap,D.eastCourt&&eastCourtMap,D.crescent&&crescentMap,
     D.west&&westMap,D.estatesSchool&&estatesMap,D.cultureClub&&cultureClubMap,
     D.hilltop&&hilltopMap,D.yuxiu&&yuxiuMap,D.mingjia&&mingjiaMap])
@@ -202,6 +213,9 @@ const sport=D.sport.filter(s=>!removedSport.has(s.join(',')));
 // Source patches extend beyond the new track and court aprons. Keep D.areas
 // untouched so the Yuxian pitches and other indexed overlays stay stable.
 const replacedAreas=new Set([
+  // The existing Clifford School athletics deck and pool already have
+  // detailed records. Avoid drawing a second, offset track and water.
+  10,13,42,
   ...(D.estatesSchool?[9,84,85,86,87,88,89,90]:[]),
   ...(D.cultureClub?[38,39,40,65,66,148]:[])
 ]);
@@ -367,6 +381,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  academy:D.academy?academyMap:null,
   hospital:D.hospitalNorth?hospitalMap:null,vehicleYard:D.vehicleYard?vehicleYardMap:null,
   lakeStreet:D.lakeStreet?lakeStreetMap:null,
   xiaofeng:D.xiaofeng?xiaofengMap:null,

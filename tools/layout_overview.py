@@ -38,6 +38,9 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/academy-before.png --tiles 19 427185 227756 4 11 --indexed --without-academy
+python tools/layout_overview.py media/academy-after.png --tiles 19 427185 227756 4 11 --indexed
+python tools/layout_overview.py media/xueyuan-after.png --tiles 17 106795 56938 3 4 --scale 2 --indexed
 python tools/layout_overview.py media/estate-after.png --scale 2 --indexed
 
 The five numbers are zoom, west column, north row, width and height in tiles.
@@ -97,8 +100,22 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), '#5c9db1')
         for hole in holes:
             draw.polygon(path(hole), '#aec995')
+    academy = data.get('academy')
+    if academy:
+        for deck in academy['decks']:
+            draw.polygon(path(deck), '#d8c9ac')
+        for bed in academy['beds']:
+            draw.polygon(path(bed), '#7c9959')
+        for court in academy['courts']:
+            draw.polygon(path(court), '#678d73', 'ivory')
     for pool in data['pools']:
         draw.rectangle(rect(*pool), '#489cb9')
+        if academy and pool[:2] == [345.8, -261]:
+            a, b, c, d = pool
+            draw.rectangle(rect(*pool), '#4c9fb9', '#f8f3dc', max(1, round(.36*ppm)))
+            for i in range(1, 10):
+                x = a+(c-a)*i/10
+                draw.line(path([[x, b], [x, d]]), '#acd7d9', max(1, round(.1*ppm)))
 
     for polygon in data.get('privatePools', []):
         draw.polygon(path(polygon), '#489cb9')
@@ -320,6 +337,39 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.rectangle(rect(-571.16, z, -530.84, z+16.5), outline='ivory', width=line)
             for z in (-74.8, 28.5):
                 draw.rectangle(rect(-560.16, z, -541.84, z+5.5), outline='ivory', width=line)
+        elif (kind, a, b, c, d) == ('track', 259, -578, 352, -405):
+            # Both versions have the same raised oval, football pitch and west stand.
+            line = max(1, round(.14*ppm))
+            draw.rectangle(rect(251.2, -580, 355.9, -404), '#d2c6b4')
+            draw.rectangle(rect(253.5, -549, 257.2, -431), '#a49e90')
+            for i in range(9):
+                pad = .5+i*1.12 if i < 8 else 8.8
+                draw.rounded_rectangle(rect(a+pad, b+pad, c-pad, d-pad), (46.5-pad)*ppm,
+                                       '#ac5341' if i < 8 else '#8f4235', '#eebbab', line)
+            for i in range(16):
+                draw.rectangle(rect(271.5, -546+i*109/16, 339.5, -546+(i+1)*109/16),
+                               '#5d8c4e' if i % 2 else '#527c43')
+            draw.rectangle(rect(273.5, -544, 337.5, -439), outline='ivory', width=line)
+            draw.line(path([[273.5, -491.5], [337.5, -491.5]]), 'ivory', line)
+            draw.ellipse(rect(296.35, -500.65, 314.65, -482.35), outline='ivory', width=line)
+            for half, length in ((20, 16.5), (9, 5.5)):
+                for z in (-544, -439-length):
+                    draw.rectangle(rect(305.5-half, z, 305.5+half, z+length), outline='ivory', width=line)
+        elif kind == 'courts' and 256 <= a <= 358 and -580 <= b < -100:
+            # Basketball surfaces next to the school buildings, from courts() in landmarks.js.
+            nx, nz = round((c-a)/17), round((d-b)/(28 if d-b >= c-a else 17))
+            w, h = (c-a)/nx, (d-b)/nz
+            line = max(1, round(.13*ppm))
+            draw.rectangle(rect(a, b, c, d), '#b56a55')
+            for i in range(nx):
+                for j in range(nz):
+                    x, z = a+(i+.5)*w, b+(j+.5)*h
+                    u, v = w/2-1.3, h/2-1.3
+                    draw.rectangle(rect(x-u, z-v, x+u, z+v), '#458267', 'ivory', line)
+                    draw.line(path([[x-u, z], [x+u, z]]), 'ivory', line)
+                    draw.ellipse(rect(x-1.8, z-1.8, x+1.8, z+1.8), '#be7260', 'ivory', line)
+                    for start in (z-v, z+v-5.2):
+                        draw.rectangle(rect(x-2.45, start, x+2.45, start+5.2), '#be7260', 'ivory', line)
         elif kind == 'track':
             r = min(c-a, d-b)/2
             draw.rounded_rectangle(rect(a, b, c, d), r*ppm, '#ad6147')
@@ -387,6 +437,28 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         x, z = court['x'], court['z']
         w, d = court['w']/2, court['d']/2
         draw.rectangle(rect(x-w, z-d, x+w, z+d), '#858982' if court['dark'] else '#c1b295', '#e1d7c4')
+    # The school drop-off remains driveable on both maps. The old fountain
+    # gives way to the lawn at the exact centre of the pedestrian spokes.
+    draw.ellipse(rect(254, -178, 280.7, -130), '#999d98')
+    draw.ellipse(rect(264.3, -167, 271.7, -143), '#7b9956')
+    x, z = (307.65, -152.45) if academy else (307, -154)
+    draw.ellipse(rect(x-24, z-24, x+24, z+24), '#d7c8ac')
+    r = 20.43 if academy else 19
+    draw.ellipse(rect(x-r, z-r, x+r, z+r), '#71934f')
+    draw.rectangle(rect(278, z-3.2, 342, z+3.2), '#d7c8ac')
+    draw.rectangle(rect(x-3.2, -188, x+3.2, -125), '#d7c8ac')
+    draw.ellipse(rect(x-7.45, z-7.45, x+7.45, z+7.45), '#d7c8ac')
+    draw.ellipse(rect(x-3.18, z-3.18, x+3.18, z+3.18),
+                 '#698f4b' if academy else '#52a8c5', 'ivory')
+    if academy:
+        for canopy in [(299.65, -188, 315.65, -174.15), (299.65, -132.36, 315.65, -125.3),
+                       (330.14, -161.28, 342, -145.28)]:
+            draw.rectangle(rect(*canopy), '#e3e0d1', '#998f7e')
+        for sx in (-1, 1):
+            for sz, r, start in [(-1, 23.42, .4), (1, 20.96, .44)]:
+                angles = [start+(1.205-start)*i/6 for i in range(7)]
+                arc = [[x+sx*23.81*math.cos(a), z+sz*r*math.sin(a)] for a in angles]
+                draw.line(path(arc), '#e5e0cb', max(1, round(2.57*ppm)), joint='curve')
     for p in data.get('parking', []):
         draw.polygon(path(p), '#d7d1c2', '#fbf9e8')
     roads = [(kind, max(1, round(w*ppm)), path(p)) for kind, w, p in data['roads']]
@@ -422,6 +494,18 @@ def render(data, tiles, scale=1, zones=True, trees=True):
             continue
         fill = '#b27554' if style == 0 else '#475767' if levels >= 10 else '#86817c'
         draw.polygon(path(ring), fill, '#434843')
+    if academy:
+        # Pool-side wing and its curved awning, looking south to the theatre.
+        draw.polygon(path([[345.65, -194], [378.65, -194], [378.65, -190.58],
+                           [361, -185], [361, -184], [345.65, -184]]), '#c8c3b8', '#747069')
+        draw.rectangle(rect(348, -196, 355, -194), '#c5a769')
+        draw.rectangle(rect(375, -257, 386, -216), '#c1b5a5', '#84756c')
+        if ppm >= 2:
+            for j in range(1, 18):
+                x = 375+11*j/18
+                draw.line(path([[x, -257], [x, -216]]), '#938678')
+            for z in (-247.5, -225.5):
+                draw.rectangle(rect(375, z-.7, 386, z+.7), '#dbd5c4')
     # The four tennis courts occupy the elevated deck above the club.
     if club := data.get('waterClub'):
         for deck in club['decks']:
@@ -465,6 +549,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-academy', action='store_true', help='Use the earlier Clifford School courtyards and pool')
     parser.add_argument('--without-hospital', action='store_true', help='Use the previous hospital, yard and Hujing plans')
     parser.add_argument('--without-estates', action='store_true', help='Use the earlier Estates School and Cultural Club plans')
     parser.add_argument('--without-yuxiu', action='store_true', help='Use the earlier Yuxiu, Mingjia, club and Kangyi plans')
@@ -488,6 +573,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_academy:
+        command.append('--without-academy')
     if args.without_hospital:
         command.append('--without-hospital')
     if args.without_estates:

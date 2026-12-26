@@ -27,6 +27,7 @@ body:is(.haiqing,.equ) figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 body.yihu figure{max-width:max(540px,calc((100svh - 145px)*12/6))}
 body.huoli figure,body.hospital figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.mingdu figure,body.yuxian figure,body.estates figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
+body.academy figure{max-width:max(340px,calc((100svh - 145px)*4/11))}
 body.breeze figure{max-width:max(375px,calc((100svh - 145px)*5/7))}
 body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
@@ -42,6 +43,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .tianhu .map{aspect-ratio:1}
 .huoli .map,.hospital .map{aspect-ratio:6/5}
 .mingdu .map,.yuxian .map,.estates .map,.yuxiu .map{aspect-ratio:6/5}
+.academy .map{aspect-ratio:4/11}
 .breeze .map{aspect-ratio:5/7}
 .aqu .map{aspect-ratio:8/9}
 .bqu .map{aspect-ratio:5/8}
@@ -69,6 +71,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .estates .district,.estates .pin:not(.campus),body:not(.estates) .campus,
 .yuxiu .district,.yuxiu .pin:not(.primary),body:not(.yuxiu) .primary,
 .mingdu .district,.mingdu .pin:not(.landmark),body:not(.mingdu) .landmark,
+.academy .district,.academy .pin:not(.english),body:not(.academy) .english,
 .hospital .district,.hospital .pin:not(.clinic),body:not(.hospital) .clinic,
 .huoli .district,.huoli .pin:not(.dynamic),body:not(.huoli) .dynamic,
 .yuxian .district,.yuxian .pin:not(.schools),body:not(.yuxian) .schools,
@@ -85,7 +88,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .yihu .scale{width:11.84%}
 .aqu .scale{width:8.88%}
 .bqu .scale,.breeze .scale{width:14.21%}
-.cqu .scale{width:17.76%}
+.academy .scale,.cqu .scale{width:17.76%}
 .wide .scale{width:11.1%}
 .hujing .scale,:is(.haiqing,.equ) .scale{width:10.15%}
 .yueming .scale,.kornville .scale{width:7.89%}
@@ -144,6 +147,7 @@ a{color:inherit}
 <button id="yuxiu" aria-pressed="false" aria-label="Yuxiu Primary School · 毓秀小学">Yuxiu<span lang="zh-Hans">毓秀小学</span></button>
 <button id="hospital" aria-pressed="false" aria-label="Clifford Hospital · 祈福医院">Hospital<span lang="zh-Hans">祈福医院</span></button>
 <button id="estates" aria-pressed="false" aria-label="Clifford Estates School · 祈福新邨学校">School<span lang="zh-Hans">新邨学校</span></button>
+<button id="academy" aria-pressed="false" aria-label="Clifford School · 祈福英语实验学校">Clifford<span lang="zh-Hans">英语学校</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -203,6 +207,9 @@ a{color:inherit}
 <span class="pin primary" style="left:31.33%;top:34.39%">1</span>
 <span class="pin primary" style="left:53.83%;top:39.24%">2</span>
 <span class="pin primary" style="left:63.78%;top:48.10%">3</span>
+<span class="pin english" style="left:48.04%;top:20.13%">1</span>
+<span class="pin english" style="left:66.79%;top:53.31%">2</span>
+<span class="pin english" style="left:48.8%;top:64.15%">3</span>
 <span class="pin clinic" style="left:20.16%;top:26.76%">1</span>
 <span class="pin clinic" style="left:52.46%;top:28.03%">2</span>
 <span class="pin clinic" style="left:52.29%;top:42.29%">3</span>
@@ -225,7 +232,7 @@ a{color:inherit}
 <div class="district">
 <article><b>1</b><div><span lang="zh-Hans">活力花园二期</span><p>Two residential towers sit east of the lagoon, with a lower building to the north.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">绿怡花园</span><p>25 rows now follow the lanes, with six homes per row in the north and four wider homes per row in the south.</p></div></article>
-<article><b>3</b><div><span lang="zh-Hans">祈福英语实验学校</span><p>Two open courtyards now break up the school’s southwest wing.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">祈福英语实验学校</span><p>Three courtyards break up the school’s southwest wing.</p></div></article>
 </div>
 <div class="south">
 <article><b>1</b><div><span lang="zh-Hans">豪景西路 · 西排</span><p>46 narrow villas line the west side. The terraces and pool gardens face away from the street.</p></div></article>
@@ -329,6 +336,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">教学楼 · 内院</span><p>The courtyard opens onto a path. Follow it under the five-storey block towards the detached hall.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yuxiu">Ride to Yuxiu Primary School</a></p>
 </div>
+<div class="english">
+<article><b>1</b><div><span lang="zh-Hans">祈福英语实验学校 · 运动场</span><p><a href="./#track">Look down on the running track</a> above the garage. The sports hall stands at its southern end.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">游泳池 · 看台</span><p><a href="./#swim">Look across the 50 m pool</a> towards the classroom wing. Open stands line its eastern edge.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">中央广场 · 小学部</span><p>Three entrances face a circular lawn. <a href="./#courtyard">View the plaza from above</a> or explore the <a href="./#schoolyard">lower school courtyard</a> in the south wing.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#academy">Ride to the centre of Clifford School</a></p>
+</div>
 <div class="clinic">
 <article><b>1</b><div><span lang="zh-Hans">一号楼 · 北门</span><p>The older wing curves around the drive. Two shallow basins flank the central walk, leaving a clear approach to the canopy.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">二号楼 · 喷泉</span><p>The two lawns frame a stone fountain with four rounded lobes. Pass on either side to reach the crossing.</p></div></article>
@@ -360,6 +373,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  academy:['./media/academy-before.png','./media/academy-after.png'],
   hospital:['./media/hospital-before.png','./media/hospital-after.png'],
   estates:['./media/estates-before.png','./media/estates-after.png'],
   yuxiu:['./media/yuxiu-before.png','./media/yuxiu-after.png'],
@@ -398,7 +412,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',estates:'#estates'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',academy:'#academy',estates:'#estates'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -410,6 +424,7 @@ function mode(view){
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
   document.body.classList.toggle('mingdu',view==='mingdu');
+  document.body.classList.toggle('academy',view==='academy');
   document.body.classList.toggle('hospital',view==='hospital');
   document.body.classList.toggle('estates',view==='estates');
   document.body.classList.toggle('yuxiu',view==='yuxiu');

@@ -18,7 +18,7 @@ test('the southwest school wing encloses two courts and a continuous central win
   hospital.buildings.forEach((b,i)=>{
     if(b[0]!==0 && i!==766)assert.equal(overlay.buildings[i],b);
   });
-  const p=W.pts(buildings[766][4]);
+  const p=W.pts(overlay.buildings[766][4]);
   for(const z of [5,42]){
     assert(!W.inside(p,282,z));
     assert(W.inside(p,265,z));
