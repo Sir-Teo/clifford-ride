@@ -150,7 +150,17 @@ SCENES.push(['claypot','Crust at the bottom','The burnt rice is the part people 
 ['cardboard','By the kilo','The bottles are counted one by one.','论斤','瓶子是一个一个数的。'],
 ['cardboard','Steeper than it looks','Lend a hand if you are going uphill.','比看着陡','上坡的话帮忙推一把。']);
 // true lines for real places; others say what the map calls them
-const FACT={'祈福大道正门':['Work on the estate began in 1991. Before that this was village land and ponds.','小区1991年动工，此前这里是乡村水塘。'],'市广路站':['Line 22 opened in March 2022. Since December 2025 it runs through to Fangcun.','22号线2022年3月开通，2025年12月起直达芳村。'],'祈福湖':['The island is thick with trees, and no bridge leads to it.','湖心岛林木茂密，没有桥可以上去。'],'祈福缤纷世界':['More than 200,000 people call the estate home, from over a hundred countries.','小区居民超过二十万人，来自一百多个国家和地区。']};
+// Place sources and map measurements are recorded in docs/place-facts.md.
+const FACT={
+ '祈福大道正门':['A service centre for Hong Kong and Macao residents opened on the estate in 2021.','2021年，祈福新邨内设立了为港澳居民服务的港澳（钟村）服务中心。'],
+ '市广路站':['One suggestion was “Clifford Estates Station”. The city named it after Shiguang Road.','有人提议叫“祈福新邨站”。最后，车站以所在的市广路命名。'],
+ '祈福英语实验学校':['Clifford International School shares this campus. Its 400-metre track has eight lanes.','国际部与双语部共用这片校园。这里的400米环形跑道有八条分道。'],
+ '祈福湖':['On this map the lake spans about 400 metres north to south, one lap of the school track.','在这张地图上，祈福湖南北长约400米，相当于祈福英语实验学校操场的一圈。'],
+ '祈福医院':['The hospital dates to 2001. Its address covers Nos. 1 and 3 Hongfu Road.','祈福医院创办于2001年，在鸿福路上有两个门牌号，1号和3号。'],
+ '祈福酒店':['This was one of the official hotels for the 2010 Guangzhou Asian Games.','这里是2010年广州亚运会的指定接待酒店之一。'],
+ '祈福缤纷世界':['The shopping centre’s Starry Sky Canal stretches over 200 metres.','祈福缤纷世界的星空运河有200多米长。'],
+ '大夫山森林公园':['In 2024, volunteers tested the water at Nanhu Reservoir in this park.','2024年，志愿者在公园里的南湖水库检测水质。']
+};
 const KIND={school:['A school on the real map.','真实地图上的学校。'],hospital:['A hospital on the real map.','真实地图上的医院。'],kindergarten:['A kindergarten on the real map.','真实地图上的幼儿园。'],marketplace:['A market on the real map.','真实地图上的市场。'],bus_station:['Buses start and end here.','公交在这里始发和到站。'],place:['A landmark on the real map.','真实地图上的地标。'],station:['A metro station on the real map.','真实地图上的地铁站。']};
 // building years as listed on fang.com
 const YEARS=[[/A区/,1993],[/B区/,1995],[/C区/,1996],[/E区/,1997],[/绿怡居/,1999],[/青怡居|康怡居|绿怡花园/,2002],[/湖景居/,2000],[/D区/,1996],[/活力花园$/,2006],[/海晴居/,2004],[/祈福名都/,2014],[/缤纷汇/,2018]],YR=n=>(YEARS.find(y=>y[0].test(n))||[])[1];
