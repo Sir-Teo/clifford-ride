@@ -1,5 +1,6 @@
 import {qingluCanopy} from './qinglu-canopy.js';
-import {distantRidges,lowlandHaze} from './ridges.js';
+import {outerDistricts} from './outer-districts.js';
+import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
 import {luyiVerge,luyiCars,onLuyiVerge} from './luyi-verge.js';
 import {qianseGrove} from './qianse-grove.js';
 import {qiansePlaza,inQiansePlaza} from './qianse.js';
@@ -205,7 +206,7 @@ const S=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.12,9000),PO=makePost(R,c
 const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(touch?2048:4096);sun.shadow.bias=-.0004;S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
 // sky
 const weather=shower(),drops=rainField(S,touch),impact={value:0};
-const SU={rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
+const SU={land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniforms:SU,side:T.BackSide,depthWrite:false,depthTest:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p;}',
  fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa;uniform sampler2D ph;uniform vec3 pt;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -319,7 +320,8 @@ function setRain(on){
 }
 // ---------- world
 await step(62);W.makeMaterials();await step(68);const terrain=W.makeTerrain();W.mats.terrain=terrain.material;S.add(terrain);
-{const s=new T.Mesh(new T.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#6d7c50',roughness:1}));s.position.y=-3.5;S.add(s)}
+lowlandPlane(S,SU);
+const districts=outerDistricts(S,SU);
 await step(74);W.prepRoads();
 const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
@@ -1211,6 +1213,7 @@ function tick(dt){
   }
   // The outer relief is completely inside the atmospheric fade on the map.
   relief.visible=c.y<380;
+  districts.visible=c.y>22&&c.y<380;
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;

@@ -173,7 +173,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [青怡居, 绿怡居 and 翠怡居](docs/qinglu-model.md) cover 588 entrance models across 662 exported outlines. The [photographs and sales records](docs/qinglu-evidence.md) explain the paired northern blocks and the four- and five-storey rows.
 - [The 160 walk-ups](docs/diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. Select **Kangyi homes** in **Places** to explore the neighbourhood. The [photo and sales review](docs/diewu-evidence.md) explains the six-storey estimate.
 - [Clifford Wonderland](docs/wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](docs/wonderland-evidence.md) explain the height assumptions.
-- [Distant hills](docs/ridges.md) explains the elevation data for the ridges beyond the playable streets.
+- [Distant hills](docs/ridges.md) describes the elevation, land cover and building heights beyond the playable streets.
 - [Tower elevations](docs/tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](docs/lakeside-evidence.md). [Clifford Hotel](docs/clifford-hotel.md) documents the rebuilt façade and east approach.
 - [Hospital and tower references](docs/qifu-references.md) compare four buildings with a 2017 site plan and explain the five stepped roofs at 祈福名望天下. The runtime applies those corrections separately from the original export.
 - [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
@@ -258,4 +258,4 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 No photograph or aerial picture of the estate is included in this folder.
 
-Map data © OpenStreetMap contributors, ODbL. Elevation from Mapzen Terrain Tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Textures and skies: Poly Haven, CC0. three.js: MIT.
+Map data © OpenStreetMap contributors, ODbL. Elevation from Mapzen Terrain Tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Distant building groups use resampled European Commission Joint Research Centre [GHS-BUILT-H](https://registry.opendata.aws/ghs-built-h/) data for 2018 (CC BY 4.0). Land cover derived from © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Textures and skies: Poly Haven, CC0. three.js: MIT.

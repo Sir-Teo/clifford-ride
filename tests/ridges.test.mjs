@@ -4,11 +4,14 @@ import * as T from '../lib/three.module.min.js';
 import {setData,ground} from '../world.js';
 import {gardenLook} from '../garden-lane.js';
 import {ridgeRows,ridgeStep} from '../data/ridges.js';
-import {distantRidges} from '../ridges.js';
+import {outerHeights} from '../data/outer-heights.js';
+import {coverBase64,coverCodes} from '../data/landcover.js';
+import {outerDistricts} from '../outer-districts.js';
+import {distantRidges,lowlandPlane,landCoverTexture} from '../ridges.js';
 import data from '../data/world.json' with {type:'json'};
 
 setData(data);
-const sky={sd:{value:new T.Vector3()},rain:{value:0},star:{value:0}};
+const sky={land:{value:landCoverTexture()},sd:{value:new T.Vector3()},rain:{value:0},star:{value:0}};
 const scene=new T.Scene();
 scene.fog=new T.FogExp2(0xb4cad6,.0005);
 const hills=distantRidges(scene,sky);
@@ -79,4 +82,67 @@ test('the 175 m summit lies in the opening behind the school, west of the road',
     found=true;
   }
   assert.ok(found);
+});
+
+test('the 40 m WorldCover cells keep north at the top and forest on both summits',()=>{
+  const bytes=atob(coverBase64);
+  assert.equal(bytes.length,512*512/2);
+  const texture=sky.land.value;
+  assert.equal(texture.flipY,false);
+  assert.equal(texture.generateMipmaps,true);
+  assert.equal(texture.image.width,512);
+  assert.equal(texture.image.height,512);
+  const counts={};
+  for(let i=0;i<512*512;i++){
+    const n=bytes.charCodeAt(i>>1),code=coverCodes[i%2?n&15:n>>4];
+    counts[code]=(counts[code]??0)+1;
+  }
+  assert.deepEqual(counts,{10:70112,30:10031,40:20204,50:129595,60:6864,80:25334,90:4});
+  const colour=(x,z)=>{
+    const start=4*(Math.floor(256+z/40)*512+Math.floor(256+x/40));
+    return [...texture.image.data.slice(start,start+4)];
+  };
+  for(const p of [[-1845,5895],[-2700,1935]])assert.deepEqual(colour(...p),colour(10220,-10220));
+  assert.notDeepEqual(colour(-10220,-10220),colour(10220,-10220));
+});
+
+test('the ground under the relief, the hills and the outer blocks share one valley texture',()=>{
+  const s=new T.Scene();
+  s.fog=scene.fog;
+  const plane=lowlandPlane(s,sky),districts=outerDistricts(s,sky);
+  for(const mesh of [plane,districts,hills]){
+    const {uniforms}=mesh.material;
+    assert.equal(uniforms.land,sky.land);
+    assert.equal(uniforms.rain,sky.rain);
+    assert.equal(uniforms.haze.value,s.fog.color);
+    assert.equal(mesh.castShadow,false);
+    assert.equal(mesh.receiveShadow,false);
+  }
+  assert.equal(plane.position.y,-3.5);
+  assert.equal(plane.geometry.index.count,6);
+  assert.equal(districts.geometry.index.count,30);
+});
+
+test('the outer blocks preserve the two GHSL fields and stay outside the playable streets',()=>{
+  const bytes=Buffer.from(outerHeights,'base64');
+  assert.equal(bytes.length,200*200*2);
+  assert.deepEqual([...bytes.subarray(0,2)],[2,25]);
+  assert.deepEqual([...bytes.subarray(-2)],[3,6]);
+  const {geometry:g}=outerDistricts(scene,sky);
+  const a=g.attributes.cell;
+  assert.equal(a.count,19118);
+  assert.equal(g.instanceCount,a.count);
+  const [left,right,north,south]=data.box;
+  const used=new Set();
+  for(let i=0;i<a.count;i++){
+    const x=a.getX(i),z=a.getY(i),height=a.getZ(i),cover=a.getW(i);
+    assert.ok(x+50<=left||x-50>=right||z+50<=north||z-50>=south);
+    assert.ok(x*x+z*z<=9800**2);
+    const index=2*((x+9950)/100+(z+9950)*2);
+    assert.ok(Number.isInteger(index)&&!used.has(index));
+    used.add(index);
+    assert.equal(height,bytes[index+1]/2);
+    assert.ok(height>=2&&cover>0&&cover<=1);
+    assert.ok(Math.abs(cover-Math.min(1,bytes[index]*.25/height))<1e-6);
+  }
 });

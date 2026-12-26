@@ -4,6 +4,7 @@
 import * as T from './lib/three.module.min.js';
 import {staticRange} from './static-range.js';
 import {ridgeRows,ridgeStep} from './data/ridges.js';
+import {coverCodes,coverBase64} from './data/landcover.js';
 
 export function ridgeGeometry(){
   // Keep a skirt one sample wide around each patch. Fill all four
@@ -40,28 +41,84 @@ export function ridgeGeometry(){
   return mesh;
 }
 
-// A shallow layer of haze in the lowlands fills the gap between the
-// mapped streets and distant slopes. Anchor its angle to the eye height
-// above the plain. Share it with the sky to avoid a seam at either end.
+// ESA WorldCover 2021 at 40 m per cell. These are colour multipliers
+// for the valley in humid air, not photographs or local building heights.
+export function landCoverTexture(){
+  const colours={
+    0:[100,109,115], 10:[38,58,51], 20:[61,76,58], 30:[86,94,66],
+    40:[93,94,75], 50:[143,130,125], 60:[125,117,101], 70:[199,203,211],
+    80:[64,94,114], 90:[62,81,72], 95:[43,69,67], 100:[81,93,73]
+  };
+  const palette=coverCodes.map(code=>[...colours[code],255]);
+  const bytes=atob(coverBase64),data=new Uint8Array(512*512*4);
+  for(let i=0;i<bytes.length;i++){
+    const b=bytes.charCodeAt(i);
+    data.set(palette[b>>4],8*i);
+    data.set(palette[b&15],8*i+4);
+  }
+  const texture=new T.DataTexture(data,512,512);
+  texture.generateMipmaps=true;
+  texture.magFilter=T.LinearFilter;
+  texture.minFilter=T.LinearMipmapLinearFilter;
+  texture.anisotropy=8;
+  texture.needsUpdate=true;
+  return texture;
+}
+
+// Project each ray onto the plain at 8 m in the same X/Z coordinates
+// as the playable map. The far sky, ground and ridge skirts all see
+// the same swatch of land at a given angle, including at the far clip.
 export const lowlandHaze=`
+  uniform sampler2D land;
   vec3 lowlandHaze(vec3 base,vec3 ray,float height,float rain){
-    float altitude=max(12.,height-8.);
     if(ray.y>.04||ray.y<-.25||height<12.||height>=380.)return base;
-    // Small changes in the height of the haze along the valley soften
-    // its upper boundary without adding artificial peaks to the skyline.
+    float down=-ray.y/max(12.,height-8.);
     float wave=sin(dot(ray.xz,vec2(19.,31.)))+.52*sin(dot(ray.xz,vec2(48.,-37.)));
-    float down=-ray.y/altitude;
-    float weight=smoothstep(-.000076+.000046*wave,.000125,down)
-        *(1.-smoothstep(.00022,.00056,down));
+    float weight=smoothstep(-.000070+.000040*wave,.000117,down)
+        *(1.-smoothstep(.000295,.000453,down));
     weight*=smoothstep(12.,42.,height)*(1.-smoothstep(140.,380.,height));
-    return base*(1.-vec3(.64,.58,.54)*weight*(1.-rain));
+    vec2 metres=cameraPosition.xz+ray.xz/max(down,.00009);
+    vec2 uv=.5+metres/20480.;
+    float mask=1.-smoothstep(9400.,10240.,max(abs(metres.x),abs(metres.y)));
+    vec3 cover=texture2D(land,uv).rgb;
+    vec3 mist=mix(vec3(.43,.49,.54),cover,mask*smoothstep(.000092,.000166,down));
+    return mix(base,base*mist,weight*(1.-rain));
   }`;
+
+// The base plane is exposed beyond the DEM. Ordinary scene fog flattens
+// it to the sky colour and cuts a bright line through the foot of each
+// ridge. Evaluate the same ray as the sky and slopes on that last surface.
+export function lowlandPlane(scene,sky){
+  const mesh=new T.Mesh(new T.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),
+    new T.ShaderMaterial({
+      uniforms:{land:sky.land,haze:{value:scene.fog.color},rain:sky.rain},
+      vertexShader:`
+        varying vec3 ray;
+        void main(){
+          vec4 at=modelMatrix*vec4(position,1.);
+          ray=at.xyz-cameraPosition;
+          gl_Position=projectionMatrix*viewMatrix*at;
+        }`,
+      fragmentShader:`
+        varying vec3 ray;
+        uniform vec3 haze;
+        uniform float rain;
+        ${lowlandHaze}
+        void main(){
+          gl_FragColor=vec4(lowlandHaze(haze,normalize(ray),cameraPosition.y,rain),1.);
+        }`
+    }));
+  mesh.name='Outer plain';
+  mesh.position.y=-3.5;
+  scene.add(mesh);
+  return mesh;
+}
 
 export function distantRidges(scene,sky){
   // Normal scene fog conceals the limits of the street grid. These slopes
   // need a separate falloff to show the 7 km skyline in clear weather.
   const material=new T.ShaderMaterial({
-    uniforms:{haze:{value:scene.fog.color},lightDir:sky.sd,rain:sky.rain,night:sky.star},
+    uniforms:{land:sky.land,haze:{value:scene.fog.color},lightDir:sky.sd,rain:sky.rain,night:sky.star},
     vertexShader:`
       varying vec3 at;
       varying vec3 slope;
@@ -87,6 +144,10 @@ export function distantRidges(scene,sky){
         vec3 forest=vec3(.027,.046,.042)+vec3(.04,.055,.034)*sun;
         vec3 blue=vec3(.050,.081,.113)+vec3(.031,.038,.042)*sun;
         vec3 side=mix(forest,blue,smoothstep(1.8,7.,km));
+        // Where a ridge is not forested the 40 m cover sample
+        // brightens its developed sides and open patches.
+        vec3 surface=texture2D(land,.5+at.xz/20480.).rgb;
+        side*=.68+1.04*surface;
         side*=1.-.96*night;
         float transmission=exp(-km*(.041+.39*rain+.076*night));
         vec3 air=lowlandHaze(haze,normalize(eye),cameraPosition.y,rain);

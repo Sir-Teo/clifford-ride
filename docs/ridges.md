@@ -20,8 +20,27 @@ Each row stores a signed north–south index, a signed starting east–west inde
 
 The measured grid supports the broad ridgelines. Local outcrops, tree heights and the current extent of development on the hills remain uncertain. The [renderer](../ridges.js) estimates the colours and atmospheric haze and extends the edges of each patch below the visible slope. The extra mesh leaves riding elevations and road grades unchanged.
 
+## The plain below the hills
+
+The colour on the outer plain comes from [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221). © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. The [licence](https://esa-worldcover.org/en/data-access) is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+The [land-cover extractor](../tools/landcover_data.py) reads the section of N21E111 around Qifu. It samples sixteen points at 10 m intervals per square, keeps the most frequent land-cover class and breaks ties in favour of the lower code. The resulting [512 by 512 grid](../data/landcover.js) covers 20.48 km on a side. Rows run north to south. Each byte holds the western cell first in its high four bits. The colours are estimates for hazy air. The same ray projected onto an 8 m plain samples the same colour on the sky, the ridge skirts and the base plane. This avoids a sharp line at the 9 km clipping distance. The coverage also tints the hill surfaces. Both summits mentioned above lie in tree cover.
+
+The [outer districts](../outer-districts.js) use the [2018 GHS-BUILT-H R2023A estimates](https://doi.org/10.2905/85005901-3a49-48dd-9d19-6261354f56fe) by M. Pesaresi and P. Politis, European Commission Joint Research Centre (2023), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). GHSL global building height estimates (GHS-BUILT-H) were accessed on 2026-12-26 through the [AWS Open Data Registry](https://registry.opendata.aws/ghs-built-h/).
+
+The [height extractor](../tools/outer_heights.py) uses the World Mollweide grid. It samples the centre of each 100 m square in a 20 km window and stores gross height in quarter metres and net height in half metres. The [two values per cell](../data/outer-heights.js) estimate building volume per unit ground area and mean height over the built area. Their ratio estimates the fraction of ground occupied. The renderer uses 19,118 cells outside the street map with a nonzero gross height, net height of at least 2 m and centres within 9.8 km of the origin. A single instanced draw gives these groups depth as the camera moves.
+
+Each silhouette represents an average across a hectare. The proportions, placement inside the square, 7 m base elevation, facade bands and colours are approximations. These masses do not describe individual addresses or reflect changes since 2018. They stay out of the route graph, the street map and the building count. At street level the layer fades below the plain. No extra imagery requests are made in the browser.
+
+Regenerate both layers with Python 3, NumPy and Pillow. The extractors read HTTP byte ranges and cache only the relevant pieces of the global source files.
+
+```sh
+python3 -B tools/landcover_data.py /tmp/qifu-cover data/landcover.js
+python3 -B tools/outer_heights.py /tmp/qifu-cover data/outer-heights.js
+```
+
 ## Checking the skyline
 
-The grid ends in a one-sample skirt at 9 m above the elevation datum. Both the sky and the slopes use the same lowland haze, so the ends of individual patches fade out without a vertical wall of colour. The slopes turn with the sun and lose contrast as rain increases. At high map altitudes the mesh disappears completely. It shares one draw call and does not cast shadows into the playable district.
+The grid ends in a one-sample skirt at 9 m above the elevation datum. The slopes turn with the sun and lose contrast as rain increases. At high map altitudes the mesh disappears completely. It shares one draw call and does not cast shadows into the playable district.
 
 In the 1280 × 960 southward school view, the summit projects to about (914, 454). This checks the alignment between the DEM and camera. It does not verify an exact flight position. Run `node --test tests/ridges.test.mjs tests/xueyuan-grade.test.mjs` to check the mesh, the projection and the references around the track.
