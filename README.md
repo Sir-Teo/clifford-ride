@@ -20,6 +20,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.c
 - Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
+- Watch for **brake lights** when cars and buses slow or queue. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
 
 Run `node tools/ride_atlas.mjs rides.html` to explore all 342 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](docs/route-planner.md) for movement and street coverage.
@@ -33,6 +34,8 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Development notes](docs/development.md) cover the changes, repeatable checks and open questions.
 - [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicting counts.
 - [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
+- [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
+- [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares vehicle contacts across guided rides. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
 - [Rendering measurements](docs/render-submissions.md) compare nine matched street views and the aerial map on both viewport sizes.
 - [Road audit](docs/cruise-islands.md) traces the repaired loops and the remaining disconnected roads.
 - [Place sources](docs/place-facts.md) cover the bilingual discovery cards.
