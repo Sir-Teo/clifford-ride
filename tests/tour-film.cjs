@@ -26,8 +26,8 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     assert.equal(await page.locator('time[datetime="PT48S"]').innerText(),'00:48');
     for(const [w,h] of [meta.dimensions,meta.posterSize])
       assert.ok(w>=768&&Math.abs(w/h-16/9)<.01,`Unexpected dimensions ${w}×${h}`);
-    assert.equal(meta.src,new URL('media/clifford-ride.mp4?v=slow',root).href);
-    assert.equal(meta.poster,new URL('media/ride-pov.jpg?v=slow',root).href);
+    assert.equal(meta.src,new URL('media/clifford-ride.mp4?v=ride48',root).href);
+    assert.equal(meta.poster,new URL('media/ride-pov.jpg?v=ride48',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),meta.src);
     assert.equal(await page.locator('video a').evaluate(a=>a.href),meta.src);
     const speed=page.getByRole('group',{name:'Playback speed'});

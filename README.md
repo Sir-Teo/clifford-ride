@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. No build step.
 
-[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=slow)
+[Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -15,13 +15,25 @@ For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `mo
 
 ### Film
 
-[![Cycling past the villas of 绿怡花园十八街](media/ride-pov.jpg?v=slow)](https://teozeng.dev/clifford-ride/tour.html)
+[![Cycling past the villas of 绿怡花园十八街](media/ride-pov.jpg?v=ride48)](https://teozeng.dev/clifford-ride/tour.html)
 
 [The film](tour.html) follows the bike through seven short stretches of the game. Start at the main gate, pass the hospital and Wonderland footbridge, then turn to 学院路 and 绿怡花园. The last two shots show the lakeside path at dusk and Wonderland after dark. The ride down 十八街 towards No. 2 runs from **0:24** to **0:37.33**. The downloaded MP4 includes all seven chapter markers for compatible players.
 
-The 48-second cut runs at half the pace of the first edit. Use the **0.75×** or **0.5×** playback controls for more time at each stop. The two passes at the school and 十八街 were captured again at a lower cycling speed. The school shot includes the [entrance canopy](docs/school-garage.md#vehicle-entrance-opposite-十八街). The view down the villa street was recorded before the canopy went in. The edit uses frame interpolation for 24 fps playback. Longer journeys between locations are cut. Audio includes an original instrumental score, tyres, chain and a bell. The MP4 contains only rendered scenes and original sound.
+The 48-second cut runs at half the pace of the first edit. Use the **0.75×** or **0.5×** playback controls for more time at each stop. The two passes at the school and 十八街 were captured again at a lower cycling speed. The [entrance canopy](docs/school-garage.md#vehicle-entrance-opposite-十八街) appears from both sides of the fence. The edit uses frame interpolation for 24 fps playback. Longer journeys between locations are cut. Audio includes an original instrumental score, tyres, chain and a bell. The MP4 contains only rendered scenes and original sound.
 
 Run `node tests/tour-film.cjs` against the local server to test the video, chapter seeking, poster and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
+
+#### Revisit a camera angle
+
+[The capture tool](tools/ride-footage.cjs) follows the seven paths at 24 frames per second. With the local server running and Playwright installed, run the following commands to check the view along 18th Street and record a new pass. Set `CHROMIUM_PATH` to an installed browser if needed. The optional frame index starts at zero within a shot.
+
+```sh
+node tools/ride-footage.cjs street /tmp/ride-proof 151
+node tools/ride-footage.cjs street /tmp/ride-take
+ffmpeg -framerate 24 -i /tmp/ride-take/street-%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 17 /tmp/street.mp4
+```
+
+The available shots in order are `gate`, `hospital`, `bridge`, `school`, `street`, `lake` and `night`. The tool records clean game frames for editing. Titles and sound are separate. Traffic, pedestrians, shadows and level of detail can differ between recordings.
 
 ### Explore District D in 3D
 

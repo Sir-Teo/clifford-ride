@@ -1,0 +1,93 @@
+// Capture new footage from the live bike camera when a landmark changes.
+// CHROMIUM_PATH=/usr/bin/chromium node tools/ride-footage.cjs street /tmp/take
+// Add a frame index for a single proof. No titles, audio, HUD or photos.
+const fs=require('node:fs');
+const path=require('node:path');
+
+// Frames on the 24 fps edit timeline. X is east, Z south, and yaw is
+// clockwise from north. Speeds are in m/s at the slower playback pace.
+const shots=[
+  // name, frames, east, south, yaw, speed, glance from/to, pitch, light
+  ['gate',192,-130.25,-487,-.00547,3.875,.045,.09,-.035,0],
+  ['hospital',128,-274,-770.32,1.56588,3.65,-.59,-.95,.074,0],
+  ['bridge',128,596.623,-877.5,3.11108,3.825,-.06,-.12,.015,0],
+  ['school',128,237.91,-542.4,Math.PI,3.65,-.08,.09,.024,0],
+  ['street',320,177.6,-523.86,Math.PI/2,4.015,0,0,-.075,0],
+  ['lake',128,557.118,807.982,.79346,2.075,.28,.86,-.022,1],
+  ['night',128,595.9,-867,3.11108,3.35,-.28,-.72,-.043,2],
+];
+function pose(shot,frame){
+  const [name,frames,x,z,h,speed,from,to,pitch]=shot;
+  const u=frame/frames,span=frames/24;
+  const ease=t=>t*t*(3-2*t),q=ease(u);
+  let v=speed,distance=speed*frame/24,pan=from+(to-from)*q;
+  let tilt=pitch+(name==='gate'?.088:name==='bridge'?.085:0)*q;
+  if(name==='street'){
+    // Integrate the braking curve, so the wheel speed always matches
+    // the position. Glance across the street, then look at the gate.
+    const b=Math.max(0,(u-.146)/.854);
+    v=speed*(1-.97*ease(b));
+    distance=speed*span*(u-.97*.854*(b**3-.5*b**4));
+    const turn=1-ease(Math.min(1,u/.55));
+    const across=1-ease(Math.min(1,Math.abs(u-.462)/.31));
+    pan=-Math.atan2(8.4,210-x-distance)*(.12+.88*q)-.48*turn+.396*across;
+    tilt+=.139*q+.151*turn;
+  }
+  return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
+}
+module.exports={shots,pose};
+
+async function capture([name,out,only]){
+  const shot=shots.find(([tag])=>name===tag);
+  const frame=only===undefined?null:Number(only);
+  if(!shot||!out||frame!==null&&(!Number.isInteger(frame)||frame<0||frame>=shot[1]))
+    throw Error('Use node tools/ride-footage.cjs '+shots.map(s=>s[0]).join('|')+' output-folder [frame]');
+  const files=Array.from({length:shot[1]},(_,i)=>path.join(out,name+'-'+String(i).padStart(4,'0')+'.jpg'));
+  const targets=files.filter((_,i)=>frame===null||frame===i);
+  if(targets.some(f=>fs.existsSync(f)))throw Error('Choose an empty output folder or a new frame');
+  fs.mkdirSync(out,{recursive:true});
+  const {chromium}=require('playwright');
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader','--disable-gpu-watchdog']});
+  try{
+    const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'});
+    page.setDefaultTimeout(360000);
+    page.on('pageerror',e=>console.error(e.message));
+    // Hold the game clock like the guided ride test. The physical bike,
+    // steering head, basket, wheels and pedestrians still advance on ticks.
+    await page.addInitScript(()=>{
+      const raf=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=fn=>fn.name==='frame'?0:raf(fn);
+      let seed=34;
+      Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    });
+    await page.goto(process.env.RIDE_URL||'http://127.0.0.1:8791/');
+    await page.waitForFunction(()=>!!window.ride&&!document.getElementById('load'));
+    await page.evaluate(({first,time})=>{
+      const {hop,cam,bike,tick,setTime}=window.ride;
+      hop(first.x,first.z,first.h);
+      setTime(time);
+      cam.fov=71;cam.updateProjectionMatrix();
+      for(let i=0;i<8;i++){bike.v=0;tick(.04)}
+    },{first:pose(shot,0),time:shot[9]});
+    for(let i=0;i<shot[1];i++){
+      const write=frame===null||i===frame;
+      const jpeg=await page.evaluate(({p,write})=>{
+        const {bike,look,tick,R,render}=window.ride;
+        Object.assign(look,{x:p.pan,y:p.tilt,t:10});
+        Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:p.v});
+        tick(1/24);
+        if(!write)return;
+        render();
+        if(R.getContext().isContextLost())throw Error('Lost WebGL context');
+        return R.domElement.toDataURL('image/jpeg',.975).split(',')[1];
+      },{p:pose(shot,i),write});
+      if(write){
+        fs.writeFileSync(files[i],Buffer.from(jpeg,'base64'),{flag:'wx'});
+        console.log(files[i]);
+      }
+      if(i===frame)break;
+    }
+  }finally{await browser.close()}
+}
+if(require.main===module)capture(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1});
