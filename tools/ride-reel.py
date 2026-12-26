@@ -12,12 +12,13 @@ inserts = [
     ('kornville.mp4', '康怡雅园 · KORNVILLE'),
     ('haiqing.mp4', '海晴居 · WATERMARK'),
     ('yueming.mp4', '月明轩 · YUEMING XUAN'),
+    ('shanquan.mp4', '山泉居 · SPRING GARDEN'),
 ]
 inputs = [media / 'clifford-ride.mp4', *(media / name for name, _ in inserts)]
 splice, original, clip = 896, 48 * 24, 12 * 24
 
 
-def chapters():
+def chapters(rate=24):
     info = json.loads(subprocess.check_output([
         'ffprobe', '-v', 'error', '-show_chapters', '-of', 'json', inputs[0]
     ]))
@@ -32,7 +33,7 @@ def chapters():
     yield 'title=Clifford Ride · 祈福新邨'
     yield 'comment=3D reconstruction. Map © OpenStreetMap contributors, ODbL.'
     for (start, title), end in zip(marks, ends):
-        yield f'[CHAPTER]\nTIMEBASE=1/24\nSTART={start}\nEND={end}\ntitle={title}'
+        yield f'[CHAPTER]\nTIMEBASE=1/{rate}\nSTART={start}\nEND={end}\ntitle={title}'
 
 
 def assemble(output):
@@ -67,7 +68,33 @@ def assemble(output):
         ], check=True)
 
 
+def slow_copy(output):
+    """Retain the published frames and play them back at 18 fps, with matching sound."""
+    source = media / 'estate-tour.mp4'
+    video = json.loads(subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_streams',
+        '-of', 'json', source,
+    ]))['streams'][0]
+    frames = original + clip * len(inserts)
+    if (video['codec_name'], video['r_frame_rate'], int(video['nb_frames'])) != ('h264', '24/1', frames):
+        raise ValueError('Rebuild media/estate-tour.mp4 before making a slow copy')
+    with tempfile.TemporaryDirectory() as tmp:
+        metadata = pathlib.Path(tmp) / 'chapters.txt'
+        metadata.write_text('\n'.join(chapters(rate=18)) + '\n', encoding='utf-8')
+        subprocess.run([
+            'ffmpeg', '-nostdin', '-v', 'error', '-n',
+            '-itsscale', str(4/3), '-i', source, '-i', source, '-f', 'ffmetadata', '-i', metadata,
+            '-map', '0:v:0', '-map', '1:a:0', '-map_metadata', '2', '-map_chapters', '2',
+            '-c:v', 'copy', '-video_track_timescale', '18000', '-bsf:v', 'h264_metadata=tick_rate=36/1',
+            '-af', f'atempo=0.75,apad,atrim=end_sample={frames * 48000 // 18}',
+            '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output,
+        ], check=True)
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        raise SystemExit('Usage: python3 tools/ride-reel.py output.mp4')
-    assemble(sys.argv[1])
+    if len(sys.argv) == 3 and sys.argv[1] == '--slow':
+        slow_copy(sys.argv[2])
+    elif len(sys.argv) == 2 and not sys.argv[1].startswith('-'):
+        assemble(sys.argv[1])
+    else:
+        raise SystemExit('Usage: python3 tools/ride-reel.py [--slow] output.mp4')

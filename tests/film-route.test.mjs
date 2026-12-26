@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,pose} from '../tools/ride-footage.cjs';
 import {haiqingDrive} from '../haiqing-site.js';
 import {yueDrives,yueTour} from '../yue-roads.js';
 import {seg} from '../navigation.js';
@@ -131,4 +131,25 @@ test('Yueming follows the bend west at 7.92 km/h and turns smoothly up and right
   const start=pose(yueming,0),end=pose(yueming,yueming[1]-1);
   assert.ok(start.pan>-.21&&end.pan<-1.27);
   assert.ok(start.tilt<.17&&end.tilt>.41);
+});
+
+test('Spring Garden follows the drive north and brakes on the walk beside the arched bridge',()=>{
+  assert.equal(shanquan[1],180);
+  assert.equal(arch[1],108);
+  for(const shot of [shanquan,arch])for(let i=0;i<shot[1];i++){
+    const a=pose(shot,i),b=pose(shot,i+1);
+    if(shot===shanquan){
+      assert.ok(seg(a.x,a.z,[-1191.5,365.9],[-1191.1,223.8])[0]<.01);
+      assert.ok(b.z<a.z&&b.pan>=a.pan);
+    }else{
+      assert.equal(a.z,163);
+      assert.ok(a.x>=-1244&&b.x<a.x&&b.pan<=a.pan);
+    }
+    const mean=(a.v+4*pose(shot,i+.5).v+b.v)/6;
+    assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-mean)<1e-5);
+    assert.ok(Math.abs(b.pan-a.pan)*24<.31&&a.v<=2.1);
+  }
+  const end=pose(arch,arch[1]);
+  assert.equal(end.v,0);
+  assert.ok(Math.abs(end.h-end.pan-Math.atan2(-1246.76-end.x,end.z-156))<.13);
 });

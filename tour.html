@@ -146,9 +146,13 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>Yueming <span lang="zh-Hans">· 月明轩</span></span><small>00:12</small>
       </a>
+      <a class="other-film" href="./tour.html?street=shanquan">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>Shanquan <span lang="zh-Hans">· 山泉居</span></span><small>00:12</small>
+      </a>
       <a class="other-film" id="longer" href="./tour.html?cut=full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
-        <span>All twelve chapters</span><small>01:48</small>
+        <span>All thirteen chapters</span><small>02:00</small>
       </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
@@ -176,7 +180,8 @@ nav .primary:hover{background:#ffd5ad}
     <a href="./media/haojing.mp4">Watch 豪景西路 as an MP4</a> ·
     <a href="./media/kornville.mp4">Watch 康怡雅园 as an MP4</a> ·
     <a href="./media/haiqing.mp4">Watch 海晴居 as an MP4</a> ·
-    <a href="./media/yueming.mp4">Watch 月明轩 as an MP4</a>
+    <a href="./media/yueming.mp4">Watch 月明轩 as an MP4</a> ·
+    <a href="./media/shanquan.mp4">Watch 山泉居 as an MP4</a>
   </p></noscript>
   <p class="note" id="estimate"><span id="locationNote">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates.</span> <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
@@ -225,6 +230,13 @@ const clips = new Map([
     notes:['Ride west at 7.92 km/h as the view turns gently to the right.',
            'Look up past the rounded balconies to the curved metal shades above the glass.'],
     layout:'yueming', estimate:'The curve of the drive, building heights and entrance positions are estimates.'
+  }],
+  ['shanquan', {
+    place:'山泉居', file:'shanquan', route:'shanquan', action:'Ride 山泉居',
+    caption:'Spring Garden · The southern drive and the arched bridge',
+    notes:['Head north at 7.6 km/h, looking left at the curved windows and terraces.',
+           'At 0:07.5 the ride cuts to the garden walk. The bike slows beside the bridge and turns towards the stream.'],
+    layout:'shanquan', estimate:'The court, bridge and stepped pools follow aerial imagery and photographs. Heights are estimates.'
   }]
 ]);
 if (clips.has(street)) {
@@ -260,16 +272,16 @@ if (clips.has(street)) {
   film.poster = './media/' + file + '.jpg';
   film.setAttribute('aria-label',seconds + ' seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
-  document.title = 'Clifford Ride / Twelve chapters · Bicycle POV';
-  document.querySelector('.caption').textContent = 'All twelve chapters · From the main gate to Wonderland at night';
+  document.title = 'Clifford Ride / Thirteen chapters · Bicycle POV';
+  document.querySelector('.caption').textContent = 'All thirteen chapters · From the main gate to Wonderland at night';
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT108S';
-  duration.textContent = '01:48';
+  duration.dateTime = 'PT120S';
+  duration.textContent = '02:00';
   const list = document.querySelector('.chapters');
   const [lake, night] = Array.from(list.children).slice(-2);
   // Match the edit in tools/ride-reel.py. Insert each 12s ride at the
   // original cut to the lake. Keep both the button and label in sync.
-  const labels = ['绿怡花园九街','湖畔豪庭 · 豪景西路','康怡雅园','海晴居','月明轩'];
+  const labels = ['绿怡花园九街','湖畔豪庭 · 豪景西路','康怡雅园','海晴居','月明轩','山泉居'];
   const first = Number(lake.dataset.time);
   const stamp = (button, seconds) => {
     button.dataset.time = seconds.toFixed(3);
@@ -288,14 +300,18 @@ if (clips.has(street)) {
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate highlights';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=108';
-  film.setAttribute('aria-label','Clifford Ride, all twelve cycling chapters in 108 seconds');
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=120';
+  film.setAttribute('aria-label','Clifford Ride, all thirteen cycling chapters in 120 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;
 film.preload = 'metadata';
-film.load();
 const rates = Array.from(document.querySelectorAll('[data-rate]'));
+// Apply a shared viewing speed before the first play. Chapter times still
+// refer to the original frames, even if the browser has to reload the MP4.
+const initial = rates.find(b => b.dataset.rate === query.get('speed'));
+if (initial) film.defaultPlaybackRate = Number(initial.dataset.rate);
+film.load();
 const nativeRate = document.getElementById('nativeRate');
 function showRate() {
   const selected = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
