@@ -89,10 +89,21 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       panel(Q,0,L,hi+floor*2-.28,hi+floor*2-.21,.04,shadow);
     }
     if((cui||row)&&full){
-      const e=row?.1:.24;
-      buf('tile',cx,cz).quad(P(0,roof-.03,e),P(L,roof-.03,e),P(L,roof+.63,-1),P(0,roof+.63,-1),
-        [n[0]*.47,.883,n[2]*.47],uv(L/2.18,.68),[.9,.81,.77]);
-      panel(Q,0,L,roof,roof+.63,-1,tint,uv(L/3,.25));
+      const e=row?.1:.24,low=roof-.035,high=roof+.63,slope=Math.hypot(1+e,high-low);
+      const rise=(high-low)/slope;
+      buf('tile',cx,cz).quad(P(0,low,e),P(L,low,e),P(L,high,-1),P(0,high,-1),
+        [n[0]*rise,(1+e)/slope,n[2]*rise],uv(L/2.18,.68),[.9,.81,.77]);
+      Q.quad(P(L,low,-1),P(0,low,-1),P(0,high,-1),P(L,high,-1),
+        [-n[0],0,-n[2]],uv(L/3,.25),tint);
+      // Stepped neighbours expose both ends. Tuck the lower inside
+      // corner into the roof to keep adjoining cheeks off the same plane.
+      for(const sign of [-1,1]){
+        const s=sign<0?0:L,k=Q.nv,nx=sign*dx,nz=sign*dz;
+        Q.v(...P(s,low,e),nx,0,nz,0,0,...trim);
+        Q.v(...P(s-sign*.016,low,-1),nx,0,nz,(1+e)/3,0,...trim);
+        Q.v(...P(s,high,-1),nx,0,nz,(1+e)/3,(high-low)/3,...trim);
+        if(sign<0)Q.tri(k,k+2,k+1);else Q.tri(k,k+1,k+2);
+      }
     }
   }
   if(plan.blank){

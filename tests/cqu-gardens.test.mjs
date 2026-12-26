@@ -12,7 +12,7 @@ const sites=fitCqu(cquSites,W.ground);
 const close=(a,b,tolerance=.0001)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b);
 const lift=(x,z)=>cquLift(x,z,sites,W.ground);
 const height=(x,z)=>W.ground(x,z)+lift(x,z);
-const walls=[],faces={},mats={cquTile:{}},labels=[];
+const walls=[],faces={},mats={bquTile:{}},labels=[];
 const plants=makeCquGardens({
   ground:W.ground,lin:W.lin,rng:W.rng,mats,walls,roads:W.roads,
   buf(m){return {quad(a,b,c,d,n,uv,col){
@@ -26,6 +26,7 @@ const plants=makeCquGardens({
 },sites);
 
 test('paired gate piers leave 1.9 m clear across each stair',()=>{
+  assert.ok(faces.bquTile.length>sites.length);
   assert.equal(faces.cquPlate.length,2*sites.length);
   assert.equal(faces.cquIron.length,4*sites.length);
   assert.ok(walls.every(w=>w.length===4&&w.every(Number.isFinite)));

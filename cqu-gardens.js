@@ -98,7 +98,7 @@ function finishes({mats,cv,tx,roads}){
 
 function kit({buf,lin,walls,ground,mats,rng},entry){
   const {s}=entry,batches={},palette=new Map();
-  const tile=mats.cquTile?'cquTile':'plain';
+  const tile=mats.bquTile?'bquTile':'plain';
   const point=([u,y,v])=>{const [x,z]=cquPoint(s,u,v);return [x,y,z]};
   const collision=(u,v,U,V)=>walls.push([...cquPoint(s,u,v),...cquPoint(s,U,V)]);
   const quad=(m,p,c,uv)=>{
@@ -106,7 +106,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];
     const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,len=Math.hypot(nx,ny,nz);
     if(len<1e-9)return;
-    const scale=m==='cquTile'?1/2.56:.52;
+    const scale=m==='bquTile'?1/2.56:.52;
     const u=Math.hypot(x,y,z)*scale,v=Math.hypot(X,Y,Z)*scale;
     const N=ny<0&&(m==='pave'||m==='lane')?-len:len;
     if(!palette.has(c))palette.set(c,lin(c));

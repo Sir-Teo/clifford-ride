@@ -9,6 +9,8 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
+import {xiaofengTrip,xiaofengSpeed,xiaofengView} from './xiaofeng-ride.js';
+import {xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
 import {lakesideTrip,lakesideSpeed,lakesideView} from './lakeside-ride.js';
 import {crescentTrip,crescentSpeed,crescentView} from './crescent-ride.js';
 import {crescentBlocked,crescentLift} from './crescent-club.js';
@@ -254,7 +256,7 @@ const onPrivateGround=t=>(D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
   (D.crescent&&crescentBlocked(t))||(D.lakeside&&lakesideBlocked(t))||
   (D.eastCourt&&eastCourtBlocked(t))||
-  (D.west&&westBlocked(t))||
+  (D.xiaofeng&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
   (D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
@@ -284,6 +286,7 @@ const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,
     D.lakeside?lakesideLift(x,z):0,
     D.eastCourt?eastCourtLift(x,z,W.ground):0,
     D.crescent?crescentLift(x,z,W.ground):0,
+    D.xiaofeng?xiaofengLift(x,z,W.ground):0,
     D.west?westLift(x,z,W.ground):0,
     D.estatesSchool?estatesLift(x,z,W.ground):0,
     D.cultureClub?cultureClubLift(x,z,W.ground):0,
@@ -586,6 +589,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#xiaofeng':return D.xiaofeng&&{route:xiaofengTrip(W.roads),speed:xiaofengSpeed,view:xiaofengView};
     case '#lakeside':return D.lakeside&&{route:lakesideTrip(W.roads),speed:lakesideSpeed,view:lakesideView};
     case '#crescent':return D.crescent&&{route:crescentTrip(W.roads),speed:crescentSpeed,view:crescentView};
     case '#estates':return D.estatesSchool&&{route:estatesTrip(W.roads),speed:estatesSpeed,view:estatesView};
@@ -988,6 +992,8 @@ function tick(dt){
     Math.hypot(c.x-clamp(c.x,150,401),c.z-clamp(c.z,117,331),al*1.8),
     Math.hypot(c.x-clamp(c.x,438,525),c.z-clamp(c.z,307,344),al*1.8));
   const fill=time===0?(1-rain)*Math.max(
+    // Ground bounce keeps shaded doors and recesses legible from the bike.
+    .59*clamp((60-al)/44,0,1),
     clamp((96-Math.min(courtDistance,laneDistance))/47,0,1),
     .74*clamp((63-terraceDistance)/49,0,1),
     .68*clamp((48-villas)/37,0,1)):0;

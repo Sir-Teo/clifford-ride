@@ -10,6 +10,8 @@ import {makeBanshanGarden} from './banshan-garden.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeXiaofengTowers} from './xiaofeng-towers.js';
+import {makeXiaofengGrounds} from './xiaofeng-site.js';
 import {makeLakeside} from './lakeside-school.js';
 import {makeEastCourt} from './east-court.js';
 import {makeCrescent} from './crescent-club.js';
@@ -787,6 +789,10 @@ export function makeLandmarks(scene){
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
   const site={...W,...campus};
   lakeItems=[];
+  if(W.D.xiaofeng){
+    makeXiaofengTowers(site);
+    lakeItems.push(...makeXiaofengGrounds(site));
+  }
   if(W.D.lakeside)lakeItems.push(...makeLakeside(site));
   if(W.D.eastCourt)lakeItems.push(...makeEastCourt(site));
   if(W.D.crescent)lakeItems.push(...makeCrescent(site));

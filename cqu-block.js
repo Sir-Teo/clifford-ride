@@ -1,6 +1,6 @@
 // C区. Each section is a pair of mirrored flats and the shared stair.
 // U points east, V out towards the street, Y starts at the entrance.
-import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
 
@@ -9,22 +9,6 @@ const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]
 const lip=11.4,recess=10.86,shaft=1.04,fh=3.12,top=3*fh;
 const uv=(w=1,h=1,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const one=uv(),room=uv(.247,.247,.0015,.0015);
-
-function mosaic({mats,cv,tx,rng}){
-  if(!mats.cquTile&&cv&&tx){
-    const [canvas,g]=cv(512,512),r=rng(3168);
-    g.fillStyle='#b3b3ad';g.fillRect(0,0,512,512);
-    for(let y=0;y<512;y+=8)for(let x=0;x<512;x+=8){
-      const t=(r()<.002?149:242)+(r()*13|0);
-      g.fillStyle='rgb('+t+','+t+','+(t-2)+')';
-      g.fillRect(x,y,7.5,7.5);
-    }
-    const map=tx(canvas);
-    map.wrapS=map.wrapT=RepeatWrapping;
-    mats.cquTile=new MeshStandardMaterial({map,vertexColors:true,roughness:.77,side:DoubleSide});
-  }
-  return mats.cquTile?'cquTile':'plain';
-}
 
 function tools(env,s,wall){
   const {buf,lin,box}=env,angle=-Math.atan(s.slope);
@@ -40,6 +24,7 @@ function tools(env,s,wall){
   };
   const block=(u,y,v,w,h,d,c,m='plain')=>box(m,...point(u,y,v),w,h,d,color(c),angle);
   function panel(m,p,c,tex=one,id){
+    if(m==='bquTile'&&tex!==one)offsetMosaic(tex,s.seed);
     const P=p.map(a=>point(...a));
     if(s.side<0){P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]]}
     const [a,b,,d]=P;
@@ -376,7 +361,7 @@ function terrace(k,s,rnd){
 }
 
 export function cquBlock(env,s){
-  const k=tools(env,s,mosaic(env)),rnd=env.rng(s.seed);
+  const k=tools(env,s,terraceMosaic(env)),rnd=env.rng(s.seed);
   const c=['#f7f6f1','#faf9f6','#eeeee9','#f6f5f3'][rnd()*4|0];
   entry(k,s,c);
   for(const d of [-1,1])exterior(k,s,env,d,c,rnd);

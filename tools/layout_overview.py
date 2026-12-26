@@ -2,8 +2,8 @@
 
 python tools/layout_overview.py overview.png
 python tools/layout_overview.py detail.png --tiles 17 106795 56938 3 4
-python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769 7 8 --indexed --without-kangyi
-python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
+python tools/layout_overview.py media/kangyi-before.png --tiles 19 427167 227769 9 11 --indexed --without-kangyi
+python tools/layout_overview.py media/kangyi-after.png --tiles 19 427167 227769 9 11 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
 python tools/layout_overview.py media/estates-before.png --tiles 19 427170 227762 6 5 --indexed --without-estates
@@ -104,7 +104,7 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
-    for name in ('lakeside', 'eastCourt', 'crescent'):
+    for name in ('xiaofeng', 'lakeside', 'eastCourt', 'crescent'):
         site = data.get(name)
         if not site:
             continue
@@ -116,6 +116,11 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         for pool in site['pools']:
             draw.polygon(path(pool), '#48a6bb', '#f3eedb', max(1, round(.5*ppm)))
         for court in site['courts']:
+            if name == 'xiaofeng':
+                draw.polygon(path(court), '#dbc5ac', '#95755a')
+                for r in (3, 5.2, 8.7):
+                    draw.ellipse(rect(-628-r, 920-r, -628+r, 920+r), outline='#a28975')
+                continue
             draw.polygon(path(court), '#629555' if name == 'eastCourt' else '#a86150', '#f6eee0')
             (a, b), (x, z) = court[0], court[2]
             draw.line([point((a+x)/2, b), point((a+x)/2, z)], '#eee9d1')

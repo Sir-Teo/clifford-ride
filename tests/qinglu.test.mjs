@@ -138,3 +138,30 @@ test('74 shared approaches reach their lane without paving over its edge',()=>{
     assert.ok(setback>=.119&&setback<.25,'pavement setback at '+i);
   }
 });
+
+test('each tiled roof strip closes on both ends, even at stepped party walls',()=>{
+  const families=new Set();
+  for(const t of sites){
+    const {p,lo}=t;
+    for(const [i,wall] of qingluPlan(p,t).entries()){
+      const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(L<=2)continue;
+      const points=[],ends=[],Q={quad(){},get nv(){return points.length},
+        v(...p){points.push(p)},tri(...ids){ends.push(ids.map(id=>points[id]))}};
+      let roof;
+      qingluTrim(wall,{a,b,Q,buf:m=>({quad(...p){if(m==='tile')roof=p}}),
+        top:lo+3.1*wall.floors,hi:lo,par:1,trim:[1,1,1],tint:[1,1,1],
+        bi:t.i,cx:0,cz:0,rng:W.rng,fits:[]});
+      if(!roof){assert.equal(ends.length,0);continue}
+      families.add(wall.family);
+      assert.equal(ends.length,2);
+      for(const [side,end] of ends.entries()){
+        for(const point of [roof[side],roof[3-side]])
+          assert.ok(end.some(v=>point.every((x,j)=>x===v[j])));
+        const dot=(end[0][3]*(b[0]-a[0])+end[0][5]*(b[1]-a[1]))/L;
+        assert.ok(side?dot>.999:dot<-.999);
+      }
+    }
+  }
+  assert.deepEqual(families,new Set(['cuiyi','luyi']));
+});

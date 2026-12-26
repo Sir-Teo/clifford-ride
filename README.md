@@ -22,6 +22,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
+[Descend to 晓峰园](https://teozeng.dev/clifford-ride/#xiaofeng) opposite 康怡雅园. Follow the road for 148 metres, then turn right between the stepped towers to reach the circular court. [Compare the expanded map](https://teozeng.dev/clifford-ride/layout.html#kornville) or [see the tower photographs and height estimates](docs/xiaofeng.md).
+
 [Ride to 祈福倚湖湾幼儿园](https://teozeng.dev/clifford-ride/#lakeside). Follow 倚湖路 for 203.5 metres, then turn right through the gate and pass the slide to reach the red portico. [Compare the hillside plans](https://teozeng.dev/clifford-ride/layout.html#yihu) and [check the school photographs](docs/lakeside-kindergarten.md).
 
 [Follow the western bend](https://teozeng.dev/clifford-ride/#crescent) for 118 metres to the [glazed dome and curved galleries](docs/crescent-club.md). Look behind the raised terrace for two striped basins. By the hotel, look up for [two overhead canopies at the transport centre](docs/transport-roof.md).

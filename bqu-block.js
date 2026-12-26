@@ -1,6 +1,7 @@
 // 祈福 A区 and B区. One house per front door. Mirror the private stair
 // and the rest of the house together about the local centreline.
-import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
+import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {bquPoint,bquDoor} from './bqu-site.js';
 
@@ -9,22 +10,6 @@ const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]
 const lip=11.4,recess=10.68,back=9.23,top=9.25,deck=6.22,cap=7.25;
 const uv=(w=1,h=1,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const one=uv(),room=uv(.247,.247,.0015,.0015);
-
-function mosaic({mats,cv,tx,rng}){
-  if(!mats.bquTile&&cv&&tx){
-    const [canvas,g]=cv(512,512),r=rng(94653);
-    g.fillStyle='#b3b3ad';g.fillRect(0,0,512,512);
-    for(let y=0;y<512;y+=8)for(let x=0;x<512;x+=8){
-      const t=(r()<.002?146:240)+(r()*15|0);
-      g.fillStyle='rgb('+t+','+t+','+(t-2)+')';
-      g.fillRect(x,y,7.5,7.5);
-    }
-    const map=tx(canvas);
-    map.wrapS=map.wrapT=RepeatWrapping;
-    mats.bquTile=new MeshStandardMaterial({map,vertexColors:true,roughness:.77,side:DoubleSide});
-  }
-  return mats.bquTile?'bquTile':'plain';
-}
 
 function tools(env,s,wall){
   const {buf,lin,box}=env,angle=-Math.atan(s.slope);
@@ -48,6 +33,7 @@ function tools(env,s,wall){
   };
   const block=(u,y,v,w,h,d,c,m='plain')=>box(m,...point(u,y,v),w,h,d,color(c),angle);
   function panel(m,p,c,tex=one,id){
+    if(m==='bquTile'&&tex!==one)offsetMosaic(tex,s.seed);
     const P=p.map(a=>point(...a));
     if(s.side*hand<0){P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]]}
     const [a,b,,d]=P;
@@ -553,7 +539,7 @@ function roof(k,s,c,rnd){
 }
 
 export function bquBlock(env,s){
-  const k=tools(env,s,mosaic(env)),r=env.rng(s.seed);
+  const k=tools(env,s,terraceMosaic(env)),r=env.rng(s.seed);
   if(k.aqu&&!env.mats.aquCanopy)env.mats.aquCanopy=new MeshStandardMaterial({
     vertexColors:true,metalness:.17,roughness:.22,side:DoubleSide,
     transparent:true,opacity:.56,depthWrite:false

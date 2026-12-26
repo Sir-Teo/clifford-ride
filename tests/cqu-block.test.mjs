@@ -4,12 +4,13 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {fitCqu,cquSites} from '../cqu-site.js';
 import {cquBlock} from '../cqu-block.js';
+import {bquBlock} from '../bqu-block.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
 const sites=fitCqu(cquSites,W.ground);
 const near=(x,y)=>Math.abs(x-y)<1e-6;
 
-function inspect(s,mats={cquTile:{}}){
+function inspect(s,mats={bquTile:{}}){
   const a=s.width/2,fits=[],lights=[],tiles=[],arches=[],steps=[],door=[],brows=[],boxes=[];
   let triangles=0;
   function local([x,y,z]){
@@ -32,7 +33,7 @@ function inspect(s,mats={cquTile:{}}){
       const [x,y,z]=p[0],[X,Y]=p[2];
       lights.push({x:(x+X)/2,y:(y+Y)/2,v:z,n:s.side*n[2],id});
     }
-    if(m==='cquTile'){
+    if(m==='bquTile'){
       const [x,y,z]=p[0],[X,Y]=p[2];
       if(near(Math.abs(x),a)&&near(X,x)&&near(z,10.86)&&near(p[1][2],0)||
          near(Math.abs(x),a)&&near(X,x)&&near(z,0)&&near(p[1][2],10.86)){
@@ -106,5 +107,39 @@ test('one shared mosaic per scene and repeatable balcony and terrace details',()
     assert.deepEqual(inspect(s),inspect(s));
   }
   assert.equal(count,1);
-  assert.ok(env.mats.cquTile.map);
+  assert.ok(env.mats.bquTile.map);
+});
+
+test('A/B/C walls share one texture and batch key in either build order',()=>{
+  const draws=[[bquBlock,W.D.aqu.sites[0]],[bquBlock,W.D.bqu.sites[0]],[cquBlock,sites[0]]];
+  for(const sequence of [draws,draws.slice().reverse()]){
+    let canvases=0;
+    const env={mats:{},lin:W.lin,rng:W.rng,box(){},
+      cv(){canvases++;return [{},{fillRect(){}}]},tx:()=>({})};
+    for(const [build,site] of sequence){
+      const used=new Set();
+      build({...env,buf(m){used.add(m);return {quad(){}}}},site);
+      assert.ok(used.has('bquTile'));
+      assert.ok(!used.has('cquTile'));
+    }
+    assert.equal(canvases,1);
+  }
+});
+
+test('seeded wear changes between homes without moving the grout grid',()=>{
+  const collect=seed=>{
+    const uv=[];
+    cquBlock({mats:{bquTile:{}},lin:W.lin,rng:W.rng,box(){},
+      buf:m=>({quad(a,b,c,d,n,tex){
+        if(m==='bquTile'&&Math.abs(n[2])>.999&&Math.min(a[1],c[1])<sites[0].base)
+          uv.push(...tex.flat());
+      }})},{...sites[0],seed});
+    return uv;
+  };
+  const a=collect(1),b=collect(66);
+  assert.ok(a.length>0);
+  assert.deepEqual(a,collect(1));
+  assert.equal(a.length,b.length);
+  assert.ok(a.some((v,i)=>!near(v,b[i])));
+  assert.ok(a.every((v,i)=>near((v-b[i])*64,Math.round((v-b[i])*64))));
 });
