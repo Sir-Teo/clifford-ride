@@ -35,6 +35,7 @@ import {individualSites} from './hongfu-site.js';
 import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
+import {isHuoliAnnex} from './huoli-annex.js';
 import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
 import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
@@ -756,6 +757,11 @@ export function makeBuildings(){
     const {floors:sourceFloors,podium,height,crown}=buildingProfile(D.buildings[bi],lk?.[7]);
     const levels=cuiyi?5:sourceFloors;
     let {lo,hi}=floorRange(p);
+    if(isHuoliAnnex(D.buildings[bi])){
+      tops.push({p,st,name,lo:hi,top:hi+16.5,floors:levels,huoliAnnex:true});
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     const part=D.buildings[bi][6];
     if(part?.base!==undefined)hi=bases.get(part.base);
     else if(part)bases.set(bi,hi);

@@ -10,6 +10,8 @@ The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52
 
 [Ride past 祈福缤纷世界](https://teozeng.dev/clifford-ride/#wonderland) on the westbound side of 鸿福路. The 185 m ride follows the bend towards 学院路. Look back [from the school field](https://teozeng.dev/clifford-ride/#schoolpitch) or see the [east bridge at night](https://teozeng.dev/clifford-ride/#eastbridge). [Compare the two street plans](https://teozeng.dev/clifford-ride/layout.html#wonderland) and [read the photo notes](docs/wonderland-front.md).
 
+[Inspect the L-shaped building](https://teozeng.dev/clifford-ride/#northwing) near 活力花园. [Five aerial views](docs/huoli-annex.md) helped distinguish the low canopy from the main roof.
+
 [Ride to 祈福交通中心](https://teozeng.dev/clifford-ride/#terminal) under the glass crossing from Mingwang. Look up from [metro exit B](https://teozeng.dev/clifford-ride/#wonderland2), [compare the two station plans](https://teozeng.dev/clifford-ride/layout.html#terminal) or [inspect the bridges and bus bays](docs/transport-roof.md).
 
 [Ride past the resort clock](https://teozeng.dev/clifford-ride/#club) at 祈福度假俱乐部. Look down on the [water park](https://teozeng.dev/clifford-ride/#waterpark), stand beside the [sprayers](https://teozeng.dev/clifford-ride/#splash) or visit the [frog terrace](https://teozeng.dev/clifford-ride/#frog) and [roof courts](https://teozeng.dev/clifford-ride/#tennis). [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html#club) and [see the references](docs/water-club.md).
@@ -58,7 +60,7 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. The bike stops opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
 
-[Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the 368-metre route around the eastern towers. Look for the steel canopy beside the two [33-storey towers](docs/huoli-layout.md) after the bend onto 鸿福路. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
+[Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the 368-metre route around the eastern towers. Look for the steel canopy beside the two [33-storey towers](docs/huoli-layout.md) after the bend onto 鸿福路. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Look across the footbridge](https://teozeng.dev/clifford-ride/#poolwalk) and [see the stone elephants](https://teozeng.dev/clifford-ride/#stonepair). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
 
 [Ride to the covered yard](https://teozeng.dev/clifford-ride/#yard) north of 活力花园. Follow the southbound lane for 48 metres, then look right for two long sawtooth roofs. In the game you can ride between them. [Compare the area](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the aerial evidence](docs/vehicle-yard.md).
 

@@ -19,6 +19,7 @@ import {atLuyi25} from './hongfu-site.js';
 import {qingyiBayBlocked} from './qingyi-lanes.js';
 import {blocksWonderlandWest} from './wonderland-west.js';
 import {blocksWonderlandSouth} from './wonderland-south.js';
+import {blocksHuoliAnnex} from './huoli-annex.js';
 import {wonderlandTrip,wonderlandSpeed,wonderlandView,wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
@@ -66,7 +67,7 @@ import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
 import {mingduTrip,mingduSpeed,mingduView} from './mingdu-ride.js';
 import {mingduBlocked,mingduLift,mingduCars} from './mingdu-court.js';
 import {mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
-import {huoliTrip,huoliSpeed,huoliView} from './huoli-ride.js';
+import {huoliTrip,huoliSpeed,huoliView,huoliLook} from './huoli-ride.js';
 import {huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {breezeTrip,breezeSpeed,breezeView} from './breeze-ride.js';
@@ -256,10 +257,12 @@ function setTime(i){
   const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
   const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
+  const gardenDay=i===0&&huoliLook(location.hash);
+  const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -378,9 +381,11 @@ const advance=roadFollower(W.roads);
 performance.mark('I-graph');
 // ---------- plants, lamps, cars
 const hotel=D.buildings.some(isCliffordHotel);
+const annex=W.tops.some(t=>t.huoliAnnex);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+  !(annex&&blocksHuoliAnnex(t)) &&
   !(D.luyi25&&atLuyi25(t)) &&
   !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
@@ -728,7 +733,7 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 const viewMin=()=>atGarden?6:sitePreset?.d<=35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
@@ -1087,7 +1092,7 @@ function tick(dt){
   if(oldRain!==rain)atmosphere();
   impact.value=calm?0:rain;
   if(W.mats.clinicFlow&&!calm)W.mats.clinicFlow.map.offset.y=(W.mats.clinicFlow.map.offset.y-1.96*dt)%1;
-  if(!calm&&D.waterClub)waterTime.value+=dt;
+  if(!calm&&(D.waterClub||D.huoli))waterTime.value+=dt;
   wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(mode==='ride')ride(dt);
   const k=1-Math.exp(-dt*7);for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm&&!atGarden&&!sitePreset)goal.yaw+=dt*.012;

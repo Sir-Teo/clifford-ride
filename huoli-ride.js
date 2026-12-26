@@ -31,3 +31,11 @@ export function huoliView(distance,remaining){
     -1.43*look(distance-249,29)-.95*look(remaining-85,28)-.87*look(remaining-49,18)-1.47*end;
   return {pan,tilt:.11+.37*pan*pan-.69*end-.69*look(distance-249,29)**2};
 }
+
+export function huoliLook(hash){
+  switch(hash){
+    case '#northwing':return {x:206,z:-803,d:44,yaw:1.16,p:.59,focus:7.4};
+    case '#poolwalk':return {x:30,z:-705,d:32,yaw:-.75,p:.285,focus:2.9};
+    case '#stonepair':return {x:-6.4,z:-715.1,d:10.85,yaw:-.03,p:.067,focus:3.67};
+  }
+}

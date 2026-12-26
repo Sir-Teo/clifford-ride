@@ -56,7 +56,9 @@ function expanded(poly,r){
 // A tileable caustic field in R and two slopes in GB. Generate it once,
 // then advect two scales in opposite directions on the GPU. Mip filtering
 // fades the small ripples at aerial scale and during oblique views.
-export function poolMaterial(){
+let field;
+export function poolField(){
+  if(field)return field;
   const n=256,pixels=new Uint8Array(n*n*4);
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){
     const x=tau*i/n,z=tau*j/n,k=(j*n+i)*4;
@@ -72,6 +74,12 @@ export function poolMaterial(){
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;
   map.generateMipmaps=true;map.anisotropy=4;map.needsUpdate=true;
+  field=map;
+  return map;
+}
+
+export function poolMaterial(){
+  const map=poolField();
   const m=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.22,metalness:.035,envMapIntensity:1.12});
   m.onBeforeCompile=s=>{
     s.uniforms.poolTime=waterTime;

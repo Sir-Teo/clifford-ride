@@ -81,7 +81,8 @@ import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
 import {wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
-import {fuhuaPaving} from './fuhua-paving.js';
+import {buildHuoliAnnex} from './huoli-annex.js';
+import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {wonderlandWest} from './wonderland-west.js';
 import {wonderlandFront} from './wonderland-front.js';
@@ -810,7 +811,8 @@ function streets(){
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){const a=W.at(q,d),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
-      if(occupiesHujingVerge(q.i,x,z))continue;
+      if(fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;
       if(bench){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}
@@ -874,6 +876,8 @@ export function makeLandmarks(scene){
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
   const site={...W,...campus,cv,tx};
   lakeItems=[];
+  const annex=tops.find(t=>t.huoliAnnex);
+  if(annex)lakeItems.push(...buildHuoliAnnex(site,annex));
   if(W.D.waterClub)lakeItems.push(...clubPool(site));
   if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
   if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));
@@ -894,7 +898,7 @@ export function makeLandmarks(scene){
   if(W.D.huoli2)eastGate({ground,box,buf,lin,walls,cyl,solid,sign});
   mingduTrees=W.D.mingdu?makeMingduCourt({ground,box,buf,lin,walls,cyl}):[];
   if(W.D.mingdu)makeMingduGate({ground,box,buf,lin,walls,cyl,solid,sign});
-  huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
+  huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,tops}):[];
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.breeze)breezeSigns({ground,box,buf,lin,walls,sign});

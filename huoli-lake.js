@@ -1,6 +1,8 @@
 // 活力花园. The two shores are mapped areas 178 and 179. The bridge,
 // sculptures and planting are interpretations of the Dynamic Garden photos.
 import * as T from './lib/three.module.min.js';
+import {elephant} from './huoli-elephants.js';
+import {gardenWater} from './huoli-water.js';
 
 export const huoliPools=[
   [[-72.4,-707],[-72.9,-698.4],[-64.7,-696.8],[-48,-691.5],[-27.1,-683.3],[33.6,-683.8],[36,-692.8],[33.8,-698.4],[28.3,-706.4],[27.7,-712.8],[23.7,-717.7],[10.5,-723.4],[-26.4,-714.5],[-48.2,-715.6],[-66.1,-711.7]],
@@ -102,26 +104,29 @@ for(const [x,z] of [[-60,-691],[-42,-682],[-29,-678],[-9,-677],[5,-677],[18,-677
     plants.push({x:x+d,z,k:d?2:1,s:(d?.93:1.14)+.15*Math.sin(x+d)});
   }
 }
-export const huoliPlants=()=>plants;
-
-// A repeating field of small glazed mosaic tiles beneath the moving normal
-// texture. Keep grout subtle at a distance with mip filtering.
-function water(normalMap){
-  const n=256,p=new Uint8Array(n*n*4);
-  for(let x=0;x<n;x++)for(let z=0;z<n;z++){
-    const i=(z*n+x)*4,t=Math.sin(311*(x>>4)+217*(z>>4));
-    const l=!(x%16&&z%16)?1.13:1+.085*t+.023*Math.sin(z*x);
-    p[i]=42*l;p[i+1]=158*l;p[i+2]=202*l;p[i+3]=255;
+// The lower crowns in the garden photos fill the strip between the
+// coping and the towers. Break the planting at both bridge landings.
+const borders=[
+  [[-43,-720],[-24,-719.1],[-11,-722.6],[7,-728.1],[19,-724]],
+  [[-32,-680.7],[-13,-679.6],[7,-679.8],[25,-679.9]],
+  [[42,-733.4],[58,-742],[73,-742.3]],
+  [[52,-676.4],[67,-676.3],[78.1,-680],[83.1,-698],[84.5,-714.6]],
+];
+for(const row of borders)for(let j=1;j<row.length;j++){
+  const a=row[j-1],b=row[j],n=Math.ceil(dist(a,b)/1.3);
+  for(let i=0;i<n;i++){
+    const [x,z]=mix(a,b,i/n);
+    const v=Math.sin(37*x+19*z),u=Math.cos(11*x+29*z);
+    const shrub={x:x+.23*v,z:z+.26*u,k:2,s:1.05+.24*v,c:[.9+.11*u,1.12,.82]};
+    if(!huoliBlocked(shrub)&&!plants.some(t=>t.k===2&&dist([x,z],[t.x,t.z])<.96))
+      plants.push(shrub);
+    if(i%4)continue;
+    const tree={x,z,k:(i/4+j)%3?1:0,s:.79+.13*u};
+    if(!huoliBlocked(tree)&&!plants.some(t=>t.k<2&&dist([x,z],[t.x,t.z])<3.85))
+      plants.push(tree);
   }
-  const map=new T.DataTexture(p,n,n);
-  map.wrapS=map.wrapT=T.RepeatWrapping;
-  map.colorSpace=T.SRGBColorSpace;
-  map.generateMipmaps=true;
-  map.minFilter=T.LinearMipMapLinearFilter;
-  map.magFilter=T.LinearFilter;
-  map.needsUpdate=true;
-  return new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(.113,.113),roughness:.19,metalness:.12});
 }
+export const huoliPlants=()=>plants;
 
 function tools(env){
   const {buf,lin}=env;
@@ -144,15 +149,25 @@ function tools(env){
     for(let j=0;j<P.count;j++){
       const u=P.getX(j)*w,v=P.getZ(j)*d;
       const l=N.getX(j)/w,m=N.getY(j)/h,n=N.getZ(j)/d,len=Math.hypot(l,m,n);
+      const damp=.78+.22*P.getY(j);
       b.v(x+cos*u-sin*v,y+P.getY(j)*h,z+cos*v+sin*u,
-        (cos*l-sin*n)/len,m/len,(cos*n+sin*l)/len,0,0,...col);
+        (cos*l-sin*n)/len,m/len,(cos*n+sin*l)/len,0,0,col[0]*damp,col[1]*damp,col[2]*damp);
     }
     if(g.index)for(const i of g.index.array)b.tri(k+i);
     else for(let i=0;i<P.count;i++)b.tri(k+i);
   }
   return {...env,flat,face,wall,blob};
 }
-const stone=new T.IcosahedronGeometry(1,0),round=new T.SphereGeometry(1,12,8);
+// Round the exposed edge, compress the underside and darken the wet
+// stone at the waterline. The scale and lean change along each run.
+const stone=new T.SphereGeometry(1,7,4);
+const vertices=stone.attributes.position;
+for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i);
+  const k=1+.09*Math.cos(x*7+z*4+y*12);
+  vertices.setXYZ(i,x*k+.08*y,.81*y+.14*x-.08*z,z*k-.065*y);
+}
+stone.computeVertexNormals();
 const sand=['#b9a083','#b29d84','#c8ad8a','#d6c09f'];
 function shore(e,i){
   const {walls,ground,flat,wall,face,blob}=e,p=huoliPools[i],edge=decks[i],level=levels[i],h=level+.31;
@@ -171,15 +186,15 @@ function shore(e,i){
       const cut=spans.some(r=>inside(r,q,.48));
       if(cut){if(start)walls.push([...start,...u]);start=null;continue}
       start??=u;
-      const r=Math.sin(l*421+j*123);
-      if((j+i)%4!==1||l%6<2)blob(q[0],level+.176,q[1],.55+.1*r,.28+.11*r,.42+.09*r,
-        sand[(l+3*j)%4],Math.atan2(b[1]-a[1],b[0]-a[0]));
+      const r=Math.sin(l*2.18+j*1.74),s=Math.sin(l*4.347+j*1.164);
+      if(Math.sin(.33*l+j)>.16||r<-.78)blob(q[0],level+.083,q[1],1.14+.36*r,.34+.17*s,.51+.17*r,
+        sand[(l+3*j)%4],Math.atan2(b[1]-a[1],b[0]-a[0])+.24*s);
     }
     if(start)walls.push([...start,...b]);
   }
 }
 
-function crossing({wall,face,ground,box,walls}){
+function crossing({wall,face,ground,box,cyl,blob,walls}){
   const iron='#3c3631',cream='#ebdfc8';
   for(const [i,p] of spans.entries()){
     const h=spanHeights(i,ground);
@@ -193,25 +208,46 @@ function crossing({wall,face,ground,box,walls}){
         [h[u]+.018,h[v]+.018,h[v]+.018,h[u]+.018],cream);
       if(!i&&u===0)wall(p[0],p[1],h[0],h[1],Math.min(h[0],h[1])-.4,'#938770');
       if(u===0&&i===spans.length-1)wall(p[2],p[3],h[2],h[3],Math.min(h[2],h[3])-.4,'#938770');
-      // Two lightly sagging chains on square stone piers.
+      // Thin double uprights over the central span, stone returns with
+      // small planted urns on the approaches. Rails stay on the wall line.
       walls.push([...a,...b]);
-      const n=Math.ceil(dist(a,b)/2.8);
+      const chain=i>=2&&i<=6;
+      const n=Math.ceil(dist(a,b)/(chain?2.19:2.8));
+      const yaw=Math.atan2(a[1]-b[1],b[0]-a[0]);
       for(let j=0;j<=n;j++){
         const [x,z]=mix(a,b,j/n);
         const pier=h[u]+(h[v]-h[u])*j/n;
         if(j<n||i===spans.length-1){
-          box('plain',x,pier,z,.259,.94,.259,'#c4ac8d');
-          box('plain',x,pier+.932,z,.303,.062,.303,cream);
-          box('plain',x,pier,z,.32,.095,.32,'#a18772');
+          if(chain&&(i!==2||j)){
+            for(const d of [-.045,.045])
+              box('metal',x+d*Math.cos(yaw),pier,z-d*Math.sin(yaw),.029,1.035,.039,iron,yaw);
+            box('metal',x,pier+1.02,z,.14,.032,.055,iron,yaw);
+            box('metal',x,pier,z,.17,.045,.14,iron,yaw);
+          }else{
+            box('plain',x,pier,z,.29,1.02,.29,'#c4ac8d',yaw);
+            box('plain',x,pier+.988,z,.35,.062,.35,cream,yaw);
+            box('plain',x,pier,z,.35,.095,.35,'#a18772',yaw);
+            if(!j&&[1,2,7,8].includes(i)){
+              cyl('plain',x,pier+1.05,z,.119,.171,'#a56743',10,.167);
+              cyl('plain',x,pier+1.19,z,.182,.048,'#bc8458',10);
+              for(let f=0;f<9;f++){
+                const t=f*2.4;
+                blob(x+.12*Math.cos(t),pier+1.32+.044*Math.sin(f),z+.12*Math.sin(t),
+                  .136,.082,.069,f%2?'#55763a':'#344d26',t);
+              }
+            }
+          }
         }
         if(j===n)break;
-        const yaw=Math.atan2(a[1]-b[1],b[0]-a[0]);
-        for(let k=0;k<5;k++){
-          const [x,z]=mix(a,b,(j+(k+.5)/5)/n),d=dist(a,b)/(5*n);
-          const y=t=>pier+(h[v]-h[u])*t/(5*n)+.824-.21*Math.sin(Math.PI*t/5);
+        const steps=chain?7:1,d=dist(a,b)/(steps*n);
+        for(let k=0;k<steps;k++){
+          const [x,z]=mix(a,b,(j+(k+.5)/steps)/n);
+          const y=t=>pier+(h[v]-h[u])*t/(steps*n)+.968-(chain?.174:0)*Math.sin(Math.PI*t/steps);
           const y0=y(k),y1=y(k+1);
-          for(const off of [0,-.34])box('metal',x,(y0+y1)/2+off-.016,z,
-            Math.hypot(d,y1-y0)+.004,.032,.032,iron,yaw,0,Math.atan2(y1-y0,d));
+          const gauge=chain?.023:.038;
+          for(const off of (chain?[0,-.279,-.558]:[0,-.344,-.71]))
+            box('metal',x,(y0+y1-gauge)/2+off,z,
+              Math.hypot(d,y1-y0)+.003,gauge,gauge,iron,yaw,0,Math.atan2(y1-y0,d));
         }
       }
     }
@@ -219,54 +255,10 @@ function crossing({wall,face,ground,box,walls}){
   }
 }
 
-// Stone elephant with a curled, upraised trunk. An adult and a smaller
-// companion stand on staggered shelves over the blue-tiled west basin.
-function elephant(e,x,z,a,scale){
-  const h=levels[0]+.45,c='#b7ad9b',shadow='#948b7b';
-  const local=(u,v)=>[x+scale*(Math.cos(a)*u-Math.sin(a)*v),z+scale*(Math.sin(a)*u+Math.cos(a)*v)];
-  function oval(u,y,v,w,H,d,col=c){
-    const [X,Z]=local(u,v);
-    e.blob(X,h+y*scale,Z,w*scale,H*scale,d*scale,col,a,round);
-  }
-  e.cyl('plain',x,h-.58,z,2.04*scale,.58,'#bfaa8c',9,1.78*scale);
-  for(let j=0;j<12;j++){
-    const [X,Z]=local(1.78*Math.cos(Math.PI*j/6),1.78*Math.sin(Math.PI*j/6));
-    e.blob(X,h-.29,Z,.78*scale,.39,.58*scale,sand[j%4],j);
-  }
-  oval(-.18,1.54,0,1.35,.91,.79);
-  oval(1,1.91,0,.76,.79,.69);
-  for(const s of [-1,1]){
-    oval(.72,1.84,s*.665,.57,.69,.148,shadow);
-    oval(.79,1.87,s*.708,.53,.644,.144);
-    oval(1.49,2.07,s*.466,.067,.048,.047,'#534b40');
-    for(const u of [-1,.53]){
-      const [X,Z]=local(u,s*.415);
-      e.cyl('white',X,h-.02,Z,.246*scale,1.43*scale,c,10,.33*scale);
-      oval(u+.019,.112,s*.415,.277,.131,.27,shadow);
-    }
-  }
-  // Sweep a tapering elliptical section along the trunk instead of stacking balls.
-  const curve=new T.CatmullRomCurve3([[1.32,1.88],[1.78,1.74],[2.13,1.98],[2.29,2.67],[2.55,3.11],[2.49,3.41]]
-    .map(([u,y])=>new T.Vector3(u,y,0)));
-  const col=e.lin(c),b=e.buf('white',x,z),k=b.nv,n=12;
-  for(let i=0;i<=22;i++){
-    const v=curve.getPoint(i/22),t=curve.getTangent(i/22),r=.098+.215*(1-i/22)**2;
-    for(let j=0;j<n;j++){
-      const m=Math.cos(Math.PI*2*j/n),w=Math.sin(Math.PI*2*j/n),u=-t.y*m;
-      const [X,Z]=local(v.x+u*r,w*r);
-      b.v(X,h+(v.y+t.x*m*r)*scale,Z,Math.cos(a)*u-Math.sin(a)*w,t.x*m,
-        Math.sin(a)*u+Math.cos(a)*w,0,0,...col);
-      if(i){
-        const l=k+i*n+j,r1=k+i*n+(j+1)%n;
-        b.tri(l,r1,l-n,r1,r1-n,l-n);
-      }
-    }
-  }
-  oval(2.49,3.41,0,.106,.054,.106,shadow);
-}
-
+// Keep the stone shelves anchored to the west basin even if its level changes.
+const figures=[[-10,-715.3,.41,1.04],[-5.5,-716.3,.54,.74]];
 export function makeHuoliLake(env){
-  env.mats.huoliWater??=water(env.waterMat?.normalMap??null);
+  env.mats.huoliWater??=gardenWater(env.tops,[...beds,...figures.map(([x,z,,s])=>[x,z,s*2.22])]);
   const e=tools(env);
   for(let i=0;i<2;i++)shore(e,i);
   crossing(e);
@@ -279,7 +271,12 @@ export function makeHuoliLake(env){
       e.blob(q[0],h-.26,q[1],.68,.41,.56,sand[i%4],i*.51);
     }
   }
-  elephant(e,-10,-715.3,1.16,1.04);
-  elephant(e,-5.5,-716.3,1.84,.74);
+  // Low, weathered stone connects both shelves back to the bank.
+  for(const [x,z,w,h,d,a,t] of [
+    [-12.2,-715.72,1.72,.56,1.25,-.4,1],[-10.3,-717.75,2.55,.59,1.69,-.1,2],
+    [-8.14,-717.37,2.18,.53,1.68,.26,1],[-6.76,-715.88,1.29,.48,.89,.03,3],
+    [-5.73,-718.65,2.28,.57,1.85,-.18,0],[-4.21,-716.96,1.43,.41,.86,.14,1]
+  ])e.blob(x,levels[0]+.09,z,w,h,d,sand[t],a);
+  for(const f of figures)elephant(e,...f,levels[0]+.45);
   return huoliPlants();
 }
