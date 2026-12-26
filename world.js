@@ -1,3 +1,4 @@
+import {oldYardModel} from './oldyard-site.js';
 import {officeModel} from './office-site.js';
 import {roof as officeRoof} from './office-tower.js';
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
@@ -106,7 +107,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
       [1138,1139,1140].every(i=>banshanProfile(i,D.buildings[i],D.zones[19]?.[0])))D={...D,banshan:true};
   if(hash(569)===-38922380&&[5787,5788].every(i=>huoli2Profile(i,D.buildings[i],D.zones[37]?.[0])))
     D={...D,huoli2:true};
-  D=individualSites(D,terr,box,pts);
+  D=oldYardModel(individualSites(D,terr,box,pts));
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];

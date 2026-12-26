@@ -1,3 +1,7 @@
+import {platformRings,gallery as yardGallery,galleryWidth,yardTrees} from '../oldyard-site.js';
+import {yardApron,yardApronBlocked} from '../oldyard-apron.js';
+import {yardLinkPlan,yardLinkBlocked} from '../oldyard-link.js';
+import {flowers,onPlaza} from '../wonderland-plaza.js';
 import {officeBlocked,tower,podium} from '../office-site.js';
 import {officeGardensBlocked,makeOfficeGardens,officeBeds} from '../office-gardens.js';
 import {officeLinkBlocked} from '../office-link.js';
@@ -98,6 +102,7 @@ const beforeAcademy=beforeHospital||process.argv.includes('--without-academy');
 // the original rings, swimming pool bounds and planting clearances.
 const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
 if(beforeAcademy||process.argv.includes('--without-office'))raw.office=false;
+if(raw.office===false||process.argv.includes('--without-busyard'))raw.oldYard=false;
 if(beforeAcademy)raw.academy=false;
 if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
@@ -179,6 +184,7 @@ for(const [X,Z,k,s] of D.items){
       (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
   if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
      (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
+  if(onPlaza(t)||D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))continue;
   if(D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))continue;
   if(D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))continue;
   if(D.xiaofeng&&xiaofengBlocked(t))continue;
@@ -199,6 +205,7 @@ for(const [X,Z,k,s] of D.items){
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
+if(D.oldYard)for(const {x,z,s,k} of yardTrees)if(k<2)trees.push([x,z,s,k]);
 if(D.office){
   const batch=new W.Buf();
   for(const {x,z,k,s} of makeOfficeGardens({...W,buf:()=>batch}))if(k<2)trees.push([x,z,s,k]);
@@ -298,6 +305,11 @@ function earlierCars(blocked){
     if(blocked(t))parkedCar(t);
   }
 }
+// The former platforms displace 17 cars and their bays along road 538.
+// The next two cars sit beyond the hardstanding and stay in both maps.
+const yardParking=t=>t.x>=250&&t.x<=390&&t.z>=-1000&&t.z< -915&&(!D.oldYard||!yardApronBlocked(t));
+parkingPads(D.bays.filter(([x,z])=>yardParking({x:x/10,z:z/10,k:4})));
+earlierCars(yardParking);
 // Mingdu keeps the eleven tower outlines. Show the new low shop links,
 // gate, inner court and parked cars using the same geometry as the ride.
 let mingdu;
@@ -390,6 +402,7 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  flowers,busyard:D.oldYard?{platformRings,gallery:yardGallery,galleryWidth,yardApron,yardLinkPlan}:null,
   office:D.office?{tower,podium,beds:officeBeds}:null,
   academy:D.academy?academyMap:null,
   hospital:D.hospitalNorth?hospitalMap:null,vehicleYard:D.vehicleYard?vehicleYardMap:null,

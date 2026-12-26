@@ -1,3 +1,6 @@
+import {platformRings,gallery,galleryWidth} from './oldyard-site.js';
+import {yardApron} from './oldyard-apron.js';
+import {yardLinkPlan} from './oldyard-link.js';
 import {siteBuildings} from './hupan-site.js';
 function surface(canvas){
   const {width:w,height:h}=canvas.getBoundingClientRect();
@@ -57,6 +60,18 @@ export function paintMap(canvas,world,trip,footprints=mapFootprints(world)){
     line(ring);
     ctx.fillStyle='#89c7d3';
     ctx.fill();
+  }
+  if(world.D.oldYard){
+    ctx.beginPath();
+    line(yardApron);
+    ctx.fillStyle='#e6e4d8';
+    ctx.fill();
+    ctx.beginPath();
+    for(const ring of platformRings)line(ring);
+    ctx.fillStyle='#98babc';
+    ctx.fill();
+    plot(gallery,'#98babc',galleryWidth*k);
+    plot(yardLinkPlan,'#99a799',4.8*k);
   }
   ctx.beginPath();
   for(const ring of footprints){

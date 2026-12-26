@@ -1,3 +1,6 @@
+import {makeYardApron} from './oldyard-apron.js';
+import {makeYardLink} from './oldyard-link.js';
+import {makeYardPlatforms} from './oldyard-platforms.js';
 import {makeOfficeTower} from './office-tower.js';
 import {makeOfficeFountain} from './office-fountain.js';
 import {makeOfficeLink} from './office-link.js';
@@ -515,6 +518,11 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
       positions.setY(i,positions.getY(i)+t*(W.roadY(6)+.11-.065));
     }
     apron.geometry.computeVertexNormals();
+  }
+  if(W.D.oldYard){
+    makeYardApron(site);
+    lakeItems.push(...makeYardPlatforms(site));
+    makeYardLink(site);
   }
   const office=tops.find(t=>t.office);
   if(office){

@@ -1,3 +1,7 @@
+import {yardTrip,yardSpeed,yardView} from './oldyard-ride.js';
+import {yardLook} from './oldyard-site.js';
+import {yardApronBlocked} from './oldyard-apron.js';
+import {yardLinkBlocked} from './oldyard-link.js';
 import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
@@ -231,7 +235,11 @@ function setTime(i){
   // Late morning in the narrow garden between the hotel and the offices.
   // A higher sun clears the hotel's roof and reaches the fountain.
   const court=i===0&&D.office&&officeLook(location.hash);
-  const t=TIMES[i],a=(court?84:t.az)*Math.PI/180,e=(court?74:t.el)*Math.PI/180,storm=showerLight(i);
+  // Afternoon sunlight from the northwest clears the tall mall frontage
+  // and falls across the open yard and the north-facing arcade.
+  const yard=i===0&&D.oldYard&&(location.hash==='#busyard'||yardLook(location.hash));
+  const t=TIMES[i],a=(court?84:yard?282:t.az)*Math.PI/180,
+    e=(court?74:yard?56:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -273,6 +281,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
   (D.academy&&(academyBlocked(t)||academyPlazaBlocked(t)))||
   (D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
@@ -624,6 +633,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#busyard':return D.oldYard&&{route:yardTrip(W.roads),speed:yardSpeed,view:yardView};
     case '#office':return D.office&&{route:officeTrip(W.roads),speed:officeSpeed,view:officeView};
     case '#academy':return D.academy&&{route:academyTrip(W.roads),speed:academySpeed,view:academyView};
     case '#xueyuan':return schoolRoad&&{route:xueyuanTrip(W.roads),speed:xueyuanSpeed,view:xueyuanView};
@@ -665,7 +675,7 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 const viewMin=()=>atGarden?6:sitePreset?.d<35?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
@@ -1049,6 +1059,7 @@ function tick(dt){
     // Ground bounce keeps shaded doors and recesses legible from the bike.
     .59*clamp((60-al)/44,0,1),
     clamp((96-Math.min(courtDistance,laneDistance))/47,0,1),
+    D.oldYard ? .71*clamp((158-Math.hypot(c.x-343,c.z+945,al*.54))/62,0,1):0,
     D.office ? .72*clamp((59-Math.hypot(c.x-697,c.z+969,al*1.4))/37,0,1):0,
     .74*clamp((133-schoolDistance)/61,0,1),
     .74*clamp((63-terraceDistance)/49,0,1),

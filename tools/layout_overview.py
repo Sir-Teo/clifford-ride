@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/busyard-before.png --tiles 20 854371 455501 9 5 --indexed --without-busyard
+python tools/layout_overview.py media/busyard-after.png --tiles 20 854371 455501 9 5 --indexed
 python tools/layout_overview.py media/office-before.png --tiles 20 854382 455501 5 5 --indexed --without-office
 python tools/layout_overview.py media/office-after.png --tiles 20 854382 455501 5 5 --indexed
 python tools/layout_overview.py media/academy-before.png --tiles 19 427185 227756 4 11 --indexed --without-academy
@@ -102,6 +104,22 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         draw.polygon(path(ring), '#5c9db1')
         for hole in holes:
             draw.polygon(path(hole), '#aec995')
+    # The nine existing flower sculptures and paving appear on both sides
+    # of the comparison. Their scalloped crowns scale with their heights.
+    yard = data.get('busyard')
+    if yard:
+        draw.polygon(path(yard['yardApron']), '#c6c1b1', '#a6a594')
+    draw.rectangle(rect(396, -1001, 515, -919), '#d3c5b4')
+    for x, z, h in data['flowers']:
+        draw.ellipse(rect(x-5, z-5, x+5, z+5), '#efe2cc', '#998676')
+        petals = []
+        for j in range(64):
+            a = math.pi*j/32
+            r = h*(.316+.034*math.cos(8*a))
+            petals.append([x+r*math.cos(a), z+r*math.sin(a)])
+        draw.polygon(path(petals), '#86ad8f', '#417565', max(1, round(.18*ppm)))
+        r = h*.136
+        draw.ellipse(rect(x-r, z-r, x+r, z+r), '#42685e', '#e6d9ba', max(1, round(.3*ppm)))
     office = data.get('office')
     if office:
         draw.polygon(path([[619, -993], [678, -993], [693, -991.6], [722, -986.8],
@@ -516,6 +534,24 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.line(path([[x, -257], [x, -216]]), '#938678')
             for z in (-247.5, -225.5):
                 draw.rectangle(rect(375, z-.7, 386, z+.7), '#dbd5c4')
+    if yard:
+        # The northern eave overhangs the approach road. Draw it above the
+        # street with a translucent-looking blue fill and narrow panel seams.
+        for ring in yard['platformRings']:
+            draw.polygon(path(ring), '#cae0e4', '#4e747a', max(1, round(.2*ppm)))
+            a, b, c, d = ring
+            n = round(math.dist(a, b)/4.5)
+            for i in range(1, n):
+                seam = [[u+(v-u)*i/n for u, v in zip(q, r)] for q, r in [(a, b), (d, c)]]
+                draw.line(path(seam), '#99b6bc', max(1, round(.13*ppm)))
+        for line, span, colour, edge in [
+                (yard['gallery'], yard['galleryWidth'], '#cae0e4', '#4e747a'),
+                (yard['yardLinkPlan'], 4.2, '#f4ead2', '#877866')]:
+            for w, tint in [(span+.38, edge), (span, colour)]:
+                draw.line(path(line), tint, max(1, round(w*ppm)), joint='curve')
+        draw.rectangle(rect(407.8, -920.85, 438.2, -919.9), '#443d4d')
+        for x in range(479, 496):
+            draw.line(path([[x, -947.8], [x, -943.8]]), '#b4a38b')
     if office:
         # The lower terrace wraps the retained tower, then meets the covered bridge.
         draw.polygon(path(office['podium']), '#86817c', '#434843')
@@ -570,6 +606,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-busyard', action='store_true', help='Use the previous plan west of Clifford Square')
     parser.add_argument('--without-office', action='store_true', help='Use the earlier headquarters outline and planting')
     parser.add_argument('--without-academy', action='store_true', help='Use the earlier Clifford School courtyards and pool')
     parser.add_argument('--without-hospital', action='store_true', help='Use the previous hospital, yard and Hujing plans')
@@ -595,6 +632,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_busyard:
+        command.append('--without-busyard')
     if args.without_office:
         command.append('--without-office')
     if args.without_academy:
