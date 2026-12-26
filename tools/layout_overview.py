@@ -1,0 +1,118 @@
+"""Render a north-up Clifford Ride ground plan on an XYZ grid using Node and Pillow.
+
+python tools/layout_overview.py overview.png
+python tools/layout_overview.py detail.png --tiles 17 106795 56938 3 4
+
+The five numbers are zoom, west column, north row, width and height in tiles.
+Only local game data is read. Pixel (0,0) is the north-west tile corner.
+Building outlines exclude eaves. Tree crowns are symbolic and omit decorative
+plants and some runtime exclusions. Orange lines show the estate and zones.
+"""
+import argparse
+import json
+import math
+from pathlib import Path
+import subprocess
+
+from PIL import Image, ImageDraw, PngImagePlugin
+
+
+def render(data, tiles, scale=1, zones=True, trees=True):
+    zoom, west, north, cols, rows = tiles
+    lat, lon = data['origin']
+    dx = 111320 * math.cos(math.radians(lat))
+    dz = 110750
+    # Supersample narrow streets. The final image stays on the requested grid.
+    unit = 256 * scale * 2
+    world = unit * 2**zoom
+    width, height = cols * unit, rows * unit
+
+    def point(x, z):
+        phi = math.radians(lat-z/dz)
+        return ((lon+x/dx+180)*world/360 - west*unit,
+                (1-math.asinh(math.tan(phi))/math.pi)*world/2 - north*unit)
+
+    def local(col, row):
+        phi = math.atan(math.sinh(math.pi*(1-2*row/2**zoom)))
+        return ((col*360/2**zoom-180-lon)*dx, (lat-math.degrees(phi))*dz)
+
+    nw, se = local(west, north), local(west+cols, north+rows)
+    print('Game metres (x,z), NW to SE:', tuple(round(v, 2) for v in nw+se))
+    print('Pixel of (0,0):', tuple(round(v/2, 2) for v in point(0, 0)))
+    ppm = world / (360*dx)
+    image = Image.new('RGB', (width, height), '#ebeee9')
+    draw = ImageDraw.Draw(image)
+
+    def path(points):
+        return [point(x, z) for x, z in points]
+
+    def rect(a, b, c, d):
+        return [point(a, b), point(c, d)]
+
+    x0, x1, z0, z1 = data['box']
+    draw.rectangle(rect(x0, z0, x1, z1), '#d8d8c5')
+    for polygon in data['estate']:
+        draw.polygon(path(polygon), '#cad6b2')
+    fills = ['#9baa82', '#b2c393', '#73a884', '#b58171', '#6baebe', '#cfcbc1', '#d6c9aa']
+    for k, ring in data['areas']:
+        draw.polygon(path(ring), fills[k])
+    for ring, holes in data['water']:
+        draw.polygon(path(ring), '#5c9db1')
+        for hole in holes:
+            draw.polygon(path(hole), '#aec995')
+    for pool in data['pools']:
+        draw.rectangle(rect(*pool), '#489cb9')
+
+    for kind, a, b, c, d in data['sport']:
+        if kind == 'track':
+            r = min(c-a, d-b)/2
+            draw.rounded_rectangle(rect(a, b, c, d), r*ppm, '#ad6147')
+            pad = min(9, r/3)
+            draw.rounded_rectangle(rect(a+pad, b+pad, c-pad, d-pad), (r-pad)*ppm, '#77a65a')
+        else:
+            draw.rectangle(rect(a, b, c, d), '#6994a3' if kind == 'blue' else '#428c7a', 'white')
+
+    roads = [(kind, max(1, round(w*ppm)), path(p)) for kind, w, p in data['roads']]
+    for edge in [True, False]:
+        for kind, w, p in roads:
+            fill = '#99988e' if edge else '#fffcf2' if kind < 8 else '#e9e2d6'
+            draw.line(p, fill, w+(2 if edge else 0), joint='curve')
+    # Concentric plantings in the main roundabout (landmarks.js).
+    for radius, colour in [(35.8, '#537141'), (23.5, '#c9bd72'), (20, '#658443'), (14.4, '#405829')]:
+        draw.ellipse(rect(-138.6-radius, 87-radius, -138.6+radius, 87+radius), colour)
+    if trees:
+        for x, z, size, palm in data['trees']:
+            px, py = point(x, z)
+            radius = max(.9, size*ppm*(1.85 if palm else 2.65))
+            if -radius <= px < width+radius and -radius <= py < height+radius:
+                draw.ellipse((px-radius, py-radius, px+radius, py+radius),
+                             '#63955a' if palm else '#598657')
+    for style, levels, ring in data['buildings']:
+        fill = '#b27554' if style == 0 else '#475767' if levels >= 10 else '#86817c'
+        draw.polygon(path(ring), fill, '#434843')
+    if zones:
+        for polygon in data['zones'] + data['estate']:
+            if len(polygon) > 2:
+                draw.line(path(polygon+[polygon[0]]), '#d38335', max(1, scale))
+    return image.resize((width//2, height//2), Image.Resampling.LANCZOS)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--tiles', nargs=5, type=int, default=[15, 26697, 14234, 4, 3],
+                        metavar=('ZOOM', 'X', 'Y', 'COLS', 'ROWS'))
+    parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
+    parser.add_argument('--no-zones', action='store_true')
+    parser.add_argument('--no-trees', action='store_true')
+    args = parser.parse_args()
+    if args.tiles[3] < 1 or args.tiles[4] < 1 or args.tiles[0] < 0:
+        parser.error('Tile dimensions must be positive and zoom nonnegative')
+    helper = Path(__file__).with_suffix('.mjs')
+    data = json.loads(subprocess.check_output(['node', helper]))
+    plan = render(data, args.tiles, args.scale, not args.no_zones, not args.no_trees)
+    meta = PngImagePlugin.PngInfo()
+    meta.add_text('Copyright', data['attribution'])
+    meta.add_text('XYZ', ' '.join(map(str, args.tiles)))
+    plan.save(args.output, format='PNG', pnginfo=meta)
+    print(args.output, plan.size, data['attribution'])

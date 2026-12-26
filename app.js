@@ -20,7 +20,7 @@ import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
-import {gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTurf,gardenView} from './garden-lane.js';
+import {gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage} from './school-garage.js';
 import {makeLandmarks,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -202,7 +202,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
-items.push(...gardenSpaces);
+items.push(...gardenSpaces,...gardenTrees);
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
 clearMedianLamps(items);
@@ -221,7 +221,13 @@ performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s
 performance.mark('L-items');const TM=treeModels(),layers=[];performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
 const LM=litterModels(),GN=touch?5000:16000,LN=touch?3000:14000,GR=touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}
-const bldH=spatialHash(16);for(const b of D.buildings){if(b===W.metroSite.underground)continue;const p=W.pts(b[4]),x=p.map(q=>q[0]),z=p.map(q=>q[1]);bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p)}
+const bldH=spatialHash(16);
+function indexFootprint(p){
+  const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
+  bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p);
+}
+for(const b of D.buildings)if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
+for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||gardenTurf(x,z))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}

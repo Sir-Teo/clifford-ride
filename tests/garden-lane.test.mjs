@@ -35,12 +35,15 @@ function footprint(p){
   return {x:(l+r)/2,z:(a+b)/2,w:(r-l)/2,d:(b-a)/2,s:0};
 }
 
-test('twenty-four infill homes fit between the three mapped lanes, outside the original export',()=>{
-  assert.equal(tops.length,24);
+test('the full garden strip follows the change from six to four homes per row',()=>{
+  assert.equal(tops.length,136);
+  assert.equal(data.buildings.filter(G.replacedGardenBuilding).length,49);
+  assert.equal(data.yards.filter(([a,b,z])=>G.replacedGardenYard(a,z)).length,49);
+  for(let r=0;r<25;r++)assert.equal(villas.filter(v=>v.row===r).length,r<18?6:4);
   assert.equal(tops.filter(t=>t.gardenVilla.feature).length,1);
   const roads=['绿怡花园十七街','绿怡花园十八街','绿怡花园十九街']
     .map(n=>W.roads.find(r=>r.n===n));
-  const original=data.buildings.map(b=>footprint(W.pts(b[4])));
+  const original=data.buildings.filter(b=>!G.replacedGardenBuilding(b)).map(b=>footprint(W.pts(b[4])));
   const homes=tops.map(t=>footprint(t.p));
   const zone=W.pts(data.zones.find(([n])=>n==='祈福新邨绿怡花园')[3]);
   for(const [i,h] of homes.entries()){
@@ -48,7 +51,7 @@ test('twenty-four infill homes fit between the three mapped lanes, outside the o
     assert.ok(!homes.some((b,j)=>j!==i&&overlaps(h,b)));
     for(const [x,z] of tops[i].p){
       assert.ok(W.inside(zone,x,z));
-      assert.ok(W.roadGap(x,z)>1);
+      assert.ok(W.roadGap(x,z)>1,[i,x,z]);
       assert.ok(G.gardenTurf(x,z));
     }
     assert.equal(tops[i].floors,3);
@@ -98,7 +101,7 @@ test('gate, parking, perimeter, 学院路 and the raised school field run west t
     assert.ok(W.roadGap(x+(u-x)*j/8,z+(v-z)*j/8)>.5);
   for(const k of ['tile','lane','gardenTile','pave']){
     const {P,nv}=cells[k];
-    for(let i=0;i<nv;i++)assert.ok(W.roadGap(P[3*i],P[3*i+2])>.07,k+' crosses a road');
+    for(let i=0;i<nv;i++)assert.ok(W.roadGap(P[3*i],P[3*i+2])>.07,[k,P[3*i],P[3*i+2]]);
   }
 });
 
@@ -118,7 +121,7 @@ test('original props and marked parking leave the new garden walls and four cars
   const spacesAsBoxes=spaces.map(o=>({...o,w:1.2,d:2.6}));
   for(const [X,Z,k,A] of [...data.items,...data.bays.map(([x,z,s])=>[x,z,5,s])]){
     const x=X/10,z=Z/10;
-    if(x<132||x>236||z< -580||z> -450)continue;
+    if(x<132||x>236||z< -580||z>76)continue;
     if(k===5?G.gardenBayBlocked(x,z):G.gardenBlocked({x,z,k}))continue;
     const s=k>=4?A/100:0;
     if(k>=4&&blocksTravelLane(x,z,roadH,s))continue;

@@ -14,7 +14,10 @@ import {staticRange} from './static-range.js';
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
+import {replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
 import {terraceDoorIndex} from './terrace-doors.js';
+import {huoliModel} from './huoli-layout.js';
+import {campusLayout} from './campus-layout.js';
 import {campusModel,isWonderland,shoppingCentre,buildingProfile,hasEntrance,facadeRow,facadeBands,wallSeed,roofSupport} from './architecture.js';
 import {lobbyIndex} from './tower-entry.js';
 import {towerStackIndex} from './tower-stacks.js';
@@ -24,7 +27,7 @@ import {isSuites} from './wonderland-plaza.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
-export function setData(d){metroSite=stationSite(d.buildings);D=campusModel(d);box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
+export function setData(d){metroSite=stationSite(d.buildings);D=huoliModel(campusLayout(campusModel(d)));box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -381,7 +384,7 @@ export function makeTerrain(){
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of D.buildings)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
-  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){if(b===metroSite.underground)continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}x.shadowBlur=0;
+  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){const X=r()*512,Y=r()*512,a=r()*7,l=6+r()*10;dg.strokeStyle=`rgba(${r()<.5?'25,28,20':'220,225,190'},.30)`;dg.lineWidth=1+r();dg.beginPath();dg.moveTo(X,Y);dg.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);dg.stroke()}
   const det=tex(dc,false),gt=tex(photo('grass',128,.55,1),false),m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
@@ -552,7 +555,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(metroSite.replaced.has(D.buildings[bi]))return;
+    if(metroSite.replaced.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){

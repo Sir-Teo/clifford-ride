@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {gardenVilla} from '../garden-villa.js';
 import {Buf,rng,lin} from '../world.js';
 
-function build(front,feature){
+function build(front,feature,width=9.6){
   const cells={},boxes=[],buf=m=>cells[m]??=new Buf();
   function box(m,x,y,z,w,h,d,c,yaw){
     assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite));
@@ -11,11 +11,11 @@ function build(front,feature){
     const C=Math.abs(Math.cos(yaw)),S=Math.abs(Math.sin(yaw));
     const extX=Math.abs(x)+(w*C+d*S)/2,extZ=Math.abs(z)+(w*S+d*C)/2;
     const extra=y>8.9?.6:0;
-    assert.ok(extX<=(feature?6.5:4.8)+extra);
-    assert.ok(extZ<=(feature?4.8:6.5)+extra);
+    assert.ok(extX<=(feature?6.5:width/2)+extra);
+    assert.ok(extZ<=(feature?width/2:6.5)+extra);
     boxes.push([m,x,y,z,w,h,d,c,yaw]);
   }
-  gardenVilla({x:0,z:0,width:9.6,depth:13,front,base:0,lo:-.4,
+  gardenVilla({x:0,z:0,width,depth:13,front,base:0,lo:-.4,
     box,buf,lin,rng,seed:163,fits:[],feature});
   return {cells,boxes};
 }
@@ -53,4 +53,14 @@ test('south, north and east garden villas have two tiled hips and three glazed f
 
 test('villa generation is deterministic',()=>{
   assert.deepEqual(build(1,true),build(1,true));
+});
+
+test('wider southern homes keep the porch and columns together with four extra windows per floor',()=>{
+  const standard=build(1,false),wide=build(1,false,16.6);
+  const entrance=({boxes})=>boxes.filter(b=>[1.405,.258,1.91,.108,1.79].includes(b[4]));
+  const narrow=entrance(standard),broad=entrance(wide);
+  assert.equal(broad.length,narrow.length);
+  assert.ok(broad.length>=9);
+  narrow.forEach((b,i)=>assert.ok(Math.abs(b[1]-broad[i][1])<1e-6));
+  assert.equal(wide.cells.dquPane.nv-standard.cells.dquPane.nv,4*3*4);
 });

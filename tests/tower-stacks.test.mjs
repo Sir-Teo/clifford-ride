@@ -84,7 +84,7 @@ test('all 24 mall towers can project above the roof and no unrelated tower inher
     }
     assert.ok(clear>0);
   }
-  assert.equal(count,98);
+  assert.equal(count,100); // 98 mapped towers plus two estimated at 活力花园二期
   assert.deepEqual(matched,Array.from({length:24},(_,k)=>926+k));
   assert.deepEqual([...floors].sort(),[1]);
 });

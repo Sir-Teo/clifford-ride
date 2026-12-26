@@ -8,6 +8,9 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   const P=(u,h,v)=>[x+dx*u-dz*v,base+h,z+dz*u+dx*v];
   const N=(u,h,v)=>[dx*u-dz*v,h,dz*u+dx*v];
   const a=width/2-.12,b=depth/2-.12,f=b-2.2,k=a-4.02;
+  // The wider southern houses add a room on each side of the entry.
+  // Keep the landing, canopy and columns aligned to the original bay.
+  const core=width>15?4.68:a,entry=width>15?.66:k;
   const r=rng(seed),fh=3.16,high=3*fh,low=high-.5;
   const cream=lin(['#f0efeb','#eeeae0','#f4f2ec'][r()*3|0]);
   const white=lin('#f7f6ef'),grey=lin('#c8c7be'),aluminium=lin('#393d39');
@@ -59,9 +62,16 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     const y=j*fh,Y=y+fh,H=j===2?low:Y;
     const sill=y+.793,head=y+2.456;
     // Rear dining room, service light and staircase, then both side walls.
-    wall([a,-b],[1.24,-b],y,Y,sill,head,[.46,a-1.69],3);
+    if(width>15){
+      const wing=a-core;
+      wall([a,-b],[core,-b],y,Y,sill,head,[.54,wing-.36],3);
+      wall([-core,-b],[-a,-b],y,Y,sill,head,[.36,wing-.54],3);
+      wall([-a,f],[-core,f],y,Y,sill,head,[.33,wing-.41],3);
+      wall([entry,f],[k,f],y,Y,sill,head,[.45,wing-.44],3);
+    }
+    wall([core,-b],[1.24,-b],y,Y,sill,head,[.46,core-1.69],3);
     wall([1.24,-b],[-1.24,-b],y,Y,y+1.08,head,[.71,1.77],2);
-    wall([-1.24,-b],[-a,-b],y,Y,sill,head,[.41,a-1.71],3);
+    wall([-1.24,-b],[-core,-b],y,Y,sill,head,[.41,core-1.71],3);
     for(const side of [-1,1]){
       const stops=side>0?[f,.4,-2.96,-b]:[-b,-2.96,.4,f];
       for(let i=0;i<3;i++){
@@ -80,11 +90,11 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       block(a+.026,y-.074,(b+f)/2,.059,.123,b-f,white,'white');
     }
     // Sliding terrace doors and the narrow sheltered entry or stair light.
-    wall([-a,f],[-1.18,f],y,Y,y+(j?.105:.63),head,[.255,a-1.475],4,!!j);
-    if(j)wall([-1.18,f],[k,f],y,Y,y+.56,head,[.476,k+.751],2);
+    wall([-core,f],[-1.18,f],y,Y,y+(j?.105:.63),head,[.255,core-1.475],4,!!j);
+    if(j)wall([-1.18,f],[entry,f],y,Y,y+.56,head,[.476,entry+.751],2);
     else{
-      const center=(k-1.18)/2;
-      block(center,0,f-.194,k+1.18,fh,.28);
+      const center=(entry-1.18)/2;
+      block(center,0,f-.194,entry+1.18,fh,.28);
       block(center,0,f-.036,1.405,2.53,.105,aluminium,'metal');
       block(center,.068,f+.029,1.282,2.363,.053,'#564339','metal');
       for(const s of [-1,1]){
@@ -99,7 +109,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
 
     if(j){
       // White box balcony with returned parapets, coping, rail and brackets.
-      const left=-a+.06,right=-1.024,mid=(left+right)/2,span=right-left;
+      const left=-core+.06,right=-1.024,mid=(left+right)/2,span=right-left;
       const edge=b-.35;
       block(mid,y-.186,(edge+f)/2,span,.215,edge-f);
       block(mid,y+.01,edge-.065,span,.714,.13);
@@ -122,14 +132,14 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   // Portico roof ties into the first balcony. Smooth columns with a base
   // and capital distinguish the entrance from the tiled living-room bay.
   block(-.19,fh-.203,f+.92,1.91,.223,1.84,white,'white');
-  for(const u of [-a+.215,-1.13,k-.138]){
+  for(const u of [-core+.215,-1.13,entry-.138]){
     block(u,foundation,f+1.637,.258,fh-foundation-.17,.258,white,'white');
     for(const h of [foundation,fh-.353])
       block(u,h,f+1.637,.324,h===foundation?.219-foundation:.166,.324,grey,'white');
   }
   // Visitor bell on the sheltered face, paired overhead light fittings.
-  block(k-.109,1.228,f+.033,.108,.196,.081,aluminium,'metal');
-  block(k-.109,1.252,f+.079,.046,.046,.017,grey,'metal');
+  block(entry-.109,1.228,f+.033,.108,.196,.081,aluminium,'metal');
+  block(entry-.109,1.252,f+.079,.046,.046,.017,grey,'metal');
   for(const u of [-.653,.197]){
     block(u,fh-.258,f+.69,.193,.056,.193,aluminium,'metal');
     block(u,fh-.275,f+.69,.142,.018,.142,'#fff1c2','white');

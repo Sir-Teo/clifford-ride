@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {HUOLI_COUNT} from '../huoli-layout.js';
 import * as W from '../world.js';
 import {campusModel,buildingProfile,facadeBands,facadeRow,hasEntrance,roofSupport,wallSeed} from '../architecture.js';
 
@@ -11,17 +12,20 @@ const buildings=W.D.buildings;
 
 test('the four original hospital footprints keep their source records and share podium edges',()=>{
   assert.deepEqual(data.buildings.slice(918,922).map(b=>b[1]),[8,19,18,4]);
-  assert.equal(buildings.length,data.buildings.length+2);
+  const hospital=campusModel(data).buildings;
+  assert.equal(hospital.length,data.buildings.length+2);
+  assert.equal(buildings.length,hospital.length+HUOLI_COUNT);
   assert.deepEqual(buildings.slice(918,922).map(b=>[b[1],b[6].height]),
     [[5,24.5],[25,99.9],[19,78],[4,20]]);
-  const [court,strip]=buildings.slice(-2);
+  const [court,strip]=buildings.slice(data.buildings.length);
+  assert.deepEqual([court,strip],hospital.slice(-2));
   assert.equal(court[1],6);
   assert.equal(court[6].base,919);
   assert.deepEqual(W.pts(court[4]),W.pts(buildings[919][4]).slice(13,17).reverse());
   assert.equal(strip[1],4);
   assert.deepEqual(W.pts(strip[4]).slice(0,2),W.pts(buildings[918][4]).slice(2).reverse());
   for(let i=0;i<data.buildings.length;i++){
-    if(i<918||i>921)assert.equal(buildings[i],data.buildings[i]);
+    if(i<918||i>921)assert.equal(hospital[i],data.buildings[i]);
   }
   // A source edit or reorder suppresses the entire coupled overlay.
   const next={buildings:structuredClone(data.buildings.slice(0,922))};
@@ -30,8 +34,18 @@ test('the four original hospital footprints keep their source records and share 
   assert.equal(campusModel(W.D),W.D);
 });
 
+test('Huoli additions follow the hospital infill and leave existing indices intact',()=>{
+  const first=data.buildings.length+2;
+  const additions=buildings.slice(first);
+  assert.equal(HUOLI_COUNT,3);
+  assert.deepEqual(additions.map(b=>b.slice(0,2)),[[2,33],[2,33],[5,5]]);
+  for(const [i,[x,z]] of [[184,-727],[184,-637],[208,-810]].entries()){
+    assert(W.inside(W.pts(additions[i][4]),x,z));
+  }
+});
+
 test('new hospital infill covers no exported road surface',()=>{
-  const court=W.pts(buildings.at(-2)[4]);
+  const court=W.pts(buildings[data.buildings.length][4]);
   let gap=Infinity;
   for(const road of W.roads){
     for(let i=1;i<road.p.length;i++){

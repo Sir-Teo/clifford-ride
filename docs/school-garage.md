@@ -17,3 +17,11 @@ Run `node --test tests/school-garage.test.mjs` to check the deck clearance, ramp
 ## Gymnasium facing the track
 
 The north elevation of the existing four-storey gymnasium (footprint 5773) follows the field photographs. Nine glazed bays sit between projecting pale pilasters. Recessed spandrel panels separate the blue-green windows on successive floors. A stepped cornice shelters the bilingual gym sign, with paired louvred service flues above. The depth of the reveals, mullion spacing and flue dimensions are estimates. The original footprint, roof vault and neighbouring teaching block remain in place.
+
+## Southern school wing and C区
+
+[The campus layout](../campus-layout.js) follows a visual comparison with [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08cc918a9f) at zoom 17. The school’s southwest wing (766) wraps around two small open courts with a connecting wing between them. The original map supplies the outer edges and floor count. Each court has a 20 cm seam to the west wall so the roof, walls and collision geometry can use one polygon. Twelve existing trees and shrubs move clear of the gym apron, covered court and theatre entrance.
+
+East of the school, all 640 C区 terrace plots line up with the sixteen paired rows visible from above. A continuous reddish roof band runs across the north pair and continues down the eastern group for another four pairs. The model uses tiled roofs on those 112 homes and flat roofs elsewhere, changing 84 of the previous roof choices. Individual finishes, roof slopes, plant positions and courtyard dimensions are estimates. The map export stays unchanged and the ride contains no aerial tiles.
+
+Run `node --test tests/campus-layout.test.mjs` to check the open courts, terrace lots and vegetation clearances.

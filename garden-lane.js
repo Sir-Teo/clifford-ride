@@ -1,5 +1,4 @@
-// Four runs missing between streets 17–19. Hand-fitted from the supplied
-// oblique photographs. These centres and plot boundaries are estimates.
+// 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {gardenGate} from './garden-gate.js';
 import {gardenPlants} from './garden-plants.js';
@@ -10,27 +9,56 @@ export const gardenView={x:221.75,z:COURT.z-2.29,yaw:-1.294,p:.288,d:13.14};
 export const gardenSpaces=[-530.8,-527.8,-524.8,-521.8].map((z,i)=>({
   x:226.1,z,k:4,parkModel:[2,1,3,0][i],s:i===1?Math.PI/2:-Math.PI/2,
   c:[[.74,.75,.73],[.84,.84,.81],[.98,.51,.045],[.07,.08,.09]][i]}));
-export const villas=[];
-for(const [j,z] of [-561,-529,-501.7,-469.6].entries()){
-  for(const [i,x] of [147.2,157.85,168.5,179.15,189.8,201.5].entries()){
+// The source has 49 generic terrace lots here. Keep the raw records for
+// review but replace this group as a whole, including its old gate positions.
+export function replacedGardenBuilding(b){
+  if(b[0]!==0||b[3])return false;
+  const p=b[4];
+  return p[0]>=1420&&p[0]<=2160&&p[1]>=-3920&&p[1]<=-1280;
+}
+export const replacedGardenYard=(a,z)=>a>=1420&&a<=2160&&z>=-3920&&z<=-1280;
+export const villas=[],gardenTrees=[];
+const streets=[-575.15,-515.36,-455.46,-395.64,-350.45,-305.3,-260.18,-215.05,
+  -169.8,-124.58,-96.58,-68.7,-40.52,-12.38,15.63,43.6,71.77];
+function row(j,z,front,street,wide=false){
+  // Six detached roofs down to 九街, then seven rows of four broader roofs.
+  const shift=(z+575)*.0036;
+  const xs=wide?[150.25,169.3,188.35,207.4]:[148.25,160.48,172.71,184.94,197.17,209.4];
+  for(let i=0;i<xs.length;i++){
     const feature=j===1&&i===5;
-    const X=feature?202.05:i===5?203.3:x,Z=feature?COURT.z:z;
-    const w=feature?6.5:4.8,d=feature?4.8:6.5;
+    // Leave room for the east-facing courtyard, rotating just this corner.
+    const X=j===1?[147.3,157.95,168.6,179.25,189.9,202.05][i]:xs[i]+shift;
+    const Z=feature?COURT.z:z;
+    const width=wide?16.6:9.6,depth=13;
+    const w=(feature?depth:width)/2,d=(feature?width:depth)/2;
     const p=[[X-w,Z-d],[X-w,Z+d],[X+w,Z+d],[X+w,Z-d]];
-    villas.push({x:X,z:Z,width:9.6,depth:13,seed:9100+j*6+i,feature,front:j%2?1:-1,p});
+    const edge=street-front*4.15;
+    villas.push({x:X,z:Z,width,depth,seed:9100+j*6+i,feature,front,p,edge,row:j});
+    if(!feature){
+      const offset=width/2-1.2;
+      gardenTrees.push({x:X+offset*(i%2?-1:1),z:edge-front*1.35,k:0,s:.8+.065*((i+j)%5)});
+    }
   }
 }
-export const gardenTurf=(x,z)=>x>141&&x<217&&z>-572&&z< -458&&
-  (x>=194&&z>-534&&z< -522||villas.some(b=>Math.abs(x-b.x)<5&&Math.abs(z-b.z)<7));
-// Matching car and bay suppressions leave the new driveways clear.
+for(let i=0;i<9;i++){
+  const a=streets[i],b=streets[i+1],mid=(a+b)/2,d=i<3?11.25:8.82;
+  row(i*2,mid-d,-1,a);
+  row(i*2+1,mid+d,1,b);
+}
+for(let i=9;i<16;i++){
+  const a=streets[i],b=streets[i+1];
+  row(18+i-9,(a+b)/2-1,1,b,true);
+}
+export const gardenTurf=(x,z)=>x>141&&x<221&&z> -573&&z<69&&
+  (x>=194&&z> -534&&z< -522||villas.some(v=>Math.abs(x-v.x)<v.width/2+.3&&Math.abs(z-v.z)<7));
+// Leave the service lanes clear of obsolete parking pads and their cars.
 export const gardenBayBlocked=(x,z)=>
-  x>143&&x<211&&(z> -514&&z< -510||z> -460&&z< -457)||
-  x>222&&x<229&&z> -535&&z< -519;
+  x>140&&x<220&&z> -580&&z<76||x>222&&x<229&&z> -535&&z< -519;
 export function gardenBlocked({x,z,k}){
   if(k===4)return gardenBayBlocked(x,z);
-  if(k>2||x<140||x>230||z< -575||z> -454)return false;
-  return x>194&&x<217&&z>-534.5&&z< -521||x>223&&z> -534&&z< -519||
-    villas.some(v=>Math.abs(x-v.x)<5.55&&Math.abs(z-v.z)<11.1);
+  if(k>2||x<140||x>230||z< -578||z>74)return false;
+  return x>194&&x<217&&z> -534.5&&z< -521||x>223&&z> -534&&z< -519||
+    villas.some(v=>Math.abs(x-v.x)<v.width/2+1.24&&Math.abs(z-v.z)<Math.max(7.3,Math.abs(v.edge-v.z)+.7));
 }
 
 function tiles({cv,tx,mats,rng}){
@@ -100,12 +128,13 @@ export function gardenLane(env){
     tops.push({p,st:0,lo:base,top:base+11.73,floors:3,name:v.feature?'绿怡花园18街2号':'',gardenVilla:v});
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
     if(v.feature)continue;
-    const edge=Z+front*10;
+    const edge=v.edge,end=v.width/2-.08;
     for(const side of [-1,1]){
-      wall(X+side*1.46,edge,X+side*4.72,edge,1);
+      wall(X+side*1.46,edge,X+side*end,edge,1);
       const u=X+side*1.58;
       box('plain',u,ground(u,edge)-.15,edge,.35,1.71,.35,'#e3dfd0');
-      box('hedge',X+side*3.26,ground(X+side*3.26,edge)-.07,edge-front*.58,2.85,1.34,.8,[.5,.61,.43]);
+      const hx=X+side*(end+1.78)/2;
+      box('hedge',hx,ground(hx,edge)-.07,edge-front*.58,end-1.78,1.34,.8,[.5,.61,.43]);
     }
     const q=buf('pave',X,Z),pts=[[X-1.4,Z+front*4],[X+1.4,Z+front*4],[X+1.4,edge+front*.62],[X-1.4,edge+front*.62]];
     q.quad(...pts.map(([a,b])=>[a,ground(a,b)+.069,b]),[0,1,0],[[0,0],[2,0],[2,4],[0,4]],[.82,.73,.65]);

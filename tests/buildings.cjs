@@ -58,7 +58,7 @@ const path=require('node:path');
       const grilles=scene.children.filter(m=>m.material===W.mats.walkupIron);
       if(!grilles.length||!W.mats.walkupIron.map)throw new Error('Missing walk-up railings');
       const garden=W.tops.filter(t=>t.gardenVilla);
-      if(garden.length!==24||garden.filter(t=>t.name==='绿怡花园18街2号').length!==1)
+      if(garden.length!==136||garden.filter(t=>t.name==='绿怡花园18街2号').length!==1)
         throw new Error('Villa rows or address missing');
       const dqu=W.tops.filter(t=>t.dqu);
       if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
@@ -164,7 +164,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51+24); // metro, hospital parts and pairs sharing a stair
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3); // metro, hospital, paired entrances, garden replacement and Huoli
     assert.equal(stats.dqu,249);
     assert.ok(stats.panes>=8300);
     assert.equal(stats.qingyi,166);
@@ -178,7 +178,7 @@ const path=require('node:path');
     assert.equal(stats.projecting,24);
     assert.equal(stats.solariums,12);
     assert.equal(stats.signs,95);
-    assert.equal(stats.aligned,3254);
+    assert.equal(stats.aligned,3254-49);
     assert.equal(stats.upstairs,0);
     assert.ok(stats.above>1 && stats.above<1.5);
     for(const png of Object.values(frames))assert.ok(png.length>20000);
