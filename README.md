@@ -22,11 +22,13 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
+[Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. The bike stops opposite the [two-storey hall](docs/service-hall.md).
+
 [Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. The bike stops opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
 
-[Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the eastern towers and the bend onto 鸿福路 for 368 metres. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
+[Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the 368-metre route around the eastern towers. Look for the steel canopy beside the two [33-storey towers](docs/huoli-layout.md) after the bend onto 鸿福路. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
 
-[Ride to 毓贤学校](https://teozeng.dev/clifford-ride/#yuxian). Start on 福华二十街, turn down 福宁路 and pass the nursery entrance. The 358-metre ride ends at the school gate. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#yuxian) or [check the school photos](docs/yuxian-evidence.md).
+[Ride to 毓贤学校](https://teozeng.dev/clifford-ride/#yuxian). Start on 福华二十街, turn down 福宁路 and pass the nursery entrance. The 358-metre ride ends at the school gate. Cross to the east side of the road to explore the hillside paths between the three [半山臻品 towers](docs/banshan-evidence.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#yuxian) or [check the school photos](docs/yuxian-evidence.md).
 
 [Ride between 倚云居 and 迎风阁](https://teozeng.dev/clifford-ride/#breeze). This 984-metre ride passes the garden pools, follows the curve around eight towers and returns to the oval Rainbow Court sign. [Compare the gardens](https://teozeng.dev/clifford-ride/layout.html#breeze) or [see the photographs and modelling notes](docs/breeze-evidence.md).
 

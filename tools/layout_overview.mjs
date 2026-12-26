@@ -1,3 +1,7 @@
+import {banshanMap,banshanBlocked,banshanPlants} from '../banshan-garden.js';
+import {eastMap,eastBlocked,eastPlants} from '../huoli2-gate.js';
+import {atFireStation,fireStationMap} from '../fire-station.js';
+import {atServiceHall} from '../service-hall.js';
 import {atLuyi25} from '../hongfu-site.js';
 // Ground-plan data only. Use the game's own road revisions, campus model,
 // station exclusions, courtyard transforms and vegetation clearances.
@@ -70,7 +74,9 @@ const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
-if(beforeMingdu)delete D.mingdu;
+if(beforeYuxian)delete D.banshan;
+if(beforeHuoli)delete D.huoli2;
+if(beforeMingdu){delete D.mingdu;delete D.serviceHall;delete D.fireStation}
 if(beforeHuoli)delete D.huoli;
 if(beforeYuxian){delete D.yuxian;delete D.dquSouth}
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore||beforeBreeze)delete D.breeze;
@@ -93,10 +99,12 @@ if(beforeKangyi){
 W.prepRoads();
 const homes=dquSiteIndex(D,W),rows=luyiSiteIndex(D,W);
 const buildings=[],pairs=cuiyiIndex(D.buildings,W.roads);
+if(D.fireStation)buildings.push([5,3,pts(D.fireStation[4])]);
 for(const b of sceneBuildings(D)){
   const pair=pairs.get(b);
   if(metroSite.replaced.has(b)||homes.skipped.has(b)||replacedGardenBuilding(b)||
       (pair&&pair.owner!==b))continue;
+  if(b===D.serviceHall){buildings.push([5,2,pts(b[4])]);continue}
   if(b===D.hongfu){buildings.push([5,0,pts(b[4])]);continue}
   buildings.push([b[0],b[1],homes.get(b)?.p??pair?.p??pts(b[4])]);
 }
@@ -108,6 +116,8 @@ for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
   if(D.luyi25&&atLuyi25(t))continue;
+  if(D.fireStation&&atFireStation(t))continue;
+  if((D.serviceHall&&atServiceHall(t))||(D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t)))continue;
   if(D.mingdu&&(mingduBlocked(t)||mingduGateBlocked(t)))continue;
   if(D.huoli&&(huoliBlocked(t)||blocksHuoliGate(t)))continue;
   if(D.yuxian&&schoolGround(t))continue;
@@ -122,6 +132,8 @@ const {origin,box,attribution,sport}=D;
 const privatePools=[],walks=[],parking=[];
 // Phase II is already in both maps. The new overlay adds the garden
 // surfaces, footbridge and entrance between the two southern towers.
+if(D.banshan)for(const t of banshanPlants())if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+if(D.huoli2)for(const t of eastPlants())trees.push([t.x,t.z,t.s,t.k]);
 let huoli;
 if(D.huoli){
   huoli={...huoliMap,pools:D.huoli.pools,gate:huoliGateMap};
@@ -280,6 +292,8 @@ if(D.hupan){
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
+  fireStation:D.fireStation?fireStationMap:null,
+  banshan:D.banshan?banshanMap:null,huoli2:D.huoli2?eastMap:null,
   mingdu,huoli,breeze,lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),

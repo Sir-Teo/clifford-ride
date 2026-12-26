@@ -27,7 +27,7 @@ const ease=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
 const look=(s,w)=>ease(1-Math.abs(s)/w);
 export function huoliView(distance,remaining){
   const end=ease((32-remaining)/29);
-  const pan=-.89*look(distance-44,37)-.98*look(distance-135,32)+.70*look(distance-215,24)
-    -.95*look(remaining-85,28)-.87*look(remaining-49,18)-1.47*end;
-  return {pan,tilt:.11+.37*pan*pan-.69*end};
+  const pan=-.89*look(distance-44,37)-.98*look(distance-135,32)+.70*look(distance-208,22)
+    -1.43*look(distance-249,29)-.95*look(remaining-85,28)-.87*look(remaining-49,18)-1.47*end;
+  return {pan,tilt:.11+.37*pan*pan-.69*end-.69*look(distance-249,29)**2};
 }

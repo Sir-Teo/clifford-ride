@@ -70,6 +70,12 @@ const path=require('node:path');
         school.filter(t=>t.yuxian==='gallery').length!==3)throw new Error('Yuxian School site missing');
       if(W.tops.filter(t=>t.construction&&t.floors===0&&t.top>64).length!==1||
         W.tops.filter(t=>t.luyi25&&t.floors===4).length!==1)throw new Error('Hongfu pit or 15th Street #25 missing');
+      if(W.tops.filter(t=>t.fireStation&&t.floors===3).length!==1)throw new Error('Fire station missing');
+      for(const [tag,count,n] of [['banshan',3,32],['huoli2',2,33],['serviceHall',1,2]]){
+        const group=W.tops.filter(t=>t[tag]);
+        if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
+          throw new Error(tag+' profiles or entries missing');
+      }
       const mingdu=W.tops.filter(t=>t.mingdu);
       if(mingdu.length!==11||!mingdu.every(t=>t.floors===32&&t.lobby))throw new Error('Clifford Landmark tower fronts or lobbies missing');
       const huoli=W.tops.filter(t=>t.huoli);
@@ -189,6 +195,17 @@ const path=require('node:path');
         ['worksStreet',[915,47,-600],[865,52,-610],false],
         ['worksLuyi',[-98,23,-425],[-98,26,-440],false],
         ['worksLuyiTop',[-125,53,-475],[-98,25,-448],false],
+        ['eastGate',[155,24.6,-601],[157,25.9,-619],false],
+        ['eastTower',[182,73,-683],[184,75,-734],false],
+        ['eastStreet',[232,45,-673],[181,64,-650],false],
+        ['eastSteps',[157,21.8,-734],[169,22,-735.5],false],
+        ['hillGarden',[1177,35.8,243],[1201,34,240],false],
+        ['hillHigh',[1261,161,480],[1165,55,330],false],
+        ['hillApproach',[1167,36,266],[1189,44,283],false],
+        ['hillTerrace',[1143,59,372],[1173,30,334],false],
+        ['fireStation',[-445,15.9,891],[-425,19,891],false],
+        ['fireCourt',[-466,44,869],[-424,16,886],false],
+        ['serviceHall',[-379,17,851],[-379,17,880],false],
         ['mingduHigh',[-663,129,-79],[-636,43,-222],false],
         ['mingduGate',[-612.4,13,-139],[-612.4,15.6,-165],false],
         ['mingduDrive',[-607,12.7,-150],[-617,18,-180],false],
@@ -290,7 +307,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1); // fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

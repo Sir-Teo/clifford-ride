@@ -15,8 +15,12 @@ function surface(canvas){
 // Metro entrances have dedicated geometry, so keep their surface outlines.
 export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
-  if(!world.tops?.length)return sceneBuildings(world.D)
-    .filter(b=>b!==world.metroSite?.underground).map(b=>world.pts(b[4])).concat(shops);
+  if(!world.tops?.length){
+    const {fireStation}=world.D;
+    const plans=sceneBuildings(world.D).filter(b=>b!==world.metroSite?.underground);
+    if(fireStation)plans.push(fireStation);
+    return plans.map(b=>world.pts(b[4])).concat(shops);
+  }
   const outlines=world.tops.map(t=>t.p);
   for(const entrance of world.metroSite?.portals??[])outlines.push(world.pts(entrance.ring));
   return outlines.concat(shops);

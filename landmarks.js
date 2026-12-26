@@ -6,6 +6,10 @@ import {hujingBays,hujingTrees} from './hujing-parking.js';
 import {makeYuxian} from './yuxian.js';
 import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
+import {makeBanshanGarden} from './banshan-garden.js';
+import {fireStation} from './fire-station.js';
+import {serviceHall} from './service-hall.js';
+import {eastGate} from './huoli2-gate.js';
 import {makeMingduGate} from './mingdu-gate.js';
 import {makeMingduCourt} from './mingdu-court.js';
 import {huoliGate} from './huoli-gate.js';
@@ -720,7 +724,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[];
+export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
@@ -751,8 +755,10 @@ export function makeLandmarks(scene){
     cyl,sign,fits:W.fits,roads:W.roads},W.D.equ.sites):null;
   shoreGround=W.D.shore?makeShore({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,ball,sign,fits:W.fits,roads:W.roads,waterMat:W.waterMat},W.D.shore):null;
-  // Both sites retain their original clockwise survey outlines.
+  // Keep physical walls, planner outlines and local site heights together.
   for(const [b,draw,meta] of [
+    [W.D.fireStation,fireStation,{fireStation:true,st:5,name:W.D.fireStation?.[3]}],
+    [W.D.serviceHall,serviceHall,{serviceHall:true,st:5,name:''}],
     [W.D.luyi25,luyi25,{luyi25:true,st:0,name:'绿怡十五街25号',floors:4}],
     [W.D.hongfu,hongfuSite,{construction:true,st:5,name:'',floors:0}]
   ]){
@@ -762,6 +768,8 @@ export function makeLandmarks(scene){
     const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls},p);
     tops.push({p,...meta,...levels});
   }
+  banshanTrees=W.D.banshan?makeBanshanGarden({box,cyl,ground,buf,lin,walls,solid,sign}):[];
+  if(W.D.huoli2)eastGate({ground,box,buf,lin,walls,cyl,solid,sign});
   mingduTrees=W.D.mingdu?makeMingduCourt({ground,box,buf,lin,walls,cyl}):[];
   if(W.D.mingdu)makeMingduGate({ground,box,buf,lin,walls,cyl,solid,sign});
   huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];

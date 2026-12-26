@@ -1,0 +1,135 @@
+// East gate, 活力花园二期. The portal and court occupy the strip between
+// the apartment wings and the original garden. Dimensions in local metres.
+const steel='#545b60',silver='#a2a9a7',stone='#675548',white='#eae5db';
+// Two anonymous west-facing lift entries sit below the uphill datum of
+// each building. Their doors open onto the local grade in the west notch.
+const entrances=[[169.3,-735.5,163.1],[169.6,-637.5,163.35]];
+const decks=[[144,-622,170,-604],[150,-759,160.6,-622],[160.6,-722,164.9,-648.4],
+  [164.9,-705,172,-650],[160.6,-759,163.1,-722],[160.6,-648.4,163.35,-622],
+  ...entrances.map(([x,z,a])=>[a,z-2.74,x-.02,z+2.74])];
+const rect=([a,b,x,z])=>[[a,b],[x,b],[x,z],[a,z]];
+const pad=[145,-619.6,150,-615],roof=[149.65,-621.1,164,-615.3];
+export const eastMap={decks:decks.map(rect),canopies:[rect(roof)],booths:[rect(pad)]};
+export function eastGateLift(x,z,ground){
+  if(x<144||x>172||z< -759||z> -604)return 0;
+  for(const [u,v] of entrances)if(Math.abs(z-v)<2.08&&x>u-3.02&&x<=u)
+    return ground(u-2,v)+.52-ground(x,z)-.13*Math.ceil(Math.max(0,u-x-2)/.34);
+  return decks.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d)?.119:0;
+}
+export function eastBlocked({x,z,k}){
+  if(k===3)return x>146&&x<164&&z< -601&&z> -624;
+  return x>=142&&x<173&&z>=-761&&z<=-603&&
+    (z>=-623||(x>=147&&(x<=163||Math.abs(z+735.5)<3||Math.abs(z+637.5)<3||z>=-722&&z<=-649)));
+}
+const plants=[[144,-607],[147.5,-612],[166,-614],[169,-610],
+  ...Array.from({length:12},(_,i)=>[148,-629-i*11]),
+  [166.5,-654],[167,-664],[170,-686],[166,-700],[164,-713]];
+export const eastPlants=()=>plants.map(([x,z],i)=>({x,z,k:1,s:.77+.065*(i%4)}));
+
+export function eastGate({box,cyl,lin,buf,ground,solid,sign}){
+  const base=ground(156,-618)+.116;
+  function cube(x,y,z,w,h,d,c,m='plain'){box(m,x,base+y,z,w,h,d,c)}
+  function pave(a,b,x,z,c){
+    const nx=Math.ceil((x-a)/2),nz=Math.ceil((z-b)/2);
+    function p(i,j){
+      const u=a+(x-a)*i/nx,v=b+(z-b)*j/nz;
+      return [u,ground(u,v)+.119,v];
+    }
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const q=[p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j)];
+      buf('pave',q[0][0],q[0][2]).quad(...q,[0,1,0],q.map(([x,,z])=>[x*.34,z*.34]),lin(c));
+    }
+  }
+  for(const [i,[a,b,x,z]] of decks.entries())pave(a,b,x,z,i===0?'#ba8169':i>1?'#cbac8e':'#b8ad9c');
+  for(const [x,z] of entrances){
+    const y=ground(x-2,z)+.52;
+    const slot=(i,b,j,w,h,d,c,m='plain')=>box(m,x-i,y+b,z+j,w,h,d,c);
+    slot(.12,-.23,0,.36,3.95,5.4,stone);
+    slot(.34,0,0,.1,3.18,3.99,'#253538');
+    for(const s of [-1,1]){
+      slot(.51,0,s*2.24,.59,3.47,.45,stone);
+      slot(.44,0,s*1.26,.11,3.27,.09,steel,'metal');
+      slot(.51,.85,s*.115,.1,.79,.039,'#c6a273','metal');
+    }
+    slot(.42,.02,0,.09,2.61,.067,silver,'metal');
+    slot(.45,2.56,0,.15,.12,4.1,silver,'metal');
+    slot(1.58,3.24,0,3.28,.19,5.52,'#474241');
+    slot(1.58,3.43,0,3.42,.08,5.69,silver,'metal');
+    slot(1,-.81,0,2,.81,4.16,'#b6aa97');
+    for(let i=0;i<3;i++)slot(2.17+i*.34,-.76,0,.34,.63-i*.13,4.16,'#bbb09d');
+    solid(x-.25,z,.55,5.3);
+  }
+  // Clipped diagonals on the yellow keep-clear box in the photo.
+  const stripe=(a,b,x,z)=>{
+    const length=Math.hypot(x-a,z-b),nx=(z-b)*.059/length,nz=(a-x)*.059/length;
+    const q=[[a+nx,b+nz],[x+nx,z+nz],[x-nx,z-nz],[a-nx,b-nz]]
+      .map(([u,v])=>[u,ground(u,v)+.147,v]);
+    buf('white',a,b).quad(...q,[0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin('#f1b636'));
+  };
+  for(const [u,v] of [[150,162],[162,150]]){
+    const edge=u===150?-616:-605;
+    stripe(150,edge,162,edge);
+    stripe(u,-616,u,-605);
+    const s=Math.sign(v-u);
+    for(let a=-9;a<=9;a+=3){
+      const l=Math.max(0,-a),r=Math.min(11,12-a);
+      stripe(u+s*(l+a),-616+l,u+s*(r+a),-616+r);
+    }
+  }
+  // Mosaic-clad booth and recessed display. Small rows of diodes pick up
+  // the colours in the photograph without inventing a scrolling message.
+  cube(147.5,-.46,-617.3,5,5.11,4.6,'#bab6a7');
+  solid(147.5,-617.3,5,4.6);
+  cube(147.5,.02,-614.94,4.25,2.39,.16,'#303537');
+  for(let i=0;i<=8;i++)cube(145.4+i*.525,.02,-614.83,.044,2.41,.09,steel,'metal');
+  cube(147.5,2.52,-614.79,4.65,.11,.67,silver,'metal');
+  cube(147.5,2.83,-614.96,4.44,1.56,.13,'#232a2c');
+  for(let j=0;j<21;j++)
+    cube(147.5,2.91+j*.068,-614.888,4.27,.026,.025,['#866234','#395b69','#98777d','#697354'][j%4]);
+  // Open lattice below a thin silver cap. Louvered centre post doubles
+  // as the controls cabinet. Leave the right-hand lane open to the rider.
+  cube(156.825,4.59,-618.2,14.35,.125,5.8,silver,'metal');
+  for(let i=0;i<15;i++)cube(150+i*.975,4.37,-618.2,.13,.25,5.78,steel,'metal');
+  for(const z of [-620.93,-618,-615.53])cube(156.825,4.32,z,14.35,.3,.17,steel,'metal');
+  for(const x of [150.3,155.94,162.85]){
+    cube(x,-.34,-618,.54,4.86,2.3,silver,'metal');
+    solid(x,-618,.54,2.3);
+    for(const u of [-.24,.24])cube(x+u,.04,-616.8,.09,4.34,.19,steel,'metal');
+    cube(x,.33,-616.76,.39,3.94,.05,'#283536');
+    for(let j=0;j<8;j++)cube(x,3.26+j*.13,-616.71,.45,.035,.09,silver,'metal');
+  }
+  cube(157.18,4.72,-615.6,12.2,.08,.27,steel,'metal');
+  sign('祈 福 活 力 花 园   DYNAMIC GARDEN',157.18,base+5.09,-615.57,0,12,.82,
+    {fg:'#dfb556',glow:.74,fill:.9,serif:true});
+  cube(155.92,-.18,-615.8,1.27,.53,2.58,stone);
+  solid(155.92,-615.8,1.27,2.58);
+  cube(155.92,.35,-615.9,1.3,.47,2.42,'#889d30');
+  for(const s of [-1,1]){
+    const x=155.92+s*.45;
+    cube(x,.41,-615.8,.34,.92,.4,steel,'metal');
+    cube(x,1.33,-615.8,.28,.13,.36,s===1?'#589b62':'#d5b74d');
+    for(let i=0;i<12;i++){
+      const raised=s===1;
+      cube(x-(raised?0:(i+.5)*.36),1.15+(raised?i*.36:0),-615.62,raised?.085:.36,
+        raised?.36:.085,.08,i%2?white:'#49689c');
+    }
+  }
+  solid(153.31,-615.62,4.32,.08);
+  // East return with the dark stone surround, check-in desk and steps.
+  cube(166.8,-.36,-620.45,6.2,5.95,2.82,stone);
+  solid(166.8,-620.45,6.2,2.82);
+  cube(166.8,5.52,-620.45,6.68,.23,3.3,'#493931');
+  for(let i=0;i<6;i++){
+    const x=164.49+i*.922;
+    cube(x,.61,-619,.85,3.46,.12,i%3?'#394753':'#576469');
+    cube(x,3.58,-618.89,.92,.069,.17,steel,'metal');
+  }
+  for(let i=0;i<4;i++)cube(166.8,-.19,-618.36+i*.36,6.2,.88-i*.16,.55,'#bda990');
+  cube(166.8,-.29,-618.8,6.2,1,1.05,stone);
+  for(const x of [164.4,169.3]){
+    const y=ground(x,-616.5);
+    cyl('plain',x,y+.06,-616.5,.24,.79,stone,8,.36);
+    cyl('plain',x,y+.85,-616.5,.41,.41,'#648031',9,.31);
+    solid(x,-616.5,.72,.72);
+  }
+}

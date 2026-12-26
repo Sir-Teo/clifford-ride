@@ -26,6 +26,10 @@ import {lobbyIndex} from './tower-entry.js';
 import {individualSites} from './hongfu-site.js';
 import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
+import {banshanProfile,banshanEnd} from './banshan-fronts.js';
+import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
+import {fireStationModel} from './fire-station.js';
+import {serviceHallModel} from './service-hall.js';
 import {mingduModel} from './mingdu-site.js';
 import {mingduProfile,mingduEnd} from './mingdu-fronts.js';
 import {breezeProfile,breezeEnd} from './breeze-fronts.js';
@@ -64,6 +68,12 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=yuxianModel(D,terr,box);
   D=dynamicGarden(D);
   D=mingduModel(D);
+  D=fireStationModel(serviceHallModel(D));
+  const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
+  if(hash(705)===1000086064&&hash(241)===-2089870213&&
+      [1138,1139,1140].every(i=>banshanProfile(i,D.buildings[i],D.zones[19]?.[0])))D={...D,banshan:true};
+  if(hash(569)===-38922380&&[5787,5788].every(i=>huoli2Profile(i,D.buildings[i],D.zones[37]?.[0])))
+    D={...D,huoli2:true};
   D=individualSites(D,terr,box,pts);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
@@ -644,7 +654,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
+    if(D.serviceHall===D.buildings[bi]||D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
     if(D.yuxian?.old===D.buildings[bi]||D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
@@ -666,6 +676,8 @@ export function makeBuildings(){
       // what owners have changed on their own house: paint, tiles below, awnings, glazed balconies, things on the roof
       rr=rng(bi*13+5),own=!district&&st===0&&(sty==='old'||sty==='mid'||sty==='villa'||es)?{paint:rr()<.2&&['#f3e3c0','#efd6c6','#dfe3e0','#f0dfae','#d9dfe4','#e9d2b4'][rr()*6|0],clad:rr()<.3&&['#c9a583','#b9b0a2','#d8bb98','#a9a39a','#c98f73','#ddd0b8'][rr()*6|0],awn:rr()<.3&&['#3f6fa0','#3d7a5c','#e6e8e6','#a8463c','#7fa7b8'][rr()*5|0],box:rr()<.32?.55:.06,roof:rr(),ped:sty==='mid'&&rr()<.3,bay:sty==='mid'&&rr()<.28}:null,
       tr=r(),tint=lin(own&&own.paint||t[tr*t.length|0]).map(v=>lk?v*1.17:v);
+    const banshan=D.banshan&&st===2?banshanProfile(bi,D.buildings[bi],lk?.[7]):null;
+    const huoli2=D.huoli2&&st===2?huoli2Profile(bi,D.buildings[bi],lk?.[7]):null;
     const mingdu=D.mingdu&&st===2?mingduProfile(bi,D.buildings[bi],lk?.[7]):null;
     const huoli=D.huoli&&st===2?huoliProfile(bi,D.buildings[bi],lk?.[7]):null;
     const breeze=D.breeze&&st===2?breezeProfile(bi,D.buildings[bi],lk?.[7]):null;
@@ -687,7 +699,7 @@ export function makeBuildings(){
     const regular=solarium?F-2:F;
     const fh=height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
-    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    tops.push({p,top:top+par,lo:streetBase,st,name,shop,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
@@ -696,7 +708,7 @@ export function makeBuildings(){
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(L<2){W(Q,hi,top+par,0,L/3,0,(top-hi)/3,tint);continue}
-      const end=mingdu?.[i]??huoli?.[i]??breeze?.[i];
+      const end=banshan?.[i]??huoli2?.[i]??mingdu?.[i]??huoli?.[i]??breeze?.[i];
       const nb=end?.nb??elevation?.cells.length??Math.max(1,Math.round(L/3.4)),start=sty==='hi'?(L>13?0:L>6?3:i%2?2:1):st===0?(r()*2|0)*2:r()*4|0,v0=st===0?0:(r()*4|0);
       const u0=end?end.u0:lake==='yihu'&&L>3&&L<=6?(L>5.5?0:2):door&&entrance?(i===door.edge?door.u0:nb<=3?2:start):start;
       // shops stand at pavement level, whatever the slope
@@ -751,7 +763,9 @@ export function makeBuildings(){
       const panel=(first,end,color)=>facadeBands(first,end,entrance,v0,(f,g,v,V)=>
         W(B,hi+f*fh,hi+g*fh,u0/4,(u0+nb)/4,v/4,V/4,color));
       if(lowF&&!end)panel(k,lowF,lin(own?own.clad:lk[8]).map(v=>v*1.1));
-      if(end?.mingdu)mingduEnd({buf,lin,mats,cv,tex,fits},end,{p,hi,k,bays,stacks});
+      if(end?.banshan)banshanEnd({buf,lin,fits},end,{p,hi,k,bays,stacks});
+      else if(end?.huoli2)huoli2End({buf,lin,fits},end,{p,hi,k,bays,stacks});
+      else if(end?.mingdu)mingduEnd({buf,lin,mats,cv,tex,fits},end,{p,hi,k,bays,stacks});
       else if(end?.huoli)huoliEnd({buf,lin,mats,cv,tex},end,{p,hi,k,bays,stacks});
       else if(end)breezeEnd({buf,lin,mats,cv,tex},end,{p,hi,k,bays});
       else if(elevation){
@@ -825,7 +839,7 @@ export function makeBuildings(){
         }
         cut(s,L);
       }
-      if(district||end?.huoli||end?.mingdu)continue;
+      if(district||end?.huoli||end?.mingdu||end?.banshan||end?.huoli2)continue;
       // balconies
       if((st<3||st===6)&&L>5.5&&F>1){const w=L/nb,dep=st===2?1.5:1.2,every=st===0?3:2;for(let q=0;q<nb;q++){if((own&&own.bay&&(u0+q)%4===0)||out[q])continue;if(end?q!==1&&q!==2:elevation?elevation.cells[q]!=='balcony':sty==='hi'?(q+u0)%4!==0:sty?(q+u0)%2||r()<(sty==='mid'?.2:.1):(q+u0)%every!==1%every||r()<(st===6?.55:.12))continue;const s0=(q*w+.18)/L,s1=((q+1)*w-.18)/L;
         const x0=a[0]+dx*s0,z0=a[1]+dz*s0,x1=a[0]+dx*s1,z1=a[1]+dz*s1,X0=x0+n[0]*dep,Z0=z0+n[2]*dep,X1=x1+n[0]*dep,Z1=z1+n[2]*dep,sx=dx/L,sz=dz/L,uv=[[0,0],[1,0],[1,.4],[0,.4]];
@@ -869,7 +883,7 @@ export function makeBuildings(){
       for(let i=0;i<4;i++){const a=c[i],b=c[(i+1)%4],l=Math.hypot(b[0]-a[0],b[2]-a[2]),nx=(b[2]-a[2])/l,nz=-(b[0]-a[0])/l;Q.quad([a[0],a[1]-.2,a[2]],[b[0],b[1]-.2,b[2]],[b[0],b[1]+.03,b[2]],[a[0],a[1]+.03,a[2]],[nx,0,nz],[[0,0],[1,0],[1,.1],[0,.1]],trim)}
       const k=Q.nv;for(const w of c)Q.v(w[0],w[1]-.18,w[2],0,-1,0,0,0,.7,.67,.6);Q.tri(k,k+1,k+2,k,k+2,k+3)
     }else if(!mall){const v=p.map(q=>new T.Vector2(q[0],q[1])),k=Q.nv,rc=lin(st===4?'#7f97a3':st===7&&rf===1?'#9a5a45':rf===3?'#efe3c6':rf===2?['#8f8d86','#7d7b75','#a39f95'][r()*3|0]:'#a7a297');for(const q of p)Q.v(q[0],top+.05,q[1],0,1,0,q[0]/4,q[1]/4,...rc);for(const f of T.ShapeUtils.triangulateShape(v,[]))Q.tri(k+f[0],k+f[1],k+f[2]);
-      if(!mingdu&&!huoli&&!breeze&&A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
+      if(!banshan&&!huoli2&&!mingdu&&!huoli&&!breeze&&A>78&&A<3000&&st!==4&&st!==7&&!part&&!hotel&&!suites&&o){const fitsRoof=roofSupport(p,o);const bx=(s,t,w,d,h,c,lift=0)=>{const X=(i,j)=>[s*o.ux-t*o.uz+i*w*o.ux-j*d*o.uz,s*o.uz+t*o.ux+i*w*o.uz+j*d*o.ux],q=[X(-1,-1),X(-1,1),X(1,1),X(1,-1)],y=top+lift;for(let i=0;i<4;i++){const a=q[i],b=q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);Q.quad([a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]],[-(b[1]-a[1])/l,0,(b[0]-a[0])/l],[[0,0],[1,0],[1,1],[0,1]],c)}Q.quad([q[0][0],y+h,q[0][1]],[q[1][0],y+h,q[1][1]],[q[2][0],y+h,q[2][1]],[q[3][0],y+h,q[3][1]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]],c)};
         // Stepped equipment screen on the five 名望天下 towers. The 179 m
         // project figure is a design cue, not an individual surveyed height.
         if(crown){

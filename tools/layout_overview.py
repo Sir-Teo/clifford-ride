@@ -125,6 +125,26 @@ def render(data, tiles, scale=1, zones=True, trees=True):
             draw.polygon(path(ring), '#459ebe', '#344749')
         for ring in gate['canopies']:
             draw.polygon(path(ring), '#efd496', '#795637')
+    if station := data.get('fireStation'):
+        for deck in station['decks']:
+            draw.polygon(path(deck), '#cbc6b9')
+        for court in station['courts']:
+            draw.polygon(path(court), '#688477', '#eee4d3')
+    if hill := data.get('banshan'):
+        for (a, b, half), colour in zip(hill['paths'], hill['colours']):
+            draw.line(path([a, b]), colour,
+                      max(1, round(2*half*ppm)))
+        for deck in hill['decks']:
+            draw.polygon(path(deck), '#d4b99e', '#99785c')
+        for bed in hill['beds']:
+            draw.polygon(path(bed), '#7f9f59', '#77694e')
+    if eastern := data.get('huoli2'):
+        for i, deck in enumerate(eastern['decks']):
+            draw.polygon(path(deck), '#ba8169' if i == 0 else '#c7b4a0')
+        for booth in eastern['booths']:
+            draw.polygon(path(booth), '#c6beb0', '#847f73')
+        for roof in eastern['canopies']:
+            draw.polygon(path(roof), '#adb7bb', '#4b5456')
     if garden := data.get('huoli'):
         gate = garden['gate']
         for deck in garden['decks']:
