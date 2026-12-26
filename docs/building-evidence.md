@@ -1,4 +1,6 @@
-# Building outline and floor review
+# Building outline and floor review · first pass
+
+The [full replay](footprint-sources.md) supersedes the counts below. It explains all 5,785 game records and raises the review list to 186. These notes preserve the original 183 for comparison. The [district investigation](floor-review.md) checks newer evidence for the three groups.
 
 [Download the evidence table](building-evidence.json) to trace an exported building back to a candidate OpenStreetMap way. This is a developer audit. The game never loads the table and no geometry or floor counts change.
 
@@ -30,7 +32,7 @@ Treat the links as leads. They can expire. No photos, floor plans, personal deta
 
 ### Inspect a district
 
-Run `python3 -B tools/building_review.py review.html` and open the generated file. Select a district, pick a highlighted building or use the previous and next controls. The map shows the exported game footprints in their adjusted positions. The record links to the source way history and reports any alignment offset. The HTML works offline except for external links. The generator also writes a CSV with the same stem.
+Run `python3 -B tools/building_review.py review.html` and open the generated file. Select a district, pick a highlighted building or use the previous and next controls. The map shows the exported game footprints in their adjusted positions. The record links to the source way history and reports any alignment offset. The HTML works offline except for external links. The current generator writes the 186 conflicts to a CSV with the same stem and the full inventory to a second CSV ending in `-all.csv`.
 
 ## Reading and reproducing the evidence
 

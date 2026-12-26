@@ -11,17 +11,29 @@ header{display:flex;align-items:center;gap:14px}
 header div{line-height:1.12;letter-spacing:.12em;text-transform:uppercase;font-size:12px;font-weight:750}
 h1{margin:12px 0 8px;font:500 clamp(28px,4vw,45px)/1.18 Georgia,serif}
 p{margin:0}a{color:#106858;text-underline-offset:3px}
-button,select{color:inherit;border:1px solid #b8c8bc;border-radius:8px;font:inherit;font-weight:600;background:white;padding:9px 14px;cursor:pointer}
+button,select,input{color:inherit;border:1px solid #b8c8bc;border-radius:8px;font:inherit;font-weight:600;background:white;padding:9px 14px;cursor:pointer}
 button:hover,select:hover{background:#e8f6ed}
-button:focus-visible,select:focus-visible{outline:3px solid #e58251}
-#tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 15px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e58251}
+#tabs,#sides{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#tabs{margin:20px 0 15px}
+#sides{margin-left:auto;font-size:14px}
+#sides button{padding:10px}
+#side{display:block;font:500 14px/1.5 system-ui;color:#4b655e}
+@media(max-width:1150px){#sides{margin-left:0;flex-basis:100%}}
+@media(max-width:540px){#sides{font-size:13px;gap:5px}#sides span{width:100%}}
+@media(max-width:385px){#sides button{flex:1}}
 #tabs button[aria-pressed=true]{color:white;background:#144d46;border-color:#144d46}
+#lookup{display:flex;align-items:center;gap:8px;margin-top:14px}
+#lookup input{width:0;flex:1}
+[hidden]{display:none!important}
+#note{font-size:13px;color:#6c2554;font-weight:600;margin:10px 0}
+figcaption i.pink{background:#a23272}
 article{overflow:hidden;display:grid;grid-template-columns:1fr min(355px,38%);border:1px solid #c8d4c9;border-radius:18px;background:#fff}
 figure{position:relative;min-height:530px;margin:0;background:#e1ebde}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 figcaption{position:absolute;bottom:12px;left:12px;padding:6px 11px;background:#fffffff0;border-radius:8px;font-size:13px;pointer-events:none}
 figcaption i{display:inline-block;border-radius:3px;width:12px;height:12px;background:#db793a;margin:0 6px -1px 0}
-figcaption i+i{margin-left:14px;background:#123c37}
+figcaption i.pink{margin-left:12px}
 aside{padding:26px 25px}
 #step,dt,footer{font-size:13px;color:#4b655e}
 nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
@@ -38,7 +50,7 @@ aside p{margin-top:18px;border-top:1px solid #d9dfd9;padding-top:14px;font-size:
 footer{margin:15px 0;display:flex;gap:15px;justify-content:space-between;flex-wrap:wrap}
 @media(max-width:750px){
 main{padding:15px 0}article{display:block}figure{min-height:0;height:48vh}#tabs{gap:5px}#tabs button{padding:8px;font-size:14px}
-aside{padding:15px}figcaption{bottom:7px;left:7px}h2{font-size:18px}
+aside{padding:15px}figcaption{bottom:7px;left:7px;font-size:12px;padding:6px 8px}h2{font-size:18px}
 }
 </style>
 <main>
@@ -49,32 +61,35 @@ aside{padding:15px}figcaption{bottom:7px;left:7px}h2{font-size:18px}
 <div>Clifford Ride · 祈福新邨<br>Building review</div>
 </header>
 <h1 id="headline"></h1>
-<p>Select a district, then choose an orange footprint to compare its floor counts.</p>
-<div id="tabs" role="group" aria-label="Districts"></div>
+<p id="instructions"></p>
+<div id="tabs" role="group" aria-label="Review filters"></div>
 <article>
 <figure>
 <canvas id="map" aria-label="North-up map of the selected district. All highlighted buildings are also available by number."></canvas>
-<figcaption><i></i>Review <i></i>Selected</figcaption>
+<figcaption><span id="key"><i></i>Review<span id="newKey"><i class="pink"></i>New · <span id="newCount"></span></span> &nbsp; </span><i style="background:#123c37"></i>Selected</figcaption>
 </figure>
 <aside>
 <nav aria-label="Browse buildings">
 <button id="prev" aria-label="Previous building">←</button><span id="step"></span><button id="next" aria-label="Next building">→</button>
 </nav>
 <select id="record" aria-label="Game building and OSM way"></select>
+<form id="lookup" hidden><label for="number">Index</label><input id="number" type="number" min="0" step="1" required><button>Go</button></form>
 <div aria-live="polite">
-<h2 id="district"></h2>
+<div id="note"></div>
+<h2><span id="district"></span><span id="side"></span></h2>
 <div class="values">
 <div>Game floors<b id="game"></b></div><div>OSM levels<b id="osm"></b></div>
 </div>
 <dl>
 <dt>Game index</dt><dd id="index"></dd>
-<dt>Way version</dt><dd id="version"></dd>
+<dt id="kindLabel">Way version</dt><dd id="version"></dd>
 <dt>Northward shift</dt><dd id="shift"></dd>
-<dt>Vertices omitted</dt><dd id="simplified"></dd>
+<dt>Road trimming</dt><dd id="simplified"></dd>
+<dt>Floor source</dt><dd id="rule"></dd>
 </dl>
 <a id="source" target="_blank" rel="noopener"></a>
 </div>
-<p>These are possible matches. Check the way history and a dated view of the same block. An address can span several footprints. Count podiums and roof additions separately.</p>
+<p>The source describes how the game made each footprint. Verify actual floors against dated views of the same block, counting podiums and roof additions separately.</p>
 </aside>
 </article>
 <footer><span>Game coordinates · North is up · Context buildings shown in grey</span>
@@ -85,11 +100,14 @@ const data=/* DATA */null;
 const $=id=>document.getElementById(id), canvas=$('map'), ctx=canvas.getContext('2d');
 const groups=new Map();
 for(const row of data.rows){
-  if(!groups.has(row[5]))groups.set(row[5],[]);
-  groups.get(row[5]).push(row);
+  if(!groups.has(row[6]))groups.set(row[6],[]);
+  groups.get(row[6]).push(row);
 }
-$('headline').textContent=data.rows.length+' footprints with conflicting floor counts';
-let rows,position=0,hit=[];
+let rows,position=0,hit=[],contextPaths=[];
+const all=()=>rows===data.records;
+const floorLabels={osm:'Map tag',random_area:'Seeded by area',median:'District median',manual:'Manual correction',
+  district:'District override',district_d:'Zone D override',tower:'Tower override',cap:'Large site cap',
+  house:'House default',nonresidential:'Use default',school:'School default',hospital:'Hospital default',apartments:'Flat default'};
 function draw(){
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2);
   if(!rows||w===0||h===0)return;
@@ -97,9 +115,10 @@ function draw(){
   canvas.height=h*dpr;
   ctx.scale(dpr,dpr);
   const xx=[],zz=[];
-  for(const [id] of rows)data.buildings[id].forEach((v,i)=>(i%2?zz:xx).push(v));
+  for(const [id] of (all()?[rows[position]]:rows))data.buildings[id].forEach((v,i)=>(i%2?zz:xx).push(v));
   const x0=Math.min(...xx),x1=Math.max(...xx),z0=Math.min(...zz),z1=Math.max(...zz);
-  const s=Math.min((w-60)/(x1-x0),(h-85)/(z1-z0));
+  const pad=all()?1350:1;
+  const s=Math.min((w-60)/Math.max(x1-x0,pad),(h-85)/Math.max(z1-z0,pad));
   const X=x=>w/2+(x-(x0+x1)/2)*s, Z=z=>h/2-9+(z-(z0+z1)/2)*s;
   function outline(ring,path=new Path2D()){
     path.moveTo(X(ring[0]),Z(ring[1]));
@@ -118,12 +137,26 @@ function draw(){
     ctx.lineWidth=width*s*10;
     ctx.stroke(outline(ring));
   }
+  if(rows[position][12]){
+    ctx.save();
+    ctx.strokeStyle='#106858';
+    ctx.lineWidth=2;
+    ctx.setLineDash([6,5]);
+    ctx.stroke(outline(data.split_road));
+    ctx.restore();
+  }
   ctx.fillStyle='#bccbc0';
-  for(const ring of data.buildings)ctx.fill(outline(ring));
-  hit=rows.map(([index])=>{
+  contextPaths=[];
+  data.buildings.forEach((ring,id)=>{
+    const p=outline(ring);
+    p.closePath();
+    ctx.fill(p);
+    if(all())contextPaths.push(p);
+  });
+  hit=all()?contextPaths:rows.map(([index],i)=>{
     const p=outline(data.buildings[index]);
     p.closePath();
-    ctx.fillStyle='#db793a';
+    ctx.fillStyle=rows[i][11]?'#a23272':'#db793a';
     ctx.fill(p);
     ctx.strokeStyle='#804022';
     ctx.lineWidth=.7;
@@ -147,7 +180,9 @@ function draw(){
     ctx.strokeStyle='#123c37';
     ctx.stroke();
   }
-  const m=[100,50,20,10,5,1].find(m=>10*s*m<w*.2);
+  const rulerSpace=w-document.querySelector('figcaption').offsetWidth-36;
+  const m=[100,50,20,10,5,1].find(m=>10*s*m<Math.min(w*.2,rulerSpace));
+  if(!m)return;
   ctx.fillStyle='#143d36';
   ctx.font='600 12px system-ui';
   ctx.textAlign='right';
@@ -156,31 +191,65 @@ function draw(){
 }
 function choose(i){
   position=(i+rows.length)%rows.length;
-  const [id,way,v,shift,omit,zone,levels,osm]=rows[position];
+  const [id,kind,oid,v,shift,trim,zone,levels,osm,status,rule,fresh,side]=rows[position];
+  const generated=status==='generated';
   $('step').textContent=(position+1)+' of '+rows.length;
   $('record').selectedIndex=position;
-  $('district').textContent=data.zones[zone];
+  $('number').value=id;
+  $('district').textContent=data.zones[zone]??'District unconfirmed';
+  $('side').textContent=side??'';
   $('game').textContent=levels;
-  $('osm').textContent=osm;
+  $('osm').textContent=osm??'—';
   $('index').textContent='#'+id;
-  $('version').textContent=v??'Unknown';
-  $('shift').textContent=(-shift)+' m';
-  $('simplified').textContent=omit;
-  $('source').textContent='Way '+way+' history';
-  $('source').href='https://www.openstreetmap.org/way/'+way+'/history';
+  $('kindLabel').textContent=generated?'Generator candidate':'OSM '+kind+' version';
+  $('version').textContent=generated?'#'+oid:v;
+  $('shift').textContent=generated?'—':(-shift)+' m';
+  $('simplified').textContent=generated?'—':trim?'Applied':'None';
+  $('note').textContent=generated?'Generated from '+kind:fresh?(trim?'New match after road trimming':'New relation match'):'Original map match';
+  $('rule').textContent=floorLabels[rule]??rule;
+  $('source').hidden=generated;
+  $('source').textContent='OSM '+kind+' '+oid+' history';
+  if(generated)$('source').removeAttribute('href');
+  else $('source').href='https://www.openstreetmap.org/'+kind+'/'+oid+'/history';
   draw();
 }
-for(const [id,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+function addTab(label,items,container=$('tabs')){
   const button=document.createElement('button');
-  button.textContent=data.zones[id].replace('祈福新邨','')+' · '+items.length;
+  button.textContent=label+' · '+items.length.toLocaleString('en');
   button.onclick=()=>{
-    for(const tab of $('tabs').children)tab.setAttribute('aria-pressed',tab===button);
+    for(const tab of $('tabs').querySelectorAll('button'))tab.setAttribute('aria-pressed',tab===button);
+    const current=rows?.[position][0];
     rows=items;
-    $('record').replaceChildren(...rows.map(([id,way])=>new Option('#'+id+' · '+way)));
-    choose(0);
+    $('headline').textContent=all()?'Sources for '+rows.length.toLocaleString('en')+' buildings':
+      data.rows.length+' footprints with conflicting floor counts';
+    $('instructions').textContent=all()?
+      'Enter a game index or select a building on the map. A dash means no OSM level count is available.':
+      'Compare the 183 original conflicts and three more found after road trimming. Use All buildings to inspect any source.';
+    $('record').hidden=$('key').hidden=all();
+    const added=all()?0:rows.filter(row=>row[11]).length;
+    $('newKey').hidden=!added;
+    $('newCount').textContent=added;
+    $('lookup').hidden=!all();
+    $('number').max=data.records.length-1;
+    $('record').replaceChildren(...(all()?[]:rows.map(([id,kind,oid])=>new Option('#'+id+' · '+oid))));
+    choose(all()?(current??0):0);
   };
-  $('tabs').append(button);
+  container.append(button);
 }
+for(const [id,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+  addTab(data.zones[id].replace('祈福新邨',''),items);
+}
+addTab('New',data.rows.filter(row=>row[11]));
+addTab('All buildings',data.records);
+const sides=document.createElement('div'), description=document.createElement('span');
+sides.id='sides';
+description.textContent='Within 康怡居';
+sides.append(description);
+$('tabs').append(sides);
+for(const label of [...new Set(data.rows.map(row=>row[12]).filter(Boolean))].sort()){
+  addTab(label,data.rows.filter(row=>row[12]===label),sides);
+}
+$('lookup').onsubmit=e=>{e.preventDefault();choose($('number').valueAsNumber)};
 $('prev').onclick=()=>choose(position-1);
 $('next').onclick=()=>choose(position+1);
 $('record').onchange=e=>choose(e.target.selectedIndex);
