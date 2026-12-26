@@ -7,9 +7,9 @@ const tau=2*Math.PI;
 export function makeOfficeFountain(W,x,z,base,yaw=0){
   const {mats,buf,lin,solid}=W;
   mats.officeGilt??=new T.MeshStandardMaterial({vertexColors:true,metalness:.68,
-    roughness:.225,envMapIntensity:1.32,side:T.DoubleSide});
+    roughness:.205,envMapIntensity:1.7,side:T.DoubleSide});
   mats.officeMirror??=new T.MeshStandardMaterial({vertexColors:true,metalness:.28,
-    roughness:.075,envMapIntensity:1.35,normalMap:W.waterMat?.normalMap??null,
+    roughness:.06,envMapIntensity:1.64,normalMap:W.waterMat?.normalMap??null,
     normalScale:new T.Vector2(.09,.09)});
   const metal=buf('officeGilt',x,z),stone=buf('metal',x,z),pool=buf('officeMirror',x,z);
   const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -54,7 +54,7 @@ export function makeOfficeFountain(W,x,z,base,yaw=0){
   // Revolve from the underside toward the centre so the top normals point up.
   turn(stone,'#423d31',96,[[3.91,-.28],[3.91,.045],[3.974,.095],[4,.168],
     [3.999,.236],[3.97,.3],[3.923,.326],[3.871,.324],[3.846,.293]]);
-  turn(pool,'#424239',96,[[3.876,.31],[0,.31]]);
+  turn(pool,'#627b7a',96,[[3.876,.31],[0,.31]]);
   for(const r of [2.38,1.01]){
     turn(stone,'#423a2e',72,[[r+.076,.298],[r+.068,.339],[r-.064,.339],[r-.07,.296]]);
     turn(metal,'#ceaf72',72,[[r+.065,.333],[r+.063,.347],[r+.044,.347],[r+.041,.335]]);

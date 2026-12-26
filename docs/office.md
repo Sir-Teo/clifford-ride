@@ -12,7 +12,7 @@ The [building gallery](https://panyu-offices.com/building/qifu-group) shows deep
 
 ## Entrance court and crossing
 
-The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c867e187c2b587562efe0e2d3041daea6e43e036fe6ab5a4601965b.webp) shows a curling gold leaf, a silver drop and concentric pools. The entrance island in the plan lines up with a small bright feature near (698,−969) in [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). The model places the sculpture there, with an estimated 4 m pool radius and a crown 3.86 m high. The larger circle to the south sits on the lower roof. Its use is unclear.
+The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c867e187c2b587562efe0e2d3041daea6e43e036fe6ab5a4601965b.webp) shows a curling gold leaf, a silver drop and concentric pools. The entrance island in the plan lines up with a small bright feature near (698,−969) in [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). The model places the sculpture there, with an estimated 4 m pool radius and a crown 3.86 m high. The fountain and tower views use late-morning light so the sun clears the hotel. The larger circle to the south sits on the lower roof. Its use is unclear.
 
 The same imagery shows a narrow green cover crossing the road south of the office. A projection on the planning diagram matches its north end. The game models a 35.8 m crossing to the club. The span, supports, roof and landing heights are estimates. Clearance checks apply to the simulation only. The bridge has no playable upper path. The site uses original geometry and procedural materials. No third-party photography or map tiles are embedded.
 

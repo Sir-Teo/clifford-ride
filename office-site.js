@@ -23,6 +23,6 @@ export function officeBlocked({x,z,k}){
 }
 
 export function officeLook(hash){
-  if(hash==='#leaf')return {x:697.9,z:-969,d:10.71,yaw:1.422,p:.058};
-  if(hash==='#headquarters')return {x:664,z:-951,d:202,yaw:.891,p:.612};
+  if(hash==='#leaf')return {x:698,z:-969,d:7.25,yaw:1.088,p:-.051,focus:1.94};
+  if(hash==='#headquarters')return {x:671,z:-956,d:192,yaw:2.34,p:.644,focus:21};
 }

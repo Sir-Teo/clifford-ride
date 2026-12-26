@@ -228,7 +228,10 @@ function atmosphere(){
 }
 function setTime(i){
   time=i;
-  const t=TIMES[i],a=t.az*Math.PI/180,e=t.el*Math.PI/180,storm=showerLight(i);
+  // Late morning in the narrow garden between the hotel and the offices.
+  // A higher sun clears the hotel's roof and reaches the fountain.
+  const court=i===0&&D.office&&officeLook(location.hash);
+  const t=TIMES[i],a=(court?84:t.az)*Math.PI/180,e=(court?74:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -729,7 +732,7 @@ function placeRig(){
   B.root.rotation.x=bump.pitch;
 }
 function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matrixWorld);if(!calm)P.y+=bump.rise*.55;Q.setFromEuler(new T.Euler(bike.p*.7-.165+look.y+(calm?0:bump.pitch*.18),-bike.h+look.x,-bike.lean*.45,'YXZ'))}
-function airCam(P,Q){const y=ground(lk.x,lk.z)+(sitePreset?.d<35?1.55:0);P.set(lk.x+Math.sin(lk.yaw)*Math.cos(lk.p)*lk.d,y+Math.sin(lk.p)*lk.d,lk.z+Math.cos(lk.yaw)*Math.cos(lk.p)*lk.d);mx.lookAt(P,v0.set(lk.x,y,lk.z),UP);Q.setFromRotationMatrix(mx)}
+function airCam(P,Q){const y=ground(lk.x,lk.z)+(sitePreset?.focus??0);P.set(lk.x+Math.sin(lk.yaw)*Math.cos(lk.p)*lk.d,y+Math.sin(lk.p)*lk.d,lk.z+Math.cos(lk.yaw)*Math.cos(lk.p)*lk.d);mx.lookAt(P,v0.set(lk.x,y,lk.z),UP);Q.setFromRotationMatrix(mx)}
 function start(to){
   if(sitePreset&&to==='ride'){
     sitePreset=null;
@@ -1046,6 +1049,7 @@ function tick(dt){
     // Ground bounce keeps shaded doors and recesses legible from the bike.
     .59*clamp((60-al)/44,0,1),
     clamp((96-Math.min(courtDistance,laneDistance))/47,0,1),
+    D.office ? .72*clamp((59-Math.hypot(c.x-697,c.z+969,al*1.4))/37,0,1):0,
     .74*clamp((133-schoolDistance)/61,0,1),
     .74*clamp((63-terraceDistance)/49,0,1),
     .68*clamp((48-villas)/37,0,1)):0;

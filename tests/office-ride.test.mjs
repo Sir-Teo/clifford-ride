@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {officeLook} from '../office-site.js';
 import {officeSpeed,officeTrip,officeView} from '../office-ride.js';
 
 W.setData(data);W.prepRoads();
@@ -65,4 +66,21 @@ test('the head takes in the tower, faces forward under the link and finishes loo
     assert.ok(Math.abs(X+Math.tan(yaw(d))*(Z+918.6)-659.15)<1.3);
     assert.ok(officeView(d,80-d).tilt>.65);
   }
+});
+
+test('the leaf view is outside the basin at eye height and the high view clears the hotel',()=>{
+  const eye=({x,z,p,d,yaw,focus})=>[
+    x+d*Math.cos(p)*Math.sin(yaw),W.ground(x,z)+focus+d*Math.sin(p),
+    z+d*Math.cos(p)*Math.cos(yaw)
+  ];
+  const leaf=officeLook('#leaf'),[x,y,z]=eye(leaf);
+  assert.ok(Math.hypot(x-698,z+969)>4.3&&x<721);
+  assert.ok(y-W.ground(x,z)>1.35&&y-W.ground(x,z)<2.15);
+  assert.ok(Math.hypot(leaf.x-698,leaf.z+969)<.25);
+  const [X,Y,Z]=eye(officeLook('#headquarters'));
+  assert.ok(Y>130&&Z< -1000);
+  // At the west wall of the hotel the ray to the fountain is north of it.
+  const zNear=-969+(Z+969)*(722.6-698)/(X-698);
+  assert.ok(zNear< -982);
+  assert.equal(officeLook('#office'),undefined);
 });
