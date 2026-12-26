@@ -138,9 +138,13 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>Haiqing <span lang="zh-Hans">· 海晴居</span></span><small>00:12</small>
       </a>
+      <a class="other-film" href="./tour.html?street=yueming">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>Yueming <span lang="zh-Hans">· 月明轩</span></span><small>00:12</small>
+      </a>
       <a class="other-film" id="longer" href="./tour.html?cut=full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
-        <span>All eleven chapters</span><small>01:36</small>
+        <span>All twelve chapters</span><small>01:48</small>
       </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
@@ -162,7 +166,13 @@ nav .primary:hover{background:#ffd5ad}
       </a>
     </nav>
   </div>
-  <noscript><p class="note"><a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a> · <a href="./media/haojing.mp4">Watch 豪景西路 as an MP4</a> · <a href="./media/kornville.mp4">Watch 康怡雅园 as an MP4</a> · <a href="./media/haiqing.mp4">Watch 海晴居 as an MP4</a></p></noscript>
+  <noscript><p class="note">
+    <a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a> ·
+    <a href="./media/haojing.mp4">Watch 豪景西路 as an MP4</a> ·
+    <a href="./media/kornville.mp4">Watch 康怡雅园 as an MP4</a> ·
+    <a href="./media/haiqing.mp4">Watch 海晴居 as an MP4</a> ·
+    <a href="./media/yueming.mp4">Watch 月明轩 as an MP4</a>
+  </p></noscript>
   <p class="note" id="estimate"><span id="locationNote">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates.</span> <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
 <script>
@@ -197,6 +207,13 @@ const clips = new Map([
     notes:['Ride east at 8.2 km/h past the long balconies of the six-storey apartments.',
            'At 0:07.5 the view switches west towards the fountain. Look for the ring of jets around a white sphere.'],
     layout:'haiqing', estimate:'Building positions, balcony shapes and fountain details are estimates based on aerial imagery and photographs.'
+  }],
+  ['yueming', {
+    place:'月明轩', file:'yueming', route:'yueming', action:'Ride 月明轩',
+    caption:'Yueming · A continuous ride along the crescent',
+    notes:['Ride west at 7.92 km/h as the view turns gently to the right.',
+           'Look up past the rounded balconies to the curved metal shades above the glass.'],
+    layout:'yueming', estimate:'The curve of the drive, building heights and entrance positions are estimates.'
   }]
 ]);
 if (clips.has(street)) {
@@ -232,31 +249,36 @@ if (clips.has(street)) {
   film.poster = './media/' + file + '.jpg';
   film.setAttribute('aria-label','12 seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
-  document.title = 'Clifford Ride / Eleven chapters · Bicycle POV';
-  document.querySelector('.caption').textContent = 'All eleven chapters · From the main gate to Wonderland at night';
+  document.title = 'Clifford Ride / Twelve chapters · Bicycle POV';
+  document.querySelector('.caption').textContent = 'All twelve chapters · From the main gate to Wonderland at night';
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT96S';
-  duration.textContent = '01:36';
+  duration.dateTime = 'PT108S';
+  duration.textContent = '01:48';
   const list = document.querySelector('.chapters');
   const [lake, night] = Array.from(list.children).slice(-2);
-  lake.dataset.time = '85.333';
-  lake.querySelector('span').textContent = '1:25.33';
-  night.dataset.time = '90.667';
-  night.querySelector('span').textContent = '1:30.67';
-  for (const [at, label] of [['37.333','绿怡花园九街'],['49.333','湖畔豪庭 · 豪景西路'],['61.333','康怡雅园'],['73.333','海晴居']]) {
+  // Match the edit in tools/ride-reel.py. Insert each 12s ride at the
+  // original cut to the lake. Keep both the button and label in sync.
+  const labels = ['绿怡花园九街','湖畔豪庭 · 豪景西路','康怡雅园','海晴居','月明轩'];
+  const first = Number(lake.dataset.time);
+  const stamp = (button, seconds) => {
+    button.dataset.time = seconds.toFixed(3);
+    button.querySelector('span').textContent =
+      Math.floor(seconds / 60) + ':' + (seconds % 60).toFixed(2).padStart(5,'0');
+  };
+  for (const [index, label] of labels.entries()) {
     const stop = document.createElement('button');
-    stop.dataset.time = at;
-    const stamp = document.createElement('span');
-    stamp.textContent = Math.floor(at / 60) + ':' + (at % 60).toFixed(2).padStart(5,'0');
-    stop.append(stamp, label);
+    stop.append(document.createElement('span'), label);
+    stamp(stop, first + index * 12);
     lake.before(stop);
   }
+  for (const button of [lake, night])
+    stamp(button, Number(button.dataset.time) + labels.length * 12);
   const other = document.getElementById('longer');
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate highlights';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=96';
-  film.setAttribute('aria-label','Clifford Ride, all eleven cycling chapters in 96 seconds');
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=108';
+  film.setAttribute('aria-label','Clifford Ride, all twelve cycling chapters in 108 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;

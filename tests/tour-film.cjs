@@ -94,7 +94,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
     for(const [query,file,link] of [['9','ninth-street','ride9'],['haojing','haojing','haojing'],
-      ['kornville','kornville','kornville'],['haiqing','haiqing','haiqing']]){
+      ['kornville','kornville','kornville'],['haiqing','haiqing','haiqing'],['yueming','yueming','yueming']]){
       const selector='tour.html?street='+query;
       await page.locator('a[href="./'+selector+'"]').click();
       await page.waitForURL(new URL(selector,root).href);
@@ -121,6 +121,11 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
         assert.equal(await page.locator('a[href="./layout.html#haiqing"]').count(),1);
         assert.match(await page.locator('.street-note').innerText(),/8\.2 km\/h[\s\S]*0:07\.5[\s\S]*fountain/);
       }
+      if(query==='yueming'){
+        assert.equal(await page.locator('#chapters').innerText(),'月明轩');
+        assert.equal(await page.locator('a[href="./layout.html#yueming"]').count(),1);
+        assert.match(await page.locator('.street-note').innerText(),/west at 7\.92 km\/h.*right/);
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await rates.nth(2).click();
       await checkRate(.5);
@@ -132,13 +137,13 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     await page.waitForURL(new URL('tour.html?cut=full',root).href);
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
-    assert.ok(Math.abs(long[0]-96)<.08);
-    assert.equal(long[1],new URL('media/estate-tour.mp4?v=96',root).href);
+    assert.ok(Math.abs(long[0]-108)<.08);
+    assert.equal(long[1],new URL('media/estate-tour.mp4?v=108',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
-      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,85.333,90.667]);
+      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,85.333,97.333,102.667]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for(const [chapter,seconds] of [[10,90.667],[8,73.333],[7,61.333],[6,49.333],[4,24]]){
+    for(const [chapter,seconds] of [[11,102.667],[9,85.333],[8,73.333],[7,61.333],[6,49.333],[4,24]]){
       await stops.nth(chapter).click();
       await page.waitForFunction(t=>{
         const v=document.querySelector('video');

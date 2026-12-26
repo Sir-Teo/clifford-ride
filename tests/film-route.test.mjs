@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,pose} from '../tools/ride-footage.cjs';
 import {haiqingDrive} from '../haiqing-site.js';
+import {yueDrives,yueTour} from '../yue-roads.js';
 import {seg} from '../navigation.js';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
@@ -113,4 +114,21 @@ test('Haiqing looks up at the flats, then coasts to a stop facing the fountain',
   assert.equal(stop.v,0);
   const fountain=Math.atan2(-706-stop.x,stop.z-148.3);
   assert.ok(Math.abs(stop.h-stop.pan-fountain)<Math.PI/180);
+});
+
+test('Yueming follows the bend west at 7.92 km/h and turns smoothly up and right',()=>{
+  const drive=yueDrives[yueTour];
+  assert.equal(yueming[1],12*24);
+  for(let i=0;i<yueming[1];i++){
+    const a=pose(yueming,i),b=pose(yueming,i+1);
+    const gap=Math.min(...drive.slice(1).map((p,j)=>seg(a.x,a.z,drive[j],p)[0]));
+    assert.ok(gap<.35,'bike stays near the centre of the winding drive');
+    assert.ok(b.x<a.x&&b.z<a.z);
+    assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-2.2)<1e-6);
+    assert.ok(a.pan>=b.pan&&(a.pan-b.pan)*24<.17);
+    assert.ok(b.tilt>=a.tilt&&(b.tilt-a.tilt)*24<.04);
+  }
+  const start=pose(yueming,0),end=pose(yueming,yueming[1]-1);
+  assert.ok(start.pan>-.21&&end.pan<-1.27);
+  assert.ok(start.tilt<.17&&end.tilt>.41);
 });

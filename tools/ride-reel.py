@@ -11,6 +11,7 @@ inserts = [
     ('haojing.mp4', '湖畔豪庭 · HUPAN HAOTING   /   HAOJING WEST ROAD'),
     ('kornville.mp4', '康怡雅园 · KORNVILLE'),
     ('haiqing.mp4', '海晴居 · WATERMARK'),
+    ('yueming.mp4', '月明轩 · YUEMING XUAN'),
 ]
 inputs = [media / 'clifford-ride.mp4', *(media / name for name, _ in inserts)]
 splice, original, clip = 896, 48 * 24, 12 * 24
@@ -61,7 +62,7 @@ def assemble(output):
             '-f', 'ffmetadata', '-i', metadata, '-filter_complex', ';'.join(filters),
             '-map', '[v]', '-map', '[a]', '-map_metadata', str(len(inputs)), '-map_chapters', str(len(inputs)),
             '-c:v', 'libx264', '-threads', '3', '-preset', 'fast', '-crf', '17',
-            '-maxrate', '4000k', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
+            '-maxrate', '3520k', '-bufsize', '7M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709',
             '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', output
         ], check=True)
 

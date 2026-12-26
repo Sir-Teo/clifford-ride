@@ -32,7 +32,10 @@ const pearl=['pearl',108,-593.35+19.45*Math.cos(.35),511+19.45*Math.sin(.35),.35
 // cut to the last westbound segment of road 458 facing the fountain.
 const haiqing=['haiqing',180,-766,277-23.8*.5/167.6,Math.atan2(167.6,.5),2.28,.285,1.085,.235,0];
 const watermark=['watermark',108,-676.3,147.1-36.3*.8/52.4,Math.atan2(-52.4,.8),2.28,.345,.116,.161,0];
-const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark];
+// 月明轩. Travel west along the bend, looking up to the right at
+// the glazed upper floors. The original take sampled every second frame.
+const yueming=['yueming',288,-882,621,Math.atan2(-26.4,1.115),2.2,-.202,-1.28,.165,0];
+const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -40,6 +43,11 @@ function pose(shot,frame){
   let v=speed,distance=speed*frame/24,pan=from+(to-from)*q;
   let tilt=pitch+(name==='gate'?.088:name==='bridge'?.085:0)*q;
   if(name==='ninth')({pan,tilt}=ninthView(u));
+  if(name==='yueming'){
+    const turn=ease(Math.min(1,Math.max(0,(u-.025)/.84)));
+    pan=from+(to-from)*turn;
+    tilt=pitch+.251*turn;
+  }
   if(name==='haojing'){
     const turn=ease(Math.min(1,Math.max(0,(u-.188)/.64)));
     pan=from+(to-from)*turn;
@@ -74,7 +82,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,pose};
+module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);
