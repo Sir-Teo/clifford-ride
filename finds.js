@@ -227,7 +227,11 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
         en:['Yuxian School',f[0]],zh:['广州市番禺区毓贤学校',f[1]]});
       continue;
     }
-    list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
+    // Keep discoveries saved by earlier versions when correcting the
+    // location or spelling of these two markers.
+    const key=W.D.estatesSchool&&name==='祈福新邨学校'?'祈福新村学校':
+      W.D.cultureClub&&name==='祈福文化会所网球场'?'阳光会所':name;
+    list.push({id:'p'+key,t:1,x,z,R:name==='祈福湖'?190:75,
                en:[en||name,f[0]],zh:[name,f[1]]});
   }
   for(const z of W.D.zones){

@@ -158,11 +158,13 @@ export function mapPlaces(data,roads) {
       if(!r) continue;
       [x,z]=at(r,r.len/2);
     } else {
-      const item=(kind==='p'?data.pois:data.zones).find(v=>v[0]===full);
+      const name=data.estatesSchool&&full==='祈福新村学校'?'祈福新邨学校':full;
+      const item=(kind==='p'?data.pois:data.zones).find(v=>v[0]===name);
       if(!item) continue;
       [x,z]=kind==='p'?item.slice(2,4):item.slice(1,3);
     }
-    pins.push({x,z,pr,en,zh:n.replace('祈福新邨','')});
+    const zh=data.estatesSchool&&n==='祈福新村学校'?'祈福新邨学校':n.replace('祈福新邨','');
+    pins.push({x,z,pr,en,zh});
   }
   return pins.sort((a,b)=>a.pr-b.pr);
 }

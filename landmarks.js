@@ -10,6 +10,8 @@ import {makeBanshanGarden} from './banshan-garden.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeEstatesSchool} from './estates-school.js';
+import {makeCultureClub} from './culture-club.js';
 import {makeYuxiu} from './yuxiu.js';
 import {kangyiInfill} from './kangyi-infill.js';
 import {fireStation} from './fire-station.js';
@@ -729,6 +731,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
+export let estatesPlants=[],clubPlants=[];
 export let mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[];
 export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
@@ -776,7 +779,9 @@ export function makeLandmarks(scene){
     const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls,ball,mats},p,b);
     tops.push({p,...meta,...levels});
   }
-  const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck};
+  const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
+  estatesPlants=W.D.estatesSchool?makeEstatesSchool(campus,W.D.estatesSchool):[];
+  clubPlants=W.D.cultureClub?makeCultureClub(campus,W.D.cultureClub):[];
   mingjiaTrees=W.D.mingjia?makeMingjia(campus,W.D.mingjia):[];
   hilltopTrees=W.D.hilltop?makeHilltop(campus,W.D.hilltop):[];
   yuxiuTrees=W.D.yuxiu?makeYuxiu(campus,W.D.yuxiu):[];
@@ -794,6 +799,10 @@ export function makeLandmarks(scene){
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
   for(const[k,a,b,c,d]of W.D.sport){
+    if(W.D.estatesSchool&&((k==='track'&&a===-597&&b===-110&&c===-505&&d===60)||
+      (k==='dark'&&a===-643&&b===2&&c===-597&&d===62)))continue;
+    if(W.D.cultureClub&&((k==='blue'&&a===673&&b===-425&&c===700&&d===-393)||
+      (k==='courts'&&a===703&&b===-424&&c===745&&d===-393)))continue;
     if(W.D.waterClub&&k==='blue'&&a===641&&b===-850&&c===671&&d===-783)continue;
     if(W.D.yuxiu&&k==='track'&&a===-1097&&b===164&&c===-1013&&d===212)continue;
     if(k==='track')track(a,b,c,d,a<0);
@@ -827,5 +836,6 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
-  schoolCanopy({ground,box,walls});cliffordSchool();M('school');estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
-  {const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2});const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}
+  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital();M('hospital');northEast();M('ne');metro();lake();M('lake');
+  if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
+  {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}

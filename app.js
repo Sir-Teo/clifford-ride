@@ -9,6 +9,10 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
+import {estatesTrip,estatesSpeed,estatesView} from './estates-ride.js';
+import {cultureTrip,cultureSpeed,cultureView} from './culture-ride.js';
+import {estatesBlocked,estatesLift} from './estates-school.js';
+import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
 import {yuxiuTrip,yuxiuSpeed,yuxiuView} from './yuxiu-ride.js';
 import {hilltopBlocked,hilltopLift} from './hilltop.js';
 import {atYuxiu,yuxiuLift} from './yuxiu.js';
@@ -76,7 +80,7 @@ import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {COURT,gardenBayBlocked,gardenBlocked,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
 import {blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
-import {makeLandmarks,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {makeLandmarks,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
@@ -241,6 +245,7 @@ const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>(D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
+  (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
   (D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
   (D.kangyiInfill&&atKangyiInfill(t))||(D.waterClub&&atWaterClub(t))||
@@ -266,6 +271,8 @@ performance.mark('L-marks');W.flush(S);await step(90);
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.banshan?banshanLift(x,z,W.ground):0,
+    D.estatesSchool?estatesLift(x,z,W.ground):0,
+    D.cultureClub?cultureClubLift(x,z,W.ground):0,
     D.hilltop?hilltopLift(x,z,W.ground):0,
     D.yuxiu?yuxiuLift(x,z,W.ground):0,
     D.mingjia?mingjiaLift(x,z,W.ground):0,
@@ -302,7 +309,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 items.push(...gardenSpaces,...gardenTrees);
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
-items.push(...mingjiaTrees,...yuxiuTrees,...hilltopTrees);
+items.push(...estatesPlants,...clubPlants,...mingjiaTrees,...yuxiuTrees,...hilltopTrees);
 if(D.banshan)items.push(...banshanTrees);
 if(D.huoli2)items.push(...eastPlants());
 if(D.mingdu)items.push(...mingduTrees,...mingduCars(),...mingduGatePlants(),...mingduGateCars());
@@ -565,6 +572,8 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#estates':return D.estatesSchool&&{route:estatesTrip(W.roads),speed:estatesSpeed,view:estatesView};
+    case '#culture':return D.cultureClub&&{route:cultureTrip(W.roads),speed:cultureSpeed,view:cultureView};
     case '#yuxiu':return D.yuxiu&&{route:yuxiuTrip(W.roads),speed:yuxiuSpeed,view:yuxiuView};
     case '#station':return D.fireStation&&D.serviceHall&&{route:stationTrip(W.roads),speed:stationSpeed,view:stationView};
     case '#mingdu':return D.mingdu&&{route:mingduTrip(W.roads),speed:mingduSpeed,view:mingduView};

@@ -54,7 +54,8 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
     }
   }
   assert.equal(count,342);
-  near(total,572670,1);
+  // Clifford Estates School now routes to the north gate, off the sports ground.
+  near(total,575211,1);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

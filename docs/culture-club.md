@@ -1,0 +1,15 @@
+# 祈福文化会所网球场 · Cultural Club courts
+
+[Ride to the tennis courts](https://teozeng.dev/clifford-ride/#culture) along 福华七街. Approach from the south at **(699.5, −388)**. Looking north, the two blue tennis courts are straight ahead. The pool is to the left and the basketball entrance is to the right. A circular lawn and a pale paved walk lie beyond the tennis nets.
+
+## What the photographs show
+
+The [court listing](https://huodong.com/venue/detail/eyWDx) has a [numbered overhead view](https://store.is.autonavi.com/showpic/f2401e109f0f6a9336dd885e7aaa33a9) and a [view from the tennis courts](https://store.is.autonavi.com/showpic/7ed45f1f5913ec15c479c203bd6067fa). The arrangement matches [the listing near 福华路 and 福华六街](https://huodong.com/venue/detail/eyWDO). The two tennis courts run north–south. Two basketball courts run east–west, with extra yellow markings on the northern one. A shorter court fits lengthwise against the diagonal road to the east. The five numbered playing ends in the photograph belong to this group of three basketball surfaces.
+
+[Amap’s baseline view](https://aos-comment.amap.com/B0JA1CNOU6/headerImg/d25be79bbdaa960b42f0b3e3a6d0258f_2048_2048_80.jpg), [second angle](https://aos-comment.amap.com/B0JA1CNOU6/headerImg/42b071341a262a37067f1832ef837606_2048_2048_80.jpg) and [sideline photograph](https://aos-comment.amap.com/B0JA1CNOU6/comment/content_media_external_file_100000498_1751124467336_63599927.jpg) inform the green playing surfaces, red-brown keys, transparent boards, green fencing, divider screens, rectangular floodlights and covered seats. The model uses standard 10.97 × 23.77 m doubles lines. Basketball dimensions, perimeter clearances, gate positions, signs and furniture are estimates.
+
+## Buildings and name
+
+The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. Both halls have an estimated two storeys. Their entrances, façades, roof equipment and uses remain unverified. The original 26 × 51 m pool stays in place.
+
+A [local guide](https://m.kfang.com/gzbk/520.html) calls the courts 祈福新村文化会所-篮球网球场. The [2017 pool licensing list, entry 102](https://www.sohu.com/a/148146014_546743) supports a 文化俱乐部 swimming facility but gives only the subdistrict. [Leju](https://house.leju.com/gz/741/xinxi/) lists 文化俱乐部, 祈福度假俱乐部 and 阳光俱乐部 separately. The old Sunshine Club label at this location lacks confirmation. The new name therefore applies to the tennis courts. Ownership of the neighbouring halls and pool is unresolved.

@@ -32,6 +32,8 @@ import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeHeight,edgeMesh} from './terrain-edge.js';
+import {estatesSchoolModel} from './estates-school.js';
+import {cultureClubModel} from './culture-club.js';
 import {hilltopModel} from './hilltop.js';
 import {yuxiuModel} from './yuxiu.js';
 import {fireStationModel} from './fire-station.js';
@@ -55,7 +57,7 @@ import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
 import {haiqingModel} from './haiqing-site.js';
 import {kangyiModel} from './kangyi-site.js';
-import {hupanModel,sceneBuildings} from './hupan-site.js';
+import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
@@ -77,6 +79,9 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=fireStationModel(serviceHallModel(D));
   D=yuxiuModel(mingjiaModel(waterClubModel(kangyiInfillModel(D))),terr,box);
   D=hilltopModel(D);
+  D=estatesSchoolModel(cultureClubModel(D));
+  if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
+    ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
   if(hash(705)===1000086064&&hash(241)===-2089870213&&
       [1138,1139,1140].every(i=>banshanProfile(i,D.buildings[i],D.zones[19]?.[0])))D={...D,banshan:true};
@@ -440,11 +445,15 @@ export function makeTerrain(){
   for(let i=0;i<5000;i++){x.fillStyle=['rgba(96,112,58,.13)','rgba(140,138,92,.12)','rgba(74,100,52,.13)'][r()*3|0];x.beginPath();x.ellipse(r()*c.width,r()*c.height,6+r()*32,4+r()*20,r()*3,0,7);x.fill()}
   for(const e of D.estate){path(pts(e));x.fillStyle='#5f7036';x.fill()}
   const col=['#46532c','#66763a','#4a6a36','#8a4434','#3f9db3','#8d897e','#a98f68'];
-  for(const[k,a,sp]of D.areas){path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
+  for(const [i,[k,a,sp]]of D.areas.entries()){
+    if(D.estatesSchool&&(i===9||i>=84&&i<=90))continue;
+    if(D.cultureClub&&[38,39,40,65,66,148].includes(i))continue;
+    path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
-  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sceneBuildings(D))if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
-  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sceneBuildings(D)){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
+  const sites=siteBuildings(D);
+  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
+  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sites){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){const X=r()*512,Y=r()*512,a=r()*7,l=6+r()*10;dg.strokeStyle=`rgba(${r()<.5?'25,28,20':'220,225,190'},.30)`;dg.lineWidth=1+r();dg.beginPath();dg.moveTo(X,Y);dg.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);dg.stroke()}
   const det=tex(dc,false),gt=tex(photo('grass',128,.55,1),false),m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
@@ -666,6 +675,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
+    if(D.estatesSchool?.old.includes(D.buildings[bi])||D.cultureClub?.old===D.buildings[bi])return;
     if(D.waterClub===D.buildings[bi]||D.mingjia?.old===D.buildings[bi]||
       D.yuxiu?.school===D.buildings[bi]||D.yuxiu?.hall===D.buildings[bi])return;
     if(D.serviceHall===D.buildings[bi]||D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;

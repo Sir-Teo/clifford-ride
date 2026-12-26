@@ -76,7 +76,7 @@ const path=require('node:path');
         if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
           throw new Error(tag+' profiles or entries missing');
       }
-      for(const [name,n] of Object.entries({yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
+      for(const [name,n] of Object.entries({estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
         if(W.tops.filter(t=>t[name]).length!==n)throw new Error(name+' count mismatch');
       }
       const mingdu=W.tops.filter(t=>t.mingdu);
@@ -208,6 +208,17 @@ const path=require('node:path');
         ['hillTerrace',[1143,59,372],[1173,30,334],false],
         ['hilltopGate',[-1019,35.6,114],[-1004,40,99],false],
         ['hilltopYards',[-1033,61,42],[-982,28,72],false],
+        ['estatesAerial',[-743,129,-137],[-682,15,-29],false],
+        ['estatesGeneral',[-688,14.2,-49],[-688,24.5,-13],false],
+        ['estatesEntrance',[-688,14,-130],[-688,17,-98],false],
+        ['estatesCourt',[-732.5,14,-15.5],[-726,18,-40.5],false],
+        ['estatesWing',[-800,14,35],[-777,21,20],false],
+        ['estatesTrack',[-487,63,-64],[-565,14,-23],false],
+        ['estatesCourtSide',[-700,14,-30],[-712,18,-40.5],false],
+        ['estatesCanopy',[-691,14,-25],[-687,15,-13],false],
+        ['cultureClubTennis',[696,31.7,-387.6],[683,31,-413],false],
+        ['cultureClubHigh',[738,79,-339],[672,29,-437],false],
+        ['cultureClubBasketball',[731.5,31.7,-387.6],[713,31,-417],false],
         ['yuxiuApproach',[-1026,35.8,117],[-992,40,135],false],
         ['yuxiuArcade',[-968,35,184],[-968,37.2,150],false],
         ['yuxiuCourt',[-980,35,159],[-959,39,145],false],
@@ -323,7 +334,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2); // Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1); // school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

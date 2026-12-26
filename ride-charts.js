@@ -1,4 +1,4 @@
-import {sceneBuildings} from './hupan-site.js';
+import {siteBuildings} from './hupan-site.js';
 function surface(canvas){
   const {width:w,height:h}=canvas.getBoundingClientRect();
   const scale=Math.min(2,window.devicePixelRatio||1);
@@ -16,10 +16,7 @@ function surface(canvas){
 export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
-    const {fireStation}=world.D;
-    const plans=sceneBuildings(world.D).filter(b=>b!==world.metroSite?.underground&&b!==world.D.mingjia?.old);
-    plans.push(...(world.D.kangyiInfill??[]),...(world.D.mingjia?.plan??[]),...(world.D.hilltop?.plan??[]));
-    if(fireStation)plans.push(fireStation);
+    const plans=siteBuildings(world.D).filter(b=>b!==world.metroSite?.underground);
     return plans.map(b=>world.pts(b[4])).concat(shops);
   }
   const outlines=world.tops.map(t=>t.p);

@@ -16,7 +16,6 @@ h1 span{display:block;font:500 .39em/1.4 "Songti SC","Noto Serif CJK SC",serif;l
 button{cursor:pointer;background:transparent;border:0;color:inherit;font:600 .85rem system-ui;padding:10px 16px;min-height:42px;border-radius:8px}
 header .group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
 header button{padding:8px 2px;font-size:.8rem;line-height:1.45}
-header #wide{grid-column:span 2}
 header button span{display:block;font-weight:400}
 button:hover{background:#fff8}
 button[aria-pressed=true]{background:var(--jade);color:#fff}
@@ -27,7 +26,7 @@ body.kornville figure{max-width:max(455px,calc((100svh - 145px)*.875))}
 body:is(.haiqing,.equ) figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 body.yihu figure{max-width:max(540px,calc((100svh - 145px)*11/6))}
 body.huoli figure{max-width:max(550px,calc((100svh - 145px)*1.5))}
-body.mingdu figure,body.yuxian figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
+body.mingdu figure,body.yuxian figure,body.estates figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.breeze figure{max-width:max(375px,calc((100svh - 145px)*5/7))}
 body.tianhu figure{max-width:max(455px,calc(100svh - 145px))}
 body.aqu figure{max-width:max(460px,calc((100svh - 145px)*8/9))}
@@ -42,7 +41,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .yihu .map{aspect-ratio:11/6}
 .tianhu .map{aspect-ratio:1}
 .huoli .map{aspect-ratio:3/2}
-.mingdu .map,.yuxian .map,.yuxiu .map{aspect-ratio:6/5}
+.mingdu .map,.yuxian .map,.estates .map,.yuxiu .map{aspect-ratio:6/5}
 .breeze .map{aspect-ratio:5/7}
 .aqu .map{aspect-ratio:8/9}
 .bqu .map{aspect-ratio:5/8}
@@ -67,6 +66,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .haiqing .district,.haiqing .pin:not(.watermark),body:not(.haiqing) .watermark,
 .yueming .district,.yueming .pin:not(.moon),body:not(.yueming) .moon,
 .yihu .district,.yihu .pin:not(.bay),body:not(.yihu) .bay,
+.estates .district,.estates .pin:not(.campus),body:not(.estates) .campus,
 .yuxiu .district,.yuxiu .pin:not(.primary),body:not(.yuxiu) .primary,
 .mingdu .district,.mingdu .pin:not(.landmark),body:not(.mingdu) .landmark,
 .huoli .district,.huoli .pin:not(.dynamic),body:not(.huoli) .dynamic,
@@ -99,7 +99,7 @@ a{color:inherit}
 @media(min-width:830px){
  main{grid-template-columns:minmax(320px,355px) 1fr;grid-template-rows:auto auto;column-gap:clamp(32px,6vw,95px);max-width:1000px}
  .cqu main{max-width:835px}
- .wide main,.mingdu main,.yuxiu main,.huoli main,.yuxian main,.yihu main,.haiqing main,.equ main,.yueming main{max-width:1220px}
+ .wide main,.mingdu main,.estates main,.yuxiu main,.huoli main,.yuxian main,.yihu main,.haiqing main,.equ main,.yueming main{max-width:1220px}
  header{align-self:end;gap:19px}
  figure{grid-area:1/2/3/3}
  .notes{align-self:start}
@@ -114,8 +114,8 @@ a{color:inherit}
 }
 @media(max-width:400px){
  header button{font-size:clamp(11px,3.4vw,13px);padding-inline:1px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
- :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.yuxiu) #right{right:5px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
+ :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.breeze,.yuxian,.huoli,.mingdu,.estates,.yuxiu) #right{right:5px}
 }
 </style>
 <main>
@@ -141,6 +141,7 @@ a{color:inherit}
 <button id="huoli" aria-pressed="false" aria-label="Dynamic Garden · 活力花园">Huoli<span lang="zh-Hans">活力花园</span></button>
 <button id="mingdu" aria-pressed="false" aria-label="Clifford Landmark · 祈福名都">Mingdu<span lang="zh-Hans">祈福名都</span></button>
 <button id="yuxiu" aria-pressed="false" aria-label="Yuxiu Primary School · 毓秀小学">Yuxiu<span lang="zh-Hans">毓秀小学</span></button>
+<button id="estates" aria-pressed="false" aria-label="Clifford Estates School · 祈福新邨学校">School<span lang="zh-Hans">新邨学校</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -200,6 +201,9 @@ a{color:inherit}
 <span class="pin primary" style="left:31.33%;top:34.39%">1</span>
 <span class="pin primary" style="left:53.83%;top:39.24%">2</span>
 <span class="pin primary" style="left:63.78%;top:48.10%">3</span>
+<span class="pin campus" style="left:46.75%;top:30.12%">1</span>
+<span class="pin campus" style="left:24.96%;top:78.67%">2</span>
+<span class="pin campus" style="left:46.75%;top:60.82%">3</span>
 <span class="pin dynamic" style="left:58.5%;top:87.33%">1</span>
 <span class="pin dynamic" style="left:59.7%;top:51%">2</span>
 <span class="pin dynamic" style="left:86.58%;top:46.27%">3</span>
@@ -314,6 +318,12 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">教学楼 · 内院</span><p>The courtyard opens onto a path. Follow it under the five-storey block towards the detached hall.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yuxiu">Ride to Yuxiu Primary School</a></p>
 </div>
+<div class="campus">
+<article><b>1</b><div><span lang="zh-Hans">祈福新邨学校 · 北门</span><p>From the north gate, a path runs between two halls to a circular garden. The gate position is an estimate.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">西翼 · 庭院</span><p>Three narrow courtyards break up the long west wing. A blue covered walkway follows its eastern edge.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">综合楼 · General Building</span><p>The six-storey entrance faces the garden. Its placement is inferred from the roof outline and a school photograph.</p></div></article>
+<p style="margin-bottom:14px"><a href="./#estates">Ride to Clifford Estates School</a></p>
+</div>
 <div class="dynamic">
 <article><b>1</b><div><span lang="zh-Hans">活力花园 · 南门</span><p>Two white canopies mark the entrance between towers 1 and 13. The drive curves around a small island.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">中央水景</span><p>A winding footbridge crosses the water garden. The new plan traces the paths and planting around both banks. Their positions are estimates.</p></div></article>
@@ -332,6 +342,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  estates:['./media/estates-before.png','./media/estates-after.png'],
   yuxiu:['./media/yuxiu-before.png','./media/yuxiu-after.png'],
   mingdu:['./media/mingdu-before.png','./media/mingdu-after.png'],
   huoli:['./media/huoli-before.png','./media/huoli-after.png'],
@@ -359,6 +370,7 @@ function split(value){
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
 const comparison=()=>document.body.classList.contains('hupan')?49:
+  document.body.classList.contains('estates')?18:
   document.body.classList.contains('yuxiu')?24:
   document.body.classList.contains('yuxian')?27:
   document.body.classList.contains('breeze')?24:
@@ -367,7 +379,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',estates:'#estates'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -379,6 +391,7 @@ function mode(view){
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
   document.body.classList.toggle('mingdu',view==='mingdu');
+  document.body.classList.toggle('estates',view==='estates');
   document.body.classList.toggle('yuxiu',view==='yuxiu');
   document.body.classList.toggle('huoli',view==='huoli');
   document.body.classList.toggle('yuxian',view==='yuxian');
@@ -408,7 +421,7 @@ fromHash();
 </script>
 <style>
 .corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}
-.wide .corner,.mingdu .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
+.wide .corner,.mingdu .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
 .corner h2{font:normal clamp(32px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:9px 0 15px}
 .corner h2 span{display:block;font:500 18px/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:4px}
 .corner p{font-size:14px;color:#50665f;max-width:46ch}
@@ -422,7 +435,7 @@ fromHash();
 #cornerReadout{display:block;color:var(--rust);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:25px}
 .corner .cornerNote{font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 @media(max-width:829px){
- .corner,.wide .corner,.mingdu .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
+ .corner,.wide .corner,.mingdu .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
  .corner h2{margin-bottom:6px}
  .corner .cornerNote{margin:0;padding:0;border:0}
  .corner button{padding:8px 12px}

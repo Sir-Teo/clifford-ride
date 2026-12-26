@@ -98,6 +98,16 @@ export function sceneBuildings(data){
   const shore=data.shore?.source===base&&base ? data.shore.buildings : base;
   return data.yuxian?.source===shore&&shore ? data.yuxian.buildings : shore;
 }
+// Planner and terrain must use the same rings even before scene assembly.
+export function siteBuildings(data){
+  const {fireStation,kangyiInfill,mingjia,hilltop,estatesSchool,cultureClub}=data;
+  const removed=new Set([mingjia?.old,cultureClub?.old,...(estatesSchool?.old??[])]);
+  const sites=sceneBuildings(data).filter(b=>!removed.has(b));
+  if(fireStation)sites.push(fireStation);
+  sites.push(...(kangyiInfill??[]));
+  for(const site of [mingjia,hilltop,estatesSchool,cultureClub])if(site)sites.push(...site.plan);
+  return sites;
+}
 export const oldHupanPlant=({x,z,k})=>k<=2&&hupanStreet(x,z);
 
 export const hupanStreet=(x,z)=>x>125&&x<223&&z>352&&z<856;

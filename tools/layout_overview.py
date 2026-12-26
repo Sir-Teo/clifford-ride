@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/estates-before.png --tiles 19 427170 227762 6 5 --indexed --without-estates
+python tools/layout_overview.py media/estates-after.png --tiles 19 427170 227762 6 5 --indexed
 python tools/layout_overview.py media/yuxiu-before.png --tiles 19 427165 227765 6 5 --indexed --without-yuxiu
 python tools/layout_overview.py media/yuxiu-after.png --tiles 19 427165 227765 6 5 --indexed
 python tools/layout_overview.py media/mingdu-before.png --tiles 19 427170 227759 6 5 --indexed --without-mingdu
@@ -102,6 +104,49 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    for campus in (data.get('estates'), data.get('cultureClub')):
+        if not campus:
+            continue
+        for deck in campus['decks']:
+            draw.polygon(path(deck), '#d8c8ae')
+        school_site = campus is data.get('estates')
+        if school_site:
+            # Decorative courts and the four garden arcs around the entrance.
+            for court, colour in zip(campus['courts'], ('#6c8886', '#b4775c', '#c4b4a1', '#bbac99')):
+                draw.polygon(path(court), colour)
+            draw.rectangle(rect(-646.5, 2, -599, 67.1), '#9d4f43')
+            draw.rectangle(rect(-646, 2, -619.25, 19.26), '#5b836b')
+            hoops = campus['hoops']
+        else:
+            for apron, colour in zip(campus['decks'][-3:], ('#44805e', '#b45642', '#b45642')):
+                draw.polygon(path(apron), colour)
+            hoops = campus['courts']
+        for bed in campus['beds']:
+            draw.polygon(path(bed), '#7c9f5c', '#779259')
+        line = max(1, round(.14*ppm))
+        for court in campus['tennis']:
+            (a, b), _, (c, d), _ = court
+            x, z = (a+c)/2, (b+d)/2
+            w, h = ((c-a)/2-1.2, (d-b)/2-4) if school_site else (4.115, 6.4)
+            draw.rectangle(rect(a, b, c, d), '#3b795e' if school_site else '#3767a0', 'ivory', line)
+            draw.rectangle(rect(x-w, b, x+w, d), outline='ivory', width=line)
+            draw.rectangle(rect(x-w, z-h, x+w, z+h), outline='ivory', width=line)
+            draw.line(path([[x, z-h], [x, z+h]]), 'ivory', line)
+            draw.line(path([[a-.7, z], [c+.7, z]]), 'ivory', line)
+        for court in hoops:
+            (a, b), _, (c, d), _ = court
+            x, z = (a+c)/2, (b+d)/2
+            w, h = (c-a)/2, (d-b)/2
+            draw.rectangle(rect(a, b, c, d), '#477e64' if school_site else '#44805e', 'ivory', line)
+            if h > w:
+                draw.line(path([[a, z], [c, z]]), 'ivory', line)
+                for start in (b, d-.414*h):
+                    draw.rectangle(rect(x-.327*w, start, x+.327*w, start+.414*h), '#bc6958', 'ivory', line)
+            else:
+                draw.line(path([[x, b], [x, d]]), 'ivory', line)
+                for start in (a, c-.414*w):
+                    draw.rectangle(rect(start, z-.327*h, start+.414*w, z+.327*h), '#bc6958', 'ivory', line)
+            draw.ellipse(rect(x-1.8, z-1.8, x+1.8, z+1.8), '#bc6958', 'ivory', line)
     for campus in (data.get('hilltop'), data.get('yuxiu'), data.get('mingjia')):
         if campus:
             for deck in campus['decks']:
@@ -227,6 +272,23 @@ def render(data, tiles, scale=1, zones=True, trees=True):
                 draw.rectangle(rect(x, 181, x+8, 195), outline='ivory', width=line)
             draw.rectangle(rect(-1017.75, 120.35, -1002.25, 123.65), '#565b53')
             draw.ellipse(rect(-970.64, 148.36, -965.36, 153.64), '#bb8743', '#726152')
+        elif data.get('estates') and (kind, a, b, c, d) == ('track', -597, -110, -505, 60):
+            line = max(1, round(.14*ppm))
+            draw.rectangle(rect(a, b, c, d), '#a65540')
+            for i in range(7):
+                r = 45.8-i*1.18
+                draw.rounded_rectangle(rect(-551-r, -64-r, -551+r, 14+r), r*ppm,
+                                       '#b4644e' if i < 6 else '#70824d', '#f0cdb4', line)
+            for i in range(16):
+                draw.rectangle(rect(-583.75, -74.8+i*6.8, -518.25, -74.8+(i+1)*6.8),
+                               '#72864a' if i % 2 else '#6c8143')
+            draw.rectangle(rect(-583.75, -74.8, -518.25, 34), outline='ivory', width=line)
+            draw.line(path([[-583.75, -20.4], [-518.25, -20.4]]), 'ivory', line)
+            draw.ellipse(rect(-560.15, -29.55, -541.85, -11.25), outline='ivory', width=line)
+            for z in (-74.8, 17.5):
+                draw.rectangle(rect(-571.16, z, -530.84, z+16.5), outline='ivory', width=line)
+            for z in (-74.8, 28.5):
+                draw.rectangle(rect(-560.16, z, -541.84, z+5.5), outline='ivory', width=line)
         elif kind == 'track':
             r = min(c-a, d-b)/2
             draw.rounded_rectangle(rect(a, b, c, d), r*ppm, '#ad6147')
@@ -372,6 +434,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-estates', action='store_true', help='Use the earlier Estates School and Cultural Club plans')
     parser.add_argument('--without-yuxiu', action='store_true', help='Use the earlier Yuxiu, Mingjia, club and Kangyi plans')
     parser.add_argument('--without-mingdu', action='store_true', help='Use the earlier Clifford Landmark layout')
     parser.add_argument('--without-huoli', action='store_true', help='Use the earlier Dynamic Garden layout')
@@ -393,6 +456,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_estates:
+        command.append('--without-estates')
     if args.without_yuxiu:
         command.append('--without-yuxiu')
     if args.without_mingdu:

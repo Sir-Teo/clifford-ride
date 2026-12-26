@@ -30,19 +30,19 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu'].includes(label)){
+  if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture'].includes(label)){
     const report=await page.evaluate(async label=>{
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
       const {seg}=await import('./navigation.js');
       const [name,maxSeconds]={
         '#shanquan':['shan',360], '#hujing':['hujing',360], '#cqu':['cqu',470],
         '#bqu':['bqu',470], '#aqu':['aqu',510], '#equ':['equ',570],
-        '#yihu':['yihu',350], '#tianhu':['tianhu',410], '#breeze':['breeze',565], '#yuxian':['yuxian',255], '#huoli':['huoli',265], '#mingdu':['mingdu',170], '#station':['station',90], '#yuxiu':['yuxiu',200]
+        '#yihu':['yihu',350], '#tianhu':['tianhu',410], '#breeze':['breeze',565], '#yuxian':['yuxian',255], '#huoli':['huoli',265], '#mingdu':['mingdu',170], '#station':['station',90], '#yuxiu':['yuxiu',200], '#estates':['estates',190], '#culture':['culture',75]
       }[label];
       const district=['yihu','tianhu'].includes(name)?await import('./shore-ride.js'):await import('./'+name+'-ride.js');
       const trip=district[name+'Trip'](W.roads),limit=district[name+'Speed'];
       const polys=new Set(mapFootprints(W));
-      const mapped=W.tops.filter(t=>(name==='station'?(t.fireStation||t.serviceHall):t[name==='tianhu'?'atrium':name])&&polys.has(t.p)).length;
+      const mapped=W.tops.filter(t=>(name==='station'?(t.fireStation||t.serviceHall):t[({tianhu:'atrium',estates:'estatesSchool',culture:'cultureClub'})[name]??name])&&polys.has(t.p)).length;
       const {bike,look,tick}=ride,roads=new Set();
       const state=()=>document.getElementById('journey').dataset.state;
       let time=0,speed=0,gap=0,left=0,right=0;
@@ -51,7 +51,7 @@ async function run(browser,label){
         speed=Math.max(speed,bike.v);
         // At a crossing the nearest road can briefly be the cross street.
         // Check the actual corridor and record all traversed roads.
-        if(['cqu','bqu','aqu','equ','yihu','tianhu','breeze','yuxian','huoli','mingdu','station','yuxiu'].includes(name)){
+        if(['cqu','bqu','aqu','equ','yihu','tianhu','breeze','yuxian','huoli','mingdu','station','yuxiu','estates','culture'].includes(name)){
           const offsets=trip.segments.map(s=>seg(bike.x,bike.z,s.a,s.b)[0]-s.r.w/2);
           gap=Math.max(gap,Math.min(...offsets));
           // An avenue can cross this road long before the route joins it.
@@ -81,6 +81,7 @@ async function run(browser,label){
     const [count,roads]={
       '#yihu':[7,[19]],'#tianhu':[1,[241,240]],'#breeze':[14,[20,14]],'#yuxian':[13,[707,705]],
       '#huoli':[12,[332,570,568,569]],'#mingdu':[11,[20]],'#station':[2,[647]],'#yuxiu':[2,[14,20]],
+      '#estates':[11,[243,20]],'#culture':[2,[174]],
       '#equ':[68,[679,681,675,682,651,192,678]],
       '#aqu':[1035,[251,48,703,698,259]],'#bqu':[738,[251,698,261]],
       '#cqu':[590,[261,230,686]],'#hujing':[366,[667,622,650]],'#shanquan':[44,[22,15,12,13]]
@@ -93,7 +94,7 @@ async function run(browser,label){
       // the centreline. The rider must hold the right lane and pass inside them.
       assert.ok(Math.abs(report.along)<1.05);
       assert.ok(report.lateral>.4&&report.lateral<1.2);
-    }else if(['#tianhu','#breeze','#yuxian','#huoli','#station','#yuxiu'].includes(label))assert.ok(report.laneError<1.1);
+    }else if(['#tianhu','#breeze','#yuxian','#huoli','#station','#yuxiu','#estates','#culture'].includes(label))assert.ok(report.laneError<1.1);
     else assert.ok(report.error<1.8);
     assert.ok(report.speed<=report.limit&&report.gap<.4);
     if(label==='#bqu')assert.equal(report.limit,2.12);
@@ -102,7 +103,10 @@ async function run(browser,label){
     if(label==='#yuxian')assert.equal(report.limit,2.06);
     if(label==='#huoli')assert.equal(report.limit,2.07);
     if(label==='#breeze')assert.equal(report.limit,2.12);
-    if(label==='#yuxiu'){
+    if(label==='#culture'){
+      assert.equal(report.limit,1.97);
+      assert.ok(report.left===0&&report.right< -1.48);
+    }else if(label==='#yuxiu'||label==='#estates'){
       assert.equal(report.limit,2.04);
       assert.ok(report.left>.65&&report.right< -1.48);
     }else if(label==='#station'){
@@ -340,6 +344,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
