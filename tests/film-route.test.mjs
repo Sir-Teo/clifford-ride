@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose} from '../tools/ride-footage.cjs';
 import {haiqingDrive} from '../haiqing-site.js';
 import {yueDrives,yueTour} from '../yue-roads.js';
 import {seg} from '../navigation.js';
@@ -170,4 +170,27 @@ test('Lake View travels west for 24 metres with a gradual look up to the right',
   }
   const end=pose(hujing,hujing[1]);
   assert.ok(Math.abs(end.pan+1.295)<1e-6 && Math.abs(end.tilt-.321)<1e-6);
+});
+
+test('Fulin coasts over the rubber strip then stops looking at the two street signs',async()=>{
+  const W=await import('../world.js');
+  const {fulinPosts}=await import('../bqu-corner.js');
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const r=W.roads[261];
+  assert.equal(fulin[1],288);
+  for(let i=0;i<fulin[1];i++){
+    const a=pose(fulin,i),b=pose(fulin,i+1);
+    assert.ok(seg(a.x,a.z,r.p[1],r.p[2])[0]<1.12);
+    assert.ok(a.v<=2.12&&b.v<=a.v&&b.v>=0);
+    const mean=(a.v+4*pose(fulin,i+.5).v+b.v)/6;
+    assert.ok(Math.abs(Math.hypot(b.x-a.x,b.z-a.z)*24-mean)<.00001);
+    assert.ok(b.x<a.x&&b.pan>=a.pan&&b.pan-a.pan<.008);
+  }
+  const end=pose(fulin,fulin[1]);
+  assert.equal(end.v,0);
+  for(const [x,z] of fulinPosts){
+    const direction=Math.atan2(x-end.x,end.z-z);
+    assert.ok(Math.abs(direction-(end.h-end.pan))<.29);
+  }
 });

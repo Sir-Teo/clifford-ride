@@ -126,7 +126,7 @@ nav .primary:hover{background:#ffd5ad}
       </div>
       <a class="other-film" id="longer" href="./tour.html?cut=full">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
-        <span>All fourteen chapters</span><small>02:12</small>
+        <span>All fifteen chapters</span><small>02:24</small>
       </a>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
@@ -183,6 +183,10 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>Lake View <span lang="zh-Hans">· 湖景居</span></span><small>00:12</small>
       </a>
+      <a class="other-film" href="./tour.html?street=fulin">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>Fulin <span lang="zh-Hans">· 福临十一街</span></span><small>00:12</small>
+      </a>
     </div>
   </aside>
   <noscript><p class="note">
@@ -193,7 +197,8 @@ nav .primary:hover{background:#ffd5ad}
     <a href="./media/haiqing.mp4">Watch 海晴居 as an MP4</a> ·
     <a href="./media/yueming.mp4">Watch 月明轩 as an MP4</a> ·
     <a href="./media/hujing.mp4">Watch 湖景居 as an MP4</a> ·
-    <a href="./media/shanquan.mp4">Watch 山泉居 as an MP4</a>
+    <a href="./media/shanquan.mp4">Watch 山泉居 as an MP4</a> ·
+    <a href="./media/fulin.mp4">Watch 福临十一街 as an MP4</a>
   </p></noscript>
   <p class="note" id="estimate"><span id="locationNote">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates.</span> <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
 </main>
@@ -256,6 +261,13 @@ const clips = new Map([
     notes:['Ride west at 7.2 km/h for one continuous shot.',
            'Follow the ironwork over the white garden walls, then look up at the balconies on the right.'],
     layout:'hujing', estimate:'The roof groups follow aerial imagery. Garden walls, entrances and balconies are estimates based on street photographs.'
+  }],
+  ['fulin', {
+    place:'B区 · 福临十一街', file:'fulin', route:'bqu', action:'Ride through B区',
+    caption:'Fulin 11th Street · The two signs at the corner',
+    notes:['Ride west at 7.6 km/h past the paired entrances and white arches.',
+           'The bike rolls over the striped hump and comes to a stop. Look left for the old green street marker beside the blue plate.'],
+    layout:'bqu', estimate:'A street photograph shows both signs and the gate. Their distance from the junction is estimated.'
   }]
 ]);
 if (clips.has(street)) {
@@ -291,16 +303,17 @@ if (clips.has(street)) {
   film.poster = './media/' + file + '.jpg';
   film.setAttribute('aria-label',seconds + ' seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
-  document.title = 'Clifford Ride / Fourteen chapters · Bicycle POV';
-  document.querySelector('.caption').textContent = 'All fourteen chapters · From the main gate to Wonderland at night';
+  document.title = 'Clifford Ride / Fifteen chapters · Bicycle POV';
+  document.querySelector('.caption').textContent = 'All fifteen chapters · From the main gate to Wonderland at night';
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT132S';
-  duration.textContent = '02:12';
+  duration.dateTime = 'PT144S';
+  duration.textContent = '02:24';
   const list = document.querySelector('.chapters');
   const [lake, night] = Array.from(list.children).slice(-2);
   // Match the edit in tools/ride-reel.py. Insert each 12s ride at the
   // original cut to the lake. Keep both the button and label in sync.
-  const labels = ['9','haojing','kornville','haiqing','yueming','shanquan','hujing'];
+  // The longer solo cut at No. 2 already has its own chapter in the highlights.
+  const labels = [...clips.keys()].filter(key => key !== '18');
   const first = Number(lake.dataset.time);
   const stamp = (button, seconds) => {
     button.dataset.time = seconds.toFixed(3);
@@ -320,8 +333,8 @@ if (clips.has(street)) {
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate highlights';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=132';
-  film.setAttribute('aria-label','Clifford Ride, all fourteen cycling chapters in 132 seconds');
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=144';
+  film.setAttribute('aria-label','Clifford Ride, all fifteen cycling chapters in 144 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;

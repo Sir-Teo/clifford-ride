@@ -40,7 +40,9 @@ const yueming=['yueming',288,-882,621,Math.atan2(-26.4,1.115),2.2,-.202,-1.28,.1
 const shanquan=['shanquan',180,-1191.286,290,Math.atan2(.4,142.1),2.1,.015,.73,.138,0];
 const arch=['arch',108,-1235.5,163,-Math.PI/2,2.1,-.255,-1.027,.081,0];
 const hujing=['hujing',288,98.75,342.72,Math.atan2(-239.5,.4),2,-.066,-1.295,.118,0];
-const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing];
+// West across the rubber strip, coming to rest opposite the old green sign.
+const fulin=['fulin',288,635.58,-208.596,Math.atan2(-255.1,-.9),2.12,.045,1.264,.102,0];
+const takes=[...shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
@@ -58,14 +60,15 @@ function pose(shot,frame){
     pan=from+(to-from)*turn;
     tilt=pitch-.11*Math.sin(Math.PI*turn);
   }
-  if(name==='kornville'||name==='pearl'||name==='haiqing'||name==='watermark'||name==='shanquan'||name==='arch'||name==='hujing'){
+  if(['kornville','pearl','haiqing','watermark','shanquan','arch','hujing','fulin'].includes(name)){
     const turn=ease(Math.min(1,Math.max(0,(u-.055)/.883)));
     pan=from+(to-from)*turn;
-    if(name==='hujing')tilt=pitch+.203*turn;
+    if(name==='fulin')tilt=pitch+.075*turn;
+    else if(name==='hujing')tilt=pitch+.203*turn;
     else if(name==='shanquan'||name==='arch')tilt=pitch+(name==='shanquan'?.176:-.045)*turn;
     else if(name==='haiqing'||name==='watermark')tilt=pitch+(name==='haiqing'?.167:-.082)*turn;
     else tilt=pitch-(name==='pearl'?.08:.115)*Math.sin(Math.PI*turn);
-    if(name==='watermark'||name==='arch'){
+    if(name==='watermark'||name==='arch'||name==='fulin'){
       // Integrate the smooth stop over the final 38% of the approach.
       const b=Math.max(0,(u-.62)/.38);
       v=speed*(1-ease(b));
@@ -89,7 +92,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,pose};
+module.exports={shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);

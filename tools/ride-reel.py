@@ -14,6 +14,7 @@ inserts = [
     ('yueming.mp4', '月明轩 · YUEMING XUAN'),
     ('shanquan.mp4', '山泉居 · SPRING GARDEN'),
     ('hujing.mp4', '湖景居 · LAKE VIEW'),
+    ('fulin.mp4', 'B区 · 福临十一街 · FULIN 11TH STREET'),
 ]
 inputs = [media / 'clifford-ride.mp4', *(media / name for name, _ in inserts)]
 splice, original, clip = 896, 48 * 24, 12 * 24
