@@ -24,14 +24,14 @@ The base export in `data/world.json` at `f91de88` simplified lines individually.
 
 ### Measured change from f91de88
 
-The overlay restores **656 unique shared nodes across 231 road records**. The original file and retained coordinates stay intact.
+The overlay restores **661 unique shared nodes across 235 road records**. The original file and retained coordinates stay intact.
 
 | Check | Original | Updated |
 | --- | ---: | ---: |
 | Cruise roads, classes 3–7 longer than 8 m | 871 | 871 |
-| Connected groups ignoring direction | 283 | 56 |
-| Isolated road records | 239 | 48 |
-| Roads in the largest group | 431 | 747 |
+| Connected groups ignoring direction | 283 | 54 |
+| Isolated road records | 239 | 46 |
+| Roads in the largest group | 431 | 748 |
 | Starts in the largest group | 15 of 19 | 19 of 19 |
 | Reachable ordered pairs of distinct starts | 196 of 342 | 342 of 342 |
 | Shortest directed path from Main gate to Clifford School | 3,832 m | 866 m |
@@ -39,7 +39,7 @@ The overlay restores **656 unique shared nodes across 231 road records**. The or
 
 Run `node tools/route_audit.mjs ride-routes.html` to generate a standalone interactive map. It uses the same projected starts and graph tests, first with the base roads, then with the restored junctions. Select any pair, reverse it or toggle the paths. A start without a valid road landing prevents generation. The output includes map-derived data under ODbL.
 
-The shortest path from Main gate to Clifford School through the updated graph uses 鸿福路. The restored 绿怡南路 junction is a separate example of the underlying problem. All 342 ordered pairs of distinct starts have a path under stored one-way flags. This measures connectivity between projected starts. Free Cruise chooses turns with heading preferences and randomness. Only the school-to-lake ride has fixed guidance. None of these distances are real-world cycling directions.
+The shortest path from Main gate to Clifford School through the updated graph uses 鸿福路. The restored 绿怡南路 junction is a separate example of the underlying problem. All 342 ordered pairs of distinct starts have a path under stored one-way flags. This measures connectivity between projected starts. Free Cruise chooses turns with heading preferences and randomness. Both the gate-to-school and school-to-lake rides have fixed guidance. None of these distances are real-world cycling directions.
 
 Finds uses a distance of 85 m to a rideable road for ordinary mapped places. That covers the most distant existing ordinary place and preserves all previous IDs. Featured places keep their exceptions. The detection radius still accounts for the nearest road, so a rider can collect a place from the street.
 
@@ -47,7 +47,7 @@ Finds uses a distance of 85 m to a rideable road for ordinary mapped places. Tha
 
 Avatar geometry and animation data, including the index, went from 4,720,439 bytes to 1,630,237 on touch devices and 3,541,657 on desktop. These are uncompressed file sizes, excluding texture images. The loader starts avatar requests after the loading screen goes away. Optional asset failures can leave simpler models or neutral textures. Core startup failures offer a retry.
 
-The following are single-frame three.js counters for comparable views in Chromium with SwiftShader, reduced motion and a held simulation clock. They include multiple render passes. Each pair is triangles in millions and draw calls. The touch viewport was 390 × 844 and desktop was 1200 × 720.
+These numbers describe the first performance pass at `1fdfe0c`. The [development notes](development.md) separate the later terrace geometry measurements. The following are single-frame three.js counters for comparable views in Chromium with SwiftShader, reduced motion and a held simulation clock. They include multiple render passes. Each pair is triangles in millions and draw calls. The touch viewport was 390 × 844 and desktop was 1200 × 720.
 
 | View | Original | Updated |
 | --- | ---: | ---: |
@@ -73,13 +73,15 @@ For browser checks, install [Playwright](https://playwright.dev/docs/library) an
 ```sh
 node tests/startup.cjs
 node tests/tour.cjs
+node tests/cruise.cjs
+node tests/cruise_sweep.cjs cruise-runs.json
 ```
 
-The startup suite simulates missing assets, map failures, a missing module and disabled WebGL. The tour suite suppresses draw calls and advances the actual simulation in 50 ms steps. It checks takeover, return to guidance, three complete trips, arrival, the lake view, both languages and Cruise from all 19 places. Visually check terrain, shadows, labels, frame pacing and lighting in a normal browser as well.
+The startup suite simulates missing assets, map failures, a missing module and disabled WebGL. The tour suite suppresses draw calls and advances the actual simulation in 50 ms steps. It checks takeover, return to guidance, a full morning ride, continuation at sunset, two direct sunset rides, arrival, the lake view, both languages and Cruise from all 19 places. Visually check terrain, shadows, labels, frame pacing and lighting in a normal browser as well.
 
 ## Next development priorities
 
 1. **Profile on phones.** Capture a cold start, a map zoom and the same fixed ride on one mid-range Android device and an iPhone. Use [Chrome Performance](https://developer.chrome.com/docs/devtools/performance) and [Spector.js](https://spector.babylonjs.com/) to separate JavaScript, shader compilation, geometry and shadow costs. Measure 95th-percentile frame time before choosing a cell size or shadow budget.
-2. **Review the remaining islands.** Check the 48 single-road groups in [QGIS](https://docs.qgis.org/3.44/en/docs/training_manual/create_vector_data/topo_editing.html) against source IDs, access and elevations. Leave real separations intact. Add regression examples for confirmed entrances and gates.
-3. **Test more rides.** Start with the 866 m gate-to-school path. Turn the graph result into lane-aware targets, then test crossings, stops, both directions and recovery with traffic. A path alone does not establish a playable guided route.
+2. **Review the remaining islands.** Check the [remaining 46 isolated roads](cruise-islands.md) in [QGIS](https://docs.qgis.org/3.44/en/docs/training_manual/create_vector_data/topo_editing.html) against source IDs, access and elevations. Leave real separations intact. Add regression examples for confirmed entrances and gates.
+3. **Test more rides.** Vary traffic seeds and simulation step sizes on both guided rides. Record the worst waits, collisions and manual takeovers. Test the reverse direction with suitable one-way streets before offering a return trip.
 4. **Bake more only where profiling supports it.** Try preparing static street furniture or building batches offline if first load is CPU-bound. Keep detailed near objects and simpler shadow geometry where needed. Recheck graphics on the same route after each change.

@@ -7,7 +7,9 @@ For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `mo
 
 ## Start riding
 
-- Choose **School to Lake at Sunset** for a guided 709 m ride. Steer or brake to take over. Use **Follow** to rejoin while nearby. At the end, **View from above** frames the lake and **Resume** returns to the bike.
+- **Gate to School** starts an 866 m morning ride. Take the first exit at the roundabout, ride east to 鸿福路, then turn right onto 学院路. The guide stops at Clifford School.
+- **Continue to lake** changes the light to sunset and sets off from the same spot. You can also pick **School to Lake** directly for the 709 m sunset ride. At the lake, **View from above** frames the shore and **Resume** returns to the bike.
+- Steer or brake to take over either ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
@@ -16,9 +18,17 @@ Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts befo
 
 See [city research, map updates and checks](docs/city-methods.md) for the New York and Boston comparisons, source links, limitations and test commands.
 
+### Inspect the evidence
+
+- [Development notes](docs/development.md) cover the changes, repeatable checks and open questions.
+- [Building evidence](docs/building-evidence.md) links 1,772 footprint candidates and flags 183 conflicting floor counts. Run `python3 -B tools/building_review.py review.html` for a clickable map and CSV.
+- [Road audit](docs/cruise-islands.md) traces the repaired loops and the remaining disconnected roads.
+- [Place sources](docs/place-facts.md) cover the bilingual discovery cards.
+
 ## Files
 
-- `navigation.js`, `controls.js`, `tour.js` handle road queries, the Places menu and the guided ride.
+- `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for Cruise and traffic.
+- `controls.js` handles the Places menu. `itinerary.js` and `tour.js` guide the two rides.
 - `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.
 - `data/junctions.js` restores shared OpenStreetMap nodes to the matching export. Regenerate with `tools/junctions.py` after a map update.
 - `tools/people.json` is the source for the avatar packs. Run `python3 tools/pack_people.py` after editing it.
