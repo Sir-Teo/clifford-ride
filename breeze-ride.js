@@ -35,6 +35,6 @@ export function breezeView(d,remaining){
     +.94*glance(d,305,23)+1.05*glance(d,345,25)+.8*glance(d,393,34)
     +.88*glance(d,467,41)+.87*glance(d,531,35)
     +.96*glance(d,615,38)+.96*glance(d,690,34)+.92*glance(d,739,29)
-    +1.04*glance(d,885,53)-.84*stop;
-  return {pan,tilt:.095+.31*pan*pan-.17*glance(d,177,52)-.25*glance(d,885,53)-.215*stop};
+    +1.04*glance(d,885,53)-.787*stop;
+  return {pan,tilt:.095+.31*pan*pan-.17*glance(d,177,52)-.25*glance(d,885,53)-.343*stop};
 }

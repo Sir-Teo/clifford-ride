@@ -4,9 +4,10 @@ import * as W from '../world.js';
 import {dquSiteIndex} from '../dqu-site.js';
 import {dquWalks} from '../dqu-walks.js';
 import {dquDoors} from '../dqu-doors.js';
-import data from '../data/world.json' with {type:'json'};
+import raw from '../data/world.json' with {type:'json'};
 
-W.setData(data);
+W.setData(raw);
+const data=W.D;
 W.prepRoads();
 const tops=[...dquSiteIndex(data,W).values()].map(dqu=>({dqu}));
 const quads=[],buf=m=>({quad:(a,b,c,d,n,uv)=>quads.push({m,p:[a,b,c,d],uv,n})});
@@ -65,7 +66,7 @@ test('trace pad seams to the near side of the correct sidewalk or service kerb',
     if(street==='绿怡南路')south++;
     built++;
   }
-  assert.deepEqual([built,south,angled,parked],[218,54,25,28]);
+  assert.deepEqual([built,south,angled,parked],[223,54,25,39]);
 });
 
 // Test all separating axes from both polygons in world space.
@@ -95,7 +96,7 @@ test('actual paving triangles follow grade and clear walls, parked bays, vehicle
     const a=k>=4?A/100:0,s=Math.sin(a),c=Math.cos(a);
     add(x,z,[[-w,-h],[-w,h],[w,h],[w,-h]].map(([u,v])=>[x+u*c+v*s,z-u*s+v*c]));
   }
-  assert.deepEqual(removed,[52,5,202,0,0]);
+  assert.deepEqual(removed,[52,5,205,0,0]);
   assert.ok(quads.length<2500);
   for(const {p,m,n,uv} of quads){
     assert.equal(m,'pave');

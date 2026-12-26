@@ -28,7 +28,7 @@ W.setData(data);W.prepRoads();W.makeMaterials({singleBuilding:true});
 const plans=Array.from(dquSiteIndex(W.D,W).values());
 const fittings=fittingModels(),deck=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
 deck.map=W.photoTex('grass',191,.12,.55);
-let group,site,index,view=0,azimuth,elevation,distance,zoom,scheduled=false;
+let group,site,bottom,index,view=0,azimuth,elevation,distance,zoom,scheduled=false;
 let sunMode=0;
 const focus=new T.Vector3();
 function request(){
@@ -91,7 +91,7 @@ function compose(){
     const half=span/2;
     const points=[];
     for(const sign of [-1,1]){
-      for(const d of [-11.2,4.1])for(const y of [-2.35,0])points.push(anchor(sign*(half+.64),base+y,d));
+      for(const d of [-11.2,4.1])for(const y of [bottom-base,0])points.push(anchor(sign*(half+.64),base+y,d));
       for(const d of [-10.7,1.28])points.push(anchor(sign*half,base+13.13,d));
       for(const d of [-8.6,-.6])points.push(anchor(sign*2.45,base+14.92,d));
     }
@@ -129,7 +129,6 @@ function mountFits(rows){
 // thresholds with a metre of fall. All four edges return to a level base.
 function plinth(){
   const x=site.span/2+.64,rows=32,cols=40,positions=[],colours=[],indices=[];
-  const bottom=site.base-2.35;
   const uvs=[];
   function pt(s,d,y,c){
     const p=anchor(s,0,d);
@@ -149,6 +148,9 @@ function plinth(){
     else if(j===rows)rim[cols+rows+cols-i]=k;
     else if(i===0)rim[cols*2+rows+rows-j]=k;
   }
+  // The western end of the new row falls more than two metres. Keep
+  // the cutaway base below the lowest point on the actual plinth rim.
+  bottom=Math.min(site.base-2.35,...rim.map(k=>positions[k*3+1]-.27));
   const top=indices.length;
   for(let j=0;j<rim.length;j++){
     const k=positions.length/3;
@@ -168,6 +170,8 @@ function plinth(){
   const mesh=new T.Mesh(g,[deck,W.mats.kerb]);mesh.receiveShadow=true;group.add(mesh);
 }
 
+const label=t=>t.estimate?'Estimate '+t.estimate:'№ '+t.members.join(' + ');
+
 function choose(i){
   index=(i+plans.length)%plans.length;
   site=plans[index];select.value=index;
@@ -178,17 +182,18 @@ function choose(i){
       if(mesh.isInstancedMesh)mesh.dispose();else mesh.geometry.dispose();
     }
   }
-  group=new T.Group();scene.add(group);
+  group=new T.Group();scene.add(group);plinth();
   const fits=[];
-  dquBuilding(site,{bi:members[0],base,lo:base-2.32,buf:W.buf,fits,rng:W.rng,lin:W.lin});
+  dquBuilding(site,{bi:members[0],base,lo:bottom+.03,buf:W.buf,fits,rng:W.rng,lin:W.lin});
   makeDquDoors([{dqu:site}],[]);
-  W.flush(group);mountFits(fits);plinth();
+  W.flush(group);mountFits(fits);
   byId('street').textContent=(street||'South edge')+' · '+(index+1)+' / '+plans.length;
   const facts=[['Frontage',span.toFixed(1)+' m'],['Storeys','4'],['Entrance steps',door.steps],
     ['Garden wall',door.gardenDepth?'Frosted glass':'Open approach']];
   byId('facts').innerHTML=facts.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');
-  byId('details').textContent='Records '+members.join(' + ')+' · '+facts.map(p=>p.join(' ')).join(' · ');
-  byId('sources').textContent=site.fallback?'The entrance faces open ground. No facing street appears on the map.':
+  byId('details').textContent=label(site)+' · '+facts.map(p=>p.join(' ')).join(' · ');
+  byId('sources').textContent=site.estimate?'This section is estimated from the roof line. Its exact entrance and address are unknown.':
+    site.fallback?'The entrance faces open ground. No facing street appears on the map.':
     members.length>1?'These paired outlines share a modelled entrance. The original map retains both records.':'The entrance serves a single mapped outline.';
   document.querySelector('polygon.sel')?.classList.remove('sel');
   byId('m'+index).classList.add('sel');
@@ -197,11 +202,12 @@ function choose(i){
 }
 
 const pts=p=>p.map(a=>a.join(',')).join(' ');
+byId('entrances').textContent=plans.length+' entrances · '+plans.filter(t=>t.estimate).length+' estimated';
 byId('map').innerHTML=W.roads.filter(r=>r.c<=9&&r.p.some(([x,z])=>x>800&&x<1400&&z>-110&&z<230))
  .map(r=>'<polyline fill="none" stroke="#fff" points="'+pts(r.p)+'" stroke-width="'+r.w+'"/>').join('')+
- plans.map((t,i)=>'<polygon id="m'+i+'" data-i="'+i+'" points="'+pts(t.p)+'"><title>'+t.members.join(' + ')+'</title></polygon>').join('')+
+ plans.map((t,i)=>'<polygon class="'+(t.estimate?'estimated':'')+'" id="m'+i+'" data-i="'+i+'" points="'+pts(t.p)+'"><title>'+label(t)+'</title></polygon>').join('')+
  '<circle id="marker" r="16"/>';
-for(const [i,t] of plans.entries())select.add(new Option('№ '+t.members.join(' + '),i));
+for(const [i,t] of plans.entries())select.add(new Option(label(t),i));
 select.onchange=()=>choose(+select.value);
 byId('map').onclick=e=>{if(e.target.dataset.i!==undefined){choose(+e.target.dataset.i);if(picker.open)picker.close()}};
 byId('prev').onclick=()=>choose(index-1);byId('next').onclick=()=>choose(index+1);
@@ -252,5 +258,6 @@ function resize(){
   if(site)compose();
 }
 resize();
-choose(Math.max(0,plans.findIndex(t=>t.members.includes(Number(location.hash.slice(1))||1210))));
+const requested=location.hash.slice(1).toUpperCase()||'1210';
+choose(Math.max(0,plans.findIndex(t=>t.estimate?t.estimate===requested:t.members.includes(Number(requested)))));
 new ResizeObserver(resize).observe(stage);

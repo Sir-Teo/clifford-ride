@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {SOUTH_D_COUNT} from '../dqu-south.js';
 import {HUOLI_COUNT} from '../huoli-layout.js';
 import * as W from '../world.js';
 import {campusModel,buildingProfile,facadeBands,facadeRow,hasEntrance,roofSupport,wallSeed} from '../architecture.js';
@@ -14,7 +15,7 @@ test('the four original hospital footprints keep their source records and share 
   assert.deepEqual(data.buildings.slice(918,922).map(b=>b[1]),[8,19,18,4]);
   const hospital=campusModel(data).buildings;
   assert.equal(hospital.length,data.buildings.length+2);
-  assert.equal(buildings.length,hospital.length+HUOLI_COUNT);
+  assert.equal(buildings.length,hospital.length+HUOLI_COUNT+SOUTH_D_COUNT);
   assert.deepEqual(buildings.slice(918,922).map(b=>[b[1],b[6].height]),
     [[5,24.5],[25,99.9],[19,78],[4,20]]);
   const [court,strip]=buildings.slice(data.buildings.length);
@@ -36,7 +37,7 @@ test('the four original hospital footprints keep their source records and share 
 
 test('Huoli additions follow the hospital infill and leave existing indices intact',()=>{
   const first=data.buildings.length+2;
-  const additions=buildings.slice(first);
+  const additions=buildings.slice(first,first+HUOLI_COUNT);
   assert.equal(HUOLI_COUNT,3);
   assert.deepEqual(additions.map(b=>b.slice(0,2)),[[2,33],[2,33],[5,5]]);
   for(const [i,[x,z]] of [[184,-727],[184,-637],[208,-810]].entries()){

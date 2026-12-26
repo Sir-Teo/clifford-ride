@@ -238,7 +238,9 @@ export function dquSiteIndex(data,{ground,roadGap}){
       for(const id of door.hits)clear.add(id);
     }
     const facades=edges.map(({things,depths,garden,lane,...face})=>face);
-    plans.set(record,{p,members,cx,cz,base,span:r-l,edges:facades,frontEdge,door,fallback:!lane,
+    const extra=data.dquSouth,offset=extra&&members[0]-extra.start;
+    const estimate=extra&&offset>=0&&offset<extra.count?'S'+String(offset+1).padStart(2,'0'):null;
+    plans.set(record,{p,members,cx,cz,base,estimate,span:r-l,edges:facades,frontEdge,door,fallback:!lane,
       roadIndex:lane?.roadIndex??null,street:lane?.street??null});
   }
   return plans;

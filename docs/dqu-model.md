@@ -4,11 +4,11 @@ Open [the 3D viewer](../dqu.html) on the local server to inspect the D区 models
 
 ## What is reconstructed
 
-The [photographic review](dqu-evidence.md) compares street signs, balcony elevations, sales and housing counts. Four storeys are well supported. The 3.1 m floor interval, rooftop equipment and individual finishes are estimates. The model retains the original 300 map records and makes 249 street elevations. On the southern side, 102 narrow outlines form 51 likely pairs. There is no definitive register of staircases. Two numbered plates in a photograph can refer to a shared entry. The plates here use neighbourhood names because the individual addresses cannot be verified.
+The [photographic review](dqu-evidence.md) compares street signs, balcony elevations, sales and housing counts. Four storeys are well supported. The 3.1 m floor interval, rooftop equipment and individual finishes are estimates. The model retains the original 300 map records and makes 249 street elevations from them. [Sixteen more estimated sections](dqu-south.md) bring the total to 265. On the southern side, 102 narrow outlines form 51 likely pairs. There is no definitive register of staircases. Two numbered plates in a photograph can refer to a shared entry. The plates here use neighbourhood names because the individual addresses cannot be verified.
 
-- The [site model](dqu-site.md) checks each edge before adding doors or air conditioners. It leaves solid party walls and fits drainpipes, condenser stacks, weather marks and vents to 120 exposed end walls.
-- [Garden walls and gates](dqu-doors.md) fit the terrain. There are 238 fenced gardens and 11 shallower entrances. The paths continue to the pavement where space allows.
-- [Front and rear façades](../dqu-elevation.js) have 8,508 recessed openings. The sill, jambs and soffit meet the inset glass. Beside the stair are solid balcony fronts, narrow railings, drying racks and [potted plants](../dqu-plants.js). Some balconies have been modelled with sliding enclosures. The fourth level has shallower platforms with a mix of covered and open terraces. The roof has drainage grates, a stair head and occasional shade frames. Planting, additions and pot colours vary by record.
+- The [site model](dqu-site.md) checks each edge before adding doors or air conditioners. It leaves solid party walls and fits drainpipes, condenser stacks, weather marks and vents to 130 exposed end walls.
+- [Garden walls and gates](dqu-doors.md) fit the terrain. There are 248 fenced gardens and 17 shallower entrances. The paths continue to the pavement where space allows.
+- [Front and rear façades](../dqu-elevation.js) have 9,084 recessed openings. The sill, jambs and soffit meet the inset glass. Beside the stair are solid balcony fronts, narrow railings, drying racks and [potted plants](../dqu-plants.js). Some balconies have been modelled with sliding enclosures. The fourth level has shallower platforms with a mix of covered and open terraces. The roof has drainage grates, a stair head and occasional shade frames. Planting, additions and pot colours vary by record.
 - The numbered outlines correspond to the [export](footprint-sources.md). A search for a record brings up the shared section when the record belongs to a pair. Add a fragment such as `#1211` to the viewer URL to open that section.
 
 ## Looking through a window
@@ -26,6 +26,6 @@ python3 -B tools/standalone.py --district-d /tmp/dqu.html
 CHROMIUM_PATH=/usr/bin/chromium node tests/dqu-viewer.cjs /tmp/dqu.html
 ```
 
-The offline browser test builds each of the 249 models, checks the record count, visits the five cameras, switches lighting and uses the map at phone width. With the local server on port 8791, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs` checks all building batches in the ride.
+The offline browser test builds each of the 265 models, checks the record count, visits the five cameras, switches lighting and uses the map at phone width. With the local server on port 8791, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs` checks all building batches in the ride.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

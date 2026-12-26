@@ -1,6 +1,6 @@
 # Tower elevations and entrances
 
-The game contains 98 records in its high-rise residential class. Of those, 95 have block numbers. This pass preserves their source rings, storey counts and map labels. The [Wonderland section](wonderland-model.md) sets the 24 mall towers on a common base. The [lakeside evidence](lakeside-evidence.md) and [hotel references](clifford-hotel.md) link to the exterior photographs, reports and other records used for interpretation. The game generates its surfaces locally.
+The original map contains 98 records in its high-rise residential class. Of those, 95 have block numbers. This pass preserves their source rings, storey counts and map labels. The [Wonderland section](wonderland-model.md) sets the 24 mall towers on a common base. The [lakeside evidence](lakeside-evidence.md) and [hotel references](clifford-hotel.md) link to the exterior photographs, reports and other records used for interpretation. The game generates its surfaces locally.
 
 ## What to look for
 
@@ -12,7 +12,7 @@ The game contains 98 records in its high-rise residential class. Of those, 95 ha
 | Other numbered towers, 45 buildings | Double doors, stair treads, covered entrances, glazing and signs | Block numbers follow the map. The side with the entrance and its proportions are estimates. |
 | 祈福酒店 | Four new elevations, an east entrance and a paved approach | Photographs show two elevations. The rear and opposite end repeat those details. |
 
-The three unnamed towers include an irregular building in the 天湖居 zone (record 1141). Its outline differs from the two recurring apartment plans. It keeps a generic roof and receives no invented block number. The [186 disagreements in the source review](floor-review.md) remain open.
+Two unnamed high-rise records have since been reclassified. The game replaces record 1141 by the [glazed atrium at 天湖居](shore-evidence.md) and record 3 by [毓贤学校](yuxian-evidence.md). The [186 disagreements in the source review](floor-review.md) remain open.
 
 ## Geometry and tests
 

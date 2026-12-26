@@ -5,6 +5,9 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {schoolGround,gallery} from '../yuxian-site.js';
+import {yuxianCourts} from '../yuxian-school.js';
+import {straight,radius,lane} from '../yuxian-sport.js';
 import {breezePools,breezeMap,breezeBlocked,breezePlants} from '../breeze-pools.js';
 import {breezeMonuments,blocksBreezeSign} from '../breeze-signs.js';
 import {lakePools,lakeBlocked,lakePlants} from '../lake-courts.js';
@@ -40,8 +43,6 @@ import {cuiyiIndex} from '../cuiyi-site.js';
 import {dquSiteIndex} from '../dqu-site.js';
 import {luyiSiteIndex} from '../luyi-site.js';
 
-W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
-const {D,pts,metroSite}=W;
 // Each revision builds on the previous scene. Unwrap them newest first.
 const beforeKangyi=process.argv.includes('--without-kangyi');
 const beforeHaiqing=beforeKangyi||process.argv.includes('--without-haiqing');
@@ -54,6 +55,15 @@ const beforeAqu=process.argv.includes('--without-aqu');
 const beforeEqu=process.argv.includes('--without-equ');
 const beforeShore=process.argv.includes('--without-shore');
 const beforeBreeze=process.argv.includes('--without-breeze');
+const beforeYuxian=beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore||
+  beforeBreeze||process.argv.includes('--without-yuxian');
+// Skip both overlays at source. The south-D houses are appended before
+// the older district models, and their planting clearances remove items.
+const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
+if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
+W.setData(raw);
+const {D,pts,metroSite}=W;
+if(beforeYuxian){delete D.yuxian;delete D.dquSouth}
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore||beforeBreeze)delete D.breeze;
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore)delete D.shore;
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu)delete D.equ;
@@ -87,6 +97,7 @@ const trees=gardenTrees.filter(t=>t.k<2).map(({x,z,s,k})=>[x,z,s,k]);
 for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
+  if(D.yuxian&&schoolGround(t))continue;
   if(D.breeze&&(breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35)))continue;
   if(D.shore&&(lakeBlocked(t)||lowBlocked(t)))continue;
   if((D.equ&&equBlocked(t))||(D.aqu&&aquBlocked(t))||(D.bqu&&bquBlocked(t))||(D.cqu&&cquBlocked(t))||(D.hujing&&hujingBlocked(t))||shanBlocked(t,D.shan?.sites)||yueBlocked(t,D.yue?.sites)||(D.haiqing&&haiqingBlocked(t))||
@@ -238,6 +249,8 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
+    basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   breeze,lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),

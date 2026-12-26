@@ -6,14 +6,14 @@ The plates in those two photos read 3 and 1, and 15 and 13. The [map data](../da
 
 ## Placement
 
-[The site planner](../dqu-site.js) groups 51 inferred pairs among 300 mapped outlines, producing 249 entrances. Each [entrance](../dqu-doors.js) has a double door behind a projecting lintel, two tiled piers and a pair of tapered lanterns. The steps meet the planned threshold, and paving samples the terrain at each corner. The opening between the piers remains clear. The doors are exterior scenery.
+[The site planner](../dqu-site.js) groups 51 inferred pairs among 300 mapped outlines, producing 249 entrances. The [southern overlay](dqu-south.md) adds 16 estimated entrances. Each [entrance](../dqu-doors.js) has a double door behind a projecting lintel, two tiled piers and a pair of tapered lanterns. The steps meet the planned threshold, and paving samples the terrain at each corner. The opening between the piers remains clear. The doors are exterior scenery.
 
-At 238 entrances the planner finds room for a garden. The piers sit 54 cm behind the available garden boundary to leave room for the lanterns and hedge. Side walls return towards the building. The garden panels follow the grade in short sections. The other 11 entrances retain a shallower porch and omit the garden walls because of obstructions. The piers and garden walls add 1,450 collision segments in total.
+At 248 entrances the planner finds room for a garden. The piers sit 54 cm behind the available garden boundary to leave room for the lanterns and hedge. Side walls return towards the building. The garden panels follow the grade in short sections. The other 17 entrances retain a shallower porch and omit the garden walls because of obstructions. The piers and garden walls add 1,522 collision segments in total.
 
 ## Rendering and verification
 
 A single shared entrance material uses a 1024 × 1024 colour atlas and 512 × 512 relief and emission maps. The existing night control illuminates the lantern panes, transom, nearby tile and paving. The effect adds no point lights. Geometry joins the existing spatial batches.
 
-Run `node --test tests/dqu-doors.test.mjs` from the repository root. The tests check all 249 assemblies against one another and check box corners against the road margins. They test the remaining scenery with oriented 2.4 × 5.2 m parked-car bounds, 1.2 m square shrub bounds and 0.78 m square trunk and post bounds. These checks cover the solid boxes. Tree crowns, decorative surfaces and contacts within a single assembly are outside the overlap test. Separate checks cover collision openings, mesh indices, texture coordinates, triangle budget and material sharing.
+Run `node --test tests/dqu-doors.test.mjs` from the repository root. The tests check all 265 assemblies against one another and check box corners against the road margins. They test the remaining scenery with oriented 2.4 × 5.2 m parked-car bounds, 1.2 m square shrub bounds and 0.78 m square trunk and post bounds. These checks cover the solid boxes. Tree crowns, decorative surfaces and contacts within a single assembly are outside the overlap test. Separate checks cover collision openings, mesh indices, texture coordinates, triangle budget and material sharing.
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

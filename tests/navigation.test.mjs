@@ -48,6 +48,9 @@ test('only six shared garden junctions move in the final road network',()=>{
       uses.set(key,(uses.get(key)??0)+1);
       return moved.get(key);
     });
+    // The Funing Road apron begins at the last mapped point. Check
+    // every original point and all four driveway samples independently.
+    if(i===705)expected.push([1171,226],[1170.1,240.8],[1168.4,253.1],[1167.8,267.2]);
     assert.deepEqual(r.p,expected,'road '+i);
     assert.equal(r.L.length,expected.length);
     const length=expected.slice(1).reduce((sum,[x,z],j)=>

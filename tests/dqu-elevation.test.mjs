@@ -15,7 +15,7 @@ function model(t){
     if(!bins.has(m))bins.set(m,new W.Buf());
     return bins.get(m);
   };
-  dquBuilding(t,{bi:t.members[0],base:t.base,lo:t.base-2,buf,fits,rng:W.rng,lin:W.lin});
+  dquBuilding(t,{bi:t.members[0],base:t.base,lo:Math.min(...t.p.map(a=>W.ground(...a)))-.6,buf,fits,rng:W.rng,lin:W.lin});
   return {bins,fits};
 }
 
@@ -45,11 +45,11 @@ test('windows are inside the wall, with a stable room per opening and no glass o
     }
     assert.deepEqual(levels,Array(4).fill(count-1));
   }
-  assert.equal(panes,8508);
+  assert.equal(panes,9084);
 });
 
 test('D meshes have finite, bounded geometry and supported stair heads on every terrace',()=>{
-  let triangles=0;
+  let triangles=0,southern=0;
   for(const t of plans){
     const {bins,fits}=model(t);
     for(const [name,b] of bins){
@@ -62,10 +62,11 @@ test('D meshes have finite, bounded geometry and supported stair heads on every 
         if(y>t.base+13.14)assert.ok(W.inside(t.p,x,z),'unsupported '+name+' '+t.members);
         assert.ok(y<t.base+15.05);
       }
-      triangles+=b.ni/3;
+      if(t.estimate)southern+=b.ni/3;else triangles+=b.ni/3;
     }
     assert.ok(fits.every(([kind,x,y,z,a,w,h])=>[kind,x,y,z,a,w,h].every(Number.isFinite)&&w>0&&h>0));
     assert.ok(bins.has('dquTrim')&&bins.has('pave')&&bins.has('metal'));
   }
+  assert.ok(southern>0&&southern<52000,'southern D elevation triangle budget');
   assert.ok(triangles<750000,'static D elevation triangle budget');
 });

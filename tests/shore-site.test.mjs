@@ -14,7 +14,7 @@ const {shore}=W.D,before={...W.D,shore:null},raw=sceneBuildings(before);
 test('only the unnumbered atrium changes, leaving all 26 numbered towers intact',()=>{
   assert.ok(shore);
   assert.equal(shore.old,W.D.buildings[1141]);
-  assert.equal(sceneBuildings(W.D),shore.buildings);
+  assert.equal(sceneBuildings({...W.D,yuxian:null}),shore.buildings);
   assert.equal(shore.buildings.length,raw.length+8);
   for(const [i,b] of raw.entries()){
     const next=shore.buildings[i];

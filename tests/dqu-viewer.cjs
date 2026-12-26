@@ -24,7 +24,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
       }
       return shot;
     };
-    assert.equal(await page.locator('polygon').count(),249);
+    assert.equal(await page.locator('polygon').count(),265);
+    assert.equal(await page.locator('polygon.estimated').count(),16);
     assert.match(await page.locator('option:checked').innerText(),/1210 \+ 1211/);
     const before=await snap('front');
     await page.locator('canvas').press('ArrowRight');
@@ -43,19 +44,23 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     // Build and release every geometry in a single frame. The final
     // selected section must still render after the complete traversal.
     const counts=await page.evaluate(()=>{
-      const ids=[];
+      const ids=[],estimates=[];
       for(const p of document.querySelectorAll('polygon')){
         p.dispatchEvent(new MouseEvent('click',{bubbles:true}));
         if(!p.classList.contains('sel')||document.querySelector('#record').value!==p.dataset.i)
           throw new Error('Selection failed '+p.id);
-        ids.push(...document.querySelector('option:checked').textContent.match(/\d+/g));
+        const label=document.querySelector('option:checked').textContent;
+        if(label.startsWith('Estimate ')){
+          estimates.push(label);
+          if(!document.querySelector('#sources').textContent.includes('estimated'))throw new Error('Unmarked estimate');
+        }else ids.push(...label.match(/\d+/g));
       }
-      return [ids.length,new Set(ids).size];
+      return [ids.length,new Set(ids).size,estimates.length,new Set(estimates).size];
     });
-    assert.deepEqual(counts,[300,300]);
+    assert.deepEqual(counts,[300,300,16,16]);
     await page.click('[data-view="4"]');await snap('rear');
     await page.click('#next');assert.equal(await page.inputValue('#record'),'0');
-    await page.click('#prev');assert.equal(await page.inputValue('#record'),'248');
+    await page.click('#prev');assert.equal(await page.inputValue('#record'),'264');
     await page.setViewportSize({width:390,height:830});
     await page.click('#browse');
     await page.locator('#picker #m24').dispatchEvent('click');
@@ -67,6 +72,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.keyboard.press('Escape');
     assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);
-    console.log('D viewer offline · 249 models, 300 outlines, all cameras, lighting, controls and mobile map passed');
+    console.log('D viewer offline · 265 models, 300 outlines and 16 estimates, all cameras, lighting, controls and mobile map passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

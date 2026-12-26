@@ -95,7 +95,8 @@ export function hupanModel(data){
 export function sceneBuildings(data){
   const base=data.equ?.buildings??data.aqu?.buildings??data.bqu?.buildings??data.cqu?.buildings??data.hujing?.buildings??data.shan?.buildings??data.yue?.buildings??data.haiqing?.buildings??data.kangyi?.buildings??data.hupan?.buildings??data.buildings;
   // The shore overlay is valid only on the version it was fitted to.
-  return data.shore?.source===base&&base ? data.shore.buildings : base;
+  const shore=data.shore?.source===base&&base ? data.shore.buildings : base;
+  return data.yuxian?.source===shore&&shore ? data.yuxian.buildings : shore;
 }
 export const oldHupanPlant=({x,z,k})=>k<=2&&hupanStreet(x,z);
 

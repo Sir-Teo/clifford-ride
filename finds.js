@@ -158,6 +158,8 @@ const FACT={
  '市广路站':['One of Line 22’s first four stops, named after Shiguang Road. “Clifford Estates” was proposed too.','这里是地铁22号线首批开通的四座车站之一。有人提议叫“祈福新邨站”，最终以市广路命名。'],
  '祈福交通中心':['Look for 祈福新邨 on the red 312. Clifford Estates was its terminus until October 2026.','留意红色312路车身上的“祈福新邨”。这是2026年10月线路调整前的总站。'],
  '祈福英语实验学校':['Clifford International School shares this campus. Its 400-metre track has eight lanes.','国际部与双语部共用这片校园。这里的400米环形跑道有八条分道。'],
+ '广州番禺区毓贤学校':['Look for the red lettering above the white gate. Behind the classrooms, one lap of the track is 300 metres.','白色校门上方是红色校名。教学楼背后的操场跑道一圈长300米。'],
+ '祈福精英幼儿园':['The kindergarten opened in 2003. Look for the blue crest above the entrance and the yellow slide by the climbing wall.','幼儿园于2003年开园。找找门楼上的蓝色园徽和攀爬墙旁的黄色滑梯。'],
  '祈福湖':['On this map the lake spans about 400 metres north to south, one lap of the school track.','在这张地图上，祈福湖南北长约400米，相当于祈福英语实验学校操场的一圈。'],
  '祈福医院':['The hospital dates to 2001. Its address covers Nos. 1 and 3 Hongfu Road.','祈福医院创办于2001年，在鸿福路上有两个门牌号，1号和3号。'],
  '祈福酒店':['This was one of the official hotels for the 2010 Guangzhou Asian Games.','这里是2010年广州亚运会的指定接待酒店之一。'],
@@ -218,6 +220,13 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const [name,en,x,z,kind] of W.D.pois) {
     if(kind==='peak' || (!FACT[name] && !withinRoadDistance(W.roads,x,z,85)))continue;
     const f=FACT[name]||KIND[kind]||KIND.place;
+    // The mapped school marker is in the far wing, 110 m from the road.
+    // Let the rider find the school at its public entrance.
+    if(W.D.yuxian&&name==='广州番禺区毓贤学校'){
+      list.push({id:'p'+name,t:1,x:1155.57,z:270.93,R:32,
+        en:['Yuxian School',f[0]],zh:['广州市番禺区毓贤学校',f[1]]});
+      continue;
+    }
     list.push({id:'p'+name,t:1,x,z,R:name==='祈福湖'?190:75,
                en:[en||name,f[0]],zh:[name,f[1]]});
   }

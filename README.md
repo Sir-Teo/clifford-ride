@@ -22,6 +22,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
+[Ride to 毓贤学校](https://teozeng.dev/clifford-ride/#yuxian). Start on 福华二十街, turn down 福宁路 and pass the nursery entrance. The 358-metre ride ends at the school gate. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#yuxian) or [check the school photos](docs/yuxian-evidence.md).
+
 [Ride between 倚云居 and 迎风阁](https://teozeng.dev/clifford-ride/#breeze). This 984-metre ride passes the garden pools, follows the curve around eight towers and returns to the oval Rainbow Court sign. [Compare the gardens](https://teozeng.dev/clifford-ride/layout.html#breeze) or [see the photographs and modelling notes](docs/breeze-evidence.md).
 
 [Ride along 倚湖路](https://teozeng.dev/clifford-ride/#yihu) past the seven low blocks opposite the towers. [Circle 天湖居](https://teozeng.dev/clifford-ride/#tianhu) and stop at the glazed north entrance. Both rides stay below 8 km/h. Compare [倚湖湾](https://teozeng.dev/clifford-ride/layout.html#yihu) and [天湖居](https://teozeng.dev/clifford-ride/layout.html#tianhu) with the earlier map or [check the photos and height estimates](docs/shore-evidence.md).
@@ -85,7 +87,7 @@ Use `garden` for the slower ride to No. 2, `ninth` for 九街, `haojing` for 豪
 
 ### Explore District D in 3D
 
-Open [dqu.html](dqu.html) on the same server to rotate, zoom and switch between five viewpoints and three lighting conditions. Choose any of the 249 modelled sections on the map. [The model notes](docs/dqu-model.md) explain how the 300 original outlines were interpreted. Build the standalone study with `python3 -B tools/standalone.py --district-d district-d.html`.
+Open [dqu.html](dqu.html) on the same server to rotate, zoom and switch between five viewpoints and three lighting conditions. Choose among 265 sections, including [16 estimated entrances on the southern streets](docs/dqu-south.md). [The model notes](docs/dqu-model.md) explain how the 300 original outlines were interpreted. Build the standalone study with `python3 -B tools/standalone.py --district-d district-d.html`.
 
 ### Single-file offline edition
 

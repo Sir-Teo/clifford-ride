@@ -4,9 +4,14 @@
 // a is Three's Y rotation, +local Z faces the approaching rider.
 export const breezeMonuments=[
   {x:-1101.75,z:426.56,a:-.89,w:4.32,d:1.78,name:'迎风阁',english:'THE BREEZE'},
-  {x:-1119.25,z:435.64,a:1.38,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true}
+  {x:-1119.25,z:435.64,a:1.68,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true}
 ];
 
+// Preserve the sight line from the southbound lane. A trunk on the
+// inner verge would otherwise hide the oval sign at the final stop.
+export function inSignView({x,z,k}){
+  return k<=2&&x>-1119&&x<-1113&&z>428&&z<435.5&&Math.abs(x+.68*(z-432)+1116.5)<1.8;
+}
 export function blocksBreezeSign(x,z,padding=0){
   if(Math.abs(x+1110)>13+padding||Math.abs(z-431)>8+padding)return false;
   return breezeMonuments.some(m=>{

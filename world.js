@@ -1,6 +1,7 @@
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
 import {dquPlantMaterial} from './dqu-plants.js';
 import {drawRooms,roomLayers} from './room-layers.js';
+import {southDModel} from './dqu-south.js';
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding,drawDquTrim} from './dqu-elevation.js';
 import {qingyiSite} from './qingyi-site.js';
@@ -27,6 +28,7 @@ import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
 import {wonderlandOpening} from './wonderland-front.js';
 import {isSuites} from './wonderland-plaza.js';
+import {yuxianModel} from './yuxian-site.js';
 import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
@@ -42,7 +44,7 @@ import {hupanModel,sceneBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 export let D, box, terr, metroSite;
-export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(huoliModel(campusLayout(campusModel(d))))))));
+export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(huoliModel(campusLayout(campusModel(d)))))))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
@@ -54,6 +56,7 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=equModel(D,grid);
   D=shoreModel(D,terr,box,grid);
   D=breezeModel(D,terr,box);
+  D=yuxianModel(D,terr,box);
   cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
@@ -438,6 +441,10 @@ export function prepRoads(overlay=junctions){
   roads.length = 0;
   D.roads.forEach((r, i) => {
     const raw = pts(compatible ? overlay.get(i)?.[1] ?? r[5] : r[5]);
+    // Extend the dead end only after the original intersections have
+    // been matched. Every surveyed node keeps its original index.
+    if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
+      raw.push(...D.yuxian.apron);
     const p = r[0]===7 ? gardenRoad(raw) : raw;
     const L = [0];
     for(let k=1;k<p.length;k++){
@@ -629,7 +636,7 @@ export function makeBuildings(){
   const entryFor=lobbyIndex(D,roads,{pts,inside,ground});
   const matchDoor=terraceDoorIndex(D.yards,rng),bases=new Map();
   D.buildings.forEach(([st,,es,name,ring,rf],bi)=>{
-    if(D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
+    if(D.yuxian?.old===D.buildings[bi]||D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){

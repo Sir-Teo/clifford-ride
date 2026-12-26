@@ -65,6 +65,9 @@ const path=require('node:path');
         throw new Error('海晴居 blocks or entrance missing');
       if(W.tops.filter(t=>t.yihu).length!==7||W.tops.filter(t=>t.atrium).length!==1||
         W.tops.filter(t=>t.lakeClub).length!==1)throw new Error('Lakeside buildings missing');
+      const school=W.tops.filter(t=>t.yuxian);
+      if(school.filter(t=>t.yuxian==='school').length!==7||school.filter(t=>t.yuxian==='nursery').length!==3||
+        school.filter(t=>t.yuxian==='gallery').length!==3)throw new Error('Yuxian School site missing');
       const breeze=W.tops.filter(t=>t.breeze);
       if(breeze.length!==14||breeze.filter(t=>t.floors===18).length!==3||
         !breeze.every(t=>t.lobby))throw new Error('Western tower elevations or lobbies missing');
@@ -176,6 +179,12 @@ const path=require('node:path');
         ['hqBay',[-746,13,148],[-747,17,175],false],
         ['hqSill',[-741,12,193],[-743,14,205],true],
         ['shanBridge',[-1246.8,24.85,165],[-1247,27,141],false],
+        ['yuxianTrack',[1051,42,176],[1042,46,245],false],
+        ['yuxianOverview',[1144,147,162],[1051,36,247],false],
+        ['yuxianGate',[1170,37.6,266],[1155,39.8,271],false],
+        ['yuxianNursery',[1172,34,189],[1155,35.7,188],false],
+        ['yuxianCourts',[1116,76,346],[1091,36,275],false],
+        ['yuxianWest',[1120,40,270],[1081,41,271],false],
         ['breezeLane',[-1066,37,440],[-1075,42,427],false],
         ['breezeFrame',[-999,140,346],[-1008,116,262],false],
         ['breezeCourt',[-1045,114,406],[-1041,28,322],false],
@@ -259,9 +268,9 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside
-    assert.equal(stats.dqu,249);
-    assert.ok(stats.panes>=8300);
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12); // metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.dqu,265);
+    assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);
     assert.equal(stats.plates,166);
     assert.equal(stats.luyi,348);

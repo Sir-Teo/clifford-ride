@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {dquSiteIndex} from '../dqu-site.js';
 import {dquDoors} from '../dqu-doors.js';
-import data from '../data/world.json' with {type:'json'};
+import raw from '../data/world.json' with {type:'json'};
 
-W.setData(data);
+W.setData(raw);
+const data=W.D;
 W.prepRoads();
 const plans=dquSiteIndex(data,W);
 const tops=[...plans.values()].map(dqu=>({dqu}));
@@ -62,8 +63,8 @@ test('the full door and garden assemblies clear neighbouring entrances, streets 
     count+=boxes.length;
     if(gardenDepth)gardens++;
   }
-  assert.equal(groups.length,249);
-  assert.equal(gardens,238);
+  assert.equal(groups.length,265);
+  assert.equal(gardens,248);
   let triangles=count*12;
   for(const b of Object.values(cells)){
     triangles+=b.ni/3;

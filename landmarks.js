@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {hujingBays,hujingTrees} from './hujing-parking.js';
+import {makeYuxian} from './yuxian.js';
 import {makeBreezePools} from './breeze-pools.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShore} from './shore.js';
@@ -746,6 +747,8 @@ export function makeLandmarks(scene){
     cyl,ball,sign,fits:W.fits,roads:W.roads,waterMat:W.waterMat},W.D.shore):null;
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.breeze)breezeSigns({ground,box,buf,lin,walls,sign});
+  if(W.D.yuxian)makeYuxian({ground,box,cyl,buf,lin,walls,tops,sign,solid,patch,
+    schoolGoal,cv,mats,fits:W.fits},W.D.areas.slice(144,148));
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');

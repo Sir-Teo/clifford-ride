@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import D from '../data/world.json' with {type:'json'};
-import {breezeMonuments,breezeSigns,blocksBreezeSign} from '../breeze-signs.js';
+import {breezeMonuments,breezeSigns,blocksBreezeSign,inSignView} from '../breeze-signs.js';
 
 W.setData(D);
 W.prepRoads();
@@ -62,4 +62,12 @@ test('the collision rings enclose the stone, gilt relief and fence without block
     assert.ok(blocksBreezeSign(m.x,m.z));
     assert.ok(!blocksBreezeSign(m.x+Math.sin(m.a)*(m.d/2+.1),m.z+Math.cos(m.a)*(m.d/2+.1)));
   }
+});
+
+test('the arriving rider can see the oval sign through the trees on the inner verge',()=>{
+  const trunk={x:-1116.5,z:431.9,k:0};
+  assert.ok(inSignView(trunk));
+  assert.ok(!inSignView({...trunk,k:4}));
+  assert.ok(!inSignView({...trunk,x:-1114}));
+  assert.ok(!inSignView({...trunk,z:428}));
 });

@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/yuxian-before.png --tiles 19 427195 227766 6 5 --indexed --without-yuxian
+python tools/layout_overview.py media/yuxian-after.png --tiles 19 427195 227766 6 5 --indexed
 python tools/layout_overview.py media/breeze-before.png --tiles 19 427165 227768 5 7 --indexed --without-breeze
 python tools/layout_overview.py media/breeze-after.png --tiles 19 427165 227768 5 7 --indexed
 python tools/layout_overview.py media/yihu-before.png --tiles 19 427183 227774 11 6 --indexed --without-shore
@@ -127,6 +129,49 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         else:
             draw.rectangle(rect(a, b, c, d), '#6994a3' if kind == 'blue' else '#428c7a', 'white')
 
+    school = data.get('yuxian')
+    if school:
+        # Yuxian's athletics patch, two open courtyards and four mapped
+        # basketball courts. Use the bicycle scene's measured 300 m oval.
+        x, z = 1025, 194.5
+        half = school['straight']/2
+        line = max(1, round(.16*ppm))
+        for i in range(6, -1, -1):
+            r = school['radius']+i*school['lane']
+            draw.rounded_rectangle(rect(x-half-r, z-r, x+half+r, z+r), r*ppm,
+                                   '#b5624b', '#f2c8a5', line)
+            if i > 0:
+                draw.rectangle(rect(x+half, z+r-school['lane'], x+69, z+r), '#b5624b')
+                draw.line(path([[x+half, z+r], [x+69, z+r]]), '#f2c8a5', line)
+        draw.rectangle(rect(x-49, z-19, x+49, z+19), '#9ca65e')
+        draw.rectangle(rect(x-46, z-17.5, x+46, z+17.5), outline='ivory', width=line)
+        draw.line(path([[x, z-17.5], [x, z+17.5]]), 'ivory', line)
+        draw.ellipse(rect(x-5.5, z-5.5, x+5.5, z+5.5), outline='ivory', width=line)
+        for side in (-1, 1):
+            a, b = sorted([x+36*side, x+46*side])
+            draw.rectangle(rect(a, z-10.1, b, z+10.1), outline='ivory', width=line)
+        for ring in school['basketball']:
+            xs, zs = zip(*ring)
+            a, b, c, d = min(xs), min(zs), max(xs), max(zs)
+            x, z = (a+c)/2, (b+d)/2
+            draw.rectangle(rect(a, b, c, d), '#b5624b')
+            draw.rectangle(rect(a+.8, b+.9, c-.8, d-.9), '#426c57', 'ivory', line)
+            draw.line(path([[a+.8, z], [c-.8, z]]), 'ivory', line)
+            draw.ellipse(rect(x-1.69, z-1.69, x+1.69, z+1.69), outline='ivory', width=line)
+            for y in (b+.9, d-6.6):
+                draw.rectangle(rect(x-2.42, y, x+2.42, y+5.7), '#ad5749', 'ivory', line)
+        for court in school['courts']:
+            draw.polygon(path(court), '#dfd3b9')
+        draw.rectangle(rect(1143.6, 255.8, 1163.62, 282.55), '#d7cfc0')
+        # Nursery swimming court, passage canopy and play strip.
+        draw.rectangle(rect(1130, 172, 1152.3, 193), '#e4d8bf')
+        draw.rectangle(rect(1135.9, 179.1, 1151.4, 192.8), '#abc2c5', '#f4f0e3')
+        draw.rectangle(rect(1152.3, 172.5, 1161.5, 183.1), '#d6d4c9')
+        draw.rectangle(rect(1153.34, 173.4, 1160.02, 182.24), '#489fc1', '#fac558', line)
+        draw.rectangle(rect(1118.3, 200.44, 1161.73, 212.77), '#759596')
+        draw.rectangle(rect(1119.35, 205.49, 1149.35, 209.13), '#b46351', 'ivory', line)
+        draw.line(path([[1119.35, 207.31], [1149.35, 207.31]]), 'ivory', line)
+
     for court in data.get('courts', []):
         x, z = court['x'], court['z']
         w, d = court['w']/2, court['d']/2
@@ -163,6 +208,10 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for style, levels, ring in data['buildings']:
         fill = '#b27554' if style == 0 else '#475767' if levels >= 10 else '#86817c'
         draw.polygon(path(ring), fill, '#434843')
+    if school:
+        for canopy in school['canopies']:
+            draw.polygon(path(canopy), '#c7c3ae', '#77776d')
+        draw.rectangle(rect(1146.44, 275.61, 1155.56, 281.66), '#86817c', '#434843')
     for polygon in data.get('pitched', []):
         draw.polygon(path(polygon), '#bc5136', '#434843')
     for block in data.get('cuihuBlocks', []):
@@ -190,6 +239,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-yuxian', action='store_true', help='Use the earlier school and south D plans')
     parser.add_argument('--without-breeze', action='store_true', help='Use the earlier 迎风阁 and 倚云居 gardens')
     parser.add_argument('--without-shore', action='store_true', help='Use the earlier 倚湖湾 and 天湖居 layouts')
     parser.add_argument('--without-equ', action='store_true', help='Use the earlier E区 layout')
@@ -207,6 +257,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_yuxian:
+        command.append('--without-yuxian')
     if args.without_breeze:
         command.append('--without-breeze')
     if args.without_shore:
