@@ -298,7 +298,9 @@ function pitched(k,s,rnd){
   const {front,block,panel,flat}=k,a=s.width/2;
   const ridge=5.68,high=top+1.624,repair=tileRepair(s);
   flat(-a,a,11.56,-.116,top-.095,stone);
-  const clay=[1.11+rnd()*.24,.85+rnd()*.13,.67+rnd()*.12];
+  // At the shallow angle across the track, the pale firebreaks are
+  // distinct from the weathered orange-brown tiles in the aerial.
+  const clay=[.47+rnd()*.23,.54+rnd()*.15,.55+rnd()*.12];
   for(const d of [-1,1]){
     const v=d<0?-.116:11.56;
     const left=-a*d,right=a*d;
@@ -385,7 +387,7 @@ function roofCover(k,s,side,tint,opaque){
 
 export function cquBlock(env,s){
   const k=tools(env,s,terraceMosaic(env)),rnd=env.rng(s.seed);
-  const c=['#f7f6f1','#faf9f6','#eeeee9','#f6f5f3'][rnd()*4|0];
+  const c=['#dbd8cf','#edece4','#c3c3ba','#d1cfc8'][rnd()*4|0];
   entry(k,s,c);
   for(const d of [-1,1])exterior(k,s,env,d,c,rnd);
   if(s.pitched)pitched(k,s,rnd);

@@ -40,6 +40,8 @@ function pitch(g,w,d){
   function oval(i){
     g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
   }
+  // Dark red run-off beyond the bend, inside the rectangular deck.
+  g.fillStyle='#622630';g.fillRect(0,0,w,d);
   oval(0);g.fillStyle='#833432';g.fill();
   g.lineWidth=.084;g.strokeStyle='#f1dace';
   for(let i=0;i<=8;i++){oval(i*lane);g.stroke()}

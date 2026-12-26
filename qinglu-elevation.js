@@ -1,5 +1,6 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
+import {lvyiEave} from './lvyi-roofs.js';
 import {entranceBays} from './diewu-doors.js';
 import {dryingRack} from './diewu-elevation.js';
 
@@ -24,7 +25,8 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     });
     const cols=cells.map((c,q)=>c==='balcony'?2:luyi&&side.kind!=='side'?0:
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
-    return {cells,cols,sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
+    return {cells,cols,pediment,tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -88,11 +90,11 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       course(0,L,hi+floor*2-.21,hi+floor*2+.04,.17,trim);
       panel(Q,0,L,hi+floor*2-.28,hi+floor*2-.21,.04,shadow);
     }
-    if((cui||row)&&full){
+    if((cui&&full&&!plan.pediment)||(row&&plan.tile)){
       const e=row?.1:.24,low=roof-.035,high=roof+.63,slope=Math.hypot(1+e,high-low);
       const rise=(high-low)/slope;
       buf('tile',cx,cz).quad(P(0,low,e),P(L,low,e),P(L,high,-1),P(0,high,-1),
-        [n[0]*rise,(1+e)/slope,n[2]*rise],uv(L/2.18,.68),[.9,.81,.77]);
+        [n[0]*rise,(1+e)/slope,n[2]*rise],uv(L/2.18,.68),cui?[.30,.25,.25]:[.41,.38,.37]);
       Q.quad(P(L,low,-1),P(0,low,-1),P(0,high,-1),P(L,high,-1),
         [-n[0],0,-n[2]],uv(L/3,.25),tint);
       // Stepped neighbours expose both ends. Tuck the lower inside

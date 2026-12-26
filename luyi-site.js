@@ -67,6 +67,53 @@ function laneIndex(roads){
 
 const key=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
 
+// Complete the front walks after choosing the porch. Bend gently towards
+// a gap in the roadside planting, leaving the landing and door bay fixed.
+function frontWalk(e,rings,items,roadGap){
+  const {x,z,nx,nz,dx,dz}=e,depth=e.run-.08;
+  const gap=(u,v)=>roadGap(x+dx*u+nx*v,z+dz*u+nz*v);
+  // End houses can be nearer a side street at the threshold.
+  let remaining=e.depth-depth;
+  for(let step=0;step<10;step++){
+    const more=gap(0,depth+remaining)-.28;
+    if(more<.01)break;
+    remaining+=more;
+  }
+  if(remaining+depth-e.depth<.18||remaining>12)return;
+  const end=depth+remaining;
+  const obstacles=[];
+  for(const o of items){
+    const r=o.k===4?2.75:o.k===2?.46:.5;
+    const u=(o.x-x)*dx+(o.z-z)*dz,v=(o.x-x)*nx+(o.z-z)*nz;
+    if(Math.abs(u)<4+r&&v>depth-r&&v<end+r+.5&&!e.hits.includes(key(o.x,o.z,o.k)))
+      obstacles.push({u,v,r});
+  }
+  const count=Math.ceil(remaining/1.44),start=[0,depth,.94];
+  for(let j=0;j<=Math.min(84,remaining*18);j++){
+    for(const half of [.65,.54,.46,.41]){
+      const shift=Math.ceil(j/2)*(j%2?-.05:.05);
+      const finish=end+Math.min(gap(shift-half,end),gap(shift+half,end),gap(shift,end))-.28;
+      if(finish<depth+.15||finish>end+.5||
+        blocked(rings,x+nx*(depth-.02),z+nz*(depth-.02),dx,dz,
+          Math.max(.95,Math.abs(shift)+half)+.03,finish-depth+.04))continue;
+      const line=[start];
+      let clear=true;
+      for(let i=1;i<=count&&clear;i++){
+        const t=i/count,k=Math.min(1,t*1.76),u=shift*k*k*(3-2*k),v=depth+(finish-depth)*t;
+        const w=half+(.94-half)*Math.max(0,1-(v-depth)/1.5);
+        const [a,b,h]=line.at(-1),du=u-a,dv=v-b;
+        for(const o of obstacles){
+          const s=Math.max(0,Math.min(1,((o.u-a)*du+(o.v-b)*dv)/(du*du+dv*dv)));
+          if(Math.hypot(o.u-a-du*s,o.v-b-dv*s)<o.r+Math.max(w,h)){clear=false;break}
+        }
+        line.push([u,v,w]);
+      }
+      if(clear&&[-1,0,1].every(side=>gap(shift+side*half,finish)>.22)&&
+        gap(shift,finish)<.35)return line;
+    }
+  }
+}
+
 export function luyiSiteIndex(data,{ground,roadGap}){
   const plans=new Map(),clear=new Set();
   plans.blocksItem=({x,z,k})=>clear.has(key(x,z,k));
@@ -143,6 +190,8 @@ export function luyiSiteIndex(data,{ground,roadGap}){
       }
     });
     if(best)for(const id of best.hits)clear.add(id);
+    if(best&&edges[best.edge].kind==='front')
+      best.walk=frontWalk(best,neighbours,items,roadGap);
     plan.door=best;
     plan.frontEdge=best&&edges[best.edge].kind==='front'?best.edge:frontEdge;
     plans.set(record,plan);

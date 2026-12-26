@@ -7,6 +7,8 @@ import {luyiSiteIndex} from '../luyi-site.js';
 import {qingyiSite} from '../qingyi-site.js';
 import {planDiewuDoors} from '../diewu-doors.js';
 import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
+import {gardenLook} from '../garden-lane.js';
+import {qingluCanopy} from '../qinglu-canopy.js';
 import {qingyiPlates,qingluDoors} from '../qinglu-doors.js';
 import {walkupPanels} from '../diewu-elevation.js';
 
@@ -32,7 +34,7 @@ const tops=data.buildings.flatMap((b,i)=>{
   }
   return [{i,p,qingyi,cuiyi,luyi,lo:high+.25}];
 });
-planDiewuDoors(tops,{ground,roadGap,items:data.items});
+const blocked=planDiewuDoors(tops,{ground,roadGap,items:data.items});
 const sites=tops.filter(t=>t.qingyi||t.cuiyi||t.luyi);
 
 test('74 shared walls close 148 records, leaving the shallow rows and outlier untouched',()=>{
@@ -164,4 +166,51 @@ test('each tiled roof strip closes on both ends, even at stepped party walls',()
     }
   }
   assert.deepEqual(families,new Set(['cuiyi','luyi']));
+});
+
+test('the infill trees shade the paired rows without closing any of the approaches',()=>{
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
+    .filter(t=>!blocked(t)&&!rows.blocksItem(t));
+  const before=items.map(t=>[t.x,t.z,t.k,t.s]);
+  assert.deepEqual(qingluCanopy({tops:[],roads,roadGap,rng:W.rng},items),[]);
+  const trees=qingluCanopy({tops,roads,roadGap,rng:W.rng},items);
+  assert.ok(trees.length>=20&&trees.length<=60);
+  assert.ok(items.filter(t=>t.growth>1).length>300);
+  for(const [i,t] of items.entries()){
+    const [x,z,k,s]=before[i];
+    assert.equal(t.x,x);
+    assert.equal(t.z,z);
+    assert.equal(t.k,k);
+    if(t.growth===undefined)assert.equal(t.s,s);
+    else assert.ok(k===0&&t.s>=s&&t.growth<1.25&&t.x<94);
+  }
+  for(const [i,t] of trees.entries()){
+    assert.ok(roadGap(t.x,t.z)>=.90);
+    assert.ok(t.azimuth!=null&&t.stretch>1&&t.c.length===3);
+    for(const q of items)if(q.k<2)assert.ok(Math.hypot(q.x-t.x,q.z-t.z)>=6.25);
+    for(const q of trees.slice(0,i))assert.ok(Math.hypot(q.x-t.x,q.z-t.z)>=6.25);
+    for(const {p,walkup,luyi} of tops){
+      assert.ok(!W.inside(p,t.x,t.z));
+      const e=walkup??luyi?.door;
+      if(!e)continue;
+      const x=t.x-e.x,z=t.z-e.z,u=x*e.dx+z*e.dz,v=x*e.nx+z*e.nz;
+      if(v<0||v>e.depth+.45)continue;
+      for(const [side,run,w] of e.walk??[[0,v,1]]){
+        if(Math.abs(v-run)<.66)assert.ok(Math.abs(u-side)>w+.35);
+      }
+    }
+  }
+});
+
+test('the pitched entrance stays in front of the camera across 绿怡十二街',()=>{
+  const {x,z,yaw,p,d,minD,focus}=gardenLook('#cuiyi');
+  assert.ok(d>minD&&minD>10);
+  const eye=[x+Math.sin(yaw)*Math.cos(p)*d,z+Math.cos(yaw)*Math.cos(p)*d];
+  assert.ok(eye[1]< -304&&eye[1]> -310,'the eye must clear the opposite rooftop');
+  assert.ok(!tops.some(t=>W.inside(t.p,...eye)));
+  const height=ground(x,z)+focus+Math.sin(p)*d;
+  const wall=tops.find(t=>t.i===70);
+  assert.ok(height>wall.lo+16&&height<wall.lo+22);
+  const row=gardenLook('#lvyi');
+  assert.ok(row.minD<row.d&&row.minD*Math.sin(.22)+row.focus>14);
 });

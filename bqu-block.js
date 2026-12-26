@@ -481,7 +481,7 @@ function roof(k,s,c,rnd){
   const sheet=rnd()<(k.aqu ? .052 : .132);
   const laid=sheet?'metal':'tile';
   const shade=sheet?['#e4e1d4','#bfc5c1','#6b6963','#ebe8de'][rnd()*4|0]:
-    [1.02+rnd()*.35,.76+rnd()*.24,.62+rnd()*.18];
+    [.43+rnd()*.29,.47+rnd()*.23,.49+rnd()*.17];
   const v0=-.137,v1=9.557;
   for(const sign of [-1,1]){
     const e=sign<0?v0:v1;
@@ -544,7 +544,7 @@ export function bquBlock(env,s){
     vertexColors:true,metalness:.17,roughness:.22,side:DoubleSide,
     transparent:true,opacity:.56,depthWrite:false
   });
-  const c=['#eeefed','#f9f8f2','#faf9f6','#f1efea'][r()*4|0];
+  const c=['#d3d6d2','#dcd8cd','#edece6','#c8c4bc'][r()*4|0];
   const {a,door,wide,face}=k;
   const edge=2*door-a;
   entrance(k,s,c,r);

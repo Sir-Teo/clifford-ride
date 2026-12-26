@@ -1,0 +1,103 @@
+// The playable map ends a few kilometres before the hills south-west of
+// 学院路. Use the same projected coordinates for this distant relief so
+// ridges move past one another as the eye moves across the map.
+import * as T from './lib/three.module.min.js';
+import {staticRange} from './static-range.js';
+import {ridgeRows,ridgeStep} from './data/ridges.js';
+
+export function ridgeGeometry(){
+  // Keep a skirt one sample wide around each patch. Fill all four
+  // incident cells, even where a row starts later than its neighbour.
+  const elevations=new Map(), cells=new Set(), vertices=new Map();
+  const positions=[],indices=[],stride=1024;
+  for(const [j,i,...samples] of ridgeRows){
+    let key=(j+512)*stride+i+512;
+    for(const h of samples){
+      elevations.set(key,h);
+      cells.add(key);cells.add(key-1);cells.add(key-stride);cells.add(key-stride-1);
+      key++;
+    }
+  }
+  function vertex(k){
+    if(vertices.has(k))return vertices.get(k);
+    const i=positions.length/3;
+    positions.push((k%stride-512)*ridgeStep,elevations.get(k)??9,
+      (Math.floor(k/stride)-512)*ridgeStep);
+    vertices.set(k,i);
+    return i;
+  }
+  for(const key of cells){
+    const a=vertex(key),b=vertex(key+1),c=vertex(key+stride),d=vertex(key+stride+1);
+    // Split along the more nearly level diagonal to preserve the ridgeline.
+    if(Math.abs(positions[3*a+1]-positions[3*d+1])<Math.abs(positions[3*b+1]-positions[3*c+1]))
+      indices.push(a,c,d,a,d,b);
+    else indices.push(a,c,b,b,c,d);
+  }
+  const mesh=new T.BufferGeometry();
+  mesh.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  mesh.setIndex(indices);
+  mesh.computeVertexNormals();
+  return mesh;
+}
+
+// A shallow layer of haze in the lowlands fills the gap between the
+// mapped streets and distant slopes. Anchor its angle to the eye height
+// above the plain. Share it with the sky to avoid a seam at either end.
+export const lowlandHaze=`
+  vec3 lowlandHaze(vec3 base,vec3 ray,float height,float rain){
+    float altitude=max(12.,height-8.);
+    if(ray.y>.04||ray.y<-.25||height<12.||height>=380.)return base;
+    // Small changes in the height of the haze along the valley soften
+    // its upper boundary without adding artificial peaks to the skyline.
+    float wave=sin(dot(ray.xz,vec2(19.,31.)))+.52*sin(dot(ray.xz,vec2(48.,-37.)));
+    float down=-ray.y/altitude;
+    float weight=smoothstep(-.000076+.000046*wave,.000125,down)
+        *(1.-smoothstep(.00022,.00056,down));
+    weight*=smoothstep(12.,42.,height)*(1.-smoothstep(140.,380.,height));
+    return base*(1.-vec3(.64,.58,.54)*weight*(1.-rain));
+  }`;
+
+export function distantRidges(scene,sky){
+  // Normal scene fog conceals the limits of the street grid. These slopes
+  // need a separate falloff to show the 7 km skyline in clear weather.
+  const material=new T.ShaderMaterial({
+    uniforms:{haze:{value:scene.fog.color},lightDir:sky.sd,rain:sky.rain,night:sky.star},
+    vertexShader:`
+      varying vec3 at;
+      varying vec3 slope;
+      void main(){
+        at=position;
+        slope=normal;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      varying vec3 at;
+      varying vec3 slope;
+      uniform vec3 haze, lightDir;
+      uniform float rain, night;
+      ${lowlandHaze}
+      void main(){
+        vec3 eye=at-cameraPosition;
+        float km=length(eye.xz)*.001;
+        // Mist in valleys and at the map edge. Fade before the far
+        // clipping plane, and into the existing fog on the high overview.
+        float visibility=smoothstep(9.,52.,at.y)*smoothstep(.45,1.6,km)
+            *(1.-smoothstep(7.95,8.92,km))*(1.-smoothstep(140.,380.,cameraPosition.y));
+        float sun=max(0.,dot(normalize(slope),lightDir));
+        vec3 forest=vec3(.027,.046,.042)+vec3(.04,.055,.034)*sun;
+        vec3 blue=vec3(.050,.081,.113)+vec3(.031,.038,.042)*sun;
+        vec3 side=mix(forest,blue,smoothstep(1.8,7.,km));
+        side*=1.-.96*night;
+        float transmission=exp(-km*(.041+.39*rain+.076*night));
+        vec3 air=lowlandHaze(haze,normalize(eye),cameraPosition.y,rain);
+        gl_FragColor=vec4(mix(air,side,transmission*visibility),1.);
+      }`
+  });
+  const mesh=new T.Mesh(ridgeGeometry(),material);
+  mesh.name='Distant hills';
+  mesh.renderOrder=-9;
+  mesh.geometry.computeBoundingBox();
+  staticRange(mesh);
+  scene.add(mesh);
+  return mesh;
+}

@@ -59,3 +59,35 @@ test('door bays clear the kerbs and adjacent outlines, including shared side wal
   const removed=d.items.filter(([X,Z,k])=>index.blocksItem({x:X/10,z:Z/10,k}));
   assert.deepEqual(removed.map(t=>t[2]),[2,2,2,2,2,2]);
 });
+
+test('the longer front walks meet the kerb between existing trees and shrubs',()=>{
+  const walks=[];
+  const items=d.items.filter(([x,z])=>x>-1300&&x<1100&&z>-2600&&z<900)
+    .map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(o=>!index.blocksItem(o));
+  for(const s of index.values()){
+    const e=s.door;
+    if(!e.walk)continue;
+    assert.equal(s.edges[e.edge].kind,'front');
+    const point=(u,v)=>[e.x+e.dx*u+e.nx*v,e.z+e.dz*u+e.nz*v];
+    assert.deepEqual(e.walk[0],[0,e.run-.08,.94]);
+    const [u,v,w]=e.walk.at(-1);
+    const gap=W.roadGap(...point(u,v));
+    assert.ok(gap>.23&&gap<.35);
+    for(const a of [-w,w])assert.ok(W.roadGap(...point(u+a,v))>.22);
+    const line=e.walk.map(([a,b,h])=>[...point(a,b),h]);
+    for(const [x,z,h] of line){
+      assert.ok(h>=.41);
+      for(const [X,Z,H] of walks)assert.ok((x-X)**2+(z-Z)**2>(h+H)**2);
+    }
+    for(const o of items){
+      if(Math.abs(o.x-e.x)>8||Math.abs(o.z-e.z)>17)continue;
+      for(let i=1;i<line.length;i++){
+        const [x,z,h]=line[i-1],[X,Z,H]=line[i],dx=X-x,dz=Z-z;
+        const t=Math.max(0,Math.min(1,((o.x-x)*dx+(o.z-z)*dz)/(dx*dx+dz*dz)));
+        assert.ok(Math.hypot(o.x-x-t*dx,o.z-z-t*dz)>=Math.max(h,H)+(o.k===2?.46:.5));
+      }
+    }
+    walks.push(...line);
+  }
+  assert.equal([...index.values()].filter(s=>s.door.walk).length,187);
+});

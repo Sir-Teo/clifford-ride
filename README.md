@@ -10,6 +10,8 @@ The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52
 
 [Look across the school track](https://teozeng.dev/clifford-ride/#schoolfield) to the three tall window banks on the sports hall. From the [view down 学院路](https://teozeng.dev/clifford-ride/#schoolside), follow the red roofs south to the tree belt on the right. The [stone circle in 千色园](https://teozeng.dev/clifford-ride/#qianse) lies opposite 十二街. See the [aerial alignment notes](docs/school-sports.md#two-aerial-views) and [plaza references](docs/qianse.md).
 
+West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cuiyi) at the stepped gables and roof terraces in 翠怡居. [Turn towards 十街](https://teozeng.dev/clifford-ride/#lvyi) for the paired houses in 绿怡居. The [Cuiyi](docs/cuiyi-roofs.md) and [Lüyi](docs/lvyi-roofs.md) notes compare the roofs with aerial and street photographs.
+
 [Ride past 祈福缤纷世界](https://teozeng.dev/clifford-ride/#wonderland) on the westbound side of 鸿福路. The 185 m ride follows the bend towards 学院路. Look back [from the school field](https://teozeng.dev/clifford-ride/#schoolpitch) or see the [east bridge at night](https://teozeng.dev/clifford-ride/#eastbridge). [Compare the two street plans](https://teozeng.dev/clifford-ride/layout.html#wonderland) and [read the photo notes](docs/wonderland-front.md).
 
 [Inspect the L-shaped building](https://teozeng.dev/clifford-ride/#northwing) near 活力花园. [Five aerial views](docs/huoli-annex.md) helped distinguish the low canopy from the main roof.
@@ -171,6 +173,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [青怡居, 绿怡居 and 翠怡居](docs/qinglu-model.md) cover 588 entrance models across 662 exported outlines. The [photographs and sales records](docs/qinglu-evidence.md) explain the paired northern blocks and the four- and five-storey rows.
 - [The 160 walk-ups](docs/diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. Select **Kangyi homes** in **Places** to explore the neighbourhood. The [photo and sales review](docs/diewu-evidence.md) explains the six-storey estimate.
 - [Clifford Wonderland](docs/wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](docs/wonderland-evidence.md) explain the height assumptions.
+- [Distant hills](docs/ridges.md) explains the elevation data for the ridges beyond the playable streets.
 - [Tower elevations](docs/tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](docs/lakeside-evidence.md). [Clifford Hotel](docs/clifford-hotel.md) documents the rebuilt façade and east approach.
 - [Hospital and tower references](docs/qifu-references.md) compare four buildings with a 2017 site plan and explain the five stepped roofs at 祈福名望天下. The runtime applies those corrections separately from the original export.
 - [Terrace entrances](docs/terrace-doors.md) explains how 3,254 gardens line up with front doors, how room lights vary and how roof additions are checked. [Window fittings](docs/window-fittings.md) covers the planted grilles and air conditioners.
@@ -255,4 +258,4 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 No photograph or aerial picture of the estate is included in this folder.
 
-Map data © OpenStreetMap contributors, ODbL. Elevation: Terrain Tiles (Mapzen, SRTM). Textures and skies: Poly Haven, CC0. three.js: MIT.
+Map data © OpenStreetMap contributors, ODbL. Elevation from Mapzen Terrain Tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Textures and skies: Poly Haven, CC0. three.js: MIT.

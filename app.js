@@ -1,3 +1,5 @@
+import {qingluCanopy} from './qinglu-canopy.js';
+import {distantRidges,lowlandHaze} from './ridges.js';
 import {luyiVerge,luyiCars,onLuyiVerge} from './luyi-verge.js';
 import {qianseGrove} from './qianse-grove.js';
 import {qiansePlaza,inQiansePlaza} from './qianse.js';
@@ -208,14 +210,16 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
  fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa;uniform sampler2D ph;uniform vec3 pt;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
+ ${lowlandHaze}
  void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(y,.48));float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)+glow*smoothstep(.9994,.9998,m)*6.;
  if(star>0.&&v.y>0.){vec2 q=floor(v.xz/(v.y+.35)*190.);float s=step(.9965,h(q));c+=s*star*.6*h(q+3.);}
  if(pk>0.){vec2 q=vec2(fract((atan(v.x,-v.z)-pa)/6.28318+.6),clamp(asin(clamp(y,0.,1.))/1.5708,.002,.998));vec3 e=pow(texture2D(ph,q).rgb,vec3(2.2));e=min(e/(1.-min(e,.93)),vec3(7.))*pt*pk;e+=glow*(pow(m,40.)*.25+smoothstep(.9994,.9998,m)*6.);c=mix(e,hor,exp(-y*15.));}
  else if(v.y>.015){vec2 p=v.xz/(v.y+.12)*1.15+tm*.004;float f=fb(p*1.3),k=smoothstep(cov,cov+.26,f),e=fb(p*1.3+sd.xz*.16);vec3 w=cl*mix(.66,1.12,smoothstep(.0,.3,f-e+.16));c=mix(c,w,k*.9*smoothstep(.015,.2,v.y));}
  ${rainClouds}
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(lowlandHaze(c,v,cameraPosition.y,rain),1.);
 
  }`}));sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
+const relief=distantRidges(S,SU);
 const PM=new T.PMREMGenerator(R),envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env;
 const [PHOTO]=await Promise.all([
   Promise.all(['sky_day','sky_dusk'].map(async name=>{
@@ -449,11 +453,12 @@ const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||
 for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z)&&!(mall&&inFuhuaVerge({x,z,k:5},W.roads[245])))items.push({x,z,k:5,s:a});
 clearLobbyApproaches(W.tops,items);
 clearBridgeApproaches(W.tops,items,W.ground);
+items.push(...qingluCanopy(W,items));
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
 const fuhua=mall?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
+performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(t.stretch??((.9+rv()*.25)*(t.growth??1))):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
@@ -773,7 +778,11 @@ const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
 const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
-const viewMin=()=>atGarden?6:sitePreset?.d<=35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
+const viewMin=()=>{
+  if(atGarden)return 6;
+  if(!sitePreset)return 120;
+  return sitePreset.minD??(sitePreset.d<=35||location.hash==='#frog'?6:35);
+};
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
 function leaveGarden(){
   atGarden=false;cam.fov=rideFov;cam.updateProjectionMatrix();
@@ -1200,6 +1209,8 @@ function tick(dt){
     PO.out.con.value+=.057*air;
     PO.out.ex.value*=1-.125*air*Math.cos(lk.p)**2;
   }
+  // The outer relief is completely inside the atmospheric fade on the map.
+  relief.visible=c.y<380;
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;

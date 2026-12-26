@@ -28,6 +28,9 @@ export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
 // 学院路, using the athletic field and the villa roofs as landmarks.
 export function gardenLook(hash){
   switch(hash){
+    // South-facing pediments on 十二街 and the paired terraces on 十街.
+    case '#cuiyi':return {x:72.5,z:-321.8,d:19.5,minD:14,yaw:.67,p:.28,focus:13.6,fov:53};
+    case '#lvyi':return {x:52.2,z:-226.3,d:48,minD:22,yaw:.75,p:.66,focus:10.7,fov:42};
     case '#qianse':return {x:119.2,z:-258.6,d:33,yaw:-.44,p:1.24,focus:0};
     case '#luyiroofs':return {x:180,z:-523.6,d:54,yaw:.006,p:1.33,focus:6};
     // Fitted to the canopy, scoreboard and first three rows in the
@@ -91,7 +94,7 @@ function frontTree(x,z,i,j){
   const cover=Number(frontShade[j]?.[i]);
   if(!cover)return {x,z,k:0,s:.8+.065*((i+j)%5)};
   const a=Math.sin(j*2.138+i*13.34);
-  return {x,z,k:0,s:.57+.217*cover+.088*a,crown:a>.11?0:1};
+  return {x,z,k:0,s:.66+.238*cover+.096*a,growth:1.08+.068*cover,crown:a>.11?0:1};
 }
 
 function row(j,z,front,street,wide=false){
@@ -153,10 +156,20 @@ const pavementTrees=new Map([[-562.5,1.14],[-555.4,1.27],[-547.3,1.35],[-541.6,1
 export function gardenCanopy(items){
   for(const t of items){
     if(t.k!==0)continue;
+    // Across the courts a band of mature foliage screens the ends
+    // of the C区 terraces. Keep the existing trunks on the east verge.
+    if(t.x>406.5&&t.x<407.8&&t.z> -578&&t.z< -388){
+      const offset=Math.sin(t.z*1.154);
+      t.s=1.37+.235*offset;
+      t.growth=1.13+.087*Math.cos(t.z*2.53);
+      t.crown=offset>-.43?0:1;
+      continue;
+    }
     // The southward aerial shows the trees forming a nearly continuous
     // windbreak. Keep the original trunk spacing and the road openings.
     if(t.x>=231&&t.x<=232.2&&t.z> -511&&t.z< -322){
-      t.s=1.39+.16*Math.sin(t.z*1.75);
+      t.s=1.43+.16*Math.sin(t.z*1.75);
+      t.growth=1.12;
       continue;
     }
     if(t.x!==232.3||!pavementTrees.has(t.z))continue;
@@ -260,7 +273,7 @@ for(const [j,z] of [-552.65,-492.05,-427.945].entries()){
     if(Math.sin(a)>.91)continue;
     const x=147.8+i*6.21+1.18*Math.cos(1.4*a);
     const Z=z+1.17*Math.sin(a);
-    gardenTrees.push({x,z:Z,k:0,s:1.17+.19*Math.cos(a),azimuth:a,crown:i%2});
+    gardenTrees.push({x,z:Z,k:0,s:1.25+.21*Math.cos(a),growth:1.17+.12*Math.sin(a),azimuth:a,crown:i%2});
     for(const off of [-1.8,1.24])gardenTrees.push({x:x+off,z:Z-.49*Math.cos(a+off),
       k:2,s:1.67+.44*Math.sin(a+off),azimuth:a+off,c:[1,1.17,.85]});
   }

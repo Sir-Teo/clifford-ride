@@ -13,7 +13,9 @@ import {southDModel} from './dqu-south.js';
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding,drawDquTrim} from './dqu-elevation.js';
 import {qingyiSite} from './qingyi-site.js';
+import {cuiyiRoof} from './cuiyi-roofs.js';
 import {cuiyiIndex} from './cuiyi-site.js';
+import {lvyiRoof,levelLvyiRoofs} from './lvyi-roofs.js';
 import {luyiSiteIndex} from './luyi-site.js';
 import {qingluPlan,qingluTrim,ironPattern} from './qinglu-elevation.js';
 import {diewuSite} from './diewu-site.js';
@@ -693,6 +695,7 @@ export function makeBuildings(){
   const plans=new Map(),outlines=[];
   const dHomes=dquSiteIndex(D,{ground,roadGap});
   const pairs=cuiyiIndex(D.buildings,roads),rows=luyiSiteIndex(D,{ground,roadGap});
+  levelLvyiRoofs(rows,D.buildings);
   const IN=new Map();for(const b of sceneBuildings(D)){
     if(b===metroSite.underground||dHomes.skipped.has(b))continue;
     const pair=pairs.get(b);
@@ -796,7 +799,7 @@ export function makeBuildings(){
     // The municipal schedule specifies five overall heights. Keep all
     // 54 storeys and the datum of each original footprint.
     const approved=crown&&D.mingwang&&crownHeights[bi];
-    const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:1,
+    const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=!cuiyi&&!luyi&&rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:(luyi?.par??1),
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     const yihu=lake==='yihu'&&yihuPlan(p);
@@ -1008,6 +1011,8 @@ export function makeBuildings(){
     }
     // scooters stand outside shops and by the doors of flats
     if(!district&&(shop||st===1||st===2)&&Math.hypot(cx,cz)<1500){let e=null;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!e||L>e[2])e=[a,b,L]}const[a,b,L]=e,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.min(shop?9:5,L/2.4|0),s0=1+r()*(L-n*.85-2);if(L>8&&r()<(shop?.9:.4)&&!lobby&&!walkup)for(let i=0;i<n;i++)if(r()<.75)stands.push([a[0]+ux*(s0+i*.8)-uz*1.7,a[1]+uz*(s0+i*.8)+ux*1.7,Math.atan2(-uz,ux)+PI2(r)])}
+    if(cuiyi&&cuiyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:cuiyi}))return;
+    if(luyi&&lvyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:luyi}))return;
     if(hip){const R=buf('tile',cx,cz),sn=Math.min(o.a1-o.a0,o.b1-o.b0)<8.6&&rf===1,ea=sn&&o.a1-o.a0<o.b1-o.b0?.06:.7,eb=sn&&ea===.7?.06:.7,a0=o.a0-ea,a1=o.a1+ea,b0=o.b0-eb,b1=o.b1+eb,X=(s,t,y)=>[s*o.ux-t*o.uz,y,s*o.uz+t*o.ux],wa=a1-a0,wb=b1-b0,long=wa>=wb,h=Math.min(wa,wb)/2,rise=Math.min(3.6,h*.52),y=top-.1,m=(a0+a1)/2,mb=(b0+b1)/2,
         R0=long?X(a0+h,mb,y+rise):X(m,b0+h,y+rise),R1=long?X(a1-h,mb,y+rise):X(m,b1-h,y+rise),c=[X(a0,b0,y),X(a1,b0,y),X(a1,b1,y),X(a0,b1,y)],tc=lin(['#ffffff','#f3d9cc','#e6c0b0','#ffe9dc'][r()*4|0]),sl=Math.hypot(h,rise)/2.2;
       const face=(q,len,sh)=>{const v1=new T.Vector3(...q[1]).sub(new T.Vector3(...q[0])),v2=new T.Vector3(...q[q.length-1]).sub(new T.Vector3(...q[0])),n=v1.cross(v2).normalize();if(n.y<0)n.negate();const k=R.nv,l=len/2.2,U=q.length===4?[[0,0],[l,0],[l-sh,sl],[sh,sl]]:[[0,0],[l,0],[l/2,sl]];q.forEach((w,i)=>R.v(w[0],w[1],w[2],n.x,n.y,n.z,U[i][0],U[i][1],...tc));R.tri(k,k+1,k+2);if(q.length===4)R.tri(k,k+2,k+3)};

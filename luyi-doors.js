@@ -49,15 +49,17 @@ export function luyiDoors(tops,{ground,box,buf}){
         plain.v(...point(s,2.98+H,d),...n,s/3,H/3,...c);
       plain.tri(k,k+1,k+2);
     }
-    const pad=buf('pave',x,z),count=Math.ceil((depth-run)/.65);
-    const foot=(s,j)=>{
-      const q=point(s*.94,0,run-.08+(depth-run+.08)*j/count);
+    const pad=buf('pave',x,z),count=Math.ceil((depth-run)/1.1);
+    const path=e.walk||Array.from({length:count+1},(_,i)=>
+      [0,run-.08+(depth-run+.08)*i/count,.94]);
+    const foot=([s,d,w],side)=>{
+      const q=point(s+side*w,0,d);
       q[1]=ground(q[0],q[2])+.055;
       return q;
     };
-    for(let j=0;j<count;j++){
-      const corners=[foot(1,j),foot(-1,j),foot(-1,j+1),foot(1,j+1)];
-      pad.quad(...corners,[0,1,0],corners.map(([a,,b])=>[a*.6,b*.6]),[.8,.78,.73]);
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],corners=[foot(a,1),foot(a,-1),foot(b,-1),foot(b,1)];
+      pad.quad(...corners,[0,1,0],corners.map(([u,,v])=>[u*.6,v*.6]),[.8,.78,.73]);
     }
   }
 }

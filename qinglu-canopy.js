@@ -1,0 +1,86 @@
+// Tree-lined east-west lanes between the roof pairs in 翠怡居 and 绿怡居.
+// Overheads establish the bands of shade. Individual trunks are inferred.
+function clearance(p,x,z){
+  let best=20,inside=false;
+  for(let i=0;i<p.length;i++){
+    const [u,v]=p[i],[a,b]=p[(i+1)%p.length],dx=a-u,dz=b-v;
+    if((v>z)!==(b>z)&&x<u+dx*(z-v)/dz)inside=!inside;
+    const t=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz||1)));
+    best=Math.min(best,Math.hypot(x-u-dx*t,z-v-dz*t));
+  }
+  return inside?0:best;
+}
+
+export function qingluCanopy({tops,roads,roadGap,rng},items){
+  const blocks=[];
+  for(const t of tops){
+    if(!t.luyi&&!t.cuiyi)continue;
+    const xs=t.p.map(v=>v[0]),zs=t.p.map(v=>v[1]);
+    blocks.push({p:t.p,entry:t.luyi?.door??t.walkup,l:Math.min(...xs),r:Math.max(...xs),
+      a:Math.min(...zs),b:Math.max(...zs)});
+  }
+  if(!blocks.length)return [];
+  const local=items.filter(t=>t.x>=-130&&t.x<=105&&t.z>=-579&&t.z<74);
+  // The mapped crowns on the older lanes reach the second and third
+  // storeys. Keep small trees in the tight rear courts. At frontages
+  // with more room grow the existing upright trees above their neighbours.
+  for(const t of local){
+    if(t.k!==0||t.x< -111||t.x>93||t.z>61||t.z< -569||t.crown!==undefined)continue;
+    let gap=20;
+    for(const {p,l,r,a,b} of blocks){
+      if(t.x<l-9||t.x>r+9||t.z<a-10||t.z>b+10)continue;
+      gap=Math.min(gap,clearance(p,t.x,t.z));
+    }
+    if(gap<3.85||gap>8.6||roadGap(t.x,t.z)<.68)continue;
+    const age=.5+.5*Math.sin(t.x*3.787+t.z*6.169);
+    const broad=gap>5.8&&age>.42;
+    t.crown=broad?0:1;
+    t.s=Math.max(t.s,Math.min(gap/(broad?4.84:4.04),1.04+.38*age));
+    t.growth=1.095+.13*age;
+  }
+  const added=[];
+  for(const road of roads){
+    if(!/^绿怡.+街$/.test(road.n)||road.c!==7||road.p[0][0]>=100)continue;
+    const random=rng(1731+Math.round(road.p[0][1]*10));
+    for(let i=1;i<road.p.length;i++){
+      const [x0,z0]=road.p[i-1],[x1,z1]=road.p[i];
+      const len=Math.hypot(x1-x0,z1-z0),u=(x1-x0)/len,v=(z1-z0)/len;
+      if(Math.abs(u)<.94)continue;
+      const row=blocks.filter(t=>t.b>z0-22&&t.a<z0+22);
+      if(!row.length)continue;
+      const near=local.filter(t=>Math.abs(t.z-z0)<18);
+      for(let s=4+random()*4;s<len-3;s+=4+random()*2){
+        const first=random()>.5?1:-1;
+        for(const side of [first,-first]){
+          const d=side*(road.w/2+.92+random()*.59);
+          const x=x0+u*s-v*d,z=z0+v*s+u*d;
+          if(x< -111||x>93||roadGap(x,z)<.9)continue;
+          // Leave existing roadside trees, gate lights and hedges intact.
+          // A single trunk at most per station, on whichever side has room.
+          if(near.some(t=>Math.hypot(t.x-x,t.z-z)<
+            (t.k<2?6.25:t.k===2?.56:t.k===4?3.15:1.85)))continue;
+          let gap=20;
+          for(const {p,entry:e,l,r,a,b} of row){
+            if(x<l-10||x>r+10||z<a-12||z>b+12)continue;
+            if(e){
+              const dx=x-e.x,dz=z-e.z,run=dx*e.nx+dz*e.nz;
+              if(run>0&&run<13&&Math.abs(dx*e.dx+dz*e.dz)<1.84+Math.abs(e.walk?.at(-1)?.[0]??0)){gap=0;break}
+            }
+            gap=Math.min(gap,clearance(p,x,z));
+          }
+          if(gap<4.1||gap>9)continue;
+          const wide=gap>5.5&&random()<.66;
+          const scale=Math.min(gap/(wide?4.8:4.03),1.07+.33*random());
+          const green=.68+.19*random();
+          // Own every source of variation, preserving the random stream
+          // used to orient the other trees and colour vehicles in app.js.
+          const t={x,z,k:0,crown:wide?0:1,s:scale,azimuth:random()*2*Math.PI,
+            stretch:1.03+.22*random(),c:[green*.9,green,green*.87]};
+          near.push(t);local.push(t);added.push(t);
+          break;
+        }
+      }
+    }
+  }
+  return added;
+}
