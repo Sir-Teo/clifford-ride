@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101c1b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8281c'/%3E%3Ctext x='4' y='24' fill='white' font-size='24'%3E福%3C/text%3E%3C/svg%3E">
 <title>Clifford Ride / 祈福新村 · Bicycle POV</title>
-<meta name="description" content="Watch 24 seconds of first-person cycling highlights from Clifford Ride, then take a guided ride along 绿怡花园十八街 in Panyu, Guangzhou.">
+<meta name="description" content="Watch 48 seconds of first-person cycling highlights from Clifford Ride, then take a guided ride along 绿怡花园十八街 in Panyu, Guangzhou.">
 <style>
 :root{color-scheme:dark;--paper:#f7f4e9;--soft:#abc0b9;--line:#344744;--gold:#f5bc87;
   font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;
@@ -32,7 +32,8 @@ a:hover,button:hover{color:var(--gold)}
 .download{gap:.55rem;font-size:.87rem;min-height:44px}
 .film{display:grid;gap:1.25rem;align-items:start;grid-template-areas:"movie" "links" "stops";grid-template-columns:minmax(0,1fr)}
 section{grid-area:stops}
-video{grid-area:movie;display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
+.player{grid-area:movie;min-width:0}
+video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;border-radius:5px}
 .index{padding:0 0 .7rem;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--soft);font-size:.78rem}
 .chapters{display:grid;gap:0 .9rem}
 button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .25em;
@@ -40,6 +41,14 @@ button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 .2
 button span{min-width:7ch;color:var(--soft);font:normal .79rem ui-monospace,monospace}
 button[aria-current],button[aria-current] span{color:var(--gold)}
 button[aria-current]::after{content:"";margin-left:auto;border-left:7px solid;border-block:5px solid transparent}
+.speed{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;margin-top:.5rem;
+  color:var(--soft);font-size:.83rem;font-variant-numeric:tabular-nums}
+.speed small{font-size:inherit;color:var(--gold)}
+.rates{display:flex;gap:2px}
+.rates button{min-width:46px;justify-content:center;border:0;border-radius:5px;
+  font-size:inherit;padding:0 .6rem;font-weight:600}
+.rates button:hover{background:#203e38}
+.rates button[aria-pressed=true]{color:var(--gold);background:#233e37;box-shadow:inset 0 0 0 1px #49675e}
 nav{grid-area:links;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem 1rem}
 nav a{gap:.6rem;font-size:.94rem;min-height:44px}
 nav a svg:last-child{margin-left:auto}
@@ -74,26 +83,36 @@ nav .primary:hover{background:#ffd5ad}
       <h1>Clifford Ride<i aria-hidden="true">/</i><span lang="zh-Hans">祈福新村</span></h1>
       <p class="caption">First-person cycling highlights from the game</p>
     </div>
-    <a class="download" download href="./media/clifford-ride.mp4?v=pov">
+    <a class="download" download href="./media/clifford-ride.mp4?v=slow">
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
       Download MP4
     </a>
   </header>
   <div class="film">
-    <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, 24 seconds of first-person cycling in Clifford Estates"
-      poster="./media/ride-pov.jpg" src="./media/clifford-ride.mp4?v=pov">
-      <a href="./media/clifford-ride.mp4?v=pov">Watch the film as an MP4</a>
-    </video>
+    <div class="player">
+      <video id="film" controls playsinline preload="metadata" aria-label="Clifford Ride, 48 seconds of first-person cycling in Clifford Estates"
+        poster="./media/ride-pov.jpg?v=slow" src="./media/clifford-ride.mp4?v=slow">
+        <a href="./media/clifford-ride.mp4?v=slow">Watch the film as an MP4</a>
+      </video>
+      <div class="speed" role="group" aria-labelledby="speedLabel">
+        <div><span id="speedLabel">Playback speed</span> <small id="nativeRate" hidden></small></div>
+        <div class="rates">
+          <button type="button" data-rate="1" aria-pressed="true" aria-controls="film">1×</button>
+          <button type="button" data-rate="0.75" aria-pressed="false" aria-controls="film">0.75×</button>
+          <button type="button" data-rate="0.5" aria-pressed="false" aria-controls="film">0.5×</button>
+        </div>
+      </div>
+    </div>
     <section aria-labelledby="chapters">
-      <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT24S">00:24</time></div>
+      <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT48S">00:48</time></div>
       <div class="chapters" lang="zh-Hans">
         <button data-time="0"><span>0:00</span>祈福大道正门</button>
-        <button data-time="4"><span>0:04</span>祈福医院</button>
-        <button data-time="6.667"><span>0:06.67</span>缤纷世界天桥</button>
-        <button data-time="9.333"><span>0:09.33</span>学院路</button>
-        <button data-time="12"><span>0:12</span>绿怡花园18街2号</button>
-        <button data-time="18.667"><span>0:18.67</span>祈福湖</button>
-        <button data-time="21.333"><span>0:21.33</span>缤纷世界夜景</button>
+        <button data-time="8"><span>0:08</span>祈福医院</button>
+        <button data-time="13.333"><span>0:13.33</span>缤纷世界天桥</button>
+        <button data-time="18.667"><span>0:18.67</span>学院路</button>
+        <button data-time="24"><span>0:24</span>绿怡花园18街2号</button>
+        <button data-time="37.333"><span>0:37.33</span>祈福湖</button>
+        <button data-time="42.667"><span>0:42.67</span>缤纷世界夜景</button>
       </div>
     </section>
     <nav aria-label="Explore the 3D reconstruction">
@@ -119,6 +138,19 @@ nav .primary:hover{background:#ffd5ad}
 </main>
 <script>
 const film = document.getElementById('film');
+const rates = Array.from(document.querySelectorAll('[data-rate]'));
+const nativeRate = document.getElementById('nativeRate');
+function showRate() {
+  const selected = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
+  for (const button of rates) button.setAttribute('aria-pressed', button === selected);
+  nativeRate.hidden = !!selected;
+  nativeRate.textContent = selected ? '' : film.playbackRate + '×';
+}
+for (const button of rates) {
+  button.addEventListener('click', () => {film.playbackRate = Number(button.dataset.rate)});
+}
+film.addEventListener('ratechange', showRate);
+showRate();
 const chapters = Array.from(document.querySelectorAll('[data-time]'));
 function highlight() {
   const current = chapters.filter(button => Number(button.dataset.time) <= film.currentTime).pop();
@@ -127,13 +159,50 @@ function highlight() {
     else button.removeAttribute('aria-current');
   }
 }
-for (const button of chapters) {
-  button.addEventListener('click', () => {
-    film.currentTime = Number(button.dataset.time);
-    film.play().catch(() => film.focus());
-    film.scrollIntoView({block:'nearest'});
-    highlight();
+// A server without byte ranges can clamp a seek to zero, even with a
+// buffered MP4. Only fetch a complete local copy if the seek was refused.
+let copy, selection = 0;
+function metadata() {
+  return new Promise((resolve, reject) => {
+    const controller = new AbortController();
+    const done = callback => () => {controller.abort(); callback()};
+    film.addEventListener('loadedmetadata', done(resolve), {signal:controller.signal});
+    film.addEventListener('error', done(reject), {signal:controller.signal});
   });
+}
+async function loadCopy(url) {
+  const response = await fetch(url, {cache:'no-store'});
+  if (!response.ok) throw new Error('Video download failed');
+  const blob = await response.blob();
+  const ready = metadata();
+  // Changing src resets the active rate to the media element's default.
+  film.defaultPlaybackRate = film.playbackRate;
+  film.src = URL.createObjectURL(blob);
+  await ready;
+}
+async function jump(time) {
+  const id = ++selection;
+  film.scrollIntoView({block:'nearest'});
+  try {
+    if (copy) await copy;
+    else if (!film.readyState) await metadata();
+    if (id !== selection) return;
+    film.currentTime = time;
+    if (!copy && /^https?:/.test(film.currentSrc) && Math.abs(film.currentTime - time) > .25) {
+      film.pause();
+      copy = loadCopy(film.currentSrc).catch(error => {copy = undefined; throw error});
+      await copy;
+      if (id !== selection) return;
+      film.currentTime = time;
+    }
+    highlight();
+    await film.play();
+  } catch {
+    if (id === selection) film.focus();
+  }
+}
+for (const button of chapters) {
+  button.addEventListener('click', () => jump(Number(button.dataset.time)));
 }
 film.addEventListener('timeupdate', highlight);
 film.addEventListener('seeked', highlight);

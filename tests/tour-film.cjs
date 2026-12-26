@@ -22,38 +22,78 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
     });
     assert.ok(!meta.error,meta.error);
     assert.ok(meta.paused&&meta.controls&&meta.inline&&!meta.autoplay);
-    assert.ok(Math.abs(meta.seconds-24)<.08);
-    assert.equal(await page.locator('time[datetime="PT24S"]').innerText(),'00:24');
+    assert.ok(Math.abs(meta.seconds-48)<.08);
+    assert.equal(await page.locator('time[datetime="PT48S"]').innerText(),'00:48');
     for(const [w,h] of [meta.dimensions,meta.posterSize])
       assert.ok(w>=768&&Math.abs(w/h-16/9)<.01,`Unexpected dimensions ${w}×${h}`);
-    assert.equal(meta.src,new URL('media/clifford-ride.mp4?v=pov',root).href);
-    assert.equal(meta.poster,new URL('media/ride-pov.jpg',root).href);
+    assert.equal(meta.src,new URL('media/clifford-ride.mp4?v=slow',root).href);
+    assert.equal(meta.poster,new URL('media/ride-pov.jpg?v=slow',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),meta.src);
+    assert.equal(await page.locator('video a').evaluate(a=>a.href),meta.src);
+    const speed=page.getByRole('group',{name:'Playback speed'});
+    const rates=speed.getByRole('button');
+    const player=page.locator('video');
+    assert.deepEqual(await rates.allTextContents(),['1×','0.75×','0.5×']);
+    async function checkRate(rate){
+      await page.waitForFunction(value=>{
+        const buttons=Array.from(document.querySelectorAll('button[data-rate]'));
+        return buttons.every(b=>b.getAttribute('aria-pressed')===String(Number(b.dataset.rate)===value));
+      },rate);
+      assert.equal(await player.evaluate(v=>v.playbackRate),rate);
+    }
+    await checkRate(1);
+    await rates.nth(2).press('Space');
+    await checkRate(.5);
+    await rates.nth(0).press('Enter');
+    await checkRate(1);
+    // Native controls also offer rates outside the three quick choices.
+    await player.evaluate(v=>{v.playbackRate=1.25});
+    await checkRate(1.25);
+    assert.equal(await speed.locator('small').innerText(),'1.25×');
+    await player.evaluate(v=>{v.playbackRate=.5});
+    await checkRate(.5);
+    assert(await speed.locator('small').isHidden());
+    await rates.nth(1).click();
+    await checkRate(.75);
+    assert(await player.evaluate(v=>v.paused),'speed changes must not start playback');
+    // Playback from zero could reach an early chapter before the timeout.
+    // Require a completed seek near the target before checking playback.
+    await page.locator('video').evaluate(v=>{
+      v.addEventListener('seeked',()=>{v.lastSeek=v.currentTime});
+    });
     const links=await page.locator('nav a').evaluateAll(nodes=>nodes.map(a=>a.href));
     assert.deepEqual(links,['#ride18','#garden','dqu.html',''].map(path=>new URL(path,root).href));
     assert.equal(await page.locator('a[href="./layout.html"]').evaluate(a=>a.href),
       new URL('layout.html',root).href);
     const stops=page.locator('button[data-time]');
-    const times=[0,4,6.667,9.333,12,18.667,21.333];
+    const times=[0,8,13.333,18.667,24,37.333,42.667];
     const places=['祈福大道正门','祈福医院','缤纷世界天桥','学院路','绿怡花园18街2号','祈福湖','缤纷世界夜景'];
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),times);
+    assert.deepEqual(await stops.locator('span').allTextContents(),
+      ['0:00','0:08','0:13.33','0:18.67','0:24','0:37.33','0:42.67']);
     for(let i=0;i<times.length;i++)assert.ok((await stops.nth(i).textContent()).includes(places[i]));
     for(const [width,height,i] of [[1366,860,4],[1024,768,2],[820,960,3],[540,850,1],
       [390,844,6],[375,700,5],[320,650,0]]){
       await page.setViewportSize({width,height});
       const button=stops.nth(i),target=times[i];
+      await page.locator('video').evaluate(v=>{v.lastSeek=undefined});
       await button.click();
       await page.waitForFunction(t=>{
         const film=document.querySelector('video');
         const current=document.querySelector('button[aria-current="time"]');
-        return !film.paused&&!film.seeking&&film.currentTime>t+.1&&film.currentTime<t+2&&
+        return Math.abs(film.lastSeek-t)<.25&&!film.paused&&!film.seeking&&
+          film.currentTime>t+.1&&film.currentTime<t+2&&
           Number(current?.dataset.time)===t;
       },target);
       await page.locator('video').evaluate(v=>v.pause());
       assert.equal(await button.getAttribute('aria-current'),'time');
+      await checkRate(.75);
+      const videoBox=await player.boundingBox(),speedBox=await speed.boundingBox();
+      assert(speedBox.y>=videoBox.y+videoBox.height-1,'speed options below player');
+      assert(speedBox.x>=0&&speedBox.x+speedBox.width<=width+1,'speed options fit viewport');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
     assert.deepEqual(errors,[]);
-    console.log('Film playback, chapter seeks and relative links passed.',meta);
+    console.log('Film playback, speeds, chapter seeks and relative links passed.',meta);
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
