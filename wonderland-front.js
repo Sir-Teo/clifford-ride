@@ -1,5 +1,8 @@
 import {shoppingCentre,wallSeed} from './architecture.js';
 
+// The west wall, southwest bevel and south wall have individual elevations.
+export const streetElevation=edge=>edge>=2&&edge<=4;
+
 // See docs/wonderland-front.md. Both callers first match the mapped ring
 // with isWonderland(). Only the two central shop bays become an entrance.
 export const wonderlandOpening=(edge,bay,count)=>
@@ -11,6 +14,7 @@ const rainbow=['#e51e32','#fb6b24','#ffda22','#75bc38','#07a6d7','#7542aa'];
 export function wonderlandFront({p,top,lo,floors},{box,sign,buf,ground,patch}){
   const fh=(top-lo-shoppingCentre.parapet)/floors;
   for(let i=0;i<p.length;i++){
+    if(streetElevation(i))continue;
     const [x,z]=p[i],[u,v]=p[(i+1)%p.length],length=Math.hypot(u-x,v-z);
     const dx=(u-x)/length,dz=(v-z)/length,angle=Math.atan2(-dz,dx),normal=[-dz,0,dx];
     const point=(s,y,d)=>[x+s*dx-dz*d,y,z+s*dz+dx*d];

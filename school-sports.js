@@ -40,7 +40,7 @@ function pitch(g,w,d){
   function oval(i){
     g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
   }
-  oval(0);g.fillStyle='#ae5041';g.fill();
+  oval(0);g.fillStyle='#913f37';g.fill();
   g.lineWidth=.084;g.strokeStyle='#f1dace';
   for(let i=0;i<=8;i++){oval(i*lane);g.stroke()}
   for(let i=0;i<8;i++){
@@ -54,11 +54,29 @@ function pitch(g,w,d){
   }
   line(g,0,w/2,8*lane,w/2);
   g.save();oval(8*lane);g.clip();
-  g.fillStyle='#994637';g.fillRect(0,0,w,d);
+  g.fillStyle='#8a3c38';g.fillRect(0,0,w,d);
   g.translate(w/2,d/2);
-  for(let i=0;i<30;i++){
-    g.fillStyle=i%2?'#4f843c':'#699844';
-    g.fillRect(-36,-57.75+i*5.25,72,5.26);
+  // The green run-off at the camera end reaches the track. Keep the
+  // lighter strips inside the two goals, as in the school photograph.
+  g.fillStyle='#235b32';g.fillRect(-36,-58,72,d/2+58);
+  for(let i=0;i<20;i++){
+    g.fillStyle=i%2?'#316736':'#567c38';
+    g.fillRect(-36,-52.5+i*5.25,72,5.26);
+  }
+  // Fine fibres, slight roll seams and wear concentrated in the goal
+  // mouths. Bake the pattern once so it cannot crawl across the turf.
+  let seed=578;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(const [ink,n] of [['#16281226',18500],['#c2d57824',19000]]){
+    g.fillStyle=ink;
+    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-58+rand()*145,.07+rand()*.18,.058+rand()*.052);
+  }
+  g.fillStyle='#14311714';
+  for(let x=-32;x<=32;x+=4)g.fillRect(x,-58,.115,144);
+  g.fillStyle='#b4964a22';
+  for(const z of [-50,50])for(let i=0;i<680;i++){
+    const x=(rand()+rand()-1)*6,y=(rand()+rand()-1)*3.1;
+    g.fillRect(x,z+y,.12+rand()*.21,.08+rand()*.06);
   }
   g.lineWidth=.135;g.strokeStyle=white;
   g.strokeRect(-32,-52.5,64,105);line(g,-32,0,32,0);arc(g,0,0,9.15);
@@ -110,16 +128,19 @@ function courtPaint(g,{kind,x,z,w,d,half}){
 function materials({mats,night,cv,tx}){
   if(mats.schoolCord)return;
   const [c,g]=cv(128,128);
-  g.fillStyle='white';
+  g.fillStyle='black';g.fillRect(0,0,128,128);g.fillStyle='white';
   for(let i=0;i<128;i+=16){g.fillRect(i,0,2,128);g.fillRect(0,i,128,2)}
   const map=tx(c);
   map.wrapS=map.wrapT=RepeatWrapping;
-  mats.schoolCord=new MeshStandardMaterial({map,vertexColors:true,roughness:.9,alphaTest:.39,side:DoubleSide});
+  // Preserve the area covered by the twine in the mipmaps. A binary
+  // alpha cutoff made the entire net disappear behind the goal line.
+  mats.schoolCord=new MeshStandardMaterial({alphaMap:map,vertexColors:true,roughness:.9,
+    transparent:true,opacity:.55,depthWrite:false,side:DoubleSide});
   const lamp=mats.schoolFlood=new MeshStandardMaterial({color:0xe2e3d8,roughness:.4,emissive:0xfff7e8,emissiveIntensity:.04});
   night.push([lamp,1.45]);
 }
 
-// One cut-out mesh tile for goals, court nets and basket nets. Back and sides
+// One mesh tile for goals, court nets and basket nets. Back and sides
 // meet at shared points even where the crossbar projects past its rear brace.
 function net({buf,lin},a,b,c,d,color=white,pitch=.108){
   const A=new Vector3(...a),U=new Vector3(...b).sub(A),V=new Vector3(...d).sub(A);
@@ -255,7 +276,10 @@ export function makeSchoolSports(env,data){
   function surface(x,z,X,Z,raised,draw){
     const surface=env.patch(x,z,X,Z,12,(g,w,d)=>{
       draw(g,w,d);
-      g.save();g.globalCompositeOperation='source-atop';env.speck(g,w,d,Math.round(w*d*.95),.066);g.restore();
+      if(draw!==pitch){
+        g.save();g.globalCompositeOperation='source-atop';
+        env.speck(g,w,d,Math.round(w*d*.95),.015);g.restore();
+      }
     },.085,.91,!raised);
     if(raised){
       const geo=surface.geometry,pos=geo.attributes.position;

@@ -61,7 +61,10 @@ import {mingduProfile,mingduEnd} from './mingdu-fronts.js';
 import {breezeProfile,breezeEnd} from './breeze-fronts.js';
 import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel} from './lake-towers.js';
-import {wonderlandOpening} from './wonderland-front.js';
+import {fuhuaKerb} from './fuhua-paving.js';
+import {wonderlandWestCuts} from './wonderland-west.js';
+import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
+import {wonderlandOpening,streetElevation} from './wonderland-front.js';
 import {isSuites} from './wonderland-plaza.js';
 import {yuxianModel} from './yuxian-site.js';
 import {breezeModel} from './breeze-site.js';
@@ -634,13 +637,13 @@ function kerbs(bays){
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
-        const nx=tz*s,nz=-tx*s,K=shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
           Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
 export function makeRoads(bays=D.bays||[]){
-  kerbs(bays.concat(gardenCuts,D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]));
   const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
   // shoulders and stone banks of the causeways
@@ -804,6 +807,18 @@ export function makeBuildings(){
       // shops stand at pavement level, whatever the slope
       // a long front on a hill steps down it in sections; tall bases without shops get windows
       const N=Math.ceil(L/10.5),at=t=>[a[0]+dx*t,a[1]+dz*t],sb=nb/N;
+      if(deck!==null&&schoolFace(bi,i,a,b)){
+        if(!entry)W(B,hi,hi+fh,u0/4,(u0+nb)/4,v0/4,(v0+1)/4,tint);
+        wonderlandSkyline({buf,lin,rng},bi,i,a,b,hi,fh,F,par);
+        continue;
+      }
+      if(mall&&streetElevation(i)){
+        // Back the recessed openings with shade. Advance the old atlas
+        // cursor so the other elevations retain their original shop order.
+        W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#332e2b'));
+        shopAt=(shopAt+N*Math.max(1,Math.round(sb)))%16;
+        continue;
+      }
       if(retail||(!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
         if(mall&&wonderlandOpening(i,e,N)){
           q(Q,hi,y0,0,l/3,0,fh/3,stone);
@@ -1004,7 +1019,7 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='clubMesh'||b.m==='clubSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
+export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){

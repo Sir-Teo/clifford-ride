@@ -28,6 +28,7 @@ body.kornville figure{max-width:max(455px,calc((100svh - 145px)*.81818))}
 body:is(.haiqing,.equ) figure{max-width:max(540px,calc((100svh - 145px)*1.4))}
 body.busyard figure{max-width:max(540px,calc((100svh - 145px)*9/5))}
 body.yihu figure{max-width:max(540px,calc((100svh - 145px)*12/6))}
+body.wonderland figure{max-width:max(520px,calc((100svh - 145px)*1.25))}
 body.terminal figure,body.huoli figure,body.hospital figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.mingdu figure,body.yuxian figure,body.estates figure,body.yuxiu figure{max-width:max(520px,calc((100svh - 145px)*1.2))}
 body.academy figure{max-width:max(340px,calc((100svh - 145px)*4/11))}
@@ -45,6 +46,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .busyard .map{aspect-ratio:9/5}
 .yihu .map{aspect-ratio:12/6}
 .club .map,.mingwang .map,.office .map,.tianhu .map{aspect-ratio:1}
+.wonderland .map{aspect-ratio:5/4}
 .terminal .map,.huoli .map,.hospital .map{aspect-ratio:6/5}
 .mingdu .map,.yuxian .map,.estates .map,.yuxiu .map{aspect-ratio:6/5}
 .academy .map{aspect-ratio:4/11}
@@ -65,6 +67,13 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 #drag{position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y;margin:0;opacity:0;width:100%;height:100%}
 .pin,b{display:grid;place-content:center;font:600 13px system-ui;width:25px;height:25px;border-radius:50%;background:var(--rust);color:white}
 .pin{position:absolute;translate:-50% -50%;box-shadow:0 0 0 2px white}
+.pin.shops::after{content:"";position:absolute;background:var(--rust);box-shadow:0 0 0 1px white}
+.shops.portal{translate:-50% calc(-100% - 8px)}
+.shops.portal::after{width:2px;height:8px;top:100%;left:calc(50% - 1px)}
+.shops.landing{translate:-50% 8px}
+.shops.landing::after{width:2px;height:8px;bottom:100%;left:calc(50% - 1px)}
+.shops.west{translate:8px -50%}
+.shops.west::after{width:8px;height:2px;right:100%;top:calc(50% - 1px)}
 .frame{display:none;position:absolute;left:43.75%;top:16.6667%;width:18.75%;height:33.3333%;border:2px solid var(--rust);box-shadow:0 0 0 2px white}
 .wide .frame{display:block}
 .wide .pin,.hupan .district,.hupan .pin:not(.south),body:not(.hupan) .south,
@@ -75,6 +84,7 @@ body.yueming figure{max-width:max(540px,calc((100svh - 145px)*9/7))}
 .estates .district,.estates .pin:not(.campus),body:not(.estates) .campus,
 .yuxiu .district,.yuxiu .pin:not(.primary),body:not(.yuxiu) .primary,
 .mingdu .district,.mingdu .pin:not(.landmark),body:not(.mingdu) .landmark,
+.wonderland .district,.wonderland .pin:not(.shops),body:not(.wonderland) .shops,
 .terminal .district,.terminal .pin:not(.concourse),body:not(.terminal) .concourse,
 .club .district,.club .pin:not(.resort),body:not(.club) .resort,
 .mingwang .district,.mingwang .pin:not(.podium),body:not(.mingwang) .podium,
@@ -96,7 +106,7 @@ figcaption{display:flex;align-items:center;justify-content:space-between;font-si
 .scale{width:11.84%;text-align:center;border:solid currentColor;border-width:0 1px 2px;font:11px/1.2 system-ui;white-space:nowrap}
 .yihu .scale{width:11.84%}
 .aqu .scale{width:8.88%}
-.bqu .scale,.breeze .scale{width:14.21%}
+.wonderland .scale,.bqu .scale,.breeze .scale{width:14.21%}
 .busyard .scale{width:15.79%}
 .office .scale{width:28.42%}
 .terminal .scale{width:23.68%}
@@ -116,7 +126,7 @@ a{color:inherit}
 @media(min-width:830px){
  main{grid-template-columns:minmax(320px,355px) 1fr;grid-template-rows:auto auto;column-gap:clamp(32px,6vw,95px);max-width:1000px}
  .cqu main{max-width:835px}
- .wide main,.terminal main,.busyard main,.mingdu main,.hospital main,.estates main,.yuxiu main,.huoli main,.yuxian main,.yihu main,.haiqing main,.equ main,.yueming main{max-width:1220px}
+ .wide main,.wonderland main,.terminal main,.busyard main,.mingdu main,.hospital main,.estates main,.yuxiu main,.huoli main,.yuxian main,.yihu main,.haiqing main,.equ main,.yueming main{max-width:1220px}
  header{align-self:end;gap:19px}
  figure{grid-area:1/2/3/3}
  .notes{align-self:start}
@@ -134,8 +144,12 @@ a{color:inherit}
  :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.terminal,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) .badge{top:5px;padding:3px 7px;font-size:11px}
  :is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.terminal,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #left{left:5px}:is(.haiqing,.yueming,.equ,.yihu,.tianhu,.office,.club,.terminal,.mingwang,.busyard,.breeze,.yuxian,.huoli,.mingdu,.estates,.hospital,.yuxiu) #right{right:5px}
 }
+@media(max-width:500px),(min-width:830px) and (max-width:970px){
+ .wonderland .badge{top:5px;padding:3px 7px;font-size:11px}
+ .wonderland #left{left:5px}.wonderland #right{right:5px}
+}
 @media(max-width:374px){
- .club .badge{font-size:10px;padding:3px 4px}
+ .wonderland .badge,.club .badge{font-size:10px;padding:3px 4px}
 }
 </style>
 <main>
@@ -169,6 +183,7 @@ a{color:inherit}
 <button id="mingwang" aria-pressed="false" aria-label="Mingwang Tianxia · 祈福名望天下">Mingwang<span lang="zh-Hans">名望天下</span></button>
 <button id="club" aria-pressed="false" aria-label="Clifford Resort Center · 祈福度假俱乐部">Resort<span lang="zh-Hans">度假俱乐部</span></button>
 <button id="terminal" aria-pressed="false" aria-label="Clifford Traffic Center · 祈福交通中心">Terminal<span lang="zh-Hans">交通中心</span></button>
+<button id="wonderland" aria-pressed="false" aria-label="Clifford Wonderland · 祈福缤纷世界">Mall<span lang="zh-Hans">缤纷世界</span></button>
 <button id="wide" aria-pressed="false">Estate<span lang="zh-Hans">全区</span></button>
 </div>
 </header>
@@ -228,6 +243,9 @@ a{color:inherit}
 <span class="pin primary" style="left:31.33%;top:34.39%">1</span>
 <span class="pin primary" style="left:53.83%;top:39.24%">2</span>
 <span class="pin primary" style="left:63.78%;top:48.10%">3</span>
+<span class="pin shops portal" style="left:50.42%;top:58.58%">1</span>
+<span class="pin shops landing" style="left:61.93%;top:73.54%">2</span>
+<span class="pin shops west" style="left:35.53%;top:14.13%">3</span>
 <span class="pin concourse" style="left:59.4%;top:55.55%">1</span>
 <span class="pin concourse" style="left:17.6%;top:34.83%">2</span>
 <span class="pin concourse" style="left:41.5%;top:16.3%">3</span>
@@ -372,6 +390,11 @@ a{color:inherit}
 <article><b>3</b><div><span lang="zh-Hans">教学楼 · 内院</span><p>The courtyard opens onto a path. Follow it under the five-storey block towards the detached hall.</p></div></article>
 <p style="margin-bottom:14px"><a href="./#yuxiu">Ride to Yuxiu Primary School</a></p>
 </div>
+<div class="shops">
+<article><b>1</b><div><span lang="zh-Hans">祈福缤纷世界 · 鸿福路</span><p><a href="./#wonderland">Ride west along the green line</a>. The <a href="./#shopfront">glass entrance</a> stands between two groups of striped awnings.</p></div></article>
+<article><b>2</b><div><span lang="zh-Hans">过街天桥 · 学校一侧</span><p>The <a href="./#southbridge">school stairs</a> now turn east towards the lift. <a href="./#schoolpitch">Look across the pitch</a> towards the white truss. See the <a href="./#eastbridge">resort bridge at night</a>.</p></div></article>
+<article><b>3</b><div><span lang="zh-Hans">学院路 · 西侧车道</span><p>The <a href="./#westdrive">short drive</a> runs between towers 10 and 19. The shutter and nearby shop entrances are estimates.</p></div></article>
+</div>
 <div class="concourse">
 <article><b>1</b><div><span lang="zh-Hans">祈福交通中心 · 名望天下</span><p><a href="./#terminal">Ride to the station</a> and <a href="./#boarding">see the glass canopy</a>. The <a href="./#trafficbridge">south walkway</a> now reaches the shops at Mingwang.</p></div></article>
 <article><b>2</b><div><span lang="zh-Hans">祈福酒店 · 西侧连廊</span><p>Look for WELCOME on the <a href="./#hotelwalk">enclosed hotel bridge</a>. The red and blue buses show estimated boarding positions beneath the roof.</p></div></article>
@@ -434,6 +457,7 @@ const maps={
   watermark:['./media/haiqing-before.png','./media/haiqing-after.png'],
   crescent:['./media/yueming-before.png','./media/yueming-after.png'],
   yihu:['./media/yihu-before.png','./media/yihu-after.png'],
+  wonderland:['./media/wonderland-before.png','./media/wonderland-after.png'],
   terminal:['./media/terminal-before.png','./media/terminal-after.png'],
   club:['./media/club-before.png','./media/club-after.png'],
   mingwang:['./media/mingwang-before.png','./media/mingwang-after.png'],
@@ -469,6 +493,7 @@ function split(value){
       (Number(b.dataset.split)===34&&n>0&&n<100));
 }
 const comparison=()=>document.body.classList.contains('hupan')?49:
+  document.body.classList.contains('wonderland')?27:
   document.body.classList.contains('busyard')?26:
   document.body.classList.contains('office')?26:
   document.body.classList.contains('estates')?18:
@@ -482,7 +507,7 @@ const comparison=()=>document.body.classList.contains('hupan')?49:
   document.body.classList.contains('kornville')?41:34;
 for(const b of presets)b.onclick=()=>split(Number(b.dataset.split)===34?comparison():b.dataset.split);
 drag.oninput=()=>split(drag.value);
-const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',office:'#office',busyard:'#busyard',club:'#club',terminal:'#terminal',mingwang:'#mingwang',academy:'#academy',estates:'#estates'};
+const hashes={detail:'',wide:'#estate',south:'#hupan',villa:'#kornville',watermark:'#haiqing',crescent:'#yueming',spring:'#shanquan',lake:'#hujing',fuhua:'#cqu',fulin:'#bqu',fuxiang:'#aqu',cuihu:'#equ',yihu:'#yihu',tianhu:'#tianhu',breeze:'#breeze',yuxian:'#yuxian',huoli:'#huoli',mingdu:'#mingdu',yuxiu:'#yuxiu',hospital:'#hospital',office:'#office',busyard:'#busyard',club:'#club',terminal:'#terminal',wonderland:'#wonderland',mingwang:'#mingwang',academy:'#academy',estates:'#estates'};
 const views=Object.keys(maps);
 function mode(view){
   const wasDefault=Number(drag.value)===comparison();
@@ -494,6 +519,7 @@ function mode(view){
   document.body.classList.toggle('yueming',view==='crescent');
   document.body.classList.toggle('yihu',view==='yihu');
   document.body.classList.toggle('mingdu',view==='mingdu');
+  document.body.classList.toggle('wonderland',view==='wonderland');
   document.body.classList.toggle('terminal',view==='terminal');
   document.body.classList.toggle('club',view==='club');
   document.body.classList.toggle('mingwang',view==='mingwang');
@@ -531,7 +557,7 @@ fromHash();
 </script>
 <style>
 .corner{margin:auto;width:min(92%,1000px);display:grid;grid-template-columns:minmax(320px,355px) 1fr;column-gap:clamp(32px,6vw,95px);align-items:center;padding:44px 0 65px;border-top:1px solid var(--line)}
-.wide .corner,.terminal .corner,.mingdu .corner,.hospital .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
+.wide .corner,.wonderland .corner,.terminal .corner,.mingdu .corner,.hospital .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{max-width:1220px;width:min(92%,1220px)}
 .corner h2{font:normal clamp(32px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.04em;margin:9px 0 15px}
 .corner h2 span{display:block;font:500 18px/1.4 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.07em;margin-top:4px}
 .corner p{font-size:14px;color:#50665f;max-width:46ch}
@@ -545,7 +571,7 @@ fromHash();
 #cornerReadout{display:block;color:var(--rust);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:25px}
 .corner .cornerNote{font-size:12px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
 @media(max-width:829px){
- .corner,.wide .corner,.terminal .corner,.mingdu .corner,.hospital .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
+ .corner,.wide .corner,.wonderland .corner,.terminal .corner,.mingdu .corner,.hospital .corner,.estates .corner,.yuxiu .corner,.huoli .corner,.yuxian .corner,.yihu .corner,.haiqing .corner,.equ .corner,.yueming .corner{width:min(91%,550px);grid-template-columns:1fr;padding:25px 0 35px;gap:13px}
  .corner h2{margin-bottom:6px}
  .corner .cornerNote{margin:0;padding:0;border:0}
  .corner button{padding:8px 12px}

@@ -31,18 +31,30 @@ export function bridgePlans(tops,ground){
     const roof=Math.min(y+3.8,mall.top-.42);
     if(roof-y<3.1)continue;
     const piers=(east?[578,589,609,630]:[-619,-585.6]).map(v=>v-start);
-    const stair=east?length-4.4:length-1.6;
-    const run=13,top=y+.35,foot=ground(...point(stair,2+run))+.04;
-    const risers=Math.ceil((top-foot)/.165);
+    const stair=east?length-4.4:length+schoolEnd.first;
+    const top=y+.35;
+    const foot=ground(...(east?point(stair,15):point(length+schoolEnd.second,-schoolEnd.west)))+.04;
+    const risers=east?Math.ceil((top-foot)/.165):2*Math.ceil((top-foot)/.33);
+    const flights=east?3:2;
+    const run=east?13:2*(schoolEnd.turn-schoolEnd.west)+schoolEnd.landing-schoolEnd.turn;
+    const tread=(run-(east?3:schoolEnd.landing-schoolEnd.turn))/risers;
     const panels=east?10:6;
-    plans.push({east,point,length,y,roof,piers,stair,run,top,foot,risers,panels});
+    plans.push({east,point,length,y,roof,piers,stair,run,top,foot,flights,risers,tread,panels});
   }
   return plans;
 }
 
+// At 鸿福路 the roof turns east towards the glass tower. Local d runs
+// west, so the east return has negative offsets. Separate this distance
+// from the walking length of the folded stairs.
+const schoolEnd={
+  west:2.17, turn:7.22, landing:8.9, east:11.73,
+  front:-3.34, back:2.28, first:-.76, second:1.24, width:1.83,
+};
+
 const white='#f3efe5',stone='#c5b69d',steel='#869494',dark='#32454a';
 
-export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,RB}){
+export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob}){
   for(const bridge of bridgePlans(tops,ground)){
     const {east,point,length:L,y,roof,piers,stair,top,panels}=bridge;
     const angle=east?0:-Math.PI/2;
@@ -54,11 +66,12 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,RB}){
       const [x,z]=point(s,d);
       box(m,x,h,z,w,H,D,c,angle);
     };
-    // The deck meets the facade at both edges despite the slight skew of
-    // the mapped walls. The enclosing portal sits outside the retail skin.
-    block(L/2,y-.35,0,L+.2,.7,4.22,stone,'plain');
-    block(L/2,top,0,L,.04,3.72,'#b9b2a3','plain');
-    block(L/2,roof,0,L,.13,4.34,'#768987');
+    // White Warren truss with the exposed walkway between the side frames.
+    // The relief on the slab edge is raised, keeping the underside clear.
+    const rim=east?2.02:2.24;
+    block(L/2,y-.35,0,L+.2,.7,2*rim+.18,stone,'plain');
+    block(L/2,top,0,L,.04,2*rim-.16,'#b9b2a3','plain');
+    block(L/2,roof,0,L,.13,2*rim+.3,'#a59b8b');
     for(const s of east?[0,L]:[0]){
       const inward=s===0?1:-1;
       const h=roof-top;
@@ -75,55 +88,341 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,RB}){
       const [x,z]=point(s,0),base=ground(x,z)-.3;
       block(s,base,0,1.08,y-.42-base,1.32,stone,'plain');
       block(s,y-.99,0,1.34,.64,3.94,white,'plain');
-      solid(x,z,1.08,1.32,angle);
+      block(s,base,0,1.17,.88,1.41,'#918678','plain');
+      block(s,y-1.21,0,1.16,.22,1.4,'#d9ccb3');
+      for(const side of [-1,1]){
+        block(s,y-.39,side*1.53,1.23,.051,.69,dark);
+        block(s,base+.88,side*.661,.72,y-2.09-base,.031,'#b5a58e','plain');
+      }
+      solid(x,z,1.17,1.41,angle);
     }
-    // Paired white diagonals, continuous chords and a sheltered walkway.
+
+    const n=Math.round(L/1.53);
     for(const side of [-1,1]){
-      const rail=side*1.81,rim=side*2.02;
-      block(L/2,y-.26,rim,L,.47,.22,white);
-      block(L/2,roof-.27,rim,L,.38,.25,white);
-      block(L/2,roof-.08,rim*1.07,L,.055,.055,'#c45e50');
-      const runs=side<0?[[0,L]]:[[0,stair-1.4],[stair+1.4,L]];
+      const rail=side*(rim-.26),edge=side*rim;
+      block(L/2,y-.34,edge,L,.78,.28,east?'#a88b74':'#aa9f8b');
+      for(let i=0;i<n;i++)
+        block(L*(i+.5)/n,y-.315,side*(rim+.14),L/n-.03,.71,.082,east?'#dbc09f':'#d2c1a8','plain');
+      block(L/2,y-.33,side*(rim+.18),L,.085,.048,'#ad977a');
+      block(L/2,y+.39,edge,L,.08,.46,east?'#c6af94':'#d8c8ad');
+      block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#e7d8bc');
+      block(L/2,roof+.06,edge,L,.115,.54,white);
+      block(L/2,roof-.38,edge,L,.05,.49,east?'#a33c4a':'#ac9b83');
+
+      // A side opening interrupts the truss and handrails at the stair.
+      const runs=east?(side<0?[[0,L]]:[[0,stair-1.4],[stair+1.4,L]]):
+        (side<0?[[0,L+schoolEnd.front]]:[[0,L]]);
       for(const [a,b] of runs){
-        const n=Math.ceil((b-a)/2);
-        for(let i=0;i<=n;i++)block(a+(b-a)*i/n,top,rail,.054,1.21,.07,steel);
+        const posts=Math.ceil((b-a)/2);
+        for(let i=0;i<=posts;i++)block(a+(b-a)*i/posts,top,rail,.054,1.21,.07,steel);
         for(const h of [.36,.77,1.18])block((a+b)/2,top+h,rail,b-a,.066,.07,steel);
         if(b-a<1)continue;
         const count=Math.max(1,Math.round((b-a)/(L/panels)));
         for(let i=0;i<2*count;i++){
           const x=a+(b-a)*i/(2*count),u=a+(b-a)*(i+1)/(2*count);
-          for(const off of [-.14,.14])
-            beam('metal',pt(x,i%2?roof-.19:y+.05,rim+off),pt(u,i%2?y+.05:roof-.19,rim+off),.16,.29,white);
+          // Two parallel shoes per diagonal on the east span. The school
+          // view shows deep white box members below a pale raised spine.
+          for(const off of east?[-.094,.094]:[0])
+            beam('metal',pt(x,i%2?roof-.24:y+.36,edge+off),
+              pt(u,i%2?y+.36:roof-.24,edge+off),east?.15:.34,east?.31:.39,white);
         }
       }
     }
-    for(let j=0;j<=panels;j++)block(L*j/panels,roof-.19,0,.18,.19,4.1,white);
-    if(east){
-      // Letter colours repeat along the two faces. Avoid an opaque billboard.
-      const middle=L*.5;
-      for(let k=-3;k<=3;k++)block(middle+k*4.4,roof,0,.09,1.72,.13,dark);
-      for(const h of [.36,1.37])block(middle,roof+h,0,29,.07,.13,dark);
-      for(const side of [-1,1]){
-        const [x,z]=point(middle,.12*side);
-        sign('CLIFFORD WONDERLAND',x,roof+1.24,z,side>0?0:Math.PI,30,2.6,
-          {fg:RB,fill:.98,glow:1.52,day:.55,weight:900});
-      }
-    }else{
-      // Close the far end, leaving the side exit to the stairs.
-      for(const h of [.36,.77,1.18])block(L,top+h,0,.07,.066,3.7,steel);
-      for(const d of [-1.81,0,1.81])block(L,top,d,.09,roof-top,.09,steel);
+    for(let j=0;j<=panels;j++){
+      block(L*j/panels,roof-.19,0,.18,.19,2*rim,white);
+      // Panel seams and recessed strips seen while passing under it.
+      if(j&&j<panels)block(L*j/panels,y-.368,0,.063,.025,2*rim,'#8d7e6a');
+      if(j<panels)block(L*(j+.5)/panels,roof-.05,0,.17,.058,1.37,'#ffeebc');
     }
-    stairs(bridge,block,pt,beam,solid,ground,angle);
+    for(const d of [-1.47,1.47])block(L/2,y-.369,d,L,.03,.053,'#8d7e6a');
+    if(east){
+      eastLights(bridge,block,sign);
+      stairs(bridge,block,pt,beam,solid,ground,angle);
+    }else{
+      block(L/2,roof+.13,0,L,.205,1.53,'#c5af91');
+      block(L/2,roof+.335,0,L,.125,1.79,'#f4e1bd');
+      for(const d of [-1.65,-.96,.96,1.65])
+        block(L/2,roof+.13,d,L,.044,.067,'#d6c6af');
+      schoolLanding(bridge,block,pt,beam,solid,ground,angle);
+      prawnRelief(box,blob,beam,V);
+    }
   }
 }
 
-function stairs({point,stair:s,top,foot,risers,run},block,pt,beam,solid,ground,angle){
-  const rise=(top-foot)/risers,tread=(run-3)/risers;
+// Three-dimensional rooftop relief behind the crossing in the school's
+// photograph. Ochre and coral shells, cream segment edges and swept tails.
+// The lettering below them is illegible in that image, so is left out.
+function prawnRelief(box,blob,beam,V){
+  const x=369,y=40.69,z=-621.26;
+  const broth='#6f3028',ivory='#ffe4c4';
+  box('plain',x,y-2.66,z-.21,6.71,4.15,.42,broth);
+  for(const side of [-1,1]){
+    box('metal',x+side*3.26,y-2.64,z,.135,4.13,.14,'#be8d56');
+    for(const h of [-2.38,1])box('metal',x+side*2.8,y+h,z-1,.17,.19,1.46,dark);
+  }
+  for(let i=0;i<13;i++){
+    const a=i*2.17,px=x+(i-6)*.46;
+    blob(px,y-1.29+.11*Math.cos(5*a),z+.27,[.74,.245,.29],
+      ['#416b4e','#91b968','#43846c'][i%3],0,.95*Math.sin(a));
+  }
+  for(const [cx,cy,size,turn,hand] of [[-2,-.15,.84,-.41,1],[.02,.42,1.04,.32,1],[2.06,.21,.93,-.29,-1]]){
+    const q=Math.cos(turn),s=Math.sin(turn);
+    const pos=(u,h,d)=>[x+cx+size*(u*hand*q-h*s),y+cy+size*(u*hand*s+h*q),z+d];
+    const shape=(u,h,d,w,H,D,c,r=0)=>blob(...pos(u,h,d),[w*size,H*size,D],c,0,turn+r*hand);
+    shape(-.43,.81,.53,.88,.515,.51,'#ee8652',-.32);
+    shape(-.93,1.07,.6,.49,.16,.23,'#f1a051',-.44);
+    shape(-.68,.96,1,.093,.098,.061,'#37262a');
+    shape(.32,-.75,.5,.46,.21,.2,'#c75833',.3);
+    for(let j=0;j<5;j++){
+      const a=1.1-j*.49,r=.425-j*.041;
+      shape(.77*Math.cos(a),.77*Math.sin(a),.43,r,.405,r+.08,
+        j%2?'#ea7e4a':'#ce502e',a);
+      shape(.83*Math.cos(a),.83*Math.sin(a),.47+r,.85*r,.052,.094,ivory,a-.37);
+    }
+    for(const sign of [-1,1]){
+      shape(.11+sign*.13,-.93,.57,.44,.16,.17,'#d14e2e',sign*.42);
+      const u=-.94+sign*.12;
+      const antenna=[[u,.79,.79],[u-.21,.6,.91],[u-.31,.31,.95],[u-.26,.09,.92]];
+      for(let i=1;i<antenna.length;i++)
+        beam('metal',V(...pos(...antenna[i-1])),V(...pos(...antenna[i])),.037,.039,ivory);
+    }
+  }
+}
+
+// Build the strings of light in a single cutout. Where there are no tubes,
+// the view through the truss stays completely open. The north face is the
+// one shown in the November 2024 view down 福华路.
+function toucans(g,w,h){
+  g.save();
+  g.scale(w/1300,h/108);
+  g.lineJoin='round';g.lineCap='round';
+  const gold='#f99b29',lemon='#ffdd69',ice='#4abeff',blue='#568dff',coral='#fb6333';
+  const stroke=(c,pts,weight=1,fill=0)=>{
+    g.beginPath();
+    g.moveTo(...pts[0]);
+    for(const p of pts.slice(1)){
+      if(p.length===2)g.lineTo(...p);
+      else if(p.length===4)g.quadraticCurveTo(...p);
+      else g.bezierCurveTo(...p);
+    }
+    // Translucent coloured fabric behind the tubes, then halo and core.
+    if(fill){g.fillStyle=c;g.globalAlpha=fill;g.fill()}
+    for(const [d,a,k] of [[19,.044,c],[9,.17,c],[2.38,.83,c],[.8,.87,'#fff8da']]){
+      g.globalAlpha=a;g.lineWidth=d*weight;g.strokeStyle=k;g.stroke();
+    }
+    g.globalAlpha=1;
+  };
+  const leaf=(x,y,u,v,b,c)=>{
+    const dx=u-x,dy=v-y,s=Math.hypot(dx,dy);
+    const mid=f=>[(x+u)/2-f*b*dy/s,(y+v)/2+f*b*dx/s];
+    stroke(c,[[x,y],[...mid(1),u,v],[...mid(-.44),x,y]],.82,.17);
+    stroke(c,[[x,y],[...mid(.42),u,v]],.59);
+  };
+  const fan=(x,y,span,count,c,lean=0,spread=2.36)=>{
+    for(let j=0;j<count;j++){
+      const a=lean+spread*(j/(count-1)-.5);
+      const r=span*(.83+.17*Math.sin(j*1.63));
+      const tip=Math.min(100,Math.max(15,y-Math.cos(a)*r));
+      leaf(x,y,x+Math.sin(a)*r,tip,r*.17,c[j%c.length]);
+    }
+  };
+  const bird=(x,y,dir,s)=>{
+    g.save();g.translate(x,y);g.scale(dir*s,s);
+    stroke(blue,[[-15,7],[-41,28,-63,70,-77,76],[-23,57],[-8,65,9,56,9,35],[7,27,19,26,16,6]],1,.41);
+    stroke(ice,[[-15,23],[-28,24,-48,52,-49,69],[-16,57,-1,37,-15,23]],1,.32);
+    for(const x of [-32,-21,-10])stroke(ice,[[x,31+x*-.31],[x-5,48,x-7,57]],.67);
+    stroke(blue,[[-16,35],[-24,45,-39,54,-49,67]],.78);
+    stroke(lemon,[[15,8],[0,17,-11,51,6,46]],1.15);
+    stroke(gold,[[-17,10],[-3,-11,53,-6,61,26],[45,22,23,22,13,32],[-9,32,-21,25,-17,10]],1.27,.43);
+    stroke(coral,[[8,0],[0,12,3,23,17,31],[25,6,46,16,60,26],[43,0,14,0,8,0]],1.7,.76);
+    stroke(ice,[[41,7],[32,12,36,23,44,23]]);
+    stroke(lemon,[[-6,11],[-5,6,3,10,-2,15],[-6,16,-6,11]],.82);
+    for(const u of [-19,-7])stroke(lemon,[[u,57],[u+2,64],[u+7,64]]);
+    g.restore();
+  };
+
+  // The rose-coloured head beam and the illuminated strings are separate
+  // from the freestanding letters above.
+  g.fillStyle='#ec3968';g.globalAlpha=.8;g.fillRect(0,7,1300,9);g.globalAlpha=1;
+  stroke('#ff557c',[[0,12],[1300,12]],1.6);
+  stroke(blue,[[0,105],[1300,105]],1.8);
+  fan(16,103,97,7,[lemon,gold,ice],.68,1.47);
+  fan(89,14,83,7,[ice,lemon],Math.PI);
+  fan(178,103,52,6,[lemon,ice],.58,1.8);
+  bird(245,21,-1,1.03);
+  fan(342,105,103,9,[ice,blue,ice],-.13);
+  bird(468,19,1,1.09);
+  fan(584,102,106,9,[gold,lemon,coral],.25);
+  fan(636,105,99,5,[ice,gold,blue],1.03);
+  fan(795,11,112,8,[ice,blue],Math.PI+.24);
+  fan(851,11,81,7,[ice,lemon,gold],Math.PI-.22);
+  fan(994,106,104,9,[ice,blue,lemon],-.24);
+  bird(1104,23,1,.98);
+  fan(1237,102,99,8,[lemon,gold,ice],-.46,1.93);
+  fan(1268,15,69,4,[gold,lemon],Math.PI+.45,1.62);
+  for(const [x,y,r] of [[48,40,9],[106,58,12],[194,83,8],[411,82,10],[551,69,10],
+    [711,38,14],[898,87,8],[915,67,17],[1075,28,8],[1200,83,13]]){
+    const points=[];
+    for(let i=0;i<=8;i++){
+      const a=i*Math.PI/4,k=i%2?r*.39:r;
+      points.push([x+Math.cos(a)*k,y+Math.sin(a)*k]);
+    }
+    stroke(ice,points,.85,.22);
+  }
+  g.restore();
+}
+
+// Deep, wide sign faces with circular counters. Tracing the shapes keeps
+// the weight and widths consistent on systems with different CJK fonts.
+function rooftopLetters(g,w,h,text,colors){
+  const round=[[51,0],[121,0,121,100,51,100],[-18,100,-18,0,51,0]];
+  const hole=[[51,28],[81,28,81,72,51,72],[21,72,21,28,51,28]];
+  const glyphs={
+    C:[94,[[93,16],[52,-21,0,6,0,50],[0,94,52,121,93,84],[75,63],
+      [55,84,31,69,31,50],[31,31,55,16,75,37]]],
+    L:[69,[[0,0],[31,0],[31,73],[69,73],[69,100],[0,100]]],
+    I:[32,[[0,0],[32,0],[32,100],[0,100]]],
+    F:[74,[[0,0],[74,0],[74,26],[31,26],[31,42],[68,42],[68,66],[31,66],[31,100],[0,100]]],
+    O:[102,round,hole],
+    R:[92,[[0,0],[50,0],[91,0,102,48,71,66],[93,100],[59,100],[41,72],[31,72],[31,100],[0,100]],
+      [[31,25],[46,25],[62,25,62,47,46,47],[31,47]]],
+    D:[96,[[0,0],[43,0],[113,0,113,100,43,100],[0,100]],
+      [[31,27],[42,27],[73,27,73,73,42,73],[31,73]]],
+    W:[130,[[0,0],[32,0],[45,50],[57,0],[77,0],[89,50],[101,0],[131,0],[104,100],
+      [78,100],[66,55],[53,100],[27,100]]],
+    N:[97,[[0,0],[28,0],[67,50],[67,0],[97,0],[97,100],[69,100],[30,51],[30,100],[0,100]]],
+    E:[77,[[0,0],[77,0],[77,25],[31,25],[31,38],[73,38],[73,61],[31,61],[31,75],[77,75],[77,100],[0,100]]],
+    A:[106,[[0,100],[38,0],[68,0],[106,100],[74,100],[69,86],[36,86],[32,100]],
+      [[43,63],[53,37],[62,63]]],
+    ' ':[45],
+  };
+  const run=Array.from(text,c=>glyphs[c]);
+  const total=run.reduce((n,[size])=>n+size+6,-6);
+  g.clearRect(0,0,w,h);g.save();
+  g.translate(.024*w,.2*h);g.scale(.952*w/total,.65*h/100);
+  run.forEach(([size,...paths],i)=>{
+    g.beginPath();
+    for(const [start,...segments] of paths){
+      g.moveTo(...start);
+      for(const p of segments)p.length===2?g.lineTo(...p):g.bezierCurveTo(...p);
+      g.closePath();
+    }
+    g.fillStyle=colors[i];g.fill('evenodd');
+    g.translate(size+6,0);
+  });
+  g.restore();
+}
+
+function eastLights({point,length:L,roof,y},block,sign){
+  // Keep the foot of the letters visible from the boulevard on the
+  // northern approach by mounting them near the north eave.
+  const middle=L*.527,eave=-1.86;
+  for(let k=-3;k<=3;k++)block(middle+k*4,roof+.13,eave,.12,.24,.23,dark);
+  block(middle,roof+.31,eave,25.75,.082,.29,dark);
+  const yellow='#ffdb29';
+  const text='CLIFFORD WONDERLAND';
+  const fg=Array.from(text,(_,i)=>
+    ({5:'#ef4133',7:'#ff8b16',10:'#a3df2b',12:'#29bcee',18:'#00c961'})[i]||yellow);
+  for(const side of [-1,1]){
+    const [x,z]=point(middle,eave+.12*side);
+    sign(text,x,roof+1.25,z,side>0?0:Math.PI,27,2.54,
+      {fg,glow:1.55,day:.63,draw:(g,w,h)=>rooftopLetters(g,w,h,text,fg)});
+  }
+
+  const [x,z]=point(L/2,-2.34);
+  const lights=sign('',x,(roof+y)/2,z,Math.PI,L-.3,roof-y+.63,
+    {glow:2.05,day:0,draw:toucans});
+  // Match the shared street lighting time control, without a second clock
+  // or light source. During the day the open steelwork is unobscured.
+  if(lights?.material){
+    const m=lights.material;
+    m.alphaTest=.014;
+    m.depthWrite=false;
+    lights.onBeforeRender=()=>{m.opacity=Math.min(1,m.emissiveIntensity*.62)};
+  }
+}
+
+// The short return fits between the kerb and the north edge of the raised
+// playing deck. Two flights fold back under the roof. A narrow gallery on
+// the street side leads past the treads to the glass lift enclosure.
+function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam,solid,ground,angle){
+  const {west,turn,landing,east,front,back,first,second,width}=schoolEnd;
+  const axis=(front+back)/2,mid=(east+west)/2;
+  const place=(u,h,t,w,H,d,c,m)=>block(L+t,h,-u,d,H,w,c,m);
+  const rod=(u,h,t,v,H,T,w,c)=>beam('metal',pt(L+t,h,-u),pt(L+T,H,-v),w,w,c);
+  const [X,Z]=point(L+axis,-mid);
+  solid(X,Z,back-front,east-west,angle);
+  place(mid,roof-.013,axis,east-west+.37,.19,back-front+.38,'#efe1c7');
+  place(.06,roof-.022,back/2,4.72,.19,back,white);
+  place(-.5,roof,back+.59,3.42,.18,1.21,'#e0ceaf');
+  for(const u of [-2.02,.99]){
+    place(u,roof-.22,(back+1)/2,.19,.24,back+1.37,white);
+    rod(u,roof-1.03,0,u,roof-.21,1.33,.14,white);
+  }
+  place(mid,roof-.31,front-.057,east-west+.22,.38,.17,white);
+  place(mid,roof-.31,back+.057,east-west+.22,.38,.17,white);
+  place((west+landing)/2,top-.32,front+.74,landing-west,.32,1.48,stone,'plain');
+  for(const u of [west+.12,turn+.17,landing-.12]){
+    for(const t of [front+.1,back-.1]){
+      const base=ground(...point(L+t,-u))-.13;
+      place(u,base,t,.21,roof-base,.21,white);
+    }
+  }
+  for(const t of [front+.12,front+1.44]){
+    for(const h of [top+.51,top+1.09])place((west+landing)/2,h,t,landing-west,.058,.055,steel);
+    for(let i=1;i<5;i++)place(west+(landing-west)*i/5,top,t,.06,1.14,.06,steel);
+  }
+  const count=risers/2,rise=(top-foot)/risers;
+  const halfHeight=top-count*rise;
+  place((turn+landing)/2,halfHeight-.25,(first+second)/2,
+    landing-turn,.25,second-first+width,stone,'plain');
+  for(const t of [first-width/2,second+width/2]){
+    for(const dh of [.46,1.05])place((turn+landing)/2,halfHeight+dh,t,landing-turn,.065,.065,steel);
+    place(landing-.08,halfHeight,t,.065,1.085,.065,steel);
+  }
+  for(const [u,v,t,H] of [[west,turn,first,top],[turn,west,second,halfHeight]]){
+    for(let i=0;i<count;i++)
+      place(u+(v-u)*(i+.5)/count,H-rise*(i+1)-.18,t,tread+.002,.18,width,white,'plain');
+    for(const d of [t-width/2,t+width/2]){
+      for(const dh of [-.17,.46,1.05])
+        rod(u,H+dh,d,v,H+dh-rise*count,d,dh<0?.21:.065,dh<0?stone:steel);
+      for(let i=0;i<=count;i+=3)
+        place(u+(v-u)*i/count,H-i*rise-.13,d,.055,1.21,.055,steel);
+    }
+  }
+  for(const h of [.41,.83,1.19])place(0,top+h,0,4.25,.07,.07,steel);
+  for(const u of [-2.02,.99,2.12])place(u,top,0,.16,roof-top,.16,white);
+
+  const shaft=(landing+east)/2,base=ground(...point(L+axis,-shaft))-.22;
+  place(shaft,base,axis,east-landing,roof-base+.68,back-front,'#afebdc','foyer');
+  for(const t of [front-.04,back+.04]){
+    for(const u of [landing,shaft,east])
+      place(u,base,t,.13,roof-base+.77,.14,dark);
+    for(let h=base;h<roof+.46;h+=1.37)
+      place(shaft,h,t,east-landing,.072,.1,dark);
+  }
+  for(const u of [east+.025,landing-.025]){
+    for(let i=0;i<=4;i++)place(u,base,front+(back-front)*i/4,.12,roof-base+.69,.096,dark);
+    for(let h=base;h<roof+.46;h+=1.37)
+      place(u,h,axis,.085,.072,back-front,dark);
+  }
+  place(shaft,roof+.68,axis,east-landing+.49,.22,back-front+.46,'#dfd7c2');
+  place(shaft,base,axis,east-landing+.22,.41,back-front+.23,'#687273','plain');
+  for(const half of [-1,1])place(shaft+half*.419,base+.18,front-.14,.812,2.44,.09,'#91a4a3');
+  place(shaft,base+.18,front-.18,.031,2.44,.016,dark);
+  for(const half of [-1,1])place(shaft+half*.889,base+.18,front-.14,.094,2.44,.22,dark);
+  place(shaft,base+2.62,front-.14,1.92,.26,.24,dark);
+  place(shaft+1.08,base+1.21,front-.14,.135,.34,.056,steel);
+  place(shaft+1.08,base+1.29,front-.175,.062,.069,.016,white);
+}
+
+function stairs({point,stair:s,top,foot,risers,run,tread,flights},block,pt,beam,solid,ground,angle){
+  const rise=(top-foot)/risers;
   let d=2;
   // Three runs with two flat intermediate landings. Match the far kerb
   // height and leave a gap in the long rails at the head of the stair.
-  for(let flight=0;flight<3;flight++){
-    const a=Math.round(flight*risers/3),b=Math.round((flight+1)*risers/3);
+  for(let flight=0;flight<flights;flight++){
+    const a=Math.round(flight*risers/flights),b=Math.round((flight+1)*risers/flights);
     const y=top-a*rise,h=top-b*rise,end=d+(b-a)*tread;
     for(let j=1;j<=b-a;j++)
       block(s,y-j*rise-.23,d+(j-.5)*tread,2.56,.23,tread+.005,white,'plain');
@@ -134,7 +433,7 @@ function stairs({point,stair:s,top,foot,risers,run},block,pt,beam,solid,ground,a
         beam('metal',pt(u,y+offset,d),pt(u,h+offset,end),.055,.067,steel);
       for(let j=0;j<=4;j++)block(u,y+(h-y)*j/4-.2,d+(end-d)*j/4,.06,1.25,.06,steel);
     }
-    if(flight===2)break;
+    if(flight===flights-1)break;
     block(s,h-.32,end+.75,2.7,.32,1.5,stone,'plain');
     const [x,z]=point(s,end+.75),base=ground(x,z)-.3;
     block(s,base,end+.75,.7,h-.3-base,.74,stone,'plain');
@@ -155,11 +454,14 @@ export function clearBridgeApproaches(tops,items,ground){
     const {x,z,k}=item;
     if(plans.some(({east,point,length,piers,stair,run})=>{
       const [a,b]=point(0,0),s=east?x-a:z-b,d=east?z-b:a-x;
-      if(s<0||s>length+2)return false;
+      if(s<0)return false;
       const margin=k===4?2.5:k===0||k===1?1.9:.7;
-      return (Math.abs(s-stair)<1.35+margin&&d>2-margin&&d<2+run+margin)||
+      if(!east&&s>length+schoolEnd.front-margin&&s<length+schoolEnd.back+margin&&
+        d>-schoolEnd.east-margin&&d<2.6+margin)return true;
+      if(s>length+2)return false;
+      return (east&&Math.abs(s-stair)<1.35+margin&&d>2-margin&&d<2+run+margin)||
         (Math.abs(d)<.75+margin&&piers.some(t=>Math.abs(t-s)<.6+margin))||
-        ((k===0||k===1||k===3)&&Math.abs(d)<2.25+margin);
+        ((k===0||k===1||k===3)&&Math.abs(d)<(east?2.36:2.6)+margin);
     }))continue;
     items[write++]=item;
   }

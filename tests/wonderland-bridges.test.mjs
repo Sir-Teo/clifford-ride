@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
-import {roadGap} from '../landmarks.js';
 import {shoppingCentre} from '../architecture.js';
 import {bridgePlans,buildWonderlandBridges,clearBridgeApproaches} from '../wonderland-bridges.js';
 
@@ -10,8 +9,18 @@ W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))
 W.prepRoads();
 const tops=W.D.buildings.map(([st,,,name,ring])=>({st,name,p:W.pts(ring)}));
 tops[925].top=30.079342+shoppingCentre.height; // highest sampled perimeter point + .25 m
-const {ground,inside}=W;
+const {ground,inside,roadGap}=W;
 const bridges=bridgePlans(tops,ground);
+const boxes=[],beams=[],solids=[],signs=[],blobs=[];
+buildWonderlandBridges(tops,{
+  ground,box:(...a)=>boxes.push(a),beam:(...a)=>beams.push(a),blob:(...a)=>blobs.push(a),
+  V:(x,y,z)=>[x,y,z],solid:(...a)=>solids.push(a),
+  sign:(...a)=>{
+    const mesh={material:{emissiveIntensity:0}};
+    signs.push([...a,mesh]);
+    return mesh;
+  },
+});
 
 test('bridge decks end on mapped faces with clearance over the road',()=>{
   assert.equal(bridges.length,2);
@@ -22,7 +31,7 @@ test('bridge decks end on mapped faces with clearance over the road',()=>{
   assert.equal(east.point(0,0)[1],-832);
   assert.equal(south.point(0,0)[0],353);
   assert.ok(inside(tops[923].p,...east.point(east.length+.01,0)));
-  for(const {point,roof,length,y,top} of bridges){
+  for(const {east:isEast,point,roof,length,y,top} of bridges){
     assert.ok(inside(tops[925].p,...point(-.01,0)));
     assert.ok(roof-top>3);
     let overRoad=0;
@@ -31,29 +40,17 @@ test('bridge decks end on mapped faces with clearance over the road',()=>{
       assert.ok(!inside(tops[925].p,...p)&&!inside(tops[923].p,...p));
       if(roadGap(...p)<0){
         overRoad++;
-        assert.ok(y-.35-ground(...p)>5);
+        assert.ok(y-.37-ground(...p)>(isEast?6:5));
       }
     }
     assert.ok(overRoad>0);
   }
 });
 
-test('truss, sign and stair meshes have finite dimensions and clear streets',()=>{
-  const boxes=[],beams=[],solids=[],signs=[];
-  const RB=['#ff0000','#00ff00','#0000ff'];
-  buildWonderlandBridges(tops,{
-    ground,box:(...a)=>boxes.push(a),beam:(...a)=>beams.push(a),
-    V:(x,y,z)=>[x,y,z],solid:(...a)=>solids.push(a),sign:(...a)=>signs.push(a),RB,
-  });
-  assert.equal(signs.length,2);
-  for(const [text,x,y,z,,,h,options] of signs){
-    assert.equal(text,'CLIFFORD WONDERLAND');
-    assert.equal(options.fg,RB);
-    assert.ok(y-h/2>bridges[0].roof-.1);
-  }
+test('bridge meshes have finite dimensions and all eight collision rectangles clear the streets',()=>{
   assert.ok(beams.filter(([,a,b])=>Math.abs(a[1]-b[1])>3).length>=90);
   for(const [,a,b,w,h] of beams)assert.ok(a.concat(b).every(Number.isFinite)&&w>0&&h>0);
-  for(const [,x,y,z,w,h,d,,angle] of boxes){
+  for(const [,x,y,z,w,h,d,,angle=0] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite));
     assert.ok(w>0&&h>0&&d>0);
   }
@@ -65,9 +62,73 @@ test('truss, sign and stair meshes have finite dimensions and clear streets',()=
       assert.ok(!tops.some(t=>inside(t.p,u,v)));
     }
   }
-  for(const {risers,run,foot,top} of bridges){
+});
+
+test('stair flights reach the ground under the eastward return and beside the clubhouse',()=>{
+  assert.deepEqual(bridges.map(b=>b.flights),[3,2]);
+  for(const {east,risers,tread,foot,top} of bridges){
     assert.ok((top-foot)/risers<=.165);
-    assert.ok((run-3)/risers>=.26);
+    assert.ok(tread>=.26);
+    const steps=boxes.filter(([m,,,,,,d])=>m==='plain'&&d>tread&&d<tread+.006)
+      .sort((a,b)=>b[2]-a[2]);
+    assert.equal(steps.length,risers);
+    for(let i=0;i<risers;i++){
+      const [,,y,,,h]=steps[i];
+      assert.ok(Math.abs(y+h-(top-(i+1)*(top-foot)/risers))<.001);
+    }
+    if(!east){
+      assert.ok(steps.every(([,x,,z])=>x>355&&x<361&&z>-586&&z<-582));
+      assert.ok(steps[0][1]<steps[1][1]&&steps.at(-1)[1]<steps.at(-2)[1]);
+    }
+  }
+  assert.ok(boxes.some(([m,x,,z,,h])=>m==='foyer'&&x>362&&x<365&&z>-586&&z<-583&&h>8));
+});
+
+test('the prawn relief sits over the red parapet, clear of the unlettered school bridge',()=>{
+  assert.ok(blobs.length>0);
+  for(const [x,y,z,[w,h,d],,angle,tilt] of blobs){
+    assert.ok([x,y,z,w,h,d,angle,tilt].every(Number.isFinite));
+    assert.ok(w>0&&h>0&&d>0);
+    assert.ok(x-w>363&&x+w<374&&y-h>38&&y+h<43.3&&z-d>=-621.35&&z+d<-620);
+  }
+  assert.ok(signs.every(([,x,,z])=>x>570&&z<-829));
+});
+
+test('east bridge has two coloured signs and a night-only light display on its north face',()=>{
+  const [east]=bridges;
+  const check=(...args)=>assert.ok(args.every(Number.isFinite));
+  const colors=new Set();
+  const g={
+    clearRect:check,save:check,restore:check,scale:check,translate:check,fillRect:check,
+    beginPath:check,closePath:check,moveTo:check,lineTo:check,
+    quadraticCurveTo:check,bezierCurveTo:check,fill(){colors.add(this.fillStyle)},
+    stroke(){colors.add(this.strokeStyle);assert.ok(this.lineWidth>0&&this.globalAlpha>0)},
+  };
+  assert.equal(signs.length,3);
+  const words=signs.filter(([text])=>text);
+  assert.deepEqual(words.map(s=>s[4]).sort((a,b)=>a-b),[0,Math.PI]);
+  for(const [text,,,z,,w,h,options] of words){
+    assert.equal(text,'CLIFFORD WONDERLAND');
+    assert.ok(z>-834.02&&z<-833.5);
+    assert.equal(options.fg.length,text.length);
+    assert.equal(new Set(options.fg).size,6);
+    colors.clear();
+    options.draw(g,2000,Math.round(2000*h/w));
+    assert.deepEqual(colors,new Set(options.fg));
+  }
+  assert.ok(words.every(([,,y,,,,h])=>y-h/2>east.roof-.1));
+  const [,,,z,angle,w,h,opt,mesh]=signs.find(([text])=>!text);
+  assert.ok(z<-834&&angle===Math.PI&&w>east.length-1&&h>4);
+  colors.clear();
+  opt.draw(g,2000,Math.round(2000*h/w));
+  assert.ok(colors.size>=6);
+  assert.equal(mesh.material.depthWrite,false);
+  for(const fraction of [0,.35,1,0]){
+    mesh.material.emissiveIntensity=opt.day+(opt.glow-opt.day)*fraction;
+    mesh.onBeforeRender();
+    const alpha=mesh.material.opacity;
+    if(fraction===0||fraction===1)assert.equal(alpha,fraction);
+    else assert.ok(alpha>0&&alpha<1);
   }
 });
 
@@ -76,8 +137,11 @@ test('trees, lamps and shrubs clear both bridges without removing parked vehicle
   const previous=items.slice();
   clearBridgeApproaches(tops,items,ground);
   const keep=new Set(items),removed=previous.filter(i=>!keep.has(i));
-  assert.equal(removed.length,21);
+  assert.equal(removed.length,18);
   assert.ok(removed.every(i=>i.k<4));
   assert.ok(removed.some(i=>i.x===585&&i.z===-831.2));
-  assert.ok(removed.some(i=>i.x===345.4&&i.z===-584.8));
+  assert.ok(removed.some(i=>i.x===355.1&&i.z===-614.7));
+  assert.ok(removed.some(i=>i.x===359.9&&i.z===-586.5));
+  assert.ok(removed.some(i=>i.x===363.4&&i.z===-585.5));
+  assert.ok(items.some(i=>i.x===345.4&&i.z===-584.8));
 });

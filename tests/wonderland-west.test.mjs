@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import * as W from '../world.js';
+import {isWonderland,shoppingCentre} from '../architecture.js';
+import {wonderlandWest,wonderlandWestCuts,blocksWonderlandWest} from '../wonderland-west.js';
+
+const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
+W.setData(data);
+W.prepRoads();
+const mall=data.buildings[925],p=W.pts(mall[4]),top=30.079+shoppingCentre.height;
+const boxes=[],quads=[],signs=[],SHOPS=[],patches=[];
+wonderlandWest({p,top},{
+  box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a),patch:(...a)=>patches.push(a),
+  buf:m=>({quad:(...a)=>quads.push([m,...a])}),ground:W.ground,lin:W.lin,SHOPS
+});
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} differs from ${b}`);
+
+test('west shop thresholds step with the grade and the relocated sign faces the road',()=>{
+  assert.ok(isWonderland(mall));
+  assert.deepEqual(p.slice(2,4),[[259.2,-828.4],[261.4,-628.7]]);
+  const doors=[],seeds=[];
+  for(const [,x,y,z,w,h,d,,yaw] of boxes){
+    assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite));
+    assert.ok(w>0&&h>0&&d>0&&y+h<=top);
+  }
+  for(const [m,A,B,C,D,N,uv,tint,seed] of quads){
+    assert.ok([A,B,C,D,N,uv,tint].flat(2).every(Number.isFinite));
+    const [x,y,z]=B.map((v,k)=>v-A[k]),[a,b,c]=D.map((v,k)=>v-A[k]);
+    assert.ok(N[0]*(y*c-z*b)+N[1]*(z*a-x*c)+N[2]*(x*b-y*a)>0,
+      `reversed ${m} face at ${A}`);
+    if(!['glass','foyer','streetWindow'].includes(m))continue;
+    assert.ok(N[0]<-.99 && !W.inside(p,A[0],A[2]) && !W.inside(p,C[0],C[2]));
+    if(m==='glass')seeds.push(seed);
+    if(m==='streetWindow')for(const [u,v] of uv)assert.ok(u>=0 && u<4 && v>=0 && v<=1);
+    const h=A[1]-W.ground((A[0]+B[0])/2,(A[2]+B[2])/2);
+    if(h<.2){
+      assert.ok(h>.09 && b>2.6 && z>2);
+      doors.push(A[2]);
+    }
+  }
+  assert.equal(new Set(doors).size,18);
+  assert.ok(seeds.length>15 && seeds.every(s=>Number.isInteger(s)&&s>=0&&s<65536));
+  assert.equal(new Set(seeds).size,seeds.length);
+  assert.ok(boxes.length*12+quads.length*2<12000);
+  assert.equal(signs.length,1);
+  const [[name,x,y,z,yaw]]=signs;
+  assert.equal(name,'遇见小面');
+  assert.ok(Math.abs(z+673)<.15 && Math.sin(yaw)<-.99 && y>W.ground(x,z)+4);
+  assert.deepEqual(SHOPS,[[name,x,z,Math.sin(yaw),Math.cos(yaw)]]);
+});
+
+test('the flared branch meets road 282, then runs seven metres wide to the west wall',()=>{
+  const lane=quads.filter(([m])=>m==='lane');
+  const [,L,R]=lane[0];
+  for(const [x,,z] of [L,R])assert.ok(Math.abs(W.roadGap(x,z))<.05);
+  near(R[2]-L[2],16.4);
+  for(const [i,[,A,B,C,D]] of lane.entries()){
+    if(i){
+      assert.deepEqual(A,lane[i-1][4]);
+      assert.deepEqual(B,lane[i-1][3]);
+    }
+    for(const [x,y,z] of [A,B,C,D])near(y,W.ground(x,z)+.155);
+    near((A[2]+B[2])/2,-747);
+    assert.ok(C[2]-D[2]<=B[2]-A[2] && C[2]-D[2]>=7);
+  }
+  const [,,,[x,,r],[u,,l]]=lane.at(-1);
+  near(r-l,7);
+  assert.ok(W.inside(p,x,r) && W.inside(p,u,l));
+  const marks=quads.filter(([m])=>m==='paint');
+  assert.equal(marks.length,4);
+  for(const [,A,B,C,D] of marks){
+    for(const [x,y,z] of [A,B,C,D])near(y,W.ground(x,z)+.174);
+    near((A[2]+B[2])/2,-747);
+  }
+  for(const [,x,y,z,w] of boxes){
+    if(x>257.7 && x<259.5 && Math.abs(z+747)<w/2+3.4)
+      assert.ok(y-W.ground(x,z)>4.3);
+  }
+});
+
+test('the apron cuts only the east kerb and clears planting and parked cars',()=>{
+  const shut=W.kerbCuts(wonderlandWestCuts),road=W.roads[282];
+  for(const z of [-757,-754,-750,-747,-742,-740,-737]){
+    const x=237.6+(z+696.5)*1.3/166.9;
+    assert.equal(shut(x+3.88,z,road,-.05),Math.abs(z+747)<8);
+    assert.equal(shut(x-3.88,z,road,-.05),false);
+  }
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(blocksWonderlandWest);
+  assert.ok(items.some(({x,z})=>x===243.4 && z===-746.7));
+  assert.deepEqual(items.filter(t=>t.k===4).map(t=>t.z).sort((a,b)=>a-b),[-754.1,-741.7]);
+  assert.ok(items.every(({k})=>k<3||k===4));
+  assert.equal(blocksWonderlandWest({x:235,z:-747,k:0}),false);
+  assert.equal(blocksWonderlandWest({x:244,z:-735,k:0}),false);
+});
+
+test('two runs of paving meet the apron without overlapping it',()=>{
+  assert.equal(patches.length,3);
+  const [apron,north,south]=patches;
+  assert.equal(north[1],p[2][1]);
+  assert.equal(north[3],apron[1]);
+  assert.equal(apron[3],south[1]);
+  assert.equal(south[3],p[3][1]);
+  for(const [x,z,u,v,px,draw,h] of patches){
+    const w=u-x,d=v-z;
+    assert.ok(w>0 && d>0 && Math.max(w,d)*px<=2048 && h>0 && h<.155);
+    const rect=(x,z,w,d)=>assert.ok(Number.isFinite(x+z) && w>0 && d>0);
+    draw({fillRect:rect,strokeRect:rect,save(){},restore(){},transform(){}},w,d);
+  }
+});

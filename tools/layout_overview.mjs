@@ -8,6 +8,14 @@ import {platformRings,gallery as yardGallery,galleryWidth,yardTrees} from '../ol
 import {yardApron,yardApronBlocked} from '../oldyard-apron.js';
 import {yardLinkPlan,yardLinkBlocked} from '../oldyard-link.js';
 import {flowers,onPlaza} from '../wonderland-plaza.js';
+import {shoppingCentre,isWonderland} from '../architecture.js';
+import {towerStackIndex} from '../tower-stacks.js';
+import {lobbyIndex} from '../tower-entry.js';
+import {deckPlan} from '../wonderland-deck.js';
+import {bridgePlans,buildWonderlandBridges,clearBridgeApproaches} from '../wonderland-bridges.js';
+import {wonderlandWest,blocksWonderlandWest} from '../wonderland-west.js';
+import {wonderlandSouth,blocksWonderlandSouth} from '../wonderland-south.js';
+import {wonderlandTrip} from '../wonderland-ride.js';
 import {officeBlocked,tower,podium} from '../office-site.js';
 import {officeGardensBlocked,makeOfficeGardens,officeBeds} from '../office-gardens.js';
 import {officeLinkBlocked} from '../office-link.js';
@@ -522,6 +530,87 @@ if(D.hupan){
     walks.push([9,1.56,[[a.outer,z],[a.apron,z]]]);
   }
 }
+// South and west street edges of the mall. Project the same roof, paving,
+// shade cloths and school stair flights that the rider sees in the scene.
+const wonderlandMode=process.argv.find(s=>s.startsWith('--wonderland='))?.split('=')[1];
+function wonderlandPlan(trees){
+  if(!wonderlandMode)return;
+  const revised=wonderlandMode==='after';
+  const mall=D.buildings[925];
+  if(!isWonderland(mall))throw new Error('Expected the Clifford Wonderland outline');
+  const stack=towerStackIndex(D.buildings,W.ground),entry=lobbyIndex(D,W.roads,W);
+  const centre={st:mall[0],name:mall[3],p:pts(mall[4])},towers=[];
+  D.buildings.forEach(([style,n,,,ring],i)=>{
+    if(style!==2||n!==33)return;
+    const p=pts(ring),{base,podiumHeight}=stack(i,p,0);
+    if(podiumHeight===null)return;
+    centre.top=podiumHeight;
+    towers.push({p,lobby:entry(i,p,base,base-shoppingCentre.threshold)});
+  });
+  const deck=deckPlan(centre,towers);
+  const {point,length}=bridgePlans([centre],W.ground)[0];
+  const start=point(0,0),end=point(length,0);
+  const project=(...corners)=>corners.map(([x,,z])=>[x,z]);
+  const pave=[],caps=[],shades=[],steps=[],route=[];
+  const site={
+    ground:W.ground,SHOPS:[],plants:[],rng:W.rng,lin:c=>c,
+    sign(){},solid(){},cyl(){},beam(){},V(){},blob(){},
+    patch(a,b,c,d){pave.unshift([[[a,b],[c,b],[c,d],[a,d]],'#d7cbb9'])},
+    buf:m=>({quad(a,b,c,d,normal,uv,tint){
+      if(normal[1]<=0)return;
+      const p=project(a,b,c,d);
+      if(m==='white'&&normal[1]<1)shades.push([p,tint]);
+      if(m==='lane'||m==='paint'||m==='kerb'||m==='pave')
+        pave.push([p,m==='lane'?'#fffcf2':m==='paint'?'#7f8075':tint]);
+    }}),
+    box(m,x,y,z,w,h,d,c,angle=0){
+      if(w<.5||d<.35||typeof c!=='string'||y+h<30)return;
+      caps.push([x,z,w,d,c,angle,y+h]);
+    }
+  };
+  if(revised){
+    wonderlandWest(centre,site);
+    const plants=wonderlandSouth(centre,site);
+    const kept=trees.map(([x,z,s,k])=>({x,z,s,k})).filter(t=>
+      !blocksWonderlandWest(t)&&!blocksWonderlandSouth(t)).concat(plants);
+    clearBridgeApproaches([centre],kept,W.ground);
+    trees.length=0;
+    for(const {x,z,s,k} of kept)trees.push([x,z,s,k]);
+    buildWonderlandBridges([centre],{...site,box(m,x,y,z,w,h,d,c){
+      // Section below the canopy. Local +width runs south on this turn.
+      if(z>end[1]-4&&x>start[0]+2&&(m==='foyer'||m==='plain'&&w>1&&d>.12))
+        steps.push([x,z,d,w,m==='foyer']);
+    }});
+    const trip=wonderlandTrip(W.roads);
+    for(const s of trip.segments){
+      const lane=([x,z])=>[x+Math.cos(s.heading)*s.r.w*.2,z+Math.sin(s.heading)*s.r.w*.2];
+      if(!route.length)route.push(lane(s.a));
+      route.push(lane(s.b));
+    }
+  }else{
+    // Archive the regular upper bays and straight west stairs.
+    for(const i of [2,3,4]){
+      const [x,z]=centre.p[i],[u,v]=centre.p[i+1],L=Math.hypot(u-x,v-z);
+      const n=Math.ceil(L/10.5),dx=(u-x)/L,dz=(v-z)/L;
+      for(let j=0;j<n;j++){
+        const s=L*(j+.5)/n;
+        if(i===4&&Math.abs(x+s*dx-353)<L/n/2+5)continue;
+        const depth=.45+((j*5+i*3+Math.floor(j/3))%7)%3*.19;
+        caps.push([x+s*dx-dz*(depth/2+.1),z+s*dz+dx*(depth/2+.1),
+          L/n-.04,depth+.25,'#e9d5b0',Math.atan2(-dz,dx),centre.top]);
+      }
+    }
+    for(let i=trees.length-1;i>=0;i--){
+      const [x,z]=trees[i];
+      if(z>=start[1]&&z<=end[1]+2&&(Math.abs(x-start[0])<4.15||
+        Math.abs(z-end[1]+1.6)<3.25&&x>start[0]-16.9&&x<start[0]-.1))trees.splice(i,1);
+    }
+  }
+  caps.sort((a,b)=>a[6]-b[6]);
+  return {revised,p:centre.p,towers:towers.map(t=>t.p),deck,pave,caps,shades,start,end,steps,route};
+}
+
+const wonderland=wonderlandPlan(trees);
 const waterClub=D.waterClub?clubPlan(trees):null;
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
   eastWorks:D.eastWorks?{groves,tracks,worksRing,shedRing}:null,
@@ -543,7 +632,7 @@ process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,
   estates:D.estatesSchool?estatesMap:null,cultureClub:D.cultureClub?cultureClubMap:null,
   hilltop:D.hilltop?hilltopMap:null,
   yuxiu:D.yuxiu?yuxiuMap:null,mingjia:D.mingjia?mingjiaMap:null,
-  waterClub,terminal:terminalPlan(),
+  waterClub,terminal:terminalPlan(),wonderland,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   fireStation:D.fireStation?fireStationMap:null,

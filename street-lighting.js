@@ -72,8 +72,8 @@ export function streetLighting(lamps,box,ground,mats,lights){
   const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
-  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra']){
-    if((name==='tactile'||name==='zebra') && !mats[name])continue;
+  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra','flatpaint']){
+    if((name==='tactile'||name==='zebra'||name==='flatpaint') && !mats[name])continue;
     const mat=mats[name],prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
     mat.onBeforeCompile=(shader,renderer)=>{
       prepare.call(mat,shader,renderer);

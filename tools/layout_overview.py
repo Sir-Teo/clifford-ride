@@ -38,6 +38,8 @@ python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 22777
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
 python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
 python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
+python tools/layout_overview.py media/wonderland-before.png --tiles 20 854369 455508 10 8 --indexed --wonderland before
+python tools/layout_overview.py media/wonderland-after.png --tiles 20 854369 455508 10 8 --indexed --wonderland after
 python tools/layout_overview.py media/terminal-before.png --tiles 20 854385 455502 6 5 --indexed --terminal before
 python tools/layout_overview.py media/terminal-after.png --tiles 20 854385 455502 6 5 --indexed --terminal after
 python tools/layout_overview.py media/club-before.png --tiles 20 854382 455504 7 7 --indexed --without-club
@@ -183,6 +185,92 @@ def draw_terminal(draw, plan, point, ppm):
         if revised:
             for sign in [-1, 1]:
                 stroke(F(0, sign*width*.38), F(length, sign*width*.38), '#effafd', .23)
+
+
+def draw_wonderland(draw, plan, point, ppm):
+    """School-side cutaway above the two stair flights and the glass lift."""
+    def ring(p, fill, stroke=None, weight=.16):
+        draw.polygon([point(*q) for q in p], fill, stroke, max(1, round(ppm*weight)))
+
+    def outline(p, width, ink):
+        draw.line([point(*q) for q in p], ink, max(1, round(width*ppm)), joint='curve')
+
+    def slab(x, z, w, d, ink, edge=None, a=0):
+        c, s = math.cos(a)*w/2, math.sin(a)*w/2
+        v, u = math.sin(a)*d/2, math.cos(a)*d/2
+        ring([(x+i*c+j*v, z-i*s+j*u) for i, j in [(-1, -1), (1, -1), (1, 1), (-1, 1)]], ink, edge)
+
+    def disc(x, z, r, ink, edge=None, weight=.28):
+        draw.ellipse([point(x-r, z-r), point(x+r, z+r)], ink, edge, max(1, round(weight*ppm)))
+
+    # The rooflights, gardens, mechanical plant and towers stay fixed.
+    ring(plan['p'], '#c0baac', '#524e49', .35)
+    for p in plan['towers']:
+        for width, ink in [(7, '#8c8278'), (6.25, '#e4dac8'), (4.9, '#cebead')]:
+            outline(p+[p[0]], width, ink)
+    for panel in plan['deck']:
+        x, z, w, d = (panel[k] for k in ('x', 'z', 'w', 'd'))
+        slab(x, z, w+2.5, d+2.5, '#e4dac8')
+        if panel['kind'] == 'rooflight':
+            slab(x, z, w, d, '#8db7c2', '#365963')
+            n = math.ceil(w/2.5)
+            for i in range(1, n):
+                slab(x-w/2+w*i/n, z, .13, d, '#4c7480')
+            for j in [-2, -1, 1, 2]:
+                slab(x, z+d*j/6, w, .11, '#6794a0')
+            slab(x, z, w, .45, '#f9f5e9')
+        elif panel['kind'] == 'plant':
+            slab(x, z, w, d, '#c5c1b1', '#827b71')
+            for i in range(-2, 3):
+                cx = x+i*3.65
+                slab(cx, z, 2.9, 3.9, '#e9e7d9')
+                for cz in [z-.92, z+.92]:
+                    disc(cx, cz, .81, '#444e51')
+                    disc(cx, cz, .22, '#d4d3cd')
+        else:
+            slab(x, z, w-.25, d-.28, '#69904b', '#4b6a35')
+    for p in plan['towers']:
+        ring(p, '#475767', '#293a41', .3)
+    for x, z, w, d, tint, angle, _ in plan['caps']:
+        slab(x, z, w, d, tint, '#736459', angle)
+    for p, tint in plan['shades']:
+        ring(p, tint)
+
+    # Westbound trace. Leave a break under the footbridge.
+    if route := plan['route']:
+        outline(route, 2.28, '#fffff5')
+        outline(route, 1.52, '#08705e')
+        disc(*route[0], 2.25, '#08705e', '#fffff5', .55)
+        disc(*route[0], .81, '#fffff5')
+        disc(*route[-1], 2.25, '#b6482b', '#fffff5', .55)
+        for a, b in zip(route, route[1:]):
+            size = math.dist(a, b)
+            dx, dz = ((v-u)/size for u, v in zip(a, b))
+            count = round(size/54)
+            for n in range(count):
+                t = (n+.5)*size/count
+                x, z = a[0]+dx*t, a[1]+dz*t
+                arrow = [(x-dx-1.6*dz, z-dz+1.6*dx), (x+dx, z+dz), (x-dx+1.6*dz, z-dz-1.6*dx)]
+                outline(arrow, 1.5, '#08705e')
+                outline(arrow, .61, '#fff9ed')
+
+    x, north = plan['start']
+    _, south = plan['end']
+    length, mid = south-north, (south+north)/2
+    if plan['revised']:
+        slab(x, mid, 4.92, length, '#4b4a41')
+        slab(x, mid, 4.28, length, '#fbf4dc')
+        slab(x, mid, 1.79, length, '#f4dbaf', '#937e5e')
+        slab(x+.06, south+1.14, 4.72, 2.28, '#faf5e9', '#605449')
+        for cx, cz, w, d, lift in plan['steps']:
+            slab(cx, cz, w, d, '#4b9693' if lift else '#f5ecd1', '#645647')
+    else:
+        slab(x-8.5, south-1.6, 13, 2.56, '#f5ecd1', '#645647')
+        for j in range(30):
+            slab(x-2.17-j/3-1.5*(j//10), south-1.6, .09, 2.56, '#645647')
+        slab(x, mid, 4.34, length, '#80908e', '#535e59')
+    for j in range(1, 6):
+        slab(x, north+length*j/6, 4.34, .15, '#988970' if plan['revised'] else '#c9cfbe')
 
 
 def render(data, tiles, scale=1, zones=True, trees=True):
@@ -753,6 +841,9 @@ def render(data, tiles, scale=1, zones=True, trees=True):
             draw.line(curve, '#f6eed5', max(1, round(2*ppm)), joint='curve')
             for i in reversed(range(32)):
                 draw.line(curve[7*i:7*i+8], rainbow[(i+4) % 7], max(1, round(1.58*ppm)), joint='curve')
+    if wonderland := data.get('wonderland'):
+        for p, ink in wonderland['pave']:
+            draw.polygon(path(p), ink)
     if trees:
         for x, z, size, palm in data['trees']:
             px, py = point(x, z)
@@ -858,6 +949,8 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         for home in group[1:]:
             draw.line(path([home[0], home[3]]), '#e9a28a', max(1, round(.2*ppm)))
         draw.line(outline+[outline[0]], '#454541', max(1, round(.32*ppm)))
+    if wonderland:
+        draw_wonderland(draw, wonderland, point, ppm)
     if data.get('terminal'):
         draw_terminal(draw, data['terminal'], point, ppm)
     if zones:
@@ -875,6 +968,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--wonderland', choices=['before', 'after'], help='Draw the school crossing and shops on Hongfu Road')
     parser.add_argument('--terminal', choices=['before', 'after'], help='Draw the terminal roof and crossings in the selected game revision')
     parser.add_argument('--without-club', action='store_true', help='Use the earlier resort plan with two oval pools and one spiral')
     parser.add_argument('--without-mingwang', action='store_true', help='Use the earlier Mingwang plan without shop wings and sunken courts')
@@ -904,6 +998,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.wonderland:
+        command.append('--wonderland='+args.wonderland)
     if args.terminal:
         command.append('--terminal='+args.terminal)
     if args.without_club:

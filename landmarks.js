@@ -79,6 +79,11 @@ import {qingyiPaths} from './qingyi-lanes.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
+import {wonderlandSouth} from './wonderland-south.js';
+import {fuhuaVerge} from './fuhua-verge.js';
+import {fuhuaPaving} from './fuhua-paving.js';
+import {hongfuRoad} from './hongfu-road.js';
+import {wonderlandWest} from './wonderland-west.js';
 import {wonderlandFront} from './wonderland-front.js';
 import {northPlaza} from './wonderland-plaza.js';
 import {buildWonderlandBridges} from './wonderland-bridges.js';
@@ -556,21 +561,25 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
   for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
     let X=x+9;while(X>x+2&&roadGap(X,z)<.75)X-=.25;const y=ground(X,z);box('metal',X,y-.3,z,1.02,4.5,.3,c);box('white',X,y-.2,z,1.3,.42,.6,'#b9b4aa');for(const s of[1,-1])sign([...t],X,y+2.35,z+s*.165,s>0?0:PI,.86,3.3,{bg:c,fg:'#fff',glow:1.5,fill:.8});solid(X,z,1.3,.6)}
-  // street restaurants that really trade here
-  for(const[t,x,z,bg,fg]of[['麦当劳 McDonald’s',295,-633,'#1d1d1b','#ffc72c'],['72街',339,-625,'#e07a12','#fff'],['遇见小面',278,-673,'#b3201c','#fff'],['叹老鸡煲',381,-629,'#3a2016','#f3c75b']]){let b=null;for(const t0 of tops)for(let i=0;i<t0.p.length;i++){const a=t0.p[i],e=t0.p[(i+1)%t0.p.length],L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<7)continue;const ux=(e[0]-a[0])/L,uz=(e[1]-a[1])/L,k=Math.max(4,Math.min(L-4,(x-a[0])*ux+(z-a[1])*uz)),X=a[0]+ux*k,Z=a[1]+uz*k,nx=-uz,nz=ux,q0_=Math.hypot(X-x,Z-z)+(t0.shop?0:25);if(q0_>95||(b&&q0_>=b.q))continue;const q=q0_+(roadGap(X+nx*6,Z+nz*6)>20?15:0);if((b&&q>=b.q)||SHOPS.some(s=>Math.hypot(s[1]-X,s[2]-Z)<11)||inBld(X+nx*1.2,Z+nz*1.2))continue;b={q,x:X+nx*.12,z:Z+nz*.12,nx,nz,L:Math.min(L,2*Math.min(k,L-k)+3),lo:t0.shop?ground(X,Z)+.15:t0.lo,ry:Math.atan2(nx,nz)}}if(b){SHOPS.push([t,b.x,b.z,b.nx,b.nz]);const w=Math.min(11,b.L*.85);{const n=Math.max(2,Math.round(w/3.4)),e=w/n,B=buf('mall0',b.x,b.z);for(let i=0;i<n;i++){const j=[1,8,3,11][(i+t.length)%4],P=(k,y)=>[b.x+b.nx*-.03+b.nz*(k*e-w/2),b.lo+y,b.z+b.nz*-.03-b.nx*(k*e-w/2)];B.quad(P(i,-.03),P(i+1,-.03),P(i+1,2.9),P(i,2.9),[b.nx,0,b.nz],[[j/16,0],[(j+1)/16,0],[(j+1)/16,.694],[j/16,.694]],[1,1,1])}}sign(t,b.x+b.nx*.5,b.lo+3.35,b.z+b.nz*.5,b.ry,w,1.35,{bg,fg,glow:1.7});box('white',b.x+b.nx*.34,b.lo+2.6,b.z+b.nz*.34,w+.4,1.55,.22,bg,b.ry)}}
   const centre=tops.find(t=>t.mall);
   if(centre){
     // The illuminated lattice sits in deep shade under the north towers.
     mats.goldScreen=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffa414,
       roughness:.45,metalness:.22,emissiveIntensity:.3});
     night.push([mats.goldScreen,.56,.3]);
-    wonderlandFront(centre,{box,sign,buf,ground,patch});
+    const retail={...site,SHOPS,plants:PLANTS};
+    wonderlandFront(centre,retail);
+    wonderlandWest(centre,retail);
+    lakeItems.push(...wonderlandSouth(centre,retail));
+    hongfuRoad(site);
+    fuhuaPaving(site);
+    lakeItems.push(...fuhuaVerge(site));
     buildDeck(centre,tops.filter(t=>t.deck!=null),
       {box,buf,cyl,patchCanvas:cv,texture:tx,mats,plants:PLANTS,rng});
   }
   const suites=tops.find(t=>t.suites);
   if(suites)northPlaza(suites,{box,sign,buf,ground,patch,mats,night,solid,cyl,RB,cv,tx,plants:PLANTS});
-  buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,RB});
+  buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob});
 }
 // ---------- Shiguanglu, Guangzhou Metro Line 22. Exterior only.
 // Contrast bands on the outside of the five glass bays. The colours and

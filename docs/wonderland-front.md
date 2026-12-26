@@ -4,10 +4,28 @@ From 市广路, look south towards the apartments. The [Panyu district panorama]
 
 [The exterior model](../wonderland-front.js) places the entrance at approximately X 491 m on the north side of building 925. Two offset ranks of slats make the diagonal pattern. A narrow canopy shades four pairs of doors facing a tiled apron. The game supplies its own lettering and a simplified striped disc. The model uses no pixels from the photograph.
 
-The retail shell has one long edge here, so the two central shop sections of a four-section screen give way to glass. Flanking shops still follow the terrain. The upper windows, projecting brick and ochre panels, striped awning and dark ribbed corner take their cues from the photograph. The positions and proportions of the bays, the glazing, paving and the continuation around the other walls are estimates. Individual units elsewhere still cycle through the game's shop textures. The game has no interior route through these doors.
+The retail shell has one long edge here, so the two central shop sections of a four-section screen give way to glass. Flanking shops still follow the terrain. The upper windows, projecting brick and ochre panels, striped awning and dark ribbed corner take their cues from the photograph. The east and north walls use the original shop atlas between the entrances. The individual shop widths, glazing and paving are estimates. The game has no interior route through these doors.
 
-The upper detailing leaves space at both [pedestrian bridge landings](wonderland-bridges.md). It does not change the separate traffic centre to the east, the water park or the restaurant signs on the south and west sides.
+## Across the field from Clifford School
 
-Run `node --test tests/wonderland-front.test.mjs` to check the two openings, door positions, order of the photographed signs, distance to the road, bridge clearances, roof limit, window seeds and geometry budget.
+The [school photograph](https://cliffordschool.org/wp-content/uploads/2023/05/campus-soccer-field-clifford-international-school-guangzhou-panyu-china-scaled.jpg) on the [campus page](https://cliffordschool.org/about-us/our-campus/) looks north from above the near goal. The long faces of 21座 and 23座 provide a horizontal scale. The [school view](https://teozeng.dev/clifford-ride/#schoolpitch) uses the centres of the two goals to check the camera against that photograph at its original aspect ratio. The bridge meets the building at about X 353 m. The end nearer the camera shifts to the right in perspective.
+
+Working east from the bevel, [the south elevation](../wonderland-south.js) follows the black band with the yellow arches, brick uprights, striped fabric shades and a bank of blue fins. A large sign with a 5 sits beside the tall honey-coloured entrance. The plate is an original illustration using the shopping centre name. The image is too small to identify the business. The two groups of red frames, a smaller green display and the change back to ochre piers follow the same photograph. Allow several metres of uncertainty along the frontage. Trees hide much of the street beyond the eastern group of frames.
+
+The [public transit directory](https://moovitapp.com/index/zh-cn/公共交通-祈福新村-Guangzhou_广州-site_39368289-3421) helps identify local business names. The positions for 72街, 芳村榕树头叹佬鸡煲 and 遇见小面 are estimates. The category signs, merchandise, lighting and interiors are illustrative. The views through the glass use a [shared atlas](../wonderland-window.js) with parallax. The shops remain closed to through traffic.
+
+[The façades of 20座 through 23座](../wonderland-skyline.js) use the paired dark balconies, lighter enclosed windows, projecting uprights and stepped screens that can be counted above the field. The four visible walls have separate profiles. They retain their mapped corners, lobby storeys and the [same structural roof heights](wonderland-model.md). The depth of each recess, height of the lightweight screens and details such as laundry are estimates.
+
+## Towards 学院路
+
+[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows a short branch from 学院路 between towers 10 and 19. At approximately Z −747 m the opening is about seven metres wide before the kerbs flare towards the avenue. The [west wall](../wonderland-west.js) follows this break in the roof shadows. The shutter, entrance hardware and glazing are inferred. The approach ends at the existing outline.
+
+On [鸿福路](../hongfu-road.js) the aerial shows pale lines around the strip between carriageways, broken white marks and a crossing near the split towards 学院路. Paint is projected onto the highest road surface where the mapped lanes overlap. Stripe spacing and wear are approximate. The image does not establish current parking regulations.
+
+## Checking the model
+
+Start the [guided ride](https://teozeng.dev/clifford-ride/#wonderland) or choose the [shopfront](https://teozeng.dev/clifford-ride/#shopfront), [school crossing](https://teozeng.dev/clifford-ride/#southbridge), [service entrance](https://teozeng.dev/clifford-ride/#westdrive) or [night view](https://teozeng.dev/clifford-ride/#eastbridge). The two [bridges](wonderland-bridges.md) have different structures and signs.
+
+Run `node --test tests/wonderland*.test.mjs tests/hongfu-road.test.mjs tests/school-sports.test.mjs` for geometry, shop and camera checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#wonderland'` checks the guided ride through arrival.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

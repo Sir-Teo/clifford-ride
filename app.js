@@ -17,6 +17,9 @@ import {academyPlazaBlocked} from './academy-plaza.js';
 import {academyTrip,academyView,academySpeed,academyLook} from './academy-ride.js';
 import {atLuyi25} from './hongfu-site.js';
 import {qingyiBayBlocked} from './qingyi-lanes.js';
+import {blocksWonderlandWest} from './wonderland-west.js';
+import {blocksWonderlandSouth} from './wonderland-south.js';
+import {wonderlandTrip,wonderlandSpeed,wonderlandView,wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
 import {onPlaza} from './wonderland-plaza.js';
@@ -105,6 +108,8 @@ import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
 import {lampDimensions} from './traffic-lighting.js';
+import {fuhuaLighting} from './fuhua-light.js';
+import {inFuhuaVerge} from './fuhua-verge.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
@@ -250,9 +255,11 @@ function setTime(i){
   const westClub=i===0&&D.waterClub&&location.hash==='#club';
   const poolDay=i===0&&D.waterClub&&clubLook(location.hash);
   const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
+  const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
+  const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -264,6 +271,7 @@ function setTime(i){
   for(const[m,k,day=0]of W.night)m.emissiveIntensity=day+(k-day)*t.n;
   lamps.h.emissiveIntensity=t.n*5;
   streetLights.setLevel(t.n);
+  fuhua?.setLevel(t.n);
   for(const p of plights){p.visible=i===2;p.intensity=0}
   spot.visible=i===2;spot.intensity=i===2?60:0;
   atmosphere();
@@ -287,7 +295,7 @@ function setRain(on){
   if(on)audio();
 }
 // ---------- world
-await step(62);W.makeMaterials();await step(68);S.add(W.makeTerrain());
+await step(62);W.makeMaterials();await step(68);const terrain=W.makeTerrain();W.mats.terrain=terrain.material;S.add(terrain);
 {const s=new T.Mesh(new T.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:'#6d7c50',roughness:1}));s.position.y=-3.5;S.add(s)}
 await step(74);W.prepRoads();
 const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
@@ -378,7 +386,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&schoolGround(t)) &&
   !(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
-  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&blocksWonderlandDoors(t)) &&
+  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 gardenCanopy(items);
@@ -409,16 +417,17 @@ clearMedianLamps(items);
 performance.mark('I-list');
 // parked scooters along the shops and by the flats
 const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};
-for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z))items.push({x,z,k:5,s:a});
+for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z)&&!(mall&&inFuhuaVerge({x,z,k:5},W.roads[245])))items.push({x,z,k:5,s:a});
 clearLobbyApproaches(W.tops,items);
 clearBridgeApproaches(W.tops,items,W.ground);
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
+const fuhua=mall?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(.9+rv()*.25):s,s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
-performance.mark('L-items');const TM=treeModels(),layers=[];performance.mark('L-trees');
+performance.mark('L-items');const TM=treeModels(),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
 const LM=litterModels(),GN=touch?5000:16000,LN=touch?3000:14000,GR=touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}
 const bldH=spatialHash(16);
@@ -673,6 +682,7 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#wonderland':return mall&&{route:wonderlandTrip(W.roads),speed:wonderlandSpeed,view:wonderlandView};
     case '#terminal':return terminal&&{route:terminalTrip(W.roads),speed:terminalSpeed,view:terminalView};
     case '#club':return D.waterClub&&{route:clubTrip(W.roads),speed:clubSpeed,view:clubView};
     case '#mingwang':return D.mingwang&&{route:mingwangTrip(W.roads),speed:mingwangSpeed,view:mingwangView};
@@ -718,9 +728,9 @@ let atGarden=location.hash==='#garden';
 const rideFov=cam.fov;
 if(atGarden){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
-const viewMin=()=>atGarden?6:sitePreset?.d<35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
+const viewMin=()=>atGarden?6:sitePreset?.d<=35||sitePreset&&location.hash==='#frog'?6:sitePreset?35:120;
 const lk={...(atGarden?gardenView:sitePreset||overview)},goal={...lk};let fly=null;
 function leaveGarden(){
   atGarden=false;cam.fov=rideFov;cam.updateProjectionMatrix();
@@ -1157,7 +1167,7 @@ function tick(dt){
   }
 }
 // ---------- go
-size();words();setTime(0);snap();
+size();words();setTime(mall&&location.hash==='#eastbridge'?2:0);snap();
 performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,card,note});book0();performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
   // prepare every material before the first picture, while the loading screen can still move
   R.setRenderTarget(PO.main);await Promise.race([R.compileAsync(S,cam),new Promise(r=>setTimeout(r,8000))]);R.setRenderTarget(null);performance.mark('compiled');PO.render(S,sdir);performance.mark('first');
@@ -1184,7 +1194,7 @@ if (hot?.ready) {
     tour.begin(guided);
     // Start on the opening composition instead of whipping the camera
     // through the first glance in a fraction of a second.
-    if(!calm&&(district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
+    if(!calm&&(district?.view===wonderlandView||district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
       const {pan,tilt}=district.view(0,guided.length);
       look.x=pan;look.y=tilt;
     }

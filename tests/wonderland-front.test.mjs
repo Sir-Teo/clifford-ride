@@ -70,7 +70,10 @@ test('the second storey remains below the roof and clears both bridge landings',
       seeds.push(seed);
     }
   }
-  assert.ok(seeds.length>100 && seeds.every(n=>Number.isInteger(n) && n>=0 && n<65536));
+  // North and east, including the north corners. The west and south
+  // elevations have their own glazing, tested separately.
+  assert.equal(seeds.length,82);
+  assert.ok(seeds.every(n=>Number.isInteger(n) && n>=0 && n<65536));
   assert.equal(new Set(seeds).size,seeds.length);
   assert.ok(boxes.length*12+quads.length*2<6200);
 });
