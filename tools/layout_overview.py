@@ -6,6 +6,8 @@ python tools/layout_overview.py media/kangyi-before.png --tiles 19 427169 227769
 python tools/layout_overview.py media/kangyi-after.png --tiles 19 427169 227769 7 8 --indexed
 python tools/layout_overview.py media/haiqing-before.png --tiles 19 427169 227766 7 5 --indexed --without-haiqing
 python tools/layout_overview.py media/haiqing-after.png --tiles 19 427169 227766 7 5 --indexed
+python tools/layout_overview.py media/mingdu-before.png --tiles 19 427170 227759 6 5 --indexed --without-mingdu
+python tools/layout_overview.py media/mingdu-after.png --tiles 19 427170 227759 6 5 --indexed
 python tools/layout_overview.py media/huoli-before.png --tiles 19 427180 227753 6 4 --indexed --without-huoli
 python tools/layout_overview.py media/huoli-after.png --tiles 19 427180 227753 6 4 --indexed
 python tools/layout_overview.py media/yuxian-before.png --tiles 19 427195 227766 6 5 --indexed --without-yuxian
@@ -98,6 +100,31 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
+    if landmark := data.get('mingdu'):
+        gate = landmark['gate']
+        for ring in gate['decks']:
+            draw.polygon(path(ring), '#c69881')
+        for a, b, half in gate['tracks']:
+            draw.line(path([a, b]), '#dfc292', max(1, round(2*half*ppm)))
+        for a, b, half in landmark['paths']:
+            draw.line(path([a, b]), '#e9debe', max(1, round(2*half*ppm)))
+        apron, court, stairs, *bays = landmark['courts']
+        draw.polygon(path(apron), '#c69881')
+        draw.polygon(path(stairs), '#e1d4bd', '#a39782')
+        draw.polygon(path(court), '#8cb9cd', '#877f78')
+        for star in landmark['stars']:
+            draw.polygon(path(star), '#fff5da')
+        draw.polygon(path(landmark['moon']), '#f9d396')
+        for ring in bays:
+            draw.polygon(path(ring), '#b5b1a4', '#ede9dd')
+        for ring in landmark['beds']:
+            draw.polygon(path(ring), '#849c60', '#d4bd97')
+        for ring in gate['shops']:
+            draw.polygon(path(ring), '#998b80', '#554741')
+        for ring in gate['fountains']:
+            draw.polygon(path(ring), '#459ebe', '#344749')
+        for ring in gate['canopies']:
+            draw.polygon(path(ring), '#efd496', '#795637')
     if garden := data.get('huoli'):
         gate = garden['gate']
         for deck in garden['decks']:
@@ -265,6 +292,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-mingdu', action='store_true', help='Use the earlier Clifford Landmark layout')
     parser.add_argument('--without-huoli', action='store_true', help='Use the earlier Dynamic Garden layout')
     parser.add_argument('--without-yuxian', action='store_true', help='Use the earlier school and south D plans')
     parser.add_argument('--without-breeze', action='store_true', help='Use the earlier 迎风阁 and 倚云居 gardens')
@@ -284,6 +312,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_mingdu:
+        command.append('--without-mingdu')
     if args.without_huoli:
         command.append('--without-huoli')
     if args.without_yuxian:

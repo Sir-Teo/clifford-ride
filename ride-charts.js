@@ -14,11 +14,12 @@ function surface(canvas){
 // runtime footprints include courtyard villas and merged walk-up blocks.
 // Metro entrances have dedicated geometry, so keep their surface outlines.
 export function mapFootprints(world){
+  const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length)return sceneBuildings(world.D)
-    .filter(b=>b!==world.metroSite?.underground).map(b=>world.pts(b[4]));
+    .filter(b=>b!==world.metroSite?.underground).map(b=>world.pts(b[4])).concat(shops);
   const outlines=world.tops.map(t=>t.p);
   for(const entrance of world.metroSite?.portals??[])outlines.push(world.pts(entrance.ring));
-  return outlines;
+  return outlines.concat(shops);
 }
 
 // Render the same local coordinates and northern orientation as the road audit.

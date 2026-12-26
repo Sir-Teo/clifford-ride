@@ -6,6 +6,8 @@ import {hujingBays,hujingTrees} from './hujing-parking.js';
 import {makeYuxian} from './yuxian.js';
 import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
+import {makeMingduGate} from './mingdu-gate.js';
+import {makeMingduCourt} from './mingdu-court.js';
 import {huoliGate} from './huoli-gate.js';
 import {makeHuoliLake} from './huoli-lake.js';
 import {makeBreezePools} from './breeze-pools.js';
@@ -465,7 +467,7 @@ function northEast(){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
     for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1.8,0,Math.cos(b)*7,0,Math.sin(b)*7,Math.cos(a)*7,0,Math.sin(a)*7],3));g.computeVertexNormals();put('white',g,at(732,gy+4.4,-790),i%2?'#f6f6f2':RB[(i>>1)%6])}cyl('white',732,gy-.2,-790,.25,6.4,WH,10);solid(732,-790,.6,.6);
     const f=face(676,-806,1,0,40);f&&sign('CLIFFORD WONDERLAND',f.x+f.nx*.3,f.top-1.6,f.z+f.nz*.3,f.ry,30,3,{fg:RB,glow:2});const h=face(655,-733,0,1,40)||face(684,-721,0,1,40);h&&sign(['祈福水上世界','CLIFFORD WONDERLAND'],h.x+h.nx*.3,h.top-2.4,h.z+h.nz*.3,h.ry,Math.min(30,h.L*.8),4,{fg:RB,glow:2})}
   // names over the shop row on 福怡路
-  for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
+  for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
     let X=x+9;while(X>x+2&&roadGap(X,z)<.75)X-=.25;const y=ground(X,z);box('metal',X,y-.3,z,1.02,4.5,.3,c);box('white',X,y-.2,z,1.3,.42,.6,'#b9b4aa');for(const s of[1,-1])sign([...t],X,y+2.35,z+s*.165,s>0?0:PI,.86,3.3,{bg:c,fg:'#fff',glow:1.5,fill:.8});solid(X,z,1.3,.6)}
   // street restaurants that really trade here
@@ -718,7 +720,7 @@ export function makeGarden(){
   gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
-export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[];
+export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[];
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
@@ -760,6 +762,8 @@ export function makeLandmarks(scene){
     const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls},p);
     tops.push({p,...meta,...levels});
   }
+  mingduTrees=W.D.mingdu?makeMingduCourt({ground,box,buf,lin,walls,cyl}):[];
+  if(W.D.mingdu)makeMingduGate({ground,box,buf,lin,walls,cyl,solid,sign});
   huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];

@@ -233,6 +233,12 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const z of W.D.zones){
     const o=W.pts(z[3]);
     if(o.length<3)continue;
+    if(W.D.mingdu&&z[0]==='祈福名都'){
+      list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
+        en:['Clifford Landmark','At 30 Jinfu Road the two names share a pier. Ride under the taller Chinese sign and look for the crescent and stars opposite Tower 3.'],
+        zh:['祈福名都','晋福路30号的南门，一边写着英文，一边是金色的「祈福名都」。从较高的中文门楣下进去，在3栋对面找找月亮和星星。']});
+      continue;
+    }
     if(W.D.huoli&&z[0]==='祈福新村活力花园'){
       list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,
         en:['Dynamic Garden','Look for the gold butterflies by the south gate. Follow the palms between towers 1 and 13 to the stone bridge.'],

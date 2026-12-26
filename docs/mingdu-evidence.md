@@ -1,0 +1,19 @@
+# 祈福名都 · Clifford Landmark
+
+[Ride along 晋福路](https://teozeng.dev/clifford-ride/#mingdu) · [Compare the site plans](https://teozeng.dev/clifford-ride/layout.html#mingdu)
+
+The [route](../mingdu-ride.js) runs east for 242 metres at up to 7.35 km/h. At the last stop, turn left and pass to the right of the fountain. The automatic ride stays on the mapped road. The courtyard and the sloping drive behind the towers are open to manual riding.
+
+## Address and tower plans
+
+The [Guangdong postal register, row 265](https://gd.spb.gov.cn/gdsyzglj/c106014/c106019/202502/e55679edfd514972b87d537a9c36931e.shtml) puts a delivery point on the open ground floor of 5栋 at 晋福路30号. [Gaode](https://www.amap.com/place/B00141K85C) also places the complex on this street. [Dushiquan](https://gz.dushiquan.net/xiaoqu/10619/) counts eleven buildings, consistent with the numbered outlines. [Fang](https://www.fang.com/xiaoqu/gz-2812059598/) counts thirteen. The model uses the eleven identifiable towers and retains the 32 levels of the map export. [A resale record](https://m.fang.com/esf/gz/8_1011521398.html) supports this height for one property. Heights have not been verified block by block.
+
+The [tower model](../mingdu-fronts.js) follows each footprint separately. The three pairs with adjoining walls are 3–4, 5–6 and 10–11. A [view into the garden](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/27/d0bedfc4-f3a4-4a8b-87a7-540f1ee2bcc7/1400x1050.jpg?t=1) and the [street view](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/0b19da59-6e35-435c-b7ce-c568b4ee67ae/1400x1050.jpg?t=1) show cream frames, dark balcony rails, ribbon glazing and exterior air conditioners. A [published plan](https://imgs.soufunimg.com/viewimage/house/2014_03/24/gz/1395625910171_000/1400x1050.jpg?t=1) and [sales coverage](https://m.fang.com/news/gz/0_11150385.html) help explain the paired balconies and corner windows. The roof screens, floor layouts, equipment and alterations are estimates.
+
+## Street and garden
+
+The [street photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/27/ed3d143f-0034-4249-919e-ea59a684e094/1400x1050.jpg?t=1) places the [entrance](../mingdu-gate.js) between 4栋 and 5栋. The [closer view](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/ba9fa2fe-0c6d-47fc-a45e-e2226a692b22/1400x1050.jpg?t=1) shows the higher eastern lintel, gold letters, striped drive, dark fountain and bronze trim. The in-game barrier on that side is raised for access. The phased shop roofs step with the slope. [A commercial listing](https://www.amap.com/place/B0FFHW3XX4) places a supermarket on the second floor. Shop divisions, trades, parked vehicles and trees are illustrative. No specific tenant is assigned a storefront.
+
+The [overhead view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427172) shows a blue square with a crescent and stars opposite 3栋. A [swim venue](https://huodong.com/venue/detail/xhshlx) gives this location. The [advertised pool area](https://gz.fang.anjuke.com/loupan/240881.html) has no clear boundary in the aerial. The [garden](../mingdu-court.js) therefore models the visible patterned surface, with no assumed waterline. Paths under trees, the retaining wall height and the number of steps are estimates. [Parking and lamps](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/59d81b2f-33b2-49ad-9062-14619ae80440/1400x1050.jpg?t=1), [planters](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/cc189842-a3b3-4bdf-9932-6090fa0a1e7a/1400x1050.jpg?t=1) and [terraces](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/60113b41-35d3-47c0-9677-3adaccade221/1400x1050.jpg?t=1) follow the estate gallery.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The photographs and Esri World Imagery were used as references only. The game and comparison maps use locally generated geometry.

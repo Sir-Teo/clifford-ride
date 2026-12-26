@@ -70,6 +70,8 @@ const path=require('node:path');
         school.filter(t=>t.yuxian==='gallery').length!==3)throw new Error('Yuxian School site missing');
       if(W.tops.filter(t=>t.construction&&t.floors===0&&t.top>64).length!==1||
         W.tops.filter(t=>t.luyi25&&t.floors===4).length!==1)throw new Error('Hongfu pit or 15th Street #25 missing');
+      const mingdu=W.tops.filter(t=>t.mingdu);
+      if(mingdu.length!==11||!mingdu.every(t=>t.floors===32&&t.lobby))throw new Error('Clifford Landmark tower fronts or lobbies missing');
       const huoli=W.tops.filter(t=>t.huoli);
       if(huoli.length!==12||!huoli.every(t=>t.floors===18&&t.lobby))throw new Error('Dynamic Garden tower fronts or lobbies missing');
       const breeze=W.tops.filter(t=>t.breeze);
@@ -187,6 +189,12 @@ const path=require('node:path');
         ['worksStreet',[915,47,-600],[865,52,-610],false],
         ['worksLuyi',[-98,23,-425],[-98,26,-440],false],
         ['worksLuyiTop',[-125,53,-475],[-98,25,-448],false],
+        ['mingduHigh',[-663,129,-79],[-636,43,-222],false],
+        ['mingduGate',[-612.4,13,-139],[-612.4,15.6,-165],false],
+        ['mingduDrive',[-607,12.7,-150],[-617,18,-180],false],
+        ['mingduStreet',[-746,14.65,-132],[-721,18,-150],false],
+        ['mingduGarden',[-701,32,-196],[-681,18,-240],false],
+        ['mingduFrame',[-654,78,-112],[-671,83,-165],false],
         ['huoliHigh',[30,101,-659],[32,32,-713],false],
         ['huoliFrame',[17,64,-702],[16,65,-755],false],
         ['huoliGate',[40,24,-599.55],[39,25.7,-612],false],

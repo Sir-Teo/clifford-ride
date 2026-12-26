@@ -34,6 +34,7 @@ Use the main roundabout, the lake and island, the east side of the sports field,
 | [B区](bqu-evidence.md) | Rebuilt eleven strips between 福华路 and 福临路 and placed the two signs on 福临十一街. | The aerial suggests 293 roof groups. The 738 entrances and individual renovations are estimates. |
 | [C区](cqu-evidence.md) | Rebuilt 21 strips of terraces and placed the arches on different floors along 福华十一街 and 福华二十二街. | Roof repeats suggest 590 stairs. The tree cover obscures some southern roof edges. |
 | [鸿福路 and 绿怡十五街](hongfu-site.md) | Modelled a construction pit near the kindergarten and a separate four-storey apartment block at No. 25. | The construction stage follows the overhead image. The apartment finishes follow nearby buildings. |
+| [祈福名都](mingdu-evidence.md) | Eleven towers, the shop row, two gate roofs and a crescent-and-star court. | Storey counts, opening sizes and retail divisions are provisional. The visible blue square has no assumed waterline. |
 | [活力花园](huoli-garden.md) | Rebuilt twelve elevations, the south gate, the island and the footbridge between the two mapped basins. | The heights of the bridge and individual trellises, planting and the elephant locations are estimates. |
 | [活力花园二期](huoli-layout.md) | Added two residential towers and a lower northern annex. | Heights are estimated. The exact outlines at ground level remain unknown. |
 

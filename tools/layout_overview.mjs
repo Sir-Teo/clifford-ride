@@ -6,6 +6,8 @@ import {hupanTrees} from '../hupan-trees.js';
 import {haiqingGardens} from '../haiqing-gardens.js';
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingPools,haiqingBanks} from '../haiqing-park.js';
+import {mingduMap,mingduBlocked,mingduCars,mingduPlants} from '../mingdu-court.js';
+import {mingduGateMap,mingduGateBlocked,mingduGateCars,mingduGatePlants} from '../mingdu-gate.js';
 import {huoliMap,huoliBlocked,huoliPlants} from '../huoli-lake.js';
 import {huoliGateMap,blocksHuoliGate,gatePlants} from '../huoli-gate.js';
 import {schoolGround,gallery} from '../yuxian-site.js';
@@ -61,12 +63,14 @@ const beforeBreeze=process.argv.includes('--without-breeze');
 const beforeYuxian=beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore||
   beforeBreeze||process.argv.includes('--without-yuxian');
 const beforeHuoli=beforeYuxian||process.argv.includes('--without-huoli');
+const beforeMingdu=beforeHuoli||process.argv.includes('--without-mingdu');
 // Skip both overlays at source. The south-D houses are appended before
 // the older district models, and their planting clearances remove items.
 const raw=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8'));
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
+if(beforeMingdu)delete D.mingdu;
 if(beforeHuoli)delete D.huoli;
 if(beforeYuxian){delete D.yuxian;delete D.dquSouth}
 if(beforeHujing||beforeCqu||beforeBqu||beforeAqu||beforeEqu||beforeShore||beforeBreeze)delete D.breeze;
@@ -104,6 +108,7 @@ for(const [X,Z,k,s] of D.items){
   if(k>1)continue;
   const t={x:X/10,z:Z/10,k,s:s/100};
   if(D.luyi25&&atLuyi25(t))continue;
+  if(D.mingdu&&(mingduBlocked(t)||mingduGateBlocked(t)))continue;
   if(D.huoli&&(huoliBlocked(t)||blocksHuoliGate(t)))continue;
   if(D.yuxian&&schoolGround(t))continue;
   if(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35)))continue;
@@ -181,6 +186,15 @@ function earlierCars(blocked){
     if(blocked(t))parkedCar(t);
   }
 }
+// Mingdu keeps the eleven tower outlines. Show the new low shop links,
+// gate, inner court and parked cars using the same geometry as the ride.
+let mingdu;
+if(D.mingdu){
+  mingdu={...mingduMap,gate:mingduGateMap};
+  for(const t of [...mingduPlants(),...mingduGatePlants()])if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
+  mingduCars().forEach(parkedCar);
+  mingduGateCars().forEach(parkedCar);
+}else if(beforeMingdu&&!beforeHuoli)earlierCars(t=>mingduBlocked(t)||mingduGateBlocked(t));
 // E区 keeps the full roof in the game data. Split the map face along
 // the same divisions as the door model, and retain the apartment courts.
 const cuihuBlocks=[];
@@ -266,7 +280,7 @@ if(D.hupan){
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
-  huoli,breeze,lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
+  mingdu,huoli,breeze,lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),
   areas:D.areas.map(([k,p])=>[k,pts(p)]),zones:D.zones.map(z=>pts(z[3]))}));
