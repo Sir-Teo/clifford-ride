@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blocksNarrowLane,narrowLaneTarget,spatialHash,vehicleContact} from '../navigation.js';
+import {blocksNarrowLane,narrowLaneTarget,spatialHash,vehicleContact,crossingAhead} from '../navigation.js';
 
 test('a parking space clear of one arm can obstruct the next arm of the hospital bend',()=>{
   const roads=spatialHash(24);
@@ -63,4 +63,19 @@ test('bumper contacts move the rider out through the nearest face at any heading
       assert.equal(vehicleContact(...point(0,dir*(hw+.01)),car),null);
     }
   }
+});
+
+test('an eastbound driver sees a bike turning across the south shore approach',()=>{
+  const car={x:221.4,z:872.2,v:8.18};
+  const bike={x:232.26,z:869.85,h:-1.92,v:2.96};
+  assert(Math.abs(bike.z-car.z)>1.9);
+  assert(crossingAhead(car,bike,1,0));
+  assert(!crossingAhead(car,{...bike,h:-Math.PI/2},1,0),'staying in a parallel lane');
+  assert(!crossingAhead(car,{...bike,h:-1.2},1,0),'turning away');
+  assert(!crossingAhead(car,{...bike,x:215},1,0),'already behind the driver');
+  assert(!crossingAhead({...car,v:0},{...bike,h:Math.PI/2},1,0),'separating');
+  assert(!crossingAhead({...car,v:1},bike,1,0),'outside the prediction window');
+  // Rotate the same encounter by 90 degrees.
+  assert(crossingAhead({x:-car.z,z:car.x,v:car.v},
+    {x:-bike.z,z:bike.x,h:bike.h+Math.PI/2,v:bike.v},0,1));
 });

@@ -42,7 +42,7 @@ const assert=require('node:assert/strict');
       if(window.ride.mode!=='ride')throw Error('Failed to start at '+name);
       btn('bCruise').click();
       const startX=b.x,startZ=b.z,startDist=b.dist,roads=new Set(),firstRoad=b.on.r.i;
-      let longest=0,still=0,off=0,max=0,jumps=0,first=null,walk=0,farthest=0;
+      let longest=0,still=0,off=0,max=0,jumps=0,first=null,firstOff=null,walk=0,farthest=0;
       window.recoveries=0;
       for(let t=0;t<1800;t++){
         const x=b.x,z=b.z,before=window.recoveries;
@@ -51,12 +51,15 @@ const assert=require('node:assert/strict');
         if(d>1)jumps++;
         if(d>max)max=d;
         if(!first&&(d>1 || window.recoveries>before))first={sec:+((t+1)*.05).toFixed(2),x,z,road:b.on?.r.i,street:b.on?.r.n,step:d,reset:window.recoveries>before};
-        if(!b.on||b.on.e>=.4)off++;
+        if(!b.on||b.on.e>=.4){
+          off++;
+          if(!firstOff)firstOff={sec:+(t*.05).toFixed(2),x,z,road:b.on?.r.i,edge:b.on?.e};
+        }
         if(d<.01){still++;longest=Math.max(longest,still)}else still=0;
         walk+=d;farthest=Math.max(farthest,Math.hypot(b.x-startX,b.z-startZ));
         roads.add(b.on?.r.i);
       }
-      return {sweep,i,name,firstRoad,roads:[...roads],logged_m:b.dist-startDist,actual_m:walk,farthest_m:farthest,end_m:Math.hypot(b.x-startX,b.z-startZ),longest_still_s:longest*.05,off_s:off*.05,peak_step_m:max,jumps,reset:window.recoveries,first,cruising:btn('bCruise').getAttribute('aria-pressed')};
+      return {sweep,i,name,firstRoad,roads:[...roads],logged_m:b.dist-startDist,actual_m:walk,farthest_m:farthest,end_m:Math.hypot(b.x-startX,b.z-startZ),longest_still_s:longest*.05,off_s:off*.05,peak_step_m:max,jumps,reset:window.recoveries,first,firstOff,cruising:btn('bCruise').getAttribute('aria-pressed')};
     },{sweep,i});
     runs.push(row);
     console.log(sweep,i,row.name,row.jumps,row.reset,row.longest_still_s,row.off_s);

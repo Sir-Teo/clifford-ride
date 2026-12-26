@@ -160,3 +160,15 @@ export function vehicleContact(x,z,car) {
   const end=Math.sign(along||1)*halfLength-along;
   return Math.abs(end)<Math.abs(side)?[x+end*s,z+end*c]:[x+side*c,z-side*s];
 }
+
+// Traffic also needs to see a rider who is turning across its lane. Measure
+// the lateral separation at the projected meeting time in the car's frame.
+export function crossingAhead(car,bike,fx,fz) {
+  const dx=bike.x-car.x,dz=bike.z-car.z;
+  const ahead=dx*fx+dz*fz,side=dx*fz-dz*fx;
+  if(ahead<=0 || ahead>=18 || Math.abs(side)<1.9)return false;
+  const vx=Math.sin(bike.h)*bike.v,vz=-Math.cos(bike.h)*bike.v;
+  const closing=car.v-vx*fx-vz*fz;
+  if(closing<=0 || ahead>closing*1.5)return false;
+  return Math.abs(side+(vx*fz-vz*fx)*ahead/closing)<1.9;
+}

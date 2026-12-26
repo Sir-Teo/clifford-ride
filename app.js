@@ -12,7 +12,7 @@ import {distantTrees} from './distance.js';
 import {roadFollower} from './follower.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane,vehicleContact} from './navigation.js';
+import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksNarrowLane,vehicleContact,crossingAhead} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -189,7 +189,7 @@ for(let i=0;i<NV+4;i++){const b=i>=NV;veh.push({bus:b,i:b?i-NV>>1:i>>3,k:b?(i-NV
 function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null}
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
-    let lim=f.sp;const fx=Math.sin(f.h),fz=Math.cos(f.h);const ahead=(X,Z,r)=>{const dx=X-f.x,dz=Z-f.z,a=dx*fx+dz*fz,s=Math.abs(dx*fz-dz*fx);if(a>0&&a<r&&s<1.9)lim=Math.min(lim,Math.max(0,(a-(f.bus?8:6))*.8))};if(f.x!=null){if(mode==='ride')ahead(bike.x,bike.z,18);for(const o of veh)if(o!==f&&o.x!=null&&Math.cos(o.h-f.h)>.3)ahead(o.x,o.z,16)}
+    let lim=f.sp;const fx=Math.sin(f.h),fz=Math.cos(f.h);const ahead=(X,Z,r,crossing=false)=>{const dx=X-f.x,dz=Z-f.z,a=dx*fx+dz*fz,s=Math.abs(dx*fz-dz*fx);if(a>0&&a<r&&(s<1.9||crossing))lim=Math.min(lim,Math.max(0,(a-(f.bus?8:6))*.8))};if(f.x!=null){if(mode==='ride')ahead(bike.x,bike.z,18,crossingAhead(f,bike,fx,fz));for(const o of veh)if(o!==f&&o.x!=null&&Math.cos(o.h-f.h)>.3)ahead(o.x,o.z,16)}
     f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;continue}
     const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,o=f.r.one?f.r.w*.16:f.r.w*.23,[X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
     const y=surf(f.x,f.z),sl=Math.atan2(ground(f.x+fx*2,f.z+fz*2)-ground(f.x-fx*2,f.z-fz*2),4);m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y,f.z),q0.setFromEuler(new T.Euler(-sl,f.h,0,'YXZ')),v1.setScalar(1)))}
