@@ -12,8 +12,8 @@ python tools/layout_overview.py media/yuxiu-before.png --tiles 19 427165 227765 
 python tools/layout_overview.py media/yuxiu-after.png --tiles 19 427165 227765 6 5 --indexed
 python tools/layout_overview.py media/mingdu-before.png --tiles 19 427170 227759 6 5 --indexed --without-mingdu
 python tools/layout_overview.py media/mingdu-after.png --tiles 19 427170 227759 6 5 --indexed
-python tools/layout_overview.py media/huoli-before.png --tiles 19 427180 227753 6 4 --indexed --without-huoli
-python tools/layout_overview.py media/huoli-after.png --tiles 19 427180 227753 6 4 --indexed
+python tools/layout_overview.py media/huoli-before.png --tiles 19 427180 227752 6 5 --indexed --without-huoli
+python tools/layout_overview.py media/huoli-after.png --tiles 19 427180 227752 6 5 --indexed
 python tools/layout_overview.py media/yuxian-before.png --tiles 19 427195 227766 6 5 --indexed --without-yuxian
 python tools/layout_overview.py media/yuxian-after.png --tiles 19 427195 227766 6 5 --indexed
 python tools/layout_overview.py media/breeze-before.png --tiles 19 427165 227768 5 7 --indexed --without-breeze
@@ -30,12 +30,14 @@ python tools/layout_overview.py media/bqu-before.png --tiles 19 427190 227759 5 
 python tools/layout_overview.py media/bqu-after.png --tiles 19 427190 227759 5 8 --indexed
 python tools/layout_overview.py media/cqu-before.png --tiles 19 427188 227756 4 14 --indexed --without-cqu
 python tools/layout_overview.py media/cqu-after.png --tiles 19 427188 227756 4 14 --indexed
-python tools/layout_overview.py media/hujing-before.png --tiles 19 427179 227766 7 12 --indexed --without-hujing
-python tools/layout_overview.py media/hujing-after.png --tiles 19 427179 227766 7 12 --indexed
+python tools/layout_overview.py media/hujing-before.png --tiles 19 427179 227766 7 13 --indexed --without-hujing
+python tools/layout_overview.py media/hujing-after.png --tiles 19 427179 227766 7 13 --indexed
 python tools/layout_overview.py media/shanquan-before.png --tiles 19 427162 227764 6 8 --indexed --without-shanquan
 python tools/layout_overview.py media/shanquan-after.png --tiles 19 427162 227764 6 8 --indexed
 python tools/layout_overview.py media/yueming-before.png --tiles 19 427167 227771 9 7 --indexed --without-yueming
 python tools/layout_overview.py media/yueming-after.png --tiles 19 427167 227771 9 7 --indexed
+python tools/layout_overview.py media/hospital-before.png --tiles 19 427176 227753 6 5 --indexed --without-hospital
+python tools/layout_overview.py media/hospital-after.png --tiles 19 427176 227753 6 5 --indexed
 python tools/layout_overview.py media/estate-after.png --scale 2 --indexed
 
 The five numbers are zoom, west column, north row, width and height in tiles.
@@ -104,7 +106,7 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     for pool in data.get('lakePools', []):
         draw.line(path(pool+[pool[0]]), '#e9dfc8', max(1, round(4.56*ppm)), joint='curve')
         draw.polygon(path(pool), '#489cb9', '#699d9d')
-    for name in ('xiaofeng', 'lakeside', 'eastCourt', 'crescent'):
+    for name in ('hospital', 'vehicleYard', 'lakeStreet', 'xiaofeng', 'lakeside', 'eastCourt', 'crescent'):
         site = data.get(name)
         if not site:
             continue
@@ -116,6 +118,9 @@ def render(data, tiles, scale=1, zones=True, trees=True):
         for pool in site['pools']:
             draw.polygon(path(pool), '#48a6bb', '#f3eedb', max(1, round(.5*ppm)))
         for court in site['courts']:
+            if name == 'vehicleYard':
+                draw.polygon(path(court), '#a9a8a2')
+                continue
             if name == 'xiaofeng':
                 draw.polygon(path(court), '#dbc5ac', '#95755a')
                 for r in (3, 5.2, 8.7):
@@ -460,6 +465,7 @@ if __name__ == '__main__':
     parser.add_argument('--scale', default=1, type=int, choices=[1, 2, 3, 4])
     parser.add_argument('--no-zones', action='store_true')
     parser.add_argument('--no-trees', action='store_true')
+    parser.add_argument('--without-hospital', action='store_true', help='Use the previous hospital, yard and Hujing plans')
     parser.add_argument('--without-estates', action='store_true', help='Use the earlier Estates School and Cultural Club plans')
     parser.add_argument('--without-yuxiu', action='store_true', help='Use the earlier Yuxiu, Mingjia, club and Kangyi plans')
     parser.add_argument('--without-mingdu', action='store_true', help='Use the earlier Clifford Landmark layout')
@@ -482,6 +488,8 @@ if __name__ == '__main__':
         parser.error('Tile dimensions must be positive and zoom nonnegative')
     helper = Path(__file__).with_suffix('.mjs')
     command = ['node', helper]
+    if args.without_hospital:
+        command.append('--without-hospital')
     if args.without_estates:
         command.append('--without-estates')
     if args.without_yuxiu:

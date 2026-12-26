@@ -1,0 +1,33 @@
+# 祈福医院 · Clifford Hospital
+
+[Ride the north drive](https://teozeng.dev/clifford-ride/#hospital) · [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital)
+
+The 197-metre ride heads east. Look right for the curved glass entrance of 一号楼, then the vertical gold lettering on the older tower. The bike stops opposite the fountain at 二号楼. Take over to pass either side of the stone basin and cross the inner drive to the steps. At night the edges of the basin and the stairs light up.
+
+## What the plans establish
+
+The [hospital’s 2024 guide](https://www.clifford-hospital.org/news/index_13197.html) and [visitor map](https://www.clifford-hospital.org/vancheerfile/Images/2024/7/20240729114128103.jpg) place No. 1 west of No. 2 and No. 3 to the southwest. The map distinguishes the north and south doors. It gives no dimensions for the fountains, steps or canopies.
+
+The [2017 environmental report](https://gdee.gd.gov.cn/attachment/0/359/359231/2953868.pdf#page=7) and [scaled plan on the next page](https://gdee.gd.gov.cn/attachment/0/359/359231/2953868.pdf#page=8) give the structural heights and floor counts. The [footprint review](qifu-references.md#four-parts-of-the-hospital) matches these to four OpenStreetMap records. The game keeps the original export and applies the [height corrections](../architecture.js) when the outlines match.
+
+| Part of the campus | Evidence and model |
+|---|---|
+| No. 1, records 920 and 921 | The tower rises 19 floors to 78 m. Its curved front and wings rise four floors to 20 m. The arched windows follow the short straight segments of the mapped frontage. |
+| No. 2, record 919 | The tower rises 25 floors to about 100 m. The model uses 99.9 m and fills the inside of the U-shaped outline to the sixth floor. The decorative cap projects above that height. |
+| Southwest block, record 918 | The model uses five floors and a narrower four-floor strip on the east. The width of the strip is estimated. The older plan labels a dining building here. The later visitor map marks No. 3 in this area. |
+
+## What the photographs add
+
+**No. 1.** The [hospital’s two-tower view](https://www.clifford-hospital.org/vancheerfile/images/2022/7/2022070100089599.jpg) shows the pale arches, blue-green glazing and stepped roofline. The [west entrance notes](hospital-west.md) explain how the canopy spans the curved drive. The [overhead view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227754/427177) suggests a broad, curved feature in front of the entrance. The game interprets it as two shallow basins, leaving the middle path open. Their precise outlines and water levels remain uncertain.
+
+**No. 2.** The [hospital gallery](https://www.clifford-hospital.org/about/hospital_p2.html) includes a [night approach](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230512112.jpg) showing two spilling bowls above a four-lobed basin, warm lights, planted walls, handrails and a flat canopy below the arch. The darker lettering and turquoise emblem are on the tall portal. The [daytime view](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230633864.jpg) gives another angle on the façade.
+
+The [forecourt model](../hospital-courts.js) places the fountain near (−241.6, −758.6) in game metres using the [overhead image](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227754/427179). Its longest span is about 8.2 m before adding the stone rim. The [portal](../hospital-east.js) follows the existing wall, centred at (−242.35, −724.65). That small east–west offset lies within the uncertainty of the image registration. The model uses eight steps to bridge the terrain and entrance level. The stair count, canopy depth, window divisions and light spacing are visual estimates.
+
+**钟屏岔道.** The [hospital’s daytime photo](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230633864.jpg) shows a flared silver structure beside a dark stone wall with bilingual lettering. [Overhead imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227753/427180) shows two circular crowns on opposite sides of the entrance road. The larger one stands on the hospital side. The [junction model](../hospital-junction.js) estimates the sign position from the diagonal line on the [adjacent tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227752/427179). Heights, rib spacing, lighting and the matching profile on the far side are interpretations.
+
+## What remains open
+
+The [hospital’s garden description](https://clifford-hospital.org/about/service.html) and the visitor guide identify elevated gardens on levels 6 and 8. [Opening coverage](https://meeting.dxy.cn/specials/qfyszrlf/tag/express) mentions four corridors between the two main buildings. The sources leave the exact paths and levels of those links unresolved. The reconstruction leaves the drive between the wings open. It concentrates on the two north approaches, with simpler treatment of the rear elevations. The rooftop garden layouts remain unverified.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The comparison shows two versions of the game, with no aerial photographs embedded.

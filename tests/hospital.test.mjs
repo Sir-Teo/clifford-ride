@@ -1,0 +1,227 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {hospitalSite,hospitalMap,hospitalBlocked,hospitalAxis,courtLift,
+  makeHospitalCourts} from '../hospital-courts.js';
+import {junctionBlocked,makeHospitalJunction} from '../hospital-junction.js';
+import {hospitalSteps,makeHospitalEast} from '../hospital-east.js';
+import {hospitalTrip,hospitalView,hospitalSpeed} from '../hospital-ride.js';
+
+W.setData(data);
+W.prepRoads();
+const {D,roads,ground,roadGap}=W;
+const close=(a,b,tol=1e-5)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
+const finite=(...values)=>assert.ok(values.every(Number.isFinite));
+
+// Match the two-metre perimeter sampling in world.makeBuildings.
+const [,floors,,,ring,,part]=D.buildings[919],p=W.pts(ring);
+let lo=-Infinity;
+for(const [i,[x,z]] of p.entries()){
+  const [X,Z]=p[(i+1)%p.length],n=Math.ceil(Math.hypot(X-x,Z-z)/2);
+  for(let j=0;j<n;j++)lo=Math.max(lo,ground(x+(X-x)*j/n,z+(Z-z)*j/n)+.25);
+}
+const tower={p,lo,top:lo+part.height,floors,podium:part.podium};
+const [east,west]=p.slice(4,6);
+const length=Math.hypot(east[0]-west[0],east[1]-west[1]);
+const C=(east[0]-west[0])/length,S=(west[1]-east[1])/length;
+const point=(u,d)=>[hospitalAxis+u*C-d*S,(east[1]+west[1])/2-u*S-d*C];
+const level=(x,z)=>ground(x,z)+hospitalSteps(x,z,ground,lo);
+
+const buffers=new Map(),boxes=[],walls=[],solids=[],signs=[],patches=[];
+const pen={fillRect(){},beginPath(){},roundRect(){},fill(){}};
+const env={...W,walls,mats:{lobbyGlass:{}},waterMat:{normalMap:null},night:[],cv:()=>[{},pen],tx:()=>({}),
+  buf(m){
+    if(!buffers.has(m))buffers.set(m,new W.Buf());
+    return buffers.get(m);
+  },
+  box(m,x,y,z,w,h,d,c,yaw=0,tilt=0){
+    finite(x,y,z,w,h,d,yaw,tilt);
+    assert.ok(Math.min(w,h,d)>0);
+    boxes.push({m,x,y,z,w,h,d,yaw});
+  },
+  solid(x,z,w,d,yaw=0){finite(x,z,w,d,yaw);solids.push({x,z,w,d,yaw})},
+  sign(text,x,y,z,yaw,w,h){finite(x,y,z,yaw,w,h);signs.push({text,x,y,z,yaw})},
+  cyl(m,x,y,z,r,h,c,n,R=r){finite(x,y,z,r,h,R);assert.ok(h>0&&roadGap(x,z)>Math.max(r,R))},
+  ball(m,x,y,z,r){finite(x,y,z,r);assert.ok(roadGap(x,z)>r)},
+  patch(x,z,X,Z,scale,draw,lift){
+    finite(x,z,X,Z,scale,lift);
+    draw(pen,X-x,Z-z);
+    patches.push({x,z,X,Z,lift});
+  }
+};
+const plants=makeHospitalCourts(env);
+makeHospitalEast(env,tower);
+
+test('the north campus requires the profiled towers and both mapped drives',()=>{
+  assert.ok(hospitalSite(D)&&D.hospitalNorth);
+  assert.ok(!hospitalSite(data));
+  for(const i of [919,921]){
+    assert.ok(!hospitalSite({...D,buildings:D.buildings.with(i,data.buildings[i])}));
+  }
+  for(const i of [604,613]){
+    const road=D.roads[i],shape=road[5];
+    const shifted=road.with(5,shape.with(0,shape[0]+1));
+    assert.ok(!hospitalSite({...D,roads:D.roads.with(i,shifted)}));
+  }
+});
+
+test('portal, fountain and cascade supply finite indexed meshes and north-facing signs',()=>{
+  for(const [name,b] of buffers){
+    assert.ok(b.ni>0&&b.ni%3===0,name);
+    assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite),name);
+    assert.ok(b.U.subarray(0,b.nv*2).every(Number.isFinite),name);
+    assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv),name);
+  }
+  assert.ok(buffers.get('clinicWater').ni>0&&buffers.get('clinicFlow').nv>0);
+  assert.ok(env.mats.clinicFlow.transparent&&!env.mats.clinicFlow.depthWrite);
+  assert.ok(env.night.some(([m])=>m===env.mats.clinicLight));
+  // From the north, the east half of each split inscription reads first.
+  const text=pattern=>signs.filter(s=>pattern.test(s.text)).sort((a,b)=>b.x-a.x)
+    .map(s=>s.text.replaceAll(' ','')).join('');
+  assert.equal(text(/[祈医]/),'祈福医院');
+  assert.equal(text(/[A-Z]/),'CLIFFORDHOSPITAL');
+  assert.ok(signs.every(s=>Math.cos(s.yaw)<-.99));
+  close(signs.find(s=>!s.text).x,hospitalAxis,.1);
+  const door=buffers.get('lobbyGlass'),fan=buffers.get('foyer');
+  assert.ok(Math.min(...Array.from({length:door.nv},(_,i)=>door.P[i*3+1]))<lo+.2);
+  let crest=0,edge=0;
+  for(let i=0;i<fan.nv;i++){
+    const x=fan.P[i*3],height=fan.P[i*3+1]-lo;
+    if(Math.abs(x-hospitalAxis)>7.9)edge=Math.max(edge,height);
+    else crest=Math.max(crest,height);
+  }
+  assert.ok(edge>14&&crest>edge+1);
+  // Keep the full-width stone header from covering the crown of the glass.
+  const y=lo+crest-.12;
+  assert.ok(!boxes.some(b=>b.w>=16&&b.y<y&&b.y+b.h>y&&b.z-b.d/2<point(0,1.326)[1]));
+});
+
+test('the riding surface follows the landing and the eight illuminated stair treads',()=>{
+  const treads=boxes.filter(b=>b.w>12&&b.w<13&&b.d<.5&&b.h<.08&&b.m==='plain')
+    .sort((a,b)=>b.z-a.z);
+  assert.equal(treads.length,8);
+  close(level(...point(0,4)),lo+.05);
+  const occupied=(x,z)=>solids.some(b=>{
+    const u=x-b.x,v=z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw);
+    return Math.abs(u*c-v*s)<=b.w/2&&Math.abs(u*s+v*c)<=b.d/2;
+  });
+  assert.ok(occupied(...point(0,1.17)));
+  for(let d=1.5;d<11.2;d+=.2)
+    for(const u of [-5,0,5])assert.ok(!occupied(...point(u,d)));
+  for(const [i,t] of treads.entries()){
+    const top=t.y+t.h;
+    if(i){
+      const step=treads[i-1].y+treads[i-1].h-top;
+      assert.ok(step>.12&&step<.2);
+    }
+    // The contact surface is a continuous ramp. At a tread midpoint it
+    // is within half a riser of the upper lip, including the marble nose.
+    const h=level(t.x,t.z);
+    assert.ok(top>=h&&top-h<.10);
+    for(const u of [-5,5])close(level(t.x+C*u,t.z-S*u),h);
+  }
+  let previous=level(...point(0,1));
+  for(let d=1.05;d<11;d+=.05){
+    const h=level(...point(0,d));
+    assert.ok(previous-h>=-1e-6&&previous-h<.025);
+    previous=h;
+  }
+  close(level(...point(0,11.05)),previous,.03);
+  close(hospitalSteps(...point(0,12),ground,lo),0);
+});
+
+test('all basin rims have collision edges and stay clear of the drives and both entrances',()=>{
+  assert.equal(hospitalMap.pools.length,3);
+  const water=buffers.get('clinicWater');
+  for(let i=0;i<water.nv;i++){
+    const [x,y,z]=water.P.subarray(i*3,i*3+3);
+    assert.ok(y>ground(x,z)+courtLift(x,z));
+  }
+  for(const ring of hospitalMap.pools){
+    for(const [i,[x,z]] of ring.entries()){
+      const [X,Z]=ring[(i+1)%ring.length];
+      assert.ok(walls.some(([a,b,c,d])=>x===a&&z===b&&X===c&&Z===d));
+      const n=Math.ceil(Math.hypot(X-x,Z-z)/.3);
+      for(let j=0;j<n;j++){
+        const u=x+(X-x)*j/n,v=z+(Z-z)*j/n;
+        assert.ok(roadGap(u,v)>.38);
+        if(u< -340)assert.ok(Math.abs(u+377.7)>6);
+        else assert.ok(v< -742.62);
+      }
+    }
+  }
+  for(const {x,z,w,d,yaw} of solids){
+    for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
+      const X=x+u*Math.cos(yaw)+v*Math.sin(yaw),Z=z-u*Math.sin(yaw)+v*Math.cos(yaw);
+      assert.ok(roadGap(X,Z)>.1);
+    }
+  }
+  for(const {x,z,X,Z,lift} of patches){
+    for(const u of [x,X])for(const v of [z,Z])assert.ok(roadGap(u,v)>0);
+    // Sample the exposed paving beside the raised stair and basin.
+    const a=x+.85,b=(z+Z)/2;
+    if(hospitalMap.decks.some(p=>W.inside(p,a,b)))
+      close(Math.max(courtLift(a,b),hospitalSteps(a,b,ground,lo)),lift);
+  }
+  for(const {x,z} of plants){
+    assert.ok(roadGap(x,z)>1);
+    assert.ok(Math.abs(x-hospitalAxis)>7.5);
+    assert.ok(!hospitalMap.pools.some(p=>W.inside(p,x,z)));
+  }
+  const masks=[...hospitalMap.pools,...hospitalMap.decks];
+  for(const [a,b,k] of D.items){
+    const x=a/10,z=b/10;
+    if(masks.some(p=>W.inside(p,x,z)))assert.ok(hospitalBlocked({x,z,k}),[x,z,k].join());
+  }
+});
+
+test('the hospital guide follows drive 613 past No. 1 to the No. 2 fountain axis',()=>{
+  const trip=hospitalTrip(roads),r=roads[613];
+  assert.ok(trip&&hospitalSpeed>1&&hospitalSpeed<=2.1);
+  for(const stale of [null,{...r,one:1},{...r,len:230},{...r,p:r.p.map(([x,z])=>[x+1,z])}])
+    assert.equal(hospitalTrip(roads.with(613,stale)),null);
+  close(trip.length,197,.05);
+  for(const leg of trip.segments)assert.ok(leg.r===r&&leg.dir===1);
+  let prev=hospitalView(0,trip.length);
+  for(let d=.25;d<trip.length;d+=.25){
+    const [x,z]=trip.point(d),[X,Z]=W.at(r,103.2+d);
+    close(x,X);close(z,Z);
+    close(courtLift(x,z),0);
+    close(hospitalSteps(x,z,ground,lo),0);
+    const view=hospitalView(d,trip.length-d);
+    assert.ok(Math.abs(view.pan-prev.pan)*4*hospitalSpeed<.13);
+    assert.ok(Math.abs(view.tilt-prev.tilt)*4*hospitalSpeed<.06);
+    prev=view;
+  }
+  for(const [d,X,Z] of [[62,-377.7,-746.2],[trip.length,hospitalAxis,-724.65],
+    [trip.length,-241.6,-758.6]]){
+    const [x,z]=trip.point(d),view=hospitalView(d,trip.length-d);
+    const yaw=trip.segments.find(s=>s.to>=d).heading-view.pan;
+    assert.ok(Math.cos(yaw-Math.atan2(X-x,z-Z))>.99);
+    assert.ok(view.tilt>.2&&view.tilt<.6);
+  }
+});
+
+test('the two flared frames keep kerbs clear and the roadside name faces the turn',()=>{
+  const pillars=[],inscriptions=[],mesh=new W.Buf();
+  makeHospitalJunction({...env,buf:()=>mesh,solid:(...a)=>pillars.push(a),sign:(...a)=>inscriptions.push(a)});
+  assert.equal(pillars.length,3);
+  assert.ok(mesh.ni>0&&mesh.ni<12000);
+  assert.ok(mesh.P.subarray(0,mesh.nv*3).every(Number.isFinite));
+  for(const [x,z,w,d,a=0] of pillars){
+    for(const u of [-w/2,0,w/2])for(const v of [-d/2,0,d/2]){
+      const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);
+      assert.ok(roadGap(X,Z)>.75);
+      assert.ok(junctionBlocked({x:X,z:Z,k:0}));
+      assert.ok(!junctionBlocked({x:X,z:Z,k:4}));
+    }
+  }
+  assert.equal(inscriptions.length,3);
+  const [title,x,y,z,angle]=inscriptions[1];
+  assert.equal(title.replaceAll(' ',''),'祈福医院');
+  assert.equal(inscriptions[2][0],'CLIFFORD HOSPITAL');
+  const dx=-167.5-x,dz=-863-z;
+  assert.ok((dx*Math.sin(angle)+dz*Math.cos(angle))/Math.hypot(dx,dz)>.7);
+  assert.ok(y>ground(x,z)+2);
+});

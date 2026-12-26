@@ -1,3 +1,7 @@
+import {hospitalMap,hospitalBlocked} from '../hospital-courts.js';
+import {hospitalWestBlocked} from '../hospital-west.js';
+import {vehicleYardMap,vehicleYardBlocked} from '../vehicle-yard.js';
+import {lakeStreetMap,lakeStreetBlocked} from '../lake-street.js';
 import {xiaofengBlocked,xiaofengMap} from '../xiaofeng-site.js';
 import {lakesideBlocked,lakesideMap} from '../lakeside-site.js';
 import {eastCourtBlocked,eastCourtMap} from '../east-court.js';
@@ -90,6 +94,11 @@ if(beforeYuxiu)raw.yuxiu=true;
 if(beforeYuxian)raw.yuxian=raw.dquSouth=true;
 W.setData(raw);
 const {D,pts,metroSite}=W;
+if(beforeEstates||process.argv.includes('--without-hospital')){
+  delete D.hospitalNorth;
+  delete D.vehicleYard;
+  delete D.lakeStreet;
+}
 if(beforeEstates){
   delete D.xiaofeng;
   delete D.lakeside;
@@ -137,6 +146,7 @@ if(D.fireStation)buildings.push([5,3,pts(D.fireStation[4])]);
 // plan in full and suppress the source records by identity in the main loop.
 const replaced=new Set([D.mingjia?.old,D.cultureClub?.old,...(D.estatesSchool?.old??[]),...(D.west?.old??[])]);
 for(const b of [...(D.kangyiInfill??[]),...(D.mingjia?.plan??[]),...(D.hilltop?.plan??[]),
+    ...(D.lakeStreet?.plan??[]),...(D.vehicleYard?.plan??[]),
     ...(D.xiaofeng?.plan??[]),...(D.lakeside?.plan??[]),...(D.eastCourt?.plan??[]),...(D.crescent?.plan??[]),
     ...(D.west?.plan??[]),...(D.estatesSchool?.plan??[]),...(D.cultureClub?.plan??[])])
   buildings.push([b[0],b[1],pts(b[4])]);
@@ -158,6 +168,8 @@ for(const [X,Z,k,s] of D.items){
   const t={x:X/10,z:Z/10,k,s:s/100};
   if((D.lakeside&&lakesideBlocked(t))||(D.eastCourt&&eastCourtBlocked(t))||
       (D.crescent&&crescentBlocked(t))||(!beforeEstates&&transportBlocked(t)))continue;
+  if((D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)))||
+     (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t)))continue;
   if(D.xiaofeng&&xiaofengBlocked(t))continue;
   if(D.west&&westBlocked(t))continue;
   if((D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t)))continue;
@@ -176,7 +188,8 @@ for(const [X,Z,k,s] of D.items){
      gardenBlocked(t)||blocksSchoolGarage(t)||homes.blocksItem(t)||rows.blocksItem(t))continue;
   trees.push([t.x,t.z,s/100,k]);
 }
-for(const campus of [D.xiaofeng&&xiaofengMap,D.lakeside&&lakesideMap,D.eastCourt&&eastCourtMap,D.crescent&&crescentMap,
+for(const campus of [D.lakeStreet&&lakeStreetMap,D.vehicleYard&&vehicleYardMap,D.hospitalNorth&&hospitalMap,
+    D.xiaofeng&&xiaofengMap,D.lakeside&&lakesideMap,D.eastCourt&&eastCourtMap,D.crescent&&crescentMap,
     D.west&&westMap,D.estatesSchool&&estatesMap,D.cultureClub&&cultureClubMap,
     D.hilltop&&hilltopMap,D.yuxiu&&yuxiuMap,D.mingjia&&mingjiaMap])
   for(const {x,z,k=0,s=1} of campus?.trees??[])if(k<2)trees.push([x,z,s,k]);
@@ -354,6 +367,8 @@ if(D.hupan){
   }
 }
 process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,privatePools,trees,buildings,
+  hospital:D.hospitalNorth?hospitalMap:null,vehicleYard:D.vehicleYard?vehicleYardMap:null,
+  lakeStreet:D.lakeStreet?lakeStreetMap:null,
   xiaofeng:D.xiaofeng?xiaofengMap:null,
   lakeside:D.lakeside?lakesideMap:null,eastCourt:D.eastCourt?eastCourtMap:null,
   crescent:D.crescent?crescentMap:null,

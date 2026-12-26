@@ -10,6 +10,12 @@ import {makeBanshanGarden} from './banshan-garden.js';
 import {waterClub} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
+import {makeHospitalWest} from './hospital-west.js';
+import {makeHospitalEast} from './hospital-east.js';
+import {makeHospitalJunction} from './hospital-junction.js';
+import {makeHospitalCourts} from './hospital-courts.js';
+import {makeVehicleYard} from './vehicle-yard.js';
+import {makeLakeStreet} from './lake-street.js';
 import {makeXiaofengTowers} from './xiaofeng-towers.js';
 import {makeXiaofengGrounds} from './xiaofeng-site.js';
 import {makeLakeside} from './lakeside-school.js';
@@ -354,7 +360,7 @@ function estateSchool(){let f=face(-628,-78,0,1,40);f&&sign('祈福新村学校'
 // ---------- hospital
 // The long north face and its two recessed wings. The 2017 plan gives
 // the levels, the spacing of piers and lights follows the 2023 photograph.
-function hospitalFront(tower){
+function hospitalFront(tower,site){
   const {p,top,lo,floors,podium}=tower,step=(top-lo-1)/floors;
   const white=lin('#fffdf5'),red=lin('#aa291c'),shadow=lin('#344750');
   for(let i=0;i<p.length;i++){
@@ -391,17 +397,20 @@ function hospitalFront(tower){
     block(L/2,belt,.5,L+.6,.64,1.4,white);
     block(L/2,belt+.48,.44,L+.7,.36,1.6,red);
     if(centre){
-      // A recessed glazed lobby with a fanlight over the entrance canopy.
-      const mid=L/2,spring=lo+9;
-      block(mid,lo+4.5,.38,15,9,.14,shadow);
-      put('white',new T.CircleGeometry(7.5,28,0,PI),at(...point(mid,spring,.45),angle),shadow);
-      for(let q=-5;q<=5;q++){
-        const dx=q*1.3,h=9+Math.sqrt(7.5**2-dx**2);
-        block(mid+dx,lo+h/2,.5,.13,h,.16,white);
+      if(W.D.hospitalNorth)makeHospitalEast(site,tower);
+      else{
+        // A recessed glazed lobby with a fanlight over the entrance canopy.
+        const mid=L/2,spring=lo+9;
+        block(mid,lo+4.5,.38,15,9,.14,shadow);
+        put('white',new T.CircleGeometry(7.5,28,0,PI),at(...point(mid,spring,.45),angle),shadow);
+        for(let q=-5;q<=5;q++){
+          const dx=q*1.3,h=9+Math.sqrt(7.5**2-dx**2);
+          block(mid+dx,lo+h/2,.5,.13,h,.16,white);
+        }
+        for(const dy of [3.4,8.9,12.3])block(mid,lo+dy,.5,dy>9?13.4:15,.2,.18,white);
+        for(const side of [-1,1])block(mid+side*8.4,lo+step*3,.44,1.15,step*6,.7,white);
+        sign('祈 福 医 院',...point(mid,belt-3.2,.56),angle,14,3.4,{fg:'#14647b',glow:.36});
       }
-      for(const dy of [3.4,8.9,12.3])block(mid,lo+dy,.5,dy>9?13.4:15,.2,.18,white);
-      for(const side of [-1,1])block(mid+side*8.4,lo+step*3,.44,1.15,step*6,.7,white);
-      sign('祈 福 医 院',...point(mid,belt-3.2,.56),angle,14,3.4,{fg:'#14647b',glow:.36});
       const columns=14,w=L/columns;
       for(let q=0;q<columns;q++)for(let f=podium;f<floors-1;f++){
         const s=w*(q+.5),y=lo+step*f+.68;
@@ -438,15 +447,22 @@ function hospitalFront(tower){
     block(L/2,top-.65,.38,L+.5,.45,1.52,white);
   }
 }
-function hospital(){
+function hospital(site){
+  const north=W.D.hospitalNorth;
+  if(north){
+    lakeItems.push(...makeHospitalCourts({...site,cv,tx}));
+    makeHospitalWest(site);
+  }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
-  if(tower)hospitalFront(tower);
+  if(tower)hospitalFront(tower,site);
   const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
-  for(const[x,z,dx,dz,w]of[[-376,-734,0,-1,26],...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
+  for(const[x,z,dx,dz,w]of[...(north?[]:[[-376,-734,0,-1,26]]),...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
   for(const[x,z,dx]of[[-292,-690,-1],[-191,-690,1]]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
-  for(const[x,z]of[[-376,-761],[-240,-725]]){const f=face(x,z,0,-1,45);if(!f)continue;const y=ground(f.x,f.z-7),X=f.x,Z=f.z-4.5;if(roadGap(X,Z)<4)continue;box('white',X,y+5,Z,22,.8,9,WH);box('white',X,y+5.8,Z,23,.3,10,lin('#b55a38'));for(const i of[-9.6,-3.4,3.4,9.6]){cyl('white',X+i,y-.3,Z-3.6,.42,5.4,WH,16);solid(X+i,Z-3.6,.8,.8)}sign('CLIFFORD HOSPITAL',X,y+5.42,Z-4.52,PI,15,.75,{fg:teal,serif:true,glow:1});if(tower&&x===-240)continue;for(let i=0;i<9;i++){const q=(i-4)*4.6;if(Math.abs(q)<3)continue;put('glass',new T.CircleGeometry(1.4,16,0,PI),at(X+q,y+10.6,f.z-.1,PI),[.8,.95,1]);box('glass',X+q,y+7.3,f.z-.06,2.8,3.3,.06,[.8,.95,1])}}
-  const fz=-776;if(roadGap(-376,fz)>7)fountain(-376,fz,6,2);if(roadGap(-240,-760)>9){hedge(-240,-760,7,0,2*PI,.7,.9);cyl('plain',-240,ground(-240,-760)-.2,-760,1,1.8,'#d9d3c6',16);cyl('plain',-240,ground(-240,-760)+1.6,-760,.42,2.4,'#f2f0ea',12,.24);ball('plain',-240,ground(-240,-760)+4.3,-760,.34,'#f2f0ea')}
-  for(const[x,z]of[[-176,-833],[-113,-848]]){const y=ground(x,z);cyl('white',x,y,z,.22,7,WH,10);put('white',new T.ConeGeometry(8,2.6,24,1,true),at(x,y+6.4,z),[.97,.97,.95]);if(roadGap(x,z)>.5)solid(x,z,.5,.5)}}
+  if(!north)for(const[x,z]of[[-376,-761],[-240,-725]]){const f=face(x,z,0,-1,45);if(!f)continue;const y=ground(f.x,f.z-7),X=f.x,Z=f.z-4.5;if(roadGap(X,Z)<4)continue;box('white',X,y+5,Z,22,.8,9,WH);box('white',X,y+5.8,Z,23,.3,10,lin('#b55a38'));for(const i of[-9.6,-3.4,3.4,9.6]){cyl('white',X+i,y-.3,Z-3.6,.42,5.4,WH,16);solid(X+i,Z-3.6,.8,.8)}sign('CLIFFORD HOSPITAL',X,y+5.42,Z-4.52,PI,15,.75,{fg:teal,serif:true,glow:1});if(tower&&x===-240)continue;for(let i=0;i<9;i++){const q=(i-4)*4.6;if(Math.abs(q)<3)continue;put('glass',new T.CircleGeometry(1.4,16,0,PI),at(X+q,y+10.6,f.z-.1,PI),[.8,.95,1]);box('glass',X+q,y+7.3,f.z-.06,2.8,3.3,.06,[.8,.95,1])}}
+  if(!north){const fz=-776;if(roadGap(-376,fz)>7)fountain(-376,fz,6,2);if(roadGap(-240,-760)>9){hedge(-240,-760,7,0,2*PI,.7,.9);cyl('plain',-240,ground(-240,-760)-.2,-760,1,1.8,'#d9d3c6',16);cyl('plain',-240,ground(-240,-760)+1.6,-760,.42,2.4,'#f2f0ea',12,.24);ball('plain',-240,ground(-240,-760)+4.3,-760,.34,'#f2f0ea')}
+  }
+  if(north)makeHospitalJunction(site);
+  else for(const[x,z]of[[-176,-833],[-113,-848]]){const y=ground(x,z);cyl('white',x,y,z,.22,7,WH,10);put('white',new T.ConeGeometry(8,2.6,24,1,true),at(x,y+6.4,z),[.97,.97,.95]);if(roadGap(x,z)>.5)solid(x,z,.5,.5)}}
 // ---------- hotel, offices, Clifford Wonderland, traffic centre
 const RB=['#d8322b','#ee8a1e','#f2cf2b','#3aa648','#2b7fc9','#6b3fa0'];
 export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];const q0=(x,z)=>inBld(x,z)||x<679||x>742||z<-840||z>-776||Math.hypot(x-690,z+822)<7||Math.hypot(x-732,z+790)<8;
@@ -789,6 +805,8 @@ export function makeLandmarks(scene){
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
   const site={...W,...campus};
   lakeItems=[];
+  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
+  if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));
   if(W.D.xiaofeng){
     makeXiaofengTowers(site);
     lakeItems.push(...makeXiaofengGrounds(site));
@@ -853,6 +871,6 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
-  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital();M('hospital');northEast();makeTransportRoof(site);M('ne');metro();lake();M('lake');
+  schoolCanopy({ground,box,walls});cliffordSchool();M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast();makeTransportRoof(site);M('ne');metro();lake();M('lake');
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
   {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}

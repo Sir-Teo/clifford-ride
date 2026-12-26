@@ -33,6 +33,9 @@ import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeHeight,edgeMesh} from './terrain-edge.js';
 import {hillsideBase} from './hillside-base.js';
+import {hospitalSite} from './hospital-courts.js';
+import {vehicleYardModel} from './vehicle-yard.js';
+import {lakeStreetModel} from './lake-street.js';
 import {xiaofengModel,xiaofengTerraces} from './xiaofeng-site.js';
 import {lakesideModel,lakeTerraces} from './lakeside-site.js';
 import {eastCourtModel} from './east-court.js';
@@ -88,7 +91,8 @@ export function setData(d){metroSite=stationSite(d.buildings);D=shanModel(yueMod
   D=westModel(estatesSchoolModel(cultureClubModel(D)));
   D=lakesideModel(eastCourtModel(crescentModel(D)));
   lakeTerraces(D,terr,box);
-  D=xiaofengModel(D);
+  D=xiaofengModel(vehicleYardModel(lakeStreetModel(D)));
+  if(hospitalSite(D))D={...D,hospitalNorth:true};
   xiaofengTerraces(D,terr,box);
   if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
     ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
@@ -621,7 +625,8 @@ function kerbs(bays){
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
 export function makeRoads(bays=D.bays||[]){
-  kerbs(bays.concat(gardenCuts,D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[]));
+  kerbs(bays.concat(gardenCuts,D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+    D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]));
   const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
@@ -737,6 +742,9 @@ export function makeBuildings(){
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
+      // The two north elevations carry their own bands, arches and eaves.
+      const hospitalFace=D.hospitalNorth&&((bi===921&&(i<=13||i===23))||(bi===920&&i<=4)||
+        (bi===919&&(i===0||i===4||i===8)));
       const entry=lobby?.edge===i,retail=shop&&!entry;
       const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
@@ -749,7 +757,7 @@ export function makeBuildings(){
       // shops stand at pavement level, whatever the slope
       // a long front on a hill steps down it in sections; tall bases without shops get windows
       const N=Math.ceil(L/10.5),at=t=>[a[0]+dx*t,a[1]+dz*t],sb=nb/N;
-      if(retail||(!entry&&!district&&!diewu&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
+      if(retail||(!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
         if(mall&&wonderlandOpening(i,e,N)){
           q(Q,hi,y0,0,l/3,0,fh/3,stone);
           shopAt=(shopAt+Math.max(1,Math.round(sb)))%16;
@@ -852,7 +860,7 @@ export function makeBuildings(){
         ledge(top+par-.25,.25,.56,trim);
       }
       if(st===7&&L>2){ledge(top+par-.1,.34,1.15,[.95,.95,.93]);for(let f=1;f<F;f++)ledge(hi+f*fh-.12,.16,.42,[.93,.93,.9])}
-      if(st===8&&!hotel&&L>2){ledge(top+par-.45,.5,1,lin(part?'#a83621':'#b55a38'));ledge(top-fh*2,.45,.55,[.95,.94,.9]);if(F>8)ledge(hi+fh*(podium||4),.5,.7,[.95,.94,.9])}
+      if(st===8&&!hotel&&!hospitalFace&&L>2){ledge(top+par-.45,.5,1,lin(part?'#a83621':'#b55a38'));ledge(top-fh*2,.45,.55,[.95,.94,.9]);if(F>8)ledge(hi+fh*(podium||4),.5,.7,[.95,.94,.9])}
       if(st===0&&F>1&&L>3&&sty!=='mid')ledge(hi+fh-.1,.14,.14,trim);
       if(!district&&sty==='mid'&&L>3){ledge(hi+fh-.12,.3,.16,trim);ledge(top-.3,.16,.2,trim);ledge(top-.14,.2,.38,trim)}
       if(own&&own.ped&&L>7){// gable over the middle of the front, tiled behind

@@ -9,6 +9,14 @@ import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
+import {hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
+  vehicleYardTrip,vehicleYardSpeed,vehicleYardView} from './hospital-ride.js';
+import {junctionBlocked} from './hospital-junction.js';
+import {hospitalBlocked,courtLift} from './hospital-courts.js';
+import {hospitalSteps} from './hospital-east.js';
+import {hospitalWestBlocked,hospitalWestLift} from './hospital-west.js';
+import {vehicleYardBlocked,vehicleYardLift} from './vehicle-yard.js';
+import {lakeStreetBlocked,lakeStreetLift} from './lake-street.js';
 import {xiaofengTrip,xiaofengSpeed,xiaofengView} from './xiaofeng-ride.js';
 import {xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
 import {lakesideTrip,lakesideSpeed,lakesideView} from './lakeside-ride.js';
@@ -256,6 +264,8 @@ const onPrivateGround=t=>(D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
   (D.crescent&&crescentBlocked(t))||(D.lakeside&&lakesideBlocked(t))||
   (D.eastCourt&&eastCourtBlocked(t))||
+  (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t))||
+  (D.hospitalNorth&&(hospitalBlocked(t)||hospitalWestBlocked(t)||junctionBlocked(t)))||
   (D.xiaofeng&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
@@ -281,11 +291,15 @@ for(const strip of strips)drawHump(strip);
 performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
+const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.banshan?banshanLift(x,z,W.ground):0,
     D.lakeside?lakesideLift(x,z):0,
     D.eastCourt?eastCourtLift(x,z,W.ground):0,
     D.crescent?crescentLift(x,z,W.ground):0,
+    D.vehicleYard?vehicleYardLift(x,z,W.ground):0,
+    D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
+    hospitalDatum?Math.max(courtLift(x,z),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
     D.west?westLift(x,z,W.ground):0,
     D.estatesSchool?estatesLift(x,z,W.ground):0,
@@ -499,7 +513,7 @@ for(const f of veh)if(!f.bus){
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
 }
 // shifts a lane point sideways so whoever follows it passes parked cars, on the side of the road centre
-function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
+function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
@@ -589,6 +603,9 @@ function laneTrip(r,en,zh,start=5,trim=6){
 // regular planner and the separate garden arrival keep their own views.
 function districtRide(hash){
   switch(hash){
+    case '#hospital':return D.hospitalNorth&&{route:hospitalTrip(W.roads),speed:hospitalSpeed,view:hospitalView};
+    case '#hujing1':return D.lakeStreet&&{route:lakeStreetTrip(W.roads),speed:lakeStreetSpeed,view:lakeStreetView};
+    case '#yard':return D.vehicleYard&&{route:vehicleYardTrip(W.roads),speed:vehicleYardSpeed,view:vehicleYardView};
     case '#xiaofeng':return D.xiaofeng&&{route:xiaofengTrip(W.roads),speed:xiaofengSpeed,view:xiaofengView};
     case '#lakeside':return D.lakeside&&{route:lakesideTrip(W.roads),speed:lakesideSpeed,view:lakesideView};
     case '#crescent':return D.crescent&&{route:crescentTrip(W.roads),speed:crescentSpeed,view:crescentView};
@@ -780,7 +797,7 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     }
     let [X,Z]=(!tour.active || tour.planned) && f.r.w<=5.5
       ? narrowLaneTarget(t[0],t[1],tx,tz,o,f.r.w,thingH)
-      : dodge(t[0]-tz*o,t[1]+tx*o,tx,tz,t[0],t[1],2.1);
+      : dodge(t[0]-tz*o,t[1]+tx*o,tx,tz,t[0],t[1],2.1,onRoute?f.parkedReach:undefined);
     if(f.r.w<=6.5){
       const lateral=(Z-t[1])*tx-(X-t[0])*tz;
       const shift=facadeOffset(t[0],t[1],tx,tz,lateral,wallH)-lateral;
@@ -974,6 +991,7 @@ function tick(dt){
   const rain=weather.rain.value;
   if(oldRain!==rain)atmosphere();
   impact.value=calm?0:rain;
+  if(W.mats.clinicFlow&&!calm)W.mats.clinicFlow.map.offset.y=(W.mats.clinicFlow.map.offset.y-1.96*dt)%1;
   wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(mode==='ride')ride(dt);
   const k=1-Math.exp(-dt*7);for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm&&!atGarden)goal.yaw+=dt*.012;

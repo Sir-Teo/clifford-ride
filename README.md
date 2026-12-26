@@ -34,11 +34,17 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride to 毓秀小学](https://teozeng.dev/clifford-ride/#yuxiu). Follow the bend beside 迎风阁 and turn north along the sports ground. After 328 metres the bike stops opposite the uphill drive. Turn right and climb past [Hilltop Kindergarten](docs/hilltop.md) to explore the school courtyard. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu) or [check the evidence](docs/yuxiu-evidence.md).
 
+[Ride past Clifford Hospital](https://teozeng.dev/clifford-ride/#hospital). The 197-metre ride heads east past the curved entrance of 一号楼 and stops opposite the fountain at 二号楼. Pass either side of the basin to reach the lit steps. [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital) or [check the hospital’s photographs and plans](docs/hospital.md).
+
 [Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. The bike stops opposite the [two-storey hall](docs/service-hall.md). Continue east to see the [two long buildings](docs/kangyi-infill.md) between 湖景一街 and 康怡一街.
+
+[Continue east on 湖景一街](https://teozeng.dev/clifford-ride/#hujing1) for 173 metres. The bike stops opposite a pale L-shaped building. Turn right and follow the curved path past the planted strips. [Compare the surrounding neighbourhood](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the two roof heights were estimated](docs/lake-street.md).
 
 [Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. The bike stops opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
 
 [Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the 368-metre route around the eastern towers. Look for the steel canopy beside the two [33-storey towers](docs/huoli-layout.md) after the bend onto 鸿福路. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
+
+[Ride to the covered yard](https://teozeng.dev/clifford-ride/#yard) north of 活力花园. Follow the southbound lane for 48 metres, then look right for two long sawtooth roofs. In the game you can ride between them. [Compare the area](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the aerial evidence](docs/vehicle-yard.md).
 
 [Ride to 毓贤学校](https://teozeng.dev/clifford-ride/#yuxian). Start on 福华二十街, turn down 福宁路 and pass the nursery entrance. The 358-metre ride ends at the school gate. Cross to the east side of the road to explore the hillside paths between the three [半山臻品 towers](docs/banshan-evidence.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#yuxian) or [check the school photos](docs/yuxian-evidence.md).
 
