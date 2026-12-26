@@ -75,7 +75,7 @@ async function test() {
     await el('lightChoice').locator('button').nth(2).tap();
     await el('rideTrip').tap();
     await step();
-    assert.equal(await state(),'riding');
+    assert.equal(await state(),'riding',errors.join(' ')||undefined);
     assert.equal(await el('bTime').textContent(),'Night');
     assert.equal(await el('bCruise').getAttribute('aria-pressed'),'true');
     await page.keyboard.down('a');
@@ -111,7 +111,7 @@ async function test() {
     await el('lightChoice').locator('button').nth(0).tap();
     await el('rideTrip').tap();
     await step(80);
-    assert.equal(await state(),'riding');
+    assert.equal(await state(),'riding',errors.join(' ')||undefined);
     assert.equal(await el('bTime').textContent(),'早晨');
     // Exercise the real traffic loop after the UI checks. Put a queued car
     // behind the bike, then remove the obstruction for long enough to release.
