@@ -4,9 +4,15 @@ At night, look down the avenue from the main gate. The row of light pools contin
 
 ## Fixing the direction
 
-[The map generator](../tools/prep.py) stores each lamp's angle so the local positive X axis points toward the road. [The old lamp](https://github.com/Sir-Teo/clifford-ride/blob/3440619/models.js) extended in the opposite direction. So did its light. The poles themselves remain in their original positions.
+[The map generator](../tools/prep.py) stores each lamp's angle so the local positive X axis points toward the road. [The old lamp](https://github.com/Sir-Teo/clifford-ride/blob/3440619/models.js) extended in the opposite direction. So did its light. That first pass preserved every pole location. The subsequent parking check moved 11 poles along the kerb, as described below.
 
 [The placement test](../tests/street-lighting.test.mjs) compares each lens with road records up to class 7 using the game's width and nearest-edge query. The number projecting over a road went from **44 of 3,656 to 3,656 of 3,656**. All 61 on Clifford Avenue face inwards. The test measures the simulated pavement. Lamp locations and optics are illustrative.
+
+## Main gate parking
+
+The gateway tower stands 3.4 m east of the midpoint of the parking rows south of it. The original flower bed continued on the tower alignment through the parked cars. Of 164 plant centres, 36 intersected parked vehicles’ padded footprints. The [median layout](../gate-median.js) now tapers the planting into the gap between the parking rows, clearing all 164 plants. Nine double-arm banner poles had also intersected the game’s padded vehicle footprints. The poles on this part of the avenue now follow the median centre.
+
+Separately, 11 ordinary streetlight bases were within the same parking footprints or their 5 cm margin. A placement check shifts those bases in 10 cm increments along the avenue by up to 1.3 m. The lamps still point over the asphalt. No cars were removed. Run `node --test tests/gate-median.test.mjs` for the parking, plant and lens checks. This correction is local to the gate median.
 
 ## Lighting at two distances
 

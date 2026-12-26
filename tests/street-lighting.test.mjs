@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
+import {clearMedianLamps} from '../gate-median.js';
 import {lampModel} from '../models.js';
 import {lensPosition,bakeStreetLights,localLights} from '../street-lighting.js';
 
@@ -19,9 +20,10 @@ test('every bracket points over the road, including both sides of Clifford Avenu
   assert(Math.abs(offset-1.5)<.01);
   assert(Math.abs(min.z+max.z)<.001);
   let before=0,avenue=0;
-  for(const [X,Z,kind,S] of data.items){
+  const items=data.items.map(([X,Z,k,S])=>({x:X/10,z:Z/10,k,s:S/100}));
+  clearMedianLamps(items);
+  for(const {x,z,k:kind,s} of items){
     if(kind!==3)continue;
-    const x=X/10,z=Z/10,s=S/100;
     const lens=lensPosition({x,z,s});
     const pavement=(x,z)=>nearRoad(x,z,r=>r.c<=7);
     if(pavement(2*x-lens.x,2*z-lens.z).e<0)before++;

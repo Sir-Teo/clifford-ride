@@ -5,6 +5,8 @@ import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
 import {makePost} from './post.js';
+import {clearMedianLamps} from './gate-median.js';
+import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {makeLandmarks,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {makeLife} from './life.js';
 import {loadCars,loadPeople} from './assets.js';
@@ -116,7 +118,10 @@ await step(74);W.prepRoads();
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const bays=(D.bays||[]).filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
-W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);performance.mark('L-marks');W.flush(S);await step(90);
+W.makeRoads(bays);await step(80);W.makeBuildings();W.makeWater(S);await step(85);makeLandmarks(S);
+const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
+for(const strip of strips)drawHump(strip);
+performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+(y||p)};
@@ -130,6 +135,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
     !blocksTravelLane(t.x,t.z,roadH,t.s))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 clearSchoolRoofs(items);
+clearMedianLamps(items);
 performance.mark('I-list');
 // parked scooters along the shops and by the flats
 const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};
@@ -243,7 +249,11 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
     f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;continue}
     const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,o=f.r.one?f.r.w*.16:f.r.w*.23,[X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
-    const y=surf(f.x,f.z),sl=Math.atan2(ground(f.x+fx*2,f.z+fz*2)-ground(f.x-fx*2,f.z-fz*2),4);m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y,f.z),q0.setFromEuler(new T.Euler(-sl,f.h,0,'YXZ')),v1.setScalar(1)))}
+    const y=surf(f.x,f.z),sl=Math.atan2(ground(f.x+fx*2,f.z+fz*2)-ground(f.x-fx*2,f.z-fz*2),4);
+    const axle=f.bus?3:1.35,rear=f.bus?3.1:1.35,dx=Math.sin(f.h),dz=Math.cos(f.h);
+    const frontLift=lift(f.x+dx*axle,f.z+dz*axle),rearLift=lift(f.x-dx*rear,f.z-dz*rear);
+    const tilt=Math.atan2(frontLift-rearLift,axle+rear);
+    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+(frontLift+rearLift)*.5,f.z),q0.setFromEuler(new T.Euler(-sl-tilt,f.h,0,'YXZ')),v1.setScalar(1)))}
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const life=makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
@@ -292,9 +302,16 @@ function placeBike(start){
   down();
 }
 function pose(){const h=bike.h,f=.55;const y1=surf(bike.x+Math.sin(h)*f,bike.z-Math.cos(h)*f),y0=surf(bike.x-Math.sin(h)*f,bike.z+Math.cos(h)*f);return[(y0+y1)/2,Math.atan2(y1-y0,2*f)]}
-function snap(){const[y,p]=pose();bike.y=y;bike.p=p}
-function placeRig(){rig.position.set(bike.x,bike.y,bike.z);rig.rotation.set(bike.p*.85,-bike.h,-bike.lean,'YXZ')}
-function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matrixWorld);Q.setFromEuler(new T.Euler(bike.p*.7-.165+look.y,-bike.h+look.x,-bike.lean*.45,'YXZ'))}
+const wheels=wheelResponse(lift,tyreImpact);
+let bump;
+function snap(){const[y,p]=pose();bike.y=y;bike.p=p;bump=wheels(bike,0,B.bar.rotation.y)}
+function placeRig(){
+  rig.position.set(bike.x,bike.y,bike.z);
+  rig.rotation.set(bike.p*.85,-bike.h,-bike.lean,'YXZ');
+  B.root.position.y=bump.rise;
+  B.root.rotation.x=bump.pitch;
+}
+function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matrixWorld);if(!calm)P.y+=bump.rise*.55;Q.setFromEuler(new T.Euler(bike.p*.7-.165+look.y+(calm?0:bump.pitch*.18),-bike.h+look.x,-bike.lean*.45,'YXZ'))}
 function airCam(P,Q){const y=ground(lk.x,lk.z);P.set(lk.x+Math.sin(lk.yaw)*Math.cos(lk.p)*lk.d,y+Math.sin(lk.p)*lk.d,lk.z+Math.cos(lk.yaw)*Math.cos(lk.p)*lk.d);mx.lookAt(P,v0.set(lk.x,y,lk.z),UP);Q.setFromRotationMatrix(mx)}
 function start(to){fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
 function down(){tour.stop();look.x=look.y=0;setCruise(null);snap();placeRig();mode='air';start('ride')}
@@ -426,10 +443,26 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
   }
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
   if(look.t>0&&!ptr.size)look.t-=dt;if(look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
-  B.bar.rotation.y=-bike.st*.75;B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
-  const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);B.root.position.y=Math.sin(bike.dist*9)*buzz;const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'));placeRig()}
+  B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
+  B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
+  const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
+  bump=wheels(bike,dt,B.bar.rotation.y);placeRig();
+  B.root.position.y+=Math.sin(bike.dist*9)*buzz;
+  const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}
 // ---------- sound
 let AC,snd=true,wg,tg,cg;function audio(){if(AC||!snd)return;try{AC=new(window.AudioContext||webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l}const mkN=(type,f,Q)=>{const s=AC.createBufferSource();s.buffer=n;s.loop=true;const b=AC.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=Q;const g=AC.createGain();g.gain.value=0;s.connect(b).connect(g).connect(AC.destination);s.start();return g};wg=mkN('lowpass',480,.4);tg=mkN('bandpass',1500,.6);cg=mkN('bandpass',4700,14);const lf=AC.createOscillator(),lg=AC.createGain();lf.frequency.value=.35;lg.gain.value=.02;lf.connect(lg).connect(cg.gain);lf.start()}catch{AC=null}}
+// A short, damped tyre thud per axle. Use the active effects context only.
+function tyreImpact(speed){
+  if(!AC || !snd || AC.state!=='running')return;
+  const t=AC.currentTime,osc=AC.createOscillator(),amp=AC.createGain();
+  osc.frequency.setValueAtTime(123,t);
+  osc.frequency.exponentialRampToValueAtTime(54,t+.074);
+  amp.gain.setValueAtTime(0,t);
+  amp.gain.linearRampToValueAtTime(Math.min(.085,speed*.012),t+.004);
+  amp.gain.exponentialRampToValueAtTime(.0001,t+.105);
+  osc.connect(amp).connect(AC.destination);
+  osc.start(t);osc.stop(t+.11);
+}
 function ring(){finds?.ring();audio();if(!AC||!snd)return;for(const t0 of[0,.16])for(const[f,g]of[[2210,.16],[3340,.08],[5600,.04]]){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+t0;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+1.2)}B.bell.scale.setScalar(1.12);setTimeout(()=>B.bell.scale.setScalar(1),120)}
 // ---------- interface
 const pins=mapPlaces(D,W.roads);
