@@ -3,7 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {gardenLane} from './garden-lane.js';
-import {schoolDeckHeight,schoolGarage} from './school-garage.js';
+import {garageOpenings,schoolDeckHeight,schoolGarage} from './school-garage.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {luyiDoors} from './luyi-doors.js';
@@ -248,7 +248,13 @@ function cliffordSchool(){const x=251.5,z0=-157,y=ground(x,z0);
   }
   fence([[250.5,-402],[250.5,north-depth/2]]);
   fence([[250.5,south+depth/2],[250.5,68]]);
-  fence([[250.5,-592],[250.5,-558]],2.4);fence([[250.5,-536],[250.5,-402]],2.4);fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  let northEnd=-592;
+  for(const [a,b] of garageOpenings){
+    fence([[250.5,northEnd],[250.5,a]],2.4);
+    northEnd=b;
+  }
+  fence([[250.5,northEnd],[250.5,-402]],2.4);
+  fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
   const arc=(a0,a1,R=24.6)=>Array.from({length:9},(_,i)=>{const a=a0+(a1-a0)*i/8;return[307+Math.cos(a)*R,-154+Math.sin(a)*R]});colonnade(arc(-2.5,-.62));colonnade(arc(.62,2.5));fountain(307,-154,2.8,2);

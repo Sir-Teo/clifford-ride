@@ -3,9 +3,13 @@
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
 export const schoolDeckHeight=ground=>ground(240.3,-530)+.15+4.7;
+// Approximate centre spacing from the two public Baidu access markers.
+// North to south. The northern opening serves outbound traffic only.
+export const garageOpenings=[[-541,-529],[-442,-420]];
+const bays=[[-580,-541,6],[-529,-442,13],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
-  x>=245.8&&x<=251&&z>=-558.5&&z<=-535.5);
+  x>=245.8&&x<=251&&garageOpenings.some(([a,b])=>z>=a-.5&&z<=b+.5));
 
 function laneSigns({cv,tx,mats,night}){
   if(mats.schoolParking)return;
@@ -37,17 +41,20 @@ export function schoolGarage(env){
   // Solid retaining walls support the pitch. The recessed driveway stops
   // at the back of the visible ramp and never opens into the terrain mesh.
   block(258.5,355.8,-580,-404,low,deck-.35,slate);
-  block(251.3,258.5,-580,-558,low,ceiling,slate);
-  block(251.3,258.5,-536,-404,low,ceiling,slate);
+  for(const [a,b] of bays)block(251.3,258.5,a,b,low,ceiling,slate);
   block(251.05,356,-580.15,-403.85,ceiling,deck-.28,white,'white');
   block(251.2,355.9,-580,-404,deck-.28,deck-.035,'#a49d91','pave');
   wall(251.3,-580,355.8,-580);wall(355.8,-580,355.8,-404);
-  wall(355.8,-404,251.3,-404);wall(251.3,-404,251.3,-536);
-  wall(251.3,-536,254.3,-536);wall(254.3,-536,254.3,-558);
-  wall(254.3,-558,251.3,-558);wall(251.3,-558,251.3,-580);
+  wall(355.8,-404,251.3,-404);
+  for(const [a,b] of bays)wall(251.3,b,251.3,a);
+  for(const [a,b] of garageOpenings){
+    wall(251.3,b,254.3,b);
+    wall(254.3,b,254.3,a);
+    wall(254.3,a,251.3,a);
+  }
 
   // Pale tiled bays and horizontal ventilation blades along the field.
-  for(const [a,b,count] of [[-580,-558,3],[-536,-404,20]]){
+  for(const [a,b,count] of bays){
     const w=(b-a)/count;
     for(let i=0;i<count;i++){
       const z=a+i*w,Z=z+w;
@@ -66,54 +73,61 @@ export function schoolGarage(env){
     }
   }
 
-  // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
-  block(248.4,251.1,-558,-536,ceiling,deck-.24,white,'white');
-  block(248.28,251.3,-558.2,-535.8,deck-.24,deck-.08,ash,'metal');
-  block(248.19,248.4,-558.2,-535.8,deck-.76,deck-.1,dark,'metal');
-  for(let i=0;i<16;i++){
-    const z=-558.2+i*1.4;
-    block(248.15,248.22,z+.016,z+1.384,deck-.732,deck-.12,ash,'metal');
-    block(248.2,251.06,z,z+.105,deck-.08,deck+.046,white,'metal');
-  }
-  for(const z of [-557.62,-547,-536.38]){
-    for(const x of [249.52,253.6]){
-      box('metal',x,low,z,.58,ceiling-low,.68,slate);
-      box('metal',x-.296,low,z,.024,ceiling-low-.025,.61,'#707980');
-      box('white',x,ceiling-.18,z,.8,.18,.94,white);
-      wall(x-.3,z-.34,x-.3,z+.34);
-    }
-    block(249.51,258.5,z-.24,z+.24,low,deck-2.8,slate);
-    block(249.49,258.5,z-.26,z+.26,deck-2.8,deck-2.71,'#e4bf54','white');
-  }
   laneSigns(env);
-  for(const [i,z] of [-552.3,-541.7].entries()){
-    const v=i?.015:.515;
-    block(248.21,248.48,z-2.4,z+2.4,deck-1.31,deck-.73,black,'metal');
-    west('schoolParking',248.19,z-2.38,z+2.38,deck-1.3,deck-.74,[1,1,1],
-      [[.005,v],[.995,v],[.995,v+.47],[.005,v+.47]]);
-    west('white',258.47,z-4.98,z+4.98,low,ceiling,lin('#10141a'));
-    for(const x of [250.1,253.5,256.4])
-      block(x-.047,x+.047,z-2,z+2,ceiling-.072,ceiling,'#f8f5db','white');
-    // Barrier arms and ticket readers. The exit and entry arrows face the road.
-    const stop=254.25;
-    box('metal',stop,deck-3.68,z-3.76,.54,1.48,.52,'#b8b8b2');
-    box('white',stop-.28,deck-2.58,z-3.76,.038,.22,.36,black);
-    box('white',stop,deck-2.52,z-.03,.082,.121,7.21,white);
-    for(let j=0;j<10;j++)box('white',stop-.05,deck-2.52,z-3.21+j*.712,.025,.121,.31,'#ce4733');
-  }
+  for(const [a,b] of garageOpenings){
+    const single=b-a<16,mid=(a+b)/2;
+    // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
+    block(248.4,251.1,a,b,ceiling,deck-.24,white,'white');
+    block(248.28,251.3,a-.2,b+.2,deck-.24,deck-.08,ash,'metal');
+    block(248.19,248.4,a-.2,b+.2,deck-.76,deck-.1,dark,'metal');
+    const ribs=single?9:16,pitch=(b-a+.4)/ribs;
+    for(let i=0;i<ribs;i++){
+      const z=a-.2+i*pitch;
+      block(248.15,248.22,z+.016,z+pitch-.016,deck-.732,deck-.12,ash,'metal');
+      block(248.2,251.06,z,z+.105,deck-.08,deck+.046,white,'metal');
+    }
+    for(const z of single?[a+.38,b-.38]:[a+.38,mid,b-.38]){
+      for(const x of [249.52,253.6]){
+        box('metal',x,low,z,.58,ceiling-low,.68,slate);
+        box('metal',x-.296,low,z,.024,ceiling-low-.025,.61,'#707980');
+        box('white',x,ceiling-.18,z,.8,.18,.94,white);
+        wall(x-.3,z-.34,x-.3,z+.34);
+      }
+      block(249.51,258.5,z-.24,z+.24,low,deck-2.8,slate);
+      block(249.49,258.5,z-.26,z+.26,deck-2.8,deck-2.71,'#e4bf54','white');
+    }
+    for(const [i,z] of (single?[mid]:[mid-5.3,mid+5.3]).entries()){
+      const v=i?.015:.515;
+      block(248.21,248.48,z-2.4,z+2.4,deck-1.31,deck-.73,black,'metal');
+      west('schoolParking',248.19,z-2.38,z+2.38,deck-1.3,deck-.74,[1,1,1],
+        [[.005,v],[.995,v],[.995,v+.47],[.005,v+.47]]);
+      west('white',258.47,z-4.98,z+4.98,low,ceiling,lin('#10141a'));
+      for(const x of [250.1,253.5,256.4])
+        block(x-.047,x+.047,z-2,z+2,ceiling-.072,ceiling,'#f8f5db','white');
+      // Barrier arms and ticket readers. The exit and entry arrows face the road.
+      const stop=254.25;
+      box('metal',stop,deck-3.68,z-3.76,.54,1.48,.52,'#b8b8b2');
+      box('white',stop-.28,deck-2.58,z-3.76,.038,.22,.36,black);
+      box('white',stop,deck-2.52,z-.03,.082,.121,7.21,white);
+      for(let j=0;j<10;j++)box('white',stop-.05,deck-2.52,z-3.21+j*.712,.025,.121,.31,'#ce4733');
+    }
 
-  // Conform to the rising verge, crest just inside the canopy, then slope
-  // gently down to the screened opening. The below-grade storeys are hidden.
-  const rampY=(x,z)=>Math.max(ground(x,z)+.064,
-    x<246.5?ground(x,z)+.18+(x-245.85)*.19:
-    x<251?ground(x,z)+.304:deck-3.31+.058*Math.min(x-251,3)-.06*Math.max(0,x-254));
-  for(let i=0;i<28;i++){
-    const x=245.85+i*.45,X=x+.45;
-    for(let j=0;j<10;j++){
-      const z=-557.9+2.18*j,Z=z+2.18;
-      const p=[[x,z],[x,Z],[X,Z],[X,z]];
-      buf('lane',x,z).quad(...p.map(([u,v])=>[u,rampY(u,v),v]),[0,1,0],
-        p.map(([u,v])=>[u*.32,v*.32]),lin(i<10?'#cecbc4':i<20?'#918e88':'#555a5c'));
+    // Conform to the rising verge, crest just inside the canopy, then slope
+    // gently down to the screened opening. The below-grade storeys are hidden.
+    const rampY=(x,z)=>{
+      const curb=ground(245.85,z)+.15,crest=deck-2.95;
+      const t=Math.min(1,(x-245.85)/8.15);
+      const profile=curb+(crest-curb)*t-.077*Math.max(0,x-254);
+      return Math.max(ground(x,z)+.064,profile);
+    };
+    for(let i=0;i<28;i++){
+      const x=245.85+i*.45,X=x+.45;
+      for(let j=0;j<10;j++){
+        const step=(b-a-.2)/10,z=a+.1+step*j,Z=z+step;
+        const p=[[x,z],[x,Z],[X,Z],[X,z]];
+        buf('lane',x,z).quad(...p.map(([u,v])=>[u,rampY(u,v),v]),[0,1,0],
+          p.map(([u,v])=>[u*.32,v*.32]),lin(i<10?'#cecbc4':i<20?'#918e88':'#555a5c'));
+      }
     }
   }
 
