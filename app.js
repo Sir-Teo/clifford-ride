@@ -3,7 +3,7 @@ import * as W from './world.js';
 import {makeFinds} from './finds.js';
 import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
 import {makePost} from './post.js';
-import {makeLandmarks,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {makeLandmarks,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {makeLife} from './life.js';
 import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
@@ -126,6 +126,7 @@ performance.mark('I-graph');
 // ---------- plants, lamps, cars
 const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>t.k!==4||!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6)),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
+clearSchoolRoofs(items);
 performance.mark('I-list');
 // parked scooters along the shops and by the flats
 const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};

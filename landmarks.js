@@ -103,14 +103,37 @@ function courts(x0,z0,x1,z1,blue,kind){const w=x1-x0,d=z1-z0,base=blue?'#2f5f92'
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const x=x0+w*(i+.5)/nx,a=z0+d*j/nz+1,b=z0+d*(j+1)/nz-1;if(tennis){const z=(a+b)/2,y=ground(x,z);box('metal',x,y,z,w/nx-3,.95,.05,'#e6e6e0');walls.push([x-w/nx/2+1.5,z,x+w/nx/2-1.5,z])}else if(w/nx>9){hoop(x,a,0);hoop(x,b,PI)}}}
 // ---------- schools
 function colonnade(P,y=3.4,w=2.8){for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/4)),ya=ground(...a),yb=ground(...b);beam('white',V(a[0],ya+y+.15,a[1]),V(b[0],yb+y+.15,b[1]),w,.3,WH);beam('white',V(a[0],ya+y+.36,a[1]),V(b[0],yb+y+.36,b[1]),w+.5,.12,[.88,.88,.86]);const nx=-(b[1]-a[1])/L*(w/2-.3),nz=(b[0]-a[0])/L*(w/2-.3);for(let i=0;i<=n;i++)for(const s of[-1,1]){const x=a[0]+(b[0]-a[0])*i/n+nx*s,z=a[1]+(b[1]-a[1])*i/n+nz*s,g=ground(x,z);cyl('white',x,g-.2,z,.17,y+.25+(ya+(yb-ya)*i/n-g),WH,10);if(i<n)walls.push([x-.12,z,x+.12,z])}}}
+// Estimated gatehouse positions. The two arms of the service loop are
+// asymmetric about the school gate. Keep the booths outside both lanes.
+export const schoolGatehouses={x:252.5,north:-187,south:-122,width:4.4,depth:5};
+// Move conflicting plants toward the fence ends. Keep their order and
+// count, so the seeded colours, traffic and street scenes remain stable.
+export function clearSchoolRoofs(items){
+  const {x,north,south}=schoolGatehouses;
+  for(const t of items){
+    if(t.k>2 || Math.abs(t.x-x)>3)continue;
+    if(Math.abs(t.z-north)<=3.3)t.z-=7;
+    else if(Math.abs(t.z-south)<=3.3)t.z+=7;
+  }
+}
+
 function cliffordSchool(){const x=251.5,z0=-157,y=ground(x,z0);
   // gate: a wide open pediment on paired columns
   for(const o of[-18,-10.8,-3.8,3.8,10.8,18])for(const p of[-.55,.55]){cyl('white',x,y-.3,z0+o+p,.3,4.1,WH,16);box('white',x,y-.3,z0+o+p,.8,.75,.8,WH);box('white',x,y+3.6,z0+o+p,.75,.2,.75,WH);solid(x,z0+o+p,.8,.8)}
   box('white',x,y+3.8,z0,2.2,1.25,40,WH);box('white',x,y+5.05,z0,2.8,.22,41,WH);for(const s of[-1,1]){beam('white',V(x,y+5.3,z0+s*20.4),V(x,y+9.4,z0),1.9,.75,WH);beam('white',V(x,y+5.75,z0+s*20.8),V(x,y+9.85,z0-s*.2),2.6,.2,[.88,.88,.86])}for(const o of[-6.5,0,6.5])box('white',x,y+5.2,z0+o,.6,3.9-Math.abs(o)*.2,.6,WH);
   for(const s of[-1,1]){const ry=s*PI/2,X=x+s*1.13;sign('祈福英语实验学校',X,y+4.42,z0-s*8.2,ry,11.5,1.05,{fg:'#23282a',glow:.4});sign('CLIFFORD SCHOOL',X,y+4.42,z0+s*8.2,ry,11,1,{fg:'#23282a',serif:true,glow:.4});sign('',X+s*.02,y+4.45,z0,ry,1.9,1.9,{draw:(g,w)=>{const c=w/2;g.fillStyle='#1d3f8f';for(let i=0;i<12;i++){g.beginPath();g.arc(c+Math.cos(i*PI/6)*c*.72,c+Math.sin(i*PI/6)*c*.72,c*.22,0,7);g.fill()}g.beginPath();g.arc(c,c,c*.76,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c,c,c*.55,0,7);g.fill();g.fillStyle='#1d3f8f';g.font=`700 ${w*.42}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('C',c,c*1.04)}})}
   fence([[x,z0-18],[x,z0-11]]);fence([[x,z0+11],[x,z0+18]]);for(const o of[-5.6,5.6]){ball('plain',x-3.2,ground(x-3.2,z0+o)+1,z0+o,1.05,'#2c4a1c')}
-  for(const s of[-1,1]){const z=z0+s*24.5,g=ground(x+1,z);box('white',x+1,g-.3,z,4.4,3.6,5,WH);box('glass',x+1,g+1,z,4.46,1.4,3.4,[.8,.95,1]);box('white',x+1,g+3.3,z,6,.28,6.6,WH);solid(x+1,z,4.4,5)}
-  fence([[250.5,-402],[250.5,-187]]);fence([[250.5,-127],[250.5,68]]);fence([[250.5,-592],[250.5,-402]],2.4);fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  const {x:boothX,north,south,width,depth}=schoolGatehouses;
+  for(const z of [north,south]){
+    const g=ground(boothX,z);
+    box('white',boothX,g-.3,z,width,3.6,depth,WH);
+    box('glass',boothX,g+1,z,4.46,1.4,3.4,[.8,.95,1]);
+    box('white',boothX,g+3.3,z,6,.28,6.6,WH);
+    solid(boothX,z,width,depth);
+  }
+  fence([[250.5,-402],[250.5,north-depth/2]]);
+  fence([[250.5,south+depth/2],[250.5,68]]);
+  fence([[250.5,-592],[250.5,-402]],2.4);fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
   const arc=(a0,a1,R=24.6)=>Array.from({length:9},(_,i)=>{const a=a0+(a1-a0)*i/8;return[307+Math.cos(a)*R,-154+Math.sin(a)*R]});colonnade(arc(-2.5,-.62));colonnade(arc(.62,2.5));fountain(307,-154,2.8,2);
