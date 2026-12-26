@@ -1,4 +1,4 @@
-import {canopyProfile} from './distance-canopy.js';
+import {canopyProfile,broadleafWood} from './distance-canopy.js';
 // Procedural models: trees, cars, lamps, the bike and its rider.
 import * as T from './lib/three.module.min.js';
 import {rng,photoTex} from './world.js';
@@ -51,7 +51,18 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
      #if NUM_DIR_LIGHTS > 0
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.42+.05);}
      #endif`)};return m}
-const card=(p,n,s,q,shade)=>{const g=new T.PlaneGeometry(s,s),m=new T.Matrix4().compose(p,q,new T.Vector3(1,1,1));g.applyMatrix4(m);for(let i=0;i<4;i++)g.attributes.normal.setXYZ(i,n.x,n.y,n.z);return[g,null,new T.Color().setScalar(shade)]};
+const card=(p,n,s,q,shade,bend=0)=>{
+  const g=new T.PlaneGeometry(s,s);
+  if(bend){
+    // Give the two triangles different slopes, so the entire cluster
+    // can't disappear edge-on. The normal still follows the whole crown.
+    const v=g.attributes.position;
+    for(let i=0;i<4;i++)v.setZ(i,(i===0||i===3?1:-1)*s*bend);
+  }
+  g.applyMatrix4(new T.Matrix4().compose(p,q,new T.Vector3(1,1,1)));
+  for(let i=0;i<4;i++)g.attributes.normal.setXYZ(i,n.x,n.y,n.z);
+  return [g,null,new T.Color().setScalar(shade)];
+};
 function canvasTex(w,h,f,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const barkDraw=(lo,hi)=>(g,w,h)=>{const r=rng(31);g.fillStyle=lo;g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=r()*w,y=r()*h,l=8+r()*46;g.strokeStyle=r()<.5?hi:'rgba(12,10,8,.5)';g.globalAlpha=.18+r()*.4;g.lineWidth=.6+r()*2.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(r()-.5)*9,y+l/2,x+(r()-.5)*6,y+l);g.stroke()}g.globalAlpha=1};
 export function treeModels(){
@@ -61,14 +72,49 @@ export function treeModels(){
   const frond=leafMat(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
   // a grown skeleton: limbs fork, foliage gathers round the twig ends
   const grow=(det,{seed=17,n0=6,sp=.62,sq=.4,len=.78,trunk=3,rise=.1}={})=>{const r=rng(seed),W=[],tips=[],lim=(p,d,l,rad,k)=>{const e=p.clone().addScaledVector(d,l);if(det||k<2)W.push([p,e,rad,rad*.68,k]);if(k===3){tips.push(e);return}if(k===2)tips.push(e.clone());const n=k===0?n0:k===1?3:2,a0=r()*7;for(let i=0;i<n;i++){const a=a0+i/n*6.283+r()*.6,an=k===0?sp+r()*sq:.45+r()*.4,s=new T.Vector3(Math.cos(a),0,Math.sin(a)),v=d.clone().multiplyScalar(Math.cos(an)).addScaledVector(s,Math.sin(an)).add(new T.Vector3(0,rise,0)).normalize(),o=k===0?e.clone().addScaledVector(d,-r()*.7):e;lim(o,v,l*(k===0?len:.66)*(.8+r()*.35),rad*(k===0?.46:.58),k+1)}};lim(new T.Vector3(0,-.1,0),new T.Vector3(.03,1,.02).normalize(),trunk,.2,0);return{W,tips}};
-  const wood=(W,n)=>{const L=W.map(([a,b,r0,r1,k])=>{const g=cyl(r1,r0,a.distanceTo(b)*1.03,k===0?n+4:k===1?n:4,true);return[g,new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize()),new T.Vector3(1,1,1)),k===0?'#a39a8c':'#8f8678']});L.push([new T.CylinderGeometry(.19,.34,.5,n+4,1,true),M(0,.15,0),'#8a8174']);return merge(L)};
-  const crown=(tips,per,s,seed,jx=1.5,jy=1.05)=>{const r=rng(seed),L=[],c=new T.Vector3();for(const t of tips)c.add(t);c.multiplyScalar(1/tips.length);let lo=1e9,hi=-1e9;for(const t of tips){lo=Math.min(lo,t.y);hi=Math.max(hi,t.y)}for(const t of tips)for(let i=0;i<per;i++){const p=t.clone().add(new T.Vector3((r()-.5)*jx,(r()-.42)*jy,(r()-.5)*jx)),out=p.clone().sub(c);out.y=out.y*1.4+.7;const dist=out.length(),n=out.normalize(),q=new T.Quaternion().setFromEuler(new T.Euler(-1.57+(r()-.5)*1.7,r()*6,(r()-.5)*1.7,'YXZ')),sh=.42+.58*Math.min(1,Math.max(0,((p.y-lo)/(hi-lo+.8))*.65+dist*.13));L.push(card(p,n,s*(.75+r()*.6),q,sh))}return merge(L)};
-  const A=grow(1),far=A.tips.filter((_,i)=>i%2===0);
+  const wood=(W,n)=>{
+    const L=W.map(([a,b,r0,r1,k])=>{
+      const sides=k===0?n+4:(k===1||r1===0)?n:4;
+      const g=cyl(r1,r0,a.distanceTo(b)*1.03,sides,true);
+      const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());
+      const matrix=new T.Matrix4().compose(a.clone().add(b).multiplyScalar(.5),q,new T.Vector3(1,1,1));
+      return [g,matrix,k===0?'#a39a8c':'#8f8678'];
+    });
+    L.push([new T.CylinderGeometry(.19,.34,.5,n+4,1,true),M(0,.15,0),'#8a8174']);
+    return merge(L);
+  };
+  const crown=(tips,per,size,seed,jx=1.5,jy=1.05)=>{
+    const r=rng(seed),fold=rng(seed+1031),L=[],c=new T.Vector3();
+    let lo=Infinity,hi=-Infinity;
+    for(const t of tips){c.add(t);lo=Math.min(lo,t.y);hi=Math.max(hi,t.y)}
+    c.multiplyScalar(1/tips.length);
+    for(const t of tips)for(let i=0;i<per;i++){
+      const p=t.clone().add(new T.Vector3((r()-.5)*jx,(r()-.42)*jy,(r()-.5)*jx));
+      const out=p.clone().sub(c);
+      out.y=out.y*1.4+.7;
+      const dist=out.length(),n=out.normalize();
+      const q=new T.Quaternion().setFromEuler(new T.Euler(-1.57+(r()-.5)*1.7,r()*6,(r()-.5)*1.7,'YXZ'));
+      const sh=.42+.58*Math.min(1,Math.max(0,((p.y-lo)/(hi-lo+.8))*.65+dist*.13));
+      const bend=(fold()<.5?-1:1)*(.063+.037*fold());
+      L.push(card(p,n,size*(.75+r()*.6),q,sh,bend));
+    }
+    return merge(L);
+  };
+  const A=grow(1);
   // three more street trees of Guangzhou: a dense upright one, a small one in purple flower, and one with flat tiers
   const B=grow(1,{seed:29,n0:8,sp:.3,sq:.42,len:.95,trunk:2.3,rise:.3}),O=grow(1,{seed:43,n0:5,sp:.75,sq:.35,len:.92,trunk:1.9,rise:.12});
   const TI=(()=>{const r=rng(61),W=[],tips=[],V=(x,y,z)=>new T.Vector3(x,y,z);for(let i=0;i<5;i++)W.push([V(0,i*1.75-.1,0),V(0,i*1.75+1.7,0),.17-i*.03,.14-i*.03,0]);[[2.6,2.9],[3.9,3],[5.2,2.5],[6.4,1.9],[7.5,1.2],[8.4,.5]].forEach(([y,R],t)=>{const n=6;for(let i=0;i<n;i++){const a=i/n*6.283+t*.6+r()*.3,e=V(Math.cos(a)*R,y+.45+r()*.15,Math.sin(a)*R),s=V(0,y,0);W.push([s,e,.05,.02,1]);for(const f of[.42,.72,1]){const m=s.clone().lerp(e,f);tips.push(m);if(f>.5)for(const o of[-1,1]){const q=m.clone().add(V(Math.cos(a+1.57*o)*R*.26,.05,Math.sin(a+1.57*o)*R*.26));W.push([m,q,.018,.01,2]);tips.push(q)}}}});return{W,tips}})();
   const leafB=leafMat(leafDraw(460,1.05,86)),fine=leafMat(leafDraw(620,.62,78)),bloom=leafMat(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<58;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${50+r()*18}%,${42+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
-  const kind=(Q,lf,per,s,sd,jx,jy,far,ps,cut)=>({hi:[[wood(Q.W,7),bark],[crown(Q.tips,per,s,sd,jx,jy),lf]],mid:[[wood(Q.W.filter(w=>w[4]<2),3),bark],[crown(Q.tips.filter((_,i)=>i%cut===0),far,ps,sd+1,jx,jy),lf]]});
+  const kind=(Q,lf,per,s,sd,jx,jy,far,ps)=>{
+    // Tiered crowns already place their leaf clusters along the main limbs.
+    const full=Q===TI?Q.W:broadleafWood(Q.W,true);
+    const simple=Q===TI?Q.W.filter(w=>w[4]<2):broadleafWood(Q.W,false);
+    const tips=Q.tips.filter((_,i)=>i%2===0);
+    return {
+      hi:[[wood(full,7),bark],[crown(Q.tips,per,s,sd,jx,jy),lf]],
+      mid:[[wood(simple,3),bark],[crown(tips,far,ps,sd+1,jx,jy),lf]]
+    };
+  };
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}
       g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L)};
   const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']]),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
@@ -78,7 +124,15 @@ export function treeModels(){
     [{},3.7,9.38,0]
   ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,leafMat,rng));
   const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#ddd';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
-  return{low,more:[kind(B,leafB,5,1.4,5,1.3,1.2,2,2.7,2),kind(O,bloom,6,1.3,7,1.35,.9,2,2.6,2),kind(TI,fine,3,1.05,9,.8,.18,1,1.75,2)],tree:{hi:[[wood(A.W,7),bark],[crown(A.tips,6,1.5,1),leaf]],mid:[[wood(A.W.filter(w=>w[4]<2),3),bark],[crown(far,2,3,2),leaf]],low:[low[0]]},palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},shrub:[[shrub,bush]]}}
+  return {
+    low,
+    more:[kind(B,leafB,5,1.4,5,1.3,1.2,2,2.7),kind(O,bloom,6,1.3,7,1.35,.9,2,2.6),
+      kind(TI,fine,3,1.05,9,.8,.18,1,1.75)],
+    tree:{...kind(A,leaf,6,1.5,1,1.5,1.05,2,3),low:[low[0]]},
+    palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},
+    shrub:[[shrub,bush]]
+  };
+}
 // grass tufts and fallen leaves, scattered around the rider
 export function litterModels(){
   const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.32+q*.85;C.push(c,c,c*.9)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}

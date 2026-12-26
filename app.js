@@ -125,7 +125,7 @@ import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
-import {distantTrees} from './distance.js';
+import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {plannerUI} from './plan-ui.js';
 import {itinerary,routePlanner} from './routing.js';
 import {roadFollower} from './follower.js';
@@ -494,20 +494,28 @@ layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
 {const FT=fittingModels(),K=[FT.win,FT.bare,FT.pots,FT.ac],L=[[],[],[],[]];for(const f of W.fits)L[f[0]].push(f);W.fits.length=0;L.forEach((a,t)=>{if(!a.length)return;const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));a.forEach((f,i)=>{mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);o.c.set(f[7],i*3)});layer(o,[K[t]],0,(t===0?70:t===3?80:60)*q,1,[3500,900,900,1800][t])})}
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
-function bucket(x,z,mode,force){
+let treeEye=null;
+function bucket(x,z,mode,altitude){
   if(time===2)streetLights.update(x,z,mode==='air');
-  if(!force&&bm===mode&&Math.hypot(x-bx,z-bz)<(mode==='air'?120:mode==='low'?40:14))return;bx=x;bz=z;const chg=bm!==mode;bm=mode;const air=mode==='air',hov=mode==='low';
-  for(const {car,body} of localSUVs)
-    body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
-  for(const canopy of canopyTiles)canopy(x,z,mode,MI);
-  distantPalms(x,z,mode,MI);
+  const chg=bm!==mode,air=mode==='air',hov=mode==='low';
+  const fresh=chg||Math.hypot(x-bx,z-bz)>=(air?120:hov?40:14);
+  const eye=hov?orbitCanopy(treeEye,cam.position,altitude,lk.d,touch):null;
+  if(!fresh&&eye===treeEye)return;
+  if(eye!==treeEye){treeEye=eye;shK=''}
+  if(fresh){
+    bx=x;bz=z;bm=mode;
+    for(const {car,body} of localSUVs)
+      body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
+    for(const canopy of canopyTiles)canopy(x,z,mode,MI);
+    distantPalms(x,z,mode,MI);
+  }
   for(const l of layers){
     const tree=l.o.a[0].k<2;
+    if(!fresh&&!tree)continue;
     let n0=l.near,n1=l.far;
-    if(hov&&tree){
-      if(l.near===0)n1=0;
-      else n0=0;
-    }
+    const orbitTree=hov&&tree;
+    // The near/mid split follows the eye, the distant tiles follow bx,bz.
+    if(orbitTree){n0=0;n1=(!eye&&l.near===0)?0:MI}
     if(air){
       n0=0;
       n1=l.o.a[0].k===4&&l.far===420?1500:0;
@@ -518,8 +526,9 @@ function bucket(x,z,mode,force){
     for(let row=0;row<count&&c<l.max;row++){
       const i=order?order[row]:row;
       if(!order){
-        const dx=A[i].x-x,dz=A[i].z-z,d=dx*dx+dz*dz;
+        const dx=A[i].x-bx,dz=A[i].z-bz,d=dx*dx+dz*dz;
         if(d<n0||d>=n1)continue;
+        if(orbitTree&&closeToOrbit(eye,A[i])!==(l.near===0))continue;
       }
       const s=i*16,t=c*16;
       for(let k=0;k<16;k++)mt[t+k]=l.o.m[s+k];
@@ -1120,7 +1129,7 @@ function tick(dt){
     PO.out.sat.value*=1-.15*haze;
     PO.out.con.value*=1-.29*haze;
   }
-  const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air');
+  const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air',al);
   if(low){
     const a=-bike.h+look.x;
     light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from '../lib/three.module.min.js';
-import { distantTrees } from '../distance.js';
+import { distantTrees, orbitCanopy, closeToOrbit } from '../distance.js';
 import { parkedCarSilhouette } from '../models.js';
 
 test('distant car fits the original space and keeps the paint mask', () => {
@@ -57,4 +57,34 @@ test('tree cells preserve LOD boundaries, colors and visibility during free look
   check('low', -500, 300, Infinity);
   check('air', 0, 0, Infinity);
   check('ride', 200, 300, 2600);
+});
+
+test('a close orbit follows the camera and reuses the batch for small movements', () => {
+  const position = {x: 757, z: -975};
+  const first = orbitCanopy(null, position, 4, 39.7, false);
+  assert.ok(closeToOrbit(first, position));
+  assert.equal(orbitCanopy(first, {x:760,z:-973}, 7, 39.7, false), first);
+  const moved = orbitCanopy(first, {x:797,z:-947}, 4, 39.7, false);
+  assert.notEqual(first, moved);
+  assert.equal(closeToOrbit(moved, position), false);
+  assert.ok(closeToOrbit(moved, {x:801,z:-946}));
+  assert.equal(orbitCanopy(moved, position, 56, 70, false), null);
+  assert.equal(orbitCanopy(moved, position, 8, 90, false), null);
+  assert.equal(closeToOrbit(null, position), false);
+});
+
+test('orbit detail falls off with height, respects touch budgets and staggers adjacent trees', () => {
+  const eye = {x:0,z:0};
+  const low = orbitCanopy(null, eye, 6, 50, false);
+  const high = orbitCanopy(null, eye, 40, 50, false);
+  const mobile = orbitCanopy(null, eye, 6, 50, true);
+  for(const a of [mobile, high]){
+    assert.ok(closeToOrbit(a, {x:14,z:10}));
+    assert.ok(!closeToOrbit(a, {x:35,z:0}));
+  }
+  assert.ok(closeToOrbit(low, {x:35,z:0}));
+  const ring = Array.from({length:80}, (_, i) => ({x:42*Math.sin(i), z:42*Math.cos(i)}));
+  const flags = ring.map(t => closeToOrbit(low,t));
+  assert.ok(flags.includes(true) && flags.includes(false));
+  assert.deepEqual(flags,ring.map(t => closeToOrbit(low,t)));
 });

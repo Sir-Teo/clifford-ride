@@ -73,3 +73,26 @@ export function distantTrees(scene, source, [geometry, material]) {
     }
   };
 }
+
+// A low inspection camera can orbit dozens of metres from the selected
+// building. Track the eye separately from the map target so a fixed-focus
+// orbit resolves the branches directly overhead. Reuse the existing batches.
+export function orbitCanopy(last, camera, altitude, distance, touch) {
+  const span = touch ? 32 : 46;
+  const y = Math.max(0, altitude - 6);
+  if (distance >= 90 || y >= span) return null;
+  const {x, z} = camera;
+  if (last && Math.hypot(last.x-x, last.z-z, last.y-y) < 7) return last;
+  return {x, z, y, radiusSq: span*span - y*y};
+}
+
+// Both batches use this same partition, inside the unchanged focus-based
+// middle boundary. A position-derived offset staggers adjacent trees.
+export function closeToOrbit(eye, tree) {
+  if (!eye) return false;
+  const dx = tree.x - eye.x, dz = tree.z - eye.z;
+  const d = dx*dx + dz*dz;
+  if (d >= eye.radiusSq) return false;
+  const k = tree.x*.251 + tree.z*.137;
+  return d < eye.radiusSq * (.72 + .28*(k - Math.floor(k)));
+}
