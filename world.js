@@ -1,4 +1,5 @@
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
+import {staticRange} from './static-range.js';
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
@@ -65,7 +66,7 @@ export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this
     if((y1*z2-z1*y2)*n[m]+(z1*x2-x1*z2)*n[m+1]+(x1*y2-y1*x2)*n[m+2]<0){const t=i[k+1];i[k+1]=i[k+2];i[k+2]=t}}}
   // the copies in memory go once the graphics card has them
   geo(){this.orient();const g=new T.BufferGeometry(),n=this.nv,A=(k,a,s,z)=>g.setAttribute(k,new T.BufferAttribute(a.subarray(0,n*s),s,z));A('position',this.P,3);A('normal',this.N,4,true);A('uv',this.U,2);A('color',this.C,4,true);
-    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):this.I.subarray(0,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
+    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):this.I.subarray(0,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
 const CH=500,cells=new Map();
 export function buf(m,x,z){const k=m+'|'+Math.floor(x/CH)+'|'+Math.floor(z/CH);let b=cells.get(k);if(!b){b=new Buf();b.m=m;cells.set(k,b)}return b}
 export const lin=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
@@ -475,7 +476,7 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;scene.add(m)}cells.clear()}
+export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){
