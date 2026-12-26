@@ -13,38 +13,70 @@ export function entranceSpan({x,seed},rng){
   return {r,stone,gate,half};
 }
 
-// Rounded upper corners and shallow scallops catch a moving highlight
-// above the coping. Match the raised leaves to the shape of the plot.
-function border({ground,buf},x,z,length,height,tint){
-  const b=buf('hedge',x,z),n=Math.ceil(length/.22);
+// One continuous strip of leaf texture runs up the side, over the crown
+// and down the other side. Accumulate distance on each section to avoid
+// a change in scale or direction on the rounded shoulders.
+export function gardenBorder({ground,buf,rng},x,z,length,height,tint){
+  const b=buf('hedge',x,z),leaves=buf('gardenLeaf',x,z);
+  const n=Math.ceil(length/.17),r=rng(Math.round(8737*x+351*z));
   const normals=[[0,0,-1],[0,.71,-.71],[0,1,0],[0,.71,.71],[0,0,1]];
+  const uv=[[.5,0],[.02,.42],[.5,1],[.98,.42]];
+  const foliage=[[.068,.155,.024],[.095,.211,.038],[.171,.248,.043],[.19,.31,.062]];
   function cut(i){
-    const X=x+length*(i/n-.5),y=ground(X,z);
-    const r=.263+.023*Math.cos(7.3*X+z);
-    const h=height+y-.06+.037*Math.sin(X*5.8+z)+.034*Math.cos(12*X-z);
-    return [[-r,y-.14],[-r,h-.1],[-r+.1,h],[r-.1,h],[r,h-.11],[r,y-.14]]
+    const X=x+length*(i/n-.5),y=ground(X,z),end=i===0||i===n;
+    const w=.252+.02*Math.cos(7.3*X+z)+(end?-.033:.016*r());
+    const h=height+y-.07+.032*Math.sin(X*5.8+z)+.026*Math.cos(12*X-z)+(end?-.07:.025*r());
+    const points=[[-w,y-.14],[-w,h-.1],[-w+.1,h],[w-.1,h],[w,h-.11],[w,y-.14]]
       .map(([d,Y])=>[X,Y,z+d]);
+    let distance=0;
+    const wrap=points.map(([,Y,Z],k)=>{
+      if(k)distance+=Math.hypot(Y-points[k-1][1],Z-points[k-1][2]);
+      return [X*1.25,distance*1.25];
+    });
+    return {points,wrap};
   }
-  const face=(q,normal,level)=>{
-    const uv=q.map(([X,Y,Z])=>[(normal[0]?Z:X)*.74,(normal[1]===1?Z:Y)*.74]);
-    b.quad(...q,normal,uv,[level*tint,.64*level,.46*level]);
-  };
+  function tips(X,Y,Z,side){
+    // The blades emerge from inside the clipped volume. Vary size,
+    // orientation and hue at each internode and keep the new flush pale.
+    const start=[X,Y-.018,Z],phase=r()*6.28;
+    for(let j=0;j<5;j++){
+      const az=phase+j*2.4,L=.041+.044*r(),lift=.028+.066*r();
+      const dx=Math.cos(az),dz=Math.sin(az),w=L*.266;
+      const mid=[X+dx*L*.42,Y+lift*.43,Z+dz*L*.42+side*.01];
+      const edge=t=>[mid[0]-dz*w*t,mid[1]+.012*r(),mid[2]+dx*w*t];
+      const end=[X+dx*L,Y+lift-.025,Z+dz*L];
+      const q=Math.hypot(lift,L);
+      leaves.quad(start,edge(1),end,edge(-1),[-dx*lift/q,L/q,-dz*lift/q],uv,
+        foliage[Math.min(3,Math.floor(r()*2.96+(j===4?.75:0)))]);
+    }
+  }
   let a=cut(0);
   for(let i=1;i<=n;i++){
     const p=cut(i);
     for(let k=0;k<5;k++){
-      const q=[a[k],a[k+1],p[k+1],p[k]];
-      face(q,normals[k],k===2?1.05:k===1||k===3?.92:.61);
+      const level=k===2?1:k===1||k===3?.87:.67;
+      b.quad(a.points[k],a.points[k+1],p.points[k+1],p.points[k],normals[k],
+        [a.wrap[k],a.wrap[k+1],p.wrap[k+1],p.wrap[k]],
+        [1.26*level*tint,.68*level,.63*level]);
+    }
+    for(const k of [1,3])for(let j=0;j<4;j++){
+      const t=(j+r())*.25,u=.12+.88*r();
+      const [X,Y,Z]=a.points[k].map((v,l)=>{
+        const A=v+(a.points[k+1][l]-v)*u;
+        const B=p.points[k][l]+(p.points[k+1][l]-p.points[k][l])*u;
+        return A+t*(B-A);
+      });
+      tips(X,Y,Z,k===1?-1:1);
+    }
+    if(i===1||i===n){
+      const section=i===1?a:p,sign=i===1?-1:1;
+      for(let k=0;k<2;k++){
+        const q=[k,k+1,4-k,5-k].map(j=>section.points[j]);
+        if(sign<0)q.reverse();
+        b.quad(...q,[sign,0,0],q.map(([,Y,Z])=>[Z*1.25,Y*1.25]),[.83*tint,.46,.42]);
+      }
     }
     a=p;
-  }
-  for(const sign of [-1,1]){
-    const p=cut(sign<0?0:n);
-    for(let k=0;k<2;k++){
-      const q=[p[k],p[k+1],p[4-k],p[5-k]];
-      if(sign<0)q.reverse();
-      face(q,[sign,0,0],.68);
-    }
   }
 }
 
@@ -162,7 +194,7 @@ export function gardenFrontage(env,v,wall){
     // A recessed green border leaves room for the existing street trees.
     const narrow=opposite&&side>0;
     const length=narrow?1.25:span*.79,hx=narrow?213.35:mid;
-    border(env,hx,edge-front*.49,length,low+.21+r()*.32,.81+r()*.21+r()*.1);
+    gardenBorder(env,hx,edge-front*.49,length,low+.21+r()*.32,.81+r()*.21+r()*.1);
     // Reuse the glazed flowerpot and shoot atlas, scaled for the ground.
     for(let i=0;i<(side===front?2:1);i++){
       const X=gate+side*(half+.41+i*.1),Z=edge-front*(1.15+i*.98);
