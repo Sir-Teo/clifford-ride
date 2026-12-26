@@ -2,8 +2,9 @@
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
-export let D, box, terr;
-export function setData(d){D=d;box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
+import {stationSite} from './metro.js';
+export let D, box, terr, metroSite;
+export function setData(d){metroSite=stationSite(d.buildings);D=d;box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
 // low causeways carry streets over water; the ground grid is too coarse to hold them
 let cause=[];
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -283,8 +284,8 @@ export function makeTerrain(){
   for(const[k,a,sp]of D.areas){path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
-  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of D.buildings)if(b[0]===3||b[0]===6||b[0]===4){path(pts(b[4]));x.stroke()}
-  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}x.shadowBlur=0;
+  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of D.buildings)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
+  x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of D.buildings){if(b===metroSite.underground)continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}x.shadowBlur=0;
   grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
   for(let i=0;i<9000;i++){const X=r()*512,Y=r()*512,a=r()*7,l=6+r()*10;dg.strokeStyle=`rgba(${r()<.5?'25,28,20':'220,225,190'},.30)`;dg.lineWidth=1+r();dg.beginPath();dg.moveTo(X,Y);dg.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);dg.stroke()}
   const det=tex(dc,false),gt=tex(photo('grass',128,.55,1),false),m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
@@ -366,10 +367,11 @@ const LOOK=[[/[A-E]区/,'old',['#f3f1ea','#e9e6dd','#f6f4ef','#e2dfd6','#eeebe2'
 const PI2=r=>Math.PI+(r()-.5)*.35;
 export function makeBuildings(){
   const schoolRoad=roads.find(r=>r.n==='学院路');
-  const IN=new Map();for(const b of D.buildings){const p=pts(b[4]),X=p.map(q=>q[0]),Z=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){const k=i*8192+j;IN.has(k)?IN.get(k).push(p):IN.set(k,[p])}}
+  const IN=new Map();for(const b of D.buildings){if(b===metroSite.underground)continue;const p=pts(b[4]),X=p.map(q=>q[0]),Z=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){const k=i*8192+j;IN.has(k)?IN.get(k).push(p):IN.set(k,[p])}}
   const ZN=D.zones.filter(z=>z[4]).map(z=>{const o=pts(z[3]),L=LOOK.find(l=>l[0].test(z[0]));return L&&[o,L[1],L[2],Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1])),z[0],L[3]]}).filter(Boolean),look=(x,z)=>ZN.find(q=>x>q[3]&&x<q[4]&&z>q[5]&&z<q[6]&&inside(q[0],x,z));
   const indoors=(x,z)=>(IN.get(Math.floor(x/16)*8192+Math.floor(z/16))||[]).some(p=>inside(p,x,z));
   D.buildings.forEach(([st,lv,es,name,ring,rf],bi)=>{
+    if(metroSite.replaced.has(D.buildings[bi]))return;
     let p=pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
     const r=rng(bi*7+1),cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length,lk=st<3&&look(cx,cz),sty=lk&&(st<2||lk[1]==='hi')?(lk[1]==='city'?'mid':lk[1]):'',t=lk?lk[2]:TINT[st],row=(bi*17%10<7?Math.abs(Math.floor(cx/64)*5+Math.floor(cz/38)*3):bi*7%11),kd=(ALSO[sty]&&!/康怡居/.test(lk[7])?ALSO[sty][row%ALSO[sty].length]:sty)||(st===2&&lk&&lk[1]==='city'?'city':FM[st]),
       // what owners have changed on their own house: paint, tiles below, awnings, glazed balconies, things on the roof
