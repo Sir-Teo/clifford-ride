@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {laneX} from '../hupan-site.js';
-import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,pose} from '../tools/ride-footage.cjs';
+import {shots,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,pose} from '../tools/ride-footage.cjs';
 import {haiqingDrive} from '../haiqing-site.js';
 import {yueDrives,yueTour} from '../yue-roads.js';
 import {seg} from '../navigation.js';
@@ -152,4 +152,22 @@ test('Spring Garden follows the drive north and brakes on the walk beside the ar
   const end=pose(arch,arch[1]);
   assert.equal(end.v,0);
   assert.ok(Math.abs(end.h-end.pan-Math.atan2(-1246.76-end.x,end.z-156))<.13);
+});
+
+test('Lake View travels west for 24 metres with a gradual look up to the right',async()=>{
+  const W=await import('../world.js');
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const r=W.roads[650];
+  assert.equal(r.n,'湖景十八街');
+  assert.equal(hujing[1],288);
+  for(let i=0;i<hujing[1];i++){
+    const a=pose(hujing,i),b=pose(hujing,i+1);
+    assert.ok(seg(a.x,a.z,...r.p)[0]<1);
+    assert.equal(a.v,2);
+    assert.ok(Math.abs(Math.hypot(a.x-b.x,a.z-b.z)*24-a.v)<1e-6);
+    assert.ok(a.x>b.x && a.pan>=b.pan && a.pan-b.pan<.008 && b.tilt>=a.tilt);
+  }
+  const end=pose(hujing,hujing[1]);
+  assert.ok(Math.abs(end.pan+1.295)<1e-6 && Math.abs(end.tilt-.321)<1e-6);
 });

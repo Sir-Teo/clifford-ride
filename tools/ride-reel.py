@@ -13,6 +13,7 @@ inserts = [
     ('haiqing.mp4', '海晴居 · WATERMARK'),
     ('yueming.mp4', '月明轩 · YUEMING XUAN'),
     ('shanquan.mp4', '山泉居 · SPRING GARDEN'),
+    ('hujing.mp4', '湖景居 · LAKE VIEW'),
 ]
 inputs = [media / 'clifford-ride.mp4', *(media / name for name, _ in inserts)]
 splice, original, clip = 896, 48 * 24, 12 * 24

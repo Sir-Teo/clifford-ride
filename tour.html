@@ -38,7 +38,9 @@ video{display:block;width:100%;min-width:0;aspect-ratio:16/9;background:#080e0e;
 .chapters{display:grid;gap:0 .9rem}
 .other-film{display:flex;align-items:center;gap:.7rem;padding:.7rem .2rem;
   margin-top:.35rem;color:var(--gold);font-size:.94rem;min-height:46px}
-.other-film+.other-film{margin-top:0;border-top:1px solid var(--line)}
+aside{margin-top:2rem}
+.shorts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:0 1.6rem;margin-top:.7rem}
+.shorts .other-film{margin-top:0;border-top:1px solid var(--line)}
 .other-film small{font-variant-numeric:tabular-nums;margin-left:auto;color:var(--soft)}
 .other-film:hover{text-decoration:underline;text-underline-offset:.28em}
 .other-film svg{width:17px;height:17px;fill:currentColor;stroke:none}
@@ -114,14 +116,41 @@ nav .primary:hover{background:#ffd5ad}
     <section aria-labelledby="chapters">
       <div class="index"><h2 id="chapters">Chapters</h2><time datetime="PT48S">00:48</time></div>
       <div class="chapters" lang="zh-Hans">
-        <button data-time="0"><span>0:00</span>祈福大道正门</button>
-        <button data-time="8"><span>0:08</span>祈福医院</button>
-        <button data-time="13.333"><span>0:13.33</span>缤纷世界天桥</button>
-        <button data-time="18.667"><span>0:18.67</span>学院路</button>
-        <button data-time="24"><span>0:24</span>绿怡花园18街2号</button>
-        <button data-time="37.333"><span>0:37.33</span>祈福湖</button>
-        <button data-time="42.667"><span>0:42.67</span>缤纷世界夜景</button>
+        <button data-time="0" data-place="gate"><span>0:00</span>祈福大道正门</button>
+        <button data-time="8" data-place="hospital"><span>0:08</span>祈福医院</button>
+        <button data-time="13.333" data-place="bridge"><span>0:13.33</span>缤纷世界天桥</button>
+        <button data-time="18.667" data-place="school"><span>0:18.67</span>学院路</button>
+        <button data-time="24" data-place="18"><span>0:24</span>绿怡花园18街2号</button>
+        <button data-time="37.333" data-place="lake"><span>0:37.33</span>祈福湖</button>
+        <button data-time="42.667" data-place="night"><span>0:42.67</span>缤纷世界夜景</button>
       </div>
+      <a class="other-film" id="longer" href="./tour.html?cut=full">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        <span>All fourteen chapters</span><small>02:12</small>
+      </a>
+    </section>
+    <nav aria-label="Explore the 3D reconstruction">
+      <a class="action primary" href="./#ride18">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l4-8 4 8H5m8 0 4-8 2 8M9 8h8l-1-4h-3M9 8V6H6"/></svg>
+        <span>Ride 18th Street</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a class="action" href="./#garden" aria-describedby="estimate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V7l10-5 10 5v14H2m6-1V10l4-2 4 2v10m-4-7v7"/></svg>
+        Balcony view
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="./dqu.html"><span>Explore <span lang="zh-Hans">D区</span></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+      <a href="./">Full ride
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+    </nav>
+  </div>
+  <aside aria-labelledby="streets">
+    <h2 id="streets">More rides</h2>
+    <div class="shorts">
       <a class="other-film" href="./tour.html?street=18">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>18th Street <span lang="zh-Hans">· 18街2号</span></span><small>00:20</small>
@@ -150,30 +179,12 @@ nav .primary:hover{background:#ffd5ad}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
         <span>Shanquan <span lang="zh-Hans">· 山泉居</span></span><small>00:12</small>
       </a>
-      <a class="other-film" id="longer" href="./tour.html?cut=full">
+      <a class="other-film" href="./tour.html?street=hujing">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
-        <span>All thirteen chapters</span><small>02:00</small>
+        <span>Lake View <span lang="zh-Hans">· 湖景居</span></span><small>00:12</small>
       </a>
-    </section>
-    <nav aria-label="Explore the 3D reconstruction">
-      <a class="action primary" href="./#ride18">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="M5 16l4-8 4 8H5m8 0 4-8 2 8M9 8h8l-1-4h-3M9 8V6H6"/></svg>
-        <span>Ride 18th Street</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </a>
-      <a class="action" href="./#garden" aria-describedby="estimate">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21V7l10-5 10 5v14H2m6-1V10l4-2 4 2v10m-4-7v7"/></svg>
-        Balcony view
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </a>
-      <a href="./dqu.html"><span>Explore <span lang="zh-Hans">D区</span></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </a>
-      <a href="./">Full ride
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-      </a>
-    </nav>
-  </div>
+    </div>
+  </aside>
   <noscript><p class="note">
     <a href="./media/eighteenth-street.mp4">Watch 18th Street as an MP4</a> ·
     <a href="./media/ninth-street.mp4">Watch 9th Street as an MP4</a> ·
@@ -181,6 +192,7 @@ nav .primary:hover{background:#ffd5ad}
     <a href="./media/kornville.mp4">Watch 康怡雅园 as an MP4</a> ·
     <a href="./media/haiqing.mp4">Watch 海晴居 as an MP4</a> ·
     <a href="./media/yueming.mp4">Watch 月明轩 as an MP4</a> ·
+    <a href="./media/hujing.mp4">Watch 湖景居 as an MP4</a> ·
     <a href="./media/shanquan.mp4">Watch 山泉居 as an MP4</a>
   </p></noscript>
   <p class="note" id="estimate"><span id="locationNote">The guided ride ends by <span lang="zh-Hans">绿怡花园18街2号</span>. The courtyard dimensions and location are estimates.</span> <a href="./layout.html">Compare the plans ↗</a> &nbsp;·&nbsp; Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</p>
@@ -237,6 +249,13 @@ const clips = new Map([
     notes:['Head north at 7.6 km/h, looking left at the curved windows and terraces.',
            'At 0:07.5 the ride cuts to the garden walk. The bike slows beside the bridge and turns towards the stream.'],
     layout:'shanquan', estimate:'The court, bridge and stepped pools follow aerial imagery and photographs. Heights are estimates.'
+  }],
+  ['hujing', {
+    place:'湖景居', file:'hujing', route:'hujing', action:'Ride 湖景居',
+    caption:'Lake View · A quiet stretch of 湖景十八街',
+    notes:['Ride west at 7.2 km/h for one continuous shot.',
+           'Follow the ironwork over the white garden walls, then look up at the balconies on the right.'],
+    layout:'hujing', estimate:'The roof groups follow aerial imagery. Garden walls, entrances and balconies are estimates based on street photographs.'
   }]
 ]);
 if (clips.has(street)) {
@@ -272,16 +291,16 @@ if (clips.has(street)) {
   film.poster = './media/' + file + '.jpg';
   film.setAttribute('aria-label',seconds + ' seconds cycling through ' + place + ' at bicycle height');
 } else if (query.get('cut') === 'full') {
-  document.title = 'Clifford Ride / Thirteen chapters · Bicycle POV';
-  document.querySelector('.caption').textContent = 'All thirteen chapters · From the main gate to Wonderland at night';
+  document.title = 'Clifford Ride / Fourteen chapters · Bicycle POV';
+  document.querySelector('.caption').textContent = 'All fourteen chapters · From the main gate to Wonderland at night';
   const duration = document.querySelector('.index time');
-  duration.dateTime = 'PT120S';
-  duration.textContent = '02:00';
+  duration.dateTime = 'PT132S';
+  duration.textContent = '02:12';
   const list = document.querySelector('.chapters');
   const [lake, night] = Array.from(list.children).slice(-2);
   // Match the edit in tools/ride-reel.py. Insert each 12s ride at the
   // original cut to the lake. Keep both the button and label in sync.
-  const labels = ['绿怡花园九街','湖畔豪庭 · 豪景西路','康怡雅园','海晴居','月明轩','山泉居'];
+  const labels = ['9','haojing','kornville','haiqing','yueming','shanquan','hujing'];
   const first = Number(lake.dataset.time);
   const stamp = (button, seconds) => {
     button.dataset.time = seconds.toFixed(3);
@@ -290,7 +309,8 @@ if (clips.has(street)) {
   };
   for (const [index, label] of labels.entries()) {
     const stop = document.createElement('button');
-    stop.append(document.createElement('span'), label);
+    stop.dataset.place = label;
+    stop.append(document.createElement('span'), label==='haojing' ? '湖畔豪庭 · 豪景西路' : clips.get(label).place);
     stamp(stop, first + index * 12);
     lake.before(stop);
   }
@@ -300,8 +320,8 @@ if (clips.has(street)) {
   other.href = './tour.html';
   other.querySelector('span').textContent = 'Estate highlights';
   other.querySelector('small').textContent = '00:48';
-  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=120';
-  film.setAttribute('aria-label','Clifford Ride, all thirteen cycling chapters in 120 seconds');
+  download.href = film.querySelector('a').href = './media/estate-tour.mp4?v=132';
+  film.setAttribute('aria-label','Clifford Ride, all fourteen cycling chapters in 132 seconds');
 }
 // Defer the metadata request until we know which cut to load.
 if (film.src !== download.href) film.src = download.href;
@@ -313,16 +333,36 @@ const initial = rates.find(b => b.dataset.rate === query.get('speed'));
 if (initial) film.defaultPlaybackRate = Number(initial.dataset.rate);
 film.load();
 const nativeRate = document.getElementById('nativeRate');
+const moreFilms = Array.from(document.querySelectorAll('.other-film'));
+function shareChapter(place) {
+  if (!place || !/^https?:/.test(location.protocol)) return;
+  const url = new URL(location.href);
+  url.searchParams.set('chapter',place);
+  const rate = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
+  if (rate && film.playbackRate < 1) url.searchParams.set('speed',rate.dataset.rate);
+  else url.searchParams.delete('speed');
+  if (url.href !== location.href) history.replaceState(null,'',url);
+}
 function showRate() {
   const selected = rates.find(b => Number(b.dataset.rate) === film.playbackRate);
   for (const button of rates) button.setAttribute('aria-pressed', button === selected);
+  // Preserve a slower pace when opening a different ride.
+  for (const link of moreFilms) {
+    const next = new URL(link.href);
+    if (selected && film.playbackRate < 1) next.searchParams.set('speed',selected.dataset.rate);
+    else next.searchParams.delete('speed');
+    link.href = './tour.html' + next.search;
+  }
   nativeRate.hidden = !!selected;
   nativeRate.textContent = selected ? '' : film.playbackRate + '×';
 }
 for (const button of rates) {
   button.addEventListener('click', () => {film.playbackRate = Number(button.dataset.rate)});
 }
-film.addEventListener('ratechange', showRate);
+film.addEventListener('ratechange', () => {
+  showRate();
+  shareChapter(new URLSearchParams(location.search).get('chapter'));
+});
 showRate();
 const chapters = Array.from(document.querySelectorAll('[data-time]'));
 function highlight() {
@@ -353,9 +393,9 @@ async function loadCopy(url) {
   film.src = URL.createObjectURL(blob);
   await ready;
 }
-async function jump(time) {
+async function jump(time, play=true) {
   const id = ++selection;
-  film.scrollIntoView({block:'nearest'});
+  if (play) film.scrollIntoView({block:'nearest'});
   try {
     if (copy) await copy;
     else if (!film.readyState) await metadata();
@@ -369,17 +409,23 @@ async function jump(time) {
       film.currentTime = time;
     }
     highlight();
-    await film.play();
+    if (play) await film.play();
   } catch {
     if (id === selection) film.focus();
   }
 }
 for (const button of chapters) {
-  button.addEventListener('click', () => jump(Number(button.dataset.time)));
+  button.addEventListener('click', () => {
+    shareChapter(button.dataset.place);
+    jump(Number(button.dataset.time));
+  });
 }
 film.addEventListener('timeupdate', highlight);
 film.addEventListener('seeked', highlight);
 highlight();
+// Links to a chapter cue the shot without starting playback or sound.
+const cue = chapters.find(b => b.dataset.place === query.get('chapter'));
+if (cue) jump(Number(cue.dataset.time),false);
 </script>
 </body>
 </html>

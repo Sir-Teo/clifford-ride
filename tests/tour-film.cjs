@@ -94,11 +94,14 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     }
     for(const [query,file,link,seconds=12] of [['18','eighteenth-street','ride18',20],['9','ninth-street','ride9'],['haojing','haojing','haojing'],
-      ['kornville','kornville','kornville'],['haiqing','haiqing','haiqing'],['yueming','yueming','yueming'],['shanquan','shanquan','shanquan']]){
-      const selector='tour.html?street='+query;
+      ['kornville','kornville','kornville'],['haiqing','haiqing','haiqing'],['yueming','yueming','yueming'],['shanquan','shanquan','shanquan'],
+      ['hujing','hujing','hujing']]){
+      const rate=query==='18'?.75:.5;
+      const selector='tour.html?street='+query+'&speed='+rate;
       await page.locator('a[href="./'+selector+'"]').click();
       await page.waitForURL(new URL(selector,root).href);
       await page.waitForFunction(()=>document.querySelector('video')?.readyState>=1);
+      await checkRate(rate);
       const extra=await player.evaluate(async v=>{
         const poster=new Image();poster.src=v.poster;await poster.decode();
         return [v.duration,v.currentSrc,v.videoWidth,v.videoHeight,poster.naturalWidth,poster.naturalHeight];
@@ -117,7 +120,7 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       assert.equal(await page.locator('video a').evaluate(a=>a.href),extra[1]);
       assert.equal(await stops.count(),0);
       assert.equal(await page.locator('nav .primary').evaluate(a=>a.href),new URL('#'+link,root).href);
-      assert.equal(await page.locator('.other-film[href="./tour.html"]').count(),1);
+      assert.equal(await page.locator('.other-film[href="./tour.html?speed='+rate+'"]').count(),1);
       if(query==='haojing'){
         assert.match(await page.locator('#chapters').innerText(),/湖畔豪庭/);
         assert.equal(await page.locator('a[href="./layout.html#hupan"]').count(),1);
@@ -126,6 +129,11 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
         assert.equal(await page.locator('#chapters').innerText(),'海晴居');
         assert.equal(await page.locator('a[href="./layout.html#haiqing"]').count(),1);
         assert.match(await page.locator('.street-note').innerText(),/8\.2 km\/h[\s\S]*0:07\.5[\s\S]*fountain/);
+      }
+      if(query==='hujing'){
+        assert.equal(await page.locator('#chapters').innerText(),'湖景居');
+        assert.equal(await page.locator('a[href="./layout.html#hujing"]').count(),1);
+        assert.match(await page.locator('.street-note').innerText(),/7\.2 km\/h[\s\S]*balconies/);
       }
       if(query==='shanquan'){
         assert.equal(await page.locator('#chapters').innerText(),'山泉居');
@@ -145,16 +153,16 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       await player.evaluate(v=>v.pause());
     }
     await page.locator('#longer').click();
-    await page.waitForURL(new URL('tour.html?cut=full',root).href);
+    await page.waitForURL(new URL('tour.html?cut=full&speed=0.5',root).href);
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     const long=await player.evaluate(v=>[v.duration,v.currentSrc]);
-    assert.ok(Math.abs(long[0]-120)<.08);
-    assert.equal(long[1],new URL('media/estate-tour.mp4?v=120',root).href);
+    assert.ok(Math.abs(long[0]-132)<.08);
+    assert.equal(long[1],new URL('media/estate-tour.mp4?v=132',root).href);
     assert.equal(await page.locator('a[download]').evaluate(a=>a.href),long[1]);
     assert.deepEqual(await stops.evaluateAll(nodes=>nodes.map(b=>Number(b.dataset.time))),
-      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,85.333,97.333,109.333,114.667]);
+      [0,8,13.333,18.667,24,37.333,49.333,61.333,73.333,85.333,97.333,109.333,121.333,126.667]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    for(const [chapter,seconds] of [[12,114.667],[10,97.333],[9,85.333],[8,73.333],[7,61.333],[6,49.333],[4,24]]){
+    for(const [chapter,seconds] of [[13,126.667],[11,109.333],[10,97.333],[9,85.333],[8,73.333],[7,61.333],[6,49.333],[4,24]]){
       await stops.nth(chapter).click();
       await page.waitForFunction(t=>{
         const v=document.querySelector('video');
@@ -172,8 +180,20 @@ const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
       return !v.paused&&v.currentTime>=24&&v.currentTime<26;
     });
     await checkRate(.75);
+    assert.equal(new URL(page.url()).searchParams.get('chapter'),'18');
     await rates.first().click();
     await checkRate(1);
+    assert.equal(new URL(page.url()).searchParams.get('speed'),null);
+    for(const [chapter,time] of [['18',24],['hujing',109.333]]){
+      await page.goto(new URL('tour.html?cut=full&speed=0.75&chapter='+chapter,root).href);
+      await page.waitForFunction(t=>{
+        const v=document.querySelector('video');
+        return v.readyState>=2&&!v.seeking&&Math.abs(v.currentTime-t)<.05;
+      },time);
+      assert.ok(await player.evaluate(v=>v.paused));
+      assert.equal(await page.locator('button[aria-current=time]').getAttribute('data-place'),chapter);
+      await checkRate(.75);
+    }
     await page.goto(new URL('tour.html?street=shanquan&speed=-1',root).href);
     await page.waitForFunction(()=>document.querySelector('video').readyState>=1);
     await checkRate(1);
