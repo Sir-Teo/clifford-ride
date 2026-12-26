@@ -13,6 +13,12 @@ The most useful change for this neighbourhood was keeping junctions intact while
 
 These are design references. The game uses its own geometry, data and implementation. Boston and New York data do not describe Guangzhou.
 
+## Applying those methods to the ride planner
+
+- New York’s visibility work suggested testing the main camera and shadow camera independently. [The rendering experiment](render-submissions.md) reorders static indices once and submits one contiguous range per draw. An isolated A/B comparison holds the camera positions, scene content and viewport constant.
+- The road graph now has one implementation shared by the browser and offline checks. A [replay](route-planner.md) tests each ordered pair against actual steering and collisions. A second sweep covers streets missed by the shortest paths.
+- Boston’s separation of city data from the runtime is particularly useful here. The [building replay](footprint-sources.md) can depend on pinned geometry software. The game continues to ship static files. The offline review records uncertainty without loading audit tables in WebGL.
+
 ## Rebuilding the map overlay
 
 The base export in `data/world.json` at `f91de88` simplified lines individually. For example, [node 13127319913](https://www.openstreetmap.org/node/13127319913) is shared by [绿怡南路](https://www.openstreetmap.org/way/102349243) and [学院路](https://www.openstreetmap.org/way/458294610). One straight section lost the shared vertex, removing the turn. Joining arbitrary lines that cross in a flat map could also connect a bridge to the road below.
@@ -73,6 +79,7 @@ For browser checks, install [Playwright](https://playwright.dev/docs/library) an
 ```sh
 node tests/startup.cjs
 node tests/tour.cjs
+node tests/planner.cjs
 node tests/cruise.cjs
 node tests/cruise_sweep.cjs cruise-runs.json
 ```
@@ -83,5 +90,15 @@ The startup suite simulates missing assets, map failures, a missing module and d
 
 1. **Profile on phones.** Capture a cold start, a map zoom and the same fixed ride on one mid-range Android device and an iPhone. Use [Chrome Performance](https://developer.chrome.com/docs/devtools/performance) and [Spector.js](https://spector.babylonjs.com/) to separate JavaScript, shader compilation, geometry and shadow costs. Measure 95th-percentile frame time before choosing a cell size or shadow budget.
 2. **Review the remaining islands.** Check the [remaining 46 isolated roads](cruise-islands.md) in [QGIS](https://docs.qgis.org/3.44/en/docs/training_manual/create_vector_data/topo_editing.html) against source IDs, access and elevations. Leave real separations intact. Add regression examples for confirmed entrances and gates.
-3. **Test more rides.** Vary traffic seeds and simulation step sizes on both guided rides. Record the worst waits, collisions and manual takeovers. Test the reverse direction with suitable one-way streets before offering a return trip.
+3. **Test more rides.** Vary traffic seeds and simulation step sizes on both guided rides. Record the worst waits, collisions and manual takeovers. The planner now computes each direction separately. Extend testing across frame steps and lighting transitions.
 4. **Bake more only where profiling supports it.** Try preparing static street furniture or building batches offline if first load is CPU-bound. Keep detailed near objects and simpler shadow geometry where needed. Recheck graphics on the same route after each change.
+
+## Which tools to use next
+
+| Question | Tool to use | Test before committing to a change |
+| --- | --- | --- |
+| Can the game draw this view with less work? | Keep three.js and WebGL 2. Inspect [BufferGeometry draw ranges](https://threejs.org/docs/pages/BufferGeometry.html) and compare the actual camera and shadow passes in [Spector.js](https://spector.babylonjs.com/). | Capture a fixed street corner, rotate 360°, then repeat at sunset on the same phone. Track total frame time alongside triangle count. |
+| Are the exported streets connected in the right places? | Use the game's own [directed graph](../route-graph.js) as the reference for gameplay. Inspect candidate edges in [QGIS](https://docs.qgis.org/3.44/en/docs/training_manual/create_vector_data/topo_editing.html). [OSMnx](https://osmnx.readthedocs.io/en/stable/user-reference.html) is a useful external check for directed network construction and independent shortest paths. | Retain disconnected components when comparing. Align travel modes, shared nodes, access filters and edge weights first. Compare endpoint coordinates as well as path lengths. |
+| Do the tower footprints and assigned levels have a traceable origin? | Keep the Python [Shapely replay](footprint-sources.md) pinned and use a separate [source review](floor-review.md). | Match the exported ring exactly. Then identify an approved document for the same phase, block and above-ground floors before changing height. |
+| Is a new feature playable offline? | Keep the small [Playwright](https://playwright.dev/docs/library) scenarios for the normal and standalone builds. Compare against a real WebGL capture. | Exercise the modal, both languages, keyboard takeover, a full arrival, missing assets and a stored-progress upgrade. Rerun the route and street sweeps after collision edits. |
+| Should the city be streamed? | Keep the single neighbourhood export for now. Evaluate [OGC 3D Tiles](https://www.ogc.org/standards/3DTiles/) for a larger region. | Measure load time, memory, texture upload and stalls at tile boundaries. The moving bike needs surrounding collision data even where the camera is facing away. |

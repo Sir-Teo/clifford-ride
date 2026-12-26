@@ -5,14 +5,24 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 Run it: `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/` and `tex/`. Keep the model credits and licences. Use a WebGL 2 browser.
 
+### Single-file offline edition
+
+Run `python3 -B tools/standalone.py clifford-offline.html` to bundle the game, map, models, images, code and licence texts into one file. Open that file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.
+
+With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.cjs` tests the HTML contents with networking disabled. The test does not depend on the computer permitting navigation to local file URLs.
+
 ## Start riding
+
+- **Plan a ride** connects any two of 19 stops. Choose morning, sunset or night, drag along the elevation chart to see where the climbs occur, then select **Start guided ride**. The planner follows the game's one-way streets. After arrival, **View on map** centres the camera on the destination.
 
 - **Gate to School** starts an 866 m morning ride. Take the first exit at the roundabout, ride east to 鸿福路, then turn right onto 学院路. The guide stops at Clifford School.
 - **Continue to lake** changes the light to sunset and sets off from the same spot. You can also pick **School to Lake** directly for the 709 m sunset ride. At the lake, **View from above** frames the shore and **Resume** returns to the bike.
-- Steer or brake to take over either ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
+- Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
 - **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
 - Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
+
+Run `node tools/ride_atlas.mjs rides.html` to explore all 342 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](docs/route-planner.md) for movement and street coverage.
 
 Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts before and after the junction repair. Open the generated HTML in a browser.
 
@@ -21,14 +31,18 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 ### Inspect the evidence
 
 - [Development notes](docs/development.md) cover the changes, repeatable checks and open questions.
-- [Building evidence](docs/building-evidence.md) links 1,772 footprint candidates and flags 183 conflicting floor counts. Run `python3 -B tools/building_review.py review.html` for a clickable map and CSV.
+- [Building sources](docs/footprint-sources.md) explains the origins of all 5,785 game footprints. Run `python3 -B tools/building_review.py review.html` for a map and two CSVs. [Floor review](docs/floor-review.md) covers 186 conflicting counts.
+- [Shiguanglu](docs/shiguanglu.md) documents the three metro entrances, the underground station and the bus sign.
+- [Rendering measurements](docs/render-submissions.md) compare nine matched street views and the aerial map on both viewport sizes.
 - [Road audit](docs/cruise-islands.md) traces the repaired loops and the remaining disconnected roads.
 - [Place sources](docs/place-facts.md) cover the bilingual discovery cards.
 
 ## Files
 
 - `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for Cruise and traffic.
-- `controls.js` handles the Places menu. `itinerary.js` and `tour.js` guide the two rides.
+- `controls.js` handles the Places menu. `itinerary.js` and `tour.js` handle the preset rides and turn instructions.
+- `route-graph.js` and `routing.js` plan rides. `plan-ui.js` and `ride-charts.js` show the route and elevation.
+- `static-range.js` reduces offscreen geometry in street and shadow draws. `metro.js` validates station placement.
 - `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.
 - `data/junctions.js` restores shared OpenStreetMap nodes to the matching export. Regenerate with `tools/junctions.py` after a map update.
 - `tools/people.json` is the source for the avatar packs. Run `python3 tools/pack_people.py` after editing it.
@@ -56,16 +70,16 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ## What is real
 
-- From OpenStreetMap: streets, names, lakes, most building outlines, some heights.
+- OpenStreetMap supplied streets, names, water features and 1,913 of the exported building records. Local generators supplied 3,872 more. The game regularly estimates floor counts.
 - By eye from aerial pictures, good to a few metres: terraces in Zones A, B, C, E and 湖景居, villas, 海晴居 and 山泉居 blocks,
   祈福新村学校, tracks, courts, pools. Clifford Lake's shore, islands and woods, the outlines and courtyards of both schools,
   road widths, the roundabout, the avenue's palms and parking rows. Outlines in 青怡居, 康怡居, 绿怡居, the school and the hospital are moved 3 to 7 m to match.
 - After photographs of each zone (looked at on a property site, not copied): white walls, arches in zones A to E, bowed
   balconies and green glass in the later zones, garden walls with hedges, pale concrete lanes, building years.
 - Towers after photographs: green bay windows stacked up the corners, bowed balconies, peach or stone lower floors, an open
-  frame on the roof. Floors come from sales records (天湖居 17, 迎风阁 18 and 31, 倚云居 31, 倚湖湾 30). Which wall has which
+  frame on the roof. The original project cites sales records for floor estimates (天湖居 17, 迎风阁 18 and 31, 倚云居 31, 倚湖湾 30). Which wall has which
   window, and the towers' exact outlines, are not surveyed.
-- 青怡居 (5 floors), 康怡居 and 蝶舞轩 (6) follow sales records. 蝶舞轩's corner bays, tiled eaves, gables and wall butterflies follow photographs.
+- 青怡居 (5 floors), 康怡居 and 蝶舞轩 (6) are the original game estimates. 蝶舞轩's corner bays, tiled eaves, gables and wall butterflies follow photographs.
 - Zones A to E have three window layouts and the later low zones two. Mosaic, steel double gates and dark glass follow photographs; which row
   gets which layout is made up. Phones keep one layout per zone to save memory. Zone cards quote build years and home counts from fang.com.
 - Stair towers, rooms built out over the gardens and roof edge heights on the low houses are made up. The pilasters follow a photograph of 绿怡居.

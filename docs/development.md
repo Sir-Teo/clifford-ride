@@ -1,5 +1,7 @@
 # Development notes · Main gate to Clifford Lake
 
+For the latest pass see [the 342-route planner and street tests](route-planner.md), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md). The results below describe the earlier school and lake build at `b260c4f`.
+
 Start from the aerial map and choose **Gate to School**. The first exit takes the rider east. After turning onto 学院路, look for the school on the left. Stop to explore or choose **Continue to lake**. The same bike sets off at sunset. [Setup and controls](../README.md) · [Research methods](city-methods.md) · [Data sources](place-facts.md)
 
 ## What changed after the first lake ride
@@ -13,7 +15,7 @@ Start from the aerial map and choose **Gate to School**. The first exit takes th
 
 ## Replay the checks
 
-Use the versions and server setup in [city methods](city-methods.md#running-the-checks). For the current export, the 24 Node and 15 Python tests run offline with no OSM XML files. Run the browser scripts separately from the repository root. Run one Chromium session at a time on low-memory machines.
+Use the versions and server setup in [city methods](city-methods.md#running-the-checks). At that revision the 24 Node and 15 Python tests run offline with no OSM XML files. Run the browser scripts separately from the repository root. Run one Chromium session at a time on low-memory machines.
 
 | Check | What to inspect |
 | --- | --- |
@@ -61,5 +63,5 @@ Two matched sunset viewpoints in desktop Chromium with SwiftShader isolated the 
 
 1. Test cold start, a full turn and the switch to sunset on physical Android and iOS devices. Record device, browser, viewport, time to first control and 95th-percentile frame time. Check Chinese text, reduced motion, label overlap and a second visit with saved discoveries.
 2. Expand the sweep across independent traffic seeds and frame steps. Log the longest stop, proximity to moving buses and corners where the near-road query changes streets. Keep the four fixed segments for regression testing.
-3. Identify one block per discrepancy group with dated evidence and count podiums separately. Leave unverified floors unchanged. The 4,013 unmatched export records need a separate method for generated terraces, multipolygons and clipped shapes.
+3. Identify one block per discrepancy group with dated evidence and count podiums separately. Leave unverified floors unchanged. The [subsequent replay](footprint-sources.md) traced the remaining 4,013 records.
 4. Audit the era of the bus destination signs. [Guangzhou’s transport notice](https://jtj.gz.gov.cn/zwgg/ywgg/ggjt/gjxldzgg/content/post_11058335.html) says route 312 moved from 祈福新邨总站 to 金山谷花园总站 and added a stop at 地铁市广路站 on 24 October 2026. Keep the illustrated vehicle and current-service information separate until the intended year is settled.
