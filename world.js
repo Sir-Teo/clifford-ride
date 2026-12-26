@@ -1,5 +1,6 @@
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
 import * as T from './lib/three.module.min.js';
+import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
 export let D, box, terr;
 export function setData(d){D=d;box=d.box;terr=d.terrain;terr.H=Float32Array.from(terr.h,v=>v/20);cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
@@ -364,6 +365,7 @@ function obb(p){let best=null;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)
 const LOOK=[[/[A-E]区/,'old',['#f3f1ea','#e9e6dd','#f6f4ef','#e2dfd6','#eeebe2']],[/湖景居|青怡居|绿怡居|康怡居|海晴居|山泉居|绿怡花园|康怡雅园|湖畔豪庭/,'mid',['#fbfaf6','#f6f4ee','#f9f6ec','#f3f2ee']],[/天湖居|活力花园/,'hi',['#f5ead0','#f3e6cb','#f7efdc']],[/迎风阁/,'hi',['#f6f1e6','#f3ece0'],'#dcae93'],[/倚云居|倚湖湾|半山臻品/,'hi',['#f6f6f3','#f0f1ef'],'#cbb294'],[/名都|缤纷汇|名望/,'city',['#f4f3ef','#ebeae6']]];
 const PI2=r=>Math.PI+(r()-.5)*.35;
 export function makeBuildings(){
+  const schoolRoad=roads.find(r=>r.n==='学院路');
   const IN=new Map();for(const b of D.buildings){const p=pts(b[4]),X=p.map(q=>q[0]),Z=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){const k=i*8192+j;IN.has(k)?IN.get(k).push(p):IN.set(k,[p])}}
   const ZN=D.zones.filter(z=>z[4]).map(z=>{const o=pts(z[3]),L=LOOK.find(l=>l[0].test(z[0]));return L&&[o,L[1],L[2],Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1])),z[0],L[3]]}).filter(Boolean),look=(x,z)=>ZN.find(q=>x>q[3]&&x<q[4]&&z>q[5]&&z<q[6]&&inside(q[0],x,z));
   const indoors=(x,z)=>(IN.get(Math.floor(x/16)*8192+Math.floor(z/16))||[]).some(p=>inside(p,x,z));
@@ -400,9 +402,16 @@ export function makeBuildings(){
           for(const[s,e]of[[s0,-1],[s1,1]]){const A=P(s,e<0?0:pd,yb),C=P(s,e<0?pd:0,yb),h=(up-yb)/3;Q.quad(A,C,[C[0],up,C[2]],[A[0],up,A[2]],[ex*e,0,ez*e],[[0,0],[pd/3,0],[pd/3,h],[0,h]],tint)}
           bx(s0-.05,s1+.05,0,pd+.05,yb-.06,yb+.13,trim);if(up>top)bx(s0,s1,shape===1?-1.6:0,pd,top,up,tint);if(!hip)bx(s0-.1,s1+.1,shape===1?-1.7:0,pd+.1,up,up+.12,trim);else{const N=[n[0]*.4,.92,n[2]*.4],l=(s1-s0+.3)/2.2;buf('tile',cx,cz).quad(P(s0-.15,pd+.22,top-.14),P(s1+.15,pd+.22,top-.14),P(s1+.15,-.05,top+.3),P(s0-.15,-.05,top+.3),N,[[0,0],[l,0],[l,.5],[0,.5]],[1,.9,.84]);Q.quad(P(s0-.15,pd+.22,top-.32),P(s1+.15,pd+.22,top-.32),P(s1+.15,pd+.22,top-.14),P(s0-.15,pd+.22,top-.14),n,[[0,0],[1,0],[1,.1],[0,.1]],trim);Q.quad(P(s0-.15,-.05,top-.32),P(s1+.15,-.05,top-.32),P(s1+.15,pd+.22,top-.32),P(s0-.15,pd+.22,top-.32),[0,-1,0],[[0,0],[1,0],[1,.1],[0,.1]],trim.map(v=>v*.7))}}
         if(shape===3)for(let q=0;q<=nb;q++){const c=Math.max(.17,Math.min(L-.17,q*w));bx(c-.17,c+.17,0,.24,hi-.25,top-(hip?.12:-par*.6),trim)}}
+      const streetArch=st===0 && sty==='old' && lk[7].endsWith('E区') && facesSchoolRoad(a,b,schoolRoad);
       // real sills, grilles and doorsteps over the painted ones
       const fk=kd;if((st<3||st===6)&&F>k&&Math.hypot(cx,cz)<1700&&!indoors((a[0]+b[0])/2+n[0]*.8,(a[1]+b[1])/2+n[2]*.8)){const w=L/nb,ex=dx/L,ez=dz/L,an=Math.atan2(-ez,ex),put=(t,al,y,W,H,o,c)=>fits.push([t,a[0]+ex*al+n[0]*o,y,a[1]+ez*al+n[2]*o,an,W,H,c]);
         for(let q=0;q<nb;q++)for(let f=k;f<F&&f*fh<17;f++){const cell=(u0+q)%4+4*((v0+f)%4),o1=f?out[q]:0,yt=hi+(f+1)*fh,X=(q+.5)*w,Z0=a[0]+ex*X+n[0]*.5,Z1=a[1]+ez*X+n[2]*.5;if(nb>2&&indoors(Z0,Z1))continue;
+          if(streetArch && kd==='old' && ((f===2 && cell===8)||(f===3 && cell===14))){
+            // Match the old-style atlas's 196 x 176 px arched recess.
+            const left=(q+30/256)*w-.17,offset=o1+.17;
+            terraceArch(Q,a[0]+ex*left+n[0]*offset,yt-192/256*fh-1.085,
+              a[1]+ez*left+n[2]*offset,ex,ez,196/256*w+.34,176/256*fh+1.225,trim,bi*31+q*7+f*3,true);
+          }
           for(const[x,y,W0,H0]of WINS[fk][cell]||[]){const W1=W0/256*w,H1=H0/256*fh,al=(q+(x+W0/2)/256)*w,yc=yt-(y+H0/2)/256*fh;put(0,al,yc,W1,H1,.005+o1,trim);if(st!==2&&W1<2.1&&H1<1.9&&r()<(f<3?.26:.12))put(r()<.45?2:1,al,yc,W1,H1,.02+o1,r()<.7?[.78,.8,.8]:[.3,.32,.33])}
           if(own&&own.awn&&f<3)for(const[x,y,W0,H0]of WINS[fk][cell]||[]){const W1=W0/256*w;if(W1<.8||rr()<.3)continue;const al=(q+(x+W0/2)/256)*w,yt2=yt-y/256*fh+.16,h=W1/2+.16,P=(s,d,y)=>[a[0]+ex*(al+s)+n[0]*(d+o1),y,a[1]+ez*(al+s)+n[2]*(d+o1)],a0=P(-h,.03,yt2+.22),a1=P(h,.03,yt2+.22),a2=P(h,.85,yt2-.12),a3=P(-h,.85,yt2-.12),c=lin(own.awn),uv=[[0,0],[1,0],[1,.4],[0,.4]];Q.quad(a3,a2,a1,a0,[n[0]*.38,.92,n[2]*.38],uv,c);Q.quad(a0,a1,a2,a3,[-n[0]*.38,-.92,-n[2]*.38],uv,c.map(v=>v*.6));Q.quad(P(-h,.85,yt2-.26),P(h,.85,yt2-.26),a2,a3,n,uv,c.map(v=>v*.9))}
           const A=ACS[fk][cell];if(A)put(3,(q+(A[0]+31)/256)*w,yt-(A[1]+21)/256*fh,1,1,.01+o1,r()<.8?[.86,.87,.84]:[.72,.7,.62]);
@@ -437,7 +446,9 @@ export function makeBuildings(){
           if(sty==='mid'||sty==='hi'){// bowed slab with railings, black on the low blocks and pale green glass on the towers
             const T2=sty==='hi',rc=T2?[.3,.42,.38]:[.02,.022,.024],R=buf(T2&&f>5?'plain':'rail',cx,cz),m=T2?3:5,pt=(k,g)=>{const t=k/m,o=(.42+.58*Math.sqrt(Math.max(0,1-(2*t-1)**2)))*(dep+g);return[x0+(x1-x0)*t+n[0]*o,z0+(z1-z0)*t+n[2]*o,t]};for(let k=0;k<m;k++){const A=pt(k,.06),B2=pt(k+1,.06),C=pt(k,0),D2=pt(k+1,0),l=Math.hypot(B2[0]-A[0],B2[1]-A[1]),N=[(B2[1]-A[1])/-l,0,(B2[0]-A[0])/l],w0=[x0+(x1-x0)*A[2],z0+(z1-z0)*A[2]],w1=[x0+(x1-x0)*B2[2],z0+(z1-z0)*B2[2]];Q.quad([A[0],y-.06,A[1]],[B2[0],y-.06,B2[1]],[B2[0],up+.1,B2[1]],[A[0],up+.1,A[1]],n,uv,trim);Q.quad([w0[0],y-.06,w0[1]],[w1[0],y-.06,w1[1]],[B2[0],y-.06,B2[1]],[A[0],y-.06,A[1]],[0,-1,0],uv,[trim[0]*.75,trim[1]*.75,trim[2]*.75]);if(!T2||f<5)Q.quad([w0[0],up+.09,w0[1]],[A[0],up+.1,A[1]],[B2[0],up+.1,B2[1]],[w1[0],up+.09,w1[1]],[0,1,0],uv,trim);R.quad([C[0],up+.08,C[1]],[D2[0],up+.08,D2[1]],[D2[0],up+1.02,D2[1]],[C[0],up+1.02,C[1]],N,[[0,0],[l/1.04,0],[l/1.04,1],[0,1]],rc)}
             for(const[a0,b0,s]of[[[x0,z0],pt(0,0),-1],[[x1,z1],pt(m,0),1]])R.quad([a0[0],up,a0[1]],[b0[0],up,b0[1]],[b0[0],up+1.02,b0[1]],[a0[0],up+1.02,a0[1]],[sx*s,0,sz*s],[[0,0],[.5,0],[.5,1],[0,1]],rc)
-          }else{Q.quad([X0,y,Z0],[X1,y,Z1],[X1,Y,Z1],[X0,Y,Z0],n,uv,trim);Q.quad([x0,y,z0],[X0,y,Z0],[X0,Y,Z0],[x0,Y,z0],[-sx,0,-sz],uv,trim);Q.quad([X1,y,Z1],[x1,y,z1],[x1,Y,z1],[X1,Y,Z1],[sx,0,sz],uv,trim);Q.quad([x0,y,z0],[x1,y,z1],[X1,y,Z1],[X0,y,Z0],[0,-1,0],uv,[trim[0]*.75,trim[1]*.75,trim[2]*.75]);Q.quad([x0,up,z0],[X0,up,Z0],[X1,up,Z1],[x1,up,z1],[0,1,0],uv,stone)}
+          }else{
+            if(streetArch)terraceArch(Q,X0,y,Z0,sx,sz,w-.36,fh,trim,bi*31+q*7+f*3);
+            Q.quad([X0,y,Z0],[X1,y,Z1],[X1,Y,Z1],[X0,Y,Z0],n,uv,trim);Q.quad([x0,y,z0],[X0,y,Z0],[X0,Y,Z0],[x0,Y,z0],[-sx,0,-sz],uv,trim);Q.quad([X1,y,Z1],[x1,y,z1],[x1,Y,z1],[X1,Y,Z1],[sx,0,sz],uv,trim);Q.quad([x0,y,z0],[x1,y,z1],[X1,y,Z1],[X0,y,Z0],[0,-1,0],uv,[trim[0]*.75,trim[1]*.75,trim[2]*.75]);Q.quad([x0,up,z0],[X0,up,Z0],[X1,up,Z1],[x1,up,z1],[0,1,0],uv,stone)}
           if((st!==0||r()<.4)&&!(sty==='hi'&&f>12)){if(r()<.34){const Y2=up+2.25,m=2+r()*4|0,Cb=buf('cloth',cx,cz);for(let j=0;j<m;j++){const t=(j+.6+r()*.3)/(m+.6),c0=[x0+n[0]*dep*.82+(x1-x0)*t,z0+n[2]*dep*.82+(z1-z0)*t],hw=.24+r()*.1,h=.55+r()*.4,s=r()*4|0,cl=lin(['#eceae4','#33425c','#b8544a','#d9c27a','#7fa0b8','#2a2c30','#d79aa8','#8fae90'][r()*8|0]),A=k=>[c0[0]+sx*hw*k,c0[1]+sz*hw*k],p1=A(-1),p2=A(1);Cb.quad([p1[0],Y2-h,p1[1]],[p2[0],Y2-h,p2[1]],[p2[0],Y2,p2[1]],[p1[0],Y2,p1[1]],n,[[s/4+.004,0],[s/4+.246,0],[s/4+.246,1],[s/4+.004,1]],cl)}}}}}}
     }
     // scooters stand outside shops and by the doors of flats
