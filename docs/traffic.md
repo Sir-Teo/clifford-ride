@@ -1,6 +1,6 @@
 # Reading traffic on a ride
 
-Look behind a car or a bus as it slows in a queue. Both rear lights brighten together and stay bright while the driver waits. The lights work in daylight and at night. The original night lights stay on when the brakes release.
+Look behind a car or a bus as it slows in a queue. At [zebra crossings](pedestrian-crossings.md), the driver also keeps the brake lights on through the final slow approach to a waiting pedestrian. Both rear lights brighten together and stay bright while the driver waits. The lights work in daylight and at night. The original night lights stay on when the brakes release.
 
 ## What drivers see
 

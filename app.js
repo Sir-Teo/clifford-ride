@@ -12,6 +12,8 @@ import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {makeLandmarks,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {crossingSites} from './crossing-sites.js';
+import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
 import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
@@ -22,7 +24,7 @@ import {routePlanner} from './routing.js';
 import {roadFollower} from './follower.js';
 import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksTravelLane,vehicleContact,crossingAhead,besideVehicle,clearMutualWait,yieldAtCrossing,facadeOffset,constrainBike} from './navigation.js';
+import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,clearMutualWait,yieldAtCrossing,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -247,25 +249,24 @@ for(const f of veh)if(!f.bus){
 function dodge(X,Z,tx,tz,cx,cz,need){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<6.5&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
-    let lim=f.sp;
+    let lim=f.sp,waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
-    const ahead=(target,range,crossing=false)=>{
-      const dx=target.x-f.x,dz=target.z-f.z;
-      const along=dx*fx+dz*fz;
-      if(along>0 && along<range && (crossing || Math.abs(dx*fz-dz*fx)<1.9))
-        lim=Math.min(lim,Math.max(0,(along-(f.bus?8:6))*.8));
-    };
     if(f.x!=null){
+      const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
+      waitingForWalker=crossingSpeed<f.v && crossingSpeed<1.5;
+      lim=Math.min(lim,crossingSpeed);
       const clear=clearMutualWait(f,bike,mode==='ride' && !!cruise,dt);
       if(!clear && mode==='ride' && Math.abs(bike.x-f.x)<24 && Math.abs(bike.z-f.z)<24 &&
-          !besideVehicle(f,bike,fx,fz))ahead(bike,18,crossingAhead(f,bike,fx,fz));
-      // A 16 m lookahead and 1.9 m lateral band fit inside a 17 m radius.
-      for(const o of veh)if(o!==f && o.x!=null && Math.abs(o.x-f.x)<17 &&
-          Math.abs(o.z-f.z)<17 && Math.cos(o.h-f.h)>.3)ahead(o,16);
+          !besideVehicle(f,bike,fx,fz)){
+        const dx=bike.x-f.x,dz=bike.z-f.z,along=dx*fx+dz*fz;
+        if(along>0 && along<18 && (crossingAhead(f,bike,fx,fz) || Math.abs(dx*fz-dz*fx)<1.9))
+          lim=Math.min(lim,Math.max(0,(along-(f.bus?8:6))*.8));
+      }
+      for(const o of veh)if(o!==f && o.x!=null)lim=Math.min(lim,queueSpeed(f,o,fx,fz));
     }
     // Keep the signal visible through brief changes of target speed and
     // while stopped in a queue. Reset the timer when the vehicle respawns.
-    f.braking=lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
+    f.braking=waitingForWalker || lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
     const lamp=m.geometry.attributes.brake,signal=f.braking>0?1:0;
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
     f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
@@ -286,7 +287,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
   }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
-const life=makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
+const sites=crossingSites(W.roads,blocked,thingH,roadH);
+const life=makeLife({sites,S,touch,W,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH);
 await step(96);
@@ -447,6 +449,9 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
       if(Math.hypot(c.x-bike.x,c.z-bike.z)<9 && (c.x-bike.x)*Math.sin(bike.h)-(c.z-bike.z)*Math.cos(bike.h)>1 &&
          Math.cos(-c.h+Math.PI-bike.h)>.3)go=bike.v>.4?-.5:0;
     }
+    const limit=zebraLimit(life.zebras.active,bike,Math.sin(bike.h),-Math.cos(bike.h),1,.4,5);
+    if(bike.v>limit)go=bike.v>.13?-1:0;
+    else if(limit<.13)go=0;
   }
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
   // Extra steering lock only for tight, low-speed Cruise turnarounds.
@@ -595,7 +600,7 @@ function tick(dt){wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=
   if(low){const a=-bike.h+look.x;light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);R.shadowMap.autoUpdate=true;shK=''}else{const r=lk.d>1500?2000:lk.d>600?1100:500;const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,5200);R.shadowMap.autoUpdate=false;if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}}
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
   streetLights.traffic(veh,fx,fz,low?TIMES[time].n:0,lampSizes,thingH,wallH);
-  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  life.update(dt,bike.x,bike.z,low,time===2?(touch?12:34):99,bike,!!cruise);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;
     wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);
