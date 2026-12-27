@@ -9,8 +9,7 @@ import {hujingGate} from './hujing-gardens.js';
 import {rowDoors} from './equ-row.js';
 import {terraceFences} from './equ-gardens.js';
 import {equPoint} from './equ-site.js';
-import {hupanWestDoor} from './hupan-west.js';
-import {hupanEastDoor,hupanEastGarage} from './hupan-east.js';
+import {hupanOpenings} from './compact-hupan.js';
 import {hujingCover} from './hujing-survey.js';
 import {terraceSurvey} from './cqu-roofs.js';
 
@@ -48,7 +47,10 @@ export function frontagePaint(g){
     fill(x,y,8,9,'#9db9b1');fill(x+1,y+1,6,7,'#4c7878');
     fill(x+1,y+7,6,1,'#c1d3c7');fill(x+2,y+2,3,2,'#ffffff46');
   }
-  fill(328,9,81,39,'#526764');fill(329,10,79,33,'#819e97');
+  const glass=g.createLinearGradient(328,10,333,45);
+  glass.addColorStop(0,'#46656a');glass.addColorStop(.28,'#87b0b8');
+  glass.addColorStop(.86,'#aec7c0');glass.addColorStop(1,'#799997');
+  fill(328,9,81,39,'#384741');fill(329,10,79,33,glass);
   for(let x=330;x<410;x+=19)fill(x,10,1.4,34,'#d4ddd7');
   fill(328,43,81,3,'#575653');
   // Ribbed roll-up door with a narrow strip of clerestory glass.
@@ -107,10 +109,8 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     R.quad(...p,[0,1,0],[[0,0],[width/3,0],[width/3,depth/3],[0,depth/3]],lin(c));
   }
   if(kind==='hupan'){
-    const west=s.front>0,f=s.front,w=s.width,front=s.p[west?0:2][0]+f*.038;
+    const f=s.front,w=s.width,{west,car,half,door,front}=hupanOpenings(s);
     const X=u=>[front,s.z+f*u],n=[f,0,0];
-    const car=west?-.19*w:hupanEastGarage(s),door=west?hupanWestDoor(s):hupanEastDoor(s);
-    const half=w*(west?.23:.175);
     const y=west?Math.min(t.lo,ground(front,s.z)+.42):t.lo;
     // Solid backing hides the stock sill below elevated doors.
     const low=Math.min(...s.p.map(q=>ground(...q)))-.24;
@@ -119,27 +119,35 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
       R.quad(p(l,h),p(r,h),p(r,H),p(l,H),n,tile,wall,undefined,[.67,.67,.94,.95]);
     };
     strip(-w/2,w/2,low,t.lo+3.13,-.022);
-    panel(X(car-half),X(car+half),n,'garage',2.69,y-.04,west?wall:lin('#70827f'));
+    const tones=west?['#f7f6ed','#e5e5dd','#9dadae','#f5f3ec']:['#dddccf','#b7c2c0','#688185','#b7aba0'];
+    panel(X(car-half),X(car+half),n,'garage',t.lo-y+2.65,y-.04,lin(tones[s.index%4]));
     const l=X(door-.86),r=X(door+.86);
-    B.quad(at(l,t.lo),at(r,t.lo),at(r,t.lo+2.9),at(l,t.lo+2.9),n,
+    B.quad(at(l,t.lo),at(r,t.lo),at(r,t.lo+2.63),at(l,t.lo+2.63),n,
       [[.297,.001],[.453,.001],[.453,.16],[.297,.16]],wall);
-    for(const u of [door-1,door+1])strip(u-.132,u+.132,t.lo,t.lo+3.08,.17);
-    strip(-w/2,w/2,t.lo+2.94,t.lo+3.14,.26);
+    if(!west){
+      const a=X(-.406*w),b=X(-.216*w);
+      B.quad(at(a,t.lo+.57),at(b,t.lo+.57),at(b,t.lo+2.57),at(a,t.lo+2.57),n,
+        [[.025,.038],[.225,.038],[.225,.16],[.025,.16]],wall);
+    }
+    strip(-w/2,w/2,t.lo+2.94,t.lo+3.14,.275);
     // The slim houses on the west have a straight side terrace. Opposite
     // them the dark balustrade bows out above the garage.
     const y1=t.lo+3.13,y2=y1+.87,reach=west?.41:.67;
     const bay=(u,h,d)=>[front+f*d,h,s.z+f*u];
     const a=west?.088*w:car-half-.2,b=west?.47*w:car+half+.2;
     const points=west?[[a,reach],[b,reach]]:[[a,.14],[(a+b)/2,reach],[b,.14]];
+    const screen=west||s.index%3!==1;
+    const [left,right]=screen?[.638,.79]:[.448,.605];
+    const guard=(p,q,r,s,n)=>B.quad(p,q,r,s,n,
+      [[left,.891],[right,.891],[right,.989],[left,.989]],screen?lin('#accaca'):wall);
     for(let i=1;i<points.length;i++){
       const [u,d]=points[i-1],[U,D]=points[i];
       const p=bay(u,y1,d),q=bay(U,y1,D),nx=U-u,nz=d-D,len=Math.hypot(nx,nz);
-      const screen=west||s.index%3!==1;
-      const [left,right]=screen?[.638,.79]:[.448,.605];
-      B.quad(p,q,bay(U,y2,D),bay(u,y2,d),[f*nx/len,0,f*nz/len],
-        [[left,.891],[right,.891],[right,.989],[left,.989]],screen?lin('#accac8'):wall);
+      guard(p,q,bay(U,y2,D),bay(u,y2,d),[f*nx/len,0,f*nz/len]);
       R.quad(bay(u,y1,0),p,q,bay(U,y1,0),[0,1,0],tile,step);
     }
+    for(const [u,d] of [points[0],points.at(-1)])
+      guard(bay(u,y1,0),bay(u,y1,d),bay(u,y2,d),bay(u,y2,0),[0,0,u===a?-f:f]);
     return;
   }
   if(kind==='equ'){

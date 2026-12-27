@@ -9,8 +9,8 @@ import {equCars} from './equ-parking.js';
 import {fitHupan,laneX} from './hupan-site.js';
 import {hupanRoad} from './hupan-road.js';
 import {hupanTrees} from './hupan-trees.js';
-import {hupanWestDoor} from './hupan-west.js';
-import {hupanEastDoor,hupanEastGarage} from './hupan-east.js';
+import {hupanCars} from './hupan-cars.js';
+import {hupanOpenings,hupanPortico,shadeDrive} from './compact-hupan.js';
 import {spatialHash} from './navigation.js';
 
 function paving({buf,lin},x,z){
@@ -75,10 +75,10 @@ function eastCourts(env,sites){
 // The western garages are low on the southern rise. Keep the drive
 // separate from the pedestrian steps so the wheels follow a single slope.
 function approach(env,s){
-  const {ground}=env,{front:f,width:w,pitch,z,base,garageY}=s;
-  const west=f>0,x=s.facade+f*(west?0:.82),pave=paving(env,x,z);
-  const car=west?-.19*w:hupanEastGarage(s),door=west?hupanWestDoor(s):hupanEastDoor(s);
-  const half=w*(west?.23:.175);
+  const {ground}=env,{front:f,pitch,z,base,garageY}=s;
+  const {west,car,half,door,front}=hupanOpenings(s);
+  const x=front-.038*f,pave=paving(env,x,z);
+  const trim=hupanPortico(env,s),[parked]=hupanCars([s]);
   const kerb=u=>{
     const Z=z+f*u,X=laneX(Z)-f*2.9;
     return [X,ground(X,Z)+.15,Z];
@@ -91,7 +91,10 @@ function approach(env,s){
     const u=stops[i-1],v=stops[i],d=(u+v)*.5;
     const h=Math.abs(d-door)<.91?lower:deck;
     const a=edge(u,h),b=kerb(u),c=kerb(v),d1=edge(v,h);
-    pave([a,b,c,d1],Math.abs(d-car)<half?'#d7c8b7':'#bcae9b');
+    const stone=['#e3d3bf','#cecbc1','#b9b6ae','#d9baa1','#cabeae'][s.index%5];
+    const drive=Math.abs(d-car)<half;
+    if(drive&&parked)shadeDrive(env,[a,b,c,d1],stone,parked);
+    else pave([a,b,c,d1],drive?stone:'#b9b6ac');
     const basePoint=([X,,Z])=>[X,ground(X,Z)-.18,Z];
     if(i===1)pave([a,b,basePoint(b),basePoint(a)],'#94816b',[0,0,-f]);
     if(i===stops.length-1)pave([c,d1,basePoint(d1),basePoint(c)],'#94816b',[0,0,f]);
@@ -103,18 +106,22 @@ function approach(env,s){
     }
   }
   const [X,Y]=kerb(door),n=Math.max(1,Math.ceil((base-lower)/.17));
-  const run=Math.min(.314,Math.abs(X-x)*.78/n),top=base+.025;
-  const rise=(top-lower-(Y-lower)*run*n/Math.abs(X-x))/n;
+  const landing=west?.35:.75,top=base+.025;
+  const run=Math.min(.314,(Math.abs(X-x)-landing-.12)/n);
+  const rise=(top-lower-(Y-lower)*(landing+run*n)/Math.abs(X-x))/n;
   const pt=(d,h,u)=>[x+f*d,h,z+f*(door+u*.92)];
   for(let j=0;j<n;j++){
-    const d=run*(j+1),h=top-rise*j;
-    pave([pt(d-run,h,-1),pt(d,h,-1),pt(d,h,1),pt(d-run,h,1)],'#eee2cd');
+    const d=landing+run*(j+1),h=top-rise*j,l=j?d-run:0;
+    pave([pt(l,h,-1),pt(d,h,-1),pt(d,h,1),pt(l,h,1)],'#eee2cd');
     pave([pt(d,h,-1),pt(d,h,1),pt(d,h-rise,1),pt(d,h-rise,-1)],'#a5937c',[f,0,0]);
+    const lip=u=>pt(d+.009,h+u,-1),cap=u=>pt(d+.009,h+u,1);
+    trim.quad(lip(-.036),cap(-.036),cap(.006),lip(.006),[f,0,0],
+      [[0,0],[1,0],[1,1],[0,1]],env.lin('#f4f0e6'));
   }
   const wallBase=Math.min(lower,deck)-.28;
   for(const i of [-1,1])for(let j=0;j<n;j++){
-    const d=run*j,h=top-rise*j;
-    pave([pt(d,h,i),pt(d+run,h,i),pt(d+run,wallBase,i),pt(d,wallBase,i)],'#bda994',[0,0,i*f]);
+    const d=j?landing+run*j:0,end=landing+run*(j+1),h=top-rise*j;
+    pave([pt(d,h,i),pt(end,h,i),pt(end,wallBase,i),pt(d,wallBase,i)],'#bda994',[0,0,i*f]);
   }
 }
 

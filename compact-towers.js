@@ -26,7 +26,8 @@ export function towerIndex(D){
 // the level survey datum, including negative coordinates below the plinth.
 // The colour alpha packs a wall ID and one of sixteen elevation layouts.
 export function towerWall(row,t,i,count,seed,bottom,threshold){
-  const floors=t.floors||Math.max(1,Math.round((t.top-t.lo)/3.2));
+  const levels=row?.kind==='hupan'?undefined:t.floors;
+  const floors=levels||Math.max(1,Math.round((t.top-t.lo)/3.2));
   const {kind,s,pitch=(t.top-t.lo)/floors}=row||{};
   const wall=(type,n=count,edge=i,u=0,U=n)=>{
     const id=(wallSeed(seed,edge)&65520)+type;
@@ -37,6 +38,7 @@ export function towerWall(row,t,i,count,seed,bottom,threshold){
     return {id,count:n,uv:[[u,v],[U,v],[U,V],[u,V]]};
   };
   if(!row)return wall(0);
+  if(kind==='hupan')return wall(4,i%2?count:Math.max(2,Math.round(s.width/4)));
   if(kind==='yue'||kind==='shan'){
     const j=i%23,entry=(i<23?1:-1)===s.entry;
     // A single curved window wraps the three chords of either corner.

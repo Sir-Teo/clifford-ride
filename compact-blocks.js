@@ -266,6 +266,10 @@ export function compactBlocks(tops,env){
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
     const row=match(t),site=row?.s;
     if(row)frontage(row,t,B,R,env);
+    // The Haojing terraces have broad straight casements and glazed side
+    // galleries above the garage. Keep the domestic arch atlas off them.
+    const gallery=row?.kind==='hupan';
+    const facade=gallery?buf('compactTower',cx,cz):B;
     const threshold=stack&&towerWalk(stack,R,env);
     if(stack?.kind==='shan')shan=true;
     let y;
@@ -327,17 +331,17 @@ export function compactBlocks(tops,env){
         continue;
       }
       let uv,id,finsCount=count;
-      if(home){
+      if(home&&!gallery){
         const start=entry?1-Math.floor(count/2):2+(seed+i)%Math.max(1,4-count);
         const flip=t.terrace&&entry&&(site?row.door>0:seed%2);
         const u=(start+(flip?count:0))/4,U=(start+(flip?0:count))/4,V=floors*3/16-.002;
         uv=[[u,.002],[U,.002],[U,V],[u,V]];
         id=wallSeed(seed,i);
       }else{
-        ({id,uv,count:finsCount}=towerWall(stack,t,i,count,seed,bottom,threshold));
+        ({id,uv,count:finsCount}=towerWall(gallery?row:stack,t,i,count,seed,bottom,threshold));
       }
       const shade=stack ? .81 : floors<8 ? .59 : .75;
-      B.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,uv,wall,id,[shade,shade,1,1]);
+      facade.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,uv,wall,id,[shade,shade,1,1]);
       if(st===2&&floors>10)fins(R,x,z,dx/L,dz/L,n,finsCount,L,bottom,y);
     }
   }

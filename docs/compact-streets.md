@@ -17,3 +17,9 @@ Gate ornament, glazing, awning frequency, planting and vehicle choices are illus
 ## How to check
 
 Run `node --test tests/compact-blocks.test.mjs tests/compact-frontages.test.mjs`. The second test file runs the complete exported map with the fitted sites. The building batches stay below 350,000 vertices and 3 MiB of base texture data, including 2,937 gates and 78 garages. The new details occupy the upper quarter of the existing home texture. [Paved approaches and plantings](../compact-streets.js) use the street and vehicle systems separately, including the existing 512 × 512 patterned road texture on 豪景西路. These limits cover building batches only.
+
+## The two sides of 豪景西路
+
+On the first stretch of the northbound ride the left-hand entrances have straight heads over the doors. The 32 broader homes on the right have separate shallow arches above their garage and entrance. Follow the pale step edges up to the tiled landings and look for the dark transoms and small wall lanterns. The upper rooms use the same straight glazed panels as the compact apartments.
+
+The [Kfang street photo](https://image.kfangcdn.com/prod/garden/97f1b313b7854d488922af4614ede1ca.jpg-f800x600w) and [roof-group survey](hupan.md) informed the street proportions and repeated driveways. The [compact porticos](../compact-hupan.js) take their arch profiles, amber lights and occasional sloping hoods from the full model's [eastern](../hupan-east.js) and [western](../hupan-west.js) entrances. Details vary illustratively across the row. Individual renovations, tile finishes, the number of steps and the width of each reveal are estimates. Six straight segments describe each arch. All 78 entrances and stair edges share an existing solid material with no added textures.
