@@ -160,6 +160,7 @@ const path=require('node:path');
         const planHeight=[0,178.3,177.45,177.45,177.45,177.93][parseInt(t.name)];
         if(!(Math.abs(t.top-t.lo-planHeight)<1e-6))throw Error('Tower height '+t.name);
       }
+      if(W.tops.filter(t=>t.jinfu).length!==36)throw new Error('Missing Jinfu roofs');
       if(W.tops.filter(t=>t.yuzhengSchool).length!==7||W.tops.filter(t=>t.yuzhengResidence).length!==2)
         throw new Error('Missing western school or care home');
       const count=W.tops.length,crowns=W.tops.filter(t=>t.crown).length;
@@ -441,7 +442,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9+36); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

@@ -84,8 +84,8 @@ const alphabet={
   R:'0a00 0060 6081 8184 8465 6505 458a',D:'0a00 0050 5082 8288 885a 5a0a',
   A:'0a40 408a 2666',E:'0a00 0080 0575 0a8a',H:'000a 808a 0585',M:'0a00 0046 4680 808a'
 };
-function sign({bar},x,y,d,s){
-  const stroke=(u,v,U,V,w)=>bar(x+u*s,y+v*s,x+U*s,y+V*s,d,w*s,gold,'white');
+function sign({bar},x,y,d,s,paint=gold){
+  const stroke=(u,v,U,V,w)=>bar(x+u*s,y+v*s,x+U*s,y+V*s,d,w*s,paint,'white');
   const glyph=(path,X,Y,h,w)=>{
     for(const line of path.split(' ')){
       const [a,b,c,e]=[...line].map(t=>parseInt(t,11));
@@ -279,7 +279,7 @@ function entrance(f){
   }
   // A low granite step, the bronze lettered entrance and wall lights.
   box(left-.6,right+.21,.023,.151,.014,1.67,[.358,.321,.308]);
-  sign(f,right+1.26,1.57,.102,.641);
+  sign(f,right+1.26,1.57,.102,.641,gold.map(k=>k*.28));
   sign(f,right+.75,6.09,.101,1.034);
   for(const l of [11.34,17.3,23.33,29.32,right+.39,w-4.18,w-3.143,w-1.38]){
     box(l-.238,l+.238,.01,4.061,.018,.393,graphite);

@@ -1,3 +1,4 @@
+import {jinfuBlocked} from './jinfu-plan.js';
 import {westCampus,onWestCampus} from './yuzheng-site.js';
 import {onYuzhengSports} from './yuzheng-sports.js';
 import {yuzhengWalkLift} from './yuzheng-walk.js';
@@ -367,6 +368,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  (D.jinfu&&jinfuBlocked(t))||
   (D.yuzheng&&(onWestCampus(t)||onYuzhengSports(t)))||
   (D.kangyi&&acrossKangyiEntry(t,W.roads))||
   (D.mingwang&&mingwangBlocked(t))||
@@ -523,6 +525,7 @@ function indexFootprint(p){
 }
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
 for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
+for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
@@ -1323,7 +1326,7 @@ function tick(dt){
   if(oldRain!==rain)atmosphere();
   impact.value=calm?0:rain;
   if(W.mats.clinicFlow&&!calm)W.mats.clinicFlow.map.offset.y=(W.mats.clinicFlow.map.offset.y-1.96*dt)%1;
-  if(!calm&&(D.waterClub||D.huoli))waterTime.value+=dt;
+  if(!calm&&(D.waterClub||D.huoli||D.yuzheng))waterTime.value+=dt;
   wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(mode==='ride')ride(dt);
   const k=1-Math.exp(-dt*7);

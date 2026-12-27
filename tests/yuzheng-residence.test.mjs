@@ -9,7 +9,7 @@ const {A,B,base}=westCampus;
 function make(build){
   const groups={},walls=[],tops=[];
   const buf=m=>groups[m]??=new Buf();
-  build({buf,walls,tops,rng,mats:{officeMirror:{}}},westCampus);
+  build({buf,walls,tops,rng,mats:{}},westCampus);
   return {groups,walls,tops};
 }
 const pair=make(makeYuzhengResidence),court=make(makeYuzhengForecourt);
@@ -38,7 +38,7 @@ test('The residence uses the two traced rings and keeps an open passage between 
 
 test('The reflecting basin and planting leave a continuous wheelchair and bike route to the lobby',()=>{
   assert.equal(court.walls.length,16);
-  assert.equal(court.groups.officeMirror.nv,4);
+  assert.equal(court.groups.yzPool.nv,4);
   vertices(court.groups.pave,(x,y,z)=>assert.ok(Math.abs(y-base+.02)<.001));
   for(const b of Object.values(court.groups))vertices(b,(x,y,z)=>{
     assert.ok(x>=-1384&&x<=-1352&&z>=-60&&z<=-9);
@@ -69,4 +69,38 @@ test('Batched architecture and planting stay within budget and have no collapsed
     }
   }
   assert.ok(triangles.size<43000);
+});
+
+test('Six separate jets stay inside the basin and return to its surface',()=>{
+  const {yzPool:pool,yzSpray:spray}=court.groups;
+  const stations=new Set();
+  const [x0,y,z0]=pool.P;
+  const z1=pool.P[5],x1=pool.P[6];
+  const scale=(z1-z0)/(pool.U[3]-pool.U[1]);
+  let falling=0,beads=0;
+  for(let i=0;i<spray.nv;i++){
+    const [x,h,z]=spray.P.subarray(i*3,i*3+3);
+    const phase=spray.U[i*2];
+    if(phase>=2){
+      // Max horizontal range = flight time times horizontal speed.
+      const reach=.49*.58+.01;
+      assert.ok(x>x0+reach&&x<x1-reach&&z>z0+reach&&z<z1-reach);
+      beads++;
+    }else{
+      assert.ok(x>x0&&x<x1&&z>z0&&z<z1);
+      if(phase===0){
+        const u=(z-z0)/scale+pool.U[1];
+        assert.ok(Math.abs(u-Math.round(u))<.02);
+        assert.ok(Math.abs(x-x0+pool.U[0])<.015);
+        stations.add(Math.round(u));
+      }
+      if(phase===1){
+        assert.ok(Math.abs(h-y)<.009);
+        falling++;
+      }
+    }
+  }
+  assert.deepEqual([...stations],[0,1,2,3,4,5]);
+  assert.equal(falling,6*5*5);
+  assert.equal(beads,6*31*6);
 });

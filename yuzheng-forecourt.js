@@ -1,3 +1,4 @@
+import {reflectingPool,nozzles,spacing} from './yuzheng-water.js';
 // Care-home forecourt, looking southwest from the entrance lane. The
 // photograph shows slim palms, a dark rectangular basin, a low cap of
 // clipped shrubs and red standpipes. Spacing and heights are estimates.
@@ -65,9 +66,13 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
   top('pave',west,-60,east,north,0,terracotta);
   top('pave',east,north,-1361.15,south,0,terracotta);
   top('pave',-1361.15,north,-1360.96,south,0,shadeStone);
-  top('pave',-1360.96,north,extent,south,0,limestone);
-  top('pave',east,-60,-1359.546,north,0,terracotta);
-  top('pave',-1359.546,-60,extent,north,0,limestone);
+  // Flush return of the rose paving around the corner of the palm bed.
+  const rose=[.799,.403,.357],edge=-1355.838,end=-50.63;
+  top('pave',east,-60,edge,north,0,rose);
+  top('pave',edge,-60,extent,north,0,limestone);
+  top('pave',-1360.96,north,edge,end,0,rose);
+  top('pave',edge,north,extent,end,0,limestone);
+  top('pave',-1360.96,end,extent,south,0,limestone);
 
   function palm(x,z,h,leanX,leanZ,seed){
     const rand=rng(seed),H=.514;
@@ -85,14 +90,14 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
     const p=at(1),b=batch('white');
     const green=[[.166,.226,.061],[.106,.19,.05],[.229,.328,.091],[.145,.235,.054]];
     for(let j=0;j<15;j++){
-      const t=j/15,a=j*2.399+seed*.43;
+      const t=j/15,a=j*2.399+seed*.43+(rand()-.5)*.38;
       const reach=(1.679-t*.648)*(.78+.28*rand());
-      const rise=.397+t*1.052,fall=1.73-t*1.21;
+      const rise=.327+t*1.043+.183*rand(),fall=(1.814-t*1.21)*(.86+.29*rand());
       const spine=u=>sum(p,radial(a,reach*u*(1.17-.17*u),u*(rise+fall*(1-1.8*u))));
       const col=times(green[j%4],.8+rand()*.41);
       let last=p;
       for(let k=1;k<19;k++){
-        const u=k/18,v=spine(u);
+        const u=(k<18?k+(rand()-.5)*.61:k)/18,v=spine(u);
         if(k%3===0){
           const offset=radial(a+Math.PI/2,.017-u*.009,0);
           b.quad(sum(last,offset),sum(last,times(offset,-1)),sum(v,times(offset,-.8)),sum(v,times(offset,.8)),
@@ -101,17 +106,27 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
         }
         if(k<3)continue;
         for(const s of [-1,1]){
-          const angle=a+s*(1.18+rand()*.17);
-          const len=(.162+.388*Math.sin(u*3.1))*(.71+.44*rand());
-          const start=s===1?v:spine(u-.022),width=.018+rand()*.014;
-          const q=sum(start,radial(angle,len*.57,len*(.36*t-.063)));
-          const end=sum(start,radial(angle,len*.81,len*(.38*t-.739)));
-          const fold=radial(angle+1.57,width,0),index=b.nv;
-          const N=normal(Math.cos(angle)*.42,.9,Math.sin(angle)*.42);
-          for(const [point,intensity] of [[start,.59],[sum(q,fold),1.15],[sum(q,times(fold,-1)),.78],[end,.75]]){
-            b.v(...point,...N,.36,.52,...times(col,intensity));
+          // The pinnae sweep forward along the rachis and twist as they
+          // droop. Add a second bend to those visible above the fountain.
+          const angle=a+s*(1.53-.66*u+(rand()-.5)*.38);
+          const len=(.116+.405*Math.sin(u*3.1))*(.69+.58*rand());
+          const start=s===1?v:spine(u-.022),width=(.013+rand()*.014)*(1.21-.47*u);
+          const hang=.52+.44*rand()+.24*u-.39*t,twist=(rand()-.5)*1.13;
+          const N=normal(Math.cos(angle)*hang,1,Math.sin(angle)*hang);
+          const fold=radial(angle+Math.PI/2,width,width*twist),index=b.nv;
+          const put=(p,f)=>b.v(...p,...N,.36,.52,...times(col,f));
+          const curve=q=>sum(start,radial(angle,len*q*(1.04-.21*q),len*q*(.24-hang*q)));
+          const q=curve(.31);
+          put(start,.54);put(sum(q,fold),.94);put(sum(q,times(fold,-1)),.81);
+          b.tri(index,index+1,index+2);
+          if(x> -1363){
+            const v=curve(.666);
+            put(sum(v,times(fold,.73)),1.11);put(sum(v,times(fold,-.73)),.87);
+            b.tri(index+1,index+2,index+3,index+3,index+2,index+4);
           }
-          b.tri(index,index+1,index+2,index+2,index+1,index+3);
+          const tip=b.nv;
+          put(curve(1),.68);
+          b.tri(tip-1,tip-2,tip);
         }
       }
     }
@@ -121,8 +136,8 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
     const foliage=batch('dquFoliage');
     const radiusY=(a,t)=>height*(.44+.54*Math.cos(t))+.018*Math.sin(a*3.7);
     const G=times(tone,.83+r()*.31);
-    const slopes=[2.618,1.686,.919,.438,.08];
-    const vertices=[],segments=8;
+    const slopes=[2.665,1.992,1.362,.871,.451,.035];
+    const vertices=[],segments=radius>.35?10:7;
     for(let j=0;j<slopes.length;j++){
       const t=slopes[j],offset=vertices.length;
       for(let i=0;i<segments;i++){
@@ -135,17 +150,24 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
         const k=(i+1)%segments,joint=[i,k].map(idx=>offset+idx);
         const [start,end]=joint;
         const surface=[start-segments,end-segments,end,start];
-        const p=surface.map(n=>vertices[n].point);
-        const N=vertices[start].N;
-        batch('hedge').quad(...p,N,uv(.32,.32),G,undefined,[.57+.096*j,.53+.11*j,1,.94]);
+        const core=batch('hedge'),first=core.nv;
+        for(const idx of surface){
+          const {point,N}=vertices[idx],n=idx%segments;
+          // Share the normal and texture across panels on the same latitude.
+          const v=Math.floor(idx/segments);
+          const value=times(G,.42+.69*Math.sin(.31*v));
+          core.v(...point,...N,(n===0&&i===segments-1?1:n/segments)*2,v*.22,...value);
+        }
+        core.tri(first,first+1,first+2,first+2,first+3,first);
       }
     }
-    for(let i=0;i<17;i++){
-      const a=i*2.4,t=.22+r()*1.58;
+    const scale=Math.min(1,radius/.45);
+    for(let i=0;i<(scale<.5?9:26);i++){
+      const a=i*2.4+z,t=.22+r()*1.85;
       const l=Math.floor(r()*4)*.25+.004;
-      const start=sum(P(x,h-.1,z),radial(a,radius*.797*Math.sin(t),radiusY(a,t)));
-      const q=sum(start,radial(a,.184*Math.sin(t),.161+.114*Math.cos(t)));
-      const w=radial(a+1.57,.091,0),opposite=times(w,-1);
+      const start=sum(P(x,h-.09*scale,z),radial(a,radius*.833*Math.sin(t),radiusY(a,t)));
+      const q=sum(start,radial(a,.151*scale*Math.sin(t),scale*(.122+.098*Math.cos(t))));
+      const w=radial(a+1.57,.106*scale,0),opposite=times(w,-1);
       foliage.quad(sum(start,w),sum(start,opposite),sum(q,opposite),sum(q,w),
         normal(Math.cos(a),.56,Math.sin(a)),[[l,.004],[l+.241,.004],[l+.241,.494],[l,.494]],
         [.76,.574,.43],undefined,[.33,.49,1,.87]);
@@ -187,7 +209,7 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
   palm(-1365.71,-57.43,4.65,.47,-.34,92);
   block('plain',-1361.411,-56.44,-1359.61,-52.124,-.015,.611,shadeStone,true);
   top('plain',-1361.33,-56.36,-1359.698,-52.21,.624,soil);
-  for(let i=0;i<5;i++)shrub(-1360.051,-55.97+i*.83,.635,.471,.427,garden);
+  for(let i=0;i<5;i++)shrub(-1360.051,-55.97+i*.83,.587,.471,.427,garden);
   palm(-1360.918,-55.471,4.342,.486,-.34,814);
   palm(-1360.837,-54.559,3.831,.022,.022,22);
 
@@ -195,23 +217,14 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
   block('plain',-1366,-55.49,-1363.633,-54.49,8.845,9.28,shadeStone);
   for(let i=0;i<3;i++)shrub(-1364.12-.712*i,-55,9.187,.613+.218*i,.491,garden);
 
-  // A shallow polished basin with six short bubbling heads. Use the
-  // shared reflective water when the commercial district has loaded.
-  const water=mats?.officeMirror?'officeMirror':'metal';
+  // Dark stone cap with an inset reflective surface.
   const a=-1359.516,b=-1356.974,l=-56.894,t=-51.62;
   block('metal',a,l,b,t,-.014,.203,black,true);
-  top(water,a+.128,l+.136,b-.128,t-.136,.267,[.051,.081,.093]);
+  reflectingPool({buf,mats,rng},a+.128,l+.136,b-.128,t-.136,y+.267,b-.485,l+.545);
   for(const [x,z,X,Z] of [[a,l,a+.128,t],[b-.128,l,b,t],[a+.128,l,b-.128,l+.136],[a+.128,t-.136,b-.128,t]])
     block('metal',x,z,X,Z,.204,.298,charcoal);
-  for(let i=0;i<6;i++){
-    const x=b-.485,z=l+.545+i*.836;
-    const pos=h=>P(x,h,z);
-    ring('metal',9,[[pos(.262),.081,-.1],[pos(.313),.061,.2],[pos(.349),.042,.32]],[chrome]);
-    ring('white',8,[[pos(.326),.053,.3],[pos(.412),.048,.01],[pos(.485+i%3*.023),.019,.73],[pos(.507+i%3*.023),0,1]],
-      [[.412,.586,.606],[.727,.862,.869],[.914,.96,1],[1,1,1]]);
-    for(const radius of [.131,.234]){
-      ring('metal',12,[[pos(.269),radius,-.4],[pos(.278),radius+.012,.39]],
-        [[.138,.184,.173],[.21,.242,.248]]);
-    }
+  for(let i=0;i<nozzles;i++){
+    const pos=h=>P(b-.485,h,l+.545+i*spacing);
+    ring('metal',12,[[pos(.258),.038,0],[pos(.284),.029,.2],[pos(.313),.019,.32]],[chrome]);
   }
 }

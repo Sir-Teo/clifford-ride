@@ -1,3 +1,4 @@
+import {jinfuModel,jinfuGround} from './jinfu-plan.js';
 import {yuzhengModel} from './yuzheng-site.js';
 import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
@@ -121,6 +122,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   if(hospitalSite(D))D={...D,hospitalNorth:true};
   xiaofengTerraces(D,terr,box);
   D=yuzhengModel(D,terr,box);
+  D=jinfuModel(D);
   if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
     ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
@@ -503,6 +505,7 @@ export function makeTerrain(){
     if(D.cultureClub&&[38,39,40,65,66,148].includes(i))continue;
     path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   if(D.eastWorks)worksGround(x,s,box,rng);
+  if(D.jinfu)jinfuGround(x,s,box,rng);
   x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   const sites=siteBuildings(D);
@@ -1071,7 +1074,7 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='gardenCoil'||b.m==='no2Acrylic'||b.m==='no2Canopy'||b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='laneIron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
+export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='gardenCoil'||b.m==='no2Acrylic'||b.m==='no2Canopy'||b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='yzSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='laneIron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){

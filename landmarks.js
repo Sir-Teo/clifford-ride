@@ -1,3 +1,4 @@
+import {makeJinfu} from './jinfu.js';
 import {westCampus} from './yuzheng-site.js';
 import {makeYuzhengSchool} from './yuzheng-school.js';
 import {makeYuzhengResidence} from './yuzheng-residence.js';
@@ -937,6 +938,7 @@ export function makeLandmarks(scene){
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();kangyiLanding(W);M('yards');streets();M('streets');rounds();gardens();M('gardens');
+  if(W.D.jinfu)makeJinfu(site);
   if(W.D.yuzheng){
     makeYuzhengSchool(site,westCampus);
     makeYuzhengGate(site,westCampus);
