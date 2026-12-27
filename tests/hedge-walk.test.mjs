@@ -62,3 +62,13 @@ test('a changed survey skips the paving and furniture',()=>{
   assert.deepEqual(hedgeWalk({roads}),[]);
   walkFurniture({roads});
 });
+
+test('folded leaves have bounded vein coordinates and normalized surface normals',()=>{
+  const b=batches.white;
+  assert.ok(b.nv>40000);
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.N.subarray(i*4,i*4+3);
+    assert.ok(Math.abs(Math.hypot(x,y,z)-127)<1);
+    for(const q of b.U.subarray(2*i,2*i+2))assert.ok(q>=0&&q<=1);
+  }
+});

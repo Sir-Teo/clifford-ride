@@ -42,6 +42,25 @@ function leaves({mats,rng}){
       a[k]=gold*t;a[k+1]=227*t;a[k+2]=76*t;
     }
   }
+  // Share the silhouette along each curved strip. Fine veins bend from
+  // the central rib towards the tip. Mipmaps soften them further up the hill.
+  const width=64,height=128,pixels=new Uint8Array(width*height*4);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const t=y/(height-1),v=(x+.5)/width*2-1,r=Math.abs(v);
+    const rib=Math.exp(-r*25),veins=Math.sin(54*t-13*r+1.2*Math.sin(13*t));
+    const k=(y*width+x)*4;
+    const l=152+70*t+rib*55+veins*9+12*v+17*random()+11*Math.sin(36*v);
+    pixels[k]=Math.min(255,l+17*cut(r));
+    pixels[k+1]=Math.min(255,l+11*cut(r));
+    pixels[k+2]=Math.min(255,l-18*cut(r));
+    pixels[k+3]=255;
+  }
+  function cut(r){return T.MathUtils.smoothstep(r,.8,1)}
+  const leaf=mats.walkBlade=mats.white.clone();
+  leaf.map=new T.DataTexture(pixels,width,height);
+  leaf.map.colorSpace=T.SRGBColorSpace;leaf.map.generateMipmaps=true;
+  leaf.map.minFilter=T.LinearMipmapLinearFilter;leaf.map.magFilter=T.LinearFilter;
+  leaf.map.needsUpdate=true;leaf.roughness=.57;
   const m=mats.walkLeaves=mats.hedge.clone();
   m.map=new T.DataTexture(a,n,n);
   m.map.wrapS=m.map.wrapT=T.RepeatWrapping;
@@ -61,7 +80,7 @@ export function hedgeWalk(W){
   leaves(W);
   const random=W.rng(5992),items=[];
   const batch=m=>W.buf(m,start,-552);
-  const stone=batch('lane'),loam=batch('plain'),plants=batch('white');
+  const stone=batch('lane'),loam=batch('plain'),plants=batch(W.mats.walkBlade?'walkBlade':'white');
   const hedge=batch(W.mats.walkLeaves?'walkLeaves':'hedge');
   const pos=(d,u,h)=>{
     const [x,z]=point(d,u);
@@ -76,7 +95,7 @@ export function hedgeWalk(W){
     const d=i*.50;
     surface(loam,d,d+.5,2.53,5.68,.095,[.059,.067,.037]);
     surface(loam,d,d+.5,3.33,4.01,.146,[.076,.062,.052]);
-    const t=.73+random()*.38;
+    const t=.62+random()*.33;
     const stoneTone=[t,t*.88,t*.8];
     surface(stone,d+.006,d+.494,3.33,3.67,.15,stoneTone,[.56,1,1,.56]);
     surface(stone,d+.006,d+.494,3.67,4.01,.15,stoneTone,[1,.7,.7,1]);
@@ -88,11 +107,11 @@ export function hedgeWalk(W){
   function run(a,b,u,width,h,across=false){
     const steps=Math.ceil((b-a)/.41);
     const row=(t)=>{
-      const y=h+.028*(random()-.5);
+      const y=h+.046*(random()-.5);
       return [[0,.075],[0,y-.08],[.044,y],[width-.044,y],[width,y-.08],[width,.075]]
         .map(([s,v])=>across?pos(u+s,t,v):pos(t,u+s,v));
     };
-    const wall=[.32,.47,.27],rim=[.78,.83,.67],top=[1.22,1.12,.95];
+    const wall=[.26,.35,.205],rim=[.53,.64,.47],top=[1.03,.94,.75];
     const cap=(p,s)=>{
       for(let j=0;j<2;j++){
         const q=[p[j],p[j+1],p[4-j],p[5-j]];
@@ -105,8 +124,11 @@ export function hedgeWalk(W){
       const p=row(a+i*(b-a)/steps);
       for(let j=0;j<5;j++){
         const q=[prev[j],p[j],p[j+1],prev[j+1]],side=[-1,-.78,0,.78,1][j],y=[0,.63,1,.63,0][j];
-        hedge.quad(...q,across?[side,y,0]:[0,y,side],q.map(([x,y,z])=>[x*.81+y*.81,z*.81+y*.81]),
-          [wall,rim,top,rim,wall][j]);
+        const uv=q.map(([x,h,z])=>{
+          const [l,v]=across?[z,x]:[x,z];
+          return [l*.88,(v*y+side*h)*.89];
+        });
+        hedge.quad(...q,across?[side,y,0]:[0,y,side],uv,[wall,rim,top,rim,wall][j]);
       }
       prev=p;
     }
@@ -121,18 +143,24 @@ export function hedgeWalk(W){
   // underside on the roadside, with finer grey-green sedges by the walls.
   function blade(d,u,h,len,span,rise,angle,col){
     const [x,y,z]=pos(d,u,h),c=Math.cos(angle),s=Math.sin(angle);
+    const curl=Math.sin(angle*3.75+d*47.8),arch=.23+.38*Math.cos(d*13.1+angle*1.2);
+    const spread=span*(1.18+.27*curl);
     const p=(t,v,h)=>[x+c*t-s*v,y+h,z+s*t+c*v];
     const base=plants.nv;
     // Two tapered sections on either side of the crest. Each blade is
     // narrower and darker at the base, where its neighbours overlap.
+    const scale=.57+.29*Math.sin(angle*11.2)+.13*Math.cos(d*3.71);
     const vertex=(t,v,r,n,l)=>{
-      const y=Math.sqrt(1-n*n);
-      plants.v(...p(t*len,v*span,r*rise),n*c,y,n*s,0,0,col[0]*l,col[1]*l,col[2]*l);
+      const y=Math.sqrt(1-n*n),twist=v*.34*(1-.58*t);
+      const q=1/Math.sqrt(1+twist*twist);
+      const tone=l*(.69+scale*.63);
+      plants.v(...p(t*len,(v+2*t*t*curl)*spread,r*rise+v*spread*curl*.62),
+        (n*c-s*twist)*q,y*q,(n*s+c*twist)*q,.5+v*.5,t,col[0]*tone,col[1]*tone,col[2]*tone);
     };
-    vertex(0,0,0,-.92,.34);
-    vertex(.28,1,.76,-.60,.71);vertex(.28,-1,.76,-.60,.92);
-    vertex(.61,.71,.96,.32,.90);vertex(.61,-.71,.96,.32,1);
-    vertex(1,0,.53,.78,.78);
+    vertex(0,0,0,-.92,.29);
+    vertex(.245,.94,.68,-.64,.81);vertex(.245,-.94,.68,-.64,1.02);
+    vertex(.64,.76,.83+arch*.27,.25,1.11);vertex(.64,-.76,.83+arch*.27,.25,1.18);
+    vertex(1,0,.42+arch,.72,.98);
     plants.tri(base,base+1,base+2,base+1,base+3,base+2,
       base+2,base+3,base+4,base+3,base+5,base+4);
   }
@@ -140,18 +168,18 @@ export function hedgeWalk(W){
     const d=.84+39*random()**2;
     if(d>22&&d<26||d>8.67&&d<9.7)continue;
     const wide=i%4===0;
-    const u=wide?3.03+.21*random():4.13+1.41*random();
+    const u=wide?3.02+.24*random():4.03+1.38*random();
     const value=.48+random()*.8;
-    const col=wide?(random()<.4?[.22,.065,.04]:[.13,.185,.086]):[.181,.26,.14];
-    blade(d,u,.095,.10+random()*.16,wide?.026:.0115,(wide?.28:.18)+.095*random(),
+    const col=wide?(random()<.28?[.163,.061,.047]:[.114,.175,.077]):[.157,.23,.153];
+    blade(d,u,.095,.122+random()*.195,wide?.024:.0095,(wide?.224:.153)+.095*random(),
       random()*6.28,col.map(k=>k*value));
   }
   // New shoots form a broken edge above the clipped mass.
   for(let i=0;i<1250;i++){
     const d=1.15+20*random()**2;
     if(beds.some(([a,b])=>d>a&&d<b))
-      blade(d,2.60+.39*random(),.757,.09,.018,.07+random()*.035,random()*6.28,
-        random()<.4?[.51,.61,.12]:[.21,.34,.055]);
+      blade(d,2.56+.46*random(),.744,.044+.028*Math.cos(i),.014,.057+random()*.048,random()*6.28,
+        random()<.4?[.59,.65,.16]:[.31,.43,.066]);
   }
   for(const d of [2.7,3.6,4.3,6.06,10.7,14,16.9]){
     for(let i=0;i<26;i++){
@@ -163,6 +191,16 @@ export function hedgeWalk(W){
   for(let i=0;i<192;i++){
     const d=1.5+24*random(),u=random()<.5?3.38+random()*.18:4-random()*.15;
     blade(d,u,.152,.053+random()*.066,.021,.021,random()*6.28,[.36,.205,.076]);
+  }
+  // Groups of short side shoots break up the bright edge above the
+  // wine-coloured foliage in the foreground of the photograph.
+  for(let i=0;i<145;i++){
+    const d=1.08+7.48*random()**1.7,h=.32+.388*random();
+    const col=h>.59?[.31,.386,.08]:[.15,.21,.05];
+    for(let j=0;j<4;j++){
+      blade(d+random()*.057,3.004,h,.05+.065*random(),.013,
+        .028+random()*.047,.35+random()*2.4,col);
+    }
   }
   for(const [i,d] of [3.3,10.65,14.2,19.7,27.8,34.8,39].entries()){
     const [x,z]=point(d,5.08);
