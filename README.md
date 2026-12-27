@@ -93,7 +93,7 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
-For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. The 3D ride requires WebGL 2.
+For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. The 3D ride requires WebGL 2. GitHub Pages bundles the two interactive entry points with esbuild during deployment. Each visit loads one bundle for the selected mode.
 
 ### Graphics and mobile devices
 

@@ -24,6 +24,12 @@ jobs:
           mkdir site
           cp -R index.html dqu.html tour.html layout.html *.js lib data models tex site/
           cp -R media site/
+      # Collapse the transitive module graph into one request per entry.
+      # Keep the source modules for standalone builds and the other pages.
+      - name: Bundle the interactive ride and WebGL-free map
+        run: |
+          npx --yes esbuild@0.25.12 app.js map-ride.js --bundle --minify --keep-names --format=esm --outdir=site/bundles
+          sed -i "s|import('./app.js')|import('./bundles/app.js?v=${GITHUB_SHA}')|;s|import('./map-ride.js')|import('./bundles/map-ride.js?v=${GITHUB_SHA}')|" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
