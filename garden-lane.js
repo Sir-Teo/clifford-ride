@@ -1,4 +1,4 @@
-import {streetPan} from './garden-pan.js';
+import {streetPan,panFov} from './garden-pan.js';
 import {streetCorner,signBase,grating,scooterHat} from './garden-corner.js';
 import {laneTrees} from './luyi-laneway.js';
 import {luyiVergeCuts} from './luyi-verge.js';
@@ -46,7 +46,7 @@ export function gardenLook(hash){
   switch(hash){
     // From the lane, the new balcony, and just inside the paired gates.
     // Negative pitch here looks up from just above pavement height.
-    case '#pan18':return {...laneLook(0,0,66.4),...streetPan(0)};
+    case '#pan18':return {...laneLook(0,0,panFov),...streetPan(0)};
     case '#street18':return laneLook(-.192,.017,66.4);
     case '#canopies':return laneLook(.869,-.092,59);
     // Oblique view from the east, triangulated from the two globe lamps

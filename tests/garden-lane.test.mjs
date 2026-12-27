@@ -516,38 +516,60 @@ test('the phone pan passes the signs and covers in the observed order at 720 × 
   const eye=G.gardenLook('#pan18'),cam=new PerspectiveCamera(eye.fov,9/16,.05,100);
   const {P}=cells.gardenSign;
   const face=i=>new Vector3().fromArray(P,i*12).lerp(new Vector3().fromArray(P,i*12+6),.5);
-  function check(t,point,u,v){
-    const {dx,dz}=panOffset(t),{yaw,p}=streetPan(t);
+  function check(t,point,u,v,tolerance=32){
+    const {dx,dy,dz}=panOffset(t),{yaw,p,roll}=streetPan(t);
     const x=eye.x+dx,z=eye.z+dz;
-    cam.position.set(x,W.ground(x,z)+eye.focus,z);
-    cam.rotation.set(-p,yaw,0,'YXZ');cam.updateMatrixWorld();
+    cam.position.set(x,W.ground(x,z)+eye.focus+dy,z);
+    cam.rotation.set(-p,yaw,-roll,'YXZ');cam.updateMatrixWorld();
     point.project(cam);
     const a=360*(1+point.x),b=640*(1-point.y);
-    assert.ok(point.z<1&&Math.hypot(a-u,b-v)<40,[t,a,b]);
+    assert.ok(point.z<1&&Math.hypot(a-u,b-v)<tolerance,[t,a,b,u,v]);
   }
   assert.ok(letters.includes('LÜYIHUAYUAN 18 JIE'));
   check(0,face(5),387,580);
   check(0,face(6),384,700);
+  check(48/29,face(5),173,530);
+  check(48/29,face(6),169,654);
+  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
+  for(const [u,X,Y] of [[-1.935,132,588],[1.935,289,598]]){
+    const [x,z]=G.courtPoint(u,0);
+    check(109/29,new Vector3(x,sill+1.757,z),X,Y,45);
+  }
   for(const [i,[x,z]] of lids.entries()){
+    const centre=()=>new Vector3(x,W.ground(x,z)+.141,z);
+    check(76/29,centre(),[652,524][i],[960,1165][i],18);
+    check(126/29,centre(),[336,192][i],[889,1107][i],18);
+    check(145/29,centre(),[156,-8][i],[912,1146][i],18);
     check(3.75,new Vector3(x,W.ground(x,z)+.141,z),[442,305][i],[912,1117][i]);
   }
+  check(206/29,face(2),499,413,38);
+  check(225/29,face(7),639,377);
   check(8.62,face(2),303,430);
   check(8.62,face(7),568,385);
   check(8.62,face(8),565,506);
 });
 
-test('pan controls clamp time, turn continuously and settle at the west-facing viewpoint',()=>{
+test('the handheld turn keeps a continuous eye path through the last wrist correction',()=>{
   assert.equal(panDuration,8.73);
   assert.deepEqual(streetPan(-1),streetPan(0));
   assert.deepEqual(streetPan(12),streetPan(panDuration));
-  let prev=streetPan(0);
+  assert.deepEqual(panOffset(-1),panOffset(0));
+  assert.deepEqual(panOffset(99),panOffset(252/29));
+  assert.deepEqual(streetPan(252/29),streetPan(panDuration));
+  assert.ok(streetPan(252/29).yaw>streetPan(249/29).yaw);
+  assert.ok(panOffset(181/29).dz<-.4&&panOffset(109/29).dy>.05);
+  let prev=streetPan(0),prior=panOffset(0);
   assert.equal(prev.yaw,G.gardenLook('#pan18').yaw);
   for(let i=1;i<=873;i++){
     const t=i/100,next=streetPan(t);
-    assert.ok(next.yaw<=prev.yaw&&prev.yaw-next.yaw<.006&&Math.abs(prev.p-next.p)<.002);
-    const {dx,dz}=panOffset(t),eye=G.gardenLook('#pan18');
+    if(t<=249/29)assert.ok(next.yaw<=prev.yaw);
+    assert.ok(Math.abs(prev.yaw-next.yaw)<.0065&&Math.abs(prev.p-next.p)<.002);
+    assert.ok(Math.abs(next.roll)<.033&&Math.abs(next.roll-prev.roll)<.0022);
+    const {dx,dy,dz}=panOffset(t),eye=G.gardenLook('#pan18');
+    assert.ok(Math.hypot(dx-prior.dx,dy-prior.dy,dz-prior.dz)<.0055);
+    assert.ok(Math.hypot(dx,dz)<.7&&Math.abs(dy)<.08);
+    prior={dx,dy,dz};
     assert.ok(spaces.every(({x,z})=>Math.hypot(eye.x+dx-x,eye.z+dz-z)>3));
-    if(t>=3.49)assert.ok(dx===0&&dz===0);
     prev=next;
   }
 });

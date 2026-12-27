@@ -1217,8 +1217,8 @@ function airCam(P,Q){
   // At a photo location, keep the eye on its landing or in the lane.
   // Rotating about the target or dollying would pass through the house.
   const eye=atGarden?(sitePreset||gardenView):lk;
-  const {dx,dz}=gardenHash==='#pan18'?panOffset(panSeconds):{dx:0,dz:0};
-  const y=ground(eye.x+dx,eye.z+dz)+(sitePreset?.focus??0);
+  const {dx,dy,dz}=gardenHash==='#pan18'?panOffset(panSeconds):{dx:0,dy:0,dz:0};
+  const y=ground(eye.x+dx,eye.z+dz)+(sitePreset?.focus??0)+dy;
   const p=sitePreset?.clearance?streetPitch(eye,sitePreset):eye.p;
   P.set(eye.x+dx+Math.sin(eye.yaw)*Math.cos(p)*eye.d,y+Math.sin(p)*eye.d,
     eye.z+dz+Math.cos(eye.yaw)*Math.cos(p)*eye.d);
@@ -1233,6 +1233,7 @@ function airCam(P,Q){
     v0.set(-Math.sin(yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt)).add(P);
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
+  if(gardenHash==='#pan18')Q.multiply(q0.setFromAxisAngle(v1.set(0,0,-1),lk.roll));
 }
 function start(to){
   if(sitePreset&&to==='ride'){
