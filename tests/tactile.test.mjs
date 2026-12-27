@@ -17,7 +17,9 @@ const mesh=crossingTiles(marks,data,inBld);
 test('paint retains street endpoints, skips the two tunnel ramps and adds both office approaches',()=>{
   for(const i of [267,291])assert.ok(!marks.has(W.roads[i]));
   assert.equal(marks.size,140);
-  assert.equal([...marks.values()].flat().length,245);
+  assert.equal([...marks.values()].flat().length,246);
+  assert.deepEqual(marks.get(W.roads[621]),[9.5,68.4,166.2]);
+  assert.ok(!zebraCrossings(W.roads.with(716,{...W.roads[716],p:[]})).get(W.roads[621])?.includes(68.4));
   assert.deepEqual(marks.get(W.roads[1]),[11.5]);
   assert.deepEqual(marks.get(W.roads[4]),[14.5,W.roads[4].len-10]);
   assert.equal(zebraCrossings([W.roads[4]]).size,0);

@@ -59,6 +59,9 @@ export function laneMarks(r,crossings=[],school=false){
       // The ramp at the north exit joins this lane along the solid
       // taper in jinshan-merge.js. Leave the through lane unchanged.
       if(r.i===188&&r.n==='金山大道西'&&offset>0&&d>=182&&d<206)continue;
+      // The lake's west side and the brick junction under the towers
+      // are undivided. The white dashes resume by the southern taxi bay.
+      if(r.i===621&&r.n==='环湖西路'||r.i===5&&r.n==='环湖南路'&&d>94&&d<136)continue;
       let a=d,b=Math.min(d+length,end);
       for(const z of crossings){
         if(b<=z-3.25||a>=z+3.25)continue;

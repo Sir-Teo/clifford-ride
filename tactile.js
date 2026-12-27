@@ -41,6 +41,12 @@ export function zebraCrossings(roads){
       crossings.set(road,[...ds,d].sort((a,b)=>a-b));
     }
   }
+  // The southwest corner is all brick. Two crossings instead serve
+  // the garden entrances farther up the same bank (May 2017).
+  const lake=roads[621];
+  if(lake?.n==='环湖西路'&&lake.w===9&&lake.p[0].join()==='238.3,369.9'&&
+    lake.p.at(-1).join()==='237.6,870.1'&&roads[716]?.p.some(([x,z])=>x===238.2&&z===441.9))
+    crossings.set(lake,[9.5,68.4,166.2]);
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);
