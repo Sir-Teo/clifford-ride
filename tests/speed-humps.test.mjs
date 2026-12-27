@@ -16,8 +16,16 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 44 strips clear other streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,44);
+test('all 44 rubber strips and the 绿怡南路 table clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,45);
+  assert.equal(strips.filter(s=>s.table).length,1);
+  const table=strips.find(s=>s.table);
+  assert.equal(table.r,W.roads[4]);
+  close(table.x,101.9,.002);
+  close(table.z,89.2,.02);
+  assert.equal(table.count,14);
+  assert.ok(W.D.items.every(([x,z,k])=>k!==4||Math.abs(x/10-table.x)>3.9||Math.abs(z/10-table.z)>7.4));
+  assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table));
   const eighteen=strips.find(s=>s.r.n==='绿怡花园十八街');
   assert.equal(eighteen.count,8);
   assert.ok(eighteen.x>207&&eighteen.x<209);
@@ -27,10 +35,11 @@ test('all 44 strips clear other streets, gutters and crossing paint',()=>{
   const corner=strips.find(s=>s.r===W.roads[261]);
   assert.equal(corner.count,8);
   assert.ok(Math.abs(corner.x-619)<2);
-  for(const {x,z,r,point,half} of strips){
+  for(const {x,z,r,point,half,table} of strips){
     assert.ok(crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>half+R+2));
     close(nearRoad(x,z).d,0);
-    for(const u of [-.175,.175])for(let v=-half;v<=half;v+=.125){
+    const run=table?.94:.175;
+    for(const u of [-run,run])for(let v=-half;v<=half;v+=.125){
       const p=point(u,v);
       const road=nearRoad(...p),other=nearRoad(...p,q=>q!==r && q.c<=8);
       assert.equal(road.r,r);
@@ -39,11 +48,11 @@ test('all 44 strips clear other streets, gutters and crossing paint',()=>{
     }
     close(lift(x,z),.05);
     close(lift(...point(0,half+.02)),0);
-    close(lift(...point(-.27,0)),0);
+    close(lift(...point(-run-.095,0)),0);
   }
 });
 
-test('rubber crowns sit 50 mm above the actual road ribbon triangles',()=>{
+test('rubber crowns and both painted slopes follow the road ribbon triangles',()=>{
   const all=W.roads.slice();
   let modules=0;
   try{
@@ -55,11 +64,14 @@ test('rubber crowns sit 50 mm above the actual road ribbon triangles',()=>{
       for(const s of strips.filter(s=>s.r===r)){
         const batch=new W.Buf();
         drawHump(s,batch);
-        modules+=s.count;
-        assert.equal(batch.ni,s.count*40*3);
-        // Centre vertex at the inner edge of each module, after two panels.
-        for(let i=0;i<s.count;i++){
-          const offset=(i*80+2*12+2)*3;
+        if(!s.table){
+          modules+=s.count;
+          assert.equal(batch.ni,s.count*40*3);
+        }
+        // Sample all painted vertices and the inner crown of each module.
+        for(let i=0;i<(s.table?batch.nv:s.count);i++){
+          if(s.table&&batch.N[4*i+1]===0)continue; // side panels
+          const offset=(s.table?i:i*80+2*12+2)*3;
           const [x,y,z]=batch.P.subarray(offset,offset+3);
           let height;
           for(let j=start;j<road.ni;j+=3){
@@ -73,7 +85,10 @@ test('rubber crowns sit 50 mm above the actual road ribbon triangles',()=>{
               break;
             }
           }
-          close(y-height,.05,.0001);
+          // Float32 storage can round a gutter-edge vertex a few microns
+          // off the table. Read the profile at the same station in the lane.
+          const u=(x-s.x)*s.tx+(z-s.z)*s.tz;
+          close(y-height,s.table?lift(...s.point(u,0))+.002:.05,.0001);
         }
       }
     }
@@ -81,8 +96,35 @@ test('rubber crowns sit 50 mm above the actual road ribbon triangles',()=>{
   console.log({modules,triangles:modules*40});
 });
 
+test('two rows of broad painted teeth span the table without holes or overlaid faces',()=>{
+  const table=strips.find(s=>s.table),batch=new W.Buf();
+  drawHump(table,batch);
+  let gold=0,grey=0;
+  for(let i=0;i<batch.ni;i+=3){
+    const [a,b,c]=batch.I.subarray(i,i+3);
+    if(batch.N[4*a+1]===0)continue;
+    const p=batch.P;
+    const area=((p[3*b+2]-p[3*a+2])*(p[3*c]-p[3*a])-
+      (p[3*c+2]-p[3*a+2])*(p[3*b]-p[3*a]))/2;
+    assert.ok(area>0);
+    if(batch.C[4*a]>batch.C[4*a+2]*2)gold+=area;
+    else grey+=area;
+  }
+  close(gold,.94*2*table.half,.0001);
+  close(grey,gold,.0001);
+  let previous=.05;
+  for(let i=0;i<=100;i++){
+    const h=lift(...table.point(i/100,0));
+    close(lift(...table.point(-i/100,2)),h);
+    assert.ok(h<=previous+1e-12&&previous-h<.001);
+    previous=h;
+  }
+  assert.ok(lift(...table.point(.48,0))>.024);
+  close(previous,0);
+});
+
 test('two impacts even at sprint speed, oblique angles, in reverse and at 20 Hz',()=>{
-  const s=strips[8];
+  for(const s of [strips[8],strips.find(s=>s.table)])
   for(const dt of [.05,.016])for(const speed of [1.2,5.6,11.5,-1.2])for(const angle of [0,.41]){
     const h=Math.atan2(s.tx,-s.tz)+angle;
     const hits=[],response=wheelResponse(lift,()=>hits.push(distance));

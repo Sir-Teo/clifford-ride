@@ -2,12 +2,14 @@
 // so the ride can still reflect the live sky at dusk and in the rain.
 // Serve the repo locally, then run with Node and Playwright installed.
 // node tools/garden-reflections.cjs http://127.0.0.1:8000/
+// Append --junction to bake the convex mirror at 绿怡南路 instead.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {writeFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 
 async function bake(){
+  const junction=process.argv.includes('--junction');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
   try{
@@ -21,7 +23,7 @@ async function bake(){
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:request(fn);
     });
     page.setDefaultTimeout(900000);
-    await page.goto(new URL('#garden',process.argv[2]||'http://localhost:8000/').href);
+    await page.goto(new URL(junction?'#hujing26':'#garden',process.argv[2]||'http://localhost:8000/').href);
     await page.waitForFunction(()=>window.ride&&!document.getElementById('load')||document.querySelector('#load.failed'));
     assert.deepEqual(errors,[]);
     console.log("Capturing static street");
@@ -62,7 +64,17 @@ async function bake(){
       R.shadowMap.autoUpdate=false;
       window.sampleView=(name,i)=>{
         const car=name?S.getObjectByName(name):null;
-        if(name){
+        if(i===-1){
+          // Capture from the centre of the housing, before anything
+          // beyond the curb. Skip the mirror and its orange rim.
+          capture.position.set(108.6,W.ground(108.6,96.5)+2.38,96.5);
+          for(const camera of capture.children){
+            camera.near=.53;
+            camera.updateProjectionMatrix();
+          }
+          for(const child of S.children)if(child.material===W.mats.luyiMirror)child.visible=false;
+          i=0;
+        }else if(name){
           if(!car)throw Error('Missing vehicle '+name);
           car.getWorldPosition(capture.position);
           capture.position.y+=i===0?1.25:1.43;
@@ -87,6 +99,17 @@ async function bake(){
       };
       window.atlas=atlas;
     });
+    if(junction){
+      const mirror=await page.evaluate(()=>{
+        atlas.height=256;
+        sampleView(null,-1);
+        return atlas.toDataURL('image/webp',.96);
+      });
+      assert.ok(mirror.startsWith('data:image/webp;base64,'));
+      assert.deepEqual(errors,[]);
+      writeFileSync(resolve(__dirname,'../tex/luyi-junction.webp'),Buffer.from(mirror.split(',')[1],'base64'));
+      return;
+    }
     for(const [i,name] of ['Mercedes-Benz GLC 350','Infiniti QX80'].entries()){
       const position=await page.evaluate(([name,i])=>sampleView(name,i),[name,i]);
       console.log(name,position);

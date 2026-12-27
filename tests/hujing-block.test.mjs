@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
+import {hujingCover} from '../hujing-survey.js';
+import {hujingLook} from '../hujing-ride.js';
 import {hujingBlock} from '../hujing-block.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
@@ -11,7 +13,7 @@ const close=(x,y)=>Math.abs(x-y)<1e-6;
 // Record only the details under test. Exercise all the sloping party
 // walls and both orientations without building another world mesh.
 function inspect(s){
-  const fits=[],panes=[],tiles=[],steps=[],rails=[],boxes=[],doors=[];
+  const fits=[],panes=[],tiles=[],decks=[],shelters=[],racks=[],steps=[],rails=[],boxes=[],doors=[];
   const a=s.width/2;
   let triangles=0;
   const local=([x,y,z])=>[x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
@@ -19,6 +21,15 @@ function inspect(s){
     return {quad(A,B,C,D,n,uv,c,id){
       triangles+=2;
       assert.ok(close(Math.hypot(...n),1));
+      if(m==='hujingSheet'||m==='hujingSlab'){
+        assert.ok(n[1]>.98);
+        const pts=[A,B,C,D].map(local);
+        for(const [u,y,v] of pts){
+          assert.ok(Math.abs(u)<=a+.0001&&v>-.0001&&v<6.901);
+          assert.ok(m==='hujingSheet'?y>12.74&&y<14.1:close(y,12));
+        }
+        (m==='hujingSheet'?shelters:decks).push(pts);
+      }
       if(m==='tile')tiles.push([A,B,C,D].map(local));
       if(m==='yueGuard')rails.push(local(A[1]<D[1]?A:D));
       if(m==='foyer')doors.push(local(A));
@@ -38,21 +49,28 @@ function inspect(s){
     const [u,H,v]=local([x,y,z]);
     assert.ok(Math.min(w,h,d)>0&&c.every(Number.isFinite));
     assert.ok(close(angle,-Math.atan(s.slope)));
-    assert.ok(Math.abs(u)+w*.5<=a+.13&&v-d*.5>-.24&&v+d*.5<8.36);
-    assert.ok(H>=s.foundation-s.base-.001&&H+h<=12.75);
+    assert.ok(Math.abs(u)+w*.5<=a+.13&&v-d*.5> -1.2&&v+d*.5<8.36);
+    if(close(v,-.592)&&close(w,.512))racks.push(u);
+    if(v-d*.5<-.24){
+      assert.ok((u<0?s.first:s.last)&&H>=3.26&&Math.abs(u)>a-.75);
+    }
+    assert.ok(H>=s.foundation-s.base-.001);
+    if(H+h>12.75&&close(v,-1.061))assert.ok(H+h<=13.06&&w<.15);
+    else if(H+h>12.75)assert.ok(H>=11.999&&H+h<14.1&&v+d/2<5.28&&
+      (m==='metal'||(m==='plain'&&close(v,.54)&&w<.2)));
     if(H<2.2&&H+h>.01&&v+d/2>7.92)assert.ok(Math.abs(u)-w/2>=.75);
     boxes.push(m);
     triangles+=12;
   }
   hujingBlock({box,buf,rng:W.rng,lin:W.lin,ground:W.ground,mats,fits},s);
-  return {triangles,tiles,rails,panes,fits,steps,doors,boxes};
+  return {triangles,tiles,decks,shelters,racks,rails,panes,fits,steps,doors,boxes};
 }
 
 test('both orientations preserve four occupied tiers, the stepped fronts and the open service slot',()=>{
   let total=0;
   const variants=new Set();
   for(const s of sites){
-    const {tiles,rails,panes,triangles,fits,steps,doors}=inspect(s);
+    const {tiles,racks,rails,panes,triangles,fits,steps,doors}=inspect(s);
     variants.add(s.type+s.side);
     total+=triangles;
     for(const side of [-1,1]){
@@ -73,6 +91,12 @@ test('both orientations preserve four occupied tiers, the stepped fronts and the
       assert.equal(kind,3);
       assert.ok(x<s.x?s.first:s.last);
     }
+    for(const side of [-1,1]){
+      const rear=fits.filter(([,x,,z])=>(x-s.x)*side>0&&(z-s.z-(x-s.x)*s.slope)*s.side<-.32);
+      const shelves=racks.filter(x=>x*side>0);
+      assert.equal(shelves.length,(side<0?s.first:s.last)?6:0);
+      assert.ok(2*rear.length<=shelves.length);
+    }
     assert.ok(doors.some(([u,,v])=>Math.abs(u)<.76&&v>7.7&&v<8.22));
     assert.ok(tiles.length);
     for(const tile of tiles)for(const [u,y,v] of tile){
@@ -82,6 +106,39 @@ test('both orientations preserve four occupied tiers, the stepped fronts and the
   }
   assert.equal(variants.size,6);
   assert.ok(total<1_600_000,total+' triangles');
+});
+
+test('the open slabs follow the stepped walls and only mapped panels rise over the decks',()=>{
+  for(const s of sites){
+    const {shelters,decks}=inspect(s);
+    const area=decks.reduce((sum,pts)=>{
+      const [[x,,z],,[X,,Z]]=pts;
+      return sum+Math.abs((X-x)*(Z-z));
+    },0);
+    assert.ok(close(area,s.width*(5.79*.62+6.9*.3+4.05*.08)));
+    for(const hand of [-1,1]){
+      const b=hujingCover(s,hand),tops=shelters.filter(p=>p[0][0]*hand>0);
+      if(['open','unknown'].includes(b.kind)){
+        assert.equal(tops.length,0);
+        continue;
+      }
+      assert.equal(tops.length,1);
+      for(const [x,y,z] of tops[0]){
+        assert.ok(close(Math.abs(x-b.u),b.width/2));
+        assert.ok(close(Math.abs(z-b.v),b.depth/2));
+        assert.ok(x*hand>1.7&&Math.abs(x)<s.width*.45&&z>.93&&z<5.32);
+        if(z>b.v)assert.ok(y<tops[0].find(p=>p[2]<b.v)[1]);
+      }
+    }
+  }
+});
+
+test('the orbit starts above the covered terraces near the 12th Street turn',()=>{
+  const {x,z,d,p,focus,minD}=hujingLook('#hujingroofs');
+  assert.equal(hujingLook('#hujing'),undefined);
+  assert.ok(W.ground(x,z)+focus+Math.sin(Math.min(.22,p))*minD>W.ground(x,z)+14.8);
+  assert.ok(d>minD&&sites.some(s=>Math.hypot(s.x-x,s.z-z)<9&&
+    [-1,1].some(h=>hujingCover(s,h).kind==='pale')));
 });
 
 test('the mosaic is shared and the same seed reproduces all fittings and room IDs',()=>{

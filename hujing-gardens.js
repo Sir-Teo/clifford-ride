@@ -240,6 +240,19 @@ function fence({s,grade,quad,face,solid,collision,random,screen},side,plants){
   section(rear,g-.97,H,H);
   section(g-.97,g,H,h);
   collision(u,rear,u,g);
+
+  // From 祈福大道 a single-storey wall closes the bottom of the slot.
+  // Build it once from the south half, leaving both rear façades open
+  // to the sky. The two halves need not have the same ground elevation.
+  if(end&&s.side>0){
+    const d=-3.5,top=Math.max(grade(u,0),grade(u,d))+3.05;
+    for(const x of [u-.095,u+.095]){
+      quad('plain',[[x,grade(x,d)-.24,d],[x,grade(x,0)-.24,0],[x,top,0],[x,top,d]],cool);
+      quad('white',[[x,top,d],[x,top,0],[x,top+.067,0],[x,top+.067,d]],stone);
+    }
+    quad('white',[[u-.095,top+.067,d],[u-.095,top+.067,0],[u+.095,top+.067,0],[u+.095,top+.067,d]],stone);
+    collision(u,d,u,0);
+  }
 }
 
 export function makeHujingGardens(env,sites){

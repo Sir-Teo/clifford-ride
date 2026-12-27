@@ -1,6 +1,21 @@
 import {at} from './world.js';
 import {itinerary} from './routing.js';
 
+// Street corner on 绿怡南路, overview across the avenue, then the
+// near end of 12th Street. All three retain the orbit controls.
+export function hujingLook(hash){
+  if(hash==='#hujing26')return {x:97.94,z:99.2,d:17.59,yaw:2.425,p:-.292,focus:7,fov:68,minD:6,clearance:1.53};
+  if(hash==='#hujingwest')return {x:-48.83,z:423.04,yaw:-1.58593,p:.43988,d:175.30,focus:10.82,fov:57.09,condenserRadius:104};
+  if(hash==='#hujingroofs')return {x:94,z:529,d:36.4,yaw:1.04,p:.212,focus:14.91,fov:45,minD:12};
+}
+
+// Recede over the buildings on the other side of the road as the user
+// zooms out. Below the photograph distance the upward view is unchanged.
+export function streetPitch(eye,preset){
+  const out=Math.max(0,eye.d-preset.d);
+  return Math.max(eye.p,preset.p+(.56-preset.p)*out/(out+9.2));
+}
+
 export const hujingSpeed=2.28;
 
 // Cross 12th Street, turn north between Lake View and the villas and

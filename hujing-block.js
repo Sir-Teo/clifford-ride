@@ -2,6 +2,7 @@
 // open to the sky. Within this strip two flats share a stair on each
 // floor. The stepped loggias follow the example two-bedroom plan.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {hujingTerrace} from './hujing-roof.js';
 import {wallSeed} from './architecture.js';
 import {hujingPoint} from './hujing-site.js';
 
@@ -242,12 +243,30 @@ function services(k,s,a,free,r,env){
     face(wing,6.115,wing+.13,6.115,shelf-.331,shelf-.3,iron,'metal');
   }
   if(!free)return;
+  // A second stack faces the avenue from inside the slot. The narrow
+  // spine is behind the corner, with an open channel between the two
+  // sets of shelves. Each pipe is clamped to its own return.
+  const rack=a-.552;
+  block(rack-.053,3.27,-.58,.106,8.73,1.16,white);
+  block(rack-.157,3.27,-1.061,.09,9.72,.09,grey,'metal');
+  block(rack-.157,12.99,-1.061,.143,.061,.143,stone);
+  for(let i=1;i<4;i++){
+    const y=i*3+.83;
+    block(rack+.256,y-.1,-.592,.512,.1,1.156,stone);
+    block(rack+.256,y+.739,-.592,.512,.085,1.156,stone);
+    block(rack-.138,y-.09,-1.061,.151,.048,.142,shadow,'metal');
+    if(wallSeed(s.seed,hand+14,i)%5===0)continue;
+    const tint=i===2?[.77,.75,.69]:[.89,.88,.84];
+    if(env.fits)env.fits.push([3,...point(rack+.01,y+.352,-.592),
+      k.angle+hand*Math.PI/2,1,1,tint]);
+    else block(rack+.214,y+.055,-.592,.31,.59,.845,tint,'white');
+  }
   block(a+.036,k.foot,.16,.091,12.67-k.foot,.09,grey,'metal');
   for(const h of [1.44,4.44,7.44,10.44])block(a+.04,h,.16,.116,.035,.147,shadow,'metal');
 }
 
 function half(k,s,env,c){
-  const {hand,block,face,front,flat}=k;
+  const {hand,block,face}=k;
   const a=s.width/2,l=a*.62,u=a*.92;
   const free=hand<0?s.first:s.last;
   const next=hand<0?s.westBase:s.eastBase;
@@ -273,10 +292,6 @@ function half(k,s,env,c){
   }
 
   // Concrete deck with a raised stepped outline behind the clay apron.
-  const deck=['#a29e96','#96958e','#b0aba0','#919089'][s.seed%4];
-  flat(0,a,0,4.05,12,deck,'pave');
-  flat(0,l,4.05,5.79,12,deck,'pave');
-  flat(l,u,4.05,bed,12,deck,'pave');
   function coping(x,v,X,V){
     const w=Math.abs(X-x),d=Math.abs(V-v);
     block((X+x)/2,12,(v+V)/2,w||.145,.65,d||.145,c);
@@ -311,7 +326,9 @@ function roof(k,s,r){
   const l=s.width*.31,high=12.62,low=11.984;
   // Only the sloping front band is tiled. The visible flat concrete
   // deck extends to the far wall of the rear service court.
-  const red=[1.34+r()*.32,.87+r()*.17,.67+r()*.16];
+  // The same oxide tiles age together on one continuous slope.
+  const fade=.72+.61*r();
+  const red=[.375*fade,.22*fade,.232*fade];
   const ramp=(x,X,h,c,m)=>{
     const p=[[x,high+h,5.79],[x,low+h,7.67],[X,low+h,7.67],[X,high+h,5.79]];
     if(h<0)p.reverse();
@@ -326,35 +343,12 @@ function roof(k,s,r){
     const x=side*l;
     sheet('white',[[x,11.881,6.896],[x,12.208,6.896],[x,low,7.67],[x,low-.092,7.67]],white);
   }
-  // Hatch and vents. Some terraces have a screen or a light replacement
-  // roof covering part of one flat, as in the high-angle photographs.
-  const a=s.width/2;
-  if(r()<.8){
-    const x=(r()-.5)*1.86,z=2.9+r();
-    block(x,12,z,.956,.12,.91,stone);
-    block(x,12.12,z,.953,.032,.906,r()<.68?'#8c4c3d':'#73736f','metal');
-  }
-  for(const sign of [-1,1]){
-    const x=a*.48*sign;
-    block(x,12,.57,.20,.64,.19,shadow);
-    block(x,12.64,.57,.27,.074,.258,white);
-    if(r()>.208)continue;
-    const colour=['#e8e6d8','#bbc5c7','#557a8e','#717473'][r()*4|0];
-    const w=a*.62,d=3.85;
-    for(const t of [-1,1]){
-      for(const z of [1.16,4.78])block(x+t*(w/2-.113),12,z,.069,.609,.069,silver,'metal');
-      block(x+t*w*.5,12.51,2.97,.088,.112,d,iron,'metal');
-    }
-    block(x,12.61,2.97,w+.11,.068,d,colour,'metal');
-    for(let i=1;i<w/.67;i++)
-      block(x-w*.5+i*.67,12.677,2.97,.018,.021,d,silver,'metal');
-  }
 }
 
 export function hujingBlock(env,s){
   materials(env);
   const base=s.foundation-s.base,r=env.rng(s.seed);
-  const c=['#eeefeb','#fafaf6','#f6f5f0','#f7f7f4'][r()*4|0];
+  const c=['#d5d8d5','#e4e5e2','#dfdfdb','#e4e3de'][r()*4|0];
   const east=wing(env,s,1),west=wing(env,s,-1);
   for(const k of [east,west]){
     k.foot=base;
@@ -362,4 +356,5 @@ export function hujingBlock(env,s){
   }
   landing(east,s,base,c);
   roof(east,s,r);
+  hujingTerrace(env,east,s);
 }

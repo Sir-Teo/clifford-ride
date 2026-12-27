@@ -21,6 +21,11 @@ const path=require('node:path');
       const {terraceDoorIndex}=await import('./terrace-doors.js');
       const {hasEntrance}=await import('./architecture.js');
       const [data]=await Promise.all([fetch('./data/world.json').then(r=>r.json()),W.loadTextures(true)]);
+      const {setLuyiReflection}=await import('./luyi-mirror.js');
+      const junction=new Image();
+      junction.src='./tex/luyi-junction.webp';
+      await junction.decode();
+      setLuyiReflection(junction);
       W.setData(data);W.prepRoads();W.makeMaterials();
       const match=terraceDoorIndex(data.yards,W.rng);
       const aligned=new Set(),projecting=new Set(),solariums=new Set(),quad=W.Buf.prototype.quad;
@@ -96,7 +101,7 @@ const path=require('node:path');
       if(cqu.length!==590||cqu.filter(t=>t.cqu.pitched).length!==92)throw new Error('C区 roof groups missing');
       const hujing=W.tops.filter(t=>t.hujing);
       if(hujing.length!==366||hujing.some(t=>t.floors!==4)||
-        W.tops.filter(t=>t.hujingNorth).length!==9)throw new Error('湖景居 rows missing');
+        W.tops.filter(t=>t.hujingNorth).length!==9||W.tops.some(t=>t.hujingNorth&&t.floors!==3))throw new Error('湖景居 rows missing');
       const shan=W.tops.filter(t=>t.shan);
       if(W.tops.filter(t=>t.shanAncillary).length!==2||shan.length!==44||shan.some(t=>t.floors!==7||t.shan.levels!==6)||
         new Set(shan.map(t=>t.shan.glazed)).size!==2)throw new Error('山泉居 roof variants missing');
@@ -373,6 +378,8 @@ const path=require('node:path');
         ['cquTile',[580,48,-608],[550,16,-536],false],
         ['cquBalcony',[522,W.ground(522,174)+2,174],[521,W.ground(521,169)+4.3,163],true],
         ['hujingDoor',[53, W.ground(53,512.4)+1.8,512.4],[49,W.ground(53,512.4)+4,524],false],
+        ['hujingGables',[109,W.ground(109,86.5)+1.7,86.5],[97.94,W.ground(97.94,99.2)+7,99.2],false],
+        ['hujingMirror',[109,W.ground(109,94)+2.1,94],[108.6,W.ground(108.6,96.5)+2.38,96.5],false],
         ['hujingNorth',[34,W.ground(34,112)+3,112],[22,W.ground(22,102)+4,102],false],
         ['hujingRoof',[69,75,553],[39,27,510],false],
         ['hujingEnd',[-123, W.ground(-123,412)+4,412],[-95,W.ground(-95,397)+7,397],false],

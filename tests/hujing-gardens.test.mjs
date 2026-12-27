@@ -86,3 +86,15 @@ test('garden foliage stays behind the fence and outside the access path and apar
     assert.ok(v+s<hujingGate(site).v&&Math.abs(u)-s>1.4);
   }
 });
+
+test('one low screen closes each end of a paired service court',()=>{
+  const spans=walls.filter(([x,z,X,Z])=>Math.abs(x-X)<.001&&Math.abs(Math.abs(z-Z)-3.5)<.001);
+  assert.equal(spans.length,170);
+  for(const s of sites.filter(s=>s.side>0)){
+    for(const [side,end] of [[-1,s.first],[1,s.last]]){
+      const [x,z]=hujingPoint(s,side*(s.width/2-.104),0);
+      const count=spans.filter(([u,v,U,V])=>Math.hypot(u-x,v-z+3.5,U-x,V-z)<.001).length;
+      assert.equal(count,end?1:0);
+    }
+  }
+});

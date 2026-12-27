@@ -74,7 +74,13 @@ function frontage(site,cars,plants){
       const u=sign*(start+(edge-start)*(j+.33+.32*random())/trees);
       const v=wall+Math.min(room*.5,1.02+random()*.66);
       const [x,z]=point(u,v);
-      plants.push({x,z,k:0,s:.69+.32*random(),lift:.07});
+      // Crowns in the internal drives reach the upper balconies. The
+      // shorter specimens are interspersed with taller upright trees.
+      // Retain the surveyed planting and the same parking sequence.
+      const growth=rng(seed+389*sign+19*j);
+      const crown=growth()<.36?1:0;
+      plants.push({x,z,k:0,s:.69+.32*random(),lift:.07,crown,
+        growth:1.035+.184*growth()+(crown?.068:0)});
     }
     if(random()<.18)continue;
     for(let d=start;d<=edge;d+=.86+.17*random()){
@@ -103,10 +109,14 @@ function avenue(site,road,cars,plants,bays){
       if(random()<.77)cars.push(vehicle(x,z,angle,random));
     }
     const [x,z]=point(sign*(5.9+random()),h+7.02);
-    plants.push({x,z,k:0,s:.66+random()*.22});
+    // Larger street crowns fill the strip along the end walls. Leave
+    // the service court open. The crown nearest the road is higher than
+    // the cars in the marked bays. The original random sequence is shared
+    // with their paint and orientation.
+    plants.push({x,z,k:0,s:.93+random()*.168,crown:1,growth:1.02});
     for(let d=2.85;d<9.45;d+=.95){
       const [x,z]=point(sign*d,h+6.85);
-      plants.push({x,z,k:2,s:.64+.16*random(),c:shades[site.n%4]});
+      plants.push({x,z,k:2,s:.78+.145*random(),stretch:1.4,lift:.09,c:shades[site.n%4]});
     }
   }
 }
@@ -140,4 +150,34 @@ export function hujingBlocked({x,z,k}){
   if(k>2||z>845||x>113)return false;
   if((z<274&&x< -94)||(z<143&&x< -48))return false;
   return true;
+}
+
+// The overhead views show one compact green strip between the rows of
+// parked cars. The export also put generic street palms at the open kerbs.
+// Reuse these as shorter palms inside the two main rows. Keep each instance
+// in its original slot so the estate's paint and traffic seeds stay put.
+export function hujingMedian(items){
+  const palms=[],fixed=[];
+  for(const t of items){
+    if(t.x< -146||t.x> -129||t.z<280||t.z>848)continue;
+    if(t.k===1&&t.growth===undefined&&t.x!==-140&&t.z>=285&&t.z<844&&(t.z<=469||t.z>=496))palms.push(t);
+    else if(t.k===0||t.k===1||t.k===3)fixed.push(t);
+  }
+  for(const t of palms){
+    const outer=t.x===-142||t.x===-138;
+    const r=rng(Math.round(t.z*10)*127+Math.round(t.x*10));
+    const x=-140+Math.sign(t.x+140)*(outer?1.23:.37);
+    const z=t.z+(r()-.5)*(outer?1.36:.61);
+    // A few broadleaf trunks also stand in the strip. Shift along it
+    // where needed, leaving the cross street between the islands clear.
+    for(const offset of [0,1.15,-1.15,2.3,-2.3]){
+      if(fixed.some(p=>Math.hypot(p.x-x,p.z-z-offset)<.89))continue;
+      t.x=x;
+      t.z=z+offset;
+      t.s=outer?.95*t.s:.54+.13*r();
+      t.growth=outer?.69+.18*r():.62+.12*r();
+      break;
+    }
+    fixed.push(t);
+  }
 }

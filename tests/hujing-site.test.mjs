@@ -5,7 +5,8 @@ import * as W from '../world.js';
 import {sceneBuildings} from '../hupan-site.js';
 import {hujingPoint,hujingRoads,hujingNorth,hujingModel} from '../hujing-site.js';
 import {hujingCourts,hujingGreens,courtHeight} from '../hujing-courts.js';
-import {hujingSpeed,hujingTrip,hujingView} from '../hujing-ride.js';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {hujingLook,hujingSpeed,hujingTrip,hujingView} from '../hujing-ride.js';
 import {seg} from '../navigation.js';
 
 W.setData(data);
@@ -104,5 +105,22 @@ test('ride out on 12th Street and back along 18th, looking ahead into the juncti
     assert.ok(Math.abs(p.pan-q.pan)*4*hujingSpeed<.22);
     assert.ok(Math.abs(p.tilt-q.tilt)*4*hujingSpeed<.14);
     assert.ok(Math.abs(W.ground(...a)-W.ground(...b))<.028);
+  }
+});
+
+test('the five slots line up with the western photograph at 800 by 600',()=>{
+  const {x,z,d,p,yaw,focus,fov,condenserRadius}=hujingLook('#hujingwest');
+  const y=W.ground(x,z)+focus,cam=new PerspectiveCamera(fov,4/3,.1,1500);
+  cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
+  cam.lookAt(x,y,z);
+  cam.updateMatrixWorld();
+  const marks=[[124,404],[278,403],[433,404],[582,402],[727,400]];
+  for(const [j,[u,v]] of marks.entries()){
+    const s=sites.find(s=>s.n===j+8&&s.side===1);
+    const [X,Z]=hujingPoint(s,-s.width/2,-1.75);
+    // Both stacks sit less than eight metres from the centre of the gap.
+    assert.ok(Math.hypot(X-x,Z-z)+8<condenserRadius);
+    const q=new Vector3(X,s.base+12.7,Z).project(cam);
+    assert.ok(Math.hypot((1+q.x)*400-u,(1-q.y)*300-v)<9,[s.n,q.x,q.y]);
   }
 });

@@ -44,7 +44,8 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   #gardenStop{bottom:10px;padding:6px 7px 6px 12px;gap:11px}
   #gardenStop b{display:none}
 }
-#head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
+#head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 3px #001d23cc,0 2px 12px #001d2380;pointer-events:none;max-width:60vw}
+#head::before{content:"";position:absolute;z-index:-1;inset:-36px -76px -48px -48px;background:radial-gradient(ellipse at 24% 35%,#0c2428a1,transparent 73%)}
 #head h2{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:700}
 #head p{margin:6px 0 0;font-size:16px}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}

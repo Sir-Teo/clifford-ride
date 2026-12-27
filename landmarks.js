@@ -815,7 +815,12 @@ function streets(){
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7)continue;const y=RYY(q.c);
     for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2])}
-    for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){const a=W.at(q,d),o=(r()<.5?-1:1)*q.w*.24;slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8])}
+    for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){
+      // The circular cover in the 绿怡南路 photograph is just east of the triangles.
+      const station=W.D.hujing&&q.i===4&&Math.abs(d-190.36)<.04?195.4:d;
+      const a=W.at(q,station),o=(r()<.5?-1:1)*q.w*.24;
+      slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+    }
     // cracks, sealed repairs, tar patches and oil spots
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){const a=W.at(q,d),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
@@ -855,7 +860,7 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.yue.sites):[];
   shanPlants=W.D.shan?makeShan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.shan.sites):[];
-  hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,roomLight:W.roomLight,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
   cquPlants=W.D.cqu?makeCqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads},W.D.cqu.sites):[];

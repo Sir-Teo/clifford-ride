@@ -10,6 +10,10 @@ In Andy’s 24 May 2022 flight, [00:15](https://www.bilibili.com/video/BV1bR4y1w
 
 The [view across the rows](https://image5.kfangcdn.com/prod/garden/5807074d2347495f9c93e7853c1bbc65.jpg-f800x600w) reveals a narrow open court between each pair of roofs. The apartments face out towards opposite streets. Following these gaps in [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) gives **85 pairs of terraces** across 22 strips between numbered streets. Trees obscure some roof edges. The model centres each pair between the mapped streets, so individual positions may differ by several metres.
 
+[Look east across 祈福大道](https://teozeng.dev/clifford-ride/#hujingwest) in a 4∶3 window. The five gaps along the near edge of the [photograph](https://image5.kfangcdn.com/prod/garden/5807074d2347495f9c93e7853c1bbc65.jpg-f800x600w) give a check on the spacing of rows 8 to 12. The [end walls](https://image3.kfangcdn.com/prod/garden/74972f56b9a1430784d933d96bfa9300.jpg-f800x600w) screen the bottom storey. Stacks of [condenser shelves and pipes](https://image4.kfangcdn.com/prod/garden/18f59329fff94be5b3f253fdad93e18b.jpg-f800x600w) face out from both sides of the blank tiled wall.
+
+[Look down on 湖景十二街](https://teozeng.dev/clifford-ride/#hujingroofs) near the turn. Drag to follow the shared courts, right-drag to orbit and scroll to zoom. The [survey of 732 roof halves](hujing-survey.md) found 75 distinct patches in three editions of aerial imagery. The model interprets them as light, blue-grey or dark shelters. Staining, hatch shapes, pipework, the height of the shelters and the occupancy of the condenser shelves are estimates.
+
 The [site plan](../hujing-site.js) uses three approximate frontage widths for a pair of flats sharing a stair.
 
 | Frontage per stair | Stair units on both sides combined |
@@ -19,13 +23,23 @@ The [site plan](../hujing-site.js) uses three approximate frontage widths for a 
 | 29–29.5 m | 104 |
 | **Total** | **366** |
 
-A [two-bedroom floor plan](https://image3.kfangcdn.com/prod/garden/e4d53249f0054fe98f17786d642c2692.jpg-f800x600w) measures about 11.3 × 8.2 m. Two mirrored flats span about 22.6 m, close to the middle width. The other two layouts are estimates. North of 湖景二十六街, nine detached roof outlines are visible. The game shows two storeys there. Their height and use remain unverified.
+A [two-bedroom floor plan](https://image3.kfangcdn.com/prod/garden/e4d53249f0054fe98f17786d642c2692.jpg-f800x600w) measures about 11.3 × 8.2 m. Two mirrored flats span about 22.6 m, close to the middle width. The other two layouts are estimates.
+
+## Across from 绿怡花园
+
+[Look southwest along 绿怡南路](https://teozeng.dev/clifford-ride/#hujing26) from just west of the intersection. In the [street photograph](https://image1.ljcdn.com/hdic-resblock/d317c1cc-6261-4b25-8dac-daf510f3685b.JPG) a shallow triangular canopy shelters the double doors. Two taller gables rise behind it. Look for paired shutters and a lower green hedge in front of the darker leaves. The [painted triangles across the road](speed-humps.md) are visible from the bike. The position of the two ridge caps, the canopy, the door and the mirror can be [checked in a 4∶3 frame](../tests/hujing-north.test.mjs). Scroll back to rise over the houses on the opposite side.
+
+The red-rimmed convex mirror reflects a [panorama captured from this corner of the model](../tex/luyi-junction.webp). The reflected view shifts as the camera moves. It includes the road, markings and trees, with live sky and static scenery. Moving traffic stays out of this small reflection. To refresh it, serve the repository locally and run `CHROMIUM_PATH=/usr/bin/chromium node tools/garden-reflections.cjs http://127.0.0.1:8791/ --junction` with Playwright installed.
+
+The three groups of three [detached roofs north of 湖景二十六街](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227766/427182) have a stepped rear edge, an L-shaped centre and a mix of pale and dark finishes. The corner and open rooftop frames suggest that the photograph shows the eastern group. [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599348.html) lists eight buildings. The model retains nine visible roofs, with the three levels of the nearest façade carried along the row. The other elevations, tree positions and the identification of the corner are estimates. No unit numbers have been assigned.
 
 ## At street level
 
 The [corner view](https://image5.kfangcdn.com/prod/garden/a54ed7fc25fc4f5c95a3b3766c5c5d47.jpg-f800x600w) shows three tiers of projecting windows above a walled garden. [Anjuke](https://guangzhou.anjuke.com/community/view/860967/jiedu/) also describes four-storey walk-ups. Look up at the [red tile awnings](https://image1.kfangcdn.com/prod/garden/0d4a67ceea084a69bcd4d64439ff98ac.jpg-f800x600w) over the top balconies. Flat roof terraces continue behind them.
 
-Along the [shaded internal drives](https://image2.kfangcdn.com/prod/garden/4c4f7e83d92f45178295a6b568020a68.jpg-f800x600w), cars angle towards [white garden gates](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/24/1515d798-d8ea-43ad-9fbc-00bfd0de2b92/1400x1050.jpg?t=1) on one side. The game leaves at least 4.2 m clear for riding. On the western edge, [marked spaces along 祈福大道](https://image3.kfangcdn.com/prod/garden/74972f56b9a1430784d933d96bfa9300.jpg-f800x600w) face the ends of the terraces. The 68 marked spaces, vehicle positions and garden details are estimates.
+Along the [shaded internal drives](https://image2.kfangcdn.com/prod/garden/4c4f7e83d92f45178295a6b568020a68.jpg-f800x600w), cars angle towards [white garden gates](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/24/1515d798-d8ea-43ad-9fbc-00bfd0de2b92/1400x1050.jpg?t=1) on one side. The game leaves at least 4.2 m clear for riding. On the western edge, [marked spaces along 祈福大道](https://image3.kfangcdn.com/prod/garden/74972f56b9a1430784d933d96bfa9300.jpg-f800x600w) face the ends of the terraces. The 68 marked spaces, vehicle positions and garden details are estimates. On the avenue the [overhead view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227771/427180) shows a narrow green median between two open kerbs.
+
+Beyond the terraces, the darker reflections on 祈福湖 use an estimate of tree heights on a two-metre grid around the banks and island. The approximation omits building reflections. The [western view](https://teozeng.dev/clifford-ride/#hujingwest) combines the older roof photograph with the current reconstruction of the distant hillside and towers.
 
 ## Why the counts differ
 

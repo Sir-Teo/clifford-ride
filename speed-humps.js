@@ -54,12 +54,62 @@ export function speedHumps(roads,roadH,crossings){
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
   }
+  // Painted table just west of the junction on 绿怡南路. Its ridge
+  // falls between two centre-line dashes in the same road mesh cell.
+  const r=roads[4];
+  if(D?.hujing&&r?.n==='绿怡南路'&&r.w===10){
+    const d=193.5,[x,z,tx,tz]=at(r,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(Math.hypot(x-101.9,z-89.2)<.2&&crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+6.375))
+      strips.push({x,z,tx,tz,half:4.375,count:14,point,r,d,table:true});
+  }
   return strips;
 }
 
 const black=lin('#252629'),yellow=lin('#e6ad26'),recess=lin('#151617');
 const uv=[[0,0],[0,.1],[.1,.1],[.1,0]];
 const profile=[[-.175,.004],[-.115,.032],[-.055,.046],[0,.05],[.055,.046],[.115,.032],[.175,.004]];
+
+// Both wheels and cars use this longer, gentler profile. The small
+// flat at the crest joins the two opposing rows of painted triangles.
+const run=.94;
+function tableHeight(u){
+  const t=Math.min(1,(run-Math.abs(u))/(run-.1));
+  return t>0?.05*t*t*(3-2*t):0;
+}
+
+function paintTable({half,count,tx,tz},batch,vertex){
+  const ochre=lin('#ebb853'),grey=lin('#706d6c');
+  const width=2*half/count;
+  for(const side of [-1,1])for(let i=0;i<count;i++){
+    // 625 mm repeats line up with the road's 2.5 m mesh columns.
+    // Cut the two colours into one mesh, with no decal depth bias.
+    const left=i*width-half,right=left+width;
+    const wear=.1+.08*Math.sin(1.28*i+.43*side);
+    const paint=ochre.map((k,j)=>k+(grey[j]-k)*wear);
+    let prior,prev;
+    for(const step of [0,.1,.24,.38,.52,.66,.8,run]){
+      const u=side*step,h=tableHeight(u);
+      const slope=(tableHeight(u-.001)-tableHeight(u+.001))/.002,m=1/Math.hypot(slope,1);
+      const cut=left+width*(step/run);
+      const row=[left,cut,right].map(v=>[...vertex(u,v,h+.002),
+        tx*slope*m,m,tz*slope*m,u*.8,v*.8]);
+      if(prior)for(let j=0;j<2;j++){
+        const colour=(side>0)===(j===1)?paint:grey;
+        const [a,b]=side>0?[prior,row]:[row,prior];
+        const face=(A,B,C)=>batch.tri(batch.v(...A,...colour),batch.v(...B,...colour),batch.v(...C,...colour));
+        if(a[j][7]!==a[j+1][7])face(a[j],a[j+1],b[j+1]);
+        if(b[j][7]!==b[j+1][7])face(a[j],b[j+1],b[j]);
+      }
+      if(prior&&(i===0||i===count-1)){
+        const edge=i===0?-1:1,v=edge*half;
+        const panel=[vertex(prev,v,0),vertex(u,v,0),vertex(u,v,h+.002),vertex(prev,v,tableHeight(prev)+.002)];
+        batch.quad(...(side===edge?panel:panel.reverse()),[-tz*edge,0,tx*edge],uv,grey);
+      }
+      prior=row;prev=u;
+    }
+  }
+}
 
 export function drawHump(strip,batch=buf('kerb',strip.x,strip.z)){
   const {point,half,count,r,tx,tz}=strip;
@@ -73,6 +123,7 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z)){
     const y=a[i]*(1-Math.max(t,s))+b[i+1]*Math.min(t,s)+(s<t?b[i]*(t-s):a[i+1]*(s-t));
     return [x,y+h,z];
   }
+  if(strip.table)return paintTable(strip,batch,vertex);
   for(let i=0;i<count;i++){
     const v=i*.5-half+.25,l=v-.247,rgt=v+.247,color=i%2?yellow:black;
     for(let j=1;j<profile.length;j++){
@@ -103,7 +154,8 @@ export function humpField(strips){
   return function lift(x,z){
     for(const s of index.get(x,z)){
       const dx=x-s.x,dz=z-s.z,u=dx*s.tx+dz*s.tz;
-      if(Math.abs(u)>=.255 || Math.abs(dz*s.tx-dx*s.tz)>s.half)continue;
+      if(Math.abs(u)>=(s.table?run:.255) || Math.abs(dz*s.tx-dx*s.tz)>s.half)continue;
+      if(s.table)return tableHeight(u);
       return .05*(1-(u/.255)**2);
     }
     return 0;

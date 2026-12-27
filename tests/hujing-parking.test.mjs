@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex} from '../navigation.js';
 import {hujingRoads,hujingSites} from '../hujing-site.js';
-import {hujingCars,hujingTrees,hujingBays,hujingBlocked} from '../hujing-parking.js';
+import {hujingCars,hujingTrees,hujingBays,hujingBlocked,hujingMedian} from '../hujing-parking.js';
 
 W.setData(data);
 W.prepRoads();
@@ -123,4 +123,45 @@ test('eastern end trees leave the full sidewalk clear and crowns outside the upp
     assert.ok(Math.hypot(u-.92*a-.565,v-6.685)>crown,'AC shelf');
     assert.ok(Math.hypot(u-.62*a,v-8.22)>crown,'balcony');
   }
+});
+
+test('the two avenue palm rows and low understorey stay between the angled stalls',()=>{
+  const items=props.map(t=>({...t})),order=items.slice();
+  hujingMedian(items);
+  const palms=items.filter(t=>t.growth!==undefined);
+  assert.equal(items.length,props.length);
+  assert.equal(palms.length,237);
+  for(const [i,t] of items.entries()){
+    assert.equal(t,order[i]);
+    assert.equal(t.k,props[i].k);
+    const {x,z,k}=props[i];
+    if(k!==1||x< -146||x> -129||z<285||z>=844||z>469&&z<496){
+      assert.deepEqual(t,props[i]);
+    }
+  }
+  for(const side of [-1,1]){
+    const strip=palms.filter(t=>Math.abs(t.x+140-side*1.23)<1e-5);
+    assert.equal(strip.length,72);
+    assert.ok(strip.every(t=>t.s>.8&&t.growth>=.69&&t.growth<.87));
+  }
+  const low=palms.filter(t=>Math.abs(t.x+140)<.4);
+  assert.equal(low.length,93);
+  assert.ok(low.every(t=>t.s>=.54&&t.s<.67&&t.growth>=.62&&t.growth<.74));
+  const nearby=items.filter(t=>t.x>=-149&&t.x<=-126&&t.z>279&&t.z<850);
+  for(const t of palms){
+    const {r,d}=near(t.x,t.z);
+    assert.ok(d>r.w/2+.6);
+    for(const p of nearby){
+      if(p===t||p.k===2)continue;
+      if(p.k===4){
+        const x=t.x-p.x,z=t.z-p.z,sn=Math.sin(p.s),cs=Math.cos(p.s);
+        assert.ok(Math.abs(x*sn+z*cs)>3.2||Math.abs(x*cs-z*sn)>1.8);
+      }else assert.ok(gap(t,p)>.88);
+    }
+  }
+  const again=props.map(t=>({...t}));
+  hujingMedian(again);
+  assert.deepEqual(again,items);
+  hujingMedian(items);
+  assert.deepEqual(again,items);
 });

@@ -102,8 +102,10 @@ import {bquLift} from './bqu-gardens.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {cquSpeed,cquTrip,cquView} from './cqu-ride.js';
 import {cquLift} from './cqu-gardens.js';
-import {hujingCars,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
-import {hujingSpeed,hujingTrip,hujingView} from './hujing-ride.js';
+import {setLuyiReflection} from './luyi-mirror.js';
+import {hujingNorthPlants} from './hujing-north-plants.js';
+import {hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
+import {hujingLook,hujingSpeed,hujingTrip,hujingView,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
 import {courtHeight} from './hujing-courts.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
@@ -256,6 +258,9 @@ const [PHOTO,streetGlass]=await Promise.all([
   loadImage('./tex/garden-window.webp').then(setGardenReflection).catch(error=>{
     console.warn('Using the sky alone in the garden windows',error);
   }),
+  loadImage('./tex/luyi-junction.webp').then(setLuyiReflection).catch(error=>{
+    console.warn('Using the sky alone in the 绿怡南路 mirror',error);
+  }),
   W.loadTextures(touch),
   Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,2500))])
 ]);
@@ -292,6 +297,8 @@ function setTime(i){
   const station=i===0&&(location.hash==='#terminal'||terminalLook(location.hash));
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
   const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
+  // Grazing light separates the paired rear walls from the tile apron.
+  const lakeView=i===0&&D.hujing&&hujingLook(location.hash);
   const luyiDay=i===0&&gardenLook(gardenHash||location.hash);
   const schoolside=luyiDay&&fieldLight();
   // Low raking light along the eastern wall, as seen from the lane.
@@ -304,8 +311,8 @@ function setTime(i){
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -443,6 +450,7 @@ const items=D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
   !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)))),rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
 const vergeCars=luyiCars(items);
@@ -478,11 +486,12 @@ for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z)&&!(mall&&inFuhuaVerge({
 clearLobbyApproaches(W.tops,items);
 clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
+if(D.hujing)items.push(...hujingNorthPlants());
 performance.mark('I-stand');const by=[0,1,2,3,4,5].map(k=>mk(items.filter(i=>i.k===k)));const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
 const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
 const fuhua=mall?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,k<2?s*(t.stretch??((.9+rv()*.25)*(t.growth??1))):s,s)).toArray(o.m,i*16);
+performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,s*(t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1)),s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);col.toArray(o.c,i*3);
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
@@ -571,7 +580,21 @@ if(CARS.trim)closeScooters.push([CARS.trim.g,CARS.trim.m]);
 layer(by[5],closeScooters,0,14*q,1,80);
 layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
-{const FT=fittingModels(),K=[FT.win,FT.bare,FT.pots,FT.ac],L=[[],[],[],[]];for(const f of W.fits)L[f[0]].push(f);W.fits.length=0;L.forEach((a,t)=>{if(!a.length)return;const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));a.forEach((f,i)=>{mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);o.c.set(f[7],i*3)});layer(o,[K[t]],0,(t===0?70:t===3?80:60)*q,1,[3500,900,900,1800][t])})}
+{
+  const FT=fittingModels(),groups=[[],[],[],[]],models=[FT.win,FT.bare,FT.pots,FT.ac];
+  for(const f of W.fits)groups[f[0]].push(f);
+  W.fits.length=0;
+  groups.forEach((a,t)=>{
+    if(!a.length)return;
+    const o=mk(a.map(f=>({x:f[1],z:f[3],k:6})));
+    a.forEach((f,i)=>{
+      mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);
+      o.c.set(f[7],i*3);
+    });
+    const batch=layer(o,[models[t]],0,[70,60,60,80][t]*q,1,[3500,900,900,1800][t]);
+    batch.condenser=models[t]===FT.ac;
+  });
+}
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
 let treeEye=null;
 function bucket(x,z,mode,altitude){
@@ -592,6 +615,9 @@ function bucket(x,z,mode,altitude){
     const tree=l.o.a[0].k<2;
     if(!fresh&&!tree)continue;
     let n0=l.near,n1=l.far;
+    // The camera over 祈福大道 looks past five end walls before
+    // reaching the orbit centre. Keep the units on the near shelves.
+    if(hov&&l.condenser&&sitePreset?.condenserRadius)n1=sitePreset.condenserRadius;
     const orbitTree=hov&&tree;
     // The near/mid split follows the eye, the distant tiles follow bx,bz.
     if(orbitTree){n0=0;n1=(!eye&&l.near===0)?0:MI}
@@ -806,7 +832,7 @@ let atGarden=!!gardenHash,gardenZoom=1;
 const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
@@ -907,8 +933,10 @@ function airCam(P,Q){
   // Rotating about the target or dollying would pass through the house.
   const eye=atGarden?(sitePreset||gardenView):lk;
   const y=ground(eye.x,eye.z)+(sitePreset?.focus??0);
-  P.set(eye.x+Math.sin(eye.yaw)*Math.cos(eye.p)*eye.d,y+Math.sin(eye.p)*eye.d,
-    eye.z+Math.cos(eye.yaw)*Math.cos(eye.p)*eye.d);
+  const p=sitePreset?.clearance?streetPitch(eye,sitePreset):eye.p;
+  P.set(eye.x+Math.sin(eye.yaw)*Math.cos(p)*eye.d,y+Math.sin(p)*eye.d,
+    eye.z+Math.cos(eye.yaw)*Math.cos(p)*eye.d);
+  if(sitePreset?.clearance)P.y=Math.max(P.y,ground(P.x,P.z)+sitePreset.clearance);
   if(atGarden){
     v0.set(-Math.sin(lk.yaw)*Math.cos(lk.p),-Math.sin(lk.p),-Math.cos(lk.yaw)*Math.cos(lk.p)).add(P);
   }else v0.set(lk.x,y,lk.z);
@@ -1294,7 +1322,13 @@ function tick(dt){
       clamp((455-Math.hypot(c.x-215,c.z+596))/220,0,1);
     // Leave roughly three quarters of the distant façades' contrast
     // at 1.2 km. The tower group stays legible behind the school.
-    PO.out.aerial.value=air*Math.cos(lk.p)**2;
+    // Ease the exposure down over the broad area of white tile in
+    // Lake View. Keep the same sky and grade when orbiting or zooming.
+    const lake=D.hujing?clamp((al-8)/12,0,1)*clamp((226-al)/114,0,1)*
+      clamp((164-Math.hypot(c.x-clamp(c.x,-200,120),c.z-clamp(c.z,139,802)))/122,0,1):0;
+    PO.out.aerial.value=Math.max(air,lake*.67)*Math.cos(lk.p)**2;
+    PO.out.ex.value*=1-.112*lake;
+    S.fog.density+=.00039*lake;
     S.fog.density+=.00024*air;
     PO.out.sat.value*=1-.055*air;
     PO.out.con.value+=.057*air;

@@ -119,7 +119,7 @@ export function hujingModel(data,ground){
   // Preserve source indices and random seeds for all other districts.
   const buildings=sceneBuildings(data).filter(b=>!removed.has(b));
   for(const s of sites)buildings.push([0,4,1,'',s.p.flat().map(v=>10*v),0]);
-  for(const s of hujingNorth)buildings.push([0,2,1,'',s.p.flat().map(v=>10*v),2]);
+  for(const s of hujingNorth)buildings.push([0,3,1,'',s.p.flat().map(v=>10*v),2]);
   return {...data,hujing:{sites,removed,buildings}};
 }
 function hujingStreetsChanged(data){
