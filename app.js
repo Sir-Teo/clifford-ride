@@ -1,7 +1,7 @@
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
-import {photoNames,photoLook,cloudCover} from './photo-views.js';
+import {photoNames,photoLook,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
@@ -951,15 +951,6 @@ if(stopHash&&!inPhotos){
   $('gardenStop').querySelector('b').textContent=schoolStop?'毓正小学 · 祈福护老公寓':'康怡居 · 康怡三街';
   $('gardenFacing').replaceChildren(...Object.keys(stopViews).map(hash=>new Option('',hash)));
 }
-const gardenNames={
-  '#garden':['Balcony · 学院路','阳台 · 学院路'],
-  '#terrace':['Balcony · Gate','阳台 · 庭院门'],
-  '#no2':['Street · No. 2','十八街 · 2号门前'],
-  '#pan18':['18th Street · Panorama','十八街 · 全景转拍'],
-  '#street18':['Street · Looking west','十八街 · 向西望'],
-  '#canopies':['Street · Verandas','十八街 · 对面露台'],
-  '#portico':['Courtyard · Entrance','庭院 · 正门']
-};
 const photoOptions={...photoNames,...gardenNames};
 function fillPhotos(){
   $('gardenFacing').replaceChildren(...Object.keys(photoOptions).map(hash=>new Option('',hash)));

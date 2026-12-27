@@ -5,6 +5,16 @@ import {parkLook} from './park-walk.js';
 import {hedgeLook} from './hedge-walk.js';
 import {laundryLook} from './laundry-view.js';
 
+export const gardenNames={
+  '#garden':['Balcony · 学院路','阳台 · 学院路'],
+  '#terrace':['Balcony · Gate','阳台 · 庭院门'],
+  '#no2':['Street · No. 2','十八街 · 2号门前'],
+  '#pan18':['18th Street · Panorama','十八街 · 全景转拍'],
+  '#street18':['Street · Looking west','十八街 · 向西望'],
+  '#canopies':['Street · Verandas','十八街 · 对面露台'],
+  '#portico':['Courtyard · Entrance','庭院 · 正门']
+};
+
 export const photoNames={
   '#lakeview':['Lake and towers','湖畔 · 倚湖湾'],
   '#hedgewalk':['Hedge walk','绿篱小径'],

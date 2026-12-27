@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clifford Ride · 祈福新邨</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101d19;color:#f5f4ec;font:15px/1.4 system-ui,sans-serif}
+button,select,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
+button,select,a{min-height:42px}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #f5bd66;outline-offset:-2px}
+button:hover,select:hover{background:#203831}
+header,footer,.title,.switch{display:flex;align-items:center;gap:12px}
+header{height:76px;background:#132720;padding:0 26px;border-bottom:1px solid #30443d}
+h1{font:500 27px/1 Georgia,serif;letter-spacing:-.7px;margin:0}
+header span,small{color:#adc6b8;font-size:14px}
+header span{padding-left:12px;border-left:1px solid #61746a}
+#count{margin-left:auto;letter-spacing:.08em;font:14px ui-monospace,monospace;color:#e7c486}
+main{display:grid;grid-template-columns:298px minmax(0,1fr);height:calc(100dvh - 76px)}
+nav{overflow:auto;border-right:1px solid #30443d;padding-bottom:30px;scrollbar-width:thin}
+h3{margin:0;background:#101d19;padding:24px 18px 10px;color:#f6cf91;text-transform:uppercase;letter-spacing:1.2px;font-size:11px}
+nav button{display:flex;gap:13px;text-align:left;width:100%;padding:10px 18px;align-items:center}
+nav button[aria-current=true]{box-shadow:inset 3px 0 #f6cf91;background:#243e35}
+nav img{width:68px;height:53px;object-fit:cover;border-radius:4px}
+nav small{display:block;margin-top:2px;font-size:12px}
+article{display:flex;flex-direction:column;min-height:0;padding:0 clamp(16px,3.3vw,56px);overflow:auto}
+.title{min-height:100px;justify-content:space-between}
+h2{margin:0 0 2px;font-size:clamp(20px,2.1vw,34px);font-weight:540;line-height:1.14;letter-spacing:-.4px}
+.switch{gap:0;background:#0a1411;padding:3px;border-radius:9px}
+.switch button{padding:7px 14px;border-radius:7px;font-size:14px;min-height:36px}
+[aria-pressed=true]{background:#315044!important}
+#frame{flex:1;position:relative;background:#0b1512;min-height:250px;overflow:hidden;border-radius:6px}
+#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none}
+#second{clip-path:inset(0 0 0 var(--x))}
+#handle{position:absolute;top:0;height:100%;border-left:2px solid white;left:var(--x);pointer-events:none}
+#handle:after{content:'↔';display:grid;place-items:center;position:absolute;top:50%;transform:translate(-52%,-50%);font-size:20px;background:white;color:#132720;width:38px;height:38px;border-radius:50%;box-shadow:0 1px 10px #0004}
+input{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#frame:focus-within{outline:2px solid #f5bd66}
+footer{padding:17px 0 22px}
+footer button{border:1px solid #53675d;width:46px;border-radius:6px;font-size:20px}
+#open{margin-left:auto;background:#f6cf91;color:#172c22;padding:11px 19px;font-weight:650;border-radius:6px}
+select{display:none}
+@media(max-width:820px){
+header{height:58px;padding:0 15px}h1{font-size:23px}header span{font-size:12px}
+main{display:block;height:auto}nav{display:none}article{height:calc(100dvh - 58px);padding-top:12px}
+select{display:block;background:#243e35;border-radius:5px;padding:7px;width:100%}
+.title{flex-wrap:wrap;justify-content:space-between;padding:15px 0;min-height:auto}
+.switch button{padding:5px 10px}footer{gap:6px;padding:12px 0}footer small{display:none}
+}
+</style>
+<header><h1>Clifford Ride</h1><span lang="zh">祈福新邨</span><div id="count"></div></header>
+<main>
+<nav aria-label="Ride locations"></nav>
+<article>
+<select aria-label="Choose a view"></select>
+<div class="title"><div aria-live="polite"><h2></h2><small id="zh" lang="zh"></small></div>
+<div class="switch"><button>Full</button><button>Compare</button><button>Compact</button></div></div>
+<div id="frame" style="--x:50%">
+<img id="first" alt=""><img id="second" alt="">
+<input type="range" aria-label="Full on the left, compact on the right" min="1" max="99" value="50">
+<div id="handle"></div>
+</div>
+<footer><button id="prev" aria-label="Previous location">←</button><button id="next" aria-label="Next location">→</button>
+<small id="hint"></small><a id="open">Open in game ↗</a></footer>
+</article>
+</main>
+<script>
+const groups=/*VIEWS*/;
+const $=s=>document.querySelector(s),list=$('nav'),select=$('select'),slider=$('input');
+const switches=[...document.querySelectorAll('.switch button')];
+const rows=[];
+let current=0,mode=0;
+for(const [group,[en,zh,places]] of groups.entries()){
+  const title=document.createElement('h3'),choices=document.createElement('optgroup');
+  title.textContent=en;list.append(title);choices.label=en+' · '+zh;select.append(choices);
+  for(const [id,name,label] of places){
+    const index=rows.length,button=document.createElement('button'),thumb=new Image();
+    const file=q=>(group?'':'photos/')+q+'-'+id+'.png';
+    thumb.loading='lazy';thumb.alt='';thumb.src=file('full');
+    const text=document.createElement('span'),sub=document.createElement('small');
+    text.textContent=name;sub.lang='zh';sub.textContent=label;text.append(sub);
+    button.append(thumb,text);button.onclick=()=>show(index);
+    list.append(button);choices.append(new Option(name+' · '+label,index));
+    rows.push({id,name,label,button,file});
+  }
+}
+function show(index){
+  rows[current].button.removeAttribute('aria-current');
+  current=(index+rows.length)%rows.length;
+  const {id,name,label,button,file}=rows[current];
+  select.value=current;
+  button.setAttribute('aria-current','true');
+  button.scrollIntoView({block:'nearest'});
+  $('h2').textContent=name;$('#zh').textContent=label;
+  $('#count').textContent=String(current+1).padStart(2,'0')+' / '+rows.length;
+  $('#first').src=file('full');$('#second').src=file('compact');
+  $('#first').alt=name+', full detail';$('#second').alt=name+', compact detail';
+  switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+  slider.hidden=$('#handle').hidden=mode!==1;
+  $('#frame').style.setProperty('--x',(mode===1?slider.value:mode?0:100)+'%');
+  $('#hint').textContent=mode===1?'Full on the left · Compact on the right':'Use ← and → to change views';
+  $('#open').href='../clifford-offline.html?quality='+(mode===2?'compact':'full')+'#'+id;
+}
+slider.oninput=()=>$('#frame').style.setProperty('--x',slider.value+'%');
+switches.forEach((b,i)=>b.onclick=()=>{mode=i;show(current)});
+select.onchange=()=>show(+select.value);
+$('#prev').onclick=()=>show(current-1);
+$('#next').onclick=()=>show(current+1);
+document.onkeydown=e=>{
+  if(e.target===slider||e.target===select||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight')show(current+1);
+  if(e.key==='ArrowLeft')show(current-1);
+};
+show(0);
+</script>
+</html>

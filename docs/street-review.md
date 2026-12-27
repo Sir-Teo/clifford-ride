@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The 45 [ride starts](../ride-starts.js) include 43 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [local ride](../index.html). The 45 [ride starts](../ride-starts.js) include 43 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 
@@ -17,6 +17,26 @@ RIDE_URL=http://127.0.0.1:8791/ RIDE_PROOF=dist/views node tests/street-review.c
 ```
 
 The browser checks the menu on a narrow screen, opens each street and area, draws a frame and pedals forward for 1.5 seconds. It checks the destination hash, heading for bookmarked rides, distance travelled, and browser and graphics errors in both modes. Set `RIDE_QUALITY=compact` or `RIDE_QUALITY=full` for one mode, or omit `RIDE_PROOF` to skip saving screenshots. The short ride checks the landing. It does not establish that the entire street is free of obstructions.
+
+## Offline comparison gallery
+
+The [gallery builder](../tools/street-gallery.mjs) collects the 45 street starts and 12 photo views in both modes. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** opens that location in the adjacent standalone game. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+
+To rebuild from the repository root with Playwright and Chromium installed, run these commands in a shell with `CHROMIUM_PATH` pointing to the browser.
+
+```sh
+mkdir -p dist/views/photos
+python3 -B tools/standalone.py dist/clifford-offline.html
+export RIDE_URL="file://$PWD/dist/clifford-offline.html"
+RIDE_PROOF=dist/views node tests/street-review.cjs
+for quality in compact full; do
+  RIDE_QUALITY="$quality" RIDE_PROOF=dist/views/photos node tests/photo-views.cjs
+done
+node tools/street-gallery.mjs
+node tests/street-gallery.cjs
+```
+
+Open `dist/views/index.html`. Keep the screenshot folders beside it. The game itself needs only `dist/clifford-offline.html`. The images in the gallery are rendered frames from the build. The original photos and video remain private.
 
 ## Compact street checks
 

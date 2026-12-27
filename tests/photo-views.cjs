@@ -46,7 +46,7 @@ async function run(browser,quality){
   assert.equal(await select.inputValue(),'#lakeview');
   const lake=await render('lakeview');
   assert.ok(Math.abs(lake.eye[0]-281.4)<.01&&Math.abs(lake.eye[2]-740)<.01);
-  for(const label of ['hedgewalk','laundry','garden','pan18','no2','portico','brickwalk','tortoise']){
+  for(const label of ['hedgewalk','laundry','garden','terrace','pan18','street18','canopies','no2','portico','brickwalk','tortoise']){
     await select.selectOption('#'+label);
     assert.equal(await select.inputValue(),'#'+label);
     const shot=await render(label);

@@ -173,7 +173,7 @@ Open [dqu.html](dqu.html) on the same server to rotate, zoom and switch between 
 
 ### Single-file offline edition
 
-Run `python3 -B tools/standalone.py clifford-offline.html` to bundle the game, map, models, images, code and licence texts into one file. Open that file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.
+Run `python3 -B tools/standalone.py clifford-offline.html` to bundle the game, map, models, images, ambient sound, code and licence texts into one file. Open that file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). For a local preview of all 57 starting points and viewpoints, build the [offline comparison gallery](docs/street-review.md#offline-comparison-gallery). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.
 
 With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cjs` tests the HTML contents with networking disabled. The test does not depend on the computer permitting navigation to local file URLs.
 
