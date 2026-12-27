@@ -1,5 +1,6 @@
 // Clifford Suites and the north plaza. See docs/wonderland-model.md.
 import * as T from './lib/three.module.min.js';
+import {basin,sculpture} from './wonderland-basin.js';
 import {wallSeed} from './architecture.js';
 
 export const isSuites=b=>b?.[0]===9&&b[1]===24&&b[3]===''&&
@@ -12,7 +13,6 @@ export const flowers=[
   [439,-987,18],[466,-996,24],[482,-977,20],[488,-938,17],[499,-960,19]
 ];
 const court=[396,-1001,515,-919];
-const basin=[535,-1007,32,14];
 
 export function onPlaza({x,z,k}){
   if(k===3)return false;
@@ -22,8 +22,11 @@ export function onPlaza({x,z,k}){
     x>513&&x<554&&z>-991&&z< -923;
 }
 
-export function suitesFacade(tower,{box,sign,buf,ground,RB}){
+export function suitesFacade(tower,{box,sign,buf,ground,RB,mats}){
   const {p,lo,top}=tower;
+  // The compact renderer has a solid glass material without the tower
+  // atlas. Supply blue glazing and the missing intermediate stiles.
+  const simple=mats?.glass&&!mats.glass.map;
   const sill=lo+9.6,bronze='#775d43',steel='#b9af9c',base='#493c3a';
   for(let i=0;i<p.length;i++){
     const [x,z]=p[i],[u,v]=p[(i+1)%p.length],L=Math.hypot(u-x,v-z);
@@ -41,8 +44,13 @@ export function suitesFacade(tower,{box,sign,buf,ground,RB}){
       const glass=(bottom,end,rows,offset,tint)=>buf('glass',x,z).quad(
         point(a,bottom,offset),point(b,bottom,offset),point(b,end,offset),point(a,end,offset),
         n,[[0,0],[.25,0],[.25,rows/4],[0,rows/4]],tint,wallSeed(5770,i,j+rows*30));
-      glass(y,sill,2,.11,[.76,.74,.69]);
-      glass(sill,h,15,d,[.79+.02*(j%4),.99,1.2]);
+      glass(y,sill,2,.11,simple?[.02,.045,.068]:[.76,.74,.69]);
+      glass(sill,h,15,d,simple?[.029,.108+.012*(j%3),.185]:[.79+.02*(j%4),.99,1.2]);
+      if(simple){
+        block(s,sill,d+.04,.062,h-sill,.084,'#254156');
+        block(s,y,.17,.089,sill-y,.09,'#31343b');
+        block(s,(y+sill)/2,.17,w,.19,.11,'#574c41');
+      }
       block(a,sill,d*.5,.21,h-sill,d+.22,j%3?steel:bronze);
       block(s,h-.13,d*.5,w,.16,d+.12,steel);
       block(a,y,.2,.31,sill-y,.58,base,'plain');
@@ -52,6 +60,28 @@ export function suitesFacade(tower,{box,sign,buf,ground,RB}){
     block(L/2,sill-.6,.31,L+.44,.22,.8,base);
     for(let j=1;j<15;j++)block(L/2,sill+j*(top-sill)/15-.2,.21,L,.39,.08,'#354052');
     if(north){
+      // Two recessed rose panels and a six-light turquoise strip are
+      // distinct from the windows above the hotel lobby.
+      const y=ground(x,z),H=sill-y;
+      block(2*w,y-.3,.57,4*w+.26,H+.18,.61,'#342927','plain');
+      for(const c of [w,3*w]){
+        const h=H-2.16;
+        block(c,y+.83,.89,2*w-1.14,h,.16,'#b77b6a','plain');
+        block(c,y+.83+h*.44,.99,2*w-1.14,.038,.043,'#f3ce9f');
+        for(let j=-2;j<=2;j++)block(c+j*1.05,y+.83,.99,.035,h,.04,'#714a42');
+      }
+      for(const s of [.23,2*w,4*w-.23]){
+        block(s,y-.28,.93,.47,H+.05,.56,'#49302b');
+        block(s,y+1.61,1.25,.285,1.14,.21,'#bb8c59');
+        block(s,y+1.68,1.37,.18,1,.052,'#ffe6ad','poolLamp');
+      }
+      block(2*w,sill-.32,.84,4*w+.38,.13,1.02,'#edd6b4');
+      block(5.8*w,sill-3.09,.37,3.25*w,2.14,.54,'#352825','plain');
+      for(let j=0;j<6;j++){
+        const s=5.8*w+(j-2.5)*.88;
+        block(s,sill-2.7,.68,.79,1.02,.135,'#54b5c3','white');
+        block(s,sill-2.73,.76,.83,.048,.074,'#d9c6ad');
+      }
       block(w*2,sill,.43,.56,top+2-sill,1.15,bronze);
       block(w,sill,.52,2*w,.52,.99,base);
       block(w,top+.1,0,w*2,1.9,1.62,'#546471','plain');
@@ -117,28 +147,6 @@ function flower(x,z,H,index,{ground,cyl,solid,buf}){
   }
 }
 
-function sculpture({box,solid,ground,buf}){
-  const [x,z,w,d]=basin;
-  const y=Math.max(...[-1,1].flatMap(i=>[-1,1].map(j=>ground(x+i*w/2,z+j*d/2))))+.12;
-  box('plain',x,y-1.5,z,w,1.53,d,'#615957');
-  box('pondMirror',x,y+.04,z,w-.55,.04,d-.55,'#456061');
-  solid(x,z,w,d);
-  // A twisted stainless steel ribbon, based on the silhouette in the
-  // district panorama. A short support connects its low point to the pool.
-  const B=buf('chrome',x,z);
-  const point=(t,v)=>{
-    const a=t*2.7;
-    return new T.Vector3(x+10*t+v*Math.sin(a),y+.39+7.2*t*t+v*Math.sin(a)*.75,z+v*Math.cos(a)+2*t);
-  };
-  for(let i=-23;i<23;i++){
-    const t=i/23,q=(i+1)/23,a=point(t,-2),b=point(t,2),c=point(q,2),d=point(q,-2);
-    const n=new T.Triangle(a,b,c).getNormal(new T.Vector3());
-    B.quad(a.toArray(),b.toArray(),c.toArray(),d.toArray(),n.toArray(),
-      [[0,0],[1,0],[1,1],[0,1]],[.95,.95,.95]);
-  }
-  box('chrome',x,y+.06,z,1,.39,2,'#c0c4c0');
-}
-
 export function northPlaza(tower,api){
   const {mats,night,patch,cv,tx,box,ground,plants,solid}=api;
   const [canvas,g]=cv(952,656);
@@ -160,8 +168,6 @@ export function northPlaza(tower,api){
       emissive:c,emissiveMap:mats.hedge.map,emissiveIntensity:0});
     night.push([m,2.05],[skin,.36]);
   }
-  mats.chrome=new T.MeshStandardMaterial({vertexColors:true,roughness:.14,metalness:.88,side:T.DoubleSide});
-  mats.pondMirror=new T.MeshStandardMaterial({vertexColors:true,roughness:.09,metalness:.42});
   const paving=patch(...court,15,plazaTiles,.07).material;
   paving.emissive.set(0xffffff);
   paving.emissiveMap=tx(canvas);
@@ -174,10 +180,41 @@ export function northPlaza(tower,api){
     box('hedge',x,y+.61,z,7.45,.33,2.4,'#9ba044');
     solid(x,z,7.8,2.8);
     for(const k of [-1,1])box('plain',x,y+.52,z+k*1.4,7.95,.16,.57,'#ab7750');
-    for(let j=-4;j<=4;j++)plants.push([x+j*.77,y+.88,z,.78,
+    for(let j=-4;j<=4;j++)plants.push([x+j*.77,z,y+.88,.78,
       j%3?[.85,1.24,.63]:[4,.22,.68]]);
   }
   for(const [i,p] of flowers.entries())flower(...p,i,api);
   sculpture(api);
+  suitesApron(api);
   suitesFacade(tower,api);
+}
+
+// Dotted paving and diamond inlays on the forecourt, with a blue-grey
+// strip returning along the east arrival side.
+function suitesApron({ground,patch,box,solid,plants}){
+  patch(515,-999.6,556,-984.9,24,(g,w,d)=>{
+    g.fillStyle='#dcc5aa';g.fillRect(0,0,w,d);
+    g.fillStyle='#8f989e';g.fillRect(30,0,11,d);
+    for(let i=0;i<w;i++)for(let j=0;j<d;j++){
+      g.strokeStyle='rgba(89,71,58,.38)';g.lineWidth=.032;
+      g.strokeRect(i,j,1,1);
+      g.fillStyle=i<30?'#935f4c':'#646e78';
+      g.fillRect(i-.12,j-.12,.24,.24);
+    }
+    g.lineWidth=.16;g.strokeStyle='#9b624c';
+    for(const u of [6,15,24]){
+      g.save();g.translate(u,5);g.rotate(Math.PI/4);
+      g.strokeRect(-1.55,-1.55,3.1,3.1);
+      g.restore();
+    }
+  },.076);
+  for(const [x,z,w,d] of [[524,-987.4,8.4,2.6],[539,-987.6,9.6,1.93],[550.6,-987.1,3.7,3.7]]){
+    const y=ground(x,z);
+    box('plain',x,y-.4,z,w,1.02,d,'#cfbb97');
+    box('plain',x,y+.62,z,w+.06,.11,d+.06,'#f4e5c7');
+    box('hedge',x,y+.73,z,w-.33,.42,d-.33,'#819443');
+    solid(x,z,w,d);
+    for(let j=0;j<w-1;j++)
+      plants.push([x-w/2+.74+j,z+.44*Math.sin(j),y+1.11,.78,j%3?[.7,1,.46]:[3,.3,.19]]);
+  }
 }

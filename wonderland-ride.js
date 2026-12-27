@@ -42,6 +42,7 @@ export function wonderlandView(d,remaining){
 
 export function wonderlandLook(hash){
   switch(hash){
+    case '#silverpool':return {x:535,z:-1007,d:18.8,yaw:Math.PI+.29,p:.26,focus:3.45,fov:42,minHorizontalFov:48};
     case '#shopfront':return {x:313,z:-621,d:20.6,yaw:-.172,p:-.205,focus:6.85};
     case '#southbridge':return {x:353,z:-607,d:35,yaw:1.477,p:-.068,focus:7.3};
     // Look over both goals from just north of the sports hall.

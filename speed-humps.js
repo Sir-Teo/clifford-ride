@@ -1,6 +1,7 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY} from './world.js';
+import {gateSurface} from './gate-approach.js';
 import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
@@ -55,6 +56,16 @@ export function speedHumps(roads,roadH,crossings){
     const [x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
+  }
+  // Southbound at the main gate. The blue cones stand just beyond
+  // the rubber strip. Its mounting surface is the broad gate apron.
+  const gate=roads[7];
+  if(gate?.n===''&&gate.w===7.6&&gate.c===5&&gate.one===1&&
+    gate.p[0].join()==='-155,-575.7'&&gate.p[1]?.join()==='-153.8,-243.4'){
+    const d=40.5,half=3,[x,z,tx,tz]=at(gate,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:12,point,r:gate,d,apron:true});
   }
   // Painted table just west of the junction on 绿怡南路. Its ridge
   // falls between two centre-line dashes in the same road mesh cell.
@@ -141,7 +152,8 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const {point,half,count,r,tx,tz,offset=0}=strip;
   // 十八街 keeps its full concrete slab mesh in both graphics modes.
   const diagonal=r.i===628&&r.n==='绿怡花园十八街';
-  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+roadY(r.c),compact&&!diagonal);
+  const height=strip.apron?gateSurface:roadY(r.c);
+  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,compact&&!diagonal);
   const vertex=(u,v,h)=>sample(u,v+offset,h);
   if(strip.table)return paintTable(strip,batch,vertex);
   // The short rubber hump at the gate has diagonal bands. Keep its

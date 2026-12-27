@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
+import {gatePaving} from '../gate-approach.js';
 import {roadIndex} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from '../speed-humps.js';
@@ -16,8 +17,8 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 44 rubber strips and three painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,47);
+test('all 45 rubber strips and three painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,48);
   assert.equal(strips.filter(s=>s.table).length,3);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]);
   assert.equal(table.r,W.roads[4]);
@@ -54,6 +55,19 @@ test('all 44 rubber strips and three painted tables clear side streets, gutters 
     close(lift(...point(0,half+.02)),0);
     close(lift(...point(-run-.095,0)),0);
   }
+});
+
+test('the main gate strip follows the incoming road only and leaves the zebra clear',()=>{
+  const r=W.roads[7],s=strips.find(s=>s.apron);
+  assert.equal(s.r,r);
+  assert.equal(s.count,12);
+  close(s.z,-535.2,.001);
+  close(lift(-154.4,s.z),.05,.0001);
+  close(lift(-130.6,s.z),0);
+  const enabled=(road,marks)=>speedHumps(W.roads.with(7,road),roadH,marks).some(s=>s.apron);
+  assert.ok(!enabled(r,[[s.x,s.z,5]]));
+  assert.ok(!enabled({...r,one:0},crossings));
+  assert.ok(!enabled({...r,p:[[0,0],...r.p.slice(1)]},crossings));
 });
 
 test('the approach table lifts northbound traffic only and stops short of the divider',()=>{
@@ -111,6 +125,8 @@ for(const compact of [false,true])test('rubber crowns and both painted slopes fo
       W.makeRoads([],compact);
       if(table)checkLaneDashes(table,paint,paintStart);
       for(const s of strips.filter(s=>s.r===r)){
+        const base=s.apron?new W.Buf():road;
+        if(s.apron)gatePaving({ground:W.ground,buf:()=>base});
         const batch=new W.Buf();
         drawHump(s,batch,compact);
         if(!s.table){
@@ -123,8 +139,8 @@ for(const compact of [false,true])test('rubber crowns and both painted slopes fo
           const offset=(s.table?i:i*80+2*12+2)*3;
           const [x,y,z]=batch.P.subarray(offset,offset+3);
           let height;
-          for(let j=start;j<road.ni;j+=3){
-            const a=road.I[j]*3,b=road.I[j+1]*3,c=road.I[j+2]*3,p=road.P;
+          for(let j=s.apron?0:start;j<base.ni;j+=3){
+            const a=base.I[j]*3,b=base.I[j+1]*3,c=base.I[j+2]*3,p=base.P;
             const u=p[b]-p[a],v=p[b+2]-p[a+2],l=p[c]-p[a],m=p[c+2]-p[a+2];
             const det=u*m-v*l,dx=x-p[a],dz=z-p[a+2];
             if(Math.abs(det)<1e-6)continue;
@@ -173,7 +189,7 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
 });
 
 test('two impacts even at sprint speed, oblique angles, in reverse and at 20 Hz',()=>{
-  for(const s of [strips[8],...strips.filter(s=>s.table)])
+  for(const s of [strips[8],...strips.filter(s=>s.table||s.apron)])
   for(const dt of [.05,.016])for(const speed of [1.2,5.6,11.5,-1.2])for(const angle of [0,.41]){
     const h=Math.atan2(s.tx,-s.tz)+angle;
     const hits=[],response=wheelResponse(lift,()=>hits.push(distance));

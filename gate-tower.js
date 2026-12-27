@@ -96,7 +96,12 @@ function emblem(g,w){
 // The four posts share the existing footprints. Wrap a projecting belt
 // around each truss seat, then add the small capitals seen from the north.
 export function gatePier({box,cyl,solid},x,y,z){
-  box('plain',x,y-.5,z,1.5,8.4,2.9,ivory);
+  // The two intermediate piers have a narrow opening beneath the
+  // horizontal belt. Retain the continuous dark plinth across the bottom.
+  if(x===-158||x===-120.6){
+    box('plain',x,y+3.77,z,1.5,4.13,2.9,ivory);
+    for(const s of [-1,1])box('plain',x+s*.49,y+1.1,z,.52,2.67,2.9,ivory);
+  }else box('plain',x,y-.5,z,1.5,8.4,2.9,ivory);
   box('plain',x,y-.4,z,1.75,1.5,3.15,'#505754');
   solid(x,z,1.75,3.15);
   for(const [h,w,a,d,c] of [[1.1,1.72,.11,3.14,stone],[3.77,1.71,.15,3.13,stone],
@@ -108,6 +113,7 @@ export function gatePier({box,cyl,solid},x,y,z){
     box('plain',x,y+4.71,z+s*1.47,.66,.13,.23,ivory);
     for(const side of [-1,1]){
       box('plain',x+side*.56,y+1.21,z+s*1.48,.32,2.56,.13,'#f3f3ef');
+      box('metal',x+side*.56,y+2.55,z+s*1.56,.143,.25,.03,'#3f4748');
     }
   }
   cyl('metal',x,y+8,z,.05,2.6,'#777777',6);

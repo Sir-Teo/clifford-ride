@@ -117,6 +117,7 @@ import {isCliffordHotel,hotelFront} from './hotel.js';
 import {wallSeed} from './architecture.js';
 import {terraceGateX} from './terrace-doors.js';
 import {gateTower,gatePier} from './gate-tower.js';
+import {gateGrille,gateFlag,gateApproach,onGateApron} from './gate-approach.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
@@ -225,29 +226,23 @@ const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1
 function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=Math.sin(ry);for(const i of[-1,1])for(const j of[-1,1]){const u=i*(w/2-.4),v=j*(d/2-.4),X=x+u*c+v*s,Z=z-u*s+v*c;box('plain',X,y-.4,Z,.6,h+.4,.6,'#f1e4cc',ry);solid(X,Z,.6,.6,ry)}box('plain',x,y+h-.5,z,w,.6,d,'#f1e4cc',ry);box('plain',x,y+.02,z,w+.6,.14,d+.6,'#cdbfa6',ry);hip(x,y+h+.08,z,w+1.4,d+1.4,rise,ry)}
 // ---------- the main gate
 function gate(){
-  const z=-529,y=ground(-139,z),b=5.1,h=2.3,steel='#16382d';
+  const z=-529,y=ground(-139,z),b=5.1,h=2.3;
   for(const [x0,x1] of [[-168,-158],[-158,-141],[-137,-120.6],[-120.6,-110]]){
-    const x=(x0+x1)/2,w=x1-x0,n=Math.round(w/1.5);
+    const x=(x0+x1)/2,w=x1-x0;
     box('plain',x,y+b,z,w,h,2.4,WH);
     box('plain',x,y+b+h,z,w+.3,.28,3,[.86,.86,.83]);
     box('plain',x,y+b-.16,z,w,.18,2.7,[.8,.8,.77]);
+    gateGrille({box,buf,lin},x,y,z,w);
     for(const s of [-1,1]){
-      const v=z+s*.9;
-      box('metal',x,y+b-.35,v,w,.14,.14,steel);
-      box('metal',x,y+b-1.15,v,w,.14,.14,steel);
-      const joint=i=>V(x0+w*i/n,y+b-(i%2?1.1:.35),v);
-      for(let i=0;i<n;i++){
-        beam('metal',joint(i),joint(i+1),.09,.09,steel);
-        // Tie upper truss joints to the soffit.
-        if(i && i%2===0)box('metal',x0+i*w/n,y+b-.3,v,.1,.17,.1,steel);
-      }
       const gold=w>12;
       sign(gold?'祈　福　新　邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,
-        gold?9:w*.86,gold?1.5:.95,{fg:gold?'#a87f33':'#8b8a84',serif:!gold,glow:.5});
+        gold?9:w*.86,gold?1.5:.95,{fg:'#ac803a',serif:!gold,glow:.5});
     }
   }
   for(const x of [-168,-158,-120.6,-110])gatePier({box,cyl,solid},x,y,z);
   gateTower({box,beam,V,cyl,pyr,sign,solid},-139,y,z);
+  for(const x of [-145.2,-131.3])gateFlag({buf,lin,cyl},x,y,z);
+  gateApproach({ground,box,beam,V,cyl,sign,buf,lin,walls,plants:PLANTS});
   {const r=rng(5);
     gateFlowers((x,z,outer)=>{
       const color=outer?[.95,1.2,.85]:r()<.85?[4.8+r()*1.6,.35,.65]:[5,3.1,.4];
@@ -826,7 +821,7 @@ function streets(compact=false){
       const a=W.at(q,station),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
-      if(fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(onGateApron(x,z)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;

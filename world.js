@@ -76,6 +76,7 @@ import {mingduProfile,mingduEnd} from './mingdu-fronts.js';
 import {breezeProfile,breezeEnd} from './breeze-fronts.js';
 import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel,yihuPlan,yihuElevation} from './lake-towers.js';
+import {onGateApron} from './gate-approach.js';
 import {fuhuaKerb} from './fuhua-paving.js';
 import {wonderlandWestCuts} from './wonderland-west.js';
 import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
@@ -96,6 +97,7 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
+import {roadProfile,roadWear,wornPaint} from './road-wear.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
 export let D, box, terr, metroSite;
@@ -436,7 +438,9 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(photo(k,128,0,1),nk),vertexColors:true,roughness:.92,...o}),wall)};
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
-  mats.road=PT('road',92,.6,1.25,1.5);mats.lane=PT('worn',150,.35,.8,1.2);{const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${88+q()*26},${38+q()*22}%,${13+t*20+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
+  mats.road=roadWear(PT('road',92,.6,1.25,1.5),false);
+  mats.lane=roadWear(PT('worn',150,.35,.8,1.2),true);
+  {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${88+q()*26},${38+q()*22}%,${13+t*20+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
   {const[c,g]=cv(256,128);g.fillStyle='#fff';for(let i=0;i<8;i++)g.fillRect(i*32+12,0,8,128);g.fillRect(0,0,256,9);g.fillRect(0,112,256,9);mats.rail=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.35,alphaToCoverage:true,side:T.DoubleSide,roughness:.45,metalness:.4})}
   {
     const [c,g]=cv(256);
@@ -489,7 +493,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
     mats[k]=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,
       roughness:.22,metalness:.18,side:T.DoubleSide});
   }
-  mats.paint=new T.MeshStandardMaterial({color:0xb8b5aa,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  mats.paint=wornPaint(new T.MeshStandardMaterial({color:0xb8b5aa,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),mats.road.map);
 }
 // ---------- terrain
 let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(GW,GH);g.drawImage(c,0,0,GW,GH);const d=g.getImageData(0,0,GW,GH).data;GM=new Uint8Array(GW*GH);for(let i=0;i<GM.length;i++)GM[i]=d[i*4+1]>d[i*4]*1.04&&d[i*4+1]>d[i*4+2]*1.35?1:0}
@@ -579,11 +583,24 @@ export function prepRoads(overlay=junctions){
 }
 
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
+function ribbonStations(r,a,b){
+  const st=new Set([a,b]);
+  for(const l of r.L)if(l>a&&l<b)st.add(l);
+  for(let d=a;d<b;d+=3)st.add(d);
+  return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
+}
 function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){
   const ds=[];if(dash){for(let d=from;d<to;d+=dash+gap)ds.push([d,Math.min(to,d+dash)])}else ds.push([from,to]);
-  for(const[a,b]of ds){const st=new Set([a,b]);for(const l of r.L)if(l>a&&l<b)st.add(l);for(let d=a;d<b;d+=3)st.add(d);const S=[...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
+  for(const[a,b]of ds){const S=ribbonStations(r,a,b);
     let prev=null,bf=null;for(const d of S){const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));let tx=e0[2]+e1[2],tz=e0[3]+e1[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
-      if(!bf)bf=buf(m,q[0],q[1]);const row=cols.map(([o,c])=>{const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;return bf.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,c[0],c[1],c[2])});
+      if(!bf)bf=buf(m,q[0],q[1]);
+      const surface=m==='road'||m==='lane',profile=surface?roadProfile(r,d):65535;
+      const row=cols.map(([o,c])=>{
+        const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;
+        const i=bf.v(x,ground(x,z)+yo,z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
+        if(surface)bf.C[i*4+3]=profile;
+        return i;
+      });
       if(prev)for(let k=0;k<row.length-1;k++)bf.tri(prev[k],row[k],row[k+1],prev[k],row[k+1],prev[k+1]);prev=row}}
 }
 function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,...c);for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;b.v(X,ground(X,Z)+yo,Z,0,1,0,X*uv,Z*uv,...c);if(i)b.tri(k,k+i,k+i+1)}}
@@ -654,8 +671,8 @@ export function drivewayKerb(x,z){
 // Sample the four slope transitions of each driveway explicitly. Keep the
 // usual spacing between them instead of tessellating a whole street at
 // apron resolution. Side is relative to the order of the road nodes.
-export function gardenKerbSamples(r,side){
-  const n=Math.round(r.len/(r.n==='绿怡花园十八街'?.17:1.5));
+export function gardenKerbSamples(r,side,compact=false){
+  const n=Math.round(r.len/(!compact&&r.n==='绿怡花园十八街'?.17:1.5));
   const samples=Array.from({length:n+1},(_,i)=>r.len*i/n);
   for(let i=1;i<r.p.length;i++){
     const [x,z]=r.p[i-1],[X,Z]=r.p[i],len=r.L[i]-r.L[i-1];
@@ -672,18 +689,46 @@ export function gardenKerbSamples(r,side){
   }
   return samples.sort((a,b)=>a-b);
 }
-function kerbs(bays){
+// Compact mode keeps the existing flat sidewalk. Four shared vertices
+// per station describe a slim kerbstone with a pale crown and shaded feet.
+// Duplicate a boundary section only when crossing a 500 m batch edge.
+function compactKerb(B,K,d,nx,nz,previous,C,F){
+  if(!K)return null;
+  function section({K,d,nx,nz}){
+    const start=B.nv;
+    B.v(...K[0],nx,0,nz,d*.35,0,...F);
+    B.v(...K[1],.30*nx,.95,.30*nz,d*.35,.06,...C);
+    B.v(...K[2],-.30*nx,.95,-.30*nz,d*.35,.12,...C);
+    B.v(...K[3],-nx,0,-nz,d*.35,.18,...F);
+    return start;
+  }
+  const current={B,K,d,nx,nz};
+  if(previous){
+    const a=previous.B===B&&previous.index!==undefined?previous.index:section(previous),b=section(current);
+    for(let i=0;i<3;i++)B.tri(a+i,b+i,b+i+1,a+i,b+i+1,a+i+1);
+    current.index=b;
+  }
+  return current;
+}
+
+function kerbs(bays,compact){
   const shut=kerbCuts(bays),terminal=isTerminal(D.buildings?.[38]);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
-  for(const r of roads){if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>1900)continue;const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+  for(const r of roads){
+    if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
+    const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    // Road 7 is the unnamed southbound half of the main entrance.
+    if(compact&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
     const n=Math.max(1,Math.round(r.len/1.5));
-    streetDrains(r,shut);
+    const stations=compact&&!garden?ribbonStations(r,0,r.len):null;
+    if(!compact)streetDrains(r,shut);
     for(const s of[-1,1]){
-      const cuts=garden?gardenKerbSamples(r,s):null;
+      const cuts=garden?gardenKerbSamples(r,s,compact):stations;
       let p0=null,w0=null;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
-        const P=(o,yy)=>{const x=q[0]-tz*o*s,z=q[1]+tx*o*s;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
+        const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
+        const P=(o,yy)=>{const x=q[0]-tz*o*s*mitre,z=q[1]+tx*o*s*mitre;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
         const driveway=(terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
           (D.aqu&&!r.s&&aquStreet(r.i,k[0]))||
@@ -691,22 +736,31 @@ function kerbs(bays){
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
-        const nx=tz*s,nz=-tx*s,K=fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        if(compact){
+          p0=compactKerb(B,K,d,nx,nz,p0,C,F);
+          continue;
+        }
         if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
           Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  if(!compact)kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
-    D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]));
-  const W=[1,1,1],G=lin('#cfccc4'),A=[lin('#b9b8b6'),lin('#d9d6d0')],P=lin('#d6c9b4');
+  kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+    D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
+  const W=[1,1,1],G=lin('#cfccc4'),P=lin('#d6c9b4');
+  // The scored carriageways in the school and Fuyi panoramas are darker
+  // than the pale concrete on the residential side streets.
+  const concrete=lin('#d9d6d0'),schoolGrey=lin('#b2b3b3'),fuyiGrey=lin('#9b9da2');
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
     B.quad(q(a,m,-w,-.02),q(a,m,w,-.02),q(b,n,w,-.02),q(b,n,-w,-.02),[0,1,0],S,[.34*k,.32*k,.27*k]);for(const s of[-1,1]){const P=[q(a,m,s*w,-.02),q(a,m,s*(w+2.6),-3.6),q(b,n,s*(w+2.6),-3.6),q(b,n,s*w,-.02)];B.quad(...(s>0?P:P.reverse()),[m[0]*s*.8,.6,m[1]*s*.8],S,[.3*k,.29*k,.25*k])}}
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const[X,Z,A]of bays){const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100),q=(u,v)=>{const a=x+s*u+c*v,b=z+c*u-s*v;return[a,ground(a,b)+.07,b]},Q=[q(2.9,-1.75),q(2.9,1.75),q(-2.9,1.75),q(-2.9,-1.75)];buf('lane',x,z).quad(...Q,[0,1,0],Q.map(p=>[p[0]*.21,p[2]*.21]),[.8,.79,.76]);for(const v of[-1.4,1.4]){const L=[q(2.5,v-.05),q(2.5,v+.05),q(-2.3,v+.05),q(-2.3,v-.05)].map(p=>[p[0],p[1]+.012,p[2]]);buf('paint',x,z).quad(...L,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],W)}}
-  for(const r of roads){const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave',c=main?(m==='road'?W:A[1]):P;
+  for(const r of roads){
+    const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave';
+    const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
     const cs=[];const n=compact?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
     else ribbon(m,r,cs,y,main?.21:.4);
