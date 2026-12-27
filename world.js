@@ -101,6 +101,7 @@ import {stationSite} from './metro.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
+import {setbackParking} from './parking-setback.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
@@ -152,6 +153,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   if([1710,1713].every(i=>fuyiPart(i,D.buildings[i])))D={...D,fuyi:true};
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
+  D=setbackParking(D,terr,box,gradedBays);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -658,7 +660,7 @@ function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0
 export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
-  for(const[X,Z]of bays){const x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
+  for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   return shut;
 }

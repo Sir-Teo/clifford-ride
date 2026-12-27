@@ -1,6 +1,6 @@
 # Parked cars on slopes
 
-Each parked car keeps its map coordinates, heading, make and paint. Its render matrix now follows the ground under four tyres. The game computes this once during loading, before splitting the instance list into near, middle and distant models. All three levels use the same rigid transform. The pose calculation leaves collision records and the rider's surface query untouched.
+Each parked car follows the placement selected for its bay. Its render matrix follows the ground under four tyres. The pose calculation preserves the selected position, heading, make and paint. The game computes this once during loading, before splitting the instance list into near, middle and distant models. All three levels use the same rigid transform. The pose calculation leaves collision records and the rider's surface query untouched.
 
 The eight packed models have wheel vertices tagged with material 3. Their bounds give the front and rear axle positions and average track width. The built-in fallback uses its own 2.70 m wheelbase and 1.64 m track.
 
@@ -28,7 +28,7 @@ With the [local server and Chromium setup](city-methods.md#running-the-checks), 
 
 In the game, roads and parked cars were following a 12 m elevation grid straight across steep banks. A car could touch all four wheels to its bay while leaning sharply into the street. A [residential approach photographed in 倚湖湾](https://imgwcs2.soufunimg.com/viewimage/house/2019_04/21/9f32594d-8eef-4bee-bcb8-dc180e43ef99/1400x1050.jpg?t=1) shows the relationship between a car, paved apron and low kerb. It gives a visual reference for the district. The following heights, dimensions and grades are game estimates. The photo does not locate or measure these individual bays.
 
-`parking-grade.js` fits three short profiles along the existing mapped centrelines. It preserves the climb, adds a slight crown and blends back into the bank over the outer 9 m and the last 22 m at each end. It changes a local copy of the height grid shared by the bike, ground, road, trees and buildings. The source map and horizontal positions are unchanged. Road geometry and grid checks skip grading if the inputs no longer match. The biggest cut into the bank beside western 绿怡南路 is about 7.6 m at one grid point. These large changes on coarse hillsides can still leave steep slopes behind the bays.
+`parking-grade.js` fits three short profiles along the existing mapped centrelines. It preserves the climb, adds a slight crown and blends back into the bank over the outer 9 m and the last 22 m at each end. It changes a local copy of the height grid shared by the bike, ground, road, trees and buildings. The source map and street centrelines are unchanged. A separate placement pass moves a subset of the generated bays into the verge as described below. Road geometry and grid checks skip grading if the inputs no longer match. The biggest cut into the bank beside western 绿怡南路 is about 7.6 m at one grid point. These large changes on coarse hillsides can still leave steep slopes behind the bays.
 
 Run `node --test tests/parking-grade.test.mjs` for the following measurements. Each metre along the indicated part of the road, the test measures the difference in height from edge to edge divided by the mapped width. The values are maxima within these sections, excluding the approaches and other streets.
 
@@ -38,6 +38,25 @@ Run `node --test tests/parking-grade.test.mjs` for the following measurements. E
 | 倚湖街, 624 | 37–132 | 28.1% | 2.4% | 5.0% |
 | 倚湖路, 19 | 164–270 | 17.5% | 2.6% | 11.4% |
 
-Compact mode uses the full road subdivision on these three streets to keep terrain triangles below the surface at slope changes. Both modes use the same marked apron, supported at its perimeter and 15 mm below nominal street level at its centre. The 59 mapped candidate bays pass through the usual obstruction filters during play. A test car placed at every candidate bay measured 1.19 mm mean absolute tread separation and 13.6 mm maximum across 236 contacts in each mode. The separate fleet test on this build measured 2.1 mm mean separation on detailed cars and 3.5 mm on silhouettes across its 7,546-car sample. The fleet covers other roads and abrupt kerb steps too.
+Compact mode uses the full road subdivision on these three streets to keep terrain triangles below the surface at slope changes. Both modes use the same marked apron, supported at its perimeter and 15 mm below nominal street level at its centre. The 59 mapped candidate bays pass through the usual obstruction filters during play. Before the setback changes below, a test car placed at every candidate bay measured 1.19 mm mean absolute tread separation and 13.6 mm maximum across 236 contacts in each mode. The separate fleet test at that stage measured 2.1 mm mean separation on detailed cars and 3.5 mm on silhouettes across its 7,546-car sample. The fleet covers other roads and abrupt kerb steps too.
 
 Inspect `#yihu` and the street views at local coordinates (563, 561) on 倚湖街 and (−921, 120) on 绿怡南路 to see the aprons and planted banks from the saddle.
+
+## Angled parking beside 毓贤学校 and 倚湖湾
+
+The car seen broadside at the start of `#yuxian` belongs to the generated row on 福华二十街. The moving-traffic graph uses classes 2–6 and does not include this class 7 street. The original bay put the car centre just 20 cm outside the kerb. The rear corner reached almost to the street centre and the road climbed sideways at 15%.
+
+[One D区 lane photograph](https://fang-community.leyoujia.com/pic/hsl/2018-11/14/79ba3e4c-ada8-419a-9fe4-8f06d3194218.jpg) shows cars parked at an angle to the apartments along one side. [The opposite approach](https://fang-community.leyoujia.com/pic/hsl/2018-11/14/98c8c407-970e-4ae5-8ca4-84f6440a0830.jpg) shows a white SUV partly projecting into the street. These [district references](dqu-evidence.md) support the arrangement. They do not identify individual spaces or provide a survey of Twentieth Street.
+
+`parking-setback.js` uses the north pavement height on 福华二十街 so the apartment steps keep their existing landings. On 福华十七街 it uses the centreline height. Both surfaces ease back into the bank at the ends of the corrected section. The two adjustments affect 63 terrain samples, with a maximum change of about 1.93 m. At the Yuxian starting view the crossfall now measures about 1.1%. The bike, paving, car wheels, planting and mapped roof elevations share the corrected terrain.
+
+Where the open verge has space, the loader slides each generated car and its marking 1.7–2.5 m along the original bay axis. It retains the dropped kerb at the original mouth. Buildings get a 3 m frontage allowance for steps, gates and projecting walls. Existing trunks, lamps, bushes, other cars and the change of terrain height also limit placement. The car and collision record at (958.3, 134.7) now sit at (959.3, 136.5). The separate, tree-obstructed slot immediately west stays empty.
+
+| Street | Recessed bays |
+| --- | ---: |
+| 福华二十街 | 12 |
+| 福华十七街 | 3 |
+| 倚湖路 | 7 |
+| 倚湖街 | 8 |
+
+The setback affects the four rows above. Tighter frontages can still have cars projecting into the street. Individually modelled parking courts use their own layouts. Run `node --test tests/parking-setback.test.mjs` to check the street, path and building clearances and the original kerb cuts. All 120 fallback-car tread centres on these 30 spaces were within 1 mm of the supporting triangles in each graphics mode. This measurement excludes decorative geometry and does not predict the result for every scanned vehicle.

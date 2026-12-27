@@ -41,7 +41,8 @@ export function parkingGrade(data,{nx,nz,step,H},box){
     // The loader filters the original bay records for obstructions before
     // handing the surviving records to makeRoads. Preserve those identities.
     for(const bay of data.bays||[]){
-      const x=bay[0]/10,z=bay[1]/10,i=(x-box[0])/step,j=(z-box[2])/step;
+      const [X,Z]=data.parkingMouth?.get(bay)??bay;
+      const x=X/10,z=Z/10,i=(x-box[0])/step,j=(z-box[2])/step;
       if(i<left||i>right||j<top||j>bottom)continue;
       const {d,across}=nearest(x,z);
       if(d>start+22&&d<end-22&&Math.abs(across-road[1]/2)<.7)bays.add(bay);
