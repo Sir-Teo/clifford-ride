@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 46 rubber strips and five painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,51);
+test('all 46 rubber strips and nine painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,55);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,5);
+  assert.equal(strips.filter(s=>s.table).length,9);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -43,7 +43,15 @@ test('all 46 rubber strips and five painted tables clear side streets, gutters a
   assert.equal(corner.count,8);
   assert.ok(Math.abs(corner.x-619)<2);
   for(const {x,z,r,point,half,table,offset,tx,tz} of strips){
-    if(offset){
+    if(table&&(r.i===7||r.i===8)){
+      // Same lane. The width-based exclusion radius overlaps the
+      // nearest zebra even when the painted rectangles are separate.
+      for(const [X,Z,R] of crossings)if(Math.hypot(x-X,z-Z)<=half+R+2){
+        close(Math.abs((Z-z)*tx-(X-x)*tz),0);
+        close(R,r.w/2);
+        assert.ok(Math.abs((X-x)*tx+(Z-z)*tz)>1.6+.94+1);
+      }
+    }else if(offset){
       // Compare the single approach lane with the crossing rectangle.
       assert.ok(crossings.every(([X,Z,R])=>Math.abs((X-x)*tx+(Z-z)*tz)>3||
         Math.abs((Z-z)*tx-(X-x)*tz)>R+half+2));
@@ -129,7 +137,7 @@ for(const compact of [false,true])test('rubber crowns and both painted slopes fo
     for(const r of new Set(strips.map(s=>s.r))){
       W.roads.length=0;
       W.roads.push(r);
-      const road=W.buf(/大道/.test(r.n)?'road':'lane',...r.p[0]),start=road.ni;
+      const road=W.buf(r.c<5||/大道/.test(r.n)?'road':'lane',...r.p[0]),start=road.ni;
       const table=strips.find(s=>s.r===r&&r.i===649&&s.table);
       const paint=table&&W.buf('paint',table.x,table.z),paintStart=paint?.ni;
       W.makeRoads([],compact);
@@ -258,5 +266,18 @@ test('Lake View and station tables land between centre dashes in their surveyed 
     assert.ok(t);
     for(const [a,b] of laneMarks(t.r))assert.ok(a>t.d+.94||b<t.d-.94);
     assert.ok(!speedHumps(W.roads,roadH,[[t.x,t.z,4]]).some(s=>s.r.i===id));
+  }
+});
+
+test('all four approaches to the palm island have tables clear of stripes and lane dashes',async()=>{
+  const {laneMarks}=await import('../road-markings.js');
+  for(const [id,z] of [[7,-562.2],[8,-560.07],[318,-660.4],[327,-659.41]]){
+    const t=strips.find(s=>s.r.i===id&&s.table);
+    close(t.z,z,.025);
+    for(const [a,b] of laneMarks(t.r,zebraCrossings(W.roads).get(t.r)))assert.ok(a>t.d+.94||b<t.d-.94);
+    const enabled=(r,marks)=>speedHumps(W.roads.with(id,r),roadH,marks).some(s=>s.table&&s.r.i===id);
+    assert.ok(!enabled({...t.r,one:0},crossings));
+    assert.ok(!enabled(t.r,[[...t.point(3.4,0),t.r.w/2]]));
+    assert.ok(!enabled(t.r,[[...t.point(0,2),4]]));
   }
 });
