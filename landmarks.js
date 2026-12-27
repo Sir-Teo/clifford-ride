@@ -1,3 +1,4 @@
+import {trimBox} from './detail.js';
 import {makeJinfu} from './jinfu.js';
 import {westCampus} from './yuzheng-site.js';
 import {makeYuzhengSchool} from './yuzheng-school.js';
@@ -116,10 +117,37 @@ const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W,PI=Math.PI,C=c=>typeof
 let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3();
 const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
 // ---------- building blocks, all merged into the world's chunks
-function put(mat,g,m,c){c=C(c);if(g.index)g=g.toNonIndexed();const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,e=V().setFromMatrixPosition(m),b=buf(mat,e.x,e.z),v=V();nm.getNormalMatrix(m);const k=b.nv;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);const x=v.x,y=v.y,z=v.z;v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();b.v(x,y,z,v.x,v.y,v.z,u?u.getX(i):0,u?u.getY(i):0,c[0],c[1],c[2]);b.tri(k+i)}}
+// Transform each distinct vertex once, keeping the source UV and normal seams.
+function put(mat,g,m,c){
+  const color=C(c),{position,normal,uv}=g.attributes,v=V().setFromMatrixPosition(m);
+  const b=buf(mat,v.x,v.z),base=b.nv;
+  nm.getNormalMatrix(m);
+  b.room(position.count);
+  for(let i=0;i<position.count;i++){
+    v.fromBufferAttribute(position,i).applyMatrix4(m);
+    const {x,y,z}=v;
+    v.fromBufferAttribute(normal,i).applyMatrix3(nm).normalize();
+    b.v(x,y,z,v.x,v.y,v.z,uv?uv.getX(i):0,uv?uv.getY(i):0,color[0],color[1],color[2]);
+  }
+  const indices=g.index?.array;
+  if(indices){
+    for(let i=0;i<indices.length;i+=3)b.tri(base+indices[i],base+indices[i+1],base+indices[i+2]);
+  }else{
+    for(let i=0;i<position.count;i+=3)b.tri(base+i,base+i+1,base+i+2);
+  }
+}
 const at=(x,y,z,ry=0,rx=0,rz=0,s=[1,1,1])=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),V(...s));
 const UB=new T.BoxGeometry(1,1,1),UP=UB.attributes.position.array,UN=UB.attributes.normal.array,UU=UB.attributes.uv.array,UI=[...UB.index.array],RM=new T.Matrix4(),EU=new T.Euler();
-const box=(mat,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>{c=C(c);const b=buf(mat,x,z);if(!rx&&!rz){// upright boxes need no matrix, and nearly all are upright
+const box=(mat,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>{
+  c=C(c);
+  const trim=W.details&&w>0&&h>0&&d>0&&trimBox(w,h,d);
+  // Untextured rails and frames all use the same unit cube and RGB tint.
+  if(trim&&(mat==='metal'||mat==='white')){
+    W.details.box(mat,x,y,z,w,h,d,c,ry,rx,rz);
+    return;
+  }
+  const b=trim&&mat==='plain'?W.details.batch(mat,x,z,W.Buf):buf(mat,x,z);
+  if(!rx&&!rz){// upright boxes need no matrix, and nearly all are upright
   const q=ry?Math.cos(ry):1,t=ry?Math.sin(ry):0,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,Z=UP[i*3+2]*d,a=UN[i*3],n=UN[i*3+2];b.v(x+q*X+t*Z,Y+UP[i*3+1]*h,z-t*X+q*Z,q*a+t*n,UN[i*3+1],q*n-t*a,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(let i=0;i<36;i+=3)b.tri(k+UI[i],k+UI[i+1],k+UI[i+2]);return}
   const e=RM.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).elements,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,H=UP[i*3+1]*h,Z=UP[i*3+2]*d,a=UN[i*3],m=UN[i*3+1],n=UN[i*3+2];b.v(x+e[0]*X+e[4]*H+e[8]*Z,Y+e[1]*X+e[5]*H+e[9]*Z,z+e[2]*X+e[6]*H+e[10]*Z,e[0]*a+e[4]*m+e[8]*n,e[1]*a+e[5]*m+e[9]*n,e[2]*a+e[6]*m+e[10]*n,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(const i of UI)b.tri(k+i)};
 const cyl=(mat,x,y,z,r,h,c,n=14,r1=r)=>put(mat,new T.CylinderGeometry(r1,r,h,n),at(x,y+h/2,z),c);
@@ -128,7 +156,7 @@ const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,new T.SphereGeometry(r,18,12),at(x,y,z,
 const beam=(mat,a,b,w,h,c)=>{const d=b.clone().sub(a),l=d.length(),ry=Math.atan2(d.x,d.z),rx=-Math.asin(d.y/l),m=a.clone().add(b).multiplyScalar(.5);put(mat,new T.BoxGeometry(w,h,l),at(m.x,m.y,m.z,ry,rx),c)};
 const solid=(x,z,w,d,ry=0)=>{const c=Math.cos(ry),s=Math.sin(ry),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2*c+j*d/2*s,z-i*w/2*s+j*d/2*c]);q.forEach((a,i)=>walls.push([...a,...q[(i+1)%4]]))};
 const post=(mat,x,y,z,w,h,c)=>{box(mat,x,y-.4,z,w,h+.4,w,c);solid(x,z,w,w)};
-const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 // words on a wall. o: fg, bg (none = letters only), glow at night, serif, draw
@@ -740,7 +768,7 @@ function lake(){const wl=W.waters.find(w=>inside(w.o,300,600)),lv=wl?.y??ground(
   const E=wl?.o||[];for(let i=0;i<E.length;i++){const a=E[i],b=E[(i+1)%E.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1)continue;beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');if(a[0]>536&&a[1]>700&&a[1]<790){const n=Math.ceil(d/2.2);for(let k=0;k<n;k++){const t=k/n;box('white',a[0]+(b[0]-a[0])*t,lv+.4,a[1]+(b[1]-a[1])*t,.14,1,.14,WH)}beam('white',V(a[0],lv+1.35,a[1]),V(b[0],lv+1.35,b[1]),.1,.1,WH);beam('white',V(a[0],lv+.9,a[1]),V(b[0],lv+.9,b[1]),.06,.06,WH)}}}
 // small shapes used thousands of times: made once, then copied into the shared buffers
 const GLOBE=new T.SphereGeometry(1,10,7),POT=new T.CylinderGeometry(1.3,1,1.85,8);
-const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=buf(mat,x,z),p=o.attributes.position.array,n=o.attributes.normal.array,u=o.attributes.uv.array,k=b.nv,I=o.index.array;for(let i=0;i<p.length/3;i++)b.v(x+p[i*3]*s,y+p[i*3+1]*s,z+p[i*3+2]*s,n[i*3],n[i*3+1],n[i*3+2],u[i*2]*s*2,u[i*2+1]*s*2,c[0],c[1],c[2]);for(let i=0;i<I.length;i+=3)b.tri(k+I[i],k+I[i+1],k+I[i+2])};
+const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=W.details&&mat==='plain'?W.details.batch(mat,x,z,W.Buf):buf(mat,x,z),p=o.attributes.position.array,n=o.attributes.normal.array,u=o.attributes.uv.array,k=b.nv,I=o.index.array;for(let i=0;i<p.length/3;i++)b.v(x+p[i*3]*s,y+p[i*3+1]*s,z+p[i*3+2]*s,n[i*3],n[i*3+1],n[i*3+2],u[i*2]*s*2,u[i*2+1]*s*2,c[0],c[1],c[2]);for(let i=0;i<I.length;i+=3)b.tri(k+I[i],k+I[i+1],k+I[i+2])};
 // front gardens of the terraces, as the streets really look: a white tiled wall between square piers, frosted glass or
 // black railings on top, a gate with a small tiled roof, and a clipped hedge along the kerb
 const HN=new Map();// house numbers run along each row

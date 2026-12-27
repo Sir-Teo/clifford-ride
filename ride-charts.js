@@ -1,3 +1,4 @@
+import {villas,replacedGardenBuilding} from './garden-lane.js';
 import {shopRings,courtRings} from './mingwang-site.js';
 import {platformRings,gallery,galleryWidth} from './oldyard-site.js';
 import {yardApron} from './oldyard-apron.js';
@@ -6,10 +7,13 @@ import {siteBuildings} from './hupan-site.js';
 function surface(canvas){
   const {width:w,height:h}=canvas.getBoundingClientRect();
   const scale=Math.min(2,window.devicePixelRatio||1);
-  canvas.width=Math.round(w*scale);
-  canvas.height=Math.round(h*scale);
+  // Moving the route marker must not reallocate the chart every 200 ms.
+  const width=Math.round(w*scale),height=Math.round(h*scale);
+  if(canvas.width!==width)canvas.width=width;
+  if(canvas.height!==height)canvas.height=height;
   const ctx=canvas.getContext('2d');
-  ctx.scale(scale,scale);
+  ctx.setTransform(scale,0,0,scale,0,0);
+  ctx.clearRect(0,0,w,h);
   ctx.lineJoin=ctx.lineCap='round';
   return {ctx,w,h};
 }
@@ -20,10 +24,16 @@ function surface(canvas){
 export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
-    const plans=siteBuildings(world.D).filter(b=>b!==world.metroSite?.underground);
-    return plans.map(b=>world.pts(b[4])).concat(shops);
+    const plans=siteBuildings(world.D).filter(b=>
+      b!==world.metroSite?.underground&&!replacedGardenBuilding(b));
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops);
   }
-  const outlines=world.tops.map(t=>t.p);
+  // compact.json rounds many villas to centimetres. Draw the original group
+  // once, including the two detailed rows already present in the 3D world.
+  const compact=world.tops.some(t=>t.gardenVilla===true);
+  const outlines=compact
+    ?world.tops.filter(t=>!t.gardenVilla).map(t=>t.p).concat(villas.map(v=>v.p))
+    :world.tops.map(t=>t.p);
   for(const entrance of world.metroSite?.portals??[])outlines.push(world.pts(entrance.ring));
   return outlines.concat(shops);
 }

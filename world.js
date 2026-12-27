@@ -1,3 +1,4 @@
+import {closeDetails,trimPanel} from './detail.js';
 import {jinfuModel,jinfuGround} from './jinfu-plan.js';
 import {yuzhengModel} from './yuzheng-site.js';
 import {kangyiLoggias} from './kangyi-loggias.js';
@@ -208,7 +209,24 @@ export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this
   geo(){this.orient();const g=new T.BufferGeometry(),n=this.nv,A=(k,a,s,z)=>g.setAttribute(k,new T.BufferAttribute(a.subarray(0,n*s),s,z));A('position',this.P,3);A('normal',this.N,4,true);A('uv',this.U,2);A('color',this.C,4,true);
     g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):this.I.subarray(0,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
 const CH=500,cells=new Map();
-export function buf(m,x,z){const k=m+'|'+Math.floor(x/CH)+'|'+Math.floor(z/CH);let b=cells.get(k);if(!b){b=new Buf();b.m=m;cells.set(k,b)}return b}
+export let details=null;
+const trimMaterials=new Set(['plain','white','metal']);
+class BuildingBatch extends Buf{
+  quad(a,b,c,d,n,uv,col,seed,shade){
+    const batch=trimPanel(a,b,c,d)?details.batch(this.m,a[0],a[2],Buf):this;
+    Buf.prototype.quad.call(batch,a,b,c,d,n,uv,col,seed,shade);
+  }
+}
+export function buf(m,x,z){
+  const k=m+'|'+Math.floor(x/CH)+'|'+Math.floor(z/CH);
+  let b=cells.get(k);
+  if(!b){
+    b=details&&trimMaterials.has(m)?new BuildingBatch():new Buf();
+    b.m=m;
+    cells.set(k,b);
+  }
+  return b;
+}
 export const lin=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 export const mats={};export const night=[];
 // ---------- facades: 4 bays x 4 floors per texture
@@ -390,6 +408,7 @@ function shopfront(list){
 // The single-building view needs the same materials without the full
 // estate's high-resolution tower, shop and villa facade sheets.
 export function makeMaterials({singleBuilding=false,compact=false}={}){
+  details=singleBuilding?null:closeDetails();
   dquPlantMaterial({mats,tex,cv,rng});
   if(!compact){
     if(D?.mingwang)towerWindows({cv,tex,mats,night,rng});
@@ -1082,7 +1101,24 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='gardenCoil'||b.m==='no2Acrylic'||b.m==='no2Canopy'||b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='yzSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='laneIron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
+export function flush(scene){
+  const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
+    'clubSpray','yzSpray','clubGlass','flatpaint','road','lane','hupanRoad','pave',
+    'paint','iron','laneIron','crack']);
+  for(const b of cells.values()){
+    if(!b.ni)continue;
+    const material=mats[b.m];
+    dbl(material);
+    const m=new T.Mesh(b.geo(),material);
+    m.castShadow=!unshadowed.has(b.m);
+    m.receiveShadow=true;
+    staticRange(m);
+    m.matrixAutoUpdate=false;
+    scene.add(m);
+  }
+  cells.clear();
+  details?.flush(scene,mats,dbl);
+}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){

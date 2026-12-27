@@ -23,8 +23,11 @@ async function profile(browser,mobile) {
   await page.waitForFunction(()=>window.ride && !document.getElementById('load'),null,{timeout:180000});
   // The optional crowd is dressed after boot. Wait for the actual animated
   // meshes, including the two desktop models with prefixed filenames.
-  await page.waitForFunction(n=>window.ride.S.children.filter(
-    mesh=>mesh.geometry?.attributes?.iF).length>=n,mobile?6:13,{timeout:30000});
+  const quality=await page.evaluate(()=>window.ride.quality);
+  if(quality!=='compact'){
+    await page.waitForFunction(n=>window.ride.S.children.filter(
+      mesh=>mesh.geometry?.attributes?.iF).length>=n,mobile?6:13,{timeout:30000});
+  }
   const positions=await page.evaluate(()=>{
     const {R,tick,render,bike}=window.ride;
     const positions=[],draw=R.renderBufferDirect.bind(R);
@@ -55,7 +58,7 @@ async function profile(browser,mobile) {
   await page.close();
   assert.deepEqual(errors,[]);
   for(const p of positions)assert(p.triangles>0 && p.calls>0 && (p.name==='Map'||p.shadow>0));
-  return {mobile,viewport,positions};
+  return {mobile,viewport,quality,positions};
 }
 
 (async()=>{

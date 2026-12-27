@@ -1,6 +1,6 @@
 # Ride 祈福新村
 
-A 3D bike ride through Clifford Estates, Panyu. No build step.
+A 3D bike ride through Clifford Estates, Panyu. Local development needs no build step.
 
 [Watch the slower ride at 0.75×](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75) · [Watch all fifteen chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 福临十一街](https://teozeng.dev/clifford-ride/tour.html?street=fulin) · [Watch 湖景居](https://teozeng.dev/clifford-ride/tour.html?street=hujing) · [Watch 山泉居](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) · [Watch 月明轩](https://teozeng.dev/clifford-ride/tour.html?street=yueming) · [Watch 海晴居](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) · [Watch 康怡雅园](https://teozeng.dev/clifford-ride/tour.html?street=kornville) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch the new approach to No. 2](https://teozeng.dev/clifford-ride/tour.html?street=18) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
@@ -93,13 +93,17 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
-For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. Use a WebGL 2 browser.
+For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. The 3D ride requires WebGL 2.
 
 ### Graphics and mobile devices
 
-Phones, tablets and browsers with limited or unknown memory start in compact mode. The ride keeps the street network, building outlines and both detailed rows on 十八街. Most other buildings use simpler façades. Some landmarks, vegetation and street furniture are reduced or absent.
+Open the [standard ride](https://teozeng.dev/clifford-ride/) for automatic graphics settings. [Compact 3D](https://teozeng.dev/clifford-ride/?quality=compact) is the default on phones, tablets and devices using data saver. It also starts on computers when the browser reports up to 8 GB of memory or withholds that information. This mode keeps the street network, building outlines and both detailed rows on 十八街. It uses simpler vehicles, people and façades, reduces vegetation, omits some landmarks and street furniture, and skips bloom, ambient occlusion and screen-space reflections. Both 3D modes adjust resolution while riding.
 
-Choose **Help** to switch graphics modes. This reloads the current link. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with the lighter settings.
+Choose **Help** to switch modes. This restarts the ride. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with lighter settings.
+
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) runs without WebGL, 3D models or textures. Choose two places and press **Play route** or drag the elevation chart. It follows a planned route without manual steering. Use **Return to 3D** to try compact mode. Map ride is available on the loading screen and opens automatically on a default visit if the browser reports 2 GB of memory or less, or when it restores a tab interrupted during compact startup.
+
+Run `node tests/map-ride.cjs` with the local server to check no-WebGL playback and interrupted startup. Use `WEBKIT=1 node tests/map-ride.cjs` for WebKit. `node tests/render-submissions.cjs` compares the aerial view and nine street positions with physical draws suppressed. It reports triangle counts and draw calls.
 
 After changing building outlines or roof heights, run `node tools/compact-map.mjs` and commit the updated `data/compact.json`. Use `node tools/compact-map.mjs --check` to compare it with the full model. With Playwright and a local server running, `node tests/device.cjs` checks a phone-sized ride, rotation, night rain and graphics recovery in Chromium. Use `WEBKIT=1 node tests/device.cjs` for the ride in WebKit.
 

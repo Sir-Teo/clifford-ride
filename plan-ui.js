@@ -35,7 +35,7 @@ export function plannerUI($,world,pins,lang,currentTime,plan,ride){
     paintProfile($('elevationPlot'),profile,i);
   }
   function repaint(){
-    if(!dialog.open || !trip)return;
+    if(!dialog.hasAttribute('open') || !trip)return;
     footprints??=mapFootprints(world);
     project=paintMap($('tripMap'),world,trip,footprints);
     inspect();
@@ -81,12 +81,15 @@ export function plannerUI($,world,pins,lang,currentTime,plan,ride){
     setLight(currentTime());
     $('swapTrip').setAttribute('aria-label',l.swap);
     $('closePlan').setAttribute('aria-label',l.close);
-    dialog.showModal();
+    if(ride)dialog.showModal();
+    else dialog.setAttribute('open','');
     dialog.scrollTop=0;
     update();
   };
-  $('closePlan').onclick=()=>dialog.close();
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+  if(ride){
+    $('closePlan').onclick=()=>dialog.close();
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+  }
   $('swapTrip').onclick=()=>{
     [from.value,to.value]=[to.value,from.value];
     update();
@@ -97,6 +100,7 @@ export function plannerUI($,world,pins,lang,currentTime,plan,ride){
     dialog.close();
     ride(trip,light);
   };
-  new ResizeObserver(repaint).observe($('tripMap'));
+  if(typeof ResizeObserver==='function')new ResizeObserver(repaint).observe($('tripMap'));
+  else addEventListener('resize',repaint);
   return ()=>{$('plannerLabel').textContent=t().title};
 }

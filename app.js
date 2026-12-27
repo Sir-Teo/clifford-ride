@@ -1,5 +1,5 @@
 import {ensureRoundRect} from './canvas-compat.js';
-import {graphicsProfile,drawingRatio,qualityURL} from './graphics.js';
+import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {compactBlocks} from './compact-blocks.js';
 import {jinfuBlocked} from './jinfu-plan.js';
 import {westCampus,onWestCampus} from './yuzheng-site.js';
@@ -240,7 +240,8 @@ const step=async p=>{
   checkGraphics();
 };
 // ---------- renderer
-let pixelScale=1;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;W.setAniso(Math.min(compact?2:8,R.capabilities.getMaxAnisotropy()));
+const resolution=resolutionController();
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;W.setAniso(Math.min(compact?2:8,R.capabilities.getMaxAnisotropy()));
 const S=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.12,9000),PO=makePost(R,cam,reduced,graphics);S.fog=new T.FogExp2(0xc8d6dc,.0005);
 const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:touch?2048:4096);sun.shadow.bias=-.0004;S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
 // sky
@@ -395,6 +396,8 @@ function setRain(on){
   if(on)audio();
 }
 // ---------- world
+// Start optional downloads while the procedural world is being built.
+const vehicles=loadCars(compact);
 await step(62);W.makeMaterials({compact});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrain);
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
@@ -570,7 +573,7 @@ performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s
   if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(compact),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
-const LM=litterModels(),GN=reduced?5000:16000,LN=reduced?3000:14000,GR=reduced?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}
+const LM=litterModels(),GN=compact?1600:touch?5000:16000,LN=compact?900:touch?3000:14000,GR=compact?10:touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}
 const bldH=spatialHash(16);
 function indexFootprint(p){
   const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
@@ -613,7 +616,7 @@ const canopyTiles=[];
  });
  const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
-layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await loadCars());performance.mark('L-cars');
+layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await vehicles);performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
 // only its draw indices, preserving model assignments and street poses.
 const gardenCars=new Set(gardenSpaces),localSUVs=[];
@@ -1321,12 +1324,14 @@ function ui(){
   for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||gardenNames[option.value])[lang==='zh'?1:0];
   if(atGarden||stopHash)viewpoints.value=stopHash||gardenHash;
   tour.ui(air&&!fly&&!garden);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
+$('mapMode').onclick=()=>location.assign(qualityURL('map'));
 $('quality').onclick=()=>{
   const target=qualityURL(compact?'full':'compact');
   if(target===location.href)location.reload();
   else location.assign(target);
 };
 function words(){
+  $('mapMode').textContent=lang==='zh'?'地图骑行':'Map ride';
   $('quality').hidden=!hdr||maxSize<4096;
   $('quality').textContent=compact
     ?(lang==='zh'?'切换至高清版（需更多内存）':'Reload in full detail (high memory)')
@@ -1368,7 +1373,7 @@ function gardenFraming(){
 }
 function size(){
   if(graphicsLost||innerWidth<1||innerHeight<1)return;
-  const ratio=drawingRatio(innerWidth,innerHeight,devicePixelRatio,compact,maxSize)*pixelScale;
+  const ratio=drawingRatio(innerWidth,innerHeight,devicePixelRatio,compact,maxSize)*resolution.scale;
   R.setDrawingBufferSize(innerWidth,innerHeight,ratio);
   cam.aspect=innerWidth/innerHeight;
   gardenFraming();cam.updateProjectionMatrix();PO.size();
@@ -1384,15 +1389,19 @@ function light(x,z,y,r,far){
   sun.target.position.set(x,y,z);
   sun.position.set(x,y,z).addScaledVector(sdir,far/2);
 }
-const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();let slow=0,acc=0;
+const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();
 function frame(){
   if(graphicsLost)return;
   requestAnimationFrame(frame);
-  const raw=clock.getDelta(),dt=Math.min(.05,raw);
-  if(paused||document.hidden)return;
-  tick(dt);PO.render(S,sdir);
-  // lighten the picture on slow machines
-  if(document.visibilityState==='visible'&&raw<.5){acc=acc*.97+raw*.03;if(++slow>150&&acc>.03&&pixelScale>.65){pixelScale=Math.max(.65,pixelScale*.82);size();slow=0}}}
+  const raw=clock.getDelta();
+  if(paused||document.hidden||$('planner').open||$('places').open){
+    resolution.reset();
+    return;
+  }
+  if(resolution.sample(raw))size();
+  tick(Math.min(.05,raw));
+  PO.render(S,sdir);
+}
 // ---------- things to find
 let finds=null,cardT;function card(l,n,m){const c=$('find'),[a,b]=l[lang];$('fT').textContent=a;$('fD').textContent=b;$('fN').textContent=n+' / '+m;c.classList.add('on');$('tip').style.opacity=0;clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),l.t===3?4600:6000);book0();if(AC&&snd&&l.t!==3)for(const[f,d]of[[784,0],[1175,.11]]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)}}
 function note(f,at,len,v,type){if(!AC||!snd||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.linearRampToValueAtTime(f*1.12,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
@@ -1482,6 +1491,7 @@ function tick(dt){
     PO.out.con.value+=.057*air;
     PO.out.ex.value*=1-.26*PO.out.aerial.value;
   }
+  W.details.update(cam,compact?100:230);
   // The outer relief is completely inside the atmospheric fade on the map.
   relief.visible=c.y<380;
   districts.visible=c.y>22&&c.y<380;
@@ -1524,6 +1534,7 @@ function tick(dt){
 // ---------- go
 size();words();setTime(mall&&location.hash==='#eastbridge'?2:0);snap();
 performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,card,note});book0();performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
+  if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.
   checkGraphics();
   if(!compact){

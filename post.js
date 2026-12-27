@@ -6,7 +6,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const q=new T.Mesh(new T.PlaneGeometry(2,2)),S=new T.Scene(),C=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;S.add(q);
   const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,...o}),mat=(f,un)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:'varying vec2 u;\n'+f,uniforms:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,toneMapped:false});
   const main=rt({depthBuffer:true,samples});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
-  const ao=rt({type:T.UnsignedByteType}),ao2=rt({type:T.UnsignedByteType}),N=compact?3:5,dn=[...Array(N)].map(()=>rt()),up=[...Array(N)].map(()=>rt());
+  const ao=rt({type:T.UnsignedByteType}),ao2=rt({type:T.UnsignedByteType}),N=compact?0:5,dn=[...Array(N)].map(()=>rt()),up=[...Array(N)].map(()=>rt());
   const DEP=`uniform sampler2D dep;uniform vec2 nf,tn;float lz(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 p){vec2 sz=vec2(textureSize(dep,0));p=(floor(p*sz+.25)+.5)/sz;float z=lz(p);return vec3((p*2.-1.)*tn*z,-z);}`;
   const U={dep:main.depthTexture,nf:new T.Vector2(),tn:new T.Vector2()};
   // Allocate the extra half-resolution target on the first wet ride.
@@ -42,24 +42,34 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     }
     void main(){vec4 scene=texture2D(t,u);float z=lz(u);
     float distanceHaze=aerial*smoothstep(174.,520.,z)*(1.-smoothstep(1050.,1850.,z));
+    #ifdef COMPACT
+    vec3 c=scene.rgb;
+    #else
     vec3 c=resolveGlints(scene.rgb,distanceHaze);
+    #endif
     c*=1.-distanceHaze*(.10+.16*smoothstep(.24,1.5,dot(c,vec3(.3,.6,.1))));
+    #ifndef COMPACT
     if(showers&&scene.a<.99){
       vec2 d=vec2(0.,1.4/float(textureSize(reflections,0).y));
       vec4 r=.5*texture2D(reflections,u)+.25*(texture2D(reflections,u+d)+texture2D(reflections,u-d));
       c+=(r.rgb-c*r.a)*(1.-scene.a);
     }
     float a=mix(1.,texture2D(aot,u).r,aoK*smoothstep(260.,120.,z));float l=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(.5,2.2,l)*.55);c*=mix(vec3(a),pow(vec3(a),vec3(.86,.95,1.1)),.6);
+    #endif
     vec3 v=normalize(vec3((u*2.-1.)*tn,-1.));float m=max(dot(v,sv),0.);float d=1.-exp(-min(z,2500.)*hz);c+=glow*(pow(m,5.)*.22+pow(m,24.)*.25+.018)*d;
-    c+=texture2D(bl,u).rgb*.05;c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
+    #ifndef COMPACT
+    c+=texture2D(bl,u).rgb*.05;
+    #endif
+    c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0].texture,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
+    {...U,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
+  if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
-  return{main,out:mOut.uniforms,ao:true,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,x>>1),Math.max(1,y>>1));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i].setSize(w,h)}},
+  return{main,out:mOut.uniforms,ao:!compact,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,x>>1),Math.max(1,y>>1));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i].setSize(w,h)}},
     render(scene,sun){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       for(const m of[mAO,mBl,mOut]){m.uniforms.nf.value.set(cam.near,cam.far);const t=Math.tan(cam.fov*Math.PI/360);m.uniforms.tn.value.set(t*cam.aspect,t)}
-      if(mOut.uniforms.showers.value){
+      if(!compact&&mOut.uniforms.showers.value){
         const scale=low?3:2;
         sheen.setSize(Math.max(1,Math.floor(main.width/scale)),Math.max(1,Math.floor(main.height/scale)));
         reflection.uniforms.upView.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);

@@ -1,10 +1,12 @@
 // Decide before generating any textures or geometry. A paired mouse changes
 // pointer:coarse on a tablet without changing the device's memory budget.
-export function compactMode({requested,interrupted,coarse,touches,mobile,agent='',memory,cores,maxTexture,hdr}){
+export function compactMode({requested,interrupted,saveData,coarse,touches,mobile,agent='',memory,cores,maxTexture,hdr}){
   if(interrupted||!hdr||maxTexture<4096)return true;
   if(requested==='full')return false;
-  return requested==='compact'||coarse||touches>1||mobile||
-    /Android|iP(ad|hone|od)|Mobile/i.test(agent)||!memory||memory<8||!cores||cores<=8||maxTexture<8192;
+  // Full detail can take several GB across the renderer and GPU processes.
+  // Some browsers cap reported memory at 8 GB. Keep full detail opt-in there.
+  return requested==='compact'||saveData||coarse||touches>1||mobile||
+    /Android|iP(ad|hone|od)|Mobile/i.test(agent)||!memory||memory<=8||!cores||cores<=8||maxTexture<8192;
 }
 
 // Keep the combined scene, depth, shadow and post buffers bounded even when
@@ -23,19 +25,21 @@ export function graphicsProfile(renderer,coarse){
   try{interrupted=sessionStorage.getItem(key)==='1'}catch{}
   const compact=compactMode({
     requested:new URLSearchParams(location.search).get('quality'),interrupted,
-    coarse,touches:navigator.maxTouchPoints,mobile:navigator.userAgentData?.mobile,
+    saveData:navigator.connection?.saveData,coarse,touches:navigator.maxTouchPoints,mobile:navigator.userAgentData?.mobile,
     agent:navigator.userAgent,memory:navigator.deviceMemory,cores:navigator.hardwareConcurrency,
     maxTexture:maxSize,hdr
   });
   // A killed tab cannot run an error handler. When the browser restores it
   // without pagehide, skip the heavy build, even at an explicit full URL.
+  const compactKey='clifford-ride-compact-pending';
   function clear(){
-    try{sessionStorage.removeItem(key)}catch{}
+    try{
+      sessionStorage.removeItem(key);
+      sessionStorage.removeItem(compactKey);
+    }catch{}
   }
-  if(!compact){
-    try{sessionStorage.setItem(key,'1')}catch{}
-    addEventListener('pagehide',clear);
-  }
+  try{sessionStorage.setItem(compact?compactKey:key,'1')}catch{}
+  addEventListener('pagehide',clear);
   const samples=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>
     gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)?.includes(n)))||0;
   return {compact,hdr,maxSize,samples,clear,interrupted};
@@ -45,4 +49,33 @@ export function qualityURL(mode){
   const target=new URL(location.href);
   target.searchParams.set('quality',mode);
   return target.href;
+}
+
+// Short windows allow very slow devices to respond before the first 150 frames.
+// A longer recovery period avoids reallocating all targets around the threshold.
+export function resolutionController(){
+  let scale=1,seconds=0,count=0,fast=0,stalled=false;
+  function reset(){seconds=count=fast=0;stalled=false}
+  function sample(dt){
+    if(!(dt>0)){reset();return false}
+    // Ignore one long pause. Persistently slow software rendering should
+    // still fall back to the smallest buffer, even below one frame per second.
+    if(dt>2){
+      const shrink=stalled&&scale>.55;
+      reset();
+      stalled=true;
+      if(shrink)scale=.55;
+      return shrink;
+    }
+    stalled=false;
+    seconds+=dt;
+    if(++count<6 || seconds<1)return false;
+    const fps=count/seconds,previous=scale;
+    count=seconds=0;
+    fast=fps>52?fast+1:0;
+    if(fps<27)scale=Math.max(.55,scale*(fps<18?.75:.87));
+    else if(fast>=6){scale=Math.min(1,scale+.08);fast=0}
+    return previous!==scale;
+  }
+  return {get scale(){return scale},sample,reset};
 }

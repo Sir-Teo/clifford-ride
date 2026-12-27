@@ -26,3 +26,19 @@ test('map import and assembly work without ES2023 array copying methods',async()
     Object.defineProperties(Array.prototype,saved);
   }
 });
+
+test('planner uses the same courtyard outlines before and after compact assembly',async()=>{
+  const W=await import('../world.js');
+  const {villas,replacedGardenBuilding}=await import('../garden-lane.js');
+  const {mapFootprints}=await import('../ride-charts.js');
+  const {default:tops}=await import('../data/compact.json',{with:{type:'json'}});
+  W.setData(data);
+  for(const scene of [W,{...W,tops}]){
+    const polygons=mapFootprints(scene);
+    const keys=new Set(polygons.map(p=>JSON.stringify(p)));
+    for(const v of villas)assert(keys.has(JSON.stringify(v.p)));
+    for(const b of W.D.buildings.filter(replacedGardenBuilding)){
+      assert(!keys.has(JSON.stringify(W.pts(b[4]))));
+    }
+  }
+});

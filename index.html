@@ -19,7 +19,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #load h1{margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05;font-weight:700;color:#16302b}
 #load p{margin:0;color:#16302b;font-size:18px;max-width:32em}
 #load.failed{background:linear-gradient(#9ec1d0,#e7efe5);overflow:auto}
-#quality{display:block;font-size:.92rem;margin-top:.8rem;padding:10px 16px;border-radius:22px;background:#2c5048}
+#quality,#mapMode{display:block;font-size:.92rem;margin-top:.8rem;padding:10px 16px;border-radius:22px;background:#2c5048}
 #retry{background:#16302b;color:white;border-radius:24px;padding:11px 24px}
 #bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
@@ -209,6 +209,12 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   #planNote{margin:0 0 9px}
   #rideTrip{min-height:48px}
 }
+#load nav{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center}
+#load a{color:#16302b;font-weight:600;padding:8px 0}
+#planner.mapRide{position:fixed;inset:0;margin:auto;overflow:auto;height:fit-content;max-height:94vh}
+#planner.mapRide #closePlan,#mapLang{width:auto;font:inherit;padding:6px 10px;border-radius:14px}
+#mapLang{margin:0 8px 0 auto}
+@media(max-width:420px){#planner.mapRide #planTitle{font-size:18px}#planner.mapRide header button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -323,8 +329,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="stick" hidden><i></i></div>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><div><h2 id="pT"></h2><dl id="keys"></dl><p id="about"></p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Elevation from Mapzen Terrain Tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Distant building groups use resampled European Commission Joint Research Centre <a href="https://registry.opendata.aws/ghs-built-h/">GHS-BUILT-H</a> data for 2018 (CC BY 4.0). Land cover derived from © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Surface textures and sky photographs: <a href="https://polyhaven.com">Poly Haven</a> (CC0). Cars: "Generic passenger car pack" by comrade1280 (<a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">source</a>), eight cars, repainted, given new plates and simplified. Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (<a href="https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b">source</a>), simplified and repainted, one emblem removed, mirrors, plate, lights and rolling wheels added. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. People: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, © 2020 Microsoft, MIT licence (models/ROCKETBOX-LICENSE.txt), simplified. 3D: three.js. An independent hobby project, not run by Clifford Estates or the places shown.</p>
-<div class="row"><button id="resume"></button><button id="sound"></button></div><button id="quality"></button></div></div>
-<div id="load"><h1>祈福新村</h1><p id="loadT" role="status">Opening the estate</p><div id="bar"><i></i></div><button id="retry" hidden>Try again</button></div>
+<div class="row"><button id="resume"></button><button id="sound"></button></div><button id="quality"></button><button id="mapMode"></button></div></div>
+<div id="load"><h1>祈福新村</h1><p id="loadT" role="status">Opening the estate</p><div id="bar"><i></i></div><button id="retry" hidden>Try again</button>
+<nav><a data-mode="compact" href="?quality=compact">Compact 3D</a><a data-mode="map" href="?quality=map">Map ride</a><a id="filmLink" href="tour.html">Watch the film</a></nav></div>
 <script type="module">
 // Catch module download failures as well as exceptions during world assembly.
 const screen = document.getElementById('load');
@@ -344,6 +351,8 @@ function showFailure(error) {
     game: ['The ride could not start. Check your connection and try again.', '游戏启动失败，请检查网络连接后重试。']
   };
   const stage = location.protocol === 'file:' ? 'file' : error?.rideStage;
+  refreshLinks();
+  if(stage==='webgl')screen.querySelector('[data-mode="compact"]').hidden=true;
   screen.lang = zh ? 'zh-CN' : 'en';
   screen.classList.add('failed');
   document.getElementById('bar').hidden = true;
@@ -352,6 +361,7 @@ function showFailure(error) {
   button.textContent = zh ? '重试' : 'Try again';
   button.hidden = false;
   const recover=stage==='context'||!['file','map','webgl'].includes(stage);
+  if(recover)screen.querySelector('[data-mode="compact"]').hidden=true;
   if(recover)button.textContent=zh?'打开轻量版':'Open compact ride';
   button.onclick=()=>{
     const target=new URL(location.href);
@@ -362,7 +372,41 @@ function showFailure(error) {
   button.focus();
 }
 addEventListener('ride-boot-error', event => showFailure(event.detail));
-import('./app.js').catch(showFailure);
+function refreshLinks(){
+  let zh=false;
+  try{zh=localStorage.getItem('ride-lang')==='zh'}catch{}
+  for(const link of screen.querySelectorAll('[data-mode]')){
+    const target=new URL(location.href);
+    const mode=link.dataset.mode;
+    link.hidden=target.searchParams.get('quality')===mode;
+    target.searchParams.set('quality',mode);
+    link.href=target;
+    link.textContent=mode==='map'?(zh?'地图骑行':'Map ride'):(zh?'轻量三维':'Compact 3D');
+  }
+  document.getElementById('filmLink').textContent=zh?'观看影片':'Watch the film';
+  document.getElementById('filmLink').hidden=!!window.rideFiles;
+}
+async function start(){
+  refreshLinks();
+  const preference=new URLSearchParams(location.search).get('quality');
+  // If even a compact build was killed, give the restored tab a safe way in.
+  let interrupted=false;
+  try{
+    interrupted=sessionStorage.getItem('clifford-ride-compact-pending')==='1';
+    sessionStorage.removeItem('clifford-ride-compact-pending');
+  }catch{}
+  if(preference==='map'||interrupted||(!preference&&navigator.deviceMemory<=2)){
+    screen.querySelector('[data-mode="map"]').hidden=true;
+    return import('./map-ride.js');
+  }
+  // Probe on the real canvas. Three.js will reuse this WebGL context.
+  const canvas=document.getElementById('view');
+  if(!canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'})){
+    throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
+  }
+  return import('./app.js');
+}
+start().catch(showFailure);
 </script>
 </body>
 </html>

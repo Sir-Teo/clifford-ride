@@ -48,10 +48,13 @@ async function cars() {
     return {cars,still:carPaint(map,false),moving:carPaint(map,true)};
   } catch (error) {
     console.warn('Using the built-in cars',error);
-    const {g,m}=carLow();
-    const moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.25}),true);
-    return {cars:Array.from({length:8},()=>[g,g]),still:m,moving};
+    return plainCars();
   }
+}
+function plainCars(){
+  const {g,m}=carLow();
+  const moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.25}),true);
+  return {cars:Array.from({length:8},()=>[g,g]),still:m,moving};
 }
 // The photo atlas contains dark, baked-in shading. Keep the seat, rims,
 // tyres and lamps neutral and limit paint to the front and side fairings.
@@ -87,11 +90,15 @@ async function scooter() {
     return {scoot,trim:scooterTrim(),scootM:scooterPaint(map)};
   } catch (error) {
     console.warn('Using the built-in scooters',error);
-    const g=scooterModel();
-    return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
+    return plainScooters();
   }
 }
-export async function loadCars() {
+function plainScooters(){
+  const g=scooterModel();
+  return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
+}
+export async function loadCars(lite=false) {
+  if(lite)return {...plainCars(),...plainScooters()};
   const [fleet,bikes]=await Promise.all([cars(),scooter()]);
   return {...fleet,...bikes};
 }

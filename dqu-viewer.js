@@ -1,3 +1,4 @@
+import {drawingRatio} from './graphics.js';
 // Interactive single-building study. The ride and the study share site,
 // surface, facade, fitting and entrance builders. Render only on change.
 import * as T from './lib/three.module.min.js';
@@ -13,7 +14,9 @@ ensureRoundRect();
 const byId=id=>document.getElementById(id),canvas=document.querySelector('canvas'),
   stage=document.querySelector('main'),select=byId('record');
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const small=matchMedia('(pointer:coarse)').matches||navigator.deviceMemory<=4;
+const gl=renderer.getContext();
+const maxSize=Math.min(renderer.capabilities.maxTextureSize,gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -21,11 +24,11 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.07,190);
 const sun=new T.DirectionalLight(),sky=new T.HemisphereLight(),fill=new T.DirectionalLight(),
   lamp=new T.PointLight(0xffc07a,0,5.4);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.setScalar(Math.min(maxSize,small?1024:2048));
 Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:2,far:82});
 sun.shadow.normalBias=.015;sun.shadow.bias=-.00014;
 scene.add(sun,sun.target,sky,fill,fill.target,lamp);
-const [data]=await Promise.all([fetchAsset('./data/world.json',r=>r.json()),W.loadTextures(false)]);
+const [data]=await Promise.all([fetchAsset('./data/world.json',r=>r.json()),W.loadTextures(small)]);
 W.setData(data);W.prepRoads();W.makeMaterials({singleBuilding:true});
 const plans=Array.from(dquSiteIndex(W.D,W).values());
 const fittings=fittingModels(),deck=new T.MeshStandardMaterial({vertexColors:true,roughness:.85});
@@ -256,7 +259,9 @@ canvas.onkeydown=e=>{
 };
 function resize(){
   const {clientWidth:w,clientHeight:h}=stage;
-  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+  if(!w||!h)return;
+  renderer.setDrawingBufferSize(w,h,drawingRatio(w,h,devicePixelRatio,small,maxSize));
+  cam.aspect=w/h;cam.updateProjectionMatrix();
   if(site)compose();
 }
 resize();

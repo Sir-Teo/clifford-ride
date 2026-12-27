@@ -29,7 +29,7 @@ def pack(*, district_d=False):
     assets = {'./'+src.relative_to(ROOT).as_posix(): data_url(MIME[src.suffix], src.read_bytes())
               for src in sources}
     modules = {}
-    pending = [entry]
+    pending = [entry] if district_d else [entry, 'map-ride.js']
     while pending:
         name = pending.pop()
         if 'ride/'+name in modules:
@@ -56,6 +56,8 @@ def pack(*, district_d=False):
     page = re.sub(r'<link rel="stylesheet"[^>]+>', '', page)
     page = page.replace("location.protocol === 'file:' ? 'file' : error?.rideStage", 'error?.rideStage')
     page = page.replace(f"import('./{entry}')", f"import('ride/{entry}')")
+    if not district_d:
+        page = page.replace("import('./map-ride.js')", "import('ride/map-ride.js')")
     licenses = []
     credits = [('three.js', 'lib/three-LICENSE.txt')]
     if not district_d:
