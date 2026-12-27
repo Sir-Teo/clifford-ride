@@ -145,7 +145,9 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
   }
   const before=measure(original),after=measure(o.m);
   console.log({n:carsHere.length,elapsed,before,after});
-  assert.equal(carsHere.length,7546);
+  // The old saloon position would cover the new 迎福路 zebra.
+  assert.ok(!carsHere.some(t=>t.x===655.3&&t.z===-910.2));
+  assert.equal(carsHere.length,7545);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

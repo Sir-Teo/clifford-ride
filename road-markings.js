@@ -69,7 +69,10 @@ export function laneMarks(r,crossings=[],school=false){
   else if(r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
-    const dir=d>r.len/2?1:-1;
+    // A mid-block zebra is approached along the direction of travel,
+    // even when it falls on the first half of a one-way street.
+    const interior=d>crossings[0]&&d<crossings.at(-1);
+    const dir=(r.one&&interior)||d>r.len/2?1:-1;
     if(r.one&&dir<0)continue;
     const a=d-2.95*dir;
     if(r.L.some(l=>Math.abs(a-l)<1.8))continue;
