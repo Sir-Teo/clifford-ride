@@ -18,3 +18,5 @@ The [neighbourhood comparison](qinglu-evidence.md) explains why the deeper paire
 Run `node --test tests/luyi-site.test.mjs tests/luyi-doors.test.mjs`. Tests check the source match, garden independence, bay selection, road and neighbour clearance, separation between approaches, geometry winding and a 70,000-triangle limit across all entrances.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+The compact renderer [matches the 348 ordered outlines](../luyi-compact.js) to the same plans. The compact home sheet has one wood door in the lower strip. Each face starts at a column chosen to put that opening behind its three-dimensional porch. Party walls use solid plaster, and the six obstructing shrubs are also suppressed in compact mode. Look [west down 绿怡十街](../index.html?quality=compact#survey/92/-212.6/270/-7/62/2.42) or [toward the porch](../index.html?quality=compact#survey/88.5/-213.2/175/9/64/2.42). The common window sheet still simplifies framing, balcony depth and curtains.

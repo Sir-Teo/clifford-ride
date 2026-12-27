@@ -10,6 +10,7 @@ import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {towerWalk,springWalks} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
+import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
@@ -289,9 +290,9 @@ export function compactBlocks(tops,env){
     const [cx,cz]=p[0],sign=area<0?1:-1;
     const floors=Math.max(1,t.floors||Math.round((top-lo)/3.2)),home=st===0&&floors<=4;
     const seed=Math.abs(Math.round(cx*137+cz*321));
-    const stack=tower(t),row=match(t),site=row?.s;
+    const stack=tower(t),row=match(t),site=row?.s,house=env.luyi?.houses.get(t);
     const lake=row?.kind==='hujing'&&p.length===28&&t.flat&&floors===4;
-    const wall=lin(lake?'#e1effd':stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
+    const wall=lin(house?'#f6f6f1':lake?'#e1effd':stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
     const skyline=compactWonderland(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground);
     if(row)frontage(row,t,B,R,env);
@@ -332,6 +333,12 @@ export function compactBlocks(tops,env){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      if(house){
+        const face=rowWall(house,i,seed);
+        (face?B:R).quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,face?.uv??plaster,
+          wall,face?.id,[.63,.63,.99,.99]);
+        continue;
+      }
       if(D?.yuxian&&home&&funingEnd(t,i,R,n,bottom,lin))continue;
       if(skyline?.(i,bottom))continue;
       // The bevel and south arcade have their own glazing and doors.

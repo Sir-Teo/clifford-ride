@@ -16,6 +16,8 @@ import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './gr
 import {blocksMetroBParking} from './metro-b-approach.js';
 import {isVehicleShed} from './north-landmarks.js';
 import {compactGrounds} from './compact-grounds.js';
+import {compactLuyi} from './luyi-compact.js';
+import {luyiDoors} from './luyi-doors.js';
 import {compactBlocks} from './compact-blocks.js';
 import {jinfuBlocked} from './jinfu-plan.js';
 import {westCampus,onWestCampus} from './yuzheng-site.js';
@@ -617,12 +619,14 @@ if(compact){
 const items=[];
 W.makeWater(S,items);
 const grounds=compact?compactGrounds(compactSite(S)):null;
+const luyi=grounds&&compactLuyi(grounds.blocks,W);
 if(grounds){
   // The fitted campus models register only physical edges. In particular
   // the gallery roofs must not create an invisible wall across the path.
   for(const {p} of grounds.blocks)
     for(let i=0;i<p.length;i++)W.walls.push([...p[i],...p[(i+1)%p.length]]);
-  compactBlocks(grounds.blocks,{...W,canopyLamps});
+  compactBlocks(grounds.blocks,{...W,canopyLamps,luyi});
+  luyiDoors(Array.from(luyi.houses.values(),plan=>({luyi:plan})),compactSite(S));
 }
 const lake=W.waters.find(w=>W.inside(w.o,300,600)),lakeLevel=lake?.y;
 const bank=lake&&bankLimits(lake,W.roads[718]);
@@ -762,7 +766,7 @@ function keepItem(t){
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
   !(D.breeze&&(atBreezeCorner(t)||inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
-  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(compact&&atKangyiDoor(t)) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
+  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !luyi?.blocksItem(t) && !(compact&&atKangyiDoor(t)) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)));
 }
