@@ -146,7 +146,13 @@ test('street and portrait photos retain the gate, hoop, lettering and balcony ho
   const centre=board[0].clone().lerp(board[1],.5);
   centre.z-=.387;centre.y+=.167;
   check(portico,centre,1280,167,637,12);
-  check(portico,new Vector3(x+.79,home.lo+2.679,z-6.019),1280,458,690,26);
+  check(portico,new Vector3(x+.716,home.lo+2.679,z-5.996),1280,458,694,14);
+  // Second portrait. The meeting stile is offset to the right and both
+  // pier feet land on the same grade, despite the sloping garden.
+  const seam=boxes.find(b=>b.w===.0095&&b.d===.0045&&b.h===2.497);
+  check(portico,new Vector3(seam.x,seam.y,seam.z),1280,432,990,13);
+  for(const [u,px,py] of [[-2.24,280,1041],[.66,635,1032]])
+    check(portico,new Vector3(x-u,home.lo-.218,z-5.98),1280,px,py,13);
   const aspect=9/16,adjust=G.portraitBalcony(aspect);
   const cam=balconyCamera({...view,fov:adjust.fov},aspect);
   const yaw=view.yaw+adjust.yaw,p=view.p+adjust.pitch;
@@ -511,7 +517,12 @@ test('courtyard paving follows grade and darkens at both beds and gate piers',()
     }
     assert.ok(index>=0);
     const [a,y,b]=P.subarray(3*index,3*index+3);
-    assert.ok(Math.abs(y-W.ground(a,b)-.061)<.001);
+    const datum=W.ground(a,b)+.061;
+    if(v>=-5)assert.ok(Math.abs(y-datum)<.001);
+    else {
+      const landing=tops.find(t=>t.gardenVilla?.feature).lo-.123;
+      assert.ok(y>datum+.065&&Math.abs(landing-y-.095)<.015);
+    }
     return C[index*4]/32768;
   };
   const centre=sample(0,-3);

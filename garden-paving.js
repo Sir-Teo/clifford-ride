@@ -59,7 +59,7 @@ export function gardenPaving(rng){
 // Make the bed on a 20 cm grid, then fit the larger stones first. Cutting
 // at a whole slab keeps the 4 m repeat continuous even across the sill.
 export function gateStone(rng){
-  const n=20,step=32,size=n*step,r=rng(18204);
+  const n=24,step=32,size=n*step,r=rng(18204);
   const pixels=new Uint8ClampedArray(size*size*4);
   const laid=new Uint8Array(n*n);
   const sizes=[[1,2],[2,1],[2,2],[2,1],[1,2],[1,1],[3,2],[2,3]];
@@ -80,7 +80,8 @@ export function gateStone(rng){
       const off=((j*step+y)*size+i*step+x)*4;
       const joint=Math.min(x,y,w*step-x,h*step-y),speckle=(r()-.5)*23;
       const vein=Math.sin(x*.117+y*.17+phase)+Math.cos(x*.22-y*.24);
-      const toe=joint===0?-85:joint===1?(x===1||y===1?8:-23):joint<4?-7:0;
+      const mortar=Math.sin(x*.47+y*.71+phase)*13;
+      const toe=joint===0?-51+mortar:joint===1?(x===1||y===1?7:-16):joint<4?-5:0;
       const l=base+speckle+4*vein+toe-(joint<3&&r()<.075?32:0);
       pixels[off]=l+19+rose;pixels[off+1]=l+2;pixels[off+2]=l-24+rose*.38;
       pixels[off+3]=255;

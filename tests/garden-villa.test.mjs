@@ -216,13 +216,13 @@ test('No. 2 entrance mat, shoes and dish meet the stone and darken their actual 
     assert.ok(value>0);
     return value;
   };
-  const clear=at(-.79,5.7);
+  const clear=at(-.79,5.56);
   const props=boxes.filter(([m,x,y,z,w,,d])=>m==='white'&&
     (w===.814&&d===.453||w===.093&&d===.215||w===.231&&d===.229));
   assert.equal(props.length,4);
   for(const [,,y] of props)assert.equal(y,top);
   for(const [,x,,z] of props)assert.ok(at(-x,-z)<.64*clear);
-  const joint=boxes.find(([m,x,y,z,w,h])=>m==='metal'&&Math.abs(x-.79)<.0001&&w===.019&&h>2.48);
+  const joint=boxes.find(([m,x,y,z,w,h])=>m==='metal'&&Math.abs(x-.673)<.0001&&w===.019&&h>2.48);
   assert.ok(joint&&joint[2]<-.08&&joint[2]+joint[5]>2.39);
 });
 

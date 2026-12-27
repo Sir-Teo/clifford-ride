@@ -313,18 +313,18 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   // cupboards and door in open shade even with shadows disabled.
   const floor=-.158,shaded=lin('#96918e'),enamel=lin('#a7a5a1');
   const jamb=lin('#a69d95'),lip=lin('#83786c');
-  const step=edge-.341;
+  const step=edge-.44;
   block((k-a)/2,foundation,(step+f)/2,a+k,floor-foundation,step-f,stone);
   block((k-a)/2,floor,(step+f)/2,a+k,.028,step-f,shaded);
   block((k-a)/2,floor,f-.114,a+k,fh-floor,.228,lin('#786f65'));
-  const face=edge-.017;
+  const face=edge-.04;
   for(const [i,u] of [left+.173,k-.173].entries()){
-    tile(u,foundation,face-.18,.346,2.441-foundation,.36,21,jamb);
+    tile(u,foundation,face-.18,.392,2.441-foundation,.36,21,jamb);
     paper(u+(i?0:.027),1.428,face+.006,.263,1.836,i*78,520,68,504);
   }
   tile(mid,2.441,face-.219,width,.528,.449,19,lin('#aa9782'));
   tile(mid,2.905,face-.055,width+.03,.132,.244,13,stone);
-  paper(mid,2.679,face+.016,.836,.222,160,520,286,88);
+  paper(mid+.074,2.679,face+.016,.836,.222,160,520,286,88);
   // Thin shadows and folded joints across the tiled cantilever.
   for(const [u,w] of [[mid,width],[.5*(left-a),a+left]]){
     const d=u===mid?face+.011:edge+.012;
@@ -336,36 +336,37 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
       block(u+dx,2.473,d,.008,.401,.018,lin('#675c54'),'white');
     }
   }
-  const door=f+.105;
-  landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge:step,floor,door,face});
+  // The narrow right leaf closes against the wider active leaf.
+  const door=f+.105,offset=.117,split=mid+offset;
+  landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge:step,floor,door,face,offset});
   block(mid,-.113,door-.053,1.674,2.58,.105,iron,'metal');
   for(const s of [-1,1]){
-    block(mid+s*.392,-.088,door,.771,2.486,.035,lin('#817267'),'white');
+    block(mid+s*.392+offset/2,-.088,door,.771-s*offset,2.486,.035,lin('#817267'),'white');
     metal(mid+s*.797,-.111,door+.006,.046,2.542,.078,shaded);
   }
   paper(mid-.36,1.913,door+.032,.461,.461,472,536,208,208,Math.PI/4);
-  metal(mid-.09,.702,door+.048,.055,.392,.06);
-  metal(mid-.09,.788,door+.087,.027,.24,.055);
-  metal(mid-.09,.726,door+.089,.021,.042,.01,stone);
-  metal(mid-.09,.638,door+.103,.023,.087,.01,stone);
+  metal(split-.09,.702,door+.048,.055,.392,.06);
+  metal(split-.09,.788,door+.087,.027,.24,.055);
+  metal(split-.09,.726,door+.089,.021,.042,.01,stone);
+  metal(split-.09,.638,door+.103,.023,.087,.01,stone);
   // The long black handle sits above the small brass cylinder and its
   // hanging key loop. Both legs return into the dark backing plate.
-  for(const h of [.792,1.009])metal(mid-.09,h,door+.073,.041,.026,.092);
-  metal(mid-.09,.626,door+.108,.032,.058,.024,lin('#b1a081'));
-  metal(mid-.09,.637,door+.126,.007,.022,.009);
+  for(const h of [.792,1.009])metal(split-.09,h,door+.073,.041,.026,.092);
+  metal(split-.09,.626,door+.108,.032,.058,.024,lin('#b1a081'));
+  metal(split-.09,.637,door+.126,.007,.022,.009);
   for(const s of [-1,1]){
-    block(mid-.093+s*.013,.542,door+.136,.008,.086,.008,iron,'metal',0,.217*s);
-    block(mid-.093+s*.015,.53,door+.136,.036,.008,.008,iron,'metal',0,-s*.28);
+    block(split-.093+s*.013,.542,door+.136,.008,.086,.008,iron,'metal',0,.217*s);
+    block(split-.093+s*.015,.53,door+.136,.036,.008,.008,iron,'metal',0,-s*.28);
   }
-  metal(mid-.097,.495,door+.136,.059,.033,.015,lin('#a19a8a'));
-  metal(mid-.097,.485,door+.133,.043,.011,.019);
+  metal(split-.097,.495,door+.136,.059,.033,.015,lin('#a19a8a'));
+  metal(split-.097,.485,door+.133,.043,.011,.019);
   for(const h of [.31,2.02])metal(mid+.767,h,door+.043,.028,.114,.032,shaded);
   // The small sand-coloured object beside the left pier rests on the step.
   block(left+.423,-.123,step-.113,.169,.034,.067,lin('#ac956e'),'white');
   // Threshold nosing, kick plate and a shallow dish on the right.
   for(const [u,w] of [[mid,width-.7],[(left-a)/2,a+left-.16]])
     block(u,-.175,step+.018,w,.044,.044,lip,'white');
-  for(const s of [-1,1])metal(mid+s*.392,-.089,door+.029,.774,.027,.016,shaded);
+  for(const s of [-1,1])metal(mid+s*.392+offset/2,-.089,door+.029,.774-s*offset,.027,.016,shaded);
   const stand=mid+1.034;
   block(stand,-.123,f+.207,.231,.022,.229,lip,'white');
   block(stand,-.101,f+.076,.114,.346,.056,lin('#694635'),'white');
@@ -380,11 +381,26 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   block(mid,-.123,f+.748,.814,.017,.453,lin('#582632'),'white');
   for(const s of [-1,1]){
     const u=mid-.573+s*.052;
-    block(u,-.123,f+.675,.093,.042,.215,lin('#b7aa98'),'white');
-    block(u,-.082,f+.662,.084,.043,.156,iron,'white');
-    block(u,-.082,f+.764,.082,.02,.044,cream,'white');
-    block(u,-.043,f+.629,.079,.03,.086,iron,'white');
-    for(let j=0;j<3;j++)block(u,-.039,f+.683+j*.018,.062,.012,.008,cream,'white');
+    block(u,-.123,f+.675,.093,.022,.215,lin('#b7aa98'),'white');
+    // A dark upper with a rounded white toe, raised heel and three pairs
+    // of crossing laces. The soles are level on the sheltered landing.
+    const mesh=buf('white',x,z);
+    let last;
+    for(const [d,rise,half] of [[-.106,.041,.024],[-.09,.095,.038],[-.042,.099,.041],
+      [.007,.069,.042],[.064,.045,.045],[.082,.043,.041],[.103,.026,.026],[.107,.012,.002]]){
+      const row=mesh.nv;
+      for(let j=0;j<=6;j++){
+        const a=Math.PI*j/6,c=Math.cos(a),t=Math.sin(a);
+        const colour=(d>.08||j===0||j===6)?cream:iron;
+        const index=mesh.v(...P(u+half*c,-.101+t*rise,f+.675+d),...N(c,t,0),0,0,...colour);
+        if(last!==undefined&&j){
+          mesh.tri(last+j-1,last+j,index,index,row+j-1,last+j-1);
+        }
+      }
+      last=row;
+    }
+    for(let j=0;j<3;j++)for(const tilt of [-1,1])
+      block(u,-.018-j*.009,f+.664+j*.018,.057,.006,.006,cream,'white',0,.22*tilt);
   }
   // Recessed cabinets under the practice board, topped by a stone lip.
   const c=(left-a)/2,w=a+left;
@@ -456,13 +472,13 @@ function practiceHoop({u,v,P,N,box,block,buf,x,z,lin}){
     box(u+s*.824,2.93,v,.042,.85,.079,black);
     // The target markings are faded against the pale wall. The two
     // square clamps straddle the lower edge of the acrylic.
-    box(u+s*.309,2.93,v+.047,.014,.604,.017,paint);
+    block(u+s*.309,2.93,v+.047,.013,.604,.017,paint,'white');
     box(u+s*.129,2.881,v+.042,.039,.154,.043,black);
     for(const h of [2.968,3.71])box(u+s*.791,h,v+.042,.024,.024,.012,paint);
     box(u+s*.695,2.916,v-.124,.075,.095,.21,black);
   }
-  box(u,3.524,v+.045,.64,.014,.022,paint);
-  for(const i of [-1,1])block(u+.577*i,2.969,v-.048,.014,.873,.023,lin('#888477'),'metal',0,.606*i);
+  block(u,3.524,v+.045,.64,.014,.022,paint,'white');
+  for(const i of [-1,1])block(u+.577*i,2.969,v-.048,.014,.873,.023,lin('#b5b2a1'),'white',0,.606*i);
   box(u,2.937,v+.094,.162,.105,.152,red);
   for(const hand of [-1,1]){
     block(u+hand*.089,2.976,v+.14,.027,.034,.165,red,'metal',-.56);

@@ -110,11 +110,11 @@ export function porticoTree(env,crown){
   }
   // Glossy, slightly folded terminal shoots break up the evergreen
   // silhouette in the near field. Keep the balcony side of the tree clear.
-  const tones=['#223815','#2c4816','#122e11','#606f32'].map(env.lin);
+  const tones=['#3b5a22','#456729','#1e3a14','#8d9e48'].map(env.lin);
   for(const i of [4,5,6,9,11,12,13,14,15,16]){
     const node=stems[i],size=crown[i][3];
     for(let j=0;j<29;j++){
-      const a=1.1+j*2.4,reach=size*(.31+.34*r());
+      const a=1.1+j*2.4,reach=size*(.33+.37*r());
       const tip=offset(node,a,reach,(r()-.47)*size*.92);
       // Tuck the upper sprigs to the house side of the balcony pier.
       tip.z=Math.min(crown[i][2]>3?-7.48:-7.14,tip.z);
@@ -122,19 +122,22 @@ export function porticoTree(env,crown){
       branch(node,tip,.008,.003,wood,3);
       for(let k=0;k<10;k++){
         const start=node.clone().lerp(tip,.66+.034*k);
-        const b=a+2.4*k,L=.082+.053*r(),h=L*(r()-.41);
+        const b=a+2.4*k,L=.096+.069*r(),h=L*(r()-.41);
         const pt=offset(start,b,L,h);
         const mid=start.clone().lerp(pt,.56);
         mid.y+=L*.26;
-        const colour=tones[Math.floor(3*r()+(k/13))];
+        // Light catches new tips towards the open court, while the
+        // inward-facing shoots under the balcony stay dark.
+        const colour=tones[Math.min(3,Math.floor(3*r()+k/11))];
+        const light=.93+.58*Math.max(0,Math.sin(a))+.27*Math.cos(j*2.32);
         const idx=leaves.nv,dir=V(-Math.cos(b)*h,L,-Math.sin(b)*h).normalize();
         vertex(leaves,start,dir,colour,.69,.5,0);
         for(const s of [-1,0,1]){
           const p=offset(mid,b+Math.PI/2,s*L*.29,-Math.abs(s)*L*.098);
           const n=offset(dir,b+Math.PI/2,s*.35,0).normalize();
-          vertex(leaves,p,n,colour,.93+.21*r(),.5+.493*s,.56);
+          vertex(leaves,p,n,colour,light*(.91+.34*r()),.5+.493*s,.56);
         }
-        vertex(leaves,pt,dir,colour,1.15,.5,1);
+        vertex(leaves,pt,dir,colour,light*1.34,.5,1);
         leaves.tri(idx,idx+2,idx+1,idx,idx+3,idx+2,idx+1,idx+2,idx+4,idx+2,idx+3,idx+4);
       }
     }

@@ -58,8 +58,8 @@ export function gardenLook(hash){
       yaw:2.039,p:-.216,focus:2.729,fov:54.95};
     case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
       yaw:-.294,p:.252,focus:3.12644,fov:52.6};
-    case '#portico':return {x:210.758,z:-506.92,d:5.84,
-      yaw:3.019,p:-.3245,focus:3.646,fov:92.8};
+    case '#portico':return {x:210.779,z:-507.135,d:5.84,
+      yaw:3.03955,p:-.31321,focus:3.5871,fov:92.27};
     // South-facing loggias on 十一街 and the covers along the service court.
     case '#fuhua':return {x:488,z:-215,d:29,minD:15,yaw:-.79,p:.35,focus:7.2,fov:43};
     // South-facing pediments on 十二街 and the paired terraces on 十街.
@@ -312,7 +312,7 @@ const porticoCrown=[
 ];
 for(const [i,[u,v,h,s]] of porticoCrown.entries()){
   const [x,z]=courtPoint(u,v);
-  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*2.4,c:[.29,.47,.21]});
+  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*2.4,c:[.388,.548,.293]});
 }
 // Back the glossy tips of the tall evergreen with an inner crown.
 for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
@@ -719,7 +719,15 @@ export function gardenLane(env){
   // of the two piers. Follow the grade and share samples across each row.
   // The canopy shades the gate threshold. The overhang at the other
   // end leaves the strip across the middle of the courtyard brightest.
-  const shade=v=>1-.67*Math.max(0,1+v/3.15)-.42*Math.min(1,Math.max(0,(-v-3.4)/3.6));
+  const shade=v=>1-.77*Math.max(0,1+v/3.23)-.42*Math.min(1,Math.max(0,(-v-3.4)/3.6));
+  // The last three and a half metres rise gently into the level apron.
+  // The threshold is 95 mm above the pavers, including at the low jamb.
+  const landing=tops.find(t=>t.gardenVilla?.feature).lo-.123;
+  function paverY(X,Z){
+    const lower=ground(X,Z)+.061;
+    const t=Math.min(1,Math.max(0,(Z+510.8)/3.55));
+    return lower+(landing-.095-lower)*t*t*(3-2*t);
+  }
   const nx=48,nz=42;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
     const u=(i/nx-.5)*width,v=-depth*j/nz;
@@ -729,9 +737,10 @@ export function gardenLane(env){
     // Projecting step and cupboard shelter the back half of the court.
     // The warmest strip lies between the canopy shadow and the overhang.
     const recess=Math.min(1,Math.max(0,(-v-2.85)/1.6));
-    const light=(1-.29*recess)*shade(v)*(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
+    const foot=Math.hypot(Math.max(0,Math.abs(a-209.95)-1.48),Math.max(0,-507.06-b));
+    const light=(1-.47*Math.exp(-foot*6))*(1-.29*recess)*shade(v)*(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
       (1-cover*Math.exp(-bed*1.44)-.19*Math.exp(-10*bed));
-    const k=q.v(a,ground(a,b)+.061,b,0,1,0,u/courtRepeat,v/courtRepeat,
+    const k=q.v(a,paverY(a,b),b,0,1,0,u/courtRepeat,v/courtRepeat,
       light,light*.96,light*(.89-.145*recess));
     if(i&&j)q.tri(k-nx-2,k-nx-1,k,k-nx-2,k,k-1);
   }
@@ -760,7 +769,7 @@ export function gardenLane(env){
     const [a,b]=[corners[i],corners[j]];
     const end=Math.min(b[0],rightRear[0]);
     const points=[a,b,[end,backEdge(end)],[a[0],backEdge(a[0])]];
-    q.quad(...points.map(([X,Z])=>[X,ground(X,Z)+.061,Z]),[0,1,0],points.map(tileUV),
+    q.quad(...points.map(([X,Z])=>[X,paverY(X,Z),Z]),[0,1,0],points.map(tileUV),
       [rearLight,rearLight*.96,rearLight*.89]);
   }
   gardenGate({...env,...COURT});
