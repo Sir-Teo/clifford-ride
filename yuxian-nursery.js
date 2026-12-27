@@ -2,6 +2,8 @@
 // school profile. The 2.4 m shift from aerial roof to ground is estimated.
 // The light middle roof is modelled as a canopy. The north blue patch is
 // the pool photographed beside the D terraces, not a fourth block.
+import {climbingWall,tyre} from './elite-climb.js';
+import {mosaicPool} from './elite-pool.js';
 import {wallSeed} from './architecture.js';
 
 const create=(id,p,floors,height)=>({id,p,floors,height});
@@ -18,13 +20,13 @@ const accent=['#eab99a','#95c4d7','#f4d566','#e5c9bd','#b0d9d6'];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const room=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const right=Math.PI/2;
-function local({box,cyl,sign,buf,lin,ground,walls},base){
+function local({box,cyl,sign,buf,lin,ground,walls,mats},base){
   const block=(x,y,z,w,h,d,col,mat='plain',a=0)=>box(mat,x,y+base,z,w,h,d,col,a);
   const post=(x,y,z,r,h,c,n=10,top=r)=>cyl('metal',x,base+y,z,r,h,c,n,top);
   const quad=(p,n,col,mat='plain',tex=uv,key)=>
     buf(mat,p[0][0],p[0][2]).quad(...p.map(([x,y,z])=>[x,base+y,z]),n,tex,lin(col),key);
   const atGround=(x,z)=>ground(x,z)-base;
-  return {box,block,post,quad,atGround,sign,walls,base};
+  return {box,block,post,quad,atGround,sign,walls,base,mats,buf,lin};
 }
 
 // The ground dips at the terrace transition between the plan corners.
@@ -70,35 +72,58 @@ function school(e,s){
     // Guardrail at the edge of the green terraces.
     const terrace=gate||id==='K2'&&(i===0||i===1);
     if(terrace){
-      const y=roof+h+.07;
+      const y=gate?height-.176:roof+h+.07;
       quad([at(l,y,-.083),at(0,y,-.083),at(0,height,-.083),at(l,height,-.083)],
         normal,steel,'rail',[[0,0],[l*.77,0],[l*.77,1],[0,1]]);
-      band(l/2,height-.045,-.084,l,.045,.05,steel,'metal');
+      band(l/2,height-.032,-.084,l,.032,.04,steel,'metal');
+      if(gate)band(l/2,roof+h+.068,-.09,l,y-roof-h-.068,.163,render);
     }
     const tall=gate&&(i===1||i===0);
+    if(tall)for(const y of [3.6,3.68,7.24,7.32])
+      panel(0,l,y,y+.018,.018,'#b1ada1','plain');
     const count=tall?(i===1?4:3):Math.max(1,Math.floor(l/3.48));
     const unit=(l-1.27)/count;
     for(let f=0;f<floors;f++)for(let n=0;n<count;n++){
-      const mid=.635+(n+.5)*unit,y=pitch*f;
+      const mid=tall&&!i&&!n?1.92:.635+(n+.5)*unit,y=pitch*f;
       const code=wallSeed(id.charCodeAt(1)+2200,i,15*f+n);
       const w=tall?unit*.666:Math.min(3.04,unit*.71);
       const door=f===0&&((id==='K1'&&i===3&&n===1)||(id==='K2'&&!i&&n===count-2)||
         (gate&&!i&&n===0));
       const Y=y+(door?.075:tall?.57:.91),top=y+(tall?3.29:2.96);
       const A=mid-w/2,B=mid+w/2;
+      // May 2017 northbound view from the speed bump on 福宁路.
+      // Patches of lemon, peach and sky blue wrap the bottom storey.
+      const street=(gate||id==='K2')&&i===1;
+      if(street&&f===0){
+        const hues=['#f2db54','#9ed2e4','#efb8a1','#92c7e4'];
+        for(let k=0;k<4;k++){
+          const t=.16+k*.89;
+          panel(mid-unit*.499,mid+unit*.499,t,t+.889,.023,hues[(k+2*n)%4],'plain');
+        }
+      }
       if(!tall&&((i===0&&id==='K2')||(id==='K1'&&i>1&&i<8)||i===2))
         panel(mid-unit*.498,mid+unit*.498,y+.298,top+.21,.024,
           accent[(f*3+n+2*i)%accent.length],'plain');
-      panel(A,B,Y,top,.044,frame);
-      panel(A+.074,B-.074,Y+.068,top-.076,.064,code%2?'#4b7073':'#547377','dquPane',code);
-      const panes=tall||door?2:3;
+      panel(A,B,Y,top,.044,tall?'#414947':frame);
+      panel(A+.074,B-.074,Y+.068,top-.076,.064,tall?'#a7b5b0':code%2?'#4b7073':'#547377',tall?'foyer':'dquPane',code);
+      const panes=tall&&!i?3:tall||door?2:3;
       for(let k=1;k<panes;k++){
         const t=A+w*k/panes;
-        panel(t-.033,t+.033,Y,top,.086,trim);
+        panel(t-.033,t+.033,Y,top,.086,tall?'#a5ada8':trim);
       }
-      for(const height of tall?[Y+.78,Y+1.72,top-.4]:[top-.55])
+      for(const height of tall?[Y+.68,Y+1.36,Y+2.04]:[top-.55])
         panel(A,B,height-.03,height+.03,.093,frame);
-      if(!door)band(mid,Y-.063,.08,w+.11,.075,.194,trim);
+      if(!door){
+        // Solid wall behind the ledge. Keep its narrow front and both
+        // horizontal faces in the facade batch rather than a closed box.
+        const L=A-.055,R=B+.055;
+        panel(L,R,Y-.063,Y+.012,.177,trim,'plain');
+        for(const v of [-1,1]){
+          const h=v>0?Y+.012:Y-.063;
+          quad([at(L,h,.012),at(R,h,.012),at(R,h,.177),at(L,h,.177)],
+            [0,v,0],v>0?render:'#b3b3ae');
+        }
+      }
       else{
         for(const k of [-1,1])band(mid+k*.106,Y+.74,.125,.032,.67,.061,steel,'metal');
         band(mid,top+.085,.441,w+.34,.118,.917,trim);
@@ -119,26 +144,45 @@ function school(e,s){
 }
 
 function lettering(g,w,h){
-  // Dark blue relief lettering and a small abstract roundel where the
-  // details of the crest are indistinct in the available photographs.
+  // The tiny marks around the roundel are too blurred to transcribe.
   g.save();g.scale(w/800,h/128);
   const f='"Noto Serif CJK SC","Noto Sans SC","PingFang SC","Microsoft YaHei",serif';
-  const ink='#213556';
+  const ink='#111a33';
   g.textAlign='center';g.textBaseline='middle';
-  for(const [offset,c] of [[2,'#abb2ba'],[0,ink]]){
-    g.fillStyle=c;g.font='700 76px '+f;
+  for(const [offset,c] of [[-1,'#697590'],[0,ink]]){
+    g.fillStyle=c;g.font='700 71px '+f;
     [...'祈福精英幼儿园'].forEach((ch,i)=>g.fillText(ch,185+94*i+offset,45+offset));
-    g.font='700 36px Georgia,serif';g.fillText('CLIFFORD ELITE KINDERGARTEN',461+offset,106+offset,665);
+    g.font='700 33px Georgia,serif';g.fillText('CLIFFORD ELITE KINDERGARTEN',461+offset,106+offset,665);
   }
-  g.beginPath();g.arc(71,61,51,0,Math.PI*2);
-  g.fillStyle='#f0e8cc';g.fill();g.strokeStyle=ink;g.lineWidth=8;g.stroke();
-  for(const x of [55,86]){
-    g.beginPath();g.arc(x,53,11,0,Math.PI*2);g.fillStyle=ink;g.fill();
-    g.beginPath();g.moveTo(x-15,85);g.quadraticCurveTo(x,53,x+15,85);g.fill();
+  for(const [r,c] of [[50,'#16224a'],[48,'#7284a0'],[45,'#263355'],[36,'#efeee6']]){
+    g.beginPath();g.arc(68,62,r,0,Math.PI*2);g.fillStyle=c;g.fill();
   }
-  g.strokeStyle='#d4af50';g.lineWidth=11;
-  g.beginPath();g.moveTo(17,105);g.quadraticCurveTo(70,91,125,105);g.stroke();
+  g.fillStyle='#354a77';
+  for(let j=0;j<4;j++){
+    g.save();g.translate(68,62);g.rotate(j*right);
+    g.beginPath();g.moveTo(1,-2);g.quadraticCurveTo(-7,-29,0,-32);
+    g.bezierCurveTo(8,-34,28,-23,29,-16);
+    g.quadraticCurveTo(28,-7,1,-2);g.fill();g.restore();
+  }
+  g.beginPath();g.moveTo(11,106);g.quadraticCurveTo(68,79,124,106);
+  g.lineTo(121,117);g.quadraticCurveTo(68,94,14,117);g.closePath();g.fillStyle='#ebce70';g.fill();
   g.restore();
+}
+
+// A shallow stack of the same cutout gives the letters visible sides
+// when approached obliquely from the north. There is one canvas.
+function letterDepth(mesh){
+  if(!mesh?.material)return;
+  mesh.material.roughness=.98;
+  mesh.material.metalness=.13;
+  const edge=mesh.material.clone();
+  edge.color.setHex(0x42485c);
+  edge.emissiveIntensity=0;
+  for(const d of [.024,.048,.072]){
+    const q=mesh.clone(false);
+    q.position.set(0,0,-d);q.rotation.set(0,0,0);
+    q.material=edge;mesh.add(q);
+  }
 }
 
 function entrance(e){
@@ -146,6 +190,14 @@ function entrance(e){
   // View west from 福宁路. The solid corner of the south building is
   // to the viewer's left and the pool is to the right.
   const z=188.4;
+  for(const [start,end] of [[193.6,204.39],[213,233.51]]){
+    const n=Math.ceil((end-start)/2.73);
+    for(let i=0;i<n;i++){
+      const Z=start+(end-start)*(i+.5)/n;
+      const y=atGround(1161,Z);
+      block(1161,y-.085,Z,.61,.813+(i%3)*.04,(end-start)/n,[.82,1.06,.66],'hedge');
+    }
+  }
   for(const Z of [183.77,193.03]){
     const lo=Math.min(-.17,atGround(1161,Z)-.23);
     block(1160.75,lo,Z,1.45,4.12-lo,.692,render);
@@ -157,11 +209,12 @@ function entrance(e){
   for(const x of [1156.23,1161.19])block(x,3.97,z,.765,.52,10.68,render);
   for(let j=0;j<=6;j++){
     const t=z-4.59+j*1.53;
-    block(1158.73,3.992,t,4.76,.48,.47,render);
-    if(j<6)block(1158.72,4.389,t+.765,4.35,.05,1.12,'#a2b8b7','solarium');
+    block(1158.73,3.992,t,4.76,.48,.636,render);
+    if(j<6)block(1158.72,4.389,t+.765,4.35,.05,.934,'#cce0e1','eliteSkylight');
   }
   for(const x of [1156.23,1161.15])block(x,4.49,z,.808,.046,10.67,'#b4b5b0');
-  sign('',1161.585,base+5.106,z,right,8.84,1.414,{draw:lettering,glow:.16,day:.035});
+  for(const y of [4.55,5.34])block(1161.393,y,z,.021,.013,8.3,'#647174','metal');
+  letterDepth(sign('',1161.681,base+4.871,z,right,8.51,1.64,{draw:lettering,glow:.29,day:.015}));
   // Recess the folding grille behind the portal and keep the frontage
   // clear. It closes the private garden at the back of the gateway.
   for(let j=0;j<8;j++){
@@ -174,44 +227,16 @@ function entrance(e){
   walls.push([1156.64,183.87,1156.64,192.93]);
 }
 
-// Use an opaque mosaic surface for the shallow play pool. No extra
-// transparent water pass, avoiding any dependence on the main lake.
-function swimmingCourt(e){
-  const {block,post,atGround}=e;
-  const floor=Math.min(atGround(1152,173),atGround(1161,173),atGround(1161,183))-.23;
-  block(1156.9,floor,177.81,9.15,-floor,10.63,'#d6d4c9');
-  block(1156.68,0,177.82,6.68,.035,8.83,'#53b4d2','pave');
-  for(let j=1;j<6;j++)block(1153.34+1.113*j,.034,177.82,.036,.004,8.81,'#439fc8');
-  for(let j=1;j<8;j++)block(1156.68,.034,173.405+1.104*j,6.68,.005,.036,'#419ab9');
-  for(const k of [-1,1]){
-    block(1156.68+k*3.448,0,177.82,.21,.158,9.24,'#f7ca58');
-    block(1156.68,0,177.82+k*4.514,6.69,.158,.203,'#f3c87d');
-  }
-  // Timber trellis beside the west pool edge.
-  for(const x of [1149.58,1152.82]){
-    for(const z of [173.5,176.58,179.66])block(x,-.11,z,.167,2.78,.167,'#995c36');
-    block(x,2.67,176.58,.179,.19,6.86,'#87512e');
-  }
-  for(let i=0;i<16;i++)block(1151.21,2.844,173.31+i*.437,3.78,.114,.13,'#b57340');
-  block(1156.77,0,172.98,6.63,.431,.684,'#296692','pave');
-  // Small painted penguins on the tiled sill.
-  for(const [x,h] of [[1154.7,.89],[1156.11,.51],[1157.38,1.12],[1158.93,.73]]){
-    const y=.433;
-    post(x,y,172.98,h*.239,h*.45,'#1e2831',10,h*.193);
-    post(x,y+h*.45,172.98,h*.193,h*.321,'#1e2831',10,h*.138);
-    post(x,y+h*.75,172.98,h*.157,h*.187,'#24313b',10,h*.106);
-    post(x,y+h*.031,172.98+h*.127,h*.146,h*.671,'#f3f2dc',10,h*.094);
-    block(x,y+h*.751,172.98+h*.14,h*.121,h*.071,h*.17,'#ee992e');
-    for(const k of [-1,1])
-      block(x+k*.116*h,y,172.98+h*.151,h*.134,h*.06,h*.206,'#ffab39');
-  }
-}
-
 export function nurserySchool(env,base){
   const e=local(env,base);
+  if(env.mats?.white){
+    const m=env.mats.eliteSkylight=env.mats.white.clone();
+    m.emissive.setHex(0xc4e4f5);m.emissiveIntensity=.58;
+    env.night?.push([m,.13,.58]);
+  }
   const plans=nurseryPlan.map(s=>school(e,s));
   entrance(e);
-  swimmingCourt(e);
+  mosaicPool(e);
   grounds(e);
   return plans;
 }
@@ -284,20 +309,18 @@ function grounds(e){
     block(x,2.56,200.97,.035,.77,.035,'#f7be37');
   }
   for(const y of [2.81,3.04,3.27])block(1129.34,y,200.97,17.6,.035,.035,'#f7be37');
+  climbingWall(e);
   for(const [x,X,col] of [[1120.35,1129.3,'#638942'],[1129.3,1138.3,'#e1bc8f']]){
-    quad([[x,.18,203.98],[X,.18,203.98],[X,2.57,200.88],[x,2.57,200.88]],[0,.792,.611],col);
+    const slope=[[x,.18,203.98],[X,.18,203.98],[X,2.57,200.88],[x,2.57,200.88]];
+    if(x<1125)quad(slope,[0,.792,.611],'#dfedc3','hedge',[[0,0],[9,0],[9,4],[0,4]]);
+    else quad(slope,[0,.792,.611],col);
     for(let j=0;j<4;j++)for(let i=0;i<8;i++){
       const u=x+.66+1.07*i,y=.56+j*.512,v=203.52-j*.664;
       const c=x<1125?['#368bc8','#e49869','#368bc8','#e0cd28'][i%4]:['#fece34','#4a9cce','#d67956','#87a52c'][(j+i*3)%4];
       if(x>1125){
         block(u,y-.033,v,.149,.121,.17,c);
       }else{
-        // Coloured tyres set at the same tilt as the grass ramp.
-        for(let k=0;k<10;k++){
-          const a=k*Math.PI/5,b=(k+1)*Math.PI/5;
-          const edge=(angle,r)=>[u+r*Math.cos(angle),y+.079+r*.61*Math.sin(angle),v-r*.792*Math.sin(angle)];
-          quad([edge(a,.215),edge(a,.357),edge(b,.357),edge(b,.215)],[0,.792,.61],c);
-        }
+        tyre(quad,u,y,v,c);
       }
     }
   }

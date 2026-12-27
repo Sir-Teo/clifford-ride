@@ -1,7 +1,9 @@
 // The mapped track is 140 m by 61 m. A nominal 300 m inside lap fixes
 // the radius of the two turns once the straight is known.
+import {yuxianForecourt} from './yuxian-forecourt.js';
 export const straight=79,radius=(300-2*straight)/(Math.PI*2),lane=1.22;
 const cx=1025,cz=194.5;
+export const halfPitch=26.5;
 export function paintAthletics(g,w,h){
   g.translate(w/2,h/2);
   const oval=(r,fill)=>{
@@ -36,23 +38,29 @@ export function paintAthletics(g,w,h){
   g.strokeStyle='#68544c';g.lineWidth=.25;oval(radius-.46);
   // The north field photo shows sun-bleached turf and much darker
   // rectangular patches in the goal mouths.
-  g.fillStyle='#9a924d';g.fillRect(-49,-19,98,38);
+  // The planted infield continues past both short goal ends. A narrow
+  // red strip projects from the west and a broad fan from the east.
+  oval(radius-.57,'#88834f');
+  g.fillStyle='#87804b';g.fillRect(-49,-19,98,38);
   for(let i=0;i<14;i++){
-    g.fillStyle=i%2?'#a49c5e':'#999653';g.fillRect(-49+i*7,-19,7,38);
+    g.fillStyle=i%2?'#908653':'#897f4d';g.fillRect(-49+i*7,-19,7,38);
   }
+  g.fillStyle='#a95b48';g.fillRect(-60,-1.92,22,3.84);
+  g.beginPath();g.moveTo(38,-1.36);g.lineTo(48,-9.91);g.lineTo(54,-8.82);
+  g.lineTo(54,8.82);g.lineTo(48,9.91);g.lineTo(38,1.36);g.closePath();g.fill();
   let seed=127;
   const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
   for(let i=0;i<22000;i++){
     g.fillStyle=i%2?'rgba(90,74,29,.09)':'rgba(249,212,122,.12)';
     g.fillRect(-49+rnd()*97.6,-19+rnd()*37.7,rnd()*.53,rnd()*.32);
   }
-  g.strokeStyle='rgba(252,244,212,.83)';g.lineWidth=.11;
+  g.strokeStyle='rgba(244,235,202,.56)';g.lineWidth=.11;
   for(const s of [-1,1]){
-    g.fillStyle='#647341';g.fillRect(s*46,-5,-s*6,10);
-    g.strokeRect(s*46,-10.1,-s*10,20.2);g.strokeRect(s*46,-5.3,-s*4,10.6);
-    arc(s*38,0,.15);arc(s*38,0,5.5,s<0?-1.19:Math.PI-1.19,s<0?1.19:Math.PI+1.19);
+    g.fillStyle='#647341';g.fillRect(s*halfPitch,-5,-s*6,10);
+    g.strokeRect(s*halfPitch,-10.1,-s*10,20.2);g.strokeRect(s*halfPitch,-5.3,-s*4,10.6);
+    arc(s*(halfPitch-8),0,.15);arc(s*(halfPitch-8),0,5.5,s<0?-1.19:Math.PI-1.19,s<0?1.19:Math.PI+1.19);
   }
-  g.strokeRect(-46,-17.5,92,35);line(0,-17.5,0,17.5);arc(0,0,5.5);arc(0,0,.16);
+  g.strokeRect(-halfPitch,-17.5,2*halfPitch,35);line(0,-17.5,0,17.5);arc(0,0,5.5);arc(0,0,.16);
 }
 function court(g,w,h){
   g.fillStyle='#9f5448';g.fillRect(0,0,w,h);
@@ -68,11 +76,52 @@ function court(g,w,h){
     g.restore();
   }
 }
-export function yuxianSports({patch,box,ground,schoolGoal,cyl,walls},areas){
+// Keep lane stripes, drainage slots and surface grain readable on the
+// low-resolution compact apron. Reuse the patch material and its uniforms.
+export function trackFinish(mesh){
+  if(!mesh?.material)return;
+  const m=mesh.material,prepare=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.onBeforeCompile=s=>{
+    prepare(s);
+    s.vertexShader='varying vec2 trackPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ntrackPoint=position.xz-vec2(1025.,194.5);');
+    s.fragmentShader='varying vec2 trackPoint;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      {
+        vec2 t=trackPoint;
+        float dist=length(vec2(max(0.,abs(t.x)-${straight/2}),t.y))-${radius.toFixed(6)};
+        vec2 u=fract(floor(t*39.)*vec2(.1031,.1573));
+        float fleck=fract((u.x+u.y)*dot(u,u+26.21));
+        float aa=max(.008,fwidth(dist));
+        float fine=1.-smoothstep(.018,.11,max(fwidth(t).x,fwidth(t).y));
+        diffuseColor.rgb*=vec3(.83,.84,.86)*(1.+fine*.24*(fleck-.5));
+        if(dist>-.58){
+          float q=clamp(floor(dist/${lane}+.5),0.,6.)*${lane};
+          float stripe=1.-smoothstep(.015,.049+aa,abs(dist-q));
+          if(dist>=-.024){
+            vec3 rubber=vec3(.148,.052,.042)*(.92+fine*(fleck-.5)*.32);
+            diffuseColor.rgb=mix(diffuseColor.rgb,rubber,.69);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.5,.42),stripe*min(.79,.071/aa));
+          }else{
+            float slot=1.-smoothstep(.18,.31,abs(fract(t.x*6.8+t.y*5.)-.5));
+            float drain=1.-smoothstep(.105,.156+aa,abs(dist+.321));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46-.39*slot*fine),drain*min(1.,.25/aa));
+          }
+        }
+      }`);
+  };
+  m.customProgramCacheKey=()=>key+'-yuxian-track';
+}
+
+export function yuxianSports(env,areas){
+  const {patch,box,ground,schoolGoal,cyl,walls}=env;
   const y=ground(cx,cz)+.075;
-  patch(955,164,1095,225,12,paintAthletics,.075);
+  trackFinish(patch(955,164,1095,225,12,paintAthletics,.075));
+  yuxianForecourt(env,y);
+  schoolGoal(1045.6,y,211.87,0,1,3.24,1.61);
+  for(const x of [1043.98,1047.22])walls.push([x,211.87,x,213.57]);
   for(const side of [-1,1]){
-    const x=cx+side*46;
+    const x=cx+side*halfPitch;
     schoolGoal(x,y,cz,side,0,5.5,2.1);
     for(const z of [cz-2.75,cz+2.75])walls.push([x-.1,z,x+.1,z]);
     for(const z of [cz-17.5,cz+17.5]){

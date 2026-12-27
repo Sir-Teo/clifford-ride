@@ -106,7 +106,7 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
       }
       for(let i=0;i<5;i++){
         const y=first+i*floor,w=track?.46:.77;
-        if(track&&i<4)panel(l+w,r-w,y+.08,y+1.52,.022,cream);
+        if(track&&i<4)panel(l+w,r-w,y+.08,y+1.52,.022,'#e9bb60');
         const shade=((i*13+j*7)%11)*.026;
         panel(l+w,r-w,y+1.48,y+3.29,.041,[.29+shade,.37+shade,.48+shade],
           'foyer',uv(track?6:7));
@@ -114,7 +114,10 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
         if(track){
           panel(l+w,r-w,y+1.48,y+2.79,.082,flashing,'rail',uv(1.7));
           block(l+w-.08,r-w+.08,y+1.355,y+1.48,.005,.228,ledge);
-          ac(j%2?l+1:r-1,y+.51,.045);
+          const condenser=j%2?l+1:r-1;
+          ac(condenser,y+.51,.045);
+          panel(condenser-.54,condenser+.54,y+.169,y+.25,.398,'#878779','metal');
+          panel(condenser-.45,condenser+.45,y+.23,y+.79,.064,'#a8a59c','metal');
         }else if((i+j)%3===0&&!(entry&&j>=n-7&&j<=n-3))ac(l+.58,y+.49,.038);
       }
     }
@@ -142,8 +145,20 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
     const spacing=front?6.64:(len-2*left)/n;
     for(let i=0;i<n;i++){
       const u=left+spacing*(i+.5),w=front?1.58:1.75;
-      for(const [y,Y] of [[8.28,15.3],[17.02,roof-.12]])
-        panel(u-w,u+w,y,Y,.038,[.49,.5,.52],'solarium',uv(2,4));
+      for(const [y,Y] of [[8.28,15.3],[17.02,roof-.12]]){
+        panel(u-w,u+w,y,Y,.038,[.27,.28,.29],'solarium',uv(2,4));
+        if(front||side){
+          for(let j=0;j<=4;j++){
+            const x=u-w+j*w*.5;
+            panel(x-.041,x+.041,y,Y,.071,steel,'metal');
+          }
+          for(let j=0;j<=8;j++){
+            const z=y+(Y-y)*j/8;
+            panel(u-w,u+w,z-.027,z+.027,.078,'#303a3d','metal');
+          }
+          panel(u-w-.054,u+w+.054,y-.117,y,.104,shadow);
+        }
+      }
       panel(u-w,u+w,15.36,16.94,.035,cream);
       panel(u-w,u+w,side&&i===0?first+.04:4.27,6.58,.034,[.47,.54,.54],'solarium',uv(2));
     }
@@ -153,6 +168,13 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
         panel(len-2.69,len-1.36,1.1+i*3.72,1.87+i*3.72,.046,[.4,.46,.5],'foyer',uv(2));
     }
     if(!side)door(front?len-4.5:len/2,3.24);
+    if(side){
+      // Dark matching mullions beneath the painted gym band.
+      for(let j=0;j<3;j++){
+        const u=left+spacing*(j+.5);
+        for(let k=-1;k<=1;k++)panel(u+k*.88-.04,u+k*.88+.04,4.33,6.59,.06,steel,'metal');
+      }
+    }
   }
   gym(A,B,2,'front');gym(B,C,5);gym(C,D,1);gym(H,A,3,'side');
 
@@ -168,6 +190,19 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
       else panel(l,l+6.3,.31,3.48,.036,[.36,.39,.44],'solarium',uv(4));
     }
     door(7.37,3.49);
+    // The service end rises one storey above the low glazed podium. The
+    // dark return is just in front of the narrow stair windows.
+    block(.17,9.03,first,9.16,-3.61,0,tile,'plain',true);
+    panel(1.14,2.83,6.31,8.26,.039,'#434b50','solarium',uv(1));
+    block(-.01,9.11,9.1,9.23,-3.7,.09,ledge);
+    for(const u of [1.35,2.83,6.03,8.79])panel(u,u+.065,.64,8.99,.057,flashing,'metal');
+    for(const u of [23.8,30.8,37.8,44.8]){
+      for(let j=0;j<=4;j++){
+        const X=u+j*1.575;
+        panel(X-.04,X+.04,.25,3.53,.093,steel,'metal');
+      }
+      panel(u,u+6.3,2.52,2.615,.096,steel,'metal');
+    }
     block(4.81,10.08,3.59,3.76,0,1.26,flashing,'metal');
     for(const u of [5.9,6.89,9.43,17.84,19,22.3])ac(u,4.19,.25);
     for(const u of [11.94,16.83]){
@@ -199,7 +234,9 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
       const {len,panel,block,shelf,lettering,door,ac,parapet}=face(q,p[(j+1)%4]);
       parapet();
       shelf(.08,len-.08,-.039,.12,1.12,shadow,'pave');
-      if(j===0){
+      // The northern court faces the forested hill. Seen looking south,
+      // classroom casements are at left, the open gallery at right.
+      if(j===(second?0:1)){
         panel(0,len,lo,roof,0,tile);
         door(len*.5,3.22);
         for(let i=0;i<5;i++){
@@ -208,6 +245,11 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
             const l=k*len/4,r=(k+1)*len/4;
             panel(l+.78,r-.78,y+1.23,y+3.29,.025,[.37,.49,.65],'foyer',uv(7));
             panel(l+.78,r-.78,y+2.91,y+2.99,.051,steel,'metal');
+            if(!second){
+              panel(l+.79,r-.79,y+1.24,y+1.65,.101,steel,'rail',uv(1.1));
+              panel(l+.76,r-.76,y+1.65,y+1.697,.108,steel,'metal');
+              panel(l+.07,l+.151,y,y+floor,.057,'#b9bab2','metal');
+            }
             ac(l+1.48,y+.41,.045);
             if(k!==3)ac(r-.62,y+.41,.045);
           }
@@ -227,9 +269,16 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
           panel(l+1.04,l+2.31,y,y+2.62,-2.017,dark,'metal');
           panel(l+2.73,r-.78,y+.94,y+2.7,-2.017,[.23,.26,.31],'foyer',uv(4));
           shelf(l+3,l+5,Y-.267,-.69,-.81,flashing,'white');
+          if(!second){
+            // Service conduits and recessed lights repeat under the soffits.
+            panel(l+.025,r-.02,Y-.46,Y-.34,-1.49,steel,'metal');
+            panel(l+.25,l+.77,y+1.24,y+2.21,-2.01,(i+k)%3?'#853332':'#437071','metal');
+            panel(l+1.34,l+2.04,y+2.68,y+2.88,-2.016,'#b3c3bf','metal');
+          }
         }
         block(.39,len-.39,Y-.248,Y,-2.05,0,ledge);
         if(!i)continue;
+        if(!second)panel(.41,len-.41,y+1.54,y+1.594,-.064,'#303832','metal');
         panel(.395,len-.395,y,y+1.29,.001,tile);
         panel(len-.395,.395,y,y+1.29,-.16,tile);
         shelf(.395,len-.395,y+1.29,-.16,.001,flashing);
@@ -246,6 +295,13 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
     }
   }
   yuxianCourts.forEach(courtyard);
+  // Small white stair head over the central bay in the court photo.
+  {
+    const {len,block,panel}=face(c,d),u=len*.5;
+    block(u-2.16,u+2.16,roof,roof+2.66,-4.45,-.31,tile,'plain',true);
+    block(u-1.29,u+1.29,roof+2.01,roof+2.13,-.32,.46,ledge);
+    panel(u-.99,u+.99,roof+1.19,roof+1.93,-.27,'#bfc2b8');
+  }
 
   // The roof is a ring around each court, split at the connecting bridge.
   // The west section has a step where it meets the sports hall.
