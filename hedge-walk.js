@@ -246,8 +246,10 @@ export function hedgeWalk(W){
     const [x,z]=point(d,-3.21);
     items.push({x,z,k:0,s,stretch,crown,azimuth:d*1.96,c:[.61,.64,.58]});
   }
-  for(const [d,parkModel,c] of [[5.49,0,[.51,.49,.47]],[11.41,1,[.052,.062,.074]],
-    [18.6,1,[.029,.032,.036]],[28,3,[.14,.15,.17]],[35.2,0,[.56,.59,.62]]]){
+  // Photo 2 shows a swept headlamp and low silver roof in front of
+  // a dark car. The next pair show their rear windows up the hill.
+  for(const [d,parkModel,c] of [[5.18,2,[.206,.208,.213]],[10.44,7,[.043,.039,.041]],
+    [18.6,5,[.029,.032,.036]],[28,2,[.065,.062,.064]],[35.2,0,[.56,.59,.62]]]){
     const [x,z]=point(d,1.36);
     items.push({x,z,k:4,parkModel,c,s:(d<15?-1:1)*Math.PI/2-.004});
   }

@@ -5,6 +5,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {laundryLook,laundryFront} from '../laundry-view.js';
+import {compactHuoli} from '../huoli-fronts.js';
 
 W.setData(data);
 W.prepRoads();
@@ -13,12 +14,17 @@ const items=[],boxes=[],bars=[],mesh=new W.Buf(),foliage=new W.Buf();
 laundryFront({tops,items,V,lin:W.lin,buf:name=>name==='gardenSpray'?foliage:mesh,
   box:(...a)=>boxes.push(a),beam:(...a)=>bars.push(a)});
 
-test('the roof and four visible condenser positions follow the portrait reference',()=>{
-  assert.equal(laundryLook('#lakeview',W.ground),undefined);
+function portrait(){
   const {x,z,d,p,yaw,focus,fov}=laundryLook('#laundry',W.ground);
   const c=new T.PerspectiveCamera(fov,959/1280,.1,9000),y=W.ground(x,z)+focus;
   c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
   c.lookAt(x,y,z);c.updateMatrixWorld();
+  return c;
+}
+
+test('the roof and four visible condenser positions follow the portrait reference',()=>{
+  assert.equal(laundryLook('#lakeview',W.ground),undefined);
+  const c=portrait();
   assert.ok(!tops.some(t=>W.inside(t.p,c.position.x,c.position.z)));
   const project=([,x,y,z,,h,d])=>{
     const v=V(x,y+h/2,z+d/2).project(c);
@@ -91,4 +97,27 @@ test('outer shoots occupy the narrow leaf cells and sit in front of the wall bel
     if(x>2&&y>41)right++;
   }
   assert.ok(middle>50&&right>100);
+});
+
+test('the portrait includes the second row through gaps in the nearer Huoli skyline',()=>{
+  const c=portrait();
+  function interval(n){
+    const t=tops.find(t=>t.name===n+'座'&&compactHuoli(t,null,null,W.lin));
+    const corners=t.p.map(([x,z])=>V(x,t.top,z).project(c));
+    const u=corners.map(v=>(1+v.x)*959/2);
+    return {l:Math.min(...u),r:Math.max(...u),y:Math.min(...corners.map(v=>(1-v.y)*640))};
+  }
+  const [a,b,d,e]=[11,12,13,1].map(interval);
+  // Four separated near roofs occupy the middle three quarters of Photo 3.
+  assert.ok(a.l>90&&a.l<170&&e.r>690&&e.r<790);
+  for(const {l,r,y} of [a,b,d,e]){
+    assert.ok(r-l>100&&r-l<150);
+    assert.ok(y>500&&y<560);
+  }
+  // Each rear tower must clear the nearer silhouettes and the laundry roof.
+  for(const [n,left,right] of [[9,a,b],[8,b,d],[6,d,e],[5,d,e]]){
+    const {l,r,y}=interval(n);
+    assert.ok(Math.min(r,right.l)-Math.max(l,left.r)>9);
+    assert.ok(y>right.y+38&&y<618);
+  }
 });

@@ -1,4 +1,5 @@
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {parkBoughs} from '../qianse-boughs.js';
 import {northRoute} from '../qianse-brick.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -216,5 +217,26 @@ test('the high fork casts over the path with headroom for the rider',()=>{
       }
     }
     assert.ok(overhead>1500);
+  }
+});
+
+test('the forked trees keep the approach, north loop and gate clear in both profiles',()=>{
+  for(const compact of [false,true]){
+    const meshes={};
+    parkBoughs({...W,mats:{gardenSpray:true},buf:key=>meshes[key]??=new W.Buf()},compact);
+    let trunks=0,twigs=0,faces=0;
+    for(const b of Object.values(meshes)){
+      faces+=b.ni/3;
+      for(let i=0;i<b.nv*3;i+=3){
+        const [x,y,z]=b.P.subarray(i,i+3);
+        const height=y-W.ground(x,z);
+        if(z< -340&&z> -350&&x<118&&height<1.2)trunks++;
+        if(z< -340&&z> -344&&x>121&&height>1.5&&height<3.2)twigs++;
+        if(height>2.4)continue;
+        for(const [u,v] of parkRoute)assert.ok(Math.hypot(x-u,z-v)>.76);
+      }
+    }
+    assert.ok(trunks>100&&twigs>150);
+    assert.ok(faces<(compact?9000:13000));
   }
 });

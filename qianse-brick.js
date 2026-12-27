@@ -60,7 +60,18 @@ export function brickPlants(items){
       [-2.93,17.55,1.17],[-3.88,22.53,1.05],[-3.72,28.81,1.37],[-3.38,33.91,1.04],
       [1.7,10.59,1.39],[1.21,14.98,1.06],[1.91,20.21,1.37],[.55,26.49,1.08],
       [.11,30.15,1.25],[.6,34.47,.98],[1.98,3.02,1.18],[-2.01,2.29,1.06]]){
-    add(u,d,0,s,[.54,.65,.57],d>20?0:1);
+    const near=d<18;
+    add(u,d,0,near?s*.72:s,near?[.81,.92,.65]:[.54,.65,.57],d>20?0:1);
+    if(near)items.at(-1).growth=1.39+.31*Math.sin(d);
+  }
+  // Matt undergrowth on both sides of the gate. Keep the globes and
+  // tiled plaque above the lowest leaves of the left hedge.
+  for(let i=0;i<10;i++){
+    const d=9.28+.89*i;
+    add(2.77+.21*Math.cos(i),d,2,1.41+.39*Math.sin(i),[.82,.89,.63]);
+    add(1.76+.19*Math.sin(i),d,2,.91+.19*Math.cos(i),[.68,.81,.69]);
+    add(-4.24-.28*i,13.67+.41*Math.sin(i),2,1.72+.16*Math.cos(i),[1.12,1.19,.84]);
+    if(i<6)add(-4.39+.22*Math.cos(i),6.12+.56*i,2,1.95+.44*Math.sin(i),[.69,1.01,.75]);
   }
   for(let i=0;i<24;i++){
     const d=13.76+i*.94;
@@ -80,7 +91,8 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
     points.map(([x,,z])=>[x*.74,z*.74]),lin(c),undefined,shade);
   const clay=['#c9ac99','#d6baac','#c8ac9b','#d8bfb1','#ceb5a9','#ccb19d'];
   function joint(a,b,c,d,color){
-    const shade=([x,,z])=>.89+.083*Math.cos(x*4.8-z*2.2)+.056*Math.sin(z*8.6+x*2.6);
+    const shade=([x,,z])=>.94+.14*Math.cos(x*4.8-z*2.2)+.12*Math.sin(z*8.6+x*2.6)+
+      .16*Math.sin(x*2.7-z*2.8)+.09*Math.sin(13*x+11*z);
     const q=[a,b,c,d];
     flat(stone,q,color,q.map(shade));
   }
@@ -223,26 +235,16 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
     post(u,d,.54,.044,.24,.24,c,bed);
     post(u,d,.57,.01,.227,0,'#473728',bed);
   }
-  const wood='#74604a';
-  post(1.76,6.02,-.032,.69,.077,.049,wood,bed,1.84,6.08);
-  const spray=(x,z,y,f)=>{
-    for(let i=0;i<68;i++){
-      const a=tau*rand(),r=.57*f*rand(),u=x+r*Math.cos(a),d=z+r*Math.sin(a),h=y+f*(rand()-.45)*.53;
-      const l=.117*f,w=.013*f;
-      leaves.quad(p(u,d,h),p(u+.43*l*Math.cos(a),d+.43*l*Math.sin(a)+w,h+.003),p(u+l*Math.cos(a),d+l*Math.sin(a),h-.044),
-        p(u+.45*l*Math.cos(a),d+.45*l*Math.sin(a)-w,h-.009),up,uv,lin(['#678153','#78855e','#3d593c'][i%3]));
-    }
-  };
-  for(let i=0;i<8;i++){
-    const u=1.84+.65*Math.cos(i*2.4),d=6.08+.45*Math.sin(i*2.4),h=1.62+rand()*.84;
-    post(1.84,6.08,.64,h-.64,.029,.009,wood,bed,u,d,6);
-    for(let j=0;j<4;j++){
-      const v=u+rand()-.5,e=d+rand()-.5;
-      post(u,d,h,.52,.009,.002,wood,bed,v,e,4);
-      spray(v,e,h+.5,1.05);
-    }
+  // The label attaches to the fork in qianse-boughs.js.
+  pier(1.68,5.97,1.214,.091,.024,.107,'#58ab85',leaves);
+  // Bedding pots behind the small tree. Long leaves droop over the rim.
+  for(const [x,d] of [[2.04,6.64],[2.85,7.91]])for(let i=0;i<43;i++){
+    const a=i*2.41,c=Math.cos(a),s=Math.sin(a),l=.17+.24*rand();
+    const q=(t,b)=>p(x+c*l*t-b*s,d+s*l*t+b*c,.545+l*t*(1.88-1.69*t));
+    const tone=lin(['#738e46','#495d2d','#6c824b'][i%3]);
+    leaves.quad(q(0,0),q(.36,-.024),q(.64,0),q(.36,.024),up,uv,tone);
+    leaves.quad(q(.41,0),q(.62,-.023),q(1,0),q(.62,.023),up,uv,tone);
   }
-  pier(1.56,5.97,1.24,.098,.024,.129,'#58ab85',leaves);
   // Two slopes of lawn and clumps of arching variegated strap leaves.
   function tuft(u,d,h,bright){
     for(let i=0;i<14;i++){

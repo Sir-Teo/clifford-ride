@@ -36,6 +36,10 @@ test('hedge collisions stay outside the path and roadway',()=>{
   }
   const cars=items.filter(t=>t.k===4);
   assert.equal(cars.length,5);
+  const [silver,dark,rear]=cars;
+  assert.equal(silver.parkModel,2);
+  assert.ok(silver.c.every(c=>c>.18&&c<.24)&&dark.c.every(c=>c<.06));
+  assert.ok(Math.sin(silver.s)<-.99&&Math.sin(dark.s)<-.99&&Math.sin(rear.s)>.99);
   for(const [i,{x,z}] of cars.entries()){
     assert.ok(offset(x,z)+.92<2.3);
     if(i)assert.ok(x-cars[i-1].x>5);

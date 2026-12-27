@@ -4,9 +4,11 @@ import {laundryFoliage} from './laundry-foliage.js';
 const x=-45.35,z=-473.2,roof=41.65;
 export function laundryLook(hash,ground){
   if(hash!=='#laundry')return;
-  const d=17.18,yaw=-.289,p=-.086;
-  return {x:x-.087,z,d,yaw,p,focus:roof-.78-ground(x-.087,z)-Math.sin(p)*d,
-    fov:64.8,minHorizontalFov:47,minD:7};
+  // Moving closer keeps the AC units at their measured image scale
+  // while including the second row of towers beyond the courtyard.
+  const d=13.25,yaw=-.304,p=-.055,target=x+.148;
+  return {x:target,z,d,yaw,p,focus:roof-.046-ground(target,z)-Math.sin(p)*d,
+    fov:88,minHorizontalFov:47,minD:7};
 }
 
 const ivory='#ebeae5',edge='#c1c2bc',iron='#292d30',uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -202,7 +204,7 @@ export function laundryFront({tops,box,buf,beam,V,lin,items,mats}){
   // Broad crowns mark the flanks. The smaller crown in the foreground
   // stops just under the washing, preserving the sightline across the lane.
   for(const [u,d,s,stretch,azimuth,crown] of [
-    [-2.32,5.673,1.56,1.156,1.32,0],[5.252,6.25,1.37,1.74,3.61,1],
+    [-2.32,5.673,1.56,1.177,1.32,0],[6.512,6.25,1.37,1.862,3.61,1],
     [-6.64,5.65,.97,1.49,4.67,0],[-2.82,8.59,1.061,1.656,.89,3],
     [1.48,10.23,1.136,1.68,1.87,3]
   ])items.push({x:x+u,z:z+d,k:0,s,stretch,azimuth,crown,c:[.465,.56,.51]});

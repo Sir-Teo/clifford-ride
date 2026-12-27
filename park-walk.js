@@ -1,3 +1,4 @@
+import {parkBoughs} from './qianse-boughs.js';
 import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-brick.js';
 // The photographer identified the sculptures in photo 4 as 千色园.
 // The precise location and connection to photo 5 are estimates.
@@ -82,11 +83,11 @@ export function parkPlants(items){
     plant(8.68+.06*j,-4.09-.39*j,{k:2,s:.79+.04*Math.cos(j),c:[1.23,1.28,.85]});
     plant(9.08+.08*j,2.59+.41*j,{k:2,s:.81+.05*Math.sin(j),c:[1.11,1.23,.84]});
   }
-  // The forked trunk beyond the ears and a shorter crown in the gap.
-  plant(7.92,-4.79,{k:0,s:1.13,crown:1,c:[.6,.71,.59]});
-  plant(9.35,-3.56,{k:0,s:.99,crown:0,c:[.69,.78,.66]});
-  // Two low, spreading crowns on either side of the opening.
-  plant(-5.82,-2.47,{k:0,s:1.78,growth:.74,crown:1,c:[.78,.88,.66]});
+  // Lift the pair of crowns behind the ears above the diagonal forks.
+  plant(7.92,-4.79,{k:0,s:.92,growth:1.52,crown:1,c:[.76,.98,.51]});
+  plant(9.35,-3.56,{k:0,s:.83,growth:1.71,crown:1,c:[1.02,1.18,.65]});
+  // Keep a break in the high canopy over the approach to the opening.
+  plant(-5.82,-2.47,{k:0,s:1.35,growth:1.35,crown:1,c:[.78,.88,.66]});
   plant(-4.2,-5.08,{k:0,s:1.02,crown:0,c:[.67,.71,.65]});
   // A clipped run of shrubs makes a low backdrop across the bend.
   for(let j=0;j<8;j++){
@@ -106,7 +107,7 @@ export function parkPlants(items){
   }
   for(let i=0;i<24;i++){
     const d=-19.5+1.48*i;
-    plant(d,-7.12-.62*Math.cos(i),{k:2,s:2.19+.65*Math.sin(i*2.),
+    plant(d,-7.12-.62*Math.cos(i),{k:2,s:d> -4&&d<8?.87+.33*Math.sin(i*2.):2.19+.65*Math.sin(i*2.),
       c:[.81,.92,.73]});
   }
   for(const side of [-1,1]){
@@ -114,7 +115,7 @@ export function parkPlants(items){
       const v=d+side*(.76+.85*Math.sin(2.49*d));
       const u=side*(width(v)+1.25+Math.abs(Math.sin(v)))+bend(v);
       const reach=side>0&&d===-6.5;
-      plant(v,u,{k:0,s:reach?1.81:1.08+.29*Math.sin(v),growth:reach?.72:1,
+      plant(v,u,{k:0,s:reach?1.25:1.08+.29*Math.sin(v),growth:reach?1.42:1.16,
         crown:d>11||Math.sin(v*2)>.35?1:0,c:[.58,.65,.63]});
     }
     for(let i=0;i<100;i++){
@@ -125,6 +126,9 @@ export function parkPlants(items){
         {k:2,s:.45+.19*Math.cos(2*d),c:[1.18,1.12,.88]});
     }
   }
+  // Low shrubs beyond the mesh break the roofline into small glimpses.
+  for(let j=0;j<10;j++)plant(.5+j*1.05,-8.7-.52*Math.cos(j),
+    {k:2,s:2.86+.66*Math.cos(j*2),c:[.68,.85,.72]});
   brickPlants(items);
 }
 const up=[0,1,0];
@@ -133,15 +137,16 @@ const uv=[[0,0],[0,1],[1,1],[1,0]];
 // crosses over the pale path. Use the folded leaf atlas after the villa
 // materials have loaded, keeping the mottled shadow as the rider passes.
 export function parkCanopy(W,compact){
+  parkBoughs(W,compact);
   const r=W.rng(45081),bark=W.lin('#665544');
   const {root,woodPath,branch,spray}=gardenShoot({...W,x:X+2.47,z:Z-5.82,dx:1,dz:0},r);
   const leaves=['#465a32','#657935','#819441','#859846','#b0b54c'].map(W.lin);
   const fork=woodPath(root(0,0),bark,[
     [0,0,0,.163],[-.08,2.13,.11,.141],[-.55,3.12,1.17,.136],
-    [-1.16,3.85,2.59,.112],[-1.81,4.36,4.32,.091],
-    [-2.34,4.61,5.83,.078],[-3.87,5.42,7.81,.011]
+    [-1.16,4.36,2.59,.088],[-1.81,4.95,4.32,.061],
+    [-2.34,5.32,5.83,.041],[-3.87,5.53,7.81,.011]
   ],8,4);
-  const arms=compact?13:22;
+  const arms=compact?9:15;
   for(let i=0;i<arms;i++){
     const t=(i+.5)/arms,a=i*2.4,base=fork.getPoint(.56+t*.42);
     const joint=base.clone().add(new T.Vector3(.71*Math.cos(a),.35+.35*r(),.62*Math.sin(a)));
@@ -152,10 +157,10 @@ export function parkCanopy(W,compact){
       const p=joint.clone().lerp(tip,(j+1)/9),angle=a+j*2.4;
       const q=p.clone().add(new T.Vector3(.51*Math.cos(angle),-.14+.44*r(),.53*Math.sin(angle)));
       branch(p,q,.009,.002,bark,3);
-      for(let k=0;k<8;k++){
-        const az=k*2.4+angle,l=.34+.49*r();
+      for(let k=0;k<7;k++){
+        const az=k*2.4+angle,l=.28+.39*r();
         const end=q.clone().add(new T.Vector3(l*Math.cos(az),-.32+.57*r(),l*Math.sin(az)));
-        spray(q,end,.16+.19*r(),r()*2.7-1.35,leaves[Math.floor(r()*5)],1.15+.55*r(),true);
+        spray(q,end,.16+.19*r(),r()*2.7-1.35,leaves[Math.floor(r()*5)],.69+.47*r(),true);
       }
     }
   }
@@ -197,7 +202,7 @@ export function parkWalk(W){
     // Soft light between overlapping crowns, mottled in the open centre.
     const gap=.5+.21*Math.sin(x*2.25+z*3.3)+.16*Math.sin(z*1.7-x*1.37)+
       .12*Math.cos(x*10+z*5.8)+.09*Math.cos(z*13-x*7.4);
-    return edge*(.56+.54*T.MathUtils.smoothstep(gap,.18,.9));
+    return edge*(.48+.88*T.MathUtils.smoothstep(gap,.17,.82));
   }
   for(let i=0;i<300;i++){
     const a=begin+i*.16,b=a+.16;
