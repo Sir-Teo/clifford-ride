@@ -27,6 +27,7 @@ export function edgeVerge(items){
   for(const t of items){
     const {x,z,k}=t;
     if(k>2||z< -541||z>40)continue;
+    if(x===111.5&&z===42.5){t.x=112.15;t.z=46.91;continue}
     if(x===109.5&&z===-330.8){t.x=114.41;t.z=-329.06;continue}
     if(x===111.9&&z===32.6){t.x=117.65;t.z=32.54;continue}
     const offset=x-eastKerb(z);

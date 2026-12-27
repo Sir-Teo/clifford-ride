@@ -37,6 +37,7 @@ import {letterVerge} from './wonderland-letters.js';
 import {clearTableParking} from './luyi-tables.js';
 import {surveyLook} from './survey-camera.js';
 import {qianseMart,martVerge} from './qianse-mart.js';
+import {playFloor,playTerrace} from './qianse-play.js';
 import {gardenWall,edgeVerge} from './qianse-edge.js';
 import {courtEntrance,courtVerge} from './qianse-court.js';
 import {qianseGrove} from './qianse-grove.js';
@@ -645,6 +646,7 @@ qiansePlaza(W);
 qianseMart(compactSite(S));
 courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
+const playPlants=playTerrace(compactSite(S));
 if(!compact)luyiVerge(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip,undefined,compact);
@@ -699,6 +701,8 @@ const surf=(x,z)=>{
     const [a,b]=bank.get(Math.floor(z));
     if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
   }
+  const play=playFloor(x,z);
+  if(play!=null)return play;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
@@ -811,6 +815,7 @@ parkPlants(items);
 martVerge(items);
 courtVerge(items);
 edgeVerge(items);
+items.push(...playPlants);
 if(bank)lakePlants(items,ground,lakeLevel,bank);
 items.push(...walkItems);
 clearMedianLamps(items);
