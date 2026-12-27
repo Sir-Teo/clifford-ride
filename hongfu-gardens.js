@@ -36,7 +36,14 @@ export function palmBed({ground,buf,mats,walls},start,end,axis=middle,radius=x=>
   const kerb=buf('kerb',start,-603),paint=buf('white',start,-603);
   const leaves=buf(mats?.fuyiLeaves?'fuyiLeaves':'hedge',start,-603);
   const centre=buf('hedge',start,-603);
-  const a=start+radius(start),b=end-radius(end),n=Math.ceil((b-a)/1.32);
+  // The radius changes along the road. Evaluate it at the centre of
+  // each semicircle so its far edge lands flush at the given station.
+  let a=start,b=end;
+  for(let i=0;i<3;i++){
+    a=start+radius(a);
+    b=end-radius(b);
+  }
+  const n=Math.ceil((b-a)/1.32);
   let distance=0;
   function row(x,t){
     const z=axis(x),u=Math.cos(t),v=Math.sin(t),r=radius(x);

@@ -1,6 +1,6 @@
 # Worn zebra crossings
 
-The 240 surface markings and two halves of the [迎福路 crossing](office.md) use the same bar dimensions and spacing. The 2,024 white bars measure 3.20 × 0.45 m with a 0.95 m pitch. The game retains its original dimensions, including the clearance around pedestrians and parked cars. The [tactile strips](tactile.md) use the same crossing list.
+The 237 standard crossings and the paired crossings at [名望天下](mingwang.md) and [迎福路](office.md) use the same bar dimensions and spacing. The 2,016 white bars measure 3.20 × 0.45 m with a 0.95 m pitch. The game retains its original dimensions, including the clearance around pedestrians and parked cars. The [tactile strips](tactile.md) use the same crossing list.
 
 Guangzhou’s [urban traffic facilities guide, page 79](https://jtj.gz.gov.cn/attachment/7/7350/7350875/8914124.pdf#page=79) recommends reflective thermoplastic road markings. A [local project description, page 18](https://sthjj.gz.gov.cn/attachment/7/7875/7875156/9104826.pdf#page=18) specifies solid white crossing bars. These inform the paint appearance. Stripe wear, lane tracks and crossing locations are illustrative. The renderer uses ordinary rough surface lighting without simulating retroreflective beads.
 

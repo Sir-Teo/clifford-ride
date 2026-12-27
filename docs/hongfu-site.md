@@ -8,6 +8,10 @@ The Guangzhou planning department's [amended drawing for BC0104016](https://ghzy
 
 The [model](../hongfu-site.js) depicts the foundation work visible in the aerial. Its date is uncertain. The depth, bracing, colours, crane height and boom angle are estimates. A guard checks the footprint before the terrain is lowered. The perimeter and street elevations stay fixed. The map keeps the worksite boundary for navigation. Current construction height remains unverified.
 
+Both profiles now draw the same excavation inside this outline. The compact map records the full crane height in the roof table. Treating that entry as an ordinary facade previously filled the entire site.
+
+At the southwest corner [the turn from 鸿福路](https://map.baidu.com/@12617398.72,2611994.53,19z#panoid=09004800122212280838270496P&panotype=street&heading=80&pitch=1&l=19&tn=B_NORMAL_MAP) and [the close fence view](https://map.baidu.com/@12617405.53,2611994.86,19z#panoid=09004800122212280838284086P&panotype=street&heading=48&pitch=-8&l=19&tn=B_NORMAL_MAP) show a pale corrugated return beside green panels, black portable rails with yellow tape and a concrete apron. Their [modelled placement](../mingwang-bend.js) follows the December 2022 street images. The join to the later excavation is approximate. The temporary fence and the crane may date from different phases. Older parking aisles and construction notices are omitted.
+
 ## 绿怡十五街25号
 
 [OpenStreetMap way 1427825623](https://www.openstreetmap.org/way/1427825623/history) identifies a single four-storey apartment block at this address. Its rectangular roof is visible near the west end of the row in [the aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227758/427181). The [façade](../luyi-25.js) follows the mapped footprint. The front steps face 绿怡十五街. The side of the entrance, the window pattern and the materials follow nearby buildings and remain estimates.

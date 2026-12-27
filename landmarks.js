@@ -908,6 +908,7 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.tunnel&&q.i===188&&d>=28&&d<479)continue;
       if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(W.D.mingwang&&x>694&&x<785&&z> -606.5&&z< -595.9)continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;
@@ -998,7 +999,7 @@ export function compactLandmarks(scene){
   mats.lobbyGlass??=mats.foyer;
   if(W.D.mingwang){
     makeMingwangPodium(north);
-    lakeItems.push(...mingwangBend(north));
+    lakeItems.push(...mingwangBend({...north,patch}));
     mingwangLobby(north,{x:665.1,z:-632.7,name:'5座'});
   }
   northernApproaches(north);

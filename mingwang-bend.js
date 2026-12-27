@@ -64,6 +64,7 @@ function refuge({patch,ball,cyl,solid,ground,rng}){
 
 export function mingwangBend(site){
   const {ground,box}=site;
+  if(site.D?.hongfu)worksGate(site);
   base(site);
   palmBed(site,698.45,crossing-2.58,centre,radius);
   palmBed(site,crossing+2.58,772.48,centre,radius);
@@ -82,4 +83,65 @@ export function mingwangBend(site){
     site.cyl('metal',x,y+2.39,z,.126,.133,'#595340',8);
   }
   return items;
+}
+
+// Temporary return seen from the eastern end of the street. The longer
+// green run across the excavation itself belongs to hongfu-site.js.
+export function worksGate({ground,patch,box,walls,rng}){
+  const rand=rng(43995);
+  patch(791,-606,813,-586,5,(g,w,d)=>{
+    g.beginPath();
+    for(const [i,[x,z]]of [[2.7,0],[22,0],[22,17.5],[17,d],[0,19.4],[.9,9]].entries())
+      g[i?'lineTo':'moveTo'](x,z);
+    g.closePath();g.clip();g.fillStyle='#86827b';g.fillRect(0,0,w,d);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){
+      g.fillStyle=['#99958b','#a29b91','#94928d'][Math.floor(rand()*3)];
+      g.fillRect(i*5.5,j*5,5.46,4.95);
+    }
+    for(let i=0;i<3000;i++){
+      g.fillStyle=i%2?'#655f5739':'#ede7d525';
+      g.fillRect(w*rand(),d*rand(),.21,.22);
+    }
+  },.083);
+  const abut=[[799,-604.5],[798.1,-595.3],[811.35,-593.64]];
+  for(let i=1;i<abut.length;i++){
+    const [a,b]=abut[i-1],[A,B]=abut[i],length=Math.hypot(A-a,B-b);
+    const n=Math.ceil(length/1.55),w=length/n,ry=Math.atan2(b-B,A-a);
+    const c=Math.cos(ry),s=Math.sin(ry);
+    walls.push([a,b,A,B]);
+    for(let j=0;j<n;j++){
+      const x=a+c*w*(j+.5),z=b-s*w*(j+.5),g=ground(x,z);
+      const steel=j%3===1?'#c3c2ad':'#c9c7b1';
+      box('metal',x,g-.25,z,w+.01,2.14,.044,steel,ry);
+      box('metal',x,g+1.89,z,w+.01,.047,.08,'#a2a18a',ry);
+      for(let k=-3;k<3;k++){
+        const u=k*w/6;
+        box('metal',x+c*u,g-.17,z-s*u,.026,2.06,.094,k===-3?'#82857a':'#b4b3a0',ry);
+      }
+    }
+  }
+  // Short black barriers with yellow bands and two outward feet.
+  for(const [x,z,yaw]of [[795.4,-596.2,1.39],[796.67,-594.28,-.27],
+    [800.96,-593.37,-.07],[804.24,-592.99,-.16],[808.1,-592.4,-.21]]){
+    const at=u=>[x+u*Math.cos(yaw),z-u*Math.sin(yaw)];
+    const shade='#25282a',band='#d59c31',a=at(-1),b=at(1);
+    walls.push([...a,...b]);
+    const g=ground(x,z);
+    const slope=Math.atan2(ground(...b)-ground(...a),2);
+    for(const h of [.33,1.1]){
+      box('metal',x,g+h,z,2.03,.038,.039,shade,yaw,0,slope);
+      for(const u of [-.72,.72]){
+        const [X,Z]=at(u);
+        box('metal',X,g+h+u*Math.tan(slope)-.002,Z,.185,.043,.044,band,yaw,0,slope);
+      }
+    }
+    for(let i=-3;i<=3;i++){
+      const [X,Z]=at(i/3),y=g+i*Math.tan(slope)/3;
+      if(Math.abs(i)===3){
+        box('metal',X,y+.081,Z,.049,.045,.464,shade,yaw);
+        box('metal',X,y+.102,Z,.04,1.01,.042,shade,yaw);
+        box('metal',X,y+.81,Z,.044,.12,.046,band,yaw);
+      }else box('metal',X,y+.348,Z,.022,.763,.024,shade,yaw);
+    }
+  }
 }
