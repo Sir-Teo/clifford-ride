@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. Every 3D ride starts with the bike stopped. Pedal and steer with W/A/S/D or drag on the screen. Local development needs no build step.
 
-Use **Places → Streets** to [choose a starting point](docs/street-review.md) by neighbourhood. The bike faces along the route, ready to ride. The first tab lists the original map destinations.
+Use **Places → Streets** to [choose a starting point](docs/street-review.md) by neighbourhood. The bike faces along the route, ready to ride. The first tab lists the original map destinations. **Clifford Lake** opens the [west shore walk](index.html#lakewalk) by the viewpoint in Photo 1.
 
 In the 3D map, choose **Places → Qianse Garden (千色园)** to [ride past the rabbit and tortoise](index.html#parkride) towards the round plaza. Choose **Places → Photo views** to switch between the [lake](index.html#lakeview), [hedge walk](index.html#hedgewalk), [laundry balconies](index.html#laundry), [rabbit and tortoise](index.html#tortoise), [brick path](index.html#brickwalk) and 18th Street. See [photographs and street evidence](docs/photo-views.md) for camera locations, sources and estimates.
 

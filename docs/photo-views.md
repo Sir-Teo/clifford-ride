@@ -1,6 +1,6 @@
 # Photographs and street evidence
 
-On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Ride nearby** starts the bicycle on the park path or on the nearest suitable street. **Full map** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
+On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Ride nearby** starts the bicycle on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Full map** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
 
 The eight supplied photographs and the 8.73-second clip guided the geometry, lighting and camera angles. The game renders these scenes from the world model. The original media and the external reference images stay outside the repository.
 

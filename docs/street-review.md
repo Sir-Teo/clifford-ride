@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The 44 [ride starts](../ride-starts.js) include 43 streets and the path in 千色园. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The 45 [ride starts](../ride-starts.js) include 43 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 

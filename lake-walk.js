@@ -1,0 +1,218 @@
+// Western shore of 祈福湖. The open areas in tools/places.py locate the
+// round lookout and the southern bend. The approach through the trees
+// from 环湖西路 and the short bend behind Photo 1 are estimates.
+import * as T from './lib/three.module.min.js';
+import {seg,spatialHash} from './navigation.js';
+
+const smooth=T.MathUtils.smoothstep;
+const line=new T.CatmullRomCurve3([
+  [244.32,697],[252,697],[258.7,700.8],[264,713.5],[263,724],
+  [266.4,733.4],[274.1,738.1],[278.1,740.4],[279.1,745.6],
+  [277.98,755.1],[276.65,767.8],[274.7,780.5],[270.45,790.8],
+  [274,799.1],[283.45,814.6],[282.8,823.4],[278.1,834.4]
+].map(([x,z])=>new T.Vector3(x,0,z)));
+line.arcLengthDivisions=2048;
+const length=line.getLength(),steps=Math.ceil(length/.85);
+export const lakeRoute=line.getSpacedPoints(steps).map(({x,z})=>[x,z]);
+const index=spatialHash(8);
+for(let i=1;i<lakeRoute.length;i++){
+  const [x,z]=lakeRoute[i-1],[u,v]=lakeRoute[i];
+  index.put(Math.min(x,u)-4,Math.min(z,v)-4,Math.max(x,u)+4,Math.max(z,v)+4,i);
+}
+const radius=(x,z)=>Math.hypot(x-283,z-768);
+function near(x,z,pad){
+  if(x<239||x>292||z<692||z>839)return false;
+  if(radius(x,z)<6.67+pad)return true;
+  for(const i of index.get(x,z)){
+    if(seg(x,z,lakeRoute[i-1],lakeRoute[i])[0]<1.34+pad)return true;
+  }
+  return false;
+}
+export const lakePaving=(x,z)=>near(x,z,0);
+
+// The original straight footpath is read from the survey, including the
+// bend near the crossing. Leave a flush connection to its eastern edge.
+export function bankLimits(water,walk){
+  const bounds=new Map();
+  for(let z=701;z<=800;z++){
+    const cross=points=>{
+      let x=Infinity;
+      for(let i=1;i<points.length;i++){
+        const [a,b]=points[i-1],[u,v]=points[i];
+        if(z<Math.min(b,v)||z>Math.max(b,v)||b===v)continue;
+        const p=a+(u-a)*(z-b)/(v-b);
+        if(Math.abs(p-282)<Math.abs(x-282))x=p;
+      }
+      return x;
+    };
+    const a=cross(walk.p)+walk.w*.5,b=cross(water.o)-.24;
+    if(!Number.isFinite(a+b)||a>=b)throw new Error('Invalid west shore at '+z);
+    bounds.set(z,[a,b]);
+  }
+  return bounds;
+}
+
+// The western lookout is level. Replant the bank between the original
+// footpath and the retaining wall instead of exposing the low terrain grid.
+const back=z=>z<769.1?272.5+(769.1-z)*3.9/57.9:272.5-(z-769.1)*6.9/11.6;
+const grade=(x,z,g,level)=>{
+  const shore=smooth(x-back(z),1,8)*smooth(z,701,712)*(1-smooth(z,787,800));
+  const apron=1-smooth(radius(x,z),6.7,15);
+  const hill=smooth(z,725,739)*(1-smooth(z,773,799))*smooth(x-back(z),1,4.6);
+  const crest=level+.51+.19*smooth(x,276.5,278.4)*(1-smooth(x,279,283))*(1-smooth(z,750,763));
+  return g+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
+};
+export function lakeFloor(x,z,ground,level){
+  const crest=.034*smooth(z,739,743)*(1-smooth(z,754,761))*smooth(x,275.5,277.5);
+  const joins=.159*(1-smooth(x,244.45,247.4))-.018*smooth(z,831.2,834.1);
+  return grade(x,z,ground(x,z),level)+.101+crest+joins;
+}
+export function bankFloor(x,z,ground,level){
+  return x>250&&x<310&&z>701&&z<800?grade(x,z,ground(x,z),level):ground(x,z);
+}
+function plantBank({buf,ground},level,bounds){
+  const rows=[];
+  for(const [z,[a,b]] of bounds){
+    const row=[];
+    for(let j=0;j<=36;j++){
+      const x=a+(b-a)*j/36;
+      const y=bankFloor(x,z,ground,level);
+      // Bring the original mottled turf through the mesh at its inland edge.
+      const feather=smooth(y-ground(x,z),0,.15);
+      row.push([x,y-.07+.092*feather,z]);
+    }
+    rows.push(row);
+  }
+  for(let i=1;i<rows.length;i++){
+    for(let j=1;j<rows[i].length;j++){
+      const p=[rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]];
+      const f=.215+.033*Math.sin(i*.38+j*.3)+.03*Math.sin(j*2.7-i*.4);
+      buf('hedge',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.93,z*.93]),[f,f*1.21,f*.75]);
+    }
+  }
+}
+
+export function lakePlants(items,ground,level,bounds){
+  // Move existing trees out of the paving, keeping their colours and
+  // random sequence elsewhere in the estate.
+  for(const t of items){
+    if(t.k>3||!near(t.x,t.z,.92))continue;
+    const x=t.x,z=t.z;
+    for(let d=1;d<=15;d++){
+      const u=x-d;
+      if(u>246&&!near(u,z,1.03)){t.x=u;break}
+      if(x+d<281&&z<730&&!near(x+d,z,1.03)){t.x=x+d;break}
+      if(!near(x,z-d,1.03)){t.z=z-d;break}
+    }
+  }
+  for(const t of items)if(t.k<3&&t.y==null&&t.x>250&&t.x<310&&t.z>701&&t.z<800){
+    const [a,b]=bounds.get(Math.floor(t.z));
+    if(t.x>a&&t.x<b)t.y=bankFloor(t.x,t.z,ground,level)-.085;
+  }
+  const plant=(x,z,s,i)=>{
+    if(near(x,z,.24))return;
+    items.push({x,z,y:bankFloor(x,z,ground,level)-.07,k:2,s,azimuth:i*2.1,c:[.63,.79,.58]});
+  };
+  for(const [z,[,x]] of bounds){
+    if(z>=730&&z<=749||z%11===0)continue;
+    plant(x-.58,z,.83+.27*Math.sin(z*.7),z);
+    plant(x-.77,z+.47,.63+.27*Math.sin(z*.7),z+1);
+  }
+  for(let i=0;i<96;i++){
+    const a=i*Math.PI/48,r=7.23+.29*Math.cos(i);
+    const x=283+r*Math.cos(a),z=768+r*Math.sin(a);
+    if(x>back(z)+1.6)plant(x,z,.86+.35*Math.sin(i*.57),i);
+  }
+}
+
+export function lakeWalk({buf,ground,lin},level,bounds){
+  plantBank({buf,ground},level,bounds);
+  const floor=(x,z)=>lakeFloor(x,z,ground,level);
+  const up=[0,1,0],tau=Math.PI*2;
+  const stripe=lin('#a29b8e'),band=lin('#6e726d'),pale=lin('#d1c9c2');
+  const part=(m,points,c,u,v,w,h,n=up)=>{
+    const [x,,z]=points[0];
+    buf(m,x,z).quad(...points,n,[[u,v],[u+w,v],[u+w,v+h],[u,v+h]],c);
+  };
+  // The paving follows arc length. Keep narrow border stones aligned to
+  // the curves so the joints never slide across the path on the bends.
+  const offsets=[-1.34,-1.2,-1.11,0,1.11,1.2,1.34];
+  const rows=lakeRoute.map(([x,z],i)=>{
+    const {x:tx,z:tz}=line.getTangentAt(i/steps);
+    return offsets.map(q=>{
+      const a=x-tz*q,b=z+tx*q;
+      return [a,floor(a,b),b];
+    });
+  });
+  for(let i=1;i<rows.length;i++){
+    const a=rows[i-1],b=rows[i];
+    for(let j=0;j<6;j++){
+      const edge=j===0||j===5,trim=j===1||j===4;
+      part(edge||trim?'kerb':'pave',[a[j],a[j+1],b[j+1],b[j]],edge?stripe:trim?band:pale,
+        offsets[j]/2.22,(i-1)*length/steps/2.22,(offsets[j+1]-offsets[j])/2.22,length/steps/2.22);
+    }
+    for(const j of [0,6]){
+      const lower=([x,,z])=>[x,ground(x,z)-.1,z];
+      const p=j?b[j]:a[j],q=j?a[j]:b[j];
+      const dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz);
+      part('kerb',[p,lower(p),lower(q),q],band,0,i,1,1,[-dz/d,0,dx/d]);
+    }
+  }
+  // Sandstone plaza. A dark double band separates the plinth from the
+  // outside apron. A small lip covers the join with the walk.
+  const at=(a,r,y)=>[283+r*Math.cos(a),y,768+r*Math.sin(a)];
+  const rings=[0,3.93,4.06,4.36,4.45,6.39,6.65];
+  for(let i=0;i<64;i++){
+    const a=i*tau/64,b=(i+1)*tau/64;
+    const point=(t,r)=>{
+      const [x,,z]=at(t,r);
+      return [x,floor(x,z)+.018,z];
+    };
+    for(let j=1;j<rings.length;j++){
+      const u=rings[j-1],v=rings[j];
+      const pts=[point(a,u),point(b,u),point(b,v),point(a,v)];
+      const stone=j%2?lin(i%2?'#d8c3a3':'#d4bf9f'):j===6?stripe:band;
+      if(j===1){
+        const batch=buf('pave',283,768),k=batch.nv;
+        for(const [x,y,z] of pts.slice(1))batch.v(x,y,z,0,1,0,x*.45,z*.45,...stone);
+        batch.tri(k,k+1,k+2);
+      }else part('kerb',pts,stone,0,0,1,1);
+    }
+    part('kerb',[point(a,6.65),point(b,6.65),at(b,6.65,level-2.1),at(a,6.65,level-2.1)],
+      stripe,0,0,1,1,[Math.cos(a),0,Math.sin(a)]);
+  }
+}
+
+// The round west shelter, previously full-only. The column circle, roof
+// span and location are retained. Rib profile and mouldings are estimates.
+export function westLookout({cyl,solid,beam,V},level){
+  const x=283,z=768,y=level+.628,ivory='#f0e9dc',honey='#d7c0a3';
+  const ring=(angle,r,h)=>V(x+r*Math.cos(angle),y+h,z+r*Math.sin(angle));
+  for(let i=0;i<8;i++){
+    const angle=(i+.5)*Math.PI/4,p=ring(angle,3.3,0);
+    cyl('plain',p.x,y-.08,p.z,.31,.33,honey,12);
+    cyl('white',p.x,y+.25,p.z,.214,2.94,ivory,12,.168);
+    cyl('plain',p.x,y+3.08,p.z,.19,.18,honey,12,.34);
+    solid(p.x,p.z,.49,.49);
+    // Curved bench on the two side bays, with a gap for lake views.
+    if(i===1||i===5){
+      const a=ring(angle,3.3,.42),b=ring(angle+Math.PI/4,3.3,.42);
+      for(let j=-2;j<=2;j++){
+        const u=ring(angle,3.3+.108*j,.44),v=ring(angle+Math.PI/4,3.3+.108*j,.44);
+        beam('plain',u,v,.087,.065,j%2?'#794c31':'#99684d');
+      }
+      solid((a.x+b.x)/2,(a.z+b.z)/2,a.distanceTo(b),.5);
+    }
+  }
+  cyl('plain',x,y+3.24,z,3.8,.18,honey,48,4.02);
+  cyl('white',x,y+3.42,z,4.04,.22,ivory,48);
+  cyl('plain',x,y+3.64,z,3.94,.09,'#794738',48);
+  const dome=(a,t)=>ring(a,3.82*Math.cos(t),3.73+2.09*Math.sin(t));
+  for(let j=0;j<10;j++){
+    const a=j*Math.PI/20,b=(j+1)*Math.PI/20;
+    cyl('tile',x,dome(0,a).y,z,3.8*Math.cos(a),dome(0,b).y-dome(0,a).y,
+      '#e3ad92',48,3.8*Math.cos(b));
+    for(let k=0;k<16;k++)beam('plain',dome(k*Math.PI/8,a),dome(k*Math.PI/8,b),.067,.07,'#a97663');
+  }
+  cyl('plain',x,y+5.78,z,.23,.21,honey,16,.12);
+}

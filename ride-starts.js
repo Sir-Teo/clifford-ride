@@ -1,6 +1,7 @@
 // Existing street bookmarks store a starting location and heading in world
 // coordinates. Resolve building clearances at placement time, as for map taps.
 const starts={
+  '#lakewalk':[275.79,738.91,1.99],
   '#parkride':[120.48,-329.7,Math.PI],
   '#maingate':[-154.4,-571.6,3.135],
   '#metrob':[770.12,-973.32,1.9368],
@@ -104,6 +105,7 @@ export const districts=[
     ['crescent','West crescent','西侧弧形楼']
   ]],
   ['Around the lake','湖畔街区',[
+    ['lakewalk','Clifford Lake · West lookout','祈福湖 · 西岸凉亭'],
     ['hujing','Lake View · 12th Street','湖景十二街'],
     ['hujing1','Lake View · 1st Street','湖景一街'],
     ['station','Fire station','祈福消防救援站'],

@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {roadIndex,seg} from '../navigation.js';
+import {rideStart} from '../ride-starts.js';
+import {bankLimits,lakeFloor,lakePaving,lakePlants,lakeRoute,lakeWalk} from '../lake-walk.js';
+
+W.setData(data);
+W.prepRoads();
+const [height,ring]=data.water.find(w=>w[3]==='祈福湖');
+const level=height/100,o=W.pts(ring),bank=bankLimits({o},W.roads[718]);
+const {nearRoad}=roadIndex(W.roads);
+const floor=(x,z)=>lakeFloor(x,z,W.ground,level);
+
+test('west walk connects the kerb at 环湖西路 with two surveyed footpaths',()=>{
+  const a=lakeRoute[0],b=lakeRoute.at(-1);
+  for(const [p,id,offset] of [[a,621,.26],[b,714,.09]]){
+    assert.equal(nearRoad(...p).r.i,id);
+    assert.ok(Math.abs(floor(...p)-W.ground(...p)-offset)<.01);
+  }
+  assert.ok(lakeRoute.some(p=>nearRoad(...p).r.i===718&&nearRoad(...p).e<0));
+  const start=rideStart('#lakewalk');
+  assert.ok(lakePaving(start.x,start.z));
+  assert.ok(Math.hypot(start.x-281.4,start.z-740)<6);
+  let length=0;
+  for(let i=1;i<lakeRoute.length;i++){
+    const [x,z]=lakeRoute[i],[u,v]=lakeRoute[i-1];
+    const d=Math.hypot(x-u,z-v);
+    length+=d;
+    assert.ok(lakePaving(x,z)&&!W.inside(o,x,z));
+    assert.ok(d>0&&d<.9);
+    assert.ok(Math.abs(floor(x,z)-floor(u,v))<d*.14);
+  }
+  assert.ok(length>163&&length<165);
+});
+
+test('walk and circular lookout are clear of trunks, signposts and water',()=>{
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
+    .filter(t=>t.x>228&&t.x<310&&t.z>675&&t.z<849);
+  lakePlants(items,W.ground,level,bank);
+  for(const t of items){
+    assert.ok(!lakePaving(t.x,t.z));
+    if(t.azimuth!=null)assert.ok(!W.inside(o,t.x,t.z));
+    if(t.k===2)continue;
+    for(let i=1;i<lakeRoute.length;i++)
+      assert.ok(seg(t.x,t.z,lakeRoute[i-1],lakeRoute[i])[0]>1.8);
+  }
+  assert.ok(Math.abs(floor(283,768)-(level+.611))<.001);
+  assert.equal(lakePaving(291,768),false);
+});
+
+test('western bank stays landward and both paving surfaces follow bike height',()=>{
+  const batches={};
+  lakeWalk({...W,buf:key=>batches[key]??=new W.Buf()},level,bank);
+  for(const [k,b] of Object.entries(batches)){
+    assert.ok(b.ni>0&&b.ni%3===0);
+    assert.ok(b.I.subarray(0,b.ni).every(n=>n<b.nv));
+    assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
+    assert.ok(b.U.subarray(0,b.nv*2).every(Number.isFinite));
+    for(let i=0;i<b.nv*3;i+=3){
+      const [x,y,z]=b.P.subarray(i,i+3);
+      assert.ok(!W.inside(o,x,z),k+' is in the water at '+[x,z]);
+      if(k==='pave')assert.ok(Math.abs(y-floor(x,z))<.02);
+    }
+  }
+});

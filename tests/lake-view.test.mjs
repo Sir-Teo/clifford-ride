@@ -55,8 +55,9 @@ test('both sails, the ten arches and the west hedge have finite geometry clear o
   const site={ground:W.ground,mats:{},items,box:(...a)=>boxes.push(a),cyl(){},solid(){},
     beam:(...a)=>beams.push(a),V:(...p)=>new T.Vector3(...p),buf:m=>meshes[m]??=new W.Buf()};
   lakePromenade(site,level);
-  assert.equal(beams.length,80);
-  for(const [,a,b] of beams)assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
+  const canopy=beams.filter(([,p])=>p.x>350);
+  assert.equal(canopy.length,80);
+  for(const [,a,b] of canopy)assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
   const cloth=meshes.lakeCloth.geo();
   assert.ok(cloth.boundingBox.min.y>level+3&&cloth.boundingBox.max.y<level+8);
   for(const [,x,y,z,w,h,d] of boxes)assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y)&&W.roadGap(x,z)>1);

@@ -1,5 +1,5 @@
 // Run with the dev server active. RIDE_PROOF is an optional directory for
-// matching PNGs from the 44 street bookmarks and 20 map destinations.
+// matching PNGs from the 45 street bookmarks and 20 map destinations.
 const assert=require('node:assert/strict');
 const {mkdirSync,writeFileSync}=require('node:fs');
 const {join}=require('node:path');
@@ -33,7 +33,7 @@ async function review(browser,quality){
   await page.setViewportSize({width:375,height:760});
   await page.click('#bPlaces');
   await page.click('#streetMode');
-  assert.equal(await page.locator('#streetList button').count(),44);
+  assert.equal(await page.locator('#streetList button').count(),45);
   assert.equal(await page.locator('#placeList button').count(),20);
   const starts=districts.flatMap(([, ,rows])=>rows.map(([key])=>key));
   assert.deepEqual(await page.locator('#streetList button').evaluateAll(rows=>
@@ -59,7 +59,7 @@ async function review(browser,quality){
     assert.equal(mode,'ride',name);
     assert.deepEqual(errors,[]);
     assert.ok([x,z,h].every(Number.isFinite)&&!error&&calls>0,name);
-    const target=street?id:({3:'maingate',11:'metrob',12:'club',19:'parkride'})[id];
+    const target=street?id:({3:'maingate',4:'lakewalk',11:'metrob',12:'club',19:'parkride'})[id];
     assert.equal(new URL(page.url()).hash,target?'#'+target:'',name);
     if(target){
       const p=rideStart('#'+target);

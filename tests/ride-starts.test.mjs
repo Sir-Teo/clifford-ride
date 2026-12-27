@@ -36,5 +36,5 @@ test('all named street starts appear once in the bilingual district picker',asyn
       seen.add(id);
     }
   }
-  assert.equal(seen.size,44);
+  assert.equal(seen.size,45);
 });

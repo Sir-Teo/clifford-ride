@@ -1,3 +1,4 @@
+import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
 import {photoNames,photoLook,cloudCover} from './photo-views.js';
@@ -492,6 +493,9 @@ if(grounds){
     for(let i=0;i<p.length;i++)W.walls.push([...p[i],...p[(i+1)%p.length]]);
   compactBlocks(grounds.blocks,W);
 }
+const lake=W.waters.find(w=>W.inside(w.o,300,600)),lakeLevel=lake?.y;
+const bank=lake&&bankLimits(lake,W.roads[718]);
+if(bank)lakeWalk(W,lakeLevel,bank);
 parkWalk(W);
 const walkItems=hedgeWalk(W);
 await step(85);
@@ -509,7 +513,12 @@ const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.p
 const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
-const surf=(x,z)=>{if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
+const surf=(x,z)=>{if(bank&&lakePaving(x,z))return lakeFloor(x,z,ground,lakeLevel);
+  if(bank&&x>250&&x<310&&z>=701&&z<800){
+    const [a,b]=bank.get(Math.floor(z));
+    if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
+  }
+  if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
     D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
@@ -602,6 +611,7 @@ items.push(...vergeCars);
 clearSchoolRoofs(items);
 clearGateLamps(items);
 parkPlants(items);
+if(bank)lakePlants(items,ground,lakeLevel,bank);
 items.push(...walkItems);
 clearMedianLamps(items);
 performance.mark('I-list');
@@ -646,7 +656,7 @@ for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||parkPaving(x,z)||onGateApron(x,z)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||lakePaving(x,z)||parkPaving(x,z)||onGateApron(x,z)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d)continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
@@ -1062,12 +1072,13 @@ $('gardenRide').onclick=()=>{
   if(paused||fly||mode!=='air'||(!stopHash&&!atGarden))return;
   if(stopHash&&inPhotos){
     audio();
-    const park=stopHash==='#brickwalk'||stopHash==='#tortoise';
-    if(park)placeBike(rideStart('#parkride'));
+    const start=stopHash==='#lakeview'?'#lakewalk':
+      stopHash==='#brickwalk'||stopHash==='#tortoise'?'#parkride':null;
+    if(start)placeBike(rideStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){
       fly.T=.01;
-      if(park&&location.protocol!=='file:')history.replaceState(history.state,'','#parkride');
+      if(start)bookmark(start);
     }
     cvs.focus({preventScroll:true});
     return;
@@ -1121,13 +1132,13 @@ function pan(dx,dy){const k=goal.d*.0014,c=Math.cos(goal.yaw),s=Math.sin(goal.ya
 const ray=new T.Raycaster();function pick(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.02)return;let t=0;for(let i=0;i<400;i++){const h=o.y+d.y*t-ground(o.x+d.x*t,o.z+d.z*t);if(h<.5)break;t+=Math.max(.5,h*.6)}land(o.x+d.x*t,o.z+d.z*t)}
 // ---------- moves between map and street
 function land(x,z,h){
-  const start=parkPaving(x,z)?{x,z,h:h??Math.PI}:landing(x,z,h);
+  const start=parkPaving(x,z)||lakePaving(x,z)?{x,z,h:h??Math.PI}:landing(x,z,h);
   if(start)placeBike(start);
 }
 function safeStart(start){
   let {x,z,h}=start;
   const n=nearRoad(x,z,rideable);
-  if(!parkPaving(x,z)&&n&&n.e<1&&n.r.w<=9){
+  if(!lakePaving(x,z)&&!parkPaving(x,z)&&n&&n.e<1&&n.r.w<=9){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
     const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,n.r.w,thingH,.96);
     const shift=facadeOffset(n.x,n.z,tx,tz,(cz-n.z)*tx-(cx-n.x)*tz,wallH)-o;
@@ -1200,7 +1211,7 @@ function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
 function back(){if(!fly&&placed)down()}
 function ride(dt){
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
-  const n=nearRoad(bike.x,bike.z),on=parkPaving(bike.x,bike.z)||inQiansePlaza(bike.x,bike.z)||n&&n.e<.4;bike.on=n;const top=on?(key.shift?11.5:7.6):3.4;
+  const n=nearRoad(bike.x,bike.z),on=lakePaving(bike.x,bike.z)||parkPaving(bike.x,bike.z)||inQiansePlaza(bike.x,bike.z)||n&&n.e<.4;bike.on=n;const top=on?(key.shift?11.5:7.6):3.4;
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
   const lim=.62/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;
@@ -1274,7 +1285,7 @@ document.fonts?.addEventListener('loadingdone',()=>{
 });
 // A few POIs land on the far side of the landmark when snapped to
 // the closest street. Face the entrance, preserving the actual map pin.
-const pinStarts={'千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club'};
+const pinStarts={'祈福湖':'#lakewalk','千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club'};
 function bookmark(hash){
   if(location.hash===hash)return;
   if(/^https?:$/.test(location.protocol))
@@ -1358,7 +1369,15 @@ function hud(){
       for(const segment of roadH.get((i+x)*24,(j+z)*24))miniRoads.add(segment);
   }
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
-  mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();w.o.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.fill()}
+  mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();
+    for(const ring of [w.o,...w.h]){ring.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.closePath()}
+    mini.fill('evenodd')}
+  if(Math.abs(bike.x-270)<200&&Math.abs(bike.z-766)<240){
+    mini.beginPath();
+    for(const [x,z] of lakeRoute)mini.lineTo(x,z);
+    mini.lineWidth=2.7;mini.strokeStyle='#dfc6a5';mini.stroke();
+    mini.beginPath();mini.arc(283,768,6.65,0,Math.PI*2);mini.fillStyle='#dfc6a5';mini.fill();
+  }
   if(Math.abs(bike.x-parkCentre[0])<175&&Math.abs(bike.z-parkCentre[1])<175){
     mini.beginPath();
     for(const [x,z] of parkRoute)mini.lineTo(x,z);
@@ -1367,7 +1386,7 @@ function hud(){
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}if(finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-bike.x,l.z-bike.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-bike.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
-  const n=bike.on,nm=parkPaving(bike.x,bike.z)||inQiansePlaza(bike.x,bike.z)?(lang==='zh'?'千色园':'Qianse Garden'):n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
+  const n=bike.on,nm=lakePaving(bike.x,bike.z)?(lang==='zh'?'祈福湖畔':'Clifford Lake'):parkPaving(bike.x,bike.z)||inQiansePlaza(bike.x,bike.z)?(lang==='zh'?'千色园':'Qianse Garden'):n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
 // ---------- frame
 // Leave room for both tiled gateposts on tall phones. In the other
 // views preserve the vertical framing of the reference photograph.

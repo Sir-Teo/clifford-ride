@@ -553,7 +553,16 @@ export function makeTerrain(compact=false){
     path(pts(a));x.fillStyle=k===2&&/tennis|basket|badm/.test(sp)?'#39775f':col[k];x.fill();if(k===2){x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1.2;x.stroke()}}
   if(D.eastWorks)worksGround(x,s,box,rng);
   if(D.jinfu)jinfuGround(x,s,box,rng);
-  x.lineJoin=x.lineCap='round';for(const w1 of D.water){path(pts(w1[1]));x.strokeStyle='#8a8a68';x.lineWidth=7;x.stroke()}
+  x.lineJoin=x.lineCap='round';
+  for(const w1 of D.water){
+    // Water margins are metres wide. A fixed seven pixels painted most
+    // of the western lawn sand-coloured on the smaller terrain atlas.
+    const retained=w1[3]==='祈福湖';
+    path(pts(w1[1]));
+    x.strokeStyle=retained?'#576439':'#8a8a68';
+    x.lineWidth=(retained?1.2:4)*s;
+    x.stroke();
+  }
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   const sites=siteBuildings(D);
   x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}

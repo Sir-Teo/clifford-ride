@@ -87,6 +87,45 @@ async function run(browser,quality){
   const placed=await render('qianse',60);
   assert.equal(placed.mode,'ride');
   assert.ok(Math.hypot(placed.x-start.x,placed.z-start.z)<.05);
+  await page.click('#bMap');
+  await render('map-return',60);
+  await page.click('#bPlaces');
+  await page.click('#photoViews');
+  const {lakeRoute}=await import('../lake-walk.js');
+  await select.selectOption('#lakeview');
+  await render('westlawn');
+  await page.click('#gardenRide');
+  const dock=await render('lakewalk');
+  assert.equal(dock.mode,'ride');
+  assert.ok(Math.hypot(dock.x-275.79,dock.z-738.91)<.1);
+  // Use only the game's pedal and steering inputs to follow the path to
+  // the existing southern loop. Track distance to its centre at every tick.
+  let index=72;
+  for(const [stop,name] of [[91,'lookout'],[111,'westplaza'],[142,'southbend'],[lakeRoute.length-2,'southloop']]){
+    const result=await page.evaluate(({points,i,stop})=>{
+      const {bike:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
+      let max=0;
+      for(let n=0;i<stop&&n<400;n++){
+        while(i<points.length-1&&dist(i+1)<dist(i))i++;
+        max=Math.max(max,dist(i));
+        const [x,z]=points[Math.min(i+3,points.length-1)];
+        const angle=Math.atan2(x-b.x,b.z-z)-b.h;
+        const err=Math.atan2(Math.sin(angle),Math.cos(angle))-.46*b.st;
+        key.d=err>.018;
+        key.a=err<-.018;
+        key.w=b.v<3.6;
+        ride.tick(.05);
+      }
+      key.d=key.a=key.w=false;
+      return {i,max};
+    },{points:lakeRoute,i:index,stop});
+    index=result.i;
+    console.log('tracking',JSON.stringify(result));
+    assert.ok(index>=stop&&result.max<1.34,name);
+    await render(name,0);
+  }
+  await page.click('#bMap');
+  await render('overview');
   await page.close();
 }
 

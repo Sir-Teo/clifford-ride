@@ -1,5 +1,6 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
+import {westLookout} from './lake-walk.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
 
 export function lakeLook(hash,ground){
@@ -84,18 +85,6 @@ function shade({box,cyl,solid,buf,mats},level){
 }
 
 function westLawn({buf,items,ground,box},level){
-  // The terrain grid falls away behind the lake's retaining wall.
-  // Bring the planted slope up to the coping, easing into grade inland.
-  const grass=buf('hedge',282,740);
-  const point=(u,v)=>{
-    const x=273+u,z=726+v;
-    const f=Math.min(1,v/5,(25-v)/3,Math.max(0,(u-7)/4));
-    return [x,ground(x,z)*(1-f)+(level+.54)*f+.021,z];
-  };
-  for(let j=0;j<25;j++)for(let k=0;k<13;k++){
-    grass.quad(point(k,j),point(k,j+1),point(k+1,j+1),point(k+1,j),[0,1,0],
-      uv.map(([a,b])=>[(k+b)*1.24,(j+a)*1.24]),[.24,.29,.18]);
-  }
   for(let j=0;j<36;j++){
     items.push({x:284.76+.039*(17.85-j*.51),z:730+j*.51,y:level+.41,k:2,s:.56+.085*Math.sin(j),a:1,c:[.56,.67,.47]});
   }
@@ -148,4 +137,5 @@ export function lakePromenade(site,level){
   landing(site,level);
   shade(site,level);
   westLawn(site,level);
+  westLookout(site,level);
 }
