@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
-import {streetTree,streetBark,companionTree} from '../street-trees.js';
+import data from '../data/world.json' with {type:'json'};
+import {streetTree,streetBark,companionTree,barkNormals,horizonPalm,fanCrown} from '../street-trees.js';
 import {shrubShoots} from '../shrub-shoots.js';
 import {rng} from '../world.js';
 
@@ -25,12 +26,27 @@ test('every leader of each street tree grows from wood and ends in a cluster',()
   }
 });
 
-test('both detail levels reach the same secondary forks without changing the distant profile',()=>{
+test('three detail levels reach the same secondary forks without changing the distant profile',()=>{
   for(const [seed,type] of types){
     const tree=streetTree(seed,type,rng),original=JSON.stringify(tree);
-    for(const close of [false,true]){
-      const g=streetBark(tree,close),{position:p,normal:n}=g.attributes;
-      assert.ok(g.index.count/3<=(close?960:220));
+    for(const [close,compact,limit] of [[false,false,220],[true,true,450],[true,false,960]]){
+      const g=streetBark(tree,close,compact),{position:p,normal:n}=g.attributes;
+      assert.ok(g.index.count/3<=limit);
+      if(close){
+        // Rings close after eight or ten sides. Check the flare joins
+        // the ground within the original trunk clearance radius.
+        const sides=compact?8:10;
+        assert.ok(Math.abs(p.getX(0)-p.getX(sides))<1e-6);
+        assert.ok(Math.abs(p.getZ(0)-p.getZ(sides))<1e-6);
+        const radius=i=>Math.hypot(p.getX(i),p.getZ(i));
+        const ring=start=>Array.from({length:sides},(_,j)=>radius(start+j));
+        const mean=row=>row.reduce((a,b)=>a+b,0)/row.length;
+        assert.ok(mean(ring(0))>mean(ring(2*(sides+1)))*1.2);
+        assert.ok(Math.max(...ring(0))<.5);
+        const cut=p.count-1;
+        assert.ok(p.getY(cut)>1&&p.getY(cut)<2.3);
+        assert.ok(radius(cut)<.5);
+      }
       const vertices=Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));
       for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite));
       for(let i=0;i<n.count;i++)assert.ok(Math.abs(new Vector3().fromBufferAttribute(n,i).length()-1)<1e-5);
@@ -40,7 +56,7 @@ test('both detail levels reach the same secondary forks without changing the dis
         assert.ok(a&&b&&c);
         assert.ok(b.clone().sub(a).cross(c.clone().sub(a)).length()>1e-7);
       }
-      const layer=close?4:3;
+      const layer=close&&!compact?4:3;
       for(const [a,b,r0,r1,k] of tree.W){
         if(k!==layer)continue;
         assert.ok(vertices.some(v=>v.distanceToSquared(b)<1e-10));
@@ -72,4 +88,36 @@ test('tree and shrub leaf sprays paint repeatably within their shared texture bu
   assert.deepEqual(garden,draw());
   assert.notDeepEqual(garden,street);
   assert.notDeepEqual(street,draw({seed:220,hue:96,density:31,width:1.13}));
+});
+
+test('normal field follows the bark photo across the horizontal seam without extra canvases',()=>{
+  for(const width of [256,512,1024]){
+    const data=new Uint8Array(width*width*4);
+    for(let y=0;y<width;y++)for(let x=width-3;x<width;x++)data[(y*width+x)*4+1]=100;
+    const {size,pixels}=barkNormals({width,data});
+    assert.equal(size,Math.min(width,512));
+    assert.equal(pixels.byteLength,size*size*4);
+    assert.ok(pixels[0]>170);
+    assert.deepEqual(Array.from(pixels.slice(20,24)),[128,128,255,255]);
+  }
+});
+
+test('the north drive has nine fan palms with a continuous crown profile in both modes',()=>{
+  const row=data.items.filter(([x,z,k])=>k===1&&horizonPalm({x:x/10,z:z/10}));
+  assert.equal(row.length,9);
+  assert.equal(horizonPalm({x:1272.5,z:227.8}),false);
+  let previous;
+  for(const close of [true,false]){
+    const g=fanCrown(close,rng),{position:p,uv}=g.attributes;
+    assert.ok(g.index.count/3<=(close?672:224));
+    assert.ok(g.index.array.every(i=>i>=0&&i<p.count));
+    assert.ok(uv.array.every(v=>v>=0&&v<=1));
+    assert.ok(p.array.every(Number.isFinite));
+    g.computeBoundingBox();
+    const {min,max}=g.boundingBox;
+    assert.ok(max.y>7&&max.y<7.5&&min.y>1.8);
+    if(previous)assert.ok(Math.abs(previous-max.y)<.02);
+    previous=max.y;
+    g.dispose();
+  }
 });

@@ -1,5 +1,5 @@
 import {shrubShoots} from './shrub-shoots.js';
-import {streetTree,streetBark} from './street-trees.js';
+import {streetTree,streetBark,barkGrain,barkNormals,horizonPalm,palmFan,fanCrown,fanBark} from './street-trees.js';
 import {canopyProfile} from './distance-canopy.js';
 // Procedural models: trees, cars, lamps, the bike and its rider.
 import * as T from './lib/three.module.min.js';
@@ -92,7 +92,7 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
      #if NUM_DIR_LIGHTS > 0
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.42+.05);}
      #endif`)};return m}
-const card=(p,n,s,q,shade,bend=0)=>{
+const card=(p,n,s,q,shade,bend=0,warmth=0)=>{
   const g=new T.PlaneGeometry(s,s);
   if(bend){
     // Give the two triangles different slopes, so the entire cluster
@@ -102,13 +102,40 @@ const card=(p,n,s,q,shade,bend=0)=>{
   }
   g.applyMatrix4(new T.Matrix4().compose(p,q,new T.Vector3(1,1,1)));
   for(let i=0;i<4;i++)g.attributes.normal.setXYZ(i,n.x,n.y,n.z);
-  return [g,null,new T.Color().setScalar(shade)];
+  const color=new T.Color().setRGB(1+warmth*.34,1+warmth*.064,1-warmth*.26);
+  return [g,null,color.multiplyScalar(shade)];
 };
 function canvasTex(w,h,f,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
-const barkDraw=(lo,hi)=>(g,w,h)=>{const r=rng(31);g.fillStyle=lo;g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=r()*w,y=r()*h,l=8+r()*46;g.strokeStyle=r()<.5?hi:'rgba(12,10,8,.5)';g.globalAlpha=.18+r()*.4;g.lineWidth=.6+r()*2.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(r()-.5)*9,y+l/2,x+(r()-.5)*6,y+l);g.stroke()}g.globalAlpha=1};
+function barkMaterial(){
+  const map=photoTex('bark',150,.68,1.08);
+  const c=map.image;
+  barkGrain(c,rng);
+  const {pixels,size}=barkNormals(c.getContext('2d').getImageData(0,0,c.width,c.height));
+  const normalMap=new T.DataTexture(pixels,size,size);
+  normalMap.wrapS=normalMap.wrapT=T.RepeatWrapping;
+  normalMap.magFilter=T.LinearFilter;
+  normalMap.minFilter=T.LinearMipmapLinearFilter;
+  normalMap.generateMipmaps=true;
+  normalMap.anisotropy=map.anisotropy;
+  normalMap.needsUpdate=true;
+  const material=new T.MeshStandardMaterial({map,normalMap,color:0xd1d3d4,vertexColors:true,roughness:.96});
+  // The bark photograph and its normal field move together. Draw the same
+  // side of each tree through the near and intermediate mesh transition.
+  material.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
+      #include <uv_vertex>
+      #ifdef USE_INSTANCING
+        vec2 barkPhase=fract(instanceMatrix[3].xz*vec2(.1381,.1927));
+        vMapUv+=barkPhase;
+        vNormalMapUv+=barkPhase;
+      #endif
+    `);
+  };
+  return material;
+}
 export function treeModels(compact=false){
   const foliage=compact?(draw,opt)=>leafMat(draw,opt,256):leafMat;
-  const bark=new T.MeshStandardMaterial({color:0xd1d3d4,vertexColors:true,roughness:.96,map:photoTex('bark',150,.7,1.15),bumpMap:canvasTex(256,512,barkDraw('#777','#fff')),bumpScale:5});
+  const bark=barkMaterial();
   const leafDraw=(n,sz,h0)=>g=>{const r=rng(2);for(let i=0;i<n;i++){const k=i/n,a=r()*7,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=sz*(.7+r()*.6),l=13+k*15+r()*9;g.save();g.translate(x,y);g.rotate(r()*7);g.scale(s,s*(.55+r()*.45));const q=g.createLinearGradient(0,-6,0,6);q.addColorStop(0,`hsl(${h0+r()*22},${34+r()*18}%,${l+5}%)`);q.addColorStop(.5,`hsl(${h0+r()*18},${34+r()*18}%,${l}%)`);q.addColorStop(1,`hsl(${h0+10},38%,${l*.72}%)`);g.fillStyle=q;g.beginPath();g.moveTo(-11,0);g.bezierCurveTo(-5,-7.5,5,-6,12,0);g.bezierCurveTo(5,6,-5,7.5,-11,0);g.fill();g.restore()}};
   const leaf=foliage(g=>shrubShoots(g,rng,{seed:275,hue:85,density:29,width:1.08})),bush=foliage(g=>shrubShoots(g,rng));
   const frond=foliage(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
@@ -133,6 +160,9 @@ export function treeModels(compact=false){
     for(const t of tips){
       const direction=rng(seed+Math.round(t.x*2345+t.y*789+t.z*1234));
       const yaw=direction()*Math.PI*2;
+      // Sprays on one twig share a flush of new leaves. Keep the colour
+      // field stable at the same fork in either canopy mesh.
+      const warmth=.52*Math.sin(t.x*2.1+t.z*1.2+seed)+.36*Math.cos(t.y*3.5-seed);
       // Overlap the exposed upper shoots. A single large folded
       // polygon at the top reads as a spike against the sky.
       const pair=proxy&&t.y>hi-(hi-lo)*.23&&jy>.2;
@@ -147,11 +177,11 @@ export function treeModels(compact=false){
         offset.y*=jy/jx;
         const p=t.clone().add(offset);
         const out=p.clone().sub(c);
-        out.y=out.y*1.4+.7;
+        out.y=out.y*1.23+.86;
         const dist=out.length(),n=out.normalize();
-        const sh=.42+.58*Math.min(1,Math.max(0,((p.y-lo)/(hi-lo+.8))*.65+dist*.13));
+        const sh=.48+.58*Math.min(1,Math.max(0,((p.y-lo)/(hi-lo+.8))*.65+dist*.13));
         const bend=(direction()<.5?-1:1)*(.039+.031*direction());
-        L.push(card(p,n,(pair?proxy*.78:proxy||size)*(.85+direction()*.33),q,sh,bend));
+        L.push(card(p,n,(pair?proxy*.78:proxy||size)*(.85+direction()*.33),q,sh,bend,warmth));
       }
     }
     // A few hanging sprays grow from the lower fork joints. Their
@@ -174,7 +204,7 @@ export function treeModels(compact=false){
   const leafB=foliage(g=>shrubShoots(g,rng,{seed:220,hue:96,density:31,width:1.13})),fine=foliage(leafDraw(620,.62,78)),bloom=foliage(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
   const kind=(Q,lf,per,s,sd,jx,jy,ps)=>{
     const tiered=Q===TI;
-    const full=compact?null:tiered?wood(Q.W,7):streetBark(Q,true);
+    const full=tiered?(compact?null:wood(Q.W,7)):streetBark(Q,true,compact);
     const simple=tiered?wood(Q.W.filter(w=>w[4]<2),3):streetBark(Q,false);
     const tips=tiered?Q.tips.filter((_,i)=>i%2===0):Q.tips;
     const shoots=tiered?[]:Q.paths.filter(p=>p.level===2).map(p=>p.points[2]);
@@ -185,13 +215,29 @@ export function treeModels(compact=false){
   };
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}
       g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L,true)};
-  const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']],true),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
+  const ptrunk=(n,fan=false)=>{
+    const shape=fan?[[.34,-.2],[.33,.12],[.27,.36],[.245,1.85],[.24,3.7],[.29,4.5],[.21,4.99],[.04,5.18]]:
+      [[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]];
+    const g=new T.LatheGeometry(shape.map(p=>new T.Vector2(...p)),n);
+    const o=merge([[g,null,'#fff']],true),{color,uv,position}=o.attributes;
+    for(let i=0;i<position.count;i++){
+      const y=position.getY(i),shade=.56+.44*T.MathUtils.smoothstep(y,.02,1.2);
+      const q=fan?[1,1,1]:y>6.2?[.2,.3,.1]:[.56,.55,.5];
+      color.setXYZ(i,q[0]*shade,q[1]*shade,q[2]*shade);
+      uv.setY(i,(y-shape[0][1])/(shape.at(-1)[1]-shape[0][1]));
+    }
+    return o;
+  };
+  const fanLeaf=leafMat(g=>palmFan(g,rng),{},256);
+  const fanStem=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,
+    map:canvasTex(128,512,(g,w,h)=>fanBark(g,w,h,rng),true)});
+  const horizon=close=>[[ptrunk(close?12:7,true),fanStem],[fanCrown(close,rng),fanLeaf]];
   const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L,true)})();
   const low=[
     [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,7.15,1.25],[TI,4.45,10.28,1.03],
     [{},3.7,9.38,0]
   ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,foliage,rng));
-  const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#ddd';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
+  const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#c4bfb2';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
   return {
     low,
     twins:compact?[]:[kind(streetTree(38,0,rng),leaf,6,1.59,1,1.5,1.05,2.28),
@@ -199,13 +245,14 @@ export function treeModels(compact=false){
     more:[kind(B,leafB,5,1.49,5,1.3,1.2,2.19),kind(O,bloom,6,1.3,7,1.35,.9,2.08),
       kind(TI,fine,3,1.05,9,.8,.18,1.75)],
     tree:{...kind(A,leaf,6,1.59,1,1.5,1.05,2.28),low:[low[0]]},
+    fan:{matches:horizonPalm,hi:horizon(true),mid:horizon(false)},
     palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},
     shrub:[[shrub,bush]]
   };
 }
 // grass tufts and fallen leaves, scattered around the rider
 export function litterModels(){
-  const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.32+q*.85;C.push(c,c,c*.9)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}
+  const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.28+q*.64;C.push(c*.84,c,c*1.07)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
   const gm=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75,envMapIntensity:.5});gm.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(wind*2.+instanceMatrix[3].x*.9+instanceMatrix[3].z*.6)*position.y*.18;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))};
   const l=new T.BufferGeometry(),q=[[-.035,0,0],[-.012,.004,.014],[.014,.006,.013],[.038,.012,0],[.014,.006,-.013],[-.012,.004,-.014]];l.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));l.setAttribute('normal',new T.Float32BufferAttribute(q.flatMap(()=>[0,1,0]),3));l.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);

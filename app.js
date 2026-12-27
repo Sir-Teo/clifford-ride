@@ -686,7 +686,13 @@ const canopyTiles=[];
    });
    canopyTiles.push(distantTrees(S,o,TM.low[k]));
  });
- const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
+ const [palms,fans]=split(by[1],t=>Number(TM.fan.matches(t)),2);
+ by[1]=palms;
+ for(const [group,p] of [[palms,TM.palm],[fans,TM.fan]])if(group.n){
+   layer(group,p.hi,0,HI,1,1600);layer(group,p.mid,HI,MI,1,9000);
+ }
+ // Nine compact crowns keep their fan outline even on the aerial map.
+ if(fans.n)for(const part of TM.fan.mid)canopyTiles.push(distantTrees(S,fans,part));}
 // Each species now owns its transforms, including the distant tiles.
 by[0]=null;
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
