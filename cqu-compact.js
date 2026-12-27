@@ -2,7 +2,7 @@
 // atlas sits behind a separate street-facing layer of tile, trim and foliage.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
-export const photographedStreet=s=>s.road===261||s.road===686;
+export const photographedStreet=s=>s.road===261||s.road===686||s.road===4;
 
 // On the flat-roofed rows between 三街 and 十街 a long, barred
 // stair light separates square loggias. The eastern pitched rows
@@ -54,7 +54,7 @@ export function cquBay(s,d){
   return {u,U,l:d<0?-U:u,r:d<0?-u:U};
 }
 
-const bayDepth=(s,d)=>s.road===686&&wallSeed(s.seed,d+11)%4?11.14:10.46;
+const bayDepth=(s,d)=>s.n>=17&&wallSeed(s.seed,d+11)%4?11.14:10.46;
 export function compactBayGlass(s,B,n){
   if(!streetRelief(s))return false;
   for(const d of [-1,1]){
@@ -66,7 +66,7 @@ export function compactBayGlass(s,B,n){
     };
     // The physical jambs and soffit define the opening. Both the
     // arched and the rectangular loggias use a straight glass cell.
-    const a=s.side>0?l:r,b=s.side>0?r:l,h=s.road===686||s.pitched?3.12:6.24;
+    const a=s.side>0?l:r,b=s.side>0?r:l,h=s.n>=17||s.pitched?3.12:6.24;
     const u=seed%3?.042:.54;
     B.quad(p(a,h+.89),p(b,h+.89),p(b,h+2.96),p(a,h+2.96),n,
       [[u,.046],[u+.17,.046],[u+.17,.149],[u,.149]], [.94,.98,1],seed,[.92,.97,.63,.61]);
@@ -77,7 +77,7 @@ export function compactBayGlass(s,B,n){
 const wall='#e2e1d9',ledge='#ccc9bd',stone='#bbb9ae',ink='#3f4444';
 const rect=(u,v,U,V)=>[[u,v],[U,v],[U,V],[u,V]];
 export function compactLoggias({s,quad,at,gate}){
-  const y=s.base,a=s.width/2,lip=11.4,south=s.road===686;
+  const y=s.base,a=s.width/2,lip=11.4,south=s.n>=17;
   const P=(x,h,v)=>[x,h+y,v];
   const face=(l,r,v,h,H,c=wall,shade,m='plain',uv,id)=>{
     const p=[P(l,h,v),P(r,h,v),P(r,H,v),P(l,H,v)];

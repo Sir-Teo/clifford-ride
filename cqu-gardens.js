@@ -287,7 +287,7 @@ function hedge({s,gate,at,quad},side){
     const u=side*(1.65+width*i/N);
     return [u,at(u,gate)+height,v];
   };
-  const height=i=>.456+.055*Math.cos(i*2.87+seed);
+  const height=i=>(s.road===4?.754:.456)+.055*Math.cos(i*2.87+seed);
   const leaves=(points,u,v,shade)=>{
     const uv=[[0,0],[u,0],[u,v],[0,v]];
     // Hedge material is front-sided. Mirror the winding with the house.

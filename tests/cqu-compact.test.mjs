@@ -64,7 +64,7 @@ test('free ends have one casement per storey and slotted stairs keep their barre
 test('the compact openings keep the photographed floor and a recessed room behind each',()=>{
   let homes=0;
   for(const s of sites){
-    const b=new W.Buf(),applies=s.road===261||s.road===686||s.pitched||s.n>=3&&s.n<=8;
+    const b=new W.Buf(),applies=s.road===261||s.road===686||s.road===4||s.pitched||s.n>=3&&s.n<=8;
     assert.equal(compactBayGlass(s,b,[0,0,s.side]),applies);
     if(!applies){assert.equal(b.nv,0);continue}
     homes++;
@@ -73,23 +73,24 @@ test('the compact openings keep the photographed floor and a recessed room behin
       const [x,y,z]=b.P.slice(i*3,i*3+3);
       const depth=(z-s.z-(x-s.x)*s.slope)*s.side;
       assert.ok(depth>10.4&&depth<11.16);
-      assert.equal(Math.floor((y-s.base)/3.12),s.road===686||s.pitched?1:2);
+      assert.equal(Math.floor((y-s.base)/3.12),s.road===686||s.road===4&&s.side<0||s.pitched?1:2);
       assert.ok((x-s.x)*(i<4?-1:1)>1.04);
     }
   }
-  assert.equal(homes,48+92+154);
+  assert.equal(homes,48+26+92+154);
 });
 
 test('projecting hoods, low clipping and hanging baskets fit the compact street budget',()=>{
-  let count=0;
+  let count=0,avenue=0;
   for(const s of sites.filter(photographedStreet)){
     const cells={};
     cquStreetDetails({...W,buf:m=>cells[m]??=new W.Buf()},[s]);
-    assert.equal(cells.tile.nv,s.road===686?8:4);
+    assert.equal(cells.tile.nv,s.road===686||s.road===4&&s.side<0?8:4);
     assert.ok(cells.compactHome.nv>=24&&cells.hedge.nv>24);
     const edges=[0,0];
     for(const [m,b] of Object.entries(cells)){
-      count+=b.nv;
+      if(s.road===4)avenue+=b.nv;
+      else count+=b.nv;
       for(let i=0;i<b.nv;i++){
         const [x,y,z]=b.P.slice(i*3,i*3+3),u=x-s.x;
         assert.ok([x,y,z,...b.U.slice(i*2,i*2+2)].every(Number.isFinite));
@@ -104,4 +105,5 @@ test('projecting hoods, low clipping and hanging baskets fit the compact street 
     assert.ok(edges.every(n=>n>=4),s.index);
   }
   assert.ok(count<49000,count+' vertices');
+  assert.ok(avenue>18000&&avenue<28000,avenue+' vertices along Nineteenth');
 });

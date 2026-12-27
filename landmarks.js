@@ -57,6 +57,7 @@ import {makeMingjia} from './mingjia.js';
 import {makeYaofu} from './yaofu-tunnel.js';
 import {fulinRoad} from './fulin-road.js';
 import {nineteenthGarden} from './nineteenth-garden.js';
+import {cquAvenue} from './cqu-avenue.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
 import {hospitalRound} from './hospital-round.js';
@@ -651,6 +652,7 @@ function northernApproaches(site){
   if(W.D.mingjia)lakeItems.push(...makeYaofu(site));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...fulinRoad(site));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...nineteenthGarden({...site,water}));
+  if(W.D.cqu)lakeItems.push(...cquAvenue(site));
   lakeItems.push(...wonderlandLetters({...site,put}));
   if(W.fuhuaJunction){
     fuhuaPaving(site,true);

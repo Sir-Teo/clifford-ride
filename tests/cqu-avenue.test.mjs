@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {roadIndex} from '../navigation.js';
+import {cquAvenue} from '../cqu-avenue.js';
+import {cquTrees,cquCars,cquBlocked} from '../cqu-parking.js';
+import {humpField,speedHumps} from '../speed-humps.js';
+W.setData(data);
+W.prepRoads();
+const {nearRoad,roadH}=roadIndex(W.roads);
+const humps=humpField(speedHumps(W.roads,roadH,[]));
+const wells=new W.Buf(),items=cquAvenue({...W,buf:()=>wells});
+const doors=W.D.cqu.sites.filter(s=>s.road===4);
+const legacy=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!cquBlocked(t));
+const poles=[...cquTrees(),...cquCars(),...legacy].filter(t=>t.k!==2&&t.x>413&&t.x<607&&t.z>70&&t.z<104);
+
+test('Nineteenth Street trees keep the gates, driveways and trunk spacing',()=>{
+  const trees=items.filter(t=>t.k===0);
+  assert.equal(trees.length,33);
+  assert.equal(wells.nv,33*8);
+  for(const t of trees){
+    const {x,z}=t;
+    const n=nearRoad(x,z);
+    assert.ok(n.r.i===4&&n.e>.63&&n.e<.71);
+    assert.ok(trees.every(u=>u===t||Math.hypot(u.x-x,u.z-z)>3));
+    assert.ok(poles.every(u=>Math.hypot(u.x-x,u.z-z)>(u.k===0?3:1.6)));
+    const nearest=doors.filter(s=>(s.z-z)*s.side<0).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+    assert.ok(Math.abs(nearest.x-x)>2);
+    const gap=Math.abs(nearest.z+nearest.slope*(x-nearest.x)-z)-nearest.depth;
+    assert.ok(gap>t.s*(t.crown?5.27:6));
+  }
+  for(let i=0;i<wells.nv;i++){
+    const e=nearRoad(wells.P[3*i],wells.P[3*i+2]).e;
+    assert.ok(e>.24&&e<1.12);
+  }
+});
+
+test('the southern kerb row avoids every arched entrance and painted table',()=>{
+  const cars=items.filter(t=>t.k===4);
+  assert.equal(cars.length,9);
+  for(const t of cars){
+    const {x,z}=t;
+    assert.ok(doors.filter(s=>s.side<0).every(s=>Math.abs(s.x-x)>3.86));
+    assert.ok(cars.every(u=>u===t||Math.abs(u.x-x)>5.2));
+    for(const u of [-2.6,0,2.6])for(const v of [-1.2,1.2]){
+      const {r,d}=nearRoad(x+u,z+v);
+      assert.ok(r.i===4&&d>2.55&&d<5);
+      assert.equal(humps(x+u,z+v),0);
+    }
+  }
+  assert.deepEqual(cquAvenue({roads:[]}),[]);
+});
