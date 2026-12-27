@@ -14,7 +14,7 @@ The 2006 view suggests a roof rise of roughly half the width of the green roof a
 
 The November 2019 view shows a dark window above a sill at the front, another opening on the west side and a small yellow parking board. The May 2017 view shows a taller doorway on the reverse. Both show small raised diamonds on the tower shoulders. The two side windows share a design, and the four emblems use an original drawing of the light curved motif and the small points above it. The older, faded reverse emblem is easier to read than the sunlit face. The colours and details are approximate.
 
-The tower and four piers use 160 boxes, 44 roof beams, one pyramid and six tapered cylinders in the gate plaster and metal batches. The window panels and thin reveals use 32 extra metal quads. No source photographs ship with the game.
+The tower and four piers use 160 boxes, 44 roof beams, one pyramid and six tapered cylinders in the gate plaster and metal batches. The window panels and thin reveals use 32 extra quads split between dark metal and the existing glazing material. The [booth fittings](../gate-controls.js) add a shallow burgundy hood over the western window and four louvred lights. The hood profile and bracket depths are visual estimates from the November 2019 side view. No source photographs ship with the game.
 
 ## After sunset
 

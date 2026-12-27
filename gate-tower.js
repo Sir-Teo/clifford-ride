@@ -26,7 +26,7 @@ function crown({beam,V,pyr,cyl,box},x,y,z){
 
 export function gateTower(kit,x,y,z){
   const {box,solid,sign,lin}=kit;
-  const panels=kit.buf('metal',x,z);
+  const panels=kit.buf('metal',x,z),glazing=kit.buf('foyer',x,z);
   box('plain',x,y-.5,z,4.6,13.5,4.6,ivory);
   // The dark skirt returns beside the door openings.
   for(const [h,a,w,c] of [[-.4,1.42,5,'#303536'],[1.02,.1,4.99,stone]]){
@@ -46,9 +46,9 @@ export function gateTower(kit,x,y,z){
     const face=(u,h,v,w,a,d,c,m='plain',roll=0)=>
       box(m,x+u*nz+v*nx,y+h,z-u*nx+v*nz,w,a,d,c,yaw,0,roll);
 
-    const sheet=(u,h,v,w,a,c,shade)=>{
+    const sheet=(u,h,v,w,a,c,shade,batch=panels)=>{
       const point=(s,l)=>[x+(u+s)*nz+v*nx,y+h+l,z-(u+s)*nx+v*nz];
-      panels.quad(point(-w/2,0),point(w/2,0),point(w/2,a),point(-w/2,a),
+      batch.quad(point(-w/2,0),point(w/2,0),point(w/2,a),point(-w/2,a),
         [nx,0,nz],[[0,0],[1,0],[1,1],[0,1]],lin(c),undefined,shade);
     };
 
@@ -66,8 +66,8 @@ export function gateTower(kit,x,y,z){
     const door=nz>0,bottom=door?.26:1.12;
     face(0,bottom-.075,2.37,2.03,3.525-bottom,.073,'#292929','metal');
     for(const side of [-1,1]){
-      sheet(.48*side,bottom,2.431,.86,2.68-bottom,'#33535b',[.36,.4,1.15,1.3]);
-      sheet(.48*side,2.77,2.431,.86,.57,'#47666c',[.73,.71,1,1.15]);
+      sheet(.48*side,bottom,2.431,.86,2.68-bottom,'#506172',[.29,.34,.87,.98],glazing);
+      sheet(.48*side,2.77,2.431,.86,.57,'#778c9b',[.65,.61,.89,.97],glazing);
       sheet(.48*side,2.14,2.441,.86,.044,'#17252a');
       if(door)face(.15*side,1.07,2.465,.038,.48,.07,'#d4b36d','metal');
     }

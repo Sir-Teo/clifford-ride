@@ -12,10 +12,10 @@ import {roadProfile} from '../road-wear.js';
 
 W.setData(data);
 W.prepRoads();
-const batches={},walls=[],plants=[],arms=[],signs=[];
+const batches={},walls=[],plants=[],arms=[],signs=[],boxes=[],posts=[];
 const kit={
   ground:W.ground,lin:W.lin,walls,plants,buf:m=>batches[m]??=new W.Buf(),
-  cyl(){},box(){},V:(...v)=>v,beam:(...a)=>arms.push(a),sign:(...a)=>signs.push(a)
+  cyl:(...a)=>posts.push(a),box:(...a)=>boxes.push(a),V:(...v)=>v,beam:(...a)=>arms.push(a),sign:(...a)=>signs.push(a)
 };
 gateApproach(kit);
 const y=W.ground(-139,-529);
@@ -58,11 +58,12 @@ test('all four readers have clear indicators and raised arms outside the overhea
   }
   const words=[];
   const board=signs.at(-1),lines=[];
+  assert.equal(board.at(-1).gateNotice,true);
   assert.ok(board[6]/board[5]>1.8);
   board.at(-1).draw({fillText:ch=>words.push(ch),beginPath(){},stroke(){},
     moveTo:(x,y)=>lines.push([x,y]),lineTo:(x,y)=>lines.push([x,y])},100,200);
   assert.ok(lines[1][0]<lines[0][0]&&lines[1][1]>lines[0][1]);
-  assert.equal(words.join(''),'业主通道凭证通行');
+  assert.equal(words.join(''),'持住户证登记及无牌车辆');
 });
 
 test('rider, buses and scooters pass the gate towers and planted islands',()=>{
@@ -126,4 +127,39 @@ test('rings, folds and sloping bed faces have no collapsed triangles',()=>{
   }
   assert.equal(batches.mainGateGlass.ni/6,8);
   assert.ok(count<2800);
+});
+
+test('each gate controller stands between two clipped shrubs on exposed paving',()=>{
+  const cabinets=boxes.filter(([m,,,,w,h])=>m==='metal'&&w===.43&&h===1.14);
+  assert.equal(cabinets.length,4);
+  for(const [,x,y,z,w,,d] of cabinets){
+    const hedges=boxes.filter(([m,X])=>m==='hedge'&&X===x);
+    assert.equal(hedges.length,2);
+    assert.ok((hedges[0][3]<z)!==(hedges[1][3]<z));
+    for(const [,,Y,Z,W0,,D] of hedges){
+      assert.ok(Math.abs(Y-W.ground(x,Z)-gateSurface-.14)<.005);
+      assert.ok(W0>w&&Math.abs(Z-z)>(D+d)/2);
+      assert.ok(Math.abs(y-Y-.06)<.001);
+    }
+  }
+  const bases=boxes.filter(([m,,,,w,h,d])=>m==='metal'&&w===.17&&d===.17&&h===.036);
+  assert.equal(bases.length,6);
+  for(const [,x,y,z] of bases){
+    const lift=y-W.ground(x,z)-gateSurface;
+    assert.ok(Math.min(Math.abs(lift),Math.abs(lift-.14))<.005);
+    assert.ok(walls.some(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]<.5));
+  }
+});
+
+test('both inner spans have rideable lanes on each side of the splitter',()=>{
+  for(const x of [-154.4,-147.7,-134.8,-128.7]){
+    for(let z=-537;z< -519;z+=.17){
+      const clearance=Math.min(...walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]));
+      assert.ok(clearance>1.35,[x,z,clearance].join());
+    }
+  }
+  for(const [m,x,y,z,w,h,d] of boxes){
+    assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&Math.min(w,h,d)>0);
+    if(m==='metal'&&w===1.26)assert.ok(y-W.ground(x,z)-gateSurface>2.1);
+  }
 });

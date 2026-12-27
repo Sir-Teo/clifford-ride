@@ -1,3 +1,4 @@
+import {inbound,outbound,controlIsland,gateDrains,boothFittings} from './gate-controls.js';
 import {southIsland} from './gate-median.js';
 import {roadProfile} from './road-wear.js';
 
@@ -71,7 +72,7 @@ export function clearGateLamps(items){
 
 // Chamfered hedge with a striped plinth. Each half ends at the same width
 // as the supporting pier, keeping both through lanes clear.
-function bed({ground,lin,buf,walls},x,z,w,d,striped=true){
+function bed({ground,lin,buf,walls},x,z,w,d,striped=true,slab=false){
   const rim=buf('kerb',x,z),leaf=buf('hedge',x,z),r=Math.min(.65,w*.38,d*.42);
   const path=[];
   for(let j=0;j<4;j++){
@@ -98,6 +99,13 @@ function bed({ground,lin,buf,walls},x,z,w,d,striped=true){
         normal,uv,striped?colors[count++%2]:lin('#77766e'));
       p=q;
     }
+    if(slab){
+      const u=rim.nv;
+      for(const [X,Y,Z] of [point(a,.14),point([x,z],.14),point(b,.14)])
+        rim.v(X,Y,Z,0,1,0,X,Z,.46,.46,.42);
+      rim.tri(u,u+1,u+2);
+      continue;
+    }
     const top=t=>point([x+(t[0]-x)*.96,z+(t[1]-z)*.96],.65);
     leaf.quad(point(a,.14),top(a),top(b),point(b,.14),normal,
       [[0,0],[0,.42],[l*.86,.42],[l*.86,0]],[.8,.87,.55]);
@@ -107,29 +115,6 @@ function bed({ground,lin,buf,walls},x,z,w,d,striped=true){
     for(const [X,Y,Z] of [top(a),c,top(b)])leaf.v(X,Y,Z,0,1,0,X*.73,Z*.73,1.27,1.38,.83);
     leaf.tri(u,u+1,u+2);
   }
-}
-
-function reader({ground,box,cyl,beam,V,sign},x,z,dir){
-  const y=ground(x,z)+gateSurface;
-  // Facing the incoming traffic. The camera hood and optical window sit
-  // below the green indicator on the stainless steel enclosure.
-  box('metal',x,y+.1,z,.43,1.12,.39,'#83908f');
-  box('metal',x,y+1.22,z,.47,.09,.42,silver);
-  box('metal',x,y+.67,z+dir*.2,.34,.48,.04,charcoal);
-  box('metal',x,y+.72,z+dir*.232,.2,.16,.034,'#465763');
-  box('metal',x,y+.89,z+dir*.27,.31,.025,.13,silver);
-  sign('● ● ● ●',x,y+1.04,z+dir*.224,dir===1?0:Math.PI,.326,.093,
-    {fg:'#4dff86',bg:'#112427',glow:2,day:.9,pixelsPerMetre:240});
-  // Raised arms permit uninterrupted travel. The slanted arm sits beside
-  // the lintel rather than penetrating the grille overhead.
-  const shaft=x+dir*.18;
-  const end=t=>V(shaft+dir*.48*t,y+1.08+3.24*t,z-dir*.32);
-  for(let i=0;i<8;i++)beam('metal',end(i/8),end((i+1)/8),.081,.107,i%2?'#c43934':white);
-  box('metal',shaft,y+.98,z-dir*.252,.2,.2,.28,charcoal);
-  const lensZ=z+dir*1.5;
-  cyl('metal',x,y+.13,lensZ,.034,1.5,silver,8);
-  box('metal',x,y+1.56,lensZ,.13,.112,.3,charcoal);
-  box('metal',x,y+1.67,lensZ+dir*.04,.18,.036,.41,white);
 }
 
 // Blue and white striped square tapers at the lane mouths.
@@ -156,6 +141,8 @@ function cone({ground,box,buf,lin,walls},x,z){
 export function gateApproach(kit){
   const {ground,box,plants,sign}=kit;
   gatePaving(kit);
+  gateDrains(kit,gateSurface);
+  boothFittings(kit);
   southIsland(kit);
   // Separate beds ahead of and behind the tower. The planted strip in
   // the north panorama ends well before the small hedge at the doors.
@@ -171,10 +158,13 @@ export function gateApproach(kit){
       plants.push([x,v,ground(x,v)+.74,.76,[1.39,.24,.85]]);
     }
   }
-  for(const [x,dir] of [[-149.38,-1],[-143.89,-1],[-123.37,1],[-115.2,1]]){
+  for(const [x,dir] of [[inbound,-1],[-142.08,-1],[outbound,1],[-115.2,1]]){
     const z=-529+dir*3.45;
-    bed(kit,x,z,.86,4.65);
-    reader(kit,x,z,dir);
+    bed(kit,x,z,.96,4.65,false,true);
+    const y=ground(x,z)+gateSurface+.14;
+    for(const [u,d] of [[1.54,1.21],[-1.63,1.08]])
+      box('hedge',x,y,z+dir*u,.828,.498,d,[.79,.89,.56]);
+    controlIsland(kit,x,z,dir,y);
   }
   // The small yellow board is on the west return beside the booth.
   // Its blue parking symbol can be made out but the rates cannot.
@@ -186,20 +176,23 @@ export function gateApproach(kit){
       g.fillStyle='#695736';
       for(let j=0;j<6;j++)g.fillRect(w*.12,h*(.49+j*.079),w*(.7+.08*(j%2)),h*.023);
     }});
-  const y=ground(-149.38,-535.35);
-  box('metal',-149.38,y+.27,-535.35,.052,2.22,.052,silver);
-  box('metal',-149.38,y+1.36,-535.35,.69,1.32,.045,silver);
-  sign('',-149.38,y+2.02,-535.38,Math.PI,.652,1.28,
-    {bg:'#17407c',glow:.23,draw(g,w,h){
+  const y=ground(inbound,-535.35);
+  // Down-left arrow points to the booth lane as seen on approach.
+  kit.walls.push([inbound-.036,-535.31,inbound+.036,-535.31]);
+  kit.cyl('metal',inbound,y+gateSurface,-535.31,.036,2.22,white,8);
+  box('metal',inbound,y+1.36,-535.35,.645,1.45,.045,white);
+  sign('',inbound,y+2.085,-535.38,Math.PI,.613,1.41,
+    {bg:'#173885',glow:.23,gateNotice:true,pixelsPerMetre:300,draw(g,w,h){
       g.fillStyle=white;
-      g.font='bold '+.158*h+'px sans-serif';
-      for(const [i,text] of ['业主通道','凭证通行'].entries())
-        [...text].forEach((ch,j)=>g.fillText(ch,w*(.69-i*.38),h*(.124+.177*j)));
-      g.strokeStyle=white;g.lineWidth=.021*h;g.beginPath();
+      g.font='bold '+.114*h+'px sans-serif';
+      for(const [i,text] of ['持住户证登记','及无牌车辆'].entries())
+        [...text].forEach((ch,j)=>g.fillText(ch,w*(.69-i*.38),h*(.085+.625*j/(text.length-1))));
+      g.strokeStyle=white;g.lineWidth=.036*h;g.beginPath();
       g.moveTo(.62*w,.784*h);g.lineTo(.35*w,.92*h);
       g.lineTo(.35*w,.817*h);g.moveTo(.35*w,.92*h);g.lineTo(.55*w,.92*h);g.stroke();
     }});
-  for(const x of [-158,-149.7,-120.6])cone(kit,x,x===-149.7?-535.66:-532.67);
+  for(const x of [-158,-120.6])cone(kit,x,-532.67);
+  cone(kit,inbound-.13,-535.72);
 }
 
 // A thin bronze grid with a circular centre motif, visible from both

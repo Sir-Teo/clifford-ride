@@ -937,7 +937,7 @@ export function compactSite(scene){
 export function compactLandmarks(scene){
   S=scene;
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,
-    {...o,pixelsPerMetre:Math.min(44,800/w)});
+    {...o,pixelsPerMetre:o?.gateNotice?155:Math.min(44,800/w)});
   makeGarden(true);
   gate(smallSign);
   streets(true);
