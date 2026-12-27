@@ -101,6 +101,8 @@ export function haiqingModel(data){
 // walk clear of hedges and car bodies, including the downhill flights.
 export function haiqingBlocked({x,z,k,s}){
   if(x<-930||x>-500||z<87||z>359)return false;
+  // The lone car without a bay obscures the Watermark fan.
+  if(k===4&&Math.abs(x+722.9)<.08&&Math.abs(z-93.2)<.08)return true;
   if(Math.hypot(x+706,z-148.3)<20||
     (x>-766&&x<-515&&z>96&&z<(x<-640?133:111))||
     (x>-732&&x<-684&&z>=159&&z<=192))return true;

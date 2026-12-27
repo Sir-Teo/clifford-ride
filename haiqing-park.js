@@ -3,6 +3,8 @@
 // and cream coping are visible at ground level. Heights are estimates.
 import * as T from './lib/three.module.min.js';
 
+import {gardenWater,conchBank} from './haiqing-water.js';
+
 const tau=Math.PI*2;
 const cream='#e6d8bc',sand='#b69c7c',stone='#a38b77',iron='#303737';
 const circle=(x,z,r,n=48)=>Array.from({length:n},(_,i)=>
@@ -42,6 +44,7 @@ function gardenKit(env){
   // Share the animated lake normals with the much shallower tiled pools.
   mats.haiqingWater=new T.MeshStandardMaterial({normalMap:waterMat?.normalMap??null,
     normalScale:new T.Vector2(.19,.19),vertexColors:true,envMapIntensity:1.05,roughness:.085,metalness:.14});
+  gardenWater(env);
   const face=(m,p,q,r,s,n,c,uv=[p,q,r,s].map(([x,,z])=>[x/2,z/2]))=>
     buf(m,p[0],p[2]).quad(p,q,r,s,n,uv,lin(c));
   function area(m,p,y,c){
@@ -65,7 +68,7 @@ function gardenKit(env){
     }
   }
   function basin(p,y){
-    area('haiqingWater',p,y,'#428d9f');
+    area(p===ringWater?'haiqingRound':'haiqingWater',p,y,'#387687');
     rim(p,y+.14,sand,true);
     for(const [i,a] of p.entries())rail('plain',a,pair(p,i),y-.04,.36,.23,cream);
   }
@@ -116,10 +119,24 @@ function fountain({basin,area,rim,mesh,ground,bead,face},plants){
     plants.push({x:X,z:Z,k:2,s:.96,c:i%3?[.97,1.23,.74]:[1.4,1.42,.86]});
   }
   mesh('plain',new T.CylinderGeometry(.79,1.03,.54,28),x,h+.91,z,cream);
+  for(const [r,t,y,c] of [[.955,.075,.805,stone],[.886,.087,1.13,sand],[.84,.068,1.2,cream],[.51,.068,1.244,stone]]){
+    mesh('plain',new T.CylinderGeometry(r,r+.027,t,28),x,h+y,z,c);
+  }
   bead(x,h+1.42,z,'#e7ede7',.47,.47,.47);
   const splash=new T.TubeGeometry(new T.QuadraticBezierCurve3(
     new T.Vector3(.74,.42,0),new T.Vector3(2.1,2.33,0),new T.Vector3(3.02,-.05,0)),12,.028,5);
-  for(let i=0;i<14;i++)mesh('white',splash,x,h+.74,z,'#badfe9',[1,1,1],tau*i/14);
+  const nozzle=new T.CylinderGeometry(.045,.066,.195,7).rotateZ(-.65);
+  const spray=new T.SphereGeometry(1,6,4);
+  for(let i=0;i<14;i++){
+    const angle=tau*i/14,dx=Math.cos(angle),dz=-Math.sin(angle);
+    mesh('haiqingJets',splash,x,h+.74,z,'#badfe9',[1,1,1],angle);
+    mesh('metal',nozzle,x+.818*dx,h+1.276,z+.818*dz,'#927552',[1,1,1],angle);
+    for(let j=0;j<5;j++){
+      const a=j*2.4+i,r=.133*Math.sin(j*4.2+i);
+      mesh('haiqingJets',spray,x+2.986*dx+Math.sin(a)*r,h+.75,z+2.986*dz+Math.cos(a)*r,
+        '#ccedee',[.046,.042+.049*Math.cos(i+j)**2,.038]);
+    }
+  }
 }
 
 // The west lawn steps down into a shallow blue basin. Low stone piers and
@@ -128,6 +145,7 @@ function pools(k,plants){
   const {basin,level,ground,rail,box,bead,mesh,walls}=k;
   const y=level(west);
   basin(west,y);
+  conchBank(k,y);
   // White arum sculptures rise at the three projecting coping corners.
   for(const [x,z] of [west[2],west[6],west[8]]){
     bead(x,y+.56,z,'#326c4d',.26,.53,.28);
@@ -144,13 +162,19 @@ function pools(k,plants){
     const z=104.75;
     box('plain',x,Y-.45,z-1.24,1.1,1.24,1.1,stone);
     box('pave',x,Y+.79,z-1.24,1.26,.17,1.26,cream);
-    const green='#43875b';
-    bead(x,Y+1.11,z-1.24,green,.28,.2,.32);
-    bead(x,Y+1.27,z-.99,green,.24,.17,.21);
+    for(const [t,w,c] of [[.96,1.12,stone],[1.02,.99,cream],[1.08,.83,sand]])
+      box('plain',x,Y+t,z-1.24,w,.068,w,c);
+    const green='#286e50';
+    bead(x,Y+1.22,z-1.24,green,.28,.2,.32);
+    bead(x,Y+1.22,z-1.03,'#cca859',.19,.14,.17);
+    bead(x,Y+1.41,z-.99,green,.24,.17,.21);
     for(const sx of [-1,1]){
-      bead(x+.132*sx,Y+1.39,z-.91,'#d8d292',.066,.065,.064);
-      bead(x+.132*sx,Y+1.39,z-.86,iron,.039,.038,.037);
-      bead(x+.235*sx,Y+1.03,z-1.29,green,.115,.097,.28);
+      bead(x+.186*sx,Y+1.21,z-1.007,green,.06,.155,.068);
+      bead(x+.189*sx,Y+1.135,z-.944,green,.065,.039,.141);
+      bead(x+.273*sx,Y+1.144,z-1.43,green,.091,.046,.23);
+      bead(x+.132*sx,Y+1.56,z-.91,'#d8d292',.066,.065,.064);
+      bead(x+.132*sx,Y+1.56,z-.86,iron,.039,.038,.037);
+      bead(x+.235*sx,Y+1.18,z-1.29,green,.115,.097,.28);
     }
   }
   const rocks=new T.DodecahedronGeometry(1);
