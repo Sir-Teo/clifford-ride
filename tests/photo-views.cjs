@@ -23,15 +23,24 @@ async function run(browser,quality){
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   const select=page.locator('#gardenFacing');
   const render=async(label,n=5)=>{
-    const result=await page.evaluate(([n,capture])=>{
+    const result=await page.evaluate(([n,capture,sky])=>{
       for(let i=0;i<n;i++)ride.tick(.05);
       ride.render();
       const {cam,bike,R,S}=ride;
       const sun=S.children.find(o=>o.isDirectionalLight);
-      return {mode:ride.mode,quality:ride.quality,x:bike.x,z:bike.z,v:bike.v,
+      const blue=[];
+      if(sky){
+        const gl=R.getContext(),pixel=new Uint8Array(4);
+        for(const fraction of [.93,.67]){
+          gl.readPixels(Math.floor(gl.drawingBufferWidth*.5),Math.floor(gl.drawingBufferHeight*fraction),
+            1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+          blue.push([...pixel.slice(0,3)]);
+        }
+      }
+      return {mode:ride.mode,quality:ride.quality,x:bike.x,z:bike.z,v:bike.v,blue,
         frame:capture?R.domElement.toDataURL():null,tri:R.info.render.triangles,
         fov:cam.fov,eye:cam.position.toArray(),light:sun.intensity,err:R.getContext().getError()};
-    },[n,!!process.env.RIDE_PROOF]);
+    },[n,!!process.env.RIDE_PROOF,label==='laundry']);
     const {frame,...state}=result;
     console.log(label,JSON.stringify(state));
     if(frame)writeFileSync(join(process.env.RIDE_PROOF,quality+'-'+label+'.png'),Buffer.from(frame.split(',')[1],'base64'));
@@ -55,7 +64,12 @@ async function run(browser,quality){
     await nightFrame(page,quality,label);
     assert.equal(shot.mode,'air');
     if(label==='pan18')assert.ok(await page.isVisible('#panControls'));
-    if(label==='laundry')assert.ok(shot.light>lake.light);
+    if(label==='laundry'){
+      assert.ok(shot.light>lake.light);
+      const [top,horizon]=shot.blue;
+      assert.ok(top[2]>top[1]+45&&top[1]>top[0]+24,'blue above the courtyard');
+      assert.ok(horizon[1]>top[1]+16,'paler band above the roof');
+    }
     if(label==='garden'||label==='tortoise')assert.ok(shot.fov>45);
   }
   await page.setViewportSize({width:1000,height:600});

@@ -288,16 +288,30 @@ const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapS
 // Draw the sky at far depth after solid geometry. The depth test skips
 // cloud and haze shading behind buildings, roads and tree silhouettes.
 const weather=shower(),drops=rainField(S,reduced),impact={value:0};
-const SU={land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
+const SU={cirrus:{value:0},land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniforms:SU,side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}',
- fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa;uniform sampler2D ph;uniform vec3 pt;
+ fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa,cirrus;uniform sampler2D ph;uniform vec3 pt;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
  ${lowlandHaze}
- void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,top,pow(y,.48));float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)+glow*smoothstep(.9994,.9998,m)*6.;
+ void main(){vec3 v=normalize(d);float y=max(v.y,0.);float gradient=cirrus>0.?1.-exp(-4.55*pow(y,.96)):pow(y,.48);
+ vec3 c=mix(hor,top,gradient);float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)+glow*smoothstep(.9994,.9998,m)*6.;
  if(star>0.&&v.y>0.){vec2 q=floor(v.xz/(v.y+.35)*190.);float s=step(.9965,h(q));c+=s*star*.6*h(q+3.);}
  if(pk>0.){vec2 q=vec2(fract((atan(v.x,-v.z)-pa)/6.28318+.6),clamp(asin(clamp(y,0.,1.))/1.5708,.002,.998));vec3 e=pow(texture2D(ph,q).rgb,vec3(2.2));e=min(e/(1.-min(e,.93)),vec3(7.))*pt*pk;e+=glow*(pow(m,40.)*.25+smoothstep(.9994,.9998,m)*6.);c=mix(e,hor,exp(-y*15.));}
- else if(v.y>.015){vec2 p=v.xz/(v.y+.12)*1.15+tm*.004;float f=fb(p*1.3),k=smoothstep(cov,cov+.26,f),e=fb(p*1.3+sd.xz*.16);vec3 w=cl*mix(.66,1.12,smoothstep(.0,.3,f-e+.16));c=mix(c,w,k*.9*smoothstep(.015,.2,v.y));}
+ else if(cirrus>0.&&v.y>.012){
+   // Photo 3. Wisps of high cloud cross the blue gap above the towers.
+   // Sample in world direction so they move through the view when panning.
+   vec2 a=vec2(dot(v.xz,vec2(.955,.296)),y);
+   float along=a.y-.22*a.x-.20*smoothstep(.14,.41,-a.x);
+   float feathers=fb(vec2(11.*a.x+tm*.006,41.*along));
+   float veil=fb(vec2(26.*a.x+tm*.011,116.*along+feathers*3.5));
+   float edge=smoothstep(.12,.45,abs(a.x));
+   float ribbon=1.-smoothstep(.015,.135,abs(along-.28-.05*feathers));
+   float plume=smoothstep(.19,.77,.59*feathers+.41*veil);
+   float low=1.-smoothstep(.012,.055,abs(y-.05+.05*a.x));
+   c=mix(c,cl,(.42*ribbon+.32*low+.05)*edge*plume);
+ }
+ else if(v.y>.015&&cov<1.){vec2 p=v.xz/(v.y+.12)*1.15+tm*.004;float f=fb(p*1.3),k=smoothstep(cov,cov+.26,f),e=fb(p*1.3+sd.xz*.16);vec3 w=cl*mix(.66,1.12,smoothstep(.0,.3,f-e+.16));c=mix(c,w,k*.9*smoothstep(.015,.2,v.y));}
  ${rainClouds}
  gl_FragColor=vec4(lowlandHaze(c,v,cameraPosition.y,rain),1.);
 
@@ -381,11 +395,19 @@ function setTime(i){
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
   SU.stormTop.value.set(storm.top);SU.stormHorizon.value.set(storm.horizon);SU.stormCloud.value.set(storm.cloud);
   SU.star.value=i===2?1:0;SU.cov.value=t.cov;SU.pk.value=PHOTO[i]?t.pk:0;
+  SU.cirrus.value=+(i===0&&stopHash==='#laundry');
   // The filmed turn has a clear blue sky. Keep the existing dusk,
   // night and weather transitions available from the same camera.
   if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
-    SU.top.value.set(gardenHash==='#garden'?'#4394fa':'#2979ce');SU.hor.value.set('#a5d4fd');
+    SU.top.value.set(SU.cirrus.value?'#015bd0':gardenHash==='#garden'?'#4394fa':'#2979ce');
+    SU.hor.value.set(SU.cirrus.value?'#a7f0ff':'#a5d4fd');
+  }
+  if(SU.cirrus.value){
+    // Extra blue in the bright band close to the roof line survives
+    // the final tone mapping while the upper sky retains its colour.
+    SU.hor.value.g=1.06;
+    SU.hor.value.b=2.18;
   }
   const cloud=daylightCloud();
   if(cloud){
