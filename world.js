@@ -1260,7 +1260,7 @@ export function makeWater(scene){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
-  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,D.items,ground,lv/100,tops):waterMat;
+  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,D.items,ground,lv/100,tops,night):waterMat;
     const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
 }

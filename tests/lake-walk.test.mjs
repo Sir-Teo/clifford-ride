@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {MeshStandardMaterial} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex,seg} from '../navigation.js';
@@ -61,7 +62,38 @@ test('western bank stays landward and both paving surfaces follow bike height',(
     for(let i=0;i<b.nv*3;i+=3){
       const [x,y,z]=b.P.subarray(i,i+3);
       assert.ok(!W.inside(o,x,z),k+' is in the water at '+[x,z]);
-      if(k==='pave')assert.ok(Math.abs(y-floor(x,z))<.02);
+      if(k==='lakePave')assert.ok(Math.abs(y-floor(x,z))<.02);
     }
+  }
+});
+
+test('flush markers follow the outer strips, clear the lookout and share the evening light cycle',()=>{
+  const batches={},night=[],mats={kerb:new MeshStandardMaterial(),pave:new MeshStandardMaterial()};
+  lakeWalk({...W,mats,night,buf:key=>batches[key]??=new W.Buf()},level,bank);
+  assert.deepEqual(night.map(([m])=>m),[mats.lakeKerb,mats.lakePave,mats.lakeLens]);
+  for(const [m,strength] of night){
+    assert.equal(m.emissiveIntensity,0);
+    assert.ok(strength>0);
+  }
+  for(const [key,name] of [['kerb','lakeKerb'],['pave','lakePave']]){
+    assert.notEqual(mats[key],mats[name]);
+    const b=batches[name];
+    for(let i=0;i<b.nv;i++){
+      const x=b.P[i*3],z=b.P[i*3+2],value=b.C[i*4+3];
+      assert.ok(value>=4);
+      if(Math.hypot(x-283,z-768)<4)assert.ok(value>2000);
+    }
+  }
+  const {P,nv}=batches.lakeLens;
+  assert.equal(nv,47*4);
+  for(let i=0;i<nv*3;i+=3){
+    const [x,y,z]=P.subarray(i,i+3);
+    const gap=y-floor(x,z);
+    assert.ok(gap>0&&gap<.015);
+    assert.ok(Math.hypot(x-283,z-768)>7);
+    let d=Infinity;
+    for(let j=1;j<lakeRoute.length;j++)
+      d=Math.min(d,seg(x,z,lakeRoute[j-1],lakeRoute[j])[0]);
+    assert.ok(d>1.2&&d<1.34);
   }
 });

@@ -63,3 +63,30 @@ test('both sails, the ten arches and the west hedge have finite geometry clear o
   for(const [,x,y,z,w,h,d] of boxes)assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y)&&W.roadGap(x,z)>1);
   for(const {x,z,k} of items)if(k===2)assert.ok(!W.inside(W.pts(ring),x,z));
 });
+
+test('the two arcades share warm recessed fittings and the sails transmit light',()=>{
+  const mats={white:new T.MeshStandardMaterial({vertexColors:true}),
+    plain:new T.MeshStandardMaterial({vertexColors:true})};
+  const night=[],lights=[],mesh={};
+  const site={ground:W.ground,mats,night,items:[],box(){},solid(){},beam(){},
+    cyl:(m,x,y,z)=>{if(m==='lakeDownlight')lights.push([x,y,z])},
+    V:(...p)=>new T.Vector3(...p),buf:m=>mesh[m]??=new W.Buf()};
+  lakePromenade(site,level);
+  assert.equal(lights.filter(([x])=>x<300).length,8);
+  assert.equal(lights.filter(([x])=>x>500).length,10);
+  assert.equal(lights.filter(([x])=>x===384).length,2);
+  assert.equal(night.length,4);
+  for(const [m,k] of night){
+    assert.notEqual(m,mats.white);
+    assert.notEqual(m,mats.plain);
+    assert.equal(m.emissiveIntensity,0);
+    assert.ok(k>0);
+  }
+  const cloth=mesh.lakeCloth;
+  let min=65535,max=0;
+  for(let i=0;i<cloth.nv;i++){
+    min=Math.min(min,cloth.C[i*4+3]);
+    max=Math.max(max,cloth.C[i*4+3]);
+  }
+  assert.ok(max>min&&max>5000);
+});

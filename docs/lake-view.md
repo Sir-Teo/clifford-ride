@@ -25,3 +25,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 The [aerial tracing](../tools/places.py) records the clearing near (283, 767), the route through (270, 790) and (284, 815), and the way south. The [164-metre link](../lake-walk.js) interpolates the gaps between the original footpaths and the opening on 环湖西路. Its northern approach, paving, column profiles, benches, shrubs and the crest behind the hedge are estimates. The original west lookout location, roof span and column circle carry over to compact mode. The eight columns face a gap eastward so the lake remains visible.
 
 The [geometry check](../tests/lake-walk.test.mjs) covers the joins, water polygon, growth around the path and wheel heights. The [browser ride](../tests/photo-views.cjs) uses the photo selector and the bicycle controls to reach the southern loop. It records the furthest deviation from the sampled path for each leg.
+
+## After sunset
+
+The [shore lights](../lake-lighting.js) sit under the west lookout and the ten arches by the boat landing. The twin fabric peaks pick up light from their masts. The west path has 47 flush markers in the two outer strips. These fittings, brightness levels and window occupancy are estimates from the daylight scene.
+
+The [water shader](../lake-reflection.js) projects the nearest of the 14 tower silhouettes onto the ripples. It uses a repeatable pattern of lit rooms at the scale of the storeys, attenuated by the canopy. The two shelters reflect at their modelled positions. The reflection approximates the scene without drawing a second camera view, so individual windows can differ from the facade. The other ponds and pools keep their own water materials.

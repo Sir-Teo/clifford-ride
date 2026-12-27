@@ -1,5 +1,6 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
+import {lightShelters} from './lake-lighting.js';
 import {westLookout} from './lake-walk.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
 
@@ -134,8 +135,10 @@ export function compactCrowns({tops,box,buildings}){
 }
 
 export function lakePromenade(site,level){
-  landing(site,level);
-  shade(site,level);
+  lightShelters(site,level,local=>{
+    landing(local,level);
+    shade(local,level);
+    westLookout(local,level);
+  });
   westLawn(site,level);
-  westLookout(site,level);
 }

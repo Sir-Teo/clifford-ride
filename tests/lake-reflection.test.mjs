@@ -52,3 +52,19 @@ test('the 祈福湖 field covers the actual island and leaves open water clear',
   assert.equal(at(350,460),0);
   assert.ok(at(415,500)>50);
 });
+
+test('night reflections follow the lake lighting without illuminating unrelated water',()=>{
+  const source=new T.MeshStandardMaterial();
+  const night=[];
+  const lake=lakeReflection(source,[],()=>0,0,[],night);
+  assert.equal(night.length,1);
+  assert.equal(night[0][0],lake);
+  assert.equal(night[0][1],1);
+  assert.equal(lake.emissiveIntensity,0);
+  assert.equal(source.emissive.getHex(),0);
+  const code=shader(lake).fragmentShader;
+  assert.match(code,/totalEmissiveRadiance=vec3\(0\.\)/);
+  assert.match(code,/radiance\+=grazing/);
+  assert.match(code,/depth<nearest/);
+  lake.dispose();
+});

@@ -40,8 +40,13 @@ export function reflectionBlocks(tops,level){
   });
 }
 
-export function lakeReflection(source,items,ground,level,tops=[]){
+export function lakeReflection(source,items,ground,level,tops=[],night=[]){
   const lake=source.clone();
+  // Reuse the same dusk and night control as the shoreline lamps. Send
+  // their energy through the specular BRDF, never the water's diffuse colour.
+  lake.emissive.set(0xffce99);
+  lake.emissiveIntensity=0;
+  night.push([lake,1]);
   const heights=canopy(items,ground,level);
   const blocks=reflectionBlocks(tops,level);
   // Use a fixed shader variant, including for maps without the towers.
@@ -55,6 +60,8 @@ export function lakeReflection(source,items,ground,level,tops=[]){
       #include <begin_vertex>
       lakePoint=position.xz;
     `);
+    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance=vec3(0.);');
     s.fragmentShader=`
       varying vec2 lakePoint;
       uniform sampler2D lakeCanopy;
@@ -85,7 +92,9 @@ export function lakeReflection(source,items,ground,level,tops=[]){
           float h=textureLod(lakeCanopy,st,.26*k).r*(255./8.);
           cover=max(cover,smoothstep(-1.,3.,h-d*max(slope,0.))*smoothstep(.1,3.,h));
         }
-        float skyline=0.;
+        float skyline=0.,nearest=1000.;
+        vec3 pane=vec3(0.);
+        float towerEdge=0.;
         for(int i=0;i<14;i++){
           vec4 b=lakeBlocks[i];
           vec2 delta=b.xy-lakePoint;
@@ -96,6 +105,11 @@ export function lakeReflection(source,items,ground,level,tops=[]){
           float slats=.47+.12*smoothstep(.19,.35,bands);
           slats+=.13*smoothstep(.49,.99,abs(u)/max(1.,b.z));
           skyline=max(skyline,edge*slats*step(1.,depth)*step(0.,b.w));
+          if(depth>1. && depth<nearest && b.w>0. && edge>.01){
+            nearest=depth;
+            pane=vec3((u+b.z)/3.75,(b.w-height-4.)/3.1,float(i));
+            towerEdge=edge*smoothstep(4.,11.,height);
+          }
         }
         float grazing=smoothstep(-.055,.055,slope);
         vec3 reflection=mix(vec3(.10,.108,.053),vec3(1.-skyline),grazing);
@@ -110,6 +124,21 @@ export function lakeReflection(source,items,ground,level,tops=[]){
         reflection=mix(reflection,vec3(.63,.56,.49),shade);
         reflection=mix(reflection,vec3(.49,.26,.14),cap);
         radiance*=reflection*vec3(.86,.81,.6);
+        if(emissive.r>0.){
+          // Use one hash for the nearest intersected facade. Distortion is
+          // driven by the same moving water normal as the tower silhouettes.
+          vec3 cell=fract(floor(pane)*vec3(.1031,.11369,.13787));
+          cell+=dot(cell,cell.yzx+19.19);
+          float lamp=fract((cell.x+cell.y)*cell.z);
+          vec2 aperture=1.-smoothstep(vec2(.14,.08),vec2(.49,.44),abs(fract(pane.xy)-.5));
+          float room=towerEdge*aperture.x*aperture.y*step(0.,pane.y)*
+            smoothstep(.5,.88,lamp)*(1.-cover);
+          vec3 glow=mix(emissive,emissive.bgr,.62*step(.92,lamp));
+          // Low pools at the boat landing and the twin sail shelter.
+          float pools=shade*(.32+.68*pow(abs(cos(dot(tent,across)*.85)),4.))+
+            cap*(.23+.77*pow(abs(cos(dot(rotunda,across)*1.1)),4.));
+          radiance+=grazing*(.46*room*glow+.23*pools*emissive);
+        }
 
       #endif
     `);

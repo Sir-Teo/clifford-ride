@@ -2,6 +2,8 @@
 // round lookout and the southern bend. The approach through the trees
 // from 环湖西路 and the short bend behind Photo 1 are estimates.
 import * as T from './lib/three.module.min.js';
+import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
+import {westLights} from './lake-lighting.js';
 import {seg,spatialHash} from './navigation.js';
 
 const smooth=T.MathUtils.smoothstep;
@@ -125,8 +127,25 @@ export function lakePlants(items,ground,level,bounds){
   }
 }
 
-export function lakeWalk({buf,ground,lin},level,bounds){
-  plantBank({buf,ground},level,bounds);
+export function lakeWalk(W,level,bounds){
+  const {ground,lin,mats,night}=W;
+  plantBank(W,level,bounds);
+  const sources=westLights(level),receivers=new Set();
+  const buf=(name,x,z)=>{
+    if(name==='lakeLens')return W.buf(name,x,z);
+    const b=W.buf(name==='kerb'?'lakeKerb':'lakePave',x,z);
+    receivers.add(b);
+    return b;
+  };
+  if(mats?.kerb){
+    for(const [name,key] of [['lakeKerb','kerb'],['lakePave','pave']]){
+      const material=mats[name]=mats[key].clone();
+      material.onBeforeCompile=mats[key].onBeforeCompile;
+      gardenReceiver(material,night,.82);
+    }
+    mats.lakeLens=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffdc9f,emissiveIntensity:0});
+    night.push([mats.lakeLens,2.18]);
+  }
   const floor=(x,z)=>lakeFloor(x,z,ground,level);
   const up=[0,1,0],tau=Math.PI*2;
   const stripe=lin('#a29b8e'),band=lin('#6e726d'),pale=lin('#d1c9c2');
@@ -150,6 +169,21 @@ export function lakeWalk({buf,ground,lin},level,bounds){
       const edge=j===0||j===5,trim=j===1||j===4;
       part(edge||trim?'kerb':'pave',[a[j],a[j+1],b[j+1],b[j]],edge?stripe:trim?band:pale,
         offsets[j]/2.22,(i-1)*length/steps/2.22,(offsets[j+1]-offsets[j])/2.22,length/steps/2.22);
+    }
+    // Stagger the markers along the two 14 cm outer strips. Interpolate
+    // the exact triangles of the stone below each lens, including on bends.
+    if(i%4===3){
+      const j=i%8===3?0:5;
+      const point=(u,v,h)=>a[j].map((x,k)=>x+(a[j+1][k]-x)*Math.max(0,u-v)
+        +(b[j+1][k]-x)*Math.min(u,v)+(b[j][k]-x)*Math.max(0,v-u)+(k===1?h:0));
+      const [x,y,z]=point(.5,.5,.012);
+      if(radius(x,z)>7){
+        const plate=(name,u,v,h,c)=>part(name,[point(u,v,h),point(1-u,v,h),
+          point(1-u,1-v,h),point(u,1-v,h)],lin(c),0,0,.05,.11);
+        plate('kerb',.07,.33,.004,'#504537');
+        plate('lakeLens',.19,.37,.008,'#dbc9a7');
+        sources.push([x,y,z]);
+      }
     }
     for(const j of [0,6]){
       const lower=([x,,z])=>[x,ground(x,z)-.1,z];
@@ -180,6 +214,11 @@ export function lakeWalk({buf,ground,lin},level,bounds){
     }
     part('kerb',[point(a,6.65),point(b,6.65),at(b,6.65,level-2.1),at(a,6.65,level-2.1)],
       stripe,0,0,1,1,[Math.cos(a),0,Math.sin(a)]);
+  }
+  for(const b of receivers){
+    bakeGardenLight(b,sources);
+    // The kerb wear shader reserves the four lowest codes for stone IDs.
+    for(let k=3;k<b.nv*4;k+=4)b.C[k]=Math.max(4,b.C[k]);
   }
 }
 
