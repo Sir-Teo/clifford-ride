@@ -47,6 +47,12 @@ const starts={
   '#station':[-462.898406,851.493424,1.569857],
   '#mingdu':[-846.820187,-107.926528,0.806014],
   '#huoli':[224.994859,-793.493726,3.127517],
+  '#mingduentry':[-607.2,-135.1,0],
+  '#estatesdrive':[-688,-112,3.14159265],
+  '#yuxiuclimb':[-1118,102.35,1.7421],
+  '#yuxiuentry':[-1029,116.9,1.66],
+  '#gymroad':[-1313.72,53,3.15759265],
+  '#carelane':[-1347,-62,3.14159265],
   '#tenniscourt':[699.5,-382.5,0],
   '#hoopcourt':[731.5,-382.5,0],
   '#elite':[1171.116,178.2,3.139],
@@ -124,7 +130,8 @@ export const districts=[
     ['depotlane','Vehicle depot · Canopy lane','车场 · 棚下通道'],
     ['huoli','Huoli Garden','活力花园'],
     ['huoliwalk','Huoli Garden · Promenade','活力花园 · 滨水步道'],
-    ['mingdu','Mingdu gateway','祈福名都']
+    ['mingdu','Mingdu gateway','祈福名都'],
+    ['mingduentry','Mingdu · Drive to garden','祈福名都 · 入苑车道']
   ]],
   ['Schools and sport','学校与运动场',[
     ['academy','Clifford School','祈福英语实验学校'],
@@ -140,9 +147,14 @@ export const districts=[
     ['yuxiangate','Yuxian School · Turning area','毓贤学校 · 校门前'],
     ['yuxianfield','Yuxian School · Track','毓贤学校 · 田径场'],
     ['coveredwalk','Yuxian School · Covered walk','毓贤学校 · 连廊'],
-    ['estates','Clifford Estates School','祈福新村学校'],
+    ['estates','Clifford Estates School','祈福新邨学校'],
+    ['estatesdrive','Estates School · Approach','祈福新邨学校 · 花园前道'],
     ['yuxiu','Yuxiu Primary School','毓秀小学'],
+    ['yuxiuclimb','Yuxiu · Uphill drive','毓秀小学 · 上坡车道'],
+    ['yuxiuentry','Yuxiu · School entrance','毓秀小学 · 校门前'],
     ['yuzhengride','Yuzheng Primary School','毓正小学'],
+    ['gymroad','Yuzheng · Gym road','毓正小学 · 体育馆外'],
+    ['carelane','Care residence · Forecourt','祈福护老公寓 · 门前车道'],
     ['yuxian','Yuxian School approach','福华二十街 · 毓贤学校']
   ]],
   ['Western hills','西部山坡',[

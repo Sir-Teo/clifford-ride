@@ -92,5 +92,7 @@ async function launch(browser,view,quality,night){
     await launch(browser,'fuhuaterrace','full',false);
     await launch(browser,'serenityline','full',false);
     await launch(browser,'tennisnet','compact',true);
+    await launch(browser,'estatesgrove','full',false);
+    await launch(browser,'yuxiuclimb','compact',true);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

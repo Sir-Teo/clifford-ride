@@ -216,12 +216,34 @@ export const eastViews={
   '#flagcourt':['Yuxian School · Flag platform','毓贤学校 · 升旗台','#yuxianfield'],
   '#classcourt':['Yuxian School · Courtyard','毓贤学校 · 教学楼中庭','#coveredwalk']
 };
+export const westViews={
+  '#twolintels':['Mingdu · Gold signs','祈福名都 · 双门金字','#mingduentry'],
+  '#mingduisland':['Mingdu · Fountain','祈福名都 · 喷泉','#mingduentry'],
+  '#mingdubronze':['Mingdu · English lettering','祈福名都 · 英文门楣','#mingduentry'],
+  '#mingdugold':['Mingdu · Chinese lettering','祈福名都 · 中文门楣','#mingduentry'],
+  '#estatesgrove':['Estates School · Garden','祈福新邨学校 · 圆形花园','#estatesdrive'],
+  '#estatesaxis':['Estates School · Stone and flag','祈福新邨学校 · 景石与旗杆','#estatesdrive'],
+  '#estatessenior':['Estates School · Secondary','祈福新邨学校 · 中学部','#estatesdrive'],
+  '#estatesjunior':['Estates School · Elementary','祈福新邨学校 · 小学部','#estatesdrive'],
+  '#estateshall':['Estates School · Main hall','祈福新邨学校 · 综合楼','#estatesdrive'],
+  '#yuxiuboom':['Yuxiu · Double barrier','毓秀小学 · 双道闸','#yuxiuclimb'],
+  '#yuxiubays':['Yuxiu · Hill parking','毓秀小学 · 坡道车位','#yuxiuclimb'],
+  '#yuxiupost':['Yuxiu · No. 13','毓秀小学 · 晋景路13号','#yuxiuentry'],
+  '#yuxiugate':['Yuxiu · Gate and mural','毓秀小学 · 大门与壁画','#yuxiuentry'],
+  '#yuxiutower':['Yuxiu · School front','毓秀小学 · 教学楼','#yuxiuentry'],
+  '#yuzhengpost':['Yuzheng · Folding gate','毓正小学 · 伸缩门','#yuzhengride'],
+  '#yuzhenghall':['Yuzheng · Inner portico','毓正小学 · 门廊','#yuzhengride'],
+  '#yuzhenggym':['Yuzheng · Gymnasium','毓正小学 · 体育馆','#gymroad'],
+  '#carebasin':['Care residence · Pool and podium','祈福护老公寓 · 水景与裙楼','#carelane']
+};
+
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
   ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
   ['Villa streets','别墅街区',villaViews],
-  ['Eastern schools and sport','东区学校与运动场',eastViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews};
+  ['Eastern schools and sport','东区学校与运动场',eastViews],
+  ['Western schools and Jinfu Road','西区学校与晋福路',westViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -241,7 +263,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=(Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+    const span=(Object.hasOwn(westViews,hash)||Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
       ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
@@ -274,6 +296,24 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#yuxianoval':return eye(1085,166,38,210,4,52,35.8);
     case '#flagcourt':return eye(1051,218,38,201,15,16,57);
     case '#classcourt':return eye(1052,264,48.8,180,3,16,83);
+    case '#twolintels':return eye(-612.4,-129,13.41,0,7,25,43);
+    case '#mingduisland':return eye(-617.6,-143,12.756,8,9,20,51);
+    case '#mingdubronze':return eye(-621,-155,12.493,32,12,13,60);
+    case '#mingdugold':return eye(-606,-158,12.74,331,11,12,61);
+    case '#estatesgrove':return eye(-688,-61,14.85,182,8.5,21,70);
+    case '#estatesaxis':return eye(-687,-81,14.2,179,9.5,40,24);
+    case '#estatessenior':return eye(-675,-51,14.1,132,7,20,57);
+    case '#estatesjunior':return eye(-702,-50,14.1,222,7,20,57);
+    case '#estateshall':return eye(-691,-23,14.01,166,8,16,68);
+    case '#yuxiuboom':return eye(-1118,103,27.85,98,9,14,56);
+    case '#yuxiubays':return eye(-1099,105.6,30.56,106,5,18,56);
+    case '#yuxiupost':return eye(-1029,116.9,34.8,116,9,19,53);
+    case '#yuxiugate':return eye(-1020,114.96,34.99,128,14,18,62);
+    case '#yuxiutower':return eye(-1011,115.8,35.31,168,7,12,60);
+    case '#yuzhengpost':return eye(-1247.2,-33.8,14.76,275,13.8,18,49);
+    case '#yuzhenghall':return eye(-1270,-33,14.07,278,31,16,79);
+    case '#yuzhenggym':return eye(-1314,66,19.72,273,15,25,55);
+    case '#carebasin':return eye(-1347,-57,14.44,240,20,14,66);
     case '#buslanes':
     case '#jetfans':
     case '#hosecabinet':{
