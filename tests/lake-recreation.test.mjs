@@ -38,7 +38,7 @@ test('the two docks and three occupied berths clear the bank and each other',()=
 });
 
 function draw(compact){
-  const buffers={},tents=[],houses=[],poles=[],posts=[],walls=[],feet=[];
+  const buffers={},houses=[],poles=[],posts=[],walls=[],feet=[];
   const noop=()=>{},pen=new Proxy({},{get:()=>noop});
   let pixels=0;
   const site={...W,compact,night:[],mats:{white:new MeshStandardMaterial({vertexColors:true})},walls,V:(...args)=>new Vector3(...args),
@@ -49,7 +49,7 @@ function draw(compact){
       if(m==='white'&&w===.14)posts.push([x,y,z]);
     },
     patch:(x,z,X,Z,d,paint)=>{pixels+=Math.round((X-x)*d)*Math.round((Z-z)*d);paint(pen,X-x,Z-z)},
-    hip:(...a)=>houses.push(a),pavilion:(...a)=>tents.push(a),
+    hip:(...a)=>houses.push(a),
     cyl:(m,x,y,z,r,h)=>{
       assert.ok(h>0);
       if(m==='white'&&r===.049)poles.push([x,y,z]);
@@ -58,14 +58,13 @@ function draw(compact){
   lakeRecreation(site,level);
   for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
     promenadeRail(site,a,lake[i+1],level);
-  return {buffers,tents,houses,poles,posts,feet,walls,pixels,night:site.night};
+  return {buffers,houses,poles,posts,feet,walls,pixels,night:site.night};
 }
 test('both settings keep the same waterline, shelters, dock piles and crossings',()=>{
   const full=draw(false),compact=draw(true);
-  for(const k of ['tents','houses','poles','posts','feet','walls'])assert.deepEqual(compact[k],full[k]);
+  for(const k of ['houses','poles','posts','feet','walls'])assert.deepEqual(compact[k],full[k]);
   assert.ok(compact.pixels<64000&&compact.pixels<full.pixels*.42);
   assert.equal(full.houses.length,6);
-  assert.equal(full.tents.length,2);
   assert.equal(full.feet.length,68);
   for(const s of dockRows)for(const t of dockFingers)for(const sign of [-1,1]){
     const [x,z]=pierPoint(s+sign*4.44,t);
@@ -96,7 +95,7 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
 test('inset lights follow the evening cycle and fade across the plank vertices',()=>{
   for(const compact of [true,false]){
     const {night,buffers:{jettyDeck:deck}}=draw(compact);
-    assert.deepEqual(night.map(([m,strength])=>[m.emissiveIntensity,strength]),[[0,1.29],[0,.38]]);
+    assert.deepEqual(night.slice(0,2).map(([m,strength])=>[m.emissiveIntensity,strength]),[[0,1.29],[0,.38]]);
     const light=deck.C.slice(0,4*deck.nv).filter((_,i)=>i%4===3);
     assert.ok(light.some(a=>a>12000));
     assert.ok(light.some(a=>a===0));
@@ -105,18 +104,17 @@ test('inset lights follow the evening cycle and fade across the plank vertices',
 
 test('the beach follows the traced island and the umbrellas meet the sand',()=>{
   assert.deepEqual(beachWidth(555),[330,354]);
-  const {poles,buffers,tents}=draw(true);
-  assert.equal(poles.length,6);
+  const {poles,buffers}=draw(true);
+  assert.equal(poles.length,2);
   for(const [x,y,z] of poles){
     assert.ok(W.inside(island,x,z));
     assert.ok(y+.17>level&&y+.17>W.ground(x,z));
   }
-  for(const [x,z,,,,,,base] of tents)assert.ok(base>W.ground(x,z));
   const {P,I,ni}=buffers.plain;
   let area=0;
   for(let i=0;i<ni;i+=3){
     const [a,b,c]=Array.from(I.subarray(i,i+3),j=>j*3);
-    if(P[a]>360||P[a+2]>580)continue;
+    if(P[a]<325||P[a]>360||P[a+2]<526||P[a+2]>580)continue;
     const x=(P[a]+P[b]+P[c])/3,z=(P[a+2]+P[b+2]+P[c+2])/3;
     const [left,right]=beachWidth(z);
     if(x<=left||x>=right||z>=578)continue;

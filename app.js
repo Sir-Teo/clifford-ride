@@ -1,6 +1,10 @@
 import {turnLenses} from './indicators.js';
 import {laneTarget} from './junction-path.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
+import {fountainPaving} from './lake-fountain.js';
+import {southClearing,sandCourt} from './lake-south.js';
+import {northPaving,northFloor} from './lake-north.js';
+import {islandShelter} from './lake-island.js';
 import {onPier,pierPoint,pierAxis,pierTop,pierTip,dockRows} from './lake-pier.js';
 import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
@@ -627,8 +631,10 @@ const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podi
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
-const lakePath=(x,z)=>lakePaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
+const lakePath=(x,z)=>lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
+  if(lake&&(sandCourt(x,z)||fountainPaving(x,z)))return ground(x,z)+.06;
+  if(lake&&northPaving(x,z))return northFloor(x,z,ground,lakeLevel);
   if(lake&&onPier(x,z))return lakeLevel+pierTop;
   if(lake&&onLakePlaza(x,z))return ground(x,z)+lakePlazaLift(x,z,ground,lakeLevel);
   if(medianPaving(x,z))return ground(x,z)+.165;
@@ -684,7 +690,8 @@ const annex=W.tops.some(t=>t.huoliAnnex);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 function keepItem(t){
-  if(t.k<=2&&(onPier(t.x,t.z,.35)||onLakePlaza(t.x,t.z,.35)))return false;
+  if(t.k<=2&&t.x>345&&t.x<430&&t.z>548&&t.z<584&&islandShelter(t.x,t.z,t.k===2?.55:1.4))return false;
+  if(t.k<=2&&(fountainPaving(t.x,t.z,.45)||southClearing(t.x,t.z,.48)||northPaving(t.x,t.z,t.k===2?.9:1.12)||onPier(t.x,t.z,.35)||onLakePlaza(t.x,t.z,.35)))return false;
   if(W.fuhuaJunction&&blocksFuhuaJunction(t))return false;
   // The two trees framing the west lawn replace the trunk in the sightline.
   if(t.k<2&&Math.abs(t.x-281.4)<2&&Math.abs(t.z-740)<2)return false;
@@ -1386,9 +1393,9 @@ function ride(dt){
     }
     if(W.inWater(x,z)&&!onPier(x,z)&&!(n&&n.e<.5)){bike.v=0;break}
     if(hit){
-      // At a head-on stop the pier rail can cancel the entire movement.
+      // At a head-on stop a rail or net can cancel the entire movement.
       // Do not keep pedalling or counting metres against the rail.
-      if(onPier(x,z)&&Math.hypot(x-bike.x,z-bike.z)<1e-6)bike.v=0;
+      if((onPier(x,z)||southClearing(x,z,1))&&Math.hypot(x-bike.x,z-bike.z)<1e-6)bike.v=0;
       else bike.v*=1-Math.min(.5,2.5*dt);
     }
     [bike.x,bike.z]=constrainBike(x,z,D.box)}

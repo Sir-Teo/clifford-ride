@@ -119,7 +119,11 @@ export const northViews=Object.assign({},...northGroups.map(([,,views])=>views))
 export const lakeViews={
   '#westfan':['West bank · Footpath','西岸 · 扇形小径','#westbank'],
   '#lakelookout':['West bank · Across the lake','西岸 · 远望倚湖湾','#lakewalk'],
+  '#northbasin':['Northwest bank · Basin','西北岸 · 圆池','#northbank'],
+  '#northlanding':['North bank · Pavilion','北岸 · 圆亭','#northbank'],
   '#islandbeach':['Island · Beach','湖心岛 · 沙滩','#lakewalk'],
+  '#ringgarden':['Southwest bank · Round garden','西南岸 · 圆形花园','#lakewalk'],
+  '#sandcourt':['South bank · Sand court','南岸 · 沙地球场','#southcourt'],
   '#sails':['South bank · Twin sails','南岸 · 双帆亭','#westbank'],
   '#lakepool':['Plaza · Reflecting pool','广场 · 倒影池','#lakeplaza'],
   '#landingarches':['Boat landing · Arches','码头 · 拱廊','#lakepier'],
@@ -150,6 +154,10 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
   switch(hash){
     case '#westfan':return lake(257.5,763.55,21,99.5,3.5,24,61);
     case '#lakelookout':return lake(285,762,21.1,115,10,75,55);
+    case '#northbasin':return lake(258.4,410.5,22.35,42,-8,17,62);
+    case '#northlanding':return lake(385.2,391,21.6,165.58,0,12,60);
+    case '#ringgarden':return lake(273,840,20.37,282,-9,12,62);
+    case '#sandcourt':return lake(345,840,20.86,66,0,16,55);
     case '#islandbeach':return lake(315,565,20.28,55,0,26,54);
     case '#sails':return lake(370,790,20.35,146,3,19,52);
     case '#lakepool':return lake(587.45,820.45,21,315,-5,28,50);

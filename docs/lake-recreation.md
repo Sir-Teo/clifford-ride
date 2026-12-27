@@ -2,11 +2,19 @@
 
 ## Evidence and limits
 
-[The project's aerial tracing](../tools/places.py) defines the island, its beach and the clearings on the north and south shores. [The water polygon in the game export](../data/world.json) sets lake level at 18.31 m in game coordinates and excludes the island. [Photo 1](lake-view.md) guided the two shelters visible from the opposite bank. The beach umbrellas, two island pavilions, wading pool, volleyball court, garden and small shore buildings follow the earlier full-detail model. The aerial outlines alone do not establish their use, current condition, number or finish.
+[The project's aerial tracing](../tools/places.py) defines the island, its beach and the clearings on the north and south shores. [The water polygon in the game export](../data/world.json) sets lake level at 18.31 m in game coordinates and excludes the island. [Photo 1](lake-view.md) guided the two shelters visible from the opposite bank. The ground-level uses of several clearings, current condition of the equipment and finishes remain uncertain.
 
-## What changed
+## Island and north bank
 
-Both graphics settings now draw [the same recreation areas](../lake-recreation.js). The beach surface follows the island outline and the diagonals of the elevation grid. Sand slopes into the water at its outer edge. The shelters have foundations fitted to the slope. A level basin contains the two-tier fountain and five coloured domes in the northern clearing. The southeast rail moves up to 4.6 m lakeward beside two protruding terrain ridges, then returns to the bank at the red landing.
+Both graphics settings draw [the same recreation areas](../lake-recreation.js). The [island beach](lake-island.md) follows the water cutout and the elevation grid. A line of damp sand runs below the two new parasols. Two roof shapes mark separate shelters among the trees.
+
+A [circular basin](lake-fountain.md) and a curved path replace the tall tiered fountain and coloured domes previously shown on the northwest bank. From [the northern entrance](../index.html#northbank), turn right in the first clearing towards [the circular pavilion](lake-north.md). Its narrow terrace follows the shore with a retaining wall under the lower end of the slope.
+
+## South bank
+
+The [southwest tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427186), [sand clearing](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [eastern edge](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188) show a pale circular rim with repeated diagonal lines, a rectangular ochre clearing with a reddish apron, and a rounded end on the east. The [model](../lake-south.js) follows the slope around a ring 17.5 m across centred at (261.28, 837.42). Its seven angled rows represent low planting beds. The sand reaches from around x = 340 to 371. A narrower strip connects it to the path on the west. The entrance faces east from the path.
+
+These forms retain the previous interpretations as a garden and a volleyball court. The planting, lines, post pads and net are estimates. The image does not establish the function of either space. The sagging net and raised ring both stop the bicycle. The promenade rail on the southeast shore moves 4.6 m lakeward beside two projecting terrain ridges and returns to the bank by the red landing.
 
 ## The boat landing
 
@@ -24,7 +32,7 @@ Two height samples underneath the deck held grass above water. Lowering them bri
 
 ## Compare the banks
 
-Start [at the west fan](../index.html#westfan), [look across the lake](../index.html#lakelookout) and compare [the island beach](../index.html#islandbeach) and [the twin sails](../index.html#sails). Opposite the [west approach](lake-walk.md), inspect [the plaza](../index.html#lakepool), [the three-arch entrance](../index.html#landingarches), [the return along the pier](../index.html#pierwalk) and [the moorings from above](../index.html#marina). These eight views show the reconstruction. [The original lake view](../index.html#lakeview) follows Photo 1.
+Start [at the west fan](../index.html#westfan), [look across the lake](../index.html#lakelookout) and compare [the island beach](../index.html#islandbeach) and [the twin sails](../index.html#sails). Opposite the [west approach](lake-walk.md), inspect [the plaza](../index.html#lakepool), [the three-arch entrance](../index.html#landingarches), [the return along the pier](../index.html#pierwalk) and [the moorings from above](../index.html#marina). Continue to the [round garden](../index.html#ringgarden), [sand court](../index.html#sandcourt), [northwest basin](../index.html#northbasin) and [north pavilion](../index.html#northlanding). These twelve views show the reconstruction. [The original lake view](../index.html#lakeview) follows Photo 1.
 
 From [the plaza](../index.html#lakeplaza), steer along either side of the [pool](lake-plaza.md) and line up with the centre arch. Starting [on the ramp](../index.html#lakepier) puts the bike on that line. Hold W until the rail stops the bike, then S to reverse.
 

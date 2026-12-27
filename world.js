@@ -842,7 +842,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};

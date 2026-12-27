@@ -1,6 +1,8 @@
 // Existing street bookmarks store a starting location and heading in world
 // coordinates. Resolve building clearances at placement time, as for map taps.
 const starts={
+  '#northbank':[413.55,377.8,3.06],
+  '#southcourt':[329.7,835.55,Math.PI/2],
   '#westbank':[243.85,762.61,1.710],
   '#lakeplaza':[584.63,823.28,-Math.PI/4],
   '#lakepier':[568.02,801.21,-Math.PI/4],
@@ -116,6 +118,8 @@ export const districts=[
     ['crescent','West crescent','西侧弧形楼']
   ]],
   ['Around the lake','湖畔街区',[
+    ['northbank','Clifford Lake · North entrance','祈福湖 · 北岸入口'],
+    ['southcourt','Clifford Lake · South court','祈福湖 · 南岸球场'],
     ['westbank','Clifford Lake · West entrance','祈福湖 · 西岸入口'],
     ['lakeplaza','Clifford Lake · Reflecting pool','祈福湖 · 水池广场'],
     ['lakepier','Clifford Lake · Jetty','祈福湖 · 游船码头'],

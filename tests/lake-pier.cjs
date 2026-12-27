@@ -64,8 +64,31 @@ async function cross(browser,quality){
   assert.ok(Math.abs(side.t-.7)<.005&&Math.abs(side.s-19)<.005);
   assert.equal(side.v,0);
   await page.keyboard.up('w');
+  // Approach the sagging net and the nearest arc of the south garden
+  // head-on. The wheels must stay on the accessible side in the rain.
+  await page.click('#bMap');
+  await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
+  await page.click('#bPlaces');
+  await page.click('#streetMode');
+  await page.click('[data-start="#southcourt"]');
+  await page.evaluate(()=>{for(let i=0;i<6;i++)ride.tick(.05)});
+  for(const [z0,stop] of [[835.55,355.2],[837.42,270.62]]){
+    if(stop<300)await page.evaluate(()=>{
+      Object.assign(ride.bike,{x:275,z:837.42,h:-Math.PI/2,v:0});
+      for(let i=0;i<30;i++)ride.tick(.05);
+    });
+    await page.keyboard.down('w');
+    const [x,z,v]=await page.evaluate(()=>{
+      for(let i=0;i<260;i++)ride.tick(.05);
+      const {x,z,v}=ride.bike;
+      return [x,z,v];
+    });
+    await page.keyboard.up('w');
+    assert.ok(Math.abs(x-stop)<.08&&Math.abs(z-z0)<.1,'south bank stop '+[x,z,v]);
+    assert.ok(Math.abs(v)<.01,'south bank speed '+v);
+  }
   assert.deepEqual(errors,[]);
-  console.log(quality,wet?'rain at night':'daylight','arch, deck, end stop, reverse and side rail passed');
+  console.log(quality,wet?'rain at night':'daylight','arch, deck, end stop, reverse, side rail, net and circular garden passed');
   await page.close();
 }
 (async()=>{

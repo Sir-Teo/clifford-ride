@@ -1,0 +1,157 @@
+// North-bank clearing. The aerial resolves a pale blue circle and a
+// small dark centre, but gives little detail below the tree canopy.
+import {waterMat} from './world.js';
+
+const x=268.5,z=398.3,tau=2*Math.PI,n=80;
+const at=(a,r)=>[x+r*Math.cos(a),z+r*Math.sin(a)];
+const ring=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+const up=[0,1,0];
+
+// Shallow blue-green water over a tiled bed. The same moving normal map
+// as the lake displaces the joints, which fade before they alias.
+function lining(mats){
+  if(!waterMat)return;
+  const m=mats.northPool=waterMat.clone();
+  m.color.setHex(0x6ca5a6);
+  m.vertexColors=true;
+  m.roughness=.144;
+  m.metalness=.06;
+  m.envMapIntensity=.72;
+  m.normalScale.multiplyScalar(1.32);
+  m.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',
+      '#include <common>\nvarying vec2 bed;').replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nbed=position.xz;');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+      '#include <common>\nvarying vec2 bed;').replace('#include <map_fragment>',`
+      #include <map_fragment>
+      #ifdef USE_NORMALMAP
+        vec2 ripple=texture2D(normalMap,vNormalMapUv).xy-.5;
+        ripple+=.57*(texture2D(normalMap,vNormalMapUv.yx*vec2(2.6,4.7)).xy-.5);
+        vec2 q=bed*7.+ripple*3.3;
+        vec2 w=fwidth(q);
+        vec2 joint=smoothstep(.466-w*.54,.5+w*.54,abs(fract(q)-.5));
+        float line=max(joint.x,joint.y)*(1.-smoothstep(.08,.54,max(w.x,w.y)));
+        diffuseColor.rgb*=(1.-line*.25)*(.97+.81*ripple.x+.61*ripple.y);
+      #endif
+    `);
+  };
+}
+
+function basin({buf,mats,ground,lin,cyl,walls},level){
+  lining(mats);
+  const stone=buf('plain',x,z),pool=buf('northPool',x,z);
+  const h=Math.max(level,...Array.from({length:n},(_,i)=>ground(...at(tau*i/n,9.02))))+.048;
+  // Keep a single horizontal water plane. The wall becomes a low
+  // retaining wall where the bank falls away towards the lake.
+  const trim=['#867865','#ad9c84','#d0bca0','#ddccb0','#f2e4cc','#6c9292','#87b3b2'].map(lin);
+  const profile=[[9.24,-1.9],[9.24,-.115,1],[9.18,-.078,0],[9.18,.026,1],
+    [9.29,.026,0],[9.29,.149,2],[9.268,.174,4],[8.944,.174,3],
+    [8.92,.152,4],[8.92,.044,2],[8.96,.044,5],[8.96,-.085,6]];
+  const waterTint=[.71,.95,1.03,.96,.81,.51];
+  const radii=[.72,1.24,4.4,7.92,8.77,8.98];
+  for(let j=0;j<n;j++){
+    const a=tau*j/n,b=tau*(j+1)/n,m=(a+b)/2;
+    walls.push([...at(a,9.29),...at(b,9.29)]);
+    const shade=1-.081*((j*23)%13)/13;
+    for(let i=1;i<profile.length;i++){
+      const [r,y]=profile[i-1],[R,Y,index]=profile[i],l=Math.hypot(R-r,Y-y);
+      const normal=[(Y-y)*Math.cos(m)/l,(r-R)/l,(Y-y)*Math.sin(m)/l];
+      const q=[ring(a,r,h+y),ring(b,r,h+y),ring(b,R,h+Y),ring(a,R,h+Y)];
+      const uv=q.map(([u,v,w])=>[(u+v)*.63,(w-v)*.67]);
+      stone.quad(...q,normal,uv,trim[index],undefined,[shade,shade,shade,shade]);
+    }
+    // Fine joints in the retaining courses and the coping above.
+    const joint=(r,y,R,Y,normal)=>{
+      const q=[ring(a-.001,r,h+y),ring(a+.001,r,h+y),ring(a+.001,R,h+Y),ring(a-.001,R,h+Y)];
+      stone.quad(...q,normal,q.map(([u,v,w])=>[u-v,w+v]),trim[0]);
+    };
+    joint(9.242,-1.48,9.242,-.115,[Math.cos(a),0,Math.sin(a)]);
+    joint(8.944,.176,9.268,.176,up);
+    // Darker at the skirt of the centre fitting and inside the coping.
+    for(let i=1;i<radii.length;i++){
+      const r=radii[i-1],R=radii[i],c=waterTint[i-1],C=waterTint[i];
+      const q=[ring(a,r,h),ring(b,r,h),ring(b,R,h),ring(a,R,h)];
+      pool.quad(...q,up,q.map(([u,,v])=>[u/2.94,v/2.94]),[1,1,1],undefined,[c,c,C,C]);
+    }
+  }
+  // A low dark fitting within the roughly two-metre central mark.
+  // No tall bowl, spray or play equipment can be resolved here.
+  cyl('plain',x,h-.16,z,.98,.22,'#758f8b',32,.89);
+  cyl('metal',x,h+.06,z,.71,.085,'#586d67',32,.68);
+  cyl('metal',x,h+.145,z,.34,.112,'#827864',20,.275);
+  cyl('metal',x,h+.257,z,.248,.021,'#354342',20);
+  for(let j=0;j<10;j++){
+    const [a,b]=at(tau*j/10,.53);
+    cyl('metal',a,h+.144,b,.075,.051,'#8e7e60',8,.059);
+    cyl('metal',a,h+.195,b,.041,.006,'#273534',8);
+  }
+}
+
+// The reddish strip turns south around a clump of trees. The last
+// metres are indistinct, so taper into the grove before the next clearing.
+const trail=[[261.64,405.10,1.20],[258.5,409.9,1.24],[257.45,413,1.29],
+  [257.19,416,1.21],[257.93,420.5,1.16],[259.46,425.1,1.32],
+  [259.91,430.2,1.27],[259.94,433.2,1.25],[260.61,437.1,1.16],
+  [260.89,439.85,1.03],[260.71,442.04,.58],[260.23,443.07,.15]];
+
+// Use the same curved outline for turf removal and the ride surface.
+export function fountainPaving(u,v,margin=0){
+  if(u<255-margin||u>280+margin||v<387-margin||v>444+margin)return false;
+  const r=Math.hypot(u-x,v-z);
+  if(r>=9.12-margin&&r<=11.23+margin)return true;
+  if(v<trail[0][1]-margin||v>trail.at(-1)[1]+margin)return false;
+  for(let i=1;i<trail.length;i++){
+    const [X,Z,W]=trail[i];
+    if(v>Z&&i<trail.length-1)continue;
+    const [a,b,w]=trail[i-1],t=Math.max(0,Math.min(1,(v-b)/(Z-b)));
+    return Math.abs(u-(a+t*(X-a)))<=w+t*(W-w)+margin+1e-6;
+  }
+  return false;
+}
+
+function court({buf,ground,lin,items}){
+  const path=buf('pave',x,z);
+  const colour=['#c1a887','#ecd6ad','#b59876','#c39478','#d7ac88','#ccb28c'].map(lin);
+  const P=([u,v],lift)=>[u,ground(u,v)+lift,v];
+  const panel=(q,index,tone=1)=>{
+    path.quad(...q,up,q.map(([u,,v])=>[u*.79,v*.79]),colour[index],undefined,[tone,tone,tone,tone]);
+  };
+  const bands=[9.16,9.47,9.58,10.91,11.04,11.21];
+  for(let j=0;j<n;j++){
+    const a=tau*j/n,b=tau*(j+1)/n;
+    for(let i=1;i<bands.length;i++){
+      const r=bands[i-1],R=bands[i];
+      panel([at(a,r),at(b,r),at(b,R),at(a,R)].map(p=>P(p,.065)),[0,2,1,0,2,5][i],1-(j%5)*.015);
+    }
+  }
+  function section(a,b,t){
+    const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t,w=a[2]+(b[2]-a[2])*t;
+    return [-w,-w+.105,w-.105,w].map(d=>P([u+d,v],.048));
+  }
+  for(let j=1;j<trail.length;j++){
+    const a=trail[j-1],b=trail[j],count=Math.ceil(b[1]-a[1]);
+    for(let i=0;i<count;i++){
+      const q=section(a,b,i/count),p=section(a,b,(i+1)/count);
+      for(let k=0;k<3;k++)panel([q[k],p[k],p[k+1],q[k+1]],k===1?3:4,1-(i%3)*.023);
+    }
+  }
+  if(!items)return;
+  // Keep a break facing the path, with a low shaded understorey
+  // around the northeast and southeast sides of the basin.
+  const shrub=(u,v,k)=>items.push({x:u,z:v,k:2,s:.68+.24*Math.sin(k*2.13),
+    stretch:.88,c:k%4?[.38,.53,.32]:[.48,.58,.32],crown:0,azimuth:k*.27});
+  for(let j=0;j<56;j++){
+    const a=tau*j/56;
+    if(a>1.97&&a<2.86||j%11===3)continue;
+    shrub(...at(a,12.32+.38*Math.cos(j*4.23)),j);
+  }
+  for(let i=2;i<trail.length;i++){
+    const [u,v,w]=trail[i];
+    for(const d of [-1,1])shrub(u+d*(w+1.1),v,i*d);
+  }
+}
+export function fountainCourt(site,level){
+  basin(site,level);
+  court(site);
+}

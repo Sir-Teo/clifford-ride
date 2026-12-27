@@ -16,6 +16,7 @@ async function launch(browser,view,quality,night){
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
   if(view==='convention')await page.getByRole('button',{name:/^Convention centre/}).click();
+  if(view==='marina')await page.getByRole('button',{name:/^Boat slips/}).click();
   if(quality==='compact')await page.getByRole('button',{name:'Compact'}).click();
   if(night)await page.getByRole('button',{name:'Night'}).click();
   await page.click('#open');
@@ -35,6 +36,18 @@ async function launch(browser,view,quality,night){
   if(view==='parkride'){
     assert.equal(result.mode,'ride');
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
+  }else if(view==='marina'){
+    assert.equal(result.mode,'air');
+    assert.ok(Math.hypot(result.eye[0]-510,result.eye[2]-751)<.05);
+    await page.click('#gardenRide');
+    const bike=await page.evaluate(()=>{
+      for(let i=0;i<8;i++)ride.tick(.05);
+      return [ride.mode,ride.bike.x,ride.bike.z];
+    });
+    assert.equal(new URL(page.url()).hash,'#lakepier');
+    assert.equal(bike[0],'ride');
+    assert.ok(Math.hypot(bike[1]-568.02,bike[2]-801.21)<.1);
+    assert.deepEqual(errors,[]);
   }else if(view==='convention'){
     assert.equal(result.mode,'air');
     assert.ok(Math.hypot(result.eye[0]-665.57,result.eye[2]+906.44)<.2);
@@ -64,5 +77,6 @@ async function launch(browser,view,quality,night){
     await launch(browser,'parkride','compact',false);
     await launch(browser,'convention','compact',true);
     await launch(browser,'convention','full',false);
+    await launch(browser,'marina','full',false);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
