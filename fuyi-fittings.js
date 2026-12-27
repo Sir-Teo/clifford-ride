@@ -1,10 +1,11 @@
 // Street silhouettes from the 2019 and 2022 Baidu panoramas of 福怡路.
-// Both tapered frames share one metal batch with the suspended spans.
+// The three tapered frames share one metal batch with the suspended spans.
+import {fuyiSouth} from './fuyi-crossings.js';
 import {DataTexture,DoubleSide,FrontSide,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial} from './lib/three.module.min.js';
 
-const stations=[-747.6,-531.5];
+const stations=[-747.6,-531.5,-318.6];
 const median=z=>-487.05+(z+694)*.0026;
-export const underFuyiFrame=(x,z)=>Math.abs(x-median(z))<3&&Math.abs(z-stations[1])<5.6;
+export const underFuyiFrame=(x,z)=>Math.abs(x-median(z))<3&&stations.some((t,i)=>i>0&&Math.abs(z-t)<5.6);
 
 function members(batch){
   // Three-sided rods with radial normals. Use the common batch directly
@@ -40,7 +41,11 @@ function frame({box,ground,walls},rod,z){
     const [a,,b]=at(0,j),[c,,d]=at(0,j+1);
     box('plain',a,ground(a,b)-.18,b,.48,1.51,.48,'#938f83');
     // The northern support is already enclosed by a clipped hedge.
-    if(z===stations[1])walls.push([a,b,c,d]);
+    if(z!==stations[0]){
+      walls.push([a,b,c,d]);
+      for(let i=0;i<4;i++)
+        box('metal',a,y+.12+i*.45,b,.512,.441,.512,i%2?'#a84733':'#ede8dc');
+    }
     for(let i=1;i<ridge.length;i++){
       const p=at(i-1,j),q=at(i,j),r=at(i-1,j+1),s=at(i,j+1);
       rod(p,q,.096,.13);
@@ -85,8 +90,9 @@ function wireBatch({mats,buf}){
 function span(W,rod){
   const wires=wireBatch(W);
   const edge=([x,y,z],d)=>[x+d,y,z];
-  const [north,south]=stations.map(z=>frame(W,rod,z));
-  for(let i=0;i<north.length;i++){
+  const towers=stations.map(z=>frame(W,rod,z));
+  for(let k=1;k<towers.length;k++)for(let i=0;i<towers[k].length;i++){
+    const north=towers[k-1],south=towers[k];
     const [x,y,z]=north[i],[X,Y,Z]=south[i];
     let a=north[i];
     for(let j=1;j<=24;j++){
@@ -153,7 +159,7 @@ function bollards({box,ground,walls},rod){
 
 export function fuyiFittings(W){
   const west=W.roads?.[649],east=W.roads?.[224];
-  if(west?.n!=='福怡路'||east?.n!=='福怡路'||west.w!==9.4||east.w!==9.4||
+  if(!fuyiSouth(W.roads)||
     west.p.slice(8,12).join()!=='-495.2,-752.4,-495.1,-707.7,-495,-678.9,-494.8,-594'||
     east.p.slice(6,9).join()!=='-478.8,-592.5,-479,-678.8,-479.1,-707.4')return;
   const rod=members(W.buf('metal',-487,-693));

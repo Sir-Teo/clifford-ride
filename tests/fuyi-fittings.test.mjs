@@ -10,11 +10,11 @@ W.prepRoads();
 const boxes=[],walls=[],mats={},meshes={};
 fuyiFittings({...W,mats,walls,box:(...q)=>boxes.push(q),buf:m=>meshes[m]??=new W.Buf()});
 
-test('the tapered frames hold twelve continuous sagging spans above the junctions',()=>{
+test('the tapered frames hold two sets of twelve continuous sagging spans above the junctions',()=>{
   const b=meshes.fuyiWire;
   assert.equal(mats.fuyiWire.map.image.width,32);
   assert.ok(mats.fuyiWire.map.generateMipmaps);
-  assert.equal(b.nv,12*24*4);
+  assert.equal(b.nv,2*12*24*4);
   for(let i=0;i<b.nv;i+=96){
     const first=b.P[3*i+1],middle=b.P[3*(i+48)+1],last=b.P[3*(i+95)+1];
     assert.ok((first+last)/2-middle>3);
@@ -24,7 +24,13 @@ test('the tapered frames hold twelve continuous sagging spans above the junction
       if(j>i&&j%4===0)assert.deepEqual(b.P.slice(3*j,3*j+3),b.P.slice(3*j-3,3*j));
     }
   }
-  assert.equal(boxes.filter(q=>q[4]===.48).length,8);
+  assert.equal(boxes.filter(q=>q[4]===.48).length,12);
+  for(let i=0;i<12;i++){
+    const end=(i+1)*96-1,start=(i+12)*96;
+    assert.deepEqual(b.P.slice(3*end,3*end+3),b.P.slice(3*start,3*start+3));
+  }
+  assert.ok(fuyiBlocked({x:-486,z:-318.5,k:0}));
+  assert.ok(!fuyiBlocked({x:-486,z:-318.5,k:4}));
   assert.ok(fuyiBlocked({x:-486.6,z:-528,k:0}));
   assert.ok(!fuyiBlocked({x:-486.6,z:-528,k:4}));
 });

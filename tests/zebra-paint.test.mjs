@@ -17,7 +17,7 @@ const marks=zebraCrossings(W.roads);
 const mesh=zebraPaint(marks);
 
 test('all existing crossings share one shadow-receiving batch',()=>{
-  assert.equal([...marks.values()].flat().length,241);
+  assert.equal([...marks.values()].flat().length,245);
   assert(mesh.isMesh);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
@@ -51,7 +51,7 @@ test('each painted bar stays on its original 3.20 by 0.45 m footprint',()=>{
     }
     count+=bars.length;
   }
-  assert.equal(count,2016);
+  assert.equal(count,2052);
   assert.equal(batch.ni,mesh.geometry.index.count);
 });
 
