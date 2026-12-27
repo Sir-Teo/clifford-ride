@@ -37,12 +37,16 @@ function carPaint(map,moving,street){SHEET||=plateSheet();const m=new T.MeshStan
 diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
 #endif
 if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
+// The small hatch has transparent covers in the glass group, in front
+// of the actual lamps. Give the exposed surface a silver reflector.
+if(vK>2.1&&vK<2.5)diffuseColor.rgb=vec3(.32,.37,.42);
 if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
      .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}');
     if(street)fleetGlazing(s,street);
   };
   m.customProgramCacheKey=()=>'car'+!!moving+!!street;
-  return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.'):m}
+  return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.',
+    'lp ? smoothstep(-.005,.005,vLamps.z) : 0.'):m}
 async function cars(compact,street) {
   try {
     const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
@@ -56,7 +60,15 @@ async function cars(compact,street) {
       map.image=atlas;
       map.anisotropy=2;
     }
-    const cars=data.h.cars.map(c=>geos(data,c.geo));
+    const cars=data.h.cars.map(c=>{
+      const levels=geos(data,c.geo);
+      if(c.name==='compact'){
+        const {position:p,kind}=levels[0].attributes;
+        for(let i=0;i<p.count;i++)if(kind.getX(i)===1&&p.getZ(i)>1.25&&p.getY(i)<.94)
+          kind.setX(i,2.25);
+      }
+      return levels;
+    });
     if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
     return {cars,still:carPaint(map,false,street),moving:carPaint(map,true,street)};
   } catch (error) {

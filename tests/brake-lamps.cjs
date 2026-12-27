@@ -17,6 +17,7 @@ async function run(){
       const T=await import('./lib/three.module.min.js');
       const {loadCars}=await import('./assets.js');
       const {busModel,carLow,tintPaint,carLight}=await import('./models.js');
+      const {turnLenses}=await import('./indicators.js');
       const fleet=await loadCars();
       if(!fleet.cars[0][0].attributes.kind)throw Error('Missing textured vehicle pack');
       const models=fleet.cars.map(([g],i)=>({name:'car '+i,g,m:fleet.moving}));
@@ -43,6 +44,8 @@ async function run(){
           mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(i?1.6:-1.6,0,0));
           if(g.attributes.kind||g.attributes.color)mesh.setColorAt(i,new T.Color('#9c2020'));
         }
+        turnLenses(mesh);
+        const turn=g.attributes.turn;
         scene.add(mesh);
         for(const night of [0,1])for(const rear of [true,false]){
           carLight.value=night;
@@ -61,6 +64,22 @@ async function run(){
             else right++;
           }
           results.push({name,night,rear,left,right,other});
+          // Project the same signed side in front and rear views. An
+          // indicator must remain amber under braking and at night.
+          for(const side of [-1,1]){
+            turn.setX(0,side);turn.needsUpdate=true;
+            const pulse=capture();
+            let lit=0,leak=0;
+            const centre=rear?384:128;
+            for(let i=0;i<pulse.length;i+=4){
+              const x=i/4%512;
+              if(Math.abs(pulse[i+1]-on[i+1])<6&&Math.abs(pulse[i+2]-on[i+2])<6)continue;
+              if((x-centre)*side*(rear?-1:1)<2||Math.abs(x-centre)>119)leak++;
+              else if(pulse[i]>170&&pulse[i+1]>80&&pulse[i+1]<pulse[i]&&pulse[i+2]<pulse[i+1]*.7)lit++;
+            }
+            if(lit<5||leak)throw Error(JSON.stringify({name,night,rear,side,lit,leak}));
+          }
+          turn.setX(0,0);turn.needsUpdate=true;
         }
         scene.remove(mesh);
       }

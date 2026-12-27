@@ -18,12 +18,18 @@ The old check sampled the bike's sideways position at the instant it would pass 
 
 The [car shader](../assets.js) brightens the existing red rear lens pixels. [Bus materials](../models.js) use the two rounded lamp shapes in the rear texture. Each moving instance carries its own signal, so other vehicles sharing a material can keep rolling. No additional meshes, light sources or draw passes are needed. The fleet now allocates each of eight car models exactly as many times as it occurs in the traffic loop. Rounding every model up left two unused car instances on touch devices and six on desktop with identity transforms at the centre of the map.
 
+## Turning at an intersection
+
+At 学院路 or 福荫路, watch a driver about to join 绿怡南路. The driver chooses a route once, eases off before turning and flashes the front and rear amber lamps on the chosen side. A queue can hold the driver for several cycles without changing the decision. The outer amber section is independent of the red stop lamp. This also applies to both bus liveries.
+
+The two lamps share a clock set to 90 flashes per minute, taking the midpoint of the range in [GB 4785—2019 §5.5.9](https://download.s21i.faiusr.com/25871377/0/0/ABUIABA9GAAg9dHjhAYogPqXpwc.pdf?f=GB+4785-2019%28%E6%B1%BD%E8%BD%A6%E5%8F%8A%E6%8C%82%E8%BD%A6%E5%A4%96%E9%83%A8%E7%85%A7%E6%98%8E%E5%92%8C%E5%85%89%E4%BF%A1%E5%8F%B7%E8%A3%85%E7%BD%AE%E7%9A%84%E5%AE%89%E8%A3%85%E8%A7%84%E5%AE%9A%29.pdf&v=1620633846#page=33) as a visual reference. Indication distance, speed and time in the turn are simulation choices. The light clusters come from the geometry of each model. On the compact hatchback, the transparent front lens originally imported as window glass and obscured the headlights.
+
 ## Reproduce the checks
 
 Use the [local test setup](city-methods.md#running-the-checks). Run one browser at a time on machines with limited memory.
 
 ```sh
-node --test tests/traffic.test.mjs
+node --test tests/traffic.test.mjs tests/traffic-turns.test.mjs
 node tests/brake-lamps.cjs
 node tests/manual.cjs
 ```

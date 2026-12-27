@@ -52,25 +52,32 @@ const box=(x,y,z)=>new T.BoxGeometry(x,y,z),cyl=(a,b,h,n=8,o=false)=>new T.Cylin
 export const wind={value:0},carLight={value:0};
 // One brake signal per moving instance. Reuse the existing lamp surfaces
 // so a queue of braking cars costs no extra meshes, lights or draw calls.
-export function brakeLamps(material,mask){
+export function brakeLamps(material,mask,indicator='0.'){
   const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);
-    shader.vertexShader='attribute float brake; varying float vBrake;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvBrake=brake;');
-    shader.fragmentShader='varying float vBrake;\n'+shader.fragmentShader
+    shader.vertexShader='attribute float brake; attribute vec3 turn; varying vec3 vLamps;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+        vLamps=vec3(brake,turn.x*position.x,abs(position.x)-(position.z>0.?turn.y:turn.z));`);
+    shader.fragmentShader='varying vec3 vLamps;\n'+shader.fragmentShader
       .replace('#include <lights_fragment_begin>',`
-        totalEmissiveRadiance+=vec3(1.65,.045,.012)*vBrake*(${mask});
+        totalEmissiveRadiance+=vec3(1.65,.045,.012)*vLamps.x*(${mask});
+        if(vLamps.y>.01){
+          float amber=(${indicator});
+          totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(3.7,.78,.018),amber);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.87,.22,.004),amber);
+        }
         #include <lights_fragment_begin>`);
   };
-  material.customProgramCacheKey=()=>key+'-brake-'+mask;
+  material.customProgramCacheKey=()=>key+'-brake-turn-'+mask;
   return material;
 }
 
 // only white parts take the paint colour; lights, glass, plates and trim keep their own. moving ones light up at night
 export function tintPaint(m,moving){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>'tint'+!!moving+m.type+m.uuid;
-  return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.'):m}
+  return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.',
+    '(vColor.r>.4 && vColor.g<.02 && vColor.b<.02 || vColor.b>.97 && vColor.r<.8) ? smoothstep(-.007,.007,vLamps.z) : 0.'):m}
 function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.scale(S/256,S/256);draw(g);
   // spread leaf colour into the empty pixels so edges stay green, not black
   const im=g.getImageData(0,0,S,S),a=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R/n;a[i+1]=G/n;a[i+2]=B/n;a[i+3]=1}g.putImageData(im,0,0);
@@ -478,7 +485,8 @@ export function busModel(city,compact=false){
   const kinds=new Uint8Array(w.attributes.position.count);
   kinds.fill(3,0,count);
   w.setAttribute('kind',new T.BufferAttribute(kinds,1));
-  return {g:G,m:brakeLamps(paint,'stopLamp'),w};
+  return {g:G,m:brakeLamps(paint,'stopLamp',
+    'flank ? 0. : max(stopLamp*smoothstep(183.,187.,tail.x),headLamp*smoothstep(194.,198.,abs(atlas.x-256.)))'),w};
 }
 const PI2=Math.PI/2;
 // ---------- smooth organic shapes: a distance field turned into a mesh (surface nets)

@@ -1,3 +1,5 @@
+import {turnLenses} from './indicators.js';
+import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
@@ -864,7 +866,7 @@ vbus.forEach((mesh,i)=>{
   if(terminal&&i===1)wrap[2]=1;
   mesh.geometry.setAttribute('shuttle',new T.InstancedBufferAttribute(wrap,1));
 });
-const drive=r=>r.c>=2&&r.c<=6&&r.len>12,VR=W.roads.filter(r=>drive(r)&&r.len>60);
+const VR=W.roads.filter(r=>motorRoad(r)&&r.len>60);
 vbw.forEach((m,i)=>m.instanceMatrix=vbus[i].instanceMatrix);
 for(const m of [...vcar,...vbus,...vbw]){
   m.castShadow=m.receiveShadow=true;
@@ -872,6 +874,7 @@ for(const m of [...vcar,...vbus,...vbw]){
   S.add(m);
 }
 for(const mesh of [...vcar,...vbus]){
+  turnLenses(mesh);
   mesh.geometry.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(mesh.count),1));
 }
 const rollWheels=prepareRollingWheels([...vcar,...vbw]);
@@ -892,10 +895,10 @@ for(const f of veh)if(!f.bus){
 function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){
   if(tz>.99)X=gateLane(X,Z);
   const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
-function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
+function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
-    let lim=f.sp*(1-.16*water),waitingForWalker=false;
+    let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,rv)),waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
     if(f.x!=null){
       const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
@@ -914,7 +917,9 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     f.braking=waitingForWalker || lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
     const lamp=m.geometry.attributes.brake,signal=f.braking>0?1:0;
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
-    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!advance(f,f.v*dt,drive,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
+    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
+    const turn=m.geometry.attributes.turn,flash=turnFlash(f,dt);
+    if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
     const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,usual=f.r.one?f.r.w*.16:f.r.w*.23;
     const o=f.r===schoolRoad?carriageOffset(p[1],usual):usual;

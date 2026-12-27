@@ -39,7 +39,7 @@ export function roadFollower(roads) {
     return true;
   }
 
-  return function advance(f,by,allowed,random,home){
+  return function advance(f,by,allowed,random,home,decision){
     const r=f.r, d0=f.d, d1=d0+by*f.dir;
     const loop=r.len<400 && key(r.p[0])===key(r.p.at(-1));
     for(let i=1;i<r.p.length-1;i++){
@@ -52,10 +52,12 @@ export function roadFollower(roads) {
         if(road!==r && alignment>-.5)turns.push([road,road.L[j],dir]);
       });
       if(turns.length){
+        if(decision)decision.exit=l;
         [f.r,f.d,f.dir]=turns[Math.floor(random()*turns.length)];
         return true;
       }
     }
+    if(decision)decision.exit=f.dir>0?r.len:0;
     f.d=d1;
     return (f.dir>0?f.d<r.len:f.d>0) || next(f,allowed,random,home);
   };
