@@ -46,7 +46,7 @@ export function hospitalWestLift(x,z,ground){
 
 // Local s runs left to right as seen from outside, d points out. y is
 // absolute so the continuous cornices stay level as the ground falls.
-function facade(W,[x,z],[u,v]){
+export function facade(W,[x,z],[u,v]){
   const L=Math.hypot(u-x,v-z),dx=(u-x)/L,dz=(v-z)/L;
   const yaw=Math.atan2(-dz,dx),normal=[-dz,0,dx];
   const at=(s,y,d)=>[x+s*dx-d*dz,y,z+s*dz+d*dx];
@@ -69,7 +69,7 @@ function facade(W,[x,z],[u,v]){
 
 // Segmented fanlight, radial stone voussoirs, inset frame and deep
 // lower glazing. The portal uses the same geometry with a flatter arch.
-function arch(F,s,y,w,h,rise,d,glass,portal=false){
+export function arch(F,s,y,w,h,rise,d,glass,portal=false){
   const {arc,panel,block}=F,r=w/2,spring=y+h-rise;
   const steps=portal?32:12,border=portal?.48:.17;
   const glassTint=portal?[.62,1.21,1.2]:[.64,.87,.87];
@@ -196,7 +196,7 @@ function podium(W,p,t,glass){
   }
 }
 
-function emblem(g,w,h){
+export function emblem(g,w,h){
   const s=Math.min(h*.42,w*(w>h*2?.09:.42));
   g.save();g.translate(w/2,h/2);
   g.fillStyle='#008ba8';g.beginPath();g.roundRect(-s,-s,s*2,s*2,s*.18);g.fill();

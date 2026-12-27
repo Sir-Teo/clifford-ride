@@ -60,6 +60,7 @@ import {edgeMesh} from './terrain-edge.js';
 import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
+import {roundDriveKerb} from './hospital-round.js';
 import {hospitalLane} from './hospital-link.js';
 import {hospitalSite} from './hospital-courts.js';
 import {vehicleYardModel} from './vehicle-yard.js';
@@ -711,6 +712,7 @@ export function kerbCuts(bays){
   const shut=(x,z,r,g)=>{
     // The west entrance crosses both edges of the access lane and
     // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
+    if(D?.hospitalNorth&&roundDriveKerb(r.i,x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
@@ -1049,8 +1051,8 @@ export function makeBuildings(){
       }
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
-      // The two north elevations and east service wing carry their own bands, arches and eaves.
-      const hospitalFace=D.hospitalNorth&&((bi===921&&(i<=13||i===23))||(bi===920&&i<=4)||
+      // The hospital elevations and east service wing carry their own bands, arches and eaves.
+      const hospitalFace=D.hospitalNorth&&((bi===921&&i!==14)||bi===920||
         (bi===919&&(i===0||i===4||i===8||i===9||i>=16)));
       const entry=lobby?.edge===i,retail=shop&&!entry;
       const k=entry||retail?1:0,y0=hi+fh*k;
