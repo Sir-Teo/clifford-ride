@@ -1,4 +1,5 @@
 // North forecourts at 祈福医院. Positions in game metres, see docs/hospital.md.
+import {atEastDrive} from './hospital-avenue.js';
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping,Vector2,ShapeUtils} from './lib/three.module.min.js';
 
 const hash=p=>p?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
@@ -70,12 +71,14 @@ function northBays({buf,ground}){
   return cars;
 }
 export function hospitalBlocked({x,z,k}){
+  if(atEastDrive(x,z,k===4?5.91:3.79))return true;
   if(k<3&&onNorthBay(x,z))return true;
   if(k>=3||x< -414||x> -206||z< -767.54||z> -723.9)return false;
   if(x< -341)return z< -758.32;
   return (x> -263&&x< -222&&z> -736.52)||(x> -273&&x< -207&&z< -744);
 }
 export function courtLift(x,z){
+  if(atEastDrive(x,z))return .092;
   if(onNorthBay(x,z))return .102;
   if(z< -767.42||z> -724.65)return 0;
   if(z<= -742.62&&x>=-249&&x<=-234.6||

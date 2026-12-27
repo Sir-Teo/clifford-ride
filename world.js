@@ -852,7 +852,7 @@ function kerbs(bays,compact){
 }
 export function makeRoads(bays=D.bays||[],compact=false){
   const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
-    D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
+    D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668],[-1840,-6781],[-1841,-6953]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};
     bquAprons(site,D.aqu?.sites);
@@ -1046,9 +1046,9 @@ export function makeBuildings(){
       }
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
-      // The two north elevations carry their own bands, arches and eaves.
+      // The two north elevations and east service wing carry their own bands, arches and eaves.
       const hospitalFace=D.hospitalNorth&&((bi===921&&(i<=13||i===23))||(bi===920&&i<=4)||
-        (bi===919&&(i===0||i===4||i===8)));
+        (bi===919&&(i===0||i===4||i===8||i>=16)));
       const entry=lobby?.edge===i,retail=shop&&!entry;
       const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);

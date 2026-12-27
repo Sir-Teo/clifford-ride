@@ -1,0 +1,13 @@
+# 二号楼 from 祈福大道
+
+Follow the northbound lanes out of the main gate roundabout. Across the palms, the long white wall with six pairs of recessed windows belongs to the [hospital’s second building](hospital.md). For a closer look, ride up the service lane from (−181, −644). Both quality settings use the same wing profile, planted divider and garage approaches.
+
+## Evidence
+
+* [Baidu, 27 December 2022, across the avenue](https://map.baidu.com/@12616385,2612100,19z#panoid=09004800122212271219286016P&panotype=street&heading=270&pitch=15&l=19&tn=B_NORMAL_MAP) shows the six paired ward stacks, a slim strip of glass and blank north end, pale projecting courses and a shallow strip of red roof above the arches. The [roundabout view](https://map.baidu.com/@12616394,2612018,19z#panoid=09004800122212271217276056P&panotype=street&heading=311&pitch=17&l=19&tn=B_NORMAL_MAP) confirms the angular return on the south. The wall uses the existing outline of record 919 and the 99.9 m height from the [hospital plans](hospital.md#what-the-plans-establish).
+* [Baidu, 4 November 2019, unloading lane](https://map.baidu.com/@12616334,2612088,19z#panoid=09004800121911041619596018V&panotype=street&heading=270&pitch=4&l=19&tn=B_NORMAL_MAP) shows the pair of drives, the adjacent grilles and shrubs, black lower trim, dark mullions and blue glazing. The [north opening](https://map.baidu.com/@12616334,2612100,19z#panoid=09004800121911041619442688V&panotype=street&heading=270&pitch=3&l=19&tn=B_NORMAL_MAP) and [south corner](https://map.baidu.com/@12616334,2612054,19z#panoid=09004800121911041620057448V&panotype=street&heading=316&pitch=11&l=19&tn=B_NORMAL_MAP) show the yellow and black kerbs and shallow curved window heads.
+* The avenue view shows squat palms over red foliage behind a low clipped hedge. [Esri World Imagery, avenue](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227755/427180) and the [approach to the junction](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227753/427180) help identify breaks in the planted strip. The two older side walks remain open for pedestrians.
+
+The [model](../hospital-avenue.js) estimates bay widths, glass tint, trim, tree spacing and lighting. The two roughly six-metre entrances line up with the fourth and sixth glazed bays, near z = −678 and −695 in game metres. Kerb cuts, paving and parked cars use the same centres. The bike can cross either apron and stop at the portal. The images do not give a reliable internal route.
+
+Run `node --test tests/hospital-avenue.test.mjs` for ward spacing, glass, mesh budgets, parking clearance, apron levels and planting. Street comparisons use (−136, −683) facing west and (−181, −686) facing 302°.

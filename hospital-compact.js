@@ -75,7 +75,7 @@ export function compactHospitalShells(site){
       const panel=(m,a,b,u,v,c)=>buf(m,x,z).quad([x,a,z],[X,a,Z],[X,b,Z],[x,b,z],n,
         [[0,0],[u,0],[u,v],[0,v]],c,undefined,[.75,.75,1,1]);
       panel('plain',Math.min(lo,ground(x,z),ground(X,Z))-1,lo,L/3,1,lin('#c0b7a3'));
-      if(id===921&&(i<=14||i===23)||id===920&&i<=5||id===919&&[0,4,8].includes(i)){
+      if(id===921&&(i<=14||i===23)||id===920&&i<=5||id===919&&(i>=16||[0,4,8].includes(i))){
         panel('plain',lo,top,L/3,floors,cream);
       }else{
         panel('hosp',lo,top-.72,Math.max(1,Math.round(L/5.4))/4,floors/4,cream);

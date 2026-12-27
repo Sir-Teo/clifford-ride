@@ -82,6 +82,7 @@ import {southCourtBlocked,southCourtLift} from './hospital-court.js';
 import {fuyiBlocked,fuyiLift} from './fuyi.js';
 import {hospitalLook} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
+import {atEastDrive,avenuePlants} from './hospital-avenue.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
 import {hospitalSteps} from './hospital-east.js';
 import {hospitalWestBlocked,hospitalWestLift} from './hospital-west.js';
@@ -580,7 +581,7 @@ const onPrivateGround=t=>
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
-  !occupiedByPost(x,z)&&
+  !occupiedByPost(x,z)&&!(D.hospitalNorth&&atEastDrive(x/10,z/10,5.91))&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&
@@ -796,6 +797,7 @@ for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 items.push(...vergeCars);
 clearSchoolRoofs(items);
 circlePlants(items);
+if(D.hospitalNorth)avenuePlants(items);
 clearGateLamps(items);
 parkPlants(items);
 martVerge(items);
