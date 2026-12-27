@@ -72,7 +72,37 @@ export function lakeFloor(x,z,ground,level){
 export function bankFloor(x,z,ground,level){
   return x>250&&x<310&&z>701&&z<800?grade(x,z,ground(x,z),level):ground(x,z);
 }
-function plantBank({buf,ground},level,bounds){
+// Short, closely cut grass on the foreground lawn. Bake interleaved
+// blades into one small repeating texture to avoid grass popping when
+// the camera switches between the photograph and the bicycle.
+export function lawnMaterial(rng){
+  const r=rng(281740),n=256,p=new Uint8Array(n*n*4);
+  const ink=(x,z,L,w)=>{
+    const i=4*((x&255)+(z&255)*n);
+    p[i]=L*.92*w;p[i+1]=L*w;p[i+2]=L*.43*w;p[i+3]=255;
+  };
+  for(let i=0;i<n*n;i++)ink(i,i>>8,86+r()*55,1);
+  for(let i=0;i<22400;i++){
+    const x=r()*n,z=r()*n,h=3+r()*7;
+    const a=r()*Math.PI*2,d=Math.sin(a),f=Math.cos(a),L=66+99*r()+i*.0017;
+    for(let j=0;j<h;j++){
+      const t=j/h,u=Math.floor(x+d*j),v=Math.floor(z+j*(f+.28*t));
+      ink(u,v,L,.7+.52*t);
+      if(t<.6)ink(u+1,v,L,.62+.44*t);
+    }
+  }
+  const map=new T.DataTexture(p,n,n);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.generateMipmaps=true;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.magFilter=T.LinearFilter;
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=4;
+  map.needsUpdate=true;
+  return new T.MeshStandardMaterial({vertexColors:true,map,roughness:.94});
+}
+function plantBank({buf,ground,mats,rng},level,bounds){
+  if(mats&&rng)mats.lakeTurf=lawnMaterial(rng);
   const rows=[];
   for(const [z,[a,b]] of bounds){
     const row=[];
@@ -89,7 +119,7 @@ function plantBank({buf,ground},level,bounds){
     for(let j=1;j<rows[i].length;j++){
       const p=[rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]];
       const f=.215+.033*Math.sin(i*.38+j*.3)+.03*Math.sin(j*2.7-i*.4);
-      buf('hedge',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.93,z*.93]),[f,f*1.21,f*.75]);
+      buf('lakeTurf',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.78,z*.78]),[f*.89,f,f*.82]);
     }
   }
 }

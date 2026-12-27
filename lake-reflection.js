@@ -42,6 +42,11 @@ export function reflectionBlocks(tops,level){
 
 export function lakeReflection(source,items,ground,level,tops=[],night=[]){
   const lake=source.clone();
+  // Photo 1 has a soft olive bed and bright reflections of the grey sky
+  // between the tower stacks. Keep the same animated map as the pools.
+  lake.color.setHex(0x343820);
+  lake.normalScale.multiplyScalar(.49);
+  lake.envMapIntensity*=2.53;
   // Reuse the same dusk and night control as the shoreline lamps. Send
   // their energy through the specular BRDF, never the water's diffuse colour.
   lake.emissive.set(0xffce99);
@@ -79,7 +84,15 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
         vec3 beam=mix(view*vec3(1.,-1.,1.),ray,.37);
         float wave=sin(lakePoint.x*3.73+sin(lakePoint.y*2.3)*1.7);
         float ripple=sin(lakePoint.y*8.13+lakePoint.x*12.27+wave*3.1);
-        float edgeWave=(1.-smoothstep(.18,1.,length(fwidth(lakePoint))))*(.005*wave+.004*ripple);
+        float grain=sin(23.2*lakePoint.x+3.7*lakePoint.y+2.4*ripple);
+        float edgeWave=(1.-smoothstep(.23,2.,length(fwidth(lakePoint))))*(.0021*wave+.003*ripple+.0036*grain);
+        // Fine capillary waves ride over the slower undulations. Use
+        // the scrolling UVs, so both scales follow the same wind.
+        #ifdef USE_NORMALMAP
+          vec2 fine=texture2D(normalMap,vNormalMapUv*vec2(11.7,5.3)).xy*2.-1.;
+          edgeWave+=.042*fine.x;
+          beam.y+=.014*fine.y;
+        #endif
         beam.xz+=vec2(-beam.z,beam.x)*edgeWave;
         beam.y+=edgeWave*.68;
         vec2 along=beam.xz/max(.001,length(beam.xz)),across=vec2(-along.y,along.x);
@@ -100,9 +113,12 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
           vec2 delta=b.xy-lakePoint;
           float depth=dot(delta,along),u=dot(delta,across);
           float height=(depth-b.z*.67)*slope;
-          float edge=smoothstep(-2.,2.,b.z-abs(u))*smoothstep(-2.,2.,b.w-height);
+          float edge=smoothstep(-2.,2.,b.z*.934-abs(u))*smoothstep(-2.,2.,b.w-height);
           float bands=abs(fract(u*.097)-.5);
-          float slats=.47+.12*smoothstep(.19,.35,bands);
+          // The grey belt courses catch the sky on the bowed balconies.
+          float ledge=abs(fract((b.w-height-4.)/3.1)-.5);
+          float slats=.37+.19*smoothstep(.19,.35,bands);
+          slats-=.115*smoothstep(.34,.5,ledge);
           slats+=.13*smoothstep(.49,.99,abs(u)/max(1.,b.z));
           skyline=max(skyline,edge*slats*step(1.,depth)*step(0.,b.w));
           if(depth>1. && depth<nearest && b.w>0. && edge>.01){
@@ -113,17 +129,22 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
         }
         float grazing=smoothstep(-.055,.055,slope);
         vec3 reflection=mix(vec3(.10,.108,.053),vec3(1.-skyline),grazing);
-        reflection=mix(reflection,vec3(.105,.127,.078),cover);
+        reflection=mix(reflection,vec3(.126,.137,.069),cover);
         // Ivory fabric and the red cap catch the sky between tree trunks.
         vec2 tent=vec2(384.,803.)-lakePoint,rotunda=vec2(562.,795.)-lakePoint;
         float h=dot(tent,along)*slope;
-        float shade=(1.-smoothstep(5.,8.,abs(dot(tent,across))))*
-          smoothstep(2.,4.,h)*(1.-smoothstep(5.,7.,h))*step(.0,dot(tent,along));
+        // Project the scalloped silhouettes of both peaks separately.
+        float u=abs(dot(tent,across));
+        float summit=4.9+3.3*pow(max(0.,1.-abs(u-3.95*abs(across.y))*.25),2.);
+        float shade=(1.-smoothstep(5.,7.5,u))*smoothstep(2.8,4.2,h)*
+          (1.-smoothstep(summit-.65,summit+.65,h))*step(.0,dot(tent,along));
         float cap=(1.-smoothstep(4.,7.,abs(dot(rotunda,across))))*
           smoothstep(.5,3.,dot(rotunda,along)*slope)*(1.-smoothstep(7.,10.,dot(rotunda,along)*slope))*step(.0,dot(rotunda,along));
-        reflection=mix(reflection,vec3(.63,.56,.49),shade);
-        reflection=mix(reflection,vec3(.49,.26,.14),cap);
-        radiance*=reflection*vec3(.86,.81,.6);
+        reflection=mix(reflection,vec3(1.42,1.4,1.36),shade);
+        float column=smoothstep(.18,.89,abs(cos(dot(rotunda,across)*1.12)));
+        reflection=mix(reflection,mix(vec3(.23+.49*column),vec3(.67,.36,.17),
+          smoothstep(4.4,6.4,dot(rotunda,along)*slope)),cap);
+        radiance*=reflection*vec3(.99,.90,.61);
         if(emissive.r>0.){
           // Use one hash for the nearest intersected facade. Distortion is
           // driven by the same moving water normal as the tower silhouettes.

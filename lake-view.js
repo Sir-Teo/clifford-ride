@@ -1,14 +1,15 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
+import {lawnTrees} from './lake-planting.js';
 import {lightShelters} from './lake-lighting.js';
 import {westLookout} from './lake-walk.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
 
 export function lakeLook(hash,ground){
   if(hash!=='#lakeview')return;
-  const d=36,yaw=-1.887,p=-.16;
-  const x=281.4-d*Math.sin(yaw)*Math.cos(p),z=740-d*Math.cos(yaw)*Math.cos(p);
-  return {x,z,d,yaw,p,focus:ground(281.4,740)+2.19-ground(x,z)-Math.sin(p)*d,
+  const d=36,yaw=-1.889,p=-.164;
+  const x=280-d*Math.sin(yaw)*Math.cos(p),z=739.6-d*Math.cos(yaw)*Math.cos(p);
+  return {x,z,d,yaw,p,focus:20.24-ground(x,z)-Math.sin(p)*d,
     fov:63.9,minHorizontalFov:50,minD:15};
 }
 
@@ -77,18 +78,23 @@ function shade({box,cyl,solid,buf,mats},level){
     const count=Math.round(Math.max(w,d)/1.75);
     for(let k=0;k<=count;k++){
       const u=a+(k/count-.5)*w,v=b+(k/count-.5)*d;
-      box('plain',u,y+.12,v,.36,1.12,.36,ivory);
-      box('plain',u,y+1.24,v,.423,.079,.423,stone);
+      box('plain',u,y+.12,v,.293,.862,.293,'#c2ac8f');
+      box('plain',u,y+.982,v,.36,.071,.36,stone);
     }
-    for(const h of [.46,.94])box('metal',a,y+h,b,w,.085,d,'#70574a');
+    for(const h of [.396,.795])box('metal',a,y+h,b,w,.085,d,'#70574a');
     solid(a,b,w+.24,d+.24);
   }
 }
 
-function westLawn({buf,items,ground,box},level){
+function westLawn({items,box},level){
   for(let j=0;j<36;j++){
-    items.push({x:284.76+.039*(17.85-j*.51),z:730+j*.51,y:level+.41,k:2,s:.56+.085*Math.sin(j),a:1,c:[.56,.67,.47]});
+    items.push({x:284.76+.039*(17.85-j*.51),z:730+j*.51,y:level+.49,k:2,
+      s:.71+.047*Math.sin(j),stretch:.68,a:1,c:[.71,.65,.45]});
   }
+  // A second, lower line of shoots closes the little daylight gaps
+  // between bushes without losing the uneven upper outline.
+  for(let j=0;j<23;j++)items.push({x:284.58,z:737+j*.399,k:2,y:level+.47,
+    s:.51+.058*Math.sin(j*2.8),stretch:.75,c:[.46,.51,.39],a:1,azimuth:j*2.37});
   // Low planting and a masonry edge run beside the two landings.
   // Keep the existing volleyball court, jetty and platform clear.
   for(const [a,b] of [[403,499],[499,533],[533,551]]){
@@ -100,19 +106,44 @@ function westLawn({buf,items,ground,box},level){
       box('hedge',i,level+.37,end(i)+1.77,4.57,h,2.46,'#899379',yaw);
     }
   }
+  // Keep the small hip roofs beside the promenade clear of trunks.
+  const southZ=(x,z)=>Math.abs(x-437.5)<4?Math.min(z,814.9):
+    Math.abs(x-329)<4.6?Math.min(z,813.9):z;
   // Keep the line of sight between the two close trees. The far row
   // screens the tower bases but leaves the two shelters open.
-  items.push({x:285.1,z:737.71,k:0,s:.57,stretch:.63,y:level+.38,crown:0,c:[.51,.61,.52]},
-    {x:284.91,z:744.58,k:0,s:.42,y:level+.38,crown:0,c:[.66,.74,.64]});
+  items.push({x:410.1,z:817.71,k:0,s:1.86,stretch:.84,crown:0,c:[.51,.61,.52]},
+    {x:399.91,z:817.58,k:0,s:1.12,crown:0,c:[.66,.74,.64]});
+  // The bank visible beneath the taller trees, partly screening
+  // the right hand sail and the low roofs across the landing.
+  for(const [x,z,s] of [[367,809,1.13],[370,811,1.16],[395,812,.87],[428,817,1.54],
+      [457,819,1.73],[481,819,1.91],[533,815,1.31],[570,799,1.44],[574,799,1.26],
+      [577,798,1.33],[581,797,1.48],[579,794,1.26],[579,787,1.34]]){
+    items.push({x,z,k:0,s,stretch:.74,azimuth:x*.47,crown:0,c:[.45,.54,.43]});
+  }
+  // Mature trees close the gaps between the two shelters. Use a lower
+  // second row beside the water. Offset the plantings from the jetty.
+  for(let j=0;j<51;j++){
+    const x=322+4.44*j;
+    if(Math.abs(x-384)<11||x>543)continue;
+    const z=x<404?811.4:southZ(x,814.6+1.31*Math.sin((x-404)*.026));
+    items.push({x,z,k:0,s:1.09+.33*Math.cos(2.1*j),stretch:.89,
+      azimuth:j*2.4,crown:1,c:[.38,.48,.41]});
+  }
+  for(let j=0;j<19;j++){
+    const z=700+4.78*j;
+    const x=z>785?581:587+3*Math.sin(.58*j);
+    items.push({x,z,k:0,s:1.41+.42*Math.sin(1.7*j),stretch:.92,
+      azimuth:j*2.4,crown:0,c:[.42,.49,.4]});
+  }
   for(let j=0;j<32;j++){
     const x=321+j*7.3;
     if(Math.abs(x-384)<11)continue;
-    items.push({x,z:818+Math.sin(j*2.1)*3,k:0,s:1.36+.34*Math.cos(j*.7),c:[.59,.75,.66]});
+    items.push({x,z:southZ(x,818+Math.sin(j*2.1)*3),k:0,s:1.72+.31*Math.cos(j*.7),growth:1.09,c:[.43,.59,.53]});
   }
   for(let j=0;j<19;j++){
     const z=690+j*5.86;
     if(z>784)continue;
-    items.push({x:585+Math.sin(j*1.3)*5,z,k:0,s:1.48+.45*Math.cos(j*1.51),c:[.62,.69,.62]});
+    items.push({x:z>782?579:585+Math.sin(j*1.3)*5,z,k:0,s:1.93+.41*Math.cos(j*1.51),growth:1.14,c:[.47,.62,.56]});
   }
 }
 
@@ -141,4 +172,5 @@ export function lakePromenade(site,level){
     westLookout(local,level);
   });
   westLawn(site,level);
+  lawnTrees(site,level);
 }

@@ -49,8 +49,11 @@ export function yihuPlan(p){
 // outline, rather than extruding a standard width in front of each block.
 export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,bi,tint,lin}){
   const up=[0,1,0],down=[0,-1,0],out=[dz,0,-dx];
-  const ivory=lin('#fbfaf5'),shade=lin('#c9c7c1'),soffit=lin('#bebbb4');
-  const glassTint=lin('#a5a6ac'),base=hi+fh;
+  const ivory=lin('#e1dfda'),shade=lin('#bbbcb8'),soffit=lin('#a7a49d');
+  const glassTint=lin('#b2b1ad'),base=hi+fh;
+  // The towers share the same off-white finish. The shaded window
+  // surrounds on the lake side sit back from the pale slab edges.
+  const render=tint.map(c=>c*.73);
   const uv=(w,h,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
   const plane=(a,b,y,Y,color,m=Q,t,seed)=>{
     const s=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(s,v);
@@ -183,10 +186,10 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
           // atlas coordinates avoids adding extra windows at the corners.
           const A=lift(at(l+.75),.79),C=lift(at(r-.75),.79);
           const J=lift(at(l+.24),.52),K=lift(at(r-.24),.52);
-          const arc=(a,b,col)=>plane(a,b,base,top,tint,bay,uv(1/8,29/4,col/8,row/4),seed);
+          const arc=(a,b,col)=>plane(a,b,base,top,render,bay,uv(1/8,29/4,col/8,row/4),seed);
           arc(x,J,0);
           arc(J,A,1);
-          window(A,C,bay,1,tint);
+          window(A,C,bay,1,render);
           arc(C,K,4);
           arc(K,z,5);
           for(let f=2;f<30;f++)if(!bands.includes(f)){
@@ -196,7 +199,7 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
             plane(lift(J,.03),lift(A,.095),y-.17,y,ivory);
             plane(lift(C,.095),lift(K,.03),y-.17,y,ivory);
           }
-        }else window(x,z,B,type==='window'?2:1,tint,type==='windows'?2:1);
+        }else window(x,z,B,type==='window'?2:1,render,type==='windows'?2:1);
         for(const f of bands){
           const h=hi+f*fh;
           slab(x,z,lift(z,.82),lift(x,.82),h,f===30?.48:.32);
@@ -215,7 +218,7 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
 // See docs/yihu-crowns.md for the provisional split between the two designs.
 export function lakeCanopy({p,top},box){
   const {front,P,at,dx,dz,wide}=yihuPlan(p);
-  const cream='#ece9df',cap='#f7f5ed',yaw=Math.atan2(dz,-dx);
+  const cream='#a39f95',cap='#928e82',yaw=Math.atan2(dz,-dx);
   const inner=3.9,outer=wide?12.42:11.52,height=wide?5.08:4.82;
   // Soften the kinks of the map outline without straightening the wings.
   const point=(u,h,v)=>P([u,v+(at(u-1.2)[1]+at(u+1.2)[1]+2*at(u)[1])/4],top+h);
@@ -239,8 +242,8 @@ export function lakeCanopy({p,top},box){
   function screen(points){
     for(let i=1;i<points.length;i++){
       const [u,h]=points[i-1],[U,H]=points[i];
-      beam(point(u,h,-.47),point(U,H,-.47),.44,.92,cream);
-      beam(point(u,h,1.15),point(U,H,1.15),.5,.75,cap);
+      beam(point(u,h,-.47),point(U,H,-.47),.49,1.04,'#6c6861');
+      beam(point(u,h,1.15),point(U,H,1.15),.51,.86,cap);
       const count=Math.ceil((U-u)/(wide?1.27:1.13));
       const [x,y,z]=point(u,h,.34),[X,Y,Z]=point(U,H,.34);
       for(let j=0;j<count;j++){

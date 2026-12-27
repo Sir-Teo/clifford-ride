@@ -36,7 +36,7 @@ async function launch(browser,view,quality,night){
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
   }else{
     assert.equal(result.mode,'air');
-    assert.ok(Math.hypot(result.eye[0]-281.4,result.eye[2]-740)<.05);
+    assert.ok(Math.hypot(result.eye[0]-280,result.eye[2]-739.6)<.05);
   }
   console.log('Offline launch passed',view,quality,night?'night':'day');
   await page.close();

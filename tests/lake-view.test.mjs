@@ -6,6 +6,8 @@ import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {yihuPlan} from '../lake-towers.js';
 import {lakeLook,lakePromenade,compactCrowns} from '../lake-view.js';
+import {lawnTrees} from '../lake-planting.js';
+import {bankFloor,lakePaving} from '../lake-walk.js';
 import {reflectionBlocks} from '../lake-reflection.js';
 
 W.setData(data);
@@ -61,7 +63,12 @@ test('both sails, the ten arches and the west hedge have finite geometry clear o
   const cloth=meshes.lakeCloth.geo();
   assert.ok(cloth.boundingBox.min.y>level+3&&cloth.boundingBox.max.y<level+8);
   for(const [,x,y,z,w,h,d] of boxes)assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y)&&W.roadGap(x,z)>1);
-  for(const {x,z,k} of items)if(k===2)assert.ok(!W.inside(W.pts(ring),x,z));
+  for(const {x,z,k} of items){
+    assert.ok(!W.inside(W.pts(ring),x,z)&&W.roadGap(x,z)>1);
+    if(k!==0)continue;
+    for(const [u,v,w,h] of [[329,820,4.5,4.75],[437.5,819.5,4,4],[588,790,7,6.5]])
+      assert.ok(Math.abs(x-u)>=w||Math.abs(z-v)>=h);
+  }
 });
 
 test('the two arcades share warm recessed fittings and the sails transmit light',()=>{
@@ -89,4 +96,39 @@ test('the two arcades share warm recessed fittings and the sails transmit light'
     max=Math.max(max,cloth.C[i*4+3]);
   }
   assert.ok(max>min&&max>5000);
+});
+
+test('the two photo trees are grounded outside the cycle path and leave the landing in view',()=>{
+  const tree=new W.Buf(),trunks=[],mats={white:{}};
+  lawnTrees({mats,ground:W.ground,solid:(x,z)=>trunks.push([x,z]),
+    V:(...p)=>new T.Vector3(...p),buf:()=>tree},level);
+  assert.equal(mats.lakeLeaves,mats.white);
+  assert.equal(trunks.length,2);
+  assert.ok(tree.nv<65536&&tree.nv>0);
+  assert.ok(tree.I.subarray(0,tree.ni).every(i=>i<tree.nv));
+  const {x,z,d,p,yaw,focus,fov}=lakeLook('#lakeview',W.ground);
+  const c=new T.PerspectiveCamera(fov,959/1280,.1,9000),y=W.ground(x,z)+focus;
+  c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
+  c.lookAt(x,y,z);c.updateMatrixWorld();
+  assert.ok(!lakePaving(c.position.x,c.position.z));
+  for(const [X,Z] of trunks){
+    assert.ok(!lakePaving(X,Z)&&!W.inside(W.pts(ring),X,Z));
+    const foot=bankFloor(X,Z,W.ground,level);
+    const q=new T.Vector3(X,foot,Z).project(c);
+    if(Z>740){
+      // Pixel positions of the sapling and low fork in the 959×1280 original.
+      assert.ok(Math.abs(479.5*(1+q.x)-912)<14&&Math.abs(640*(1-q.y)-1044)<43);
+    }else assert.ok(q.x< -1);
+  }
+  let left=0,right=0;
+  for(let i=0;i<tree.nv;i++){
+    const q=new T.Vector3().fromArray(tree.P,i*3).project(c);
+    const px=(1+q.x)*479.5,py=(1-q.y)*640;
+    if(py>0&&py<1280){
+      if(py>740&&py<830)assert.ok(px<320||px>756,px+','+py);
+      if(px>0&&px<260)left++;
+      if(px<959&&px>818)right++;
+    }
+  }
+  assert.ok(left>5000&&right>1000);
 });

@@ -23,7 +23,7 @@ test('west walk connects the kerb at 环湖西路 with two surveyed footpaths',(
   assert.ok(lakeRoute.some(p=>nearRoad(...p).r.i===718&&nearRoad(...p).e<0));
   const start=rideStart('#lakewalk');
   assert.ok(lakePaving(start.x,start.z));
-  assert.ok(Math.hypot(start.x-281.4,start.z-740)<6);
+  assert.ok(Math.hypot(start.x-280,start.z-739.6)<6);
   let length=0;
   for(let i=1;i<lakeRoute.length;i++){
     const [x,z]=lakeRoute[i],[u,v]=lakeRoute[i-1];
