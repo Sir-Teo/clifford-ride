@@ -1,0 +1,188 @@
+// South edge of 第十九街. The aerial places the walk on x=735.
+// d runs south in metres, measured from the sloping street centreline.
+import {CircleGeometry} from './lib/three.module.min.js';
+const centre=734.9;
+const axis=x=>88.8-(x-603.2)*6.2/254.9;
+const core=(x,d,p=0)=>Math.abs(x-centre)<13+p&&d>6.89-p&&d<59+p&&
+  (d<19+p||d>37.5-p||Math.abs(x-centre)<5.86+p);
+export function nineteenthLift(x,z){
+  if(x<721||x>749||z<91||z>145)return 0;
+  const d=z-axis(x),u=Math.abs(x-centre);
+  if(!core(x,d))return 0;
+  for(let i=1;i<profile.length;i++){
+    const [a,p]=profile[i-1],[b,q]=profile[i];
+    if(d<=b)return u<=p+(q-p)*(d-a)/(b-a)?rise(d):0;
+  }
+  return 0;
+}
+const profile=[[6.89,12.1],[9.3,11.87],[12.6,10.54],[15.3,8.35],[18.66,5.86],
+  [37.5,5.86],[40.3,6.35],[44,8.88],[47,10.27],[50,10.52],[54.1,9.76],[57,6.79],[59,3.7]];
+const rise=d=>.102+.182*Math.min(1,Math.max(0,(15.6-d)/6.86));
+
+// The two nearest planted strips in the draft map continue right
+// across the entrance. Keep the shade of the grove beyond the walk.
+export function nineteenthVerge(t){
+  if(t.x<608||t.x>853||t.z<85||t.z>147)return false;
+  const d=t.z-axis(t.x);
+  if(t.k===4){
+    if(t.x===723.7&&t.z===89.8){t.x=717.5;t.z=89.95}
+    if(t.x===742.3&&t.z===89.3){t.x=760.9;t.z=88.85}
+    return false;
+  }
+  if(t.k===3&&t.x===724.4&&t.z===91.3){t.x=719.4;t.z=91.42}
+  if(t.k>2)return false;
+  if(t.k===0&&Math.abs(d-7.47)<.14&&!core(t.x,d,1.1)){
+    t.k=1;t.s=.99+.04*Math.sin(t.x);t.z+=.88;
+    t.crownPose={stretch:1.09+.067*Math.sin(t.x*.89)};
+    return false;
+  }
+  return core(t.x,d,1.38)||(t.k===2&&d>7.1&&d<10.25);
+}
+
+function avenue(W,plants){
+  const {box,ground}=W;
+  for(const [a,b] of [[610,722.56],[747.3,851.18]]){
+    const n=Math.ceil((b-a)/2.74),len=(b-a)/n;
+    for(let i=0;i<n;i++){
+      const x=a+len*(i+.5),z=axis(x)+8.39,y=ground(x,z);
+      box('hedge',x,y-.21,z,len+.024,.91,1.79,[1.28,1.22,.54],.0243);
+      plants.push({x,z:z-.62,k:2,azimuth:i,c:[1.07,1.24,.59],s:.89,stretch:1,y:y+.22});
+      if(i%3===1)plants.push({x,z:z+2.17,k:2,azimuth:i,c:[.68,.88,.71],s:1.65,stretch:1.09});
+    }
+  }
+  // Keep the lawn immediately behind the avenue. The denser crowns
+  // begin either side of the walk and continue round the oval.
+  for(const s of [-1,1]){
+    for(let i=0;i<9;i++){
+      const x=centre+s*(i<5?9.4+1.47*Math.sin(i*1.4):15.8+2.63*Math.sin(i*5)),
+        z=axis(x)+20.5+i*5.14;
+      plants.push({x,z,k:1,s:.74+.04*Math.sin(i),stretch:.935,azimuth:i*1.62,c:[1,1,.9]});
+    }
+  }
+  for(let j=-4;j<=4;j++){
+    const x=centre+j*5.78,z=149+3.38*Math.sin(j*4.1);
+    plants.push({x,z,k:0,s:1.46+.17*Math.sin(j*11),stretch:1.06,
+      azimuth:j*3.24,crown:0,c:[.72,.83,.59]});
+  }
+}
+
+// Yellow hatch follows the south edge of the lane. The yellow and
+// black posts stand outside both open routes around the middle bed.
+function apron({ground,cyl,box,buf,lin,walls}){
+  const paint=buf('white',centre,90);
+  const mark=(a,b,c,d)=>{
+    const l=Math.hypot(c-a,d-b),u=(b-d)*.034/l,v=(c-a)*.034/l;
+    const p=(s,t)=>{const x=centre+s,z=axis(x)+t;return [x,ground(x,z)+.167,z]};
+    paint.quad(p(a-u,b-v),p(a+u,b+v),p(c+u,d+v),p(c-u,d-v),
+      [0,1,0],[[0,0],[1,0],[1,1],[0,1]],lin('#eac050'));
+  };
+  const a=11.68,n=26,w=2*a/n;
+  for(let i=0;i<n;i++){
+    const p=i*w-a,q=p+w;
+    mark(p,3.97,q,3.97);mark(p,4.88,q,4.88);mark(p,3.97,q,4.88);
+  }
+  for(const u of [-9.64,-4.21,4.21,9.64]){
+    const x=centre+u,z=axis(x)+4.84,y=ground(x,z)+.15;
+    cyl('plain',x,y,z,.115,.05,'#322d25',10);
+    for(let i=0;i<5;i++)
+      cyl('plain',x,y+.05+i*.115,z,.051,.115,i%2?'#282522':'#edbf4c',8);
+    walls.push([x-.06,z,x+.06,z]);
+  }
+  for(const dir of [-1,1]){
+    const x=centre+11.35+dir*.27,z=axis(x)+6.4,y=ground(x,z)+.257;
+    const col=dir===1?'#303632':'#3764a6';
+    box('plain',x,y+.04,z,.482,.857,.442,col);
+    box('plain',x,y+.89,z,.51,.075,.48,col);
+    for(const s of [-1,1])cyl('plain',x+s*.175,y,z+.16,.058,.114,'#151719',7);
+  }
+  walls.push([centre+10.86,axis(centre)+6.12,centre+11.84,axis(centre)+6.12]);
+}
+
+// A pale fan with an inset crescent and two curling side beds, then a
+// narrower walk between two strips of planting. The water stays level.
+export function nineteenthGarden(W){
+  const {roads,ground,buf,lin,walls,water,compact}=W,r=roads[4],plants=[];
+  if(r?.w!==10||r.p[5]?.[0]!==603.2||r.p[6]?.[1]!==82.6)return plants;
+  avenue(W,plants);
+  apron(W);
+  const P=(u,d,h=0)=>{
+    const x=centre+u,z=axis(x)+d;
+    return [x,ground(x,z)+rise(d)+h,z];
+  };
+  const bed=buf('plain',centre,96),pave=buf('pave',centre,106);
+  const pale=lin('#ece7d9'),cool=lin('#dadbd6'),warm=lin('#cebfa7');
+  const top=(B,v,col,s=.4)=>B.quad(...v,[0,1,0],v.map(([x,y,z])=>[x*s,z*s]),col);
+  const face=(p,q,A,B,col=warm)=>{
+    const u=q[0]-p[0],v=q[2]-p[2],l=Math.hypot(u,v);
+    bed.quad(p,A,B,q,[v/l,0,-u/l],[[0,0],[0,.23],[l*.32,.23],[l*.32,0]],col);
+  };
+  for(let i=1;i<profile.length;i++){
+    const [a,p]=profile[i-1],[b,q]=profile[i],m=Math.ceil((b-a)/1.2),n=14;
+    const at=(k,j,h=0)=>P((2*j/n-1)*(p+(q-p)*k/m),a+(b-a)*k/m,h);
+    for(let k=0;k<m;k++){
+      for(let j=0;j<n;j++)top(pave,[at(k,j),at(k+1,j),at(k+1,j+1),at(k,j+1)],
+        j===0||j===n-1?cool:[1,1.23,1.63]);
+      for(const edge of [0,n])face(at(k,edge,-.36),at(k+1,edge,-.36),at(k,edge),at(k+1,edge));
+    }
+  }
+
+  // Follow the same survey outline for walls, foliage and collision.
+  function strip(path,half,col,height,balls=[]){
+    const leaf=buf('hedge',centre,101);
+    const side=(i,s,h)=>{
+      const [x,z]=path[i],[a,b]=path[Math.max(0,i-1)],[c,d]=path[Math.min(path.length-1,i+1)];
+      const l=Math.hypot(c-a,d-b);
+      return P(x+(d-b)*s/l,z-(c-a)*s/l,h);
+    };
+    for(let i=0;i<path.length-1;i++){
+      for(const s of [-1,1]){
+        const v=s*half;
+        const a=side(i,v,.219),b=side(i+1,v,.219);
+        face(side(i,v,-.1),side(i+1,v,-.1),a,b,cool);
+        const c=side(i,v*.91,.219),d=side(i+1,v*.91,.219);
+        top(bed,[a,b,d,c],pale);
+        const l=side(i,v*.852,height),r=side(i+1,v*.852,height);
+        if(s===1)top(leaf,[side(i,-v*.852,height),side(i+1,-v*.852,height),r,l],col,.65);
+        const L=r[0]-l[0],D=r[2]-l[2],n=Math.hypot(L,D);
+        leaf.quad(c,l,r,d,[s*D/n,.13,-s*L/n],[[0,0],[0,.6],[n*.6,.6],[n*.6,0]],col);
+        walls.push([a[0],a[2],b[0],b[2]]);
+      }
+    }
+    for(const i of [0,path.length-1]){
+      const a=side(i,-half,.219),b=side(i,half,.219);
+      face(side(i,-half,-.12),side(i,half,-.12),a,b,cool);
+      const l=side(i,-half*.852,height),r=side(i,half*.852,height);
+      const s=i?-1:1,n=Math.hypot(a[0]-b[0],a[2]-b[2]);
+      leaf.quad(a,l,r,b,[s*(b[2]-a[2])/n,.06,s*(a[0]-b[0])/n],
+        [[0,0],[0,.46],[1,.46],[1,0]],col);
+      walls.push([a[0],a[2],b[0],b[2]]);
+    }
+    for(const [u,d,s] of balls){
+      const [x,y,z]=P(u,d,height-.07);
+      plants.push({x,y,z,k:2,s,stretch:.97,c:[.72,.88,.57],azimuth:d});
+    }
+  }
+  strip([[-4.52,9.17],[-3.09,10.46],[-1.63,11.08],[0,11.29],[1.63,11.08],[3.09,10.46],[4.52,9.17]],
+    1.28,[1.87,1.51,.23],.84,[[0,11.1,1.89]]);
+  for(const s of [-1,1]){
+    strip([[9.6,8.65],[8.98,10.73],[7.67,12.79],[5.61,14.42]].map(([x,d])=>[x*s,d]),
+      1.07,[.86,.145,.53],.88,[[s*9.2,9.94,1.54],[s*6.37,13.53,1.32]]);
+    strip([[3.18*s,19.23],[3.18*s,25.6],[3.18*s,31.3],[3.18*s,37.27]],
+      1.42,[1.22,1.09,.61],.58,[20.51,25.36,30.01,35.49].map(d=>[s*3.18,d,1.56]));
+  }
+
+  const x=735.33,z=135.57,h=ground(x,z)+.586,n=compact?32:60;
+  const Q=(i,w,y)=>{
+    const a=i*Math.PI*2/n;
+    return [x+(5.88+w)*Math.cos(a),h+y,z+(3.2+w)*Math.sin(a)];
+  };
+  for(let i=0;i<n;i++){
+    const a=Q(i,.33,0),b=Q(i+1,.33,0);
+    face(Q(i,.33,-1.21),Q(i+1,.33,-1.21),a,b);
+    face(Q(i,0,-.29),Q(i+1,0,-.29),Q(i,0,0),Q(i+1,0,0));
+    top(bed,[Q(i,0,0),Q(i+1,0,0),b,a],i%5?cool:pale);
+    walls.push([a[0],a[2],b[0],b[2]]);
+  }
+  water(new CircleGeometry(1,n).rotateX(-Math.PI/2).scale(5.92,1,3.22),x,h-.098,z);
+  return plants;
+}

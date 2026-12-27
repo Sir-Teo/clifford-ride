@@ -55,6 +55,7 @@ import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeYaofu} from './yaofu-tunnel.js';
 import {fulinRoad} from './fulin-road.js';
+import {nineteenthGarden} from './nineteenth-garden.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
 import {hospitalRound} from './hospital-round.js';
@@ -648,6 +649,7 @@ function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=
 function northernApproaches(site){
   if(W.D.mingjia)lakeItems.push(...makeYaofu(site));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...fulinRoad(site));
+  if(W.D.aqu&&W.D.bqu)lakeItems.push(...nineteenthGarden({...site,water}));
   lakeItems.push(...wonderlandLetters({...site,put}));
   if(W.fuhuaJunction){
     fuhuaPaving(site,true);
