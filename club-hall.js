@@ -2,7 +2,8 @@
 // plane. Aerials locate the two pale long spans and the diamond pavilion.
 // Pitch, mechanical details and window sections are estimates.
 import {ensureClubGlass} from './club-walk.js';
-import {MeshStandardMaterial,ShapeUtils,Vector2} from './lib/three.module.min.js';
+import {waterTime} from './club-water.js';
+import {DoubleSide,MeshStandardMaterial,ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 
 const main=54.38,cream='#eee9dc',cap='#faf5e7',stone='#ab9e8f',bronze='#665c51',
@@ -23,6 +24,7 @@ export const clubHallMap=[diamond,west,east,gallery];
 export function clubHallBlocked({x,z,k}){
   // Single trunk in front of the clock and its approach.
   if(k===0&&Math.abs(x-627.1)<.1&&Math.abs(z+811.2)<.1)return true;
+  if(k<=2&&x>626.8&&x<654.1&&z>=-892.5&&z< -865.2)return true;
   if(k>2||x<627||x>735||z< -897||z> -839)return false;
   if(x>=654&&x<=691&&z> -890&&z< -882)return true;
   if(k!==2&&x>=651&&x<=693&&z> -893&&z< -882)return true;
@@ -141,32 +143,169 @@ function poolFront(env,p){
   });
 }
 
-// The diagonal wing's central dark roof reads as a recessed glazed
-// plane inside a much brighter rim. The connectors are kept low.
-function pavilion(env){
-  register(env,diamond);
-  floor(env,diamond,35.22,'#526463');
-  perimeter(env,diamond,(e,i)=>{
-    const {L,panel,block}=e;
-    panel(0,L,27.8,35.22,0,cream);
-    panel(0,L,28.1,31.2,.018,'#a0927e');
-    for(let j=0;j<4;j++){
-      const u=(j+.5)*L/4;
-      windowBay(e,u,L/4-.52,31.28,34.43,wallSeed(923,128+i,j),true);
-      block(j*L/4+.12,29,.09,.26,5.94,.24,cap);
+// The plan's diagonal roof covers an open porte-cochère. The January
+// 2021 views show daylight between its columns right through to Fuhua Rd.
+const basin=[633.9,-884.6],up=[0,1,0],tau=2*Math.PI;
+const pillars=diamond.map(([x,z])=>[642.2+(x-642.2)*.814,-875.8+(z+875.8)*.814]);
+const circle=(x,z,r,n)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),z+r*Math.sin(i*tau/n)]);
+
+function sprayMaterial(){
+  const m=new MeshStandardMaterial({vertexColors:true,roughness:.21,
+    transparent:true,depthWrite:false,side:DoubleSide,emissive:0x88c6d5,emissiveIntensity:.23});
+  m.onBeforeCompile=s=>{
+    s.uniforms.flowTime=waterTime;
+    s.vertexShader='varying vec2 jet;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      jet=uv;
+    `);
+    s.fragmentShader='varying vec2 jet;uniform float flowTime;\n'+s.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      float phase=jet.x-flowTime;
+      float foam=.53+.25*sin(phase*55.+jet.y*1.3)+.22*sin(phase*75.-jet.y*7.);
+      diffuseColor.a=.16+.61*foam;
+      diffuseColor.rgb*=.72+.61*foam;
+    `);
+  };
+  return m;
+}
+
+function jets({cyl,buf,lin,mats,ground,walls}){
+  const [x,z]=basin,y=ground(x,z)+.84;
+  if(mats)mats.clubCornerJet??=sprayMaterial();
+  const spray=buf('clubCornerJet',x,z),tint=lin('#d3f6ff');
+  // Lift the level basin enough to clear the high side of the sloping
+  // driveway. Leave the apron between the coping and the canopy open.
+  register({walls},circle(x,z,3.03,20));
+  cyl('plain',x,y-1.28,z,2.94,1.16,'#958775',24);
+  cyl('plain',x,y-.12,z,3.04,.16,cream,24);
+  cyl('metal',x,y+.04,z,2.81,.012,'#487677',24);
+  cyl('plain',x,y+.05,z,.39,1.14,stone,12,.26);
+  cyl('plain',x,y+.36,z,.48,.24,cream,16,.78);
+  cyl('plain',x,y+1.02,z,.42,.3,cap,16,.98);
+  // The central jet and the lower ring have different flights. UV.x
+  // measures travel time from the nozzle, including the descending arc.
+  for(let j=0;j<24;j++){
+    const spout=j>=16,a=j*2.39996,dx=Math.cos(a),dz=Math.sin(a);
+    const h=spout?1.3:.6,v=spout?6.64+.58*Math.sin(j*4.13):3.58;
+    const flight=(v+Math.sqrt(v*v+19.62*h))/9.81;
+    const p=(t,d)=>{
+      const r=(spout?.09:.64)+(spout?.27:1.87)*t;
+      const spread=d*(spout?.061:.036)*(1+t*.55),u=t*flight;
+      return [x+dx*r-dz*spread,y+h+v*u-4.905*u*u,z+dz*r+dx*spread];
+    };
+    for(let k=0;k<9;k++){
+      const l=k/9,r=(k+1)/9;
+      spray.quad(p(l,-1),p(l,1),p(r,1),p(r,-1),up,
+        [[l*flight,j],[l*flight,j+.73],[r*flight,j+.73],[r*flight,j]],tint);
     }
-    block(L/2,34.95,.089,L+.07,.27,.36,stone);
-    block(L/2,35.22,-.09,L,.39,.29,cream);
-    block(L/2,35.61,-.089,L+.12,.102,.43,cap);
-  });
-  // Glazing bars follow the two non-orthogonal edges.
-  const mid=(a,b,f)=>a.map((x,j)=>x+(b[j]-x)*f);
-  for(const side of [0,1])for(let i=1;i<8;i++){
-    const a=mid(diamond[side],diamond[side+1],i/8);
-    const b=mid(diamond[(side+3)%4],diamond[side+2],i/8);
-    const {L,block}=face(env,a,b);
-    block(L/2,35.22,0,L-.42,.08,.081,'#758887','metal');
   }
+}
+
+function driveway(env){
+  const {ground,buf,lin,mats}=env;
+  if(mats)mats.clubDriveway=mats.pave;
+  const q=buf('clubDriveway',643,-885),shade=lin('#bbb8af');
+  const sample=(x,z,h=.091)=>[x,ground(x,z)+h,z];
+  const shadow=([x,,z])=>{
+    const d=Math.abs(x-642.2)+Math.abs(z+875.8);
+    return .43+.57*Math.min(1,Math.max(0,(d-6.4)/4.2));
+  };
+  const xs=[623.54,627,631,635,639,643,647,650,654.16];
+  const zs=[-891.91,-888,-884,-880,-876,-872,-868,-865.3];
+  for(let j=1;j<zs.length;j++)for(let i=1;i<xs.length;i++){
+    const x=xs[i-1],X=xs[i],z=zs[j-1],Z=zs[j];
+    const p=[sample(x,z),sample(x,Z),sample(X,Z),sample(X,z)];
+    q.quad(...p,up,p.map(([x,,z])=>[(x+z)*.17,(x-z)*.17]),shade,undefined,p.map(shadow));
+  }
+  // A short bevel covers the existing kerb where the loop meets
+  // the 7.6 m carriageway. Leave the zebra to the east unobstructed.
+  const ramp=[[-894.86,.163],[-894.19,.315],[-891.83,.304],[-889.25,.09]];
+  for(let i=1;i<ramp.length;i++){
+    const [a,h]=ramp[i-1],[b,H]=ramp[i];
+    const edge=(x,z,y)=>sample(x,z+(x-648.6)*.00776,y);
+    const p=[edge(645.16,a,h),edge(645.16,b,H),edge(652.21,b,H),edge(652.21,a,h)];
+    q.quad(...p,up,p.map(([x,,z])=>[(x+z)*.17,(x-z)*.17]),shade);
+    for(const [x,n] of [[645.16,-1],[652.21,1]])q.quad(edge(x,a,.013),edge(x,b,.013),
+      edge(x,b,H),edge(x,a,h),[n,0,0],[[0,0],[1,0],[1,1],[0,1]],shade);
+  }
+  // The traffic arrow points into the loop at the north curb.
+  const arrow=buf('white',648,-889),ivory=lin('#eeeadd');
+  const mark=(u,t)=>sample(647.5+u*.88-t*.47,-889.13+u*.47+t*.88,.125);
+  for(const [a,b,y,Y] of [[.18,.18,0,2.29],[.79,.027,2.29,3.66]])
+    arrow.quad(mark(-a,y),mark(a,y),mark(b,Y),mark(-b,Y),up,
+      [[0,0],[1,0],[1,1],[0,1]],ivory);
+}
+
+function pavilion(env){
+  const {ground,cyl,mats}=env;
+  if(mats)mats.clubCeiling??=new MeshStandardMaterial({vertexColors:true,roughness:.51,
+    emissive:0xffd095,emissiveIntensity:.78});
+  driveway(env);
+  jets(env);
+  floor(env,diamond,35.22,'#526463');
+  for(const [x,z] of pillars){
+    register(env,circle(x,z,.66,8));
+    const y=ground(x,z);
+    cyl('plain',x,y-.17,z,.644,1.12,'#847567',12);
+    cyl('plain',x,y+.95,z,.478,34.03-y,cream,12,.404);
+    cyl('plain',x,34.98,z,.52,.24,cap,12,.68);
+  }
+  perimeter(env,diamond,({L,block})=>{
+    block(L/2,34.75,.018,L+.05,.24,.48,stone);
+    block(L/2,34.99,.025,L+.09,.72,.57,cream);
+    block(L/2,35.71,.063,L+.21,.17,.76,cap);
+    block(L/2,35.29,.318,L,.062,.064,'#9d9688','metal');
+  });
+  // Recessed panels and brass coloured beams on the underside.
+  const mid=(a,b,f)=>a.map((x,j)=>x+(b[j]-x)*f);
+  for(const side of [0,1])for(let i=1;i<6;i++){
+    const a=mid(diamond[side],diamond[side+1],i/6);
+    const b=mid(diamond[(side+3)%4],diamond[side+2],i/6);
+    const {L,block}=face(env,a,b);
+    block(L/2,35.04+side*.03,0,L-.36,.225,.14,'#b0a486');
+    if(i%2===1)block(L/2,35.014+side*.03,0,L-.99,.026,.066,'#fff1c5','clubCeiling');
+  }
+  // Glazed lobby and door pairs set back from the passing lane.
+  const lobby=[[651.85,-876.28],[642.22,-866.91]];
+  env.walls?.push(lobby.flat());
+  const {L,block,panel}=face(env,...lobby);
+  block(L/2,30.21,-.53,L,4.93,1.21,iron,'metal');
+  for(let i=0;i<8;i++){
+    const l=L*i/8,r=L*(i+1)/8;
+    panel(l+.04,r-.04,30.78,34.91,.093,'#3c5854','clubNorth');
+    block(l,30.48,.101,.076,4.58,.083,bronze,'metal');
+    if(i>1&&i<6)block(i%2?l+.12:r-.12,31.82,.159,.034,.85,.062,'#d8b569','metal');
+  }
+  block(L/2,33.84,.114,L,.1,.108,bronze,'metal');
+  block(L/2,30.78,.32,L,.166,.82,'#b1a492');
+  for(let i=0;i<8;i++){
+    const u=L*(i+.5)/8;
+    block(u,34.95,.92,1.29,.093,.56,'#b69561','metal');
+    block(u,34.91,.92,.64,.04,.14,'#ffe6b2','clubCeiling');
+  }
+  const fascia=face(env,diamond[3],diamond[0]);
+  const midPoint=fascia.point(fascia.L/2,36.41,.06);
+  env.sign?.('祈 福 俱 乐 部',...midPoint,Math.atan2(-9.3,-9.4),8.04,1.22,
+    {fg:'#d2a35e',glow:1.52,pixelsPerMetre:62});
+  for(let i=-3;i<=3;i++)fascia.block(fascia.L/2+i*1.05,35.74,-.025,.046,1.02,.063,bronze,'metal');
+  // Blue sports banner on the tall return, with original lettering.
+  env.box('plain',640.19,30.5,-865.3,4.92,15.30,.94,cream);
+  env.box('plain',640.19,45.8,-865.3,5.4,.24,1.52,cap);
+  env.sign?.('',640.19,40.38,-865.814,Math.PI,3.45,9.04,
+    {bg:'#224c8c',glow:.36,pixelsPerMetre:54,draw(g,w,h){
+      g.scale(w/160,h/415);
+      const sky=g.createLinearGradient(0,0,94,417);
+      sky.addColorStop(0,'#3378a9');sky.addColorStop(.8,'#20295e');
+      g.fillStyle=sky;g.fillRect(0,0,160,415);
+      for(const [x,y,r,c] of [[119,45,28,'#aa3e3c'],[2,149,38,'#6a9042'],
+        [160,315,42,'#7ba051'],[100,394,45,'#913765'],[26,386,37,'#a7503f']]){
+        g.beginPath();g.arc(x,y,r,0,tau);g.fillStyle=c;g.fill();
+        g.beginPath();g.arc(x-r*.42,y-r*.5,r*.21,0,tau);g.fillStyle='#ffffff77';g.fill();
+      }
+      g.font='bold 44px sans-serif';g.fillStyle='#f2f4e7';
+      [...'祈福俱乐部'].forEach((a,i)=>g.fillText(a,84,92+i*56));
+    }});
 }
 
 // Yingfu Road, Jan 2021. The panes above the black rail pick up the
@@ -280,6 +419,7 @@ export function clubNorth(env){
   }
   env.sign?.(['祈 福 度 假 俱 乐 部','CLIFFORD RESORT CENTER'],679.75,47.58,-883.94,
     Math.PI,11.78,2.41,{fg:'#765632',glow:.87,pixelsPerMetre:68});
+  pavilion(env);
 }
 
 export function clubNorthPlanting(ground){
@@ -293,6 +433,10 @@ export function clubNorthPlanting(ground){
       if(x>l+.85&&x<r-.66&&Math.cos(x*1.54)<.42)leaf(x,z-.31,32.48,.77,1.38);
     }
     for(let x=l+.72;x<r;x+=2.76)leaf(x,z-1.01,ground(x,z-1.01),.61,2.53);
+  }
+  for(let i=0;i<24;i++){
+    const x=basin[0]+3.48*Math.cos(i*tau/24),z=basin[1]+3.48*Math.sin(i*tau/24);
+    leaf(x,z,ground(x,z)+.08,.79,1.04);
   }
   return items;
 }
@@ -416,7 +560,6 @@ function enclosure(env,x,z,w,d){
 
 export function clubHall(env,p){
   const {box}=env;
-  pavilion(env);
   clubNorth(env);
   poolFront(env,p);
   clerestory(env,p);

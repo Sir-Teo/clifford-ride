@@ -8,7 +8,7 @@ W.setData(data);
 W.prepRoads();
 const club=W.pts(data.buildings[923][4]);
 const boxes=[],walls=[],cylinders=[],panels={};
-clubHall({box:(...args)=>boxes.push(args),walls,cyl:(...args)=>cylinders.push(args),
+clubHall({ground:W.ground,box:(...args)=>boxes.push(args),walls,cyl:(...args)=>cylinders.push(args),
   buf:name=>panels[name]??=new W.Buf(),lin:W.lin},club);
 const extent=(w,d,angle=0)=>(Math.abs(w*Math.cos(angle))+Math.abs(d*Math.sin(angle)))/2;
 
@@ -29,7 +29,10 @@ test('the four low projections touch the original club and clear the public road
     }
     assert.ok(contact);
   }
-  assert.deepEqual(edges,walls);
+  // The diamond is the canopy roof. Only the three enclosed projections
+  // retain perimeter collision walls.
+  const fixed=walls.filter(([x,z])=>x>=654||z>=-845);
+  assert.deepEqual(edges.slice(4),fixed);
   for(const [x,z] of [[642,-876],[668,-886],[686,-886],[702,-843]]){
     assert.ok(clubHallMap.some(p=>W.inside(p,x,z)));
   }
@@ -108,12 +111,12 @@ test('all upper-hall faces are finite, oriented and batched within the local bud
 
 test('Yingfu Road sees two rows of five dark windows west of the office link in both profiles',()=>{
   const cells={},signs=[],materials={},compactWalls=[];
-  clubNorth({box(){},lin:W.lin,mats:materials,walls:compactWalls,
+  clubNorth({ground:W.ground,cyl(){},box(){},lin:W.lin,mats:materials,walls:compactWalls,
     buf:name=>cells[name]??=new W.Buf(),sign:(...a)=>signs.push(a)});
   assert.ok(materials.clubNorth&&materials.clubGlass.transparent);
   const {P,nv}=cells.clubNorth;
   assert.deepEqual(P.slice(0,nv*3),panels.clubNorth.P.slice(0,panels.clubNorth.nv*3));
-  assert.equal(compactWalls.length,10);
+  assert.deepEqual(compactWalls,walls.slice(0,-4));
   const front=[];
   for(let i=0;i<nv*3;i+=12){
     const [x,y,z,X,,Z]=P.slice(i,i+6);
@@ -127,4 +130,34 @@ test('Yingfu Road sees two rows of five dark windows west of the office link in 
   assert.ok(palms.every(t=>t.x>659&&t.x<664));
   assert.ok(plants.every(t=>t.z> -891&&W.roadGap(t.x,t.z)>3));
   assert.ok(plants.some(t=>t.y>32.4));
+});
+
+
+test('the diagonal portico is open between its four posts and the level basin clears the raised apron',()=>{
+  const posts=cylinders.filter(([,x,y,z,r,h])=>x<654&&z< -865&&r===.478&&h>2);
+  assert.equal(posts.length,4);
+  for(const [,x,y,z,r,h] of posts){
+    assert.ok(W.inside(clubHallMap[0],x,z));
+    assert.ok(Math.abs(y+h-34.98)<.001);
+    assert.ok(cylinders.some(([,u,b,v,w,t])=>u===x&&v===z&&w>r&&
+      b<W.ground(x,z)&&Math.abs(b+t-y)<.001));
+  }
+  const cross=(p,a,b)=>((b[0]-a[0])*(p[1]-a[1])-(p[0]-a[0])*(b[1]-a[1]));
+  const a=[634,-868],b=[650,-884];
+  for(const [x,z,X,Z] of walls){
+    const c=[x,z],d=[X,Z];
+    assert.ok(cross(a,b,c)*cross(a,b,d)>0||cross(c,d,a)*cross(c,d,b)>0);
+  }
+  const basin=cylinders.find(([,x,y,z,r])=>r===3.04);
+  const [,x,y,z,r]=basin;
+  for(let i=0;i<32;i++){
+    const a=i*Math.PI/16,X=x+r*Math.cos(a),Z=z+r*Math.sin(a);
+    assert.ok(W.roadGap(X,Z)>4&&W.ground(X,Z)+.091<y);
+  }
+  const drive=panels.clubDriveway;
+  for(let k=0;k<drive.nv;k++){
+    const [x,y,z]=drive.P.slice(k*3,k*3+3);
+    assert.ok(x<654.2&&z> -895&&y>W.ground(x,z));
+    if(z< -892)assert.ok(x>645&&x<652.3);
+  }
 });
