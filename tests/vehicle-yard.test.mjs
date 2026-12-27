@@ -58,7 +58,7 @@ test('uninterrupted aisle from Xueyuan Road under the east link',()=>{
     assert.ok(plants.every(t=>Math.hypot(x-t.x,z-t.z)>3.5));
   }
   assert.equal(lift(224.8,-891.6),0);
-  const vehicles=solids.filter(q=>q[2]>2);
+  const vehicles=solids.filter(q=>q[2]>2&&q[3]>2);
   assert.equal(vehicles.length,7);
   for(const v of vehicles)for(const post of solids.filter(q=>q[2]<1))
     assert.ok(distance(v,...post)>.45);
@@ -108,4 +108,21 @@ test('the guide reaches the driveway without steering toward the car beyond it',
       assert.ok(parked.every(v=>Math.abs(z-v)>aim.parkedReach));
     }
   }
+});
+
+test('the north parking strip has grounded cars, a low curb and a clear service drive',()=>{
+  const cars=plants.filter(t=>t.k===4);
+  assert.equal(cars.length,18);
+  for(const [i,c] of cars.entries()){
+    assert.ok(vehicleYardBlocked({...c,k:1}));
+    assert.ok(!vehicleYardBlocked(c)&&W.roadGap(c.x,c.z)>13);
+    assert.ok(solids.every(s=>distance(s,c.x,c.z)>2.65));
+    for(const other of cars.slice(0,i))assert.ok(Math.hypot(c.x-other.x,c.z-other.z)>2.8);
+    for(const l of [-2.43,2.43])for(const w of [-1,1]){
+      const x=c.x+l*Math.sin(c.s)+w*Math.cos(c.s),z=c.z+l*Math.cos(c.s)-w*Math.sin(c.s);
+      assert.equal(lift(x,z),.078);
+    }
+  }
+  assert.equal(boxes.filter(([m])=>m==='yardFluorescent').length,14);
+  assert.ok(W.night.some(([mat,power])=>mat===W.mats.yardFluorescent&&power>1));
 });

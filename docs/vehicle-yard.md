@@ -15,3 +15,9 @@ The northern roof is approximately 122 × 25 m, with about twelve teeth at 8 m s
 Ridge heights of roughly 6–7 m, steel trusses, lights, paint, planting and seven unbranded vehicles are interpretations. The imagery does not establish an operator or purpose. A [report on the 2022 passenger terminal move](https://www.sohu.com/a/533957177_100116740) places the former station south of the mall. The game models the named 祈福交通中心 separately near (828, −910).
 
 The overlay preserves source buildings and defers to a later building survey in this parcel. Run `node --test tests/vehicle-yard.test.mjs` for the source guards, plan alignment, canopy meshes, street approach and vehicle clearances.
+
+## The yard from the north and east
+
+In the [central overhead view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227752/427184) a pale curb and a row of cars run parallel to the northern eave. The parking strip begins about a third of the way along the roof. Along the ridge the orange-brown sheets are darkest towards the east on the side facing the trucks. Compare the [roof view](../index.html#depotroofs) and [aisle at ground level](../index.html#depotbays). The roof mesh changes colour at panel seams to retain this pattern across distances.
+
+The [east start](../index.html#depotlane) points through the gap between the roofs. The seven green shapes are modelled as short box trucks with cab mirrors, louvres, windscreens, wheel hubs and reflective strips. Their type, the eighteen cars, the exact parking layout and the lights under the trusses are estimates. The road data give no public access information.

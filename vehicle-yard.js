@@ -1,6 +1,6 @@
 // The pair of zigzag roofs north of 活力花园. See docs/vehicle-yard.md.
 // Local u follows the roof ridge east, v crosses the open drive south.
-import {ShapeUtils,Vector2,Vector3} from './lib/three.module.min.js';
+import {MeshStandardMaterial,ShapeUtils,Vector2,Vector3} from './lib/three.module.min.js';
 
 const S=-.233,C=Math.sqrt(1-S*S),yaw=Math.atan2(-S,C);
 const P=(u,v)=>[63+C*u-S*v,-892+S*u+C*v];
@@ -35,6 +35,9 @@ const links=[
 ];
 const plot=[[-9,-10],[-9,41],[12,60],[120,60],[137,52],[137,-10]].map(q=>P(...q));
 const entry=[P(137,29.8),P(137,38.2),[221.15,-888.6],[221.03,-894.6]];
+// A narrow retaining curb separates the yard from a row of perpendicular
+// spaces visible in the imagery. Keep both ends open to the service drive.
+const parking=rect(25,-27,128,-10);
 const apron=rect(7,22,115,47);
 const strips=[[-11,-9,-9.2,38],[18,60,114,62.2],[128,-8,130,23],[127,44,129,53]];
 const trees=[];
@@ -46,7 +49,7 @@ for(const [u,v,U,V] of strips){
     trees.push({x,z,k:i%5?0:1,s:.77+.11*Math.sin(i*7),lift:.22});
   }
 }
-export const vehicleYardMap={decks:[plot,entry],beds:strips.map(q=>rect(...q)),
+export const vehicleYardMap={decks:[plot,entry,parking],beds:strips.map(q=>rect(...q)),
   pools:[],courts:[apron],trees};
 function inside(p,x,z){
   let hit=false;
@@ -57,13 +60,15 @@ function inside(p,x,z){
   return hit;
 }
 export function vehicleYardBlocked({x,z,k}){
-  if(x<42||x>221.2||z< -938||z> -827||k>=3)return false;
+  if(x<42||x>221.2||z< -950||z> -827||k>=3)return false;
   if(x>205&&Math.abs(z+891.6)<6.4)return true;
   const [u,v]=local([x,z]);
+  if(u>=24&&u<=129&&v>=-28&&v<=-10)return true;
   return u>=-13&&u<=140&&v>=-12&&v<=65&&v-u<54&&v+u*.5<125;
 }
 export function vehicleYardLift(x,z,ground){
-  if(x<49||x>221.2||z< -936||z> -833)return 0;
+  if(x<49||x>221.2||z< -949||z> -833)return 0;
+  if(inside(parking,x,z))return .078;
   if(inside(entry,x,z))return .12;
   if(inside(plot,x,z))return inside(apron,x,z)?.099:.078;
   return 0;
@@ -120,16 +125,24 @@ function skin(W,p,height,ridge,south){
     const side=clip(p,(_,v)=>(v-ridge)*sign);
     const h=(u,v)=>height(u,v),du=h(1,ridge)-h(0,ridge),dv=(h(0,ridge+sign)-h(0,ridge))*sign;
     const n=new Vector3(-du*C+dv*S,1,-du*S-dv*C).normalize();
-    // One continuous roof sheet, with an independent shadowed underside.
-    const tri=ShapeUtils.triangulateShape(side.map(q=>new Vector2(...q)),[]);
-    for(const flip of [1,-1]){
-      const B=W.buf('plain',...P(63,ridge));
-      const ids=side.map(([u,v])=>{
+    // Split at changes of sheet colour so a triangle spanning the roof
+    // cannot interpolate the oxide band away. Keep the soffit continuous.
+    const cuts=south?[-1,123]:[-1,32.5,43.5,54.5,79.5,94.5,105.5,112.5,123];
+    const B=W.buf('plain',...P(63,ridge));
+    function sheet(poly,flip,colour){
+      const tri=ShapeUtils.triangulateShape(poly.map(q=>new Vector2(...q)),[]);
+      const ids=poly.map(([u,v])=>{
         const [x,z]=P(u,v);
-        const tint=flip===-1?'#999b92':south?'#e5dfce':u>43&&u<97?'#c69579':'#e3d9c2';
-        return B.v(x,h(u,v)+(flip-1)*.071,z,flip*n.x,flip*n.y,flip*n.z,u*.3,v*.3,...W.lin(tint));
+        return B.v(x,h(u,v)+(flip-1)*.071,z,flip*n.x,flip*n.y,flip*n.z,u*.3,v*.3,...W.lin(colour));
       });
       for(const [a,b,c] of tri)B.tri(ids[a],ids[flip===1?c:b],ids[flip===1?b:c]);
+    }
+    sheet(side,-1,'#878881');
+    for(let i=1;i<cuts.length;i++){
+      const p=clip(clip(side,u=>u-cuts[i-1]),u=>cuts[i]-u);
+      const north=['#ded2b9','#d4b292','#dccab3','#bf8d73','#ba7e64','#d8ae90','#dccbb5','#ebdcc5'];
+      const aisle=['#dfd0b9','#d8bfa8','#b58365','#b4775c','#ac6b56','#b98465','#cfa385','#e3d4bb'];
+      sheet(p,1,south?'#dcd6c5':(sign<0?north:aisle)[i-1]);
     }
     // Thin standing seams stop exactly at each zigzag edge.
     for(let u=.58;u<122;u+=.89){
@@ -188,7 +201,7 @@ function canopy(W,index){
     if(j%2===1){
       const [x,z]=P(u,ridge);
       W.box('metal',x,bottom-.22,z,.26,.16,1.78,metalTone(ridge),yaw);
-      W.box('white',x,bottom-.25,z,.2,.04,1.65,cream,yaw);
+      W.box('yardFluorescent',x,bottom-.275,z,.2,.054,1.65,cream,yaw);
     }
   }
   const samples=p.map(local);
@@ -228,7 +241,7 @@ function vehicle(W,u,v,dir,i){
     .112,'#716d61','lane');
   function wheel(t,s){
     const [a,b]=coord(t,1.115*s),cy=W.ground(a,b)+.47;
-    const B=W.buf('plain',a,b),n=14;
+    const B=W.buf('white',a,b),n=18;
     const ring=(r,d,color,side)=>Array.from({length:n},(_,i)=>{
       const q=2*Math.PI*i/n,dx=Math.cos(q),dy=Math.sin(q);
       const [X,Z]=coord(t+dx*r,(1.115+d)*s);
@@ -236,28 +249,64 @@ function vehicle(W,u,v,dir,i){
       return B.v(X,cy+r*dy,Z,...normal,0,0,...W.lin(color));
     });
     const out=ring(.375,.128,black,false),back=ring(.375,-.128,black,false);
-    const face=ring(.375,.128,black,true),rim=ring(.19,.133,zinc,true);
+    // Hard break at the steel rim. Blending its colour across the
+    // sidewall makes every tyre look like a featureless grey disc.
+    const face=ring(.375,.128,black,true),bead=ring(.216,.137,'#1c2125',true);
+    const lip=ring(.216,.138,silver,true),well=ring(.171,.146,zinc,true);
+    const inset=ring(.149,.14,dark,true),hub=ring(.072,.159,silver,true);
     for(let i=0;i<n;i++){
       const j=(i+s+n)%n;
-      B.tri(back[i],back[j],out[i],out[i],back[j],out[j]);
-      B.tri(face[i],face[j],rim[i],rim[i],face[j],rim[j]);
-      if(i>0&&i<n-1)B.tri(rim[0],rim[s>0?i:i+1],rim[s>0?i+1:i]);
+      const connect=(a,b)=>B.tri(a[i],a[j],b[i],b[i],a[j],b[j]);
+      connect(back,out);connect(face,bead);connect(lip,well);
+      connect(well,inset);connect(inset,hub);
+      if(i>0&&i<n-1)B.tri(hub[0],hub[s>0?i:i+1],hub[s>0?i+1:i]);
     }
   }
-  const part=(t,b,h,l,w,d,c,mat='plain')=>{
+  const part=(t,b,h,l,w,d,c,mat='white')=>{
     const [a,f]=coord(t,b);
     W.box(mat,a,mid+t*Math.tan(slope)+h,f,l,d,w,c,theta,0,slope);
   };
-  part(0,0,.37,6.42,2.37,.58,tone);
+  // Steel chassis, a separate white cab and the inset side of the box.
+  // Keep the running boards clear of the tyre faces.
+  part(0,0,.32,6.31,1.54,.29,black);
+  part(-.95,0,.55,4.51,2.34,.41,tone);
+  part(2.3,0,.58,1.75,2.32,.38,cream);
   part(-.95,0,.95,4.51,2.34,1.58,tone);
   part(-.95,0,2.51,4.59,2.4,.078,'#96ad82');
   part(2.3,0,.94,1.75,2.31,1.37,cream);
-  part(3.185,0,1.31,.05,2.19,.88,dark,'foyer');
+  // Glazing leans towards the cab. The driver sees a cool skylight
+  // reflection above the dark dash and two short wiper blades.
+  const wind=(h,b)=>{
+    const t=3.197+(2.2-h)*.122,[X,Z]=coord(t,b);
+    return [X,mid+t*Math.tan(slope)+h,Z];
+  };
+  const glass=W.buf('metal',x,z),cornerUV=[[0,0],[1,0],[1,1],[0,1]];
+  glass.quad(wind(1.29,1.09),wind(1.29,-1.09),wind(2.2,-1.09),wind(2.2,1.09),
+    [T*.993,.12,-R*.993],cornerUV,W.lin('#64808c'),undefined,[.13,.13,.86,.86]);
+  part(3.253,0,1.24,.149,2.21,.058,black);
+  for(const b of [-.52,.52])part(3.309,b,1.35,.036,.82,.03,black);
   part(3.186,0,.71,.063,1.52,.35,black);
   part(3.22,0,.43,.16,2.38,.2,zinc);
+  part(2.26,0,2.29,1.87,2.36,.09,cream);
+  part(3.24,0,2.205,.19,2.28,.067,cream);
+  part(3.242,0,.566,.048,.49,.157,'#21518a');
+  for(let j=0;j<4;j++)part(3.226,0,.765+j*.069,.029,1.42,.023,zinc);
+  for(const h of [1.13,2.28])part(-3.23,0,h,.057,2.35,.077,dark);
+  part(-3.23,0,1.64,.056,.08,1.73,zinc);
   for(const s of [-1,1]){
-    part(2.23,s*1.176,1.31,1.36,.046,.81,dark,'foyer');
-    part(3.214,s*.935,.79,.062,.35,.2,cream);
+    part(2.23,s*1.176,1.31,1.36,.046,.81,'#2d4147','metal');
+    part(3.214,s*.935,.79,.062,.35,.2,cream,'metal');
+    part(3.24,s*1.036,.985,.052,.16,.088,'#d78128');
+    part(2.34,s*1.19,1.3,.048,.062,.85,cream);
+    part(2.01,s*1.174,1.122,.25,.051,.066,black);
+    part(2.82,s*1.23,1.67,.068,.43,.043,black);
+    part(2.82,s*1.401,1.51,.095,.171,.373,'#354043','metal');
+    part(-.95,s*1.178,.84,4.45,.052,.106,cream);
+    for(let j=0;j<5;j++)part(-2.77+j*.855,s*1.21,.846,.374,.017,.088,'#bf3d2e');
+    for(const t of [-2.14,2.24]){
+      part(t-.42,s*1.078,.16,.052,.309,.46,black);
+      part(t,s*1.186,.772,.84,.122,.073,zinc);
+    }
     part(-3.223,s*.972,.63,.06,.3,.25,'#a84336');
     for(let j=0;j<6;j++)part(-3.1+j*.83,1.18*s,1.04,.043,.055,1.41,'#4d7951');
     for(const t of [-2.14,2.24])wheel(t,s);
@@ -300,8 +349,33 @@ function landscaping(W){
   }
   return plants;
 }
+function northParking(W,items){
+  paving(W,parking,.078,'#a7a59c','lane');
+  const paint=['#31373e','#eff0ef','#b7c0c5','#efece9','#303434','#54545a'];
+  const first=40.2,step=2.82;
+  for(let i=0;i<=26;i++){
+    const u=first+step*i;
+    deckLine(W,[u,-19.26],[u,-13.61],.071,'#dedbc9',.09);
+    if(i===26||[3,7,8,12,14,20,21,24].includes(i))continue;
+    const [x,z]=P(u+step*.5,-16.48);
+    items.push({x,z,k:4,s:yaw+(i%4?0:Math.PI),parkModel:[0,4,1,2,3][i%5],
+      c:W.lin(paint[(i*7+2)%paint.length])});
+  }
+  for(let i=0;i<28;i++){
+    const u=34+i*3;
+    const [x,z]=P(u+1.5,-13.18);
+    line(W,point(u,-13.18,W.ground(...P(u,-13.18))+.21),
+      point(u+3,-13.18,W.ground(...P(u+3,-13.18))+.21),.25,.28,stone,'plain');
+    W.solid(x,z,3,.25,yaw);
+  }
+}
 export function makeVehicleYard(W){
   if(!W.D.vehicleYard)return [];
+  if(!W.mats.yardFluorescent){
+    const bulb=W.mats.yardFluorescent=new MeshStandardMaterial({color:0xdce7e3,
+      emissive:0xecfff9,emissiveIntensity:.045});
+    W.night.push([bulb,1.7,.045]);
+  }
   paving(W,plot,.078,'#bab3a6','lane');
   paving(W,entry,.12,'#bbb3a5','lane');
   paving(W,apron,.099,'#a29e93','lane');
@@ -310,5 +384,7 @@ export function makeVehicleYard(W){
     returnRoof(W,links[i]);
   }
   bays(W);
-  return landscaping(W);
+  const items=landscaping(W);
+  northParking(W,items);
+  return items;
 }
