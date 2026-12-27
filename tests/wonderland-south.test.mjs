@@ -17,7 +17,7 @@ const items=wonderlandSouth({p,top},{
 test('south wall takes over the bevel and the whole run opposite the field',()=>{
   assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4]);
   const doors=quads.filter(([m])=>m==='streetWindow');
-  assert.equal(doors.length,44);
+  assert.equal(doors.length,40);
   const rooms=new Set();
   for(const [,A,B,C,D,N,uv] of doors){
     assert.ok(!W.inside(p,A[0],A[2]));
@@ -36,11 +36,12 @@ test('south wall takes over the bevel and the whole run opposite the field',()=>
 
 test('signs and the square entrance fall in the photographed sequence',()=>{
   const find=name=>signs.find(([s])=>s===name)[1];
-  assert.deepEqual(SHOPS.map(s=>s[0]),['麦当劳 McDonald’s','72街','芳村榕树头叹佬鸡煲']);
+  assert.deepEqual([...SHOPS].sort((a,b)=>a[1]-b[1]).map(s=>s[0]),
+    ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','芳村榕树头叹佬鸡煲','BURGER KING 汉堡王']);
   assert.ok(Math.abs(find('麦当劳 McDonald’s')-272)<1);
-  assert.ok(Math.abs(find('')-300.5)<.1);
-  assert.ok(Math.abs(find('祈福缤纷世界')-312.5)<.1);
-  assert.ok(Math.abs(find('72街')-340)<3);
+  assert.ok(Math.abs(find('祈福食街')-300.5)<.1);
+  assert.ok(Math.abs(find('入口   ENTRY     ↓       5')-312.5)<.1);
+  assert.ok(Math.abs(find('72街')-299.5)<.1);
   assert.ok(Math.abs(find('芳村榕树头叹佬鸡煲')-381)<3);
 });
 
@@ -57,19 +58,25 @@ test('south masonry and paving clear the bridge opening and road',()=>{
       assert.ok(W.roadGap(x,z)>1.3);
     }
   }
-  for(const [x,z,w,d] of solids)assert.ok(W.roadGap(x,z)>Math.max(w,d)/2+.7);
+  // Check actual edges of the oriented rectangles. A bounding circle
+  // would cross the road at each of the long, narrow rail panels.
+  for(const [x,z,w,d,yaw=0] of solids)for(const i of [-.5,0,.5])for(const j of [-.5,.5]){
+    const X=x+i*w*Math.cos(yaw)+j*d*Math.sin(yaw),Z=z-i*w*Math.sin(yaw)+j*d*Math.cos(yaw);
+    assert.ok(W.roadGap(X,Z)>.9);
+  }
   assert.ok(boxes.length*12+quads.length*2<42000);
 });
 
 test('the shop apron has openings in the avenue canopy, leaving lights and distant trees intact',()=>{
-  assert.ok(items.every(t=>blocksWonderlandSouth(t)));
+  assert.ok(items.filter(t=>t.k<3).every(t=>blocksWonderlandSouth(t)));
   assert.ok(plants.length>=items.length*6&&plants.every(p=>p.flat().every(Number.isFinite)));
   assert.ok(cylinders.every(([,x,y,z,r,h])=>Number.isFinite(x+y+z)&&r>0&&h>0));
-  assert.ok(!items.some(({x})=>x>294&&x<325||x>349&&x<360));
+  assert.ok(!items.filter(t=>t.k<3).some(({x})=>x>294&&x<325||x>349&&x<360));
   assert.ok(blocksWonderlandSouth({x:313.5,z:-612.7,k:0}));
   assert.ok(!blocksWonderlandSouth({x:355.1,z:-615.9,k:3}));
   assert.ok(!blocksWonderlandSouth({x:313.5,z:-598,k:0}));
   assert.ok(!blocksWonderlandSouth({x:500,z:-617,k:0}));
+  assert.ok(blocksWonderlandSouth({x:477,z:-617,k:0}));
 });
 
 test('across the school field two broad inserts alternate with narrower glazing',()=>{
@@ -94,7 +101,7 @@ test('across the school field two broad inserts alternate with narrower glazing'
 });
 
 test('fan housings sit on both red caps and outside the apartments',()=>{
-  const racks=boxes.filter(([m,x,y,z,w])=>m==='metal'&&y>top&&w>3);
+  const racks=boxes.filter(([m,x,y,z,w])=>m==='metal'&&y>top&&w>3&&x>330);
   const cases=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&y>top&&h>.9);
   assert.equal(racks.length,2);
   assert.deepEqual(racks.map(([,x,y,,w,h])=>cases.filter(([,a,b,,c])=>
@@ -108,4 +115,37 @@ test('fan housings sit on both red caps and outside the apartments',()=>{
   }
   const faces=quads.filter(([m,A])=>m==='white'&&A[1]>top);
   assert.ok(faces.length>100&&faces.every(([,A,B,C,D,N])=>N[2]>.99));
+});
+
+test('food street, entry 5 and Wonder Park have distinct shaded openings',()=>{
+  const sign=name=>signs.find(([s])=>s===name);
+  const street=sign('祈福食街'),rear=sign('72街'),park=sign('动感乐园');
+  assert.ok(street[3]-rear[3]>1.3&&street[2]-rear[2]>7);
+  assert.ok(Math.abs(park[1]-477.5)<.1&&park[1]<sign('BURGER KING 汉堡王')[1]);
+  for(const [x,z,w] of solids)if(x>308&&x<317)assert.ok(Math.abs(x-312.5)-w/2>3.3);
+  assert.ok(!quads.some(([m,A,B])=>m==='streetWindow'&&B[0]>308&&A[0]<317));
+  const bar=quads.filter(([m,A])=>m==='white'&&A[0]>309&&A[0]<316&&A[1]>29&&A[1]<30);
+  assert.ok(bar.length>=14&&bar.every(([,A,B,C])=>C[0]>B[0]&&C[1]>A[1]));
+  assert.equal(boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&x>308&&x<317&&y>30&&h>7).length,5);
+  for(const [m,A,B,C,D] of quads)if(m==='kerb')for(const [x,,z] of [A,B,C,D])
+    assert.ok(W.roadGap(x,z)>.04);
+});
+
+test('the white rail follows the bend and keeps the queue clear of the bridge and palms',()=>{
+  const rail=solids.filter(([x,z,w,d])=>d===.116);
+  assert.equal(rail.length,47);
+  for(const [i,[x,z,w,d,yaw]] of rail.entries()){
+    if(!i)continue;
+    const [a,b,length,,angle]=rail[i-1];
+    assert.ok(Math.hypot(a+length/2*Math.cos(angle)-x+w/2*Math.cos(yaw),
+      b-length/2*Math.sin(angle)-z-w/2*Math.sin(yaw))<1e-6);
+  }
+  const cars=items.filter(t=>t.k===4);
+  assert.equal(cars.length,9);
+  for(const {x,z,s} of cars){
+    assert.ok(W.roadGap(x,z)>3.4&&Math.sin(s)<-.98&&Math.abs(x-353)>3.5);
+    for(const [a,b,w,d] of solids)assert.ok(Math.abs(a-x)>w/2+2.6||Math.abs(b-z)>d/2+1.12);
+    for(const lamp of data.items.filter(row=>row[2]===3))
+      assert.ok(Math.abs(lamp[0]/10-x)>2.8||Math.abs(lamp[1]/10-z)>1.32);
+  }
 });

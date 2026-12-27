@@ -1,0 +1,108 @@
+// 鸿福路. A white pedestrian rail between the westbound road and the
+// short vehicle queue, ending before the colourful Wonder Park entrance.
+import {bollard} from './wonderland-food.js';
+
+export function dropoff({ground,buf,lin,box,solid},kerb){
+  const rail=x=>kerb(x)-1.09;
+  const point=(x,h)=>[x,ground(x,rail(x))+.272+h,rail(x)];
+  const ivory=lin('#f4f4ee'),shade=lin('#bbbfbc'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const [start,end,count] of [[327.6,335.6,3],[335.6,465.2,44]]){
+    const w=(end-start)/count,yaw=Math.atan2(rail(start)-rail(end),end-start);
+    for(let i=0;i<=count;i++){
+      const x=start+i*w,[,,z]=point(x,0);
+      if(i<count||end===465.2){
+        box('metal',...point(x,-.042),.276,.164,.324,'#373e41',yaw);
+        box('metal',...point(x,.121),.089,.971,.094,'#e3e3df',yaw);
+        box('metal',...point(x,.816),.098,.108,.104,'#b73233',yaw);
+      }
+      if(i===count)break;
+      const length=w/Math.cos(yaw),B=buf('metal',x,z);
+      const n=[Math.sin(yaw),0,Math.cos(yaw)];
+      box('metal',...point(x+w/2,.141),length,.048,.054,'#c4c9c8',yaw);
+      solid(x+w/2,rail(x+w/2),length,.116,yaw);
+      // The white loops are folded strips. They share the metal batch
+      // and follow the bend and grade without a new transparent texture.
+      const d=(w-.12)/10;
+      for(let j=0;j<10;j++){
+        const c=x+.06+d*(j+.5);
+        let prev;
+        for(let k=-1;k<=5;k++){
+          const a=Math.PI*Math.min(4,Math.max(0,k))/4;
+          const pair=[-.016,.016].map(t=>{
+            const r=d*.433+t;
+            return point(c-r*Math.cos(a),k<0||k>4?.169:.897+r*Math.sin(a));
+          });
+          if(prev)B.quad(...prev,pair[1],pair[0],n,uv,k===5?shade:ivory);
+          prev=pair;
+        }
+      }
+    }
+  }
+  // Cars in the photographed queue face west. Keep the ramp, bridge
+  // column, planters and both end manoeuvres open.
+  const paint=['#25262a','#e9e8e2','#d9d7d2','#393b3b','#ebe8dd'];
+  return [336.7,343.8,359.9,366.2,382.7,401.86,412.25,443.8,454.1].map((x,i)=>({
+    x,z:kerb(x)-3.52,k:4,s:-1.564,c:lin(paint[i%paint.length]),parkModel:[1,2,4,0,3][i%5]
+  }));
+}
+
+// Original drawing after the eastern entrance visible in the 2022 view.
+// The two rows of raised white lettering sit over a bright skyline.
+function parkSign(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.save();g.scale(w/800,h/440);
+  const colors=['#db3945','#3baddd','#9ebc29','#fab925','#e43f82','#42c3b3'];
+  function disc(x,y,r,col){
+    g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+  }
+  function flag(x,y,l,t,c){
+    g.fillStyle=c;g.beginPath();g.moveTo(x-l/2,y);
+    g.lineTo(x,y+t);g.lineTo(x+l/2,y);g.closePath();g.fill();
+  }
+  for(let i=0;i<11;i++){
+    const x=92+i*58,y=45+54*(1+Math.cos(i*2.3));
+    g.fillStyle=colors[i%6];g.fillRect(x,y,56,314-y);
+    flag(x+28,y,65,-43,colors[(i+2)%6]);
+    flag(x+28,312,56,68+42*Math.sin(i*1.8),colors[(i+3)%6]);
+    for(const a of [x+9,x+33]){g.fillStyle='#295069';g.fillRect(a,y+15,13,23)}
+  }
+  for(let i=0;i<12;i++){
+    const u=Math.cos(i*Math.PI/6),v=Math.sin(i*Math.PI/6);
+    g.beginPath();g.moveTo(692,200);g.lineTo(692+95*u,200+117*v);
+    g.strokeStyle='#edcf99';g.lineWidth=6;g.stroke();
+    disc(692+95*u,200+117*v,21,colors[i%6]);
+  }
+  disc(692,200,32,'#edac14');disc(692,200,18,'#efedf1');
+  for(const [name,x,y,size] of [['WONDER  PARK',340,178,73],['动感乐园',346,272,93]]){
+    g.font='900 '+size+'px sans-serif';g.lineJoin='round';
+    g.strokeStyle='#392438';g.lineWidth=19;g.strokeText(name,x,y+9);
+    g.fillStyle='white';g.fillText(name,x,y);
+  }
+  g.restore();
+}
+
+export function wonderPark({base,at,block,panel,word},env){
+  const g=base(477.5)+.09;
+  block(470,485,31.53,.91,1.14,2.29,'#5c2824','metal');
+  block(470,485,32.37,.56,1.89,3.78,'#8e332a','metal');
+  panel(470,485,g-.32,4.96,.093,'#281d1c','white');
+  panel(474.21,481.19,g,3.03,.119,'#656987','streetWindow',
+    [[4.003,0],[4.997,0],[4.997,1],[4.003,1]]);
+  for(let i=0;i<7;i++){
+    const x=474.21+i*1.16;
+    block(x-.044,x+.044,g,3.14,.174,.1,'#332d30','metal');
+    block(x-.17,x+.17,32.28,.09,3.55,.136,'#ffe7c4','goldScreen');
+  }
+  for(const x of [470.61,473,482.35,484.36]){
+    const [u,,v]=at(x,g,1.24);
+    block(x-.54,x+.54,g-.4,32-g,1.24,2.32,'#a3392e');
+    env.solid(u,v,1.08,2.32);
+  }
+  word('动感乐园',477.5,38,1.5,13.45,8.33,{draw:parkSign,pixelsPerMetre:64,glow:1});
+  block(485,494.45,31.69,1.92,1.21,1.52,'#272628','metal');
+  word('BURGER KING 汉堡王',490.26,32.72,1.994,7.8,1.14,{tenant:true,fg:'#fff1d6',glow:1.28});
+  for(let i=0;i<2;i++)for(let j=0;j<6;j++){
+    const x=i?483.9+j*.83:471.12-j*.84,z=-620.92+j*.74;
+    bollard(env,x,z);
+  }
+}
