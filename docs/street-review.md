@@ -57,14 +57,16 @@ The second pass used compact mode. On a simulated mobile screen, the rider clear
 - [x] **钟屏岔道** · Ride [#hospitalcrossing](https://teozeng.dev/clifford-ride/#hospitalcrossing) southeast and compare the blue sign stack, yellow guidance strip and nine bars with the [January 2021 panorama](hospital-crossing.md).
 - [x] **福怡路** · From [#fuyi](https://teozeng.dev/clifford-ride/#fuyi), pedal south to the [hospital driveways](fuyi.md#speed-table-between-the-hospital-drives). The model shifts the table 3 m south of the December 2022 estimate to clear a dash.
 - [x] **迎福路** · Compare [#officelink](https://teozeng.dev/clifford-ride/#officelink) looking west with the [January 2021 soffit views](office.md#under-the-bridge-on-迎福路).
-- [ ] **West of the bridge** · Confirm the position of the office doors and compare the next two crossings near the junction with the clubhouse lane.
+- [x] **West of the bridge** · Compared [the two entrances](office.md#convention-centre-and-crossing) and both halves of the crossing at x = 656.85 m with the January 2021 views. From [the club frontage](../index.html#clubnorth) the crossing now leads to the gap in the planting. The [western entrance](../index.html#clubwest) shows the four canopy posts and fountain together.
+- [ ] **Clubhouse lane junction** · Check for additional crossings and entrance markings farther west near the bend at x = 618 m.
 
 ## Earlier work to revisit by district
 
 The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/commit/8dd9af6285a09f336f1d260cdafe2c75753da8fa) and [18th Street panorama](https://github.com/Sir-Teo/clifford-ride/commit/cb6caf61b0c5ec49d63dfa3749d026f26b3b07f9) predate this batch. For uncertain spacing, compare the [overhead plans](neighbourhood-review.md#overhead-comparison) with the cited imagery before changing the street.
 
-- [ ] **North entrance** · Check [#maingate](gate-tower.md) under both inner spans, [#hospital](hospital.md) between the curved entrance and fountain, and [#fuyi](fuyi.md) for shop signs across the road.
-- [ ] **Metro and hotel** · Follow the sightlines from [#metrob](shiguanglu.md) at Exit B, under the [#terminal](transport-roof.md) crossing and past the [#office](office.md) fountain.
+- [x] **Gate approaches** · Checked the [front](../index.html#outergate) and [reverse](../index.html#innergate) in both modes by day and night after the booth and [median changes](gate-approach.md).
+- [ ] **North entrance** · Ride under both inner spans at [#maingate](gate-tower.md), check [#hospital](hospital.md) between the curved entrance and fountain, and [#fuyi](fuyi.md) for shop signs across the road.
+- [x] **Metro and hotel** · Reviewed [Exit B](shiguanglu.md), the [terminal crossing and boarding doors](transport-roof.md), the [south hotel entrance](clifford-hotel.md) and the [gold leaf fountain](office.md) in the two lighting conditions and both graphics modes. Checked the switch to riding at the station and terminal with a 320 px viewport.
 - [ ] **鸿福路** · Check the westbound mall bend at [#wonderland](wonderland-evidence.md) and the glazed bridge at [#mingwang](mingwang.md).
 - [ ] **Clifford Square and 活力花园** · Compare [#busyard](oldyard.md) platform gaps, [#yard](vehicle-yard.md) sawtooth roofs and the [#huoli](huoli-layout.md) canopy after the bend.
 - [ ] **学院路 and 绿怡花园** · Take [#xueyuan](school-garage.md) south to check the flat lane and garage openings. Compare the lawn approach at [#academy](academy.md), gates at [#ride18](garden-lane.md) and paired versus detached porches at [#ride9](garden-terraces.md).

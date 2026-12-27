@@ -45,3 +45,14 @@ test('use the nearby entrance for the riding HUD without renaming other road seg
   assert.equal(check(771,-921,'en'),undefined);
   assert.equal(frontageName({e:5,r:{i:721}},770,-973,'en',W.metroSite,true,true),undefined);
 });
+
+test('the western club view looks southwest past the fountain to the open canopy',()=>{
+  const west=northLook('#clubwest',W.ground),north=northLook('#clubnorth',W.ground);
+  // On a narrow phone the 94 degree vertical cap leaves a horizontal
+  // half-angle of 25.8 degrees. Keep the water and entrance in frame.
+  for(const [x,z] of [[633.9,-884.6],[645,-878]]){
+    const bearing=Math.atan2(652-x,z+906);
+    assert.ok(Math.abs(bearing-(Math.PI-west.yaw))<.45);
+  }
+  assert.ok(north.x-west.x>12&&north.z< -882);
+});

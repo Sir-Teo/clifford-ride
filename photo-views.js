@@ -73,7 +73,7 @@ export function northLook(hash,ground,metroSite){
     case '#innergate':return standing(-131.6,-502.3,ground(-131.6,-502.3)+2.03,.262,-.133,28,62,87);
     case '#southhotel':return standing(740.2,-903.9,ground(740.2,-903.9)+2.12,.461,-.254,14,64,78);
     case '#clubnorth':return standing(650.4,-905.1,ground(650.4,-905.1)+2.38,-2.575,-.186,22,62,76);
-    case '#clubwest':return standing(652,-906,ground(652,-906)+2.42,192*Math.PI/180,-5*Math.PI/180,21,52,78);
+    case '#clubwest':return standing(652,-906,ground(652,-906)+2.42,158.5*Math.PI/180,-5*Math.PI/180,21,52,78);
     case '#exitb':{
       const b=metroSite?.portals.find(p=>p.ref==='B');
       if(!b)return;
