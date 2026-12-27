@@ -896,8 +896,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
         [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
-    if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
+    if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
       const school=r.i===192&&xueyuanSite(r);
       if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
       paintLanes(buf,r,surface,crossings.get(r),school);
