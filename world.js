@@ -12,6 +12,7 @@ import {towerFace,towerWindows} from './mingwang-tower.js';
 import {mingwangModel,crownHeights} from './mingwang-site.js';
 import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
+import {showroomShell} from './showrooms.js';
 import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
 import {officeModel} from './office-site.js';
@@ -1051,6 +1052,10 @@ export function makeBuildings(){
     const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=!cuiyi&&!luyi&&rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:(luyi?.par??1),
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
+    if(showroomShell(tops.at(-1),D)){
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     const yihu=lake==='yihu'&&yihuPlan(p);
     if(yihu)yihuElevation(yihu,{Q,B,bay:buf('bay',cx,cz),glass:buf('foyer',cx,cz),rail:buf('rail',cx,cz),hi,fh,top,bi,tint,lin});
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
