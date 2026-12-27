@@ -4,12 +4,13 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {rideStart,districts} from '../ride-starts.js';
+import {xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
 import {inJunction} from '../fuhua-junction.js';
 
 W.setData(data);W.prepRoads();
 const {nearRoad}=roadIndex(W.roads);
 
-const streets=`maingate metrob ride18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
+const streets=`maingate metrob ride18 turn18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
     station mingdu huoli yuxian breeze yihu tianhu equ aqu bqu cqu hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
@@ -37,7 +38,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{
@@ -53,4 +54,21 @@ test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',
     const end=Z+4.37/2;
     assert.ok(pos(end)>593&&pos(end)+.6<596.42-.526/2);
   }
+});
+
+test('school and Lüyi Garden photographs have a nearby ride and a standing camera',()=>{
+  for(const [hash,view] of Object.entries(xueyuanViews)){
+    const [en,zh,start]=view,bike=rideStart(start);
+    assert.equal(landmarkViews[hash],view);
+    assert.ok(en&&zh&&bike&&!gardenNames[hash]&&!photoNames[hash]&&!rideStart(hash));
+    const {x,z,yaw,p,d,focus,minHorizontalFov}=landmarkLook(hash,W.ground);
+    const a=x+Math.sin(yaw)*Math.cos(p)*d,b=z+Math.cos(yaw)*Math.cos(p)*d;
+    const height=W.ground(x,z)+focus+Math.sin(p)*d-W.ground(a,b);
+    assert.ok(height>1.1&&height<2.8&&minHorizontalFov>46,hash+' height '+height);
+    assert.ok(Math.hypot(a-bike.x,b-bike.z)<50,hash+' to '+start);
+    assert.ok(!W.inWater(bike.x,bike.z));
+  }
+  const lawn=rideStart('#schoolcourt'),turn=rideStart('#turn18');
+  assert.equal(lawn.z,-152.45);
+  assert.ok(Math.sin(lawn.h)>.99&&Math.sin(turn.h)<-.99);
 });

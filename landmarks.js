@@ -997,6 +997,12 @@ export function compactLandmarks(scene){
   schoolGarage({...school,items:lakeItems});
   schoolCanopy(school);
   makeSchoolSports(school,W.D);
+  if(W.D.academy){
+    const campus={...compactSite(scene),compact:true,sign:smallSign};
+    const lower=tops.find(t=>t.academy===767);
+    if(lower)makeLowerCourt(campus,lower);
+    lakeItems.push(...makeAcademyPlaza(campus));
+  }
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
 }
 export function makeLandmarks(scene){

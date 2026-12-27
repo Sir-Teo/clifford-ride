@@ -274,17 +274,18 @@ function recreation(W,t){
 }
 
 function classrooms(W,t){
+  const height=t.top-t.lo,step=(height-1)/t.floors;
   // Long window walls alternate with solid stair bays every ten metres.
   for(const s of [-1,1])for(let i=0;i<8;i++){
     const x=s<0?277.2:335.4,z=-269+i*10;
     const {block,window}=facade(W,x,t.lo,z,s*Math.PI/2);
-    for(let j=0;j<5;j++){
-      const y=j*3.6;
+    for(let j=0;j<t.floors;j++){
+      const y=j*step;
       if(j)block(0,y-.62,.1,5.26,1.5,.19,teal);
       window(0,y+.86,5.28,1.97,7,.23);
     }
-    for(const u of [-2.83,2.83])block(u,0,.207,.32,18.8,.45,white);
-    block(0,18.76,.29,6.1,.37,.94,white);
+    for(const u of [-2.83,2.83])block(u,0,.207,.32,height-.2,.45,white);
+    block(0,height-.24,.29,6.1,.37,.94,white);
     for(const a of [-1,1]){
       const X=x-s*1.37,Z=z+1.23*a,h=t.top;
       W.box('plain',X,h,Z,.98,.91,1.49,stone);

@@ -29,6 +29,8 @@ test('academy replaces matching school geometry once and preserves the compariso
       assert.deepEqual(current.buildings[i],W.D.buildings[i]);
     }else assert.equal(current.buildings[i],b);
   });
+  assert.deepEqual([767,5776].map(id=>current.buildings[id][1]),[3,6]);
+  assert.deepEqual([767,5776].map(id=>current.academy.old.get(id)[1]),[4,5]);
   assert.equal(current.buildings[5773][1],5);
   assert.equal(current.buildings[5775][1],6);
   assert.equal(current.buildings[5775][5],2);
@@ -117,7 +119,8 @@ function top(academy){
     const [u,v]=p[(i+1)%p.length],n=Math.ceil(Math.hypot(u-x,v-z)/2);
     for(let j=0;j<n;j++)lo=Math.max(lo,W.ground(x+(u-x)*j/n,z+(v-z)*j/n)+.25);
   });
-  return {academy,p,lo,top:lo+current.buildings[academy][1]*3.6+1};
+  const floors=current.buildings[academy][1];
+  return {academy,p,lo,floors,top:lo+floors*3.6+1};
 }
 function fixture(){
   const boxes=[],planes=[],signs=[],solids=[],patches=[],cylinders=[];
@@ -168,6 +171,12 @@ test('vault closes on the hall and window bays sit on the selected facades',()=>
     }));
     assert.ok(windows.some(([,a,b,c,d,n])=>close(n[0],sx)&&close(n[2],sz)&&
       Math.hypot((a[0]+c[0])/2-x,(a[2]+c[2])/2-z)<5));
+  }
+  const upper=top(5776);
+  for(let j=0;j<upper.floors;j++){
+    const sill=upper.lo+j*3.6+.86;
+    for(const side of [-1,1])assert.ok(windows.some(([,a,,,d,n])=>close(n[0],side)&&
+      Math.abs(a[2]+269)<4&&Math.abs(Math.min(a[1],d[1])-sill)<.2),'upper classroom '+(j+1)+' side '+side);
   }
   const [,x,y,z,angle,w]=f.signs.find(([text])=>String(text).includes('RECREATION'));
   assert.equal(angle,0);

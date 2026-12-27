@@ -148,9 +148,23 @@ export const shoreViews={
   '#tianhuentry':['Tianhu · Entrance drive','天湖居 · 门前车道','#tianhu'],
   '#tianhubow':['Tianhu · Curved glazing','天湖居 · 弧形玻璃幕墙','#tianhu']
 };
+export const xueyuanViews={
+  '#xueyuanentry':['Xueyuan · Entrance','学院路 · 入口','#xueyuan'],
+  '#ticketwindow':['Xueyuan · Parking booth','学院路 · 岗亭','#xueyuan'],
+  '#garageexit':['Xueyuan · North garage exit','学院路 · 车库北出口','#xueyuan'],
+  '#administration':['Clifford School · Administration','祈福英语实验学校 · 行政楼','#schoolcourt'],
+  '#upperschool':['Clifford School · Upper Elementary','祈福英语实验学校 · 小学高年级部','#schoolcourt'],
+  '#lowerschool':['Clifford School · Lower Elementary','祈福英语实验学校 · 小学低年级部','#schoolcourt'],
+  '#arcadeyard':['Lower Elementary · Galleries','小学低年级部 · 回廊','#yardride'],
+  '#suvturn':['18th Street · Parked SUV','十八街 · 转角车位','#turn18'],
+  '#gateiron':['18th Street · Iron gate','十八街 · 庭院铁门','#turn18'],
+  '#ninthlane':['9th Street · Gabled porch','九街 · 瓦檐门廊','#ride9'],
+  '#pairedporch':['9th Street · Paired houses','九街 · 双拼住宅','#ride9'],
+  '#diamondrail':['9th Street · Detached house','九街 · 独栋住宅','#ride9']
+};
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
-  ['Lakeside neighbourhoods','湖畔街区',shoreViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews};
+  ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -168,9 +182,24 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
   // Use absolute eye heights for views over water, steep terraces and rooftops.
   const eye=(x,z,y,heading,tilt,d,fov)=>{
     const rad=Math.PI/180;
-    return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,84);
+    // A narrow entrance photograph should retain its framing after
+    // resizing to another wide screen. Only widen it on tall displays.
+    const span=Object.hasOwn(xueyuanViews,hash)?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
+    return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
   switch(hash){
+    case '#xueyuanentry':return eye(238.01,-539.75,24.523,173,7,19,62);
+    case '#ticketwindow':return eye(237.8,-524.6,24.537,116,2,7,68);
+    case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
+    case '#administration':return eye(294.5,-152.45,35.12,90,2.4,35.64,32);
+    case '#upperschool':return eye(307.65,-155,35.12,0,16,30,51);
+    case '#lowerschool':return eye(307.65,-163.3,35.11,180,3,32,33);
+    case '#arcadeyard':return eye(305,-91.2,35.19,180,14,16.7,66);
+    case '#suvturn':return eye(218.28,-519.07,24.67,312,-4,5.4,59);
+    case '#gateiron':return eye(211,-518.75,24.56,194,5,4,63);
+    case '#ninthlane':return eye(148,-124.75,28.46,116,8,16,53);
+    case '#pairedporch':return eye(155,-126.6,28.95,172,10,9,54);
+    case '#diamondrail':return eye(180.5,-122.4,29.746,327,12,15,56);
     case '#westfan':return eye(257.5,763.55,21,99.5,3.5,24,61);
     case '#lakelookout':return eye(285,762,21.1,115,10,75,55);
     case '#northbasin':return eye(258.4,410.5,22.35,42,-8,17,62);

@@ -1,5 +1,6 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
+import {classroomGlass,clippedLawns,creeper,jointLines,vineSprig} from './academy-lawn.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const white='#edece7',stone='#d6cdb9',shade='#bcbcb4',teal='#568988',alloy='#b3babc';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -11,11 +12,11 @@ export function academyPlazaBlocked({x,z,k,s=1}){
     (x>=327-r&&x<=342&&z>=-166-r&&z<=-142+r);
 }
 
-function courtyard({patch,ground,cyl,rng}){
+function courtyard({patch,ground,cyl,rng,compact}){
   const rnd=rng(5777);
   // The approach road (409) sits 13 cm above the terrain. Cover the
   // narrow paths at 9 cm but leave the motor surface and its kerbs clear.
-  patch(254,-190,342,-125,21,(g,w,d)=>{
+  const mesh=patch(254,-190,342,-125,compact?6:21,(g,w,d)=>{
     const x=X-254,z=Z+190,disc=(u,v,r,c)=>{
       g.beginPath();g.arc(u,v,r,0,PI*2);g.fillStyle=c;g.fill();
     };
@@ -24,13 +25,18 @@ function courtyard({patch,ground,cyl,rng}){
     g.save();g.translate(x,z);
     g.beginPath();g.arc(0,0,24.6,0,2*PI);g.moveTo(-27,-34);
     g.rect(-27,-34,54,58);g.rect(-30,-4,64,8);g.rect(-8,-37,16,64);g.clip();
-    g.fillStyle='#cdbfa8';g.fillRect(-31,-38,w,d+2);
+    g.fillStyle='#c7bead';g.fillRect(-31,-38,w,d+2);
     // Four broad straight walks. Thin dark mortar joints remain visible
     // where the paving changes to concentric courses around the lawn.
-    g.lineWidth=.037;g.strokeStyle='#918777';g.beginPath();
-    for(let i=-110;i<=110;i++){
-      g.moveTo(i*.33,-38);g.lineTo(i*.33,29);
-      g.moveTo(-31,i*.33);g.lineTo(35,i*.33);
+    for(let i=-7;i<=7;i++){
+      g.fillStyle='#aa645755';
+      g.fillRect(i*5.28,-38,.44,68);
+      g.fillRect(-31,i*5.28,66,.44);
+    }
+    g.lineWidth=.029;g.strokeStyle='#71685f';g.beginPath();
+    for(let i=-178;i<=178;i++){
+      g.moveTo(i*.22,-38);g.lineTo(i*.22,29);
+      g.moveTo(-31,i*.22);g.lineTo(35,i*.22);
     }
     g.stroke();
     for(const a of [-1,1])for(const b of [-1,1]){
@@ -40,13 +46,13 @@ function courtyard({patch,ground,cyl,rng}){
       g.fillStyle='#657e42';g.fill();g.lineWidth=.22;g.strokeStyle='#a59886';g.stroke();g.restore();
     }
     disc(0,0,7.12,'#b99c83');
-    for(let i=0;i<12;i++){
-      const r=6.97-i*.329,n=Math.round(r*20);
-      disc(0,0,r,i===1||i===10?'#bda18c':'#d4c7af');
+    for(let i=0;i<18;i++){
+      const r=7.09-i*.217,n=Math.round(r*29);
+      disc(0,0,r,i===2||i===3||i===14?'#b99783':'#d2c9b5');
       g.beginPath();g.arc(0,0,r,0,2*PI);
       for(let j=0;j<n;j++){
         const a=(j+.5*(i%2))*2*PI/n,u=Math.cos(a),v=Math.sin(a);
-        g.moveTo(u*r,v*r);g.lineTo(u*(r-.33),v*(r-.33));
+        g.moveTo(u*r,v*r);g.lineTo(u*(r-.217),v*(r-.217));
       }
       g.stroke();
     }
@@ -55,6 +61,7 @@ function courtyard({patch,ground,cyl,rng}){
     }
     g.restore();
   },.116);
+  jointLines(mesh);
   const y=ground(X,Z);
   cyl('plain',X,y+.04,Z,3.21,.175,'#b6ab98',80);
   cyl('white',X,y+.215,Z,3.2,.046,stone,80);
@@ -70,8 +77,11 @@ function face(W,x,z,nx,nz,y){
   }
   function pane(u,h,v,w,H,doors=false){
     const l=u-w/2,r=u+w/2;
-    W.buf('foyer',x,z).quad(point(l,h,v),point(r,h,v),point(r,h+H,v),point(l,h+H,v),
-      [nx,0,nz],uv,doors?[.39,.46,.47]:[.85,.94,.96]);
+    const curtain=!doors&&H<3;
+    const light=.87+.115*Math.cos((x+z+u)*1.1+h*3.7);
+    const glass=light>.927?'academyPane':'academyQuiet';
+    W.buf(curtain&&W.mats?.[glass]?glass:'foyer',x,z).quad(point(l,h,v),point(r,h,v),point(r,h+H,v),point(l,h+H,v),
+      [nx,0,nz],uv,doors?[.39,.46,.47]:[light,light,light],undefined,[.85,.85,.71,.71]);
     const n=doors?6:Math.max(3,Math.round(w/.86));
     for(let i=0;i<=n;i++)block(l+w*i/n,h,v+.038,i===0||i===n?.083:.047,H,.072,alloy,'metal');
     for(const t of [0,.76,1])block(u,h+t*H-.028,v+.045,w,.056,.082,alloy,'metal');
@@ -104,6 +114,9 @@ function classrooms(W,id,t){
     const nx=(z-b)/L,nz=(a-x)/L;
     if(upper?nz<.5:nz>0)continue;
     const {block,pane}=face(W,(x+a)/2,(z+b)/2,nx,nz,t.lo);
+    // The compact export retains its shell. Cover the generic apartment
+    // windows between the classroom bays, flush against that facade.
+    if(W.compact)block(0,-.9,.024,L+.01,t.top-t.lo+.89,.076,white);
     const n=Math.max(1,Math.round(L/4.65)),pitch=L/n;
     for(let j=0;j<n;j++){
       const u=(j+.5)*pitch-L/2,dist=Math.abs((x+a)/2+u*nz-X);
@@ -123,7 +136,7 @@ function classrooms(W,id,t){
   if(upper){
     // Flat projecting centre stack above the shallow curve. Raised
     // square panels on each spandrel, matching the upper school photo.
-    const {block,pane}=face(W,X,-188,0,1,t.lo);
+    const front=face(W,X,-188,0,1,t.lo),{block,pane}=front;
     block(0,.03,-.335,8.98,H*floors+ .54,.86);
     for(let f=1;f<floors;f++){
       const h=f*H;
@@ -132,7 +145,11 @@ function classrooms(W,id,t){
       block(0,h-.19,.667,.81,.81,.136,stone);
     }
     for(const a of [-1,1])block(3.45*a,3.2,.26,.36,H*floors-3.6,.27);
-    block(0,H*floors,.41,9.22,.27,.9);
+    // The central bay ends in a blue crest above the top window.
+    block(0,H*floors-.12,.35,9.22,1.01,.88);
+    block(0,H*floors-.17,.41,9.33,.13,.96,shade);
+    block(0,H*floors+.79,.41,9.33,.12,.96,shade);
+    emblem(W,front,H*floors+.356,.81,.81,true);
   }else{
     const {block}=face(W,X,-125.3,0,-1,t.lo);
     block(0,H*floors+.03,.83,10.52,.37,2.15,white);
@@ -142,19 +159,32 @@ function classrooms(W,id,t){
 
 function administration(W,t){
   const {block,pane}=face(W,339,-156.75,-1,0,t.lo);
-  const H=(t.top-t.lo-.95)/4;
+  const {floors}=t,H=(t.top-t.lo-.95)/floors;
   for(const s of [-1,1]){
     const extent=s===1?27.75:27.25,w=(extent-9.25)/4;
+    if(W.compact)block(s*(extent+9.25)/2,-.85,.022,extent-9.25,t.top-t.lo+.84,.078,white);
     for(let j=0;j<4;j++){
       const u=s*(9.25+w*(j+.5));
-      for(let f=0;f<4;f++)pane(u,.83+f*H,.14,w-1.06,H-1.38);
-      block(u-w/2+.24,.03,.18,.29,H*4,.37);
+      for(let f=0;f<floors;f++)pane(u,.83+f*H,.14,w-1.06,H-1.38);
+      block(u-w/2+.24,.03,.18,.29,H*floors,.37);
     }
-    for(const h of [H,H*4])block(s*(extent+9.25)/2,h,.46,extent-9.25,.262,1.05);
+    for(const h of [H,H*floors])block(s*(extent+9.25)/2,h,.46,extent-9.25,.262,1.05);
   }
   const rear=face(W,342,-156.75,-1,0,t.lo);
-  for(let j=-1;j<=1;j++)for(let f=1;f<4;f++)rear.pane(j*5.9,.82+f*H,.11,5.12,H-1.24);
-  rear.block(0,H*4,.68,18.4,.31,1.62);
+  if(W.compact)rear.block(0,-.85,.025,18.5,t.top-t.lo+.84,.075,white);
+  for(let j=-1;j<=1;j++)for(let f=1;f<floors;f++)rear.pane(j*5.9,.82+f*H,.11,5.12,H-1.24);
+  rear.block(0,H*floors,.68,18.4,.31,1.62);
+}
+
+function emblem(W,front,h,depth,size,blue=false){
+  // Central mark is intentionally schematic. No image assets needed.
+  W.sign('',...front.point(0,h,depth),front.yaw,size,size,{glow:.07,draw:(g,w)=>{
+    const c=w/2;
+    for(const [scale,col] of [[.95,'#b39852'],[.84,'#304981'],[.61,'#dbbc6c'],[.51,'#416288']]){
+      g.fillStyle=blue?(scale===.95||scale===.61?'#bdc8ce':'#33638a'):col;g.beginPath();g.arc(c,c,c*scale,0,2*PI);g.fill();
+    }
+    g.fillStyle=blue?'#e9edeb':'#f9db81';g.font='bold '+w*.46+'px Georgia,serif';g.fillText('C',c,c);
+  }});
 }
 
 // Shallow curved pediment at Administration, straight pitched lintels
@@ -172,14 +202,7 @@ function pediment(W,F,admin,h,r){
     block((l+b)/2,(A+B)/2-.045,.1,Math.hypot(b-l,B-A)+.018,.12,1.18,shade,'plain',Math.atan2(B-A,b-l));
   }
   for(const s of [-1,1])block(s*r,h,.1,.066,.75,1.047);
-  // Central mark is intentionally schematic. No image assets needed.
-  W.sign('',...point(0,h+.77,.693),yaw,1,1,{glow:.07,draw:(g,w)=>{
-    const c=w/2;
-    for(const [scale,col] of [[.95,'#b39852'],[.84,'#304981'],[.61,'#dbbc6c'],[.51,'#416288']]){
-      g.fillStyle=col;g.beginPath();g.arc(c,c,c*scale,0,2*PI);g.fill();
-    }
-    g.fillStyle='#f9db81';g.font='bold '+w*.46+'px Georgia,serif';g.fillText('C',c,c);
-  }});
+  emblem(W,F,h+.77,.693,1);
   const opts={serif:true,fg:'#33302e',fill:.8,glow:.12};
   for(const s of [-1,1])W.sign(admin?(s<0?'行 政':'大 楼'):(s<0?'小':'学'),
     ...point((admin?1.36:.96)*s,h+.76,.676),yaw,admin?1.58:.81,.67,opts);
@@ -190,21 +213,51 @@ function portal(W,id,x,z,nx,nz,depth){
   const admin=id===5777,base=W.ground(x,z)+.13;
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
   const lintel=admin?8.54:5.18,clear=admin?3.76:4.02;
-  // Columns flank an open, walkable approach. At the back, the
-  // vestibule glazing ends just in front of the solid school wall.
+  // Each approach stops at the existing school wall. The administration
+  // and lower entrances frame steps. The upper one has glazed doors.
   block(0,clear,-depth/2,15.8,.29,depth+.68,shade);
   block(0,clear+.29,-depth/2,15.92,.12,depth+.76);
   for(const side of [-1,1]){
     for(const u of [4.44,7.49])pier(u*side,0,u<5?1.25:1.39,1.02,lintel+.16);
-    shaft(2.83*side,-1.31,-.22,admin?8.63:4.33,.286);
+    if(!admin)shaft(2.83*side,-1.31,-.22,4.33,.286);
     if(depth>8)shaft(2.83*side,-depth+.92,-.21,clear+.2,.243);
     // Shaded returns and slender side lights frame the entrance.
     block(3.6*side,-.24,-depth+.45,.53,clear+.24,.98,stone);
     pane(2.59*side,.083,-depth+.28,1.21,3.21);
-    if(!admin)block(5.94*side,4.39,.56,.72,.73,.19,stone);
+    if(!admin){
+      block(5.94*side,4.01,.04,4.12,1.29,1.08,white);
+      block(5.94*side,4.39,.56,.72,.73,.19,white);
+    }
   }
   block(0,-.12,-depth+.104,6.88,clear+.12,.16,'#2a3436','metal');
-  pane(0,.064,-depth+.287,3.71,3.25,true);
+  if(id===5776)pane(0,.064,-depth+.287,3.71,3.25,true);
+  else {
+    // Model the view down the passage in the last metres of the
+    // approach. The visible risers stop against the mapped rear wall.
+    const stairs=admin?11:2;
+    for(const s of [-1,1]){
+      block(s*1.94,-.1,-depth+1.45,.25,clear+.1,2.81,'#77766c');
+      block(s*2.3,.05,-depth+3.27,.3,clear,.52,white);
+      block(s*2.3,.03,-depth+3.27,.37,.21,.6,shade);
+    }
+    block(0,3.19,-depth+2.92,4.86,.62,.36,white);
+    block(0,0,-depth+.21,3.83,3.31,.035,admin?'#e5e4dd':'#867d73','white');
+    if(admin)for(const side of [-1,1]){
+      block(side*1.48,-.08,-depth+1.41,.63,2.33,2.48,'#8b8981');
+      block(side*1.48,2.22,-depth+1.41,.65,.07,2.49,white);
+    }
+    for(let j=0;j<stairs;j++){
+      const v=-depth+.435+(stairs-1-j)*.228;
+      block(0,-.09,v,admin?2.32:3.72,.26+j*.163,.24,admin?'#887d70':stone);
+      block(0,j*.163+.145,v+.105,admin?2.32:3.72,.024,.063,white,'white');
+    }
+    if(!admin){
+      for(let i=-2;i<=2;i++)block(i*.89,.36,-depth+.27,.044,2.89,.065,'#4e5353','metal');
+      block(0,2.64,-depth+.31,3.74,.059,.063,'#4e5353','metal');
+    }
+    const [sx,,sz]=F.point(0,0,-depth+.32+stairs*.228);
+    W.solid(sx,sz,admin?2.32:3.72,.16,F.yaw);
+  }
   if(admin){
     for(const s of [-1,1]){
       // The two projecting side bays contain frosted gridded lights.
@@ -216,7 +269,7 @@ function portal(W,id,x,z,nx,nz,depth){
     for(const u of [-2.55,0,2.55])pane(u,5.01,-1.49,2.39,2.87);
     block(0,8.01,-.74,15.9,.43,2.57);
     // Paired tall supports in front of the central glazed bay.
-    for(const s of [-1,1])shaft(2.83*s,-.014,-.21,8.24,.314);
+    for(const s of [-1,1])shaft(2.39*s,-.014,-.21,8.24,.246);
   }
   block(0,lintel-.54,.034,16.02,.68,1.12);
   for(const s of [-1,1])block(s*6.31,lintel+.124,.02,3.78,.18,1.27);
@@ -249,13 +302,24 @@ function galleries(W){
       // Vines are densest beside Administration.
       if(sx>0||i%3===0){
         beam(.34,2.29,.13+rnd()*.24,[.48,.68,.34],'hedge');
-        const h=.36+rnd()*.7;
-        W.box('hedge',x+.08,top+.5-h,z,.63,h,.61,[.56,.72,.43],yaw);
+
+        const count=sx>0?6:2;
+        for(let k=0;k<count;k++){
+          const p=(k+.5)/count,r=.23+rnd()*.71;
+          creeper(W,x+(u-x)*p-sx*.91,top+.46-r,z+(v-z)*p-sz*.58,.65,r+.21,.69,rnd);
+        }
       }
     }
     const x=X+sx*18,z=Z+sz*17.65;
     plants.push({x,z,k:0,s:sx>0?.94:.72});
     if(sx>0)plants.push({x:335.35,z:Z+sz*18.39,k:0,s:1.05});
+  }
+  for(const s of [-1,1]){
+    // The tendrils obscure the join between the gallery and the portico.
+    const h=W.ground(X,Z)+3.74;
+    for(let i=0;i<(s<0?13:4);i++)creeper(W,329.41+.19*Math.sin(i),h-.39+i*.36,
+      -153.28+s*(7.91+.16*Math.cos(i)),.42,.82,.71,rnd);
+    for(let j=0;j<4;j++)creeper(W,330.77+j*1.05,h-.3,-153.28+s*8.73,.93,.75,.79,rnd);
   }
   return plants;
 }
@@ -263,7 +327,10 @@ function galleries(W){
 export function makeAcademyPlaza(W){
   const tops=[5776,767,5777].map(id=>W.tops.find(t=>t.academy===id));
   if(tops.some(t=>!t))return [];
+  classroomGlass(W);
+  vineSprig(W);
   courtyard(W);
+  clippedLawns(W);
   classrooms(W,5776,tops[0]);
   classrooms(W,767,tops[1]);
   administration(W,tops[2]);

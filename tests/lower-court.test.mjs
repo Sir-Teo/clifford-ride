@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {academyWall} from '../academy-site.js';
+import {rideStart} from '../ride-starts.js';
+import {academyLift,academyWall} from '../academy-site.js';
 import {makeLowerCourt} from '../lower-court.js';
 
 W.setData(data);
@@ -26,16 +27,19 @@ makeLowerCourt({
 },{p,lo,top,floors});
 
 test('the lower court has four glazed sides with two open gallery levels',()=>{
-  assert.equal(floors,4);
+  assert.equal(floors,3);
+  assert.equal(W.D.academy.old.get(767)[1],4);
   assert.deepEqual(patches,[[294.8,-95.4,315.6,-71.4]]);
   assert.ok(!W.inside(p,305,-85));
   const {P,N,nv}=cells.foyer;
-  const directions=new Set();
+  const directions=new Set(),levels=new Set();
   for(let i=0;i<nv;i++){
     const [x,y,z]=P.subarray(i*3,i*3+3);
     assert.ok(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4&&y>lo&&y<top);
+    levels.add(Math.floor((y-lo)/3.6));
     directions.add([N[i*4],N[i*4+2]].join());
   }
+  assert.deepEqual([...levels].sort(),[0,1,2]);
   for(const dir of ['127,0','-127,0','0,127'])assert.ok(directions.has(dir));
   const arc=p.filter(([x,z])=>x>=294.8&&x<=315.6&&z>=-74.5&&z<=-71.4);
   assert.equal(arc.length,7);
@@ -55,4 +59,14 @@ test('covered paths have collisions but the central play area stays open',()=>{
       z+(d*c+w*s)/2< -93||z-(d*c+w*s)/2> -76);
   }
   for(const b of boxes)assert.ok(b.y+b.h<=top+.01);
+});
+
+test('the ride stays on the paved strip between the two inner arcades',()=>{
+  const {x,z,h}=rideStart('#yardride');
+  for(let d=0;d<=14;d+=.25){
+    const a=x+Math.sin(h)*d,b=z-Math.cos(h)*d;
+    assert.equal(academyLift(a,b,W.ground),.081);
+    assert.ok(!W.inside(p,a,b));
+    for(const c of collisions)assert.ok(Math.hypot(a-c.x,b-c.z)>Math.hypot(c.w,c.d)/2+.6);
+  }
 });

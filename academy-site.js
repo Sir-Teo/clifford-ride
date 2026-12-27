@@ -34,7 +34,7 @@ export function academyModel(d){
     !d.pools?.some(p=>p.join(',')==='346,-262,370.5,-210'))return d;
   const old=new Map(outlines.map(([i])=>[i,d.buildings[i]]));
   const buildings=d.buildings.slice();
-  for(const i of [765,766,767,5773,5775])buildings[i]=buildings[i].slice();
+  for(const i of [765,766,767,5773,5775,5776,5777])buildings[i]=buildings[i].slice();
   buildings[765][4]=dm(spine);
   const south=buildings[766][4].slice();
   // Narrow end courts between the roof banks, wider garden in the middle.
@@ -47,7 +47,14 @@ export function academyModel(d){
     [301,28.7],[264,28.7],[264,23.2],[260,23.2]]));
   buildings[766][4]=south;
   buildings[766][1]=6;
+  // Clifford School describes three levels in Lower Elementary and six
+  // in Upper Elementary. Keep the survey counts in the guard and old map.
   buildings[767][4]=dm(lower);
+  buildings[767][1]=3;
+  buildings[5776][1]=6;
+  // In the Administration photograph the rear roofline is just below
+  // the arch when viewed from the far side of the circular lawn.
+  buildings[5777][1]=3;
   buildings[5773][1]=5;
   buildings[5775][1]=6;
   buildings[5775][5]=2;
@@ -93,6 +100,14 @@ export function academyBlocked({x,z,k}){
 }
 
 export function academyLift(x,z,g,base,poolWingBase){
+  if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
+  if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
+    const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
+    // Ease over the low coping at the round lawn and the four quarters.
+    const centre=Math.min(1,Math.max(0,(3.43-r)/.48));
+    const bed=Math.min(1,Math.max(0,Math.min(u-3.03,v-3.03,r-7.27,20.6-r)/.48));
+    return .116+.171*centre+.115*bed;
+  }
   if(poolWingBase!=null&&x>=340.9&&x<=389&&z>=-268.5&&z<=-200.5){
     if(x>380.9&&x<=383&&Math.abs(z+208.03)<=1.86){
       // Follow the deck, centre of the 33 cm tread and top landing without

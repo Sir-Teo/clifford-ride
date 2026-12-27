@@ -115,6 +115,26 @@ async function run(browser,label){
   await step(80);
   assert.deepEqual(await snapshot(),start,label+' moved without input');
   assert.equal(await page.locator('#journey,#guidedRides,#bCruise,#tip').count(),0);
+  // A short start check can pass even when the kerb or a newly added
+  // porch blocks the far end. Ride through the measured section.
+  const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64}[label];
+  if(distance){
+    await page.keyboard.down('w');
+    const leg=await page.evaluate(({start,distance})=>{
+      let advance=0,drift=0;
+      const dx=Math.sin(start.h),dz=-Math.cos(start.h);
+      for(let i=0;i<420&&advance<distance;i++){
+        ride.tick(.05);
+        const x=ride.bike.x-start.x,z=ride.bike.z-start.z;
+        advance=x*dx+z*dz;
+        drift=Math.max(drift,Math.abs(z*dx-x*dz));
+      }
+      return {advance,drift};
+    },{start,distance});
+    await page.keyboard.up('w');
+    assert.ok(leg.advance>=distance&&leg.drift<.1,label+' '+JSON.stringify(leg));
+    console.log('Rode',label,distance,'m');
+  }
   if(button){
     // Exercise real touch events, including cancellation without a pointerup.
     const cdp=await page.context().newCDPSession(page);
@@ -141,6 +161,6 @@ async function run(browser,label){
     args:['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const hashes=process.argv.slice(2);
-    for(const hash of hashes.length?hashes:['#garden','#pan18','#ride18','#yuzheng','#kangyifront','#ride9'])await run(browser,hash);
+    for(const hash of hashes.length?hashes:['#garden','#pan18','#ride18','#yuzheng','#kangyifront','#ride9','#turn18','#schoolcourt','#yardride','#xueyuan'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -10,6 +10,7 @@ const starts={
   '#parkride':[120.48,-329.7,Math.PI],
   '#maingate':[-154.4,-571.6,3.135],
   '#metrob':[770.12,-973.32,1.9368],
+  '#turn18':[218.28,-519.07,-1.5744],
   '#ride18':[157.986048,-519.371766,1.567187],
   // #fuhua already looks over the C区 terraces. Aim this ride down
   // the inner through lane and clear both pedestrian refuges.
@@ -23,6 +24,8 @@ const starts={
   '#mingwang':[843.066976,-756.80506,-2.770489],
   '#busyard':[243.875159,-912.842426,1.428899],
   '#office':[739.523759,-903.970709,-1.399232],
+  '#yardride':[305,-91.2,Math.PI],
+  '#schoolcourt':[290,-152.45,Math.PI/2],
   '#academy':[237.794469,-393.30529,-3.139378],
   '#xueyuan':[238.16093,-571.304565,-3.139536],
   '#xueyuannorth':[242.75,-563.5,.002056],
@@ -75,6 +78,7 @@ export const districts=[
   ['Gardens and villas','花园与别墅',[
     ['parkride','Qianse Garden · Tortoise and rabbit','千色园 · 龟兔竞赛场'],
     ['ride18','Lüyi 18th Street','绿怡花园十八街'],
+    ['turn18','Lüyi 18th Street · From the turn','绿怡花园十八街 · 东端转角'],
     ['ride9','Lüyi 9th Street','绿怡花园九街'],
     ['aqu','Zone A · 8th Street','A区 · 福华八街'],
     ['bqu','Zone B · 8th Street','B区 · 福华八街'],
@@ -105,6 +109,8 @@ export const districts=[
   ]],
   ['Schools and sport','学校与运动场',[
     ['academy','Clifford School','祈福英语实验学校'],
+    ['schoolcourt','Clifford School · Circular lawn','祈福英语实验学校 · 圆形草坪'],
+    ['yardride','Lower Elementary · Play yard','小学低年级部 · 内院'],
     ['xueyuan','Xueyuan Road southbound','学院路南行'],
     ['xueyuannorth','Xueyuan Road northbound','学院路北行'],
     ['culture','Cultural Club courts','文化会所球场'],

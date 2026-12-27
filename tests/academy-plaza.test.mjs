@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {academyWall} from '../academy-site.js';
+import {academyWall,academyLift} from '../academy-site.js';
 import {makeAcademyPlaza,academyPlazaBlocked} from '../academy-plaza.js';
 
 W.setData(data);
@@ -105,4 +105,53 @@ test('support collisions and tree trunks leave the dropoff and all pedestrian ap
     if(solids.some(p=>Math.hypot(p.x-x,p.z-z)<radius+Math.max(p.w,p.d)/2))
       assert.ok(academyPlazaBlocked({x,z,k,s:s/100}),[x,z]);
   }
+});
+
+test('both profiles keep the same three portals and the raised beds clear of the spokes',async()=>{
+  const {default:outlines}=await import('../data/compact.json',{with:{type:'json'}});
+  const {MeshStandardMaterial,Texture}=await import('../lib/three.module.min.js');
+  const noop=()=>{};
+  for(const compact of [true,false]){
+    const mats={white:new MeshStandardMaterial(),foyer:new MeshStandardMaterial()};
+    const batches={},night=[],size=[],names=[],walls=[];
+    const site={...env,mats,night,compact,tops:compact?outlines:tops,
+      buf:m=>batches[m]??=new W.Buf(),
+      box:noop,cyl:noop,solid:(x,z,w,d,ry=0)=>walls.push({x,z,w,d,ry}),
+      sign:text=>{if(text)names.push(text)},
+      patch:(x,z,X,Z,k)=>{if(compact)assert.ok((X-x)*(Z-z)*k*k<210000)},
+      cv:(w,h)=>{size.push(w*h);return [{width:w,height:h},new Proxy({},{get:()=>noop})]},
+      tx:c=>new Texture(c)};
+    assert.equal(makeAcademyPlaza(site).length,6);
+    assert.deepEqual(names.filter(s=>/[A-Z]/.test(s)),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
+    assert.deepEqual(walls,solids);
+    assert.equal(size.length,2);
+    if(compact)assert.ok(size.every(n=>n<=96*96));
+    for(const m of ['academyPane','academyQuiet','academyVine','hedge']){
+      const B=batches[m];
+      assert.ok(B.nv>30);
+      assert.ok(B.P.subarray(0,B.nv*3).every(Number.isFinite));
+    }
+    assert.equal(mats.academyPane.map,mats.academyQuiet.map);
+    assert.equal(mats.academyQuiet.emissiveIntensity,0);
+    const B=batches.hedge;
+    for(let i=0;i<B.nv;i++){
+      const [x,y,z]=B.P.subarray(i*3,i*3+3);
+      const dx=Math.abs(x-307.65),dz=Math.abs(z+152.45);
+      assert.ok(y>W.ground(x,z)+.2);
+      if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
+    }
+  }
+});
+
+
+test('the rider follows the circular lawn, raised quarters and lower stone paths',()=>{
+  const rise=(x,z)=>academyLift(307.65+x,-152.45+z,W.ground);
+  assert.ok(Math.abs(rise(0,0)-.287)<.001);
+  for(const d of [-1,1]){
+    assert.equal(rise(d*5,0),.116);
+    assert.ok(Math.abs(rise(d*7,9)-.231)<.001);
+    for(let x=0;x<21;x+=.05)
+      for(const z of [0,9])assert.ok(Math.abs(rise(d*x,z)-rise(d*(x+.05),z))<.02);
+  }
+  assert.equal(rise(-37,0),0);
 });

@@ -16,6 +16,8 @@ async function launch(browser,view,quality,night){
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
   if(view==='convention')await page.getByRole('button',{name:/^Convention centre/}).click();
+  if(view==='suvturn')await page.getByRole('button',{name:/^18th Street · Parked SUV/}).click();
+  if(view==='administration')await page.getByRole('button',{name:/^Clifford School · Administration/}).click();
   if(view==='horizon')await page.getByRole('button',{name:/^Tianhu · Horizon sign/}).click();
   if(view==='marina')await page.getByRole('button',{name:/^Boat slips/}).click();
   if(quality==='compact')await page.getByRole('button',{name:'Compact'}).click();
@@ -37,10 +39,12 @@ async function launch(browser,view,quality,night){
   if(view==='parkride'){
     assert.equal(result.mode,'ride');
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
-  }else if(view==='marina'||view==='convention'||view==='horizon'){
+  }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
       marina:[510,null,751,'#lakepier',568.02,801.21],
       convention:[665.57,null,-906.44,'#office',739.52,-903.97],
+      suvturn:[218.28,24.67,-519.07,'#turn18',218.28,-519.07],
+      administration:[294.5,35.12,-152.45,'#schoolcourt',290,-152.45],
       horizon:[1314.8,33.54,177,'#tianhu',1283.78,201.06]
     }[view];
     assert.equal(result.mode,'air');
@@ -74,5 +78,7 @@ async function launch(browser,view,quality,night){
     await launch(browser,'convention','full',false);
     await launch(browser,'marina','full',false);
     await launch(browser,'horizon','compact',true);
+    await launch(browser,'suvturn','full',false);
+    await launch(browser,'administration','compact',true);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

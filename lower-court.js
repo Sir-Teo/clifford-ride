@@ -16,7 +16,7 @@ function paving(g,w,d){
   for(let row=0;row<3;row++){
     for(let i=0;i<7;i++){
       const x=9.1+i*.51,y=5.8+row*3.3;
-      g.fillStyle=['#91a59e','#bfa69a','#b3a571'][i%3];
+      g.fillStyle=['#69988e','#ac7f72','#ac903f'][i%3];
       g.fillRect(x,y,.46,.53);
       g.strokeStyle='#b9c6bb';g.lineWidth=.037;g.strokeRect(x,y,.46,.53);
     }
@@ -26,7 +26,7 @@ function paving(g,w,d){
 export function makeLowerCourt(W,t){
   const fh=(t.top-1-t.lo)/t.floors;
   const arc=t.p.filter(([x,z])=>x>=294.8&&x<=315.6&&z>=-74.5&&z<=-71.4);
-  W.patch(294.8,-95.4,315.6,-71.4,26,paving,.081);
+  W.patch(294.8,-95.4,315.6,-71.4,W.compact?10:26,paving,.081);
   function side([x,z],[X,Z],curve=false){
     const width=Math.hypot(X-x,Z-z),nx=(z-Z)/width,nz=(X-x)/width;
     const yaw=Math.atan2(nx,nz),midX=(x+X)/2,midZ=(z+Z)/2;
@@ -58,7 +58,10 @@ export function makeLowerCourt(W,t){
     box(0,-.51,depth/2,width,.33,depth,shade);
     box(0,-.19,depth/2,width,.09,depth+.04,'#d6c9b4');
     box(0,3*fh-.31,depth/2,width,.38,depth+.64);
-    box(0,4*fh-.05,.15,width,.21,.31);
+    // The walk above the second gallery lines up with the roof fascia.
+    // Cover the compact window atlas behind the actual courtyard bays.
+    box(0,t.top-t.lo-.24,.15,width,.21,.31);
+    if(W.compact)box(0,-.56,.009,width+.006,t.top-t.lo+.55,.077);
     if(curve){
       // Each facet is a window bay, enclosed above the shaded ground floor.
       const w=width-.59;
@@ -75,20 +78,17 @@ export function makeLowerCourt(W,t){
       box(0,fh*2,.42,w,.15,1.02);
       pane(0,fh*2+.85,.085,w,2.11,3);
       box(0,fh*2+.12,.82,w,.075,.075,metal,'metal');
-      pane(0,fh*3+1,.086,w,1.76,3);
       return;
     }
     const pitch=width/3;
     for(let i=-1;i<=1;i++){
       const u=i*pitch;
-      for(let j=0;j<4;j++){
+      for(let j=0;j<t.floors;j++){
         const y=j*fh;
         pane(u,y+.91,.082,pitch*.57,1.99,6);
-        if(j<3){
-          const off=u-pitch*.38;
-          panel(off,y,.062,1.06,2.65,'#354547');
-          pane(off,y+.17,.075,.84,2.29,2);
-        }
+        const off=u-pitch*.38;
+        panel(off,y,.062,1.06,2.65,'#354547');
+        pane(off,y+.17,.075,.84,2.29,2);
       }
       for(const sign of [-1,1]){
         const col=u+sign*pitch*.344;
