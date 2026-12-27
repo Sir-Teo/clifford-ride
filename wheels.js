@@ -27,16 +27,17 @@ function measure(geometry){
   if(!layout)return null;
   const {position,kind}=geometry.attributes;
   const {centres,front,rear,radius}=layout;
-  // Leave non-wheel vertices at (0,0). This mask also works in the depth
+  const half=(centres[0].x-centres[1].x)/2;
+  // Leave non-wheel vertices at the origin. This mask also works in the depth
   // shader, where the car paint's material-kind attribute is unavailable.
-  const hub=new T.BufferAttribute(new Float32Array(position.count*2),2);
+  const hub=new T.BufferAttribute(new Float32Array(position.count*3),3);
   for(let i=0;i<position.count;i++){
     if(kind.getX(i)!==3)continue;
-    const {y,z}=centres[corner(position,i)];
-    hub.setXY(i,y,z);
+    const {x,y,z}=centres[corner(position,i)];
+    hub.setXYZ(i,y,z,x);
   }
   geometry.setAttribute('wheelHub',hub);
-  return {front,rear,radius};
+  return {front,rear,half,radius};
 }
 
 export function rotateWheels(material){
@@ -44,16 +45,21 @@ export function rotateWheels(material){
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);
     shader.vertexShader=`
-      attribute vec2 wheelHub;
-      attribute vec2 wheelRoll;
-      vec2 roll(vec2 v){
-        return mat2(wheelRoll.x,wheelRoll.y,-wheelRoll.y,wheelRoll.x)*v;
+      attribute vec3 wheelHub;
+      attribute vec4 wheelRoll;
+      vec3 wheelRotation(vec3 v){
+        v.yz=mat2(wheelRoll.x,wheelRoll.y,-wheelRoll.y,wheelRoll.x)*v.yz;
+        if(wheelHub.y>0.){
+          float t=wheelHub.z>0.?wheelRoll.z:wheelRoll.w;
+          v.xz=mat2(1.,-t,t,1.)*v.xz*inversesqrt(1.+t*t);
+        }
+        return v;
       }
     `+shader.vertexShader
       .replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-        if(wheelHub.x>0.)objectNormal.yz=roll(objectNormal.yz);`)
+        if(wheelHub.x>0.)objectNormal=wheelRotation(objectNormal);`)
       .replace('#include <begin_vertex>',`#include <begin_vertex>
-        if(wheelHub.x>0.)transformed.yz=wheelHub+roll(transformed.yz-wheelHub);`);
+        if(wheelHub.x>0.)transformed=wheelHub.zxy+wheelRotation(transformed-wheelHub.zxy);`);
   };
   material.customProgramCacheKey=()=>key+'-rolling-wheels';
 }
@@ -73,22 +79,31 @@ export function prepareRollingWheels(cars){
     }
     mesh.customDepthMaterial=depth;
     materials.add(mesh.material);
-    const roll=new T.InstancedBufferAttribute(new Float32Array(mesh.count*2),2);
+    const roll=new T.InstancedBufferAttribute(new Float32Array(mesh.count*4),4);
     roll.setUsage(T.DynamicDrawUsage);
-    for(let i=0;i<mesh.count;i++)roll.setXY(i,1,0);
+    for(let i=0;i<mesh.count;i++)roll.setXYZW(i,1,0,0,0);
     mesh.geometry.setAttribute('wheelRoll',roll);
-    states.set(mesh,{angle:new Float64Array(mesh.count),roll,radius:axles.radius});
+    const base=axles.front+axles.rear;
+    // Bound the inner wheel angle by clearance inside the model's arch.
+    const tangent=base>5?.28:.42;
+    const limit=tangent/(base+tangent*axles.half);
+    states.set(mesh,{angle:new Float64Array(mesh.count),roll,base,limit,...axles});
   }
   for(const material of materials)rotateWheels(material);
 
   // One sine/cosine pair per moving instance. The tyre contact point moves
   // backward by the same distance the body moves forward on a straight road.
-  return (mesh,index,metres)=>{
+  return (mesh,index,metres,curvature=0)=>{
     const state=states.get(mesh);
-    if(!state||!metres)return;
-    const {angle,roll,radius}=state;
+    if(!state)return;
+    const {angle,roll,radius,base,half,limit}=state;
+    if(!metres&&!curvature&&!roll.getZ(index))return;
+    // Positive yaw turns towards local +X. On that side the wheel
+    // follows the smaller radius, so its steering angle must be larger.
+    const k=Math.min(limit,Math.max(-limit,curvature));
+    const left=base*k/(1-half*k),right=base*k/(1+half*k);
     angle[index]=(angle[index]+metres/radius)%(2*Math.PI);
-    roll.setXY(index,Math.cos(angle[index]),Math.sin(angle[index]));
+    roll.setXYZW(index,Math.cos(angle[index]),Math.sin(angle[index]),left,right);
     roll.needsUpdate=true;
   };
 }

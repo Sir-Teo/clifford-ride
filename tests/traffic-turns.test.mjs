@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
+import {laneTarget} from '../junction-path.js';
 import * as W from '../world.js';
 import {roadFollower} from '../follower.js';
 import {motorRoad,planJunction,resetTurns,turnSpeed,travel,turnFlash} from '../traffic-turns.js';
@@ -81,4 +82,51 @@ test('follow each legal approach in the estate without crossing a one-way road b
     }
   }
   assert.ok(runs>1000&&turns>300&&returning>50);
+});
+
+test('lane position and heading stay continuous through both sides of the crossing and the last metre of a dead end',()=>{
+  let count=0,reversals=0;
+  for(const r of W.roads.filter(motorRoad))for(const dir of r.one?[1]:[1,-1]){
+    for(const bus of [false,true]){
+      if(bus&&r.w<6.4)continue;
+      const f=vehicle(r,dir,bus);
+      resetTurns(f);
+      const random=W.rng(241+r.i*dir);
+      turnSpeed(f,advance,random);
+      const p=f.plan;
+      if(!p.next)continue;
+      const epsilon=.00001;
+      f.d=p.exit-dir*epsilon;
+      const a=laneTarget(f);
+      assert.ok(travel(f,2*epsilon,advance,random));
+      const b=laneTarget(f);
+      assert.ok(Math.hypot(b[0]-a[0],b[1]-a[1])<.001,'position on '+r.i);
+      assert.ok(Math.hypot(b[2]-a[2],b[3]-a[3])<.001,'heading on '+r.i);
+      if(f.plan.next)assert.ok(p.after+f.plan.before<=Math.abs(f.plan.exit-p.next.d)+1e-5);
+      if(p.r===p.next.r&&p.dir!==p.next.dir)reversals++;
+      count++;
+    }
+  }
+  assert.ok(count>1000&&reversals>50);
+});
+
+test('simulate each approach for 32 s including consecutive short links, reversals and hairpins',()=>{
+  let worst=0,turns=0;
+  for(const r of W.roads.filter(motorRoad))for(const dir of r.one?[1]:[-1,1]){
+    const f=vehicle(r,dir),random=W.rng(241+r.i*dir);
+    resetTurns(f);
+    let previous=null,v=8;
+    for(let frame=0;frame<640;frame++){
+      const limit=Math.min(8,turnSpeed(f,advance,random));
+      v+=Math.min(.12,Math.max(-.35,limit-v));
+      const p=f.plan;
+      if(!travel(f,v*.05,advance,random))break;
+      if(p!==f.plan&&p.side)turns++;
+      const q=laneTarget(f);
+      if(previous)worst=Math.max(worst,Math.hypot(q[0]-previous[0],q[1]-previous[1]));
+      previous=q;
+    }
+  }
+  assert.ok(turns>450);
+  assert.ok(worst<.8,'worst lane step '+worst);
 });

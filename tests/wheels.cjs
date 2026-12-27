@@ -17,6 +17,7 @@ async function run(){
       const T=await import('./lib/three.module.min.js');
       const {loadCars}=await import('./assets.js');
       const {prepareRollingWheels}=await import('./wheels.js');
+      const {turnLenses}=await import('./indicators.js');
       const fleet=await loadCars();
       const cars=fleet.cars.map(([body])=>{
         const g=new T.BufferGeometry();
@@ -28,6 +29,7 @@ async function run(){
           mesh.setMatrixAt(i,new T.Matrix4().makeTranslation(0,i*2.25,0));
           mesh.setColorAt(i,new T.Color('#577d9b'));
         }
+        turnLenses(mesh);
         return mesh;
       });
       const roll=prepareRollingWheels(cars);
@@ -70,7 +72,19 @@ async function run(){
             else if(z>0)frontPixels++;
             else rearPixels++;
           }
-          results.push({index,side,frontPixels,rearPixels,other});
+          roll(mesh,0,0,side*.14);
+          const steered=capture();
+          let steering=0;
+          for(let i=0;i<steered.length;i+=4){
+            if(Math.max(...[0,1,2].map(c=>Math.abs(after[i+c]-steered[i+c])))<3)continue;
+            const z=-side*((i/4%W+.5)*6/W-3);
+            const y=(Math.floor(i/4/W)+.5)*4.5/H;
+            if(Math.abs(z-front)>radius+.12||y>2*radius+.02)
+              throw Error('Steering moved the body, rear or neighbouring instance on car '+index);
+            steering++;
+          }
+          if(steering<50)throw Error('Front wheel did not steer on car '+index);
+          results.push({index,side,frontPixels,rearPixels,other,steering});
           // Compile and submit the matching shadow pass for the same geometry.
           scene.overrideMaterial=mesh.customDepthMaterial;
           capture();

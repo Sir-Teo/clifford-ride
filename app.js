@@ -1,4 +1,5 @@
 import {turnLenses} from './indicators.js';
+import {laneTarget} from './junction-path.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
@@ -896,6 +897,7 @@ function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){
   if(tz>.99)X=gateLane(X,Z);
   const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
+const laneOffset=(r,z,o)=>r===schoolRoad?carriageOffset(z,o):o;
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
     let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,rv)),waitingForWalker=false;
@@ -921,14 +923,23 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     const turn=m.geometry.attributes.turn,flash=turnFlash(f,dt);
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
-    const p=W.at(f.r,f.d),tx=p[2]*f.dir,tz=p[3]*f.dir,usual=f.r.one?f.r.w*.16:f.r.w*.23;
-    const o=f.r===schoolRoad?carriageOffset(p[1],usual):usual;
-    const [X,Z]=dodge(p[0]-tz*o,p[1]+tx*o,tx,tz,p[0],p[1],f.bus?2.4:2.05);const k=f.x==null?1:1-Math.exp(-dt*5);f.x=f.x==null?X:f.x+(X-f.x)*k;f.z=f.z==null||k===1?Z:f.z+(Z-f.z)*k;const th=Math.atan2(tx,tz);let dh=Math.atan2(Math.sin(th-f.h),Math.cos(th-f.h));f.h+=k===1?dh:dh*(1-Math.exp(-dt*4));
+    const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
+    const [X,Z]=dodge(lx,lz,tx,tz,cx,cz,f.bus?2.4:2.05);
+    const k=f.x==null?1:1-Math.exp(-dt*5);
+    f.x=k===1?X:f.x+(X-f.x)*k;
+    f.z=k===1?Z:f.z+(Z-f.z)*k;
+    const error=Math.atan2(tx,tz)-f.h;
+    const yaw=Math.atan2(Math.sin(error),Math.cos(error))*k;
+    f.h+=yaw;
     const y=surf(f.x,f.z),dx=Math.sin(f.h),dz=Math.cos(f.h);
     // Use the rendered distance including start and stop smoothing. Lateral
     // avoidance and a move to a new spawn point must not spin the wheels.
     const wheelMesh=f.bus?vbw[f.k]:m;
-    if(previousX!=null)rollWheels(wheelMesh,f.i,(f.x-previousX)*dx+(f.z-previousZ)*dz);
+    const metres=previousX==null?0:(f.x-previousX)*dx+(f.z-previousZ)*dz;
+    // Hold the steering angle while stopped. Filter a little of the
+    // survey noise before applying the individual wheel angle limits.
+    if(metres>.0001)f.steer+=(clamp(yaw/metres,-.25,.25)-f.steer)*(1-Math.exp(-dt*10));
+    rollWheels(wheelMesh,f.i,metres,f.steer);
     const {front:axle=1.35,rear=1.35}=wheelMesh.userData.axles??{};
     const frontX=f.x+dx*axle,frontZ=f.z+dz*axle,backX=f.x-dx*rear,backZ=f.z-dz*rear;
     const frontLift=lift(frontX,frontZ),rearLift=lift(backX,backZ);

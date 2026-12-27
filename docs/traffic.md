@@ -24,6 +24,8 @@ At 学院路 or 福荫路, watch a driver about to join 绿怡南路. The driver
 
 The two lamps share a clock set to 90 flashes per minute, taking the midpoint of the range in [GB 4785—2019 §5.5.9](https://download.s21i.faiusr.com/25871377/0/0/ABUIABA9GAAg9dHjhAYogPqXpwc.pdf?f=GB+4785-2019%28%E6%B1%BD%E8%BD%A6%E5%8F%8A%E6%8C%82%E8%BD%A6%E5%A4%96%E9%83%A8%E7%85%A7%E6%98%8E%E5%92%8C%E5%85%89%E4%BF%A1%E5%8F%B7%E8%A3%85%E7%BD%AE%E7%9A%84%E5%AE%89%E8%A3%85%E8%A7%84%E5%AE%9A%29.pdf&v=1620633846#page=33) as a visual reference. Indication distance, speed and time in the turn are simulation choices. The light clusters come from the geometry of each model. On the compact hatchback, the transparent front lens originally imported as window glass and obscured the headlights.
 
+A [junction replay](../tests/traffic-turns.test.mjs) starts in each legal direction on every eligible road and runs for up to 32 seconds at 50 ms per step. Across 500 indicated turns the largest change in the lane target fell from 5.06 m to 0.70 m per step with the [curved approach and departure](wheels.md#steering). This measures the target before parked-car avoidance, position smoothing or any interaction with the rider.
+
 ## Reproduce the checks
 
 Use the [local test setup](city-methods.md#running-the-checks). Run one browser at a time on machines with limited memory.

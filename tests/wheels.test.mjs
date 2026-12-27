@@ -77,3 +77,25 @@ test('an untagged fallback car keeps its geometry and paint',()=>{
   assert.equal(mesh.geometry.attributes.wheelRoll,undefined);
   assert.equal(mesh.userData.axles,undefined);
 });
+
+test('the front wheels share a turn centre while the inner wheel steers more sharply',()=>{
+  for(const mesh of cars){
+    const {front,rear,half}=mesh.userData.axles;
+    const spin=mesh.geometry.attributes.wheelRoll;
+    for(const k of [-.09,.09]){
+      roll(mesh,0,0,k);
+      const left=spin.getZ(0),right=spin.getW(0);
+      assert.ok(left>right);
+      assert.ok(Math.abs((front+rear)/left+half-1/k)<.00001);
+      assert.ok(Math.abs((front+rear)/right-half-1/k)<.00001);
+      assert.equal(spin.getX(0),1);
+      assert.equal(spin.getZ(1),0);
+      assert.equal(spin.getW(1),0);
+    }
+    roll(mesh,0,.1,20);
+    assert.ok(spin.getZ(0)<=.421&&spin.getW(0)>0);
+    roll(mesh,0,0);
+    assert.equal(spin.getZ(0),0);
+    assert.equal(spin.getW(0),0);
+  }
+});

@@ -74,7 +74,17 @@ async function run(){
           const near=z=>Math.hypot(x-(448+z*80),y-51)<43;
           changed[near(-3.1)?0:near(3)?1:2]++;
         }
-        Object.assign(checks.at(-1),{changed,axles:trim.userData.axles,calls:renderer.info.render.calls});
+        roll(trim,0,0,-.09);
+        const steered=capture();
+        let steering=0;
+        for(let j=0;j<after.length;j+=4){
+          if(Math.abs(steered[j]-after[j])<6)continue;
+          const x=j/4%896,y=Math.floor(j/4/896);
+          if(Math.abs(x-(448+3*80))>51||y>94)throw Error('Bus steering disturbed the body or rear axle');
+          steering++;
+        }
+        if(steering<50)throw Error('Bus front wheels failed to steer');
+        Object.assign(checks.at(-1),{changed,steering,axles:trim.userData.axles,calls:renderer.info.render.calls});
         scene.remove(body,trim);
       }
       return {sheet:c.toDataURL(),checks};

@@ -26,7 +26,22 @@ export function planJunction(f,advance,random){
   return {r,dir,exit:next.exit,next:live?next:null,angle,side,approach};
 }
 
+// Look one decision ahead. At closely spaced intersections each curve can
+// use up to half of the intervening link without cutting the next corner.
+function prepare(f,advance,random,previous){
+  const p=previous?.following??planJunction(f,advance,random);
+  if(!p.next)return p;
+  const q=p.following=planJunction({...p.next,bus:f.bus},advance,random);
+  const size=f.bus?9:6.5;
+  const entry=previous?f.d:f.dir>0?0:f.r.len;
+  p.before=Math.min(size,Math.abs(p.exit-entry)/2);
+  p.after=Math.min(size,Math.abs(q.exit-p.next.d)/2);
+  return p;
+}
+
 export function resetTurns(f){
+  f.bend=null;
+  f.steer=0;
   f.plan=null;
   f.turn=null;
   f.flashTime=0;
@@ -38,7 +53,7 @@ export function resetTurns(f){
 export function turnSpeed(f,advance,random){
   const p=f.plan;
   if(!p||p.r!==f.r||p.dir!==f.dir||(p.exit-f.d)*f.dir<0)
-    f.plan=planJunction(f,advance,random);
+    f.plan=prepare(f,advance,random);
   const {exit,side,approach}=f.plan;
   if(f.turn)return f.turn.approach;
   if(!side)return Infinity;
@@ -50,6 +65,7 @@ export function travel(f,metres,advance,random){
   for(let n=0;n<8;n++){
     const p=f.plan;
     const remaining=(p.exit-f.d)*f.dir;
+    if(f.bend&&Math.abs(f.d-f.bend.next.d)+metres>=f.bend.after)f.bend=null;
     if(f.turn){
       f.turn.left-=Math.min(remaining,metres);
       if(f.turn.left<=0)f.turn=null;
@@ -62,7 +78,10 @@ export function travel(f,metres,advance,random){
     metres-=remaining;
     if(p.side)f.turn={side:p.side,approach:p.approach,left:f.bus?7:4.5};
     f.r=p.next.r;f.dir=p.next.dir;f.d=p.next.d;
-    f.plan=planJunction(f,advance,random);
+    f.bend=p.after?p:null;
+    f.plan=prepare(f,advance,random,p);
+    // Keep the active curve, but discard the link to future decisions.
+    p.following=null;
     if(metres===0)return true;
   }
   return false;
