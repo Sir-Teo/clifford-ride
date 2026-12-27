@@ -46,7 +46,7 @@ export const photoDaylight={
 
 // Northern street photographs. Each observation has a nearby bicycle
 // start so exiting a doorway view never lands in glass or on the divider.
-export const northViews={
+const northernLandmarks={
   '#outergate':['Main gate · Arrival','祈福大道 · 正门外','#maingate'],
   '#innergate':['Main gate · Garden side','祈福大道 · 正门内','#maingate'],
   '#exitb':['Shiguanglu · Station steps','市广路站 · B口台阶','#metrob'],
@@ -61,6 +61,24 @@ export const northViews={
   '#clubclock':['Club · Clock entrance','祈福水上世界 · 钟楼入口','#club']
 };
 
+export const gateHospitalViews={
+  '#gatecheck':['Main gate · Checkpoint','祈福大道 · 入口岗亭','#maingate'],
+  '#gateexit':['Main gate · Exit lanes','祈福大道 · 出口车道','#maingate'],
+  '#hospitalpool':['Hospital · Fountain','祈福医院 · 喷泉','#hospital'],
+  '#hospitalarch':['Hospital · Entrance arch','祈福医院 · 门廊','#hospital'],
+  '#baodao':['Baodao · Dim sum','包道 · 广式点心','#fuyi'],
+  '#fuyimarket':['Fuyi Road · Fruit stand','福怡路 · 水果摊','#fuyi'],
+  '#fuyidrive':['Fuyi Road · Awnings','福怡路 · 店铺遮阳篷','#fuyi']
+};
+
+// The picker and the screenshot runner use the same sequence as the
+// gallery. Adding a section needs no change to the gallery file paths.
+export const northGroups=[
+  ['Northern landmarks','北区地标',northernLandmarks],
+  ['Gate and hospital','正门与医院',gateHospitalViews]
+];
+export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
+
 export function northLook(hash,ground,metroSite){
   // Derive the orbit pivot from the standing eye and viewing angle, so
   // the steeply graded pavement doesn't set the camera's eye height.
@@ -68,7 +86,17 @@ export function northLook(hash,ground,metroSite){
     const u=x-Math.sin(yaw)*Math.cos(p)*d,v=z-Math.cos(yaw)*Math.cos(p)*d;
     return {x:u,z:v,focus:y-ground(u,v)-Math.sin(p)*d,yaw,p,d,fov,minHorizontalFov};
   }
+  // Compass headings are clockwise from north. Camera yaw turns in
+  // the opposite direction, and the orbit pitch is positive downwards.
+  const street=(x,z,height,heading,tilt,d,fov)=>{
+    const rad=Math.PI/180,yaw=(heading>180?360-heading:-heading)*rad;
+    return standing(x,z,ground(x,z)+height,yaw,-tilt*rad,d,fov,84);
+  };
   switch(hash){
+    case '#gatecheck':return street(-149.3,-539.8,1.74,168,3,14,66);
+    case '#gateexit':return street(-129,-517.5,1.74,354,3,14,66);
+    case '#hospitalpool':return street(-237,-765.7,1.61,209,13,25,64);
+    case '#hospitalarch':return street(-377.7,-770,1.61,180,25,25,64);
     case '#outergate':return standing(-151.1,-560.9,ground(-151.1,-560.9)+2.26,-2.785,-.139,33,54,84);
     case '#innergate':return standing(-131.6,-502.3,ground(-131.6,-502.3)+2.03,.262,-.133,28,62,87);
     case '#southhotel':return standing(740.2,-903.9,ground(740.2,-903.9)+2.12,.461,-.254,14,64,78);

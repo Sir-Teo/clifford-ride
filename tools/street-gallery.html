@@ -18,7 +18,8 @@ header span{letter-spacing:normal;padding-left:12px;border-left:1px solid #61746
 #count{margin-left:auto;letter-spacing:.08em;font:14px ui-monospace,monospace;color:#e7c486}
 main{display:grid;grid-template-columns:298px minmax(0,1fr);height:calc(100dvh - 76px)}
 nav{overflow:auto;border-right:1px solid #30443d;padding-bottom:30px;scrollbar-width:thin}
-h3{margin:0;background:#101d19;padding:24px 18px 10px;color:#f6cf91;text-transform:uppercase;letter-spacing:1.2px;font-size:11px}
+h3{display:flex;flex-wrap:wrap;gap:4px 9px;margin:0;background:#101d19;padding:24px 18px 10px;color:#f6cf91;text-transform:uppercase;letter-spacing:1.2px;font-size:11px}
+h3 span{letter-spacing:0;font-weight:500;color:#d7c7a9}
 nav button{display:flex;gap:13px;text-align:left;width:100%;padding:10px 18px;align-items:center}
 nav button[aria-current=true]{box-shadow:inset 3px 0 #f6cf91;background:#243e35}
 nav img{width:68px;height:53px;object-fit:cover;border-radius:4px}
@@ -88,17 +89,20 @@ const $=s=>document.querySelector(s),list=$('nav'),select=$('select'),slider=$('
 const switches=document.querySelectorAll('#quality button'),times=document.querySelectorAll('#time button');
 const rows=[];
 let current=0,mode=0,night=false;
-for(const [group,[en,zh,places]] of groups.entries()){
+for(const [en,zh,places,prefix=''] of groups){
   const title=document.createElement('h3'),choices=document.createElement('optgroup');
-  title.textContent=en;list.append(title);choices.label=en+' · '+zh;select.append(choices);
+  const local=document.createElement('span');
+  local.lang='zh';local.textContent=zh;
+  title.append(en,local);list.append(title);
+  choices.label=en+' · '+zh;select.append(choices);
   for(const [id,name,label] of places){
     const index=rows.length,button=document.createElement('button'),thumb=new Image();
-    const file=q=>(group<2?'photos/':'')+q+'-'+id+(night?'-night':'')+'.png';
+    const file=q=>prefix+q+'-'+id+(night?'-night':'')+'.png';
     thumb.loading='lazy';thumb.alt='';thumb.src=file('full');
     const text=document.createElement('span'),sub=document.createElement('small');
     text.textContent=name;sub.lang='zh';sub.textContent=label;text.append(sub);
-    button.append(thumb,text);button.onclick=()=>show(index);
-    list.append(button);choices.append(new Option(name+' · '+label,index));
+    button.append(thumb,text);button.dataset.view=id;button.onclick=()=>show(index);
+    list.append(button);choices.append(new Option(name+' · '+label,id));
     rows.push({id,name,label,button,file,thumb});
   }
 }
@@ -108,7 +112,7 @@ function show(index){
   const {id,name,label,button,file}=rows[current];
   // Keep Back from the game on the same view, even in a file:// gallery.
   if(location.hash!=='#'+id)location.replace('#'+id);
-  select.value=current;
+  select.value=id;
   button.setAttribute('aria-current','true');
   button.scrollIntoView({block:'nearest'});
   $('h2').textContent=name;$('#zh').textContent=label;
@@ -131,7 +135,7 @@ times.forEach((b,i)=>b.onclick=()=>{
   show(current);
   for(const {thumb,file} of rows)thumb.src=file('full');
 });
-select.onchange=()=>show(+select.value);
+select.onchange=()=>show(select.selectedIndex);
 $('#prev').onclick=()=>show(current-1);
 $('#next').onclick=()=>show(current+1);
 document.onkeydown=e=>{
