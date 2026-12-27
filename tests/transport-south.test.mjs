@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {terminalLook} from '../transport-ride.js';
 import data from '../data/world.json' with {type:'json'};
 import {terminalTop,terminalBuses} from '../transport-site.js';
 import {makeTransportSouth} from '../transport-south.js';
@@ -132,9 +134,44 @@ test('upper green wall faces the opening, stays behind the mirrored rail and cle
     const [a,y,b]=hedge.P.subarray(i*3,i*3+3);
     assert.ok(hedge.N[4*i]*c+hedge.N[4*i+2]*s< -125);
     assert.ok(v(a,b)<-.4&&v(a,b)>-4.5&&y>37.9&&y<42.46);
-    nearest=Math.min(nearest,u(a,b)-40.94);
+    nearest=Math.min(nearest,u(a,b)-41.3);
     const [r,g]=hedge.C.subarray(i*4,i*4+2);
     tints.add(Math.round(10*r/g));
   }
   assert.ok(hedge.nv>100&&nearest>2.1&&tints.size>=3);
+});
+
+test('only the thirteen mirrors behind the raised title reflect the opposite podium',()=>{
+  const {P,U,nv}=panels.stationGlass;
+  let n=0;
+  for(let i=0;i<nv;i++){
+    const [a,y,b]=P.subarray(i*3,i*3+3);
+    if(U[i*2+1]<=1.5)continue;
+    assert.ok(u(a,b)>25&&u(a,b)<46&&Math.abs(v(a,b)-.176)<.001);
+    assert.ok(y>35.56&&y<37.99);
+    n++;
+  }
+  assert.equal(n,13*4);
+});
+
+test('the front view frames the complete visor and looks above the median rail',()=>{
+  const q=terminalLook('#boarding'),height=W.ground(q.x,q.z)+q.focus;
+  for(const aspect of [1.5,16/9]){
+    const c0=new PerspectiveCamera(q.fov,aspect,.1,9000);
+    c0.position.set(q.x+q.d*Math.cos(q.p)*Math.sin(q.yaw),height+q.d*Math.sin(q.p),
+      q.z+q.d*Math.cos(q.p)*Math.cos(q.yaw));
+    c0.lookAt(q.x,height,q.z);c0.updateMatrixWorld();
+    const project=(a,y,b)=>new Vector3(x+a*c-b*s,y,z+a*s+b*c).project(c0);
+    for(const a of [26.14,44.86]){
+      const tip=project(a,43.986,5.62);
+      assert.ok(tip.y>.78&&tip.y<.99&&Math.abs(tip.x)<.91);
+    }
+    for(let a=25;a<=46;a+=.25){
+      const X=x+a*c-9.68*s,Z=z+a*s+9.68*c;
+      const rail=project(a,W.ground(X,Z)+1.456,9.68);
+      assert.ok(Math.abs(rail.x)>1||rail.y< -1);
+    }
+    const title=project(35.5,36.835,.331);
+    assert.ok(Math.abs(title.x)<.02&&Math.abs(title.y)<.16);
+  }
 });

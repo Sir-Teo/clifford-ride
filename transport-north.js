@@ -64,11 +64,34 @@ export function stationGlass(night){
           (1.-smoothstep(29.,41.,depth))*smoothstep(.03,.075,abs(swing));
         float glint=1.-smoothstep(.16,.38,abs(level-37.55));
         fins+=vec3(.22,.282,.317)*glint*sharp;
+        // The south crossing ends at the coloured screen on the west
+        // face of 7-1. Reflect only the portion between its steel rails.
+        if(sectionUV.y< -29.){
+          float height=smoothstep(37.4,37.8,level)*(1.-smoothstep(43.25,43.68,level));
+          float t=clamp(depth/15.,0.,1.);
+          vec3 spectrum=.14+.12*cos(10.6*t+vec3(0.,-2.1,2.1));
+          fins=mix(fins,spectrum,height*tail*(1.-smoothstep(13.,16.,depth))*.63);
+          // The walking deck shades the base of the glass balustrade.
+          float base=1.-smoothstep(38.39,38.63,stationPos.y);
+          vista*=1.-.38*base;
+          fins*=1.-.24*base;
+        }
         vista=mix(vista,fins,visible);
       }
       vec3 dye=diffuseColor.rgb;
       float shine=(.48+.24*(1.-f))*smoothstep(.04,.375,dye.b);
       if(sectionUV.y<0.)shine=.85;
+      // On the south parapet opposite 7-1 the reflected roof and
+      // shop windows sit directly behind the raised white letters.
+      if(sectionUV.y>1.5){
+        vec2 panelImage=vec2(u,stationPos.y)+ray*34.+warp*.56;
+        vec2 frame=abs(fract(panelImage/vec2(2.1,2.45))-.5);
+        float seam=smoothstep(.41,.486,max(frame.x,frame.y));
+        vec3 opposite=mix(vec3(.074,.127,.155),vec3(.17,.24,.27),seam);
+        float roofline=smoothstep(43.45,44.04,panelImage.y);
+        vista=mix(opposite,vista,roofline);
+        shine=.69;
+      }
       // At eye level the tinted doors reflect the closer pavement and
       // trees across the service lane, especially at a grazing angle.
       if(stationPos.y<31.6 && sectionUV.y>=0. && dye.b<.13 && length(tangent)>.95){

@@ -23,7 +23,7 @@ export function terminalView(d,remaining){
 }
 export function terminalLook(hash){
   switch(hash){
-    case '#boarding':return {x:818.91,z:-879.99,d:19.6,yaw:-.37,p:-.274,focus:8.6};
+    case '#boarding':return {x:818.91,z:-879.99,d:16.05,yaw:-.362,p:-.313,focus:9.05,fov:65.62,minHorizontalFov:83};
     case '#hotelwalk':return {x:760,z:-936,d:39.7,yaw:-3.069,p:-.219,focus:9.5};
     case '#trafficbridge':return {x:800,z:-875,d:48.5,yaw:1.295,p:-.179,focus:7.13};
     case '#wonderland2':return {x:824,z:-941,d:57.4,yaw:-2.458,p:-.218,focus:17.9};

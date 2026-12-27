@@ -3,6 +3,7 @@
 // opening photographs. The 2025 views show colourful hoardings and
 // three kerbside shuttles. Depths, glazing divisions and levels inside
 // the building are estimates. Keep the road clear along the sloping edge.
+import {ensureClubGlass} from './club-walk.js';
 import {stationDiamonds} from './transport-sides.js';
 
 const steel='#263542',aluminium='#87979e',ink='#162128',cream='#f3f2eb',
@@ -17,9 +18,9 @@ function frontage(env,t){
   const box=(u,y,v,w,h,d,col,m='metal',turn=0,tilt=0)=>
     env.box(m,...point(u,y,v),w,h,d,col,yaw+turn,0,tilt);
   const label=(txt,u,y,v,w,h,o)=>env.sign(txt,...point(u,y,v),yaw,w,h,o);
-  function pane(a,b,y,Y,v,col,m='metal'){
+  function pane(a,b,y,Y,v,col,m='metal',mapping=uv){
     env.buf(m,x,z).quad(point(a,y,v),point(b,y,v),point(b,Y,v),point(a,Y,v),
-      [-s,0,c],uv,env.lin(col));
+      [-s,0,c],mapping,env.lin(col));
   }
   function flat(a,b,v,V,y,col,m='metal'){
     env.buf(m,x,z).quad(point(a,y,v),point(a,y,V),point(b,y,V),point(b,y,v),
@@ -97,7 +98,7 @@ function billboard(g,w,h){
 // Mirrored entry band. Letter spacing and two independent baselines
 // allow both inscriptions to stay legible from an oblique street angle.
 function title(g,w,h){
-  g.save();g.scale(w/1350,h/240);
+  g.save();g.scale(w/1350,h/285);
   g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   function raised(txt,x,y,m){
     g.fillStyle='#1b293d';g.fillText(txt,x-8,y+10,m);
@@ -107,7 +108,12 @@ function title(g,w,h){
   g.font='900 137px '+font;
   for(const [i,ch] of [...'祈福交通中心'].entries())raised(ch,153+i*209,66,145);
   g.font='700 72px Arial,sans-serif';
-  raised('CLIFFORD TRAFFIC CENTER',675,200,1100);
+  const english='CLIFFORD TRAFFIC CENTER';
+  raised(english,675,200,1100);
+  // A narrow inverted reflection in the black fascia is visible in
+  // the October 2025 oblique views, clipped just below the lettering.
+  g.scale(1,-.356);
+  g.fillStyle='#33404e';g.fillText(english,675,-714,1100);
   g.restore();
 }
 
@@ -179,10 +185,11 @@ function fan({box,cylinder},u,offset){
   cylinder(u,40.83,v,.075,2.46,steel);
   cylinder(u,40.695,v,.186,.29,cream);
   cylinder(u,40.639,v,.132,.057,steel);
-  const colors=['#24b854',cream,'#cf3d3b',cream,'#dea833',cream,'#eb6a35',cream];
+  const colors=u<35?['#22a643',cream,'#dbbd24',cream,'#d1863a',cream,'#d52b31',cream]:
+    ['#22a643',cream,'#cb2c36',cream,'#cbb139',cream,'#dd7d24',cream];
   for(let j=0;j<8;j++){
     const a=offset+j*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
-    box(u+1.056*c,40.79,v-1.056*s,1.812,.075,.175,colors[j],'white',a);
+    box(u+1.056*c,40.79,v-1.056*s,1.812,.058,.16,colors[j],'white',a);
     box(u+1.953*c,40.715,v-1.953*s,.04,.144,.181,colors[j],'white',a);
   }
 }
@@ -225,15 +232,30 @@ function portal(e){
   box(35.5,35.53,-3.4,21,2.02,7.07,granite);
   box(35.5,37.55,-.018,21,.511,.24,granite);
   pane(25,46,35.53,38.01,.15,ink);
+  // UV row two tags the entrance mirrors independently of the roof,
+  // galleries and the glass shared by neighbouring buildings.
+  const mirrors=[[0,2],[1,2],[1,3],[0,3]];
   for(let j=0;j<13;j++){
     const u=25+j*21/13;
-    pane(u+.021,u+21/13-.021,35.565,37.979,.176,j%3===1?'#597d93':'#5f879d',glass);
+    pane(u+.021,u+21/13-.021,35.565,37.979,.176,j%3===1?'#597d93':'#5f879d',glass,mirrors);
   }
   box(35.5,37.99,.107,21,.1,.345,aluminium);
+  for(let j=0;j<13;j++){
+    const a=25+j*21/13;
+    pane(a+.008,a+21/13-.008,34.426,35.366,.151,j%3?'#2a3642':'#293442');
+  }
   box(35.5,35.39,.144,21,.14,.31,ink);
-  label('',35.5,36.835,.331,14.9,2.649,{draw:title,glow:1.35,day:.265});
+  label('',35.5,36.586,.331,14.9,3.147,{draw:title,glow:1.35,day:.265});
   box(35.5,36.405,.318,14.17,.213,.21,'#fffef1',light);
-  pane(25,46,37.55,43.9,-7.71,'#414449','plain');
+  pane(25,46,37.55,43.9,-7.71,'#171d21','plain');
+  // Jointed dark stone flanks the open coach floor. At each side the
+  // outside face catches more sky than the narrow returns by the fans.
+  for(const u of [25.55,45.45]){
+    for(let j=0;j<5;j++)for(const side of [-1,1]){
+      const a=u+(side<0?-.538:0),y=37.569+j*1.264;
+      pane(a+.007,a+.531,y,y+1.246,.117,j%2?'#46535f':'#424e58');
+    }
+  }
   // Hanging red boarding boards, ducts and the white piers behind
   // the fans are visible from the approach under the footbridge.
   for(const v of [-4.7,-6.21]){
@@ -241,19 +263,19 @@ function portal(e){
     box(35.5,42.49,v,18.75,.089,.141,'#7e595c');
   }
   for(const u of [31.3,39.99]){
-    for(const x of [u-1.48,u+1.48])box(x,41.33,-5.83,.041,1.67,.051,silver);
-    box(u,40.651,-5.83,3.43,.728,.117,'#99383c','white');
+    for(const x of [u-1.48,u+1.48])box(x,41.085,-5.83,.041,1.915,.051,silver);
+    box(u,40.405,-5.83,3.43,.728,.117,'#742c31','white');
     // Keep the two numbers from the opening photographs, without
     // presenting former destinations as present-day routes.
-    label(['候车区','WAITING AREA'],u-.32,41.012,-5.747,2.725,.658,
+    label(['候车区','WAITING AREA'],u-.32,40.766,-5.747,2.725,.658,
       {fg:'#f5eee4',glow:.18,fill:.884});
-    label(u<35?'02':'01',u+1.36,41.012,-5.75,.651,.702,
+    label(u<35?'02':'01',u+1.36,40.766,-5.75,.651,.702,
       {bg:'#9b8e7f',fg:cream,glow:.25,fill:.79});
   }
   box(35.5,43.27,-3.925,21,.63,7.85,ink);
   for(const u of [25.55,45.45])box(u,37.55,-3.82,1.08,6.35,7.83,granite,'plain');
   for(const u of [28.2,33.3,38.4,43.5]){
-    box(u,37.55,-6.06,.75,5.92,.89,'#c7cecd','plain');
+    box(u,37.55,-6.06,.75,5.92,.89,'#586062','plain');
     box(u,42.92,-3.85,.21,.35,7.65,steel);
   }
   for(const v of [-1.9,-5.41]){
@@ -262,7 +284,7 @@ function portal(e){
     box(35.49,42.844,v,1.18,.06,.139,cream,light);
   }
   greenWall(e);
-  fan(e,30.06,.095);fan(e,40.94,.284);
+  fan(e,29.68,-.142);fan(e,41.3,.137);
   visor(e);
 }
 
@@ -303,7 +325,7 @@ function column(e,u,v,y,w,d){
   for(let i=0;i<n;i++){
     const floor=y+i*(34.4-y)/n;
     pane(u-w*.5+.01,u+w*.5-.01,floor+.016,floor+(34.4-y)/n-.018,front+.021,
-      i%2?'#353940':'#383c42');
+      i%2?'#414950':'#394248');
   }
   box(u,y-.046,v,w+.075,.266,d+.064,ink);
   box(u,y+2.57,front+.08,.28,.98,.12,steel);
@@ -313,8 +335,8 @@ function column(e,u,v,y,w,d){
 // Seen through the open automatic doors in the 2022 opening photo.
 // The two glazed side panels flank an unobstructed view into the hall.
 // This shallow interior supplies parallax from the bike on the street.
-function lobby({box,pane,cylinder,light,canopy},door){
-  box(40.09,22.48,-10.59,8.97,door-22.48,6.664,'#aea08a','plain');
+function lobby({box,pane,cylinder,light,canopy,point,env,p,across},door){
+  box(40.09,22.48,-10.59,8.97,door-22.48,6.664,'#655c53','plain');
   box(40.09,33.67,-10.59,8.97,.743,6.664,'#716e68');
   for(const side of [-1,1]){
     box(40.09+side*4.36,door,-10.59,.395,4.19,6.7,'#baaa90','plain');
@@ -326,9 +348,9 @@ function lobby({box,pane,cylinder,light,canopy},door){
   }
   box(40.09,33.38,-7.21,8.533,.458,.702,ink);
   box(40.09,33.289,-7.052,8.422,.094,.315,cream,light);
-  pane(35.59,44.59,door,33.98,-13.819,'#8c7469','plain');
+  pane(35.59,44.59,door,33.98,-13.819,'#2d2523','plain');
   for(const u of [36.484,37.674,38.864,42.344,43.534]){
-    pane(u-.538,u+.538,door+.114,33.37,-13.707,'#85bacc',glass);
+    pane(u-.538,u+.538,door+.114,33.37,-13.707,'#274a53',glass);
     box(u,31.35,-13.648,1.081,.085,.101,silver);
   }
   for(const v of [-8.38,-11.31])for(const u of [36.951,38.796,41.384,43.229]){
@@ -336,6 +358,23 @@ function lobby({box,pane,cylinder,light,canopy},door){
     box(u,33.386,v,.832,.149,.346,cream,light);
     box(u,door+.013,v,.669,.015,.215,'#c7b58c','white');
   }
+  // Recessed jambs, dark vertical fins and the top runner frame the
+  // view through the open doors. Leave the central three metres clear.
+  const metal=env.buf('metal',...p[2]);
+  for(const side of [-1,1]){
+    const centre=40.09+side*2.8;
+    box(centre,door,-7.105,.095,3.35,.271,ink);
+    box(centre,door+.031,-7.126,.131,.134,.31,steel);
+    for(let i=0;i<(side<0?3:8);i++){
+      const a=40.09+side*(4.309+.124*i),d=a-.054*side;
+      pane(Math.min(a,d),Math.max(a,d),door,33.73,-6.016,ink);
+      const P=(h,v)=>point(d,h,v);
+      metal.quad(P(door,-6.016),P(door,-6.924),P(33.73,-6.924),P(33.73,-6.016),
+        across.map(k=>-k*side),uv,env.lin('#313637'));
+    }
+  }
+  box(40.09,33.115,-6.985,8.463,.125,.243,steel);
+  box(40.09,door+.014,-7.018,8.46,.024,.265,silver);
   // Polished queue posts, two notice stands and a black belt.
   for(let i=0;i<5;i++){
     const u=37.041+i*1.524;
@@ -398,7 +437,13 @@ function entrance(e){
   label('',30.41,31.65,-6.207,10.552,3.342,{bg:'#605640',glow:.23,day:.025,draw:hoarding});
   for(let i=0;i<29;i++){
     const u=25.22+i*.36;
-    box(u,33.4,-6.2,.087,.962,.182,steel);
+    // The wall and soffit conceal the rear and caps of these fins.
+    pane(u-.043,u+.043,33.4,34.362,-6.109,steel);
+    for(const side of [-1,1]){
+      const P=(h,v)=>e.point(u+side*.043,h,v);
+      ribs.quad(P(33.4,-6.109),P(33.4,-6.291),P(34.362,-6.291),P(34.362,-6.109),
+        e.across.map(k=>k*side),uv,e.env.lin(ink));
+    }
   }
   // Shallow steps at the eastern side meet the raised door track.
   for(let j=0;j<7;j++){
@@ -531,6 +576,7 @@ function bays(e){
 }
 
 export function makeTransportSouth(env,t){
+  if(env.mats)ensureClubGlass(env.mats);
   const e=frontage(env,t);
   curtain(e);
   wings(e);
