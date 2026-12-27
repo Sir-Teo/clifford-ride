@@ -2,6 +2,7 @@
 // The number and shapes of the shallow stepped pools are estimates from
 // street photographs. The long axis falls east, towards the gate drive.
 import * as T from './lib/three.module.min.js';
+import {seventhMaterials,seventhShade,seventhMarker,shellBack} from './shan-seventh.js';
 
 const circle=[-1313,120.7],bridgeX=-1246.764442,courtX=-1330.29125;
 const ivory='#eeeae2',stone='#b4ab9a',iron='#41433f',tau=2*Math.PI;
@@ -28,6 +29,7 @@ export function courtBanks(){
     plants.push({x,z,k:1,s:.86});
     for(const d of [-1,1])plants.push({x:x+d*1.48,z:z+.75,k:2,s:1.18,c:[1.23,1.31,.78]});
   }
+  seventhShade(plants);
   return plants;
 }
 const banks=courtBanks();
@@ -48,7 +50,7 @@ export function shanCourtBlocked({x,z,k,s=1}){
     (z>151-m&&z<161&&x> -1277-m&&x< -1214+m)||
     (Math.abs(z-159.7)<.34+m&&benches.some(a=>Math.abs(x-a)<1.25+m))||
     (z>125-m&&z<140+m&&Math.abs(x-courtX-Math.max(0,138-z)*.97)<2+m))return true;
-  return banks.some(p=>Math.hypot(x-p.x,z-p.z)<m+p.s*(p.k===1?2.2:1));
+  return banks.some(p=>Math.hypot(x-p.x,z-p.z)<m+p.s*(p.k===0?3.8:p.k===1?2.2:1));
 }
 
 function kit(env){
@@ -56,9 +58,10 @@ function kit(env){
   // Reuse the shallow water shader if both neighbourhoods are loaded.
   mats.yueWater??=new T.MeshStandardMaterial({normalMap:waterMat?.normalMap??null,
     normalScale:new T.Vector2(.14,.14),roughness:.11,metalness:.14,vertexColors:true});
+  seventhMaterials(env,bridgeX);
   const at=(x,z,rise=.16)=>[x,ground(x,z)+rise,z];
   function quad(mat,p,c,n=[0,1,0],scale=.42){
-    if(mat==='pave'&&n[1]===1){
+    if((mat==='pave'||mat==='shanWeave')&&n[1]===1){
       const [a,b,,d]=p;
       const normal=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2])
         .cross(new T.Vector3(d[0]-a[0],d[1]-a[1],d[2]-a[2])).normalize();
@@ -86,7 +89,7 @@ function kit(env){
 // Narrow pale edges and transverse bands break up the brown block paving.
 // The second coordinate of each cross-section follows the ground exactly,
 // including on the slope rising to the single apartment above the circle.
-function walk({at,quad},from,to,width,offset=.16){
+function walk({at,quad,mats},from,to,width,offset=.16){
   const [x,z]=from,dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
   const n=Math.max(1,Math.round(len/6)),a=width/2;
   const pt=(t,u)=>at(x+(dx*t-dz*u)/len,z+(dz*t+dx*u)/len,offset);
@@ -96,7 +99,9 @@ function walk({at,quad},from,to,width,offset=.16){
     for(let i=0;i<=steps;i++){
       const l=i?d+.34+(e-d-.34)*(i-1)/steps:d,r=d+.34+(e-d-.34)*i/steps;
       for(const [u,v,border] of [[-a,.39-a,true],[.39-a,a-.39,false],[a-.39,a,true]]){
-        quad('pave',[pt(l,u),pt(l,v),pt(r,v),pt(r,u)],border||!i?'#fff9e9':'#c7b796');
+        const brick=!border&&i>0&&mats.shanWeave;
+        quad(brick?'shanWeave':'pave',[pt(l,u),pt(l,v),pt(r,v),pt(r,u)],
+          border||!i?'#c2cfdf':'#c1bdb9',[0,1,0],brick?.54:.42);
       }
       for(const side of [-1,1]){
         const A=pt(l,a*side),B=pt(r,a*side),foot=([x,y,z])=>[x,y-.35,z];
@@ -185,6 +190,7 @@ export function makeShanCourt(env,sites){
   star(k);
   brook(k);
   crossing(k);
+  seventhMarker(k);
   return courtBanks();
 }
 
@@ -219,23 +225,46 @@ function chain({ground,mesh,quad,walls},left,right){
 
 function brook(k){
   const {ground,quad,bar,box,mesh,walls}=k;
-  const pools=courtPools(),colours=['#8b805e','#7c795e','#868164'];
-  const rock=new T.IcosahedronGeometry(.38,0).scale(1.36,.78,1);
-  const large=new T.DodecahedronGeometry(.48,0).scale(1.42,.73,.91);
+  const pools=courtPools(),colours=['#ded8bd','#cec7a5','#d0d3be'];
+  const rock=new T.IcosahedronGeometry(.38,1).scale(1.36,.78,1);
+  const large=new T.IcosahedronGeometry(.51,1).scale(1.33,.73,.91);
+  for(const form of [rock,large]){
+    const v=form.attributes.position;
+    for(let i=0;i<v.count;i++){
+      const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
+      v.setY(i,y+.036*Math.sin(z*22+x*9)+.027*Math.cos(x*16-y*12));
+    }
+    form.computeVertexNormals();
+  }
   const levels=pools.map(p=>Math.max(...p.map(a=>ground(...a)))+.071);
   for(const [i,p] of pools.entries()){
     const y=levels[i];
     // Water remains horizontal within each walled reach. The shallow
     // pebble-coloured bottom gives way to a darker line at the bank.
-    quad('yueWater',p.map(([x,z])=>[x,y,z]),colours[i%3],[0,1,0],.17);
+    quad(k.mats.shanPebbles?'shanPebbles':'yueWater',p.map(([x,z])=>[x,y,z]),colours[i%3],[0,1,0],.33);
     for(const north of [true,false]){
       const [x,z]=p[north?0:1],[X,Z]=p[north?3:2],d=north?-1:1;
       const A=[x,y+.019,z],B=[X,y+.019,Z];
+      quad('white',[A,B,[X,y+.004,Z-d*.09],[x,y+.004,z-d*.09]],'#574934');
       const C=[x,y+.156,z+d*.34],D=[X,y+.156,Z+d*.34];
       quad('pave',[A,B,D,C],north?'#b29a74':'#a89983',[0,.92,-d*.39]);
       quad('white',[C,D,[X,ground(X,D[2])-.16,D[2]],[x,ground(x,C[2])-.16,C[2]]],
         '#908371',[0,0,d]);
-      bar(C,D,.18,.083,'#afa388');
+      bar(C,D,.18,.083,'#998e7d');
+      if(!north){
+        // Broad coping beneath the granite posts. Meet the promenade at
+        // grade, without running a lip across the footbridge approach.
+        const sections=x<bridgeX&&X>bridgeX?[[x,bridgeX-1.37],[bridgeX+1.37,X]]:[[x,X]];
+        for(const [l,r] of sections){
+          const foot=u=>[u,y+.15,z+.34+(Z-z)*(u-x)/(X-x)];
+          quad('pave',[foot(l),k.at(l,160.5),k.at(r,160.5),foot(r)],'#b7bdc6');
+          const drop=([x,y,z])=>[x,y-.23,z];
+          for(const u of [l,r]){
+            const a=foot(u),b=k.at(u,160.5);
+            quad('white',[a,b,drop(b),drop(a)],'#7e756c',[u===l?-1:1,0,0]);
+          }
+        }
+      }
       // Split the bank collider at the bridge. Its rails guide the
       // rider across the water, rather than blocking the path beneath.
       if(x<bridgeX&&X>bridgeX){
@@ -245,11 +274,14 @@ function brook(k){
           walls.push([sign<0?x:X,sign<0?z:Z,end,line(end)]);
         }
       }else walls.push([x,z,X,Z]);
-      for(let j=0;j<3;j++){
-        const t=.11+j*.19,u=x+(X-x)*t;
-        if(Math.abs(u-bridgeX)<2.3||(!north&&i%3!==1))continue;
-        mesh(j===1?large:rock,u,y+.079+.061*j,z+(Z-z)*t+.12*d,
-          ['#998e79','#857f70','#a9a595'][(j+i)%3]);
+      const count=Math.ceil((X-x)/.84);
+      for(let j=0;j<count;j++){
+        const t=(j+.49)/count,u=x+(X-x)*t;
+        if(Math.abs(u-bridgeX)<2.15||(!north&&i%3!==1))continue;
+        const wave=Math.sin(u*7);
+        const g=(j%3===1?large:rock).clone().rotateY(u).scale(1.12,.92+.37*wave,1.03);
+        mesh(g,u,y+.115+.07*wave,z+(Z-z)*t+d*(north?.06:-.22),
+          ['#827968','#696762','#87847a','#665f54'][(j+i)%4]);
       }
     }
   }
@@ -259,13 +291,22 @@ function brook(k){
     const bottom=Math.min(ground(x,n),ground(x,s))-.25;
     const end=i===0||i===reaches.length-1;
     box('pave',x,bottom,z,.29,top+.048-bottom,s-n+.59,'#847560');
-    box('pave',x,top+.046,z,.36,end?.125:.038,s-n+.72,'#c4ae92');
-    if(end)walls.push([x,n,x,s]);
+    const count=Math.ceil((s-n+.72)/.82),span=(s-n+.72)/count;
+    for(let j=0;j<count;j++)box('pave',x,top+.046,n-.36+span*(j+.5),.36,end?.125:.038,span-.012,
+      ['#a29a8b','#a89f8d','#93897b'][(i+j)%3]);
+    if(end){
+      walls.push([x,n,x,s]);
+      for(let j=0;j<count;j++){
+        const Z=n-.36+span*(j+.5);
+        mesh((j%2?rock:large).clone().rotateY(Z),x+(i?.31:-.31),top+.16+.085*Math.cos(j*4),Z,
+          j%3?'#847d73':'#786d5e');
+      }
+    }
     else{
-      // A thin pale sheet over the downhill lip of the transverse weir.
-      const y=top+.09,Y=levels[i]+.009;
+      // A thin sheet over the downhill lip of the transverse weir.
+      const y=top+.084,Y=levels[i]+.009;
       quad('yueWater',[[x+.18,y,n+.18],[x+.18,y,s-.18],[x+.31,Y,s-.18],[x+.31,Y,n+.18]],
-        '#aaa691',[.68,.733,0],.29);
+        '#565748',[.68,.733,0],.29);
     }
   }
   chain(k,-1275.5,bridgeX-2.05);
@@ -274,5 +315,6 @@ function brook(k){
     const y=ground(x,159.7);
     for(const d of [-1,1])box('plain',x+d*.88,y-.19,159.7,.28,.61,.52,stone);
     box('pave',x,y+.39,159.7,2.39,.16,.62,ivory);
+    shellBack(k,x,y,159.7);
   }
 }
