@@ -6,7 +6,7 @@ import * as T from './lib/three.module.min.js';
 export const gardenDaylight={
   '#no2':{az:109,el:31,sun:'#ffdc87',direct:9.8,ambient:3.12,exposure:1.2,saturation:.79,lift:[.037,.048,.057],haze:.0034},
   '#garden':{az:222,el:17,sun:'#ffc359',direct:9.1,ambient:2.06,exposure:.963,saturation:.87,lift:[.008,.008,.009]},
-  '#pan18':{az:140.5,el:30.8,sun:'#ffce74',direct:10.8,ambient:2.33,exposure:1.02,saturation:.87,lift:[.016,.014,.013]},
+  '#pan18':{az:140.5,el:30.8,sun:'#ffce74',direct:10.8,ambient:2.71,exposure:1.02,saturation:.87,lift:[.021,.023,.032]},
   '#portico':{az:104,el:23,sun:'#ffd481',direct:11,ambient:1.71,exposure:1.09,saturation:.88,lift:[.023,.022,.031],haze:.0055},
   '#terrace':{az:159,el:28,sun:'#ffda8a',direct:16.5,ambient:3.15,exposure:1.34,saturation:.81,lift:[.03,.046,.048],haze:.0046}
 };

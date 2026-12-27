@@ -244,15 +244,21 @@ export function gardenCanopy(items){
   }
 }
 // Tree belts break at the junction and at the two different garage openings.
-// The projecting crown immediately north of the opening rises
-// above the garage fascia in the portrait view from No. 2. Opposite
-// the junction, a lower crown lets sunlight through to the parking bay.
-// The five trees beyond the parked cars overlap at balcony height,
-// hiding most of the tower bases from behind the landing rail.
-for(const z of [-576,-569,-561,-552,-543,-530.8,-510,-502,-494,-485,-476,-467,-459])
-  gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,
-    s:z<=-543?1.96+.11*Math.sin(z):z===-530.8?1.19:z===-510?.73:z===-502?1.02:1.27,
-    growth:z<=-543?.87:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
+// The projecting crown immediately north of the opening rises above
+// the garage fascia. The five trees beyond the parked cars overlap
+// at balcony height, hiding the tower bases behind the landing rail.
+for(const z of [-576,-569,-561,-552,-543,-530.8])
+  gardenTrees.push({x:z===-543?227.05:226.34,z,k:0,
+    s:z===-530.8?1.19:1.96+.11*Math.sin(z),growth:z===-530.8?1.33:.87,
+    crown:z===-530.8?1:z>=-561?0:undefined});
+// The afternoon shadow reaches both inspection covers, leaving a
+// strip of sun under the spare tyre. A lower tree fills the gap by
+// the saloon. Both trunks stand between the service lane and fence.
+gardenTrees.push({x:225.35,z:-502.25,k:0,s:1.12,crown:0,
+  crownPose:{azimuth:.022675,stretch:1.49443}},
+  {x:226.34,z:-511.45,k:0,s:.69});
+for(const z of [-494,-485,-476,-467,-459])
+  gardenTrees.push({x:z===-459?226.34:226.95,z,k:0,s:1.27});
 // Glimpses of foliage through the fence above the north parking strip.
 // Tuck the low hedge behind the bars, stopping short of the gatehouse.
 for(let j=0;j<43;j++){

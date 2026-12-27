@@ -4,6 +4,37 @@ const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 
+// Check the actual daylight render independently of the encoded comparison.
+// Use fractions of the phone frame so the test also works at compact resolution.
+async function checkPanLight(page){
+  await page.setViewportSize({width:720,height:1280});
+  await page.waitForFunction(()=>ride.cam.aspect===innerWidth/innerHeight);
+  const levels=await page.evaluate(()=>{
+    const slider=document.querySelector('#panTime'),gl=ride.R.getContext();
+    const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+    const patch=(x,y)=>{
+      const a=Math.round(50*w/720),b=Math.round(50*h/1280);
+      const pixels=new Uint8Array(a*b*4);
+      gl.readPixels(Math.round(x*w/720),h-Math.round(y*h/1280)-b,a,b,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+      let sum=0;
+      for(let i=0;i<pixels.length;i+=4)sum+=pixels[i]+2*pixels[i+1]+pixels[i+2];
+      return sum/pixels.length;
+    };
+    const seek=frame=>{
+      slider.valueAsNumber=frame/29;
+      slider.dispatchEvent(new Event('input'));
+      for(let i=0;i<4;i++)ride.tick(.05);
+      ride.render();
+    };
+    seek(109);
+    const road=patch(525,1054);
+    seek(217);
+    return {road,lit:patch(526,1115),shadow:patch(215,1195)};
+  });
+  assert.ok(levels.lit>levels.road+26,'shade beside the two covers '+JSON.stringify(levels));
+  assert.ok(levels.lit>levels.shadow+26,'photographer on the sunlit strip '+JSON.stringify(levels));
+}
+
 async function review(browser,width,height){
   const touch=width<900;
   const page=await browser.newPage({offline:true,viewport:{width,height},hasTouch:touch});
@@ -88,6 +119,8 @@ async function review(browser,width,height){
     assert.equal(await page.inputValue('#gardenFacing'),'#terrace');
     await page.selectOption('#gardenFacing','#pan18');
     assert.equal(new URL(page.url()).hash,'#pan18');
+    await checkPanLight(page);
+    await page.setViewportSize({width,height});
     await page.click('#gardenRide');
     assert.equal(new URL(page.url()).hash,'#ride18');
     assert.equal(await page.evaluate(()=>{

@@ -752,7 +752,16 @@ const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d6
 const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights);
 const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
-performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,s*(t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1)),s)).toArray(o.m,i*16);
+performance.mark('I-by');
+by.forEach((o,k)=>o.a.forEach((t,i)=>{
+  const s=k===2?t.s*.85:k<3?t.s:1;
+  const y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
+  // Fit surveyed silhouettes after drawing the usual variation, keeping
+  // the seeded placements on the rest of the map unchanged.
+  const ang=k<3?(t.azimuth??rv()*6.28):t.s;
+  const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
+  mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
+    v1.set(s,s*(t.crownPose?.stretch??stretch),s)).toArray(o.m,i*16);
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)

@@ -14,7 +14,7 @@ The camera follows the motion of 253 frames at 29 fps. Tracking corners from one
 
 For 53 visible centres of signs, lamps and inspection covers, the mean screen distance between the model and the hand-marked positions fell from 35.6 pixels in `cf6142f` to 20.7 pixels and then 20.2 pixels in `55e1aa5` after refitting the second pole. These marks helped fit the camera. They measure the fit of these particular landmarks and cannot establish the accuracy of the entire street. The largest remaining discrepancy is about 78 pixels on the nearer gate lamp 25 frames into the recording. The gate uses the same width, posts and lighting fixtures from the street and both landings.
 
-The [sun angle](../garden-daylight.js) places the opening saloon in shade and a strip of light behind the spare tyre. The photographer casts a shadow near the last footfall in the daylight panorama. The [road and vehicle notes](garden-traffic.md) describe the fictional registrations and the details obscured by the SUV. The recording, audio and original photographs stay outside the game.
+The [sun angle](../garden-daylight.js) places the opening saloon in shade and a strip of light behind the spare tyre. At 3.76 s both round covers lie in cool shade. By 6.38 s sunlight reaches the concrete behind the green SUV. The size and position of the taller tree on the school side are inferred from these two patches of light. The same crown casts a moving shadow in other lighting conditions. The photographer casts a shadow near the last footfall in the daylight panorama. The [road and vehicle notes](garden-traffic.md) describe the fictional registrations and the details obscured by the SUV. The recording, audio and original photographs stay outside the game.
 
 ## Six fixed views of No. 2
 
