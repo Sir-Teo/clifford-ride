@@ -1644,6 +1644,10 @@ function hud(){
     const reverse=Math.cos(bike.h-bike.tunnel.h)<0;
     const metres=Math.round(reverse?bike.tunnel.s:W.tunnel.length-bike.tunnel.s);
     t=(lang==='zh'?(reverse?'鸿福路':'金山大道方向'):(reverse?'Hongfu Rd':'Towards Jinshan Ave'))+' · '+metres+(lang==='zh'?' 米':' m');
+  }else if(D.shore&&x>1296&&x<1319&&z>181&&z<213.6){
+    // The glass atrium sits outside the tower polygon and closer
+    // to the Elite Kindergarten pin than to the centre of Tianhu.
+    [nm,t]=lang==='zh'?['天湖居','北入口']:['Tianhu','North entrance'];
   }else if(D.fireStation&&(streetEdgeLift(x,z)>0||fireStationLift(x,z,ground)>0)){
     [nm,t]=lang==='zh'?['祈福消防救援站','湖景一街']:['Fire station','Lake View · 1st St'];
   }else if(D.lakeStreet&&lakeStreetLift(x,z,ground)>0){
