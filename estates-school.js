@@ -1,5 +1,7 @@
 // 晋福路35号. Keep these hand-traced roofs outside of the pinned export.
 // See docs/estates-school.md for the evidence for the entrance axis.
+import {porchLights,estatesPorches,blueAwnings,porchSpill} from './estates-porches.js';
+import {estatesGarden,gardenTrees} from './estates-garden.js';
 import {estatesWingPlan,makeEstatesWings,wingLift,wingMap} from './estates-wings.js';
 import {estatesCourtPlan,makeEstatesCourts,courtLift,courtMap} from './estates-courts.js';
 import {generalBuilding,makeGeneralBuilding,mainFeatures} from './estates-main.js';
@@ -29,7 +31,7 @@ const circle=(r,n=56)=>Array.from({length:n},(_,i)=>polar(r,i*Math.PI*2/n));
 const lanes=[
   [-693,-123.4,-683,-57.4],[-709,-72,-667,-58],[-705.9,-58,-670.1,-48.2],[-763,-69.2,-599,-64.8],
   [-754,-75,-749,-68],[-610,-74,-606,-66],[-665,-97.5,-660,-67],
-  [-685,-97.5,-660,-91.5],[-712,-43.3,-704,-38],[-673,-44.6,-667,-39.4],
+  [-685,-97.5,-660,-91.5],[-712,-46.4,-704,-34.6],[-673,-48,-667,-36],
   [-710,-23,-666,-13.5],[-706,-31.8,-670,-23],[-700,-21,-676,-13.5],[-763,-15.5,-707,-10],
   [-669,-15.5,-607,-10],[-762,-11,-758,62],[-763,29.8,-728,34.2],
   [-732,-11,-728,62],[-732,18,-649,23],[-691.2,13.9,-685.8,27],
@@ -48,7 +50,7 @@ const strip=(a,b,c,d)=>rect(a,b,c,d);
 const hoops=[strip(-645.75,40.7,-633.55,66.5),strip(-632.9,40.7,-620.7,66.5),
   strip(-617,33.4,-602,61.5),strip(-617.8,3.45,-602.9,31.5)];
 const tennis=[strip(-644,20.7,-633.8,39.45),strip(-632.2,20.5,-622.1,39.27)];
-const canopy=[];
+const canopy=[...gardenTrees];
 function line(x,z,X,Z,n,s){
   for(let i=0;i<n;i++)canopy.push({x:x+(X-x)*i/(n-1),z:z+(Z-z)*i/(n-1),k:0,s:s+.058*Math.sin(i*4.5)});
 }
@@ -59,7 +61,7 @@ line(-759,-56,-759,-23,5,.79);line(-707.6,-57,-707.6,-48,2,.62);
 line(-670.5,-57,-670.5,-50,2,.55);
 line(-752.6,-4,-752.6,22,4,.96);line(-740,-5,-740,22,4,.99);
 line(-749,39,-749,56,3,.87);
-line(-715,-18,-701,-18,3,.71);line(-675,-18,-660,-18,3,.72);
+line(-715,-18,-701,-18,3,.85);line(-675,-18,-660,-18,3,.72);
 line(-620,-58,-620,-23,5,.69);line(-613,-55,-613,-23,5,.7);
 line(-590,-118,-522,-118,9,.74);line(-503.3,-98,-503.3,53,19,.73);
 line(-778,65,-738,65,6,.75);line(-593,64,-517,64,10,.71);
@@ -179,8 +181,8 @@ function sports({ground,patch,speck,schoolGoal,hoop,box,cyl,solid}){
 }
 
 function paths(e){
-  const {patch,speck,ground,box,cyl,solid,ball}=e;
-  patch(-763,-123.4,-599,67,8,(g,w,d)=>{
+  const {patch,speck,ground,box,solid}=e;
+  const drive=patch(-763,-123.4,-599,67,8,(g,w,d)=>{
     g.translate(763,123.4);
     g.fillStyle='#cbbfae';
     for(const [x,z,X,Z]of lanes)g.fillRect(x,z,X-x,Z-z);
@@ -195,17 +197,28 @@ function paths(e){
     for(let x=-691;x<-684;x+=2){
       g.fillStyle='#e9ddbb';g.fillRect(x,-119.15,.85,1.53);
     }
-    g.translate(-688,-40);
-    for(const [r,c]of [[18.65,'#a58267'],[17.9,'#e0c9a3'],[15.1,'#9a775f'],[14.7,'#d6b99d'],
-      [6.2,'#85634c'],[5.66,'#c9916b'],[3.42,'#b77b5f']]){
-      g.beginPath();g.arc(0,0,r,0,2*Math.PI);g.fillStyle=c;g.fill();
+    // The loop is asphalt right up to the pale edging. The entrance drive stays tiled.
+    g.fillStyle='#63636a';
+    g.fillRect(-712,-63,47,49);
+    for(const [x,z,r] of [[-688,-40,13.42],[-688,-40,6.66],[-688,-40,3.15]]){
+      for(let k=6;k>=1;k--){
+        g.strokeStyle='rgba(33,29,23,.09)';g.lineWidth=k*.28;
+        g.beginPath();g.arc(x,z,r,0,Math.PI*2);g.stroke();
+      }
     }
-    g.strokeStyle='#f4e3c5';g.lineWidth=.15;
-    for(let k=0;k<32;k++){
-      g.rotate(Math.PI/16);g.beginPath();g.moveTo(0,15.12);g.lineTo(0,18.65);g.stroke();
+    for(let k=0;k<9;k++){
+      g.fillStyle='#221e2212';g.fillRect(-697,-18.04+.47*k,18,4.6);
     }
-    g.translate(688,-83.4);speck(g,w,d,40500,.048);g.restore();
+    // Soft contact under both flights, the tent valances and porch returns.
+    for(let k=0;k<7;k++){
+      g.fillStyle='#1e1e2211';
+      g.fillRect(-711.9,-45.25+.2*k,5.74-.18*k,9.41-.38*k);
+      g.fillRect(-673+.18*k,-46.75+.2*k,6.28,9.41-.38*k);
+      g.fillRect(-681.77+.09*k,-17.38+.25*k,15.39-.18*k,5.37);
+    }
+    g.translate(-763,123.4);speck(g,w,d,40500,.048);g.restore();
   },.099,.9,false);
+  porchSpill(drive,e.night);
   const plants=[...canopy];
   for(const [a,b,c,d]of gardens){
     const x=(a+c)/2,z=(b+d)/2,y=ground(x,z);
@@ -213,39 +226,7 @@ function paths(e){
     box('hedge',x,y+.33,z,c-a-.29,.35,d-b-.31,'#6b813d');
     solid(x,z,c-a,d-b);
   }
-  // Quarter beds leave four diagonal walks to the centre of the garden.
-  for(let i=0;i<4;i++){
-    const angle=i*Math.PI/2;
-    const ring=quadrants[i];
-    for(let j=0;j<ring.length;j++){
-      const [x,z]=ring[j],[X,Z]=ring[(j+1)%ring.length],yaw=Math.atan2(z-Z,X-x);
-      const u=(x+X)/2,v=(z+Z)/2;
-      const w=Math.hypot(x-X,z-Z);
-      box('plain',u,ground(u,v)+.04,v,w+.064,.29,.22,'#e5cfb0',yaw);
-      e.walls.push([x,z,X,Z]);
-    }
-    for(let j=0;j<=12;j++){
-      const a=angle+(j/12-.5)*1.29,[x,z]=polar(12.65,a);
-      plants.push({x,z,k:2,s:1.08});
-    }
-    for(let j=0;j<7;j++){
-      const [x,z]=polar(7.35,angle+(j/6-.5)*1.14);
-      plants.push({x,z,k:2,s:.79});
-    }
-    for(let j=0;j<10;j++){
-      const a=angle+(j/9-.5)*1.1,[x,z]=polar(9.99,a);
-      box('hedge',x,ground(x,z)+.09,z,4.96,.47,1.32,j%3?'#537439':'#648340',-a);
-    }
-  }
-  const y=ground(-688,-40);
-  for(const [r,h,dy,c] of [[3.07,.26,0,stone],[2.76,.18,.26,white],[1.98,.41,.44,'#965c3d']])
-    cyl('plain',-688,y+dy,-40,r,h,c,28);
-  for(let i=0;i<16;i++){
-    const [x,z]=polar(1.42,i*Math.PI/8);
-    ball('hedge',x,y+.84,z,.47,i%3?'#68963a':'#b23f43',.8);
-  }
-  cyl('hedge',-688,y+.85,-40,.98,.52,'#60832e',16);
-  solid(-688,-40,4.88,4.88);
+  estatesGarden(e,quadrants);
   return plants;
 }
 
@@ -296,8 +277,10 @@ function entrance(e){
 }
 
 export function makeEstatesSchool(e,model){
+  porchLights(e);
   makeGeneralBuilding(e);
   const plants=paths(e);
+  estatesPorches(e,plants);blueAwnings(e);
   links(e);sports(e);entrance(e);
   return [...plants,...makeEstatesWings(e,model.wing),...makeEstatesCourts(e,model.courts)];
 }

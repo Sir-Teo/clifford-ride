@@ -64,7 +64,9 @@ for(const s of places){
 }
 export const courtMap={decks,beds,courts,trees};
 export function courtBlocked({x,z}){
-  return (z>=-65&&z<=-15.5&&((x>=-758&&x<=-711)||(x>=-669.5&&x<=-622)))||
+  // The two raised school entrances project into the garden drive.
+  return (z>=-46.8&&z<=-34.5&&((x>=-712&&x<=-707.27)||(x>=-671.74&&x<=-667)))||
+    (z>=-65&&z<=-15.5&&((x>=-758&&x<=-711)||(x>=-669.5&&x<=-622)))||
     (x>=-730&&x<=-642&&z>=27&&z<=62);
 }
 function height(s,x,z,ground){
@@ -157,7 +159,39 @@ function facade(e,s,a,b,roof,edge,index,bridge=false){
   slab(c,roof+.77,-.11,w+.061,.107,.33,white);
   slab(c,roof-.14,.048,w+.062,.138,.204,trim);
   const stair=s.side&&Math.abs(dx-6.3)<.01&&Math.abs(dz)<.01;
-  const portal=s.side?dx===21&&dz===0:z===28.5;
+  const portal=s.side?Math.abs(dx-21)<.001&&Math.abs(dz)<.001:z===28.5;
+  // The round ends facing the garden have a raised entrance, stacked
+  // shaded galleries and adjoining banks of green classroom casements.
+  const onBow=s.side&&dx>18.6&&Math.abs(dz)<10;
+  if(onBow){
+    const glass=portal?shadow:'#78a099';
+    for(let j=0;j<4;j++){
+      const y=s.base+(j===0?1.33:4.67+(j-1)*3.34),h=j===0?2.58:2.11;
+      const tint=portal&&j===0?'estatesEntry':'dquPane';
+      panel(c,y,.025,w-.18,h+.13,glass);
+      panel(c,y+.093,.036,w-.32,h-.055,portal?'#45625f':'#75aca0',tint,
+        wallSeed(5782,edge,j));
+      for(let i=0;i<=5;i++)panel(.141+(w-.282)*i/5,y+.05,.057,.057,h+.043,trim);
+      for(const a of [.25,.73])panel(c,y+h*a,.058,w-.18,.046,trim);
+      if(!j)continue;
+      if(portal){
+        slab(c,y-.36,.435,w+.03,.245,.93,white);
+        slab(c,y-.133,.854,w,.343,.11,white);
+        for(const f of [.22,.39])panel(c,y+f,.91,w,.035,'#546755');
+        for(const u of [.51,c,w-.51])panel(u,y+.055,.912,.027,.351,iron);
+        slab(c,y+h+.107,.392,w,.11,.81,shadow);
+        for(const u of [.12,w-.12])slab(u,y-.24,.41,.22,h+.55,.909,white);
+      }else if(j===2){
+        for(let k=1;k<=3;k++){
+          const u=.14+(w-.28)*(k+.5)/5;
+          slab(u,y+.411,.19,(w-.31)/5,.031,.26,trim,'metal');
+          panel(u,y+.098,.201,(w-.45)/5,.32,'#669d94','foyer');
+        }
+      }
+      for(const a of [-.455,-.277])panel(c,y+a,.031,w,.096,'#cbbdb1');
+    }
+    return;
+  }
   const count=w<3.25?0:Math.max(1,Math.floor(w/4.18));
   const step=w/(count||1),glazing=Math.min(4.35,step-.96);
   for(let i=bridge?1:0;s.base+i*pitch<roof-.05;i++){
