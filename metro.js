@@ -3,10 +3,11 @@
 const station = {
   index:6, way:832854204, ring:[9962,-9561,8210,-10309,8084,-10018,9837,-9270]
 };
+// side places the street marker when facing the stairs (-1 left, +1 right).
 const portals = [
   {index:34,way:989257486,ref:'A',node:9143482243,front:[998.79,-981.25],side:-1,
    ring:[9852,-9926,9812,-9831,9969,-9766,10008,-9861]},
-  {index:35,way:989257487,ref:'B',node:9143482244,front:[796.79,-973.01],side:1,
+  {index:35,way:989257487,ref:'B',node:9143482244,front:[796.79,-973.01],side:-1,
    ring:[8129,-9629,8158,-9705,7983,-9771,7955,-9695]},
   {index:37,way:1052362731,ref:'C',node:9671332205,front:[970.89,-899.26],side:1,
    ring:[9545,-9101,9513,-9024,9691,-8950,9723,-9027]}

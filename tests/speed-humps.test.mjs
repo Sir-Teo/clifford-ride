@@ -16,16 +16,16 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 44 rubber strips and the 绿怡南路 table clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,45);
-  assert.equal(strips.filter(s=>s.table).length,1);
-  const table=strips.find(s=>s.table);
+test('all 44 rubber strips and both painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,46);
+  assert.equal(strips.filter(s=>s.table).length,2);
+  const table=strips.find(s=>s.table&&s.r===W.roads[4]);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
   close(table.z,89.2,.02);
   assert.equal(table.count,14);
   assert.ok(W.D.items.every(([x,z,k])=>k!==4||Math.abs(x/10-table.x)>3.9||Math.abs(z/10-table.z)>7.4));
-  assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table));
+  assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table&&s.r===W.roads[4]));
   const eighteen=strips.find(s=>s.r.n==='绿怡花园十八街');
   assert.equal(eighteen.count,8);
   assert.ok(eighteen.x>207&&eighteen.x<209);
@@ -35,9 +35,13 @@ test('all 44 rubber strips and the 绿怡南路 table clear side streets, gutter
   const corner=strips.find(s=>s.r===W.roads[261]);
   assert.equal(corner.count,8);
   assert.ok(Math.abs(corner.x-619)<2);
-  for(const {x,z,r,point,half,table} of strips){
-    assert.ok(crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>half+R+2));
-    close(nearRoad(x,z).d,0);
+  for(const {x,z,r,point,half,table,offset,tx,tz} of strips){
+    if(offset){
+      // Compare the single approach lane with the crossing rectangle.
+      assert.ok(crossings.every(([X,Z,R])=>Math.abs((X-x)*tx+(Z-z)*tz)>3||
+        Math.abs((Z-z)*tx-(X-x)*tz)>R+half+2));
+    }else assert.ok(crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>half+R+2));
+    close(nearRoad(x,z).d,Math.abs(offset||0));
     const run=table?.94:.175;
     for(const u of [-run,run])for(let v=-half;v<=half;v+=.125){
       const p=point(u,v);
@@ -50,6 +54,17 @@ test('all 44 rubber strips and the 绿怡南路 table clear side streets, gutter
     close(lift(...point(0,half+.02)),0);
     close(lift(...point(-run-.095,0)),0);
   }
+});
+
+test('the approach table lifts northbound traffic only and stops short of the divider',()=>{
+  const r=W.roads[192],s=strips.find(t=>t.r===r&&t.table);
+  assert.equal(s.count,7);
+  const [x,z,tx,tz]=W.at(r,s.d);
+  for(let d=-.95;d<1;d+=.1){
+    for(const v of [-2.53,-2.2,0])close(lift(x+tx*d+tz*v,z+tz*d-tx*v),0);
+  }
+  for(const v of [2.53,2.2])close(lift(x+tz*v,z-tx*v),.05);
+  assert.ok(!speedHumps(W.roads,roadH,[[x,z,5.5]]).some(t=>t.r===r&&t.table));
 });
 
 test('rubber crowns and both painted slopes follow the road ribbon triangles',()=>{
@@ -97,7 +112,7 @@ test('rubber crowns and both painted slopes follow the road ribbon triangles',()
 });
 
 test('two rows of broad painted teeth span the table without holes or overlaid faces',()=>{
-  const table=strips.find(s=>s.table),batch=new W.Buf();
+  const table=strips.find(s=>s.table&&s.r===W.roads[4]),batch=new W.Buf();
   drawHump(table,batch);
   let gold=0,grey=0;
   for(let i=0;i<batch.ni;i+=3){
@@ -124,7 +139,7 @@ test('two rows of broad painted teeth span the table without holes or overlaid f
 });
 
 test('two impacts even at sprint speed, oblique angles, in reverse and at 20 Hz',()=>{
-  for(const s of [strips[8],strips.find(s=>s.table)])
+  for(const s of [strips[8],...strips.filter(s=>s.table)])
   for(const dt of [.05,.016])for(const speed of [1.2,5.6,11.5,-1.2])for(const angle of [0,.41]){
     const h=Math.atan2(s.tx,-s.tz)+angle;
     const hits=[],response=wheelResponse(lift,()=>hits.push(distance));

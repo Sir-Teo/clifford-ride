@@ -1,4 +1,4 @@
-# Riding over the rubber strips and the painted table
+# Riding over the rubber strips and painted tables
 
 On 祈福大道, 学院路 and 福怡路, look for alternating black and yellow modules across the street. At 18 km/h the front and rear tyre sounds should be about 0.3 seconds apart when riding straight across. Sound follows the game's mute control. The browser's reduced motion preference disables the added camera lift and pitch. The bike itself still moves.
 
@@ -18,6 +18,10 @@ The game retains the locations as artistic estimates. A [street photograph](bqu-
 [Look west from the junction](https://teozeng.dev/clifford-ride/#hujing26). The [street photograph](https://image1.ljcdn.com/hdic-resblock/d317c1cc-6261-4b25-8dac-daf510f3685b.JPG) shows two rows of yellow and charcoal triangles across the road near the corner house. A pale band in the [overhead imagery](hujing-evidence.md) helps place the ridge just west of its front door. The road rises gently here in the model. The photo alone cannot establish the height.
 
 The reconstructed table spans 8.75 m, with 14 painted triangles on each slope. The two colours meet along shared edges so they stay visible at grazing angles. Both wheels follow a smooth 1.88 m profile with a 5 cm crest. These dimensions and the degree of paint wear are estimates.
+
+## Northbound on 学院路
+
+[The second table](school-garage.md#the-crossing-at-鸿福路) has seven teeth on each slope. Its centre lies 2.75 m east of the road axis. Both the mesh and the wheel response follow this offset, leaving southbound traffic on the flat. The two levels of detail calculate the height under the paint from their own road triangles.
 
 ## Contact and motion
 

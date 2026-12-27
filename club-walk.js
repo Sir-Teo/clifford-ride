@@ -212,11 +212,17 @@ function parasol({buf,lin,box,cyl},x,z,yaw){
 export const walkBeds=[[771.2,-831.58,4.45,8.4,.54,-2.17,.52],[749.46,-837.29,9.8,5.87],
     [735.56,-846.26,5.48,6.3],[729.73,-776.25,10,2.3]];
 
+// The station portals also need clear glazing when the compact renderer
+// omits the promenades and pool.
+export function ensureClubGlass(mats){
+  mats.clubGlass??=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
+    roughness:.15,metalness:.12,transparent:true,opacity:.237,depthWrite:false});
+}
+
 export function clubWalk(env){
   const {mats,box,cyl}=env;
   mats.clubPavers??=pavement();
-  mats.clubGlass??=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
-    roughness:.15,metalness:.12,transparent:true,opacity:.237,depthWrite:false});
+  ensureClubGlass(mats);
   promenade(env,upperWalk);promenade(env,lowerWalk);
   entrance(env);
   for(const [x,z,yaw] of [[760,-845.26,.42],[765.74,-842.93,.21],[759.72,-839.65,.67],

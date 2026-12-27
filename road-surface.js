@@ -21,3 +21,16 @@ export function grid(x,z){
 }
 export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
 export function at(r,d){d=clamp(d,0,r.len);let k=1;while(k<r.L.length-1&&r.L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=r.L[k]-r.L[k-1]||1,t=(d-r.L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}
+
+// Interpolate a three-metre cell of the road ribbon, including its diagonal.
+// A single broad strip replaces the usual narrower columns in compact mode.
+export function roadCell(point,width,surface,compact){
+  const n=compact?1:Math.ceil(width/2.6),span=width/n;
+  const row=u=>Array.from({length:n+1},(_,i)=>surface(...point(u,i*span-width/2)));
+  const a=row(-1.5),b=row(1.5);
+  return (u,v,h)=>{
+    const [x,z]=point(u,v),t=u/3+.5,p=(v+width/2)/span,i=Math.min(n-1,Math.floor(p)),s=p-i;
+    const y=a[i]*(1-Math.max(t,s))+b[i+1]*Math.min(t,s)+(s<t?b[i]*(t-s):a[i+1]*(s-t));
+    return [x,y+h,z];
+  };
+}

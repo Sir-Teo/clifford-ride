@@ -1,13 +1,11 @@
 // Looking south from the booth on 学院路. The parked rows are on the
 // public carriageway beyond the canopy, east of the villa fence.
 import {bendTrip} from './lakeside-ride.js';
+import {xueyuanSite} from './school-approach.js';
+export {xueyuanSite};
 const smooth=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
 const centre=z=>240.4-.4*(z+590.3)/194.5;
 const heading=Math.atan2(-.4,194.5);
-export function xueyuanSite(r){
-  return r?.n==='学院路'&&r.w===11&&!r.one&&r.p[0][0]===240.4&&
-    r.p[0][1]===-590.3&&r.p[1]?.[0]===240&&r.p[1][1]===-395.8;
-}
 export const xueyuanSpeed=2.03;
 export function xueyuanTrip(roads){
   const r=roads[192];

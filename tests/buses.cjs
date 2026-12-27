@@ -13,7 +13,7 @@ async function run(){
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
     await page.route('**/buses.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
     await page.goto(new URL('buses.html',process.env.RIDE_URL||'http://127.0.0.1:8791/').href);
-    const {sheet,checks}=await page.evaluate(async()=>{
+    const {sheet,checks}=await page.evaluate(async compact=>{
       const T=await import('./lib/three.module.min.js');
       const {prepareRollingWheels}=await import('./wheels.js');
       const {busModel,carLight}=await import('./models.js');
@@ -28,7 +28,7 @@ async function run(){
       const ctx=c.getContext('2d'),checks=[];
       for(const [row,city] of [true,false,false].entries()){
         const shuttle=row===2;
-        const {g,m,w}=busModel(city);
+        const {g,m,w}=busModel(city,compact);
         g.setAttribute('shuttle',new T.InstancedBufferAttribute(Float32Array.of(+shuttle),1));
         g.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(1),1));
         const body=new T.InstancedMesh(g,m,1),trim=new T.InstancedMesh(w,
@@ -50,7 +50,9 @@ async function run(){
           const sample=(z,h)=>rgb(Math.round(448+(night?-80:80)*z),Math.round((3.45-h)*80));
           checks.push({city,night,shuttle,body:sample(-2.45,1.08),triangles:(g.attributes.position.count+w.attributes.position.count)/3,
             hubs:[sample(-3.1,.49),sample(3,.49)],tyres:[sample(-3.1,.88),sample(3,.88)],
-            glass:sample(.42,1.99),doors:[sample(-.70,.75),sample(4.45,.75)],head:rgb(1126,188),tail:rgb(1306,191)});
+            glass:sample(.42,1.99),doors:[sample(-.70,.75),sample(4.45,.75)],head:rgb(1126,188),tail:rgb(1306,191),
+            panels:city?[sample(-1.78,1.24),sample(-.19,.87),sample(.83,1.14),sample(2.01,1.00),
+              sample(1.75,.63),sample(-.70,.63)]:[]});
         }
         // Compare the side of the actual rolling trim at two angles. The
         // eight-bolt pattern repeats every 45 degrees, so advance by 22.5.
@@ -76,11 +78,11 @@ async function run(){
         scene.remove(body,trim);
       }
       return {sheet:c.toDataURL(),checks};
-    });
+    },process.env.BUS_COMPACT==='1');
     if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(sheet.split(',')[1],'base64'));
     console.log(JSON.stringify(checks));
     assert.deepEqual(errors,[]);
-    for(const {city,night,shuttle,body,hubs,tyres,doors,head,tail,glass,triangles,changed,axles,calls} of checks){
+    for(const {city,night,shuttle,body,hubs,tyres,doors,head,tail,glass,panels,triangles,changed,axles,calls} of checks){
       if(shuttle&&!night)assert(body[2]>body[1]+28&&body[1]>body[0]+16,'cobalt boarding shuttle');
       assert(triangles<2500,'bus geometry budget');
       for(let axle=0;axle<2;axle++){
@@ -88,9 +90,18 @@ async function run(){
         assert(Math.max(...tyres[axle])<(night?10:40),'visible black tyre');
       }
       // Day views face the boarding side, night views the opposite flank.
-      for(const [r,g,b] of doors){
-        if(night)assert(city?r>g+12:shuttle?b>g+12:g>r+12,'uninterrupted offside livery');
+      for(const [i,[r,g,b]] of doors.entries()){
+        if(night&&city&&i===0)assert(r>g&&g>b+8,'gold coach luggage panel opposite exit');
+        else if(night)assert(city?r>g+12:shuttle?b>g+12:g>r+12,'uninterrupted offside livery');
         else assert(Math.max(r,g,b)<42,'dark kerbside door glass');
+      }
+      if(city){
+        const [blue,gold,white,red,marker,paint]=panels;
+        assert(blue[2]>blue[1]+7&&blue[1]>blue[0],'blue above the diagonal');
+        assert(gold[0]>gold[1]&&gold[1]>gold[2]+8,'gold below the diagonal');
+        assert(Math.min(...white)>(night?30:160),'white luggage bay');
+        assert(red[0]>red[2]+12,'red front quarter');
+        if(night)assert(marker[0]>paint[0]+65,'amber side marker brighter than adjacent gold paint');
       }
       if(night){
         assert.equal(calls,2);

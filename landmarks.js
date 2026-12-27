@@ -57,6 +57,8 @@ import {makeLakeside} from './lakeside-school.js';
 import {makeEastCourt} from './east-court.js';
 import {makeCrescent} from './crescent-club.js';
 import {terminalForecourt} from './transport-site.js';
+import {ensureClubGlass} from './club-walk.js';
+import {metroEntrance} from './metro-entrance.js';
 import {makeTransportNorth,stationGlass} from './transport-north.js';
 import {makeTransportSides,transportMedian,boardingPaint,metroBeds,terminalApproach} from './transport-sides.js';
 import {makeTransportSouth} from './transport-south.js';
@@ -110,6 +112,7 @@ import {lakeCanopy} from './lake-towers.js';
 import {isCliffordHotel,hotelFront} from './hotel.js';
 import {wallSeed} from './architecture.js';
 import {terraceGateX} from './terrace-doors.js';
+import {gateTower,gatePier} from './gate-tower.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
@@ -160,7 +163,7 @@ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 // words on a wall. o: fg, bg (none = letters only), glow at night, serif, draw
-function sign(text,x,y,z,ry,w,h,o={}){const k=Math.min(110,2000/w),[c,g]=cv(Math.round(w*k),Math.round(h*k));if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height)}g.textAlign='center';g.textBaseline='middle';const L=[].concat(text),n=L.length;L.forEach((t,i)=>{let s=c.height/n*(o.fill||.74);const f=()=>g.font=`${o.weight||700} ${s}px ${o.serif?'Georgia,"Songti SC",serif':FONT}`;f();const m=g.measureText(t).width;if(m>c.width*.95){s*=c.width*.95/m;f()}
+function sign(text,x,y,z,ry,w,h,o={}){const k=Math.min(o.pixelsPerMetre??110,2000/w),[c,g]=cv(Math.round(w*k),Math.round(h*k));if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height)}g.textAlign='center';g.textBaseline='middle';const L=[].concat(text),n=L.length;L.forEach((t,i)=>{let s=c.height/n*(o.fill||.74);const f=()=>g.font=`${o.weight||700} ${s}px ${o.serif?'Georgia,"Songti SC",serif':FONT}`;f();const m=g.measureText(t).width;if(m>c.width*.95){s*=c.width*.95/m;f()}
     if(Array.isArray(o.fg)){let X=c.width/2-g.measureText(t).width/2;g.textAlign='left';[...t].forEach((ch,j)=>{g.fillStyle=o.fg[j%o.fg.length];g.fillText(ch,X,c.height*(i+.53)/n);X+=g.measureText(ch).width});g.textAlign='center'}else{if(!o.bg){g.fillStyle='rgba(0,0,0,.35)';g.fillText(t,c.width/2+k*.03,c.height*(i+.53)/n+k*.03)}g.fillStyle=o.fg||'#222';g.fillText(t,c.width/2,c.height*(i+.53)/n)}});
   o.draw?.(g,c.width,c.height);const t=tx(c),m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
@@ -217,12 +220,30 @@ const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1
 // arched pavilion with a tiled roof
 function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=Math.sin(ry);for(const i of[-1,1])for(const j of[-1,1]){const u=i*(w/2-.4),v=j*(d/2-.4),X=x+u*c+v*s,Z=z-u*s+v*c;box('plain',X,y-.4,Z,.6,h+.4,.6,'#f1e4cc',ry);solid(X,Z,.6,.6,ry)}box('plain',x,y+h-.5,z,w,.6,d,'#f1e4cc',ry);box('plain',x,y+.02,z,w+.6,.14,d+.6,'#cdbfa6',ry);hip(x,y+h+.08,z,w+1.4,d+1.4,rise,ry)}
 // ---------- the main gate
-function gate(){const z=-529,y=ground(-139,z),b=5.1,h=2.3;for(const[x0,x1]of[[-168,-158],[-158,-141],[-137,-120.6],[-120.6,-110]]){const x=(x0+x1)/2,w=x1-x0;box('plain',x,y+b,z,w,h,2.4,WH);box('plain',x,y+b+h,z,w+.3,.28,3,[.86,.86,.83]);box('plain',x,y+b-.16,z,w,.18,2.7,[.8,.8,.77]);
-    for(const s of[-1,1]){const n=Math.round(w/1.5);box('metal',x,y+b-.35,z+s*.9,w,.14,.14,'#16382d');box('metal',x,y+b-1.15,z+s*.9,w,.14,.14,'#16382d');for(let i=0;i<n;i++){const a=x0+w*i/n,e=x0+w*(i+1)/n;beam('metal',V(a,y+b-(i%2?1.1:.35),z+s*.9),V(e,y+b-(i%2?.35:1.1),z+s*.9),.09,.09,'#16382d')}
-      const gold=w>12;sign(gold?'祈 福 新 邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,gold?9:w*.86,gold?1.5:.95,{fg:gold?'#a87f33':'#8b8a84',serif:!gold,glow:.5})}}
-  for(const x of[-168,-158,-120.6,-110]){box('plain',x,y-.5,z,1.5,b+h+1,2.9,WH);box('plain',x,y+b+h+.4,z,1.9,.3,3.3,[.86,.86,.83]);box('plain',x,y-.4,z,1.75,1.5,3.15,'#4b4f50');solid(x,z,1.75,3.15);cyl('metal',x,y+b+h+.7,z,.05,2.6,'#777777',6)}
-  const x=-139;box('plain',x,y-.5,z,4.6,14.5,4.6,WH);box('plain',x,y-.4,z,5,2,5,'#4b4f50');for(const[q,w]of[[7.6,5.2],[12.9,5.3],[13.7,5.8]])box('plain',x,y+q,z,w,.35,w,[.86,.86,.83]);solid(x,z,5,5);box('plain',x,y+14,z,3.8,1,3.8,WH);pyr('metal',x,y+15,z,4.9,3.4,'#2f6d5c');cyl('metal',x,y+18.2,z,.05,2.2,'#8a9090',6);
-  for(const ry of[0,PI/2,PI,-PI/2]){const dx=Math.sin(ry)*2.33,dz=Math.cos(ry)*2.33;sign('',x+dx,y+10.6,z+dz,ry,2.6,2.6,{draw:(g,w)=>{g.translate(w/2,w/2);g.rotate(PI/4);const s=w*.33;g.fillStyle='#b3202c';g.fillRect(-s,-s,2*s,2*s);g.fillStyle='#5b2a78';g.beginPath();g.moveTo(-s,s);g.lineTo(s,-s);g.lineTo(s,s);g.fill();g.strokeStyle='#fff';g.lineWidth=w*.05;g.beginPath();g.moveTo(-s,s*.2);g.lineTo(s*.2,-s);g.moveTo(-s*.2,s);g.lineTo(s,-s*.2);g.stroke()}});box('plain',x+dx*1.0,y+3,z+dz*1.0,ry%PI?.1:1.5,2.6,ry%PI?1.5:.1,'#34484a')}
+function gate(){
+  const z=-529,y=ground(-139,z),b=5.1,h=2.3,steel='#16382d';
+  for(const [x0,x1] of [[-168,-158],[-158,-141],[-137,-120.6],[-120.6,-110]]){
+    const x=(x0+x1)/2,w=x1-x0,n=Math.round(w/1.5);
+    box('plain',x,y+b,z,w,h,2.4,WH);
+    box('plain',x,y+b+h,z,w+.3,.28,3,[.86,.86,.83]);
+    box('plain',x,y+b-.16,z,w,.18,2.7,[.8,.8,.77]);
+    for(const s of [-1,1]){
+      const v=z+s*.9;
+      box('metal',x,y+b-.35,v,w,.14,.14,steel);
+      box('metal',x,y+b-1.15,v,w,.14,.14,steel);
+      const joint=i=>V(x0+w*i/n,y+b-(i%2?1.1:.35),v);
+      for(let i=0;i<n;i++){
+        beam('metal',joint(i),joint(i+1),.09,.09,steel);
+        // Tie upper truss joints to the soffit.
+        if(i && i%2===0)box('metal',x0+i*w/n,y+b-.3,v,.1,.17,.1,steel);
+      }
+      const gold=w>12;
+      sign(gold?'祈　福　新　邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,
+        gold?9:w*.86,gold?1.5:.95,{fg:gold?'#a87f33':'#8b8a84',serif:!gold,glow:.5});
+    }
+  }
+  for(const x of [-168,-158,-120.6,-110])gatePier({box,cyl,solid},x,y,z);
+  gateTower({box,beam,V,cyl,pyr,sign,solid},-139,y,z);
   {const r=rng(5);
     gateFlowers((x,z,outer)=>{
       const color=outer?[.95,1.2,.85]:r()<.85?[4.8+r()*1.6,.35,.65]:[5,3.1,.4];
@@ -661,86 +682,14 @@ export function metroGlassBands(batch,{point,angle,length},side){
   }
 }
 
-function metro(){
+function metro(compact=false){
+  ensureClubGlass(mats);
+  const glassBands=(portal,side)=>metroGlassBands(
+    buf('metal',...portal.point(side*3.58,-portal.length/2)),portal,side);
+  const env={box,beam,V,cyl,solid,sign,font:FONT,ground,mats,glassBands,compact};
   for(const portal of W.metroSite.portals){
-    const {ref,point:P,angle:ry,length:L,side}=portal;
-    if(ref==='B')metroBeds({...W,box},portal,lakeItems);
-    const y=ground(...P(0,0)),red='#bb2033',plum='#67234b',steel='#b8cbd2',blue='#195da1';
-    const B=(mat,u,h,v,w,t,d,colour)=>{
-      const [x,z]=P(u,v);
-      box(mat,x,y+h,z,w,t,d,colour,ry);
-    };
-    const Vp=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
-    const rail=(a,b,w,t,col)=>beam('metal',Vp(...a),Vp(...b),w,t,col);
-    const text=(lines,u,h,v,angle,w,t,style)=>{
-      const [x,z]=P(u,v);
-      sign(lines,x,y+h,z,ry+angle,w,t,style);
-    };
-    // Fit the glazing to the actual door axis. The uphill end of A rises
-    // almost two metres. Keep the front landing tied to the door elevation.
-    const rear=Math.max(0,ground(...P(0,-L))-y);
-    B('pave',0,-1.1,-L/2,7.9,1.27,L,'#dfded6');
-    B('metal',0,.17,-L/2,6.75,.06,L,'#273544');
-    B('pave',0,-.9,1,7.9,1.27,2,'#e9e6dc');
-    B('pave',0,-.9,2.2,7.9,1.13,.4,'#cfcdc4');
-    B('pave',0,-.9,2.6,7.9,1,.4,'#cfcdc4');
-    // Warning strip across the stair landing and ribbed approach.
-    B('plain',0,.38,.65,5.8,.02,.35,'#e8af29');
-    for(let i=-4;i<=4;i++)B('plain',i*.07,.38,1.4,.045,.025,1.16,'#e8af29');
-    for(let i=0;i<3;i++)B('metal',0,.34-i*.06,-.16-i*.32,6.5,.04,.32,steel);
-    for(const u of [-2.98,-.62,.62,2.98]){
-      B('metal',u,.35,-.03,.075,.95,.075,steel);
-      rail([u,1.28,.3],[u,1.28,-.3],.09,.08,DK);
-      rail([u,1.28,-.3],[u,.23,-3.3],.09,.08,DK);
-    }
-    for(const u of [-3.58,3.58]){
-      B('plain',u,.17,-L/2,.55,1.12,L,'#bdbab2');
-      // Exit B has clear side walls. Preserve the view of the magenta
-      // frames behind the safety stripes instead of showing room curtains.
-      if(ref==='B'&&mats.clubGlass){
-        B('clubGlass',u,1.29,-L/2,.09,2.75,L,[.53,.8,.98]);
-        for(let i=1;i<10;i+=2)B('metal',u,1.29,-L*i/10,.088,2.74,.034,steel);
-      }else B('glass',u,1.29,-L/2,.09,2.75,L,[.81,.95,1]);
-      for(let i=0;i<=5;i++)B('metal',u,.15,-L*i/5,.18,4.3,.18,plum);
-      for(const h of [1.24,2.67,4])B('metal',u,h,-L/2,.13,.12,L,steel);
-      B('metal',u,3.98,-L/2,.23,.2,L,plum);
-      metroGlassBands(buf('metal',...P(u,-L/2)),portal,Math.sign(u));
-    }
-    B('metal',0,.18,-L,7.1,4.05,.21,plum);
-    // Sweeping blue canopy, raised edge and transverse ribs.
-    const H=t=>4.32+rear*.5*(1-t)+1.85*t*t;
-    const D=t=>-L-.7+(L+2.1)*t;
-    for(let i=0;i<10;i++){
-      const a=i/10,b=(i+1)/10,h=H(a),k=H(b),v=D(a),w=D(b);
-      rail([0,h,v],[0,k,w+.03],8.45,.2,blue);
-      rail([0,h-.16,v],[0,h-.16,v+.09],8.35,.15,steel);
-      for(const u of [-4.2,4.2])rail([u,h-.12,v],[u,k-.12,w+.03],.14,.21,steel);
-      if(i%2===0)for(const u of [-3.58,3.58])B('metal',u,4,v,.14,h-4,.14,plum);
-    }
-    // Front and road-facing nameplates share a composition, with the
-    // entrance letter in a separate high-contrast panel.
-    const panel={bg:red,glow:1.2,draw:(g,w,h)=>{
-      g.fillStyle=plum;g.fillRect(0,0,h*1.2,h);
-      g.fillStyle='#f9cc64';g.fillRect(w-h*1.04,0,h*1.04,h);
-      const label=(word,x,y,size,col,limit)=>{
-        g.fillStyle=col;g.font='700 '+size+'px '+FONT;
-        g.fillText(word,x,y,limit);
-      };
-      label('22',h*.6,h*.49,h*.63,'white',h);
-      label('市广路站',w*.51,h*.33,h*.5,'white',w-2.4*h);
-      label('Shiguanglu',w*.51,h*.76,h*.31,'white',w-2.4*h);
-      label(ref,w-h*.52,h*.49,h*.75,'#2a2124',h*.9);
-    }};
-    B('metal',0,3.03,.04,7.28,1.26,.25,plum);
-    text('',0,3.66,.19,0,7.15,1.16,panel);
-    B('metal',side*3.64,2.87,-L/2,.21,1.22,8.1,plum);
-    text('',side*3.76,3.48,-L/2,side*PI/2,8,1.12,panel);
-    const u=side*3.48;
-    B('metal',u,.28,1.45,.95,5.45,.35,red);
-    for(const k of [0,PI])text(['22','','市','广','路','站','',ref],u,3.03,1.45+(k?-.19:.19),k,.9,5.3,
-      {bg:red,fg:'#fff',glow:1.2,fill:.87});
-    solid(...P(u,1.45),.95,.35,ry);
-    solid(...P(0,-L/2),7.8,L,ry);
+    if(portal.ref==='B')metroBeds({...W,box},portal,lakeItems);
+    metroEntrance(env,portal);
   }
 }
 // ---------- the lake
@@ -896,6 +845,7 @@ export function compactLandmarks(scene){
   makeGarden(true);
   gate();
   streets(true);
+  metro(true);
   // Preserve the layered view from the balcony through to the track.
   const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)};

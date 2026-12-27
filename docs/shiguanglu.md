@@ -14,7 +14,15 @@ The three exit nodes below belong to the exterior edges of their respective entr
 | B | [9143482244](https://www.openstreetmap.org/node/9143482244) | [989257487](https://www.openstreetmap.org/way/989257487) | 35 | 796.79 | −973.01 |
 | C | [9671332205](https://www.openstreetmap.org/node/9671332205) | [1052362731](https://www.openstreetmap.org/way/1052362731) | 37 | 970.89 | −899.26 |
 
-The old C canopy extended into the southern carriageway. The new canopies have bilingual street-facing panels, separate line and exit badges, glazing, roof ribs, handrails and tactile paving. The shape, finishes, lettering and precise architectural details are illustrative. No claim about current lift availability or accessible routes is made. These are the three entrances in the local map snapshot.
+## Reading the entrances from the street
+
+The [opening-day photographs of A](https://commons.wikimedia.org/wiki/File:Exit_A,_Shiguanglu_Station,_Guangzhou_Metro.jpg), [B](https://commons.wikimedia.org/wiki/File:Exit_B,_Shiguanglu_Station,_Guangzhou_Metro.jpg) and [C](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Guangzhou_Metro.jpg) on 31 March 2022 show a sweeping blue roof inside freestanding magenta frames. Look for the open triangular braces, granite sill, transparent walls and the small dome suspended under the lip of the canopy. As you face the stairs, the red marker stands on the left at A and B and on the right at C. Its yellow blade points towards the entrance. The [view across 市广路](https://teozeng.dev/clifford-ride/#wonderland2) shows B beside the traffic centre.
+
+The [27 August 2024 night photograph of A](https://commons.wikimedia.org/wiki/File:SHIGUANGLU_ZHAN_A_KOU.jpg) shows the bilingual name, narrow green message display and orange line badge lit independently of the blue soffit. The [9 November 2025 front view of C](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Panyu_District,_Guangzhou-0.jpg) shows paired escalators either side of a stair, a narrow tactile lead and a yellow and blue advert on the far wall. The [side view](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Panyu_District,_Guangzhou.jpg) shows the rail turning onto the landing. Dates follow the photographs’ EXIF records.
+
+[Start beside the boarding bays](https://teozeng.dev/clifford-ride/#metrob) on the lane heading east. Exit B comes into view on the left. Both detail settings draw the same three portals, using smaller sign textures in compact mode.
+
+The [street model](../metro-entrance.js) uses those proportions by eye. The static safety message and the illustrated 骑游祈福 poster are original game lettering. The frame spacing, [glass markings](street-detail.md), exact stair heights and lighting are estimates. The game shows only the tops of the escalators and the short rail returns at B and C. The longer ramps and underground passages are outside the model. These scenes give no information about current lift service or accessible routes. All three openings use the same exported footprints as before. No photograph ships in the game.
 
 ## Bus 312
 
@@ -25,10 +33,10 @@ The existing red bus depicts the earlier 祈福新邨 terminus. [Guangzhou’s n
 The four original polygon rings and the station name must all match before the overlay activates. A future export with a changed record falls back to generic geometry for review. The original data, indices and building seeds stay intact.
 
 ```sh
-node --test tests/metro.test.mjs
+node --test tests/metro*.test.mjs
 python3 -B tools/check_metro.py west.osm east.osm
 ```
 
-The first command checks the pinned source IDs, alignment, fallback, road clearance and obstructions without XML files. The second checks the station layer, entrance membership, street level, label and local coordinate transform against [local OSM XML](building-evidence.md). It makes no network requests. An updated source may require a fresh comparison.
+The first command checks the pinned source IDs, alignment, fallback, road clearance, obstructions, marker orientation, signage and the geometry budget without XML files. The second checks the station layer, entrance membership, street level, label and local coordinate transform against [local OSM XML](building-evidence.md). It makes no network requests. An updated source may require a fresh comparison.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

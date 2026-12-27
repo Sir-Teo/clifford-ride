@@ -1,6 +1,8 @@
 // Existing street bookmarks store a starting location and heading in world
 // coordinates. Resolve building clearances at placement time, as for map taps.
 const starts={
+  '#maingate':[-154.4,-571.6,3.135],
+  '#metrob':[770.12,-973.32,1.9368],
   '#ride18':[157.986048,-519.371766,1.567187],
   '#fuyi':[-497.074706,-750.031666,3.139356],
   '#wonderland':[462.197349,-612.315325,-1.578026],
@@ -11,6 +13,7 @@ const starts={
   '#office':[739.523759,-903.970709,-1.399232],
   '#academy':[237.794469,-393.30529,-3.139378],
   '#xueyuan':[238.16093,-571.304565,-3.139536],
+  '#xueyuannorth':[242.75,-563.5,.002056],
   '#hospital':[-439.370538,-768.334604,1.567275],
   '#hujing1':[-371.998222,851.408045,1.569857],
   '#yard':[223.18,-939.5,3.141593],

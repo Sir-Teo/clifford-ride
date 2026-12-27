@@ -9,8 +9,8 @@ test('street bookmarks start on the road without a route, speed or camera overri
   W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
   W.prepRoads();
   const {nearRoad}=roadIndex(W.roads);
-  const streets=`ride18 fuyi wonderland terminal club mingwang busyard office academy
-    xueyuan hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
+  const streets=`maingate metrob ride18 fuyi wonderland terminal club mingwang busyard office academy
+    xueyuan xueyuannorth hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
     station mingdu huoli yuxian breeze yihu tianhu equ aqu bqu cqu hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing ride9`.split(/\s+/);
   for(const name of streets){

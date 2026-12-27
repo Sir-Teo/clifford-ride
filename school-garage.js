@@ -1,5 +1,6 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
+import {approachLaneX} from './school-approach.js';
 import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
@@ -133,7 +134,13 @@ export function schoolGarage(env){
         const u=z+j*w/4;
         block(250.88,250.99,u-.026,u+.026,ceiling-2.05,ceiling-.74,dark,'metal');
       }
-      block(250.83,251.32,z-.12,z+.12,low,ceiling,white);
+      // Twin projecting ribs with a shaded vertical chase between them.
+      block(250.93,251.32,z-.16,z+.16,low,ceiling,'#abaea4');
+      for(const side of [-1,1]){
+        const u=z+.104*side;
+        block(250.76,250.95,u-.067,u+.067,low,ceiling+.045,white);
+      }
+      block(250.84,251.04,z+.17,Z-.17,ceiling-.76,ceiling-.69,'#dcdacd');
       block(250.8,251.04,z+.12,Z-.12,ceiling-2.18,ceiling-2.035,'#bab9af');
     }
   }
@@ -251,7 +258,8 @@ const readers=[{x:centre+.49,z:-525.63,side:-1},{x:centre-.49,z:-521.27,side:1}]
 // put the bicycle on the centreline, inside the new traffic island.
 // Snapshot the travel direction on entry, with traffic keeping right.
 export function schoolLaneX(x,z,heading){
-  if(z<north-3.5||z>south+3.5||Math.abs(x-centre)>1.65)return x;
+  if(z<north-3.5)return approachLaneX(x,z,heading);
+  if(z>south+3.5||Math.abs(x-centre)>1.65)return x;
   return centre+(Math.cos(heading)<0?-2.2:2.2);
 }
 

@@ -448,7 +448,7 @@ if(!compact){
   luyiVerge(W);
 }
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
-for(const strip of strips)drawHump(strip);
+for(const strip of strips)drawHump(strip,undefined,compact);
 performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);

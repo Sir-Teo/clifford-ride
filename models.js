@@ -296,12 +296,13 @@ export function busModel(city,compact=false){
   for(const kerb of [true,false]){
     g.save();
     if(!kerb){g.translate(1024,512);g.scale(.5,1)}
-    if(!city){g.fillStyle='#1d8f8a';g.beginPath();g.moveTo(0,512);g.lineTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,512);g.fill();g.fillStyle='#7cc6bd';g.beginPath();g.moveTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,312);g.bezierCurveTo(1300,440,600,270,0,330);g.fill()}else{g.fillStyle='#8d0f1e';g.fillRect(0,430,2048,82);g.fillStyle='#fff';g.fillRect(0,350,2048,7)}
-    busSide(g,kerb);
+    if(!city){g.fillStyle='#1d8f8a';g.beginPath();g.moveTo(0,512);g.lineTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,512);g.fill();g.fillStyle='#7cc6bd';g.beginPath();g.moveTo(0,350);g.bezierCurveTo(600,300,1300,460,2048,330);g.lineTo(2048,312);g.bezierCurveTo(1300,440,600,270,0,330);g.fill()}
+    busSide(g,kerb,city);
     g.textAlign='center';g.textBaseline='middle';
     g.fillStyle='#111';g.fillRect(560,40,420,46);g.fillStyle='#ff9b2e';g.font=`700 38px ${F}`;g.fillText(city?'312 祈福新邨':'祈福新邨',770,64);
-    g.fillStyle=city?'#fff':'#0d6b66';g.font=`700 ${city?56:42}px ${F}`;
-    g.fillText(city?'广州公交':'祈福新邨 CLIFFORD ESTATES',kerb?1225:1024,city?395:338,kerb?500:720);
+    g.fillStyle=city?'#fff':'#0d6b66';g.font=`700 42px ${F}`;
+    const labelX=city?(kerb?1420:628):(kerb?1225:1024);
+    g.fillText(city?'广州公交':'祈福新邨 CLIFFORD ESTATES',labelX,city?356:338,kerb?500:720);
     g.restore();
   }
   g.textAlign='center';g.textBaseline='middle';
@@ -319,7 +320,7 @@ export function busModel(city,compact=false){
       g.fillStyle='#ff9d29';g.fillRect(X+x,y-16,84,7);
     }
     g.fillStyle='#137a48';g.fillRect(X+196,936,120,38);g.fillStyle='#fff';g.font='700 26px sans-serif';g.fillText(city?'粤A·033':'粤A·066',X+256,956);g.fillStyle='#16191a';g.fillRect(X,992,512,32)}
-  busEnds(g);
+  busEnds(g,city);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const P=[],N=[],U=[],Cc=[],tri=(q,uv)=>{const a=new T.Vector3(...q[0]),n=new T.Vector3(...q[1]).sub(a).cross(new T.Vector3(...q[2]).sub(a)).normalize();q.forEach((v,i)=>{P.push(...v);N.push(n.x,n.y,n.z);U.push(...uv(v,n));Cc.push(1,1,1)})};
   const side=(v,n)=>{
     if(Math.abs(n.x)<.5)return [.3,.99];
@@ -396,8 +397,12 @@ export function busModel(city,compact=false){
       if(flank){
         if(abs(panel.x-1024.)<990.&&abs(panel.y-200.)<104.)
           totalEmissiveRadiance+=night*vec3(1.18,1.,.73)*diffuseColor.rgb;
-        if(abs(panel.y-468.5)<5.&&diffuseColor.g>.15&&diffuseColor.b<.06)
-          totalEmissiveRadiance+=night*vec3(.65,.18,.01);
+        // Only the inset side markers light up, never the gold coach paint.
+        if(abs(panel.y-468.5)<6.&&diffuseColor.g>.15&&diffuseColor.b<.06){
+          float u=atlas.y>512.?atlas.x:2048.-(atlas.x-1024.)*2.;
+          if(any(lessThan(abs(vec4(u)-vec4(142.,638.,1362.,1992.)),vec4(11.))))
+            totalEmissiveRadiance+=night*vec3(.65,.18,.01);
+        }
       }
       totalEmissiveRadiance+=night*(vec3(2.2,2.1,1.9)*headLamp+vec3(.16,.006,.002)*stopLamp);
     `);

@@ -23,8 +23,49 @@ function brushes(g){
   return {fill,stroke,grad};
 }
 
-export function busSide(g,kerb){
+// Red coach photographed on the 312 and at the west boarding bays.
+// Draw both panels rear to front so the baggage-door seams and diagonal
+// meet at the same physical station on the two differently scaled UVs.
+function coachPaint(g,kerb,{fill,stroke,grad}){
+  g.save();
+  if(!kerb){g.translate(2048,0);g.scale(-1,1)}
+  const gold='#ffad13',white='#edf1ed',blue='#144896',rubber='#202833';
+  fill(grad(302,210,'#a31226','#d52031','#b51429','#881128'),0,302,2048,210);
+  fill(gold,0,36,44,476);
+  fill(rubber,44,36,13,476);
+  for(const [x,w,c] of [[57,270,white],[327,300,gold],[627,335,white],[962,301,blue],[1263,291,white],[1554,290,gold]]){
+    fill(c,x,38,w-11,55);
+    fill(rubber,x+w-11,38,11,55);
+  }
+  fill(white,300,309,1000,203);
+  fill(blue,618,309,412,203);
+  g.fillStyle=gold;g.beginPath();g.moveTo(618,512);g.lineTo(1030,309);
+  g.lineTo(1030,512);g.fill();
+  for(const x of [300,618,1030,1300])fill(rubber,x-6,309,12,203);
+  fill(grad(310,202,'#10213240','#ffffff0a','#17223500','#10213244'),300,310,1000,202);
+  for(const [a,b] of [[54,311],[537,1478]]){
+    stroke('#1a28355e',3,[a,391],[b,391]);
+    stroke('#ffffff66',2,[a,394],[b,394]);
+  }
+  for(const x of [573,676,1080,1253,1363]){
+    fill('#17222c',x-12,445,24,17,5);
+    fill('#778187',x-8,448,16,4,2);
+  }
+  g.restore();
+}
+
+// A few silhouettes behind the tinted panes break up the repeated seats.
+// Their position and the occupancy are illustrative, fixed in the atlas.
+function passenger(fill,x,y,coat){
+  fill(coat,x-44,y+23,88,305-y-23,[23,23,0,0]);
+  fill('#473e39',x-9,y+12,19,16,6);
+  fill('#594d42',x-17,y-14,35,39,15);
+  fill('#142129',x-20,y-21,39,33,[17,17,10,12]);
+}
+
+export function busSide(g,kerb,city){
   const {fill,stroke,grad}=brushes(g);
+  if(city)coachPaint(g,kerb,{fill,stroke,grad});
   // The mirrored UVs place the nose on the left in the offside panel.
   const edges=kerb?[30,262,500,736,956,1200,1460,1736,1956,2010]:
     [30,310,550,800,1040,1280,1520,1760,2010];
@@ -54,14 +95,30 @@ export function busSide(g,kerb){
     fill('#172629',x+w*.56,132,9,172);
     fill('#67837f',x+6,135,w*.48,97,3);
     fill('#233938',x+8,145,w*.48-4,87,2);
-    fill('#192c2c',x,166,w,7);
-    fill('#987e4e',x+5,139,w-10,4);
-    if(w>150){
+    if(city&&w>150){
+      // A seated highway coach, with deeper headrests and no strap rail.
+      fill('#233536',x+4,124,w-8,13);
+      fill('#87a6a5',x+5,135,w-10,3);
+      for(let j=0;j<2;j++){
+        const a=x+w*(.25+.5*j),y=216+((i+j)%3)*6;
+        if((i+2*j)%4===1)passenger(fill,a,179+j*3,j?'#232d3e':'#1c3335');
+        fill('#142029',a-36,y,72,303-y,[17,17,0,0]);
+        fill('#334b54',a-29,y+6,58,296-y,[11,11,0,0]);
+        fill('#778e8d',a-26,y+5,52,20,[10,10,3,3]);
+        fill('#4b6065',a-20,y+27,40,4,2);
+      }
+      fill('#0c7064',x+w*.5-14,159,28,17,2);
+      fill('#a8c8bf',x+w*.5-6,162,7,11);
+      fill('#a8c8bf',x+w*.5+3,166,7,3);
+    }else if(w>150){
+      fill('#192c2c',x,166,w,7);
+      fill('#987e4e',x+5,139,w-10,4);
       fill('#a28f5c',x+31,142,5,154);
       for(const a of [69,106]){
         fill('#202c2f',x+a,141,4,14);
         stroke('#b3a277',3,[x+a+2,155],[x+a-6,169],[x+a+10,169],[x+a+2,155]);
       }
+      if(i%3===2)passenger(fill,x+w*.68,207,'#3c4853');
       for(let j=0;j<2;j++){
         const a=x+w*(.15+.39*j),y=238+((i+j)%3)*8;
         fill('#152127',a,y,54,302-y,[10,10,0,0]);
@@ -86,7 +143,7 @@ export function busSide(g,kerb){
     fill('#151f21',74,356+k*11,200,9);
     fill('#758282',74,356+k*11,200,2);
   }
-  for(const a of [310,570,725,kerb?965:868,1478,1716]){
+  for(const a of city?[1478,1716]:[310,570,725,kerb?965:868,1478,1716]){
     const y=a===1478?365:317;
     fill('#18262a90',a,y,3,497-y);fill('#f7ffff64',a+3,y,2,497-y);
     fill('#303738',a+8,471,10,6,2);
@@ -106,8 +163,11 @@ export function busSide(g,kerb){
   }
 }
 
-export function busEnds(g){
+export function busEnds(g,city){
   const {fill,stroke,grad}=brushes(g);
+  if(city){
+    for(const x of [512,977])fill('#ffad13',x,530,47,462);
+  }
   // Windshield, dashboard, driver compartment and wipers. Keep LED text.
   fill(grad(598,220,'#1b292f','#586f78','#30464c','#101c20'),34,598,444,222,10);
   fill('#26393b',50,652,119,135,6);
@@ -124,6 +184,15 @@ export function busEnds(g){
   fill('#7e949b',66,633,19,56,5);
   fill('#142629',192,637,6,145);
   fill('#778479',197,637,3,145);
+  // Left-hand drive, seen head-on. The wheel and dash overlap the driver.
+  fill('#172930',320,678,94,121,24);
+  fill('#506470',311,721,108,73,[29,29,0,0]);
+  fill('#303d48',360,728,9,53,3);
+  fill('#76645a',352,699,26,32,9);
+  fill('#887263',343,663,43,52,20);
+  fill('#182429',341,656,47,26,[18,18,6,5]);
+  fill('#4c4845',348,687,32,4,2);
+  stroke('#1e3038',9,[411,718],[353,782]);
   fill('#141b1d',291,753,47,33,5);
   fill('#607575',296,759,38,15,3);
   fill('#10191d',35,788,441,29,7);

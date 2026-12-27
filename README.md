@@ -18,6 +18,8 @@ West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cui
 
 [Inspect the L-shaped building](https://teozeng.dev/clifford-ride/#northwing) near 活力花园. [Five aerial views](docs/huoli-annex.md) helped distinguish the low canopy from the main roof.
 
+[Ride under the main gate](https://teozeng.dev/clifford-ride/#maingate) and look up at the [green lattice roof](docs/gate-tower.md). At the traffic centre, [approach 市广路站 Exit B](https://teozeng.dev/clifford-ride/#metrob) with its blue canopy on the left. Look for the [blue and gold 312 coach](docs/buses.md) at the boarding bays.
+
 [Ride to 祈福交通中心](https://teozeng.dev/clifford-ride/#terminal) under the glass crossing from Mingwang. Look up from [metro exit B](https://teozeng.dev/clifford-ride/#wonderland2), [compare the two station plans](https://teozeng.dev/clifford-ride/layout.html#terminal) or [inspect the bridges and bus bays](docs/transport-roof.md).
 
 [Ride past the resort clock](https://teozeng.dev/clifford-ride/#club) at 祈福度假俱乐部. Look down on the [water park](https://teozeng.dev/clifford-ride/#waterpark), stand beside the [sprayers](https://teozeng.dev/clifford-ride/#splash) or visit the [frog terrace](https://teozeng.dev/clifford-ride/#frog) and [roof courts](https://teozeng.dev/clifford-ride/#tennis). [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html#club) and [see the references](docs/water-club.md).
@@ -30,7 +32,7 @@ West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cui
 
 [Ride into Clifford School](https://teozeng.dev/clifford-ride/#academy). Follow 学院路 past the sports hall and turn left to face the circular lawn. [Compare the campus layouts](https://teozeng.dev/clifford-ride/layout.html#academy), look over the [running track](https://teozeng.dev/clifford-ride/#track), [pool](https://teozeng.dev/clifford-ride/#swim), [plaza](https://teozeng.dev/clifford-ride/#courtyard) and [schoolyard](https://teozeng.dev/clifford-ride/#schoolyard), or check [the evidence and estimates](docs/academy.md). [Look up from the dormitory entrance](https://teozeng.dev/clifford-ride/#dorms) or [see both dormitories from the south](https://teozeng.dev/clifford-ride/#dormcourt).
 
-[Ride south on 学院路](https://teozeng.dev/clifford-ride/#xueyuan) through the [school gate canopy](docs/school-garage.md#south-through-the-booth). Look right through the fence towards 十八街, pass the two rows of cars and stop across from the garage entrance.
+[Ride north on 学院路](https://teozeng.dev/clifford-ride/#xueyuannorth) beside the striped cones and roll over the [painted speed table](docs/school-garage.md#the-crossing-at-鸿福路) before the zebra at 鸿福路. [Ride south on 学院路](https://teozeng.dev/clifford-ride/#xueyuan) through the [school gate canopy](docs/school-garage.md#south-through-the-booth). Look right through the fence towards 十八街, pass the two rows of cars and stop across from the garage entrance.
 
 On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. Look for [diamond railings, sheltered terraces and arched porches](docs/garden-terraces.md). Drag with a mouse to look around. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
 
@@ -264,7 +266,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - Garden fences, gates, house numbers, couplets, letterboxes, canopies, washing and parasols are made up; numbers count along each row.
 - Garden zones: the channel, lagoon and wave court of 海晴居, the pool of 康怡居 and the basins of 蝶舞轩 have outlines from
   aerial pictures. The shell sign, picket fence, butterflies and stone screens follow photographs; where exactly they stand is a guess.
-- After photographs: main gate, Clifford School gate, hospital, hotel, traffic centre, metro exits, 312 bus, lake pier.
+- The [main gate](docs/gate-tower.md), Clifford School gate, hospital, hotel, traffic centre, [metro exits](docs/shiguanglu.md), [312 coach](docs/buses.md) and lake pier follow photographs.
 - 祈福名都, 缤纷汇 and 名望天下 towers have dark window bands and white floors, after photographs of 祈福名都.
 - Owners' changes (paint, tiled ground floors, awnings, glazed balconies, roof sheds, pergolas, solar heaters) are the kinds of
   thing seen in photographs or common in the region; which house has which is made up.

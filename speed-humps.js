@@ -1,6 +1,8 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY} from './world.js';
+import {roadCell} from './road-surface.js';
+import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
 
 const north=[-480,-326,-107,5], south=[165,263,361,459,557,655,753];
@@ -63,6 +65,18 @@ export function speedHumps(roads,roadH,crossings){
     if(Math.hypot(x-101.9,z-89.2)<.2&&crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+6.375))
       strips.push({x,z,tx,tz,half:4.375,count:14,point,r,d,table:true});
   }
+  // Yellow teeth before the northbound zebra on 学院路. Only the
+  // eastern lane rises. Keep the tyre field centred on that lane.
+  const school=roads[192];
+  if(xueyuanSite(school)){
+    const d=16.5,offset=-2.75,half=2.15;
+    const [X,Z,tx,tz]=at(school,d);
+    const point=(u,v)=>[X+u*tx-(v+offset)*tz,Z+u*tz+(v+offset)*tx];
+    const [x,z]=point(0,0);
+    if(crossings.every(([a,b,R])=>Math.abs((a-x)*tx+(b-z)*tz)>run+2||
+      Math.abs((b-z)*tx-(a-x)*tz)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:7,point,r:school,d,offset,table:true});
+  }
   return strips;
 }
 
@@ -82,7 +96,7 @@ function paintTable({half,count,tx,tz},batch,vertex){
   const ochre=lin('#ebb853'),grey=lin('#706d6c');
   const width=2*half/count;
   for(const side of [-1,1])for(let i=0;i<count;i++){
-    // 625 mm repeats line up with the road's 2.5 m mesh columns.
+    // One painted tooth per repeat, clipped to the width of the table.
     // Cut the two colours into one mesh, with no decal depth bias.
     const left=i*width-half,right=left+width;
     const wear=.1+.08*Math.sin(1.28*i+.43*side);
@@ -111,18 +125,11 @@ function paintTable({half,count,tx,tz},batch,vertex){
   }
 }
 
-export function drawHump(strip,batch=buf('kerb',strip.x,strip.z)){
-  const {point,half,count,r,tx,tz}=strip;
-  // Match the diagonal and three-metre spacing of world.ribbon. Sampling
-  // the terrain directly can sink a strip into a road spanning a slope break.
-  const n=Math.ceil(r.w/2.6), span=r.w/n;
-  const row=u=>Array.from({length:n+1},(_,i)=>ground(...point(u,i*span-r.w/2))+roadY(r.c));
-  const a=row(-1.5),b=row(1.5);
-  function vertex(u,v,h){
-    const [x,z]=point(u,v),t=u/3+.5,p=(v+r.w/2)/span,i=Math.floor(p),s=p-i;
-    const y=a[i]*(1-Math.max(t,s))+b[i+1]*Math.min(t,s)+(s<t?b[i]*(t-s):a[i+1]*(s-t));
-    return [x,y+h,z];
-  }
+export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
+  const {point,half,count,r,tx,tz,offset=0}=strip;
+  // Sample the road in its own frame even for a single-lane table.
+  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+roadY(r.c),compact);
+  const vertex=(u,v,h)=>sample(u,v+offset,h);
   if(strip.table)return paintTable(strip,batch,vertex);
   for(let i=0;i<count;i++){
     const v=i*.5-half+.25,l=v-.247,rgt=v+.247,color=i%2?yellow:black;

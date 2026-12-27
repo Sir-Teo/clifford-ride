@@ -47,6 +47,7 @@ import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {hospitalCourtPart} from './hospital-court.js';
 import {fuyiPart} from './fuyi.js';
+import {schoolApproach,xueyuanSite} from './school-approach.js';
 import {xueyuanGrade} from './xueyuan-grade.js';
 import {isHuoliAnnex} from './huoli-annex.js';
 import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
@@ -713,7 +714,15 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(r.s&&compact){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.12),G],[s*(h+2.1),W]],y+.015,.45)}
     else if(r.s){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
     if(r.c===7)for(const s of[-1,1])ribbon('pave',r,[[s*(h-.2),G],[s*(h+.2),G]],.07,.45);
-    if(main&&r.c<7&&r.len>26&&r.w<16){if(!r.one&&r.w>6)ribbon('paint',r,[[-.07,W],[.07,W]],y+.012,1,8,r.len-8,3,4.5);else if(r.w>9)for(let o=-h+3.3;o<h-2;o+=3.3)ribbon('paint',r,[[o-.07,W],[o+.07,W]],y+.012,1,6,r.len-6,4,6)}
+    if(main&&r.c<7&&r.len>26&&r.w<16){
+      if(!r.one&&r.w>6){
+        const school=r.i===192&&xueyuanSite(r);
+        if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
+        // Resume the original dash phase south of the booth island.
+        ribbon('paint',r,[[-.07,W],[.07,W]],y+.012,1,school?75.5:8,r.len-8,3,4.5);
+      }else if(r.w>9)for(let o=-h+3.3;o<h-2;o+=3.3)
+        ribbon('paint',r,[[o-.07,W],[o+.07,W]],y+.012,1,6,r.len-6,4,6);
+    }
   }
 }
 // ---------- buildings
