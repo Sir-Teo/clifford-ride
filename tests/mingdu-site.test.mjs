@@ -29,14 +29,19 @@ test('Clifford Landmark requires both streets and all eleven mapped plans',()=>{
 });
 
 test('Two distinct gate lintels and open inbound lane lead to the courtyard',()=>{
-  const solids=[],signs=[],paving=[];
-  makeMingduGate({ground:W.ground,lin:W.lin,
+  const solids=[],signs=[],paving=[],canopyLamps=[];
+  makeMingduGate({canopyLamps,ground:W.ground,lin:W.lin,
     box(m,x,y,z,w,h,d){assert.ok(w>0&&h>0&&d>0&&isFinite(y))},
     cyl(m,x,y,z,r,h){assert.ok(r>0&&h>0&&isFinite(y))},
     solid(x,z,w,d){solids.push([x,z,w,d])},
     sign(name,x,y,z,angle){signs.push({name,x,y,z,angle})},
     buf:m=>({quad:(...args)=>{if(m==='pave')paving.push(args.slice(0,4))}})});
-  assert.equal(signs.length,2);
+  assert.equal(canopyLamps.length,10);
+  assert.ok(canopyLamps.every(l=>l.h>2.4&&l.h<10));
+  assert.equal(signs.length,3);
+  assert.deepEqual(signs[2].name,['请勿停车','违者锁车']);
+  assert.ok(Math.abs(signs[2].x+607.2)>2);
+  assert.equal(mingduGatePlants().filter(t=>t.k===0).length,4);
   const [west,east]=signs;
   assert.ok(west.x<east.x&&west.y<east.y&&west.angle===0&&east.angle===0);
   assert.equal(west.name,'CLIFFORD LANDMARK');

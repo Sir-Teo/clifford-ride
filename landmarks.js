@@ -1077,7 +1077,7 @@ export function makeLandmarks(scene){
   banshanTrees=W.D.banshan?makeBanshanGarden({box,cyl,ground,buf,lin,walls,solid,sign}):[];
   if(W.D.huoli2)eastGate({ground,box,buf,lin,walls,cyl,solid,sign});
   mingduTrees=W.D.mingdu?makeMingduCourt({ground,box,buf,lin,walls,cyl}):[];
-  if(W.D.mingdu)makeMingduGate({ground,box,buf,lin,walls,cyl,solid,sign});
+  if(W.D.mingdu)makeMingduGate({ground,box,buf,lin,walls,cyl,solid,sign,canopyLamps});
   huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,tops,night}):[];
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid,mats,night});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
