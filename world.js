@@ -79,6 +79,7 @@ import {breezeProfile,breezeEnd} from './breeze-fronts.js';
 import {towerStackIndex} from './tower-stacks.js';
 import {lakesideProfile,glassPanel,yihuPlan,yihuElevation} from './lake-towers.js';
 import {onGateApron} from './gate-approach.js';
+import {junctionController,inJunction} from './fuhua-junction.js';
 import {fuhuaKerb} from './fuhua-paving.js';
 import {wonderlandWestCuts} from './wonderland-west.js';
 import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
@@ -598,6 +599,7 @@ export function makeTerrain(compact=false){
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;return mesh}
 // ---------- roads
 export const roads=[];
+export let fuhuaJunction;
 // street pieces filed by 32 m squares; anything further than 14 m counts as far away
 let RG=null;export const roadGap=(x,z)=>{if(!RG){RG=new Map();for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],c=r.p[k],v=[a,c,r.w/2];for(let i=Math.floor((Math.min(a[0],c[0])-14)/32);i<=Math.floor((Math.max(a[0],c[0])+14)/32);i++)for(let j=Math.floor((Math.min(a[1],c[1])-14)/32);j<=Math.floor((Math.max(a[1],c[1])+14)/32);j++){const q=i*8192+j;RG.has(q)?RG.get(q).push(v):RG.set(q,[v])}}}
   let b=99;for(const[a,c,h]of RG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a[0],c[0])-14>x||Math.max(a[0],c[0])+14<x||Math.min(a[1],c[1])-14>z||Math.max(a[1],c[1])+14<z)continue;const dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-h)}return b};
@@ -625,6 +627,7 @@ export function prepRoads(overlay=junctions){
     }
     roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]});
   });
+  fuhuaJunction=D.office&&D.waterClub?junctionController(roads):undefined;
 }
 
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
@@ -778,7 +781,9 @@ function compactKerb(B,K,d,nx,nz,previous,C,F){
 }
 
 function kerbs(bays,compact){
-  const shut=kerbCuts(bays),terminal=isTerminal(D.buildings?.[38]);
+  const cuts=kerbCuts(bays);
+  const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
+  const terminal=isTerminal(D.buildings?.[38]);
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;

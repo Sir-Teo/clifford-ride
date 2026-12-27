@@ -9,14 +9,27 @@ const flip=([a,b,c,d])=>[a,d,c,b];
 const up=[0,1,0];
 const axis=z=>z< -881.3 ? 596.4-.1*(z+881.3)/17 :
   z> -799.4 ? 598.9-.2*(z+799.4)/83.5 : 596.4+2.5*(z+881.3)/81.9;
-const spread=z=>{
-  const t=Math.max(0,Math.min(1,(z-north)/12,(south-z)/14));
+const spread=(z,join)=>{
+  const t=Math.max(0,Math.min(1,join?1:(z-north)/12,(south-z)/14));
   return t*t*(3-2*t);
 };
 
-export function fuhuaEdges(z){
-  const x=axis(z),t=spread(z);
+export function fuhuaEdges(z,join=false){
+  const x=axis(z),t=spread(z,join);
   return [x-3.8-2.85*t,x+3.8+6.45*t];
+}
+
+const slope=z=>Math.min(1,Math.max(0,Math.abs(z+854)-1.68)/1.44);
+const pavement=z=>.047+.074*slope(z);
+
+// The through road in the source is narrower than the fitted pavement.
+// Use the same ramp and edge coordinates for feet, tyres and geometry.
+export function fuhuaSurface(x,z,level,roadOnly=false){
+  if(z<north||z>south||x<585||x>612)return;
+  const [l,r]=fuhuaEdges(z,true);
+  if(x<l-2.09||x>r+2.09)return;
+  if(x>=l&&x<=r)return level+.025;
+  if(!roadOnly)return level+pavement(z);
 }
 
 export function fuhuaKerb(r,z){
@@ -28,17 +41,16 @@ export function fuhuaKerb(r,z){
 // This pavement bridges the crossfall of the original road. Keep the
 // asphalt thin at wheel contact, cover the old path ribbons at the sides
 // and return to the narrow kerbs with a smooth taper at both ends.
-export function fuhuaPaving({roads,ground,roadY,buf,mats,rng}){
+export function fuhuaPaving({roads,ground,roadY,buf,mats,rng},join=false){
   const road=roads[245];
   if(!road||!fuhuaKerb(road,-840))return;
   const asphalt=buf('road',599,-840),kerb=buf('kerb',599,-840),walk=buf('pave',599,-840);
   const random=rng(245832);
   const level=roadY(road.c);
   const point=(x,z,h)=>[x,ground(x,z)+level+h,z];
-  const slope=z=>Math.min(1,Math.max(0,Math.abs(z+854)-1.68)/1.44);
   const edge=(z,side)=>{
-    const sign=side?1:-1,x=fuhuaEdges(z)[side];
-    const curb=.054+.074*slope(z);
+    const sign=side?1:-1,x=fuhuaEdges(z,join)[side];
+    const curb=pavement(z)+.007;
     return [point(x,z,-.025),point(x,z,curb),point(x+sign*.19,z,curb),
       point(x+sign*.19,z,curb-.007),point(x+sign*2.09,z,curb-.007),
       point(x+sign*2.09,z,-.16)];
@@ -46,7 +58,7 @@ export function fuhuaPaving({roads,ground,roadY,buf,mats,rng}){
   const uv=[[0,0],[.42,0],[.42,.12],[0,.12]];
   const strip=(sheet,q,c,k)=>sheet.quad(...q,up,q.map(([x,,z])=>[x*k,z*k]),c);
   const row=z=>{
-    const [l,r]=fuhuaEdges(z),out=[];
+    const [l,r]=fuhuaEdges(z,join),out=[];
     // Work outwards from the centre so the two sides can taper
     // independently. Sampling across lanes avoids flat triangular lips.
     for(let i=-6;i<=9;i++){
@@ -69,8 +81,9 @@ export function fuhuaPaving({roads,ground,roadY,buf,mats,rng}){
   for(const side of [0,1]){
     const sign=side?1:-1;
     const face=side?q=>q:flip,tex=face(uv);
-    let a=edge(north-1,side);
-    for(let z=north;z<=south+1;z++){
+    const start=join?north+1:north;
+    let a=edge(start-1,side);
+    for(let z=start;z<=south+1;z++){
       const b=edge(z,side),c=.81+random()*.14;
       kerb.quad(...face([a[0],b[0],b[1],a[1]]),[-sign,0,0],tex,[.41,.397,.36]);
       kerb.quad(...face([a[1],b[1],b[2],a[2]]),up,tex,[c,c*.96,c*.87]);
@@ -117,6 +130,7 @@ export function fuhuaPaving({roads,ground,roadY,buf,mats,rng}){
     const a=z+dir*2.12,c=z+dir*3.88;
     for(const s of [-1,1])mark(p(x,a),p(x+s*.56,a),p(x+s*.013,c),p(x,c));
   }
+  if(join)bar(.32,9.83,-888.46,.292);
   for(const [z,Z] of [[-886,-855.68],[-852.32,-795]]){
     for(const x of [-.134,.134])line(x,z,Z,.107,amber);
   }

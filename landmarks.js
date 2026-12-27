@@ -112,6 +112,9 @@ import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
 import {wonderlandSouth} from './wonderland-south.js';
+import {crossingPaving,junctionEdges} from './fuhua-crossing.js';
+import {junctionSignals} from './fuhua-signals.js';
+import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
@@ -629,6 +632,12 @@ export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes
 // the big building site west of the workshops: hoardings all along the road
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
 function northernApproaches(site){
+  if(W.fuhuaJunction){
+    fuhuaPaving(site,true);
+    crossingPaving(site);
+    junctionSignals(site,W.fuhuaJunction);
+    lakeItems.push(...fuhuaVerge(site),...junctionEdges(site));
+  }
   if(W.D.waterClub)lakeItems.push(...clubNorthPlanting(ground));
   const hotel=tops.find(t=>t.name==='祈福酒店');
   if(hotel && W.D.buildings.some(isCliffordHotel)){
@@ -696,8 +705,10 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     wonderlandWest(centre,retail);
     lakeItems.push(...wonderlandSouth(centre,retail));
     hongfuRoad(site);
-    fuhuaPaving(site);
-    lakeItems.push(...fuhuaVerge(site));
+    if(!W.fuhuaJunction){
+      fuhuaPaving(site);
+      lakeItems.push(...fuhuaVerge(site));
+    }
     buildDeck(centre,tops.filter(t=>t.deck!=null),
       {box,buf,cyl,patchCanvas:cv,texture:tx,mats,plants:PLANTS,rng});
   }
@@ -856,7 +867,7 @@ function streets(compact=false){
   hospitalCrossing({roads:RD,at:W.at,box,buf,ground,lin,cyl,sign,walls,roadY:W.roadY,cv,tx,mats},compact);
   const paint=zebraPaint(crossings);
   if(paint){mats.zebra=paint.material;S.add(paint)}
-  const tiles=!compact&&crossingTiles(crossings,W.D,inBld);
+  const tiles=!compact&&crossingTiles(crossings,W.D,(x,z)=>W.fuhuaJunction&&inJunction(x,z,.6)||inBld(x,z));
   if(tiles){mats.tactile=tiles.material;S.add(tiles)}
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7)continue;const y=RYY(q.c);
@@ -879,7 +890,7 @@ function streets(compact=false){
       slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
-      if(onGateApron(x,z)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;

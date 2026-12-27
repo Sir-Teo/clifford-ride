@@ -1,0 +1,208 @@
+// Concrete and paint around the two signal posts and the entrances to
+// the service lanes. All dimensions are in metres, +Z points south.
+import {wings,junctionLevel,approaches,officeAxis} from './fuhua-junction.js';
+
+const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
+export function crossingPaving(W){
+  const road=W.buf('lane',600,-903),paint=W.buf('flatpaint',600,-903);
+  const r=W.rng(122809),surface=(x,z,o=0)=>[x,W.ground(x,z)+junctionLevel(z)+o,z];
+  // Grid cells follow the road grade over both rows of existing asphalt.
+  for(const [a,b,l,h,L,H] of wings){
+    const n=Math.ceil(Math.max(h-l,H-L)/1.25),m=Math.ceil((b-a)/1.25);
+    const point=(i,j)=>{
+      const s=i/n,t=j/m;
+      return surface((l+(h-l)*s)*(1-t)+(L+(H-L)*s)*t,a+(b-a)*t);
+    };
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+      const q=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
+      const tone=.638+.018*r();
+      road.quad(...q,up,q.map(([x,,z])=>[x*.22,z*.22]),[tone,tone,tone*.955]);
+    }
+  }
+  // Join both road ribbons with concrete at pavement grade. The width
+  // decreases with the mapped separation, so the two crosswalks still
+  // align with the original paint at the lane edges.
+  for(let i=0;i<83;i++){
+    const a=628.5+i,b=Math.min(710,a+1);
+    const point=(x,side)=>surface(x,officeAxis(x)+side*(1.321-.00522*(x-628.5)),-.039);
+    const q=[point(a,-1),point(a,1),point(b,1),point(b,-1)];
+    road.quad(...q,up,q.map(([x,,z])=>[x*.22,z*.22]),[.692,.692,.652]);
+    if(b===710)break;
+  }
+  const stripe=(x,z,X,Z,wide,tint=[1,1,1],level)=>{
+    const length=Math.hypot(X-x,Z-z),n=Math.ceil(length/.88);
+    const u=(Z-z)*wide/(2*length),v=(x-X)*wide/(2*length);
+    const height=x>=628.5&&X>=628.5?-.027:.012;
+    const p=(s,d)=>{
+      const a=x+(X-x)*s/n+d*u,b=z+(Z-z)*s/n+d*v;
+      return level==null?surface(a,b,height):[a,W.ground(a,b)+level,b];
+    };
+    const row=Math.floor(r()*8),f=.68+r()*.23;
+    for(let j=0;j<n;j++){
+      const t=(row+.026)/8,T=(row+.974)/8;
+      paint.quad(p(j,-1),p(j+1,-1),p(j+1,1),p(j,1),up,
+        [[j/n,t],[(j+1)/n,t],[(j+1)/n,T],[j/n,T]],tint.map(k=>k*f));
+    }
+  };
+  // Paired inspection covers, shallow saw cuts and a row of rectangular
+  // service panels visible between the pedestrian crossings.
+  const iron=W.buf('iron',600,-903);
+  const slab=(sheet,x,z,w,d,h,color)=>{
+    const q=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([i,j])=>surface(x+i*w/2,z+j*d/2,h));
+    sheet.quad(...q,up,sheet===iron?uv:q.map(([X,,Z])=>[X*.22,Z*.22]),color);
+  };
+  for(let i=0;i<7;i++){
+    const x=586.12+5.41*i;
+    for(let j=0;j<14;j++)slab(road,x,-911.6+j*1.23,.025,1.23,.004,[.24,.236,.223]);
+  }
+  for(let i=0;i<34;i++)slab(road,585.74+1.16*i,-903.41,1.16,.029,.005,[.246,.232,.215]);
+  for(const [x,z,d] of [[588.8,-906.7,.83],[591.21,-906.68,.77],[605.06,-909.72,.87],
+    [607.69,-909.72,.74],[603.02,-898.81,.9],[610.11,-898.51,.77],[620.22,-901.03,.91]]){
+    slab(iron,x,z,d,d,.012,[.87,.86,.83]);
+  }
+  for(const x of [594.13,595.49,613.1,614.46]){
+    const z=x<600?-911.24:-900.36;
+    slab(road,x,z,1.347,.899,.007,[.19,.18,.158]);
+    for(let i=-1;i<=1;i++)slab(road,x+.438*i,z,.408,.833,.012,[.4,.404,.411]);
+  }
+  const [e,w,n,s]=approaches;
+  const side=(x,dir)=>{
+    for(let i=-9;i<=9;i++){
+      const z=-903.6+i*.953;
+      stripe(x-1.62,z,x+1.62,z,.48);
+    }
+    const bar=dir>0?e.line:w.line;
+    stripe(bar,-903.6-.25*dir,bar,-903.6-8.91*dir,.32);
+  };
+  // Westbound vehicles arrive on the north half.
+  side(e.cross,1);
+  side(w.cross,-1);
+  for(const a of [n,s]){
+    const z=a.cross;
+    for(let i=-7;i<=10;i++)if(i!==0){
+      const x=596.43+.937*i;
+      stripe(x,z-1.54,x,z+1.52,.475);
+    }
+  }
+  stripe(589.76,n.line,595.98,n.line,.302);
+  // The main south bar is painted with the approach in fuhuaPaving.
+  stripe(618.76,s.line,621.16,s.line,.306,undefined,W.roadY(7)+.013);
+  // The club lane also has a short crossing. The east edge of the white
+  // stop bar returns to the small island opposite the fountain.
+  for(let i=0;i<6;i++){
+    const x=616.41+i*.89;
+    stripe(x,-893.28,x,-891.12,.45);
+  }
+  const yellow=[1,.64,.13];
+  for(const x of [596.27,596.57])stripe(x,-937.65,x,-919.84,.113,yellow);
+  for(const [a,b] of [[628.75,654.73],[658.89,709.79]])stripe(a,officeAxis(a),b,officeAxis(b),.131,yellow);
+  // One more stripe spans the gap between the two sets of zebra paint.
+  stripe(655.25,officeAxis(655.25),658.45,officeAxis(658.45),.49);
+  for(let i=0;i<6;i++){
+    const x=611.43+i*1.025;
+    stripe(x,-963.36,x,-960.48,.487);
+  }
+  for(let i=0;i<6;i++){
+    const z=-959.49+i*2.7;
+    stripe(606.6,z,611.15,z,.105);
+  }
+  for(const x of [592.91,599.55,602.59])stripe(x,-930.2,x,-920,.11);
+  for(const x of [591.3,594.56,598.1,601.14,604.11]){
+    const dir=x<596?1:-1,z=dir>0?-926:-922;
+    stripe(x,z,x,z+3.51*dir,.199);
+    for(const sign of [-1,1])stripe(x+sign*.45,z+2.31*dir,x,z+3.51*dir,.16);
+  }
+  for(const x of [e.cross,w.cross])for(const v of [-1,1])
+    stripe(x+v*1.7,-903.49,x+v*1.7,-902.81,.1);
+}
+
+function refuge(W,x,z){
+  // Black and yellow modular refuge with two flexible reflector posts.
+  for(let i=-4;i<=4;i++){
+    const a=z+i*.486,y=W.ground(x,a)+junctionLevel(a);
+    W.box('metal',x,y-.043,a,.526,.153,.487,i%2?'#ebc749':'#26252a');
+  }
+  for(const s of [-1,1]){
+    const a=z+s*1.85,y=W.ground(x,a)+junctionLevel(a)+.104;
+    W.cyl('metal',x,y,a,.121,.071,'#292527',9);
+    for(let i=0;i<7;i++)
+      W.cyl('metal',x,y+.071+i*.095,a,.055,.095,i%2?'#ebe9d5':'#d8542d',9,.054);
+  }
+  W.solid(x,z,.526,4.37);
+}
+
+export function junctionEdges(W){
+  const plants=[];
+  refuge(W,596.42,-916.5);
+  refuge(W,596.42,-891.88);
+  const stone=W.buf('kerb',610,-913),walk=W.buf('pave',608,-913);
+  const p=(x,z,h)=>[x,W.ground(x,z)+h,z];
+  const plant=(x,z,k,s,lift,c)=>plants.push({x,z,k,s,lift,c});
+  function island(rows,turf){
+    // Entries at both ends taper to a small end face. Cover each span
+    // independently so an island never bridges the slope.
+    const ring=rows.map(([z,l])=>[l,z]).concat(rows.map(([z,,h])=>[h,z]).reverse());
+    for(let i=0;i<ring.length;i++){
+      const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length],L=Math.hypot(X-x,Z-z);
+      W.walls.push([x,z,X,Z]);
+      const normal=[(z-Z)/L,0,(X-x)/L];
+      const n=Math.ceil(L/.59);
+      for(let j=0;j<n;j++){
+        const edge=(u,y)=>p(x+(X-x)*u/n,z+(Z-z)*u/n,y);
+        stone.quad(edge(j,.058),edge(j+1,.058),edge(j+1,.347),edge(j,.347),normal,uv,[.52,.49,.417]);
+      }
+    }
+    for(let i=1;i<rows.length;i++){
+      const [a,l,r]=rows[i-1],[b,L,R]=rows[i];
+      const count=Math.ceil((b-a)/1.4),cols=Math.ceil(Math.max(r-l,R-L)/1.4);
+      for(let j=0;j<count;j++)for(let k=0;k<cols;k++){
+        const q=(i,f)=>{
+          const t=i/count,s=f/cols;
+          return p((1-t)*(l+(r-l)*s)+t*(L+(R-L)*s),a+(b-a)*t,.347);
+        };
+        const ps=[q(j,k),q(j+1,k),q(j+1,k+1),q(j,k+1)];
+        walk.quad(...ps,up,ps.map(([x,,z])=>[x*.48,z*.48]),turf?[.64,.36,.25]:[1,.95,.87]);
+      }
+    }
+  }
+  island([[-960.83,604.18,605.95],[-960.26,604.04,606.35],[-944.74,604.82,606.68],
+    [-943,605.07,610.85],[-936,606.36,611.4],[-919,606.38,611.36],
+    [-916.6,607.9,611],[-915.37,609.22,610.71],[-915.03,609.7,610.31]],true);
+  island([[-893.15,610.31,612.6],[-892.73,609.95,613.21],[-890,607.22,615.03],
+    [-886,607.31,615.03],[-881,607.7,614.4],[-879.9,608,614.26]],true);
+  for(let i=0;i<9;i++){
+    const z=-959.13+i*4.66;
+    plant(i<4?605.21+.14*i:608.23,z,1,.77+.034*(i%3),.34);
+  }
+  for(let i=-17;i<22;i++)for(const side of [-1,1]){
+    const x=i< -1?605.64+.033*i+side*.45:608.3+side*.67;
+    plant(x,-941.69+1.01*i,2,.67,.32,i%5?[.92,1.11,.74]:[2.9,.6,1.1]);
+  }
+  for(const z of [-887.9,-882.4]){
+    plant(609.01,z,1,.71,.34);
+    for(let j=0;j<5;j++)plant(608.6,z+j*.68-1.62,2,.67,.35);
+  }
+  // White concertina barrier between the bays and the side access.
+  for(let i=0;i<=18;i++){
+    const z=-961+i*1.94,x=611.26+.014*(z+961),y=W.ground(x,z);
+    W.box('metal',x,y+.12,z,.078,.784,.075,'#eeeeeb');
+    W.box('metal',x,y+.088,z,.319,.12,.27,'#444948');
+    if(i===18)break;
+    for(const sign of [-1,1]){
+      for(const h of [.42,.797])
+        W.box('metal',x+.02*sign,y+h+.047,z+.97,.041,.036,1.942,'#e5e8e6',0,-.054);
+      W.box('metal',x+.028*sign,y+.65,z+.97,.036,.042,2.012,'#ebede4',0,-.054+sign*.237);
+    }
+  }
+  W.solid(611.506,-943.53,.148,34.94,.014);
+  for(const z of [-957.96,-952.43,-946.99]){
+    plants.push({x:608.72,z,s:Math.PI/2,k:4});
+  }
+  for(const x of [641.9,647.05,652.2,662,667.2,672.37,677.58,682.71,687.86,693.04,698.22,703.42]){
+    const z=officeAxis(x),y=W.ground(x,z)+.151;
+    W.box('metal',x,y-.02,z,.303,.056,.303,'#252628');
+    for(let i=0;i<5;i++)
+      W.cyl('metal',x,y+.036+i*.104,z,.122-i*.019,.104,i%2?'#ebeadb':'#15534a',8,.103-i*.019);
+  }
+  return plants;
+}

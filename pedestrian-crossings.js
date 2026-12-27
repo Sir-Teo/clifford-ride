@@ -49,7 +49,30 @@ function clear(c,vehicles,people,bike){
   return !bike || !occupied(c,bike,Math.sin(bike.h),-Math.cos(bike.h),1,.4,0);
 }
 
-export function pedestrianCrossings(sites,at){
+// At the convention centre the yellow centre line has no pedestrian
+// refuge. Join the two validated sets of stripes into one reservation so
+// a walker checks traffic on both carriageways before leaving the kerb.
+function officeZebra(paths){
+  const pair=[];
+  for(const [road,list] of paths){
+    if(road.i!==333&&road.i!==724)continue;
+    const p=list.find(p=>Math.abs(p.x-656.85)<.001);
+    if(p)pair.push(p);
+  }
+  if(pair.length===1){
+    // The far side may be obstructed. Do not offer a half-crossing.
+    const list=paths.get(pair[0].r);
+    list.splice(list.indexOf(pair[0]),1);
+  }
+  if(pair.length!==2)return;
+  const [a,b]=pair,z=(a.z+b.z)/2,half=Math.abs(a.z-b.z)/2+a.half;
+  for(const p of pair){
+    const far=p===a?b:a;
+    Object.assign(p,{z,half,tx:Math.sign(p.tx),tz:0,far});
+  }
+}
+
+export function pedestrianCrossings(sites,at,junction){
   const active=[],paths=new Map();
   for(const [r,marks] of sites){
     paths.set(r,marks.map(d=>{
@@ -58,6 +81,8 @@ export function pedestrianCrossings(sites,at){
     }));
   }
 
+  if(junction)officeZebra(paths);
+
   // Seed some of the existing walkers on clear approaches. Nobody appears
   // in the carriageway. A walker can also reach a zebra in ordinary travel.
   function place(o,x,z,min,people){
@@ -65,12 +90,13 @@ export function pedestrianCrossings(sites,at){
     let best,nearest=150;
     for(const list of paths.values())for(const path of list){
       const d=Math.hypot(path.x-x,path.z-z);
-      if(d<min+path.half+2 || d>=nearest || people.some(p=>p.plan===path))continue;
+      if(d<min+path.half+2 || d>=nearest || people.some(p=>p.plan===path||path.far&&p.plan===path.far))continue;
       best=path;
       nearest=d;
     }
     if(!best)return false;
     o.dir=best.d<best.r.len/2?1:-1;
+    if(best.far)o.side=1;
     o.r=best.r;
     o.d=best.d-o.dir*(1.3+.12*(o.i%5));
     o.plan=best;
@@ -94,7 +120,7 @@ export function pedestrianCrossings(sites,at){
       for(const p of marks){
         const ahead=(p.d-o.d)*o.dir;
         if(ahead<=0 || ahead>step || (o.plan!==p && o.i%3===0))continue;
-        if(active.some(c=>c.path===p) || Math.hypot(o.x-p.x,o.z-p.z)>p.half+2.5){
+        if(active.some(c=>c.path===p||c.far===p) || Math.hypot(o.x-p.x,o.z-p.z)>p.half+2.5){
           o.plan=null;
           continue;
         }
@@ -123,7 +149,11 @@ export function pedestrianCrossings(sites,at){
       c.offset=o.side*Math.max(-end,c.offset*o.side-step);
       const actual=((o.z-c.z)*c.tx-(o.x-c.x)*c.tz)*o.side;
       if(actual< -end+.18){
-        o.side*=-1;
+        if(c.far){
+          // The one-way road tangents oppose each other. Keep the same
+          // walking heading and continue on the other outer pavement.
+          o.r=c.far.r;o.d=c.far.d;o.dir*=-1;
+        }else o.side*=-1;
         release(o);
         return false;
       }

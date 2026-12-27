@@ -3,6 +3,8 @@ import * as T from './lib/three.module.min.js';
 import {stationWalk,isTerminal} from './transport-site.js';
 import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
+import {inJunction} from './fuhua-junction.js';
+import {fuhuaEdges} from './fuhua-paving.js';
 import {walkProfile,walkFrame} from './walk.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
@@ -58,7 +60,10 @@ const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d6
 export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
   const view=compact&&camera?new T.Frustum():null;
   const projection=new T.Matrix4(),bounds=new T.Sphere();
-  const zebras=pedestrianCrossings(sites,W.at);
+  const junction=W.fuhuaJunction;
+  const zebras=pedestrianCrossings(sites,W.at,junction);
+  // Both one-way survey lines have their outer pavement on side +1.
+  const officeFront=(r,x)=>(r.i===333||r.i===724)&&x>628&&x<711.5;
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
   const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // Moving and parked scooters share a scan, but only moving instances
@@ -104,7 +109,21 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     zebras.release(o);
     if(o.rider){o.travel=o.bank=o.braking=0;o.v=null}
     if(zebras.place(o,x,z,min,all))return true;
-    for(let k=0;k<30;k++){const a=near[r()*near.length|0];if(!a)break;if(o.rider?!roll(a[2]):o.chat&&!a[2].s)continue;const d=Math.hypot(a[0]-x,a[1]-z);if(d<min)continue;o.r=a[2];o.d=a[3];o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;return true}o.r=null};
+    for(let k=0;k<30;k++){
+      const a=near[r()*near.length|0];
+      if(!a)break;
+      const [X,Z,road,d]=a;
+      if(o.rider?!roll(road):o.chat&&!road.s)continue;
+      if(Math.hypot(X-x,Z-z)<min)continue;
+      if(junction&&!o.rider){
+        if(inJunction(X,Z,1.35))continue;
+        if(officeFront(road,X))o.side=1;
+      }
+      o.r=road;o.d=d;o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;
+      return true;
+    }
+    o.r=null;
+  };
   // swaps the plain figures for the detailed ones: everyone gets a person of the same build
   const dress=P=>{
     folk=P;
@@ -151,19 +170,30 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
     const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
-        let v=o.rider&&night?Math.min(o.sp,4.1):o.sp;
+        let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
         if(o.rider)v+=(Math.min(v,3.65)-v)*water;
         if(o.rider&&o.x!=null){
-          const fx=Math.sin(o.h),fz=Math.cos(o.h),see=(X,Z,R)=>{
+          const fx=Math.sin(o.h),fz=Math.cos(o.h),see=(X,Z,R,gap=2.6)=>{
             const dx=X-o.x,dz=Z-o.z,a=dx*fx+dz*fz;
-            if(a>0&&a<R&&Math.abs(dx*fz-dz*fx)<1.1)v=Math.min(v,Math.max(0,(a-2.6)*.9));
+            if(a>0&&a<R&&Math.abs(dx*fz-dz*fx)<1.1)v=Math.min(v,Math.max(0,(a-gap)*.9));
           };
           see(x,z,9);
-          for(const c of veh)if(c.x!=null)see(c.x,c.z,9);
+          const junction=W.fuhuaJunction&&o.x>545&&o.x<667&&o.z> -955&&o.z< -851;
+          for(const c of veh)if(c.x!=null)see(c.x,c.z,junction?14:9,junction?(c.bus?7.25:4.45):2.6);
+          if(junction)for(const other of all)
+            if(other.rider&&other!==o&&other.x!=null&&other.r===o.r&&other.dir===o.dir)
+              see(other.x,other.z,8,2.12);
           v=Math.min(v,zebraLimit(zebras.active,o,fx,fz,.85,.36,2.8));
+          if(junction){
+            signalLimit=W.fuhuaJunction.limit(o,.85);
+            v=Math.min(v,signalLimit);
+          }
         }
         if(o.rider)o.braking=v<.15||v<o.v-.1?.25:Math.max(0,(o.braking||0)-dt);
         o.v=(o.v??v)+(v-(o.v??v))*Math.min(1,dt*3);
+        // Ease acceleration but keep the braking bound authoritative.
+        // A lagging scooter must not re-evaluate amber as a late pass.
+        if(o.v>signalLimit)o.v=signalLimit;
         const step=o.v*dt;
         const crossing=!o.rider&&zebras.update(o,dt,step,veh,all,bike);
         if(!crossing&&!advance(o,step,o.rider?roll:walk,r)){
@@ -171,10 +201,22 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           o.r=null;o.x=null;continue;
         }
       }
-      const a=W.at(o.r,o.d),tx=a[2]*o.dir,tz=a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
+      const a=W.at(o.r,o.d);
+      // Stop at the last intact pavement. A pedestrian arriving on the
+      // old median from the east turns back instead of cutting across.
+      if(junction&&!o.rider&&!o.chat&&!o.cross&&
+        (inJunction(a[0],a[1],1.35)||o.side<0&&officeFront(o.r,a[0])))o.dir*=-1;
+      const tx=a[2]*o.dir,tz=a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
       const O=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);let X=a[0]-tz*O,Z=a[1]+tx*O;
+      if(o.cross?.far){
+        X=o.cross.x;Z=o.cross.z+o.cross.tx*o.cross.offset;
+      }else if(junction&&!o.rider&&o.r.i===245&&Z>=-891&&Z<=-790){
+        // Follow the widened approach outside the raised palm beds.
+        const edge=fuhuaEdges(Z,true);
+        X=edge[o.side>0?0:1]-o.side*1.95;
+      }
       if(o.chat){
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.

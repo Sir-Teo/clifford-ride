@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {fitsJunction,inJunction,junctionLevel,junctionController,officeAxis} from '../fuhua-junction.js';
+import {fuhuaSurface,fuhuaEdges,fuhuaPaving} from '../fuhua-paving.js';
+import {crossingPaving,junctionEdges} from '../fuhua-crossing.js';
+import {junctionSignals} from '../fuhua-signals.js';
+
+W.setData(data);
+W.prepRoads();
+const buffers={},solids=[],walls=[];
+const site={
+  ...W,walls,mats:{flatpaint:{}},box(){},cyl(){},sign(){},
+  solid:(...args)=>solids.push(args),buf:key=>buffers[key]??=new W.Buf()
+};
+const signals=junctionController(W.roads);
+crossingPaving(site);
+const planting=junctionEdges(site);
+junctionSignals(site,signals);
+const paintLength=buffers.flatpaint.nv;
+fuhuaPaving(site,true);
+
+test('the junction only fits the paired through lines, north road and service entry together',()=>{
+  assert.ok(W.fuhuaJunction);
+  assert.ok(fitsJunction(W.roads));
+  for(const i of [333,724,245,614]){
+    const r=W.roads[i];
+    for(const changes of [{w:r.w+.1},{one:1-r.one},{p:r.p.map(([x,z])=>[x+.1,z])}]){
+      const roads=W.roads.with(i,{...r,...changes});
+      assert.equal(junctionController(roads),undefined);
+    }
+  }
+});
+
+test('kerbs, road panels, light faces, lenses and paint have consistent triangle winding',()=>{
+  for(const [name,{P,N,I,ni,nv}] of Object.entries(buffers)){
+    assert.ok(nv>0&&ni>0,name);
+    for(let k=0;k<ni;k+=3){
+      const a=I[k]*3,b=I[k+1]*3,c=I[k+2]*3,n=I[k]*4;
+      const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2];
+      const u=P[c]-P[a],v=P[c+1]-P[a+1],w=P[c+2]-P[a+2];
+      const dot=(y*w-z*v)*N[n]+(z*u-x*w)*N[n+1]+(x*v-y*u)*N[n+2];
+      assert.ok(dot>0,name+' at '+P[a]+','+P[a+2]+' normal '+dot);
+    }
+  }
+});
+
+test('the five simulated vehicle lines each coincide with white paint at road height',()=>{
+  const paint=buffers.flatpaint;
+  for(const leg of signals.legs){
+    let found=false;
+    for(let i=0;i<paint.nv;i+=4){
+      const coord=k=>[0,1,2,3].reduce((s,j)=>s+paint.P[(i+j)*3+k]/4,0);
+      const x=coord(0),z=coord(2);
+      if(Math.abs((leg.axis?z:x)-leg.line)>.02)continue;
+      if(leg.road===614?x<618:x>615&&leg.axis)continue;
+      const h=leg.road===614?W.roadY(7):i>=paintLength?W.roadY(6)+.025:junctionLevel(z,x);
+      const gap=coord(1)-h-W.ground(x,z);
+      assert.ok(gap>.003&&gap<.026,leg.road+' gap '+gap);
+      found=true;
+    }
+    assert.ok(found,leg.road+' at '+leg.line);
+  }
+  for(const axis of [0,1]){
+    for(const c of ['green','amber','red']){
+      assert.equal(buffers['fuhua'+axis+c].nv,17*(axis?5:4));
+    }
+  }
+});
+
+test('the parking bays clear the islands, entrance lane, and white fence',()=>{
+  const cars=planting.filter(o=>o.k===4);
+  assert.equal(cars.length,3);
+  assert.ok(walls.length>=30);
+  for(const {x,z,s} of cars){
+    assert.ok(inJunction(x,z));
+    assert.equal(s,Math.PI/2);
+    for(const [a,b,c,d] of walls){
+      if(Math.max(b,d)<z-1||Math.min(b,d)>z+1)continue;
+      assert.ok(Math.max(a,c)<x-2||Math.min(a,c)>x+2);
+    }
+    assert.ok(planting.every(p=>p.k===4||Math.abs(p.x-x)>2.1||Math.abs(p.z-z)>1));
+  }
+  assert.ok(solids.some(([x,z,w,d])=>x>611&&x<612&&d>34&&w<.2));
+  for(let z=-960;z<=-919;z++){
+    assert.ok(inJunction(614.5,z)&&inJunction(593,z));
+    assert.ok(!inJunction(580,z));
+  }
+});
+
+test('the painted median continues east and the southern crossing falls to its dropped kerb',()=>{
+  for(let x=628.5;x<=710;x+=.25){
+    assert.ok(inJunction(x,officeAxis(x)));
+    if(x>629)assert.ok(!inJunction(x,officeAxis(x)+2.5));
+  }
+  const level=W.roadY(6);
+  assert.ok(Math.abs(fuhuaSurface(594,-891,level)-junctionLevel(-891))<.001);
+  for(const z of [-889,-863,-854,-837,-799]){
+    const [l,r]=fuhuaEdges(z,true);
+    for(const [x,s] of [[l,-1],[r,1]]){
+      assert.equal(fuhuaSurface(x-s,z,level,true),level+.025);
+      assert.equal(fuhuaSurface(x+s,z,level,true),undefined);
+      assert.equal(fuhuaSurface(x+s*2.15,z,level),undefined);
+      assert.ok(Math.abs(fuhuaSurface(x+s,z,level)-level-(z===-854?.047:.121))<.001);
+    }
+  }
+});

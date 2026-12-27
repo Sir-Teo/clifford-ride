@@ -1,0 +1,73 @@
+// Paired vehicle heads, hooded LED faces and the low blue parking signs
+// in the January 2021 and December 2022 images of 福华路.
+import {MeshStandardMaterial} from './lib/three.module.min.js';
+
+export const masts=[
+  // pole, facing yaw, controlled axis, distance along bracket
+  [588.32,-914.24,Math.PI/2,0,[4.48,7.92]],
+  [624.86,-892.66,-Math.PI/2,0,[4.14,7.31]],
+  [609.59,-916.24,0,1,[5.3,8.32,11.35]],
+  [588.47,-892.44,Math.PI,1,[3.1,6.21]]
+];
+
+export function junctionSignals(W,controller){
+  const {mats,box,ground,cyl,solid,sign}=W;
+  const charcoal='#202526',grey='#646969',light='#b4b7ae';
+  const colors={red:0xf50100,amber:0xff7600,green:0x00c05a};
+  for(const axis of [0,1])for(const [color,tone] of Object.entries(colors)){
+    const mat=new MeshStandardMaterial({color:0x06070c,roughness:.37,emissive:tone});
+    controller.signals.push({axis,color,mat});
+    mats['fuhua'+axis+color]=mat;
+  }
+  for(const [x,z,yaw,axis,offsets] of masts){
+    const y=ground(x,z)+.194,s=Math.sin(yaw),c=Math.cos(yaw);
+    const pole=axis?grey:charcoal,length=offsets.at(-1)+.68;
+    const at=(u,h,v)=>[x+c*u+s*v,y+h,z-s*u+c*v];
+    const b=(u,h,v,w,H,d,tint=charcoal)=>box('metal',...at(u,h,v),w,H,d,tint,yaw);
+    cyl('plain',x,y-.31,z,.384,.524,'#93918b',10);
+    cyl('metal',x,y+.17,z,.264,.342,pole,10,.19);
+    cyl('metal',x,y+.51,z,.167,6.82,pole,12,.108);
+    for(const h of [.51,5.84,6.21,6.78,7.23])cyl('metal',x,y+h,z,.185,.064,grey,12);
+    b(-length/2,6.27,0,length,.185,.172,pole);
+    b(-length/2,6.553,0,length,.083,.084,pole);
+    for(let i=1;i<=length;i+=1.5)b(-i,6.31,0,.058,.29,.061,pole);
+    solid(x,z,.5,.5);
+    for(const u of offsets){
+      for(const dx of [-.137,.137])b(-u+dx,6.02,.114,.054,.58,.09,grey);
+      b(-u,5.512,.28,.521,1.387,.169);
+      for(let i=0;i<3;i++){
+        const h=6.665-i*.462;
+        b(-u,h-.213,.383,.452,.436,.069,'#121719');
+        // Short angled visor plates project towards the approaching lane.
+        b(-u,h+.157,.529,.41,.042,.271);
+        for(const side of [-1,1])b(-u+side*.184,h+.028,.519,.036,.143,.206);
+        const lens=W.buf('fuhua'+axis+['red','amber','green'][i],x,z);
+        const point=a=>at(-u+.155*Math.cos(a),h+.155*Math.sin(a),.425);
+        const n=[s,0,c],centre=lens.nv;
+        lens.v(...at(-u,h,.425),...n,.5,.5,1,1,1);
+        for(let j=0;j<16;j++)lens.v(...point(j*Math.PI/8),...n,0,0,1,1,1);
+        for(let j=0;j<16;j++)lens.tri(centre,centre+1+j,centre+1+(j+1)%16);
+      }
+    }
+    // The street-side control cabinets sit on pads clear of the yard.
+    if(!axis){
+      b(.76,-.167,0,.77,.376,.56,'#626567');
+      b(.76,.2,0,.645,1.213,.472,'#9ea59f');
+      b(.76,1.414,0,.711,.063,.518,light);
+      for(let j=0;j<6;j++)b(.76,.31+j*.04,.246,.408,.013,.024,grey);
+      solid(x+c*.76,z-s*.76,.67,.46,yaw);
+    }
+  }
+  for(const [x,z,yaw,text] of [
+    [610.88,-917.37,0,['P  →','地下停车场','PARKING']],
+    [611.77,-891.94,Math.PI,['祈福俱乐部','CLIFFORD CLUB','↑']]
+  ]){
+    const y=ground(x,z);
+    cyl('metal',x,y+.11,z,.057,2.634,grey,9);
+    box('metal',x,y+1.07,z,1.154,1.795,.087,light,yaw);
+    sign(text,x,y+1.974,z+Math.cos(yaw)*.054,yaw,1.116,1.752,
+      {bg:'#1f5390',fg:'#fffaf2',fill:.72,glow:.54,day:.12});
+    solid(x,z,.19,.19);
+  }
+  controller.update(0);
+}
