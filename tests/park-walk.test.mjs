@@ -8,7 +8,7 @@ import {roadIndex,seg} from '../navigation.js';
 import {qianseGrove} from '../qianse-grove.js';
 import {inQiansePlaza} from '../qianse.js';
 import {rideStart} from '../ride-starts.js';
-import {parkWalk,parkPaving,parkRoute,parkPlants,parkLook,parkLift} from '../park-walk.js';
+import {parkCanopy,parkWalk,parkPaving,parkRoute,parkPlants,parkLook,parkLift} from '../park-walk.js';
 import {cloudCover} from '../photo-views.js';
 
 W.setData(data);
@@ -196,5 +196,25 @@ test('photo 4 frames the rabbit on the left and crops the painted shell on the r
     }
     assert.ok(Math.abs(l-xMin)<33&&Math.abs(t-yMin)<25,`top left ${l}, ${t}`);
     assert.ok(xMax===null?r>959:Math.abs(r-xMax)<18);
+  }
+});
+
+test('the high fork casts over the path with headroom for the rider',()=>{
+  for(const compact of [false,true]){
+    const meshes={};
+    parkCanopy({...W,mats:{gardenSpray:true},buf:key=>meshes[key]??=new W.Buf()},compact);
+    let overhead=0;
+    for(const b of Object.values(meshes)){
+      assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
+      assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
+      for(let i=0;i<b.nv*3;i+=3){
+        const [x,y,z]=b.P.subarray(i,i+3);
+        if(Math.abs(x-120)<1.1&&z>-309&&z< -302){
+          assert.ok(y-W.ground(x,z)>3.25);
+          overhead++;
+        }
+      }
+    }
+    assert.ok(overhead>1500);
   }
 });

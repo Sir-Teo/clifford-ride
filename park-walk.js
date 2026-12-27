@@ -4,6 +4,7 @@ import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-b
 import {seg} from './navigation.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {parkBackdrop} from './park-backdrop.js';
+import {gardenShoot} from './garden-plants.js';
 import {parkVerge} from './park-verge.js';
 import {animals,tortoise,rabbit} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
@@ -84,7 +85,8 @@ export function parkPlants(items){
   // The forked trunk beyond the ears and a shorter crown in the gap.
   plant(7.92,-4.79,{k:0,s:1.13,crown:1,c:[.6,.71,.59]});
   plant(9.35,-3.56,{k:0,s:.99,crown:0,c:[.69,.78,.66]});
-  plant(-5.82,-2.47,{k:0,s:1.28,crown:1,c:[.72,.79,.68]});
+  // Two low, spreading crowns on either side of the opening.
+  plant(-5.82,-2.47,{k:0,s:1.78,growth:.74,crown:1,c:[.78,.88,.66]});
   plant(-4.2,-5.08,{k:0,s:1.02,crown:0,c:[.67,.71,.65]});
   // A clipped run of shrubs makes a low backdrop across the bend.
   for(let j=0;j<8;j++){
@@ -111,7 +113,9 @@ export function parkPlants(items){
     for(const d of [-26,-21.4,-16.3,-11,-6.5,1.2,7,12.8,18.4]){
       const v=d+side*(.76+.85*Math.sin(2.49*d));
       const u=side*(width(v)+1.25+Math.abs(Math.sin(v)))+bend(v);
-      plant(v,u,{k:0,s:1.08+.29*Math.sin(v),crown:d>11||Math.sin(v*2)>.35?1:0,c:[.58,.65,.63]});
+      const reach=side>0&&d===-6.5;
+      plant(v,u,{k:0,s:reach?1.81:1.08+.29*Math.sin(v),growth:reach?.72:1,
+        crown:d>11||Math.sin(v*2)>.35?1:0,c:[.58,.65,.63]});
     }
     for(let i=0;i<100;i++){
       const d=begin+.47*i;
@@ -125,6 +129,38 @@ export function parkPlants(items){
 }
 const up=[0,1,0];
 const uv=[[0,0],[0,1],[1,1],[1,0]];
+// Looking south, a high fork enters the portrait above the shell and
+// crosses over the pale path. Use the folded leaf atlas after the villa
+// materials have loaded, keeping the mottled shadow as the rider passes.
+export function parkCanopy(W,compact){
+  const r=W.rng(45081),bark=W.lin('#665544');
+  const {root,woodPath,branch,spray}=gardenShoot({...W,x:X+2.47,z:Z-5.82,dx:1,dz:0},r);
+  const leaves=['#465a32','#657935','#819441','#859846','#b0b54c'].map(W.lin);
+  const fork=woodPath(root(0,0),bark,[
+    [0,0,0,.163],[-.08,2.13,.11,.141],[-.55,3.12,1.17,.136],
+    [-1.16,3.85,2.59,.112],[-1.81,4.36,4.32,.091],
+    [-2.34,4.61,5.83,.078],[-3.87,5.42,7.81,.011]
+  ],8,4);
+  const arms=compact?13:22;
+  for(let i=0;i<arms;i++){
+    const t=(i+.5)/arms,a=i*2.4,base=fork.getPoint(.56+t*.42);
+    const joint=base.clone().add(new T.Vector3(.71*Math.cos(a),.35+.35*r(),.62*Math.sin(a)));
+    const tip=joint.clone().add(new T.Vector3(1.17*Math.cos(a+.32),.1+.69*r(),.55+.64*Math.sin(a)));
+    branch(base,joint,.043-.023*t,.019,bark,6);
+    branch(joint,tip,.02,.006,bark);
+    for(let j=0;j<9;j++){
+      const p=joint.clone().lerp(tip,(j+1)/9),angle=a+j*2.4;
+      const q=p.clone().add(new T.Vector3(.51*Math.cos(angle),-.14+.44*r(),.53*Math.sin(angle)));
+      branch(p,q,.009,.002,bark,3);
+      for(let k=0;k<8;k++){
+        const az=k*2.4+angle,l=.34+.49*r();
+        const end=q.clone().add(new T.Vector3(l*Math.cos(az),-.32+.57*r(),l*Math.sin(az)));
+        spray(q,end,.16+.19*r(),r()*2.7-1.35,leaves[Math.floor(r()*5)],1.15+.55*r(),true);
+      }
+    }
+  }
+}
+
 export function parkWalk(W){
   const {ground,lin,rng,mats,walls}=W,random=rng(4545);
   const sources=[],receivers=new Map();

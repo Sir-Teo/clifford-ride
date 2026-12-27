@@ -6,7 +6,7 @@ The [far side of the court](../park-backdrop.js) follows the fourth supplied pho
 
 Choose **Places → Qianse Garden (千色园)** in the 3D game or [ride south from the winding path](../index.html#parkride). Pedal with **W** or the screen control. The rabbit sits to the left and the tortoise to the right. The north end of the path curves west to the sidewalk on 绿怡东路. The south end meets the fan of paving at the [circular plaza](qianse.md). In the 3D map open **Places → Photo views** and choose **Qianse · Tortoise and rabbit** or **Qianse · Brick path** for the two standing views.
 
-The fourth supplied photo shows a painted turtle with orange panels and a downturned mouth. A pale rabbit with orange inner ears lies farther along the opposite side. Both figures rest on green pads. A retaining wall runs along the left. The [sculptures](../park-animals.js) have broad concrete feet and curved markings that follow the cheeks. The shell has irregular red seams around the orange panels and a worn streak down the front. Their collision outlines leave a passage between them.
+The fourth supplied photo shows a painted turtle with orange panels and a downturned mouth. A pale rabbit with orange inner ears lies farther along the opposite side. Both figures rest on green pads. A retaining wall runs along the left. A long fork from the tree near the rabbit carries clusters of leaves over the walk, with a gap to the far crowns. Its shape follows the overhead cover in the portrait. The [sculptures](../park-animals.js) have broad concrete feet and curved markings that follow the cheeks. The shell has irregular red seams around the orange panels and a worn streak down the front. Their collision outlines leave a passage between them.
 
 In [the fourth photo view](../index.html#tortoise) the pale centre of the walk curves between the grey flags. On the right, a strip of red earth separates the edge stones from a [bed of strap leaves](../park-verge.js) behind a low cord. The shape of the bend, the peg spacing and the viewing angle were estimated from the photograph. The greenery and paint wear are generated locally. No image from the photographer is distributed with these models.
 
@@ -24,7 +24,7 @@ At dusk, eleven ribbed bollards along the original walk and five along the north
 
 ## Recording the garden ride
 
-The standalone 16-second take in [ride-footage.cjs](../tools/ride-footage.cjs) follows the brick walk through the two sculptures. The camera turns right to the tortoise and then left to the rabbit. The rider coasts from about 9.5 km/h to 4 km/h. The recording uses the live 3D scene with a scripted line through it. It adds the game's original morning bird ambience during encoding. The established tour and its chapter offsets stay unchanged.
+The standalone 16-second take in [ride-footage.cjs](../tools/ride-footage.cjs) follows the approach to the clearing between the two sculptures. The camera turns right to the tortoise and then left to the rabbit. The rider coasts from about 9.5 km/h to 4 km/h. The recording uses the live 3D scene with a scripted line through it. It adds the game's original morning bird ambience during encoding. The established tour and its chapter offsets stay unchanged.
 
 With Playwright and FFmpeg installed and `CHROMIUM_PATH` pointing to the browser, start the local game server on port 8791 and run the following from the repository root. Use an empty output folder for the frames.
 

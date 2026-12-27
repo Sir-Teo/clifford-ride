@@ -661,7 +661,7 @@ function sprayMaterial({rng,cv,tx}){
 
 // Local metre coordinates, Y measured from the world datum. Share the
 // fork geometry and atlas across the different trees beside the lane.
-function gardenShoot(env,r){
+export function gardenShoot(env,r){
   const {x,z,buf,mats}=env;
   const {root,vertex,branch}=plantFrame(env,r);
   mats.gardenSpray??=sprayMaterial(env);
