@@ -1,6 +1,7 @@
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {clubFootprint,clubParapet} from './water-club.js';
 
 function sheet(size){
   const c=document.createElement('canvas');
@@ -190,12 +191,15 @@ function fins(B,x,z,ex,ez,n,count,L,lo,top){
   }
 }
 
-export function compactBlocks(tops,{buf,mats,ground,lin,night}){
+export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
   mats.compactRoof=roofMaterial();
   for(const t of tops){
-    const {p,lo,top,st}=t;
+    const {p,lo,st}=t;
+    // The survey maximum is the north hall. The simplified shell at
+    // the clock must end at the parapet supporting the west guard.
+    const top=D?.waterClub&&st===5&&clubFootprint(p)?clubParapet:t.top;
     if(!p||p.length<3||!Number.isFinite(top)||!Number.isFinite(lo)||top<=lo)continue;
     let area=0,edge=0,long=0;
     for(let i=0;i<p.length;i++){
@@ -225,6 +229,8 @@ export function compactBlocks(tops,{buf,mats,ground,lin,night}){
         R.tri(start+a,start+b,start+c);
     }
     for(let i=0;i<p.length;i++){
+      // The terminal's glazed south facade takes the place of this wall.
+      if(t.terminal&&i===2)continue;
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];

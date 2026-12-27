@@ -27,6 +27,12 @@ The [approved drawing dated 21 November 2024](https://ghzyj.gz.gov.cn/attachment
 
 The [west entrance photograph](https://huodong.com/venue/detail/ancavf) shows the bronze clock, number 35, both signs, the projecting canopy and a banded stone threshold. Its exact bay along the west elevation is uncertain. The clock stays at the photographed time, approximately 9:25. The glass uses an approximate view-dependent reflection of the opposite frontage.
 
+### The clock entrance from the lane
+
+Open the [view opposite the entrance](https://teozeng.dev/clifford-ride/#clubclock) to see the stone threshold and the crest together. Ride south from [the club start](https://teozeng.dev/clifford-ride/#club) for about 64 m and turn left to look up at the clock. The [entrance photograph](https://huodong.com/venue/detail/ancavf) shows the tips of the two clock hands, inset rectangular ironwork beside the cornice and a lower screen in front of the tall tennis fence. The [model](../water-club.js) keeps the two fences separate. The photograph cuts off both ends of the lower screen, so the model continues its pattern for four bays on each side.
+
+Below the clock, look for the [frosted canopy](../club-clock.js) with six rows of glazing, short lights under the beams and clips along its outer edge. The door pulls sit near the two side panes. Two access covers interrupt the grey stone bands and a worn yellow outline marks the edge of the landing. The camera angle obscures the full span of the canopy. Its width, light count and the paving dimensions are estimates.
+
 ## Dating the pool
 
 [Earlier aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227753/427192) and [hotel photographs](https://clifford.guangzhoutophotels.com/en/) show a different pool with a rock island and lighthouse. [March 2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227753/427192) shows the rebuild. The [December 2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227753/427192), [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227753/427192) and [April 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427192) frames show the present arrangement of the main pool and walks.

@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {xueyuanCrossing} from '../xueyuan-crossing.js';
+import {approachSurface,schoolApproach} from '../school-approach.js';
+import {rideStart} from '../ride-starts.js';
+import {zebraCrossings} from '../tactile.js';
+
+W.setData(data);
+W.prepRoads();
+const r=W.roads[192],y=W.roadY(r.c),[X,Z,tx,tz]=W.at(r,0);
+const local=([x,h,z])=>[(x-X)*tx+(z-Z)*tz,(x-X)*tz-(z-Z)*tx,h];
+function build(compact){
+  const walls=[],signs=[],boxes=[],paint=new W.Buf();
+  xueyuanCrossing({...W,walls,sign:(...p)=>signs.push(p),box:(...p)=>boxes.push(p),
+    buf:name=>{assert.equal(name,'paint');return paint}},r,y,compact);
+  return {paint,walls,signs,boxes};
+}
+
+for(const compact of [true,false])test('stop bar, forked arrow and broken edge follow the north lane in '+(compact?'compact':'full'),()=>{
+  const {paint}=build(compact),surface=approachSurface(W,r,y,compact);
+  const points=Array.from({length:paint.nv},(_,i)=>local(paint.P.slice(3*i,3*i+3)));
+  assert.ok(paint.ni/3<190);
+  const check=([d,e,h])=>{
+    assert.ok(d>16.5+.94&&d<46.5&&e>.30&&e<r.w/2-.25);
+    const gap=h-surface(d,-e,0)[1];
+    assert.ok(gap>.005&&gap<.019,'paint offset '+gap);
+  };
+  points.forEach(check);
+  for(let i=0;i<paint.ni;i+=3){
+    const [a,b,c]=paint.I.subarray(i,i+3);
+    const [[d,e],[D,E],[t,v]]=[points[a],points[b],points[c]];
+    assert.ok((D-d)*(v-e)>(E-e)*(t-d),'visible from above');
+    check([0,1,2].map(k=>(points[a][k]+points[b][k]+points[c][k])/3));
+  }
+  assert.ok(points.some(([d,e])=>d<18&&e>5.2));
+  assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e<.94));
+  assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-1.81)<.03));
+  assert.ok(points.some(([d,e])=>d>44&&e>3));
+});
+
+test('portable sign ends at the first cone and the west billboard leaves the crossing clear',()=>{
+  const {boxes,signs,walls}=build(true);
+  const [crossing]=zebraCrossings(W.roads).get(r);
+  const coneWalls=[];
+  schoolApproach({...W,walls:coneWalls,buf:()=>new W.Buf()},r,y,true);
+  const [x,z]=coneWalls[0];
+  const [barrier,board]=walls;
+  assert.ok(barrier[0]<x&&barrier[2]>x&&barrier[1]<z-.2&&barrier[1]>z-.5);
+  assert.ok(boxes.some(([,a,,b,w,h])=>Math.abs(x-a)<.01&&b<z&&w>.5&&h>.4));
+  for(const hash of ['#xueyuannorth','#xueyuan']){
+    const start=rideStart(hash);
+    const gap=Math.abs(start.x+(start.z-barrier[1])*Math.tan(start.h)-x);
+    assert.ok(gap>2&&gap<3);
+  }
+  const [,a,,b,angle,w,h]=signs[0];
+  assert.equal(angle,Math.PI/2);
+  assert.ok(w>4&&h>2&&board[1]<b-w/2&&board[3]>b+w/2);
+  assert.ok(b-w/2<W.at(r,crossing)[1]&&b+w/2>W.at(r,crossing)[1]);
+  for(let z=board[1];z<=board[3];z+=.1)assert.ok(W.roadGap(a,z)>2.1);
+});

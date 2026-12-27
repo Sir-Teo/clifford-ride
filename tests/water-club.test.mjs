@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {waterClubModel,waterClub,waterClubMap,waterClubLift,atWaterClub} from '../water-club.js';
+import {waterClubModel,waterClub,compactClubClock,waterClubMap,waterClubLift,atWaterClub} from '../water-club.js';
 import {bridgePlans} from '../wonderland-bridges.js';
 import {shoppingCentre} from '../architecture.js';
 
@@ -113,4 +113,44 @@ test('clock and curved forecourt are paved from the doors to the edge of the lan
     assert.equal(waterClubLift(619,z),0);
     assert.ok(!atWaterClub({x:619,z,k:0}));
   }
+});
+
+test('the inset roof rails flank the clock outside the higher court fence',()=>{
+  const mesh=panels.clubMesh,rails=[];
+  for(let i=0;i<mesh.nv;i+=4){
+    const [x,y,z,X,,Z,,top]=mesh.P.subarray(i*3,i*3+8);
+    if(x>=636)continue;
+    assert.ok(x>635.4&&X>635.4&&X<636);
+    assert.ok(Math.abs(y-49.826)<.001&&top-y>1&&top-y<1.1);
+    assert.ok(Math.min(Math.abs(z+808.7),Math.abs(Z+808.7))>4.9);
+    assert.ok(boxes.some(([mat,,,u,w,h,,col])=>mat==='metal'&&col==='#384748'&&h===.062&&
+      Math.abs((z+Z)/2-u)<.001&&w>Math.abs(z-Z)));
+    rails.push((z+Z)/2);
+  }
+  assert.equal(rails.length,2);
+  assert.ok(Math.abs(rails[0]+rails[1]+2*808.7)<.001);
+  const braces=boxes.filter(([mat,,,,,,,col,,,angle])=>mat==='metal'&&col==='#384748'&&angle);
+  assert.equal(braces.filter(b=>b[10]>0).length,8);
+  assert.equal(braces.filter(b=>b[10]<0).length,8);
+});
+
+test('compact mode keeps the clock, plaque, roof guards and threshold within 5,000 triangles',()=>{
+  const cells={},materials={},signs=[],walls=[],boxes=[];
+  const env={ground,lin:W.lin,mats:materials,walls,
+    buf:key=>cells[key]??=new W.Buf(),box:(...args)=>boxes.push(args),sign:(...args)=>signs.push(args)};
+  const moved=structuredClone(p);
+  moved[6][0]-=.1;
+  compactClubClock(env,moved);
+  compactClubClock(env,p.slice().reverse());
+  assert.deepEqual([Object.keys(cells).length,boxes.length,walls.length,signs.length],[0,0,0,0]);
+  compactClubClock(env,p);
+  assert.equal(signs.length,4);
+  assert.ok(signs.some(([text])=>text==='35'));
+  assert.deepEqual(Object.keys(materials).sort(),['clubMesh','clubWest']);
+  assert.equal(walls.length,3);
+  assert.equal(cells.clubMesh.nv,8);
+  const triangles=boxes.length*12+Object.values(cells).reduce((sum,b)=>sum+b.ni/3,0);
+  assert.ok(triangles<5000,'triangles '+triangles);
+  const landing=cells.plain.P.subarray(0,cells.plain.nv*3);
+  assert.ok(landing.some((x,i)=>i%3===0&&Math.abs(x-621.95)<.001));
 });

@@ -20,10 +20,21 @@ export const waterClubMap={courts:lines,decks:[deck],hall:clubHallMap,verandaPla
     return [654.8-r*Math.cos(a),-754.4+r*Math.sin(a)];
   })};
 
+// Keep the survey and metre-based compact outlines on the same check.
+// The entrance assumes that the long west face runs from p[5] to p[6].
+function clubOutline(ring){
+  return ring?.length===44&&ring.every(Number.isInteger)&&
+    ring.reduce((h,x)=>Math.imul(h,31)+x|0,0)===556152552;
+}
+export function clubFootprint(p){
+  return p?.length===22&&clubOutline(p.flatMap(([x,z])=>[x*10,z*10]));
+}
+export const clubParapet=slab+.866;
+
 export function waterClubModel(data){
   const b=data.buildings?.[923],a=data.areas?.[43];
   if(data.waterClub||b?.[0]!==5||b[1]!==3||b[3]!==''||
-    b[4]?.reduce((h,x)=>Math.imul(h,31)+x|0,0)!==556152552||
+    !clubOutline(b[4])||
     a?.[2]!=='tennis'||a[1]?.join(',')!==deck.flat().map(v=>Math.round(10*v)).join(',')||
     !data.sport?.some(s=>s.join(',')==='blue,641,-850,671,-783'))return data;
   return {...data,waterClub:b};
@@ -403,6 +414,49 @@ function tennis(env){
   }
 }
 
+// The west entrance photograph shows a low second fence with inset
+// rectangles and diagonal corner braces. It sits on the parapet cap,
+// outside the much taller green ball fence around the tennis courts.
+function clockRail(env,p){
+  const e=edge(env,p[5],p[6]),y=clubParapet,h=1.04,pitch=1.34,n=4;
+  const inset=-.119,centre=(-808.7-e.pos(0,0,inset)[2])*e.L/(p[6][1]-p[5][1]);
+  const finish='#384748';
+  for(const side of [-1,1]){
+    const start=centre+side*4.93,mid=start+side*n*pitch/2;
+    const left=mid-n*pitch/2,right=mid+n*pitch/2;
+    const a=e.pos(left,y,inset),b=e.pos(right,y,inset);
+    const normal=[-(b[2]-a[2])/(right-left),0,(b[0]-a[0])/(right-left)];
+    env.buf('clubMesh',a[0],a[2]).quad(a,b,e.pos(right,y+h,inset),e.pos(left,y+h,inset),
+      normal,uv(n*pitch*5,h*5),env.lin(finish));
+    e.block(mid,y+h,inset,n*pitch+.059,.062,.073,finish,'metal');
+    for(let j=0;j<=n;j++){
+      const u=start+side*j*pitch;
+      e.block(u,y,inset,.059,h,.067,finish,'metal');
+      if(j%2===0)continue;
+      const m=u+side*pitch/2;
+      for(const s of [-1,1]){
+        e.block(m+s*.205,y+.35,-.091,.042,.34,.038,finish,'metal');
+        e.block(m,y+h/2+s*.17-.021,-.091,.452,.042,.038,finish,'metal');
+        for(const t of [-1,1]){
+          const dx=pitch/2-.205,dy=h/2-.17;
+          env.box('metal',...e.pos(m+s*(.205+dx/2),y+h/2+t*(.17+dy/2)-.023,-.091),
+            Math.hypot(dx,dy),.046,.038,finish,e.yaw,0,s*t*Math.atan2(dy,dx));
+        }
+      }
+    }
+  }
+}
+
+// Leave the room, court and water-park geometry to full detail. Reuse
+// the compact shell behind the entrance and its shared small sign helper.
+export function compactClubClock(env,p){
+  if(!clubFootprint(p))return;
+  netMaterial(env.mats);
+  env.mats.clubWest??=westGlass();
+  clubClock(env);
+  clockRail(env,p);
+}
+
 function roofs(env,p,l,r){
   const {box,cyl}=env;
   surface(env,[...p.slice(0,12),l,r,...p.slice(14)],slab,'#898681');
@@ -425,6 +479,7 @@ function roofs(env,p,l,r){
   }
   clubHall(env,p);
   tennis(env);
+  clockRail(env,p);
 }
 
 export function waterClub(env,p){

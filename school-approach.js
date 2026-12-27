@@ -14,19 +14,24 @@ export function approachLaneX(x,z,h){
 }
 
 const uv=[[0,0],[0,.2],[.2,.2],[.2,0]];
+// Share the grade under the paint, the cones and the portable sign.
+export function approachSurface({at,ground},r,y,compact){
+  const [x,z,tx,tz]=at(r,0);
+  const axis=(d,v)=>[x+tx*d-tz*v,z+tz*d+tx*v];
+  const cells=new Map();
+  return (d,v,h)=>{
+    const mid=3*Math.floor(d/3)+1.5;
+    if(!cells.has(mid))cells.set(mid,roadCell((u,v)=>axis(mid+u,v),r.w,(a,b)=>ground(a,b)+y,compact));
+    return cells.get(mid)(d-mid,v,h);
+  };
+}
+
 export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
   const [x,z,tx,tz]=at(r,0);
   const axis=(d,v=0)=>[x+tx*d-tz*v,z+tz*d+tx*v];
   const batch=buf('kerb',x,z),rubber=lin('#24262a'),silver=lin('#efeee3');
   const yellow=lin('#ffc031'),up=[0,1,0];
-  // Two weathered lines stop short of the outbound garage. Share a height
-  // sample with the divider bases even at a change in gradient.
-  const cells=new Map();
-  const road=(d,v,h)=>{
-    const mid=3*Math.floor(d/3)+1.5;
-    if(!cells.has(mid))cells.set(mid,roadCell((u,v)=>axis(mid+u,v),r.w,(a,b)=>ground(a,b)+y,compact));
-    return cells.get(mid)(d-mid,v,h);
-  };
+  const road=approachSurface({at,ground},r,y,compact);
   // Both line strips lie in the central mesh column. Split each along
   // the pavement diagonal. At the north bend a single quad would sink
   // almost 25 mm below the middle of the compact road surface.
@@ -40,15 +45,16 @@ export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
     batch.quad(a,c,road(d+3,b,.008),road(d+3,l,.008),up,uv,tint);
   }
 
-  // Square rubber feet and three reflective bands on each taper.
-  const sides=compact?6:10;
-  const ring=(p,radius,h,i,n=sides)=>{
-    const a=2*Math.PI*i/n+Math.PI/4;
+  // The close view shows square pyramids, with the reflective tape
+  // running diagonally around the faces. Alternate its slope at each seam.
+  const sides=4;
+  const ring=(p,radius,h,i)=>{
+    const a=2*Math.PI*i/sides+Math.PI/4;
     return [p[0]+radius*Math.cos(a),p[1]+h,p[2]+radius*Math.sin(a)];
   };
   for(let d=first;d<=last;d+=spacing){
     const p=road(d,0,0);
-    const foot=(h,i)=>ring(p,.277,h,i,4);
+    const foot=(h,i)=>ring(p,.277,h,i);
     batch.quad(...[3,2,1,0].map(i=>foot(.055,i)),up,uv,rubber);
     for(let i=0;i<4;i++){
       const a=(i+1)*Math.PI/2;
@@ -58,11 +64,14 @@ export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
     const levels=[.055,.16,.23,.31,.38,.46,.53,.62];
     for(let i=0;i<sides;i++){
       const a=2*Math.PI*(i+.5)/sides+Math.PI/4;
-      const edge=(h,j)=>ring(p,.164-.19*h,h,j);
+      const edge=(h,j)=>{
+        const level=h===levels[0]||h===levels.at(-1)?h:h+(j%2?.036:-.036);
+        return ring(p,.207-.244*level,level,j);
+      };
       for(let k=1;k<levels.length;k++){
         const l=levels[k-1],h=levels[k];
         batch.quad(edge(l,i),edge(h,i),edge(h,i+1),edge(l,i+1),
-          [.982*Math.cos(a),.187,.982*Math.sin(a)],uv,k%2?rubber:silver);
+          [.985*Math.cos(a),.17,.985*Math.sin(a)],uv,k%2?rubber:silver);
       }
     }
     if(d===last)break;

@@ -29,6 +29,9 @@ export function clubView(d,remaining){
 // fencing, looking across a baseline towards the office tower.
 export function clubLook(hash){
   switch(hash){
+    // From the west lane. Keep the stone threshold and the top of
+    // the crest in shot together, even on a landscape display.
+    case '#clubclock':return {x:637,z:-808.7,d:20.23,yaw:-Math.PI/2,p:-.35,focus:7.63,fov:58};
     case '#waterpark':return {x:715,z:-801.6,d:34.8,yaw:2.12,p:.49,focus:3.8};
     case '#splash':return {x:707,z:-804.7,d:12.2,yaw:-1.59,p:.066,focus:2.05};
     case '#frog':return {x:746,z:-821,d:38.96,yaw:1.835,p:.18,focus:5.9};

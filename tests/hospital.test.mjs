@@ -6,7 +6,8 @@ import {hospitalSite,hospitalMap,hospitalBlocked,hospitalAxis,courtLift,
   makeHospitalCourts} from '../hospital-courts.js';
 import {junctionBlocked,makeHospitalJunction} from '../hospital-junction.js';
 import {hospitalSteps,makeHospitalEast} from '../hospital-east.js';
-import {hospitalTrip,hospitalView,hospitalSpeed} from '../hospital-ride.js';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {hospitalTrip,hospitalView,hospitalSpeed,hospitalLook} from '../hospital-ride.js';
 
 W.setData(data);
 W.prepRoads();
@@ -224,4 +225,54 @@ test('the two flared frames keep kerbs clear and the roadside name faces the tur
   const dx=-167.5-x,dz=-863-z;
   assert.ok((dx*Math.sin(angle)+dz*Math.cos(angle))/Math.hypot(dx,dz)>.7);
   assert.ok(y>ground(x,z)+2);
+});
+
+test('the hospital gate view frames the flared crown, split inscription and both tower crests',()=>{
+  const {x,z,yaw,p,d,focus,fov}=hospitalLook('#hospitalgate'),y=ground(x,z)+focus;
+  const cam=new PerspectiveCamera(fov,404/256,.05,500);
+  cam.position.set(x+d*Math.sin(yaw)*Math.cos(p),y+d*Math.sin(p),z+d*Math.cos(yaw)*Math.cos(p));
+  cam.lookAt(x,y,z);cam.updateMatrixWorld();
+  const screen=([x,y,z],u,v)=>{
+    const a=new Vector3(x,y,z).project(cam);
+    assert.ok(a.z<1&&Math.hypot((1+a.x)*202-u,(1-a.y)*128-v)<15,[a.x,a.y,u,v]);
+  };
+  const inscriptions=[],frames=[],flowers=new W.Buf();
+  makeHospitalJunction({...env,sign:(text,...p)=>inscriptions.push(p),buf:(material,x,z)=>{
+    if(material==='white')return flowers;
+    const mesh=new W.Buf();
+    frames.push({x,z,mesh});
+    return mesh;
+  }});
+  assert.equal(frames.length,2);
+  for(const {x,z,mesh} of frames){
+    let top=-Infinity;
+    for(let i=0;i<mesh.nv;i++){
+      const [a,y,b]=mesh.P.subarray(3*i,3*i+3);
+      top=Math.max(top,y);
+      if(roadGap(a,b)<=0)assert.ok(y>ground(a,b)+5);
+    }
+    if(x< -150)screen([x,top,z],48,127);
+  }
+  // Measured in the hospital's 404 × 256 daytime photograph.
+  screen(inscriptions[0],94,216);
+  screen(inscriptions[1],151,210);
+  screen(inscriptions[2],151,225);
+  screen([hospitalAxis,tower.top,-724.65],152,55);
+  const west=W.pts(D.buildings[920][4]);
+  const high=Math.max(...west.map(p=>ground(...p)))+.25+D.buildings[920][6].height;
+  screen([west[3][0],high,west[3][1]],280,126);
+  assert.ok(flowers.nv>0);
+  for(let i=0;i<flowers.nv;i++){
+    const [a,y,b]=flowers.P.subarray(i*3,i*3+3);
+    const lift=y-ground(a,b);
+    assert.ok(lift>.25&&lift<.47&&roadGap(a,b)>1);
+  }
+});
+
+test('the near crown retains an open sightline above the low roadside planting',()=>{
+  for(const [x,z] of [[-175.9,-852.8],[-172.3,-847]]){
+    assert.ok(junctionBlocked({x,z,k:0}));
+    assert.ok(!junctionBlocked({x,z,k:2}));
+  }
+  assert.ok(!junctionBlocked({x:-168,z:-844,k:0}));
 });

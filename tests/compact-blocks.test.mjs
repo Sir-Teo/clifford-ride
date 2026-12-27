@@ -7,7 +7,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 
 // The renderer only needs the drawing commands and dimensions for these
 // geometry tests. Do not allocate a DOM or a native canvas for every sheet.
-function build(tops,ground=()=>0){
+function build(tops,ground=()=>0,D){
   const mats={},night=[],batches={};
   const buf=name=>batches[name]??=new Buf();
   const noop=()=>{};
@@ -15,7 +15,7 @@ function build(tops,ground=()=>0){
   const before=globalThis.document;
   try{
     globalThis.document={createElement:()=>({getContext:()=>g})};
-    compactBlocks(tops,{buf,lin,ground,mats,night});
+    compactBlocks(tops,{buf,lin,ground,mats,night,D});
   }finally{
     if(before===undefined)delete globalThis.document;
     else globalThis.document=before;
@@ -100,4 +100,30 @@ test('the shell exclusions match the twelve detailed villas on 十八街 exactly
   assert.equal(street.length,12);
   assert.deepEqual(street.map(r=>r.p),detailed.map(v=>v.p.map(pair=>pair.map(n=>Math.round(n*100)/100))));
   assert.equal(street.filter(r=>r.name==='绿怡花园18街2号').length,1);
+});
+
+test('only the matched club shell stops at the clock parapet, retaining the survey height for the map',()=>{
+  const club=roofs.find(t=>t.p[0][0]===654.2&&t.p[0][1]===-875);
+  const D={waterClub:true};
+  const {compactRoof,compactTower}=build([club],undefined,D);
+  for(const mesh of [compactRoof,compactTower])assert.ok(Math.abs(heights(mesh)[1]-49.826)<.001);
+  assert.equal(club.top,58.3);
+  assert.ok(Math.abs(heights(build([club]).compactRoof)[1]-club.top)<.001);
+  const moved=structuredClone(club);
+  moved.p[5][1]+=.01;
+  assert.ok(Math.abs(heights(build([moved],undefined,D).compactRoof)[1]-club.top)<.001);
+});
+
+test('the compact terminal leaves exactly its south wall open for the boarding bays',()=>{
+  const terminal=roofs.find(t=>t.terminal);
+  const {compactRoof,compactTower}=build([terminal]);
+  const generic=build([{...terminal,terminal:false}]);
+  assert.equal(compactRoof.ni,generic.compactRoof.ni);
+  assert.equal(compactTower.nv,generic.compactTower.nv-4);
+  const wallEdges=[];
+  for(let i=0;i<compactTower.nv;i+=4){
+    const [x,,z]=compactTower.P.subarray(i*3,i*3+3);
+    wallEdges.push(terminal.p.findIndex(([a,b])=>Math.hypot(x-a,z-b)<.001));
+  }
+  assert.deepEqual(wallEdges,[0,1,3,4,5]);
 });

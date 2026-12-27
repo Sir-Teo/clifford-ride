@@ -26,6 +26,7 @@ function frontage(env,t){
       [0,1,0],uv,env.lin(col));
   }
   return {env,p:t.p,top:t.top,L,box,level,pane,flat,label,point,
+    across:[c,0,s],out:[-s,0,c],
     light:env.mats?.courtGlow?'courtGlow':'white',
     canopy:env.mats?.clubGlass?'clubGlass':'metal',
     cylinder:(u,y,v,r,h,col)=>env.cyl('metal',...point(u,y,v),r,h,col,10)};
@@ -112,18 +113,47 @@ function title(g,w,h){
 
 // The double-height visor is open below. Each of the 32 laminated
 // panels sits on dark steel purlins with a line of recessed downlights.
-function visor({box,flat,canopy,light}){
+function visor({box,flat,canopy,light,env,point,across,out,p}){
+  const steelwork=env.buf('metal',...p[2]),lenses=env.buf(light,...p[2]);
+  const shell=env.lin('#1d252c'),lens=env.lin('#fff4d8');
+  function pendant(u,v){
+    const rim=[],r=.082;
+    for(let k=0;k<8;k++){
+      const angle=k*Math.PI/4,c=Math.cos(angle),s=Math.sin(angle);
+      const n=[across[0]*c+out[0]*s,0,across[2]*c+out[2]*s];
+      const pos=point(u+r*c,43.427,v+r*s);
+      steelwork.v(...pos,...n,0,0,...shell);
+      steelwork.v(pos[0],43.698,pos[2],...n,0,1,...shell);
+      rim.push(lenses.v(...pos,0,-1,0,0,0,...lens));
+    }
+    const first=steelwork.nv-16;
+    for(let k=0;k<8;k++){
+      const l=first+2*k,h=first+2*((k+1)%8);
+      steelwork.tri(l,h,h+1,l,h+1,l+1);
+    }
+    for(let k=2;k<8;k++)lenses.tri(rim[0],rim[k-1],rim[k]);
+  }
   const a=26.14,w=18.72,d=5.08;
   box(35.5,43.05,-.098,20.91,.85,.56,steel);
-  flat(a,a+w,0,d+.12,43.833,'#92cad3',canopy);
+  // The outer panes cantilever past the last crossbar. Leave a fine
+  // joint over each beam. The raked clips are paired at internal joints
+  // and single on both ends, as in the view from directly below.
+  for(let i=0;i<8;i++)for(let j=0;j<4;j++){
+    const u=a+i*w/8,v=d*(j+1)/4;
+    flat(u+.007,u+w/8-.007,v-d/4+.007,v+(j===3?.54:-.007),
+      43.986,(i+j)%3?'#93cbd8':'#85c0cd',canopy);
+    for(const side of [-1,1]){
+      const b=u+(side>0?0:w/8),tip=b+side*.135;
+      const bracket=(x,y)=>point(x,y,v+.042);
+      steelwork.quad(bracket(b-.023,43.849),bracket(b+.023,43.849),
+        bracket(tip+.023,43.984),bracket(tip-.023,43.984),out,uv,env.lin(silver));
+      flat(tip-.043,tip+.043,v-.001,v+.085,43.971,ink);
+    }
+  }
   for(let i=0;i<=8;i++){
     const u=a+w*i/8;
     box(u,43.53,d/2,.151,.295,d,steel);
     box(u,43.811,d/2,.215,.063,d,aluminium);
-    if(i===0||i===8)continue;
-    for(let j=1;j<=3;j++){
-      box(u-.121,43.805,d*j/4,.29,.094,.131,aluminium);
-    }
   }
   for(let j=1;j<=4;j++){
     const v=d*j/4;
@@ -132,8 +162,7 @@ function visor({box,flat,canopy,light}){
     if(j===4)continue;
     for(let i=0;i<8;i++){
       const u=a+(i+.5)*w/8;
-      box(u,43.43,v,.145,.249,.145,ink);
-      flat(u-.066,u+.066,v-.066,v+.066,43.421,'#fdf2d9',light);
+      pendant(u,v);
     }
   }
   for(const u of [a+.26,a+w-.26]){
@@ -141,6 +170,7 @@ function visor({box,flat,canopy,light}){
     // Diagonal tension rods viewed in the yz plane.
     box(u,45.235,.38+4.1/2,l,.073,.076,silver,'metal',Math.PI/2,Math.atan2(2.9,4.1));
     box(u,46.6,.264,.23,.202,.52,steel);
+    box(u,43.756,4.48,.229,.262,.233,aluminium);
   }
 }
 
@@ -154,6 +184,36 @@ function fan({box,cylinder},u,offset){
     const a=offset+j*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
     box(u+1.056*c,40.79,v-1.056*s,1.812,.075,.175,colors[j],'white',a);
     box(u+1.953*c,40.715,v-1.953*s,.04,.144,.181,colors[j],'white',a);
+  }
+}
+
+// The east return has dark and lime bands of planting beside a
+// louvred wall. Tint the existing hedge texture on a shallow relief.
+// The shape behind the parapet is obscured in the opening photograph.
+function greenWall({env,p,point,across,box,flat}){
+  const leaves=env.buf('hedge',...p[2]),nx=-across[0],nz=-across[2];
+  const cols=14,rows=12;
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    const x=i/cols,y=j/rows,v=-4.48+4.05*x,h=37.92+4.51*y;
+    const wave=x+.074*Math.sin(4.36*y+1.9)-.12*y;
+    const spot=1-Math.hypot((x-.875)/.143,(y-.56)/.276);
+    const tint=spot>0?[1.92,1.41,.24]:wave<.21?[.39,.54,.47]:wave<.48?
+      [1.27,1.44,1.12]:[.41,.68,.99];
+    const k=.86+.117*Math.sin(i*7+j*9.4);
+    const id=leaves.v(...point(44.612-.18*k-.061*Math.max(0,spot),h,v),
+      nx,0,nz,v*.71,h*.71,...tint.map(c=>c*k));
+    if(i&&j)leaves.tri(id-cols-2,id-cols-1,id,id-cols-2,id,id-1);
+  }
+  box(44.746,37.9,-2.452,.469,4.53,4.055,'#2e4335','plain');
+  box(44.672,42.43,-3.974,.53,.17,7.3,cream);
+  const louvres=env.buf('metal',...p[2]);
+  // The top and rear of the blade are hidden by the soffit and wall.
+  for(let j=0;j<18;j++){
+    const y=38+j*.245;
+    flat(44.606,44.922,-7.63,-4.48,y,'#39434a');
+    louvres.quad(point(44.606,y,-7.63),point(44.606,y,-4.48),
+      point(44.606,y+.097,-4.48),point(44.606,y+.097,-7.63),
+      [nx,0,nz],uv,env.lin('#71787b'));
   }
 }
 
@@ -201,6 +261,7 @@ function portal(e){
     box(35.49,42.9,v,1.27,.18,.165,steel);
     box(35.49,42.844,v,1.18,.06,.139,cream,light);
   }
+  greenWall(e);
   fan(e,30.06,.095);fan(e,40.94,.284);
   visor(e);
 }
@@ -314,10 +375,18 @@ function entrance(e){
     for(const y of [.246,.638,1.06])
       box((a+b)/2,(y0+y1)*.5+y,-.102,len,.055,.049,ink,'metal',0,theta);
   }
-  // Dark fluted soffit with lighter ribs and recessed strip lights.
+  // Only the undersides and two faces of each soffit channel are
+  // exposed. Omit hidden caps and the face buried in the floor above.
+  const ribs=e.env.buf('metal',...e.p[2]);
   for(let i=0;i<76;i++){
-    const u=25.13+i*.274;
-    box(u,34.227,-3.833,.077,.151,7.68,i%4===1?'#a6977f':'#827869');
+    const u=25.13+i*.274,color=i%4===1?'#a6977f':'#827869';
+    e.flat(u-.0385,u+.0385,-7.673,.007,34.227,color);
+    for(const d of [-1,1]){
+      const corner=(y,v)=>e.point(u+d*.0385,y,v);
+      ribs.quad(corner(34.227,.007),corner(34.227,-7.673),
+        corner(34.378,-7.673),corner(34.378,.007),
+        e.across.map(v=>v*d),uv,e.env.lin(color));
+    }
   }
   for(const u of [27.5,30.9,34.43,38.15,41.76,45]){
     box(u,34.175,-3.25,.18,.11,1.19,steel);

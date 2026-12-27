@@ -68,3 +68,15 @@ test('pool, sprayer, frog and tennis presets have distinct close sightlines',()=
     assert.ok(cosine>Math.cos(.42),`${name} subject too far off axis`);
   }
 });
+
+test('the west lane frames the crest, clock dial and stone threshold together',()=>{
+  const {x,z,d,p,yaw,focus,fov}=clubLook('#clubclock');
+  const X=x+d*Math.sin(yaw)*Math.cos(p),Y=W.ground(x,z)+focus+d*Math.sin(p);
+  const Z=z+d*Math.cos(yaw)*Math.cos(p);
+  close(X,618,.02);close(Z,-808.7);
+  assert.ok(Y-W.ground(X,Z)>1.6&&Y-W.ground(X,Z)<2.6);
+  for(const [a,h] of [[634.64,49.56],[634.94,42.69],[632,31.3]]){
+    const elevation=Math.atan2(h-Y,a-X);
+    assert.ok(Math.abs(elevation+p)<fov*Math.PI/360-.01);
+  }
+});

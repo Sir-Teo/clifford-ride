@@ -94,6 +94,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
 
+The [street review](docs/street-review.md) tracks 42 starting points and 19 route stops. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
+
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.

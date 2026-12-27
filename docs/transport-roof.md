@@ -26,6 +26,14 @@ Both galleries meet the corresponding walls in the game. The southern gallery is
 
 The [南方+ opening photographs](https://www.sohu.com/a/533957177_100116740) show the lettering, glass visor, dark columns, hanging fans and opposite façade. The striped disc belongs on the north wall. The separate spherical sign at the shopping plaza stands farther west. [钟村生活圈](https://www.sohu.com/a/534846108_121123881) shows the rainbow fins facing the end of the south gallery.
 
+### South entrance details
+
+Compare the [front-on opening photograph](https://p8.itc.cn/q_70/images03/20220330/ca1db410a6824382b1107670e849cfe2.jpeg) published by 南方+ on 30 March 2022 with [the entrance in the game](https://teozeng.dev/clifford-ride/#boarding). The last row of glass projects beyond the front beam. Small metal fittings sit in pairs at the inner seams. Look up through the front of the visor to see three rows of eight round downlights. On the right behind the second fan, bands of dark and lime planting wrap the end of a louvred wall.
+
+The [south façade model](../transport-south.js) gives each of the 32 panes a separate edge, with an estimated 54 cm overhang at the front. The fastener dimensions, planting pattern and depth of the wall inside the coach floor are estimates. The planting uses the same generated leaf texture as the garden hedges.
+
+### Later street and roof references
+
 The [transit archive’s 26 October 2025 photographs](https://ctwiki.top/index.php?title=祈福新邨总站) show the different treatments of the two links, a blue shuttle ahead of a red bus, the west-side bus approach, white road hoops and the updated shop hoardings. The vehicle colours and frontages recall this period. The 312 still displays the historical 祈福新邨 destination. [Guangzhou Transport Bureau](https://jtj.gz.gov.cn/zwgg/ywgg/ggjt/gjxldzgg/content/post_11058335.html) announced a terminus change from 24 October 2026. The simulation has no fixed timetable.
 
 [Municipal filing, Figure 3](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=111) and [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) show the diagonal roof, repeated ribs and paired circular forms. The model treats the circles as eight grilles. It keeps a level roof at the east end where the plan suggests a lower terrace. The roof datum, pier positions, service walls, advertising artwork and the skyline reflected in the glazing remain approximate. No reference photograph ships as a texture.

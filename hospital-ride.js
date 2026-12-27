@@ -52,6 +52,8 @@ export function vehicleYardView(d,remaining){
 
 export function hospitalLook(hash){
   switch(hash){
+    // From 钟屏岔道 looking southwest across the sign to both towers.
+    case '#hospitalgate':return {x:-188.49,z:-864.4,d:22,yaw:2.525,p:-.289,focus:9.95,fov:58};
     case '#southdoors':return {x:-241.95,z:-640.95,d:28.7,yaw:0,p:-.39,focus:13.75};
     case '#skycourt':return {x:-242,z:-666,d:60,yaw:.08,p:1.14,focus:27};
     case '#westhall':return {x:-414.55,z:-615.9,d:32,yaw:.12,p:.15,focus:11.8};

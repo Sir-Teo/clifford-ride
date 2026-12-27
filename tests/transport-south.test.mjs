@@ -27,7 +27,7 @@ test('the mirrored portal on the east side of gallery 6-4 has both inscriptions 
   const hubs=cylinders.filter(([m,a,y,b,r])=>r>.16&&y>40&&v(a,b)<-1.5);
   assert.equal(hubs.length,2);
   assert.ok(u(hubs[1][1],hubs[1][3])-u(hubs[0][1],hubs[0][3])>10);
-  assert.equal(panels.courtGlow.ni,24*6);
+  assert.equal(panels.courtGlow.ni,24*6*3); // six triangles per octagonal lens
   // The pedestrian gallery enters between two side walls at a height
   // of 38.5 m. Allow for the upper and lower fascia beyond this opening.
   for(const [m,a,y,b,w,h,d] of boxes){
@@ -83,4 +83,58 @@ test('the canopy clears traffic and the upper glass panels form valid outward fa
     }
   }
   assert.ok(triangles<11000);
+});
+
+test('the projecting visor has eight independently jointed panes in each row and round pendants under three rows',()=>{
+  const {clubGlass:glass,courtGlow:lenses}=panels;
+  const local=(mesh,i)=>{
+    const [a,y,b]=mesh.P.subarray(3*i,3*i+3);
+    return [u(a,b),y,v(a,b)];
+  };
+  const panes=[];
+  for(let i=0;i<glass.nv;i+=4){
+    const [a,y,b]=local(glass,i),[A,Y,B]=local(glass,i+2);
+    if(y<43.9)continue;
+    assert.ok(y===Y&&a>26&&A<45&&b>0&&B<5.63);
+    panes.push([a,b,A,B]);
+  }
+  assert.equal(panes.length,32);
+  const bolts=[];
+  const {metal}=panels;
+  for(let i=0;i<metal.nv;i++){
+    const [a,y,b]=local(metal,i);
+    if(Math.abs(y-43.971)<.0001)bolts.push([a,b]);
+  }
+  assert.equal(bolts.length,64*4);
+  for(const [i,[a,b,A,B]] of panes.entries()){
+    const row=i%4;
+    if(row<3)assert.ok(panes[i+1][1]-B>.01);
+    else assert.ok(B>5.58,'glass lip projects beyond the last beam');
+    if(i>=4)assert.ok(a-panes[i-4][2]>.01);
+    const lights=[];
+    for(let j=0;j<lenses.nv;j++){
+      const [l,y,h]=local(lenses,j);
+      if(l>a&&l<A&&Math.abs(h-(row+1)*1.27)<.1){
+        assert.ok(y>43.4&&y<43.45&&lenses.N[4*j+1]===-127);
+        lights.push(l);
+      }
+    }
+    assert.equal(lights.length,row<3?8:0);
+    if(row<3)assert.ok(Math.abs((Math.min(...lights)+Math.max(...lights)-a-A)/2)<.001);
+  }
+});
+
+test('upper green wall faces the opening, stays behind the mirrored rail and clears the eastern fan',()=>{
+  const {hedge}=panels;
+  const tints=new Set();
+  let nearest=Infinity;
+  for(let i=0;i<hedge.nv;i++){
+    const [a,y,b]=hedge.P.subarray(i*3,i*3+3);
+    assert.ok(hedge.N[4*i]*c+hedge.N[4*i+2]*s< -125);
+    assert.ok(v(a,b)<-.4&&v(a,b)>-4.5&&y>37.9&&y<42.46);
+    nearest=Math.min(nearest,u(a,b)-40.94);
+    const [r,g]=hedge.C.subarray(i*4,i*4+2);
+    tints.add(Math.round(10*r/g));
+  }
+  assert.ok(hedge.nv>100&&nearest>2.1&&tints.size>=3);
 });

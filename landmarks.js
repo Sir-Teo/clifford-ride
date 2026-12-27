@@ -40,7 +40,7 @@ import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeBanshanGarden} from './banshan-garden.js';
 import {clubPool} from './club-pool.js';
-import {waterClub} from './water-club.js';
+import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
@@ -102,6 +102,9 @@ import {wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {xueyuanSite} from './school-approach.js';
+import {xueyuanCrossing} from './xueyuan-crossing.js';
+import {xueyuanPlanter} from './xueyuan-planter.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {wonderlandWest} from './wonderland-west.js';
 import {wonderlandFront} from './wonderland-front.js';
@@ -798,6 +801,11 @@ function occupiesHujingVerge(road,x,z){
 }
 function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
+  if(xueyuanSite(RD[192])){
+    const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
+    xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
+    xueyuanPlanter(corner);
+  }
   const paint=zebraPaint(crossings);
   if(paint){mats.zebra=paint.material;S.add(paint)}
   const tiles=!compact&&crossingTiles(crossings,W.D,inBld);
@@ -846,6 +854,17 @@ export function compactLandmarks(scene){
   gate();
   streets(true);
   metro(true);
+  // Keep the three street entrances at the same coordinates as the
+  // full scene, while limiting sign textures and omitting the interiors.
+  const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,{...o,pixelsPerMetre:60});
+  const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
+  if(W.D.hospitalNorth)makeHospitalJunction(site);
+  if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
+  const terminal=tops.find(t=>t.terminal);
+  if(terminal){
+    mats.stationGlass??=stationGlass(night);
+    makeTransportSouth(site,terminal);
+  }
   // Preserve the layered view from the balcony through to the track.
   const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)};

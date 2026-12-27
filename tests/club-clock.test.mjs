@@ -59,3 +59,54 @@ test('both reveal and dial are fully supported and have valid faces',()=>{
   // Includes the full fan of pitched approach pavers to the curb.
   assert.ok(triangles<4400);
 });
+
+test('each frosted panel spans adjacent beams and the divided fascia meets the outer beam',()=>{
+  const rails=boxes.filter(([mat,,,z,w,h,d])=>mat==='metal'&&h===.192&&d>3)
+    .map(b=>b[3]).sort((a,b)=>a-b);
+  const cross=boxes.filter(([mat,,y,,w,h])=>mat==='plain'&&y===36.814&&w>11&&h===.213)
+    .map(b=>b[1]).sort((a,b)=>b-a);
+  assert.equal(rails.length,9);assert.equal(cross.length,7);
+  const {P,nv}=panels.foyer;
+  const panes=new Set(),lip=new Set();
+  const close=(x,y)=>Math.abs(x-y)<.0001;
+  for(let k=0;k<nv;k+=4){
+    const [x,y,z,X,Y,Z,A,B]=P.subarray(3*k,3*k+8);
+    const i=rails.findIndex(v=>Math.abs(z-v)<.01);
+    assert.ok(i>=0&&i<8&&Math.abs(Z-rails[i+1])<.01);
+    if(close(y,B)){
+      const j=cross.findIndex(v=>close(x,v));
+      assert.ok(j>=0&&j<6&&close(A,cross[j+1]));
+      assert.ok(y>36.837&&y<36.837+.192);
+      panes.add(i+','+j);
+    }else{
+      assert.ok(close(x,X)&&close(x,A)&&close(Y,y)&&B>37.3);
+      assert.ok(Math.abs(x-cross.at(-1))<.05);
+      lip.add(i);
+    }
+  }
+  assert.equal(panes.size,48);
+  assert.equal(lip.size,8);
+  const clips=boxes.filter(([mat,,y])=>mat==='metal'&&y===36.987);
+  assert.equal(clips.length,16);
+  for(const [,x,y,z,,,d] of clips){
+    assert.ok(x+d/2>cross.at(-1)&&x-d/2<cross.at(-1)-.036);
+    assert.ok(rails.some(v=>Math.abs(z-v)<.07));
+  }
+  const lights=boxes.filter(([mat,,y])=>mat==='metal'&&y===36.765);
+  assert.equal(lights.length,21);
+  for(const [,x,y,z,,h] of lights){
+    assert.ok(rails.some(v=>close(z,v)));
+    assert.ok(x>cross.at(-1)&&x<cross[0]&&y+h>=36.837);
+  }
+});
+
+test('both entrance pulls are attached near the side panes, clear of the central display',()=>{
+  const handles=boxes.filter(([mat,,,,w,h])=>mat==='metal'&&w===.042&&h===.91);
+  assert.equal(handles.length,2);
+  for(const [,x,y,z,,,d] of handles){
+    assert.ok(Math.abs(Math.abs(z+808.7)-1.804)<.04);
+    const brackets=boxes.filter(([mat,X,Y,Z,w,h,D])=>mat==='metal'&&Z===z&&
+      Y>y&&Y<y+.91&&X-D/2<x+d/2&&X+D/2>=635.46-.436-.18/2);
+    assert.equal(brackets.length,2);
+  }
+});

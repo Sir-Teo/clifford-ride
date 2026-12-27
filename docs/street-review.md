@@ -1,0 +1,48 @@
+# Street review
+
+Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The checklist covers all 42 [street starts](../ride-starts.js) plus three fixed views. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+
+## Compact street checks
+
+These four locations were inspected at 960 × 540 in compact mode. The hospital view exposed two roadside trees hiding the large crown. The model now omits those trees. The clock, terminal glass and hospital marker replace missing or generic details. For the next comparison use the same sightline at [full](https://teozeng.dev/clifford-ride/?quality=full#xueyuannorth) and [compact quality](https://teozeng.dev/clifford-ride/?quality=compact#xueyuannorth). Look for disappearing details, floating objects and blocked sightlines as the camera moves.
+
+- [x] **Hospital junction** · [#hospitalgate](https://teozeng.dev/clifford-ride/#hospitalgate) is a fixed view. Compare the flare, emblem, bilingual wall and tower roofs with the [hospital photograph](hospital.md#钟屏岔道-approach). Check that the letters remain legible against the stone.
+- [x] **Resort** · Open [#clubclock](https://teozeng.dev/clifford-ride/#clubclock) or start at [#club](https://teozeng.dev/clifford-ride/#club), ride south about 64 m and look left. Compare the [clock hands and ironwork](water-club.md#the-clock-entrance-from-the-lane), then look under the glass for lights and door pulls.
+- [x] **Terminal** · Use the fixed [#boarding](https://teozeng.dev/clifford-ride/#boarding) view to compare the [projecting glass edge, fittings and downlights](transport-roof.md#south-entrance-details). Check whether the planting wraps behind the right fan.
+- [x] **School crossing** · Ride [#xueyuannorth](https://teozeng.dev/clifford-ride/#xueyuannorth) towards 鸿福路. Compare the striped cone faces and hanging cord with the [December 2022 Baidu street views](school-garage.md#the-crossing-at-鸿福路). Watch the tyres cross the yellow teeth before the zebra.
+
+## Earlier work to revisit by district
+
+The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/commit/8dd9af6285a09f336f1d260cdafe2c75753da8fa) and [18th Street panorama](https://github.com/Sir-Teo/clifford-ride/commit/cb6caf61b0c5ec49d63dfa3749d026f26b3b07f9) predate this batch. For uncertain spacing, compare the [overhead plans](neighbourhood-review.md#overhead-comparison) with the cited imagery before changing the street.
+
+- [ ] **North entrance** · Check [#maingate](gate-tower.md) under both inner spans, [#hospital](hospital.md) between the curved entrance and fountain, and [#fuyi](fuyi.md) for shop signs across the road.
+- [ ] **Metro and hotel** · Follow the sightlines from [#metrob](shiguanglu.md) at Exit B, under the [#terminal](transport-roof.md) crossing and past the [#office](office.md) fountain.
+- [ ] **鸿福路** · Check the westbound mall bend at [#wonderland](wonderland-evidence.md) and the glazed bridge at [#mingwang](mingwang.md).
+- [ ] **Clifford Square and 活力花园** · Compare [#busyard](oldyard.md) platform gaps, [#yard](vehicle-yard.md) sawtooth roofs and the [#huoli](huoli-layout.md) canopy after the bend.
+- [ ] **学院路 and 绿怡花园** · Take [#xueyuan](school-garage.md) south to check the flat lane and garage openings. Compare the lawn approach at [#academy](academy.md), gates at [#ride18](garden-lane.md) and paired versus detached porches at [#ride9](garden-terraces.md).
+- [ ] **Villa streets** · Read the signs at [#aqu](aqu-evidence.md) and [#bqu](bqu-evidence.md) in motion. Check arch spacing at [#cqu](cqu-evidence.md) and views into the shaded courts at [#equ](equ-evidence.md).
+- [ ] **East schools and sports** · Check the court fences at [#culture](culture-club.md) and sightlines to the school gate and kindergarten at [#yuxian](yuxian-evidence.md).
+- [ ] **West schools and 晋福路** · Check the two gold signs at [#mingdu](mingdu-evidence.md), the entrance at [#estates](estates-school.md), the climb beside [#yuxiu](yuxiu-evidence.md) and the bend to the gym at [#yuzhengride](yuzheng-evidence.md).
+- [ ] **Western hills** · Check bridge access at [#shanquan](shanquan-evidence.md), the fountain at [#yueming](yueming-evidence.md), the dome at [#crescent](crescent-club.md) and the oval sign at [#breeze](breeze-evidence.md).
+- [ ] **Southwest slopes** · Check downhill tower gaps at [#xiaofeng](xiaofeng.md), tiled roofs at [#kornville](kangyi-villas-evidence.md), the turn to the fountain at [#haiqing](haiqing-evidence.md) and balcony pairs at [#kangyi](kangyi-evidence.md).
+- [ ] **湖景居** · Check [#hujing](hujing-evidence.md) villa turns, the raised court at [#station](fire-station.md) and the path beside the pale L-shaped block at [#hujing1](kangyi-infill.md).
+- [ ] **Lake and east shore** · Compare villa widths at [#haojing](hupan.md), gate clearance to the red portico at [#lakeside](lakeside-kindergarten.md), the low row at [#yihu](shore-evidence.md) and the glazed entrance at [#tianhu](shore-evidence.md).
+
+## Map stops and automated coverage
+
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) projects each [stop](../navigation.js) onto a nearby rideable road. Check the last stretch to the actual entrance manually. These are the 19 stop labels in atlas order, grouped for review.
+
+- [ ] **0–4** · Clifford Avenue, Clifford Hospital, Clifford School, Main gate, Clifford Lake.
+- [ ] **5–9** · Lakeview homes, Lakeside towers, Hilltop towers, Mall and towers, Zone A villas.
+- [ ] **10–14** · Clifford Estates School, “Metro, Line 22”, Clifford Wonderland, Tiled-roof homes, Kangyi homes.
+- [ ] **15–18** · Zone E villas, Clifford Hotel, Mingdu towers, Hillside towers.
+
+Run from the repository root. The [bookmark test](../tests/ride-starts.test.mjs) checks pose data and distance to a rideable road. The route audit compares connectivity before and after junction repairs. The atlas writes a matching CSV with road indices.
+
+```sh
+node --test tests/ride-starts.test.mjs
+node tools/route_audit.mjs /tmp/ride-routes.html
+node tools/ride_atlas.mjs /tmp/rides.html
+```
+
+The current export has **342 distinct ordered pairs** (19 × 18) on **89 distinct road indices**. Reverse a [sample trip](route-planner.md#what-to-try-first) to check one-way differences, then explore side streets outside those paths. The [map browser tests](route-planner.md#check-the-current-map) exercise controls. The [older guided runs](route-planner.md#historical-coverage-and-faults-in-the-former-guided-build) measured a previous build. Neither establishes visual accuracy in the current 3D ride.

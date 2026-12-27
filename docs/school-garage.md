@@ -55,3 +55,11 @@ In the 28 December 2022 Baidu panoramas, [the view towards the crossing](https:/
 The paint and cord end before the garage. The model places seven cones 5 m apart and gives the northbound table a 4.30 m span, 1.88 m length and 5 cm rise. The lane coverage, exact spacing, number of cones, rib depths and present-day condition are uncertain. The opposite lane stays flat. The divider has a collision boundary, and starting on it from the map puts the rider in the right-hand lane. Neither the map export nor the position of the crossing has changed.
 
 Run `node --test tests/school-approach.test.mjs tests/speed-humps.test.mjs tests/school-garage.test.mjs` to check the road heights, contact timing, clearances and driveway openings.
+
+### Details at the first cone
+
+Baidu’s [28 December 2022 view from the zebra](https://map.baidu.com/@12616783,2611978,19z#panoid=09004800122212280820345916P&panotype=street&heading=117&pitch=-16&l=19&tn=B_NORMAL_MAP) shows a straight and left arrow behind a white bar, a broken lane edge, a portable sign, diagonal bands on square tapers and a rounded white planter. The [view back along the divider](https://map.baidu.com/@12616784,2611970,19z#panoid=09004800122212280820370606P&panotype=street&heading=7&pitch=-10&l=19&tn=B_NORMAL_MAP) shows the blank reverse of the sign and helps locate the arrow between the first two cones. Turn [towards 绿怡花园](https://map.baidu.com/@12616783,2611978,19z#panoid=09004800122212280820345916P&panotype=street&heading=266&pitch=0&l=19&tn=B_NORMAL_MAP) for the dark framed panel beside the crossing.
+
+[The crossing](../xueyuan-crossing.js) uses the same road triangles as the cones. The frame stands on the centre lines. On the school side, [the planter](../xueyuan-planter.js) follows the grade around an existing tree and leaves the 2.1 m pavements open. The opposite panel uses a newly drawn skyline, woodland and place names. The advertisement, portable sign, dimensions and precise offsets are interpretations. Both quality settings use these details. The game includes no street photographs.
+
+Run `node --test tests/xueyuan-crossing.test.mjs tests/xueyuan-planter.test.mjs` to check paint clearance, sign locations and the planter corners.
