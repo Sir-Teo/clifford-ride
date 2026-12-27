@@ -1,3 +1,5 @@
+import {birdCourt,courtRail} from './mingwang-sculpture.js';
+import {wonderlandLink,linkReturns,parkingEntry} from './mingwang-gate.js';
 import {makeForecourt} from './mingwang-forecourt.js';
 import {makeMingwangShops} from './mingwang-shops.js';
 // Shared commercial bases, using the November 2024 approved plan.
@@ -342,8 +344,11 @@ export function makeMingwangPodium(W){
   }
   W.box('plain',642.6,y+4.53,-662.96,17.43,.37,5.19,bone);
   serviceRoof(W);
-  W.sign('↓ B1  商场',714.19,35.115,-631.68,0,4.43,1.23,
-    {fg:'#ffebce',bg:'#632f25',fill:.59,glow:.86});
+  wonderlandLink(W);
+  linkReturns(W);
+  parkingEntry(W);
+  birdCourt(W);
+  courtRail(W);
 }
 
 // Single entrance for 5座. The pavement rises about half a metre across

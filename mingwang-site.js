@@ -36,8 +36,8 @@ export const courtRings=[courtPlan,eastCourtPlan];
 // 2025 aerial. Preserve the separate garage road and the narrow green
 // median of Hongfu Road. The paving pattern is based on the shop photos.
 export const forecourt=[
-  [[628,-641],[634,-647],[662,-642],[775,-639],[782,-628],[777,-622],
-   [767,-624],[762,-625],[742,-624],[735,-620],[728,-616.7],[637,-617.9],[629,-624]],
+  [[628,-641],[634,-647],[662,-642],[775,-639],[796.4,-638],[794.6,-628],
+   [791.6,-621.7],[788.4,-618.45],[784,-617],[762,-617],[742,-617],[735,-617],[728,-616.7],[637,-617.9],[629,-624]],
   [[775,-639],[778,-677],[799,-719],[810,-711],[808,-690],
    [800,-671],[795,-642],[782,-628]],
   [[779,-729],[767,-739],[771,-754],[781,-777],[784.9,-787],
@@ -57,6 +57,9 @@ function onPaving(p,x,z){
 // row against the garage drive and the real perimeter lights stay put.
 export function mingwangBlocked({x,z,k},includeNorth=true){
   if(k>2)return false;
+  // The south apron is paved right up to the road. Only the sparse
+  // planter trees appear here in the 2022 drive along the shop front.
+  if(x>737&&x<797&&z> -636&&z< -615)return true;
   if(includeNorth&&x>=767&&x<=848&&z>=-858&&z<=-722&&onPaving(forecourt[2],x,z))return true;
   if(x<628||x>810||z< -734||z> -615.5)return false;
   if(onPaving(forecourt[0],x,z)||onPaving(forecourt[1],x,z))return true;

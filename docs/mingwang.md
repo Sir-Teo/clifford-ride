@@ -30,9 +30,17 @@ The [Fang neighbourhood gallery](https://www.fang.com/xiaoqu/gz-2811177020/) sho
 
 ### Looking through the court links
 
-From the steps off 鸿福路, [look through the red-framed link](../index.html#courtlink) towards the next shopping court. The [four court links](../mingwang-links.js) now use the same translucent glazing as the escalator guards, with handrails set back inside, lit ceiling panels and a separate bank of lights under each deck. The paired escalator landings have inset glazed doors with metal meeting frames.
+From the steps off 鸿福路, [look up at the south link](../index.html#courtlink). At either end of the sign you can still see through the red-framed glazing towards the next shopping court. The [four court links](../mingwang-links.js) now use the same translucent glazing as the escalator guards, with handrails set back inside, lit ceiling panels and a separate bank of lights under each deck. The paired escalator landings have inset glazed doors with metal meeting frames.
 
 The 2024 plan establishes the positions. The poolside photograph shows the red edge of a link with sky visible above it. The exact extent of glass, roof cover, door and lighting details on each span remain estimates. The two bands of mirror glass visible in the December 2024 bus lane photographs belong to the [separate 6-4 crossing](transport-roof.md#from-the-bus-lanes-to-the-shops) at 1座.
+
+### The Wonderland II entrance on 鸿福路
+
+Baidu street imagery from 28 December 2022 shows the entrance from [across the parking drive](https://map.baidu.com/@12617356.59,2612011.31,19z#panoid=09004800122212280841132286P&panotype=street&heading=325&pitch=4&l=19&tn=B_NORMAL_MAP) and [a little farther east](https://map.baidu.com/@12617366.53,2612010.86,19z#panoid=09004800122212280841118536P&panotype=street&heading=317&pitch=6&l=19&tn=B_NORMAL_MAP). The south face carries a large white 祈福缤纷世界 / CLIFFORD WONDERLAND II inscription among orange and yellow flowers. Notice the coloured bands at its left, vertical red fins over the western pier, stone cladding, short curved canopy and green striped awning. At pavement level there is a metal booth, parking signage, a 5 speed marker and rows of ball-shaped stone bollards.
+
+Turn east for [the sculpture at the bend](https://map.baidu.com/@12617366.53,2612010.86,19z#panoid=09004800122212280841118536P&panotype=street&heading=38&pitch=4&l=19&tn=B_NORMAL_MAP). [The reverse angle](https://map.baidu.com/@12617390.96,2611994.25,19z#panoid=09004800122212280838255336P&panotype=street&heading=332&pitch=2&l=19&tn=B_NORMAL_MAP) separates the golden ribs from the planting and white barrier. The [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227756/427193) helps locate the island relative to the turn.
+
+The [modelled sign](../mingwang-gate.js) occupies about 14 m of the 23.4 m span. Its size, lettering, flower relief and illumination are approximations. The [sculpture](../mingwang-sculpture.js) uses two simplified bird silhouettes. The rib count, bed diameter, booth position and street furniture spacing are estimates. The parked cars still vary from those in the panoramas. All details use game geometry and lettering, with no panorama pixels included.
 
 ## Fitting the outlines
 
