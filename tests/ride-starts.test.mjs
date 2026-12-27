@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {rideStart,districts} from '../ride-starts.js';
-import {westViews,hongfuDetailViews,squareViews,villaViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
+import {southViews,landmarkGroups,westViews,hongfuDetailViews,squareViews,villaViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
 import {inJunction} from '../fuhua-junction.js';
 
 W.setData(data);W.prepRoads();
@@ -12,7 +12,7 @@ const {nearRoad}=roadIndex(W.roads);
 
 const streets=`maingate metrob ride18 turn18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
-    station mingdu huoli yuxian yuxiuclimb gymroad moonentry moonwalk breezeentry rainbowdrive elite serenity yuxiangate breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
+    station mingdu huoli yuxian yuxiuclimb gymroad moonentry moonwalk breezeentry rainbowdrive tileclimb upperclimb fanentry hujing12 hu18 hujingrise elite serenity yuxiangate breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
 
 test('street bookmarks start on the road without a route, speed or camera override',()=>{
@@ -38,7 +38,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'seventh','springbridge','clubdrive','mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'kywalk','lakebend','peakdrive','peakreturn','palmbank','firecourt','seventh','springbridge','clubdrive','mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{
@@ -108,4 +108,27 @@ test('western school views and both Mingdu signs lead to their local drive',()=>
   }
   assert.deepEqual(starts,new Set(['#mingduentry','#estatesdrive','#yuxiuclimb','#yuxiuentry','#yuzhengride','#gymroad','#carelane']));
   assert.ok(rideStart('#mingduentry').z< -134);
+});
+
+test('the southwest views lead to a local start and all gallery choices are distinct in each language',()=>{
+  const labels=[new Set(),new Set()];
+  function check([en,zh]){
+    for(const [i,text] of [en,zh].entries()){
+      assert.ok(text&&!labels[i].has(text),text);
+      labels[i].add(text);
+    }
+  }
+  for(const group of [...landmarkGroups,...districts])check(group);
+  for(const [,,rows] of districts)for(const [,en,zh] of rows)check([en,zh]);
+  for(const group of [photoNames,gardenNames,...landmarkGroups.map(g=>g[2])])
+    for(const label of Object.values(group))check(label);
+  for(const [hash,[,,target]] of Object.entries(southViews)){
+    const p=rideStart(target),view=landmarkLook(hash,W.ground);
+    assert.ok(p&&view,hash);
+    const {yaw,d}=view,span=d*Math.cos(view.p);
+    const x=view.x+Math.sin(yaw)*span,z=view.z+Math.cos(yaw)*span;
+    const height=W.ground(view.x,view.z)+view.focus+d*Math.sin(view.p)-W.ground(x,z);
+    assert.ok(Math.hypot(p.x-x,p.z-z)<240,hash);
+    assert.ok(height>1&&(hash==='#hiproofs'?height<50:height<6),hash+' '+height);
+  }
 });

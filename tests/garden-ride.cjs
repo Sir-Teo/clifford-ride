@@ -121,6 +121,9 @@ async function run(browser,label){
     '#wonderland':119,'#mingwang':45,'#huoli':42,'#yard':44,'#busyard':47,
     '#mingduentry':83,'#estatesdrive':51,'#yuxiuclimb':96,'#yuxiuentry':32,'#gymroad':31,'#carelane':31,
     '#seventh':120,'#springbridge':19,'#moonentry':5,'#moonwalk':9,'#breezeentry':92,'#rainbowdrive':55,'#clubdrive':31,
+    '#station':88,'#hujing1':97,'#tileclimb':57,'#upperclimb':76,'#kywalk':32,'#lakebend':23,
+    '#peakdrive':67,'#peakreturn':65,'#fanentry':40,'#palmbank':39,'#firecourt':38,
+    '#hujing12':163,'#hu18':202,'#hujingrise':43,
     '#culture':76,'#yuxian':114,'#tenniscourt':20,'#hoopcourt':28,'#elite':47,
     '#serenity':72,'#yuxiangate':20,'#yuxianfield':86,'#coveredwalk':48,
     '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
@@ -130,7 +133,9 @@ async function run(browser,label){
     const leg=await page.evaluate(({start,distance})=>{
       let advance=0,drift=0;
       const dx=Math.sin(start.h),dz=-Math.cos(start.h);
-      for(let i=0;i<420&&advance<distance;i++){
+      // Longer streets and steep garden paths need more simulation time.
+      const limit=Math.max(420,Math.ceil(distance*12));
+      for(let i=0;i<limit&&advance<distance;i++){
         ride.tick(.05);
         const x=ride.bike.x-start.x,z=ride.bike.z-start.z;
         advance=x*dx+z*dz;

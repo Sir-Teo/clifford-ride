@@ -15,6 +15,9 @@ async function launch(browser,view,quality,night){
   });
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
+  if(view==='moonjets')await page.getByRole('button',{name:/^Yueming · Twelve jets/}).click();
+  if(view==='kycourtyard')await page.getByRole('button',{name:/^Kangyi · Looking back/}).click();
+  if(view==='firebays')await page.getByRole('button',{name:/^Fire station · Appliance bays/}).click();
   if(view==='estatesgrove')await page.getByRole('button',{name:/^Estates School · Garden/}).click();
   if(view==='yuxiubays')await page.getByRole('button',{name:/^Yuxiu · Hill parking/}).click();
   if(view==='serenityline')await page.getByRole('button',{name:/^Funing Road · Kindergarten crossing/}).click();
@@ -47,6 +50,9 @@ async function launch(browser,view,quality,night){
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
   }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
+      moonjets:[-973,44.75,671.6,'#moonentry',-993.739,691.179],
+      kycourtyard:[-257.2,15.55,837.5,'#kywalk',-290.6,837.15],
+      firebays:[-455,17.199,893,'#firecourt',-461.6,859],
       estatesgrove:[-688,14.85,-61,'#estatesdrive',-688,-112],
       yuxiubays:[-1099,30.56,105.6,'#yuxiuclimb',-1118,102.35],
       serenityline:[1171.7,35.81,209.5,'#serenity',1171.17,208.75],
@@ -83,6 +89,9 @@ async function launch(browser,view,quality,night){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   try{
+    await launch(browser,'moonjets','compact',false);
+    await launch(browser,'kycourtyard','full',true);
+    await launch(browser,'firebays','compact',false);
     await launch(browser,'estatesgrove','full',false);
     await launch(browser,'yuxiubays','compact',true);
     await launch(browser,'parkride','compact',true);

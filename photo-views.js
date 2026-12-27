@@ -19,7 +19,7 @@ export const photoNames={
   '#lakeview':['Lake and towers','湖畔 · 倚湖湾'],
   '#hedgewalk':['Hedge walk','绿篱小径'],
   '#laundry':['Laundry balconies','晾衣阳台'],
-  '#tortoise':['Qianse · Tortoise and rabbit','千色园 · 龟兔竞赛场'],
+  '#tortoise':['Qianse · Tortoise and rabbit','千色园 · 龟兔雕塑'],
   '#brickwalk':['Qianse · Brick path','千色园 · 林荫砖径']
 };
 export const photoLook=(hash,ground)=>lakeLook(hash,ground)||hedgeLook(hash,ground)||
@@ -112,7 +112,7 @@ export const northGroups=[
   ['Gate and hospital','正门与医院',gateHospitalViews],
   ['Fuhua and Yingfu roads','福华路与迎福路',junctionViews],
   ['Mingwang and Hongfu Road','名望天下与鸿福路',hongfuViews],
-  ['Jinshan Avenue West','金山大道西',jinshanViews]
+  ['Jinshan Avenue West · Signs and lanes','金山大道西 · 标志与车道',jinshanViews]
 ];
 export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
 
@@ -134,7 +134,7 @@ export const lakeViews={
 };
 export const shoreViews={
   '#villapaving':['Haojing · Paving and garages','豪景西路 · 铺地与车库','#haojingsouth'],
-  '#villagap':['Haojing · Cross path','湖畔豪庭 · 宅间小径','#hupangap'],
+  '#villagap':['Haojing · Cross path','湖畔豪庭 · 宅间小径东望','#hupangap'],
   '#villapalms':['Haojing · Palm avenue','豪景西路 · 棕榈道','#haojing'],
   '#schoolarch':['Lakeside · Gatehouse','倚湖湾幼儿园 · 门房','#kindergate'],
   '#courtyardplay':['Lakeside · Spiral slide','倚湖湾幼儿园 · 螺旋滑梯','#playride'],
@@ -175,7 +175,7 @@ export const hongfuDetailViews={
 export const squareViews={
   '#oldroofline':['Former terminal · Three roofs','原祈福巴士总站 · 三排车棚','#busyard'],
   '#oldentrance':['Former terminal · Xueyuan Road','原祈福巴士总站 · 学院路入口','#busyard'],
-  '#southaisle':['Former terminal · South aisle','原祈福巴士总站 · 南通道','#shelters'],
+  '#southaisle':['Former terminal · South aisle view','原祈福巴士总站 · 南通道东望','#shelters'],
   '#depotroofs':['Vehicle depot · Folded roofs','车场 · 锯齿形棚顶','#depotlane'],
   '#depotbays':['Vehicle depot · Diagonal bays','车场 · 斜列车位','#depotlane'],
   '#northparking':['Vehicle depot · North curb','车场 · 北侧车位','#yard'],
@@ -238,7 +238,7 @@ export const westViews={
 };
 
 export const hillViews={
-  '#seventhstreet':['Spring Garden · Seventh Street','山泉居 · 七街','#seventh'],
+  '#seventhstreet':['Spring Garden · Along Seventh Street','山泉居 · 七街东望','#seventh'],
   '#springrail':['Spring Garden · Bridge rail','山泉居 · 白桥栏','#seventh'],
   '#springdoor':['Spring Garden · Across the bridge','山泉居 · 过桥入户','#springbridge'],
   '#springstream':['Spring Garden · Weirs','山泉居 · 叠水','#seventh'],
@@ -257,14 +257,46 @@ export const hillViews={
   '#crescentpools':['Hillside Club · Pool terraces','半山会所 · 双层水景','#breezeentry']
 };
 
+export const southViews={
+  '#tilelane':['Kornville · Lower climb','康怡雅园 · 山脚','#tileclimb'],
+  '#kornporch':['Kornville · Covered doors','康怡雅园 · 门廊','#upperclimb'],
+  '#hiproofs':['Kornville · Roof terraces','康怡雅园 · 坡屋顶','#upperclimb'],
+  '#kornupper':['Kornville · Hillside blocks','康怡雅园 · 山坡住宅','#upperclimb'],
+  '#kysteps':['Kangyi · Stairs and balconies','康怡三街 · 楼梯与阳台','#kangyi'],
+  '#kyend':['Kangyi · South elevation','康怡居 · 南面','#kywalk'],
+  '#kyscooters':['Kangyi · Parked scooters','康怡居 · 步道旁的电动车','#kywalk'],
+  '#kycourtyard':['Kangyi · Looking back','康怡居 · 回望庭院','#kywalk'],
+  '#lakecorner':['1st Street · Garden corner','湖景一街 · 花园转角','#lakebend'],
+  '#lakecross':['1st Street · Cross paths','湖景一街 · 横向小径','#lakebend'],
+  '#peakgate':['Xiaofeng · Entrance','晓峰园 · 正门','#peakdrive'],
+  '#peakbooth':['Xiaofeng · Gatehouse','晓峰园 · 岗亭','#peakdrive'],
+  '#peakparking':['Xiaofeng · Hillside parking','晓峰园 · 山坡车位','#peakdrive'],
+  '#peakview':['Xiaofeng · Down the hill','晓峰园 · 下望','#peakreturn'],
+  '#fanarch':['Haiqing · Fan sculpture','海晴居 · 扇形雕塑','#fanentry'],
+  '#conches':['Haiqing · Conch pool','海晴居 · 海螺水池','#fanentry'],
+  '#frogpiers':['Haiqing · Frog piers','海晴居 · 青蛙水景','#palmbank'],
+  '#haiqingpool':['Haiqing · Fountain','海晴居 · 喷泉','#fanentry'],
+  '#firstplate':['1st Street · Street plate','湖景一街 · 路牌','#station'],
+  '#stationgate':['Fire station · Approach','消防站 · 入口','#firecourt'],
+  '#firebays':['Fire station · Appliance bays','消防站 · 车库','#firecourt'],
+  '#firehoops':['Fire station · Basketball court','消防站 · 篮球场','#firecourt'],
+  '#firestreet':['Fire station · Facing east','消防站 · 向东望','#station'],
+  '#twelfthwest':['12th Street · West','湖景十二街 · 向西望','#hujing'],
+  '#twelfthnorth':['12th Street · North','湖景十二街 · 向北望','#hujing12'],
+  '#ivywall':['Hujing Road · Ivy wall','湖景路 · 绿墙','#hujingrise'],
+  '#eighteenthwest':['18th Street · Lake View','湖景十八街 · 向西望','#hu18'],
+  '#yellowtable':['Hujing Road · Yellow triangles','湖景路 · 三角形标线','#hujingrise']
+};
+
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
   ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
   ['Villa streets','别墅街区',villaViews],
   ['Eastern schools and sport','东区学校与运动场',eastViews],
   ['Western schools and Jinfu Road','西区学校与晋福路',westViews],
-  ['Western hills','西部山坡',hillViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews};
+  ['Western hill landmarks','西部山坡地标',hillViews],
+  ['Southwest slopes and Lake View','西南山坡与湖景居',southViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews,...southViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -284,7 +316,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=(Object.hasOwn(hillViews,hash)||Object.hasOwn(westViews,hash)||Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+    const span=(Object.hasOwn(southViews,hash)||Object.hasOwn(hillViews,hash)||Object.hasOwn(westViews,hash)||Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
       ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
@@ -352,6 +384,34 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#crescentsail':return eye(-1083,501,28.44,102,9,18,53);
     case '#crescenttennis':return eye(-1093,451,30.05,91,3,14,51);
     case '#crescentpools':return eye(-1014.1,455.7,32.42,233,7,17,58);
+    case '#tilelane':return eye(-596.9,592,13.7,263,12,23,53);
+    case '#kornporch':return eye(-812.34,411.59,30.82,245,20,15,56);
+    case '#hiproofs':return eye(-745,423,52,302,-32,46,54);
+    case '#kornupper':return eye(-681.29,427.7,15.82,358,24,35,67);
+    case '#kysteps':return eye(-232.2,643.1,17.05,180,27,14,75);
+    case '#kyend':return eye(-282,838,15.225,310,26,15,63);
+    case '#kyscooters':return eye(-290.6,837.15,15.09,87,4,15,67);
+    case '#kycourtyard':return eye(-257.2,837.5,15.55,276,6,16,60);
+    case '#lakecorner':return eye(-177.5,898,17.87,340,3,20,60);
+    case '#lakecross':return eye(-201,861.5,16.3,101,2,14,61);
+    case '#peakgate':return eye(-627,849,37.145,175,21,19,64);
+    case '#peakbooth':return eye(-632,850,38.12,148,7,14,58);
+    case '#peakparking':return eye(-628,870,38.2783,175,8,26,54);
+    case '#peakview':return eye(-628,920,41.42,0,3,31,58);
+    case '#fanarch':return eye(-721,91,10.94917,178,7,18,51);
+    case '#conches':return eye(-735,117,10.77,129,-4,16,52);
+    case '#frogpiers':return eye(-693,108,10.82,55,-7,13,58);
+    case '#haiqingpool':return eye(-702,154,10.695,313,-5,14,60);
+    case '#firstplate':return eye(-454.4,850.4,16.6633,128,8,12,58);
+    case '#stationgate':return eye(-464,852,18.025,142,4,33,53);
+    case '#firebays':return eye(-455,893,17.199,88,8,24,56);
+    case '#firehoops':return eye(-464,865,17.987,96,7,28,62);
+    case '#firestreet':return eye(-464,850,17.6633,89,2,25,53);
+    case '#twelfthwest':return eye(116.5,512.3,22.513,280,6,25,60);
+    case '#twelfthnorth':return eye(116.48,512.5,22.411,343,5,25,56);
+    case '#ivywall':return eye(116,351,24.391,0,4,23,53);
+    case '#eighteenthwest':return eye(116,346,24.372,273,7,25,57);
+    case '#yellowtable':return eye(116,326,24.74,174,4,22,55);
     case '#buslanes':
     case '#jetfans':
     case '#hosecabinet':{
