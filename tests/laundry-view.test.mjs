@@ -9,8 +9,8 @@ import {laundryLook,laundryFront} from '../laundry-view.js';
 W.setData(data);
 W.prepRoads();
 const V=(...args)=>new T.Vector3(...args);
-const items=[],boxes=[],bars=[],mesh=new W.Buf();
-laundryFront({tops,items,V,lin:W.lin,buf:()=>mesh,
+const items=[],boxes=[],bars=[],mesh=new W.Buf(),foliage=new W.Buf();
+laundryFront({tops,items,V,lin:W.lin,buf:name=>name==='gardenSpray'?foliage:mesh,
   box:(...a)=>boxes.push(a),beam:(...a)=>bars.push(a)});
 
 test('the roof and four visible condenser positions follow the portrait reference',()=>{
@@ -56,4 +56,37 @@ test('the courtyard trees stay clear of mapped lanes and other buildings',()=>{
   }
   // No geometry should attach to a partially matched or altered row.
   laundryFront({tops:tops.filter(t=>t.p[0][0]!==-33.8)});
+});
+
+test('a rectangular screened AC sits between both rails and the lower shelf has two pipe runs',()=>{
+  const unit=boxes.find(b=>b[4]===.827&&b[3]>-471.1);
+  assert.ok(unit);
+  const slats=boxes.filter(b=>b[4]===.548);
+  assert.equal(slats.length,15);
+  for(const [,x,y,z] of slats){
+    assert.ok(Math.abs(x-unit[1])<.1&&z>unit[3]+unit[6]/2);
+    assert.ok(y>unit[2]&&y<unit[2]+unit[5]);
+  }
+  const shelf=boxes.find(b=>b[4]===.905),pipes=bars.filter(b=>b[3]===.027);
+  assert.equal(pipes.length,12);
+  for(const [,a,b] of pipes)for(const p of [a,b]){
+    assert.ok(Math.abs(p.x-shelf[1])<shelf[4]/2);
+    assert.ok(p.y>shelf[2]+shelf[5]&&p.y<shelf[2]+1);
+  }
+});
+
+test('outer shoots occupy the narrow leaf cells and sit in front of the wall below the washing',()=>{
+  assert.ok(foliage.nv>8000&&foliage.nv<14000);
+  let middle=0,right=0;
+  for(let k=0;k<foliage.nv;k++){
+    const x=foliage.P[3*k]+45.35,y=foliage.P[3*k+1],d=foliage.P[3*k+2]+473.2;
+    assert.ok(d>2.4&&d<11);
+    assert.ok(foliage.U[2*k+1]>.5&&foliage.U[2*k+1]<1);
+    if(x>-4&&x<0){
+      assert.ok(y<41);
+      if(y>39.2)middle++;
+    }
+    if(x>2&&y>41)right++;
+  }
+  assert.ok(middle>50&&right>100);
 });
