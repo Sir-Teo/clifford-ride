@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {gardenCar} from '../garden-cars.js';
-import {gardenSpaces,gardenLane} from '../garden-lane.js';
+import {streetPan,panOffset} from '../garden-pan.js';
+import {gardenSpaces,gardenLane,gardenLook} from '../garden-lane.js';
 import {parkingHeights,poseParkedCars} from '../parking-pose.js';
 import data from '../data/world.json' with {type:'json'};
 
@@ -125,6 +126,31 @@ test('rear model lettering reads from behind, with raised faces and open counter
   for(const x of [-.665,.665])rear(qx,x,.47,'red','black',.005);
 });
 
+// Nine additional phone marks on the vehicle. Project the measured wheel
+// plane, not a level body at the nominal map elevation.
+function checkTurn(pose){
+  const eye=gardenLook('#pan18'),cam=new T.PerspectiveCamera(eye.fov,9/16,.05,100);
+  const marks=[
+    [[1.024,.40765,-1.418],[167,594,941],[185,427,907],[204,214,889]], // hub
+    [[.836,1.055,-2.457],[185,701,717],[204,489,686],[245,320,717]], // upper rear light
+    [[.878,1.552,-1.7205],[185,532,568],[204,321,529],[245,127,539]] // satin post
+  ];
+  const errors=[];
+  for(const [point,...samples] of marks)for(const [frame,u,v] of samples){
+    const t=frame/29,{dx,dy,dz}=panOffset(t),{yaw,p,roll}=streetPan(t);
+    const x=eye.x+dx,z=eye.z+dz;
+    cam.position.set(x,W.ground(x,z)+eye.focus+dy,z);
+    cam.rotation.set(-p,yaw,-roll,'YXZ');
+    cam.updateMatrixWorld();
+    const q=new T.Vector3(...point).applyMatrix4(pose).project(cam);
+    const error=Math.hypot(360*(1+q.x)-u,640*(1-q.y)-v);
+    assert.ok(q.z<1&&error<52,'G9 frame '+frame+' error '+error);
+    errors.push(error);
+  }
+  const mean=errors.reduce((a,b)=>a+b,0)/errors.length;
+  assert.ok(mean<33,'G9 mean pixel error '+mean);
+}
+
 test('all four cars sit on their driving surfaces and the GLC has clear space behind its rear tyres',()=>{
   assert.deepEqual(cars.map(c=>c.vehicle),['glc350','green4x4','saloon','qx80']);
   W.setData(data);
@@ -158,6 +184,7 @@ test('all four cars sit on their driving surfaces and the GLC has clear space be
   for(const [i,body] of bodies.entries()){
     const pose=new T.Matrix4().fromArray(m,i*16);
     near(pose.determinant(),1);
+    if(cars[i].vehicle==='green4x4')checkTurn(pose);
     const feet=contacts(body).map(({point})=>point.applyMatrix4(pose));
     const heights=parkingHeights(feet.map(p=>p.x),feet.map(p=>p.z),scene,mats,W.ground);
     feet.forEach(({x,y,z},j)=>{
@@ -174,8 +201,10 @@ test('each glass batch samples its own band of the street and retains a sky-only
     const glass=batch.children.find(b=>b.material.name==='glass').material;
     const plain=bodies[i].children.find(b=>b.material.name==='glass').material;
     assert.equal(glass.defines.GARDEN_STREET,1);
+    assert.equal(plain.defines.GARDEN_G9,undefined);
+    assert.equal(glass.defines.GARDEN_G9,vehicle==='green4x4'?1:undefined);
     assert.equal(plain.defines.GARDEN_STREET,undefined);
-    const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+    const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
     glass.onBeforeCompile(shader);
     assert.equal(shader.uniforms.streetView.value,texture);
     // Texture images are flipped vertically at upload. The saloon shares the neighbouring G9 view.

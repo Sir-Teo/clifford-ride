@@ -37,6 +37,9 @@ function roadWheel({add,patch,box},s,z){
     [a+.001,.144],[a+.004,.14]]);
   spin('dark',[[.265,-.092],[.265,.122],[.286,.126]]);
   spin('chrome',[[.269,.124],[.279,.134],[.284,.134],[.294,.117]]);
+  // The brake sits well behind the lips of the six slots. The recess
+  // is in shade even when a shaft of sunlight reaches the wheel face.
+  spin('dark',[[.262,.049],[.262,.114],[.268,.116],[.266,.046]]);
   hub('brake',.222,.023,.062);
   hub('black',.126,.01,.082,24);
   box('caliper',s*.957,R+.015,z-.185,.055,.171,.072);
@@ -45,7 +48,7 @@ function roadWheel({add,patch,box},s,z){
     const p=(a,r,d)=>[centre+s*d,R+r*Math.cos(phase+a),z+r*Math.sin(phase+a)];
     for(const t of sides){
       const a=t*pi/6;
-      const rim=[p(a,.057,.142),p(a,.173,.139),p(a*.64,.212,.137),p(a*.49,.277,.131)];
+      const rim=[p(a,.057,.142),p(a,.173,.139),p(a*.55,.212,.137),p(a*.39,.277,.131)];
       const slit=[p(0,.057,.142),p(t*.014,.173,.139),p(t*.014,.212,.137),p(t*.013,.277,.133)];
       patch('alloy',[slit,rim],s*t<0);
       const lip=rim.slice(1);
@@ -205,8 +208,8 @@ export function garden4x4(add){
   // centre mullion and a much broader satin pillar at the rear.
   for(const s of sides){
     const side=(z,h,d=0)=>[s*(.927-.222*(h-1.265)-.035*(h-1.565)**2+d),h,z];
-    const table=[[-2.331,-2.238,'black'],[-2.264,-2.178,'glass'],[-1.769,-1.622,'alloy'],
-      [-1.545,-1.397,'glass'],[-.332,-.34,'black'],[-.279,-.287,'glass'],
+    const table=[[-2.331,-2.238,'black'],[-2.264,-2.178,'glass'],[-1.895,-1.748,'alloy'],
+      [-1.693,-1.546,'glass'],[-.332,-.34,'black'],[-.279,-.287,'glass'],
       [-.078,-.089,'black'],[.049,.033,'glass'],[1.23,.631,'black'],[1.386,.711]];
     const pane=([a,b],t,d=0)=>side(mix(a,b,t),1.302+.5*t,d);
     for(let i=0;i<table.length-1;i++){
@@ -339,7 +342,7 @@ export function garden4x4(add){
   ring('caliper',0,.593,-2.505,.014,.003);
   panel('dark',0,.306,-2.478,1.702,.062,.026,.152,-1);
   for(let k=-3;k<=3;k++)box('alloy',k*.128,.299,-2.477,.036,.027,.017);
-  panel('chrome',0,1.116,-2.431,1.445,.096,.019,.032,-1);
+  panel('black',0,1.116,-2.431,1.445,.096,.019,.032,-1);
   panel('dark',.583,.909,-2.438,.072,.191,.021,.024,-1);
   panel('black',.583,.91,-2.441,.061,.172,.017,.008,-1);
   panel('caliper',.584,.99,-2.446,.041,.013,.004,.009,-1);
@@ -379,6 +382,6 @@ export function garden4x4(add){
   emblem((u,v)=>[u*-.558,1.066+v*.031,-2.686+.036*(u*.558/.386)**4],.0024);
   for(const s of sides)emblem((u,v)=>{
     const h=1.367+v*.021;
-    return [s*(.935-.222*(h-1.265)),h,-2.013-s*u*.314];
+    return [s*(.935-.222*(h-1.265)),h,-2.047-s*u*.26];
   },.0018);
 }

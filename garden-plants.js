@@ -1191,7 +1191,7 @@ export function streetCrowns(env){
   const bark=env.lin('#694d39');
   const leaves=['#3e511e','#52622b','#69772d','#7b812f','#a19f31'].map(env.lin);
   for(const [x,z,h,w,depth,rise,lean] of [
-    [205.66,-525.88,6.86,2.31,2.08,2.49,1.16],
+    [205.66,-525.88,6.42,2.28,2.36,2.45,1.14],
     [202.36,-516.02,7.41,3.46,2.43,2.04,-1.31],
     [226.34,-530.8,7.8,3.43,3.3,2.57,-1.56]
   ]){
@@ -1225,7 +1225,13 @@ export function streetCrowns(env){
         for(let k=0;k<6;k++){
           const end=offset(q,k*2.4+a,.35+.34*r(),.11+.42*r());
           const colour=leaves[Math.floor(3.46*r()+.69*(1+t))];
-          spray(q,end,.21+.13*r(),r()*3-1.5,colour,1.28+.48*t+.41*r(),true);
+          // Broad downward fans along the sunlit edge of the tree
+          // above the saloon. Preserve the slim leaves on higher twigs.
+          const glossy=x===205.66&&k<4;
+          if(glossy)end.y-=.37;
+          spray(q,end,(glossy?.32:.21)+.13*r(),r()*3-1.5,colour,
+            (glossy?2.08:1.28)+.48*t+.41*r(),!glossy);
+          if(glossy)r(); // same sample count as the two narrow atlas cells
         }
       }
     }

@@ -84,7 +84,7 @@ function westbound(x,parkModel,c,turn,offset=.992){
 export const streetCars=[
   {...westbound(205.84,1,[.96,.96,.94],.013,1.029),vehicle:'glc350',
     axles:{front:1.4365,rear:-1.4365,half:.814}},
-  {...westbound(214.2,6,[.014,.06,.046],.028,1.085),vehicle:'green4x4',
+  {...westbound(214.237,6,[.014,.06,.046],.005,1.178),vehicle:'green4x4',
     halfLength:2.86,axles:{front:1.742,rear:-1.418,half:.873}},
   westbound(200.23,0,[.28,.29,.31],-.021,1.058),
   westbound(193.94,2,[.032,.036,.041],.023,1.026),
@@ -249,7 +249,7 @@ export function gardenCanopy(items){
 // at balcony height, hiding the tower bases behind the landing rail.
 for(const z of [-576,-569,-561,-552,-543,-530.8])
   gardenTrees.push({x:z===-543?227.05:226.34,z,k:0,
-    s:z===-530.8?1.19:1.96+.11*Math.sin(z),growth:z===-530.8?1.33:.87,
+    s:z===-530.8?1.22:1.96+.11*Math.sin(z),growth:z===-530.8?1.23:.87,
     crown:z===-530.8?1:z>=-561?0:undefined});
 // The afternoon shadow reaches both inspection covers, leaving a
 // strip of sun under the spare tyre. A lower tree fills the gap by
@@ -266,7 +266,7 @@ for(let j=0;j<43;j++){
   gardenTrees.push({x:gardenFenceX(z)+.75,z,k:2,s:.9+.12*Math.cos(3.61*j),
     stretch:1.86+.39*Math.sin(.86*j),azimuth:j*2.4,c:[.74,1,.68]});
 }
-gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.05,stretch:.95,crown:0,c:[1.25,1.12,.69],azimuth:2.4},
+gardenTrees.push({x:205.66,z:-525.88,k:0,s:.92,stretch:.91,crown:0,c:[1.42,1.55,.67],azimuth:2.4},
   {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.
 // Shrubs share the existing near-field instance layer and have no colliders.
@@ -612,7 +612,7 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
   }
   const sx=214.52,sz=-524.176,sy=ground(sx,sz);
   trafficPole(buf,lin,sx,sy,sz,2.51,false);
-  plate(sx+.0504,sz+.0244,sy+2.327,1.18,.29,1,1,1023,223,.9,.43589);
+  plate(sx+.0504,sz+.0244,sy+2.327,1.18,.29,1,1,1023,223,.9,.43589,[.28,.43,.98]);
   streetFrame(box,sx,sy+2.327,sz);
   const sill=Math.max(...[-1.7,0,1.7].map(u=>ground(...courtPoint(u,0))));
   plate(...courtPoint(2.006,.251),sill+.926,.185,.158,
@@ -719,7 +719,7 @@ export function gardenLane(env){
   // of the two piers. Follow the grade and share samples across each row.
   // The canopy shades the gate threshold. The overhang at the other
   // end leaves the strip across the middle of the courtyard brightest.
-  const shade=v=>1-.46*Math.max(0,1+v/2.8)-.42*Math.min(1,Math.max(0,(-v-3.4)/3.6));
+  const shade=v=>1-.67*Math.max(0,1+v/3.15)-.42*Math.min(1,Math.max(0,(-v-3.4)/3.6));
   const nx=48,nz=42;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
     const u=(i/nx-.5)*width,v=-depth*j/nz;

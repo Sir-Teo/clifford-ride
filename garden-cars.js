@@ -21,7 +21,16 @@ function glazing(street,level){
   return shader=>{
     shader.uniforms.streetView={value:street};
     shader.uniforms.streetRow={value:level};
-    shader.fragmentShader='uniform sampler2D streetView;\nuniform float streetRow;\n'+
+    // The SUV fills the phone frame. Rays through the two ends of a
+    // window start metres apart. Retain that offset relative to the
+    // street capture, which sits 1.43 m above the contact plane.
+    if(shader.vertexShader)shader.vertexShader='#ifdef GARDEN_G9\nvarying vec3 fromProbe;\n#endif\n'+
+      shader.vertexShader.replace('#include <begin_vertex>',`
+        #include <begin_vertex>
+        #ifdef GARDEN_G9
+          fromProbe=mat3(modelMatrix)*transformed-vec3(0.,1.43,0.);
+        #endif`);
+    shader.fragmentShader='#ifdef GARDEN_G9\nvarying vec3 fromProbe;\n#endif\nuniform sampler2D streetView;\nuniform float streetRow;\n'+
       shader.fragmentShader.replace('#include <opaque_fragment>',`
     #if NUM_HEMI_LIGHTS > 0
       vec3 view=normalize(vViewPosition);
@@ -41,10 +50,37 @@ function glazing(street,level){
       #ifdef GARDEN_STREET
         // Vertical side panes pick up the crowns and walls beneath
         // the sky. Compress high angles at the shoulder of the body.
-        up=mix(up,.55*up-.09,(1.-smoothstep(.29,.64,slope))*smoothstep(-.42,.24,up));
+        #ifdef GARDEN_G9
+          // Intersect a local box at the garden walls and the road.
+          // Keep the long sides of the box along 十八街, east to west.
+          vec3 sides=mix(vec3(-8.,-1.43,-4.5),vec3(9.,7.,6.7),step(vec3(0.),ray));
+          vec3 travel=abs(sides-fromProbe)/max(abs(ray),vec3(.0001));
+          ray=normalize(fromProbe+ray*min(travel.x,min(travel.y,travel.z)));
+          // Shallow rake on the upper windows. Bring the reflected
+          // treeline into the lower half of the privacy glass.
+          up=clamp(ray.y,-1.,1.);
+          #ifndef GARDEN_LACQUER
+            up=mix(up,up*.68-.074,1.-smoothstep(.31,.52,slope));
+          #endif
+        #else
+          up=mix(up,.55*up-.09,(1.-smoothstep(.29,.64,slope))*smoothstep(-.42,.24,up));
+        #endif
         ${streetProbe}
-        #ifdef GARDEN_LACQUER
-          outgoingLight=mix(outgoingLight,outgoingLight*(.7+.13*rim)+local*1.9,street.a);
+        #ifdef GARDEN_G9
+          // Sky holes stay transparent in the atlas. Catch light on the
+          // rolled shoulder and keep reflections dark on the door skins.
+          vec3 sky=light*vec3(.56,.79,1.)*(.14+.21*rim);
+          vec3 reflected=mix(sky,local*(3.25+1.8*rim),street.a);
+          #if defined(GARDEN_SATIN)
+            outgoingLight=outgoingLight*.21+reflected*.92;
+          #elif defined(GARDEN_DARK_COAT)
+            outgoingLight=outgoingLight*.27+reflected*(.134+.38*rim);
+          #elif defined(GARDEN_LACQUER)
+            outgoingLight=outgoingLight*.23+reflected*.27;
+          #else
+            outgoingLight=outgoingLight*.063+
+              mix(sky*.115,local*1.63,street.a);
+          #endif
         #else
           outgoingLight=mix(outgoingLight,outgoingLight*.145+local*2.2,street.a);
         #endif
@@ -89,13 +125,19 @@ export function gardenCar(model,street=null){
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
     if(key==='glass'||model==='green4x4'&&['paint','black','chrome','alloy'].includes(key)){
       if(street)material.defines.GARDEN_STREET=1;
+      if(street&&model==='green4x4'){
+        material.defines.GARDEN_G9=1;
+        if(key==='chrome'||key==='alloy')material.defines.GARDEN_SATIN=1;
+      }
       if(key!=='glass')material.defines.GARDEN_LACQUER=1;
       if(key==='paint')material.defines.GARDEN_DARK_COAT=1;
       material.onBeforeCompile=glazing(street,row);
     }
     // Road dust on the large tyres catches the light on the shoulders.
     if(model==='green4x4'){
-      if(key==='rubber')material.color.setHex(0x272726);
+      if(key==='rubber')material.color.setHex(0x212326);
+      if(key==='caliper')material.color.setHex(0x262a30);
+      if(key==='brake')material.color.setHex(0x3c3c3d);
       if(key==='red')material.color.setHex(0x731323);
       if(key==='dark')material.color.setHex(0x16181b);
       if(key==='alloy')material.color.setHex(0xb4b4b2);
