@@ -1,6 +1,6 @@
 // Tree-lined east-west lanes between the roof pairs in 翠怡居 and 绿怡居.
 // Overheads establish the bands of shade. Individual trunks are inferred.
-function clearance(p,x,z){
+export function clearance(p,x,z){
   let best=20,inside=false;
   for(let i=0;i<p.length;i++){
     const [u,v]=p[i],[a,b]=p[(i+1)%p.length],dx=a-u,dz=b-v;

@@ -1,3 +1,6 @@
+import {kangyiLoggias} from './kangyi-loggias.js';
+import {kangyiParapet} from './kangyi-parapet.js';
+import {kangyiVerge} from './kangyi-verge.js';
 import {castIron,streetConcrete} from './garden-corner.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
@@ -918,6 +921,7 @@ export function makeBuildings(){
       else if(elevation){
         const detail={a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rng};
         walkupPanels(elevation,detail,B,i);
+        if(elevation.kangyiCentre)kangyiLoggias(elevation,detail,i);
         if(district)qingluTrim(elevation,detail);
         else walkupTrim(elevation,detail);
       }else if(hotel||suites)W(Q,hi,top,0,L/3,0,(top-hi)/3,trim);
@@ -927,7 +931,7 @@ export function makeBuildings(){
       if(!end&&(elevation?.cells.includes('bay')||(sty==='hi'&&L>3)||(own&&own.bay&&L>6))){const w=L/nb,Y=buf('bay',cx,cz),dp=.85;for(let q=0;q<nb;q++){if(elevation?elevation.cells[q]!=='bay':bays?bays[q]>=regular:own?(u0+q)%4!==0:(u0+q)%4!==2&&(u0+q)%4!==(L>13||L<=6?-1:3))continue;const P=(s,o)=>[a[0]+dx/L*(q*w+s)+n[0]*o,a[1]+dz/L*(q*w+s)+n[2]*o],e=w*.08,c=w*.3,R=[P(e,0),P(c,dp),P(w-c,dp),P(w-e,0)],O=[P(e-.08,0),P(c-.05,dp+.13),P(w-c+.05,dp+.13),P(w-e+.08,0)],first=bays?bays[q]:k,b0=hi+first*fh+(first?0:.02),bayTop=hi+regular*fh,baySeed=wallSeed(bi,i,q);
         for(let i=0;i<3;i++){const A=R[i],C=R[i+1],l=Math.hypot(C[0]-A[0],C[1]-A[1]),N=[-(C[1]-A[1])/l,0,(C[0]-A[0])/l];Y.quad([A[0],b0,A[1]],[C[0],b0,C[1]],[C[0],bayTop,C[1]],[A[0],bayTop,A[1]],N,[[i/4,(v0+first)/4],[(i+1)/4,(v0+first)/4],[(i+1)/4,(v0+regular)/4],[i/4,(v0+regular)/4]],tint,baySeed)}
         const S=[[0,0],[1,0],[1,.1],[0,.1]];for(let f=first;f<=regular;f++){const y=hi+f*fh-.06;for(let i=0;i<3;i++){const A=O[i],C=O[i+1],l=Math.hypot(C[0]-A[0],C[1]-A[1]),N=[-(C[1]-A[1])/l,0,(C[0]-A[0])/l];Q.quad([A[0],y,A[1]],[C[0],y,C[1]],[C[0],y+.2,C[1]],[A[0],y+.2,A[1]],N,S,trim)}Q.quad([O[0][0],y,O[0][1]],[O[3][0],y,O[3][1]],[O[2][0],y,O[2][1]],[O[1][0],y,O[1][1]],[0,-1,0],S,[.62,.61,.58]);if(f===regular||f<3)Q.quad([O[0][0],y+.2,O[0][1]],[O[1][0],y+.2,O[1][1]],[O[2][0],y+.2,O[2][1]],[O[3][0],y+.2,O[3][1]],[0,1,0],S,trim)}}}
-      if(par&&st!==9)W(Q,top,top+par,0,L/3,0,par/3,trim);
+      if(par&&st!==9&&!elevation?.kangyiCentre)W(Q,top,top+par,0,L/3,0,par/3,trim);
       const ledge=(y,h,d,c)=>{const ex=dx/L*d*.98,ez=dz/L*d*.98,A0=[a[0]-ex*0,a[1]-ez*0],P0=[a[0]-ex+n[0]*d,a[1]-ez+n[2]*d],P1=[b[0]+ex+n[0]*d,b[1]+ez+n[2]*d],uv=[[0,0],[L/3,0],[L/3,.3],[0,.3]],V=(q,y)=>[q[0],y,q[1]];Q.quad(V(P0,y),V(P1,y),V(P1,y+h),V(P0,y+h),n,uv,c);Q.quad(V(A0,y+h),V(P0,y+h),V(P1,y+h),V(b,y+h),[0,1,0],uv,c);Q.quad(V(a,y),V(b,y),V(P1,y),V(P0,y),[0,-1,0],uv,c.map(v=>v*.8))};
       if(solarium){
         const P=(s,d,y)=>[a[0]+dx/L*s+n[0]*d,y,a[1]+dz/L*s+n[2]*d];
@@ -966,18 +970,19 @@ export function makeBuildings(){
       if(st===7&&L>2){ledge(top+par-.1,.34,1.15,[.95,.95,.93]);for(let f=1;f<F;f++)ledge(hi+f*fh-.12,.16,.42,[.93,.93,.9])}
       if(st===8&&!hotel&&!hospitalFace&&L>2){ledge(top+par-.45,.5,1,lin(part?'#a83621':'#b55a38'));ledge(top-fh*2,.45,.55,[.95,.94,.9]);if(F>8)ledge(hi+fh*(podium||4),.5,.7,[.95,.94,.9])}
       if(st===0&&F>1&&L>3&&sty!=='mid')ledge(hi+fh-.1,.14,.14,trim);
-      if(!district&&sty==='mid'&&L>3){ledge(hi+fh-.12,.3,.16,trim);ledge(top-.3,.16,.2,trim);ledge(top-.14,.2,.38,trim)}
+      if(!district&&!elevation?.kangyiCentre&&sty==='mid'&&L>3){ledge(hi+fh-.12,.3,.16,trim);ledge(top-.3,.16,.2,trim);ledge(top-.14,.2,.38,trim)}
       if(own&&own.ped&&L>7){// gable over the middle of the front, tiled behind
         const hw=Math.min(3,L*.3),ph=1.5,y=top+par-.05,P=(s,h,d)=>[a[0]+dx/L*(L/2+s)+n[0]*d,y+h,a[1]+dz/L*(L/2+s)+n[2]*d],T1=buf('tile',cx,cz),k=Q.nv;for(const[s,h]of[[-hw,0],[hw,0],[0,ph]]){const q=P(s,h,.12);Q.v(q[0],q[1],q[2],n[0],0,n[2],s/3,h/3,...tint)}Q.tri(k,k+1,k+2);
         for(const s of[-1,1]){const sl=Math.hypot(hw,ph),N=[dx/L*s*ph/sl,hw/sl,dz/L*s*ph/sl],uv=[[0,0],[1.6,0],[1.6,1],[0,1]],q=[P(s*(hw+.25),-.1,.32),P(0,ph+.08,.32),P(0,ph+.08,-1.6),P(s*(hw+.25),-.1,-1.6)];T1.quad(...q,N,uv,[1,.9,.84]);Q.quad(P(s*(hw+.25),-.32,.32),P(0,ph-.16,.32),P(0,ph+.08,.32),P(s*(hw+.25),-.1,.32),n,[[0,0],[1,0],[1,.1],[0,.1]],trim)}}
       // ground floor gardens of the later blocks, open at the doors
-      if((!district||elevation.principal||elevation.wide)&&sty==='mid'&&F<9&&L>6&&/青怡居|绿怡居|康怡居|海晴居|山泉居|倚云居|迎风阁/.test(lk[7])){
+      if(elevation?.kangyiCentre)kangyiVerge(walkup,{ground,roadGap,indoors,items:D.items,blocked,buf,walls,rng});
+      else if((!district||elevation.principal||elevation.wide)&&sty==='mid'&&F<9&&L>6&&/青怡居|绿怡居|康怡居|海晴居|山泉居|倚云居|迎风阁/.test(lk[7])){
         const w=L/nb;
         let s=0;
         const cut=(p0,p1)=>{
           if(p1-p0<=2)return;
           fronts.push([a[0]+dx/L*p0,a[1]+dz/L*p0,a[0]+dx/L*p1,a[1]+dz/L*p1,
-            n[0],n[2],!!elevation,elevation&&p0>0,elevation&&p1<L]);
+            n[0],n[2],!!elevation,elevation&&p0>0,elevation&&p1<L,diewu?.roadIndex===490]);
         };
         for(let q=0;q<nb;q++)if(elevation?q===elevation.sideDoor:(u0+q)%4===1){
           const c=(q+.5)*w,gap=elevation?1.65:1.1;
@@ -1023,6 +1028,7 @@ export function makeBuildings(){
     }
     // scooters stand outside shops and by the doors of flats
     if(!district&&(shop||st===1||st===2)&&Math.hypot(cx,cz)<1500){let e=null;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!e||L>e[2])e=[a,b,L]}const[a,b,L]=e,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.min(shop?9:5,L/2.4|0),s0=1+r()*(L-n*.85-2);if(L>8&&r()<(shop?.9:.4)&&!lobby&&!walkup)for(let i=0;i<n;i++)if(r()<.75)stands.push([a[0]+ux*(s0+i*.8)-uz*1.7,a[1]+uz*(s0+i*.8)+ux*1.7,Math.atan2(-uz,ux)+PI2(r)])}
+    if(diewu?.side==='south'&&kangyiParapet({p,top,hi,par,trim,tint,buf,cx,cz,bi,elevations}))return;
     if(cuiyi&&cuiyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:cuiyi}))return;
     if(luyi&&lvyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:luyi}))return;
     if(hip){const R=buf('tile',cx,cz),sn=Math.min(o.a1-o.a0,o.b1-o.b0)<8.6&&rf===1,ea=sn&&o.a1-o.a0<o.b1-o.b0?.06:.7,eb=sn&&ea===.7?.06:.7,a0=o.a0-ea,a1=o.a1+ea,b0=o.b0-eb,b1=o.b1+eb,X=(s,t,y)=>[s*o.ux-t*o.uz,y,s*o.uz+t*o.ux],wa=a1-a0,wb=b1-b0,long=wa>=wb,h=Math.min(wa,wb)/2,rise=Math.min(3.6,h*.52),y=top-.1,m=(a0+a1)/2,mb=(b0+b1)/2,

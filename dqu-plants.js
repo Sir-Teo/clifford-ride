@@ -82,7 +82,7 @@ const glazes=[[.62,.18,.085],[.32,.076,.032],[.075,.29,.24],[.70,.64,.47],[.11,.
 const soil=[.074,.036,.015];
 const shade=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
 
-export function dquPlants({s,y,d,w,point,buf,x,z,dx,dz,rng,seed}){
+export function dquPlants({s,y,d,w,point,buf,x,z,dx,dz,rng,seed,trailing=true}){
   const r=rng(seed),pots=buf('white',x,z),leaves=buf('dquFoliage',x,z);
   const pair=w>=1.05&&r()<.82;
   const glaze=glazes[Math.floor(r()*glazes.length)];
@@ -122,7 +122,7 @@ export function dquPlants({s,y,d,w,point,buf,x,z,dx,dz,rng,seed}){
     // bending over the front edge. Each strip costs only six triangles.
     const bush=r()<.52;
     const colour=r()<.79?Math.floor(r()*4):null;
-    const phase=r()*TAU,shoots=pair?8:14,trails=pair?2:4;
+    const phase=r()*TAU,shoots=pair?8:14,trails=trailing?(pair?2:4):0;
     for(let i=0;i<shoots;i++){
       const trail=i<trails;
       const a=trail?Math.PI/2+((i+.25+r()*.5)/trails-.5)*.99:phase+i*2.4;
@@ -137,7 +137,7 @@ export function dquPlants({s,y,d,w,point,buf,x,z,dx,dz,rng,seed}){
       const twist=trail?a:Math.PI/2+(a%Math.PI-Math.PI/2)*.52;
       const p=Math.cos(twist),q=Math.sin(twist);
       const tile=colour!==null&&(tall||r()<.23)?colour:4+Math.floor(r()*4);
-      const tint=.84+r()*.31;
+      const tint=(.84+r()*.31)*(trailing?1:.72);
       const knots=trail
         ?[[0,-.014],[radius+.013,.074],[radius+.069,-drop*.41],[radius+.085,-drop]]
         :[[0,-.014],[reach*.32,rise*.53],[reach*.72,rise*.88],[reach,rise]];

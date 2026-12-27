@@ -1,3 +1,5 @@
+import {kangyiLanding} from './kangyi-canopy.js';
+import {kangyiStreetHedge} from './kangyi-verge.js';
 import {makeEastWorks} from './east-works.js';
 import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeYardApron} from './oldyard-apron.js';
@@ -772,7 +774,7 @@ function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||
   if(pt)for(const[o,q]of[[-1,q0],[1,q1]])if(q>1)for(let j=0,n=1+r()*3|0;j<n;j++){const X=(o<0?gx:gx+gw)+o*(.3+j*.34),Z=z+s*(.38+(j%2)*.2),e=.17+r()*.12,Y=g(X,Z);if(roadGap(X,Z)<.35)continue;stamp('plain',POT,X,Y+e*.7,Z,e,['#a5583a','#8c4a32','#d9d5ca','#3f5f6a'][r()*4|0]);PLANTS.push([X,Z,Y+e*1.1,e*(2.2+r()*1.4),r()<.3?[4.8,.5,1.6]:r()<.2?[4.6,2.6,.4]:[.9+r()*.4,1.1+r()*.4,.8]])}})}
 // railings between white piers, with a hedge outside, round the ground floor gardens of the later blocks
 function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.add((X/10>>2)+','+(Z/10>>2));const cars=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(car.has(((x>>2)+i)+','+((z>>2)+j)))return true;return false};
-  for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
+  for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
     for(let i=0;i<n;i++){const l=L/n,P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o],a=P(i*l,1.7),b=P((i+1)*l,1.7),m=P((i+.5)*l,1.7),h=P((i+.5)*l,2.15);
       const G=roadGap(m[0],m[1]);if(G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}
       const ya=ground(a[0],a[1]),yb=ground(b[0],b[1]);if(Math.abs(ya-yb)>.8){open=true;continue}
@@ -796,7 +798,8 @@ function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.
         [b[0],yb+railHeight,b[1]],[a[0],ya+railHeight,a[1]],[nx,0,nz],
         [[0,0],[l/1.04,0],[l/1.04,1],[0,1]],[.018,.024,.026]);
       walls.push([...a,...b]);
-      if(G>1.35){const k=.5+r()*.16;box('hedge',h[0],ground(h[0],h[1])-.12,h[1],l+.02,.7+r()*.08,.5,[k,k,k*.9],ry)}}}}
+      if(G>1.35&&thirdStreet)kangyiStreetHedge({buf,ground,rng},a,b,nx,nz);
+      else if(G>1.35){const k=.5+r()*.16;box('hedge',h[0],ground(h[0],h[1])-.12,h[1],l+.02,.7+r()*.08,.5,[k,k,k*.9],ry)}}}}
 // zebra crossings, manhole covers, benches and bins
 function occupiesHujingVerge(road,x,z){
   if(!W.D.hujing||z<96||z>846)return false;
@@ -822,7 +825,10 @@ function streets(){
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }
     // cracks, sealed repairs, tar patches and oil spots
-    for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){const a=W.at(q,d),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
+    for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){
+      // Keep the long bitumen seam off the centre of the 3rd Street approach.
+      const station=q.i===490&&Math.abs(d-221)<2?d+4.5:d;
+      const a=W.at(q,station),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
       if(fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
@@ -921,7 +927,7 @@ export function makeLandmarks(scene){
     schoolGoal,cv,mats,fits:W.fits},W.D.areas.slice(144,148));
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
-  const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();M('yards');streets();M('streets');rounds();gardens();M('gardens');
+  const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();kangyiLanding(W);M('yards');streets();M('streets');rounds();gardens();M('gardens');
   const sports=makeSchoolSports(site,W.D);
   for(const record of W.D.sport){
     if(sports.has(record))continue;

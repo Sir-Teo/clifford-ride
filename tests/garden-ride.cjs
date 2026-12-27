@@ -30,6 +30,51 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
+  if(label==='#kangyi'||label==='#kangyifront'){
+    if(label==='#kangyifront'){
+      const facing=page.locator('#gardenFacing');
+      assert.equal(await facing.inputValue(),'#kangyifront');
+      assert.ok(await facing.isVisible());
+      await facing.selectOption('#kangyiroofs');
+      const pose=await page.evaluate(()=>{
+        ride.tick(.05);
+        return {hash:location.hash,altitude:ride.cam.position.y,fov:ride.cam.fov};
+      });
+      assert.equal(pose.hash,'#kangyiroofs');
+      assert.ok(pose.altitude>48&&pose.fov<60);
+      await page.locator('#gardenRide').click();
+      await page.evaluate(()=>ride.tick(.05));
+      assert.equal(new URL(page.url()).hash,'#kangyi');
+    }
+    const report=await page.evaluate(async ()=>{
+      const {kangyiStreet:street,kangyiSpeed}=await import('./kangyi-ride.js');
+      const W=await import('./world.js'),road=W.roads[street.road],{tick,bike,look}=ride;
+      const state=()=>document.getElementById('journey').dataset.state;
+      let speed=0,error=0,turn=0,up=0,duration=0,jerk=0;
+      while(state()==='riding'&&duration<85){
+        const last=look.x;
+        tick(.05);
+        duration+=.05;
+        speed=Math.max(speed,bike.v);
+        error=Math.max(error,bike.on.e);
+        turn=Math.min(turn,look.x);
+        up=Math.max(up,look.y);
+        jerk=Math.max(jerk,Math.abs(last-look.x));
+      }
+      const [x,z]=W.at(road,road.len-street.trim);
+      return {speed,error,turn,up,duration,jerk,limit:kangyiSpeed,state:state(),stop:bike.v===0,
+        road:road.n,gap:Math.hypot(bike.x-x,bike.z-z)};
+    });
+    console.log(label,report);
+    assert.equal(report.road,'康怡三街');
+    assert.equal(report.state,'arrived');
+    assert.ok(report.stop&&report.duration>65&&report.gap<1.8);
+    assert.ok(report.error<.4&&report.speed<=report.limit);
+    assert.ok(report.turn<-.92&&report.up>.52&&report.jerk<.025);
+    assert.deepEqual(errors,[]);
+    await page.close();
+    return;
+  }
   if(['#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#wonderland','#fuyi','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'].includes(label)){
     const report=await page.evaluate(async label=>{
       const W=await import('./world.js'),{mapFootprints}=await import('./ride-charts.js');
@@ -427,6 +472,6 @@ async function run(browser,label){
     args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const routes=process.argv.slice(2);
-    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#wonderland','#fuyi','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'])await run(browser,hash);
+    for(const hash of routes.length?routes:['#ride9','#garden','#ride18','#haojing','#kornville','#kangyi','#kangyifront','#haiqing','#yueming','#shanquan','#hujing','#cqu','#bqu','#aqu','#equ','#yihu','#tianhu','#breeze','#yuxian','#huoli','#mingdu','#station','#yuxiu','#estates','#culture','#mingwang','#club','#wonderland','#fuyi','#terminal','#busyard','#office','#academy','#xueyuan','#hospital','#hujing1','#yard','#xiaofeng','#lakeside','#crescent'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

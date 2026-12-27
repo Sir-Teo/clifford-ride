@@ -1,3 +1,5 @@
+import {kangyiPorch} from './kangyi-porch.js';
+
 // Entrance positions are estimates. See docs/diewu-doors.md.
 // All rings use the winding and metre coordinates of makeBuildings.
 const itemKey=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
@@ -20,6 +22,13 @@ function obstructed(p,{x,z,dx,dz},half,depth){
 // Qingyi and Cuiyi have a central stair between two runs of balconies.
 export function entranceBays(length,centered){
   return centered&&length>=9?Math.max(3,1+2*Math.round((length/3.38-1)/2)):Math.max(1,Math.round(length/3.4));
+}
+
+// The photographed 康怡居 stair occupies a whole bay midway between
+// two balcony stacks. A pair of windows still needs to fit at the ends.
+export function kangyiCentre(site,length,bay){
+  const count=entranceBays(length,false);
+  return site?.side==='south'&&length>13&&count>=5&&count%2===1&&bay===(count-1)/2;
 }
 
 export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
@@ -104,8 +113,13 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
 }
 
 export function diewuDoors(tops,{ground,box,buf}){
-  for(const {diewu,walkup:entry,lo} of tops){
+  for(const {p,diewu,walkup:entry,lo} of tops){
     if(!diewu||!entry)continue;
+    const a=p[entry.edge],b=p[(entry.edge+1)%p.length];
+    if(kangyiCentre(diewu,Math.hypot(b[0]-a[0],b[1]-a[1]),entry.bay)){
+      kangyiPorch(entry,lo,{ground,box,buf});
+      continue;
+    }
     const {x,z,dx,dz,nx,nz,width,y,low,grade,depth,steps}=entry;
     const angle=Math.atan2(-dz,dx),normal=[nx,0,nz];
     const point=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];

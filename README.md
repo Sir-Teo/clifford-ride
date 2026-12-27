@@ -36,6 +36,8 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. The bike travels 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).
 
+[Ride along 康怡三街](https://teozeng.dev/clifford-ride/#kangyi) past the six-storey walk-ups in 康怡居. [Look up from the pavement](https://teozeng.dev/clifford-ride/#kangyifront) at paired balconies and a green stair window above a red-tiled porch. [Look down over the roofs](https://teozeng.dev/clifford-ride/#kangyiroofs) to see how the deck steps back at the stair. Both views let you orbit, zoom and start the ride. [Photographs and limits](docs/kangyi-evidence.md).
+
 [Ride through 康怡雅园](https://teozeng.dev/clifford-ride/#kornville) along the 479-metre perimeter lane. Follow the curve past the orange tile roofs and garden gates, or steer into the side lanes to find the fountain. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) and [see how the 222 homes were placed](docs/kangyi-villas-evidence.md).
 
 [Ride through 海晴居](https://teozeng.dev/clifford-ride/#haiqing) along the eastern drive. The bike travels 217 metres past the six-storey apartments, then turns west towards the fountain. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [check the evidence for the 74 buildings](docs/haiqing-evidence.md).

@@ -1,3 +1,5 @@
+import {kangyiCentre} from './diewu-doors.js';
+import {kangyiStair} from './kangyi-stair.js';
 import {wallSeed} from './architecture.js';
 
 // Site-specific wall elevations for the walk-ups in docs/diewu-evidence.md.
@@ -18,8 +20,10 @@ export function walkupPlan(p,site,door){
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;
     const wing=end&&Math.min(max-s,s-min)<(site.shape==='twin'?3.55:.65)&&L>=4.15;
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
+    const centre=long&&kangyiCentre(site,L,sideDoor);
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
+      if(centre&&Math.abs(q-sideDoor)===1)return 'loggia';
       if(wing||L<2.35)return 'solid';
       if(long&&(q===0||q===count-1))return 'bay';
       // A paired stack at the centre in the wider plans. Short wings
@@ -30,7 +34,7 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    return {cells,cols,long,wing,north,emblem:north&&wing&&sideDoor<0,
+    return {cells,cols,long,wing,north,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
       pediment:north&&long&&L>19,cap:north&&(long||wing),sideDoor};
   });
 }
@@ -72,7 +76,17 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
       if(sign<0)Q.tri(k,k+2,k+1);else Q.tri(k,k+1,k+2);
     }
   }
-  if(plan.long){
+  if(plan.kangyiCentre){
+    kangyiStair(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi});
+    // Each half has its own parapet and cornice. Leave the central
+    // skylight open, including the top of its one-storey roof recess.
+    for(const [l,r] of [[0,w*plan.sideDoor],[w*(plan.sideDoor+1),L]]){
+      face(l,r,top,roof,0,trim);
+      band(l,r,top-.26,top-.12,.23,trim);
+      band(l,r,top-.12,top+.05,.34,trim);
+      band(l,r,hi+2.94,hi+3.06,.134,trim);
+    }
+  }else if(plan.long){
     // Recessed dark line and cream lintel under the top two floors.
     const y=top-6.2;
     band(.04,L-.04,y-.18,y+.025,.16,trim);
@@ -166,6 +180,7 @@ export function walkupPanels(plan,{a,b,top,hi,tint,Q,buf,cx,cz,bi},B,i){
   const floors=plan.floors||6,w=L/plan.cells.length,fh=(top-hi)/floors;
   for(let q=0;q<plan.cells.length;q++){
     const kind=plan.cells[q],s=q*w,t=s+w,col=plan.cols[q],seed=wallSeed(bi,i,q);
+    if(plan.kangyiCentre&&(kind==='loggia'||kind==='stair'))continue;
     if(kind==='window'||kind==='balcony'){
       for(let f=0;f<floors;f+=3){
         const rows=Math.min(3,floors-f);
