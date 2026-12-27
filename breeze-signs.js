@@ -110,7 +110,7 @@ function tablet(e,m){
       b.tri(mid,ids[dir>0?i:j],ids[dir>0?j:i]);
     }
   }
-  sign('',...point(0,y,front+.009),a,w,h,{day:.055,glow:.18,
+  sign('',...point(0,y,front+.009),a,w,h,{day:.055,glow:.18,streetPlate:true,
     draw:(g,w,h)=>lettering(g,w,h,m)});
 }
 

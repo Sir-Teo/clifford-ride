@@ -88,6 +88,7 @@ import {makeMingduCourt} from './mingdu-court.js';
 import {huoliGate} from './huoli-gate.js';
 import {makeHuoliLake} from './huoli-lake.js';
 import {makeBreezePools} from './breeze-pools.js';
+import {makeBreezeJunction} from './breeze-junction.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShore} from './shore.js';
 import {compactShore} from './shore-compact.js';
@@ -1081,7 +1082,10 @@ export function makeLandmarks(scene){
   huoliTrees=W.D.huoli?makeHuoliLake({ground,box,buf,lin,mats,walls,cyl,tops,night}):[];
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid,mats,night});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
-  if(W.D.breeze)breezeSigns({ground,box,buf,lin,walls,sign});
+  if(W.D.breeze){
+    breezeSigns({ground,box,buf,lin,walls,sign});
+    breezeTrees.push(...makeBreezeJunction({ground,box,buf,lin,cyl,solid,sign,canopyLamps}));
+  }
   if(W.D.yuxian)lakeItems.push(...makeYuxian({...site,canopyLamps,fits:W.fits},W.D.areas.slice(144,148)));
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});

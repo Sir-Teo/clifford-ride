@@ -108,6 +108,7 @@ import {mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from '
 import {huoliLook} from './huoli-ride.js';
 import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
+import {atBreezeCorner,cornerLift} from './breeze-junction.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
 import {funingCut,funingLift} from './funing-verge.js';
 import {schoolGround} from './yuxian-site.js';
@@ -646,6 +647,10 @@ const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefin
 const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
+  if(D.breeze){
+    const pad=cornerLift(x,z);
+    if(pad)return ground(x,z)+pad;
+  }
   if(D.yuxiu&&x>=-1114.5&&x<=-1111&&z>=98&&z<=108)return ground(x,z)+.105;
   if(D.yuxian){
     const lift=funingLift(x,z);
@@ -721,7 +726,7 @@ function keepItem(t){
   !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
-  !(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
+  !(D.breeze&&(atBreezeCorner(t)||inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
   !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)));

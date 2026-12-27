@@ -35,6 +35,7 @@ import {makeHuoliLake} from './huoli-lake.js';
 import {eastGate} from './huoli2-gate.js';
 import {makeCrescent} from './crescent-club.js';
 import {makeBreezePools} from './breeze-pools.js';
+import {makeBreezeJunction} from './breeze-junction.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShanPark} from './shan-park.js';
 import {makeShanCourt} from './shan-court.js';
@@ -128,7 +129,7 @@ export function compactGrounds(site){
   if(D.haiqing)items.push(...makeHaiqingPark(e,D.haiqing.sites));
   if(D.yue)items.push(...makeYuePark(e,D.yue.sites));
   if(D.breeze){
-    items.push(...makeBreezePools(e));
+    items.push(...makeBreezePools(e),...makeBreezeJunction(e));
     breezeSigns(e);
   }
   return {items,blocks:remainingBlocks(site.tops,e.tops)};

@@ -88,6 +88,7 @@ import {wonderlandOpening,streetElevation} from './wonderland-front.js';
 import {isSuites,suitesModel} from './wonderland-plaza.js';
 import {funingCut} from './funing-verge.js';
 import {yuxianModel} from './yuxian-site.js';
+import {breezeCut} from './breeze-junction.js';
 import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
@@ -707,6 +708,7 @@ export function kerbCuts(bays){
   const shut=(x,z,r,g)=>{
     // The west entrance crosses both edges of the access lane and
     // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
+    if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
     for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
