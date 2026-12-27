@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 47 rubber strips and 23 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,70);
+test('all 47 rubber strips and 29 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,76);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,23);
+  assert.equal(strips.filter(s=>s.table).length,29);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -322,4 +322,22 @@ test('three kerbside cars move off the painted ridges without changing lanes or 
   assert.equal(shifted.length,3);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
+});
+
+test('six hospital and Hongfu tables respect the photographed locations and lane markings',async()=>{
+  const {hospitalTables}=await import('../hospital-tables.js');
+  const {laneMarks}=await import('../road-markings.js');
+  const {hospitalBlocked}=await import('../hospital-courts.js');
+  const rows=hospitalTables(W.roads,crossings);
+  assert.deepEqual(rows.map(({r})=>r.i),[67,67,67,318,327,612]);
+  for(const {x,z,d,r,half,point} of rows){
+    assert.equal(lift(x,z),.05);
+    assert.equal(lift(...point(0,half+.1)),0);
+    assert.ok(laneMarks(r).every(([a,b])=>a>d+.94||b<d-.94));
+    assert.equal(hospitalTables(W.roads,[[x,z,r.w/2]]).some(s=>s.r===r&&s.d===d),false);
+    for(const [X,Z] of W.D.bays){
+      if(Math.hypot(X/10-x,Z/10-z)>5)continue;
+      assert.ok(hospitalBlocked({x:X/10,z:Z/10,k:4}));
+    }
+  }
 });

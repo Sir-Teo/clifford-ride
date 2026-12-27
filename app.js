@@ -83,8 +83,7 @@ import {southCourtBlocked,southCourtLift} from './hospital-court.js';
 import {fuyiBlocked,fuyiLift} from './fuyi.js';
 import {hospitalLook} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
-import {underLink} from './hospital-link.js';
-import {atEastDrive,avenuePlants} from './hospital-avenue.js';
+import {avenuePlants} from './hospital-avenue.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
 import {hospitalSteps} from './hospital-east.js';
 import {hospitalWestBlocked,hospitalWestLift} from './hospital-west.js';
@@ -583,7 +582,7 @@ const onPrivateGround=t=>
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
-  !occupiedByPost(x,z)&&!(D.hospitalNorth&&(underLink(x/10,z/10)||atEastDrive(x/10,z/10,5.91)))&&
+  !occupiedByPost(x,z)&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&

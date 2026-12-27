@@ -1,6 +1,7 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY} from './world.js';
+import {hospitalTables} from './hospital-tables.js';
 import {luyiTables} from './luyi-tables.js';
 import {gateTables} from './gate-tables.js';
 import {gateSurface} from './gate-approach.js';
@@ -127,6 +128,7 @@ export function speedHumps(roads,roadH,crossings){
   }
   strips.push(...gateTables(roads,crossings));
   strips.push(...luyiTables(roads,crossings));
+  if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
   return strips;
 }
 
