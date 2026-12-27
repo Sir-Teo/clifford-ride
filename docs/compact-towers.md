@@ -1,0 +1,18 @@
+# Western apartments in compact mode
+
+Use `?quality=compact#yueming`, `#shanquan`, `#haiqing` or `#xiaofeng` to compare the approach with the full scene. Switch to evening or night to inspect the lights in individual flats.
+
+The compact elevations use the same survey plans and published photo references that informed the full models. The links below identify the source views. The game draws its own materials locally.
+
+| Area | Photo evidence and plan | Compact treatment |
+| --- | --- | --- |
+| [月明轩 · 52 buildings](yueming-evidence.md) | [Central stair and upper glazing](https://image1.ljcdn.com/hdic-resblock/e4303b4e-d41d-42fc-9ca1-16bcab6ce15e.jpg) and [rounded bedroom windows](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/19/0fb1677e-a435-44ee-88f0-49b262069920/1400x1050.jpg?t=1) | Each corner window wraps three panels. The broad curve carries paired, pale-railed balconies below taller glass. The entrance side splits around a shared stair. |
+| [山泉居 · 44 buildings](shanquan-evidence.md) | [Adjacent open and glazed upper levels](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/13/419fe679-127a-4b30-af4f-b37070a34e13/1400x1050.jpg?t=1) and [the garden bridge](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/13/bf1d0a22-5b32-4c00-a5d0-e225d7c0b371/1400x1050.jpg?t=1) | The open and glazed variants follow the full site's assignments. Seven paved paths join the rows. The western garden uses the shared bridge, pools and star court. |
+| [海晴居 · 74 buildings](haiqing-evidence.md) | [Paired balconies with darker rails](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/72d05466-1861-4ad9-86f0-842d655aa36c/1400x1050.jpg?t=1) and [corner bay and narrow utility windows](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/c3839fc1-23e0-4e8d-88ad-775b3e83a9bd/1400x1050.jpg?t=1) | Mirrored casements flank the entrance. The garden side carries paired iron railings. Service walls show small windows and AC units. |
+| [晓峰园 · five towers](xiaofeng.md) | [Sand-coloured lower floors](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/43a15014-d0e7-4975-b7c8-5b2fe01ebd30/1400x1050.jpg?t=1) and [open balconies between ribs](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/bcb74e0b-d0af-4db6-95ce-20d1a4ba4b22/1400x1050.jpg?t=1) | The broad faces use two central balconies, pale ribs and flanking windows. Five lower levels carry a warmer finish. |
+
+[The wall layout](../compact-towers.js) matches each ordered centimetre ring and floor count. A changed footprint falls back to the generic treatment. The 512 × 512 colour sheet and 256 × 256 pane mask replace the old tower sheets at identical dimensions. Each wall still uses a single quad. Its texture coordinates count storeys above the surveyed base and span complete rooms across curved panels. The room identifier, bay and floor control the light, colour temperature and furnishings. Occupancy is fictional and fixed during a ride.
+
+[The paths](../compact-tower-walks.js) use the existing roof material at paving scale. All 170 mid-rise entrances reach a lane, garden path or court. Spring Garden ramps follow the same slopes that carry the bicycle above the steps in the full scene. Yue and Haiqing use shallow terrain-following strips. Their paths are visual details, with the bicycle still following the underlying terrain.
+
+The approximate building heights, entrance directions and floor divisions inherit the limitations of the surveys linked above. Compact balconies have painted recesses and retain the original collision footprint. Fine details such as projecting shades, rooftop pergolas, individual stair treads and corrugated rail profiles remain simplified. Curtains, laundry, AC locations and the stone finishes are illustrative.
