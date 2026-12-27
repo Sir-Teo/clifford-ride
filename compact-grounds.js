@@ -6,6 +6,7 @@ import {northernSite} from './north-landmarks.js';
 import {trimBox} from './detail.js';
 import {makeCultureClub} from './culture-club.js';
 import {makeEstatesSchool} from './estates-school.js';
+import {makeWest} from './west.js';
 import {makeYuxiu} from './yuxiu.js';
 import {makeYuxian} from './yuxian.js';
 import {westCampus} from './yuzheng-site.js';
@@ -77,6 +78,7 @@ export function compactGrounds(site){
   if(D.hospitalNorth)e.tops.push(...compactHospitalShells(site));
   if(D.cultureClub)items.push(...makeCultureClub(e,D.cultureClub));
   if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
+  if(D.west)items.push(...makeWest(e));
   if(D.yuxiu)items.push(...makeYuxiu(e,D.yuxiu));
   if(D.yuxian)makeYuxian(e,D.areas.slice(144,148));
   if(D.jinfu)makeJinfu(e);

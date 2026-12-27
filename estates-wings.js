@@ -2,6 +2,8 @@
 // Rings describe the ground floor, leaving each open court accessible.
 import * as T from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
+import {streetGlazing} from './estates-glass.js';
+import {downpipe,condenser} from './estates-trim.js';
 
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 const areas=[
@@ -65,10 +67,11 @@ function wall(e,[x,z],[X,Z]){
   }
   return {w,pos,slab,panel};
 }
-function windowGroup({panel,slab},u,y,w,seed,door,ac){
+function windowGroup({panel,slab,glaze},u,y,w,seed,door,ac){
   const sill=y+(door?0:.92),h=door?2.86:1.96,n=door?4:Math.round(w/.83);
   panel(u,sill,.027,w,h,'#394546');
-  panel(u,sill+.06,.05,w-.12,h-.12,door?'#58767a':seed%3?'#749799':'#688589',seed);
+  if(glaze)glaze(u,sill+.06,.05,w-.12,h-.12,n,seed,door);
+  else panel(u,sill+.06,.05,w-.12,h-.12,door?'#58767a':seed%3?'#749799':'#688589',seed);
   panel(u,sill+h-.51,.074,w,.065,silver);
   for(let i=0;i<=n;i++)panel(u+w*(i/n-.5),sill,.078,.06,h,silver);
   slab(u,sill+h,.108,w+.22,.12,.27,white);
@@ -99,6 +102,8 @@ function shell(e,i){
   }
   p.forEach((a,j)=>{
     const end=p[(j+1)%p.length],f=wall(e,a,end),{w,panel,slab}=f,u=w/2;
+    const street=i>=4&&j===0;
+    if(street)f.glaze=streetGlazing(e,f.pos,[-1,0,0],true);
     e.walls.push([...a,...end]);
     panel(u,lo-1.35,0,w,1.35,'#adab9f');
     panel(u,lo,0,w,floors*pitch,white);
@@ -106,19 +111,30 @@ function shell(e,i){
     slab(u,roof,-.103,w,.57,.2,white);
     slab(u,roof+.57,-.104,w+.04,.085,.265,silver);
     if(party)return;
+    const count=Math.max(1,Math.floor(w/4.13)),spacing=w/count;
+    const trim={point:f.pos,box:slab,panel};
+    if(street){
+      for(const v of [spacing,w-spacing])downpipe(e,trim,v,roof+.55);
+      // Thin white piers group the classroom windows in pairs.
+      for(let k=2;k<count-1;k+=2)
+        slab(k*spacing,lo,.104,.29,roof-lo,.245,white);
+    }
     for(let h=0;h<floors;h++){
       const y=lo+h*pitch;
       for(const d of [.26,.5])panel(u,y+d,.013,w,.10,grey);
       slab(u,y+pitch-.31,.053,w,.15,.14,'#b6baba');
       if(w<4.9||(i===4&&(j===3||j===9)&&h))continue;
-      const count=Math.max(1,Math.floor(w/4.13)),spacing=w/count;
       const entry=doors[i][j],bay=Math.floor(entry/spacing);
       for(let k=0;k<count;k++){
         const isDoor=!h&&bay===k,centre=(k+.5)*spacing,id=wallSeed(9400+i,j,k*5+h);
         if(!h&&entry!=null&&!isDoor&&Math.abs(centre-entry)<3.91)continue;
         const wide=i===1&&j===0&&h>0;
         windowGroup(f,isDoor?entry:centre,y,isDoor?3.06:Math.min(spacing-1.04,wide?4.1:3.28),
-          id,isDoor,h>0&&id%8===1&&i!==1);
+          id,isDoor,!street&&h>0&&id%8===1&&i!==1);
+        if(street&&h>0&&(id%8===1||h===1&&k%4===0)){
+          condenser(trim,centre+.84,y+.15);
+          if(k%4===0)condenser(trim,centre-.24,y+.15);
+        }
       }
     }
   });

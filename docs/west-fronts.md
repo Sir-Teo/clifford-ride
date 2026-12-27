@@ -19,3 +19,13 @@ The [January 2019 photograph](https://k.sinaimg.cn/n/translate/600/w800h600/2019
 A [kindergarten profile](https://www.gtcfla.edu.cn/xqjyxy/info/1987/1761.htm) describes 10,533 m² of grounds on 晋福路. The nearby location pin alone cannot identify the building under the diagonal roof. All five outlines remain unnamed, and the original map pin is unchanged.
 
 The [overlay](../west.js) checks the two earlier footprint records and three adjacent roads. It supplies the same rings to terrain preparation, the route planner and the 3D scene. Run `node --test tests/west*.test.mjs` to check the seven buildings, road clearances, paving and approach steps.
+
+## Facing the school
+
+On the [school road](https://teozeng.dev/clifford-ride/#estates), the low building on the left starts above a grey plinth. The stairs and their handrails follow the rise from the sloping pavement to a covered doorway. Continuing north brings the paved side yard, then the long building and a second raised entrance. The compact ride now shares all five of these outlines, their steps and paving, the [two basins](west-works.md) and the [west yard](west-yard.md) with the full ride.
+
+The [school photograph](https://sh.xuetx.com.cn/uploads/images/20240523/a1f8098e6fa8fd543ae392a446e84c26.jpg) shows bright window dividers, darker upper panes, thin vertical lines below them, white projecting piers and several outdoor air conditioning units together. The model interprets the fine vertical lines as grilles and extends these details from the General Building to the [three teaching wings](estates-wings.md) on the right. The [2019 view across the basins](https://k.sinaimg.cn/n/translate/600/w800h600/20190124/x7WN-hsccyrs4242123.jpg/w700d1q75cms.jpg) shows grouped condensers and variation in glazing on the opposite face of the tall white building. Neither view records the full street. The [pipework, vents, handrails and equipment positions](../estates-trim.js) here are estimates.
+
+The [window treatment](../estates-glass.js) varies the tints and blind heights by bay. The two quality modes share one pattern of lit rooms after dusk. Lighting and blind positions are illustrative. The grilles fade at a distance to avoid shimmering.
+
+Run `node --test tests/estates-access.test.mjs tests/compact-grounds.test.mjs` to check the seven compact replacements, window placement and clearance above the stair treads.

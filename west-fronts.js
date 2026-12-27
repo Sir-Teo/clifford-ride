@@ -1,6 +1,8 @@
 // Looking west across the school access road. See docs/west-fronts.md.
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
+import {streetGlazing} from './estates-glass.js';
+import {downpipe,vent,stairTrim,condenser} from './estates-trim.js';
 
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 const sites=[
@@ -35,14 +37,15 @@ function face(W,[x,z],[X,Z]){
     W.buf(id==null?'plain':'dquPane',x,z).quad(point(a,y,t),point(b,y,t),point(b,y+height,t),
       point(a,y+height,t),[-dz,0,dx],id==null?uv:glassUV,W.lin(colour),id);
   }
-  const box=(u,y,t,width,height,depth,colour,mat='plain')=>
-    W.box(mat,...point(u,y,t),width,height,depth,colour,yaw);
-  return {w,panel,box};
+  const box=(u,y,t,width,height,depth,colour,mat='plain',tilt=0)=>
+    W.box(mat,...point(u,y,t),width,height,depth,colour,yaw,tilt);
+  return {w,panel,box,point};
 }
-function windowBand({panel,box},u,y,w,id,entry=false){
+function windowBand({panel,box,glaze},u,y,w,id,entry=false){
   const s=entry?y:y+.94,h=entry?2.77:1.78,count=entry?4:Math.max(2,Math.round(w/.9));
   panel(u,s,.023,w,h,reveal);
-  panel(u,s+.062,.042,w-.12,h-.124,id%5?'#779399':'#91a3a3',id);
+  if(glaze)glaze(u,s+.062,.042,w-.12,h-.124,count,id,entry);
+  else panel(u,s+.062,.042,w-.12,h-.124,id%5?'#779399':'#91a3a3',id);
   for(let k=1;k<count;k++)panel(u+w*(k/count-.5),s,.059,.053,h,trim);
   panel(u,s+h-.48,.065,w,.051,trim);
   if(!entry){
@@ -105,11 +108,25 @@ function building(W,site,i){
   for(const tri of ShapeUtils.triangulateShape(p.map(a=>new Vector2(...a)),[]))b.tri(...tri.map(v=>start+v));
   p.forEach((a,j)=>{
     const end=p[(j+1)%p.length],f=face(W,a,end),{w,panel,box}=f;
+    const street=i>0&&j===(i===2?6:2);
+    if(street||i===1&&j===1)f.glaze=streetGlazing(W,f.point,[(a[1]-end[1])/w,0,(end[0]-a[0])/w],false);
     W.walls.push([...a,...end]);
     panel(w/2,base-3.25,0,w,3.26,'#939690');
     panel(w/2,base,0,w,roof-base,i===0||i===3?'#cbc9ba':porcelain);
     box(w/2,roof,-.106,w,.46,.21,cap);
     box(w/2,roof+.46,-.09,w+.13,.082,.31,trim);
+    if(street){
+      const run=w/bays(site,j,w);
+      downpipe(W,f,run,roof+.42);
+      if(w>20)downpipe(W,f,w-run,roof+.42);
+      if(i===3){
+        // The sloping verge exposes the plinth under this low roof.
+        vent(f,run*.5,base-.79);
+        vent(f,run*1.5,base-.79);
+        vent(f,run*3.5,base-.69);
+        box(w/2,base-.072,.039,w,.078,.116,band);
+      }
+    }
     if(i===1&&j===0)galleries(f,base,roof);
     if(i===1&&j===2)for(let k=0;k<6;k++){
       const u=w/2+(k-2.5)*10;
@@ -131,8 +148,13 @@ function building(W,site,i){
         }else{
           const width=entry?3.62:Math.min(i===1?3.6:2.9,w/count-1.1);
           windowBand(f,u,y,width,id,entry);
+          if(street&&!entry&&k>0&&((bay%4===1&&k%3===1)||id%9===0)){
+            condenser(f,u+width/2-.55,y+.12);
+            if(id%3===1)condenser(f,u+width/2-1.58,y+.12);
+          }
           if(entry){
             const {bottom,rise,steps}=staircase(entries[i],W.ground);
+            if(street)stairTrim(f,u,width,bottom,rise,steps);
             for(let s=0;s<steps;s++)box(u,bottom-.39,.165+s*.33,width+.22,.39+rise*(1-s/steps),.34,band);
           }
         }
