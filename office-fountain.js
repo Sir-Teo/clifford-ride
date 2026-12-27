@@ -4,13 +4,49 @@
 import * as T from './lib/three.module.min.js';
 
 const tau=2*Math.PI;
+// An inferred wash of light from the pool. Keep it local to these
+// surfaces and follow the same dusk fade as the adjacent lobby.
+function uplight(W,mat,x,z,water){
+  if(!W.night)return;
+  mat.emissive.set(0xfff3e8);
+  mat.emissiveIntensity=0;
+  W.night.push([mat,water?.15:.34]);
+  mat.customProgramCacheKey=()=>water?'officeWater':'officeLeaf';
+  mat.onBeforeCompile=shader=>{
+    if(water){
+      shader.uniforms.poolCentre={value:new T.Vector2(x,z)};
+      shader.fragmentShader='uniform vec2 poolCentre;\n'+shader.fragmentShader;
+    }
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',water?`
+      vec2 basin=cameraPosition.xz-(vec4(vViewPosition,0.)*viewMatrix).xz-poolCentre;
+      // Project the reflected ray onto the plane of the spillway.
+      vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+      vec2 p=basin+ray.xz*1.52/max(.08,ray.y);
+      p.y=(p.y+.65)*.68;
+      totalEmissiveRadiance*=vec3(1.,.65,.31)*(.42/(1.+dot(basin,basin))+.86/(1.+5.*dot(p,p)));
+      `:`
+      vec3 N=inverseTransformDirection(normal,viewMatrix);
+      vec3 L=normalize(vec3(.74,-.48,.53));
+      vec3 V=inverseTransformDirection(normalize(vViewPosition),viewMatrix);
+      float glint=pow(max(0.,dot(reflect(-V,N),L)),32.);
+      float side=max(0.,dot(N,L));
+      float rim=1.-abs(dot(N,V));
+      totalEmissiveRadiance*=diffuseColor.rgb*(.094+.74*side+.54*rim*rim)+vec3(1.35*glint);
+      `);
+  };
+}
+
 export function makeOfficeFountain(W,x,z,base,yaw=0){
   const {mats,buf,lin,solid}=W;
-  mats.officeGilt??=new T.MeshStandardMaterial({vertexColors:true,metalness:.68,
-    roughness:.205,envMapIntensity:1.7,side:T.DoubleSide});
-  mats.officeMirror??=new T.MeshStandardMaterial({vertexColors:true,metalness:.28,
-    roughness:.06,envMapIntensity:1.64,normalMap:W.waterMat?.normalMap??null,
-    normalScale:new T.Vector2(.09,.09)});
+  if(!mats.officeGilt){
+    mats.officeGilt=new T.MeshStandardMaterial({vertexColors:true,metalness:.68,
+      roughness:.205,envMapIntensity:1.7,side:T.DoubleSide});
+    mats.officeMirror=new T.MeshStandardMaterial({vertexColors:true,metalness:.28,
+      roughness:.06,envMapIntensity:1.64,normalMap:W.waterMat?.normalMap??null,
+      normalScale:new T.Vector2(.09,.09)});
+    uplight(W,mats.officeGilt,x,z,false);
+    uplight(W,mats.officeMirror,x,z,true);
+  }
   const metal=buf('officeGilt',x,z),stone=buf('metal',x,z),pool=buf('officeMirror',x,z);
   const c=Math.cos(yaw),s=Math.sin(yaw);
   function add(b,geo,tint){

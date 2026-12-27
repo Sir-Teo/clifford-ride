@@ -4,9 +4,9 @@ import {Buf,lin} from '../world.js';
 import {makeOfficeFountain} from '../office-fountain.js';
 
 const x=698,z=-969,base=31.26;
-function sample(yaw){
+function sample(yaw,night){
   const parts={},walls=[],mats={};
-  const env={buf:k=>parts[k]??=new Buf(),lin,mats,solid:(...args)=>walls.push(args)};
+  const env={night,buf:k=>parts[k]??=new Buf(),lin,mats,solid:(...args)=>walls.push(args)};
   makeOfficeFountain(env,x,z,base,yaw);
   return {parts,walls,mats};
 }
@@ -76,4 +76,18 @@ test('Packed fountain geometry has finite normals and no collapsed triangles',()
     total+=b.ni/3;
   }
   assert.ok(total<10500);
+});
+
+test('the fountain fades with the lobby, leaving the daytime finish unchanged',()=>{
+  const night=[];
+  const {mats}=sample(Math.PI/2,night);
+  assert.deepEqual(night.map(([m])=>m),[mats.officeGilt,mats.officeMirror]);
+  const keys=new Set();
+  for(const [m,power] of night){
+    assert.equal(m.emissiveIntensity,0);
+    assert.ok(power>0&&power<1);
+    keys.add(m.customProgramCacheKey());
+  }
+  assert.equal(keys.size,2);
+  assert.ok(night[0][1]>night[1][1]);
 });

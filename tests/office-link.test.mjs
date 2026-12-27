@@ -85,6 +85,9 @@ test('east-west soffit fins stay above the road and align with pale bands on bot
     }
     if(fins.N[k*4+1]!==-127)continue;
     assert.ok(X-x>5.9&&Y===y&&Z===z);
+    // Less than half a pitch, retaining a dark reveal between slats.
+    const width=fins.P[3*(k+2)+2]-z;
+    assert.ok(width>.115&&width<.15);
     if(!runs.has(y))runs.set(y,[]);
     runs.get(y).push(z);
   }
@@ -107,6 +110,13 @@ test('two glazed bands face each approach, leaving a clear slot beneath the cano
     const [x,y,z,,,end,,top]=glass.P.slice(3*k,3*k+9);
     const side=Math.sign(x-679.75);
     assert.equal(glass.N[k*4],127*side);
+    // Both approaches should carry a cool horizon gradient within each
+    // pane. Windings differ but the low edge is always the first pair.
+    for(const offset of [0,1]){
+      const lo=4*(k+offset),hi=4*(k+offset+2);
+      assert.ok(glass.C[lo+2]>glass.C[lo+1]&&glass.C[lo+1]>glass.C[lo]);
+      assert.ok(glass.C[hi+2]>glass.C[lo+2]*1.8&&glass.C[hi+2]<32768);
+    }
     const key=side+','+y;
     if(ribbons.has(key))assert.equal(ribbons.get(key),z);
     else assert.ok(Math.abs(z+918.6)<.001);

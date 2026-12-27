@@ -51,7 +51,7 @@ function abutment(W,z){
 // fin are needed. The dark deck above shows through the gaps between the fins.
 function soffit(W,y){
   const batch=W.buf('metal',cx,piers[0]),uv=[[0,0],[1,0],[1,1],[0,1]];
-  const shade=W.lin('#785839'),gold=W.lin('#d6af77');
+  const shade=W.lin('#513f30'),gold=W.lin('#977955');
   const pitch=(piers[1]-piers[0])/6,band=.57,step=(pitch-band)/14;
   const edge=(s,z,h)=>[cx+s*2.97,y+h,z];
   for(let i=0;i<=6;i++){
@@ -59,7 +59,7 @@ function soffit(W,y){
     W.box('white',cx,y,z,5.96,.101,band,trim);
     if(i===6)break;
     for(let j=0;j<14;j++){
-      const a=z+band/2+j*step,b=a+.53*step;
+      const a=z+band/2+j*step,b=a+.44*step;
       batch.quad(edge(-1,a,0),edge(1,a,0),edge(1,b,0),edge(-1,b,0),[0,-1,0],uv,gold);
       batch.quad(edge(-1,b,0),edge(1,b,0),edge(1,b,.102),edge(-1,b,.102),[0,0,1],uv,shade);
       batch.quad(edge(1,a,0),edge(-1,a,0),edge(-1,a,.102),edge(1,a,.102),[0,0,-1],uv,shade);
@@ -73,14 +73,16 @@ function soffit(W,y){
 function glazing(W,side,L,lo,hi){
   const glass=W.buf('foyer',cx,north),x=cx+side*3.079;
   const bays=22,step=L/bays,upper=lo>2;
-  const tint=upper?[.53,.59,.71]:[.72,.78,.81];
+  // Baidu 382785, looking west. The ribbons reflect cool sky at the
+  // top and fall into the shade of the wings along the lower edge.
+  const tint=upper?[.13,.155,.39]:[.18,.225,.55];
   for(let i=0;i<bays;i++){
     const z=north+i*step,Z=z+step;
     const u=.5+.19*Math.cos(i*.64),v=u+side*.29;
     const uv=[[u,.08],[v,.08],[v,.92],[u,.92]];
     const point=(a,h)=>[x,deck+h,a];
     glass.quad(point(z,lo),point(Z,lo),point(Z,hi),point(z,hi),[side,0,0],uv,
-      tint.map(c=>c*(.92+.08*Math.sin(1.74*i))));
+      tint.map(c=>c*(.92+.08*Math.sin(1.74*i))),undefined,[.41,.41,1,1]);
     if(i)W.box('metal',x,deck+lo,z,.04,hi-lo,.034,dark);
   }
 }
