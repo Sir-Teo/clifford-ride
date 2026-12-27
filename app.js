@@ -126,6 +126,7 @@ import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
 import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
+import {atFuyiBed} from './fuyi-median.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {setGardenReflection,setGardenLettering} from './garden-no2-finish.js';
@@ -870,7 +871,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+rise,f.z),q0.setFromEuler(new T.Euler(-pitch,f.h,0,'YXZ')),v1.setScalar(1)))
   }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
-const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
+const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions

@@ -35,3 +35,9 @@ Other names draw on the [existing neighbourhood shop lists](../world.js#L329-L33
 The map gives no floor counts. The model retains the previous two-storey estimate and divides the frontage into 39 illustrative bays under ten roof spans. The roofs step to follow a change of more than four metres in the ground level. Cover depths, shutters, upper windows, cooling units, paving, plants and the individual bay assignments are estimates. The sign designs and window displays are original illustrations. The bamboo steamers, wrapped bouquets, fruit crates and hanging menus help distinguish the shops from a moving bicycle. Their placement is illustrative.
 
 Run `node --test tests/fuyi.test.mjs` to check the source match, sign and product displays, roof and paving geometry, and clearances along the street.
+
+## The median and hospital directory
+
+From the [ride start](https://teozeng.dev/clifford-ride/#fuyi), ride about 32 m and look left. The [Baidu view from the approach](https://map.baidu.com/@12615991.12,2612123.60,19z#panoid=09004800122212280901068496P&panotype=street&heading=76&pitch=-5&l=19&tn=B_NORMAL_MAP) shows a pale metal cabinet, a white circular arrow on red and a mint-green lower panel. [From the speed table](https://map.baidu.com/@12615991.62,2612116.59,19z#panoid=09004800122212280901079746P&panotype=street&heading=61&pitch=-6&l=19&tn=B_NORMAL_MAP) the clipped top catches the sun above a dark, rounded edge. Both views date from 28 December 2022.
+
+[The model](../fuyi-median.js) replaces the generic planting between the one-way streets with three low beds. Openings follow the mapped connections at roads 613, 609 and 67. The bed lengths, 5.38 m width, height, leaf colours and sign dimensions are estimates. The directory is an illustration of the photographed layout. Some of the lettering is indistinct, and the English labels are illustrative. See also the [street surfaces](road-wear.md) and [geometry checks](../tests/fuyi-median.test.mjs).

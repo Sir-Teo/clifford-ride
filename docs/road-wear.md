@@ -1,0 +1,17 @@
+# Street surfaces at bicycle height
+
+On [福怡路](https://teozeng.dev/clifford-ride/#fuyi), look down beside the first lane dash. A fine dark joint runs almost parallel to the stripe. On [学院路](https://teozeng.dev/clifford-ride/#xueyuannorth), look between the double yellow line and the school kerb. [9th Street](https://teozeng.dev/clifford-ride/#ride9) has shorter, paler concrete slabs. The wider asphalt road on the [mall approach](https://teozeng.dev/clifford-ride/#wonderland) has polished wheel paths without a rectangular joint pattern.
+
+## References and estimates
+
+- Baidu’s [school approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=358&pitch=-18&l=19&tn=B_NORMAL_MAP) shows transverse cuts, a dark narrow seam next to the dashed white stripe and a cracked repair close to a cover. The [view towards the 福怡路 speed table](https://map.baidu.com/@12615991.12,2612123.60,19z#panoid=09004800122212280901068496P&panotype=street&heading=188&pitch=-16&l=19&tn=B_NORMAL_MAP) shows a darker, coarse grey finish and more scored lines. Both panoramas date from 28 December 2022. Sun angle, shadows and camera exposure affect the apparent colour.
+- The [绿怡居 lane](https://image1.ljcdn.com/hdic-resblock/6177de24-32e2-421c-afe9-efc76d0a4c2a.jpg) shows fine lines across the grey concrete and a darkened edge beside the garden wall. The [山泉居 photograph](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/13/976f8cd5-9b66-4cda-9405-833236d39ca3/1400x1050.jpg?t=1) shows paler mottled panels, a longitudinal joint and worn directional paint.
+- The game estimates the panel spacing at 3 m along narrow streets and 4.5 m elsewhere. It uses the crossing model’s nominal 3.4 m lane pitch and 1.52 m tyre spacing. Concrete and asphalt assignments, exact cuts, stains, colours and weathering elsewhere are interpretations. The references supplied visual cues only. The ride still uses its own Poly Haven textures.
+
+## Rendering and checks
+
+[The road shader](../road-wear.js) takes lateral offset and distance along the street from the existing UV pair. It reconstructs the photographed surface coordinates from world position, so a turn preserves the texture scale. A second sample of that map supplies fine aggregate. The colour attribute’s spare 16 bits carry width, distance fade and the forecourt flag. Hand-built paving on 18th Street, plain parking pads and round street ends keep their original mapping. The gate apron uses a continuous grid of joints without lane wear.
+
+Compact mode follows the road edges with four vertices per kerb section, including the driveway slopes on 18th Street. It limits this treatment to the principal streets near the estate and retains the simpler flat sidewalk. The road-only compact fixture with the default parking bays measured 2,576,900 bytes across 29 kerb batches, including existing objects in those batches. This figure covers the packed attributes and indices, excluding texture memory.
+
+Run `node --test tests/road-wear.test.mjs tests/fuyi-median.test.mjs`. With the game served on port 8791 and Playwright available, run `node tests/road-wear.cjs` and `node tests/wet-road.cjs`. The first renders a 5.5 m test strip at 100 pixels per metre. It checks the contrast of the cuts against adjoining concrete, the absence of those cuts in asphalt, variation in the paint and the return to the original dry pixels after rain.
