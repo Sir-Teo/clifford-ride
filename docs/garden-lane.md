@@ -145,7 +145,7 @@ Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footp
 
 ### Private frame and photograph comparison
 
-To capture the live player, set `RIDE_URL` to the running game or the offline HTML file URL and `CHROMIUM_PATH` to a local Chromium executable. With Playwright installed, run `node tools/pan-footage.cjs /tmp/ride-pan`. The tool starts playback, records 253 numbered 720 × 1280 frames and visits the courtyard and terrace at the two original photo sizes. Encode just the game with `ffmpeg -framerate 29 -i /tmp/ride-pan/%03d.png -pix_fmt yuv420p -crf 15 -an /tmp/ride-pan.mp4`.
+To capture the live player, set `RIDE_URL` to the running game or the offline HTML file URL and `CHROMIUM_PATH` to a local Chromium executable. With Playwright installed, run `node tools/pan-footage.cjs /tmp/ride-pan`. The tool starts playback, records 253 numbered 720 × 1280 frames and visits the nine distinct photo angles at their original sizes. Encode just the game with `ffmpeg -framerate 29 -i /tmp/ride-pan/%03d.png -pix_fmt yuv420p -crf 15 -an /tmp/ride-pan.mp4`.
 
 To review the original recording beside the game, install FFmpeg with libx264 and use a Chromium browser with H.264 playback. From the project directory, first build the game and capture the frames. Set `MOVIE`, `COURTYARD` and `TERRACE` to the paths of the original clip, the portrait photo of the door and the landscape photo of the railing, respectively.
 
@@ -159,7 +159,9 @@ node tests/pan-review.cjs
 
 Open `dist/18th-street/index.html` locally. The first tab pairs the 253 frames by index. Use the landmarks to jump to a moment, then step one frame at a time. The **Courtyard** and **Terrace** tabs place each photograph over a render at the same resolution. Drag the divider or switch to either image. Each tab links to its playable view.
 
-Keep this directory private. It contains both original photographs and a silent comparison showing the recording. Git ignores the directory. The offline game and `18th-street.mp4` only contain game assets.
+For all ten comparisons, add `--places "$PHOTO_FOLDER"` to the Python review command. See [the photo index](photo-views.md) for the expected files.
+
+Keep this directory private. It contains copies of the selected photographs and a silent comparison showing the recording. Git ignores the directory. The offline game and `18th-street.mp4` only contain game assets.
 
 ### Other checks
 

@@ -1,4 +1,4 @@
-// Render the in-game panorama and both matching photos. No source media
+// Render the in-game panorama and the nine matching photos. No source media
 // is required. Use the real Play control and advance once per video frame.
 const {chromium}=require('playwright');
 const {mkdirSync,writeFileSync}=require('node:fs');
@@ -6,9 +6,10 @@ const {join}=require('node:path');
 const assert=require('node:assert/strict');
 
 async function capture(folder){
-  if(!folder)throw Error('Supply an output directory for 253 frames and two stills');
+  if(!folder)throw Error('Supply an output directory for 253 frames and nine stills');
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
-  url.hash='pan18';
+  // Starting in Photo views gives access to the entire sequence, including the turn.
+  url.hash='lakeview';
   url.searchParams.set('quality',process.env.RIDE_QUALITY||'full');
   mkdirSync(folder,{recursive:true});
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
@@ -41,18 +42,27 @@ async function capture(folder){
       writeFileSync(join(folder,name+'.png'),Buffer.from(shot.data.split(',')[1],'base64'));
       return shot.t;
     }
+    await page.selectOption('#gardenFacing','#pan18');
     await page.click('#panPlay');
     for(let i=0;i<253;i++){
       const t=await save(String(i).padStart(3,'0'),i?1/29:0);
       assert.ok(Math.abs(t-i/29)<.0051,'playback drift at frame '+i);
       if(i%29===0)console.log('Frame',i,'at',t,'s');
     }
-    await page.selectOption('#gardenFacing','#portico');
-    await save('portico',null);
-    await page.setViewportSize({width:1280,height:720});
-    await page.waitForFunction(()=>ride.R.domElement.width===1280&&ride.R.domElement.height===720);
-    await page.selectOption('#gardenFacing','#terrace');
-    await save('terrace',null);
+    for(const [width,height,places] of [
+      [720,1280,['portico','garden']],
+      [1280,720,['terrace','no2']],
+      [959,1280,['lakeview','hedgewalk','laundry','tortoise','brickwalk']]
+    ]){
+      await page.setViewportSize({width,height});
+      await page.waitForFunction(()=>ride.cam.aspect===innerWidth/innerHeight);
+      for(const key of places){
+        await page.selectOption('#gardenFacing','#'+key);
+        assert.equal(new URL(page.url()).hash,'#'+key);
+        await save(key,null);
+        console.log('Captured',key,width,height);
+      }
+    }
   }finally{
     await browser.close();
   }

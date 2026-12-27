@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-places="no">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clifford Ride · 绿怡花园十八街</title>
@@ -17,7 +17,12 @@ button,a,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--lime
 button,a{border:0;background:none;text-decoration:none;font-weight:550;font-size:14px;border-radius:7px;padding:10px 13px;white-space:nowrap}
 button:hover,a:hover{background:#27332d;color:#fff}
 :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
-nav{display:flex;gap:4px}
+nav{display:flex;gap:4px;max-width:100%}
+#places{min-width:0;gap:6px}
+#places button{padding:0;width:40px;flex:none;background:#23312a;font-size:22px;line-height:40px}
+#places button:hover{background:#374e40}
+select{width:276px;min-width:0;font:550 14px system-ui,sans-serif;background:#1b2520;color:var(--ink);border:1px solid #455249;border-radius:7px;padding:8px 5px;cursor:pointer}
+#description{border-top:1px solid var(--edge);padding-top:14px;margin:18px 0 0}
 nav button{color:#c0c9c4}
 nav [aria-pressed=true]{background:#334237;color:var(--lime)}
 main{padding:24px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) 263px;gap:32px;align-items:start}
@@ -52,6 +57,8 @@ p{color:var(--quiet);font-size:14px;line-height:1.5;margin:0 0 20px}
 #marks button{display:flex;width:100%;text-align:left;gap:14px;font-size:13px;padding:11px 0;border-top:1px solid var(--edge);border-radius:0}
 #marks span{font:13px ui-monospace,monospace;color:var(--quiet)}
 a{border:1px solid #56665d;color:var(--lime);margin-top:22px}
+#gallery{background:transparent;color:var(--quiet);border:0;margin-top:3px;font-size:13px}
+#gallery:hover{color:var(--ink)}
 @media(max-width:850px){
   header{flex-wrap:wrap;padding:15px 0;gap:10px}
   h1{font-size:16px}h1 span{font-size:12px}
@@ -72,6 +79,11 @@ a{border:1px solid #56665d;color:var(--lime);margin-top:22px}
     <button data-view="portico" aria-pressed="false">Courtyard</button>
     <button data-view="terrace" aria-pressed="false">Terrace</button>
   </nav>
+  <nav id="places" aria-label="Compare places" hidden>
+    <button id="prev" aria-label="Previous place">‹</button>
+    <select id="place" aria-label="Place"></select>
+    <button id="next" aria-label="Next place">›</button>
+  </nav>
 </header>
 <main>
   <section aria-label="Reference and 3D view">
@@ -87,7 +99,7 @@ a{border:1px solid #56665d;color:var(--lime);margin-top:22px}
   </section>
   <aside>
     <small id="meta">29 FPS · 253 FRAMES</small>
-    <h2 id="title">The turn at No. 2</h2>
+    <h2 id="title" aria-live="polite">The turn at No. 2</h2>
     <div id="player">
       <p>The phone recording is on the left. The game follows the same turn on the right.</p>
       <button id="play">Play comparison</button>
@@ -106,7 +118,9 @@ a{border:1px solid #56665d;color:var(--lime);margin-top:22px}
       <p>Drag the divider across the image to compare the photo with the same view in the game.</p>
       <div id="sides"><button data-divide="100">Photo</button><button data-divide="50">Split</button><button data-divide="0">Game</button></div>
     </div>
+    <p id="description" hidden></p>
     <a id="open" href="../clifford-offline.html#pan18">Open view in game ↗</a>
+    <a id="gallery" hidden>Day and night gallery ↗</a>
   </aside>
 </main>
 <script>
@@ -148,22 +162,68 @@ function divide(n){
 }
 id('split').oninput=e=>divide(+e.target.value);
 for(const b of document.querySelectorAll('[data-divide]'))b.onclick=()=>divide(+b.dataset.divide);
+const all=document.documentElement.dataset.places==='yes';
+const views={
+  lakeview:['Lake and towers','祈福湖 · 倚湖湾',959,1280,'Follow the curve of the roof crowns across the lake. The red pavilion and the two white peaks have separate reflections. The viewpoint on the west lawn is estimated.'],
+  hedgewalk:['Uphill hedge walk','绿篱小径',959,1280,'Compare the strip of paving between the red leaves and the grass. The game places this path on 绿怡十七街. The address is uncertain.'],
+  laundry:['Laundry balconies','晾衣阳台',959,1280,'Check the overhang above the clothes, the two outdoor AC units and the tree canopy. The courtyard location and background towers are estimates.'],
+  tortoise:['Tortoise and rabbit','千色园 · 龟兔竞赛场',959,1280,'The two sculptures are in 千色园. Look at the ear tips and the line of the tortoise’s mouth. Their exact position in the garden is estimated.'],
+  brickwalk:['Brick path','千色园 · 林荫砖径',959,1280,'The drain follows the edge of the pink and green paving. The model connects this path to the sculptures. The photo does not establish that connection.'],
+  pan18:['The turn at No. 2','十八街 · 转角',720,1280,''],
+  garden:['Across to the school','阳台 · 学院路',720,1280,'Look for the ring of lamps against the tower and the gate below. The portrait and the wider view use different angles from the balcony.'],
+  no2:['Outside the gate','十八街 · 2号门前',1280,720,'Compare the two globe lamps and the turquoise window. The phone faces the gate from a different spot than in the recording.'],
+  portico:['Inside the gate','庭院 · 正门',720,1280,'Follow the hoop across to the balcony, then down to the couplets and the step. The first courtyard photo and the later portrait show the same view.'],
+  terrace:['Over the railing','阳台 · 庭院门',1280,720,'Compare the black railing, the gold crest and the no-entry sign. The parked vehicles share one layout across the film and both balcony views.']
+};
+const keys=Object.keys(views).filter(k=>all||['pan18','portico','terrace'].includes(k));
+const place=id('place');
+if(all){
+  document.title='Clifford Ride · 祈福新邨';
+  document.querySelector('h1 span').textContent='祈福新邨';
+  document.querySelector('nav').hidden=true;
+  id('places').hidden=false;
+  keys.forEach((k,i)=>place.add(new Option(String(i+1).padStart(2,'0')+'  '+views[k][0],k)));
+}
 function view(key){
-  const moving=key==='pan18',portrait=key==='portico';
+  const moving=key==='pan18',index=keys.indexOf(key);
+  const [title,name,width,height,description]=views[key];
   video.pause();
-  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.view===key);
+  if(all)place.value=key;
+  for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===key);
   id('film').hidden=id('player').hidden=!moving;
   id('still').hidden=id('photos').hidden=moving;
-  id('meta').textContent=moving?'29 FPS · 253 FRAMES':portrait?'720 × 1280 · PHOTO 1':'1280 × 720 · PHOTO 2';
-  id('title').textContent=moving?'The turn at No. 2':portrait?'Inside the gate':'Over the railing';
+  id('meta').textContent=moving?'29 FPS · 253 FRAMES':width+' × '+height+' · '+(all?name:'PHOTO '+index);
+  id('title').textContent=title;
+  id('description').hidden=!all||!description;
+  id('description').textContent=description;
   id('open').href='../clifford-offline.html#'+key;
+  id('gallery').href='../views/index.html#'+key;
   if(!moving){
-    id('still').style.setProperty('--ratio',portrait?9/16:16/9);
+    id('still').style.setProperty('--ratio',width/height);
+    id('render').alt=title+' in the game';
+    id('original').alt=title+' in the photograph';
     id('render').src=key+'.png';
     id('original').src=key+'.jpg';
     divide(50);
   }
 }
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>view(b.dataset.view);
+function restore(){
+  const key=location.hash.slice(1);
+  view(keys.includes(key)?key:keys[0]);
+}
+function choose(key){
+  if(location.hash!=='#'+key)location.replace('#'+key);
+}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>choose(b.dataset.view);
+place.onchange=()=>choose(place.value);
+id('prev').onclick=()=>choose(keys.at(place.selectedIndex-1));
+id('next').onclick=()=>choose(keys[(place.selectedIndex+1)%keys.length]);
+window.addEventListener('keydown',e=>{
+  if(e.target===place||e.target.tagName==='INPUT'||e.altKey||e.metaKey||e.ctrlKey||!all)return;
+  if(e.key==='ArrowRight')id('next').click();
+  if(e.key==='ArrowLeft')id('prev').click();
+});
+window.addEventListener('hashchange',restore);
+restore();
 </script>
 </html>

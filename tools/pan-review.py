@@ -1,4 +1,4 @@
-"""Build a private, offline comparison of the 18th Street recording and two photos."""
+"""Build a private, offline comparison of the 18th Street recording and matching photo views."""
 import argparse
 import json
 from pathlib import Path
@@ -29,7 +29,19 @@ def encode(output, options, crf):
          '-movflags', '+faststart', output], check=True)
 
 
-def build(frames, movie, portico, terrace):
+# Keep the two-photo version usable without the earlier upload. Photo 9
+# repeats the courtyard reference, so only one copy belongs in the review.
+def stills(portico, terrace, places):
+    if places:
+        for number, key in enumerate(['lakeview', 'hedgewalk', 'laundry', 'tortoise', 'brickwalk'], 1):
+            yield key, places / f'{number}-Photo-{number}.jpg', 959, 1280
+        yield 'garden', places / '7-Photo-7.jpg', 720, 1280
+        yield 'no2', places / '8-Photo-8.jpg', 1280, 720
+    yield 'portico', portico, 720, 1280
+    yield 'terrace', terrace, 1280, 720
+
+
+def build(frames, movie, portico, terrace, places=None):
     if not (OUT.parent / 'clifford-offline.html').is_file():
         raise FileNotFoundError('Build dist/clifford-offline.html with tools/standalone.py first')
     for i in range(253):
@@ -37,10 +49,10 @@ def build(frames, movie, portico, terrace):
         if not frame.is_file():
             raise FileNotFoundError(frame)
     check_size(movie, 720, 1280, video=True)
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(mode=0o700, exist_ok=True)
     with TemporaryDirectory(dir=OUT) as temp:
         folder = Path(temp)
-        for key, photo, w, h in [('portico', portico, 720, 1280), ('terrace', terrace, 1280, 720)]:
+        for key, photo, w, h in stills(portico, terrace, places):
             still = frames / f'{key}.png'
             check_size(still, w, h)
             check_size(photo, w, h)
@@ -57,7 +69,12 @@ def build(frames, movie, portico, terrace):
                       '-map', '[pair]', '-r', '29', '-fps_mode', 'cfr'], 16)
         check_size(game, 720, 1280, video=True)
         check_size(pair, 1440, 1280, video=True)
-        copyfile(TOOLS / 'pan-review.html.in', folder / 'index.html')
+        template = (TOOLS / 'pan-review.html.in').read_text(encoding='utf-8')
+        if places:
+            template = template.replace('data-places="no"', 'data-places="yes"')
+        if (OUT.parent / 'views' / 'index.html').is_file():
+            template = template.replace('id="gallery" hidden', 'id="gallery"')
+        (folder / 'index.html').write_text(template, encoding='utf-8')
         for item in folder.iterdir():
             item.replace(OUT / item.name)
     print(OUT / 'index.html')
@@ -69,4 +86,5 @@ if __name__ == '__main__':
     parser.add_argument('movie', type=Path, help='original portrait video')
     parser.add_argument('portico', type=Path, help='portrait photo looking at the doorway')
     parser.add_argument('terrace', type=Path, help='landscape photo looking over the railing')
+    parser.add_argument('--places', type=Path, help='folder with the numbered photos from the first upload')
     build(**vars(parser.parse_args()))
