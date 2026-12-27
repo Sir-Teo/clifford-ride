@@ -73,3 +73,23 @@ test('the photo cameras are at standing height and see filtered daylight',()=>{
   }
   assert.equal(cloudCover('#ride18'),0);
 });
+
+test('warm light reaches the path and both figures, leaving the ends in shade',()=>{
+  const mesh=batches.parkStone;
+  let peak=0,end=0;
+  for(let i=0;i<mesh.nv;i++){
+    const alpha=mesh.C[i*4+3]/65535;
+    peak=Math.max(peak,alpha);
+    if(mesh.P[i*3]<110||mesh.P[i*3+2]>-277)end=Math.max(end,alpha);
+  }
+  assert.ok(peak>.25&&peak<.95);
+  assert.equal(end,0);
+  const paint=batches.animalPaint,lit=[0,0];
+  for(let i=0;i<paint.nv;i++){
+    const side=Number(paint.P[3*i]>120);
+    lit[side]=Math.max(lit[side],paint.C[i*4+3]/65535);
+  }
+  assert.ok(lit.every(f=>f>.25&&f<1));
+  assert.ok(batches.scutes.C.some((v,i)=>i%4===3&&v>5000));
+  assert.ok(batches.walkLens.C.subarray(0,batches.walkLens.nv*4).every((v,i)=>i%4!==3||v===65535));
+});

@@ -11,3 +11,5 @@ The photographer identified the sculptures as part of 千色园. Both casts and 
 The bicycle minimap shows both links. The 2D route planner uses the existing mapped park label and the closest suitable road, while the 3D Places button starts on the walk itself. The imported road graph and survey files remain unchanged.
 
 Run `node --test tests/park-walk.test.mjs` to check mesh indices, ground levels, connections and clearance.
+
+At dusk, eleven ribbed bollards cast warm pools along the path. Two small recessed lamps pick out the figures. The lamp positions, spotlights and night colours are artistic estimates. The [lighting pass](../garden-lighting.js) uses the direction each surface faces and its distance from the fittings. It stores a light level in the unused colour channel on the garden meshes. Daylight, dusk and night share the same geometry without adding live lights.

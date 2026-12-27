@@ -1,6 +1,7 @@
 // The photographer identified the sculptures in photo 4 as 千色园.
 // The precise location and connection to photo 5 are estimates.
 import {seg} from './navigation.js';
+import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {animals} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
@@ -88,11 +89,21 @@ export function parkPlants(items){
 const up=[0,1,0];
 const uv=[[0,0],[0,1],[1,1],[1,0]];
 export function parkWalk(W){
-  const {ground,buf,lin,rng,mats,walls}=W,random=rng(4545);
-  animals(W,X,Z);
+  const {ground,lin,rng,mats,walls}=W,random=rng(4545);
+  const sources=[],receivers=new Map();
+  const buf=(name,x,z)=>{
+    const b=W.buf(name,x,z);
+    if(name!=='walkLens')receivers.set(b,name);
+    return b;
+  };
+  animals({...W,buf},X,Z);
   if(mats){
     mats.parkStone=mats.kerb.clone();
     mats.parkStone.roughness=.95;
+    mats.walkLeaves=mats.white.clone();
+    mats.walkPlaster=mats.plain.clone();
+    mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
+    mats.walkIron=mats.metal.clone();
   }
   const floor=(d,u,h=.095)=>[X-u,ground(X-u,Z+d)+h,Z+d];
   const part=(name,p,c,n=up)=>buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
@@ -129,7 +140,7 @@ export function parkWalk(W){
       const l=f(j),r=f(j+1),w=Math.max(width(a),width(b));
       if(l>=w||r<=-w)continue;
       const paving=(d,l)=>point(d,T.MathUtils.clamp(l,-width(d),width(d)),.083);
-      part('plain',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#6b6156');
+      part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#6b6156');
       if(court){
         const block=Math.floor(i/3);
         const id=Math.floor(100*Math.abs(Math.sin(block*12.49+j*4.71)))%flags.length;
@@ -141,15 +152,15 @@ export function parkWalk(W){
       }
     }
     for(const side of [-1,1]){
-      const strip=(l,r,h,c,m='plain')=>part(m,[edge(a,side,l,h),edge(a,side,r,h),edge(b,side,r,h),edge(b,side,l,h)],c);
+      const strip=(l,r,h,c,m='walkPlaster')=>part(m,[edge(a,side,l,h),edge(a,side,r,h),edge(b,side,r,h),edge(b,side,l,h)],c);
       strip(0,.31,.09,'#a2927b');
-      strip(.04,.215,.099,'#463e37','metal');
+      strip(.04,.215,.099,'#463e37','walkIron');
       for(let k=0;k<4;k++){
         const v=a+.04*k;
-        part('metal',[edge(v,side,.044,.104),edge(v,side,.211,.104),
+        part('walkIron',[edge(v,side,.044,.104),edge(v,side,.211,.104),
           edge(v+.023,side,.211,.104),edge(v+.023,side,.044,.104)],'#806a57');
       }
-      part('plain',[edge(a,side,.31,.091),edge(a,side,.31,-.08),
+      part('walkPlaster',[edge(a,side,.31,.091),edge(a,side,.31,-.08),
         edge(b,side,.31,-.08),edge(b,side,.31,.091)],'#988572',[-side,0,0]);
     }
   }
@@ -167,12 +178,12 @@ export function parkWalk(W){
       buf('parkStone',...line[i]).quad(...tile,up,uv,lin(color),undefined,[.69,.81,.9,.92]);
       if(j===0||j===6){
         const v=j===0?l:r;
-        part('plain',[row(i-1,v,0),row(i-1,v,-.33),row(i,v,-.33),row(i,v,0)],'#867966',[0,0,1]);
+        part('walkPlaster',[row(i-1,v,0),row(i-1,v,-.33),row(i,v,-.33),row(i,v,0)],'#867966',[0,0,1]);
       }
     }
   }
   const disc=(u,d,w,l)=>{
-    const mesh=buf('plain',X-u,Z+d);
+    const mesh=buf('walkPlaster',X-u,Z+d);
     for(let j=0;j<10;j++)for(let i=0;i<48;i++){
       const v=(k,r)=>{
         const t=Math.PI*k/24;
@@ -189,6 +200,18 @@ export function parkWalk(W){
     }
   };
   disc(2.17,0,2.25,2.54);disc(-3.29,3.22,1.71,1.99);
+  // Small recessed spotlights sit flush with the front lip of each pad.
+  // Offset them to one side so the faces still have a shaded cheek.
+  for(const [u,d] of [[1.22,-2.19],[-2.37,1.74]]){
+    sources.push(floor(d,u,.15));
+    const rim=(i,r,h)=>floor(d+r*Math.cos(i*Math.PI/6),u+r*Math.sin(i*Math.PI/6),h);
+    for(let i=0;i<12;i++){
+      part('walkIron',[rim(i,.082,.134),rim(i+1,.082,.134),
+        rim(i+1,.056,.142),rim(i,.056,.142)],'#726655');
+      if(i%2===0)part('walkLens',[rim(i,.056,.141),rim(i+1,.056,.141),
+        rim(i+2,.056,.141),rim(i,0,.141)],'#e6daca');
+    }
+  }
   // Rough courses in the retaining wall, with a thin coping.
   for(let j=0;j<4;j++)for(let i=0;i<19;i++){
     const d=-4+.69*i+(j%2)*.34,u=-6.41;
@@ -197,12 +220,12 @@ export function parkWalk(W){
     const c=j===3?'#928673':['#74695c','#686659','#827567'][i%3];
     for(const s of [-1,1]){
       const x=s<0?a:b;
-      part('plain',[floor(x,u-.5*r,h),floor(x,u+.5*r,h),
+      part('walkPlaster',[floor(x,u-.5*r,h),floor(x,u+.5*r,h),
         floor(x,u+.5*r,h+.365),floor(x,u-.5*r,h+.365)],c,[0,0,s]);
       const z=u+s*r*.5;
-      part('plain',[floor(a,z,h),floor(b,z,h),floor(b,z,h+.365),floor(a,z,h+.365)],c,[-s,0,0]);
+      part('walkPlaster',[floor(a,z,h),floor(b,z,h),floor(b,z,h+.365),floor(a,z,h+.365)],c,[-s,0,0]);
     }
-    part('plain',[floor(a,u-.23,h+.366),floor(b,u-.23,h+.366),
+    part('walkPlaster',[floor(a,u-.23,h+.366),floor(b,u-.23,h+.366),
       floor(b,u+.23,h+.366),floor(a,u+.23,h+.366)],c);
   }
   walls.push([X+6.41,Z-4,X+6.41,Z+9.4]);
@@ -211,9 +234,14 @@ export function parkWalk(W){
     const lamp=mats.walkLens=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffd79b});
     W.night.push([lamp,1.86,.06]);
   }
-  for(let j=0;j<11;j++){
-    const d=-24+j*4.1,s=j%3===0?-1:1,u=bend(d)+s*(width(d)+.56);
-    const b=buf('metal',X-u,Z+d);
+  const lights=Array.from({length:11},(_,j)=>{
+    const d=-24+j*4.1,s=j%3===0?-1:1;
+    // Stay on the garden side of the retaining wall beside the rabbit.
+    return [d,Math.max(-5.85,bend(d)+s*(width(d)+.56))];
+  });
+  for(const [d,u] of lights){
+    sources.push(floor(d,u,.70));
+    const b=buf('walkIron',X-u,Z+d);
     for(let k=0;k<10;k++){
       const a=k*Math.PI/5,t=a+Math.PI/5;
       const p=(a,y,r=.063)=>floor(d+r*Math.cos(a),u+r*Math.sin(a),y);
@@ -224,7 +252,7 @@ export function parkWalk(W){
         const y=.61+h*.035;
         b.quad(p(a,y,.078),p(t,y,.078),p(t,y+.019,.078),p(a,y+.019,.078),n,uv,lin('#313833'));
       }
-      part('metal',[p(a,.805,.078),p(t,.805,.078),p(t,.831,.012),p(a,.831,.012)],'#394038');
+      part('walkIron',[p(a,.805,.078),p(t,.805,.078),p(t,.831,.012),p(a,.831,.012)],'#394038');
     }
   }
   // Dry lanceolate leaves gather beside the iron grating.
@@ -234,13 +262,13 @@ export function parkWalk(W){
     const X0=.04+random()*.071;
     const p=(l,r,h)=>floor(d+Math.cos(a)*l-Math.sin(a)*r,u+Math.sin(a)*l+Math.cos(a)*r,h);
     const color=lin(['#a67a39','#766229','#7b532c','#d1974b'][i%4]);
-    buf('white',X-u,Z+d).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
+    buf('walkLeaves',X-u,Z+d).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
       up,uv,color,undefined,[.91,.62,1,.86]);
   }
   for(let i=0;i<430;i++){
     const d=begin+random()*(end-begin),s=i%2?1:-1,u=bend(d)+s*(width(d)+.51+random()*.8);
     const tall=i%16===0,L=tall?.92:.45;
-    const A=buf('white',X-u,Z+d);
+    const A=buf('walkLeaves',X-u,Z+d);
     for(let j=0;j<12;j++){
       const a=j*2.4+d,x=Math.cos(a),z=Math.sin(a),l=L*(.65+random()*.6);
       const w=tall?.038:.015,h=l*(.59+random()*.46);
@@ -258,4 +286,7 @@ export function parkWalk(W){
       }
     }
   }
+  for(const b of receivers.keys())bakeGardenLight(b,sources);
+  if(mats)for(const name of new Set(receivers.values()))
+    gardenReceiver(mats[name],W.night,name==='walkIron'?.34:.93);
 }
