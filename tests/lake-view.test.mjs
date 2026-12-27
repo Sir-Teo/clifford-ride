@@ -55,13 +55,13 @@ test('compact crowns and the reflected skyline follow all fourteen tower footpri
   }
 });
 
-test('both sails, the ten arches and the west hedge have finite geometry clear of the roads',()=>{
+test('both sails, the twelve arches and the west hedge have finite geometry clear of the roads',()=>{
   const boxes=[],beams=[],items=[],meshes={};
   const site={ground:W.ground,mats:{},items,box:(...a)=>boxes.push(a),cyl(){},solid(){},
     beam:(...a)=>beams.push(a),V:(...p)=>new T.Vector3(...p),buf:m=>meshes[m]??=new W.Buf()};
   lakePromenade(site,level);
-  const canopy=beams.filter(([,p])=>p.x>350);
-  assert.equal(canopy.length,80);
+  const canopy=beams.filter(([m,p])=>p.x>350&&m==='white');
+  assert.equal(canopy.length,12*16);
   for(const [,a,b] of canopy)assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
   const cloth=meshes.lakeCloth.geo();
   assert.ok(cloth.boundingBox.min.y>level+3&&cloth.boundingBox.max.y<level+8);
@@ -83,7 +83,7 @@ test('the two arcades share warm recessed fittings and the sails transmit light'
     V:(...p)=>new T.Vector3(...p),buf:m=>mesh[m]??=new W.Buf()};
   lakePromenade(site,level);
   assert.equal(lights.filter(([x])=>x<300).length,8);
-  assert.equal(lights.filter(([x])=>x>500).length,10);
+  assert.equal(lights.filter(([x])=>x>500).length,12);
   for(const [a,b] of sailMasts)
     assert.equal(lights.filter(([x,,z])=>x===a&&z===b).length,1);
   assert.equal(night.length,4);

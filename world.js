@@ -5,6 +5,7 @@ import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
 import {castIron,streetConcrete} from './garden-corner.js';
+import {pierBed} from './lake-pier.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
 import {towerFace,towerWindows} from './mingwang-tower.js';
@@ -167,6 +168,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
+  pierBed(D,terr,box);
   tunnel=hongfuRoute(D,ground);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -840,7 +842,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};

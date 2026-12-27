@@ -1,25 +1,30 @@
-// Existing six pairs of timber fingers and 24 pedal boats by the red
-// shelter. s is distance along the jetty, t is distance across it.
-const k=Math.SQRT1_2,ivory='#f5f0de',wood='#916647',rubber='#3c4546';
-export const pierPoint=(s,t)=>[557+(t-s)*k,789-(t+s)*k];
-const fingers=Array.from({length:6},(_,i)=>16.5+4.9*i);
+// The two pairs of pontoons form combs on either side of the fixed deck.
+// See docs/lake-recreation.md for the aerial and the inferred fittings.
+import {pierPoint,pierAxis,pierTip,pierTop,dockRows,dockFingers} from './lake-pier.js';
+import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
+import {deckMaterial} from './lake-deck.js';
+export {pierPoint};
+const ivory='#e8e1d3',wood='#8b674c',rubber='#333937',yaw=Math.PI/4;
 export const hull=[[-.64,-1.37],[.64,-1.37],[.80,-1.09],[.8,.75],[.61,1.24],
   [.22,1.49],[-.22,1.49],[-.61,1.24],[-.8,.75],[-.8,-1.09]];
 
-// Ground rises above lake level under the first twelve metres. Keep the
-// gangway over the bank and begin mooring only beyond the break of slope.
+// The aerial does not show the former rows of bright canopies. Keep
+// most slips clear, with three low pedal boats between the fingers.
 export function berths(rng){
-  const boats=[],r=rng(4),colours=['#da4932','#eab135','#367cbe','#e9e6dc','#e7869f','#38996c'];
-  for(const finger of fingers)for(const side of [-1,1])for(const radius of [3.66,7.2]){
-    const s=finger-1.48,t=side*radius;
-    const point=(u,v)=>pierPoint(s+side*u,t+side*v);
-    boats.push({s,t,finger,point,side,colour:colours[r()*6|0],seat:r(),shade:r()<.6});
+  const r=rng(4),boats=[];
+  for(const [index,j,direction,colour] of [
+    [0,1,1,'#426562'],[1,0,-1,'#496477'],[1,4,-1,'#937353']
+  ]){
+    const row=dockRows[index],finger=dockFingers[j];
+    const s=row+direction*2.92,t=finger+1.51;
+    const point=(u,v)=>pierPoint(s+direction*v,t+direction*u);
+    boats.push({s,t,finger,row,point,side:direction,colour,seat:r()});
   }
   return boats;
 }
 
-function vessel({buf,lin,box},level,{point,side,colour,shade,seat}){
-  const yaw=side>0?Math.PI*.75:-Math.PI*.25;
+function vessel({buf,lin,box,beam,V,cyl},level,{point,side,colour,seat}){
+  const yaw=side>0?-Math.PI*.75:Math.PI*.25;
   const [x,z]=point(0,0),mesh=buf('lakeFleet',x,z);
   const P=(u,v,h)=>{const [a,b]=point(u,v);return [a,level+h,b]};
   const piece=(u,v,h,w,d,H,col,m='white')=>{
@@ -43,6 +48,16 @@ function vessel({buf,lin,box},level,{point,side,colour,shade,seat}){
       wall(edge(B,a),edge(A,a),edge(A,b),edge(B,b),[colour,rubber,ivory,ivory,'#a3afa9'][j-1]);
     }
   }
+  // Tie bow and stern to separate cleats on the nearest pontoon.
+  for(const end of [-1,1]){
+    const u=-1.34*side,v=end*1.21;
+    const [a,b]=point(u,v);
+    cyl('metal',a,level+.49,b,.037,.095,'#6b706b',8);
+    piece(u,v,.578,.066,.239,.039,'#828984','metal');
+    const rope=f=>V(...P(-side*(.704+.636*f),end*(.87+.34*f),.38+.174*f-.32*f*(1-f)));
+    for(let i=0;i<4;i++)beam('plain',rope(i/4),rope((i+1)/4),.022,.022,'#d9c49a');
+    piece(-.963*side,.68*end,.102,.172,.246,.285,rubber);
+  }
   const floor=mesh.nv;
   for(const [u,v] of hull)mesh.v(...P(u*.67,v*.67,.184),0,1,0,u,v,...lin('#768386'));
   for(let i=2;i<hull.length;i++)mesh.tri(floor,floor+i-1,floor+i);
@@ -56,50 +71,99 @@ function vessel({buf,lin,box},level,{point,side,colour,shade,seat}){
   }
   piece(0,.332,.181,.064,.072,.423,'#5d686a','metal');
   piece(0,.332,.587,.42,.085,.056,rubber);
-  if(!shade)return;
-  for(const u of [-.64,.64])for(const v of [-.84,.69])
-    piece(u,v,.373,.034,.034,1.31,'#d8e1e2','metal');
-  for(const u of [-.811,.811])piece(u,-.12,1.58,.042,2.16,.093,colour);
-  for(const d of [-1,1]){
-    const u=d*.828;
-    mesh.quad(P(0,-1.2,1.82),P(0,.96,1.82),P(u,.96,1.67),P(u,-1.2,1.67),
-      [-d*side*.126,.984,-d*side*.126],uv,lin(colour));
+  for(const u of [-.33,.33]){
+    piece(u,.292,.27,.076,.034,.34,'#42504d','metal');
+    piece(u,.27,.6,.37,.17,.04,'#374549');
   }
 }
 
 export function lakeMarina(site,level){
-  const {box,cyl,buf,lin,mats,rng}=site;
-  // Preserve complete silhouettes beyond the small-detail culling radius.
+  const {box,cyl,buf,lin,mats,rng,walls}=site;
   mats.lakeFleet=mats.white;
-  const boards=buf('plain',547,779);
-  const post=(s,t,top,r=.107)=>{
+  mats.jettyDeck=deckMaterial(rng);
+  const boards=buf('jettyDeck',547,779),r=rng(853);
+  const post=(s,t,top,radius=.107)=>{
     const [x,z]=pierPoint(s,t);
-    cyl('plain',x,level-1.3,z,r,top+1.3,wood,8);
-    cyl('metal',x,level+top-.063,z,r+.018,.081,'#45515a',8);
+    cyl('plain',x,level-1.3,z,radius,top+1.3,wood,10);
+    cyl('metal',x,level+top-.063,z,radius+.018,.081,'#45515a',10);
   };
-  function platform(s,S,t,T,y,main=false){
-    const [x,z]=pierPoint((s+S)/2,(t+T)/2);
-    box('plain',x,level+y-.251,z,Math.abs(T-t),.224,S-s,'#674e39',Math.PI/4);
-    const n=Math.ceil((main?S-s:Math.abs(T-t))/.259);
-    const point=(j,u)=>{
-      const [a,b]=pierPoint(s+(S-s)*(main?j/n:u),t+(T-t)*(main?u:j/n));
+  const block=(s,t,h,length,width,H,c,m='plain')=>{
+    const [x,z]=pierPoint(s,t);
+    box(m,x,level+h,z,width,H,length,c,yaw);
+  };
+  function platform(s,S,t,T,y,along,paint){
+    block((s+S)/2,(t+T)/2,y-.253,S-s,T-t,.246,'#625242');
+    const span=along?T-t:S-s;
+    const n=Math.ceil((along?S-s:T-t)/.176);
+    const point=(f,u)=>{
+      const [a,b]=pierPoint(s+(S-s)*(along?f:u),t+(T-t)*(along?u:f));
       return [a,level+y,b];
     };
     for(let j=0;j<n;j++){
-      const q=[point(j,0),point(j,1),point(j+1,1),point(j+1,0)];
-      boards.quad(...q,[0,1,0],[[0,0],[1,0],[1,.08],[0,.08]],
-        lin(['#b08762','#ac8559','#af865b','#bc936b','#aa845e'][j%5]),undefined,[.98,.98,.79,.79]);
+      const a=j/n,b=(j+1)/n,offset=r(),row=Math.floor(r()*8)/8,end=offset+span/3.35;
+      const q=[point(a,0),point(a,1),point(b,1),point(b,0)];
+      const light=.82+.18*r();
+      boards.quad(...q,[0,1,0],[[offset,row],[end,row],[end,row+.125],[offset,row+.125]],
+        lin(paint),undefined,[light,light,.94*light,.94*light]);
     }
   }
-  platform(-1.64,42.5,-1.7,1.7,.789,true);
-  for(const side of [-1,1]){
-    for(let j=0;j<=6;j++)post(-.79+j*2.26,side*1.572,1.78,.083);
-    const [x,z]=pierPoint(5.99,side*1.572);
-    for(const h of [1.135,1.67])box('plain',x,level+h,z,.093,.084,13.67,wood,Math.PI/4);
-    for(const s of fingers){
-      platform(s-.455,s+.455,side*1.69,side*9.42,.659);
-      for(const t of [1.85,9.25])post(s,t*side,1.18);
+  // A flared stone neck joins the pavilion at the same height.
+  const neck=3.76,lo=pierAxis-2.5,hi=pierAxis+2.5;
+  platform(-1.65,neck,pierAxis-3.32,pierAxis+3.32,pierTop,true,'#d8c6aa');
+  platform(neck,pierTip,lo,hi,pierTop,true,'#d5b990');
+  // Inset marker lights face inward onto the fixed deck. Their spill
+  // is stored on the plank vertices, without adding scene lights.
+  const lamps=[];
+  function rail(a,b,t){
+    const n=Math.ceil((b-a)/2.6);
+    for(let i=0;i<=n;i++){
+      const s=a+(b-a)*i/n;
+      post(s,t,1.83,.083);
+      block(s,t,.79,.265,.265,.16,'#524638');
+      if(site.night&&i%3===0){
+        const side=Math.sign(pierAxis-t);
+        block(s,t+.079*side,1.455,.111,.043,.159,'#333937','metal');
+        block(s,t+.106*side,1.47,.077,.014,.069,'#ffebbd','jettyLight');
+        const [x,z]=pierPoint(s,t+.17*side);
+        lamps.push([x,level+1.50,z]);
+      }
     }
+    for(const h of [.96,1.29,1.72])block((a+b)/2,t,h,b-a,.113,.084,wood);
+    walls.push([...pierPoint(a,t),...pierPoint(b,t)]);
+  }
+  if(site.night){
+    const light=mats.jettyLight=mats.white.clone();
+    light.emissive.set(0xffcd87);
+    light.emissiveIntensity=0;
+    site.night.push([light,1.29]);
+  }
+  for(const side of [-1,1]){
+    const t=pierAxis+2.4*side;
+    rail(-1.55,neck,pierAxis+3.21*side);
+    rail(neck,pierTip-.13,t);
+    walls.push([...pierPoint(neck,t),...pierPoint(neck,pierAxis+3.21*side)]);
+    for(const h of [.96,1.29,1.72])block(neck,t+side*.405,h,.109,.81,.084,wood);
+  }
+  for(const h of [.96,1.29,1.72])block(pierTip-.13,pierAxis,h,.115,4.8,.084,wood);
+  walls.push([...pierPoint(pierTip-.13,lo),...pierPoint(pierTip-.13,hi)]);
+  for(const s of dockRows){
+    const west=s===dockRows[0]?-22.2:-18.3;
+    platform(s-.9,s+.9,west,lo,.49,false,'#817360');
+    platform(s-.9,s+.9,hi,18.05,.49,false,'#817360');
+    for(const t of dockFingers){
+      for(const dir of [-1,1]){
+        const tip=s+dir*4.6;
+        platform(Math.min(tip,s+dir*.9),Math.max(tip,s+dir*.9),t-.32,t+.32,.49,true,'#91806c');
+        post(tip-dir*.16,t,.85);
+        block(tip,t,.19,.084,.657,.27,rubber,'metal');
+      }
+    }
+  }
+  platform(12.3,22.8,-24.25,-22.2,.56,true,'#d5bc96');
+  for(const s of [12.53,22.57])for(const t of [-24.06,-22.39])post(s,t,.93);
+  if(lamps.length){
+    bakeGardenLight(boards,lamps);
+    gardenReceiver(mats.jettyDeck,site.night,.38);
   }
   for(const boat of berths(rng))vessel(site,level,boat);
 }

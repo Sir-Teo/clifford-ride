@@ -27,6 +27,8 @@ export const photoLook=(hash,ground)=>lakeLook(hash,ground)||hedgeLook(hash,grou
 
 export function cloudCover(hash){
   if(hash==='#lakeview'||hash==='#hedgewalk')return 1;
+  if(hash==='#lakelookout'||hash==='#sails')return .8;
+  if(hash==='#landingarches'||hash==='#pierwalk')return .48;
   if(hash==='#jinshansigns')return .75;
   if(hash==='#tortoise')return .55;
   if(hash==='#brickwalk')return .37;
@@ -112,7 +114,22 @@ export const northGroups=[
 ];
 export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
 
-export function northLook(hash,ground,metroSite,tunnel){
+// These additional views describe the model. The supplied photo is
+// #lakeview. The last field always points to a dry approach for the bike.
+export const lakeViews={
+  '#westfan':['West bank · Footpath','西岸 · 扇形小径','#westbank'],
+  '#lakelookout':['West bank · Across the lake','西岸 · 远望倚湖湾','#lakewalk'],
+  '#islandbeach':['Island · Beach','湖心岛 · 沙滩','#lakewalk'],
+  '#sails':['South bank · Twin sails','南岸 · 双帆亭','#westbank'],
+  '#lakepool':['Plaza · Reflecting pool','广场 · 倒影池','#lakeplaza'],
+  '#landingarches':['Boat landing · Arches','码头 · 拱廊','#lakepier'],
+  '#pierwalk':['Jetty · Looking ashore','栈桥 · 回望岸边','#lakepier'],
+  '#marina':['Boat slips · Aerial view','游船泊位 · 鸟瞰','#lakepier']
+};
+export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews]];
+export const landmarkViews={...northViews,...lakeViews};
+
+export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
   // the steeply graded pavement doesn't set the camera's eye height.
   function standing(x,z,y,yaw,p,d,fov,minHorizontalFov){
@@ -125,7 +142,20 @@ export function northLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180,yaw=(heading>180?360-heading:-heading)*rad;
     return standing(x,z,ground(x,z)+height,yaw,-tilt*rad,d,fov,84);
   };
+  // Water views use an absolute eye, independent of lakebed elevation.
+  const lake=(x,z,y,heading,tilt,d,fov)=>{
+    const rad=Math.PI/180;
+    return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,84);
+  };
   switch(hash){
+    case '#westfan':return lake(257.5,763.55,21,99.5,3.5,24,61);
+    case '#lakelookout':return lake(285,762,21.1,115,10,75,55);
+    case '#islandbeach':return lake(315,565,20.28,55,0,26,54);
+    case '#sails':return lake(370,790,20.35,146,3,19,52);
+    case '#lakepool':return lake(587.45,820.45,21,315,-5,28,50);
+    case '#landingarches':return lake(526,777,20.61,118,6,39,37);
+    case '#pierwalk':return lake(538,770,20.7,134,0,33,53);
+    case '#marina':return lake(510,751,52,127,-35,56,54);
     case '#shoplanding':return street(832,-866,2.42,253,10,30,53);
     case '#busbridge':return street(825,-864,2.42,275,11,28,59);
     case '#courtlink':return street(729,-617,2.42,0,9,26,51);

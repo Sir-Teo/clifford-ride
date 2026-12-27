@@ -57,13 +57,13 @@ async function run(browser,quality){
   const lake=await render('lakeview');
   await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-280)<.01&&Math.abs(lake.eye[2]-739.6)<.01);
-  const {northViews,hongfuViews,jinshanViews}=await import('../photo-views.js');
+  const {landmarkViews,hongfuViews,jinshanViews,lakeViews}=await import('../photo-views.js');
   // The standalone file has no sibling ES modules. Use the same map
   // in Node so height checks also work without a local HTTP server.
   const W=await import('../world.js');
   W.setData(require('../data/world.json'));
   await page.setViewportSize({width:1024,height:600});
-  for(const hash of Object.keys(northViews)){
+  for(const hash of Object.keys(landmarkViews)){
     await select.selectOption(hash);
     assert.equal(await select.inputValue(),hash);
     assert.equal(new URL(page.url()).hash,hash);
@@ -166,7 +166,20 @@ async function run(browser,quality){
     await render(name,0);
   }
   await page.click('#bMap');
-  await render('overview');
+  await render('overview',60);
+  const {rideStart}=await import('../ride-starts.js');
+  for(const [hash,[,,start]] of Object.entries(lakeViews)){
+    await page.click('#bPlaces');
+    await page.click('#photoViews');
+    await select.selectOption(hash);
+    await page.click('#gardenRide');
+    const expected=rideStart(start);
+    const entry=await render('ride-'+hash.slice(1));
+    assert.equal(entry.mode,'ride');
+    assert.ok(Math.hypot(entry.x-expected.x,entry.z-expected.z)<.12,hash+' to '+start);
+    await page.click('#bMap');
+    await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
+  }
   await page.close();
 }
 

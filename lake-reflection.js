@@ -143,7 +143,7 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
         vec3 reflection=mix(vec3(.10,.108,.053),vec3(1.-skyline),grazing);
         reflection=mix(reflection,vec3(.083,.081,.034),cover);
         // Ivory fabric and the red cap catch the sky between tree trunks.
-        vec2 tent=lakeSails[0].xy-lakePoint,rotunda=vec2(562.,795.)-lakePoint;
+        vec2 tent=lakeSails[0].xy-lakePoint,landing=vec2(561.967,795.10)-lakePoint;
         float shade=0.;
         for(int i=0;i<2;i++){
           vec2 offset=lakeSails[i].xy-lakePoint;
@@ -153,12 +153,18 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
           shade=max(shade,(1.-smoothstep(3.,4.8,u))*smoothstep(3.1,4.,h)*
             (1.-smoothstep(summit-.5,summit+.5,h))*step(.0,forward));
         }
-        float cap=(1.-smoothstep(4.,7.,abs(dot(rotunda,across))))*
-          smoothstep(.5,3.,dot(rotunda,along)*slope)*(1.-smoothstep(7.,10.,dot(rotunda,along)*slope))*step(.0,dot(rotunda,along));
+        // Project the square landing's two hipped roofs onto the ripple.
+        float span=.707107*(abs(across.x+across.y)+abs(across.x-across.y));
+        float offset=abs(dot(landing,across))/span;
+        float rise=dot(landing,along)*slope;
+        float summit=10.38-1.15*smoothstep(.1,2.53,offset)-1.36*smoothstep(2.53,2.84,offset)
+          -1.34*smoothstep(2.84,6.02,offset);
+        float cap=(1.-smoothstep(5.65,6.39,offset))*smoothstep(.55,1.12,rise)
+          *(1.-smoothstep(summit-.45,summit+.45,rise))*step(.0,dot(landing,along));
         reflection=mix(reflection,vec3(1.42,1.4,1.36),shade);
-        float column=smoothstep(.18,.89,abs(cos(dot(rotunda,across)*1.12)));
+        float column=smoothstep(.18,.89,abs(cos(dot(landing,across)*1.12)));
         reflection=mix(reflection,mix(vec3(.23+.49*column),vec3(.67,.36,.17),
-          smoothstep(4.4,6.4,dot(rotunda,along)*slope)),cap);
+          smoothstep(5.92,6.56,rise)*(1.-smoothstep(7.8,8.15,rise)+smoothstep(9.,9.36,rise))),cap);
         radiance*=reflection*vec3(1.10,.96,.59);
         if(emissive.r>0.){
           // Use one hash for the nearest intersected facade. Distortion is
@@ -172,7 +178,7 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
           vec3 glow=mix(emissive,emissive.bgr,.62*step(.92,lamp));
           // Low pools at the boat landing and the twin sail shelter.
           float pools=shade*(.32+.68*pow(abs(cos(dot(tent,across)*.85)),4.))+
-            cap*(.23+.77*pow(abs(cos(dot(rotunda,across)*1.1)),4.));
+            cap*(.23+.77*pow(abs(cos(dot(landing,across)*1.1)),4.));
           radiance+=grazing*(.46*room*glow+.23*pools*emissive);
         }
 

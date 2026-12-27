@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {Vector3} from '../lib/three.module.min.js';
+import {Vector3,MeshStandardMaterial} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
+import {dockRows,dockFingers,pierStation,pierPoint,onPier,pierTip,pierAxis} from '../lake-pier.js';
 import {berths,hull} from '../lake-marina.js';
 import {lakeRecreation,promenadeRail,beachWidth} from '../lake-recreation.js';
 
@@ -11,19 +12,28 @@ const [height,ring,holes]=W.D.water.find(q=>q[3]==='祈福湖');
 const level=height/100,lake=W.pts(ring),island=W.pts(holes[0]);
 const boats=berths(W.rng);
 
-test('all 24 boats clear the bank, the fingers and each other',()=>{
-  assert.equal(boats.length,24);
-  assert.equal(new Set(boats.map(b=>b.finger)).size,6);
+test('the two docks and three occupied berths clear the bank and each other',()=>{
+  assert.equal(boats.length,3);
+  assert.deepEqual(dockRows,[16.45,36.66]);
+  assert.equal(dockFingers.length,6);
+  for(const s of dockRows)for(const t of dockFingers)for(const sign of [-1,1]){
+    const [x,z]=pierPoint(s+sign*4.6,t);
+    assert.ok(W.inside(lake,x,z)&&!W.inside(island,x,z));
+    assert.ok(W.ground(x,z)<level-.07);
+    assert.ok(!onPier(x,z));
+  }
   for(const [i,b] of boats.entries()){
     const {s,t,point,finger}=b;
-    assert.ok(finger-s>.455+.8);
-    assert.ok(Math.abs(t)>1.7+1.37);
+    assert.ok(dockFingers.includes(finger));
+    assert.ok(Math.abs(t-pierAxis)>2.5+.8);
+    assert.ok(dockRows.every(q=>Math.abs(s-q)>.9+1.49));
+    assert.ok(dockFingers.every(q=>Math.abs(t-q)>.32+.8));
     for(const [u,v] of hull){
       const [x,z]=point(u,v);
       assert.ok(W.inside(lake,x,z)&&!W.inside(island,x,z));
       assert.ok(W.ground(x,z)<level-.24);
     }
-    for(const q of boats.slice(i+1))assert.ok(Math.abs(q.s-s)>1.6||Math.abs(q.t-t)>2.98);
+    for(const q of boats.slice(i+1))assert.ok(Math.abs(q.s-s)>2.98||Math.abs(q.t-t)>1.6);
   }
 });
 
@@ -31,7 +41,7 @@ function draw(compact){
   const buffers={},tents=[],houses=[],poles=[],posts=[],walls=[],feet=[];
   const noop=()=>{},pen=new Proxy({},{get:()=>noop});
   let pixels=0;
-  const site={...W,compact,mats:{},walls,V:(...args)=>new Vector3(...args),
+  const site={...W,compact,night:[],mats:{white:new MeshStandardMaterial({vertexColors:true})},walls,V:(...args)=>new Vector3(...args),
     buf:m=>buffers[m]??=new W.Buf(),water:noop,put:noop,at:noop,pool:noop,
     inBld:()=>false,beam:noop,speck:noop,solid:noop,
     box:(m,x,y,z,w,h,d)=>{
@@ -48,7 +58,7 @@ function draw(compact){
   lakeRecreation(site,level);
   for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
     promenadeRail(site,a,lake[i+1],level);
-  return {buffers,tents,houses,poles,posts,feet,walls,pixels};
+  return {buffers,tents,houses,poles,posts,feet,walls,pixels,night:site.night};
 }
 test('both settings keep the same waterline, shelters, dock piles and crossings',()=>{
   const full=draw(false),compact=draw(true);
@@ -56,7 +66,11 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
   assert.ok(compact.pixels<64000&&compact.pixels<full.pixels*.42);
   assert.equal(full.houses.length,6);
   assert.equal(full.tents.length,2);
-  assert.equal(full.feet.length,38);
+  assert.equal(full.feet.length,68);
+  for(const s of dockRows)for(const t of dockFingers)for(const sign of [-1,1]){
+    const [x,z]=pierPoint(s+sign*4.44,t);
+    assert.ok(full.feet.some(([a,,b])=>Math.hypot(a-x,b-z)<.01));
+  }
   for(const q of Object.values(full.buffers)){
     assert.ok(q.P.subarray(0,q.nv*3).every(Number.isFinite));
     assert.ok(q.I.subarray(0,q.ni).every(v=>v<q.nv));
@@ -76,6 +90,16 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
   assert.ok(full.posts.length>40);
   for(const [x,y,z] of full.posts){
     assert.ok(y>W.ground(x,z)&&Math.hypot(x-562,z-795)>6.42);
+  }
+});
+
+test('inset lights follow the evening cycle and fade across the plank vertices',()=>{
+  for(const compact of [true,false]){
+    const {night,buffers:{jettyDeck:deck}}=draw(compact);
+    assert.deepEqual(night.map(([m,strength])=>[m.emissiveIntensity,strength]),[[0,1.29],[0,.38]]);
+    const light=deck.C.slice(0,4*deck.nv).filter((_,i)=>i%4===3);
+    assert.ok(light.some(a=>a>12000));
+    assert.ok(light.some(a=>a===0));
   }
 });
 
@@ -101,4 +125,28 @@ test('the beach follows the traced island and the umbrellas meet the sand',()=>{
     area+=Math.abs((P[b]-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(P[b+2]-P[a+2]))/2;
   }
   assert.ok(area>785&&area<1000,area);
+});
+
+test('the mapped upper deck reaches the end rail and clears the water beneath the two crossings',()=>{
+  const {buffers,walls}=draw(true);
+  const {P,nv}=buffers.jettyDeck;
+  let end=0;
+  for(let j=0;j<nv;j++){
+    const [x,y,z]=P.subarray(j*3,j*3+3);
+    const [s,t]=pierStation(x,z);
+    if(y>level+.7){
+      assert.ok(onPier(x,z,.001));
+      assert.ok(Math.abs(y-level-.79)<.001);
+      end=Math.max(end,s);
+    }else assert.ok(!onPier(x,z,-.01));
+  }
+  assert.ok(Math.abs(end-pierTip)<.001);
+  for(let s=4;s<=pierTip;s+=.2){
+    const [x,z]=pierPoint(s,pierAxis);
+    assert.ok(W.ground(x,z)<level-.15);
+    assert.ok(onPier(x,z));
+    for(const t of [-3,3])assert.ok(!onPier(...pierPoint(s,pierAxis+t)));
+  }
+  assert.ok(walls.some(([a,b,c,d])=>[pierStation(a,b),pierStation(c,d)]
+    .every(([s,t])=>Math.abs(s-(pierTip-.13))<.001&&Math.abs(t-pierAxis)>2)));
 });

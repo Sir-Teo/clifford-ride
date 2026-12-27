@@ -1,5 +1,6 @@
 // Recessed under the cornice between each pair of columns. The western
 // lookout shares these positions with the light baked onto its floor.
+import {landingLights} from './lake-landing.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 
 function ring(x,y,z,r,n,offset=0){
@@ -11,7 +12,7 @@ function ring(x,y,z,r,n,offset=0){
 // World x, z and height above water of the two fabric peaks.
 export const sailMasts=[[382,804.4,7.72],[382,809.65,6.6]];
 export const westLights=level=>ring(283,level+3.85,768,2.82,8);
-export const landingLights=level=>ring(562,level+5.53,795,4.23,10,.5);
+export {landingLights};
 
 // Use separate opaque batches for the white columns and stone. Both
 // renderers use the same locations, material maps and light levels.

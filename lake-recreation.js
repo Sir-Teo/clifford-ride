@@ -1,6 +1,7 @@
 // Traced clearing outlines in tools/places.py, including the island hole
 // in the exported water polygon. Dimensions of the fittings are estimates.
 import {SphereGeometry,TorusGeometry,ConeGeometry,CircleGeometry,MeshBasicMaterial,DoubleSide} from './lib/three.module.min.js';
+import {lakePlaza} from './lake-plaza.js';
 import {lakeMarina} from './lake-marina.js';
 
 const tau=Math.PI*2,ivory='#f5ecd8',stone='#ad9778',wood='#885532';
@@ -178,7 +179,7 @@ function buildings({inBld,roadGap,ground,box,solid,hip}){
 }
 
 export function lakeRecreation(site,level){
-  const {patch,compact,speck,pool,ground,box,cyl,solid,beam,V}=site;
+  const {patch,compact,speck,ground,box,cyl,solid,beam,V}=site;
   const slab=(a,b,c,d,draw)=>patch(a,b,c,d,compact?5:8,(g,w,h)=>{
     draw(g,w,h);
     g.globalCompositeOperation='source-atop';
@@ -191,7 +192,7 @@ export function lakeRecreation(site,level){
   };
   lakeMarina(site,level);
   beach(site,level);
-  pool(571,803,579,813,0);
+  lakePlaza(site,level);
   buildings(site);
   slab(258,387,280,409,disk('#cdbb95','#9fd0e4',.82));
   wadingPool(site);

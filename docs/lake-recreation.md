@@ -2,12 +2,30 @@
 
 ## Evidence and limits
 
-[The project's aerial tracing](../tools/places.py) defines the island, its beach and the clearings on the north and south shores. [The water polygon in the game export](../data/world.json) sets lake level at 18.31 m in game coordinates and excludes the island. [Photo 1](lake-view.md) guided the two shelters visible from the opposite bank. The beach umbrellas, 24 pedal boats, six pairs of fingers, two island pavilions, wading pool, volleyball court, garden and small shore buildings follow the earlier full-detail model. The aerial outlines alone do not establish their use, current condition, number or finish.
+[The project's aerial tracing](../tools/places.py) defines the island, its beach and the clearings on the north and south shores. [The water polygon in the game export](../data/world.json) sets lake level at 18.31 m in game coordinates and excludes the island. [Photo 1](lake-view.md) guided the two shelters visible from the opposite bank. The beach umbrellas, two island pavilions, wading pool, volleyball court, garden and small shore buildings follow the earlier full-detail model. The aerial outlines alone do not establish their use, current condition, number or finish.
 
 ## What changed
 
 Both graphics settings now draw [the same recreation areas](../lake-recreation.js). The beach surface follows the island outline and the diagonals of the elevation grid. Sand slopes into the water at its outer edge. The shelters have foundations fitted to the slope. A level basin contains the two-tier fountain and five coloured domes in the northern clearing. The southeast rail moves up to 4.6 m lakeward beside two protruding terrain ridges, then returns to the bank at the red landing.
 
-[The jetty](../lake-marina.js) keeps the diagonal from the existing landing towards (527, 759). The first 12 m of this line cross a shallow shelf where the terrain reaches above the water. The first finger now starts 16.5 m out. The hulls extend 24 cm below the water and face along the fingers. Colours follow the original palette. Seat layout, canopy shape, pier planking and post sizes are estimates. The boats remain moored and the water shader omits individual boat reflections. No new route across the lake is implied.
+## The boat landing
 
-Run `node --test tests/lake-recreation.test.mjs` to check berth clearance, waterline intersections, the fit of the beach to the terrain and the shared layout in the two graphics settings.
+The [west tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427189) and [east tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427190) from Esri World Imagery show the broad diagonal deck, two narrow crosswalks, fingers on both sides and a separate short landing. The image date is unclear. The [coordinate conversion](../lake-pier.js) uses the same projection as the rest of the map. Measure outward from (557, 789) towards the northwest, with positive lateral distances to the northeast.
+
+| Detail | Estimate in game metres |
+| --- | --- |
+| Raised deck | 5.0 wide, flaring to 6.64, ending at 41.1 |
+| Main riding surface | 0.79 above water |
+| Crosswalk centres | 16.45 and 36.66 along the deck |
+| Finger centres across both walks | −17.80, −12.18, −6.70, 4.40, 9.75, 15.51 |
+| Ends of each finger | 4.6 either side of each walk |
+
+Two height samples underneath the deck held grass above water. Lowering them brings water to the end of the flared neck. The aerial shows open berths where the old model placed 24 boats. The three low pedal boats, cleats, lines, deck grain, post caps and lights in [the marina](../lake-marina.js) are illustrative. The hulls extend 24 cm below the water. Only the main upper deck is open to the rider. The narrower floating sections sit 30 cm lower.
+
+## Compare the banks
+
+Start [at the west fan](../index.html#westfan), [look across the lake](../index.html#lakelookout) and compare [the island beach](../index.html#islandbeach) and [the twin sails](../index.html#sails). Opposite the [west approach](lake-walk.md), inspect [the plaza](../index.html#lakepool), [the three-arch entrance](../index.html#landingarches), [the return along the pier](../index.html#pierwalk) and [the moorings from above](../index.html#marina). These eight views show the reconstruction. [The original lake view](../index.html#lakeview) follows Photo 1.
+
+From [the plaza](../index.html#lakeplaza), steer along either side of the [pool](lake-plaza.md) and line up with the centre arch. Starting [on the ramp](../index.html#lakepier) puts the bike on that line. Hold W until the rail stops the bike, then S to reverse.
+
+Run `node --test tests/lake*.test.mjs` for geometry, lights and clearances. Run `node tests/lake-pier.cjs` with Playwright and the local server for the ride, rail stops and reverse in both graphics settings. `RIDE_URL` can also point to the standalone file.

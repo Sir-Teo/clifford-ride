@@ -6,10 +6,10 @@ const {pathToFileURL}=require('node:url');
 const {existsSync}=require('node:fs');
 
 (async()=>{
-  const {photoNames,gardenNames,northViews,northGroups,gateHospitalViews}=await import('../photo-views.js');
+  const {photoNames,gardenNames,landmarkViews,landmarkGroups,gateHospitalViews}=await import('../photo-views.js');
   const {districts}=await import('../ride-starts.js');
   const photoIds=views=>Object.keys(views).map(hash=>hash.slice(1));
-  const photos=new Set(photoIds({...photoNames,...gardenNames,...northViews}));
+  const photos=new Set(photoIds({...photoNames,...gardenNames,...landmarkViews}));
   const rides=districts.flatMap(([,,rows])=>rows.map(([id])=>id));
   const locations=[...photos,...rides];
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
@@ -23,7 +23,7 @@ const {existsSync}=require('node:fs');
       await page.goto(pathToFileURL(join(dir,'index.html')).href);
       const select=page.locator('select');
       assert.deepEqual(await select.locator('option').evaluateAll(list=>list.map(o=>o.value)),locations);
-      for(const [en,zh,views] of northGroups){
+      for(const [en,zh,views] of landmarkGroups){
         const group=select.locator('optgroup[label="'+en+' · '+zh+'"]');
         assert.deepEqual(await group.locator('option').evaluateAll(list=>list.map(o=>o.value)),photoIds(views));
       }
@@ -32,7 +32,7 @@ const {existsSync}=require('node:fs');
       const check=async (id,quality='full',dark=false)=>{
         await page.evaluate(()=>Promise.all(['first','second'].map(id=>document.getElementById(id).decode())));
         assert.equal(await select.inputValue(),id);
-        const names=northViews['#'+id];
+        const names=landmarkViews['#'+id];
         if(names){
           assert.equal(await page.locator('h2').textContent(),names[0]);
           assert.equal(await page.locator('#zh').textContent(),names[1]);

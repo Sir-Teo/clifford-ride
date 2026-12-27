@@ -1,0 +1,203 @@
+// Esri World Imagery, level 19. Distances in metres from the existing
+// landing. d runs southeast towards 环湖南路 and u northeast across it.
+import {waterMat} from './world.js';
+import {pierTop} from './lake-pier.js';
+const k=Math.SQRT1_2;
+export const plazaPoint=(d,u)=>[562+(d+u)*k,795+(d-u)*k];
+const local=(x,z)=>[(x+z-1357)*k,(x-z+233)*k];
+const clamp=t=>Math.min(1,Math.max(0,t));
+
+// The square roof and the jetty share a frame rotated 45 degrees.
+// Carry the platform across to the pedestrian path on both flanks.
+const sill=14-11*k,left=-6.975+k,right=5.375+k;
+const sections=[
+  [2.78,-7.43,8.62],[4.65,-10.89,11.01],[5.59,-13.23,11.42],
+  [sill,-13.23,11.42],[7.04,-13.23,11.12],[9.61,-9.44,8.21],
+  [11.18,-8.04,7.92],[14.55,-8.04,7.92],[15.7,-7.23,7.92],
+  [17.89,-5.95,7.92],[20.8,-5.61,6.11],[24.4,-5.53,6.36],
+  [28.9,-6.61,7.29],[34.66,-6.93,7.31],[37.1,-6.04,6.81],
+  [38.72,-4.68,5.03],[40.31,-4.22,4.37]
+];
+// Side branches reach the two small red roofs visible under the crowns.
+// Each row here runs across the plaza, with d giving the two edges.
+const west=[[-23.05,8.94,9.02],[-19.58,8.94,11.85],[-15.65,8.97,12.06],[-11.17,10.01,13.24],[-8.04,11.18,14.55]];
+const east=[[7.92,14.55,17.89],[11.91,15.31,18.38],[14.63,15.48,18.48],[16.26,16.23,19.14],[17.94,19.02,19.11]];
+function inside(rows,d,u,m){
+  if(d<rows[0][0]-m||d>rows.at(-1)[0]+m)return false;
+  for(let i=1;i<rows.length;i++){
+    const [D,L,R]=rows[i];
+    if(d>D&&i<rows.length-1)continue;
+    const [a,l,r]=rows[i-1],t=clamp((d-a)/(D-a));
+    return u>=l+t*(L-l)-m&&u<=r+t*(R-r)+m;
+  }
+  return false;
+}
+
+export function onLakePlaza(x,z,margin=0){
+  if(x<550||x>599||z<785||z>834)return false;
+  const [d,u]=local(x,z);
+  if(d<sill-margin&&u>left+margin&&u<right-margin)return false;
+  return inside(sections,d,u,margin)||inside(east,u,d,margin)||inside(west,u,d,margin);
+}
+
+export function lakePlazaLift(x,z,ground,level){
+  const [d,u]=local(x,z);
+  const outer=u<0?-left:right;
+  const ramp=clamp((11.63-d)/(11.63-sill))*clamp((11.1-Math.abs(u))/(11.1-outer));
+  const approach=.13+.125*clamp((d-37.6)/2.71);
+  return approach+ramp*(level+pierTop-ground(x,z)-approach);
+}
+
+// Keep only the low shoreline planting outside the entrances. Surveyed
+// street trees, separate from the lake items, use onLakePlaza directly.
+export function clearLandingTrees(items,first){
+  for(let i=items.length-1;i>=first;i--){
+    const {x,z,k,s}=items[i];
+    if(k>2||x<540||x>600||z<778||z>833)continue;
+    const [d,u]=local(x,z);
+    const margin=k===0&&s>1.2?2.76:1.14;
+    if(onLakePlaza(x,z,margin)||d>=-10.5&&d<sill&&Math.abs(u)<8.2)items.splice(i,1);
+  }
+}
+
+function paving({buf,ground,lin},level){
+  const mesh=buf('pave',574,805),kerb=buf('plain',574,805);
+  const P=(d,u)=>{
+    const [x,z]=plazaPoint(d,u);
+    return [x,ground(x,z)+lakePlazaLift(x,z,ground,level),z];
+  };
+  const sand=lin('#e6dac8'),apron=lin('#d8c8af'),band=lin('#a28d75'),rim=lin('#bfb09e');
+  // Follow the 12 m terrain mesh with small panels. Use the same
+  // paving grain on both sides of the basin and across the junctions.
+  function strip(a,b,flip){
+    const [d,l,r]=a,[D,L,R]=b;
+    const n=Math.ceil(Math.max(r-l,R-L)/1.38),m=Math.ceil((D-d)/1.11);
+    const row=(i)=>{
+      const f=i/m,t=d+f*(D-d),x=l+f*(L-l),X=r+f*(R-r);
+      const w=Math.min(.33,.36*(X-x));
+      return [x,x+w*.4,x+w,...Array.from({length:n-1},(_,j)=>x+w+(X-x-2*w)*(j+1)/n),
+        X-w,X-w*.4,X].map(u=>{
+        const [A,B]=flip?[u,t]:[t,u];
+        return [P(A,B),[A*.58,B*.58]];
+      });
+    };
+    const endFace=(points,normal)=>{
+      for(let i=1;i<points.length;i++){
+        const [A]=points[i-1],[B]=points[i];
+        const low=([x,,z])=>[x,ground(x,z)-.08,z];
+        kerb.quad(A,B,low(B),low(A),normal,[[0,0],[1,0],[1,1],[0,1]],rim);
+      }
+    };
+    let prev=row(0);
+    if(!flip&&d===sections[0][0])endFace(prev,[-k,0,-k]);
+    for(let i=1;i<=m;i++){
+      const next=row(i);
+      for(let j=1;j<next.length;j++){
+        const col=Math.min(j,next.length-j);
+        const q=[prev[j-1],prev[j],next[j],next[j-1]];
+        const cells=q.map(t=>t[0]),uv=q.map(t=>t[1]);
+        mesh.quad(...cells,[0,1,0],uv,col===1?rim:col===2?band:flip?apron:sand);
+      }
+      for(const j of [0,next.length-1]){
+        const A=prev[j][0],B=next[j][0],low=([x,y,z])=>[x,ground(x,z)-.08,z];
+        const dx=B[0]-A[0],dz=B[2]-A[2],s=(j?1:-1)*(flip?-1:1)/Math.hypot(dx,dz);
+        kerb.quad(A,B,low(B),low(A),[dz*s,0,-dx*s],[[0,0],[1,0],[1,1],[0,1]],rim);
+      }
+      prev=next;
+    }
+    if(!flip&&D===sections.at(-1)[0])endFace(prev,[k,0,k]);
+  }
+  for(let i=1;i<sections.length;i++){
+    const a=sections[i-1],b=sections[i];
+    if(b[0]>sill)strip(a,b,false);
+    else {
+      strip([a[0],a[1],left],[b[0],b[1],left],false);
+      strip([a[0],right,a[2]],[b[0],right,b[2]],false);
+    }
+  }
+  for(const branch of [west,east])for(let i=1;i<branch.length;i++)strip(branch[i-1],branch[i],true);
+}
+
+// The dark blue-green inset parallel to the jetty has a pointed inland
+// end. A shallow pool preserves the earlier model's interpretation.
+const outline=[[10.18,0],[11.57,-1.86],[26.64,-1.86],[28.43,0],
+  [26.64,1.86],[11.57,1.86]];
+function reflectingPool({buf,mats,walls,lin},level){
+  const h=level+.46;
+  if(waterMat){
+    const water=mats.lakeInset=waterMat.clone();
+    water.color.setHex(0x215049);
+    water.envMapIntensity=.89;
+    water.normalScale.multiplyScalar(.46);
+  }
+  const B=buf('lakeInset',575,808),stone=buf('plain',575,808);
+  const points=outline.map(([d,u])=>plazaPoint(d,u));
+  // Extrude one stepped, mitred coping around the pointed ends. Keep
+  // the wall registered to the outside of the projecting stone lip.
+  const count=points.length;
+  const normals=points.map(([x,z],i)=>{
+    const [X,Z]=points[(i+1)%count],len=Math.hypot(X-x,Z-z);
+    return [(z-Z)/len,(X-x)/len];
+  });
+  const edges=points.map(([x,z],i)=>{
+    const [a,b]=normals[(i+count-1)%count],[u,v]=normals[i],w=1+a*u+b*v;
+    return (r,y=0)=>[x+r*(a+u)/w,h+y,z+r*(b+v)/w];
+  });
+  const colours=['#897a66','#ac9d88','#d8caba','#d9cfbe','#8b8274'].map(lin);
+  const profile=[[.171,-.86],[.171,.037,0],[.192,.037,1],[.192,.133,1],
+    [.221,.133,4],[.221,.214,2],[.204,.229,3],[-.206,.229,3],
+    [-.218,.211,2],[-.218,.133,2],[-.165,.133,4],[-.165,-.26,4]];
+  const first=B.nv;
+  for(let i=0;i<count;i++){
+    const [x,z]=points[i],j=(i+1)%count,[X,Z]=points[j];
+    B.v(x,h,z,0,1,0,x/4,z/4,1,1,1);
+    if(i>1)B.tri(first,first+i-1,first+i);
+    const start=edges[i],end=edges[j],[u,v]=normals[i];
+    const [a,,b]=start(.221),[A,,E]=end(.221);
+    walls.push([a,b,A,E]);
+    const pieces=Math.ceil(Math.hypot(X-x,Z-z)/1.17);
+    for(let m=1;m<profile.length;m++){
+      const [r,y]=profile[m-1],[R,Y,id]=profile[m];
+      const len=Math.hypot(R-r,Y-y),w=(Y-y)/len;
+      const normal=[u*w,(r-R)/len,v*w];
+      const p=start(r,y),q=start(R,Y),P=end(r,y),Q=end(R,Y);
+      const at=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);
+      for(let k=0;k<pieces;k++){
+        const tint=1-.045*((i+k)%3);
+        const points=[at(p,P,k/pieces),at(p,P,(k+1)/pieces),
+          at(q,Q,(k+1)/pieces),at(q,Q,k/pieces)];
+        stone.quad(...points,normal,points.map(([x,y,z])=>[(x+z)*.61,y+x-z]),
+          colours[id],undefined,[tint,tint,tint,tint]);
+      }
+    }
+  }
+}
+
+// The aerial shows broad crowns on both sides, with the low red roofs
+// still visible above the two side entrances.
+function borders({items}){
+  if(!items)return;
+  const plant=(d,u,s,stretch,k,c,azimuth)=>{
+    const [x,z]=plazaPoint(d,u);
+    if(!onLakePlaza(x,z,.52))items.push({x,z,s,stretch,k,c,crown:0,azimuth});
+  };
+  const green=[.49,.61,.51];
+  for(const [d,u,s] of [[17.85,-10.82,1.12],[22.56,-9.52,1.51],
+      [29.34,-10.02,1.12],[22.35,11.61,1.21],[29.03,10.22,1.13]]){
+    plant(d,u,s,1.04,0,green,d+u);
+  }
+  for(const side of [-1,1]){
+    for(let i=0;i<26;i++){
+      const d=19.38+i*.655+.23*side;
+      const edge=side<0?7.14:7.92;
+      const u=(edge+.62*Math.cos(.36*d)+.37*Math.cos(3.2*i))*side;
+      plant(d,u,.78+.24*Math.cos(i*1.6),.84,2,i%4?green:[.79,.81,.55],i*2.5);
+    }
+  }
+}
+
+export function lakePlaza(site,level){
+  paving(site,level);
+  reflectingPool(site,level);
+  borders(site);
+}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
-import {photoNames,gardenNames,northViews,northGroups,gateHospitalViews,hongfuViews,northLook} from '../photo-views.js';
+import {photoNames,gardenNames,northViews,northGroups,gateHospitalViews,hongfuViews,landmarkLook} from '../photo-views.js';
 import {rideStart} from '../ride-starts.js';
 import {fuyiLook} from '../fuyi-ride.js';
 import {mingwangTrip} from '../mingwang-ride.js';
@@ -27,7 +27,7 @@ test('each northern stop has a unique bilingual photo entry and a nearby riding 
     assert.ok(en&&zh&&bike);
     assert.ok(!labels.has(en)&&!labels.has(zh));
     labels.add(en);labels.add(zh);
-    const pose=northLook(hash,W.ground,W.metroSite,W.tunnel)||officeLook(hash)||terminalLook(hash)||clubLook(hash)||fuyiLook(hash);
+    const pose=landmarkLook(hash,W.ground,W.metroSite,W.tunnel)||officeLook(hash)||terminalLook(hash)||clubLook(hash)||fuyiLook(hash);
     assert.ok(pose,hash);
     const {x,z,yaw,p,d,focus}=pose;
     const X=x+d*Math.sin(yaw)*Math.cos(p),Z=z+d*Math.cos(yaw)*Math.cos(p);
@@ -65,10 +65,10 @@ test('each northern stop has a unique bilingual photo entry and a nearby riding 
       const [u,v]=trip.point(trip.length-44);
       assert.ok(Math.hypot(X-u,Z-v)<7,hash);
     }else assert.ok(Math.hypot(bike.x-X,bike.z-Z)<125,hash);
-    if(northLook(hash,W.ground,W.metroSite,W.tunnel)||fuyiLook(hash)||hash==='#convention')
+    if(landmarkLook(hash,W.ground,W.metroSite,W.tunnel)||fuyiLook(hash)||hash==='#convention')
       assert.ok(eye>1.25&&eye<3,hash+' '+eye);
   }
-  assert.equal(northLook('#exitb',W.ground),undefined);
+  assert.equal(landmarkLook('#exitb',W.ground),undefined);
 });
 
 test('use the nearby entrance for the riding HUD without renaming other road segments',()=>{
@@ -106,7 +106,7 @@ test('the Fuhua junction HUD stays on the through road across both one-way ribbo
 });
 
 test('the western club view looks southwest past the fountain to the open canopy',()=>{
-  const west=northLook('#clubwest',W.ground),north=northLook('#clubnorth',W.ground);
+  const west=landmarkLook('#clubwest',W.ground),north=landmarkLook('#clubnorth',W.ground);
   // On a narrow phone the 94 degree vertical cap leaves a horizontal
   // half-angle of 25.8 degrees. Keep the water and entrance in frame.
   for(const [x,z] of [[633.9,-884.6],[645,-878]]){
@@ -123,7 +123,7 @@ test('gate lanes and hospital details preserve compass bearings and eye height o
     ['#hospitalpool',-237,-765.7,1.61,209,13,64,'#hospital'],
     ['#hospitalarch',-377.7,-770,1.61,180,25,64,'#hospital']
   ]){
-    const pose=northLook(hash,W.ground);
+    const pose=landmarkLook(hash,W.ground);
     const {x,z,yaw,p,d,focus}=pose;
     const y=W.ground(x,z)+focus;
     assert.equal(gateHospitalViews[hash][2],start);
@@ -150,7 +150,7 @@ test('Mingwang and Hongfu references hold the street eye above the road through 
   assert.deepEqual(Object.keys(hongfuViews),[...shots.map(s=>s[0]),'#grandtunnel','#tunnelbend']);
   assert.match(hongfuViews['#foodstreet'][1],/祈福食街/);
   for(const [hash,X,Z,heading,up,FOV,start] of shots){
-    const {x,z,p,yaw,d,focus,fov}=northLook(hash,W.ground);
+    const {x,z,p,yaw,d,focus,fov}=landmarkLook(hash,W.ground);
     assert.equal(hongfuViews[hash][2],start);
     assert.equal(fov,FOV);
     assert.ok(Math.abs(W.ground(x,z)+focus+Math.sin(p)*d-W.ground(X,Z)-2.42)<1e-5);
@@ -163,8 +163,8 @@ test('Mingwang and Hongfu references hold the street eye above the road through 
 
 test('both tunnel viewpoints follow the ramp alignment and look towards the portal or chevrons',()=>{
   for(const [hash,s] of [['#grandtunnel',85],['#tunnelbend',207]]){
-    assert.equal(northLook(hash,W.ground,W.metroSite),undefined);
-    const {yaw,p,d,fov}=northLook(hash,W.ground,W.metroSite,W.tunnel);
+    assert.equal(landmarkLook(hash,W.ground,W.metroSite),undefined);
+    const {yaw,p,d,fov}=landmarkLook(hash,W.ground,W.metroSite,W.tunnel);
     const q=W.tunnel.sample(s);
     assert.ok(Math.abs(yaw+q.h)<1e-6);
     const portal=hash==='#grandtunnel';

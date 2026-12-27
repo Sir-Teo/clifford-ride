@@ -37,7 +37,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'lakewalk','parkride']));
+  assert.deepEqual(seen,new Set([...streets,'lakewalk','parkride','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{

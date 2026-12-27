@@ -2,6 +2,8 @@
 // round lookout and the southern bend. The approach through the trees
 // from 环湖西路 and the short bend behind Photo 1 are estimates.
 import * as T from './lib/three.module.min.js';
+export {westApproach} from './lake-approach.js';
+import {approachHeight,approachPlants,approachPaving,paveApproach} from './lake-approach.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {westLights} from './lake-lighting.js';
 import {seg,spatialHash} from './navigation.js';
@@ -24,7 +26,7 @@ for(let i=1;i<lakeRoute.length;i++){
 const radius=(x,z)=>Math.hypot(x-283,z-768);
 function near(x,z,pad){
   if(x<239||x>292||z<692||z>839)return false;
-  if(radius(x,z)<6.67+pad)return true;
+  if(radius(x,z)<6.67+pad||approachPaving(x,z,pad))return true;
   for(const i of index.get(x,z)){
     if(seg(x,z,lakeRoute[i-1],lakeRoute[i])[0]<1.34+pad)return true;
   }
@@ -76,10 +78,14 @@ const grade=(x,z,g,level)=>{
 export function lakeFloor(x,z,ground,level){
   const crest=.034*smooth(z,739,743)*(1-smooth(z,754,761))*smooth(x,275.5,277.5);
   const joins=.159*(1-smooth(x,244.45,247.4))-.018*smooth(z,831.2,834.1);
-  return grade(x,z,ground(x,z),level)+.101+crest+joins;
+  const g=ground(x,z);
+  return approachHeight(x,z,g,level,grade(x,z,g,level)+.101+crest+joins);
 }
 export function bankFloor(x,z,ground,level){
-  return x>250&&x<310&&z>701&&z<800?grade(x,z,ground(x,z),level):ground(x,z);
+  const g=ground(x,z);
+  if(x<=250||x>=310||z<=701||z>=800)return g;
+  const turf=grade(x,z,g,level);
+  return approachHeight(x,z,g,level,turf+.101)-.101;
 }
 // Short, closely cut grass on the foreground lawn. Bake interleaved
 // blades into one small repeating texture to avoid grass popping when
@@ -176,6 +182,7 @@ function plantBank({buf,ground,mats,rng},level,bounds){
 }
 
 export function lakePlants(items,ground,level,bounds){
+  approachPlants(items,ground,(x,z)=>lakeFloor(x,z,ground,level));
   // Move existing trees out of the paving, keeping their colours and
   // random sequence elsewhere in the estate.
   for(const t of items){
@@ -200,6 +207,13 @@ export function lakePlants(items,ground,level,bounds){
     if(z>=730&&z<=749||z%11===0)continue;
     plant(x-.58,z,.83+.27*Math.sin(z*.7),z);
     plant(x-.77,z+.47,.63+.27*Math.sin(z*.7),z+1);
+  }
+  // Plant the narrow verge where the two paved paths converge.
+  for(let i=0;i<=46;i++){
+    const z=754.2+i*.68,x=back(z)+1.62+.08*Math.sin(i);
+    if(x<270||near(x,z,.28))continue;
+    items.push({x,z,k:2,y:bankFloor(x,z,ground,level)-.04,s:.67+.18*Math.cos(i),
+      stretch:.7,azimuth:i*2.41,c:[.82,.96,.56]});
   }
   for(let i=0;i<96;i++){
     const a=i*Math.PI/48,r=7.23+.29*Math.cos(i);
@@ -228,6 +242,7 @@ export function lakeWalk(W,level,bounds){
     night.push([mats.lakeLens,2.18]);
   }
   const floor=(x,z)=>lakeFloor(x,z,ground,level);
+  paveApproach({buf,lin,ground},floor,sources);
   const up=[0,1,0],tau=Math.PI*2;
   const stripe=lin('#a29b8e'),band=lin('#6e726d'),pale=lin('#d1c9c2');
   const part=(m,points,c,u,v,w,h,n=up)=>{

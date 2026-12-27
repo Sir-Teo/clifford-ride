@@ -3,10 +3,10 @@
 import {readFileSync,statSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {districts} from '../ride-starts.js';
-import {photoNames,gardenNames,northGroups} from '../photo-views.js';
+import {photoNames,gardenNames,landmarkGroups} from '../photo-views.js';
 
 const dir=resolve(process.argv[2]||'dist/views');
-const photos=[['Photo views','照片取景',{...photoNames,...gardenNames}],...northGroups];
+const photos=[['Photo views','照片取景',{...photoNames,...gardenNames}],...landmarkGroups];
 const sections=photos.map(([en,zh,views])=>{
   const rows=Object.entries(views).map(([hash,[name,label]])=>[hash.slice(1),name,label]);
   return [en,zh,rows,'photos/'];

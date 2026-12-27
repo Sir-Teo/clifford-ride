@@ -1,6 +1,8 @@
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
 import {gardenDriveway} from './garden-lane.js';
+import {approachPaving} from './lake-approach.js';
+import {onLakePlaza} from './lake-plaza.js';
 import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
@@ -196,6 +198,14 @@ SIGHTS.push(['wings',-313,250,45,['Butterflies on the walls','Photographs show b
 ['mingdu',-592,-284,130,['Towers of 祈福名都','Thirty-two floors in the sales records, built in 2014.'],['祈福名都高楼','成交记录写着三十二层，2014年建成。']]);
 const EVENTS=[['e-still','Nowhere to be','You stopped for half a minute. The street carried on without you.','不赶时间','你停了半分钟，街道照常运转。'],['e-bell','Bell concert','Eight rings. A window has opened. It is not applause.','车铃音乐会','按了八下，有人开窗了，不是鼓掌。'],['e-fast','Downhill, no hands on the clock','Forty kilometres an hour with a basket of oranges.','下坡','载着一篮橙子，时速四十。'],['e-night','Lights on','Night ride. Count the windows still awake.','亮灯','夜骑，数数还有几扇窗醒着。'],['e-dusk','Golden hour','Every wall on the estate is briefly the same colour.','黄金时刻','这一刻，所有的墙都是同一种颜色。'],['e-5k','Five kilometres','Further than most people walk for breakfast tea.','五公里','比大多数人去饮早茶走得远。'],['e-20','Twenty streets','You now know more street names than the taxi driver.','二十条街','你认识的街名比出租车司机多了。'],['e-100','A hundred streets','The couriers have started to nod at you.','一百条街','快递员开始跟你点头了。'],['e-grass','Short cut','It was not shorter.','抄近路','并没有更近。'],['e-lakenight','Lake after dark','The towers do the evening twice, once upside down.','夜湖','高楼把夜晚过了两遍，一遍是倒的。']];
 EVENTS.push(['e-10k','Ten kilometres','The oranges have now travelled further than most oranges.','十公里','这篮橙子比大多数橙子走得都远。'],['e-top','Top of the estate','Everything from here is downhill, including the way you will brag about it.','最高处','从这里起，全是下坡。'],['e-back','Second thoughts','You are riding backwards. The vegetables are concerned.','倒车','你在倒着骑，青菜有点担心。'],['e-10','Ten finds','You have started looking at things. It gets worse from here.','十个发现','你开始留意了，以后会更严重。'],['e-50','Fifty finds','The cats have begun to compare notes about you.','五十个发现','猫们开始交换关于你的情报。'],['e-200','Two hundred finds','You could give the tour now.','两百个发现','你可以当导游了。'],['e-day','Round the clock','Morning, sunset and night, all in one ride.','从早到晚','早晨、黄昏、夜晚，一次骑完。'],['e-gate','Through the front door','In by the main gate, like a proper visitor.','走正门','从正门进来，像个正经客人。']);
+// The west approach and the southeast landing now cover two former
+// lawns. Keep these discoveries close to their original streets.
+export function egretHome(x,z){
+  if(approachPaving(x,z))return [247.35,757.59];
+  if(onLakePlaza(x,z))return [581.8,826.36];
+  return [x,z];
+}
+
 export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
@@ -211,7 +221,15 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   // The map needs every discovery location, but no street-scene meshes.
   // Keep only nearby objects in the scene and build each kind on first use.
   const empty=new T.BufferGeometry(),props=[];
-  const put=(s,i,x,y,z,ry)=>{const m=new T.Mesh(empty,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;used.push([x,z]);const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]});props.push(list[list.length-1])};
+  const put=(s,i,x,y,z,ry)=>{
+    // Reserve the original slot to preserve the sequence of later finds.
+    used.push([x,z]);
+    if(s[0]==='egret'){
+      [x,z]=egretHome(x,z);
+      y=ground(x,z);
+    }
+    const m=new T.Mesh(empty,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;
+    const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]});props.push(list[list.length-1])};
   performance.mark('F-prep');
   const forecourts=W.tops.filter(t=>t.hupan).map(t=>t.hupan);
   SCENES.forEach((s,i)=>{const wet=s[0]==='egret'||s[0]==='fish';for(let k=0;k<2200;k++){let x,z,y,ry;

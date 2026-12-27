@@ -1,0 +1,68 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Vector3} from '../lib/three.module.min.js';
+import {Buf} from '../world.js';
+import {landing,landingLights} from '../lake-landing.js';
+import {pierPoint,pierAxis,pierTop,pierStation,onPier} from '../lake-pier.js';
+
+const level=18.31,deck=level+pierTop;
+const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,`${a} ≠ ${b}`);
+function pavilion(){
+  const boxes=[],solids=[],meshes={};
+  landing({box:(...args)=>boxes.push(args),solid:(...args)=>solids.push(args),mats:{},
+    V:(...args)=>new Vector3(...args),cyl(){},beam(){},buf:key=>meshes[key]??=new Buf()},level);
+  return {boxes,solids,meshes};
+}
+
+test('twelve collidable pedestals leave a level route from the plaza all the way onto the jetty',()=>{
+  const {boxes,solids}=pavilion();
+  assert.equal(solids.length,12);
+  const uprights=solids.map(([x,z,w,d,yaw])=>{
+    const [s,t]=pierStation(x,z);
+    near(yaw,Math.PI/4);
+    assert.ok(boxes.some(([,a,y,b,W,,D])=>x===a&&z===b&&w===W&&d===D&&y===deck));
+    return [s,t,w,d];
+  });
+  for(const [s,t] of uprights){
+    near(Math.max(Math.abs(s+7.825),Math.abs(t+.8)),4.93);
+    assert.ok(Math.abs(t-pierAxis)>1.5);
+  }
+  const floor=boxes.filter(([,,y,,,h])=>Math.abs(y+h-deck)<1e-6);
+  for(const [s,t] of [[-14,-6.97],[-14,5.37],[-10.56,-6.97],[-10.56,5.37],
+    [-1.65,pierAxis-3.32],[-1.65,pierAxis+3.32],
+    ...Array.from({length:48},(_,i)=>[-14+i*.26,pierAxis])]){
+    assert.ok(onPier(...pierPoint(s,t),.001));
+    assert.ok(floor.some(([,x,,z,w,,d,,yaw])=>{
+      const [a,b]=pierStation(x,z);
+      return yaw===Math.PI/4&&Math.abs(s-a)<=d/2+.001&&Math.abs(t-b)<=w/2+.001;
+    }));
+  }
+});
+
+test('square tile hips share the jetty axes and a downlight sits behind each of the twelve bays',()=>{
+  const {meshes:{tile},solids}=pavilion();
+  const faces=tile.geo(),xyz=faces.attributes.position;
+  assert.equal(xyz.count,8*4);
+  const tiers=new Map();
+  for(let i=0;i<xyz.count;i+=4){
+    const corners=Array.from({length:4},(_,j)=>{
+      const [s,t]=pierStation(xyz.getX(i+j),xyz.getZ(i+j));
+      near(Math.abs(s+7.825),Math.abs(t+.8));
+      return Math.abs(s+7.825);
+    });
+    near(corners[0],corners[1]);
+    near(corners[2],corners[3]);
+    assert.ok(corners[0]>corners[2]&&xyz.getY(i)<xyz.getY(i+2));
+    const h=xyz.getY(i);
+    tiers.set(h,(tiers.get(h)||0)+1);
+  }
+  assert.deepEqual([...tiers.values()],[4,4]);
+  const lights=landingLights(level);
+  assert.equal(lights.length,12);
+  for(const [x,y,z] of lights){
+    assert.ok(y>deck+4&&y<Math.min(...tiers.keys()));
+    const distances=solids.map(([a,b])=>Math.hypot(x-a,z-b)).sort((a,b)=>a-b);
+    near(distances[0],distances[1]);
+    assert.ok(distances[0]>1.5&&distances[0]<2.2);
+  }
+});

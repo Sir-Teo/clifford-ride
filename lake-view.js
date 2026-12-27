@@ -1,7 +1,9 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
 import {lawnTrees,nearHedge} from './lake-planting.js';
+import {landing} from './lake-landing.js';
 import {lightShelters,sailMasts} from './lake-lighting.js';
+import {clearLandingTrees} from './lake-plaza.js';
 import {farBank} from './lake-bank.js';
 import {westLookout} from './lake-walk.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
@@ -17,38 +19,6 @@ export function lakeLook(hash,ground){
 
 const ivory='#f5ebd4',stone='#ae9a80',tau=Math.PI*2;
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-
-// Keep the arched landing in front of the existing jetty. An open
-// lantern and a second roof tier project above the tree line.
-function landing({box,cyl,solid,beam,V},level){
-  const x=562,z=795,y=level+.73;
-  cyl('plain',x,level-2,z,6.26,2.73,stone,32);
-  cyl('plain',x,y-.15,z,6.42,.21,ivory,32);
-  const at=(a,r,h)=>V(x+r*Math.cos(a),y+h,z+r*Math.sin(a));
-  for(let j=0;j<10;j++){
-    const a=tau*j/10,q=at(a,5,0);
-    cyl('plain',q.x,y,q.z,.39,.42,stone,10);
-    cyl('white',q.x,y+.42,q.z,.243,4.69,ivory,10);
-    cyl('white',q.x,y+3.17,q.z,.33,.22,ivory,10);
-    solid(q.x,q.z,.66,.66);
-    const A=at(a,5,3.4),B=at(a+tau/10,5,3.4);
-    const arch=t=>A.clone().lerp(B,.5-.5*Math.cos(t)).add(V(0,1.26*Math.sin(t),0));
-    for(let k=0;k<8;k++)beam('white',arch(k*Math.PI/8),arch((k+1)*Math.PI/8),.46,.36,ivory);
-    const u=at(a,1.87,0);
-    cyl('white',u.x,y+6.26,u.z,.14,1.22,ivory,8);
-  }
-  // Photo 1 shows a broad pale cornice, a short bright drum below the
-  // red cap and a darker line around the eaves of the main roof.
-  cyl('plain',x,y+4.82,z,5.41,.43,ivory,32);
-  cyl('white',x,y+5.23,z,5.78,.13,'#eedfbe',40);
-  cyl('plain',x,y+6.4,z,1.71,.96,'#a47459',24);
-  for(const [h,r,R,H] of [[5.34,6.07,2.06,1.25],[7.42,2.58,.16,.84]]){
-    cyl('plain',x,y+h-.04,z,r,.151,'#994630',40);
-    cyl('tile',x,y+h+.11,z,r,H,'#d57451',40,R);
-    cyl('plain',x,y+h+.09+H,z,R+.111,.105,'#edba92',40);
-  }
-  cyl('metal',x,y+8.39,z,.14,.63,'#b3894d',8,.02);
-}
 
 // Two fabric peaks over the water, following the existing platform.
 function shade({box,cyl,solid,buf,mats},level){
@@ -196,7 +166,9 @@ export function lakePromenade(site,level){
     shade(local,level);
     westLookout(local,level);
   });
+  const first=site.items.length;
   westLawn(site,level);
   farBank(site,level);
+  clearLandingTrees(site.items,first);
   lawnTrees(site,level);
 }
