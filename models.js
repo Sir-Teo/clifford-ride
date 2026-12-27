@@ -1,3 +1,4 @@
+import {glovePoses,stitchGlove,handlebarControls,leverPath,leverPivot} from './handlebar.js';
 import {shrubShoots} from './shrub-shoots.js';
 import {streetTree,streetBark,barkGrain,barkNormals,horizonPalm,palmFan,fanCrown,fanBark} from './street-trees.js';
 import {canopyProfile} from './distance-canopy.js';
@@ -489,24 +490,29 @@ function netMesh(f,lo,hi,h){const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/h)+1),[X,Y
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g}
 let HAND;
 function makeHand(compact){ // right hand round a grip lying along x; back of the hand toward the rider (+z)
-  const caps=[],at=(x,t,R)=>[x,Math.sin(t)*R,Math.cos(t)*R],gl=new T.Color('#3a2f28').toArray(),pd=new T.Color('#2a221d').toArray(),sm=new T.Color('#211b18').toArray(),st=new T.Color('#8d7a62').toArray(),wr=[.004,.02,.092];
-  [-.0335,-.0115,.0105,.031].forEach((x,i)=>{const l=[1,1.06,1,.86][i],r=[1,1.03,1,.88][i],K=at(x*1.02,1.02,.041),A=at(x,1.02+1.02*l,.0285),B=at(x,1.02+2.15*l,.0275),D=at(x,1.02+3*l,.0275),H=A.map((v,k)=>K[k]*.66+v*.34);
+  const caps=[],at=(x,t,R)=>[x,Math.sin(t)*R,Math.cos(t)*R],gl=new T.Color('#3a2f28').toArray(),pd=new T.Color('#2a221d').toArray(),sm=new T.Color('#211b18').toArray(),wr=[.004,.02,.092];
+  [-.0335,-.0115,.0105,.031].forEach((x,i)=>{const l=[1,1.06,1,.86][i],r=[1,1.03,1,.88][i],K=at(x*1.02,1.02,.041),A=i<2?[x,.025,-.016]:at(x,1.02+1.02*l,.0285),
+      B=i<2?[x,.009-.001*i,-.054-.001*i]:at(x,1.02+2.15*l,.0275),
+      D=i<2?[x,-.016-.002*i,-.062-.001*i]:at(x,1.02+3*l,.0275),H=A.map((v,k)=>K[k]*.66+v*.34);
     caps.push([K,H,.0108*r,.0104*r,i,gl],[H,A,.0099*r,.0101*r,i,gl],[A,B,.0101*r,.0094*r,i,gl],[B,D,.0092*r,.0082*r,i,gl],[K,[wr[0]+x*.55,wr[1],wr[2]],.0112,.0135,9,gl])});
-  caps.push([[-.02,.004,.074],[-.045,.002,.044],.0165,.0135,9,gl],[[-.045,.002,.044],[-.0475,-.016,.016],.0125,.0112,8,gl],[[-.0475,-.016,.016],[-.044,-.0265,-.008],.0112,.0095,8,gl],[[.028,.002,.04],[.018,.008,.082],.0145,.016,9,gl],[wr,[.01,.016,.142],.0215,.0245,9,sm]);
+  caps.push([[-.02,.004,.074],[-.045,.002,.044],.0165,.0135,9,gl],[[-.045,.002,.044],[-.049,-.015,.027],.0125,.0112,8,gl],[[-.049,-.015,.027],[-.05,-.024,.009],.0112,.0095,8,gl],[[.028,.002,.04],[.018,.008,.082],.0145,.016,9,gl],[wr,[.01,.016,.142],.0215,.0245,9,sm]);
   const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
   // capsules laid out flat, so that measuring a point makes no garbage
   const CN=caps.length,Q=new Float64Array(CN*9),QG=caps.map(c=>c[4]),QC=caps.map(c=>c[5]),G=new Float64Array(10);caps.forEach(([a,b,r0,r1],i)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];Q.set([...a,...d,d[0]*d[0]+d[1]*d[1]+d[2]*d[2],r0,r1-r0],i*9)});
   const f=(x,y,z)=>{G.fill(1e9);let bd=1e9,bc=gl;for(let i=0,k=0;i<CN;i++,k+=9){const dx=Q[k+3],dy=Q[k+4],dz=Q[k+5],px=x-Q[k],py=y-Q[k+1],pz=z-Q[k+2],t=Math.min(1,Math.max(0,(px*dx+py*dy+pz*dz)/Q[k+6])),ex=px-dx*t,ey=py-dy*t,ez=pz-dz*t,d=Math.sqrt(ex*ex+ey*ey+ez*ez)-(Q[k+7]+Q[k+8]*t),q=QG[i];if(d<bd){bd=d;bc=QC[i]}G[q]=G[q]===1e9?d:smin(G[q],d,q===9?.017:.005)}let o=G[9];for(let i=0;i<4;i++)o=smin(o,G[i],.0075);o=smin(o,G[8],.01);
     // stitched lines down the back, creases over the knuckles, padding, and a strap round the wrist
-    if(y>.008&&z>-.03)for(const X of[-.0225,-.0005,.021]){const e=Math.abs(x-X-(z-.03)*.06),q=Math.max(0,1-Math.abs(z-.035)/.04);o+=.0012*Math.exp(-e*e/.0000035)*q;if(e<.0009&&q>.1&&Math.sin(z*2400)>.1)bc=st}
+    if(y>.008&&z>-.03)for(const X of[-.0225,-.0005,.021]){const e=Math.abs(x-X-(z-.03)*.06),q=Math.max(0,1-Math.abs(z-.035)/.04);o+=.0012*Math.exp(-e*e/.0000035)*q}
     const a=Math.atan2(y,z),R=Math.hypot(y,z);if(z<.05&&R<.06){for(const[A0,k]of[[1.02,.0011],[2.04,.0009],[3.1,.0008],[-2.2,.0007]])o+=k*Math.max(0,Math.cos((a-A0)*34))*Math.exp(-((a-A0)**2)/.02);if(a>.72&&a<1.36&&R>.043)bc=pd}
     o+=.0006*Math.sin(z*330+Math.sin(x*160)*1.3)*Math.max(0,Math.min(1,(z-.055)/.03));
-    if(z>.104&&z<.12){o-=.0014;bc=sm;if(Math.abs(z-.1055)<.0008||Math.abs(z-.1185)<.0008)bc=st}else if(z>.136)bc=sm;f.c=bc;return o};
-  const g=netMesh(f,[-.074,-.05,-.052],[.06,.066,.15],compact?.004:.0025),p=g.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push(p.getX(i)*26,p.getZ(i)*26);g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+    if(z>.104&&z<.12){o-=.0014;bc=sm}else if(z>.136)bc=sm;f.c=bc;return o};
+  const g=netMesh(f,[-.074,-.05,-.078],[.06,.066,.15],compact?.004:.0026),p=g.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push(p.getX(i)*26,p.getZ(i)*26);g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
   const weave=canvasTex(256,256,(c)=>{const r=rng(3);c.fillStyle='#8a8a8a';c.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const x=r()*256,y=r()*256,R=2+r()*4.5;c.strokeStyle=`rgba(40,40,40,${.16+r()*.22})`;c.lineWidth=.8+r();c.beginPath();c.ellipse(x,y,R,R*(.6+r()*.5),r()*3,0,7);c.stroke()}});
-  HAND={g,m:new T.MeshStandardMaterial({vertexColors:true,roughness:.56,bumpMap:weave,bumpScale:.8,envMapIntensity:.8,side:T.DoubleSide})}}
+  glovePoses(g);
+  HAND={g,m:new T.MeshStandardMaterial({vertexColors:true,roughness:.56,bumpMap:weave,bumpScale:.8,envMapIntensity:.8,side:T.DoubleSide})};
+  stitchGlove(HAND.m);
+}
 function armTube(par,w,e,s,compact){const A=new T.Vector3(...w),B=new T.Vector3(...e),d=B.clone().sub(A),l=d.length(),mk=(t0,t1,rad,n,m,wr)=>{const g=new T.CylinderGeometry(1,1,1,compact?16:32,compact?n/2:n,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=.5-p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i)),T0=t0+(t1-t0)*t,R=rad(T0)*(1+wr*(Math.sin(t*46+Math.sin(a*2+t*5)*1.7)*.5+Math.sin(t*23-a*3)*.5));p.setXYZ(i,Math.cos(a)*R,-T0*l,Math.sin(a)*R*.88)}g.computeVertexNormals();const o=new T.Mesh(g,m);o.position.copy(A);o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.clone().normalize());par.add(o)};
-  mk(-.03,.62,t=>.026+.017*Math.min(1,Math.max(0,t)*1.7),20,new T.MeshStandardMaterial({color:'#b98562',roughness:.6,envMapIntensity:.7}),.004);mk(.4,1.1,t=>.05+t*.016,60,new T.MeshStandardMaterial({color:'#cfd3cf',roughness:.95,side:T.DoubleSide}),.045)}
+  mk(.002,.62,t=>.026+.017*Math.min(1,Math.max(0,t)*1.7),20,new T.MeshStandardMaterial({color:'#b98562',roughness:.6,envMapIntensity:.7}),.004);mk(.4,1.1,t=>.05+t*.016,60,new T.MeshStandardMaterial({color:'#cfd3cf',roughness:.95,side:T.DoubleSide}),.045)}
 // ---------- the bike, from the rider's seat. forward is -z
 export function bikeModel(compact=false){makeHand(compact);performance.mark('L-hand');
   const root=new T.Group(),bar=new T.Group();root.add(bar);
@@ -516,6 +522,7 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
   const V=a=>new T.Vector3(...a),HB=[[-.335,1.1,-.6],[-.24,1.115,-.655],[-.13,1.13,-.735],[-.05,1.12,-.765],[.05,1.12,-.765],[.13,1.13,-.735],[.24,1.115,-.655],[.335,1.1,-.6]];
   add(bar,new T.TubeGeometry(new T.CatmullRomCurve3(HB.map(V)),48,.0135,12),alu);
   rod(bar,[0,1.12,-.765],[0,.72,-.9],.026,teal,.021);rod(bar,[0,1.145,-.755],[0,1.05,-.79],.03,alu,.028);
+  const hands=[],levers=[];
   // Fixed hardware is batched below, independently of the bell and screen.
   const graphite=std('#44494b',.42,.32),steel=std('#a2a6a7',.32,.48);
   const curve=(points,r,m,n=16)=>add(bar,new T.TubeGeometry(
@@ -537,8 +544,6 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
     const pivot=[s*.207,1.118,-.7];
     rod(bar,[s*.211,1.12,-.67],pivot,.014,graphite,.012);
     bolt(s*.207,1.131,-.7,.0065);
-    curve([pivot,[s*.23,1.117,-.719],[s*.266,1.111,-.706],[s*.308,1.099,-.681]],.0056,steel,12);
-    add(bar,new T.SphereGeometry(.007,10,6),steel,s*.308,1.099,-.681);
     rod(bar,pivot,[s*.188,1.125,-.721],.0056,steel);
     rod(bar,[s*.202,1.12,-.706],[s*.198,1.121,-.71],.008,graphite);
     // Each housing bends down the gap between the basket and the steering tube.
@@ -547,6 +552,18 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
     rod(bar,[s*.024,.897,-.847],[s*.021,.868,-.848],.005,graphite);
     const ax=V(b).sub(V(a)).normalize(),h=new T.Group();h.position.copy(V(a).lerp(V(b),.46));h.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),s<0?ax:ax.clone().negate());bar.add(h);
     const hm=new T.Mesh(HAND.g,HAND.m);hm.scale.x=s;h.add(hm);
+    hm.name=s<0?'Left glove':'Right glove';
+    hands.push(hm);
+    const lever=new T.Group();
+    lever.name=s<0?'Left brake lever':'Right brake lever';
+    lever.position.fromArray(leverPivot);
+    const hinge=new T.Group();
+    hinge.scale.x=s;
+    h.add(hinge);hinge.add(lever);
+    const path=leverPath.map(p=>V(p).sub(lever.position));
+    add(lever,new T.TubeGeometry(new T.CatmullRomCurve3(path),16,.0056,8),steel);
+    add(lever,new T.SphereGeometry(.007,10,6),steel,...path.at(-1).toArray());
+    levers.push(lever);
     // Follow the mirrored glove's cuff, even with the bar swept back.
     const cuff=V([s*.004,.019,.147]).applyQuaternion(h.quaternion).add(h.position);
     const elbow=V([s*.318,.87,-.13]);
@@ -569,9 +586,14 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
     std('#d9a53a',.24,.82),-.155,1.15,-.715);
   rod(bar,[-.164,1.126,-.71],[-.146,1.129,-.723],.0165,graphite);
   add(bar,cyl(.021,.014,.009,20),blk,-.155,1.144,-.715);
-  rod(bar,[-.154,1.143,-.71],[-.179,1.145,-.68],.0035,steel);
-  add(bar,box(.016,.008,.022),blk,-.18,1.146,-.68,0,-.4,0);
-  for(let i=-1;i<=1;i++)add(bar,box(.012,.002,.002),graphite,-.18-i*.002,1.15,-.68+i*.005,0,-.4,0);
+  const paddle=new T.Group();
+  paddle.name='Bell paddle';
+  paddle.position.set(-.154,1.143,-.71);
+  bar.add(paddle);
+  rod(paddle,[0,0,0],[-.053,-.012,.067],.0035,steel);
+  add(paddle,box(.016,.012,.023),blk,-.053,-.012,.067,0,-.4,0);
+  for(let i=-1;i<=1;i++)add(paddle,box(.012,.002,.002),graphite,-.053-i*.002,-.006,.067+i*.005,0,-.4,0);
+  const controls=handlebarControls(hands,levers,paddle,bell);
 
   const sc=document.createElement('canvas');sc.width=256;sc.height=160;
   const st=new T.CanvasTexture(sc);st.colorSpace=T.SRGBColorSpace;
@@ -611,7 +633,7 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
   const bw=new T.Group();bw.position.set(0,.34,.42);F.add(bw);add(bw,new T.TorusGeometry(.32,.021,8,40),blk,0,0,0,0,Math.PI/2);
   // Only collapse rigid siblings. Wheel rotation, bell feedback, rider
   // animation and the changing CanvasTexture each retain their own transform.
-  for(const parent of [K,wh,bar,cp,F]){
+  for(const parent of [K,wh,bar,cp,F,paddle,...levers]){
     const batches=new Map();
     for(const child of parent.children){
       if(!child.isMesh||child===bell||child===scr)continue;
@@ -629,5 +651,5 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
   // unseen rider: only there to throw a shadow
   const gh=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),G=new T.Group();root.add(G);const cap=(r1,l,x,y,z,rx=0,rz=0)=>{const o=add(G,new T.CapsuleGeometry(r1,l,4,12),gh,x,y,z,rx,0,rz);o.castShadow=true;o.renderOrder=99;return o};
   cap(.17,.36,0,1.22,.16,.18);cap(.105,.06,0,1.72,.04);for(const s of[-1,1]){cap(.055,.24,s*.3,1.28,-.02,.5,s*.5)}const legs=[-1,1].map(s=>[cap(.075,.34,s*.1,.78,-.06,1),cap(.055,.36,s*.1,.45,-.2,-.2)]);
-  let last='';return{root,bar,wh,bw,bell,legs,screen(v,m){const k=v+m;if(k===last)return;last=k;const g=sc.getContext('2d');g.fillStyle='#0c1512';g.fillRect(0,0,256,160);g.fillStyle='#d8ffe9';g.textAlign='right';g.font='600 104px Outfit,sans-serif';g.fillText(v,158,112);g.font='600 32px Outfit,sans-serif';g.textAlign='left';g.fillText('km/h',168,108);g.fillStyle='#4fd39a';g.fillRect(18,134,clampW(v),8);g.font='24px Outfit,sans-serif';g.fillStyle='#9fd8bf';g.textAlign='right';g.fillText(m,240,34);st.needsUpdate=true}}}
+  let last='';return{root,bar,wh,bw,bell,legs,controls,screen(v,m){const k=v+m;if(k===last)return;last=k;const g=sc.getContext('2d');g.fillStyle='#0c1512';g.fillRect(0,0,256,160);g.fillStyle='#d8ffe9';g.textAlign='right';g.font='600 104px Outfit,sans-serif';g.fillText(v,158,112);g.font='600 32px Outfit,sans-serif';g.textAlign='left';g.fillText('km/h',168,108);g.fillStyle='#4fd39a';g.fillRect(18,134,clampW(v),8);g.font='24px Outfit,sans-serif';g.fillStyle='#9fd8bf';g.textAlign='right';g.fillText(m,240,34);st.needsUpdate=true}}}
 const clampW=v=>Math.min(220,v*5.5);

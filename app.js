@@ -1104,6 +1104,7 @@ const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 function resetInput(){
+  B.controls.reset();
   for(const k in key)key[k]=0;
   ptr.clear();joy=null;pinch=0;
   $('stick').hidden=true;
@@ -1223,6 +1224,7 @@ function ride(dt){
     if(hit)bike.v*=1-Math.min(.5,2.5*dt);[bike.x,bike.z]=constrainBike(x,z,D.box)}
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
   if(look.t>0&&!ptr.size)look.t-=dt;if(look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
+  B.controls.update(dt,go<0&&bike.v>=-.05?-go:0);
   B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
@@ -1276,7 +1278,7 @@ function tyreImpact(speed){
   osc.connect(amp).connect(AC.destination);
   osc.start(t);osc.stop(t+.11);
 }
-function ring(){finds?.ring();audio();if(!AC||!snd)return;for(const t0 of[0,.16])for(const[f,g]of[[2210,.16],[3340,.08],[5600,.04]]){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+t0;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+1.2)}B.bell.scale.setScalar(1.12);setTimeout(()=>B.bell.scale.setScalar(1),120)}
+function ring(){finds?.ring();B.controls.ring();audio();if(!AC||!snd)return;for(const t0 of[0,.16])for(const[f,g]of[[2210,.16],[3340,.08],[5600,.04]]){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+t0;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+1.2)}}
 // ---------- interface
 const pins=mapPlaces(D,W.roads);
 document.fonts?.addEventListener('loadingdone',()=>{

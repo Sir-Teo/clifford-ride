@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {leverTravel} from '../handlebar.js';
 import {bikeModel} from '../models.js';
 
 test('cockpit batches preserve independent moving parts and the live display',()=>{
@@ -29,6 +30,39 @@ test('cockpit batches preserve independent moving parts and the live display',()
     });
     assert(meshes<=40,'unbatched cockpit parts');
     assert(triangles>65000&&triangles<82000,'unexpected bike detail change');
+    const {controls}=bike;
+    const [left,right]=controls.hands;
+    assert.equal(left.geometry,right.geometry);
+    for(const channel of Object.values(left.geometry.morphAttributes)){
+      assert.equal(channel.length,2);
+      for(const attr of channel)assert.ok(attr.array.every(Number.isFinite));
+    }
+    const {position:p}=left.geometry.attributes;
+    const [pull,thumb]=left.geometry.morphAttributes.position;
+    let n=0;
+    for(let i=0;i<p.count;i++){
+      if(p.getZ(i)<-.048){
+        n++;
+        assert.ok(pull.getZ(i)>p.getZ(i)+.007);
+        assert.equal(thumb.getZ(i),p.getZ(i));
+      }
+      if(p.getZ(i)>.087){
+        assert.equal(pull.getZ(i),p.getZ(i));
+        assert.equal(thumb.getZ(i),p.getZ(i));
+      }
+    }
+    assert.ok(n>100);
+    controls.update(.5,1);
+    for(const lever of controls.levers)assert.equal(lever.rotation.y,-leverTravel);
+    controls.ring();
+    controls.update(.075,1);
+    assert.deepEqual(left.morphTargetInfluences,[1,1]);
+    assert.deepEqual(right.morphTargetInfluences,[1,0]);
+    assert.ok(controls.paddle.rotation.y>0);
+    assert.equal(bell.scale.x,1);
+    controls.reset();
+    assert.deepEqual(left.morphTargetInfluences,[0,0]);
+    assert.equal(controls.paddle.rotation.y,0);
     bike.screen(17,'18:34');
     bike.screen(17,'18:34');
     bike.screen(18,'18:34');
