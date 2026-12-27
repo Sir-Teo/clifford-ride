@@ -118,3 +118,5 @@ node tools/ride_atlas.mjs /tmp/rides.html
 ```
 
 The current export has **380 distinct ordered pairs** (20 × 19) on **93 distinct road indices**. Reverse a [sample trip](route-planner.md#what-to-try-first) to check one-way differences, then explore side streets outside those paths. The [map browser tests](route-planner.md#check-the-current-map) exercise controls. The [older guided runs](route-planner.md#historical-coverage-and-faults-in-the-former-guided-build) measured a previous build. Neither establishes visual accuracy in the current 3D ride.
+
+The [estate index](estate-survey.md) opens local cameras for individual road segments, assembled roofs and original map footprints.

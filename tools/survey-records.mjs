@@ -1,0 +1,32 @@
+// The game adjusts some centrelines after decoding world.json. Use the
+// same geometry as the bike and record extra roofs built after landmarks.
+import {readFileSync} from 'node:fs';
+import * as W from '../world.js';
+import {martSite} from '../qianse-mart.js';
+import {rideable,cruiseRoad} from '../navigation.js';
+
+const load=name=>JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url),'utf8'));
+const roofs=load('compact');
+W.setData(load('world'));
+W.prepRoads();
+
+const roads=W.roads.map(({n,p,i,w,c,one},index)=>{
+  if(i!==index)throw Error('Lost road order at '+index);
+  return {n,p,w,c,one:!!one,ride:!!rideable(W.roads[i]),cruise:!!cruiseRoad(W.roads[i])};
+});
+const {x,z,length:l,depth:d}=martSite;
+const lo=W.ground(x,z)+.43;
+roofs.push({p:[[x,z],[x+d,z],[x+d,z+l],[x,z+l]],name:'千色园 · 便利店',floors:1,
+  top:lo+4.25,lo:lo-.7,st:0});
+// Look up the actual runtime replacements on object identity. Displaced
+// roofs can have zero area in common with their old source ring.
+const replaced={};
+const districts={...W.D,metro:W.metroSite};
+for(const [k,t] of Object.entries(districts)){
+  if(!t||typeof t!=='object'||Array.isArray(t))continue;
+  W.D.buildings.forEach((b,i)=>{
+    if(t===b||t.removed?.has(b)||t.replaced?.has(b)||t.underground===b||
+        t.old===b||Array.isArray(t.old)&&t.old.includes(b))replaced[i]=k;
+  });
+}
+process.stdout.write(JSON.stringify({roads,roofs,replaced}));

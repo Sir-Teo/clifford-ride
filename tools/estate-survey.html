@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clifford Ride · Estate index</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18382e;background:#faf9f5;--ink:#14392e;--muted:#5e7069;--line:#dadfd7;--pin:#ba4020}
+body{margin:0;display:grid;grid-template-rows:60px 1fr;height:100dvh}
+header{background:var(--ink);color:white;display:flex;align-items:center;gap:16px;padding:0 24px}
+header strong{letter-spacing:.1em;text-transform:uppercase;font-size:13px;display:flex;align-items:center;gap:9px}
+header div{border-left:1px solid #fff5;padding-left:16px;color:#d4e6db}
+header a{color:white;margin-left:auto;font-size:13px}
+main{min-height:0;display:grid;grid-template-columns:minmax(330px,385px) 1fr}
+aside{padding:24px;overflow:auto;border-right:1px solid var(--line)}
+h1{font-size:26px;line-height:1.23;letter-spacing:-.7px;margin:7px 0 10px}
+h2{font-size:13px;letter-spacing:.055em;text-transform:uppercase;margin:18px 0 8px}
+p{margin:8px 0}small,.note{font-size:13px;color:var(--muted)}
+a{color:#176450;text-underline-offset:3px}
+input,select,button,.cta{font:inherit;color:inherit;background:white;border:1px solid #becdc3;border-radius:7px;padding:9px 11px;min-width:0}
+button,.cta,select{cursor:pointer}
+button:hover,a.cta:hover{background:#e0eae2;color:var(--ink)}
+:focus-visible{outline:3px solid #cf621c;outline-offset:2px}
+.flex{display:flex;align-items:center;gap:7px}
+.flex>*{min-width:0}
+.flex button,select{flex:1}
+select,input{display:block;width:100%}
+#search{margin:10px 0 8px}
+#results{max-height:162px;overflow:auto;margin:4px 0 10px}
+#results button{display:block;border:0;text-align:left;width:100%;padding:7px 10px}
+#id{font-weight:650;color:var(--pin);font-variant-numeric:tabular-nums;letter-spacing:.09em;font-size:12px;text-transform:uppercase}
+.counter{justify-content:space-between;margin-top:20px;gap:6px}
+.counter button{flex:0 0 38px;padding:5px 2px;font-size:18px}
+.counter #id{margin-right:auto}
+.cta{display:inline-flex;flex:1;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600;background:var(--ink);border-color:var(--ink);color:white;text-decoration:none}
+.cta+ .cta{background:white;color:var(--ink)}
+#launch{margin:17px 0}
+#data{font-variant-numeric:tabular-nums}
+dl{margin:12px 0}
+dl div{border-bottom:1px solid var(--line);padding:7px 0;display:flex;justify-content:space-between;gap:9px}
+dt{font-size:14px;color:var(--muted)}
+dd{margin:0;font-weight:550;text-align:right}
+#links,#cross{display:flex;flex-wrap:wrap;gap:6px}
+#links a,#cross button{font-size:13px;padding:5px 8px;border:1px solid #cddad2;border-radius:5px;background:white;text-decoration:none}
+details{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;font-size:13px}
+summary{cursor:pointer;font-weight:600}
+#map{position:relative;overflow:hidden;min-width:0;min-height:0;background:#ebece3}
+canvas{width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+#nav,#key,#scale,.credit{position:absolute}
+#nav{top:18px;right:16px;display:grid;gap:5px}
+#nav button,#key,#scale{background:#fffefaed;box-shadow:0 2px 9px #1f35281a;border:1px solid #ced6cb}
+#key{top:18px;left:18px;padding:11px 15px;border-radius:7px;font-size:13px}
+#key label{display:flex;gap:7px;align-items:center;margin-top:3px}
+#key input{width:auto;accent-color:#155340}
+#nav button{min-width:45px;min-height:39px;padding:4px 9px;font-size:19px}
+#nav #reset,#nav #centre{font-weight:600;font-size:13px}
+#scale{bottom:24px;left:18px;padding:3px 5px;border-bottom:3px solid var(--ink);text-align:center;font-size:12px}
+.credit{bottom:0;right:0;background:#fffefaeb;font-size:11px;line-height:17px;padding:0 6px}
+@media(max-width:800px){body{grid-template-rows:47px 1fr}main{grid-template-columns:1fr;grid-template-rows:40% 60%}#map{grid-row:1}aside{padding:16px 18px}header{gap:9px;padding:0 12px}header strong{letter-spacing:.04em}header div{font-size:13px;padding-left:9px}#key{top:8px;left:8px;padding:6px 10px;font-size:12px}#nav{top:8px;right:9px;gap:3px}#nav button{min-height:34px}#scale{left:8px;bottom:20px}.counter{margin-top:12px}h1{font-size:23px}}
+</style>
+<header>
+<strong><svg width="25" height="23" viewBox="0 0 30 26" fill="none" stroke="#d8eba9" stroke-width="1.9" stroke-linejoin="round"><circle cx="6" cy="18" r="5"/><circle cx="24" cy="18" r="5"/><path d="M6 18 10 9H20L15 18H6M15 18 9 5H6M24 18 18 4H23"/></svg>Clifford Ride</strong>
+<div>Estate index</div><a href="../clifford-offline.html" target="_blank">Open ride ↗</a>
+</header>
+<main>
+<aside>
+<select id="group" aria-label="Map layer"></select>
+<input type="search" id="search" placeholder="Search by name or number" aria-label="Search index">
+<div id="results" hidden></div>
+<select id="focus" aria-label="Filter records"><option value="all">All records</option><option value="near">Near reviewed cameras</option><option value="far">No reviewed camera nearby</option><option value="different">No overlapping outline</option></select>
+<div class="counter flex"><span id="id"></span><button id="prev" aria-label="Previous record">←</button><button id="next" aria-label="Next record">→</button></div>
+<h1 id="name"></h1>
+<div class="note" id="caption"></div>
+<div class="flex" id="launch"></div>
+<dl id="data"></dl>
+<div id="cross"></div>
+<h2>Street references</h2>
+<div id="links"></div>
+<p id="warning" class="note"></p>
+<details><summary>How to read this map</summary>
+<p>Choose a road or roof, or switch to the original footprint layer. The red outline marks the selected record. Drag to pan and scroll to zoom. The arrows step through the current filter.</p>
+<p>Scene roofs include merged homes and replacement models. An overlap means two outlines share at least 0.25 m² of ground. Neighbouring roofs can cross an old footprint. The numbers identify game records, not addresses.</p>
+<p>Reviewed cameras are approximate positions. Trees, fences and the date of capture affect visibility. A nearby camera does not establish that a whole building was photographed. Links to Baidu require internet access.</p>
+<p>Street cameras in the game are chosen by testing sightlines against the building outlines. The renderer can still show walls, parked vehicles, branches and changes of grade in the foreground.</p>
+<p>Download <a href="roads.csv">roads</a>, <a href="roofs.csv">scene roofs</a> or <a href="footprints.csv">source footprints</a>.</p>
+</details>
+</aside>
+<section id="map">
+<canvas aria-label="Street and building map"></canvas>
+<div id="key"><b id="stat"></b><label><input type="checkbox" id="markers" checked>Reviewed cameras</label></div>
+<div id="nav"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="centre">Locate</button><button id="reset">Fit all</button></div>
+<div id="scale"></div>
+<div class="credit">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL</div>
+</section>
+</main>
+<script>
+const site=/*DATA*/;
+const $=id=>document.getElementById(id);
+const labels={b:'Scene roofs',r:'Roads',s:'Source footprints'};
+const title={b:'Roof',r:'Road',s:'Source'};
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+let group='b',index=site.b.length-1,current,eligible=[],zoom=1,cx=0,cz=0,pixel=1,w,h;
+const fmt=n=>n.toLocaleString('en-US');
+for(const [key,name] of Object.entries(labels)){
+  $('group').add(new Option(name+' · '+fmt(site[key].length),key));
+  for(const row of site[key]){
+    const x=row.p.map(p=>p[0]),z=row.p.map(p=>p[1]);
+    row.box=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)];
+    row.c=[(row.box[0]+row.box[1])/2,(row.box[2]+row.box[3])/2];
+  }
+}
+const make=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node};
+function link(label,href,parent){
+  const a=make('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);
+  return a;
+}
+function recordName(row,i){
+  if(row.n)return row.n;
+  if(group==='r')return row.c>=9?'Footpath '+i:'Unnamed road '+i;
+  const t=group==='s'?site.b[row.matches[0]]:row;
+  const road=site.r[t?.road];
+  return road?.n?road.n+' · '+title[group]+' '+i:title[group]+' '+i;
+}
+function filter(){
+  const q=$('focus').value;
+  eligible=[];
+  site[group].forEach((t,i)=>{
+    if(q==='all'||q==='near'&&t.near.length||q==='far'&&!t.near.length||
+      q==='different'&&t.matches&&!t.matches.length)eligible.push(i);
+  });
+  $('focus').options[3].disabled=group==='r';
+  if(!eligible.length){
+    $('focus').value='all';return filter();
+  }
+  $('stat').textContent=fmt(eligible.length)+' '+labels[group].toLowerCase();
+}
+function choose(i,move=true){
+  current=site[group][i];index=i;
+  $('group').value=group;
+  $('id').textContent=title[group]+' '+index+'   ·   '+fmt(eligible.indexOf(i)+1)+' / '+fmt(eligible.length);
+  $('name').textContent=recordName(current,index);
+  $('caption').textContent='Local position  '+current.c.map(v=>v.toFixed(1)).join(', ')+' m';
+  $('launch').replaceChildren();$('data').replaceChildren();$('links').replaceChildren();$('cross').replaceChildren();
+  function datum(k,v){
+    const row=make('div','');row.append(make('dt',k),make('dd',v));$('data').append(row);
+  }
+  const game=(label,pose)=>{
+    if(pose)link(label+' ↗','../clifford-offline.html#survey/'+pose.join('/'),$('launch')).className='cta';
+  };
+  if(group==='r'){
+    const [x,z,b,t,f,a]=current.pose;
+    game('Forward',current.pose);game('Reverse',[x,z,b>0?b-180:b+180,t,f,a]);
+    datum('Length',fmt(current.length)+' m');
+    datum('Width',current.w+' m');
+    datum('Direction',current.one?'One way':'Both ways');
+    datum('Marked for rides',current.ride?'Yes':'No');
+    datum('Samples near cameras',fmt(current.hits)+' / '+fmt(current.count));
+  }else{
+    if(group==='b'){
+      game('Street view',current.pose);
+      datum('Roof height',Math.round((current.top-current.lo)*10)/10+' m');
+    }else{
+      const [kind,ref,tag]=current.origin;
+      datum('Source',ref?'OSM '+kind+' '+ref:kind);
+      if(tag!=null)datum('Tagged levels',tag);
+      if(current.replacement)datum('Replacement area',current.replacement);
+    }
+    game('Overhead',current.above);
+    datum('Levels',current.f||'Unknown');
+    const target=group==='b'?'s':'b';
+    datum('Intersecting '+labels[target].toLowerCase(),current.matches.length);
+    for(const j of current.matches){
+      const button=make('button',title[target]+' '+j);$('cross').append(button);
+      button.onclick=()=>change(target,j);
+    }
+  }
+  const radius=group==='r'?14:45;
+  for(const [j,d] of current.near.slice(0,6)){
+    const [sid,X,Y,x,z]=site.cameras[j];
+    const bearing=(Math.atan2(current.c[0]-x,z-current.c[1])*180/Math.PI+360)%360;
+    const date='20'+sid.slice(10,12)+'–'+sid.slice(12,14);
+    const url='https://map.baidu.com/@'+X+','+Y+',19z#panoid='+sid+
+      '&panotype=street&heading='+Math.round(bearing)+'&pitch=0&l=19&tn=B_NORMAL_MAP';
+    link(date+' · '+Math.round(d)+' m ↗',url,$('links'));
+  }
+  $('warning').textContent=current.near.length?
+    fmt(current.near.length)+' reviewed Baidu positions within '+radius+' m. Distances and viewing angles are approximate.':
+    'No reviewed Baidu position within '+radius+' m. Coverage may be incomplete.';
+  history.replaceState(null,'','#'+group+index);
+  $('search').value='';$('results').hidden=true;
+  if(move)locate();else draw();
+}
+function change(g,i){
+  group=g;$('focus').value='all';filter();choose(i);
+}
+function step(dir){choose(eligible[(eligible.indexOf(index)+dir+eligible.length)%eligible.length])}
+$('group').onchange=e=>change(e.target.value,0);
+$('focus').onchange=()=>{filter();choose(eligible.includes(index)?index:eligible[0])};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+$('search').oninput=e=>{
+  const q=e.target.value.trim().toLowerCase(),list=$('results');
+  list.replaceChildren();list.hidden=!q;if(!q)return;
+  const ids=eligible.filter(i=>String(i)===q||recordName(site[group][i],i).toLowerCase().includes(q));
+  ids.sort((i,j)=>Number(String(j)===q)-Number(String(i)===q));
+  for(const i of ids.slice(0,36)){
+    const button=make('button',i+' · '+recordName(site[group][i],i));
+    button.onclick=()=>choose(i);list.append(button);
+  }
+  if(!ids.length)list.textContent='No matches in this layer';
+};
+$('search').onkeydown=e=>{
+  if(e.key==='Enter')$('results').querySelector('button')?.click();
+  if(e.key==='Escape')$('results').hidden=true;
+};
+document.onkeydown=e=>{
+  if(['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);
+};
+
+function draw(){
+  if(!w||!current)return;
+  const d=w/zoom*.5,hz=h/zoom*.5;
+  const visible=([l,r,t,b])=>l<cx+d&&r>cx-d&&t<cz+hz&&b>cz-hz;
+  const scale=pixel*zoom;
+  ctx.setTransform(scale,0,0,scale,(d-cx)*scale,(hz-cz)*scale);
+  ctx.fillStyle='#ebece3';ctx.fillRect(cx-d,cz-hz,2*d,2*hz);
+  function path(points,closed){
+    ctx.moveTo(...points[0]);
+    for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);
+    if(closed)ctx.closePath();
+  }
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();path(site.ring,true);
+  ctx.fillStyle='#d9e3d6';ctx.fill();ctx.lineWidth=1.3/zoom;ctx.strokeStyle='#7e9c8d';ctx.stroke();
+  for(const t of site.r)if(visible(t.box)){
+    ctx.beginPath();path(t.p,false);ctx.lineWidth=Math.max(.68/zoom,t.w);
+    ctx.strokeStyle=group==='r'&&t.near.length?'#e0cba3':'#fffefa';ctx.stroke();
+  }
+  const rows=group==='s'?site.s:site.b;
+  for(const t of rows)if(visible(t.box)){
+    ctx.beginPath();path(t.p,true);
+    ctx.fillStyle=t.near.length?'#839f91':'#adb8b2';
+    ctx.fill();ctx.strokeStyle='#70867d';ctx.lineWidth=.76/zoom;ctx.stroke();
+  }
+  if(group!=='r'){
+    ctx.beginPath();
+    for(const j of current.matches)path(site[group==='s'?'b':'s'][j].p,true);
+    ctx.strokeStyle='#446460';ctx.lineWidth=1.75/zoom;
+    ctx.setLineDash([4/zoom,3/zoom]);ctx.stroke();ctx.setLineDash([]);
+  }
+  ctx.beginPath();path(current.p,group!=='r');
+  if(group!=='r'){ctx.fillStyle='#ed826aaf';ctx.fill()}
+  ctx.strokeStyle='#b83416';ctx.lineWidth=(group==='r'?4:2.5)/zoom;ctx.stroke();
+  if(zoom<.8){
+    ctx.beginPath();ctx.arc(...current.c,9/zoom,0,Math.PI*2);ctx.stroke();
+  }
+  if($('markers').checked){
+    ctx.fillStyle='#125547b3';
+    for(const [,,,x,z] of site.cameras)if(Math.abs(x-cx)<d&&Math.abs(z-cz)<hz){
+      ctx.beginPath();ctx.arc(x,z,(zoom<.45?1.3:3.2)/zoom,0,Math.PI*2);ctx.fill();
+    }
+  }
+  if(zoom>.47){
+    ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='600 '+(12/zoom)+'px sans-serif';
+    const seen=new Set();
+    for(const t of site.r)if(t.n&&visible(t.box)&&!seen.has(t.n)&&t.length*zoom>140){
+      const [x,z,b]=t.pose;
+      if(Math.abs(x-cx)>d||Math.abs(z-cz)>hz)continue;
+      ctx.save();ctx.translate(x,z);ctx.rotate((b%180+180)%180*Math.PI/180-Math.PI/2);
+      ctx.lineWidth=3/zoom;ctx.strokeStyle='#fffef2';ctx.strokeText(t.n,0,0);
+      ctx.fillStyle='#39574b';ctx.fillText(t.n,0,0);ctx.restore();seen.add(t.n);
+    }
+  }
+  if(current.pose&&group==='b'){
+    const [x,z,b]=current.pose;
+    ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(...current.c);ctx.lineWidth=1.3/zoom;
+    ctx.strokeStyle='#b7361a';ctx.stroke();
+    ctx.beginPath();ctx.arc(x,z,5/zoom,0,Math.PI*2);ctx.fillStyle='#b7361a';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.stroke();
+  }
+  const meters=[1,2,5,10,20,50,100,200,500,1000,2000].filter(v=>v*zoom<128).at(-1)||1;
+  $('scale').style.width=Math.max(42,meters*zoom)+'px';$('scale').textContent=meters+' m';
+}
+function fit(box,pad){
+  const [l,r,t,b]=box;cx=(l+r)/2;cz=(t+b)/2;
+  zoom=Math.min(17,Math.min(w/(r-l+pad),h/(b-t+pad))*.8);draw();
+}
+function locate(){fit(current.box,group==='r'?45:92)}
+function magnify(f,x=w/2,y=h/2){
+  const next=Math.max(.045,Math.min(30,zoom*f));
+  cx+=(x-w/2)*(1/zoom-1/next);cz+=(y-h/2)*(1/zoom-1/next);
+  zoom=next;draw();
+}
+$('centre').onclick=locate;$('reset').onclick=()=>fit(site.bounds,0);
+$('in').onclick=()=>magnify(1.7);$('out').onclick=()=>magnify(1/1.7);$('markers').onchange=draw;
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-.002*e.deltaY),e.offsetX,e.offsetY)};
+let drag;
+canvas.onpointerdown=e=>{
+  canvas.setPointerCapture(e.pointerId);drag=[cx,cz,e.offsetX,e.offsetY];
+};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  cx=drag[0]+(drag[2]-e.offsetX)/zoom;cz=drag[1]+(drag[3]-e.offsetY)/zoom;draw();
+};
+canvas.onpointercancel=()=>{drag=null};
+canvas.onpointerup=e=>{
+  if(!drag)return;
+  const moved=Math.hypot(drag[2]-e.offsetX,drag[3]-e.offsetY);drag=null;
+  if(moved>6)return;
+  const x=cx+(e.offsetX-w/2)/zoom,z=cz+(e.offsetY-h/2)/zoom;
+  let nearest,dist=14/zoom;
+  for(const i of eligible){
+    const {p,box:[l,r,t,b]}=site[group][i];
+    if(x<l-dist||x>r+dist||z<t-dist||z>b+dist)continue;
+    for(let j=group==='r'?1:0;j<p.length;j++){
+      const [u,v]=p[(j+p.length-1)%p.length],dx=p[j][0]-u,dz=p[j][1]-v;
+      const q=Math.max(0,Math.min(1,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz||1)));
+      const gap=Math.hypot(x-u-q*dx,z-v-q*dz);
+      if(gap<dist){dist=gap;nearest=i}
+    }
+    if(group!=='r'){
+      let inside=false;
+      p.forEach(([u,v],j)=>{
+        const [a,b]=p[(j+1)%p.length];
+        if((v>z)!==(b>z)&&x<u+(z-v)*(a-u)/(b-v))inside=!inside;
+      });
+      if(inside){nearest=i;break}
+    }
+  }
+  if(nearest!==undefined)choose(nearest,false);
+};
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight;pixel=Math.min(2,devicePixelRatio||1);
+  canvas.width=Math.round(w*pixel);canvas.height=Math.round(h*pixel);draw();
+}
+resize();new ResizeObserver(resize).observe(canvas);
+const match=/^#([brs])(\d+)$/.exec(location.hash);
+if(match&&site[match[1]][Number(match[2])]){group=match[1];index=Number(match[2])}
+change(group,index);
+</script>
+</html>
