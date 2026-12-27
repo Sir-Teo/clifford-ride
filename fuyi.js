@@ -3,6 +3,7 @@
 import {inFuyiMedian,fuyiMedian} from './fuyi-median.js';
 import {fuyiFittings,underFuyiFrame} from './fuyi-fittings.js';
 import {retailMaterials} from './wonderland-window.js';
+import {parkingShade} from './garden-concrete.js';
 
 const rings={
   1710:'-5210,-5724,-5217,-4581,-5086,-4580,-5079,-5723',
@@ -113,6 +114,19 @@ function materials(W){
     for(let i=0;i<5;i++){
       h.fillStyle='rgba(70,46,32,.13)';h.fillRect(1+random()*244,j+3,random()*9,random()*12);
     }
+  }
+  // The bottom courses pick up grime. The rails darken the edges
+  // while water leaves narrow rust streaks beneath the header.
+  for(let i=0;i<18;i++){
+    const w=1+random()*3,x=2+random()*(254-w),d=33+random()*186;
+    h.fillStyle='rgba(82,52,35,.039)';
+    for(let j=1;j<=4;j++)h.fillRect(x,0,w,d/j);
+  }
+  for(let i=0;i<36;i++){
+    h.fillStyle='rgba(45,34,23,.013)';
+    h.fillRect(0,512-3*i,256,3*i);
+    h.fillStyle='rgba(36,32,29,.014)';
+    h.fillRect(0,0,i*.55,512);h.fillRect(256-i*.55,0,i*.55,512);
   }
   const shutter=mats.fuyiShutter=mats.white.clone();
   shutter.map=tx(sh);shutter.roughness=.61;
@@ -347,6 +361,22 @@ function frame(W,a,b){
   return {W,at,grade,block,post,pane,angle,L};
 }
 
+// Two adjoining bays south of the speed table show different colours
+// of roller curtain below faded red shades. Keep the operating doors open.
+function roller({block,pane},u,y,width,tone,project=.314){
+  const h=2.81;
+  pane(u,y,project,width,h,tone,'fuyiShutter');
+  for(const side of [-1,1]){
+    const v=u+side*(width-.082)*.5;
+    block(v,y,project+.022,.089,h,.094,ink,'metal');
+    block(v,y,project+.068,.057,h,.022,steel,'metal');
+  }
+  block(u,y,project+.033,width,.113,.087,steel,'metal');
+  block(u,y+.124,project+.042,.18,.087,.034,ink);
+  block(u,y+.162,project+.065,.127,.019,.025,silver,'metal');
+  block(u,y+h-.145,project+.034,width,.143,.23,stone);
+}
+
 // Mains, paired transoms and recessed bronze frames leave a darker reveal
 // between the tiled returns. Several shutters remain pulled down.
 function windowBay(F,u,y,w,id){
@@ -378,12 +408,15 @@ function windowBay(F,u,y,w,id){
     for(const v of [2.29,h-.062])block(u,y+v,.169,width,.068,.136,frame,'metal');
     pane(door,y+1.07,.202,1.82,.08,colours[style][0],'white');
     pane(door,y+1.194,.202,1.82,.024,white,'white');
-  }else{
-    pane(u,y,.103,width,h,'#b4b9bb','fuyiShutter');
-    block(u,y,.14,width,.113,.087,steel,'metal');
-    block(u,y+.108,.168,.173,.102,.069,ink);
-    block(u,y+h-.09,.176,width,.19,.26,stone);
-  }
+    if(id===25||id===26){
+      const side=id===25?1:-1;
+      const span=width/2+side*(u-door)-1.07;
+      roller(F,u+side*(width-span)/2,y,span,id===25?'#9fbfa9':'#e2dacf');
+    }
+  }else if(id===30){
+    for(const side of [-1,1])roller(F,u+side*width/4,y,width/2,
+      side>0?'#aec3be':'#e4ded1',.183);
+  }else roller(F,u,y,width,'#b4b9bb',.103);
   // Signs are UV islands in one illuminated texture to avoid dozens of
   // separate font surfaces and draw calls down the road.
   const l=(id%5+.012)/5,r=l+.976/5,b=(7-Math.floor(id/5)+.033)/8,t=b+.934/8;
@@ -414,7 +447,8 @@ function windowBay(F,u,y,w,id){
 // nearest the hospital. Leave the projecting light boxes exposed.
 function shopShade(F,u,y,w,id){
   const {at,block,W,angle}=F;
-  const tone=['#275c54','#475d85','#8b3334','#b28e62'][id%4];
+  const tone=({25:'#a64442',26:'#93373a',29:'#285941',30:'#3c577a',31:'#767e8b'})[id]
+    ??['#275c54','#475d85','#8b3334','#b28e62'][id%4];
   const width=w-1.17,reach=1.69+.24*(id%2),pitch=.22,drop=Math.tan(pitch)*reach;
   const top=y+2.85,bottom=top-drop,u0=u-.19,edge=.22+reach;
   block(u0,top-.024-drop/2,.22+reach/2,width,.048,reach/Math.cos(pitch),tone,'white',pitch);
@@ -425,13 +459,21 @@ function shopShade(F,u,y,w,id){
   block(u0,bottom-.07,edge-.02,width,.063,.073,ink,'metal');
   const [x,,z]=at(u0,y),b=W.buf('white',x,z),n=[Math.sin(angle),0,Math.cos(angle)];
   const count=Math.round(width/.33)*4,c=W.lin(tone);
+  // Light catches the stitched edge of each canvas panel.
+  const rib=W.lin('#dfd5be');
   const point=(j,hem)=>at(u0+width*(j/count-.5),bottom-(hem?.131+.054*Math.sin(Math.PI*(j%4)/4):0),edge+.011);
-  for(let j=0;j<count;j++)b.quad(point(j,1),point(j+1,1),point(j+1,0),point(j,0),n,uv,c);
+  const lip=([x,h,z])=>[x,h-.019,z];
+  const light=j=>.8+.2*Math.sin(j*.73+id)*Math.cos(j*.12);
+  for(let j=0;j<count;j++){
+    const a=point(j,1),v=point(j+1,1);
+    b.quad(a,v,point(j+1,0),point(j,0),n,uv,c,undefined,[light(j),light(j+1),.59,.59]);
+    if(id>=25&&id<=31)b.quad(lip(a),lip(v),v,a,n,uv,rib,undefined,[.63,.63,.92,.92]);
+  }
 }
 
 // The southern pedestrian walk has a longer outer roof of metal sheets.
 function arcade(F,u,y,w,id){
-  if([17,20,23,25,28,30,31,33,34,36,37].includes(id))shopShade(F,u,y,w,id);
+  if([17,20,23,25,26,28,29,30,31,33,34,36,37].includes(id))shopShade(F,u,y,w,id);
   const {block,grade,post}=F,southern=id<14;
   if(!southern&&[15,19,21,25,29,31,35,36].includes(id))return;
   const span=southern?5.42:id===27?2.33:1.28+id%3*.18;
@@ -549,7 +591,7 @@ function shopGoods(F,u,y,w,id){
   const {block,grade,post,pane,at,W}=F;
   if(menus.has(id)){
     // A narrow roll-up print hung in the side window, clear of the door.
-    const side=id%3===2?-1:1,x=u+side*(w/2-1.06);
+    const side=(id===25||id%3===2&&id!==26)?-1:1,x=u+side*(w/2-1.06);
     const h=id%2?1.32:1.51,top=y+2.35;
     block(x,top,.249,h/2+.091,.056,.084,brass,'metal');
     block(x,top-h-.028,.249,h/2+.065,.043,.06,steel,'metal');
@@ -732,33 +774,59 @@ function frontage(W,t){
   }
 }
 
+// Park parallel to the shops, behind the striped rails, in the same
+// strip occupied by the tree boxes. These use the parked scooter LODs.
+function shopScooters({lin}){
+  return [
+    [-727.14,.09,'#394747'],[-715.64,3.01,'#558282'],[-713.38,.14,'#a53932'],
+    [-703.59,3.27,'#272b30'],[-697.33,.19,'#e8e4d8'],[-694.84,3.04,'#22232b'],
+    [-686.88,-.14,'#7a2636'],[-665.76,3.21,'#75b6bb'],[-663.31,3.01,'#242325']
+  ].map(([z,s,tint])=>({x:edge(z)-.672,z,s,k:5,c:lin(tint)}));
+}
+
 // Continuous pavers on a grade that drops over four metres in the
 // northern half. The outer border meets the existing kerb mesh.
-function forecourt(W){
+function forecourt(W,bikes){
   const seams=[-769.5,-762.3,-760.6,-752.4,-576.1,-572.3,-458];
   const mesh=W.buf('pave',-505,-611);
+  const contact=parkingShade(bikes);
+  const shade=([x,,z])=>contact(x,z)*(.55+.45*Math.min(1,Math.abs(x-front(z))*.66));
   for(let i=1;i<seams.length;i++){
     const start=seams[i-1],end=seams[i],rows=Math.ceil(end-start);
+    const shops=start===-752.4;
+    // Subdivide the outer metre around the wheels. Contact darkening
+    // lives on the pavers themselves, following their crossfall and UVs.
+    const n=shops?10:6;
     const pt=(j,k)=>{
       const z=start+(end-start)*j/rows;
       const l=front(z+(z===-576.1&&start===z ? .00001 : 0))-.065,r=edge(z);
-      const x=l+(r-l)*k/6;
+      const x=shops?(k<4?l+(r-1.344-l)*k/4:r-1.344*(n-k)/6):l+(r-l)*k/n;
       return [x,W.ground(x,z)+.23,z];
     };
-    for(let j=0;j<rows;j++)for(let k=0;k<6;k++){
-      const p=[pt(j,k),pt(j+1,k),pt(j+1,k+1),pt(j,k+1)];
-      const tone=k===5?'#b7a78e':k===0?'#cec2ae':j%16===0?'#d6c8b5':'#e2dac7';
-      mesh.quad(...p,[0,1,0],p.map(([x,,z])=>[x/3,z/3]),W.lin(tone));
+    for(let j=0;j<rows;j++){
+      const z=start+(end-start)*(j+.5)/rows;
+      const steps=shops&&bikes.some(t=>Math.abs(z-t.z)<1.9)?5:1;
+      for(let k=0;k<n;k++)for(let m=0;m<steps;m++){
+        const a=j+m/steps,b=j+(m+1)/steps;
+        const p=[pt(a,k),pt(b,k),pt(b,k+1),pt(a,k+1)];
+        const tone=shops?(k>=9?'#b4a18d':k===0?'#ae8e7a':'#cdb6a6'):
+          k===5?'#b7a78e':k===0?'#cec2ae':j%16===0?'#d6c8b5':'#e2dac7';
+        mesh.quad(...p,[0,1,0],p.map(([x,,z])=>[x/3,z/3]),W.lin(tone),undefined,shops?p.map(shade):undefined);
+      }
     }
   }
 }
 function planting(W){
   const items=[];
-  // Dense canopies in the north, clear shopfronts along the south.
-  for(const [i,z] of [-749,-742,-730,-721,-709,-691,-660,-646,-638,-628,-612,-603,-586].entries()){
+  // Preserve the growth sequence of the first thirteen trees. Give
+  // the three extra crowns near the speed table an explicit height.
+  const row=[-749,-742,-730,-721,-709,-691,-660,-646,-638,-628,-612,-603,-586];
+  for(const [i,z] of [...row,-700.63,-683.72,-669.26].entries()){
     const x=edge(z)-.59;
     const h=W.ground(x,z)+.23;
-    items.push({x,z,k:0,lift:.23,crown:i%2,s:.66+.19*Math.sin(i*2+.55)**2,
+    const market=z>=-721&&z<=-660;
+    items.push({x,z,k:0,lift:.23,crown:i%2,stretch:i>=row.length?1.18:undefined,
+      s:(market?.851:.66)+.19*Math.sin(i*2+.55)**2,
       azimuth:i*2.17,c:i%3?[.83,1.04,.82]:[1.08,1.06,.86]});
     W.box('plain',x,h-.11,z,1.18,.208,1.56,'#625644');
     for(const d of [-1,1]){
@@ -776,8 +844,9 @@ export function makeFuyi(W){
   materials(W);
   for(const t of [south,north])if(t)frontage(W,t);
   if(!south||!north)return [];
-  forecourt(W);
+  const bikes=shopScooters(W);
+  forecourt(W,bikes);
   fuyiMedian(W);
   fuyiFittings(W);
-  return planting(W);
+  return [...planting(W),...bikes];
 }

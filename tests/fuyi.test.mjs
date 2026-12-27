@@ -31,7 +31,7 @@ test('the Fuyi shop row binds only to the two retail outlines from the source ma
 test('39 lease signs span two rows, with shuttered stalls and 11 pairs of perpendicular signs',()=>{
   const signs=meshes.fuyiSign,normal=i=>signs.N[i*4];
   assert.equal(meshes.streetWindow.nv+meshes.fuyiDisplay.nv,34*4);
-  assert.equal(meshes.fuyiShutter.nv,5*4);
+  assert.equal(meshes.fuyiShutter.nv,8*4);
   const units=new Set();
   let blades=0;
   for(let i=0;i<signs.nv;i+=4){
@@ -99,4 +99,49 @@ test('terrain following pavement and roof shells have finite, nondegenerate outw
   }
   for(const [x,z] of [[-506,-500],[-502.8,-612],[-504,-689]])assert.equal(fuyiLift(x,z),.23);
   for(const [x,z] of [[-496,-680],[-506,-450],[-510,-716]])assert.equal(fuyiLift(x,z),0);
+});
+
+test('the shop scooters stay on the raised pavement and clear both hospital drives',()=>{
+  const bikes=plants.filter(t=>t.k===5);
+  assert.equal(bikes.length,9);
+  assert.ok(bikes.some(t=>t.z<-691.5)&&bikes.some(t=>t.z>-691.5));
+  for(const bike of bikes){
+    const {x,z,s}=bike;
+    assert.ok(Math.abs(Math.sin(s))<.2);
+    for(const t of plants){
+      if(t===bike)continue;
+      assert.ok(Math.hypot(t.x-x,t.z-z)>2.1);
+    }
+    // Enclose the scan, including the mirror tips, and check the actual
+    // two contact samples used by parking-pose.js against the pavement.
+    for(const side of [-.395,0,.395])for(const span of [-.93,-.57,.662,.96]){
+      const X=x+side*Math.cos(s)+span*Math.sin(s),Z=z-side*Math.sin(s)+span*Math.cos(s);
+      assert.equal(fuyiLift(X,Z),.23);
+      assert.ok(W.roadGap(X,Z)>2);
+      assert.ok(Math.abs(Z+707.7)>3&&Math.abs(Z+678.9)>3);
+      assert.ok(walls.every(t=>Math.hypot(t.x-X,t.z-Z)>1.15));
+    }
+    const {P,C,nv}=meshes.pave;
+    let dark=Infinity;
+    for(let i=0;i<nv;i++)if(Math.hypot(P[3*i]-x,P[3*i+2]-z)<.17)
+      dark=Math.min(dark,C[4*i]/32768);
+    assert.ok(dark<.14,'shadow under the scooter');
+  }
+  assert.ok(meshes.pave.nv<17000);
+});
+
+test('the paired metal curtains cover side windows and leave the door handles accessible',()=>{
+  const {P,nv,C}=meshes.fuyiShutter;
+  const pair=[];
+  for(let i=0;i<nv;i+=4){
+    const lo=P[i*3+5],hi=P[i*3+2];
+    if(lo<-674||hi>-658)continue;
+    pair.push([lo,hi,C[i*4],C[i*4+1]]);
+    const handles=parts.filter(p=>p.w===.046&&p.h===.895&&p.z>=lo&&p.z<=hi);
+    assert.equal(handles.length,0);
+    assert.ok(hi-lo>2.5&&hi-lo<3.2);
+  }
+  assert.equal(pair.length,2);
+  assert.ok(pair[0][3]>pair[0][2]&&pair[1][3]<pair[1][2]);
+  assert.ok(Math.abs(pair[0][0]-pair[1][1])<.6);
 });

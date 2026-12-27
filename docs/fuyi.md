@@ -51,3 +51,11 @@ The [20 October 2019 panorama](https://map.baidu.com/@12615996.24,2612141.50,19z
 The [street fittings](../fuyi-fittings.js) reproduce the visible span in both graphics modes. The 34 m frame height, 216 m spacing, conductor sag, colours, booth dimensions and planting are estimates. A generated 32-pixel strip softens the wires as they recede. The blocks sit just behind the kerb in the game to keep moving traffic clear. Their spacing and the openings to individual shops are illustrative. No imagery from the panoramas ships in the game.
 
 Run `node --test tests/fuyi*.test.mjs` to check the visible span, collision boundaries, signs and shop geometry.
+
+## The street edge outside the shops
+
+Around 42 m south of [the ride start](../index.html#fuyi), look right past the striped rails. In the 28 December 2022 imagery, [the approach from the north](https://map.baidu.com/@12615990.41,2612131.67,19z#panoid=09004800122212280901054436P&panotype=street&heading=281&pitch=-6&l=19&tn=B_NORMAL_MAP) shows blue, pale and green canvas shades under the trees. [At the speed table](https://map.baidu.com/@12615991.12,2612123.60,19z#panoid=09004800122212280901068496P&panotype=street&heading=246&pitch=-7&l=19&tn=B_NORMAL_MAP) a white scooter stands near the shop windows and a green shade projects over the produce. [Farther south](https://map.baidu.com/@12615991.58,2612098.34,19z#panoid=09004800122212280901105216P&panotype=street&heading=235&pitch=-4&l=19&tn=B_NORMAL_MAP) pale green and grey roller shutters sit below red awnings with light scalloped edges. A small turquoise two-wheeler stands beside the row.
+
+The game places nine scooters on the shop side of the rails, in the gaps between the tree boxes. The paving darkens under their wheels. Three more trees break up the exposed upper windows between the drives and the southern shutters. Both profiles use the same positions. The scooter count, individual colours, tree spacing and the assignment of the shutters to specific shop windows are estimates. This preserves a clear approach to the two hospital drives and keeps the modelled doors accessible.
+
+Run `node --test tests/fuyi.test.mjs` to check the shutter edges against the door handles and the parked scooters against the paving, trees, shop fittings and drive openings.
