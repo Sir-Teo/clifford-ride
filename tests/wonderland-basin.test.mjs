@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {parkingHeights} from '../parking-pose.js';
 import {basin,sculpture} from '../wonderland-basin.js';
+import {poolVerge,silverGarden} from '../wonderland-island.js';
 import {northPlaza} from '../wonderland-plaza.js';
 import {wonderlandLook} from '../wonderland-ride.js';
 
@@ -20,11 +22,20 @@ const level=pondMirror.boundingBox.max.y;
 const position=(mesh,i)=>new T.Vector3().fromBufferAttribute(mesh.attributes.position,i);
 
 test('level water and the rounded coping fit above the sloping site, away from traffic',()=>{
-  assert.deepEqual(obstacles,[basin]);
+  const source=W.pts(data.water.find(q=>q[0]===2143&&q[1][0]===5814)[1]);
+  assert.ok(W.inside(source,x,z));
+  const local=(X,Z)=>[((X-x)-.83*(Z-z))/1.1162,((Z-z)+.14*(X-x))/1.1162];
+  assert.equal(obstacles.length,28);
+  for(const [X,Z,L,D,angle]of obstacles){
+    assert.ok(W.roadGap(X,Z)>3);
+    assert.ok(L>.5&&D>0&&Number.isFinite(angle));
+  }
   assert.equal(level,pondMirror.boundingBox.min.y);
   for(let i=0;i<pondMirror.attributes.position.count;i++){
     const p=position(pondMirror,i);
-    assert.ok(Math.abs(p.x-x)<width/2 && Math.abs(p.z-z)<depth/2);
+    const [u,v]=local(p.x,p.z);
+    assert.ok(Math.abs(u)<width/2 && Math.abs(v)<depth/2);
+    assert.ok(W.inside(source,p.x,p.z));
     assert.ok(level-W.ground(p.x,p.z)>.16);
     assert.ok(W.roadGap(p.x,p.z)>2);
   }
@@ -52,8 +63,13 @@ test('steel, rolled edges and reflected shell have consistent winding and no fol
       }
     }
   }
-  assert.ok(chrome.boundingBox.min.y>level&&chrome.boundingBox.min.y<level+.05);
-  assert.ok(chrome.boundingBox.max.y-level>7&&chrome.boundingBox.max.y-level<7.5);
+  assert.ok(chrome.boundingBox.min.y>level&&chrome.boundingBox.min.y<level+.12);
+  const size=chrome.boundingBox.getSize(new T.Vector3());
+  assert.ok(size.y>12&&size.y<12.4&&size.x>18.9&&size.x<19.3);
+  // 2022 approach. The tail faces west, the beak east.
+  const head=position(chrome,0),tail=position(chrome,55*25);
+  assert.ok(head.x>x+9&&head.y>level+9);
+  assert.ok(tail.x<x-8&&tail.y<level+1);
   for(let i=0;i<poolImage.attributes.position.count;i++){
     const real=position(chrome,i),mirror=position(poolImage,i);
     assert.equal(real.x,mirror.x);
@@ -64,6 +80,7 @@ test('steel, rolled edges and reflected shell have consistent winding and no fol
 
 test('the north view frames the beak, curl and both feet from outside the pool',()=>{
   const pose=wonderlandLook('#silverpool');
+  assert.equal(pose.x,x);assert.equal(pose.z,z);
   const c=new T.PerspectiveCamera(pose.fov,4/3,.1,9000),h=W.ground(x,z)+pose.focus;
   const d=pose.d*Math.cos(pose.p);
   c.position.set(x+Math.sin(pose.yaw)*d,h+pose.d*Math.sin(pose.p),z+Math.cos(pose.yaw)*d);
@@ -97,4 +114,68 @@ test('Clifford Suites keeps the paired panels, six transoms and planting above t
       assert.ok(y>W.ground(u,v)&&y<W.ground(u,v)+2);
     }
   }
+});
+
+test('the floodlights, booth and signed right turn stay clear of the one-way route',()=>{
+  const cells={},solids=[],panels=[],boxes=[];
+  silverGarden({...W,buf:k=>cells[k]??=new W.Buf(),solid:(...w)=>solids.push(w),
+    sign:(...p)=>panels.push(p),box:(...p)=>boxes.push(p),cyl(){},ball(){}});
+  assert.equal(boxes.filter(([key])=>key==='poolLamp').length,24);
+  assert.equal(panels.length,2);
+  assert.equal(W.roads[191].one,1);
+  assert.equal(W.roads[246].p.at(-1)[0],589.5);
+  for(const [x,z,w,d,ry=0] of solids){
+    const c=Math.cos(ry),s=Math.sin(ry);
+    for(const u of [-w/2,0,w/2])for(const v of [-d/2,0,d/2])
+      assert.ok(W.roadGap(x+u*c+v*s,z+v*c-u*s)>.03);
+  }
+  // The bank is below the water level anywhere within the rounded
+  // rectangle. There used to be a strip of turf across the east corner.
+  const bank=cells.hedge;
+  for(let i=0;i<bank.nv;i++){
+    const X=bank.P[3*i]-x,Z=bank.P[3*i+2]-z;
+    const u=(X-.83*Z)/1.1162,v=(Z+.14*X)/1.1162;
+    if(Math.abs(u)<=width/2&&Math.abs(v)<=depth/2)assert.ok(bank.P[3*i+1]<level);
+  }
+  for(const b of Object.values(cells)){
+    assert.ok(b.P.every(Number.isFinite));
+    for(let i=0;i<b.nv;i++)assert.ok(W.roadGap(b.P[3*i],b.P[3*i+2])>.03);
+  }
+});
+
+test('the two rows of trees frame the silver bird without changing the seeded list',()=>{
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  const order=items.slice(),moved=[];
+  poolVerge(items);
+  assert.equal(items.length,order.length);
+  items.forEach((t,i)=>{
+    assert.equal(t,order[i]);
+    if(t.k===0&&t.x!==data.items[i][0]/10){
+      assert.ok(W.roadGap(t.x,t.z)>4);
+      assert.ok(moved.every(([u,v])=>Math.hypot(u-t.x,v-t.z)>5));
+      moved.push([t.x,t.z]);
+    }
+  });
+  assert.equal(moved.length,13);
+});
+
+test('the concrete bend remains visible over the bank below the booth',()=>{
+  const all=W.roads.slice(),r=all[191],X=[],Z=[];
+  for(let d=146;d<164;d+=.125){
+    const [x,z,dx,dz]=W.at(r,d);
+    for(let offset=-3.64;offset<=3.64;offset+=.135){
+      X.push(x-offset*dz);Z.push(z+offset*dx);
+    }
+  }
+  try{
+    for(const compact of [false,true]){
+      W.roads.splice(0,W.roads.length,r);
+      for(const key of ['road','lane','pave','plain','kerb','paint'])W.mats[key]=new T.MeshBasicMaterial();
+      W.makeRoads([],compact);
+      const scene=new T.Scene();
+      W.flush(scene);
+      const Y=parkingHeights(X,Z,scene,{lane:W.mats.lane,road:W.mats.road},W.ground);
+      assert.ok(Y.every((y,i)=>y-W.ground(X[i],Z[i])>.01));
+    }
+  }finally{W.roads.splice(0,W.roads.length,...all)}
 });

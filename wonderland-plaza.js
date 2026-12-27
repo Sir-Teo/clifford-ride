@@ -1,6 +1,6 @@
 // Clifford Suites and the north plaza. See docs/wonderland-model.md.
 import * as T from './lib/three.module.min.js';
-import {basin,sculpture} from './wonderland-basin.js';
+import {sculpture} from './wonderland-basin.js';
 import {wallSeed} from './architecture.js';
 
 const sourceRing='5450,-9850,5450,-9300,5160,-9300,5160,-9850';
@@ -32,7 +32,7 @@ export function onPlaza({x,z,k}){
   if(k===3)return false;
   const [a,b,c,d]=court;
   return x>a&&x<c&&z>b&&z<d||
-    Math.abs(x-basin[0])<basin[2]/2+2&&Math.abs(z-basin[1])<basin[3]/2+2||
+    x>517&&x<553&&z> -1016&&z< -998||
     x>502&&x<586&&z> -1000&&z< -919||
     x>532&&x<580&&z>=-919&&z< -914;
 }
@@ -221,6 +221,8 @@ export function northPlaza(tower,api){
 // Dotted paving and diamond inlays on the forecourt, with a blue-grey
 // strip returning along the east arrival side.
 function suitesApron({ground,patch,box,solid,plants}){
+  // The broad strip north of Suites continues up to the curved road.
+  patch(517,-1016,553,-999.6,13,plazaTiles,.073);
   patch(515,-999.6,564,-958.9,16,(g,w,d)=>{
     g.fillStyle='#dcc5aa';g.fillRect(0,0,w,d);
     g.fillStyle='#8f989e';g.fillRect(40,0,9,d);

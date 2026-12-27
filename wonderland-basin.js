@@ -2,22 +2,28 @@
 // docs/wonderland-basin.md for the district photograph and aerial checks.
 import * as T from './lib/three.module.min.js';
 
-export const basin=[535,-1007,32,14];
-const [x,z,width,depth]=basin,corner=2.8,lip=.33;
+// The mapped water ring is skewed in both axes. Keep the coping a
+// little inside its southeast corner where the ground rises sharply.
+export const basin=[589.9,-1038,37,24];
+const [x,z,width,depth]=basin,corner=4.5,lip=.36;
+const bank=(u,v)=>[x+u+.83*v,z+v-.14*u];
+const skew='mat2(1.,.14,-.83,1.)/1.1162';
+const scale=new T.Vector3(1.426,1.707,1.46);
+
 
 // The two edges meet the water at different points. A third spline
 // controls the crown between them. Coordinates are relative to the pool.
 const tracks=[
-  [[6.8,5.5,-.36],[5,6.09,-1.4],[3.57,5.4,-1.73],[3.24,3.4,-1.92],
-   [2.57,1.18,-2.52],[1.3,.23,-3.05],[0,.09,-3.25],[-1.27,.53,-3.15],
-   [-2.7,1.97,-2.63],[-3.82,3.02,-1.69],[-4.82,3.28,-.65],[-6.41,2.98,.29]],
-  [[6.8,5.58,-.2],[4.94,8.1,.18],[3.06,7.85,.44],[2.68,6.25,.32],
-   [2.3,5.11,.12],[1.2,4.8,-.12],[-.14,4.5,-.4],[-1.58,4.3,-.59],
-   [-2.84,4.03,-.55],[-4.25,3.58,-.25],[-5.23,3.14,.51],[-6.58,2.78,.82]],
-  [[6.8,5.47,0],[5,6.12,1.7],[3.65,5.12,2.2],[3.25,3.13,2.45],
-   [2.71,1.47,2.87],[1.46,.78,3.02],[0,.85,3.16],[-1.46,1.12,3.1],
-   [-2.92,.72,2.7],[-4.33,.09,2.4],[-5.44,.72,2.07],[-6.68,2.52,1.45]]
-].map(points=>new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)),false,'catmullrom',.48));
+  [[6.8,5.5,-.36],[5,6.09,-1.4],[4.46,5.4,-1.73],[4.03,3.4,-1.92],
+   [3.61,1.54,-2.52],[2.17,.45,-3.05],[0,.09,-3.25],[-1.27,.57,-3.15],
+   [-2.7,1.97,-2.63],[-3.82,2.51,-1.69],[-5.36,1.87,-.65],[-6.19,.48,.29]],
+  [[6.8,5.58,-.2],[4.58,8.1,.18],[1.47,7.85,.44],[-.15,7.06,.32],
+   [-1.61,6.31,.12],[-2.47,6.25,-.12],[-3.14,6.23,-.4],[-3.82,5.76,-.59],
+   [-4.54,4.51,-.55],[-5.62,3.97,-.25],[-6.94,3.68,.51],[-6.8,.57,.82]],
+  [[6.8,5.47,0],[5,6.12,1.7],[4.05,5.4,2.2],[3.4,3.13,2.45],
+   [2.71,1.47,2.87],[1.46,.78,3.02],[-.5,.85,3.16],[-1.46,1.12,3.1],
+   [-2.92,.72,2.7],[-4.33,.09,2.4],[-5.44,.72,2.07],[-6.19,.42,1.45]]
+].map(points=>new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p).multiply(scale)),false,'catmullrom',.48));
 
 function shell(level,steel,image){
   const n=55,m=24,stride=m+1;
@@ -52,7 +58,7 @@ function shell(level,steel,image){
   for(let j=1;j<=m;j++)rim.push(grid[n*stride+j]);
   for(let i=n-1;i>=0;i--)rim.push(grid[i*stride+m]);
   for(let j=m-1;j>0;j--)rim.push(grid[j]);
-  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),144,.054,6,true);
+  const tube=new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),144,.049,6,true);
   const {position,normal}=tube.attributes,base=steel.nv;
   for(let i=0;i<position.count;i++)steel.v(x+position.getX(i),level+position.getY(i),z+position.getZ(i),
     normal.getX(i),normal.getY(i),normal.getZ(i),0,0,.96,.94,.88);
@@ -81,7 +87,7 @@ function mirrorMaterial(level){
       #include <clipping_planes_fragment>
       if(poolRay.y>=0. || cameraPosition.y<poolOrigin.y)discard;
       vec2 hit=cameraPosition.xz-poolOrigin.xz+poolRay.xz*((poolOrigin.y-cameraPosition.y)/poolRay.y);
-      if(length(max(abs(hit)-poolRect.xy,vec2(0.)))>poolRect.z)discard;
+      if(length(max(abs(${skew}*hit)-poolRect.xy,vec2(0.)))>poolRect.z)discard;
     `);
   };
   return mat;
@@ -96,7 +102,7 @@ function surround(y,{buf,box,solid}){
     const u=(dx-dz)*(width/2-corner),v=(dz+dx)*(depth/2-corner);
     for(let j=0;j<=6;j++){
       const angle=a+j*Math.PI/12;
-      points.push(r=>[x+u+(corner-r)*Math.cos(angle),z+v+(corner-r)*Math.sin(angle)]);
+      points.push(r=>bank(u+(corner-r)*Math.cos(angle),v+(corner-r)*Math.sin(angle)));
     }
   }
   const water=buf('pondMirror',x,z),stone=buf('white',x,z);
@@ -108,18 +114,19 @@ function surround(y,{buf,box,solid}){
     stone.v(a,y-.16,b,0,1,0,0,0,.014,.015,.013);
     water.v(a,y,b,0,1,0,(a-x)/8,(b-z)/8,.032,.062,.059);
   }
-  solid(x,z,width,depth);
+
   for(const [i,A] of points.entries()){
     const next=(i+1)%points.length,B=points[next];
     water.tri(wet,wet+1+next,wet+1+i);
     const [u,v]=A(0),[U,V]=B(0),L=Math.hypot(U-u,V-v),dx=(U-u)/L,dz=(V-v)/L;
     const at=(P,h,r=0)=>{const [a,b]=P(r);return [a,y+h,b]};
-    stone.quad(at(A,-1.64),at(B,-1.64),at(B,.082),at(A,.082),[dz,0,-dx],uv,[.037,.032,.031]);
+    stone.quad(at(A,-4.95),at(B,-4.95),at(B,.082),at(A,.082),[dz,0,-dx],uv,[.037,.032,.031]);
     stone.quad(at(A,.082),at(B,.082),at(B,.082,lip),at(A,.082,lip),[0,1,0],uv,[.088,.073,.06]);
     stone.quad(at(A,.082,lip),at(B,.082,lip),at(B,-.16,lip),at(A,-.16,lip),
       [-dz,0,dx],uv,[.04,.037,.035]);
     stone.tri(floor,floor+1+next,floor+1+i);
     const n=Math.max(1,Math.round(L/2)),yaw=Math.atan2(-dz,dx);
+    solid((u+U)/2,(v+V)/2,L+.104,.384,yaw);
     const bar=(s,h,w,H,d,c)=>box('metal',u+dx*s-dz*.16,y+h,v+dz*s+dx*.16,w,H,d,c,yaw);
     for(let j=0;j<n;j++){
       const a=j*L/n,b=(j+1)*L/n,mid=(a+b)/2;
@@ -127,14 +134,16 @@ function surround(y,{buf,box,solid}){
       bar(a,.083,.075,.044,.31,'#837d74');
       bar(mid,.814,b-a-.02,.042,.051,'#f9efd6');
       bar(mid,.172,b-a-.02,.035,.035,'#a6977d');
-      const count=Math.round((b-a)/.21);
+      const count=Math.round((b-a)/.31);
       for(let l=1;l<count;l++)bar(a+(b-a)*l/count,.2,.018,.62,.019,'#c4baa3');
     }
   }
 }
 
-export function sculpture({ground,box,buf,night,mats,solid}){
-  const level=Math.max(...[-1,1].flatMap(i=>[-1,1].map(j=>ground(x+i*width/2,z+j*depth/2))))+.24;
+export function sculpture({box,buf,night,mats,solid}){
+  // Bridge the original recessed water body and the adjacent low
+  // banks. Highest terrain directly under the coping is 22.44 m.
+  const level=22.81;
   mats.chrome=polishedSteel(level);
   mats.poolImage=mirrorMaterial(level);
   mats.pondMirror=reflectingPool(level);
@@ -144,10 +153,10 @@ export function sculpture({ground,box,buf,night,mats,solid}){
   surround(level,{buf,box,solid});
   shell(level,buf('chrome',x,z),buf('poolImage',x,z));
   for(const [u,v] of [[0,-3.25],[-4.33,2.4]])
-    box('metal',x+u,level-.14,z+v,.28,.26,.24,'#615342');
+    box('metal',x+scale.x*u,level-.14,z+scale.z*v,.32,.34,.275,'#615342');
   // Uplights face the sculpture from both long banks.
   for(const d of [-1,1])for(let j=-6;j<=6;j++){
-    const a=x+j*1.87,b=z+d*5.67;
+    const [a,b]=bank(j*2.15,d*9.86);
     box('metal',a,level-.16,b,.15,.35,.16,'#302c2e');
     box('metal',a,level+.14,b,.29,.3,.33,'#302c2e',0,d*.57);
     box('poolLamp',a,level+.293,b-d*.121,.234,.232,.023,'#ffe3ac',0,d*.57);
@@ -155,7 +164,7 @@ export function sculpture({ground,box,buf,night,mats,solid}){
 }
 
 // The sky probe does not contain buildings. Intersect reflection rays
-// with the dark north curtain wall, using the same 8 bays and 15 bands
+// with the dark north curtain wall, using the same 17 bays and 15 bands
 // as suitesFacade. Below the horizon pick up the two banks of uplights.
 function polishedSteel(level){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.095,metalness:.91,
@@ -171,21 +180,24 @@ function polishedSteel(level){
         #include <lights_fragment_maps>
         vec3 p=steelPoint-poolOrigin;
         vec3 r=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
-        vec2 hit=steelPoint.xy+r.xy*(22.-p.z)/max(r.z,.001);
-        vec2 wall=vec2(hit.x-530.5,hit.y-poolOrigin.y-50.);
-        vec2 cells=wall/vec2(3.625,6.);
+        vec2 hit=steelPoint.xy+r.xy*(78.-p.z)/max(r.z,.001);
+        vec2 wall=vec2(hit.x-534.,hit.y-poolOrigin.y-50.);
+        vec2 cells=wall/vec2(3.529,6.);
         vec2 joint=abs(fract(cells)-.5),blur=min(fwidth(cells),vec2(.5));
         vec2 trim=smoothstep(.4-blur,.49+blur,joint);
-        vec2 extent=1.-smoothstep(vec2(13.,48.),vec2(16.,52.),abs(wall));
+        vec2 extent=1.-smoothstep(vec2(27.,48.),vec2(31.,52.),abs(wall));
         float cover=extent.x*extent.y*step(.001,r.z);
         vec3 facade=mix(vec3(.17,.32,.42),vec3(.085),max(trim.x,trim.y));
         radiance*=mix(vec3(1.),facade,cover);
-        vec2 pool=p.xz+r.xz*(.3-p.y)/min(-.001,r.y);
-        float row=abs(abs(pool.y)-5.67);
-        float lamp=fract(pool.x/1.87+.5)-.5;
-        float dots=exp(-row*row*5.-lamp*lamp*17.)*smoothstep(.01,.3,-r.y)*step(abs(pool.x),12.1);
+        vec2 pool=${skew}*(p.xz+r.xz*(.3-p.y)/min(-.001,r.y));
+        float row=abs(abs(pool.y)-9.86);
+        float lamp=fract(pool.x/2.15+.5)-.5;
+        float dots=exp(-row*row*5.-lamp*lamp*17.)*smoothstep(.01,.3,-r.y)*step(abs(pool.x),13.9);
         float rim=pow(1.-saturate(abs(dot(geometryViewDir,geometryNormal))),3.);
-        float underside=1.-smoothstep(-.78,.05,r.y);
+        float skyline=.122+.063*sin(17.*r.x+2.4*r.z)+.017*sin(132.*r.z);
+        float canopy=1.-smoothstep(skyline-.038,skyline+.026,r.y);
+        float underside=1.-smoothstep(-.84,-.14,r.y);
+        radiance*=mix(vec3(.87),vec3(.19,.21,.17),canopy);
         radiance*=mix(vec3(1.),vec3(.39,.25,.32),underside);
         totalEmissiveRadiance*=.046+.26*rim+2.6*dots+.09*underside;
       `);
@@ -206,14 +218,14 @@ function reflectingPool(level){
     s.fragmentShader='varying vec2 poolPoint;\n'+s.fragmentShader
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
-        vec2 p=poolPoint;
+        vec2 p=${skew}*poolPoint;
         float wave=sin(33.*p.y+12.*p.x+2.*sin(5.*p.x-3.*p.y));
         float ripple=sin(57.*p.y-18.*p.x+wave)*sin(13.*p.x-8.*p.y);
         float nearWave=1.-smoothstep(.028,.125,length(fwidth(p)));
         normal=normalize(normal+mat3(viewMatrix)*vec3(wave*.013,0.,ripple*.048)*nearWave);
-        float row=abs(p.y)-5.67;
-        float lamp=fract(p.x/1.87+.5)-.5;
-        float beams=exp(-row*row*2.-lamp*lamp*22.)*step(abs(p.x),12.1);
+        float row=abs(p.y)-9.86;
+        float lamp=fract(p.x/2.15+.5)-.5;
+        float beams=exp(-row*row*2.-lamp*lamp*22.)*step(abs(p.x),13.9);
         totalEmissiveRadiance*=beams*(.45+.34*ripple*nearWave);
         diffuseColor.a+=nearWave*(.089*wave+.14*ripple);
       `);

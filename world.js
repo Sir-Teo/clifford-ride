@@ -651,7 +651,7 @@ const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY
 // two-way entrance around the Yueming island in either graphics mode.
 // The rises on Yaofu, Seventh Street and the eastern lake shore also
 // need these narrower cells to keep soil below the carriageway.
-const narrowStreets=new Set([20,567,174,620,717]);
+const narrowStreets=new Set([20,567,174,620,717,191]);
 export function broadRibbon(r,compact){
   return compact&&!parkingRow(r)&&!narrowStreets.has(r.i)&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
 }
@@ -665,6 +665,9 @@ function ribbonStations(r,a,b){
     const crest=r.i===624?300:59;
     for(let d=crest-2;d<crest+3;d+=.5)if(d>a&&d<b)st.add(d);
   }
+  // The outer edge of road 191 crosses a sharp drop to the
+  // sculpture pool. Sample the shoulder and the bend more closely.
+  if(r.i===191)for(let d=147;d<163;d++)if(d>a&&d<b)st.add(d);
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
@@ -880,7 +883,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
     // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
-    const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
     if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);

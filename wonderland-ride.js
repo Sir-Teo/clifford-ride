@@ -1,6 +1,7 @@
 // Hongfu Road looking towards the shops opposite Clifford School. The
 // northern carriageway runs west. Keep its two bends in the guide line.
 import {at} from './world.js';
+import {basin} from './wonderland-basin.js';
 import {itinerary} from './routing.js';
 
 const start=325,end=510;
@@ -42,7 +43,7 @@ export function wonderlandView(d,remaining){
 
 export function wonderlandLook(hash){
   switch(hash){
-    case '#silverpool':return {x:535,z:-1007,d:18.8,yaw:Math.PI+.29,p:.26,focus:3.45,fov:42,minHorizontalFov:48};
+    case '#silverpool':return {x:basin[0],z:basin[1],d:30.6,yaw:Math.PI-.56,p:.192,focus:10.29,fov:40,minHorizontalFov:48};
     case '#shopfront':return {x:313,z:-621,d:20.6,yaw:-.172,p:-.205,focus:6.85};
     case '#southbridge':return {x:353,z:-607,d:35,yaw:1.477,p:-.068,focus:7.3};
     // Look over both goals from just north of the sports hall.
