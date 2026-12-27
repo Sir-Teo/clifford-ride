@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
+import {lids,signBase,streetConcrete} from '../garden-corner.js';
 import * as G from '../garden-lane.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 import {parkedModel} from '../parking-pose.js';
@@ -135,19 +136,27 @@ test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{
 test('both planted beds frame the parked vehicles, gate and globes on the balcony',()=>{
   const cam=balconyCamera();
   const point=new Vector3();
+  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
+  const lamps=[1.935,-1.935].map(u=>{
+    const [x,z]=G.courtPoint(u,0);
+    const p=new Vector3(x,sill+1.757,z).project(cam);
+    return [(1+p.x)*640,(1-p.y)*480];
+  });
   let left=0,right=0;
   const fringe=new Set();
   for(const {P,nv} of [cells.gardenLeaf,cells.gardenSpray])for(let i=0;i<nv;i++){
-    point.fromArray(P,3*i).project(cam);
+    point.fromArray(P,3*i);
+    const along=-(point.x-c.x)*c.dz+(point.z-c.z)*c.dx;
+    if(along>4)continue;  // Other gardens are beyond the lane.
+    point.project(cam);
     const u=(1+point.x)*640,v=(1-point.y)*480;
-    // The photo shows fine leaves over the front of the GLC and the
-    // yellow van. Protect the visible rear, tail lights and roof lines.
-    if(v>440&&v<563&&u>540&&u<685 ||
-       v>315&&v<380&&u>500&&u<625 ||
-       v>346&&v<430&&u>842&&u<1000)
-      assert.fail('foliage cuts into a vehicle at '+[u,v]);
+    // The current dark SUV replaces the car on the older image.
+    // Protect the glass and roof of the nearer car, then the no-entry disc.
+    if(v>408&&v<482&&u>505&&u<602 ||
+       v>332&&v<377&&u>583&&u<637)
+      assert.fail('foliage cuts into the junction at '+[u,v]);
     if(v>530&&v<755&&u>410&&u<702 ||
-       Math.hypot(u-384,v-602)<19 || Math.hypot(u-720,v-548)<18)
+       lamps.some(([x,y])=>Math.hypot(u-x,v-y)<16))
       assert.fail('foliage cuts into the gate or lamps at '+[u,v]);
     // A few fine tips reach over the bonnet in the balcony picture.
     // Each occupied cell spans five pixels on the reference photograph.
@@ -167,7 +176,7 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   const cross=W.roads.find(r=>r.n==='绿怡花园十八街');
   const [east,edge]=cross.p.at(-1);
   const side=W.roads.find(r=>!r.n&&r.p.some(([x,z])=>x===east&&z===edge));
-  assert.ok(side&&Math.abs(edge+524)<.5);
+  assert.ok(side&&Math.abs(edge+520.7)<.1);
   for(const r of W.roads.filter(r=>/^绿怡花园十[七八九]街$/.test(r.n))){
     for(const [x,z] of r.p)
       assert.ok(W.roads.some(q=>!q.n&&q.p.some(([u,v])=>u===x&&v===z)));
@@ -190,16 +199,18 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   assert.ok(perimeter<Math.min(...street.p.map(q=>q[0]))-street.w/2);
   assert.ok(west>Math.max(...street.p.map(q=>q[0]))+street.w/2);
   assert.ok(schoolDeckHeight(W.ground)>W.ground(street.p[0][0],c.z)+4);
-  assert.equal(spaces.length,3);
-  assert.deepEqual(spaces.map(parkedModel),[1,3,6]);
-  const [suv,van,background]=spaces;
-  assert.ok(suv.x<east&&van.x>east&&background.z<edge);
-  assert.ok(suv.z>edge&&suv.z<c.z&&van.z>edge);
-  assert.ok(Math.abs(suv.s-van.s)>.8);
-  assert.ok(suv.s<Math.PI/2&&suv.s>Math.PI/3);
-  // From the balcony, see the rear and long side of the SUV together.
-  const sight=Math.atan2(suv.x-eye[0],suv.z-eye[1]);
-  assert.ok(Math.abs(Math.cos(sight-suv.s))<.6);
+  const [glc,g9]=G.streetCars;
+  const [van,background]=G.fenceCars;
+  assert.deepEqual([glc,g9,van,background].map(parkedModel),[1,6,3,6]);
+  assert.ok(glc.x<c.x&&g9.x>c.x&&g9.x<east);
+  assert.ok(van.x>east&&background.x>east&&background.z<edge&&van.z>edge);
+  assert.ok(glc.z<edge&&g9.z<edge);
+  for(const car of G.streetCars.slice(0,-1))assert.ok(Math.sin(car.s)<-.99);
+  // Rear of the coupé immediately west of the raised strip. Keep it clear
+  // of the rubber modules so the tyres can all rest on the road instead.
+  assert.ok(glc.x+2.39<208.6-.175&&glc.x+2.39>208);
+  assert.ok(g9.x-2.72>208.6+.175);
+  assert.ok(Math.abs(g9.s-van.s)>1);
   const shut=W.kerbCuts(G.gardenCuts);
   assert.ok(shut(c.x,edge+cross.w/2,cross,0));
   assert.ok(shut(east+side.w/2,van.z,side,0));
@@ -208,7 +219,11 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
     for(const a of [-2.6,2.6])for(const b of [-1.2,1.2]){
       const x=car.x+a*Math.sin(car.s)+b*Math.cos(car.s);
       const z=car.z+a*Math.cos(car.s)-b*Math.sin(car.s);
-      assert.ok(W.roadGap(x,z)>0,[x,z]);
+      if(G.streetCars.includes(car)&&car!==G.streetCars.at(-1)){
+        const {z:center}=car;
+        const lane=cross.p[0][1]+(x-cross.p[0][0])*(edge-cross.p[0][1])/(east-cross.p[0][0]);
+        assert.ok(z<lane-.35&&center>lane-cross.w/2+.85,[x,z]);
+      }else assert.ok(W.roadGap(x,z)>0,[x,z]);
       assert.ok(x<G.gardenFenceX(z)-.19);
     }
     assert.ok(!boxes.some(q=>Math.abs(car.x-q.x)<8&&Math.abs(car.z-q.z)<8&&
@@ -225,12 +240,12 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
 test('sign text runs left to right from the intended viewing side',()=>{
   assert.ok(letters.includes('绿怡花园十八街')&&letters.includes('2'));
   const {P,N,U,nv}=cells.gardenSign;
-  assert.equal(nv,40);
+  assert.equal(nv,36);
   assert.ok(letters.includes('20')&&letters.includes('18街2号'));
   for(let i=0;i<nv;i+=4){
     const nx=N[i*4],nz=N[i*4+2];
-    if(i===16||i===20)assert.ok(nx>0&&nz<-.9);
-    if(i>=24)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
+    if(i===12||i===16)assert.ok(nx>0&&nz<-.9);
+    if(i>=20)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
     const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
     assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }
@@ -258,7 +273,7 @@ test('four school-facing round plates have blank west backs and paired clamps',(
   assert.equal(plates,4);
 });
 
-test('original props and marked parking leave the new garden walls and three cars clear',()=>{
+test('original props and marked parking leave the new garden walls and parked cars clear',()=>{
   const spacesAsBoxes=spaces.map(o=>({...o,w:1.2,d:2.6}));
   for(const [X,Z,k,A] of [...data.items,...data.bays.map(([x,z,s])=>[x,z,5,s])]){
     const x=X/10,z=Z/10;
@@ -286,7 +301,8 @@ test('kerbs stay open across each paved apron at the fitted corner',()=>{
     // when neither sample is within the cut for a road or driveway.
     for(let k=0;k<=n;k++){
       const [x,z,tx,tz]=W.at(road,road.len*k/n),offset=road.w/2+.08;
-      const u=x-tz*offset,v=z+tx*offset;
+      const dir=i===3?-1:1;
+      const u=x-dir*tz*offset,v=z+dir*tx*offset;
       const atApron=i===0?u>=west&&u<=east:v>=north&&v<=south;
       const cut=shut(u,v,road,-.05);
       if(atApron)covered++;
@@ -324,9 +340,9 @@ test('both sides of 18th Street have connected, planted entrances',()=>{
   }
 });
 
-test('the paved surfaces under the three vehicles follow the slope and darken under the tyres',()=>{
+test('the paved surfaces under the two fence vehicles follow the slope and darken under the tyres',()=>{
   const {P,C,nv}=cells.lane;
-  for(const item of spaces){
+  for(const item of G.fenceCars){
     let centre=0,rim=0;
     for(let i=0;i<nv;i++){
       const [x,y,z]=P.subarray(3*i,3*i+3);
@@ -414,4 +430,56 @@ test('the gate approach and both fence aprons exclude freestanding finds',()=>{
   assert.ok(G.gardenDriveway(208.9,-520.6));
   assert.ok(!G.gardenDriveway(195,-520.6));
   assert.ok(!G.gardenDriveway(226,-529));
+});
+
+test('the corner pan stays at one eye point, clear of cars, with the lids on the south side',()=>{
+  const west=G.gardenLook('#street18'),north=G.gardenLook('#canopies');
+  assert.equal(west.d,0);
+  assert.equal(north.d,0);
+  for(const k of ['x','z','focus'])assert.equal(west[k],north[k]);
+  const cam=new PerspectiveCamera(west.fov,9/16,.05,100);
+  cam.position.set(west.x,W.ground(west.x,west.z)+west.focus,west.z);
+  // Approximate pan angle in the frame 3.75 seconds into the clip.
+  cam.lookAt(west.x-Math.cos(.257),cam.position.y-.026,west.z+Math.sin(.257));
+  cam.updateMatrixWorld();
+  for(const [i,[x,z]] of lids.entries()){
+    const point=new Vector3(x,W.ground(x,z)+.141,z).project(cam);
+    const u=(1+point.x)*360,v=(1-point.y)*640;
+    assert.ok(Math.hypot(u-[442,305][i],v-[912,1117][i])<35,[u,v]);
+  }
+  assert.equal(cells.laneIron.nv,8);
+  const sign=G.courtPoint(...signBase);
+  assert.ok(W.roadGap(...sign)>.5);
+  const clear=(a,b)=>!overlaps({...a,d:a.halfLength??2.51,w:1.08},b);
+  for(const [i,car] of spaces.entries()){
+    assert.ok(clear(car,{...west,w:.24,d:.24,s:0}));
+    for(const other of spaces.slice(i+1))
+      assert.ok(clear(car,{...other,d:other.halfLength??2.51,w:1.08}),[car.x,other.x]);
+    for(const p of G.gardenScooters)assert.ok(clear(car,{...p,d:.895,w:.31}),[car.x,p.x]);
+  }
+});
+
+test('the slab joints stay flush and clear both iron covers along the approach',()=>{
+  const road=W.roads.find(r=>r.n==='绿怡花园十八街');
+  const lane=new W.Buf();
+  streetConcrete({buf:()=>lane,ground:W.ground,at:W.at},road,W.roadY(road.c),[1,1,1]);
+  const {P,C,nv}=lane,seen=lids.map(()=>0);
+  let centre=0,interior=0;
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    const [X,Z,tx,tz]=W.at(road,0),offset=(z-Z)*tx-(x-X)*tz;
+    for(const [j,[a,b]] of lids.entries()){
+      if(Math.hypot(x-a,z-b)>.44)continue;
+      const clearance=W.ground(x,z)+.141-y;
+      assert.ok(clearance>.005&&clearance<.018,[x,z,clearance]);
+      seen[j]++;
+    }
+    // Compare the seam and slab interiors away from kerb and transverse cuts.
+    const along=((x-X)*tx+(z-Z)*tz)%3;
+    if(along<.3||along>2.7)continue;
+    if(Math.abs(offset)<.001)centre=Math.max(centre,C[4*i]);
+    if(Math.abs(offset)>.45&&Math.abs(offset)<1.4)interior=Math.max(interior,C[4*i]);
+  }
+  assert.ok(seen.every(n=>n>3));
+  assert.ok(centre>0&&centre<.8*interior);
 });

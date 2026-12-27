@@ -271,12 +271,14 @@ let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plight
 const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
 // wider scene continuously on the ride out and when pulling up to the map.
-let gardenFill=0,courtyardLight=0;
+let gardenFill=0,courtyardLight=0,streetLight=0;
 function atmosphere(){
   const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
   sun.color.set(t.sun).lerp(col.set(storm.sun),r).lerp(col.set('#fffaff'),courtyardLight);
   sun.intensity=t.si+(storm.direct-t.si)*r-1.78*gardenFill-.52*courtyardLight;
-  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.34*gardenFill+1.12*courtyardLight;
+  hemi.intensity=t.he+(storm.ambient-t.he)*r+1.34*gardenFill+1.12*courtyardLight-.72*streetLight;
+  sun.color.lerp(col.set('#ffe0ac'),streetLight);
+  sun.intensity+=1.15*streetLight;
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
@@ -825,6 +827,8 @@ const gardenNames={
   '#garden':['Balcony · 学院路','阳台 · 学院路'],
   '#terrace':['Balcony · Gate','阳台 · 庭院门'],
   '#no2':['Street · No. 2','十八街 · 2号门前'],
+  '#street18':['Street · Looking west','十八街 · 向西望'],
+  '#canopies':['Street · Verandas','十八街 · 对面露台'],
   '#portico':['Courtyard · Entrance','庭院 · 正门']
 };
 let gardenHash=Object.hasOwn(gardenNames,location.hash)?location.hash:'';
@@ -938,7 +942,10 @@ function airCam(P,Q){
     eye.z+Math.cos(eye.yaw)*Math.cos(p)*eye.d);
   if(sitePreset?.clearance)P.y=Math.max(P.y,ground(P.x,P.z)+sitePreset.clearance);
   if(atGarden){
-    v0.set(-Math.sin(lk.yaw)*Math.cos(lk.p),-Math.sin(lk.p),-Math.cos(lk.yaw)*Math.cos(lk.p)).add(P);
+    // On a wide display include the upper window above the gate.
+    // On phones preserve the handheld sightline down to both covers.
+    const tilt=lk.p-(gardenHash==='#street18'?.05*clamp((cam.aspect-.65)/.78,0,1):0);
+    v0.set(-Math.sin(lk.yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(lk.yaw)*Math.cos(tilt)).add(P);
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
 }
@@ -1230,10 +1237,11 @@ function hud(){mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc
   const n=bike.on,nm=n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
 // ---------- frame
 // Leave room for both tiled gateposts on tall phones. In the other
-// three views preserve the vertical framing of the reference photograph.
+// views preserve the vertical framing of the reference photograph.
 function gardenFraming(){
   if(!atGarden)return;
-  const wide=sitePreset?.fov??gardenFov;
+  const wide=(sitePreset?.fov??gardenFov)+
+    (gardenHash==='#street18'?4*clamp((cam.aspect-.85)/.72,0,1):0);
   cam.fov=gardenHash==='#no2'?clamp(2*Math.atan(.348/cam.aspect)*180/Math.PI,wide,83):wide;
 }
 function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;gardenFraming();cam.updateProjectionMatrix();PO.size();for(const p of pins)p.w=p.h=undefined}addEventListener('resize',size);
@@ -1277,7 +1285,7 @@ function tick(dt){
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
   // Diffuse sky fill on narrow streets where the opposing façades
   // otherwise fall into deep shadow for most of the ride.
-  const courtDistance=Math.hypot(c.x-183,c.z+524,al*1.75);
+  const courtDistance=Math.hypot(c.x-183,c.z+520.55,al*1.75);
   const laneDistance=D.hupan?Math.hypot(c.x-164,c.z-clamp(c.z,355,855),al*1.3):Infinity;
   const villas=D.kangyi?Math.hypot(kornvilleDistance(c.x,c.z),al*1.6):Infinity;
   const terraceDistance=Math.min(
@@ -1303,12 +1311,17 @@ function tick(dt){
   // In the open, pale-tiled courtyard the shaded leaves and walls pick
   // up diffuse light. Ease the effect out by the next junction.
   const bounce=fill*clamp((44-Math.hypot(c.x-210,c.z+516,al*1.65))/28,0,1);
-  if(fill!==gardenFill||bounce!==courtyardLight){
-    gardenFill=fill;courtyardLight=bounce;atmosphere();
+  // The low canopy over 18街 screens the sky. Keep the sunlit
+  // patches on the concrete warm and let the contrast return gradually
+  // when climbing back to the upper landing.
+  const shade=fill*clamp((9-Math.abs(c.z+520.55))/6,0,1)*
+    clamp((5.1-al)/2.4,0,1)*clamp((50-Math.abs(c.x-182))/10,0,1);
+  if(fill!==gardenFill||bounce!==courtyardLight||shade!==streetLight){
+    gardenFill=fill;courtyardLight=bounce;streetLight=shade;atmosphere();
   }
   if(fill){
     PO.out.ex.value*=1+(low?.015:.18)*fill+.039*bounce;
-    PO.out.con.value*=1-.38*fill;
+    PO.out.con.value*=1-.38*fill+.18*streetLight;
     // In the balcony reference the distant high-rises read as cool grey
     // through humid air, while the gate and kerb retain their contrast.
     S.fog.density+=.00078*bounce;

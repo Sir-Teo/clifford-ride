@@ -126,13 +126,16 @@ function finish({mats,cv,tx,rng}){
   // Keep the reflection in the garden's coordinate frame, independent
   // of the eye. Its bearing shifts across the window as the rider passes.
   const layer=new MeshStandardMaterial({map:courtImage?tx(courtImage):null,
-    transparent:true,opacity:courtImage ? .55 : 0,roughness:.48,depthWrite:false});
+    transparent:true,opacity:courtImage ? .71 : 0,roughness:.35,depthWrite:false});
   if(courtImage)layer.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix);
       vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.,1.))*.31830989+.5);
-      vec4 garden=texture2D(map,st);
-      diffuseColor*=vec4(garden.rgb*vec3(.54,.75,.66),garden.a);
+      // Filter the branches by the ray footprint. Longitude jumps at
+      // the panorama seam and gives a false broad blur while riding.
+      float cone=82.*max(length(dFdx(ray)),length(dFdy(ray)));
+      vec4 garden=textureLod(map,st,clamp(log2(max(cone,1.)),0.,5.));
+      diffuseColor*=vec4(garden.rgb*vec3(.50,.69,.61),garden.a);
     `);
   };
   mats.no2Canopy=layer;

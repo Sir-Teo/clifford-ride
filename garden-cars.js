@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js';
+import {garden4x4} from './garden-4x4.js';
 import {glc350} from './glc.js';
 import {qx80} from './qx80.js';
 
@@ -9,14 +10,14 @@ const finishes={
   alloy:[0xbec3c7,.3,.58],chrome:[0xededeb,.19,.69],brake:[0x737778,.65,.53],
   caliper:[0x45464a,.4,.5],glass:[0x18232e,.155,.39],red:[0xa51124,.24,.25],
   amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
-  white:[0xf3f4ef,.29,.17]
+  white:[0xf3f4ef,.29,.17],greenPlate:[0x79caa0,.43,.14]
 };
 // One street panorama per parked SUV. The sky was left out of the
 // captures so that it still comes from the current weather and hour.
-function glazing(street,glc){
+function glazing(street,level){
   return shader=>{
     shader.uniforms.streetView={value:street};
-    shader.uniforms.streetRow={value:glc?.75:.25};
+    shader.uniforms.streetRow={value:level};
     shader.fragmentShader='uniform sampler2D streetView;\nuniform float streetRow;\n'+
       shader.fragmentShader.replace('#include <opaque_fragment>',`
     #if NUM_HEMI_LIGHTS > 0
@@ -31,14 +32,18 @@ function glazing(street,glc){
       #ifdef GARDEN_STREET
         // Select the mip level from the direction. Unlike the difference
         // of two longitudes, this stays small across the panorama seam.
-        vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,streetRow+asin(up)*.15915494);
+        vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,streetRow+asin(up)*.1061033);
         float cone=83.*max(length(dFdx(ray)),length(dFdy(ray)));
         float lod=clamp(log2(max(cone,1.22)),.3,4.);
-        st.y=clamp(st.y,streetRow-.231,streetRow+.231);
+        st.y=clamp(st.y,streetRow-.154,streetRow+.154);
         vec4 street=textureLod(streetView,st,lod);
         float rim=pow(max(0.,1.-abs(dot(view,normal))),4.);
         vec3 local=pow(street.rgb,vec3(2.2))*light*vec3(.78,.89,1.)*(.046+rim*.15);
-        outgoingLight=mix(outgoingLight,outgoingLight*.21+local,street.a);
+        #ifdef GARDEN_LACQUER
+          outgoingLight=mix(outgoingLight,outgoingLight*(.62+.11*rim)+local,street.a);
+        #else
+          outgoingLight=mix(outgoingLight,outgoingLight*.21+local,street.a);
+        #endif
       #endif
     #endif
     #include <opaque_fragment>`);
@@ -46,19 +51,20 @@ function glazing(street,glc){
 }
 export function gardenCar(model,street=null){
   const groups=new Map(),root=new T.Group();
-  const glc=model==='glc350';
-  if(!glc&&model!=='qx80')throw Error('Unknown car '+model);
-  root.name=glc?'Mercedes-Benz GLC 350':'Infiniti QX80';
-  (glc?glc350:qx80)((geo,key)=>{
+  const glc=model==='glc350',green=model==='green4x4';
+  if(!glc&&!green&&model!=='qx80')throw Error('Unknown car '+model);
+  root.name=green?'Stelato G9':glc?'Mercedes-Benz GLC 350':'Infiniti QX80';
+  (green?garden4x4:glc?glc350:qx80)((geo,key)=>{
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(geo);
   });
   for(const [key,parts] of groups){
-    const [color,roughness,metalness]=key==='paint'?[glc?0xfafaf8:0x101113,.235,.225]:finishes[key];
+    const [color,roughness,metalness]=key==='paint'?[green?0x173e36:glc?0xfafaf8:0x101113,.235,.225]:finishes[key];
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
-    if(key==='glass'){
+    if(key==='glass'||green&&['paint','black','chrome','alloy'].includes(key)){
       if(street)material.defines.GARDEN_STREET=1;
-      material.onBeforeCompile=glazing(street,glc);
+      if(key!=='glass')material.defines.GARDEN_LACQUER=1;
+      material.onBeforeCompile=glazing(street,green?.5:glc?5/6:1/6);
     }
     material.name=key;
     const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);

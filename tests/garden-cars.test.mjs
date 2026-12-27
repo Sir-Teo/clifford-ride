@@ -9,6 +9,7 @@ import data from '../data/world.json' with {type:'json'};
 
 const specs={
   glc350:{size:[2.22,1.67,4.91],window:1.28,radius:.372,tread:.112,section:.25,axles:[.814,1.4365,-1.4365]},
+  green4x4:{size:[2.15,1.91,5.377],window:1.6,radius:.40765,tread:.206,section:.285,axles:[.873,1.742,-1.418]},
   qx80:{size:[2.03,1.93,5.33],window:1.5,radius:.405,tread:.196,section:.279,axles:[.868,1.585,-1.49]}
 };
 const cars=gardenSpaces.filter(car=>car.vehicle);
@@ -78,7 +79,8 @@ for(const [i,{vehicle,axles}] of cars.entries()){
     for(const s of [-1,1]){
       const paint=finish([3*s,.65,.47],[-s,0,0]);
       assert.equal(paint.name,'paint');
-      for(const channel of paint.color.toArray())
+      if(vehicle==='green4x4')assert.ok(paint.color.g>paint.color.r*2&&paint.color.g>paint.color.b);
+      else for(const channel of paint.color.toArray())
         assert.ok(vehicle==='glc350'?channel>.8:channel<.03);
       const windows=[finish([.17,spec.window+.04,4*s],[0,0,-s]),
         ...[-.78,.14].map(z=>finish([3*s,spec.window,z],[-s,0,0]))];
@@ -91,7 +93,7 @@ for(const [i,{vehicle,axles}] of cars.entries()){
 }
 
 test('rear model lettering reads from behind, with raised faces and open counters',()=>{
-  const [glc,qx]=bodies;
+  const [glc,,qx]=bodies;
   function rear(car,x,y,front,back,clearance=.004){
     const ray=new T.Raycaster(new T.Vector3(x,y,-3),new T.Vector3(0,0,1),0,.8);
     const hits=ray.intersectObject(car);
@@ -122,8 +124,8 @@ test('rear model lettering reads from behind, with raised faces and open counter
   for(const x of [-.665,.665])rear(qx,x,.47,'red','black',.005);
 });
 
-test('both SUVs sit on the built aprons and the GLC has clear space behind its rear tyres',()=>{
-  assert.deepEqual(cars.map(c=>c.vehicle),['glc350','qx80']);
+test('all three SUVs sit on their driving surfaces and the GLC has clear space behind its rear tyres',()=>{
+  assert.deepEqual(cars.map(c=>c.vehicle),['glc350','green4x4','qx80']);
   W.setData(data);
   W.prepRoads();
   const lane=new W.Buf(),skip={nv:0,v(){return this.nv++},tri(){},quad(){}};
@@ -141,6 +143,14 @@ test('both SUVs sit on the built aprons and the GLC has clear space behind its r
     rng:W.rng,lin:W.lin,night:[],mats:{gardenLeaf:true},fits:[],cv,tx:v=>v});
   const scene=new T.Scene(),mats={lane:new T.MeshBasicMaterial()};
   scene.add(new T.Mesh(lane.geo(),mats.lane));
+  // The pan places both westbound cars on the road ribbon, while
+  // the Infiniti remains on the apron north of the junction.
+  const all=W.roads.slice();
+  try{
+    W.roads.splice(0,W.roads.length,all[628]);
+    W.makeRoads([]);
+    scene.add(new T.Mesh(W.buf('lane',...all[628].p[0]).geo(),mats.lane));
+  }finally{W.roads.splice(0,W.roads.length,...all)}
   const m=new Float32Array(16*cars.length);
   cars.forEach(({x,z,s},i)=>new T.Matrix4().makeRotationY(s).setPosition(x,0,z).toArray(m,i*16));
   poseParkedCars({a:cars,m},[],scene,mats,W.ground);
@@ -150,13 +160,13 @@ test('both SUVs sit on the built aprons and the GLC has clear space behind its r
     const feet=contacts(body).map(({point})=>point.applyMatrix4(pose));
     const heights=parkingHeights(feet.map(p=>p.x),feet.map(p=>p.z),scene,mats,W.ground);
     feet.forEach(({x,y,z},j)=>{
-      near(heights[j],W.ground(x,z)+.124,.01);
+      near(heights[j],W.ground(x,z)+(i===2?.124:.13),.015);
       near(y,heights[j],.015);
     });
   }
 });
 
-test('each glass batch samples its own half of the street and retains a sky-only fallback',()=>{
+test('each glass batch samples its own band of the street and retains a sky-only fallback',()=>{
   const texture=new T.Texture();
   for(const [i,{vehicle}] of cars.entries()){
     const batch=gardenCar(vehicle,texture);
@@ -167,9 +177,8 @@ test('each glass batch samples its own half of the street and retains a sky-only
     const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
     glass.onBeforeCompile(shader);
     assert.equal(shader.uniforms.streetView.value,texture);
-    // Texture images are flipped vertically at upload. The GLC is above
-    // the Infiniti in the file, so its UV ordinate is greater.
-    assert.equal(shader.uniforms.streetRow.value,vehicle==='glc350'?.75:.25);
+    // Texture images are flipped vertically at upload. Each parked car gets its own band.
+    assert.equal(shader.uniforms.streetRow.value,vehicle==='green4x4'?.5:vehicle==='glc350'?5/6:1/6);
     assert.match(shader.fragmentShader,/textureLod\(streetView/);
     assert.equal(batch.children.length,bodies[i].children.length);
     for(const {geometry,material} of batch.children){

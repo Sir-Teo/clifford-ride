@@ -34,7 +34,7 @@ test('junctions preserve the original node order and endpoints before the garden
 test('only six shared garden junctions move in the final road network',()=>{
   const moved=new Map([
     ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
-    ['138.1,-515.2',[138.1,-523.7]],['220.6,-515.5',[221.22,-524]],
+    ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
     ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[220.9,-460.4]]
   ]);
   const uses=new Map();

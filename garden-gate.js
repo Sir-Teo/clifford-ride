@@ -196,6 +196,32 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     block(a,.46,.066,.019,.377,.02,black);
   }
 
+  // Through the shade beside the address pier the return changes
+  // to slender pickets over a low plinth. Keep the gaps open to the
+  // planting behind, especially at the height of a rider's eyes.
+  const right=width/2-start;
+  for(let i=0;i<28;i++){
+    const u=start+(i+.5)*right/28;
+    block(u,.41,-.036,.074,.963,.023,boards[(i+1)%5],'plain');
+    block(u,.426,.057,.014,.946,.017,black);
+  }
+  for(const h of [.475,1.176,1.358])block(start+right/2,h,.057,right,.018,.022,iron);
+  for(const u of [start+.06,start+right*.5,start+right-.06])block(u,.4,.066,.033,1.017,.034,black);
+
+  // A second stretch of timber continues beyond the narrow tiled
+  // pier. Its return is visible behind the green signpost.
+  const last=end+.118;
+  for(let i=0;i<12;i++){
+    const u=-last-(i+.5)*.106;
+    block(u,.18,-.024,.103,1.22,.052,boards[(i*3)%5],'plain');
+    if(!(i%2))block(u,.38,.03,.023,.961,.018,black);
+  }
+  for(const h of [.442,.84,1.066,1.28])
+    block(-last-.634,h,.05,1.272,.019,.018,black);
+  block(-last-.634,1.381,-.012,1.272,.069,.082,'#724438','plain');
+  block(-last-1.345,.11,0,.17,1.31,.19,'#dad7c9','plain');
+  block(-last-1.345,1.42,0,.208,.065,.231,'#d5caba','plain');
+
   // Clear the higher apron while leaving the arch and crest in place.
   const crown=u=>1.53+.19*Math.cos(pi*(u-.045)/1.61);
   // The two newer views show a screen behind the scrollwork. Leave the
@@ -387,5 +413,6 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   tube([[u,.692,-.459],[u,.454,-.459],[u,.424,-.386],[u,.512,-.32],[u,.512,-.216]],.022,'#c2c2b7',20);
   tube([[u,.885,-.216],[u,.918,-.33],[u,.945,-.404],[u,.91,-.453]],.015,'#caccca',18);
   block(u,.929,-.316,.098,.018,.019,'#e9e8e1');
-  walls.push([...at(-2.17,0),...at(2.17,0)],[...at(2.16,-.514),...at(1.73,-.514)]);
+  walls.push([...at(-2.17,0),...at(2.17,0)],[...at(2.16,-.514),...at(1.73,-.514)],
+    [...at(-last,0),...at(-last-1.345,0)]);
 }

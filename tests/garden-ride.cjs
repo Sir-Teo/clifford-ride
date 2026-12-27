@@ -281,7 +281,7 @@ async function run(browser,label){
     assert(await buttonEl.isVisible(),'ride button missing');
     // Changing viewpoint should snap within one tick. It must leave the
     // guided start usable after going through the uphill and downhill views.
-    for(const hash of ['#portico','#terrace','#garden','#no2']){
+    for(const hash of ['#street18','#canopies','#portico','#terrace','#garden','#no2']){
       await page.selectOption('#gardenFacing',hash);
       const shot=await page.evaluate(async hash=>{
         const {gardenView,gardenLook,gardenFov}=await import('./garden-lane.js');
@@ -297,7 +297,7 @@ async function run(browser,label){
       },hash);
       assert.equal(shot.hash,hash);
       assert.ok(shot.inside&&shot.zoom&&shot.error<.01,JSON.stringify(shot));
-      if(hash==='#terrace'){
+      if(hash==='#terrace'||hash==='#street18'){
         const before=await page.evaluate(()=>({p:ride.cam.position.toArray(),yaw:ride.lk.yaw}));
         await page.mouse.move(190,260);
         await page.mouse.wheel(0,-120);
@@ -308,7 +308,7 @@ async function run(browser,label){
           for(let i=0;i<12;i++)ride.tick(.05);
           return {p:ride.cam.position.toArray(),zoom:ride.cam.zoom,yaw:ride.lk.yaw};
         });
-        assert.deepEqual(after.p,before.p,'looking around must keep the camera on the balcony');
+        assert.deepEqual(after.p,before.p,'looking around must keep the same eye position');
         assert.ok(after.zoom>1.1&&Math.abs(after.yaw-before.yaw)>.04,JSON.stringify(after));
       }
     }
@@ -364,7 +364,7 @@ async function run(browser,label){
     assert.equal(sample.mode,'ride');
     assert.equal(sample.fly,false);
     assert.equal(sample.road,'绿怡花园十八街');
-    assert(Math.abs(sample.z+524)<2,'bike left 18th Street');
+    assert(Math.abs(sample.z+520.7)<2,'bike left 18th Street');
     assert(Math.abs(sample.heading-90)<15,'bike turned away from junction');
   }
   assert(Math.abs(start.x-158)<1);

@@ -67,22 +67,25 @@ function archingShoots({buf,ground,rng},x,z,front,height,seed){
 // One continuous strip of leaf texture runs up the side, over the crown
 // and down the other side. Accumulate distance on each section to avoid
 // a change in scale or direction on the rounded shoulders.
-export function gardenBorder({ground,buf,rng},x,z,length,height,tint){
+export function gardenBorder({ground,buf,rng},x,z,length,height,tint,alongZ=false){
   const b=buf('hedge',x,z),leaves=buf('gardenLeaf',x,z);
   const n=Math.ceil(length/.17),r=rng(Math.round(8737*x+351*z));
-  const normals=[[0,0,-1],[0,.71,-.71],[0,1,0],[0,.71,.71],[0,0,1]];
+  const direction=(u,h,v)=>alongZ?[-v,h,u]:[u,h,v];
+  const normals=[direction(0,0,-1),direction(0,.71,-.71),[0,1,0],direction(0,.71,.71),direction(0,0,1)];
   const uv=[[.5,0],[.02,.42],[.5,1],[.98,.42]];
   const foliage=[[.068,.155,.024],[.095,.211,.038],[.171,.248,.043],[.19,.31,.062]];
   function cut(i){
-    const X=x+length*(i/n-.5),y=ground(X,z),end=i===0||i===n;
-    const w=.252+.02*Math.cos(7.3*X+z)+(end?-.033:.016*r());
-    const h=height+y-.07+.032*Math.sin(X*5.8+z)+.026*Math.cos(12*X-z)+(end?-.07:.025*r());
+    const s=length*(i/n-.5),u=(alongZ?z:x)+s,v=alongZ?x:z;
+    const y=alongZ?ground(x,u):ground(u,z),end=i===0||i===n;
+    const w=.252+.02*Math.cos(7.3*u+v)+(end?-.033:.016*r());
+    const h=height+y-.07+.032*Math.sin(u*5.8+v)+.026*Math.cos(12*u-v)+(end?-.07:.025*r());
     const points=[[-w,y-.14],[-w,h-.1],[-w+.1,h],[w-.1,h],[w,h-.11],[w,y-.14]]
-      .map(([d,Y])=>[X,Y,z+d]);
+      .map(([d,Y])=>alongZ?[x-d,Y,u]:[u,Y,z+d]);
     let distance=0;
-    const wrap=points.map(([,Y,Z],k)=>{
-      if(k)distance+=Math.hypot(Y-points[k-1][1],Z-points[k-1][2]);
-      return [X*1.25,distance*1.25];
+    const cross=alongZ?0:2;
+    const wrap=points.map((p,k)=>{
+      if(k)distance+=Math.hypot(p[1]-points[k-1][1],p[cross]-points[k-1][cross]);
+      return [u*1.25,distance*1.25];
     });
     return {points,wrap};
   }
@@ -93,7 +96,7 @@ export function gardenBorder({ground,buf,rng},x,z,length,height,tint){
     for(let j=0;j<5;j++){
       const az=phase+j*2.4,L=.041+.044*r(),lift=.028+.066*r();
       const dx=Math.cos(az),dz=Math.sin(az),w=L*.266;
-      const mid=[X+dx*L*.42,Y+lift*.43,Z+dz*L*.42+side*.01];
+      const mid=[X+dx*L*.42-(alongZ?side*.01:0),Y+lift*.43,Z+dz*L*.42+(alongZ?0:side*.01)];
       const edge=t=>[mid[0]-dz*w*t,mid[1]+.012*r(),mid[2]+dx*w*t];
       const end=[X+dx*L,Y+lift-.025,Z+dz*L];
       const q=Math.hypot(lift,L);
@@ -102,32 +105,82 @@ export function gardenBorder({ground,buf,rng},x,z,length,height,tint){
     }
   }
   let a=cut(0);
+  const shoots=alongZ?[0,1,3]:[1,3];
   for(let i=1;i<=n;i++){
     const p=cut(i);
     for(let k=0;k<5;k++){
       const level=k===2?1:k===1||k===3?.87:.67;
       b.quad(a.points[k],a.points[k+1],p.points[k+1],p.points[k],normals[k],
         [a.wrap[k],a.wrap[k+1],p.wrap[k+1],p.wrap[k]],
-        [1.26*level*tint,.68*level,.63*level]);
+        [1.26*level*tint,.68*level,.63*level],undefined,
+        alongZ&&k===0?[.25,1,1,.25]:undefined);
     }
-    for(const k of [1,3])for(let j=0;j<4;j++){
-      const t=(j+r())*.25,u=.12+.88*r();
+    for(const k of shoots)for(let j=0;j<4;j++){
+      const t=(j+r())*.25,u=k===0?.237+.746*r():.12+.88*r();
       const [X,Y,Z]=a.points[k].map((v,l)=>{
         const A=v+(a.points[k+1][l]-v)*u;
         const B=p.points[k][l]+(p.points[k+1][l]-p.points[k][l])*u;
         return A+t*(B-A);
       });
-      tips(X,Y,Z,k===1?-1:1);
+      tips(X,Y,Z,k<=1?-1:1);
     }
     if(i===1||i===n){
       const section=i===1?a:p,sign=i===1?-1:1;
       for(let k=0;k<2;k++){
         const q=[k,k+1,4-k,5-k].map(j=>section.points[j]);
         if(sign<0)q.reverse();
-        b.quad(...q,[sign,0,0],q.map(([,Y,Z])=>[Z*1.25,Y*1.25]),[.83*tint,.46,.42]);
+        b.quad(...q,direction(sign,0,0),q.map(([X,Y,Z])=>[(alongZ?X:Z)*1.25,Y*1.25]),[.83*tint,.46,.42]);
       }
     }
     a=p;
+  }
+}
+
+// The front corner pier carries the meter and globe. Continue its line
+// alongside the lawn, dropping the masonry below the clipped foliage.
+// The oblique street view shows paired top rails, closely spaced
+// pickets and pale piers separating the panels. Bay lengths are estimated.
+function easternReturn(env,wall,east,edge,end,stone){
+  const {ground,box,rng,buf}=env;
+  const x=east+.265,front=edge-.12;
+  const h=[.893,1.02,.885,.831],tints=[1.18,.9,1.09,1.26];
+  const step=(front-end)/h.length,iron='#29292c';
+  wall(east,edge,x,front,.44,.16,stone);
+  wall(x,end,east,end,.44,.16,stone);
+  for(let i=0;i<h.length;i++){
+    const a=front-step*i,b=a-step,z=(a+b)/2;
+    const base=ground(x,z),foot=ground(x,b);
+    wall(x,a,x,b,.44,.16,stone);
+    box('plain',x,foot-.11,b,.348,1.475,.348,stone);
+    box('white',x,foot+1.365,b,.35,.19,.35,'#efe9da');
+    box('plain',x,foot+1.555,b,.391,.056,.391,'#aba799');
+    box('white',x,foot+1.611,b,.425,.091,.425,'#faf7eb');
+    const length=step-.31;
+    for(const height of [.587,1.362,1.496])
+      box('metal',x,base+height,z,.048,.041,length,iron);
+    const n=Math.round(length/.131);
+    for(let j=0;j<n;j++){
+      const Z=z+length*((j+.5)/n-.5);
+      box('metal',x,base+.474,Z,.028,1.109,.028,iron);
+      box('metal',x,base+1.467,Z,.059,.061,.047,'#473e36');
+    }
+    gardenBorder(env,x+(i%2?.46:.426),z,step+.106,h[i],tints[i],true);
+  }
+  // A ragged, shaded line of exposed soil separates the clipped face
+  // from the mown grass. Keep the ends tucked under the two bushes.
+  const soil=buf('kerb',x,front),r=rng(1073);
+  const n=Math.ceil((front-end)/.22);
+  const section=i=>{
+    const z=front-i*(front-end)/n;
+    const width=.251+.08*r()+.061*Math.sin(i*.76)+.06*Math.cos(i*.34);
+    return [x+.526,x+.526+width].map(X=>[X,ground(X,z)+.027,z]);
+  };
+  let prev=section(0);
+  for(let i=1;i<=n;i++){
+    const next=section(i);
+    const uv=[...prev,next[1],next[0]].map(([X,,Z])=>[X,Z]);
+    soil.quad(...prev,next[1],next[0],[0,1,0],uv,[.247,.191,.108],undefined,[.153,1,1,.153]);
+    prev=next;
   }
 }
 
@@ -154,7 +207,9 @@ export function gardenFrontage(env,v,wall){
   if(x<150)wall(west,edge,west,back,1.2,.15,stone);
   const bend=front<0&&x<150?-.59:front>0&&x>155&&x<163?-.56:0;
   const end=corner?-509.05:back;
-  if(bend){
+  if(opposite){
+    easternReturn(env,wall,east,edge,z+4.17,stone);
+  }else if(bend){
     const start=edge-front*4.3;
     wall(east,edge,east,start,1.18,.15,stone);
     wall(east,start,east+bend,start-front*2.2,1.18,.15,stone);

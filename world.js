@@ -1,3 +1,4 @@
+import {castIron,streetConcrete} from './garden-corner.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
 import {towerFace,towerWindows} from './mingwang-tower.js';
@@ -419,6 +420,9 @@ export function makeMaterials({singleBuilding=false}={}){
   }
   {const[c,g]=cv(512,128);g.fillStyle='#fff';const P=[[[20,14],[48,8],[80,8],[108,14],[124,48],[104,56],[98,44],[98,120],[30,120],[30,44],[24,56],[4,48]],[[30,8],[98,8],[106,120],[72,120],[64,48],[56,120],[22,120]],[[14,8],[114,8],[114,118],[14,118]],[[44,8],[84,8],[86,40],[116,120],[12,120],[42,40]]];P.forEach((p,i)=>{g.beginPath();p.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](i*128+x,y));g.fill();g.fillStyle='rgba(0,0,0,.13)';for(let k=0;k<5;k++)g.fillRect(i*128+26+k*17,8,5,112);g.fillStyle='#fff'});g.globalCompositeOperation='destination-in';g.beginPath();P.forEach((p,i)=>p.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](i*128+x,y)));g.fill();
     mats.cloth=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.5,side:T.DoubleSide,roughness:.95})}
+  {const [sheet,g]=cv(384);castIron(g);
+    mats.laneIron=new T.MeshStandardMaterial({map:tex(sheet,true),vertexColors:true,alphaTest:.45,
+      roughness:.56,metalness:.23,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
   {const[c,g]=cv(256),C=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(128,128,r,0,7);g.fill()};C(124,'#8a867d');C(112,'#1c1d1e');C(106,'#4a4b4b');g.save();g.beginPath();g.arc(128,128,100,0,7);g.clip();for(let i=0;i<256;i+=20)for(let j=0;j<256;j+=20){g.fillStyle=(i+j)/20%2?'#5f605f':'#333434';g.fillRect(i+3,j+3,14,14)}g.restore();C(34,'#454646');g.fillStyle='#8b8c8a';g.font='700 30px "Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('雨水',128,130);
     mats.iron=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.5,roughness:.55,metalness:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
   // garden fences, four strips one metre high: stone facing, glazed vent blocks, timber slats, frosted panels
@@ -667,7 +671,9 @@ export function makeRoads(bays=D.bays||[]){
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const[X,Z,A]of bays){const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100),q=(u,v)=>{const a=x+s*u+c*v,b=z+c*u-s*v;return[a,ground(a,b)+.07,b]},Q=[q(2.9,-1.75),q(2.9,1.75),q(-2.9,1.75),q(-2.9,-1.75)];buf('lane',x,z).quad(...Q,[0,1,0],Q.map(p=>[p[0]*.21,p[2]*.21]),[.8,.79,.76]);for(const v of[-1.4,1.4]){const L=[q(2.5,v-.05),q(2.5,v+.05),q(-2.3,v+.05),q(-2.3,v-.05)].map(p=>[p[0],p[1]+.012,p[2]]);buf('paint',x,z).quad(...L,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],W)}}
   for(const r of roads){const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave',c=main?(m==='road'?W:A[1]):P;
-    const cs=[];const n=Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);ribbon(m,r,cs,y,main?.21:.4);
+    const cs=[];const n=Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
+    else ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
     if(r.s){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
     if(r.c===7)for(const s of[-1,1])ribbon('pave',r,[[s*(h-.2),G],[s*(h+.2),G]],.07,.45);
@@ -1057,7 +1063,7 @@ export function makeBuildings(){
 }
 // tints are stored at half scale, so they can go above 1
 function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
-export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='gardenCoil'||b.m==='no2Acrylic'||b.m==='no2Canopy'||b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
+export function flush(scene){for(const b of cells.values()){dbl(mats[b.m]);const m=new T.Mesh(b.geo(),mats[b.m]);m.castShadow=!(b.m==='gardenCoil'||b.m==='no2Acrylic'||b.m==='no2Canopy'||b.m==='schoolCord'||b.m==='clubMesh'||b.m==='clubSpray'||b.m==='clubGlass'||b.m==='flatpaint'||b.m==='road'||b.m==='lane'||b.m==='hupanRoad'||b.m==='pave'||b.m==='paint'||b.m==='iron'||b.m==='laneIron'||b.m==='crack');m.receiveShadow=true;staticRange(m);scene.add(m)}cells.clear()}
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene){

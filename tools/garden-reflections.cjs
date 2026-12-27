@@ -57,7 +57,7 @@ async function bake(){
       }));
       const cam=new T.OrthographicCamera(-1,1,1,-1,0,1);
       const atlas=document.createElement('canvas');
-      atlas.width=atlas.height=512;
+      atlas.width=512;atlas.height=3*256;
       const ctx=atlas.getContext('2d');
       const rect=new T.WebGLRenderTarget(512,256);
       R.setClearColor(0,0);
@@ -110,7 +110,7 @@ async function bake(){
       writeFileSync(resolve(__dirname,'../tex/luyi-junction.webp'),Buffer.from(mirror.split(',')[1],'base64'));
       return;
     }
-    for(const [i,name] of ['Mercedes-Benz GLC 350','Infiniti QX80'].entries()){
+    for(const [i,name] of ['Mercedes-Benz GLC 350','Stelato G9','Infiniti QX80'].entries()){
       const position=await page.evaluate(([name,i])=>sampleView(name,i),[name,i]);
       console.log(name,position);
     }

@@ -1,3 +1,4 @@
+import {streetCorner,signBase,grating} from './garden-corner.js';
 import {laneTrees} from './luyi-laneway.js';
 import {luyiVergeCuts} from './luyi-verge.js';
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
@@ -7,7 +8,7 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {paintPlates} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
-import {gardenPlants,streetPlants} from './garden-plants.js';
+import {gardenPlants,streetPlants,banyanRoots} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
 import {gardenRowFrontage,gardenRowGateX} from './garden-row-frontage.js';
@@ -16,25 +17,32 @@ import {gardenVilla,villaPlan} from './garden-villa.js';
 
 // South lip of the 18th Street junction. The balcony looks obliquely
 // across the gate toward the east boundary. Local u goes left, v goes out.
-const bearing=17.5*Math.PI/180;
+const bearing=8*Math.PI/180;
 export const COURT={x:210,z:-515.6,dx:-Math.cos(bearing),dz:-Math.sin(bearing),width:9.4,depth:8.35};
 export function courtPoint(u,v){
   const {x,z,dx,dz}=COURT;
   return [x+dx*u-dz*v,z+dz*u+dx*v];
 }
 // Matched to the 4:3 reference using the gate feet and the horizon.
-export const gardenFov=59.26;
-const yaw=-.7405,p=.2669,d=19.74;
-export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
+export const gardenFov=63.21;
+const yaw=-.5903,p=.28787,d=18.52;
+export const gardenView={x:206.36-Math.sin(yaw)*Math.cos(p)*d,
   z:-508.68-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
+// The phone pans from the island to the north verandas. Keep the eye
+// fixed across the two stops, including its height on the falling grade.
+function laneLook(bearing,p,fov){
+  return {x:218.28,z:-519.07,d:0,yaw:Math.PI/2-bearing,p,focus:1.715,fov};
+}
 // A plan view of the two sides of 18街 and a southward view along
 // 学院路, using the athletic field and the villa roofs as landmarks.
 export function gardenLook(hash){
   switch(hash){
     // From the lane, the new balcony, and just inside the paired gates.
     // Negative pitch here looks up from just above pavement height.
-    case '#no2':return {x:209.94,z:-515.6,d:7.12,
-      yaw:2.826,p:-.064,focus:2.22,fov:63};
+    case '#street18':return laneLook(-.192,.017,66.4);
+    case '#canopies':return laneLook(.869,-.092,59);
+    case '#no2':return {x:209.94,z:-515.6,d:5.18,
+      yaw:2.826,p:-.154,focus:2.44,fov:69};
     case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
       yaw:-.294,p:.252,focus:3.12644,fov:52.6};
     case '#portico':return {x:210.27,z:-506.9,d:7.60,
@@ -53,39 +61,57 @@ export function gardenLook(hash){
   }
 }
 export const gardenFenceX=z=>228.26+.0036*(z+524);
-// Local estimates from the aerial and balcony view. Avoid assigning lot
-// numbers or repeating parked vehicles mechanically along the curb.
-export const gardenSpaces=[
-  {x:215.45,z:-519.26,k:4,parkModel:1,vehicle:'glc350',
-    axles:{front:1.4365,rear:-1.4365,half:.814},s:74*Math.PI/180,c:[.96,.96,.94]},
+// The camera pan resolves which kerb the two westbound SUVs are on.
+// Keep the roof survey independent of the carriageway and the garden walls.
+const laneShift=3.3;
+const northKerb=x=>-523.7+laneShift-.30*(x-138.1)/83.12-2.75;
+function westbound(x,parkModel,c,turn,offset=.992){
+  return {x,z:northKerb(x)+offset,k:4,parkModel,c,s:-Math.PI/2+turn};
+}
+export const streetCars=[
+  {...westbound(205.84,1,[.96,.96,.94],.013,1.029),vehicle:'glc350',
+    axles:{front:1.4365,rear:-1.4365,half:.814}},
+  {...westbound(213.43,6,[.014,.06,.046],.028,1.076),vehicle:'green4x4',
+    halfLength:2.86,axles:{front:1.742,rear:-1.418,half:.873}},
+  westbound(200.23,0,[.28,.29,.31],-.021,1.058),
+  westbound(193.94,2,[.032,.036,.041],.023,1.026),
+  westbound(188.39,4,[.16,.155,.152],-.019),
+  westbound(182.63,1,[.31,.015,.014],.017,1.05),
+  westbound(171.66,0,[.39,.44,.48],.008),
+  // The rear of the saloon at the beginning of the pan faces the turn.
+  {x:217.14,z:-513.81,k:4,parkModel:0,c:[.88,.89,.87],s:-.027}
+];
+export const fenceCars=[
   {x:225.98,z:-519.9,k:4,parkModel:3,s:17*Math.PI/180,c:[.99,.49,.026]},
   {x:225.4,z:-535.6,k:4,parkModel:6,vehicle:'qx80',halfLength:2.86,
     axles:{front:1.585,rear:-1.49,half:.868},s:Math.PI-.035,c:[.008,.009,.012]},
 ];
-// Two scooters alongside the opposite return wall, clear of the
-// ride and of the gate itself. The exact angles are estimates.
+export const gardenSpaces=[...streetCars,...fenceCars];
 export const gardenScooters=[
-  {x:211.94,z:-527.34,k:5,s:1.31,c:[.48,.12,.065]},
-  {x:213.78,z:-527.35,k:5,s:1.64,c:[.025,.029,.036]},
+  {x:212.17,z:-524.01,k:5,s:1.31,c:[.48,.12,.065]},
+  {x:217.39,z:-522.88,k:5,s:-1.44,c:[.025,.029,.036]},
+  {x:187.63,z:-517.76,k:5,s:1.17,c:[.72,.75,.69]}
 ];
 export const gardenAprons=[
-  [206.8,218.53,-521.32,-516.65],
+  [206.8,218.53,-517.93,-516.65],
   [223.9,228,-526.1,-516.58],
   [223.78,227.85,-538.73,-532.35],
+  [215.43,218.53,-516.65,-510.94]
 ];
 // The export's parking list omits these raised slabs. Keep freestanding
 // street props and their bases clear of the cars and gate approach.
 export function gardenDriveway(x,z){
-  return x>205&&x<230&&z> -541&&z< -513&&
-    gardenAprons.some(([a,b,c,d])=>x>=a-1.2&&x<=b+1.2&&z>=c-1.2&&z<=d+1.2);
+  return x>205&&x<230&&z> -541&&z< -509&&(x<218.5&&z> -524&&z< -516||
+    gardenAprons.some(([a,b,c,d])=>x>=a-1.2&&x<=b+1.2&&z>=c-1.2&&z<=d+1.2));
 }
-export const gardenCuts=[[214.6,-521.62],[208.8,-521.62],[218,-521.62],
+export const gardenCuts=[[214.6,-517.95],[208.8,-517.95],[218,-516.23],[218,-513],
+  [215.3,-523.48],
   [223.65,-518],[223.65,-522.7],[223.65,-535.6]].map(([x,z])=>[10*x,10*z]).concat(luyiVergeCuts);
 // Adjust the same nodes for the cross streets, both service lanes and the
 // planner. Match the original coordinates so a new export cannot drift twice.
 const fittedNodes=new Map([
   ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
-  ['138.1,-515.2',[138.1,-523.7]],['220.6,-515.5',[221.22,-524]],
+  ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
   ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[220.9,-460.4]],
 ]);
 export function gardenRoad(points){
@@ -126,7 +152,7 @@ function row(j,z,front,street,wide=false){
     const Z=feature?-501.06:z;
     const width=wide?16.6:9.6,depth=13;
     const w=width/2,d=depth/2;
-    const edge=street-front*4.15;
+    const edge=street-front*4.15+((j===1||j===2)?laneShift:0);
     const style=!feature&&(j===1||j===2)?(j-1)*6+i:undefined;
     const plan=style===undefined?null:villaPlan(style);
     const rowPlan=feature||plan?null:gardenRowPlan(j,i,front);
@@ -202,9 +228,8 @@ export function gardenCanopy(items){
 for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459])
   gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,s:z===-529?.8:1.27,
     crown:z===-529?1:z>=-561&&z<=-543?0:undefined});
-gardenTrees.push({x:212.28,z:-528.55,k:0,s:.91},
-  {x:205.9,z:-529.83,k:0,s:1.15},
-  {x:216.32,z:-510.51,k:0,s:.84});
+gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.25,growth:.9,crown:1},
+  {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.
 // Shrubs share the existing near-field instance layer and have no colliders.
 for(const {x,z,row,feature,front,edge,seed} of villas){
@@ -271,33 +296,66 @@ for(const [i,[u,v,lift,s]] of hedge.entries()){
   const c=u<0?[1.32*light,1.13*light,.99]:[1.43*light,1.38*light,.82];
   gardenTrees.push({x,z,k:2,lift,s:potCore(u,lift,s),c,azimuth:i*2.4});
 }
+// The olive standards fan over the gate on the right from upstairs.
+// Stagger the small sprays underneath the outer twigs, leaving the globe
+// below them and gaps between their silver tips at the top.
+for(const [i,[u,v,lift,s]] of [
+  [-3.51,-1.71,2.78,1.14],[-3.01,-1.24,2.64,1.23],[-3.57,-.94,2.61,1.12],
+  [-2.66,-.68,2.58,.95],[-2.39,-.61,2.87,.87],[-2.26,-.54,2.67,.85],
+  [-2.1,-.45,2.8,.86],[-1.9,-.32,2.78,.86],[-1.64,-.23,2.64,.67],
+  [-1.65,-.15,2.83,.51],[-1.42,-.22,2.76,.5],[-1.98,-.41,3.09,.65],
+  [-2.72,-.71,3.05,.8],[-2.97,-1.53,3.06,.79],[-3.45,-1.81,3.21,.74],
+  [-3.28,-2.24,3.02,.81],[-3.53,-2.9,3.18,.76],[-3.79,-2.47,2.82,1.07],
+  [-3.71,-3.38,3.21,.83],[-3.19,-3.24,3.08,.93],[-3.44,-3.82,3.34,.79],
+  [-2.3,-.86,3.36,.76],[-2.63,-.68,3.46,.84],[-2.99,-.94,3.35,.96],
+  [-3.24,-1.07,3.67,.79],[-3.37,-1.63,3.43,.87],[-3.24,-2.39,3.65,.76],
+  [-3.63,-2.13,3.67,.87],[-3.56,-.93,3.58,.62],[-2.85,-1.19,3.66,.83],
+  [-1.42,-.34,2.51,.59],[-1.32,-.18,2.59,.48],[-1.62,-.39,2.28,.61],
+  [-1.95,-.49,2.39,.65],[-2.23,-.74,2.37,.68],[-2.46,-.91,2.28,.87],
+  [-2.12,-.71,3.23,.58],[-1.8,-.57,3.05,.68],[-1.71,-.45,3.22,.49]
+].entries()){
+  const [x,z]=courtPoint(u,v),light=.93+.21*Math.cos(i*1.97);
+  gardenTrees.push({x,z,k:2,lift,s,azimuth:i*2.37,c:[1.16*light,1.04*light,1.66*light]});
+}
+// Dark undergrowth fills the corner between the other lamp and the tree.
+for(const [i,[u,v,lift,s]] of [
+  [2.67,-1.25,1.37,1.03],[3.27,-1.16,1.45,1.29],[3.87,-1.26,1.32,1.39],
+  [4.26,-1.34,1.34,1.24],[4.14,-.66,1.64,.92],[3.74,-.61,1.42,.81],
+  [3.6,-1.01,1.88,1.24],[4.01,-1.45,1.96,.96],[4.05,-1.84,1.73,1.1],
+  [3.51,-1.79,1.97,1.21],[3.16,-1.46,1.82,1.12],[3.04,-2.07,1.77,1.15],
+  [4.39,-.59,2.13,1.06],[4.19,-.74,2.42,1.06],[4.23,-1.13,2.53,.92],
+  [4.47,-.49,1.64,.87],[4.31,-.24,1.51,.68],[4.39,-.91,1.95,1.08]
+].entries()){
+  const [x,z]=courtPoint(u,v),light=.69+.13*Math.cos(i*1.36);
+  gardenTrees.push({x,z,k:2,lift,s,azimuth:1.13+i*2.4,c:[.67*light,.8*light,.59*light]});
+}
 // Plant the returns at both ends of the low wall, leaving the
 // service lane and the rear of the car clear.
-for(const [x,z,s] of [[204.1,-518.45,1.14],[205.29,-518.23,.78],[204.66,-516.7,1.3],
-    [205.62,-517.87,.77],[205.4,-519.16,.79],[204.56,-519.44,.8],
-    [214.84,-515.43,.74],[215.04,-514.66,.82],[215.82,-515.94,.89],
-    [216.83,-515.83,.96],[217.09,-514.64,1.05],[216.2,-513.2,1.34],
-    [214.69,-529.12,1.42],[215.91,-529.75,1.47],[216.92,-529.19,1.62]])
+for(const [x,z,s] of [[204.1,-516.02,1.14],[205.29,-516.36,.78],[204.66,-516.34,1.27],
+    [205.62,-517.08,.77],[205.30,-516.77,.79],[204.56,-516.94,.8],
+    [214.21,-513.81,.79],[215.04,-513.02,.86],[215.19,-511.76,1.01],
+    [214.69,-525.82,1.02],[215.74,-526.45,1.07],[216.62,-525.89,.83]])
   gardenTrees.push({x,z,k:2,s,c:[1.16,1.19,.85]});
 // The 2021 oblique view shows an almost continuous line of crowns on
 // the south side of 十八街. Reserve the space through each gateway and
 // the sightline between the last garden, the street sign and the fence.
 for(const t of gardenTrees){
-  if(t.k!==0||t.x>205||t.x<143||Math.abs(t.z+524)>7)continue;
+  if(t.k!==0||t.x>205||t.x<143||Math.abs(t.z+524-laneShift)>7)continue;
   t.s*=1.19+.11*Math.cos(t.x);
   // The trimmed street trees stand in pairs. One carries a higher fork,
   // its neighbour spreads low over the garden rather than over the lane.
-  const north=t.z< -524,west=t.x<155||(t.x>170&&t.x<179);
+  const north=t.z< -524+laneShift,west=t.x<155||(t.x>170&&t.x<179);
   t.crown=north===west?0:1;
   t.growth=(west?.90:1.11)+.058*Math.cos(t.x);
   if(north&&west)t.s*=1.06;
 }
-for(const [x,z,s,crown] of [
+for(const [x,surveyZ,s,crown] of [
   [151.82,-515.58,1.19,0],[156.36,-530.84,.91,1],[164.49,-516.74,1.41,0],
   [168.42,-529.89,.88,0],[176.51,-517.36,1.21,1],[181.38,-530.79,1.07,1],
   [189.03,-516.14,1.27,0],[193.48,-531.71,1.24,1],[201.18,-516.6,.96,1],
-  [213.48,-535.13,1.03,0]
+  [215.99,-539.3,.92,0]
 ]){
+  const z=x<205?surveyZ+laneShift:surveyZ;
   if(!gardenTrees.some(t=>t.k===0&&Math.hypot(t.x-x,t.z-z)<3.4))
     gardenTrees.push({x,z,s,crown,k:0,azimuth:x*.45});
 }
@@ -350,7 +408,7 @@ for(const [i,[x,z,h,s]] of [
   [215.34,-528.68,2.36,1.35],[214.12,-528.84,3.15,1.44],
   [213.64,-528.53,3.08,1.41],[213.98,-529.61,1.31,1.51],
   [212.5,-529.16,2.63,1.41],[215.55,-529.12,1.71,1.68]
-].entries())gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*1.29,c:i%3?[1.85,1.72,.93]:[2.5,2.11,1.09]});
+].entries())gardenTrees.push({x,z:z+laneShift,k:2,lift:h*.59,s:s*.52,azimuth:i*1.29,c:i%3?[1.85,1.72,.93]:[2.5,2.11,1.09]});
 for(const [i,[u,v,h,s]] of [
   [-2.49,-.68,2.49,.76],[-2.81,-.57,2.53,.83],
   [-3.56,-1.62,3.06,.72],[-3.61,-1.66,2.84,.95],[-3.14,-1.27,2.59,.77],
@@ -371,6 +429,27 @@ for(const [i,[u,v,h,s]] of [
     c:i%2?[1.29,1.19,1.11]:[1.07,1.05,.98]});
 }
 gardenTrees.push(...laneTrees);
+// Broadleaf trees shade the front walls and meet above the lane.
+const banyans=[[202.36,-516.02,1.37,1],[195.3,-515.41,1.53,0]];
+for(const [i,[x,z,s,crown]] of [
+  ...banyans,[191.93,-515.81,1.3,1],
+  [185.65,-515.59,1.27,0],[175.22,-515.21,1.5,1],[166.94,-514.28,1.37,0],
+  [203.37,-525.40,1.45,0],[194.06,-525.39,1.25,1],[191.84,-526.02,1.24,0],
+  [178.96,-526.83,1.38,1],[173.71,-525.92,1.48,0],[164.37,-525.44,1.33,1]
+].entries()){
+  const north=z< -520;
+  gardenTrees.push({x,z,k:0,s,crown,growth:north?.70+.143*Math.sin(i*2.113):.77+.085*Math.sin(i*2.28),
+    stretch:.965,azimuth:2.4*i,c:north?[.69,.79,.66]:[.77,.85,.76]});
+  // Dark secondary crowns screen the light forks between the clipped
+  // wall hedge and the first mature branches. Keep the entrances open.
+  if(!north)continue;
+  for(let j=0;j<7;j++){
+    const t=2.39*j+1.02*i,r=.79+.34*Math.cos(j*1.18-i);
+    gardenTrees.push({x:x+r*Math.cos(t),z:z-.21+.79*r*Math.sin(t),k:2,
+      s:1.4+.45*Math.sin(j*1.5+i),lift:2.18+.64*Math.sin(i+j*.43)+j*.29,
+      azimuth:t,c:j%2?[.52,.59,.45]:[.69,.78,.53]});
+  }
+}
 const approach=(x,z)=>x>201.8&&x<228.5&&z> -539.2&&z< -505;
 export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<72&&(
   villas.some(v=>Math.abs(x-v.x)<v.width/2+.3&&Math.abs(z-v.z)<7)||
@@ -382,8 +461,9 @@ export function gardenBlocked({x,z,k}){
   // There is a gap in the trees opposite the exit. Keep the next mature
   // crown on each side, where the wall panels resume.
   if(k<=1&&x>230&&x<235&&z> -532&&z< -519)return true;
+  if(k<=2&&x>=141&&x<=217&&z> -531&&z< -511)return true;
   if(k>2||x<134||x>230||z< -585||z>74)return false;
-  if(z< -450&&x>=136&&x<224&&streets.slice(0,3).some(a=>Math.abs(a-z)<3.36))return true;
+  if(z< -450&&x>=136&&x<224&&streets.slice(0,3).some((a,i)=>Math.abs(a+(i===1?laneShift:0)-z)<3.36))return true;
   return x>=224&&z< -455||villas.some(v=>Math.abs(x-v.x)<v.width/2+1.24&&
     Math.abs(z-v.z)<Math.max(7.3,Math.abs(v.edge-v.z)+.7))||
     rowGardens.some(v=>Math.abs(z-v.edge)<1.8&&Math.abs(x-gardenRowGateX(v))<2.35);
@@ -416,12 +496,26 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
     q.quad(point(.5*w,0),point(-.5*w,0),point(-.5*w,h),point(.5*w,h),[nx,0,nz],
       [[l/1024,1-b/1024],[r/1024,1-b/1024],[r/1024,1-t/1024],[l/1024,1-t/1024]],[1,1,1]);
   }
-  const x=217.88,z=-527.39,h=ground(x,z);
-  box('metal',x,h-.1,z,.058,2.72,.058,'#b7c4c6');
-  for(const n of [-1,1]){
-    plate(x-n*.042,z+n*.056,h+1.59,1.61,.352,1,1,1023,223,-.6*n,.8*n);
-    plate(x-n*.045,z+n*.06,h+2.04,.67,.67,1,234,276,510,-.6*n,.8*n);
+  // The two blue faces differ. The no-entry disc is seen from the
+  // balcony down the service lane. From the road the name sits over
+  // the dark SUV, to the left of a separate pair of round signs.
+  const x=216.21,z=-524.31,h=ground(x,z);
+  box('metal',x,h-.1,z,.051,3.115,.051,'#818e88');
+  const east=-.976,south=.218;
+  plate(x+east*.041,z+south*.041,h+2.157,1.51,.329,1,1,1023,223,east,south);
+  plate(x+east*.041,z+south*.041,h+2.55,.55,.55,1,234,276,510,east,south);
+  box('metal',x,h+2.154,z,1.52,.335,.065,'#909896',Math.atan2(east,south));
+  const metal=buf('metal',x,z),aluminium=lin('#a6afb1');
+  const middle=metal.v(x,h+2.825,z,-east,0,-south,0,0,...aluminium);
+  for(let j=0;j<=32;j++){
+    const a=j*Math.PI/16,v=.261*Math.cos(a);
+    const q=metal.v(x-v*south,h+2.825+.261*Math.sin(a),z+v*east,-east,0,-south,0,0,...aluminium);
+    if(j)metal.tri(middle,q-1,q);
   }
+  const sx=214.26,sz=-524.176,sy=ground(sx,sz);
+  box('metal',sx,sy-.02,sz,.054,2.558,.054,'#758381');
+  plate(sx+.034,sz+.045,sy+2.23,1.57,.34,1,1,1023,223,.606,.79545);
+  box('metal',sx,sy+2.226,sz,1.584,.354,.026,'#777c7d',.651);
   const sill=Math.max(...[-1.7,0,1.7].map(u=>ground(...courtPoint(u,0))));
   plate(...courtPoint(2.006,.251),sill+.926,.185,.158,
     289,241,603,511,-COURT.dz,COURT.dx);
@@ -451,7 +545,7 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
       box('metal',X-.005,y-.004,Z,.068,.038,.078,'#626a70');
     }
   }
-  for(const [X,Z] of [courtPoint(-4.35,.98),[218.33,-527.4]]){
+  for(const [X,Z] of [courtPoint(...signBase),[216.61,-523.81]]){
     const Y=ground(X,Z);
     box('metal',X,Y-.11,Z,.055,2.89,.055,Z< -524?'#879198':'#475a4e');
     roundSign(X,Y+2.54,Z,0);
@@ -532,7 +626,7 @@ export function gardenLane(env){
   }
   for(const side of [-1,1]){
     const edge=side*width/2;
-    wall(...courtPoint(side*2.17,0),...courtPoint(edge,0),side<0?.38:1.31);
+    wall(...courtPoint(side*2.17,0),...courtPoint(edge,0),.38);
     const back=courtPoint(edge,-depth);
     wall(...courtPoint(edge,0),...back,1.32);
     // The north-facing house steps back on its east side. Return each
@@ -557,9 +651,10 @@ export function gardenLane(env){
   gardenGate({...env,...COURT});
   gardenPlants({...env,...COURT});
   streetPlants({...env,...COURT});
+  banyanRoots(env,banyans);
   signs(env);
   // The opposite gatepost and clipped hedge are visible past the SUV.
-  const postX=214.38,postZ=-528.12,postH=ground(postX,postZ);
+  const postX=214.38,postZ=-528.12+laneShift,postH=ground(postX,postZ);
   box('plain',postX,postH-.06,postZ,.53,1.65,.53,'#e4e2d9');
   box('white',postX,postH+1.58,postZ,.62,.085,.62,'#f3eee6');
   box('metal',postX,postH+1.664,postZ,.148,.046,.148,'#856540');
@@ -606,12 +701,14 @@ export function gardenLane(env){
   // panels, with a narrow expansion joint at each change of slab.
   const up=[0,1,0],paving=buf('lane',x,z),r=rng(182);
   for(const [i,[A,B,C,D]] of gardenAprons.entries()){
-    const car=gardenSpaces[i],sa=Math.sin(car.s),ca=Math.cos(car.s);
+    const car=i===3?streetCars.at(-1):fenceCars[i-1];
+    const sa=car?Math.sin(car.s):0,ca=car?Math.cos(car.s):1;
     const countX=Math.ceil((B-A)/2.25),countZ=Math.ceil((D-C)/2.5);
     const surface=(a,b,tint)=>{
       // Ease the last course up to the slanted garden frontage.
-      if(i===0)b+=Math.max(0,b-D+1)*Math.min(.67,Math.max(0,(a-211)*.26));
-      const dx=a-car.x,dz=b-car.z;
+      if(i===0&&a<215.43)b+=Math.max(0,b-D+1)*Math.min(1.73,
+        Math.max(0,(a-211)*.51),(215.43-a)*1.82);
+      const dx=a-(car?.x??0),dz=b-(car?.z??0);
       const side=dx*ca-dz*sa,long=dx*sa+dz*ca;
       // Baked contact beneath the sill, including when shadows are off.
       const fall=Math.exp(-((side/1.06)**4+(long/2.28)**6));
@@ -620,7 +717,7 @@ export function gardenLane(env){
       return paving.v(a,ground(a,b)+.124,b,0,1,0,a*.31,b*.31,light,light*.98,light*.91);
     };
     for(let j=0;j<countZ;j++)for(let k=0;k<countX;k++){
-      const shade=.56+.115*r();
+      const shade=(i===0?.68:.56)+.094*r();
       // Spread the bevel across 2–3 cm to keep the concrete joints
       // visible without a dotted line of bright pixels at balcony scale.
       const samples=[0,.012,.027,.12,.25,.375,.5,.625,.75,.88,.973,.988,1],n=samples.length;
@@ -645,9 +742,9 @@ export function gardenLane(env){
   const Y=v=>.122+.014*Math.sin(1.77*v);
   for(let i=0;i<20;i++)for(let j=0;j<6;j++){
     const u=(i-10)*.212,v=j*.222,a=u+.212,b=v+.222;
-    const shade=.98-.24*Math.abs((u+.106)/2.12)**4-.16*Math.exp(-v*4);
+    const shade=.76-.21*Math.abs((u+.106)/2.12)**4-.14*Math.exp(-v*4);
     top('gateStone',[[u,v,Y(v)],[u,b,Y(b)],[a,b,Y(b)],[a,v,Y(v)]],
-      [shade,.975*shade,1.035*shade]);
+      [shade,.964*shade,.935*shade]);
   }
   // Pavement nosing and a mitred return. Tops have a few mm of wear,
   // sides descend beneath the concrete even at the change in grade.
@@ -658,29 +755,30 @@ export function gardenLane(env){
       r()<.25?'#aaa298':'#beb6ad',Math.atan2(Z-V,U-X),0,Math.atan2(Y-y,len));
   };
   for(let i=-5;i<5;i++)curb(.424*i,1.38,.424*(i+1),1.38,.133,.133);
-  for(const side of [-1,1]){
-    const outer=side<0?1.51:1.17;
-    const border=i=>[side*(2.16+.32*i),outer-.12*(i===0)-.26*Math.max(0,i-6)**2];
+  {
+    const outer=1.17;
+    const border=i=>[2.16+.32*i,outer-.12*(i===0)-.26*Math.max(0,i-6)**2];
     for(let i=0;i<8;i++){
       const [a,b]=border(i),[c,d]=border(i+1);
       top('lane',[[a,.07,.157],[a,b,.159],[c,d,.159],[c,.07,.157]],
         [.22+r()*.085,.256+r()*.066,.12]);
       curb(a,b,c,d,.19,.19);
     }
-    curb(2.16*side,.16,2.16*side,.71,.205,.205);
-    curb(2.16*side,.71,...border(0),.205,.19);
+    curb(2.16,.16,2.16,.71,.205,.205);
+    curb(2.16,.71,...border(0),.205,.19);
   }
+  streetCorner(env,courtPoint);
   // The verge beside the tree returns along the drive. Use a chamfer
   // and a scattering of dry elliptic leaves to soften the pavement edge.
-  for(let j=0;j<7;j++){
-    const Z=-518.096-.488*j,X=206.797;
+  for(let j=0;j<2;j++){
+    const Z=-517.146-.373*j,X=206.797;
     box('kerb',X,ground(X,Z)+.004,Z,.118,.18,.484,'#a69f96');
   }
   const litter=buf('white',x,z);
   const dry=['#866137','#8a7836','#807944','#a38553','#896d46'].map(lin);
   for(let i=0;i<77;i++){
     const a=r()*Math.PI*2,H=.041+.034*r(),w=H*(.25+.18*r());
-    const X=206.98+.67*r()**2+.075*Math.sin(i),Z=-518.04-3.1*r();
+    const X=206.98+.67*r()**2+.075*Math.sin(i),Z=-517.15-.62*r();
     const h=.129+.003*r();
     const leaf=(dx,dz,lift=0)=>{
       const x=X+dx*Math.cos(a)-dz*Math.sin(a),z=Z+dx*Math.sin(a)+dz*Math.cos(a);
@@ -690,19 +788,5 @@ export function gardenLane(env){
     litter.quad(leaf(-H,0,.006),leaf(-.008,w),leaf(H,0,.004),leaf(.004,-w),up,
       [[0,.5],[.5,1],[1,.5],[.5,0]],col);
   }
-  // The round cast cover sits between the junction and the hand-set
-  // pavers, with a short failed joint beside it on the original concrete.
-  function patch(key,X,Z,w,d,angle,y,uv,col){
-    const c=Math.cos(angle),s=Math.sin(angle);
-    const v=(u,v)=>{
-      const a=X+u*w*c-v*d*s,b=Z+u*w*s+v*d*c;
-      return [a,ground(a,b)+y,b];
-    };
-    buf(key,X,Z).quad(v(-.5,-.5),v(-.5,.5),v(.5,.5),v(.5,-.5),up,uv,col);
-  }
-  patch('iron',211.87,-518.06,.82,.82,-.34,.131,[[0,0],[1,0],[1,1],[0,1]],[.65,.65,.69]);
-  // The long seam runs along U in the road-wear atlas. Mapping it
-  // across the short side makes the sealant read as a wide black zigzag.
-  patch('crack',211.21,-519.67,1.86,.235,.69,.127,
-    [[.51,.51],[.51,.99],[.99,.99],[.99,.51]],[.83,.83,.8]);
+  grating(env);
 }

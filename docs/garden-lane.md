@@ -4,9 +4,20 @@
 
 On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
 
-## Four views of No. 2
+## Six views of No. 2
 
-The street and courtyard photographs show both faces of the entrance. The [street view](https://teozeng.dev/clifford-ride/#no2) looks past the white GLC towards the dark gate. The horizontal row of gold flowers sits below the paired handles. Look for the water pipe on the utility side and the blue number plate on the opposite pier. The unmarked concrete extends to a tiled apron with a dropped edge. The small speed hump just west of the gate uses the same tyre contact model as the larger avenue crossings.
+[Look west along 十八街](https://teozeng.dev/clifford-ride/#street18), then [turn to the verandas](https://teozeng.dev/clifford-ride/#canopies). Both views use the same eye position, about 1.72 m above the local terrain. On a phone the first view uses a 66.4° vertical field of view. The landscape crop is a little wider to include the roof and the near inspection cover.
+
+The 8.7-second handheld pan gives a sequence of constraints.
+
+* At the start, the white saloon sits beside the clipped corner. The paired arrow and 20 signs stand in the turf in front of the brown boards. A pile of cut limbs lies on the grass.
+* At about 3.8 s the two circular covers line up along the south half of the concrete, with small square covers either side of the farther one. The gate lamps and speed hump constrain how far the road can be from the villa.
+* Around 4.7 s the white SUV is beyond the hump in a west-facing row. The dark green 4×4 is closer to the camera, with the blue street name visible above its roof.
+* The last two seconds reveal the scooter and two different upper terraces across the road. The [corner villas](../garden-junction-villas.js) use separate projecting frames, curtains, railings and glazed enclosures.
+
+Fitting the lamps and the two lids brought the road about 3.3 m closer to the gate while retaining the villa roof locations and 12.23 m spacing. These angles, the width of the verge and the positions of the utility covers are estimates from perspective. The photographs and the video were taken at different times. The reconstruction gives priority to the moving view for the road and to the close-ups for the entrance. It uses fictional plates.
+
+The street and courtyard photographs show both faces of the entrance. The [street view](https://teozeng.dev/clifford-ride/#no2) looks across the tiled apron towards the dark gate. The horizontal row of gold flowers sits below the paired handles. Look for the water pipe on the utility side and the blue number plate on the opposite pier. The unmarked concrete extends to a tiled apron with a dropped edge. The small speed hump just west of the gate uses the same tyre contact model as the larger avenue crossings.
 
 Turn around [inside the courtyard](https://teozeng.dev/clifford-ride/#portico) to see the recessed entrance, the basketball hoop to the left, two levels of black X rails and the weathered cornice over the turquoise window. The character on the door and the left-hand Spring Festival couplet follow the photograph. The obscured right-hand text, lintel greeting and interior furnishings are illustrative.
 
@@ -20,17 +31,18 @@ The [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corn
 
 Tap any point to see its distance and bearing from the gate. For keyboard measurements, focus the diagram and use the arrow keys to move the target one metre at a time. Hold Shift for five-metre steps. Bearings run clockwise from north. These measurements describe the reconstruction and are unsuitable for navigation or identifying a property.
 
-In the model the villa faces north. The gate turns **17.5° east of north**, and the balcony camera looks farther east. The three vehicles at the junction occupy separate paved areas. The two farther cars share the extension north of the Infiniti.
+The villa faces north in the model. Its gate turns **8° east of north** towards the junction with the service lane along 学院路. The balcony looks farther east. The queue on 十八街 and the vehicles by the outer fence have different bearings.
 
 | Vehicle | Position in the plan | Acute angle to the gate direction |
 |---|---|---|
-| White Mercedes-Benz GLC 350 | Between the gate and 十八街, west of the service lane | 88.5° |
-| Yellow people carrier | Across the service lane near the fence, south of the junction | 34.5° |
-| Black Infiniti QX80 | Farther north along the same fence | 15.5° |
-| White car | Past the Infiniti | 17.0° |
-| Grey car | At the far end of the group | 19.4° |
+| White Mercedes-Benz GLC 350 | North curb, west of the hump | 81.3° |
+| Dark green 享界 G9 | North curb, east of the hump | 80.4° |
+| Yellow people carrier | Across the service lane near the fence, south of the junction | 25.0° |
+| Black Infiniti QX80 | Farther north along the same fence | 6.0° |
+| White car | Past the Infiniti | 7.5° |
+| Grey car | At the far end of the group | 9.8° |
 
-The white SUV appears almost broadside from the balcony. The angles above describe the vehicles relative to the gate, independent of camera perspective. The [white GLC 350](../glc.js) uses the sloping Coupé roofline, dark roof panel and wraparound rear lamps visible from this angle. It has [separate tyres and rims](../glc-wheels.js). The [black QX80](../qx80.js) has a taller cabin, roof rails and a mesh grille. The models use their own axle dimensions to settle all four wheels on the sloping paving. The paved area behind the Mercedes is clear. The vehicles were selected for the reconstruction. Their positions, paint and trim are estimates.
+The angles describe each vehicle relative to the gate, independent of camera perspective. The [white GLC 350](../glc.js) uses the sloping Coupé roofline, dark roof panel and wraparound rear lamps. It has [separate tyres and rims](../glc-wheels.js). The [green SUV](../garden-4x4.js) follows the dimensions of the [享界 G9](https://hima.auto/xiangjie/g9/configuration/) and [wheel specifications](https://www.autohome.com.cn/config/spec/78750.html). The [black QX80](../qx80.js) has a taller cabin, roof rails and a mesh grille. All three models use their own axle dimensions to settle the wheels on the sloping paving. The vehicles were selected for the reconstruction. Their positions, paint and trim are estimates.
 
 [Look west from 学院路 on Baidu Maps](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP). The view looks through the fence along the cross street. The paired straight-ahead signs, 20 sign, pale masonry piers, dark railings and projecting upper rooms are visible here. Each sign faces the side from which it was observed. The street map shows six footprints across the northern rows and a separate lane inside the fence. The panorama coverage line follows 学院路 and does not pass the individual villa doors. Use the street view for the boundary, the aerials for the roof groups and the balcony view for the foreground. None establishes an exact lot boundary.
 
@@ -44,9 +56,9 @@ For future checks, start with [中山珠海Andy仔房產’s 绿怡花园 aerial
 
 [The local layout](../garden-lane.js) replaces 49 generic terrace outlines and their yard treatments at runtime. Eighteen rows of six narrow villas and seven rows of four wider villas make 136 modelled footprints. A roof may cover more than one household.
 
-[Road preparation](../world.js) adjusts both ends of each cross street and the matching service-lane nodes together. Relative to the export, 十七街 moves 4.8 m north, 十八街 moves 8.5 m north and 十九街 moves 6.3 m north. The eastern end of 十八街 also moves about 0.6 m east. The riding surface, road graph and planner use the same revised points.
+[Road preparation](../world.js) adjusts both ends of each cross street and the matching service-lane nodes together. Relative to the export, 十七街 moves 4.8 m north, 十八街 moves 5.2 m north and 十九街 moves 6.3 m north. The eastern end of 十八街 also moves about 0.6 m east. The riding surface, road graph and planner use the same revised points.
 
-The game hides the old parking pads and parked cars along the villa strip. At the featured junction, the three paved areas have matching kerb openings. The aerial view keeps the three vehicles visible within its draw range when the car batch fills up. The route planner uses the generated building footprints, including the villas.
+The game hides the old parking pads and parked cars along the villa strip. At the featured junction, the four paved areas have matching kerb openings. Seven westbound vehicles line the north curb. The saloon on the other side sits clear of the entrance. The route planner uses the generated building footprints, including the villas.
 
 ## Height of the road and the playing field
 
@@ -78,7 +90,7 @@ The mapped cross streets skip 四街 and 十四街. The change from six to four 
 
 ## Balcony framing
 
-The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 59.26° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within ten pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
+The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 63.21° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within nine pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
 
 ## Visible details
 
@@ -93,7 +105,7 @@ The [towers across 学院路](wonderland-balconies.md) now have paired loggias, 
 
 [The white Coupé](https://www.vegasautogallery.com/imagetag/1040/7/l/Used-2018-Mercedes-Benz-GLC-GLC-300-Coupe-1631036742.jpg) illustrates the C253 tailgate seam and plate recess. It is a different engine variant. The model number follows the requested GLC 350. [Infiniti’s rear view](https://wieck-infiniti-production.s3.amazonaws.com/photos/4b94153ad7f1462bf41f6506c80da3bec026d3ef/preview-928x522.jpg) shows the lettering on the chrome crossbar and the QX80 badge below the right lamp. The game uses small raised strokes for these details and leaves both registration numbers blank.
 
-The [vehicle glass](../garden-cars.js) combines the live sky with a small panorama captured at each parking position. The image moves across the curved glass with the camera. The stationary street image cannot reflect passing traffic or show exact parallax between the four corners of a vehicle. The shader softens small reflections with distance, and the local contribution dims with the sky light.
+The [vehicle glass](../garden-cars.js) combines the live sky with three 512 × 256 panoramas captured at the SUV parking positions. They share a 512 × 768 texture. The image moves across the curved glass with the camera. The stationary street image cannot reflect passing traffic or show exact parallax between the four corners of a vehicle. The shader softens small reflections with distance, and the local contribution dims with the sky light.
 
 To update the panoramas after changing the gate, the lane or the parking poses, run a local web server in the repository. With Playwright and Chromium installed, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/` against that server. Set `CHROMIUM_PATH` for a system browser. The script writes the car captures to [one 512 × 512 texture](../tex/garden-street.webp) and a view across the courtyard to a [separate 512 × 256 window texture](../tex/garden-window.webp). Both leave the sky transparent. This is a static approximation of the scene in the glass.
 

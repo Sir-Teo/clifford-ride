@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as G from '../garden-lane.js';
+import {grassEdge,lids} from '../garden-corner.js';
 import {luyiCars} from '../luyi-verge.js';
 import {garageOpenings} from '../school-garage.js';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
@@ -52,8 +53,11 @@ line(main.p,'#b5ada0',1.8,'stroke-dasharray="17 12"');
 for(const [l,r,a,b] of G.gardenAprons)plate([[l,a],[l,b],[r,b],[r,a]],'#c5baa9');
 plate([[223.61,-550],[226.16,-550],[226.32,-538.73],[223.77,-538.73]],'#c5baa9');
 plate([at(2.17,0),at(-2.17,0),at(-2.17,1.38),at(2.17,1.38)],'#e6cbb7');
-for(const side of [-1,1])plate([at(2.17*side,0),at(4.7*side,0),
-  at(4.7*side,.59),at(3.7*side,1.25),at(2.17*side,1.25)],'#8fa66d');
+plate([at(-2.16,0),...grassEdge.map(p=>at(...p))],'#8fa66d');
+for(const [x,z] of lids)
+  draw(`<circle cx="${X(x)}" cy="${Y(z)}" r="3.7" fill="#6e7777"/>`);
+plate([at(2.17,0),at(4.7,0),
+  at(4.7,.59),at(3.7,1.25),at(2.17,1.25)],'#8fa66d');
 for(const {x,z,s} of G.gardenScooters)
   draw(`<rect transform="translate(${point([x,z])}) rotate(${turn(Math.sin(s),Math.cos(s))})" x="-8" y="-3" width="16" height="6" rx="2" fill="#465353"/>`);
 const [X0,Z0]=W.at(cross,70.5);
@@ -65,7 +69,7 @@ draw('<g text-anchor="middle" dominant-baseline="central" font-weight="600">');
 draw('<g stroke="#fffaf0" stroke-width="6">');
 label(midX,-524,'学院路 · Xueyuan Rd',turn(bx-ax,bz-az)-180,23);
 draw('</g>');
-label(197,(cross.p[0][1]+cross.p.at(-1)[1])/2,'十八街 · 18th St',turn(east[0]-west[0],east[1]-west[1]),22);
+label(195.1,(cross.p[0][1]+cross.p.at(-1)[1])/2+1.49,'十八街 · 18th St',turn(east[0]-west[0],east[1]-west[1]),17);
 for(const v of G.villas.filter(v=>v.p.some(visible))){
   const {x,z,edge,width,feature,p}=v;
   if(!feature){
@@ -91,20 +95,21 @@ for(const v of G.villas.filter(v=>v.p.some(visible))){
   for(const q of [[ends[0],u,ends[1]],[ends[2],v0,ends[3]],[u,v0]])line(q,'#875840',1.5,'opacity=".68"');
 }
 for(const t of G.gardenTrees.filter(t=>t.k===0&&visible([t.x,t.z])))draw(`<circle cx="${X(t.x)}" cy="${Y(t.z)}" r="${n(t.s*13)}" fill="#92aa78" stroke="#7b9566"/>`);
-for(const {x,z,s,parkModel} of spaces){
+for(const {x,z,s,parkModel,vehicle,c} of spaces){
   const a=turn(Math.sin(s),Math.cos(s));
-  const fill=parkModel===6?'#171d23':parkModel===2?'#878e96':parkModel===3?'#ed9a40':'#faf9f4';
-  const L=parkModel===6?26.65:parkModel===1?23.65:22;
+  const fill=vehicle==='green4x4'?'#27554b':parkModel===3?'#ed9a40':c[0]>c[1]*2?'#9a413a':
+    c[0]<.14?'#232831':c[0]<.43?'#80868c':parkModel===6?'#171d23':parkModel===2?'#878e96':'#faf9f4';
+  const L=vehicle==='green4x4'?26.76:parkModel===6?26.65:parkModel===1?23.65:22;
   draw(`<g transform="translate(${point([x,z])}) rotate(${a})">
 <rect x="${-L}" y="-9" width="${2*L}" height="18" rx="4" fill="${fill}" stroke="#44515a" stroke-width="1.35"/>
 <path d="M8 -7L14 -6V6L8 7ZM-11 -7L-15 -6V6L-11 7Z" fill="#3a5058"/>
 <path class="parkingAxis" d="M-26 0H26" stroke="#245496" stroke-width="4"/></g>`);
 }
 draw('<g class="parkingAxis">');
-for(const {x,z,s} of spaces){
+for(const {x,z,s} of spaces.filter(t=>t.vehicle||t.x>220)){
   const diff=(turn(Math.sin(s),Math.cos(s))-gateAngle+540)%180;
   const delta=n(Math.min(diff,180-diff));
-  const [dx,dz]=x<fenceX(z)-6?[-6.6,-.55]:[-4.95,0];
+  const [dx,dz]=x<fenceX(z)-6?[.4,-2.99]:[-4.95,0];
   draw(`<g transform="translate(${point([x+dx,z+dz])})"><rect x="-34" y="-15" width="68" height="30" rx="6" fill="#245496"/><text font-size="20" fill="white">${delta.toFixed(1)}°</text></g>`);
 }
 draw('</g>');

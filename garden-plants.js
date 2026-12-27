@@ -1,4 +1,5 @@
 import {CatmullRomCurve3,DoubleSide,MeshStandardMaterial,Vector3} from './lib/three.module.min.js';
+import {signBase} from './garden-corner.js';
 
 // A single close-up courtyard. Blades have actual folded edges and tips,
 // so they can be seen and cast shadows from either side of the gate.
@@ -38,19 +39,23 @@ function plantFrame({x,z,dx,dz,ground,buf},r){
   }
 
   // Taper each branch in a frame perpendicular to its own growth direction.
-  function branch(a,b,base,tip,c,sides=4){
+  function branch(a,b,base,tip,c,sides=4,cut){
     const axis=b.clone().sub(a).normalize();
     const i=axis.clone().cross(Math.abs(axis.y)>.96?V(1,0,0):V(0,1,0)).normalize();
     const j=axis.clone().cross(i),start=solid.nv;
     for(let k=0;k<sides;k++){
       const t=k*tau/sides,n=i.clone().multiplyScalar(Math.cos(t)).addScaledVector(j,Math.sin(t));
       const light=.76+r()*.35;
-      vertex(solid,a.clone().addScaledVector(n,base),n,c,light*.83);
+      const p=a.clone().addScaledVector(n,base);
+      vertex(solid,p,n,c,light*.83);
       vertex(solid,b.clone().addScaledVector(n,tip),n,c,light);
+      if(cut)vertex(solid,p,axis.clone().negate(),cut,light);
     }
+    const step=cut?3:2;
     for(let k=0;k<sides;k++){
-      const u=start+2*k,v=start+2*((k+1)%sides);
+      const u=start+step*k,v=start+step*((k+1)%sides);
       solid.tri(u,v,u+1,v,v+1,u+1);
+      if(cut&&k>0&&k<sides-1)solid.tri(start+2,v+2,u+2);
     }
   }
 
@@ -563,12 +568,13 @@ function sprayMaterial({rng,cv,tx}){
   return m;
 }
 
-export function streetPlants(env){
-  const {x,z,buf,mats,rng,lin}=env;
-  const r=rng(180213),{root,vertex,branch}=plantFrame(env,r);
+// Local metre coordinates, Y measured from the world datum. Share the
+// fork geometry and atlas across the different trees beside the lane.
+function gardenShoot(env,r){
+  const {x,z,buf,mats}=env;
+  const {root,vertex,branch}=plantFrame(env,r);
   mats.gardenSpray??=sprayMaterial(env);
-  const foliage=buf('gardenSpray',x,z),pinnae=buf('gardenLeaf',x,z);
-  const bark=lin('#635549'),green=lin('#756f37');
+  const foliage=buf('gardenSpray',x,z);
   // Fold each shoot longitudinally. Variation in roll and the two
   // independently lit halves keep edge-on shoots visible along the lane.
   function spray(p,q,w,roll,c,brightness,slim){
@@ -586,63 +592,7 @@ export function streetPlants(env){
     const k=start;
     foliage.tri(k,k+2,k+1,k+1,k+2,k+3,k+2,k+4,k+3,k+3,k+4,k+5);
   }
-
-  // Three clumping palms on the south end of the bed. Each frond has
-  // a rising spine, an arching tip and separate, drooping pinnae.
-  const palm=['#244c3a','#365934','#405831','#4f7139'].map(lin);
-  function areca(u,v,h,lean,size){
-    const p=root(u,v),elbow=p.clone().add(V(lean*.33,h*.54,-.18));
-    const heart=p.clone().add(V(lean,h,-.15));
-    branch(p,elbow,.068,.052,bark,7);
-    branch(elbow,heart,.056,.041,green,7);
-    for(let i=0;i<14;i++){
-      const upright=i/14,a=i*2.4+lean;
-      const radial=size*(1.84-1.16*upright)*(.86+.29*r())*(1-.29*Math.max(0,Math.cos(a)));
-      const rise=size*(.62+1.33*upright),fall=size*(1.72-1.26*upright);
-      const spine=t=>offset(heart,a,radial*t,t*(rise+fall*(1-2*t)));
-      const tint=palm[Math.floor(r()*4)];
-      let last=heart;
-      for(let j=1;j<=26;j++){
-        const t=j/26,q=spine(t);
-        branch(last,q,.017-.014*t,.016-.014*t,green,3);
-        last=q;
-        if(j<5)continue;
-        for(const hand of [-1,1]){
-          const angle=a+hand*(1.21-.71*t+.12*r());
-          const len=size*(.17+.34*Math.sin(Math.PI*t))*(.86+.31*r());
-          const base=spine(t-r()*.021);
-          const width=.025*size*(1.19-.47*t);
-          const k=pinnae.nv,b=.77+.44*r();
-          const spin=Math.sin(angle),cos=Math.cos(angle);
-          for(let j=0;j<4;j++){
-            const f=j/3,L=len*f;
-            const p=offset(base,angle,L*(1.1-.31*f),L*(.46*upright-.19-.27*t-.63*f));
-            const slope=1.26*f+.19+.27*t-.46*upright;
-            const normal=V(cos*slope,1.1-.62*f,spin*slope).normalize();
-            const span=j===0||j===3?0:1;
-            for(let s=-span;s<=span;s++){
-              const node=p.clone().add(V(-spin*width*s,.005*s,cos*width*s));
-              vertex(pinnae,node,normal,tint,b*(.73+.52*f),.5+.48*s,.01+.98*f);
-            }
-          }
-          // A single root and tip, with two rows of three vertices
-          // between them. Keep both edges attached along the fold.
-          pinnae.tri(k,k+2,k+1,k,k+3,k+2,
-            k+1,k+5,k+4,k+1,k+2,k+5,k+2,k+6,k+5,k+2,k+3,k+6,
-            k+4,k+5,k+7,k+5,k+6,k+7);
-        }
-      }
-    }
-  }
-  areca(-4.42,-6.09,6.49,-.79,1.21);
-  areca(-4.46,-6.45,7.33,-.19,1.07);
-  areca(-4.54,-5.62,5.44,.38,.93);
-
-  // At the kerb the trunk divides just above the lamps. Four low limbs
-  // carry the spreading crown. The narrower leader continues between them.
-  const greens=['#324630','#3f5935','#536839','#677945','#819059'].map(lin);
-  const foot=root(4.41,.56),trunkTint=lin('#867364');
-  function limb(path,knots,segments){
+  function woodPath(foot,trunkTint,path,knots,segments){
     const curve=new CatmullRomCurve3(path.map(([u,h,v])=>foot.clone().add(V(u,h,v))));
     const axis=V(1,0,0),last=segments*(path.length-1);
     for(let i=0;i<=last;i++){
@@ -666,6 +616,76 @@ export function streetPlants(env){
     }
     return curve;
   }
+  return {root,vertex,branch,spray,woodPath};
+}
+
+export function streetPlants(env){
+  const {x,z,buf,rng,lin}=env;
+  const r=rng(180213),{root,vertex,branch,spray,woodPath}=gardenShoot(env,r);
+  const pinnae=buf('gardenLeaf',x,z);
+  const bark=lin('#635549'),green=lin('#756f37');
+  // Three clumping palms on the south end of the bed. Each frond has
+  // a rising spine, an arching tip and separate, drooping pinnae.
+  const palm=['#244c3a','#365934','#405831','#4f7139'].map(lin);
+  function areca(u,v,h,lean,size,fronds=14,steps=26){
+    const p=root(u,v),elbow=p.clone().add(V(lean*.33,h*.54,-.18));
+    const heart=p.clone().add(V(lean,h,-.15));
+    branch(p,elbow,.068,.052,bark,7);
+    branch(elbow,heart,.056,.041,green,7);
+    for(let i=0;i<fronds;i++){
+      const upright=i/fronds,a=i*2.4+lean;
+      const radial=size*(1.84-.96*upright)*(.86+.29*r())*(1-.29*Math.max(0,Math.cos(a)));
+      const rise=size*(.62+1.42*upright),fall=size*(1.72-.94*upright);
+      const spine=t=>offset(heart,a,radial*t,t*(rise+fall*(1-2*t)));
+      const tint=palm[Math.floor(r()*4)];
+      // Two leaflet pairs per stem segment. Interpolate the attachment
+      // along that same chord so the pinnae never float off the stem.
+      let start,end,taper,droop,light;
+      for(let j=1;j<=steps;j++){
+        const t=j/steps;
+        if(j%2){
+          start=end??heart;
+          end=spine((j+1)/steps);
+          taper=.91+.18*r();
+          droop=.94+.12*r();
+          light=.88+.24*r();
+        }else branch(start,end,.016-.014*(t-2/steps),.016-.014*t,green,3);
+        if(j<5)continue;
+        for(const hand of [-1,1]){
+          const angle=a+hand*(1.21-.71*t+.12*r());
+          const len=size*(.17+.34*Math.sin(Math.PI*t))*(.86+.31*r());
+          const base=start.clone().lerp(end,(j%2?.5:1)-r()*.153);
+          const width=.025*size*(1.19-.47*t)*taper;
+          const k=pinnae.nv,b=(.77+.44*r())*light;
+          const spin=Math.sin(angle),cos=Math.cos(angle);
+          for(let j=0;j<4;j++){
+            const f=j/3,L=len*f;
+            const p=offset(base,angle,L*(1.1-.31*f),L*(.46*upright-.19-.27*t-.63*f*droop));
+            const slope=1.26*f*droop+.19+.27*t-.46*upright;
+            const normal=V(cos*slope,1.1-.62*f,spin*slope).normalize();
+            const span=j===0||j===3?0:1;
+            for(let s=-span;s<=span;s+=2){
+              const node=p.clone().add(V(-spin*width*s,.005*s,cos*width*s));
+              const N=normal.clone().add(V(-spin*.26*s,0,cos*.26*s)).normalize();
+              vertex(pinnae,node,N,tint,b*(.73+.52*f),.5+.48*s,.01+.98*f);
+            }
+          }
+          // These blades are only 4 cm wide. Preserve their droop and
+          // taper but use edge normals for the fold across each pinna.
+          pinnae.tri(k,k+2,k+1,k+1,k+2,k+3,k+2,k+4,k+3,k+3,k+4,k+5);
+        }
+      }
+    }
+  }
+  areca(-4.42,-6.09,6.96,-.62,1.21);
+  areca(-4.46,-6.45,7.81,-.19,1.13);
+  areca(-4.54,-5.62,5.44,.38,.93);
+
+  // At the kerb the trunk divides just above the lamps. Four low limbs
+  // carry the spreading crown. The narrower leader continues between them.
+  const greens=['#324630','#3f5935','#536839','#677945','#819059'].map(lin);
+  const foot=root(4.41,.56),trunkTint=lin('#867364');
+  const limb=(...args)=>woodPath(foot,trunkTint,...args);
   const stem=[[0,0,0,.175],[-.05,.75,-.037,.129],[.12,2.12,.02,.124],
     [.02,2.94,-.03,.107],[-.45,4.31,-.22,.079],[.07,6.3,-.33,.062],
     [-.18,7.79,-.15,.047],[-.37,8.99,.02,.026],[-.24,10.07,.15,.009]];
@@ -781,11 +801,10 @@ export function streetPlants(env){
   // Individual clipped bushes along the two outer verges. Leave the
   // driveway, meter cabinet and blue enamel address plate clear.
   const privet=['#1e3722','#29442b','#406137','#617737','#829337'].map(lin);
-  for(const hand of [-1,1])for(let j=0;j<7;j++){
-    const u=(2.58+j*.314)*hand;
-    const bush=root(u,.547+.019*Math.cos(2.9*j));
-    const h=.684+.053*r()-.059*(j===0);
-    for(let k=0;k<76;k++){
+  function clipped(u,v,j,count=76){
+    const bush=root(u,v);
+    const h=(u<0?.766:.684)+.053*r()-.059*(j===0)+.046*Math.cos(j*2);
+    for(let k=0;k<count;k++){
       const a=k*2.4;
       // A clipped face below finer shoots turning out along the top.
       const top=k%3===0;
@@ -794,9 +813,11 @@ export function streetPlants(env){
       const tip=bush.clone().add(V(dx,h*t,dz));
       const p=bush.clone().add(V(.51*dx,.63*h*t-.042,.47*dz));
       const tint=privet[Math.floor(1.47*r()+t*(j%4===0?3.30:2.56))];
-      spray(p,tip,.134+.039*r(),(r()-.5)*2.79,tint,.68+t*.92,false);
+      spray(p,tip,.134+.039*r(),(r()-.5)*2.79,tint,.65+t*.84,false);
     }
   }
+  for(const hand of [-1,1])for(let j=0;j<7;j++)
+    clipped((2.58+j*.314)*hand,.547+.019*Math.cos(2.9*j),j);
   // Darker leaves below the trimmed tips give the hedge a continuous
   // rounded shoulder. Fill in the fork above the sitting-room window.
   for(const side of [-1,1])for(let i=0;i<30;i++){
@@ -809,4 +830,192 @@ export function streetPlants(env){
   crown(3.04,-2.19,4.15,1.69,1.48,1.61,false,12);
   crown(3.93,-1.21,2.53,1.13,.89,.89,false,6);
 
+  // The pan from the entrance shows a second, smaller cluster silhouetted
+  // between the two projecting rooms. It stands behind the round crown.
+  areca(4.24,-6.22,7.29,.54,1.17,10,14);
+  areca(4.49,-5.92,6.68,-.34,1.05,9,14);
+  for(let j=0;j<3;j++)clipped(-4.71-j*.223,.55-.06*j,7+j,51);
+  for(let j=0;j<2;j++)clipped(-2.78-.09*j,.83+.23*j,j,50);
+  // A short return follows the path beside the meter. Keep the top
+  // clipped level and the little trunks exposed below its skirt.
+  for(let i=0;i<3;i++){
+    const u=-2.67-.115*i,v=.64+i*.297;
+    const p=root(u,v),stem=p.clone().add(V(.024,.41,.019));
+    branch(p,stem,.019,.012,bark,5);
+    for(let j=0;j<4;j++){
+      const twig=offset(stem,j*2.4,.154,.087);
+      branch(stem,twig,.009,.004,bark,3);
+    }
+    clipped(u,v,i,56);
+  }
+  // Spread a few lower fans over the roadway from the existing kerb tree.
+  // Its outward arm arching over the speed hump is visible on the approach.
+  for(let i=0;i<6;i++){
+    const base=arms[i%2?0:3].getPoint(.23+.3*(i>>1));
+    const a=.78+.16*i;
+    const elbow=offset(base,a,.55+.27*r(),.14+.43*r());
+    const fork=offset(elbow,a-.54,.42+.38*r(),.25+.29*r());
+    branch(base,elbow,.035,.023,bark,5);
+    branch(elbow,fork,.022,.011,bark,5);
+    for(let j=0;j<8;j++){
+      const knot=elbow.clone().lerp(fork,(j+1)/8);
+      const bud=offset(knot,j*2.4,.31+.25*r(),r()*.55-.22);
+      branch(knot,bud,.011,.004,bark,3);
+      for(let k=0;k<10;k++){
+        const tip=offset(bud,k*2.4,.34+.24*r(),r()*.44-.16);
+        spray(bud,tip,.25+.11*r(),(r()-.5)*2.8,
+          greens[Math.floor(r()*3.4)],.89+.43*r(),true);
+      }
+    }
+  }
+  // Older growth is darker and opens up around the narrow trunk above
+  // the grass. Keep a break below the foliage at the end of each bush.
+  for(let j=0;j<4;j++){
+    const p=root(-4.46-j*.25,.47),stem=p.clone().add(V(.022,.43,.01));
+    branch(p,stem,.025,.009,bark,5);
+    for(let i=0;i<28;i++){
+      const low=offset(stem,i*2.4,.14+.089*r(),-.19+.21*r());
+      spray(low,offset(low,i*2.4,.12,.18*r()),.116+.032*r(),2*r()-1,
+        privet[i%3],.59+.38*r(),false);
+    }
+  }
+  cuttings(env,spray);
+}
+
+// The pan along 十八街 shows curtains of aerial roots under the first
+// broad canopies beyond the gate. The high crowns and main trunks are
+// street-tree instances. Attach each lower scaffold at its first fork.
+export function banyanRoots(env,sites){
+  const {lin,rng}=env;
+  const wood=['#514037','#70574b','#82695b','#806149','#ad8b68'].map(lin);
+  const bark=lin('#897263');
+  const ficus=['#263c27','#384c2e','#485633','#55673a','#697744'].map(lin);
+  for(const [index,[x,z]] of sites.entries()){
+    const r=rng(18210+index);
+    const {root,branch,spray,woodPath}=gardenShoot({...env,x,z,dx:1,dz:0},r);
+    const base=root(0,0);
+    const fork=base.clone().add(index?V(-.03,2.7,-.15):V(.16,1.93,-.13));
+    const point=(u,h,v)=>base.clone().add(V(u,h+.38*index,v));
+
+    function roots(start,len,thick){
+      const angle=tau*r(),bend=.06+.13*r();
+      for(let i=0;i<(thick?11:7);i++){
+        const phase=angle+2.4*i;
+        const radius=(i===0?.036:.008+.011*r())*(thick?1.27:.93);
+        const spread=.032+.116*r(),reach=len*(i===0?1:.46+.51*r());
+        const c=wood[i?Math.floor(r()*4.6):0];
+        let a=start;
+        for(let j=1;j<=4;j++){
+          const t=j/4;
+          // Sweep out from a common attachment, then straighten under
+          // the weight of the strand. The tips hang almost vertically.
+          const splay=spread*Math.sin(t*1.89);
+          const b=offset(start,angle+.43*Math.sin(t*2.8),bend*t,-t*reach);
+          b.add(V(splay*Math.sin(phase+t*2.1),0,splay*Math.cos(phase+t*2.1)));
+          // The low tails curl back towards the wall. Leave headroom
+          // along the kerb, even on the outside of the nearest crown.
+          b.z=Math.max(b.z,-1.31-Math.max(0,b.y-base.y-2.48));
+          const size=radius*(1-.91*t);
+          branch(a,b,size+radius*.24,size,c,3);
+          a=b;
+        }
+      }
+    }
+
+    for(const [i,[a,b,c]] of [
+      [point(.67,2.64,-.73),point(1.46,3.22,-1.21),point(2.11,4.17,-1.39)],
+      [point(-.58,2.77,-.41),point(-1.63,3.21,-1.04),point(-2.12,4.29,-1.48)],
+      [point(.16,2.89,-.91),point(-.52,3.65,-1.78),point(-.81,4.18,-2.92)]
+    ].entries()){
+      const path=[fork,a,b,c].map((p,j)=>[p.x,p.y-base.y,p.z,[.146,.104,.072,.029][j]]);
+      const limb=woodPath(base,bark,path,7,3);
+      roots(a,i===2?.87:1.19+.45*r(),false);
+      roots(limb.getPoint(.51),i===2?.71:1.29+.46*r(),i===0);
+      roots(limb.getPoint(.72),i===2?1.05:1.38+.47*r(),false);
+      for(let j=0;j<3;j++){
+        const origin=limb.getPoint(.70+.15*j);
+        const az=2.4*j+1.92*i+.64*index;
+        const arm=offset(origin,az,.7+.37*r(),.13+.57*r());
+        branch(origin,arm,.039,.016,wood[1],4);
+        for(let k=0;k<5;k++){
+          const tip=offset(arm,az+k*2.4,.36+.32*r(),.63*r()-.24);
+          branch(arm,tip,.017,.005,wood[0],3);
+          for(let n=0;n<14;n++){
+            const leaf=offset(tip,n*2.4,.35+.42*r(),.76*r()-.44);
+            const sun=leaf.y-tip.y;
+            spray(tip,leaf,.27+.16*r(),2.8*r()-1.4,
+              ficus[Math.floor(3.95*r()+sun+.47)],.87+.34*r()+sun,false);
+          }
+        }
+      }
+    }
+  }
+}
+
+// Prunings just inside the blue arrow. Thick pale cuts point towards
+// the gate. Fine twigs splay out around the toe of the sign.
+function cuttings(env,spray){
+  const {lin,rng,x,z,buf}=env,r=rng(18431);
+  const {root,branch,vertex}=plantFrame(env,r);
+  const soil=(u,v,h=0)=>root(u,v).add(V(0,.175+h,0));
+  const bark=['#766958','#928874','#685c51','#8b8072'].map(lin);
+  const ends=lin('#d4b985');
+  const foliage=['#455435','#424d3e','#5a694c','#6e6741','#89916f'].map(lin);
+  for(let i=0;i<12;i++){
+    const v=1.455+.176*Math.sin(i*2.4),lift=.01+i*.029;
+    const a=soil(-2.95-.51*r(),v+.23*r()-.115,.017+lift*r()*.68);
+    const b=soil(-3.57-.39*r(),v+.19*r()-.1,lift+.062*r());
+    const c=soil(-4.19-.63*r(),v+.18*r()-.16,.017+lift*.84);
+    const bend=a.clone().lerp(b,.33).add(V(.01,.078*r()-.014,.16*r()-.08));
+    const size=.009+.027*r(),wood=bark[i%4];
+    branch(a,bend,size,size*.91,wood,6,ends);
+    branch(bend,b,size*.98,size*.62,wood,5);
+    branch(b,c,size*.69,size*.32,wood,4);
+    const fork=offset(bend,Math.PI-.81+r()*1.62,.17+.26*r(),.12*r());
+    branch(bend,fork,size*.58,.007,wood,4);
+    if(i===2){
+      const low=soil(-5.11,1.34,.031);
+      branch(c,low,.012,.005,wood,4);
+      for(let j=0;j<9;j++){
+        const node=c.clone().lerp(low,(j+1)/9);
+        const bud=offset(node,j*2.4,.093,.041);
+        branch(node,bud,.005,.002,wood,3);
+        for(let k=0;k<3;k++)
+          spray(bud,offset(bud,k*2.4,.128,.077),.079,j+1.9*k,foliage[(j+k)%4],.88,false);
+      }
+    }
+    for(let j=0;j<6;j++){
+      const p=j===0?fork:j===3?b.clone().lerp(c,.52):j%2?b:c;
+      const q=offset(p,Math.PI+(j<3?-1:1)*(.54+.71*r()),.10+.14*r(),r()*.092);
+      branch(p,q,.009,.003,wood,3);
+      for(let k=0;k<(j?5:2);k++){
+        const tip=offset(q,2.4*k+i,.096+.132*r(),r()*.154-.082);
+        spray(q,tip,.097+.036*r(),r()*2.8-1.4,foliage[(i+j+k)%5],.35+.058*i,false);
+      }
+    }
+  }
+  // Short blades remain between the curb stones and the swept earth
+  // under the hedge. A few detached leaves lie along that bare margin.
+  const leaves=buf('gardenLeaf',x,z);
+  const grass=['#536431','#7a7838','#948249','#917648','#708341'].map(lin);
+  for(let i=0;i<471;i++){
+    const u=-2.68-2.43*r(),v=.85+r()*(1.26-.49*(u+4.06)**2);
+    if(Math.hypot(u-signBase[0],v-signBase[1])<.099)continue;
+    const p=soil(u,v,-.015),a=tau*r(),fallen=i%6===0;
+    if(fallen)p.y+=.026;
+    for(let j=0;j<(fallen?1:3);j++){
+      const b=a+2.4*j,w=fallen?.015:.006;
+      const tip=offset(p,b,fallen?.038:.026,fallen?.008:.033+.041*r());
+      const k=leaves.nv,n=V(-Math.cos(b),fallen?4:.45,-Math.sin(b)).normalize();
+      const tint=grass[(i+j)%5];
+      for(const side of [-1,1])
+        vertex(leaves,offset(p,b+Math.PI*.5,side*w,0),n,tint,.53,.5+.46*side,.1);
+      vertex(leaves,tip,n,tint,1,.5,.91);
+      leaves.tri(k,k+1,k+2);
+      if(fallen){
+        vertex(leaves,offset(p,b,-.027,.004),n,tint,.71,.5,.02);
+        leaves.tri(k+1,k,k+3);
+      }
+    }
+  }
 }

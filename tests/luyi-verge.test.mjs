@@ -4,7 +4,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
-import {gardenBlocked,gardenTrees,gardenCuts,gardenFenceX,gardenSpaces,gardenAprons} from '../garden-lane.js';
+import {gardenBlocked,fenceCars,gardenTrees,gardenCuts,gardenFenceX,gardenSpaces,gardenAprons} from '../garden-lane.js';
 import {luyiVerge,luyiCars,onLuyiVerge} from '../luyi-verge.js';
 import {footprint,poseParkedCars,parkingHeights} from '../parking-pose.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
@@ -32,7 +32,7 @@ test('the balcony pair reaches the QX80 slab without a lip or painted bays',()=>
   assert.ok(grey.z<white.z&&white.z<infiniti.z);
   assert.ok(Math.cos(grey.s)>.99&&Math.cos(white.s)<-.99);
   assert.ok(white.c.every((channel,i)=>channel>grey.c[i]+.45));
-  const [west,east,seam]=gardenAprons[gardenSpaces.indexOf(infiniti)];
+  const [west,east,seam]=gardenAprons[1+fenceCars.indexOf(infiniti)];
   const length=pack.head.cars[white.parkModel].geo.s[2];
   assert.ok(infiniti.z-infiniti.halfLength-(white.z+length/2)>.65);
   let matched=0;
