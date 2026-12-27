@@ -68,8 +68,11 @@ export function laneMarks(r,crossings=[],school=false){
       if(b-a>.36)marks.push([a,b,offset-.07,offset+.07]);
     }
   };
+  // The two parking aisles south of the roundabout have no lane
+  // dividers in either direction. Keep the end crossings independent.
+  const aisle=(r.i===17||r.i===18)&&r.n==='祈福大道'&&r.one===1&&r.w===10.6;
   if(!r.one&&r.w>6)dash(0,school?75.5:8,r.len-8,3,4.5);
-  else if(r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
+  else if(!aisle&&r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
     // A mid-block zebra is approached along the direction of travel,

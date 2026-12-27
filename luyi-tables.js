@@ -1,8 +1,8 @@
 import {at} from './road-surface.js';
 import {laneMarks} from './road-markings.js';
 
-// May 2017, from the northern barrier down to the palms, then across
-// 第十九街 and the two parking aisles along 祈福大道. Each row specifies
+// May 2017 estate streets and December 2022 at the two sides of
+// the 祈福名都 driveway on road 20. Each row specifies
 // the nearest complete road cell clear of junctions and lane dashes.
 const sites=[
   [580,'绿怡东路',9,[
@@ -21,9 +21,18 @@ const sites=[
     [295.5,-153.93,-280.20],[349.5,-153.41,-226.21]]],
   [8,'祈福大道',10.6,[
     [433.5,-129.87,-392.07],[241.5,-129.16,-200.07],[112.5,-128.64,-71.07]]],
+  [17,'祈福大道',10.6,[[682.5,-124.89,167.02],[562.5,-123.77,287],
+    [484.5,-123.44,365],[343.5,-122.92,506]]],
+  [18,'祈福大道',10.6,[[112.5,-150.38,245.75],[193.5,-152.45,326.71],[331.5,-151.96,464.71]]],
+  [20,'',7.6,[[1798.5,-642.09,-129.02],[1843.5,-597.09,-129.19]]],
+  [5,'环湖南路',9,[[28.5,149.9,870.1],[88.5,209.9,870.1],[139.5,260.9,870.12]]],
+  [6,'绿怡南路',10,[[193.5,-519.31,89.19],[184.5,-528.31,89.29]]],
   [192,'学院路',11,[[649.5,238.97,59.20],[688.5,238.88,98.2],[754.5,238.73,164.2],
     [838.5,238.53,248.2],[913.5,238.4,323.2]]],
-  [622,'',7.6,[[763.5,115.4,107],[664.5,115.68,206],[433.5,116.27,437]]],
+  [622,'',7.6,[[763.5,115.4,107],[664.5,115.68,206],[433.5,116.27,437],
+    [298.5,116.58,572],[163.5,116.98,707],[28.5,117.28,842]]],
+  [621,'环湖西路',9,[[229.5,237.98,599.4],[298.5,237.88,668.4],
+    [388.5,237.76,758.4],[478.5,237.63,848.4]]],
   [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]]
 ];
 
@@ -31,23 +40,27 @@ export function luyiTables(roads,crossings){
   const out=[];
   for(const [id,name,width,stations] of sites){
     const r=roads[id];
-    if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8))continue;
-    const marks=laneMarks(r),half=id===48?3.5:width/2-.7,band=id===593;
+    if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8||id===17||id===18))continue;
+    const marks=laneMarks(r);
+    // On the west parking aisle the angled bays project inside the
+    // mapped road width. Leave room for bumpers beside the first crest.
+    const half=id===48?3.5:id===18?3:width/2-.7;
     for(const [d,X,Z] of stations){
       if(d+1.5>r.len||r.L.some(a=>Math.abs(a-d)<1.5))continue;
       const [x,z,tx,tz]=at(r,d);
       if(Math.hypot(x-X,z-Z)>.085)continue;
       if(marks.some(([a,b])=>a<d+.96&&b>d-.96))continue;
-      // The northernmost 湖景路 table is parallel to the adjacent
+      // The 福怡路 junction pair and north 湖景路 table adjoin a
       // zebra. Compare their extents along the lane in that case.
       if(crossings.some(([a,b,R])=>{
-        if(id===622&&d===763.5&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
+        if((id===622&&d===763.5||id===6)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
           return Math.abs((a-x)*tx+(b-z)*tz)<4.1;
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
+      const band=id===593||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?22:id===48?11:Math.round(half*3.36)});
+        count:band?(id===593?22:36):id===48?11:id===5?12:Math.round(half*3.36)});
     }
   }
   return out;
@@ -57,6 +70,7 @@ export function luyiTables(roads,crossings){
 // along the same kerb. Preserve their direction and the scene's random order.
 export function clearTableParking(t){
   if(t.k!==4)return;
+  if(t.x===-639.5&&t.z===-126.2)t.x=-646;
   if(t.x===112.6&&t.z===104.7){t.x=112.7;t.z=123.3}
   if(t.x===265.8&&t.z===366.4)t.x=272;
   if(t.x===234&&t.z===249.7)t.z=243.5;

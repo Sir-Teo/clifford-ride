@@ -10,7 +10,7 @@ import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
 
-const north=[-480,-326,-107,5], south=[165,263,361,459,557,655,753];
+const north=[-480,-326,-107,5], south=[655,753];
 const fuyi=[-98,-2,67,240,420,600];
 const sites=[
   [7,'',north],[8,'祈福大道',north],[18,'祈福大道',south],[17,'祈福大道',south],

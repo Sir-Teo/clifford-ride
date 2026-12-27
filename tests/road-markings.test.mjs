@@ -38,6 +38,15 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
   assert.ok(dashes>1000);
 });
 
+test('the parking aisles on 祈福大道 have end bars and no lane dividers',()=>{
+  const map=zebraCrossings(W.roads);
+  for(const i of [17,18]){
+    const r=W.roads[i],marks=laneMarks(r,map.get(r));
+    assert.ok(marks.length>0&&marks.every(([, ,l,h])=>h-l>2));
+    assert.ok(laneMarks({...r,n:'other'}).length>0);
+  }
+});
+
 test('paint follows every diagonal on sloping and uneven concrete without overlaps or gaps',()=>{
   const batch=new W.Buf(),stations=[0,2,3.1,6],cols=[[-3],[0],[3]];
   const height=(i,j)=>Math.sin(i*9+j*2);
