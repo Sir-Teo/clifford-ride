@@ -1,7 +1,7 @@
 // 祈福集团中心. Window colours, mullions, fins, the planted parapet
 // and the double-height entrance are based on the photos in docs/office.md.
 import {MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
-import {conventionFront} from './office-convention.js';
+import {conventionFront,lobbyRoom} from './office-convention.js';
 import {tower,podium} from './office-site.js';
 
 export const terrace=23.35;
@@ -111,7 +111,13 @@ function shoppingWing(W,t){
     const {wall,box,L}=frontage(W,y,i===-1?[640.53,-971]:podium[i],podium[i+1]);
     const bays=Math.max(1,Math.round(L/1.37));
     wall(0,L,-4.8,-.1,.047,black,1,1,'plain');
-    wall(0,L,-.1,5.32,.05,[.38,.45,.47],bays,1);
+    const pane=(u,v,d)=>wall(u,v,-.1,5.32,d,[.38,.45,.47],bays*(v-u)/L,1);
+    const door=lobbyRoom.x-podium[1][0],a=door-lobbyRoom.half,b=door+lobbyRoom.half;
+    if(i===1){
+      pane(0,a,.05);
+      pane(a,b,-lobbyRoom.depth);
+      pane(b,L,.05);
+    }else pane(0,L,.05);
     wall(0,L,5.32,terrace,.05,[.83,.87,.93],bays,4);
     for(let j=0;j<5;j++){
       const h=5.32+j*(terrace-5.32)/4;
@@ -119,8 +125,10 @@ function shoppingWing(W,t){
     }
     for(let j=0;j<bays;j+=4){
       const u=(j+.5)*L/bays;
-      box(u,-4,.11,.42,9.35,.285,black);
-      for(const d of [-.149,.149])box(u+d,-2.8,.262,.025,8.1,.031,steel);
+      if(i!==1||u<a-.21||u>b+.21){
+        box(u,-4,.11,.42,9.35,.285,black);
+        for(const d of [-.149,.149])box(u+d,-2.8,.262,.025,8.1,.031,steel);
+      }
       if(i===1&&u+630.2>676&&u+630.2<683)continue;
       if(i===1||i===0)for(const j of [0,1,2,3]){
         const h=6.21+4.49*j;

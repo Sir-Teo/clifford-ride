@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {conventionKerb,conventionPost,entrances} from '../office-convention.js';
+import {conventionKerb,conventionPost,entrances,lobbyRoom} from '../office-convention.js';
 import {tower,podium} from '../office-site.js';
 import {makeOfficeTower,terrace,roof} from '../office-tower.js';
 
@@ -40,7 +40,11 @@ test('tower and podium curtains cover the entire combined perimeter with outward
     return Math.abs(dx*n[0]+dz*n[2])<.12&&u>=-.1&&u<=Math.hypot(b[0]-a[0],b[2]-a[2])+.1;
   });
   for(const [r,height] of [[p,2],[p,terrace-1],[tower,terrace+2],[tower,roof-1]]){
-    sample(r,.5,(x,z,nx,nz)=>assert.ok(coversWall(x,z,nx,nz,lo+height),[x,z,height].join()));
+    sample(r,.5,(x,z,nx,nz)=>{
+      const recessed=z===podium[1][1]&&height===2&&Math.abs(x-lobbyRoom.x)<lobbyRoom.half;
+      const Z=recessed?z-lobbyRoom.depth:z;
+      assert.ok(coversWall(x,Z,nx,nz,lo+height),[x,Z,height].join());
+    });
   }
   assert.ok(mats.officePane.map&&mats.officePane.emissiveMap);
   assert.ok(night.some(([mat,k])=>mat===mats.officePane&&k>0));
@@ -178,4 +182,16 @@ test('the island post carries the street lamp and the tapers hug the kerb clear 
       top+=h;
     }
   }
+});
+
+test('the signed lobby has a clear sightline to borrowed light beyond its second doors',()=>{
+  const {x,depth}=lobbyRoom,z=podium[1][1];
+  const light=boxes.find(b=>b.m==='lobbyDaylight');
+  assert.ok(light.h>2&&light.z<z-depth+.3);
+  const y=light.y+1.39;
+  for(let d=-depth+.5;d<1.02;d+=.08){
+    assert.ok(!boxes.some(b=>covers(b,x,z+d)&&y>=b.y&&y<=b.y+b.h));
+  }
+  const [,afterDark,day]=night.find(([m])=>m===mats.lobbyDaylight);
+  assert.ok(afterDark<.1&&day>1);
 });
