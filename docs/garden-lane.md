@@ -10,7 +10,11 @@ Open `#pan18` or choose **18th Street · Panorama** in the viewpoint menu. Press
 
 The [camera path](../garden-pan.js) follows the supplied phone video. The opening view lines up the arrow and speed limit above the [white saloon](../garden-saloon.js). At 3.75 seconds, the two inspection covers frame the gate approach. At 8.62 seconds the blue street plate and second pair of signs sit above the dark green SUV. The [projection tests](../tests/garden-lane.test.mjs) use the phone's 720 × 1280 frame. Wider screens show more to either side.
 
-The short approach at the start is an estimate from the apparent size of the signs. It settles at the existing viewpoint by 3.49 seconds. The saloon's nose and wheelbase, the pinyin spacing and the woven hat on the scooter are interpretations. The car uses a blank plate. The video and its audio stay outside the game.
+The camera follows the motion of 253 frames at 29 fps. Tracking corners from one frame to the next gave the turn rate, tilt and slight roll. The two poles, gate lamps, inspection covers and roof corners constrained the direction and the small changes in eye position. The model preserves the wrist correction just before the phone stops. The fitted vertical field of view is 69.92°. Translation and focal length are estimates because different combinations can put the same object in the same place on screen.
+
+For 53 visible centres of signs, lamps and inspection covers, the mean screen distance between the model and the hand-marked positions fell from 35.6 pixels in `cf6142f` to 20.7 pixels. These marks helped fit the camera. They measure the fit of these particular landmarks and cannot establish the accuracy of the entire street. The largest remaining discrepancy is about 78 pixels on the nearer gate lamp 25 frames into the recording. The gate uses the same width, posts and lighting fixtures from the street and both landings.
+
+The [sun angle](../garden-daylight.js) places the opening saloon in shade and a strip of light behind the spare tyre. The photographer casts a shadow near the last footfall in the daylight panorama. The [road and vehicle notes](garden-traffic.md) describe the fictional registrations and the details obscured by the SUV. The recording, audio and original photographs stay outside the game.
 
 ## Six fixed views of No. 2
 
@@ -27,9 +31,11 @@ Fitting the lamps and the two lids brought the road about 3.3 m closer to the ga
 
 The street and courtyard photographs show both faces of the entrance. The [street view](https://teozeng.dev/clifford-ride/#no2) looks across the tiled apron towards the dark gate. The horizontal row of gold flowers sits below the paired handles. Look for the water pipe on the utility side and the blue number plate on the opposite pier. The unmarked concrete extends to a tiled apron with a dropped edge. The small speed hump just west of the gate uses the same tyre contact model as the larger avenue crossings.
 
-Turn around [inside the courtyard](https://teozeng.dev/clifford-ride/#portico) to see the recessed entrance, the basketball hoop to the left, two levels of black X rails and the weathered cornice over the turquoise window. The character on the door and the left-hand Spring Festival couplet follow the photograph. The obscured right-hand text, lintel greeting and interior furnishings are illustrative.
+The [paving at the bend](../garden-concrete.js) follows the supplied film. The opening frame shows a short joint beside the saloon. At 3.75–5.32 seconds a broken transverse seam passes between the two [inspection covers](../garden-corner.js), and a paler repair meets the far edge of the rougher panel. The grille slots point towards the gate. A second seam and fine broom marks are visible behind the green SUV at 8.61 seconds. The concrete continues onto a small apron under the scooter. Its extent, the cover patterns and the number of diagonal [rubber bands](../speed-humps.js) are estimates. The lettering on the castings is unreadable. Both graphics modes use the same cut lines and contact shading beneath parked vehicles.
 
-The [view through the handrail](https://teozeng.dev/clifford-ride/#terrace) uses the line between the crest and the red no-entry sign to estimate the camera position on the western landing. The three bays of black ironwork and the two tiled posts frame both globe lamps. The slight angle of the rail and the lower lattice are estimates. The [projection check](../tests/garden-lane.test.mjs) compares the crest, sign centre and both ends of the handrail with the 16∶9 image. Compare the same scene [over the railing](https://teozeng.dev/clifford-ride/#garden). The newer photographs show the dark infill below the rosettes, a small latch, a round glossy crown on the left and lighter, open foliage on the right. They also show two scooters and a [white car followed by a grey car](luyi-verge.md) farther along the fence. The older view informed the near parking angle. Vehicles changed between photographs. The ride shows the white Mercedes at the gate and the black Infiniti farther along the fence.
+Turn around [inside the courtyard](https://teozeng.dev/clifford-ride/#portico) to see the recessed entrance, the basketball hoop to the left, two levels of black X rails and the weathered cornice over the turquoise window. The character on the door and the left-hand Spring Festival couplet follow the photograph. The obscured right-hand text, lintel greeting and interior furnishings are illustrative. See [No. 2 and the nearby villas](garden-pan-architecture.md) for the window, roof and planting details visible from each side.
+
+The [view through the handrail](https://teozeng.dev/clifford-ride/#terrace) uses the line between the crest and the red no-entry sign to estimate the camera position on the western landing. In the supplied landing photograph each of the three crossed panels has its own pair of uprights. Slim vertical rods descend from the short bars inside the X shapes. The [ironwork](../garden-no2.js) has a narrow lip along the handrail, collars at the square posts and a stepped centre at each crossing. Dark marks collect under the [mosaic caps](../garden-no2-finish.js). The angle, finish and portions below the photograph are estimates. The [projection check](../tests/garden-lane.test.mjs) compares the six uprights, both caps, handrail ends, crest and sign with the 1280 × 720 image. Compare the same scene [over the railing](https://teozeng.dev/clifford-ride/#garden). The newer photographs show the dark infill below the rosettes, a small latch, a round glossy crown on the left and lighter, open foliage on the right. They also show two scooters and a [white car followed by a grey car](luyi-verge.md) farther along the fence. The older view informed the near parking angle. Vehicles changed between photographs. The ride shows the white Mercedes at the gate and the black Infiniti farther along the fence.
 
 Switch views with the menu under the house name. Drag to turn your head and zoom with the wheel or a pinch. The camera stays put when zooming. Use **Ride 18th Street** to place the bike at the start of the street. Distances between the house, gate and lane, concealed sides of the villa and the position of the landing are estimates. The source photographs and actual registration marks are omitted.
 
@@ -129,13 +135,33 @@ The [towers across 学院路](wonderland-balconies.md) now have paired loggias, 
 
 The [vehicle glass](../garden-cars.js) combines the live sky with three 512 × 256 panoramas captured at the SUV parking positions. They share a 512 × 768 texture. The image moves across the curved glass with the camera. The stationary street image cannot reflect passing traffic or show exact parallax between the four corners of a vehicle. The shader softens small reflections with distance, and the local contribution dims with the sky light.
 
-To update the panoramas after changing the gate, the lane or the parking poses, run a local web server in the repository. With Playwright and Chromium installed, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/` against that server. Set `CHROMIUM_PATH` for a system browser. The script writes the car captures to [one 512 × 768 texture](../tex/garden-street.webp) and a view across the courtyard to a [separate 512 × 256 window texture](../tex/garden-window.webp). The latest captures include the higher tree by the school gate, pale tiled piers and the gold handles on the gate of No. 2. The tool hides traffic and pedestrians, then checks each view for a transparent sky and solid surfaces before saving it. The live sky supplies the colour above the roofs at every hour.
+To update the panoramas after changing the gate, the lane or the parking poses, run a local web server in the repository. With Playwright and Chromium installed, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/` against that server. Set `CHROMIUM_PATH` for a system browser. The script writes the car captures to [one 512 × 768 texture](../tex/garden-street.webp) and a view across the courtyard to a [separate 1536 × 768 window texture](../tex/garden-window.webp). Append `--window` to refresh the courtyard reflection alone. The latest captures include the higher tree by the school gate, pale tiled piers and the gold handles on the gate of No. 2. The tool hides traffic and pedestrians, then checks each view for a transparent sky and solid surfaces before saving it. The live sky supplies the colour above the roofs at every hour.
 
 The [lettering sheet](../tex/garden-lettering.png) keeps the signs and couplets legible on devices without Chinese fonts. To recreate it with Noto Sans CJK SC and Noto Serif CJK SC installed, use the same local server and run `node tools/garden-lettering.cjs http://127.0.0.1:8000/`. The sheet contains only the painted text and sign backgrounds. Local fonts provide a fallback if the sheet fails to load.
 
 ## Verification
 
 Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` checks manual street starts and touch controls. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/manual.cjs` against the source server to check outlines and parked cars.
+
+### Private frame and photograph comparison
+
+To capture the live player, set `RIDE_URL` to the running game or the offline HTML file URL and `CHROMIUM_PATH` to a local Chromium executable. With Playwright installed, run `node tools/pan-footage.cjs /tmp/ride-pan`. The tool starts playback, records 253 numbered 720 × 1280 frames and visits the courtyard and terrace at the two original photo sizes. Encode just the game with `ffmpeg -framerate 29 -i /tmp/ride-pan/%03d.png -pix_fmt yuv420p -crf 15 -an /tmp/ride-pan.mp4`.
+
+To review the original recording beside the game, install FFmpeg with libx264 and use a Chromium browser with H.264 playback. From the project directory, first build the game and capture the frames. Set `MOVIE`, `COURTYARD` and `TERRACE` to the paths of the original clip, the portrait photo of the door and the landscape photo of the railing, respectively.
+
+```sh
+mkdir -p dist
+python3 -B tools/standalone.py dist/clifford-offline.html
+RIDE_URL="file://$PWD/dist/clifford-offline.html" node tools/pan-footage.cjs /tmp/ride-pan
+python3 -B tools/pan-review.py /tmp/ride-pan "$MOVIE" "$COURTYARD" "$TERRACE"
+node tests/pan-review.cjs
+```
+
+Open `dist/18th-street/index.html` locally. The first tab pairs the 253 frames by index. Use the landmarks to jump to a moment, then step one frame at a time. The **Courtyard** and **Terrace** tabs place each photograph over a render at the same resolution. Drag the divider or switch to either image. Each tab links to its playable view.
+
+Keep this directory private. It contains both original photographs and a silent comparison showing the recording. Git ignores the directory. The offline game and `18th-street.mp4` only contain game assets.
+
+### Other checks
 
 After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).
 

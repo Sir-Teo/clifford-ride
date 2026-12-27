@@ -1,0 +1,59 @@
+// Test the local comparison after tools/pan-review.py. Use a browser with AVC playback.
+const assert=require('node:assert/strict');
+const {resolve}=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright');
+
+async function review(browser,width,height){
+  const touch=width<900;
+  const page=await browser.newPage({offline:true,viewport:{width,height},hasTouch:touch});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  await page.goto(pathToFileURL(resolve('dist/18th-street/index.html')).href);
+  await page.waitForFunction(()=>document.querySelector('video').readyState>=2);
+  const video=page.locator('video');
+  const size=await video.evaluate(v=>[v.videoWidth,v.videoHeight,Math.round(v.duration*29)]);
+  assert.deepEqual(size,[1440,1280,253]);
+  async function layout(key){
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    assert.equal(await page.getAttribute('#open','href'),'../clifford-offline.html#'+key);
+  }
+  await layout('pan18');
+  await page.click('#play');
+  await page.waitForFunction(()=>document.querySelector('video').currentTime>.2);
+  await page.click('#play');
+  await page.click('[data-frame="109"]');
+  await page.click('[data-step="1"]');
+  await page.waitForFunction(()=>!document.querySelector('video').seeking);
+  assert.equal(await page.textContent('#counter'),'111 / 253');
+  assert.equal(await video.evaluate(v=>Math.floor(v.currentTime*29)),110);
+  for(const [key,w] of [['portico',720],['terrace',1280]]){
+    await page.click('[data-view="'+key+'"]');
+    await page.waitForFunction(w=>document.querySelector('#render').naturalWidth===w&&
+      document.querySelector('#original').naturalWidth===w,w);
+    await layout(key);
+    for(const n of [0,100,50]){
+      await page.click('[data-divide="'+n+'"]');
+      assert.equal(await page.inputValue('#split'),String(n));
+      assert.equal(await page.isVisible('#rule'),n===50);
+    }
+    const slider=page.locator('#split');
+    await slider.scrollIntoViewIfNeeded();
+    const {x,y,width:w1,height:h}=await slider.boundingBox();
+    if(touch)await page.touchscreen.tap(x+w1*.3,y+h*.5);
+    else await slider.click({position:{x:w1*.3,y:h*.5}});
+    assert.ok(Math.abs(30-Number(await slider.inputValue()))<4);
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Local comparison passed',width,height);
+  await page.close();
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  try{
+    for(const [width,height] of [[1280,800],[390,844],[320,700],[844,390]])
+      await review(browser,width,height);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

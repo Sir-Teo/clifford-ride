@@ -1,0 +1,13 @@
+# The turn into 绿怡花园十八街
+
+In [the panorama](../index.html#pan18), compare the supplied 6-34395.mov with these three moments. The same vehicles and posts are visible from [the balcony](../index.html#terrace). The source clip and photographs stay outside the game.
+
+* **Opening.** The white saloon has a smoked light bar that dips towards the registration recess, a curved hatch seam and paired oval exhaust outlets. The two traffic discs stand on a green pole. The arrow has a long stem and notches under the head. The small badge shapes on the saloon are estimates. The lettering and exact variant are uncertain.
+* **6.4 seconds.** The G9 has a broad satin rear pillar, bright split spokes, a narrow strip over the side glass and a much darker sill insert. The [car model](../garden-4x4.js) adds sidewall ribs, window trim and recessed rear lamp rings. The refreshed [street panoramas](../tex/garden-street.webp) sample the lane at the three parked SUV positions, with the sky and moving traffic excluded. Their apparent height on the side glass and the dust colour on the tyres are estimates.
+* **8.62 seconds.** The blue panel above the roof reads 绿怡花园十八街. The game spaces the seven characters independently and retains the earlier pinyin transcription. The second pair of discs turns roughly seven degrees toward the corner to fit its apparent width. Both pairs have rolled edges and rounded uprights. The near scooter has a drilled front brake disc and a hat with narrow woven bands. The fold, fairing and wheel hardware are interpretations.
+
+The supplied 1280 × 720 balcony photograph shows a small two-wheeler between the gate and the SUV. The game uses a pair of parked scooters with a rear carrier on the nearer one. The second scooter, carrier shape and their exact orientation are less certain where trees obscure the scene. The service lane retains a grey vehicle beyond the white car. Its position, paint and the gap to the QX80 are estimated from the photograph and the existing [verge measurements](luyi-verge.md). The parked vehicles share a single layout across views, so the relative sizes and occlusion differ slightly from the photographs.
+
+The saloon and the G9 use [fictional plate designs](plates.md) from the existing fleet sheet. Both ends of the G9 use the same green tile. If the detailed fleet is unavailable the panels retain their plain colours. No registration was transcribed from the footage.
+
+Run `node --test tests/garden-{traffic,lane,cars,4x4}.test.mjs tests/luyi-verge.test.mjs` to check the wheel contacts, scooter and carrier clearance, plate orientation, sign projections and separation of parked vehicles.
