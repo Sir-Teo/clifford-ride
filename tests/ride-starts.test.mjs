@@ -12,7 +12,7 @@ const {nearRoad}=roadIndex(W.roads);
 
 const streets=`maingate metrob ride18 turn18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
-    station mingdu huoli yuxian yuxiuclimb gymroad elite serenity yuxiangate breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
+    station mingdu huoli yuxian yuxiuclimb gymroad moonentry moonwalk breezeentry rainbowdrive elite serenity yuxiangate breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
 
 test('street bookmarks start on the road without a route, speed or camera override',()=>{
@@ -38,7 +38,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'seventh','springbridge','clubdrive','mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{

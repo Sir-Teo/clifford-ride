@@ -638,7 +638,7 @@ const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 // Keep the rider on the same concrete, paving and ramps as the tyres.
 // Only the mapped footbridge spans are hard surfaces over the pools.
 const formerApron=(x,z)=>D.oldYard&&x>=239&&x<=396&&z>=-997&&z<=-891&&yardApronBlocked({x,z,k:0});
-const courtPaving=(x,z)=>formerApron(x,z)||(D.yuxiu&&yuxiuLift(x,z)>0)||
+const courtPaving=(x,z)=>formerApron(x,z)||(D.shan&&shanLift(x,z,D.shan.sites,ground)>0)||(D.yuxiu&&yuxiuLift(x,z)>0)||
   (D.estatesSchool&&estatesLift(x,z,ground)>0)||(D.mingdu&&(mingduGateLift(x,z)>0||mingduLift(x,z,ground)>0))||
   (D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
   (D.huoli&&(gateLift(x,z)>0||(x>=25&&x<=45&&z>=-738&&z<=-666&&huoliMap.spans.some(p=>W.inside(p,x,z)))));

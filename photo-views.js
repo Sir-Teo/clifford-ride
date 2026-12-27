@@ -237,13 +237,34 @@ export const westViews={
   '#carebasin':['Care residence · Pool and podium','祈福护老公寓 · 水景与裙楼','#carelane']
 };
 
+export const hillViews={
+  '#seventhstreet':['Spring Garden · Seventh Street','山泉居 · 七街','#seventh'],
+  '#springrail':['Spring Garden · Bridge rail','山泉居 · 白桥栏','#seventh'],
+  '#springdoor':['Spring Garden · Across the bridge','山泉居 · 过桥入户','#springbridge'],
+  '#springstream':['Spring Garden · Weirs','山泉居 · 叠水','#seventh'],
+  '#moongate':['Yueming · Entry booth','月明轩 · 入口岗亭','#moonentry'],
+  '#moonreturn':['Yueming · Inner gate','月明轩 · 内侧门楼','#moonentry'],
+  '#moonjets':['Yueming · Twelve jets','月明轩 · 十二道喷泉','#moonentry'],
+  '#moonpond':['Yueming · Pool and palms','月明轩 · 棕榈与水景','#moonwalk'],
+  '#breezepalms':['The Breeze · Palm corner','迎风阁 · 棕榈街角','#breezeentry'],
+  '#breezebooth':['The Breeze · Checkpoint','迎风阁 · 门岗','#breezeentry'],
+  '#rainbowoval':['Rainbow Court · Oval sign','倚云居 · 椭圆铭牌','#rainbowdrive'],
+  '#rainbowgate':['Rainbow Court · Fire lane','倚云居 · 消防通道','#rainbowdrive'],
+  '#breezeroad':['Rainbow Court · Parking','倚云居 · 路侧停车位','#rainbowdrive'],
+  '#crescentsteps':['Hillside Club · Market steps','半山会所 · 商铺台阶','#clubdrive'],
+  '#crescentsail':['Hillside Club · Canopy','半山会所 · 雨棚','#clubdrive'],
+  '#crescenttennis':['Hillside Club · Tennis fence','半山会所 · 网球场围栏','#breezeentry'],
+  '#crescentpools':['Hillside Club · Pool terraces','半山会所 · 双层水景','#breezeentry']
+};
+
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
   ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
   ['Villa streets','别墅街区',villaViews],
   ['Eastern schools and sport','东区学校与运动场',eastViews],
-  ['Western schools and Jinfu Road','西区学校与晋福路',westViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews};
+  ['Western schools and Jinfu Road','西区学校与晋福路',westViews],
+  ['Western hills','西部山坡',hillViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -263,7 +284,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=(Object.hasOwn(westViews,hash)||Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+    const span=(Object.hasOwn(hillViews,hash)||Object.hasOwn(westViews,hash)||Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
       ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
@@ -314,6 +335,23 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#yuzhenghall':return eye(-1270,-33,14.07,278,31,16,79);
     case '#yuzhenggym':return eye(-1314,66,19.72,273,15,25,55);
     case '#carebasin':return eye(-1347,-57,14.44,240,20,14,66);
+    case '#seventhstreet':return eye(-1302,162.7,26.42042,77,2,15,54);
+    case '#springrail':return eye(-1237.5,162,25.4575,303,4,10,60);
+    case '#springdoor':return eye(-1246.764,165.25,25.5836,0,10,17,55);
+    case '#springstream':return eye(-1216,162,25.17,283,-8,13,45);
+    case '#moongate':return eye(-998.3,693.1,48.49,32.3,-4,11,43);
+    case '#moonreturn':return eye(-979,673,45.43,241,5,16,65);
+    case '#moonjets':return eye(-973,671.6,44.75,37,-4,6,56);
+    case '#moonpond':return eye(-922,683.1,38.6,343,10,18,58);
+    case '#breezepalms':return eye(-1112.6,436,31.683,42,2,13,49);
+    case '#breezebooth':return eye(-1109,435.25,31.64,90,2.5,15,46);
+    case '#rainbowoval':return eye(-1116.85,436.22,31.52425,282,-5,3.5,55);
+    case '#rainbowgate':return eye(-1109,432,31.663,236,-5,11,47);
+    case '#breezeroad':return eye(-1114,412,32.4267,173,3,21,53);
+    case '#crescentsteps':return eye(-1093,515,29.12,82,7,16,45);
+    case '#crescentsail':return eye(-1083,501,28.44,102,9,18,53);
+    case '#crescenttennis':return eye(-1093,451,30.05,91,3,14,51);
+    case '#crescentpools':return eye(-1014.1,455.7,32.42,233,7,17,58);
     case '#buslanes':
     case '#jetfans':
     case '#hosecabinet':{

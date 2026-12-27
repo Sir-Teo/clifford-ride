@@ -120,6 +120,7 @@ async function run(browser,label){
   const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64,
     '#wonderland':119,'#mingwang':45,'#huoli':42,'#yard':44,'#busyard':47,
     '#mingduentry':83,'#estatesdrive':51,'#yuxiuclimb':96,'#yuxiuentry':32,'#gymroad':31,'#carelane':31,
+    '#seventh':120,'#springbridge':19,'#moonentry':5,'#moonwalk':9,'#breezeentry':92,'#rainbowdrive':55,'#clubdrive':31,
     '#culture':76,'#yuxian':114,'#tenniscourt':20,'#hoopcourt':28,'#elite':47,
     '#serenity':72,'#yuxiangate':20,'#yuxianfield':86,'#coveredwalk':48,
     '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
@@ -140,6 +141,41 @@ async function run(browser,label){
     await page.keyboard.up('w');
     assert.ok(leg.advance>=distance&&leg.drift<.1,label+' '+JSON.stringify(leg));
     console.log('Rode',label,distance,'m');
+  }
+  if(label==='#moonentry'||label==='#moonwalk'){
+    // Keep the two bends and every segment of the fountain circle in
+    // the recorded order. Drive the public keyboard inputs only.
+    const W=await import('../world.js');
+    const {default:data}=await import('../data/world.json',{with:{type:'json'}});
+    W.setData(data);W.prepRoads();
+    const [ring,gate,,south]=W.roads.slice(W.D.yue.start+1);
+    const route=label==='#moonentry'?[...gate.p.slice(2),...ring.p.slice(18),...ring.p.slice(1,18)]:
+      [...south.p.slice(1,5),W.at(south,105).slice(0,2)];
+    const result=await page.evaluate(path=>{
+      const b=ride.bike,held=new Set();
+      function key(name,down){
+        if(held.has(name)===down)return;
+        document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:name,bubbles:true}));
+        if(down)held.add(name);else held.delete(name);
+      }
+      let i=0,distance=0;
+      for(let j=0;j<1250&&i<path.length;j++){
+        const [x,z]=path[i];
+        if(Math.hypot(x-b.x,z-b.z)<1.93){i++;continue}
+        const angle=Math.atan2(x-b.x,b.z-z)-b.h;
+        const turn=Math.atan2(Math.sin(angle),Math.cos(angle))-.15*b.v*Math.tan(b.st)/1.12;
+        key('w',b.v<2.6);
+        key('s',b.v>3.25);
+        key('a',turn<-.055);key('d',turn>.055);
+        const X=b.x,Z=b.z;
+        ride.tick(.05);
+        distance+=Math.hypot(b.x-X,b.z-Z);
+      }
+      for(const k of held)key(k,false);
+      return {i,x:b.x,z:b.z,distance};
+    },route);
+    console.log(label,result);
+    assert.equal(result.i,route.length);
   }
   if(label==='#huoliwalk'){
     // Steer through the bends between the pools using ordinary key
