@@ -3,6 +3,18 @@
 import * as T from './lib/three.module.min.js';
 import {clubFootprint,clubParapet} from './water-club.js';
 
+// Preserve the compact map and collision rings. Replace the graphics only
+// when the export matches the two retail outlines, in edge order.
+export function bindShopRows(tops,D){
+  if(!D?.fuyi)return;
+  for(const id of [1710,1713]){
+    const ring=D.buildings[id][4];
+    const row=tops.find(t=>t.st===3&&t.floors===2&&t.p.length*2===ring.length&&
+      t.p.every(([x,z],i)=>x===ring[2*i]/10&&z===ring[2*i+1]/10));
+    if(row)row.fuyi=id;
+  }
+}
+
 function sheet(size){
   const c=document.createElement('canvas');
   c.width=c.height=size;
@@ -192,10 +204,12 @@ function fins(B,x,z,ex,ez,n,count,L,lo,top){
 }
 
 export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
+  bindShopRows(tops,D);
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
   mats.compactRoof=roofMaterial();
   for(const t of tops){
+    if(t.fuyi)continue;
     const {p,lo,st}=t;
     // The survey maximum is the north hall. The simplified shell at
     // the clock must end at the parapet supporting the west guard.
@@ -235,6 +249,11 @@ export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      // The bevel and south arcade have their own glazing and doors.
+      if(t.mall&&(i===3||i===4)){
+        R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));
+        continue;
+      }
       const count=Math.max(1,Math.round(L/(t.terrace?2.4:3.36)));
       const entry=t.terrace?i===0:edge===i;
       const start=home?(entry?1-Math.floor(count/2):2+(seed+i)%Math.max(1,4-count)):(seed+i)%4;

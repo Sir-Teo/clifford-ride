@@ -127,3 +127,22 @@ test('the compact terminal leaves exactly its south wall open for the boarding b
   }
   assert.deepEqual(wallEdges,[0,1,3,4,5]);
 });
+
+test('compact shops replace only the two exact 福怡路 rings and shade the south mall reveals',async()=>{
+  const {default:data}=await import('../data/world.json',{with:{type:'json'}});
+  const D={fuyi:true,buildings:data.buildings};
+  const rows=structuredClone(roofs.filter(t=>t.st===3&&t.floors===2));
+  const original=structuredClone(rows);
+  build(rows,undefined,D);
+  const fitted=rows.filter(t=>t.fuyi);
+  assert.deepEqual(fitted.map(t=>t.fuyi).sort(),[1710,1713]);
+  assert.deepEqual(fitted.map(t=>t.p),original.filter((_,i)=>rows[i].fuyi).map(t=>t.p));
+  const shifted=structuredClone(original);
+  for(const t of shifted)t.p[0][0]+=.01;
+  build(shifted,undefined,D);
+  assert.ok(!shifted.some(t=>t.fuyi));
+  const centre=roofs.find(t=>t.mall);
+  const fittedMall=build([centre]),generic=build([{...centre,mall:false}]);
+  assert.equal(fittedMall.compactTower.nv,generic.compactTower.nv-8);
+  assert.equal(fittedMall.compactRoof.nv,generic.compactRoof.nv+8);
+});

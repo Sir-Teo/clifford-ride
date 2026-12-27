@@ -639,9 +639,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
   const centre=tops.find(t=>t.mall);
   if(centre){
     // The illuminated lattice sits in deep shade under the north towers.
-    mats.goldScreen=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffa414,
-      roughness:.45,metalness:.22,emissiveIntensity:.3});
-    night.push([mats.goldScreen,.56,.3]);
+    goldScreen();
     const retail={...site,SHOPS,plants:PLANTS};
     wonderlandFront(centre,retail);
     wonderlandWest(centre,retail);
@@ -848,6 +846,35 @@ export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTr
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
+function goldScreen(){
+  mats.goldScreen=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffa414,
+    roughness:.45,metalness:.22,emissiveIntensity:.3});
+  night.push([mats.goldScreen,.56,.3]);
+}
+
+// Reuse the retail drawings in metres at half linear texture resolution.
+// All 39 Fuyi signs still share one sheet and both streets share the same
+// dining-room texture. Only the mall's street-facing arcade is rebuilt.
+function compactRetail(site){
+  const smallCanvas=(w,h)=>{
+    const [c,g]=cv(w/2,h/2);
+    g.scale(.5,.5);
+    return [c,g];
+  };
+  const retail={...W,...site,night,cv:smallCanvas,tx,SHOPS,plants:PLANTS};
+  const centre=tops.find(t=>t.mall);
+  if(W.D.fuyi)lakeItems.push(...makeFuyi(retail));
+  if(!centre)return;
+  goldScreen();
+  mats.lobbyGlass=mats.foyer;
+  lakeItems.push(...wonderlandSouth(centre,retail));
+  hongfuRoad(retail);
+  buildWonderlandBridges(tops,{...site,beam,V,blob});
+  const suites=tops.find(t=>t.suites);
+  if(suites)northPlaza(suites,{...retail,RB,
+    patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)});
+}
+
 // Share the gate, crossing locations, street furniture and the photographed
 // courtyard with the lighter renderer. Other roofs come from compact.json.
 export function compactLandmarks(scene){
@@ -860,6 +887,7 @@ export function compactLandmarks(scene){
   // full scene, while limiting sign textures and omitting the interiors.
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,{...o,pixelsPerMetre:60});
   const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
+  compactRetail(site);
   if(W.D.hospitalNorth)makeHospitalJunction(site);
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
   // The compact roof export retains the office name and floor datum.

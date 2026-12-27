@@ -450,8 +450,8 @@ await step(85);
 if(compact)compactLandmarks(S);
 else makeLandmarks(S);
 const terminal=W.tops.find(t=>t.terminal);
+if(schoolRoad)clippedHedges(W);
 if(!compact){
-  if(schoolRoad)clippedHedges(W);
   qiansePlaza(W);
   luyiVerge(W);
 }
