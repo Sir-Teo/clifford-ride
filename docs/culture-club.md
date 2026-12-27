@@ -17,3 +17,11 @@ A [local guide](https://m.kfang.com/gzbk/520.html) calls the courts 祈福新村
 ## Evening play
 
 The [night court photograph](https://store.is.autonavi.com/showpic/7ed45f1f5913ec15c479c203bd6067fa) shows bright banks of lights, a blue playing area and green surfacing beside the lines. Each bank now lights the court mesh, with softer light on the equipment. The same calculation uses the mast positions and deck height at [Clifford School](school-sports.md). Beam spread and colour are estimates. The lights follow the game's time settings and make no claim about current opening hours.
+
+## Along 福华七街
+
+Esri World Imagery Wayback edition 12718 shows short rows of cars facing the courts or the street. Compare the [pool frontage](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227759/427191), [court frontage](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227759/427192) and [eastern bend](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227759/427193). Tree crowns partly obscure the cars. Gaps interrupt the rows near the approaches.
+
+Both graphics settings use seven short paved groups with 21 spaces, three empty. The game keeps the existing street parking and connects both court gates to the kerb. The 2.93 m spacing, 6.44 m depth, tree positions, paint, wheel stops and occupancy are estimates. The groups can be adjusted in `culture-approach.js`. The paving, parked cars and clearance checks use the same layout.
+
+The Amap photographs above also show red stools, folded shades, fence rails, small noticeboards and angled light fittings. The game approximates their positions and leaves the notices unreadable. Gate hinges, the opening angle, surface wear and the amount of light spilling onto the approaches are inferred. All geometry and markings are drawn in the game.

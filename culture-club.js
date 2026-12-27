@@ -2,6 +2,8 @@
 // retain unnamed records pending confirmation of their uses.
 import * as T from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
+import {atClubBay,atClubThreshold,clubBays,clubEntries,clubParking,clubShade,clubThresholds} from './culture-approach.js';
+import {courtEdges} from './culture-fittings.js';
 import {wallSeed} from './architecture.js';
 
 const hash=a=>Array.isArray(a)?a.reduce((h,n)=>Math.imul(31,h)+n|0,0):null;
@@ -35,7 +37,7 @@ export function cultureClubModel(data){
 const apron=[[671,-427,703,-391.4],[703,-427,735.6,-391.4],[735.6,-418,751.7,-391.4]];
 const walks=[[634,-457.6,677.1,-445.1],[636.3,-471,641,-457.6],[651,-458,669,-457.6],
   [669.5,-445.1,673,-427],[673,-430.5,732,-427],[687,-432,692,-430.5],
-  [639.2,-445.1,668.8,-444.8],[693.6,-391.4,704.4,-378],[727,-391.4,735,-378],
+  [639.2,-445.1,668.8,-444.8],...clubEntries,
   [606.4,-435.2,613,-428.8],[606.4,-408.45,613,-401.95]];
 const plays=[[719,-418.3,26,13.8],[719,-400,28,14.4],[743.6,-404.9,12.8,22.7]];
 const courtRects=plays.map(([x,z,w,d])=>rect(x-w/2,z-d/2,x+w/2,z+d/2));
@@ -54,19 +56,22 @@ const beds=[[615,-473.3,626,-471.2],[648,-457.5,656,-456.2],[672,-457.5,676,-456
 const lawn=[690.8,-444.8],radius=11.82;
 export const cultureClubMap={
   decks:[...walks.map(v=>rect(...v)),disc(...lawn,14.32),...apron.map(v=>rect(...v))],
-  beds:[disc(...lawn,radius),...beds.map(v=>rect(...v))],trees,courts:courtRects,
+  beds:[disc(...lawn,radius),...beds.map(v=>rect(...v))],trees:trees.concat(clubShade()),courts:courtRects,
   tennis:lanes.map(x=>rect(x-5.485,netZ-11.885,x+5.485,netZ+11.885))
 };
 export function cultureClubBlocked({x,z,k}){
   // Preserve the existing cars, lights and trees across the diagonal road.
-  if(k===4||x<606.1||x>758.5||z< -487||z> -377.8)return false;
+  if(k<3&&(atClubBay(x,z,.51)||atClubThreshold(x,z)))return true;
+  if(k===4||x<606.1||x>758.5||z< -487||z> -374.96)return false;
   if(x<611)return Math.abs(z+432)<3.7||Math.abs(z+405.2)<3.7;
   if(z> -383.2)return x>693&&x<705||x>726.4&&x<735.6;
   return z>Math.max(-486,.78945*x-1016.6);
 }
 const within=(x,z,[a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d;
 export function cultureClubLift(x,z,ground){
-  if(x<606||x>752||z< -472||z> -377)return 0;
+  if(atClubBay(x,z))return .094;
+  if(x<606||x>752||z< -472||z> -374.7)return 0;
+  if(atClubThreshold(x,z))return .085;
   if(apron.some(a=>within(x,z,a)))return .104;
   const r=Math.hypot(x-lawn[0],z-lawn[1]);
   if(r<=14.32)return .114;
@@ -169,12 +174,29 @@ const floodlights=[[671,-421],[671,-399],[703,-421],[703,-400],[735.6,-421],
 const green='#44805e',red='#b45642';
 function paint(env){
   const {patch,speck}=env;
-  for(const [a,b,c,d] of walks)patch(a,b,c,d,6,(g,w,h)=>{
-    g.fillStyle='#cebda4';g.fillRect(0,0,w,h);
-    g.strokeStyle='#afa38d';g.lineWidth=.023;
-    for(let z=0;z<h;z+=1.08)for(let x=0;x<w;x+=1.08)g.strokeRect(x,z,1.08,1.08);
-    speck(g,w,h,w*h*3,.049);
-  },.085);
+  for(const [a,b,c,d] of walks){
+    const approach=b===-391.4;
+    const deck=patch(a,b,c,d,approach?14:6,(g,w,h)=>{
+      g.fillStyle='#cebda4';g.fillRect(0,0,w,h);
+      g.strokeStyle='#afa38d';g.lineWidth=.023;
+      for(let z=0;z<h;z+=1.08)for(let x=0;x<w;x+=1.08){
+        if(approach){
+          g.fillStyle=['#c5bbab','#bdb3a5','#c8bcac','#cfc4b4'][Math.floor(x*3+z*8)%4];
+          g.fillRect(x,z,1.08,1.08);
+          g.strokeStyle='#8d8679';g.lineWidth=.042;
+        }
+        g.strokeRect(x,z,1.08,1.08);
+      }
+      if(approach){
+        for(const x of [.1,.48,w-.61,w-.22]){
+          g.fillStyle='#918671';g.fillRect(x,0,.136,h);
+        }
+        g.fillStyle='#a49b8c';g.fillRect(0,h-.4,w,.4);
+      }
+      speck(g,w,h,w*h*3,.049);
+    },.085);
+    if(approach)lightCourt(deck,env.night,floodlights,8,.37);
+  }
   const [x,z]=lawn,R=14.32;
   patch(x-R,z-R,x+R,z+R,10,(g,w,h)=>{
     g.translate(R,R);
@@ -229,6 +251,16 @@ function paint(env){
           else {g.rotate(Math.PI/2);basket(g,D,W)}
           g.restore();
         }
+        // Agility ladder along the outside sideline in the Amap view.
+        g.lineWidth=.062;g.strokeStyle='#ebede0';
+        const U=k===1?4.3:13.6,V=k===1?21.8:6.5;
+        g.strokeRect(U,V,k===1?6:.58,k===1?.58:6);
+        for(let j=1;j<10;j++){
+          g.beginPath();
+          if(k===1){g.moveTo(U+j*.6,V);g.lineTo(U+j*.6,V+.58)}
+          else {g.moveTo(U,V+j*.6);g.lineTo(U+.58,V+j*.6)}
+          g.stroke();
+        }
         if(k===1){
           // The short yellow cross-court marking visible on the north half.
           g.strokeStyle='#d7c767';g.lineWidth=.083;
@@ -236,6 +268,9 @@ function paint(env){
           g.beginPath();g.arc(21.3,1.8,5.13,0,Math.PI);g.stroke();
         }
       }
+      // Fine slab seams pass through the painted areas.
+      g.strokeStyle='rgba(24,38,36,.3)';g.lineWidth=.037;
+      for(let i=0;i<w;i+=5.31)for(let j=0;j<h;j+=5.07)g.strokeRect(i,j,5.31,5.07);
       speck(g,w,h,w*h*7,.033);
     },.104);
     lightCourt(surface,env.night,floodlights,8,.58);
@@ -255,7 +290,7 @@ function meshMaterial(mats){
   const map=new T.DataTexture(rgba,n,n);
   map.wrapS=map.wrapT=T.RepeatWrapping;map.magFilter=T.LinearFilter;
   map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true;map.needsUpdate=true;
-  mats.cultureMesh=new T.MeshStandardMaterial({map,vertexColors:true,alphaTest:.32,side:T.DoubleSide});
+  mats.cultureMesh=new T.MeshStandardMaterial({map,vertexColors:true,alphaTest:.014,transparent:true,depthWrite:false,side:T.DoubleSide});
   mats.cultureGlass=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.4,
     roughness:.15,metalness:.2,side:T.DoubleSide,depthWrite:false});
 }
@@ -278,6 +313,16 @@ function screen(env,a,b,h=3.55,drape=false){
     };
     panel('cultureMesh',Y,V,forest,3.5);
     if(drape&&i!==0)panel('plain',y+1.98,v+1.98,'#336f58',.72,.022);
+    if(h>2){
+      const bottom=(y+v)/2;
+      const pitch=Math.atan2(v-y,L/n);
+      const length=Math.hypot(L/n,v-y);
+      box('metal',(x+u)/2,bottom+1.76,(z+w)/2,length,.052,.055,sage,ry,0,pitch);
+      if(z===-391.4&&w===z){
+        box('plain',(x+u)/2,bottom-.129,z,length,.29,.19,'#a9a294',ry,0,pitch);
+        box('metal',x,y+.13,z,.157,.239,.17,forest);
+      }
+    }
     if(h>2||!i)post(x,y,z,Y);
     if(i===n-1)post(u,v,w,V);
     box('metal',(x+u)/2,(Y+V)/2-.021,(z+w)/2,Math.hypot(L/n,V-Y),.067,.068,h>2?sage:white,
@@ -350,9 +395,11 @@ function courts(site){
     const y=ground(x,z)+.104;
     box('metal',x,y,z,.19,8.16,.19,forest);
     box('metal',x,y+7.89,z,2.32,.13,.12,iron);
+    box('metal',x,y+.11,z,.317,1.48,.311,'#314f51');
     for(let j=-1;j<=1;j++){
-      box('metal',x+j*.75,y+7.99,z,.69,.14,.58,iron);
-      box('cultureFlood',x+j*.75,y+7.94,z,.645,.062,.53,'#fff8df');
+      const pitch=z< -409?.48:-.48;
+      box('metal',x+j*.75,y+7.87,z,.64,.142,.51,iron,0,pitch);
+      box('cultureFlood',x+j*.75,y+7.848,z-.04*Math.sign(pitch),.578,.037,.462,'#fff8df',0,pitch);
     }
   }
   // Small covered sideline seat row with an open green valance.
@@ -371,6 +418,7 @@ function courts(site){
     }
     solid(x,z,3.45,.63);
   }
+  courtEdges(env);
   for(const [x,w,t] of [[693.4,7.7,'祈福文化会所网球场'],[725.5,5.9,'篮球场']]){
     const y=ground(x,-391.4)+2.84;
     box('metal',x,y-.6,-391.29,w,1.2,.115,forest);
@@ -395,5 +443,8 @@ export function makeCultureClub(env,site){
       plants.push({x:u,z,k:2,s:.71+.05*(i%3),lift:y+.03-ground(u,z)});
     }
   }
-  return plants;
+  clubBays(env);
+  clubThresholds(env);
+  plants.push(...clubShade());
+  return plants.concat(clubParking());
 }

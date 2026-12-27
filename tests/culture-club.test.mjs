@@ -2,18 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {atClubBay,clubEntries,clubParking} from '../culture-approach.js';
 import {cultureClubModel,makeCultureClub,cultureClubMap as plan,cultureClubBlocked,cultureClubLift} from '../culture-club.js';
 
 W.setData(data);
 W.prepRoads();
 const d=cultureClubModel(data),site=d.cultureClub;
 const panels={},boxes=[],signs=[],walls=[],tops=[],solids=[],mats={},patches=[];
-const plants=makeCultureClub({ground:W.ground,lin:W.lin,buf:k=>panels[k]??=new W.Buf(),
+const items=makeCultureClub({ground:W.ground,lin:W.lin,buf:k=>panels[k]??=new W.Buf(),
   box:(...a)=>boxes.push(a),cyl:(...a)=>boxes.push(a),solid:(...a)=>solids.push(a),
   sign:(...a)=>signs.push(a),speck:()=>{},patch:(x,z,X,Z,px,draw,lift)=>{
     draw(new Proxy({}, {get:(t,k)=>t[k]??(()=>{})}),X-x,Z-z);
     patches.push([x,z,X,Z,lift]);
   },walls,tops,mats},site);
+// The last group must exactly match the estimated parking layout. Check
+// the planting separately so an invalid landscape type still fails.
+const n=clubParking().length,plants=items.slice(0,-n),cars=items.slice(-n);
 
 test('west hall preserves its source and the added north hall yields to newer geometry',()=>{
   assert.equal(site.old,data.buildings[5766]);
@@ -80,5 +84,52 @@ test('runtime model keeps the hall plinths above grade and the original street p
     if(k!==4||x<600||x>765||z< -487||z> -365)continue;
     assert.ok(!cultureClubBlocked({x,z,k}));
     for(const p of plan.trees)assert.ok(Math.hypot(p.x-x,p.z-z)>3);
+  }
+});
+
+test('seven groups leave the club entrances open and keep the standard vehicle envelope on stone',()=>{
+  assert.deepEqual(cars,clubParking());
+  assert.equal(cars.length,18);
+  let rows=0;
+  for(let i=6600;i<7600;i++)if(atClubBay(i/10,-378)&&!atClubBay((i-1)/10,-378))rows++;
+  assert.equal(rows,7);
+  const existing=data.items.filter(t=>t[2]===4);
+  for(const [i,t] of cars.entries()){
+    assert.equal(t.k,4);
+    assert.ok(Math.abs(Math.cos(t.s))>.99);
+    assert.ok(existing.every(([x,z])=>Math.hypot(t.x-x/10,t.z-z/10)>5.5));
+    assert.ok(cars.slice(0,i).every(p=>Math.abs(p.x-t.x)>2.7));
+    for(const dx of [-1.2,1.2])for(const dz of [-2.6,2.6]){
+      const x=t.x+dx*Math.cos(t.s)+dz*Math.sin(t.s);
+      const z=t.z-dx*Math.sin(t.s)+dz*Math.cos(t.s);
+      assert.ok(atClubBay(x,z));
+      assert.ok(W.roadGap(x,z)>.55);
+      assert.equal(cultureClubLift(x,z,W.ground),.094);
+      assert.ok(cultureClubBlocked({x,z,k:2}));
+      assert.ok(!cultureClubBlocked({x,z,k:4}));
+      assert.ok(Math.abs(W.ground(x,z)-W.ground(t.x,t.z))<.065);
+    }
+    assert.ok(plan.trees.every(p=>Math.hypot(p.x-t.x,p.z-t.z)>3.65));
+  }
+  for(const [l,a,r,b] of clubEntries)for(let x=l+.1;x<r;x+=.44)for(let z=a+.04;z<b+.31;z+=.23){
+    assert.equal(cultureClubLift(x,z,W.ground),.085);
+    assert.equal(atClubBay(x,z),false);
+    assert.ok(W.roadGap(x,z)>.08);
+  }
+});
+
+test('the open gates, sideline stools and tied shades leave the playing surfaces clear',()=>{
+  assert.ok(mats.cultureMesh.transparent&&mats.cultureMesh.depthWrite===false);
+  assert.equal(solids.filter(q=>q[2]===.34).length,8);
+  assert.equal(solids.filter(q=>q[2]===.61).length,3);
+  for(const [x,z,w,d] of solids.filter(q=>q[2]===.34||q[2]===.61)){
+    for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2]){
+      assert.ok(!plan.courts.some(ring=>W.inside(ring,x+dx,z+dz)));
+    }
+  }
+  for(const x of [699.5,731.5]){
+    for(const [,u,,v,w,,d] of boxes.filter(q=>q[3]>-391.71&&q[3]< -390.93)){
+      assert.ok(Math.abs(u-x)>w/2+1.68||d>5);
+    }
   }
 });
