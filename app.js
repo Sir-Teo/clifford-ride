@@ -1089,7 +1089,7 @@ function openPhoto(hash){
   sitePreset=pose;
   Object.assign(lk,pose);Object.assign(goal,pose);
   cam.fov=pose.fov??rideFov;cam.zoom=gardenZoom=1;
-  if(location.protocol!=='file:')history.replaceState(history.state,'',hash);
+  bookmark(hash);
   size();setTime(time);ui();
 }
 $('photoViews').onclick=()=>{
@@ -1110,7 +1110,7 @@ $('gardenFacing').onchange=e=>{
     sitePreset=stopLook(hash);
     Object.assign(lk,sitePreset);Object.assign(goal,sitePreset);
     cam.fov=sitePreset.fov;cam.updateProjectionMatrix();
-    if(location.protocol!=='file:')history.replaceState(history.state,'',hash);
+    bookmark(hash);
     return;
   }
   if(!atGarden||!Object.hasOwn(gardenNames,hash))return;
@@ -1122,15 +1122,14 @@ $('gardenFacing').onchange=e=>{
   const pose=sitePreset||gardenView;
   Object.assign(lk,pose);Object.assign(goal,pose);
   gardenZoom=cam.zoom=1;gardenFraming();cam.updateProjectionMatrix();
-  if(location.protocol!=='file:')history.replaceState(history.state,'',hash);
+  bookmark(hash);
   setTime(time);
 };
 function leaveGarden(){
   stopPan();
   atGarden=false;gardenHash='';sitePreset=null;gardenZoom=cam.zoom=1;
   cam.fov=rideFov;cam.updateProjectionMatrix();
-  if(Object.hasOwn(gardenNames,location.hash)&&location.protocol!=='file:')
-    history.replaceState(history.state,'',location.pathname+location.search);
+  if(Object.hasOwn(gardenNames,location.hash))bookmark('');
   setTime(time);
 }
 $('gardenRide').onclick=()=>{
@@ -1152,7 +1151,7 @@ $('gardenRide').onclick=()=>{
   audio();
   placeBike(rideStart(hash));
   cvs.focus({preventScroll:true});
-  if(fly&&location.protocol!=='file:')history.replaceState(history.state,'',hash);
+  if(fly)bookmark(hash);
   // Cut to the bike to avoid crossing the neighbour's walls.
   if(fly)fly.T=.01;
 };
@@ -1160,7 +1159,7 @@ $('gardenMap').onclick=()=>{
   if(stopHash){
     stopHash='';sitePreset=null;
     cam.fov=rideFov;cam.updateProjectionMatrix();
-    if(location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
+    bookmark('');
     setTime(time);
   }else leaveGarden();
   toAir(overview);
@@ -1262,7 +1261,7 @@ function start(to){
     if(sitePreset.fov){cam.fov=rideFov;cam.updateProjectionMatrix()}
     sitePreset=null;
     if(resetSky)setTime(time);
-    if(siteLook(location.hash)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
+    if(siteLook(location.hash))bookmark('');
   }
   if(atGarden&&to==='ride')leaveGarden();fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
 function down(){look.x=look.y=0;snap();placeRig();mode='air';start('ride')}
@@ -1360,6 +1359,9 @@ function bookmark(hash){
   if(location.hash===hash)return;
   if(/^https?:$/.test(location.protocol))
     history.replaceState(history.state,'',hash||location.pathname+location.search);
+  // A file tab can change its fragment without loading a new document.
+  // Replace the current entry so Back returns to the comparison page.
+  else if(location.protocol==='file:')location.replace(hash||'#');
   else location.hash=hash;
 }
 const menu=mapControls($,pins,({x,z,zh,hash})=>{

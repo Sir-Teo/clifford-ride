@@ -76,8 +76,10 @@ async function run(browser,label){
     assert.equal(await slider.inputValue(),'8.73');
     await page.selectOption('#gardenFacing','#street18');
     assert(await slider.isHidden());
+    assert.equal(new URL(page.url()).hash,'#street18');
     assert.equal((await filmed()).caster,false);
     await page.selectOption('#gardenFacing','#pan18');
+    assert.equal(new URL(page.url()).hash,'#pan18');
     assert.equal(await yaw(),initial);
     assert.equal(await slider.inputValue(),'0');
     for(const [width,height] of [[320,640],[844,390],[390,844]]){

@@ -45,13 +45,37 @@ async function review(browser,width,height){
     else await slider.click({position:{x:w1*.3,y:h*.5}});
     assert.ok(Math.abs(30-Number(await slider.inputValue()))<4);
   }
+  if(width===1280){
+    // An offline viewpoint switch must not strand Back on the original
+    // panorama bookmark or force another load of the standalone game.
+    await page.addInitScript(()=>{
+      const raf=window.requestAnimationFrame;
+      window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
+    });
+    const reviewURL=page.url();
+    await page.click('#open');
+    await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
+    assert.equal(await page.inputValue('#gardenFacing'),'#terrace');
+    await page.selectOption('#gardenFacing','#pan18');
+    assert.equal(new URL(page.url()).hash,'#pan18');
+    await page.click('#gardenRide');
+    assert.equal(new URL(page.url()).hash,'#ride18');
+    assert.equal(await page.evaluate(()=>{
+      for(let i=0;i<5;i++)ride.tick(.05);
+      return ride.mode;
+    }),'ride');
+    await page.goBack();
+    await page.waitForSelector('#play',{state:'attached'});
+    assert.equal(page.url(),reviewURL);
+  }
   assert.deepEqual(errors,[]);
   console.log('Local comparison passed',width,height);
   await page.close();
 }
 
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   try{
     for(const [width,height] of [[1280,800],[390,844],[320,700],[844,390]])
       await review(browser,width,height);
