@@ -101,6 +101,7 @@ import {atYuxiu,yuxiuLift} from './yuxiu.js';
 import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
 import {atWaterClub,waterClubLift} from './water-club.js';
 import {atKangyiInfill,kangyiInfillLift} from './kangyi-infill.js';
+import {stationItems,stationEdge,lakeviewItems,streetEdgeLift} from './lakeview-verges.js';
 import {atFireStation,fireStationLift} from './fire-station.js';
 import {atServiceHall,serviceHallLift} from './service-hall.js';
 import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
@@ -639,7 +640,8 @@ const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 // Keep the rider on the same concrete, paving and ramps as the tyres.
 // Only the mapped footbridge spans are hard surfaces over the pools.
 const formerApron=(x,z)=>D.oldYard&&x>=239&&x<=396&&z>=-997&&z<=-891&&yardApronBlocked({x,z,k:0});
-const courtPaving=(x,z)=>formerApron(x,z)||(D.shan&&shanLift(x,z,D.shan.sites,ground)>0)||(D.yuxiu&&yuxiuLift(x,z)>0)||
+const courtPaving=(x,z)=>formerApron(x,z)||
+  (D.fireStation&&(streetEdgeLift(x,z)>0||fireStationLift(x,z,ground)>0))||(D.shan&&shanLift(x,z,D.shan.sites,ground)>0)||(D.yuxiu&&yuxiuLift(x,z)>0)||
   (D.estatesSchool&&estatesLift(x,z,ground)>0)||(D.mingdu&&(mingduGateLift(x,z)>0||mingduLift(x,z,ground)>0))||
   (D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
   (D.huoli&&(gateLift(x,z)>0||(x>=25&&x<=45&&z>=-738&&z<=-666&&huoliMap.spans.some(p=>W.inside(p,x,z)))));
@@ -648,6 +650,10 @@ const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefin
 const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
+  if(D.fireStation){
+    const lift=streetEdgeLift(x,z);
+    if(lift)return ground(x,z)+lift;
+  }
   if(D.breeze){
     const pad=cornerLift(x,z);
     if(pad)return ground(x,z)+pad;
@@ -717,6 +723,8 @@ const annex=W.tops.some(t=>t.huoliAnnex);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 function keepItem(t){
+  if(D.fireStation&&stationEdge(t))return false;
+  if(D.hujing&&t.k===4&&t.x===113.2&&t.z===334.1)return false;
   if(t.k<=2&&t.x>345&&t.x<430&&t.z>548&&t.z<584&&islandShelter(t.x,t.z,t.k===2?.55:1.4))return false;
   if(t.k<=2&&(fountainPaving(t.x,t.z,.45)||southClearing(t.x,t.z,.48)||northPaving(t.x,t.z,t.k===2?.9:1.12)||onPier(t.x,t.z,.35)||onLakePlaza(t.x,t.z,.35)))return false;
   if(W.fuhuaJunction&&blocksFuhuaJunction(t))return false;
@@ -766,7 +774,8 @@ if(equGround)items.push(...equGround.items);
 if(D.aqu)items.push(...aquCars(),...aquTrees());
 if(D.bqu)items.push(...bquCars(),...bquTrees(),...fulinVerge(ground));
 if(D.cqu)items.push(...cquCars(),...cquTrees());
-if(D.hujing)items.push(...hujingCars(),...hujingTrees());
+if(D.hujing)items.push(...hujingCars(),...hujingTrees(),...lakeviewItems());
+if(D.fireStation)items.push(...stationItems());
 if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items));
 if(D.yue)items.push(...yueGardens(D.yue.sites,W.roads,D.items));
 if(D.haiqing)items.push(...haiqingCars(),...haiqingGardens(D.haiqing.sites,W.roads,D.items));
@@ -1569,6 +1578,7 @@ function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.f
 const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=showerSound=ambient=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function localStreetName(r,x){
+  if(D.hujing&&r.i===622&&!r.n)return lang==='zh'?'湖景路':'Hujing Road';
   if(D.aqu){
     const name=fuxiangName(r,x);
     if(name!==r.n)return name;
@@ -1634,6 +1644,14 @@ function hud(){
     const reverse=Math.cos(bike.h-bike.tunnel.h)<0;
     const metres=Math.round(reverse?bike.tunnel.s:W.tunnel.length-bike.tunnel.s);
     t=(lang==='zh'?(reverse?'鸿福路':'金山大道方向'):(reverse?'Hongfu Rd':'Towards Jinshan Ave'))+' · '+metres+(lang==='zh'?' 米':' m');
+  }else if(D.fireStation&&(streetEdgeLift(x,z)>0||fireStationLift(x,z,ground)>0)){
+    [nm,t]=lang==='zh'?['祈福消防救援站','湖景一街']:['Fire station','Lake View · 1st St'];
+  }else if(D.lakeStreet&&lakeStreetLift(x,z,ground)>0){
+    [nm,t]=lang==='zh'?['湖景一街','花园步道']:['Lake View · 1st St','Garden walk'];
+  }else if(D.kangyiInfill&&kangyiInfillLift(x,z,ground)>0){
+    [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
+  }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
+    [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
   }else if(frontage){
     [nm,t]=frontage;
     if(n.r.n)nm=localStreetName(n.r,x);

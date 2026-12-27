@@ -1,0 +1,132 @@
+// The 2017 Hujing Road corners and the approach to the fire station.
+// Keep the street objects separate from the roof and apartment surveys.
+const red='#ad352b',white='#e6e1d4',iron='#333b38',green='#185a4b';
+export function stationItems(){
+  const items=[];
+  for(let i=0;i<10;i++){
+    const x=-456.7+i*5.37;
+    items.push({x,z:854.95+.1*Math.cos(i),k:0,s:.82+.077*Math.sin(i*4),
+      stretch:1.22,azimuth:2.17*i,crown:i%2,c:[.85,.93,.76]});
+  }
+  for(const [x,z,s] of [[-464.14,872.9,.93],[-464.8,884.65,1.04],[-463.3,899.24,.86]]){
+    items.push({x,z,k:0,s,stretch:1.06,c:[.8,.86,.68]});
+  }
+  return items;
+}
+export function stationEdge({x,z,k}){
+  return k<3&&x>=-469&&x<=-404&&z>=853.6&&z<=864||
+    k<3&&x>=-468.6&&x<=-458.5&&z>861&&z<900;
+}
+function hydrant(e,x,z,y){
+  const Y=e.ground(x,z)+y;
+  const post=(h,r,H,c=red,t=r)=>e.cyl('metal',x,Y+h,z,r,H,c,12,t);
+  post(-.05,.176,.12,iron);post(.07,.129,.57);post(.6,.176,.062);
+  post(.662,.155,.125,red,.066);post(.787,.051,.057,iron);
+  e.box('metal',x,Y+.403,z,.47,.125,.134,red);
+  for(const side of [-1,1]){
+    e.box('metal',x+side*.211,Y+.384,z,.07,.162,.161,'#8c2621');
+    e.box('metal',x+side*.253,Y+.433,z,.017,.061,.061,iron);
+  }
+  e.solid(x,z,.42,.29);
+}
+
+export function stationVerge(e){
+  const {ground,box,cyl,buf,lin,sign,solid}=e;
+  const surface=(x,z,h)=>[x,ground(x,z)+h,z];
+  const strip=(x,X,z,Z,h,m,c)=>{
+    const n=Math.ceil((X-x)/1.55),l=Math.ceil((Z-z)/1.55);
+    const v=(i,j)=>surface(x+(X-x)*i/n,z+(Z-z)*j/l,h);
+    for(let i=0;i<n;i++)for(let j=0;j<l;j++){
+      const quad=[v(i,j),v(i,j+1),v(i+1,j+1),v(i+1,j)];
+      buf(m,x,z).quad(...quad,[0,1,0],quad.map(([a,,b])=>[a*.57,b*.57]),lin(c));
+    }
+  };
+  strip(-459,-406,856.11,858.23,.097,'pave','#bdb099');
+  strip(-468,-459,857.9,884.26,.094,'lane','#c3bbb0');
+  strip(-468,-459,884.26,899.88,.103,'lane','#c1b8ae');
+  for(let j=0;j<53;j++){
+    const x=-458.5+j;
+    box('plain',...surface(x,858.32,-.09),1,.42,.185,'#a7a8a1',0,0,-.056);
+    box('metal',...surface(x,858.11,.103),1,.049,.054,'#36658c',0,0,-.056);
+  }
+  // Street plate and red standpipe just behind the approach table.
+  hydrant(e,-454.52,854.63,.25);
+  const x=-448.68,z=854.39,y=ground(x,z)+.25;
+  cyl('metal',x,y,z,.048,3.45,iron);
+  box('metal',x-.66,y+3.34,z,1.36,.064,.071,iron);
+  for(const u of [-1.15,-.27])box('metal',x+u,y+3.01,z,.037,.33,.047,iron);
+  box('metal',x-.68,y+2.12,z,1.48,.94,.105,iron);
+  for(const [u,w,a,b] of [[-.363,.74,'湖景','LAKEVIEW'],[-1.07,.642,'1','STREET']]){
+    sign([a,b],x+u,y+2.59,z-.056,Math.PI,w,.834,{fg:white,bg:green,fill:.83,glow:.18,streetPlate:true});
+  }
+  solid(x,z,.119,.119);
+  for(let j=0;j<2;j++){
+    const X=-463.45+j*.61;
+    box('plain',...surface(X,875.76,.08),.54,.84,.58,j?'#265692':'#2c4145');
+    box('metal',...surface(X,875.76,.92),.58,.075,.62,iron);
+    solid(X,875.76,.54,.58);
+  }
+  // White shelter on the west promenade, outside the open forecourt.
+  const X=-465.12,Z=880.41,Y=ground(X,Z)+.09;
+  for(const side of [-1,1]){
+    box('metal',X+.59,Y,Z+side*1.81,.089,2.48,.086,white);
+    box('metal',X+.31,Y+.045,Z+side*1.42,.066,.38,.089,iron);
+    solid(X+.59,Z+side*1.81,.12,.11);
+    box('metal',X+side*.5,Y+2.47,Z,1.05,.073,4.3,white,0,0,-side*.185);
+  }
+  for(const u of [.1,.26,.42])box('plain',X+u,Y+.414,Z,.14,.057,3.55,'#77543f');
+  solid(X+.26,Z,.48,3.55);
+  // Orange retractable entry case and the flagstaff behind it.
+  box('metal',-459.09,ground(-459,893.2),893.2,.61,1.72,.77,'#b36633');
+  solid(-459.09,893.2,.61,.77);
+  cyl('metal',-457.4,ground(-457.4,889.85),889.85,.082,9.54,'#aeb2b5',10,.046);
+  solid(-457.4,889.85,.175,.175);
+}
+
+export function streetEdgeLift(x,z){
+  if(z>=857.9&&z<=899.88&&x>=-468&&x< -459)return z>=884.26?.103:.094;
+  return z>=856.11&&z<858.23&&x>=-459&&x<=-406?.097:0;
+}
+
+// Mature climbing plants above a clipped border. Leave the existing
+// gateway gaps and every mapped road clear along the eastern boundary.
+export function lakeviewItems(){
+  return [
+    [119.01,326.36,4,[.016,.045,.111]], [119.04,319.48,3,[.82,.83,.85]],
+    [113.08,337.13,1,[.021,.024,.03]], [119.52,505.17,6,[.025,.033,.036]],
+    [119.53,519.6,3,[.88,.87,.83]], [119.57,526.1,1,[.022,.026,.03]]
+  ].map(([x,z,parkModel,c],i)=>({x,z,k:4,s:(i>2?Math.PI:0)+.012*Math.cos(i*3),parkModel,c}));
+}
+export function lakeviewVerge(e){
+  const {box,ground,cyl,solid}=e;
+  for(const [start,n] of [[312,56],[477,59]]){
+    for(let j=0;j<n;j++){
+      const z=start+j,x=123.88+.0028*(z-344);
+      const y=ground(x,z);
+      const h=3.51+.16*Math.sin(j*.16);
+      box('plain',x,y-.33,z,.59,h+.33,1.002,'#b9b3a3');
+      box('plain',x,y+h,z,.75,.124,1.003,'#ded9c7');
+      if(j%6===0){
+        box('plain',x,y-.23,z,.76,h+.54,.67,'#d0cfc1');
+        box('plain',x,y+h+.31,z,.82,.109,.76,white);
+      }
+      for(let i=0;i<3;i++){
+        const Z=z+(i-1)*.33;
+        const u=1.77+1.14*Math.sin(j*.419)+.52*Math.cos(j*.92+i*.83);
+        const H=Math.min(h+.092,Math.max(1.66,u+(start<400?1.31:0)));
+        cyl('hedge',x-.377,y-.07,Z,.34,H,['#9aa178','#868e68','#849264'][(j+i)%3],7,.315);
+        cyl('hedge',x-1.13,y-.12,Z,.66,1.49+.051*Math.cos(j*5+i),
+          ['#91a26c','#96a677','#899e6a'][i],7,.52);
+      }
+    }
+    const X=123.88+.0028*(start+n/2-344);
+    solid(X-.71,start+(n-1)/2,2.15,n);
+  }
+  hydrant(e,111.54,507.34,.255);
+  for(const [i,c] of ['#1e5387','#38574e'].entries()){
+    const x=110.84-i*.66,z=507.26,y=ground(x,z)+.15;
+    box('plain',x,y,z,.57,.8,.61,c);
+    box('metal',x,y+.8,z,.61,.075,.68,iron);
+    solid(x,z,.56,.61);
+  }
+}

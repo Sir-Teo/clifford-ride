@@ -99,6 +99,18 @@ export function speedHumps(roads,roadH,crossings){
       roadH.get(x,z).every(([a,b,q])=>q===market||q.c>8||seg(x,z,a,b)[0]>q.w/2+half+2))
       strips.push({x,z,tx,tz,half,count:13,point,r:market,d,table:true});
   }
+  // Both May 2017 views have opposing rows of yellow triangles. Keep
+  // the tables between lane dashes, beyond the junction or zebra.
+  for(const [site,id,d,half,count] of [[D?.fireStation,647,559.5,3.6,12],
+    [D?.hujing,622,538.5,3.16,11]]){
+    const r=roads[id];
+    if(!site||r?.c!==5||r.w!==(id===647?8.5:7.6)||r.len<=d+.94)continue;
+    const [x,z,tx,tz]=at(r,d);
+    if(Math.hypot(x-(id===647?-442.2:116),z-(id===647?849.78:332))>.21)continue;
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>half+R+2))
+      strips.push({x,z,tx,tz,half,count,point,r,d,table:true});
+  }
   // Yellow teeth before the northbound zebra on 学院路. Only the
   // eastern lane rises. Keep the tyre field centred on that lane.
   const school=roads[192];

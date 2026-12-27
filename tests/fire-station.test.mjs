@@ -27,14 +27,14 @@ test('the marker is separate from the survey array and disabled for revised sour
 const panels={},parts=[],walls=[],signs=[];
 const {lo,top,floors}=fireStation({ground:W.ground,box:(...a)=>parts.push(a),
   buf:k=>panels[k]??=new W.Buf(),lin:W.lin,walls,sign:(...a)=>signs.push(a)},p);
-test('west elevation has three recessed garage shutters, two upper floors and a roof name',()=>{
+test('west elevation has three recessed garage shutters, two upper floors and a rooftop motto',()=>{
   assert.equal(floors,3);
   assert.ok(lo>Math.max(...p.map(q=>W.ground(...q))));
   assert.ok(top-lo>12.7&&top-lo<13);
   assert.equal(signs.length,1);
   const [[name,x,y,,angle,,h]]=signs;
-  assert.equal(name,marker[3]);
-  assert.ok(x< -425.6&&angle===-Math.PI/2&&y+h/2<=top);
+  assert.equal(name,'听党指挥 能打胜仗 作风优良');
+  assert.ok(x< -425.6&&angle===-Math.PI/2&&y+h/2<=top+.24);
   assert.equal(parts.filter(([,x])=>x===-423.47).length,3);
   assert.equal(parts.filter(([,x])=>x===-413.91).filter(a=>a[4]>10).length,2);
   const glass=panels.dquPane;

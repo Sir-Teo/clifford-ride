@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 46 rubber strips and three painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,49);
+test('all 46 rubber strips and five painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,51);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,3);
+  assert.equal(strips.filter(s=>s.table).length,5);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -248,5 +248,15 @@ test('the 18th Street bands run diagonally between square ends without changing 
     assert.ok(across(a+1)>across(a)&&across(a+62)>across(a+63));
     close(across(a+80)-across(a+1),.006,.0001);
     close(across(a+143)-across(a+62),.006,.0001);
+  }
+});
+
+test('Lake View and station tables land between centre dashes in their surveyed streets',async()=>{
+  const {laneMarks}=await import('../road-markings.js');
+  for(const id of [647,622]){
+    const t=strips.find(a=>a.r.i===id&&a.table);
+    assert.ok(t);
+    for(const [a,b] of laneMarks(t.r))assert.ok(a>t.d+.94||b<t.d-.94);
+    assert.ok(!speedHumps(W.roads,roadH,[[t.x,t.z,4]]).some(s=>s.r.i===id));
   }
 });

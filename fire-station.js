@@ -87,9 +87,10 @@ function hall({box,buf,lin,sign},p){
         face(u,2.34,.082,w,.084,iron);
         if(u>0)face(u,0,.083,.09,2.34,iron);
       }
-      // The image confirms rooftop red letters. Use the mapped station
-      // name here, without trying to complete the obscured historic text.
-      sign(name,...pos(0,12.28,.09),ang,18.7,1.04,{fg:red,fill:.96,glow:.16});
+      // The May 2017 street view resolves the two ends of the old
+      // rooftop motto. Keep the current mapped name on the site plan.
+      sign('听党指挥 能打胜仗 作风优良',...pos(0,12.28,.09),ang,24.1,1.51,
+        {fg:'#ab3029',fill:.95,glow:.16,streetPlate:true});
       // Round red and brass colour fields indicate the distant badge.
       // No insignia or small print has been reconstructed.
       for(const [r,t,c] of [[.68,.334,'#d9b56e'],[.52,.349,red]]){
@@ -180,18 +181,35 @@ function yard({buf,lin,box,walls,ground}){
   const surfaceY=upper+.009,green='#508662',white='#f7f0df';
   box('plain',-444,12.8,875.45,30,upper-12.8-.09,16.1,'#968e7f');
   box('pave',-444,upper-.09,875.45,30,.09,16.1,green);
-  function mark(x,z,w,d,c=white){
-    box('white',x,surfaceY,z,w,.008,d,c);
+  // Flush court paint. Single faces avoid buried boxes and vertical rims.
+  function mark(x,z,w,d,a=0){
+    const c=Math.cos(a),s=Math.sin(a);
+    const q=(u,v)=>[x+c*u+s*v,surfaceY+.008,z-s*u+c*v];
+    const l=w/2,r=d/2;
+    buf('white',x,z).quad(q(-l,-r),q(-l,r),q(l,r),q(l,-r),[0,1,0],uv(1,1),lin(white));
   }
   for(let i=0;i<4;i++){
     const [x,z]=court[i],[X,Z]=court[(i+1)%4],L=Math.hypot(X-x,Z-z);
     const m=Math.ceil(L/3.8);
     walls.push([x,z,X,Z]);
-    for(let j=0;j<m;j++){
+    if(i===1)for(let j=0;j<m;j++){
       const a=x+(X-x)*j/m,b=z+(Z-z)*j/m;
       box('metal',a,upper-.07,b,.094,1.68,.094,iron);
     }
     const s=i===1?1.11:1.52;
+    // White stone boundary with a raised sill and narrow dark spindles.
+    if(i!==1){
+      const yaw=Math.atan2(z-Z,X-x);
+      const mx=(x+X)*.5,mz=(z+Z)*.5;
+      box('plain',mx,upper-.51,mz,L,.86,.34,'#d8d3c7',yaw);
+      box('plain',mx,upper+.31,mz,L,.09,.4,ivory,yaw);
+      for(let j=0;j<m;j++){
+        const a=x+(X-x)*j/m,b=z+(Z-z)*j/m;
+        box('plain',a,upper-.22,b,.41,1.97,.41,ivory);
+        box('plain',a,upper+1.75,b,.51,.09,.51,'#d1c7b7');
+        box('plain',a,upper+1.84,b,.58,.093,.58,ivory);
+      }
+    }
     buf('rail',x,z).quad([x,upper,z],[X,upper,Z],[X,upper+s,Z],[x,upper+s,z],
       [(z-Z)/L,0,(X-x)/L],uv(L*.73,1),lin(iron));
   }
@@ -203,9 +221,17 @@ function yard({buf,lin,box,walls,ground}){
     mark(x,z,.058,15.04);
     mark(-444,z+side*7.5,28,.058);
     const hoopX=x-side*1.58;
-    box('metal',x+side*.5,upper,z,.155,3.07,.155,iron);
-    box('metal',x-side*.39,upper+2.93,z,1.8,.14,.14,iron);
-    box('white',x-side*1.22,upper+2.86,z,.083,1.11,1.82,white);
+    const mast='#337850',board=x-side*1.22;
+    box('metal',x+side*.5,upper,z,.22,1.98,.22,mast);
+    box('metal',x-side*.186,upper+2.44,z,.18,1.79,.187,mast,0,0,side*.898);
+    box('metal',x-side*.39,upper+3.17,z,1.8,.14,.14,mast);
+    box('plain',board,upper+2.86,z,.062,1.11,1.82,'#719598');
+    for(const u of [-1,1]){
+      box('white',board,upper+2.86,z+.886*u,.085,1.11,.049,white);
+      box('white',board,upper+3.396+.531*u,z,.085,.05,1.82,white);
+      box('white',board-side*.042,upper+3.04,z+.301*u,.02,.45,.037,white);
+      box('white',board-side*.042,upper+3.263+.209*u,z,.02,.037,.61,white);
+    }
     box('metal',x-side*1.3,upper+3,z,.14,.07,.085,red);
     for(let j=0;j<14;j++){
       const t=(j+.5)*Math.PI/7;
@@ -216,8 +242,7 @@ function yard({buf,lin,box,walls,ground}){
   mark(-444,875.45,.058,15);
   for(let i=0;i<38;i++){
     const a=(i+.5)*Math.PI/19;
-    box('white',-444+1.8*Math.sin(a),surfaceY+.001,875.45+1.8*Math.cos(a),
-      .303,.01,.074,white,a);
+    mark(-444+1.8*Math.sin(a),875.45+1.8*Math.cos(a),.303,.074,a);
   }
 }
 

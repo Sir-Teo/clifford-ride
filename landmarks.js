@@ -80,6 +80,7 @@ import {makeEstatesSchool} from './estates-school.js';
 import {makeCultureClub} from './culture-club.js';
 import {makeYuxiu} from './yuxiu.js';
 import {kangyiInfill} from './kangyi-infill.js';
+import {stationVerge,lakeviewVerge} from './lakeview-verges.js';
 import {fireStation} from './fire-station.js';
 import {serviceHall} from './service-hall.js';
 import {eastGate} from './huoli2-gate.js';
@@ -864,6 +865,9 @@ function occupiesHujingVerge(road,x,z){
 }
 function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
+  const verges={ground,box,buf,lin,sign,cyl,solid};
+  if(W.D.fireStation)stationVerge(verges);
+  if(W.D.hujing)lakeviewVerge(verges);
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);

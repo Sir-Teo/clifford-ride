@@ -9,10 +9,16 @@ The station is on the south side of the road near the southern end of 福怡路,
 - [Chehaiyang's car wash opening report](https://www.chehaiyang.com/qydt/570.html) locates the wash by the station at the south end of 福怡路. Its [wide photograph](https://www.chehaiyang.com/Content/Uploads/201706/23e29017-a45e-405f-b892-5865f465d901.jpg) and [second view](https://www.chehaiyang.com/Content/Uploads/201706/0c56835a-8b98-422c-8ff2-af1cd7403f6e.jpg) show a white three-storey building. Three large openings face the paved yard. The two upper floors have a dark grey frame, five wide bays, staggered white panels and narrow screened sections. Pale stone piers alternate with dark railings along the yard.
 - Esri World Imagery at zoom 19 shows two light roof panels on the east side of the compound and a green basketball court in the northwest. The model aligns these with the street and the mapped boundary, allowing for several metres of apparent displacement. The imagery is not distributed with the ride.
 
+## 湖景一街 on 3 May 2017
+
+- The [western approach](https://map.baidu.com/@12616023.51,2610433.52,19z#panoid=09004800011705031017212829B&panotype=street&heading=140&pitch=0&l=19&tn=B_NORMAL_MAP) shows the broadleaf verge, the clipped drainage edge, a red standpipe and a speed table with two opposing rows of yellow triangles. The model puts the table about nine metres east of the apparent position to clear the mapped side road and centre dashes.
+- The [court and shelter](https://map.baidu.com/@12616034.62,2610435.56,19z#panoid=09004800011705031017237989B&panotype=street&heading=154&pitch=0&l=19&tn=B_NORMAL_MAP) and [view through the trees](https://map.baidu.com/@12616044.47,2610434.96,19z#panoid=09004800011705031017257849B&panotype=street&heading=196&pitch=0&l=19&tn=B_NORMAL_MAP) inform the green hoops, pale boundary posts, gate equipment and hanging green street plate.
+- Compare the [approach](../index.html#stationgate), [basketball court](../index.html#firehoops) and [three garage bays](../index.html#firebays). [Start on the west walk](../index.html#firecourt) and turn left by the orange case. This is a reconstruction of the exterior. In-game openings do not indicate public access.
+
 ## Estimates
 
-The model uses a stepped 18.2 × 33.4 m envelope. Its maximum height is 12.82 m above the floor. Exact heights, window divisions, shutter surfaces, retaining walls and the three less visible elevations are estimates. The old photographs only show part of the rooftop lettering. The ride uses the mapped station name in red in its place. A small red and gold disc suggests the badge.
+The model uses a stepped 18.2 × 33.4 m envelope. Its maximum height is 12.82 m above the floor. Exact heights, window divisions, shutter surfaces, retaining walls and the three less visible elevations are estimates. The period rooftop lettering reads 听党指挥 能打… 作风优良. Trees obscure part of the middle phrase, completed as 能打胜仗 by inference. Current signs may differ. A small red and gold disc suggests the badge.
 
 The court sits on a level slab. The apron slopes down towards the garage openings. These surfaces leave the underlying terrain and nearby road grades unchanged. Only the building model is added to the plan. The source building array keeps its original order.
 
-Run `node --test tests/fire-station.test.mjs` for the marker guard, elevation, collision and tyre height checks.
+Run `node --test tests/fire-station.test.mjs tests/lakeview-verges.test.mjs` for the marker guard, elevation, collision and tyre height checks.

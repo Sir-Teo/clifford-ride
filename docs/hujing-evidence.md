@@ -4,6 +4,12 @@
 
 Head east along 湖景十二街, turn north beside the [湖畔豪庭 villas](hupan.md), then ride west on 湖景十八街. At the last turn, look across the street. Count four entrances along the first long terrace on the left. The shorter terrace opposite has two, spaced farther apart.
 
+## Two corners on 湖景路
+
+Baidu identifies the unnamed connecting road as 湖景路 in the May 2017 panoramas. From [十二街](https://map.baidu.com/@12616658.06,2610803.1,19z#panoid=09004800011705030935327229B&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP), look west for the pale end wall, trees, paired bins and red standpipe. Turn north at the [same corner in the ride](../index.html#hujing12). The greenery rises up the east boundary in patches. At [十八街](https://map.baidu.com/@12616657.14,2610986.43,19z#panoid=09004800011705030936005909B&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP), turn [west](../index.html#hu18) or continue north over the [painted table](https://map.baidu.com/@12616657.13,2610998.71,19z#panoid=09004800011705030936024669B&panotype=street&heading=180&pitch=0&l=19&tn=B_NORMAL_MAP). The cars represent the alternating parking pattern. Their models, spacing, foliage density and the table position between centre dashes are estimates.
+
+The compact model uses the same 366 tiled terrace sections, rectangular casements and paired service shelves. The blank ends face across the road. The separate [18th Street in the supplied recording](../index.html#ride18) is in 绿怡花园.
+
 ## Reading the rooftops
 
 In Andy’s 24 May 2022 flight, [00:15](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=15) labels 湖景居 to the left of the road. At [00:35](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=35) the camera looks the other way, with the apartment rows on the right. [02:05](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=125) and [03:30](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=210) show how the terraces extend beyond the villas and their pools. Only public storyboard previews were available.
