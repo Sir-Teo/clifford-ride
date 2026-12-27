@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {huoliProfile,huoliEnd} from '../huoli-fronts.js';
+import compact from '../data/compact.json' with {type:'json'};
+import {compactHuoli,huoliProfile,huoliEnd} from '../huoli-fronts.js';
 import {towerStackIndex} from '../tower-stacks.js';
 import {lobbyIndex} from '../tower-entry.js';
 
@@ -106,4 +107,22 @@ test('clipped bays, straight balcony rails and supported trellises avoid neighbo
   assert.deepEqual(mats.huoliBrick.map,{w:256,h:256,srgb:true});
   assert.equal(mats.plain.map,undefined);
   assert.deepEqual([pairs,secondary,skips],[24,12,6]);
+});
+
+test('compact Phase I glazing stops at the top slab under matching open frames',()=>{
+  const matches=compact.filter(t=>compactHuoli(t,null,null,lin));
+  assert.equal(matches.length,12);
+  for(const t of matches){
+    const moved=structuredClone(t);
+    moved.p[1][0]+=.01;
+    assert.equal(compactHuoli(moved,null,null,lin),undefined);
+    assert.equal(compactHuoli({...t,top:t.top+1},null,null,lin),undefined);
+    const walls=new W.Buf(),roof=new W.Buf(),draw=compactHuoli(t,walls,roof,lin);
+    for(let i=0;i<t.p.length;i++)assert.ok(draw(i,t.lo-.2));
+    const peak=b=>Math.max(...b.P.subarray(0,b.nv*3).filter((_,j)=>j%3===1));
+    assert.ok(Math.abs(peak(walls)-t.lo-18*3.1)<.001);
+    assert.ok(Math.abs(peak(roof)-t.lo-18*3.1-5.1)<.001);
+    const lights=walls.C.subarray(0,walls.nv*4).filter((_,j)=>j%4===3);
+    assert.ok(lights.some(x=>x%16===11)&&lights.some(x=>x%16===13));
+  }
 });

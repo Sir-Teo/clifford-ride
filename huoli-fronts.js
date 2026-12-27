@@ -37,6 +37,10 @@ const bayRoom=Array.from({length:3},(_,j)=>{
 });
 const fabric=['#e8e4d9','#607996','#ad5653','#566771','#b69771','#77978d'];
 const tones=[[.074,.103,.11],[.063,.086,.095],[.081,.115,.113],[.066,.1,.114]];
+// At the distance of the facing walk-ups the room shader fades out.
+// Let a few apartments retain the brighter cast of a blind behind glass.
+const upper=['#646c64','#96a095','#4e5751','#757f78','#535f58','#a9a193','#62756b','#7c897f'];
+const glazing=(id,f)=>f>=9?upper[id%upper.length]:tones[id%4];
 function brick({mats,cv,tex}){
   if(!mats?.plain||!cv||!tex)return 'plain';
   if(!mats.huoliBrick){
@@ -87,7 +91,7 @@ function clipped({side,slab},end,q,w,first){
     const y=f*pitch,id=wallSeed(end.index,end.edge,q+f*8);
     for(let j=0;j<3;j++){
       const [a,d]=panes[j],[b,D]=panes[j+1];
-      side(a,d,b,D,y+.22,y+pitch-.22,tones[id%4],'dquPane',bayRoom[j],id);
+      side(a,d,b,D,y+.22,y+pitch-.22,glazing(id,f),'dquPane',bayRoom[j],id);
       const A=a+.004*(b-a),B=b-.004*(b-a);
       side(A,d+.012,B,D+.012,y+1.06,y+1.105,aluminium,'metal');
       const s=j===1?.5:.958;
@@ -113,9 +117,9 @@ function windows({panel},end,a,b,n,first,last=18){
     const y=f*pitch,h=y+.84,H=y+2.49;
     const m=a+(j+.5)*w,r=Math.min(w*.33,1.04),id=wallSeed(end.index,end.edge,32*f+j+9);
     panel(m-r-.095,m+r+.095,h-.11,H+.1,.016,chalk);
-    panel(m-r,m+r,h,H,.034,tones[id%4],'dquPane',room,id);
+    panel(m-r,m+r,h,H,.034,glazing(id,f),'dquPane',room,id);
     panel(m-.027,m+.027,h,H,.048,aluminium,'metal');
-    if(f<5)panel(m-r,m+r,H-.36,H-.32,.051,aluminium,'metal');
+    if(f<5||f>=14&&(end.street||end.lake))panel(m-r,m+r,H-.36,H-.302,.051,aluminium,'metal');
   }
 }
 
@@ -126,7 +130,7 @@ function balcony(e,end,a,b,first){
   for(let f=first;f<18;f++){
     const y=f*pitch,id=wallSeed(end.index,end.edge,32*f+(end.shoulder?27:a<e.L*.45?21:22));
     panel(a+.18,b-.18,y+.12,y+2.68,.032,iron,'metal');
-    panel(a+.25,b-.25,y+.15,y+2.61,.046,tones[id%4],'dquPane',room,id);
+    panel(a+.25,b-.25,y+.15,y+2.61,.046,glazing(id,f),'dquPane',room,id);
     panel(mid-.034,mid+.034,y+.15,y+2.61,.062,aluminium,'metal');
     panel(a+.25,b-.25,y+2.21,y+2.26,.063,aluminium,'metal');
     const low=y-.245,high=y+.136;
@@ -160,9 +164,10 @@ function balcony(e,end,a,b,first){
 
 // Open concrete grille above the cantilever. The rear line bears directly
 // on the roof and the front line is carried through the screen piers.
+const trellisHeight=end=>roof+(end.shoulder?2.92:end.lake?4.56:3.98);
+const trellisBack=end=>end.shoulder?-2.06:-2.85;
 function crown({box,panel},end,a,b){
-  const h=roof+(end.shoulder?2.92:end.lake?4.56:3.98);
-  const back=end.shoulder?-2.06:-2.85;
+  const h=trellisHeight(end),back=trellisBack(end);
   for(const u of [a+.14,b-.14]){
     box(u-.142,u+.142,roof+.1,h,-.39,.15,chalk,true);
     box(u-.142,u+.142,roof+.05,h,back-.14,back+.14,chalk,true);
@@ -228,4 +233,68 @@ export function huoliEnd(env,end,{p,hi,k,bays,stacks}){
     box(u-.18,u+.18,pitch-.245,roof+.12,0,1.42,chalk);
   }
   crown(e,end,start*w+inset,(start+count)*w-inset);
+}
+
+// Recover the Phase I elevations only for their original ordered rings.
+// The compact height includes the 1.4 m parapet above the eighteenth slab.
+export function compactHuoli(t,B,R,lin){
+  if(t.st!==2||t.floors!==18||Math.abs(t.top-t.lo-roof-1.4)>.001)return;
+  const index=plans.findIndex(([n])=>t.name===n+'座')+875;
+  if(index<875)return;
+  const coords=t.p.flat().map(n=>Math.round(n*10));
+  if(t.p.some(([x,z],j)=>x!==coords[j*2]/10||z!==coords[j*2+1]/10))return;
+  const ends=huoliProfile(index,[2,18,1,t.name,coords],'祈福新村活力花园');
+  if(!ends)return;
+  const env={buf:()=>R,lin},top=t.lo+roof;
+  const pale=lin(chalk),base=lin(chocolate);
+  return function edge(i,bottom){
+    const end=ends[i],{lake,street,shoulder,left,blank,nb}=end;
+    const e=facade(env,t.p,i,t.lo),{L,panel}=e;
+    const [x,z]=t.p[i],[X,Z]=t.p[(i+1)%t.p.length];
+    const dx=(X-x)/L,dz=(Z-z)/L;
+    const P=(s,y,d)=>[x+s*dx-d*dz,y,z+s*dz+d*dx];
+    if(blank||L<2.85){
+      panel(0,L,bottom-t.lo,plinth,0,base);
+      panel(0,L,plinth,roof+1.4,0,pale);
+      return true;
+    }
+    // Occupied floors end at the slab below the parapet. On layout 11
+    // cells 1 and 2 are railings, cell 0 is glass. Layout 13 has narrow
+    // windows. The shared atlas darkens the base and lights individual rooms.
+    panel(0,L,roof,roof+1.4,0,pale);
+    let bay=0;
+    function stack(a,b,type,u=0,n=1){
+      const id=(wallSeed(index,i,bay++)&65520)+type;
+      const v=(bottom-t.lo)/pitch;
+      B.quad(P(a,bottom,0),P(b,bottom,0),P(b,top,0),P(a,top,0),
+        [-dz,0,dx],[[u,v],[u+n,v],[u+n,18],[u,18]],[1.41,1.43,1.48],id,[.65,.65,1,1]);
+    }
+    if(!lake&&!street&&!shoulder){
+      stack(0,L,13,0,Math.max(1,Math.floor(L/3.3)));
+      return true;
+    }
+    const w=L/nb,start=shoulder?(left?0:1):(left?1:2),count=shoulder?1:2;
+    const inset=shoulder?.76:.18;
+    for(let q=0;q<nb;q++){
+      const a=q*w,b=a+w;
+      if(q>=start&&q<start+count)stack(a,b,11,1);
+      else if(!shoulder&&(q===0||q===4))stack(a,b,11);
+      else stack(a,b,13,0,2);
+    }
+    for(let q=0;q<=count;q++){
+      const u=(start+q)*w+(q===0?inset:q===count?-inset:0);
+      panel(u-.145,u+.145,pitch,roof,.09,pale);
+    }
+    // Keep the detailed trellis dimensions. A fascia and a thin soffit
+    // stand in for the individual overhead slats on the compact roof.
+    const a=start*w+inset,b=(start+count)*w-inset;
+    const h=trellisHeight(end),back=trellisBack(end);
+    for(const u of [a+.14,b-.14]){
+      panel(u-.142,u+.142,roof,h,.1,pale);
+      panel(u-.142,u+.142,roof+1.4,h,back,pale);
+    }
+    panel(a-.27,b+.27,h,h+.54,.08,pale);
+    e.slab([[a,back-.38],[a,1.41],[b,1.41],[b,back-.38]],h+.54,1,pale);
+    return true;
+  };
 }
