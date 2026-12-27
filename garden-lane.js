@@ -97,7 +97,7 @@ export const streetCars=[
 ];
 export const fenceCars=[
   {x:225.98,z:-519.9,k:4,parkModel:3,s:17*Math.PI/180,c:[.99,.49,.026]},
-  {x:225.19,z:-535.83,k:4,parkModel:6,vehicle:'qx80',halfLength:2.86,
+  {x:225.10,z:-535.98,k:4,parkModel:6,vehicle:'qx80',halfLength:2.86,
     axles:{front:1.585,rear:-1.49,half:.868},s:Math.PI-.035,c:[.008,.009,.012]},
 ];
 export const gardenSpaces=[...streetCars,...fenceCars];
@@ -574,28 +574,33 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
   disk(768,240,'#e00029');disk(768,196,'#f4f5ed');
   g.fillStyle='#121c20';g.font='bold 292px sans-serif';g.fillText('20',768,782,264);
   const map=tx(c);
-  mats.gardenSign=new MeshStandardMaterial({map,alphaTest:.4,roughness:.96,envMapIntensity:.28,
+  mats.gardenSign=new MeshStandardMaterial({map,vertexColors:true,alphaTest:.4,roughness:.96,envMapIntensity:.28,
     emissive:0xffffff,emissiveMap:map,emissiveIntensity:.06});
   night.push([mats.gardenSign,.37,.06]);
-  function plate(x,z,height,w,h,l,t,r,b,nx,nz){
+  function plate(x,z,height,w,h,l,t,r,b,nx,nz,tint=[1,1,1]){
     const q=buf('gardenSign',x,z),point=(u,v)=>[x-nz*u,height+v,z+nx*u];
     q.quad(point(.5*w,0),point(-.5*w,0),point(-.5*w,h),point(.5*w,h),[nx,0,nz],
-      [[l/1024,1-b/1024],[r/1024,1-b/1024],[r/1024,1-t/1024],[l/1024,1-t/1024]],[1,1,1]);
+      [[l/1024,1-b/1024],[r/1024,1-b/1024],[r/1024,1-t/1024],[l/1024,1-t/1024]],tint);
   }
   // The two blue faces differ. The no-entry disc is seen from the
   // balcony down the service lane. From the road the name sits over
   // the dark SUV, to the left of a separate pair of round signs.
-  const x=216.21,z=-524.31,h=ground(x,z);
-  trafficPole(buf,lin,x,h,z,3.015,false);
-  const east=-.96,south=.28;
-  plate(x+east*.041,z+south*.041,h+2.042,1.36,.336,1,1,1023,223,east,south);
-  plate(x+east*.041,z+south*.041,h+2.55,.55,.55,1,234,276,510,east,south);
-  box('metal',x,h+2.039,z,1.37,.342,.065,'#909896',Math.atan2(east,south));
+  // The end of the phone pan stops just short of this post. Looking
+  // down the service lane from No. 2 the disc is almost circular, with
+  // the blue panel and a pale strip below it.
+  const x=217.63,z=-526.86,h=ground(x,z);
+  trafficPole(buf,lin,x,h,z,2.71,false);
+  const east=-.616,south=Math.sqrt(1-east*east),yaw=Math.atan2(east,south);
+  plate(x+east*.045,z+south*.045,h+1.346,1.548,.386,1,1,1023,223,east,south,[.27,.76,1.37]);
+  plate(x+east*.043,z+south*.043,h+2.089,.778,.778,1,234,276,510,east,south,[.38,.22,.29]);
+  box('metal',x,h+1.336,z,1.568,.406,.065,'#909896',yaw);
+  box('metal',x,h+1.166,z,1.562,.145,.05,'#9f9d8c',yaw);
+  box('metal',x+east*.028,h+1.173,z+south*.028,1.544,.131,.009,'#ebcb75',yaw);
   const metal=buf('metal',x,z),aluminium=lin('#a6afb1');
-  const middle=metal.v(x,h+2.825,z,-east,0,-south,0,0,...aluminium);
+  const middle=metal.v(x,h+2.478,z,-east,0,-south,0,0,...aluminium);
   for(let j=0;j<=32;j++){
-    const a=j*Math.PI/16,v=.261*Math.cos(a);
-    const q=metal.v(x-v*south,h+2.825+.261*Math.sin(a),z+v*east,-east,0,-south,0,0,...aluminium);
+    const a=j*Math.PI/16,v=.372*Math.cos(a);
+    const q=metal.v(x-v*south,h+2.478+.372*Math.sin(a),z+v*east,-east,0,-south,0,0,...aluminium);
     if(j)metal.tri(middle,q-1,q);
   }
   const sx=214.52,sz=-524.176,sy=ground(sx,sz);
@@ -635,10 +640,12 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
       box('metal',X-.005*nx,y-.004,Z-.005*nz,.068,.038,.078,'#626a70',turn);
     }
   }
-  for(const [X,Z] of [courtPoint(...signBase),[216.44,-523.81]]){
+  // The arrow appears directly over the 20 disc near the final frame.
+  // Keep the rear post clear of the service lane plate in the other view.
+  for(const [X,Z,upper=2.54] of [courtPoint(...signBase),[216.52,-523.69,2.49]]){
     const Y=ground(X,Z);
-    trafficPole(buf,lin,X,Y,Z,2.78,true);
-    roundSign(X,Y+2.54,Z,0);
+    trafficPole(buf,lin,X,Y,Z,upper+.24,true);
+    roundSign(X,Y+upper,Z,0);
     roundSign(X,Y+1.88,Z,512);
   }
 }

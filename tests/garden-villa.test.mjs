@@ -178,7 +178,7 @@ test('the practice ring lies horizontally above the cabinet, left of both entran
   const acrylic=panels.find(p=>Math.abs(p[1]-2.89)<1e-4);
   assert.ok(acrylic&&panels.some(p=>p[1]>6.9&&p[7]>8.8));
   const cx=(acrylic[0]+acrylic[3])/2,cz=acrylic[2]-.387;
-  assert.ok(Math.abs(cx-3.17)<.001&&Math.abs(cz+6.481)<.001);
+  assert.ok(Math.abs(cx-3.254)<.001&&Math.abs(cz+6.481)<.001);
   const radii=[];
   for(let i=0;i<ring.nv;i++){
     const [x,y,z]=ring.P.subarray(3*i,3*i+3);
@@ -186,6 +186,15 @@ test('the practice ring lies horizontally above the cabinet, left of both entran
     radii.push(Math.hypot(x-cx,z-cz));
   }
   assert.ok(radii.length>0&&Math.min(...radii)>.21&&Math.max(...radii)<.24);
+  // The sun should strike the outer face of the metal even with the
+  // double-sided material. Test both triangles of every ring segment.
+  for(let i=0;i<ring.ni;i+=3){
+    const [p,q,r]=ring.I.subarray(i,i+3);
+    const edge=t=>[0,1,2].map(axis=>ring.P[t*3+axis]-ring.P[p*3+axis]);
+    const [a,b,c]=edge(q),[d,e,f]=edge(r);
+    const [x,y,z]=ring.N.subarray(p*4,p*4+3);
+    assert.ok(x*(b*f-c*e)+y*(c*d-a*f)+z*(a*e-b*d)>0);
+  }
 });
 
 test('No. 2 entrance mat, shoes and dish meet the stone and darken their actual contact points',()=>{

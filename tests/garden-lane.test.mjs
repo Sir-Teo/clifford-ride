@@ -7,6 +7,7 @@ import {lids,signBase,streetConcrete,scooterHat} from '../garden-corner.js';
 import * as G from '../garden-lane.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 import {parkedModel} from '../parking-pose.js';
+import {luyiCars} from '../luyi-verge.js';
 import {schoolDeckHeight} from '../school-garage.js';
 import data from '../data/world.json' with {type:'json'};
 
@@ -127,7 +128,19 @@ test('street and portrait photos retain the gate, hoop, lettering and balcony ho
   const portico=balconyCamera(G.gardenLook('#portico'),9/16);
   const home=tops.find(t=>t.gardenVilla.feature);
   const {x,z}=home.gardenVilla;
-  check(portico,new Vector3(x+3.17,home.lo+3.057,z-6.481),1280,167,637,22);
+  // Project the physical coping and backboard. A large overstep at
+  // the corner can otherwise put the visible wall far behind its cap.
+  const vertices=b=>Array.from({length:b.nv},(_,i)=>new Vector3().fromArray(b.P,i*3));
+  const cap=vertices(cells.no2Ceramic).filter(p=>p.y>home.lo+9.79&&p.z<z-6.91);
+  assert.ok(cap.length);
+  check(portico,cap.sort((a,b)=>b.x-a.x)[0],1280,481,78,12);
+  const acrylic=vertices(cells.no2Acrylic);
+  const high=acrylic.filter(p=>p.y>home.lo+8.5).sort((a,b)=>b.x-a.x);
+  check(portico,high[0],1280,536,211,21);
+  const board=acrylic.filter(p=>p.y<home.lo+3).sort((a,b)=>b.x-a.x);
+  const centre=board[0].clone().lerp(board[1],.5);
+  centre.z-=.387;centre.y+=.167;
+  check(portico,centre,1280,167,637,12);
   check(portico,new Vector3(x+.79,home.lo+2.679,z-6.019),1280,458,690,26);
   const aspect=9/16,adjust=G.portraitBalcony(aspect);
   const cam=balconyCamera({...view,fov:adjust.fov},aspect);
@@ -138,6 +151,38 @@ test('street and portrait photos retain the gate, hoop, lettering and balcony ho
   check(cam,new Vector3(c.x,sill+1.951,c.z),1280,200,1060,30);
   assert.equal(G.portraitBalcony(4/3).fov,G.gardenFov);
   assert.equal(Math.abs(G.portraitBalcony(16/9).pitch),0);
+});
+
+test('the service lane carries a round no-entry disc above a readable blue plate in the terrace view',()=>{
+  const cam=balconyCamera(G.gardenLook('#terrace'),16/9);
+  function screen(v){
+    const q=v.project(cam);
+    return [640*(1+q.x),360*(1-q.y)];
+  }
+  const {P}=cells.gardenSign;
+  const face=i=>[0,1,2,3].map(j=>new Vector3().fromArray(P,3*(4*i+j)));
+  const projected=i=>face(i).map(v=>screen(v));
+  // Outer edges in the 1280 × 720 photograph. The painted circle
+  // occupies nearly the entire quad, unlike the two school-facing discs.
+  for(const [i,l,t,r,b] of [[0,782,294,838,307],[1,791,255,816,280]]){
+    const p=projected(i);
+    for(const [j,[x,y]] of [[l,b],[r,b],[r,t],[l,t]].entries()){
+      assert.ok(Math.abs(p[j][0]-x)<10&&Math.abs(p[j][1]-y)<4,p[j].join(','));
+    }
+  }
+  // Ensure the disc no longer masks the rear glass of the white car.
+  const [grey,white]=luyiCars(),infiniti=G.fenceCars[1];
+  const centres=[grey,white,infiniti].map(({x,z})=>screen(new Vector3(x,W.ground(x,z)+1,z))[0]);
+  const disc=projected(1);
+  assert.ok(centres[0]<centres[1]-35&&centres[1]<disc[0][0]-15&&centres[2]>disc[1][0]+25);
+  // The end of the filmed sweep contains a different pair of discs.
+  const eye=G.gardenLook('#pan18'),phone=new PerspectiveCamera(eye.fov,9/16,.05,100);
+  for(let i=219;i<=252;i++){
+    const {dx,dy,dz}=panOffset(i/29),{p,yaw,roll}=streetPan(i/29);
+    phone.position.set(eye.x+dx,W.ground(eye.x+dx,eye.z+dz)+eye.focus+dy,eye.z+dz);
+    phone.rotation.set(-p,yaw,-roll,'YXZ');phone.updateMatrixWorld();
+    for(const corner of [...face(0),...face(1)])assert.ok(corner.project(phone).x>1);
+  }
 });
 
 test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{

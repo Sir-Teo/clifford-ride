@@ -12,6 +12,9 @@ export function gardenNo2(env){
   const iron=lin('#282829'),frame=lin('#978f80'),grey=lin('#aba9a1');
   const metal=(u,h,v,w,H,d,col=iron)=>block(u,h,v,w,H,d,col,'metal');
   const left=-2.24,edge=6.02,mid=(left+k)/2,width=k-left;
+  // The high room steps left of the lower sliding window. Its pale
+  // corner is above the end of the upper iron screen in the portrait.
+  const upper=k-.447;
   let index=70;
 
   // One inset light with two sliding panels, no transom. The blue film
@@ -23,13 +26,13 @@ export function gardenNo2(env){
       u+(r+l)*s/2-t*(D+d)/2,h,v+(r+l)*t/2+s*(D+d)/2,
       s?r-l:D-d,H-h,s?D-d:r-l,c,m);
     const l=margin,q=L-margin,H=top+y,h=sill+y;
-    put(0,l,y,y+fh,-.214,0);
+    put(0,l,y,y+fh,-.214,0,y===0&&u===k?lin('#827c73'):cream);
     put(q,L,y,y+fh,-.214,0);
     put(l,q,y,h,-.208,0);
     put(l,q,H,y+fh,-.208,0);
     put(l-.02,q+.02,h-.085,h,-.184,.055,stone,'white');
     put(l,q,h,H,-.15,-.117,frame,'metal');
-    const aqua=u===k&&v===b&&y===2*fh;
+    const aqua=u===upper&&v===b&&y===2*fh;
     put(.5*L-.023,.5*L+.023,h,H,-.112,-.064,frame,'metal');
     if(aqua){
       // The two opal leaves sit behind a darker head. Their sliding
@@ -63,30 +66,44 @@ export function gardenNo2(env){
   const moss=[.125,.283,.231],blue=[.227,.976,.772],shade=[.05,.112,.106];
   for(let j=0;j<3;j++){
     const y=j*fh,head=j===2?2.57:2.78,sill=[.153,.235,.68][j],glass=[shade,moss,blue][j];
-    windowWall([k,b],[a,b],y,sill,head,glass,j===2?.472:.365,j===1);
+    const start=j===2?upper:k;
+    windowWall([start,b],[a,b],y,sill,head,glass,j===2?.357:.365,j===1);
     windowWall([a,b],[a,f],y,sill,head,j===2?moss:shade);
     if(j===2){
-      windowWall([k,.4],[k,b],y,.162,2.66,[.4,.576,.298],.77);
-      metal(k-.035,8.114,b-.395,.065,.23,.114,stone);
-      block(k-.086,8.137,b-.395,.062,.184,.117,white,'white');
+      windowWall([upper,.4],[upper,b],y,.162,2.66,[.4,.576,.298],.77);
+      metal(upper-.035,8.114,b-.395,.065,.23,.114,stone);
+      block(upper-.086,8.137,b-.395,.062,.184,.117,white,'white');
     }else{
-      block(k+.11,y,(b+f)/2,.22,fh,b-f);
+      block(k+.11,y,(b+f)/2,.22,fh,b-f,j?cream:lin('#857c73'));
     }
-    for(const u of [k+.14,a-.14])tile(u,y,b+.026,.273,fh,.094,11);
-    if(j)tile((k+a)/2,y-.174,b+.046,a-k+.068,.154,.123,8);
+    for(const u of [start+.14,a-.14]){
+      const shadow=j===0&&u<a-.14;
+      const base=shadow?foundation:y;
+      tile(u,base,b+.026,.273,y+fh-base,.094,11,shadow?lin('#938982'):white);
+    }
+    if(!j){
+      // A continuous dark stone skirting below the side window. Wrap
+      // it around the entrance return as far as the bottom door rail.
+      block(k-.009,foundation,(b+f)/2,.028,.051-foundation,b-f,lin('#75685c'),'white');
+      block((a+k)/2,foundation,b+.013,a-k,.051-foundation,.028,lin('#706559'),'white');
+    }
+    if(j)tile((start+a)/2,y-.174,b+.046,a-start+.068,.154,.123,8);
+    if(j===2)tile((upper+k)/2,2*fh-.184,(f+b)/2,k-upper,.194,b-f,18,cream);
   }
 
   // Conceal the exposed hip under the parapet. The thin dark drip is
   // below the top coping, leaving an unbroken pale line against the sky.
   for(const [y,h,out,row,c] of [
-      [9.012,.139,.135,15,white],[9.151,.087,.238,10,cream],[9.238,.167,.316,7,white],
-      [9.405,.193,.506,1,white],[9.598,.059,.55,2,grey],[9.657,.146,.59,5,white]]){
+      [9.012,.124,.325,16,cream],[9.136,.232,.426,10,white],[9.368,.043,.455,18,stone],
+      [9.411,.187,.506,1,white],[9.598,.059,.55,2,grey],[9.657,.146,.59,5,white]]){
     const depth=1.214+out,rear=.4,run=b+out-rear-depth;
-    tile((k+a)/2,y,b+out-depth/2,a-k+2*out,h,depth,row,c);
-    for(const u of [k-out/2,a+out/2]){
+    tile((upper+a)/2,y,b+out-depth/2,a-upper+2*out,h,depth,row,c);
+    for(const u of [upper-out/2,a+out/2]){
       tile(u,y,rear+run/2,out,h,run,row+9,c);
     }
   }
+  // A continuous thin reveal below the damp upper courses.
+  metal((upper+a)/2,9.384,b+.465,a-upper+.89,.021,.018,lin('#6b655c'));
   // Slab edges of the open terraces. The upper terrace reaches right
   // back to the recessed doors under the original east wing.
   const high=2*fh;
@@ -101,7 +118,7 @@ export function gardenNo2(env){
     block((l+r)/2,high-.194,(.4+end)/2,r-l,.214,end-.4,cream);
   }
   windowWall([-a,.4],[side,.4],high,.72,2.64,shade);
-  windowWall([side,.4],[k,.4],high,.104,2.64,moss);
+  windowWall([side,.4],[upper,.4],high,.104,2.64,moss);
   windowWall([-a,f],[left,f],fh,.634,2.708,shade);
   // A pale solid screen with a returned lip behind the board. Carry
   // the fine mosaic around the return, leaving the service light inside.
@@ -139,7 +156,7 @@ export function gardenNo2(env){
       metal(-1.186,y-.485,edge+.13,.042,.042,.116,lin('#534a40'));
       metal(-1.186,y-.487,edge+.194,.047,.043,.017,iron);
     }
-    railing(post+.12,k,edge-.074,y,3,false);
+    railing(post+.12,top?upper:k,edge-.074,y,3,false);
     railing(top?vergeFront:slider,edge-.193,post,y,top?2:1,true);
   }
 
@@ -303,11 +320,22 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   const face=edge-.017;
   for(const [i,u] of [left+.173,k-.173].entries()){
     tile(u,foundation,face-.18,.346,2.441-foundation,.36,21,jamb);
-    paper(u,1.328,face+.006,.263,1.836,i*78,520,68,504);
+    paper(u+(i?0:.027),1.428,face+.006,.263,1.836,i*78,520,68,504);
   }
-  tile(mid,2.441,face-.219,width,.528,.449,19,lin('#85736a'));
+  tile(mid,2.441,face-.219,width,.528,.449,19,lin('#aa9782'));
   tile(mid,2.905,face-.055,width+.03,.132,.244,13,stone);
   paper(mid,2.679,face+.016,.836,.222,160,520,286,88);
+  // Thin shadows and folded joints across the tiled cantilever.
+  for(const [u,w] of [[mid,width],[.5*(left-a),a+left]]){
+    const d=u===mid?face+.011:edge+.012;
+    metal(u,2.454,d,w,.016,.017,lip);
+    metal(u,2.887,d,w,.017,.032,lin('#675f54'));
+    block(u,2.902,d,w,.036,.032,shaded,'white');
+    for(let j=1;j<4;j++){
+      const dx=w*(j/4-.5);
+      block(u+dx,2.473,d,.008,.401,.018,lin('#675c54'),'white');
+    }
+  }
   const door=f+.105;
   landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge:step,floor,door,face});
   block(mid,-.113,door-.053,1.674,2.58,.105,iron,'metal');
@@ -320,6 +348,20 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   metal(mid-.09,.788,door+.087,.027,.24,.055);
   metal(mid-.09,.726,door+.089,.021,.042,.01,stone);
   metal(mid-.09,.638,door+.103,.023,.087,.01,stone);
+  // The long black handle sits above the small brass cylinder and its
+  // hanging key loop. Both legs return into the dark backing plate.
+  for(const h of [.792,1.009])metal(mid-.09,h,door+.073,.041,.026,.092);
+  metal(mid-.09,.626,door+.108,.032,.058,.024,lin('#b1a081'));
+  metal(mid-.09,.637,door+.126,.007,.022,.009);
+  for(const s of [-1,1]){
+    block(mid-.093+s*.013,.542,door+.136,.008,.086,.008,iron,'metal',0,.217*s);
+    block(mid-.093+s*.015,.53,door+.136,.036,.008,.008,iron,'metal',0,-s*.28);
+  }
+  metal(mid-.097,.495,door+.136,.059,.033,.015,lin('#a19a8a'));
+  metal(mid-.097,.485,door+.133,.043,.011,.019);
+  for(const h of [.31,2.02])metal(mid+.767,h,door+.043,.028,.114,.032,shaded);
+  // The small sand-coloured object beside the left pier rests on the step.
+  block(left+.423,-.123,step-.113,.169,.034,.067,lin('#ac956e'),'white');
   // Threshold nosing, kick plate and a shallow dish on the right.
   for(const [u,w] of [[mid,width-.7],[(left-a)/2,a+left-.16]])
     block(u,-.175,step+.018,w,.044,.044,lip,'white');
@@ -331,6 +373,9 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   metal(stand,-.041,f+.231,.166,.024,.154,lin('#774e38'));
   metal(stand,-.018,f+.231,.122,.005,.108,iron);
   metal(mid+1.012,1.214,f+.055,.096,.174,.097);
+  metal(mid+1.012,1.332,f+.108,.049,.024,.015,lip);
+  metal(mid+1.012,1.259,f+.108,.063,.045,.012,shaded);
+  metal(mid+1.012,1.262,f+.116,.036,.034,.009);
   block(mid+1.012,1.505,f+.02,.112,.277,.042,lin('#96382b'),'white');
   block(mid,-.123,f+.748,.814,.017,.453,lin('#582632'),'white');
   for(const s of [-1,1]){
@@ -344,6 +389,15 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   // Recessed cabinets under the practice board, topped by a stone lip.
   const c=(left-a)/2,w=a+left;
   block(c,2.438,(f+edge)/2,w,.554,edge-f,jamb);
+  // The cabinet lintel has two narrower plaster bands below the shelf
+  // carrying the practice board. Their returns sit above the drawer unit.
+  block(c,2.199,edge-.249,w,.212,.436,shaded,'white');
+  block(c,2.411,edge-.244,w,.027,.437,lip,'white');
+  block(c,2.172,edge-.241,w,.027,.454,lip,'white');
+  for(const h of [2.616,2.724]){
+    block(c,h,edge+.004,w,.022,.03,lip,'white');
+    block(c,h+.022,edge+.006,w,.014,.034,jamb,'white');
+  }
   block(-a+.077,floor,(f+edge)/2,.154,2.606,edge-f,cream);
   tile(-a+.114,floor,edge-.086,.204,2.626,.153,19,white);
   tile(c,2.896,edge-.056,w,.182,.184,12,cream);
@@ -363,8 +417,15 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
     metal(unit,1.203+.183*j,f+.558,.225,.011,.011,lip);
   }
   metal(unit-.21,.419,f+.494,.012,.608,.014);
-  for(const hand of [-1,1])
-    block(unit-.252,.772+(hand<0?.136:0),f+.498,.015,.159,.015,iron,'metal',0,.46*hand);
+  // The dark loop hangs slack from the cupboard edge.
+  for(let j=0;j<14;j++){
+    const t=Math.PI*j/14,T=Math.PI*(j+1)/14;
+    const a=unit-.218-.108*Math.sin(t),A=unit-.218-.108*Math.sin(T);
+    const b=.867+.148*Math.cos(t),B=.867+.148*Math.cos(T);
+    block((a+A)/2,(b+B)/2-.006,f+.51,Math.hypot(A-a,B-b)+.004,.012,.019,
+      iron,'metal',0,Math.atan2(B-b,A-a));
+  }
+
   // Low black shoe rack at the far side of the cupboard, visible only
   // at the edge of the portrait. Its bars cast a shadow onto the stone.
   const rack=-a+.376;
@@ -380,23 +441,33 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
     block(u,-.123,f+.78,.099,.033,.241,iron,'white');
     block(u,-.09,f+.755,.101,.041,.122,lin('#363134'),'white');
   }
-  practiceHoop({u:left-.93,v:edge+.08,P,N,box:metal,block,buf,x,z,lin});
+  practiceHoop({u:left-1.014,v:edge+.08,P,N,box:metal,block,buf,x,z,lin});
 }
 
 function practiceHoop({u,v,P,N,box,block,buf,x,z,lin}){
-  const red=lin('#975548'),black=lin('#565550');
+  const red=lin('#b55f45'),black=lin('#545251'),paint=lin('#b2a998');
   const acrylic=buf('no2Acrylic',x,z);
   acrylic.quad(...[[-.823,2.89],[.823,2.89],[.823,3.808],[-.823,3.808]]
     .map(([a,h])=>P(u+a,h,v-.006)),N(0,0,1),[[0,0],[1,0],[1,1],[0,1]],lin('#bbc4bd'));
-  for(const h of [2.89,3.772])box(u,h,v,1.69,.046,.079,black);
+  box(u,2.89,v,1.69,.046,.079,black);
+  box(u,3.772,v,1.69,.042,.079,paint);
+  box(u,3.805,v+.032,1.69,.011,.025,lin('#d9d3c2'));
   for(const s of [-1,1]){
     box(u+s*.824,2.93,v,.042,.85,.079,black);
-    box(u+s*.309,2.93,v+.047,.017,.604,.023,black);
+    // The target markings are faded against the pale wall. The two
+    // square clamps straddle the lower edge of the acrylic.
+    box(u+s*.309,2.93,v+.047,.014,.604,.017,paint);
+    box(u+s*.129,2.881,v+.042,.039,.154,.043,black);
+    for(const h of [2.968,3.71])box(u+s*.791,h,v+.042,.024,.024,.012,paint);
     box(u+s*.695,2.916,v-.124,.075,.095,.21,black);
   }
-  box(u,3.524,v+.045,.64,.018,.028,black);
+  box(u,3.524,v+.045,.64,.014,.022,paint);
   for(const i of [-1,1])block(u+.577*i,2.969,v-.048,.014,.873,.023,lin('#888477'),'metal',0,.606*i);
   box(u,2.937,v+.094,.162,.105,.152,red);
+  for(const hand of [-1,1]){
+    block(u+hand*.089,2.976,v+.14,.027,.034,.165,red,'metal',-.56);
+    box(u+hand*.069,3.003,v+.172,.018,.018,.014,paint);
+  }
   // Solid steel ring in a horizontal plane with an open centre.
   const ring=buf('metal',x,z),n=28,m=6;
   const start=ring.nv;
@@ -406,7 +477,7 @@ function practiceHoop({u,v,P,N,box,block,buf,x,z,lin}){
       const q=2*Math.PI*j/m,c=Math.cos(q),d=Math.sin(q),r=.226+.013*c;
       ring.v(...P(u+r*a,3.057+.013*d,v+.381+r*b),...N(a*c,d,b*c),0,0,...red);
       const l=start+i*m,rgt=start+(i+1)%n*m,k=(j+1)%m;
-      ring.tri(l+j,rgt+j,rgt+k,l+j,rgt+k,l+k);
+      ring.tri(l+j,rgt+k,rgt+j,l+j,l+k,rgt+k);
     }
   }
 }

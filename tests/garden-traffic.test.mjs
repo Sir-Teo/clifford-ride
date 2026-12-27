@@ -42,7 +42,7 @@ test('both front and rear scooter contact points are on the pad and the disc sta
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
       assert.ok(x>a&&x<b&&z>c&&z<d&&y>.13);
-      assert.ok(Math.hypot(x-216.44,z+523.81)>.22);
+      assert.ok(Math.hypot(x-216.52,z+523.69)>.22);
     }
   }
 });

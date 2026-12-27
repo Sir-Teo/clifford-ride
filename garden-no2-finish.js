@@ -165,7 +165,10 @@ function finish({mats,cv,tx,rng}){
       vec4 garden=textureLod(map,st,clamp(log2(max(cone,1.)),0.,5.));
       // The two sliders meet at a metal mullion. In the courtyard
       // photograph the left leaf mirrors foliage more clearly.
+      // Reduce the near-white sky streaks on the left sliding pane.
+      // Its grey-green glass holds highlights low under the slab.
       vec3 image=garden.rgb*vec3(.93,1.27,.73)+vec3(.017,.03,.016);
+      image/=1.+image*.92;
       if(vMapUv.x>.125)image=mix(image,vec3(.186,.16,.144),.83);
       diffuseColor*=vec4(image,garden.a);
     `);
@@ -197,7 +200,7 @@ export function no2Finish(env){
     for(const j of [0,1]){
       faces.quad(...edges.map(([s,t])=>P(s,y+j*h,t)),N(0,j*2-1,0),
         mosaic?uv(710,650,U(w),U(d)):uv(2,176,U(w),Math.min(U(d),320)),
-        c,undefined,j?undefined:[.45,.45,.45,.45]);
+        c,undefined,j?undefined:y>9?[.92,.92,.92,.92]:[.45,.45,.45,.45]);
     }
   }
   function paper(u,y,v,w,h,a,b,W,H,angle=0){

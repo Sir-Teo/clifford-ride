@@ -9,7 +9,7 @@ const runs=[
   // grey hatch beyond faces us. Continue the unmarked QX80 apron north
   // towards 十九街, following this segment of the fitted road.
   {start:-550.69,end:-538.73,origin:-524,x:221.22,slope:.82/57.6,joinsApron:true,
-    cars:[[-547.74,2,[.372,.396,.407],-.032,.013],[-542.21,0,pearl,-.071,Math.PI-.014]]},
+    cars:[[-548.45,2,[.52,.56,.54],-.135,.013],[-543.03,0,[1.02,1.02,.995],-.123,Math.PI-.014]]},
   {start:-499.4,end:-464.7,origin:-460.4,x:220.9,slope:-.32/63.6,
     cars:[[-496.1,1,pearl,.04,.014],[-485.2,0,silver,-.045,-.012],
       [-478.35,2,ink,.025,Math.PI+.018],[-468.55,4,grey,-.06,.003]]},
