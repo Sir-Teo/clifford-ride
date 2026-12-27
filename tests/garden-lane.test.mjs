@@ -18,7 +18,7 @@ const cv=(w,h)=>[{width:w,height:h},{fillRect(){},beginPath(){},ellipse(){},fill
   arc(){},strokeRect(){},fillText(s){letters.push(s)}}];
 const box=(m,x,y,z,w,h,d,col,s=0)=>{
   assert.ok([x,y,z,w,h,d,s].every(Number.isFinite)&&w>0&&h>0&&d>0);
-  boxes.push({x,y,z,w:w/2,d:d/2,s});
+  boxes.push({x,y,z,w:w/2,d:d/2,s,h});
 };
 G.gardenLane({ground:W.ground,roadGap:W.roadGap,box,buf,walls,tops,rng:W.rng,lin:W.lin,night:[],
   mats:{gardenLeaf:true},fits:[],cv,tx:v=>v});
@@ -117,19 +117,27 @@ test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{
   // Use the centre of the actual round sign above the blue street plate.
   const {P}=cells.gardenSign;
   const [sx,sy]=screen(new Vector3().fromArray(P,12).lerp(new Vector3().fromArray(P,18),.5));
-  // The second photo has a different lens and unknown eye height.
-  // Allow 5% of each dimension but keep the sign on the correct side.
-  assert.ok(Math.abs(gx-705)<64&&Math.abs(gy-446)<36,[gx,gy]);
-  assert.ok(Math.abs(sx-803)<64&&Math.abs(sy-269)<36,[sx,sy]);
+  // Fit the two stationary landmarks independently of the parked cars.
+  assert.ok(Math.abs(gx-705)<8&&Math.abs(gy-446)<8,[gx,gy]);
+  assert.ok(Math.abs(sx-803)<8&&Math.abs(sy-269)<8,[sx,sy]);
   assert.ok(sx>gx&&sy<gy-145);
+  const rail=boxes.filter(b=>Math.abs(b.x-207)<.1&&b.z< -508&&Math.abs(2*b.d-.033)<.001&&
+    b.w>.6&&b.w<.75);
+  assert.equal(rail.length,1);
+  const {x,y,z,h,w,s}=rail[0];
+  const ends=[-w,w].map(t=>screen(new Vector3(x+t*Math.cos(s),y+h/2,z-t*Math.sin(s)))).sort((a,b)=>a[0]-b[0]);
+  for(const [i,[u,v]] of ends.entries()){
+    assert.ok(Math.abs(v-(514-.047*u))<18,[i,u,v]);
+    assert.ok(i?u>1050:u<148,[i,u,v]);
+  }
 });
 
 test('both planted beds frame the parked vehicles, gate and globes on the balcony',()=>{
   const cam=balconyCamera();
-  const {P,nv}=cells.gardenLeaf,point=new Vector3();
+  const point=new Vector3();
   let left=0,right=0;
   const fringe=new Set();
-  for(let i=0;i<nv;i++){
+  for(const {P,nv} of [cells.gardenLeaf,cells.gardenSpray])for(let i=0;i<nv;i++){
     point.fromArray(P,3*i).project(cam);
     const u=(1+point.x)*640,v=(1-point.y)*480;
     // The photo shows fine leaves over the front of the GLC and the

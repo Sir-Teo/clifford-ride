@@ -383,7 +383,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
   }
   if(feature){
-    gardenNo2({x,z,block,P,N,a,b,k,f,fh,foundation,buf,lin,rng,seed,mats,cv,tx,
+    gardenNo2({x,z,box,block,P,N,a,b,k,f,fh,foundation,buf,lin,rng,seed,mats,cv,tx,
       glassUV,pane,condenser});
   }else{
     // Portico roof ties into the first balcony. Smooth columns with a base

@@ -35,8 +35,8 @@ export function gardenLook(hash){
     // Negative pitch here looks up from just above pavement height.
     case '#no2':return {x:209.94,z:-515.6,d:7.12,
       yaw:2.826,p:-.064,focus:2.22,fov:63};
-    case '#terrace':return {x:209.12,z:-515.6,d:8.68,
-      yaw:-.386,p:.218,focus:3.49,fov:53};
+    case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
+      yaw:-.294,p:.252,focus:3.12644,fov:52.6};
     case '#portico':return {x:210.27,z:-506.9,d:7.60,
       yaw:-3.063,p:-.346,focus:4.05,fov:74};
     // South-facing loggias on 十一街 and the covers along the service court.

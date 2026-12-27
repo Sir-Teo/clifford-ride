@@ -62,10 +62,41 @@ test('terracotta planters are beside the gate on the right from the house',()=>{
   }
 });
 
-test('the clipped hedges, tree and palms leave the gate approach and plaque open',()=>{
+function verge(){
   const cells={};
   streetPlants({x:0,z:0,dx:1,dz:0,ground:()=>0,rng,lin,
     mats:{gardenLeaf:true,gardenSpray:true},buf:k=>cells[k]??=new Buf()});
+  return cells;
+}
+
+test('the kerb tree has outward bark and foliage along the low forks',()=>{
+  const b=verge().gardenSpray;
+  // The bark uses the lower-right atlas cell. Check the winding on each
+  // bend, since back faces flip their lighting on a two-sided material.
+  const bark=i=>b.U[2*i]>.5&&b.U[2*i+1]<.5;
+  let barkFaces=0;
+  for(let i=0;i<b.ni;i+=3){
+    const v=b.I[i];
+    if(!bark(v))continue;
+    const p=k=>new Vector3().fromArray(b.P,b.I[i+k]*3);
+    const face=p(1).sub(p(0)).cross(p(2).sub(p(0))).normalize();
+    const normal=new Vector3().fromArray(b.N,v*4).normalize();
+    assert.ok(face.dot(normal)>.45);
+    barkFaces++;
+  }
+  assert.ok(barkFaces>1000);
+  // Count leaf vertices on the street side of the wall in half-metre
+  // intervals from the first leafy laterals up into the crown.
+  const tiers=[0,0,0];
+  for(let i=0;i<b.nv;i++){
+    const u=b.P[3*i],h=b.P[3*i+1],v=b.P[3*i+2];
+    if(!bark(i)&&u>2&&u<6&&v>-.2&&h>=3&&h<4.5)tiers[Math.floor((h-3)*2)]++;
+  }
+  assert.ok(tiers.every(n=>n>250),String(tiers));
+});
+
+test('the clipped hedges, tree and palms leave the gate approach and plaque open',()=>{
+  const cells=verge();
   let triangles=0,palms=0,tree=0;
   const hedges=[new Set(),new Set()];
   for(const b of Object.values(cells)){
@@ -82,6 +113,13 @@ test('the clipped hedges, tree and palms leave the gate approach and plaque open
       }
     }
     for(let i=0;i<b.ni;i++)assert.ok(b.I[i]<b.nv);
+  }
+  // No branch should connect a shrub in one bed across the gate to a
+  // plant in the other. Vertex-only clearance checks miss this case.
+  const {white:wood}=cells;
+  for(let i=0;i<wood.ni;i+=3){
+    const x=k=>wood.P[3*wood.I[i+k]];
+    assert.ok(x(0)*x(1)>0&&x(0)*x(2)>0);
   }
   for(const bins of hedges)for(let i=4;i<10;i++)assert.ok(bins.has(i));
   assert.ok(palms>2000&&tree>1000);

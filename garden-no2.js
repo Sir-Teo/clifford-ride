@@ -5,7 +5,7 @@ import {no2Finish} from './garden-no2-finish.js';
 // Keep the surveyed footprint and the two L-shaped roof planes. The new
 // photographs show a stepped fascia hiding the clay eave on the west room.
 export function gardenNo2(env){
-  const {x,z,block,P,N,a,b,k,f,fh,foundation,buf,lin,seed,glassUV,pane,condenser}=env;
+  const {x,z,box,block,P,N,a,b,k,f,fh,foundation,buf,lin,seed,glassUV,pane,condenser}=env;
   const {tile,paper}=no2Finish(env);
   const white=lin('#fcfcf8'),cream=lin('#ebe7de'),stone=lin('#b6afa5');
   const iron=lin('#282829'),frame=lin('#978f80'),grey=lin('#aba9a1');
@@ -170,8 +170,6 @@ export function gardenNo2(env){
   // Keep the inner edge open above the wall and cap both mosaic posts.
   const center=(a+k)/2,span=a-k+.12,outer=b+1.17;
   tile(center,fh-.17,b+.56,span,.2,1.25,12);
-  // The two posts are visible at the cropped edges of the railing
-  // photograph. Three short bays span the central pair.
   const sidePost=(a-k)/2-.202;
   for(const s of [-1,1]){
     const u=center+s*sidePost;
@@ -179,14 +177,45 @@ export function gardenNo2(env){
     tile(u,fh+1.164,outer-.064,.307,.053,.256,6);
     railing(b,outer-.161,u,fh,1,true,.037);
   }
-  const near=1.332,far=3.624;
-  for(const u of [near,far]){
-    tile(u,fh+.018,outer,.212,1.19,.221,8);
-    tile(u,fh+1.206,outer,.259,.053,.26,5);
+  // The mosaic piers frame the photographed opening. The gate and
+  // no-entry sign constrain the eye. Their line of sight and the small
+  // fall of the handrail in the photograph suggest a shallow splay here.
+  // Keep the slab and its drip edge square to the house.
+  const jamb=[1.455,7.202],end=[2.876,7.516],enamel=lin('#434a49');
+  for(const [u,v] of [jamb,end]){
+    tile(u,fh+.018,v,.212,1.19,.221,3,cream,true);
+    tile(u,fh+1.208,v,.229,.029,.234,4,stone,true);
+    tile(u,fh+1.237,v,.259,.053,.26,1,white,true);
   }
-  railing(center-sidePost+.113,near-.097,outer,fh,1,false,.037);
-  railing(near+.097,far-.097,outer,fh,3,false,.037);
-  railing(far+.097,center+sidePost-.113,outer,fh,1,false,.037);
+  // Recess each rail slightly into both square posts. The short return
+  // on the east side and the two wider west bays meet the side rails.
+  function screen([u,v],[U,V],leftInset,rightInset,divisions){
+    const run=U-u,slope=(V-v)/run;
+    const scale=Math.hypot(1,slope),[dx,,dz]=N(1,0,slope);
+    const angle=Math.atan2(-dz,dx);
+    function bar(s,h,w,H,d,tilt=0){
+      box('metal',...P(s,fh+h-H/2,v+slope*(s-u)),w,H,d,enamel,angle,0,tilt);
+    }
+    const a=u+leftInset,b=U-rightInset,mid=(a+b)/2,width=(b-a)*scale;
+    for(const [height,H,d] of [[.196,.024,.026],[.71,.018,.023],
+        [1.084,.012,.017],[1.184,.023,.033]])
+      bar(mid,height,width,H,d);
+    for(const s of divisions)bar(s,.606,.017,1.158,.022);
+    const stops=[a,...divisions,b];
+    for(let i=1;i<stops.length;i++){
+      const s=(stops[i-1]+stops[i])/2,w=(stops[i]-stops[i-1])*scale;
+      for(const [y,Y] of [[.196,.71],[.71,1.084]]){
+        const h=(y+Y)/2;
+        for(const sign of [-1,1])
+          bar(s,h,Math.hypot(w,Y-y),.010,.012,sign*Math.atan2(Y-y,w));
+        bar(s,h,.042,.042,.024);
+      }
+      bar(s,.986,w*.47,.008,.011);
+    }
+  }
+  screen([center-sidePost,outer-.064],jamb,.11,.095,[]);
+  screen(jamb,end,.095,.095,[2.019,2.316]);
+  screen(end,[center+sidePost,outer-.064],.095,.11,[(end[0]+center+sidePost)/2]);
   metal(center,fh+.025,outer,span,.034,.056,stone);
   entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,width,fh,foundation,
     white,cream,stone,iron});

@@ -98,6 +98,26 @@ function finish({mats,cv,tx,rng}){
     g.fillStyle=r()<.6?'rgba(66,35,26,.2)':'rgba(237,199,175,.27)';
     g.fillRect(r()*686,520+r()*504,1+r()*4,1+r()*6);
   }
+  // The unused strip beside the papers holds 53 × 85 fine courses.
+  // At six texels per tile the entire pier fits without a UV seam.
+  // Rain catches under the lip, leaving a few longer mineral stains.
+  g.fillStyle='#727779';g.fillRect(704,512,320,512);
+  for(let i=0;i<53;i++){
+    const streak=r()<.21?r()*.68:0;
+    for(let j=0;j<85;j++){
+      const edge=Math.exp(-Math.abs(j-4)*.59);
+      const wet=(.45+.42*Math.sin(i*.64)+r()*.64)*edge+streak*Math.exp(-j/29);
+      const chip=r()<.15*wet+.008?r()*105:0;
+      const v=Math.round(Math.max(76,254-r()*10-62*wet-chip));
+      const X=704+i*6,Y=512+j*6;
+      g.fillStyle='rgb('+v+','+v+','+(v-2)+')';
+      g.fillRect(X,Y,5.12,5.12);
+      if(wet>.28){
+        g.fillStyle='rgba(42,45,38,.27)';
+        g.fillRect(X+r()*2,Y+r()*2,1+r()*2,1+r()*2);
+      }
+    }
+  }
   mats.no2Acrylic=new MeshStandardMaterial({vertexColors:true,transparent:true,
     opacity:.39,roughness:.37,depthWrite:false,side:DoubleSide,forceSinglePass:true});
   const map=tx(canvas);
@@ -124,20 +144,25 @@ export function no2Finish(env){
   const faces=buf('no2Ceramic',x,z);
   const white=lin('#fffefa');
   const uv=(a,b,w,h)=>[[a,b+h],[a+w,b+h],[a+w,b],[a,b]].map(([u,v])=>[u/1024,1-v/1024]);
-  function tile(u,y,v,w,h,d,row=18,c=white){
+  function tile(u,y,v,w,h,d,row=18,c=white,mosaic=false){
     const L=u-w/2,R=u+w/2,A=v-d/2,B=v+d/2;
     const edges=[[L,B],[R,B],[R,A],[L,A]],normals=[N(0,0,1),N(1,0,0),N(0,0,-1),N(-1,0,0)];
-    const U=span=>Math.min(1016,span*208);
+    // Fourteen squares span a foreground post. Finish on whole joints
+    // around its corners and reserve a gutter at each end of the strip.
+    const U=span=>mosaic?6*Math.round(span/.014875):Math.min(1016,span*208);
     for(let i=0;i<4;i++){
       const [s,t]=edges[i],[S,T]=edges[(i+1)%4],span=U(i%2?d:w);
-      const origin=(Math.abs(s*127+t*311)%Math.max(1,1016-span))|0;
-      const texture=uv(4+origin,row*8,span,Math.min(h*208,504-row*8));
+      const offset=Math.abs(s*127+t*311);
+      const texture=mosaic
+        ?uv(710+6*Math.floor(offset%(51-span/6)),512+row*6,span,U(h))
+        :uv(4+Math.floor(offset%Math.max(1,1016-span)),row*8,span,Math.min(h*208,504-row*8));
       faces.quad(P(s,y,t),P(S,y,T),P(S,y+h,T),P(s,y+h,t),normals[i],texture,c,
         undefined,[.93,.93,1,1]);
     }
     for(const j of [0,1]){
       faces.quad(...edges.map(([s,t])=>P(s,y+j*h,t)),N(0,j*2-1,0),
-        uv(2,176,U(w),Math.min(U(d),320)),c,undefined,j?undefined:[.67,.67,.67,.67]);
+        mosaic?uv(710,650,U(w),U(d)):uv(2,176,U(w),Math.min(U(d),320)),
+        c,undefined,j?undefined:[.67,.67,.67,.67]);
     }
   }
   function paper(u,y,v,w,h,a,b,W,H,angle=0){

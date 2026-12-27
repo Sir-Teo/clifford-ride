@@ -53,14 +53,64 @@ test('both villa orientations and the balcony variant have tiled roofs and three
   }
 });
 
-test('the featured balcony projects over the north approach above ground level',()=>{
-  const rails=build(-1,true).boxes.filter(q=>q[3]<-7.5&&q[2]>3);
-  assert.equal(rails.filter(q=>Math.abs(q[10])>.5).length,10);
-  assert.ok(rails.some(q=>q[4]>2&&q[5]===.037));
-  // Both returns are open. No full-height steel sheets beside the rail.
-  for(const [m,x,h,z,w,H,d] of build(-1,true).boxes)
-    if(m==='metal'&&h>3.1&&h<4.4&&z<-6.4)assert.ok(d<.4||H<.15);
+test('the splayed west handrail spans the tiled posts and both side rails reach the wall',()=>{
+  const {boxes,cells:{no2Ceramic:tile}}=build(-1,true);
+  const rails=boxes.filter(([m,,y,z])=>m==='metal'&&z< -6.4&&y>3&&y<4.4);
+  const tops=rails.filter(b=>b[5]===.023&&b[6]===.033);
+  assert.equal(tops.length,3);
+  // Each post starts just below the tiled deck surface. Measure its
+  // four base corners from the actual tile faces, including the returns.
+  const posts=[];
+  for(let i=0;i<tile.nv;i+=4){
+    const [x,y,z]=tile.P.subarray(3*i,3*i+3);
+    if(Math.abs(y-3.178)>.0001||z> -7||Math.abs(tile.N[4*i+1])!==127)continue;
+    const u=tile.P[3*i+6],v=tile.P[3*i+8];
+    posts.push((a,b)=>(a-x)*(a-u)<0&&(b-z)*(b-v)<0);
+  }
+  assert.equal(posts.length,4);
+  const inPost=(x,z)=>posts.some(inside=>inside(x,z));
+  for(const [,x,,z,w,,,,yaw] of tops)for(const hand of [-1,1]){
+    const r=hand*w/2;
+    assert.ok(inPost(x+r*Math.cos(yaw),z-r*Math.sin(yaw)),'rail must reach its pier');
+  }
+  const side=rails.filter(b=>b[5]===.037&&b[6]>.8);
+  assert.equal(side.length,2);
+  for(const [,x,,z,,,d] of side){
+    assert.ok(inPost(x,z-d/2));
+    assert.ok(Math.abs(z+d/2+6.38)<.0001);
+  }
+  const centre=tops.find(b=>b[1]< -2&&b[1]> -2.5);
+  assert.ok(Math.abs(Math.sin(centre[8]))>.18&&Math.abs(Math.sin(centre[8]))<.25);
+  const crosses=rails.filter(b=>Math.abs(b[10])>.4&&b[8]===centre[8]);
+  assert.equal(crosses.length,12,'three bays with paired upper and lower Xs');
+  for(const [,,,,w,,,,,,tilt] of crosses){
+    const rise=Math.abs(w*Math.sin(tilt));
+    assert.ok(Math.abs(rise-.374)<.001||Math.abs(rise-.514)<.001);
+  }
+  for(const [,,,,,h,d] of rails)assert.ok(d<.4||h<.15);
   assert.equal(build(-1,false).boxes.filter(q=>q[3]<-7.5).length,0);
+});
+
+test('foreground terrace piers have fourteen tiles across without crossing atlas seams',()=>{
+  const {cells:{no2Ceramic:t}}=build(-1,true);
+  let piers=0,caps=0;
+  for(let i=0;i<t.nv;i+=4){
+    const [u,v,U,,x,V]=t.U.subarray(i*2,i*2+6);
+    if(u*1024<704||v>.5)continue;
+    assert.ok(u*1024>=710&&U*1024<=1016&&v*1024>=8&&V*1024<=506);
+    assert.equal(x,U);
+    if(t.N[4*i+1])continue;
+    const across=(U-u)*1024/6,down=(V-v)*1024/6;
+    if(down===80){
+      assert.equal(across,t.N[4*i]?15:14);
+      piers++;
+    }else if(down===4){
+      assert.equal(across,17);
+      caps++;
+    }
+  }
+  assert.equal(piers,8);
+  assert.equal(caps,8);
 });
 
 test('villa generation is deterministic',()=>{
