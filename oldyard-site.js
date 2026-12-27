@@ -4,11 +4,13 @@ const hash=p=>p?.reduce((v,n)=>Math.imul(v,31)+n|0,0);
 const roads=[[538,7,5.5,-679056298],[286,3,6,-1141212737],[726,6,7.6,-519369380],
   [333,5,7.6,-1788448056],[724,5,7.6,-1332698807]];
 export function oldYardModel(d){
+  const suite=d.buildings?.[5770];
+  const source=suite&&suite===d.suitesSite?.block?d.suitesSite.source:suite;
   if(d.oldYard!==undefined||!roads.every(([id,c,w,h])=>{
     const r=d.roads?.[id];
     return r?.[0]===c&&r[1]===w&&r[3]===1&&hash(r[5])===h;
   })||hash(d.buildings?.[925]?.[4])!==597464815||
-     hash(d.buildings?.[5770]?.[4])!==2046997760)return d;
+     hash(source?.[4])!==2046997760)return d;
   return {...d,oldYard:true};
 }
 

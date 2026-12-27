@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadGap} from '../landmarks.js';
-import {isSuites,onPlaza,flowers,suitesFacade} from '../wonderland-plaza.js';
+import {isSuites,onPlaza,suitesModel,flowers,suitesFacade} from '../wonderland-plaza.js';
 import {blocksWonderlandDoors} from '../wonderland-front.js';
 import {buildingProfile,shoppingCentre} from '../architecture.js';
 import {towerStackIndex} from '../tower-stacks.js';
@@ -66,11 +66,26 @@ test('all nine planted light sculptures have room for their crowns',()=>{
   }
   const props=W.D.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
   assert.equal(props.filter(blocksWonderlandDoors).length,17);
-  assert.equal(props.filter(onPlaza).length,210);
+  assert.equal(props.filter(onPlaza).length,273);
   assert.ok(!props.some(t=>t.k===3&&(blocksWonderlandDoors(t)||onPlaza(t))));
 });
 
-test('Clifford Suites is separate from the hotel and keeps its source outline',()=>{
+test('only the original Clifford Suites record rotates to front Yingfu Road',()=>{
+  const {block,source}=W.D.suitesSite;
+  assert.equal(block,buildings[5770]);
+  assert.deepEqual(W.pts(block[4]),[[564,-959],[564,-929],[504,-929],[504,-959]]);
+  assert.deepEqual(source[4],[5450,-9850,5450,-9300,5160,-9300,5160,-9850]);
+  assert.equal(suitesModel(W.D),W.D);
+  const changed={...W.D,suitesSite:undefined,buildings:buildings.slice()};
+  changed.buildings[5770]=[...source.slice(0,4),source[4].map(x=>x+1)];
+  assert.equal(suitesModel(changed),changed);
+  for(const [x,z] of [[567,-944],[525,-965],[557,-917],[566,-917]]){
+    assert.equal(onPlaza({x,z,k:2}),true);
+    assert.ok(!W.inside(W.pts(block[4]),x,z));
+  }
+});
+
+test('Clifford Suites is separate from the hotel with legible outward signage',()=>{
   const b=buildings[5770];
   assert.deepEqual(buildings.filter(isSuites),[b]);
   assert.ok(!isSuites(buildings[922]));

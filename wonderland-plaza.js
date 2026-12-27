@@ -3,14 +3,28 @@ import * as T from './lib/three.module.min.js';
 import {basin,sculpture} from './wonderland-basin.js';
 import {wallSeed} from './architecture.js';
 
+const sourceRing='5450,-9850,5450,-9300,5160,-9300,5160,-9850';
+const corrected=[5640,-9590,5640,-9290,5040,-9290,5040,-9590];
 export const isSuites=b=>b?.[0]===9&&b[1]===24&&b[3]===''&&
-  b[4]?.join(',')==='5450,-9850,5450,-9300,5160,-9300,5160,-9850';
+  [sourceRing,corrected.join()].includes(b[4]?.join());
+
+// The tall block was originally drawn with its long axis north-south.
+// The glass south elevation and visible roof edges run along Yingfu Road.
+// Replace before the district overlays copy the source for pathfinding.
+export function suitesModel(d){
+  const source=d.buildings?.[5770];
+  if(!d.office||d.suitesSite!==undefined||!isSuites(source)||source[4].join()!==sourceRing)return d;
+  const block=source.slice(),buildings=d.buildings.slice();
+  block[4]=corrected.slice();
+  buildings[5770]=block;
+  return {...d,buildings,suitesSite:{block,source}};
+}
 
 // The nine illuminated flowers stand clear of the approach road and the
 // office building. Heights interpolate the published range in metres.
 export const flowers=[
   [412,-945,16],[428,-931,18],[421,-970,21],[451,-954,26],
-  [439,-987,18],[466,-996,24],[482,-977,20],[488,-938,17],[499,-960,19]
+  [439,-987,18],[466,-996,24],[482,-977,20],[488,-938,17],[495,-960,19]
 ];
 const court=[396,-1001,515,-919];
 
@@ -19,10 +33,11 @@ export function onPlaza({x,z,k}){
   const [a,b,c,d]=court;
   return x>a&&x<c&&z>b&&z<d||
     Math.abs(x-basin[0])<basin[2]/2+2&&Math.abs(z-basin[1])<basin[3]/2+2||
-    x>513&&x<554&&z>-991&&z< -923;
+    x>502&&x<586&&z> -1000&&z< -919||
+    x>532&&x<580&&z>=-919&&z< -914;
 }
 
-export function suitesFacade(tower,{box,sign,buf,ground,RB,mats}){
+export function suitesFacade(tower,{box,sign,buf,ground,RB,mats,solid}){
   const {p,lo,top}=tower;
   // The compact renderer has a solid glass material without the tower
   // atlas. Supply blue glazing and the missing intermediate stiles.
@@ -96,10 +111,24 @@ export function suitesFacade(tower,{box,sign,buf,ground,RB,mats}){
         {fg:'#f9cb72',weight:800,glow:1.3,fill:.93});
     }
     if(east){
-      const y=ground(545,-957.5);
+      const y=ground((x+u)/2,(z+v)/2);
       block(L/2,y+4.52,2.32,20,.42,4.65,'#172c46');
       sign('CLIFFORD SUITES',...point(L/2,y+5.52,4.56),angle,15,1.29,{fg:'#f7c166',glow:1.32});
-      for(const k of [-1,1])block(L/2+k*2.04,y,.42,3.9,4.49,.1,'#87a7a7','lobbyGlass');
+      // A lined soffit, framed sliders and transoms behind the drop-off.
+      block(L/2,y+4.465,2.44,19.76,.056,4.28,'#b89c76');
+      for(let j=-4;j<=4;j++){
+        block(L/2+j*2.13,y+4.424,2.89,1.56,.049,.145,'#ffe2b0','poolLamp');
+        block(L/2+j*2.13,y+4.413,1.37,.33,.053,.33,'#fff1dc','poolLamp');
+      }
+      for(const k of [-1,1]){
+        const u=L/2+k*2.04;
+        block(u,y,.42,3.9,4.49,.1,'#87a7a7',simple&&mats.suitesWindow?'suitesWindow':'lobbyGlass');
+        for(const i of [-1,0,1])block(u+1.94*i,y,.52,.074,4.47,.13,bronze);
+        for(const h of [.13,1.3,3.22,4.37])block(u,y+h,.52,3.89,.065,.105,steel);
+        block(u-k*1.77,y+.74,.61,.048,1.09,.063,'#cfaa70');
+        block(L/2+k*8.97,y-.31,3.85,.49,4.78,.52,'#9d9080','plain');
+        solid?.(x+3.85,(z+v)/2+k*8.97,.52,.49);
+      }
     }
   }
 }
@@ -174,7 +203,7 @@ export function northPlaza(tower,api){
   paving.emissiveIntensity=0;
   night.push([paving,.23]);
   // Low seating walls around the edges leave the open court unobstructed.
-  for(const [x,z] of [[410,-994],[438,-997],[483,-994],[511,-982],[506,-931],[455,-924],[401,-955],[469,-966]]){
+  for(const [x,z] of [[410,-994],[438,-997],[483,-994],[511,-982],[497.6,-931],[455,-924],[401,-955],[469,-966]]){
     const y=ground(x,z);
     box('plain',x,y-.32,z,7.8,.93,2.8,'#e7e0d2');
     box('hedge',x,y+.61,z,7.45,.33,2.4,'#9ba044');
@@ -192,29 +221,44 @@ export function northPlaza(tower,api){
 // Dotted paving and diamond inlays on the forecourt, with a blue-grey
 // strip returning along the east arrival side.
 function suitesApron({ground,patch,box,solid,plants}){
-  patch(515,-999.6,556,-984.9,24,(g,w,d)=>{
+  patch(515,-999.6,564,-958.9,16,(g,w,d)=>{
     g.fillStyle='#dcc5aa';g.fillRect(0,0,w,d);
-    g.fillStyle='#8f989e';g.fillRect(30,0,11,d);
+    g.fillStyle='#8f989e';g.fillRect(40,0,9,d);
     for(let i=0;i<w;i++)for(let j=0;j<d;j++){
       g.strokeStyle='rgba(89,71,58,.38)';g.lineWidth=.032;
       g.strokeRect(i,j,1,1);
-      g.fillStyle=i<30?'#935f4c':'#646e78';
+      g.fillStyle=i<40?'#935f4c':'#646e78';
       g.fillRect(i-.12,j-.12,.24,.24);
     }
     g.lineWidth=.16;g.strokeStyle='#9b624c';
-    for(const u of [6,15,24]){
-      g.save();g.translate(u,5);g.rotate(Math.PI/4);
+    for(const u of [6,15,24,33])for(const v of [5,15,25,35]){
+      g.save();g.translate(u,v);g.rotate(Math.PI/4);
       g.strokeRect(-1.55,-1.55,3.1,3.1);
       g.restore();
     }
   },.076);
-  for(const [x,z,w,d] of [[524,-987.4,8.4,2.6],[539,-987.6,9.6,1.93],[550.6,-987.1,3.7,3.7]]){
+  // Keep a clear through path under the hotel canopy. Dark bands of
+  // granite turn from the drive into the glazed entrance.
+  patch(564,-969,587.6,-919,16,(g,w,d)=>{
+    g.fillStyle='#aaa499';g.fillRect(0,0,w,d);
+    g.fillStyle='#d4c8b8';g.fillRect(0,0,6.6,d);
+    g.fillStyle='#716e6c';
+    for(const a of [5.88,6.45,15.81,16.15])g.fillRect(a,0,.19,d);
+    for(const b of [16,18,32,34])g.fillRect(0,b,6.45,.27);
+    g.lineWidth=.033;g.strokeStyle='rgba(67,58,57,.44)';
+    for(let i=0;i<w;i+=1.2)for(let j=0;j<d;j+=.8)g.strokeRect(i,j,1.2,.8);
+  },.078);
+  patch(515,-929,564,-919,15,plazaTiles,.07);
+  for(const [x,z,w,d] of [
+    [520,-964.3,7.4,2.6],[539,-964.6,9.6,1.93],[551.6,-964.1,3.7,3.7],
+    [582.9,-959,2.65,7.6],[582.9,-930,2.65,7.6],
+  ]){
     const y=ground(x,z);
     box('plain',x,y-.4,z,w,1.02,d,'#cfbb97');
     box('plain',x,y+.62,z,w+.06,.11,d+.06,'#f4e5c7');
     box('hedge',x,y+.73,z,w-.33,.42,d-.33,'#819443');
     solid(x,z,w,d);
-    for(let j=0;j<w-1;j++)
-      plants.push([x-w/2+.74+j,z+.44*Math.sin(j),y+1.11,.78,j%3?[.7,1,.46]:[3,.3,.19]]);
+    for(let j=0;j<Math.max(w,d)-1;j++)
+      plants.push([x+(w>d?-.5*w+.74+j:.44*Math.sin(j)),z+(w>d?.44*Math.sin(j):-.5*d+.74+j),y+1.11,.78,j%3?[.7,1,.46]:[3,.3,.19]]);
   }
 }

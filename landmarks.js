@@ -121,6 +121,7 @@ import {xueyuanPlanter} from './xueyuan-planter.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {wonderlandWest} from './wonderland-west.js';
 import {wonderlandFront} from './wonderland-front.js';
+import {suitesShops} from './suites-shops.js';
 import {northPlaza} from './wonderland-plaza.js';
 import {buildWonderlandBridges} from './wonderland-bridges.js';
 import {lobbyPlates,buildLobby,lobbyLight} from './tower-entry.js';
@@ -701,6 +702,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
       {box,buf,cyl,patchCanvas:cv,texture:tx,mats,plants:PLANTS,rng});
   }
   const suites=tops.find(t=>t.suites);
+  if(suites&&W.D.suitesSite)lakeItems.push(...suitesShops(suites,site));
   if(suites)northPlaza(suites,{box,sign,buf,ground,patch,mats,night,solid,cyl,RB,cv,tx,plants:PLANTS});
   buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob});
 }
@@ -923,6 +925,7 @@ function compactRetail(site){
   hongfuRoad(retail);
   buildWonderlandBridges(tops,{...site,beam,V,blob});
   const suites=tops.find(t=>t.suites);
+  if(suites&&W.D.suitesSite)lakeItems.push(...suitesShops(suites,{...retail,compact:true}));
   if(suites)northPlaza(suites,{...retail,RB,
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)});
 }
