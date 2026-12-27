@@ -1,6 +1,9 @@
 // 月明轩. The aerial places the island in front of the central walk.
 // The gatehouse and pool details follow the Fang street photographs.
 // The precise splitter, basin edges and changes of level are inferred.
+import {yueSurfaces} from './yue-water.js';
+import {gateDetails,gateMaterials} from './yue-entrance.js';
+import {islandBed,pondEdges} from './yue-banks.js';
 import * as T from './lib/three.module.min.js';
 import {yueFountain as island} from './yue-roads.js';
 
@@ -37,7 +40,8 @@ export function yueParkBlocked({x,z,k,s=1}){
 
 function kit(env){
   const {box,ground,buf,lin,mats,waterMat,walls}=env;
-  mats.yueWater=new T.MeshStandardMaterial({normalMap:waterMat?.normalMap??null,
+  yueSurfaces(env,island);gateMaterials(env);
+  mats.yueWater??=new T.MeshStandardMaterial({normalMap:waterMat?.normalMap??null,
     normalScale:new T.Vector2(.14,.14),roughness:.11,metalness:.14,vertexColors:true});
   function panel(name,p,n,c,uv=[[0,0],[1,0],[1,1],[0,1]]){
     buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
@@ -46,12 +50,12 @@ function kit(env){
     const b=buf(name,...p[0]),k=b.nv,col=lin(c);
     for(const [x,z] of p)b.v(x,y,z,0,1,0,x*.23,z*.23,...col);
     for(const [a,d,e] of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[]))
-      b.tri(k+a,k+d,k+e);
+      b.tri(k+a,k+e,k+d);
   }
   function side(p,y,c){
     for(const [i,[x,z]] of p.entries()){
       const [a,b]=p[(i+1)%p.length],dx=a-x,dz=b-z,l=Math.hypot(dx,dz);
-      panel('plain',[[x,ground(x,z)-.4,z],[a,ground(a,b)-.4,b],[a,y,b],[x,y,z]],
+      panel('plain',[[a,ground(a,b)-.4,b],[x,ground(x,z)-.4,z],[x,y,z],[a,y,b]],
         [dz/l,0,-dx/l],c,[[0,0],[l/2,0],[l/2,1],[0,1]]);
       walls.push([x,z,a,b]);
     }
@@ -72,40 +76,46 @@ function kit(env){
   return {...env,panel,slab,side,rail,mesh};
 }
 
-function roundabout({ground,mesh,slab,side,rail},plants){
+function roundabout(e){
+  const {ground,mesh,slab,side}=e;
   const {x,z,r}=island;
   const edge=ring(x,z,r,48);
   // The terrain is steep by the gate. Step the stone base down to its
   // own local grade. Only the final water surface needs to be level.
   const y=Math.max(...fountain.map(p=>ground(...p)))+.18;
-  for(const [i,p] of edge.entries()){
-    const q=edge[(i+1)%edge.length];
-    rail(p,q,ground(...p)-.19,.23,.58,cream);
-    if(i%2===0){
-      const a=i*tau/edge.length;
-      plants.push({x:x+4.46*Math.cos(a),z:z+4.46*Math.sin(a),k:2,s:.92,c:[1.12,1.34,.77]});
-    }
-  }
+  islandBed(e,island,y,edge);
   side(fountain,y+.14,stone);
-  slab('yueWater',fountain,y,'#4c99a9');
+  slab('yueBasin',fountain,y,'#3a7176');
   mesh('white',new T.TorusGeometry(3.48,.145,6,56).rotateX(Math.PI/2),x,y+.15,z,cream);
   mesh('white',new T.CylinderGeometry(.6,.86,.71,24),x,y+.19,z,cream);
   mesh('white',new T.CylinderGeometry(1.06,.6,.23,28),x,y+.66,z,'#e1d5b8');
   mesh('metal',new T.SphereGeometry(.43,20,12),x,y+1.12,z,'#d1b276');
   const stream=new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(.88,.74,0),
     new T.Vector3(1.89,2.62,0),new T.Vector3(2.79,-.05,0)),14,.022,5);
-  for(let i=0;i<12;i++)mesh('white',stream,x,y,z,'#c5ebf4',i*tau/12);
+  const fitting=new T.CylinderGeometry(.05,.057,.147,7);
+  const spray=[.012,.019,.024].map(r=>new T.SphereGeometry(r,4,3).scale(1,1.51,1));
+  for(let i=0;i<12;i++){
+    const t=i*tau/12;
+    mesh('metal',fitting,x+.88*Math.cos(t),y+.757,z-.88*Math.sin(t),'#947551');
+    mesh('yueJet',stream,x,y,z,'#b7d8de',t);
+    for(let j=0;j<14;j++){
+      const b=t+.043*Math.sin(j*2.4+i),r=2.765+.141*Math.cos(i+j*7);
+      mesh('yueJet',spray[j%3],x+r*Math.cos(b),y+.042+.052*Math.sin(i*2+j),z-r*Math.sin(b),'#cee1de');
+    }
+  }
 }
 
-function garden({ground,slab,side,rail,box,mesh},plants){
+function garden(e,plants){
+  const {ground,slab,side,rail,box,mesh}=e;
+  const levels=pools.map(p=>Math.max(...p.map(a=>ground(...a)))+.13);
   // Keep the sandy shallow water level across each reach of the hillside.
   // Low sections of chain sag between the posts along the garden walk.
-  const post=new T.CylinderGeometry(.037,.043,.76,7);
+  const post=new T.CylinderGeometry(.029,.038,.52,7);
   const cap=new T.SphereGeometry(.069,8,6);
   for(const [j,p] of pools.entries()){
-    const y=Math.max(...p.map(a=>ground(...a)))+.13;
+    const y=levels[j];
     side(p,y+.16,stone);
-    slab('yueWater',p,y,'#837956');
+    slab('yueShallows',p,y,'#957843');
     for(const [i,a] of p.entries()){
       const b=p[(i+1)%p.length];
       rail(a,b,y-.02,.41,.245,cream);
@@ -114,28 +124,32 @@ function garden({ground,slab,side,rail,box,mesh},plants){
         const at=t=>[a[0]+(b[0]-a[0])*t/n,a[1]+(b[1]-a[1])*t/n];
         for(let k=0;k<n;k++){
           const [x,z]=at(k),[X,Z]=at(k+1);
-          mesh('metal',post,x,y+.59,z,ink);
-          mesh('metal',cap,x,y+.98,z,ink);
+          box('plain',x,y+.195,z,.211,.514,.211,stone);
+          box('white',x,y+.681,z,.25,.08,.25,cream);
+          mesh('metal',post,x,y+.62,z,ink);
+          mesh('metal',cap,x,y+.89,z,ink);
           const len=Math.hypot(X-x,Z-z);
           for(let l=0;l<5;l++){
-            const [u,v]=at(k+(l+.5)/5),dy=.0352*(l-2);
-            box('metal',u,y+.76+.0176*(l-2)**2,v,Math.hypot(len/5,dy)+.01,.023,.023,
+            const [u,v]=at(k+(l+.5)/5),dy=.078*(l-2);
+            box('metal',u,y+.662+.039*(l-2)**2,v,Math.hypot(len/5,dy)+.01,.023,.023,
               ink,Math.atan2(z-Z,X-x),0,Math.atan2(dy,len/5));
           }
         }
       }
     }
     if(j===1){
-      box('plain',-923,y+.15,670.98,4.3,.39,.59,stone);
+      for(const x of [-924.67,-923,-921.33])box('plain',x,y+.15,670.98,.26,.39,.61,stone);
       box('white',-923,y+.54,670.98,4.45,.11,.7,cream);
     }
   }
+  pondEdges(e,pools,levels,plants);
   plants.push(...yueBanks());
 }
 
 // Water-green guard booth with a deep silver canopy and louvred glass.
 // The vertical lettering and the crescent grille share a pale stone frame.
-function booth({ground,box,cv,tx,mats,night,panel,walls,mesh},plants){
+function booth(e,plants){
+  const {ground,box,cv,tx,mats,night,panel,walls,mesh}=e;
   const grade=(u,v)=>ground(...gate(u,v));
   const block=(m,u,y,v,w,h,d,c)=>{
     const [x,z]=gate(u,v);
@@ -166,7 +180,10 @@ function booth({ground,box,cv,tx,mats,night,panel,walls,mesh},plants){
   // The narrow planted traffic island follows the two diverging lanes.
   for(const side of [-1,1])for(let j=0;j<14;j++){
     const v=j-4.1,u=side*(j<3?1.13:1.44);
-    block('plain',u,grade(u,v)-.33,v,.114,.62,1.01,cream);
+    const y=grade(u,v-.501),Y=grade(u,v+.501);
+    const [x,z]=gate(u,v);
+    box('plain',x,(y+Y)/2-.343,z,.134,.57,Math.hypot(1,Y-y)+.035,
+      cream,angle,Math.atan(y-Y));
     if(j<4||j>8){
       const [x,z]=gate(u*.55,v);
       plants.push({x,z,k:2,s:.73,c:[1.15,1.43,.71]});
@@ -180,7 +197,8 @@ function booth({ground,box,cv,tx,mats,night,panel,walls,mesh},plants){
   wall(1.19,-4.56,1.19,9.3);
 
   const U=9.6,V=1.4,Y=Math.max(grade(6.8,V),grade(12.4,V))+.12;
-  block('plain',U,Y-.72,V,5.7,.88,.85,stone);
+  block('plain',U,Y-1.9,V,5.7,2.06,.85,stone);
+  block('white',U,Y+.098,V,5.76,.096,.927,cream);
   block('pave',U-1.75,Y+.16,V,1.96,2.75,.45,'#ded7be');
   block('plain',U,Y+2.91,V,5.62,.18,.56,cream);
   block('plain',U+2.62,Y+.16,V,.29,2.75,.49,cream);
@@ -190,6 +208,10 @@ function booth({ground,box,cv,tx,mats,night,panel,walls,mesh},plants){
     block('metal',U+.85,Y+.16+y,V-.04,3.43,.032,.09,ink);
   }
   wall(U-2.78,V,U+2.78,V);
+  for(const side of [-1,1]){
+    block('metal',U-.82,Y+.213,V+.266*side,.058,2.648,.058,'#a78456');
+    for(const h of [.229,2.853])block('metal',U,Y+h,V+.267*side,5.21,.036,.041,'#bc9464');
+  }
   const [c,g]=cv(256,640);
   g.fillStyle='#422d22';g.font='bold 160px "Noto Serif CJK SC","Songti SC",serif';
   g.textAlign='center';g.textBaseline='middle';
@@ -208,17 +230,21 @@ function booth({ground,box,cv,tx,mats,night,panel,walls,mesh},plants){
     for(let j=0;j<6;j++)block('metal',u,y-.215+.195*j,v,.138,.196,.138,j%2?'#ffc72b':ink);
     wall(u-.08,v,u+.08,v);
   }
-  const P=6.43,H=grade(P,-1.05);
-  block('metal',P,H-.25,-1.05,.082,2.66,.082,silver);
-  const [x,z]=gate(P,-1.15);
+  gateDetails(e,{block,wall,h,grade,point:gate,angle},plants);
+  const P=6.318,H=grade(P,.664);
+  block('metal',P,H-.25,.664,.082,2.66,.082,silver);
+  const [x,z]=gate(P,.564);
   mesh('metal',new T.CylinderGeometry(.39,.39,.07,32).rotateX(Math.PI/2),x,H+2.33,z,'#b72e25',angle);
-  block('white',P,H+2.26,-1.192,.56,.13,.025,'#faf7ed');
+  block('white',P,H+2.26,.522,.56,.13,.025,'#faf7ed');
+  // Galvanised reverse and fastening bands face the outbound queue.
+  mesh('metal',new T.CylinderGeometry(.393,.393,.035,32).rotateX(Math.PI/2),x+si*.038,H+2.33,z+co*.038,'#848b88',angle);
+  for(const h of [2.134,2.429])block('metal',P,H+h,.662,.612,.037,.1,silver);
 }
 
 export function makeYuePark(env,sites){
   if(!sites.length)return [];
   const local=kit(env),plants=[];
-  roundabout(local,plants);
+  roundabout(local);
   garden(local,plants);
   booth(local,plants);
   return plants;
