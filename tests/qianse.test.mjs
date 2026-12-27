@@ -19,10 +19,10 @@ test('the medallion falls inside 千色园, just south of the 十二街 axis',()
     assert.ok(!inQiansePlaza(...p));
 });
 
-test('shared stone and hedge batches hug the grade and stop short of both pavements',()=>{
+test('shared stone courses hug the grade and stop short of both pavements',()=>{
   W.setData(data);
   W.prepRoads();
-  const cells={pave:new W.Buf(),hedge:new W.Buf()};
+  const cells={pave:new W.Buf()};
   qiansePlaza({buf:m=>cells[m],ground:W.ground});
   let count=0;
   const radii=new Set();

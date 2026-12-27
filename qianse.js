@@ -16,7 +16,7 @@ export function inQiansePlaza(x,z){
 // All courses share boundaries. Even the dark joints are inlaid stone,
 // so there are no coplanar decals or overlapping discs at grazing angles.
 export function qiansePlaza({buf,ground}){
-  const stone=buf('pave',X,Z),leaves=buf('hedge',X,Z);
+  const stone=buf('pave',X,Z);
   const ivory=[1.61,1.57,1.43],rose=[1.23,1.06,.96],brick=[.73,.52,.42];
   const basalt=[.37,.34,.34],ash=[1.26,1.24,1.18],up=[0,1,0];
   function point(i,r,h=.098){
@@ -54,8 +54,10 @@ export function qiansePlaza({buf,ground}){
   course(14.47,16.26,ash,-1,8);
   course(16.26,apron,brick,-1,8);
   course(court,walk,ivory,25,29);
-  // The dark crescent separates the pavement and the main court.
+  // The dark crescent in the aerial view is the colonnade. Continue
+  // the plaza tiles under the pillars and through all six openings.
   course(court,9.96,ash,8,25);
+  course(9.96,12.28,ivory,8,25);
   course(12.28,12.63,ash,8,25);
   course(12.63,walk,ivory,8,25);
   // Drop the exposed edges below the terrain, including at the two
@@ -71,21 +73,4 @@ export function qiansePlaza({buf,ground}){
   rim(-1,-1,court,apron);
   rim(8,8,apron,walk);
   rim(29,29,walk,court);
-
-  function hedge(a,b,c,d,n){
-    leaves.quad(a,b,c,d,n,[[0,0],[1,0],[1,1],[0,1]],[.91,1.06,.78]);
-  }
-  for(let i=8;i<25;i++){
-    const angle=(i+.5)*STEP;
-    const a=point(i,9.96,.57),b=point(i,12.28,.57);
-    const c=point(i+1,12.28,.57),d=point(i+1,9.96,.57);
-    hedge(a,b,c,d,up);
-    const nx=Math.sin(angle),nz=Math.cos(angle);
-    hedge(a,d,point(i+1,9.96),point(i,9.96),[nx,0,nz]);
-    hedge(b,c,point(i+1,12.28),point(i,12.28),[-nx,0,-nz]);
-  }
-  for(const [i,s] of [[8,1],[25,-1]]){
-    hedge(point(i,9.96,.57),point(i,12.28,.57),point(i,12.28),point(i,9.96),
-      [s*Math.cos(i*STEP),0,-s*Math.sin(i*STEP)]);
-  }
 }
