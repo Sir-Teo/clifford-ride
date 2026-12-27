@@ -1,17 +1,20 @@
 // The two palm rows beside the illuminated truss are outside the
 // carriageway. The existing club lane is a separate, narrower road.
+import {fuhuaGate,atFuhuaGate} from './fuhua-gate.js';
 import {fuhuaEdges,fuhuaKerb} from './fuhua-paving.js';
 
 const starts=[[-877,-857.8],[-850.6,-836],[-827.6,-804]];
 const stand=[-874.2,-866.9,-860.1,-847.7,-839.6,-824.7,-816.4,-807.7];
 
 export function inFuhuaVerge({x,z,k},road){
+  if(road&&atFuhuaGate(x,z,k)&&fuhuaKerb(road,-832))return true;
   if(z<=-890||z>=-790||x<584||x>614||!road||!fuhuaKerb(road,z))return false;
   const [left,right]=fuhuaEdges(z);
   return x>=left-3.35&&x<=right+3.1&&!(k===4&&x>right+1.1);
 }
 
-export function fuhuaVerge({roads,box,ground,rng}){
+export function fuhuaVerge(site){
+  const {roads,box,ground,rng}=site;
   if(!roads[245]||!fuhuaKerb(roads[245],-832))return [];
   const r=rng(832),items=[];
 
@@ -48,5 +51,6 @@ export function fuhuaVerge({roads,box,ground,rng}){
     [613.36,-820.4,1.03],[613.39,-815.3,1.03],[613.42,-809.7,4.17]]){
     items.push({x,z,s,k:4});
   }
+  if(site.solid&&site.sign&&site.cyl)items.push(...fuhuaGate(site));
   return items;
 }

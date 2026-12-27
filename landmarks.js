@@ -642,7 +642,7 @@ function northernApproaches(site){
     fuhuaPaving(site,true);
     crossingPaving(site);
     junctionSignals(site,W.fuhuaJunction);
-    lakeItems.push(...fuhuaVerge(site),...junctionEdges(site));
+    lakeItems.push(...fuhuaVerge({...site,canopyLamps}),...junctionEdges(site));
   }
   if(W.D.waterClub)lakeItems.push(...clubNorthPlanting(ground));
   const hotel=tops.find(t=>t.name==='祈福酒店');
@@ -714,7 +714,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     lakeItems.push(...hongfuGardens(site));
     if(!W.fuhuaJunction){
       fuhuaPaving(site);
-      lakeItems.push(...fuhuaVerge(site));
+      lakeItems.push(...fuhuaVerge({...site,canopyLamps}));
     }
     buildDeck(centre,tops.filter(t=>t.deck!=null),
       {box,buf,cyl,patchCanvas:cv,texture:tx,mats,plants:PLANTS,rng});
