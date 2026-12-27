@@ -1,5 +1,7 @@
 // Two parking controls on the south edge of the hospital. The western
 // driveway has two curved blue awnings. The eastern pair is in tree shade.
+import {westDrives} from './hospital-west-drive.js';
+
 const west=-374.82,east=-301.16,blue='#185591',cream='#f1e9d7',white='#e9ebea';
 const iron='#25282c',steel='#4a5052',yellow='#e8af32',red='#b72a2b';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -59,7 +61,7 @@ function drive(W,{x,z,half,from,to,covered}){
   }
 }
 
-function awning(W,x,z,y){
+function awning(W,x,z,y,foot){
   const out=W.buf('white',x,z),edge=W.lin(blue);
   const point=(a,b,d=0)=>[x+a,y+4.55-.57*(a/1.79)**2+d,z+b];
   function rib([a,h,u],[b,H],w,t){
@@ -78,8 +80,9 @@ function awning(W,x,z,y){
   }
   for(const s of [-1,1]){
     const b=4.72*s;
-    W.box('metal',x,y-.22,z+b,.124,4.75,.13,white);
-    W.box('metal',x,y-.02,z+b,.33,.13,.32,'#b1b6b7');
+    const g=foot(b);
+    W.box('metal',x,g-.22,z+b,.124,4.75+y-g,.13,white);
+    W.box('metal',x,g-.02,z+b,.33,.13,.32,'#b1b6b7');
     for(const t of [-1,1])
       rib([x,y+3.46,z+b],point(t*1.42,b,-.09),.072,.069);
     W.box('metal',x+s*1.79,y+3.942,z,.066,.062,10.4,white);
@@ -94,42 +97,73 @@ function awning(W,x,z,y){
   W.box('metal',x,y+4.434,z,.1,.095,10.35,white);
 }
 
-function control(W,X,Z,s,covered){
+// The side gate climbs by roughly 1 m from one post to the next.
+// Make the island continuous through that slope, including the end faces.
+function gradedIsland(W,x,z,d,n){
+  const side=W.buf('kerb',x,z),bed=W.buf('pave',x,z);
+  const pt=(i,u,h)=>{
+    const v=z+(i/n-.5)*d;
+    return [x+u,W.ground(x+u,v)+h,v];
+  };
+  const strip=(mesh,i,a,b,h,c)=>{
+    const q=[pt(i,a,h),pt(i+1,a,h),pt(i+1,b,h),pt(i,b,h)];
+    mesh.quad(...q,[0,1,0],q.map(([X,,Z])=>[X/2,Z/2]),W.lin(c));
+  };
+  for(let i=0;i<n;i++){
+    const colour=i%2?iron:yellow;
+    strip(bed,i,-.433,.433,.296,'#a45e4a');
+    for(const s of [-1,1]){
+      const u=s*.564;
+      strip(side,i,s*.433,u,.296,colour);
+      side.quad(pt(i,u,.052),pt(i,u,.296),pt(i+1,u,.296),pt(i+1,u,.052),[s,0,0],uv,W.lin(colour));
+    }
+  }
+  for(const s of [-1,1]){
+    const i=s<0?0:n;
+    side.quad(pt(i,-.564,.051),pt(i,.564,.051),pt(i,.564,.296),pt(i,-.564,.296),[0,0,s],uv,W.lin(iron));
+  }
+}
+
+function control(W,X,Z,s,covered,graded=false){
   const x=X+s*3.55,z=Z,y=W.ground(x,z)+.296,d=covered?9:5.75;
   W.solid(x,z,1.11,d+.61);
-  W.box('pave',x,y-.29,z,1.07,.29,d,'#a45e4a');
+  const foot=v=>graded?W.ground(x,z+v)+.296:y;
   const n=covered?11:15;
+  if(graded)gradedIsland(W,x,z,d,n);
+  else W.box('pave',x,y-.29,z,1.07,.29,d,'#a45e4a');
   for(const t of [-1,1]){
-    for(let i=0;i<n;i++){
-      const v=z+d*((i+.5)/n-.5);
-      W.box('kerb',x+t*.502,y-.28,v,.138,.29,d/n,i%2?iron:yellow);
+    if(!graded){
+      for(let i=0;i<n;i++){
+        const v=z+d*((i+.5)/n-.5);
+        W.box('kerb',x+t*.502,y-.28,v,.138,.29,d/n,i%2?iron:yellow);
+      }
+      W.box('kerb',x,y-.285,z+t*d*.5,1.12,.29,.148,iron);
     }
-    W.box('kerb',x,y-.285,z+t*d*.5,1.12,.29,.148,iron);
     const Z=z+t*(d/2+.22),X=x+t*.427;
-    for(let j=0;j<6;j++)W.cyl('metal',X,y-.257+j*.154,Z,.056,.155,j%2?yellow:iron,6);
+    for(let j=0;j<6;j++)W.cyl('metal',X,foot(Z-z)-.257+j*.154,Z,.056,.155,j%2?yellow:iron,6);
   }
-  if(covered)awning(W,x,z,y);
+  if(covered)awning(W,x,z,y,foot);
   // Both arms stay raised. A closed barrier photographed on an outbound
   // lane would obstruct the two-way game road.
-  const A=z+s*(covered?2.56:1.28);
-  W.box('metal',x,y,A,.395,1.075,.385,iron);
-  W.box('white',x,y+.936,A,.398,.192,.39,red);
+  const A=z+s*(covered?2.56:1.28),ya=foot(A-z);
+  W.box('metal',x,ya,A,.395,1.075,.385,iron);
+  W.box('white',x,ya+.936,A,.398,.192,.39,red);
   const angle=.277*s;
   for(let i=0;i<7;i++){
     const rise=.36*(i+.5);
-    W.box('white',x-s*.09-rise*Math.sin(angle),y+.867+rise*Math.cos(angle),
+    W.box('white',x-s*.09-rise*Math.sin(angle),ya+.867+rise*Math.cos(angle),
       A+.22,.092,.365,.063,i%2?red:white,0,0,angle);
   }
-  const B=A-s*.94;
-  W.box('metal',x,y,B,.248,1.29,.244,steel);
-  W.box('metal',x,y+1.19,B,.372,.43,.33,iron);
-  W.box('clinicLight',x,y+1.393,B+.17*s,.251,.126,.018,white);
-  W.box('metal',x,y+1.625,B,.077,.195,.08,iron);
-  W.box('white',x,y+1.75,B,.188,.139,.392,cream,0,.17*s);
-  W.box('metal',x,y+1.734,B+.197*s,.143,.103,.044,iron);
+  const B=A-s*.94,yb=foot(B-z);
+  W.box('metal',x,yb,B,.248,1.29,.244,steel);
+  W.box('metal',x,yb+1.19,B,.372,.43,.33,iron);
+  W.box('clinicLight',x,yb+1.393,B+.17*s,.251,.126,.018,white);
+  W.box('metal',x,yb+1.625,B,.077,.195,.08,iron);
+  W.box('white',x,yb+1.75,B,.188,.139,.392,cream,0,.17*s);
+  W.box('metal',x,yb+1.734,B+.197*s,.143,.103,.044,iron);
   if(covered&&s<0){
-    const a=z-d/2-.09,h=y+.89;
-    W.cyl('metal',x,y,a,.032,.91,iron,6);
+    const a=z-d/2-.09,h=foot(a-z)+.89;
+    W.cyl('metal',x,h-.89,a,.032,.91,iron,6);
     for(let j=0;j<12;j++){
       const p=k=>[x+.345*Math.cos(k*Math.PI/12),h+.345*Math.sin(k*Math.PI/12),a-.06];
       const face=[p(j),p(j+1),p(24-j-1),p(24-j)];
@@ -214,5 +248,8 @@ export function hospitalEntries(W){
     }
   }
   parking(W);
-  return [{x:east-7.21,z:-604.96,k:0,s:1.31},{x:west+9.26,z:-610.49,k:0,s:1.04}];
+  const trees=[{x:east-7.21,z:-604.96,k:0,s:1.31},{x:west+9.26,z:-610.49,k:0,s:1.04}];
+  const base=W.tops?.find(t=>t.st===8&&t.name==='一号楼'&&t.floors===4);
+  if(base)trees.push(...westDrives(W,base,{drive,control,leaves}));
+  return trees;
 }

@@ -1,5 +1,6 @@
 // No. 1 south entrance. Opposite the north garden's pedestal fountain,
 // this low basin has an interrupted terracotta rim and a clipped outer ring.
+import {westAccessKerb} from './hospital-west-drive.js';
 import {facade,arch,emblem} from './hospital-west.js';
 import {wallSeed} from './architecture.js';
 
@@ -20,7 +21,7 @@ export function roundLift(x,z){
   return x>axis-18&&x<axis+18&&z> -699.76&&z< -680.08?.119:0;
 }
 export function roundDriveKerb(i,x,z){
-  return i===609&&Math.abs(x-axis)<18&&z< -679||
+  return westAccessKerb(i,x,z)||i===609&&Math.abs(x-axis)<18&&z< -679||
     i===608&&z> -673.9&&z< -636.2&&(x< -376||z< -661);
 }
 
