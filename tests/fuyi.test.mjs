@@ -32,18 +32,26 @@ test('39 lease signs span two rows, with shuttered stalls and 11 pairs of perpen
   const signs=meshes.fuyiSign,normal=i=>signs.N[i*4];
   assert.equal(meshes.streetWindow.nv+meshes.fuyiDisplay.nv,34*4);
   assert.equal(meshes.fuyiShutter.nv,8*4);
-  const units=new Set();
+  const units=new Set(),hems=new Set();
   let blades=0;
   for(let i=0;i<signs.nv;i+=4){
     const [l,b,r,,u,t]=signs.U.slice(2*i,2*i+6);
     assert.ok(l>0&&r<1&&b>0&&t<1&&l<r&&u===r&&b<t);
-    if(normal(i)>123)units.add(Math.floor(5*l)+(7-Math.floor(8*b))*5);
+    const id=Math.floor(5*l)+(7-Math.floor(8*b))*5;
+    if(id===39){
+      assert.ok(normal(i)>123&&t-b<.025);
+      hems.add(Math.floor(32*b));
+    }else if(normal(i)>123)units.add(id);
     else blades++;
   }
+  assert.deepEqual([...hems].sort(),[0,1,2,3]);
   assert.equal(blades,22);
   assert.deepEqual([...units].sort((a,b)=>a-b),Array.from({length:39},(_,i)=>i));
-  assert.equal(new Set(baskets.map(t=>t.z)).size,3);
-  assert.ok(baskets.every(t=>Math.abs(t.z+674.7)<1.15&&t.r>0&&t.h>0));
+  const steamers=baskets.filter(t=>t.r>.2),posts=baskets.filter(t=>t.r<.2);
+  assert.equal(new Set(steamers.map(t=>t.z)).size,3);
+  assert.ok(steamers.every(t=>Math.abs(t.z+732.84)<1.15&&t.h>0));
+  assert.equal(new Set(posts.map(t=>t.z)).size,2);
+  assert.ok(posts.every(t=>Math.abs(t.z+733.4)<1&&t.x>steamers[0].x+1));
 });
 
 test('flower buckets, fruit crates and hanging menus each have their own display texture',()=>{
@@ -54,12 +62,12 @@ test('flower buckets, fruit crates and hanging menus each have their own display
     assert.ok(l>0&&r<1&&b>0&&t<1&&l<r&&u===r&&b<t);
     counts[Math.floor(4*l)+(1-Math.floor(2*b))*4]++;
   }
-  assert.deepEqual(counts,[2,4,2,2,6,6,6,6]);
+  assert.deepEqual(counts,[3,6,3,5,6,6,6,6]);
   assert.equal(walls.filter(w=>w.w===2.02).length,3);
 });
 
 test('the cover and counter leave the pavement open along road 649',()=>{
-  assert.equal(walls.length,26);
+  assert.equal(walls.length,29);
   for(const part of parts)assert.ok(part.h>0&&Number.isFinite(part.y)&&Number.isFinite(part.pitch));
   for(const {x,z,w,d,a} of parts.concat(walls)){
     assert.ok(w>0&&d>0);
@@ -144,4 +152,22 @@ test('the paired metal curtains cover side windows and leave the door handles ac
   assert.equal(pair.length,2);
   assert.ok(pair[0][3]>pair[0][2]&&pair[1][3]<pair[1][2]);
   assert.ok(Math.abs(pair[0][0]-pair[1][1])<.6);
+});
+
+test('the hospital driveways face low eaves, a restaurant, produce and a bakery in sequence',()=>{
+  const {P,U,nv,N}=meshes.fuyiSign;
+  const center=new Map();
+  for(let i=0;i<nv;i+=4){
+    if(N[i*4]<123)continue;
+    const id=Math.floor(U[2*i]*5)+(7-Math.floor(U[2*i+1]*8))*5;
+    center.set(id,(P[3*i+2]+P[3*i+5])*.5);
+  }
+  for(const [id,z] of [[28,-684.9],[29,-690.6],[30,-696.4],[35,-734.8]])
+    assert.ok(Math.abs(center.get(id)-z)<.25);
+  const {P:upper,nv:n}=meshes.storeUpper;
+  for(let i=0;i<n;i++)assert.ok(upper[i*3+2]>-614);
+  const roofs=parts.filter(t=>t.x<-504&&t.z>-760&&t.z<-617);
+  for(const t of roofs)assert.ok(t.y+t.h-W.ground(t.x,t.z)<6.35,'no floating pipe clips');
+  assert.equal(parts.filter(p=>p.w===.188&&p.h===.187).length,44);
+  assert.ok(walls.some(p=>p.w===1.58&&Math.abs(p.z+708.33)<.05),'ice cream chest');
 });

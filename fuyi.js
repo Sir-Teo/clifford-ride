@@ -40,7 +40,7 @@ const cream='#e8e1cc',ink='#282f30',stone='#b9b4a6',steel='#757b78',
   silver='#c2c4bc',brass='#ba935e',white='#f9f2e4',glass='#74908b';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const north=[0,6.6,14.6,22.4,31.5,37.4,45.3,51.8,61.1,67.6,74.9,82.3,90.3,97.2,
-  105.7,111.9,119.6,125.7,133.4,141.9,149.6,156.7,163.5,170.4,177.7,184.5];
+  105.7,111.9,117.1,123.5,130.4,137.7,145.7,155.1,162.2,170.4,177.7,184.5];
 const south=[0,7.2,14.7,23.6,31.9,41,48.9,56.7,64.2,73.3,81,90.9,98.1,106,114.3];
 
 // Ground-floor leases are unknown. Only the names with sources in the
@@ -53,17 +53,18 @@ const panels=[
   ['悟空眼镜','验光配镜',2,4],['糕点','每日烘焙',6,1],
   ['茶 餐 厅','港式奶茶',1,3],['米粉','鲜汤米粉',0,2],['衣  舍','四季服饰',2,5],
   ['热炒','粤式小馆',5,7],['小肉面','手打牛丸',6,1],['信和超市','日用百货',1,6],
-  ['修 鞋','皮具护理',3,-1],['小 碗 菜','家常热菜',5,0],['渔鼎鼎','粤式餐饮',4,3],
-  ['饮品','鲜榨果汁',6,4],['粤式烧味','明炉烧鹅',0,7],['面 包','手工烘焙',2,2],
-  ['鲜 牛 奶','低温鲜奶',3,6],['包 道','广式点心专门店',0,1],['糖 水','双皮奶',4,6],
-  ['钟福肉菜市场','生鲜 · 日用',1,6],['美的空调','家用电器',6,-1],['大利文具','图文制作',3,4],
-  ['运通锁业','配匙 · 五金',2,-1],['粒上皇','炒货 · 坚果',5,3],['砂锅粥','粥底鲜煮',4,2],
-  ['饮茶','一盅两件',0,7],['潮汕小食','牛肉丸',6,1],['兰州拉面','手工拉面',1,3],
-  ['越和成','越南美食',2,2]
+  ['修 鞋','皮具护理',3,-1],['小 碗 菜','家常热菜',5,0],['运通锁业','配匙 · 五金',2,-1],
+  ['粒上皇','炒货 · 坚果',5,3],['粤式烧味','明炉烧鹅',0,7],['手 工 早 点','手工烘焙',2,2],
+  ['古 早 坊','手工糕点',5,1],['日用百货','烟酒',0,6],['鲜味餐厅','饭 · 粉 · 面 · 粥',7,2],
+  ['鲜 果','时令水果',1,6],['自然之花','新鲜烘焙',8,1],['烟酒','日用百货',2,6],
+  ['酸 牛 奶','鲜奶 · 冷饮',0,6],['惠尔家职业介绍','家政服务',9,4],['酒 庄','葡萄酒',2,5],
+  ['包 道','广式点心专门店',5,1],['祈福牛奶','鲜奶 · 冷饮',0,-1],['利安干果','干果',3,5],
+  ['祈福中介','房屋中介',7,4]
 ];
 const colours=[
   ['#a62f20','#fff0cb'],['#10665c','#fffae7'],['#30363a','#f3d59e'],
-  ['#315887','#fdf9ed'],['#ecddc0','#285141'],['#723027','#ffda85'],['#ead1a0','#762f25']
+  ['#315887','#fdf9ed'],['#ecddc0','#285141'],['#723027','#ffda85'],['#ead1a0','#762f25'],
+  ['#921716','#fff8ec'],['#37312f','#a299cf'],['#275886','#faf7e3']
 ];
 function materials(W){
   const {cv,mats,tx,night,rng}=W;
@@ -78,7 +79,7 @@ function materials(W){
     g.save();g.translate(i%5*384,Math.floor(i/5)*96);
     const slab=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
     slab(0,0,384,96,bg);
-    const large=i===27;
+    const large=i===35;
     const type=(word,x,y,px,w,serif=false)=>{
       g.fillStyle=fg;g.font='700 '+px+'px '+(serif?'"Noto Serif SC","Songti SC",serif':'"Noto Sans SC","Microsoft YaHei",sans-serif');
       const line=i<14?south:north,j=i<14?i:i-14;
@@ -86,7 +87,18 @@ function materials(W){
       g.save();g.translate(x,y);g.scale(Math.min(1,ratio*1.07),1);
       g.textBaseline='middle';g.textAlign='center';g.fillText(word,0,0,w/ratio);g.restore();
     };
-    if(i%3===0&&!large){
+    if(i===28||i===30){
+      // Two main words and right-hand menu block on the red sign.
+      // The bakery has a dark fascia with smaller white secondary type.
+      slab(0,90,384,4,i===28?'#d3bfb0':'#b99c6a');
+      type(title,121,47,63,198);
+      type(caption,296,31,22,114);
+      type(i===28?'云吞 · 炒粉':'自然饮品',296,i===28?62:54,21,114);
+      if(i===30){
+        g.fillStyle='#f2ede7';g.font='600 11px sans-serif';g.textAlign='center';
+        g.fillText('Fresh baked    Natural drink',306,78,134);
+      }
+    }else if(i%3===0&&!large){
       slab(12,8,360,2,fg);slab(12,86,360,2,fg);
       for(const side of [30,354])for(let j=-1;j<=1;j++)slab(side+j*4,32,2,32,fg);
       type(title,192,49,58,267,true);
@@ -101,6 +113,14 @@ function materials(W){
     }
     g.restore();
   }
+  // Final atlas cell. Lettering on long awning hems, without the
+  // addresses and telephone numbers in the street photographs.
+  g.save();g.translate(4*384,7*96);g.textBaseline='middle';g.textAlign='center';
+  for(const [i,label] of ['传 奇    包 道    广 式 点 心 专 门 店','惠 尔 家 职 业 介 绍','利 安 干 果','古 早 坊'].entries()){
+    g.fillStyle=['#723b38','#285492','#3b5371','#8d3038'][i];g.fillRect(0,24*i,384,24);
+    g.fillStyle='#f4e3c6';g.font='700 17px serif';g.fillText(label,192,i*24+12.3,352);
+  }
+  g.restore();
   const sign=mats.fuyiSign=mats.white.clone();
   sign.map=sign.emissiveMap=tx(c);sign.emissive.set('#fff4db');
   sign.emissiveIntensity=.19;night.push([sign,1.22,.19]);
@@ -135,8 +155,8 @@ function materials(W){
 // A small companion to the dining-room atlas. Each window uses the same
 // oblique viewing projection, including when a shop spans several leaves.
 const displays=new Map([
-  [27,0],[13,1],[25,1],[5,6],[9,2],[3,3],[4,4],[12,4],[31,4],
-  [2,5],[33,5],[0,6],[19,6],[29,6],[23,7],[26,7]
+  [35,0],[30,1],[31,5],[32,7],[13,1],[25,1],[5,6],[9,2],[3,3],[4,4],[12,4],[34,5],
+  [2,5],[33,4],[0,6],[19,6],[29,6],[26,1],[38,4]
 ]);
 // Hand-painted stock at two scales. Stems and darker leaves sit behind
 // clusters of blooms, with occasional tissue paper visible above a pot.
@@ -391,8 +411,8 @@ function windowBay(F,u,y,w,id){
   if(open){
     const art=displays.get(id),k=art??picture;
     const l=k+.003,r=k+.997;
-    pane(u,y,.096,width,h,id%4?'#f1e8d8':'#cbd8d1',art==null?'streetWindow':'fuyiDisplay',[[l,0],[r,0],[r,1],[l,1]]);
-    const door=u+(id%3-1)*.137*width;
+    pane(u,y,.096,width,h,id>=25&&id<=38?'#b7ada6':id%4?'#f1e8d8':'#cbd8d1',art==null?'streetWindow':'fuyiDisplay',[[l,0],[r,0],[r,1],[l,1]]);
+    const door=u+(id===29?.187:id===28?.092:(id%3-1)*.137)*width;
     for(const offset of [-.93,0,.93]){
       block(door+offset,y,.159,.068,2.34,.128,steel,'metal');
       if(offset)block(door+offset,y+2.34,.156,.064,h-2.34,.092,ink);
@@ -413,14 +433,14 @@ function windowBay(F,u,y,w,id){
       const span=width/2+side*(u-door)-1.07;
       roller(F,u+side*(width-span)/2,y,span,id===25?'#9fbfa9':'#e2dacf');
     }
-  }else if(id===30){
+  }else if(id===22){
     for(const side of [-1,1])roller(F,u+side*width/4,y,width/2,
       side>0?'#aec3be':'#e4ded1',.183);
   }else roller(F,u,y,width,'#b4b9bb',.103);
   // Signs are UV islands in one illuminated texture to avoid dozens of
   // separate font surfaces and draw calls down the road.
   const l=(id%5+.012)/5,r=l+.976/5,b=(7-Math.floor(id/5)+.033)/8,t=b+.934/8;
-  const height=id===27?1.27:id%4?.99:1.13;
+  const height=id===35?1.27:id%4?.99:1.13;
   block(u,y+2.865,.28,w-.15,height,.522,ink,'metal');
   pane(u,y+2.904,.56,w-.237,height-.084,white,'fuyiSign',[[l,b],[r,b],[r,t],[l,t]]);
   block(u,y+2.865+height,.314,w-.11,.063,.669,style%2?steel:stone,'metal');
@@ -428,7 +448,7 @@ function windowBay(F,u,y,w,id){
 
   // Two-sided light boxes read edge-on from the kerb and face approaching
   // riders. Reuse the same atlas island so the words agree on both faces.
-  if([1,5,7,12,14,19,22,27,29,33,37].includes(id)){
+  if([1,5,7,12,14,19,22,29,33,35,37].includes(id)){
     const x=u+w/2-.29;
     block(x,y+2.795,.914,.067,.067,1.55,steel,'metal');
     block(x,y+2.424,1.007,.128,.381,1.31,ink,'metal');
@@ -443,25 +463,33 @@ function windowBay(F,u,y,w,id){
   }
 }
 
-// Fold-out fabric covers project below the signs along the stretch
-// nearest the hospital. Leave the projecting light boxes exposed.
+// A few scalloped shades start above the fascia and carry the shop
+// name on the hem. The lower shades clear the projecting light boxes.
 function shopShade(F,u,y,w,id){
   const {at,block,W,angle}=F;
-  const tone=({25:'#a64442',26:'#93373a',29:'#285941',30:'#3c577a',31:'#767e8b'})[id]
+  const tone=({25:'#a64442',26:'#8d3038',29:'#22533d',31:'#304c6b',32:'#8d8796',33:'#285492',35:'#723b38',36:'#ab4627',37:'#3b5371'})[id]
     ??['#275c54','#475d85','#8b3334','#b28e62'][id%4];
-  const width=w-1.17,reach=1.69+.24*(id%2),pitch=.22,drop=Math.tan(pitch)*reach;
-  const top=y+2.85,bottom=top-drop,u0=u-.19,edge=.22+reach;
-  block(u0,top-.024-drop/2,.22+reach/2,width,.048,reach/Math.cos(pitch),tone,'white',pitch);
+  const high=id>=29||id===26;
+  const inset=high?.613:.22;
+  const width=w-(high?.29:1.17),reach=high?1.74:1.69+.24*(id%2),pitch=high?.36:.22,drop=Math.tan(pitch)*reach;
+  const top=y+(id===35?4.18:[29,31,32].includes(id)?3.743:high?3.99:2.85);
+  const bottom=top-drop,u0=high?u:u-.19,edge=inset+reach;
+  block(u0,top-.024-drop/2,inset+reach/2,width,.048,reach/Math.cos(pitch),tone,'white',pitch);
   for(const sign of [-1,1]){
-    block(u0+sign*(width/2-.058),top-.104-drop/2,.22+reach/2,.048,.098,
+    block(u0+sign*(width/2-.058),top-.104-drop/2,inset+reach/2,.048,.098,
       reach/Math.cos(pitch),silver,'metal',pitch);
   }
-  block(u0,bottom-.07,edge-.02,width,.063,.073,ink,'metal');
+  block(u0,bottom-.07,edge-.059,width,.063,.073,ink,'metal');
   const [x,,z]=at(u0,y),b=W.buf('white',x,z),n=[Math.sin(angle),0,Math.cos(angle)];
+  const label=[35,33,37,26].indexOf(id),band=label<0?0:.372;
+  if(band){
+    const l=.803,r=.997,t=(.971-label*.25)/8,v=t-.024;
+    F.pane(u0,bottom-band,edge+.011,width,band,white,'fuyiSign',[[l,v],[r,v],[r,t],[l,t]]);
+  }
   const count=Math.round(width/.33)*4,c=W.lin(tone);
   // Light catches the stitched edge of each canvas panel.
   const rib=W.lin('#dfd5be');
-  const point=(j,hem)=>at(u0+width*(j/count-.5),bottom-(hem?.131+.054*Math.sin(Math.PI*(j%4)/4):0),edge+.011);
+  const point=(j,hem)=>at(u0+width*(j/count-.5),bottom-band-(hem?.131+.054*Math.sin(Math.PI*(j%4)/4):0),edge+.011);
   const lip=([x,h,z])=>[x,h-.019,z];
   const light=j=>.8+.2*Math.sin(j*.73+id)*Math.cos(j*.12);
   for(let j=0;j<count;j++){
@@ -473,13 +501,21 @@ function shopShade(F,u,y,w,id){
 
 // The southern pedestrian walk has a longer outer roof of metal sheets.
 function arcade(F,u,y,w,id){
-  if([17,20,23,25,26,28,29,30,31,33,34,36,37].includes(id))shopShade(F,u,y,w,id);
+  if([17,20,23,25,26,29,31,32,33,35,36,37].includes(id))shopShade(F,u,y,w,id);
   const {block,grade,post}=F,southern=id<14;
-  if(!southern&&[15,19,21,25,29,31,35,36].includes(id))return;
-  const span=southern?5.42:id===27?2.33:1.28+id%3*.18;
-  const rust=id===5||id===6,blue=id===4||id===7||id===22||id===30;
+  if(!southern&&[15,19,21,25,26,29,31,32,33,35,36,37].includes(id))return;
+  if(id===28||id===30){
+    // Retracted roller and shallow eaves over the two unshaded signs.
+    block(u,y+4.032,.78,w-.08,.074,1.557,'#cbbda1','metal',.049);
+    block(u,y+3.975,1.535,w-.08,.084,.113,cream,'metal');
+    block(u,y+3.853,1.413,w-.47,.121,.115,id===28?'#85383c':'#876f5d');
+    for(const side of [-1,1])block(u+side*(w/2-.29),y+3.864,1.11,.051,.089,.73,steel,'metal');
+    return;
+  }
+  const span=southern?5.42:1.28+id%3*.18;
+  const rust=id===5||id===6,blue=id===4||id===7||id===22;
   const color=rust?'#99624a':blue?'#6993a1':southern?'#dbd5bc':colours[panels[id][2]][0];
-  const base=y+(southern?4.39:id===27?4.36:4.14),pitch=southern?.071:.114;
+  const base=y+(southern?4.39:4.14),pitch=southern?.071:.114;
   const drop=span*Math.tan(pitch),tip=base-drop;
   block(u,base-drop*.5-.067,span/2,w-.028,.134,span/Math.cos(pitch),color,'metal',pitch);
   block(u,tip-.185,span,w-.02,.244,.127,color);
@@ -541,11 +577,26 @@ function upper(F,u,y,w,h,id){
 // different profile from the glazed doors even when seen edge-on.
 function counter(F,u,y){
   const {W,at,block,post}=F;
-  const x=u-2.83;
+  const x=u-1.92;
   block(x,y-.39,.75,2.15,1.25,.823,'#834a32');
   block(x,y+.86,.75,2.23,.074,.99,silver,'metal');
-  block(x,y+.58,1.169,2.09,.213,.042,'#b4402e');
-  block(x,y+.49,1.181,2.1,.029,.042,brass,'metal');
+  // A pale tiled servery and brass top edge behind a short red queue belt.
+  block(x,y-.18,1.169,2.14,.89,.042,'#837872');
+  for(let i=-5;i<=5;i++)for(let j=0;j<4;j++)
+    block(x+i*.194,y-.066+j*.194,1.197,.188,.187,.025,'#efe9e0');
+  block(x,y+.704,1.191,2.14,.145,.051,brass,'metal');
+  const belt=x+.57,base=F.grade(belt,1.866)+.23;
+  for(const a of [belt-.69,belt+.69]){
+    const h=F.grade(a,1.866)+.229;
+    W.cyl('metal',...at(a,h,1.866),.162,.045,steel,12);
+    W.cyl('metal',...at(a,h+.034,1.866),.034,.897,ink,8);
+    W.cyl('metal',...at(a,h+.915,1.866),.058,.065,silver,8);
+  }
+  block(belt,base+.805,1.866,1.38,.066,.021,'#a81628');
+  const pole=belt-.69,cap=F.grade(pole,1.866)+1.19;
+  block(pole,cap,1.866,.41,.213,.057,steel,'metal');
+  block(pole,cap+.018,1.904,.375,.176,.02,'#a92a30');
+  post(belt,1.866,1.52,.17);
   post(x,.75,2.16,.83);
   for(let j=-1;j<=1;j++){
     const a=x+j*.62,n=[3,5,2][j+1];
@@ -586,20 +637,63 @@ function swatch(i,portion=1){
   return [[l,b],[l+.242,b],[l+.242,t],[l,t]];
 }
 
-const menus=new Map([[7,1],[8,0],[11,1],[13,3],[14,1],[23,2],[25,3],[26,2],[27,1],[28,0]]);
+const menus=new Map([[7,1],[8,0],[11,1],[13,3],[14,1],[25,3],[26,3],[32,2],[35,1]]);
 function shopGoods(F,u,y,w,id){
   const {block,grade,post,pane,at,W}=F;
   if(menus.has(id)){
     // A narrow roll-up print hung in the side window, clear of the door.
-    const side=(id===25||id%3===2&&id!==26)?-1:1,x=u+side*(w/2-1.06);
+    const side=(id===25||id%3===2&&id!==26&&id!==35)?-1:1,x=u+side*(w/2-1.06);
     const h=id%2?1.32:1.51,top=y+2.35;
     block(x,top,.249,h/2+.091,.056,.084,brass,'metal');
     block(x,top-h-.028,.249,h/2+.065,.043,.06,steel,'metal');
     pane(x,top-h,.25,h/2,h,white,'fuyiMerch',swatch(menus.get(id)));
   }
+  if(id===28||id===30){
+    // Dish cards on the restaurant glazing and the low bakery print.
+    const bakery=id===30,x=u+(bakery?1.87:-1.76);
+    const color=bakery?'#dfb265':'#aab54c';
+    block(x,y+.171,.215,1.87,.98,.068,color);
+    const n=3;
+    for(let i=0;i<n;i++){
+      const w=1.83/n;
+      pane(x+(i-(n-1)/2)*w,y+.196,.254,w-.047,.928,white,'fuyiMerch',swatch(bakery?(i===1?1:3):i%2));
+    }
+  }
+  if(id===33){
+    // Light-blue printed panels on both sides of the agency doors.
+    for(const side of [-1,1]){
+      const door=u-.137*(w-.49);
+      const a=u+side*(w/2-.29),b=door+side*.977;
+      const width=Math.abs(a-b),x=(a+b)/2;
+      pane(x,y+.12,.218,width,2.14,'#82c2dc','white');
+      for(let j=0;j<4;j++)pane(x,y+.42+j*.389,.224,width*.82,.144,'#396aa1','white');
+      pane(x,y+1.966,.225,width*.91,.138,'#e3debc','white');
+    }
+  }
+  if(id===31||id===32){
+    // Crated drinks and a red chest freezer at the adjoining milk stall.
+    const milk=id===32,x=u-(milk?1.83:1.89),base=grade(x,.81)+.23;
+    if(milk){
+      block(x,base-.065,.81,1.58,.891,.85,'#b71e19');
+      block(x,base+.765,.81,1.618,.072,.901,silver,'metal');
+      for(const side of [-1,1]){
+        block(x+side*.383,base+.836,.81,.72,.025,.797,glass,'metal');
+        pane(x+side*.48,base+.048,1.24,.321,.63,white,'fuyiMerch',swatch(2));
+      }
+      post(x,.81,1.58,.85);
+    }else{
+      for(let i=-1;i<=1;i++)for(let j=0;j<(i?3:2);j++){
+        const c=i<0?'#e5cb6b':i?'#bcb8ab':'#7b9ba5',a=x+i*.493,h=base+j*.32;
+        block(a,h-.027,.81,.476,.311,.594,c);
+        block(a,h+.204,1.113,.445,.068,.018,ink);
+        block(a,h+.038,1.111,.378,.071,.022,white);
+      }
+      post(x,.81,1.48,.594);
+    }
+  }
   if(![5,9,29].includes(id))return;
   const florist=id===9;
-  const x=u+(florist?1.72:id===29?-1.62:-1.95);
+  const x=u+(florist?1.72:id===29?-1.249:-1.95);
   const base=grade(x,.962)+.23,wood=florist?'#955f42':'#425747';
   // The slatted stand stays close to the glass, inside the arcade.
   block(x,base-.086,.937,1.96,.507,.923,wood);
@@ -677,14 +771,14 @@ function roof(F,l,r,height,depth,index){
   }
 }
 
-function cap(W,ring,h){
+function cap(W,ring,h,single=false){
   slab(W,ring.map(([x,z])=>[x,h,z]),cream);
   for(let i=1;i<ring.length;i++){
     const f=frame(W,ring[i],ring[(i+1)%ring.length]);
     const u=f.L/2,g=Math.min(f.grade(0),f.grade(u),f.grade(f.L))-.8;
     f.pane(u,g,0,f.L,h+.34-g,stone);
     f.block(u,h+.25,.028,f.L+.008,.13,.17,cream);
-    if(f.L>6){
+    if(!single&&f.L>6){
       f.pane(u,h-3.29,.056,f.L*.65,1.53,glass,'storeUpper');
       f.block(u,h-3.43,.12,f.L*.69,.119,.36,white);
       for(let j=-2;j<=2;j++)f.block(u+j*f.L*.119,h-3.29,.115,.064,1.53,.086,steel,'metal');
@@ -696,7 +790,7 @@ function frontage(W,t){
   const big=t.fuyi===1713,{p}=t,start=big?4:2;
   const f=frame(W,p[start],p[start+1]);
   const {at,grade,block,pane}=f,bays=big?north:south;
-  const counts=big?[0,5,9,12,16,20,25]:[0,4,8,11,14];
+  const counts=big?[0,5,7,9,11,13,16,19,21,23,25]:[0,4,8,11,14];
   const rear=z=>p[0][0]+(z-p[0][1])*(p[1][0]-p[0][0])/(p[1][1]-p[0][1]);
   const back=u=>{
     if(!big&&u===0)return p[1];
@@ -709,12 +803,15 @@ function frontage(W,t){
   const bottom=u=>Math.max(grade(u),grade(u+.34),grade(u-.34))+.321;
   for(let j=1;j<counts.length;j++){
     const from=counts[j-1],end=counts[j],l=toU(from),r=toU(end),u=(l+r)/2;
-    const h=Math.max(grade(l),grade(r),grade(u))+8.129+(j%2)*.184;
+    // The December 2022 panoramas see sky or the setback buildings
+    // immediately above the shallow eaves on this part of the row.
+    const lowRoof=big&&from>=5;
+    const h=Math.max(grade(l),grade(r),grade(u))+(lowRoof?4.298:8.129)+(j%2)*.184;
     const y=Math.min(grade(l),grade(r),grade(u))-1.15;
     const a=back(l),b=back(r),rearFace=frame(W,b,a);
     const low=Math.min(W.ground(...a),W.ground(...b),rearFace.grade(rearFace.L/2))-.77;
     const depth=Math.min(at(l,0)[0]-a[0],at(r,0)[0]-b[0]);
-    const col=[cream,'#d5cfbd','#e4d7bf','#c8c9bc','#e6ded0'][j%5];
+    const col=lowRoof?(j%2?'#c2ae9a':'#afa08c'):[cream,'#d5cfbd','#e4d7bf','#c8c9bc','#e6ded0'][j%5];
     pane(u,y,0,r-l,h+.28-y,col);
     rearFace.pane(rearFace.L/2,low,-.029,rearFace.L,h+.28-low,stone);
     slab(W,[at(l,h),at(r,h),[b[0],h,b[1]],[a[0],h,a[1]]],j%2?'#cec7b5':'#dbd7c8');
@@ -745,14 +842,14 @@ function frontage(W,t){
       side.block(length/2,h-3.42,.144,length*.63,.14,.405,white);
     }
     if(end===bays.length-1){
-      if(big)cap(W,[b,p[5],p[6],p[0]],h);
+      if(big)cap(W,[b,p[5],p[6],p[0]],h,lowRoof);
       else{
         const side=frame(W,p[3],p[0]);
         side.pane(side.L/2,low,-.042,side.L,h+.33-low,col);
         side.block(side.L/2,h+.26,-.089,side.L,.157,.25,cream);
       }
     }
-    roof(f,l,r,h,depth,j);
+    if(!lowRoof)roof(f,l,r,h,depth,j);
     prev=h;
     for(let i=from;i<end;i++){
       const a=toU(i),b=toU(i+1),m=(a+b)/2,w=b-a,id=i+(big?14:0);
@@ -760,15 +857,15 @@ function frontage(W,t){
       block(m,plinth,.1,w-.012,g-plinth,.24,stone);
       block(m,g-.14,.292,w-.021,.145,.642,silver);
       windowBay(f,m,g,w,id);
-      upper(f,m,g,w,h,id);
+      if(!lowRoof)upper(f,m,g,w,h,id);
       arcade(f,m,g,w,id);
-      if(id===27)counter(f,m,g);
+      if(id===35)counter(f,m,g);
       shopGoods(f,m,g,w,id);
-      if([2,5,9,13,19,24,27,32].includes(id))planter(f,b-.57,id);
+      if([2,5,9,13,19,24,32,35].includes(id))planter(f,b-.57,id);
       if(i%3===1){
         const v=a+.07,z=grade(v);
         block(v,z+.042,.248,.115,h+.01-z,.126,steel,'metal');
-        for(let n=0;n<4;n++)block(v,z+1.06+1.95*n,.252,.144,.066,.155,ink,'metal');
+        for(let n=0;n<(lowRoof?2:4);n++)block(v,z+1.06+1.95*n,.252,.144,.066,.155,ink,'metal');
       }
     }
   }
@@ -809,7 +906,7 @@ function forecourt(W,bikes){
       for(let k=0;k<n;k++)for(let m=0;m<steps;m++){
         const a=j+m/steps,b=j+(m+1)/steps;
         const p=[pt(a,k),pt(b,k),pt(b,k+1),pt(a,k+1)];
-        const tone=shops?(k>=9?'#b4a18d':k===0?'#ae8e7a':'#cdb6a6'):
+        const tone=shops?(k>=9?'#9c8f82':k===0?'#a48170':'#b79784'):
           k===5?'#b7a78e':k===0?'#cec2ae':j%16===0?'#d6c8b5':'#e2dac7';
         mesh.quad(...p,[0,1,0],p.map(([x,,z])=>[x/3,z/3]),W.lin(tone),undefined,shops?p.map(shade):undefined);
       }
@@ -820,8 +917,8 @@ function planting(W){
   const items=[];
   // Preserve the growth sequence of the first thirteen trees. Give
   // the three extra crowns near the speed table an explicit height.
-  const row=[-749,-742,-730,-721,-709,-691,-660,-646,-638,-628,-612,-603,-586];
-  for(const [i,z] of [...row,-700.63,-683.72,-669.26].entries()){
+  const row=[-749,-742,-730,-721,-709,-691.84,-660,-646,-638,-628,-612,-603,-586];
+  for(const [i,z] of [...row,-700.63,-681.94,-669.26].entries()){
     const x=edge(z)-.59;
     const h=W.ground(x,z)+.23;
     const market=z>=-721&&z<=-660;

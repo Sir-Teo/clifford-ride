@@ -1,6 +1,6 @@
 # 福怡路 · Shops opposite Clifford Hospital
 
-[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) or look across the road at [包道](https://teozeng.dev/clifford-ride/#baodao) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops).
+[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) or look across the road at [包道](https://teozeng.dev/clifford-ride/#baodao), [the northern drive](../index.html#fuyidrive), [the fruit stalls](../index.html#fuyimarket) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops).
 
 ## What the map fixes
 
@@ -30,9 +30,21 @@ These listings span several years. They give clues to the mix of businesses alon
 
 Other names draw on the [existing neighbourhood shop lists](../world.js#L329-L331) for 福怡路, 钟福广场 and 祈福名都. Several signs simply describe a product or service.
 
+## Shop signs in December 2022
+
+The names in the listings and the businesses photographed on this street do not always agree. I used the signs visible on 28 December 2022 to place three groups of shops. The [first shop on the corner](https://map.baidu.com/@12615985.69,2612196.99,19z#panoid=09004800122212280900522496P&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP) has the red 祈福中介 fascia. [Further south](https://map.baidu.com/@12615987.56,2612176.25,19z#panoid=09004800122212280900558016P&panotype=street&heading=264&pitch=0&l=19&tn=B_NORMAL_MAP) the blue awning reads 利安干果. These views also separate the shallow shop roofs from the taller buildings behind them.
+
+| View in the game | What the street photographs show |
+| --- | --- |
+| [包道](../index.html#baodao) | [Just north of the hospital drives](https://map.baidu.com/@12615988.51,2612159.93,19z#panoid=09004800122212280901000986P&panotype=street&heading=293&pitch=-2&l=19&tn=B_NORMAL_MAP), the brown scalloped awning reads 传奇 包道 广式点心专门店. Below are white tiles and a red belt between two posts. The [view back from the north](https://map.baidu.com/@12615988.08,2612170.06,19z#panoid=09004800122212280900570826P&panotype=street&heading=238&pitch=0&l=19&tn=B_NORMAL_MAP) shows a green shutter under the orange shade next door. This puts the sign roughly 57 m north of its former position in the game. |
+| [Northern drive](../index.html#fuyidrive) | A [bright blue shade marked 惠尔家职业介绍](https://map.baidu.com/@12615989.02,2612143.74,19z#panoid=09004800122212280901035056P&panotype=street&heading=264&pitch=-3&l=19&tn=B_NORMAL_MAP) stands above blue window panels. [Looking across the junction](https://map.baidu.com/@12615990.41,2612131.67,19z#panoid=09004800122212280901054436P&panotype=street&heading=273&pitch=-6&l=19&tn=B_NORMAL_MAP), stacked crates and a red freezer stand under blue and pale awnings. |
+| [Speed table](../index.html#fuyimarket) | The [dark 自然之花 sign](https://map.baidu.com/@12615991.62,2612116.59,19z#panoid=09004800122212280901079746P&panotype=street&heading=267&pitch=-4&l=19&tn=B_NORMAL_MAP) sits just north of the fruit stand. The [next panorama](https://map.baidu.com/@12615992.09,2612107.40,19z#panoid=09004800122212280901093496P&panotype=street&heading=267&pitch=-4&l=19&tn=B_NORMAL_MAP) shows a green awning over the produce, a red scooter and the red 鲜味餐厅 sign with its menu on the right. [Farther south](https://map.baidu.com/@12615990.33,2612088.81,19z#panoid=09004800122212280901116006P&panotype=street&heading=283&pitch=0&l=19&tn=B_NORMAL_MAP) the striped shutters are beneath a faded awning marked 古早坊. |
+
+All three game cameras use the recorded 2.32 m device height above the game road. I estimated the positions along the road from the order of the panoramas, the junctions and the speed table. The game simplifies the number and widths of adjacent stalls, their merchandise and the exact line of the roofs. It reuses the shop sign texture for four lettered canvas hems. The menu art, type and colours are drawn in code. No photographs, telephone numbers or people from the street views are reproduced.
+
 ## Reconstruction choices
 
-The map gives no floor counts. The model retains the previous two-storey estimate and divides the frontage into 39 illustrative bays under ten roof spans. The roofs step to follow a change of more than four metres in the ground level. Cover depths, shutters, upper windows, cooling units, paving, plants and the individual bay assignments are estimates. The sign designs and window displays are original illustrations. The bamboo steamers, wrapped bouquets, fruit crates and hanging menus help distinguish the shops from a moving bicycle. Their placement is illustrative.
+The map gives no floor counts. The model divides the frontage into 39 illustrative bays under 14 stepped roofs. Twenty bays at the northern end have a single storey. The remainder retain the previous two-storey estimate. The roofs step to follow a change of more than four metres in the ground level. Cover depths, shutters, upper windows, cooling units, paving, plants and the individual bay assignments are estimates. The sign designs and window displays are original illustrations. The bamboo steamers, wrapped bouquets, fruit crates and hanging menus help distinguish the shops from a moving bicycle. Their placement is illustrative.
 
 Run `node --test tests/fuyi.test.mjs` to check the source match, sign and product displays, roof and paving geometry, and clearances along the street.
 
