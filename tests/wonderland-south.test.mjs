@@ -37,7 +37,7 @@ test('south wall takes over the bevel and the whole run opposite the field',()=>
 test('signs and the square entrance fall in the photographed sequence',()=>{
   const find=name=>signs.find(([s])=>s===name)[1];
   assert.deepEqual([...SHOPS].sort((a,b)=>a[1]-b[1]).map(s=>s[0]),
-    ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','霓裳茶舞','BURGER KING 汉堡王']);
+    ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','霓裳茶舞','BURGER KING 汉堡王','客家班','江渔儿   酸菜鱼专门店']);
   assert.ok(Math.abs(find('麦当劳 McDonald’s')-272)<1);
   assert.ok(Math.abs(find('祈福食街')-300.5)<.1);
   assert.ok(Math.abs(find('入口   ENTRY     ↓       5')-312.5)<.1);
@@ -69,7 +69,7 @@ test('south masonry and paving clear the bridge opening and road',()=>{
 
 test('the shop apron has openings in the avenue canopy, leaving lights and distant trees intact',()=>{
   assert.ok(items.filter(t=>t.k<3).every(t=>blocksWonderlandSouth(t)));
-  assert.ok(plants.length>=items.length*6&&plants.every(p=>p.flat().every(Number.isFinite)));
+  assert.ok(plants.length>=items.filter(t=>t.k!==5).length*6&&plants.every(p=>p.flat().every(Number.isFinite)));
   assert.ok(cylinders.every(([,x,y,z,r,h])=>Number.isFinite(x+y+z)&&r>0&&h>0));
   assert.ok(!items.filter(t=>t.k<3).some(({x})=>x>294&&x<325||x>349&&x<360));
   assert.ok(blocksWonderlandSouth({x:313.5,z:-612.7,k:0}));
@@ -132,7 +132,7 @@ test('food street, entry 5 and Wonder Park have distinct shaded openings',()=>{
 });
 
 test('the white rail follows the bend and keeps the queue clear of the bridge and palms',()=>{
-  const rail=solids.filter(([x,z,w,d])=>d===.116);
+  const rail=solids.filter(([x,z,w,d])=>d===.116&&x<470);
   assert.equal(rail.length,43);
   for(const [i,[x,z,w,d,yaw]] of rail.entries()){
     if(!i)continue;
@@ -171,4 +171,31 @@ test('the second arcade, route shelter and parking equipment face the westbound 
   const hump=boxes.filter(([m,x,y,z,w,h,d])=>x>473&&x<482&&h===.068&&d===.35);
   assert.equal(hump.length,16);
   assert.ok(hump.every(([,x,y,z])=>Math.abs(y-W.ground(x,z)-.106)<1e-5));
+});
+
+test('the restaurants stand behind white delivery bays, with a clear approach from each end',()=>{
+  const rail=solids.filter(([x,z,w,d])=>d===.116&&x>500);
+  const scooters=items.filter(t=>t.k===5);
+  const labels=signs.filter(([name])=>name==='外  卖  临  停  位');
+  assert.equal(rail.length,13);
+  assert.equal(labels.length,2);
+  assert.equal(scooters.length,26);
+  assert.equal(items.filter(t=>t.k===1&&t.x>500).length,5);
+  for(const [,x,y,z] of labels){
+    assert.ok(rail.some(([u,v,w])=>Math.abs(u-x)<w/2&&z-v>.05&&z-v<.13));
+    assert.ok(Math.abs(y-W.ground(x,z)-.84)<.04);
+  }
+  for(const [i,{x,z,s}] of scooters.entries()){
+    assert.ok(W.roadGap(x,z)>2.5&&Math.abs(Math.cos(s))>.98);
+    assert.ok(!W.inside(p,x,z));
+    assert.ok(scooters.slice(i+1).every(t=>Math.hypot(t.x-x,t.z-z)>1.1));
+    assert.ok(solids.every(([u,v,w,d])=>Math.abs(x-u)>w/2+.51||Math.abs(z-v)>d/2+.97));
+  }
+  assert.ok(blocksWonderlandSouth({x:526.9,z:-618,k:0}));
+  assert.ok(!blocksWonderlandSouth({x:547.1,z:-616.1,k:3}));
+  for(const [name,depth] of [['客家班',1.247],['江渔儿   酸菜鱼专门店',2.292]]){
+    const [,x,,z]=signs.find(([s])=>s===name);
+    const offset=z+622+(x-268.3)*2.9/295.5;
+    assert.ok(offset>depth&&offset<depth+.03,'letters must clear the fascia');
+  }
 });

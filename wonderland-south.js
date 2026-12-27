@@ -3,6 +3,7 @@
 import {foodStreet,courtPlants,foodShops} from './wonderland-food.js';
 import {gateSix,stopShelter,parkingReader} from './wonderland-stop.js';
 import {dropoff,wonderPark} from './wonderland-dropoff.js';
+import {eastRestaurants,deliveryBays} from './wonderland-delivery.js';
 import {retailMaterials} from './wonderland-window.js';
 
 const brick='#a95441',red='#9b4838',cream='#e2c79e',ink='#252b2d',steel='#49565a',
@@ -11,7 +12,7 @@ const edge=x=>-622-(x-268.3)*2.9/295.5;
 const bevel=x=>x<268.3?-628.7+Math.max(0,x-261.4)*6.7/6.9:edge(x);
 const slope=Math.atan2(2.9,295.5);
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-const awnings=[320.6,445.9,458.8,503.3,546.5];
+const awnings=[320.6,445.9,458.8];
 
 // Visible openings between the crowns in the photograph. Keep the avenue
 // median and both traffic lanes intact, including the existing lamps.
@@ -20,7 +21,7 @@ export function blocksWonderlandSouth({x,z,k}){
   const back=bevel(x);
   const limit=x<275?-604.09:x<299.2?-605-(x-275)*3.5/24.2:
     x<335.6?-608.5-(x-299.2)*6.6/36.4:-615.1-(x-335.6)*1.9/262.8;
-  return z>=back-.06&&z<=limit&&(x<499||z-back<4.1);
+  return z>=back-.06&&z<=limit&&(x<499||z< -617.31);
 }
 
 // Work in a local frame on each of the two wall planes. Ground sheets
@@ -37,6 +38,22 @@ function facade(env,x,z,angle,origin){
     const [X,,Z]=at(a,y,d);
     buf(mat,X,Z).quad(at(a,y,d),at(b,y,d),at(b,y+h,d),at(a,y+h,d),normal,tex,lin(col));
   }
+  // The jamb ends are bedded into the head and sill, and the back
+  // sits against the glass. Three exposed faces also cover the transoms.
+  function rail(a,b,y,h,d,t,c){
+    const [X,,Z]=at(a,y,d),B=buf('metal',X,Z),rgb=lin(c);
+    const l=d-t/2,r=d+t/2;
+    panel(a,b,y,h,r,c,'metal');
+    for(const k of [-1,1]){
+      if(h>b-a){
+        const u=k<0?a:b;
+        B.quad(at(u,y,l),at(u,y,r),at(u,y+h,r),at(u,y+h,l),[k*dx,0,k*dz],uv,rgb);
+      }else{
+        const v=k<0?y:y+h;
+        B.quad(at(a,v,l),at(b,v,l),at(b,v,r),at(a,v,r),[0,k,0],uv,rgb);
+      }
+    }
+  }
   function word(text,s,y,d,w,h,opt){
     const [X,,Z]=at(s,y,d);
     if(opt.tenant)SHOPS.push([text,X,Z,normal[0],normal[2]]);
@@ -52,13 +69,13 @@ function facade(env,x,z,angle,origin){
     panel(a,b,g+.046,h,.15,tone,'streetWindow',[[l,0],[r,0],[r,1],[l,1]]);
     for(let i=0;i<=cols;i++){
       const s=a+(b-a)*i/cols;
-      block(s-.035,s+.035,g,h,.22,.128,steel,'metal');
+      rail(s-.035,s+.035,g,h,.22,.128,steel);
     }
-    for(const off of [.07,2.84,3.82])block(a,b,g+off,.082,.225,.13,ink,'metal');
+    for(const off of [.07,2.84,3.82])rail(a,b,g+off,.082,.225,.13,ink);
     block(c-leaf,c+leaf,g+2.67,.15,.25,.19,steel,'metal');
     for(const side of [-1,1]){
       const q=c+leaf*side,u=c+.105*side;
-      block(q-.028,q+.028,g+.08,2.66,.269,.077,steel,'metal');
+      rail(q-.028,q+.028,g+.08,2.66,.269,.077,steel);
       block(u-.021,u+.021,g+.88,.84,.41,.044,ivory,'metal');
       for(const h of [.99,1.6])block(u-.018,u+.018,g+h,.04,.32,.19,'#c8c3b9','metal');
     }
@@ -66,7 +83,7 @@ function facade(env,x,z,angle,origin){
     for(const y of [1.14,1.205])panel(c-leaf,c+leaf,g+y,.022,.31,'#e6e2cd','white');
     return g;
   }
-  return {at,base,block,panel,word,door,normal};
+  return {at,base,block,panel,word,door,normal,rail};
 }
 
 function shade(env,F,s,w,high,low,d,colour,n){
@@ -253,10 +270,10 @@ function elevation(F,a,b,top,kind,n){
     const divs=fins?26:Math.max(2,Math.floor((r-l)/1.36));
     for(let j=0;j<=divs;j++){
       const x=l+(r-l)*j/divs;
-      block(x-.047,x+.047,sill+.15,lintel-sill-.15,fins?.67:.424,fins?.59:.15,
-        fins?'#65959b':steel,'metal');
+      F.rail(x-.047,x+.047,sill+.15,lintel-sill-.15,fins?.67:.424,fins?.59:.15,
+        fins?'#65959b':steel);
     }
-    for(const y of [sill+1.23,lintel-1.36])block(l,r,y,.097,.465,.22,ink,'metal');
+    for(const y of [sill+1.23,lintel-1.36])F.rail(l,r,y,.097,.465,.22,ink);
   }
 }
 
@@ -317,8 +334,7 @@ const banners={
   391:['时 装   ·   FASHION',ivory],399:['北院   果木烤鸭',ivory],
   415:['Domino’s   达美乐比萨',ivory],427:['粤  菜   ·   点  心','#f7d69d'],
   434.5:['轻 食   ·   咖 啡',ivory],442:['时  装',ivory],
-  455:['COFFEE',ivory],499:['茗  茶','#ffd8a3'],
-  522:['饰  品',ivory],542:['美  食',ivory]
+  455:['COFFEE',ivory]
 };
 
 function teaGarden(g,w,h){
@@ -354,8 +370,8 @@ export function wonderlandSouth({top},env){
     [356,363,'stone',1],[374,391,'stone',3],[391,399,'red',1],
     [399,415,'stone',3],[415,427,'stone',2],[427,442,'red',2],
     [442,455,'stone',2],[455,470,'stone',3],[470,485,'fins',1],
-    [485,509,'stone',4],[509,515,'pier',1],[515,530,'stone',3],
-    [530,542,'red',2],[542,556,'stone',2],[556,563.8,'fins',1]
+    [485,499,'stone',2],[499,515,'red',3],[515,536,'stone',4],
+    [536,551,'red',2],[551,563.8,'stone',2]
   ];
   for(const args of groups)elevation(F,args[0],args[1],top,args[2],args[3]);
   // Raised entrance, enclosed crossing and the relief beyond the truss.
@@ -377,15 +393,17 @@ export function wonderlandSouth({top},env){
     const a=gaps[j-1],b=gaps[j];
     if(a>=293&&a<317||a>=363&&a<374||a>=470&&a<485)continue;
     const c=(a+b)/2,span=b-a,w=Math.min(span-.59,6.3);
-    const g=door(a+.21,b-.21,rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
-    const head=g+3.92,over=a===350,cap=over?31.08:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':a===399?'#ae3027':a===415?ink:bands[j%5],'metal');
+    const restaurant=a>=515&&a<551;
+    const g=door(a+.21,b-.21,restaurant?j%4:rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
+    const head=g+3.92,over=a===350,cap=over?31.08:a>=499?33.27:32.14;
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':a===399?'#ae3027':a===415?ink:restaurant?'#332a23':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
       block(l,l+.21,g-.41,.94,.522,1.19,'#767068');
     }
 
+    if(a>=499)continue;
     if(a===337)word('叉烧',341.82,31.19,.973,3.69,.91,{fg:'#ffc565',glow:.91});
     if(a===374){
       block(374.22,378.47,30,2.12,.99,.32,ink,'metal');
@@ -413,17 +431,18 @@ export function wonderlandSouth({top},env){
     }else if(a>337&&a!==374&&a!==485&&a!==490&&!over){
       // Timber baffles above the display, with recessed lights.
       const dark=j%2?'#322d28':'#563c31';
-      for(let y=head+.2;y<cap-.11;y+=.184)block(a+.34,b-.34,y,.076,.911,.106,dark,'metal');
+      for(let y=head+.2;y<cap-.11;y+=.184)F.rail(a+.34,b-.34,y,.076,.911,.106,dark);
       for(const d of [-.24,0,.24])block(c+span*d-.23,c+span*d+.23,head-.034,.042,.71,.082,ivory,'goldScreen');
     }
     const s=awnings.find(x=>x>=a&&x<b);
     if(s)shade(env,F,s,a===317?4.31:w,33.62,32.38,1.17,j%3?'#4f4041':copper,13);
   }
+  eastRestaurants(F,env);
   foodShops(F,env);
   shade(env,F,279.39,5.12,34.23,33.08,1.36,'#403d3c',13);
   shade(env,F,285.29,5.12,34.23,33.08,1.36,'#403d3c',13);
   shade(env,F,290.51,3.06,34.24,33.11,1.47,copper,9);
   shade(env,F,333.87,7.98,30.11,29.31,1.49,'#908476',1);
   shade(env,F,341.82,5.73,30.35,29.68,1.1,'#b4a99a',1);
-  return [...courtPlants(env,kerb),...promenade(env),...dropoff(env,kerb)];
+  return [...courtPlants(env,kerb),...promenade(env),...dropoff(env,kerb),...deliveryBays(env,kerb)];
 }
