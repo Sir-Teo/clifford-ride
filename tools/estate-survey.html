@@ -34,7 +34,12 @@ select,input{display:block;width:100%}
 .counter #id{margin-right:auto}
 .cta{display:inline-flex;flex:1;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600;background:var(--ink);border-color:var(--ink);color:white;text-decoration:none}
 .cta+ .cta{background:white;color:var(--ink)}
-#launch{margin:17px 0}
+#launch{margin:14px 0}
+#frame{margin:14px 0 9px}
+#frame img{display:block;width:100%;border-radius:7px;aspect-ratio:5/3;background:#d8ded3}
+#frame figcaption{font-size:13px;color:var(--muted);margin:6px 0 0}
+#frame button{padding:4px 9px;flex:0 0 auto;font-size:12px}
+#frame span{flex:1}
 #data{font-variant-numeric:tabular-nums}
 dl{margin:12px 0}
 dl div{border-bottom:1px solid var(--line);padding:7px 0;display:flex;justify-content:space-between;gap:9px}
@@ -72,6 +77,10 @@ canvas:active{cursor:grabbing}
 <div class="counter flex"><span id="id"></span><button id="prev" aria-label="Previous record">←</button><button id="next" aria-label="Next record">→</button></div>
 <h1 id="name"></h1>
 <div class="note" id="caption"></div>
+<figure id="frame" hidden>
+<a id="openFrame" target="_blank" rel="noopener"><img id="image" width="400" height="240" alt="" style="height:auto"></a>
+<figcaption class="flex"><span id="position"></span><button id="turn">Reverse</button><button id="quality"></button></figcaption>
+</figure>
 <div class="flex" id="launch"></div>
 <dl id="data"></dl>
 <div id="cross"></div>
@@ -79,7 +88,7 @@ canvas:active{cursor:grabbing}
 <div id="links"></div>
 <p id="warning" class="note"></p>
 <details><summary>How to read this map</summary>
-<p>Choose a road or roof, or switch to the original footprint layer. The red outline marks the selected record. Drag to pan and scroll to zoom. The arrows step through the current filter.</p>
+<p>Choose a road or roof, or switch to the original footprint layer. The red outline marks the selected record. When available, previews show the game at this location. Source previews use the roof with the largest overlap. Drag to pan and scroll to zoom. The arrows step through the current filter.</p>
 <p>Scene roofs include merged homes and replacement models. An overlap means two outlines share at least 0.25 m² of ground. Neighbouring roofs can cross an old footprint. The numbers identify game records, not addresses.</p>
 <p>Reviewed cameras are approximate positions. Trees, fences and the date of capture affect visibility. A nearby camera does not establish that a whole building was photographed. Links to Baidu require internet access.</p>
 <p>Street cameras in the game are chosen by testing sightlines against the building outlines. The renderer can still show walls, parked vehicles, branches and changes of grade in the foreground.</p>
@@ -135,8 +144,29 @@ function filter(){
   }
   $('stat').textContent=fmt(eligible.length)+' '+labels[group].toLowerCase();
 }
+let profile=0,reversed=false;
+function preview(){
+  const qualities=site.previews;
+  const road=group==='r';
+  const row=group==='s'?current.matches[0]:index;
+  $('frame').hidden=!qualities.length||row==null;
+  if($('frame').hidden)return;
+  const id=(road?(reversed?'v':'r'):'b')+row;
+  const src='frames/'+qualities[profile]+'/'+id+'.jpg';
+  $('image').src=src;$('openFrame').href=src;
+  const view=road?(reversed?'Reverse':'Forward'):(site.b[row].pose?'Street view':'Overhead');
+  const label=group==='s'?'Roof '+row+' · '+view:view;
+  $('position').textContent=label;
+  $('image').alt=recordName(current,index)+' · '+label+' · '+qualities[profile];
+  $('quality').textContent=profile?'Compact':'Full';
+  $('quality').hidden=qualities.length<2;
+  $('quality').title='Switch graphics quality';
+  $('turn').hidden=!road;$('turn').textContent=reversed?'Forward':'Reverse';
+}
+$('quality').onclick=()=>{profile=1-profile;preview()};
+$('turn').onclick=()=>{reversed=!reversed;preview()};
 function choose(i,move=true){
-  current=site[group][i];index=i;
+  current=site[group][i];index=i;reversed=false;preview();
   $('group').value=group;
   $('id').textContent=title[group]+' '+index+'   ·   '+fmt(eligible.indexOf(i)+1)+' / '+fmt(eligible.length);
   $('name').textContent=recordName(current,index);

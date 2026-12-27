@@ -31,6 +31,24 @@ const {pathToFileURL}=require('node:url');
     await page.fill('#search','580');
     await page.press('#search','Enter');
     assert.match(await page.textContent('#name'),/绿怡东路/);
+    const profiles=await page.evaluate(()=>site.previews);
+    if(profiles.length){
+      const checkImage=async (q,key)=>{
+        const src=await page.locator('#image').evaluate(async img=>{
+          await img.decode();return [img.getAttribute('src'),img.naturalWidth,img.naturalHeight];
+        });
+        assert.deepEqual(src,['frames/'+q+'/'+key+'.jpg',400,240]);
+      };
+      await checkImage(profiles[0],'r580');
+      await page.click('#turn');
+      await checkImage(profiles[0],'v580');
+      if(profiles.length===2){
+        await page.click('#quality');
+        await checkImage(profiles[1],'v580');
+        await page.click('#quality');
+      }
+      await page.click('#turn');
+    }
     await page.setViewportSize({width:395,height:804});
     assert.equal(await page.evaluate(()=>document.body.scrollWidth),395);
     await page.click('#reset');await page.click('#centre');

@@ -150,6 +150,12 @@ def roof_poses(roofs, shapes, lines, roads):
     ideal = np.clip(np.maximum(.61*heights, .55*span), 10, 65)
     cost = np.abs(dist-ideal[a]) + np.maximum(0, ideal[a]-dist)*1.45
     cost += np.array([0 if roads[i]['ride'] else 6 for i in road_ids[b]])
+    # The centre of a long block can be 40 m away while its blank end
+    # wall is only 2 m from the lens. Prefer a street with room to see
+    # the elevation, allowing oblique views around the nearest corner.
+    setback = sh.distance(ps[b], shapes[a])
+    cost += 6.5*np.maximum(0, np.minimum(11, ideal[a]*.53)-setback)
+    cost += 2.7*np.maximum(0, np.minimum(14, span[a]*.22)-setback)
     # Test against neighbouring roofs, ignoring the target itself.
     rays = sh.linestrings(np.stack((sh.get_coordinates(ps[b]), sh.get_coordinates(centres[a])), axis=1))
     k, obstacles = walls.query(rays, predicate='crosses')
@@ -159,11 +165,19 @@ def roof_poses(roofs, shapes, lines, roads):
     out = {}
     for j in order:
         i = int(a[j])
-        if i in out or blocked[j]:
+        if i in out or blocked[j] or setback[j] < 3.65:
             continue
         p, t = ps[b[j]], centres[i]
+        # Include the foot and cornice of the near elevation. At the
+        # tightest angles preserve the pavement in the bottom of frame.
         tilt = math.degrees(math.atan2(.45*heights[i]-2.37, dist[j]))
-        out[i] = (bookmark(p.x, p.y, angle(t.x-p.x, t.y-p.y), min(tilt, 60)),
+        fov = 68
+        if setback[j] < .42*dist[j] or setback[j] < 6.5:
+            lo = math.degrees(math.atan2(-2.37, setback[j]))
+            hi = math.degrees(math.atan2(heights[i]-2.37, setback[j]))
+            fov = min(88, max(72, hi-lo+7))
+            tilt = min((lo+hi)/2, lo+fov/2-2)
+        out[i] = (bookmark(p.x, p.y, angle(t.x-p.x, t.y-p.y), min(tilt, 60), fov),
                   int(road_ids[b[j]]))
     result = []
     for i, t in enumerate(centres):
@@ -176,6 +190,28 @@ def roof_poses(roofs, shapes, lines, roads):
 def write_rows(dest, fields, rows):
     with dest.open('w', encoding='utf-8-sig', newline='') as output:
         csv.writer(output).writerows([fields, *rows])
+
+
+def preview_sets(folder, roads, roofs):
+    """Only offer sets rendered at exactly the poses in the current index."""
+    expected = {}
+    for i, t in enumerate(roads):
+        x, z, b, tilt, f, eye = t['pose']
+        expected['r'+str(i)] = t['pose']
+        expected['v'+str(i)] = [x, z, round(b-180 if b > 0 else b+180, 3), tilt, f, eye]
+    for i, t in enumerate(roofs):
+        expected['b'+str(i)] = t['pose'] or t['above']
+    profiles = []
+    for quality in ('full', 'compact'):
+        directory = folder/'frames'/quality
+        index = directory/'frames.jsonl'
+        if not index.exists():
+            continue
+        records = {t['id']: t for t in map(json.loads, index.read_text().splitlines())}
+        if all(k in records and [round(v, 3) for v in records[k]['pose']] == pose and
+               (directory/(k+'.jpg')).is_file() for k, pose in expected.items()):
+            profiles.append(quality)
+    return profiles
 
 
 def export(folder, source_folder):
@@ -229,7 +265,7 @@ def export(folder, source_folder):
                [[i, t['n'], t['f'], *t['origin'], t['replacement'], ' '.join(map(str, t['matches'])),
                  len(t['near'])] for i, t in enumerate(src)])
     info = {'r': roads, 'b': roofs, 's': src, 'cameras': photos, 'bounds': base['box'],
-            'ring': points(base['estate'][0]).tolist()}
+            'ring': points(base['estate'][0]).tolist(), 'previews': preview_sets(folder, roads, roofs)}
     payload = json.dumps(info, ensure_ascii=False, separators=(',', ':'))
     html = (ROOT/'tools/estate-survey.html').read_text()
     (folder/'index.html').write_text(html.replace('/*DATA*/', payload.replace('<', r'\u003c')))
