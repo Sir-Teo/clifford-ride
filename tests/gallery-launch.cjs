@@ -15,6 +15,8 @@ async function launch(browser,view,quality,night){
   });
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
+  if(view==='estatesgrove')await page.getByRole('button',{name:/^Estates School · Garden/}).click();
+  if(view==='yuxiubays')await page.getByRole('button',{name:/^Yuxiu · Hill parking/}).click();
   if(view==='serenityline')await page.getByRole('button',{name:/^Funing Road · Kindergarten crossing/}).click();
   if(view==='tennisnet')await page.getByRole('button',{name:/^Cultural Club · Baseline/}).click();
   if(view==='fulinsigns')await page.getByRole('button',{name:/^Zone B · Eleventh Street signs/}).click();
@@ -45,6 +47,8 @@ async function launch(browser,view,quality,night){
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
   }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
+      estatesgrove:[-688,14.85,-61,'#estatesdrive',-688,-112],
+      yuxiubays:[-1099,30.56,105.6,'#yuxiuclimb',-1118,102.35],
       serenityline:[1171.7,35.81,209.5,'#serenity',1171.17,208.75],
       tennisnet:[675,32.42,-393,'#tenniscourt',699.5,-382.5],
       fulinsigns:[613.5,35.514,-207.7,'#fulin11',659,-208.69],
@@ -79,6 +83,8 @@ async function launch(browser,view,quality,night){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   try{
+    await launch(browser,'estatesgrove','full',false);
+    await launch(browser,'yuxiubays','compact',true);
     await launch(browser,'parkride','compact',true);
     await launch(browser,'lakeview','full',true);
     await launch(browser,'parkride','compact',false);
@@ -92,7 +98,5 @@ async function launch(browser,view,quality,night){
     await launch(browser,'fuhuaterrace','full',false);
     await launch(browser,'serenityline','full',false);
     await launch(browser,'tennisnet','compact',true);
-    await launch(browser,'estatesgrove','full',false);
-    await launch(browser,'yuxiuclimb','compact',true);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
