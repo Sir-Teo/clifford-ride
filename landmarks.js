@@ -122,6 +122,7 @@ import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
 import {xueyuanPlanter} from './xueyuan-planter.js';
 import {hongfuRoad} from './hongfu-road.js';
+import {hongfuGardens} from './hongfu-gardens.js';
 import {wonderlandWest} from './wonderland-west.js';
 import {wonderlandFront} from './wonderland-front.js';
 import {suitesShops} from './suites-shops.js';
@@ -426,7 +427,7 @@ function cliffordSchool(site,sports){const x=251.5,z0=-157,y=ground(x,z0);
     northEnd=b;
   }
   fence([[250.5,northEnd],[250.5,-402]],2.4);
-  fence([[252,-592.5],[398,-592.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   const academy=W.D.academy;
   if(academy){
     const block=i=>tops.find(t=>t.academy===i);
@@ -705,6 +706,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     wonderlandWest(centre,retail);
     lakeItems.push(...wonderlandSouth(centre,retail));
     hongfuRoad(site);
+    lakeItems.push(...hongfuGardens(site));
     if(!W.fuhuaJunction){
       fuhuaPaving(site);
       lakeItems.push(...fuhuaVerge(site));
@@ -870,7 +872,7 @@ function streets(compact=false){
   const tiles=!compact&&crossingTiles(crossings,W.D,(x,z)=>W.fuhuaJunction&&inJunction(x,z,.6)||inBld(x,z));
   if(tiles){mats.tactile=tiles.material;S.add(tiles)}
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
-  for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7)continue;const y=RYY(q.c);
+  for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7||q.ramp)continue;const y=RYY(q.c);
     for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2])}
     for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
@@ -890,7 +892,7 @@ function streets(compact=false){
       slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
-      if(onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;
@@ -934,6 +936,7 @@ function compactRetail(site){
   mats.lobbyGlass=mats.foyer;
   lakeItems.push(...wonderlandSouth(centre,retail));
   hongfuRoad(retail);
+  lakeItems.push(...hongfuGardens(retail));
   buildWonderlandBridges(tops,{...site,beam,V,blob});
   const suites=tops.find(t=>t.suites);
   if(suites&&W.D.suitesSite)lakeItems.push(...suitesShops(suites,{...retail,compact:true}));
@@ -990,7 +993,7 @@ export function compactLandmarks(scene){
   // Preserve the layered view from the balcony through to the track.
   const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)};
-  schoolGarage(school);
+  schoolGarage({...school,items:lakeItems});
   schoolCanopy(school);
   makeSchoolSports(school,W.D);
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
@@ -1125,7 +1128,7 @@ export function makeLandmarks(scene){
     }
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
-  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
+  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night,items:lakeItems});
   schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();lake();M('lake');
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}

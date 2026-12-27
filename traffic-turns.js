@@ -2,7 +2,7 @@
 // decision at the junction. A queued driver must not roll another turn.
 import {at} from './road-surface.js';
 
-const AUTO=r=>r.c>=2&&r.c<=6&&r.len>12;
+const AUTO=r=>!r.ramp&&r.c>=2&&r.c<=6&&r.len>12;
 const COACH=r=>AUTO(r)&&r.w>=6.4;
 export const motorRoad=AUTO;
 const direction=(r,d,dir,side)=>{

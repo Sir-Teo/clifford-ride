@@ -80,16 +80,29 @@ export const junctionViews={
   '#suitesdrop':['Clifford Suites · Entrance','祈福国际公寓 · 门廊','#fuhuaride']
 };
 
+export const hongfuViews={
+  '#shoplanding':['Mingwang · Glazed corner','祈福名望天下 · 玻璃转角','#terminal'],
+  '#busbridge':['Mingwang · Bus lane crossing','祈福名望天下 · 巴士站连廊','#terminal'],
+  '#courtlink':['Mingwang · Shopping court','祈福名望天下 · 商街连廊','#mingwang'],
+  '#foodstreet':['Wonderland · Clifford Food Street','祈福缤纷世界 · 祈福食街','#hongfutunnel'],
+  '#mallcorner':['Wonderland · West corner','祈福缤纷世界 · 西侧转角','#hongfutunnel'],
+  '#schoolgate':['Clifford School · North entrance','祈福英语实验学校 · 北入口','#hongfutunnel'],
+  '#wonderpark':['Wonderland · Wonder Park','祈福缤纷世界 · 动感乐园','#wonderland'],
+  '#grandtunnel':['Grand Tunnel · West entrance','鸿福隧道 · 西入口','#hongfutunnel'],
+  '#tunnelbend':['Grand Tunnel · Bend','鸿福隧道 · 弯道','#hongfutunnel']
+};
+
 // The picker and the screenshot runner use the same sequence as the
 // gallery. Adding a section needs no change to the gallery file paths.
 export const northGroups=[
   ['Northern landmarks','北区地标',northernLandmarks],
   ['Gate and hospital','正门与医院',gateHospitalViews],
-  ['Fuhua and Yingfu roads','福华路与迎福路',junctionViews]
+  ['Fuhua and Yingfu roads','福华路与迎福路',junctionViews],
+  ['Mingwang and Hongfu Road','名望天下与鸿福路',hongfuViews]
 ];
 export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
 
-export function northLook(hash,ground,metroSite){
+export function northLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
   // the steeply graded pavement doesn't set the camera's eye height.
   function standing(x,z,y,yaw,p,d,fov,minHorizontalFov){
@@ -103,6 +116,21 @@ export function northLook(hash,ground,metroSite){
     return standing(x,z,ground(x,z)+height,yaw,-tilt*rad,d,fov,84);
   };
   switch(hash){
+    case '#shoplanding':return street(832,-866,2.42,253,10,30,53);
+    case '#busbridge':return street(825,-864,2.42,275,11,28,59);
+    case '#courtlink':return street(729,-617,2.42,0,9,26,51);
+    case '#foodstreet':return street(304.9,-602.1,2.42,0,14,19,58);
+    case '#mallcorner':return street(278,-600,2.42,336,10,24,58);
+    case '#schoolgate':return street(400,-595,2.42,184,2,18,63);
+    case '#wonderpark':return street(477,-607.9,2.42,0,14,16,66);
+    case '#grandtunnel':
+    case '#tunnelbend':{
+      if(!tunnel)return;
+      // Measure the eye over the ramp or bore floor. The landscaped
+      // surface above it sits several metres higher at the same x,z.
+      const bend=hash==='#tunnelbend',q=tunnel.sample(bend?207:85);
+      return standing(q.x,q.z,q.y+1.65,-q.h,bend?.018:-.045,bend?10:15,62,85);
+    }
     case '#fuhualights':return street(594,-928,2.42,178,7,30,58);
     case '#clubturn':return street(608,-905,2.42,154,5,22,60);
     case '#yingfueast':return street(611,-904,2.42,97,4,28,64);

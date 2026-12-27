@@ -14,9 +14,10 @@ for(const b of data.buildings)if(!W.metroSite.replaced.has(b))W.tops.push({p:W.p
 const marks=zebraCrossings(W.roads);
 const mesh=crossingTiles(marks,data,inBld);
 
-test('paint retains the original endpoints and adds both office approaches',()=>{
-  assert.equal(marks.size,142);
-  assert.equal([...marks.values()].flat().length,244);
+test('paint retains street endpoints, skips the two tunnel ramps and adds both office approaches',()=>{
+  for(const i of [267,291])assert.ok(!marks.has(W.roads[i]));
+  assert.equal(marks.size,140);
+  assert.equal([...marks.values()].flat().length,242);
   assert.deepEqual(marks.get(W.roads[1]),[11.5]);
   assert.deepEqual(marks.get(W.roads[4]),[14.5,W.roads[4].len-10]);
   assert.equal(zebraCrossings([W.roads[4]]).size,0);
@@ -25,8 +26,8 @@ test('paint retains the original endpoints and adds both office approaches',()=>
 test('one batch of tiled strips stays entirely on the pavement beside zebra crossings',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const {position:p,uv}=mesh.geometry.attributes;
-  assert.equal(p.count/4,226);
-  assert.equal(mesh.geometry.index.count/3,452);
+  assert.equal(p.count/4,225);
+  assert.equal(mesh.geometry.index.count/3,450);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
   for(let i=0;i<p.count;i+=4){

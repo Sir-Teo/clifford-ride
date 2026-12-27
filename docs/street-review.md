@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [local ride](../index.html). The 46 [ride starts](../ride-starts.js) include 44 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [local ride](../index.html). The 47 [ride starts](../ride-starts.js) include 45 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 
@@ -20,7 +20,9 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects 83 locations comprising 46 ride starts, 12 photo views and 25 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects 93 locations comprising 47 ride starts, 12 photo views and 34 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+
+Under **Mingwang and Hongfu Road**, compare [the bridge](../index.html#busbridge), [祈福食街](../index.html#foodstreet), [the school car park](../index.html#schoolgate) and [Wonder Park](../index.html#wonderpark). The two lower views use the [tunnel deck](hongfu-tunnel.md) as their height reference.
 
 Under **Northern landmarks**, start at the [main gate](../index.html#outergate), go to the [metro steps](../index.html#exitb) and [bus terminal](../index.html#boarding), then follow the hotel and 迎福路 west to the [convention centre](../index.html#convention) and [club fountain](../index.html#clubwest). In the game these are in **Places → Photo views**. Choose **Ride nearby** to start on the road beside the site. The rider display uses the nearby station entrance and bus platforms in preference to the more distant map centres.
 
@@ -68,7 +70,7 @@ The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/comm
 - [x] **Gate approaches** · Checked the [front](../index.html#outergate) and [reverse](../index.html#innergate) in both modes by day and night after the booth and [median changes](gate-approach.md).
 - [x] **North entrance** · Checked the [gate readers](../index.html#gatecheck), [exit booths](../index.html#gateexit), [hospital arch](../index.html#hospitalarch) and [fountain](../index.html#hospitalpool). From [福怡路](../index.html#fuyidrive), inspect the [dim sum counter](../index.html#baodao) and [fruit shop](../index.html#fuyimarket) across the road.
 - [x] **Metro and hotel** · Reviewed [Exit B](shiguanglu.md), the [terminal crossing and boarding doors](transport-roof.md), the [south hotel entrance](clifford-hotel.md) and the [gold leaf fountain](office.md) in the two lighting conditions and both graphics modes. Checked the switch to riding at the station and terminal with a 320 px viewport.
-- [ ] **鸿福路** · Check the westbound mall bend at [#wonderland](wonderland-evidence.md) and the glazed bridge at [#mingwang](mingwang.md).
+- [ ] **鸿福路** · Check [the eastbound tunnel](../index.html#hongfutunnel), the westbound mall bend at [#wonderland](wonderland-evidence.md) and the glazed bridge at [#mingwang](mingwang.md).
 - [ ] **Clifford Square and 活力花园** · Compare [#busyard](oldyard.md) platform gaps, [#yard](vehicle-yard.md) sawtooth roofs and the [#huoli](huoli-layout.md) canopy after the bend.
 - [ ] **学院路 and 绿怡花园** · Take [#xueyuan](school-garage.md) south to check the flat lane and garage openings. Compare the lawn approach at [#academy](academy.md), gates at [#ride18](garden-lane.md) and paired versus detached porches at [#ride9](garden-terraces.md).
 - [ ] **Villa streets** · Read the signs at [#aqu](aqu-evidence.md) and [#bqu](bqu-evidence.md) in motion. Check arch spacing at [#cqu](cqu-evidence.md) and views into the shaded courts at [#equ](equ-evidence.md).

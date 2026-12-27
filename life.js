@@ -63,7 +63,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const junction=W.fuhuaJunction;
   const zebras=pedestrianCrossings(sites,W.at,junction);
   // Both one-way survey lines have their outer pavement on side +1.
-  const officeFront=(r,x)=>(r.i===333||r.i===724)&&x>628&&x<711.5;
+  const walkSide=(r,x)=>{
+    if(W.tunnel&&r.i===188&&x>625&&x<747)return -1;
+    if(W.tunnel&&(r.i===11||r.i===568)&&x>310&&x<586)return 1;
+    if((r.i===333||r.i===724)&&x>628&&x<711.5)return 1;
+    return 0;
+  };
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
   const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // Moving and parked scooters share a scan, but only moving instances
@@ -94,7 +99,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     mesh.count=0;
     S.add(mesh);
   }
-  const walk=q=>q.c>=2&&q.c<=9&&q.len>10,roll=q=>q.c>=3&&q.c<=7&&q.len>12,PT=[];for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){const a=W.at(q,d);if(!blocked(a[0],a[1]))PT.push([a[0],a[1],q,d])}
+  const walk=q=>!q.ramp&&q.c>=2&&q.c<=9&&q.len>10,roll=q=>!q.ramp&&q.c>=3&&q.c<=7&&q.len>12,PT=[];for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){const a=W.at(q,d);if(!blocked(a[0],a[1]))PT.push([a[0],a[1],q,d])}
   const all=[];for(let i=0;i<TOT;i++){const rider=i>=NP,w=r()<.5?1:0,kid=!rider&&r()<.12;all.push({i,rider,w,s:kid?.66+r()*.12:w?.93+r()*.05:.98+r()*.07,chat:!rider&&i%7<2,top:kc(TOP[r()*TOP.length|0]),bot:kc((w?SK:BOT)[r()*(w?SK:BOT).length|0]),hair:kc(rider&&r()<.8?PAINT[r()*8|0]:HR[r()*HR.length|0]),sp:rider?4.6+r()*2.2:.95+r()*.5,side:r()<.5?1:-1,ph:r()*50,el:r()<.3?1.5:0,road:null});if(rider){
       const o=all[i];
       o.paint=new T.Color(PAINT[r()*8|0]);
@@ -117,7 +122,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(Math.hypot(X-x,Z-z)<min)continue;
       if(junction&&!o.rider){
         if(inJunction(X,Z,1.35))continue;
-        if(officeFront(road,X))o.side=1;
+        o.side=walkSide(road,X)||o.side;
       }
       o.r=road;o.d=d;o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;
       return true;
@@ -205,11 +210,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // Stop at the last intact pavement. A pedestrian arriving on the
       // old median from the east turns back instead of cutting across.
       if(junction&&!o.rider&&!o.chat&&!o.cross&&
-        (inJunction(a[0],a[1],1.35)||o.side<0&&officeFront(o.r,a[0])))o.dir*=-1;
+        (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
       const tx=a[2]*o.dir,tz=a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
-      const O=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);let X=a[0]-tz*O,Z=a[1]+tx*O;
+      const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
+      const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):nominal;
+      let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(o.cross?.far){
         X=o.cross.x;Z=o.cross.z+o.cross.tx*o.cross.offset;
       }else if(junction&&!o.rider&&o.r.i===245&&Z>=-891&&Z<=-790){

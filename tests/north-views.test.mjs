@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
-import {photoNames,gardenNames,northViews,northGroups,gateHospitalViews,northLook} from '../photo-views.js';
+import {photoNames,gardenNames,northViews,northGroups,gateHospitalViews,hongfuViews,northLook} from '../photo-views.js';
 import {rideStart} from '../ride-starts.js';
 import {fuyiLook} from '../fuyi-ride.js';
+import {mingwangTrip} from '../mingwang-ride.js';
 import {hospitalTrip} from '../hospital-ride.js';
 import {clubLook} from '../club-ride.js';
 import {officeLook} from '../office-site.js';
@@ -26,18 +27,32 @@ test('each northern stop has a unique bilingual photo entry and a nearby riding 
     assert.ok(en&&zh&&bike);
     assert.ok(!labels.has(en)&&!labels.has(zh));
     labels.add(en);labels.add(zh);
-    const pose=northLook(hash,W.ground,W.metroSite)||officeLook(hash)||terminalLook(hash)||clubLook(hash)||fuyiLook(hash);
+    const pose=northLook(hash,W.ground,W.metroSite,W.tunnel)||officeLook(hash)||terminalLook(hash)||clubLook(hash)||fuyiLook(hash);
     assert.ok(pose,hash);
     const {x,z,yaw,p,d,focus}=pose;
     const X=x+d*Math.sin(yaw)*Math.cos(p),Z=z+d*Math.cos(yaw)*Math.cos(p);
     const eye=W.ground(x,z)+focus+d*Math.sin(p)-W.ground(X,Z);
+    if(hash==='#grandtunnel'||hash==='#tunnelbend'){
+      const q=W.tunnel.nearest(X,Z);
+      assert.equal(start,'#hongfutunnel');
+      assert.ok(Math.abs(q.o)<1e-5&&Math.abs(q.along)<1e-5);
+      assert.ok(Math.abs(W.ground(x,z)+focus+d*Math.sin(p)-q.y-1.65)<1e-5);
+      continue;
+    }
     if(start==='#hospital'){
       // The pool is at the far end of the same 197 m hospital ride.
       const distance=Math.hypot(X-bike.x,Z-bike.z);
       const [u,v]=route.point(Math.min(distance,route.length));
       assert.ok(Math.hypot(X-u,Z-v)<8,hash);
+    }else if(start==='#mingwang'){
+      // This court is on the Hongfu leg after the shopping street turns.
+      const trip=mingwangTrip(W.roads);
+      const [east,north]=trip.point(0);
+      assert.ok(Math.hypot(east-bike.x,north-bike.z)<1.6); // Bike rides off the centreline.
+      const [u,v]=trip.point(trip.length-44);
+      assert.ok(Math.hypot(X-u,Z-v)<7,hash);
     }else assert.ok(Math.hypot(bike.x-X,bike.z-Z)<125,hash);
-    if(northLook(hash,W.ground,W.metroSite)||fuyiLook(hash)||hash==='#convention')
+    if(northLook(hash,W.ground,W.metroSite,W.tunnel)||fuyiLook(hash)||hash==='#convention')
       assert.ok(eye>1.25&&eye<3,hash+' '+eye);
   }
   assert.equal(northLook('#exitb',W.ground),undefined);
@@ -107,4 +122,46 @@ test('gate lanes and hospital details preserve compass bearings and eye height o
     assert.ok(Math.abs(-p*180/Math.PI-up)<1e-5);
   }
   for(const hash of ['#baodao','#fuyimarket','#fuyidrive'])assert.equal(gateHospitalViews[hash][2],'#fuyi');
+});
+
+test('Mingwang and Hongfu references hold the street eye above the road through each turn',()=>{
+  const shots=[
+    ['#shoplanding',832,-866,253,10,53,'#terminal'],
+    ['#busbridge',825,-864,275,11,59,'#terminal'],
+    ['#courtlink',729,-617,0,9,51,'#mingwang'],
+    ['#foodstreet',304.9,-602.1,0,14,58,'#hongfutunnel'],
+    ['#mallcorner',278,-600,336,10,58,'#hongfutunnel'],
+    ['#schoolgate',400,-595,184,2,63,'#hongfutunnel'],
+    ['#wonderpark',477,-607.9,0,14,66,'#wonderland']
+  ];
+  assert.deepEqual(Object.keys(hongfuViews),[...shots.map(s=>s[0]),'#grandtunnel','#tunnelbend']);
+  assert.match(hongfuViews['#foodstreet'][1],/祈福食街/);
+  for(const [hash,X,Z,heading,up,FOV,start] of shots){
+    const {x,z,p,yaw,d,focus,fov}=northLook(hash,W.ground);
+    assert.equal(hongfuViews[hash][2],start);
+    assert.equal(fov,FOV);
+    assert.ok(Math.abs(W.ground(x,z)+focus+Math.sin(p)*d-W.ground(X,Z)-2.42)<1e-5);
+    assert.ok(Math.hypot(x+d*Math.sin(yaw)*Math.cos(p)-X,z+d*Math.cos(yaw)*Math.cos(p)-Z)<1e-5);
+    const bearing=Math.atan2(x-X,Z-z);
+    assert.ok(Math.cos(bearing-heading*Math.PI/180)>.999999);
+    assert.ok(Math.abs(-p*180/Math.PI-up)<1e-5);
+  }
+});
+
+test('both tunnel viewpoints follow the ramp alignment and look towards the portal or chevrons',()=>{
+  for(const [hash,s] of [['#grandtunnel',85],['#tunnelbend',207]]){
+    assert.equal(northLook(hash,W.ground,W.metroSite),undefined);
+    const {yaw,p,d,fov}=northLook(hash,W.ground,W.metroSite,W.tunnel);
+    const q=W.tunnel.sample(s);
+    assert.ok(Math.abs(yaw+q.h)<1e-6);
+    const portal=hash==='#grandtunnel';
+    assert.equal(W.tunnel.open(q),portal);
+    if(portal)assert.ok(W.tunnel.entry-s>13&&W.tunnel.entry-s<16);
+    const aim=W.tunnel.sample(portal?W.tunnel.entry:s+7);
+    const side=portal?0:3.16;
+    const dx=aim.x-q.x-side*aim.v,dz=aim.z-q.z+side*aim.u;
+    const az=Math.atan2(dx,-dz),tilt=Math.atan2(aim.y+(portal?2.45:1.785)-q.y-1.65,Math.hypot(dx,dz));
+    assert.ok(Math.abs(az+yaw)<.41&&Math.abs(tilt+p)<fov*Math.PI/360);
+    assert.ok(Math.abs(aim.s-s-d)<4);
+  }
 });

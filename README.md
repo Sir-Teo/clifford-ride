@@ -20,6 +20,8 @@ On 18th Street, select **18th Street · Panorama** and press **Play** for the [8
 
 West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cuiyi) at the stepped gables and roof terraces in 翠怡居. [Turn towards 十街](https://teozeng.dev/clifford-ride/#lvyi) for the paired houses in 绿怡居. The [Cuiyi](docs/cuiyi-roofs.md) and [Lüyi](docs/lvyi-roofs.md) notes compare the roofs with aerial and street photographs.
 
+[Enter 鸿福隧道](index.html#hongfutunnel) from the school bridge. Hold **W** to follow the road down past the signs, through the left bend under 福华路 and back to daylight at 金山大道西. The [portal](index.html#grandtunnel) and [bend](index.html#tunnelbend) can also be viewed from the photo picker. See the [route measurements and sources](docs/hongfu-tunnel.md). Cycling through the motor tunnel is a game feature.
+
 [Ride past 祈福缤纷世界](https://teozeng.dev/clifford-ride/#wonderland) on the westbound side of 鸿福路. The 185 m ride follows the bend towards 学院路. Look back [from the school field](https://teozeng.dev/clifford-ride/#schoolpitch) or see the [east bridge at night](https://teozeng.dev/clifford-ride/#eastbridge). [Compare the two street plans](https://teozeng.dev/clifford-ride/layout.html#wonderland) and [read the photo notes](docs/wonderland-front.md).
 
 [Inspect the L-shaped building](https://teozeng.dev/clifford-ride/#northwing) near 活力花园. [Five aerial views](docs/huoli-annex.md) helped distinguish the low canopy from the main roof.
@@ -98,7 +100,7 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
 
-The [street review](docs/street-review.md) tracks 44 street starts, two park paths and 20 route stops. Use `#fuhuaride` for the [traffic lights on 福华路](docs/fuhua-junction.md) west of the club. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
+The [street review](docs/street-review.md) tracks 45 street starts, two park paths and 20 route stops. Use `#fuhuaride` for the [traffic lights on 福华路](docs/fuhua-junction.md) west of the club. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
 
 [Ride across the red zebra](https://teozeng.dev/clifford-ride/#hospitalcrossing) beside Clifford Hospital. From the [福怡路 shops](https://teozeng.dev/clifford-ride/#fuyi), head south about 59 m to feel both wheels roll over the speed table. [Look up under the 迎福路 bridge](https://teozeng.dev/clifford-ride/#officelink) to see its gold slats and glass rails.
 

@@ -49,7 +49,9 @@ test('four-point fit across the estate including curves, steep verges and juncti
       }
     }
   }
-  assert(roads>=489&&count>80000);
+  // Both tunnel ramps have a separate deck below the sampled street.
+  assert.deepEqual(W.roads.filter(r=>r.ramp&&!motorRoad(r)).map(r=>r.i),[267,291]);
+  assert(roads>=487&&count>80000);
   assert(Math.sqrt(sum/count)<.003);
   assert(large/count<.0005);
 });

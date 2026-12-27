@@ -113,7 +113,9 @@ import {hujingAprons} from './hujing-gardens.js';
 import {roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
-export let D, box, terr, metroSite;
+import {hongfuRoute} from './hongfu-route.js';
+import {cutRamps} from './hongfu-cut.js';
+export let D, box, terr, metroSite, tunnel;
 let gradedBays;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
   const north=huoliModel(suitesModel(officeModel(campus)));
@@ -163,6 +165,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=setbackParking(D,terr,box,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
+  tunnel=hongfuRoute(D,ground);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -554,6 +557,7 @@ export function shadeRoots(terrain,items){
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
+  if(tunnel)cutRamps(g,tunnel);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
   const path=a=>{x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.closePath()};
@@ -627,6 +631,10 @@ export function prepRoads(overlay=junctions){
     }
     roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]});
   });
+  if(tunnel)for(const i of [267,291]){
+    roads[i].ramp=true;
+    roads[i].s=0;
+  }
   fuhuaJunction=D.office&&D.waterClub?junctionController(roads):undefined;
 }
 
@@ -652,6 +660,8 @@ function ribbonStations(r,a,b){
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
+// On 鸿福路 the two inner edges face a retaining wall and planting beds.
+const medianEdge=(r,x,side)=>tunnel&&(r.i===11||r.i===568)&&side<0&&x>348&&x<580;
 function ribbon(m,r,cols,yo,uv,shut){
   const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv;
@@ -674,7 +684,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
-    if(row>first)for(let k=0;k<cols.length-1;k++){
+    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0])))for(let k=0;k<cols.length-1;k++){
       const a=row+k,b=a-cols.length;
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
@@ -788,6 +798,7 @@ function kerbs(bays,compact){
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
     const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    if(r.ramp)continue;
     streetDrains(r,shut,drawDrain,compact);
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
@@ -807,7 +818,7 @@ function kerbs(bays,compact){
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
-        const nx=tz*s,nz=-tx*s,K=onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=medianEdge(r,k[0],s)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(compact){
           p0=compactKerb(B,K,d,nx,nz,p0,C,F);
           continue;
@@ -825,7 +836,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};
@@ -869,7 +880,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
         [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
-    if(surface&&r.c<7&&r.len>26&&r.w<16){
+    if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
       const school=r.i===192&&xueyuanSite(r);
       if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
       paintLanes(buf,r,surface,crossings.get(r),school);
@@ -1275,6 +1286,10 @@ export function flush(scene){
     const solid=material.isMeshStandardMaterial&&material.onBeforeCompile===T.Material.prototype.onBeforeCompile&&
       !Object.values(material).some(v=>v?.isTexture);
     const m=new T.Mesh(b.geo(!solid),material);
+    if(tunnel&&['pave','kerb','paint','lane','road','iron','crack'].includes(b.m)){
+      const {min,max}=m.geometry.boundingBox;
+      if(max.x>374&&min.x<730&&max.z> -1336&&min.z< -598)cutRamps(m.geometry,tunnel);
+    }
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;
     staticRange(m);

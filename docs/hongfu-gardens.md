@@ -1,0 +1,7 @@
+# The median outside 祈福缤纷世界
+
+Ride east on 鸿福路 past the school and look left after the underpass descends out of sight. Two raised gardens separate the through lanes, with an open turn between them. [Baidu’s view of the western bed](https://map.baidu.com/@12617067.15,2611995.16,19z#panoid=09004800122212280904002586P&panotype=street&heading=0&pitch=0&l=19&tn=B_NORMAL_MAP) shows the palm trunks above a low yellow-green edge and taller, darker plants. [The view through the turn](https://map.baidu.com/@12617103.22,2611997.88,19z#panoid=09004800122212280904063526P&panotype=street&heading=31&pitch=-6&l=19&tn=B_NORMAL_MAP) shows a rounded stone nose, a narrow white line around it and the asphalt between the beds. Both panoramas date from 28 December 2022. [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) helps locate the break relative to the portal and 福华路.
+
+[The model](../hongfu-gardens.js) leaves an estimated 22 m opening. The beds widen as the mapped roads separate, following the local slope on top of the tunnel. Collision geometry stops at the curved ends. Both graphics settings reuse the ride’s materials and vegetation, with five palms in the western bed and seven in the eastern bed. The position of each tree, hedge levels, planting colours and exact curb radii are interpretations. The game includes no panorama imagery or aerial tiles.
+
+Run `node --test tests/hongfu-gardens.test.mjs` to check road and turn clearance, surface heights, closed edges and texture coordinates.

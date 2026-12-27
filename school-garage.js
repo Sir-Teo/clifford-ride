@@ -1,5 +1,6 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
+import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
 import {approachLaneX} from './school-approach.js';
 import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
@@ -10,6 +11,7 @@ export const schoolDeckHeight=ground=>ground(240.3,-530)+.15+4.7;
 export const garageOpenings=[[-541,-529],[-442,-420]];
 const bays=[[-580,-541,6],[-529,-442,13],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
+  schoolEntryPlant(x,z)||
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
   x>=245.8&&x<=251&&garageOpenings.some(([a,b])=>z>=a-.5&&z<=b+.5));
 
@@ -28,6 +30,7 @@ function rampY(ground,deck,x,z){
 }
 
 export function schoolGarageLift(x,z,ground){
+  if(x>396)return schoolEntryLift(x,z);
   if(x<rampStart||x>rampStart+columnsAcross*cell||z< -541||z> -420)return 0;
   for(const [a,b] of garageOpenings){
     if(z<a+.1||z>b-.1)continue;
@@ -145,6 +148,7 @@ export function schoolGarage(env){
     }
   }
 
+  schoolHongfu(env,deck);
   schoolRails(env);
   laneSigns(env);
   for(const [a,b] of garageOpenings){

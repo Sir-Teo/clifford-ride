@@ -24,7 +24,7 @@ The model now treats 18 faces on eight towers individually. The two pairs of ste
 
 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows a short branch from 学院路 between towers 10 and 19. At approximately Z −747 m the opening is about seven metres wide before the kerbs flare towards the avenue. The [west wall](../wonderland-west.js) follows this break in the roof shadows. The shutter, entrance hardware and glazing are inferred. The approach ends at the existing outline.
 
-On [鸿福路](../hongfu-road.js) the aerial shows pale lines around the strip between carriageways, broken white marks and a crossing near the split towards 学院路. Paint is projected onto the highest road surface where the mapped lanes overlap. Stripe spacing and wear are approximate. The image does not establish current parking regulations.
+On [鸿福路](../hongfu-road.js) the stripe pairs between carriageways lead to the [Hongfu tunnel descent](hongfu-tunnel.md). Street panoramas resolve the ambiguity of the overhead view. The short zebra near 学院路 stays on the upper road. The white edge lines, skewed slowing marks and 客车专用 lettering follow the sloping deck.
 
 ## Checking the model
 

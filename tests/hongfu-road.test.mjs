@@ -47,19 +47,17 @@ test('school paint clears the uppermost road triangle through the bends and the 
   }
 });
 
-test('broken service markings leave the existing parked row and both travel lanes intact',()=>{
+test('the surface markings end before the tunnel cut but continue on both carriageways',()=>{
   const cars=W.D.items.filter(([x,z,k])=>k===4&&x>3100&&x<4800&&z> -6120&&z< -5950);
   const paint=[];
   hongfuRoad({...W,mats:{},buf:()=>({quad(a,b,c,d){paint.push([a,b,c,d])}})});
   const near=(x,z,r)=>paint.some(p=>p.some(([a,,b])=>Math.hypot(a-x,b-z)<r));
   for(const [X,Z,A] of [[248.7,-599,3],[248.7,-590,3],[249.2,-613,3],
-    [331,-603,2],[361,-602,2],[474,-603,3],[394,-610,4],[394,-595,4]])
+    [331,-603,2],[361,-602,2],[394,-610,4],[394,-595,4]])
     assert.ok(near(X,Z,A));
-  for(const [x,z,,h] of cars)for(const side of [-.83,.83])for(const axle of [-1.4,1.4]){
-    const X=x/10+side*Math.cos(h/100)+axle*Math.sin(h/100);
-    const Z=z/10-side*Math.sin(h/100)+axle*Math.cos(h/100);
-    assert.ok(!near(X,Z,.19),`line near a wheel at ${x/10}, ${z/10}`);
-  }
+  assert.ok(!near(474,-603,3));
+  assert.ok(cars.length>=12);
+  for(const [x,z] of cars)assert.ok(W.tunnel.clear(x/10,z/10));
   const roads=W.roads.slice();
   roads[267]=roads[568];
   hongfuRoad({...W,roads,buf:()=>assert.fail('cannot mark an unknown road layout')});

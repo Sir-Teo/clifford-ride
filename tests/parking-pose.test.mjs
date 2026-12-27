@@ -93,13 +93,13 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
   const data=read('data/world');
   W.setData(data);W.prepRoads();
   const {roadH}=roadIndex(W.roads);
-  const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
+  const bays=data.bays.filter(([x,z,s])=>!W.tunnel.clear(x/10,z/10)&&!blocksTravelLane(x/10,z/10,roadH,s/100));
   const cross=[];
   for(const [r,ds] of zebraCrossings(W.roads))for(const d of ds){
     const [x,z]=W.at(r,d);cross.push([x,z,r.w/2]);
   }
   const carsHere=data.items.filter(t=>t[2]===4).map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
-    !cross.some(([x,z,r])=>Math.hypot(x-t.x,z-t.z)<r+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
+    !W.tunnel.clear(t.x,t.z)&&!cross.some(([x,z,r])=>Math.hypot(x-t.x,z-t.z)<r+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
   const scene=new T.Scene();
   for(const key of ['road','lane','pave','kerb','paint'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
@@ -147,7 +147,7 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
   console.log({n:carsHere.length,elapsed,before,after});
   // The old saloon position would cover the new 迎福路 zebra.
   assert.ok(!carsHere.some(t=>t.x===655.3&&t.z===-910.2));
-  assert.equal(carsHere.length,7545);
+  assert.equal(carsHere.length,7522);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

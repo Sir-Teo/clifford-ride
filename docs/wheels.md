@@ -29,7 +29,7 @@ For the [Ackermann steering geometry](https://www.mathworks.com/help/vdynblks/re
 
 [Moving traffic](../wheels.js) samples the terrain and speed table under each wheel. A least-squares plane through those four points gives the height, pitch and bank of a rigid chassis. The reference height of the road at the vehicle centre is preserved. A twisted surface can still leave a small gap at one corner.
 
-The [contact replay](../tests/moving-pose.test.mjs) samples one representative saloon every seven metres in the forward direction on 489 eligible streets, starting four metres in. On the same corrected grid the root mean square vertical error across 80,464 contacts fell from 45.7 mm with pitch alone to 2.5 mm with four-point support. There are 32 contacts with an error above 5 cm. The largest residual is about 12 cm. This compares the tyre plane with the height function. It excludes individual asphalt triangles, parked-car avoidance and traffic routing.
+The [contact replay](../tests/moving-pose.test.mjs) now samples 80,272 tyre contacts on 487 streets after separating the two [tunnel ramps](hongfu-tunnel.md). The original run sampled one saloon every seven metres on 489 streets, starting four metres in. On that grid the root mean square vertical error across 80,464 contacts fell from 45.7 mm with pitch alone to 2.5 mm with four-point support. There are 32 contacts with an error above 5 cm. The largest residual is about 12 cm. This compares the tyre plane with the height function. It excludes individual asphalt triangles, parked-car avoidance and traffic routing.
 
 ### Outer approaches
 

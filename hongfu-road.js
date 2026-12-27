@@ -1,6 +1,4 @@
-// School frontage of 鸿福路. In the aerial, a long marked strip between
-// the two carriageways lines up with service road 267. The short broken
-// lines and pale edges are visible. Its parking rules cannot be inferred.
+// School frontage of 鸿福路 and the western approach to 鸿福隧道.
 const up=[0,1,0];
 function matches(road,width,keypoints){
   return road?.one===1&&road.w===width&&keypoints.every(([i,x,z])=>
@@ -103,14 +101,11 @@ export function hongfuRoad({roads,at,ground,roadY,rng,buf,mats}){
   run(east,318,406,0,.15,3.15,8.9,.86);
   run(east,423,547,0,.15,3.15,8.9,.83);
 
-  // Project the lines onto the graded service surface. A wider pale
-  // margin on the north follows the outer tyres of the existing cars.
-  run(service,367,476.6,-4.04,.24,2.84,2.85,1);
-  run(service,367,476.6,3.37,.24,2.84,2.85,.98);
-  run(service,355.8,476,-1.53,.154,.62,2.13,.92);
-  run(service,356.4,475,1.12,.154,.62,2.13,.9);
-  for(let d=station(service,369.3);d<service.len-2;d+=6.2)
-    stroke(service,d,.13,-2.75,2.24,.88);
+  // The central strip leads to the descending bore. Its wall lines
+  // and lighting continue below the surface in hongfu-tunnel.js.
+  run(service,349,377.7,-2.84,.18,2.79,2.8,.96);
+  run(service,349,377.7, 2.84,.18,2.79,2.8,.96);
+  run(service,351,377.7,0,.15,1.8,4.1,.94);
 
   // Near the bridge the wedge between carriageways narrows eastwards.
   // Keep the hatch inside the raised stone between the two kerb lines.
@@ -118,7 +113,12 @@ export function hongfuRoad({roads,at,ground,roadY,rng,buf,mats}){
     const a=at(west,station(west,x))[1]+4.97;
     const b=at(service,station(service,x))[1]-4.24;
     const z=a+f*(b-a);
-    return [x,ground(x,z)+roadY(west.c)+.124,z];
+    return [x,ground(x,z)+roadY(west.c)+.143,z];
+  }
+  if(mats?.pave)for(let x=327;x<344;x++){
+    const points=[island(x,-.05),island(x,1.05),island(x+1,1.05),island(x+1,-.05)];
+    buf('pave',x,-603).quad(...points.map(([u,y,v])=>[u,y-.015,v]),up,
+      points.map(([u,,v])=>[u*.45,v*.45]),[.76,.74,.7]);
   }
   for(let x=329;x<341;x+=1.38)
     mark([island(x,0),island(x+.77,1),island(x+1.11,1),island(x+.34,0)],.91);
