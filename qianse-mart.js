@@ -1,0 +1,149 @@
+import {carrier} from './garden-scooter.js';
+import {martFinish} from './qianse-shopfront.js';
+import {martFurniture} from './qianse-stoop.js';
+
+// 绿怡东路. Distances along the front start at the north end. X is
+// constrained by the mapped kerb, Z by the junction south of the shop.
+const X=106.74,Z=-291.85,L=7.56,D=6.03;
+export const martSite={x:X,z:Z,length:L,depth:D};
+
+const scooters=[[.025,.031,.046],[.04,.21,.33],[.025,.156,.32],
+  [.87,.64,.047],[.42,.036,.034]].map((c,i)=>({
+    x:102.17+.093*Math.sin(i),z:Z+.48+i*.85,k:5,s:1.256+.271*Math.cos(i*2.53),c
+  }));
+
+export function martVerge(items){
+  let stem=0,hedge=0;
+  // Keep the original array order for the estate's seeded planting.
+  for(const t of items){
+    if(t.x<103.2||t.x>113.8||t.z<Z-1.25||t.z>Z+14.2||t.k>3)continue;
+    if(t.k===2){
+      const i=hedge++;
+      t.x=108.1+1.23*(i%5);
+      t.z=Z+9.8+Math.floor(i/5)*1.14;
+    }else if(t.k===3){
+      t.x=104.56;t.z=Z+14.74;
+    }else{
+      const poses=[[106.96,-282.78],[111.4,-282.3],[109.13,-294.11],
+        [114.2,-287],[113.7,-292.95],[107.1,-276.5]];
+      [t.x,t.z]=poses[stem++%poses.length];
+      t.s=1.13+.17*Math.sin(stem);t.crown=stem%2;
+    }
+  }
+  items.push(...scooters.map(t=>({...t})));
+}
+
+export function qianseMart(env){
+  const {box,solid,ground,tops}=env;
+  const y=ground(X,Z)+.43;
+  const print=martFinish(env,X,y,Z);
+  const block=(u,h,v,w,b,d,c,m='white')=>box(m,X-v,y+h,Z+u,d,b,w,c);
+  const front=(u,h,w,b,v,d,c='#d6d2c6')=>{
+    block(u+w/2,h,v-d/2,w,b,d,c);
+    // Thin grout lines wrapping the jambs and the eaves.
+    for(let a=0;a<w;a+=1.68){
+      const l=Math.min(w-a,1.68);
+      print(u+a,h,v+.003,l,0,b,[603,526,l*239,Math.min(481,b*180)],c);
+    }
+  };
+  const dark='#242724',cream='#dedbd1';
+  // The pavement falls to the south. The two risers and the shop floor
+  // remain level. A narrow slot stays open down the north side.
+  block(L/2,-1,-D/2+.75,L,1,D+1.5,'#b0a18a','plain');
+  for(let i=0;i<2;i++){
+    const v=1.65+i*.315,H=-.158*(1+i);
+    block(L/2,-1,v,L,.99+H,.318,'#94816f','plain');
+    block(L/2,H-.032,v+.013,L,.032,.35,'#b7a695');
+    for(let u=.3;u<L;u+=.317)block(u,H-.155,v+.16,.008,.152,.005,'#635b4c');
+  }
+  block(L/2,-.045,.75,L,.045,1.52,'#a89682','pave');
+  for(let u=.29;u<L;u+=.317)block(u,-.003,.75,.007,.007,1.5,'#756a61');
+  for(let v=.30;v<1.5;v+=.30)block(L/2,-.003,v,L,.007,.007,'#716354');
+  solid(X+D/2-.96,Z+L/2,D+2.04,L);
+  const p=[[X,Z],[X+D,Z],[X+D,Z+L],[X,Z+L]];
+  tops.push({p,lo:y-.7,top:y+4.25,floors:1,st:0,qianseMart:true,name:'便利店'});
+  block(L/2,0,-D/2-.51,L,3.04,D-1.03,'#aca89a','plain');
+  block(L/2,0,-.525,L,.16,1.04,'#787469');
+  for(const [u,w] of [[0,1.24],[2.51,1.07],[5.35,.44],[7.12,.44]])
+    front(u,0,w,2.56,0,1.04);
+  front(0,2.56,L,.49,0,1.04);
+  for(const [i,[u,w]] of [[3.58,1.77],[5.79,1.33]].entries()){
+    front(u,0,w,.36,0,.89,'#bcb4a4');
+    print(u,.36,-.054,w,0,2.2,[i*338+3,3,332,503],'#ededde',true);
+    for(const t of [0,.5,1])block(u+t*w,.36,-.027,.042,2.2,.065,dark,'metal');
+    for(const t of [.36,2.517])block(u+w/2,t,-.028,w,.04,.069,dark,'metal');
+    block(u+w/2,.335,.032,w+.08,.045,.158,'#948e82');
+  }
+  // Open entrance, door return and projecting handles.
+  block(1.875,.002,-.489,1.27,.021,.995,'#312b25');
+  block(1.875,.024,-1.002,1.27,2.53,.058,'#24211b');
+  for(const u of [1.245,2.506])block(u,.025,-.510,.014,2.53,.978,'#443a31');
+  block(1.875,.001,.29,1.29,.018,.82,'#6d2522');
+  print(1.24,.14,-.97,1.27,0,2.41,[680,4,329,499],'#938679',true);
+  for(const u of [1.238,1.8,2.51])block(u,0,.014,.055,2.55,.103,dark,'metal');
+  for(const t of [.018,2.51])block(1.874,t,.014,1.296,.045,.103,dark,'metal');
+  print(1.24,.033,-.012,.56,0,2.486,[4,3,225,503],'#a19e89',true);
+  // The free edge of one leaf projects about half a metre from the wall.
+  print(1.8,.035,.008,.314,.54,2.45,[681,4,192,501],'#807b6e',true);
+  block(2.116,.034,.553,.041,2.467,.052,dark,'metal');
+  for(const t of [.032,2.471])box('metal',X-.278,y+t,Z+1.957,.626,.039,.04,dark,.527);
+  for(const [u,v] of [[1.73,.059],[2.088,.54]])
+    block(u,.92,v,.026,.395,.041,'#c6ac7e','metal');
+  print(2.60,1.344,.014,.435,0,.49,[338,527,245,166],'#ffffff');
+  print(3.14,1.344,.014,.324,0,.39,[679,50,279,324],'#d5d2af');
+  print(5.39,1.344,.014,.342,0,.328,[339,528,245,164],'#ffffff');
+  // Side glazing, a pair of condensers and their slotted screens.
+  for(const s of [-1,1]){
+    const u=s<0?-.015:L+.015;
+    for(let i=0;i<4;i++)
+      print(u,0,-.035-1.5*i,0,-1.5,3,[604,526,353,481],'#ada998');
+    for(let j=0;j<3;j++){
+      print(u,.35,-.28-j*1.12,0,-1.12,2.18,[338*j+5,5,325,502],'#a3a998',true);
+      block(u,.35,-.28-j*1.12,.057,2.2,.043,dark,'metal');
+    }
+    for(const h of [.35,2.51])block(u,h,-1.96,.063,.062,3.43,dark,'metal');
+    for(const d of [4.14,5.22]){
+      block(u+s*.16,1,-d,.327,.73,.876,'#a19c92');
+      for(let i=0;i<11;i++)
+        block(u+s*.334,1.054+i*.056,-d,.028,.033,.759,'#474744','metal');
+    }
+  }
+  hipRoof(env,block,X,y,Z,L,D);
+  martFurniture(env,{X,y,Z,block,print});
+  // The street is 20 mm higher than the service lane where the same
+  // carrier is mounted on the 18th Street scooter.
+  for(const i of [0,3,4])carrier({box,ground:(x,z)=>ground(x,z)+.02},scooters[i]);
+}
+
+// A shallow, tiled hip with two long trapezoids and two triangular ends.
+// Each overlapping row has its own drip edge and a staggered barrel profile.
+function hipRoof({buf,lin,beam,V},block,X,y,Z,L,D){
+  const over=.55,A=D/2+over,B=L/2+over,H=1.04;
+  const top=y+3.19;
+  block(L/2,2.99,-D/2,2*B,.199,2*A,'#ddd8cc','plain');
+  block(L/2,2.95,-D/2,2*B+.03,.04,2*A+.03,'#988f83');
+  const tile=buf('white',X,Z);
+  for(let side=0;side<4;side++){
+    const front=side%2===0,s=side<2?1:-1;
+    const point=(t,u,h)=>[X+D/2+s*(front?A*(t-1):u),top+H*t+h,
+      Z+L/2+s*(front?u:A*(1-t))];
+    for(let j=0;j<15;j++){
+      const a=j/15,b=(j+1)/15,half=(front?B:A)-a*A;
+      const next=Math.max(.0001,half-A/15),n=2*Math.ceil(half/.154);
+      const m=H/A,l=Math.hypot(1,m);
+      const normal=front?[-s*m/l,1/l,0]:[0,1/l,s*m/l];
+      for(let i=0;i<=n;i++){
+        const f=2*i/n-1,u=half*f,v=next*f,h=i%2?.022:0;
+        const base=lin('#96533c'),light=(i%2?.76:.91)+.18*Math.sin(j*31+Math.floor(i/2)*2.49);
+        for(const [p,k] of [[point(a,u,h-.006),.38],[point(a,u,h+.039),1],[point(b,v,h),.75]]){
+          const q=tile.v(...p,...normal,0,0,...base.map(c=>c*k*light));
+          if(i&&k!==.38)tile.tri(q-4,q-3,q,q-4,q,q-1);
+        }
+      }
+    }
+    if(front)for(const hand of [-1,1]){
+      beam('white',V(...point(0,hand*B,.046)),V(...point(1,hand*(B-A),.052)),.111,.081,'#b76b49');
+    }
+  }
+  block(L/2,4.241,-D/2,L-D+.13,.088,.158,'#a25b40');
+}
