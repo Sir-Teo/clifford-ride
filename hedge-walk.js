@@ -16,6 +16,8 @@ export function hedgeLook(hash,ground){
 }
 
 export function hedgeBlocked({x,z,k}){
+  // Keep planting out of the arched entrance opposite the flags.
+  if(k===2&&Math.abs(x+46.2)<2.38&&Math.abs(z+559)<.94)return true;
   return k<=2&&x>=start-2.2&&x<=start+40&&z>axis(x)+2.3&&z<axis(x)+6;
 }
 

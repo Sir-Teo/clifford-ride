@@ -99,8 +99,16 @@ test('the opposite arch, sign plate and uphill lamp clear the path and roadway',
   const boxes=[],solids=[],poles=[],plate=new W.Buf();
   walkFurniture({...W,box:(...args)=>boxes.push(args),solid:(...args)=>solids.push(args),
     cyl:(...args)=>poles.push(args),ball(){},buf:()=>plate});
-  const gate=solids.find(([x,z])=>offset(x,z)<0);
-  assert.ok(gate);
+  const gate=solids.filter(([x,z])=>offset(x,z)<0);
+  assert.equal(gate.length,2);
+  // Protect the approach to the walk-up at (-46.2,-565.1), including
+  // its clear width and the whole height of the gate at rider level.
+  for(const [x,z,w] of gate)assert.ok(Math.abs(x+46.2)-w/2>1);
+  for(const [,x,y,z,w,h,d] of boxes){
+    if(offset(x,z)>=0||Math.abs(z+559)>1||y>W.ground(x,z)+1.8)continue;
+    assert.ok(Math.abs(x+46.2)-w/2>1);
+  }
+  assert.ok(hedgeBlocked({x:-45.3,z:-558.9,k:2}));
   for(const [x,z,w,d] of solids){
     for(const a of [-.5,.5])for(const b of [-.5,.5]){
       const u=offset(x+a*w,z+b*d);
