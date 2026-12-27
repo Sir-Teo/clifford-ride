@@ -9,8 +9,8 @@ const dir=resolve(process.argv[2]||'dist/views');
 const photos=Object.entries({...photoNames,...gardenNames}).map(([hash,names])=>[hash.slice(1),...names]);
 const sections=[['Photo views','照片取景',photos],...districts];
 for(const [i,[,,rows]] of sections.entries())for(const [id] of rows){
-  for(const q of ['compact','full']){
-    const path=join(dir,i?'':'photos',q+'-'+id+'.png');
+  for(const q of ['compact','full'])for(const suffix of ['','-night']){
+    const path=join(dir,i?'':'photos',q+'-'+id+suffix+'.png');
     if(statSync(path).size<1024)throw new Error('Empty render '+path);
   }
 }

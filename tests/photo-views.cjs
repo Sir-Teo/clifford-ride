@@ -2,6 +2,7 @@
 // Exercise the public buttons and real WebGL draws with a fixed game clock.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const nightFrame=require('./night-frame.cjs');
 const {writeFileSync}=require('node:fs');
 const {join}=require('node:path');
 
@@ -45,11 +46,13 @@ async function run(browser,quality){
   await page.click('#photoViews');
   assert.equal(await select.inputValue(),'#lakeview');
   const lake=await render('lakeview');
+  await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-281.4)<.01&&Math.abs(lake.eye[2]-740)<.01);
   for(const label of ['hedgewalk','laundry','garden','terrace','pan18','street18','canopies','no2','portico','brickwalk','tortoise']){
     await select.selectOption('#'+label);
     assert.equal(await select.inputValue(),'#'+label);
     const shot=await render(label);
+    await nightFrame(page,quality,label);
     assert.equal(shot.mode,'air');
     if(label==='pan18')assert.ok(await page.isVisible('#panControls'));
     if(label==='laundry')assert.ok(shot.light>lake.light);

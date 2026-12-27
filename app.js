@@ -1581,7 +1581,9 @@ function tick(dt,elapsed=dt){
   }
 }
 // ---------- go
-size();words();setTime(mall&&location.hash==='#eastbridge'?2:0);snap();
+const initialTime=new URLSearchParams(location.search).get('time')==='night'||
+  (mall&&location.hash==='#eastbridge')?2:0;
+size();words();setTime(initialTime);snap();
 performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,card,note});book0();performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
   if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.
@@ -1620,5 +1622,5 @@ if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
   const start=rideStart(location.hash);
-  await begin(start?{...safeStart(start),ride:true,time:0}:hot?.data);
+  await begin(start?{...safeStart(start),ride:true,time:initialTime}:hot?.data);
 }

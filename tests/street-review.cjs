@@ -1,6 +1,7 @@
 // Run with the dev server active. RIDE_PROOF is an optional directory for
 // matching PNGs from the 45 street bookmarks and 20 map destinations.
 const assert=require('node:assert/strict');
+const nightFrame=require('./night-frame.cjs');
 const {mkdirSync,writeFileSync}=require('node:fs');
 const {join}=require('node:path');
 const {chromium}=require('playwright');
@@ -66,6 +67,7 @@ async function review(browser,quality){
       assert.ok(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(h-p.h)<.001,name);
     }
     if(frame)writeFileSync(join(dir,quality+'-'+name+'.png'),Buffer.from(frame,'base64'));
+    if(street)await nightFrame(page,quality,id);
     await page.keyboard.down('w');
     await tick(30);
     await page.keyboard.up('w');

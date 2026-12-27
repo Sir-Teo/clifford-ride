@@ -20,7 +20,7 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects the 45 street starts and 12 photo views in both modes. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** opens that location in the adjacent standalone game. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects the 45 street starts and 12 photo views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
 
 To rebuild from the repository root with Playwright and Chromium installed, run these commands in a shell with `CHROMIUM_PATH` pointing to the browser.
 
@@ -34,6 +34,7 @@ for quality in compact full; do
 done
 node tools/street-gallery.mjs
 node tests/street-gallery.cjs
+node tests/gallery-launch.cjs
 ```
 
 Open `dist/views/index.html`. Keep the screenshot folders beside it. The game itself needs only `dist/clifford-offline.html`. The images in the gallery are rendered frames from the build. The original photos and video remain private.

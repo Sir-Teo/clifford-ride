@@ -9,7 +9,7 @@ const {existsSync}=require('node:fs');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   const dir=resolve(process.argv[2]||'dist/views');
   try{
-    for(const width of [1280,375]){
+    for(const width of [1280,375,320]){
       const page=await browser.newPage({viewport:{width,height:width>500?800:760},offline:true});
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -17,13 +17,25 @@ const {existsSync}=require('node:fs');
       await page.goto(pathToFileURL(join(dir,'index.html')).href);
       const select=page.locator('select');
       assert.equal(await select.locator('option').count(),57);
-      const check=async id=>{
+      const day=page.getByRole('button',{name:'Day',exact:true}),night=page.getByRole('button',{name:'Night',exact:true});
+      const check=async (id,quality='full',dark=false)=>{
         await page.evaluate(()=>Promise.all(['first','second'].map(id=>document.getElementById(id).decode())));
-        assert.ok((await page.locator('#open').getAttribute('href')).endsWith('#'+id));
+        const prefix=Number(await select.inputValue())<12?'photos/':'';
+        const suffix='-'+id+(dark?'-night':'')+'.png';
+        assert.equal(await page.locator('#first').getAttribute('src'),prefix+'full'+suffix);
+        assert.equal(await page.locator('#second').getAttribute('src'),prefix+'compact'+suffix);
+        assert.equal(await page.locator('nav [aria-current=true] img').getAttribute('src'),prefix+'full'+suffix);
+        assert.equal(await day.getAttribute('aria-pressed'),String(!dark));
+        assert.equal(await night.getAttribute('aria-pressed'),String(dark));
+        assert.equal(await page.locator('#open').getAttribute('href'),
+          '../clifford-offline.html?quality='+quality+(dark?'&time=night':'')+'#'+id);
         assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
         assert.ok(await page.evaluate(()=>document.querySelector('#open').getBoundingClientRect().bottom<=innerHeight));
       };
       await check('lakeview');
+      await night.click();
+      await check('lakeview','full',true);
+      await day.click();
       if(width>500){
         await page.keyboard.press('ArrowRight');
         await check('hedgewalk');
@@ -36,13 +48,19 @@ const {existsSync}=require('node:fs');
       assert.equal(await page.locator('input').inputValue(),'51');
       await check('tortoise');
       if(process.env.RIDE_PROOF)await page.screenshot({path:join(process.env.RIDE_PROOF,'gallery-'+width+'.png')});
+      await night.click();
+      await check('tortoise','full',true);
+      assert.equal(await page.locator('input').inputValue(),'51');
+      assert.ok(await page.locator('input').isVisible());
       await page.getByRole('button',{name:'Compact'}).click();
       await page.getByRole('button',{name:'Next location'}).click();
-      await check('brickwalk');
-      assert.equal(await page.locator('#open').getAttribute('href'),'../clifford-offline.html?quality=compact#brickwalk');
+      await check('brickwalk','compact',true);
       if(width>500)await page.getByRole('button',{name:/Kornville/}).click();
       else await select.selectOption('19');
-      await check('kornville');
+      await check('kornville','compact',true);
+      if(process.env.RIDE_PROOF)await page.screenshot({path:join(process.env.RIDE_PROOF,'gallery-night-'+width+'.png')});
+      await day.click();
+      await check('kornville','compact');
       assert.ok(existsSync(join(dir,'../clifford-offline.html')));
       assert.deepEqual(errors,[]);
       console.log('Offline gallery passed at',width);
