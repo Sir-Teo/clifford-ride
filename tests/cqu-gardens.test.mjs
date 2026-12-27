@@ -27,6 +27,12 @@ const plants=makeCquGardens({
     beginPath(){},arc(){},stroke(){},lineTo(){},moveTo(){},fill(){}}],tx:()=>null
 },sites);
 
+test('oblique ironwork blends partial coverage and leaves the depth buffer open',()=>{
+  assert.ok(mats.cquIron.transparent&&mats.cquIron.forceSinglePass);
+  assert.equal(mats.cquIron.depthWrite,false);
+  assert.ok(mats.cquIron.alphaTest>0&&mats.cquIron.alphaTest<=.125);
+});
+
 test('paired gate piers leave 1.9 m clear across each stair',()=>{
   assert.ok(faces.bquTile.length>sites.length);
   assert.equal(faces.cquPlate.length,2*sites.length);

@@ -85,8 +85,11 @@ function finishes({mats,cv,tx,roads}){
   const bars=tx(iron);
   // Repeating vertically also brings the bottom bar over the finials.
   if(bars)bars.wrapS=RepeatWrapping;
+  // At a grazing angle a pixel straddles several bars. Blend their
+  // filtered coverage instead of punching holes through the uprights.
+  // Each fence is a single sheet, so a second back-face pass is redundant.
   mats.cquIron=new MeshStandardMaterial({map:bars,vertexColors:true,roughness:.53,
-    alphaTest:.29,alphaToCoverage:true,side:DoubleSide});
+    alphaTest:.125,transparent:true,depthWrite:false,side:DoubleSide,forceSinglePass:true});
   const [canvas,p]=cv(768,720);
   p.textAlign='center';p.textBaseline='middle';
   for(const [i,id] of cquRoads.entries()){

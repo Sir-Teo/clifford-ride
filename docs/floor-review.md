@@ -2,7 +2,7 @@
 
 The table compares the original game export with its pinned map sources. It records 186 disagreements. A separate [runtime change in 翠怡居](qinglu-model.md#joining-the-northern-pairs) joins 148 matching four-storey records into 74 estimated five-storey blocks. Both source counts stay at four in the export comparison.
 
-For the remaining groups, look for a source that identifies the block and specifies its above-ground storeys. The most useful next check is **天湖居**. An independent description identifies a set of 12 towers, the same number as the disputed footprints, and gives each one more floor than the game. The description is secondary evidence. It does not supply a numbered plan.
+[Numbered auction listings](lakeside-evidence.md#天湖居--horizon) support the 18-level silhouette at 天湖居. The records for 天湖路9座 and 13座 give a total of 18 each. They leave the number of above-ground storeys uncertain. Keep the original readings below for comparison until a floor schedule establishes that distinction.
 
 ## Review the evidence by location
 
