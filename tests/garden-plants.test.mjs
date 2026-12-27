@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
 import {Buf,lin,rng} from '../world.js';
-import {gardenPlants,streetPlants,streetCrowns} from '../garden-plants.js';
+import {gardenPlants,streetPlants,streetCrowns,lanePots,banyanPots} from '../garden-plants.js';
 
 function beds(dx,dz,width){
   const buffers={},x=216,z=-534;
@@ -145,5 +145,25 @@ test('street foliage keeps the lower forks clear of both traffic lanes in either
     assert.ok(counts.every(n=>n>4000));
     const triangles=Object.values(cells).reduce((n,b)=>n+b.ni/3,0);
     assert.ok(triangles<(compact?13000:25500));
+  }
+});
+
+test('the three planters stay between the garden wall and the running lane',()=>{
+  for(const compact of [false,true]){
+    const walls=[],cells={};
+    banyanPots({ground:()=>0,compact,rng,lin,walls,mats:{gardenSpray:true},
+      buf:k=>cells[k]??=new Buf()});
+    assert.equal(lanePots.length,3);
+    assert.equal(walls.length,12);
+    for(const [x,z,X,Z] of walls){
+      assert.ok(z> -517.85&&Z> -517.85);
+      assert.ok(z< -516.4&&Z< -516.4);
+      assert.ok(Math.hypot(X-x,Z-z)>.35);
+    }
+    for(const b of Object.values(cells))for(let i=0;i<b.nv;i++){
+      const [x,y,z]=b.P.subarray(i*3,i*3+3);
+      assert.ok(Number.isFinite(x+y+z)&&y>0&&y<1.9);
+      assert.ok(z> -517.85&&lanePots.some(([X,Z])=>Math.hypot(x-X,z-Z)<.82));
+    }
   }
 });

@@ -999,6 +999,52 @@ export function streetPlants(env){
   }
 }
 
+export const lanePots=[[200.97,-516.97,.97],[199.84,-516.94,.76],[193.54,-516.91,.88]];
+
+// Pale flared planters line the shaded return just beyond the gate.
+// Keep the road clear and draw the pot from both sides of the rim.
+export function banyanPots(env){
+  const r=env.rng(180825),body=env.buf('white',201,-517);
+  const bark=env.lin('#594332'),clay=env.lin('#b4a891'),soil=env.lin('#382c21');
+  const shrubs=['#223223','#394e33','#48653d','#647a36'].map(env.lin);
+  for(const [x,z,s] of lanePots){
+    const {branch,vertex,root,spray}=gardenShoot({...env,x,z,dx:1,dz:0},r);
+    const base=root(0,0);
+    base.y+=.153;
+    const curve=[[.2,-.055],[.21,.037],[.168,.054],[.212,.091],[.28,.35],
+      [.283,.413],[.31,.417],[.308,.468],[.269,.468],[.254,.398],[.001,.398]];
+    const n=env.compact?10:16;
+    for(let j=1;j<curve.length;j++){
+      const [a,y]=curve[j-1],[b,h]=curve[j],k=body.nv;
+      for(let i=0;i<=n;i++){
+        const t=tau*i/n,normal=V((h-y)*Math.cos(t),a-b,(h-y)*Math.sin(t)).normalize();
+        const light=.63+.24*Math.min(1,y*5)+.09*Math.sin(5*t);
+        for(const [radius,level] of [[a,y],[b,h]])
+          vertex(body,offset(base,t,radius*s,level*s),normal,j===curve.length-1?soil:clay,light);
+        if(i){
+          const v=k+2*i;
+          body.tri(v-2,v-1,v,v,v-1,v+1);
+        }
+      }
+    }
+    const start=offset(base,0,0,.379*s),bud=offset(start,.2,.031,.372*s);
+    branch(start,bud,.034*s,.018*s,bark,6);
+    for(let i=0;i<24;i++){
+      const a=i*2.4,t=i/24;
+      const fork=offset(bud,a,.286*s*Math.sqrt(1-t*t),s*(.68*t-.078));
+      branch(bud,fork,.009,.003,bark,3);
+      for(let j=0;j<7;j++){
+        const tip=offset(fork,a+2.4*j,s*(.138+.1*r()),s*(.26*r()-.072));
+        spray(fork,tip,s*.153,2.78*r()-1.38,shrubs[i%4],.62+t*.6,false);
+      }
+    }
+    const d=.263*s;
+    for(const a of [-d,d]){
+      env.walls.push([x-d,z+a,x+d,z+a],[x+a,z-d,x+a,z+d]);
+    }
+  }
+}
+
 // The pan along 十八街 shows curtains of aerial roots under the first
 // broad canopies beyond the gate. The high crowns and main trunks are
 // street-tree instances. Attach each lower scaffold at its first fork.
@@ -1161,6 +1207,14 @@ export function streetCrowns(env){
     for(let i=0;i<count;i++){
       const a=i*2.4,t=2*(i+.5)/count-1,span=Math.sqrt(1-t*t)*(.84+.16*r());
       const tip=foot.clone().add(V(1+w*Math.cos(a)*span,h+rise*t,lean+depth*Math.sin(a)*span));
+      // In the view from upstairs the crown over the white saloon has
+      // a horizontal lower limb sweeping towards the traffic discs.
+      // Reuse a fifth of the same sprays on that limb in both profiles.
+      if(x===205.66&&i%5===2){
+        const f=(t+1)*.5;
+        tip.set(foot.x+2.67+2.16*f,foot.y+5.26+1.84*f,
+          foot.z+1.02+Math.sin(i*1.81)*1.09);
+      }
       const joint=fork.clone().lerp(tip,.57).add(V(.06,.24*r(),-.14));
       branch(fork,joint,.024,.014,bark);
       branch(joint,tip,.014,.005,bark,3);

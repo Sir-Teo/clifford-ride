@@ -81,7 +81,9 @@ The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/comm
 
 ## Map stops and automated coverage
 
-[Map ride](https://teozeng.dev/clifford-ride/?quality=map) projects each [stop](../navigation.js) onto a nearby rideable road. Check the last stretch to the actual entrance manually. These are the 20 stop labels in atlas order, grouped for review.
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) projects each [stop](../navigation.js) onto a nearby rideable road. Check the last stretch to the actual entrance manually. The following groups track the remaining checks from the road to each entrance.
+
+Both rendering modes passed all 20 start checks on the local build. The shortest forward move was 2.14 m at the lake. An inspection of the 40 starting images showed clear paths ahead at the gate, lake and 千色园 redirects. At stop 6 a parked van appears on the right edge. At 18 a car is close to the shoulder. The checks below still cover the longer approaches.
 
 - [ ] **0–4** · Clifford Avenue, Clifford Hospital, Clifford School, Main gate, Clifford Lake.
 - [ ] **5–9** · Lakeview homes, Lakeside towers, Hilltop towers, Mall and towers, Zone A villas.

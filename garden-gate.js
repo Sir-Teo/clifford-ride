@@ -209,7 +209,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
 
   // Red-brown vertical boards behind the diamond ironwork end at the
   // narrower tiled return pier, just inside the existing wall collider.
-  const end=width/2-.116,start=2.166,span=end-.113-start;
+  const end=width/2-.391,start=2.166,span=end-.113-start;
   block(-end,.25,0,.216,1.174,.216,'#dad7c9','plain');
   course(-end,.39,1.034,.216,'#ebe9df');
   block(-end,1.424,0,.264,.061,.264,'#d8d3c6','plain');
@@ -239,8 +239,8 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   for(let i=0;i<22;i++)board(-(start+(i+.5)*span/22),span/22-.005,i,.008,.39);
   block(-(start+span/2),1.381,-.012,span,.069,.082,'#704137','plain');
   for(const h of [.442,.84,1.066,1.28])block(-(start+span/2),h,.051,span,.014,.016,'#432f2c');
-  for(let j=0;j<5;j++){
-    const a=-(start+(j+.5)*span/5);
+  for(let j=0;j<4;j++){
+    const a=-(start+(j+.5)*span/4);
     for(const dir of [-1,1]){
       block(a+dir*.149,.445,.054,.012,.833,.014,'#402f2f');
       block(a+dir*.203,.445,.054,.018,.896,.017,iron);
@@ -266,17 +266,19 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
 
   // A second stretch of timber continues beyond the narrow tiled
   // pier. Its return is visible behind the green signpost.
-  const last=end+.118;
-  for(let i=0;i<12;i++){
-    const u=-last-(i+.5)*.106;
-    board(u,.103,i,.002,.18);
+  // The street photograph places the narrow post inside the return.
+  // Keep the outer wall endpoint and collision at the earlier position.
+  const last=end+.118,tail=1.547;
+  for(let i=0;i<15;i++){
+    const u=-last-(i+.5)*tail/15;
+    board(u,tail/15-.003,i,.002,.18);
     if(!(i%2))block(u,.38,.03,.023,.961,.018,black);
   }
   for(const h of [.442,.84,1.066,1.28])
-    block(-last-.634,h,.05,1.272,.019,.018,black);
-  block(-last-.634,1.381,-.012,1.272,.069,.082,'#724438','plain');
-  block(-last-1.345,.11,0,.17,1.31,.19,'#dad7c9','plain');
-  block(-last-1.345,1.42,0,.208,.065,.231,'#d5caba','plain');
+    block(-last-tail/2,h,.05,tail,.019,.018,black);
+  block(-last-tail/2,1.381,-.012,tail,.069,.082,'#724438','plain');
+  block(-last-tail-.073,.11,0,.17,1.31,.19,'#dad7c9','plain');
+  block(-last-tail-.073,1.42,0,.208,.065,.231,'#d5caba','plain');
 
   // Clear the higher apron while leaving the arch and crest in place.
   const crown=u=>1.53+.19*Math.cos(pi*(u-.045)/1.61);
@@ -471,5 +473,5 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   tube([[u,.885,-.216],[u,.918,-.33],[u,.945,-.404],[u,.91,-.453]],.015,'#caccca',18);
   block(u,.929,-.316,.098,.018,.019,'#e9e8e1');
   walls.push([...at(-2.17,0),...at(2.17,0)],[...at(2.16,-.514),...at(1.73,-.514)],
-    [...at(-last,0),...at(-last-1.345,0)]);
+    [...at(-width/2-.002,0),...at(-last-tail-.073,0)]);
 }

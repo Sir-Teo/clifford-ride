@@ -110,5 +110,5 @@ test('square lamp caps overhang the band on all sides and the board grain faces 
     vertices++;
     assert.ok(.6*wood.N[4*i]+.8*wood.N[4*i+2]>125);
   }
-  assert.equal(vertices,34*4*4);
+  assert.equal(vertices,(22+15)*4*4);
 });

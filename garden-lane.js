@@ -12,7 +12,7 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {paintPlates} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
-import {gardenPlants,streetPlants,streetCrowns,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
+import {gardenPlants,streetPlants,streetCrowns,banyanPots,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
 import {gardenRowFrontage,gardenRowGateX} from './garden-row-frontage.js';
@@ -54,8 +54,8 @@ export function gardenLook(hash){
     case '#canopies':return laneLook(.869,-.092,59);
     // Oblique view from the east, triangulated from the two globe lamps
     // and the narrow return pier in the 16:9 photograph.
-    case '#no2':return {x:210.1664,z:-515.33655,d:6.52,
-      yaw:2.041,p:-.226,focus:2.827,fov:55.2};
+    case '#no2':return {x:210.14,z:-515.35,d:6.51,
+      yaw:2.039,p:-.216,focus:2.729,fov:54.95};
     case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
       yaw:-.294,p:.252,focus:3.12644,fov:52.6};
     case '#portico':return {x:210.758,z:-506.92,d:5.84,
@@ -487,7 +487,8 @@ for(const [i,[u,v,h,s]] of [
 for(const [u,v,h,w,depth,rise,count] of [
   [3.26,-3.18,2.61,1.4,1.4,.68,31],[2.42,-2.52,2.91,.86,1.17,.75,22],
   [3.12,-4.04,2.32,.93,.66,.64,14],[-2.83,-1.41,2.42,.86,.93,.6,16],
-  [-1.94,-.83,1.95,.42,.53,.34,8],
+  // Keep the lowest leaf cards behind the frosted gate lamp.
+  [-1.94,-1.22,2.01,.42,.37,.34,8],
   [-4.06,-4.71,2.86,.59,1.52,1.24,16]
 ]){
   for(let i=0;i<count;i++){
@@ -759,6 +760,7 @@ export function gardenLane(env){
   streetPlants({...env,...COURT});
   streetCrowns(env);
   banyanRoots(env,banyans);
+  banyanPots(env);
   signs(env);
   scooterHat(env,gardenScooters[1]);
   scooterWheel(env,gardenScooters[1]);
