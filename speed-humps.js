@@ -1,6 +1,6 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
-import {D,at,buf,ground,lin,roadY} from './world.js';
+import {D,at,buf,ground,lin,roadY,broadRibbon} from './world.js';
 import {fuyiTables} from './fuyi-tables.js';
 import {hospitalTables} from './hospital-tables.js';
 import {luyiTables} from './luyi-tables.js';
@@ -14,7 +14,7 @@ const north=[-480,-326,-107,5], south=[165,263,361,459,557,655,753];
 const fuyi=[-98,-2,67,240,420,600];
 const sites=[
   [7,'',north],[8,'祈福大道',north],[18,'祈福大道',south],[17,'祈福大道',south],
-  [192,'学院路',[-405,-245,-165,-128,20,150,290]],
+  [192,'学院路',[-405,-245,-165,-128,20]],
   [224,'福怡路',fuyi],[649,'福怡路',fuyi]
 ];
 
@@ -188,7 +188,7 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const apronBand=r.i===628&&r.n==='绿怡花园十八街';
   const diagonal=apronBand||strip.diagonal;
   const height=strip.apron?gateSurface:roadY(r.c);
-  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,compact&&!apronBand);
+  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,broadRibbon(r,compact)&&!apronBand);
   const vertex=(u,v,h)=>{
     if(apronBand&&v+offset>r.w/2){
       const [x,z]=point(u,v);

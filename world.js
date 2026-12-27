@@ -652,7 +652,7 @@ const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY
 // The rises on Yaofu, Seventh Street and the eastern lake shore also
 // need these narrower cells to keep soil below the carriageway.
 const narrowStreets=new Set([20,567,174,620,717]);
-function broadRibbon(r,compact){
+export function broadRibbon(r,compact){
   return compact&&!parkingRow(r)&&!narrowStreets.has(r.i)&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
 }
 function ribbonStations(r,a,b){

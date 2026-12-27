@@ -58,3 +58,16 @@ In the 28 December 2022 Baidu panoramas, adjacent frames distinguish a crossing 
 | Northbound, next opening | −253.90 | [Beside the black car](https://map.baidu.com/@12616009,2611627,19z#panoid=09004800122212280856400756P&panotype=street&heading=0&pitch=-8&l=19&tn=B_NORMAL_MAP) and [before the ridge](https://map.baidu.com/@12616009,2611618,19z#panoid=09004800122212280856381066P&panotype=street&heading=0&pitch=-8&l=19&tn=B_NORMAL_MAP) |
 
 The market table is shifted a few metres north of the photographed centre to clear a parked vehicle. The white bands closer to z = −276 are a pedestrian crossing.
+
+## From the school to the lake
+
+The May 2017 frames show pairs of painted triangles with a dark ground. Along 学院路 the middle and southern crests replace two narrow rubber strips. The positions below use the nearest clear cells on the road mesh. Three cars have moved to adjacent spaces.
+
+| Road | Table positions in game metres | Baidu panoramas |
+| --- | --- | --- |
+| 绿怡南路 | x −63 | [1](https://map.baidu.com/@12616460.88,2611257.24,19z#panoid=09004800011705030952449749B&panotype=street&heading=71&pitch=-8&l=19&tn=B_NORMAL_MAP) |
+| 学院路 | z 98, 164, 248, 323 | [1](https://map.baidu.com/@12616787.45,2611248.12,19z#panoid=09004800011705030931432499B&panotype=street&heading=185&pitch=-8&l=19&tn=B_NORMAL_MAP), [2](https://map.baidu.com/@12616787.49,2611173.31,19z#panoid=09004800011705030931569429B&panotype=street&heading=359&pitch=-8&l=19&tn=B_NORMAL_MAP), [3](https://map.baidu.com/@12616787.53,2611092.92,19z#panoid=09004800011705030932097709B&panotype=street&heading=359&pitch=-8&l=19&tn=B_NORMAL_MAP), [4](https://map.baidu.com/@12616788.42,2611006.42,19z#panoid=09004800011705030932312199B&panotype=street&heading=358&pitch=-8&l=19&tn=B_NORMAL_MAP) |
+| 湖景路 | z 107, 206, 437 | [1](https://map.baidu.com/@12616655.32,2611243.09,19z#panoid=09004800011705030936365439B&panotype=street&heading=187&pitch=-8&l=19&tn=B_NORMAL_MAP), [2](https://map.baidu.com/@12616655.37,2611133.88,19z#panoid=09004800011705030936207259B&panotype=street&heading=358&pitch=-8&l=19&tn=B_NORMAL_MAP), [3](https://map.baidu.com/@12616658.03,2610875.49,19z#panoid=09004800011705030935443049B&panotype=street&heading=360&pitch=-8&l=19&tn=B_NORMAL_MAP) |
+| 环湖北路 | x 263 | [1](https://map.baidu.com/@12616819.15,2610948.69,19z#panoid=09004800121705021606587549B&panotype=street&heading=268&pitch=-8&l=19&tn=B_NORMAL_MAP) |
+
+The eastern shore keeps the full set of transverse road cells in compact mode. The paint and surface now use the same subdivision rule in both modes.
