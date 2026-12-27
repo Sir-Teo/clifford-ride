@@ -80,6 +80,8 @@ import {wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
 import {onPlaza} from './wonderland-plaza.js';
+import {wenxingLift} from './wenxing-court.js';
+import {wenxingHotel} from './wenxing.js';
 import {zhongyunTrees,zhongyunVerge} from './zhongyun-verge.js';
 import {poolVerge,silverGarden} from './wonderland-island.js';
 import {clearLobbyApproaches} from './tower-entry.js';
@@ -659,6 +661,7 @@ qianseMart(compactSite(S));
 luyiGate(compactSite(S));
 if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
+const wenxing=wenxingHotel(compactSite(S));
 courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
@@ -725,6 +728,7 @@ const surf=(x,z)=>{
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
+    wenxingLift(x,z,ground,wenxing),
     hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
     D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
@@ -839,7 +843,7 @@ zhongyunTrees(items,W.roads);
 martVerge(items);
 courtVerge(items);
 edgeVerge(items);
-items.push(...playPlants);
+items.push(...playPlants,...wenxing.plants);
 if(bank)lakePlants(items,ground,lakeLevel,bank);
 items.push(...walkItems);
 clearMedianLamps(items);

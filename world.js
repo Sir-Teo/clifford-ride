@@ -12,6 +12,7 @@ import {towerFace,towerWindows} from './mingwang-tower.js';
 import {mingwangModel,crownHeights} from './mingwang-site.js';
 import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
+import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
 import {officeModel} from './office-site.js';
 import {roof as officeRoof} from './office-tower.js';
@@ -977,6 +978,11 @@ export function makeBuildings(){
     const pair=pairs.get(D.buildings[bi]),luyi=rows.get(D.buildings[bi]);
     if(pair&&pair.owner!==D.buildings[bi])return;
     let p=pair?.p||pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
+    if(bi===36&&wenxingSource(D.buildings[bi])){
+      tops.push(wenxingRoof(p,ground));
+      for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
+      return;
+    }
     if(bi===38&&isTerminal(D.buildings[bi])){
       tops.push({p,lo:floorRange(p).hi,top:terminalTop,st,name,floors:4,terminal:true});
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);

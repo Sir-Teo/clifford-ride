@@ -15,6 +15,7 @@ import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
+import {wenxingShell} from './wenxing.js';
 import {isOffice,isTerminal} from './north-landmarks.js';
 import {clubFootprint,clubLobbyEdge,clubParapet} from './water-club.js';
 
@@ -274,7 +275,7 @@ export function compactBlocks(tops,env){
   mats.compactRoof=roofMaterial();
   let shan=false;
   for(const t of tops){
-    if(t.fuyi||isOffice(t,D)||isTerminal(t,D))continue;
+    if(t.fuyi||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D))continue;
     const {p,lo,st}=t;
     // The survey maximum is the north hall. The simplified shell at
     // the clock must end at the parapet supporting the west guard.
