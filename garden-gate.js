@@ -1,12 +1,40 @@
 import * as T from './lib/three.module.min.js';
 
+// One repeat covers a pier face. Mipmaps keep the 22 mm mosaic grout from
+// sparkling at riding distance. A few tiles differ in hue and glazing.
+function pierTiles(){
+  const count=20,step=12,n=count*step,data=new Uint8Array(n*n*4);
+  let seed=18;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<count;i++)for(let j=0;j<count;j++){
+    const light=235+16*rnd()-28*rnd()**12,buff=4+10*rnd();
+    for(let u=0;u<step;u++)for(let v=0;v<step;v++){
+      const a=((j*step+v)*n+i*step+u)*4;
+      const tone=(!u||!v?169:u===1||v===1?light-17:light)+5*rnd();
+      data[a]=tone;
+      data[a+1]=tone-2;
+      data[a+2]=tone-buff;
+      data[a+3]=255;
+    }
+  }
+  const map=new T.DataTexture(data,n,n);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.magFilter=T.LinearFilter;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;
+  map.anisotropy=4;
+  map.colorSpace=T.SRGBColorSpace;
+  map.needsUpdate=true;
+  return new T.MeshStandardMaterial({map,vertexColors:true,roughness:.58});
+}
+
 // Local coordinates are left, up and towards the street, viewed from the yard.
 // Merge curved work into the same material batches as the straight rails.
-export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
+export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,walls}){
   const at=(u,d)=>[x+dx*u-dz*d,z+dz*u+dx*d];
   const y=Math.max(...[-1.7,0,1.7].map(u=>ground(...at(u,0))));
   const yaw=Math.atan2(-dz,dx);
-  const black='#242329',iron='#373439',gold='#e5ad4d',brass='#b67b32';
+  const black='#222126',iron='#363338',gold='#fac56a',brass='#c7893d';
   const block=(u,h,d,w,H,D,c,m='metal',tilt=0)=>{
     const [X,Z]=at(u,d);
     box(m,X,y+h,Z,w,H,D,c,yaw,0,tilt);
@@ -30,28 +58,43 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
     mesh(g.scale(1,1,squash).translate(u,h,d),c,m);
   }
   const pi=Math.PI;
+  // Taper the ends of a raised, cast leaf. Transport the cross section
+  // along the curve rather than flattening it into the plane of the gate.
+  function cast(path,r,c){
+    const line=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)));
+    const g=new T.TubeGeometry(line,10,r,7),p=g.attributes.position;
+    for(let j=0;j<=10;j++){
+      const centre=line.getPointAt(j/10),v=new T.Vector3(),k=.04+.96*Math.sin(pi*j/10)**.58;
+      for(let n=j*8;n<(j+1)*8;n++){
+        v.fromBufferAttribute(p,n).lerp(centre,1-k);
+        p.setXYZ(n,v.x,v.y,v.z);
+      }
+    }
+    g.computeVertexNormals();
+    mesh(g,c);
+  }
   function ring(u,h,d,r,t,c){
     mesh(new T.TorusGeometry(r,t,5,18).translate(u,h,d),c);
   }
   function flower(u,h,d,r){
-    for(let i=0;i<6;i++){
-      const a=i*pi/3;
-      mesh(new T.SphereGeometry(1,6,4).scale(.31*r,.58*r,.21*r).rotateZ(a)
-        .translate(u-.54*r*Math.sin(a),h+.54*r*Math.cos(a),d),i%2?gold:brass);
+    for(let i=0;i<5;i++){
+      const a=2*i*pi/5;
+      mesh(new T.SphereGeometry(1,8,5).scale(.437*r,.55*r,.27*r).rotateZ(a)
+        .translate(u-.54*r*Math.sin(a),h+.54*r*Math.cos(a),d),i%2?gold:'#e6a648');
     }
     mesh(new T.SphereGeometry(.38*r,8,5).translate(u,h,d),'#ffd781');
   }
   // Decreasing radius volutes left and right of a picket.
   function curl(u,h,d,side,up,r,t,c){
     const pts=[];
-    for(let j=0;j<=23;j++){
-      const a=2.64*pi*j/23,R=r*(1-.89*j/23);
+    for(let j=0;j<=14;j++){
+      const a=2.64*pi*j/14,R=r*(1-.89*j/14);
       pts.push([u+side*(r-R*Math.cos(a)),h+up*(R*Math.sin(a)+r*1.38),d]);
     }
-    tube([[u,h,d],...pts],t,c,28);
+    tube([[u,h,d],...pts],t,c,16);
   }
   if(!mats.gateGlobe){
-    mats.gateGlobe=new T.MeshStandardMaterial({color:0xffe7ae,roughness:.34,emissive:0xffbd5b,emissiveIntensity:0});
+    mats.gateGlobe=new T.MeshStandardMaterial({color:0xffdf82,roughness:.34,emissive:0xffbd5b,emissiveIntensity:0});
     night.push([mats.gateGlobe,2.8,0]);
   }
   // Stone between the 61 mm tiled court and 123 mm outside apron.
@@ -68,31 +111,116 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
     sill.quad(edge(-1.71,a),edge(-1.71,b),edge(1.71,b),edge(1.71,a),
       [dz*slope/n,1/n,-dx*slope/n],uv,lin(i===3?'#e2cfb5':i===5?'#9a8976':'#c2af97'));
   }
-  // Clear the higher apron while leaving the arch and crest in place.
-  const lift=.065;
-  const crown=u=>1.53+.19*Math.cos(pi*(u-.045)/1.61);
-  for(const side of [-1,1]){
-    const p=side*1.935;
+  const point=(u,h,d)=>{
+    const [X,Z]=at(u,d);
+    return [X,y+h,Z];
+  };
+  mats.gateTile??=pierTiles();
+  function course(u,base,height,size,tint){
+    const half=size*.5+.003;
+    const b=buf('gateTile',x,z),w=Math.round(size/.023)/20,h=Math.round(height/.023)/20;
+    const uv=[[0,0],[w,0],[w,h],[0,h]];
+    for(const [a,d] of [[0,1],[1,0],[0,-1],[-1,0]]){
+      const corner=(s,t)=>point(u+(a+s*d)*half,base+t,(d-s*a)*half);
+      b.quad(corner(-1,0),corner(1,0),corner(1,height),corner(-1,height),
+        [dx*a-dz*d,0,dz*a+dx*d],uv,lin(tint),undefined,[.84,.89,1,.98]);
+    }
+  }
+  function pier(p){
     const low=ground(...at(p,0))-y-.16;
     block(p,low,0,.46,1.48-low,.46,'#c6c2b7','plain');
-    // Small vitreous tiles with narrow recessed joints on the exposed faces.
-    for(let j=0;j<17;j++){
-      const h=1.48-(j+1)*.095;
-      for(let i=-2;i<=2;i++){
-        const c=['#f1f0e9','#efede5','#e9e8e3','#e6e5dd'][(i*i+3*j+i*j+40)%4];
-        block(p+i*.094,h,0,.091,.092,.47,c,'white');
-        block(p-side*.232,h,i*.094,.006,.092,.091,c,'white');
+    course(p,.03,1.45,.46,'#fffcf5');
+    block(p,1.48,0,.508,.052,.508,'#b8b1a4','plain');
+    block(p,1.532,0,.544,.065,.544,'#e5e1d8','plain');
+    course(p,1.48,.052,.508,'#d7d1c7');
+    course(p,1.532,.065,.544,'#efede5');
+    lathe(p,1.597,0,[[.078,0],[.08,.012],[.066,.016],[.059,.034]],brass);
+    mesh(new T.SphereGeometry(.143,26,18).translate(p,1.757,0),'#fff5c7','gateGlobe');
+  }
+  for(const p of [-1.935,1.935])pier(p);
+
+  // Left-hand utility cabinet, escutcheon and water service valve.
+  block(-1.935,.402,.238,.342,.784,.012,'#594d42');
+  block(-1.935,.41,.246,.327,.768,.012,'#b8a793');
+  block(-1.806,1.099,.254,.042,.056,.006,'#ebe4ce','plain');
+  for(const h of [.481,1.02])block(-2.099,h,.249,.012,.084,.015,iron);
+  ring(-1.799,1.032,.256,.012,.005,black);
+  const pipe=-2.229;
+  tube([[pipe,.28,.139],[pipe,.86,.139],[pipe,.921,.139],[-2.196,.942,.139],[-2.15,.942,.139]],
+    .015,'#aca595',12);
+  lathe(pipe,.557,.139,[[.028,0],[.037,.012],[.037,.114],[.028,.13],[.021,.13],[.021,.159]],'#aaa795');
+  for(const h of [.54,.704,.79,.86])lathe(pipe,h,.139,[[.028,0],[.028,.018]],'#75766d');
+  ring(pipe,.808,.18,.034,.006,'#7c5436');
+  block(pipe,.8,.166,.062,.012,.046,'#706558');
+
+  // The small enamel plate sits below a hooded letter slot on the right.
+  block(2.006,.92,.238,.199,.17,.012,'#847967');
+  block(1.976,1.091,.238,.25,.121,.012,'#b4a89c');
+  block(1.976,1.179,.248,.21,.022,.012,'#292329');
+  block(1.976,1.202,.259,.26,.012,.051,'#d1c9b8');
+  block(1.832,1.124,.255,.069,.122,.044,'#beb49e');
+  block(1.832,1.158,.283,.036,.046,.012,iron);
+  block(1.832,1.242,.242,.052,.074,.022,black);
+  ring(1.832,1.267,.254,.011,.004,'#b6a67c');
+  block(1.859,1.365,.242,.153,.056,.021,'#614634');
+  for(const s of [-1,1]){
+    mesh(new T.SphereGeometry(.022,10,6).scale(1,1,.48)
+      .translate(1.859+s*.073,1.393,.242),'#614634');
+    block(1.859,1.392+s*.026,.254,.149,.004,.006,'#ad8955');
+  }
+
+  // Red-brown vertical boards behind the diamond ironwork end at the
+  // narrower tiled return pier, just inside the existing wall collider.
+  const end=width/2-.116,start=2.166,span=end-.113-start;
+  block(-end,.25,0,.216,1.174,.216,'#dad7c9','plain');
+  course(-end,.39,1.034,.216,'#ebe9df');
+  block(-end,1.424,0,.264,.061,.264,'#d8d3c6','plain');
+  course(-end,1.424,.061,.264,'#d3c9ba');
+  const boards=['#72463c','#804d40','#78483d','#814f44','#754739'];
+  block(-(start+span/2),.389,-.032,span,1.01,.024,'#432927','plain');
+  for(let i=0;i<22;i++){
+    block(-(start+(i+.5)*span/22),.39,-.008,span/22-.005,1.01,.032,boards[(i+2*(i%3))%5],'plain');
+  }
+  block(-(start+span/2),1.381,-.012,span,.069,.082,'#724438','plain');
+  for(const h of [.442,.84,1.066,1.28])block(-(start+span/2),h,.069,span,.017,.019,black);
+  for(let j=0;j<5;j++){
+    const a=-(start+(j+.5)*span/5);
+    for(const dir of [-1,1]){
+      block(a+dir*.149,.445,.068,.016,.833,.016,black);
+      block(a+dir*.203,.445,.068,.021,.896,.019,iron);
+      for(const r of [1,.56]){
+        tube([[a,1.06-.214*r,.078],[a+dir*.133*r,1.06,.078],
+          [a,1.06+.214*r,.078]],.011,black);
       }
     }
-    block(p,1.48,0,.508,.052,.508,'#dcd7c9','white');
-    block(p,1.532,0,.544,.065,.544,'#f6f3e8','white');
-    lathe(p,1.597,0,[[.107,0],[.107,.026],[.074,.042],[.071,.089],[.098,.09]],black);
-    mesh(new T.SphereGeometry(.143,24,16).translate(p,1.793,0),'#fff5c7','gateGlobe');
+    block(a,.46,.066,.019,.377,.02,black);
+  }
 
+  // Clear the higher apron while leaving the arch and crest in place.
+  const crown=u=>1.53+.19*Math.cos(pi*(u-.045)/1.61);
+  // The two newer views show a screen behind the scrollwork. Leave the
+  // rosette gallery above it open. Form each leaf separately so that the
+  // meeting seam, hinges and the small clearance under the gate are real.
+  function screen(side){
+    const b=buf('metal',x,z),c=lin('#484147');
+    const uv=[[0,0],[1,0],[1,1],[0,1]];
+    for(let i=0;i<24;i++){
+      const a=.018+1.64*i/24,e=.018+1.64*(i+1)/24;
+      const pt=(u,v,h)=>point(side*u,h,v);
+      const ha=crown(a)-.181,he=crown(e)-.181;
+      for(const d of [-.026,-.014]){
+        const k=d<-.02?-1:1;
+        b.quad(pt(a,d,.162),pt(e,d,.162),pt(e,d,he),pt(a,d,ha),[-dz*k,0,dx*k],
+          uv,c,undefined,[.6,.6,.94,.94]);
+      }
+    }
+  }
+  function leaf(side){
+    screen(side);
     for(const u of [.041,1.654])
-      block(side*u,.073+lift,0,.052,crown(u)-.04-lift,.056,black);
-    for(const h of [.085,.344])block(side*.85,h+lift,0,1.63,.041,.046,black);
-    for(const h of [.187+lift,1.047]){
+      block(side*u,.138,0,.052,crown(u)-.105,.056,black);
+    for(const h of [.15,.409])block(side*.85,h,0,1.63,.041,.046,black);
+    for(const h of [.252,1.047]){
       block(side*1.671,h,0,.11,.076,.054,iron);
       lathe(side*1.661,h-.026,0,[[.037,0],[.037,.129],[0,.129]],black);
     }
@@ -103,74 +231,152 @@ export function gardenGate({x,z,dx,dz,ground,box,buf,lin,night,mats,walls}){
       });
       tube(pts,.022,black);
     }
-    // Lower hoop course and gilded studs on both faces.
+
+    // Five fluted gilt roses in the upper and lower band of each door.
     for(let i=0;i<5;i++){
-      const a=.207+i*.32;
-      ring(side*a,.236+lift,0,.108,.012,black);
-      for(const s of [-1,1])flower(side*(a+s*.111),.236+lift,0,.035);
-      if(i<4){
-        block(side*(a+.16),.118+lift,0,.016,.229,.017,iron);
-        block(side*(a+.16),.226+lift,0,.111,.014,.014,iron);
+      const a=.226+i*.317,u=side*a;
+      for(const h of [.3,crown(a)-.09]){
+        const r=h===.3?.104:.077;
+        ring(u,h,.003,r,.011,black);
+        for(const s of [-1,1]){
+          tube([[u+s*r*.75,h-r*.65,.008],[u,h,.013],[u+s*r*.75,h+r*.65,.008]],.008,iron,5);
+        }
+        flower(u,h,.025,h===.3?.04:.044);
       }
+      if(i<4)block(side*(a+.159),.183,0,.016,.229,.017,iron);
     }
     for(let i=0;i<7;i++){
-      const a=.24+i*.203,u=side*a,h=crown(a)-.18;
-      block(u,.365+lift,0,.026,h-.352-lift,.026,black);
+      const a=.239+i*.207,u=side*a,h=crown(a)-.182;
+      block(u,.43,0,.026,h-.415,.026,black);
       for(const s of [-1,1]){
-        curl(u,.388+lift,0,s,1,.053,.008,iron);
-        curl(u,h-.02,0,s,-1,.054,.008,iron);
-        curl(u,.78,s*.012,s,s,.058,.008,black);
+        // Mirror the little split leaves on each spindle. The longer
+        // drop curls fan out halfway down, with a pinch at the waist.
+        const mid=.777+.025*(i%2);
+        for(const dir of [-1,1]){
+          const k=mid+dir*.015,e=mid+dir*(dir===1?.181:.114);
+          tube([[u,k,.012],[u+s*.051,(k+e)/2,.012],[u+s*.062,e,.012]],.008,black,6);
+          curl(u+s*.062,e,.012,-s,dir,.034,.008,black);
+        }
+        curl(u,.445,.011,s,1,.046,.008,black);
+        cast([[u,mid-.03,.021],[u+s*.016,mid,.023],[u+s*.029,mid+.043,.02]],.009,iron);
       }
-      for(const H of [.55+lift,.76,h-.2])
-        lathe(u,H,0,[[.016,0],[.024,.006],[.024,.016],[.016,.023]],H===.76?gold:iron,'metal',1,8);
-      ring(u,h+.089,0,.078,.011,black);
-      flower(u,h+.09,0,.051);
-      for(const s of [-1,1])
-        tube([[u+s*.069,h+.045,0],[u,h+.09,0],[u+s*.066,h+.132,0]],.006,brass,6);
-    }
-    // Raised gilded crest follows the falling shoulder of each leaf.
-    for(let j=0;j<4;j++){
-      const a=.204+j*.394,h=crown(a),u=side*a;
-      for(const s of [-1,1]){
-        const r=.096-.009*j;
-        curl(u,h,0,s,1,r,.009,gold);
-        tube([[u,h+.003,0],[u+s*.062,h+.048,0],[u+s*.141,crown(a+side*s*.141)+.022,0]],.009,brass,9);
+      for(const H of [.519,.745,h-.062])
+        lathe(u,H,0,[[.016,0],[.02,.006],[.021,.016],[.014,.023]],iron,'metal',1,8);
+      if(i%2===1){
+        // Every other bar carries a twisted edge below the gallery.
+        const twist=Array.from({length:31},(_,j)=>[u+.014*Math.sin(j*1.1),
+          1.046+(h-1.081)*j/30,.011+.008*Math.cos(j*1.1)]);
+        tube(twist,.005,iron);
       }
-      flower(u,h+.051,-.007,.041);
     }
-    for(let j=0;j<7;j++){
-      const a=j*pi/14;
-      tube([[side*.04,1.719,0],[side*(.04+.078*Math.sin(a)),1.79+.026*Math.cos(a),0],
-        [side*(.04+.144*Math.sin(a)),1.807+.145*Math.cos(a),0]],.012,j%2?brass:gold,9);
-    }
-    flower(side*.055,1.773,-.013,.061);
-    // Backplates and accessible pulls on both sides.
-    for(const s of [-1,1]){
-      const u=side*.058;
-      block(u,.794,s*.034,.071,.256,.015,brass);
-      tube([[u,.828,s*.036],[u,.851,s*.099],[u,.99,s*.099],[u,1.015,s*.036]],.015,gold,16);
-    }
-  }
-  // The balcony photograph shows a small red tie on the centre stile.
-  // A folded cloth loop hangs from the upper hoop above the handles.
-  const knot=-.082;
-  function ribbon(path,w,colour){
-    const spine=new T.CatmullRomCurve3(path.map(v=>new T.Vector3(...v)));
-    const strip=new T.TubeGeometry(spine,14,w,6);
-    // Compress the cord across the gate for a soft, flattened ribbon.
-    strip.scale(1,1,.48).translate(knot,1.47,-.055);
-    mesh(strip,colour,'plain');
-  }
-  ribbon([[.02,.018,.04],[.031,.123,.012],[0,.158,.034],[-.018,.12,.023],[0,0,0]],.012,'#bc1d27');
-  for(const side of [-1,1]){
-    const turn=side*.088;
-    ribbon([[0,0,0],[turn,.066,-.02],[turn*1.26,.006,.001],[turn*.7,-.022,.009],[0,0,-.02]],
-      .023,side<0?'#e12742':'#b7122a');
-    ribbon([[0,0,0],[turn*.67,-.086,.012],[turn*.44,-.17,-.024],
-      [turn*.72,side<0?-.267:-.217,-.086]],.021,'#d91937');
-  }
-  mesh(new T.SphereGeometry(.039,10,6).scale(.86,1,.77).translate(knot,1.474,-.08),'#eb2e45','plain');
 
+    // The ornamented centre stile is much heavier than the other spindles.
+    for(let i=0;i<4;i++){
+      const h=.54+i*.275;
+      for(const sign of [-1,1]){
+        curl(side*.085,h,.017,side,sign,.077,.011,black);
+        curl(side*.218,h,.021,-side,sign,.044,.009,iron);
+        if(i===1||i===3){
+          for(const d of [-1,1])
+            cast([[side*.076,h,.027],[side*.095,h+(.022+.008*d)*sign,.035],
+              [side*.126,h+(.039+.008*d)*sign,.033],[side*.143,h+.063*sign,.025]],.011,gold);
+        }
+      }
+    }
+  }
+
+  // A pierced palmette at the peak. Its flutes return to the foot;
+  // the ribs shorten and turn out as they approach the shoulders.
+  function crest(side){
+    const rib=(path,r,c=gold,n=14)=>tube(path.map(([a,h])=>[side*a,h,0]),r,c,n);
+    rib([[.011,1.729],[.012,1.902],[.008,1.938],[.002,1.951]],.011,gold,11);
+    for(let j=0;j<4;j++){
+      const a=.042+j*.03,h=1.934-.041*j;
+      rib([[.022,1.737],[a*.55,1.772],[a,h-.036],[a-.007,h-.007],[a-.021,h-.009],
+        [.018,1.78]],.009,j%2?'#ebac4c':gold,20);
+    }
+    rib([[.024,1.738],[.059,1.777],[.088,1.77],[.09,1.746],[.067,1.749]],.01);
+    // A scroll turns back into the rise of the arch. Its returning tail
+    // meets the rail and the small counter-scroll carries a cast leaf.
+    for(let j=0;j<4;j++){
+      const x=.131+j*.372,k=[.91,1,.8,.65][j];
+      const relative=([u,h])=>[x+u,crown(x+u)+.016+h*k];
+      const scroll=(path,r,c=gold,n=16)=>rib(path.map(relative),r,c,n);
+      scroll([[-.012,.064],[.053,.032],[.14,.064],[.181,.134],[.217,.171],
+        [.271,.169],[.309,.124],[.298,.079],[.262,.069],[.244,.098],[.266,.116]],.008,gold,32);
+      scroll([[.179,.127],[.173,.05],[.214,.009],[.284,.006],[.338,.061],[.379,.064]],.008);
+      scroll([[.194,.027],[.158,.016],[.128,.035],[.134,.063]],.007,'#e7ac51',11);
+      scroll([[.309,.118],[.345,.14],[.339,.19],[.308,.204],[.291,.183],[.304,.169]],.006,gold,15);
+      scroll([[.064,.033],[.076,.004],[.101,.003],[.112,.042]],.007);
+      for(const s of [-1,1]){
+        cast([[.186,.14],[.209+s*.008,.169],[.228+s*.015,.198],[.253,.198]].map(p=>{
+          const [u,h]=relative(p);
+          return [side*u,h,s*.008];
+        }),.012,gold);
+      }
+      mesh(new T.SphereGeometry(.012,9,6).translate(side*(x+.266),relative([.266,.116])[1],0),gold);
+      if(j===3)scroll([[.379,.064],[.4,.052],[.415,.033],[.408,.009]],.009);
+    }
+  }
+  function pull(side){
+    // The two sculpted pulls stand forward of the lock. Flared ends
+    // sweep out from the solid brass grip into separate curling leaves.
+    const u=side*.148;
+    const stroke=([a,h,d])=>[u+side*a,h,d];
+    tube([[.018,.916,.022],[.007,.963,.093],[-.006,1.035,.119],
+      [.004,1.114,.109],[.021,1.16,.035]].map(stroke),.02,'#e5a74d',15);
+    for(const up of [-1,1]){
+      const h=1.035+.105*up;
+      mesh(new T.SphereGeometry(.034,12,8).scale(.96,1.4,.75).translate(u,h,.047),brass);
+      for(const s of [-1,1]){
+        cast([[-.007,h-.063*up,.114],[.012*s,h,.116],[.01+s*.04,h+.02*up,.089],
+          [.01+s*.036,h+.046*up,.056]].map(stroke),.018,gold);
+        cast([[0,h-.075*up,.123],[s*.013,h,.125],[s*.029,h+.041*up,.101],
+          [s*.019,h+.053*up,.09]].map(stroke),.009,'#ffdc84');
+      }
+      cast([[0,h-.04*up,.131],[.005,h+.025*up,.114],[0,h+.06*up,.049]].map(stroke),.018,gold);
+    }
+  }
+  for(const s of [-1,1]){
+    leaf(s);
+    crest(s);
+    pull(s);
+  }
+  cast([[0,1.87,0],[0,1.937,0],[0,1.977,0]],.018,gold);
+  // Narrow overlap strip behind the pair of meeting stiles.
+  block(0,.144,-.015,.046,1.571,.017,'#17161a');
+  block(0,1.537,-.012,.033,.197,.018,iron);
+  ring(.084,.994,.039,.026,.007,'#bbb193');
+  mesh(new T.SphereGeometry(.019,10,6).translate(.084,.994,.04),iron);
+  block(.301,1.092,.023,.083,.13,.017,'#696363');
+  block(.301,1.103,.033,.071,.078,.01,'#595457');
+  for(let j=0;j<5;j++)block(.301,1.111+.011*j,.039,.055,.004,.003,'#807a71');
+  mesh(new T.SphereGeometry(.007,8,5).translate(.301,1.201,.036),'#a69a87');
+
+
+  // Slide bolt, striker and inspection label on the courtyard face.
+  block(.105,1.033,-.044,.192,.098,.041,'#9d9685');
+  block(-.05,1.042,-.047,.071,.084,.046,'#675c49');
+  block(.048,1.069,-.069,.227,.025,.017,'#d0bf9e');
+  block(.123,1.093,-.079,.019,.042,.025,'#57534a');
+  for(const u of [-.064,.177])for(const h of [1.055,1.105]){
+    mesh(new T.SphereGeometry(.006,8,4).translate(u,h,-.071),'#c3b7a7');
+  }
+  tube([[.119,1.109,-.076],[.119,1.114,-.115],[.153,1.122,-.121]],.011,'#77674b',7);
+  block(.355,1.027,-.03,.103,.109,.005,'#efece3','white');
+  for(const h of [1.07,1.086,1.103])
+    block(.355,h,-.034,.076,.004,.003,'#99938a');
+  // The backing is plain on the garden face apart from some abrasion
+  // near the foot of the bolted leaf, concentrated at the meeting edge.
+  const panel=buf('metal',x,z);
+  for(let i=0;i<93;i++){
+    const u=.081+1.49*((i*83%97)/97)**2;
+    const h=.192+.142*((i*37%99)/99)**2;
+    const w=.004+.018*((i*21%41)/41);
+    const path=[[u-w,h],[u-.33*w,h+.005],[u+w,h+.002],[u+.56*w,h-.004]];
+    panel.quad(...path.map(([a,b])=>point(a,b,-.0275)),[dz,0,-dx],[[0,0],[1,0],[1,1],[0,1]],
+      lin(i%4?'#4f4340':'#5f514a'));
+  }
   // Oval ceramic washbasin, trap, drain grate and swan neck tap.
   const u=1.935;
   block(u,.665,-.284,.41,.194,.1,'#ecebe2','white');

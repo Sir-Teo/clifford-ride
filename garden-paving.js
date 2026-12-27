@@ -54,3 +54,42 @@ export function gardenPaving(rng){
   map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
   return new MeshStandardMaterial({map,roughness:.77,vertexColors:true,side:DoubleSide});
 }
+
+// The entrance uses interlocking rose and buff slabs in several sizes.
+// Make the bed on a 20 cm grid, then fit the larger stones first. Cutting
+// at a whole slab keeps the 4 m repeat continuous even across the sill.
+export function gateStone(rng){
+  const n=20,step=32,size=n*step,r=rng(18204);
+  const pixels=new Uint8ClampedArray(size*size*4);
+  const laid=new Uint8Array(n*n);
+  const sizes=[[1,2],[2,1],[2,2],[2,1],[1,2],[1,1],[3,2],[2,3]];
+  function fits(i,j,w,h){
+    if(i+w>n||j+h>n)return false;
+    for(let a=i;a<i+w;a++)for(let b=j;b<j+h;b++)if(laid[a+n*b])return false;
+    return true;
+  }
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+    if(laid[i+j*n])continue;
+    let [w,h]=sizes[Math.floor(r()*sizes.length)];
+    if(!fits(i,j,w,h)){
+      w=fits(i,j,2,1)?2:1;h=w===1&&fits(i,j,1,2)?2:1;
+    }
+    for(let k=0;k<h;k++)laid.fill(1,(j+k)*n+i,(j+k)*n+i+w);
+    const phase=7*r(),rose=r()*18,base=171+23*(r()+r()-1);
+    for(let y=0;y<h*step;y++)for(let x=0;x<w*step;x++){
+      const off=((j*step+y)*size+i*step+x)*4;
+      const joint=Math.min(x,y,w*step-x,h*step-y),speckle=(r()-.5)*23;
+      const vein=Math.sin(x*.117+y*.17+phase)+Math.cos(x*.22-y*.24);
+      const toe=joint===0?-85:joint===1?(x===1||y===1?8:-23):joint<4?-7:0;
+      const l=base+speckle+4*vein+toe-(joint<3&&r()<.075?32:0);
+      pixels[off]=l+17+rose;pixels[off+1]=l;pixels[off+2]=l-14+rose*.57;
+      pixels[off+3]=255;
+    }
+  }
+  const map=new DataTexture(new Uint8Array(pixels.buffer),size,size);
+  map.colorSpace=SRGBColorSpace;
+  map.wrapS=map.wrapT=RepeatWrapping;
+  map.minFilter=LinearMipmapLinearFilter;map.magFilter=LinearFilter;
+  map.generateMipmaps=true;map.anisotropy=8;map.needsUpdate=true;
+  return new MeshStandardMaterial({map,roughness:.84,vertexColors:true,side:DoubleSide});
+}

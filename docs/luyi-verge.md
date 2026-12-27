@@ -1,8 +1,14 @@
 # 绿怡花园 · Parking along the east lane
 
-[Look south between the villa roofs and 学院路](https://teozeng.dev/clifford-ride/#schoolside). The first short line of cars starts about 28 m south of 十八街. A second group sits between 十五街 and 十三街. The [three vehicles near the gate](garden-lane.md) have their own positions and paving.
+[Look south between the villa roofs and 学院路](https://teozeng.dev/clifford-ride/#schoolside). Two of the short groups are visible to the south. One starts about 28 m south of 十八街. The next sits between 十五街 and 十三街. The [three vehicles near the gate](garden-lane.md) have their own positions and paving.
 
-## Reading the two groups
+## North from the junction
+
+[Look out from the balcony](https://teozeng.dev/clifford-ride/#garden) past the no-entry sign. The more recent photographs show the rear of a white car and a grey car facing back towards the junction. The model places those two beyond the black Infiniti on the same side of the service lane, with the white car closer to the junction. Their positions and the exact body styles are estimates. This is a different parking snapshot from the earlier balcony view.
+
+The two cars stand on a single unmarked strip about 12 m long. Its crossfall tapers to meet the Infiniti’s paving at the same height. The small tree belt continues between the cars and the boundary fence.
+
+## Reading the two southern groups
 
 The supplied aerial shows vehicles under the trees along the eastern edge of the service lane. Esri World Imagery Wayback release 13192 resolves two groups well enough to estimate spacing. Use tile column 427185 at zoom 19 and read from the top left.
 
@@ -15,6 +21,6 @@ The [placement checks](../tests/luyi-verge.test.mjs) interpolate between the adj
 
 ## In the ride
 
-[Both shoulders](../luyi-verge.js) follow the east side of road 635. The original generated diagonal parking would occupy part of its 5.5 m carriageway. The longer axes of the vehicles in the two images follow the lane. The model keeps each vehicle outside the full road width, drops the east kerb along both approaches and carries the affected planting to the garden edge. The extent and finish of the paving, vehicle types, colours and directions are estimates. Occupancy can change.
+[All three shoulders](../luyi-verge.js) follow the east side of road 635. The original generated diagonal parking would occupy part of its 5.5 m carriageway. The longer axes of the vehicles in the two images follow the lane. The model keeps each vehicle outside the full road width, drops the east kerb along all three approaches and carries the affected planting to the garden edge. The extent and finish of the paving, vehicle types, colours and directions are estimates. Occupancy can change.
 
 Run `node --test tests/luyi-verge.test.mjs` to check the vehicle outlines, vegetation, kerbs and tyre heights.

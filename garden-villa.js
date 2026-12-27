@@ -3,6 +3,7 @@ import {gardenCollector} from './garden-block.js';
 import {gardenRowRoof} from './garden-row-roof.js';
 import {gardenVeranda} from './garden-verandas.js';
 import {gardenPorch} from './garden-porch.js';
+import {gardenNo2} from './garden-no2.js';
 import {wallSeed} from './architecture.js';
 import {dquPlants} from './dqu-plants.js';
 
@@ -143,7 +144,7 @@ function condenser({metal,block,paint,stone,dark,lin,u,d,y,edge}){
 
 // Detached courtyard house. Local +u is to the right from the garden and
 // +v faces the garden. Heights are measured from the entry landing.
-export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan}){
+export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan,mats,cv,tx}){
   const street=plan??(feature?villaPlan(11):null);
   const design=street??rowPlan;
   const dx=front,dz=0,yaw=Math.atan2(-dz,dx);
@@ -278,24 +279,13 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
         }
       }
     }
+    if(feature)continue;
     // Wrap the broad front window around a narrow corner post.
     const bayHead=Math.min(head,H-.29);
     const setBack=rowPlan?[.26,.455,.17,.365][rowPlan.rear]:design?.variant%3===0?.32:.118;
     const baySill=design?.variant%4===1&&j>0?y+.46:sill;
     wall([k,b],[a,b],y,H,baySill,bayHead,[.31,a-k-setBack],design?.lights??4);
     wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
-    if(feature&&j===2){
-      // A partly lowered woven shade breaks the alignment of the living
-      // room lights. Fit the fabric inside each upper glazing bar.
-      const span=a-k-setBack-.31;
-      for(let m=0;m<design.lights;m++){
-        const u=k+.31+(m+.5)*span/design.lights;
-        const w=span/design.lights-.094,h=.81+(m<2?.19:0);
-        const top=bayHead-.342;
-        block(u,top-h,b-.086,w,h,.006,'#777870','plain');
-        block(u,top-h-.018,b-.083,w,.022,.011,'#5b5e58','metal');
-      }
-    }
     if(design){
       // A projecting sill and painted pilasters frame the wraparound window.
       const trim=design.variant%3===0?grey:white;
@@ -384,7 +374,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
         block(u,y+.795,f+.14,.033,.216,.033,aluminium,'metal');
       }
       if(!plan&&!infill)for(let i=0;i<=4;i++)block(left+.065+i*(span-.13)/4,y+.795,edge-.065,.034,.231,.034,aluminium,'metal');
-      if(!plan&&!infill&&(feature||r()<.46)){
+      if(!plan&&!infill&&r()<.46){
         const s=mid+(r()<.5?.851:-.851);
         block(s,y+.669,edge-.243,1.39,.063,.267,grey,'white');
         dquPlants({s:s*mirror,y:y+.732,d:edge-.242,w:1.32,point:(u,h,v)=>P(mirror*u,h,v),
@@ -393,36 +383,29 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     }
   }
   if(feature){
-    // The additional balcony overlooks the end of 18th Street.
-    const mid=(a+k)/2,span=a-k+.12,edge=b+1.17;
-    block(mid,fh-.17,b+.56,span,.2,1.25,cream);
-    for(const h of [.08,.94,1.015])block(mid,fh+h,edge,span,.045,.054,aluminium,'metal');
-    for(let i=0;i<28;i++)block(mid-span/2+span*i/27,fh,edge,.026,1.04,.029,aluminium,'metal');
-    for(const side of [-1,1]){
-      const u=mid+side*(span-.052)/2;
-      block(u,fh,b+.58,.052,1.04,1.17,cream);
-      block(u,fh+1.04,b+.58,.072,.044,1.22,aluminium,'metal');
+    gardenNo2({x,z,block,P,N,a,b,k,f,fh,foundation,buf,lin,rng,seed,mats,cv,tx,
+      glassUV,pane,condenser});
+  }else{
+    // Portico roof ties into the first balcony. Smooth columns with a base
+    // and capital distinguish the entrance from the tiled living-room bay.
+    block(-.19,fh-.203,f+.92,1.91,.223,1.84,white,'white');
+    for(const u of [-core+.215,-1.13,entry-.138]){
+      block(u,foundation,f+1.637,.258,fh-foundation-.17,.258,white,'white');
+      for(const h of [foundation,fh-.353])
+        block(u,h,f+1.637,.324,h===foundation?.219-foundation:.166,.324,grey,'white');
+    }
+    // Visitor bell on the sheltered face, paired overhead light fittings.
+    block(entry-.109,1.228,f+.033,.108,.196,.081,aluminium,'metal');
+    block(entry-.109,1.252,f+.079,.046,.046,.017,grey,'metal');
+    for(const u of [-.653,.197]){
+      block(u,fh-.258,f+.69,.193,.056,.193,aluminium,'metal');
+      block(u,fh-.275,f+.69,.142,.018,.142,'#fff1c2','white');
+    }
+    if(plan){
+      gardenPorch({style,block,point:P,buf,x,z,lin,foundation,fh,f,b,a,k,entry,core});
     }
   }
-  // Portico roof ties into the first balcony. Smooth columns with a base
-  // and capital distinguish the entrance from the tiled living-room bay.
-  block(-.19,fh-.203,f+.92,1.91,.223,1.84,white,'white');
-  for(const u of [-core+.215,-1.13,entry-.138]){
-    block(u,foundation,f+1.637,.258,fh-foundation-.17,.258,white,'white');
-    for(const h of [foundation,fh-.353])
-      block(u,h,f+1.637,.324,h===foundation?.219-foundation:.166,.324,grey,'white');
-  }
-  // Visitor bell on the sheltered face, paired overhead light fittings.
-  block(entry-.109,1.228,f+.033,.108,.196,.081,aluminium,'metal');
-  block(entry-.109,1.252,f+.079,.046,.046,.017,grey,'metal');
-  for(const u of [-.653,.197]){
-    block(u,fh-.258,f+.69,.193,.056,.193,aluminium,'metal');
-    block(u,fh-.275,f+.69,.142,.018,.142,'#fff1c2','white');
-  }
-  if(plan){
-    gardenPorch({style,block,point:P,buf,x,z,lin,foundation,fh,f,b,a,k,entry,core});
-  }
-  if(design){
+  if(design&&!feature){
     // Actual depth at the eaves is visible from the street. Narrow shadow
     // bands wrap the projecting room and continue along the return walls.
     for(const [h,d,w,c] of [[high-.34,.14,.082,grey],[high-.24,.22,.14,white]]){

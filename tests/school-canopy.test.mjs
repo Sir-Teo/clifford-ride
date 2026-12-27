@@ -126,7 +126,7 @@ test('the paired tree rows retain the mapped footway and break before the roof',
     assert.ok(!blocksSchoolCanopy(t));
     assert.ok(t.s>1&&t.s<1.6);
   }
-  const inside=gardenTrees.filter(t=>t.crown===0&&t.x===226.34);
+  const inside=gardenTrees.filter(t=>t.crown===0&&t.x===(t.z===-543?227.05:226.34));
   assert.equal(inside.length,3);
   for(const t of inside)assert.ok(t.x<gardenFenceX(t.z)&&!blocksSchoolCanopy(t));
 });

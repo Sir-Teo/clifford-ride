@@ -22,7 +22,7 @@ export function entranceSpan({x,seed},rng){
 // The low globes are seated on the same dark shoes as the square lanterns.
 // Use the opal glass and night lighting of the corner gate, with fewer rings.
 const globe=new SphereGeometry(.137,12,7);
-function pierGlobe(buf,x,y,z){
+export function pierGlobe(buf,x,y,z){
   const b=buf('gateGlobe',x,z),base=b.nv;
   const {position:p,normal:n}=globe.attributes;
   for(let i=0;i<p.count;i++)

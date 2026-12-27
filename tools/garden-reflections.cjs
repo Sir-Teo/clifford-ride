@@ -1,4 +1,4 @@
-// Bake only the street around the stationary cars. Leave sky transparent
+// Bake the street and courtyard reflected in the cars and windows. Leave sky transparent
 // so the ride can still reflect the live sky at dusk and in the rain.
 // Serve the repo locally, then run with Node and Playwright installed.
 // node tools/garden-reflections.cjs http://127.0.0.1:8000/
@@ -26,6 +26,7 @@ async function bake(){
     assert.deepEqual(errors,[]);
     console.log("Capturing static street");
     await page.evaluate(async()=>{
+      const W=await import('./world.js');
       const T=await import('./lib/three.module.min.js');
       const {S,R,tick}=ride;
       tick(.016);
@@ -59,14 +60,22 @@ async function bake(){
       const rect=new T.WebGLRenderTarget(512,256);
       R.setClearColor(0,0);
       R.shadowMap.autoUpdate=false;
-      window.sampleCar=(name,i)=>{
-        const car=S.getObjectByName(name);
-        car.getWorldPosition(capture.position);
-        capture.position.y+=i===0?1.25:1.43;
-        car.visible=false;
+      window.sampleView=(name,i)=>{
+        const car=name?S.getObjectByName(name):null;
+        if(name){
+          if(!car)throw Error('Missing vehicle '+name);
+          car.getWorldPosition(capture.position);
+          capture.position.y+=i===0?1.25:1.43;
+          car.visible=false;
+        }else{
+          // Between the west sliding window and its railing, looking
+          // towards the courtyard. Exclude any previous reflection.
+          capture.position.set(206.54,28.41,-507.76);
+          for(const child of S.children)if(child.material===W.mats.no2Canopy)child.visible=false;
+        }
         R.shadowMap.needsUpdate=true;
         capture.update(R,S);
-        car.visible=true;
+        if(car)car.visible=true;
         R.setRenderTarget(rect);
         R.render(quad,cam);
         const data=new Uint8Array(512*256*4);
@@ -79,12 +88,19 @@ async function bake(){
       window.atlas=atlas;
     });
     for(const [i,name] of ['Mercedes-Benz GLC 350','Infiniti QX80'].entries()){
-      const position=await page.evaluate(([name,i])=>sampleCar(name,i),[name,i]);
+      const position=await page.evaluate(([name,i])=>sampleView(name,i),[name,i]);
       console.log(name,position);
     }
     const data=await page.evaluate(()=>atlas.toDataURL('image/webp',.94));
+    const court=await page.evaluate(()=>{
+      atlas.height=256;
+      sampleView(null,0);
+      return atlas.toDataURL('image/webp',.96);
+    });
+    assert.ok(court.startsWith('data:image/webp;base64,'));
     assert.ok(data.startsWith('data:image/webp;base64,'));
     assert.deepEqual(errors,[]);
+    writeFileSync(resolve(__dirname,'../tex/garden-window.webp'),Buffer.from(court.split(',')[1],'base64'));
     writeFileSync(resolve(__dirname,'../tex/garden-street.webp'),Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 }

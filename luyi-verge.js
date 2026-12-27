@@ -1,10 +1,15 @@
-// Two short runs of vehicles along the east edge of the service lane.
+// Three short runs of vehicles along the east edge of the service lane.
 // See docs/luyi-verge.md for the roof positions and uncertain stretches.
 // These are outside the cross streets and separate from the three cars
 // at the oblique entrance to 十八街.
 const pearl=[.89,.89,.87],silver=[.49,.53,.57],grey=[.15,.16,.18],
   ink=[.023,.026,.033],claret=[.27,.032,.021];
 const runs=[
+  // From the balcony the white saloon shows its rear screen and the
+  // grey hatch beyond faces us. Continue the unmarked QX80 apron north
+  // towards 十九街, following this segment of the fitted road.
+  {start:-550.69,end:-538.73,origin:-524,x:221.22,slope:.82/57.6,joinsApron:true,
+    cars:[[-547.44,2,[.31,.34,.36],.047,.018],[-541.91,0,pearl,-.026,Math.PI-.023]]},
   {start:-499.4,end:-464.7,origin:-460.4,x:220.9,slope:-.32/63.6,
     cars:[[-496.1,1,pearl,.04,.014],[-485.2,0,silver,-.045,-.012],
       [-478.35,2,ink,.025,Math.PI+.018],[-468.55,4,grey,-.06,.003]]},
@@ -61,11 +66,12 @@ export function luyiVerge({ground,buf}){
   for(const run of runs){
     const cars=carsFor(run),batch=buf('lane',run.x+4,run.start);
     const count=Math.ceil((run.end-run.start)/3.26);
-    const p=(u,z,y)=>{
+    const p=(u,z)=>{
       const x=edge(run,z)+u;
-      return [x,ground(x,z)+y,z];
+      // Flatten the last metre to the apron’s 124 mm offset at its seam.
+      const fall=run.joinsApron?Math.min(1,run.end-z):1;
+      return [x,ground(x,z)+.124+.014*(u/width)*fall,z];
     };
-    const lift=u=>.124+.014*(u/width);
     const skirt=(a,b,n)=>{
       const u=[a[0],-.022,a[2]],v=[b[0],-.022,b[2]];
       u[1]+=ground(u[0],u[2]);v[1]+=ground(v[0],v[2]);
@@ -78,7 +84,7 @@ export function luyiVerge({ground,buf}){
       const steps=[a,a+.026,a+.38,a+.92,a+1.52,b-.93,b-.4,b-.026,b];
       for(const [j,z] of steps.entries()){
         for(const [k,[u,tint]] of cross.entries()){
-          const [x,y]=p(u,z,lift(u));
+          const [x,y]=p(u,z);
           let light=shade*tint*(j===0||j===steps.length-1?.65:1);
           for(const car of cars){
             const length=car.parkModel===4?1.81:2.24;
@@ -89,9 +95,9 @@ export function luyiVerge({ground,buf}){
           if(j&&k)batch.tri(id-n-1,id-1,id,id-n-1,id,id-n);
         }
       }
-      skirt(p(width,a,lift(width)),p(width,b,lift(width)),[1,0,-run.slope]);
+      skirt(p(width,a),p(width,b),[1,0,-run.slope]);
     }
-    skirt(p(0,run.start,lift(0)),p(width,run.start,lift(width)),[0,0,-1]);
-    skirt(p(width,run.end,lift(width)),p(0,run.end,lift(0)),[0,0,1]);
+    skirt(p(0,run.start),p(width,run.start),[0,0,-1]);
+    if(!run.joinsApron)skirt(p(width,run.end),p(0,run.end),[0,0,1]);
   }
 }

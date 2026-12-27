@@ -40,11 +40,12 @@ export function speedHumps(roads,roadH,crossings){
       }
     }
   }
-  // The 福临十一街 and 福祥八街 corner photographs each show a short strip.
+  // Short strips at two estate corners and just west of the gate on 十八街.
   // Use the same three-metre mesh grid as the avenue strips.
   for(const [enabled,id,name,vertex,offset] of [
     [D?.bqu,261,'福华十一街',1,17],
-    [D?.aqu,251,'福华八街',2,14]
+    [D?.aqu,251,'福华八街',2,14],
+    [D?.academy,628,'绿怡花园十八街',0,69]
   ]){
     const r=roads[id];
     if(!enabled||r?.n!==name)continue;

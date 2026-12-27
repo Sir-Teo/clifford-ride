@@ -81,9 +81,9 @@ test('the full garden strip follows the change from six to four homes per row',(
   for(const [i,r] of roofs.entries())assert.ok(!roofs.some((q,j)=>j!==i&&overlaps(q,r)),villas[i].seed);
 });
 
-function balconyCamera(){
-  const {x,z,p,yaw,d}=view,y=W.ground(x,z);
-  const cam=new PerspectiveCamera(G.gardenFov,4/3,.05,1000);
+function balconyCamera(pose=view,aspect=4/3){
+  const {x,z,p,yaw,d,fov=G.gardenFov,focus=0}=pose,y=W.ground(x,z)+focus;
+  const cam=new PerspectiveCamera(fov,aspect,.05,1000);
   cam.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
   cam.lookAt(x,y,z);
   cam.updateMatrixWorld();
@@ -103,6 +103,25 @@ test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
   }
   const horizon=480*(1-Math.tan(view.p)/Math.tan(G.gardenFov*Math.PI/360));
   assert.ok(Math.abs(horizon-249)<5);
+});
+
+test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{
+  const cam=balconyCamera(G.gardenLook('#terrace'),16/9);
+  const screen=v=>{
+    const q=v.project(cam);
+    assert.ok(q.z<1);
+    return [(1+q.x)*640,(1-q.y)*360];
+  };
+  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
+  const [gx,gy]=screen(new Vector3(c.x,sill+1.951,c.z));
+  // Use the centre of the actual round sign above the blue street plate.
+  const {P}=cells.gardenSign;
+  const [sx,sy]=screen(new Vector3().fromArray(P,12).lerp(new Vector3().fromArray(P,18),.5));
+  // The second photo has a different lens and unknown eye height.
+  // Allow 5% of each dimension but keep the sign on the correct side.
+  assert.ok(Math.abs(gx-705)<64&&Math.abs(gy-446)<36,[gx,gy]);
+  assert.ok(Math.abs(sx-803)<64&&Math.abs(sy-269)<36,[sx,sy]);
+  assert.ok(sx>gx&&sy<gy-145);
 });
 
 test('both planted beds frame the parked vehicles, gate and globes on the balcony',()=>{
@@ -150,7 +169,7 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   assert.ok(home.z>eye[1]&&eye[1]>c.z&&c.z>edge+cross.w/2);
   assert.ok(eye[0]<c.x&&c.x<east&&-c.dz>0&&c.dx<-.9);
   // The camera peers over the projecting balcony, within its side rails.
-  const rail=boxes.find(q=>q.d===.027 && q.w>2 && Math.abs(q.x-home.x)<home.w &&
+  const rail=boxes.find(q=>q.d===.028 && q.w>2 && Math.abs(q.x-home.x)<home.w &&
     q.z<home.z-home.d && q.z>home.z-home.d-1.5);
   assert.ok(rail && Math.abs(eye[0]-rail.x)<rail.w);
   assert.ok(eye[1]>=rail.z-.3 && eye[1]<rail.z-rail.d,'the lens clears the handrail');
@@ -189,7 +208,7 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
   }
   for(const [x,z,u,v] of walls)for(let j=0;j<=8;j++)
     assert.ok(W.roadGap(x+(u-x)*j/8,z+(v-z)*j/8)>.5);
-  for(const k of ['tile','gardenTile','pave']){
+  for(const k of ['tile','gardenTile','gateStone','pave']){
     const {P,nv}=cells[k];
     for(let i=0;i<nv;i++)assert.ok(W.roadGap(P[3*i],P[3*i+2])>.07,[k,P[3*i],P[3*i+2]]);
   }
@@ -198,18 +217,18 @@ test('the balcony looks across the east end of 十八街 toward the school',()=>
 test('sign text runs left to right from the intended viewing side',()=>{
   assert.ok(letters.includes('绿怡花园十八街')&&letters.includes('2'));
   const {P,N,U,nv}=cells.gardenSign;
-  assert.equal(nv,32);
-  assert.ok(letters.includes('20')&&letters.includes('⬆'));
+  assert.equal(nv,40);
+  assert.ok(letters.includes('20')&&letters.includes('18街2号'));
   for(let i=0;i<nv;i+=4){
     const nx=N[i*4],nz=N[i*4+2];
-    if(i===16)assert.ok(nx>0&&nz<-.9);
-    if(i>=20)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
+    if(i===16||i===20)assert.ok(nx>0&&nz<-.9);
+    if(i>=24)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
     const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
     assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }
 });
 
-test('three school-facing round plates have blank west backs and paired clamps',()=>{
+test('four school-facing round plates have blank west backs and paired clamps',()=>{
   const face=cells.gardenSign,{P,N,nv}=cells.metal;
   let plates=0;
   for(let i=0;i<face.nv;i+=4){
@@ -228,7 +247,7 @@ test('three school-facing round plates have blank west backs and paired clamps',
     assert.ok(clamps.some(q=>q.y<y)&&clamps.some(q=>q.y>y));
     plates++;
   }
-  assert.equal(plates,3);
+  assert.equal(plates,4);
 });
 
 test('original props and marked parking leave the new garden walls and three cars clear',()=>{
@@ -343,7 +362,7 @@ test('both rows put their projecting glazed bays at the west end',()=>{
 });
 
 test('courtyard paving follows grade and darkens at both beds and gate piers',()=>{
-  const {P,C,nv}=cells.gardenTile;
+  const {P,C,nv}=cells.gateStone;
   const sample=(u,v)=>{
     const [x,z]=G.courtPoint(u,v);
     let nearest=.15,index=-1;

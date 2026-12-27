@@ -279,6 +279,39 @@ async function run(browser,label){
   if(button){
     assert.equal(await page.evaluate(()=>ride.mode),'air');
     assert(await buttonEl.isVisible(),'ride button missing');
+    // Changing viewpoint should snap within one tick. It must leave the
+    // guided start usable after going through the uphill and downhill views.
+    for(const hash of ['#portico','#terrace','#garden','#no2']){
+      await page.selectOption('#gardenFacing',hash);
+      const shot=await page.evaluate(async hash=>{
+        const {gardenView,gardenLook,gardenFov}=await import('./garden-lane.js');
+        const {cam,tick}=ride;
+        tick(1/60);
+        const v=gardenLook(hash)??gardenView;
+        const {x,z,yaw,p,d}=v;
+        const error=Math.hypot(cam.position.x-x-Math.sin(yaw)*Math.cos(p)*d,
+          cam.position.z-z-Math.cos(yaw)*Math.cos(p)*d);
+        const r=document.querySelector('#gardenStop').getBoundingClientRect();
+        return {hash:location.hash,inside:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
+          error,zoom:hash==='#no2'?cam.fov>=73&&cam.fov<=76:cam.fov===(v.fov??gardenFov)};
+      },hash);
+      assert.equal(shot.hash,hash);
+      assert.ok(shot.inside&&shot.zoom&&shot.error<.01,JSON.stringify(shot));
+      if(hash==='#terrace'){
+        const before=await page.evaluate(()=>({p:ride.cam.position.toArray(),yaw:ride.lk.yaw}));
+        await page.mouse.move(190,260);
+        await page.mouse.wheel(0,-120);
+        await page.mouse.down();
+        await page.mouse.move(132,298,{steps:4});
+        await page.mouse.up();
+        const after=await page.evaluate(()=>{
+          for(let i=0;i<12;i++)ride.tick(.05);
+          return {p:ride.cam.position.toArray(),zoom:ride.cam.zoom,yaw:ride.lk.yaw};
+        });
+        assert.deepEqual(after.p,before.p,'looking around must keep the camera on the balcony');
+        assert.ok(after.zoom>1.1&&Math.abs(after.yaw-before.yaw)>.04,JSON.stringify(after));
+      }
+    }
     await buttonEl.tap();
   }
   const report=await page.evaluate(async()=>{

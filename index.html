@@ -24,7 +24,11 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
 #gardenStop{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 10px 10px 17px;background:#123730f2;border-radius:18px;box-shadow:0 4px 18px #09251f40}
 #gardenStop b{font-size:18px}
-#gardenFacing{display:block;color:#dfede5;font-size:13px}
+#gardenStop label{display:block;position:relative;color:#d8ebe3}
+#gardenStop label::after{content:'';position:absolute;top:10px;right:6px;width:6px;height:6px;border:solid #f6dbac;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+#gardenFacing{display:block;width:100%;appearance:none;background:#ffffff0a;border:none;border-bottom:1px solid #ffffff44;border-radius:4px 4px 0 0;color:inherit;padding:4px 24px 4px 5px;font-weight:500;font-family:inherit;font-size:14px;line-height:1.5;cursor:pointer}
+#gardenFacing:hover{background:#ffffff1a}
+#gardenFacing option{color:white;background:#123730}
 #gardenStop .actions{display:flex;flex-wrap:wrap;gap:7px}
 #gardenRide{background:#f6dbac;color:#182f28}
 #gardenRide:hover{background:#ffedca}
@@ -35,6 +39,10 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   #gardenStop{flex-direction:column;gap:6px;width:min(92%,350px);align-items:stretch;padding:10px 12px}
   #gardenStop button{flex:auto;padding:0 8px}
   #gardenStop b{font-size:16px}
+}
+@media(min-width:621px) and (max-height:630px){
+  #gardenStop{bottom:10px;padding:6px 7px 6px 12px;gap:11px}
+  #gardenStop b{display:none}
 }
 #head{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(18px,env(safe-area-inset-top));text-shadow:0 1px 10px rgba(0,30,40,.55);pointer-events:none;max-width:60vw}
 #head h2{margin:0;font-size:clamp(26px,4.4vw,42px);line-height:1.05;font-weight:700}
@@ -205,7 +213,12 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
 <aside id="gardenStop" hidden>
-  <div><b>绿怡花园18街2号</b><small id="gardenFacing"></small></div>
+  <div><b>绿怡花园18街2号</b><label><select id="gardenFacing" aria-label="Viewpoint">
+      <option value="#no2"></option>
+      <option value="#portico"></option>
+      <option value="#terrace"></option>
+      <option value="#garden"></option>
+    </select></label></div>
   <div class="actions">
     <button type="button" id="gardenRide"></button>
     <button type="button" id="gardenMap"></button>

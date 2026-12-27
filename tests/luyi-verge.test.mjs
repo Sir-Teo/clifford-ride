@@ -4,7 +4,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
-import {gardenBlocked,gardenTrees,gardenCuts,gardenFenceX} from '../garden-lane.js';
+import {gardenBlocked,gardenTrees,gardenCuts,gardenFenceX,gardenSpaces,gardenAprons} from '../garden-lane.js';
 import {luyiVerge,luyiCars,onLuyiVerge} from '../luyi-verge.js';
 import {footprint,poseParkedCars,parkingHeights} from '../parking-pose.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
@@ -17,17 +17,43 @@ const before=structuredClone(items),cars=luyiCars(items);
 const lane=new W.Buf();
 luyiVerge({ground:W.ground,buf:name=>{assert.equal(name,'lane');return lane}});
 
-test('the two roof groups agree with the aerial spacing and stay completely off the lane',()=>{
-  assert.equal(road.w,5.5);
-  assert.equal(cars.length,8);
-  const vegetation=[...items,...gardenTrees].filter(t=>t.k<3&&t.x>220&&t.x<230);
-  let last=-Infinity;
-  for(const [i,car] of cars.entries()){
-    const {x,z,s,parkModel}=car;
+test('the two southern roof groups agree with the aerial spacing',()=>{
+  assert.equal(cars.length,10);
+  for(const [i,{z}] of cars.slice(2).entries()){
     // Local interpolation between the two cross streets visible either
     // side of each group in the 13192 mosaic, north to south.
     const py=i<4?205+232*(z+524)/63.6:819+169*(z+350.6)/45.2;
     assert.ok(Math.abs(py-[307,347,371,407,873,894,921,946][i])<3);
+  }
+});
+
+test('the balcony pair reaches the QX80 slab without a lip or painted bays',()=>{
+  const [grey,white]=cars,infiniti=gardenSpaces.find(t=>t.vehicle==='qx80');
+  assert.ok(grey.z<white.z&&white.z<infiniti.z);
+  assert.ok(Math.cos(grey.s)>.99&&Math.cos(white.s)<-.99);
+  assert.ok(white.c.every((channel,i)=>channel>grey.c[i]+.45));
+  const [west,east,seam]=gardenAprons[gardenSpaces.indexOf(infiniti)];
+  const length=pack.head.cars[white.parkModel].geo.s[2];
+  assert.ok(infiniti.z-infiniti.halfLength-(white.z+length/2)>.65);
+  let matched=0;
+  for(let i=0;i<lane.nv;i++){
+    const [x,y,z]=lane.P.subarray(i*3,i*3+3);
+    if(z> -500)continue;
+    assert.ok(z<=seam+.0001);
+    if(Math.abs(z-seam)>.0001||lane.N[i*4+1]!==127||x<west)continue;
+    assert.ok(x<east);
+    assert.ok(Math.abs(y-W.ground(x,z)-.124)<.0001);
+    matched++;
+  }
+  assert.ok(matched>8);
+});
+
+test('all three groups stay completely off the lane and clear of one another',()=>{
+  assert.equal(road.w,5.5);
+  const vegetation=[...items,...gardenTrees].filter(t=>t.k<3&&t.x>220&&t.x<230);
+  let last=-Infinity;
+  for(const [i,car] of cars.entries()){
+    const {x,z,s,parkModel}=car;
     assert.ok(!blocksTravelLane(x,z,roadH,s));
     const {mn,s:span}=pack.head.cars[parkModel].geo;
     let min=Infinity,max=-Infinity;
@@ -36,7 +62,7 @@ test('the two roof groups agree with the aerial spacing and stay completely off 
       assert.ok(onLuyiVerge(X,Z)&&W.roadGap(X,Z)>.13&&X<gardenFenceX(Z)-1.5);
       min=Math.min(min,Z);max=Math.max(max,Z);
     }
-    assert.ok(min>last+.65&&min> -500);
+    assert.ok(min>last+.65&&(i<2?max< -538.73:min> -500));
     last=max;
     for(const plant of vegetation){
       const dx=plant.x-x,dz=plant.z-z;
@@ -57,7 +83,7 @@ test('the unpainted strips meet an open east kerb with the west kerb intact',()=
   let reach=0;
   for(let i=0;i<lane.nv;i++){
     const x=lane.P[3*i],z=lane.P[3*i+2];
-    assert.ok(z> -500&&z< -311&&onLuyiVerge(x,z));
+    assert.ok((z> -550.7&&z<= -538.729||z> -500&&z< -311)&&onLuyiVerge(x,z));
     if(W.roadGap(x,z)>.06)continue;
     reach++;
     assert.ok(clear(x,z,road,-.05)&&!clear(x-road.w,z,road,-.05));
@@ -65,7 +91,7 @@ test('the unpainted strips meet an open east kerb with the west kerb intact',()=
   assert.ok(reach>100);
 });
 
-test('the packed tyre contacts follow the slope across both shoulders',()=>{
+test('the packed tyre contacts follow the slope across all three shoulders',()=>{
   const scene=new T.Scene(),mats={lane:new T.MeshBasicMaterial()};
   scene.add(new T.Mesh(lane.geo(),mats.lane));
   const bytes=Buffer.from(pack.data,'base64');

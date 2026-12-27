@@ -1,0 +1,150 @@
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+
+// Static garden panorama captured from the sliding windows. It contains
+// no sky, so the live sky and the interior shader remain visible.
+let courtImage;
+export function setGardenReflection(image){courtImage=image}
+
+// These two bands occupy the same coordinates on the source sheet
+// and the two destination canvases. Keep the lettering legible even on
+// devices without CJK fonts. The drawing code doubles as the fallback.
+let lettering;
+export function setGardenLettering(image){lettering=image}
+
+export function paintPlates(g){
+  if(lettering)return g.drawImage(lettering,0,0,1024,512,0,0,1024,512);
+  g.fillStyle='#16598b';g.fillRect(0,0,1024,224);
+  g.strokeStyle='#f3f4ed';g.lineWidth=7;g.strokeRect(6,6,1012,212);
+  g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';
+  g.font='bold 112px "Noto Sans CJK SC","Noto Sans SC",sans-serif';g.fillText('绿怡花园十八街',512,79);
+  g.font='600 40px sans-serif';g.fillText('LÜYI GARDEN   18TH STREET',512,177);
+  g.fillStyle='#bd1933';g.beginPath();g.arc(138,371,134,0,7);g.fill();
+  g.fillStyle='#fff';g.fillRect(20,342,236,58);
+  // Fired blue number plate and the small enamel plaque over the bell.
+  // Store them at their display aspect ratios in the unused middle row.
+  g.fillStyle='#133c82';g.fillRect(288,240,316,272);
+  g.strokeStyle='#e4ebde';g.lineWidth=5;g.strokeRect(296,248,300,256);
+  g.fillStyle='#fffde6';g.font='bold 38px "Noto Sans CJK SC","Noto Sans SC",sans-serif';
+  g.fillText('绿怡花园十八街',446,291);
+  g.font='bold 167px sans-serif';g.fillText('2',445,418);
+  g.fillStyle='#dddccf';g.fillRect(532,438,47,47);
+  // A non-scannable stipple suggests the printed corner without an ID.
+  g.fillStyle='#596b88';
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++)if((i*7+j*23+i*j)%11<5)
+    g.fillRect(537+4*i,443+4*j,4,4);
+  g.fillStyle='#422e22';g.fillRect(620,250,400,124);
+  g.fillStyle='#ffe3ad';g.font='600 87px "Noto Sans CJK SC","Noto Sans SC",sans-serif';
+  g.fillText('18街2号',820,305);
+}
+
+export function paintPapers(g){
+  if(lettering)return g.drawImage(lettering,0,512,1024,512,0,512,1024,512);
+  // The left line is legible in the photograph. The right and lintel
+  // use a matching traditional spring greeting where foliage hides them.
+  const gold='#ffe39e';
+  g.textAlign='center';
+  g.textBaseline='middle';
+  const text=(s,x,y,size)=>{
+    g.font='700 '+size+'px "STKaiti","KaiTi","Noto Serif CJK SC","Noto Sans SC",serif';
+    g.fillStyle=gold;
+    g.fillText(s,x,y);
+  };
+  for(const [x,y,w,h,c] of [[0,520,68,504,'#e54855'],[78,520,68,504,'#dc4048'],
+      [160,520,286,88,'#bb3429'],[472,536,208,208,'#a41d1b']]){
+    g.fillStyle=c;
+    g.fillRect(x,y,w,h);
+    g.lineWidth=2;
+    g.strokeStyle='#f6b963';
+    g.strokeRect(x+5,y+5,w-10,h-10);
+  }
+  for(const [i,line] of ['萬事順心如意來','一帆風順吉星照'].entries())
+    [...line].forEach((c,j)=>text(c,34+i*78,562+j*70,54));
+  text('吉星高照',303,568,60);
+  // Keep 福 upright when the red paper is hung point up.
+  if(g.save){
+    g.save();
+    g.translate(576,640);
+    g.rotate(Math.PI/4);
+    text('福',0,6,139);
+    g.restore();
+  }
+}
+
+// The square porcelain facing, rain-blackened coping and papers share one
+// small sheet. One course is 8 pixels / 38 mm. The upper rows are the most
+// exposed; sample progressively lower for sheltered slabs and porch walls.
+function finish({mats,cv,tx,rng}){
+  if(!mats||!cv||!tx||mats.no2Ceramic)return;
+  const [canvas,g]=cv(1024,1024),r=rng(1802);
+  g.fillStyle='#bdbbb3';
+  g.fillRect(0,0,1024,512);
+  for(let i=0;i<128;i++){
+    const soak=1+.51*Math.sin(i*.19)+.46*Math.sin(i*.061+2.8)+.22*Math.sin(i*1.32);
+    const drip=r()<.13?r()*.5:0;
+    for(let j=0;j<64;j++){
+      const wet=soak*Math.exp(-j/6.7)+drip*Math.exp(-j/18);
+      const pit=r()<.24*wet+.008?r()*122:0;
+      const v=Math.round(Math.max(62,251-r()*8-wet*(44+r()*40)-pit));
+      g.fillStyle='rgb('+v+','+v+','+(v-3)+')';
+      g.fillRect(i*8,j*8,7.55,7.55);
+      if(wet>.14){
+        g.fillStyle='rgba(54,51,46,.21)';
+        g.fillRect(i*8+2*r(),j*8+1,6*r(),5*r());
+      }
+    }
+  }
+  paintPapers(g);
+  for(let i=0;i<2400;i++){
+    g.fillStyle=r()<.6?'rgba(66,35,26,.2)':'rgba(237,199,175,.27)';
+    g.fillRect(r()*686,520+r()*504,1+r()*4,1+r()*6);
+  }
+  mats.no2Acrylic=new MeshStandardMaterial({vertexColors:true,transparent:true,
+    opacity:.39,roughness:.37,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+  const map=tx(canvas);
+  mats.no2Ceramic=new MeshStandardMaterial({map,vertexColors:true,
+    roughness:.72,side:DoubleSide});
+  // Keep the reflection in the garden's coordinate frame, independent
+  // of the eye. Its bearing shifts across the window as the rider passes.
+  const layer=new MeshStandardMaterial({map:courtImage?tx(courtImage):null,
+    transparent:true,opacity:courtImage ? .55 : 0,roughness:.48,depthWrite:false});
+  if(courtImage)layer.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix);
+      vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.,1.))*.31830989+.5);
+      vec4 garden=texture2D(map,st);
+      diffuseColor*=vec4(garden.rgb*vec3(.54,.75,.66),garden.a);
+    `);
+  };
+  mats.no2Canopy=layer;
+}
+
+export function no2Finish(env){
+  finish(env);
+  const {P,N,buf,x,z,lin}=env;
+  const faces=buf('no2Ceramic',x,z);
+  const white=lin('#fffefa');
+  const uv=(a,b,w,h)=>[[a,b+h],[a+w,b+h],[a+w,b],[a,b]].map(([u,v])=>[u/1024,1-v/1024]);
+  function tile(u,y,v,w,h,d,row=18,c=white){
+    const L=u-w/2,R=u+w/2,A=v-d/2,B=v+d/2;
+    const edges=[[L,B],[R,B],[R,A],[L,A]],normals=[N(0,0,1),N(1,0,0),N(0,0,-1),N(-1,0,0)];
+    const U=span=>Math.min(1016,span*208);
+    for(let i=0;i<4;i++){
+      const [s,t]=edges[i],[S,T]=edges[(i+1)%4],span=U(i%2?d:w);
+      const origin=(Math.abs(s*127+t*311)%Math.max(1,1016-span))|0;
+      const texture=uv(4+origin,row*8,span,Math.min(h*208,504-row*8));
+      faces.quad(P(s,y,t),P(S,y,T),P(S,y+h,T),P(s,y+h,t),normals[i],texture,c,
+        undefined,[.93,.93,1,1]);
+    }
+    for(const j of [0,1]){
+      faces.quad(...edges.map(([s,t])=>P(s,y+j*h,t)),N(0,j*2-1,0),
+        uv(2,176,U(w),Math.min(U(d),320)),c,undefined,j?undefined:[.67,.67,.67,.67]);
+    }
+  }
+  function paper(u,y,v,w,h,a,b,W,H,angle=0){
+    const side=Math.cos(angle),up=Math.sin(angle);
+    const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
+      P(u+(i*w*side-j*h*up)/2,y+(j*h*side+i*w*up)/2,v));
+    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),white);
+  }
+  return {tile,paper};
+}

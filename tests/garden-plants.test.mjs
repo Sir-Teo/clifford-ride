@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
 import {Buf,lin,rng} from '../world.js';
-import {gardenPlants} from '../garden-plants.js';
+import {gardenPlants,streetPlants} from '../garden-plants.js';
 
 function beds(dx,dz,width){
   const buffers={},x=216,z=-534;
@@ -60,4 +60,32 @@ test('terracotta planters are beside the gate on the right from the house',()=>{
     const face=point(1).sub(point(0)).cross(point(2).sub(point(0)));
     assert.ok(face.dot(new Vector3().fromArray(b.N,v*4))>0);
   }
+});
+
+test('the clipped hedges, tree and palms leave the gate approach and plaque open',()=>{
+  const cells={};
+  streetPlants({x:0,z:0,dx:1,dz:0,ground:()=>0,rng,lin,
+    mats:{gardenLeaf:true,gardenSpray:true},buf:k=>cells[k]??=new Buf()});
+  let triangles=0,palms=0,tree=0;
+  const hedges=[new Set(),new Set()];
+  for(const b of Object.values(cells)){
+    triangles+=b.ni/3;
+    for(let i=0;i<b.nv;i++){
+      const u=b.P[3*i],h=b.P[3*i+1],v=b.P[3*i+2];
+      assert.ok(Number.isFinite(u+h+v));
+      if(h<2.3)assert.ok(Math.abs(u)>2.1,'clear low branches from the opening');
+      if(h>6&&u< -2&&v< -3)palms++;
+      if(h>9&&u>2)tree++;
+      if(v>.12&&h<1){
+        if(Math.abs(u)<2.48)assert.ok(h<.86,'expose the address plate');
+        if(h>.41)hedges[u>0?1:0].add(Math.floor(Math.abs(u)*2));
+      }
+    }
+    for(let i=0;i<b.ni;i++)assert.ok(b.I[i]<b.nv);
+  }
+  for(const bins of hedges)for(let i=4;i<10;i++)assert.ok(bins.has(i));
+  assert.ok(palms>2000&&tree>1000);
+  const leaf=cells.gardenLeaf;
+  assert.equal(new Set(leaf.I.subarray(0,leaf.ni)).size,leaf.nv,'each palm tip joins the blade');
+  assert.ok(triangles<68000);
 });

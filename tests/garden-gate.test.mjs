@@ -8,7 +8,7 @@ function build(dx,dz){
   const buf=m=>cells[m]??=new Buf();
   const box=(m,X,Y,Z,w,h,d,c,yaw)=>{
     assert.ok(w>0&&h>0&&d>0&&[X,Y,Z,yaw].every(Number.isFinite));
-    boxes.push({m,u:(X-x)*dx+(Z-z)*dz,v:(Z-z)*dx-(X-x)*dz,w,h,d});
+    boxes.push({m,y:Y-10,u:(X-x)*dx+(Z-z)*dz,v:(Z-z)*dx-(X-x)*dz,w,h,d});
   };
   gardenGate({x,z,dx,dz,ground:()=>10,box,buf,lin,night,mats,walls});
   return {boxes,walls,cells,night,mats};
@@ -43,18 +43,53 @@ test('ornamental metalwork and lamp glass use indexed batches and a single night
   assert.ok(cells.metal.nv<65536);
 });
 
-test('the red tie stays on the courtyard side above the gate handles',()=>{
-  for(const [dx,dz] of [[1,0],[.6,-.8]]){
-    const b=build(dx,dz).cells.plain;
-    let top=0,bottom=2;
-    for(let i=0;i<b.nv;i++){
-      if(b.C[4*i]<=4*b.C[4*i+1])continue;
-      const X=b.P[3*i]-89,Z=b.P[3*i+2]+201,Y=b.P[3*i+1]-10;
-      const u=X*dx+Z*dz,d=Z*dx-X*dz;
-      assert.ok(u>-.24&&u<.09&&d<0&&d>-.13);
-      top=Math.max(top,Y);
-      bottom=Math.min(bottom,Y);
-    }
-    assert.ok(bottom>1.12&&bottom<1.28&&top>1.6&&top<1.7);
+test('the two opaque gate leaves keep the upper rosette band open from both sides',()=>{
+  const b=build(1,0).cells.metal;
+  // Find the broad sheet faces, avoiding the little toroidal castings.
+  const faces=[];
+  for(let i=0;i<b.ni;i+=3){
+    const tri=Array.from(b.I.subarray(i,i+3),k=>(
+      [b.P[k*3]-89,b.P[k*3+1]-10,b.P[k*3+2]+201]));
+    const height=tri.map(p=>p[1]);
+    if(Math.max(...height)-Math.min(...height)>.7)faces.push(tri);
   }
+  for(const side of [-1,1])for(const x of [.16,.77,1.42]){
+    const atX=faces.filter(tri=>tri.some(p=>side*p[0]<x)&&tri.some(p=>side*p[0]>x));
+    const upper=1.53+.19*Math.cos(Math.PI*(x-.045)/1.61);
+    assert.equal(atX.length,4);
+    const depths=new Set();
+    for(const tri of atX)for(const [,y,d]of tri){
+      assert.ok(y>.13&&y<upper-.14);
+      assert.ok(d<0&&d>-.03);
+      depths.add(d);
+    }
+    assert.equal(depths.size,2);
+  }
+});
+
+test('meter cabinet, mail slot and inside bolt face their intended sides',()=>{
+  const {boxes,cells,mats}=build(.6,.8);
+  const covers=(u,y,front)=>boxes.some(b=>
+    (front?b.v>.23:b.v<-.03)&&Math.abs(b.u-u)<b.w/2&&b.y<y&&y<b.y+b.h);
+  assert.ok(covers(-1.935,.75,true));
+  assert.ok(covers(2.006,1.005,true));
+  assert.ok(covers(1.859,1.393,true));
+  assert.ok(covers(.16,1.05,false)&&covers(.355,1.09,false));
+  assert.ok(boxes.filter(b=>b.u< -2.17&&b.u> -4.48&&b.h>.8&&b.m==='plain').length>=20);
+  assert.ok(cells.gateTile.nv<200&&mats.gateTile.map.generateMipmaps);
+});
+
+test('the gilt fan clears the globes and the two pulls stand off the street face',()=>{
+  const {metal,gateGlobe}=build(1,0).cells;
+  const pulls=new Set();
+  let peak=0,globe=0;
+  for(let i=0;i<metal.nv;i++){
+    if(metal.C[i*4]<3*metal.C[i*4+2])continue;
+    const x=metal.P[3*i]-89,y=metal.P[3*i+1]-10,z=metal.P[3*i+2]+201;
+    if(Math.abs(x)<.1)peak=Math.max(peak,y);
+    if(y>.98&&y<1.1&&z>.1&&Math.abs(x)>.09&&Math.abs(x)<.2)pulls.add(Math.sign(x));
+  }
+  for(let i=0;i<gateGlobe.nv;i++)globe=Math.max(globe,gateGlobe.P[3*i+1]-10);
+  assert.ok(peak>globe+.04&&peak<globe+.15);
+  assert.equal(pulls.size,2);
 });
