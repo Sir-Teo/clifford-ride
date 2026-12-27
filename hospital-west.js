@@ -105,27 +105,72 @@ function arch(F,s,y,w,h,rise,d,glass,portal=false){
   }
 }
 
+// The downhill return exposes several metres of foundation beneath
+// the first row of windows. Keep the courses level across both wings.
+function plinth(F,t,base,g,s,span,id){
+  const {panel,block}=F,w=Math.min(2.35,span*.55);
+  const floor=t.lo-.33;
+  block(s,base,.067,span-.03,g+.34-base,.086,'#958e7b','plain');
+  block(s,floor,.092,span-.023,.16,.173,shadow);
+  block(s,floor+.164,.107,span-.016,.202,.197,cream);
+  for(const h of [.26,.76,1.26,1.76,2.26,2.76,3.26]){
+    if(floor-h<base)break;
+    panel(s-span/2,s+span/2,floor-h-.023,floor-h,.071,'#c5bfb4');
+  }
+  const y=floor-1.745;
+  if(y<g+.33)return;
+  panel(s-w/2,s+w/2,y,floor-.4,.094,'#344647');
+  if(id%3===0){
+    for(let j=0;j<9;j++)
+      block(s,y+.064+j*.144,.126,w,.077,.095,'#8c9288','metal');
+  }else{
+    panel(s-w/2+.06,s+w/2-.06,y+.055,floor-.47,.102,[.59,.72,.72],
+      'hosp',windowUV,wallSeed(921,181+id,0));
+    block(s,y,.127,.052,1.345,.061,rail,'metal');
+    block(s,y+1.02,.127,w,.046,.054,rail,'metal');
+  }
+  block(s,y-.091,.14,w+.21,.106,.218,shadow);
+  block(s,y-.034,.15,w+.25,.076,.23,cream);
+}
+
 function podium(W,p,t,glass){
-  for(const i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,23]){
+  for(const i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,23]){
     const a=p[i],b=p[(i+1)%p.length],F=facade(W,a,b);
     const {L,at,panel,block}=F;
     const base=Math.min(W.ground(...a),W.ground(...b))-.55;
     panel(0,L,base,t.top,.031,cream,'plain',[[0,0],[L/3,0],[L/3,7],[0,7]]);
     panel(0,L,base,t.lo-.16,.047,stone);
     if(i===6||i===7)continue;
-    const side=i===23,corner=i<3||i>10&&!side;
+    const side=i===23||i===14,corner=i<3||i>10&&!side;
     const count=side?7:corner?2:1,span=L/count;
     if(L>3){
       for(let j=0;j<count;j++){
         const s=span*(j+.5),[x,,z]=at(s,0,0),g=W.ground(x,z);
         const r=span*(side?.395:.376),band=t.lo+9.35;
         if(corner){
+          plinth(F,t,base,g,s,span,i*2+j);
           // The short outer returns have punched square windows.
           for(let f=0;f<4;f++){
             const y=t.lo+.66+4.7*f;
             panel(s-1.02,s+1.02,y,y+2.42,.084,[.94,.98,1],'hosp',windowUV,wallSeed(921,i*10+j,f));
             block(s,y-.12,.109,2.14,.13,.18,stone);
           }
+          continue;
+        }
+        if(i===14){
+          // The western side seen from 福怡路 has arched heads over
+          // two rows of square dark openings, unlike the east curtain wall.
+          plinth(F,t,base,g,s,span,32+j);
+          for(let floor=0;floor<3;floor++){
+            const y=t.lo+.67+floor*4.66;
+            panel(s-1.8,s+1.8,y,y+2.76,.089,[.73,.88,.88],'hosp',windowUV,
+              wallSeed(921,140+j,floor));
+            block(s,y-.12,.12,3.83,.13,.19,stone);
+            block(s,y,.125,.058,2.76,.069,rail,'metal');
+          }
+          arch(F,s,t.lo+14.15,3.8,3.97,1.23,.087,glass);
+          block(s,t.lo+13.54,.162,span,.37,.34,stone);
+          block(s,t.lo+13.91,.204,span,.16,.47,cream);
           continue;
         }
         const y=g+.53;
@@ -228,7 +273,52 @@ function entrance(W,p,t,glass){
   block(0,soffit+.07,depth+.094,16.14,.055,.059,bronze,'metal');
 }
 
+// One narrow sign for the west face as seen from the median. The
+// English words sit in two columns, each letter upright under the next.
+function westName(g,w,h){
+  g.save();
+  g.scale(w/128,h/850);
+  emblem(g,128,128);
+  g.fillStyle='#263a3b';
+  g.textAlign='center';g.textBaseline='middle';
+  g.font='bold 96px "PingFang SC","Noto Sans SC",sans-serif';
+  for(const [j,ch] of [...'祈福医院'].entries())g.fillText(ch,64,181+j*98);
+  g.font='bold 37px sans-serif';
+  for(const [i,word] of ['HOSPITAL','CLIFFORD'].entries())
+    for(const [j,ch] of [...word].entries())g.fillText(ch,42+i*44,568+j*36);
+  g.restore();
+}
+
+function westTower(W,p,t,base){
+  const F=facade(W,p[5],p[6]),{block,panel,L}=F;
+  const h=t.top-base;
+  panel(0,L,base-.22,t.top,.053,cream,'plain',[[0,0],[L/3,0],[L/3,18],[0,18]]);
+  for(const s of [.47,8.34,L-.47])block(s,base,.178,.68,h,.59,cream);
+  for(const y of [base+.13,t.top-5.56,t.top-1.36]){
+    block(L/2,y,.26,L+.51,.31,1.16,cream);
+    block(L/2,y-.105,.27,L+.41,.098,.88,shadow);
+  }
+  block(L/2,t.top-.82,.31,L+.37,.8,1.21,red);
+  block(L/2,t.top-.02,.29,L+.46,.14,1.41,'#db7255');
+  for(let j=0;j<14;j++){
+    const y=base+.7+j*(h-1.82)/14;
+    for(const [q,s] of [10.2,14.3,18.4,25.82].entries()){
+      const width=q===1?3.7:1.54;
+      panel(s-width/2,s+width/2,y,y+2.12,.094,[.78,.83,.87],
+        'hosp',windowUV,wallSeed(920,50+q,j));
+      panel(s-width/2-.08,s+width/2+.08,y-.1,y+.015,.133,stone);
+    }
+    // The central stack of projecting sills is visible above the shops.
+    block(14.3,y-.24,.44,4.32,.44,1.04,stone);
+    block(14.3,y+.2,.84,4.47,.11,.38,cream);
+  }
+  block(4.47,base,.31,6.98,h-.96,1.16,cream);
+  W.sign('',...F.at(4.47,t.top-25.53,.921),F.yaw,6.4,42.5,
+    {draw:westName,glow:.38,pixelsPerMetre:20});
+}
+
 function wards(W,p,t,base,glass){
+  westTower(W,p,t,base);
   const step=(t.top-base-5.31)/13;
   for(let i=0;i<=4;i++){
     const F=facade(W,p[i],p[i+1]),{at,panel,block,L}=F;

@@ -71,3 +71,15 @@ test('missing campus signatures leave the existing buildings alone',()=>{
   makeHospitalWest({D:data});
   makeHospitalWest({D,tops:[tops[0]]});
 });
+
+test('the Fuyi return carries the blue emblem and upright bilingual name',()=>{
+  const west=signs.find(([,,,,a,,h])=>Math.sin(a)<-.95&&h>40);
+  assert.ok(west);
+  const [,x,y,z,,w,h,options]=west;
+  assert.ok(x< -417&&z< -720&&y-h/2>tops[1].top);
+  const text=[];
+  const pen=new Proxy({fillText:t=>text.push(t)},{get:(o,k)=>o[k]??(()=>{})});
+  options.draw(pen,128,850);
+  assert.equal(text.join(''),'祈福医院HOSPITALCLIFFORD');
+  assert.ok(w*h*options.pixelsPerMetre**2<110000);
+});

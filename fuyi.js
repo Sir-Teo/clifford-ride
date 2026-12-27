@@ -1,6 +1,7 @@
 // The thin commercial buildings on the west side of 福怡路. Coordinates
 // and estimates for the open frontage are documented in docs/fuyi.md.
 import {inFuyiMedian,fuyiMedian} from './fuyi-median.js';
+import {fuyiFittings,underFuyiFrame} from './fuyi-fittings.js';
 import {retailMaterials} from './wonderland-window.js';
 
 const rings={
@@ -27,7 +28,7 @@ function edge(z){
   return -501.94+(z+752.4)*.00263;
 }
 export function fuyiBlocked({x,z,k}){
-  return k<3&&(inFuyiMedian(x,z)||z>=-771&&z<=-457&&x>=-510&&x<=edge(z)+.75);
+  return k<3&&(underFuyiFrame(x,z)||inFuyiMedian(x,z)||z>=-771&&z<=-457&&x>=-510&&x<=edge(z)+.75);
 }
 export function fuyiLift(x,z){
   if(x< -509||x> -501||z< -769.5||z> -458)return 0;
@@ -409,10 +410,28 @@ function windowBay(F,u,y,w,id){
   }
 }
 
-// The outer south roof is a line of light metal sheets. A darker repaired
-// run and two cooler panels interrupt it. Keep the pedestrian path between
-// the wall and the outside posts free of rails.
+// Fold-out fabric covers project below the signs along the stretch
+// nearest the hospital. Leave the projecting light boxes exposed.
+function shopShade(F,u,y,w,id){
+  const {at,block,W,angle}=F;
+  const tone=['#275c54','#475d85','#8b3334','#b28e62'][id%4];
+  const width=w-1.17,reach=1.69+.24*(id%2),pitch=.22,drop=Math.tan(pitch)*reach;
+  const top=y+2.85,bottom=top-drop,u0=u-.19,edge=.22+reach;
+  block(u0,top-.024-drop/2,.22+reach/2,width,.048,reach/Math.cos(pitch),tone,'white',pitch);
+  for(const sign of [-1,1]){
+    block(u0+sign*(width/2-.058),top-.104-drop/2,.22+reach/2,.048,.098,
+      reach/Math.cos(pitch),silver,'metal',pitch);
+  }
+  block(u0,bottom-.07,edge-.02,width,.063,.073,ink,'metal');
+  const [x,,z]=at(u0,y),b=W.buf('white',x,z),n=[Math.sin(angle),0,Math.cos(angle)];
+  const count=Math.round(width/.33)*4,c=W.lin(tone);
+  const point=(j,hem)=>at(u0+width*(j/count-.5),bottom-(hem?.131+.054*Math.sin(Math.PI*(j%4)/4):0),edge+.011);
+  for(let j=0;j<count;j++)b.quad(point(j,1),point(j+1,1),point(j+1,0),point(j,0),n,uv,c);
+}
+
+// The southern pedestrian walk has a longer outer roof of metal sheets.
 function arcade(F,u,y,w,id){
+  if([17,20,23,25,28,30,31,33,34,36,37].includes(id))shopShade(F,u,y,w,id);
   const {block,grade,post}=F,southern=id<14;
   if(!southern&&[15,19,21,25,29,31,35,36].includes(id))return;
   const span=southern?5.42:id===27?2.33:1.28+id%3*.18;
@@ -759,5 +778,6 @@ export function makeFuyi(W){
   if(!south||!north)return [];
   forecourt(W);
   fuyiMedian(W);
+  fuyiFittings(W);
   return planting(W);
 }

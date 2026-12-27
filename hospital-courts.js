@@ -40,12 +40,43 @@ for(const s of [-1,1]){
   for(let i=0;i<12;i++)trees.push({x:hospitalAxis+s*(8.1+.8*i),z:-734.81,k:2,s:.6+.08*Math.cos(i),lift:1.05});
 }
 export const hospitalMap={pools:[lobes,...west],decks,beds,trees,courts:[]};
+// Perpendicular parking visible across the north drive from the pools.
+// Keep the middle walk and the return to the side lane open.
+const courtRows=[[-400.3,6,1],[-369.9,6,4]],stall=2.84;
+const edgeOfBay=x=>x< -380?-772.62:-772.76;
+const onNorthBay=(x,z)=>z>=-779.31&&z<=edgeOfBay(x)&&
+  courtRows.some(([start,n])=>x>=start&&x<=start+n*stall);
+function northBays({buf,ground}){
+  const cars=[],pave=buf('pave',-377,-776),lines=buf('white',-377,-776);
+  function slab(b,a,c,l,r,h,col){
+    const q=[[a,l],[a,r],[c,r],[c,l]].map(([x,z])=>[x,ground(x,z)+h,z]);
+    b.quad(...q,[0,1,0],q.map(([x,,z])=>[x/3,z/3]),col);
+  }
+  for(const [x,n,gap] of courtRows){
+    for(let j=0;j<n;j++){
+      const a=x+j*stall,c=a+stall,step=(edgeOfBay(x)+779.31)/4;
+      for(let k=0;k<4;k++){
+        const z=-779.31+k*step;
+        slab(pave,a,c,z,z+step,.102,j%3?[.42,.416,.38]:[.45,.44,.414]);
+        slab(lines,a+.032,a+.115,z,z+step,.117,[.78,.74,.62]);
+      }
+      slab(lines,a,c,-779.24,-779.14,.117,[.78,.74,.62]);
+      if(j!==gap)cars.push({x:a+stall/2,z:-776.2+.12*Math.cos(j*3),
+        k:4,s:j%3===2?Math.PI:0,parkModel:[0,2,1,3,6,0][(gap+j)%6]});
+    }
+    const b=x+n*stall;
+    slab(lines,b-.104,b-.024,-779.31,edgeOfBay(x),.117,[.78,.74,.62]);
+  }
+  return cars;
+}
 export function hospitalBlocked({x,z,k}){
+  if(k<3&&onNorthBay(x,z))return true;
   if(k>=3||x< -414||x> -206||z< -767.54||z> -723.9)return false;
   if(x< -341)return z< -758.32;
   return (x> -263&&x< -222&&z> -736.52)||(x> -273&&x< -207&&z< -744);
 }
 export function courtLift(x,z){
+  if(onNorthBay(x,z))return .102;
   if(z< -767.42||z> -724.65)return 0;
   if(z<= -742.62&&x>=-249&&x<=-234.6||
      z<= -758.6&&z>=-766.78&&x>=-382.7&&x<=-371.2)return .105;
@@ -87,6 +118,19 @@ function rim(W,p,level,fountain){
     W.box('plain',u,bottom,v,len+.092,level+.092-bottom,.316,granite,yaw);
     W.box('plain',u,level+.092,v,len+.13,.098,.438,marble,yaw);
     W.box('plain',u,level+.19,v,len+.12,.043,.39,'#b7a17e',yaw);
+    if(!fountain&&len>4){
+      // Separate the capstones and break the high retaining wall into
+      // individual panels down the falling side of the northern drive.
+      const nx=(Z-z)/len,nz=(x-X)/len;
+      const n=Math.round(len/1.26);
+      for(let j=1;j<n;j++){
+        const a=x+(X-x)*j/n,b=z+(Z-z)*j/n;
+        const y=W.ground(a,b)-.12;
+        W.box('plain',a+nx*.157,y,b+nz*.157,.024,level+.092-y,.014,'#6f6455',yaw);
+        W.box('plain',a,level+.09,b,.019,.146,.445,'#887966',yaw);
+      }
+      W.box('plain',u+nx*.164,level-.027,v+nz*.164,len,.087,.034,'#695f53',yaw);
+    }
     W.walls.push([x,z,X,Z]);
     if(fountain&&i%21>=4&&i%21<=18)
       W.box('clinicLight',u,level+.026,v,len+.02,.045,.33,gold,yaw);
@@ -150,5 +194,5 @@ export function makeHospitalCourts(W){
     const y=Math.max(...p.map(q=>W.ground(...q)))+.127;
     rim(W,p,y,false);
   }
-  return trees;
+  return trees.concat(northBays(W));
 }

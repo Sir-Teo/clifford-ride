@@ -1,4 +1,4 @@
-# Clifford Hospital · 一号楼 north entrance and east wall
+# Clifford Hospital · 一号楼 north entrance and side walls
 
 The [hospital's 2024 visitor guide](https://www.clifford-hospital.org/news/index_13197.html)
 and [site diagram](https://www.clifford-hospital.org/vancheerfile/Images/2024/7/20240729114128103.jpg)
@@ -7,7 +7,7 @@ The [2017 environmental filing, printed page 3](https://gdee.gd.gov.cn/attachmen
 describes a 19-storey, 78 m tower and four-storey, 20 m wings.
 The renderer uses the existing campus signatures and elevation profiles for
 records 920 and 921. It keeps both footprint rings, terrain and mapped drive.
-Changes are confined to the north and east elevations.
+The west elevation now also faces the approach on 福怡路.
 
 ## Photographic interpretation
 
@@ -40,3 +40,15 @@ road clearance, lighting seeds, orientation of the public lettering and the
 fallback for missing campus records. A north view from (−378, 18, −767)
 faces the entrance at (−377.7, 24, −746). An oblique view from
 (−277, 17, −752) toward (−326, 41, −730) shows the east return and tower sign.
+
+## The west face from 福怡路
+
+The [October 2019 hospital drive view](https://map.baidu.com/@12615996.24,2612141.50,19z#panoid=09004800121910201045181699R&panotype=street&heading=93&pitch=22&l=19&tn=B_NORMAL_MAP) and the [December 2022 view from farther south](https://map.baidu.com/@12615991.58,2612098.34,19z#panoid=09004800122212280901105216P&panotype=street&heading=57&pitch=20&l=19&tn=B_NORMAL_MAP) both show a blue emblem and dark lettering at the north end of the tower's western wall. Two upright columns of English letters sit beneath 祈福医院. A stack of projecting sills separates smaller windows. On the lower wing, arches run above square windows. The model follows these proportions on the existing footprints. The sign height, window counts and colour under artificial light are estimates.
+
+## At handlebar height
+
+Ride about 20 m from [the north drive start](../index.html#hospital). The street drops below the first row of windows. Trees hide parts of this foundation in the reference views. Shallow grilles, paired windows, stone joints and caps are interpretations of the exposed surface. The pool retaining walls have individual stone panels and a shadow line under the projecting coping.
+
+[Overhead imagery of the west pool](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227754/427176) and [the opening between the pools](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227754/427177) shows cars parked perpendicular to the drive opposite the curved entrance. Between 40 and 80 m along the ride, the two parking groups flank an open approach to the entrance. Stall count, occupancy, individual vehicle types, paving and paint are illustrative. Both profiles keep the mapped drive and turning lane clear.
+
+Run `node --test tests/hospital-west.test.mjs tests/hospital.test.mjs` to check the west sign, parking, road clearance and entrance lighting. See also [the Fuyi median](fuyi.md#from-the-booth-to-the-speed-table).

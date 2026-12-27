@@ -276,3 +276,18 @@ test('the near crown retains an open sightline above the low roadside planting',
   }
   assert.ok(!junctionBlocked({x:-168,z:-844,k:0}));
 });
+
+test('two short parking rows leave the axial walk and existing bays open',()=>{
+  const parked=plants.filter(t=>t.k===4);
+  assert.equal(parked.length,10);
+  for(const {x,z} of parked){
+    assert.ok(x< -383||x> -370);
+    assert.ok(D.bays.every(([X,Z])=>Math.hypot(X/10-x,Z/10-z)>4.8));
+    for(const dx of [-1.12,1.12])for(const dz of [-2.6,2.6]){
+      assert.equal(courtLift(x+dx,z+dz),.102);
+      assert.ok(roadGap(x+dx,z+dz)>.38);
+      assert.ok(hospitalBlocked({x:x+dx,z:z+dz,k:2}));
+    }
+  }
+  assert.equal(courtLift(-377,-776),0);
+});
