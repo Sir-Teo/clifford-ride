@@ -1,3 +1,12 @@
+import {westCampus} from './yuzheng-site.js';
+import {makeYuzhengSchool} from './yuzheng-school.js';
+import {makeYuzhengResidence} from './yuzheng-residence.js';
+import {makeYuzhengForecourt} from './yuzheng-forecourt.js';
+import {makeYuzhengGate} from './yuzheng-gate.js';
+import {makeYuzhengYard} from './yuzheng-yard.js';
+import {makeYuzhengWalk} from './yuzheng-walk.js';
+import {makeYuzhengSports} from './yuzheng-sports.js';
+import {makeYuzhengVerge} from './yuzheng-verge.js';
 import {kangyiLanding} from './kangyi-canopy.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
 import {makeEastWorks} from './east-works.js';
@@ -928,6 +937,15 @@ export function makeLandmarks(scene){
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();kangyiLanding(W);M('yards');streets();M('streets');rounds();gardens();M('gardens');
+  if(W.D.yuzheng){
+    makeYuzhengSchool(site,westCampus);
+    makeYuzhengGate(site,westCampus);
+    makeYuzhengYard(site,westCampus);
+    makeYuzhengResidence(site,westCampus);
+    makeYuzhengForecourt(site,westCampus);
+    lakeItems.push(...makeYuzhengWalk(site,westCampus),...makeYuzhengVerge(site));
+    makeYuzhengSports(site);
+  }
   const sports=makeSchoolSports(site,W.D);
   for(const record of W.D.sport){
     if(sports.has(record))continue;

@@ -36,9 +36,12 @@ north(115.7,'2--6-1');
 const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p);
 top(4.2,'652-1');
 top(30.4,'205');
-row(-1239.3,-38.6,-1282.2,1.6,1,7,'13-520614-2731');
-row(-1282.2,1.6,-1298.4,22,1,3,'4-0271');
-row(-1298.4,22,-1310.7,45.6,1,3,'32-46');
+// The school entrance is on the west side of road 13. The cars in
+// the aerial stand across from it, interrupted at the apartment paths.
+row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52');
+row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2731');
+row(-1282.2,1.6,-1298.4,22,-1,3,'4-0271');
+row(-1298.4,22,-1310.7,45.6,-1,12,'246');
 
 // Road 22. Leave full pedestrian openings at each break in the row.
 const south=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,1,d,p);

@@ -104,7 +104,7 @@ export function siteBuildings(data){
   const removed=new Set([mingjia?.old,cultureClub?.old,...(estatesSchool?.old??[]),...(west?.old??[])]);
   const sites=sceneBuildings(data).filter(b=>!removed.has(b));
   if(fireStation)sites.push(fireStation);
-  sites.push(...(kangyiInfill??[]));
+  sites.push(...(kangyiInfill??[]),...(data.yuzheng?.plan??[]));
   for(const site of [mingjia,hilltop,estatesSchool,cultureClub,west,lakeside,eastCourt,crescent,xiaofeng,lakeStreet,vehicleYard])if(site)sites.push(...site.plan);
   return sites;
 }

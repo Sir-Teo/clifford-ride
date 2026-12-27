@@ -1,3 +1,8 @@
+import {westCampus,onWestCampus} from './yuzheng-site.js';
+import {onYuzhengSports} from './yuzheng-sports.js';
+import {yuzhengWalkLift} from './yuzheng-walk.js';
+import {yuzhengGateLift} from './yuzheng-gate.js';
+import {yuzhengDrive,yuzhengView,yuzhengLook,yuzhengViews} from './yuzheng-ride.js';
 import {acrossKangyiEntry,kangyiLook,kangyiViews,kangyiStreet,kangyiSpeed,kangyiView} from './kangyi-ride.js';
 import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
@@ -302,7 +307,8 @@ function setTime(i){
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
   const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
   // Grazing light separates the paired rear walls from the tile apron.
-  const thirdStreet=i===0&&D.kangyi&&(kangyiHash||location.hash==='#kangyi');
+  const thirdStreet=i===0&&D.kangyi&&(!schoolStop&&stopHash||location.hash==='#kangyi');
+  const schoolLight=i===0&&D.yuzheng&&((schoolStop&&stopHash)||location.hash==='#yuzhengride');
   const lakeView=i===0&&D.hujing&&hujingLook(location.hash);
   const luyiDay=i===0&&gardenLook(gardenHash||location.hash);
   const schoolside=luyiDay&&fieldLight();
@@ -316,8 +322,8 @@ function setTime(i){
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const t=TIMES[i],a=(thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],a=(schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -361,6 +367,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  (D.yuzheng&&(onWestCampus(t)||onYuzhengSports(t)))||
   (D.kangyi&&acrossKangyiEntry(t,W.roads))||
   (D.mingwang&&mingwangBlocked(t))||
   (D.eastWorks&&worksBlocked(t,W.inside))||
@@ -407,6 +414,7 @@ const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podi
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const surf=(x,z)=>{let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
+    D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.fuyi?fuyiLift(x,z):0,
     D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
@@ -514,6 +522,7 @@ function indexFootprint(p){
   bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p);
 }
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
+for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(touch?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
@@ -824,6 +833,8 @@ function districtRide(hash){
       route:laneTrip(W.roads[D.yue.start+yueTour],'Yueming Xuan','月明轩',yueTourStart,yueTourEnd)};
     case '#haiqing':return D.haiqing&&{speed:haiqingSpeed,view:haiqingView,
       route:laneTrip(W.roads[haiqingDrive],'Watermark, fountain','海晴居 · 喷泉')};
+    case '#yuzhengride':return D.yuzheng&&{speed:yuzhengDrive.speed,view:yuzhengView,
+      route:laneTrip(W.roads[yuzhengDrive.road],'Yuzheng Primary School','毓正小学',yuzhengDrive.start,yuzhengDrive.trim)};
     case '#kangyi':return D.kangyi&&{speed:kangyiSpeed,view:kangyiView,
       route:laneTrip(W.roads[kangyiStreet.road],'Kangyi, 3rd Street','康怡居 · 康怡三街',kangyiStreet.start,kangyiStreet.trim)};
     case '#kornville':return D.kangyi&&{speed:kornvilleSpeed,view:kornvilleView,
@@ -834,10 +845,13 @@ function districtRide(hash){
   }
 }
 let district=districtRide(location.hash);
-let kangyiHash=D.kangyi&&kangyiLook(location.hash)?location.hash:'';
-if(kangyiHash){
-  $('gardenStop').querySelector('b').textContent='康怡居 · 康怡三街';
-  $('gardenFacing').replaceChildren(...Object.keys(kangyiViews).map(hash=>new Option('',hash)));
+const schoolStop=D.yuzheng&&Object.hasOwn(yuzhengViews,location.hash);
+const stopViews=schoolStop?yuzhengViews:kangyiViews;
+const stopLook=hash=>schoolStop?yuzhengLook(hash,ground):kangyiLook(hash);
+let stopHash=schoolStop||D.kangyi&&kangyiLook(location.hash)?location.hash:'';
+if(stopHash){
+  $('gardenStop').querySelector('b').textContent=schoolStop?'毓正小学 · 祈福护老公寓':'康怡居 · 康怡三街';
+  $('gardenFacing').replaceChildren(...Object.keys(stopViews).map(hash=>new Option('',hash)));
 }
 const gardenNames={
   '#garden':['Balcony · 学院路','阳台 · 学院路'],
@@ -852,7 +866,7 @@ let atGarden=!!gardenHash,gardenZoom=1;
 const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
@@ -866,10 +880,10 @@ const lk={...(sitePreset||(atGarden?gardenView:overview))},goal={...lk};let fly=
 $('gardenFacing').onchange=e=>{
   const hash=e.target.value;
   if(fly||paused)return;
-  if(kangyiHash){
-    if(!Object.hasOwn(kangyiViews,hash))return;
-    kangyiHash=hash;
-    sitePreset=kangyiLook(hash);
+  if(stopHash){
+    if(!Object.hasOwn(stopViews,hash))return;
+    stopHash=hash;
+    sitePreset=stopLook(hash);
     Object.assign(lk,sitePreset);Object.assign(goal,sitePreset);
     cam.fov=sitePreset.fov;cam.updateProjectionMatrix();
     if(location.protocol!=='file:')history.replaceState(history.state,'',hash);
@@ -891,10 +905,11 @@ function leaveGarden(){
     history.replaceState(history.state,'',location.pathname+location.search);
 }
 $('gardenRide').onclick=()=>{
-  if(kangyiHash){
-    district=districtRide('#kangyi');
+  if(stopHash){
+    const routeHash=schoolStop?'#yuzhengride':'#kangyi';
+    district=districtRide(routeHash);
     rideTrip(district.route,time);
-    if(fly&&location.protocol!=='file:')history.replaceState(history.state,'','#kangyi');
+    if(fly&&location.protocol!=='file:')history.replaceState(history.state,'',routeHash);
   }else{
     if(!atGarden||!eastApproach)return;
     rideTrip(eastApproach,time);
@@ -903,8 +918,8 @@ $('gardenRide').onclick=()=>{
   if(fly)fly.T=.01;
 };
 $('gardenMap').onclick=()=>{
-  if(kangyiHash){
-    kangyiHash='';sitePreset=null;
+  if(stopHash){
+    stopHash='';sitePreset=null;
     cam.fov=rideFov;cam.updateProjectionMatrix();
     if(location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
     setTime(time);
@@ -988,7 +1003,7 @@ function airCam(P,Q){
 }
 function start(to){
   if(sitePreset&&to==='ride'){
-    kangyiHash='';
+    stopHash='';
     if(sitePreset.fov){cam.fov=rideFov;cam.updateProjectionMatrix()}
     sitePreset=null;
     if(siteLook(location.hash)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
@@ -1237,15 +1252,15 @@ const updatePlanner=plannerUI($,W,pins,()=>lang,()=>time,planTrip,rideTrip);
 function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-155,536,155],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').style.opacity=0,5200)}
 function ui(){
-  const air=mode==='air',garden=(atGarden||!!kangyiHash)&&air&&!fly;
+  const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('gardenStop').hidden=!garden;
-  $('gardenRide').hidden=!kangyiHash&&!eastApproach;
-  $('gardenRide').textContent=kangyiHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
+  $('gardenRide').hidden=!stopHash&&!eastApproach;
+  $('gardenRide').textContent=stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
   $('gardenMap').textContent=lang==='zh'?'全景地图':'Full map';
   const viewpoints=$('gardenFacing');
   viewpoints.setAttribute('aria-label',lang==='zh'?'切换视角 · 位置为估计':'Viewpoint · Approximate site');
-  for(const option of viewpoints.options)option.textContent=(kangyiViews[option.value]||gardenNames[option.value])[lang==='zh'?1:0];
-  if(atGarden||kangyiHash)viewpoints.value=kangyiHash||gardenHash;
+  for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||gardenNames[option.value])[lang==='zh'?1:0];
+  if(atGarden||stopHash)viewpoints.value=stopHash||gardenHash;
   tour.ui(air&&!fly&&!garden);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
 function words(){updatePlanner();book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;

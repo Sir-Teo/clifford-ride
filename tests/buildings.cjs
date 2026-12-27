@@ -56,6 +56,10 @@ const path=require('node:path');
       try{W.makeBuildings()}finally{W.Buf.prototype.quad=quad}
       const scene=new T.Scene();
       W.makeWater(scene);makeLandmarks(scene);W.flush(scene);
+      for(const name of ['yzPaving','yzGold','yzBrick','yzGlass']){
+        const image=W.mats[name]?.map?.image;
+        if(!image?.width||!image.height)throw new Error('Empty school texture '+name);
+      }
       const walkups=W.tops.filter(t=>t.diewu);
       const qingyi=W.tops.filter(t=>t.qingyi),luyi=W.tops.filter(t=>t.luyi),cuiyi=W.tops.filter(t=>t.cuiyi);
       const plates=scene.children.filter(m=>m.material===W.mats.qingyiNumber)
@@ -156,6 +160,8 @@ const path=require('node:path');
         const planHeight=[0,178.3,177.45,177.45,177.45,177.93][parseInt(t.name)];
         if(!(Math.abs(t.top-t.lo-planHeight)<1e-6))throw Error('Tower height '+t.name);
       }
+      if(W.tops.filter(t=>t.yuzhengSchool).length!==7||W.tops.filter(t=>t.yuzhengResidence).length!==2)
+        throw new Error('Missing western school or care home');
       const count=W.tops.length,crowns=W.tops.filter(t=>t.crown).length;
       // Catch boxes mistakenly centred on their bottom height. Check both
       // roof tiers and the regular wall panels before Buf releases its arrays.
@@ -179,6 +185,9 @@ const path=require('node:path');
       scene.add(sun,new T.HemisphereLight(0xe7f2ff,0xc6b89b,1.4));
       const frames={};
       for(const [name,eye,target,night] of [
+        ['yuzhengGate',[-1249.25,13.66,-42.7],[-1274,20.36,-36],false],
+        ['yuzhengGym',[-1391.3,20.71,147.52],[-1357,24.14,74],false],
+        ['yuzhengCourt',[-1350.6,14.8,-54.7],[-1365,17.52,-42.3],false],
         ['hospital',[-248,53,-878],[-242,61,-690],false],
         ['terraces',[256,34.6,217.5],[261,36.7,211],false],
         ['tianhu',[1492,47,417],[1452,49,379],false],
@@ -432,7 +441,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

@@ -1,3 +1,4 @@
+import {yuzhengModel} from './yuzheng-site.js';
 import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
@@ -119,6 +120,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=xiaofengModel(vehicleYardModel(lakeStreetModel(D)));
   if(hospitalSite(D))D={...D,hospitalNorth:true};
   xiaofengTerraces(D,terr,box);
+  D=yuzhengModel(D,terr,box);
   if(D.cultureClub&&D.pois?.[9]?.[0]==='阳光会所')D={...D,pois:D.pois.with(9,
     ['祈福文化会所网球场','Cultural Club tennis courts',699.5,-388,'place'])};
   const hash=i=>D.roads?.[i]?.[5]?.reduce((h,x)=>Math.imul(h,31)+x|0,0);
