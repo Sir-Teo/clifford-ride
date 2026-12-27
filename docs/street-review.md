@@ -1,15 +1,24 @@
 # Street review
 
-Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The checklist covers all 42 [street starts](../ride-starts.js) plus three fixed views. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The checklist covers all 43 [street starts](../ride-starts.js) plus four fixed views. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Compact street checks
 
-These four locations were inspected at 960 × 540 in compact mode. The hospital view exposed two roadside trees hiding the large crown. The model now omits those trees. The clock, terminal glass and hospital marker replace missing or generic details. For the next comparison use the same sightline at [full](https://teozeng.dev/clifford-ride/?quality=full#xueyuannorth) and [compact quality](https://teozeng.dev/clifford-ride/?quality=compact#xueyuannorth). Look for disappearing details, floating objects and blocked sightlines as the camera moves.
+The [first pass](https://github.com/Sir-Teo/clifford-ride/commit/ba9def57a15def56433ceb2cc4647b0fcd972e9a) covered four locations at 960 × 540 in compact mode. The hospital, clock and boarding views were also inspected at full detail. The hospital view exposed two roadside trees hiding the large crown. The model now omits those trees. The clock, terminal glass and hospital marker replace missing or generic details. For the next comparison use the same sightline at [full](https://teozeng.dev/clifford-ride/?quality=full#xueyuannorth) and [compact quality](https://teozeng.dev/clifford-ride/?quality=compact#xueyuannorth). Look for disappearing details, floating objects and blocked sightlines as the camera moves.
 
 - [x] **Hospital junction** · [#hospitalgate](https://teozeng.dev/clifford-ride/#hospitalgate) is a fixed view. Compare the flare, emblem, bilingual wall and tower roofs with the [hospital photograph](hospital.md#钟屏岔道-approach). Check that the letters remain legible against the stone.
 - [x] **Resort** · Open [#clubclock](https://teozeng.dev/clifford-ride/#clubclock) or start at [#club](https://teozeng.dev/clifford-ride/#club), ride south about 64 m and look left. Compare the [clock hands and ironwork](water-club.md#the-clock-entrance-from-the-lane), then look under the glass for lights and door pulls.
 - [x] **Terminal** · Use the fixed [#boarding](https://teozeng.dev/clifford-ride/#boarding) view to compare the [projecting glass edge, fittings and downlights](transport-roof.md#south-entrance-details). Check whether the planting wraps behind the right fan.
 - [x] **School crossing** · Ride [#xueyuannorth](https://teozeng.dev/clifford-ride/#xueyuannorth) towards 鸿福路. Compare the striped cone faces and hanging cord with the [December 2022 Baidu street views](school-garage.md#the-crossing-at-鸿福路). Watch the tyres cross the yellow teeth before the zebra.
+
+## Approaches to the hospital and office
+
+The second pass used compact mode. On a simulated mobile screen, the rider cleared the red crossing and the speed table. From the office start, steering left with the bend took the bike under the bridge and past the supports.
+
+- [x] **钟屏岔道** · Ride [#hospitalcrossing](https://teozeng.dev/clifford-ride/#hospitalcrossing) southeast and compare the blue sign stack, yellow guidance strip and nine bars with the [January 2021 panorama](hospital-crossing.md).
+- [x] **福怡路** · From [#fuyi](https://teozeng.dev/clifford-ride/#fuyi), pedal south to the [hospital driveways](fuyi.md#speed-table-between-the-hospital-drives). The model shifts the table 3 m south of the December 2022 estimate to clear a dash.
+- [x] **迎福路** · Compare [#officelink](https://teozeng.dev/clifford-ride/#officelink) looking west with the [January 2021 soffit views](office.md#under-the-bridge-on-迎福路).
+- [ ] **West of the bridge** · Confirm the position of the office doors and compare the next two crossings near the junction with the clubhouse lane.
 
 ## Earlier work to revisit by district
 

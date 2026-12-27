@@ -26,6 +26,9 @@ export function officeBlocked({x,z,k}){
 }
 
 export function officeLook(hash){
+  // West from the north carriageway. Keep the gold slats under
+  // the deck in the foreground, with the sky visible above the roof.
+  if(hash==='#officelink')return {x:679.75,z:-907.07,d:11.15,yaw:1.553,p:-.459,focus:7.52,fov:66};
   if(hash==='#leaf')return {x:698,z:-969,d:7.25,yaw:1.088,p:-.051,focus:1.94};
   if(hash==='#headquarters')return {x:671,z:-956,d:192,yaw:2.34,p:.644,focus:21};
 }

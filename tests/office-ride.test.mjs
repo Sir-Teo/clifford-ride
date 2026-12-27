@@ -84,3 +84,16 @@ test('the leaf view is outside the basin at eye height and the high view clears 
   assert.ok(zNear< -982);
   assert.equal(officeLook('#office'),undefined);
 });
+
+test('the office link view looks west along 迎福路 from below the gold deck',()=>{
+  const {x,z,d,p,yaw,focus,fov}=officeLook('#officelink');
+  const X=x+d*Math.sin(yaw)*Math.cos(p),Z=z+d*Math.cos(yaw)*Math.cos(p);
+  const Y=W.ground(x,z)+focus+d*Math.sin(p);
+  assert.ok(Y-W.ground(X,Z)>1.5&&Y-W.ground(X,Z)<2.4);
+  const [a,b]=r.p.slice(1,3);
+  assert.ok(X>a[0]-30&&X<a[0]);
+  assert.ok(Math.abs(Z-a[1]-(X-a[0])*(b[1]-a[1])/(b[0]-a[0]))<.04);
+  for(const [u,h] of [[676.55,36.76],[682.95,40.96]]){
+    assert.ok(Math.abs(Math.atan2(h-Y,X-u)+p)<fov*Math.PI/360);
+  }
+});

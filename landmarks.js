@@ -48,6 +48,7 @@ import {makeHospitalSouth} from './hospital-court.js';
 import {makeHospitalWest} from './hospital-west.js';
 import {makeHospitalEast} from './hospital-east.js';
 import {makeHospitalJunction} from './hospital-junction.js';
+import {hospitalCrossing} from './hospital-crossing.js';
 import {makeHospitalCourts} from './hospital-courts.js';
 import {makeVehicleYard} from './vehicle-yard.js';
 import {makeLakeStreet} from './lake-street.js';
@@ -806,6 +807,7 @@ function streets(compact=false){
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
     xueyuanPlanter(corner);
   }
+  hospitalCrossing({roads:RD,at:W.at,box,buf,ground,lin,cyl,sign,walls,roadY:W.roadY},compact);
   const paint=zebraPaint(crossings);
   if(paint){mats.zebra=paint.material;S.add(paint)}
   const tiles=!compact&&crossingTiles(crossings,W.D,inBld);
@@ -860,6 +862,14 @@ export function compactLandmarks(scene){
   const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
   if(W.D.hospitalNorth)makeHospitalJunction(site);
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
+  // The compact roof export retains the office name and floor datum.
+  // Match the surveyed podium before attaching the pedestrian bridge.
+  if(W.D.office){
+    const office=tops.find(t=>t.name===W.D.office.block[3]&&t.floors===W.D.office.block[1]&&
+      t.p.length*2===W.D.office.block[4].length&&
+      t.p.flat().every((v,i)=>v===W.D.office.block[4][i]/10));
+    if(office)makeOfficeLink({...site,D:W.D},office.lo);
+  }
   const terminal=tops.find(t=>t.terminal);
   if(terminal){
     mats.stationGlass??=stationGlass(night);

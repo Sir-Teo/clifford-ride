@@ -32,6 +32,8 @@ The January 2021 Baidu views [from the zebra](https://map.baidu.com/@12616334,26
 
 [View the junction in landscape](https://teozeng.dev/clifford-ride/#hospitalgate) to compare the silver flare, emblem, lettering and tower roofs. The [projection check](../tests/hospital.test.mjs) places these landmarks within 15 pixels of their approximate positions in the hospital’s 404 × 256 photo. It also checks road clearance under the flare and the height of the planting beside the sign. The photograph shows a strip of flowers, a dark wall with the English name on its face and separate Chinese lettering above the cap. The slab joints, fixings, flower colours and height of the camera are interpretations.
 
+[The red crossing](hospital-crossing.md) connects the pavement beside the inscription to the island on the other side of the slip road.
+
 ## What remains open
 
 The [hospital’s garden description](https://clifford-hospital.org/about/service.html) and the visitor guide identify elevated gardens on levels 6 and 8. [Opening coverage](https://meeting.dxy.cn/specials/qfyszrlf/tag/express) mentions four corridors between the two main buildings. The sources leave the exact paths and levels of those links unresolved. The reconstruction leaves the drive between the wings open. It concentrates on the two north approaches, with simpler treatment of the rear elevations. The rooftop garden layouts remain unverified.

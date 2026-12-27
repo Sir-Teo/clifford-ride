@@ -8,9 +8,17 @@ OpenStreetMap marks the [southern building](https://www.openstreetmap.org/way/15
 
 I compared Esri World Imagery Wayback editions 239, 29260, 45134, 13192 and 12718 at zoom 19, columns 427174–427176, rows 227753–227759. Useful details include the [northern tree line](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227754/427175), [change in setback](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227756/427175) and [pale southern cover with patches of colour](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227758/427175). Trees, shadows and the apparent tilt of the taller roofs behind this row obscure parts of the street edge. I kept the frontage continuous where the map joins it.
 
+## Speed table between the hospital drives
+
+Ride about 59 m south from [the starting point](https://teozeng.dev/clifford-ride/#fuyi). Two rows of yellow and charcoal triangles cross the carriageway beside the shops. On 28 December 2022, Baidu captured the [southbound approach](https://map.baidu.com/@12615991.12,2612123.60,19z#panoid=09004800122212280901068496P&panotype=street&heading=188&pitch=-16&l=19&tn=B_NORMAL_MAP), [the strip beneath the camera](https://map.baidu.com/@12615991.62,2612116.59,19z#panoid=09004800122212280901079746P&panotype=street&heading=270&pitch=-25&l=19&tn=B_NORMAL_MAP) and [the view back north](https://map.baidu.com/@12615992.09,2612107.40,19z#panoid=09004800122212280901093496P&panotype=street&heading=350&pitch=-12&l=19&tn=B_NORMAL_MAP). The ends of the clipped median place the strip between the openings for roads 613 and 609.
+
+Converting the middle panorama’s position to the game grid puts it near z = −694.5 m. A lane dash occupies that spot in the game. The [model](../speed-humps.js) puts the crest 3 m farther south at x = −495.04 m, z = −691.54 m. It leaves 60 cm at each kerb and keeps the opposite carriageway flat. The 13 teeth on each slope are an estimate from the approach view. The 1.88 m length and 5 cm rise follow the game’s [other painted tables](speed-humps.md). The photographs do not establish the height.
+
+Run `node --test tests/speed-humps.test.mjs` to check both graphics modes against the road triangles, lane dashes and tyre movement.
+
 ## Which names have evidence
 
-These listings span several years. They give clues to the mix of businesses along the road. A current tenant list and a street panorama confirming each doorway were unavailable.
+These listings span several years. They give clues to the mix of businesses along the road. The 2022 street views leave some signs obscured and cannot confirm the current tenant of each unit.
 
 | Shop | Location evidence |
 | --- | --- |

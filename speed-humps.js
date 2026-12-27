@@ -65,6 +65,18 @@ export function speedHumps(roads,roadH,crossings){
     if(Math.hypot(x-101.9,z-89.2)<.2&&crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+6.375))
       strips.push({x,z,tx,tz,half:4.375,count:14,point,r,d,table:true});
   }
+  // Between the two hospital drives on 福怡路. The road cell at the
+  // panorama overlaps a lane dash (176–180 m). Use the next cell south.
+  const market=roads[649],drives=[roads[613]?.p?.[0],roads[609]?.p?.[0]];
+  if(D?.fuyi&&market?.n==='福怡路'&&market.c===5&&market.one===1&&market.w===9.4&&
+    drives.join()==='-495.1,-707.7,-495,-678.9'&&market.p.slice(9,11).join()===drives.join()){
+    const d=181.5,half=4.1,[x,z,tx,tz]=at(market,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(Math.hypot(x+495.04,z+691.54)<.2&&
+      crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+half+2)&&
+      roadH.get(x,z).every(([a,b,q])=>q===market||q.c>8||seg(x,z,a,b)[0]>q.w/2+half+2))
+      strips.push({x,z,tx,tz,half,count:13,point,r:market,d,table:true});
+  }
   // Yellow teeth before the northbound zebra on 学院路. Only the
   // eastern lane rises. Keep the tyre field centred on that lane.
   const school=roads[192];
@@ -127,13 +139,13 @@ function paintTable({half,count,tx,tz},batch,vertex){
 
 export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const {point,half,count,r,tx,tz,offset=0}=strip;
-  // Sample the road in its own frame even for a single-lane table.
-  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+roadY(r.c),compact);
+  // 十八街 keeps its full concrete slab mesh in both graphics modes.
+  const diagonal=r.i===628&&r.n==='绿怡花园十八街';
+  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+roadY(r.c),compact&&!diagonal);
   const vertex=(u,v,h)=>sample(u,v+offset,h);
   if(strip.table)return paintTable(strip,batch,vertex);
   // The short rubber hump at the gate has diagonal bands. Keep its
   // ends square to the gutter and its mounting holes on the crown.
-  const diagonal=r.n==='绿怡花园十八街';
   for(let i=0;i<count;i++){
     const v=i*.5-half+.25,l=v-.247,rgt=v+.247,color=i%2?yellow:black;
     const edge=(u,b)=>diagonal&&Math.abs(b)<half-.01?b-u*.84:b;

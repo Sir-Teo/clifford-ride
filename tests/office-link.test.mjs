@@ -7,13 +7,13 @@ import {makeOfficeLink,officeLinkBlocked} from '../office-link.js';
 W.setData(data);
 W.prepRoads();
 const base=Math.max(...W.pts(data.buildings[1465][4]).map(q=>W.ground(...q)))+.25;
-function build(D=W.D,lo=base){
-  const boxes=[],piers=[],solids=[],roof=new W.Buf();
-  makeOfficeLink({D,ground:W.ground,lin:W.lin,buf:()=>roof,box:(...q)=>boxes.push(q),
-    cyl:(...q)=>piers.push(q),solid:(...q)=>solids.push(q)},lo);
-  return {boxes,piers,solids,roof};
+function build(D=W.D,lo=base,mats={}){
+  const boxes=[],solids=[],buffers={white:new W.Buf(),metal:new W.Buf(),foyer:new W.Buf()};
+  makeOfficeLink({D,mats,ground:W.ground,lin:W.lin,buf:m=>buffers[m],box:(...q)=>boxes.push(q),
+    solid:(...q)=>solids.push(q)},lo);
+  return {boxes,solids,roof:buffers.white,fins:buffers.metal,glass:buffers.foyer};
 }
-const {boxes,piers,solids,roof}=build();
+const {boxes,solids,roof,fins,glass}=build();
 
 test('the span depends on a fitted office, matching crossing and active water club',()=>{
   for(const d of [data,{...W.D,waterClub:null},{...W.D,waterClub:data.buildings[922]}])
@@ -22,7 +22,7 @@ test('the span depends on a fitted office, matching crossing and active water cl
     const r=data.roads[i];
     for(const q of [null,r.with(1,r[1]+1),r.with(5,r[5].with(0,r[5][0]+1))]){
       const stale=build({...W.D,roads:data.roads.with(i,q)});
-      assert.equal(stale.boxes.length+stale.solids.length+stale.roof.nv,0);
+      assert.equal(stale.boxes.length+stale.solids.length+stale.roof.nv+stale.fins.nv+stale.glass.nv,0);
     }
   }
   assert.equal(build(W.D,NaN).solids.length,0);
@@ -67,10 +67,61 @@ test('both roads and footways retain more than 5.2 m headroom, piers carry colli
   assert.equal(clear.size,2);
   assert.equal(solids.length,4);
   for(const [x,z,w,d] of solids){
-    assert.ok(piers.some(([,X,y,Z,r,h])=>x===X&&z===Z&&r*2<=w&&y+h>36));
+    assert.ok(boxes.some(([,X,y,Z,W0,h,D])=>x===X&&z===Z&&W0<=w&&D<=d&&h>3&&y+h>36));
     assert.ok(boxes.some(([,X,y,Z,W0,h,D])=>x===X&&z===Z&&w===W0&&d===D&&y<W.ground(x,z)));
     for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2])assert.ok(W.roadGap(X,Z)>3);
   }
+});
+
+test('east-west soffit fins stay above the road and align with pale bands on both levels',()=>{
+  const runs=new Map();
+  for(let k=0;k<fins.nv;k+=4){
+    const [x,y,z,X,Y,Z]=fins.P.slice(3*k,3*k+6);
+    // Use the same 3 m pavement margin as for the deck and its piers.
+    for(let j=k;j<k+4;j++){
+      const [a,h,b]=fins.P.slice(j*3,j*3+3);
+      assert.ok([a,h,b].every(Number.isFinite));
+      if(W.roadGap(a,b)<=3)assert.ok(h-W.ground(a,b)-W.roadY(5)>5.2,[a,h,b].join());
+    }
+    if(fins.N[k*4+1]!==-127)continue;
+    assert.ok(X-x>5.9&&Y===y&&Z===z);
+    if(!runs.has(y))runs.set(y,[]);
+    runs.get(y).push(z);
+  }
+  assert.equal(runs.size,2);
+  for(const [y,zs] of runs){
+    const bands=boxes.filter(([m,,Y,,,h])=>m==='white'&&Math.abs(y-Y)<1e-4&&h>.09);
+    assert.equal(bands.length,7);
+    for(let i=1;i<bands.length;i++){
+      const a=bands[i-1][3],b=bands[i][3];
+      assert.equal(zs.filter(z=>z>a&&z<b).length,14);
+    }
+  }
+  const [lower,upper]=runs.keys();
+  assert.deepEqual(runs.get(lower),runs.get(upper));
+});
+
+test('two glazed bands face each approach, leaving a clear slot beneath the canopy',()=>{
+  const ribbons=new Map();
+  for(let k=0;k<glass.nv;k+=4){
+    const [x,y,z,,,end,,top]=glass.P.slice(3*k,3*k+9);
+    const side=Math.sign(x-679.75);
+    assert.equal(glass.N[k*4],127*side);
+    const key=side+','+y;
+    if(ribbons.has(key))assert.equal(ribbons.get(key),z);
+    else assert.ok(Math.abs(z+918.6)<.001);
+    ribbons.set(key,end);
+    assert.ok(top<38.85||y>40.2);
+    // A backing slab extending beyond the glass would hide it.
+    assert.ok(!boxes.some(([,X,Y,Z,w,h,d])=>Math.abs((z+end)/2-Z)<d/2&&
+      (y+top)/2>Y&&(y+top)/2<Y+h&&side*(X-x)+w/2>=0));
+  }
+  assert.equal(ribbons.size,4);
+  assert.ok([...ribbons.values()].every(z=>z>-883));
+  assert.ok(!boxes.some(([m])=>m==='lobbyGlass'));
+  const lit=build(W.D,base,{lobbyGlass:{}});
+  assert.equal(lit.boxes.filter(([m])=>m==='lobbyGlass').length,4);
+  assert.ok(boxes.length*12+(roof.ni+glass.ni+fins.ni)/3<4000);
 });
 
 test('remove overlapping crowns and lamp, preserve adjacent lamps, low planting and parked car',()=>{
