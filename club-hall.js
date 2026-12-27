@@ -1,7 +1,8 @@
 // BC0104012, 21 Nov 2024 context plan. North up, metres in the game
 // plane. Aerials locate the two pale long spans and the diamond pavilion.
 // Pitch, mechanical details and window sections are estimates.
-import {ShapeUtils,Vector2} from './lib/three.module.min.js';
+import {ensureClubGlass} from './club-walk.js';
+import {MeshStandardMaterial,ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 
 const main=54.38,cream='#eee9dc',cap='#faf5e7',stone='#ab9e8f',bronze='#665c51',
@@ -168,25 +169,132 @@ function pavilion(env){
   }
 }
 
-// Small secondary plant decks flanking the office footbridge. The
-// return against the skewed existing wall needs no duplicate facade.
-function wing(env,p,level){
+// Yingfu Road, Jan 2021. The panes above the black rail pick up the
+// podium opposite. Trace the reflected ray back to its outer face.
+function northGlass(){
+  const m=new MeshStandardMaterial({vertexColors:true,roughness:.235,metalness:.12});
+  m.onBeforeCompile=s=>{
+    const vars='varying vec3 hallPos;varying vec3 hallNormal;\n';
+    s.vertexShader=vars+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      hallPos=position;hallNormal=normal;
+    `);
+    s.fragmentShader=vars+s.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 v=normalize(hallPos-cameraPosition);
+      vec3 ray=reflect(v,hallNormal);
+      vec2 hit=hallPos.xy+ray.xy*(hallPos.z+919.)/max(.16,-ray.z);
+      vec2 grid=(hit-vec2(640.,30.))/vec2(2.67,4.48);
+      vec2 edge=abs(fract(grid)-.5);
+      float keep=1.-smoothstep(.08,.45,length(fwidth(grid)));
+      float bar=smoothstep(.438,.493,max(edge.x,edge.y))*keep;
+      float wall=smoothstep(636.,640.,hit.x)*(1.-smoothstep(681.,684.,hit.x));
+      vec3 outside=mix(vec3(.024,.053,.044),vec3(.28,.42,.49),smoothstep(44.,77.,hit.y));
+      vec3 office=mix(vec3(.017,.038,.035),vec3(.125,.136,.132),bar);
+      outside=mix(outside,office,wall*(1.-smoothstep(55.,66.,hit.y)));
+      float drape=1.-smoothstep(35.5,35.7,hallPos.y);
+      vec3 inside=diffuseColor.rgb*(.68+.29*drape*sin(hallPos.x*47.));
+      diffuseColor.rgb=mix(inside,outside,.53);
+    `);
+  };
+  return m;
+}
+
+const iron='#162121';
+function balcony(env,e){
+  const {block,panel,L,point}=e;
+  const trim=env.buf('metal',...west[0]),tint=env.lin(iron);
+  const n=Math.ceil(L/1.43);
+  for(const y of [32.67,33.31,33.51])block(L/2,y,.606,L,.053,.064,iron,'metal');
+  const bar=(x,y,X,Y)=>{
+    const w=.017,normal=[0,0,-1];
+    trim.quad(point(x,y-w,.606),point(X,Y-w,.606),point(X,Y+w,.606),point(x,y+w,.606),
+      normal,[[0,0],[1,0],[1,1],[0,1]],tint);
+  };
+  for(let i=0;i<=n;i++){
+    const x=i*L/n;
+    block(x,32.49,.606,.047,1.065,.047,iron,'metal');
+    if(i===n)break;
+    bar(x,32.67,x+L/n,33.31);bar(x,33.31,x+L/n,32.67);
+  }
+  panel(.02,L-.02,41.33,42.43,.07,'#9ad0cf','clubGlass');
+  for(let i=0;i<=n;i++)panel(i*L/n-.013,i*L/n+.013,41.33,42.43,.079,'#6f9691','metal');
+  block(L/2,42.43,.07,L,.038,.045,'#8f9f99','metal');
+}
+
+// The approval plan fixes the two footprints. The street panoramas
+// resolve two levels of windows and the low wall below their railing.
+function wing(env,p){
   register(env,p);
-  floor(env,p,level,deck);
+  floor(env,p,41.14,deck);
   perimeter(env,p,(e,i)=>{
     if(i===1)return;
-    const {L,block,panel}=e,n=Math.ceil(L/4.29);
-    panel(0,L,29,level,0,cream);
-    panel(0,L,29.05,level-3.21,.014,stone);
+    const {L,block,panel}=e;
+    const front=i===3||i===5;
+    panel(0,L,29,41.14,0,'#f6f2e8');
+    if(L<1)return;
+    const n=front?Math.round(L/4.24):1;
     for(let j=0;j<n;j++){
-      const u=(j+.5)*L/n;
-      grille(e,u,L/n-.78,level-2.69,1.78);
-      block(j*L/n+.12,level-3.85,.092,.25,3.46,.23,cap);
+      const l=j*L/n+.37,r=(j+1)*L/n-.37;
+      for(const [y,Y] of [[32.61,35.5],[36.95,40.37]]){
+        panel(l,r,y,Y,.035,iron,'metal');
+        panel(l+.069,r-.069,y+.077,Y-.074,.047,'#2e5051','clubNorth');
+        for(const t of [.26,.74]){
+          const u=l+(r-l)*t;
+          panel(u-.033,u+.033,y,Y,.082,iron,'metal');
+        }
+        panel(l,r,Y-.74,Y-.67,.087,iron,'metal');
+        if(y>36)panel(l,r,y+.5,y+.57,.088,iron,'metal');
+      }
     }
-    block(L/2,level-.42,.073,L,.27,.23,'#d2c6b3');
-    block(L/2,level-.15,-.078,L,.54,.24,cream);
-    block(L/2,level+.39,-.078,L,.086,.34,cap);
+    for(const [y,h,width,col] of [[32.07,.24,1.29,cream],[32.31,.18,1.44,cap],
+      [35.58,.11,.4,cap],[40.99,.23,.59,cream],[41.22,.11,.72,cap]])
+      block(L/2,y,width*.5-.04,L,h,width,col);
+    if(front)balcony(env,e);
   });
+}
+
+export function clubNorth(env){
+  if(env.mats){
+    env.mats.clubNorth??=northGlass();
+    ensureClubGlass(env.mats);
+  }
+  wing(env,west);
+  wing(env,east);
+  // Set back from the railing, the bilingual sign sits above a row
+  // of windows and between two pairs of small vents.
+  const {block,panel}=face(env,[690.19,-883.86],[654.23,-883.86]);
+  block(17.98,41.34,-.66,35.96,8.42,1.32,cream);
+  block(17.98,49.52,.08,36.12,.29,.46,cap);
+  block(10.44,45.41,.16,12.32,.19,.36,cap);
+  for(let j=0;j<10;j++){
+    const u=1.8+3.595*j;
+    panel(u-1.45,u+1.45,42.36,45.31,.043,iron,'metal');
+    panel(u-1.39,u+1.39,42.43,45.25,.062,'#416967','clubNorth');
+    for(const d of [-.58,.58])panel(u+d-.032,u+d+.032,42.39,45.3,.08,steel,'metal');
+    panel(u-1.39,u+1.39,44.68,44.75,.081,steel,'metal');
+    if(j<1||j>4){
+      grille({panel},u,2.12,46.81,1.57);
+      block(u,46.69,.095,2.39,.115,.2,cap);
+    }
+  }
+  env.sign?.(['祈 福 度 假 俱 乐 部','CLIFFORD RESORT CENTER'],679.75,47.58,-883.94,
+    Math.PI,11.78,2.41,{fg:'#765632',glow:.87,pixelsPerMetre:68});
+}
+
+export function clubNorthPlanting(ground){
+  const items=[];
+  for(const [x,s] of [[659.94,1.02],[662.64,.98]])
+    items.push({x,z:-890.63,k:1,s,stretch:1.21,azimuth:x,c:[.53,.63,.56]});
+  const leaf=(x,z,y,s,stretch)=>items.push({x,z,y,s,k:2,stretch,azimuth:x*12.81,c:[.82,1,.72]});
+  for(const [l,r,z] of [[654.5,667.26,-888.84],[667.76,675.53,-889.15],[684,690,-889.15]]){
+    for(let x=l+.23;x<r;x+=.53){
+      leaf(x,z-1.19,ground(x,z-1.19)-.04,.5,1);
+      if(x>l+.85&&x<r-.66&&Math.cos(x*1.54)<.42)leaf(x,z-.31,32.48,.77,1.38);
+    }
+    for(let x=l+.72;x<r;x+=2.76)leaf(x,z-1.01,ground(x,z-1.01),.61,2.53);
+  }
+  return items;
 }
 
 function plant({box,cyl},x,z,y){
@@ -309,8 +417,7 @@ function enclosure(env,x,z,w,d){
 export function clubHall(env,p){
   const {box}=env;
   pavilion(env);
-  wing(env,west,35.96);
-  wing(env,east,36.13);
+  clubNorth(env);
   poolFront(env,p);
   clerestory(env,p);
   span(env,681.97,-882.06,718.89,-845.74,54.49,.85);
@@ -325,11 +432,8 @@ export function clubHall(env,p){
   plant(env,660.04,-878.34,main);
   plant(env,674.81,-878.34,main);
   plant(env,727.02,-871.21,main);
-  // Connecting pipework and grilles on the lower pair of street roofs.
+  // Connecting pipework on the upper roof.
   for(let j=0;j<3;j++){
     box('metal',667.42,main+.16,-878.11+j*.21,11.38,.121,.123,stone);
-    box('metal',664.55,36.08,-886.1+j*.18,9.46,.119,.115,stone);
   }
-  for(const x of [658.13,671.11])plant(env,x,-886.22,35.96);
-  plant(env,687.03,-886.19,36.13);
 }

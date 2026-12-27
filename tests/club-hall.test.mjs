@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {clubHall,clubHallMap,clubHallTop,clubHallBlocked} from '../club-hall.js';
+import {clubNorth,clubNorthPlanting,clubHall,clubHallMap,clubHallTop,clubHallBlocked} from '../club-hall.js';
 
 W.setData(data);
 W.prepRoads();
@@ -35,7 +35,7 @@ test('the four low projections touch the original club and clear the public road
   }
 });
 
-test('two low plant terraces flank the office crossing with a clear gap for the abutments',()=>{
+test('two glazed projections flank the office crossing with a clear gap for the abutments',()=>{
   for(const [,x,y,z,w,h,d,,a] of boxes){
     if(z+extent(d,w,a)< -884&&y<42)
       assert.ok(x+extent(w,d,a)<676.5||x-extent(w,d,a)>683);
@@ -104,4 +104,27 @@ test('all upper-hall faces are finite, oriented and batched within the local bud
     }
   }
   assert.ok(triangles<19600,'triangles '+triangles);
+});
+
+test('Yingfu Road sees two rows of five dark windows west of the office link in both profiles',()=>{
+  const cells={},signs=[],materials={},compactWalls=[];
+  clubNorth({box(){},lin:W.lin,mats:materials,walls:compactWalls,
+    buf:name=>cells[name]??=new W.Buf(),sign:(...a)=>signs.push(a)});
+  assert.ok(materials.clubNorth&&materials.clubGlass.transparent);
+  const {P,nv}=cells.clubNorth;
+  assert.deepEqual(P.slice(0,nv*3),panels.clubNorth.P.slice(0,panels.clubNorth.nv*3));
+  assert.equal(compactWalls.length,10);
+  const front=[];
+  for(let i=0;i<nv*3;i+=12){
+    const [x,y,z,X,,Z]=P.slice(i,i+6);
+    if(x<676&&z< -888&&Z===z&&X<x)front.push(y);
+  }
+  assert.equal(front.filter(y=>y<36).length,5);
+  assert.equal(front.filter(y=>y>36).length,5);
+  assert.deepEqual(signs[0][0][1],'CLIFFORD RESORT CENTER');
+  const plants=clubNorthPlanting(W.ground),palms=plants.filter(t=>t.k===1);
+  assert.equal(palms.length,2);
+  assert.ok(palms.every(t=>t.x>659&&t.x<664));
+  assert.ok(plants.every(t=>t.z> -891&&W.roadGap(t.x,t.z)>3));
+  assert.ok(plants.some(t=>t.y>32.4));
 });

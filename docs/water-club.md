@@ -27,6 +27,12 @@ The [approved drawing dated 21 November 2024](https://ghzyj.gz.gov.cn/attachment
 
 The [west entrance photograph](https://huodong.com/venue/detail/ancavf) shows the bronze clock, number 35, both signs, the projecting canopy and a banded stone threshold. Its exact bay along the west elevation is uncertain. The clock stays at the photographed time, approximately 9:25. The glass uses an approximate view-dependent reflection of the opposite frontage.
 
+### The north wall on 迎福路
+
+Face south across the crossing west of [the office link](https://teozeng.dev/clifford-ride/#officelink). Three Baidu panoramas dated 26 January 2021 show the street elevation. [Beside the bridge](https://map.baidu.com/@12617264.25,2612336.46,19z#panoid=09004800122101261333400795A&panotype=street&heading=180&pitch=0&l=19&tn=B_NORMAL_MAP), two rows of dark windows sit above the raised base. The [next view west](https://map.baidu.com/@12617255.63,2612336.54,19z#panoid=09004800122101261333411545A&panotype=street&heading=160&pitch=0&l=19&tn=B_NORMAL_MAP) shows five bays, two palms, a black railing with diagonal braces, shrubs and a glass upper guard. [Looking back towards the bridge](https://map.baidu.com/@12617243.44,2612336.80,19z#panoid=09004800122101261333429425A&panotype=street&heading=130&pitch=0&l=19&tn=B_NORMAL_MAP) reveals two lines of bronze lettering above the landing.
+
+Both graphics modes use the same [two glazed projections](../club-hall.js). These replace an earlier interpretation of the plan as low equipment decks. Their footprint and the bridge clearance are unchanged. The side returns, less visible eastern wing, sill heights, sign layout and planting positions are estimates. Reflections use a simplified projection of the office podium. The distant canopy and fountain near the western corner remain outside this reconstruction.
+
 ### The clock entrance from the lane
 
 Open the [view opposite the entrance](https://teozeng.dev/clifford-ride/#clubclock) to see the stone threshold and the crest together. Ride south from [the club start](https://teozeng.dev/clifford-ride/#club) for about 64 m and turn left to look up at the clock. The [entrance photograph](https://huodong.com/venue/detail/ancavf) shows the tips of the two clock hands, inset rectangular ironwork beside the cornice and a lower screen in front of the tall tennis fence. The [model](../water-club.js) keeps the two fences separate. The photograph cuts off both ends of the lower screen, so the model continues its pattern for four bays on each side.
