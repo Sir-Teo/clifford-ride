@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import {Texture} from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import {horizonCourt,horizonPlants,horizonBed} from '../tianhu-entry.js';
+import {horizonPalm} from '../street-trees.js';
+
+W.setData(data);
+W.prepRoads();
+
+function court(compact){
+  const walls=[],night=[],mats={},batches={},labels=[];
+  const noop=()=>{};
+  const canvas=new Proxy({fillText:t=>labels.push(t)},{get:(obj,key)=>obj[key]??noop});
+  horizonCourt({...W,compact,walls,night,mats,box:noop,cyl:noop,
+    buf:m=>batches[m]??=new W.Buf(),cv:(width,height)=>[{width,height},canvas],tx:c=>new Texture(c)});
+  return {walls,night,mats,batches,labels};
+}
+
+for(const compact of [true,false])test('the Horizon sign and basin fit the island in '+(compact?'compact':'full'),()=>{
+  const {walls,night,mats,batches,labels}=court(compact);
+  assert.equal(walls.length,4+64);
+  for(const [x,z] of walls){
+    assert.ok(W.roadGap(x,z)>2.1);
+    assert.ok(horizonBed(x,z));
+  }
+  const water=batches.yueWater;
+  assert.equal(water.nv,64*3*4);
+  for(let i=0;i<water.nv;i++){
+    const [x,y,z]=water.P.subarray(i*3,i*3+3);
+    assert.equal(y,water.P[1]);
+    assert.ok(y>W.ground(x,z)+.02);
+  }
+  assert.equal(batches.horizonName.nv,4);
+  assert.equal(mats.horizonName.map.image.width,compact?160:480);
+  assert.equal(labels.filter((_,i)=>i%2===0).join(''),'天湖居HORIZON');
+  assert.ok(night.some(([m,l])=>m===mats.horizonName&&l>0&&l<.5));
+});
+
+test('only planted palms receive the new fan crowns at the island and on 湖畔路',()=>{
+  const plants=[];
+  horizonPlants(plants);
+  const palms=plants.filter(t=>t.k===1);
+  assert.equal(palms.length,6);
+  for(const t of palms){
+    assert.ok(horizonPalm(t));
+    assert.ok(!horizonPalm({x:t.x,z:t.z}));
+    assert.ok(W.roadGap(t.x,t.z)>.6);
+  }
+  const sample={x:159.8869,z:362.14875};
+  assert.ok(!horizonPalm(sample));
+  assert.ok(horizonPalm({...sample,hupanPlanter:true}));
+  assert.ok(!horizonPalm({...sample,hupanPlanter:true,x:170.1}));
+});

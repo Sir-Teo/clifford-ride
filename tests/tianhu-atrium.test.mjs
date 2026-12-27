@@ -29,7 +29,7 @@ test('the unnumbered Tianhu bow follows its ring and keeps the upper road clear'
       high=Math.max(high,Y);
       low=Math.min(low,Y);
       gap=Math.min(gap,W.roadGap(X,Z));
-      if(['solarium','foyer','dquPane'].includes(name))
+      if(['solarium','foyer','dquPane','horizonGlass'].includes(name))
         assert.ok(Y>W.ground(X,Z)+.18,'glazing buried on the uphill elevation');
       if(Y<W.ground(X,Z)-.3)
         p.forEach(([a,c],i)=>{if(Math.hypot(X-a,Z-c)<.001)supported.add(i)});
@@ -62,7 +62,7 @@ test('service well, bowed glass canopy and north-facing doors remain distinct',(
   assert.equal(vault,8*6*4);
   assert.equal(door,8*4);
   assert.ok(max-min>1&&max<top-2);
-  assert.ok(batches.dquPane.nv>300&&batches.solarium.nv>200);
+  assert.ok(batches.dquPane.nv+batches.horizonGlass.nv>300&&batches.horizonGlass.nv===44*4&&batches.solarium.nv>200);
   let court=0;
   const plain=batches.plain;
   for(let i=0;i<plain.nv;i++){

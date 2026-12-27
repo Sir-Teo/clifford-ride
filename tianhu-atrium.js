@@ -3,6 +3,7 @@
 // Four levels and the split-level entry are inferences. The square lights
 // and tall piers follow the low background façade in Fang's 2011 view.
 // No use, address or affiliation with the numbered towers is assumed.
+import {horizonCourt,horizonGlass} from './tianhu-entry.js';
 import {wallSeed} from './architecture.js';
 
 const warm='#e8decc',chalk='#f7f1e5',stone='#a49884',shade='#736e64',
@@ -12,7 +13,10 @@ const room=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
 const lights=[[.044,.094,.092],[.063,.105,.099],[.051,.085,.092]];
 const roof=13.35,bow=9.92;
 
-export function tianhuAtrium({buf,ground,lin},s){
+export function tianhuAtrium(env,s){
+  const {buf,ground,lin}=env;
+  if(env.walls)horizonCourt(env);
+  horizonGlass(env);
   const {x,z,p,base,seed}=s;
   const color=c=>typeof c==='string'?lin(c):c;
   const height=([X,Z])=>ground(X,Z)-base;
@@ -64,11 +68,23 @@ export function tianhuAtrium({buf,ground,lin},s){
         panel(q+w/2,q-w/2,Y,Y+h,1.11,c);
       }
     }
+    // Glass door shoes, lower transom and the back of the tall canopy.
+    trim(u-1.29,u+1.29,y+.02,y+.111,.062,.093,frame,'metal');
+    trim(u-1.29,u+1.29,y+2.38,y+2.46,.062,.106,brass,'metal');
+    for(const side of [-1,1]){
+      const k=u+side*1.61;
+      trim(k-.242,k+.242,y+.28,y+.38,1.086,1.59,stone);
+      trim(k-.226,k+.226,5.14,5.257,1.088,1.584,warm);
+      trim(k-.187,k+.187,5.09,5.14,1.091,1.58,brass,'metal');
+      trim(u+side*1.31-.06,u+side*1.31+.06,y,5.29,.01,.154,stone);
+      for(const h of [.82,.91])
+        panel(u+(side<0?-1.265:.031),u+(side<0?-.031:1.265),y+h,y+h+.018,.069,flash,'metal');
+    }
     trim(u-2.74,u+2.74,5.41,5.59,0,2.08,warm);
     trim(u-2.79,u+2.79,5.59,5.66,0,2.14,chalk);
     trim(u-2.7,u+2.7,5.34,5.41,0,2.02,shade);
     for(let j=-2;j<=2;j++)trim(u+j-.13,u+j+.13,5.318,5.34,.63,1.06,
-      '#f8e8be','white');
+      '#f8e8be','shoreLens');
   }
 
   for(let i=0;i<p.length;i++){
@@ -77,7 +93,7 @@ export function tianhuAtrium({buf,ground,lin},s){
     const bays=Math.max(1,Math.round(len/(glass?2.45:2.99))),step=len/bays;
     const mid=len/2;
     panel(0,len,lo,h,0,warm,'plain',uv(len/2.56,(h-lo)/2.56));
-    panel(0,len,lo,.38,.009,stone,'pave',uv(len*.54,(.38-lo)*.48));
+    panel(0,len,lo,.38,.009,glass?'#fcf7e9':stone,glass?'shoreStone':'pave',uv(len*.54,(.38-lo)*.48));
     if(i!==11)for(let j=0;j<bays;j++){
       const l=step*j,r=l+step,m=(l+r)/2;
       const street=Math.max(grade(l,.17),grade(m,.17),grade(r,.17));
@@ -94,9 +110,17 @@ export function tianhuAtrium({buf,ground,lin},s){
         const id=wallSeed(seed,i*100+j,k);
         panel(a,b,lower,upper,.018,frame,'metal');
         if(glass){
-          panel(a+.04,b-.04,lower+.04,upper-.04,.034,[.77,.98,.9],'solarium');
+          const shift=(id%5)*.023;
+          panel(a+.04,b-.04,lower+.04,upper-.04,.034,
+            [.58+shift,.78+shift,.75+shift],'solarium',uv(1,1));
+          panel(m-.036,m+.036,lower,upper,.058,frame,'metal');
+          panel(a,b,lower+.205,lower+.272,.059,aluminium,'metal');
         }else{
-          panel(a+.062,b-.062,lower+.062,upper-.062,.034,lights[id%3],'dquPane',room,id);
+          if(north){
+            const tint=.67+(id%8)*.038;
+            panel(a+.062,b-.062,lower+.062,upper-.062,.034,
+              [.81*tint,tint,.94*tint],'horizonGlass',uv(),id);
+          }else panel(a+.062,b-.062,lower+.062,upper-.062,.034,lights[id%3],'dquPane',room,id);
           panel(m-.028,m+.028,lower,upper,.057,aluminium,'metal');
           panel(a,b,upper-.45,upper-.405,.06,aluminium,'metal');
         }
@@ -116,8 +140,13 @@ export function tianhuAtrium({buf,ground,lin},s){
       }
       if(j>0){
         const bottom=grade(l,.18)-.24;
-        trim(l-.162,l+.162,bottom,11.27,.008,.18,chalk);
-        trim(l-.212,l+.212,bottom,bottom+.87,.003,.202,stone);
+        trim(l-.162,l+.162,bottom,11.27,.008,north?.306:.18,chalk);
+        if(north){
+          trim(l-.25,l+.25,bottom,bottom+1.08,.007,.37,'#fbfbf6','shoreStone');
+          trim(l-.263,l+.263,bottom+1.08,bottom+1.19,.007,.38,warm);
+          trim(l-.229,l+.229,10.88,11.12,.014,.365,flash);
+        }
+        if(!north)trim(l-.212,l+.212,bottom,bottom+.87,.003,.202,stone);
         trim(l-.214,l+.214,11.1,11.27,0,.196,warm);
       }
       if(frontDoor)entry(f,mid);
