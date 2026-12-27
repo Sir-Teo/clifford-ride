@@ -57,6 +57,17 @@ async function run(browser,quality){
   const lake=await render('lakeview');
   await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-280)<.01&&Math.abs(lake.eye[2]-739.6)<.01);
+  const {northViews}=await import('../photo-views.js');
+  await page.setViewportSize({width:1024,height:600});
+  for(const hash of Object.keys(northViews)){
+    await select.selectOption(hash);
+    assert.equal(await select.inputValue(),hash);
+    assert.equal(new URL(page.url()).hash,hash);
+    const shot=await render(hash.slice(1));
+    assert.equal(shot.mode,'air');
+    await nightFrame(page,quality,hash.slice(1));
+  }
+  await page.setViewportSize({width:600,height:800});
   for(const label of ['hedgewalk','laundry','garden','terrace','pan18','street18','canopies','no2','portico','brickwalk','tortoise']){
     await select.selectOption('#'+label);
     assert.equal(await select.inputValue(),'#'+label);

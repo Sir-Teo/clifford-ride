@@ -93,7 +93,7 @@ for(const [group,[en,zh,places]] of groups.entries()){
   title.textContent=en;list.append(title);choices.label=en+' · '+zh;select.append(choices);
   for(const [id,name,label] of places){
     const index=rows.length,button=document.createElement('button'),thumb=new Image();
-    const file=q=>(group?'':'photos/')+q+'-'+id+(night?'-night':'')+'.png';
+    const file=q=>(group<2?'photos/':'')+q+'-'+id+(night?'-night':'')+'.png';
     thumb.loading='lazy';thumb.alt='';thumb.src=file('full');
     const text=document.createElement('span'),sub=document.createElement('small');
     text.textContent=name;sub.lang='zh';sub.textContent=label;text.append(sub);

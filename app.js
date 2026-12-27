@@ -4,7 +4,7 @@ import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.j
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
-import {photoNames,photoLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
+import {photoNames,photoLook,northViews,northLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
@@ -76,7 +76,7 @@ import {xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
 import {crescentBlocked,crescentLift} from './crescent-club.js';
 import {eastCourtBlocked,eastCourtLift} from './east-court.js';
 import {lakesideBlocked,lakesideLift} from './lakeside-site.js';
-import {terminalLook} from './transport-ride.js';
+import {terminalLook,frontageName} from './transport-ride.js';
 import {terminalBuses,terminalForecourt} from './transport-site.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
@@ -1019,7 +1019,7 @@ await step(96);
 // ---------- bike
 performance.mark('bike0');const B=bikeModel(compact),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);
 const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',look={x:0,y:0,t:0},placed=false;
-let inPhotos=Object.hasOwn(photoNames,location.hash);
+let inPhotos=Object.hasOwn(photoNames,location.hash)||Object.hasOwn(northViews,location.hash);
 const schoolStop=D.yuzheng&&Object.hasOwn(yuzhengViews,location.hash);
 const stopViews=schoolStop?yuzhengViews:kangyiViews;
 const stopLook=hash=>schoolStop?yuzhengLook(hash,ground):kangyiLook(hash);
@@ -1028,7 +1028,7 @@ if(stopHash&&!inPhotos){
   $('gardenStop').querySelector('b').textContent=schoolStop?'毓正小学 · 祈福护老公寓':'康怡居 · 康怡三街';
   $('gardenFacing').replaceChildren(...Object.keys(stopViews).map(hash=>new Option('',hash)));
 }
-const photoOptions={...photoNames,...gardenNames};
+const photoOptions={...photoNames,...gardenNames,...northViews};
 function fillPhotos(){
   $('gardenFacing').replaceChildren(...Object.keys(photoOptions).map(hash=>new Option('',hash)));
 }
@@ -1038,7 +1038,7 @@ let atGarden=!!gardenHash,gardenZoom=1;
 const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>photoLook(hash,ground)||(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>photoLook(hash,ground)||northLook(hash,ground,W.metroSite)||(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
@@ -1147,7 +1147,7 @@ $('gardenRide').onclick=()=>{
   if(stopHash&&inPhotos){
     audio();
     const start=stopHash==='#lakeview'?'#lakewalk':
-      stopHash==='#brickwalk'||stopHash==='#tortoise'?'#parkride':null;
+      stopHash==='#brickwalk'||stopHash==='#tortoise'?'#parkride':northViews[stopHash]?.[2];
     if(start)placeBike(rideStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){
@@ -1277,6 +1277,8 @@ function start(to){
 function down(){look.x=look.y=0;snap();placeRig();mode='air';start('ride')}
 function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
   if(fly)return;
+  clearTimeout(cardT);
+  $('find').classList.remove('on');
   resetInput();
   bike.v=0;
   Object.assign(goal,view);
@@ -1468,7 +1470,30 @@ function hud(){
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}if(finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-bike.x,l.z-bike.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-bike.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
-  const n=bike.on,nm=lakePaving(bike.x,bike.z)?(lang==='zh'?'祈福湖畔':'Clifford Lake'):parkPaving(bike.x,bike.z)||inQiansePlaza(bike.x,bike.z)?(lang==='zh'?'千色园':'Qianse Garden'):n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
+  const {x,z,on:n}=bike;
+  const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
+  let nm,t;
+  if(frontage){
+    [nm,t]=frontage;
+    if(n.r.n)nm=localStreetName(n.r,x);
+  }else{
+    nm=lakePaving(x,z)?(lang==='zh'?'祈福湖畔':'Clifford Lake'):
+      parkPaving(x,z)||inQiansePlaza(x,z)?(lang==='zh'?'千色园':'Qianse Garden'):
+      n&&n.e<3?(localStreetName(n.r,x)||L('path')):L('grass');
+    const zone=ZP.find(q=>W.inside(q[1],x,z));
+    t=zone?zone[0]:'';
+    if(!zone){
+      let nearest=null;
+      for(const p of D.pois){
+        const d=Math.hypot(p[2]-x,p[3]-z);
+        if(p[4]!=='peak'&&d<260&&(!nearest||d<nearest[0]))nearest=[d,p];
+      }
+      if(nearest)t=L('near')+(lang==='en'&&nearest[1][1]||nearest[1][0]);
+    }
+  }
+  const k=nm+t;
+  if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}
+}
 // ---------- frame
 // Leave room for both tiled gateposts on tall phones. In the other
 // views preserve the vertical framing of the reference photograph.

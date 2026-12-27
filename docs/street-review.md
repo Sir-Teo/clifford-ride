@@ -20,7 +20,9 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects the 45 street starts and 12 photo views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects 69 locations comprising 45 ride starts, 12 photo views and 12 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+
+Under **Northern landmarks**, start at the [main gate](../index.html#outergate), go to the [metro steps](../index.html#exitb) and [bus terminal](../index.html#boarding), then follow the hotel and 迎福路 west to the [convention centre](../index.html#convention) and [club fountain](../index.html#clubwest). In the game these are in **Places → Photo views**. Choose **Ride nearby** to start on the road beside the site. The rider display uses the nearby station entrance and bus platforms in preference to the more distant map centres.
 
 To rebuild from the repository root with Playwright and Chromium installed, run these commands in a shell with `CHROMIUM_PATH` pointing to the browser.
 
