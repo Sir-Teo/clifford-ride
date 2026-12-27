@@ -66,7 +66,10 @@ export function lakeTerraces(d,g,box){
     for(let z=644;z<=740;z+=12)set(878,z,59.4,.43);
   }
 }
-export function lakesideBlocked({x,z}){
+export function lakesideBlocked({x,z,k}){
+  // The generated spaces on the south lip of upper 倚湖街 extend
+  // over the steep drop to the teaching wing. Keep the kerb intact.
+  if(k===4&&z>641&&z<644&&x>698&&x<770)return true;
   if(z<659||z>754||x<682||x>766)return false;
   return (x>=690&&z<=706)||(z>=700&&x>=686.1+(z-707)*44.2/75.6)||
     (z<=700&&x>=684.6&&z>=690);

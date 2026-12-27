@@ -48,6 +48,7 @@ import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {hospitalCourtPart} from './hospital-court.js';
 import {fuyiPart} from './fuyi.js';
 import {schoolApproach,xueyuanSite} from './school-approach.js';
+import {xueyuanSouth} from './xueyuan-south.js';
 import {xueyuanGrade} from './xueyuan-grade.js';
 import {isHuoliAnnex} from './huoli-annex.js';
 import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
@@ -157,6 +158,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
+  xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -626,14 +628,22 @@ export function prepRoads(overlay=junctions){
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
 // Keep the narrow outer cells at the terrace transitions and the short
 // two-way entrance around the Yueming island in either graphics mode.
-// The rises on Yaofu and Seventh Street also need these narrower cells.
+// The rises on Yaofu, Seventh Street and the eastern lake shore also
+// need these narrower cells to keep soil below the carriageway.
+const narrowStreets=new Set([20,567,174,620,717]);
 function broadRibbon(r,compact){
-  return compact&&!parkingRow(r)&&r.i!==20&&r.i!==567&&r.i!==174&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
+  return compact&&!parkingRow(r)&&!narrowStreets.has(r.i)&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
 }
 function ribbonStations(r,a,b){
   const st=new Set([a,b]);
   for(const l of r.L)if(l>a&&l<b)st.add(l);
   for(let d=a;d<b;d+=3)st.add(d);
+  // Sample the two changes of slope beside the causeway and the
+  // upper court where the 3 m interval would miss the crest.
+  if(r.i===624||r.i===717){
+    const crest=r.i===624?300:59;
+    for(let d=crest-2;d<crest+3;d+=.5)if(d>a&&d<b)st.add(d);
+  }
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }

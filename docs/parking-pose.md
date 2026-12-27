@@ -30,7 +30,7 @@ In the game, roads and parked cars were following a 12 m elevation grid straight
 
 `parking-grade.js` fits three short profiles along the existing mapped centrelines. It preserves the climb, adds a slight crown and blends back into the bank over the outer 9 m and the last 22 m at each end. It changes a local copy of the height grid shared by the bike, ground, road, trees and buildings. The source map and street centrelines are unchanged. A separate placement pass moves a subset of the generated bays into the verge as described below. Road geometry and grid checks skip grading if the inputs no longer match. The biggest cut into the bank beside western 绿怡南路 is about 7.6 m at one grid point. These large changes on coarse hillsides can still leave steep slopes behind the bays.
 
-Run `node --test tests/parking-grade.test.mjs` for the following measurements. Each metre along the indicated part of the road, the test measures the difference in height from edge to edge divided by the mapped width. The values are maxima within these sections, excluding the approaches and other streets.
+The first parking pass gave the following measurements. The later shore grading below supersedes the 倚湖街 result. Run `node --test tests/parking-grade.test.mjs` to check all three parking rows. Each metre along the indicated part of the road, the test measures the difference in height from edge to edge divided by the mapped width. The values are maxima within these sections, excluding the approaches and other streets.
 
 | Street | Metres along road | Original peak crossfall | Adjusted peak crossfall | Adjusted peak climb or descent |
 | --- | ---: | ---: | ---: | ---: |
@@ -74,3 +74,23 @@ The three western starting views showed the road falling sharply sideways under 
 These are measurements of the game terrain. The [Yueming site study](yueming-evidence.md) establishes the relationship between the public road, the arcing rows of apartments and their private drives. The road elevations remain estimates. `western-grade.js` follows the original longitudinal profile with a lower crest beside the apartment staircases, a shallow crown and transitions into the hillside. It adjusts the two short gate connections and the first private bend separately. The 147 revised grid points exclude all vertices altered by earlier terrace work. The largest cut into the uphill bank is 11.6 m at a single grid point, and the largest fill is 2.7 m. Some of the banks beyond the pavement are still steep.
 
 Run `node --test tests/western-grade.test.mjs tests/yue-site.test.mjs` to check the grades, preservation of earlier terrace elevations, entrance stairs and both road meshes. The surface tests sample the travelled width at 25 cm intervals along the roads and 20 cm across them. Compact mode retains the narrower road triangles on the through road and at the island to prevent the terrain from breaking through on bends.
+
+
+## 学院路 and the eastern lake shore
+
+Ride south from [Clifford School](https://teozeng.dev/clifford-ride/#academy) past the covered sports field. The grid previously modelled the hillside straight across 学院路. The [new section](../xueyuan-south.js) follows the verge between the public road and the narrow residential lane. It stops short of the [school deck and the photographed 18th Street entrance](garden-lane.md#height-of-the-road-and-the-playing-field).
+
+Farther south, follow 环湖北路 east around the lake. Near (565, 621), turf previously covered most of the carriageway in compact mode. The road and the parallel parking row on 倚湖街 now share one sloping bench. Both meet the [existing island access](https://www.openstreetmap.org/way/1469208930) on the east bank. The route graph and access classification stay unchanged. The steeper uphill branch reaches the [upper court](east-court.md) above the [kindergarten](lakeside-kindergarten.md). Nine generated angled spaces would overhang the drop to the school. The game omits those bays, their cars and the kerb openings in both graphics modes.
+
+The table gives peak crossfall in the game, sampled every 25 cm along each section. Distance runs from the first vertex of each stored street.
+
+| Road and section | Before | After |
+| --- | ---: | ---: |
+| 学院路, 192 from 248 to 600 m | 15.52% | 3.43% |
+| 环湖北路, 620 from 0 to 355 m | 39.06% | 9.46% |
+| 倚湖街, 624 from 0 to 311 m | 22.57% | 3.14% |
+| Island access, 717 from 0 to 64 m | 13.95% | 6.03% |
+
+The street elevations are estimates. Compared with the previous game terrain, the largest change at the school is a 3.15 m cut. The eastern shore has up to 5.03 m of cut and 4.00 m of fill at individual grid points. The water, island and both occupied school terraces retain their earlier heights. The short island approach still climbs at up to 22.7% and the uphill branch at up to 19.9%. The terrain between the two school sites drops sharply.
+
+Run `node --test tests/xueyuan-south.test.mjs tests/parking-grade.test.mjs tests/garden-row-frontage.test.mjs` to check the ground limits, road surfaces, parking, tyre support and villa steps. Inspect the shore facing north from (565, 621) and the upper court facing east from (757, 640).

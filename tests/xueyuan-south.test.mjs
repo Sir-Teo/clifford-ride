@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import * as T from '../lib/three.module.min.js';
+import {parkingHeights} from '../parking-pose.js';
+import {lakesideBlocked} from '../lakeside-site.js';
+import {xueyuanSouth} from '../xueyuan-south.js';
+
+const grid=(x,z)=>(z+1900)/12*392+(x+2350)/12;
+const school=grid(242,-220),lake=grid(554,572);
+// A mismatched survey skips the two new profiles. The earlier bay
+// correction already replaces the lake reference in the working grid.
+const h=data.terrain.h.with(school,633).with(lake,542);
+W.setData({...data,terrain:{...data.terrain,h}});
+const before=W.terr.H;
+before[school]=data.terrain.h[school]/20;
+W.setData(data);
+W.prepRoads();
+const current=W.terr.H,roads=W.roads.slice();
+
+test('the new grades leave the villa lots, northern deck, lake and both school sites alone',()=>{
+  const H=before.slice(),terrain={...W.terr,H};
+  xueyuanSouth({...W.D,roads:[]},terrain,W.box);
+  assert.deepEqual(H,before);
+  assert.equal(data.terrain.h[school],632);
+  assert.equal(data.terrain.h[lake],541);
+  let schoolPoints=0,lakePoints=0;
+  for(let i=0;i<H.length;i++){
+    const delta=current[i]-before[i];
+    if(!delta)continue;
+    const x=i%392*12-2350,z=Math.floor(i/392)*12-1900;
+    if(x>=230&&x<=254&&z>=-340&&z<=68){
+      schoolPoints++;
+      assert.ok(Math.abs(delta)<3.5);
+    }else{
+      lakePoints++;
+      assert.ok(x>=530&&x<=794&&z>=392&&z<=692);
+      assert.ok(x<686||z<=656);
+      assert.ok(x<770||z<644);
+      assert.ok(delta>=-5.04&&delta<4.01);
+    }
+  }
+  assert.ok(schoolPoints>=90&&lakePoints>=130);
+});
+
+test('the linked carriageways keep their climb without tipping into the lake',()=>{
+  function peak(H,id,start,end){
+    W.terr.H=H;
+    const r=roads[id];
+    let cross=0,slope=0;
+    for(let d=start;d<=end;d+=.25){
+      const [x,z,u,v]=W.at(r,d);
+      const h=(a,b)=>W.ground(x+u*a+v*b,z+v*a-u*b);
+      cross=Math.max(cross,Math.abs(h(0,r.w/2)-h(0,-r.w/2))/r.w);
+      slope=Math.max(slope,Math.abs(h(2,0)-h(-2,0))/4);
+    }
+    return {cross,slope};
+  }
+  try{
+    for(const [id,start,end,old,limit] of [[192,248,600,.155,.04],[620,0,355,.39,.10],
+      [624,0,311,.22,.04],[717,0,64,.139,.065]]){
+      assert.ok(peak(before,id,start,end).cross>old);
+      assert.ok(peak(current,id,start,end).cross<limit);
+    }
+    const slope=peak(current,624,155,311).slope;
+    assert.ok(slope>.16&&slope<.20);
+  }finally{W.terr.H=current}
+});
+
+test('upper Yihu excludes each unsupported generated car together with its bay',()=>{
+  const unsupported=([x,z,k])=>lakesideBlocked({x:x/10,z:z/10,k});
+  const bays=W.D.bays.map(([x,z])=>[x,z,4]).filter(unsupported);
+  const cars=W.D.items.filter(t=>t[2]===4&&unsupported(t)).map(t=>t.slice(0,3));
+  assert.equal(bays.length,9);
+  assert.deepEqual(bays,cars);
+  for(const [x,z] of bays){
+    assert.ok(W.ground(x/10,z/10)-W.ground(x/10-1.5,z/10+3)>.7);
+    assert.ok(!unsupported([x,z,1]));
+  }
+  assert.ok(!unsupported([6853,6425,4]));
+});
+
+for(const compact of [true,false])test('road triangles cover lake and school approaches in '+(compact?'compact':'full'),()=>{
+  const batch=[192,635,620,624,717].map(i=>roads[i]);
+  for(const key of ['road','lane','kerb','pave','plain','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  W.roads.splice(0,W.roads.length,...batch);
+  W.makeRoads([],compact);
+  const scene=new T.Scene();
+  W.flush(scene);
+  const X=[],Z=[];
+  for(const r of batch)for(let d=0;d<r.len;d+=.25){
+    const [x,z,u,v]=W.at(r,d);
+    for(let a=-r.w/2+.15;a<r.w/2-.13;a+=.2){
+      X.push(x+v*a);Z.push(z-u*a);
+    }
+  }
+  const Y=parkingHeights(X,Z,scene,{lane:W.mats.lane},W.ground);
+  assert.ok(Y.every((y,i)=>y-W.ground(X[i],Z[i])>.015));
+});
