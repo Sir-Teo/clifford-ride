@@ -41,25 +41,25 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     });
   }
   console.log({count,triangles,streets:streets.size});
-  assert.ok(count>=700&&triangles<=65000);
+  assert.ok(count>=2000&&triangles===2*count&&streets.size>100);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-test('grate sits on the road plane and fills the concrete inset without overlapping strips',()=>{
+for(const compact of [false,true])test('inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   const road=W.roads.find(r=>r.n==='学院路'&&r.len>100);
   // Isolate the actual road surface in its own batch for height checks.
-  const all=W.roads.slice();
+  const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
   try{
     W.roads.length=0;
     W.roads.push(road);
-    W.makeRoads([]);
+    W.makeRoads([],compact);
   }finally{
     W.roads.length=0;
     W.roads.push(...all);
   }
   const mesh=W.buf(road.c<5?'road':'lane',...road.p[0]);
   function pavement(x,z){
-    for(let i=0;i<mesh.ni;i+=3){
+    for(let i=first;i<mesh.ni;i+=3){
       const a=mesh.I[i]*3,b=mesh.I[i+1]*3,c=mesh.I[i+2]*3,p=mesh.P;
       const u=p[b]-p[a],v=p[b+2]-p[a+2],s=p[c]-p[a],t=p[c+2]-p[a+2];
       const det=u*t-s*v,dx=x-p[a],dz=z-p[a+2];
@@ -93,6 +93,6 @@ test('grate sits on the road plane and fills the concrete inset without overlapp
       const [x,y,z]=point(u,0);
       assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.011)<1e-5);
     }
-  });
+  },compact);
   assert.equal(sides.size,2);
 });

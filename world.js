@@ -97,7 +97,12 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {roadProfile,roadWear,wornPaint} from './road-wear.js';
+import {zebraCrossings} from './tactile.js';
+import {paintLanes} from './road-markings.js';
+import {bquAprons} from './bqu-gardens.js';
+import {cquAprons} from './cqu-gardens.js';
+import {hujingAprons} from './hujing-gardens.js';
+import {roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
 export let D, box, terr, metroSite;
@@ -438,6 +443,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(photo(k,128,0,1),nk),vertexColors:true,roughness:.92,...o}),wall)};
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
+  kerbWear(mats.kerb);
   mats.road=roadWear(PT('road',92,.6,1.25,1.5),false);
   mats.lane=roadWear(PT('worn',150,.35,.8,1.2),true);
   {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${76+q()*25},${32+q()*16}%,${12+t*18+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
@@ -462,8 +468,11 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   {const [sheet,g]=cv(384);castIron(g);
     mats.laneIron=new T.MeshStandardMaterial({map:tex(sheet,true),vertexColors:true,alphaTest:.45,
       roughness:.56,metalness:.23,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
-  {const[c,g]=cv(256),C=(r,f)=>{g.fillStyle=f;g.beginPath();g.arc(128,128,r,0,7);g.fill()};C(124,'#8a867d');C(112,'#1c1d1e');C(106,'#4a4b4b');g.save();g.beginPath();g.arc(128,128,100,0,7);g.clip();for(let i=0;i<256;i+=20)for(let j=0;j<256;j+=20){g.fillStyle=(i+j)/20%2?'#5f605f':'#333434';g.fillRect(i+3,j+3,14,14)}g.restore();C(34,'#454646');g.fillStyle='#8b8c8a';g.font='700 30px "Noto Sans SC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('雨水',128,130);
-    mats.iron=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.5,roughness:.55,metalness:.35,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
+  {const[c,g]=cv(256);
+    stormLid(g,rng(743));
+    mats.iron=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,1.9),
+      vertexColors:true,alphaTest:.5,roughness:.61,metalness:.28,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})}
   // garden fences, four strips one metre high: stone facing, glazed vent blocks, timber slats, frosted panels
   if(!compact){const[c,g]=cv(1024),[hc,hg]=cv(1024),q=rng(31);hg.fillStyle='#808080';hg.fillRect(0,0,1024,1024);g.fillStyle='#8d8577';g.fillRect(0,0,1024,256);
     for(let j=0;j<6;j++){let x=-q()*60;while(x<1024){const w=50+q()*90,y=j*43,t=q();g.fillStyle=`hsl(${28+q()*16},${12+q()*14}%,${46+t*22}%)`;g.fillRect(x+2,y+2,w-4,39);hg.fillStyle=`hsl(0,0%,${55+t*35}%)`;hg.fillRect(x+3,y+3,w-6,37);x+=w}}
@@ -589,19 +598,34 @@ function ribbonStations(r,a,b){
   for(let d=a;d<b;d+=3)st.add(d);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
-function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){
-  const ds=[];if(dash){for(let d=from;d<to;d+=dash+gap)ds.push([d,Math.min(to,d+dash)])}else ds.push([from,to]);
-  for(const[a,b]of ds){const S=ribbonStations(r,a,b);
-    let prev=null,bf=null;for(const d of S){const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));let tx=e0[2]+e1[2],tz=e0[3]+e1[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
-      if(!bf)bf=buf(m,q[0],q[1]);
-      const surface=m==='road'||m==='lane',profile=surface?roadProfile(r,d):65535;
-      const row=cols.map(([o,c])=>{
-        const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;
-        const i=bf.v(x,ground(x,z)+yo,z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
-        if(surface)bf.C[i*4+3]=profile;
-        return i;
-      });
-      if(prev)for(let k=0;k<row.length-1;k++)bf.tri(prev[k],row[k],row[k+1],prev[k],row[k+1],prev[k+1]);prev=row}}
+function ribbon(m,r,cols,yo,uv,shut){
+  const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
+  const batch=buf(m,...r.p[0]),first=batch.nv;
+  for(const d of stations){
+    const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));
+    let tx=e0[2]+e1[2],tz=e0[3]+e1[3];
+    const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+    const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
+    const profile=surface?roadProfile(r,d):65535,row=batch.nv;
+    // Compact pavements used to carry their tan tiles across side streets.
+    // Lower both edges together ahead of each opening and through bay cuts.
+    let y=yo;
+    if(shut){
+      const o=(cols[0][0]+cols.at(-1)[0])*.5*mi,x=q[0]-tz*o,z=q[1]+tx*o;
+      if(onGateApron(x,z)||shut(x,z,r,.9)||shut(x-tx*1.55,z-tz*1.55,r,.9)||
+        shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
+    }
+    for(const [o,c,drop=0] of cols){
+      const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;
+      const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
+      if(surface)batch.C[i*4+3]=profile;
+    }
+    if(row>first)for(let k=0;k<cols.length-1;k++){
+      const a=row+k,b=a-cols.length;
+      batch.tri(b,a,a+1,b,a+1,b+1);
+    }
+  }
+  return {batch,first,stations,cols};
 }
 function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,...c);for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;b.v(X,ground(X,Z)+yo,Z,0,1,0,X*uv,Z*uv,...c);if(i)b.tri(k,k+i,k+i+1)}}
 // raised kerbs, and the pavement behind them, left open where another street or a parking bay comes in
@@ -613,34 +637,24 @@ export function kerbCuts(bays){
   return shut;
 }
 
-// Decorative flat inlets in the existing kerb batches. The inner frame and
-// dark slots share edges with the bars, avoiding stacked coplanar surfaces.
-const concrete=lin('#b2ada1'),iron=lin('#45484a'),slat=lin('#686b6d'),slot=lin('#171919');
+// Draw one plane per inlet. The kerb shader resolves the slots and
+// mortar without 33 separate strips or an extra draw call.
+const grateUV=[[-.425,-.275],[-.425,.275],[.425,.275],[.425,-.275]];
 export function drawDrain(batch,point){
-  const up=[0,1,0],uv=[[0,0],[0,.25],[.25,.25],[.25,0]];
-  const rect=(a,b,l,r,c)=>batch.quad(point(a,l),point(a,r),point(b,r),point(b,l),up,uv,c);
-  const frame=(w,l,r,t,c)=>{
-    rect(-w,w,l,l+t,c);
-    rect(-w,w,r-t,r,c);
-    rect(-w,t-w,l+t,r-t,c);
-    rect(w-t,w,l+t,r-t,c);
-  };
-  frame(.425,.04,.59,.05,concrete);
-  frame(.375,.09,.54,.035,iron);
-  // Transverse slots with solid bars perpendicular to the line of travel.
-  for(let i=0;i<25;i++)rect(-.34+i*.68/25,-.34+(i+1)*.68/25,.125,.505,i%2?slat:slot);
+  batch.quad(...grateUV.map(([u,v])=>point(u,.315+v)),[0,1,0],grateUV,[1,1,1],inlet);
 }
 
-export function streetDrains(r,shut,emit=drawDrain){
-  if(!r.s || !r.n || r.c<3 || r.c>6 || r.w<6.4)return;
-  const span=r.w/Math.ceil(r.w/2.6);
+export function streetDrains(r,shut,emit=drawDrain,compact=false){
+  const residential=r.c===7&&r.w>=4.6&&r.w<=5.5&&r.n!=='绿怡花园十八街';
+  if(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4)))return;
+  const span=compact?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
-  for(const side of [-1,1])for(let d=19.5;d<r.len-16;d+=39){
+  for(const side of [-1,1])for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
-    if(Math.hypot(x,z)>1200)continue; // Keep close detail in the estate core.
+    if(Math.hypot(x,z)>1200||onGateApron(x,z))continue; // Keep close detail in the estate core.
     const X=x-nx*r.w/2,Z=z-nz*r.w/2;
     // Check the whole kerb span, including the parking cut on either end.
     if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
@@ -696,10 +710,11 @@ function compactKerb(B,K,d,nx,nz,previous,C,F){
   if(!K)return null;
   function section({K,d,nx,nz}){
     const start=B.nv;
-    B.v(...K[0],nx,0,nz,d*.35,0,...F);
-    B.v(...K[1],.30*nx,.95,.30*nz,d*.35,.06,...C);
-    B.v(...K[2],-.30*nx,.95,-.30*nz,d*.35,.12,...C);
-    B.v(...K[3],-nx,0,-nz,d*.35,.18,...F);
+    B.v(...K[0],nx,0,nz,d,0,...F);
+    B.v(...K[1],.30*nx,.95,.30*nz,d,.15,...C);
+    B.v(...K[2],-.30*nx,.95,-.30*nz,d,.33,...C);
+    B.v(...K[3],-nx,0,-nz,d,.57,...F);
+    for(let j=start;j<B.nv;j++)B.C[4*j+3]=kerbstone;
     return start;
   }
   const current={B,K,d,nx,nz};
@@ -717,14 +732,14 @@ function kerbs(bays,compact){
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
     const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    streetDrains(r,shut,drawDrain,compact);
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
     const n=Math.max(1,Math.round(r.len/1.5));
     const stations=compact&&!garden?ribbonStations(r,0,r.len):null;
-    if(!compact)streetDrains(r,shut);
     for(const s of[-1,1]){
       const cuts=garden?gardenKerbSamples(r,s,compact):stations;
-      let p0=null,w0=null;
+      let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
@@ -741,14 +756,30 @@ function kerbs(bays,compact){
           p0=compactKerb(B,K,d,nx,nz,p0,C,F);
           continue;
         }
-        if(K&&p0){const uv=[[0,0],[.5,0],[.5,.1],[0,.1]],j=i%2?.93:1,c=C.map(v=>v*j),ff=F.map(v=>v*j),Z=(a,b,c2,d2,nn,cc)=>s>0?B.quad(a,b,c2,d2,nn,uv,cc):B.quad(b,a,d2,c2,nn,uv,cc);
-          Z(K[0],p0[0],p0[1],K[1],[nx,0,nz],ff);Z(K[1],p0[1],p0[2],K[2],[0,1,0],c);if(!r.s)Z(K[2],p0[2],p0[3],K[3],[-nx,0,-nz],ff)}p0=K;
+        if(K&&p0){
+          const h=[0,.15,.33,.57];
+          for(let j=0;j<(r.s?2:3);j++){
+            const uv=[[d,h[j]],[previous,h[j]],[previous,h[j+1]],[d,h[j+1]]];
+            const n=j===1?[0,1,0]:j?[-nx,0,-nz]:[nx,0,nz];
+            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?C:F,kerbstone);
+          }
+        }
+        p0=K;previous=d;
         if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
+  return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668]]:[]),compact);
-  const W=[1,1,1],G=lin('#cfccc4'),P=lin('#d6c9b4');
+  if(compact){
+    const site={buf,ground,mats,rng,lin,roads};
+    bquAprons(site,D.aqu?.sites);
+    bquAprons(site,D.bqu?.sites);
+    cquAprons(site,D.cqu?.sites);
+    hujingAprons(site,D.hujing?.sites);
+  }
+  const crossings=zebraCrossings(roads);
+  const W=[1,1,1],G=lin('#cfccc4'),P=lin('#d6c9b4'),stone=lin('#a6a9a9');
   // The scored carriageways in the school and Fuyi panoramas are darker
   // than the pale concrete on the residential side streets.
   const concrete=lin('#d9d6d0'),schoolGrey=lin('#b2b3b3'),fuyiGrey=lin('#9b9da2');
@@ -762,20 +793,28 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave';
     const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
     const cs=[];const n=compact?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    let surface;
     if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
-    else ribbon(m,r,cs,y,main?.21:.4);
+    else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
-    if(r.s&&compact){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.12),G],[s*(h+2.1),W]],y+.015,.45)}
+    if(r.s&&compact){
+      // Turn down both sides of the pavement. This meets walking height
+      // at lamp posts and keeps a visible riser on streets with no 3D kerb.
+      for(const s of[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
+        [s*(h+2.1),W],[s*(h+2.13),stone,.32]],y+.11,.45,shut);
+    }
     else if(r.s){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
-    if(r.c===7)for(const s of[-1,1])ribbon('pave',r,[[s*(h-.2),G],[s*(h+.2),G]],.07,.45);
-    if(main&&r.c<7&&r.len>26&&r.w<16){
-      if(!r.one&&r.w>6){
-        const school=r.i===192&&xueyuanSite(r);
-        if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
-        // Resume the original dash phase south of the booth island.
-        ribbon('paint',r,[[-.07,W],[.07,W]],y+.012,1,school?75.5:8,r.len-8,3,4.5);
-      }else if(r.w>9)for(let o=-h+3.3;o<h-2;o+=3.3)
-        ribbon('paint',r,[[o-.07,W],[o+.07,W]],y+.012,1,6,r.len-6,4,6);
+    if(r.c===7)for(const s of[-1,1]){
+      // Sit below the 7 cm parking aprons at openings. The pale bevel
+      // catches the light at a lane edge without obstructing the drives.
+      if(compact&&r.i!==628)ribbon('pave',r,[[s*(h-.018),stone,.037],
+        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
+      else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
+    }
+    if(surface&&r.c<7&&r.len>26&&r.w<16){
+      const school=r.i===192&&xueyuanSite(r);
+      if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
+      paintLanes(buf,r,surface,crossings.get(r),school);
     }
   }
 }

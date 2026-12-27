@@ -55,7 +55,7 @@ for(const compact of [false,true])test('metre UVs through road bends, unmarked r
 
 test('compact kerbs meet the lowered driveways and stay inside the geometry budget',()=>{
   W.roads.splice(0,W.roads.length,...roads);
-  for(const key of ['road','lane','kerb','pave','paint'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
+  for(const key of ['road','lane','kerb','pave','paint','plain'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
   W.flush(new T.Scene());
   W.makeRoads(undefined,true);
   const scene=new T.Scene();

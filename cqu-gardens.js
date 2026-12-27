@@ -318,6 +318,16 @@ function garden(entry,side,plants){
   collision(edge,rear,edge,v);
 }
 
+// Compact streets share the apron limits and walk profile with the full
+// entrances. A ramp through the stair nosings matches the wheel surface.
+export function cquAprons(env,sites){
+  if(!sites?.length)return;
+  for(const e of approaches(sites,env.ground).entries){
+    if(env.roads[e.s.road]?.i!==e.s.road)continue;
+    path({...kit(env,e),steps:0});
+  }
+}
+
 export function makeCquGardens(env,sites){
   if(!sites?.length)return [];
   finishes(env);

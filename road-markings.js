@@ -1,0 +1,87 @@
+// Paint in the road mesh's own frame. UVs run across the lane and along
+// the centreline in metres. This keeps the paint on the underlying triangle
+// even at a crest where the compact mesh spans the entire road width.
+import {at} from './road-surface.js';
+
+// Intersect one rectangle with the diagonal of a cell, then emit two fans
+// sharing the diagonal vertices. T and V are fractions of a single cell.
+function panel(target,source,a,stride,t,T,v,V){
+  const b=a+stride*3,c=b+3,d=a+3;
+  const left=[],right=[];
+  function add(t,v){
+    const sample=i=>source[a+i]*(1-Math.max(t,v))+source[c+i]*Math.min(t,v)+
+      (t>v?source[b+i]*(t-v):source[d+i]*(v-t));
+    const x=sample(0),z=sample(2);
+    const k=target.v(x,sample(1)+.009,z,0,1,0,x,z,1,1,1);
+    if(t>=v)left.push(k);
+    if(t<=v)right.push(k);
+  }
+  add(t,v);
+  if(t<v&&v<T)add(v,v);
+  add(T,v);
+  if(v<T&&T<V)add(T,T);
+  add(T,V);
+  if(t<V&&V<T)add(V,V);
+  add(t,V);
+  if(v<t&&t<V)add(t,t);
+  for(const side of [left,right])
+    for(let i=2;i<side.length;i++)target.tri(side[0],side[i-1],side[i]);
+}
+
+export function paintRect(target,{batch,first,stations,cols},a,b,l,r){
+  const n=cols.length;
+  let low=0,high=stations.length-1;
+  while(high-low>1){
+    const i=(low+high)>>1;
+    if(stations[i]<=a)low=i;
+    else high=i;
+  }
+  for(let i=low;i<stations.length-1&&stations[i]<b;i++){
+    const d=stations[i],length=stations[i+1]-d;
+    const t=Math.max(0,(a-d)/length),T=Math.min(1,(b-d)/length);
+    if(T-t<1e-6)continue;
+    for(let j=0;j<n-1;j++){
+      const x=cols[j][0],width=cols[j+1][0]-x;
+      const v=Math.max(0,(l-x)/width),V=Math.min(1,(r-x)/width);
+      if(V-v>1e-6)panel(target,batch.P,(first+i*n+j)*3,n,t,T,v,V);
+    }
+  }
+}
+
+// Each zebra has its own 3.2 m painted footprint. End the dashes before
+// the crossing and put a short transverse bar on the approaching side only.
+// Preserve the hand-painted school, hospital and gate approaches.
+const custom=new Set([7,8,11,192,267,282,332,568,571,649]);
+export function laneMarks(r,crossings=[],school=false){
+  const marks=[],half=r.w/2;
+  const dash=(offset,start,end,length,space)=>{
+    for(let d=start;d<end;d+=length+space){
+      let a=d,b=Math.min(d+length,end);
+      for(const z of crossings){
+        if(b<=z-3.25||a>=z+3.25)continue;
+        if(a<z-3.25)b=z-3.25;
+        else a=z+3.25;
+      }
+      if(b-a>.36)marks.push([a,b,offset-.07,offset+.07]);
+    }
+  };
+  if(!r.one&&r.w>6)dash(0,school?75.5:8,r.len-8,3,4.5);
+  else if(r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
+
+  if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
+    const dir=d>r.len/2?1:-1;
+    if(r.one&&dir<0)continue;
+    const a=d-2.95*dir;
+    if(r.L.some(l=>Math.abs(a-l)<1.8))continue;
+    const l=r.one||dir<0?.31-half:.18,h=dir<0?-.18:half-.31;
+    marks.push([a-.13,a+.13,l,h]);
+  }
+  return marks;
+}
+
+export function paintLanes(buf,r,surface,crossings,school){
+  for(const [a,b,l,h] of laneMarks(r,crossings,school)){
+    const [x,z]=at(r,a);
+    paintRect(buf('paint',x,z),surface,a,b,l,h);
+  }
+}

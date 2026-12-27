@@ -26,6 +26,7 @@ async function run(){
       for(const name of ['lane','road','paint']){
         W.buf(name,0,0).quad(...p,[0,1,0],p.map(([x,,z])=>[x,z+12]),[1,1,1],roadProfile(r,12));
       }
+      W.drawDrain(W.buf('kerb',0,0),(u,v)=>[u,0,v-.315]);
       W.flush(scene);
       const strips=scene.children.slice();
       const wet={value:0};
@@ -57,11 +58,18 @@ async function run(){
         }
         output.push({name,centre:joint/beside,transverse:cross/off,changes,lo,hi});
       }
+      const drain=capture('kerb');
+      const row=y=>Array.from({length:68},(_,x)=>drain[(width*y+x+241)*4]);
+      const slots=row(590),spine=row(600);
+      const openings=slots.filter((value,i)=>value<55&&slots[i-1]>=55).length;
+      output.push({name:'kerb',openings,lo:Math.min(...slots),hi:Math.max(...slots),spine:Math.min(...spine)});
       return output;
     });
     console.table(results);
     assert.deepEqual(errors,[]);
-    const [lane,road,paint]=results;
+    const [lane,road,paint,drain]=results;
+    assert.ok(drain.openings>=11&&drain.openings<=13);
+    assert.ok(drain.lo+22<drain.spine);
     assert.ok(lane.centre<.8&&lane.transverse<.8);
     assert.ok(road.centre>.92&&road.transverse>.92);
     assert.ok(road.changes>500000&&lane.changes>500000);

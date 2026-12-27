@@ -255,6 +255,16 @@ function fence({s,grade,quad,face,solid,collision,random,screen},side,plants){
   }
 }
 
+// Compact streets share the apron limits and walk profile with the full
+// entrances. A ramp through the stair nosings matches the wheel surface.
+export function hujingAprons(env,sites){
+  if(!sites?.length)return;
+  for(const e of paths(sites,env.ground).entries){
+    if(env.roads[e.s.road]?.i!==e.s.road)continue;
+    driveway({...kit(env,e),steps:0});
+  }
+}
+
 export function makeHujingGardens(env,sites){
   if(!sites?.length)return [];
   const {mats,cv,tx}=env;
