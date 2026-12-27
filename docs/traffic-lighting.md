@@ -28,3 +28,9 @@ node tests/brake-lamps.cjs
 ```
 
 The geometry tests cover a perpendicular car, a queue behind a bus, a partial blockage, a parked car across the beam, a wall, a heading reversal and a change of light slots. The WebGL test removes all ambient and fixed lighting. It samples both ends of a vehicle, points to the side and beyond the cutoff, a painted surface, an obstructed road and the same scene at different times of day.
+
+## Light close to the bicycle
+
+The [bicycle beam](../bicycle-light.js) uses a small greyscale projection on the existing spotlight. From a lamp height of 1 m the brightest part falls below the horizontal. At night behind the 312 on 学院路, the lower bumper catches light while the engine grille, rear screen, destination and high stop strip remain legible. Reflector and paint finishes are visual estimates.
+
+Each nearby vehicle can also cast a short amber reflection from its signalling side. The four nearest moving vehicles share the street shader's light slots for underbody shade and four tyre contacts out to 42 m, fading as vehicles leave the set. The contact positions follow each model's wheel measurements. The effect applies to painted lines and paving as well as asphalt. It adds no separate shadow geometry. In dry daylight these contacts skip the lamp ray queries.

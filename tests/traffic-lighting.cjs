@@ -31,11 +31,12 @@ async function test(){
       const plane=new T.Mesh(new T.PlaneGeometry(80,80).rotateX(-Math.PI/2),mats.road);
       scene.add(plane);
       const gl=renderer.getContext();
-      function sample({h=0,braking=0,level=1,bus=false,mat='road',obstacle=false}={}){
-        const fleet=[{x:0,z:0,h,r:{},k:0,bus,braking}];
+      function sample({h=0,braking=0,level=1,bus=false,mat='road',obstacle=false,contact=false,flash=0}={}){
+        const axles=bus?{front:3,rear:3.1,half:.98}:{front:1.44,rear:1.41,half:.78};
+        const fleet=[{x:0,z:0,h,r:{},k:0,bus,braking,flash,axles}];
         if(obstacle)fleet.push({x:0,z:10,r:{},h:Math.PI});
         field.setLevel(level);
-        field.traffic(fleet,0,0,level,dims);
+        field.traffic(fleet,0,0,level,dims,null,null,contact);
         plane.material=mats[mat];
         renderer.render(scene,cam);
         const pixel=(x,z)=>{
@@ -43,17 +44,35 @@ async function test(){
           gl.readPixels(Math.floor(320+x*8),Math.floor(320-z*8),1,1,gl.RGBA,gl.UNSIGNED_BYTE,c);
           return [...c].slice(0,3);
         };
-        return {centre:pixel(0,0),front:pixel(0,7),side:pixel(7,0),rear:pixel(.7,-3.5),
+        return {tyre:pixel(axles.half,-axles.rear),edgeTyre:pixel(1.7,-axles.rear),
+          left:pixel(.8,-3.2),right:pixel(-.8,-3.2),frontLeft:pixel(.8,3.2),frontRight:pixel(-.8,3.2),
+          centre:pixel(0,0),front:pixel(0,7),side:pixel(7,0),rear:pixel(.7,-3.5),
           near:pixel(0,4.5),far:pixel(0,21),edge:pixel(0,38),after:pixel(0,17),calls:renderer.info.render.calls};
       }
-      return {dims,night:sample(),day:sample({level:0}),brake:sample({braking:1}),
+      const probes={dims,night:sample(),day:sample({level:0}),brake:sample({braking:1}),
         dusk:sample({level:.35}),bus:sample({bus:true}),east:sample({h:Math.PI/2}),
-        paint:sample({mat:'paint'}),queue:sample({obstacle:true})};
+        paint:sample({mat:'paint'}),queue:sample({obstacle:true}),flash:sample({flash:1}),opposite:sample({flash:-1})};
+      scene.add(new T.AmbientLight(0xffffff,2.5));
+      for(const bus of [false,true])for(const mat of ['paint','road']){
+        const on=sample({bus,contact:true,level:0,mat}),off=sample({bus,level:0,mat});
+        if(on.tyre[0]>=on.centre[0]||on.centre[0]>=off.centre[0])
+          throw Error('Missing contact shade on '+mat+' '+bus);
+        if(on.edgeTyre[0]!==off.edgeTyre[0]||on.front[0]!==off.front[0]||on.calls!==1)
+          throw Error('Shade beyond the car on '+mat+' '+bus);
+      }
+      return probes;
     });
     assert.deepEqual(errors,[]);
     const {dims,night,day,brake,dusk,bus,east,paint,queue}=results;
     assert.equal(dims.length,8);
     for(const d of dims)assert(d.nose>1.8&&d.tail<2.6&&d.offset>.33&&d.offset<1,d);
+    for(const [key,side,other] of [['flash','left','right'],['opposite','right','left']]){
+      const p=results[key];
+      assert(p[side][1]>night[side][1]+30);
+      assert.deepEqual(p[other],night[other]);
+      const front=key==='flash'?'frontLeft':'frontRight';
+      assert(p[front][0]>night[front][0]);
+    }
     const black=[0,0,0];
     for(const p of [night.centre,night.side,night.edge,day.front,day.rear,east.front,bus.near,queue.after])assert.deepEqual(p,black);
     assert.equal(night.calls,1);

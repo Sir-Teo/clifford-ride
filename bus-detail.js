@@ -232,7 +232,28 @@ export function busEnds(g,city){
   for(let j=0;j<7;j++)fill('#8091918c',564,607+j*15,406,2);
   fill('#7e1c15',720,602,96,11,4);
   stroke('#28333380',3,[635,779],[635,912],[901,912],[901,779],[635,779]);
-  for(let j=0;j<7;j++)fill('#748183',640,790+j*14,256,3);
+  // Recessed engine hatch with a deep shadow behind each metal louvre.
+  fill('#151f23',639,785,258,107,4);
+  for(let j=0;j<7;j++){
+    fill(grad(787+j*15,8,'#9eaba8','#52605f','#333b3b'),641,787+j*15,254,8,2);
+    for(const x of [691,768,845])fill('#1b2224',x,789+j*15,4,12);
+  }
+  fill('#20282b',745,898,46,10,4);
+  fill('#a0a29d',749,899,38,3);
+  for(const x of [646,864]){
+    fill('#1a2024',x,769,26,11,3);
+    fill('#8b9695',x+2,771,22,3);
+  }
+  // Rubber trim, marker reflectors and bumper sensors.
+  fill('#10171aa6',513,927,510,3);
+  for(const x of [537,929]){
+    fill('#601310',x,964,70,14,4);
+    fill('#ea4231',x+2,965,66,5,2);
+  }
+  for(const x of [566,681,855,970]){
+    fill('#1d2121',x-5,942,10,10,5);
+    fill('#606762',x-3,943,6,5,3);
+  }
 }
 
 // A steel dish is especially visible on a bus seen at a shallow angle.

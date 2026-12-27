@@ -55,15 +55,18 @@ async function run(){
           const off=capture();
           brake.setX(0,1);brake.needsUpdate=true;
           const on=capture();
-          let left=0,right=0,other=0;
+          let left=0,right=0,other=0,high=0;
           for(let i=0;i<on.length;i+=4){
             const x=i/4%512;
             if(on[i]-off[i]<8)continue;
+            if(Math.abs(x-384)<22&&i/4>=512*190)high++;
             if(x<256)other++;
             else if(x<384)left++;
             else right++;
           }
-          results.push({name,night,rear,left,right,other});
+          if(rear&&['city','estate'].includes(name)&&high<20)
+            throw Error('Missing high stop strip on '+name);
+          results.push({name,night,rear,left,right,other,high});
           // Project the same signed side in front and rear views. An
           // indicator must remain amber under braking and at night.
           for(const side of [-1,1]){

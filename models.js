@@ -429,7 +429,7 @@ export function busModel(city,compact=false){
   }
   K.push([box(2.3,.35,9.6),M(0,.4,0),'#111315'],[box(1.9,.28,3),M(0,3.12,-1),city?'#8d0f1e':'#dfe3e0'],[box(1.7,.24,1.4),M(0,3.12,2.4),'#cfd4d2']);
   busTrim(K,M,axles,tyre,arch,angle);
-  const paint=new T.MeshPhysicalMaterial({map:t,roughness:.35,clearcoat:.8,clearcoatRoughness:.08,side:T.DoubleSide});
+  const paint=new T.MeshPhysicalMaterial({map:t,roughness:.42,clearcoat:.52,clearcoatRoughness:.245,side:T.DoubleSide});
   // Rear lamp centres in the 2048 × 1024 atlas. Match the painted 84 × 40
   // rounded rectangles, keeping the red city bus body dark around them.
   paint.onBeforeCompile=shader=>{
@@ -442,6 +442,8 @@ export function busModel(city,compact=false){
       vec2 tail=abs(atlas-vec2(768.,124.));
       vec2 lens=abs(tail-vec2(178.,0.))-vec2(28.,6.);
       float stopLamp=1.-smoothstep(12.,14.,length(max(lens,vec2(0.))));
+      vec2 upper=abs(atlas-vec2(768.,416.5))-vec2(44.,1.5);
+      float highStop=1.-smoothstep(3.,5.,length(max(upper,vec2(0.))));
       vec2 projector=vec2(abs(atlas.x-256.)-178.,atlas.y-132.);
       projector.x-=clamp(floor(projector.x/32.+.5),-1.,1.)*32.;
       float headLamp=1.-smoothstep(11.,13.,length(projector));
@@ -485,7 +487,7 @@ export function busModel(city,compact=false){
   const kinds=new Uint8Array(w.attributes.position.count);
   kinds.fill(3,0,count);
   w.setAttribute('kind',new T.BufferAttribute(kinds,1));
-  return {g:G,m:brakeLamps(paint,'stopLamp',
+  return {g:G,m:brakeLamps(paint,'stopLamp+highStop',
     'flank ? 0. : max(stopLamp*smoothstep(183.,187.,tail.x),headLamp*smoothstep(194.,198.,abs(atlas.x-256.)))'),w};
 }
 const PI2=Math.PI/2;

@@ -64,30 +64,34 @@ function beamLimit(x,z,dx,dz,source,fleet,things,walls){
 
 export function trafficLighting(){
   const vectors=()=>Array.from({length:slots},()=>new T.Vector4());
-  const axes=vectors(),shape=vectors(),reach=vectors();
-  const uniforms={beamAxes:{value:axes},beamShape:{value:shape},beamReach:{value:reach},beamCount:{value:0}};
+  const axes=vectors(),shape=vectors(),reach=vectors(),wheels=vectors();
+  const uniforms={beamAxes:{value:axes},beamShape:{value:shape},beamReach:{value:reach},beamCount:{value:0},beamWheels:{value:wheels}};
   const candidates=[];
-  function update(fleet,x,z,level,dimensions,things,walls){
+  function update(fleet,x,z,level,dimensions,things,walls,contact=false){
     uniforms.beamCount.value=0;
-    if(!level)return;
+    if(!level&&!contact)return;
+    const distance=level?visibility:42;
     candidates.length=0;
     for(const f of fleet){
       if(f.x==null || !f.r)continue;
       const d=Math.hypot(f.x-x,f.z-z);
-      if(d<visibility)candidates.push({f,d});
+      if(d<distance)candidates.push({f,d});
     }
     candidates.sort((a,b)=>a.d-b.d);
-    const cutoff=candidates[slots]?.d??visibility;
+    const cutoff=candidates[slots]?.d??distance;
     const count=Math.min(slots,candidates.length);
     for(let i=0;i<count;i++){
       const {f,d}=candidates[i],dx=Math.sin(f.h),dz=Math.cos(f.h);
       const {nose,tail,offset}=f.bus?bus:dimensions?.[f.k]??car;
       const X=f.x+dx*nose,Z=f.z+dz*nose;
-      const limit=v=>beamLimit(X+dz*v,Z-dx*v,dx,dz,f,fleet,things,walls);
+      const limit=v=>level?beamLimit(X+dz*v,Z-dx*v,dx,dz,f,fleet,things,walls):0;
       const fade=Math.min(1,(cutoff-d)/Math.max(.25,cutoff*.24));
       axes[i].set(f.x,f.z,dx,dz);
       shape[i].set(nose,tail,offset,level*fade*fade*(3-2*fade));
-      reach[i].set(limit(-offset),limit(offset),f.braking>0?1:.12,0);
+      reach[i].set(limit(-offset),limit(offset),f.braking>0?1:.12,f.flash||0);
+      const a=f.axles;
+      const shade=contact?Math.max(0,Math.min(1,(42-d)/10,fade*2)):0;
+      wheels[i].set(a?.front??1.35,a?.rear??1.35,a?.half??.8,shade);
     }
     uniforms.beamCount.value=count;
   }
@@ -98,20 +102,35 @@ export function trafficLighting(){
 // applied. The soft lobes merge ahead and fall away toward the far cutoff.
 export const beamShader=`
 uniform int beamCount;
-uniform vec4 beamAxes[${slots}],beamShape[${slots}],beamReach[${slots}];
+uniform vec4 beamAxes[${slots}],beamShape[${slots}],beamReach[${slots}],beamWheels[${slots}];
 float lowBeam(float u,float v,float end){
   float edge=1.-smoothstep(max(0.,end-4.),max(.001,end),u);
   float width=.46+u*.22;
   float side=v/width;
   return edge/(1.+side*side*side*side);
 }
-vec3 trafficSpill(vec2 p){
+vec3 trafficSpill(vec2 p,inout float light){
   vec3 spill=vec3(0.);
   for(int i=0;i<beamCount;i++){
     vec4 axis=beamAxes[i],size=beamShape[i],reach=beamReach[i];
     vec2 delta=p-axis.xy;
     float along=dot(delta,axis.zw);
     float side=dot(delta,vec2(axis.w,-axis.z));
+    // Underbody shade and four tyre contacts share the same coordinate
+    // system as the moving lenses. It follows the actual road material
+    // across ramps, stripes and changes of slope without a floating decal.
+    vec4 wheels=beamWheels[i];
+    if(wheels.w>0. && abs(side)<1.9 && abs(along)<6.){
+      float wheel=along>0.?wheels.x:wheels.y;
+      float span=along>0.?size.x:size.y;
+      vec2 local=vec2(abs(side)-wheels.z,abs(along)-wheel);
+      vec2 footprint=local/vec2(.29,.43);
+      float tyreContact=1.-smoothstep(.025,1.,dot(footprint,footprint));
+      float shade=(1.-smoothstep(-.27,.64,local.x))*
+        (1.-smoothstep(.56*span,span+.33,abs(along)));
+      light*=1.-wheels.w*min(.92,.70*shade+.49*tyreContact);
+    }
+    if(size.w==0.)continue;
     float u=along-size.x;
     if(u>0. && u<34. && abs(side)<10.){
       float right=lowBeam(u,side+size.z,reach.x);
@@ -120,6 +139,12 @@ vec3 trafficSpill(vec2 p){
       spill+=vec3(1.,.92,.76)*(right+left)*falloff*size.w*6.;
     }
     float back=-along-size.y;
+    if(reach.w*side>0. && abs(side)<2.4){
+      float a=max(back,u);
+      float v=(side*reach.w-size.z-.1)/.52;
+      float amber=smoothstep(-.04,.38,a)*(1.-smoothstep(.4,2.5,a))/(1.+v*v*v*v);
+      spill+=vec3(1.,.38,.012)*amber*size.w*3.6;
+    }
     if(back>0. && back<4.){
       float v=(abs(side)-size.z)/(.56+back*.21);
       float red=smoothstep(0.,.55,back)*(1.-smoothstep(.45,4.,back))/(1.+v*v*v*v);

@@ -25,3 +25,5 @@ CHROMIUM_PATH=/usr/bin/chromium node tests/brake-lamps.cjs
 ```
 
 The first two checks render the kerb side by day and the driver's side by night, plus both ends in each condition. They sample wheel, tyre, door, body, window and lamp colours at full and half atlas resolution. On the 312 they also check the four body panels on both sides and compare a lit marker against the gold panel at the same height. A 22.5° rotation of the wheel assembly changes both bolt patterns while leaving the body fixed. The last check compares braking with a neighbouring instance and checks for unintended changes at the front.
+
+The small strip above the rear window now lights with the two main brake lamps. When indicating, the outer lens on that side remains amber. The engine hatch has inset slats, hinges and a handle. Reflectors and round parking sensors sit in the bumper. These fine details represent the vehicle type. The model uses the same plate, signs and overall dimensions as before.

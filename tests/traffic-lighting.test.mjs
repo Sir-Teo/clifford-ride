@@ -61,3 +61,33 @@ test('light selection fades at the fifth vehicle, excludes inactive vehicles and
   update(fleet.slice(5),0,0,1);
   assert.equal(count.value,0);
 });
+
+test('close traffic shades each axle in daylight without casting any lamp rays',()=>{
+  const {uniforms,update}=trafficLighting();
+  const axles={front:1.4,rear:1.35,half:.77};
+  const source={...car(2,7),axles,flash:-1};
+  const unexpected={get(){throw Error('Daytime ray query')}};
+  update([source],0,0,0,null,unexpected,unexpected,true);
+  assert.equal(uniforms.beamCount.value,1);
+  assert.equal(uniforms.beamShape.value[0].w,0);
+  assert.deepEqual(uniforms.beamReach.value[0].toArray(),[0,0,.12,-1]);
+  assert.deepEqual(uniforms.beamWheels.value[0].toArray(),[1.4,1.35,.77,1]);
+  source.x=40;
+  update([source],0,0,0,null,null,null,true);
+  const fade=uniforms.beamWheels.value[0].w;
+  assert(fade>0&&fade<.2);
+  source.x=43;
+  update([source],0,0,0,null,null,null,true);
+  assert.equal(uniforms.beamCount.value,0);
+});
+
+test('the bicycle beam lights the carriageway and fades above the bumper',async()=>{
+  const {bicycleBeam}=await import('../bicycle-light.js');
+  const {data,width,height}=bicycleBeam().image;
+  const sample=(x,y)=>data[(Math.floor(width*x)+width*Math.floor(height*y))*4];
+  assert(sample(.5,.45)>238);
+  assert(sample(.5,.65)<5);
+  assert(sample(.5,.54)>sample(.5,.58));
+  assert(sample(.5,.2)<sample(.5,.4));
+  assert(sample(.8,.45)<sample(.5,.45));
+});

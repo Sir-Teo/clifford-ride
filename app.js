@@ -127,6 +127,7 @@ import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
+import {bicycleBeam} from './bicycle-light.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaLighting} from './fuhua-light.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
@@ -307,7 +308,7 @@ const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#ffe9c5',si:5.2,ha:1.1,
  {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb070',si:6,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.6,exp:1.9,env:.7,n:.35,cov:.52},
  {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#9db8ff',si:.42,top:'#060d20',hor:'#26344f',glow:'#40557c',cl:'#2a3550',fog:'#26344f',he:.7,exp:1.9,env:1,n:1,cov:.55}];
 let time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
-const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
+const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.map=bicycleBeam();spot.visible=false;for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
 // wider scene continuously on the ride out and when pulling up to the map.
 let gardenFill=0,courtyardLight=0,streetLight=0;
@@ -921,6 +922,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
     f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const turn=m.geometry.attributes.turn,flash=turnFlash(f,dt);
+    f.flash=flash;
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
@@ -940,7 +942,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     // survey noise before applying the individual wheel angle limits.
     if(metres>.0001)f.steer+=(clamp(yaw/metres,-.25,.25)-f.steer)*(1-Math.exp(-dt*10));
     rollWheels(wheelMesh,f.i,metres,f.steer);
-    const {front:axle=1.35,rear=1.35}=wheelMesh.userData.axles??{};
+    f.axles=wheelMesh.userData.axles;
+    const {front:axle=1.35,rear=1.35}=f.axles??{};
     const frontX=f.x+dx*axle,frontZ=f.z+dz*axle,backX=f.x-dx*rear,backZ=f.z-dz*rear;
     const frontLift=lift(frontX,frontZ),rearLift=lift(backX,backZ);
     const slope=ground(frontX,frontZ)-ground(backX,backZ);
@@ -1586,7 +1589,7 @@ function tick(dt,elapsed=dt){
     if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}
   }
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
-  streetLights.traffic(veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH);
+  streetLights.traffic(veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH,low);
   life.update(dt,bike.x,bike.z,low,time===2?(reduced?12:34):99,bike,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;

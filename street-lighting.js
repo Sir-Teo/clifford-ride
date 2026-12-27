@@ -91,7 +91,15 @@ export function streetLighting(lamps,box,ground,mats,lights){
             float pool=texture2D(streetField,vStreetUv).r;
             irradiance+=vec3(1.,.63,.32)*pool*streetStrength;
           }
-          if(beamCount>0)irradiance+=trafficSpill(vStreetPoint);`);
+          float openness=1.;
+          if(beamCount>0)irradiance+=trafficSpill(vStreetPoint,openness);`)
+        .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+          if(openness<1.){
+            reflectedLight.indirectDiffuse*=openness;
+            reflectedLight.indirectSpecular*=openness;
+            reflectedLight.directDiffuse*=openness;
+            reflectedLight.directSpecular*=openness;
+          }`);
     };
     mat.customProgramCacheKey=()=>key+'-street-light';
   }
