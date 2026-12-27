@@ -13,8 +13,11 @@ export function officeModel(d){
   if(d.office!==undefined||b?.[0]!==9||b[1]!==25||b[3]!=='祈福总部'||b[4]?.join()!==original||
      !isCliffordHotel(d.buildings[922])||!roads.every(([i,h])=>
        d.roads?.[i]?.[5]?.reduce((v,x)=>Math.imul(v,31)+x|0,0)===h))return d;
-  const block=b.with(1,23).with(4,combined);
-  return {...d,buildings:d.buildings.with(1465,block),office:{old:b,block}};
+  const block=b.slice(),buildings=d.buildings.slice();
+  block[1]=23;
+  block[4]=combined;
+  buildings[1465]=block;
+  return {...d,buildings,office:{old:b,block}};
 }
 
 export function officeBlocked({x,z,k}){

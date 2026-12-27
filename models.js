@@ -30,7 +30,7 @@ export function brakeLamps(material,mask){
 export function tintPaint(m,moving){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>'tint'+!!moving+m.type+m.uuid;
   return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.'):m}
-function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.scale(S/256,S/256);draw(g);
+function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.scale(S/256,S/256);draw(g);
   // spread leaf colour into the empty pixels so edges stay green, not black
   const im=g.getImageData(0,0,S,S),a=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R/n;a[i+1]=G/n;a[i+2]=B/n;a[i+3]=1}g.putImageData(im,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
@@ -67,11 +67,12 @@ const card=(p,n,s,q,shade,bend=0)=>{
 };
 function canvasTex(w,h,f,srgb){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const barkDraw=(lo,hi)=>(g,w,h)=>{const r=rng(31);g.fillStyle=lo;g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=r()*w,y=r()*h,l=8+r()*46;g.strokeStyle=r()<.5?hi:'rgba(12,10,8,.5)';g.globalAlpha=.18+r()*.4;g.lineWidth=.6+r()*2.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(r()-.5)*9,y+l/2,x+(r()-.5)*6,y+l);g.stroke()}g.globalAlpha=1};
-export function treeModels(){
+export function treeModels(compact=false){
+  const foliage=compact?(draw,opt)=>leafMat(draw,opt,256):leafMat;
   const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,map:photoTex('bark',150,.7,1.15),bumpMap:canvasTex(256,512,barkDraw('#777','#fff')),bumpScale:5});
   const leafDraw=(n,sz,h0)=>g=>{const r=rng(2);for(let i=0;i<n;i++){const k=i/n,a=r()*7,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=sz*(.7+r()*.6),l=13+k*15+r()*9;g.save();g.translate(x,y);g.rotate(r()*7);g.scale(s,s*(.55+r()*.45));const q=g.createLinearGradient(0,-6,0,6);q.addColorStop(0,`hsl(${h0+r()*22},${34+r()*18}%,${l+5}%)`);q.addColorStop(.5,`hsl(${h0+r()*18},${34+r()*18}%,${l}%)`);q.addColorStop(1,`hsl(${h0+10},38%,${l*.72}%)`);g.fillStyle=q;g.beginPath();g.moveTo(-11,0);g.bezierCurveTo(-5,-7.5,5,-6,12,0);g.bezierCurveTo(5,6,-5,7.5,-11,0);g.fill();g.restore()}};
-  const leaf=leafMat(g=>shrubShoots(g,rng,{seed:275,hue:85,density:29,width:1.08})),bush=leafMat(g=>shrubShoots(g,rng));
-  const frond=leafMat(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
+  const leaf=foliage(g=>shrubShoots(g,rng,{seed:275,hue:85,density:29,width:1.08})),bush=foliage(g=>shrubShoots(g,rng));
+  const frond=foliage(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
   const wood=(W,n)=>{
     const L=W.map(([a,b,r0,r1,k])=>{
       const sides=k===0?n+4:(k===1||r1===0)?n:4;
@@ -118,14 +119,14 @@ export function treeModels(){
   };
   const A=streetTree(17,0,rng),B=streetTree(29,1,rng),O=streetTree(43,2,rng);
   const TI=(()=>{const r=rng(61),W=[],tips=[],V=(x,y,z)=>new T.Vector3(x,y,z);for(let i=0;i<5;i++)W.push([V(0,i*1.75-.1,0),V(0,i*1.75+1.7,0),.17-i*.03,.14-i*.03,0]);[[2.6,2.9],[3.9,3],[5.2,2.5],[6.4,1.9],[7.5,1.2],[8.4,.5]].forEach(([y,R],t)=>{const n=6;for(let i=0;i<n;i++){const a=i/n*6.283+t*.6+r()*.3,e=V(Math.cos(a)*R,y+.45+r()*.15,Math.sin(a)*R),s=V(0,y,0);W.push([s,e,.05,.02,1]);for(const f of[.42,.72,1]){const m=s.clone().lerp(e,f);tips.push(m);if(f>.5)for(const o of[-1,1]){const q=m.clone().add(V(Math.cos(a+1.57*o)*R*.26,.05,Math.sin(a+1.57*o)*R*.26));W.push([m,q,.018,.01,2]);tips.push(q)}}}});return{W,tips}})();
-  const leafB=leafMat(g=>shrubShoots(g,rng,{seed:220,hue:96,density:31,width:1.13})),fine=leafMat(leafDraw(620,.62,78)),bloom=leafMat(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
+  const leafB=foliage(g=>shrubShoots(g,rng,{seed:220,hue:96,density:31,width:1.13})),fine=foliage(leafDraw(620,.62,78)),bloom=foliage(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
   const kind=(Q,lf,per,s,sd,jx,jy,ps)=>{
     const tiered=Q===TI;
-    const full=tiered?wood(Q.W,7):streetBark(Q,true);
+    const full=compact?null:tiered?wood(Q.W,7):streetBark(Q,true);
     const simple=tiered?wood(Q.W.filter(w=>w[4]<2),3):streetBark(Q,false);
     const tips=tiered?Q.tips.filter((_,i)=>i%2===0):Q.tips;
     return {
-      hi:[[full,bark],[crown(Q.tips,per,s,sd,jx,jy),lf]],
+      hi:[[full||simple,bark],[crown(Q.tips,compact?Math.min(3,per):per,s,sd,jx,jy),lf]],
       mid:[[simple,bark],[crown(tips,per,s,sd,jx,jy,ps),lf]]
     };
   };
@@ -136,11 +137,11 @@ export function treeModels(){
   const low=[
     [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,7.15,1.25],[TI,4.45,10.28,1.03],
     [{},3.7,9.38,0]
-  ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,leafMat,rng));
+  ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,foliage,rng));
   const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#ddd';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
   return {
     low,
-    twins:[kind(streetTree(38,0,rng),leaf,6,1.59,1,1.5,1.05,2.28),
+    twins:compact?[]:[kind(streetTree(38,0,rng),leaf,6,1.59,1,1.5,1.05,2.28),
       kind(streetTree(58,1,rng),leafB,5,1.49,5,1.3,1.2,2.19)],
     more:[kind(B,leafB,5,1.49,5,1.3,1.2,2.19),kind(O,bloom,6,1.3,7,1.35,.9,2.08),
       kind(TI,fine,3,1.05,9,.8,.18,1.75)],
@@ -224,9 +225,9 @@ export function carModel(){
   return{g:paint,m:paintM(false),mv:paintM(true),w:merge(W),wm:tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.2}))}}
 import {busSide,busEnds,busWheel,busTrim,busGlass} from './bus-detail.js';
 // a city bus (red 312) or the estate's own white and teal bus, painted on one sheet
-export function busModel(city){
+export function busModel(city,compact=false){
   const W0=1.25,L=5.3,Y0=.42,Y1=3.02,ring=[[-W0,Y0],[-W0,2.55],[-W0+.06,2.8],[-W0+.22,Y1-.06],[-W0+.5,Y1],[0,Y1+.05],[W0-.5,Y1],[W0-.22,Y1-.06],[W0-.06,2.8],[W0,2.55],[W0,Y0]],zs=[[-L,.93],[-L+.12,.985],[-L+.35,1],[L-.55,1],[L-.2,.985],[L,.9]];
-  const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';g.fillStyle=body;g.fillRect(0,0,2048,1024);
+  const c=document.createElement('canvas');c.width=compact?1024:2048;c.height=compact?512:1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';if(compact)g.scale(.5,.5);g.fillStyle=body;g.fillRect(0,0,2048,1024);
   // side: 0..2048 x 0..512, one metre = 193 px along, 197 up
   const gl=(x,y,w,h)=>{const q=g.createLinearGradient(x,y,x+w*.3,y+h);q.addColorStop(0,'#46565e');q.addColorStop(.5,'#1a2226');q.addColorStop(1,'#0c1012');g.fillStyle=q;g.fillRect(x,y,w,h)};
   // +Z is forward. The kerb side (-X) gets the full top row. Use the

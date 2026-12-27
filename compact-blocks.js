@@ -1,0 +1,244 @@
+// The compact renderer uses the assembled footprints, including replacements,
+// but puts the glazing, sills, railings and lit rooms on two small sheets.
+import * as T from './lib/three.module.min.js';
+
+function sheet(size){
+  const c=document.createElement('canvas');
+  c.width=c.height=size;
+  const g=c.getContext('2d'),map=new T.CanvasTexture(c);
+  map.wrapS=map.wrapT=T.RepeatWrapping;
+  map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=2;
+  return {g,map};
+}
+
+function windows(high,night){
+  const {g,map}=sheet(512),{g:lamp,map:emissiveMap}=sheet(256);
+  lamp.fillStyle='#000';lamp.fillRect(0,0,256,256);lamp.scale(.5,.5);
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  function wash(x,y,w,h,a,b){
+    const fade=g.createLinearGradient(0,y,0,y+h);
+    fade.addColorStop(0,a);fade.addColorStop(1,b);
+    rect(x,y,w,h,fade);
+  }
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+    g.save();lamp.save();
+    g.translate(i*128,j*128);lamp.translate(i*128,j*128);
+    const id=j*4+i,porch=!high&&id===13;
+    const balcony=high?i===0:!porch&&i===1;
+    const narrow=i===3,metal=high?'#909e9e':'#384744';
+    rect(0,0,128,128,high&&i===2?'#e5dece':'#faf8f2');
+    if(high)rect(0,0,7,128,'#d3cdc2');
+    else for(let t=0;t<128;t+=8){
+      rect(t,0,1,128,'#3428140c');rect(0,t,128,1,'#3428140d');
+    }
+    wash(0,0,128,15,'#332b2570','#332b2500');
+    const w=porch?68:balcony?100:narrow?56:high?104:84;
+    const h=porch?100:balcony?94:high?76:68;
+    const x=(128-w)/2,y=porch?26:balcony?16:high?24:27;
+    if(balcony){
+      rect(5,8,118,115,'#363b39');
+      wash(7,9,114,95,'#191c1c','#6c6961');
+    }
+    // The door occupies a ground-floor bay only. The high-rise sheet can
+    // repeat over any number of storeys without carrying it upstairs.
+    rect(x-4,y-4,w+8,h+8,'#bfbcb2');
+    rect(x-2,y-2,w+4,h+4,metal);
+    if(porch){
+      rect(x,y,w,h,'#2a2421');
+      for(const l of [x+3,x+35]){
+        rect(l,y+4,30,92,'#593e2c');
+        for(const t of [y+8,y+55]){
+          rect(l+4,t,22,36,'#956943');rect(l+5,t+2,20,34,'#483425');
+        }
+        rect(l===x+3?l+26:l+2,79,2,13,'#deb570');
+      }
+    }else{
+      wash(x,y,w,h,high?'#86a9bc':'#75b1ab',high?'#26353f':'#1b3432');
+      // Partial blinds, curtain folds and frames are independent of the tint.
+      if(id%3===1)for(let t=y+4;t<y+h*.68;t+=4)rect(x,t,w,3,'#d4d8cdc0');
+      if(id%3===2||id===8)for(let k=0;k<7;k++){
+        const tint=k%2?'#e6dec99f':'#ada9959f';
+        rect(x+k*3,y,3,h,tint);rect(x+w-3-k*3,y,3,h,tint);
+      }
+      const panes=narrow?2:i===2?4:3;
+      const glow=['#fdd6a2','#000','#000','#5c6666','#000','#f5ae69','#000'][id%7];
+      lamp.fillStyle=glow;
+      for(let k=0;k<panes;k++){
+        const a=x+w*k/panes;
+        if(k)rect(a-1.5,y,3,h,metal);
+        lamp.fillRect(a+2,y+3,w/panes-4,h*.24-4);
+        lamp.fillRect(a+2,y+h*.24+3,w/panes-4,h*.76-6);
+      }
+      rect(x,y+h*.24,w,2,metal);
+      wash(x,y,w,13,'#14171196','#12181100');
+      rect(x,y,4,h,'#26251f54');
+      // A shallow sill, runoff and a continuous balcony rail.
+      if(balcony){
+        rect(6,79,116,41,'#1f333644');
+        for(let t=8;t<123;t+=9)rect(t,79,2,41,'#292d2c');
+        rect(5,77,118,3,'#2a302f');rect(5,76,118,1,'#a0abab');
+        rect(5,115,118,9,'#bdb9ac');
+      }else{
+        rect(x-6,y+h+3,w+12,5,'#e1ded2');
+        wash(x-6,y+h+8,w+12,10,'#221b167d','#221b1600');
+      }
+      if(narrow&&j!==0){
+        rect(94,84,29,22,'#0005');rect(92,82,29,20,'#cfcebf');
+        g.beginPath();g.arc(103,92,8,0,Math.PI*2);g.fillStyle='#676d6d';g.fill();
+        for(let t=98;t<=110;t+=3)rect(t,86,1,12,'#dbded6');
+      }
+    }
+    rect(0,122,128,2,'#928e813d');rect(0,124,128,4,'#f5f5f0');
+    g.restore();lamp.restore();
+  }
+  const m=new T.MeshLambertMaterial({map,vertexColors:true,emissive:0xffffff,emissiveMap,emissiveIntensity:0});
+  m.shareKey='compact-windows';
+  night?.push([m,.82]);
+  return m;
+}
+
+function roofMaterial(){
+  const {g,map}=sheet(128);
+  g.fillStyle='#f2f2f2';g.fillRect(0,0,128,128);
+  for(let i=0;i<128;i+=8){
+    g.fillStyle='#bfbfbf';g.fillRect(i,0,2,128);
+    g.fillStyle='#ffffff';g.fillRect(i+2,0,2,128);
+  }
+  for(let j=0;j<128;j+=16){
+    g.fillStyle='#0003';g.fillRect(0,j,128,2);
+    g.fillStyle='#fff8';g.fillRect(0,j+14,128,2);
+  }
+  return new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide});
+}
+
+// North and south roof colours use the same aerial survey as terrace-roofs.
+const cover={'.':'#aa745c',r:'#b96755',d:'#925a49',a:'#c48d72',g:'#8a8885',
+  k:'#665952',p:'#e7e7df',b:'#cbbeaa',s:'#a4b2b6'};
+const plaster=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
+const homes=['#e5e2d6','#eeeae3','#e8dfcf','#f8f5ed','#e2ddd5'];
+const towers=['#e5dbca','#e8e5de','#f3f0eb','#e1dacf','#edddc6'];
+
+function terrace(B,p,top,tones,wall,lin){
+  // These strips run east-west, with side walls exactly on the party lines.
+  const [a,b,c,d]=p.map(([x,z])=>[x,top-1.45,z]);
+  const left=[a[0],top,(a[2]+d[2])/2],right=[b[0],top,(b[2]+c[2])/2];
+  const run=Math.abs(a[2]-d[2])/2,hyp=Math.hypot(run,1.45),u=(b[0]-a[0])/2.5;
+  for(const [west,east] of [[a,b],[d,c]]){
+    const south=west[2]>left[2],colour=lin(cover[tones[+south]]||cover['.']);
+    const uv=[[0,0],[u,0],[u,hyp/2.5],[0,hyp/2.5]];
+    const n=south?1:-1;
+    west[2]+=n*.08;east[2]+=n*.08;
+    B.quad(west,east,right,left,[0,run/hyp,n*1.45/hyp],uv,colour,undefined,[.73,.73,1,1]);
+    B.quad([west[0],top-1.59,west[2]],[east[0],top-1.59,east[2]],east,west,
+      [0,0,n],plaster,[.58,.52,.42]);
+  }
+  for(const [u,v,r,n] of [[a,d,left,-1],[b,c,right,1]]){
+    const first=B.nv;
+    for(const q of [u,v,r])B.v(...q,n,0,0,.15,.15,...wall);
+    B.tri(first,first+1,first+2);
+  }
+}
+
+function hip(B,p,top,area,edge,colour){
+  // Fit to the longest wall. A concave block with large cutouts retains
+  // its own footprint as a flat roof rather than covering the courtyard.
+  const [x,z]=p[edge],[X,Z]=p[(edge+1)%p.length],length=Math.hypot(X-x,Z-z);
+  const ex=(X-x)/length,ez=(Z-z)/length;
+  let u=Infinity,v=Infinity,U=-Infinity,V=-Infinity;
+  for(const [a,b] of p){
+    const s=a*ex+b*ez,t=b*ex-a*ez;
+    u=Math.min(s,u);U=Math.max(s,U);v=Math.min(t,v);V=Math.max(t,V);
+  }
+  if(area<.68*(U-u)*(V-v)||Math.min(U-u,V-v)<2)return;
+  const w=(U-u)/2+.19,d=(V-v)/2+.19,h=Math.min(w,d),rise=Math.min(2.2,h*.41);
+  const point=(s,t,y=top-rise)=>[(s+(u+U)/2)*ex-(t+(v+V)/2)*ez,y,(s+(u+U)/2)*ez+(t+(v+V)/2)*ex];
+  const corners=[point(-w,-d),point(w,-d),point(w,d),point(-w,d)];
+  const a=point(h-w,h-d,top),b=point(w-h,d-h,top);
+  const ridge=w>=d?[a,b,b,a]:[a,a,b,b];
+  for(let j=0;j<4;j++){
+    const k=(j+1)%4,A=corners[j],C=corners[k],r=ridge[j],R=ridge[k];
+    const dx=C[0]-A[0],dz=C[2]-A[2],L=Math.hypot(dx,dz);
+    const slope=Math.hypot(h,rise),n=[dz/L*rise/slope,h/slope,-dx/L*rise/slope];
+    const first=B.nv;
+    for(const [i,q] of [A,C,R,r].entries()){
+      if(i===3&&L-2*h<.001)break;
+      const s=i===0?0:i===1?L:i===2?L-h:h;
+      B.v(...q,...n,s/2.8,i<2?0:slope/2.8,...(i<2?colour.map(c=>.77*c):colour));
+    }
+    B.tri(first,first+1,first+2);
+    if(L-2*h>=.001)B.tri(first,first+2,first+3);
+    B.quad([A[0],A[1]-.16,A[2]],[C[0],C[1]-.16,C[2]],C,A,[dz/L,0,-dx/L],plaster,[.88,.81,.7]);
+  }
+  B.quad(...corners.map(([x,y,z])=>[x,y-.16,z]),[0,-1,0],plaster,[.39,.36,.31]);
+  return top-rise;
+}
+
+// A projecting pier at alternate bays gives the tower banks their strong
+// vertical rhythm. One strip serves the entire height of each stack.
+function fins(B,x,z,ex,ez,n,count,L,lo,top){
+  const light=[.98,.94,.84],shade=[.51,.48,.43];
+  const pt=(u,v,y)=>[x+u*ex+v*n[0],y,z+u*ez+v*n[2]];
+  for(let k=1;k<count;k+=2){
+    const s=k*L/count,a=s-.15,b=s+.15;
+    B.quad(pt(a,.36,lo),pt(b,.36,lo),pt(b,.36,top),pt(a,.36,top),n,plaster,light);
+    for(const d of [-1,1]){
+      const u=d<0?a:b;
+      B.quad(pt(u,0,lo),pt(u,.36,lo),pt(u,.36,top),pt(u,0,top),[ex*d,0,ez*d],plaster,shade);
+    }
+    B.quad(pt(a,0,top),pt(a,.36,top),pt(b,.36,top),pt(b,0,top),[0,1,0],plaster,light);
+  }
+}
+
+export function compactBlocks(tops,{buf,mats,ground,lin,night}){
+  mats.compactHome=windows(false,night);
+  mats.compactTower=windows(true,night);
+  mats.compactRoof=roofMaterial();
+  for(const t of tops){
+    const {p,lo,top,st}=t;
+    if(!p||p.length<3||!Number.isFinite(top)||!Number.isFinite(lo)||top<=lo)continue;
+    let area=0,edge=0,long=0;
+    for(let i=0;i<p.length;i++){
+      const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],l=Math.hypot(X-x,Z-z);
+      area+=x*Z-X*z;
+      if(l>long){edge=i;long=l}
+    }
+    if(!Number.isFinite(area)||Math.abs(area)<.1)continue;
+    const [cx,cz]=p[0],sign=area<0?1:-1;
+    const floors=Math.max(1,t.floors||Math.round((top-lo)/3.2)),home=st===0&&floors<=4;
+    const seed=Math.abs(Math.round(cx*137+cz*321));
+    const wall=lin(t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
+    const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
+    let y;
+    if(t.terrace&&p.length===4&&top-lo>2){
+      terrace(R,p,top,t.terrace,wall,lin);
+      y=top-1.45;
+    }else if(home&&!t.flat&&Math.abs(area)<1200&&top-lo>4){
+      const tile=t.gardenVilla?'#be6248':['#ba7157','#ab6652','#b88065','#94533e'][seed%4];
+      y=hip(R,p,top,Math.abs(area)*.5,edge,lin(tile));
+    }
+    if(y===undefined){
+      y=top;
+      const rc=lin(st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
+      for(const [x,z] of p)R.v(x,y,z,0,1,0,x/16,z/16,...rc);
+      for(const [a,b,c] of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[]))
+        R.tri(start+a,start+b,start+c);
+    }
+    for(let i=0;i<p.length;i++){
+      const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
+      if(L<.001)continue;
+      const n=[-sign*dz/L,0,sign*dx/L];
+      const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      const count=Math.max(1,Math.round(L/(t.terrace?2.4:3.36)));
+      const entry=t.terrace?i===0:edge===i;
+      const start=home?(entry?1-Math.floor(count/2):2+(seed+i)%Math.max(1,4-count)):(seed+i)%4;
+      const flip=t.terrace&&entry&&seed%2;
+      const u=(start+(flip?count:0))/4,U=(start+(flip?0:count))/4,v=home?0:seed%4/4,V=v+floors/4;
+      const trim=L<1.7||st===4&&i%2===1;
+      const uv=trim?plaster:[[u,v],[U,v],[U,V],[u,V]];
+      const shade=floors<8?.59:.75;
+      (trim?R:B).quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,uv,wall,undefined,[shade,shade,1,1]);
+      if(st===2&&floors>10)fins(R,x,z,dx/L,dz/L,n,count,L,bottom,y);
+    }
+  }
+}

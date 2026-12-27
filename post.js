@@ -2,11 +2,11 @@
 import {wetReflections} from './wet-reflections.js';
 import * as T from './lib/three.module.min.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-export function makePost(R,cam,low){
+export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const q=new T.Mesh(new T.PlaneGeometry(2,2)),S=new T.Scene(),C=new T.OrthographicCamera(-1,1,1,-1,0,1);q.frustumCulled=false;S.add(q);
-  const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,...o}),mat=(f,un)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:'varying vec2 u;\n'+f,uniforms:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,toneMapped:false});
-  const main=rt({depthBuffer:true,samples:low?2:4});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
-  const ao=rt({type:T.UnsignedByteType}),ao2=rt({type:T.UnsignedByteType}),N=5,dn=[...Array(N)].map(()=>rt()),up=[...Array(N)].map(()=>rt());
+  const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,...o}),mat=(f,un)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:'varying vec2 u;\n'+f,uniforms:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,toneMapped:false});
+  const main=rt({depthBuffer:true,samples});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
+  const ao=rt({type:T.UnsignedByteType}),ao2=rt({type:T.UnsignedByteType}),N=compact?3:5,dn=[...Array(N)].map(()=>rt()),up=[...Array(N)].map(()=>rt());
   const DEP=`uniform sampler2D dep;uniform vec2 nf,tn;float lz(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 p){vec2 sz=vec2(textureSize(dep,0));p=(floor(p*sz+.25)+.5)/sz;float z=lz(p);return vec3((p*2.-1.)*tn*z,-z);}`;
   const U={dep:main.depthTexture,nf:new T.Vector2(),tn:new T.Vector2()};
   // Allocate the extra half-resolution target on the first wet ride.
@@ -56,7 +56,7 @@ export function makePost(R,cam,low){
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
     {...U,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0].texture,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
-  return{main,out:mOut.uniforms,ao:true,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(x>>1,y>>1);let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i].setSize(w,h)}},
+  return{main,out:mOut.uniforms,ao:true,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,x>>1),Math.max(1,y>>1));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i].setSize(w,h)}},
     render(scene,sun){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       for(const m of[mAO,mBl,mOut]){m.uniforms.nf.value.set(cam.near,cam.far);const t=Math.tan(cam.fov*Math.PI/360);m.uniforms.tn.value.set(t*cam.aspect,t)}
       if(mOut.uniforms.showers.value){

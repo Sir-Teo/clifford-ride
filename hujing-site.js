@@ -59,7 +59,7 @@ function outline(s){
   const side=[[a,0],[a,4.05],[.92*a,4.05],[.92*a,6.9],[.88*a,6.9],
     [.88*a,7.43],[.64*a,7.43],[.64*a,6.9],[.62*a,6.9],[.62*a,8.22],
     [.3*a,8.22],[.3*a,7.06],[1.22,7.06],[1.22,8.22]];
-  return [...side,...side.toReversed().map(([u,v])=>[-u,v])].map(([u,v])=>hujingPoint(s,u,v));
+  return [...side,...side.slice().reverse().map(([u,v])=>[-u,v])].map(([u,v])=>hujingPoint(s,u,v));
 }
 
 function plan(){

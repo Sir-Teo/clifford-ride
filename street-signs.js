@@ -119,7 +119,7 @@ export function bladeGeometry(){
   return box;
 }
 
-export function streetSigns(scene,roads,index,streetName){
+export function streetSigns(scene,roads,index,streetName,compact=false){
   const sites=signSites(roads,index,streetName),materials=new Map(),blade=bladeGeometry();
   const group=new T.Group(),matrix=new T.Matrix4();
   // A flared foot, two collars and a tapered post in one shared profile.
@@ -141,8 +141,14 @@ export function streetSigns(scene,roads,index,streetName){
   return (x,z)=>{
     if(Math.hypot(x-sx,z-sz)<20)return;
     sx=x;sz=z;group.clear();poles.count=0;
+    // Keep the canvas and GPU texture only while a nearby sign needs them.
+    // Both ends of a street can share one material.
+    const used=compact?new Set():null;
     for(const s of sites){
-      if(Math.hypot(s.x-x,s.z-z)>=130)continue;
+      if(Math.hypot(s.x-x,s.z-z)>=130){
+        if(compact)s.mesh=null;
+        continue;
+      }
       const y=ground(s.x,s.z);
       poles.setMatrixAt(poles.count++,matrix.makeTranslation(s.x,y,s.z));
       if(!s.mesh){
@@ -150,6 +156,14 @@ export function streetSigns(scene,roads,index,streetName){
         m.castShadow=true;m.position.set(s.x,y+2.68,s.z);m.rotation.y=s.angle;
       }
       group.add(s.mesh);
+      used?.add(s.mesh.material);
+    }
+    if(compact)for(const [key,m] of materials){
+      if(used.has(m))continue;
+      materials.delete(key);
+      m.map.dispose();
+      m.map.image.width=m.map.image.height=1;
+      m.dispose();
     }
     poles.instanceMatrix.needsUpdate=true;
     poles.computeBoundingSphere();

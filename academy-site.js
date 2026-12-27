@@ -34,7 +34,8 @@ export function academyModel(d){
     !d.pools?.some(p=>p.join(',')==='346,-262,370.5,-210'))return d;
   const old=new Map(outlines.map(([i])=>[i,d.buildings[i]]));
   const buildings=d.buildings.slice();
-  buildings[765]=buildings[765].with(4,dm(spine));
+  for(const i of [765,766,767,5773,5775])buildings[i]=buildings[i].slice();
+  buildings[765][4]=dm(spine);
   const south=buildings[766][4].slice();
   // Narrow end courts between the roof banks, wider garden in the middle.
   const ends=new Map([[-5,0],[120,100],[355,365],[480,465]]);
@@ -44,10 +45,12 @@ export function academyModel(d){
   }
   south.splice(18,0,...dm([[260,23],[264,23],[264,18.4],[301,18.4],
     [301,28.7],[264,28.7],[264,23.2],[260,23.2]]));
-  buildings[766]=buildings[766].with(4,south).with(1,6);
-  buildings[767]=buildings[767].with(4,dm(lower));
-  buildings[5773]=buildings[5773].with(1,5);
-  buildings[5775]=buildings[5775].with(1,6).with(5,2);
+  buildings[766][4]=south;
+  buildings[766][1]=6;
+  buildings[767][4]=dm(lower);
+  buildings[5773][1]=5;
+  buildings[5775][1]=6;
+  buildings[5775][5]=2;
   const pools=d.pools.map(p=>p[0]===346&&p[1]===-262?[345.8,-261,370.8,-211]:p);
   return {...d,buildings,pools,academy:{old,pools:d.pools}};
 }

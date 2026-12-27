@@ -74,9 +74,17 @@ export function gardenPlants(env){
 
   // Two tapered halves curve around the leaf's midrib. A gentle roll
   // catches highlights even on leaves from the same shoot.
+  let bladeIndex=0;
   function blade(p,a,len,rise,bend,w,c,f,short=false){
     const dir=V(Math.cos(a),0,Math.sin(a)),side=V(-dir.z,0,dir.x);
     const roll=(r()-.5)*.76;
+    // Sample after the roll to keep the same deterministic branches on both
+    // renderers. Broader blades retain the silhouette at phone resolution.
+    if(env.compact){
+      if(++bladeIndex%3)return;
+      w*=1.6;
+      short=true;
+    }
     const end=offset(p,a,len,rise);
     if(!fits(end)||!fits(p))return;
     // New growth only needs one intermediate rib. Keep the folded

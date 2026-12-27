@@ -55,9 +55,9 @@ export function distantTrees(scene, source, [geometry, material]) {
     scene.add(mesh);
   }
   const radius = Math.SQRT1_2 * CELL;
-  return function select(x, z, mode, midDistance) {
+  return function select(x, z, mode, midDistance, range=RANGE) {
     const near = mode === 'air' ? 0 : midDistance;
-    const far = mode === 'ride' ? RANGE : Infinity;
+    const far = mode === 'ride' ? range : Infinity;
     for (const tile of tiles.values()) {
       const mesh = tile.mesh;
       mesh.castShadow = mode !== 'ride';

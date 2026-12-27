@@ -19,6 +19,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #load h1{margin:0;font-size:clamp(38px,8vw,72px);line-height:1.05;font-weight:700;color:#16302b}
 #load p{margin:0;color:#16302b;font-size:18px;max-width:32em}
 #load.failed{background:linear-gradient(#9ec1d0,#e7efe5);overflow:auto}
+#quality{display:block;font-size:.92rem;margin-top:.8rem;padding:10px 16px;border-radius:22px;background:#2c5048}
 #retry{background:#16302b;color:white;border-radius:24px;padding:11px 24px}
 #bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
@@ -322,18 +323,22 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="stick" hidden><i></i></div>
 <div id="pause" role="dialog" aria-modal="true" aria-labelledby="pT" hidden><div><h2 id="pT"></h2><dl id="keys"></dl><p id="about"></p>
 <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). Elevation from Mapzen Terrain Tiles, with SRTM and GMTED2010 data courtesy of the U.S. Geological Survey. Distant building groups use resampled European Commission Joint Research Centre <a href="https://registry.opendata.aws/ghs-built-h/">GHS-BUILT-H</a> data for 2018 (CC BY 4.0). Land cover derived from © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Surface textures and sky photographs: <a href="https://polyhaven.com">Poly Haven</a> (CC0). Cars: "Generic passenger car pack" by comrade1280 (<a href="https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5">source</a>), eight cars, repainted, given new plates and simplified. Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (<a href="https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b">source</a>), simplified and repainted, one emblem removed, mirrors, plate, lights and rolling wheels added. Both <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. People: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, © 2020 Microsoft, MIT licence (models/ROCKETBOX-LICENSE.txt), simplified. 3D: three.js. An independent hobby project, not run by Clifford Estates or the places shown.</p>
-<div class="row"><button id="resume"></button><button id="sound"></button></div></div></div>
+<div class="row"><button id="resume"></button><button id="sound"></button></div><button id="quality"></button></div></div>
 <div id="load"><h1>祈福新村</h1><p id="loadT" role="status">Opening the estate</p><div id="bar"><i></i></div><button id="retry" hidden>Try again</button></div>
 <script type="module">
 // Catch module download failures as well as exceptions during world assembly.
+const screen = document.getElementById('load');
 function showFailure(error) {
   console.error('Ride startup failed', error);
-  const screen = document.getElementById('load');
-  if (!screen) return;
+  if (screen.classList.contains('failed')) return;
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  screen.style.removeProperty('opacity');
+  if(!screen.isConnected)document.body.append(screen);
   let zh = false;
   try { zh = localStorage.getItem('ride-lang') === 'zh'; } catch {}
   const messages = {
     file: ['Start a local web server in the game folder and open the game through localhost.', '请在游戏文件夹中启动本地服务器，然后通过 localhost 打开游戏。'],
+    context: ['The graphics connection was lost. Reopen the ride in compact mode.', '图形连接已中断。请使用轻量版重新打开骑行。'],
     webgl: ['This browser could not start WebGL 2. Enable hardware acceleration or try another browser.', '浏览器无法启动 WebGL 2。请开启硬件加速，或换一个浏览器再试。'],
     map: ['The map did not load. Check your connection and try again.', '地图加载失败，请检查网络连接后重试。'],
     game: ['The ride could not start. Check your connection and try again.', '游戏启动失败，请检查网络连接后重试。']
@@ -346,7 +351,14 @@ function showFailure(error) {
   const button = document.getElementById('retry');
   button.textContent = zh ? '重试' : 'Try again';
   button.hidden = false;
-  button.onclick = () => location.reload();
+  const recover=stage==='context'||!['file','map','webgl'].includes(stage);
+  if(recover)button.textContent=zh?'打开轻量版':'Open compact ride';
+  button.onclick=()=>{
+    const target=new URL(location.href);
+    if(recover)target.searchParams.set('quality','compact');
+    if(target.href===location.href)location.reload();
+    else location.replace(target.href);
+  };
   button.focus();
 }
 addEventListener('ride-boot-error', event => showFailure(event.detail));

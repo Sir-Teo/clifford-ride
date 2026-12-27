@@ -819,11 +819,11 @@ function occupiesHujingVerge(road,x,z){
     return hujingTrees().some(t=>t.k<2&&Math.hypot(t.x-x,t.z-z)<1.26);
   return false;
 }
-function streets(){
+function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
   const paint=zebraPaint(crossings);
   if(paint){mats.zebra=paint.material;S.add(paint)}
-  const tiles=crossingTiles(crossings,W.D,inBld);
+  const tiles=!compact&&crossingTiles(crossings,W.D,inBld);
   if(tiles){mats.tactile=tiles.material;S.add(tiles)}
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7)continue;const y=RYY(q.c);
@@ -839,7 +839,7 @@ function streets(){
       // Keep the long bitumen seam off the centre of the 3rd Street approach.
       const station=q.i===490&&Math.abs(d-221)<2?d+4.5:d;
       const a=W.at(q,station),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
-    if(q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
+    if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
       if(fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
@@ -851,8 +851,8 @@ export function makeDquDoors(homes,segments=walls){
   dquDoors(homes,{ground,box,buf,walls:segments,mats,night,cv,tx});
 }
 
-export function makeGarden(){
-  gardenLane({ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
+export function makeGarden(compact=false){
+  gardenLane({compact,ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
 export let lakeItems=[],westItems=[],estatesPlants=[],clubPlants=[];
@@ -861,6 +861,20 @@ export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTr
 export let hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[];
 export let blocksDquPath=()=>false;
 export let blocksQingyiPath=()=>false;
+// Share the gate, crossing locations, street furniture and the photographed
+// courtyard with the lighter renderer. Other roofs come from compact.json.
+export function compactLandmarks(scene){
+  S=scene;
+  makeGarden(true);
+  gate();
+  streets(true);
+  // Preserve the layered view from the balcony through to the track.
+  const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,
+    patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)};
+  schoolGarage(school);
+  schoolCanopy(school);
+  makeSchoolSports(school,W.D);
+}
 export function makeLandmarks(scene){
   S=scene;
   makeGarden();

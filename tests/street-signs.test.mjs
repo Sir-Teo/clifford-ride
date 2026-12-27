@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex,seg} from '../navigation.js';
-import {bladeAxis,bladeGeometry,pinyin,signSites} from '../street-signs.js';
+import {bladeAxis,bladeGeometry,pinyin,signSites,streetSigns} from '../street-signs.js';
 
 test('blades track either travel direction with east or south on the front right',()=>{
   for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.8,.6],[-.6,-.8]]){
@@ -52,4 +52,30 @@ test('posts keep the original junction count and stay off the carriageway',()=>{
     assert(W.roads.some(r=>r.n===name));
     for(const [a,b,q] of roadH.get(x,z))if(q.c<8)assert(seg(x,z,a,b)[0]>=q.w/2+.5);
   }
+});
+
+test('compact rides release out-of-range sign canvases and rebuild them on return',t=>{
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const {roadH}=roadIndex(W.roads);
+  const [{x,z}]=signSites(W.roads,roadH);
+  const noop=()=>{};
+  const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(v,k)=>v[k]??noop});
+  const saved=globalThis.document;
+  t.after(()=>{if(saved===undefined)delete globalThis.document;else globalThis.document=saved});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  let signs;
+  const refresh=streetSigns({add(group){signs=group}},W.roads,roadH,undefined,true);
+  refresh(x,z);
+  const {material}=signs.children[0];
+  let released=0;
+  material.map.addEventListener('dispose',()=>released++);
+  refresh(x+25,z);
+  assert.equal(released,0);
+  refresh(x+10000,z);
+  assert.equal(released,1);
+  assert.equal(material.map.image.width,1);
+  refresh(x,z);
+  assert.notEqual(signs.children[0].material,material);
+  assert.equal(signs.children[0].material.map.image.width,336);
 });

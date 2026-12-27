@@ -4,7 +4,7 @@ A 3D bike ride through Clifford Estates, Panyu. No build step.
 
 [Watch the slower ride at 0.75×](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75) · [Watch all fifteen chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 福临十一街](https://teozeng.dev/clifford-ride/tour.html?street=fulin) · [Watch 湖景居](https://teozeng.dev/clifford-ride/tour.html?street=hujing) · [Watch 山泉居](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) · [Watch 月明轩](https://teozeng.dev/clifford-ride/tour.html?street=yueming) · [Watch 海晴居](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) · [Watch 康怡雅园](https://teozeng.dev/clifford-ride/tour.html?street=kornville) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch the new approach to No. 2](https://teozeng.dev/clifford-ride/tour.html?street=18) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
-[Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
+[Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street in compact mode](https://teozeng.dev/clifford-ride/?quality=compact#ride18) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
 [Stand at the gate of 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#no2). From the junction, [look west down 十八街](https://teozeng.dev/clifford-ride/#street18) or [turn towards the verandas](https://teozeng.dev/clifford-ride/#canopies). The selector under the house name also opens the [front door](https://teozeng.dev/clifford-ride/#portico), the [balcony rail](https://teozeng.dev/clifford-ride/#terrace) and the [view towards 学院路](https://teozeng.dev/clifford-ride/#garden). Drag to look around, scroll or pinch to zoom, or select **Ride 18th Street** to approach on the bike.
 
@@ -94,6 +94,14 @@ The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
 For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. Use a WebGL 2 browser.
+
+### Graphics and mobile devices
+
+Phones, tablets and browsers with limited or unknown memory start in compact mode. The ride keeps the street network, building outlines and both detailed rows on 十八街. Most other buildings use simpler façades. Some landmarks, vegetation and street furniture are reduced or absent.
+
+Choose **Help** to switch graphics modes. This reloads the current link. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with the lighter settings.
+
+After changing building outlines or roof heights, run `node tools/compact-map.mjs` and commit the updated `data/compact.json`. Use `node tools/compact-map.mjs --check` to compare it with the full model. With Playwright and a local server running, `node tests/device.cjs` checks a phone-sized ride, rotation, night rain and graphics recovery in Chromium. Use `WEBKIT=1 node tests/device.cjs` for the ride in WebKit.
 
 ### Film
 

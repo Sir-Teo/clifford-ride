@@ -341,7 +341,7 @@ async function run(browser,label){
           cam.position.z-z-Math.cos(yaw)*Math.cos(p)*d);
         const r=document.querySelector('#gardenStop').getBoundingClientRect();
         return {hash:location.hash,inside:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
-          error,zoom:hash==='#no2'?cam.fov>=73&&cam.fov<=76:cam.fov===(v.fov??gardenFov)};
+          error,zoom:hash==='#no2'?cam.fov>=82&&cam.fov<=87:cam.fov===(v.fov??gardenFov)};
       },hash);
       assert.equal(shot.hash,hash);
       assert.ok(shot.inside&&shot.zoom&&shot.error<.01,JSON.stringify(shot));

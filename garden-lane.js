@@ -598,6 +598,7 @@ export function gardenLane(env){
     walls.push([a,b,c,d]);
   }
   for(const v of villas){
+    if(env.compact&&!v.feature&&!v.plan)continue;
     const {p}=v,heights=p.map(q=>ground(...q));
     const base=Math.max(...heights)+.19,lo=Math.min(...heights)-.35;
     if(v.quarters)gardenBlock(env,v,lo,base);

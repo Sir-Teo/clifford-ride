@@ -18,7 +18,8 @@ export function estatesSchoolModel(data){
   const wing=estatesWingPlan(data),courts=estatesCourtPlan(data);
   if(!wing||!courts)return data;
   const old=[main,...wing.old,...courts.old],plan=[generalBuilding,...wing.plan,...courts.plan];
-  const pois=data.pois.with(1,[aSchool,poi[1],-688,-121,'school']);
+  const pois=data.pois.slice();
+  pois[1]=[aSchool,poi[1],-688,-121,'school'];
   return {...data,pois,estatesSchool:{old,plan,wing,courts}};
 }
 

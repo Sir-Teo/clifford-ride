@@ -7,7 +7,9 @@ import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding} from './dqu-elevation.js';
 import {makeDquDoors} from './landmarks.js';
 import {fittingModels} from './fittings.js';
+import {ensureRoundRect} from './canvas-compat.js';
 
+ensureRoundRect();
 const byId=id=>document.getElementById(id),canvas=document.querySelector('canvas'),
   stage=document.querySelector('main'),select=byId('record');
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
