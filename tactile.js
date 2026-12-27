@@ -47,6 +47,17 @@ export function zebraCrossings(roads){
   if(lake?.n==='环湖西路'&&lake.w===9&&lake.p[0].join()==='238.3,369.9'&&
     lake.p.at(-1).join()==='237.6,870.1'&&roads[716]?.p.some(([x,z])=>x===238.2&&z===441.9))
     crossings.set(lake,[9.5,68.4,166.2]);
+  // Four arms by the colonnade. The yellow speed tables on the
+  // approaches lie outside these stripes. The north arm is already
+  // registered at the road end. See docs/east-tables.md.
+  const avenue=roads[4],north=roads[48],south=roads[705];
+  if(avenue?.w===10&&avenue.p[7]?.join()==='1169.8,81.6'&&
+    north?.w===8.5&&north.p.at(-1).join()===avenue.p[7].join()&&
+    south?.w===8.5&&south.p[0].join()===avenue.p[7].join()){
+    const mid=avenue.L[7],ds=crossings.get(avenue)??[];
+    crossings.set(avenue,[...ds,mid-7.65,mid+7.65].sort((a,b)=>a-b));
+    crossings.set(south,[9.25,...(crossings.get(south)??[]).slice(1)]);
+  }
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);

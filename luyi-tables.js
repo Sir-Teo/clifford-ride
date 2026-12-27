@@ -1,3 +1,4 @@
+import {eastTables,eastTableParking} from './east-tables.js';
 import {at} from './road-surface.js';
 import {laneMarks} from './road-markings.js';
 
@@ -36,7 +37,8 @@ const sites=[
     [298.5,116.58,572],[163.5,116.98,707],[28.5,117.28,842]]],
   [621,'环湖西路',9,[[229.5,237.98,599.4],[298.5,237.88,668.4],
     [388.5,237.76,758.4],[478.5,237.63,848.4]]],
-  [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]]
+  [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]],
+  ...eastTables
 ];
 
 export function luyiTables(roads,crossings){
@@ -56,14 +58,14 @@ export function luyiTables(roads,crossings){
       // The 福怡路 junction pair and north 湖景路 table adjoin a
       // zebra. Compare their extents along the lane in that case.
       if(crossings.some(([a,b,R])=>{
-        if((id===622&&d===763.5||id===6)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
+        if((id===622&&d===763.5||id===6||id===4||id===48||id===705)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
           return Math.abs((a-x)*tx+(b-z)*tz)<4.1;
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
-      const band=id===593||id===6&&d===184.5;
+      const band=width===5.5||id===593||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?(id===593?22:36):id===48?11:id===5?12:Math.round(half*3.36)});
+        count:band?(id===6?36:22):id===48&&z<0?11:id===5?12:Math.round(half*3.36)});
     }
   }
   return out;
@@ -73,6 +75,7 @@ export function luyiTables(roads,crossings){
 // along the same kerb. Preserve their direction and the scene's random order.
 export function clearTableParking(t){
   if(t.k!==4)return;
+  eastTableParking(t);
   if(t.x===-189.5&&t.z===846.3)t.x=-195.7;
   if(t.x===-639.5&&t.z===-126.2)t.x=-646;
   if(t.x===112.6&&t.z===104.7){t.x=112.7;t.z=123.3}
