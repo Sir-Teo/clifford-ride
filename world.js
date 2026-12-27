@@ -1057,7 +1057,10 @@ export function makeBuildings(){
       // The hospital elevations and east service wing carry their own bands, arches and eaves.
       const hospitalFace=D.hospitalNorth&&((bi===921&&i!==14)||bi===920||
         (bi===919&&(i===0||i===4||i===8||i===9||i>=16)));
-      const entry=lobby?.edge===i,retail=shop&&!entry;
+      // The two inner returns at the Mingdu gate are blank stone with
+      // planted beds. Preserve the atlas cursor on all other sides.
+      const noShop=mingdu?.[i].gateWall;
+      const entry=lobby?.edge===i,retail=shop&&!entry&&!noShop;
       const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(academy&&academyWall(academy,a,b)){
@@ -1091,7 +1094,8 @@ export function makeBuildings(){
         shopAt=(shopAt+N*Math.max(1,Math.round(sb)))%16;
         continue;
       }
-      if(retail||(!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
+      if(noShop&&shop&&!entry)shopAt=(shopAt+N*Math.max(1,Math.round(sb)))%16;
+      if(retail||(!noShop&&!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
         if(retail){const gl=Math.min(y0-fh,Math.max(lo+.5,g0+.12)),m=Math.max(1,Math.floor((y0-gl)/fh+.02)),w=Math.max(1,Math.round(sb));
           const s=shopAt;
           shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8)shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}

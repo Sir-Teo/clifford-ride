@@ -35,6 +35,7 @@ export function mingduProfile(index,b,zone){
     // On six-cell faces the middle two cells are clear for full-depth
     // stacks. The existing tower allocator may reserve clipped cells 0/4.
     return {mingdu:true,index,edge,front,back,wing,retail,party:edge===shared,
+      gateWall:number===5&&edge===2||number===4&&edge===26,
       contact:!!podiumWalls[number]?.includes(edge),
       gable:sides.includes(edge),nb:front||back?6:wing?3:1,u0:front||back?2:0};
   });
@@ -185,7 +186,7 @@ export function mingduEnd(env,end,{p,hi,k,stacks}){
   if(!k)panel(0,L,0,pitch,0,party?cream:'#676057');
   panel(0,L,pitch,roof,0,cream);
   if(party||L<2.8)return;
-  if(!k&&!end.contact&&L>5){
+  if(!k&&!end.contact&&!end.gateWall&&L>5){
     // Dark recessed ground arcade behind square cladding piers. Keep
     // the tower lobby edge entirely clear for the main entrance model.
     const n=Math.floor(L/3.1),w=L/n;

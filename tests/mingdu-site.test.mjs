@@ -41,7 +41,15 @@ test('Two distinct gate lintels and open inbound lane lead to the courtyard',()=
   assert.equal(signs.length,3);
   assert.deepEqual(signs[2].name,['请勿停车','违者锁车']);
   assert.ok(Math.abs(signs[2].x+607.2)>2);
-  assert.equal(mingduGatePlants().filter(t=>t.k===0).length,4);
+  const trees=mingduGatePlants().filter(t=>t.k===0);
+  assert.equal(trees.filter(t=>t.inner).length,12);
+  assert.equal(trees.filter(t=>t.island).length,1);
+  assert.equal(trees.length,17);
+  const towers=W.D.buildings.slice(1154,1165).map(b=>W.pts(b[4]));
+  for(const t of trees){
+    assert.ok(!towers.some(p=>W.inside(p,t.x,t.z)));
+    assert.ok(Math.abs(t.x+607.2)>3.8);
+  }
   const [west,east]=signs;
   assert.ok(west.x<east.x&&west.y<east.y&&west.angle===0&&east.angle===0);
   assert.equal(west.name,'CLIFFORD LANDMARK');
@@ -73,4 +81,29 @@ test('Eastbound ride stops facing the gold signs on the north side of the street
   const last=route.segments.at(-1),{pan}=mingduView(route.length,0);
   assert.ok(Math.abs(last.heading-pan)<.01);
   assert.equal(mingduTrip([]),null);
+});
+
+test('both canopies admit light between ribs above the lintels, with a dark shallow basin below',()=>{
+  const boxes=[],lamps=[],heads=[],base=W.ground(-612.4,-170)+.115;
+  makeMingduGate({ground:W.ground,lin:W.lin,
+    box(m,x,y,z,w,h,d){boxes.push({m,x,y:y-base,z,w,h,d})},
+    cyl(m,x,y,z,r,h){
+      if(m==='white'&&z>-161&&z< -155&&Math.abs(x+612.4)<1){
+        lamps.push([x,z]);
+        assert.ok(y+h-base<.77);
+      }
+      if(m==='metal'&&r===.032)heads.push([x,z]);
+    },
+    solid(){},sign(){},buf:()=>({quad(){}})});
+  assert.equal(lamps.length,12);
+  assert.equal(heads.length,5);
+  for(const [x,y] of [[-618.41,7.8],[-606.39,9.25]]){
+    const roof=(u,z)=>boxes.some(b=>Math.abs(x+u-b.x)<b.w/2&&Math.abs(z-b.z)<b.d/2&&
+      b.y<y+.05&&b.y+b.h>y+.05);
+    for(let j=-2;j<2;j++){
+      const u=(j+.5)*1.68;
+      assert.ok(!roof(u,-170));
+      assert.ok(roof(u,-172)&&roof(u,-168));
+    }
+  }
 });

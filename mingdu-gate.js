@@ -31,7 +31,14 @@ export function mingduGatePlants(){
   return [[-818,-140],[-791,-139],[-762,-139.3],[-736,-139],[-707,-139.4],
     [-673,-139],[-652,-139.4],[-623.28,-146.2],[-623.14,-152.3],[-601.62,-151.6],[-601.6,-145.93],
     [-582,-139.4],[-561,-139],[-534,-139]].map(([x,z],i)=>i<7||i>10?{x,z,k:1,s:.77+i%3*.09}:
-      {x,z,k:0,s:i%2?.97:.91,crown:i%2,stretch:1.23,azimuth:i*.7,c:[.75,.91,.68]});
+      {x,z,k:0,s:i%2?.97:.91,crown:i%2,stretch:1.23,azimuth:i*.7,c:[.75,.91,.68]}).concat(
+    // The guard-room tree grows out of the clipped island. The next
+    // two rows start behind the lintel and stop at the cross drive.
+    [{x:cx-.48,z:-162.54,k:0,s:.55,lift:.29,crown:1,stretch:1.04,azimuth:.4,c:[.92,1.18,.72],island:true}],
+    [-174.7,-180.2,-186.4,-191].flatMap((z,i)=>[-.35,9.58,-9.51].map((u,j)=>({
+      x:cx+u,z:z+.62*(j-1),k:0,s:.94+.082*((i*2+j)%4),crown:i%2,stretch:1.13,
+      azimuth:1.72*i+j,c:[.75,.96,.7],inner:true
+    }))));
 }
 export function mingduGateCars(){
   return [[-808,0],[-799,4],[-752,2],[-744,1],[-726,6],[-714,0],[-699,1],[-665,5],[-630,0],[-592,0],[-539,2]]
@@ -140,8 +147,33 @@ function paving({ground,buf,lin}){
   }
 }
 
+// Clipped leaves form a continuous surface along the island and both
+// walls. Turn the texture over each bevel and keep its scale in metres.
+function hedge(buf,x,z,end,bottom,width,height,phase){
+  const b=buf('hedge',x,z),steps=Math.ceil((end-z)/.31),r=width/2;
+  const rim=[.95,1,.76],shade=[.43,.53,.42];
+  const normal=[[-1,0,0],[-.707,.707,0],[0,1,0],[.707,.707,0],[1,0,0]];
+  let prev;
+  for(let i=0;i<=steps;i++){
+    const Z=z+(end-z)*i/steps,y=bottom(Z),a=phase+i*1.93;
+    const w=r+.013*Math.sin(a*3),h=y+height+.025*Math.sin(a);
+    const row=[[x-w,y,Z],[x-w,h-.07,Z],[x-w+.067,h,Z],[x+w-.067,h+.011,Z],[x+w,h-.06,Z],[x+w,y,Z]];
+    if(prev)for(let j=0;j<5;j++){
+      const q=[prev[j],row[j],row[j+1],prev[j+1]];
+      const col=j===2?rim:j===1||j===3?[.75,.82,.59]:shade;
+      b.quad(...q,normal[j],q.map(([u,v,t])=>[(u+(j<2?v:j>2?-v:0))*1.18,t*1.18]),col);
+    }
+    if(!i||i===steps)for(const idx of [[0,5,4,1],[1,4,3,2]]){
+      const q=idx.map(j=>row[j]);
+      if(!i)q.reverse();
+      b.quad(...q,[0,0,i?1:-1],q.map(([u,v])=>[u*1.18,v*1.18]),shade);
+    }
+    prev=row;
+  }
+}
+
 export function makeMingduGate(env){
-  const {box,ground,solid,sign,cyl}=env;
+  const {box,ground,solid,sign,cyl,buf}=env;
   shoppingStreet(env);
   paving(env);
   const base=ground(cx,-170)+.115;
@@ -151,15 +183,37 @@ export function makeMingduGate(env){
     slab(u,-.56,-170,w+.12,.83,d+.12,'#857c70');
     solid(cx+u,-170,w,d);
   }
-  // Fluted shared pier, with the lower canopy returning into its west side.
+  // The shared pier is occupied at ground level. The two bands of
+  // louvres stop at the lintels above a bronze-framed guard room.
   pier(0,3.65,2.65,9.26);
+  const bronze='#866837',sill='#564237',glass='#263131';
   for(const s of [-1,1]){
     const z=-170+s*1.34;
-    slab(0,.49,z,2.58,8.65,.06,charcoal);
-    for(let i=0;i<52;i++)slab(0,.6+i*.165,z+s*.055,2.56,.046,.12,'#726b62','metal');
-    for(const u of [-1.05,0,1.05])slab(u,.5,z+s*.133,.165,8.72,.17,brass,'metal');
-    slab(0,4.49,z+s*.16,3.66,.7,.24,cream);
-    slab(0,7.06,z+s*.16,3.66,.51,.24,cream);
+    for(const [bottom,top] of [[3.24,6.35],[7.49,9.23]]){
+      slab(0,bottom,z,2.64,top-bottom,.06,charcoal);
+      for(let y=bottom+.07;y<top;y+=.132)
+        slab(0,y,z+s*.055,2.62,.038,.12,'#938a78','metal');
+      for(const u of [-.91,.91])slab(u,bottom,z+s*.133,.24,top-bottom,.17,brass,'metal');
+    }
+    slab(0,2.82,z+s*.13,3.66,.44,.32,cream);
+    slab(0,6.35,z+s*.13,3.66,1.14,.32,cream);
+    slab(0,.14,z+s*.045,2.58,2.68,.13,bronze,'metal');
+    for(const u of [-.72,.72]){
+      slab(u,.27,z+s*.12,.94,.57,.044,'#b29d79');
+      slab(u,1,z+s*.124,.91,1.71,.065,glass);
+      slab(u-.15,1,z+s*.16,.055,1.71,.046,sill,'metal');
+    }
+    slab(0,.93,z+s*.225,2.63,.077,.34,sill,'metal');
+    for(const U of [-.64,.64]){
+      const X=s*1.843;
+      slab(X,0,-170+U,.062,2.82,1.25,bronze,'metal');
+      slab(X+s*.033,.15,-170+U,.05,2.57,1.03,glass);
+      slab(X+s*.069,1.93,-170+U,.051,.059,1.04,sill,'metal');
+      slab(X+s*.079,1.06,-170+U*.41,.065,.31,.036,brass,'metal');
+    }
+    slab(s*1.84,2.78,-170,.34,.39,2.66,cream);
+    slab(s*1.847,3.22,-170,.07,3.14,1.86,charcoal);
+    slab(s*1.847,7.49,-170,.07,1.76,1.86,charcoal);
   }
   for(const [x,z,w,d,h] of roofs){
     const side=Math.sign(x-cx),east=side===1,mid=side*6.01;
@@ -167,27 +221,39 @@ export function makeMingduGate(env){
     slab(side*11.11,h*.49,z,1.25,.47,1.28,cream);
     slab(mid,h-2.86,z,8.54,1.36,1.29,cream);
     slab(mid,h-2.91,z,8.54,.09,1.41,'#dbd6c7');
-    slab(x-cx,h,z,w,.23,d,'#695641','metal');
-    slab(x-cx,h+.19,z,w+.12,.13,d+.12,'#bf9656','metal');
-    // Separate pale soffit panels and recessed lights behind the bronze ribs.
-    for(let i=0;i<7;i++){
-      const u=x-cx+(i-3)*w/7;
-      slab(u,h-.088,z,w/7-.054,.098,d-.12,'#d9be93');
-      slab(u-w/14,h-.157,z,.082,.16,d-.03,'#72604e','metal');
-      slab(u,h-.11,z+1.34,.24,.04,.32,'#fff3d1','white');
+    // Two shallow roof blades with a clear slot over the lintel.
+    // The sky and tower windows can be seen between the bronze beams.
+    const gap=d*.47,panel=(d-gap)*.5;
+    for(const dir of [-1,1]){
+      const Z=z+dir*(gap+panel)/2;
+      slab(x-cx,h,Z,w,.18,panel,'#695641','metal');
+      slab(x-cx,h+.18,Z,w+.12,.09,panel+.06,'#bf9656','metal');
+      for(let j=0;j<7;j++){
+        const u=x-cx+(j-3)*w/7;
+        slab(u,h-.071,Z,w/7-.037,.081,panel-.035,'#987959');
+      }
     }
-    for(let i=0;i<5;i++){
-      const u=mid+(i-2)*1.75;
-      slab(u,h-1.52,z,.18,1.55,.4,'#48483e','metal');
-      slab(u,h-1.5,z+.57,.41,.26,.22,charcoal);
-      slab(u,h-1.46,z+.69,.29,.16,.035,'#f4eece');
+    for(let i=-2;i<=2;i++){
+      const u=mid+i*1.68;
+      slab(u,h-1.51,z,.36,1.58,.42,bronze,'metal');
+      slab(u,h-.34,z,.37,.34,d,'#8f7043','metal');
+      slab(u,h-1.5,z+.44,.4,.19,.29,charcoal);
+      slab(u,h-1.468,z+.589,.285,.12,.024,'#f4eece');
+    }
+    for(const u of [-4.88,4.88])slab(mid+u,h-.34,z,.4,.34,d,bronze,'metal');
+    if(east)for(let i=-1;i<=1;i++){
+      const u=x-cx-1.57+i*.55;
+      slab(u,h+.27,z+d/2-.37,.06,.19,.11,charcoal,'metal');
+      slab(u,h+.44,z+d/2-.37,.41,.23,.16,'#665f53','metal');
+      slab(u,h+.46,z+d/2-.281,.32,.18,.029,'#fffaea');
     }
     for(const i of [-1,1]){
       const X=cx+mid+i*2.1,Z=z+1.34;
-      env.canopyLamps?.push({x:X,z:Z,h:base+h-.11-ground(X,Z)});
+      slab(X-cx,h-.102,Z+.68,.24,.04,.32,'#fff3d1','white');
+      env.canopyLamps?.push({x:X,z:Z+.68,h:base+h-.11-ground(X,Z+.68)});
     }
-    const letters=sign(east?'祈 福 名 都':'CLIFFORD LANDMARK',cx+mid,base+h-2.23,z+.664,0,7.86,east?1.22:1,
-      {fg:'#b78332',serif:east,fill:.9,draw:lettering,glow:.65});
+    const letters=sign(east?'祈 福 名 都':'CLIFFORD LANDMARK',cx+mid,base+h-2.23,z+.678,0,7.97,east?1.32:1,
+      {fg:'#a97522',serif:east,fill:.94,draw:lettering,glow:.24,streetPlate:true});
     if(letters?.material){letters.material.metalness=.28;letters.material.roughness=.32;}
     // Badge reader, hinge cabinet and staggered red-white boom gates.
     const pivot=side*8.78;
@@ -203,6 +269,18 @@ export function makeMingduGate(env){
     }
     if(!east)solid(cx+pivot+2.96,-167,5.92,.08);
   }
+  // The inbound scanner sits off the lane beside the guard window.
+  slab(2.07,.02,-167.77,.37,1.21,.54,'#575d59','metal');
+  slab(2.07,1.19,-167.77,.53,.39,.54,'#292f30','metal');
+  for(let i=0;i<2;i++)for(let j=0;j<5;j++){
+    slab(1.905+j*.082,1.29+i*.098,-167.493,.051,.043,.019,'#67e885','white');
+  }
+  slab(2.07,1.56,-167.77,.06,.22,.079,'#313536','metal');
+  slab(2.07,1.75,-167.68,.234,.168,.41,'#d4d2c7');
+  slab(2.07,1.76,-167.46,.187,.125,.039,'#2c302f');
+  for(let j=0;j<16;j++)slab(9.85,.03,-172+j*.33,.042,.901,.042,'#93938d','metal');
+  slab(9.85,.91,-169.52,.052,.056,5.01,'#999894','metal');
+  solid(cx+9.85,-169.52,.052,5.01);
   // Two tiers of dark stone and short jets in the central island.
   // The south end is rounded. Keep the raised pool and planting inside
   // the original clearance envelope between the two traffic lanes.
@@ -214,21 +292,25 @@ export function makeMingduGate(env){
     const a=(i+.5)*Math.PI/23;
     box('metal',cx+1.47*Math.cos(a),base-.24,toe+1.47*Math.sin(a),.017,.5,.021,'#242524');
   }
-  slab(0,.27,-157.75,2.56,.54,5.36,'#262724');
-  slab(0,.81,-157.75,2.58,.046,5.38,'#648b86','metal');
+  // Shallow basin, bullnose coping and two lines of recessed lights.
+  // The jets were off in the November panorama.
+  cyl('plain',cx,base+.269,toe,1.356,.023,'#98917e',36);
+  slab(0,.27,-157.75,2.56,.421,5.36,'#242527');
+  slab(0,.691,-157.75,2.59,.046,5.38,'#3c4648','metal');
   for(const s of [-1,1]){
-    for(let i=0;i<13;i++)slab(s*1.28,.28,-160.22+i*.41,.036,.527,.392,i%3?'#343937':'#383e3d','metal');
-    for(let i=0;i<28;i++){
-      const z=-163.94+i*.135;
-      cyl('plain',cx+s*(1.19+.035*Math.sin(i*4)),base+.27,z,.21,.45+.054*Math.sin(i*5),
-        ['#617431','#718643','#798e44','#536834'][i%4],7,.26);
+    for(let i=0;i<13;i++)slab(s*1.28,.28,-160.22+i*.41,.036,.409,.392,i%3?'#343937':'#383e3d','metal');
+    hedge(buf,cx+s*1.235,-163.94,-160.49,()=>base+.261,.46,.48,s);
+    for(let i=0;i<6;i++){
+      const z=-159.9+i*.864;
+      cyl('metal',cx+s*.862,base+.736,z,.096,.012,'#aeb4b0',12);
+      cyl('plain',cx+s*.862,base+.748,z,.069,.009,'#222323',10);
+      cyl('white',cx+s*.862,base+.757,z,.041,.005,'#cfdbd4',9);
     }
   }
   for(let i=0;i<5;i++){
     const z=-159.87+i*1.05;
-    cyl('metal',cx,base+.856,z,.18,.02,'#c7e0dc',12);
-    cyl('white',cx,base+.866,z,.04,i%2?.41:.71,'#d7f1ed',8,.018);
-    for(const s of [-1,1])cyl('white',cx+s*.105,base+.872,z+.068,.016,i%2?.27:.49,'#c1dedc',5,.012);
+    cyl('metal',cx,base+.736,z,.089,.014,'#99988d',12);
+    cyl('metal',cx,base+.75,z,.032,.028,'#49483d',8,.021);
   }
   // The portable blue warning board sits on the island side of the approach.
   const board=cx+2.38,bz=-152.3,by=ground(board,bz)+.115;
@@ -245,7 +327,16 @@ export function makeMingduGate(env){
     for(let i=0;i<22;i++){
       const z=-164.5+i*.91,y=ground(cx+u,z)+.115;
       box('plain',cx+u,y-.14,z,1.36,.32,.91,'#92897c');
-      box('plain',cx+u,y+.18,z,1.22,.32+.08*Math.sin(i*5),.91,i%2?'#495839':'#53623f');
+    }
+    hedge(buf,cx+u,-164.88,-145,z=>ground(cx+u,z)+.25,1.22,.43,side);
+    // Four small, freestanding framed panels amongst the shrubs.
+    for(let i=0;i<4;i++){
+      const z=-158.45+2.79*i,x=cx+u,y=ground(x,z)+.31;
+      for(const d of [-.38,.38])box('metal',x,y,z+d,.06,.71,.046,'#2a2924');
+      box('metal',x,y+.64,z,.115,1.21,.99,'#3a3830');
+      box('plain',x-side*.06,y+.704,z,.02,1.09,.875,'#f2eada');
+      box('plain',x-side*.075,y+.773,z,.018,.693,.764,['#88352f','#527060','#80403c','#b78258'][i]);
+      for(const h of [1.55,1.65])box('plain',x-side*.072,y+h,z,.027,.039,.61,'#75634a');
     }
     solid(cx+u,-154.94,1.34,20);
     for(const z of [-149.24,-158.6,-164.1]){
@@ -257,7 +348,15 @@ export function makeMingduGate(env){
       cyl('metal',x,y+2.52,z,.245,.071,'#282b2a',9,.045);
     }
   }
-  for(const {x,z} of mingduGatePlants()){
+  for(const {x,z,island,inner} of mingduGatePlants()){
+    if(island)continue;
+    if(inner){
+      const y=ground(x,z);
+      box('plain',x,y-.11,z,1.68,.41,1.68,'#888071');
+      hedge(buf,x,z-.81,z+.81,()=>y+.28,1.61,.53,x);
+      solid(x,z,1.68,1.68);
+      continue;
+    }
     const y=ground(x,z)+.115;
     box('plain',x,y-.19,z,1.85,.42,1.85,'#625548');
     box('plain',x,y+.23,z,1.68,.39,1.68,'#50702d');
