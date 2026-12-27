@@ -80,6 +80,30 @@ async function review(browser,quality){
   }
   assert.deepEqual(errors,[]);
   assert.deepEqual(shorts,[],'Blocked starts '+shorts.join(', '));
+  // The map softens the terrain boundary, including the last metres of
+  // the southern carriageways. On the bicycle this used to turn even the
+  // front wheel, basket and gloves completely white at the same locations.
+  for(const [x,z,h] of [[-1272,1840,2.80],[-1261,1845,-.33],[-2078,-493,-1.83]]){
+    const sample=await page.evaluate(([x,z,h])=>{
+      ride.hop(x,z,h);
+      ride.render();
+      const {R,bike}=ride,gl=R.getContext();
+      const w=Math.floor(gl.drawingBufferWidth*.38),b=Math.floor(gl.drawingBufferHeight*.18);
+      const rgb=new Uint8Array(w*b*4);
+      gl.readPixels(Math.floor((gl.drawingBufferWidth-w)/2),0,w,b,gl.RGBA,gl.UNSIGNED_BYTE,rgb);
+      let dark=0,lit=0;
+      for(let i=0;i<rgb.length;i+=4){
+        if(rgb[i]+rgb[i+1]+rgb[i+2]<225)dark++;
+        if(rgb[i]+rgb[i+1]+rgb[i+2]>270)lit++;
+      }
+      return {dark:dark/(w*b),lit:lit/(w*b),where:Math.hypot(x-bike.x,z-bike.z),
+        mode:ride.mode,error:gl.getError()};
+    },[x,z,h]);
+    assert.equal(sample.mode,'ride');
+    assert.ok(!sample.error&&sample.where<8&&sample.dark>.12&&sample.lit>.05,
+      'Road boundary near '+x+', '+z+' '+JSON.stringify(sample));
+  }
+  assert.deepEqual(errors,[]);
   await page.close();
 }
 

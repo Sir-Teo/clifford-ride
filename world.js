@@ -103,6 +103,7 @@ import {zebraCrossings} from './tactile.js';
 import {paintLanes} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {setbackParking} from './parking-setback.js';
+import {approachGrade} from './approach-grade.js';
 import {funingGrade} from './funing-grade.js';
 import {westernGrade} from './western-grade.js';
 import {bquAprons} from './bqu-gardens.js';
@@ -119,6 +120,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   setSurface(terr,box,d.cause);
+  approachGrade(D,terr,box);
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(D.shan)shanBasin(terr,box,grid);
   D=hujingModel(D,grid);

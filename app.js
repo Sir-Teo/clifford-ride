@@ -124,7 +124,7 @@ import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
 import {obstructedParking} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
-import {prepareRollingWheels} from './wheels.js';
+import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
 import {bicycleBeam} from './bicycle-light.js';
@@ -165,7 +165,18 @@ import {spatialHash,seg,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
 T.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec2 vFW;uniform float fogDensity;\n#endif';
-T.ShaderChunk.fog_fragment='#ifdef USE_FOG\nfloat fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);vec2 fe=smoothstep(vec2(1750.,1330.),vec2(2330.,1840.),abs(vFW));fogFactor=max(fogFactor,1.-(1.-fe.x)*(1.-fe.y));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);\n#endif';
+T.ShaderChunk.fog_fragment=`
+#ifdef USE_FOG
+  float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
+  vec2 fe=smoothstep(vec2(1750.,1330.),vec2(2330.,1840.),abs(vFW));
+  // The overview hides the outer terrain. At riding height, retain the
+  // colour of the foreground and taper the last section of road instead.
+  float distanceToEdge=min(2350.-abs(vFW.x),min(1860.-vFW.y,1900.+vFW.y));
+  float fringe=(1.-smoothstep(0.,24.,distanceToEdge))*smoothstep(1.5,18.,vFogDepth);
+  float fade=max(smoothstep(75.,236.,cameraPosition.y),smoothstep(14.,165.,vFogDepth));
+  fogFactor=max(fogFactor,max(fringe,fade*(1.-(1.-fe.x)*(1.-fe.y))));
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
+#endif`;
 const $=i=>document.getElementById(i),{clamp,ground,rng}=W,touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=()=>new Promise(r=>setTimeout(r,20));
 // ---------- words
@@ -965,13 +976,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     if(metres>.0001)f.steer+=(clamp(yaw/metres,-.25,.25)-f.steer)*(1-Math.exp(-dt*10));
     rollWheels(wheelMesh,f.i,metres,f.steer);
     f.axles=wheelMesh.userData.axles;
-    const {front:axle=1.35,rear=1.35}=f.axles??{};
-    const frontX=f.x+dx*axle,frontZ=f.z+dz*axle,backX=f.x-dx*rear,backZ=f.z-dz*rear;
-    const frontLift=lift(frontX,frontZ),rearLift=lift(backX,backZ);
-    const slope=ground(frontX,frontZ)-ground(backX,backZ);
-    const pitch=Math.atan2(slope+frontLift-rearLift,axle+rear);
-    const rise=(frontLift*rear+rearLift*axle)/(axle+rear);
-    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+rise,f.z),q0.setFromEuler(new T.Euler(-pitch,f.h,0,'YXZ')),v1.setScalar(1)))
+    const {rise,pitch,bank}=movingPose(f.x,f.z,dx,dz,f.axles,ground,lift);
+    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+rise,f.z),q0.setFromEuler(new T.Euler(-pitch,f.h,bank,'YXZ')),v1.setScalar(1)))
   }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};

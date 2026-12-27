@@ -25,6 +25,22 @@ The [lane curve](../junction-path.js) connects the incoming and outgoing lane po
 
 For the [Ackermann steering geometry](https://www.mathworks.com/help/vdynblks/ref/kinematicsteering.html), the rendered change of heading per metre gives a signed curvature k. With wheelbase L and half the front track h, the left and right steering tangents are Lk/(1−hk) and Lk/(1+hk). Both share a turn centre. The arch clearance limits the inner tangent to 0.42 on cars and 0.28 on buses. These limits and the dead-end return paths approximate real manoeuvres. Steering holds in a stopped queue and resets on respawn.
 
+## Following a sloping lane
+
+[Moving traffic](../wheels.js) samples the terrain and speed table under each wheel. A least-squares plane through those four points gives the height, pitch and bank of a rigid chassis. The reference height of the road at the vehicle centre is preserved. A twisted surface can still leave a small gap at one corner.
+
+The [contact replay](../tests/moving-pose.test.mjs) samples one representative saloon every seven metres in the forward direction on 489 eligible streets, starting four metres in. On the same corrected grid the root mean square vertical error across 80,464 contacts fell from 45.7 mm with pitch alone to 2.5 mm with four-point support. There are 32 contacts with an error above 5 cm. The largest residual is about 12 cm. This compares the tyre plane with the height function. It excludes individual asphalt triangles, parked-car avoidance and traffic routing.
+
+### Outer approaches
+
+The [outer grade adjustments](../approach-grade.js) affect 97 vertices of the 12 m grid, using the existing road lines, water levels and causeway heights. These are estimated corrections to the terrain in the game.
+
+- A short access road near 欧地山 crossed the end of the 33.81 m causeway shoulder with a 2.3 m step. The junction now continues to the two footpaths on the south side.
+- Along road 733, a pond bed at −2.8 m reached through the carriageway. The revised shallow margin stays below the 0.70 m water surface.
+- Roads 131 and 134 share a narrow ridge west of 聚秀湖. The two pools sit at 11.18 and 3.14 m in the model. The original grid dropped the eastern lane to 1 m. Both lanes now approach the 11.9 m western crest, with a maximum fill of 10.86 m at the southern map boundary.
+
+The map still fades the outer terrain. From the saddle, foreground objects retain their colour and the final 24 m soften towards the edge. Run `node tests/street-review.cjs` on the local game server to exercise the rider controls at three of those outer locations in both graphics profiles.
+
 ## Verification
 
-Run `node --test tests/wheels.test.mjs tests/traffic-turns.test.mjs` for the hub, travel and fallback checks. With the repository served on port 8791, run `CHROMIUM_PATH=/usr/bin/chromium node tests/wheels.cjs` for isolated WebGL renders. Set `RIDE_URL` to use another server. The test compares both sides of each model with a stationary second instance, checks both brake lamps and submits the colour and depth shaders in one draw each.
+Run `node --test tests/wheels.test.mjs tests/traffic-turns.test.mjs tests/moving-pose.test.mjs` for the hub, travel and fallback checks. With the repository served on port 8791, run `CHROMIUM_PATH=/usr/bin/chromium node tests/wheels.cjs` for isolated WebGL renders. Set `RIDE_URL` to use another server. The test compares both sides of each model with a stationary second instance, checks both brake lamps and submits the colour and depth shaders in one draw each.

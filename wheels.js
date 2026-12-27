@@ -107,3 +107,23 @@ export function prepareRollingWheels(cars){
     roll.needsUpdate=true;
   };
 }
+
+// A rigid chassis rests on the least-squares plane through its four tyre
+// contacts. Sample the terrain and speed tables under the tread centres,
+// retaining the local road layer height from the surface lookup at the body.
+export function movingPose(x,z,dx,dz,axles,ground,lift){
+  const {front=1.35,rear=1.35,half=.82}=axles??{};
+  function sample(u,v){
+    const X=x+u*dz+v*dx,Z=z-u*dx+v*dz;
+    return ground(X,Z)+lift(X,Z);
+  }
+  const fl=sample(half,front),fr=sample(-half,front);
+  const rl=sample(half,-rear),rr=sample(-half,-rear);
+  const fore=(fl+fr)/2,aft=(rl+rr)/2;
+  const rise=(fore*rear+aft*front)/(front+rear)-ground(x,z);
+  const grade=(fore-aft)/(front+rear);
+  const cross=(fl-fr+rl-rr)/(4*half);
+  // With YXZ Euler order, banking after pitching also moves a wheel
+  // fore or aft. Resolve the cross slope in the pitched frame.
+  return {rise,pitch:Math.atan(grade),bank:Math.atan2(cross,Math.hypot(1,grade))};
+}
