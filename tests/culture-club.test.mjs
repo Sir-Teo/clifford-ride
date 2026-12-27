@@ -20,6 +20,43 @@ const items=makeCultureClub({ground:W.ground,lin:W.lin,buf:k=>panels[k]??=new W.
 // the planting separately so an invalid landscape type still fails.
 const n=clubParking().length,plants=items.slice(0,-n),cars=items.slice(-n);
 
+test('2017 福华路 hall keeps its lettered blade, lower arcade and palms off the roadway',()=>{
+  const blade=signs.find(([name])=>Array.isArray(name)&&name.join('')==='祈福农家菜馆');
+  assert.ok(blade&&blade[4]===-Math.PI/2&&blade[6]>5.5&&blade[3]<-468);
+  assert.equal(boxes.filter(([m])=>m==='cultureBrick').length,14);
+  assert.ok(panels.cultureShop.nv>20&&mats.cultureBrick.map.image.width<=192);
+  assert.ok(night.some(([m,k])=>m===mats.cultureShop&&k>0));
+  const palms=plan.trees.filter(t=>t.k===1&&t.x<610);
+  assert.equal(palms.length,14);
+  for(const {x,z} of palms){
+    assert.ok(W.roadGap(x,z)>3);
+    assert.ok(cultureClubBlocked({x,z,k:0}));
+    assert.ok(solids.some(([u,v])=>u===x&&v===z));
+  }
+  assert.ok(!cultureClubBlocked({x:608,z:-499,k:0}));
+});
+
+test('drop-off opening and two four-step approaches meet the same hall landing',()=>{
+  const route=(x,z)=>W.ground(x,z)+cultureClubLift(x,z,W.ground);
+  for(const [x,z,dx,dz] of [[609.38,-452,1,0],[626,-473.22,0,1],[635.32,-470.4,-1,0],[612,-394,0,-1]]){
+    let last=route(x,z);
+    for(let i=1;i<=125;i++){
+      const y=route(x+dx*i/100,z+dz*i/100);
+      assert.ok(y>=last-.0001&&y-last<.006);
+      last=y;
+    }
+    assert.ok(Math.abs(last-30.69)<.001);
+  }
+  for(let x=610;x<644;x+=.2){
+    const z=-474.65;
+    assert.equal(cultureClubLift(x,z,W.ground),.089);
+    for(const [u,v,w,d] of solids)assert.ok(Math.abs(x-u)>w/2+.81||Math.abs(z-v)>d/2+.81);
+    assert.ok(plants.every(t=>Math.hypot(t.x-x,t.z-z)>1.3));
+  }
+  assert.equal(cultureClubLift(636.6,-470.5,W.ground),.089);
+  assert.equal(cultureClubLift(601,-451,W.ground),0);
+});
+
 test('west hall preserves its source and the added north hall yields to newer geometry',()=>{
   assert.equal(site.old,data.buildings[5766]);
   assert.equal(d.buildings,data.buildings);

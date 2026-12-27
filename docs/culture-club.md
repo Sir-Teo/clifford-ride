@@ -12,7 +12,15 @@ In both the numbered view and the [Esri overhead](https://wayback.maptiles.arcgi
 
 ## Buildings and name
 
-The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. Both halls have an estimated two storeys. Their entrances, façades, roof equipment and uses remain unverified. The original 26 × 51 m pool stays in place.
+The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. The model uses two storeys for each. The small roof equipment, the east and south sides of the west hall, and the use of the adjoining building remain estimates. The original 26 × 51 m pool stays in place.
+
+## The arcade on 福华路
+
+The [May 2017 panorama at the northwest corner](https://map.baidu.com/@12617198.07,2611867.36,19z#panoid=09004800121705021748033299B&panotype=street&heading=151&pitch=10) shows a vertical **祈福农家菜馆** sign with three lamps, short flights of steps and a covered drop-off. Looking across from [第五街](https://map.baidu.com/@12617180.85,2611845.21,19z#panoid=09004800121705021615277029B&panotype=street&heading=72&pitch=6) and [further south](https://map.baidu.com/@12617183.43,2611830.12,19z#panoid=09004800121705021545527909B&panotype=street&heading=90&pitch=6) reveals the palm line, ochre piers, recessed glazing, dark awning and shallow screened condenser racks. The narrow windows on the upper floor contrast with full-height glazing at pavement level.
+
+From the [opposite end of the drive](https://map.baidu.com/@12617231.98,2611875.53,19z#panoid=09004800121705021747403579B&panotype=street&heading=230&pitch=5), count four tall windows beside a pale pier and follow the horizontal band of glazing to the canopy. Compare its position with the [small projection on the north side of the long roof](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227758/427191). The game uses two round supports and keeps the lane open from east to west.
+
+The [frontage model](../culture-hall.js) estimates the precise spacing of the piers, the number of palms, paved edges, platform height and the appearance of occupied windows after dusk. The 2017 views show construction taking place. The sign is a historical detail. Current tenants, the completed works and the exact connection between the buildings remain uncertain. The model leaves the existing path beside the pool open and omits temporary barriers, scaffolding and spoil.
 
 A [local guide](https://m.kfang.com/gzbk/520.html) calls the courts 祈福新村文化会所-篮球网球场. The [2017 pool licensing list, entry 102](https://www.sohu.com/a/148146014_546743) supports a 文化俱乐部 swimming facility but gives only the subdistrict. [Leju](https://house.leju.com/gz/741/xinxi/) lists 文化俱乐部, 祈福度假俱乐部 and 阳光俱乐部 separately. The old Sunshine Club label at this location lacks confirmation. The new name therefore applies to the tennis courts. Ownership of the neighbouring halls and pool is unresolved.
 

@@ -6,6 +6,7 @@ import {lightCourt} from './court-lighting.js';
 import {atClubBay,atClubThreshold,clubBays,clubEntries,clubParking,clubShade,clubThresholds} from './culture-approach.js';
 import {courtEdges,coveredRow,baselineSeats} from './culture-fittings.js';
 import {wallSeed} from './architecture.js';
+import {cultureHall,hallCourt,hallLift,hallPalms} from './culture-hall.js';
 
 const hash=a=>Array.isArray(a)?a.reduce((h,n)=>Math.imul(31,h)+n|0,0):null;
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
@@ -38,8 +39,7 @@ export function cultureClubModel(data){
 const apron=[[671,-427,703,-391.4],[703,-427,735.6,-391.4],[735.6,-418,751.7,-391.4]];
 const walks=[[634,-457.6,677.1,-445.1],[636.3,-471,641,-457.6],[651,-458,669,-457.6],
   [669.5,-445.1,673,-427],[673,-430.5,732,-427],[687,-432,692,-430.5],
-  [639.2,-445.1,668.8,-444.8],...clubEntries,
-  [606.4,-435.2,613,-428.8],[606.4,-408.45,613,-401.95]];
+  [639.2,-445.1,668.8,-444.8],...clubEntries];
 const plays=[[716.5,-418.3,23.4,14.6],[719,-400,28,14.4],[743.6,-404.9,12.8,22.7]];
 const courtRects=plays.map(([x,z,w,d])=>rect(x-w/2,z-d/2,x+w/2,z+d/2));
 const lanes=[679,695],netZ=-409.2;
@@ -50,13 +50,13 @@ const trees=[[617,-479],[623,-483],[630,-483],[639,-480],[644,-472],
   [674.4,-434.6],[620,-389.4],[630,-387.8],[640,-387.2],[649,-387],
   [659,-387.8],[669,-386.6],[679,-386.4],[688,-386.6],
   [709,-387.6],[718,-387.2],[739,-387.4],[749,-386.7],[756,-397.8],[756,-407]]
-  .map(([x,z],i)=>({x,z,k:i>=5&&i<=9?1:0,s:.76+(i*7%6)*.057}));
-const beds=[[615,-473.3,626,-471.2],[648,-457.5,656,-456.2],[672,-457.5,676,-456.2],
+  .map(([x,z],i)=>({x,z,k:i>=5&&i<=9?1:0,s:.76+(i*7%6)*.057})).concat(hallPalms);
+const beds=[[648,-457.5,656,-456.2],[672,-457.5,676,-456.2],
   [676,-429.8,683,-428.5],[708,-429.8,716,-428.5],
   [671,-390.4,680,-389.4],[707,-390.4,721,-389.4],[738,-390.4,748,-389.4]];
 const lawn=[690.8,-444.8],radius=11.82;
 export const cultureClubMap={
-  decks:[...walks.map(v=>rect(...v)),disc(...lawn,14.32),...apron.map(v=>rect(...v))],
+  decks:[...walks.concat(hallCourt).map(v=>rect(...v)),disc(...lawn,14.32),...apron.map(v=>rect(...v))],
   beds:[disc(...lawn,radius),...beds.map(v=>rect(...v))],trees:trees.concat(clubShade()),courts:courtRects,
   tennis:lanes.map(x=>rect(x-5.485,netZ-11.885,x+5.485,netZ+11.885))
 };
@@ -64,12 +64,14 @@ export function cultureClubBlocked({x,z,k}){
   // Preserve the existing cars, lights and trees across the diagonal road.
   if(k<3&&(atClubBay(x,z,.51)||atClubThreshold(x,z)))return true;
   if(k===4||x<606.1||x>758.5||z< -487||z> -374.96)return false;
-  if(x<611)return Math.abs(z+432)<3.7||Math.abs(z+405.2)<3.7;
+  if(x<611)return z>=-487&&z<=-394;
   if(z> -383.2)return x>693&&x<705||x>726.4&&x<735.6;
   return z>Math.max(-486,.78945*x-1016.6);
 }
 const within=(x,z,[a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d;
 export function cultureClubLift(x,z,ground){
+  const front=hallLift(x,z,ground);
+  if(front)return front;
   if(atClubBay(x,z))return .094;
   if(x<606||x>752||z< -472||z> -374.7)return 0;
   if(atClubThreshold(x,z))return .085;
@@ -88,10 +90,10 @@ function wallFace({box,buf,lin},[x,z],[X,Z]){
   const ry=Math.atan2(-dz,dx);
   const pos=(u,y,v)=>[x+u*dx-v*dz,y,z+u*dz+v*dx];
   const block=(u,y,v,w,h,d,c,m='plain')=>box(m,...pos(u,y,v),w,h,d,c,ry);
-  function panel(u,y,v,w,h,c,m='plain',id){
+  function panel(u,y,v,w,h,c,m='plain',id,tex){
     const a=u-w/2,b=u+w/2;
     buf(m,x,z).quad(pos(a,y,v),pos(b,y,v),pos(b,y+h,v),pos(a,y+h,v),
-      [-dz,0,dx],id===undefined?uv(w/3,h/3):pane,lin(c),id);
+      [-dz,0,dx],tex??(id===undefined?uv(w/3,h/3):pane),lin(c),id);
   }
   return {L,ry,pos,panel,block};
 }
@@ -107,6 +109,7 @@ function hall(env,b,i){
   box('plain',x,29.51,z,w,roof-29.51,d,ivory);
   for(let j=0;j<4;j++){
     walls.push([...p[j],...p[(j+1)%4]]);
+    if(!i&&(j===0||j===3))continue;
     const {L,block,panel}=wallFace(env,edges[j],edges[(j+1)%4]);
     const n=Math.max(4,Math.round(L/4.42)),span=L/n;
     block(L/2,29.67,.034,L,.92,.08,stone);
@@ -150,6 +153,7 @@ function hall(env,b,i){
     box('plain',x,roof,z,w-.78,.63,d-.8,'#fff8e3');
     for(let j=-13;j<=13;j++)box('metal',x+j*1.22,roof+.63,z,.061,.092,d-.81,'#d1c9bc');
   }else{
+    cultureHall(env,wallFace(env,edges[0],edges[1]),wallFace(env,edges[3],edges[0]));
     // Two staggered white strips and a wider southern cover.
     box('plain',x,roof+.009,z,w-.55,.043,d-.58,'#837e75');
     for(const [X,Z,W,D] of [[617.7,-432,6.55,24],[630.7,-435,4.12,29],
@@ -471,6 +475,10 @@ export function makeCultureClub(env,site){
   paint(env);
   courts(env);
   const plants=trees.map(t=>({...t}));
+  for(const [i,{x,z}] of hallPalms.entries()){
+    const off=i%3===1?.936:.749;
+    for(const d of [-1,1])plants.push({x,z:z+off*d,k:2,lift:.517,s:.37,c:[1.06,1.19,.8]});
+  }
   for(const [a,b,c,d] of beds){
     const x=(a+c)/2,z=(b+d)/2,w=c-a,h=d-b,y=ground(x,z)+.34;
     box('plain',x,y-.44,z,w,.44,h,stone);
