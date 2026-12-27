@@ -5,6 +5,11 @@ import * as T from './lib/three.module.min.js';
 const TAU=Math.PI*2;
 const V=(...p)=>new T.Vector3(...p);
 
+// The pads, castings and collision rings share each placement. Distances
+// are west and south of the court origin in park-walk.js.
+export const tortoise={u:3.23,d:2.57,turn:-.60,ratio:1.21};
+export const rabbit={u:-3.89,d:3.59,turn:.69,ratio:.93};
+
 // Curved horizontal bands with a staggered hexagon pattern. Project the
 // paint in plan, so the top closes without a pinched equirectangular seam.
 export function shellPaint(size,random){
@@ -37,7 +42,7 @@ export function shellPaint(size,random){
   // Break the edges of the scuff up into short marks and isolated chips.
   for(let i=0;i<2700;i++){
     const z=.19+random()*.75,x=.11+.042*Math.sin(z*11)+.18*(random()+random()-1);
-    g.fillStyle=i%4?'#e7dece57':'#584f4868';
+    g.fillStyle=i%3?'#aba18e76':'#584f4888';
     g.fillRect(x,z,.001+.018*random(),.001+.012*random());
   }
   // Scuffed edges and small exposed flecks in the old finish.
@@ -76,9 +81,9 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         }`).replace('#include <map_fragment>',`#include <map_fragment>
         vec2 p=castPoint.xz+vec2(.54,.73)*castPoint.y;
         float dirt=chips(p*4.)*.5+chips(p*19.)*.3+chips(p*78.)*.2;
-        float streak=chips(vec2((castPoint.x+.38*castPoint.z)*32.,castPoint.y*3.8));
+        float streak=chips(vec2((castPoint.x+.38*castPoint.z)*57.,castPoint.y*4.2));
         float flake=chips(p*142.)*.37+chips(p*31.)*.31+chips(p*7.)*.32;
-        diffuseColor.rgb*=(.56+.73*dirt)*(.81+.30*streak);
+        diffuseColor.rgb*=(.52+.83*dirt)*(.78+.36*streak);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.435,.35),
           .72*smoothstep(.77,.88,flake));
 
@@ -88,10 +93,12 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
   }
   // Merge smooth meshes directly into two existing visibility cells.
   const up=V(0,1,0),p=V(),n=V();
-  function place(u,d,turn,footprint,draw){
+  function place({u,d,turn,ratio},footprint,draw){
     const x=X-u,z=Z+d,y=ground(x,z)+.13;
     const rotation=new T.Quaternion().setFromAxisAngle(up,turn-Math.PI),origin=V(x,y,z);
-    const world=v=>v.applyQuaternion(rotation).add(origin);
+    // Fitted to the ear and eye spans. Scale the collision outline,
+    // moulded parts and face details together about the grounded centre.
+    const world=v=>v.multiplyScalar(ratio).applyQuaternion(rotation).add(origin);
     const ring=footprint.map(([a,b])=>world(V(a,0,b)));
     ring.forEach((q,i)=>{
       const r=ring[(i+1)%ring.length];
@@ -101,7 +108,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
       const b=buf(shell?'scutes':'animalPaint',x,z),base=b.nv;
       const {position,normal,uv}=geo.attributes;
       const mat=new T.Matrix4().compose(world(V(...pos)),rotation.clone().multiply(
-        new T.Quaternion().setFromAxisAngle(V(0,0,1),rz)),V(...scale));
+        new T.Quaternion().setFromAxisAngle(V(0,0,1),rz)),V(...scale).multiplyScalar(ratio));
       const norm=new T.Matrix3().getNormalMatrix(mat);
       const [r,g,blue]=lin(color);
       for(let i=0;i<position.count;i++){
@@ -138,16 +145,16 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
     }
     draw({oval,mesh,stroke,casting});
   }
-  place(2.17,0,-.34,[[-1.44,-1.4],[1.44,-1.4],[1.56,1.03],[.66,1.5],[.52,2.06],[-.52,2.06],[-.66,1.5],[-1.56,1.03]],
+  place(tortoise,[[-1.44,-1.4],[1.44,-1.4],[1.56,1.03],[.66,1.5],[.52,2.06],[-.52,2.06],[-.66,1.5],[-1.56,1.03]],
     ({oval,mesh,stroke,casting})=>{
       const teal='#18a88b',deep='#0a7664';
       for(const i of [-1,1])for(const j of [-1,1]){
-        casting(i*1.27,j*.94,.513,.426,.462,teal);
+        casting(i*1.32,j*.996,.506,.433,.462,teal);
         for(let k=-1;k<=1;k++)casting(i*(1.32+k*.18),j*1.24,.153,.25,.195,'#349981');
       }
       casting(0,0,1.482,.687,1.538,deep);
       const dome=new T.SphereGeometry(1,64,30,0,TAU,0,Math.PI*.49);
-      mesh(dome,[0,.38,0],[1.53,1.25,1.56],'#ffffff',0,true);
+      mesh(dome,[0,.38,0],[1.51,1.38,1.53],'#ffffff',0,true);
       oval(0,.393,0,1.59,.105,1.61,'#70413b');
       oval(0,.431,0,1.594,.088,1.614,teal);
       const neck=[[.578,-.24],[.584,.28],[.593,.57],[.612,.664],[.567,.731],[.426,.795],
@@ -167,7 +174,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
       }
       stroke(frown,.013,'#19332b');
     });
-  place(-3.29,3.22,.62,[[-.85,-1.39],[.85,-1.39],[.94,.62],[.58,1.49],[-.58,1.49],[-.94,.62]],
+  place(rabbit,[[-.85,-1.39],[.85,-1.39],[.94,.62],[.58,1.49],[-.58,1.49],[-.94,.62]],
     ({oval,stroke,casting})=>{
       const ivory='#eee7d9',ochre='#e4893a',sienna='#853c34';
       casting(0,-.29,.884,.782,1.302,ivory);

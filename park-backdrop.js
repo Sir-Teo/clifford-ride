@@ -21,7 +21,7 @@ export function parkBackdrop({floor,buf,lin,rng,walls}){
           [-Math.cos(t+angle),0,-Math.sin(t+angle)],uv,lin('#30645b'));
       }
     }
-    const disc=(j,r,b)=>pt(r*Math.cos(tau*j/32),1.29+r*Math.sin(tau*j/32),b);
+    const disc=(j,r,b)=>pt(r*Math.cos(tau*j/32),1.18+r*Math.sin(tau*j/32),b);
     for(let j=0;j<32;j++){
       for(const side of [-1,1]){
         const b=side*.05;
@@ -43,16 +43,16 @@ export function parkBackdrop({floor,buf,lin,rng,walls}){
       [.085,-.127,.061,.022,'#baafa0']]){
       paint+=.002;
       for(let i=0;i<12;i++){
-        const p=j=>pt(a+w*Math.cos(j*tau/12),1.29+h+r*Math.sin(j*tau/12),paint);
-        const centre=pt(a,1.29+h,paint);
+        const p=j=>pt(a+w*Math.cos(j*tau/12),1.18+h+r*Math.sin(j*tau/12),paint);
+        const centre=pt(a,1.18+h,paint);
         metal.quad(centre,p(i),p(i+1),centre,n,uv,lin(color));
       }
     }
     const b=pt(-.29,0),e=pt(.29,0);
     walls.push([b[0],b[2],e[0],e[2]]);
   }
-  marker(9.36,.98,-.45);
-  marker(9.41,-3.74,1.06);
+  marker(9.36,1.61,-.45);
+  marker(9.41,-3.12,1.06);
 
   // Model the grey crag in broken, tapering courses. Each slab has its
   // own lean, raised seams, dark foot and sun-bleached upper ledge.

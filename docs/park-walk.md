@@ -10,15 +10,17 @@ The fourth supplied photo shows a painted turtle with orange panels and a downtu
 
 In [the fourth photo view](../index.html#tortoise) the pale centre of the walk curves between the grey flags. On the right, a strip of red earth separates the edge stones from a [bed of strap leaves](../park-verge.js) behind a low cord. The shape of the bend, the peg spacing and the viewing angle were estimated from the photograph. The greenery and paint wear are generated locally. No image from the photographer is distributed with these models.
 
-The fifth photo shows small pinkish pavers with muted green accents, a metal drainage channel, low ribbed lights, dense ground cover and mature trees. The [path](../park-walk.js) follows the terrain under the pavers and the bicycle. The colours under the trees combine dappled shade baked into the stone vertices with the moving scene light. The patterned dome, leaves, paving and light fittings are generated locally.
+The [fifth photo view](../index.html#brickwalk) looks north along a separate [brick walk](../qianse-brick.js), with the sculptures behind the camera. The path curves between a tiled wall and a recessed iron drain. The side entrances, cream globe lights, pots, tree label and round metal cover follow the photograph. The signs have simple shapes because the small lettering is unreadable.
+
+To fit both portrait views, we estimated a standing eye height of about 1.75 m. For photo 4, the ear tips, painted shell and eye spacing guided the sizes and angles of the figures. For photo 5, we projected the visible path edges onto the terrain and fitted a curve through the midpoints. A roughly 1.46 m ribbon of pink and muted green pavers widens at the side entrances. Riders can follow it through the grove and return along the west side. The far turn and return are inferred from the available space. The existing link from 绿怡东路 still offers a shorter route to the sculptures.
 
 The photographer identified the sculptures as part of 千色园. Both casts and their collision boundaries sit within mapped garden area 135. The model puts the figures at game point (120, −304), about 47 m north of the plaza centre, with a view south between the two parallel streets. The exact spot within the garden, the dimensions of the castings, the 48 m walk and the connection to the fifth photograph are estimates.
 
-The bicycle minimap shows both links. The 2D route planner uses the existing mapped park label and the closest suitable road, while the 3D Places button starts on the walk itself. The imported road graph and survey files remain unchanged.
+The bicycle minimap shows both links and the northern loop. The 2D route planner uses the existing mapped park label and the closest suitable road, while the 3D Places button starts on the walk itself. The imported road graph and survey files remain unchanged.
 
-Run `node --test tests/park-walk.test.mjs` to check mesh indices, pigments, ground levels, connections and bicycle clearance past the figures and cord.
+Run `node --test tests/park-walk.test.mjs` to check mesh indices, pigments, ground levels, portrait framing, connections and bicycle clearance past the figures and cord.
 
-At dusk, eleven ribbed bollards cast warm pools along the path. Two small recessed lamps pick out the figures. The lamp positions, spotlights and night colours are artistic estimates. The [lighting pass](../garden-lighting.js) uses the direction each surface faces and its distance from the fittings. It stores a light level in the unused colour channel on the garden meshes. Daylight, dusk and night share the same geometry without adding live lights.
+At dusk, eleven ribbed bollards along the original walk and five along the northern bend cast warm pools. Two small recessed lamps pick out the figures. The lamp positions, spotlights and night colours are artistic estimates. The [lighting pass](../garden-lighting.js) uses the direction each surface faces and its distance from the fittings. It stores a light level in the unused colour channel on the garden meshes. Daylight, dusk and night share the same geometry without adding live lights.
 
 ## Recording the garden ride
 

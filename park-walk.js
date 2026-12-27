@@ -1,10 +1,11 @@
+import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-brick.js';
 // The photographer identified the sculptures in photo 4 as 千色园.
 // The precise location and connection to photo 5 are estimates.
 import {seg} from './navigation.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {parkBackdrop} from './park-backdrop.js';
 import {parkVerge} from './park-verge.js';
-import {animals} from './park-animals.js';
+import {animals,tortoise,rabbit} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
 // Face south along the garden. Forward d increases world z, while
@@ -15,8 +16,8 @@ const begin=-27,end=21;
 const width=d=>1.06+4.6*T.MathUtils.smoothstep(d,-7,-2)*(1-T.MathUtils.smoothstep(d,5,10));
 const bend=d=>-.48+1.13*Math.sin(.505*d+.37)*T.MathUtils.smoothstep(Math.abs(d),4,9);
 // At the north lip the earth comes right up to the slanting pale walk.
-// Open the west side later, leaving room for the green pad at d=-2.54.
-const span=(d,side)=>side>0&&d<0?1.06+4.6*T.MathUtils.smoothstep(d,-4.14,-1.35):width(d);
+// Open the west side later, leaving room for the green pad at d=-.18.
+const span=(d,side)=>side>0&&d<0?1.06+4.6*T.MathUtils.smoothstep(d,-3.54,-1.1):width(d);
 const sweep=d=>-.48*T.MathUtils.smoothstep(d,-6.86,-4.3)*(1-T.MathUtils.smoothstep(d,-4.3,-.7));
 const warped=(d,offset)=>offset+sweep(d)*(1-T.MathUtils.smoothstep(Math.abs(offset),.74,3.84));
 const edgeOffset=(d,side)=>warped(d,side*span(d,side));
@@ -33,7 +34,8 @@ const links=[
   link([path(begin),[119.85,-334.35],[114.3,-336.25],[105.24,-336.25]]),
   link([path(end),[121.42,-280],[120.56,-276.8],[120.49,-273.41]])
 ];
-export const parkRoute=[...links[0].slice(1).reverse(),
+const entry=links[0].slice(1).reverse();
+export const parkRoute=[...entry.slice(0,15),...northRoute,...entry.slice(44),
   ...Array.from({length:49},(_,i)=>path(begin+i)),...links[1].slice(1)];
 
 function onLink(x,z,pad){
@@ -44,7 +46,7 @@ function onLink(x,z,pad){
   }
   return false;
 }
-export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05);
+export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||brickPaving(x,z);
 export const parkLift=(x,z)=>.097+.163*(1-T.MathUtils.smoothstep(x,105.5,108.9))+
   .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
 export function parkLook(hash,ground){
@@ -56,8 +58,8 @@ export function parkLook(hash,ground){
       1.77-ground(x,z)-dist*Math.sin(p);
     return {x,z,focus,yaw,p,d:dist,fov,minHorizontalFov,minD};
   };
-  if(hash==='#tortoise')return pose(.3,.008,8.32,.038,44,47,3.8,.124);
-  if(hash==='#brickwalk')return pose(-15,-.63,10.8,.159,50,44,3);
+  if(hash==='#tortoise')return pose(.3,.008,8.32,-.005,44,47,3.8,.124);
+  if(hash==='#brickwalk')return brickLook(ground);
 }
 
 // Keep the planted border in the narrow garden, away from the two lanes.
@@ -80,9 +82,15 @@ export function parkPlants(items){
     plant(9.08+.08*j,2.59+.41*j,{k:2,s:.81+.05*Math.sin(j),c:[1.11,1.23,.84]});
   }
   // The forked trunk beyond the ears and a shorter crown in the gap.
-  plant(7.92,-4.97,{k:0,s:1.13,crown:1,c:[.6,.71,.59]});
-  plant(9.35,-3.39,{k:0,s:.99,crown:0,c:[.69,.78,.66]});
+  plant(7.92,-4.79,{k:0,s:1.13,crown:1,c:[.6,.71,.59]});
+  plant(9.35,-3.56,{k:0,s:.99,crown:0,c:[.69,.78,.66]});
+  plant(-5.82,-2.47,{k:0,s:1.28,crown:1,c:[.72,.79,.68]});
   plant(-4.2,-5.08,{k:0,s:1.02,crown:0,c:[.67,.71,.65]});
+  // A clipped run of shrubs makes a low backdrop across the bend.
+  for(let j=0;j<8;j++){
+    plant(8.69+.06*j,-.17+.36*j,{k:2,s:.83+.046*Math.sin(j),c:[1.13,1.24,.72]});
+    plant(9.12+.06*j,-.095+.36*j,{k:2,s:.92+.044*Math.cos(j),c:[1.16,1.28,.78]});
+  }
   // Palms rise behind the rocks on the right of the photographed court.
   for(const [d,u,s] of [[12.24,2.34,.69],[13.21,3.12,.76],[13.5,5.52,.93],
       [12.66,6.75,.77],[15.34,4.91,.94],[15,6.17,.82]]){
@@ -113,6 +121,7 @@ export function parkPlants(items){
         {k:2,s:.45+.19*Math.cos(2*d),c:[1.18,1.12,.88]});
     }
   }
+  brickPlants(items);
 }
 const up=[0,1,0];
 const uv=[[0,0],[0,1],[1,1],[1,0]];
@@ -182,7 +191,7 @@ export function parkWalk(W){
             const edge=(d,o)=>point(d,sign*(.96-o),.108);
             part('walkPlaster',[edge(a,0),edge(a,.063),edge(b,.063),edge(b,0)],'#c6ae8f');
           }
-        }else slab(l,r,.098,flags[id],i%3?0:.006,i%3===2?.006:0);
+        }else slab(l,r,.098,flags[id],i%3?0:.008,i%3===2?.008:0);
       }else{
         const paint=(j===2||j===11)&&i%2?'#8a978b':stone[Math.floor(random()*6)];
         slab(l,r,.097+.002*random(),paint,.003,.003);
@@ -239,17 +248,17 @@ export function parkWalk(W){
       const p=[v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)];
       const shadow=p.map(q=>{
         const dx=q[2]-Z-d,dz=X-q[0]-u;
-        const dist=u>0?Math.min(Math.hypot(dx,dz)-1.58,Math.hypot(dx+1.46,dz+.51)-.58):
+        const dist=u>0?Math.min(Math.hypot(dx,dz)-1.93,Math.hypot(dx+1.53,dz+1.01)-.71):
           Math.hypot((dx-dz)*.53,(dx+dz)*.71)-1;
         return shade(q)*(.26+.74*T.MathUtils.smoothstep(dist,-.09,.62));
       });
       mesh.quad(...p,up,uv,lin(j===9?'#70806a':'#7e967a'),undefined,shadow);
     }
   };
-  disc(2.17,0,2.25,2.54);disc(-3.29,3.22,1.71,1.99);
+  disc(tortoise.u,tortoise.d,2.44,2.94);disc(rabbit.u,rabbit.d,1.61,1.85);
   // Small recessed spotlights sit flush with the front lip of each pad.
   // Offset them to one side so the faces still have a shaded cheek.
-  for(const [u,d] of [[1.22,-2.19],[-2.37,1.74]]){
+  for(const [u,d] of [[1.57,.45],[-2.93,2.39]]){
     sources.push(floor(d,u,.15));
     const rim=(i,r,h)=>floor(d+r*Math.cos(i*Math.PI/6),u+r*Math.sin(i*Math.PI/6),h);
     for(let i=0;i<12;i++){
@@ -333,6 +342,7 @@ export function parkWalk(W){
       }
     }
   }
+  brickWalk({...W,buf},sources);
   parkBackdrop({floor,buf,lin,rng,walls});
   parkVerge({floor,margin:d=>bend(d)+edgeOffset(d,1),lin,rng,buf});
   for(const b of receivers.keys())bakeGardenLight(b,sources);

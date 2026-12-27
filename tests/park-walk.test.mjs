@@ -1,3 +1,5 @@
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {northRoute} from '../qianse-brick.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -143,5 +145,56 @@ test('the two red discs and outcrop leave the entire walk clear',()=>{
   for(const [x,z] of parkRoute)for(const [a,b,c,d] of walls){
     if(b< -296||b> -291)continue;
     assert.ok(seg(x,z,[a,b],[c,d])[0]>1.25,'backdrop clips path');
+  }
+});
+
+// Use the supplied portrait dimensions. Check the silhouettes projected
+// from the actual meshes, including the slope and horizontal fov limit.
+function portrait(hash){
+  const {x,z,p,d,yaw,focus,fov,minHorizontalFov}=parkLook(hash,W.ground);
+  const aspect=959/1280;
+  const vMin=360/Math.PI*Math.atan(Math.tan(minHorizontalFov*Math.PI/360)/aspect);
+  const camera=new PerspectiveCamera(Math.max(fov,vMin),aspect,.05,120);
+  camera.position.set(x+d*Math.cos(p)*Math.sin(yaw),W.ground(x,z)+focus+d*Math.sin(p),
+    z+d*Math.cos(p)*Math.cos(yaw));
+  camera.rotation.set(-p,yaw,0,'YXZ');
+  camera.updateMatrixWorld();
+  return (x,y,z)=>{
+    const v=new Vector3(x,y,z).project(camera);
+    return [(1+v.x)*479.5,(1-v.y)*640,v.z];
+  };
+}
+
+test('the northern loop is paved, has room to ride, and faces away from the animals',()=>{
+  const project=portrait('#brickwalk');
+  const park=W.pts(data.areas[135][1]);
+  for(let i=1;i<northRoute.length;i++){
+    const [a,b]=northRoute[i-1],[x,z]=northRoute[i];
+    assert.ok(Math.hypot(a-x,b-z)<.71);
+    assert.ok(W.inside(park,x,z));
+    for(const [u,v,w,h] of walls)assert.ok(seg(x,z,[u,v],[w,h])[0]>.61);
+    for(let j=0;j<4;j++)assert.ok(parkPaving(x+(a-x)*j/4,z+(b-z)*j/4));
+  }
+  for(const b of [batches.animalPaint,batches.scutes])
+    for(let i=0;i<b.nv*3;i+=3)assert.ok(project(b.P[i],b.P[i+1],b.P[i+2])[2]>1);
+  // Approximate centre of the curved brick ribbon at four distances.
+  for(const [d,u,v] of [[3,360,1275],[6,361,964],[9,260,870],[14,406,795]]){
+    const [x,z]=northRoute.find(([x,z])=>x>115&&Math.abs(z+336+d)<.25);
+    const [a,b]=project(x,W.ground(x,z)+parkLift(x,z),z);
+    assert.ok(Math.abs(a-u)<24&&Math.abs(b-v)<22,`brick centre ${a}, ${b}`);
+  }
+});
+
+test('photo 4 frames the rabbit on the left and crops the painted shell on the right',()=>{
+  const project=portrait('#tortoise');
+  for(const [b,xMin,yMin,xMax] of [[batches.animalPaint,58,676,251],[batches.scutes,681,636,null]]){
+    let l=Infinity,t=Infinity,r=-Infinity;
+    for(let i=0;i<b.nv*3;i+=3){
+      if(b===batches.animalPaint&&b.P[i]<120)continue;
+      const [x,y]=project(b.P[i],b.P[i+1],b.P[i+2]);
+      l=Math.min(x,l);t=Math.min(t,y);r=Math.max(x,r);
+    }
+    assert.ok(Math.abs(l-xMin)<33&&Math.abs(t-yMin)<25,`top left ${l}, ${t}`);
+    assert.ok(xMax===null?r>959:Math.abs(r-xMax)<18);
   }
 });

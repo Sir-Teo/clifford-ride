@@ -6,7 +6,7 @@ export function parkVerge({floor,margin,lin,rng,buf}){
   const green=['#395434','#435630','#7c8c59','#587043','#455f43'].map(c=>lin(c));
   // Tightly spaced rosettes on the garden side. The leaves splay out
   // sideways, with just a few bent and yellow blades over the bare clay.
-  for(let row=-6.17;row< -2.51;row+=.17){
+  for(let row=-6.17;row< -1.91;row+=.17){
     for(let col=margin(row)+.29;col<3.65;col+=.218){
       const d=row+.1*random(),u=col+.14*random();
       if(u<margin(d)+.21)continue;
@@ -47,7 +47,7 @@ export function parkVerge({floor,margin,lin,rng,buf}){
         uv,lin('#875c48'));
     }
   };
-  const posts=[-6.14,-3.32,-2.27];
+  const posts=[-6.14,-2.84,-1.73];
   for(const d of posts)peg(d);
   for(let i=1;i<posts.length;i++){
     // Suspend each length between two pegs, with a shallow catenary.

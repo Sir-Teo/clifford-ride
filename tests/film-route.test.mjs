@@ -224,7 +224,9 @@ test('the 千色园 take follows the walk and looks at the tortoise and rabbit i
     for(const d of [-.55,.55])
       assert.ok(parkPaving(a.x+d*Math.sin(a.h),a.z-d*Math.cos(a.h)));
   }
-  for(const [time,X,Z] of [[10.18,x-2.17,z],[13.12,x+3.29,z+3.22]]){
+  const {tortoise,rabbit}=await import('../park-animals.js');
+  for(const [time,{u,d}] of [[10.75,tortoise],[12.625,rabbit]]){
+    const X=x-u,Z=z+d;
     const a=pose(qianse,time*24);
     const bearing=Math.atan2(X-a.x,a.z-Z);
     assert.ok(Math.cos(bearing-a.h+a.pan)>.99);
