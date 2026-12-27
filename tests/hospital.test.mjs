@@ -291,3 +291,45 @@ test('two short parking rows leave the axial walk and existing bays open',()=>{
   }
   assert.equal(courtLift(-377,-776),0);
 });
+
+test('the fountain crest closes at each miter and both spillways land inside their bowls',()=>{
+  const x=-241.6,z=-758.6,y=ground(x,z)+.49;
+  const bowl=buffers.get('clinicBowl'),flow=buffers.get('clinicFlow');
+  const crest=new Map();
+  for(let i=0;i<bowl.nv*3;i+=3){
+    if(Math.abs(bowl.P[i+1]-y-.222)>.001)continue;
+    const key=[bowl.P[i],bowl.P[i+2]].join(',');
+    crest.set(key,(crest.get(key)??0)+1);
+  }
+  assert.ok(crest.size>128);
+  for(const n of crest.values())assert.equal(n,4,'each crest corner joins four faces');
+  for(const [h,R] of [[0,1.56],[1.25,.94]]){
+    const hits=new Set();
+    for(let i=0;i<flow.nv*3;i+=3){
+      if(Math.abs(flow.P[i+1]-y-h)>.001)continue;
+      const r=Math.hypot(flow.P[i]-x,flow.P[i+2]-z);
+      assert.ok(Math.abs(r-R)<.093);
+      hits.add(r.toFixed(2));
+    }
+    assert.ok(hits.size>10,'uneven spread over the lip');
+  }
+  for(const m of [env.mats.clinicWater,env.mats.clinicFlow,env.mats.clinicBowl])
+    assert.ok(env.night.some(([mat,bright,day])=>m===mat&&bright>day));
+});
+
+test('two curved planted walls stop short of the guide strips and the inner drive',()=>{
+  const ends=walls.filter(([,z,,Z])=>z>=-752&&Z>=-752&&z< -747&&Z< -747);
+  assert.ok(ends.length>=18);
+  for(const [x,z,X,Z] of ends){
+    assert.ok((x-hospitalAxis)*(X-hospitalAxis)>0);
+    for(const [u,v] of [[x,z],[X,Z]]){
+      assert.ok(roadGap(u,v)>5);
+      assert.ok(Math.abs(u-hospitalAxis)>8);
+    }
+  }
+  for(const sign of [-1,1]){
+    const shrubs=plants.filter(t=>t.k===2&&t.z>=-752&&t.z< -747&&sign*(t.x-hospitalAxis)>0);
+    assert.ok(shrubs.length>10);
+    assert.ok(shrubs.every(t=>t.lift>.31&&t.lift<.41));
+  }
+});

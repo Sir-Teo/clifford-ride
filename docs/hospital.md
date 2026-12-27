@@ -45,3 +45,11 @@ The January 2021 Baidu views [from the zebra](https://map.baidu.com/@12616334,26
 The [hospital’s garden description](https://clifford-hospital.org/about/service.html) and the visitor guide identify elevated gardens on levels 6 and 8. [Opening coverage](https://meeting.dxy.cn/specials/qfyszrlf/tag/express) mentions four corridors between the two main buildings. The sources leave the exact paths and levels of those links unresolved. The reconstruction leaves the drive between the wings open. It concentrates on the two north approaches, with simpler treatment of the rear elevations. The rooftop garden layouts remain unverified.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The comparison shows two versions of the game, with no aerial photographs embedded.
+
+## At the fountain
+
+At the end of [the north drive](../index.html#hospital), compare the view at dusk with the [hospital’s photograph of the No. 2 entrance](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230512112.jpg). The photograph looks obliquely past the fountain. The guided ride stops near its axis. The two stone dishes are visible through the falling water, with warm highlights in the pool. A clipped hedge follows a curved stone wall to one side of the path.
+
+The [forecourt model](../hospital-courts.js) varies the spread of each sheet of water around the lip and traces the splash where it lands. The bevelled stone rim follows the four lobes. Light across the water, stone and approach fades with the game clock. The positions of the lamps, water flow, shape of the rim and matching planted wall on the far side are visual estimates. The drive, crossing and basin collision outline retain their existing positions.
+
+Run `node --test tests/hospital.test.mjs` for the coping joints, splash radii and clearance beside the planted walls.
