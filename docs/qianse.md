@@ -15,3 +15,9 @@ The [plaza](../qianse.js) follows the ground slope. Its central inlay, ring cour
 The [grove](../qianse-grove.js) leaves the western crescent and stone centre open. The tree heights, hedge profile, warm stone colours, central pattern and shape under the canopy are estimates. The [historical facilities guide](https://holiday.lifeabc.com/joo/index.php?Itemid=24&id=11&lang=zh&option=com_content&view=article) describes attractions throughout 千色園 but gives no reliable present-day positions for them.
 
 Run `node --test tests/qianse*.test.mjs` to check registration, clearances, terrain fit and triangle orientation.
+
+## 绿怡东路
+
+The [west wall](../qianse-edge.js) follows road 580. Two recesses interrupt the tiled face, one with [a five-globe lamp and striped crossing](https://map.baidu.com/@12616639.7,2611803.38,19z#panoid=09004800011705030938597409B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) and another with [two scooters and a bin](https://map.baidu.com/@12616639.73,2611753.63,19z#panoid=09004800011705030938519199B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP). The [pale shelter](https://map.baidu.com/@12616639.72,2611715.3,19z#panoid=09004800011705030938453669B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) is adjacent to the entrance to the photographed walk in the game. The exact entrance alignment is uncertain. The [lattice entrance](https://map.baidu.com/@12616640.69,2611531.09,19z#panoid=09004800011705030938157569B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) has a circular seat around a tree, opening out between beds. The wall height, level changes and spacing of light clusters are estimates from May 2017.
+
+Compare the game views of the [scooter bay](../index.html#survey/98.7/-368/91/-2/65/2.42) and [lattice](../index.html#survey/98.7/-162/90/0/64/2.42).
