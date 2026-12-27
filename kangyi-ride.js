@@ -20,3 +20,23 @@ export function kangyiView(d,remaining){
   const low=look(16,44),high=look(49,77),near=look(80,109.5),last=look(123,153)*ease(remaining/12);
   return {pan:-.79*low-1.02*high-1.205*near-.72*last,tilt:.15+.21*low+.47*high+.255*near+.28*last};
 }
+
+// A strip of angled parking along 祈福大道 continues across three
+// junctions in the source export. Project the full padded car, including
+// its overhang, onto each approach. Keep both sides of the mouth open.
+export function acrossKangyiEntry(t,roads){
+  if(t.k!==4||t.x< -170||t.x> -154)return false;
+  for(const i of [485,490,494]){
+    const r=roads[i];
+    if(!r||r.p.length<2)continue;
+    const [x,z]=r.p.at(-1);
+    if(Math.abs(t.z-z)>6)continue;
+    const [a,b]=r.p.at(-2),length=Math.hypot(x-a,z-b);
+    const u=(x-a)/length,v=(z-b)/length;
+    const lateral=Math.abs((t.z-z)*u-(t.x-x)*v);
+    const c=Math.cos(t.s),s=Math.sin(t.s);
+    const extent=2.6*Math.abs(u*c-v*s)+1.2*Math.abs(u*s+v*c);
+    if(lateral<r.w/2+extent+.2)return true;
+  }
+  return false;
+}

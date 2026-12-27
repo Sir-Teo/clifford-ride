@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {kangyiLook,kangyiSpeed,kangyiStreet,kangyiView} from '../kangyi-ride.js';
+import {acrossKangyiEntry,kangyiLook,kangyiSpeed,kangyiStreet,kangyiView} from '../kangyi-ride.js';
 import {kangyiCanopy,kangyiLanding} from '../kangyi-canopy.js';
 import {diewuSite} from '../diewu-site.js';
 import {planDiewuDoors} from '../diewu-doors.js';
@@ -80,4 +80,30 @@ test('new trunks and the scooter turnout leave the road, apartments and entrance
     assert.ok(Math.abs(y-W.ground(x,z)-.096)<.001);
     assert.ok(W.roadGap(x,z)>0);
   }
+});
+
+test('the angled parking rows leave all three exits onto 祈福大道 open',()=>{
+  const cars=data.items.filter(t=>t[2]===4)
+    .map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+  const rejected=cars.filter(t=>acrossKangyiEntry(t,W.roads));
+  assert.equal(rejected.length,7);
+  for(const i of [485,490,494]){
+    const r=W.roads[i];
+    assert.ok(r.p.at(-1)[0]> -154);
+    for(let d=r.len-16;d<r.len-4;d+=.2){
+      const [x,z,u,v]=W.at(r,d);
+      for(const side of [-1,0,1]){
+        const lane=side*(r.w/2-.6),X=x-v*lane,Z=z+u*lane;
+        for(const t of cars){
+          if(t.x< -170||t.x> -154||Math.abs(t.z-Z)>5||rejected.includes(t))continue;
+          const dx=X-t.x,dz=Z-t.z,s=Math.sin(t.s),c=Math.cos(t.s);
+          assert.ok(Math.abs(s*dx+c*dz)>=2.6||Math.abs(c*dx-s*dz)>=1.2);
+        }
+      }
+    }
+  }
+  assert.ok(rejected.some(t=>t.x===-159.4&&t.z===645.9));
+  assert.ok(rejected.some(t=>t.x===-159.4&&t.z===648.8));
+  assert.ok(!acrossKangyiEntry({x:-159.4,z:648.8,s:0,k:0},W.roads));
+  assert.ok(!acrossKangyiEntry({x:-159.4,z:661,s:0,k:4},W.roads));
 });

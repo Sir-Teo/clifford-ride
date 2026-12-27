@@ -1,4 +1,4 @@
-import {kangyiLook,kangyiViews,kangyiStreet,kangyiSpeed,kangyiView} from './kangyi-ride.js';
+import {acrossKangyiEntry,kangyiLook,kangyiViews,kangyiStreet,kangyiSpeed,kangyiView} from './kangyi-ride.js';
 import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
@@ -361,6 +361,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  (D.kangyi&&acrossKangyiEntry(t,W.roads))||
   (D.mingwang&&mingwangBlocked(t))||
   (D.eastWorks&&worksBlocked(t,W.inside))||
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
