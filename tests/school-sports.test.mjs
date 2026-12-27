@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
-import {gardenLook} from '../garden-lane.js';
+import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {schoolDeckHeight} from '../school-garage.js';
-import {makeSchoolSports} from '../school-sports.js';
+import {makeSchoolSports,roadMast} from '../school-sports.js';
 
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
@@ -108,4 +108,25 @@ test('west lights rise behind the risers and frame the two views across the pitc
     const q=new Vector3(X,height,Z).project(camera);
     assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24);
   }
+});
+
+test('the separate ring light on 学院路 sits above the garage in the balcony portrait',()=>{
+  const {x,z,height}=roadMast,foot=W.ground(x,z)+.24;
+  const lenses=boxes.filter(([m,X,,Z])=>m==='schoolFlood'&&Math.hypot(X-x,Z-z)<1.4);
+  assert.equal(lenses.length,8);
+  for(const [,X,Y,Z] of lenses){
+    assert.ok(Math.abs(Math.hypot(X-x,Z-z)-1.31)<1e-6);
+    assert.ok(Math.abs(Y-foot-height)<.03);
+  }
+  assert.ok(poles.some(([,X,Y,Z,r,h])=>x===X&&z===Z&&r===.48&&Y<W.ground(x,z)&&Y+h>foot));
+  const {yaw,p,d}=gardenView,aspect=9/16,adjust=portraitBalcony(aspect);
+  const cam=new PerspectiveCamera(adjust.fov,aspect,.05,1000);
+  cam.position.set(gardenView.x+Math.sin(yaw)*Math.cos(p)*d,
+    W.ground(gardenView.x,gardenView.z)+Math.sin(p)*d,
+    gardenView.z+Math.cos(yaw)*Math.cos(p)*d);
+  cam.rotation.set(-p-adjust.pitch,yaw+adjust.yaw,0,'YXZ');
+  cam.updateMatrixWorld();
+  const q=new Vector3(x,foot+height,z).project(cam);
+  const u=360*(1+q.x),v=640*(1-q.y);
+  assert.ok(q.z<1&&Math.hypot(u-539,v-361)<10,[u,v].join(','));
 });

@@ -232,6 +232,43 @@ function flood({box,cyl},x,y,z,face){
   for(const d of [-1.78,0,1.78])box('metal',x-face*.62,y+16.65,z+d,.044,1.05,.044,steel);
 }
 
+// The balcony photograph and the north approach on 学院路 show a tapered
+// carriageway light beside the outbound ramp. Its ring carries radial
+// fittings, in contrast to the straight two-tier racks on the field.
+export const roadMast={x:249.2,z:-543.77,height:28.98};
+function approachLight({ground,box,cyl,beam,walls}){
+  const {x,z,height}=roadMast,foot=ground(x,z)+.24,top=foot+height;
+  const paint='#414541',seam='#62665c';
+  cyl('plain',x,foot-.31,z,.48,.55,'#aaa797',12);
+  cyl('metal',x,foot+.24,z,.4,.09,paint,12);
+  cyl('metal',x,foot+.33,z,.306,1.12,paint,12,.281);
+  box('metal',x-.289,foot+.49,z,.028,.7,.246,seam);
+  for(const h of [.54,1.1])box('metal',x-.31,foot+h,z,.019,.026,.037,steel);
+  walls.push([x-.36,z,x+.36,z],[x,z-.36,x,z+.36]);
+  for(const [h,r,H,R] of [[1.45,.276,10,.213],[10,.213,20,.152],[20,.152,height,.111]]){
+    cyl('metal',x,foot+h,z,r,H-h,paint,12,R);
+    cyl('metal',x,foot+h,z,r+.016,.101,seam,12);
+  }
+  const point=(a,r,y)=>new Vector3(x+r*Math.sin(a),top+y,z+r*Math.cos(a));
+  for(let i=0;i<8;i++){
+    const a=i*PI/4+.15,b=a+PI/4;
+    for(const y of [-.37,.013])
+      beam('metal',point(a,1.14,y),point(b,1.14,y),.065,.064,steel);
+    beam('metal',point(a,1.14,-.37),point(a,1.14,.11),.056,.057,steel);
+    if(i%2===0){
+      beam('metal',point(a,.05,-.38),point(a,1.14,-.38),.097,.09,paint);
+      beam('metal',point(a,.07,-.87),point(a,1.14,-.38),.057,.074,paint);
+    }
+    const pos=point(a,1.22,0);
+    box('metal',pos.x,top+.05,pos.z,.53,.25,.67,steel,a,.44);
+    const lens=point(a,1.31,0);
+    box('schoolFlood',lens.x,top+.021,lens.z,.466,.032,.516,white,a,.44);
+    cyl('metal',x+.33*Math.sin(a),foot+.33,z+.33*Math.cos(a),.033,.058,seam,6);
+  }
+  cyl('metal',x,top-.1,z,.18,.49,steel,8,.08);
+  cyl('metal',x,top+.39,z,.023,.7,seam,6,.012);
+}
+
 function westStand({box},y){
   // Keep a gap around the mid-line fittings and separate short flights of steps.
   for(const [a,b] of [[-549,-525],[-523,-502],[-484,-463],[-461,-433]]){
@@ -298,6 +335,7 @@ export function makeSchoolSports(env,data){
   }
   const masts=[],field=surface(...p.old[0].slice(1),true,pitch);
   westStand(env,y);
+  approachLight(env);
   for(const side of [-1,1]){
     goal(env,305.5,y,-491.5+side*52.5,0,side,true);
     for(const z of [-520,-463])goal(env,305.5+side*32,y,z,side,0,false);

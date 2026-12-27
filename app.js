@@ -4,7 +4,7 @@ import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.j
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
-import {photoNames,photoLook,cloudCover,gardenNames} from './photo-views.js';
+import {photoNames,photoLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
@@ -348,8 +348,8 @@ function atmosphere(){
   hemi.intensity=t.he+(storm.ambient-t.he)*r+1.34*gardenFill+1.12*courtyardLight-.72*streetLight;
   sun.color.lerp(col.set('#ffe0ac'),streetLight);
   sun.intensity+=1.15*streetLight;
-  if(time===0&&(gardenHash==='#garden'||morningSun(location.hash))){
-    sun.color.lerp(col.set(gardenHash==='#garden'?'#ffbd65':'#ffcf8d'),.78*(1-r));
+  if(time===0&&morningSun(location.hash)){
+    sun.color.lerp(col.set('#ffcf8d'),.78*(1-r));
     sun.intensity+=1.52*(1-r);
   }
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
@@ -412,7 +412,7 @@ function setTime(i){
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
   // Low sunlight catches the west faces reflected in the balcony photo.
-  const photoSun=i===0&&(gardenDaylight[gardenHash]??(gardenHash==='#garden'?{az:225,el:23}:
+  const photoSun=i===0&&(gardenDaylight[gardenHash]??(
     stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash)));
   const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
     e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
@@ -426,8 +426,9 @@ function setTime(i){
   // night and weather transitions available from the same camera.
   if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden','#terrace'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
-    SU.top.value.set(SU.cirrus.value?'#015bd0':gardenHash==='#garden'?'#4394fa':'#2979ce');
-    SU.hor.value.set(SU.cirrus.value?'#a7f0ff':'#a5d4fd');
+    SU.top.value.set(SU.cirrus.value?'#015bd0':gardenHash==='#garden'?'#0372f0':gardenHash==='#no2'?'#068ffa':'#2979ce');
+    SU.hor.value.set(SU.cirrus.value?'#adf3ff':gardenHash==='#no2'?'#baeaff':'#a5d4fd');
+    if(gardenHash==='#no2')SU.hor.value.b=1.64;
   }
   if(i===0&&(gardenHash==='#pan18'||gardenHash==='#portico')){
     SU.top.value.set('#1479fd');
@@ -446,6 +447,10 @@ function setTime(i){
     SU.top.value.lerp(col.set('#9ab1cb'),cloud);
     SU.hor.value.lerp(col.set('#d6dfea'),cloud);
     SU.cl.value.lerp(col.set('#c5d1de'),cloud);
+    if(stopHash==='#hedgewalk'){
+      SU.hor.value.set('#fff4f6');
+      SU.cl.value.set('#efe8f4');
+    }
     SU.glow.value.multiplyScalar(1-cloud);
   }
   SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];
@@ -465,7 +470,7 @@ function environment(){
   if(!PM)return;
   // Booting directly into a ride sets the same lighting twice. Bake only
   // when a destination actually changes the light, weather or sky texture.
-  const key=[time,sdir.x,sdir.y,sdir.z,weather.enabled,SU.ph.value?.id,SU.pk.value,SU.cov.value,daylightCloud()].join('/');
+  const key=[time,sdir.x,sdir.y,sdir.z,weather.enabled,stopHash,gardenHash,SU.ph.value?.id,SU.pk.value,SU.cov.value,daylightCloud()].join('/');
   if(key===envKey)return;
   const r=SU.rain.value;
   SU.rain.value=Number(weather.enabled);
@@ -1577,12 +1582,13 @@ function tick(dt,elapsed=dt){
   }
   // Match the softer shadow toe in the phone images. Reset on leaving
   // the viewpoint and fade back to the shared storm exposure in rain.
-  const profile=time===0&&gardenDaylight[gardenHash];
+  const profile=time===0&&(gardenDaylight[gardenHash]??photoDaylight[stopHash]);
   const black=PO.out.lift.value.set(.005,.005,.006);
   if(profile){
     PO.out.ex.value*=1+(profile.exposure-1)*(1-rain);
     PO.out.sat.value*=1+(profile.saturation-1)*(1-rain);
     black.lerp(v1.set(...profile.lift),1-rain);
+    S.fog.density+=(profile.haze??0)*(1-rain);
   }
   // Atmospheric perspective between the villas and the distant hill
   // in the southward aerial. Blend out as we approach the ground or map.

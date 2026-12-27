@@ -27,6 +27,19 @@ export const photoLook=(hash,ground)=>lakeLook(hash,ground)||hedgeLook(hash,grou
 
 export function cloudCover(hash){
   if(hash==='#lakeview'||hash==='#hedgewalk')return 1;
-  if(hash==='#tortoise'||hash==='#brickwalk')return .55;
+  if(hash==='#tortoise')return .55;
+  if(hash==='#brickwalk')return .37;
   return 0;
 }
+
+// Daylight differences between the other five photographs. Dense humid
+// air is most apparent between the uphill row of cars and its skyline.
+// The walk and the clearing are both under the trees, with more sky
+// reaching the paving between the two figures. All distances are metres.
+export const photoDaylight={
+  '#lakeview':{exposure:.97,saturation:.92,lift:[.006,.007,.008]},
+  '#hedgewalk':{exposure:1.035,saturation:.93,lift:[.016,.017,.024],haze:.0055},
+  '#laundry':{exposure:1.025,saturation:.91,lift:[.007,.011,.016],haze:.00048},
+  '#tortoise':{exposure:1.09,saturation:.96,lift:[.011,.016,.024],haze:.0043},
+  '#brickwalk':{exposure:1.21,saturation:.87,lift:[.013,.019,.027],haze:.0042}
+};

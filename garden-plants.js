@@ -977,6 +977,26 @@ export function streetPlants(env){
   areca(-4.04,-5.17,5.88,.11,1.07,8,14);
   areca(-4.51,-4.11,5.9,-.42,1.09,9,16);
   cuttings(env,spray);
+  // A high lateral over the west pier frames the left edge of the
+  // portrait balcony view. Its thin twigs fan out below the leader.
+  const lateral=tree.getPoint(.63),joint=foot.clone().add(V(-1.31,7.13,-.48));
+  branch(lateral,joint,.045,.027,bark,6);
+  for(let i=0;i<11;i++){
+    const t=i/10,a=i*2.4;
+    const end=foot.clone().add(V(-2.06-.29*Math.sin(a),6.38+3.16*t,-.58+.42*Math.cos(a)));
+    const knuckle=joint.clone().lerp(end,.53).add(V(-.1,.19,.07));
+    branch(joint,knuckle,.019,.011,bark,4);
+    branch(knuckle,end,.011,.004,bark,3);
+    for(let j=0;j<6;j++){
+      const p=knuckle.clone().lerp(end,.2+.8*r());
+      const q=offset(p,a+2.4*j,.28+.36*r(),.21+.43*r());
+      branch(p,q,.007,.002,bark,3);
+      for(let k=0;k<4;k++){
+        const tip=offset(q,a+k*2.4+j,.23+.23*r(),-.13+.59*r());
+        spray(q,tip,.13+.1*r(),r()*2.6-1.3,greens[(j+k)%5],1.14+.8*r(),true);
+      }
+    }
+  }
 }
 
 // The pan along 十八街 shows curtains of aerial roots under the first

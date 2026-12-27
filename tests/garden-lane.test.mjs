@@ -118,6 +118,12 @@ test('street and portrait photos retain the gate, hoop, lettering and balcony ho
     const [X,Z]=G.courtPoint(u,0);
     check(street,new Vector3(X,sill+1.757,Z),720,x,y,30);
   }
+  // Photo 8 just includes the near corner of the upper cornice. The
+  // arrow visible from the filmed turn is already out of frame here.
+  check(street,new Vector3(208.5,33.52,-507.44),720,289,9,35);
+  const {P}=cells.gardenSign;
+  const arrow=new Vector3().fromArray(P,60).lerp(new Vector3().fromArray(P,66),.5);
+  assert.ok(arrow.project(street).x< -1.15,arrow.x);
   const portico=balconyCamera(G.gardenLook('#portico'),9/16);
   const home=tops.find(t=>t.gardenVilla.feature);
   const {x,z}=home.gardenVilla;

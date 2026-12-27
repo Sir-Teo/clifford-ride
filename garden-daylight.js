@@ -4,6 +4,8 @@ import * as T from './lib/three.module.min.js';
 // Azimuths are clockwise from north. The patch behind the spare tyre,
 // the edges of the balcony slabs and the school fence constrain the sun.
 export const gardenDaylight={
+  '#no2':{az:115,el:19,sun:'#ffdf97',direct:8.1,ambient:2.46,exposure:1.08,saturation:.83,lift:[.025,.027,.034]},
+  '#garden':{az:222,el:17,sun:'#ffc359',direct:9.1,ambient:2.06,exposure:.963,saturation:.87,lift:[.008,.008,.009]},
   '#pan18':{az:140.5,el:30.8,sun:'#ffce74',direct:10.8,ambient:2.33,exposure:1.02,saturation:.87,lift:[.016,.014,.013]},
   '#portico':{az:106,el:25,sun:'#ffd48e',direct:7.4,ambient:1.54,exposure:.95,saturation:.84,lift:[.01,.008,.013]},
   '#terrace':{az:141,el:28,sun:'#ffce7b',direct:10,ambient:3.4,exposure:1.17,saturation:.83,lift:[.027,.035,.031]}

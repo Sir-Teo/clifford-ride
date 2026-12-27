@@ -33,7 +33,7 @@ export const gardenFov=63.21;
 // the towers. Leave the measured 4:3 frame and all wider views intact.
 export function portraitBalcony(aspect){
   const t=Math.max(0,Math.min(1,(1.18-aspect)/.6175));
-  return {pitch:-.372*t,yaw:-.097*t,fov:gardenFov+15.5*t};
+  return {pitch:-.366*t,yaw:-.064*t,fov:gardenFov+14.88*t};
 }
 const yaw=-.5903,p=.28787,d=18.52;
 export const gardenView={x:206.36-Math.sin(yaw)*Math.cos(p)*d,
@@ -54,8 +54,8 @@ export function gardenLook(hash){
     case '#canopies':return laneLook(.869,-.092,59);
     // Oblique view from the east, triangulated from the two globe lamps
     // and the narrow return pier in the 16:9 photograph.
-    case '#no2':return {x:210.14,z:-515.39,d:7.44,
-      yaw:2.07,p:-.209,focus:2.84,fov:52};
+    case '#no2':return {x:210.1664,z:-515.33655,d:6.52,
+      yaw:2.041,p:-.226,focus:2.827,fov:55.2};
     case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
       yaw:-.294,p:.252,focus:3.12644,fov:52.6};
     case '#portico':return {x:210.758,z:-506.92,d:5.84,
@@ -251,7 +251,7 @@ export function gardenCanopy(items){
 // hiding most of the tower bases from behind the landing rail.
 for(const z of [-576,-569,-561,-552,-543,-530.8,-510,-502,-494,-485,-476,-467,-459])
   gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,
-    s:z<=-543?1.69+.1*Math.sin(z):z===-530.8?1.15:z===-510?.73:z===-502?1.02:1.27,
+    s:z<=-543?1.69+.1*Math.sin(z):z===-530.8?1.19:z===-510?.73:z===-502?1.02:1.27,
     growth:z<=-543?1.12:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
 gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.05,stretch:.95,crown:0,c:[1.25,1.12,.69],azimuth:2.4},
   {x:216.42,z:-510.14,k:0,s:.61});
@@ -491,6 +491,19 @@ for(const [u,v,h,w,depth,rise,count] of [
     gardenTrees.push({x,z,k:2,s,lift:h+rise*t-.36*s,azimuth:a,
       c:u>0?[light*.72,light*.91,light*.8]:[light*.98,light*.99,light*1.08]});
   }
+}
+// The potted standards dip in the centre. The street view exposes the
+// aqua window through this saddle, but the raised outer tips still cover
+// the east globe when looking down through the balcony railing.
+for(const t of gardenTrees){
+  if(t.k!==2||!t.lift)continue;
+  const a=t.x-COURT.x,b=t.z-COURT.z;
+  const u=a*COURT.dx+b*COURT.dz,v=b*COURT.dx-a*COURT.dz;
+  if(u> -1.8||u< -4.38||v< -4.9||v>0)continue;
+  const side=Math.min(1,(-u-1.8)/.65,Math.max(0,(v+3.65)/1.36));
+  const height=Math.max(0,t.lift+.85*t.s-2.76);
+  t.lift-=side*height*.84;
+  t.s*=1-side*Math.min(.38,height*.29);
 }
 gardenTrees.push(...laneTrees);
 // Broadleaf trees shade the front walls and meet above the lane.
