@@ -12,7 +12,8 @@ The plan covers the nearest rideable stop at each end. A building’s door can b
 | Main gate → Qianse Garden | 861 m to the garden. Swap the endpoints to see why the return trip covers 1.38 km. |
 | Lakeview homes → Clifford Avenue | The shortest directed ride at 143.56 m. |
 | Hilltop towers → Hillside towers | The longest at 3,547.54 m. Reverse the endpoints to see how one-way streets affect the route. |
-| Clifford Hospital → Hilltop towers | Largest estimated ascent at 58.43 m and 11 turns. |
+| Metro, Line 22 → Hillside towers | Largest estimated ascent at 56.83 m over 3.37 km, with five turns. |
+| Clifford Hospital → Hilltop towers | The [regraded bend on 福宁路](aqu-evidence.md) brings this route to 52.23 m of climbing and 11 turns. |
 | Mall and towers → Clifford School | A 135.7° turn and a pair of closely spaced turns. |
 | Clifford Hospital → Clifford Estates School | Watch for the left fork at about 73 m, even though the underlying street ID stays the same. |
 

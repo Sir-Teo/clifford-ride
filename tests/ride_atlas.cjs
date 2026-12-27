@@ -36,7 +36,11 @@ const assert=require('node:assert/strict');
       assert.equal(await page.locator('#start').inputValue(),'18');
       await click('#short');
       await click('#up');
-      assert.equal(await label('rise'),'58 m');
+      // The gentler 福宁路 bend lowers the old hospital climb to 52.23 m.
+      // Line 22 to 倚云居 now leads the atlas at 56.83 m.
+      assert.equal(await page.locator('#start').inputValue(),'11');
+      assert.equal(await page.locator('#finish').inputValue(),'18');
+      assert.equal(await label('rise'),'57 m');
       await click('#lang');
       assert.equal(await label('title'),'骑行路线图集');
       assert.match(await label('count'),/20 个地点 · 380 条路线/);
