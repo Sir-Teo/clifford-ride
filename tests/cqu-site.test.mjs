@@ -40,6 +40,7 @@ test('two fronts share a narrow rear court between 22 streets, with 5 detached e
     const r=W.roads[s.road];
     assert.equal(s.road,cquRoads[s.n-(s.side<0?1:0)]);
     assert.equal(s.pitched,s.n===1||s.n<=5&&s.group===2);
+    assert.equal(s.floors,s.pitched?2:3);
     assert.ok(s.width>8.25&&s.width<15.1);
     const mirror=sites.find(o=>o.n===s.n&&o.side===-s.side&&o.x===s.x);
     near(s.side*(s.z-mirror.z),3.2);

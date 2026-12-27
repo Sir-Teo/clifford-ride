@@ -1,8 +1,50 @@
-// Street sections with signed photographs. Both passes keep the compact
-// atlas behind a separate street-facing layer of tile, trim and foliage.
+// Signed street photographs and the 2017 street panoramas. The compact
+// atlas sits behind a separate street-facing layer of tile, trim and foliage.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
 export const photographedStreet=s=>s.road===261||s.road===686;
+
+// On the flat-roofed rows between 三街 and 十街 a long, barred
+// stair light separates square loggias. The eastern pitched rows
+// retain their arches. Strip numbers skip 四 in street names.
+export const slotStair=s=>!s.pitched&&s.n>=3&&s.n<=8;
+export const streetRelief=s=>photographedStreet(s)||slotStair(s)||s.pitched;
+
+// Matching faces in the two renderers. The dark interior glimpsed
+// through the slot continues past the floor landings. Thin horizontal
+// iron bars stand forward of the glass, under two stepped tile caps.
+export function stairLight(front,v,bars){
+  front(-.213,.213,v+.012,2.91,9.71,'#292b30','metal');
+  if(bars)bars(-.224,.224,v+.043,2.91,9.71,'#555454',undefined,'rail',[[0,.07],[0,.91],[2,.91],[2,.07]]);
+  else for(let i=1;i<=15;i++){
+    const h=2.91+i*.419;
+    front(-.224,.224,v+.043,h,h+.041,'#676561','metal');
+  }
+  for(const side of [-1,1]){
+    const u=side*.36;
+    front(u-.115,u+.115,v+.037,9.5,9.65,'#b6b5af','plain');
+    front(u-.195,u+.195,v+.038,9.65,9.78,'#ecece7','plain');
+  }
+}
+
+// Match the single stack of end casements on the free walls in
+// cqu-block.js. The gable triangle still belongs to the roof.
+export function cquCompactEnds({s,quad}){
+  for(const d of [-1,1]){
+    if(!(d<0?s.first:s.last))continue;
+    const face=(m,v,V,y,Y,offset,c,uv,id)=>{
+      const l=s.side===d?V:v,r=s.side===d?v:V,x=d*(s.width/2+offset);
+      quad(m,[[x,y,l],[x,y,r],[x,Y,r],[x,Y,l]],c,uv,undefined,id);
+    };
+    face('plain',9.85,9.95,s.foundation,s.base+s.floors*3.12,.047,'#b0b0a4');
+    for(let j=0;j<s.floors;j++){
+      const y=s.base+j*3.12;
+      face('compactHome',3.17,4.29,y+1.225,y+2.53,.024,'#d6d6d4',
+        rect(.042,.046,.208,.147),wallSeed(s.seed,d+15,j));
+      face('plain',3.14,4.32,y+1.153,y+1.24,.089,'#cecbbf');
+    }
+  }
+}
 
 // The broad northern homes put the bathroom lights beside the stair.
 // In the south they move to the outside of the pair.
@@ -14,7 +56,7 @@ export function cquBay(s,d){
 
 const bayDepth=(s,d)=>s.road===686&&wallSeed(s.seed,d+11)%4?11.14:10.46;
 export function compactBayGlass(s,B,n){
-  if(!photographedStreet(s))return false;
+  if(!streetRelief(s))return false;
   for(const d of [-1,1]){
     const {l,r}=cquBay(s,d),seed=wallSeed(s.seed,d+11);
     const depth=bayDepth(s,d);
@@ -22,9 +64,9 @@ export function compactBayGlass(s,B,n){
       const [x,z]=cquPoint(s,u,depth);
       return [x,s.base+y,z];
     };
-    // Cut an ordinary glass cell to the physical arch. Its jambs and
-    // soffit, rather than a second painted arc, define the opening.
-    const a=s.side>0?l:r,b=s.side>0?r:l,h=s.road===686?3.12:6.24;
+    // The physical jambs and soffit define the opening. Both the
+    // arched and the rectangular loggias use a straight glass cell.
+    const a=s.side>0?l:r,b=s.side>0?r:l,h=s.road===686||s.pitched?3.12:6.24;
     const u=seed%3?.042:.54;
     B.quad(p(a,h+.89),p(b,h+.89),p(b,h+2.96),p(a,h+2.96),n,
       [[u,.046],[u+.17,.046],[u+.17,.149],[u,.149]], [.94,.98,1],seed,[.92,.97,.63,.61]);
@@ -46,17 +88,32 @@ export function compactLoggias({s,quad,at,gate}){
   const cheek=(x,v,V,h,H,c)=>quad('plain',[P(x,h,v),P(x,h,V),P(x,H,V),P(x,H,v)],c,
     undefined,[.39,.91,.95,.48]);
   const age=(d,i)=>.21+.48*(wallSeed(s.seed,d+29,i)%79)/78;
-  const foot=s.foundation-y,shaft=11.335,top=11.33;
+  const foot=s.foundation-y,shaft=11.335,top=s.pitched?6.53:11.33;
+  const slot=slotStair(s);
   face(-1.04,1.04,shaft,foot,top,wall,[.58,.62,.91,.91]);
   face(-.775,.775,shaft+.015,0,2.42,ink);
   face(-.71,.71,shaft+.024,.12,2.3,stone,undefined,'rail',rect(0,0,2,1));
-  face(-.51,.51,shaft+.018,8.53,9.16,'#272f32');
-  for(const h of [3.16,6.26]){
-    face(-.51,.51,shaft+.016,h,h+1.14,'#9a9b99',undefined,'compactHome',
-      rect(.032,.044,.209,.148),wallSeed(s.seed,5,Math.floor(h)));
+  if(slot)stairLight((l,r,v,h,H,c,m)=>face(l,r,v,h,H,c,undefined,m),shaft,face);
+  else if(s.pitched){
+    face(-.58,.58,shaft+.017,3.64,5.09,'#c2c3be',undefined,'compactHome',
+      rect(.036,.044,.209,.148),wallSeed(s.seed,5));
+    face(-.54,.54,shaft+.44,5.12,5.22,ledge);
+    slab(-.54,.54,shaft,shaft+.44,5.22,stone);
+    if(s.seed%3)face(-.451,.451,shaft+.369,5.22,5.83,wall,undefined,
+      'compactHome',rect(476/512,.225,505/512,.255));
+    if(s.seed%4){
+      face(-.715,.715,shaft+.032,2.235,2.39,'#9c291c');
+      for(const d of [-1,1])face(d*.902-.062,d*.902+.062,shaft+.022,.17,2.34,'#9c291c');
+    }
+  }else{
+    face(-.51,.51,shaft+.018,8.53,9.16,'#272f32');
+    for(const h of [3.16,6.26]){
+      face(-.51,.51,shaft+.016,h,h+1.14,'#9a9b99',undefined,'compactHome',
+        rect(.032,.044,.209,.148),wallSeed(s.seed,5,Math.floor(h)));
+    }
   }
   quad('tile',[P(-1.22,2.97,shaft),P(-1.22,2.51,11.78),P(1.22,2.51,11.78),
-    P(1.22,2.97,shaft)],'#efe8d8',rect(0,0,.23,.84));
+    P(1.22,2.97,shaft)],slot?'#fec6b7':'#efe8d8',rect(0,0,.23,.84));
   slab(-1.24,1.24,shaft,11.78,2.51,stone);
   face(-1.24,1.24,11.78,2.412,2.515,ledge);
   if(south){
@@ -69,8 +126,8 @@ export function compactLoggias({s,quad,at,gate}){
     const rear=bayDepth(s,d)-.018;
     // Dark casements replace the generic arched print, preserving the
     // curtain and light variation across the six rooms of each stair.
-    for(let j=0;j<3;j++){
-      if(j===(south?1:2))continue;
+    for(let j=0;j<s.floors;j++){
+      if(j===(south||s.pitched?1:2))continue;
       const id=wallSeed(s.seed,d+11,j),u=id%3?.545:.045;
       const h=j*3.12;
       face(L,R,Math.max(rear+.036,j?0:11.14),h+(j?.899:.21),h+2.97,
@@ -79,7 +136,7 @@ export function compactLoggias({s,quad,at,gate}){
     }
     // In the open, third-floor arches a drying bar sits behind the lip.
     const rod=wallSeed(s.seed,d+9,4);
-    if(!south&&rod%7<2){
+    if(!south&&!s.pitched&&rod%7<2){
       const h=8.46,x=(L+R)/2;
       face(L,R,10.89,h-.035,h,ink,undefined,'metal');
       const colours=['#b2b5a8','#543f51','#c27768','#536681','#ddceb1'];
@@ -95,7 +152,7 @@ export function compactLoggias({s,quad,at,gate}){
       face(x,X,10.86,foot,top,wall,[.57,.62,.91,.87]);
       if(B-A<1)continue;
       const mid=(x+X)/2;
-      for(let j=0;j<3;j++){
+      for(let j=0;j<s.floors;j++){
         const h=j*3.12,seed=wallSeed(s.seed,d+8,j),ac=seed%5<3;
         face(mid-.56,mid+.56,10.88,h+.82,h+1.91,ink);
         face(mid-.027,mid+.027,10.89,h+.82,h+1.91,'#a7a6a4');
@@ -114,24 +171,33 @@ export function compactLoggias({s,quad,at,gate}){
     cheek(d*1.04,10.86,shaft,foot,top,ledge);
     face(d*.878,d*.878+.084,shaft+.04,2.91,top,ledge);
     for(const x of [l,r])cheek(x,10.86,lip,foot,top,wall);
-    for(const x of [L,R])cheek(x,rear,lip,0,9.33,ledge);
+    for(const x of [L,R])cheek(x,rear,lip,0,3.12*s.floors-.03,ledge);
     face(l,L,lip,foot,top,wall,[.66,.73,.83,.96]);
     face(R,r,lip,foot,top,wall,[.73,.66,.96,.83]);
     face(L,R,lip,foot,.23,stone);
-    for(let j=1;j<=3;j++){
+    for(let j=1;j<=s.floors;j++){
       const h=j*3.12;
-      face(L,R,lip,h-.166,h+(j<3?.903:1.97),wall,[.99,.99,age(d,j)+.2,age(d,j+1)+.2]);
+      face(L,R,lip,h-.166,j<s.floors?h+.903:top,wall,[.99,.99,age(d,j)+.2,age(d,j+1)+.2]);
       slab(L,R,rear,lip,h-.166,'#918c80');
-      if(j<3)slab(L,R,rear,lip,h+.903,ledge);
+      if(j<s.floors)slab(L,R,rear,lip,h+.903,ledge);
     }
-    const spring=(south?1:2)*3.12+1.48,mid=(L+R)/2;
+    const spring=(south||s.pitched?1:2)*3.12+1.48,mid=(L+R)/2;
     const arc=(i,v)=>P(mid-(R-L)*.5*Math.cos(i*Math.PI/9),spring+1.338*Math.sin(i*Math.PI/9),v);
-    for(let i=0;i<9;i++){
+    if(!slot)for(let i=0;i<9;i++){
       const p=arc(i,lip),q=arc(i+1,lip);
       const A=P(p[0],spring+1.474,lip),B=P(q[0],spring+1.474,lip);
       quad('plain',[p,q,B,A],wall,undefined,[.94,.96,.63+age(d,i+1)*.53,.63+age(d,i)*.53]);
       quad('plain',[arc(i,rear),arc(i+1,rear),q,p],stone,undefined,[.29,.29,.84,.84]);
     }
+    // The narrower slot rows have straight ceramic ledges with
+    // slim shadow lines above the openings.
+    if(slot){
+      for(const h of [2.97,6.09,9.21]){
+        face(L,R,lip+.045,h,h+.07,stone);
+      }
+      continue;
+    }
+    if(s.pitched)continue;
     // Five chords carry a bowed tile fascia in front of the sliders.
     const pt=(i,h,v=lip+.36*Math.sin(Math.PI*i/5)+.008)=>P(L+(R-L)*i/5,h,v);
     for(let i=0;i<5;i++){

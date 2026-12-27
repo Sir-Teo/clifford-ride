@@ -6,7 +6,7 @@ import {villas} from './garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
 import {bquGate,fulinEntrance} from './bqu-gardens.js';
-import {photographedStreet} from './cqu-compact.js';
+import {streetRelief} from './cqu-compact.js';
 import {cquGate} from './cqu-gardens.js';
 import {hujingGate} from './hujing-gardens.js';
 import {rowDoors} from './equ-row.js';
@@ -227,7 +227,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
   if(kind==='bqu'&&fulinEntrance(s))return;
   const lake=kind==='hujing',shared=kind==='cqu';
   const {u=0,v:d,half}=lake?hujingGate(s):shared?cquGate(s):bquGate(s);
-  const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:2.24;
+  const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:shared&&s.pitched?1.53:2.24;
   // On the narrow mirrored A/B plans the last 21 cm is the gate pier.
   // Include that strip in the gate instead of squeezing another wall into it.
   const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
@@ -246,7 +246,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
     }
   }
   // Short clay awnings alternate with converted open doorways.
-  if(!lake&&s.seed%6===0&&!(shared&&photographedStreet(s))){
+  if(!lake&&s.seed%6===0&&!(shared&&streetRelief(s))){
     const y=height-.11;
     const p=(a,z,h)=>at(point(a,d+z),ground(...point(a,d))+y+h);
     R.quad(p(u-half,-.32,.074),p(u+half,-.32,.074),p(u+half,.33,-.077),p(u-half,.33,-.077),

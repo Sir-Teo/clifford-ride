@@ -12,7 +12,8 @@ const sites=fitCqu(cquSites,W.ground);
 const near=(x,y)=>Math.abs(x-y)<1e-6;
 
 function inspect(s,mats={bquTile:{}}){
-  const a=s.width/2,fits=[],lights=[],tiles=[],sheets=[],arches=[],steps=[],door=[],brows=[],boxes=[];
+  const a=s.width/2,fits=[],lights=[],tiles=[],sheets=[],arches=[],steps=[],door=[],brows=[],boxes=[],slots=[];
+  const top=s.floors*3.12;
   let triangles=0;
   function local([x,y,z]){
     return [x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
@@ -23,10 +24,11 @@ function inspect(s,mats={bquTile:{}}){
     const p=[A,B,C,D].map(local);
     for(const [u,y,v] of p){
       assert.ok(Math.abs(u)<a+.16&&v>=-.12&&v<=11.78);
-      assert.ok(y>=s.foundation-s.base-.001&&y<=11.33);
+      assert.ok(y>=s.foundation-s.base-.001&&y<=(s.pitched?7.98:11.33));
     }
     if(m==='tile')tiles.push(p);
-    if(m==='metal'&&p.some(([,y])=>y>10.9)&&p.some(([,y])=>near(y,9.36)))sheets.push(p);
+    if(m==='metal'&&p.some(([,y])=>y>top+1.54)&&p.some(([,y])=>near(y,top)))sheets.push(p);
+    if(m==='metal'&&p.every(([x,,v])=>near(Math.abs(x),.224)&&near(v,11.373)))slots.push(p);
     if(m==='dquTrim')brows.push(p);
     if(m==='foyer')door.push(p);
     if(m==='dquPane'){
@@ -49,13 +51,13 @@ function inspect(s,mats={bquTile:{}}){
     assert.ok(Math.min(w,h,d)>0&&c.every(Number.isFinite));
     assert.ok(near(yaw,-Math.atan(s.slope)));
     assert.ok(Math.abs(u)+w/2<=a+.14&&v+d/2<11.78&&v-d/2>-.12);
-    assert.ok(H>=s.foundation-s.base-.001&&H+h<=11.33);
+    assert.ok(H>=s.foundation-s.base-.001&&H+h<=(s.pitched?7.98:11.33));
     if(v+d/2>11&&H<2.41&&H+h>.01)assert.ok(Math.abs(u)-w*.5>=.77);
     boxes.push({m,u,H,v,w,h,d});
     triangles+=12;
   };
   cquBlock({mats,box,buf,rng:W.rng,lin:W.lin,fits},s);
-  return {triangles,fits,tiles,sheets,lights,arches,door,steps,brows,boxes};
+  return {triangles,fits,tiles,sheets,lights,arches,door,steps,brows,boxes,slots};
 }
 
 test('C区 school-facing roofs keep east and west aligned across both sides of the court',()=>{
@@ -69,7 +71,7 @@ test('C区 school-facing roofs keep east and west aligned across both sides of t
     if(repair){
       const [side]=repair;
       patches.push(side*s.index);
-      const clay=tiles.filter(p=>p.some(([,y])=>y>10.9));
+      const clay=tiles.filter(p=>p.some(([,y])=>y>7.78));
       for(const [faces,d] of [[sheets,side],[clay,-side]]){
         assert.equal(faces.length,2);
         for(const face of faces){
@@ -97,30 +99,33 @@ test('C区 school-facing roofs keep east and west aligned across both sides of t
   assert.deepEqual(patches,[-65,88,99,-133,162]);
 });
 
-test('C区 stair pairs preserve arched openings, street glazing and the service court on both hands',()=>{
+test('C区 paired homes preserve all three stair variants, street glazing and service courts',()=>{
   let total=0;
   const variants=new Set();
   for(const s of sites){
-    const {triangles,fits,tiles,lights,arches,door,steps,brows,boxes}=inspect(s);
+    const {triangles,fits,tiles,lights,arches,door,steps,brows,boxes,slots}=inspect(s);
     // Include the condenser instances in the detail budget.
     total+=triangles+fits.length*186;
-    const south=s.n>=17;
+    const south=s.n>=17,slot=!s.pitched&&s.n>=3&&s.n<=8,top=s.floors*3.12;
+    assert.equal(slots.length,slot?15:0);
     variants.add([s.pitched,s.side,south].join());
     assert.ok(door.some(p=>p.every(([u,,v])=>Math.abs(u)<.77&&near(v,10.817))));
     assert.ok(tiles.some(p=>p.some(([,y,v])=>v>11.7&&y>2.4&&y<3)));
-    assert.equal(tiles.some(p=>p.some(([,y])=>y>10.9)),s.pitched);
+    assert.equal(tiles.some(p=>p.some(([,y])=>near(y,7.864))),s.pitched);
     assert.equal(boxes.some(b=>near(b.u,0)&&near(b.H,9.36)&&near(b.w,1.37)),!s.pitched);
     for(const d of [-1,1]){
       const next=d<0?s.westBase:s.eastBase;
-      if(next==null||next<s.base)assert.ok(steps.some(p=>p.x*d>0&&near(p.Y,9.36)&&
-        near(p.y,next==null?s.foundation-s.base:9.36+next-s.base)));
+      if(next==null||next<s.base)assert.ok(steps.some(p=>p.x*d>0&&near(p.Y,top)&&
+        near(p.y,next==null?s.foundation-s.base:top+next-s.base)));
       const curve=arches.filter(p=>p[0][0]*d>0).flat();
-      assert.ok(curve.length>0);
       const levels=curve.map(p=>p[1]);
-      assert.ok(Math.max(...levels)-Math.min(...levels)>.8);
-      assert.ok(levels.every(y=>Math.floor(y/3.12)===(south?1:2)));
-      assert.ok(brows.some(p=>p.some(([u,y,v])=>u*d>1&&v>11.7&&y<3.2)));
-      for(let j=0;j<3;j++){
+      if(slot)assert.equal(levels.length,0);
+      else{
+        assert.ok(Math.max(...levels)-Math.min(...levels)>.8);
+        assert.ok(levels.every(y=>Math.floor(y/3.12)===(south||s.pitched?1:2)));
+      }
+      assert.equal(brows.some(p=>p.some(([u,y,v])=>u*d>1&&v>11.7&&y<3.2)),!s.pitched);
+      for(let j=0;j<s.floors;j++){
         const windows=lights.filter(p=>p.x*d>1&&Math.floor(p.y/3.12)===j);
         assert.ok(windows.some(p=>p.n>.99&&p.v>9&&p.v<11.4));
         assert.ok(windows.some(p=>p.n<-.99&&p.v<0));
@@ -129,9 +134,9 @@ test('C区 stair pairs preserve arched openings, street glazing and the service 
     for(const [kind,x,y,z,angle] of fits){
       assert.equal(kind,3);
       const v=(z-s.z-s.slope*(x-s.x))*s.side;
-      assert.ok(near(v,10.869)||near(v,-.011));
+      assert.ok(near(v,10.869)||near(v,-.011)||s.pitched&&near(v,11.339)&&near(x,s.x));
       assert.ok(Math.cos(angle)*v*s.side>0);
-      assert.ok(y-s.base>0&&y-s.base<9.36);
+      assert.ok(y-s.base>0&&y-s.base<top);
     }
   }
   assert.equal(variants.size,6);

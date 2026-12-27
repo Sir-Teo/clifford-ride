@@ -2,7 +2,7 @@
 // U points east, V out towards the street, Y starts at the entrance.
 import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
-import {cquBay,photographedStreet} from './cqu-compact.js';
+import {cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
 import {terraceSurvey,tileRepair} from './cqu-roofs.js';
 
@@ -60,7 +60,7 @@ function tools(env,s,wall){
 
 function entry(k,s,c){
   const {front,face,block,flat,panel,light}=k;
-  const e=11.33,h=s.pitched?top:10.28;
+  const e=11.33,top=s.floors*fh,h=s.pitched?top:10.28;
   const y=s.foundation-s.base;
   front(-shaft,shaft,e,y,0,shadow,'pave');
   front(-shaft,shaft,e,2.44,h,c,k.wall,undefined,undefined,[.69,.71,.95,.94]);
@@ -82,6 +82,11 @@ function entry(k,s,c){
     for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,white,'metal');
     for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,white,'metal');
     block(d*.045,1.125,10.839,.03,.263,.074,'#e0e0db','metal');
+    if(s.pitched){
+      // The doors along lower 五街 have short paired red papers.
+      if(s.seed%4)front(d*.902-.062,d*.902+.062,e+.026,.17,2.34,'#9c291c','plain');
+      continue;
+    }
     const l=d*.93-.075,r=l+.15;
     front(l,r,e+.072,2.87,h,white);
     for(const u of [l,r])face(u,e,u,e+.072,2.87,h,stone);
@@ -92,19 +97,25 @@ function entry(k,s,c){
   front(.38,.664,10.85,2.305,2.375,steel,'metal');
   // Little pitched canopy over the steel grille.
   panel('tile',[[-1.21,2.91,e],[-1.21,2.5,11.74],[1.21,2.5,11.74],[1.21,2.91,e]],
-    [.84,.8,.74],[[0,.24],[0,0],[.86,0],[.86,.24]]);
+    slotStair(s)||s.pitched?[.96,.72,.72]:[.84,.8,.74],[[0,.24],[0,0],[.86,0],[.86,.24]]);
   block(0,2.416,11.315,2.46,.086,.862,stone);
   front(1.21,-1.21,e-.004,2.5,2.91,stone);
   for(const d of [-1,1]){
     const x=1.21*d;
     panel(k.wall,[[x,2.5,11.74],[x,2.5,e],[x,2.91,e],[x,2.515,11.74]],c);
   }
-  for(let j=0;j<2;j++)light(0,e,3.035+j*fh,.976,1.19,1,wallSeed(s.seed,1,j));
-  front(-.475,.475,e+.009,8.365,9.019,'#292d2e','metal');
-  for(let i=0;i<7;i++)front(-.475,.475,e+.024,8.39+i*.092,8.416+i*.092,steel,'metal');
   if(s.pitched){
     flat(-shaft,shaft,recess,e,top,stone);
+    light(0,e,3.64,1.12,1.45,2,wallSeed(s.seed,1));
+    block(0,5.12,e+.201,1.19,.102,.486,stone);
+    if(s.seed%4)front(-.715,.715,10.874,2.235,2.39,'#9c291c','plain');
     return;
+  }
+  if(slotStair(s))stairLight(front,e);
+  else{
+    for(let j=0;j<2;j++)light(0,e,3.035+j*fh,.976,1.19,1,wallSeed(s.seed,1,j));
+    front(-.475,.475,e+.009,8.365,9.019,'#292d2e','metal');
+    for(let i=0;i<7;i++)front(-.475,.475,e+.024,8.39+i*.092,8.416+i*.092,steel,'metal');
   }
   front(shaft,-shaft,recess,top,h,stone);
   flat(-shaft,shaft,recess,e,h,c);
@@ -184,7 +195,8 @@ function washing(k,a,b,sill,seed){
 function loggia(k,s,l,r,c,id,rnd){
   const {light,flat,face,front}=k;
   const a=l+.175,b=r-.175,w=b-a,x=(a+b)/2;
-  const south=s.n>=17,archFloor=south?1:2,back=9.31;
+  const south=s.n>=17,archFloor=slotStair(s)?-1:south||s.pitched?1:2,back=9.31;
+  const top=s.floors*fh;
   const foot=s.foundation-s.base;
   front(l,r,lip,foot,0,shadow,'pave');
   front(l,r,back,0,top,'#878681');
@@ -192,9 +204,9 @@ function loggia(k,s,l,r,c,id,rnd){
   face(b,back,b,lip,0,top,c,k.wall,undefined,undefined,[.26,.9,.9,.26]);
   front(l,a,lip,0,top,c);
   front(b,r,lip,0,top,c);
-  for(let j=0;j<3;j++){
+  for(let j=0;j<s.floors;j++){
     const y=j*fh,arched=archFloor===j;
-    const enclosed=!j||rnd()<(south ? .68 : .27);
+    const enclosed=!j||rnd()<(south||s.pitched ? .68 : .27);
     const v=enclosed?lip-.289:back;
     const sill=y+(j ? .905 : .036),head=y+fh-.175;
     if(enclosed)front(a,b,v,sill,head,'#59615e','metal');
@@ -227,6 +239,11 @@ function loggia(k,s,l,r,c,id,rnd){
       if(enclosed)front(a,b,v+.051,y+1.885,y+1.951,steel,'metal');
     }
     else front(a,b,lip,head,y+fh,c);
+    if(archFloor<0&&j){
+      front(a,b,lip+.045,head,head+.07,shadow);
+      front(a,b,lip+.04,head+.07,head+.156,white);
+      flat(a,b,lip+.045,lip,head,shadow);
+    }
     const rail=wallSeed(s.seed,id+21,j);
     if(j&&!enclosed&&rail%7<2)washing(k,a,b,sill,rail);
     if(south&&j===2&&!enclosed&&rail%3!==0){
@@ -247,7 +264,7 @@ function loggia(k,s,l,r,c,id,rnd){
       }
     }
   }
-  brow(k,a,b,id+s.seed);
+  if(!s.pitched)brow(k,a,b,id+s.seed);
 }
 
 // Save whole uninterrupted panels wherever neighbouring homes meet.
@@ -255,7 +272,7 @@ function loggia(k,s,l,r,c,id,rnd){
 // need closing at a shared party wall.
 function exterior(k,s,env,d,c,rnd){
   const {angle,point,light,front,face,flat,block}=k;
-  const a=s.width/2,foot=s.foundation-s.base;
+  const a=s.width/2,foot=s.foundation-s.base,top=s.floors*fh;
   const next=d<0?s.westBase:s.eastBase,free=d<0?s.first:s.last;
   const id=d+7,wide=a>5.53;
   const {u,U,l:X,r:R}=cquBay(s,d);
@@ -276,7 +293,7 @@ function exterior(k,s,env,d,c,rnd){
     const m=rnd()>.49?1:-1;
     // Short ceramic ledges alternating with small bathroom windows.
     const w=Math.min(1.81,gap-.2);
-    for(let j=0;j<3;j++){
+    for(let j=0;j<s.floors;j++){
       const y=j*fh,seed=wallSeed(s.seed,id+6,j);
       const ac=j>0?rnd()<(photographedStreet(s)?.425:.34):
         photographedStreet(s)&&s.side<0&&seed%6===0;
@@ -297,7 +314,7 @@ function exterior(k,s,env,d,c,rnd){
     const edge=(u,w)=>d>0?[u,3.73+w,u,3.73-w]:[u,3.73-w,u,3.73+w];
     const rise=s.pitched?top:top+.52;
     block(side+.055*d,foot,9.9,.1,rise-foot,.099,'#b4b4a9','metal');
-    for(let j=0;j<3;j++){
+    for(let j=0;j<s.floors;j++){
       const y=j*fh;
       face(...edge(side+.01*d,.558),y+1.225,y+2.53,steel,'metal');
       face(...edge(side+.026*d,.52),y+1.24,y+2.49,
@@ -312,7 +329,7 @@ function exterior(k,s,env,d,c,rnd){
   outer(a,0,0,0);
   const pipe=.518*a*d;
   block(pipe,foot,-.043,.097,top+(s.pitched ? 0 : .42)-foot,.091,'#c7c6bc','metal');
-  for(let j=0;j<3;j++){
+  for(let j=0;j<s.floors;j++){
     const seed=wallSeed(s.seed,id+10,j),y=j*fh;
     light(d*a*.258,0,y+.84,Math.min(2.13,a*.374),1.58,2,seed,-1);
     light(d*a*.739,0,y+1.39,Math.min(1.36,a*.317),.873,2,seed+1,-1);
@@ -348,7 +365,7 @@ function exterior(k,s,env,d,c,rnd){
 }
 
 function pitched(k,s,rnd){
-  const {front,block,panel,flat}=k,a=s.width/2;
+  const {front,block,panel,flat}=k,a=s.width/2,top=s.floors*fh;
   const ridge=5.68,high=top+1.624,repair=tileRepair(s);
   flat(-a,a,11.56,-.116,top-.095,stone);
   // At the shallow angle across the track, the pale firebreaks are
@@ -466,6 +483,8 @@ export function cquBlock(env,s){
   const k=tools(env,s,terraceMosaic(env)),rnd=env.rng(s.seed);
   const c=['#dbd8cf','#edece4','#c3c3ba','#d1cfc8'][rnd()*4|0];
   entry(k,s,c);
+  if(s.pitched&&env.fits&&s.seed%3)env.fits.push([3,...k.point(0,5.573,11.339),
+    k.angle+(s.side<0?Math.PI:0),1,1,[.76,.77,.71]]);
   for(const d of [-1,1])exterior(k,s,env,d,c,rnd);
   if(s.pitched)pitched(k,s,rnd);
   else terrace(k,s,rnd);

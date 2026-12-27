@@ -337,6 +337,11 @@ export function compactBlocks(tops,env){
       // Keep the outer two gables of each run and every stepped return.
       if(site&&(t.terrace||row.kind==='cqu')&&(i===1||i===3)){
         const neighbour=i===1?row.east:row.west;
+        if(neighbour==null&&row.kind==='cqu'){
+          // cquStreetDetails supplies the single stack of small casements.
+          R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#f7f7f2'),undefined,[.54,.53,.99,.98]);
+          continue;
+        }
         if(neighbour!=null){
           if(site.base<=neighbour)continue;
           if(pitched){

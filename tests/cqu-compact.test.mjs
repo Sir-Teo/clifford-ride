@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import roofs from '../data/compact.json' with {type:'json'};
+import {frontageIndex} from '../compact-frontages.js';
 import {compactBayGlass,photographedStreet} from '../cqu-compact.js';
 import {cquStreetDetails} from '../cqu-gardens.js';
 
@@ -9,10 +11,60 @@ W.setData(data);
 W.prepRoads();
 const sites=W.D.cqu.sites;
 
-test('the compact arch openings keep the signed street floor and a recessed room behind each',()=>{
+test('the 92 low terraces share their eaves and number of storeys with the exported roofs',()=>{
+  const lookup=frontageIndex(W.D,roofs);
+  let count=0;
+  for(const t of roofs){
+    const row=lookup(t);
+    if(row?.kind!=='cqu')continue;
+    const {s}=row;
+    assert.equal(t.floors,s.floors);
+    assert.ok(Math.abs(t.top-s.base-(s.pitched?7.98:11.33))<.0051);
+    if(s.pitched)count++;
+  }
+  assert.equal(count,92);
+});
+
+test('free ends have one casement per storey and slotted stairs keep their barred light',()=>{
+  let ends=0,slots=0,count=0;
+  for(const s of sites){
+    const cells={};
+    cquStreetDetails({...W,buf:m=>cells[m]??=new W.Buf()},[s]);
+    const slot=!s.pitched&&s.n>=3&&s.n<=8;
+    const visible=new Set(),doors=[];
+    for(const [m,b] of Object.entries(cells)){
+      if(!photographedStreet(s))count+=b.nv;
+      for(let i=0;i<b.nv;i+=4){
+        const p=Array.from({length:4},(_,j)=>{
+          const [x,y,z]=b.P.slice(3*(i+j),3*(i+j)+3),u=x-s.x;
+          return [u,y-s.base,(z-s.z-s.slope*u)*s.side];
+        });
+        assert.ok(p.flat().every(Number.isFinite));
+        if(s.pitched)assert.ok(p.every(([,h])=>h<6.54));
+        if(m==='rail'&&p.every(([u])=>Math.abs(u)<.225))doors.push(p);
+        if(m==='compactHome'&&p.every(([u])=>Math.abs(u)>s.width/2)){
+          assert.ok(p.every(([,h,v])=>v>3.16&&v<4.3&&h<3.12*s.floors));
+          visible.add([Math.sign(p[0][0]),Math.floor(p[0][1]/3.12)].join());
+        }
+      }
+    }
+    ends+=s.first+s.last;
+    assert.equal(visible.size,(s.first+s.last)*s.floors);
+    assert.equal(doors.length,slot?1:0);
+    if(slot){
+      const levels=doors[0].map(p=>p[1]);
+      assert.ok(Math.min(...levels)<2.92&&Math.max(...levels)>9.7);
+      slots++;
+    }
+  }
+  assert.deepEqual([ends,slots],[272,154]);
+  assert.ok(count<98000,count+' compact street detail vertices');
+});
+
+test('the compact openings keep the photographed floor and a recessed room behind each',()=>{
   let homes=0;
   for(const s of sites){
-    const b=new W.Buf(),applies=s.road===261||s.road===686;
+    const b=new W.Buf(),applies=s.road===261||s.road===686||s.pitched||s.n>=3&&s.n<=8;
     assert.equal(compactBayGlass(s,b,[0,0,s.side]),applies);
     if(!applies){assert.equal(b.nv,0);continue}
     homes++;
@@ -21,11 +73,11 @@ test('the compact arch openings keep the signed street floor and a recessed room
       const [x,y,z]=b.P.slice(i*3,i*3+3);
       const depth=(z-s.z-(x-s.x)*s.slope)*s.side;
       assert.ok(depth>10.4&&depth<11.16);
-      assert.equal(Math.floor((y-s.base)/3.12),s.road===686?1:2);
+      assert.equal(Math.floor((y-s.base)/3.12),s.road===686||s.pitched?1:2);
       assert.ok((x-s.x)*(i<4?-1:1)>1.04);
     }
   }
-  assert.equal(homes,48);
+  assert.equal(homes,48+92+154);
 });
 
 test('projecting hoods, low clipping and hanging baskets fit the compact street budget',()=>{

@@ -4,7 +4,7 @@
 // planting and replacement privacy panels are illustrative.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {cquPoint,cquRoads} from './cqu-site.js';
-import {compactLoggias,photographedStreet} from './cqu-compact.js';
+import {compactLoggias,cquCompactEnds,photographedStreet,slotStair,streetRelief} from './cqu-compact.js';
 import {cquTreeWell} from './cqu-parking.js';
 import {wallSeed} from './architecture.js';
 import {spatialHash} from './navigation.js';
@@ -192,7 +192,7 @@ function path({s,gate,at,quad,steps,start,end,surface}){
 const iron='#302d29',cream='#e4e0cf',stained='#cbc5b2';
 const strip=n=>[[0,0],[n,0],[n,1],[0,1]];
 function entrance({s,gate,at,post,quad,face,surface,collision}){
-  const centre=gate-.24,h=Math.max(s.base+1.85,surface(0,centre)+2.04);
+  const centre=gate-.24,h=Math.max(s.base+1.85,surface(0,centre)+2.04)-(s.pitched?.76:0);
   const i=cquRoads.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
   const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/768,1-(y+3+(1-v)*114)/720]);
   for(const side of [-1,1]){
@@ -282,7 +282,7 @@ function shelter({s,gate,post,face,quad},side,y,Y){
 // A narrow clipped strip joins the existing bushes along the base of
 // the tiled walls, within the 24 cm parking setback. Keep the gate clear.
 function hedge({s,gate,at,quad},side){
-  const width=s.width/2-1.65,N=Math.ceil(width/1.44),seed=s.seed+side;
+  const width=s.width/2-1.65,N=Math.ceil(width/(slotStair(s)?2.4:1.44)),seed=s.seed+side;
   const p=(i,height,v)=>{
     const u=side*(1.65+width*i/N);
     return [u,at(u,gate)+height,v];
@@ -308,14 +308,16 @@ function garden(entry,side,plants){
   const u=side*1.56,U=side*a,v=gate-.12;
   const colour=random()<.48?cream:stained;
   const low=Math.min(at(u,v),at(U,v))-.34;
-  const y=Math.max(s.base+.67,at(u,v)+.89),Y=Math.max(s.base+.67,at(U,v)+.89);
+  const drop=s.pitched?.297:0;
+  const y=Math.max(s.base+.67,at(u,v)+.89)-drop,Y=Math.max(s.base+.67,at(U,v)+.89)-drop;
   const panel=(m,c,f,l,h,uv)=>quad(m,[[u,y+l,f],[U,Y+l,f],[U,Y+h,f],[u,y+h,f]],c,uv);
   for(const f of [gate,gate-.24])quad(tile,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
     colour,undefined,[.46,.53,.91,.96]);
   quad(tile,[[u,y,gate],[U,Y,gate],[U,Y,gate-.24],[u,y,gate-.24]],cream);
-  panel('cquIron',iron,v,0,1.06,strip(Math.round(Math.abs(U-u)/.32)));
-  panel('metal','#423a31',v+.016,.94,.975);
-  if(random()<.21)panel('plain',random()<.6?'#475939':'#53605e',v-.027,.13,.91);
+  const rail=s.pitched?.546:1.06;
+  panel('cquIron',iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
+  panel('metal','#423a31',v+.016,rail-.12,rail-.085);
+  if(random()<.21)panel('plain',random()<.6?'#475939':'#53605e',v-.027,.13,rail-.15);
   collision(side*.96,v,U,v);
 
   // One small raised bed behind each rail. A few families also use
@@ -327,21 +329,22 @@ function garden(entry,side,plants){
     plants.push({x:X,z:Z,k:2,s:size,y,azimuth,c:flower?[2.84,.5,.81]:[1.09,1.34,.78]});
   };
   add(X,t-.027,z,Math.min(.39+random()*.105,(z-11.79)/.85),random()<.19);
-  baskets(entry,u,U,y,Y,add);
-  if(photographedStreet(s))hedge(entry,side);
+  if(!s.pitched)baskets(entry,u,U,y,Y,add);
+  if(streetRelief(s))hedge(entry,side);
   shelter(entry,side,y,Y);
 
   // The shared party wall and post belong to the home on the west.
   if(side<0&&!end)return;
   const edge=side*(a-(end?.105:0)),pivot=side*(a-(end?.2:0));
-  const top=Y+1.125;
+  const top=Y+rail+.065;
   post(pivot,gate-.21,.4,.42,low,top,colour);
   if(random()<.41){
     post(pivot,gate-.22,.26,.26,top,top+.21,random()<.5?'#995a3e':'#5e6761','plain');
     add(pivot,top+.19,gate-.22,.27,random()<.4);
   }
   const rear=11.4,bottom=Math.min(low,at(edge,rear)-.3);
-  const head=Math.max(top,s.base+2.1,(s.eastBase??s.base)+2.1);
+  const height=s.pitched?1.21:2.1;
+  const head=Math.max(top,s.base+height,(s.eastBase??s.base)+height);
   for(const x of [edge-.1,edge+.1])quad(tile,[[x,bottom,rear],[x,bottom,gate-.4],
     [x,top,gate-.4],[x,head,rear]],cream);
   quad(tile,[[edge-.1,head,rear],[edge+.1,head,rear],[edge+.1,top,gate-.4],[edge-.1,top,gate-.4]],cream);
@@ -362,13 +365,15 @@ export function cquAprons(env,sites){
 export function cquStreetDetails(env,sites){
   if(!sites?.length)return;
   for(const e of approaches(sites,env.ground).entries){
-    if(!photographedStreet(e.s)||env.roads[e.s.road]?.i!==e.s.road)continue;
+    if(env.roads[e.s.road]?.i!==e.s.road)continue;
     const local=kit(env,e);
+    cquCompactEnds(local);
+    if(!streetRelief(e.s))continue;
     compactLoggias(local);
     for(const side of [-1,1]){
       const u=side*1.56,U=side*e.s.width/2;
       const high=x=>local.at(x,e.gate)+.86;
-      baskets(local,u,U,high(u),high(U),()=>{});
+      if(photographedStreet(e.s))baskets(local,u,U,high(u),high(U),()=>{});
       hedge(local,side);
     }
   }

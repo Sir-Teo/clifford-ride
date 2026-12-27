@@ -76,7 +76,7 @@ function plan(){
           // Wider north verge on 绿怡南路 accommodates perpendicular parking.
           const z=(north.z(x)+south.z(x))/2+side*1.6-(n===16?2:0);
           const kerb=u=>side*(face.z(x+u)-z-slope*u)-face.offset;
-          const s={n,group,pitched,side,width,slope,x,z,index,depth:11.4,floors:3,
+          const s={n,group,pitched,side,width,slope,x,z,index,depth:11.4,floors:pitched?2:3,
             first:j===0,last:j===k-1,road:face.i,kerb,seed:24977+index*379};
           const h=width/2;
           s.p=[[-h,0],[h,0],[h,s.depth],[-h,s.depth]].map(([u,v])=>cquPoint(s,u,v));
