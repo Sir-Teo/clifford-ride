@@ -62,15 +62,17 @@ test('the entire compact export including gate panels and garage bays stays with
   }
   assert.ok(vertices<350000,vertices);
   assert.ok(bytes<=3*1024*1024,bytes);
-  const {U,nv}=cells.compactHome;
+  const {U,C,nv}=cells.compactHome;
+  const switches=[0,0,0,0];
   let gates=0,garages=0;
   for(let i=0;i<nv;i+=4){
     if(U[2*i+1]<.75)continue;
-    if(U[2*i]===1/512)gates++;
+    if(U[2*i]===1/512){gates++;switches[C[i*4+3]&3]++}
     if(U[2*i]===417/512)garages++;
   }
   assert.equal(gates,1035+738+590+366+208);
   assert.equal(garages,78);
+  assert.ok(switches.every(n=>n>100),switches);
   for(const hash of ['#aqu','#bqu','#cqu','#equ','#ride9','#hujing','#haojing']){
     const {x,z,h}=rideStart(hash);
     for(const [a,b,c,d] of walls){
@@ -93,5 +95,10 @@ test('the lakeside approaches and E parking share surveyed trees, paths and car 
   assert.ok(hupanPlants.filter(t=>t.hupanPlanter).length>40);
   for(const {x,z} of cars)assert.ok(equGround.lift(x,z)>=.056);
   for(const {P,nv} of Object.values(cells))assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
+  // Besides the two jambs at each garage, only the Fuxiang street globe
+  // uses the home material here. Its public light has both switches on.
+  const {C,nv}=cells.compactHome;
+  assert.ok(nv>78*8);
+  for(let i=0;i<nv-78*8;i++)assert.equal(C[4*i+3]&3,3);
   assert.ok(cells.pave.nv>5000&&cells.pave.nv<50000,cells.pave.nv);
 });

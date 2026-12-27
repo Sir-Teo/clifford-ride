@@ -1,6 +1,7 @@
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {towerWalk,springWalks} from './compact-tower-walks.js';
@@ -42,7 +43,7 @@ function windows(high,night){
   }
   if(high)towerPaint(g,lamp);
   else {
-    frontagePaint(g);
+    frontagePaint(g,lamp);
     for(const ctx of [g,lamp]){
       ctx.translate(0,128);
       ctx.scale(1,.75);
@@ -71,6 +72,7 @@ function windows(high,night){
     rect(x-4,y-4,w+8,h+8,'#bfbcb2');
     rect(x-2,y-2,w+4,h+4,metal);
     if(porch){
+      porchLight(g,lamp);
       rect(x,y,w,h,'#2a2421');
       for(const l of [x+3,x+35]){
         rect(l,y+4,30,92,'#593e2c');

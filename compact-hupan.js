@@ -1,5 +1,6 @@
 // Both the street mesh and the panel atlas use the same projections.
 // Local U follows the frontage, D points out towards the paving.
+import {lampUV,lampID} from './compact-lanterns.js';
 import {hupanWestDoor} from './hupan-west.js';
 import {hupanEastDoor,hupanEastGarage} from './hupan-east.js';
 
@@ -16,10 +17,10 @@ export function hupanOpenings(s){
 export function hupanPortico({buf,lin},s){
   const {west,car,half,door,front}=hupanOpenings(s);
   const {front:f,z,base,garageY,index}=s;
-  const b=buf('white',front,z);
+  const b=buf('white',front,z),id=lampID(front,z,true);
   const point=(u,h,d)=>[front+f*d,base+h,z+f*u];
   const chalk=lin('#f8f7f0'),edge=lin('#cec6b7'),shade=lin('#b8afa0');
-  const dark=lin('#443731'),soffit=lin('#baad96');
+  const dark=lin('#443731'),soffit=lin('#baad96'),uvTint=lin('#ffedc6');
   const N=[f,0,0],uv=[[0,0],[1,0],[1,1],[0,1]];
   const face=(u,v,y,Y,d,c)=>b.quad(point(u,y,d),point(v,y,d),point(v,Y,d),point(u,Y,d),N,uv,c);
   function opening(u,r,spring,rise,d,low,entry){
@@ -41,7 +42,9 @@ export function hupanPortico({buf,lin},s){
       if(entry){
         const mid=(x+X)/2,h=west?1.95:1.78;
         face(mid-.097,mid+.097,h-.205,h+.205,d+.024,dark);
-        face(mid-.065,mid+.065,h-.132,h+.132,d+.03,lin('#fae2b8'));
+        const lamp=(a,v)=>point(mid+a*.065,h+v*.132,d+.03);
+        buf('compactHome',front,z).quad(lamp(-1,-1),lamp(1,-1),lamp(1,1),lamp(-1,1),
+          N,[lampUV,lampUV,lampUV,lampUV],uvTint,id);
       }
     }
     b.quad(point(u-r-.26,3.09,0),point(u+r+.26,3.09,0),

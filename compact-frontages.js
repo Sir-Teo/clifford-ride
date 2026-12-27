@@ -1,5 +1,7 @@
 // Keep all window lights and frontage panels in the two existing home
 // sheets. The upper 128 pixels hold five kinds of street-level details.
+import {wallSeed} from './architecture.js';
+import {gateLights,lampID} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
@@ -13,7 +15,7 @@ import {hupanOpenings} from './compact-hupan.js';
 import {hujingCover} from './hujing-survey.js';
 import {terraceSurvey} from './cqu-roofs.js';
 
-export function frontagePaint(g){
+export function frontagePaint(g,lamp){
   const fill=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
   const iron='#34302f';
   fill(0,0,512,128,'#eeeae0');
@@ -40,6 +42,7 @@ export function frontagePaint(g){
     fill(x,3,11,3,'#6b655e59');
     fill(x,1,11,2,'#fffefa');
   }
+  gateLights(g,lamp);
   fill(83,13,10,9,'#145591');fill(85,16,6,2,'#ffffda');
   fill(108,26,104,46,'#767f7b');
   for(let i=0;i<11;i++)for(let j=0;j<4;j++){
@@ -99,8 +102,9 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
   function panel(a,b,n,style,height,base,finish=wall){
     const [u,U]=spans[style].map(i=>i/512);
     const y=base??ground(...a)-.11,Y=base??ground(...b)-.11;
+    const id=style==='gate'?lampID(a[0],a[1],kind==='hujing'):undefined;
     B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
-      [[u,.756],[U,.756],[U,.995],[u,.995]],finish,undefined,[.56,.57,.99,.98]);
+      [[u,.756],[U,.756],[U,.995],[u,.995]],finish,id,[.56,.57,.99,.98]);
     if(style!=='garage')walls?.push([...a,...b]);
   }
   function deck(u,d,width,depth,c){
@@ -158,8 +162,9 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     const n=[-v*Math.sin(s.a),0,v*Math.cos(s.a)];
     const panelAt=(a,b,y,Y,u,U)=>{
       const l=equPoint(s,a,depth),r=equPoint(s,b,depth);
+      const id=wallSeed(Math.round(l[0]*100),Math.round(l[1]*100));
       B.quad(at(l,y),at(r,y),at(r,Y),at(l,Y),n,[[u,.001],[U,.001],
-        [U,t.floors*3/16-.002],[u,t.floors*3/16-.002]],wall,undefined,[.66,.66,1,1]);
+        [U,t.floors*3/16-.002],[u,t.floors*3/16-.002]],wall,id,[.66,.66,1,1]);
     };
     for(const [i,{u,base}] of doors.entries()){
       const a=i*w-s.w/2,b=a+w,y=base-.06;

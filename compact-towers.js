@@ -1,6 +1,7 @@
 // Mid-rise and high-rise elevations from the same ordered rings as the
 // detailed renderer. See docs/compact-towers.md for the source photographs.
 import {xiaofengSites} from './xiaofeng-site.js';
+import {fixtureLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 
 const key=t=>t.p.map(([x,z])=>[Math.round(x*100),Math.round(z*100)]).join(' ');
@@ -150,7 +151,7 @@ export function compactRooms(m,high){
         float id=floor(vColor.a*65535.+.5);
         vec2 room=floor(vMapUv*vec2(4.,16./3.))+vec2(mod(id,256.),floor(id/256.))*vec2(.739,.853);
         ${roomHash}
-        ${occupancy}
+        ${fixtureLight} else { ${occupancy} }
       `);
   };
 }

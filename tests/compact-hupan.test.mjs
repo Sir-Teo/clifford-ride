@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {lampID,lampUV} from '../compact-lanterns.js';
 import {hupanOpenings,hupanPortico,shadeDrive} from '../compact-hupan.js';
 import {fitHupan,laneX} from '../hupan-site.js';
 import {compactStreets} from '../compact-streets.js';
@@ -11,11 +12,19 @@ W.prepRoads();
 const sites=W.D.hupan.sites.map(s=>fitHupan(s,W.ground));
 
 test('the narrow Haojing entrances stay straight and the broad ones carry two arches',()=>{
-  let westCount=0,vertices=0;
+  let westCount=0,vertices=0,lit=0;
   for(const s of sites){
-    const b=new W.Buf();
+    const b=new W.Buf(),lamps=new W.Buf();
     const {west,door,car,half,front}=hupanOpenings(s);
-    hupanPortico({lin:W.lin,buf:m=>{assert.equal(m,'white');return b}},s);
+    hupanPortico({lin:W.lin,buf:m=>({white:b,compactHome:lamps})[m]},s);
+    assert.equal(lamps.nv,8);
+    const id=lampID(front,s.z,true);
+    assert.ok((id&3)===0||(id&3)===3);
+    if(id&3)lit++;
+    for(let i=0;i<lamps.nv;i++){
+      assert.equal(lamps.C[i*4+3],id);
+      assert.deepEqual(Array.from(lamps.U.subarray(i*2,i*2+2)),lampUV);
+    }
     assert.ok(Math.abs(door-car)>half+.86+.255+.192);
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
     const points=[];
@@ -31,20 +40,22 @@ test('the narrow Haojing entrances stay straight and the broad ones carry two ar
       assert.equal(at(u,spring+rise),!west);
     }
     if(west)westCount++;
-    vertices+=b.nv;
+    vertices+=b.nv+lamps.nv;
   }
   assert.equal(westCount,46);
   assert.equal(sites.length-westCount,32);
   assert.ok(vertices<9000);
+  assert.ok(lit>22&&lit<60,lit);
 });
 
-test('all 78 porticos and step edges use a single existing finish, with no extra maps',()=>{
+test('the 78 porticos and paired lights share existing finishes with no extra maps',()=>{
   const cells={},mats={},noop=()=>{};
   compactStreets({D:{hupan:W.D.hupan},buf:k=>cells[k]??=new W.Buf(),
     roads:[],ground:W.ground,lin:W.lin,box:noop,walls:[],mats});
   assert.deepEqual(Object.keys(mats),[]);
   const b=cells.white;
-  assert.ok(b.nv<11000);
+  assert.equal(cells.compactHome.nv,78*8);
+  assert.ok(b.nv+cells.compactHome.nv<11000);
   assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
   assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
 });

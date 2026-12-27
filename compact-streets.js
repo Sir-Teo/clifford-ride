@@ -1,5 +1,7 @@
 // Street-level additions use the full survey coordinates, but omit the
 // rear gardens, room furniture and individually meshed ironwork.
+import {SphereGeometry} from './lib/three.module.min.js';
+import {lampUV} from './compact-lanterns.js';
 import {fuxiangCorner} from './aqu-corner.js';
 import {aquSigns} from './aqu-ride.js';
 import {fulinCorner} from './bqu-corner.js';
@@ -143,9 +145,25 @@ function lakeVillas(env,sites){
   return plants;
 }
 
+// Fuxiang Eighth Street has a single globe beside the two nameplates.
+// A fixed UV picks the middle of the lit panel. Its default alpha leaves
+// this public fixture on throughout the evening and night.
+function signGlobe({buf,lin}){
+  return (material,x,y,z,r,c)=>{
+    const b=buf('compactHome',x,z),k=b.nv,rgb=lin(c);
+    const sphere=new SphereGeometry(r,12,8);
+    const {position,normal}=sphere.attributes;
+    for(let i=0;i<position.count;i++)
+      b.v(x+position.getX(i),y+position.getY(i),z+position.getZ(i),
+        normal.getX(i),normal.getY(i),normal.getZ(i),...lampUV,...rgb);
+    for(const i of sphere.index.array)b.tri(k+i);
+    sphere.dispose();
+  };
+}
+
 export function compactStreets(env){
   const {D}=env;
-  if(D.aqu)for(const args of aquSigns)fuxiangCorner(env,...args);
+  if(D.aqu)for(const args of aquSigns)fuxiangCorner({...env,ball:signGlobe(env)},...args);
   if(D.bqu)fulinCorner(env);
   return {
     hupanPlants:D.hupan?lakeVillas(env,D.hupan.sites):[],
