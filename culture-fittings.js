@@ -30,13 +30,19 @@ export function courtEdges({box,cyl,solid,ground}){
     const y=floor(x,-391.4)+1.12;
     box('metal',x,y,-391.27,w,.759,.074,'#dad7c4');
     box('plain',x,y+.518,-391.223,w-.062,.206,.041,c);
-    for(let j=0;j<4;j++)box('plain',x,y+.108+j*.103,-391.221,w*(j===0?.48:.78),.029,.036,'#757970');
+    for(let j=0;j<5;j++)for(const side of [-1,1]){
+      box('plain',x+side*w*.235,y+.069+j*.089,-391.221,w*(j===0?.26:.35),.022,.036,'#757970');
+    }
+    for(const side of [-1,1]){
+      box('metal',x+side*w*.485,y-.023,-391.27,.032,.818,.102,steel);
+      box('metal',x,y+.369+side*.375,-391.27,w,.037,.107,steel);
+    }
   }
   for(const [x,w] of [[693.4,7.7],[725.5,5.9]]){
-    const y=ground(x,-391.4)+2.84;
+    const y=ground(x,-391.4)+3.125;
     for(const s of [-1,1]){
-      box('metal',x+s*(w/2-.19),y-2.77,-391.294,.16,3.61,.155,green);
-      box('metal',x,y+s*.609-.041,-391.266,w+.087,.083,.184,'#a2ae99');
+      box('metal',x+s*(w/2-.19),y-3.11,-391.294,.16,3.69,.155,green);
+      box('metal',x,y+s*.453-.041,-391.266,w+.087,.083,.184,'#a2ae99');
     }
   }
   // Raised hinges and open leaves fold along the existing south fence.
@@ -47,4 +53,60 @@ export function courtEdges({box,cyl,solid,ground}){
     for(const h of [.284,1.33,2.51])box('metal',x+s*.798,y+h,z+.097,1.58,.069,.064,green);
     for(let i=1;i<=7;i++)box('metal',x+s*i*.225,y+.31,z+.097,.037,2.24,.042,green);
   }
+}
+
+// The long edge of the shelter follows the east fence of the training
+// area. A bowed centre, shallow valances and folded corners catch light.
+export function coveredRow({ground,box,solid,buf,lin}){
+  const x=733.55,z=-422.64,y=ground(x,z)+.104;
+  const green='#3c6c5c',pale='#bac1b9',b=buf('cultureTrim',x,z);
+  const at=(u,v)=>[x+u,y+2.79-.18*u*u-.012*Math.cos(4*v),z+v];
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(let i=0;i<8;i++){
+    const a=(i-4)*.31,c=a+.31,dx=(a+c)*.18,k=1/Math.hypot(1,dx);
+    b.quad(at(a,-3.17),at(a,3.17),at(c,3.17),at(c,-3.17),[dx*k,k,0],uv,lin(green));
+    b.quad(at(c,-3.17),at(c,3.17),at(a,3.17),at(a,-3.17),[-dx*k,-k,0],uv,lin('#375545'));
+  }
+  for(const s of [-1,1]){
+    for(const t of [-1,1]){
+      const X=x+s*1.13,Z=z+t*3;
+      box('metal',X,y-.09,Z,.073,2.64,.073,pale);
+      box('metal',X,y+.026,Z,.183,.092,.182,'#6b7472');
+      solid(X,Z,.18,.18);
+    }
+    box('metal',x+s*1.13,y+2.426,z,.081,.079,6.12,pale);
+    for(let i=0;i<45;i++){
+      const v=z+(i-22)*.14,X=x+s*(1.227+.019*Math.cos(i*2.09));
+      box('metal',X,y+2.24+.016*Math.sin(i*1.81),v,.053,.306,.149,i%3?green:'#477663',.08*Math.sin(i*7));
+    }
+    box('metal',x,y+2.427,z+s*3.1,2.47,.108,.065,green);
+  }
+  for(let i=-3;i<=3;i++){
+    const Z=z+i*.738;
+    box('plain',x,y+.436,Z,.55,.096,.636,'#bd4736');
+    box('plain',x+.246,y+.52,Z,.079,.498,.622,'#b54135',0,0,-.11);
+    box('metal',x,y,Z,.13,.444,.124,'#46504c');
+  }
+  solid(x,z,.65,5.13);
+}
+
+// Light folding chairs along the tennis baseline in the night photograph.
+// Keep them within the outer metre, west of the open gate.
+export function baselineSeats({ground,box,solid}){
+  for(const [x,z,c] of [[688.46,-392.06,'#cccabc'],[691.22,-392.05,'#9b9d8a'],
+    [692.05,-392.06,'#bfbeb3'],[693.06,-392.22,'#a8aea1']]){
+    const y=ground(x,z)+.104;
+    box('plain',x,y+.412,z,.457,.048,.435,c);
+    box('plain',x,y+.674,z+.228,.47,.169,.042,c,.013,-.14);
+    for(const u of [-.21,.21]){
+      box('metal',x+u,y+.295,z+.207,.021,.501,.023,'#8b9691',0,.128);
+      for(const v of [-1,1])box('metal',x+u,y-.077,z,.023,.588,.023,'#89958e',0,v*.76);
+    }
+    solid(x,z,.48,.526);
+  }
+  const x=689.75,z=-392.07,y=ground(x,z)+.104;
+  box('plain',x,y+.672,z,1.15,.062,.576,'#e3ddd0');
+  for(const a of [-1,1])for(const b of [-1,1])
+    box('metal',x+a*.503,y,z+b*.219,.038,.68,.034,'#8b9993');
+  solid(x,z,1.12,.56);
 }

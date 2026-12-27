@@ -1,9 +1,10 @@
 // 祈福文化会所网球场. The name refers to the courts. The two halls
 // retain unnamed records pending confirmation of their uses.
 import * as T from './lib/three.module.min.js';
+import {courtBanks as floodlights,lightBanks} from './culture-lights.js';
 import {lightCourt} from './court-lighting.js';
 import {atClubBay,atClubThreshold,clubBays,clubEntries,clubParking,clubShade,clubThresholds} from './culture-approach.js';
-import {courtEdges} from './culture-fittings.js';
+import {courtEdges,coveredRow,baselineSeats} from './culture-fittings.js';
 import {wallSeed} from './architecture.js';
 
 const hash=a=>Array.isArray(a)?a.reduce((h,n)=>Math.imul(31,h)+n|0,0):null;
@@ -39,7 +40,7 @@ const walks=[[634,-457.6,677.1,-445.1],[636.3,-471,641,-457.6],[651,-458,669,-45
   [669.5,-445.1,673,-427],[673,-430.5,732,-427],[687,-432,692,-430.5],
   [639.2,-445.1,668.8,-444.8],...clubEntries,
   [606.4,-435.2,613,-428.8],[606.4,-408.45,613,-401.95]];
-const plays=[[719,-418.3,26,13.8],[719,-400,28,14.4],[743.6,-404.9,12.8,22.7]];
+const plays=[[716.5,-418.3,23.4,14.6],[719,-400,28,14.4],[743.6,-404.9,12.8,22.7]];
 const courtRects=plays.map(([x,z,w,d])=>rect(x-w/2,z-d/2,x+w/2,z+d/2));
 const lanes=[679,695],netZ=-409.2;
 const trees=[[617,-479],[623,-483],[630,-483],[639,-480],[644,-472],
@@ -167,11 +168,9 @@ function hall(env,b,i){
   tops.push({p,st:5,name:'',lo,floors:2,top:roof+(i?.75:1.28),cultureClub:true});
 }
 
-// Court photos show blue singles and doubles areas with green surrounds,
-// two transverse basketball games and a shorter practice area to the east.
-const floodlights=[[671,-421],[671,-399],[703,-421],[703,-400],[735.6,-421],
-  [735.6,-400],[751.7,-414],[751.7,-398],[719,-427],[719,-391.4],[687,-391.4]];
-const green='#44805e',red='#b45642';
+// The northern slab combines one basketball half with a short practice
+// court. The other two games run across the south and along the east.
+const green='#62885f',red='#ab5546';
 function paint(env){
   const {patch,speck}=env;
   for(const [a,b,c,d] of walks){
@@ -211,10 +210,33 @@ function paint(env){
     g.beginPath();g.arc(0,0,R,0,2*Math.PI);g.clip();g.translate(-R,-R);speck(g,w,h,6200,.077);
   },.114);
 
+  // The upper slab has one large key in the west and two short keys
+  // facing each other across the east side. Only the latter use yellow.
+  function training(g,w,h){
+    g.save();
+    g.translate(-w/2,-h/2);
+    g.lineWidth=.093;g.strokeStyle='#f4f0e4';
+    g.fillStyle=green;g.fillRect(0,0,w,h);g.strokeRect(0,0,w,h);
+    g.fillStyle=red;g.fillRect(0,h/2-2.45,5.8,4.9);g.strokeRect(0,h/2-2.45,5.8,4.9);
+    g.beginPath();g.arc(5.8,h/2,1.8,-Math.PI/2,Math.PI/2);g.stroke();
+    g.beginPath();g.arc(1.575,h/2,6.75,-1.38,1.38);g.stroke();
+    g.beginPath();g.arc(14.2,h/2,1.78,Math.PI/2,1.5*Math.PI);g.fill();g.stroke();
+    g.beginPath();g.moveTo(14.2,0);g.lineTo(14.2,h);g.stroke();
+    g.translate(19.4,h/2);
+    g.strokeStyle='#e7ce65';
+    g.beginPath();g.arc(0,0,1.02,0,2*Math.PI);g.fill();g.stroke();
+    g.beginPath();g.moveTo(-4,0);g.lineTo(4,0);g.stroke();
+    for(let j=0;j<2;j++){
+      g.rotate(Math.PI);
+      g.fillRect(-1.56,-h/2,3.12,3.1);g.strokeRect(-1.56,-h/2,3.12,3.1);
+      g.beginPath();g.arc(0,-h/2,3.56,0,Math.PI);g.stroke();
+    }
+    g.restore();
+  }
   function basket(g,w,h){
     g.save();g.scale(w/28,h/15);
     g.fillStyle=green;g.fillRect(-14,-7.5,28,15);
-    g.lineWidth=.078;g.strokeStyle='#f2f0de';
+    g.lineWidth=.093;g.strokeStyle='#f2f0de';
     g.strokeRect(-14,-7.5,28,15);
     g.beginPath();g.moveTo(0,-7.5);g.lineTo(0,7.5);g.stroke();
     g.fillStyle=red;
@@ -231,11 +253,11 @@ function paint(env){
   }
   for(const [k,[a,b,c,d]] of apron.entries()){
     const surface=patch(a,b,c,d,27,(g,w,h)=>{
-      g.fillStyle=k?red:green;g.fillRect(0,0,w,h);
+      g.fillStyle=k?'#9c5348':'#578363';g.fillRect(0,0,w,h);
       if(!k){
         for(const x of lanes){
           g.save();g.translate(x-a,netZ-b);
-          g.fillStyle='#3767a0';g.fillRect(-5.485,-11.885,10.97,23.77);
+          g.fillStyle='#456eac';g.fillRect(-5.485,-11.885,10.97,23.77);
           g.lineWidth=.075;g.strokeStyle='#f9f7ec';
           g.strokeRect(-5.485,-11.885,10.97,23.77);
           g.strokeRect(-4.115,-11.885,8.23,23.77);
@@ -245,9 +267,11 @@ function paint(env){
         }
       }else{
         const subset=k===1?plays.slice(0,2):plays.slice(2);
-        for(const [x,z,W,D] of subset){
+        for(const game of subset){
+          const [x,z,W,D]=game;
           g.save();g.translate(x-a,z-b);
-          if(k===1)basket(g,W,D);
+          if(game===plays[0])training(g,W,D);
+          else if(k===1)basket(g,W,D);
           else {g.rotate(Math.PI/2);basket(g,D,W)}
           g.restore();
         }
@@ -262,18 +286,17 @@ function paint(env){
           g.stroke();
         }
         if(k===1){
-          // The short yellow cross-court marking visible on the north half.
-          g.strokeStyle='#d7c767';g.lineWidth=.083;
-          g.strokeRect(16,1.8,10.6,13.8);g.strokeRect(19.35,1.8,4,3);
-          g.beginPath();g.arc(21.3,1.8,5.13,0,Math.PI);g.stroke();
+          // The yellow training rectangle crosses onto the south slab.
+          g.strokeStyle='#dcc254';g.lineWidth=.083;
+          g.strokeRect(17.2,10.65,9.8,9.8);
         }
       }
       // Fine slab seams pass through the painted areas.
       g.strokeStyle='rgba(24,38,36,.3)';g.lineWidth=.037;
       for(let i=0;i<w;i+=5.31)for(let j=0;j<h;j+=5.07)g.strokeRect(i,j,5.31,5.07);
       speck(g,w,h,w*h*7,.033);
-    },.104);
-    lightCourt(surface,env.night,floodlights,8,.58);
+    },.104,.91,false);
+    lightCourt(surface,env.night,floodlights,8,1.03);
   }
 }
 
@@ -295,6 +318,25 @@ function meshMaterial(mats){
     roughness:.15,metalness:.2,side:T.DoubleSide,depthWrite:false});
 }
 const forest='#234939';
+// A windbreak hangs below the centre rail on the tennis divider.
+// Its hem clears the court and the cloth pulls taut at each fence post.
+// Expose the lighter east mesh where the photographs show the other hoops.
+function windbreak({buf,lin},x,z,Z,y,Y){
+  const b=buf('cultureTrim',x,z),segments=12;
+  const at=(j,r)=>{
+    const a=j/segments,t=Math.sin(Math.PI*a),p=10*a+.072*z;
+    const bow=.06*t+.026*Math.sin(p*3+r)*t;
+    const height=.188+r*1.705-(.072+.053*(1-r))*t+.039*Math.sin(p)*t*(1-r);
+    return [x+.051+bow,y+(Y-y)*a+height,z+(Z-z)*a];
+  };
+  for(let j=0;j<segments;j++){
+    const a=at(j,0),d=at(j,1),c=at(j+1,1),p=at(j+1,0);
+    const k=(a[0]-p[0])/(p[2]-a[2]),n=1/Math.hypot(k,1);
+    const tint=lin(j%4===2?'#355e50':'#3c6858');
+    b.quad(a,d,c,p,[n,0,n*k],uv(1,1),tint);
+    b.quad(p,c,d,a,[-n,0,-n*k],uv(1,1),tint);
+  }
+}
 function screen(env,a,b,h=3.55,drape=false){
   const {ground,walls,box,buf,lin}=env;
   const {L,ry,pos}=wallFace(env,a,b),n=h<2?6:Math.ceil(L/3.15);
@@ -312,18 +354,26 @@ function screen(env,a,b,h=3.55,drape=false){
         [sx,0,sz],uv(L/n*d,h*d),lin(c));
     };
     panel('cultureMesh',Y,V,forest,3.5);
-    if(drape&&i!==0)panel('plain',y+1.98,v+1.98,'#336f58',.72,.022);
+    if(drape&&i!==0)windbreak(env,x,z,w,y,v);
     if(h>2){
       const bottom=(y+v)/2;
       const pitch=Math.atan2(v-y,L/n);
       const length=Math.hypot(L/n,v-y);
       box('metal',(x+u)/2,bottom+1.76,(z+w)/2,length,.052,.055,sage,ry,0,pitch);
+      if(!drape){
+        box('metal',(x+u)/2,bottom+.124,(z+w)/2,length,.049,.062,sage,ry,0,pitch);
+      }
       if(z===-391.4&&w===z){
         box('plain',(x+u)/2,bottom-.129,z,length,.29,.19,'#a9a294',ry,0,pitch);
         box('metal',x,y+.13,z,.157,.239,.17,forest);
       }
     }
     if(h>2||!i)post(x,y,z,Y);
+    if(h<2&&i===n/2)box('plain',x,y,z,.047,Y-y,.041,white);
+    if(h>2){
+      box('metal',x,y+.036,z,.149,.12,.145,'#56645f');
+      box('metal',x,Y+.069,z,.096,.045,.097,'#759086');
+    }
     if(i===n-1)post(u,v,w,V);
     box('metal',(x+u)/2,(Y+V)/2-.021,(z+w)/2,Math.hypot(L/n,V-Y),.067,.068,h>2?sage:white,
       ry,0,Math.atan2(V-Y,L/n));
@@ -331,23 +381,31 @@ function screen(env,a,b,h=3.55,drape=false){
   walls.push([...a,...b]);
 }
 
-function basketball(env,x,z,ry){
+function basketball(env,x,z,ry,short=false){
   const {ground,box,buf,lin,solid}=env;
   const y=ground(x,z)+.104,s=Math.sin(ry),c=Math.cos(ry);
   const at=(u,h,t)=>[x+c*u+s*t,y+h,z-s*u+c*t];
   const bar=(u,h,t,w,H,d,C,m='metal')=>box(m,...at(u,h,t),w,H,d,C,ry);
   bar(0,0,0,.16,3.3,.16,forest);
-  bar(0,.04,0,.36,1.85,.35,'#234b68','plain');
+  bar(0,.04,0,.36,1.85,.35,short?'#364244':'#28517d','plain');
+  if(short){
+    bar(0,.02,-.24,.91,.28,1.03,'#272d31');
+    solid(x,z-.24*c,.91,1.03);
+  }
+  for(const h of [.26,1.55])bar(0,h,0,.379,.044,.366,short?'#697268':'#50719b');
+  for(const u of [-1,1])box('metal',...at(u*.32,3.48,.63),.045,.05,1.455,
+    short?'#3b4946':'#306557',ry+u*.45,-.296);
   bar(0,3.26,.60,.11,.11,1.37,forest);
   box('metal',...at(0,2.72,.54),.103,.09,1.48,sage,ry,-.72);
   solid(x,z,.38,.38,ry);
   bar(0,2.89,1.23,1.82,1.08,.05,'#8ba5a8','cultureGlass');
-  for(const [w,b,h,C] of [[1.82,2.89,1.08,iron],[.60,3.055,.46,white]]){
+  for(const [w,b,h,C] of [[1.82,2.89,1.08,'#b1b6ae'],[.60,3.055,.46,white]]){
     for(const k of [-1,1]){
       bar(k*w/2,b,1.28,.049,h,.046,C);
       bar(0,b+(k+1)*h/2,1.28,w,.05,.046,C);
     }
   }
+  bar(0,2.869,1.245,1.86,.081,.11,'#b44a35');
   bar(0,3.02,1.365,.16,.065,.225,'#be4f30');
   // Tapered hanging net under the hoop with a separate orange rim.
   const circle=(i,r,h)=>at(r*Math.sin(i*Math.PI/8),h,1.6+r*Math.cos(i*Math.PI/8));
@@ -370,7 +428,10 @@ function courts(site){
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');
   };
-  night?.push([trim,.34]);
+  night?.push([trim,.58]);
+  mats.cultureMesh.emissive.set(0x829e95);
+  mats.cultureMesh.emissiveIntensity=0;
+  night?.push([mats.cultureMesh,.28]);
   mats.cultureGlass.emissive.set(0xb8cfcf);
   mats.cultureGlass.emissiveIntensity=0;
   night?.push([mats.cultureGlass,.14]);
@@ -382,47 +443,25 @@ function courts(site){
     [[729.7,-391.4],[701.6,-391.4]],[[697.4,-391.4],[671,-391.4]],
     [[671,-391.4],[671,-412.3]],[[671,-416],[671,-427]],
     [[703,-427],[703,-394.8]],[[735.6,-418],[735.6,-395.3]]
-  ])screen(env,a,b,3.55,a[0]===703||a[0]===735.6&&b[0]===735.6);
+  ])screen(env,a,b,3.55,a[0]===703);
   for(const x of lanes)screen(env,[x-6.39,netZ],[x+6.39,netZ],1);
-  for(const [x,z,w,d] of plays)for(const q of [-1,1]){
-    if(w>d)basketball(env,x+q*w/2,z,-q*Math.PI/2);
-    else basketball(env,x,z+q*d/2,q<0?0:Math.PI);
-  }
-  const lamp=env.mats.cultureFlood=new T.MeshStandardMaterial({color:0xf6f6ea,
-    emissive:0xfff8ef,emissiveIntensity:0,roughness:.4});
-  env.night?.push([lamp,4.1]);
-  for(const [x,z] of floodlights){
-    const y=ground(x,z)+.104;
-    box('metal',x,y,z,.19,8.16,.19,forest);
-    box('metal',x,y+7.89,z,2.32,.13,.12,iron);
-    box('metal',x,y+.11,z,.317,1.48,.311,'#314f51');
-    for(let j=-1;j<=1;j++){
-      const pitch=z< -409?.48:-.48;
-      box('metal',x+j*.75,y+7.87,z,.64,.142,.51,iron,0,pitch);
-      box('cultureFlood',x+j*.75,y+7.848,z-.04*Math.sign(pitch),.578,.037,.462,'#fff8df',0,pitch);
+  const [x,z,w,d]=plays[0];
+  basketball(env,x-w/2,z,Math.PI/2);
+  for(const q of [-1,1]){
+    basketball(env,x-w/2+19.4,z+q*d/2,q<0?0:Math.PI,true);
+    for(const [cx,cz,W,D] of plays.slice(1)){
+      if(W>D)basketball(env,cx+q*W/2,cz,-q*Math.PI/2);
+      else basketball(env,cx,cz+q*D/2,q<0?0:Math.PI);
     }
   }
-  // Small covered sideline seat row with an open green valance.
-  for(const [x,z] of [[733.25,-425.35],[740,-417.15]]){
-    const y=ground(x,z)+.104;
-    for(const q of [-1,1]){
-      box('metal',x+q*1.95,y,z,.075,2.5,.075,iron);
-      solid(x+q*1.95,z,.11,.11);
-      box('plain',x,y+2.4,z+q*.47,4.43,.073,1.07,sage,0,q*.19);
-    }
-    box('plain',x,y+2.17,z+.94,4.42,.24,.045,sage);
-    for(let j=-2;j<=2;j++){
-      box('plain',x+j*.68,y+.44,z,.62,.125,.6,'#b84b35');
-      box('plain',x+j*.68,y+.54,z-.285,.62,.51,.108,'#b84b35');
-      box('metal',x+j*.68,y,z,.19,.44,.19,iron);
-    }
-    solid(x,z,3.45,.63);
-  }
+  lightBanks(env);
+  coveredRow(env);
+  baselineSeats(env);
   courtEdges(env);
   for(const [x,w,t] of [[693.4,7.7,'祈福文化会所网球场'],[725.5,5.9,'篮球场']]){
-    const y=ground(x,-391.4)+2.84;
-    box('metal',x,y-.6,-391.29,w,1.2,.115,forest);
-    sign(t,x,y,-391.21,0,w-.15,.96,{fg:white,glow:.19});
+    const y=ground(x,-391.4)+3.125;
+    box('metal',x,y-.43,-391.29,w,.86,.115,forest);
+    sign(t,x,y,-391.21,0,w-.15,.74,{fg:white,glow:.19});
   }
 }
 

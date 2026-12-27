@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {courtBanks} from '../culture-lights.js';
 import data from '../data/world.json' with {type:'json'};
 import {atClubBay,clubEntries,clubParking} from '../culture-approach.js';
 import {cultureClubModel,makeCultureClub,cultureClubMap as plan,cultureClubBlocked,cultureClubLift} from '../culture-club.js';
@@ -8,13 +9,13 @@ import {cultureClubModel,makeCultureClub,cultureClubMap as plan,cultureClubBlock
 W.setData(data);
 W.prepRoads();
 const d=cultureClubModel(data),site=d.cultureClub;
-const panels={},boxes=[],signs=[],walls=[],tops=[],solids=[],mats={},patches=[];
+const night=[],panels={},boxes=[],signs=[],walls=[],tops=[],solids=[],mats={},patches=[];
 const items=makeCultureClub({ground:W.ground,lin:W.lin,buf:k=>panels[k]??=new W.Buf(),
   box:(...a)=>boxes.push(a),cyl:(...a)=>boxes.push(a),solid:(...a)=>solids.push(a),
   sign:(...a)=>signs.push(a),speck:()=>{},patch:(x,z,X,Z,px,draw,lift)=>{
     draw(new Proxy({}, {get:(t,k)=>t[k]??(()=>{})}),X-x,Z-z);
     patches.push([x,z,X,Z,lift]);
-  },walls,tops,mats},site);
+  },walls,tops,mats,night},site);
 // The last group must exactly match the estimated parking layout. Check
 // the planting separately so an invalid landscape type still fails.
 const n=clubParking().length,plants=items.slice(0,-n),cars=items.slice(-n);
@@ -33,10 +34,17 @@ test('west hall preserves its source and the added north hall yields to newer ge
     {...data,buildings:[...data.buildings,site.plan[1]]}])assert.equal(cultureClubModel(src),src);
 });
 
-test('two doubles courts and the crosswise basketball pair plus shorter eastern court',()=>{
+test('two doubles courts, five numbered basketball ends and two training baskets',()=>{
   assert.equal(plan.tennis.length,2);
   assert.equal(plan.courts.length,3);
-  assert.equal(solids.filter(s=>s[2]===.38&&s[3]===.38).length,6);
+  const poles=solids.filter(s=>s[2]===.38&&s[3]===.38);
+  assert.equal(poles.length,7);
+  for(const [X,Z] of [[704.8,-418.3],[724.2,-425.6],[724.2,-411]]){
+    assert.ok(poles.some(([x,z])=>Math.hypot(x-X,z-Z)<.001));
+  }
+  const bases=solids.filter(s=>s[2]===.91);
+  assert.equal(bases.length,2);
+  assert.ok(bases.every(([x,z])=>Math.abs(z+418.3)>7.3&&Math.abs(x-724.2)<.001));
   assert.ok(signs.some(([t])=>t==='祈福文化会所网球场'));
   for(const [[x,z],,[X,Z]] of plan.tennis){
     assert.ok(Math.abs(X-x-10.97)<.001&&Math.abs(Z-z-23.77)<.001);
@@ -132,4 +140,32 @@ test('the open gates, sideline stools and tied shades leave the playing surfaces
       assert.ok(Math.abs(u-x)>w/2+1.68||d>5);
     }
   }
+});
+
+test('the arched seating row faces the practice court without obstructing a gate or sideline',()=>{
+  const row=solids.filter(([x,z])=>x>732&&x<735&&z< -419);
+  assert.equal(row.filter(([, ,w])=>w===.18).length,4);
+  assert.ok(row.some(([, ,w,d])=>w===.65&&d>5));
+  for(const [x,z,w,d] of row){
+    assert.ok(x-w/2>plan.courts[0][2][0]&&x+w/2<735.6&&z-d/2> -427);
+  }
+  for(const [x,limit] of [[699.5,-399],[731.5,-414]]){
+    for(const [u,z,w,d] of solids)if(z+d/2>limit&&z-d/2< -382){
+      assert.ok(Math.abs(u-x)>w/2+.8);
+    }
+  }
+});
+
+test('court lights aim both ways at shared fences and the halo fades with time of day',()=>{
+  const count=courtBanks.reduce((n,bank)=>n+(bank[4]?6:3),0);
+  assert.equal(count,42);
+  assert.equal(boxes.filter(([mat])=>mat==='cultureFlood').length,count);
+  assert.equal(panels.cultureScatter.nv,4*count);
+  const glow=mats.cultureScatter;
+  assert.equal(glow.depthWrite,false);
+  assert.equal(glow.uniforms.strength.value,0);
+  const [,power]=night.find(([mat])=>mat===glow);
+  glow.emissiveIntensity=.6*power;
+  assert.equal(glow.uniforms.strength.value,.6);
+  glow.emissiveIntensity=0;
 });
