@@ -16,21 +16,23 @@ laundryFront({tops,items,V,lin:W.lin,buf:name=>name==='gardenSpray'?foliage:mesh
 test('the roof and four visible condenser positions follow the portrait reference',()=>{
   assert.equal(laundryLook('#lakeview',W.ground),undefined);
   const {x,z,d,p,yaw,focus,fov}=laundryLook('#laundry',W.ground);
-  const c=new T.PerspectiveCamera(fov,.75,.1,9000),y=W.ground(x,z)+focus;
+  const c=new T.PerspectiveCamera(fov,959/1280,.1,9000),y=W.ground(x,z)+focus;
   c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
   c.lookAt(x,y,z);c.updateMatrixWorld();
   assert.ok(!tops.some(t=>W.inside(t.p,c.position.x,c.position.z)));
   const project=([,x,y,z,,h,d])=>{
     const v=V(x,y+h/2,z+d/2).project(c);
     assert.ok(v.z>0&&v.z<1);
-    return [(1+v.x)*480,(1-v.y)*640];
+    return [(1+v.x)*959/2,(1-v.y)*640];
   };
   const condensers=boxes.filter(b=>b[4]===.827).map(project);
   assert.equal(condensers.length,5);
   for(const [u,v] of [[171,716],[428,728],[603,717],[168,855]])
-    assert.ok(condensers.some(([X,Y])=>Math.abs(X-u)<51&&Math.abs(Y-v)<35));
+    assert.ok(condensers.some(([X,Y])=>Math.abs(X-u)<20&&Math.abs(Y-v)<12));
   const [,top]=project(boxes.find(b=>b[4]===23.31));
   assert.ok(Math.abs(top-641)<10);
+  const [a,b]=project(boxes.find(q=>q[4]===4.786));
+  assert.ok(Math.abs(a-419)<23&&Math.abs(b-682)<9);
 });
 
 test('eleven hanging shirts have solid folds and separate hooks on two rods',()=>{

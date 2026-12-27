@@ -18,4 +18,6 @@ The camera sits roughly 16 m above the courtyard with a 64.8° vertical field of
 
 The close view also shows a slim roof cord, bars across the lower left window, curtains and vertical weather marks beneath the ledges. The model adds these in both quality settings. Each courtyard crown blends into groups of smaller, differently lit shoots using the existing garden leaf atlas. The middle canopy reaches just below the hanging clothes, while the right canopy rises past the roof. The branch distribution and leaf shapes are illustrative. The original photograph shows daylight only.
 
+At the photograph’s 959 × 1280 aspect ratio, the camera keeps each of the four visible condenser centres within 20 pixels horizontally and 12 pixels vertically of its estimated position. The lintel and roof centre provide two more alignment checks. Narrower window frames, a higher rail, alternating shirt folds and uneven streaks along the concrete drip edge follow the portrait. The tree crowns still cover part of the towel. These measurements describe this viewpoint, without establishing survey dimensions.
+
 Run `node --test tests/laundry-view.test.mjs` to check the projected roof and visible condensers, the two rails, vent slats, pipe clearances, canopy heights and mesh normals. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

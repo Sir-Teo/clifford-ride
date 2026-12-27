@@ -4,8 +4,8 @@ import {laundryFoliage} from './laundry-foliage.js';
 const x=-45.35,z=-473.2,roof=41.65;
 export function laundryLook(hash,ground){
   if(hash!=='#laundry')return;
-  const d=16.96,yaw=-.302,p=-.094;
-  return {x:x-.535,z,d,yaw,p,focus:roof-.78-ground(x-.535,z)-Math.sin(p)*d,
+  const d=17.18,yaw=-.289,p=-.086;
+  return {x:x-.087,z,d,yaw,p,focus:roof-.78-ground(x-.087,z)-Math.sin(p)*d,
     fov:64.8,minHorizontalFov:47,minD:7};
 }
 
@@ -13,7 +13,7 @@ const ivory='#ebeae5',edge='#c1c2bc',iron='#292d30',uv=[[0,0],[1,0],[1,1],[0,1]]
 // One condenser on its shelf. An annular guard surrounds a recessed intake.
 // The copper return line runs down to the through-wall connection.
 function condenser({part,bar,face},u,y,d,screen=false){
-  part(u,y-.111,d+.284,1.054,.106,.59,edge);
+  part(u,y-.111,d+.284,1.054,.106,.59,'#aaa89f');
   part(u,y,d+.28,.827,.595,.386,screen?'#c8c4b9':'#dedfdd');
   part(u-.407,y+.04,d+.276,.037,.506,.301,'#586567','metal');
   for(let i=0;i<5;i++)part(u-.426,y+.091*i+.078,d+.282,.018,.018,.326,edge);
@@ -44,7 +44,7 @@ function condenser({part,bar,face},u,y,d,screen=false){
 // Cross sections through a shirt on a hanger. Each section narrows below
 // the sleeves. Twist and vertical folds vary along the rail and down the hem.
 function shirt({bar,face},u,y,d,i,c){
-  const angle=1.05+.22*Math.sin(i*3.5),length=.515+.078*(i%4);
+  const angle=1.19+.18*Math.sin(i*3.5),length=.515+.078*(i%4);
   const point=(t,v,w=0)=>{
     const a=angle+.14*v,f=.023*Math.sin(t*10+i+v*.5)+w;
     return [u+t*Math.cos(a)+f*Math.sin(a)+.038*v*v,y-v*length-.171,
@@ -56,8 +56,8 @@ function shirt({bar,face},u,y,d,i,c){
   const at=(k,j,w)=>point((k/4-1)*widths[j],heights[j]+(j===5?.026*Math.cos(k*2.47+i):0),w);
   for(let j=0;j<5;j++){
     for(let k=0;k<8;k++)for(const s of [-1,1]){
-      const w=s*.031;
-      face(at(k,j,w),at(k+1,j,w),at(k+1,j+1,w),at(k,j+1,w),c,s);
+      const w=s*.031,shade=.77+.19*Math.sin(k*2.18+i+.17*j);
+      face(at(k,j,w),at(k+1,j,w),at(k+1,j+1,w),at(k,j+1,w),c,s,shade);
     }
     for(const k of [0,8])face(at(k,j,-.031),at(k,j,.031),at(k,j+1,.031),at(k,j+1,-.031),c,k? -1:1);
   }
@@ -78,29 +78,29 @@ function runoff(wall,u,h,w,n){
 
 function balcony(env,h,upper){
   const {part,bar,face}=env;
-  const sill=h-3.71,rail=sill+1.05;
+  const sill=h-3.34,rail=sill+1.05;
   part(-1.413,sill-.17,1.12,4.55,.18,2.24,edge);
   for(const [u,w] of [[-2.617,1.775],[-.135,1.428]]){
-    part(u,sill,1.38,w,2.71,.09,'#1c242c','metal');
+    part(u,sill,1.38,w,2.48,.09,'#1c242c','metal');
     part(u+.11,sill+.08,1.434,w*.75,2.29,.039,'#304b51','metal');
     for(const y of [sill+.204,rail-.127,rail])part(u,y,2.15,w+.37,.04,.047,iron,'metal');
     for(let j=0;j<=16;j++)part(u+(j/16-.5)*(w+.345),sill,2.148,.022,1.083,.02,iron,'metal');
     if(!upper)continue;
-    const y=h-(u< -1?1.324:1.612);
+    const y=h-(u< -1?1.221:1.502);
     bar([u-w/2,y,2.024],[u+w/2,y,2.024],.031,'#747773');
     for(const s of [-1,1])bar([u+s*w*.465,h-1,2.024],[u+s*w*.465,y,2.024],.018,'#929a98');
     const colors=u< -1?['#98d5bc','#e7edf1','#515e78','#ead2c6','#a4b7cd','#f1e6da']:
       ['#7a7791','#e1eef1','#4c9978','#b6a6df','#d0d7dc'];
     colors.forEach((c,i)=>shirt(env,u+(i-(colors.length-1)*.5)*.172,y,2.024,i,c));
   }
-  part(-1.352,sill,1.58,1.068,2.77,.54,'#92928c');
+  part(-1.352,sill,1.58,1.068,2.53,.54,'#92928c');
   if(!upper)return;
-  condenser(env,-1.357,h-1.984,1.863,true);
+  condenser(env,-1.357,h-1.867,1.863,true);
   // Thin hoist cord from the roof and the projecting right-hand rail end.
   bar([-1.176,.197,2.274],[-1.176,-1.427,2.274],.019,edge);
   bar([-1.176,.197,2.274],[-1.176,.014,1.643],.022,edge);
-  bar([-.743,-1.613,2.024],[.958,-1.52,2.304],.025,'#8c867b');
-  bar([.958,-1.52,2.304],[.688,-1.033,2.097],.018,iron);
+  bar([-.743,-1.502,2.024],[.958,-1.422,2.304],.025,'#8c867b');
+  bar([.958,-1.422,2.304],[.688,-1.033,2.097],.018,iron);
   // Towel folded over the top rail.
   const p=(k,v)=>[-2.974+k*.081,rail+.056-v*.46,2.213+.019*Math.cos(k*2.5)+.05*v];
   for(let k=0;k<8;k++){
@@ -120,11 +120,11 @@ export function laundryFront({tops,box,buf,beam,V,lin,items,mats}){
   const p=([u,y,d])=>V(x+u,Y+y,z+d);
   const part=(u,y,d,w,h,b,c,m='plain')=>box(m,x+u,Y+y,z+d,w,h,b,c);
   const bar=(a,b,w,c)=>beam('metal',p(a),p(b),w,w,c);
-  const face=(a,b,c,d,color,side=1)=>{
+  const face=(a,b,c,d,color,side=1,shade=1)=>{
     const A=p(a),B=p(b),C=p(c),D=p(d);
     const n=B.clone().sub(A).cross(D.clone().sub(A)).normalize();
     if(n.z*side<0)n.negate();
-    Q.quad(A.toArray(),B.toArray(),C.toArray(),D.toArray(),n.toArray(),uv,lin(color));
+    Q.quad(A.toArray(),B.toArray(),C.toArray(),D.toArray(),n.toArray(),uv,lin(color).map(k=>k*shade));
   };
   const env={part,bar,face};
   // The roof return meets the existing tiled ridge. Project the two
@@ -141,22 +141,22 @@ export function laundryFront({tops,box,buf,beam,V,lin,items,mats}){
   }
   for(const h of [0,-3.1]){
     for(const [u,w] of [[-10.152,1.693],[-8.19,.73],[-6.617,1.217],[-4.153,.687],[2.994,.823],[5.301,1.495],[7.141,.771],[8.706,1.108],[10.392,.88]]){
-      part(u,h-2.892,1.351,w+.106,1.578,.061,'#434b50','metal');
+      part(u,h-2.533,1.351,w+.106,1.371,.061,'#434b50','metal');
       const lit=(u< -6&&h<0||u>3&&h===0)&&mats?.lobbyGlass;
-      part(u,h-2.828,1.394,w,1.46,.045,lit?'#7c958f':'#3e5a60',lit?'lobbyGlass':'metal');
-      for(let j=0;j<3;j++)part(u-w*.31+j*w*.1,h-2.798,1.422,w*.1,1.4,.014,
+      part(u,h-2.474,1.394,w,1.253,.045,lit?'#7c958f':'#3e5a60',lit?'lobbyGlass':'metal');
+      for(let j=0;j<3;j++)part(u-w*.31+j*w*.1,h-2.444,1.422,w*.1,1.193,.014,
         j%2?'#798c8b':'#657777','white');
-      part(u,h-2.855,1.447,.052,1.514,.051,iron,'metal');
-      part(u,h-2.911,1.412,w+.133,.065,.22,edge);
+      part(u,h-2.503,1.447,.052,1.307,.051,iron,'metal');
+      part(u,h-2.559,1.412,w+.133,.065,.22,edge);
       if(!h)part(u,-.939,1.382,w+.44,.101,.151,ivory);
     }
-    condenser(env,-5.244,h?h-.658:-1.823,1.387);
-    condenser(env,1.664,h-1.779,1.387);
+    condenser(env,-5.244,h?h-.537:-1.757,1.387);
+    condenser(env,1.664,h-1.709,1.387);
     balcony(env,h,!h);
   }
-  runoff(Q,-6.617,-2.91,1.265,22);
+  runoff(Q,-6.617,-2.56,1.265,22);
   runoff(Q,-5.244,-1.933,.916,15);
-  runoff(Q,-4.153,-2.91,.743,11);
+  runoff(Q,-4.153,-2.56,.743,11);
   runoff(Q,-5.249,-4.686,.873,14);
   // Empty service niche, cable loop and the second shelf below the
   // lower-left unit. The recess is suggested by shaded reveals.
@@ -175,27 +175,34 @@ export function laundryFront({tops,box,buf,beam,V,lin,items,mats}){
   for(const h of [0,-3.1]){
     for(let i=0;i<7;i++){
       const u=-7.148+i*.073,depth=1.435+.006*Math.sin(i*2.53);
-      part(u,h-2.798,depth,.073,1.394,.008,
+      part(u,h-2.444,depth,.073,1.187,.008,
         ['#738181','#849492','#626f71','#546262'][i%4],'white');
     }
-    for(const u of [-7.104,-6.125])part(u,h-2.84,1.451,.027,1.478,.025,'#333639','metal');
+    for(const u of [-7.104,-6.125])part(u,h-2.543,1.451,.027,1.294,.025,'#333639','metal');
   }
-  for(let i=0;i<9;i++)part(-7.162+i*.135,-5.928,1.494,.012,1.468,.021,'#606260','metal');
-  for(const h of [-5.796,-5.21,-5.109,-4.533])
+  for(let i=0;i<9;i++)part(-7.162+i*.135,-5.666,1.494,.012,1.26,.021,'#606260','metal');
+  for(const h of [-5.595,-5.21,-5.109,-4.533])
     part(-6.617,h,1.503,1.223,.022,.012,'#6f7673','metal');
   for(const u of [-3.598,.803])part(u,-6.891,1.752,.22,5.98,.865,ivory);
   part(-1.412,-1.086,1.692,4.786,.336,1.323,'#97968e');
   for(const h of [-1.09,-.854])part(-1.412,h,2.326,4.83,.058,.112,'#575951');
-  // Broken runoff marks under the outer drip edge and along the shelf.
-  for(let i=0;i<57;i++){
-    const run=.035+.137*(.5+.5*Math.sin(i*17.14))*(.69+.31*Math.cos(i*.4));
-    part(-3.723+.082*i,-.849-run,2.36,.027+.031*(1+Math.cos(i*7.4)),run,.02,
-      i%3?'#74736c':'#909189','white');
+  // Uneven water marks below the exposed drip. Three rows share
+  // the same vertical break points so the stain fades into the concrete.
+  const edgeAt=(i,j)=>{
+    const width=4.76/40,u=-3.792+i*width;
+    const variance=Math.sin(i*2.7)*.35+Math.cos(i*1.19)*.29+Math.cos(i*.493)*.36;
+    const level=[-1.061,-1+.047*variance,-.92+.026*variance,-.841][j];
+    const value=[.46,.62,.38,.12][j]*(1+.39*variance);
+    return [[x+u,Y+level,z+2.36],value];
+  };
+  for(let i=0;i<40;i++)for(let j=0;j<3;j++){
+    const q=[edgeAt(i,j),edgeAt(i+1,j),edgeAt(i+1,j+1),edgeAt(i,j+1)];
+    Q.quad(...q.map(([v])=>v),[0,0,1],uv,[.55,.518,.479],undefined,q.map(([,v])=>v));
   }
   // Broad crowns mark the flanks. The smaller crown in the foreground
   // stops just under the washing, preserving the sightline across the lane.
   for(const [u,d,s,stretch,azimuth,crown] of [
-    [-2.32,5.673,1.56,1.146,1.32,0],[4.932,6.25,1.37,1.74,3.61,1],
+    [-2.32,5.673,1.56,1.156,1.32,0],[5.252,6.25,1.37,1.74,3.61,1],
     [-6.64,5.65,.97,1.49,4.67,0],[-2.82,8.59,1.061,1.656,.89,3],
     [1.48,10.23,1.136,1.68,1.87,3]
   ])items.push({x:x+u,z:z+d,k:0,s,stretch,azimuth,crown,c:[.465,.56,.51]});
