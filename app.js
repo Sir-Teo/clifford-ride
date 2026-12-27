@@ -339,14 +339,17 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
    // Photo 3. Wisps of high cloud cross the blue gap above the towers.
    // Sample in world direction so they move through the view when panning.
    vec2 a=vec2(dot(v.xz,vec2(.955,.296)),y);
-   float along=a.y-.22*a.x-.20*smoothstep(.14,.41,-a.x);
-   float feathers=fb(vec2(11.*a.x+tm*.006,41.*along));
-   float veil=fb(vec2(26.*a.x+tm*.011,116.*along+feathers*3.5));
-   float edge=smoothstep(.12,.45,abs(a.x));
-   float ribbon=1.-smoothstep(.015,.135,abs(along-.28-.05*feathers));
-   float plume=smoothstep(.19,.77,.59*feathers+.41*veil);
-   float low=1.-smoothstep(.012,.055,abs(y-.05+.05*a.x));
-   c=mix(c,cl,(.42*ribbon+.32*low+.05)*edge*plume);
+   // Two separate wind-sheared wisps. The blue opening remains
+   // clear above the balconies. A thinner low cloud sits to the west.
+   float along=a.y-.075*a.x;
+   float feathers=fb(vec2(13.*a.x+tm*.006,56.*along));
+   float veil=fb(vec2(31.*a.x+tm*.011,149.*along+feathers*4.2));
+   float right=smoothstep(.28,.59,a.x);
+   float ribbon=1.-smoothstep(.008,.079,abs(along-.331-.04*feathers));
+   float plume=smoothstep(.29,.76,.63*feathers+.37*veil);
+   float low=(1.-smoothstep(.012,.057,abs(y-.044+.026*a.x)))*smoothstep(.1,.53,-a.x);
+   float high=smoothstep(.46,.7,y)*smoothstep(.08,.42,abs(a.x));
+   c=mix(c,cl,(.25*ribbon*right+.38*low+.045*high)*plume);
  }
  else if(v.y>.015&&cov<1.){vec2 p=v.xz/(v.y+.12)*1.15+tm*.004;float f=fb(p*1.3),k=smoothstep(cov,cov+.26,f),e=fb(p*1.3+sd.xz*.16);vec3 w=cl*mix(.66,1.12,smoothstep(.0,.3,f-e+.16));c=mix(c,w,k*.9*smoothstep(.015,.2,v.y));}
  ${rainClouds}
@@ -458,7 +461,7 @@ function setTime(i){
   // night and weather transitions available from the same camera.
   if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden','#terrace'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
-    SU.top.value.set(SU.cirrus.value?'#015bd0':gardenHash==='#garden'?'#0372f0':gardenHash==='#no2'?'#068ffa':'#2979ce');
+    SU.top.value.set(SU.cirrus.value?'#0367df':gardenHash==='#garden'?'#0372f0':gardenHash==='#no2'?'#068ffa':'#2979ce');
     SU.hor.value.set(SU.cirrus.value?'#adf3ff':gardenHash==='#no2'?'#baeaff':'#a5d4fd');
     if(gardenHash==='#no2')SU.hor.value.b=1.64;
   }
@@ -478,6 +481,7 @@ function setTime(i){
   if(SU.cirrus.value){
     // Extra blue in the bright band close to the roof line survives
     // the final tone mapping while the upper sky retains its colour.
+    SU.glow.value.multiplyScalar(.27);
     SU.hor.value.g=1.06;
     SU.hor.value.b=2.18;
   }
@@ -494,8 +498,10 @@ function setTime(i){
       SU.cov.value=.43;
     }
     if(stopHash==='#hedgewalk'){
-      SU.hor.value.set('#fff4f6');
-      SU.cl.value.set('#efe8f4');
+      // The hedge walk looks into a very bright, cool overcast.
+      SU.top.value.setRGB(1.34,1.21,1.72);
+      SU.hor.value.setRGB(1.67,1.48,1.86);
+      SU.cl.value.setRGB(1.15,1.01,1.48);
     }
     SU.glow.value.multiplyScalar(1-cloud);
   }

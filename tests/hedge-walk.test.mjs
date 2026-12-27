@@ -166,3 +166,34 @@ test('the portrait crop keeps the near path, uphill exit and both lamps in frame
   close(globes[0],713,615);
   close(globes[1],674,634);
 });
+
+test('the uphill photo line fits a rider through all eight cross hedges',()=>{
+  for(const [x,z,a,b] of walls)for(const u of [offset(x,z),offset(a,b)]){
+    assert.ok(Math.abs(u-3.592)>.62,'allow room for the rider through the staggered beds');
+  }
+});
+
+test('the near trunk joins its crown above the flags and the hatch trim stays at the kerb',async()=>{
+  const {MeshStandardMaterial}=await import('../lib/three.module.min.js');
+  const mats={},local={};
+  for(const m of ['hedge','plain','white','lane'])mats[m]=new MeshStandardMaterial({vertexColors:true});
+  const row=hedgeWalk({...W,mats,night:[],walls:[],buf:k=>local[k]??=new W.Buf()});
+  const trunk=row.find(t=>t.k===0&&t.lift>2);
+  const centre=W.ground(trunk.x,trunk.z)+trunk.lift-.08;
+  const vertices=key=>{
+    const b=local[key];
+    assert.ok(b.nv>0&&b.I.subarray(0,b.ni).every(i=>i<b.nv));
+    return Array.from({length:b.nv},(_,i)=>Array.from(b.P.subarray(i*3,i*3+3)));
+  };
+  const bark=vertices('walkBark');
+  assert.ok(bark.some(([x,y,z])=>y<W.ground(x,z)));
+  assert.ok(bark.some(([x,y,z])=>Math.hypot(x-trunk.x,y-centre,z-trunk.z)<.27));
+  assert.ok(bark.every(([x,,z])=>offset(x,z)>4.72));
+  for(const [x,y,z] of vertices('walkCrown'))assert.ok(y-W.ground(x,z)>1.86);
+  const hatch=row.find(t=>t.k===4);
+  for(const [x,y,z] of vertices('walkTrim')){
+    assert.ok(Math.hypot(x-hatch.x,z-hatch.z)<1.27&&offset(x,z)<2.33);
+    const height=y-W.ground(x,z)-W.roadY(7);
+    assert.ok(height>.955&&height<1.406);
+  }
+});

@@ -14,8 +14,8 @@ function sprays(random){
     }
   }
   for(const col of [0,128]){
-    for(let i=0;i<73;i++){
-      const x=col+46+random()*36,v=(random()-.5)*102,r=1.13+random()*.87;
+    for(let i=0;i<108;i++){
+      const x=col+46+random()*36,v=(random()-.5)*102,r=.71+random()*.54;
       const l=193+62*random(),height=49+69*random(),bend=random()*.72;
       for(let j=0;j<138;j++){
         const t=j/138;
@@ -29,7 +29,7 @@ function sprays(random){
       for(let j=0;j<42;j++){
         const v=j/42;
         dot(x+v*h*Math.cos(a),y+v*h*Math.sin(a)-6*v*v,
-          4.3*Math.sin(v*Math.PI)**.72,l*(.65+.35*v));
+          2.8*Math.sin(v*Math.PI)**.72,l*(.65+.35*v));
       }
     }
   }
@@ -55,19 +55,17 @@ export function hedgeSprays({mats,rng,buf},pos){
       [[l,b],[l+.491,b],[l+.491,b+.49],[l,b+.49]],color,undefined,[.66,.66,1,1]);
   }
   for(let i=0;i<820;i++){
-    const d=1.63+6.96*random()**1.48,u=4.04+1.45*random()**1.18;
+    const d=1.63+6.96*random()**1.48,u=4.067+1.41*random()**1.18;
     const l=.58+.88*random();
-    tuft(d,u,.076,.35+random()*.21,.18+random()*.175,0,[l*.59,l*.698,l*.401]);
+    tuft(d,u,.076,.326+random()*.19,.125+random()*.118,0,[l*.397,l*.504,l*.349]);
   }
   for(let i=0;i<272;i++){
     const d=1.1+5.2*random()**2,l=.49+.71*random();
-    tuft(d,2.58+.448*random(),.72,.17+.064*random(),.132,1,[l*.57,l*.62,l*.147]);
+    tuft(d,2.54+.395*random(),.687,.13+.042*random(),.089,1,[l*.64,l*.69,l*.143]);
   }
-  // The near fork disappears into a hanging mass of much darker leaves
-  // above the shutter. Keep the lowest branch clear of the walkway.
-  for(let i=0;i<245;i++){
-    const d=3.82+2.39*random(),u=4.28+1.55*random(),l=.43+.91*random();
-    tuft(d,u,2.15+.98*random()+.12*Math.abs(5-d),.61+.44*random(),
-      .72+.58*random(),1,[l*.141,l*.234,l*.106]);
+  // Pale cream edges on the rosettes around the tree collar.
+  for(let i=0;i<170;i++){
+    const d=3.03+2.26*random(),u=4.78+.66*random(),l=.64+1.2*random();
+    tuft(d,u,.143,.333+.251*random(),.26+.225*random(),1,[l*.36,l*.45,l*.124]);
   }
 }

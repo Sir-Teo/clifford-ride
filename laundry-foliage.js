@@ -5,22 +5,23 @@ export function laundryFoliage(out,x,y,z){
   let seed=318;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
   for(const [u,h,d,rx,ry,rz,n] of [
-    [-2.42,-4.51,6.1,2.21,2.19,1.73,165],
-    [-1.32,-5.17,6.43,1.89,2.48,1.63,128],
-    [-3.89,-5.44,5.43,1.19,2.13,1.28,81],
-    [-2.82,-5.62,7.41,1.56,1.81,1.05,73],
-    [5.26,-1.98,6.09,2.32,2.77,1.86,115],
-    [4.04,-3.1,7.3,1.77,2.46,1.37,88],
-    [-2.56,-3.87,7.05,1.38,1.49,1.03,86],
-    [-6.64,-6.74,5.12,1.5,1.71,1.52,76]
+    [-2.42,-4.32,6.1,2.21,2.31,1.73,139],
+    [-1.32,-4.62,6.43,1.92,2.53,1.63,114],
+    [-3.72,-5.08,5.43,1.19,2.19,1.28,76],
+    [-2.73,-4.68,7.95,1.56,1.98,1.05,95],
+    [3.57,-1.69,6.17,1.5,2.66,1.24,131],
+    [3.01,-2.66,6.67,1.39,2.47,1.24,114],
+    [-2.56,-3.53,7.05,1.38,1.39,1.03,86],
+    [-6.64,-6.74,5.12,1.5,1.71,1.52,49],
+    [3.71,-2.08,4.86,1.32,2.34,1.01,70]
   ]){
-    for(let i=0;i<n;i++){
+    for(let i=0;i<2*n;i++){
       const a=rand()*6.283,v=rand()*1.56-.56,
         r=Math.sqrt(1-v*v)*(.69+.39*rand()),dx=r*Math.cos(a),dz=r*Math.sin(a);
       const X=x+u+dx*rx,Y=y+h+v*ry,Z=z+d+dz*rz;
-      const reach=.53+rand()*.31,gloss=(.27+1.35*rand())*(.88+.69*v);
-      for(let j=0;j<4;j++){
-        const angle=a+(j-1.5)*.98+.36*rand(),c=Math.cos(angle),s=Math.sin(angle);
+      const reach=.4+rand()*.289,gloss=(.24+1.39*rand()**2)*(.89+.72*v);
+      for(let j=0;j<2;j++){
+        const angle=a+(j-.5)*1.62+.36*rand(),c=Math.cos(angle),s=Math.sin(angle);
         const tilt=.12+1.53*rand(),rise=Math.sin(tilt),spread=Math.cos(tilt);
         const L=reach*(.8+.38*rand()),w=L*(.41+.16*rand());
         const tip=(side,t)=>[X+t*c*spread*L-s*side*w,Y+t*rise*L,Z+t*s*spread*L+c*side*w];
@@ -28,7 +29,7 @@ export function laundryFoliage(out,x,y,z){
         const uv=[[col+.005,.506],[col+.495,.506],[col+.495,.994],[col+.005,.994]];
         const light=gloss*(.51+.62*rand());
         out.quad(tip(-1,0),tip(1,0),tip(1,1),tip(-1,1),[-c*rise,spread,-s*rise],uv,
-          [light*.202,light*.263,light*.22],undefined,[.31,.31,1,1]);
+          [light*.247,light*.317,light*.265],undefined,[.31,.31,1,1]);
       }
     }
   }

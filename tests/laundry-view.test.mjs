@@ -5,13 +5,14 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {laundryLook,laundryFront} from '../laundry-view.js';
+import {laundrySkyline} from '../laundry-skyline.js';
 import {compactHuoli} from '../huoli-fronts.js';
 
 W.setData(data);
 W.prepRoads();
 const V=(...args)=>new T.Vector3(...args);
-const items=[],boxes=[],bars=[],mesh=new W.Buf(),foliage=new W.Buf();
-laundryFront({tops,items,V,lin:W.lin,buf:name=>name==='gardenSpray'?foliage:mesh,
+const items=[],boxes=[],bars=[],mesh=new W.Buf(),foliage=new W.Buf(),skyline=new W.Buf();
+laundryFront({tops,items,V,lin:W.lin,buf:name=>name==='gardenSpray'?foliage:name==='plain'?skyline:mesh,
   box:(...a)=>boxes.push(a),beam:(...a)=>bars.push(a)});
 
 function portrait(){
@@ -57,7 +58,8 @@ test('eleven hanging shirts have solid folds and separate hooks on two rods',()=
 });
 
 test('the courtyard trees stay clear of mapped lanes and other buildings',()=>{
-  assert.equal(items.length,5);
+  assert.equal(items.filter(t=>t.z> -480).length,5);
+  assert.equal(items.filter(t=>t.z< -480).length,2);
   for(const {x,z} of items){
     assert.ok(W.roadGap(x,z)>1);
     assert.ok(!tops.some(t=>W.inside(t.p,x,z)));
@@ -120,4 +122,39 @@ test('the portrait includes the second row through gaps in the nearer Huoli skyl
     assert.ok(Math.min(r,right.l)-Math.max(l,left.r)>9);
     assert.ok(y>right.y+38&&y<618);
   }
+});
+
+test('the skyline follows mapped upper floors, with supported roof heads and no new storeys',()=>{
+  for(const compact of [true,false]){
+    const heights=[],c=portrait();
+    let vertices=0;
+    for(const t of tops){
+      if(t.st!==2||t.floors!==18)continue;
+      const out=new W.Buf();
+      laundrySkyline({tops:[t],buf:()=>out,lin:W.lin,compact});
+      if(!out.nv)continue;
+      vertices+=out.nv;
+      let top=Infinity;
+      for(let j=0;j<out.nv;j++){
+        const [x,y,z]=out.P.subarray(j*3,j*3+3);
+        assert.ok(y>t.lo+12&&y<t.top+5);
+        const normal=out.N.subarray(j*4,j*4+3);
+        assert.ok(Math.hypot(...normal)>125);
+        if(y<=t.top)continue;
+        assert.ok(W.inside(t.p,x,z));
+        top=Math.min(top,(1-V(x,y,z).project(c).y)*640);
+      }
+      heights.push([t.name,top]);
+    }
+    assert.equal(heights.length,6);
+    assert.ok(vertices<4800);
+    if(!compact)assert.equal(vertices,skyline.nv);
+    const y=Object.fromEntries(heights);
+    assert.ok(y['13座']<y['11座']-6&&y['13座']<y['1座']);
+    assert.ok(y['13座']>485&&y['13座']<510);
+  }
+  const t=tops.find(t=>t.name==='13座'&&compactHuoli(t,null,null,W.lin));
+  const p=t.p.slice();
+  p[0]=[p[0][0]+.1,p[0][1]];
+  laundrySkyline({tops:[{...t,p}],buf:()=>assert.fail('altered footprint')});
 });
