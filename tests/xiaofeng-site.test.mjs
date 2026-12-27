@@ -79,3 +79,27 @@ test('basin above grade, planted beds clear of walks, finite grounded geometry',
   }
   assert.ok(boxes.every(([,x,y,z,w,h,d])=>w>0&&h>0&&d>0&&Number.isFinite(x+y+z)));
 });
+
+test('uphill booth and side barrier leave a clear ride beside a graded parking row',()=>{
+  const barriers=[];
+  const vehicles=makeXiaofengGrounds({...W,D,walls:[],buf:()=>new W.Buf(),box(){},ball(){},
+    solid:(...a)=>barriers.push(a)
+  }).filter(t=>t.k===4);
+  assert.equal(vehicles.length,5);
+  for(const [i,t] of vehicles.entries()){
+    for(const u of [-.87,.87])for(const v of [-1.56,1.56])
+      assert.equal(xiaofengLift(t.x+u,t.z+v,g),.08);
+    assert.ok(Math.abs(t.x+628)>4);
+    if(i)assert.ok(t.z-vehicles[i-1].z>5.3);
+  }
+  const entry=barriers.filter(([x,z])=>z<860&&x> -630&&x< -615);
+  assert.equal(entry.length,2);
+  for(const [x,z,w,d] of entry){
+    assert.ok(x-w/2>-626&&z-d/2>853);
+    assert.ok(W.roadGap(x,z)>3);
+  }
+  // The visible driveway and riding surface share the same shoulder
+  // transition over the hollow behind the street kerb.
+  for(let z=856;z<881;z+=.25)for(const x of [-630,-628,-626])
+    assert.ok(Math.abs(floor(x,z+.25)-floor(x,z))<.05);
+});

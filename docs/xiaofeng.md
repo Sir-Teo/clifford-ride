@@ -33,3 +33,9 @@ Look right on the [晓峰园 approach](https://teozeng.dev/clifford-ride/#xiaofe
 The [site planting](../western-gardens.js) reuses the game's instanced trees and shrubs in both graphics modes. Short runs of low planting follow the pavement, with darker clumps higher up the slope. The current layout adds 23 broadleaf trees, one palm and 734 shrubs across about 420 m. It leaves breaks around trunks and lamps and reserves space for entrances and parked cars. Easing the high corners of the underlying terrain triangles also removes a raised point in the pavement near the start of the ride.
 
 Run `node --test tests/western-*.test.mjs` to check repeatability, plant counts, street and building clearances, the uphill pavement and both road meshes.
+
+## Entering the tower court
+
+At the end of the downhill ride, turn south between the western pair of towers. Look for the projecting pale roof, dark glazing and striped arm of the small guard booth at the foot of the hill. Farther up, cars stand beside a low planted strip under palms. The [Fang courtyard photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/c5932735-956e-4ae2-9814-e23376c47d58/1400x1050.jpg?t=1) shows these details below the south tower. The [overhead tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427173) helps place the corridor. Foliage hides the edges of much of the drive.
+
+The [entrance reconstruction](../xiaofeng-entry.js) places the booth east of the uphill lane. Its exact position, window layout, dimensions and the five parked vehicles are estimates. The side barrier leaves the main route open. A local grade transition follows the bike over the hollow behind the public kerb without changing the public road. Compact apartments now carry the same paired canopy supports as the detailed towers. Street imagery does not establish the gate lettering or confirm a larger portal here.

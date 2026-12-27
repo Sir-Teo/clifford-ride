@@ -1,3 +1,4 @@
+import {xiaofengEntrance,xiaofengParking,xiaofengApron,approachHeight,compactPorticos} from './xiaofeng-entry.js';
 // 晓峰园. Aerial offsets account for the lean of the five tall buildings.
 // This order starts on the north lobby edge and goes west then south.
 const trace=[[-7.7,-21],[7.7,-21],[7.7,-14],[5,-11.7],[5,-8],[8.5,-8],[8.5,-5.5],[12,-5.5],[12,-8.5],[22,-8.5],[22,-3.8],[18,-3.8],[18,1],[22,1],[22,6.5],[9,6.5],[9,4],[5,4],[5,11],[7.7,11],[7.7,19.5],[-7.7,19.5],[-7.7,11],[-5,11],[-5,5],[-8.5,5],[-8.5,9.5],[-22,9.5],[-22,3],[-17.8,3],[-17.8,-.3],[-22,-.3],[-22,-5.1],[-12,-5.1],[-12,-3],[-7.7,-3],[-7.7,-5],[-5,-5],[-5,-11],[-7.7,-13]]
@@ -61,11 +62,11 @@ const starts=[848.4,853,853.38,929,975];
 const landings=xiaofengSites.map(({x,z},i)=>rect(x-2.65,starts[i],x+2.65,z-20.9));
 const trees=[[-645,879],[-620,874],[-635,902],[-649,917],[-598,920],[-556,929],
   [-642,974],[-607,967],[-604,989],[-559,866],[-578,864],[-652,865],[-678,862],
-  [-649,872],[-639,865],[-620,891],[-638,889],[-642,912],[-602,910],[-580,910],
-  [-556,908],[-530,908],[-534,919],[-545,925],[-560,938],[-585,935],[-596,943],
+  [-649,872],[-639,865],[-620,891],[-638,889],[-642,912],[-605,911],[-577,910],
+  [-556,908],[-530,908],[-534,919],[-545,925],[-559,937],[-585,935],[-596,943],
   [-631,967],[-641.3,964],[-622,952],[-625,939],[-641,940],[-620,965],[-649,980],
-  [-638,988],[-625,990],[-603,1020],[-629,1022],[-636,1015],[-590,994],[-585,984],
-  [-655,904],[-680,876],[-691,881],[-631,981],[-523,874],[-539,862],[-569,860],
+  [-638,988],[-628,990],[-603,1020],[-629,1022],[-636,1021],[-588,994],[-585,984],
+  [-653,909],[-680,876],[-691,881],[-631,981],[-523,874],[-539,862],[-569,860],
   [-586,860],[-601,861],[-614,860],[-684,855]].map(([x,z],i)=>({x,z,k:i%4?0:1,s:.71+i%5*.091}));
 export const xiaofengMap={decks:[...walks,...landings],beds,pools:[pool],courts:[court],trees};
 export function xiaofengBlocked({x,z,k}){
@@ -92,7 +93,9 @@ export function xiaofengLift(x,z,ground){
   if(x< -669||x> -540||z<848||z>985)return 0;
   for(let i=0;i<5;i++)if(inside(landings[i],x,z))return pad(i,x,z,ground)-ground(x,z);
   if(Math.hypot(x+628,z-920)<10.5)return .132;
-  for(let j=0;j<walks.length;j++)if(inside(walks[j],x,z))return .08+j*.007;
+  if(inside(drive,x,z))return approachHeight(x,z,ground)-ground(x,z);
+  if(inside(xiaofengParking,x,z)||inside(xiaofengApron,x,z))return .08;
+  for(let j=1;j<walks.length;j++)if(inside(walks[j],x,z))return .08+j*.007;
   return 0;
 }
 
@@ -144,7 +147,19 @@ function landing(W,p,i){
 export function makeXiaofengGrounds(W){
   if(!W.D.xiaofeng)return [];
   const plants=trees.map(t=>({...t})),g=W.ground;
-  walks.forEach((p,j)=>surface(W,p,.08+j*.007,j?'#dbceba':'#aca193'));
+  walks.forEach((p,j)=>{if(j)surface(W,p,.08+j*.007,'#dbceba')});
+  for(let z=852.35;z<919;){
+    const Z=Math.min(919,z<860?Math.min(860,z+.5):z+(z<882?.5:1));
+    for(let i=0;i<8;i++){
+      const x=-631.4+i*.85;
+      fill(W,rect(x,z,x+.85,Z),(u,v)=>approachHeight(u,v,g),'#c0bab8','road');
+    }
+    z=Z;
+  }
+  surface(W,xiaofengApron,.08,'#b1aeaa');
+  compactPorticos(W,xiaofengSites);
+  surface(W,xiaofengParking,.08,'#afb3bd');
+  xiaofengEntrance(W,plants,border);
   surface(W,court,.132,'#dbc5ac');
   for(const r of [3,5.2,8.7,10.25]){
     edges(arc(-628,920,r),(a,b)=>border(W,a,b,g(...a)+.147,g(...b)+.147,.17,.028,'#a28975'));
