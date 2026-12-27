@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 MIME = {'.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
-        '.bin': 'application/octet-stream', '.json': 'application/json'}
+        '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.json': 'application/json'}
 IMPORT = re.compile(r"""(\bfrom\s*['"])(\.{1,2}/[^'"]+\.js)(['"])""")
 
 
@@ -26,6 +26,8 @@ def pack(*, district_d=False):
         template, entry = 'index.html', 'app.js'
         sources = [src for directory in ('data', 'tex', 'models')
                    for src in sorted((ROOT/directory).iterdir()) if src.suffix in MIME]
+    if not district_d:
+        sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
     assets = {'./'+src.relative_to(ROOT).as_posix(): data_url(MIME[src.suffix], src.read_bytes())
               for src in sources}
     modules = {}

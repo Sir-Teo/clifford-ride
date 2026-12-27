@@ -186,7 +186,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cj
 - Watch people cross at the zebra markings on 学院路. Brake with S, the down arrow or a downward drag.
 - Look for helmeted scooter riders near the crossings. They lean through turns, slow down at night and wait for walkers.
 - Watch for **brake lights** when cars, buses and scooters slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
-- Listen with headphones as traffic passes. Drag to look around and hear the direction change. Help includes the sound switch.
+- Listen with headphones as traffic passes. Drag to look around and hear the direction change. At the lake, turn to hear the [water along the bank](docs/neighbourhood-sound.md). Try switching from morning to night under the trees in 千色园. Help includes the sound switch.
 - Listen for both tyres crossing the black and yellow speed humps. Look down to see the cable adjusters and bell striker. Dotted yellow tiles mark some crossing ends.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
 

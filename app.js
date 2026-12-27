@@ -122,6 +122,7 @@ import {gardenCar} from './garden-cars.js';
 import {obstructedParking} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
+import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaLighting} from './fuhua-light.js';
@@ -1238,7 +1239,7 @@ function ride(dt){
   B.root.position.y+=Math.sin(bike.dist*9)*buzz;
   const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}
 // ---------- sound
-let AC,snd=true,wg,tg,cg,passing,showerSound;
+let AC,snd=true,wg,tg,cg,passing,showerSound,ambient;
 function audio(){
   if(!snd)return;
   if(AC){
@@ -1266,9 +1267,10 @@ function audio(){
     lf.frequency.value=.35;lg.gain.value=.02;
     lf.connect(lg).connect(cg.gain);lf.start();
     if(AC.createStereoPanner)passing=trafficSound(AC,n);
+    ambient=neighbourhoodSound(AC,thingH,W.waters);
   }catch{
     AC?.close();
-    AC=passing=showerSound=null;
+    AC=passing=showerSound=ambient=null;
   }
 }
 // A short, damped tyre thud per axle. Use the active effects context only.
@@ -1350,7 +1352,7 @@ function pauseWorld(v) {
   resetInput();
 }
 function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
-const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
+const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=showerSound=ambient=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function localStreetName(r,x){
   if(D.aqu){
@@ -1584,6 +1586,7 @@ function tick(dt,elapsed=dt){
     if(!showerSound&&rain>0)showerSound=rainSound(AC,AC.destination);
     showerSound?.update(rain*nearGround,v);
     passing?.(veh,riding?bike:null,look.x,wallH,t);
+    ambient?.(riding?bike:null,look.x,time,rain);
   }
 }
 // ---------- go
