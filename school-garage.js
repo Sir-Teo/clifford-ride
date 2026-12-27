@@ -2,6 +2,7 @@
 // Both the pitch decal and the street frontage share this absolute datum.
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
 import {approachLaneX} from './school-approach.js';
+import {boothPrint,boothTree,exitRailSigns} from './xueyuan-booth.js';
 import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
@@ -151,6 +152,10 @@ export function schoolGarage(env){
   schoolHongfu(env,deck);
   schoolRails(env);
   laneSigns(env);
+  const z0=(north+south)/2;
+  boothPrint(env,centre,z0,north,soffitLevel(ground));
+  exitRailSigns(env);
+  boothTree(env,centre-.258,ground(centre,z0)+.22,z0-2.815);
   for(const [a,b] of garageOpenings){
     const single=b-a<16,mid=(a+b)/2;
     // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
@@ -281,15 +286,19 @@ export function blocksSchoolCanopy({x,z,k,s=1}){
   return dx*dx+dz*dz<=(3.8*s)**2;
 }
 
+// Follow the highest pavement under the roof. The same height locates
+// the north-facing panel when its artwork is batched with the lane signs.
+function soffitLevel(ground){
+  let high=-Infinity;
+  for(let i=0;i<=32;i++)for(let j=0;j<=7;j++)
+    high=Math.max(high,ground(232.5+i*.49,north+(south-north)*j/7));
+  return high+.26+4.92;
+}
+
 export function schoolCanopy({ground,box,walls}){
   canopyEnds({ground,box,walls},columns[0],girders);
   const mid=(west+east)/2,z0=(north+south)/2,w=east-west,d=south-north;
-  // The terrain slopes across both lanes. Size from the highest part of
-  // the paved section including the raised pavements, not the lower verge.
-  let high=-Infinity;
-  for(let i=0;i<=32;i++)for(let j=0;j<=7;j++)
-    high=Math.max(high,ground(232.5+i*.49,north+d*j/7));
-  const soffit=high+.26+4.92;
+  const soffit=soffitLevel(ground);
   const cream='#eee9d9',ivory='#f9f6e9',aluminium='#b5b5aa',joint='#606666';
   const steel=(x,h,z,width,height,depth,c,rx=0,rz=0)=>
     box('metal',x,soffit+h,z,width,height,depth,c,0,rx,rz);
@@ -354,13 +363,15 @@ export function schoolCanopy({ground,box,walls}){
   }
 
   // Portal frames project above and beyond the canopy. The north face
-  // has an unlettered red panel over the western half of the span.
+  // carries a red banner. Sloped top chords return to the ridge.
   for(const x of [229.66,234.19,centre,245.92,249.16]){
     for(const z of [north,south]){
-      steel(x,.17,z,.23,1.24,.23,ivory);
-      steel(x,1.41,z,.25,.038,.25,aluminium);
+      steel(x,.17,z,.23,1.63,.23,ivory);
+      steel(x,1.80,z,.25,.038,.25,aluminium);
+      const drop=.83;
+      steel(x,1.8-drop/2-.105,(z+z0)/2,.204,.21,
+        Math.hypot(d/2,drop),ivory,Math.sign(z0-z)*Math.atan2(drop,d/2));
     }
-    steel(x,.94,z0,.198,.229,d+.27,ivory);
   }
   const band=(centre+229.66)/2;
   steel(band,.245,north-.165,centre-229.66,1.127,.096,'#8b433e');
@@ -385,13 +396,24 @@ export function schoolCanopy({ground,box,walls}){
     unit(0,s*1.402,1.224,.065,1.234,.058,black);
     unit(s*.94,0,2.297,.052,.042,2.68,black);
   }
-  unit(-1,.33,1.12,.197,.075,1.34,aluminium);
-  // Sliding inspection window, narrow grille and a blue permit placard.
-  unit(-.968,.33,1.244,.038,.848,.623,'#456161');
-  unit(-.984,.33,2.088,.045,.047,.655,black);
-  for(let i=0;i<7;i++)unit(-.954,-1.02,1.305+i*.126,.051,.017,.477,black);
-  unit(-.986,-.493,.613,.032,.412,.593,'#175686');
-  for(let i=0;i<3;i++)unit(-1.004,-.493,.701+i*.085,.009,.029,.422,ivory,'white');
+  unit(-1.111,.33,1.12,.413,.075,1.34,aluminium);
+  // Service ledge, sliding window, parking board and hooded bin.
+  for(const t of [-.09,.636])unit(-.976,t,1.225,.042,1.07,.037,black);
+  unit(-.981,.273,2.092,.051,.043,.77,black);
+  unit(-.978,-.305,1.22,.05,.571,.41,'#182334');
+  unit(-.983,.792,.491,.021,.615,.836,'#b08e28');
+  unit(-.922,.297,1.634,.017,.306,.304,'#98332a');
+  unit(-1.129,.221,1.195,.318,.022,.258,ivory,'white');
+  unit(-1.163,.241,1.217,.25,.007,.192,'#b5b5af');
+  unit(-1.141,-.913,.274,.311,.815,.572,'#686966');
+  unit(-1.313,-.913,.491,.036,.432,.548,'#21252a');
+  unit(-1.333,-.913,.788,.006,.061,.384,'#0d0e10');
+  unit(-1.141,-.913,1.089,.354,.056,.602,aluminium);
+  for(const s of [-1,1]){
+    unit(s*.963,0,2.868,.022,.026,2.91,'#bbafa1');
+    unit(s*.988,0,2.926,.071,.055,2.946,cream,'plain');
+    unit(s*.88,0,1.165,.309,.041,2.94,'#4c4643');
+  }
   box('plain',X,Y-.32,z0,1.68,.45,6.58,'#8b887c');
   for(const s of [-1,1]){
     for(let i=0;i<13;i++)
@@ -401,6 +423,12 @@ export function schoolCanopy({ground,box,walls}){
     box('metal',X,Y+.15,z,.4,.54,.457,joint);
     box('white',X,soffit-.28,z,.6,.28,.55,ivory);
   }
+  // The evergreen grows against the north post, within the island
+  // collision boundary. Striped nosing returns across the entrance face.
+  box('plain',X-.258,Y+.123,z0-2.815,.894,.159,.836,'#655042');
+  box('plain',X-.258,Y+.234,z0-2.815,.112,3.51,.115,'#514334');
+  for(let i=0;i<6;i++)
+    box('white',X+(i-2.5)*.28,Y-.064,z0-3.272,.28,.199,.043,i%2?'#2a2a25':'#cdb255');
   const pad=[[X-.85,z0-3.29],[X+.85,z0-3.29],[X+.85,z0+3.29],[X-.85,z0+3.29]];
   for(let i=0;i<4;i++)walls.push([...pad[i],...pad[(i+1)%4]]);
 
@@ -417,5 +445,10 @@ export function schoolCanopy({ground,box,walls}){
     for(let k=0;k<2;k++)device(.03,.621,1.342+k*.079,.274,.022,.01,'#98de9a');
     device(.03,.55,1.8,.182,.135,.312,ivory);
     device(.03,.708,1.823,.107,.089,.023,black);
+    // The reader opposite the booth can be seen from both directions.
+    device(.03,.473,1.262,.422,.273,.028,'#121c1d');
+    for(let i=0;i<4;i++)device(.03,.455,1.302+i*.049,i%2?.13:.26,.017,.01,'#8de596');
+    device(.03,.393,1.823,.107,.089,.023,black);
+    device(.03,.381,1.843,.052,.046,.006,'#456682');
   }
 }

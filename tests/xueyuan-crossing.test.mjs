@@ -18,12 +18,13 @@ function build(compact){
   return {paint,walls,signs,boxes};
 }
 
-for(const compact of [true,false])test('stop bar, forked arrow and broken edge follow the north lane in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('lane arrows, stop bar and broken edge follow their road surfaces in '+(compact?'compact':'full'),()=>{
   const {paint}=build(compact),surface=approachSurface(W,r,y,compact);
   const points=Array.from({length:paint.nv},(_,i)=>local(paint.P.slice(3*i,3*i+3)));
   assert.ok(paint.ni/3<190);
   const check=([d,e,h])=>{
-    assert.ok(d>16.5+.94&&d<46.5&&e>.30&&e<r.w/2-.25);
+    if(e>0)assert.ok(d>16.5+.94&&d<46.5&&e>.30&&e<r.w/2-.25);
+    else assert.ok(d>58.35&&d<62.37&&e> -2.86&&e< -1.92);
     const gap=h-surface(d,-e,0)[1];
     assert.ok(gap>.005&&gap<.019,'paint offset '+gap);
   };
@@ -38,6 +39,10 @@ for(const compact of [true,false])test('stop bar, forked arrow and broken edge f
   assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e<.94));
   assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-1.81)<.03));
   assert.ok(points.some(([d,e])=>d>44&&e>3));
+  const south=points.filter(([d,e])=>e<0);
+  assert.ok(south.some(([d,e])=>d>62.35&&Math.abs(e+2.39)<.02));
+  assert.ok(south.some(([d,e])=>d<58.37&&Math.abs(e+2.39)<.14));
+  assert.ok(south.some(([d,e])=>d>60.9&&e< -2.84));
 });
 
 test('portable sign ends at the first cone and the west billboard leaves the crossing clear',()=>{

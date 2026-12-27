@@ -95,10 +95,13 @@ test('the lakeside approaches and E parking share surveyed trees, paths and car 
   assert.ok(hupanPlants.filter(t=>t.hupanPlanter).length>40);
   for(const {x,z} of cars)assert.ok(equGround.lift(x,z)>=.056);
   for(const {P,nv} of Object.values(cells))assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
-  // Besides the two jambs at each garage, only the Fuxiang street globe
-  // uses the home material here. Its public light has both switches on.
+  // Ninth Street uses one private casement on each detached porch and
+  // two per paired entrance. The public globe follows these strips, with
+  // both switches always on. The garage jambs remain at the end.
+  const casements=(6+8*2)*4;
   const {C,nv}=cells.compactHome;
-  assert.ok(nv>78*8);
-  for(let i=0;i<nv-78*8;i++)assert.equal(C[4*i+3]&3,3);
+  assert.ok(nv>casements+78*8);
+  assert.ok(new Set(Array.from({length:casements/4},(_,i)=>C[16*i+3]&3)).size>1);
+  for(let i=casements;i<nv-78*8;i++)assert.equal(C[4*i+3]&3,3);
   assert.ok(cells.pave.nv>5000&&cells.pave.nv<50000,cells.pave.nv);
 });

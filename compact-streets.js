@@ -14,6 +14,8 @@ import {hupanRoad} from './hupan-road.js';
 import {hupanTrees} from './hupan-trees.js';
 import {hupanCars} from './hupan-cars.js';
 import {hupanOpenings,hupanPortico,shadeDrive} from './compact-hupan.js';
+import {villas} from './garden-lane.js';
+import {ninthPorch} from './garden-ninth.js';
 import {spatialHash} from './navigation.js';
 
 function paving({buf,lin},x,z){
@@ -165,6 +167,10 @@ function signGlobe({buf,lin}){
 
 export function compactStreets(env){
   const {D}=env;
+  if(D.buildings)for(const v of villas)if(v.row===17||v.row===18){
+    const base=Math.max(...v.p.map(p=>env.ground(...p)))+.19;
+    for(const g of v.quarters??[v])ninthPorch(env,g,base,true);
+  }
   if(D.aqu)for(const args of aquSigns)fuxiangCorner({...env,ball:signGlobe(env)},...args);
   if(D.bqu)fulinCorner(env);
   return {

@@ -126,3 +126,29 @@ test('ramp lift follows both triangles of every cell and the barrier arms meet t
   for(const [x,z] of [[245.82,-536],[251,-529],[247,-442],[252,-420],[259,-537],[250,-510]])
     assert.equal(schoolGarageLift(x,z,W.ground),0);
 });
+
+test('the 学院路 island tree, glazing and notice artwork stay inside the protected area',()=>{
+  const print=quads.filter(([m])=>m==='xueyuanBooth');
+  const [banner,...window]=print;
+  assert.equal(window.length,7);
+  for(const text of ['祈 福 新 邨','学 院 路','停车场','停车须知','福'])assert.ok(letters.includes(text));
+  for(const [m,a,b,c,d,n,uv] of print){
+    assert.ok(uv.flat().every(v=>v>0&&v<1));
+    assert.ok((b[0]-a[0])*n[2]-(b[2]-a[2])*n[0]>0);
+    assert.ok(c[1]>b[1]&&a[1]===b[1]&&d[1]===c[1]);
+  }
+  const [,a,b,,,n]=banner;
+  assert.deepEqual(n,[0,0,-1]);
+  assert.ok(a[0]>240&&b[0]<230&&a[2]<-526.8);
+  for(let x=b[0];x<=a[0];x+=.2)assert.ok(a[1]-W.ground(x,a[2])>4.92);
+  const leaves=quads.filter(([m,a])=>m==='hedge'&&Math.abs(a[0]-240)<1);
+  const p=leaves.concat(window).flatMap(q=>q.slice(1,5));
+  assert.ok(leaves.length>100&&leaves.length<450);
+  for(const [x,y,z] of p){
+    assert.ok(Math.abs(x-240.26)<.85&&Math.abs(z+523.45)<3.29);
+    assert.ok(y>W.ground(x,z)+.15&&y<W.ground(x,z)+4.8);
+  }
+  const signs=boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x<247&&z< -541&&w===.045&&h===.98);
+  assert.equal(signs.length,2);
+  for(const [,x,,z] of signs)assert.ok(z< -542&&W.roadGap(x,z)>.4);
+});

@@ -1,5 +1,6 @@
 // Garden rows outside 18th Street. These variations illustrate local finishes,
 // not measured gate locations. Share the gate dimensions with the kerb pass.
+import {ninthPorch,ninthSpray} from './garden-ninth.js';
 function doorX(v){
   const {mirror=1,jamb=.66}=v.rowPlan??{};
   return v.x+v.front*mirror*(jamb-1.18)/2;
@@ -201,4 +202,6 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
     }
     prev=row;
   }
+  if(v.row===18&&front===-1&&seed%8<5)ninthSpray({ground,buf},v,v.partition);
+  if(v.row===17)ninthPorch({box,buf,lin},v,base);
 }

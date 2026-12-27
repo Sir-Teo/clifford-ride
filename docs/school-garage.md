@@ -26,6 +26,16 @@ The [southbound approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoi
 
 [The model](../school-garage.js) spans about 21.5 by 6.3 m. Its narrow central island separates the southbound and northbound lanes. The arms stay raised so bikes can pass. The clearance, island width, materials and colours are estimates. The ride keeps both pavements open, with the first pair of supports just inside the boundary on the street side of the fence. [The tests](../tests/school-canopy.test.mjs) sweep the bike and bus paths under the roof and check map starts near the island.
 
+### The southbound ticket window
+
+Approach the gate on [学院路](https://teozeng.dev/clifford-ride/#xueyuan) with the garage on your left. The [28 December 2022 view towards 十八街](https://map.baidu.com/@12616786.34,2611934.24,19z#panoid=09004800122212280820449686P&panotype=street&heading=178&pitch=-4&l=19&tn=B_NORMAL_MAP) shows a straight white arrow, raised white roof frames with sloping members and lettering on the red banner. [One position closer to the island](https://map.baidu.com/@12616789.74,2611930.48,19z#panoid=09004800122212280820464996P&panotype=street&heading=169&pitch=-1&l=19&tn=B_NORMAL_MAP), a narrow evergreen rises behind the black and yellow kerb. [Turning towards the exit](https://map.baidu.com/@12616789.74,2611930.48,19z#panoid=09004800122212280820464996P&panotype=street&heading=65&pitch=0&l=19&tn=B_NORMAL_MAP) reveals paired circular red signs above the railing.
+
+The older [3 May 2017 view beside the booth](https://map.baidu.com/@12616787.08,2611921.09,19z#panoid=09004800011705030929446799B&panotype=street&heading=121&pitch=-5&l=19&tn=B_NORMAL_MAP) gives the clearest view of the ticket window. Look left as you pass for the blue P board, red square on the glass, yellow notice, documents on the ledge and dark bin. The gate arms remain raised and the island is narrower than it appears in the panorama to leave room for both buses.
+
+The [booth artwork](../xueyuan-booth.js) combines the two dates. It uses new drawings and a painted reflection of the opposite verge. The entrance banner reads 祈福新邨 and 学院路 in place of a changing advertisement. The crossed P symbols, parking notice headings, tree size and exact dimensions are interpretations. These signs do not establish current access rules or charges. [The approach arrow](../xueyuan-crossing.js) follows the road geometry and leaves the flat ride unchanged.
+
+Run `node --test tests/school-canopy.test.mjs tests/school-garage.test.mjs tests/xueyuan-crossing.test.mjs tests/xueyuan.test.mjs` to check the window details, lane markings, bus paths and island clearance.
+
 ## Gymnasium facing the track
 
 The north elevation of the existing four-storey gymnasium (footprint 5773) follows the field photographs. Nine glazed bays sit between projecting pale pilasters. Recessed spandrel panels separate the blue-green windows on successive floors. A stepped cornice shelters the bilingual gym sign, with paired louvred service flues above. The depth of the reveals, mullion spacing and flue dimensions are estimates. The original footprint, roof vault and neighbouring teaching block remain in place.

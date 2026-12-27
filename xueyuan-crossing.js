@@ -2,7 +2,7 @@
 // distances here run south from 鸿福路, as in school-approach.js.
 import {approachSurface} from './school-approach.js';
 
-function northbound(batch,road){
+function approachPaint(batch,road){
   const uv=[[0,0],[0,1],[1,1],[1,0]],up=[0,1,0],white=[1,1,1];
   const point=(d,e)=>road(d,-e,.012);
   // Small patches follow both the ramp and the crossfall at the junction.
@@ -27,6 +27,10 @@ function northbound(batch,road){
   strip(19.99,20.32,.94,1.56,1.01,1.22);
   strip(20.32,20.92,1.01,1.22,1.49,1.7);
   strip(20.92,21.16,1.49,1.7,1.68,1.7);
+  // A separate straight arrow points into the southbound channel in
+  // the gap after the last divider cone and just before the island.
+  strip(58.36,60.93,-2.52,-2.26);
+  strip(60.93,62.36,-2.853,-1.927,-2.403,-2.377);
 }
 
 // The original advertisement changes over time. Paint a new treetop
@@ -58,7 +62,7 @@ function skyline(g,w,h){
 
 export function xueyuanCrossing(env,r,y,compact){
   const {ground,buf,box,walls,sign}=env,road=approachSurface(env,r,y,compact);
-  northbound(buf('paint',...r.p[0]),road);
+  approachPaint(buf('paint',...r.p[0]),road);
 
   // The portable frame straddles the yellow lines immediately in front
   // of the first cone. Its blank back faces approaching riders.

@@ -1,6 +1,7 @@
 // Broad southern roofs between 九街 and 一街. One roof spans the whole
 // block. Each side has a pair of independently finished entrances.
 import {wallSeed} from './architecture.js';
+import {ninthPorch,onNinth} from './garden-ninth.js';
 import {dquPlants} from './dqu-plants.js';
 
 // Solar hot-water unit. The absorber tilts south on both sides of the
@@ -210,15 +211,20 @@ export function gardenBlock(env,v,lo,base){
     for(const t of [-1,1]){
       metal(u+t*.33,.19,b+.096,.531,1.853,.034,'#352c26');
       metal(u+t*.079,.87,b+.148,.04,.34,.105,'#bc955d');
-      block(u+t*.958,0,b+.18,.219,2.731,.36,stone,'white');
-      block(u+t*.958,2.55,b+.185,.3,.181,.391,trim,'white');
     }
-    block(u,2.73,b+.603,2.55,.147,1.209,trim,'white');
-    metal(u,2.873,b+.602,2.61,.075,1.25,style%2?frame:'#994d35');
-    if(style%2){
-      for(let i=0;i<5;i++)metal(u,2.94,b+.184+i*.213,2.54,.074,.118,'#9b5947');
+    if(onNinth(g))ninthPorch(env,g,base);
+    else{
+      for(const t of [-1,1]){
+        block(u+t*.958,0,b+.18,.219,2.731,.36,stone,'white');
+        block(u+t*.958,2.55,b+.185,.3,.181,.391,trim,'white');
+      }
+      block(u,2.73,b+.603,2.55,.147,1.209,trim,'white');
+      metal(u,2.873,b+.602,2.61,.075,1.25,style%2?frame:'#994d35');
+      if(style%2){
+        for(let i=0;i<5;i++)metal(u,2.94,b+.184+i*.213,2.54,.074,.118,'#9b5947');
+      }
+      metal(u-.958,1.08,b+.406,.101,.212,.092);
     }
-    metal(u-.958,1.08,b+.406,.101,.212,.092);
     block(-4.062,0,b+.044,.176,high,.093,trim,'white');
     metal(3.875,lo-base,b+.049,.078,high+base-lo,.079,sill);
   }
