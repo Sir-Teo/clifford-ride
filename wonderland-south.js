@@ -1,6 +1,7 @@
 // 鸿福路, opposite the school field. The X positions are a fit against
 // the towers in the photograph, not the boundaries of individual leases.
 import {foodStreet,courtPlants,foodShops} from './wonderland-food.js';
+import {gateSix,stopShelter,parkingReader} from './wonderland-stop.js';
 import {dropoff,wonderPark} from './wonderland-dropoff.js';
 import {retailMaterials} from './wonderland-window.js';
 
@@ -279,14 +280,14 @@ function promenade({ground,buf,lin,cyl,solid,plants}){
     const q=[point(x,1),outside(x),outside(x+1),point(x+1,1)];
     buf('kerb',x,lip(x)).quad(...q,up,q.map(([a,,b])=>[a*.36,b*.36]),ash);
   }
-  const stops=[255.5,261.4,268.3,307.9,317,327.6,465.2,563.8];
+  const stops=[255.5,261.4,268.3,307.9,317,327.6,465.2,470,485,563.8];
   for(let k=1;k<stops.length;k++)for(let x=stops[k-1];x<stops[k];x+=1.5){
     const end=Math.min(x+1.5,stops[k]),pave=buf('pave',x,edge(x));
     for(const [a,b,c] of [[0,.21,ash],[.21,.237,inlay],[.237,.4,stone],[.4,.58,stone],
       [.58,.75,stone],[.75,.78,inlay],[.78,1,ash]]){
       const q=[point(x,a),point(x,b),point(end,b),point(end,a)];
-      const ramp=stops[k]===317,queue=stops[k]===465.2&&a>=.58;
-      const tone=ramp?lin('#777571'):queue?lin('#807b75'):x<346?c.map(u=>u*.66):c;
+      const ramp=stops[k]===317||stops[k]===485,queue=stops[k]===465.2&&a>=.4;
+      const tone=ramp?lin('#777571'):queue?lin('#585656'):x<346?c.map(u=>u*.66):c;
       const shadow=t=>Math.min(1,.16+1.77*t);
       const surface=queue?buf('lane',x,edge(x)):pave;
       surface.quad(...q,up,q.map(([u,,v])=>[u*.45,v*.45]),tone,undefined,
@@ -312,9 +313,9 @@ function promenade({ground,buf,lin,cyl,solid,plants}){
 // tenants go into SHOPS. The evergreen panel fits inside a single reveal.
 const banners={
   317:['娱 乐',ivory],356:['时  装','#e4d6bd'],
-  363:['海 鲜   ·   小 炒','#f9dd99'],384.1:['鲜  茶',ivory],
-  391:['时 装   ·   FASHION',ivory],399:['茶  楼','#ffd292'],
-  415:['冰  饮',ivory],427:['粤  菜   ·   点  心','#f7d69d'],
+  384.1:['串城缘   BBQ',ivory],
+  391:['时 装   ·   FASHION',ivory],399:['北院   果木烤鸭',ivory],
+  415:['Domino’s   达美乐比萨',ivory],427:['粤  菜   ·   点  心','#f7d69d'],
   434.5:['轻 食   ·   咖 啡',ivory],442:['时  装',ivory],
   455:['COFFEE',ivory],499:['茗  茶','#ffd8a3'],
   522:['饰  品',ivory],542:['美  食',ivory]
@@ -361,8 +362,9 @@ export function wonderlandSouth({top},env){
   foodStreet(F,env,top);
   wonderPark(F,env);
   F.panel(350,356,31.1,top-31.1,.055,'#334a50');
-  block(363,374,31.91,top-31.91,.677,1.35,red,'redCourse');
-  block(363,374,top-.17,.17,.7,1.52,ivory);
+  gateSix(F,env,top);
+  stopShelter(env,kerb);
+  parkingReader(env,kerb);
   word('祈福食街',300.5,38.19,1.68,10.46,8.51,{draw:diningSign,glow:1,pixelsPerMetre:96});
   inserts(F);
   condensers(F,env,top);
@@ -373,11 +375,11 @@ export function wonderlandSouth({top},env){
   const bands=[ink,'#503833','#704436','#414337','#383537'];
   for(let j=1;j<gaps.length;j++){
     const a=gaps[j-1],b=gaps[j];
-    if(a>=293&&a<317||a>=470&&a<485)continue;
+    if(a>=293&&a<317||a>=363&&a<374||a>=470&&a<485)continue;
     const c=(a+b)/2,span=b-a,w=Math.min(span-.59,6.3);
     const g=door(a+.21,b-.21,rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
     const head=g+3.92,over=a===350,cap=over?31.08:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':bands[j%5],'metal');
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':a===399?'#ae3027':a===415?ink:bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
@@ -385,7 +387,12 @@ export function wonderlandSouth({top},env){
     }
 
     if(a===337)word('叉烧',341.82,31.19,.973,3.69,.91,{fg:'#ffc565',glow:.91});
-    if(a===374)word('芳村榕树头叹佬鸡煲',c,31.09,.97,8.46,1.08,{tenant:true,fg:ivory,glow:1.22});
+    if(a===374){
+      block(374.22,378.47,30,2.12,.99,.32,ink,'metal');
+      word('HELLO YANGS',376.33,31,1.18,3.62,.92,{fg:'#82b0bd',glow:.77});
+      block(378.47,383.91,30.02,2.06,1.05,.41,ivory,'metal');
+      word('霓裳茶舞',381.15,31.15,1.27,4.35,1.25,{tenant:true,fg:'#1c5b54',glow:.53});
+    }
     if(a===415){
       block(419.35,426.35,34.48,4.34,.965,.27,'#21302d','metal');
       word('',422.85,36.65,1.126,6.71,4.05,{bg:'#10473e',glow:.61,draw:teaGarden,pixelsPerMetre:76});
@@ -395,6 +402,9 @@ export function wonderlandSouth({top},env){
       block(323.2,324.26,g+.19,5.2,1.26,.2,steel,'metal');
       block(323.27,324.19,g+.29,4.98,1.366,.074,'#47342c','metal');
       for(let i=0;i<9;i++)block(323.3,324.16,g+.9+.14*i,.069,1.41,.042,bronze,'metal');
+    }
+    if(a===399){
+      for(const x of [399.53,406.47])block(x-.47,x+.47,g-.2,cap-g+.2,.811,.68,'#9d3027');
     }
     if(banners[a]){
       const [name,col]=banners[a];

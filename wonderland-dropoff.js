@@ -6,11 +6,18 @@ export function dropoff({ground,buf,lin,box,solid},kerb){
   const rail=x=>kerb(x)-1.09;
   const point=(x,h)=>[x,ground(x,rail(x))+.272+h,rail(x)];
   const ivory=lin('#f4f4ee'),shade=lin('#bbbfbc'),uv=[[0,0],[1,0],[1,1],[0,1]];
-  for(const [start,end,count] of [[327.6,335.6,3],[335.6,465.2,44]]){
+  // Short alternating sleeves replace the hoops opposite the bus stop.
+  for(let j=0;j<20;j++){
+    const x=376.75+.63*j;
+    for(let i=0;i<6;i++)box('metal',...point(x,i*.165-.048),.095,.166,.095,
+      i%2?'#e7b644':'#353437',0);
+    solid(x,rail(x),.105,.105);
+  }
+  for(const [start,end,count] of [[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]){
     const w=(end-start)/count,yaw=Math.atan2(rail(start)-rail(end),end-start);
     for(let i=0;i<=count;i++){
       const x=start+i*w,[,,z]=point(x,0);
-      if(i<count||end===465.2){
+      if(i<count||end!==335.6){
         box('metal',...point(x,-.042),.276,.164,.324,'#373e41',yaw);
         box('metal',...point(x,.121),.089,.971,.094,'#e3e3df',yaw);
         box('metal',...point(x,.816),.098,.108,.104,'#b73233',yaw);
@@ -41,7 +48,7 @@ export function dropoff({ground,buf,lin,box,solid},kerb){
   // Cars in the photographed queue face west. Keep the ramp, bridge
   // column, planters and both end manoeuvres open.
   const paint=['#25262a','#e9e8e2','#d9d7d2','#393b3b','#ebe8dd'];
-  return [336.7,343.8,359.9,366.2,382.7,401.86,412.25,443.8,454.1].map((x,i)=>({
+  return [336.7,343.8,359.9,366.2,392.8,401.86,412.25,443.8,454.1].map((x,i)=>({
     x,z:kerb(x)-3.52,k:4,s:-1.564,c:lin(paint[i%paint.length]),parkModel:[1,2,4,0,3][i%5]
   }));
 }

@@ -17,7 +17,7 @@ const items=wonderlandSouth({p,top},{
 test('south wall takes over the bevel and the whole run opposite the field',()=>{
   assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4]);
   const doors=quads.filter(([m])=>m==='streetWindow');
-  assert.equal(doors.length,40);
+  assert.equal(doors.length,39);
   const rooms=new Set();
   for(const [,A,B,C,D,N,uv] of doors){
     assert.ok(!W.inside(p,A[0],A[2]));
@@ -37,12 +37,12 @@ test('south wall takes over the bevel and the whole run opposite the field',()=>
 test('signs and the square entrance fall in the photographed sequence',()=>{
   const find=name=>signs.find(([s])=>s===name)[1];
   assert.deepEqual([...SHOPS].sort((a,b)=>a[1]-b[1]).map(s=>s[0]),
-    ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','芳村榕树头叹佬鸡煲','BURGER KING 汉堡王']);
+    ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','霓裳茶舞','BURGER KING 汉堡王']);
   assert.ok(Math.abs(find('麦当劳 McDonald’s')-272)<1);
   assert.ok(Math.abs(find('祈福食街')-300.5)<.1);
   assert.ok(Math.abs(find('入口   ENTRY     ↓       5')-312.5)<.1);
   assert.ok(Math.abs(find('72街')-299.5)<.1);
-  assert.ok(Math.abs(find('芳村榕树头叹佬鸡煲')-381)<3);
+  assert.ok(Math.abs(find('霓裳茶舞')-381)<3);
 });
 
 test('south masonry and paving clear the bridge opening and road',()=>{
@@ -133,10 +133,14 @@ test('food street, entry 5 and Wonder Park have distinct shaded openings',()=>{
 
 test('the white rail follows the bend and keeps the queue clear of the bridge and palms',()=>{
   const rail=solids.filter(([x,z,w,d])=>d===.116);
-  assert.equal(rail.length,47);
+  assert.equal(rail.length,43);
   for(const [i,[x,z,w,d,yaw]] of rail.entries()){
     if(!i)continue;
     const [a,b,length,,angle]=rail[i-1];
+    if(i===17){
+      assert.ok(Math.abs(x-w/2-389.17)<.01&&Math.abs(a+length/2-376.3)<.01);
+      continue;
+    }
     assert.ok(Math.hypot(a+length/2*Math.cos(angle)-x+w/2*Math.cos(yaw),
       b-length/2*Math.sin(angle)-z-w/2*Math.sin(yaw))<1e-6);
   }
@@ -148,4 +152,23 @@ test('the white rail follows the bend and keeps the queue clear of the bridge an
     for(const lamp of data.items.filter(row=>row[2]===3))
       assert.ok(Math.abs(lamp[0]/10-x)>2.8||Math.abs(lamp[1]/10-z)>1.32);
   }
+});
+
+test('the second arcade, route shelter and parking equipment face the westbound lane',()=>{
+  const find=t=>signs.find(([s])=>s===t);
+  const six=find('祈福食街 6'),tea=find('霓裳茶舞'),park=find('动感乐园');
+  const plate=signs.find(([s])=>s[0]==='1,2,3 号线');
+  const reader=signs.find(([s])=>s[0]==='P   ←');
+  assert.ok(six[1]>363&&six[1]<374&&six[2]>35&&six[3]>-621);
+  assert.ok(plate[1]>six[1]&&plate[1]<tea[1]&&plate[3]>tea[3]+1.5);
+  assert.ok(reader[1]>465&&reader[1]<park[1]-10);
+  const posts=solids.filter(([,,,d])=>d===.105);
+  assert.equal(posts.length,20);
+  assert.ok(posts.every(([x,z],i)=>x>376.3&&x<389.17&&W.roadGap(x,z)>1&&
+    (!i||Math.abs(x-posts[i-1][0]-.63)<1e-6)));
+  const approach=solids.filter(([x,z])=>x>470&&x<485&&z>-621);
+  assert.ok(approach.every(([x,z,w])=>Math.abs(x-477.5)-w/2>3.5));
+  const hump=boxes.filter(([m,x,y,z,w,h,d])=>x>473&&x<482&&h===.068&&d===.35);
+  assert.equal(hump.length,16);
+  assert.ok(hump.every(([,x,y,z])=>Math.abs(y-W.ground(x,z)-.106)<1e-5));
 });
