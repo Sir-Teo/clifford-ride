@@ -58,7 +58,7 @@ export function rideStart(hash){
 // Keep these separate from the overview pins, which snap to a nearby road.
 export const districts=[
   ['Gardens and villas','花园与别墅',[
-    ['parkride','Qianse Garden · Tortoise and rabbit','千色园 · 龟兔赛跑'],
+    ['parkride','Qianse Garden · Tortoise and rabbit','千色园 · 龟兔竞赛场'],
     ['ride18','Lüyi 18th Street','绿怡花园十八街'],
     ['ride9','Lüyi 9th Street','绿怡花园九街'],
     ['aqu','Zone A · 8th Street','A区 · 福华八街'],

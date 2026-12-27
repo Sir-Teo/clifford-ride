@@ -1,4 +1,8 @@
-# 千色园 · The tortoise and the rabbit
+# 千色园 · 龟兔竞赛场
+
+The [Clifford estate facilities guide](https://holiday.lifeabc.com/joo/index.php?Itemid=24&id=11&lang=zh&option=com_content&view=article) lists 龜兔競賽場 among the attractions in 千色園. The Chinese photo and ride menus use the simplified name 龟兔竞赛场. The guide gives no precise location within the garden.
+
+The [far side of the court](../park-backdrop.js) follows the fourth supplied photo. Diamond mesh runs above the masonry behind the rabbit. A grey outcrop and slender palms rise beyond the tortoise. The two red circular markers have green feet. Their painted motifs, hidden faces of the rocks and exact plant positions are interpretations of the image.
 
 Choose **Places → Qianse Garden (千色园)** in the 3D game or [ride south from the winding path](../index.html#parkride). Pedal with **W** or the screen control. The rabbit sits to the left and the tortoise to the right. The north end of the path curves west to the sidewalk on 绿怡东路. The south end meets the fan of paving at the [circular plaza](qianse.md). In the 3D map open **Places → Photo views** and choose **Qianse · Tortoise and rabbit** or **Qianse · Brick path** for the two standing views.
 

@@ -130,3 +130,18 @@ test('the exposed north margin has low leaves and the cord stays clear of the bi
   }
   assert.ok(lowLeaves>600&&cord>=100);
 });
+
+test('the two red discs and outcrop leave the entire walk clear',()=>{
+  const metal=batches.walkIron,red=[0,0];
+  for(let i=0;i<metal.nv;i++){
+    const x=metal.P[i*3],y=metal.P[i*3+1],z=metal.P[i*3+2];
+    if(z< -296||z> -294||y-W.ground(x,z)<.77||metal.C[4*i]<9000)continue;
+    if(metal.C[i*4+1]*2>metal.C[i*4])continue;
+    red[+(x>120)]++;
+  }
+  assert.ok(red.every(n=>n>=150),'red marker on each side');
+  for(const [x,z] of parkRoute)for(const [a,b,c,d] of walls){
+    if(b< -296||b> -291)continue;
+    assert.ok(seg(x,z,[a,b],[c,d])[0]>1.25,'backdrop clips path');
+  }
+});

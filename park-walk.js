@@ -2,6 +2,7 @@
 // The precise location and connection to photo 5 are estimates.
 import {seg} from './navigation.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
+import {parkBackdrop} from './park-backdrop.js';
 import {parkVerge} from './park-verge.js';
 import {animals} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
@@ -72,6 +73,21 @@ export function parkPlants(items){
     }
   }
   function plant(d,u,detail){items.push({x:X-u,z:Z+d,...detail})}
+  // In the photo two low runs of clipped foliage recede towards the
+  // crossing path. Keep their ends outside the pale walk and the signs.
+  for(let j=0;j<9;j++){
+    plant(8.68+.06*j,-4.09-.39*j,{k:2,s:.79+.04*Math.cos(j),c:[1.23,1.28,.85]});
+    plant(9.08+.08*j,2.59+.41*j,{k:2,s:.81+.05*Math.sin(j),c:[1.11,1.23,.84]});
+  }
+  // The forked trunk beyond the ears and a shorter crown in the gap.
+  plant(7.92,-4.97,{k:0,s:1.13,crown:1,c:[.6,.71,.59]});
+  plant(9.35,-3.39,{k:0,s:.99,crown:0,c:[.69,.78,.66]});
+  plant(-4.2,-5.08,{k:0,s:1.02,crown:0,c:[.67,.71,.65]});
+  // Palms rise behind the rocks on the right of the photographed court.
+  for(const [d,u,s] of [[12.24,2.34,.69],[13.21,3.12,.76],[13.5,5.52,.93],
+      [12.66,6.75,.77],[15.34,4.91,.94],[15,6.17,.82]]){
+    plant(d,u,{k:1,s,c:[.74,.82,.66]});
+  }
   // Low cover in the gaps between the more widely spaced palms.
   for(let i=0;i<41;i++){
     const d=-4+i*.79;
@@ -317,6 +333,7 @@ export function parkWalk(W){
       }
     }
   }
+  parkBackdrop({floor,buf,lin,rng,walls});
   parkVerge({floor,margin:d=>bend(d)+edgeOffset(d,1),lin,rng,buf});
   for(const b of receivers.keys())bakeGardenLight(b,sources);
   if(mats)for(const name of new Set(receivers.values()))
