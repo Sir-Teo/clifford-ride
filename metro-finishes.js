@@ -60,3 +60,26 @@ export function noticeStrip(g,w,h){
   }
   g.restore();
 }
+
+// Only the new finishes respond to the ceiling strips. The finishes
+// use existing maps and no extra live lights.
+export function metroBFinish(mats,night){
+  metroStone(mats);
+  if(!night||mats.metroBlue)return;
+  mats.metroBlue=new T.MeshStandardMaterial({vertexColors:true,roughness:.49,
+    emissive:'#174279',emissiveIntensity:.39});
+  mats.metroSteel=new T.MeshStandardMaterial({vertexColors:true,metalness:.48,
+    roughness:.37,emissive:'#e5efe8',emissiveIntensity:0});
+  // Preserve the different reflectance of the magenta frames, steel
+  // fittings and dark rubber where light reaches them from the soffit.
+  mats.metroSteel.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');
+  };
+  mats.metroBlock.emissive.set('#eed8bf');
+  mats.metroBlock.emissiveMap=mats.metroBlock.map;
+  mats.metroGranite.emissive.set('#ffefd8');
+  mats.metroGranite.emissiveMap=mats.metroGranite.map;
+  night.push([mats.metroGranite,.184,.095],[mats.metroBlue,.48,.47],
+    [mats.metroSteel,.336,.097],[mats.metroBlock,.067,.01]);
+}

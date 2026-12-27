@@ -1,6 +1,7 @@
 // Shiguanglu street portals. Local +v points out of the entrance. See
 // docs/shiguanglu.md for the three façades and the night lighting study.
-import {metroStone} from './metro-finishes.js';
+import {metroBFinish} from './metro-finishes.js';
+import {bMarker,bHeader} from './metro-b-display.js';
 const plum='#943651',steel='#c5cdd0',blue='#235d9b',red='#ad2130',dark='#202932';
 const granite='#d0cbc1',gold='#f9bc17',white='#fff';
 
@@ -84,16 +85,18 @@ function landing(B,rail){
     B('pave',0,.19,-1.42-i*.33,2.68,.258-i*.112,.33,'#b3aea6');
 }
 
-export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassBands,compact=false},portal){
+export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassBands,night,compact=false},portal){
   const {ref,side,point:P,angle:ry,length:L}=portal;
   const y=ground(...P(0,0)),rear=Math.max(0,ground(...P(0,-L))-y);
-  if(ref==='B')metroStone(mats);
+  const exitB=ref==='B';
+  if(exitB)metroBFinish(mats,night);
+  const trim=exitB&&mats.metroSteel?'metroSteel':'metal';
   const B=(mat,u,h,v,w,t,d,col)=>{
     const [x,z]=P(u,v);
-    box(ref==='B'&&mat==='pave'?'metroGranite':mat,x,y+h,z,w,t,d,col,ry);
+    box(exitB&&mat==='pave'?'metroGranite':mat==='metal'?trim:mat,x,y+h,z,w,t,d,col,ry);
   };
   const p=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
-  const rail=(a,b,w,t,col)=>beam('metal',p(...a),p(...b),w,t,col);
+  const rail=(a,b,w,t,col,m=trim)=>beam(m,p(...a),p(...b),w,t,col);
   const text=(u,h,v,angle,w,t,style)=>{
     const [x,z]=P(u,v);
     sign('',x,y+h,z,ry+angle,w,t,compact?{...style,pixelsPerMetre:64}:style);
@@ -113,12 +116,25 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
   }
 
   // Sweep up over the apron. The underlights sit between adjacent ribs.
-  const span=L+3.1,H=t=>4.15+rear*.55*(1-t)+1.39*t*t*t;
+  const span=L+3.1,H=t=>4.15+rear*.55*(1-t)+(exitB?1.92:1.39)*t*t*t;
+  const shell=exitB&&mats.metroBlue?'metroBlue':'metal';
   const D=t=>-L-.6+span*t;
   for(let i=0;i<12;i++){
     const a=i/12,b=(i+1)/12,h=H(a),k=H(b),v=D(a),w=D(b);
-    rail([0,h,v],[0,k,w+.018],7.68,.18,blue);
-    rail([0,h-.123,v],[0,h-.123,v+.051],7.55,.073,'#193f66');
+    rail([0,h,v],[0,k,w+.018],7.68,.18,blue,shell);
+    rail([0,h-.123,v],[0,h-.123,v+.051],7.55,.073,'#193f66',shell);
+    if(exitB){
+      // Flush seams between blue soffit panels. The front return rises
+      // above the last sheet, with a narrow lip and exposed supports.
+      for(const u of [-2.03,2.03])
+        rail([u,h-.094,v],[u,k-.094,w],.014,.016,'#193c61',shell);
+      if(i===11){
+        B(shell,0,k+.06,w-.03,7.68,.131,.058,'#183b63');
+        B(shell,0,k+.19,w-.043,7.68,.043,.122,blue);
+        for(const u of [-3.61,-3.13,3.13,3.61])
+          B(shell,u,k+.051,w-.004,.031,.145,.056,blue);
+      }
+    }
     for(const u of [-3.82,3.82])rail([u,h+.03,v],[u,k+.03,w+.018],.084,.247,blue);
     if(i%2===0&&i<10)
       B(mats.yardLamp?'yardLamp':'white',0,(h+k)/2-.155,(v+w)/2,4.32,.064,.092,white);
@@ -142,7 +158,14 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
     }
     glassBands(portal,side);
   }
-  B('plain',0,.18,-L,7.1,4.05+rear*.55,.21,'#b2b4af');
+  // Trees are visible through the far end of the stair enclosure at B.
+  if(exitB){
+    B('pave',0,-.32,-L,7.1,1.61,.21,granite);
+    B('metal',0,1.24,-L,7.22,.068,.27,steel);
+    B('metal',0,4.014,-L,7.22,.115,.18,plum);
+    for(const x of [-1.79,0,1.79])B('metal',x,1.27,-L,.051,2.75,.084,steel);
+    B(mats.clubGlass?'clubGlass':'glass',0,1.269,-L,7.11,2.76,.09,[.68,.83,.93]);
+  }else B('plain',0,.18,-L,7.1,4.05+rear*.55,.21,'#b2b4af');
   // Original illustration in place of the yellow and blue advert at C.
   if(ref==='C'){
     text(0,2.84,-L+.123,0,6.5,2.16,{bg:'#f5c32e',glow:.48,day:.2,draw(g,w,h){
@@ -161,18 +184,19 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
   for(const u of [-3.24,3.24])B('metal',u,.42,.076,.167,4.31,.211,plum);
   B('metal',0,3.573,.042,6.52,1.186,.26,plum);
   for(let i=0;i<3;i++)B('metal',0,3.61+i*.072,.18,6.31,.053,.05,steel);
-  text(0,4.28,.19,0,6.28,.744,header(ref,font));
+  text(0,4.28,.19,0,6.28,.744,exitB?bHeader(font):header(ref,font));
 
   const u=side*3.953;
   // The dome hangs under the canopy on the marker side.
   const [x,z]=P(side*2.61,1.96);
-  cyl('metal',x,y+4.575,z,.035,.78,steel,8);
-  cyl('white',x,y+4.38,z,.189,.223,granite,10,.109);
+  cyl(trim,x,y+4.575,z,.035,exitB?1.34:.78,steel,8);
+  cyl(exitB?trim:'white',x,y+4.38,z,.189,.223,granite,10,.109);
   cyl('metal',x,y+4.2,z,.076,.196,dark,10,.173);
-  B('metal',u,-.26,2.68,.558,6.19,.218,red);
+  const shaft=exitB?.382:.558,height=exitB?5.02:5.93;
+  B('metal',u,-.26,2.68,shaft,height+.26,.218,red);
   for(const face of [-1,1])
-    text(u-side*.28,3.095,2.68+face*.121,face>0?0:Math.PI,
-      1.12,5.67,marker(ref,-side*face,font));
-  solid(...P(u,2.68),.558,.218,ry);
+    text(u-side*.28,(height+.26)/2,2.68+face*.121,face>0?0:Math.PI,
+      1.12,height-.26,exitB?bMarker(font,face):marker(ref,-side*face,font));
+  solid(...P(u,2.68),shaft,.218,ry);
   solid(...P(0,-L/2),7.8,L,ry);
 }

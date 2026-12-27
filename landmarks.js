@@ -733,7 +733,7 @@ function metro(compact=false){
   ensureClubGlass(mats);
   const glassBands=(portal,side)=>metroGlassBands(
     buf('metal',...portal.point(side*3.58,-portal.length/2)),portal,side);
-  const env={box,beam,V,cyl,solid,sign,font:FONT,ground,mats,glassBands,compact};
+  const env={box,beam,V,cyl,solid,sign,font:FONT,ground,mats,glassBands,compact,night};
   for(const portal of W.metroSite.portals){
     if(portal.ref==='B'){
       metroBeds({...W,box},portal,lakeItems);

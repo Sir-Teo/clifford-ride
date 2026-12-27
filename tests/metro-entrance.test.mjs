@@ -70,7 +70,7 @@ test('canopies and clear side panels keep the tested street envelope and reuse m
       assert.ok(Math.hypot(...a.map((x,i)=>x-b[i]))>.01&&Math.min(w,h)>0);
       for(const [x,,z] of [a,b])check(x,z,w,0);
     }
-    assert.equal(boxes.filter(([m])=>m===(full?'clubGlass':'glass')).length,2);
+    assert.equal(boxes.filter(([m])=>m===(full?'clubGlass':'glass')).length,portal.ref==='B'?3:2);
     assert.equal(boxes.filter(([m])=>m==='yardLamp').length,full?5:0);
     assert.deepEqual(bands.map(b=>b[1]),[-1,1]);
     const triangles=12*(boxes.length+beams.length)+drums.reduce((n,a)=>n+4*a[7],0);
@@ -90,4 +90,27 @@ test('compact station signs retain their positions within a 300k pixel budget',(
     }
   }
   assert.ok(pixels>0&&pixels<300000);
+});
+
+test('Exit B retains the metro pictograms, split station code and raised blue lip',()=>{
+  const portal=portals.find(t=>t.ref==='B');
+  for(const full of [true,false]){
+    const {signs,solids,beams,drums}=draw(portal,full);
+    assert.ok(solids[0][2]>.36&&solids[0][2]<.41);
+    for(const [,,y,,,w,h,opts] of signs){
+      const text=[],g={fillText:t=>text.push(t),fillRect(){},beginPath(){},lineTo(){},closePath(){},fill(){}};
+      opts.draw(g,w*100,h*100);
+      assert.ok(['22','02','广州地铁','B','入口'].every(t=>text.includes(t)));
+      if(w<h)assert.ok(y+h/2>4.94&&y+h/2<5.1);
+    }
+    const sheets=beams.filter(q=>q[3]===7.68);
+    assert.equal(sheets.length,12);
+    const top=sheets.at(-1)[2][1];
+    assert.ok(top>6&&top<6.2);
+    // The suspension rod reaches the underside of the upturned canopy.
+    const [,a,b]=sheets.at(-1),[,x,y,z,,height]=drums[0];
+    const dx=b[0]-a[0],dz=b[2]-a[2];
+    const t=((x-a[0])*dx+(z-a[2])*dz)/(dx*dx+dz*dz);
+    assert.ok(y+height>=a[1]+(b[1]-a[1])*t-.091);
+  }
 });

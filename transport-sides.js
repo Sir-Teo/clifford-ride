@@ -274,20 +274,24 @@ export function boardingPaint(env,t){
 // Exit B looks over a narrow strip of paving and planting. Keep low
 // greenery around the steps clear of the tactile strip and the bus lane.
 export function metroBeds(env,{point:P,length:L,angle},plants){
-  const tile=env.buf('pave',...P(0,0)),up=[0,1,0],uv=[[0,0],[0,.7],[1.2,.7],[1.2,0]];
+  // Match the adjoining Exit B footway. Use metric coordinates to keep
+  // the small blocks the same size on the landing and the narrow side.
+  const tile=env.buf('metroBlock',...P(0,0)),up=[0,1,0];
   const pos=(u,v)=>{
     const [x,z]=P(u,v);
-    return [x,env.ground(x,z)+.075,z];
+    return [x,env.ground(x,z)+.098,z];
   };
   const tileRow=(u,U,v,V,col)=>{
-    const n=Math.ceil((V-v)/1.25);
-    for(let i=0;i<n;i++){
+    const n=Math.ceil((V-v)/1.25),m=Math.ceil((U-u)/1.25);
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
       const a=v+(V-v)*i/n,b=v+(V-v)*(i+1)/n;
-      tile.quad(pos(u,a),pos(u,b),pos(U,b),pos(U,a),up,uv,env.lin(col));
+      const l=u+(U-u)*j/m,r=u+(U-u)*(j+1)/m;
+      const uv=[[l,a],[l,b],[r,b],[r,a]].map(([x,z])=>[x*.61,z*.61]);
+      tile.quad(pos(l,a),pos(l,b),pos(r,b),pos(r,a),up,uv,env.lin(col));
     }
   };
-  tileRow(-5.67,-3.86,-L-.42,2.83,'#dbd6c6');
-  tileRow(-5.67,5.87,2.83,5.12,'#ebe8dc');
+  tileRow(-5.67,-3.86,-L-.42,2.83,'#cfcbc2');
+  tileRow(-5.67,5.87,2.83,5.12,'#c7c3bc');
   tileRow(-5.67,5.87,5.12,5.27,'#a79f91');
   for(let i=0;i<4;i++){
     const [x,y,z]=pos(.078*(i-1.5),3.96);

@@ -24,6 +24,12 @@ The [27 August 2024 night photograph of A](https://commons.wikimedia.org/wiki/Fi
 
 The [street model](../metro-entrance.js) uses those proportions by eye. The static safety message and the illustrated 骑游祈福 poster are original game lettering. The frame spacing, [glass markings](street-detail.md), exact stair heights and lighting are estimates. The game shows only the tops of the escalators and the short rail returns at B and C. The longer ramps and underground passages are outside the model. These scenes give no information about current lift service or accessible routes. All three openings use the same exported footprints as before. No photograph ships in the game.
 
+## Exit B from the pavement
+
+The [opening-day photograph by Chinen Sieru](https://commons.wikimedia.org/wiki/File:Exit_B,_Shiguanglu_Station,_Guangzhou_Metro.jpg) looks up from the side of the steps nearest the red marker. The roof lifts towards the pavement. The dark blue underside has panel seams, a narrow folded edge and a hanging camera. The glazed walls allow a view past the stair machinery. The [Exit B display](../metro-b-display.js) follows the arrangement of the fork emblem, white train pictogram, split 22 and 02 badge and the green arrow on the header. The safety text is illustrative. All graphics use the existing sign sheets.
+
+The [sloped granite strip](../metro-b-approach.js) now has exposed ribs. Small grey pavers continue to the yellow guide at the steps. The canopy, steel and stone surfaces pick up some light from the ceiling at night. Marker height, panel spacing, rear glazing, lighting and the details hidden by the opening-day crowd are estimates. The interior remains outside the rideable area.
+
 ## Bus 312
 
 The existing red bus depicts the earlier 祈福新邨 terminus. [Guangzhou’s notice, item 11](https://jtj.gz.gov.cn/zwgg/ywgg/ggjt/gjxldzgg/content/post_11058335.html) moved the terminus to 金山谷花园总站 from 24 October 2026 and added 地铁市广路站 in both directions. The mapped [north](https://www.openstreetmap.org/node/4547499986) and [south](https://www.openstreetmap.org/node/4547499985) bus platforms are separate from the metro entrances. The existing bus artwork is retained as a period detail. Its simulated traffic movements do not model a live route.

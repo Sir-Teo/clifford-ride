@@ -3,7 +3,7 @@
 // converge slightly, so the outside edge is offset from the local axis.
 // Three source bays straddle the 5.5 m service road. Clear their paint
 // and their parked cars together where the apron meets the travel lane.
-import {metroStone,noticeStrip} from './metro-finishes.js';
+import {metroBFinish,noticeStrip} from './metro-finishes.js';
 export function blocksMetroBParking({x,z,k}){
   if(k!==4||x<790||x>830||z< -965||z> -945)return false;
   const u=-(x-796.79)*.35378+(z+973.01)*.93536;
@@ -14,11 +14,13 @@ export function blocksMetroBParking({x,z,k}){
 export function metroApproach(W,portal,plants){
   if(portal.ref!=='B'||portal.way!==989257487)return;
   const {box,cyl,V,beam,solid,buf,lin,ground}=W,{point:P,length:L,angle}=portal;
+  metroBFinish(W.mats,W.night);
+  const trim=W.mats.metroSteel?'metroSteel':'metal';
   const grade=(u,v)=>ground(...P(u,v));
   const y=grade(0,0),steel='#959faa',stone='#d2d1ce',white='#fffdf1';
   const block=(u,h,v,w,H,d,c,m='plain',pitch=0)=>{
     const [x,z]=P(u,v);
-    box(m,x,h,z,w,H,d,c,angle,pitch);
+    box(m==='metal'?trim:m,x,h,z,w,H,d,c,angle,pitch);
   };
   const post=(u,h,v,r,H,tint,R=r)=>{
     const [x,z]=P(u,v);
@@ -36,18 +38,45 @@ export function metroApproach(W,portal,plants){
   }
   // One closely ribbed inclined strip beside the three wide granite treads.
   // Its pitch follows the original nosings, which remain exposed on the right.
-  const pitch=Math.atan2(.315,1.11),ramp=v=>y+.481-(v-1.69)*.315/1.11;
-  block(-2.897,y+.275,2.245,.917,.082,1.155,stone,'pave',pitch);
+  const pitch=Math.atan2(.315,1.11),ramp=v=>y+.47-(v-1.69)*.315/1.11;
+  block(-2.897,y+.23,2.245,.917,.082,1.155,stone,'metroGranite',pitch);
   for(let j=0;j<26;j++){
     const v=1.699+.043*j;
-    block(-2.897,ramp(v),v,.918,.012,.016,'#919290','metal',pitch);
+    block(-2.897,ramp(v),v,.918,.01,.022,'#b7b8b5','metroGranite',pitch);
   }
   for(const i of [0,1,2]){
     const v=2.071+.37*i,h=y+.356-i*.105;
     block(.594,h-.032,v,5.96,.025,.021,'#92938f','metal');
     block(-2.024,h-.081,v,.29,.035,.024,i%2?'#de9127':'#d16129','white');
   }
-  metroStone(W.mats);
+  // Two cast plates and a slim folded edge behind the yellow indicator.
+  // Without an edge the blade vanishes as the rider passes the marker.
+  const edgeMesh=buf(trim,...P(-3.953,2.68)),uv=[[0,0],[0,1],[1,1],[1,0]];
+  for(const [t,sign] of [[.205,1],[.345,-1]]){
+    const projected=t+(.278-t)*(.186+.19152)/(.5768+.19152);
+    const a=5.02-projected*4.76,b=5.02-.278*4.76;
+    const q=(u,h,f)=>top(-3.953+u,2.68+.118*f,y+h);
+    edgeMesh.quad(q(.186,a,1),q(.186,a,-1),q(.5768,b,-1),q(.5768,b,1),
+      [.55*Math.cos(angle),.83*sign,-.55*Math.sin(angle)],uv,lin(sign>0?'#f5b33b':'#985a19'));
+  }
+  // Metal collars, rounded lens guard and a short joint on the CCTV
+  // housing. Follow the stem to the new underside of the raised lip.
+  const [X,Z]=P(-2.61,1.96);
+  for(const [a,r,b,R,c] of [[4.149,.041,4.176,.092,'#212a34'],
+    [4.176,.092,4.28,.125,'#202830'],[4.28,.125,4.37,.137,'#333745'],
+    [4.366,.176,4.398,.177,'#45444b'],[4.59,.056,4.683,.047,steel],
+    [4.739,.068,4.786,.068,steel],[5.744,.077,5.851,.081,steel]])
+    cyl(trim,X,y+a,Z,r,b-a,c,12,R);
+  // A shallow iron channel on the escalator comb and the narrow yellow
+  // teeth visible through the open glass below the sign.
+  for(const side of [-1,1]){
+    for(let j=0;j<11;j++){
+      const x=side*2.17+(j-5)*.112;
+      block(x,y+.468,-1.097,.013,.008,1.05,'#45515b','metal');
+    }
+    block(side*2.17,y+.468,-1.57,1.26,.012,.05,'#bc9438','metal');
+    for(const h of [1.22,1.278])block(side*3.577,y+h,-L/2,.587,.018,L,'#aca9a4','metal');
+  }
   const paver=buf('metroBlock',...P(-6,0)),up=[0,1,0];
   const edge=v=>-11.64-.027*v;
   function strip(u,U,v,V,h,tone){
