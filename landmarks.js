@@ -54,6 +54,7 @@ import {clubNorth,clubNorthPlanting} from './club-hall.js';
 import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeYaofu} from './yaofu-tunnel.js';
+import {fulinRoad} from './fulin-road.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
 import {hospitalRound} from './hospital-round.js';
@@ -646,6 +647,7 @@ export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
 function northernApproaches(site){
   if(W.D.mingjia)lakeItems.push(...makeYaofu(site));
+  if(W.D.aqu&&W.D.bqu)lakeItems.push(...fulinRoad(site));
   lakeItems.push(...wonderlandLetters({...site,put}));
   if(W.fuhuaJunction){
     fuhuaPaving(site,true);

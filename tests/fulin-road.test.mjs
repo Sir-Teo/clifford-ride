@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {roadIndex} from '../navigation.js';
+import {northernSite} from '../north-landmarks.js';
+import {fulinRoad} from '../fulin-road.js';
+import {aquBlocked} from '../aqu-parking.js';
+import {bquBlocked} from '../bqu-parking.js';
+
+W.setData(data);
+W.prepRoads();
+const {nearRoad}=roadIndex(W.roads);
+const trees=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}))
+  .filter(t=>t.k<=1&&t.x>841&&t.x<869&&t.z>-330&&t.z<74&&!aquBlocked(t)&&!bquBlocked(t));
+function build(compact){
+  const mats={bquTile:{}},walls=[],bufs={},boxes=[],trunks=[];
+  const site={roads:W.roads,ground:W.ground,mats,walls,lin:W.lin,
+    cv:(w,h)=>[{w,h},{fillRect(){},scale(){}}],tx:c=>c,buf:m=>bufs[m]??=new W.Buf(),
+    box:(...p)=>boxes.push(p),cyl:(...p)=>trunks.push(p)};
+  const plants=fulinRoad(compact?northernSite(site):site);
+  return {mats,walls,bufs,boxes,trunks,plants};
+}
+
+for(const compact of [true,false]){
+  const mode=compact?'compact':'full';
+  const {mats,walls,bufs,boxes,trunks,plants}=build(compact);
+  test(mode+' · ten runs on each side leave the numbered street mouths clear',()=>{
+    assert.equal(walls.filter(([x,z,X,Z])=>Math.abs(z-Z)>20).length,20);
+    assert.equal(bufs.fulinRail.nv,4*6*4);
+    assert.equal(bufs.bquGlass.nv,10*2*4);
+    assert.equal(mats.fulinRail.map.w,compact?64:128);
+    for(const [a,b,c,d] of walls){
+      const n=Math.ceil(Math.hypot(c-a,d-b)/.25);
+      for(let i=0;i<=n;i++){
+        const x=a+(c-a)*i/n,z=b+(d-b)*i/n;
+        assert.ok(nearRoad(x,z,r=>r.c<8).e>1.4,`wall at ${x},${z}`);
+      }
+    }
+    for(const {x,z,k} of plants){
+      assert.ok(nearRoad(x,z,r=>r.c<8).e>2);
+      if(k===0)assert.ok(trees.every(t=>Math.hypot(t.x-x,t.z-z)>2.6));
+    }
+  });
+
+  test(mode+' · two seated verges, three distinct crowns and an iron gate on the curve',()=>{
+    assert.equal(trunks.length,3);
+    assert.ok(trunks.every(([,x,y,z])=>Math.abs(y-W.ground(x,z)+.16)<.001));
+    assert.equal(boxes.filter(([m,x,y,z,w])=>w===1.91).length,2);
+    assert.equal(bufs.bquIron.nv,8);
+    assert.equal(bufs.hedge.nv,3*17*(compact?9:13)*8);
+    assert.equal(plants.filter(t=>t.k===0).length,59);
+  });
+}
+
+test('a moved 福临路 disables the numbered-street fit',()=>{
+  const roads=W.roads.with(698,{...W.roads[698],p:W.roads[698].p.slice(1)});
+  assert.deepEqual(fulinRoad({roads}),[]);
+});
