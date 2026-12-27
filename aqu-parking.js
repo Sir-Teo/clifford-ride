@@ -3,6 +3,7 @@
 import {aquDoor,aquPoint,aquSites} from './aqu-site.js';
 import {rng,ground} from './world.js';
 import {vergePlants} from './aqu-verges.js';
+import {terraceGarden} from './bqu-gardens.js';
 
 const cars=[],trees=[],strips=[];
 const occupancy=[.68,.96,.75,.62,.96,.77,.92,.90,.96,.90,.59,.95,.98,.82];
@@ -62,6 +63,7 @@ function park(s,left,right,r){
 function plant(s,left,right,r){
   const width=right-left;
   if(width<1.15)return;
+  const open=terraceGarden(s)==='open';
   const dense=s.n<=4||s.road===702||s.road===251;
   const near=cars.filter(t=>t.x>left-5&&t.x<right+5&&Math.abs(t.z-s.z)<22);
   function place(u,v,k,scale,c){
@@ -84,15 +86,32 @@ function plant(s,left,right,r){
       const x=left+.54+(width-1.08)*(i+r())/count;
       const v=apron(s,x)-.7-.28*r();
       if(v<13.8)continue;
-      const scale=Math.min((v-s.depth)/6.15,.64+r()*.25);
+      const scale=Math.min((v-s.depth)/(open?5.12:6.15),.64+r()*.25);
       if(place(x,v,r()<.039?1:0,scale))break;
     }
   }
-  if(r()>.58)return;
+  const skip=r()>.58;
+  if(open){
+    // Dense clipped or climbing plants by open ironwork, with occasional
+    // clear bays. Leave the car and tree sequence for the row unchanged.
+    const sample=rng(s.seed*13+Math.floor(left*100));
+    if(sample()<.78){
+      const c=greens[Math.floor(sample()*greens.length)],stretch=1.42+.83*sample();
+      for(let x=left+.45;x<right-.38;x+=.419){
+        const v=13.51;
+        if(apron(s,x)>v+.55&&place(x,v,2,.65+.11*sample(),c))
+          Object.assign(trees.at(-1),{stretch,azimuth:sample()*6.28});
+      }
+    }
+  }
+  if(skip)return;
   const tint=greens[Math.floor(r()*greens.length)];
   for(let x=left+.41;x<right-.4;x+=.86+.16*r()){
     const v=13.62+.07*r();
-    if(apron(s,x)>v+.55)place(x,v,2,.49+.16*r(),tint);
+    if(apron(s,x)>v+.55){
+      const scale=.49+.16*r();
+      if(!open)place(x,v,2,scale,tint);
+    }
   }
 }
 

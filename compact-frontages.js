@@ -5,7 +5,7 @@ import {gateLights,lampID,lampUV} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
-import {bquGate,fulinEntrance} from './bqu-gardens.js';
+import {bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
 import {cquGate} from './cqu-gardens.js';
 import {hujingGate} from './hujing-gardens.js';
@@ -227,26 +227,28 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
   if(kind==='bqu'&&fulinEntrance(s))return;
   const lake=kind==='hujing',shared=kind==='cqu';
   const {u=0,v:d,half}=lake?hujingGate(s):shared?cquGate(s):bquGate(s);
-  const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:shared&&s.pitched?1.53:2.24;
+  const form=!lake&&!shared&&terraceGarden(s),screen=form==='screen',open=form==='open';
+  const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:shared&&s.pitched?1.53:open?1.65:2.24;
   // On the narrow mirrored A/B plans the last 21 cm is the gate pier.
   // Include that strip in the gate instead of squeezing another wall into it.
   const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
   panel(start,end,n,'gate',height);
-  const style=lake?'glass':shared||s.seed%3===1?'rail':'blocks';
+  const style=lake?'glass':screen?'blocks':shared||open||s.seed%3===1?'rail':'blocks';
+  const fenceHeight=screen?2.21:height-.32;
   for(const sign of [-1,1]){
     // The photographed A corners carry their own low walls.
     if(sign===-Math.sign(u)&&kind==='aqu'&&[399,585,586].includes(s.index))continue;
     const far=point(sign*a,d),near=sign<0?start:end;
-    if(Math.abs(near[0]-far[0])>.36)panel(near,far,n,style,height-.32);
+    if(Math.abs(near[0]-far[0])>.36)panel(near,far,n,style,fenceHeight,undefined,screen?[1.27,1.29,1.34]:wall);
     if(sign<0?s.first:s.last)
-      panel(far,point(sign*a,lake?4.05:11.4),[sign,0,0],lake?'glass':'blocks',height-.32);
+      panel(far,point(sign*a,lake?4.05:11.4),[sign,0,0],lake?'glass':open?'rail':'blocks',fenceHeight);
     if(lake){
       const q=hujingCover(s,sign);
       if(q.width)deck(q.u,q.v,q.width,q.depth,coverColours[q.kind]);
     }
   }
   // Short clay awnings alternate with converted open doorways.
-  if(!lake&&s.seed%6===0&&!(shared&&streetRelief(s))){
+  if(!lake&&!open&&s.seed%6===0&&!(shared&&streetRelief(s))){
     const y=height-.11;
     const p=(a,z,h)=>at(point(a,d+z),ground(...point(a,d))+y+h);
     R.quad(p(u-half,-.32,.074),p(u+half,-.32,.074),p(u+half,.33,-.077),p(u-half,.33,-.077),

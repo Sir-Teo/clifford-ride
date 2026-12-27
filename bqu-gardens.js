@@ -4,6 +4,7 @@
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {bquDoor,bquPoint,bquRoads} from './bqu-site.js';
 import {spatialHash} from './navigation.js';
+import {fulinPatio,tenthShade} from './bqu-patios.js';
 
 const door=10.8,half=.66,apron=.07;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -142,6 +143,19 @@ const black='#2f3030',brass='#caa159',cream='#e8e1ce';
 const strip=n=>[[0,0],[n,0],[n,1],[0,1]];
 export const fulinEntrance=s=>s.district!=='A'&&(s.index===247||s.index===248);
 
+// The east end of Eighth and Ninth streets has long four-course glass
+// block windows. The shorter walls with exposed gardens recur on the
+// western pairs and the A terraces beyond the club. Keep the signed
+// corners and unobserved streets on their existing plans.
+export function terraceGarden(s){
+  if(s.district==='A'){
+    if(s.x<840&&[693,672,692,691,690].includes(s.road))return 'open';
+  }else if(!fulinEntrance(s)){
+    if([174,251,703].includes(s.road)&&s.x<818)return s.x>=690?'screen':'open';
+    if(s.x<769&&[259,261,702,701,700].includes(s.road))return 'open';
+  }
+}
+
 function finishes({mats,cv,tx,roads,night}){
   if(mats.bquIron)return;
   // The flower and scroll repeats are small enough to draw on one shared
@@ -225,7 +239,8 @@ function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,
   }
   const hand=Math.sign(centre),a=s.width/2;
   const front=gate-.055,v=front-.245;
-  const h=Math.max(s.base+1.91,surface(centre,v)+2.09);
+  const open=terraceGarden(s)==='open';
+  const h=Math.max(s.base+1.91,surface(centre,v)+2.09)-(open?.67:0);
   const inner=centre-hand*.9;
   const pier=(u,w)=>{
     post(u,v,w,.49,at(u,v)-.3,h,cream);
@@ -299,14 +314,16 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
   const a=s.width/2,hand=Math.sign(centre),v=gate-.12,back=v-.21;
   const l=centre-hand*1.12,r=-hand*a,w=Math.abs(l-r);
   const u=t=>l-hand*t,low=Math.min(at(l,v),at(r,v))-.35;
-  const H=Math.max(s.base+1.63,at(l,v)+1.82,at(r,v)+1.82);
-  const tint=['#e5dfcc','#dbd6c1','#dedbcf','#e0dac5'][Math.floor(random()*4)];
+  const form=terraceGarden(s),screen=form==='screen',open=form==='open';
+  const H=Math.max(s.base+1.63,at(l,v)+1.82,at(r,v)+1.82)+(screen?.28:open?-.61:0);
+  const tint=screen?'#f3f3f0':['#e5dfcc','#dbd6c1','#dedbcf','#e0dac5'][Math.floor(random()*4)];
   const solid=(x,X,y,Y)=>{
     face(tile,tint,u(x),u(X),v,y,Y);face(tile,tint,u(X),u(x),back,y,Y);
   };
   const edge=(x,X,y,c)=>quad(tile,[[u(x),y,v],[u(X),y,v],[u(X),y,back],[u(x),y,back]],c);
-  const pierced=s.district==='A'&&s.width>4.4&&random()<.36;
-  const glazed=!fulinEntrance(s)&&!pierced&&(s.width>=7||random()<.48);
+  const patio=fulinPatio(s);
+  const pierced=patio==='glass'||patio==='tiles'||s.district==='A'&&s.width>4.4&&random()<.36;
+  const glazed=screen||(!open&&!fulinEntrance(s)&&!pierced&&(s.width>=7||random()<.48));
   if(s.district==='A'&&[399,585,586].includes(s.index)){
     // Low corner walls and planters are built together in aqu-corner.js.
   }else if(fulinEntrance(s)&&s.index===247){
@@ -338,7 +355,7 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
     }
   }else if(pierced){
     // Stone balusters with coloured ceramic infill on the A2 terraces.
-    const base=H-1.23,rail=H-.55;
+    const base=H-(open?.78:1.23),rail=H-(open?.10:.55);
     solid(0,w,low,base);edge(0,w,base,cream);
     solid(0,w,rail,rail+.092);edge(0,w,rail+.092,cream);
     const n=Math.ceil(w/.255),tone=random()<.35?'#8db5a0':cream;
@@ -348,12 +365,13 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
       post(x,v-.094,.138,.149,base+.132,base+.34,tone);
     }
   }else if(glazed){
-    const n=Math.max(1,Math.round(w/2.44)),span=w/n;
-    const bottom=H-1.11,top=H-.33;
+    const n=Math.max(1,Math.round(w/(screen?3.36:2.44))),span=w/n;
+    const bottom=H-(screen?1.36:1.11),top=H-(screen?.51:.33);
     solid(0,w,low,bottom);solid(0,w,top,H);
     for(let i=0;i<n;i++){
       const start=i*span,end=start+span;
-      const left=start+.236,right=end-.236;
+      const margin=screen?.405:.236;
+      const left=start+margin,right=end-margin;
       solid(start,left,bottom,top);solid(right,end,bottom,top);
       edge(left,right,bottom,'#bbb5a6');edge(left,right,top,'#888778');
       for(const t of [left,right])quad(tile,[[u(t),bottom,v],[u(t),bottom,back],
@@ -364,7 +382,7 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
     }
     edge(0,w,H,cream);
   }else{
-    const h=H-(fulinEntrance(s)?1.25:1.02);
+    const h=H-(open?.69:fulinEntrance(s)?1.25:1.02);
     solid(0,w,low,h);edge(0,w,h,cream);
     face('bquIron',black,l,r,v-.094,h,H,strip(Math.max(2,Math.round(w/.61))));
     for(let i=1;i<w/1.56;i++){
@@ -376,10 +394,11 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
   // Grow low flowers in the strip between glazing and balcony. Keep
   // the soil below the ground-floor air conditioners and off the path.
   const z=gate-.644,bed=u(w*.5),soil=Math.max(at(bed,z)+.18,s.base+.069);
-  post(bed,z,Math.min(1.88,w*.65),.49,low,soil,'#ac9279','plain');
-  for(const dx of w<2.5?[0]:[-.38,.38]){
+  if(patio!=='tiles')post(bed,z,Math.min(1.88,w*.65),.49,low,soil,'#ac9279','plain');
+  for(const dx of patio==='tiles'?[]:w<2.5?[0]:[-.38,.38]){
     const [x,Z]=bquPoint(s,bed+dx,z);
-    plants.push({x,z:Z,k:2,s:.34+.073*random(),y:soil-.031,
+    plants.push({x,z:Z,k:2,s:open?.52+.078*random():.34+.073*random(),y:soil-.031,
+      stretch:open?2.01+random()*.72:1,
       c:random()<.17?[2.94,.53,.74]:[1.15,1.33,.83]});
   }
   // Place only one wall on a shared boundary. Turn a tiled edge back
@@ -387,7 +406,7 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
   for(const sign of [-1,1]){
     const free=sign>0?s.last:s.first;
     if(sign<0&&!free)continue;
-    const x=sign*(a-(free?.083:0)),y=Math.max(H+.17,s.base+2.03);
+    const x=sign*(a-(free?.083:0)),y=open?H+.12:Math.max(H+.17,s.base+2.03);
     if(s.district==='A'&&[399,585,586].includes(s.index)&&sign!==hand)continue;
     const t=sign===hand?gate-.49:v-.07;
     const rear=11.33;
@@ -412,7 +431,7 @@ export function bquAprons(env,sites){
 // leaves, open pedestrian entrances and canopy. Their aprons already
 // came from bquAprons, so draw the vertical structures only.
 export function compactFulinGardens(env,sites){
-  return gardens(env,sites.filter(fulinEntrance),[261],null,false);
+  return gardens(env,sites.filter(s=>fulinEntrance(s)||fulinPatio(s)),[261],null,false);
 }
 
 export function makeBquGardens(env,sites,ids=bquRoads,details=null){
@@ -425,12 +444,16 @@ function gardens(env,sites,ids,details,includePath){
   const name=sites[0].district??'B',key=name==='A'?'aquPlate':'bquPlate';
   plates(env,ids,name,key);
   const plants=[];
+  const patios=[];
   for(const e of approaches(sites,env.ground).entries){
     const local=kit(env,e);
+    if(fulinPatio(e.s))patios.push(local);
+    if(!includePath&&!fulinEntrance(e.s))continue;
     if(includePath)path(local);
     gateway(local,ids,key,env.canopyLamps);
     boundary(local,plants);
     details?.(local,plants);
   }
+  for(const local of patios)tenthShade(local);
   return plants;
 }

@@ -16,6 +16,21 @@ The [same gallery](https://gz.esf.fang.com/loupan/2811514444/photo/) includes a 
 
 From [#fulin11](../index.html#fulin11), ride 51 m west. The two signs are on the left as you pass the strip. The [terraces](../index.html#fulinarches) have longer, taller hedge runs where the parked cars and gate spacing leave room.
 
+## From the screens on Eighth to the gardens on Tenth
+
+The May 2017 Baidu [view north on Eighth](https://map.baidu.com/@12617306.17,2611713.35,19z#panoid=09004800121705021620077269B&panotype=street&heading=359&pitch=0) shows two glazed upper arches, four courses of glass blocks in a high white wall and a continuous low hedge. [Across Ninth](https://map.baidu.com/@12617360.99,2611669.67,19z#panoid=09004800121705021630301909B&panotype=street&heading=182&pitch=0), the wall continues in front of open arches with iron rails and tiled eaves. In the game 58 gardens along the east portion of Seventh to Ninth have taller screens. Shorter railed boundaries and more visible planting replace much of the opaque wall on the western approaches. The change of character near X 690 is estimated. The two signed entrances on Eleventh retain their separate model.
+
+On Tenth, compare two views facing north.
+
+- [Near local X 651](https://map.baidu.com/@12617241.49,2611625.46,19z#panoid=09004800121705021626512079B&panotype=street&heading=359&pitch=0), a framed glass cover shades two red lanterns and a row of potted plants. The front cap is lower than the door frame behind it.
+- [Near local X 697](https://map.baidu.com/@12617291.76,2611625.54,19z#panoid=09004800121705021627027699B&panotype=street&heading=356&pitch=0), a paved forecourt with a dark inset sits beside a red-and-cream striped fabric awning. The left bay also has a rain shield above the arch.
+
+Both profiles now show [these two patio types](../bqu-patios.js) at the nearest matching left and right entrances. Plot identities are uncertain by several metres. Compact mode simplifies the balustrades and door recesses. The light at night and the individual plants are inferred. No street photographs are embedded.
+
+The [reduced terrace geometry](../bqu-compact.js) follows the full model's upper setback in all 1,773 A and B homes with matching roof rings. To check the evidence, rotate from the central arch toward the gable, looking for a wall or room behind the roof terrace. Front views alone often hide that room. The photographs do not justify changing every home to two floors. Storey counts follow the existing plans and remain estimates for individual properties.
+
+Run `node --test tests/bqu-*.test.mjs tests/aqu-*.test.mjs tests/compact-{blocks,frontages}.test.mjs`. The checks cover the stepped fronts, party walls, parking clearance, gate openings and both roof and façade budgets. Compare the glazing and planting in game near (701, −331) facing east, then (651, −249) and (701, −249) facing north in daylight and at night.
+
 ## Reading the roofs
 
 The [Esri World Imagery mosaic](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227763/427192) covers columns 427190–427194 and rows 227759–227766 at zoom 19. Eleven strips of back-to-back houses follow twelve street axes. Short, separated roofs appear across the northern and southern strips. The long roofs through the centre have transverse divisions and narrower house fronts. The northeastern corner steps back to clear the curve. The southern gardens change depth as 绿怡南路 cuts diagonally along the edge.

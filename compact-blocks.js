@@ -10,6 +10,7 @@ import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {towerWalk,springWalks} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
+import {compactTerrace} from './bqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {isOffice,isTerminal} from './north-landmarks.js';
@@ -302,7 +303,11 @@ export function compactBlocks(tops,env){
     if(stack?.kind==='shan')shan=true;
     let y;
     const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
-    if(pitched&&p.length===4&&top-lo>2){
+    const setback=t.terrace&&(row?.kind==='aqu'||row?.kind==='bqu');
+    if(setback){
+      compactTerrace(row,t,B,R,ground,lin,cover);
+      y=top-1.45;
+    }else if(pitched&&p.length===4&&top-lo>2){
       terrace(R,p,top,t.terrace||'rd',wall,lin,row);
       y=top-1.45;
     }else if(home&&!t.flat&&row?.kind!=='hupan'&&row?.kind!=='equ'&&Math.abs(area)<1200&&top-lo>4){
@@ -317,6 +322,7 @@ export function compactBlocks(tops,env){
         R.tri(start+a,start+b,start+c);
     }
     for(let i=0;i<p.length;i++){
+      if(setback&&i!==0)continue;
       if(hidden.get(t)?.has(i))continue;
       // The terminal's glazed south facade takes the place of this wall.
       if(t.terminal&&i===2)continue;

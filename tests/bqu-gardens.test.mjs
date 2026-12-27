@@ -31,7 +31,11 @@ test('paired gate piers leave 1.32 m clear across each stair',()=>{
   assert.equal(faces.bquPlate.length,sites.length);
   assert.ok(faces.bquIron.length>=2*sites.length);
   assert.ok(faces.bquGlass.length>sites.length/2);
-  assert.equal(faces.bquPorch.length,2);
+  assert.equal(faces.bquPorch.length,3);
+  const tenth=faces.bquPorch.at(-1);
+  assert.ok(tenth.every(([x,y,z])=>x>649&&x<655&&y>35&&z<-253.95&&z>-256));
+  assert.equal(faces.plain.filter(q=>q[0][0]>702&&q[0][0]<706&&q[0][2]<-254&&
+    q.every(([,y])=>y>34&&y<35)).length,80);
   const [corner]=faces.bquPorch;
   assert.ok(Math.abs(corner[0][0]-corner[2][0])>5);
   const leaves=faces.bquIron.filter(([a,b])=>a[0]>612&&a[0]<615.5&&a[2]<-201&&a[2]>-202&&Math.abs(a[0]-b[0])>.9);

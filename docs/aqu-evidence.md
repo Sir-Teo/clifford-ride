@@ -27,6 +27,14 @@ The previous scene had 623 building records and 585 garden records here. [Fang's
 - [Gaode](https://www.amap.com/place/B00141TKJA) identifies 福祥路7街 and the [municipal register](https://ghzyj.gz.gov.cn/sjb/yw/bdcdj/content/post_11004680.html) uses 祈福福祥十五街. The game's map joins several districts under a single 福华 name. Street plates and the rider display now use 福祥 on the A sections, 福临 in B and 福华 in C. The eastern through road retains its mapped name 福宁路.
 - Parking and landscaping are inferred from visible clusters and canopy. The simulation leaves clear strips at gates, turns and handrails. No individual vehicle or planting position has been surveyed.
 
+## The northern streets from below
+
+The May 2017 Baidu panoramas resolve details hidden by the trees in the overhead survey. [First Street facing south](https://map.baidu.com/@12617251.49,2611976.37,19z#panoid=09004800121705021727286159B&panotype=street&heading=179&pitch=0) shows a pair of pale arched bays above an open garden edge. On [Second facing north](https://map.baidu.com/@12617321.82,2611936.25,19z#panoid=09004800121705021726302449B&panotype=street&heading=1&pitch=0), the front doors share an inset service bay and shallow red roofs. Thin screens, plants and bars stand along the kerb. [Third facing south](https://map.baidu.com/@12617335.88,2611891.07,19z#panoid=09004800121705021732457679B&panotype=street&heading=181&pitch=0) shows an open arch beside an enclosed bay and exposed terrace frames.
+
+These views support the open edge in the northern part of A区. The placement rule covers 185 gardens through the end of the observed rows around X 840, including comparable frontages on the next two streets. Heights and hedge spacing are estimates. Cars, canopy, narrow passages and domestic alterations make exact lot divisions uncertain.
+
+The top rooms in the plans step back. A ground view that shows two levels below a bright parapet cannot rule out a room above. Both graphics profiles now pull the upper façade back 2.17 m. Compact mode expresses the coping and upper deck as one horizontal surface and uses fewer projecting canopies. The storey counts, footprints, ridge heights and gate paths are unchanged. [The B区 comparison](bqu-evidence.md) covers the matching roof shape farther south.
+
 ## The two photographed corners
 
 On [福祥八街](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/30/40f7409e-82ba-49eb-85b1-b05a6d9295b5/1400x1050.jpg?t=1), look at the right edge of the July 2019 photograph. The lower disc on the green pole reads **20**. It faces the same way as the blue arrow, across the ends of the street plates. Behind them a clipped hedge follows a stone edge, a tree stands between the globe and the blue plate, and a low wall leaves the barred front window visible. Both game profiles now show these details. The first parked vehicle beyond the signs is a white saloon with its tail towards the junction. The globe lights at dusk.

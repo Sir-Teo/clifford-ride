@@ -2,6 +2,7 @@
 // At each pair of gates the measured opening determines whether one,
 // two or more cars will fit. Vehicles and planting are representative.
 import {bquPoint,bquDoor,bquSites} from './bqu-site.js';
+import {terraceGarden} from './bqu-gardens.js';
 import {rng} from './world.js';
 
 const cars=[],plants=[];
@@ -56,6 +57,7 @@ function park(s,left,right,r){
 
 function shade(s,left,right,r,near){
   const dense=s.road===251||s.road===703||s.road===709||s.road===701&&s.group>0;
+  const form=terraceGarden(s),screen=form==='screen';
   const gap=right-left;
   if(gap<1.12)return;
   function free(x,z,margin){
@@ -78,24 +80,25 @@ function shade(s,left,right,r,near){
       const [x,z]=point(s,u,v);
       if(!free(x,z,.66))continue;
       if(plants.slice(-16).some(t=>t.k===0&&Math.abs(t.x-x)<2.7&&Math.abs(t.z-z)<3))continue;
-      const scale=Math.min((v-s.depth)/6.2,.66+r()*.25);
+      const scale=Math.min((v-s.depth)/(form?5.24:6.2),.66+r()*.25);
       plants.push({x,z,k:0,s:scale,lift:.07});
       break;
     }
   }
   // Keep the original random sequence for the cars and street trees.
   // A separate planted strip fits the taller clipped verge to long walls.
-  const hedge=gap>3.1&&s.road!==4&&rng(s.seed+Math.floor(left*97))()<.68;
+  const hedge=screen?gap>1.48:gap>3.1&&s.road!==4&&rng(s.seed+Math.floor(left*97))()<.68;
   if(hedge){
-    const count=Math.ceil((gap-.88)/.495),v=13.71;
+    const count=Math.ceil((gap-.88)/(screen?.343:.495)),v=screen?13.44:13.71;
     const rand=rng(Math.floor(53*left)+s.seed);
-    const c=shades[Math.floor(rand()*shades.length)],h=1.11+.54*rand();
+    const c=shades[Math.floor(rand()*shades.length)],h=screen?.91+rand()*.115:1.11+.54*rand();
     for(let i=0;i<=count;i++){
       const u=left+.44+i*(gap-.88)/count;
       if(v>lip(s,u)-.59)continue;
       const [x,z]=point(s,u,v);
-      if(!free(x,z,.81))continue;
-      plants.push({x,z,k:2,s:.79+.068*rand(),c,lift:.07,stretch:h,azimuth:rand()*6.28});
+      if(!free(x,z,screen?.55:.81))continue;
+      const low=s.road===259&&s.side>0&&x>651&&x<654.5;
+      plants.push({x,z,k:2,s:(screen?.58:.79)+.068*rand(),c,lift:.07,stretch:low?.69:h,azimuth:rand()*6.28});
     }
   }
   if(r()>.64)return;
