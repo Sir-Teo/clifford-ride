@@ -2,6 +2,7 @@
 // The precise location and connection to photo 5 are estimates.
 import {seg} from './navigation.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
+import {parkVerge} from './park-verge.js';
 import {animals} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
@@ -12,7 +13,16 @@ const [X,Z]=parkCentre;
 const begin=-27,end=21;
 const width=d=>1.06+4.6*T.MathUtils.smoothstep(d,-7,-2)*(1-T.MathUtils.smoothstep(d,5,10));
 const bend=d=>-.48+1.13*Math.sin(.505*d+.37)*T.MathUtils.smoothstep(Math.abs(d),4,9);
-const within=(x,z,pad)=>z>=Z+begin&&z<=Z+end&&Math.abs(X-x-bend(z-Z))<=width(z-Z)+pad;
+// At the north lip the earth comes right up to the slanting pale walk.
+// Open the west side later, leaving room for the green pad at d=-2.54.
+const span=(d,side)=>side>0&&d<0?1.06+4.6*T.MathUtils.smoothstep(d,-4.14,-1.35):width(d);
+const sweep=d=>-.48*T.MathUtils.smoothstep(d,-6.86,-4.3)*(1-T.MathUtils.smoothstep(d,-4.3,-.7));
+const warped=(d,offset)=>offset+sweep(d)*(1-T.MathUtils.smoothstep(Math.abs(offset),.74,3.84));
+const edgeOffset=(d,side)=>warped(d,side*span(d,side));
+const within=(x,z,pad)=>{
+  const d=z-Z,u=X-x-bend(d);
+  return d>=begin&&d<=end&&u>=edgeOffset(d,-1)-pad&&u<=edgeOffset(d,1)+pad;
+};
 const path=d=>[X-bend(d),Z+d];
 const link=points=>new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)))
   .getSpacedPoints(49).map(v=>[v.x,v.z]);
@@ -37,13 +47,15 @@ export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05);
 export const parkLift=(x,z)=>.097+.163*(1-T.MathUtils.smoothstep(x,105.5,108.9))+
   .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
 export function parkLook(hash,ground){
-  const pose=(d,u,dist,p,fov,minHorizontalFov,minD)=>{
+  const pose=(d,u,dist,p,fov,minHorizontalFov,minD,angle=0)=>{
     const x=X-u,z=Z+d;
     // Retain eye height on the south-facing slope.
-    const focus=ground(x,z-dist*Math.cos(p))+1.77-ground(x,z)-dist*Math.sin(p);
-    return {x,z,focus,yaw:Math.PI,p,d:dist,fov,minHorizontalFov,minD};
+    const yaw=Math.PI+angle;
+    const focus=ground(x+dist*Math.sin(yaw)*Math.cos(p),z+dist*Math.cos(yaw)*Math.cos(p))+
+      1.77-ground(x,z)-dist*Math.sin(p);
+    return {x,z,focus,yaw,p,d:dist,fov,minHorizontalFov,minD};
   };
-  if(hash==='#tortoise')return pose(.3,-.21,8.32,.098,44,51,3.8);
+  if(hash==='#tortoise')return pose(.3,.008,8.32,.038,44,47,3.8,.124);
   if(hash==='#brickwalk')return pose(-15,-.63,10.8,.159,50,44,3);
 }
 
@@ -107,8 +119,10 @@ export function parkWalk(W){
   }
   const floor=(d,u,h=.095)=>[X-u,ground(X-u,Z+d)+h,Z+d];
   const part=(name,p,c,n=up)=>buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
-  const point=(d,offset,h)=>floor(d,bend(d)+offset,h);
-  const edge=(d,side,o,h)=>point(d,side*(width(d)+o),h);
+  const point=(d,offset,h)=>floor(d,bend(d)+warped(d,offset),h);
+  const edge=(d,side,o,h)=>floor(d,bend(d)+edgeOffset(d,side)+o*side,h);
+  const limit=(d,u)=>T.MathUtils.clamp(u,-span(d,-1),span(d,1));
+  const flag=(d,l,h)=>point(d,limit(d,l),h);
   // Keep the mortar close to the ground triangle beneath each stone.
   // A single chord across the plaza rises above the pavers on this slope.
   const stone=['#b59781','#c3aa99','#bfa793','#b79d89','#b49a83','#ac9580'];
@@ -116,8 +130,8 @@ export function parkWalk(W){
   // flags to either side. Clip the last flag at the curved drainage slot.
   const flags=['#999387','#948b80','#998f86','#96968e','#a1998d'];
   function shade([x,,z]){
-    const d=z-Z,u=X-x;
-    const distance=width(d)-Math.abs(u-bend(d));
+    const d=z-Z,u=X-x-bend(d);
+    const distance=Math.min(u-edgeOffset(d,-1),edgeOffset(d,1)-u);
     const edge=.59+.41*T.MathUtils.smoothstep(distance,0,.6);
     // Soft light between overlapping crowns, mottled in the open centre.
     const gap=.5+.21*Math.sin(x*2.25+z*3.3)+.16*Math.sin(z*1.7-x*1.37)+
@@ -128,7 +142,7 @@ export function parkWalk(W){
     const a=begin+i*.16,b=a+.16;
     const court=a>=-7.16&&a<10.1;
     const slab=(left,right,h,c,gap,joint)=>{
-      const f=(d,l,t)=>point(d,Math.max(-width(d),Math.min(width(d),l+t)),h);
+      const f=(d,l,t)=>flag(d,l+t,h);
       const v=a+gap,w=b-joint;
       const p=[f(v,left,.003),f(v,right,-.003),f(w,right,-.003),f(w,left,.003)];
       const mesh=buf('parkStone',p[0][0],p[0][2]);
@@ -137,15 +151,22 @@ export function parkWalk(W){
     const n=court?24:14;
     for(let j=0;j<n;j++){
       const f=k=>court?(k-12)*.48:(k-7)*1.06/7;
-      const l=f(j),r=f(j+1),w=Math.max(width(a),width(b));
-      if(l>=w||r<=-w)continue;
-      const paving=(d,l)=>point(d,T.MathUtils.clamp(l,-width(d),width(d)),.083);
+      const l=f(j),r=f(j+1);
+      if(l>=Math.max(span(a,1),span(b,1))||r<=-Math.max(span(a,-1),span(b,-1)))continue;
+      const paving=(d,l)=>flag(d,l,.083);
       part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#6b6156');
       if(court){
         const block=Math.floor(i/3);
         const id=Math.floor(100*Math.abs(Math.sin(block*12.49+j*4.71)))%flags.length;
-        const paint=j>=10&&j<14?'#d3bfa6':flags[id];
-        slab(l,r,.098,paint,i%3?0:.004,i%3===2?.004:0);
+        if(j>=10&&j<14){
+          const p=[flag(a,l,.099),flag(a,r,.099),flag(b,r,.099),flag(b,l,.099)];
+          buf('parkStone',X,Z).quad(...p,up,p.map(([x,,z])=>[x*.97,z*.97]),lin('#d9c4af'),undefined,p.map(shade));
+          if(j===10||j===13){
+            const sign=j===10?-1:1;
+            const edge=(d,o)=>point(d,sign*(.96-o),.108);
+            part('walkPlaster',[edge(a,0),edge(a,.063),edge(b,.063),edge(b,0)],'#c6ae8f');
+          }
+        }else slab(l,r,.098,flags[id],i%3?0:.006,i%3===2?.006:0);
       }else{
         const paint=(j===2||j===11)&&i%2?'#8a978b':stone[Math.floor(random()*6)];
         slab(l,r,.097+.002*random(),paint,.003,.003);
@@ -153,6 +174,16 @@ export function parkWalk(W){
     }
     for(const side of [-1,1]){
       const strip=(l,r,h,c,m='walkPlaster')=>part(m,[edge(a,side,l,h),edge(a,side,r,h),edge(b,side,r,h),edge(b,side,l,h)],c);
+      if(side===1&&a>=-6.99&&a<-.1){
+        // The channel stops at the exposed clay edge in Photo 4.
+        const q=(d,o,h)=>edge(d,1,o,h);
+        const panel=(l,r,h,H,c)=>part('walkPlaster',[q(a,l,h),q(a,r,H),q(b,r,H),q(b,l,h)],c);
+        panel(-.003,.038,.098,.097,'#a19182');
+        panel(.038,.039,.097,.031,'#756656');
+        panel(.039,.17,.032,.025,'#bb8562');
+        panel(.17,.38,.025,.008,'#aa7958');
+        continue;
+      }
       strip(0,.31,.09,'#a2927b');
       strip(.04,.215,.099,'#463e37','walkIron');
       for(let k=0;k<4;k++){
@@ -258,7 +289,7 @@ export function parkWalk(W){
   // Dry lanceolate leaves gather beside the iron grating.
   for(let i=0;i<332;i++){
     const d=begin+random()*(end-begin),a=random()*Math.PI*2;
-    const u=bend(d)+width(d)*(i%2?1:-1)*(1-random()**2);
+    const u=bend(d)+edgeOffset(d,i%2?1:-1)*(1-random()**2);
     const X0=.04+random()*.071;
     const p=(l,r,h)=>floor(d+Math.cos(a)*l-Math.sin(a)*r,u+Math.sin(a)*l+Math.cos(a)*r,h);
     const color=lin(['#a67a39','#766229','#7b532c','#d1974b'][i%4]);
@@ -286,6 +317,7 @@ export function parkWalk(W){
       }
     }
   }
+  parkVerge({floor,margin:d=>bend(d)+edgeOffset(d,1),lin,rng,buf});
   for(const b of receivers.keys())bakeGardenLight(b,sources);
   if(mats)for(const name of new Set(receivers.values()))
     gardenReceiver(mats[name],W.night,name==='walkIron'?.34:.93);

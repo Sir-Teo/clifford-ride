@@ -98,3 +98,35 @@ test('park planting stays separate from the uphill clipped hedge',()=>{
   assert.ok(batches.qianseLeaves.nv>10000);
   assert.equal(batches.walkLeaves,undefined);
 });
+
+test('the tortoise paint, dark markings and orange inner ears retain their distinct pigments',()=>{
+  const b=batches.animalPaint;
+  let teal=0,dark=0,ochre=0;
+  for(let i=0;i<b.nv;i++){
+    const r=b.C[i*4]/32768,g=b.C[i*4+1]/32768,blue=b.C[i*4+2]/32768;
+    if(b.P[i*3]<120){
+      if(r<.08&&g>.14&&blue>.095)teal++;
+      if(r<.02&&g<.04&&blue<.03)dark++;
+    }else if(r>.5&&g<.4&&blue<.05)ochre++;
+  }
+  assert.ok(teal>1500&&dark>150&&ochre>100);
+});
+
+test('the exposed north margin has low leaves and the cord stays clear of the bicycle',()=>{
+  const leaves=batches.qianseLeaves,iron=batches.walkIron;
+  assert.ok(!parkPaving(119.35,-308.5));
+  assert.ok(parkPaving(120.48,-308.5));
+  let lowLeaves=0,cord=0;
+  for(let i=0;i<leaves.nv*3;i+=3){
+    const x=leaves.P[i],z=leaves.P[i+2],h=leaves.P[i+1]-W.ground(x,z);
+    if(x>117.5&&x<119.35&&z> -309&&z< -308&&h>.12&&h<.36)lowLeaves++;
+  }
+  for(let i=0;i<iron.nv*3;i+=3){
+    const x=iron.P[i],z=iron.P[i+2],h=iron.P[i+1]-W.ground(x,z);
+    if(x<120&&x>115.5&&z> -310.2&&z< -306.2&&h>.2&&h<.38){
+      cord++;
+      for(const [a,b] of parkRoute)assert.ok(Math.hypot(x-a,z-b)>.8);
+    }
+  }
+  assert.ok(lowLeaves>600&&cord>=100);
+});

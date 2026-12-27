@@ -12,19 +12,33 @@ export function shellPaint(size,random){
   canvas.width=canvas.height=size;
   const g=canvas.getContext('2d');
   g.translate(size/2,size/2);g.scale(size/2,size/2);
-  g.fillStyle='#1b947d';g.fillRect(-1,-1,2,2);
+  g.fillStyle='#653c38';g.fillRect(-1,-1,2,2);
   for(let row=-3;row<=3;row++)for(let col=-3;col<=3;col++){
-    const x=.472*(col+.5*(row&1)),z=.409*row;
+    const x=.454*(col+.5*(row&1)),z=.393*row;
+    // Offset a second pass of the brush slightly inside each scute.
+    const skew=Array.from({length:6},()=>.966+.062*random());
     const draw=(r,c)=>{
       g.beginPath();
       for(let i=0;i<6;i++){
         const a=(i+.5)*TAU/6;
-        g.lineTo(x+Math.cos(a)*r,z+Math.sin(a)*r);
+        const b=a+TAU/6;
+        for(let j=0;j<9;j++){
+          const t=j/9,w=r+.004*(random()-.5);
+          const f=fn=>w*((1-t)*fn(a)*skew[i]+t*fn(b)*skew[(i+1)%6]);
+          g.lineTo(x+f(Math.cos),z+f(Math.sin));
+        }
       }
       g.closePath();g.fillStyle=c;g.fill();
     };
-    draw(.268,'#5f3736');draw(.247,'#159575');
-    draw(.179,random()<.45?'#d98c5d':'#cb7b50');
+    draw(.247,'#18a484');
+    draw(.183,random()<.45?'#de895a':'#d57f50');
+  }
+  // The central stripe is worn back to pale cement in the photograph.
+  // Break the edges of the scuff up into short marks and isolated chips.
+  for(let i=0;i<2700;i++){
+    const z=.19+random()*.75,x=.11+.042*Math.sin(z*11)+.18*(random()+random()-1);
+    g.fillStyle=i%4?'#e7dece57':'#584f4868';
+    g.fillRect(x,z,.001+.018*random(),.001+.012*random());
   }
   // Scuffed edges and small exposed flecks in the old finish.
   for(let i=0;i<16000;i++){
@@ -62,7 +76,12 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         }`).replace('#include <map_fragment>',`#include <map_fragment>
         vec2 p=castPoint.xz+vec2(.54,.73)*castPoint.y;
         float dirt=chips(p*4.)*.5+chips(p*19.)*.3+chips(p*78.)*.2;
-        diffuseColor.rgb*=.68+.57*dirt;
+        float streak=chips(vec2((castPoint.x+.38*castPoint.z)*32.,castPoint.y*3.8));
+        float flake=chips(p*142.)*.37+chips(p*31.)*.31+chips(p*7.)*.32;
+        diffuseColor.rgb*=(.56+.73*dirt)*(.81+.30*streak);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.49,.435,.35),
+          .72*smoothstep(.77,.88,flake));
+
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.53,.48,.42),
           .54*smoothstep(.63,.81,dirt));`);
     }
@@ -90,8 +109,12 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         n.fromBufferAttribute(normal,i).applyNormalMatrix(norm);
         // Fit the lower skirt to the sloping rubber pad.
         p.y+=(ground(p.x,p.z)-ground(x,z))*(1-T.MathUtils.smoothstep(p.y-y,.04,.62));
-        const a=shell?.5+.5*position.getX(i):uv.getX(i);
-        const v=shell?.5-.5*position.getZ(i):uv.getY(i);
+        // Blend a polar projection with the plan projection so that the
+        // lowest painted panels no longer stretch down the entire skirt.
+        const px=position.getX(i),pz=position.getZ(i),radius=Math.hypot(px,pz);
+        const k=shell&&radius>0?.19+.31*Math.atan2(radius,position.getY(i))/(radius*Math.PI*.49):.5;
+        const a=shell?.5+k*px:uv.getX(i);
+        const v=shell?.5-k*pz:uv.getY(i);
         const weather=.89+.05*Math.sin(p.x*16+p.z*11)+.075*random();
         const shade=weather*(.51+.49*T.MathUtils.smoothstep(p.y-y,.01,.36));
         b.v(p.x,p.y,p.z,n.x,n.y,n.z,a,v,r*shade,g*shade,blue*shade);
@@ -107,42 +130,64 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
       const curve=new T.CatmullRomCurve3(points.map(a=>V(...a)));
       mesh(new T.TubeGeometry(curve,16,r,7,false),[0,0,0],[1,1,1],c);
     }
-    draw({oval,mesh,stroke});
+    function casting(x,z,w,h,d,c){
+      // Near-vertical skirts ground the castings. Smooth the outline
+      // into an arched top instead of clipping an ellipsoid at its waist.
+      const shape=[[1,-.44],[1,.08],[.976,.4],[.87,.69],[.67,.86],[.38,.97],[0,1]];
+      mesh(new T.LatheGeometry(shape.map(a=>new T.Vector2(...a)),22),[x,0,z],[w,h,d],c);
+    }
+    draw({oval,mesh,stroke,casting});
   }
   place(2.17,0,-.34,[[-1.44,-1.4],[1.44,-1.4],[1.56,1.03],[.66,1.5],[.52,2.06],[-.52,2.06],[-.66,1.5],[-1.56,1.03]],
-    ({oval,mesh,stroke})=>{
-      const teal='#158f79',deep='#0d635c';
+    ({oval,mesh,stroke,casting})=>{
+      const teal='#18a88b',deep='#0a7664';
       for(const i of [-1,1])for(const j of [-1,1]){
-        oval(i*1.27,.051,j*.94,.52,.35,.44,teal);
-        for(let k=-1;k<=1;k++)oval(i*(1.32+k*.18),.017,j*1.21,.134,.155,.184,'#318b77');
+        casting(i*1.27,j*.94,.513,.426,.462,teal);
+        for(let k=-1;k<=1;k++)casting(i*(1.32+k*.18),j*1.24,.153,.25,.195,'#349981');
       }
-      oval(0,.29,0,1.45,.4,1.51,deep);
+      casting(0,0,1.482,.687,1.538,deep);
       const dome=new T.SphereGeometry(1,64,30,0,TAU,0,Math.PI*.49);
       mesh(dome,[0,.38,0],[1.53,1.25,1.56],'#ffffff',0,true);
-      oval(0,.394,0,1.59,.115,1.61,teal);
-      const neck=[[.57,-.24],[.57,.28],[.58,.47],[.56,.63],[.5,.76],[.34,.86],[.17,.91],[0,.923]];
-      mesh(new T.LatheGeometry(neck.map(a=>new T.Vector2(...a)),36),[0,0,1.51],[1,1,1.07],teal);
+      oval(0,.393,0,1.59,.105,1.61,'#70413b');
+      oval(0,.431,0,1.594,.088,1.614,teal);
+      const neck=[[.578,-.24],[.584,.28],[.593,.57],[.612,.664],[.567,.731],[.426,.795],
+        [.361,.846],[.282,.923],[.162,.969],[0,.988]];
+      mesh(new T.LatheGeometry(neck.map(a=>new T.Vector2(...a)),48),[0,0,1.51],[1,1,1.07],teal);
       for(const s of [-1,1]){
-        oval(.175*s,.695,2.058,.032,.031,.026,'#152827');
+        oval(.154*s,.732,2.087,.038,.039,.028,'#87a990');
+        oval(.154*s,.732,2.096,.026,.03,.027,'#152827');
       }
-      stroke([[-.51,.29,1.785],[-.32,.423,2.027],[0,.562,2.13],[.32,.423,2.027],[.51,.29,1.785]],.018,'#19332b');
+      // Follow the cheek rather than suspending a straight line across it.
+      const frown=[];
+      for(let i=-10;i<=10;i++){
+        const t=i/10,x=.492*t,h=.589-.208*Math.abs(t)**1.4-.009*t;
+        const j=neck.findIndex(([,y])=>y>h);
+        const [a,u]=neck[j-1],[b,v]=neck[j],r=a+(b-a)*(h-u)/(v-u);
+        frown.push([x,h,1.515+1.07*Math.sqrt(r*r-x*x)]);
+      }
+      stroke(frown,.013,'#19332b');
     });
-  place(-3.29,3.22,.74,[[-.85,-1.39],[.85,-1.39],[.94,.62],[.58,1.49],[-.58,1.49],[-.94,.62]],
-    ({oval,stroke})=>{
-      const ivory='#e9e0ca',ochre='#eda453',sienna='#823c33';
-      oval(0,.07,-.29,.88,.7,1.3,ivory);
+  place(-3.29,3.22,.62,[[-.85,-1.39],[.85,-1.39],[.94,.62],[.58,1.49],[-.58,1.49],[-.94,.62]],
+    ({oval,stroke,casting})=>{
+      const ivory='#eee7d9',ochre='#e4893a',sienna='#853c34';
+      casting(0,-.29,.884,.782,1.302,ivory);
       oval(0,.16,.818,.674,.557,.79,ivory);
       oval(0,.36,-1.54,.26,.255,.26,'#efe9d8');
       for(const s of [-1,1]){
-        oval(.697*s,.054,-.78,.333,.42,.53,ivory);
-        oval(.587*s,.015,.58,.207,.276,.435,ivory);
-        oval(.317*s,1.037,.54,.159,.65,.139,ivory,-s*.271);
-        oval(.323*s,1.071,.617,.091,.481,.081,ochre,-s*.271);
-        oval(.412*s,.475,1.246,.061,.054,.061,sienna);
+        casting(.697*s,-.78,.336,.464,.532,'#ccc2b1');
+        casting(.729*s,-.78,.321,.429,.493,ivory);
+        casting(.607*s,.657,.224,.352,.445,ivory);
+        oval(.317*s,.922,.54,.151,.57,.135,ivory,-s*.271);
+        oval(.326*s,.978,.617,.093,.386,.083,ochre,-s*.271);
+        oval(.412*s,.474,1.25,.081,.072,.067,'#eddec6');
+        oval(.412*s,.474,1.267,.058,.05,.058,sienna);
         oval(.18*s,.124,1.481,.283,.244,.147,ivory);
         stroke([[0,.224,1.616],[.073*s,.153,1.633],[.188*s,.091,1.63]],.014,sienna);
       }
       stroke([[0,.224,1.615],[0,.32,1.61],[0,.37,1.57]],.014,sienna);
-      oval(0,.379,1.546,.073,.046,.05,'#36221c');
+      for(const k of [-1,1]){
+        stroke([[0,.327,1.619],[.069*k,.369,1.59],[.135*k,.39,1.54]],.014,sienna);
+        oval(.13*k,.393,1.54,.028,.026,.032,'#342421');
+      }
     });
 }
