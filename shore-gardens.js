@@ -1,3 +1,4 @@
+import {onShoreWalk} from './shore-towers.js';
 import {lowBlocks} from './yihu-plan.js';
 import {yihuDoors} from './yihu-low.js';
 import {seg,spatialHash} from './navigation.js';
@@ -6,6 +7,7 @@ import {seg,spatialHash} from './navigation.js';
 // towards 倚湖路. Keep the existing shade trees in the gaps between rows.
 export function lowBlocked({x,z,k,s}){
   if(k>2)return false;
+  if(((x>105&&x<750&&z>670&&z<926)||(x>1235&&x<1500&&z>205&&z<480))&&onShoreWalk(x,z))return true;
   if(x>1303&&x<1312&&z>208&&z<213.5)return true;
   if(x<135||x>644||z<911||z>946)return false;
   return lowBlocks.some(b=>{

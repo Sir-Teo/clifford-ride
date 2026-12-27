@@ -29,6 +29,12 @@ A [December 2011 report on 倚湖湾 Phase II](https://m.fang.com/news/gz/0_6632
 
 The local OSM snapshot names 倚湖湾 blocks 1–3, 5–13 and 15–16, and 天湖居 blocks 1–3 and 5–13. Numbering skips entries. The highest number is a poor estimate of how many buildings exist. Changesets [171611938](https://www.openstreetmap.org/changeset/171611938) and [171612215](https://www.openstreetmap.org/changeset/171612215) are useful starting points for the individual way histories. Shared edits make correlated errors possible.
 
+## Shoreline cross-check
+
+An [Anjuke listing for 倚湖湾](https://gz.zu.anjuke.com/fangyuan/4890780760399873) gives 33 floors in its data field and 32 in its description. A [separate sale listing](https://guangzhou.anjuke.com/prop/view/S4889559542898700) gives 30. Neither identifies a building and supplies a floor schedule. A [street photograph](https://imgwcs2.soufunimg.com/viewimage/house/2020_01/17/fdd704b6-998d-4f3f-90c2-f68fed9056fb/1400x1050.jpg?t=1) shows the deep stone base, but the upper floors run out of frame. Keep 30 as a model estimate.
+
+For 天湖居 a [second publication of the same lift replacement project](https://www.arrbid.com/njxmdetail/2026-93CF059FB8AF47A182285632C7FF6DC3.html) confirms that the figure of 17 refers to stops in 3号楼 and 12号楼. The [13座 auction notice](https://m.fang.com/fapai/gz/out_13028541.html) describes a unit numbered 1901 on the seventeenth floor of a building with 18 total floors. These concern different buildings and different counts. No general change to the model's 17 above-ground levels follows from those records. The same lift notice uses 倚湖居, so the separate count for 1号楼 cannot be assigned to 倚湖湾 with confidence.
+
 ## Verification workflow
 
 1. Start with the [Guangzhou presale permit search](https://zfcj.gz.gov.cn/zfcj/sjcx/yszcxQuery/index.html). The portal describes a transition on 1 July 2005. Search the 2003 and 2006 developments separately. Use the developer, approved project address and case number to locate the right phase in the [planning archive](https://ghzyj.gz.gov.cn/ywpd/cxgh/ghxkgsgb/phgbnew/gbt/index.html).

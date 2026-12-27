@@ -1,6 +1,6 @@
 # Grounds and entrances in the compact ride
 
-The lighter scene now uses the same plans as the detailed ride for the sites below. The [ground builders](../compact-grounds.js) replace 93 closed shells with fitted models. Only the physical walls block a rider. Roofs still contribute to reflections and map queries. The matching step uses the export's centimetre rounding.
+The lighter scene now uses the same plans as the detailed ride for the sites below. The [ground builders](../compact-grounds.js) replace 102 closed shells with fitted models. Only the physical walls block a rider. Roofs still contribute to reflections and map queries. The matching step uses the export's centimetre rounding.
 
 | Part of the estate | Details visible on approach |
 | --- | --- |
@@ -9,6 +9,7 @@ The lighter scene now uses the same plans as the detailed ride for the sites bel
 | Western slopes | The [crescent dome](crescent-club.md), [Breeze pools](breeze-evidence.md), [山泉居 bridge](shanquan-evidence.md), [月明轩](yueming-evidence.md) and [海晴居](haiqing-evidence.md) gardens |
 | 康怡雅园 | [Gate piers, paired driveways, palms, three shell groups and the ring planting](kangyi-villas-evidence.md) |
 | South shore | [Fire station](fire-station.md), [湖景一街 apartments](kangyi-infill.md), [晓峰园 approaches](xiaofeng.md) and [kindergarten play yard](lakeside-kindergarten.md) |
+| Eastern shore | [Seven residential rows, curved atrium, pool clubhouse and the connecting walks](shore-evidence.md#street-level-details-in-both-profiles) |
 | 祈福医院 | [Hospital towers, portals, fountain, water terraces and roof garden](hospital.md) |
 | Northern housing | [名都 portals and courtyard](mingdu-evidence.md), [活力花园](huoli-layout.md) gates and water garden |
 

@@ -88,6 +88,7 @@ import {makeHuoliLake} from './huoli-lake.js';
 import {makeBreezePools} from './breeze-pools.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShore} from './shore.js';
+import {compactShore} from './shore-compact.js';
 import {makeEqu} from './equ.js';
 import {makeAqu} from './aqu.js';
 import {makeBqu} from './bqu.js';
@@ -944,6 +945,7 @@ export function compactLandmarks(scene){
     else makeHospitalJunction(site);
   }
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
+  shoreGround=compactShore(compactSite(scene));
   const north=northernSite({...compactSite(scene),SHOPS,plants:PLANTS});
   mats.lobbyGlass??=mats.foyer;
   if(W.D.mingwang){

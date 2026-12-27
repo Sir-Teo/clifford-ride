@@ -52,7 +52,8 @@ function lobby(e,v){
   block(0,0,v-.056,2.3,2.56,.115,'#292722','metal');
   for(const k of [-1,1]){
     const x=1.181*k;
-    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.16,'#bad1cc','foyer');
+    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.16,'#bad1cc',
+      e.compact&&e.mats?.shoreGlass?'shoreGlass':'lobbyGlass');
     block(k*.077,.86,v-.179,.032,.57,.072,'#b8a784','metal');
     block(x,0,v-.54,.353,1.9,.83,tile);
     for(const h of [.21,1.59,1.86])block(x,h,v-.54,.415,.097,.89,shadow);
