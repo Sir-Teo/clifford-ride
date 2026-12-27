@@ -115,6 +115,7 @@ import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {hupanCars} from './hupan-cars.js';
 import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
+import {obstructedParking} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
@@ -150,7 +151,7 @@ import {terrainTiles} from './static-range.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,facadeOffset,constrainBike} from './navigation.js';
+import {spatialHash,seg,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -453,7 +454,9 @@ const onPrivateGround=t=>
   (D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
   (D.kangyiInfill&&atKangyiInfill(t))||(D.waterClub&&atWaterClub(t))||
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
+const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
+  !occupiedByPost(x,z)&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&
@@ -553,6 +556,7 @@ function keepItem(t){
     !blocksTravelLane(t.x,t.z,roadH,t.s)));
 }
 for(const [x,z,k,s] of D.items){
+  if(k===4&&occupiedByPost(x,z))continue;
   const t={x:x/10,z:z/10,k,s:s/100};
   if(keepItem(t))items.push(t);
 }
@@ -1114,7 +1118,8 @@ function safeStart(start){
   const n=nearRoad(x,z,rideable);
   if(!parkPaving(x,z)&&n && n.r.w<=6.5){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
-    const shift=facadeOffset(n.x,n.z,tx,tz,o,wallH)-o;
+    const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,n.r.w,thingH);
+    const shift=facadeOffset(n.x,n.z,tx,tz,(cz-n.z)*tx-(cx-n.x)*tz,wallH)-o;
     x-=tz*shift;z+=tx*shift;
   }
   x=schoolLaneX(x,z,h);
