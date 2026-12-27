@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {rideStart,districts} from '../ride-starts.js';
-import {hongfuDetailViews,squareViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
+import {hongfuDetailViews,squareViews,villaViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
 import {inJunction} from '../fuhua-junction.js';
 
 W.setData(data);W.prepRoads();
@@ -12,7 +12,7 @@ const {nearRoad}=roadIndex(W.roads);
 
 const streets=`maingate metrob ride18 turn18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
-    station mingdu huoli yuxian breeze yihu tianhu equ aqu bqu cqu hujing shanquan
+    station mingdu huoli yuxian breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
 
 test('street bookmarks start on the road without a route, speed or camera override',()=>{
@@ -56,8 +56,8 @@ test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',
   }
 });
 
-test('school and Lüyi Garden photographs have a nearby ride and a standing camera',()=>{
-  for(const [hash,view] of Object.entries(xueyuanViews)){
+test('school, Lüyi Garden and villa street photographs have a nearby ride and a standing camera',()=>{
+  for(const [hash,view] of Object.entries({...xueyuanViews,...villaViews})){
     const [en,zh,start]=view,bike=rideStart(start);
     assert.equal(landmarkViews[hash],view);
     assert.ok(en&&zh&&bike&&!gardenNames[hash]&&!photoNames[hash]&&!rideStart(hash));
@@ -89,7 +89,7 @@ test('the Hongfu, yard and Huoli views hand off to distinct dry ride starts',()=
       assert.ok(Math.hypot(a-q.x+q.v*offset,b-q.z-q.u*offset)<.001);
       assert.ok(Math.abs(height-q.y-(s===190?1.55:1.65))<.001);
     }
-    if(hash==='#oldentrance')assert.ok(a<251&&Math.sin(-yaw)>.99);
+    if(hash==='#oldentrance')assert.ok(a<251&&Math.abs(-yaw*180/Math.PI-81)<.01);
     if(hash==='#depotroofs')assert.ok(p>1.45&&height>130);
   }
 });

@@ -119,6 +119,7 @@ async function run(browser,label){
   // porch blocks the far end. Ride through the measured section.
   const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64,
     '#wonderland':119,'#mingwang':45,'#huoli':42,'#yard':44,'#busyard':47,
+    '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
     '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
     await page.keyboard.down('w');

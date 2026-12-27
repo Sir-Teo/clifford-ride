@@ -15,6 +15,8 @@ async function launch(browser,view,quality,night){
   });
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
+  if(view==='fulinsigns')await page.getByRole('button',{name:/^Zone B · Eleventh Street signs/}).click();
+  if(view==='fuhuaterrace')await page.getByRole('button',{name:/^Zone C · 22nd Street balconies/}).click();
   if(view==='convention')await page.getByRole('button',{name:/^Convention centre/}).click();
   if(view==='suvturn')await page.getByRole('button',{name:/^18th Street · Parked SUV/}).click();
   if(view==='administration')await page.getByRole('button',{name:/^Clifford School · Administration/}).click();
@@ -41,6 +43,8 @@ async function launch(browser,view,quality,night){
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
   }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
+      fulinsigns:[613.5,35.514,-207.7,'#fulin11',659,-208.69],
+      fuhuaterrace:[439,31.925,212,'#fuhua22',480,213.73],
       marina:[510,null,751,'#lakepier',568.02,801.21],
       convention:[665.57,null,-906.44,'#office',739.52,-903.97],
       suvturn:[218.28,24.67,-519.07,'#turn18',218.28,-519.07],
@@ -80,5 +84,7 @@ async function launch(browser,view,quality,night){
     await launch(browser,'horizon','compact',true);
     await launch(browser,'suvturn','full',false);
     await launch(browser,'administration','compact',true);
+    await launch(browser,'fulinsigns','compact',true);
+    await launch(browser,'fuhuaterrace','full',false);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

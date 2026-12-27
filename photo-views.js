@@ -184,10 +184,24 @@ export const squareViews={
   '#poolcrossing':['Huoli Garden · Footbridge','活力花园 · 水上步道','#huoliwalk'],
   '#stonepair':['Huoli Garden · Stone elephants','活力花园 · 石象','#huoliwalk']
 };
+export const villaViews={
+  '#fuxiangsigns':['Zone A · Eighth Street signs','A区 · 福祥八街路牌','#aqu'],
+  '#fuxiangpalm':['Zone A · Terrace palm','A区 · 福祥十街棕榈','#fuxiang10'],
+  '#fulinsigns':['Zone B · Eleventh Street signs','B区 · 福临十一街路牌','#fulin11'],
+  '#fulinstrip':['Zone B · Speed bump and parking','B区 · 减速带与车位','#fulin11'],
+  '#fulinarches':['Zone B · Terraced houses','B区 · 福临十一街联排别墅','#fulin11'],
+  '#fuhuaarches':['Zone C · Eleventh Street arches','C区 · 福华十一街拱廊','#cqu'],
+  '#fuhualaundry':['Zone C · Stairwell and laundry','C区 · 楼梯间与晾衣架','#cqu'],
+  '#fuhuaterrace':['Zone C · 22nd Street balconies','C区 · 福华二十二街阳台','#fuhua22'],
+  '#cuihulane':['Cuihu · 22nd Road','翠湖居 · 二十二路','#equ'],
+  '#cuihustairs':['Cuihu · Glazed stairwell','翠湖居 · 玻璃楼梯间','#equ'],
+  '#cuihuverge':['Cuihu · Palm and hedges','翠湖居 · 棕榈与绿篱','#equ']
+};
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
-  ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews};
+  ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
+  ['Villa streets','别墅街区',villaViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -207,11 +221,22 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=(Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+    const span=(Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
       ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
   switch(hash){
+    case '#fuxiangsigns':return eye(863.05,-332,35.133125,139,3,7,51);
+    case '#fuxiangpalm':return eye(1121.4,-250.4,43.558954,312,2,6,54);
+    case '#fulinsigns':return eye(613.5,-207.7,35.514,187,2,5.9,48);
+    case '#fulinstrip':return eye(616,-207,35.443,111,1,9,60);
+    case '#fulinarches':return eye(652,-208.5,34.454,240,9,13,52);
+    case '#fuhuaarches':return eye(421,-211,36.63,157,18,10,60);
+    case '#fuhualaundry':return eye(443,-209,37.69,177,21,9,62);
+    case '#fuhuaterrace':return eye(439,212,31.925,194,17,10,55);
+    case '#cuihulane':return eye(151,217,30.87,90,5,21,57);
+    case '#cuihustairs':return eye(164,215,31.35,207,19,10,56);
+    case '#cuihuverge':return eye(192,219,32.125,46,16,12,58);
     case '#buslanes':
     case '#jetfans':
     case '#hosecabinet':{
