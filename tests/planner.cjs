@@ -180,7 +180,14 @@ async function test() {
       const {S,veh,bike,tick}=ride;
       const scooters=S.getObjectByName('Moving scooters');
       const meshes=S.children.filter(m=>m!==scooters&&m.geometry?.attributes.brake);
-      const count=meshes.reduce((n,m)=>n+m.count,0);
+      // Each bus batch also includes terminal bays. Check their brake lights
+      // separately from the moving fleet (see transport-site.test.mjs).
+      const buses=meshes.filter(m=>m.geometry.attributes.shuttle);
+      const parked=buses.map((m,k)=>{
+        const moving=veh.filter(v=>v.bus&&v.k===k).length;
+        return Array.from(m.geometry.attributes.brake.array.slice(moving));
+      });
+      const count=meshes.reduce((n,m)=>n+m.count,0)-parked.flat().length;
       const vehicles=veh.length,car=veh[0],lamp=meshes[0].geometry.attributes.brake;
       veh.length=1; // Isolate the signal from unrelated moving traffic.
       car.r??=bike.on.r;
@@ -191,8 +198,9 @@ async function test() {
         tick(.05);
         samples.push(lamp.getX(0));
       }
-      return {count,vehicles,samples,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
+      return {count,parked,vehicles,samples,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
     });
+    assert.deepEqual(lights.parked,[[0,0],[0]]);
     assert.equal(lights.count,lights.vehicles);
     assert.equal(lights.scooters,lights.helmets);
     assert.deepEqual(lights.samples.slice(0,5),[1,1,1,1,1]);

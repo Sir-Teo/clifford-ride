@@ -72,3 +72,20 @@ The final game at `2cc4605` matched the horizontal camera locations of all 20 sa
 | Desktop | 81,626,309 | 16,584,260 | 9,611 | 23.73% |
 
 The combined aerial samples submitted 9,179,323 triangles in 766 calls on touch and 14,485,383 in 1,417 calls on desktop. These counters describe submitted work. The comparison does not measure actual phone FPS.
+
+## Compact rendering and adaptive resolution
+
+The same 20 camera locations were sampled on the original site at `34a1759`, the first compact build at `b32e578`, and the optimized compact renderer at `a1f1731`. The two compact builds used compact settings on both viewports. The original used its touch and desktop defaults. Each street row sums nine views including shadow passes.
+
+| Submitted work | Original | First compact build | Optimized compact | Reduction from first compact |
+| --- | ---: | ---: | ---: | ---: |
+| Touch street triangles | 58,663,764 | 18,193,347 | 14,680,605 | 19.3% |
+| Desktop street triangles | 112,425,558 | 21,473,721 | 17,675,641 | 17.7% |
+| Touch street draw calls | 5,688 | 2,993 | 2,901 | 3.1% |
+| Desktop street draw calls | 9,327 | 4,281 | 4,185 | 2.2% |
+| Touch aerial triangles | 13,943,069 | 1,963,936 | 1,803,125 | 8.2% |
+| Desktop aerial triangles | 21,623,725 | 2,496,467 | 2,335,656 | 6.4% |
+
+The renderer shares unit boxes across repeated trim, skips distant small architectural elements, and keeps the original index buffers for curved landmark parts. Compact mode uses the built-in vehicle models and skips several post-processing passes. The historical full-detail and compact views have different visual detail.
+
+Use the current `tests/render-submissions.cjs` against each checkout. Set `RIDE_URL` to the local server URL, adding `?quality=compact` to select compact mode explicitly on a high-memory desktop. These measurements used Chromium with SwiftShader, accelerated 2D canvas disabled, a device scale factor of 1 and the fixed clock described above. Suppressing the actual draws keeps the counts reproducible. Frame time and memory consumption require separate measurements on the target device.
