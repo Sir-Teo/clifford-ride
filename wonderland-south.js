@@ -26,7 +26,7 @@ export function blocksWonderlandSouth({x,z,k}){
 
 // Work in a local frame on each of the two wall planes. Ground sheets
 // share a single storey height, stepped to the street at every jamb.
-function facade(env,x,z,angle,origin){
+export function facade(env,x,z,angle,origin){
   const {box,buf,lin,ground,sign,SHOPS}=env;
   const dx=Math.cos(angle),dz=-Math.sin(angle),normal=[-dz,0,dx];
   const at=(s,y,d)=>[x+(s-origin)*dx-dz*d,y,z+(s-origin)*dz+dx*d];
@@ -86,7 +86,7 @@ function facade(env,x,z,angle,origin){
   return {at,base,block,panel,word,door,normal,rail};
 }
 
-function shade(env,F,s,w,high,low,d,colour,n){
+export function shade(env,F,s,w,high,low,d,colour,n){
   const {at,normal,block}=F;
   const [x,,z]=at(s,0,d),sheet=env.buf('white',x,z);
   const reach=1.36,v=high-low,l=Math.hypot(reach,v);

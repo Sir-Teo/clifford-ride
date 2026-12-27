@@ -16,7 +16,7 @@ The long elevations have pale projecting piers and dark balcony guards inspired 
 
 The [district panorama](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg) and the Fang gallery show the glass tower with a vertical Chinese sign beneath a striped disc. The game keeps the original outline in the export and turns record 5770 to place its long elevation along 迎福路. The rendered walls, collision polygon and compact roof use the same revised outline. See the [entrance and shops](suites-shops.md). The glass pattern groups panes into broad horizontal bands as in the photographs. The export's 24-level height remains an estimate. The model has a canopy at the east entrance, an offset sign bay on the north face and a silver ribbon in a pool nearby.
 
-The opening report describes nine planted metal sculptures. The [plaza](../wonderland-plaza.js) gives the nine flowers heights ranging from 16 to 26 m, with cyan, amber and green lights following their ribs. The individual heights, spacing, paving, benches and shape of the silver sculpture are approximate. The renderer skips 210 generated scenery objects on the plaza and 17 at the north doors. No street has been removed.
+The opening report describes nine planted metal sculptures. The [plaza](../wonderland-plaza.js) gives the nine flowers heights ranging from 16 to 26 m, with cyan, amber and green lights following their ribs. The individual heights, spacing, paving, benches and shape of the silver sculpture are approximate. The renderer skips generated scenery over the plaza and clears 70 overlapping trees, shrubs and cars along the north approach. The [pickup lane](wonderland-front.md#the-north-entrance) follows the original through street.
 
 ## Reproduce the checks
 

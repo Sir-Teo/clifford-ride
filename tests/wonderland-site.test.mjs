@@ -65,7 +65,7 @@ test('all nine planted light sculptures have room for their crowns',()=>{
     for(const [u,v,H] of flowers.slice(i+1))assert.ok(Math.hypot(x-u,z-v)>(h+H)*.35);
   }
   const props=W.D.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
-  assert.equal(props.filter(blocksWonderlandDoors).length,17);
+  assert.deepEqual([0,2,4].map(k=>props.filter(t=>t.k===k&&blocksWonderlandDoors(t)).length),[23,40,7]);
   assert.equal(props.filter(onPlaza).length,273);
   assert.ok(!props.some(t=>t.k===3&&(blocksWonderlandDoors(t)||onPlaza(t))));
 });

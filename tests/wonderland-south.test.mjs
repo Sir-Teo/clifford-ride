@@ -15,7 +15,7 @@ const items=wonderlandSouth({p,top},{
 });
 
 test('south wall takes over the bevel and the whole run opposite the field',()=>{
-  assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4]);
+  assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4,8]);
   const doors=quads.filter(([m])=>m==='streetWindow');
   assert.equal(doors.length,39);
   const rooms=new Set();

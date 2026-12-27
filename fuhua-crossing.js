@@ -4,7 +4,8 @@ import {wings,junctionLevel,approaches,officeAxis} from './fuhua-junction.js';
 
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 export function crossingPaving(W){
-  const road=W.buf('lane',600,-903),paint=W.buf('flatpaint',600,-903);
+  // The isolated building viewer omits the road paint atlas.
+  const road=W.buf('lane',600,-903),paint=W.buf(W.mats?.flatpaint?'flatpaint':'paint',600,-903);
   const r=W.rng(122809),surface=(x,z,o=0)=>[x,W.ground(x,z)+junctionLevel(z)+o,z];
   // Grid cells follow the road grade over both rows of existing asphalt.
   for(const [a,b,l,h,L,H] of wings){

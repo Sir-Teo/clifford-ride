@@ -709,7 +709,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     // The illuminated lattice sits in deep shade under the north towers.
     goldScreen();
     const retail={...site,canopyLamps,SHOPS,plants:PLANTS};
-    wonderlandFront(centre,retail);
+    lakeItems.push(...wonderlandFront(centre,retail));
     wonderlandWest(centre,retail);
     lakeItems.push(...wonderlandSouth(centre,retail));
     hongfuRoad(site);
@@ -1001,7 +1001,7 @@ export function compactLandmarks(scene){
   if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard({...north,canopyLamps}));
   const centre=tops.find(t=>t.mall);
   if(centre){
-    wonderlandFront(centre,north);
+    lakeItems.push(...wonderlandFront(centre,north));
     wonderlandWest(centre,north);
   }
   // Preserve the layered view from the balcony through to the track.
