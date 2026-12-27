@@ -19,6 +19,9 @@ const ink='#24303b',steel='#4f5b67',soffit=37.55;
 export function transportBlocked({x,z,k}){
   // A single generated tree grows into the north entrance canopy.
   if(k===0&&Math.abs(x-827.2)<.06&&Math.abs(z+942.3)<.06)return true;
+  // The photographed 7-1 landing faces open hardstanding. Trim only
+  // the five generated street trees along the first two shop bays.
+  if(k===0&&x>801&&x<824&&Math.abs(z+862.8-(x-802)*.374)<.19)return true;
   if(x<741||x>811||z< -945||z> -848||k!==0&&k!==2)return false;
   for(const {a,dx,dz,length,width} of [west,south]){
     const u=(x-a[0])*dx+(z-a[1])*dz,v=(z-a[1])*dx-(x-a[0])*dz;
@@ -174,6 +177,71 @@ function foliage(g,w,h){
   g.restore();
 }
 
+// The east return faces the waiting buses. Two blank display boards
+// sit inside a single bent fascia. The glazed corner beside them is
+// taller, with a much closer rhythm of narrow red fins (Fang, Dec 2024).
+function shopCorner({box,buf,lin,mats}){
+  const L=Math.hypot(33.8,12.2),c=33.8/L,s=12.2/L,ry=-Math.atan2(s,c);
+  const at=(u,v,y)=>[789.1+u*c+v*s,y,-854.9+u*s-v*c];
+  const part=(u,v,y,w,d,h,t,m='metal')=>box(m,...at(u,v,y),w,h,d,t,ry);
+  const red='#8f3027',lip='#bd4d38',shadow='#251f21',low=37.14,top=43.7;
+  const a=6.27,b=17.98,r=.68,end=30.32;
+  const glow=mats?.courtGlow?'courtGlow':'white';
+  // Return the tall curtain into the side of the crossing. Keep a
+  // dark break between the ceiling and the top of the visible panes.
+  part((a+b)/2,1.07,low,b-a,1.02,top-low,shadow);
+  part((a+b)/2,1.44,low,b-a,.644,top-low,'#23323b');
+  for(let i=0;i<10;i++){
+    const w=(b-a)/10,u=a+(i+.5)*w;
+    part(u,1.82,low+.15,w-.043,.087,top-low-.31,
+      i%3?'#344954':'#3d555e','mingGlass');
+    part(u-w/2,1.92,low,.092,.32,top-low,red);
+    part(u-w/2,2.083,low,.065,.024,top-low,lip);
+    if(i%2===1)part(u,1.878,low+1.46,.93,.034,.043,chalk,glow);
+  }
+  for(const y of [low+1.38,low+3.65,top-.92])
+    part((a+b)/2,1.876,y,b-a,.048,.046,ink);
+  for(const y of [low,top-.17]){
+    part((a+b)/2,1.505,y,b-a+.23,1.43,.17,red);
+    part((a+b)/2,2.225,y,b-a+.23,.044,.056,lip);
+  }
+  // Deep, round-cornered red endcap. Tessellate the two quarter
+  // circles in the wall plane, with an actual side return for riders.
+  const head=42.92,front=2.46,back=.74,width=.174,edge=end-r;
+  const middle=(b+edge)/2;
+  part(middle,1.385,low,edge-b,1.446,head-low,shadow);
+  for(const y of [low,head-width])part(middle,1.6,y,edge-b,1.72,width,red);
+  part(end-width/2,1.6,low+r,width,1.72,head-low-2*r,red);
+  part(edge+r*.44,1.416,low+r,r*.89,1.469,head-low-2*r,shadow);
+  const shell=buf('metal',789,-855),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const sign of [-1,1]){
+    const h=sign<0?low+r:head-r;
+    const point=(t,r,v)=>at(edge+r*Math.cos(t),v,h+sign*r*Math.sin(t));
+    for(let j=0;j<8;j++){
+      const t=j*Math.PI/16,T=t+Math.PI/16,k=Math.cos((t+T)/2);
+      const P=(t,R,v=front)=>point(t,R,v);
+      const face=(p,q,z,w,n,col)=>shell.quad(p,q,z,w,n,uv,lin(col));
+      face(P(t,r),P(T,r),P(T,r-width),P(t,r-width),[s,0,-c],lip);
+      face(P(t,r,back),P(T,r,back),P(T,r),P(t,r),[k*c,sign*Math.sin((t+T)/2),k*s],red);
+      face(at(edge,2.15,h),P(t,r-width,2.15),P(T,r-width,2.15),
+        at(edge,2.15,h),[s,0,-c],shadow);
+    }
+  }
+  // Dark reveal and short warm accent lights below each rib cluster.
+  part(middle,2.44,low-.07,edge-b,.17,.084,'#65231f');
+  for(const u of [b+.26,middle,edge-.26])
+    part(u,2.51,low-.023,.47,.052,.038,chalk,glow);
+  const stride=(edge-b)/2;
+  for(const u of [b+stride/2,edge-stride/2]){
+    part(u,2.153,low+.18,stride-.22,.097,head-low-.36,'#252b35');
+    for(const h of [1.85,3.72])part(u,2.206,low+h,stride-.24,.012,.019,'#343a44');
+  }
+  for(const u of [b+.22,middle,edge-.23])for(const k of [-1.5,-.5,.5,1.5]){
+    part(u+.15*k,2.318,low+.1,.064,.313,head-low-.2,red);
+    part(u+.15*k,2.48,low+.178,.055,.06,.048,chalk,glow);
+  }
+}
+
 // Screen around the first upper shop bay at the north-west corner of
 // 7-1. The fins project west under the existing folded roof edge.
 function landing({box}){
@@ -198,6 +266,31 @@ function landing({box}){
     part(u,1.48,43.29,.098,.67,.259,c);
     part(u,1.32,43.549,.098,.35,.17,c);
   }
+}
+
+// Small red-rimmed disc visible above the boarding lane in both
+// 25 December views. Stroke the tiny numerals without a sign atlas.
+function clearanceDisc(buf,lin,pos,half,dx,dz){
+  const [x,,z]=pos(14,0,0),B=buf('white',x,z);
+  const normal=[dz,0,-dx],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const point=(u,h,v)=>pos(14-u,.65+h,-half-v);
+  const face=(a,b,c,d,t)=>B.quad(a,b,c,d,normal,uv,lin(t));
+  const radial=(t,r,v)=>point(r*Math.cos(t),r*Math.sin(t),v);
+  for(let i=0;i<28;i++){
+    const a=i*Math.PI/14,b=(i+1)*Math.PI/14;
+    face(radial(a,.329,.137),radial(b,.329,.137),
+      radial(b,.27,.137),radial(a,.27,.137),'#bb2019');
+    face(point(0,0,.136),radial(a,.272,.136),radial(b,.272,.136),point(0,0,.136),chalk);
+  }
+  const mark=(x,y)=>point(x,y,.149);
+  const stroke=(x,y,w,h)=>face(mark(x,y),mark(x+w,y),mark(x+w,y+h),mark(x,y+h),ink);
+  for(const d of [-1,1])
+    face(mark(-.082,d*.254),mark(.082,d*.254),mark(0,d*.161),mark(0,d*.161),ink);
+  stroke(-.071,-.098,.035,.186);
+  stroke(-.16,-.041,.157,.035);
+  face(mark(-.16,-.006),mark(-.12,-.006),mark(-.036,.105),mark(-.081,.105),ink);
+  stroke(.032,.016,.129,.029);
+  for(const x of [.023,.082,.142])stroke(x,-.077,.027,.111);
 }
 
 // 6-3 is enclosed. At 6-4, sky shows through between two separate
@@ -264,6 +357,8 @@ function gallery({box,solid,ground,buf,lin,sign,mats},span){
         '#36774a','#213969','#278791'],day:.16,glow:.84,draw:foliage});
     return;
   }
+  piece(14,.41,-half-.043,.102,.47,.18,ink);
+  clearanceDisc(buf,lin,pos,half,dx,dz);
   // Two bearings outside the southern road on a narrow planted strip.
   for(const side of [-1,1]){
     const v=side*2.45,[x,,z]=pos(25,0,v),g=ground(x,z);
@@ -285,6 +380,9 @@ export function makeTransportRoof(W){
   if(isCliffordHotel(data.buildings[922])&&current(439,216613085))spans.push(west);
   if(current(722,254652348)&&current(724,-1332698807))spans.push(south);
   for(const span of spans)gallery(W,span);
-  if(spans.includes(south)&&data.mingwang)landing(W);
+  if(spans.includes(south)&&data.mingwang){
+    landing(W);
+    shopCorner(W);
+  }
   return {panels,spans};
 }

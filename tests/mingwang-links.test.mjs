@@ -25,7 +25,8 @@ test('four overhead links terminate on the mapped commercial buildings',()=>{
 });
 
 test('each glass wall has a single reflection spanning all panes, leaving space at the escalator',()=>{
-  const {nv,P,N,C,U,I,ni}=buffers.mingGlass;
+  const {nv,P,N,C,U,I,ni}=buffers.courtGlass;
+  assert.ok(mats.courtGlass.transparent&&mats.courtGlass.opacity<.6&&!mats.courtGlass.depthWrite);
   assert.ok(!boxes.some(([m])=>m==='foyer'));
   for(const [i,[a,b,c,d]] of linkRings.entries()){
     const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -48,6 +49,7 @@ test('each glass wall has a single reflection spanning all panes, leaving space 
     }
   }
   for(let k=0;k<ni;k+=3){
+    if(P[3*I[k]+1]<38.67)continue; // Escalator guard panels share this buffer.
     const us=[0,1,2].map(j=>U[2*I[k+j]]);
     assert.ok(Math.max(...us)-Math.min(...us)<.17,'glass crosses an opening');
   }
@@ -63,6 +65,8 @@ test('fire passage stays clear under the illuminated soffits and glazed bridge d
     }
   }
   for(const ring of linkRings){
+    const lamps=boxes.filter(([m,x,y,z])=>m==='courtGlow'&&inside(ring,x,z)&&y>42);
+    assert.ok(lamps.length>=8);
     const fixtures=boxes.filter(([m,x,y,z])=>m==='courtGlow'&&inside(ring,x,z)&&y<38);
     assert.ok(fixtures.length>=6);
   }

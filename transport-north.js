@@ -70,7 +70,19 @@ export function stationGlass(night){
           float height=smoothstep(37.4,37.8,level)*(1.-smoothstep(43.25,43.68,level));
           float t=clamp(depth/15.,0.,1.);
           vec3 spectrum=.14+.12*cos(10.6*t+vec3(0.,-2.1,2.1));
-          fins=mix(fins,spectrum,height*tail*(1.-smoothstep(13.,16.,depth))*.63);
+          // West catches the coloured screen. East, towards the
+          // boarding bays, sees the darker red fins on the 7-1 shops.
+          float retail=step(0.,stationNormal.x);
+          vec3 mullions=mix(vec3(.025,.042,.059),vec3(.116,.029,.024),
+            (1.-smoothstep(.04,.112,abs(fract(depth/1.17)-.5)))*sharp);
+          fins=mix(fins,mix(spectrum,mullions,retail),
+            height*tail*(1.-smoothstep(13.,16.,depth))*mix(.63,.98,retail));
+          // Tall neighbouring blocks shade both mirror bands at
+          // their ends. The lower part reads darker near the deck.
+          float edgeDistance=min(sectionUV.x,-sectionUV.y-sectionUV.x);
+          float sky=.29+.71*smoothstep(1.,10.,edgeDistance);
+          vista*=vec3(.61,.69,.73)*sky;
+          fins*=.5+.38*sky;
           // The walking deck shades the base of the glass balustrade.
           float base=1.-smoothstep(38.39,38.63,stationPos.y);
           vista*=1.-.38*base;

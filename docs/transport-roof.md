@@ -26,6 +26,12 @@ Both galleries meet the corresponding walls in the game. The southern gallery is
 
 The [南方+ opening photographs](https://www.sohu.com/a/533957177_100116740) show the lettering, glass visor, dark columns, hanging fans and opposite façade. The striped disc belongs on the north wall. The separate spherical sign at the shopping plaza stands farther west. [钟村生活圈](https://www.sohu.com/a/534846108_121123881) shows the rainbow fins facing the end of the south gallery.
 
+### From the bus lanes to the shops
+
+Fang’s [10 December 2024 close-up](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2024-12-10/ababc204-f477-4004-ae33-4d41a2f0c54a/0/1400x1050.jpg?t=1) shows two dark display boards in a rounded red surround. Four thin red blades separate them. A taller [glazed bay with narrow red fins](../index.html#shoplanding) leads into gallery 6-4. The [wider view from 25 December](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2024-12-25/cdd7d0e4-10e3-412a-88e1-277238e64695/0/1400x1050.jpg?t=1) places that bay at the retail end of the crossing and shows a clear apron. Five generated trees that hid this bay have been removed.
+
+The [second view along the kerb](https://loupanwl.soufunimg.com/viewimage/jpg/all/oaapp-ios/2024-12-25/83d94914-a6fe-442a-8f99-823b3d7ffa44/0/1400x1050.jpg?t=1) shows the dark reflection of the shop roof tapering across the upper glass and a small circular sign over the bus lane. The [east view in the game](../index.html#busbridge) reflects the red ribs. The west side reflects the existing coloured screen. The round sign appears to read 4 m in the photographs. Its lettering, mounting position, shop dimensions, glass tint and evening lighting are estimates. The clearance figures above describe the game geometry only.
+
 ### South entrance details
 
 Compare the [front-on opening photograph](https://p8.itc.cn/q_70/images03/20220330/ca1db410a6824382b1107670e849cfe2.jpeg) published by 南方+ on 30 March 2022 with [the entrance in the game](https://teozeng.dev/clifford-ride/#boarding). The last row of glass projects beyond the front beam. Small metal fittings sit in pairs at the inner seams. Look up through the front of the visor to see three rows of eight round downlights. On the right behind the second fan, bands of dark and lime planting wrap the end of a louvred wall.

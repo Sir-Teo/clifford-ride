@@ -107,7 +107,11 @@ test('both galleries clear roads, lamps and vehicles. Only interfering planting 
   assert.equal(result.spans.length,2);
   const lamps=data.items.filter(a=>a[2]===3);
   const hidden=data.items.filter(([x,z,k])=>transportBlocked({x:x/10,z:z/10,k}));
-  assert.ok(hidden.length>0&&hidden.length<10&&hidden.every(a=>a[2]===0||a[2]===2));
+  assert.equal(hidden.length,12);
+  assert.ok(hidden.every(a=>a[2]===0||a[2]===2));
+  assert.deepEqual(hidden.filter(([x])=>x>=8020&&x<=8240).map(a=>a.slice(0,3)),
+    [[8020,-8628,0],[8072,-8609,0],[8129,-8587,0],[8183,-8567,0],[8237,-8546,0]]);
+  assert.equal(transportBlocked({x:829,z:-852.6,k:0}),false);
   assert.ok(hidden.some(([x,z])=>x===8272&&z===-9423));
   assert.ok(hidden.some(([x,z])=>x===7922&&z===-8532));
   assert.equal(transportBlocked({x:827.2,z:-942.3,k:3}),false);
@@ -127,4 +131,30 @@ test('both galleries clear roads, lamps and vehicles. Only interfering planting 
   }
   assert.equal(posts.length,2);
   for(const q of posts)for(const c of corners(...q))assert.ok(W.roadGap(...c)>3);
+});
+
+test('7-1 has ten glazed bays and a twin display over the shops beside the south landing',()=>{
+  const panes=boxes.filter(([m])=>m==='mingGlass');
+  const boards=boxes.filter(([,x,y,z,w,h,d,c])=>c==='#252b35');
+  assert.equal(panes.length,10);
+  assert.equal(boards.length,2);
+  for(const [,x,y,z,w,h,d,,r] of [...panes,...boards]){
+    assert.ok(y>37&&y+h<43.8&&z> -856);
+    for(const p of corners(x,z,w,d,r))assert.ok(W.roadGap(...p)>2);
+  }
+  assert.equal(build({...W.D,mingwang:false}).boxes.filter(([m])=>m==='mingGlass').length,0);
+});
+
+test('the small bus lane restriction disc is mounted on the outer face of the lower mirror',()=>{
+  const {a:[x,z],dx,dz,width}=result.spans[1];
+  const points=[];
+  for(let i=0;i<buf.nv;i++){
+    const [u,h,v]=buf.P.subarray(i*3,i*3+3);
+    if(h>37.8&&h<38.6&&v< -862){
+      const across=(v-z)*dx-(u-x)*dz,along=(u-x)*dx+(v-z)*dz;
+      assert.ok(across< -width/2-.13&&across> -width/2-.16);
+      points.push(Math.hypot(along-14,h-38.2));
+    }
+  }
+  assert.ok(points.length>150&&Math.abs(Math.max(...points)-.329)<.001);
 });

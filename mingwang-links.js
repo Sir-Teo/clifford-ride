@@ -20,8 +20,8 @@ export const linkRings=strips.map(({L,at})=>[at(0,-half),at(L,-half),at(L,half),
 const flights=({at})=>[at(3.525,half),at(6.875,half),at(6.875,18.25),at(3.525,18.25)];
 export const escalatorRing=flights(strips[1]),escalatorBCRing=flights(strips[3]);
 
-// Street, interior handrail, open sky and soffit reflected across the whole
-// link. The same opaque glass as the podium adds view-dependent highlights.
+// Borrow the clear balustrade glass from the courts so both real rails
+// and the buildings beyond remain visible from either approach.
 // Tint the vertices instead of repeating a window texture at each mullion.
 const profile=[
   [.18,'#304251'],[.65,'#526a79'],[1.01,'#6b8393'],
@@ -45,13 +45,18 @@ function bridge(W,{L,at,yaw},access){
   for(let i=0;i<bays;i++){
     const u=L*(i+.5)/bays;
     block('plain',u,0,sill-.737,L/bays-.033,3.16,.042,cream);
+    // Baffles and inset strips above the pedestrian floor are
+    // distinct from the street-facing lights below the deck.
+    block('metal',u,0,roof-.696,L/bays-.033,3.84,.19,'#514c45');
+    for(const v of [-.89,.89])
+      block('courtGlow',u,v,roof-.732,L/bays-.38,.085,.05,cream);
     for(const v of [-1.31,1.31])
       block('courtGlow',u,v,sill-.75,L/bays-.21,.081,.022,cream);
   }
   // The northern connector opens to the upper comb plate at the east.
   function panes(a,b,v){
     const n=Math.round((b-a)/1.29),w=(b-a)/n;
-    const glass=W.buf('mingGlass',...at(a,v)),nx=v*Math.sin(yaw),nz=v*Math.cos(yaw);
+    const glass=W.buf('courtGlass',...at(a,v)),nx=v*Math.sin(yaw),nz=v*Math.cos(yaw);
     let previous;
     for(const [h,tint] of profile){
       const rgb=W.lin(tint);
@@ -67,6 +72,15 @@ function bridge(W,{L,at,yaw},access){
       }
       previous=row;
     }
+    // A recessed handrail and a return at each end. Shorten each
+    // run at the escalator openings so the upper comb stays clear.
+    const mid=(a+b)/2;
+    block('metal',mid,v*1.675,sill+1.075,b-a-.19,.082,.067,alloy);
+    block('metal',mid,v*1.675,sill+.905,b-a-.19,.042,.042,graphite);
+    for(let i=0;i<=n;i+=2)
+      block('metal',a+.126+(b-a-.252)*i/n,v*1.675,sill,.062,.061,1.08,graphite);
+    for(const u of [a+.124,b-.124])
+      block('metal',u,v*1.794,sill+1.075,.065,.289,.067,alloy);
     block('metal',(a+b)/2,v*1.973,sill+.36,b-a,.071,.061,alloy);
     block('metal',(a+b)/2,v*1.973,sill+3.16,b-a,.071,.07,graphite);
     for(let i=1;i<n;i++)block('metal',a+i*w,v*1.977,sill+.16,.057,.116,4.31,graphite);
@@ -87,6 +101,8 @@ function bridge(W,{L,at,yaw},access){
       block('plain',5.2,1.294,sill,3.65,.18,4.64,graphite);
       for(const side of [-1,1]){
         block('mingGlass',5.2+side*.817,1.41,sill+.043,1.59,.066,3.02,'#536d80');
+        block('metal',5.2+side*.027,1.469,sill,.051,.066,3.075,alloy);
+        block('metal',5.2+side*.819,1.46,sill+2.53,1.616,.066,.071,alloy);
         block('metal',5.2+side*1.62,1.49,sill,.072,.099,3.12,alloy);
         block('metal',5.2+side*.15,1.49,sill+.94,.052,.098,.81,alloy);
         block('plain',5.2+side*1.7,1.66,sill,.085,.698,4.47,cream);
