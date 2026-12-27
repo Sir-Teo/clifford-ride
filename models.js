@@ -1,3 +1,4 @@
+import {greens,mandarins,basketMotion} from './market-basket.js';
 import {glovePoses,stitchGlove,handlebarControls,leverPath,leverPivot} from './handlebar.js';
 import {shrubShoots} from './shrub-shoots.js';
 import {streetTree,streetBark,barkGrain,barkNormals,horizonPalm,palmFan,fanCrown,fanBark} from './street-trees.js';
@@ -613,17 +614,8 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
   for(let j=0;j<5;j++){const y=-H2+j*H2/2,f=.86+.035*j;for(const[a,b]of[[[-W2,-D2],[W2,-D2]],[[W2,-D2],[W2,D2]],[[W2,D2],[-W2,D2]],[[-W2,D2],[-W2,-D2]]])rod(K,[a[0]*f,y,a[1]*f],[b[0]*f,y,b[1]*f],j===4?.006:.0028,wire,undefined,6)}
   for(let i=0;i<=12;i++)for(const z of[-1,1]){const x=-W2+i*W2/6;rod(K,[x*.86,-H2,z*D2*.86],[x,H2,z*D2],.0024,wire,undefined,5)}for(let i=1;i<8;i++)for(const x of[-1,1]){const z=-D2+i*D2/4;rod(K,[x*W2*.86,-H2,z*.86],[x*W2,H2,z],.0024,wire,undefined,5)}
   add(K,box(.31,.004,.21),wire,0,-H2,0);
-  // Two layers of shopping. Six fruits rest on the basket floor, with
-  // three smaller ones nestled in the gaps and a stem end on each.
-  const org=std('#e47412',.52),r=rng(12);
-  const fruit=(x,y,z,radius)=>{
-    add(K,new T.SphereGeometry(radius,14,10),org,x,y,z);
-    add(K,cyl(.003,.006,.003,6),grip,x,y+radius,z);
-  };
-  for(const x of [.037,.111])for(const z of [-.073,0,.073])fruit(x,-.082,z,.036);
-  for(const z of [-.0365,.0365])fruit(.074,-.036,z,.033);
-  fruit(.134,-.019,0,.032);
-  const lf=std('#28521b',.55),stl=std('#a9bd84',.6);lf.side=T.DoubleSide;for(let i=0;i<16;i++){const x=-.12+r()*.09,z=-.07+r()*.14,g=add(K,new T.SphereGeometry(1,8,6),lf,x+(r()-.5)*.05,.13+r()*.06,z,r()-.5,r()*3,(r()-.5)*1.3,.034,.055,.006);rod(K,[x,-.115,z],[g.position.x,g.position.y,z],.006,stl,.005,6)}
+  const shopping=greens(rng(299)),sway=basketMotion(shopping);
+  K.add(shopping,mandarins(rng(12)));
   // front wheel, fender, frame
   const wh=new T.Group();wh.position.set(0,.34,-1.07);bar.add(wh);add(wh,new T.TorusGeometry(.32,.021,10,48),blk,0,0,0,0,Math.PI/2);add(wh,new T.TorusGeometry(.295,.009,6,48),alu,0,0,0,0,Math.PI/2);for(let i=0;i<18;i++){const a=i/18*Math.PI*2;rod(wh,[0,0,0],[0,Math.sin(a)*.295,Math.cos(a)*.295],.0013,alu,undefined,4)}
   add(bar,new T.TorusGeometry(.36,.026,6,32,Math.PI*.95),teal,0,.34,-1.07,0,Math.PI/2,0);for(const s of[-1,1])rod(bar,[s*.035,.74,-.9],[s*.045,.34,-1.07],.013,teal);
@@ -651,5 +643,5 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
   // unseen rider: only there to throw a shadow
   const gh=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),G=new T.Group();root.add(G);const cap=(r1,l,x,y,z,rx=0,rz=0)=>{const o=add(G,new T.CapsuleGeometry(r1,l,4,12),gh,x,y,z,rx,0,rz);o.castShadow=true;o.renderOrder=99;return o};
   cap(.17,.36,0,1.22,.16,.18);cap(.105,.06,0,1.72,.04);for(const s of[-1,1]){cap(.055,.24,s*.3,1.28,-.02,.5,s*.5)}const legs=[-1,1].map(s=>[cap(.075,.34,s*.1,.78,-.06,1),cap(.055,.36,s*.1,.45,-.2,-.2)]);
-  let last='';return{root,bar,wh,bw,bell,legs,controls,screen(v,m){const k=v+m;if(k===last)return;last=k;const g=sc.getContext('2d');g.fillStyle='#0c1512';g.fillRect(0,0,256,160);g.fillStyle='#d8ffe9';g.textAlign='right';g.font='600 104px Outfit,sans-serif';g.fillText(v,158,112);g.font='600 32px Outfit,sans-serif';g.textAlign='left';g.fillText('km/h',168,108);g.fillStyle='#4fd39a';g.fillRect(18,134,clampW(v),8);g.font='24px Outfit,sans-serif';g.fillStyle='#9fd8bf';g.textAlign='right';g.fillText(m,240,34);st.needsUpdate=true}}}
+  let last='';return{root,bar,wh,bw,bell,legs,controls,sway,screen(v,m){const k=v+m;if(k===last)return;last=k;const g=sc.getContext('2d');g.fillStyle='#0c1512';g.fillRect(0,0,256,160);g.fillStyle='#d8ffe9';g.textAlign='right';g.font='600 104px Outfit,sans-serif';g.fillText(v,158,112);g.font='600 32px Outfit,sans-serif';g.textAlign='left';g.fillText('km/h',168,108);g.fillStyle='#4fd39a';g.fillRect(18,134,clampW(v),8);g.font='24px Outfit,sans-serif';g.fillStyle='#9fd8bf';g.textAlign='right';g.fillText(m,240,34);st.needsUpdate=true}}}
 const clampW=v=>Math.min(220,v*5.5);

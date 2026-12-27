@@ -1158,7 +1158,7 @@ function placeBike(start){
 function pose(){const h=bike.h,f=.55;const y1=surf(bike.x+Math.sin(h)*f,bike.z-Math.cos(h)*f),y0=surf(bike.x-Math.sin(h)*f,bike.z+Math.cos(h)*f);return[(y0+y1)/2,Math.atan2(y1-y0,2*f)]}
 const wheels=wheelResponse(lift,tyreImpact);
 let bump;
-function snap(){const[y,p]=pose();bike.y=y;bike.p=p;bump=wheels(bike,0,B.bar.rotation.y)}
+function snap(){B.sway(0);const[y,p]=pose();bike.y=y;bike.p=p;bump=wheels(bike,0,B.bar.rotation.y)}
 function placeRig(){
   rig.position.set(bike.x,bike.y,bike.z);
   rig.rotation.set(bike.p*.85,-bike.h,-bike.lean,'YXZ');
@@ -1229,6 +1229,7 @@ function ride(dt){
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
   bump=wheels(bike,dt,B.bar.rotation.y);placeRig();
+  if(!calm)B.sway(dt,a,bike.lean,bump.pitch);
   B.root.position.y+=Math.sin(bike.dist*9)*buzz;
   const d=new Date();B.screen(Math.round(Math.abs(bike.v)*3.6),d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'))}
 // ---------- sound
