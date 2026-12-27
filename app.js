@@ -1504,7 +1504,7 @@ document.fonts?.addEventListener('loadingdone',()=>{
 });
 // A few POIs land on the far side of the landmark when snapped to
 // the closest street. Face the entrance, preserving the actual map pin.
-const pinStarts={'祈福湖':'#lakewalk','千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club'};
+const pinStarts={'祈福湖':'#lakewalk','千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club','祈福名都':'#mingduentry'};
 function bookmark(hash){
   if(location.hash===hash)return;
   if(/^https?:$/.test(location.protocol))

@@ -61,9 +61,11 @@ export function frontageName(n,x,z,lang,metro,terminal,office){
       return zh?['迎福路','福华路口']:['Yingfu Road','Fuhua Road junction'];
   }
   if(n.e>=3||x<617.7||z> -839)return;
-  if(id===721&&metro){
+  // A rider on the steps changes nearest segment twice between
+  // the access lane and the end of the short B entrance footway.
+  if(metro&&(id===721||id===436||id===435)){
     const b=metro.portals.find(p=>p.ref==='B');
-    if(b&&Math.hypot(x-b.front[0],z-b.front[1])<40)
+    if(b&&Math.hypot(x-b.front[0],z-b.front[1])<(id===721?40:12))
       return zh?['市广路站','B 出入口']:['Shiguanglu','Metro · Exit B'];
   }
   if(id===724&&terminal&&x>=749&&x<865)

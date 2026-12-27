@@ -59,7 +59,7 @@ async function review(browser,quality){
     assert.equal(mode,'ride',name);
     assert.deepEqual(errors,[]);
     assert.ok([x,z,h].every(Number.isFinite)&&!error&&calls>0,name);
-    const target=street?id:({3:'maingate',4:'lakewalk',11:'metrob',12:'club',19:'parkride'})[id];
+    const target=street?id:({3:'maingate',4:'lakewalk',11:'metrob',12:'club',17:'mingduentry',19:'parkride'})[id];
     assert.equal(new URL(page.url()).hash,target?'#'+target:'',name);
     if(target){
       const p=rideStart('#'+target);

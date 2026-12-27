@@ -79,6 +79,11 @@ test('use the nearby entrance for the riding HUD without renaming other road seg
     assert.equal(check(x,z,'en')[0],label);
     assert.equal(check(x,z,'zh')[1],local);
   }
+  for(const [x,z] of [[796.79,-973.01],[792.8,-974.4],[794.9,-980.1]]){
+    assert.deepEqual(check(x,z,'en'),['Shiguanglu','Metro · Exit B']);
+    assert.deepEqual(check(x,z,'zh'),['市广路站','B 出入口']);
+  }
+  assert.equal(check(765,-992.6,'zh'),undefined);
   assert.equal(check(665,-906,'zh')[1],'祈福会展中心');
   assert.equal(check(535,-908,'en'),undefined);
   assert.equal(check(771,-921,'en'),undefined);
