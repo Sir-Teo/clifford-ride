@@ -1,6 +1,7 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY} from './world.js';
+import {fuyiTables} from './fuyi-tables.js';
 import {hospitalTables} from './hospital-tables.js';
 import {luyiTables} from './luyi-tables.js';
 import {gateTables} from './gate-tables.js';
@@ -128,6 +129,7 @@ export function speedHumps(roads,roadH,crossings){
   }
   strips.push(...gateTables(roads,crossings));
   strips.push(...luyiTables(roads,crossings));
+  if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
   return strips;
 }
@@ -144,8 +146,8 @@ function tableHeight(u){
   return t>0?.05*t*t*(3-2*t):0;
 }
 
-function paintTable({half,count,tx,tz},batch,vertex){
-  const ochre=lin('#ebb853'),grey=lin('#706d6c');
+function paintTable({half,count,tx,tz,centred},batch,vertex){
+  const ochre=lin(centred?'#e0ab44':'#ebb853'),grey=lin(centred?'#4e4d4d':'#706d6c');
   const width=2*half/count;
   for(const side of [-1,1])for(let i=0;i<count;i++){
     // One painted tooth per repeat, clipped to the width of the table.
@@ -157,11 +159,14 @@ function paintTable({half,count,tx,tz},batch,vertex){
     for(const step of [0,.1,.24,.38,.52,.66,.8,run]){
       const u=side*step,h=tableHeight(u);
       const slope=(tableHeight(u-.001)-tableHeight(u+.001))/.002,m=1/Math.hypot(slope,1);
-      const cut=left+width*(step/run);
-      const row=[left,cut,right].map(v=>[...vertex(u,v,h+.002),
+      // The Fuyi triangles point away from the crest on both sides.
+      // Their left and right boundaries meet halfway across each repeat.
+      const delta=width*(step/run);
+      const cuts=centred?[left,left+delta/2,step===run?left+width/2:right-delta/2,right]:[left,left+delta,right];
+      const row=cuts.map(v=>[...vertex(u,v,h+.002),
         tx*slope*m,m,tz*slope*m,u*.8,v*.8]);
-      if(prior)for(let j=0;j<2;j++){
-        const colour=(side>0)===(j===1)?paint:grey;
+      if(prior)for(let j=0;j<row.length-1;j++){
+        const colour=(centred||side>0)===(j===1)?paint:grey;
         const [a,b]=side>0?[prior,row]:[row,prior];
         const face=(A,B,C)=>batch.tri(batch.v(...A,...colour),batch.v(...B,...colour),batch.v(...C,...colour));
         if(a[j][7]!==a[j+1][7])face(a[j],a[j+1],b[j+1]);

@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 47 rubber strips and 29 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,76);
+test('all 47 rubber strips and 34 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,81);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,29);
+  assert.equal(strips.filter(s=>s.table).length,34);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -109,7 +109,7 @@ test('the 福怡路 table lies between the hospital drives and only lifts the sh
   for(const side of [-1,1])close(lift(...table.point(0,side*3.8)),.05);
   close(lift(-479.05,table.z),0);
   assert.ok(W.D.items.every(([x,z,k])=>k!==4||Math.abs(x/10-table.x)>6||Math.abs(z/10-table.z)>4));
-  const hasTable=(roads,marks)=>speedHumps(roads,roadH,marks).some(s=>s.r===roads[649]&&s.table);
+  const hasTable=(roads,marks)=>speedHumps(roads,roadH,marks).some(s=>s.r===roads[649]&&s.table&&s.d===table.d);
   assert.ok(!hasTable(W.roads,[[table.x,table.z,4]]));
   for(const i of [609,613])assert.ok(!hasTable(W.roads.with(i,undefined),crossings));
   assert.ok(!hasTable(W.roads.with(649,{...r,one:0}),crossings));
@@ -339,5 +339,42 @@ test('six hospital and Hongfu tables respect the photographed locations and lane
       if(Math.hypot(X/10-x,Z/10-z)>5)continue;
       assert.ok(hospitalBlocked({x:X/10,z:Z/10,k:4}));
     }
+  }
+});
+
+test('the five 福怡路 control points rise on their photographed side of the median',async()=>{
+  const {fuyiTables}=await import('../fuyi-tables.js');
+  const {laneMarks}=await import('../road-markings.js');
+  const newTables=fuyiTables(W.roads,crossings);
+  assert.deepEqual(newTables.map(t=>[t.r.i,Math.round(t.z)]),
+    [[224,-674],[224,-563],[224,-392],[224,-254],[649,-629]]);
+  for(const {r,d,x,z,half,point} of newTables){
+    assert.ok(strips.some(t=>t.r===r&&t.table&&t.d===d));
+    assert.ok(laneMarks(r).every(([a,b])=>b<d-.94||a>d+.94));
+    const has=(roads,marks)=>fuyiTables(roads,marks).some(t=>t.r.i===r.i&&t.d===d);
+    assert.ok(!has(W.roads,[[x,z,r.w/2]]));
+    assert.ok(!has(W.roads.with(r.i,{...r,one:0}),crossings));
+    assert.ok(W.D.items.every(([X,Z,k])=>k!==4||Math.abs(X/10-x)>half+1.14||Math.abs(Z/10-z)>3.87));
+    for(const side of [-1,1])close(lift(...point(0,side*(half-.03))),.05);
+    close(lift(x+(r.i===224?-16:16),z),0);
+  }
+});
+
+test('on 福怡路 every painted arrowhead meets at the centre of its own repeat',()=>{
+  const rows=strips.filter(s=>s.centred);
+  assert.equal(rows.length,5);
+  for(const s of rows){
+    const b=new W.Buf();
+    drawHump(s,b);
+    const ends=new Set();
+    for(let i=0;i<b.nv;i++){
+      if(b.C[i*4]<2*b.C[i*4+2])continue;
+      const dx=b.P[3*i]-s.x,dz=b.P[3*i+2]-s.z,u=dx*s.tx+dz*s.tz;
+      if(Math.abs(u)<.939)continue;
+      const j=(dz*s.tx-dx*s.tz+s.half)/(2*s.half)*s.count;
+      close(j%1,.5,.0001);
+      ends.add([Math.floor(j),Math.sign(u)].join());
+    }
+    assert.equal(ends.size,2*s.count);
   }
 });
