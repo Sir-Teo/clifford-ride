@@ -140,6 +140,7 @@ import {terraceGateX} from './terrace-doors.js';
 import {litGateBox,gateLetters} from './gate-lighting.js';
 import {gateTower,gatePier} from './gate-tower.js';
 import {gateGrille,gateFlag,gateApproach,onGateApron} from './gate-approach.js';
+import {gateRoundabout} from './gate-roundabout.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
@@ -273,7 +274,7 @@ function gate(print=sign){
     });
   }
   // flower bed in front, tall double lamps with purple banners
-  const r=rng(8);for(const R of[13.5,14.6])for(let i=0;i<74;i++){const a=i/74*2*PI+R,X=-143+Math.cos(a)*R,Z=-607+Math.sin(a)*R;PLANTS.push([X,Z,ground(X,Z)-.05,.5,r()<.8?[5+r()*1.6,.4,.7]:[1.1,1.25,.9]])}hedge(-143,-607,16.2,0,2*PI,.7,.8);
+  gateRoundabout({ground,buf,mats,lin,rng,cyl,box,walls,sign:print},PLANTS);
   // Opposite faces and successive lamp posts carry the same artwork.
   // Share one plane, emissive material and night control across the route.
   let banner;

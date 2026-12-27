@@ -667,9 +667,10 @@ function ribbonStations(r,a,b){
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
 // On 鸿福路 the two inner edges face a retaining wall and planting beds.
-const medianEdge=(r,x,side,d)=>tunnel&&side<0&&(
+// On road 120 gateRoundabout supplies the entire inside apron.
+const medianEdge=(r,x,side,d)=>side<0&&(r.i===120||tunnel&&(
   (r.i===11||r.i===568)&&x>348&&x<580||
-  r.i===188&&d>27.5&&d<376.5);
+  r.i===188&&d>27.5&&d<376.5));
 function ribbon(m,r,cols,yo,uv,shut){
   const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv;

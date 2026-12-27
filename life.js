@@ -64,6 +64,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const zebras=pedestrianCrossings(sites,W.at,junction);
   // Both one-way survey lines have their outer pavement on side +1.
   const walkSide=(r,x)=>{
+    if(r.i===120)return 1; // Open concrete to the palm island on the other side.
     if(W.tunnel&&(r.i===11||r.i===568)&&x>310&&x<586)return 1;
     if((r.i===333||r.i===724)&&x>628&&x<711.5)return 1;
     return 0;
@@ -206,6 +207,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           o.r=null;o.x=null;continue;
         }
       }
+      if(!o.rider&&o.r.i===120)o.side=1;
       const a=W.at(o.r,o.d);
       // Stop at the last intact pavement. A pedestrian arriving on the
       // old median from the east turns back instead of cutting across.
