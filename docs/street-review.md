@@ -37,7 +37,7 @@ node tests/street-gallery.cjs
 node tests/gallery-launch.cjs
 ```
 
-Open `dist/views/index.html`. Keep the screenshot folders beside it. The game itself needs only `dist/clifford-offline.html`. The images in the gallery are rendered frames from the build. The original photos and video remain private.
+Open `dist/views/index.html`. The URL follows your selection, so a bookmark like `dist/views/index.html#fuyi` reopens the corresponding location. Keep the screenshot folders beside it. The game itself needs only `dist/clifford-offline.html`. The images in the gallery are rendered frames from the build. The original photos and video remain private.
 
 ## Compact street checks
 

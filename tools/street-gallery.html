@@ -106,6 +106,8 @@ function show(index){
   rows[current].button.removeAttribute('aria-current');
   current=(index+rows.length)%rows.length;
   const {id,name,label,button,file}=rows[current];
+  // Keep Back from the game on the same view, even in a file:// gallery.
+  if(location.hash!=='#'+id)location.replace('#'+id);
   select.value=current;
   button.setAttribute('aria-current','true');
   button.scrollIntoView({block:'nearest'});
@@ -137,6 +139,13 @@ document.onkeydown=e=>{
   if(e.key==='ArrowRight')show(current+1);
   if(e.key==='ArrowLeft')show(current-1);
 };
-show(0);
+function bookmarked(){
+  return Math.max(0,rows.findIndex(row=>'#'+row.id===location.hash));
+}
+window.addEventListener('hashchange',()=>{
+  const target=bookmarked();
+  if(target!==current)show(target);
+});
+show(bookmarked());
 </script>
 </html>
