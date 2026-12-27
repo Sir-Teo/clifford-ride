@@ -6,6 +6,9 @@ const starts={
   '#maingate':[-154.4,-571.6,3.135],
   '#metrob':[770.12,-973.32,1.9368],
   '#ride18':[157.986048,-519.371766,1.567187],
+  // #fuhua already looks over the C区 terraces. Aim this ride down
+  // the inner through lane and clear both pedestrian refuges.
+  '#fuhuaride':[593.68,-946,3.111],
   '#fuyi':[-497.074706,-750.031666,3.139356],
   '#wonderland':[462.197349,-612.315325,-1.578026],
   '#terminal':[750.893611,-887.251373,1.931633],
@@ -72,6 +75,7 @@ export const districts=[
     ['hospitalcrossing','Hospital crossing','钟屏岔道路口'],
     ['hospital','Hospital drive','祈福医院'],
     ['fuyi','Fuyi Road','福怡路'],
+    ['fuhuaride','Fuhua Road · Yingfu junction','福华路 · 迎福路口'],
     ['metrob','Shiguanglu · Exit B','市广路站B口'],
     ['terminal','Transport centre','祈福交通中心'],
     ['office','Clifford Group Centre','祈福集团中心'],

@@ -71,11 +71,21 @@ export const gateHospitalViews={
   '#fuyidrive':['Fuyi Road · Awnings','福怡路 · 店铺遮阳篷','#fuyi']
 };
 
+export const junctionViews={
+  '#fuhualights':['Fuhua Road · Signals','福华路 · 交通灯','#fuhuaride'],
+  '#clubturn':['Club · Service lane','俱乐部 · 辅道入口','#fuhuaride'],
+  '#yingfueast':['Yingfu Road · East crossing','迎福路 · 东侧斑马线','#fuhuaride'],
+  '#suitessouth':['Clifford Suites · South corner','祈福国际公寓 · 南角','#fuhuaride'],
+  '#suiteswindow':['Clifford Suites · Shop windows','祈福国际公寓 · 商铺橱窗','#fuhuaride'],
+  '#suitesdrop':['Clifford Suites · Entrance','祈福国际公寓 · 门廊','#fuhuaride']
+};
+
 // The picker and the screenshot runner use the same sequence as the
 // gallery. Adding a section needs no change to the gallery file paths.
 export const northGroups=[
   ['Northern landmarks','北区地标',northernLandmarks],
-  ['Gate and hospital','正门与医院',gateHospitalViews]
+  ['Gate and hospital','正门与医院',gateHospitalViews],
+  ['Fuhua and Yingfu roads','福华路与迎福路',junctionViews]
 ];
 export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
 
@@ -93,6 +103,12 @@ export function northLook(hash,ground,metroSite){
     return standing(x,z,ground(x,z)+height,yaw,-tilt*rad,d,fov,84);
   };
   switch(hash){
+    case '#fuhualights':return street(594,-928,2.42,178,7,30,58);
+    case '#clubturn':return street(608,-905,2.42,154,5,22,60);
+    case '#yingfueast':return street(611,-904,2.42,97,4,28,64);
+    case '#suitessouth':return street(574,-912,2.42,315,8,27,58);
+    case '#suiteswindow':return street(551,-916,2.42,357,5,13,55);
+    case '#suitesdrop':return street(587,-926,2.42,289,4,25,55);
     case '#gatecheck':return street(-149.3,-539.8,1.74,168,3,14,66);
     case '#gateexit':return street(-129,-517.5,1.74,354,3,14,66);
     case '#hospitalpool':return street(-237,-765.7,1.61,209,13,25,64);

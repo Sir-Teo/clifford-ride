@@ -2,6 +2,8 @@
 // road. Travel east, passing under 6-4 before looking left at the entrance.
 import {at} from './world.js';
 import {itinerary} from './routing.js';
+import {inJunction} from './fuhua-junction.js';
+import {fuhuaEdges} from './fuhua-paving.js';
 
 const start=531,end=600;
 export const terminalSpeed=1.86;
@@ -34,8 +36,31 @@ export function terminalLook(hash){
 // entrance and the boarding lane for the rider's HUD only. Discovery
 // markers, bilingual street signs and navigation retain their map IDs.
 export function frontageName(n,x,z,lang,metro,terminal,office){
-  if(!n||n.e>=3||x<617.7||x>875||z> -839||z< -1000)return;
+  if(!n||x<546||x>875||z> -790||z< -1000)return;
   const id=n.r.i,zh=lang==='zh';
+  if(office&&x<=628.5&&z>=-979.8){
+    // The widened approach extends well outside the original road
+    // ribbon. The nearest line also flips at both one-way crossings.
+    // Use a single name across the two short transverse overlaps.
+    const through=id===245,eastWest=id===333||id===724;
+    const crossing=inJunction(x,z);
+    if(through&&crossing&&x>610&&z< -913.3)
+      return zh?['福华路','辅道']:['Fuhua Road','Side lane'];
+    if(crossing&&(through||eastWest&&x>=588&&x<=607))
+      return zh?['福华路','迎福路口']:['Fuhua Road','Yingfu Road junction'];
+    if(through&&z>=-891){
+      const [left,right]=fuhuaEdges(z,true);
+      if(x>=left&&x<=right){
+        if(z< -870)return zh?['福华路','迎福路口']:['Fuhua Road','Yingfu Road junction'];
+        return zh?['福华路','缤纷世界天桥']:['Fuhua Road','Wonderland footbridge'];
+      }
+    }
+    if(id===614&&n.e<3&&z<=-832)
+      return zh?['祈福俱乐部','出入口']:['Clifford Club','Access lane'];
+    if(eastWest&&(n.e<3||crossing))
+      return zh?['迎福路','福华路口']:['Yingfu Road','Fuhua Road junction'];
+  }
+  if(n.e>=3||x<617.7||z> -839)return;
   if(id===721&&metro){
     const b=metro.portals.find(p=>p.ref==='B');
     if(b&&Math.hypot(x-b.front[0],z-b.front[1])<40)

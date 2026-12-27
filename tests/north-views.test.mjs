@@ -52,9 +52,29 @@ test('use the nearby entrance for the riding HUD without renaming other road seg
     assert.equal(check(x,z,'zh')[1],local);
   }
   assert.equal(check(665,-906,'zh')[1],'祈福会展中心');
-  assert.equal(check(582,-908,'en'),undefined);
+  assert.equal(check(535,-908,'en'),undefined);
   assert.equal(check(771,-921,'en'),undefined);
   assert.equal(frontageName({e:5,r:{i:721}},770,-973,'en',W.metroSite,true,true),undefined);
+});
+
+test('the Fuhua junction HUD stays on the through road across both one-way ribbons',()=>{
+  const check=(x,z,lang='en')=>frontageName(nearRoad(x,z),x,z,lang,W.metroSite,true,W.D.office);
+  const {x,z,h}=rideStart('#fuhuaride');
+  const roadIds=new Set();
+  for(let d=0;d<=73;d+=.25){
+    const X=x+d*Math.sin(h),Z=z-d*Math.cos(h);
+    roadIds.add(nearRoad(X,Z).r.i);
+    assert.deepEqual(check(X,Z),['Fuhua Road','Yingfu Road junction']);
+    assert.deepEqual(check(X,Z,'zh'),['福华路','迎福路口']);
+  }
+  assert.deepEqual(roadIds,new Set([245,333,724]));
+  assert.deepEqual(check(582,-908),['Yingfu Road','Fuhua Road junction']);
+  assert.deepEqual(check(625,-898,'zh'),['迎福路','福华路口']);
+  assert.deepEqual(check(614,-928),['Fuhua Road','Side lane']);
+  assert.deepEqual(check(617.6,-873,'zh'),['祈福俱乐部','出入口']);
+  assert.deepEqual(check(597,-831),['Fuhua Road','Wonderland footbridge']);
+  assert.equal(check(581,-882),undefined);
+  assert.equal(frontageName(nearRoad(x,z),x,z,'zh',W.metroSite,true,false),undefined);
 });
 
 test('the western club view looks southwest past the fountain to the open canopy',()=>{

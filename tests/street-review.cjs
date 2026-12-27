@@ -1,5 +1,5 @@
 // Run with the dev server active. RIDE_PROOF is an optional directory for
-// matching PNGs from the 45 street bookmarks and 20 map destinations.
+// matching PNGs from the street bookmarks and 20 map destinations.
 const assert=require('node:assert/strict');
 const nightFrame=require('./night-frame.cjs');
 const {mkdirSync,writeFileSync}=require('node:fs');
@@ -34,7 +34,6 @@ async function review(browser,quality){
   await page.setViewportSize({width:375,height:760});
   await page.click('#bPlaces');
   await page.click('#streetMode');
-  assert.equal(await page.locator('#streetList button').count(),45);
   assert.equal(await page.locator('#placeList button').count(),20);
   const starts=districts.flatMap(([, ,rows])=>rows.map(([key])=>key));
   assert.deepEqual(await page.locator('#streetList button').evaluateAll(rows=>
@@ -65,6 +64,10 @@ async function review(browser,quality){
     if(target){
       const p=rideStart('#'+target);
       assert.ok(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(h-p.h)<.001,name);
+    }
+    if(id==='fuhuaride'){
+      assert.equal(await page.locator('#street').textContent(),'Fuhua Road');
+      assert.equal(await page.locator('#zone').textContent(),'Yingfu Road junction');
     }
     if(frame)writeFileSync(join(dir,quality+'-'+name+'.png'),Buffer.from(frame,'base64'));
     if(street)await nightFrame(page,quality,id);

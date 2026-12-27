@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [local ride](../index.html). The 45 [ride starts](../ride-starts.js) include 43 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [local ride](../index.html). The 46 [ride starts](../ride-starts.js) include 44 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 
@@ -20,7 +20,7 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects 69 locations comprising 45 ride starts, 12 photo views and 12 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects 83 locations comprising 46 ride starts, 12 photo views and 25 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
 
 Under **Northern landmarks**, start at the [main gate](../index.html#outergate), go to the [metro steps](../index.html#exitb) and [bus terminal](../index.html#boarding), then follow the hotel and 迎福路 west to the [convention centre](../index.html#convention) and [club fountain](../index.html#clubwest). In the game these are in **Places → Photo views**. Choose **Ride nearby** to start on the road beside the site. The rider display uses the nearby station entrance and bus platforms in preference to the more distant map centres.
 
@@ -57,15 +57,16 @@ The second pass used compact mode. On a simulated mobile screen, the rider clear
 - [x] **钟屏岔道** · Ride [#hospitalcrossing](https://teozeng.dev/clifford-ride/#hospitalcrossing) southeast and compare the blue sign stack, yellow guidance strip and nine bars with the [January 2021 panorama](hospital-crossing.md).
 - [x] **福怡路** · From [#fuyi](https://teozeng.dev/clifford-ride/#fuyi), pedal south to the [hospital driveways](fuyi.md#speed-table-between-the-hospital-drives). The model shifts the table 3 m south of the December 2022 estimate to clear a dash.
 - [x] **迎福路** · Compare [#officelink](https://teozeng.dev/clifford-ride/#officelink) looking west with the [January 2021 soffit views](office.md#under-the-bridge-on-迎福路).
-- [x] **West of the bridge** · Compared [the two entrances](office.md#convention-centre-and-crossing) and both halves of the crossing at x = 656.85 m with the January 2021 views. From [the club frontage](../index.html#clubnorth) the crossing now leads to the gap in the planting. The [western entrance](../index.html#clubwest) shows the four canopy posts and fountain together.
-- [ ] **Clubhouse lane junction** · Check for additional crossings and entrance markings farther west near the bend at x = 618 m.
+- [x] **West of the bridge** · Compared [the two entrances](office.md#convention-centre-and-crossing) and both halves of the crossing at x = 656.85 m with the January 2021 views. From [the club frontage](../index.html#clubnorth) the crossing now spans the painted centre line. The [western entrance](../index.html#clubwest) shows the four canopy posts and fountain together.
+- [x] **Clubhouse lane junction** · Start on [福华路](../index.html#fuhuaride) and continue past the two black and yellow refuges towards the mall bridge. Compare the [signals](../index.html#fuhualights), [club access lane](../index.html#clubturn) and [east zebra](../index.html#yingfueast) with the [street references](fuhua-junction.md).
+- [x] **Clifford Suites** · From the [south corner](../index.html#suitessouth), compare the flags and layered planting with the [2022 roadside views](suites-shops.md). The [shop windows](../index.html#suiteswindow) and [entrance on the east](../index.html#suitesdrop) share the refitted footprint.
 
 ## Earlier work to revisit by district
 
 The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/commit/8dd9af6285a09f336f1d260cdafe2c75753da8fa) and [18th Street panorama](https://github.com/Sir-Teo/clifford-ride/commit/cb6caf61b0c5ec49d63dfa3749d026f26b3b07f9) predate this batch. For uncertain spacing, compare the [overhead plans](neighbourhood-review.md#overhead-comparison) with the cited imagery before changing the street.
 
 - [x] **Gate approaches** · Checked the [front](../index.html#outergate) and [reverse](../index.html#innergate) in both modes by day and night after the booth and [median changes](gate-approach.md).
-- [ ] **North entrance** · Ride under both inner spans at [#maingate](gate-tower.md), check [#hospital](hospital.md) between the curved entrance and fountain, and [#fuyi](fuyi.md) for shop signs across the road.
+- [x] **North entrance** · Checked the [gate readers](../index.html#gatecheck), [exit booths](../index.html#gateexit), [hospital arch](../index.html#hospitalarch) and [fountain](../index.html#hospitalpool). From [福怡路](../index.html#fuyidrive), inspect the [dim sum counter](../index.html#baodao) and [fruit shop](../index.html#fuyimarket) across the road.
 - [x] **Metro and hotel** · Reviewed [Exit B](shiguanglu.md), the [terminal crossing and boarding doors](transport-roof.md), the [south hotel entrance](clifford-hotel.md) and the [gold leaf fountain](office.md) in the two lighting conditions and both graphics modes. Checked the switch to riding at the station and terminal with a 320 px viewport.
 - [ ] **鸿福路** · Check the westbound mall bend at [#wonderland](wonderland-evidence.md) and the glazed bridge at [#mingwang](mingwang.md).
 - [ ] **Clifford Square and 活力花园** · Compare [#busyard](oldyard.md) platform gaps, [#yard](vehicle-yard.md) sawtooth roofs and the [#huoli](huoli-layout.md) canopy after the bend.
