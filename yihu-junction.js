@@ -1,0 +1,219 @@
+// Ring Road at the south-west corner of the lake. See docs/yihu-junction.md.
+import * as T from './lib/three.module.min.js';
+
+export function yihuCorner(roads){
+  const [a,b,c]=[5,621,330].map(i=>roads[i]);
+  return a?.n==='环湖南路'&&a.w===9&&a.p[2]?.join()==='227.9,870.1'&&
+    b?.n==='环湖西路'&&b.w===9&&b.p.at(-1).join()==='237.6,870.1'&&
+    c?.w===5.5&&c.p[0].join()==='227.9,919.9'&&c.p[1]?.join()==='227.9,870.1';
+}
+
+// 2:1 herringbone. The second half of each paver takes its weathering
+// from the same brick, including across the edge of the repeating tile.
+export function herringbone(rng){
+  const size=512,n=32,pitch=size/n,random=rng(36806);
+  const chip=new Uint8Array(size*size*4),relief=new Uint8Array(chip.length);
+  const tone=Array.from({length:n*n},()=>[random()*.25+.865,random()*11-6]);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const x=Math.floor(i/pitch),y=Math.floor(j/pitch),q=(x+y)%4;
+    const [v,r]=tone[(x+n-(q===1?1:0))%n+n*((y+n-(q===3?1:0))%n)];
+    const u=i%pitch+.5,w=j%pitch+.5;
+    const d=Math.min(q===1?pitch:u,q===0?pitch:pitch-u,q===3?pitch:w,q===2?pitch:pitch-w);
+    const pit=random(),grit=(pit-.5)*27,edge=d<1?.67+.23*random():d<2?1.045:1;
+    const k=4*(j*size+i);
+    chip[k]=(125+r)*v*edge+grit;
+    chip[k+1]=(90-r*.41)*v*edge+grit;
+    chip[k+2]=(80-r*.44)*v*edge+grit;
+    chip[k+3]=255;
+    relief[k]=relief[k+1]=relief[k+2]=(d<1?36:d<2?152:183)+grit;
+    relief[k+3]=255;
+  }
+  function map(pixels){
+    const m=new T.DataTexture(pixels,size,size);
+    m.magFilter=T.LinearFilter;m.minFilter=T.LinearMipmapLinearFilter;
+    m.wrapS=m.wrapT=T.RepeatWrapping;
+    m.generateMipmaps=true;m.anisotropy=8;m.needsUpdate=true;
+    return m;
+  }
+  const brick=map(chip);
+  brick.colorSpace=T.SRGBColorSpace;
+  return new T.MeshStandardMaterial({map:brick,bumpMap:map(relief),bumpScale:.004,
+    roughness:.91,vertexColors:true});
+}
+
+// Corner between buildings 2 and 3. Each branch ends on the existing
+// concrete before its yellow ridge. The short return runs to the alley.
+export function yihuVerge({x,z,k}){
+  if(k===4)return x===224.8&&(z===879.8||z===885.3);
+  if(k>2)return false;
+  // Keep the fire point and the returning walk beside the kiosk open.
+  return x>=229&&x<233&&z>861&&z<866||x>244&&x<249&&z>858&&z<861;
+}
+const apron=[[219.8,250.6,865.6,874.6],[233.1,242.1,854.7,865.6],[225.15,230.65,874.6,879.4]];
+export function yihuBrickLift(x,z){
+  if(x<219.8||x>250.6||z<854.7||z>879.4)return 0;
+  return apron.some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b)?yihuBrickHeight(x,z):0;
+}
+function yihuBrickHeight(x,z){
+  return .18-.023*Math.max(0,Math.min(1,(z-874.6)/2));
+}
+export function layBrick({ground,buf,mats,rng}){
+  if(!mats.yihuBond)mats.yihuBond=herringbone(rng);
+  const batch=buf('yihuBond',237.6,870.1);
+  for(const [l,r,a,b] of apron){
+    const cols=Math.ceil(r-l),rows=Math.ceil(b-a);
+    const point=(i,j)=>{
+      const x=l+(r-l)*i/cols,z=a+(b-a)*j/rows;
+      return [x,ground(x,z)+yihuBrickHeight(x,z),z];
+    };
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const q=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
+      const [x,,z]=q[0],t=.94+.044*Math.sin(x*.66+z*.37)+.033*Math.cos(z*2.61-x);
+      batch.quad(...q,[0,1,0],q.map(([x,,z])=>[(x+z)/4.66,(z-x)/4.66]),[t,t,t]);
+    }
+  }
+}
+
+
+// The cream booth stands on the park side, inside the palm border.
+function booth({ground,box,solid},x,z){
+  const y=ground(x,z);
+  const part=(u,v,h,w,d,H,c,m='plain')=>box(m,x+u,y+h,z+v,w,H,d,c);
+  part(0,0,-.24,1.71,1.63,.37,'#978e83');
+  solid(x,z,1.62,1.54);
+  part(0,0,.12,1.52,1.48,2.35,'#e3d9bd');
+  for(const s of [-1,1]){
+    for(const t of [-1,1])part(s*.732,t*.708,.13,.101,.104,2.43,'#fff7db');
+    for(const i of [-1,1]){
+      part(s*.765,i*.293,.9,.037,.548,1.29,i>0?'#496269':'#2c4245');
+      part(i*.306,s*.748,.9,.566,.039,1.29,i>0?'#253a3f':'#41595b');
+    }
+    part(s*.797,0,.845,.11,1.36,.063,'#fbecd7');
+    part(0,s*.786,.845,1.38,.11,.063,'#fbecd7');
+    part(s*.796,0,2.24,.053,1.41,.046,'#897d67');
+  }
+  part(0,0,2.45,1.85,1.8,.097,'#9e917d');
+  part(0,0,2.54,1.88,1.83,.123,'#f5e6c7');
+  part(0,0,2.65,1.68,1.63,.079,'#d8caa9');
+}
+
+function alley({ground,box,solid,cyl,sign,buf,lin}){
+  const ink='#24302f',chalk='#f1edda';
+  // Keep the two painted directions separate from the bollards.
+  // Offset the flexible row slightly to leave the centreline route clear.
+  const x=228.55;
+  for(let j=0;j<5;j++){
+    const z=885.1+5.72*j,y=ground(x,z)+.13;
+    cyl('plain',x,y,z,.162,.058,ink,9);
+    for(let i=0;i<5;i++)cyl('metal',x,y+.058+.095*i,z,.051,.095,i%2?'#ffc33a':ink,10);
+  }
+  const roadInk=buf('plain',x,896);
+  const stripe=(u,z,w,d,col)=>{
+    const p=[[u-w/2,z-d/2],[u-w/2,z+d/2],[u+w/2,z+d/2],[u+w/2,z-d/2]]
+      .map(([a,b])=>[a,ground(a,b)+.144,b]);
+    roadInk.quad(...p,[0,1,0],p.map(([a,,b])=>[a,b]),lin(col));
+  };
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++)
+    stripe(x,881.07+5.72*i+.45*j,.113,.45,chalk);
+  for(const s of [-1,1]){
+    const X=227.9+s*1.33,z=902.9;
+    for(let j=0;j<12;j++)stripe(X,z+j*.16,.125,.16,chalk);
+    for(let j=0;j<10;j++)stripe(X,z+.88-s*(1.01+j*.069),.69-j*.059,.069,chalk);
+  }
+  // Recessed green noticeboard inside the turn.
+  const X=223.68,Z=881.1,y=ground(X,Z);
+  for(const s of [-1,1]){
+    box('metal',X,y-.13,Z+s*1.04,.118,2.2,.118,'#28584a');
+    solid(X,Z+s*1.04,.121,.121);
+  }
+  box('metal',X,y+.55,Z,.143,1.39,2.07,'#295744');
+  box('metal',X,y+1.93,Z,.76,.12,2.54,'#1e4438');
+  box('metal',X,y+2.05,Z,.54,.066,2.46,'#476854');
+  box('plain',X+.074,y+.625,Z,.037,1.225,1.88,'#b7d5d4');
+  for(let i=0;i<3;i++){
+    const z=Z+(i-1)*.58;
+    box('plain',X+.099,y+.735,z,.018,.849,.519,'#f5edd8');
+    for(let j=0;j<7;j++)box('plain',X+.111,y+.912+j*.084,z,.011,.026,.419,j===6?'#ab7065':'#85878a');
+  }
+  // Red speed disc above a blue no-parking plate at the alley mouth.
+  const pole=231.54,Y=ground(pole,878);
+  cyl('metal',pole,Y,878,.045,2.71,'#54605a',8);
+  solid(pole,878,.11,.11);
+  for(const noParking of [false,true]){
+    sign('',pole,Y+(noParking?1.71:2.45),877.94,Math.PI,.652,.652,{
+      streetPlate:true,glow:.035,draw(g,w,h){
+        g.translate(w/2,h/2);g.scale(w,h);
+        g.fillStyle='#bc3232';g.beginPath();g.arc(0,0,.49,0,Math.PI*2);g.fill();
+        g.fillStyle=noParking?'#294893':'#edeada';g.beginPath();g.arc(0,0,.405,0,Math.PI*2);g.fill();
+        if(noParking){g.rotate(.785);g.fillStyle='#bc3232';g.fillRect(-.47,-.049,.94,.098)}
+        else {g.scale(.001,.001);g.fillStyle='#292a29';g.font='bold 446px Arial';g.fillText('20',0,22)}
+      }
+    });
+  }
+}
+
+
+// White striped cones, hydrant and pair of blue bins mark the turn.
+function cornerKit({ground,box,cyl,solid}){
+  const x=231.4,z=862.4,y=ground(x,z);
+  cyl('metal',x,y,z,.138,.5,'#ad2c26',12);
+  cyl('metal',x,y+.46,z,.217,.117,'#bc372b',12,.13);
+  cyl('metal',x,y+.578,z,.094,.088,'#cc3f35',8);
+  box('metal',x,y+.31,z,.47,.134,.135,'#9d2521');
+  solid(x,z,.42,.36);
+  for(const x of [231.32,232.02]){
+    const z=864.51,y=ground(x,z)+.235;
+    box('plain',x,y,z,.525,.758,.527,'#295997');
+    box('plain',x,y+.744,z,.57,.075,.57,'#396daf');
+    box('plain',x,y+.49,z+.277,.166,.103,.024,'#b3cace');
+    box('plain',x,y+.603,z+.27,.281,.054,.02,'#1a2939');
+    for(const s of [-1,1])cyl('plain',x+s*.19,y-.055,z-.19,.074,.13,'#272626',7);
+    solid(x,z,.57,.57);
+  }
+  for(const [X,Z] of [[232.38,864.91],[243.1,864.88],[225.03,876.67],[230.75,876.72]]){
+    const Y=ground(X,Z)+.24;
+    box('plain',X,Y-.04,Z,.324,.067,.324,'#1d2330');
+    for(let i=0;i<5;i++)
+      cyl('plain',X,Y+.027+i*.103,Z,.139-i*.021,.103,i%2?'#ebeadc':'#263447',10,.118-i*.021);
+  }
+}
+
+export function yihuJunction(site){
+  layBrick(site);
+  booth(site,246.81,859.49);
+  cornerKit(site);
+  alley(site);
+  const {items,ground,box,solid}=site;
+  // Shrub beds wrap around the corner into the drive below both lobbies.
+  for(const [a,b] of [[205,222],[234,252]]){
+    for(let x=a;x<=b;x+=1.6){
+      const z=881.35+.38*Math.sin(x*.56);
+      items.push({x,z,k:2,s:1.69,azimuth:x,c:[.56,.77,.54]});
+      items.push({x:x+.5,z:z+.45,k:2,s:1.32,azimuth:x,c:[.94,1.13,.59]});
+    }
+    for(let i=0;i<3;i++){
+      const x=a+1.75+i*5.68,z=883.4+.64*Math.sin(x);
+      items.push({x,z,k:0,s:.85+.05*i,crown:i%2,stretch:.95,azimuth:i,c:[.8,.91,.68]});
+    }
+  }
+  for(let j=0;j<17;j++){
+    const z=877.3+.95*j;
+    for(const x of [223.48,232.37]){
+      if(x<225&&z>879.6&&z<882.6)continue;
+      items.push({x,z,k:2,s:1.25+.21*Math.sin(j*4.71),azimuth:1.4*j,c:[.65,.91,.52]});
+    }
+  }
+  const green=['#666e37','#76763e','#49582d'];
+  for(let j=0;j<=27;j++){
+    const x=244.82+j*.93,z=861.64-.015*j*j;
+    const y=ground(x,z);
+    box('plain',x,y-.08,z,1,.197,1.012,'#968c78');
+    box('hedge',x,y+.11,z,1.04,.43,1.014,green[j%3]);
+    items.push({x,z:z+.07,k:2,s:.77,azimuth:j,c:j%3?[1.06,1.26,.72]:[1.24,.51,.34]});
+  }
+  for(const x of [249.3,256.8,266.4]){
+    const z=859.16-.014*(x-244.82)**2;
+    items.push({x,z,k:1,s:1.17,azimuth:x,stretch:1.2});
+    solid(x,z,.27,.27);
+  }
+}

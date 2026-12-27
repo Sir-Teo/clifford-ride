@@ -2,6 +2,7 @@ import {turnLenses} from './indicators.js';
 import {laneTarget} from './junction-path.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {fountainPaving} from './lake-fountain.js';
+import {yihuCorner,yihuVerge,yihuBrickLift} from './yihu-junction.js';
 import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
@@ -566,7 +567,9 @@ await step(74);W.prepRoads();
 const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
+const atYihuCorner=yihuCorner(W.roads);
 const onPrivateGround=t=>
+  (atYihuCorner&&yihuVerge(t))||
   W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
   blocksMetroBParking(t)||hedgeBlocked(t)||
@@ -697,6 +700,10 @@ const surf=(x,z)=>{
   const villa=villaPath(x,z);
   if(villa!=null)return villa;
   if(lake&&(sandCourt(x,z)||fountainPaving(x,z)))return ground(x,z)+.06;
+  if(atYihuCorner){
+    const h=yihuBrickLift(x,z);
+    if(h)return ground(x,z)+h;
+  }
   if(lake&&northPaving(x,z))return northFloor(x,z,ground,lakeLevel);
   if(lake&&onPier(x,z))return lakeLevel+pierTop;
   if(lake&&onLakePlaza(x,z))return ground(x,z)+lakePlazaLift(x,z,ground,lakeLevel);

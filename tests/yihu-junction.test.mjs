@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import source from '../data/world.json' with {type:'json'};
+import {yihuCorner,yihuJunction,yihuBrickLift,yihuVerge} from '../yihu-junction.js';
+import {roadIndex} from '../navigation.js';
+import {zebraCrossings} from '../tactile.js';
+
+W.setData(source);
+W.prepRoads();
+const {nearRoad}=roadIndex(W.roads),crossings=zebraCrossings(W.roads);
+const mats={},buffers={},solids=[],items=[],signs=[];
+yihuJunction({...W,mats,items,buf:key=>buffers[key]??=new W.Buf(),
+  box:(m,x,y,z,w,h,d)=>assert.ok(Number.isFinite(x+y+z)&&w>0&&h>0&&d>0),
+  cyl:(m,x,y,z,r,h)=>assert.ok(Number.isFinite(x+y+z)&&r>0&&h>0),
+  solid:(...p)=>solids.push(p),
+  sign:(t,x,y,z,ry)=>signs.push({x,y,z,ry})});
+
+test('the two versions of the map require the same three streets at this entrance',()=>{
+  assert.ok(yihuCorner(W.roads));
+  for(const id of [5,621,330])assert.ok(!yihuCorner(W.roads.with(id,undefined)));
+  assert.ok(!yihuCorner(W.roads.with(330,{...W.roads[330],w:6})));
+  assert.equal(yihuBrickLift(238,850),0);
+  assert.equal(yihuBrickLift(228,887),0);
+  assert.equal(yihuBrickLift(229,870),.18);
+  assert.equal(yihuBrickLift(238,862),.18);
+});
+
+test('three brick runs meet without overlapping, sit on the grade and avoid crossing paint',()=>{
+  const {P,I,ni}=buffers.yihuBond;
+  let total=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.slice(i,i+3).map(v=>3*v);
+    const area=((P[b+2]-P[a+2])*(P[c]-P[a])-(P[c+2]-P[a+2])*(P[b]-P[a]))*.5;
+    assert.ok(area>0);
+    total+=area;
+    const x=(P[a]+P[b]+P[c])/3,z=(P[a+2]+P[b+2]+P[c+2])/3;
+    const n=nearRoad(x,z);
+    assert.ok([5,621,330].includes(n.r.i)&&n.e<0);
+    assert.ok((crossings.get(n.r)||[]).every(s=>Math.abs(s-n.at)>2.15));
+    assert.ok(Math.abs((P[a+1]+P[b+1]+P[c+1])/3-W.ground(x,z)-yihuBrickLift(x,z))<.007);
+  }
+  assert.ok(Math.abs(total-(30.8*9+10.9*9+4.8*5.5))<.01);
+  assert.equal(mats.yihuBond.map.image.width,512);
+  assert.notEqual(mats.yihuBond.map,mats.yihuBond.bumpMap);
+});
+
+test('the old angled bays no longer occupy the noticeboard and the entry remains open',()=>{
+  const blocked=W.D.bays.filter(([x,z])=>yihuVerge({x:x/10,z:z/10,k:4}));
+  assert.deepEqual(blocked.map(b=>b[1]),[8853,8798]);
+  assert.equal(signs.length,2);
+  assert.ok(signs.every(s=>s.ry===Math.PI&&s.x>231));
+  for(const [x,z,w,d] of solids){
+    const p=nearRoad(x,z,r=>r.c<=7);
+    assert.ok(p.e>Math.hypot(w,d)/2);
+  }
+  for(const {x,z} of items)assert.ok(nearRoad(x,z,r=>r.c<=7).e>.55);
+});

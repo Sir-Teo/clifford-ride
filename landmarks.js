@@ -3,6 +3,7 @@ import {compactStreets} from './compact-streets.js';
 import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
+import {yihuCorner,yihuJunction} from './yihu-junction.js';
 import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {trimBox} from './detail.js';
@@ -790,6 +791,7 @@ function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false){
   const site={ground,box,beam,V,buf,cyl,solid,mats,night,items:lakeItems};
   lakePromenade(site,lv);
   lakeRecreation({...site,compact,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;
   for(let i=0;i<E.length;i++){
