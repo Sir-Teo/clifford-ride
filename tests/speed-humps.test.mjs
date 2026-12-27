@@ -19,8 +19,8 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 36 rubber strips and 84 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,120);
+test('all 39 rubber strips and 84 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,123);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
@@ -335,12 +335,13 @@ test('seventeen kerbside cars move off the painted ridges without changing lanes
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
 
-test('six hospital and Hongfu tables respect the photographed locations and lane markings',async()=>{
+test('six hospital and Hongfu tables plus three control strips respect the photographed locations and lane markings',async()=>{
   const {hospitalTables}=await import('../hospital-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const {hospitalBlocked}=await import('../hospital-courts.js');
   const rows=hospitalTables(W.roads,crossings);
-  assert.deepEqual(rows.map(({r})=>r.i),[67,67,67,318,327,612]);
+  assert.deepEqual(rows.map(({r})=>r.i),[67,67,67,318,327,612,613,613,609]);
+  assert.ok(rows.slice(-3).every(s=>!s.table&&s.count===8&&s.half===2));
   for(const {x,z,d,r,half,point} of rows){
     assert.equal(lift(x,z),.05);
     assert.equal(lift(...point(0,half+.1)),0);
