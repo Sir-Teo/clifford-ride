@@ -1,5 +1,6 @@
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {parkBoughs} from '../qianse-boughs.js';
+import {parkAggregate} from '../park-paving.js';
 import {northRoute} from '../qianse-brick.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -113,6 +114,52 @@ test('the tortoise paint, dark markings and orange inner ears retain their disti
     }else if(r>.5&&g<.4&&blue<.05)ochre++;
   }
   assert.ok(teal>1500&&dark>150&&ochre>100);
+});
+
+test('the front shell clears the feet and the pad reaches around the brow',()=>{
+  const b=batches.scutes;
+  let low=Infinity,high=0;
+  for(let i=0;i<b.nv*3;i+=3){
+    const y=b.P[i+1]-W.ground(b.P[i],b.P[i+2]);
+    low=Math.min(low,y);high=Math.max(high,y);
+  }
+  assert.ok(low>.86&&low<1.1&&high>2.2&&high<2.34);
+  const pads=batches.walkPlaster;
+  let edges=0;
+  for(let i=0;i<pads.nv*3;i+=3){
+    const [x,y,z]=pads.P.subarray(i,i+3);
+    if(z> -304.44&&z< -304.1&&x>117.35&&x<118.45&&Math.abs(y-W.ground(x,z)-.129)<.001)edges++;
+  }
+  assert.ok(edges>6,'green lobe in front of the casting');
+});
+
+test('the brickwalk grate has two raised flanges and leaves on the near approach',()=>{
+  const iron=batches.walkIron,leaves=batches.qianseLeaves;
+  let flanges=0,channel=0,fallen=0;
+  for(const b of [iron,leaves])for(let i=0;i<b.nv*3;i+=3){
+    const [x,y,z]=b.P.subarray(i,i+3);
+    if(z< -342||z> -339)continue;
+    const h=y-W.ground(x,z);
+    if(b===iron&&x>120&&x<121){
+      if(Math.abs(h-.088)<.0001)flanges++;
+      if(Math.abs(h-.073)<.0001)channel++;
+    }
+    if(b===leaves&&x>119&&x<120.05&&h>.1&&h<.156)fallen++;
+  }
+  assert.ok(flanges>=140&&channel>=70&&fallen>=70);
+});
+
+test('the two walks share repeatable, mipmapped aggregate with independent grain and stain scales',()=>{
+  const a=parkAggregate(W.rng),b=parkAggregate(W.rng);
+  assert.deepEqual(a.image.data,b.image.data);
+  assert.equal(a.image.data.byteLength,256*256*4);
+  assert.ok(a.generateMipmaps);
+  let grain=0,stain=0;
+  for(let i=4;i<a.image.data.length;i+=4){
+    const v=a.image.data;
+    grain+=Math.abs(v[i]-v[i-4]);stain+=Math.abs(v[i+1]-v[i-3]);
+  }
+  assert.ok(grain>stain*4&&stain>0);
 });
 
 test('the exposed north margin has low leaves and the cord stays clear of the bicycle',()=>{

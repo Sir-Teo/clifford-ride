@@ -7,16 +7,16 @@ export function parkVerge({floor,margin,lin,rng,buf}){
   // Tightly spaced rosettes on the garden side. The leaves splay out
   // sideways, with just a few bent and yellow blades over the bare clay.
   for(let row=-6.17;row< -1.91;row+=.17){
-    for(let col=margin(row)+.29;col<3.65;col+=.218){
+    for(let col=margin(row)+.44;col<3.65;col+=.218){
       const d=row+.1*random(),u=col+.14*random();
-      if(u<margin(d)+.21)continue;
-      const size=.242+random()*.157;
+      if(u<margin(d)+.415)continue;
+      const size=.204+random()*.167;
       for(let j=0;j<11;j++){
         const a=2.396*j+1.38*random(),c=Math.cos(a),s=Math.sin(a);
         const L=size*(.75+.52*random()),w=.007+.006*random();
         const v=(t,i)=>{
           const r=L*t*(.41+.52*t),b=w*i*Math.sin(.22+2.89*t);
-          return floor(d+c*r-s*b,u+s*r+c*b,.006+L*(1.91*t-1.54*t*t));
+          return floor(d+c*r-s*b,u+s*r+c*b,.006+L*(1.91*t-1.73*t*t));
         };
         const color=random()<.03?lin('#907240'):green[j%5],normal=[-.68*c,.73,-.68*s];
         for(let k=0;k<3;k++){
@@ -29,7 +29,7 @@ export function parkVerge({floor,margin,lin,rng,buf}){
   }
   // Gravel and fragments of fallen leaves in the worn margin.
   for(let i=0;i<380;i++){
-    const d=-6.5+3.91*random(),o=.061+.272*random();
+    const d=-6.5+3.91*random(),o=.061+.385*random();
     const h=.036-(o-.039)*.06,r=.004+random()**3*.038;
     const p=(s,t,y)=>floor(d+s*r,margin(d+s*r)+o+t*r,h+y);
     const c=['#805339','#644739','#be9857','#cea583'][i%4];
@@ -47,7 +47,7 @@ export function parkVerge({floor,margin,lin,rng,buf}){
         uv,lin('#875c48'));
     }
   };
-  const posts=[-6.14,-2.84,-1.73];
+  const posts=[-6.14,-3.1,-1.73];
   for(const d of posts)peg(d);
   for(let i=1;i<posts.length;i++){
     // Suspend each length between two pegs, with a shallow catenary.

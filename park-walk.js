@@ -7,6 +7,7 @@ import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {parkBackdrop} from './park-backdrop.js';
 import {gardenShoot} from './garden-plants.js';
 import {parkVerge} from './park-verge.js';
+import {parkAggregate,parkFinish,fallenLeaf} from './park-paving.js';
 import {animals,tortoise,rabbit} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
@@ -21,7 +22,16 @@ const bend=d=>-.48+1.13*Math.sin(.505*d+.37)*T.MathUtils.smoothstep(Math.abs(d),
 // Open the west side later, leaving room for the green pad at d=-.18.
 const span=(d,side)=>side>0&&d<0?1.06+4.6*T.MathUtils.smoothstep(d,-3.54,-1.1):width(d);
 const sweep=d=>-.48*T.MathUtils.smoothstep(d,-6.86,-4.3)*(1-T.MathUtils.smoothstep(d,-4.3,-.7));
-const warped=(d,offset)=>offset+sweep(d)*(1-T.MathUtils.smoothstep(Math.abs(offset),.74,3.84));
+function warped(d,offset){
+  const old=offset+sweep(d)*(1-T.MathUtils.smoothstep(Math.abs(offset),.74,3.84));
+  // The pale ribbon veers left of the ride line before reaching the
+  // rabbit. Widen the clipped right-hand flags up to the existing kerb.
+  const flare=.38*Math.exp(-((d+3.52)**2)/.59);
+  const drift=T.MathUtils.smoothstep(d,-6.52,-4.75)*(1-T.MathUtils.smoothstep(d,-2.38,3.81))*(1-flare);
+  const correction=offset<=.96?1-T.MathUtils.smoothstep(-offset,.96,4.6):
+    1-T.MathUtils.smoothstep(offset,.96,Math.min(span(d,1),3.76));
+  return old-(1.18*drift+sweep(d))*correction;
+}
 const edgeOffset=(d,side)=>warped(d,side*span(d,side));
 const within=(x,z,pad)=>{
   const d=z-Z,u=X-x-bend(d);
@@ -182,6 +192,9 @@ export function parkWalk(W){
     mats.walkPlaster=mats.plain.clone();
     mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
     mats.walkIron=mats.metal.clone();
+    const texture=parkAggregate(rng);
+    parkFinish(mats.parkStone,texture);
+    parkFinish(mats.walkPlaster,texture);
   }
   const floor=(d,u,h=.095)=>[X-u,ground(X-u,Z+d)+h,Z+d];
   const part=(name,p,c,n=up)=>buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
@@ -202,37 +215,54 @@ export function parkWalk(W){
     // Soft light between overlapping crowns, mottled in the open centre.
     const gap=.5+.21*Math.sin(x*2.25+z*3.3)+.16*Math.sin(z*1.7-x*1.37)+
       .12*Math.cos(x*10+z*5.8)+.09*Math.cos(z*13-x*7.4);
-    return edge*(.48+.88*T.MathUtils.smoothstep(gap,.17,.82));
+    return edge*(.8+.42*T.MathUtils.smoothstep(gap,.17,.82));
   }
   for(let i=0;i<300;i++){
     const a=begin+i*.16,b=a+.16;
     const court=a>=-7.16&&a<10.1;
-    const slab=(left,right,h,c,gap,joint)=>{
-      const f=(d,l,t)=>flag(d,l+t,h);
+    const slab=(left,right,h,c,gap,joint,clip=flag,seam=.003)=>{
       const v=a+gap,w=b-joint;
-      const p=[f(v,left,.003),f(v,right,-.003),f(w,right,-.003),f(w,left,.003)];
+      const p=[clip(v,left+seam,h),clip(v,right-seam,h),clip(w,right-seam,h),clip(w,left+seam,h)];
       const mesh=buf('parkStone',p[0][0],p[0][2]);
       mesh.quad(...p,up,p.map(([x,,z])=>[x*1.4,z*1.4]),lin(c),undefined,p.map(shade));
     };
+    // Unlike the jointless centre strip, the grey flags form a square
+    // grid. Trim the edge stones against the bend instead of stretching
+    // them around it. Each stone has two rows following the terrain.
+    if(court)for(const side of [-1,1]){
+      const inner=d=>bend(d)+warped(d,side*.96),outer=d=>bend(d)+edgeOffset(d,side);
+      const clip=(d,l,h)=>floor(d,side*T.MathUtils.clamp(side*l,side*inner(d),side*outer(d)),h);
+      const bounds=[inner(a),inner(b),outer(a),outer(b)];
+      const block=Math.floor(i/2);
+      const boundary=j=>j*.329+.013*Math.sin(12.43*block+4.78*j);
+      for(let j=Math.floor(Math.min(...bounds)/.329)-1;j<=Math.ceil(Math.max(...bounds)/.329);j++){
+        const l=boundary(j),r=boundary(j+1);
+        if(l>=Math.max(...bounds)||r<=Math.min(...bounds))continue;
+        const id=Math.floor(100*Math.abs(Math.sin(block*12.49+j*4.71)))%flags.length;
+        slab(l,r,.095+id*.002,flags[id],i%2?0:.005,i%2?.005:0,clip,.005);
+      }
+    }
     const n=court?24:14;
     for(let j=0;j<n;j++){
       const f=k=>court?(k-12)*.48:(k-7)*1.06/7;
       const l=f(j),r=f(j+1);
       if(l>=Math.max(span(a,1),span(b,1))||r<=-Math.max(span(a,-1),span(b,-1)))continue;
       const paving=(d,l)=>flag(d,l,.083);
-      part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#6b6156');
+      part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#504a42');
       if(court){
-        const block=Math.floor(i/3);
-        const id=Math.floor(100*Math.abs(Math.sin(block*12.49+j*4.71)))%flags.length;
         if(j>=10&&j<14){
           const p=[flag(a,l,.099),flag(a,r,.099),flag(b,r,.099),flag(b,l,.099)];
-          buf('parkStone',X,Z).quad(...p,up,p.map(([x,,z])=>[x*.97,z*.97]),lin('#d9c4af'),undefined,p.map(shade));
+          buf('parkStone',X,Z).quad(...p,up,p.map(([x,,z])=>[x*.97,z*.97]),lin('#e3cbb7'),undefined,p.map(shade));
           if(j===10||j===13){
             const sign=j===10?-1:1;
-            const edge=(d,o)=>point(d,sign*(.96-o),.108);
-            part('walkPlaster',[edge(a,0),edge(a,.063),edge(b,.063),edge(b,0)],'#c6ae8f');
+            const edge=(d,o,h)=>point(d,sign*(.96-o),h);
+            const band=(a0,h,b0,H,tint)=>part('walkPlaster',
+              [edge(a,a0,h),edge(a,b0,H),edge(b,b0,H),edge(b,a0,h)],tint);
+            band(-.018,.101,0,.123,'#75604b');
+            band(0,.123,.05,.128,'#ccaf91');
+            band(.05,.128,.071,.10,'#aa8c70');
           }
-        }else slab(l,r,.098,flags[id],i%3?0:.008,i%3===2?.008:0);
+        }
       }else{
         const paint=(j===2||j===11)&&i%2?'#8a978b':stone[Math.floor(random()*6)];
         slab(l,r,.097+.002*random(),paint,.003,.003);
@@ -247,7 +277,7 @@ export function parkWalk(W){
         panel(-.003,.038,.098,.097,'#a19182');
         panel(.038,.039,.097,.031,'#756656');
         panel(.039,.17,.032,.025,'#bb8562');
-        panel(.17,.38,.025,.008,'#aa7958');
+        panel(.17,.51,.025,.008,'#b78460');
         continue;
       }
       strip(0,.31,.09,'#a2927b');
@@ -281,10 +311,18 @@ export function parkWalk(W){
   }
   const disc=(u,d,w,l)=>{
     const mesh=buf('walkPlaster',X-u,Z+d);
+    // In Photo 4 the green pad follows two overlapping lobes. Extend the
+    // same mesh around the brow and front toes, avoiding coincident faces.
+    const rim=Array.from({length:48},(_,k)=>{
+      const t=Math.PI*k/24,a=l*Math.cos(t),b=w*Math.sin(t),A=a*a+b*b;
+      const D=1.66,U=1.04,B=a*D+b*U,C=D*D+U*U-1.39**2;
+      const m=u>0&&B*B>A*C?Math.max(1,(Math.sqrt(B*B-A*C)-B)/A):1;
+      return [m*a,m*b];
+    });
     for(let j=0;j<10;j++)for(let i=0;i<48;i++){
       const v=(k,r)=>{
-        const t=Math.PI*k/24;
-        return floor(d+r*l*Math.cos(t)/10,u+r*w*Math.sin(t)/10,.129);
+        const [a,b]=rim[k%48];
+        return floor(d+r*a/10,u+r*b/10,.129);
       };
       const p=[v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)];
       const shadow=p.map(q=>{
@@ -293,13 +331,13 @@ export function parkWalk(W){
           Math.hypot((dx-dz)*.53,(dx+dz)*.71)-1;
         return shade(q)*(.26+.74*T.MathUtils.smoothstep(dist,-.09,.62));
       });
-      mesh.quad(...p,up,uv,lin(j===9?'#70806a':'#7e967a'),undefined,shadow);
+      mesh.quad(...p,up,uv,lin(j===9?'#78947a':'#89a989'),undefined,shadow);
     }
   };
   disc(tortoise.u,tortoise.d,2.44,2.94);disc(rabbit.u,rabbit.d,1.61,1.85);
   // Small recessed spotlights sit flush with the front lip of each pad.
   // Offset them to one side so the faces still have a shaded cheek.
-  for(const [u,d] of [[1.57,.45],[-2.93,2.39]]){
+  for(const [u,d] of [[1.31,.06],[-2.93,2.39]]){
     sources.push(floor(d,u,.15));
     const rim=(i,r,h)=>floor(d+r*Math.cos(i*Math.PI/6),u+r*Math.sin(i*Math.PI/6),h);
     for(let i=0;i<12;i++){
@@ -352,7 +390,15 @@ export function parkWalk(W){
       part('walkIron',[p(a,.805,.078),p(t,.805,.078),p(t,.831,.012),p(a,.831,.012)],'#394038');
     }
   }
-  // Dry lanceolate leaves gather beside the iron grating.
+  // Dry leaves gather against the curb, with a few over the walk itself.
+  const litter=rng(9407),leaf=buf('qianseLeaves',X,Z);
+  for(let i=0;i<110;i++){
+    const d=-5+litter()*13,s=i%2?1:-1;
+    const u=bend(d)+warped(d,s*(.79-litter()**2*.79));
+    fallenLeaf(leaf,(u,d,h)=>floor(d,u,h),u,d,.103,.035+litter()**2*.077,
+      litter()*Math.PI*2,lin(['#bb9a47','#85663b','#6d7240','#b9aa42'][i%4]),litter()*.31-.155);
+  }
+  // Small flecks across the more distant stretches of paving.
   for(let i=0;i<332;i++){
     const d=begin+random()*(end-begin),a=random()*Math.PI*2;
     const u=bend(d)+edgeOffset(d,i%2?1:-1)*(1-random()**2);

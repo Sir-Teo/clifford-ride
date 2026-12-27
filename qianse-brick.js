@@ -3,6 +3,7 @@
 // projected back to the terrain. The return through the grove is inferred.
 import * as T from './lib/three.module.min.js';
 import {seg} from './navigation.js';
+import {fallenLeaf} from './park-paving.js';
 const X=120,Z=-336;
 const controls=[
   [-2.4,.33],[0,.03],[2.94,-.31],[4.69,-.54],[6.35,-.69],
@@ -89,20 +90,22 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
   const row=(d,t,h=d< -1?.103:.097)=>p(lateral(d)+t*half(d),d,h);
   const flat=(b,points,c,shade)=>b.quad(...points,up,
     points.map(([x,,z])=>[x*.74,z*.74]),lin(c),undefined,shade);
-  const clay=['#c9ac99','#d6baac','#c8ac9b','#d8bfb1','#ceb5a9','#ccb19d'];
+  const clay=['#d3b39e','#dcbfae','#d8b9a2','#dcc0b1','#d5b7aa','#d7b6a7'];
   function joint(a,b,c,d,color){
-    const shade=([x,,z])=>.94+.14*Math.cos(x*4.8-z*2.2)+.12*Math.sin(z*8.6+x*2.6)+
-      .16*Math.sin(x*2.7-z*2.8)+.09*Math.sin(13*x+11*z);
+    const shade=([x,,z])=>.93+.32*T.MathUtils.smoothstep(z,-342,-339)+
+      .079*Math.cos(x*4.8-z*2.2)+.063*Math.sin(z*8.6+x*2.6)+
+      .10*Math.sin(x*2.7-z*2.8)+.045*Math.sin(13*x+11*z);
     const q=[a,b,c,d];
     flat(stone,q,color,q.map(shade));
   }
+  const rust=rng(4713);
   for(let i=0;i<270;i++){
     const a=stride(i),b=stride(i+1);
     flat(bed,[row(a,-1,.092),row(b,-1,.092),row(b,1,.092),row(a,1,.092)],'#80796d');
     const n=12;
     for(let j=0;j<n;j++){
       const l=j*2/n-1+.004,r=(j+1)*2/n-1-.004;
-      const paint=(j===2||j===3||j===8||j===9)&&i%4===j%4?'#a3a995':clay[Math.floor(random()*6)];
+      const paint=(j===2||j===3||j===8||j===9)&&i%4===j%4?'#969f8c':clay[Math.floor(random()*6)];
       joint(row(a+.002,l),row(b-.002,l),row(b-.002,r),row(a+.002,r),paint);
     }
     for(const sign of [-1,1]){
@@ -116,15 +119,33 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
         for(let j=0;j<21;j++)joint(t(a+.003,j+.018),t(a+.003,j+.98),t(b-.003,j+.98),t(b-.003,j+.018),clay[(i+j*3)%6]);
         continue;
       }
-      flat(stone,[edge(a,0,.097),edge(b,0,.097),edge(b,.083,.097),edge(a,.083,.097)],'#9ca197');
+      flat(stone,[edge(a,0,.097),edge(b,0,.097),edge(b,.083,.097),edge(a,.083,.097)],'#a8a89a');
       if(left)continue;
-      flat(iron,[edge(a,.08,.077),edge(a,.283,.077),edge(b,.283,.077),edge(b,.08,.077)],'#322827');
+      // The dark drain lies below the path and curves up into a blind
+      // end just before each drive. Continuous flanges carry rusted
+      // grates with a broader transverse joint every four brick rows.
+      const strip=(l,r,h,H,c)=>flat(iron,[edge(a,l,h),edge(a,r,H),edge(b,r,H),edge(b,l,h)],c);
+      strip(.08,.283,.073,.073,'#342725');
+      strip(.079,.087,.097,.077,'#5e4e42');
+      strip(.085,.103,.088,.088,'#795748');
+      strip(.262,.282,.088,.088,'#795748');
+      strip(.279,.287,.077,.094,'#725440');
       for(let j=0;j<6;j++){
-        const d=a+(b-a)*j/6;
-        flat(iron,[edge(d,.083,.086),edge(d,.28,.086),edge(d+.016,.28,.086),edge(d+.016,.083,.086)],'#806152');
+        const d=a+(b-a)*j/6,join=i%4===0&&!j,t=d+(join?.024:.014);
+        const metal=join?'#997968':['#806152','#755648','#856550','#93735f'][Math.floor(4*rust())];
+        flat(iron,[edge(d,.101,.087),edge(d,.265,.087),edge(t,.265,.087),edge(t,.101,.087)],metal);
       }
       flat(stone,[edge(a,.28,.093),edge(a,.36,.093),edge(b,.36,.093),edge(b,.28,.093)],'#968578');
     }
+  }
+  // The first run of the drain has a small rounded lip at the corner of
+  // the entrance. Keep its raised outside edge entirely over the verge.
+  for(const i of [59,73]){
+    const sideSign=i===59?1:-1,d=stride(i),l=side(d,1)+.181;
+    const q=(j,r)=>p(l+.22-r*Math.cos(j*Math.PI/16),
+      d+sideSign*(-.22+r*Math.sin(j*Math.PI/16)),.105);
+    for(let j=0;j<8;j++)
+      flat(iron,[q(j,.205),q(j,.24),q(j+1,.24),q(j+1,.205)],'#634938');
   }
   for(let i=1;i<turn.length;i++){
     const tile=(k,w)=>{
@@ -138,6 +159,16 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
     }
   }
   furniture({p,bed,iron,buf,lin,rng,walls,sources});
+  const autumn=rng(8891),leaves=buf('qianseLeaves',X,Z);
+  const shades=['#bc9b3e','#967647','#ae8b42','#c3a530','#80663d','#667238'].map(lin);
+  for(let i=0;i<158;i++){
+    const d=2.76+autumn()**1.6*19;
+    // At the near end the sweep of debris is caught by the iron edge.
+    const gutter=i%3&&!(d>6.5&&d<9.1);
+    const u=gutter?side(d,1)+.065+.25*autumn():lateral(d)+(autumn()-.5)*1.43;
+    fallenLeaf(leaves,p,u,d,gutter?.096:.101,.025+.079*autumn()**1.55,
+      autumn()*Math.PI*2,shades[i%6],autumn()*.33-.17);
+  }
 }
 
 // Photo 5 has two short entrances, a cream wall with an information board,
@@ -175,15 +206,15 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
     iron.quad(at(a,-r),at(a,r),at(a+.005,r),at(a+.005,-r),up,uv,lin('#786154'));
   }
   const dark='#353834';
-  for(const [u,d] of [[.97,6.37],[.46,9.54],[.58,15.48],[-3.57,20.9],[-.08,25.18]]){
+  for(const [u,d] of [[.91,6.37],[.46,9.54],[.58,15.48],[-3.57,20.9],[-.08,25.18]]){
     post(u,d,-.01,.49,.052,.046,dark);
     post(u,d,.48,.15,.059,.059,'#655f51',lens);
     for(let i=0;i<6;i++)post(u,d,.48+.026*i,.02,.065,.065,dark);
     post(u,d,.63,.036,.068,.04,dark);post(u,d,.666,.009,.04,0,dark);
     sources.push(p(u,d,.55));
   }
-  walls.push([...point(-2.65,6.91),...point(-2.65,7.47)]);
-  walls.push([...point(1.68,6.02),...point(1.84,6.02)]);
+  walls.push([...point(-2.5,6.91),...point(-2.5,7.47)]);
+  walls.push([...point(1.42,6.02),...point(1.58,6.02)]);
   // Square cream tiles on the low wall at the left return.
   const cream='#dfc9ae';
   pier(-3.8,12.9,-.04,.94,.42,1.13,'#998a72');
@@ -205,12 +236,13 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
   }
   pier(-3.166,12.646,1.011,.22,.008,.043,'#53778a',iron);
   // The small board in the foreground is almost edge-on.
-  for(const d of [6.91,7.47])pier(-2.65,d,0,.031,.026,1.64,'#aaa695',iron);
-  pier(-2.65,7.19,.48,.032,.56,1.14,'#575f53',iron);
-  post(-4.46,14.56,-.05,1.96,.047,.032,'#474039');
+  for(const d of [6.91,7.47])pier(-2.5,d,0,.031,.026,1.64,'#aaa695',iron);
+  pier(-2.5,7.19,.48,.032,.56,1.14,'#485447',iron);
+  for(const y of [.475,.942,1.619])pier(-2.5,7.19,y,.049,.574,.024,'#b1aea1',iron);
+  post(-3.89,14.56,-.05,1.96,.047,.032,'#474039');
   for(let i=-2;i<=2;i++){
-    const u=-4.46+.182*i,d=14.56+.22*(i%2),h=i===0?2.09:1.89;
-    post(-4.46,14.56,1.55,h-1.55,.018,.014,dark,iron,u,d);
+    const u=-3.89+.182*i,d=14.56+.22*(i%2),h=i===0?2.09:1.89;
+    post(-3.89,14.56,1.55,h-1.55,.018,.014,dark,iron,u,d);
     for(let j=0;j<8;j++){
       const a=(j-4)*Math.PI/8,b=a+Math.PI/8;
       post(u,d,h+.108*Math.sin(a),.108*(Math.sin(b)-Math.sin(a)),
@@ -236,7 +268,9 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
     post(u,d,.57,.01,.227,0,'#473728',bed);
   }
   // The label attaches to the fork in qianse-boughs.js.
-  pier(1.68,5.97,1.214,.091,.024,.107,'#58ab85',leaves);
+  pier(1.42,5.97,1.214,.091,.024,.107,'#69c792',leaves);
+  pier(1.42,5.954,1.294,.058,.01,.008,'#d8e4b3',bed);
+  post(1.42,5.96,1.315,.089,.005,.005,'#484338',iron,1.44,6.026);
   // Bedding pots behind the small tree. Long leaves droop over the rim.
   for(const [x,d] of [[2.04,6.64],[2.85,7.91]])for(let i=0;i<43;i++){
     const a=i*2.41,c=Math.cos(a),s=Math.sin(a),l=.17+.24*rand();
@@ -247,28 +281,39 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
   }
   // Two slopes of lawn and clumps of arching variegated strap leaves.
   function tuft(u,d,h,bright){
+    const tone=rand(),spread=.56+.59*rand(),curl=rand();
     for(let i=0;i<14;i++){
-      const a=i*2.39+rand()*.49,c=Math.cos(a),s=Math.sin(a),l=h*(.7+rand()*.44),w=bright?.037:.01;
+      const a=i*2.39+rand()*.49,c=Math.cos(a),s=Math.sin(a),l=h*(.56+rand()*.65),w=bright?.043:.008;
+      const roll=.77+rand()*.48,reach=bright?.26+.69*i/14:1.03;
       const q=(t,k)=>{
-        const r=t*l*(bright?.47:.79),v=w*k*Math.sin(t*2.99+.108);
-        return p(u+r*c-v*s,d+r*s+v*c,.018+l*(bright?t*(1.54-.63*t):t*(2.3-1.83*t)));
+        const r=t*l*reach*spread,v=w*k*Math.sin(t*2.99+.108);
+        const rise=bright?t*(1.23-(.35+.75*i/14)*t):t*(2.17-(1.72+curl*.36)*t);
+        return p(u+r*c-v*s,d+r*s+v*c,.018+l*rise*roll);
       };
-      const color=lin((bright?['#aabc4a','#5a7b34','#8fab38']:['#506947','#64815b','#485e44'])[i%3]);
-      for(let j=0;j<3;j++){
-        const a=j/3,b=a+1/3;
-        leaves.quad(q(a,1),q(a,-1),q(b,-1),q(b,1),[-.62*c,.78,.62*s],uv,color,undefined,[a+.12,a+.19,b+.2,b+.15]);
+      const color=lin((bright?['#91a82e','#426623','#678928']:
+        tone>.42?['#6f8869','#a1ae88','#688262']:['#536442','#7d9561','#495f38'])[i%3]);
+      const steps=bright?6:3;
+      for(let j=0;j<steps;j++){
+        const a=j/steps,b=a+1/steps,normal=[-.62*c,.78,.62*s];
+        leaves.quad(q(a,1),q(a,-1),q(b,-1),q(b,1),normal,uv,color,undefined,[a+.12,a+.19,b+.2,b+.15]);
+        // The long bright blades in the portrait have a cream outer rim.
+        if(bright){
+          const rim=lin('#d0cf68');
+          for(const k of [-1,1])leaves.quad(q(a,k),q(a,k*1.12),q(b,k*1.12),q(b,k),normal,uv,rim,
+            undefined,[a+.16,a+.24,b+.26,b+.24]);
+        }
       }
     }
   }
   for(const sign of [-1,1])for(let j=0;j<70;j++){
     const d=1.91+j*.165;
     if(sign>0?d>6.49&&d<8.96:d>9.62&&d<12.09)continue;
-    for(let i=0;i<5;i++){
-      const a=d+.11*rand(),u=side(a,sign)+sign*((sign>0?.46:.21)+i*.215+rand()*.14);
+    for(let i=0;i<(d<6.5?7:5);i++){
+      const a=d+.11*rand(),u=side(a,sign)+sign*((sign>0?.454:.18)+i*(d<6.5?.175:.215)+rand()*.132);
       if(Math.hypot(u-1.21,a-2.84)<.446)continue;
-      tuft(u,a,.175+rand()*.114,false);
+      tuft(u,a,.124+rand()*.157,false);
     }
   }
-  for(const [u,d,h] of [[1.6,3.54,1.02],[1.2,6,.75],[.59,9.15,.83],[.86,11.85,1],[.79,15.69,.9]])
+  for(const [u,d,h] of [[1.5,3.56,1.04],[1.22,6,.85],[.59,9.15,.89],[.86,11.85,1.04],[.79,15.69,.9]])
     tuft(u,d,h,true);
 }
