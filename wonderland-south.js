@@ -158,13 +158,71 @@ function diningSign(g,w,h){
   g.font='bold 71px serif';g.fillText('5',400,538);g.restore();
 }
 
+// Two pale inserts alternate with dark glazing just west of the school
+// crossing. Only the coloured wedges on the second are readable.
+function inserts({block,word}){
+  for(const [c,printed] of [[332.46,false],[340.52,true]]){
+    const a=c-1.56,b=c+1.56;
+    block(a,b,35.5,3.72,1.007,.148,'#dadad2','metal');
+    for(const x of [a,b])block(x-.039,x+.039,35.49,3.74,1.04,.253,steel,'metal');
+    for(const y of [35.46,39.2])block(a,b,y,.076,1.04,.243,steel,'metal');
+    for(const y of [35.68,38.87])block(c-1.96,c+1.96,y,.126,.91,.15,steel,'metal');
+    if(!printed){
+      for(let j=0;j<3;j++)block(a,b,35.55+j*1.21,1.17,1.085,.029,j?'#dadad2':'#cbcbc3','metal');
+      continue;
+    }
+    word('',c,37.35,1.093,3.04,3.64,{bg:'#f3efdf',glow:.3,pixelsPerMetre:72,draw(g,w,h){
+      g.scale(w/320,h/380);
+      for(const [y,col] of [[0,'#964331'],[131,'#e7b365'],[262,'#296e7b']]){
+        g.fillStyle=col;g.beginPath();g.moveTo(0,y-10);g.lineTo(122,y+53);
+        g.lineTo(0,y+125);g.fill();
+      }
+      g.fillStyle='#354956';g.font='bold 34px sans-serif';
+      g.fillText('缤纷世界',212,122);g.font='bold 21px sans-serif';
+      g.fillText('CLIFFORD',212,168);g.fillText('WONDERLAND',212,195);
+      g.fillStyle='#c09966';g.fillRect(158,231,108,4);
+      for(let i=0;i<12;i++)g.fillRect(145+i*13,298,6,12);
+    }});
+  }
+}
+
+// Paired rows of fan outlets project above the red parapets in the
+// field photo. Keep the equipment on the cap outside the tower walls.
+function condensers({at,block,panel,normal},{buf,lin},top){
+  for(const [from,count,twin] of [[341.16,3,true],[435.14,4,false]]){
+    block(from-.65,from+1.32*(count-1)+.65,top+.021,.115,.73,.66,steel,'metal');
+    for(let j=0;j<count;j++){
+      const x=from+j*1.32,h=twin?1.67:.99;
+      block(x-.55,x+.55,top+.136,h,.72,.552,'#e0dcd0','metal');
+      block(x-.57,x+.57,top+.136+h,.048,.72,.59,'#bbb9ae','metal');
+      const [u,,v]=at(x,top,1),sheet=buf('white',u,v);
+      for(let k=0;k<(twin?2:1);k++){
+        const y=top+.586+k*.79;
+        const point=(i,r)=>at(x-.09+r*Math.cos(i*Math.PI/8),y+r*Math.sin(i*Math.PI/8),1.002);
+        for(let i=0;i<16;i++)sheet.quad(point(i,.35),point(i+1,.35),
+          point(i+1,.068),point(i,.068),normal,uv,lin('#43494a'));
+        for(let r=-2;r<=2;r++){
+          const half=Math.sqrt(.35**2-(.108*r)**2);
+          panel(x-.09-half,x-.09+half,y+.108*r,.024,1.018,'#a5a69d','white');
+        }
+      }
+      for(let i=0;i<3;i++)panel(x+.32,x+.455,top+.26+i*.065,.025,1.005,steel,'white');
+    }
+  }
+}
+
 // Upper windows sit well behind their reveals. These groups, particularly
 // the pair of deep red boxes, are visible across the whole football field.
 function elevation(F,a,b,top,kind,n){
   const {block,panel}=F;
   const framed=kind==='red',fins=kind==='fins',pier=kind==='pier';
-  const span=(b-a)/n,colour=framed?brick:cream;
-  const sill=framed?34.38:fins?32.35:34.1,lintel=pier?41.55:fins?41.66:39.76;
+  // The broad pale panels occupy wider bays. East of the truss the
+  // brick return is blind and the turquoise sign fills a long opening.
+  const cuts=a===330?[330,334.92,338.06,342.98,346]:a===415?[415,418.7,427]:
+    a===427?[431.3,436.65,442]:null;
+  const span=(b-a)/n,colour=framed?'#9c5344':cream;
+  const sill=a===330||a===427?35.19:framed?34.38:fins?32.35:34.1;
+  const lintel=pier?41.55:fins?41.66:39.76;
   const inset=fins?.14:pier?.34:framed?.51:.81;
   const width=framed?1.28:pier?1.39:1.04;
   const surface=framed?'redCourse':'plain';
@@ -177,7 +235,9 @@ function elevation(F,a,b,top,kind,n){
     block(a,b,32.009,.078,1.96,.107,ivory,'goldScreen');
   }
   for(let i=0;i<n;i++){
-    const left=a+i*span,right=a+(i+1)*span,l=left+inset,r=right-inset;
+    const left=cuts?cuts[i]:a+i*span,right=cuts?cuts[i+1]:a+(i+1)*span;
+    const l=left+inset,r=right-inset;
+    if(i===0&&left>a)block(a,left,sill,lintel-sill,width/2,width,colour,surface);
     block(left,l,sill,lintel-sill,width/2,width,colour,surface);
     block(r,right,sill,lintel-sill,width/2,width,colour,surface);
     block(l,r,sill,.15,.69,.91,framed?copper:bronze,'metal');
@@ -205,7 +265,7 @@ function entrance(F,a,b,top){
   }
   for(let i=1;i<=3;i++)block(l,r,y+i*h/4,.1,.364,.21,ink,'metal');
   for(const x of [a,r]){
-    block(x,x+1.14,g-.4,top-g+.65,.94,1.97,cream);
+    block(x,x+1.14,g+.56,top-g-.31,.94,1.97,cream);
     block(x,x+1.14,g-.4,.96,1,2.02,'#736259');
     for(let j=1;j<=10;j++)block(x,x+1.14,g+1.37*j,.019,1.93,.035,'#957a5c');
   }
@@ -275,23 +335,23 @@ const banners={
 };
 
 function teaGarden(g,w,h){
-  g.save();g.scale(w/400,h/400);
+  g.save();g.scale(w/670,h/400);
   const light=g.createLinearGradient(0,0,241,359);
-  light.addColorStop(0,'#212f2a');light.addColorStop(.42,'#165343');light.addColorStop(1,'#1c7968');
-  g.fillStyle=light;g.fillRect(0,0,400,400);
-  for(let j=0;j<48;j++){
+  light.addColorStop(0,'#123434');light.addColorStop(.42,'#125457');light.addColorStop(1,'#26988a');
+  g.fillStyle=light;g.fillRect(0,0,670,400);
+  for(let j=0;j<74;j++){
     const x=j*9,y=279+42*Math.cos(j*.11)+22*Math.sin(j*.39);
     g.strokeStyle=j%2?'#5ea583':'#9bbd8b';g.lineWidth=2;
     g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+78,y-60,x+97,222,x+156,192);g.stroke();
   }
   for(const [x,y,t] of [[224,187,-1.3],[251,181,-.5],[253,206,-.08]]){
-    g.save();g.translate(x,y);g.rotate(t);g.fillStyle='#bcd59f';
+    g.save();g.translate(x+155,y-16);g.rotate(t);g.fillStyle='#bcd59f';
     g.beginPath();g.moveTo(-45,0);g.quadraticCurveTo(-16,-38,54,0);
     g.quadraticCurveTo(-12,29,-45,0);g.fill();g.restore();
   }
-  g.strokeStyle='#d4e2b7';g.lineWidth=3;g.strokeRect(14,14,372,372);
-  g.fillStyle='#fff2cd';g.font='bold 37px serif';g.fillText('春  茶',109,88);
-  g.font='17px serif';g.fillText('S P R I N G    T E A',199,344);
+  g.strokeStyle='#d4e2b7';g.lineWidth=3;g.strokeRect(14,14,642,372);
+  g.fillStyle='#fff2cd';g.font='bold 51px serif';g.fillText('春  茶',175,122);
+  g.font='24px serif';g.fillText('S P R I N G    T E A',467,327);
   g.restore();
 }
 
@@ -317,6 +377,8 @@ export function wonderlandSouth({top},env){
   block(363,374,31.91,top-31.91,.677,1.35,red,'redCourse');
   block(363,374,top-.17,.17,.7,1.52,ivory);
   word('',300.5,37.44,1.68,10.3,7.91,{draw:diningSign,glow:1});
+  inserts(F);
+  condensers(F,env,top);
   const gaps=[276.4,283.6,289.4,293,300.5,308,317,323.8,330,337,346,350,356,363,
     368.5,374,384.1,391,399,407,415,421,427,434.5,442,450,455,463,470,477.5,485,490,
     499,507,515,522,530,536,542,551,556,563.8];
@@ -331,14 +393,14 @@ export function wonderlandSouth({top},env){
     block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#b3392a':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
-      block(l,l+.21,g-.41,cap-g+.41,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
+      block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
       block(l,l+.21,g-.41,.94,.522,1.19,'#767068');
     }
     if(a===337)word('72街',c,31.06,.97,6,.97,{tenant:true,fg:ivory,glow:1.28});
     if(a===374)word('芳村榕树头叹佬鸡煲',c,31.09,.97,8.46,1.08,{tenant:true,fg:ivory,glow:1.22});
     if(a===415){
-      block(a+.766,b-.766,34.31,4.28,.773,.27,'#21302d','metal');
-      word('',c,36.45,.93,4.21,3.97,{bg:'#10473e',glow:.61,draw:teaGarden});
+      block(419.35,426.35,34.48,4.34,.965,.27,'#21302d','metal');
+      word('',422.85,36.65,1.126,6.71,4.05,{bg:'#10473e',glow:.61,draw:teaGarden,pixelsPerMetre:76});
     }
     if(a===317){
       block(322.93,324.53,g-.122,9.42,1.05,.48,cream);

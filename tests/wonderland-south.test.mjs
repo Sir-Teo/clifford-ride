@@ -71,3 +71,41 @@ test('the shop apron has openings in the avenue canopy, leaving lights and dista
   assert.ok(!blocksWonderlandSouth({x:313.5,z:-598,k:0}));
   assert.ok(!blocksWonderlandSouth({x:500,z:-617,k:0}));
 });
+
+test('across the school field two broad inserts alternate with narrower glazing',()=>{
+  const openings=(a,b)=>quads.filter(([m,A,B])=>m==='storeUpper'&&A[0]>a&&B[0]<b)
+    .map(([,A,B,C])=>({x:(A[0]+B[0])/2,w:B[0]-A[0],base:A[1],top:C[1]}));
+  const west=openings(330,346),east=openings(427,442);
+  assert.equal(west.length,4);
+  assert.equal(east.length,2);
+  assert.ok(west[0].w>west[1].w*1.5&&west[2].w>west[3].w*1.5);
+  assert.ok(east[0].x-east[0].w/2>431);
+  const pale=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&x>330&&x<346&&y>35&&w>3&&h>3);
+  assert.equal(pale.length,2);
+  for(const [i,[,x,y,,w,h]] of pale.entries()){
+    const q=west[i*2];
+    assert.ok(Math.abs(x-q.x)<.05&&w<q.w&&y>q.base&&y+h<q.top);
+  }
+  const poster=signs.find(([,x])=>x>340&&x<341);
+  assert.ok(Math.abs(poster[1]-west[2].x)<.05&&poster[5]<west[2].w);
+  const tea=signs.find(([,x])=>x>422&&x<424);
+  assert.ok(tea[5]/tea[6]>1.55&&tea[1]+tea[5]/2<427);
+  assert.ok(Math.abs(tea[1]-openings(415,427)[1].x)<.05);
+});
+
+test('fan housings sit on both red caps and outside the apartments',()=>{
+  const racks=boxes.filter(([m,x,y,z,w])=>m==='metal'&&y>top&&w>3);
+  const cases=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&y>top&&h>.9);
+  assert.equal(racks.length,2);
+  assert.deepEqual(racks.map(([,x,y,,w,h])=>cases.filter(([,a,b,,c])=>
+    Math.abs(a-x)+c/2<w/2&&Math.abs(b-y-h)<1e-4).length),[3,4]);
+  const towers=[931,932].map(i=>W.pts(data.buildings[i][4]));
+  for(const [,x,,z,w,,d] of cases){
+    for(const u of [x-w/2,x+w/2]){
+      assert.ok(!W.inside(p,u,z-d/2));
+      assert.ok(towers.every(t=>!W.inside(t,u,z-d/2)));
+    }
+  }
+  const faces=quads.filter(([m,A])=>m==='white'&&A[1]>top);
+  assert.ok(faces.length>100&&faces.every(([,A,B,C,D,N])=>N[2]>.99));
+});
