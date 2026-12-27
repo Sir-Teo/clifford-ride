@@ -1,6 +1,7 @@
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {compactWonderland} from './compact-wonderland.js';
 import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
@@ -266,6 +267,7 @@ export function compactBlocks(tops,env){
     const stack=tower(t);
     const wall=lin(stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
+    const skyline=compactWonderland(t,B,R,lin);
     const row=match(t),site=row?.s;
     if(row)frontage(row,t,B,R,env);
     // The Haojing terraces have broad straight casements and glazed side
@@ -298,6 +300,7 @@ export function compactBlocks(tops,env){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      if(skyline?.(i,bottom))continue;
       // The bevel and south arcade have their own glazing and doors.
       if(t.mall&&(i===3||i===4)){
         R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));

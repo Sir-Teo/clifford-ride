@@ -104,3 +104,42 @@ test('distant glazing stays ahead of its solid back wall at grazing angles',()=>
     }
   }
 });
+
+test('compact balconies and screens follow the 18 surveyed edges with no extra building sheets',async()=>{
+  const {default:roofs}=await import('../data/compact.json',{with:{type:'json'}});
+  const {compactWonderland}=await import('../compact-wonderland.js');
+  const {schoolPlan}=await import('../wonderland-skyline.js');
+  const matched=[],screens=[];
+  let quads=0;
+  for(const t of roofs){
+    const solid=[],windows=[];
+    const batch=out=>({quad:(...a)=>{out.push(a);quads++}});
+    const edge=compactWonderland(t,batch(windows),batch(solid),lin);
+    if(!edge)continue;
+    const {id}=schoolPlan(t.p);
+    for(let i=0;i<t.p.length;i++){
+      if(!edge(i,t.lo))continue;
+      matched.push([id,i]);
+      const copy=structuredClone(t);
+      copy.p[i][0]+=.01;
+      assert.equal(schoolPlan(copy.p),undefined);
+    }
+    const roof=t.top;
+    for(const [a,b,c,d,n,uv,col] of [...windows,...solid]){
+      assert.ok([a,b,c,d,n,uv,col].flat(2).every(Number.isFinite));
+      assert.ok(a[1]>=t.lo&&c[1]<=roof+4.52);
+      if(Math.abs(c[1]-roof-4.47)<.001&&a[1]===roof&&n[2]>.99)
+        screens.push([id,...[a[0],b[0]]]);
+    }
+    for(const [a,b,c,d,n,uv,col,seed] of windows){
+      assert.ok(Math.abs(a[1]+3.1*30+1.4-roof)<1e-5);
+      assert.equal(uv[2][1],30);
+      assert.equal(seed&15,0);
+      assert.ok([0,2].includes((uv[0][0]+(seed>>4))%4));
+    }
+    assert.equal(compactWonderland({...t,floors:32}),undefined);
+  }
+  assert.deepEqual(matched.sort(),surfaces.map(([id,i])=>[id,i]).sort());
+  assert.equal(screens.length,8);
+  assert.ok(quads<=242,'stay within the cost of the generic window and roof fins');
+});

@@ -29,6 +29,21 @@ export function schoolFace(id,i,a,b){
   return !!profile(id,i,a,b);
 }
 
+// Compact export rings have no source ID. Match every detailed edge
+// before applying the same silhouette to the small building batches.
+export function schoolPlan(p){
+  for(const [id,faces] of Object.entries(rows)){
+    if(Object.keys(faces).every(i=>p[i]&&profile(id,i,p[i],p[(+i+1)%p.length])))
+      return {id:+id,faces};
+  }
+}
+
+export function frontLayout(id,length){
+  const twin=length>30,split=id===931?4.46:2.78;
+  const width=(length-(twin?split:0))/(twin?2:1);
+  return {twin,split,width,inner:width*(id===931?.447:.468),offsets:twin?[0,length-width]:[0]};
+}
+
 export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const sx=(b[0]-a[0])/length,sz=(b[1]-a[1])/length;
@@ -37,7 +52,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   const top=base+fh*floors,roof=top+par,foot=base+fh;
   const batch=m=>buf(m,a[0],a[1]),q=batch('plain'),m=batch('metal'),guard=batch('foyer');
   const glass=batch('glass'),fabric=batch('cloth'),rail=batch('rail');
-  const trim=lin('#eceef0'),grey=lin('#999fa2'),dark=lin('#424d55'),stone=lin('#d4d7db');
+  const trim=lin('#e9e6db'),grey=lin('#908f8c'),dark=lin('#464745'),stone=lin('#cecabe');
   const uv=(u,v,x=0,y=0)=>[[x,y],[x+u,y],[x+u,y+v],[x,y+v]];
   function plane(B,l,h,y,Y,d,c,tex=uv((h-l)/3,(Y-y)/3),seed){
     B.quad(P(l,d,y),P(h,d,y),P(h,d,Y),P(l,d,Y),N,tex,c,seed);
@@ -92,7 +107,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
   // Pale and cool blinds cover some individual panes. Seed this
   // independently from the hanging clothes on the neighbouring balconies.
   const blinds=rng(id*1631+i);
-  const closed=['#5d6671','#8a92a1','#c8c3b7','#9ea9a4','#888180'].map(lin);
+  const closed=['#716f69','#979792','#ded6bc','#a2aaa5','#a3917b'].map(lin);
   if(kind!=='front'){
     const pale=lin('#e2e3e5'),edge=lin('#f2f2f3'),lining=lin('#b3bac1');
     const stack=(x,w,j,h,H,d,slot,c=pane)=>{
@@ -186,8 +201,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     }
     return;
   }
-  const twin=length>30,split=id===931?4.46:2.78;
-  const width=(length-(twin?split:0))/(twin?2:1);
+  const {twin,split,width,inner,offsets}=frontLayout(id,length);
   if(twin){
     const cols=id===931?1:2;
     const w=(split-.4)/cols;
@@ -200,8 +214,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       }
     }
   }
-  for(const offset of twin?[0,length-width]:[0]){
-    const inner=width*(id===931?.447:.468);
+  for(const offset of offsets){
     const boundaries=[offset,offset+(width-inner)/2,offset+(width+inner)/2,offset+width];
     for(let k=0;k<3;k++){
       const l=boundaries[k]+.17,h=boundaries[k+1]-.17;
@@ -221,13 +234,16 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
           cap(l,h,y+band,.268,proj,trim);
           cap(l,h,y-.19,.268,proj,grey,true);
           plane(m,l,h,y+band,y+band+.13,.47,dark);
-          if(blinds()<.57){
-            const n=blinds()<.56?2:1,w=(h-l)/4;
-            const begin=Math.floor(blinds()*(5-n));
-            const low=.9+blinds()**2*.61;
+          // Deep silver transoms catch the low sun. Blinds stop at
+          // different heights behind the frame, never on the mullions.
+          const w=(h-l)/4;
+          plane(m,l,h,y+2.29,y+2.39,.482,grey);
+          const n=Math.floor(blinds()*5);
+          if(n){
+            const first=blinds()<.5?0:4-n;
             const tone=closed[Math.floor(blinds()*closed.length)];
-            for(let k=begin;k<begin+n;k++)
-              plane(q,l+k*w+.07,l+(k+1)*w-.07,y+low,y+2.79,.456,tone);
+            const low=.92+blinds()**2*1.12;
+            plane(q,l+first*w+.065,l+(first+n)*w-.065,y+low,y+2.9,.409,tone);
           }
         }
         for(let j=1;j<4;j++){
@@ -240,6 +256,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       const center=j===1||j===2;
       const u=j===0?x+.17:j===3?x-.17:x;
       fin(u,.34,foot,roof+.064,.009,center?1.29:.72,trim);
+      if(center)plane(m,u-.065,u+.065,foot,roof+.06,1.307,dark);
     }
   }
 }

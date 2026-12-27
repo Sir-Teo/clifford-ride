@@ -236,9 +236,11 @@ export function gardenCanopy(items){
   }
 }
 // Tree belts break at the junction and at the two different garage openings.
-for(const z of [-576,-569,-561,-552,-543,-529,-510,-502,-494,-485,-476,-467,-459])
-  gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,s:z===-529?.8:1.27,
-    crown:z===-529?1:z>=-561&&z<=-543?0:undefined});
+// The projecting crown immediately north of the opening rises
+// above the garage fascia in the portrait view from No. 2.
+for(const z of [-576,-569,-561,-552,-543,-530.8,-510,-502,-494,-485,-476,-467,-459])
+  gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,s:z===-530.8?1.15:1.27,
+    growth:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
 gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.25,growth:.9,crown:1},
   {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.

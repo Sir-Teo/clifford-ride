@@ -319,7 +319,7 @@ function atmosphere(){
   sun.color.lerp(col.set('#ffe0ac'),streetLight);
   sun.intensity+=1.15*streetLight;
   if(time===0&&(gardenHash==='#garden'||morningSun(location.hash))){
-    sun.color.lerp(col.set('#ffcf8d'),.78*(1-r));
+    sun.color.lerp(col.set(gardenHash==='#garden'?'#ffbd65':'#ffcf8d'),.78*(1-r));
     sun.intensity+=1.52*(1-r);
   }
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
@@ -368,7 +368,7 @@ function setTime(i){
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
   // Low sunlight catches the west faces reflected in the balcony photo.
-  const photoSun=i===0&&(gardenHash==='#garden'?{az:249,el:27}:
+  const photoSun=i===0&&(gardenHash==='#garden'?{az:225,el:23}:
     stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash));
   const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
     e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
@@ -381,7 +381,7 @@ function setTime(i){
   // night and weather transitions available from the same camera.
   if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
-    SU.top.value.set('#2979ce');SU.hor.value.set('#a5d4fd');
+    SU.top.value.set(gardenHash==='#garden'?'#4394fa':'#2979ce');SU.hor.value.set('#a5d4fd');
   }
   const cloud=daylightCloud();
   if(cloud){
