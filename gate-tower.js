@@ -69,7 +69,7 @@ export function gateTower(kit,x,y,z){
     face(0,11.37,2.4,2.45,.12,.31,ivory);
     const mid=10.03;
     face(0,mid-.75,2.37,1.5,1.5,.16,bronze,'metal',Math.PI/4);
-    sign('',x+nx*2.465,y+mid,z+nz*2.465,yaw,2.08,2.08,{draw:emblem});
+    sign('',x+nx*2.465,y+mid,z+nz*2.465,yaw,2.08,2.08,{draw:emblem,glow:1.16});
   }
   crown(kit,x,y,z);
 }

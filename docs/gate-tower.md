@@ -12,6 +12,12 @@ From the northern approach, look for the diagonal grid on the green roof. Ride u
 
 The 2006 view suggests a roof rise of roughly half the width of the green roof and a tip about three tower widths above grade. These are approximate proportions from a perspective image. The model uses a 4.32 m wide roof rising 2.32 m, with its tip 15.68 m above the ground before the mast. The lattice count, mast, trim depths, bronze framing, glass doors and repeated reverse face are interpretations. The existing four sign spans and all five pier collision footprints stay in place. [Baidu street panoramas](gate-approach.md) supplied the later grille, flags, split piers and lane equipment.
 
-The tower and four piers use 155 boxes, 44 roof beams, one pyramid and six tapered cylinders in the existing plaster and metal batches. The four emblem canvases are smaller than before. No source photographs ship with the game.
+The tower and four piers use 155 boxes, 44 roof beams, one pyramid and six tapered cylinders in the gate plaster and metal batches. The four emblem canvases are smaller than before. No source photographs ship with the game.
 
-Run `node --test tests/gate-tower.test.mjs tests/gate-median.test.mjs` to check roof joints, antenna placement, sign orientation, clearance at rider height and the planted median.
+## After sunset
+
+At [the main gate](https://teozeng.dev/clifford-ride/#maingate), switch from daylight to dusk and night. Warm pools of light fall from the projecting ledge on both sides of each sign. Look up under a span to see the recessed lights. The light fades towards the dark plinths. The raised lettering has a thin bronze edge to keep the gold legible in the bicycle headlamp.
+
+The references above establish the daylight forms. The recessed lights, their positions and the intensity and colour of the evening lighting are estimates. Both profiles use [a single extra plaster material](../gate-lighting.js) with the existing weathering and textures. The light pattern follows the geometry without extra scene lights, canvases or changes to the collision walls.
+
+Run `node --test tests/gate-*.test.mjs` to check roof joints, antenna placement, sign orientation, clearance at rider height, the planted median and the lighting material.

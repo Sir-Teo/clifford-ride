@@ -125,6 +125,7 @@ import {lakeCanopy} from './lake-towers.js';
 import {isCliffordHotel,hotelFront} from './hotel.js';
 import {wallSeed} from './architecture.js';
 import {terraceGateX} from './terrace-doors.js';
+import {litGateBox,gateLetters} from './gate-lighting.js';
 import {gateTower,gatePier} from './gate-tower.js';
 import {gateGrille,gateFlag,gateApproach,onGateApron} from './gate-approach.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
@@ -236,20 +237,21 @@ function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=
 // ---------- the main gate
 function gate(print=sign){
   const z=-529,y=ground(-139,z),b=5.1,h=2.3;
+  const masonry=litGateBox({mats,night,box},y);
   for(const [x0,x1] of [[-168,-158],[-158,-141],[-137,-120.6],[-120.6,-110]]){
     const x=(x0+x1)/2,w=x1-x0;
-    box('plain',x,y+b,z,w,h,2.4,WH);
-    box('plain',x,y+b+h,z,w+.3,.28,3,[.86,.86,.83]);
-    box('plain',x,y+b-.16,z,w,.18,2.7,[.8,.8,.77]);
+    masonry('plain',x,y+b,z,w,h,2.4,WH);
+    masonry('plain',x,y+b+h,z,w+.3,.28,3,[.86,.86,.83]);
+    masonry('plain',x,y+b-.16,z,w,.18,2.7,[.8,.8,.77]);
     gateGrille({box,buf,lin},x,y,z,w);
     for(const s of [-1,1]){
-      const gold=w>12;
-      print(gold?'祈　福　新　邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,
-        gold?9:w*.86,gold?1.5:.95,{fg:'#ac803a',serif:!gold,glow:.5});
+      const inner=w>12,text=inner?'祈　福　新　邨':'CLIFFORD ESTATES';
+      print(text,x,y+b+h*.5,z+s*1.23,s>0?0:PI,
+        inner?9:w*.86,inner?1.5:.95,gateLetters(text,!inner));
     }
   }
-  for(const x of [-168,-158,-120.6,-110])gatePier({box,cyl,solid},x,y,z);
-  gateTower({box,beam,V,cyl,pyr,sign:print,solid},-139,y,z);
+  for(const x of [-168,-158,-120.6,-110])gatePier({box:masonry,cyl,solid},x,y,z);
+  gateTower({box:masonry,beam,V,cyl,pyr,sign:print,solid},-139,y,z);
   for(const x of [-145.2,-131.3])gateFlag({buf,lin,cyl},x,y,z);
   gateApproach({ground,box,beam,V,cyl,sign:print,buf,lin,walls,plants:PLANTS});
   {const r=rng(5);
