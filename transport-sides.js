@@ -1,5 +1,6 @@
 // Sloping end walls of the transport building. The corner in the October
 // 2025 view has a pink diamond rainscreen with a pale diagonal return.
+import {stopRailing,boardingCovers} from './transport-stop.js';
 function wall(env,[x,z],[X,Z]){
   const L=Math.hypot(X-x,Z-z),c=(X-x)/L,s=(Z-z)/L,yaw=-Math.atan2(s,c);
   const pos=(u,y,v)=>[x+c*u-s*v,y,z+s*u+c*v];
@@ -225,6 +226,7 @@ export function transportMedian(env,t){
   }
   const [x,,z]=pos(L/2,0,v);
   env.solid(x,z,L-3.65,.13,yaw);
+  stopRailing({env,pos,yaw});
 }
 
 // The shuttle queue, westbound lane and white rail are separate strips
@@ -257,6 +259,12 @@ export function boardingPaint(env,t){
     const a=4.1+i*3.48;
     line(a,12.48-.008*a,a+3.39,12.48-.008*(a+3.39),.092,i%3?'#bf992f':'#c0a460');
   }
+  // Short ends of the opposing city-bus stop, and the amber strip
+  // against the shop-side kerb. The middle of the bay remains open.
+  for(const u of [12.8,44.4])line(u,15.9-.008375*u,u,19.16-.008375*u,.113);
+  line(12.8,15.9-.008375*12.8,44.4,15.9-.008375*44.4,.105);
+  for(const v of [19.16,19.42])line(3,v-.025,77,v-.645,.106,v>19.2?'#d89b2d':'#d5d0c4');
+  boardingCovers(paint,p,env.lin);
   for(const [u,v] of [[25.6,2.34],[32,2.73],[40.8,5.11],[65.36,2.32]]){
     const r=.389;
     env.buf('iron',x,z).quad(p(u-r,v-r),p(u-r,v+r),p(u+r,v+r),p(u+r,v-r),up,uv,[.83,.8,.78]);

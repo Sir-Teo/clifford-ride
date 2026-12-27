@@ -19,6 +19,12 @@ The [municipal environmental filing, figure 3 on printed page 98](https://sthjj.
 
 The game uses the last view for the open concrete apron. It clears 17 automatically placed cars and their parking lines along the access lane. The faded markings and two crossings use earlier views for orientation. These images cannot establish present-day use, service or permission to enter.
 
+## Looking in from the square
+
+The [26 January 2021 Baidu panorama on 学院路](https://map.baidu.com/@12616790.40,2612353.54,19z#panoid=09004800122101261217099325A&panotype=street&heading=186&pitch=0&l=19&tn=B_NORMAL_MAP) shows a dark railing above the eastern drive, a blue banner and red discs with white bars on the two outer piers. Through that opening, triangular steelwork runs along the edge of a lower shelter. The game adds those edge details to the [platforms](../oldyard-platforms.js). It uses an original Clifford Square banner and abbreviated notices. The old central bus stand appears empty in the 2025 aerial. The height of each cover and whether the upper walks continue the full length of each bay remain uncertain. The game retains its earlier raised decks.
+
+Look down in the panorama for concrete joints, patched seams, a utility cover and crossing paint. The [apron](../oldyard-surface.js) combines these surface cues with the traces of parking bays in the aerial views. Tyre arcs, dirt at pier feet and the pools of light under the fixtures at night are estimates. No active boarding route is implied.
+
 ## The screen on the south side
 
 In [Panyu district’s panorama](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg), the gallery turns towards a layered cream frontage on round columns. A pink panel between dark side panels faces the square. The [district advertising plan, printed page 304, ZC10 item 26](https://www.panyu.gov.cn/attachment/7/7109/7109256/8325880.pdf#page=97) lists an estimated **30 × 8 m** LED display at 祈福缤纷世界一期. The indexed text was available during review. The direct PDF link returned a 404 error. Its proportions make it a plausible match. The game uses original flower artwork and the square’s name. The current programme is unknown.

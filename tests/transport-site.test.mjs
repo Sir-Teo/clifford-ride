@@ -56,7 +56,13 @@ test('the hoop rail separates the lanes and keeps the lamps and retail tree row'
   transportMedian({...W,buf:()=>B,solid:(...a)=>spans.push(a),box:(m,x,y,z,w,h,d)=>{
     if(h>1)supports.push([x,z]);
   }},t);
-  assert.equal(spans.length,1);
+  assert.equal(spans.filter(q=>q[3]===.13).length,1);
+  const stop=spans.filter(q=>q[3]===.28);
+  assert.equal(stop.length,5);
+  for(const [x,z,w,d,a] of stop)for(let i=0;i<=20;i++)for(const k of [-1,1]){
+    const u=w*(i/20-.5),v=k*d*.5;
+    assert.ok(W.roadGap(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a))>.15);
+  }
   for(const [road,d,side] of [[722,20,1],[724,578,-1]]){
     const [x,z,tx,tz]=W.at(W.roads[road],d);
     const X=x+tz*5.45,Z=z-tx*5.45;

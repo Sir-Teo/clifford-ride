@@ -1,6 +1,7 @@
 // Former bus station west of 祈福广场. The most recent overhead checked
 // (2 April 2025) shows empty hardstanding, with traces of diagonal bays.
 // The eastern drive is inside the yard. It adds no public driving route.
+import {apronWear,apronLight} from './oldyard-surface.js';
 export const yardApron=[
   [250.2,-915.7],[250.6,-938.5],[251.5,-944.5],[254.8,-948.5],[263,-956.1],
   [270.8,-959.8],[278,-966.7],[284,-971.8],[295,-976.3],[339,-989.1],
@@ -38,25 +39,25 @@ function westCrossing(W){
 
 export function makeYardApron(W){
   const random=W.rng(538);
-  W.patch(250,-997,396,-891,12,g=>{
+  const apron=W.patch(250,-997,396,-891,12,g=>{
     g.save();g.translate(-250,997);
     g.beginPath();
     for(const [i,[x,z]] of yardApron.entries())if(i)g.lineTo(x,z);else g.moveTo(x,z);
     g.closePath();g.clip();
     // A worn light concrete slab grid parallel to the two southern covers.
-    g.fillStyle='#b8b3a7';g.fillRect(250,-997,146,106);
+    g.fillStyle='#938f86';g.fillRect(250,-997,146,106);
     g.save();g.translate(264,-934.5);g.rotate(-.237);
     for(let i=-6;i<29;i++)for(let j=-14;j<16;j++){
-      g.fillStyle=random()<.5?'#534b4009':'#f9f7e90c';
+      g.fillStyle=random()<.5?'#534b4019':'#f9f7e915';
       g.fillRect(i*5,j*4,5,4);
     }
-    g.fillStyle='#635c524e';
-    for(let i=-6;i<29;i++)g.fillRect(i*5,-80,.059,150);
-    for(let i=-16;i<16;i++)g.fillRect(-35,i*4,180,.053);
+    g.fillStyle='#493e34a0';
+    for(let i=-6;i<29;i++)g.fillRect(i*5,-80,.115,150);
+    for(let i=-16;i<16;i++)g.fillRect(-35,i*4,180,.112);
     // Old paint is strongest north of the long canopy. Do not reinstate
     // functional parking bays, signs or arrows on the retired platforms.
     const bays=(left,top,count,step,skew,length,opacity)=>{
-      g.lineWidth=.147;g.strokeStyle='#f8f3dd';
+      g.lineWidth=.21;g.strokeStyle='#f8f3dd';
       for(let i=0;i<=count;i++){
         const p=left+i*step;
         for(let j=0;j<10;j++){
@@ -68,9 +69,10 @@ export function makeYardApron(W){
       g.globalAlpha=1;
     };
     bays(36,-31.7,15,4.65,-6.3,8.5,.56);
-    bays(9,3.2,19,4.78,4.58,5.55,.26);
-    bays(12,19.1,17,4.78,4.58,-5.55,.21);
+    bays(9,3.2,19,4.78,4.58,5.55,.59);
+    bays(12,19.1,17,4.78,4.58,-5.55,.52);
     g.restore();
+    apronWear(g,random);
     // Service drive bends towards the colonnade, with a stone edge and
     // narrow channel. The eastern crossing faces the landing by the bend.
     for(const [width,colour] of [[10.4,'#d6cec0'],[9.87,'#796f61'],[9.45,'#96948c']]){
@@ -91,5 +93,6 @@ export function makeYardApron(W){
     }
     g.restore();
   },.085);
+  if(apron)apronLight(apron,W.mats);
   westCrossing(W);
 }

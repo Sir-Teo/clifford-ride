@@ -3,6 +3,7 @@
 // converge slightly, so the outside edge is offset from the local axis.
 // Three source bays straddle the 5.5 m service road. Clear their paint
 // and their parked cars together where the apron meets the travel lane.
+import {metroStone,noticeStrip} from './metro-finishes.js';
 export function blocksMetroBParking({x,z,k}){
   if(k!==4||x<790||x>830||z< -965||z> -945)return false;
   const u=-(x-796.79)*.35378+(z+973.01)*.93536;
@@ -46,7 +47,8 @@ export function metroApproach(W,portal,plants){
     block(.594,h-.032,v,5.96,.025,.021,'#92938f','metal');
     block(-2.024,h-.081,v,.29,.035,.024,i%2?'#de9127':'#d16129','white');
   }
-  const paver=buf('pave',...P(-6,0)),up=[0,1,0];
+  metroStone(W.mats);
+  const paver=buf('metroBlock',...P(-6,0)),up=[0,1,0];
   const edge=v=>-11.64-.027*v;
   function strip(u,U,v,V,h,tone){
     const n=Math.ceil((V-v)/1.48),a=typeof u==='function'?u:()=>u,b=typeof U==='function'?U:()=>U;
@@ -106,6 +108,21 @@ export function metroApproach(W,portal,plants){
       for(const u of [12.61,14.33])block(u,grade(u,(l+r)/2)-.215,(l+r)/2,
         .136,.443,r-l,stone);
       for(const z of [l,r])block(13.47,grade(13.47,z)+.073,z,1.85,.139,.12,stone);
+    }
+  }
+  // The printed sheets sit on the right glass wall, clear of the
+  // safety stripe below. The three sheets share one small plane per face.
+  for(const side of [-1,1]){
+    const [x,z]=P(3.58+side*.055,-1.53);
+    W.sign?.('',x,y+2.391,z,angle+side*Math.PI/2,1.56,.72,
+      {draw:noticeStrip,glow:.12,pixelsPerMetre:W.compact?90:164});
+  }
+  // Paired fasteners on the lower plates of the freestanding frames.
+  for(const side of [-1,1])for(let i=0;i<6;i++){
+    const v=-L*i/5;
+    for(const h of [1.191,1.269]){
+      block(side*4.096,y+h,v+.132,.138,.069,.036,'#a34967','metal');
+      for(const u of [-.041,.041])block(side*4.096+u,y+h+.018,v+.155,.023,.023,.017,'#c37787','metal');
     }
   }
   // The bin sits against the granite sill. An opening in the outer barrier

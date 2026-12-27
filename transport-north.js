@@ -69,6 +69,21 @@ export function stationGlass(night){
       vec3 dye=diffuseColor.rgb;
       float shine=(.48+.24*(1.-f))*smoothstep(.04,.375,dye.b);
       if(sectionUV.y<0.)shine=.85;
+      // At eye level the tinted doors reflect the closer pavement and
+      // trees across the service lane, especially at a grazing angle.
+      if(stationPos.y<31.6 && sectionUV.y>=0. && dye.b<.13 && length(tangent)>.95){
+        vec2 nearImage=vec2(u,stationPos.y)+ray*18.;
+        float road=25.6-1.2*sin(nearImage.x*.046);
+        float horizon=smoothstep(road-.35,road+.5,nearImage.y);
+        float branch=abs(fract((nearImage.x+.33)/8.)-.5)*8.;
+        float stem=1.-smoothstep(.08,.18,branch);
+        float canopy=1.-smoothstep(2.23,3.49,length(vec2(branch,nearImage.y-road-5.)));
+        vec3 street=mix(vec3(.15,.153,.14),vista,horizon);
+        street=mix(street,vec3(.015,.048,.036),max(stem*.83,canopy*.79)*horizon);
+        float awning=smoothstep(29.5,31.25,stationPos.y);
+        vista=mix(street,vec3(.035,.055,.065),awning);
+        shine=.36+.38*(1.-f);
+      }
       diffuseColor.rgb=mix(dye,vista,shine*length(tangent));
       float lit=smoothstep(.58,.83,fract(sin(dot(floor(pane),vec2(11.86,8.37)))*37.));
       float shade=1.-smoothstep(.24,.49,abs(fract(pane.y)-.5));
@@ -160,6 +175,20 @@ function base(wall,start,end,east){
     box((a+b)/2,eye+1.46,.108,bay,.128,.157,frame);
     box((a+b)/2,y-.77,.09,bay,.06,.099,steel);
     for(const d of [-1,1])box(a+.6*bay+d*.115,eye-.44,.158,.04,.65,.06,silver);
+    // Pair of narrow framed door leaves. The upper return is set
+    // forward of the glass. A waist-high strip runs across both leaves.
+    const mid=a+.6*bay;
+    for(const x of [mid-1.23,mid,mid+1.23])
+      panel(x-.028,x+.028,eye-1.25,eye+1.48,.12,'#5a707c');
+    panel(mid-1.23,mid+1.23,eye-1.209,eye-1.087,.128,'#869296');
+    panel(mid-1.26,mid+1.26,eye+1.39,eye+1.45,.189,'#9fabb2');
+    for(const d of [-1,1]){
+      const x=mid+d*.636;
+      panel(x-.34,x+.34,eye-.068,eye+.105,.136,'#547282');
+      panel(x-.287,x+.287,eye-.023,eye+.05,.142,'#dbe3e3');
+      for(const h of [eye-.44,eye+.191])
+        panel(mid+d*.115-.046,mid+d*.115+.046,h,h+.036,.165,'#d4d8db');
+    }
     if(east){
       panel(a,b,y+1.36,sill-.135,.057,'#1d2b36');
       panel(a,b,y+1.42,y+2.09,.09,'#476074',glass);

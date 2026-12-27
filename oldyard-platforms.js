@@ -1,5 +1,6 @@
 // Elevated canopies beside Clifford Square. The dated images and limits
 // of the reconstruction are documented in docs/oldyard.md.
+import {pierGrid} from './oldyard-surface.js';
 import {planterSprays} from './planter-sprays.js';
 import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {deck,frame,platforms,gallery,galleryWidth,yardTrees} from './oldyard-site.js';
@@ -148,7 +149,7 @@ function bed(W,a,b,w){
 function platform(W,row){
   const [a,b,w]=platforms[row],{L,block,rail,pier,cover,seats}=span(W,a,b);
   if(row!==1)bed(W,a,b,w);
-  const half=w/2,n=Math.round((L-7.3)/8.35),step=(L-7.3)/n;
+  const half=w/2,{n,step}=pierGrid(a,b);
   // Stop short of the transverse roof. Continue the floor into its slab.
   const last=L-3.91,u=L/2;
   block(u,0,deck-.57,L,w,.55,pearl);
@@ -192,6 +193,20 @@ function platform(W,row){
   for(const side of [-1,1])block(.22,side*(half-.26),deck-.57,.51,.34,1.72,pearl);
   for(const h of [.35,.7,1.09])block(.124,0,deck+h,.069,w-.39,.074,charcoal,'metal');
   for(let i=1;i<5;i++)block(.124,-half+i*w/5,deck,.064,.075,1.11,steel,'metal');
+  // Open triangular steel web below the long western eaves. Leave
+  // the full underside of the northern access lane at its original height.
+  if(row){
+    const {yaw,xy}=frame(a,b);
+    for(const side of [-1,1]){
+      const v=side*(half-.13),length=last-.12,n=Math.ceil(length/.98),run=length/n;
+      block(.12+length/2,v,deck-1.131,length,.084,.074,charcoal,'metal');
+      for(let i=0;i<n;i++){
+        const [x,z]=xy(.12+run*(i+.5),v);
+        W.box('metal',x,deck-.88,z,Math.hypot(run,.481),.05,.06,steel,yaw,0,
+          (i%2?-1:1)*Math.atan2(.481,run));
+      }
+    }
+  }
   if(!row){
     // The thin white projection at the west tip is above the driveway.
     block(-4.19,-2.6,deck-.51,8.52,1.46,.34,pearl,'white');
@@ -232,6 +247,30 @@ function transverse(W){
       for(const s of [-1,1])pier(u,s*(half-.82),.642,.616);
       block(u,0,deck-.972,.68,galleryWidth-.24,.291,pearl);
       block(u+.74,0,deck-.836,.364,1.693,.095,pearl,'yardLamp');
+    }
+    // The east-facing blue banner crosses the opening between two
+    // piers with red discs. The lettering here is an original place label.
+    if(i===2){
+      const {xy,yaw}=frame(a,b),centre=L*1.94/n,width=L/n+.94;
+      block(centre,-half+.035,deck+.108,width,.061,.924,'#243d78','white');
+      const label=(u,v,h,w,H,o,text='')=>{
+        const [x,z]=xy(u,v);
+        W.sign?.(text,x,h,z,yaw+Math.PI,w,H,o);
+      };
+      label(centre,-half-.015,deck+.565,width-.24,.77,
+        {fg:'#e6e8e9',fill:.78,glow:.22,pixelsPerMetre:75},'祈 福 广 场    ·    CLIFFORD SQUARE');
+      for(const k of [1,2]){
+        const u=L*(k+.44)/n,g=W.ground(...xy(u,-half+.82));
+        label(u,-half+.498,g+2.46,.617,.617,{glow:.18,draw(g,w,h){
+          g.fillStyle='#fcf9eb';g.beginPath();g.arc(w/2,h/2,w*.5,0,2*Math.PI);g.fill();
+          g.fillStyle='#b74239';g.beginPath();g.arc(w/2,h/2,w*.45,0,2*Math.PI);g.fill();
+          g.fillStyle='#fcf9eb';g.fillRect(.159*w,.443*h,.682*w,.114*h);
+        }});
+        block(u,-half+.491,g+1.452,.47,.031,.61,'#d3d2c2','white');
+        block(u,-half+.468,g+1.94,.47,.014,.12,'#34517b','white');
+        for(let j=0;j<5;j++)
+          block(u,-half+.468,g+1.51+j*.076,.39,.015,.026,'#6c7775','metal');
+      }
     }
     rail(i===4?6.9:0,L,-half+.14);
     if(i===2){rail(.25,6.1,half-.14);rail(14.27,L-7.64,half-.14)}

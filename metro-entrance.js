@@ -1,5 +1,6 @@
 // Shiguanglu street portals. Local +v points out of the entrance. See
 // docs/shiguanglu.md for the three façades and the night lighting study.
+import {metroStone} from './metro-finishes.js';
 const plum='#943651',steel='#c5cdd0',blue='#235d9b',red='#ad2130',dark='#202932';
 const granite='#d0cbc1',gold='#f9bc17',white='#fff';
 
@@ -86,9 +87,10 @@ function landing(B,rail){
 export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassBands,compact=false},portal){
   const {ref,side,point:P,angle:ry,length:L}=portal;
   const y=ground(...P(0,0)),rear=Math.max(0,ground(...P(0,-L))-y);
+  if(ref==='B')metroStone(mats);
   const B=(mat,u,h,v,w,t,d,col)=>{
     const [x,z]=P(u,v);
-    box(mat,x,y+h,z,w,t,d,col,ry);
+    box(ref==='B'&&mat==='pave'?'metroGranite':mat,x,y+h,z,w,t,d,col,ry);
   };
   const p=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
   const rail=(a,b,w,t,col)=>beam('metal',p(...a),p(...b),w,t,col);
