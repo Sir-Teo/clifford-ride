@@ -60,3 +60,17 @@ Where the open verge has space, the loader slides each generated car and its mar
 | 倚湖街 | 8 |
 
 The setback affects the four rows above. Tighter frontages can still have cars projecting into the street. Individually modelled parking courts use their own layouts. Run `node --test tests/parking-setback.test.mjs` to check the street, path and building clearances and the original kerb cuts. All 120 fallback-car tread centres on these 30 spaces were within 1 mm of the supporting triangles in each graphics mode. This measurement excludes decorative geometry and does not predict the result for every scanned vehicle.
+
+## Western through road and the Yueming gate
+
+The three western starting views showed the road falling sharply sideways under parallel parked cars. The original 12 m grid runs across the hillside, including the mapped through road. Sampling the sloping street from edge to edge every metre along road 20 between 202 and 604 m gave a peak sideways grade of 41.4%. The same check after grading gives 3.3%, with up to 11.8% longitudinal grade remaining in this section.
+
+| Starting view | Road and distance | Previous crossfall | Current crossfall |
+| --- | --- | ---: | ---: |
+| 迎风阁 · `#breeze` | 20 at 542 m | 22.7% | 0.04% |
+| 晓峰园 · `#xiaofeng` | 20 at 280 m | 37.5% | 0.11% |
+| 月明轩 · `#yueming` | Private drive 1107 at 4 m | 15.6% | 1.19% |
+
+These are measurements of the game terrain. The [Yueming site study](yueming-evidence.md) establishes the relationship between the public road, the arcing rows of apartments and their private drives. The road elevations remain estimates. `western-grade.js` follows the original longitudinal profile with a lower crest beside the apartment staircases, a shallow crown and transitions into the hillside. It adjusts the two short gate connections and the first private bend separately. The 147 revised grid points exclude all vertices altered by earlier terrace work. The largest cut into the uphill bank is 11.6 m at a single grid point, and the largest fill is 2.7 m. Some of the banks beyond the pavement are still steep.
+
+Run `node --test tests/western-grade.test.mjs tests/yue-site.test.mjs` to check the grades, preservation of earlier terrace elevations, entrance stairs and both road meshes. The surface tests sample the travelled width at 25 cm intervals along the roads and 20 cm across them. Compact mode retains the narrower road triangles on the through road and at the island to prevent the terrain from breaking through on bends.

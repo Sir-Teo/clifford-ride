@@ -102,6 +102,7 @@ import {zebraCrossings} from './tactile.js';
 import {paintLanes} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {setbackParking} from './parking-setback.js';
+import {westernGrade} from './western-grade.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
@@ -154,6 +155,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
+  westernGrade(D,terr,box);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -620,10 +622,16 @@ export function prepRoads(overlay=junctions){
 }
 
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
+// Keep the narrow outer cells at the terrace transitions and the short
+// two-way entrance around the Yueming island in either graphics mode.
+function broadRibbon(r,compact){
+  return compact&&!parkingRow(r)&&r.i!==20&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
+}
 function ribbonStations(r,a,b){
   const st=new Set([a,b]);
   for(const l of r.L)if(l>a&&l<b)st.add(l);
   for(let d=a;d<b;d+=3)st.add(d);
+  if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
 function ribbon(m,r,cols,yo,uv,shut){
@@ -675,7 +683,7 @@ export function drawDrain(batch,point){
 export function streetDrains(r,shut,emit=drawDrain,compact=false){
   const residential=r.c===7&&r.w>=4.6&&r.w<=5.5&&r.n!=='绿怡花园十八街';
   if(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4)))return;
-  const span=compact&&!parkingRow(r)?r.w:r.w/Math.ceil(r.w/2.6);
+  const span=broadRibbon(r,compact)?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
@@ -820,9 +828,9 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave';
     const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
-    // The cross-slope transitions on these three streets can hide the lane
+    // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
-    const cs=[];const n=compact&&!parkingRow(r)?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
     if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
