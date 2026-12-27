@@ -18,7 +18,7 @@ Looking north from road 67, the model centres a rounded entrance across both par
 
 ## Aerial checks
 
-The table links to Esri World Imagery Wayback references. Each date is the source capture date recorded at both sites. The nominal position uncertainty ranges from 5 to 10.16 m. The estimates above use proportions measured between roof corners to reduce errors from varying look angles and building lean. No street panorama was verified.
+The table links to Esri World Imagery Wayback references. Each date is the source capture date recorded at both sites. The nominal position uncertainty ranges from 5 to 10.16 m. The estimates above use proportions measured between roof corners to reduce errors from varying look angles and building lean. The [control gates along Hongfu](hospital-entries.md) use separate street panoramas from 2019.
 
 | Capture | Provider | Source resolution | Edition | No. 2 | No. 3 |
 | --- | --- | --- | --- | --- | --- |

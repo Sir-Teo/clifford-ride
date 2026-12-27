@@ -1,4 +1,5 @@
 // North forecourts at 祈福医院. Positions in game metres, see docs/hospital.md.
+import {entranceBlocked,entranceLift} from './hospital-entries.js';
 import {onWardTable} from './hospital-tables.js';
 import {underLink,linkLift} from './hospital-link.js';
 import {atEastDrive} from './hospital-avenue.js';
@@ -73,7 +74,7 @@ function northBays({buf,ground}){
   return cars;
 }
 export function hospitalBlocked({x,z,k}){
-  if(underLink(x,z)||k===4&&onWardTable(x,z))return true;
+  if(entranceBlocked(x,z)||underLink(x,z)||k===4&&onWardTable(x,z))return true;
   if(atEastDrive(x,z,k===4?5.91:3.79))return true;
   if(k<3&&onNorthBay(x,z))return true;
   if(k>=3||x< -414||x> -206||z< -767.54||z> -723.9)return false;
@@ -82,6 +83,7 @@ export function hospitalBlocked({x,z,k}){
 }
 export function courtLift(x,z){
   if(underLink(x,z))return linkLift(x,z);
+  if(z> -626)return entranceLift(x,z);
   if(atEastDrive(x,z))return .092;
   if(onNorthBay(x,z))return .102;
   if(z< -767.42||z> -724.65)return 0;

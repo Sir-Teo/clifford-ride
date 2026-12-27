@@ -54,6 +54,7 @@ import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
+import {hospitalEntries} from './hospital-entries.js';
 import {hospitalAvenue,hospitalConnection} from './hospital-avenue.js';
 import {litHospital} from './hospital-lighting.js';
 import {compactHospitalSite} from './hospital-compact.js';
@@ -626,7 +627,7 @@ function hospital(site){
   }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
   if(tower)hospitalFront(tower,site);
-  if(north&&tower){hospitalAvenue(site,tower);hospitalConnection(site,tower)}
+  if(north&&tower){hospitalAvenue(site,tower);hospitalConnection(site,tower);lakeItems.push(...hospitalEntries(site))}
   const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
   for(const[x,z,dx,dz,w]of[...(north?[]:[[-376,-734,0,-1,26]]),...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
   if(!north)for(const[x,z,dx]of[[-292,-690,-1],[-191,-690,1]]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
