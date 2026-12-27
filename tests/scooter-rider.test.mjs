@@ -87,7 +87,7 @@ test('the fleet keeps rider paint, plate and helmet through a slot change and br
   Object.assign(b,{r:road,dir:1,d:30,v:5,sp:5,wall:0,out:0});
   const bikes=S.getObjectByName('Moving scooters'),trim=S.getObjectByName('Moving scooter trim');
   const helmets=S.getObjectByName('Rider helmets');
-  const step=(night,on=true)=>life.update(.05,10,30,on,0,null,false,night);
+  const step=(night,on=true)=>life.update(.05,10,30,on,0,null,night);
   step(false);
   assert.equal(bikes.count,2);
   assert.equal(trim.instanceMatrix,bikes.instanceMatrix);

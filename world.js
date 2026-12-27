@@ -169,7 +169,7 @@ export async function loadTextures(small,compact=false) {
   await Promise.all(Object.entries(defaults).map(async ([name, color]) => {
     const [canvas,ctx]=cv(n);
     try {
-      ctx.drawImage(await loadImage('./tex/'+name+'.jpg'),0,0,n,n);
+      ctx.drawImage(await loadImage('./tex/'+(compact?'compact-':'')+name+'.jpg'),0,0,n,n);
     } catch (error) {
       console.warn('Using a plain surface',error);
       ctx.fillStyle=color;

@@ -1,7 +1,7 @@
-// A guided ride links forward sections of the actual street polylines.
+// The school corridor links forward sections of the actual street polylines.
 // Distances on the itinerary and on the street are different at every turn.
-import {at} from './world.js';
-import {seg,cruiseRoad} from './navigation.js';
+import {at} from '../world.js';
+import {seg,cruiseRoad} from '../navigation.js';
 
 const same=(a,b)=>a[0]===b[0] && a[1]===b[1];
 function distanceAtZ(r,z) {
@@ -57,4 +57,26 @@ export function schoolRoute(roads) {
     return {r:s.r,d:s.d+next-s.from,dir:1};
   }
   return {course,length,turns,project,target};
+}
+
+// Reference path for street connectivity tests.
+const startZ=-156, endZ=553;
+export function lakeRoute(roads) {
+  // Interpolate by north/south position, including any newly restored junctions.
+  const street = (name,z) => roads.find(r => r.n===name && r.p[0][1]<z &&
+    r.p.at(-1)[1]>z && r.p.every((p,i)=>!i || p[1]>r.p[i-1][1]));
+  const school=street('学院路',startZ), lake=street('环湖西路',endZ);
+  if(!school || !lake || school.p.at(-1).some((v,i)=>v!==lake.p[0][i]))return null;
+
+  function target(z) {
+    const r=z<lake.p[0][1]?school:lake;
+    let k=1;
+    while(k<r.p.length-1 && r.p[k][1]<z)k++;
+    const a=r.p[k-1], b=r.p[k], t=(z-a[1])/(b[1]-a[1]);
+    return {r,d:r.L[k-1]+t*(r.L[k]-r.L[k-1]),dir:1,x:a[0]+t*(b[0]-a[0])};
+  }
+  const start=target(startZ), finish=target(endZ);
+  const course=[[start.x,startZ], ...school.p.filter(p=>p[1]>startZ),
+    ...lake.p.slice(1).filter(p=>p[1]<endZ), [finish.x,endZ]];
+  return {target,course};
 }

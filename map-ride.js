@@ -26,10 +26,9 @@ const dialog=$('planner'),slider=$('scrub'),play=$('rideTrip');
 const language=document.createElement('button');
 language.id='mapLang';
 $('closePlan').before(language);
-$('lightChoice').hidden=true;
 dialog.classList.add('mapRide');
 // The planner stays open in this mode, including on browsers without showModal.
-plannerUI($,world,pins,()=>lang,()=>0,plan,null);
+const openMap=plannerUI($,world,pins,()=>lang,plan);
 $('closePlan').onclick=()=>{
   const target=new URL(location.href);
   target.searchParams.set('quality','compact');
@@ -49,7 +48,7 @@ function stop(){
 function localize(){
   const words=labels[lang];
   document.documentElement.lang=lang;
-  $('bPlanner').click();
+  openMap();
   $('planTitle').textContent=words[0];
   $('closePlan').textContent=words[5];
   $('closePlan').setAttribute('aria-label',words[5]);

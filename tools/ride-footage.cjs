@@ -114,7 +114,7 @@ async function capture([name,out,only]){
     const page=await browser.newPage({viewport:{width:1280,height:720},reducedMotion:'reduce'});
     page.setDefaultTimeout(360000);
     page.on('pageerror',e=>console.error(e.message));
-    // Hold the game clock like the guided ride test. The physical bike,
+    // Hold the game clock like the manual controls test. The physical bike,
     // steering head, basket, wheels and pedestrians still advance on ticks.
     await page.addInitScript(()=>{
       // Skip the full estate's opening flyover on software WebGL.

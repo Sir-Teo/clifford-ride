@@ -1,6 +1,6 @@
 // With the project served at RIDE_URL (default http://127.0.0.1:8791/):
 // CHROMIUM_PATH=/usr/bin/chromium node tests/mingwang-play.cjs [output-dir] [width]
-// Optional captures include three consecutive bridge frames, 1/60 s apart.
+// Capture the manual start and first steering input.
 // This checks simulation and camera motion, not real-time GPU throughput.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -15,6 +15,7 @@ async function play(page){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,250))});
+  await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
   page.setDefaultTimeout(430000);
   await page.addInitScript(capture=>{
     // Hold the game clock. Keep the environment map draws for visual runs,
@@ -39,13 +40,12 @@ async function play(page){
   assert.deepEqual(errors,[]);
 
   const history=[];
-  async function sample(label,frames,stopX){
-    const {pose,stats,rows,png}=await page.evaluate(({frames,stopX,capture})=>{
+  async function sample(label,frames){
+    const {pose,stats,rows,png}=await page.evaluate(({frames,capture})=>{
       const {bike,cam,look,tick,R}=ride;
-      const state=()=>document.getElementById('journey').dataset.state;
       const q=cam.quaternion.clone(),rows=[];
       let steps=0,maxStep=0,maxTurn=0;
-      while(steps<frames&&state()==='riding'&&(stopX===undefined||bike.x>stopX)){
+      while(steps<frames){
         const {x,z}=bike;
         q.copy(cam.quaternion);
         tick(1/60);
@@ -63,45 +63,25 @@ async function play(page){
         png=R.domElement.toDataURL('image/png').split(',')[1];
         window.drawing=false;
       }
-      return {pose:{x:bike.x,z:bike.z,v:bike.v,h:bike.h,pan:look.x,state:state(),mode:ride.mode},
+      return {pose:{x:bike.x,z:bike.z,v:bike.v,h:bike.h,pan:look.x,mode:ride.mode},
         stats:{steps,maxStep,maxTurn},rows,png};
-    },{frames,stopX,capture:!!folder});
+    },{frames,capture:!!folder});
     console.log(label,pose,stats);
     assert.equal(pose.mode,'ride');
-    // The 2.04 m/s guide advances 34 mm per frame. Catch sudden recovery
-    // jumps and the old >100 degrees/s pan on the very first glance.
-    assert(stats.maxStep<=.035,label+' jumped more than 35 mm');
-    assert(stats.maxTurn<30,label+' turned faster than 30 degrees/s');
+    assert(stats.maxStep<=.2,label+' jumped more than 20 cm');
     if(folder){
       history.push(...rows);
       fs.writeFileSync(path.join(folder,label+'.png'),Buffer.from(png,'base64'));
     }
     return pose;
   }
-  const start=await sample('approach',42*60);
-  assert.equal(start.state,'riding');
-  const bridge=await sample('bridge0',100*60,733);
-  assert.equal(bridge.state,'riding');
-  assert(Math.abs(bridge.x-733)<.035&&bridge.pan< -1.3,'missed the link over the drive');
-  const b=await sample('bridge1',1),c=await sample('bridge2',1);
-  assert(bridge.x>b.x&&b.x>c.x,'stalled at bridge');
-  const end=await sample('gate',45*60);
-  assert.equal(end.state,'arrived');
+  const start=await sample('start',1);
+  const end=await sample('parked',180);
+  assert.deepEqual(end,start);
   assert.equal(end.v,0);
   if(folder)fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(history));
 
-  // Project the full 祈福名望天下 fascia into a narrow phone viewport.
-  const corners=await page.evaluate(()=>{
-    const cam=ride.cam.clone(false);
-    cam.aspect=320/720;
-    cam.updateProjectionMatrix();
-    cam.updateMatrixWorld();
-    return [-1,1].flatMap(i=>[-1,1].map(j=>cam.position.clone()
-      .set(665.1+i*10.73/2,34.71+j*2.49/2,-631.59).project(cam).toArray()));
-  });
-  for(const [x,y,z] of corners)assert(Math.abs(x)<1&&Math.abs(y)<1&&z>0&&z<1,'arrival sign clipped in portrait');
-
-  // Take over with the real pointer and keyboard handlers after arrival.
+  // Drag to look around, then pedal, steer and brake.
   await page.mouse.move(width*.62,height*.45);
   await page.mouse.down();
   await page.mouse.move(width*.33,height*.57,{steps:8});

@@ -1,6 +1,6 @@
 # Walking across the street
 
-At either end of 学院路, look for people approaching the zebra from the pavement. A walker turns towards the opposite kerb and pauses. A bus with its nose already on the stripes can clear the crossing. Approaching traffic with room to stop waits for the walker. Cars, buses, electric scooters and Cruise respond to the same crossing. When you steer manually, you remain responsible for braking.
+At either end of 学院路, look for people approaching the zebra from the pavement. A walker turns towards the opposite kerb and pauses. A bus with its nose already on the stripes can clear the crossing. Approaching traffic with room to stop waits for the walker. Cars, buses and electric scooters respond to the crossing. Brake for walkers with S, the down arrow or a downward drag.
 
 ## References and assumptions
 
@@ -30,9 +30,9 @@ Run the Node tests from the repository root. Use [the browser setup](city-method
 
 ```sh
 node --test tests/crossing-sites.test.mjs tests/pedestrian-crossings.test.mjs tests/zebra-paint.test.mjs
-node tests/tour.cjs
+node tests/manual.cjs
 ```
 
-The tests cover both sides and directions on the pavement, three simulation steps, a bus already on the crossing, a blocked path, scooters, neighbouring lanes and all four car and bus queue pairings. The tour test also places a walker on each of the two 学院路 approaches, checks Cruise and a bus with a following car, and observes the actual brake lamp signal. Use `RIDE_HTML=clifford-offline.html node tests/tour.cjs` for the packaged edition with networking disabled.
+The tests cover both sides and directions on the pavement, three simulation steps, a bus already on the crossing, a blocked path, scooters, neighbouring lanes and all four car and bus queue pairings.
 
-In the controlled offline Chromium run at 50 ms per step, Cruise stood still for 5.15 s. The bus spent 8.15 s below 0.05 m/s. Their minimum front clearances from the centre of the crossing were 2.65 m and 2.55 m respectively. The following car kept at least 1.40 m of simulated bumper clearance. Both vehicles and the bike resumed after the pedestrian crossed. Those figures describe the two test approaches and the chosen arrival times.
+Historical result before manual-only riding. In the controlled offline Chromium run at 50 ms per step, Cruise stood still for 5.15 s. The bus spent 8.15 s below 0.05 m/s. Their minimum front clearances from the centre of the crossing were 2.65 m and 2.55 m respectively. The following car kept at least 1.40 m of simulated bumper clearance. Both vehicles and the bike resumed after the pedestrian crossed. Those figures describe the two test approaches and the chosen arrival times.

@@ -157,6 +157,15 @@ export function litterModels(){
   const gm=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75,envMapIntensity:.5});gm.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(wind*2.+instanceMatrix[3].x*.9+instanceMatrix[3].z*.6)*position.y*.18;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))};
   const l=new T.BufferGeometry(),q=[[-.035,0,0],[-.012,.004,.014],[.014,.006,.013],[.038,.012,0],[.014,.006,-.013],[-.012,.004,-.014]];l.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));l.setAttribute('normal',new T.Float32BufferAttribute(q.flatMap(()=>[0,1,0]),3));l.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);
   return{grass:g,gm,leaf:l,lm:new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.8})}}
+// Distant poles retain their height, arm and light, without the base
+// moulding and the small plates above each luminaire.
+export function distantLamp(){
+  return merge([
+    [cyl(.05,.085,6.4,4,true),M(0,3.2,0),'#4b5652'],
+    [cyl(.035,.035,1.5,3,true),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
+    [box(.73,.105,.32),M(1.5,6.56,0,0,0,.12),'#424b51']
+  ]);
+}
 export function lampModel(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4}),h=new T.MeshStandardMaterial({color:0xf4efe2,emissive:0xffd08a,emissiveIntensity:0,roughness:.4});
   return{m,h,g:merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
     [box(.73,.105,.32),M(1.5,6.56,0,0,0,.12),'#424b51'],
@@ -361,7 +370,7 @@ function netMesh(f,lo,hi,h){const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/h)+1),[X,Y
   const N=[],C=[],e=h*.5;for(let i=0;i<P.length;i+=3){const[x,y,z]=[P[i],P[i+1],P[i+2]],v=new T.Vector3(f(x+e,y,z)-f(x-e,y,z),f(x,y+e,z)-f(x,y-e,z),f(x,y,z+e)-f(x,y,z-e)).normalize();N.push(v.x,v.y,v.z);f(x,y,z);C.push(...f.c)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);return g}
 let HAND;
-function makeHand(){ // right hand round a grip lying along x; back of the hand toward the rider (+z)
+function makeHand(compact){ // right hand round a grip lying along x; back of the hand toward the rider (+z)
   const caps=[],at=(x,t,R)=>[x,Math.sin(t)*R,Math.cos(t)*R],gl=new T.Color('#3a2f28').toArray(),pd=new T.Color('#2a221d').toArray(),sm=new T.Color('#211b18').toArray(),st=new T.Color('#8d7a62').toArray(),wr=[.004,.02,.092];
   [-.0335,-.0115,.0105,.031].forEach((x,i)=>{const l=[1,1.06,1,.86][i],r=[1,1.03,1,.88][i],K=at(x*1.02,1.02,.041),A=at(x,1.02+1.02*l,.0285),B=at(x,1.02+2.15*l,.0275),D=at(x,1.02+3*l,.0275),H=A.map((v,k)=>K[k]*.66+v*.34);
     caps.push([K,H,.0108*r,.0104*r,i,gl],[H,A,.0099*r,.0101*r,i,gl],[A,B,.0101*r,.0094*r,i,gl],[B,D,.0092*r,.0082*r,i,gl],[K,[wr[0]+x*.55,wr[1],wr[2]],.0112,.0135,9,gl])});
@@ -375,13 +384,13 @@ function makeHand(){ // right hand round a grip lying along x; back of the hand 
     const a=Math.atan2(y,z),R=Math.hypot(y,z);if(z<.05&&R<.06){for(const[A0,k]of[[1.02,.0011],[2.04,.0009],[3.1,.0008],[-2.2,.0007]])o+=k*Math.max(0,Math.cos((a-A0)*34))*Math.exp(-((a-A0)**2)/.02);if(a>.72&&a<1.36&&R>.043)bc=pd}
     o+=.0006*Math.sin(z*330+Math.sin(x*160)*1.3)*Math.max(0,Math.min(1,(z-.055)/.03));
     if(z>.104&&z<.12){o-=.0014;bc=sm;if(Math.abs(z-.1055)<.0008||Math.abs(z-.1185)<.0008)bc=st}else if(z>.136)bc=sm;f.c=bc;return o};
-  const g=netMesh(f,[-.074,-.05,-.052],[.06,.066,.15],.0025),p=g.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push(p.getX(i)*26,p.getZ(i)*26);g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+  const g=netMesh(f,[-.074,-.05,-.052],[.06,.066,.15],compact?.004:.0025),p=g.attributes.position,u=[];for(let i=0;i<p.count;i++)u.push(p.getX(i)*26,p.getZ(i)*26);g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
   const weave=canvasTex(256,256,(c)=>{const r=rng(3);c.fillStyle='#8a8a8a';c.fillRect(0,0,256,256);for(let i=0;i<2600;i++){const x=r()*256,y=r()*256,R=2+r()*4.5;c.strokeStyle=`rgba(40,40,40,${.16+r()*.22})`;c.lineWidth=.8+r();c.beginPath();c.ellipse(x,y,R,R*(.6+r()*.5),r()*3,0,7);c.stroke()}});
   HAND={g,m:new T.MeshStandardMaterial({vertexColors:true,roughness:.56,bumpMap:weave,bumpScale:.8,envMapIntensity:.8,side:T.DoubleSide})}}
-function armTube(par,w,e,s){const A=new T.Vector3(...w),B=new T.Vector3(...e),d=B.clone().sub(A),l=d.length(),mk=(t0,t1,rad,n,m,wr)=>{const g=new T.CylinderGeometry(1,1,1,32,n,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=.5-p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i)),T0=t0+(t1-t0)*t,R=rad(T0)*(1+wr*(Math.sin(t*46+Math.sin(a*2+t*5)*1.7)*.5+Math.sin(t*23-a*3)*.5));p.setXYZ(i,Math.cos(a)*R,-T0*l,Math.sin(a)*R*.88)}g.computeVertexNormals();const o=new T.Mesh(g,m);o.position.copy(A);o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.clone().normalize());par.add(o)};
+function armTube(par,w,e,s,compact){const A=new T.Vector3(...w),B=new T.Vector3(...e),d=B.clone().sub(A),l=d.length(),mk=(t0,t1,rad,n,m,wr)=>{const g=new T.CylinderGeometry(1,1,1,compact?16:32,compact?n/2:n,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const t=.5-p.getY(i),a=Math.atan2(p.getZ(i),p.getX(i)),T0=t0+(t1-t0)*t,R=rad(T0)*(1+wr*(Math.sin(t*46+Math.sin(a*2+t*5)*1.7)*.5+Math.sin(t*23-a*3)*.5));p.setXYZ(i,Math.cos(a)*R,-T0*l,Math.sin(a)*R*.88)}g.computeVertexNormals();const o=new T.Mesh(g,m);o.position.copy(A);o.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),d.clone().normalize());par.add(o)};
   mk(-.03,.62,t=>.026+.017*Math.min(1,Math.max(0,t)*1.7),20,new T.MeshStandardMaterial({color:'#b98562',roughness:.6,envMapIntensity:.7}),.004);mk(.4,1.1,t=>.05+t*.016,60,new T.MeshStandardMaterial({color:'#cfd3cf',roughness:.95,side:T.DoubleSide}),.045)}
 // ---------- the bike, from the rider's seat. forward is -z
-export function bikeModel(){makeHand();performance.mark('L-hand');
+export function bikeModel(compact=false){makeHand(compact);performance.mark('L-hand');
   const root=new T.Group(),bar=new T.Group();root.add(bar);
   const std=(c,r=.4,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),alu=std('#c3c7c8',.28,.85),blk=std('#17191a',.75),teal=std('#0f5a4f',.3,.1),grip=std('#4a2c1a',.8),wire=std('#2a2d2e',.45,.6);
   const add=(p,g,m,x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.scale.set(sx,sy,sz);p.add(o);return o};
@@ -423,7 +432,7 @@ export function bikeModel(){makeHand();performance.mark('L-hand');
     // Follow the mirrored glove's cuff, even with the bar swept back.
     const cuff=V([s*.004,.019,.147]).applyQuaternion(h.quaternion).add(h.position);
     const elbow=V([s*.318,.87,-.13]);
-    armTube(bar,cuff.toArray(),elbow.toArray(),s);
+    armTube(bar,cuff.toArray(),elbow.toArray(),s,compact);
     // A short flared leather gauntlet bridges the change of wrist angle.
     const wrist=t=>cuff.clone().lerp(elbow,t).toArray();
     rod(bar,wrist(-.022),wrist(.055),.0295,grip,.029,20);

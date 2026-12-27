@@ -78,19 +78,19 @@ For browser checks, install [Playwright](https://playwright.dev/docs/library) an
 
 ```sh
 node tests/startup.cjs
-node tests/tour.cjs
-node tests/planner.cjs
-node tests/cruise.cjs
-node tests/cruise_sweep.cjs cruise-runs.json
+node tests/manual.cjs
+node tests/garden-ride.cjs
+node tests/device.cjs
+node tests/map-ride.cjs
 ```
 
-The startup suite simulates missing assets, map failures, a missing module and disabled WebGL. The tour suite suppresses draw calls and advances the actual simulation in 50 ms steps. It checks takeover, return to guidance, a full morning ride, continuation at sunset, two direct sunset rides, arrival, the lake view, both languages and Cruise from all 19 places. Visually check terrain, shadows, labels, frame pacing and lighting in a normal browser as well.
+The startup suite simulates missing assets, map failures, a missing module and disabled WebGL. The controls tests hold the clock and check that a bike stays parked until the rider pedals. The device test draws real frames. The map test runs with WebGL disabled.
 
 ## Next development priorities
 
 1. **Profile on phones.** Capture a cold start, a map zoom and the same fixed ride on one mid-range Android device and an iPhone. Use [Chrome Performance](https://developer.chrome.com/docs/devtools/performance) and [Spector.js](https://spector.babylonjs.com/) to separate JavaScript, shader compilation, geometry and shadow costs. Measure 95th-percentile frame time before choosing a cell size or shadow budget.
 2. **Review the remaining islands.** Check the [remaining 46 isolated roads](cruise-islands.md) in [QGIS](https://docs.qgis.org/3.44/en/docs/training_manual/create_vector_data/topo_editing.html) against source IDs, access and elevations. Leave real separations intact. Add regression examples for confirmed entrances and gates.
-3. **Test more rides.** Vary traffic seeds and simulation step sizes on both guided rides. Record the worst waits, collisions and manual takeovers. The planner now computes each direction separately. Extend testing across frame steps and lighting transitions.
+3. **Test more rides.** Vary traffic seeds and simulation step sizes while testing manual controls at the busiest crossings.
 4. **Bake more only where profiling supports it.** Try preparing static street furniture or building batches offline if first load is CPU-bound. Keep detailed near objects and simpler shadow geometry where needed. Recheck graphics on the same route after each change.
 
 ## Which tools to use next

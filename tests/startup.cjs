@@ -1,4 +1,4 @@
-// Run alongside tests/tour.cjs against the static server. Exercise startup
+// Run alongside tests/device.cjs against the static server. Exercise startup
 // failures and the asset modules in isolation, without building the full world.
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');

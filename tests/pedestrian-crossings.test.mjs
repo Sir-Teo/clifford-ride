@@ -17,8 +17,8 @@ function scene(veh=[],dir=1,side=1){
   const walker=life.people[2],scooter=life.people[26];
   life.people.splice(0,life.people.length,walker);
   Object.assign(walker,{r:road,side,dir,d:100-.2*dir,sp:1.25,s:1});
-  return {walker,scooter,life,active:life.zebras.active,step:(dt,bike=observer,auto=true)=>
-    life.update(dt,bike.x,bike.z,true,26,bike,auto)};
+  return {walker,scooter,life,active:life.zebras.active,step:(dt,bike=observer)=>
+    life.update(dt,bike.x,bike.z,true,26,bike)};
 }
 
 test('walk from either pavement, turn, wait, cross once and continue on the other side',()=>{
@@ -88,10 +88,10 @@ test('a bus on the stripes clears its tail before a pedestrian can step out',()=
 test('a manually ridden bike can pass, a blocked crossing is abandoned, and the map clears reservations',()=>{
   const bike={x:2,z:13,v:6,h:0};
   const {step,walker,active,life}=scene();
-  for(let i=0;i<22;i++)step(.05,bike,false);
+  for(let i=0;i<22;i++)step(.05,bike);
   assert(walker.cross && !walker.cross.started);
   Object.assign(bike,{z:0,v:0});
-  for(let i=0;i<180;i++)step(.05,bike,false);
+  for(let i=0;i<180;i++)step(.05,bike);
   assert.equal(active.length,0);
   assert(walker.x< -6 && walker.z>1);
   Object.assign(walker,{d:99.9,z:-.1});

@@ -225,65 +225,8 @@ const crossingBuffer=.25;
 export function besideVehicle(bus,bike,fx,fz){
   const x=bike.x-bus.x,z=bike.z-bus.z;
   const length=bus.bus?5.7:2.6,width=bus.bus?1.6:1.3;
-  // Use the same buffer as the rider. Otherwise both can wait with the
-  // nose a few centimetres inside the intended crossing line.
+  // Allow a small margin at the nose of a vehicle crossing the bike lane.
   return x*fx+z*fz<length+crossingBuffer && Math.abs(x*fz-z*fx)>=width-.01;
-}
-
-// At an oblique crossing, the guide can be stopped for a projected bumper
-// while still ahead of the real one. After three seconds of mutual standstill
-// let that driver clear the waiting rider. Keep the release through acceleration
-// only while the rider remains stopped, outside the vehicle and yielding.
-export function clearMutualWait(car,bike,automatic,dt){
-  if(!automatic || bike.v!==0 || (car.v!==0 && car.wait<3) ||
-      !yieldAtCrossing(car,bike)){
-    car.wait=0;
-    return false;
-  }
-  const side=Math.abs((bike.x-car.x)*Math.cos(car.h)-(bike.z-car.z)*Math.sin(car.h));
-  if(side<(car.bus?1.6:1.3) || side>=1.9){
-    car.wait=0;
-    return false;
-  }
-  if(car.wait<3 && car.wait+dt>=3){
-    // A bus turning toward a stationary rider can sweep its rear corner
-    // into the bike. Require enough straight road to clear the whole body
-    // before the next vertex, where the driver could choose a new turn.
-    const fx=Math.sin(car.h),fz=Math.cos(car.h);
-    const along=(bike.x-car.x)*fx+(bike.z-car.z)*fz;
-    const required=along+(car.bus?5.7:2.6)+.5;
-    const [,,tx,tz]=at(car.r,car.d);
-    if((tx*fx+tz*fz)*car.dir<.9999 || car.r.L.some(d=>{
-      const gap=(d-car.d)*car.dir;
-      return gap>=0 && gap<required;
-    })){
-      car.wait=0;
-      return false;
-    }
-  }
-  car.wait=Math.min(3,car.wait+dt);
-  return car.wait===3;
-}
-
-// Yield to a crossing vehicle that already occupies the rider's line, or is too
-// close to stop short of it. Use the bus's own axes for an oblique crossing.
-// At 5.6 m/s a rider braking at 6 m/s² needs 2.62 m plus a margin.
-export function yieldAtCrossing(bus,bike){
-  const x=bike.x-bus.x,z=bike.z-bus.z;
-  if(Math.abs(x)>19||Math.abs(z)>19)return false;
-  const fx=Math.sin(bus.h),fz=Math.cos(bus.h);
-  const dx=Math.sin(bike.h),dz=-Math.cos(bike.h);
-  const lateral=x*fz-z*fx,rate=dx*fz-dz*fx;
-  if(Math.abs(rate)<.48 || lateral*rate>=0)return false;
-  const length=bus.bus?5.7:2.6,width=bus.bus?1.6:1.3;
-  // If already crossing in front of a vehicle, finish the crossing.
-  // Braking on its nose would leave both drivers waiting indefinitely.
-  if(Math.abs(lateral)<width-.01)return false;
-  const clearance=(Math.abs(lateral)-width)/Math.abs(rate);
-  if(clearance>1.4+Math.max(0,bike.v)**2/12)return false;
-  const along=x*fx+z*fz+Math.max(0,clearance)*(dx*fx+dz*fz);
-  // Account for the position smoothing in traffic() as well as braking.
-  return along> -length-.4 && along<length+crossingBuffer+bus.v*(bus.v/14+.2);
 }
 
 // Limit the right-hand offset when a mapped facade encroaches on a lane.

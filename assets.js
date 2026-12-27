@@ -93,12 +93,12 @@ async function scooter() {
     return plainScooters();
   }
 }
-function plainScooters(){
-  const g=scooterModel();
+function plainScooters(compact=false){
+  const g=scooterModel(compact);
   return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
 }
 export async function loadCars(lite=false) {
-  if(lite)return {...plainCars(),...plainScooters()};
+  if(lite)return {...plainCars(),...plainScooters(true)};
   const [fleet,bikes]=await Promise.all([cars(),scooter()]);
   return {...fleet,...bikes};
 }

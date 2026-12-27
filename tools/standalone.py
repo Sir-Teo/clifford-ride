@@ -21,7 +21,7 @@ def pack(*, district_d=False):
         template, entry = 'dqu.html', 'dqu-viewer.js'
         sources = [ROOT/'data/world.json']
         sources.extend(src for src in sorted((ROOT/'tex').glob('*.jpg'))
-                       if not src.name.startswith('sky_'))
+                       if not src.name.startswith(('sky_', 'compact-')))
     else:
         template, entry = 'index.html', 'app.js'
         sources = [src for directory in ('data', 'tex', 'models')

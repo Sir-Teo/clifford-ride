@@ -91,26 +91,3 @@ test('junctions on the same road and tightly paired turns get instructions',()=>
   assert.match(pair.cue(201,'en'),/ then /);
   assert.match(pair.cue(201,'zh'),/再/);
 });
-
-test('the live guidance changes with the instruction and announces arrival',async()=>{
-  const {lakeTour}=await import('../tour.js');
-  const nodes={};
-  const $=id=>nodes[id]??={classList:new Set(),dataset:{},style:{}};
-  $('hud').classList.remove=$('hud').classList.delete;
-  const t=plan(3,4),guide=lakeTour(W.roads,$,()=>'en');
-  guide.begin(t);
-  let last='',updates=0;
-  for(let d=0;d<t.length+1;d++){
-    const [x,z]=t.point(d);
-    guide.update({x,z},.2);
-    const spoken=$('tourNotice').textContent;
-    if(spoken!==last)updates++;
-    last=spoken;
-  }
-  assert.ok(updates<=3*t.turns.length+2);
-  assert.equal(last,'Arrived · Clifford Lake');
-  guide.update({x:t.finish.x,z:t.finish.z},30);
-  assert.equal($('bLake').hidden,false);
-  guide.update({x:t.finish.x+11,z:t.finish.z},.05);
-  assert.equal($('bLake').hidden,true);
-});

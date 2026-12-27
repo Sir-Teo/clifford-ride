@@ -58,7 +58,7 @@ async function run(browser){
       const levels=new Set(pixels.filter((_,i)=>i%4===1));
       return {quality:ride.quality,samples:PO.main.samples,bytes:window.canvasBytes,
         size:[image.width,image.height],colors:levels.size,error:gl.getError(),
-        state:document.getElementById('journey').dataset.state,
+        mode:ride.mode,heading:bike.h,
         x:bike.x,z:bike.z,speed:bike.v,triangles:R.info.render.triangles,
         png:save?image.toDataURL().split(',')[1]:null};
     },{steps,save:!!process.env.FRAMES});
@@ -80,12 +80,26 @@ async function run(browser){
   await page.waitForFunction(()=>ride.cam.aspect>1);
   await frame('balcony');
   await page.locator('#gardenRide').tap();
-  const a=await frame('lane',170),b=await frame('next');
-  assert.equal(a.state,'riding');
-  assert.ok(b.x>a.x&&b.x-a.x<.14,'Discontinuous motion');
-  const end=await frame('arrival',620);
-  assert.equal(end.state,'arrived');
-  assert.equal(end.speed,0);
+  const a=await frame('lane',3);
+  assert.equal(a.mode,'ride');
+  assert.equal(await page.locator('#journey,#bCruise,#guidedRides,#tip,#bLake,#bPlanner').count(),0);
+  await page.keyboard.press('c');
+  const b=await frame('parked',170);
+  assert.equal(b.speed,0);
+  assert.equal(b.heading,a.heading);
+  assert.ok(Math.hypot(b.x-a.x,b.z-a.z)<.05,'Uncommanded motion');
+  await page.keyboard.down('w');
+  const rolling=await frame('rolling',35);
+  await page.keyboard.up('w');
+  assert.ok(rolling.x>b.x+1&&rolling.speed>1,'Pedal ignored');
+  await page.keyboard.down('a');
+  const turn=await frame('turn',5);
+  await page.keyboard.up('a');
+  assert.ok(turn.heading<rolling.heading,'Steering ignored');
+  await page.keyboard.down('s');
+  await page.evaluate(()=>{for(let i=0;i<30&&ride.bike.v>.05;i++)ride.tick(.05)});
+  await page.keyboard.up('s');
+  assert.ok(Math.abs(await page.evaluate(()=>ride.bike.v))<.31,'Brake ignored');
   await page.evaluate(()=>{ride.setTime(2);ride.setRain(true)});
   await frame('night',140);
   if(!wk){
@@ -109,6 +123,6 @@ async function run(browser){
 
 (async()=>{
   const browser=wk?await webkit.launch():await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
-    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+    args:['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{await run(browser)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

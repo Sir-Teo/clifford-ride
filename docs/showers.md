@@ -12,7 +12,7 @@ The game depicts an illustrative summer shower. It does not download a weather f
 
 - Vehicle running lamps and beams come on during rain, independently of the street lamp schedule.
 - Cars and buses target 84% of their usual speed and leave another 1.2 m in a queue. Their emergency stop and yielding logic still apply.
-- Ambient scooters aim for at most 3.65 m/s. Cruise aims for 4.8 m/s on straight sections instead of 5.6 m/s.
+- Ambient scooters aim for at most 3.65 m/s.
 - Manual pedal, steering and braking controls stay unchanged. The game does not simulate skids, hydroplaning or flooding.
 
 ## Rendering and sound
@@ -34,7 +34,7 @@ node tests/wet-reflections.cjs
 node tests/rain-field.cjs
 node tests/rain-sound.cjs
 python3 -B tools/standalone.py /tmp/ride.html
-RIDE_HTML=/tmp/ride.html node tests/planner.cjs
+RIDE_HTML=/tmp/ride.html node tests/manual.cjs
 ```
 
-The reflection test projects a red sign and its mirror image, moves the sign and checks that the image disappears. It also checks both render scales after resizing. The planner test holds the clock and suppresses draw submission while testing a wet guided ride, the mobile menu, bilingual text, reduced motion, map transitions, drying and audio lifecycle.
+The reflection test projects a red sign and its mirror image, moves the sign and checks that the image disappears. It also checks both render scales after resizing. The manual controls test holds the clock and suppresses draw submission while testing a ride in the rain, the mobile menu, bilingual text, reduced motion, map transitions, drying and audio lifecycle.

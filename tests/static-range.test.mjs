@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
-import {staticRange} from '../static-range.js';
+import {staticRange,terrainTiles} from '../static-range.js';
 
 function city({transparent=false,wide=false,small=false}={}) {
   const geo=new T.BufferGeometry(), positions=[], original=[];
@@ -94,5 +94,42 @@ test('tight cell bounds reject a whole mesh then restore it, retaining transpare
     camera.updateMatrixWorld();
     mesh.onBeforeRender(null,null,camera);
     assert.equal(geo.drawRange.count,original.length);
+  }
+});
+
+test('ground tiles reuse buffers and cover each visible triangle exactly once',()=>{
+  const ground=new T.PlaneGeometry(200,180,100,90).rotateX(-Math.PI/2);
+  const mesh=new T.Mesh(ground,new T.MeshBasicMaterial());
+  mesh.receiveShadow=true;
+  const all=new Set();
+  const tiles=terrainTiles(mesh);
+  assert.equal(tiles.children.length,16);
+  const camera=new T.PerspectiveCamera(46,.5,.1,320);
+  camera.position.set(0,8,100);
+  camera.lookAt(0,0,0);
+  camera.updateMatrixWorld();
+  const frustum=new T.Frustum().setFromProjectionMatrix(
+    new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  for(const tile of tiles.children){
+    const g=tile.geometry;
+    assert.equal(g.index,ground.index);
+    assert.equal(g.attributes.position,ground.attributes.position);
+    assert(tile.receiveShadow);
+    if(!frustum.intersectsObject(tile))continue;
+    tile.onBeforeRender(null,null,camera);
+    const {start,count}=g.drawRange;
+    for(let i=start;i<start+count;i+=3){
+      assert(!all.has(i));
+      all.add(i);
+    }
+  }
+  assert(all.size>0&&all.size<ground.index.count/6);
+  const point=new T.Vector3(),box=new T.Box3();
+  for(let i=0;i<ground.index.count;i+=3){
+    if(all.has(i))continue;
+    box.makeEmpty();
+    for(let k=i;k<i+3;k++)box.expandByPoint(point.fromBufferAttribute(
+      ground.attributes.position,ground.index.getX(k)));
+    assert(!frustum.intersectsBox(box),'missing ground at '+i);
   }
 });

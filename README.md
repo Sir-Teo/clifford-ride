@@ -1,6 +1,6 @@
 # Ride 祈福新村
 
-A 3D bike ride through Clifford Estates, Panyu. Local development needs no build step.
+A 3D bike ride through Clifford Estates, Panyu. Every 3D ride starts with the bike stopped. Pedal and steer with W/A/S/D or drag on the screen. Local development needs no build step.
 
 [Watch the slower ride at 0.75×](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75) · [Watch all fifteen chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 福临十一街](https://teozeng.dev/clifford-ride/tour.html?street=fulin) · [Watch 湖景居](https://teozeng.dev/clifford-ride/tour.html?street=hujing) · [Watch 山泉居](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) · [Watch 月明轩](https://teozeng.dev/clifford-ride/tour.html?street=yueming) · [Watch 海晴居](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) · [Watch 康怡雅园](https://teozeng.dev/clifford-ride/tour.html?street=kornville) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch the new approach to No. 2](https://teozeng.dev/clifford-ride/tour.html?street=18) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
@@ -8,7 +8,7 @@ A 3D bike ride through Clifford Estates, Panyu. Local development needs no build
 
 [Stand at the gate of 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#no2). From the junction, [look west down 十八街](https://teozeng.dev/clifford-ride/#street18) or [turn towards the verandas](https://teozeng.dev/clifford-ride/#canopies). The selector under the house name also opens the [front door](https://teozeng.dev/clifford-ride/#portico), the [balcony rail](https://teozeng.dev/clifford-ride/#terrace) and the [view towards 学院路](https://teozeng.dev/clifford-ride/#garden). Drag to look around, scroll or pinch to zoom, or select **Ride 18th Street** to approach on the bike.
 
-The [guided ride](https://teozeng.dev/clifford-ride/#ride18) follows the last 52 metres of 十八街 at up to 9.1 km/h. It passes eleven villas and stops by No. 2. [Compare the two rows of roofs](https://teozeng.dev/clifford-ride/#luyiroofs) or [look south along the school field](https://teozeng.dev/clifford-ride/#schoolside). The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
+[Start on 十八街](https://teozeng.dev/clifford-ride/#ride18) and pedal east for 52 metres past eleven villas to No. 2. [Compare the two rows of roofs](https://teozeng.dev/clifford-ride/#luyiroofs) or [look south along the school field](https://teozeng.dev/clifford-ride/#schoolside). The [balcony view](docs/garden-lane.md) looks across the courtyard towards the junction of 十八街 and the lane beside 学院路. Open the [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) to compare the gate and parking angles or measure from the gate. The location and dimensions are estimates.
 
 [Look across the school track](https://teozeng.dev/clifford-ride/#schoolfield) to the three tall window banks on the sports hall. From the [view down 学院路](https://teozeng.dev/clifford-ride/#schoolside), follow the red roofs south to the tree belt on the right. The [stone circle in 千色园](https://teozeng.dev/clifford-ride/#qianse) lies opposite 十二街. See the [aerial alignment notes](docs/school-sports.md#two-aerial-views) and [plaza references](docs/qianse.md).
 
@@ -24,7 +24,7 @@ West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cui
 
 [Ride along 鸿福路](https://teozeng.dev/clifford-ride/#mingwang) at 祈福名望天下. Pass towers 2 to 5, look up at the glazed bridge, then explore the [sunken courts](https://teozeng.dev/clifford-ride/#sunken) and [tower skyline](https://teozeng.dev/clifford-ride/#hongfuview). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingwang) or [see the city drawings](docs/mingwang.md).
 
-[Ride past the former bus station](https://teozeng.dev/clifford-ride/#busyard) at 祈福广场. The 168 m ride takes about 90 seconds. See how the [three platforms](https://teozeng.dev/clifford-ride/#platforms) join the [flower plaza](https://teozeng.dev/clifford-ride/#square), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#busyard) or [check the dated aerials](docs/oldyard.md).
+[Ride past the former bus station](https://teozeng.dev/clifford-ride/#busyard) at 祈福广场. See how the [three platforms](https://teozeng.dev/clifford-ride/#platforms) join the [flower plaza](https://teozeng.dev/clifford-ride/#square), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#busyard) or [check the dated aerials](docs/oldyard.md).
 
 [Ride under the crossing on 迎福路](https://teozeng.dev/clifford-ride/#office), then visit the [gold leaf fountain](https://teozeng.dev/clifford-ride/#leaf) at 祈福集团中心. [Look down on the terrace](https://teozeng.dev/clifford-ride/#headquarters), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#office) or read [how the headquarters was reconstructed](docs/office.md).
 
@@ -32,23 +32,23 @@ West of the villas, [look over 十二街](https://teozeng.dev/clifford-ride/#cui
 
 [Ride south on 学院路](https://teozeng.dev/clifford-ride/#xueyuan) through the [school gate canopy](docs/school-garage.md#south-through-the-booth). Look right through the fence towards 十八街, pass the two rows of cars and stop across from the garage entrance.
 
-On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. Look for [diamond railings, sheltered terraces and arched porches](docs/garden-terraces.md). Drag to look around or steer to take over. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
+On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the rows of detached villas on the left and paired entrances under shared roofs on the right. Look for [diamond railings, sheltered terraces and arched porches](docs/garden-terraces.md). Drag with a mouse to look around. [How the gardens were reconstructed](docs/garden-lane.md#where-the-house-types-change).
 
-[Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. The bike travels 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).
+[Ride 豪景西路](https://teozeng.dev/clifford-ride/#haojing) through 湖畔豪庭. Pedal 485 metres north past 46 narrow villas on the west and 32 wider homes on the east. [Compare the rows and garden paths](https://teozeng.dev/clifford-ride/layout.html#hupan) or [check the aerial and street references](docs/hupan.md).
 
 [Ride along 康怡三街](https://teozeng.dev/clifford-ride/#kangyi) past the six-storey walk-ups in 康怡居. [Look up from the pavement](https://teozeng.dev/clifford-ride/#kangyifront) at paired balconies and a green stair window above a red-tiled porch. [Look down over the roofs](https://teozeng.dev/clifford-ride/#kangyiroofs) to see how the deck steps back at the stair. Both views let you orbit, zoom and start the ride. [Photographs and limits](docs/kangyi-evidence.md).
 
 [Ride through 康怡雅园](https://teozeng.dev/clifford-ride/#kornville) along the 479-metre perimeter lane. Follow the curve past the orange tile roofs and garden gates, or steer into the side lanes to find the fountain. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) and [see how the 222 homes were placed](docs/kangyi-villas-evidence.md).
 
-[Ride through 海晴居](https://teozeng.dev/clifford-ride/#haiqing) along the eastern drive. The bike travels 217 metres past the six-storey apartments, then turns west towards the fountain. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [check the evidence for the 74 buildings](docs/haiqing-evidence.md).
+[Ride through 海晴居](https://teozeng.dev/clifford-ride/#haiqing) along the eastern drive. Ride 217 metres past the six-storey apartments, then turn west towards the fountain. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [check the evidence for the 74 buildings](docs/haiqing-evidence.md).
 
-[Ride through 月明轩](https://teozeng.dev/clifford-ride/#yueming) along a 307-metre curve through the hillside apartments. The bike leaves the fountain at up to 9 km/h and looks across both sides of the lane. [Compare the nine rows](https://teozeng.dev/clifford-ride/layout.html#yueming) and [see the imagery, façade photos and limits of the reconstruction](docs/yueming-evidence.md).
+[Ride through 月明轩](https://teozeng.dev/clifford-ride/#yueming) along a 307-metre curve through the hillside apartments. Start by the fountain and look across both sides of the lane. [Compare the nine rows](https://teozeng.dev/clifford-ride/layout.html#yueming) and [see the imagery, façade photos and limits of the reconstruction](docs/yueming-evidence.md).
 
 [Ride past 毓正小学](https://teozeng.dev/clifford-ride/#yuzhengride) along the western edge of 山泉居. The 190 m route follows the bend from the school entrance to the gym. Switch between the [gate](https://teozeng.dev/clifford-ride/#yuzheng), [track](https://teozeng.dev/clifford-ride/#yuzhengcourts), [祈福护老公寓](https://teozeng.dev/clifford-ride/#carehome), [courtyard](https://teozeng.dev/clifford-ride/#carecourt) and [aerial view](https://teozeng.dev/clifford-ride/#yuzhengair). [Sources and estimates](docs/yuzheng-evidence.md).
 
-[Ride through 山泉居](https://teozeng.dev/clifford-ride/#shanquan) at up to 8.3 km/h. Follow the 502-metre drive north around the D-shaped pool. Leave the guided route to cross the white arched bridge in the western garden. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#shanquan) and [check the evidence for the 44 apartment blocks and their two roof profiles](docs/shanquan-evidence.md).
+[Ride through 山泉居](https://teozeng.dev/clifford-ride/#shanquan). Follow the 502-metre drive north around the D-shaped pool. Turn off the drive to cross the white arched bridge in the western garden. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#shanquan) and [check the evidence for the 44 apartment blocks and their two roof profiles](docs/shanquan-evidence.md).
 
-[Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) at up to 8.2 km/h. Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Look east from 祈福大道](https://teozeng.dev/clifford-ride/#hujingwest) or [zoom in over 湖景十二街](https://teozeng.dev/clifford-ride/#hujingroofs) to see the narrow tiled eaves, access hatches and light shelters. [Stand on 绿怡南路](https://teozeng.dev/clifford-ride/#hujing26) by the shuttered houses at the north end. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
+[Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing). Cross 湖景十二街, turn north alongside the villas and return along 湖景十八街. [Look east from 祈福大道](https://teozeng.dev/clifford-ride/#hujingwest) or [zoom in over 湖景十二街](https://teozeng.dev/clifford-ride/#hujingroofs) to see the narrow tiled eaves, access hatches and light shelters. [Stand on 绿怡南路](https://teozeng.dev/clifford-ride/#hujing26) by the shuttered houses at the north end. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the roof groups, floor plans and street photographs fit together](docs/hujing-evidence.md).
 
 [Descend to 晓峰园](https://teozeng.dev/clifford-ride/#xiaofeng) opposite 康怡雅园. Follow the road for 148 metres, then turn right between the stepped towers to reach the circular court. [Compare the expanded map](https://teozeng.dev/clifford-ride/layout.html#kornville) or [see the tower photographs and height estimates](docs/xiaofeng.md).
 
@@ -60,17 +60,17 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride to 祈福文化会所网球场](https://teozeng.dev/clifford-ride/#culture). Follow 福华七街 west for 76 metres. Look right for the two blue tennis courts between the pool and the [basketball courts](docs/culture-club.md).
 
-[Ride to 毓秀小学](https://teozeng.dev/clifford-ride/#yuxiu). Follow the bend beside 迎风阁 and turn north along the sports ground. After 328 metres the bike stops opposite the uphill drive. Turn right and climb past [Hilltop Kindergarten](docs/hilltop.md) to explore the school courtyard. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu) or [check the evidence](docs/yuxiu-evidence.md).
+[Ride to 毓秀小学](https://teozeng.dev/clifford-ride/#yuxiu). Follow the bend beside 迎风阁 and turn north along the sports ground. After 328 metres, stop opposite the uphill drive. Turn right and climb past [Hilltop Kindergarten](docs/hilltop.md) to explore the school courtyard. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu) or [check the evidence](docs/yuxiu-evidence.md).
 
-[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) past two rows of shops opposite the hospital. The 278 m ride looks towards [包道](https://teozeng.dev/clifford-ride/#baodao) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops). The [street notes](docs/fuyi.md) link the building outlines, aerial views and shop listings.
+[Ride south on 福怡路](https://teozeng.dev/clifford-ride/#fuyi) past two rows of shops opposite the hospital. On the 278 m stretch, look towards [包道](https://teozeng.dev/clifford-ride/#baodao) and the [covered walk](https://teozeng.dev/clifford-ride/#fuyishops). The [street notes](docs/fuyi.md) link the building outlines, aerial views and shop listings.
 
-[Ride past Clifford Hospital](https://teozeng.dev/clifford-ride/#hospital). The 197-metre ride heads east past the curved entrance of 一号楼 and stops opposite the fountain at 二号楼. Pass either side of the basin to reach the lit steps. [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital) or [check the hospital’s photographs and plans](docs/hospital.md). Visit the [south entrance](https://teozeng.dev/clifford-ride/#southdoors), [roof garden](https://teozeng.dev/clifford-ride/#skycourt) and [west hall](https://teozeng.dev/clifford-ride/#westhall).
+[Ride past Clifford Hospital](https://teozeng.dev/clifford-ride/#hospital). Head east for 197 metres past the curved entrance of 一号楼 and stop opposite the fountain at 二号楼. Pass either side of the basin to reach the lit steps. [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital) or [check the hospital’s photographs and plans](docs/hospital.md). Visit the [south entrance](https://teozeng.dev/clifford-ride/#southdoors), [roof garden](https://teozeng.dev/clifford-ride/#skycourt) and [west hall](https://teozeng.dev/clifford-ride/#westhall).
 
-[Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. The bike stops opposite the [two-storey hall](docs/service-hall.md). Continue east to see the [two long buildings](docs/kangyi-infill.md) between 湖景一街 and 康怡一街.
+[Ride along 湖景一街](https://teozeng.dev/clifford-ride/#station). The last 83 metres pass the [fire station](docs/fire-station.md) and its raised basketball court. Stop opposite the [two-storey hall](docs/service-hall.md). Continue east to see the [two long buildings](docs/kangyi-infill.md) between 湖景一街 and 康怡一街.
 
-[Continue east on 湖景一街](https://teozeng.dev/clifford-ride/#hujing1) for 173 metres. The bike stops opposite a pale L-shaped building. Turn right and follow the curved path past the planted strips. [Compare the surrounding neighbourhood](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the two roof heights were estimated](docs/lake-street.md).
+[Continue east on 湖景一街](https://teozeng.dev/clifford-ride/#hujing1) for 173 metres. Stop opposite a pale L-shaped building. Turn right and follow the curved path past the planted strips. [Compare the surrounding neighbourhood](https://teozeng.dev/clifford-ride/layout.html#hujing) and [see how the two roof heights were estimated](docs/lake-street.md).
 
-[Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. The bike stops opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
+[Ride to 祈福名都](https://teozeng.dev/clifford-ride/#mingdu). Approach the eleven towers from the west along 晋福路. Stop opposite the two gold signs after 242 metres. Take the open right lane into the garden and look for the crescent and stars opposite 3栋. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#mingdu) or [check the street photos and placement notes](docs/mingdu-evidence.md).
 
 [Ride to 活力花园](https://teozeng.dev/clifford-ride/#huoli). Follow the 368-metre route around the eastern towers. Look for the steel canopy beside the two [33-storey towers](docs/huoli-layout.md) after the bend onto 鸿福路. At the gold butterfly sign, take the open lane on the right and follow the path past the island to the lake. [Look across the footbridge](https://teozeng.dev/clifford-ride/#poolwalk) and [see the stone elephants](https://teozeng.dev/clifford-ride/#stonepair). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#huoli) or [check the photo references](docs/huoli-garden.md).
 
@@ -80,15 +80,15 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride between 倚云居 and 迎风阁](https://teozeng.dev/clifford-ride/#breeze). This 984-metre ride passes the garden pools, follows the curve around eight towers and returns to the oval Rainbow Court sign. [Compare the gardens](https://teozeng.dev/clifford-ride/layout.html#breeze) or [see the photographs and modelling notes](docs/breeze-evidence.md).
 
-[Ride along 倚湖路](https://teozeng.dev/clifford-ride/#yihu) past the seven low blocks opposite the towers. [Circle 天湖居](https://teozeng.dev/clifford-ride/#tianhu) and stop at the glazed north entrance. Both rides stay below 8 km/h. Compare [倚湖湾](https://teozeng.dev/clifford-ride/layout.html#yihu) and [天湖居](https://teozeng.dev/clifford-ride/layout.html#tianhu) with the earlier map or [check the photos and height estimates](docs/shore-evidence.md).
+[Ride along 倚湖路](https://teozeng.dev/clifford-ride/#yihu) past the seven low blocks opposite the towers. [Circle 天湖居](https://teozeng.dev/clifford-ride/#tianhu) and stop at the glazed north entrance. Compare [倚湖湾](https://teozeng.dev/clifford-ride/layout.html#yihu) and [天湖居](https://teozeng.dev/clifford-ride/layout.html#tianhu) with the earlier map or [check the photos and height estimates](docs/shore-evidence.md).
 
-[Ride through E区 and 翠湖居](https://teozeng.dev/clifford-ride/#equ) at up to 7.3 km/h. Follow the terraces across 学院路 and look into the shaded courts on 翠湖二十六路. The route covers 999 metres. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#equ) and [check the roof counts against the maps and floor plans](docs/equ-evidence.md).
+[Ride through E区 and 翠湖居](https://teozeng.dev/clifford-ride/#equ). Follow the terraces across 学院路 and look into the shaded courts on 翠湖二十六路. The route covers 999 metres. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#equ) and [check the roof counts against the maps and floor plans](docs/equ-evidence.md).
 
-[Ride through A区](https://teozeng.dev/clifford-ride/#aqu) at up to 7.5 km/h. Pass the green and blue signs on 福祥八街, return along 福祥九街 and stop by the palm on 福祥十街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#aqu) and [see how the roof spacing and photographs informed the houses](docs/aqu-evidence.md).
+[Ride through A区](https://teozeng.dev/clifford-ride/#aqu). Pass the green and blue signs on 福祥八街, return along 福祥九街 and stop by the palm on 福祥十街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#aqu) and [see how the roof spacing and photographs informed the houses](docs/aqu-evidence.md).
 
-[Ride through B区](https://teozeng.dev/clifford-ride/#bqu) at up to 7.6 km/h. Ride east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Check the A区 and B区 roof survey](docs/terrace-roofs.md), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu) and [review the photographs and estimates for the 293 roof groups](docs/bqu-evidence.md).
+[Ride through B区](https://teozeng.dev/clifford-ride/#bqu). Ride east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Check the A区 and B区 roof survey](docs/terrace-roofs.md), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu) and [review the photographs and estimates for the 293 roof groups](docs/bqu-evidence.md).
 
-[Ride through C区](https://teozeng.dev/clifford-ride/#cqu) at up to 8 km/h. Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
+[Ride through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
 
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
@@ -101,9 +101,11 @@ Open the [standard ride](https://teozeng.dev/clifford-ride/) for automatic graph
 
 Choose **Help** to switch modes. This restarts the ride. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with lighter settings.
 
-[Map ride](https://teozeng.dev/clifford-ride/?quality=map) runs without WebGL, 3D models or textures. Choose two places and press **Play route** or drag the elevation chart. It follows a planned route without manual steering. Use **Return to 3D** to try compact mode. Map ride is available on the loading screen and opens automatically on a default visit if the browser reports 2 GB of memory or less, or when it restores a tab interrupted during compact startup.
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) runs without WebGL, 3D models or textures. Choose two places and press **Play route** or drag the elevation chart. This moves a dot on the elevation map. It cannot steer the bike. Use **Return to 3D** to try compact mode. Map ride is available on the loading screen and opens automatically on a default visit if the browser reports 2 GB of memory or less, or when it restores a tab interrupted during compact startup.
 
 Run `node tests/map-ride.cjs` with the local server to check no-WebGL playback and interrupted startup. Use `WEBKIT=1 node tests/map-ride.cjs` for WebKit. `node tests/render-submissions.cjs` compares the aerial view and nine street positions with physical draws suppressed. It reports triangle counts and draw calls.
+
+After replacing a source texture, run `node tools/compact-textures.cjs` with sharp 0.35.5 installed and commit the small JPEGs. These match the texture sizes used on compact devices.
 
 After changing building outlines or roof heights, run `node tools/compact-map.mjs` and commit the updated `data/compact.json`. Use `node tools/compact-map.mjs --check` to compare it with the full model. With Playwright and a local server running, `node tests/device.cjs` checks a phone-sized ride, rotation, night rain and graphics recovery in Chromium. Use `WEBKIT=1 node tests/device.cjs` for the ride in WebKit.
 
@@ -159,20 +161,15 @@ Open [dqu.html](dqu.html) on the same server to rotate, zoom and switch between 
 
 Run `python3 -B tools/standalone.py clifford-offline.html` to bundle the game, map, models, images, code and licence texts into one file. Open that file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.
 
-With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/planner.cjs` tests the HTML contents with networking disabled. The test does not depend on the computer permitting navigation to local file URLs.
+With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cjs` tests the HTML contents with networking disabled. The test does not depend on the computer permitting navigation to local file URLs.
 
 ## Start riding
 
-- **Plan a ride** connects any two of 19 stops. Choose morning, sunset or night, drag along the elevation chart to see where the climbs occur, then select **Start guided ride**. The planner follows the game's one-way streets. After arrival, **View on map** centres the camera on the destination.
-
-- **Gate to School** starts an 866 m morning ride. Take the first exit at the roundabout, ride east to 鸿福路, then turn right onto 学院路. The guide stops at Clifford School.
-- **Continue to lake** changes the light to sunset and sets off from the same spot. You can also pick **School to Lake** directly for the 709 m sunset ride. At the lake, **View from above** frames the shore and **Resume** returns to the bike.
+- Pick one of the 19 starts in **Places** or tap a street on the map. Street bookmarks place you at a fixed starting point, facing along the road. The links above describe routes you can explore at your own pace.
 - Select **Mall and towers** (祈福缤纷世界) in **Places** for the shopping centre. Follow 福华路 north under the bridge to the flower lights. The separate **Clifford Wonderland** pin (祈福水上世界) points to the water park across the road.
-- Steer or brake to take over any guided ride. Use **Follow** while nearby to rejoin. Ride away to explore freely.
-- **Places** lists all 19 starts, including pins hidden at the current zoom. Tap a street for a free ride. **Cruise** explores the network and chooses turns on its own.
-- Use W/S to pedal and brake, A/D to steer, C for Cruise, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
+- Use W/S to pedal and brake, A/D to steer, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
 - Select **Rain** or press **R** to start a summer shower at any time of day. On narrow screens open **•••** first. Try 学院路 at night, then switch the rain off to see the road dry. Reduced motion keeps the changing light and wet streets while hiding drops and ripple animation.
-- Watch people cross at the zebra markings on 学院路. Cruise waits for them. When steering yourself, brake with S, the down arrow or a downward drag.
+- Watch people cross at the zebra markings on 学院路. Brake with S, the down arrow or a downward drag.
 - Look for helmeted scooter riders near the crossings. They lean through turns, slow down at night and wait for walkers.
 - Watch for **brake lights** when cars, buses and scooters slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
 - Listen with headphones as traffic passes. Drag to look around and hear the direction change. Help includes the sound switch.
@@ -202,7 +199,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - [Street lighting](docs/street-lighting.md) covers the two NYC references and the lamp placement check. [Street signs](docs/street-signs.md) and [curb drains](docs/drains.md) explain the Guangzhou examples and what was inferred.
 - [Summer rain](docs/showers.md) covers local weather records, wet-weather traffic, reflections and rain sound.
 - [Pedestrian crossings](docs/pedestrian-crossings.md) covers the 122 usable paths and yielding behaviour. [Crossing paint](docs/zebra-paint.md) explains how the stripes follow the road surface.
-- [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares vehicle contacts across guided rides. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
+- [Traffic and brake lights](docs/traffic.md) explains when drivers yield and compares historical vehicle contact measurements. [Metro glazing](docs/street-detail.md) covers the contrast markings on 30 panes.
 - [Scooter riders](docs/scooter-riders.md) covers seated poses and local references. See also [wheels](docs/scooter-wheels.md), [lamps](docs/scooter-lamps.md) and [mirrors and plates](docs/scooter-trim.md).
 - [Passing traffic](docs/traffic-sound.md) covers stereo sound and bus research. [Parked cars](docs/parking-pose.md) explains how tyres follow sloping streets and raised bays.
 - [Moving headlights](docs/traffic-lighting.md), [wheel motion](docs/wheels.md), [Guangzhou plates](docs/plates.md) and [bus details](docs/buses.md) cover the vehicle models and lighting checks.
@@ -213,9 +210,9 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 
 ## Files
 
-- `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for Cruise and traffic.
-- `controls.js` handles the Places menu. `itinerary.js` and `tour.js` handle the preset rides and turn instructions.
-- `route-graph.js` and `routing.js` plan rides. `plan-ui.js` and `ride-charts.js` show the route and elevation.
+- `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for traffic.
+- `controls.js` handles the Places menu. `ride-starts.js` stores street bookmarks.
+- `route-graph.js` and `routing.js` calculate routes for the separate WebGL-free map. `plan-ui.js` and `ride-charts.js` show the route and elevation.
 - `static-range.js` reduces offscreen geometry in street and shadow draws. `metro.js` validates station placement.
 - `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.
 - `data/junctions.js` restores shared OpenStreetMap nodes to the matching export. Regenerate with `tools/junctions.py` after a map update.

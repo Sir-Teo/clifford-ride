@@ -34,7 +34,7 @@ function partition(geometry) {
     const count=counts[bin];
     if(!count)continue;
     counts[bin]=end;
-    ranges.push({start:end,end:end+count,box:bounds[bin].expandByScalar(.01)});
+    ranges.push({bin,start:end,end:end+count,box:bounds[bin].expandByScalar(.01)});
     end+=count;
   }
   const sorted=new index.constructor(index.length);
@@ -51,10 +51,43 @@ export function staticRange(mesh) {
   const {geometry,material}=mesh;
   const count=geometry.index.count;
   // Small fixtures keep Three's default sphere test. Skip the index sort
-  // below 15k triangles, or where blending depends on primitive order.
+  // below 2k triangles, or where blending depends on primitive order.
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
-  const parts=material.transparent || count<45000?null:partition(geometry);
+  const parts=material.transparent || count<6000?null:partition(geometry);
+  bindRange(mesh,bounds,parts,count);
+}
+
+// The ground spans the entire estate. Partition its index once and let
+// Three cull 4 × 4 tiles, with finer 4 × 4 ranges within each tile. The
+// geometry objects share all GPU buffers. Only drawRange is per tile.
+export function terrainTiles(mesh){
+  const {geometry,material}=mesh,group=new T.Group();
+  geometry.computeBoundingBox();
+  const tiles=[];
+  for(const range of partition(geometry)){
+    (tiles[range.bin>>4]??=[]).push(range);
+  }
+  for(const parts of tiles){
+    if(!parts)continue;
+    const tile=new T.BufferGeometry();
+    tile.setIndex(geometry.index);
+    for(const [name,attribute] of Object.entries(geometry.attributes))
+      tile.setAttribute(name,attribute);
+    tile.boundingBox=new T.Box3();
+    for(const range of parts)tile.boundingBox.union(range.box);
+    tile.boundingSphere=tile.boundingBox.getBoundingSphere(new T.Sphere());
+    const child=new T.Mesh(tile,material);
+    child.receiveShadow=mesh.receiveShadow;
+    child.matrixAutoUpdate=false;
+    bindRange(child,tile.boundingBox,parts);
+    group.add(child);
+  }
+  return group;
+}
+
+function bindRange(mesh,bounds,parts,count){
+  const {geometry}=mesh;
   function select(camera) {
     // Work in mesh space. The camera can rotate without a distance update.
     // Buf releases vertex data after upload, so use only precomputed boxes.

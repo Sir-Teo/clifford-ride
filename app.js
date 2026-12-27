@@ -6,8 +6,8 @@ import {westCampus,onWestCampus} from './yuzheng-site.js';
 import {onYuzhengSports} from './yuzheng-sports.js';
 import {yuzhengWalkLift} from './yuzheng-walk.js';
 import {yuzhengGateLift} from './yuzheng-gate.js';
-import {yuzhengDrive,yuzhengView,yuzhengLook,yuzhengViews} from './yuzheng-ride.js';
-import {acrossKangyiEntry,kangyiLook,kangyiViews,kangyiStreet,kangyiSpeed,kangyiView} from './kangyi-ride.js';
+import {yuzhengLook,yuzhengViews} from './yuzheng-ride.js';
+import {acrossKangyiEntry,kangyiLook,kangyiViews} from './kangyi-ride.js';
 import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
@@ -19,30 +19,27 @@ import {qiansePlaza,inQiansePlaza} from './qianse.js';
 import {companionTree} from './street-trees.js';
 import {worksBlocked,worksTrees} from './east-works.js';
 import {parkingShade} from './parking-shade.js';
-import {clubTrip,clubSpeed,clubView,clubLook} from './club-ride.js';
+import {clubLook} from './club-ride.js';
 import {waterTime} from './club-water.js';
-import {mingwangTrip,mingwangSpeed,mingwangView} from './mingwang-ride.js';
 import {mingwangLook,mingwangBlocked,forecourtTrees} from './mingwang-site.js';
-import {yardTrip,yardSpeed,yardView} from './oldyard-ride.js';
 import {yardLook} from './oldyard-site.js';
 import {yardApronBlocked} from './oldyard-apron.js';
 import {yardLinkBlocked} from './oldyard-link.js';
 import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
-import {officeTrip,officeView,officeSpeed} from './office-ride.js';
 import {academyBlocked,academyLift} from './academy-site.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked} from './academy-plaza.js';
-import {academyTrip,academyView,academySpeed,academyLook} from './academy-ride.js';
+import {academyLook} from './academy-ride.js';
 import {atLuyi25} from './hongfu-site.js';
 import {qingyiBayBlocked} from './qingyi-lanes.js';
 import {blocksWonderlandWest} from './wonderland-west.js';
 import {blocksWonderlandSouth} from './wonderland-south.js';
 import {blocksHuoliAnnex} from './huoli-annex.js';
-import {fuyiTrip,fuyiSpeed,fuyiView,fuyiLook} from './fuyi-ride.js';
-import {wonderlandTrip,wonderlandSpeed,wonderlandView,wonderlandLook} from './wonderland-ride.js';
+import {fuyiLook} from './fuyi-ride.js';
+import {wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
 import {clearBridgeApproaches} from './wonderland-bridges.js';
 import {onPlaza} from './wonderland-plaza.js';
@@ -50,86 +47,68 @@ import {clearLobbyApproaches} from './tower-entry.js';
 import {streetSigns} from './street-signs.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
-import {oldKangyiPlant,kornvilleDistance,kornvilleDrive,kornvilleView,kornvilleSpeed} from './kangyi-site.js';
+import {oldKangyiPlant,kornvilleDistance} from './kangyi-site.js';
 import {banshanLift,banshanBlocked} from './banshan-garden.js';
-import {xueyuanSite,xueyuanTrip,xueyuanSpeed,xueyuanView,carriageOffset,xueyuanCars,clippedHedges} from './xueyuan-ride.js';
+import {xueyuanSite,carriageOffset,xueyuanCars,clippedHedges} from './xueyuan-ride.js';
 import {southCourtBlocked,southCourtLift} from './hospital-court.js';
 import {fuyiBlocked,fuyiLift} from './fuyi.js';
-import {hospitalLook,hospitalTrip,hospitalSpeed,hospitalView,lakeStreetTrip,lakeStreetSpeed,lakeStreetView,
-  vehicleYardTrip,vehicleYardSpeed,vehicleYardView} from './hospital-ride.js';
+import {hospitalLook} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
 import {hospitalSteps} from './hospital-east.js';
 import {hospitalWestBlocked,hospitalWestLift} from './hospital-west.js';
 import {vehicleYardBlocked,vehicleYardLift} from './vehicle-yard.js';
 import {lakeStreetBlocked,lakeStreetLift} from './lake-street.js';
-import {xiaofengTrip,xiaofengSpeed,xiaofengView} from './xiaofeng-ride.js';
 import {xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
-import {lakesideTrip,lakesideSpeed,lakesideView} from './lakeside-ride.js';
-import {crescentTrip,crescentSpeed,crescentView} from './crescent-ride.js';
 import {crescentBlocked,crescentLift} from './crescent-club.js';
 import {eastCourtBlocked,eastCourtLift} from './east-court.js';
 import {lakesideBlocked,lakesideLift} from './lakeside-site.js';
-import {terminalLook,terminalTrip,terminalView,terminalSpeed} from './transport-ride.js';
+import {terminalLook} from './transport-ride.js';
 import {terminalBuses,terminalForecourt} from './transport-site.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
-import {estatesTrip,estatesSpeed,estatesView} from './estates-ride.js';
-import {cultureTrip,cultureSpeed,cultureView} from './culture-ride.js';
 import {estatesBlocked,estatesLift} from './estates-school.js';
 import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
-import {yuxiuTrip,yuxiuSpeed,yuxiuView} from './yuxiu-ride.js';
 import {hilltopBlocked,hilltopLift} from './hilltop.js';
 import {atYuxiu,yuxiuLift} from './yuxiu.js';
 import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
 import {atWaterClub,waterClubLift} from './water-club.js';
 import {atKangyiInfill,kangyiInfillLift} from './kangyi-infill.js';
-import {stationTrip,stationSpeed,stationView} from './station-ride.js';
 import {atFireStation,fireStationLift} from './fire-station.js';
 import {atServiceHall,serviceHallLift} from './service-hall.js';
 import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
-import {mingduTrip,mingduSpeed,mingduView} from './mingdu-ride.js';
 import {mingduBlocked,mingduLift,mingduCars} from './mingdu-court.js';
 import {mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
-import {huoliTrip,huoliSpeed,huoliView,huoliLook} from './huoli-ride.js';
+import {huoliLook} from './huoli-ride.js';
 import {huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
-import {breezeTrip,breezeSpeed,breezeView} from './breeze-ride.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
 import {schoolGround} from './yuxian-site.js';
-import {yuxianTrip,yuxianSpeed,yuxianView} from './yuxian-ride.js';
 import {inSignView,blocksBreezeSign} from './breeze-signs.js';
-import {yihuSpeed,yihuView,yihuTrip,tianhuSpeed,tianhuView,tianhuTrip} from './shore-ride.js';
 import {lowBlocked} from './shore-gardens.js';
 import {lakeBlocked} from './lake-courts.js';
-import {equSpeed,equTrip,equView} from './equ-ride.js';
 import {equBlocked} from './equ-parking.js';
 import {aquCars,aquTrees,aquBlocked} from './aqu-parking.js';
-import {aquSpeed,aquTrip,aquView,fuxiangName} from './aqu-ride.js';
+import {fuxiangName} from './aqu-ride.js';
 import {aquLift} from './aqu-gardens.js';
 import {bquCars,bquTrees,bquBlocked} from './bqu-parking.js';
-import {bquSpeed,bquTrip,bquView,fulinName} from './bqu-ride.js';
+import {fulinName} from './bqu-ride.js';
 import {bquLift} from './bqu-gardens.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
-import {cquSpeed,cquTrip,cquView} from './cqu-ride.js';
 import {cquLift} from './cqu-gardens.js';
 import {setLuyiReflection} from './luyi-mirror.js';
 import {hujingNorthPlants} from './hujing-north-plants.js';
 import {hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
-import {hujingLook,hujingSpeed,hujingTrip,hujingView,streetPitch} from './hujing-ride.js';
+import {hujingLook,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
 import {courtHeight} from './hujing-courts.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {shanBays,shanCars} from './shan-parking.js';
-import {shanTrip,shanView,shanSpeed} from './shan-ride.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
-import {yueSpeed,yueView} from './yue-site.js';
-import {yueTour,yueTourStart,yueTourEnd} from './yue-roads.js';
 import {haiqingGardens} from './haiqing-gardens.js';
-import {haiqingBlocked,haiqingCars,haiqingDrive,haiqingView,haiqingSpeed} from './haiqing-site.js';
+import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {hupanCars} from './hupan-cars.js';
-import {hupanView,hupanPass,hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
-import {ninthPass,ninthView} from './garden-rows.js';
+import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels} from './wheels.js';
@@ -139,7 +118,7 @@ import {fuhuaLighting} from './fuhua-light.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
-import {treeModels,litterModels,lampModel,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
+import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,bikeModel,wind,carLight} from './models.js';
 import {shower,showerLight,rainClouds} from './showers.js';
 import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
@@ -148,7 +127,7 @@ import {makePost} from './post.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {setGardenReflection,setGardenLettering} from './garden-no2-finish.js';
-import {COURT,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
+import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {compactLandmarks,makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -159,12 +138,11 @@ import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
-import {plannerUI} from './plan-ui.js';
-import {itinerary,routePlanner} from './routing.js';
+import {terrainTiles} from './static-range.js';
+import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
-import {lakeTour} from './tour.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,cruiseRoad,roadIndex,mapPlaces,narrowLaneTarget,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,clearMutualWait,yieldAtCrossing,facadeOffset,constrainBike} from './navigation.js';
+import {spatialHash,seg,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -173,15 +151,13 @@ T.ShaderChunk.fog_fragment='#ifdef USE_FOG\nfloat fogFactor=1.-exp(-fogDensity*f
 const $=i=>document.getElementById(i),{clamp,ground,rng}=W,touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=()=>new Promise(r=>setTimeout(r,20));
 // ---------- words
-const TX={en:{sub:'Pick a place, or click any street to start riding',load:'Opening the estate',build:'Building the streets',map:'Map',cruise:'Cruise',rain:'Rain',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Help',resume:'Ride on',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',
-  tip:touch?'Hold and drag: up to pedal, sideways to steer':'W to pedal, A and D to steer. Drag to look around',cr:'Cruising. Steer to take over',back:'Resume',
+const TX={en:{sub:'Pick a place, or click any street to start riding',load:'Opening the estate',build:'Building the streets',map:'Map',rain:'Rain',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Help',resume:'Ride on',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',back:'Resume',
   book:'Finds',close:'Close',groups:['Street scenes','Real places','Moments','Streets'],none:'Nothing yet. Dots on the small map show what is near.',streets:(a,b)=>`${a} of ${b} named streets ridden`,
-  keys:touch?[['Drag up / down','Pedal / brake'],['Drag sideways','Steer'],['Cruise','The bike follows the road'],['Map','Fly up, tap a street to land'],['••• → Rain','Toggle rain']]:[['W / S','Pedal / brake'],['A / D','Steer'],['Shift','Pedal harder'],['Space','Bell'],['C','Cruise along the road'],['M','Map'],['T','Time of day'],['R','Toggle rain'],['Drag','Look around']],
+  keys:touch?[['Drag up / down','Pedal / brake'],['Drag sideways','Steer'],['Map','Fly up, tap a street to land'],['••• → Rain','Toggle rain']]:[['W / S','Pedal / brake'],['A / D','Steer'],['Shift','Pedal harder'],['Space','Bell'],['M','Map'],['T','Time of day'],['R','Toggle rain'],['Drag','Look around']],
   about:'Streets, lakes, hills and most buildings follow the real map. Terraces, villas, schools, sports grounds and the workshops by the metro missing from the map were placed by eye from aerial pictures, good to a few metres. The gate, both schools, hospital, hotel, metro exits and lake pier are modelled after photographs. Window layouts, colours of single houses, small shops, street furniture, plants, cars, scooters, people and the street scenes you can find are imagined.'},
- zh:{sub:'选一个地点，或点击任意街道开始骑行',load:'正在打开小区',build:'正在铺设街道',map:'地图',cruise:'自动骑行',rain:'下雨',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'帮助',resume:'继续骑行',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',
-  tip:touch?'按住拖动：向上踩踏，左右转向':'W 踩踏，A / D 转向，拖动鼠标环顾四周',cr:'自动骑行中，转向即可接管',back:'继续',
+ zh:{sub:'选一个地点，或点击任意街道开始骑行',load:'正在打开小区',build:'正在铺设街道',map:'地图',rain:'下雨',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'帮助',resume:'继续骑行',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',back:'继续',
   book:'发现',close:'关闭',groups:['街头小景','真实地点','时刻','街道'],none:'还没有。小地图上的圆点表示附近有东西。',streets:(a,b)=>`已骑过 ${b} 条有名街道中的 ${a} 条`,
-  keys:touch?[['上 / 下拖动','踩踏 / 刹车'],['左右拖动','转向'],['自动骑行','沿着道路前进'],['地图','升空后点击街道降落'],['••• → 下雨','切换雨天']]:[['W / S','踩踏 / 刹车'],['A / D','转向'],['Shift','加速'],['空格','车铃'],['C','自动骑行'],['M','地图'],['T','切换时间'],['R','切换雨天'],['拖动','环顾四周']],
+  keys:touch?[['上 / 下拖动','踩踏 / 刹车'],['左右拖动','转向'],['地图','升空后点击街道降落'],['••• → 下雨','切换雨天']]:[['W / S','踩踏 / 刹车'],['A / D','转向'],['Shift','加速'],['空格','车铃'],['M','地图'],['T','切换时间'],['R','切换雨天'],['拖动','环顾四周']],
   about:'街道、湖泊、山坡和大部分建筑依据真实地图。地图上缺少的联排屋、别墅、学校、运动场和地铁站旁的厂房，是对照航拍图目测补上的，误差约几米。小区正门、两所学校、医院、酒店、地铁口和湖边码头参照照片建模。窗户排布、单栋房屋颜色、小店铺、街道设施、植物、车辆、电动车、行人和街头小景为想象。'}};
 let lang='en';try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
 const L=k=>TX[lang][k];$('loadT').textContent=L('load');
@@ -220,11 +196,53 @@ try {
 }
 const graphics=graphicsProfile(R,touch),{compact,hdr,maxSize}=graphics;
 const reduced=touch||compact;
-let outlines;
+// The west-lit afternoon views have a much thinner cloud deck than the
+// morning ride. Load just one daytime hemisphere, also used for reflections.
+const fieldLight=()=>location.hash==='#schoolside'||location.hash==='#schoolfield';
+async function loadSurfaces(){
+  return Promise.all([
+    Promise.all([fieldLight()?'sky_cirrus':'sky_day','sky_dusk'].map(async name=>{
+      try {
+        const image=await loadImage('./tex/'+(compact?'compact-':'')+name+'.jpg');
+        const t=new T.Texture(image);
+        t.generateMipmaps=false;
+        t.minFilter=T.LinearFilter;
+        t.wrapS=T.RepeatWrapping;
+        t.needsUpdate=true;
+        return t;
+      } catch (error) {
+        console.warn('Using the procedural sky',error);
+        return null;
+      }
+    })),
+    loadImage('./tex/garden-street.webp').then(image=>{
+      const t=new T.Texture(image);
+      t.wrapS=T.RepeatWrapping;
+      t.needsUpdate=true;
+      return t;
+    }).catch(error=>{
+      console.warn('Using the sky alone for parked car reflections',error);
+      return null;
+    }),
+    loadImage('./tex/garden-lettering.png').then(setGardenLettering).catch(error=>{
+      console.warn('Using local fonts for 18th Street',error);
+    }),
+    loadImage('./tex/garden-window.webp').then(setGardenReflection).catch(error=>{
+      console.warn('Using the sky alone in the garden windows',error);
+    }),
+    compact?null:loadImage('./tex/luyi-junction.webp').then(setLuyiReflection).catch(error=>{
+      console.warn('Using the sky alone in the 绿怡南路 mirror',error);
+    }),
+    W.loadTextures(reduced,compact),
+    compact?null:Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,2500))])
+  ]);
+}
+let outlines,PHOTO,streetGlass;
 try {
-  [D,outlines]=await Promise.all([
+  [D,outlines,[PHOTO,streetGlass]]=await Promise.all([
     fetchAsset('./data/world.json',readMap,45000),
-    compact?fetchAsset('./data/compact.json',r=>r.json(),45000):null
+    compact?fetchAsset('./data/compact.json',r=>r.json(),45000):null,
+    loadSurfaces()
   ]);
   W.setData(D);
   D=W.D;
@@ -262,51 +280,6 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
  }`}));sky.frustumCulled=false;sky.renderOrder=-10;S.add(sky);
 const relief=distantRidges(S,SU);
 const PM=hdr?new T.PMREMGenerator(R):null,envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env;
-// The west-lit afternoon views have a much thinner cloud deck than the
-// morning ride. Load just one daytime hemisphere, also used for reflections.
-const fieldLight=()=>location.hash==='#schoolside'||location.hash==='#schoolfield';
-const [PHOTO,streetGlass]=await Promise.all([
-  Promise.all([fieldLight()?'sky_cirrus':'sky_day','sky_dusk'].map(async name=>{
-    try {
-      let image=await loadImage('./tex/'+name+'.jpg');
-      if(compact){
-        const sky=document.createElement('canvas');
-        sky.width=1024;sky.height=256;
-        sky.getContext('2d').drawImage(image,0,0,sky.width,sky.height);
-        image=sky;
-      }
-      const t=new T.Texture(image);
-      t.generateMipmaps=false;
-      t.minFilter=T.LinearFilter;
-      t.wrapS=T.RepeatWrapping;
-      t.needsUpdate=true;
-      return t;
-    } catch (error) {
-      console.warn('Using the procedural sky',error);
-      return null;
-    }
-  })),
-  loadImage('./tex/garden-street.webp').then(image=>{
-    const t=new T.Texture(image);
-    t.wrapS=T.RepeatWrapping;
-    t.needsUpdate=true;
-    return t;
-  }).catch(error=>{
-    console.warn('Using the sky alone for parked car reflections',error);
-    return null;
-  }),
-  loadImage('./tex/garden-lettering.png').then(setGardenLettering).catch(error=>{
-    console.warn('Using local fonts for 18th Street',error);
-  }),
-  loadImage('./tex/garden-window.webp').then(setGardenReflection).catch(error=>{
-    console.warn('Using the sky alone in the garden windows',error);
-  }),
-  compact?null:loadImage('./tex/luyi-junction.webp').then(setLuyiReflection).catch(error=>{
-    console.warn('Using the sky alone in the 绿怡南路 mirror',error);
-  }),
-  W.loadTextures(reduced,compact),
-  Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,2500))])
-]);
 const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#fff0d6',si:5.2,ha:1.1,top:'#1f5fae',hor:'#b4cad6',glow:'#fff1cf',cl:'#ffffff',fog:'#b4cad6',he:.42,exp:1.6,env:.76,n:0,cov:.56},
  {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb070',si:6,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.6,exp:1.9,env:.7,n:.35,cov:.52},
  {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#9db8ff',si:.42,top:'#060d20',hor:'#26344f',glow:'#40557c',cl:'#2a3550',fog:'#26344f',he:.7,exp:1.9,env:1,n:1,cov:.55}];
@@ -398,7 +371,7 @@ function setRain(on){
 // ---------- world
 // Start optional downloads while the procedural world is being built.
 const vehicles=loadCars(compact);
-await step(62);W.makeMaterials({compact});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrain);
+await step(62);W.makeMaterials({compact});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrainTiles(terrain));
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
 await step(74);W.prepRoads();
@@ -616,7 +589,10 @@ const canopyTiles=[];
  });
  const p=TM.palm;layer(by[1],p.hi,0,HI,1,1600);layer(by[1],p.mid,HI,MI,1,9000);}
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
-layer(by[2],TM.shrub,0,110*q,1,5000);layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,650,1,3000);const cl=carLow(),CARS=(performance.mark('L-plants'),await vehicles);performance.mark('L-cars');
+layer(by[2],TM.shrub,0,110*q,1,5000);
+layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);
+if(compact)layer(by[3],[[distantLamp(),lamps.m],[lamps.k,lamps.h]],155,650,0,3000);
+const CARS=(performance.mark('L-plants'),await vehicles);performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
 // only its draw indices, preserving model assignments and street poses.
 const gardenCars=new Set(gardenSpaces),localSUVs=[];
@@ -646,18 +622,27 @@ function overheadCars(cars,x,z,limit,radiusSq){
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localSUVs.push({car,body});
   }
-  split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
+  if(compact){
+    // All eight compact paint variants and both LODs share a single mesh.
+    const [ordinary]=split(o,t=>t.vehicle?1:0,2);
+    if(ordinary.n)layer(ordinary,[[CARS.cars[0][0],CARS.still]],0,150*q,1,ordinary.n);
+  }else split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
     if(!p.n)return;
     const g=CARS.cars[k];
     layer(p,[[g[0],CARS.still]],0,34*q,1,120);
     layer(p,[[g[1],CARS.still]],34*q,150*q,1,500);
   });
-  layer(o,[[parkedCarSilhouette(),cl.m]],150*q,420,1,2600);
+  const silhouettes=[[parkedCarSilhouette(),compact?CARS.still:carLow().m]];
+  if(compact)layer(o,silhouettes,150*q,155,1,2600);
+  layer(o,silhouettes,compact?155:150*q,420,!compact,2600);
 }
 const closeScooters=[[CARS.scoot[0],CARS.scootM]];
 if(CARS.trim)closeScooters.push([CARS.trim.g,CARS.trim.m]);
-layer(by[5],closeScooters,0,14*q,1,80);
-layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
+if(compact)layer(by[5],closeScooters,0,130*q,1,980);
+else{
+  layer(by[5],closeScooters,0,14*q,1,80);
+  layer(by[5],[[CARS.scoot[1],CARS.scootM]],14*q,130*q,1,900);
+}
 performance.mark('L-parked');// sills, grilles and air conditioners on the houses close by
 {
   const FT=fittingModels(),groups=[[],[],[],[]],models=[FT.win,FT.bare,FT.pots,FT.ac];
@@ -723,13 +708,14 @@ function bucket(x,z,mode,altitude){
 }
 // traffic
 const NV=compact?10:reduced?14:26,veh=[];
-const vcar=CARS.cars.map(([body],k)=>{
-  // Car i uses model i % 8 and instance floor(i / 8). An unused instance
-  // would otherwise draw at the origin with an identity matrix.
-  const n=Math.ceil((NV-k)/8),g=new T.BufferGeometry();
+// The compact fleet shares one body. Keep the eight sound variants and
+// per-vehicle paint, lamp and wheel attributes in a single instanced draw.
+const bodies=compact?[CARS.cars[0]]:CARS.cars;
+const vcar=bodies.map(([body],k)=>{
+  const n=Math.ceil((NV-k)/bodies.length),g=new T.BufferGeometry();
   for(const a in body.attributes)g.setAttribute(a,body.attributes[a]);
   g.setIndex(body.index);
-  const plates=new Float32Array(n).map((_,i)=>((i*8+k)*23+5)%64);
+  const plates=new Float32Array(n).map((_,i)=>((i*bodies.length+k)*23+5)%64);
   g.setAttribute('plate',new T.InstancedBufferAttribute(plates,1));
   return new T.InstancedMesh(g,CARS.moving,n);
 });
@@ -759,16 +745,22 @@ for(const mesh of [...vcar,...vbus]){
 }
 const rollWheels=prepareRollingWheels([...vcar,...vbw]);
 const lampSizes=vcar.map(m=>lampDimensions(m.geometry));
-for(let i=0;i<NV+4;i++){const b=i>=NV;veh.push({bus:b,i:b?i-NV>>1:i>>3,k:b?(i-NV)&1:i&7,r:null,v:0,sp:b?7:6+rv()*4,h:0});if(!b)vcar[i&7].setColorAt(i>>3,col.set(CAR[rv()*8|0]))}
+if(compact)while(lampSizes.length<8)lampSizes.push(lampSizes[0]);
+for(let id=0;id<NV+4;id++){
+  const bus=id>=NV,k=bus?(id-NV)&1:id&7;
+  const batch=bus?k:id%bodies.length,i=bus?(id-NV)>>1:Math.floor(id/bodies.length);
+  veh.push({bus,i,k,batch,r:null,v:0,sp:bus?7:6+rv()*4,h:0});
+  if(!bus)vcar[batch].setColorAt(i,col.set(CAR[rv()*8|0]));
+}
 // Use the same green-plate column as carPaint, including repeated instances.
 for(const f of veh)if(!f.bus){
-  const g=vcar[f.k].geometry;
+  const g=vcar[f.batch].geometry;
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
 }
 // shifts a lane point sideways so whoever follows it passes parked cars, on the side of the road centre
 function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
 function spawn(f,x,z,any){f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
-function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
+function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
     let lim=f.sp*(1-.16*water),waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
@@ -776,8 +768,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
       const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
       waitingForWalker=crossingSpeed<f.v && crossingSpeed<1.5;
       lim=Math.min(lim,crossingSpeed);
-      const clear=clearMutualWait(f,bike,mode==='ride' && !!cruise,dt);
-      if(!clear && mode==='ride' && Math.abs(bike.x-f.x)<24 && Math.abs(bike.z-f.z)<24 &&
+      if(mode==='ride' && Math.abs(bike.x-f.x)<24 && Math.abs(bike.z-f.z)<24 &&
           !besideVehicle(f,bike,fx,fz)){
         const dx=bike.x-f.x,dz=bike.z-f.z,along=dx*fx+dz*fz;
         if(along>0 && along<18 && (crossingAhead(f,bike,fx,fz) || Math.abs(dx*fz-dz*fx)<1.9))
@@ -811,100 +802,13 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.k];i
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
-const life=makeLife({sites,S,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
+const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH,localStreetName,compact);
 await step(96);
 // ---------- bike
-const tour=lakeTour(W.roads,$,()=>lang);
-performance.mark('bike0');const B=bikeModel(),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);
-const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',look={x:0,y:0,t:0},cruise=null,placed=false;
-const eastApproach=gardenTrip();
-function gardenTrip(){
-  const end=nearRoad(COURT.x,COURT.z,r=>r.n==='绿怡花园十八街');
-  if(!end)return null;
-  const r=end.r,dir=Math.sign(r.p.at(-1)[0]-r.p[0][0]);
-  const from=clamp(end.at-52*dir,3,r.len-3);
-  const [x,z]=W.at(r,from);
-  const finish={x:end.x,z:end.z,en:'No. 2, 18th Street',zh:'绿怡花园18街2号'};
-  return itinerary([{r,start:from,end:end.at}],{x,z},finish);
-}
-function ninthTrip(){
-  const start=nearRoad(ninthPass.x,ninthPass.z,r=>r.n==='绿怡花园九街');
-  if(!start)return null;
-  const {r}=start,dir=Math.sign(r.p.at(-1)[0]-r.p[0][0]);
-  const end=start.at+dir*ninthPass.speed*ninthPass.seconds;
-  if(end<0||end>r.len)return null;
-  const [x,z]=W.at(r,end);
-  return itinerary([{r,start:start.at,end}],{x:start.x,z:start.z},
-    {x,z,en:'Lüyi Garden, 9th Street',zh:'绿怡花园九街'});
-}
-function hupanTrip(){
-  const onLane=r=>r.n==='豪景西路';
-  const a=nearRoad(164.5,hupanPass.start,onLane),b=nearRoad(164.2,hupanPass.end,onLane);
-  if(!a||!b||a.r!==b.r)return null;
-  return itinerary([{r:a.r,start:a.at,end:b.at}],{x:a.x,z:a.z},
-    {x:b.x,z:b.z,en:'Hupan Haoting, Haojing West Road',zh:'湖畔豪庭 · 豪景西路'});
-}
-function laneTrip(r,en,zh,start=5,trim=6){
-  const end=r.len-trim;
-  const [x,z]=W.at(r,start),[X,Z]=W.at(r,end);
-  // Project progress onto each straight section, including every bend.
-  const steps=[start,...r.L.filter(d=>d>start&&d<end),end];
-  return itinerary(steps.slice(1).map((end,i)=>({r,start:steps[i],end})),{x,z},
-    {x:X,z:Z,en,zh});
-}
-// A direct link selects a single route and its camera once. The
-// regular planner and the separate garden arrival keep their own views.
-function districtRide(hash){
-  switch(hash){
-    case '#fuyi':return D.fuyi&&{route:fuyiTrip(W.roads),speed:fuyiSpeed,view:fuyiView};
-    case '#wonderland':return mall&&{route:wonderlandTrip(W.roads),speed:wonderlandSpeed,view:wonderlandView};
-    case '#terminal':return terminal&&{route:terminalTrip(W.roads),speed:terminalSpeed,view:terminalView};
-    case '#club':return D.waterClub&&{route:clubTrip(W.roads),speed:clubSpeed,view:clubView};
-    case '#mingwang':return D.mingwang&&{route:mingwangTrip(W.roads),speed:mingwangSpeed,view:mingwangView};
-    case '#busyard':return D.oldYard&&{route:yardTrip(W.roads),speed:yardSpeed,view:yardView};
-    case '#office':return D.office&&{route:officeTrip(W.roads),speed:officeSpeed,view:officeView};
-    case '#academy':return D.academy&&{route:academyTrip(W.roads),speed:academySpeed,view:academyView};
-    case '#xueyuan':return schoolRoad&&{route:xueyuanTrip(W.roads),speed:xueyuanSpeed,view:xueyuanView};
-    case '#hospital':return D.hospitalNorth&&{route:hospitalTrip(W.roads),speed:hospitalSpeed,view:hospitalView};
-    case '#hujing1':return D.lakeStreet&&{route:lakeStreetTrip(W.roads),speed:lakeStreetSpeed,view:lakeStreetView};
-    case '#yard':return D.vehicleYard&&{route:vehicleYardTrip(W.roads),speed:vehicleYardSpeed,view:vehicleYardView};
-    case '#xiaofeng':return D.xiaofeng&&{route:xiaofengTrip(W.roads),speed:xiaofengSpeed,view:xiaofengView};
-    case '#lakeside':return D.lakeside&&{route:lakesideTrip(W.roads),speed:lakesideSpeed,view:lakesideView};
-    case '#crescent':return D.crescent&&{route:crescentTrip(W.roads),speed:crescentSpeed,view:crescentView};
-    case '#estates':return D.estatesSchool&&{route:estatesTrip(W.roads),speed:estatesSpeed,view:estatesView};
-    case '#culture':return D.cultureClub&&{route:cultureTrip(W.roads),speed:cultureSpeed,view:cultureView};
-    case '#yuxiu':return D.yuxiu&&{route:yuxiuTrip(W.roads),speed:yuxiuSpeed,view:yuxiuView};
-    case '#station':return D.fireStation&&D.serviceHall&&{route:stationTrip(W.roads),speed:stationSpeed,view:stationView};
-    case '#mingdu':return D.mingdu&&{route:mingduTrip(W.roads),speed:mingduSpeed,view:mingduView};
-    case '#huoli':return D.huoli&&{route:huoliTrip(W.roads),speed:huoliSpeed,view:huoliView};
-    case '#yuxian':return D.yuxian&&{route:yuxianTrip(W.roads),speed:yuxianSpeed,view:yuxianView};
-    case '#breeze':return D.breeze&&{route:breezeTrip(W.roads),speed:breezeSpeed,view:breezeView};
-    case '#yihu':return D.shore&&{route:yihuTrip(W.roads),speed:yihuSpeed,view:yihuView};
-    case '#tianhu':return D.shore&&{route:tianhuTrip(W.roads),speed:tianhuSpeed,view:tianhuView};
-    case '#equ':return D.equ&&{route:equTrip(W.roads),speed:equSpeed,view:equView};
-    case '#aqu':return D.aqu&&{route:aquTrip(W.roads),speed:aquSpeed,view:aquView};
-    case '#bqu':return D.bqu&&{route:bquTrip(W.roads),speed:bquSpeed,view:bquView};
-    case '#cqu':return D.cqu&&{route:cquTrip(W.roads),speed:cquSpeed,view:cquView};
-    case '#hujing':return D.hujing&&{route:hujingTrip(W.roads),speed:hujingSpeed,view:hujingView};
-    case '#shanquan':return D.shan&&{route:shanTrip(W.roads),speed:shanSpeed,view:shanView};
-    case '#yueming':return D.yue&&{speed:yueSpeed,view:yueView,
-      route:laneTrip(W.roads[D.yue.start+yueTour],'Yueming Xuan','月明轩',yueTourStart,yueTourEnd)};
-    case '#haiqing':return D.haiqing&&{speed:haiqingSpeed,view:haiqingView,
-      route:laneTrip(W.roads[haiqingDrive],'Watermark, fountain','海晴居 · 喷泉')};
-    case '#yuzhengride':return D.yuzheng&&{speed:yuzhengDrive.speed,view:yuzhengView,
-      route:laneTrip(W.roads[yuzhengDrive.road],'Yuzheng Primary School','毓正小学',yuzhengDrive.start,yuzhengDrive.trim)};
-    case '#kangyi':return D.kangyi&&{speed:kangyiSpeed,view:kangyiView,
-      route:laneTrip(W.roads[kangyiStreet.road],'Kangyi, 3rd Street','康怡居 · 康怡三街',kangyiStreet.start,kangyiStreet.trim)};
-    case '#kornville':return D.kangyi&&{speed:kornvilleSpeed,view:kornvilleView,
-      route:laneTrip(W.roads[D.kangyi.start+kornvilleDrive],'Kornville, perimeter lane','康怡雅园 · 外环小径')};
-    case '#haojing':return D.hupan&&{route:hupanTrip(),speed:hupanPass.speed,view:hupanView,coast:true};
-    case '#ride9':return {route:ninthTrip(),speed:ninthPass.speed,coast:true,
-      view:(d,remaining)=>ninthView(d/(d+remaining))};
-  }
-}
-let district=districtRide(location.hash);
+performance.mark('bike0');const B=bikeModel(compact),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);
+const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',look={x:0,y:0,t:0},placed=false;
 const schoolStop=D.yuzheng&&Object.hasOwn(yuzhengViews,location.hash);
 const stopViews=schoolStop?yuzhengViews:kangyiViews;
 const stopLook=hash=>schoolStop?yuzhengLook(hash,ground):kangyiLook(hash);
@@ -965,15 +869,12 @@ function leaveGarden(){
     history.replaceState(history.state,'',location.pathname+location.search);
 }
 $('gardenRide').onclick=()=>{
-  if(stopHash){
-    const routeHash=schoolStop?'#yuzhengride':'#kangyi';
-    district=districtRide(routeHash);
-    rideTrip(district.route,time);
-    if(fly&&location.protocol!=='file:')history.replaceState(history.state,'',routeHash);
-  }else{
-    if(!atGarden||!eastApproach)return;
-    rideTrip(eastApproach,time);
-  }
+  if(paused||fly||mode!=='air'||(!stopHash&&!atGarden))return;
+  const hash=stopHash?(schoolStop?'#yuzhengride':'#kangyi'):'#ride18';
+  audio();
+  placeBike(rideStart(hash));
+  cvs.focus({preventScroll:true});
+  if(fly&&location.protocol!=='file:')history.replaceState(history.state,'',hash);
   // Cut to the bike to avoid crossing the neighbour's walls.
   if(fly)fly.T=.01;
 };
@@ -989,13 +890,20 @@ $('gardenMap').onclick=()=>{
 };
 // ---------- input
 const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();if($('planner').open||menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='c')setCruise(!cruise);if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
-addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in key)key[k]=0});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
+addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
+function resetInput(){
+  for(const k in key)key[k]=0;
+  ptr.clear();joy=null;pinch=0;
+  $('stick').hidden=true;
+}
+addEventListener('blur',resetInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()});
 cvs.addEventListener('pointerdown',e=>{audio();cvs.focus({preventScroll:true});cvs.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=ptr.size>1?99:0;if(mode==='ride'&&e.pointerType==='touch'&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';$('stick').firstChild.style.transform=''}});
 cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(mode==='ride'){if(joy?.id===e.pointerId){joy.a=clamp((e.clientX-joy.x)/55,-1,1);joy.b=clamp((joy.y-e.clientY)/55,-1,1);$('stick').firstChild.style.transform=`translate(${joy.a*45}px,${-joy.b*45}px)`}else{look.x=clamp(look.x-dx*.0042,-2.6,2.6);look.y=clamp(look.y-dy*.0032,-.75,.8);look.t=1.6}}
   else if(mode==='air'&&!fly){if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&d>0)zoomAir(pinch/d);pinch=d;if(!atGarden)pan(dx/2,dy/2)}else if(atGarden){if(moved>5)lookGarden(dx,dy)}else if(e.buttons===2||e.shiftKey){goal.yaw-=dx*.005;goal.p=clamp(goal.p+dy*.004,Math.min(.22,sitePreset?.p??.22),1.45)}else if(moved>5)pan(dx,dy)}});
-const up=e=>{const was=ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}if(was&&e.type==='pointerup'&&mode==='air'&&!fly&&moved<=5&&e.button===0)pick(e.clientX,e.clientY)};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
+const up=e=>{const was=ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}if(was&&e.type==='pointerup'&&mode==='air'&&!fly&&moved<=5&&e.button===0)pick(e.clientX,e.clientY)};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('lostpointercapture',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 cvs.addEventListener('wheel',e=>{e.preventDefault();if(mode==='air')zoomAir(Math.exp(clamp(e.deltaY,-120,120)*.0016))},{passive:false});
 function zoomAir(factor){
   if(atGarden)gardenZoom=clamp(gardenZoom/factor,.77,4);
@@ -1071,124 +979,22 @@ function start(to){
     if(siteLook(location.hash)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
   }
   if(atGarden&&to==='ride')leaveGarden();fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
-function down(){tour.stop();look.x=look.y=0;setCruise(null);snap();placeRig();mode='air';start('ride')}
+function down(){look.x=look.y=0;snap();placeRig();mode='air';start('ride')}
 function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
   if(fly)return;
-  tour.stop();
-  setCruise(null);
+  resetInput();
   bike.v=0;
   Object.assign(goal,view);
   Object.assign(lk,goal);
   mode='air';
   start('air');
 }
-$('bLake').onclick=()=>{
-  if(paused||fly||mode!=='ride'||$('bLake').hidden)return;
-  if(tour.destination){
-    const {x,z}=tour.destination;
-    toAir({x,z,d:560,yaw:0,p:1.05});
-    cvs.focus({preventScroll:true});
-    return;
-  }
-  if(tour.atSchool){
-    setTime(1);
-    tour.begin();
-    tour.update(bike,0);
-    setCruise(true);
-    cvs.focus({preventScroll:true});
-    return;
-  }
-  // Fit the 295 m wide lake in portrait too, leaving room for the shore.
-  const d=clamp(340/(1.2*cam.aspect),435,850);
-  toAir({x:425,z:607,d,yaw:.09,p:.83});
-  cvs.focus({preventScroll:true});
-};
 function back(){if(!fly&&placed)down()}
-function cruiseButton(){
-  $('bCruise').setAttribute('aria-pressed',!!cruise);
-  $('bCruise').textContent=tour.button(!!cruise,L('cruise'));
-}
-function setCruise(v){
-  if(v && mode!=='ride')return;
-  if(v && tour.active)cruise=tour.target(bike);
-  else if(v){
-    const n=nearRoad(bike.x,bike.z,rideable);
-    if(!n||n.d>40)return;
-    const q=W.at(n.r,n.at);
-    const dir=n.r.one||q[2]*Math.sin(bike.h)-q[3]*Math.cos(bike.h)>=0?1:-1;
-    cruise={r:n.r,d:n.at,dir};
-    tip(L('cr'));
-  }else cruise=null;
-  if(!cruise)pull=stuckT=fails=0;
-  cruiseButton();
-}
-function startRide(kind){
-  const start=tour.startAt(kind);
-  if(!start||paused||fly||mode!=='air')return;
-  audio();
-  setTime(kind==='school'?0:1);
-  land(...start,kind==='school'?0:Math.PI);
-  if(fly)tour.begin(kind);
-  cvs.focus({preventScroll:true});
-}
-$('bTour').onclick=()=>startRide('lake');
-$('bSchool').onclick=()=>startRide('school');
-// ---------- ride physics
-let stuckT=0,pull=0,fails=0;
-function ride(dt){const px0=bike.x,pz0=bike.z;
+function ride(dt){
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
-  if(cruise&&(tn||go<0))setCruise(null);
-  const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;let top=on?(key.shift?11.5:7.6):3.4;
-  const onRoute=cruise&&tour.active&&district?.route&&tour.destination===district.route.finish;
-  if(cruise){
-    const f=cruise;
-    if(tour.active){
-      Object.assign(f,tour.target(bike));
-      if(onRoute)top=Math.min(top,district.speed);
-      // Leave time to see both frontages before the final turn to the gate.
-      if(eastApproach&&tour.destination===eastApproach.finish)
-        top=Math.min(top,1.7+.83*clamp((tour.remaining-5)/23,0,1));
-      top=Math.min(top,1+Math.max(0,tour.remaining)*.28);
-    }else{
-      const road=f.r,dir=f.dir,p=W.at(road,f.d),gap=Math.hypot(p[0]-bike.x,p[1]-bike.z);
-      advance(f,Math.max(0,7-gap)*dt*4,cruiseRoad,Math.random,true)||(f.dir*=-1);
-      // The route reverses at a dead end. Slow down to turn across the lane.
-      if(f.r===road && f.dir!==dir && road.w<=5.5)f.uTurn=true;
-    }
-    const t=W.at(f.r,f.d),o=f.r.one?f.r.w*.24:f.r.w*.2;
-    const tx=t[2]*f.dir,tz=t[3]*f.dir;
-    if(f.uTurn){
-      // Return to normal steering once heading within 45 degrees of the exit.
-      if(tx*Math.sin(bike.h)-tz*Math.cos(bike.h)>Math.SQRT1_2)f.uTurn=false;
-      else top=Math.min(top,1.5);
-    }
-    let [X,Z]=(!tour.active || tour.planned) && f.r.w<=5.5
-      ? narrowLaneTarget(t[0],t[1],tx,tz,o,f.r.w,thingH)
-      : dodge(t[0]-tz*o,t[1]+tx*o,tx,tz,t[0],t[1],2.1,onRoute?f.parkedReach:undefined);
-    if(f.r.w<=6.5){
-      const lateral=(Z-t[1])*tx-(X-t[0])*tz;
-      const shift=facadeOffset(t[0],t[1],tx,tz,lateral,wallH)-lateral;
-      X-=tz*shift;Z+=tx*shift;
-    }
-    const a=Math.atan2(X-bike.x,-(Z-bike.z)),e=Math.atan2(Math.sin(a-bike.h),Math.cos(a-bike.h));tn=clamp(e*2.2,-1,1);top=Math.min(top,Math.abs(e)>.6?1.7:Math.abs(e)>.3?2.8:5.6-.8*weather.wet.value);go=bike.v<top?1:0;
-    for(const c of veh)if(c.x!=null){
-      if(yieldAtCrossing(c,bike)){
-        go=bike.v>.18?-1:0;
-        break;
-      }
-      if(Math.hypot(c.x-bike.x,c.z-bike.z)<9 && (c.x-bike.x)*Math.sin(bike.h)-(c.z-bike.z)*Math.cos(bike.h)>1 &&
-         Math.cos(-c.h+Math.PI-bike.h)>.3)go=bike.v>.4?-.5:0;
-    }
-    const limit=zebraLimit(life.zebras.active,bike,Math.sin(bike.h),-Math.cos(bike.h),1,.4,5);
-    if(bike.v>limit)go=bike.v>.13?-1:0;
-    else if(limit<.13)go=0;
-  }
+  const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;const top=on?(key.shift?11.5:7.6):3.4;
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
-  if(onRoute&&!district.coast)bike.v=Math.min(bike.v,district.speed);
-  // Extra steering lock only for tight, low-speed Cruise turnarounds.
-  const lim=(cruise?.uTurn?1:.62)/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
-  // cruising into a corner: ease back to the middle of the road and turn to face along it
-  if(!cruise)pull=stuckT=0;if(pull>0&&n){pull-=dt;const k=1-Math.exp(-dt*4),t=W.at(cruise.r,cruise.d),h=Math.atan2(t[0]-n.x,-(t[1]-n.z));bike.x+=(schoolLaneX(n.x,n.z,h)-bike.x)*k;bike.z+=(n.z-bike.z)*k;bike.h+=Math.atan2(Math.sin(h-bike.h),Math.cos(h-bike.h))*k;bike.v=.5;bike.st*=.8}
+  const lim=.62/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;
     for(const w of wallH.get(x,z)){const s=seg(x,z,[w[0],w[1]],[w[2],w[3]]);if(s[0]<.6){const k=(.6-s[0])/(s[0]||1);x+=(x-s[1])*k;z+=(z-s[2])*k;hit=1}}
     for(const t of thingH.get(x,z)){if(t.k===4){const c=Math.cos(t.s),s=Math.sin(t.s),dx=x-t.x,dz=z-t.z;const l=dx*s+dz*c,w=dx*c-dz*s,len=t.halfLength??2.6;if(Math.abs(l)<len&&Math.abs(w)<1.2){const e=Math.sign(w||1)*1.2-w,f=Math.sign(l||1)*len-l;if(Math.abs(e)<Math.abs(f)){x+=e*c;z-=e*s}else{x+=f*s;z+=f*c}hit=1}}else{const r=t.k===3?.4:.5,d=Math.hypot(x-t.x,z-t.z);if(d<r){x+=(x-t.x)*(r-d)/(d||1);z+=(z-t.z)*(r-d)/(d||1);hit=1}}}
@@ -1198,42 +1004,8 @@ function ride(dt){const px0=bike.x,pz0=bike.z;
     }
     if(W.inWater(x,z)&&!(n&&n.e<.5)){bike.v=0;break}
     if(hit)bike.v*=1-Math.min(.5,2.5*dt);[bike.x,bike.z]=constrainBike(x,z,D.box)}
-  if(cruise&&pull<=0){stuckT=go>0&&Math.hypot(bike.x-px0,bike.z-pz0)<.2*dt?stuckT+dt:0;if(stuckT>1){stuckT=0;pull=1.3;fails++}
-    // still stuck, or pushed through a wall: put the bike back on the road it was following
-    if(Math.abs(bike.v)>2)fails=0;if(fails>2||blocked(bike.x,bike.z)){const t=W.at(cruise.r,cruise.d);bike.h=Math.atan2(t[2]*cruise.dir,-t[3]*cruise.dir);bike.x=schoolLaneX(t[0],t[1],bike.h);bike.z=t[1];bike.v=0;fails=0}}
-  // Turn towards the brass gate as the guided bike comes to a stop.
-  // A manual camera drag or takeover always has priority.
-  const autoLook=!ptr.size&&look.t<=0&&!calm;
-  const alongVillas=autoLook&&cruise&&tour.active&&eastApproach&&tour.destination===eastApproach.finish;
-  const lookingAcross=autoLook&&onRoute;
-  if(lookingAcross){
-    const {pan,tilt}=district.view(district.route.length-tour.remaining,tour.remaining);
-    const blend=1-Math.exp(-dt*3);
-    look.x+=(pan-look.x)*blend;
-    look.y+=(tilt-look.y)*blend;
-  }else if(alongVillas&&tour.remaining>=24){
-    // A single unhurried look up at the opposite row. Finish facing
-    // along the street before turning right towards the courtyard.
-    const d=eastApproach.length-tour.remaining;
-    const u=Math.sin(Math.PI*clamp(d/21.5,0,1))**2;
-    const k=1-Math.exp(-dt*5);
-    look.x+=(.79*u-look.x)*k;
-    look.y+=(.332*u-look.y)*k;
-  }else if(alongVillas){
-    const u=clamp((24-tour.remaining)/22,0,1);
-    const bearing=Math.atan2(COURT.x-bike.x,bike.z-COURT.z);
-    const k=1-Math.exp(-dt*7);
-    look.x+=((bike.h-bearing)*u*u*(3-2*u)-look.x)*k;
-    look.y+=(.245*u-look.y)*k;
-  }
-  const finish=tour.update(bike,dt);
-  if(finish){
-    if(finish==='arrived' && cruise)bike.v=0;
-    setCruise(null);
-    if(finish==='off')tip(tour.off);
-  }
   const[y,p]=pose();bike.y+=(y-bike.y)*(1-Math.exp(-dt*22));bike.p+=(p-bike.p)*(1-Math.exp(-dt*9));bike.dist+=Math.abs(bike.v)*dt;
-  if(look.t>0&&!ptr.size)look.t-=dt;if(!alongVillas&&!lookingAcross&&look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
+  if(look.t>0&&!ptr.size)look.t-=dt;if(look.t<=0&&Math.abs(bike.v)>.8){const k=1-Math.exp(-dt*2.2);look.x-=look.x*k;look.y-=look.y*k}
   B.bar.rotation.y=-bike.st*.75;steerBar(B.bar);
   B.wh.rotation.x-=bike.v*dt/.34;B.bw.rotation.x-=bike.v*dt/.34;const c=bike.dist*1.25;B.legs.forEach(([t,s],i)=>{const o=Math.sin(c+i*Math.PI);t.rotation.x=1+o*.28;t.position.y=.8+o*.07;s.position.y=.46+o*.12});
   const buzz=calm?0:Math.min(1,Math.abs(bike.v)/8)*(on?.0016:.007);
@@ -1289,19 +1061,6 @@ function tyreImpact(speed){
 function ring(){finds?.ring();audio();if(!AC||!snd)return;for(const t0 of[0,.16])for(const[f,g]of[[2210,.16],[3340,.08],[5600,.04]]){const o=AC.createOscillator(),a=AC.createGain(),t=AC.currentTime+t0;o.frequency.value=f;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0001,t+1.1);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+1.2)}B.bell.scale.setScalar(1.12);setTimeout(()=>B.bell.scale.setScalar(1),120)}
 // ---------- interface
 const pins=mapPlaces(D,W.roads);
-let plan;
-function planTrip(from,to){
-  plan??=routePlanner(W.roads,pins,{landing,nearRoad});
-  return plan(from,to);
-}
-function rideTrip(trip,light){
-  if(!trip || paused || fly || mode!=='air')return;
-  audio();
-  setTime(light);
-  placeBike(trip.pose);
-  tour.begin(trip);
-  cvs.focus({preventScroll:true});
-}
 document.fonts?.addEventListener('loadingdone',()=>{
   for(const p of pins)p.w=p.h=undefined;
 });
@@ -1310,20 +1069,17 @@ const menu=mapControls($,pins,({x,z})=>{
   audio();
   land(x,z);
 });
-const updatePlanner=plannerUI($,W,pins,()=>lang,()=>time,planTrip,rideTrip);
-function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[innerWidth/2-268,innerHeight-155,536,155],[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
-let tipT;function tip(s){$('tip').textContent=s;$('tip').style.opacity=1;clearTimeout(tipT);tipT=setTimeout(()=>$('tip').style.opacity=0,5200)}
+function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('gardenStop').hidden=!garden;
-  $('gardenRide').hidden=!stopHash&&!eastApproach;
   $('gardenRide').textContent=stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
   $('gardenMap').textContent=lang==='zh'?'全景地图':'Full map';
   const viewpoints=$('gardenFacing');
   viewpoints.setAttribute('aria-label',lang==='zh'?'切换视角 · 位置为估计':'Viewpoint · Approximate site');
   for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||gardenNames[option.value])[lang==='zh'?1:0];
   if(atGarden||stopHash)viewpoints.value=stopHash||gardenHash;
-  tour.ui(air&&!fly&&!garden);menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bCruise').hidden=$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
+  menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
 $('mapMode').onclick=()=>location.assign(qualityURL('map'));
 $('quality').onclick=()=>{
   const target=qualityURL(compact?'full':'compact');
@@ -1336,18 +1092,18 @@ function words(){
   $('quality').textContent=compact
     ?(lang==='zh'?'切换至高清版（需更多内存）':'Reload in full detail (high memory)')
     :(lang==='zh'?'切换至轻量版':'Reload in compact mode');
-  updatePlanner();book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');cruiseButton();$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
+  book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;
 function pauseWorld(v) {
   paused=v;
   if(v)AC?.suspend();
   else if(AC)AC.resume();
   else if(mode==='ride')audio();
-  for(const id of ['view','tools','pins','guidedRides','gardenStop','bLake'])$(id).inert=v;
-  for(const k in key)key[k]=0;
+  for(const id of ['view','tools','pins','gardenStop'])$(id).inert=v;
+  resetInput();
 }
 function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
-const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bCruise',()=>setCruise(!cruise));tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
+const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function localStreetName(r,x){
   if(D.aqu){
@@ -1356,9 +1112,24 @@ function localStreetName(r,x){
   }
   return D.bqu?fulinName(r,x):r.n;
 }
-function hud(){mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
+// The road index uses 24 m cells. Crossing a cell boundary changes the
+// set of nearby segments. Rotating within it only changes the transform.
+const miniRoads=new Set();
+let miniX,miniZ,miniKey='';
+function hud(){
+  const key=[bike.x,bike.z,bike.h,lang,finds?.got.size,bike.on?.r?.i].join();
+  if(key===miniKey)return;
+  miniKey=key;
+  const i=Math.floor(bike.x/24),j=Math.floor(bike.z/24);
+  if(i!==miniX||j!==miniZ){
+    miniX=i;miniZ=j;
+    miniRoads.clear();
+    for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++)
+      for(const segment of roadH.get((i+x)*24,(j+z)*24))miniRoads.add(segment);
+  }
+  mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();w.o.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.fill()}
-  mini.lineCap='round';mini.strokeStyle='#dfe5dc';const seen=new Set();for(let x=-168;x<=168;x+=24)for(let z=-168;z<=168;z+=24)for(const s of roadH.get(bike.x+x,bike.z+z))seen.add(s);for(const[a,b,r]of seen){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}tour.draw(mini);if(finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-bike.x,l.z-bike.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
+  mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}if(finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-bike.x,l.z-bike.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-bike.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
   const n=bike.on,nm=n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
@@ -1380,7 +1151,7 @@ function size(){
   for(const p of pins)p.w=p.h=undefined;
 }
 addEventListener('resize',size);
-let shK='';
+let shK='',shadowAge=0;
 function light(x,z,y,r,far){
   const shadow=sun.shadow;
   fitSunShadow(shadow,r,far);
@@ -1394,7 +1165,7 @@ function frame(){
   if(graphicsLost)return;
   requestAnimationFrame(frame);
   const raw=clock.getDelta();
-  if(paused||document.hidden||$('planner').open||$('places').open){
+  if(paused||document.hidden||$('places').open){
     resolution.reset();
     return;
   }
@@ -1403,7 +1174,7 @@ function frame(){
   PO.render(S,sdir);
 }
 // ---------- things to find
-let finds=null,cardT;function card(l,n,m){const c=$('find'),[a,b]=l[lang];$('fT').textContent=a;$('fD').textContent=b;$('fN').textContent=n+' / '+m;c.classList.add('on');$('tip').style.opacity=0;clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),l.t===3?4600:6000);book0();if(AC&&snd&&l.t!==3)for(const[f,d]of[[784,0],[1175,.11]]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)}}
+let finds=null,cardT;function card(l,n,m){const c=$('find'),[a,b]=l[lang];$('fT').textContent=a;$('fD').textContent=b;$('fN').textContent=n+' / '+m;c.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),l.t===3?4600:6000);book0();if(AC&&snd&&l.t!==3)for(const[f,d]of[[784,0],[1175,.11]]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)}}
 function note(f,at,len,v,type){if(!AC||!snd||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.linearRampToValueAtTime(f*1.12,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
 function book0(){if(finds)$('bBook').textContent=L('book')+' '+finds.got.size+'/'+finds.list.length}
 function book(v){$('book').hidden=!v;pauseWorld(v);if(!v){cvs.focus({preventScroll:true});return}$('kT').textContent=L('book');$('kS').textContent=L('streets')(finds.streets.size,finds.total);$('kC').textContent=L('close');$('kL').replaceChildren(...[0,2,1,3].flatMap(t=>{const A=finds.list.filter(l=>l.t===t),G=A.filter(l=>finds.got.has(l.id)),h=document.createElement('h3'),u=document.createElement('ul');h.textContent=L('groups')[t]+' '+G.length+' / '+A.length;for(const l of G){const i=document.createElement('li'),b=document.createElement('b');b.textContent=l[lang][0];i.append(b,' '+l[lang][1]);u.append(i)}if(!G.length){const i=document.createElement('li');i.textContent=L('none');u.append(i)}return[h,u]}));$('kC').focus({preventScroll:true});$('book').firstElementChild.scrollTop=0}
@@ -1423,7 +1194,7 @@ function tick(dt){
     cam.updateProjectionMatrix();
   }
   for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm&&!atGarden&&!sitePreset)goal.yaw+=dt*.012;
-  if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?rideCam(P1,Q1):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){if(tour.active){setCruise(true);tip(tour.override)}else tip(L('tip'));hud()}}}
+  if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?rideCam(P1,Q1):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){hud()}}}
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.12,1.04,1][time]:1.02;PO.out.con.value=low?[.36,.28,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
@@ -1507,8 +1278,17 @@ function tick(dt){
   const fx=mode==='air'&&!fly?lk.x:bike.x,fz=mode==='air'&&!fly?lk.z:bike.z;bucket(low?bike.x:fx,low?bike.z:fz,low?'ride':!fly&&lk.d<520?'low':'air',al);
   if(low){
     const a=-bike.h+look.x;
-    light(bike.x-Math.sin(a)*38,bike.z-Math.cos(a)*38,bike.y,68,420);
-    R.shadowMap.autoUpdate=true;shK='';
+    // A street shadow covers 136 m. Keep its light and projection together
+    // between refreshes. Refresh immediately after a jump, pan or light change.
+    const x=bike.x-Math.sin(a)*38,z=bike.z-Math.cos(a)*38;
+    shadowAge+=dt;
+    R.shadowMap.autoUpdate=!compact;
+    if(!compact||shK!=='street'||sun.shadow.needsUpdate||shadowAge>=1/15||
+        Math.abs(x-sun.target.position.x)>3||Math.abs(z-sun.target.position.z)>3){
+      light(x,z,bike.y,68,420);
+      shK='street';shadowAge=0;
+      R.shadowMap.needsUpdate=true;
+    }
   }else{
     // A 5.2 km shadow depth range offsets the shadow by over two metres
     // at the normal bias setting. Bound the near views to the local block.
@@ -1520,7 +1300,7 @@ function tick(dt){
   }
   finds?.update(dt,bike,mode==='ride',time);rig.visible=low||placed;traffic(dt,fx,fz);
   streetLights.traffic(veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH);
-  life.update(dt,bike.x,bike.z,low,time===2?(reduced?12:34):99,bike,!!cruise,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  life.update(dt,bike.x,bike.z,low,time===2?(reduced?12:34):99,bike,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(bike.x,bike.z);const f=GR*.45;doTurf(bike.x+Math.sin(bike.h)*f,bike.z-Math.cos(bike.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const riding=mode==='ride',v=riding?Math.abs(bike.v):0,t=AC.currentTime;
     wg.gain.setTargetAtTime(v*v*.0016+.008,t,.2);
@@ -1565,23 +1345,11 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     },750);
   },30);
 };
-window.ride={quality:compact?'compact':'full',weather,setRain,life,finds,book,SHOPS,bike,look,land,setTime,setCruise,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={quality:compact?'compact':'full',weather,setRain,life,finds,book,SHOPS,bike,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z:bike.z,h:bike.h,time}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  const guided=location.hash==='#ride18'?eastApproach:district?.route;
-  if(guided){
-    const start=safeStart(guided.pose);
-    tour.begin(guided);
-    // Start on the opening composition instead of whipping the camera
-    // through the first glance in a fraction of a second.
-    if(!calm&&(district?.view===fuyiView||district?.view===wonderlandView||district?.view===terminalView||district?.view===mingwangView||district?.view===clubView)){
-      const {pan,tilt}=district.view(0,guided.length);
-      look.x=pan;look.y=tilt;
-    }
-    await begin({...start,ride:true,time:0});
-    setCruise(true);
-    tip(tour.override);
-  }else await begin(hot?.data);
+  const start=rideStart(location.hash);
+  await begin(start?{...safeStart(start),ride:true,time:0}:hot?.data);
 }

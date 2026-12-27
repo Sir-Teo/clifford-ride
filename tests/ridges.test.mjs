@@ -110,7 +110,7 @@ test('the ground under the relief, the hills and the outer blocks share one vall
   const s=new T.Scene();
   s.fog=scene.fog;
   const plane=lowlandPlane(s,sky),districts=outerDistricts(s,sky);
-  for(const mesh of [plane,districts,hills]){
+  for(const mesh of [plane,...districts.children,hills]){
     const {uniforms}=mesh.material;
     assert.equal(uniforms.land,sky.land);
     assert.equal(uniforms.rain,sky.rain);
@@ -120,7 +120,8 @@ test('the ground under the relief, the hills and the outer blocks share one vall
   }
   assert.equal(plane.position.y,-3.5);
   assert.equal(plane.geometry.index.count,6);
-  assert.equal(districts.geometry.index.count,30);
+  assert.ok(districts.children.length>1);
+  for(const m of districts.children)assert.equal(m.geometry.index.count,30);
 });
 
 test('the outer blocks preserve the two GHSL fields and stay outside the playable streets',()=>{
@@ -128,21 +129,25 @@ test('the outer blocks preserve the two GHSL fields and stay outside the playabl
   assert.equal(bytes.length,200*200*2);
   assert.deepEqual([...bytes.subarray(0,2)],[2,25]);
   assert.deepEqual([...bytes.subarray(-2)],[3,6]);
-  const {geometry:g}=outerDistricts(scene,sky);
-  const a=g.attributes.cell;
-  assert.equal(a.count,19118);
-  assert.equal(g.instanceCount,a.count);
+  const districts=outerDistricts(scene,sky);
   const [left,right,north,south]=data.box;
   const used=new Set();
-  for(let i=0;i<a.count;i++){
-    const x=a.getX(i),z=a.getY(i),height=a.getZ(i),cover=a.getW(i);
-    assert.ok(x+50<=left||x-50>=right||z+50<=north||z-50>=south);
-    assert.ok(x*x+z*z<=9800**2);
-    const index=2*((x+9950)/100+(z+9950)*2);
-    assert.ok(Number.isInteger(index)&&!used.has(index));
-    used.add(index);
-    assert.equal(height,bytes[index+1]/2);
-    assert.ok(height>=2&&cover>0&&cover<=1);
-    assert.ok(Math.abs(cover-Math.min(1,bytes[index]*.25/height))<1e-6);
+  for(const {geometry:g} of districts.children){
+    const a=g.attributes.cell;
+    assert.equal(g.instanceCount,a.count);
+    for(let i=0;i<a.count;i++){
+      const x=a.getX(i),z=a.getY(i),height=a.getZ(i),cover=a.getW(i);
+      assert.ok(x+50<=left||x-50>=right||z+50<=north||z-50>=south);
+      assert.ok(x*x+z*z<=9800**2);
+      const index=2*((x+9950)/100+(z+9950)*2);
+      assert.ok(Number.isInteger(index)&&!used.has(index));
+      used.add(index);
+      assert(g.boundingSphere.containsPoint(new T.Vector3(x-50,-3.6,z-50)));
+      assert(g.boundingSphere.containsPoint(new T.Vector3(x+50,height+7,z+50)));
+      assert.equal(height,bytes[index+1]/2);
+      assert.ok(height>=2&&cover>0&&cover<=1);
+      assert.ok(Math.abs(cover-Math.min(1,bytes[index]*.25/height))<1e-6);
+    }
   }
+  assert.equal(used.size,19118);
 });

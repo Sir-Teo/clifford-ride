@@ -89,3 +89,22 @@ The same 20 camera locations were sampled on the original site at `34a1759`, the
 The renderer shares unit boxes across repeated trim, skips distant small architectural elements, and keeps the original index buffers for curved landmark parts. Compact mode uses the built-in vehicle models and skips several post-processing passes. The historical full-detail and compact views have different visual detail.
 
 Use the current `tests/render-submissions.cjs` against each checkout. Set `RIDE_URL` to the local server URL, adding `?quality=compact` to select compact mode explicitly on a high-memory desktop. These measurements used Chromium with SwiftShader, accelerated 2D canvas disabled, a device scale factor of 1 and the fixed clock described above. Suppressing the actual draws keeps the counts reproducible. Frame time and memory consumption require separate measurements on the target device.
+
+## Manual ride and compact rendering
+
+Comparison with the previously published build at `52c32f6`. The same nine street positions were sampled in each viewport, with a separate aerial view. These are Three.js submission counts. The benchmark suppresses GPU draws and cannot measure frame rate.
+
+| Work submitted | Previous compact | Manual compact | Reduction |
+| --- | ---: | ---: | ---: |
+| Phone street triangles | 14,680,605 | 6,408,546 | 56.3% |
+| Phone street shadow triangles | 3,894,724 | 1,369,033 | 64.8% |
+| Phone street draw calls | 2,901 | 2,784 | 4.0% |
+| Phone aerial triangles | 1,803,125 | 1,588,984 | 11.9% |
+| Desktop street triangles | 17,675,641 | 10,248,366 | 42.0% |
+| Desktop street shadow triangles | 3,894,724 | 1,426,135 | 63.4% |
+| Desktop street draw calls | 4,185 | 4,157 | 0.7% |
+| Desktop aerial triangles | 2,335,656 | 2,276,982 | 2.5% |
+
+The terrain tiles share vertex and index buffers. Each tile selects visible triangle ranges independently. The skyline uses instanced blocks in 2.5 km cells, with bounds that include the shader displacement. Compact traffic shares a car body across paint variants. The simulation continues for people outside the view, while drawing skips distant figures outside the camera and its shadow margin.
+
+In the default compact view the twelve texture files total 482,355 bytes, down from 2,522,366 bytes. The nine downsampled JPEGs account for 101,379 bytes. The three garden images are unchanged. These totals exclude JavaScript, map data and fonts.

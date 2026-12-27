@@ -2,7 +2,7 @@
 
 For the latest pass see [the 342-route planner and street tests](route-planner.md), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md). The results below describe the earlier school and lake build at `b260c4f`.
 
-Start from the aerial map and choose **Gate to School**. The first exit takes the rider east. After turning onto 学院路, look for the school on the left. Stop to explore or choose **Continue to lake**. The same bike sets off at sunset. [Setup and controls](../README.md) · [Research methods](city-methods.md) · [Data sources](place-facts.md)
+The measurements below describe the earlier guided build. Current rides start at rest and use manual controls. For the current game, see [Start riding](../README.md#start-riding).
 
 ## What changed after the first lake ride
 
@@ -20,9 +20,9 @@ Use the versions and server setup in [city methods](city-methods.md#running-the-
 | Check | What to inspect |
 | --- | --- |
 | `node tests/startup.cjs` | Error handling and retry, both languages, missing optional assets and WebGL availability |
-| `node tests/tour.cjs` | Two guided legs, takeover, pause and return, continuing from the same coordinates, independent sunset rides and all 19 Places |
-| `node tests/cruise.cjs` | Four reproducible segments, with the initial road selected after the last random turn |
-| `node tests/cruise_sweep.cjs runs.json` | Three rounds across 19 starts, 90 simulated seconds per ride. Save per-ride results and inspect flags. |
+| `node tests/manual.cjs` | Place selection, manual input, weather, audio and map transitions |
+| `node tests/garden-ride.cjs` | Street bookmarks, viewpoint buttons and touch controls |
+| `node tests/device.cjs` | Real WebGL frames, screen rotation, manual steering and recovery |
 | `node tools/route_audit.mjs routes.html` | Select a pair and check the directed route before and after the junction overlay |
 | `python3 -B tools/building_review.py buildings.html` | Inspect conflicting footprints, verify the OSM history links and compare the CSV |
 
@@ -41,7 +41,7 @@ On the four targeted Cruise segments, a negative peak edge distance means the ce
 
 When a vehicle reversed at the western entrance to the gate roundabout, the previous moving-car collision response always pushed the rider sideways. Two 50 ms steps exceeded one metre. Moving cars and buses now resolve contacts through the closest face of their padded rectangle. A rerun with just the collision change reduced that ride’s largest step from 1.065 m to 0.385 m. The final map also restores the missing entrance so traffic can follow the circle.
 
-On the south side of the lake, an eastbound car began braking only after a turning rider had entered its lane. The bike went 0.48 m beyond the edge at the worst point. Drivers now project lateral separation at the expected meeting time, up to 1.5 seconds ahead. The first Clifford Lake pass followed the same sequence of roads (621, 5, 330, 19) and went from three off-road samples to zero. [Unit tests](../tests/cruise.test.mjs) check a crossing, parallel riding, moving away, and an equivalent turn after rotating the scene.
+On the south side of the lake, an eastbound car began braking only after a turning rider had entered its lane. The bike went 0.48 m beyond the edge at the worst point. Drivers now project lateral separation at the expected meeting time, up to 1.5 seconds ahead. The first Clifford Lake pass followed the same sequence of roads (621, 5, 330, 19) and went from three off-road samples to zero. [Unit tests](../tests/traffic.test.mjs) check a crossing, parallel riding, moving away, and an equivalent turn after rotating the scene.
 
 ### Free Cruise across all 19 starts
 

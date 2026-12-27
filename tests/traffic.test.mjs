@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {blocksTravelLane,narrowLaneTarget,spatialHash,vehicleContact,crossingAhead,besideVehicle,clearMutualWait,yieldAtCrossing} from '../navigation.js';
+import {blocksTravelLane,narrowLaneTarget,spatialHash,vehicleContact,crossingAhead,besideVehicle} from '../navigation.js';
 
 test('a parking space clear of one arm can obstruct the next arm of the hospital bend',()=>{
   const roads=spatialHash(24);
@@ -80,35 +80,11 @@ test('an eastbound driver sees a bike turning across the south shore approach',(
     {x:-bike.z,z:bike.x,h:bike.h+Math.PI/2,v:bike.v},0,1));
 });
 
-test('a guided rider brakes for crossing buses and lets the tail clear',()=>{
-  // Replayed encounters on the lake and hilltop approaches and near the mall.
-  const cases=[
-    [{x:110.75,z:851.26,h:Math.PI/2,v:4.58},{x:115.86,z:847.04,h:3.08,v:5.26}],
-    [{x:1172.97,z:136.34,h:Math.PI,v:7},{x:1175.6,z:130.02,h:-1.63,v:4.98}],
-    [{x:587.22,z:-1006.15,h:1.27,v:2.47},{x:592.03,z:-1000.67,h:-.16,v:5.01}]
-  ];
-  for(const [car,bike] of cases){
-    car.bus=true;
-    assert(yieldAtCrossing(car,bike));
-    assert(!yieldAtCrossing(car,{...bike,h:bike.h+Math.PI}));
-    const fx=Math.sin(car.h),fz=Math.cos(car.h);
-    const passed={...car,x:car.x+16*fx,z:car.z+16*fz};
-    assert(!yieldAtCrossing(passed,bike));
-  }
-  const bus={x:0,z:0,v:0,h:Math.PI/2,bus:true};
-  assert(besideVehicle(bus,{x:3,z:-1.6},1,0));
-  assert(!besideVehicle(bus,{x:6,z:-1.6},1,0));
-  assert(!besideVehicle(bus,{x:3,z:0},1,0));
-  assert(!yieldAtCrossing(bus,{x:0,z:3,h:Math.PI/2,v:5}),'parallel');
-});
-
 test('a rider partly across a stopped bumper finishes crossing',()=>{
   const bike={x:-126.8,z:-246.55,h:-Math.PI/2,v:0};
   const bus={x:-127.59,z:-240.85,h:Math.PI,v:0,bus:true};
-  assert(!yieldAtCrossing(bus,bike));
   assert(!besideVehicle(bus,bike,0,-1));
   const car={x:0,z:0,h:0,v:0,bus:false};
-  assert(!yieldAtCrossing(car,{x:.4,z:2.6,h:-Math.PI/2,v:0}));
   assert(besideVehicle(car,{x:1.3,z:2},0,1));
   assert(!besideVehicle(car,{x:.2,z:2.7},0,1));
 });
@@ -143,64 +119,9 @@ test('a rider waits outside a nearly flush bumper while the driver clears the cr
     const length=bus?5.7:2.6;
     for(const side of [-1,1]){
       const bike={x:side*2.5,z:length-.005,v:1.8,h:-side*Math.PI/2};
-      assert(yieldAtCrossing(car,bike));
       assert(besideVehicle(car,bike,0,1));
       const clear={...bike,z:length+.5};
-      assert(!yieldAtCrossing(car,clear));
       assert(!besideVehicle(car,clear,0,1));
     }
   }
-});
-
-test('only a sustained mutual stop clears an oblique crossing',()=>{
-  for(const bus of [false,true])for(const dt of [.016,.025,.05]){
-    const r={len:40,p:[[0,-20],[0,20]],L:[0,40]};
-    const car={x:0,z:0,h:0,v:0,bus,wait:0,r,d:20,dir:1};
-    const bike={x:1.8,z:bus?6:3.1,h:-Math.PI/4,v:0};
-    assert(yieldAtCrossing(car,bike));
-    assert(!besideVehicle(car,bike,0,1),'bumper has not reached the rider');
-    assert(!clearMutualWait({...car,d:39,wait:2.999},bike,true,dt),'possible turn ahead');
-    assert(!clearMutualWait({...car,h:.025,wait:2.999},bike,true,dt),'still turning');
-    for(let i=0;i<2.9/dt;i++)assert(!clearMutualWait(car,bike,true,dt));
-    for(let i=0;i<.2/dt;i++)clearMutualWait(car,bike,true,dt);
-    car.v=.2;
-    assert(clearMutualWait(car,bike,true,dt),'allow acceleration');
-    for(const [rider,auto] of [[bike,false],[{...bike,v:1},true],[{...bike,x:.5},true]]){
-      assert(!clearMutualWait({...car},rider,auto,dt));
-    }
-    car.z=13;
-    assert(!clearMutualWait(car,bike,true,dt),'tail cleared');
-    assert.equal(car.wait,0);
-    car.z=0;
-    for(let i=0;i<4/dt;i++)assert(!clearMutualWait(car,bike,true,dt),'driver still moving');
-  }
-});
-
-test('the tail clears a stationary guide on straight approaches at three step sizes',()=>{
-  let cases=0;
-  const r={len:60,p:[[0,-30],[0,30]],L:[0,60]};
-  for(const bus of [false,true])for(const dt of [.016,.025,.05]){
-    for(const degrees of [-32,-45,-60,-90,-120,-135,-148]){
-      for(const edge of [0,.025,.1,.15,.2,.25,.3,.4,.5,.55]){
-        for(const gap of [.26,.3,.4,.5,.75,1,1.5,2,2.5,3,4]){
-          const car={bus,x:0,z:0,h:0,v:0,wait:0,r,d:30,dir:1};
-          const bike={x:(bus?1.6:1.3)+edge,z:(bus?5.7:2.6)+gap,h:degrees*Math.PI/180,v:0};
-          if(bike.x>=1.9 || !yieldAtCrossing(car,bike))continue;
-          cases++;
-          // Hold the guide until its normal yield decision changes. Isolate
-          // the straight approach with the driver's acceleration and lag.
-          for(let t=0;t<10 && yieldAtCrossing(car,bike);t+=dt){
-            if(clearMutualWait(car,bike,true,dt) || besideVehicle(car,bike,0,1)){
-              car.v=Math.min(7,car.v+2.4*dt);
-              car.d+=car.v*dt;
-              car.z+=(car.d-30-car.z)*(1-Math.exp(-5*dt));
-            }
-            assert.equal(vehicleContact(bike.x,bike.z,car),null);
-          }
-          assert(!yieldAtCrossing(car,bike),'rider still waiting');
-        }
-      }
-    }
-  }
-  assert.equal(cases,366);
 });

@@ -208,7 +208,10 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const RD=W.roads.filter(q=>q.c>=5&&q.c<=7&&q.n&&q.len>50&&Math.abs(q.p[0][0])<1350&&Math.abs(q.p[0][1])<1050),lake=W.waters.map(w=>w.o).sort((a,b)=>Math.min(...a.map(p=>Math.hypot(p[0]-340,p[1]-553)))-Math.min(...b.map(p=>Math.hypot(p[0]-340,p[1]-553))))[0];
   const shore=[];for(const q of W.roads)if(rideable(q))for(let d=0;d<q.len;d+=4){const a=W.at(q,d);if(a[0]>210&&a[0]<650&&a[1]>340&&a[1]<880)shore.push([a[0],a[1],q.w/2,a[2],a[3],q.s])}
   const shops=W.tops.filter(t=>t.shop).map(t=>[t.p.reduce((a,q)=>a+q[0],0)/t.p.length,t.p.reduce((a,q)=>a+q[1],0)/t.p.length]),schools=W.D.pois.filter(p=>p[4]==='school'||p[4]==='kindergarten').map(p=>[p[2],p[3]]),near=(L,x,z,d)=>{for(const p of L){const X=p[0]-x,Z=p[1]-z;if(X*X+Z*Z<d*d)return true}return false};
-  const put=(s,i,x,y,z,ry)=>{const g=geo[s[0]]||(geo[s[0]]=merge(KINDS[s[0]]())),m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;S.add(m);used.push([x,z]);const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]})};
+  // The map needs every discovery location, but no street-scene meshes.
+  // Keep only nearby objects in the scene and build each kind on first use.
+  const empty=new T.BufferGeometry(),props=[];
+  const put=(s,i,x,y,z,ry)=>{const m=new T.Mesh(empty,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;used.push([x,z]);const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]});props.push(list[list.length-1])};
   performance.mark('F-prep');
   const forecourts=W.tops.filter(t=>t.hupan).map(t=>t.hupan);
   SCENES.forEach((s,i)=>{const wet=s[0]==='egret'||s[0]==='fish';for(let k=0;k<2200;k++){let x,z,y,ry;
@@ -332,8 +335,20 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const seenT=new Set(),topY=Math.max(...A.map(s=>s.hi))-1.5;
   const queue=[];let shown=0;const hit=l=>{if(got.has(l.id))return;got.add(l.id);if(l.t!==3)queue.push(l);else if(shown<=0&&!queue.length){card(l,got.size,list.length);shown=5}save()},ev=id=>hit(list.find(l=>l.id===id));
   return{list,got,streets,total,ring(){if(++rings===8)ev('e-bell')},
-    update(dt,b,on,time){for(const l of list)if(l.m)l.m.visible=on&&Math.hypot(l.x-b.x,l.z-b.z)<90;clock+=dt;
-      if(on)for(const l of list){if(!l.m||!l.m.visible)continue;const D=Math.hypot(l.x-b.x,l.z-b.z);
+    update(dt,b,on,time){
+      clock+=dt;
+      for(const l of props){
+        const d2=(l.x-b.x)**2+(l.z-b.z)**2;
+        const visible=on&&d2<90*90;
+        if(visible!==l.m.visible){
+          l.m.visible=visible;
+          if(visible){
+            l.m.geometry=geo[l.k]??=merge(KINDS[l.k]());
+            S.add(l.m);
+          }else S.remove(l.m);
+        }
+        if(!visible)continue;
+        const D=Math.sqrt(d2);
         // egrets take off when you come close and settle again once you have gone
         if(l.w){if(!l.fly&&D<7.5&&Math.abs(b.v)>.6){l.fly=.001;l.a=Math.atan2(l.x-b.x,l.z-b.z)}if(l.fly){l.fly+=dt;const t=l.fly,e=t<1?t*t/2:t-.5,f=Math.sin(t*9)*.75+.12;l.m.position.set(l.home[0]+Math.sin(l.a)*e*5,l.home[1]+Math.min(16,e*1.9),l.home[2]+Math.cos(l.a)*e*5);l.m.rotation.y+=(((l.a-l.m.rotation.y+PI)%(2*PI)+2*PI)%(2*PI)-PI)*Math.min(1,dt*5);l.w.forEach((w,i)=>{w.visible=true;w.rotation.z=(i?-1:1)*f});if(t>30&&D>45){l.fly=0;l.m.position.set(l.home[0],l.home[1],l.home[2]);l.m.rotation.y=l.home[3];for(const w of l.w)w.visible=false}else if(t>11)l.m.visible=false}}
         // cats turn to look at you

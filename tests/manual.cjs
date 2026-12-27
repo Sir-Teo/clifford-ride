@@ -1,11 +1,11 @@
-// Run node tests/planner.cjs against the local server. Advance gameplay with a held clock.
+// Run node tests/manual.cjs against the local server. Advance gameplay with a held clock.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 
 async function test() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
-    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader']
+    args: ['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader', '--use-angle=swiftshader']
   });
   try {
     const page = await browser.newPage({
@@ -19,6 +19,7 @@ async function test() {
       await page.context().setOffline(true);
       page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Unexpected network request '+r.url())});
     }
+    await page.route('https://fonts.googleapis.com/**',r=>r.abort());
     const hold=() => {
       // Suppress draw submission. Hold the game clock and advance explicitly.
       const gl = WebGL2RenderingContext.prototype;
@@ -58,8 +59,10 @@ async function test() {
     assert(ids.includes('p广州番禺区毓贤学校'));
     const el=id=>page.locator('#'+id);
     const step=(n=2)=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
-    const state=()=>el('journey').getAttribute('data-state');
-    if(!singleFile){
+    // These checks need access to the same world module instance as the game.
+    const sourceBuild=await page.evaluate(()=>performance.getEntriesByType('resource')
+      .some(r=>r.name.endsWith('/world.js')));
+    if(!singleFile&&sourceBuild){
       await step(1);
       const map=await page.evaluate(async()=>{
         const W=await import('./world.js');
@@ -88,34 +91,21 @@ async function test() {
       assert.equal(map.obsolete,0);
       assert.equal(map.visible,map.expected);
     }
-    await el('bPlanner').tap();
-    assert(await el('planner').isVisible());
-    assert.equal(await el('tripFrom').locator('option').count(),19);
-    assert.equal(await el('tripTo').locator('option').count(),19);
-    assert.equal(await el('lengthValue').innerText(),'1.57 km');
-    assert.equal(await el('climbValue').innerText(),'23 m');
-    assert.equal(await el('positionDot').isVisible(),false);
-    await el('scrub').focus();
-    await page.keyboard.press('ArrowRight');
-    assert(await el('positionDot').isVisible());
-    assert.match(await el('scrub').getAttribute('aria-valuetext'),/^10 m · /);
-    await el('swapTrip').tap();
-    assert.equal(await el('tripFrom').inputValue(),'4');
-    assert.equal(await el('tripTo').inputValue(),'3');
-    await el('tripFrom').selectOption('3');
-    assert(await el('rideTrip').isDisabled());
-    assert(await el('scrub').isDisabled());
-    assert.match(await el('planNote').innerText(),/different places/);
-    await page.keyboard.press('Escape');
-    assert(!(await el('planner').isVisible()));
-    assert.equal(await page.evaluate(()=>ride.mode),'air');
-    await el('bPlanner').tap();
-    await el('tripTo').selectOption('11');
-    assert.match(await el('tripMap').getAttribute('aria-label'),/Main gate → Metro/);
-    await el('lightChoice').locator('button').nth(2).tap();
-    await el('rideTrip').tap();
+    assert.equal(await page.locator('#guidedRides,#bPlanner,#bCruise,#journey,#tip,#bLake').count(),0);
+    assert.equal(await page.evaluate(()=>typeof ride.setCruise),'undefined');
+    await el('bPlaces').tap();
+    const rows=el('placeList').locator('button');
+    assert.equal(await rows.count(),19);
+    await rows.filter({hasText:'Main gate'}).tap();
     await step();
-    assert.equal(await state(),'riding',errors.join(' ')||undefined);
+    assert.equal(await page.evaluate(()=>ride.mode),'ride');
+    const stopped=()=>page.evaluate(()=>[ride.bike.x,ride.bike.z,ride.bike.h,ride.bike.v]);
+    const start=await stopped();
+    await page.keyboard.press('c');
+    await step(60);
+    assert.deepEqual(await stopped(),start);
+    await page.keyboard.press('t');
+    await page.keyboard.press('t');
     assert.equal(await el('bTime').textContent(),'Night');
     await el('bMore').tap();
     assert.equal(await el('bRain').textContent(),'Rain');
@@ -123,31 +113,13 @@ async function test() {
     await el('bRain').tap();
     assert.equal(await el('bRain').getAttribute('aria-pressed'),'true');
     assert.equal(await el('bMore').getAttribute('aria-expanded'),'false');
-    assert.equal(await el('bCruise').getAttribute('aria-pressed'),'true');
-    await page.keyboard.down('a');
-    await step();
-    await page.keyboard.up('a');
-    assert.equal(await el('bCruise').getAttribute('aria-pressed'),'false');
-    await el('bCruise').tap();
-    const frames=await page.evaluate(()=>{
-      let i=0;
-      while(document.getElementById('journey').dataset.state==='riding' && i<14000){
-        ride.tick(.05);i++;
-      }
-      return i;
-    });
-    assert.equal(await state(),'arrived');
+    await step(120);
     const wet=()=>page.evaluate(()=>[ride.weather.rain.value,ride.weather.wet.value,
       ride.S.getObjectByName('Rain').visible,ride.PO.out.showers.value,ride.weather.clock.value]);
     // The reduced-motion setting disables falling drops and moving ripples.
     assert.deepEqual(await wet(),[1,1,false,true,0]);
-    assert.match(await el('tourNotice').textContent(),/Arrived · Metro/);
-    assert.equal(await el('bLake').textContent(),'View on map');
-    await el('bLake').focus();
-    await step(221);
-    assert(await el('bLake').isVisible());
     const end=await page.evaluate(()=>[ride.bike.x,ride.bike.z]);
-    await el('bLake').tap();
+    await el('bMap').tap();
     await step();
     assert.equal(await page.evaluate(()=>ride.mode),'air');
     assert.deepEqual(await wet(),[1,1,false,false,0]);
@@ -155,15 +127,10 @@ async function test() {
     assert(Math.hypot(centre[0]-end[0],centre[1]-end[1])<8);
     await el('bMore').tap();
     await el('bLang').tap();
-    await el('bPlanner').tap();
-    assert.equal(await el('planTitle').textContent(),'规划骑行');
-    await el('swapTrip').tap();
-    assert.match(await el('tripMap').getAttribute('aria-label'),/市广路站 → 祈福大道正门/);
-    await el('lightChoice').locator('button').nth(0).tap();
-    await el('rideTrip').tap();
-    await step(80);
-    assert.equal(await state(),'riding',errors.join(' ')||undefined);
-    assert.equal(await el('bTime').textContent(),'早晨');
+    await el('bMap').tap();
+    await step();
+    await page.keyboard.press('t');
+    assert.equal(await page.evaluate(()=>ride.mode),'ride');
     assert.equal(await el('bRain').textContent(),'下雨');
     assert.deepEqual(await wet(),[1,1,false,true,0]);
     await page.keyboard.press('r');
@@ -198,10 +165,11 @@ async function test() {
         tick(.05);
         samples.push(lamp.getX(0));
       }
-      return {count,parked,vehicles,samples,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
+      return {count,parked,vehicles,samples,carDraws:meshes.length-buses.length,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
     });
     assert.deepEqual(lights.parked,[[0,0],[0]]);
     assert.equal(lights.count,lights.vehicles);
+    assert.equal(lights.carDraws,1);
     assert.equal(lights.scooters,lights.helmets);
     assert.deepEqual(lights.samples.slice(0,5),[1,1,1,1,1]);
     assert.equal(lights.samples.at(-1),0);
@@ -226,7 +194,7 @@ async function test() {
     await step();
     assert.deepEqual(await page.evaluate(()=>window.contexts.map(c=>c.panners)),[4,4]);
     assert.deepEqual(errors,[]);
-    console.log('Rain, planner UI and bilingual guidance passed. Main gate to Metro',frames,'simulation steps');
+    console.log('Manual controls, map, traffic, audio, rain and language switching passed');
   } finally {
     await browser.close();
   }

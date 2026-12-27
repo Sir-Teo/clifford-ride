@@ -24,7 +24,7 @@ Use the [local server and browser setup](city-methods.md#running-the-checks). Th
 ```sh
 node --test tests/traffic-sound.test.mjs
 node tests/traffic-sound.cjs /tmp/clifford-passing.wav
-node tests/planner.cjs
+node tests/manual.cjs
 ```
 
 The stereo test renders the actual graph into an OfflineAudioContext. A sedan passes on the left after three seconds and a bus on the right after 8.7 seconds. The optional WAV isolates the traffic and raises its peak to about −3 dBFS for listening. The assertions use the original levels. They compare left and right channel energy, the same car behind a wall, a queue replacing all four sources, an inactive car and the return to the map. The planner test also checks the running, paused, muted and restored contexts during a ride.

@@ -20,15 +20,22 @@ export function outerCells(){
 
 export function outerDistricts(scene,sky){
   const cells=outerCells(),unit=new T.BoxGeometry(1,1,1);
-  const geometry=new T.InstancedBufferGeometry();
-  geometry.setAttribute('position',unit.attributes.position);
-  geometry.setAttribute('normal',unit.attributes.normal);
-  geometry.setAttribute('cell',new T.InstancedBufferAttribute(cells,4));
+  // Tile the silhouettes so a street view only submits the visible side
+  // of the valley. The shader displaces a shared cube into each 100 m cell.
+  const regions=new Map(),corner=new T.Vector3();
+  for(let i=0;i<cells.length;i+=4){
+    const x=cells[i],z=cells[i+1],h=cells[i+2];
+    const key=Math.floor(x/2500)*16+Math.floor(z/2500);
+    if(!regions.has(key))regions.set(key,{data:[],bounds:new T.Box3()});
+    const {data,bounds}=regions.get(key);
+    data.push(x,z,h,cells[i+3]);
+    bounds.expandByPoint(corner.set(x-50,-3.6,z-50));
+    bounds.expandByPoint(corner.set(x+50,h+7,z+50));
+  }
   // There is never a view from beneath the ground.
   const indices=Array.from(unit.index.array);
   indices.splice(18,6);
-  geometry.setIndex(indices);
-  geometry.instanceCount=cells.length/4;
+  unit.setIndex(indices);
   const material=new T.ShaderMaterial({
     uniforms:{land:sky.land,haze:{value:scene.fog.color},lightDir:sky.sd,rain:sky.rain,night:sky.star},
     vertexShader:`
@@ -74,9 +81,22 @@ export function outerDistricts(scene,sky){
         gl_FragColor=vec4(mix(air,colour,smoothstep(-2.,10.,at.y)),1.);
       }`
   });
-  const mesh=new T.Mesh(geometry,material);
-  mesh.frustumCulled=false;
-  mesh.name='Beyond the street map';
-  scene.add(mesh);
-  return mesh;
+  const group=new T.Group();
+  for(const {data,bounds} of regions.values()){
+    const geometry=new T.InstancedBufferGeometry();
+    geometry.setAttribute('position',unit.attributes.position);
+    geometry.setAttribute('normal',unit.attributes.normal);
+    geometry.setAttribute('cell',new T.InstancedBufferAttribute(new Float32Array(data),4));
+    geometry.setIndex(unit.index);
+    geometry.instanceCount=data.length/4;
+    // Include rounding at the exact corners of the shader-displaced cube.
+    geometry.boundingBox=bounds.expandByScalar(.01);
+    geometry.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+    const mesh=new T.Mesh(geometry,material);
+    mesh.name='Beyond the street map';
+    mesh.matrixAutoUpdate=false;
+    group.add(mesh);
+  }
+  scene.add(group);
+  return group;
 }

@@ -10,10 +10,19 @@ import {scooterWheels} from './scooter-wheels.js';
 import {merge,tintPaint} from './models.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 // zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
-function figure(woman){
-  const P=[],N=[],Z=[],K=[],add=(g,z,part)=>{g=g.index?g.toNonIndexed():g;P.push(...g.attributes.position.array);N.push(...g.attributes.normal.array);for(let i=0;i<g.attributes.position.count;i++){Z.push(z);K.push(part)}};
-  const loft=(rows,z,part,n=12)=>{const p=[],I=[];for(const[y,x,zz,a,b]of rows)for(let i=0;i<n;i++){const t=i/n*2*PI;p.push(x+Math.cos(t)*a,y,zz+Math.sin(t)*b)}for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();add(g,z,part)};
-  const orb=(x,y,z,a,b,c,zone,part,rx=0,cut=PI)=>{const g=new T.SphereGeometry(1,14,10,0,2*PI,0,cut);g.applyMatrix4(M(x,y,z,rx,0,0,a,b,c));add(g,zone,part)};
+function figure(woman,compact){
+  // All parts already have indices. Keep shared vertices through the
+  // pose and depth shaders instead of expanding them once per triangle.
+  const P=[],N=[],Z=[],K=[],indices=[];
+  function add(g,z,part){
+    const base=P.length/3;
+    for(const i of g.index.array)indices.push(base+i);
+    P.push(...g.attributes.position.array);
+    N.push(...g.attributes.normal.array);
+    for(let i=0;i<g.attributes.position.count;i++){Z.push(z);K.push(part)}
+  }
+  const loft=(rows,z,part,n=12)=>{if(compact)n=Math.max(6,Math.round(n/2));const p=[],I=[];for(const[y,x,zz,a,b]of rows)for(let i=0;i<n;i++){const t=i/n*2*PI;p.push(x+Math.cos(t)*a,y,zz+Math.sin(t)*b)}for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();add(g,z,part)};
+  const orb=(x,y,z,a,b,c,zone,part,rx=0,cut=PI)=>{const small=compact&&a<.03,g=new T.SphereGeometry(1,small?5:compact?8:14,small?4:compact?6:10,0,2*PI,0,cut);g.applyMatrix4(M(x,y,z,rx,0,0,a,b,c));add(g,zone,part)};
   const w=woman?.92:1,hip=woman?.165:.155;
   loft([[1.515,0,-.01,.052,.052],[1.49,0,-.01,.09,.064],[1.45,0,-.008,.165*w,.085],[1.38,0,0,.185*w,.108],[1.27,0,.008,.168*w,.112],[1.13,0,.004,.142*w,.098],...(woman?[[1.02,0,0,.146,.1],[.99,0,0,.14,.09]]:[[1.0,0,0,hip+.004,.116],[.9,0,0,hip+.014,.124]])],1,0,16);
   loft([[.97,0,0,hip-.008,.108],[.9,0,0,hip-.004,.11],[.83,0,0,hip*.9,.1]],2,0,16);
@@ -24,7 +33,7 @@ function figure(woman){
   for(const s of[-1,1]){const p=s<0?1:2,x=s*.082,leg=woman?0:2;loft([[.94,x,0,.086,.096],[.78,x,.004,.078,.084],[.6,x,.004,.062,.068],[.5,x,.002,.054,.06],[.36,x*.98,-.008,.052,.058],[.18,x*.97,-.004,.042,.046],[.07,x*.97,0,.044,.05]],leg,p);
     orb(x*.98,.045,.045,.044,.048,.122,4,p);orb(x*.98,.022,.045,.047,.022,.127,4,p);
     const a=s<0?3:4,X=s*.2*w;loft([[1.455,X*.86,-.005,.04,.045],[1.42,X,-.005,.053,.056],[1.3,X*1.06,-.005,.047,.05],[1.2,X*1.09,-.004,.046,.048]],1,a,10);loft([[1.24,X*1.08,-.004,.037,.038],[1.13,X*1.1,0,.034,.035],[1.0,X*1.12,.006,.032,.031],[.86,X*1.13,.012,.023,.02]],0,a,10);orb(X*1.13,.8,.018,.02,.062,.036,0,a)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zone',new T.Float32BufferAttribute(Z,1));g.setAttribute('part',new T.Float32BufferAttribute(K,1));return g}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('zone',new T.Float32BufferAttribute(Z,1));g.setAttribute('part',new T.Float32BufferAttribute(K,1));g.setIndex(indices);return g}
 // Keep colouring tied to each figure’s fixed clothing attributes. The gait
 // phase changes every step and would make skin and shoe colours flicker.
 const HEAD=`attribute float zone,part;attribute vec4 iA;attribute vec3 iTop,iBot,iHair;uniform float life;varying vec3 vC;
@@ -39,17 +48,19 @@ const time={value:0};
 function posed(){const m=new T.MeshStandardMaterial({roughness:.82,envMapIntensity:.7,side:T.DoubleSide}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
   m.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','vec3 lp=position,objectNormal=normal;pose(lp,objectNormal);'+COL).replace('#include <begin_vertex>','vec3 transformed=lp;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;')};
   d.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','vec3 transformed=position,ln=vec3(0.,1.,0.);pose(transformed,ln);vC=ln;')};return[m,d]}
-export function scooterModel(){const b=(x,y,z)=>new T.BoxGeometry(x,y,z),c=(r,h,n=10)=>new T.CylinderGeometry(r,r,h,n),o=(n=14)=>new T.SphereGeometry(1,n,10),L=[],q=(g,m,k)=>L.push([g,m,k]);
-  for(const z of[.62,-.56]){q(new T.TorusGeometry(.185,.05,8,22),M(0,.235,z,0,PI/2),'#131415');q(c(.13,.06,14),M(0,.235,z,0,0,PI/2),'#4c5053')}
+export function scooterModel(compact=false){const b=(x,y,z)=>new T.BoxGeometry(x,y,z),c=(r,h,n=10)=>new T.CylinderGeometry(r,r,h,n),o=(n=14)=>new T.SphereGeometry(1,compact?8:n,compact?6:10),L=[],q=(g,m,k)=>L.push([g,m,k]);
+  for(const z of[.62,-.56]){q(new T.TorusGeometry(.185,.05,compact?5:8,compact?14:22),M(0,.235,z,0,PI/2),'#131415');q(c(.13,.06,14),M(0,.235,z,0,0,PI/2),'#4c5053')}
   q(b(.3,.05,.5),M(0,.31,.12),'#1c1e1f');q(b(.32,.1,.46),M(0,.25,.12),'#fff');q(o(),M(0,.52,-.38,.12,0,0,.165,.2,.42),'#fff');q(o(),M(0,.78,-.22,.04,0,0,.15,.075,.38),'#17181a');
   q(o(),M(0,.62,.44,-.3,0,0,.2,.36,.09),'#fff');q(o(),M(0,.42,.62,0,0,0,.075,.1,.24),'#fff');q(c(.028,.62),M(0,.68,.5,-.25),'#2a2c2e');q(o(),M(0,.98,.42,0,0,0,.13,.1,.1),'#fff');q(o(10),M(0,.96,.51,0,0,0,.075,.055,.03),'#dfe6ff');
   q(c(.014,.62,8),M(0,1.03,.36,0,0,PI/2),'#26282a');for(const s of[-1,1]){q(c(.021,.12,8),M(s*.29,1.03,.36,0,0,PI/2),'#111');q(c(.006,.17,6),M(s*.2,1.12,.38,0,0,-s*.4),'#222');q(o(8),M(s*.24,1.2,.38,0,0,0,.05,.035,.012),'#1b1d1e')}
   q(b(.18,.05,.03),M(0,.6,-.79),'#c01616');q(b(.2,.13,.01),M(0,.44,-.8,.2),'#1f8a58');q(c(.012,.3,6),M(-.12,.15,.0,0,0,.5),'#333');return merge(L)}
 const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60','#e0a0a8'],TOP=['#e8e6e0','#24272b','#6f8fb0','#b7473c','#d8c48a','#4f6f57','#c98f9f','#8b8f94','#f2f0ea','#2f4468'],BOT=['#1d2126','#2c3a52','#4a4d50','#6d6250','#20262e','#8a8577'],SK=['#2a2e38','#7d3c46','#c9b89a','#3f5a6b','#1e2024'],HR=['#0b0a0a','#120d0b','#1b1310','#0b0a0a','#5c5a58'];
-export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
+export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
+  const view=compact&&camera?new T.Frustum():null;
+  const projection=new T.Matrix4(),bounds=new T.Sphere();
   const zebras=pedestrianCrossings(sites,W.at);
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
-  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // Moving and parked scooters share a scan, but only moving instances
   // need brake and wheel attributes and a stable plate across draw slots.
   const body=scoot.scoot[0],geometry=new T.BufferGeometry(),moving=scoot.scootM.clone();
@@ -121,7 +132,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
     }
     return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):run('walk',o.gone);
   };
-  return{people:all,dress,zebras,update(dt,x,z,on,n,bike,automatic,night=false,water=0){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
+  return{people:all,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
         o.r=null;
@@ -129,6 +140,14 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
       }
       first=true;return;
     }time.value+=dt;tick++;
+    if(view){
+      camera.updateMatrixWorld();
+      projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      view.setFromProjectionMatrix(projection);
+      // Allow for a scooter, limbs, and a long shadow at sunset. The entire
+      // crowd still walks, yields and participates in traffic outside the view.
+      bounds.radius=3+3/Math.max(.1,sunDirection.y);
+    }
     if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
     const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
@@ -146,7 +165,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
         if(o.rider)o.braking=v<.15||v<o.v-.1?.25:Math.max(0,(o.braking||0)-dt);
         o.v=(o.v??v)+(v-(o.v??v))*Math.min(1,dt*3);
         const step=o.v*dt;
-        const crossing=!o.rider&&zebras.update(o,dt,step,veh,all,bike,automatic);
+        const crossing=!o.rider&&zebras.update(o,dt,step,veh,all,bike);
         if(!crossing&&!advance(o,step,o.rider?roll:walk,r)){
           zebras.release(o);
           o.r=null;o.x=null;continue;
@@ -182,7 +201,10 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
         const stride=(o.gait?.stride??o.who.step)*o.S;
         o.gone=(o.gone??o.i*.31)+g/stride;
       }
-      const K=kinds[o.w],c=cnt[o.w]++,y=surf(o.x,o.z);
+      const y=surf(o.x,o.z);
+      if(view)bounds.center.set(o.x,y+1,o.z);
+      const visible=!view||view.intersectsSphere(bounds);
+      if(!visible&&!o.rider)continue;
       p0.set(o.x,y,o.z);
       q0.setFromAxisAngle(UP,o.h);
       const fit=o.rider&&folk?o.who.fit:null,size=fit?.scale??(folk?o.S:o.s);
@@ -190,6 +212,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
         const travel=Math.max(0,gx*Math.sin(o.h)+gz*Math.cos(o.h));
         o.travel=(o.travel||0)+travel;
         alignScooter(o,dt,o.h-oldHeading,travel,axles,ground,lift,p0,q0,angle);
+        if(!visible)continue;
         bikes.setMatrixAt(sc,mx.compose(p0,q0,s0.setScalar(1)));
         bikes.setColorAt(sc,o.paint);
         ids?.setX(sc,o.i-NP);
@@ -201,6 +224,7 @@ export function makeLife({S,touch,W,advance,dodge,surf,veh,blocked,scoot,lift=()
         helmets.setColorAt(sc,o.shell);
         sc++;
       }
+      const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
         const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
         if(n>=l.iF.count)continue;

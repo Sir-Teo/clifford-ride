@@ -1,6 +1,6 @@
 # 绿怡花园十八街
 
-[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). The guided ride follows the street east for 52 metres at up to 9.1 km/h. The rider glances up at the houses on the left, faces the street again, then slows down over the last 28 metres. It turns the camera towards the courtyard as the bike stops. Drag to look around or take over the bike at any time. The automatic camera turn is disabled when the browser requests reduced motion.
+[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). Pedal east for 52 metres and look to the right for the courtyard. On a touch screen, drag up to pedal and sideways to steer.
 
 On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
 
@@ -23,7 +23,7 @@ Turn around [inside the courtyard](https://teozeng.dev/clifford-ride/#portico) t
 
 The [view through the handrail](https://teozeng.dev/clifford-ride/#terrace) uses the line between the crest and the red no-entry sign to estimate the camera position on the western landing. The three bays of black ironwork and the two tiled posts frame both globe lamps. The slight angle of the rail and the lower lattice are estimates. The [projection check](../tests/garden-lane.test.mjs) compares the crest, sign centre and both ends of the handrail with the 16∶9 image. Compare the same scene [over the railing](https://teozeng.dev/clifford-ride/#garden). The newer photographs show the dark infill below the rosettes, a small latch, a round glossy crown on the left and lighter, open foliage on the right. They also show two scooters and a [white car followed by a grey car](luyi-verge.md) farther along the fence. The older view informed the near parking angle. Vehicles changed between photographs. The ride shows the white Mercedes at the gate and the black Infiniti farther along the fence.
 
-Switch views with the menu under the house name. Drag to turn your head and zoom with the wheel or a pinch. The camera stays put when zooming. Use **Ride 18th Street** to return to the beginning of the guided ride. Distances between the house, gate and lane, concealed sides of the villa and the position of the landing are estimates. The source photographs and actual registration marks are omitted.
+Switch views with the menu under the house name. Drag to turn your head and zoom with the wheel or a pinch. The camera stays put when zooming. Use **Ride 18th Street** to place the bike at the start of the street. Distances between the house, gate and lane, concealed sides of the villa and the position of the landing are estimates. The source photographs and actual registration marks are omitted.
 
 ## Reading the corner plan
 
@@ -80,7 +80,7 @@ Street photos elsewhere in the garden show arched porticos, black diamond railin
 
 [Terrace details and reference photographs](garden-terraces.md) show the iron railings, sheltered balconies and service doors used in the other detached rows.
 
-[Ride east on 九街](https://teozeng.dev/clifford-ride/#ride9). Detached homes are on your left. On the right, each wide roof covers two street entrances and two more facing 八街. The guided bike follows about 30 metres at up to 9 km/h. The camera turns with distance so a traffic stop also pauses the turn. Drag to look around, steer to take over or enable reduced motion to keep looking straight ahead.
+[Ride east on 九街](https://teozeng.dev/clifford-ride/#ride9). Detached homes are on your left. On the right, each wide roof covers two street entrances and two more facing 八街.
 
 * **96 more detached villas.** Compare [00:30](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=30) and the reverse angle at [01:35](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=95). Outside the two rows on 十八街 the model puts the long wing on the west, even when the entrance faces the opposite street. The [hip roof](../garden-row-roof.js) follows both arms, with an open valley at the inside corner. The top floor steps back about six metres from the garden. Some lower verandas have been enclosed and some roof terraces have light canopies.
 * **28 broad buildings.** The [00:15 preview](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=15) and [opposite view at 02:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=120) show low hipped roofs, long window bands and garden fronts on both sides. An [Anjuke listing](https://gz.zu.anjuke.com/fangyuan/4841845069045766) distinguishes 田字型 and detached villas. The [southern model](../garden-block.js) interprets the wider roofs as four quarters, with one shared hip, occasional rooflights and separate entrances. The precise boundaries, number of households and modifications to each building remain uncertain.
@@ -113,7 +113,7 @@ The [lettering sheet](../tex/garden-lettering.png) keeps the signs and couplets 
 
 ## Verification
 
-Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` runs the 九街 clip route, checks both ways of starting the 十八街 ride and verifies the gate position on phone and desktop screens. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/planner.cjs` to check the planner outlines and overhead cars. The original export retains all 5,785 building records.
+Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` checks manual street starts and touch controls. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/manual.cjs` against the source server to check outlines and parked cars.
 
 After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).
 

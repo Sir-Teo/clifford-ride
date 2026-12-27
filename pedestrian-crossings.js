@@ -41,12 +41,12 @@ function occupied(c,f,hx,hz,front,width,decel){
   return hit.gap<1.35+hit.k*(decel?stopping(f.v,decel):Math.max(0,f.v)*2.5);
 }
 
-function clear(c,vehicles,people,bike,automatic){
+function clear(c,vehicles,people,bike){
   for(const f of vehicles)if(f.x!=null && f.r &&
     occupied(c,f,Math.sin(f.h),Math.cos(f.h),f.bus?5.3:2.5,f.bus?1.25:1,7))return false;
   for(const o of people)if(o.rider && o.x!=null && o.r &&
     occupied(c,o,Math.sin(o.h),Math.cos(o.h),.85,.36,2.8))return false;
-  return !bike || !occupied(c,bike,Math.sin(bike.h),-Math.cos(bike.h),1,.4,automatic?5:0);
+  return !bike || !occupied(c,bike,Math.sin(bike.h),-Math.cos(bike.h),1,.4,0);
 }
 
 export function pedestrianCrossings(sites,at){
@@ -86,7 +86,7 @@ export function pedestrianCrossings(sites,at){
     }
     o.cross=o.plan=null;
   }
-  function update(o,dt,step,vehicles,people,bike,automatic){
+  function update(o,dt,step,vehicles,people,bike){
     if(!o.cross){
       const marks=paths.get(o.r);
       if(o.plan && o.plan.r!==o.r)o.plan=null;
@@ -110,7 +110,7 @@ export function pedestrianCrossings(sites,at){
       c.wait+=dt;
       const heading=Math.atan2(o.side*c.tz,-o.side*c.tx);
       o.h+=Math.atan2(Math.sin(heading-o.h),Math.cos(heading-o.h))*Math.min(1,dt*6);
-      if(c.wait>.7 && clear(c,vehicles,people,bike,automatic))c.started=true;
+      if(c.wait>.7 && clear(c,vehicles,people,bike))c.started=true;
       else if(c.wait>8){
         // A parked rider or gridlock can block the crossing indefinitely.
         // Continue along the original pavement instead of entering traffic.
