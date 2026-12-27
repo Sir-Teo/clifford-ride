@@ -47,7 +47,7 @@ test('the profiled hospital selects one courtyard and both stepped parts of No. 
   assert.equal(hospitalCourtPart(919,{height:23.736}),undefined);
   assert.equal(render([]).plants.length,0);
   assert.equal(hall.fans.length,24);
-  assert.deepEqual(hall.signs.map(s=>s.label),['三 号 楼']);
+  assert.deepEqual(hall.signs.map(s=>s.label),['祈 福 医 院','三 号 楼','祈 福 御 膳 坊','CLIFFORD HERBAL CUISINE']);
   assert.equal(porch.signs[0].label.replaceAll(' ',''),'祈福医院');
 });
 
@@ -151,11 +151,11 @@ test('paving follows the full turn beneath both No. 3 canopies and the ride stay
     if(x> -391.6&&z< -616)east++;
   }
   assert.ok(south>100&&east>100);
-  for(const [x,z] of [[-390,-619],[-390,-613],[-398,-613],[-412,-613]]){
+  for(const [x,z] of [[-390,-619],[-390,-613],[-398,-613],[-412,-613],[-402,-607],[-430,-602]]){
     assert.equal(southCourtLift(x,z,ground),.075);
     assert.ok(southCourtBlocked({x,z,k:0}));
   }
-  for(const [x,z] of [[-390,-633],[-380,-618],[-402,-607]])assert.equal(southCourtLift(x,z,ground),0);
+  for(const [x,z] of [[-390,-633],[-380,-618],[-392,-607]])assert.equal(southCourtLift(x,z,ground),0);
 });
 
 test('the lobby image spans the sliding doors continuously without repeating at every pane',()=>{
@@ -181,4 +181,25 @@ test('the garden floor and equipment bases meet the decks below the parapets',()
     const t=tops.find(t=>W.inside(t.p,p.x,p.z));
     assert.ok(t&&p.y<t.top-.95&&p.y+p.h>t.top-.95);
   }
+});
+
+test('the tiled No. 3 island has five tall palms and open access from each end',()=>{
+  const palms=hall.plants.filter(t=>t.k===1&&t.s>1);
+  assert.equal(palms.length,5);
+  const bed=hall.walls.find(p=>p.w>25);
+  for(const p of palms){
+    assert.ok(Math.abs(p.x-bed.x)<bed.w/2-.8&&Math.abs(p.z-bed.z)<.1);
+    assert.ok(p.s*p.stretch*7.5>11&&p.s*p.stretch*7.5<14);
+    assert.equal(southCourtLift(p.x,p.z,ground),.075);
+  }
+  for(const [x,z] of [[-430,-606],[-400.42,-606],[-414.6,-613]]){
+    assert.ok(hall.walls.every(t=>Math.abs(t.x-x)>t.w/2+.69||Math.abs(t.z-z)>t.d/2+.69));
+    assert.equal(southCourtLift(x,z,ground),.075);
+  }
+  const [entry,number,cuisine,english]=hall.signs;
+  assert.ok(Math.abs(entry.x-number.x)<.05&&number.y>entry.y+16);
+  assert.ok(cuisine.x<entry.x-10&&cuisine.y>english.y);
+  const lamps=hall.parts.filter(t=>t.w===.133&&t.m==='clinicLight');
+  assert.equal(lamps.length,11);
+  assert.ok(lamps[5].z>lamps[0].z+.94&&lamps[5].z>lamps.at(-1).z+.94);
 });

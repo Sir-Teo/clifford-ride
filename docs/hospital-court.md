@@ -14,7 +14,15 @@ The hospital [describes elevated gardens](https://clifford-hospital.org/about/se
 
 The hospital's [visitor guide](https://www.clifford-hospital.org/news/index_13197.html) and [clinic opening announcement](https://www.clifford-hospital.org/news/index_7022.html) identify the building. The [October 2025 move](https://www.clifford-hospital.org/news/index_15036.html) makes the earlier clinic signage obsolete.
 
-Looking north from road 67, the model centres a rounded entrance across both parts of the hall. The older obliques show four bays on each side with paired short openings above and a light roof bordered by service equipment. The canopies around the southeast corner are clearest in 2022. Their current extent, the smaller side and rear openings, and details of the roof units remain uncertain. A continuous paved walk turns under both covers. The entrance signs, backlit lobby behind the sliding doors and paving under the canopies are interpretations. The available views do not resolve the lettering or the ground-floor fittings.
+Looking north from road 67, the model centres a rounded entrance across both parts of the hall. The older obliques show four bays on each side with paired short openings above and a light roof bordered by service equipment. The canopies around the southeast corner are clearest in 2022. Their current extent, the smaller side and rear openings, and details of the roof units remain uncertain. A continuous paved walk turns under both covers.
+
+### The public face on 鸿福路
+
+The 28 December 2022 [head-on panorama](https://map.baidu.com/@12616077.01,2612000.04,19z#panoid=09004800122212280901388746P&panotype=street&heading=0&pitch=9&l=19&tn=B_NORMAL_MAP) shows five tall palms, green and red shrubs behind a small square-tiled wall, a bowed band of entrance glass and a layered portico. A closer [view on the same road](https://map.baidu.com/@12616073.04,2612004.25,19z#panoid=09004800122212280845472926P&panotype=street&heading=344&pitch=6&l=19&tn=B_NORMAL_MAP) resolves shallow arches above the windows, pale corner piers, lamps and the sign 祈福御膳坊 above a second entrance on the left. The [approach from the west](https://map.baidu.com/@12616058.12,2612000.27,19z#panoid=09004800122212280901363276P&panotype=street&heading=48&pitch=4&l=19&tn=B_NORMAL_MAP) shows a short flight of steps, planters and portable yellow rails.
+
+The [entrance model](../hospital-herbal.js) retains the mapped footprint and uses the 45.9 m frontage as a scale for the estimated 25.4 m island and 10.6 m canopy. Both ends of the bed remain accessible. Ride north at x = −430 m past the western end to approach the dining door, or at x = −398.44 m for the eastern covered walk. The palm heights, distribution of shrubs, windows, cover, barrier positions, lamp spacing, doorway lettering and night lighting are estimates. The central plaque uses the hospital name because the clinic moved. The dining sign illustrates what was visible in 2022. Current tenants have not been confirmed.
+
+Run `node --test tests/hospital-court.test.mjs` for the windows, grade, planting, collision and approach checks.
 
 ## Aerial checks
 

@@ -1,6 +1,7 @@
 // The south entrance to No. 2 and the stepped dining hall.
 // Local u increases to the viewer's right, d points out of each wall.
 // The hospital model in architecture.js checks the four original rings.
+import {hallPorch,herbalDoor,hallBed,hallRails} from './hospital-herbal.js';
 export function hospitalCourtPart(index,part){
   if(index===918&&part?.height===24.5)return 'hall';
   if(part?.base===918&&part.height===19.8)return 'east';
@@ -35,7 +36,7 @@ function apronWidth(d){
 // Match the paving grid along the edge of the existing entrance apron.
 const turn=22.93,outer=29.56,canopyDepth=7*16.3/19,returnEnd=-13.6;
 function westPaved(u,d){
-  return d>=0&&d<=16.3&&Math.abs(u)<=9.5||
+  return d>=0&&d<=18.48&&u>=-21.4&&u<=19.6||
     u>=9.5&&u<=outer&&d<=canopyDepth&&d>=(u<turn?0:returnEnd);
 }
 export function southCourtLift(x,z,ground){
@@ -44,7 +45,7 @@ export function southCourtLift(x,z,ground){
     const [u,d]=east.local(x,z);
     if(d>=0&&d<=22.2&&Math.abs(u)<=apronWidth(d))return ramp(ground,u,d,ground(x,z));
   }
-  if(x> -425&&x< -384){
+  if(x> -437&&x< -384){
     const [u,d]=west.local(x,z);
     if(westPaved(u,d))return .075;
   }
@@ -61,7 +62,7 @@ export function southCourtBlocked({x,z,k}){
   }
   if(x> -438&&x< -381&&k<3){
     const [u,d]=west.local(x,z);
-    return westPaved(u,d)||(d> -2&&d<17.8&&Math.abs(u)<4.4)||
+    return westPaved(u,d)||(d> -2&&d<18.75&&u> -22.61&&u<20.6)||
       (u>2&&u<30&&d> -19.8&&d<7.2);
   }
   return false;
@@ -130,6 +131,9 @@ function paving(F,westSide=false){
         W.lin(edge?'#b9ab95':'#eadfc8'));
     }
   }
+  strip(-21.4,19.6,16.3,18.48,39,3,false);
+  strip(-21.4,-9.5,0,16.3,11,19,false);
+  strip(9.5,19.6,canopyDepth,16.3,10,12,false);
   strip(9.5,turn,0,canopyDepth,14,7,false);
   strip(turn,outer,0,canopyDepth,7,7,true);
   strip(turn,outer,returnEnd,0,7,15,false);
@@ -427,7 +431,7 @@ function hallElevation(F,top){
 // The strip at the east end steps down by one floor. All storeys share
 // the same sill line and the four bays on either side of the main arch
 // carry uninterrupted horizontal belts up to the lower parapet.
-function diningFront(W,hall,wing){
+function diningFront(W,hall,wing,plants){
   const f=face(W,west,hall.lo);
   const {pane,block,cap,corner,light,L}=f;
   const top=hall.top-hall.lo,low=wing.top-hall.lo,dash=.33*L;
@@ -439,6 +443,7 @@ function diningFront(W,hall,wing){
   cap((dash-L/2)/2,top-.51,.13,dash+L/2-.15,.75);
   cap((dash+L/2)/2,low-.51,.13,L/2-dash-.15,.75);
   for(const side of [-1,1]){
+    for(let j=0;j<3;j++)block(side*(8.83+j*4.58),-.61,.214,.585,19.36,.5,cream);
     for(let j=0;j<4;j++){
       const u=side*(6.54+4.58*j),end=u>dash?4:5;
       for(let k=0;k<end;k++){
@@ -446,16 +451,26 @@ function diningFront(W,hall,wing){
         if(k===4){
           for(const a of [-.85,.85])light(u+a,sill,1.32,2.2,72+j*31+a*20);
         }else{
-          const w=3.21;
-          pane(u-w/2-.09,u+w/2+.09,sill-.09,sill+2.41,.124,shadow);
-          const tint=['#889fa2','#788d94','#93a5a9','#a8b3b2'][(7*j+3*k+side+2)%4];
-          const a=(j+2*k+side+1)%3?3:0;
-          pane(u-w/2,u+w/2,sill,sill+2.32,.156,tint,'foyer',
-            [[a,0],[3-a,0],[3-a,1],[a,1]]);
-          for(const a of [-.535,.535])block(u+a,sill,.185,.06,2.32,.094,bronze,'metal');
-          block(u,sill-.23,.211,3.62,.174,.44,stone);
-          block(u,sill+1.79,.201,3.32,.068,.086,bronze,'metal');
-          block(u,sill+2.43,.21,3.51,.12,.51,white);
+          const w=3.91;
+          const tint=['#83a399','#698c82','#91a497','#a6b5a7'][(7*j+3*k+side+2)%4];
+          const a=(j+2*k+side+1)%3?3:0,y=sill-.27;
+          // The upper glazing follows a shallow segmental arch. Keep the
+          // glass image continuous beneath the four pale lintel segments.
+          const n=k===3?6:1,head=t=>y+3.09+(k===3?.51*(1-(2*t-1)**2):0);
+          for(let i=0;i<n;i++){
+            const t=i/n,T=(i+1)/n,l=u+(t-.5)*w,r=u+(T-.5)*w;
+            const v=q=>a+q*(3-2*a);
+            pane(l,r,y,head(t),.156,tint,'foyer',
+              [[v(t),0],[v(T),0],[v(T),1],[v(t),1]],undefined,head(T));
+            W.buf('plain',f.x,f.z).quad(f.P(l,head(t),.202),f.P(r,head(T),.202),
+              f.P(r,head(T)+.161,.202),f.P(l,head(t)+.161,.202),
+              [Math.sin(f.angle),0,Math.cos(f.angle)],[[0,0],[1,0],[1,1],[0,1]],W.lin(white));
+          }
+          for(const t of [0,1/3,2/3,1])
+            block(u+(t-.5)*w,y,.185,.056,head(t)-y,.094,bronze,'metal');
+          block(u,y-.174,.211,4.09,.157,.44,stone);
+          block(u,y+2.56,.201,3.89,.068,.086,bronze,'metal');
+          if(k<3)block(u,y+3.22,.21,4.08,.12,.51,white);
         }
       }
     }
@@ -467,12 +482,11 @@ function diningFront(W,hall,wing){
     block(side*4.31,-.67,.179,.69,23.29,.49,cream);
     block(side*4.65,0,.196,.142,22.53,.52,stone);
   }
-  arch(f,6.35,4.33,19.01,2.11,6,6);
+  hallPorch(f);
   doors(f,6.36,4.55,-.428);
-  block(0,4.1,.72,8.28,.335,1.64,white);
-  block(0,4.43,.72,8.36,.112,1.69,stone);
-  block(0,20.29,.13,8.94,1.91,.38,cream);
-  W.sign('三 号 楼',...f.P(0,21.19,.356),f.angle,5.16,1.32,{fg:teal,glow:.51,fill:.94});
+  herbalDoor(f,plants);
+  hallBed(f,plants);
+  hallRails(f);
   paving(f,true);
 }
 
@@ -548,11 +562,11 @@ function cornerCovers(f,g){
     for(let j=0;j<=cols*3;j++)block(u+(j/(cols*3)-.5)*w,H+.147,d,.072,.067,depth,stone);
   }
 }
-function diningHall(W,hall,wing){
+function diningHall(W,hall,wing,plants){
   const [nw,sw,se,ne]=hall.p,[,,,outerNE]=wing.p,outerSE=wing.p[2];
   const side=p=>face(W,axis(p),hall.lo);
   const top=hall.top-hall.lo,low=wing.top-hall.lo;
-  diningFront(W,hall,wing);
+  diningFront(W,hall,wing,plants);
   const flank=side([outerSE,outerNE]);
   sideWindows(flank,low,4,8,273);
   sideWindows(side([nw,sw]),top,5,8,305);
@@ -575,6 +589,6 @@ export function makeHospitalSouth(W){
     roofGarden(W,parts.court,plants);
     plantedIslands(W,plants);
   }
-  if(parts.hall&&parts.east)diningHall(W,parts.hall,parts.east);
+  if(parts.hall&&parts.east)diningHall(W,parts.hall,parts.east,plants);
   return plants;
 }
