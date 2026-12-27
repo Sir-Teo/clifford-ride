@@ -669,7 +669,8 @@ function ribbonStations(r,a,b){
 }
 // On 鸿福路 the two inner edges face a retaining wall and planting beds.
 // On road 120 gateRoundabout supplies the entire inside apron.
-const medianEdge=(r,x,side,d)=>side<0&&(r.i===120||tunnel&&(
+const medianEdge=(r,x,side,d)=>D.mingwang&&r.i===437&&side>0&&d>r.len-21||side<0&&(r.i===120||
+  D.mingwang&&(r.i===11||r.i===568)&&x>=697&&x<=789||tunnel&&(
   (r.i===11||r.i===568)&&x>348&&x<580||
   r.i===188&&d>27.5&&d<376.5));
 function ribbon(m,r,cols,yo,uv,shut){

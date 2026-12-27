@@ -57,6 +57,9 @@ function onPaving(p,x,z){
 // row against the garage drive and the real perimeter lights stay put.
 export function mingwangBlocked({x,z,k},includeNorth=true){
   if(k>2)return false;
+  // Surveyed palms replace the generated broadleaf trees at the bend.
+  if(x>695&&x<782&&z> -606.5&&z< -595.9)return true;
+  if(x>790&&x<817&&z> -609&&z< -590)return true;
   // The south apron is paved right up to the road. Only the sparse
   // planter trees appear here in the 2022 drive along the shop front.
   if(x>737&&x<797&&z> -636&&z< -615)return true;

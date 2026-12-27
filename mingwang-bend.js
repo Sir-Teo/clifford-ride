@@ -1,0 +1,85 @@
+// The two planted islands and brick pedestrian refuge opposite 4座.
+// Photographs and estimated fit in docs/mingwang.md.
+import {palmBed} from './hongfu-gardens.js';
+
+const crossing=758.75,up=[0,1,0];
+const north=x=>-610.5+.6*(x-721.7)/65.5+4.501;
+const south=x=>(x>749.1?-590.8+(x-749.1)/35.9:-590.8+4.1*(x-749.1)/148.4)-4.502;
+const centre=x=>(north(x)+south(x))/2;
+const radius=x=>(south(x)-north(x))/2-.353;
+
+// Move both stripes together, including the lane paint, walker endpoints
+// and pavement strips. Keep the usual offsets if either arm changes.
+export function bendCrossings(roads,marks){
+  const east=roads[11],west=roads[568];
+  if(east?.p[8]?.join()!=='749.1,-590.8'||east.p[9]?.join()!=='785,-589.8'||
+     west?.p[0]?.join()!=='787.2,-609.9'||west.p[1]?.join()!=='721.7,-610.5'||
+     !marks.has(east)||!marks.has(west))return;
+  // The spur next to the green hoarding is unmarked. A procedural
+  // T junction here would leave a crossing and pavement in the turn.
+  const spur=roads[437];
+  if(spur?.p.at(-1)?.join()==='785,-589.8'&&spur.p.at(-2)?.join()==='787.2,-609.9'&&
+     marks.get(spur)?.at(-1)>spur.len-10)marks.get(spur).pop();
+  for(const [r,i,j] of [[east,8,marks.get(east).length-1],[west,0,0]]){
+    const ratio=(crossing-r.p[i][0])/(r.p[i+1][0]-r.p[i][0]);
+    marks.get(r)[j]=r.L[i]+ratio*(r.L[i+1]-r.L[i]);
+  }
+}
+
+function base({ground,buf}){
+  const batch=buf('road',760,-600);
+  let last;
+  for(let i=0;i<=62;i++){
+    const x=696+i*1.4,a=north(x),b=south(x);
+    const row=Array.from({length:9},(_,j)=>{
+      const z=a+(b-a)*j/8+(j===0?-.126:j===8?.126:0);
+      return [x,ground(x,z)+(j===0||j===8?.141:.165),z];
+    });
+    if(last)for(let j=1;j<row.length;j++){
+      const q=[row[j],row[j-1],last[j-1],last[j]];
+      batch.quad(...q,up,q.map(([x,,z])=>[x*.21,z*.21]),[.969,.95,.927]);
+    }
+    last=row;
+  }
+}
+
+function refuge({patch,ball,cyl,solid,ground,rng}){
+  const random=rng(756),a=crossing-2.58,z=north(a)+.25;
+  patch(a,z,a+5.16,south(a)-.15,28,(g,w,d)=>{
+    g.fillStyle='#845e56';g.fillRect(0,0,w,d);
+    for(let j=0;j<d/.2;j++)for(let i=-1;i<w/.4;i++){
+      g.fillStyle=['#bc8471','#b97f71','#b47969','#be826a'][Math.floor(random()*4)];
+      g.fillRect(.4*i+.2*(j%2),j*.2,.38,.184);
+    }
+    g.fillStyle='#cebfa8';g.fillRect(0,0,w,.17);g.fillRect(0,d-.17,w,.17);
+  },.207);
+  // Four stone spheres on low round plinths line the north edge.
+  for(const offset of [-1.725,-.575,.575,1.725]){
+    const x=crossing+offset,Z=z+.375,g=ground(x,Z);
+    cyl('plain',x,g+.165,Z,.23,.148,'#9f9a93',12,.184);
+    ball('plain',x,g+.499,Z,.222,'#bdbab4');
+    solid(x,Z,.414,.414);
+  }
+}
+
+export function mingwangBend(site){
+  const {ground,box}=site;
+  base(site);
+  palmBed(site,698.45,crossing-2.58,centre,radius);
+  palmBed(site,crossing+2.58,772.48,centre,radius);
+  refuge(site);
+  const items=[];
+  for(const [i,x]of [703.6,710.4,717.1,724.3,731.2,738.1,745.4,751.6,764.1,769.5].entries()){
+    const z=centre(x),y=ground(x,z);
+    items.push({x,z,y:y+.57,k:1,s:.525+.055*Math.cos(i*2.5),stretch:1.21+.057*Math.sin(i*3.7),
+      azimuth:i*2.4,c:[.89,1.04,.74]});
+    // Three sloped supports tied around each narrow trunk.
+    for(let j=0;j<3;j++){
+      const a=j*2*Math.PI/3+i*.84;
+      box('metal',x+.407*Math.sin(a),y+.828,z+.407*Math.cos(a),.053,.053,1.72,
+        '#b1a78e',a,1.134);
+    }
+    site.cyl('metal',x,y+2.39,z,.126,.133,'#595340',8);
+  }
+  return items;
+}

@@ -1,5 +1,6 @@
 // Warning tiles at the ends of the existing pedestrian crossings.
 import * as T from './lib/three.module.min.js';
+import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
 import {at,ground,roadY,kerbCuts,Buf} from './world.js';
 
@@ -38,6 +39,7 @@ export function zebraCrossings(roads){
       crossings.set(road,[...ds,d].sort((a,b)=>a-b));
     }
   }
+  bendCrossings(roads,crossings);
   return crossings;
 }
 

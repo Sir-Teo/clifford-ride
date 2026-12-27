@@ -32,15 +32,14 @@ function crossover({buf,ground}){
 
 // Cross section moving inward from the edge line, over the stone,
 // the light-green outer hedge, then the taller central planting.
-function island({ground,buf,mats,walls},start,end){
+export function palmBed({ground,buf,mats,walls},start,end,axis=middle,radius=x=>(south(x)-north(x))*.5-.35){
   const kerb=buf('kerb',start,-603),paint=buf('white',start,-603);
   const leaves=buf(mats?.fuyiLeaves?'fuyiLeaves':'hedge',start,-603);
   const centre=buf('hedge',start,-603);
-  const radius=x=>(south(x)-north(x))*.5-.35;
   const a=start+radius(start),b=end-radius(end),n=Math.ceil((b-a)/1.32);
   let distance=0;
   function row(x,t){
-    const z=middle(x),u=Math.cos(t),v=Math.sin(t),r=radius(x);
+    const z=axis(x),u=Math.cos(t),v=Math.sin(t),r=radius(x);
     const points=[];
     function add(R,h){
       const X=x+u*R,Z=z+v*R;
@@ -109,7 +108,7 @@ export function hongfuGardens(site){
   crossover(site);
   const items=[];
   for(const [a,b,n] of [[481.92,514,5],[536,580,7]]){
-    island(site,a,b);
+    palmBed(site,a,b);
     for(let i=0;i<n;i++){
       const x=a+4+(b-a-8)*i/(n-1),z=middle(x),y=ground(x,z);
       items.push({k:1,x,z,y:y+.32,s:.86+.081*Math.cos(i*2.42+a),stretch:.92+.061*Math.sin(x),
