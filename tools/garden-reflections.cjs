@@ -11,7 +11,7 @@ const {resolve}=require('node:path');
 async function bake(){
   const junction=process.argv.includes('--junction');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
-    args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-dev-shm-usage']});
+    args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
   try{
     const page=await browser.newPage({viewport:{width:512,height:512}});
     const errors=[];
@@ -19,6 +19,8 @@ async function bake(){
     page.on('console',m=>{if(m.type()==='error'&&m.text().includes('Shader'))errors.push(m.text())});
     // Freeze the simulation before the first animation update.
     await page.addInitScript(()=>{
+      let seed=34;
+      Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
       const request=window.requestAnimationFrame;
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:request(fn);
     });
@@ -30,9 +32,14 @@ async function bake(){
     await page.evaluate(async()=>{
       const W=await import('./world.js');
       const T=await import('./lib/three.module.min.js');
-      const {S,R,tick}=ride;
+      const {S,R,tick,life,bike}=ride;
       tick(.016);
-      const sky=S.children.find(o=>o.renderOrder===-10&&o.isMesh);
+      // No pedestrians or moving scooters in the stationary reflection.
+      life.update(0,bike.x,bike.z,false,0,bike);
+      // Drawing the sky last saves fill rate. Its draw order can change
+      // independently of the uniforms used to render clouds and sun.
+      const sky=S.children.find(o=>o.isMesh&&o.material.uniforms?.stormCloud&&
+        o.material.uniforms.sd&&o.material.side===T.BackSide);
       if(!sky)throw Error('No sky dome');
       sky.visible=false;
       // Traffic and bus wheels share their instance matrices. Do not
@@ -92,6 +99,15 @@ async function bake(){
         R.render(quad,cam);
         const data=new Uint8Array(512*256*4);
         R.readRenderTargetPixels(rect,0,0,512,256,data);
+        // A visible dome bakes the daytime sky into the glass at night.
+        // An empty capture also encodes as a perfectly valid WebP.
+        let clear=0,opaque=0;
+        for(let j=3;j<data.length;j+=4){
+          if(data[j]===0)clear++;
+          if(data[j]===255)opaque++;
+        }
+        if(clear<256||opaque<5120||R.getContext().isContextLost())
+          throw Error('Invalid street reflection '+[name,i,clear,opaque].join(' '));
         const img=ctx.createImageData(512,256);
         for(let y=0;y<256;y++)img.data.set(data.subarray(y*2048,(y+1)*2048),(255-y)*2048);
         ctx.putImageData(img,0,i*256);
