@@ -147,7 +147,8 @@ const destinations = [['祈福大道','Clifford Avenue',0,'r'],
   ['康怡居','Kangyi homes',1,'z','祈福新邨康怡居'],
   ['祈福新邨E区','Zone E villas',1],
   ['祈福名都','Mingdu towers',2],
-  ['倚云居','Hillside towers',2,'z','祈福新邨倚云居']];
+  ['倚云居','Hillside towers',2,'z','祈福新邨倚云居'],
+  ['千色园','Qianse Garden',2,'p']];
 
 export function mapPlaces(data,roads) {
   const pins=[];

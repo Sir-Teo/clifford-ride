@@ -109,11 +109,11 @@ const choices=[
   ['up','Most climbing','上升最多',(a,b)=>a.up>b.up]
 ];
 const labels={
-  en:{title:'Route atlas',count:'19 places · 342 rides through Clifford Estates',a:'A · Start',b:'B · Destination',
+  en:{title:'Route atlas',count:`${places.length} places · ${routes.length} rides through Clifford Estates`,a:'A · Start',b:'B · Destination',
     length:'Distance',gain:'Climb',loss:'Descent',alt:'Elevation',tip:'Drag the profile or select a direction to locate it on the map.',
     caution:'In-game streets and terrain. Stops use nearby rideable roads. Distances and elevations are estimates for play only.',
     lang:'中文',turns:'Directions',swap:'Swap endpoints',left:'Left',right:'Right'},
-  zh:{title:'骑行路线图集',count:'祈福新邨 · 19 个地点 · 342 条路线',a:'A · 起点',b:'B · 终点',
+  zh:{title:'骑行路线图集',count:`祈福新邨 · ${places.length} 个地点 · ${routes.length} 条路线`,a:'A · 起点',b:'B · 终点',
     length:'距离',gain:'累计上升',loss:'累计下降',alt:'海拔',tip:'拖动海拔图或选择转向提示，在地图上查看相应位置。',
     caution:'路线和地形来自游戏，停靠点位于附近可骑行的道路上。距离和海拔为估算值，仅供游戏参考。',
     lang:'English',turns:'路线指引',swap:'交换起点和终点',left:'左转',right:'右转'}

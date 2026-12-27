@@ -24,7 +24,9 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await page.locator('#load [data-mode=map]').tap();
     await page.waitForSelector('#planner[open]');
     assert(page.url().endsWith('?quality=map#ride18'));
-    assert.equal(await page.locator('#tripFrom option').count(),19);
+    assert.equal(await page.locator('#tripFrom option').count(),20);
+    await page.selectOption('#tripTo',{label:'Qianse Garden'});
+    assert.equal(await page.getAttribute('#tripMap','aria-label'),'Main gate → Qianse Garden');
     if(requests.some(r=>r.includes('/bundles/map-ride.js'))){
       assert(requests.some(r=>r.includes('/bundles/map.json')));
       assert(!requests.some(r=>/world\.json|three\.module/.test(r)));
@@ -37,6 +39,7 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await page.inputValue('#scrub'),'0');
     await page.locator('#mapLang').tap();
     assert.equal(await page.textContent('#planTitle'),'地图骑行');
+    assert.equal(await page.getAttribute('#tripMap','aria-label'),'千色园 → 祈福大道正门');
     await page.selectOption('#tripFrom',await page.inputValue('#tripTo'));
     assert(await page.isDisabled('#rideTrip'));
     await page.selectOption('#tripFrom','0');

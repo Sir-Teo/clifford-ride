@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The checklist covers all 43 [street starts](../ride-starts.js) plus four fixed views. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The 44 [ride starts](../ride-starts.js) include 43 streets and the path in 千色园. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Compact street checks
 
@@ -39,14 +39,16 @@ The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/comm
 
 ## Map stops and automated coverage
 
-[Map ride](https://teozeng.dev/clifford-ride/?quality=map) projects each [stop](../navigation.js) onto a nearby rideable road. Check the last stretch to the actual entrance manually. These are the 19 stop labels in atlas order, grouped for review.
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) projects each [stop](../navigation.js) onto a nearby rideable road. Check the last stretch to the actual entrance manually. These are the 20 stop labels in atlas order, grouped for review.
 
 - [ ] **0–4** · Clifford Avenue, Clifford Hospital, Clifford School, Main gate, Clifford Lake.
 - [ ] **5–9** · Lakeview homes, Lakeside towers, Hilltop towers, Mall and towers, Zone A villas.
 - [ ] **10–14** · Clifford Estates School, “Metro, Line 22”, Clifford Wonderland, Tiled-roof homes, Kangyi homes.
-- [ ] **15–18** · Zone E villas, Clifford Hotel, Mingdu towers, Hillside towers.
+- [ ] **15–19** · Zone E villas, Clifford Hotel, Mingdu towers, Hillside towers, Qianse Garden.
 
-Run from the repository root. The [bookmark test](../tests/ride-starts.test.mjs) checks pose data and distance to a rideable road. The route audit compares connectivity before and after junction repairs. The atlas writes a matching CSV with road indices.
+For **千色园**, check the [garden path](../index.html#parkride) in both 3D modes. Compare the rabbit and tortoise with the [photo view](../index.html#tortoise). In Map ride the stop lies on the lane east of the [stone plaza](qianse.md).
+
+Run from the repository root. The [street bookmark test](../tests/ride-starts.test.mjs) checks pose data and distance to a rideable road. The route audit compares connectivity before and after junction repairs. The atlas writes a matching CSV with road indices.
 
 ```sh
 node --test tests/ride-starts.test.mjs
@@ -54,4 +56,4 @@ node tools/route_audit.mjs /tmp/ride-routes.html
 node tools/ride_atlas.mjs /tmp/rides.html
 ```
 
-The current export has **342 distinct ordered pairs** (19 × 18) on **89 distinct road indices**. Reverse a [sample trip](route-planner.md#what-to-try-first) to check one-way differences, then explore side streets outside those paths. The [map browser tests](route-planner.md#check-the-current-map) exercise controls. The [older guided runs](route-planner.md#historical-coverage-and-faults-in-the-former-guided-build) measured a previous build. Neither establishes visual accuracy in the current 3D ride.
+The current export has **380 distinct ordered pairs** (20 × 19) on **93 distinct road indices**. Reverse a [sample trip](route-planner.md#what-to-try-first) to check one-way differences, then explore side streets outside those paths. The [map browser tests](route-planner.md#check-the-current-map) exercise controls. The [older guided runs](route-planner.md#historical-coverage-and-faults-in-the-former-guided-build) measured a previous build. Neither establishes visual accuracy in the current 3D ride.

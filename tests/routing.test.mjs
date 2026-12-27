@@ -13,13 +13,13 @@ const plan=routePlanner(W.roads,pins,index);
 const near=(a,b,tolerance=1e-6)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b);
 
 test('all ordered rides follow continuous, legal segments and the offline shortest distances',()=>{
-  assert.equal(pins.length,19);
+  assert.equal(pins.length,20);
   const stops=pins.map(({x,z,en})=>{
     const pose=index.landing(x,z);
     return {en,...index.nearRoad(pose.x,pose.z,rideable)};
   });
   const graph=buildGraph(W.roads.filter(cruiseRoad),stops,true);
-  let total=0,count=0;
+  let total=0,garden=0,count=0;
   for(const [i,a] of stops.entries()){
     const lengths=distances(graph,a.en);
     assert.equal(plan(i,i),null);
@@ -30,6 +30,7 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
       assert.equal(trip.finish.en,b.en);
       near(trip.length,lengths.get(b.en));
       total+=trip.length;
+      if(a.en==='Qianse Garden'||b.en==='Qianse Garden')garden+=trip.length;
       count++;
       assert.equal(trip.course.length,trip.segments.length+1);
       let previous=0;
@@ -53,9 +54,10 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
       assert.equal(profile.samples.length,Math.ceil(trip.length/10)+1);
     }
   }
-  assert.equal(count,342);
-  // Clifford Estates School now routes to the north gate, off the sports ground.
-  near(total,575211,1);
+  assert.equal(count,380);
+  // The 38 rides to or from the garden leave the earlier 342 distances intact.
+  near(garden,50974,1);
+  near(total-garden,575211,1);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

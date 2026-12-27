@@ -2,7 +2,7 @@
 
 A 3D bike ride through Clifford Estates, Panyu. Every 3D ride starts with the bike stopped. Pedal and steer with W/A/S/D or drag on the screen. Local development needs no build step.
 
-In the 3D map, choose **Places → Photo views** to switch between the [lake](index.html#lakeview), [hedge walk](index.html#hedgewalk), [laundry balconies](index.html#laundry), [rabbit and tortoise](index.html#tortoise), [brick path](index.html#brickwalk) and 18th Street. Choose **Ride nearby** at either park view to [start on the path](index.html#parkride). See [photographs and street evidence](docs/photo-views.md) for camera locations, sources and estimates.
+In the 3D map, choose **Places → Qianse Garden (千色园)** to [ride past the rabbit and tortoise](index.html#parkride) towards the round plaza. Choose **Places → Photo views** to switch between the [lake](index.html#lakeview), [hedge walk](index.html#hedgewalk), [laundry balconies](index.html#laundry), [rabbit and tortoise](index.html#tortoise), [brick path](index.html#brickwalk) and 18th Street. See [photographs and street evidence](docs/photo-views.md) for camera locations, sources and estimates.
 
 [Watch the slower ride at 0.75×](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75) · [Watch all fifteen chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 福临十一街](https://teozeng.dev/clifford-ride/tour.html?street=fulin) · [Watch 湖景居](https://teozeng.dev/clifford-ride/tour.html?street=hujing) · [Watch 山泉居](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) · [Watch 月明轩](https://teozeng.dev/clifford-ride/tour.html?street=yueming) · [Watch 海晴居](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) · [Watch 康怡雅园](https://teozeng.dev/clifford-ride/tour.html?street=kornville) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch the new approach to No. 2](https://teozeng.dev/clifford-ride/tour.html?street=18) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
@@ -96,7 +96,7 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
 
-The [street review](docs/street-review.md) tracks 43 starting points and 19 route stops. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
+The [street review](docs/street-review.md) tracks 43 street starts, one park path and 20 route stops. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
 
 [Ride across the red zebra](https://teozeng.dev/clifford-ride/#hospitalcrossing) beside Clifford Hospital. From the [福怡路 shops](https://teozeng.dev/clifford-ride/#fuyi), head south about 59 m to feel both wheels roll over the speed table. [Look up under the 迎福路 bridge](https://teozeng.dev/clifford-ride/#officelink) to see its gold slats and glass rails.
 
@@ -177,7 +177,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cj
 
 ## Start riding
 
-- Pick one of the 19 starts in **Places** or tap a street on the map. Street bookmarks place you at a fixed starting point, facing along the road. The links above describe routes you can explore at your own pace.
+- Pick one of the 20 starts in **Places** or tap a street on the map. Street bookmarks place you at a fixed starting point, facing along the road. The links above describe routes you can explore at your own pace.
 - Select **Mall and towers** (祈福缤纷世界) in **Places** for the shopping centre. Follow 福华路 north under the bridge to the flower lights. The separate **Clifford Wonderland** pin (祈福水上世界) points to the water park across the road.
 - Use W/S to pedal and brake, A/D to steer, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
 - Select **Rain** or press **R** to start a summer shower at any time of day. On narrow screens open **•••** first. Try 学院路 at night, then switch the rain off to see the road dry. Reduced motion keeps the changing light and wet streets while hiding drops and ripple animation.
@@ -188,7 +188,7 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cj
 - Listen for both tyres crossing the black and yellow speed humps. Look down to see the cable adjusters and bell striker. Dotted yellow tiles mark some crossing ends.
 - Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
 
-Run `node tools/ride_atlas.mjs rides.html` to explore all 342 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](docs/route-planner.md) for movement and street coverage.
+Run `node tools/ride_atlas.mjs rides.html` to explore all 380 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](docs/route-planner.md) for movement and street coverage.
 
 Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts before and after the junction repair. Open the generated HTML in a browser.
 

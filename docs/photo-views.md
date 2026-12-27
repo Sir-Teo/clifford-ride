@@ -9,7 +9,7 @@ The eight supplied photographs and the 8.73-second clip guided the geometry, lig
 | 1 | [Lake and towers](../index.html#lakeview) | The curved row of gold panels, red-roofed landing, tent peaks and reflections constrain the [view across 祈福湖](lake-view.md). The west lawn camera is an estimate. |
 | 2 | [Hedge walk](../index.html#hedgewalk) | A narrow uphill path, parking and several heights of planting. The [placement on 绿怡十七街](hedge-walk.md) is illustrative. |
 | 3 | [Laundry balconies](../index.html#laundry) | Shirts under a stained lintel, condensers, a pale parapet and distant towers. The [courtyard and skyline](laundry-view.md) are an estimated match. |
-| 4, 5 | [Tortoise and rabbit](../index.html#tortoise) and [brick path](../index.html#brickwalk) | The two figures, pads, planting, small paving units and drainage slot. Their [location and connection](park-walk.md) are inferred. |
+| 4, 5 | [Tortoise and rabbit](../index.html#tortoise) and [brick path](../index.html#brickwalk) | The photographer located the two figures in 千色园. Their [position within the garden](park-walk.md) and the link to the brick walk are estimates. |
 | 6 | [18th Street panorama](../index.html#pan18) | The existing [timed camera turn](garden-lane.md#the-18th-street-panorama) follows the saloon, paired traffic signs, inspection covers and parked SUV. The new lighting and planting follow this same scene. |
 | 7–9 | [Balcony](../index.html#garden), [gate](../index.html#no2) and [courtyard](../index.html#portico) | The [18th Street reconstruction](garden-lane.md) uses the gate and globe lights, dark window reflections, tiled parapets, door couplets and late sunlight on the opposite towers. |
 

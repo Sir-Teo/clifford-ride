@@ -1,8 +1,8 @@
 # Development notes · Main gate to Clifford Lake
 
-For the latest pass see [the 342-route planner and street tests](route-planner.md), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md). The results below describe the earlier school and lake build at `b260c4f`.
+The current [route planner](route-planner.md) connects 20 stops, including 千色园 (Qianse Garden), across 380 directed routes. In 3D, rides start at rest and use manual controls. See [Start riding](../README.md#start-riding), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md).
 
-The measurements below describe the earlier guided build. Current rides start at rest and use manual controls. For the current game, see [Start riding](../README.md#start-riding).
+The measurements below describe the earlier guided build at `b260c4f`, when the map had 19 stops.
 
 ## What changed after the first lake ride
 
@@ -10,7 +10,7 @@ The measurements below describe the earlier guided build. Current rides start at
 - **School entrance.** A booth crossed the simulated drop-off lane and made the bike jump back to the road. Both gatehouses now clear the approach. The planting pass also moves foliage clear of their roofs. [Tests](../tests/school-gate.test.mjs) sample the loop every 20 cm and include a collision margin. These positions are game corrections.
 - **Terraces.** Twenty-two exposed Zone E terrace ends facing 学院路 qualify for recessed arches, trim, guards and planted sills. Those details are illustrative. A deterministic placement rule limits them to the intended street and building type. The meshes share existing materials. [Geometry tests](../tests/frontages.test.mjs) check the selection, shape and budget.
 - **Cruise.** At a reversal on streets up to 5.5 m wide, Cruise reduces its speed target to 1.5 m/s and increases available steering until it faces within 45 degrees of the return direction. Manual steering is unchanged. On these streets it projects parked cars onto the road axes, including their overhang. Eight of the 7,641 exported car positions sit within 1.2 m of an eligible narrow road centreline. The runtime omits those placements. The map export is unchanged.
-- **Road data.** Five additional shared vertices restore turns onto one-way loops. The overlay now restores 661 nodes across 235 records. All 342 directed pairs of distinct starts have paths. A further 46 single-road groups remain isolated. See [the road audit](cruise-islands.md) before editing the network.
+- **Road data.** Five additional shared vertices restore turns onto one-way loops. The overlay now restores 661 nodes across 235 records. All 342 directed pairs of distinct starts in that build had paths. A further 46 single-road groups remain isolated. See [the road audit](cruise-islands.md) before editing the network.
 - **Discoveries and building evidence.** Eight place cards have bilingual source notes. The discovery count remains 482. A separate [review map](building-evidence.md) handles 183 conflicting floor counts across 1,772 candidate matches. Neither the evidence table nor any external service is loaded by the game.
 
 ## Replay the checks
@@ -43,7 +43,7 @@ When a vehicle reversed at the western entrance to the gate roundabout, the prev
 
 On the south side of the lake, an eastbound car began braking only after a turning rider had entered its lane. The bike went 0.48 m beyond the edge at the worst point. Drivers now project lateral separation at the expected meeting time, up to 1.5 seconds ahead. The first Clifford Lake pass followed the same sequence of roads (621, 5, 330, 19) and went from three off-road samples to zero. [Unit tests](../tests/traffic.test.mjs) check a crossing, parallel riding, moving away, and an equivalent turn after rotating the scene.
 
-### Free Cruise across all 19 starts
+### Historical Free Cruise runs across 19 starts
 
 Every sweep covers 57 rides, or 102,600 samples over 85.5 simulated minutes. The first build below is the earlier improvement branch. It already included 656 restored junctions.
 

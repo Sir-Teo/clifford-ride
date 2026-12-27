@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex,seg} from '../navigation.js';
+import {qianseGrove} from '../qianse-grove.js';
+import {inQiansePlaza} from '../qianse.js';
 import {rideStart} from '../ride-starts.js';
 import {parkWalk,parkPaving,parkRoute,parkPlants,parkLook,parkLift} from '../park-walk.js';
 import {cloudCover} from '../photo-views.js';
@@ -25,25 +27,31 @@ test('park meshes have finite vertices, indexed faces and the painted dome',()=>
   const p=batches.parkStone;
   for(let i=0;i<p.nv*3;i+=3){
     const x=p.P[i],z=p.P[i+2];
-    assert.ok(Math.abs(p.P[i+1]-W.ground(x,z)-parkLift(z))<.015);
+    assert.ok(Math.abs(p.P[i+1]-W.ground(x,z)-parkLift(x,z))<.015);
   }
 });
 
-test('the south pavement connects to each end of the park path',()=>{
-  const {nearRoad}=roadIndex(W.roads);
-  for(const [x,z] of [parkRoute[0],parkRoute.at(-1)]){
-    const {r,e}=nearRoad(x,z);
-    assert.equal(r.n,'环湖北路');
-    assert.ok(e>1.7&&e<2.1);
-    assert.equal(parkLift(z),W.roadY(r.c)+.11);
+test('both figures are inside 千色园 and the walk joins 绿怡东路 to the plaza',()=>{
+  const park=W.pts(data.areas[135][1]);
+  const label=data.pois.find(([name])=>name==='千色园');
+  assert.ok(W.inside(park,label[2],label[3]));
+  for(const b of [batches.animalPaint,batches.scutes]){
+    for(let i=0;i<b.nv*3;i+=3)assert.ok(W.inside(park,b.P[i],b.P[i+2]));
   }
+  for(const [x,z] of walls)assert.ok(W.inside(park,x,z)&&!inQiansePlaza(x,z));
+  const [x,z]=parkRoute[0],{r,e}=roadIndex(W.roads).nearRoad(x,z);
+  assert.equal(r.n,'绿怡东路');
+  assert.ok(e>1.7&&e<2.1);
+  assert.equal(parkLift(x,z),W.roadY(r.c)+.11);
+  assert.ok(inQiansePlaza(...parkRoute.at(-1)));
   for(const [x,z] of parkRoute)assert.ok(parkPaving(x,z));
-  assert.equal(parkPaving(336,371),false);
+  assert.equal(parkPaving(337,390),false);
 });
 
 test('the bike clears trees and both animal footprints between the pads',()=>{
   const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
-    .filter(t=>t.k<4&&t.x>290&&t.x<380&&t.z>374&&t.z<400);
+    .filter(t=>t.k<4&&t.x>95&&t.x<145&&t.z> -355&&t.z< -225);
+  qianseGrove(items);
   parkPlants(items);
   for(const [x,z] of parkRoute)for(const t of items)if(t.k!==2)
     assert.ok(Math.hypot(x-t.x,z-t.z)>1.12,`trunk at ${t.x}, ${t.z}`);
@@ -57,7 +65,7 @@ test('the bike clears trees and both animal footprints between the pads',()=>{
 });
 test('the photo cameras are at standing height and see filtered daylight',()=>{
   for(const view of ['#brickwalk','#tortoise']){
-    const {x,z,p,d,yaw,focus}=parkLook(view);
+    const {x,z,p,d,yaw,focus}=parkLook(view,W.ground);
     const u=x+d*Math.cos(p)*Math.sin(yaw),v=z+d*Math.cos(p)*Math.cos(yaw);
     const h=W.ground(x,z)+focus+d*Math.sin(p)-W.ground(u,v);
     assert.ok(parkPaving(u,v)&&h>1.5&&h<2.05);

@@ -60,6 +60,14 @@ test('only six shared garden junctions move in the final road network',()=>{
   for(const key of moved.keys())assert.equal(uses.get(key),2,key);
 });
 
+test('Qianse Garden uses the 千色园 place marker in the plaza',()=>{
+  const [,,x,z]=data.pois.find(([n])=>n==='千色园');
+  const gardens=mapPlaces(W.D,W.roads).filter(p=>p.zh==='千色园');
+  assert.equal(gardens.length,1);
+  assert.equal(gardens[0].en,'Qianse Garden');
+  assert.deepEqual([gardens[0].x,gardens[0].z],[x,z]);
+});
+
 test('all destination pairs have a directed path under stored one-way flags',()=>{
   const {nearRoad,landing}=roadIndex(W.roads);
   const stops=mapPlaces(data,W.roads).map(({en,x,z})=>{
@@ -69,7 +77,7 @@ test('all destination pairs have a directed path under stored one-way flags',()=
     assert(cruiseRoad(snap.r),en+' needs a Cruise road');
     return {en,...snap};
   });
-  assert.equal(stops.length,19);
+  assert.equal(stops.length,20);
   const graph=buildGraph(W.roads.filter(cruiseRoad),stops,true);
   for(const source of stops){
     const dist=distances(graph,source.en);

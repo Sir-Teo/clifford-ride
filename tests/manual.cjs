@@ -99,7 +99,8 @@ async function test() {
     assert.equal(await page.evaluate(()=>typeof ride.setCruise),'undefined');
     await el('bPlaces').tap();
     const rows=el('placeList').locator('button');
-    assert.equal(await rows.count(),19);
+    assert.equal(await rows.count(),20);
+    assert.equal(await rows.filter({hasText:'Qianse Garden'}).count(),1);
     await rows.filter({hasText:'Main gate'}).tap();
     await step();
     assert.equal(await page.evaluate(()=>ride.mode),'ride');

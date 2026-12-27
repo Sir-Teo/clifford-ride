@@ -70,8 +70,8 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
   // Merge smooth meshes directly into two existing visibility cells.
   const up=V(0,1,0),p=V(),n=V();
   function place(u,d,turn,footprint,draw){
-    const x=X+d,z=Z+u,y=ground(x,z)+.13;
-    const rotation=new T.Quaternion().setFromAxisAngle(up,turn-Math.PI/2),origin=V(x,y,z);
+    const x=X-u,z=Z+d,y=ground(x,z)+.13;
+    const rotation=new T.Quaternion().setFromAxisAngle(up,turn-Math.PI),origin=V(x,y,z);
     const world=v=>v.applyQuaternion(rotation).add(origin);
     const ring=footprint.map(([a,b])=>world(V(a,0,b)));
     ring.forEach((q,i)=>{

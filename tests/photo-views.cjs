@@ -60,15 +60,17 @@ async function run(browser,quality){
   await page.click('#gardenRide');
   const start=await render('parkride');
   assert.equal(start.mode,'ride');
-  assert.ok(Math.abs(start.x-311.3)<.05);
-  assert.ok(Math.abs(start.z-389.52)<.05);
+  assert.ok(Math.abs(start.x-120.48)<.05);
+  assert.ok(Math.abs(start.z+329.7)<.05);
   assert.ok(start.light>lake.light);
   await page.keyboard.down('w');
   const passing=await render('approach',100);
-  assert.ok(passing.x>324&&passing.x<336);
+  assert.ok(passing.z> -317&&passing.z< -305);
   const out=await render('past',89);
+  const medallion=await render('medallion',70);
   await page.keyboard.up('w');
-  assert.ok(out.x>342&&Math.abs(out.z-start.z)<.15);
+  assert.ok(medallion.z> -267&&medallion.z< -252);
+  assert.ok(out.z> -298&&Math.abs(out.x-start.x)<.15);
   assert.ok(out.v>1);
   await page.click('#bMap');
   await render('map',60);
@@ -80,6 +82,11 @@ async function run(browser,quality){
   assert.ok(map.eye[1]>500&&map.light>lake.light);
   assert.equal(await page.isVisible('#gardenStop'),false);
   assert.deepEqual(errors,[]);
+  await page.click('#bPlaces');
+  await page.locator('#placeList button').filter({hasText:'千色园'}).click();
+  const placed=await render('qianse',60);
+  assert.equal(placed.mode,'ride');
+  assert.ok(Math.hypot(placed.x-start.x,placed.z-start.z)<.05);
   await page.close();
 }
 
