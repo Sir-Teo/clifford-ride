@@ -19,8 +19,11 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 45 rubber strips and three painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,48);
+test('all 46 rubber strips and three painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,49);
+  const funing=strips.find(s=>s.r.i===705);
+  close(funing.z,203.064,.002);
+  assert.equal(funing.count,38);
   assert.equal(strips.filter(s=>s.table).length,3);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]);
   assert.equal(table.r,W.roads[4]);

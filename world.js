@@ -86,6 +86,7 @@ import {wonderlandWestCuts} from './wonderland-west.js';
 import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
 import {wonderlandOpening,streetElevation} from './wonderland-front.js';
 import {isSuites,suitesModel} from './wonderland-plaza.js';
+import {funingCut} from './funing-verge.js';
 import {yuxianModel} from './yuxian-site.js';
 import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
@@ -828,7 +829,7 @@ function kerbs(bays,compact){
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
-        const nx=tz*s,nz=-tx*s,K=medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(compact){
           p0=compactKerb(B,K,d,nx,nz,p0,C,F);
           continue;

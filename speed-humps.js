@@ -60,6 +60,14 @@ export function speedHumps(roads,roadH,crossings){
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:offset?2.2:2,count:offset?32:8,point,r,d,offset});
   }
+  // In the May 2017 panorama the strip spans both lanes between
+  // the row of scooters and the small parking entrance on the east.
+  const funing=roads[705];
+  if(D?.yuxian&&funing?.n==='福宁路'&&funing.w===8.5&&funing.L[4]<120&&funing.L[5]>123){
+    const d=121.5,[x,z,tx,tz]=at(funing,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    strips.push({x,z,tx,tz,half:3.6,count:38,point,r:funing,d});
+  }
   // Southbound at the main gate. The blue cones stand just beyond
   // the rubber strip. Its mounting surface is the broad gate apron.
   const gate=roads[7];

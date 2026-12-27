@@ -62,7 +62,7 @@ test('the entire compact export including gate panels and garage bays stays with
     assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
   }
-  assert.ok(vertices<350000,vertices);
+  assert.ok(vertices<350000,vertices+' vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,nv}=cells.compactHome;
   const switches=[0,0,0,0];

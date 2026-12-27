@@ -108,6 +108,7 @@ import {huoliLook} from './huoli-ride.js';
 import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
+import {funingCut,funingLift} from './funing-verge.js';
 import {schoolGround} from './yuxian-site.js';
 import {inSignView,blocksBreezeSign} from './breeze-signs.js';
 import {lowBlocked} from './shore-gardens.js';
@@ -635,12 +636,17 @@ const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 // Keep the rider on the same concrete, paving and ramps as the tyres.
 // Only the mapped footbridge spans are hard surfaces over the pools.
 const formerApron=(x,z)=>D.oldYard&&x>=239&&x<=396&&z>=-997&&z<=-891&&yardApronBlocked({x,z,k:0});
-const courtPaving=(x,z)=>formerApron(x,z)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
+const courtPaving=(x,z)=>formerApron(x,z)||(D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
   (D.huoli&&(gateLift(x,z)>0||(x>=25&&x<=45&&z>=-738&&z<=-666&&huoliMap.spans.some(p=>W.inside(p,x,z)))));
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
+  // The parking entry and school turning head replace the raised kerb.
+  if(D.yuxian){
+    const lift=funingLift(x,z);
+    if(lift)return ground(x,z)+lift;
+  }
   const villa=villaPath(x,z);
   if(villa!=null)return villa;
   if(lake&&(sandCourt(x,z)||fountainPaving(x,z)))return ground(x,z)+.06;
@@ -710,7 +716,7 @@ function keepItem(t){
   !(D.luyi25&&atLuyi25(t)) &&
   !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
-  !(D.yuxian&&schoolGround(t)) &&
+  !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
   !(D.breeze&&(inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
   !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !infill.some(p=>W.inside(p,t.x,t.z)) && (t.k!==4 || (!CROSS.some(c=>Math.hypot(c[0]-t.x,c[1]-t.z)<c[2]+4.6) &&
@@ -813,7 +819,7 @@ for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}

@@ -950,7 +950,7 @@ function compactRetail(site){
 
 export function compactSite(scene){
   S=scene;
-  return {...W,box,cyl,ball,beam,V,solid,patch,schoolGoal,speck,hoop,fence,sign,cv,tx,put,at,water};
+  return {...W,canopyLamps,box,cyl,ball,beam,V,solid,patch,schoolGoal,speck,hoop,fence,sign,cv,tx,put,at,water};
 }
 
 // Share the gate, crossing locations, street furniture and the photographed
@@ -1082,8 +1082,7 @@ export function makeLandmarks(scene){
   if(W.D.huoli)huoliGate({ground,box,buf,lin,walls,cyl,sign,solid,mats,night});
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.breeze)breezeSigns({ground,box,buf,lin,walls,sign});
-  if(W.D.yuxian)makeYuxian({ground,box,cyl,buf,lin,walls,tops,sign,solid,patch,
-    schoolGoal,cv,mats,fits:W.fits},W.D.areas.slice(144,148));
+  if(W.D.yuxian)lakeItems.push(...makeYuxian({...site,canopyLamps,fits:W.fits},W.D.areas.slice(144,148)));
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();kangyiLanding(W);M('yards');streets();M('streets');rounds();gardens();M('gardens');

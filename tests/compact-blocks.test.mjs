@@ -146,3 +146,21 @@ test('compact shops replace only the two exact 福怡路 rings and shade the sou
   assert.equal(fittedMall.compactTower.nv,generic.compactTower.nv-8);
   assert.equal(fittedMall.compactRoof.nv,generic.compactRoof.nv+8);
 });
+
+test('coincident party walls keep the deeper face and preserve differing parapet heights',()=>{
+  const a={...home,gardenVilla:false,flat:true,floors:4,lo:-.8};
+  const b={...a,p:rect.map(([x,z])=>[x+12,z]),lo:-.3};
+  for(const pair of [[a,b],[b,a]]){
+    const h=build(pair).compactHome;
+    assert.equal(h.nv,28);
+    const edge=[];
+    for(let i=0;i<h.nv*3;i+=12){
+      const p=h.P.slice(i,i+12);
+      if([0,3,6,9].every(j=>p[j]===12))edge.push(Math.min(p[1],p[4]));
+    }
+    assert.equal(edge.length,1);
+    assert.ok(Math.abs(edge[0]-(a.lo-.18))<1e-5);
+  }
+  assert.equal(build([a,{...b,top:b.top+.1}]).compactHome.nv,32);
+  assert.equal(build([a,{...b,p:b.p.map(([x,z])=>[x+.01,z])}]).compactHome.nv,32);
+});

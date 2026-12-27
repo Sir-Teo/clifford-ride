@@ -1,3 +1,4 @@
+import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
@@ -243,8 +244,27 @@ function fins(B,x,z,ex,ez,n,count,L,lo,top){
   }
 }
 
+// Opposing faces of the same party wall used to z-fight along the
+// roofline. Keep the deeper face only where the entire reversed edge
+// and the two parapet elevations match. Never drop a stepped return.
+function sharedWalls(tops){
+  const edges=new Map(),hidden=new Map();
+  for(const t of tops){
+    if(t.st!==0||!t.flat||t.terrace||t.street18||t.floors!==4)continue;
+    for(const [i,a] of t.p.entries()){
+      const b=t.p[(i+1)%t.p.length],other=edges.get([t.top,b,a].join('/'));
+      if(!other){edges.set([t.top,a,b].join('/'),{t,i});continue}
+      const side=t.lo>=other.t.lo?{t,i}:other;
+      if(!hidden.has(side.t))hidden.set(side.t,new Set());
+      hidden.get(side.t).add(side.i);
+    }
+  }
+  return hidden;
+}
+
 export function compactBlocks(tops,env){
   const {buf,mats,ground,lin,night,D}=env,match=frontageIndex(D,tops),tower=towerIndex(D);
+  const hidden=sharedWalls(tops);
   bindShopRows(tops,D);
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
@@ -296,6 +316,7 @@ export function compactBlocks(tops,env){
         R.tri(start+a,start+b,start+c);
     }
     for(let i=0;i<p.length;i++){
+      if(hidden.get(t)?.has(i))continue;
       // The terminal's glazed south facade takes the place of this wall.
       if(t.terminal&&i===2)continue;
       if(row?.kind==='equ'&&site.side&&i===(site.side<0?0:2))continue;
@@ -303,6 +324,7 @@ export function compactBlocks(tops,env){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      if(D?.yuxian&&home&&funingEnd(t,i,R,n,bottom,lin))continue;
       if(skyline?.(i,bottom))continue;
       // The bevel and south arcade have their own glazing and doors.
       if(t.mall&&(i===3||i===4)){

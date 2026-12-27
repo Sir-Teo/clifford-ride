@@ -48,7 +48,7 @@ function reducedSite(e){
     near.box(mat==='plain'&&trimBox(w,h,d)?'white':mat,x,y,z,w,h,d,...rest);
   return {...e,box,tops:[],
     cyl:(mat,x,y,z,r,h,c,n=14,r1=r)=>e.cyl(mat,x,y,z,r,h,c,Math.min(n,r>.4?16:7),r1),
-    sign:(t,x,y,z,ry,w,h,o)=>e.sign(t,x,y,z,ry,w,h,{...o,pixelsPerMetre:Math.min(42,480/w)}),
+    sign:(t,x,y,z,ry,w,h,o)=>e.sign(t,x,y,z,ry,w,h,{...o,pixelsPerMetre:o?.streetPlate?165:Math.min(42,480/w)}),
     cv(w,h=w){
       const [c,g]=e.cv(w/4,h/4);
       g.scale(.25,.25);
@@ -84,7 +84,7 @@ export function compactGrounds(site){
   if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
   if(D.west)items.push(...makeWest(e));
   if(D.yuxiu)items.push(...makeYuxiu(e,D.yuxiu));
-  if(D.yuxian)makeYuxian(e,D.areas.slice(144,148));
+  if(D.yuxian)items.push(...makeYuxian(e,D.areas.slice(144,148)));
   if(D.jinfu)makeJinfu(e);
   if(D.yuzheng){
     // The south-facing galleries have a solid-colour glass and brick path
