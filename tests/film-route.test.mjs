@@ -206,3 +206,28 @@ test('Fulin coasts over the rubber strip then stops looking at the two street si
     assert.ok(Math.abs(direction-(end.h-end.pan))<.29);
   }
 });
+
+test('the 千色园 take follows the walk and looks at the tortoise and rabbit in order',async()=>{
+  const {qianse}=await import('../tools/ride-footage.cjs');
+  const {parkPaving,parkCentre:[x,z]}=await import('../park-walk.js');
+  const {rideStart}=await import('../ride-starts.js');
+  const start=rideStart('#parkride'),first=pose(qianse,0);
+  assert.equal(qianse[1],16*24);
+  assert.ok(Math.hypot(first.x-start.x,first.z-start.z)<.6);
+  for(let i=0;i<qianse[1];i++){
+    const a=pose(qianse,i),b=pose(qianse,i+1);
+    const mean=(a.v+4*pose(qianse,i+.5).v+b.v)/6;
+    assert.ok(Math.abs(Math.hypot(b.x-a.x,b.z-a.z)*24-mean)<.0001);
+    assert.ok(b.z>a.z&&Math.abs(a.pan-b.pan)<.044);
+    assert.ok(Math.abs(a.st)<.15&&Math.abs(a.lean)<.08);
+    assert.ok(Math.abs(a.st-b.st)<.01&&Math.abs(a.lean-b.lean)<.006);
+    for(const d of [-.55,.55])
+      assert.ok(parkPaving(a.x+d*Math.sin(a.h),a.z-d*Math.cos(a.h)));
+  }
+  for(const [time,X,Z] of [[10.18,x-2.17,z],[13.12,x+3.29,z+3.22]]){
+    const a=pose(qianse,time*24);
+    const bearing=Math.atan2(X-a.x,a.z-Z);
+    assert.ok(Math.cos(bearing-a.h+a.pan)>.99);
+  }
+  assert.ok(pose(qianse,qianse[1]).z>z+4);
+});

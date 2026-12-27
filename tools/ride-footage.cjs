@@ -46,13 +46,39 @@ const fulin=['fulin',288,635.58,-208.596,Math.atan2(-255.1,-.9),2.12,.045,1.264,
 // wheel rotation track the longer take independently of playback rate.
 const garden=[...shots.find(s=>s[0]==='street')];
 garden[0]='garden';garden[1]=480;garden[5]*=2/3;
-const takes=[...shots,garden,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
+// Standalone ride through 千色园. Coast into the paved court, glancing
+// first at the green shell on the right, then at the ears on the left.
+const qianse=['qianse',384,120.48,-329.7,Math.PI,2.62,0,0,.045,0];
+const takes=[...shots,garden,qianse,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
   const u=frame/frames,span=frames/24;
   const ease=t=>t*t*(3-2*t),q=ease(u);
   let v=speed,distance=speed*frame/24,pan=from+(to-from)*q;
   let tilt=pitch+(name==='gate'?.088:name==='bridge'?.085:0)*q;
+  if(name==='qianse'){
+    const t=frame/24,ramp=(t,a,b)=>ease(Math.max(0,Math.min(1,(t-a)/(b-a))));
+    // Integrate the deceleration between seconds four and twelve.
+    // Follow a shallower curve than the path to keep the steering gentle.
+    const f=Math.min(1,Math.max(0,(t-4)/8));
+    const Z=z+t*speed-1.47*(8*f**3*(1-.5*f)+Math.max(0,t-12));
+    // Quintic fade keeps curvature continuous at the court, so that
+    // the rider's wrists ease back to level as the bend straightens.
+    const sway=Z=>{
+      const r=Math.max(0,Math.min(1,(Z+317)/9));
+      return -.4*Math.sin(.505*(Z+304)+.37)*(1-r**3*(10+r*(6*r-15)));
+    };
+    const slope=(sway(Z+.01)-sway(Z-.01))/.02;
+    const curvature=(sway(Z+.01)-2*sway(Z)+sway(Z-.01))/.0001/(1+slope*slope)**1.5;
+    v=(speed-1.47*ease(f))*Math.hypot(1,slope);
+    const heading=h-Math.atan(slope);
+    // Keep the gaze farther up the path than the steering wheel.
+    const right=ramp(t,7.54,10.18),left=ramp(t,10.18,13.12),ahead=ramp(t,13.12,16);
+    pan=(heading-h)*.81-.91*right+1.90*left-.99*ahead;
+    tilt+=.044*ramp(t,1,5)-.199*right+.14*ahead;
+    return {x:x+sway(Z),z:Z,h:heading,v,pan,tilt,
+      st:-Math.atan(1.12*curvature),lean:-Math.atan(v*v*curvature/9.81)};
+  }
   if(name==='ninth')({pan,tilt}=ninthView(u));
   if(name==='yueming'){
     const turn=ease(Math.min(1,Math.max(0,(u-.025)/.84)));
@@ -96,7 +122,7 @@ function pose(shot,frame){
   }
   return {x:x+Math.sin(h)*distance,z:z-Math.cos(h)*distance,h,v,pan,tilt};
 }
-module.exports={shots,garden,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose};
+module.exports={shots,garden,qianse,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin,pose};
 
 async function capture([name,out,only]){
   const shot=takes.find(([tag])=>name===tag);
@@ -117,15 +143,8 @@ async function capture([name,out,only]){
     // Hold the game clock like the manual controls test. The physical bike,
     // steering head, basket, wheels and pedestrians still advance on ticks.
     await page.addInitScript(()=>{
-      // Skip the full estate's opening flyover on software WebGL.
-      // All geometry still uploads. The first requested frame forces
-      // the street shadow map to be drawn with its own camera.
-      const gl=WebGL2RenderingContext.prototype;
-      window.captureDraw=false;
-      for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){
-        const draw=gl[name];
-        gl[name]=function(...args){if(window.captureDraw)draw.apply(this,args)};
-      }
+      // Keep startup draws enabled. Sky reflections are rendered into
+      // the environment map before the first bike frame is requested.
       const raf=window.requestAnimationFrame.bind(window);
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:raf(fn);
       let seed=34;
@@ -136,23 +155,24 @@ async function capture([name,out,only]){
       (window.ride&&!document.getElementById('load')));
     if(await page.locator('#load').count())throw Error('Game did not load');
     console.log('Loaded',name);
-    await page.evaluate(({first,time})=>{
+    await page.evaluate(({first,time,fov})=>{
       const {hop,cam,bike,tick,setTime}=window.ride;
       hop(first.x,first.z,first.h);
       setTime(time);
-      cam.fov=71;cam.updateProjectionMatrix();
+      cam.fov=fov;cam.updateProjectionMatrix();
       for(let i=0;i<8;i++){bike.v=0;tick(.04)}
-    },{first:pose(shot,0),time:shot[9]});
+    },{first:pose(shot,0),time:shot[9],fov:name==='qianse'?63:71});
     for(let i=0;i<shot[1];i++){
       const write=frame===null||i===frame;
       const jpeg=await page.evaluate(({p,write,curve})=>{
         const {bike,look,tick,R,render}=window.ride;
         Object.assign(look,{x:p.pan,y:p.tilt,t:10});
         Object.assign(bike,{x:p.x,z:p.z,h:p.h,v:p.v});
+        if(p.st!==undefined)Object.assign(bike,{st:p.st,lean:p.lean});
         if(curve)Object.assign(bike,{st:-.057,lean:-.018});
         tick(1/24);
         if(!write)return;
-        window.captureDraw=true;R.shadowMap.needsUpdate=true;render();
+        R.shadowMap.needsUpdate=true;render();
         if(R.getContext().isContextLost())throw Error('Lost WebGL context');
         return R.domElement.toDataURL('image/jpeg',.975).split(',')[1];
       },{p:pose(shot,i),write,curve:name==='pearl'});

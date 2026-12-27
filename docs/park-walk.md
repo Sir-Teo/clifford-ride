@@ -13,3 +13,20 @@ The bicycle minimap shows both links. The 2D route planner uses the existing map
 Run `node --test tests/park-walk.test.mjs` to check mesh indices, ground levels, connections and clearance.
 
 At dusk, eleven ribbed bollards cast warm pools along the path. Two small recessed lamps pick out the figures. The lamp positions, spotlights and night colours are artistic estimates. The [lighting pass](../garden-lighting.js) uses the direction each surface faces and its distance from the fittings. It stores a light level in the unused colour channel on the garden meshes. Daylight, dusk and night share the same geometry without adding live lights.
+
+## Recording the garden ride
+
+The standalone 16-second take in [ride-footage.cjs](../tools/ride-footage.cjs) follows the brick walk through the two sculptures. The camera turns right to the tortoise and then left to the rabbit. The rider coasts from about 9.5 km/h to 4 km/h. The recording uses the live 3D scene with a scripted line through it. It adds the game's original morning bird ambience during encoding. The established tour and its chapter offsets stay unchanged.
+
+With Playwright and FFmpeg installed and `CHROMIUM_PATH` pointing to the browser, start the local game server on port 8791 and run the following from the repository root. Use an empty output folder for the frames.
+
+```sh
+RIDE_URL='http://127.0.0.1:8791/?quality=full#parkride' node tools/ride-footage.cjs qianse dist/qianse-frames
+ffmpeg -n -framerate 24 -i dist/qianse-frames/qianse-%04d.jpg -i media/ride-morning.mp3 -t 16 \
+  -af 'volume=8.5dB,afade=t=in:d=0.3,afade=t=out:st=15.2:d=0.8' \
+  -vf 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p' \
+  -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:v libx264 -crf 16 -preset medium \
+  -c:a aac -b:a 160k -movflags +faststart -metadata title='千色园 · Clifford Ride' dist/qianse.mp4
+```
+
+Run `node --test tests/film-route.test.mjs` to check wheel clearance on the path, continuity through the bend and the direction of the two glances.
