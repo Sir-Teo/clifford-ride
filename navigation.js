@@ -56,7 +56,7 @@ export function blocksTravelLane(x,z,roadH,angle) {
 // lane even when its centre is off the pavement. The half-extents match
 // the parked car collider in ride(). Leave 3 m along the lane to steer
 // around each end, and keep the target within the road edges.
-export function narrowLaneTarget(x,z,tx,tz,offset,width,things) {
+export function narrowLaneTarget(x,z,tx,tz,offset,width,things,margin=.45) {
   const edge=width/2-.6;
   let left=-edge,right=edge;
   // The 8 m spatial hash can split a row of parked cars across cells.
@@ -68,7 +68,7 @@ export function narrowLaneTarget(x,z,tx,tz,offset,width,things) {
       const s=Math.sin(car.s),c=Math.cos(car.s);
       const along=Math.abs(tx*s+tz*c),across=Math.abs(tx*c-tz*s);
       if(Math.abs(dx*tx+dz*tz)>2.6*along+1.2*across+3)continue;
-      const lateral=dz*tx-dx*tz,clearance=2.6*across+1.2*along+.45;
+      const lateral=dz*tx-dx*tz,clearance=2.6*across+1.2*along+margin;
       if(lateral>0)right=Math.min(right,lateral-clearance);
       else left=Math.max(left,lateral+clearance);
     }

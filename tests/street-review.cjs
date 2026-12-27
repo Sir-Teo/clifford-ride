@@ -1,0 +1,91 @@
+// Run with the dev server active. RIDE_PROOF is an optional directory for
+// matching PNGs from the 44 street bookmarks and 20 map destinations.
+const assert=require('node:assert/strict');
+const {mkdirSync,writeFileSync}=require('node:fs');
+const {join}=require('node:path');
+const {chromium}=require('playwright');
+
+async function review(browser,quality){
+  const {rideStart,districts}=await import('../ride-starts.js');
+  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
+  url.searchParams.set('quality',quality);
+  const dir=process.env.RIDE_PROOF;
+  if(dir)mkdirSync(dir,{recursive:true});
+  const page=await browser.newPage({viewport:{width:820,height:466},reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{
+    if(m.type()==='error'&&/WebGL|THREE|shader|startup/i.test(m.text()))errors.push(m.text().slice(-300));
+  });
+  await page.addInitScript(()=>{
+    const raf=window.requestAnimationFrame;
+    window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
+    let seed=66;
+    Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  });
+  await page.goto(url.href);
+  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load')||
+    document.querySelector('#load.failed'),null,{timeout:180000});
+  assert.equal(await page.locator('#load').count(),0,errors.join('\n'));
+  assert.equal(await page.evaluate(()=>ride.quality),quality);
+  const tick=n=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
+  const shorts=[];
+  await page.setViewportSize({width:375,height:760});
+  await page.click('#bPlaces');
+  await page.click('#streetMode');
+  assert.equal(await page.locator('#streetList button').count(),44);
+  assert.equal(await page.locator('#placeList button').count(),20);
+  const starts=districts.flatMap(([, ,rows])=>rows.map(([key])=>key));
+  assert.deepEqual(await page.locator('#streetList button').evaluateAll(rows=>
+    rows.map(b=>b.dataset.start.slice(1))),starts);
+  if(dir)await page.screenshot({path:join(dir,quality+'-picker.png')});
+  await page.click('#areaMode');
+  await page.click('#closePlaces');
+  await page.setViewportSize({width:820,height:466});
+  for(const id of [...starts,...Array.from({length:20},(_,i)=>i)]){
+    const street=typeof id==='string',name=street?id:'pin'+id;
+    await page.click('#bPlaces');
+    if(street){
+      await page.click('#streetMode');
+      await page.click('[data-start="#'+id+'"]');
+    }else await page.locator('#placeList button').nth(id).click();
+    await tick(6);
+    const {frame,x,z,h,mode,error,calls}=await page.evaluate(save=>{
+      const {R,bike}=ride;
+      ride.render();
+      return {frame:save?R.domElement.toDataURL().split(',')[1]:null,
+        x:bike.x,z:bike.z,h:bike.h,mode:ride.mode,error:R.getContext().getError(),calls:R.info.render.calls};
+    },!!dir);
+    assert.equal(mode,'ride',name);
+    assert.deepEqual(errors,[]);
+    assert.ok([x,z,h].every(Number.isFinite)&&!error&&calls>0,name);
+    const target=street?id:({3:'maingate',11:'metrob',12:'club',19:'parkride'})[id];
+    assert.equal(new URL(page.url()).hash,target?'#'+target:'',name);
+    if(target){
+      const p=rideStart('#'+target);
+      assert.ok(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(h-p.h)<.001,name);
+    }
+    if(frame)writeFileSync(join(dir,quality+'-'+name+'.png'),Buffer.from(frame,'base64'));
+    await page.keyboard.down('w');
+    await tick(30);
+    await page.keyboard.up('w');
+    const [X,Z]=await page.evaluate(()=>[ride.bike.x,ride.bike.z]);
+    const distance=Math.hypot(X-x,Z-z);
+    console.log(quality,name,x.toFixed(1),z.toFixed(1),distance.toFixed(2));
+    if(distance<.85)shorts.push(name);
+    await page.click('#bMap');
+    await tick(5);
+  }
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(shorts,[],'Blocked starts '+shorts.join(', '));
+  await page.close();
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  try{
+    for(const mode of process.env.RIDE_QUALITY?[process.env.RIDE_QUALITY]:['compact','full'])
+      await review(browser,mode);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

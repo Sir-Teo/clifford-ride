@@ -1127,9 +1127,9 @@ function land(x,z,h){
 function safeStart(start){
   let {x,z,h}=start;
   const n=nearRoad(x,z,rideable);
-  if(!parkPaving(x,z)&&n && n.r.w<=6.5){
+  if(!parkPaving(x,z)&&n&&n.e<1&&n.r.w<=9){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
-    const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,n.r.w,thingH);
+    const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,n.r.w,thingH,.96);
     const shift=facadeOffset(n.x,n.z,tx,tz,(cz-n.z)*tx-(cx-n.x)*tz,wallH)-o;
     x-=tz*shift;z+=tx*shift;
   }
@@ -1272,13 +1272,29 @@ const pins=mapPlaces(D,W.roads);
 document.fonts?.addEventListener('loadingdone',()=>{
   for(const p of pins)p.w=p.h=undefined;
 });
-const menu=mapControls($,pins,({x,z,zh})=>{
+// A few POIs land on the far side of the landmark when snapped to
+// the closest street. Face the entrance, preserving the actual map pin.
+const pinStarts={'千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club'};
+function bookmark(hash){
+  if(location.hash===hash)return;
+  if(/^https?:$/.test(location.protocol))
+    history.replaceState(history.state,'',hash||location.pathname+location.search);
+  else location.hash=hash;
+}
+const menu=mapControls($,pins,({x,z,zh,hash})=>{
   if(fly || mode!=='air')return;
   audio();
-  if(zh==='千色园'){
-    placeBike(rideStart('#parkride'));
-    if(fly&&location.protocol!=='file:')history.replaceState(history.state,'','#parkride');
+  const target=hash||pinStarts[zh]||'';
+  if(target){
+    placeBike(rideStart(target));
+    if(fly&&hash)fly.T=.01;
   }else land(x,z);
+  if(fly&&(target||rideStart(location.hash))){
+    // Leave the browser at the chosen start. Returning to an ordinary
+    // pin clears a previous street's lighting and reload destination.
+    bookmark(target);
+    setTime(time);
+  }
 });
 function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){

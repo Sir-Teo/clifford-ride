@@ -24,3 +24,17 @@ test('street bookmarks start on the road without a route, speed or camera overri
   for(const other of ['','#no2','#garden','#unknown','constructor','__proto__'])
     assert.equal(rideStart(other),null);
 });
+
+test('all named street starts appear once in the bilingual district picker',async()=>{
+  const {districts}=await import('../ride-starts.js');
+  const seen=new Set();
+  for(const [en,zh,rows] of districts){
+    assert.ok(en&&zh&&rows.length);
+    for(const [id,a,b] of rows){
+      assert.ok(a&&b&&rideStart('#'+id),id);
+      assert.ok(!seen.has(id),id);
+      seen.add(id);
+    }
+  }
+  assert.equal(seen.size,44);
+});

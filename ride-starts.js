@@ -52,3 +52,64 @@ export function rideStart(hash){
   const [x,z,h]=starts[hash];
   return {x,z,h};
 }
+
+// Within each neighbourhood the rider starts facing the named approach.
+// Keep these separate from the overview pins, which snap to a nearby road.
+export const districts=[
+  ['Gardens and villas','花园与别墅',[
+    ['parkride','Qianse Garden · Tortoise and rabbit','千色园 · 龟兔赛跑'],
+    ['ride18','Lüyi 18th Street','绿怡花园十八街'],
+    ['ride9','Lüyi 9th Street','绿怡花园九街'],
+    ['aqu','Zone A · 8th Street','A区 · 福华八街'],
+    ['bqu','Zone B · 8th Street','B区 · 福华八街'],
+    ['cqu','Zone C · 11th Street','C区 · 福华十一街'],
+    ['equ','Zone E · 22nd Road','E区 · 翠湖二十二路'],
+    ['kornville','Kornville','康怡雅园']
+  ]],
+  ['Northern entrances','北区出入口',[
+    ['maingate','Main gate','祈福大道正门'],
+    ['hospitalcrossing','Hospital crossing','钟屏岔道路口'],
+    ['hospital','Hospital drive','祈福医院'],
+    ['fuyi','Fuyi Road','福怡路'],
+    ['metrob','Shiguanglu · Exit B','市广路站B口'],
+    ['terminal','Transport centre','祈福交通中心'],
+    ['office','Clifford Group Centre','祈福集团中心'],
+    ['club','Water park','祈福水上世界']
+  ]],
+  ['Shops and plazas','商场与广场',[
+    ['wonderland','Clifford Wonderland mall','祈福缤纷世界'],
+    ['mingwang','Mingwang shopping street','祈福名望天下'],
+    ['busyard','Former bus terminal','原祈福巴士总站'],
+    ['yard','Vehicle depot','车场'],
+    ['huoli','Huoli Garden','活力花园'],
+    ['mingdu','Mingdu gateway','祈福名都']
+  ]],
+  ['Schools and sport','学校与运动场',[
+    ['academy','Clifford School','祈福英语实验学校'],
+    ['xueyuan','Xueyuan Road southbound','学院路南行'],
+    ['xueyuannorth','Xueyuan Road northbound','学院路北行'],
+    ['culture','Cultural Club courts','文化会所球场'],
+    ['estates','Clifford Estates School','祈福新村学校'],
+    ['yuxiu','Yuxiu Primary School','毓秀小学'],
+    ['yuzhengride','Yuzheng Primary School','毓正小学'],
+    ['yuxian','Yuxian School approach','福华二十街 · 毓贤学校']
+  ]],
+  ['Western hills','西部山坡',[
+    ['shanquan','Spring Garden','山泉居'],
+    ['yueming','Yueming','月明轩'],
+    ['haiqing','Haiqing','海晴居'],
+    ['kangyi','Kangyi 3rd Street','康怡三街'],
+    ['xiaofeng','Xiaofeng hillside','晓峰园'],
+    ['breeze','The Breeze','迎风阁'],
+    ['crescent','West crescent','西侧弧形楼']
+  ]],
+  ['Around the lake','湖畔街区',[
+    ['hujing','Lake View · 12th Street','湖景十二街'],
+    ['hujing1','Lake View · 1st Street','湖景一街'],
+    ['station','Fire station','祈福消防救援站'],
+    ['haojing','Haojing West Road','豪景西路'],
+    ['lakeside','Lakeside kindergarten','祈福倚湖湾幼儿园'],
+    ['yihu','Yihu Road','倚湖路'],
+    ['tianhu','Tianhu 1st Street','祈福天湖一街']
+  ]]
+];

@@ -2,6 +2,22 @@
 
 Use the hashes on the [ride](https://teozeng.dev/clifford-ride/) or the same build locally. The 44 [ride starts](../ride-starts.js) include 43 streets and the path in 千色园. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
+## Starting a ride in any district
+
+On the aerial map, open **Places → Streets**. The six sections cover the gardens and villas, northern entrances, shopping streets, schools and courts, western hills and the lake districts. Use the language switch for Chinese names. The map-only fallback keeps the original list of areas.
+
+For example, start at [the main gate](../index.html#maingate), [Shiguanglu metro exit B](../index.html#metrob), [the Cultural Club](../index.html#culture) or [Kornville](../index.html#kornville). The same destinations work as URL fragments on the standalone file. The bike can shift sideways to leave room around a parked car or projecting wall. The map pins mark the places themselves, so the bike may start a short distance away on the approach.
+
+## Check the approaches
+
+With Playwright and Chromium available, launch a local server from the repository root and run the following in another terminal.
+
+```sh
+RIDE_URL=http://127.0.0.1:8791/ RIDE_PROOF=dist/views node tests/street-review.cjs
+```
+
+The browser checks the menu on a narrow screen, opens each street and area, draws a frame and pedals forward for 1.5 seconds. It checks the destination hash, heading for bookmarked rides, distance travelled, and browser and graphics errors in both modes. Set `RIDE_QUALITY=compact` or `RIDE_QUALITY=full` for one mode, or omit `RIDE_PROOF` to skip saving screenshots. The short ride checks the landing. It does not establish that the entire street is free of obstructions.
+
 ## Compact street checks
 
 The [first pass](https://github.com/Sir-Teo/clifford-ride/commit/ba9def57a15def56433ceb2cc4647b0fcd972e9a) covered four locations at 960 × 540 in compact mode. The hospital, clock and boarding views were also inspected at full detail. The hospital view exposed two roadside trees hiding the large crown. The model now omits those trees. The clock, terminal glass and hospital marker replace missing or generic details. For the next comparison use the same sightline at [full](https://teozeng.dev/clifford-ride/?quality=full#xueyuannorth) and [compact quality](https://teozeng.dev/clifford-ride/?quality=compact#xueyuannorth). Look for disappearing details, floating objects and blocked sightlines as the camera moves.
