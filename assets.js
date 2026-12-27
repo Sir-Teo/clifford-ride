@@ -1,6 +1,7 @@
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
 import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
+import {fleetGlazing} from './street-probe.js';
 import {scooterTrim} from './scooter-trim.js';
 import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
@@ -29,7 +30,7 @@ function geos({b},g){const q=new Uint16Array(b,g.p[0],g.p[1]),n8=new Int8Array(b
 // All sixteen packed plate panels are centred on X=0 and 440 mm wide.
 // Column four of the atlas needs 20 mm more at each side for green plates.
 let SHEET;
-function carPaint(map,moving){SHEET||=plateSheet();const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
+function carPaint(map,moving,street){SHEET||=plateSheet();const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
   m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif\nif(kind>3.5 && mod(vNo,4.)>2.5)transformed.x*=480./440.;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK,vFr;flat varying float vNo;uniform float carL;uniform sampler2D sheet;').replace('#include <color_fragment>',`float pt=vK<.5?clamp(sampledDiffuseColor.a*2.-1.,0.,1.):0.;bool gl=vK>.5&&vK<1.5,lp=vK>1.5&&vK<2.5;
 #ifdef USE_COLOR
@@ -37,10 +38,12 @@ diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
 #endif
 if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
 if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
-     .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
-  m.customProgramCacheKey=()=>'car'+!!moving;
+     .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}');
+    if(street)fleetGlazing(s,street);
+  };
+  m.customProgramCacheKey=()=>'car'+!!moving+!!street;
   return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.'):m}
-async function cars(compact=false) {
+async function cars(compact,street) {
   try {
     const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
     // The UVs and plate coordinates refer to the source atlas. Halving both
@@ -55,7 +58,7 @@ async function cars(compact=false) {
     }
     const cars=data.h.cars.map(c=>geos(data,c.geo));
     if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
-    return {cars,still:carPaint(map,false),moving:carPaint(map,true)};
+    return {cars,still:carPaint(map,false,street),moving:carPaint(map,true,street)};
   } catch (error) {
     console.warn('Using the built-in cars',error);
     return plainCars();
@@ -107,9 +110,9 @@ function plainScooters(compact=false){
   const g=scooterModel(compact);
   return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
 }
-export async function loadCars(lite=false,detail=true) {
-  if(lite)return {...(detail?await cars(true):plainCars()),...plainScooters(true)};
-  const [fleet,bikes]=await Promise.all([cars(),scooter()]);
+export async function loadCars(lite=false,detail=true,street=null) {
+  if(lite)return {...(detail?await cars(true,street):plainCars()),...plainScooters(true)};
+  const [fleet,bikes]=await Promise.all([cars(false,street),scooter()]);
   return {...fleet,...bikes};
 }
 // ---------- people: bone matrices for every frame sit in a small picture that the graphics card reads

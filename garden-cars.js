@@ -1,3 +1,4 @@
+import {streetProbe} from './street-probe.js';
 import {gardenSaloon} from './garden-saloon.js';
 import * as T from './lib/three.module.min.js';
 import {garden4x4} from './garden-4x4.js';
@@ -31,15 +32,7 @@ function glazing(street,level){
       band*=.25+.75*smoothstep(.18,.59,slope);
       outgoingLight+=light*vec3(.76,.87,1.)*(.006+band);
       #ifdef GARDEN_STREET
-        // Select the mip level from the direction. Unlike the difference
-        // of two longitudes, this stays small across the panorama seam.
-        vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,streetRow+asin(up)*.1061033);
-        float cone=83.*max(length(dFdx(ray)),length(dFdy(ray)));
-        float lod=clamp(log2(max(cone,1.22)),.3,4.);
-        st.y=clamp(st.y,streetRow-.154,streetRow+.154);
-        vec4 street=textureLod(streetView,st,lod);
-        float rim=pow(max(0.,1.-abs(dot(view,normal))),4.);
-        vec3 local=pow(street.rgb,vec3(2.2))*light*vec3(.78,.89,1.)*(.046+rim*.15);
+        ${streetProbe}
         #ifdef GARDEN_LACQUER
           outgoingLight=mix(outgoingLight,outgoingLight*(.62+.11*rim)+local,street.a);
         #else

@@ -108,7 +108,7 @@ function canvasTex(w,h,f,srgb){const c=document.createElement('canvas');c.width=
 const barkDraw=(lo,hi)=>(g,w,h)=>{const r=rng(31);g.fillStyle=lo;g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const x=r()*w,y=r()*h,l=8+r()*46;g.strokeStyle=r()<.5?hi:'rgba(12,10,8,.5)';g.globalAlpha=.18+r()*.4;g.lineWidth=.6+r()*2.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+(r()-.5)*9,y+l/2,x+(r()-.5)*6,y+l);g.stroke()}g.globalAlpha=1};
 export function treeModels(compact=false){
   const foliage=compact?(draw,opt)=>leafMat(draw,opt,256):leafMat;
-  const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:.96,map:photoTex('bark',150,.7,1.15),bumpMap:canvasTex(256,512,barkDraw('#777','#fff')),bumpScale:5});
+  const bark=new T.MeshStandardMaterial({color:0xd1d3d4,vertexColors:true,roughness:.96,map:photoTex('bark',150,.7,1.15),bumpMap:canvasTex(256,512,barkDraw('#777','#fff')),bumpScale:5});
   const leafDraw=(n,sz,h0)=>g=>{const r=rng(2);for(let i=0;i<n;i++){const k=i/n,a=r()*7,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=sz*(.7+r()*.6),l=13+k*15+r()*9;g.save();g.translate(x,y);g.rotate(r()*7);g.scale(s,s*(.55+r()*.45));const q=g.createLinearGradient(0,-6,0,6);q.addColorStop(0,`hsl(${h0+r()*22},${34+r()*18}%,${l+5}%)`);q.addColorStop(.5,`hsl(${h0+r()*18},${34+r()*18}%,${l}%)`);q.addColorStop(1,`hsl(${h0+10},38%,${l*.72}%)`);g.fillStyle=q;g.beginPath();g.moveTo(-11,0);g.bezierCurveTo(-5,-7.5,5,-6,12,0);g.bezierCurveTo(5,6,-5,7.5,-11,0);g.fill();g.restore()}};
   const leaf=foliage(g=>shrubShoots(g,rng,{seed:275,hue:85,density:29,width:1.08})),bush=foliage(g=>shrubShoots(g,rng));
   const frond=foliage(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
@@ -123,7 +123,7 @@ export function treeModels(compact=false){
     L.push([new T.CylinderGeometry(.19,.34,.5,n+4,1,true),M(0,.15,0),'#8a8174']);
     return merge(L,true);
   };
-  const crown=(tips,per,size,seed,jx,jy,proxy=0)=>{
+  const crown=(tips,per,size,seed,jx,jy,proxy=0,shoots=[])=>{
     const r=rng(seed),L=[],c=new T.Vector3();
     let lo=Infinity,hi=-Infinity;
     for(const t of tips){c.add(t);lo=Math.min(lo,t.y);hi=Math.max(hi,t.y)}
@@ -154,6 +154,19 @@ export function treeModels(compact=false){
         L.push(card(p,n,(pair?proxy*.78:proxy||size)*(.85+direction()*.33),q,sh,bend));
       }
     }
+    // A few hanging sprays grow from the lower fork joints. Their
+    // orientation and shading stay fixed across both close detail levels.
+    for(const point of shoots){
+      const d=rng(seed+Math.round(point.x*1097+point.z*497));
+      const a=Math.atan2(point.x,point.z),s=.83+.44*d();
+      const normal=new T.Vector3(Math.sin(a),.46,Math.cos(a)).normalize();
+      for(let j=0;j<(proxy?1:3);j++){
+        const p=point.clone().addScaledVector(normal,j*.13);
+        p.y-=.09+j*.073;
+        const q=new T.Quaternion().setFromEuler(new T.Euler(.27+d()*.42,a+2.1*j-.58,d()-.5,'YXZ'));
+        L.push(card(p,normal,s*(proxy?1.21:1),q,.71+.15*d(),.086));
+      }
+    }
     return merge(L,true);
   };
   const A=streetTree(17,0,rng),B=streetTree(29,1,rng),O=streetTree(43,2,rng);
@@ -164,9 +177,10 @@ export function treeModels(compact=false){
     const full=compact?null:tiered?wood(Q.W,7):streetBark(Q,true);
     const simple=tiered?wood(Q.W.filter(w=>w[4]<2),3):streetBark(Q,false);
     const tips=tiered?Q.tips.filter((_,i)=>i%2===0):Q.tips;
+    const shoots=tiered?[]:Q.paths.filter(p=>p.level===2).map(p=>p.points[2]);
     return {
-      hi:[[full||simple,bark],[crown(Q.tips,compact?Math.min(3,per):per,s,sd,jx,jy),lf]],
-      mid:[[simple,bark],[crown(tips,per,s,sd,jx,jy,ps),lf]]
+      hi:[[full||simple,bark],[crown(Q.tips,compact?Math.min(3,per):per,s,sd,jx,jy,0,shoots),lf]],
+      mid:[[simple,bark],[crown(tips,per,s,sd,jx,jy,ps,shoots),lf]]
     };
   };
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}

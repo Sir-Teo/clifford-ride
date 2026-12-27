@@ -21,6 +21,10 @@ The eight supplied photographs and the 8.73-second clip guided the geometry, lig
 
 The [solar calculation](../morning-light.js) uses Panyu latitude and longitude and interprets the ID timestamps as 28 December 2022, 08:20 and 09:01 China Standard Time. These approximate morning directions apply at the school and Fuyi ride starts. The game clock does not drive a historical sun simulation. Light through gaps in the canopy uses screen depth, so occluders outside the view do not contribute. The west lawn and hedge walk use a bright cloudy sky. Direction and cloud cover at the other photographs are visual estimates.
 
+Close vehicles use the three existing [18th Street parking-bay panoramas](garden-lane.md) for a band of reflected trees and walls in the glazing and paint. This approximates the surroundings elsewhere. The [reflection shader](../street-probe.js) keeps the sky from the current hour and weather. The street layer fades out between 24 and 56 m. The compact fallback fleet uses its simpler material.
+
 ## Verification
 
 Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser checks visit all nine references, pedal past both figures, and return to the map. The separate device check covers graphics recovery and the mobile canvas budget.
+
+For a single-file local build, create `dist` and run `python3 -B tools/standalone.py dist/clifford-offline.html`. The generated file and browser proof frames in `dist/views` stay outside Git. To repeat the full-detail file check, create the views directory and run `RIDE_URL="file://$PWD/dist/clifford-offline.html" RIDE_QUALITY=full RIDE_PROOF="$PWD/dist/views" node tests/photo-views.cjs`.
