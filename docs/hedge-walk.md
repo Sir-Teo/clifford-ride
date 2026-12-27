@@ -4,9 +4,11 @@ Open [the uphill view](../index.html#hedgewalk) in compact or full mode. A 3:4 p
 
 The supplied photograph `2-Photo-2.jpg` shows a narrow path climbing alongside parked cars. A yellow-green clipped hedge over red and green leaves screens the road. The garden side has fine grass, broad clumps of arching leaves, short crosswise hedges, pale walls and globes on dark brackets. The model also picks up the striped posts at breaks in the hedge and scattered leaves on the paving. The geometry and leaf texture are generated locally. The photograph stays outside the build.
 
-The address remains unconfirmed. The south verge of 绿怡十七街 is an illustrative placement chosen for its grade, tree cover and space between the street and homes. Along this stretch the game terrain rises about 2.2 m in 39 m. The 68 cm path, 50 cm paving pitch, parking positions and gate details are visual estimates. The two render profiles share the footway, planting, cars and gate. The façades, tree shapes and light differ from the photograph.
+The address remains unconfirmed. The south verge of 绿怡十七街 is an illustrative placement chosen for its grade, tree cover and space between the street and homes. Along this stretch the game terrain rises about 2.2 m in 39 m. The 68 cm path, 25 cm paving pitch, parking positions and gate details are visual estimates. The two render profiles share the footway, planting, cars and gate. The façades, tree shapes and light differ from the photograph.
 
-Run `node --test tests/hedge-walk.test.mjs` to check the camera, slope, clearances, geometry and response to changes in the road data.
+The 959 × 1280 reference shows the near path to the right of centre, with the two globe centres near (713, 615) and (674, 634). The viewpoint is 1.52 m above the flags, about 8 cm towards the parked cars from the path centre. The model leaves an opening in the canopy above the opposite arch by placing five lower trees on the far verge. The lamp heights and outreach, paving pitch and tree sizes are estimated from the portrait framing. A local 256 × 256 cutout texture adds curled grass tips and small groups of leaves around the near fork and clipped hedge.
+
+Run `node --test tests/hedge-walk.test.mjs` to check the projected path and lamps at the reference aspect ratio, slope, clearances, geometry budget and response to changes in the road data.
 
 The clipped crown and sides have separate surface coordinates. A small shared leaf texture supplies the pale central rib and the finer curved veins. Side shoots break up the hedge above the lower red-green planting. The wall-side sedges spread and curl at different angles. Their colours, spacing and shape are inferred from Photo 2.
 

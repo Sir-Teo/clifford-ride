@@ -2,20 +2,24 @@
 // 绿怡十七街 is an illustrative setting, not a geolocation of the photo.
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {oppositeGate,uphillFurniture} from './hedge-walk-furniture.js';
+import {hedgeSprays} from './hedge-walk-sprays.js';
 import * as T from './lib/three.module.min.js';
 
-const start=-69.45,offset=3.67;
+const start=-69.45,offset=3.592;
 const axis=x=>-555.3+(x+84)*.7/183.7;
 const point=(d,u)=>[start+d,axis(start+d)+u];
 export function hedgeLook(hash,ground){
   if(hash!=='#hedgewalk')return;
-  const [X,Z]=point(0,offset),d=12,yaw=-Math.PI/2-.006,p=-.022;
+  const [X,Z]=point(0,offset),d=12,yaw=-Math.PI/2+.027,p=-.071;
   const x=X-Math.sin(yaw)*Math.cos(p)*d,z=Z-Math.cos(yaw)*Math.cos(p)*d;
   return {x,z,d,yaw,p,focus:ground(X,Z)+1.67-ground(x,z)-d*Math.sin(p),
     fov:63,minHorizontalFov:52};
 }
 
 export function hedgeBlocked({x,z,k}){
+  // Rebuild this row below with the lower canopies framing the gap
+  // of pale sky over the parked cars. Keep all trees past the bend.
+  if(k===0&&x>=start&&x<start+39&&Math.abs(z-axis(x)+3.16)<.23)return true;
   // Keep planting out of the arched entrance opposite the flags.
   if(k===2&&Math.abs(x+46.2)<2.38&&Math.abs(z+559)<.94)return true;
   return k<=2&&x>=start-2.2&&x<=start+40&&z>axis(x)+2.3&&z<axis(x)+6;
@@ -81,7 +85,7 @@ function matches(roads){
 
 function bracketLights(ground){
   const [x,z]=point(9.15,5.75),y=ground(x,z);
-  return [-1,1].map(s=>[x+s*.98,y+1.92,z-.363]);
+  return [-1,1].map(s=>[x+s*.98,y+1.694,z-.458]);
 }
 
 export function hedgeWalk(W){
@@ -111,15 +115,15 @@ export function hedgeWalk(W){
     buf.quad(...p,up,p.map(([x,,z])=>[x*.56,z*.56]),col,undefined,shade);
   }
   // Separated stone flags, a recessed mortar bed and two soil strips.
-  for(let i=-4;i<79;i++){
-    const d=i*.50;
-    surface(loam,d,d+.5,2.53,5.68,.095,[.059,.067,.037]);
-    surface(loam,d,d+.5,3.33,4.01,.146,[.076,.062,.052]);
-    const t=.62+random()*.33;
-    const stoneTone=[t,t*.8,t*.66];
-    surface(stone,d+.006,d+.494,3.33,3.67,.15,stoneTone,[.56,1,1,.56]);
-    surface(stone,d+.006,d+.494,3.67,4.01,.15,stoneTone,[1,.7,.7,1]);
-    if(i%3===0)surface(stone,d-.99,d+.497,2.32,2.52,.16,[.94,.92,.87]);
+  for(let i=-8;i<158;i++){
+    const d=i*.25;
+    surface(loam,d,d+.25,2.53,5.68,.095,[.059,.067,.037]);
+    surface(loam,d,d+.25,3.33,4.01,.146,[.076,.062,.052]);
+    const t=.49+random()*.4;
+    const stoneTone=[t,t*.737,t*.573];
+    surface(stone,d+.003,d+.247,3.33,3.67,.15,stoneTone,[.56,1,1,.56]);
+    surface(stone,d+.003,d+.247,3.67,4.01,.15,stoneTone,[1,.7,.7,1]);
+    if(i%6===0)surface(stone,d-1.24,d+.247,2.32,2.52,.16,[.94,.92,.87]);
   }
   for(let j=0;j<3;j++)
     surface(stone,8.77,9.62,4+j*.49,4.48+j*.49,.148,[.89,.85,.82]);
@@ -127,11 +131,11 @@ export function hedgeWalk(W){
   function run(a,b,u,width,h,across=false){
     const steps=Math.ceil((b-a)/.41);
     const row=(t)=>{
-      const y=h+.046*(random()-.5);
+      const y=h+.069*(random()-.5);
       return [[0,.075],[0,y-.08],[.044,y],[width-.044,y],[width,y-.08],[width,.075]]
         .map(([s,v])=>across?pos(u+s,t,v):pos(t,u+s,v));
     };
-    const wall=[.26,.35,.205],rim=[.53,.64,.47],top=across?[.7,.79,.61]:[.9,.9,.75];
+    const wall=[.22,.29,.168],rim=[.51,.55,.42],top=across?[.54,.61,.52]:[.92,.88,.76];
     const cap=(p,s)=>{
       for(let j=0;j<2;j++){
         const q=[p[j],p[j+1],p[4-j],p[5-j]];
@@ -184,14 +188,14 @@ export function hedgeWalk(W){
     plants.tri(base,base+1,base+2,base+1,base+3,base+2,
       base+2,base+3,base+4,base+3,base+5,base+4);
   }
-  for(let i=0;i<6060;i++){
+  for(let i=0;i<4900;i++){
     const d=.84+39*random()**2.51;
     if(d>22&&d<26||d>8.67&&d<9.7)continue;
-    const wide=i%4===0;
-    const u=wide?3.02+.24*random():4.03+1.38*random();
+    const wide=i%3===0;
+    const u=wide?3.025+.326*random():4.037+1.42*random();
     const value=.48+random()*.8;
-    const col=wide?(random()<.28?[.107,.041,.03]:[.114,.175,.077]):[.196,.254,.153];
-    blade(d,u,.095,.122+random()*.195,wide?.024:.0071,(wide?.224:.142)+.095*random(),
+    const col=wide?(random()<.28?[.107,.041,.03]:[.114,.175,.077]):[.32,.405,.247];
+    blade(d,u,.095,.122+random()*.195,wide?.026:.0061,(wide?.27:.166)+.095*random(),
       random()*6.28,col.map(k=>k*value));
   }
   // New shoots form a broken edge above the clipped mass.
@@ -204,7 +208,7 @@ export function hedgeWalk(W){
   for(const d of [2.7,3.6,4.3,6.06,10.7,14,16.9]){
     for(let i=0;i<26;i++){
       const tone=.46+random()*.9;
-      blade(d+random()*.44,4.68+random()*.37,.095,.25+random()*.35,.045,
+      blade(d+random()*.44,4.72+random()*.37,.095,.25+random()*.35,.045,
         .38+random()*.29,random()*6.28,(i%4?[.085,.19,.069]:[.287,.366,.114]).map(c=>c*tone));
     }
   }
@@ -232,15 +236,22 @@ export function hedgeWalk(W){
         .028+random()*.047,.35+random()*2.4,col);
     }
   }
-  for(const [i,d] of [3.3,10.65,14.2,19.7,27.8,34.8,39].entries()){
-    const [x,z]=point(d,i===0?4.87:5.08);
-    items.push({x,z,k:0,s:.89+.07*(i%3),crown:1,azimuth:i*2.53,stretch:1.08,c:[.54,.65,.57]});
+  for(const [i,d] of [3.78,10.65,14.2,19.7,27.8,34.8,39].entries()){
+    const [x,z]=point(d,i===0?4.865:5.09);
+    items.push({x,z,k:0,s:i===0?.767:.714+.054*(i%3),crown:i%2?0:1,azimuth:2.17+i*2.53,
+      stretch:i===0?1.13:.88+.075*(i%3),c:[.43,.48,.48]});
   }
-  for(const [d,parkModel,c] of [[5.85,0,[.69,.71,.72]],[11.65,2,[.052,.062,.074]],
+  for(const [d,s,stretch,crown] of [[6,.61,.89,1],[14.27,.863,1.12,1],
+    [28.2,.66,.94,1],[34.4,.72,.94,0],[38,.61,.96,1]]){
+    const [x,z]=point(d,-3.21);
+    items.push({x,z,k:0,s,stretch,crown,azimuth:d*1.96,c:[.61,.64,.58]});
+  }
+  for(const [d,parkModel,c] of [[5.49,0,[.51,.49,.47]],[11.41,1,[.052,.062,.074]],
     [18.6,1,[.029,.032,.036]],[28,3,[.14,.15,.17]],[35.2,0,[.56,.59,.62]]]){
     const [x,z]=point(d,1.36);
     items.push({x,z,k:4,parkModel,c,s:(d<15?-1:1)*Math.PI/2-.004});
   }
+  hedgeSprays(W,pos);
   if(mats.hedgeFlags){
     const lights=bracketLights(W.ground);
     for(const [b,m] of [[stone,mats.hedgeFlags],[hedge,mats.walkLeaves],[plants,mats.walkBlade]]){
@@ -267,11 +278,11 @@ export function walkFurniture({roads,ground,box,cyl,ball,solid,mats,buf}){
     box(post,a,y+2.17,z,.41,.08,.42,'#bbb6a7');
     box(post,a,y-.25,z,.37,.7,.41,'#b4ab9c');
     box(post,a,y+2.11,z,.37,.057,.39,'#968d80');
-    box('metal',a,y+1.685,z-.19,.107,.21,.048,bronze);
-    box('metal',a,y+1.76,z-.236,.078,.064,.31,bronze);
-    ball(mats?.hedgeGlobe?'hedgeGlobe':'white',a,h,b,.122,'#f1ebd4',1.15);
-    cyl('metal',a,y+2.04,z-.363,.138,.065,bronze,12,.072);
-    cyl('metal',a,y+2.10,z-.363,.027,.062,bronze,8);
+    box('metal',a,y+1.459,z-.19,.107,.21,.048,bronze);
+    box('metal',a,y+1.534,z-.285,.078,.064,.4,bronze);
+    ball(mats?.hedgeGlobe?'hedgeGlobe':'white',a,h,b,.096,'#f1ebd4',1.15);
+    cyl('metal',a,y+1.789,z-.458,.109,.045,bronze,12,.072);
+    cyl('metal',a,y+1.831,z-.458,.027,.062,bronze,8);
   }
   if(mats?.hedgePost)bakeGardenLight(buf(post,x,z),lights);
   for(let i=-8;i<=8;i++)box('metal',x+i*.092,y+.05,z,.023,1.74,.041,bronze);
@@ -280,7 +291,7 @@ export function walkFurniture({roads,ground,box,cyl,ball,solid,mats,buf}){
   oppositeGate({box,ground,solid},point);
   uphillFurniture({ground,cyl,buf,box,mats},point);
   // Timber slats on the street side of the short wall beside the gate.
-  const [a,b]=point(4.38,5.79),h=ground(a,b);
+  const [a,b]=point(4.82,5.79),h=ground(a,b);
   box('plain',a,h-.14,b,1.58,2.81,.15,stone);
   box('plain',a,h+2.65,b,1.64,.093,.23,'#c8bbaa');
   box('plain',a,h-.14,b,1.61,.54,.19,'#bdaea1');

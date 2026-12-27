@@ -1,3 +1,4 @@
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -10,12 +11,12 @@ const walls=[],batches={};
 const items=hedgeWalk({...W,walls,buf:k=>batches[k]??=new W.Buf()});
 const offset=(x,z)=>z+555.3-(x+84)*.7/183.7;
 
-test('hedge walk looks uphill from eye level above the middle of the flags',()=>{
+test('hedge walk looks uphill from eye level over the flags',()=>{
   const v=hedgeLook('#hedgewalk',W.ground);
   const x=v.x+Math.sin(v.yaw)*Math.cos(v.p)*v.d;
   const z=v.z+Math.cos(v.yaw)*Math.cos(v.p)*v.d;
   const y=W.ground(v.x,v.z)+v.focus+Math.sin(v.p)*v.d;
-  assert.ok(Math.abs(offset(x,z)-3.67)<.001);
+  assert.ok(Math.abs(offset(x,z)-3.592)<.001);
   assert.equal(hedgeLift(x,z),.15);
   assert.equal(hedgeLift(x,z-2),0);
   assert.equal(hedgeLift(x,z+1),.095);
@@ -39,7 +40,12 @@ test('hedge collisions stay outside the path and roadway',()=>{
     assert.ok(offset(x,z)+.92<2.3);
     if(i)assert.ok(x-cars[i-1].x>5);
   }
-  assert.ok(items.filter(t=>t.k===0).every(t=>offset(t.x,t.z)>4.8));
+  const trees=items.filter(t=>t.k===0);
+  assert.equal(trees.filter(t=>offset(t.x,t.z)>4.8).length,7);
+  assert.equal(trees.filter(t=>offset(t.x,t.z)<-3).length,5);
+  assert.ok(trees.every(({x,z})=>W.roadGap(x,z)>.8));
+  assert.ok(hedgeBlocked({x:-50,z:-558.35,k:0}));
+  assert.ok(!hedgeBlocked({x:-20,z:-558.21,k:0}));
 });
 
 test('pavers and plant meshes fit the batch budget and the globes flank the gate',()=>{
@@ -82,6 +88,9 @@ test('only the two brackets light the hedge near the side passage',async()=>{
   assert.notEqual(mats.walkLeaves,park);
   assert.equal(mats.walkLeaves.map.image.width,256);
   assert.equal(mats.walkBlade.map.image.width,64);
+  assert.equal(mats.walkSedge.map.image.width,256);
+  assert.ok(local.walkSedge.nv>5000);
+  assert.ok(Object.values(local).reduce((n,b)=>n+b.nv,0)<55000);
   assert.ok(night.every(([m])=>m!==park&&m.emissiveIntensity===0));
   for(const key of ['walkLeaves','walkBlade','hedgeFlags']){
     const b=local[key];
@@ -127,4 +136,29 @@ test('the opposite arch, sign plate and uphill lamp clear the path and roadway',
     assert.ok(u>2.3&&u<3.33);
     assert.ok(y-W.ground(x,z)>1.8);
   }
+});
+
+test('the portrait crop keeps the near path, uphill exit and both lamps in frame',()=>{
+  const v=hedgeLook('#hedgewalk',W.ground),aspect=959/1280;
+  const hfov=2*Math.atan(Math.tan(Math.PI*v.minHorizontalFov/360)/aspect);
+  const c=new PerspectiveCamera(Math.max(v.fov,180*hfov/Math.PI),aspect,.1,9000);
+  const y=W.ground(v.x,v.z)+v.focus;
+  c.position.set(v.x+v.d*Math.cos(v.p)*Math.sin(v.yaw),y+v.d*Math.sin(v.p),
+    v.z+v.d*Math.cos(v.p)*Math.cos(v.yaw));
+  c.lookAt(v.x,y,v.z);c.updateMatrixWorld();
+  const project=(x,y,z)=>{
+    const p=new Vector3(x,y,z).project(c);
+    return [(1+p.x)*959/2,(1-p.y)*640];
+  };
+  const flag=d=>{
+    const x=-69.45+d,z=-555.3+(x+84)*.7/183.7+3.67;
+    return project(x,W.ground(x,z)+.15,z);
+  };
+  const globes=[];
+  walkFurniture({...W,box(){},cyl(){},ball:(_,x,y,z)=>globes.push(project(x,y,z)),solid(){}});
+  const close=([x,y],u,v)=>assert.ok(Math.abs(x-u)<14&&Math.abs(y-v)<12);
+  close(flag(3),545,1145);
+  close(flag(29),510,693);
+  close(globes[0],713,615);
+  close(globes[1],674,634);
 });
