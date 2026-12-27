@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {waterClubModel,waterClub,compactClubClock,waterClubMap,waterClubLift,atWaterClub} from '../water-club.js';
+import {waterClubModel,waterClub,compactClubClock,compactClubLobby,waterClubMap,waterClubLift,atWaterClub} from '../water-club.js';
 import {bridgePlans} from '../wonderland-bridges.js';
 import {shoppingCentre} from '../architecture.js';
 
@@ -153,4 +153,30 @@ test('compact mode keeps the clock, plaque, roof guards and threshold within 5,0
   assert.ok(triangles<5000,'triangles '+triangles);
   const landing=cells.plain.P.subarray(0,cells.plain.nv*3);
   assert.ok(landing.some((x,i)=>i%3===0&&Math.abs(x-621.95)<.001));
+});
+
+test('compact south lobby shares the four curved bays and driveway with full, without new barriers',()=>{
+  const cells={},boxes=[],signs=[],walls=[];
+  const env={ground,lin:W.lin,walls,
+    buf:key=>cells[key]??=new W.Buf(),box:(...args)=>boxes.push(args),sign:(...args)=>signs.push(args)};
+  const moved=structuredClone(p);
+  moved[7][0]+=.1;
+  assert.equal(compactClubLobby(env,moved),false);
+  assert.deepEqual(Object.keys(cells),[]);
+  assert.equal(compactClubLobby(env,p),true);
+  assert.equal(signs.length,2);
+  assert.equal(walls.length,0);
+  assert.equal(cells.lobbyGlass.nv,4*4);
+  const apron=cells.pave;
+  assert.equal(apron.nv,24*12*4);
+  assert.deepEqual(apron.P.subarray(0,3*apron.nv),panels.pave.P.subarray(0,3*apron.nv));
+  // Sample each outer course against the same lift used by the bicycle.
+  let outer=0;
+  for(let i=0;i<cells.plain.nv;i++){
+    const [x,y,z]=cells.plain.P.subarray(3*i,3*i+3);
+    if(x<624&&z>=-744&&z<=-734&&Math.abs(y-ground(x,z)-.085)<.002)outer++;
+  }
+  assert.ok(outer>10,outer);
+  const triangles=boxes.length*12+Object.values(cells).reduce((sum,b)=>sum+b.ni/3,0);
+  assert.ok(triangles<5000,'triangles '+triangles);
 });

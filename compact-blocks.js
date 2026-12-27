@@ -13,7 +13,7 @@ import {compactBayGlass} from './cqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {isOffice,isTerminal} from './north-landmarks.js';
-import {clubFootprint,clubParapet} from './water-club.js';
+import {clubFootprint,clubLobbyEdge,clubParapet} from './water-club.js';
 
 // Preserve the compact map and collision rings. Replace the graphics only
 // when the export matches the two retail outlines, in edge order.
@@ -275,7 +275,8 @@ export function compactBlocks(tops,env){
     const {p,lo,st}=t;
     // The survey maximum is the north hall. The simplified shell at
     // the clock must end at the parapet supporting the west guard.
-    const top=D?.waterClub&&st===5&&clubFootprint(p)?clubParapet:t.top;
+    const club=D?.waterClub&&st===5&&clubFootprint(p);
+    const top=club?clubParapet:t.top;
     if(!p||p.length<3||!Number.isFinite(top)||!Number.isFinite(lo)||top<=lo)continue;
     let area=0,edge=0,long=0;
     for(let i=0;i<p.length;i++){
@@ -319,6 +320,7 @@ export function compactBlocks(tops,env){
       if(hidden.get(t)?.has(i))continue;
       // The terminal's glazed south facade takes the place of this wall.
       if(t.terminal&&i===2)continue;
+      if(club&&t.clubLobby&&clubLobbyEdge(i))continue;
       if(row?.kind==='equ'&&site.side&&i===(site.side<0?0:2))continue;
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
       if(L<.001)continue;

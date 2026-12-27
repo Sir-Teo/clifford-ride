@@ -1,3 +1,4 @@
+import {lobbyLight} from './tower-entry.js';
 import {clubClock} from './club-clock.js';
 // Club on the east side of 福华路. The export supplies the exterior and
 // tennis apron. See docs/water-club.md for the stepped section and sources.
@@ -172,7 +173,7 @@ function frontage(env,i,a,b,south=false){
     // Short facets rather than horizontal strips across the entrance.
     for(const [j,[y,Y]] of [[35.44,38.44],[39,42.21],[42.84,45.83],[46.45,48.03]].entries())
       glazing(e,L/2,L-.39,y,Y,wallSeed(923,i,j),true);
-    panel(.11,L-.11,27.1,34.94,.055,'#92a9af','lobbyGlass');
+    panel(.11,L-.11,27.1,34.94,.055,'#92a9af',env.entranceGlass??'lobbyGlass');
     if(i>=7&&i<=10){
       const foot=env.ground((a[0]+b[0])/2,(a[1]+b[1])/2)+.09;
       for(const side of [-1,1]){
@@ -457,6 +458,34 @@ export function compactClubClock(env,p){
   clockRail(env,p);
 }
 
+// The curved lobby begins at the short return off the west facade and
+// ends at the row of arched shop windows. Only those six edges replace
+// the compact shell. Its original ring still supplies the collision walls.
+export const clubLobbyEdge=i=>i>=6&&i<=11;
+export function compactClubLobby(env,p){
+  if(!clubFootprint(p))return false;
+  // Light only the four entrance bays. The shop visors share the
+  // daylight glass sheet and should not acquire the lobby emission.
+  if(env.mats?.foyer&&env.cv&&env.tx&&env.night){
+    const [c,g]=env.cv(256,512);
+    lobbyLight(g);
+    const m=env.mats.clubLobbyGlass=env.mats.foyer.clone();
+    m.emissive.set(0xfff2de);
+    m.emissiveMap=env.tx(c);
+    m.emissiveIntensity=0;
+    env.night.push([m,.68]);
+    env={...env,entranceGlass:'clubLobbyGlass'};
+  }
+  const [l,r]=ends(p);
+  facades(env,p,l,r,true);
+  // Compact has a single roof plane above the stepped retail wing.
+  // Close the strip above the lower cornice, up to the existing slab.
+  const returnWall=edge(env,l,p[12]);
+  returnWall.panel(0,returnWall.L,shops+.866,clubParapet,0,wall);
+  entrance(env);
+  return true;
+}
+
 function roofs(env,p,l,r){
   const {box,cyl}=env;
   surface(env,[...p.slice(0,12),l,r,...p.slice(14)],slab,'#898681');
@@ -482,10 +511,9 @@ function roofs(env,p,l,r){
   clockRail(env,p);
 }
 
-export function waterClub(env,p){
-  env.mats.clubWest??=westGlass();
-  const [l,r]=ends(p);
+function facades(env,p,l,r,lobbyOnly){
   for(let i=0;i<p.length;i++){
+    if(lobbyOnly&&!clubLobbyEdge(i))continue;
     const a=p[i],b=p[(i+1)%p.length];
     if(i===11){
       frontage(env,i,a,l);
@@ -495,6 +523,12 @@ export function waterClub(env,p){
       frontage(env,i,r,b);
     }else frontage(env,i,a,b,i===12);
   }
+}
+
+export function waterClub(env,p){
+  env.mats.clubWest??=westGlass();
+  const [l,r]=ends(p);
+  facades(env,p,l,r,false);
   roofs(env,p,l,r);
   entrance(env);
   clubVeranda(env);

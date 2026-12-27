@@ -112,6 +112,14 @@ test('only the matched club shell stops at the clock parapet, retaining the surv
   const moved=structuredClone(club);
   moved.p[5][1]+=.01;
   assert.ok(Math.abs(heights(build([moved],undefined,D).compactRoof)[1]-club.top)<.001);
+  const lobby=build([{...club,clubLobby:true}],undefined,D).compactTower;
+  assert.equal(compactTower.nv-lobby.nv,6*4);
+  for(let j=0;j<lobby.nv;j+=4){
+    const x=lobby.P[j*3],z=lobby.P[j*3+2];
+    assert.ok(!club.p.slice(6,12).some(([X,Z])=>Math.hypot(x-X,z-Z)<.001));
+  }
+  const fallback=build([{...moved,clubLobby:true}],undefined,D).compactTower;
+  assert.equal(fallback.nv,compactTower.nv);
 });
 
 test('the compact terminal leaves exactly its south wall open for the boarding bays',()=>{

@@ -48,6 +48,13 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const site=compactSite(scene);
     const {blocks,items}=compactGrounds(site);
     assert.equal(W.tops.length,roofs.length);
+    const lobbies=blocks.filter(t=>t.clubLobby);
+    assert.equal(lobbies.length,1);
+    assert.ok(!W.tops.some(t=>t.clubLobby));
+    assert.ok(W.tops.some(t=>t.p===lobbies[0].p));
+    const glow=W.mats.clubLobbyGlass;
+    assert.ok(glow!==W.mats.foyer&&W.night.some(([m,a])=>m===glow&&a>0));
+    assert.equal(glow.emissiveMap.image.width,64);
     assert.equal(roofs.length-blocks.length,330);
     for(const b of W.D.west.plan){
       const same=t=>JSON.stringify(t.p)===JSON.stringify(W.pts(b[4]));

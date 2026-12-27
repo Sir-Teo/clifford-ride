@@ -5,6 +5,7 @@ import {shoreRings} from './shore-compact.js';
 import {compactHospitalShells} from './hospital-compact.js';
 import {northernSite} from './north-landmarks.js';
 import {trimBox} from './detail.js';
+import {compactClubLobby} from './water-club.js';
 import {makeCultureClub} from './culture-club.js';
 import {makeEstatesSchool} from './estates-school.js';
 import {makeWest} from './west.js';
@@ -134,5 +135,14 @@ export function compactGrounds(site){
     items.push(...makeBreezePools(e),...makeBreezeJunction(e));
     breezeSigns(e);
   }
-  return {items,blocks:remainingBlocks(site.tops,e.tops)};
+  const blocks=remainingBlocks(site.tops,e.tops);
+  if(D.waterClub){
+    // Flag only the local shell, retaining its collision and map records.
+    for(const [i,t] of blocks.entries()){
+      if(t.st!==5||!compactClubLobby(e,t.p))continue;
+      blocks[i]={...t,clubLobby:true};
+      break;
+    }
+  }
+  return {items,blocks};
 }

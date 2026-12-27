@@ -45,6 +45,10 @@ Open the [view opposite the entrance](https://teozeng.dev/clifford-ride/#clubclo
 
 Below the clock, look for the [frosted canopy](../club-clock.js) with six rows of glazing, short lights under the beams and clips along its outer edge. The door pulls sit near the two side panes. Two access covers interrupt the grey stone bands and a worn yellow outline marks the edge of the landing. The camera angle obscures the full span of the canopy. Its width, light count and the paving dimensions are estimates.
 
+### Southern lobby
+
+From the [club lane](../index.html#club), pass the clock entrance and continue south past the last parked car before turning left. The outer curved paving, canopy, lit bays and entrance doors use the same six edges in both graphics modes. Compact keeps a single roof slab and simpler windows outside the entrance. The shared building footprint still controls the bike and the map. The [approach check](map-approaches.md) ends on the apron.
+
 ## Dating the pool
 
 [Earlier aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227753/427192) and [hotel photographs](https://clifford.guangzhoutophotels.com/en/) show a different pool with a rock island and lighthouse. [March 2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227753/427192) shows the rebuild. The [December 2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227753/427192), [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227753/427192) and [April 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427192) frames show the present arrangement of the main pool and walks.
