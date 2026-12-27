@@ -102,6 +102,7 @@ import {zebraCrossings} from './tactile.js';
 import {paintLanes} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {setbackParking} from './parking-setback.js';
+import {funingGrade} from './funing-grade.js';
 import {westernGrade} from './western-grade.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
@@ -122,6 +123,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=hujingModel(D,grid);
   D=cquModel(D,grid);
   D=bquModel(D,grid);
+  funingGrade(D,terr,box);
   D=aquModel(D,grid);
   D=equModel(D,grid);
   D=shoreModel(D,terr,box,grid);
@@ -624,8 +626,9 @@ export function prepRoads(overlay=junctions){
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
 // Keep the narrow outer cells at the terrace transitions and the short
 // two-way entrance around the Yueming island in either graphics mode.
+// The rises on Yaofu and Seventh Street also need these narrower cells.
 function broadRibbon(r,compact){
-  return compact&&!parkingRow(r)&&r.i!==20&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
+  return compact&&!parkingRow(r)&&r.i!==20&&r.i!==567&&r.i!==174&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
 }
 function ribbonStations(r,a,b){
   const st=new Set([a,b]);

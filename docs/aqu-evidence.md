@@ -27,6 +27,23 @@ The previous scene had 623 building records and 585 garden records here. [Fang's
 - [Gaode](https://www.amap.com/place/B00141TKJA) identifies 福祥路7街 and the [municipal register](https://ghzyj.gz.gov.cn/sjb/yw/bdcdj/content/post_11004680.html) uses 祈福福祥十五街. The game's map joins several districts under a single 福华 name. Street plates and the rider display now use 福祥 on the A sections, 福临 in B and 福华 in C. The eastern through road retains its mapped name 福宁路.
 - Parking and landscaping are inferred from visible clusters and canopy. The simulation leaves clear strips at gates, turns and handrails. No individual vehicle or planting position has been surveyed.
 
+## The east bend of 福宁路
+
+At the end of Eighth Street, turn right to follow the curve past Ninth and Tenth. The game originally carried the hillside straight through the street. Near local coordinates (1132, −281) the two edges of the 8.5 m carriageway differed in elevation by 2.3 m. At the west end of 祈福天湖路 beside Seventeenth Street, the asphalt crossed the ground mesh and concealed the bottom halves of parked cars.
+
+The [road profile](../funing-grade.js) follows the mapped streets and the ends of the roof groups traced above. The Eighth and Tenth Street photographs inform the relationship of terraces, gates, kerbs and parking. Neither supplies surveyed road heights. The cut into the hill, retaining slopes and heights at each junction are estimates. The largest adjustment to a hillside grid point is 10.65 m. No road centreline or street width changed.
+
+These are game measurements every 25 cm along each named section, comparing the height difference between road edges divided by road width. Distances run from the start of each stored road.
+
+| Road and segment | Distance in metres | Original peak crossfall | Revised peak |
+| --- | ---: | ---: | ---: |
+| 福宁路 eastern bend, 48 | 42–584 | 27.04% | 1.99% |
+| 福宁路 northern approach, 689 | 85–240 | 16.19% | 8.73% |
+| 耀福街 alongside 福宁路, 567 | 430–565 | 17.16% | 6.58% |
+| 祈福天湖路 west end, 687 | 336–458 | 32.13% | 13.42% |
+
+The northern junction remains steeper than the long bend. Tenth Street still climbs to meet 福宁路, peaking at 16.2% along the final approach. The grade pass runs before the game measures A区 foundations, party walls and steps. The three warning strips near the northern junction sit on planar paving. Compact mode also uses narrower asphalt triangles on 耀福街 and Seventh Street to keep terrain beneath the road at the changes of slope.
+
 ## Checks
 
-Run `node --test tests/aqu-*.test.mjs tests/street-signs.test.mjs tests/speed-humps.test.mjs` for site boundaries, street names, entrances, paving, roof geometry, parking, wheel contact and camera movement. Use `node tests/garden-ride.cjs '#aqu'` with a local game server for the complete ride.
+Run `node --test tests/funing-grade.test.mjs tests/tactile.test.mjs tests/aqu-*.test.mjs tests/street-signs.test.mjs tests/speed-humps.test.mjs` for site boundaries, street names, entrances, paving, roof geometry, parking, wheel contact and camera movement. Use `node tests/garden-ride.cjs '#aqu'` with a local game server to check the bookmark. In both quality modes, inspect the uphill approach on Tenth Street around (1084, −250), the bend at (1132, −281) and the palm-lined westbound approach on 祈福天湖路 around (1215, −17).

@@ -67,7 +67,7 @@ test('A区 stepped terraces reach the ground and close each exposed party wall',
         assert.ok(cheeks.some(q=>close(q.x,d*a)&&close(q.y,foot)&&close(q.Y,0)));
         assert.ok(cheeks.some(q=>close(q.x,d*a)&&close(q.y,0)&&close(q.Y,9.25)));
       }else if(next<s.base){
-        if(s.base-next>1)steep++;
+        if(s.base-next>.75)steep++;
         assert.ok(cheeks.some(q=>close(q.x,d*a)&&close(q.y,9.25+next-s.base)&&close(q.Y,9.25)));
       }
       for(let j=0;j<=24;j++){
@@ -98,6 +98,14 @@ test('A区 stepped terraces reach the ground and close each exposed party wall',
     }
   }
   assert.ok(steep>0&&total<900*sites.length,total+' triangles for '+sites.length+' homes');
+});
+
+// 福宁路 now has no metre-high jumps between neighbours. Keep coverage
+// for a large exposed wall independently of the current terrain.
+test('a 1.2 m drop to an adjacent terrace still closes the entire party wall',()=>{
+  const s=sites.find(s=>s.eastBase!=null);
+  const {cheeks}=inspect({...s,eastBase:s.base-1.2});
+  assert.ok(cheeks.some(q=>close(q.x,s.width/2)&&close(q.y,8.05)&&close(q.Y,9.25)));
 });
 
 test('Eighth and Tenth Street corner pairs keep their distinct alterations',()=>{
