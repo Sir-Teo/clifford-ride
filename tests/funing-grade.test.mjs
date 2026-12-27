@@ -20,12 +20,13 @@ test('Funing is local to the eastern slope and runs before the A terraces are fi
   for(let i=0;i<current.length;i++){
     if(current[i]===before[i])continue;
     const x=i%392*12-2350,z=Math.floor(i/392)*12-1900;
-    assert.ok(x>=770&&x<=1286&&z>=-580&&z<=-28);
+    const tunnel=x>=962&&x<=1118&&z>=-652&&z<=-496;
+    assert.ok(tunnel||x>=770&&x<=1286&&z>=-580&&z<=-28);
     assert.equal(before[i],Math.fround(data.terrain.h[i]/20));
     assert.ok(Math.abs(current[i]-before[i])<11);
     n++;
   }
-  assert.equal(n,557);
+  assert.equal(n,618);
   const fitted=fitAqu(aquSites,W.ground);
   for(const s of W.D.aqu.sites){
     assert.equal(s.base,fitted[s.index].base);
@@ -48,6 +49,9 @@ test('the east bend loses its side tilt and the climbing streets still meet it',
     return {cross,slope};
   }
   try{
+    const bore=peak(current,567,321,410);
+    assert.ok(bore.cross<.018&&bore.slope<.105);
+    assert.ok(peak(before,567,321,410).slope>.18);
     for(const [id,a,b,old,limit] of [[48,42,584,.27,.021],[689,85,240,.16,.09],
       [567,430,565,.17,.07],[687,336,458,.32,.14]]){
       assert.ok(peak(before,id,a,b).cross>old);
@@ -62,7 +66,7 @@ test('the east bend loses its side tilt and the climbing streets still meet it',
 });
 
 for(const compact of [true,false])test('no terrain through the bends or side streets in '+(compact?'compact':'full'),()=>{
-  const streets=[[48,0],[174,450],[689,10],[567,385],[268,0],[692,0],[672,0],
+  const streets=[[48,0],[174,450],[689,10],[567,244],[268,0],[692,0],[672,0],
     [687,300],[690,90],[691,120],...[251,259,261,699,700,701,702,703].map(id=>[id,580])];
   for(const key of ['road','lane','kerb','pave','plain','paint'])W.mats[key]=new T.MeshBasicMaterial();
   W.roads.splice(0,W.roads.length,...streets.map(([id])=>roads[id]));

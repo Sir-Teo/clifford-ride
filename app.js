@@ -108,6 +108,7 @@ import {hilltopBlocked,hilltopLift} from './hilltop.js';
 import {yuxiuCars} from './yuxiu-parking.js';
 import {atYuxiu,yuxiuLift} from './yuxiu.js';
 import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
+import {yaofuBlocked} from './yaofu-tunnel.js';
 import {atWaterClub,waterClubLift} from './water-club.js';
 import {atKangyiInfill,kangyiInfillLift} from './kangyi-infill.js';
 import {stationItems,stationEdge,lakeviewItems,streetEdgeLift} from './lakeview-verges.js';
@@ -582,7 +583,7 @@ const onPrivateGround=t=>
   (D.xiaofeng&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
-  (D.yuxiu&&atYuxiu(t))||(D.mingjia&&mingjiaBlocked(t))||
+  (D.yuxiu&&atYuxiu(t))||(D.mingjia&&(mingjiaBlocked(t)||yaofuBlocked(t,W.roads[567])))||
   (D.kangyiInfill&&atKangyiInfill(t))||(D.waterClub&&atWaterClub(t))||
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);

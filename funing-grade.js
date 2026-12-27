@@ -2,6 +2,7 @@
 // right through the asphalt here, with 2.3 m between opposite gutters.
 // Estimated levels along the existing alignment in metres from 耀福街.
 import {pts} from './road-surface.js';
+import {yaofuGrade} from './yaofu-grade.js';
 const profile=[[0,44.1],[29,41.9],[65,40.3],[110,39.5],[135,39.6],
   [192,41.8],[228,42.1],[264,41.7],[320,41.5],[360,41.2],
   [396,39.7],[445,37.1],[492,36.1],[520,35.7],[550,34.2],
@@ -74,4 +75,5 @@ export function funingGrade(data,{nx,nz,step,h,H},box){
     H[key(x,-28)]=y;
     H[key(x,-40)]=Y;
   }
+  yaofuGrade(pts(data.roads[567][5]),H,key);
 }
