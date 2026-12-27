@@ -5,6 +5,7 @@ import {seg,spatialHash} from './navigation.js';
 import {yuePoint} from './yue-site.js';
 import {yueDrives,yueWidths} from './yue-roads.js';
 import {yueParkBlocked} from './yue-park.js';
+import {westernGardens} from './western-gardens.js';
 
 const cache=new WeakMap();
 function line(grid,p,r){
@@ -168,5 +169,6 @@ export function yueGardens(sites,roads,items,area=yueming){
       }
     }
   }
+  if(area===yueming&&sites===D?.yue?.sites)plants.push(...westernGardens(D,roads,items,rng));
   return plants;
 }

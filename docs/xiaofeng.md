@@ -16,7 +16,7 @@ The [Fang directory](https://www.fang.com/xiaoqu/gz-2811513394/) lists five buil
 | Southeast | −574.5, 941.3 | −570.5, 960.3 | 33 m |
 | South | −619.4, 986.2 | −615.4, 1005.2 | 41 m |
 
-Coordinates are metres east and south in the game. The stepped ground replaces the steepest part of the coarse hill under the buildings while preserving the road elevations. The court, paths, pool outline, planting and north-facing entrance positions are interpretations. The large Clifford Estates gateway in the [Fang gallery](https://gz.esf.fang.com/loupan/2811513394/photo/) could not be located at this driveway, so it is omitted.
+Coordinates are metres east and south in the game. The stepped ground replaces the steepest part of the coarse hill under the buildings. A separate [western road correction](parking-pose.md#western-through-road-and-the-yueming-gate) shapes the uphill bank and the public road across from 月明轩. The court, paths, pool outline, planting and north-facing entrance positions are interpretations. The large Clifford Estates gateway in the [Fang gallery](https://gz.esf.fang.com/loupan/2811513394/photo/) could not be located at this driveway, so it is omitted.
 
 ## Façades
 
@@ -25,3 +25,11 @@ The [angled view](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/bcb74
 Run `node --test tests/xiaofeng-*.test.mjs` to check footprint registration, street clearance, terraces, threshold height, mesh cost and the approach. Run `node tests/garden-ride.cjs '#xiaofeng'` against the local game for the riding check.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Elevation from Mapzen Terrain Tiles and SRTM.
+
+## Planting on the upper bank
+
+Look right on the [晓峰园 approach](https://teozeng.dev/clifford-ride/#xiaofeng) and left at the start of [迎风阁](https://teozeng.dev/clifford-ride/#breeze). The [courtyard photo](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/c5932735-956e-4ae2-9814-e23376c47d58/1400x1050.jpg?t=1) shows dark spreading crowns over smaller shrubs. The [wider tower view](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/43a15014-d0e7-4975-b7c8-5b2fe01ebd30/1400x1050.jpg?t=1) includes palms. Near the [迎风阁 sign](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347249509200_000/1400x1050.jpg?t=1), clipped green foliage frames a narrow band of burgundy leaves. These references establish a local palette. The exact planting along this stretch of road is illustrative.
+
+The [site planting](../western-gardens.js) reuses the game's instanced trees and shrubs in both graphics modes. Short runs of low planting follow the pavement, with darker clumps higher up the slope. The current layout adds 23 broadleaf trees, one palm and 734 shrubs across about 420 m. It leaves breaks around trunks and lamps and reserves space for entrances and parked cars. Easing the high corners of the underlying terrain triangles also removes a raised point in the pavement near the start of the ride.
+
+Run `node --test tests/western-*.test.mjs` to check repeatability, plant counts, street and building clearances, the uphill pavement and both road meshes.

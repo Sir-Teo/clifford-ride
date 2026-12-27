@@ -29,7 +29,7 @@ The [78 m² floor plan](https://image1.ljcdn.com/x-se/hdic-frame/prod-50264265-c
 
 ## What the ride estimates
 
-The [lane network](../yue-roads.js) joins the perimeter road through a split gate and connects to the central fountain. The street photographs and overhead view leave gaps under the trees. The route through those gaps, lane widths, one-way circulation, pond steps and precise gate position are estimates. Entrances face a nearby path or lane. Their landings and steps follow the terrain, with local adjustments beneath steep plots. The surrounding public road keeps its original elevation.
+The [lane network](../yue-roads.js) joins the perimeter road through a split gate and connects to the central fountain. The street photographs and overhead view leave gaps under the trees. The route through those gaps, lane widths, one-way circulation, pond steps and precise gate position are estimates. Entrances face a nearby path or lane. Their landings and steps follow the terrain, with local adjustments beneath steep plots. The apartment terrace pass preserves the surrounding public road. A separate [western road correction](parking-pose.md#western-through-road-and-the-yueming-gate) reduces the sideways slope on the outer hillside.
 
 The [bike route](https://teozeng.dev/clifford-ride/#yueming) covers approximately 307 metres from the fountain through the two central rows. Compare the previous and current plans [on the map](https://teozeng.dev/clifford-ride/layout.html#yueming). To regenerate the view, run these commands from the repository root.
 

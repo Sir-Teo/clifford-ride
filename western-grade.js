@@ -34,7 +34,16 @@ export function westernGrade(data,{nx,nz,H,h,step},box){
     const inner=d>230&&d<430&&Z>z;
     const weight=clip((d-158)/42)*clip((650-d)/42)*(inner?clip((20-across)/4):clip((22-across)/4.5));
     const dip=(1.95+2.9*clip((d-210)/48)*clip((390-d)/56))*clip((d-150)/78)*clip((650-d)/50);
-    updates.push([k,H[k]+weight*(ground(X,Z)-dip-.016*across-H[k])]);
+    const level=ground(X,Z)-dip;
+    let y=H[k]+weight*(level-.016*across-H[k]);
+    // A corner of these uphill grid triangles extends under the outer
+    // pavement, even though their high vertices are 18–21 m from the
+    // centre. Ease that shoulder without increasing the deepest cut.
+    if(z>Z&&d>205&&d<600&&across>17.5){
+      const toe=level+.23*(across-17.5);
+      y=Math.min(y,Math.max(toe,H[k]-11.6));
+    }
+    updates.push([k,y]);
   }
   for(const [k,y] of updates)H[k]=y;
 

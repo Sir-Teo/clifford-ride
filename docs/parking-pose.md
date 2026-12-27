@@ -63,7 +63,7 @@ The setback affects the four rows above. Tighter frontages can still have cars p
 
 ## Western through road and the Yueming gate
 
-The three western starting views showed the road falling sharply sideways under parallel parked cars. The original 12 m grid runs across the hillside, including the mapped through road. Sampling the sloping street from edge to edge every metre along road 20 between 202 and 604 m gave a peak sideways grade of 41.4%. The same check after grading gives 3.3%, with up to 11.8% longitudinal grade remaining in this section.
+The three western starting views showed the road falling sharply sideways under parallel parked cars. The original 12 m grid runs across the hillside, including the mapped through road. Sampling the sloping street from edge to edge every metre along road 20 between 202 and 604 m gave a peak sideways grade of 41.4%. The same check after grading and easing the uphill pavement edge gives 2.1%, with up to 11.8% longitudinal grade remaining in this section.
 
 | Starting view | Road and distance | Previous crossfall | Current crossfall |
 | --- | --- | ---: | ---: |
