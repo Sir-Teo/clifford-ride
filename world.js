@@ -100,6 +100,7 @@ import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes} from './road-markings.js';
+import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
@@ -107,6 +108,7 @@ import {roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from '
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
 export let D, box, terr, metroSite;
+let gradedBays;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
   const north=huoliModel(officeModel(campus));
   D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(north))))));
@@ -149,6 +151,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=eastWorksModel(mingwangModel(oldYardModel(individualSites(D,terr,box,pts))));
   if([1710,1713].every(i=>fuyiPart(i,D.buildings[i])))D={...D,fuyi:true};
   xueyuanGrade(D,terr,box);
+  gradedBays=parkingGrade(D,terr,box);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
@@ -670,7 +673,7 @@ export function drawDrain(batch,point){
 export function streetDrains(r,shut,emit=drawDrain,compact=false){
   const residential=r.c===7&&r.w>=4.6&&r.w<=5.5&&r.n!=='绿怡花园十八街';
   if(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4)))return;
-  const span=compact?r.w:r.w/Math.ceil(r.w/2.6);
+  const span=compact&&!parkingRow(r)?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
@@ -811,11 +814,13 @@ export function makeRoads(bays=D.bays||[],compact=false){
     B.quad(q(a,m,-w,-.02),q(a,m,w,-.02),q(b,n,w,-.02),q(b,n,-w,-.02),[0,1,0],S,[.34*k,.32*k,.27*k]);for(const s of[-1,1]){const P=[q(a,m,s*w,-.02),q(a,m,s*(w+2.6),-3.6),q(b,n,s*(w+2.6),-3.6),q(b,n,s*w,-.02)];B.quad(...(s>0?P:P.reverse()),[m[0]*s*.8,.6,m[1]*s*.8],S,[.3*k,.29*k,.25*k])}}
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
-  for(const[X,Z,A]of bays){const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100),q=(u,v)=>{const a=x+s*u+c*v,b=z+c*u-s*v;return[a,ground(a,b)+.07,b]},Q=[q(2.9,-1.75),q(2.9,1.75),q(-2.9,1.75),q(-2.9,-1.75)];buf('lane',x,z).quad(...Q,[0,1,0],Q.map(p=>[p[0]*.21,p[2]*.21]),[.8,.79,.76]);for(const v of[-1.4,1.4]){const L=[q(2.5,v-.05),q(2.5,v+.05),q(-2.3,v+.05),q(-2.3,v-.05)].map(p=>[p[0],p[1]+.012,p[2]]);buf('paint',x,z).quad(...L,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],W)}}
+  for(const bay of bays)paveBay(bay,gradedBays.has(bay),ground,buf);
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave';
     const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
-    const cs=[];const n=compact?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    // The cross-slope transitions on these three streets can hide the lane
+    // surface under a terrain triangle if a single face spans its width.
+    const cs=[];const n=compact&&!parkingRow(r)?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
     if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
