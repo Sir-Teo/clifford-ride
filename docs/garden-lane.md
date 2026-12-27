@@ -108,6 +108,10 @@ The later user photographs 7, 8 and 9 show the balcony towards 学院路, the ga
 * The oblique 16∶9 street view at `#no2` uses both globe lights and the high corner of the villa to constrain the viewpoint. Low hedges surround the service cabinet, with dark grout near the bases of the piers.
 * The 9∶16 `#portico` view uses the hoop, the lettering above the door and the upper coping as anchors. Rain streaks deepen along the exposed crown, the shaded doors have darker finishes and a branching evergreen reaches over the west side of the step. The small objects beside the entrance and the material colours are interpretations.
 
+Photograph 9 shows a dark seam between the two doors, shoes beside a burgundy mat, shade beneath the lintel and a pale worn edge on the step. The [landing](../garden-landing.js) uses a continuous centre strip and varying surface colour under the objects. The [balcony finish](../garden-no2-finish.js) groups dark marks along exposed joints and softens the reflection on the right slider. The difference in reflectivity and the causes of the marks are estimates. The existing inscriptions and their uncertainties above still apply.
+
+The [gate](../garden-gate.js) uses the lighter mosaic on the piers in photograph 8, with uneven shading under the caps and at pavement level. The dark screens leave the band below the crest open. Compare the paving, the grey cabinet and the two globes at 3.75 seconds in the supplied 34395.mov. The wear and metal colours are interpretations. These material changes retain the original camera path and villa dimensions.
+
 The [projection checks](../tests/garden-lane.test.mjs) cover the globe centres, crest, lettering and hoop. The photographs cannot fix the exact lens, positions of parked cars or the distance between towers. The housing block with drying laundry in photograph 3 has no confirmed street address and was left out of the camera fit.
 
 ## Visible details

@@ -71,7 +71,7 @@ export function paintPapers(g){
 }
 
 // The square porcelain facing, rain-blackened coping and papers share one
-// small sheet. One course is 8 pixels / 38 mm. The upper rows are the most
+// small sheet. One course is 8 pixels / 28 mm. The upper rows are the most
 // exposed; sample progressively lower for sheltered slabs and porch walls.
 function finish({mats,cv,tx,rng}){
   if(!mats||!cv||!tx||mats.no2Ceramic)return;
@@ -80,14 +80,18 @@ function finish({mats,cv,tx,rng}){
   g.fillRect(0,0,1024,512);
   for(let i=0;i<128;i++){
     const soak=1+.51*Math.sin(i*.19)+.46*Math.sin(i*.061+2.8)+.22*Math.sin(i*1.32);
-    const drip=r()<.13?r()*.5:0;
+    // Dark runs follow joints across several courses at a time. A few
+    // separate clusters persist below the upper splash line.
+    const run=(.5+.5*Math.sin(i*.371+Math.sin(i*.791)))**3;
+    const drip=(r()<.13?r()*.5:0)+run*(.19+.36*r());
     for(let j=0;j<64;j++){
       // Water pools on the exposed parapet and runs down in bands.
       // Keep stains continuous across adjacent tiles at the same height.
       const lip=Math.exp(-Math.abs(j-2)*.31);
-      const wet=(.32+soak)*(.78*lip+.86*Math.exp(-j/7.4))+drip*Math.exp(-j/21);
-      const pit=r()<.24*wet+.008?r()*122:0;
-      const v=Math.round(Math.max(62,249-r()*9-wet*(54+r()*40)-pit));
+      const wet=(.32+soak)*(.6*lip+1.02*Math.exp(-j/8.25))+drip*Math.exp(-j/32);
+      const colony=run*Math.exp(-Math.abs(j-11-4*Math.sin(i*.2))*.16);
+      const pit=r()<.16*wet+.34*colony+.002?r()*120+19:0;
+      const v=Math.round(Math.max(62,248-r()*9-wet*(58+r()*38)-pit-colony*50));
       g.fillStyle='rgb('+v+','+v+','+(v-3)+')';
       g.fillRect(i*8,j*8,7.55,7.55);
       if(wet>.14){
@@ -95,6 +99,11 @@ function finish({mats,cv,tx,rng}){
         g.fillRect(i*8+2*r(),j*8+1,6*r(),5*r());
       }
     }
+  }
+  for(let i=0;i<205;i++){
+    const X=r()*1024,Y=r()*128;
+    g.fillStyle='rgba(57,48,39,.14)';
+    g.fillRect(X,Y,.6+r()*2,9+93*r()**2);
   }
   paintPapers(g);
   for(let i=0;i<2400;i++){
@@ -138,7 +147,11 @@ function finish({mats,cv,tx,rng}){
       // the panorama seam and gives a false broad blur while riding.
       float cone=61.*max(length(dFdx(ray)),length(dFdy(ray)));
       vec4 garden=textureLod(map,st,clamp(log2(max(cone,1.)),0.,5.));
-      diffuseColor*=vec4(garden.rgb*vec3(.39,.51,.43),garden.a);
+      // The two sliders meet at a metal mullion. In the courtyard
+      // photograph the left leaf mirrors foliage more clearly.
+      vec3 image=garden.rgb*vec3(.51,.62,.48);
+      if(vMapUv.x>.125)image=mix(image,vec3(.12,.108,.099),.62);
+      diffuseColor*=vec4(image,garden.a);
     `);
   };
   mats.no2Canopy=layer;
@@ -155,13 +168,13 @@ export function no2Finish(env){
     const edges=[[L,B],[R,B],[R,A],[L,A]],normals=[N(0,0,1),N(1,0,0),N(0,0,-1),N(-1,0,0)];
     // Fourteen squares span a foreground post. Finish on whole joints
     // around its corners and reserve a gutter at each end of the strip.
-    const U=span=>mosaic?6*Math.round(span/.014875):Math.min(1016,span*208);
+    const U=span=>mosaic?6*Math.round(span/.014875):Math.min(1016,span*282);
     for(let i=0;i<4;i++){
       const [s,t]=edges[i],[S,T]=edges[(i+1)%4],span=U(i%2?d:w);
       const offset=Math.abs(s*127+t*311);
       const texture=mosaic
         ?uv(710+6*Math.floor(offset%(51-span/6)),512+row*6,span,U(h))
-        :uv(4+Math.floor(offset%Math.max(1,1016-span)),row*8,span,Math.min(h*208,504-row*8));
+        :uv(4+Math.floor(offset%Math.max(1,1016-span)),row*8,span,Math.min(h*282,504-row*8));
       faces.quad(P(s,y,t),P(S,y,T),P(S,y+h,T),P(s,y+h,t),normals[i],texture,c,
         undefined,[.84,.84,.95,.95]);
     }
@@ -175,7 +188,7 @@ export function no2Finish(env){
     const side=Math.cos(angle),up=Math.sin(angle);
     const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
       P(u+(i*w*side-j*h*up)/2,y+(j*h*side+i*w*up)/2,v));
-    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),angle?lin('#9f9290'):lin('#e4bbcf'));
+    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),angle?lin('#8f7c78'):lin('#ca9ea4'));
   }
   return {tile,paper};
 }

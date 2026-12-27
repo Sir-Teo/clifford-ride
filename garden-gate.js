@@ -7,10 +7,12 @@ function pierTiles(globe,left,right){
   let seed=18;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   for(let i=0;i<count;i++)for(let j=0;j<count;j++){
-    const light=235+16*rnd()-28*rnd()**12,buff=4+10*rnd();
+    const light=235+16*rnd()-44*rnd()**10,buff=4+10*rnd();
+    const pit=rnd()<.035;
     for(let u=0;u<step;u++)for(let v=0;v<step;v++){
       const a=((j*step+v)*n+i*step+u)*4;
-      const tone=(!u||!v?169:u===1||v===1?light-17:light)+5*rnd();
+      const wear=pit&&u<3+5*rnd()&&v<3+5*rnd()?43+41*rnd():0;
+      const tone=(!u||!v?154:u===1||v===1?light-17:light)+5*rnd()-wear;
       data[a]=tone;
       data[a+1]=tone-2;
       data[a+2]=tone-buff;
@@ -43,6 +45,12 @@ function pierTiles(globe,left,right){
           float spill=.021*(1.-smoothstep(1.1,3.,r2))/(r2+.09);
           // The stepped cap casts a narrow shadow onto the shaft.
           float lip=smoothstep(.275,.29,a.y)*(1.-smoothstep(.29,.41,a.y));
+          // Splash at the foot and narrow mineral streaks below the cap.
+          // Vary their length across the face, keeping the globe colour.
+          float stain=.5+.24*sin(dot(a.xz,vec2(42.,31.)))+.23*cos(dot(a.xz,vec2(101.,94.)));
+          float foot=smoothstep(1.34,1.73,a.y);
+          float drip=exp(-abs(a.y-.31)*6.);
+          diffuseColor.rgb*=1.-(.33*foot+.53*drip)*stain;
           totalEmissiveRadiance+=vec3(1.,.53,.21)*diffuseColor.rgb*globeLevel*spill*(1.-.59*lip);
         }
       `);
@@ -56,7 +64,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   const at=(u,d)=>[x+dx*u-dz*d,z+dz*u+dx*d];
   const y=Math.max(...[-1.7,0,1.7].map(u=>ground(...at(u,0))));
   const yaw=Math.atan2(-dz,dx);
-  const black='#222126',iron='#363338',gold='#fac56a',brass='#c7893d';
+  const black='#222126',iron='#363338',gold='#deb06a',brass='#b17a41';
   const block=(u,h,d,w,H,D,c,m='metal',tilt=0)=>{
     const [X,Z]=at(u,d);
     box(m,X,y+h,Z,w,H,D,c,yaw,0,tilt);
@@ -255,7 +263,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   // rosette gallery above it open. Form each leaf separately so that the
   // meeting seam, hinges and the small clearance under the gate are real.
   function screen(side){
-    const b=buf('metal',x,z),c=lin('#484147');
+    const b=buf('metal',x,z),c=lin('#3d393b');
     const uv=[[0,0],[1,0],[1,1],[0,1]];
     for(let i=0;i<24;i++){
       const a=.018+1.64*i/24,e=.018+1.64*(i+1)/24;
@@ -264,7 +272,8 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
       for(const d of [-.026,-.014]){
         const k=d<-.02?-1:1;
         b.quad(pt(a,d,.162),pt(e,d,.162),pt(e,d,he),pt(a,d,ha),[-dz*k,0,dx*k],
-          uv,c,undefined,[.6,.6,.94,.94]);
+          uv,c,undefined,[.52,.52,.84,.84].map((f,j)=>
+            f*(.92+.08*Math.sin((i+(j===1||j===2?1:0))*1.91))));
       }
     }
   }

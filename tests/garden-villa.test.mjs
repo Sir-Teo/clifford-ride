@@ -171,3 +171,32 @@ test('the practice ring lies horizontally above the cabinet, left of both entran
   }
   assert.ok(radii.length>0&&Math.min(...radii)>.21&&Math.max(...radii)<.24);
 });
+
+test('No. 2 entrance mat, shoes and dish meet the stone and darken their actual contact points',()=>{
+  const {boxes,cells:{white}}=build(-1,true);
+  const top=-.123;
+  const points=[];
+  for(let i=0;i<white.nv;i++){
+    const [x,y,z]=white.P.subarray(i*3,i*3+3);
+    if(Math.abs(y-top)<.0001&&white.N[4*i+1]===127)
+      points.push([-x,-z,white.C[4*i]]);
+  }
+  assert.ok(points.length>3000&&points.length<4500);
+  const at=(u,v)=>{
+    let nearest=.05,value;
+    for(const [x,z,c] of points){
+      const d=Math.hypot(x-u,z-v);
+      if(d<nearest){nearest=d;value=c}
+    }
+    assert.ok(value>0);
+    return value;
+  };
+  const clear=at(-.79,5.7);
+  const props=boxes.filter(([m,x,y,z,w,,d])=>m==='white'&&
+    (w===.814&&d===.453||w===.093&&d===.215||w===.231&&d===.229));
+  assert.equal(props.length,4);
+  for(const [,,y] of props)assert.equal(y,top);
+  for(const [,x,,z] of props)assert.ok(at(-x,-z)<.64*clear);
+  const joint=boxes.find(([m,x,y,z,w,h])=>m==='metal'&&Math.abs(x-.79)<.0001&&w===.019&&h>2.48);
+  assert.ok(joint&&joint[2]<-.08&&joint[2]+joint[5]>2.39);
+});

@@ -1,5 +1,6 @@
 import {wallSeed} from './architecture.js';
 import {no2Finish} from './garden-no2-finish.js';
+import {landingFinish} from './garden-landing.js';
 
 // 18街2号 from the courtyard. +u is right (west), +v points to the gate.
 // Keep the surveyed footprint and the two L-shaped roof planes. The new
@@ -98,7 +99,7 @@ export function gardenNo2(env){
   tile(mid,fh-.194,(edge+f)/2,width,.211,edge-f,17);
   for(const y of [fh,high]){
     const top=y===high;
-    tile(mid,y-(top?.417:.227),edge-.042,width+.052,top?.5:.288,.267,top?7:13);
+    tile(mid,y-(top?.417:.227),edge-.042,width+.052,top?.5:.288,.267,top?11:13);
     tile(mid,y+.064,edge-.032,width+.108,.061,.316,top?13:20,cream);
     tile(left+.1,y-(top?.413:.207),(edge+f)/2,.216,top?.509:.318,edge-f,9);
     const post=left+.112;
@@ -232,20 +233,21 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   const floor=-.158,shaded=lin('#96918e'),enamel=lin('#a7a5a1');
   const jamb=lin('#a69d95'),lip=lin('#83786c');
   block((k-a)/2,foundation,(edge+f)/2,a+k,floor-foundation,edge-f,stone);
-  block((k-a)/2,floor,(edge+f)/2,a+k,.035,edge-f,shaded);
+  block((k-a)/2,floor,(edge+f)/2,a+k,.028,edge-f,shaded);
   block((k-a)/2,floor,f-.114,a+k,fh-floor,.228,lin('#786f65'));
   const face=edge-.017;
   for(const [i,u] of [left+.173,k-.173].entries()){
     tile(u,foundation,face-.18,.346,2.441-foundation,.36,21,jamb);
     paper(u,1.245,face+.006,.264,1.982,i*78,520,68,504);
   }
-  tile(mid,2.441,face-.219,width,.528,.449,6,lin('#8d7d72'));
+  tile(mid,2.441,face-.219,width,.528,.449,19,lin('#85736a'));
   tile(mid,2.905,face-.055,width+.03,.132,.244,13,stone);
   paper(mid,2.679,face+.016,.836,.222,160,520,286,88);
   const door=f+.105;
+  landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,door,face});
   block(mid,-.113,door-.053,1.674,2.58,.105,iron,'metal');
   for(const s of [-1,1]){
-    block(mid+s*.392,-.088,door,.771,2.486,.047,lin('#84817f'),'white');
+    block(mid+s*.392,-.088,door,.771,2.486,.035,lin('#817267'),'white');
     metal(mid+s*.797,-.111,door+.006,.046,2.542,.078,shaded);
   }
   paper(mid-.393,1.713,door+.032,.461,.461,472,536,208,208,Math.PI/4);
@@ -257,17 +259,17 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   block(mid,-.175,edge+.018,width-.7,.044,.044,lip,'white');
   for(const s of [-1,1])metal(mid+s*.392,-.089,door+.029,.774,.027,.016,shaded);
   const stand=mid+1.034;
-  block(stand,-.122,f+.207,.231,.022,.229,lip,'white');
+  block(stand,-.123,f+.207,.231,.022,.229,lip,'white');
   block(stand,-.101,f+.076,.114,.346,.056,lin('#694635'),'white');
   block(stand,-.101,f+.231,.115,.061,.116,lin('#443530'),'white');
   metal(stand,-.041,f+.231,.166,.024,.154,lin('#774e38'));
   metal(stand,-.018,f+.231,.122,.005,.108,iron);
   metal(mid+1.012,1.214,f+.055,.096,.174,.097);
   block(mid+1.012,1.505,f+.02,.112,.277,.042,lin('#96382b'),'white');
-  block(mid,-.122,f+.748,.814,.017,.453,lin('#582632'),'white');
+  block(mid,-.123,f+.748,.814,.017,.453,lin('#582632'),'white');
   for(const s of [-1,1]){
     const u=mid-.573+s*.052;
-    block(u,-.12,f+.675,.093,.039,.215,white,'white');
+    block(u,-.123,f+.675,.093,.042,.215,lin('#b7aa98'),'white');
     block(u,-.082,f+.662,.084,.043,.156,iron,'white');
     block(u,-.082,f+.764,.082,.02,.044,cream,'white');
     block(u,-.043,f+.629,.079,.03,.086,iron,'white');
@@ -279,7 +281,7 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   block(-a+.077,floor,(f+edge)/2,.154,2.606,edge-f,cream);
   tile(-a+.114,floor,edge-.086,.204,2.626,.153,19,white);
   tile(c,2.896,edge-.056,w,.182,.184,12,cream);
-  block(c,-.119,f+.225,w-.132,.823,.429,stone);
+  block(c,-.123,f+.225,w-.132,.827,.429,stone);
   // A shallow rocker switch on the wall above the worktop.
   block(left-.594,.957,f+.013,.112,.107,.025,white,'white');
   block(left-.594,.983,f+.029,.075,.059,.011,stone,'white');
