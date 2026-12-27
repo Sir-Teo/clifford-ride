@@ -130,3 +130,13 @@ test('the paired tree rows retain the mapped footway and break before the roof',
   assert.equal(inside.length,3);
   for(const t of inside)assert.ok(t.x<gardenFenceX(t.z)&&!blocksSchoolCanopy(t));
 });
+
+test('the shrubs seen through the balcony fence sit north of the canopy and outside the pavement',()=>{
+  const shrubs=gardenTrees.filter(t=>t.k===2&&t.x>gardenFenceX(t.z)&&t.z< -528);
+  assert.ok(shrubs.length>30);
+  for(const t of shrubs){
+    assert.ok(t.x-gardenFenceX(t.z)>.6&&t.x-gardenFenceX(t.z)<1.1);
+    assert.ok(W.roadGap(t.x,t.z)>2.75);
+    assert.ok(!blocksSchoolCanopy(t));
+  }
+});

@@ -251,8 +251,15 @@ export function gardenCanopy(items){
 // hiding most of the tower bases from behind the landing rail.
 for(const z of [-576,-569,-561,-552,-543,-530.8,-510,-502,-494,-485,-476,-467,-459])
   gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,
-    s:z<=-543?1.69+.1*Math.sin(z):z===-530.8?1.19:z===-510?.73:z===-502?1.02:1.27,
-    growth:z<=-543?1.12:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
+    s:z<=-543?1.96+.11*Math.sin(z):z===-530.8?1.19:z===-510?.73:z===-502?1.02:1.27,
+    growth:z<=-543?.87:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
+// Glimpses of foliage through the fence above the north parking strip.
+// Tuck the low hedge behind the bars, stopping short of the gatehouse.
+for(let j=0;j<43;j++){
+  const z=-569.4+j*.92;
+  gardenTrees.push({x:gardenFenceX(z)+.75,z,k:2,s:.9+.12*Math.cos(3.61*j),
+    stretch:1.86+.39*Math.sin(.86*j),azimuth:j*2.4,c:[.74,1,.68]});
+}
 gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.05,stretch:.95,crown:0,c:[1.25,1.12,.69],azimuth:2.4},
   {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.
