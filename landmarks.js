@@ -864,7 +864,12 @@ function streets(compact=false){
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){
       // Keep the long bitumen seam off the centre of the 3rd Street approach.
       const station=q.i===490&&Math.abs(d-221)<2?d+4.5:d;
-      const a=W.at(q,station),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,s*(k===2?1.4+r():1),s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
+      const a=W.at(q,station),k=r()<.42?0:r()<.5?1:r()<.6?3:2,s=[3.4,3.6,1.5+r()*1.6,1.2][k],o=(r()-.5)*Math.max(0,q.w-s-.5),t=k===2?0:r()*6.28,c=Math.cos(t),e=Math.sin(t),tx=a[2]*c-a[3]*e,tz=a[3]*c+a[2]*e,u=(k&1)*.5,v=(1-(k>>1))*.5;
+      // No. 2 has its own slab repairs. Still consume the random width
+      // so removing the spot beneath the hump cannot alter later streets.
+      const width=s*(k===2?1.4+r():1);
+      if(q.i===628&&q.n==='绿怡花园十八街'&&station>=69)continue;
+      slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
       if(onGateApron(x,z)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;

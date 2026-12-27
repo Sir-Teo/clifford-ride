@@ -45,17 +45,20 @@ export function speedHumps(roads,roadH,crossings){
   }
   // Short strips at two estate corners and just west of the gate on 十八街.
   // Use the same three-metre mesh grid as the avenue strips.
-  for(const [enabled,id,name,vertex,offset] of [
+  for(const [enabled,id,name,vertex,station] of [
     [D?.bqu,261,'福华十一街',1,17],
     [D?.aqu,251,'福华八街',2,14],
     [D?.academy,628,'绿怡花园十八街',0,69]
   ]){
     const r=roads[id];
     if(!enabled||r?.n!==name)continue;
-    const d=3*Math.floor((r.L[vertex]+offset)/3)+1.5;
-    const [x,z,tx,tz]=at(r,d);
+    const d=3*Math.floor((r.L[vertex]+station)/3)+1.5;
+    // At No. 2 the narrow diagonal bands reach over the extension
+    // of the carriageway to the dropped driveway, just short of its tiles.
+    const [X,Z,tx,tz]=at(r,d),offset=id===628?1.25:0;
+    const x=X-offset*tz,z=Z+offset*tx;
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
-    strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
+    strips.push({x,z,tx,tz,half:offset?2.2:2,count:offset?32:8,point,r,d,offset});
   }
   // Southbound at the main gate. The blue cones stand just beyond
   // the rubber strip. Its mounting surface is the broad gate apron.
@@ -154,13 +157,22 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const diagonal=r.i===628&&r.n==='绿怡花园十八街';
   const height=strip.apron?gateSurface:roadY(r.c);
   const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,compact&&!diagonal);
-  const vertex=(u,v,h)=>sample(u,v+offset,h);
+  const vertex=(u,v,h)=>{
+    if(diagonal&&v+offset>r.w/2){
+      const [x,z]=point(u,v);
+      return [x,ground(x,z)+.124+h,z];
+    }
+    return sample(u,v+offset,h);
+  };
   if(strip.table)return paintTable(strip,batch,vertex);
   // The short rubber hump at the gate has diagonal bands. Keep its
   // ends square to the gutter and its mounting holes on the crown.
   for(let i=0;i<count;i++){
-    const v=i*.5-half+.25,l=v-.247,rgt=v+.247,color=i%2?yellow:black;
-    const edge=(u,b)=>diagonal&&Math.abs(b)<half-.01?b-u*.84:b;
+    const width=2*half/count,v=(i+.5)*width-half,l=v-width/2+.003,rgt=v+width/2-.003;
+    // Compare the faded ochre and charcoal rubber at 3.75 s in the pan.
+    const wear=.82+.12*Math.sin(i*2.1);
+    const color=diagonal?(i%2?[.511,.316,.073]:[.063,.059,.054]).map(k=>k*wear):i%2?yellow:black;
+    const edge=(u,b)=>diagonal&&Math.abs(b)<half-.01?b-u*.61:b;
     for(let j=1;j<profile.length;j++){
       const [u,h]=profile[j-1],[w,k]=profile[j],slope=(h-k)/(w-u),m=1/Math.hypot(slope,1);
       const normal=[tx*slope*m,m,tz*slope*m];
@@ -173,7 +185,7 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
       }
     }
     // Recessed mounting holes represented by a dark inset on the crown.
-    for(const j of [v-.16,v+.16]){
+    for(const j of [v-width*.32,v+width*.32]){
       batch.quad(vertex(-.017,j,.051),vertex(0,j+.017,.052),vertex(.017,j,.051),
                  vertex(0,j-.017,.052),[0,1,0],uv,recess);
     }

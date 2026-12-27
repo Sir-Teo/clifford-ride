@@ -23,8 +23,13 @@ export function landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,d
     value*=1-.68*near(u-mid-1.034,v-f-.207,.231,.229,.085);
     value*=1-.52*near(u-(left-a)*.5,v-f,a+left,.96,.156);
     for(const p of posts)value*=1-.7*near(u-p,v-face+.18,.346,.36,.142);
-    return value*(.98+.02*Math.sin(9*u+v)*Math.cos(11*v-u));
+    value*=1-.49*near(u+a-.376,v-f-.741,.41,.26,.091);
+    value*=1-.56*near(u+a-.715,v-f-.78,.212,.241,.042);
+    return value*(.96+.04*Math.sin(9*u+v)*Math.cos(11*v-u));
   });
+  // The sheltered plaster above the worktop is darker along the soffit.
+  patch(21,16,-a,.73,a+left,1.708,(u,h)=>P(u,h,f+.016),N(0,0,1),
+    '#ae967a',(u,h)=>.96-.56*Math.exp((h-2.438)*2.35)-.21*Math.exp((u-left)*3));
   // A few damp marks survive on the vertical return below the overhang.
   for(const [l,r] of [[-a,left],[left+.346,k-.346]]){
     patch(38,6,l,top-.37,r-l,.367,(u,y)=>P(u,y,edge+.008),N(0,0,1),'#ae9986',
@@ -37,7 +42,7 @@ export function landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,d
   for(const sign of [-1,1]){
     const centre=mid+sign*.392;
     patch(8,20,centre-.3855,-.088,.771,2.486,(u,h)=>P(u,h,door+.024),front,
-      sign<0?'#856f64':'#7d695e',(u,h)=>under(h)*(.98-.16*(Math.abs(u-centre)/.386)**6));
+      sign<0?'#9c9080':'#93877e',(u,h)=>under(h)*(.98-.16*(Math.abs(u-centre)/.386)**6));
     const leftEnd=sign<0?left:mid+.84,rightEnd=sign<0?mid-.84:k;
     patch(4,20,leftEnd,top,rightEnd-leftEnd,2.82-top,(u,h)=>P(u,h,f+.006),front,
       '#99816d',(u,h)=>under(h)*(.95-.35*Math.exp(-Math.abs(Math.abs(u-mid)-.84)*11)));

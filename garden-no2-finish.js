@@ -110,23 +110,39 @@ function finish({mats,cv,tx,rng}){
     g.fillStyle=r()<.6?'rgba(66,35,26,.2)':'rgba(237,199,175,.27)';
     g.fillRect(r()*686,520+r()*504,1+r()*4,1+r()*6);
   }
+  // Sun-bleached red slips on the jambs. The sheltered diamond keeps
+  // its deeper red while the upper plaque shows flakes and rain spots.
+  for(const X of [0,78]){
+    g.fillStyle='rgba(241,56,96,.39)';g.fillRect(X,520,68,504);
+    for(let j=0;j<72;j++){
+      g.fillStyle=r()<.5?'rgba(167,52,65,.27)':'rgba(247,166,157,.27)';
+      g.fillRect(X+r()*64,520+r()*504,1+r()*2,6+r()*33);
+    }
+  }
+  for(let j=0;j<640;j++){
+    g.fillStyle=r()<.51?'rgba(86,63,56,.54)':'rgba(197,166,153,.44)';
+    g.fillRect(160+r()*282,520+r()*84,1+r()*5,1+r()*7);
+  }
   // The unused strip beside the papers holds 53 × 85 fine courses.
   // At six texels per tile the entire pier fits without a UV seam.
   // Rain catches under the lip, leaving a few longer mineral stains.
-  g.fillStyle='#727779';g.fillRect(704,512,320,512);
+  g.fillStyle='#60696a';g.fillRect(704,512,320,512);
   for(let i=0;i<53;i++){
-    const streak=r()<.21?r()*.68:0;
+    const streak=r()<.36?r()*.8:0;
     for(let j=0;j<85;j++){
-      const edge=Math.exp(-Math.abs(j-4)*.59);
-      const wet=(.45+.42*Math.sin(i*.64)+r()*.64)*edge+streak*Math.exp(-j/29);
-      const chip=r()<.15*wet+.008?r()*105:0;
-      const v=Math.round(Math.max(76,254-r()*10-62*wet-chip));
+      const edge=Math.exp(-Math.abs(j-4)*.53);
+      const wet=(.38+.34*Math.sin(i*.64)+r()*.63)*edge+
+        streak*Math.exp(-j/23)*(.45+1.1*r());
+      const chip=r()<.21*wet+.015?r()*108:0;
+      const v=Math.round(Math.max(76,251-r()*12-89*wet-chip));
       const X=704+i*6,Y=512+j*6;
-      g.fillStyle='rgb('+v+','+v+','+(v-2)+')';
-      g.fillRect(X,Y,5.12,5.12);
-      if(wet>.28){
-        g.fillStyle='rgba(42,45,38,.27)';
-        g.fillRect(X+r()*2,Y+r()*2,1+r()*2,1+r()*2);
+      g.fillStyle='rgb('+v+','+(v+2)+','+(v-2)+')';
+      g.fillRect(X,Y,4.92,4.92);
+      if(wet>.25){
+        g.fillStyle='rgba(42,45,38,.35)';
+        g.fillRect(X+r()*2,Y+r()*2,1+r()*2.3,1+r()*2.3);
+        g.fillStyle='rgba(46,50,41,.36)';
+        g.fillRect(X+4.3,Y,.6+r(),1+r()*5);
       }
     }
   }
@@ -138,19 +154,19 @@ function finish({mats,cv,tx,rng}){
   // Keep the reflection in the garden's coordinate frame, independent
   // of the eye. Its bearing shifts across the window as the rider passes.
   const layer=new MeshStandardMaterial({map:courtImage?tx(courtImage):null,
-    transparent:true,opacity:courtImage ? .71 : 0,roughness:.35,depthWrite:false});
+    transparent:true,opacity:courtImage ? .86 : 0,roughness:.35,depthWrite:false});
   if(courtImage)layer.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normalize(vNormal)),viewMatrix);
       vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.,1.))*.31830989+.5);
       // Filter the branches by the ray footprint. Longitude jumps at
       // the panorama seam and gives a false broad blur while riding.
-      float cone=61.*max(length(dFdx(ray)),length(dFdy(ray)));
+      float cone=206.*max(length(dFdx(ray)),length(dFdy(ray)));
       vec4 garden=textureLod(map,st,clamp(log2(max(cone,1.)),0.,5.));
       // The two sliders meet at a metal mullion. In the courtyard
       // photograph the left leaf mirrors foliage more clearly.
-      vec3 image=garden.rgb*vec3(.51,.62,.48);
-      if(vMapUv.x>.125)image=mix(image,vec3(.12,.108,.099),.62);
+      vec3 image=garden.rgb*vec3(.93,1.27,.73)+vec3(.017,.03,.016);
+      if(vMapUv.x>.125)image=mix(image,vec3(.186,.16,.144),.83);
       diffuseColor*=vec4(image,garden.a);
     `);
   };
@@ -188,7 +204,7 @@ export function no2Finish(env){
     const side=Math.cos(angle),up=Math.sin(angle);
     const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
       P(u+(i*w*side-j*h*up)/2,y+(j*h*side+i*w*up)/2,v));
-    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),angle?lin('#8f7c78'):lin('#ca9ea4'));
+    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),angle?lin('#8f7c78'):lin('#f7c0cd'));
   }
   return {tile,paper};
 }

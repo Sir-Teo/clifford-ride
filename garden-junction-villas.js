@@ -6,7 +6,7 @@
 export function junctionTerraces({style,block,lin,P,N,buf,x,z,fh,a,b,k,f,foundation,glassUV,seed}){
   const corner=style===5;
   const stone=lin('#f1eee2'),cap=lin('#fffbf2'),shadow=lin('#b4aea0');
-  const iron=lin('#272931'),frame=lin(corner?'#67696e':'#465657');
+  const iron=lin('#302c2b'),frame=lin(corner?'#545759':'#4e5256');
   const metal=(u,h,v,w,H,d,c=frame)=>block(u,h,v,w,H,d,c,'metal');
   const paint=(u,h,v,w,H,d,c=stone)=>block(u,h,v,w,H,d,c,'white');
   const left=-a+.24,right=a-1.49,step=-.56,front=b+(corner?1.57:1.12);
@@ -52,17 +52,28 @@ export function junctionTerraces({style,block,lin,P,N,buf,x,z,fh,a,b,k,f,foundat
     const sheet=buf('white',x,z);
     for(let i=0;i<n;i++){
       const A=l+i*w/n,B=A+w/n;
-      const c=lin(i%2?'#d8dde0':'#e7e8ea');
+      const c=lin(i%2?'#d8d3cb':'#e4dfd4');
       sheet.quad(P(A,H,back),P(B,H,back),P(B,H,edge),P(A,H,edge),
-        N(0,1,0),[[0,0],[1,0],[1,1],[0,1]],c);
-      if(i)metal(A,H-.083,v,.058,.106,d);
+        N(0,1,0),[[0,0],[1,0],[1,1],[0,1]],c,undefined,[.57,.61,.97,.94]);
+      // The sheet seams catch the light between the darker cross beams.
+      // A slender second rebate runs just inside each broad sash.
+      if(i){
+        metal(A,H-.083,v,.058,.106,d);
+        metal(A-.056,H-.061,v,.018,.063,d,lin('#999289'));
+      }
+      for(let j=0;j<rows;j++){
+        const t=back+(j+.5)*(bearing-back)/rows;
+        metal(A+.5*w/n,H-.055,t,w/n,.063,.031,lin('#8e877f'));
+      }
     }
     // Rest the last transverse beam on the posts. Only the sheet and
     // the lip cantilever beyond it.
     for(let j=0;j<=rows;j++)metal(u,H-.151,back+j*(bearing-back)/rows,w,.144,.127);
     for(const U of [l,r])metal(U,H-.166,v,.087,.201,d+.081);
     metal(u,H-.168,edge+.056,w+.108,.195,.055);
-    metal(u,H-.071,edge+.087,w+.113,.033,.023,lin('#817f7b'));
+    metal(u,H-.071,edge+.087,w+.113,.033,.023,lin('#b2a99e'));
+    metal(u,H-.168,edge+.09,w+.1,.032,.027,iron);
+    for(const U of [l,r])metal(U,H-.054,v,.107,.032,d+.132,lin('#aaa69e'));
   }
   const post=(u,y,v,H)=>{
     metal(u,y+1.302,v,.121,H-y-1.36,.121);
@@ -118,19 +129,17 @@ export function junctionTerraces({style,block,lin,P,N,buf,x,z,fh,a,b,k,f,foundat
       paint(c,h,b+d/2,w+2*d,H,d,C);
       for(const s of [-1,1])paint(c+s*(w+d)/2,h,b-.63,d,H,1.26,C);
     }
-    // Pale central shade visible between the two dark side lights.
-    const width=(w-1.13)/3-.048;
-    for(let i=0;i<14;i++){
-      const tint=['#968c77','#b9ac95','#cabb9d','#a59984','#9d9480'][i%5];
-      paint(c,upper+.619+.094*i,b-.076,width,.094,.013,lin(tint));
-    }
+    // Drip mouldings above and below the large centre blind.
+    paint(c,upper+.461,b+.038,w-.89,.068,.149,shadow);
+    paint(c,upper+.52,b+.043,w-.91,.064,.173,cap);
+    paint(c,upper+2.413,b+.026,w-1.04,.078,.117,shadow);
     return;
   }
 
   // Tall charcoal enclosure. Keep the mullions recessed behind the
   // outer balustrade and use a continuous pane around each side.
   const top=3*fh-.347,z0=edge-.08,u0=left-.036,sill=upper+.383;
-  const glass=buf('dquPane',x,z),tint=[.184,.343,.404];
+  const glass=buf('dquPane',x,z),tint=[.217,.281,.271];
   const pane=(u,v,du,dv,folds,id)=>{
     const L=du||dv,side=!!dv,n=folds.length;
     const at=(s,h)=>P(u+(side?0:s),h,v+(side?s:0));
@@ -152,11 +161,11 @@ export function junctionTerraces({style,block,lin,P,N,buf,x,z,fh,a,b,k,f,foundat
       for(let j=0;j<folds[i];j++){
         drape.quad(fold(j,sill+.864),fold(j+1,sill+.864),fold(j+1,top-.433),fold(j,top-.433),
           side?N(-1,0,0):N(0,0,1),[[0,0],[1,0],[1,1],[0,1]],
-          lin(['#8a9d9b','#a5b7bb','#7f9293','#97a7a7'][j%4]));
+          lin(['#536b6e','#799091','#53666b','#708583'][j%4]),undefined,[.92,1,.85,.78]);
       }
     }
   };
-  pane(u0+.119,z0,k-u0-.119,0,[10,3,11],seed);
+  pane(u0+.119,z0,k-u0-.119,0,[9,3,10],seed);
   pane(u0,.4,0,z0-.559,[8,0,11],seed+1);
   metal(u0+.04,sill,z0-.074,.241,top-sill,.222);
   paint((k+u0)/2,top,(z0+.4)/2,k-u0+.48,.109,z0-.09,shadow);

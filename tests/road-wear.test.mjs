@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
 import {roadProfile} from '../road-wear.js';
+import {cornerCode,sawCrossing} from '../garden-concrete.js';
 import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
@@ -22,7 +23,7 @@ test('width, end fade and forecourt flag survive normalized 16-bit colour storag
   assert.equal(apron>>>15,1);
   assert.equal((apron&32767)>>4,1160);
   assert.equal(apron&15,15);
-  assert.notEqual(roadProfile({w:200},0,true),65535);
+  assert.ok(roadProfile({w:200},0,true)<cornerCode&&cornerCode<65535);
 });
 
 for(const compact of [false,true])test('metre UVs through road bends, unmarked round caps and bespoke apron in '+(compact?'compact':'full'),()=>{
@@ -32,11 +33,18 @@ for(const compact of [false,true])test('metre UVs through road bends, unmarked r
     W.roads.splice(0,W.roads.length,r);
     W.makeRoads([],compact);
     const n=compact?1:Math.ceil(r.w/2.6);
-    let rows=0,end=-1,other=0;
+    let rows=0,end=-1,other=0,corner=0;
     for(let i=first;i<b.nv;i++){
       const code=b.C[4*i+3];
       if(code===65535){other++;continue}
       const [u,v]=b.U.subarray(i*2,i*2+2),col=(i-first)%(n+1);
+      if(code===cornerCode){
+        assert.equal(id,628);
+        assert.ok(Math.abs(u+sawCrossing[0]-b.P[3*i])<.0001);
+        assert.ok(Math.abs(v+sawCrossing[1]-b.P[3*i+2])<.0001);
+        corner++;
+        continue;
+      }
       assert.ok(Math.abs(u-(-r.w/2+r.w*col/n))<.0001);
       assert.equal(code>>4,Math.round(r.w*20));
       if(!col){assert.ok(v>end);end=v;rows++}
@@ -44,6 +52,7 @@ for(const compact of [false,true])test('metre UVs through road bends, unmarked r
     }
     if(id===628){
       assert.equal(rows,0);
+      assert.ok(corner>1000);
       assert.ok(other>1000);
     }else{
       assert.ok(Math.abs(end-r.len)<.001);

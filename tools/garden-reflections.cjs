@@ -2,6 +2,7 @@
 // so the ride can still reflect the live sky at dusk and in the rain.
 // Serve the repo locally, then run with Node and Playwright installed.
 // node tools/garden-reflections.cjs http://127.0.0.1:8000/
+// Append --window to refresh just the courtyard at higher angular resolution.
 // Append --junction to bake the convex mirror at 绿怡南路 instead.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -9,7 +10,7 @@ const {writeFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 
 async function bake(){
-  const junction=process.argv.includes('--junction');
+  const junction=process.argv.includes('--junction'),windowOnly=process.argv.includes('--window');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
   try{
@@ -70,7 +71,7 @@ async function bake(){
       R.setClearColor(0,0);
       R.shadowMap.autoUpdate=false;
       window.sampleView=(name,i)=>{
-        const car=name?S.getObjectByName(name):null;
+        const car=name?S.getObjectByName(name):null,court=!name&&i!==-1;
         if(i===-1){
           // Capture from the centre of the housing, before anything
           // beyond the curb. Skip the mirror and its orange rim.
@@ -87,18 +88,26 @@ async function bake(){
           capture.position.y+=i===0?1.25:1.43;
           car.visible=false;
         }else{
-          // Between the west sliding window and its railing, looking
-          // towards the courtyard. Exclude any previous reflection.
-          capture.position.set(206.54,28.41,-507.76);
+          // Just outside the central slider, above the crossing rails.
+          // Exclude any previous reflection.
+          capture.position.set(209.95,28.12,-506.34);
           for(const child of S.children)if(child.material===W.mats.no2Canopy)child.visible=false;
+        }
+        // A single sliding panel spans only about eight degrees in the
+        // entrance view. Capture its own panorama at 3x linear resolution.
+        const width=court?1536:512,height=width/2;
+        if(court){
+          cube.setSize(576,576);
+          rect.setSize(width,height);
+          atlas.width=width;atlas.height=height;
         }
         R.shadowMap.needsUpdate=true;
         capture.update(R,S);
         if(car)car.visible=true;
         R.setRenderTarget(rect);
         R.render(quad,cam);
-        const data=new Uint8Array(512*256*4);
-        R.readRenderTargetPixels(rect,0,0,512,256,data);
+        const data=new Uint8Array(width*height*4);
+        R.readRenderTargetPixels(rect,0,0,width,height,data);
         // A visible dome bakes the daytime sky into the glass at night.
         // An empty capture also encodes as a perfectly valid WebP.
         let clear=0,opaque=0;
@@ -108,8 +117,9 @@ async function bake(){
         }
         if(clear<256||opaque<5120||R.getContext().isContextLost())
           throw Error('Invalid street reflection '+[name,i,clear,opaque].join(' '));
-        const img=ctx.createImageData(512,256);
-        for(let y=0;y<256;y++)img.data.set(data.subarray(y*2048,(y+1)*2048),(255-y)*2048);
+        const img=ctx.createImageData(width,height);
+        const row=4*width;
+        for(let y=0;y<height;y++)img.data.set(data.subarray(y*row,(y+1)*row),(height-1-y)*row);
         ctx.putImageData(img,0,i*256);
         return capture.position.toArray();
       };
@@ -126,21 +136,21 @@ async function bake(){
       writeFileSync(resolve(__dirname,'../tex/luyi-junction.webp'),Buffer.from(mirror.split(',')[1],'base64'));
       return;
     }
-    for(const [i,name] of ['Mercedes-Benz GLC 350','Stelato G9','Infiniti QX80'].entries()){
+    if(!windowOnly)for(const [i,name] of ['Mercedes-Benz GLC 350','Stelato G9','Infiniti QX80'].entries()){
       const position=await page.evaluate(([name,i])=>sampleView(name,i),[name,i]);
       console.log(name,position);
     }
-    const data=await page.evaluate(()=>atlas.toDataURL('image/webp',.94));
+    const data=windowOnly?null:await page.evaluate(()=>atlas.toDataURL('image/webp',.94));
     const court=await page.evaluate(()=>{
       atlas.height=256;
       sampleView(null,0);
       return atlas.toDataURL('image/webp',.96);
     });
     assert.ok(court.startsWith('data:image/webp;base64,'));
-    assert.ok(data.startsWith('data:image/webp;base64,'));
+    if(data)assert.ok(data.startsWith('data:image/webp;base64,'));
     assert.deepEqual(errors,[]);
     writeFileSync(resolve(__dirname,'../tex/garden-window.webp'),Buffer.from(court.split(',')[1],'base64'));
-    writeFileSync(resolve(__dirname,'../tex/garden-street.webp'),Buffer.from(data.split(',')[1],'base64'));
+    if(data)writeFileSync(resolve(__dirname,'../tex/garden-street.webp'),Buffer.from(data.split(',')[1],'base64'));
   }finally{await browser.close()}
 }
 bake().catch(e=>{console.error(e);process.exitCode=1});

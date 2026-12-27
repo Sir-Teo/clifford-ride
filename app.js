@@ -143,6 +143,7 @@ import {atFuyiBed} from './fuyi-median.js';
 import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {setGardenReflection,setGardenLettering} from './garden-no2-finish.js';
+import {gardenDaylight,phoneShadow} from './garden-daylight.js';
 import {panDuration,streetPan,panOffset} from './garden-pan.js';
 import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
@@ -352,9 +353,16 @@ function atmosphere(){
     sun.intensity+=1.52*(1-r);
   }
   hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
+  const gardenDay=time===0&&gardenDaylight[gardenHash];
+  if(gardenDay){
+    sun.intensity+=(gardenDay.direct-sun.intensity)*(1-r);
+    hemi.intensity+=(gardenDay.ambient-hemi.intensity)*(1-r);
+    sun.color.lerp(col.set(gardenDay.sun),1-r);
+    hemi.color.lerp(col.set('#fff0dc'),.82*(1-r));
+  }
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
-  S.environmentIntensity=t.env*(1+.22*r);
+  S.environmentIntensity=t.env*(1+.22*r)*(gardenDay?1-.53*(1-r):1);
   const cloud=daylightCloud()*(1-r);
   if(cloud){
     sun.color.lerp(col.set('#f4f6ff'),cloud);
@@ -366,8 +374,15 @@ function atmosphere(){
   }
   carLight.value=Math.max(t.n*1.6,r);
 }
+let photographer;
 function setTime(i){
   time=i;
+  const recording=i===0&&gardenHash==='#pan18';
+  if(recording&&!photographer){
+    photographer=phoneShadow(ground);
+    S.add(photographer);
+  }
+  if(photographer)photographer.visible=recording;
   // Late morning in the narrow garden between the hotel and the offices.
   // A higher sun clears the hotel's roof and reaches the fountain.
   const court=i===0&&D.office&&officeLook(location.hash);
@@ -397,8 +412,8 @@ function setTime(i){
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
   // Low sunlight catches the west faces reflected in the balcony photo.
-  const photoSun=i===0&&(gardenHash==='#garden'?{az:225,el:23}:
-    stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash));
+  const photoSun=i===0&&(gardenDaylight[gardenHash]??(gardenHash==='#garden'?{az:225,el:23}:
+    stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash)));
   const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
     e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
@@ -409,10 +424,15 @@ function setTime(i){
   SU.cirrus.value=+(i===0&&stopHash==='#laundry');
   // The filmed turn has a clear blue sky. Keep the existing dusk,
   // night and weather transitions available from the same camera.
-  if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden'].includes(gardenHash))){
+  if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden','#terrace'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
     SU.top.value.set(SU.cirrus.value?'#015bd0':gardenHash==='#garden'?'#4394fa':'#2979ce');
     SU.hor.value.set(SU.cirrus.value?'#a7f0ff':'#a5d4fd');
+  }
+  if(i===0&&(gardenHash==='#pan18'||gardenHash==='#portico')){
+    SU.top.value.set('#1479fd');
+    SU.hor.value.set('#a2d9ff');
+    SU.hor.value.b=1.45;
   }
   if(SU.cirrus.value){
     // Extra blue in the bright band close to the roof line survives
@@ -1553,6 +1573,15 @@ function tick(dt,elapsed=dt){
     S.fog.density+=.00078*bounce;
     PO.out.sat.value*=1-.105*bounce;
   }
+  // Match the softer shadow toe in the phone images. Reset on leaving
+  // the viewpoint and fade back to the shared storm exposure in rain.
+  const profile=time===0&&gardenDaylight[gardenHash];
+  const black=PO.out.lift.value.set(.005,.005,.006);
+  if(profile){
+    PO.out.ex.value*=1+(profile.exposure-1)*(1-rain);
+    PO.out.sat.value*=1+(profile.saturation-1)*(1-rain);
+    black.lerp(v1.set(...profile.lift),1-rain);
+  }
   // Atmospheric perspective between the villas and the distant hill
   // in the southward aerial. Blend out as we approach the ground or map.
   PO.out.aerial.value=0;
@@ -1612,7 +1641,7 @@ function tick(dt,elapsed=dt){
     // A 5.2 km shadow depth range offsets the shadow by over two metres
     // at the normal bias setting. Bound the near views to the local block.
     const r=lk.d>1500?2000:lk.d>600?1100:lk.d<90?68:lk.d<140?125:500;
-    const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time].join();
+    const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time,gardenHash].join();
     light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,r<=125?560:5200);
     R.shadowMap.autoUpdate=false;
     if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}

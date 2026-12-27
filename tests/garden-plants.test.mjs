@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
 import {Buf,lin,rng} from '../world.js';
-import {gardenPlants,streetPlants} from '../garden-plants.js';
+import {gardenPlants,streetPlants,streetCrowns} from '../garden-plants.js';
 
 function beds(dx,dz,width){
   const buffers={},x=216,z=-534;
@@ -126,4 +126,24 @@ test('the clipped hedges, tree and palms leave the gate approach and plaque open
   const leaf=cells.gardenLeaf;
   assert.equal(new Set(leaf.I.subarray(0,leaf.ni)).size,leaf.nv,'each palm tip joins the blade');
   assert.ok(triangles<68000);
+});
+
+test('street foliage keeps the lower forks clear of both traffic lanes in either profile',()=>{
+  for(const compact of [false,true]){
+    const cells={};
+    streetCrowns({ground:()=>0,compact,rng,lin,mats:{gardenSpray:true},
+      buf:k=>cells[k]??=new Buf()});
+    const sprays=cells.gardenSpray;
+    const sites=[[205.66,-525.88],[202.36,-516.02],[226.34,-530.8]];
+    const counts=sites.map(()=>0);
+    for(let i=0;i<sprays.nv;i++){
+      const [x,h,z]=sprays.P.subarray(i*3,i*3+3);
+      const j=sites.findIndex(([X,Z])=>Math.hypot(X-x,Z-z)<6.5);
+      assert.ok(j>=0&&h>3.3&&h<13);
+      counts[j]++;
+    }
+    assert.ok(counts.every(n=>n>4000));
+    const triangles=Object.values(cells).reduce((n,b)=>n+b.ni/3,0);
+    assert.ok(triangles<(compact?13000:25500));
+  }
 });

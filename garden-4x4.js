@@ -32,6 +32,9 @@ function roadWheel({add,patch,box},s,z){
       .map(([r,d,offset])=>[centre+s*d,R+r*Math.cos(b+offset),z+r*Math.sin(b+offset)]);
     patch('dark',[edge(a),edge(a+.014)],s<0);
   }
+  // The visible sidewall has two thin raised ribs outside the rim.
+  for(const a of [.311,.344])spin('rubber',[[a-.004,.14],[a-.001,.144],
+    [a+.001,.144],[a+.004,.14]]);
   spin('dark',[[.265,-.092],[.265,.122],[.286,.126]]);
   spin('chrome',[[.269,.124],[.279,.134],[.284,.134],[.294,.117]]);
   hub('brake',.222,.023,.062);
@@ -175,7 +178,7 @@ export function garden4x4(add){
           [.005,.461],[.009,.404+v*.3],[.003,.387+v*.3],[-.022,.381+v*.3]]
           .map(([d,h])=>[s*(w-.002+d),h,z]);
       });
-      patch('alloy',rock,s>0);
+      patch('caliper',rock,s>0);
     }
     for(const z of [-.993,.012,1.191]){
       const w=width(z);
@@ -215,6 +218,16 @@ export function garden4x4(add){
         return [left,inlay(.063,.004),inlay(.34,.005),inlay(.72,.005),inlay(.938,.004),right];
       }),s>0);
     }
+    // Bright rolled edge on the satin rear post. The rain shields
+    // sit proud of the glazing, with one short clip per section.
+    for(const index of [2,3])line('chrome',steps(8,t=>pane(table[index],t,.009)),.005);
+    for(const [a,b] of [[-1.405,-.33],[-.311,.637]]){
+      line('black',[[a,.009],[a+.041,.016],[b-.047,.016],[b,.009]]
+        .map(([z,d])=>side(z,1.763,d)),.023);
+      line('caliper',[[a+.02,.02],[b-.018,.02]].map(([z,d])=>side(z,1.777,d)),.005);
+    }
+    patch('caliper',[[side(-1.315,1.66,.008),side(-1.216,1.66,.008)],
+      [side(-1.315,1.711,.008),side(-1.216,1.711,.008)]],s<0);
     const edge=table.map(t=>[side(t[0],1.302),side(t[0],1.265,-.007),side(t[0],1.208,-.035)]);
     patch('paint',edge,s>0);
     line('chrome',table.slice(2).map(t=>pane(t,0,.005)),.008);
@@ -297,6 +310,9 @@ export function garden4x4(add){
       ring('caliper',X,h,-2.448,.074,.009);
       ring('chrome',X,h,-2.453,.065,.006);
       ring('red',X,h,-2.454,.055,.006);
+      ring('black',X,h,-2.453,.047,.005);
+      ring('chrome',X,h,-2.455,.038,.002);
+      for(const a of [-1,1])panel('caliper',X+a*.032,h,-2.455,.005,.027,.002,.008,-1);
       panel('lamp',X,h,-2.457,.059,.034,.009,.02,-1);
     }
     panel('red',s*.611,.508,-2.496,.361,.041,.014,.013,-1);
@@ -325,6 +341,15 @@ export function garden4x4(add){
   for(let k=-3;k<=3;k++)box('alloy',k*.128,.299,-2.477,.036,.027,.017);
   panel('chrome',0,1.116,-2.431,1.445,.096,.019,.032,-1);
   panel('dark',.583,.909,-2.438,.072,.191,.021,.024,-1);
+  panel('black',.583,.91,-2.441,.061,.172,.017,.008,-1);
+  panel('caliper',.584,.99,-2.446,.041,.013,.004,.009,-1);
+  // The upper tailgate line continues into the rear quarter light.
+  for(const s of sides){
+    line('black',[[s*.706,1.16,-2.442],[s*.699,1.256,-2.46],
+      [s*.678,1.336,-2.464],[s*.592,1.696,-2.409]],.004);
+    for(const x of [.475,.569,.66])
+      panel('caliper',s*x,1.116,-2.435,.003,.081,.001,.007,-1);
+  }
 
   // Tailgate case. The lid rises past the bottom of the window. A satin
   // transverse strip follows its face and carries raised metal letters.

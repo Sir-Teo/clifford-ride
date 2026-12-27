@@ -49,3 +49,31 @@ test('the second house has a glazed corner behind the upper rail and a clear low
   assert.ok(pickets.filter(p=>p.y>6.3).length>20);
   assert.ok(pickets.filter(p=>p.y<4.4).length>20);
 });
+
+test('the neighbour beyond No. 2 has three lights facing the lane and four around the return',()=>{
+  const v=villas.find(v=>v.style===10);
+  const {parts,cells}=build(v);
+  const g=cells.dquPane;
+  const glass=Array.from({length:g.nv/4},(_,j)=>g.P.subarray(j*12,j*12+12))
+    .filter(p=>p[1]>6.5&&p[7]>9);
+  assert.equal(glass.length,2);
+  for(const p of glass){
+    const side=p[0]===p[3],axis=side?'z':'x',j=side?2:0;
+    const posts=parts.filter(b=>b.m==='metal'&&Math.abs(b.y-p[1])<.001&&
+      Math.abs(b.y+b.h-p[7])<.001&&(side?b.d:b.w)===.082).map(b=>b[axis]);
+    assert.equal(posts.length,side?5:4);
+    assert.ok(Math.abs(posts[0]-p[j])<.001&&Math.abs(posts.at(-1)-p[j+3])<.001);
+  }
+});
+
+test('the corner blind sits between the upper lights and has two rows of woven diamonds',()=>{
+  const g=corner.cells.white,rows=new Map();
+  for(let j=0;j<g.nv;j+=4){
+    const p=g.P.subarray(3*j,3*j+12);
+    if(p[1]<7||p[2]<6.28||Math.abs(p[4]-p[10]-.086)>.0001)continue;
+    assert.ok(Math.abs(p[0]-p[6]-.076)<.0001);
+    assert.ok(p[0]<-2.15&&p[6]>-3.15);
+    rows.set(p[1],(rows.get(p[1])??0)+1);
+  }
+  assert.deepEqual([...rows.values()],[7,7]);
+});

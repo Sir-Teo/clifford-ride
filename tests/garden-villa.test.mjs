@@ -12,7 +12,8 @@ function build(front,feature,width=9.6){
     const extX=Math.abs(x)+(w*C+d*S)/2,extZ=Math.abs(z)+(w*S+d*C)/2;
     const extra=y>8.9?.6:0;
     assert.ok(extX<=width/2+extra);
-    const balcony=feature&&y>=2.98&&y<4.34&&front*z>=6.35;
+    // Include the two-millimetre lip over the enamel handrail.
+    const balcony=feature&&y>=2.98&&y<4.354&&front*z>=6.35;
     const condenser=feature&&y>=6.18&&y<7&&front*z>6;
     assert.ok(extZ<=(balcony?7.69:condenser?6.62:6.5+extra));
     boxes.push([m,x,y,z,w,h,d,c,yaw,rx,rz]);
@@ -56,7 +57,7 @@ test('both villa orientations and the balcony variant have tiled roofs and three
 test('the splayed west handrail spans the tiled posts and both side rails reach the wall',()=>{
   const {boxes,cells:{no2Ceramic:tile}}=build(-1,true);
   const rails=boxes.filter(([m,,y,z])=>m==='metal'&&z< -6.4&&y>3&&y<4.4);
-  const tops=rails.filter(b=>b[5]===.023&&b[6]===.033);
+  const tops=rails.filter(b=>b[5]===.016&&b[6]===.033);
   assert.equal(tops.length,3);
   // Each post starts just below the tiled deck surface. Measure its
   // four base corners from the actual tile faces, including the returns.
@@ -81,6 +82,11 @@ test('the splayed west handrail spans the tiled posts and both side rails reach 
   }
   const centre=tops.find(b=>b[1]< -2&&b[1]> -2.5);
   assert.ok(Math.abs(Math.sin(centre[8]))>.18&&Math.abs(Math.sin(centre[8]))<.25);
+  const pickets=rails.filter(b=>b[8]===centre[8]&&b[4]===.0035);
+  assert.equal(pickets.length,12);
+  for(const [,,,,,h] of pickets){
+    assert.ok(Math.abs(h-.374*.54)<.001||Math.abs(h-.514*.54)<.001);
+  }
   const crosses=rails.filter(b=>Math.abs(b[10])>.4&&b[8]===centre[8]);
   assert.equal(crosses.length,12,'three bays with paired upper and lower Xs');
   for(const [,,,,w,,,,,,tilt] of crosses){
@@ -93,7 +99,7 @@ test('the splayed west handrail spans the tiled posts and both side rails reach 
 
 test('foreground terrace piers have fourteen tiles across without crossing atlas seams',()=>{
   const {cells:{no2Ceramic:t}}=build(-1,true);
-  let piers=0,caps=0;
+  let piers=0,returns=0,caps=0;
   for(let i=0;i<t.nv;i+=4){
     const [u,v,U,,x,V]=t.U.subarray(i*2,i*2+6);
     if(u*1024<704||v>.5)continue;
@@ -104,13 +110,19 @@ test('foreground terrace piers have fourteen tiles across without crossing atlas
     if(down===80){
       assert.equal(across,t.N[4*i]?15:14);
       piers++;
+    }else if(down===77){
+      assert.equal(across,t.N[4*i]?15:16);
+      returns++;
     }else if(down===4){
-      assert.equal(across,17);
+      // The wider side-post caps have 21 tiles across their long face.
+      const side=Math.abs(t.P[3*i])<1.1||Math.abs(t.P[3*i])>4;
+      assert.equal(across,side&&!t.N[4*i]?21:17);
       caps++;
     }
   }
   assert.equal(piers,8);
-  assert.equal(caps,8);
+  assert.equal(returns,8);
+  assert.equal(caps,16);
 });
 
 test('villa generation is deterministic',()=>{
@@ -161,7 +173,11 @@ test('No. 2 has three crossed panels per balcony, one shaded blue bay and a tile
 test('the practice ring lies horizontally above the cabinet, left of both entrance posts',()=>{
   const {cells:{metal:ring,no2Acrylic:board}}=build(-1,true);
   // Measure from the board centre so a shifted mounting must carry its rim.
-  const cx=(board.P[0]+board.P[3])/2,cz=board.P[2]-.387;
+  // The opal film high on the other wing uses this same clear material.
+  const panels=Array.from({length:board.nv/4},(_,j)=>board.P.subarray(j*12,j*12+12));
+  const acrylic=panels.find(p=>Math.abs(p[1]-2.89)<1e-4);
+  assert.ok(acrylic&&panels.some(p=>p[1]>6.9&&p[7]>8.8));
+  const cx=(acrylic[0]+acrylic[3])/2,cz=acrylic[2]-.387;
   assert.ok(Math.abs(cx-3.17)<.001&&Math.abs(cz+6.481)<.001);
   const radii=[];
   for(let i=0;i<ring.nv;i++){
@@ -199,4 +215,18 @@ test('No. 2 entrance mat, shoes and dish meet the stone and darken their actual 
   for(const [,x,,z] of props)assert.ok(at(-x,-z)<.64*clear);
   const joint=boxes.find(([m,x,y,z,w,h])=>m==='metal'&&Math.abs(x-.79)<.0001&&w===.019&&h>2.48);
   assert.ok(joint&&joint[2]<-.08&&joint[2]+joint[5]>2.39);
+});
+
+test('the cupboard trays and shoe stand sit below the board on the stepped service side',()=>{
+  const {boxes}=build(-1,true);
+  const trays=boxes.filter(([,x,,,w,h])=>w===.303&&h===.176&&x>2.24);
+  assert.equal(trays.length,4);
+  assert.ok(trays.every((b,i)=>!i||b[2]>trays[i-1][2]+trays[i-1][5]));
+  const feet=boxes.filter(([m,x,y,,w,h])=>m==='metal'&&x>4&&w===.018&&h===.83&&y===-.123);
+  assert.equal(feet.length,4);
+  assert.equal(new Set(feet.map(p=>p[1])).size,2);
+  assert.equal(new Set(feet.map(p=>p[3])).size,2);
+  const tiles=boxes.filter(([m,x,y,z,w,h])=>m==='white'&&x>1&&y>6.5&&z< -4.39&&h===.073);
+  assert.ok(tiles.length>12);
+  for(let i=1;i<tiles.length;i++)assert.ok(tiles[i][2]>tiles[i-1][2]);
 });

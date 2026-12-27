@@ -159,6 +159,24 @@ test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{
     assert.ok(Math.abs(v-(514-.047*u))<18,[i,u,v]);
     assert.ok(i?u>1050:u<148,[i,u,v]);
   }
+  // Sample each physical stile at the lower edge of the handrail opening.
+  // The 1280 x 720 reference shows three separate pairs, not four uprights.
+  const bars=boxes.filter(b=>b.s===s&&b.h===1.158&&b.w===.006&&b.d===.006);
+  const stiles=bars.map(b=>screen(new Vector3(b.x,y+h/2-.097,b.z))).sort((a,b)=>a[0]-b[0]);
+  assert.equal(stiles.length,6);
+  for(const [i,[x,y]] of stiles.entries()){
+    assert.ok(Math.abs(x-[154,441,523,770,845,1060][i])<7);
+    assert.ok(Math.abs(y-[585,572,569,557,551,540][i])<7);
+  }
+  const t=cells.no2Ceramic,caps=[];
+  for(let i=0;i<t.nv;i++){
+    if(t.N[4*i+1]!==127||Math.abs(t.P[3*i+1]-y-h/2-.088)>.001)continue;
+    caps.push(screen(new Vector3().fromArray(t.P,3*i)));
+  }
+  assert.equal(caps.length,8);
+  for(const [X,Y] of [[32,478],[117,403],[1055,390],[1198,442]]){
+    assert.ok(caps.some(([x,y])=>Math.hypot(x-X,y-Y)<29));
+  }
 });
 
 test('both planted beds frame the parked vehicles, gate and globes on the balcony',()=>{
@@ -273,7 +291,8 @@ test('sign text runs left to right from the intended viewing side',()=>{
   for(let i=0;i<nv;i+=4){
     const nx=N[i*4],nz=N[i*4+2];
     if(i===12||i===16)assert.ok(nx>0&&nz<-.9);
-    if(i>=20)assert.ok(nx===127&&nz===0,'the arrow and speed plates face 学院路');
+    if(i===20||i===24)assert.ok(nx===127&&nz===0,'the first pole faces 学院路');
+    if(i>=28)assert.ok(nx===126&&nz===16,'the opposite plates turn towards the junction');
     const x=P[(i+1)*3]-P[i*3],z=P[(i+1)*3+2]-P[i*3+2],u=U[(i+1)*2]-U[i*2];
     assert.ok((x*nz-z*nx)*u>0,'reversed street plate');
   }
@@ -283,17 +302,18 @@ test('four school-facing round plates have blank west backs and paired clamps',(
   const face=cells.gardenSign,{P,N,nv}=cells.metal;
   let plates=0;
   for(let i=0;i<face.nv;i+=4){
-    if(face.N[i*4]!==127)continue;
-    const x=face.P[i*3],y=(face.P[i*3+1]+face.P[i*3+7])/2,z=(face.P[i*3+2]+face.P[i*3+8])/2;
+    if(face.N[i*4]<126)continue;
+    const nx=face.N[i*4]/127,nz=face.N[i*4+2]/127;
+    const [x,y,z]=[0,1,2].map(k=>(face.P[i*3+k]+face.P[i*3+k+6])/2);
     let rim=0;
     for(let j=0;j<nv;j++){
-      const depth=x-P[3*j];
-      if(depth<.004||depth>.02||N[4*j]!==-127)continue;
-      const r=Math.hypot(y-P[3*j+1],z-P[3*j+2]);
+      const dx=x-P[3*j],dz=z-P[3*j+2],depth=nx*dx+nz*dz;
+      if(depth<.004||depth>.02||N[4*j]!==-face.N[i*4]||N[4*j+2]!==-face.N[i*4+2])continue;
+      const r=Math.hypot(y-P[3*j+1],nx*dz-nz*dx);
       if(Math.abs(r-.30)<.001)rim++;
     }
     assert.ok(rim>=16,'missing back disc matching the printed circle');
-    const clamps=boxes.filter(q=>Math.abs(q.z-z)<.001&&x-q.x>.03&&x-q.x<.08&&
+    const clamps=boxes.filter(q=>Math.abs(nx*(q.z-z)-nz*(q.x-x))<.001&&x-q.x>.03&&x-q.x<.08&&
       q.d>.03&&q.d<.05&&Math.abs(q.y-y)<.2);
     assert.ok(clamps.some(q=>q.y<y)&&clamps.some(q=>q.y>y));
     plates++;

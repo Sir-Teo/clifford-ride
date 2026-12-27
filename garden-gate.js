@@ -159,12 +159,15 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   }
   function pier(p){
     const low=ground(...at(p,0))-y-.16;
-    block(p,low,0,.46,1.48-low,.46,'#c6c2b7','plain');
-    course(p,.03,1.45,.46,'#fffcf5');
-    block(p,1.48,0,.508,.052,.508,'#b8b1a4','plain');
-    block(p,1.532,0,.544,.065,.544,'#e5e1d8','plain');
-    course(p,1.48,.052,.508,'#d7d1c7');
-    course(p,1.532,.065,.544,'#efede5');
+    block(p,low,0,.46,1.452-low,.46,'#c6c2b7','plain');
+    course(p,.03,1.422,.46,'#fffcf5');
+    // At 2.59–3.76 s four fine square courses run across the broad
+    // overhang, with a darker recessed band immediately below it.
+    block(p,1.452,0,.492,.045,.492,'#a19c90','plain');
+    block(p,1.497,0,.586,.015,.586,'#938e85','plain');
+    block(p,1.512,0,.666,.085,.666,'#ecebe7','plain');
+    course(p,1.452,.045,.492,'#cac4ba');
+    course(p,1.512,.085,.666,'#f2f0ea');
     lathe(p,1.597,0,[[.078,0],[.08,.012],[.066,.016],[.059,.034]],brass);
     mesh(new T.SphereGeometry(.143,26,18).translate(p,globeHeight,0),'#fff5c7','gateGlobe');
   }
@@ -211,18 +214,36 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   course(-end,.39,1.034,.216,'#ebe9df');
   block(-end,1.424,0,.264,.061,.264,'#d8d3c6','plain');
   course(-end,1.424,.061,.264,'#d3c9ba');
-  const boards=['#72463c','#804d40','#78483d','#814f44','#754739'];
+  const boards=['#68453b','#724638','#6b4038','#795044','#663929'];
   block(-(start+span/2),.389,-.032,span,1.01,.024,'#432927','plain');
-  for(let i=0;i<22;i++){
-    block(-(start+(i+.5)*span/22),.39,-.008,span/22-.005,1.01,.032,boards[(i+2*(i%3))%5],'plain');
+  // The first second shows uneven vertical red-brown boards behind the
+  // ironwork. Taper the drip below the capping and leave pale grain in
+  // the sun. Keep these narrow strips in the existing wall batch.
+  const grain=buf('plain',x,z),frontNormal=[-dz,0,dx];
+  function board(u,w,i,d,base){
+    const c=boards[(i+2*(i%3))%5],rise=1.4-base;
+    const streak=(l,r,h,H,z,C,light)=>{
+      const a=u+w*l,b=u+w*r;
+      grain.quad(point(a,h,z),point(b,h,z),point(b,H,z),point(a,H,z),frontNormal,
+        [[a,h],[b,h],[b,H],[a,H]],lin(C),undefined,light);
+    };
+    block(u,base,d-.016,w,rise,.032,c,'plain');
+    const t=1.28-.18*Math.cos(i*2.1)**6;
+    streak(-.5,.5,base,t,d+.003,c,[.35,.51,.97,.88]);
+    streak(-.5,.5,t,1.381,d+.003,c,[.88,.97,.57,.49]);
+    streak(-.46,-.39,base+.01,1.37,d+.005,'#955e47',[.34,.45,.78,.71]);
+    streak(.16,.26,1.17-.47*Math.sin(i)**2,1.38,d+.006,'#51352d',[1.12,1.1,.69,.76]);
+    for(const h of [.844,1.273])
+      block(u,h,d+.009,.011,.014,.006,'#8f775e');
   }
-  block(-(start+span/2),1.381,-.012,span,.069,.082,'#724438','plain');
-  for(const h of [.442,.84,1.066,1.28])block(-(start+span/2),h,.069,span,.017,.019,black);
+  for(let i=0;i<22;i++)board(-(start+(i+.5)*span/22),span/22-.005,i,.008,.39);
+  block(-(start+span/2),1.381,-.012,span,.069,.082,'#704137','plain');
+  for(const h of [.442,.84,1.066,1.28])block(-(start+span/2),h,.051,span,.014,.016,'#432f2c');
   for(let j=0;j<5;j++){
     const a=-(start+(j+.5)*span/5);
     for(const dir of [-1,1]){
-      block(a+dir*.149,.445,.068,.016,.833,.016,black);
-      block(a+dir*.203,.445,.068,.021,.896,.019,iron);
+      block(a+dir*.149,.445,.054,.012,.833,.014,'#402f2f');
+      block(a+dir*.203,.445,.054,.018,.896,.017,iron);
       for(const r of [1,.56]){
         tube([[a,1.06-.214*r,.078],[a+dir*.133*r,1.06,.078],
           [a,1.06+.214*r,.078]],.011,black);
@@ -248,7 +269,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   const last=end+.118;
   for(let i=0;i<12;i++){
     const u=-last-(i+.5)*.106;
-    block(u,.18,-.024,.103,1.22,.052,boards[(i*3)%5],'plain');
+    board(u,.103,i,.002,.18);
     if(!(i%2))block(u,.38,.03,.023,.961,.018,black);
   }
   for(const h of [.442,.84,1.066,1.28])

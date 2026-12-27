@@ -1,4 +1,5 @@
 import {streetProbe} from './street-probe.js';
+import {vehiclePlateSheet} from './assets.js';
 import {gardenSaloon} from './garden-saloon.js';
 import * as T from './lib/three.module.min.js';
 import {garden4x4} from './garden-4x4.js';
@@ -30,13 +31,22 @@ function glazing(street,level){
       float band=smoothstep(-.19,.39,up)*(.082-.041*smoothstep(.39,1.,up));
       float slope=abs(dot(normal,viewMatrix[1].xyz));
       band*=.25+.75*smoothstep(.18,.59,slope);
-      outgoingLight+=light*vec3(.76,.87,1.)*(.006+band);
+      #ifdef GARDEN_DARK_COAT
+        // A narrow highlight on the curved shoulders. Keep the broad
+        // side panels deep green even when the sky fills the reflection.
+        outgoingLight+=light*vec3(.76,.87,1.)*(.0015+band*.24);
+      #else
+        outgoingLight+=light*vec3(.76,.87,1.)*(.006+band);
+      #endif
       #ifdef GARDEN_STREET
+        // Vertical side panes pick up the crowns and walls beneath
+        // the sky. Compress high angles at the shoulder of the body.
+        up=mix(up,.55*up-.09,(1.-smoothstep(.29,.64,slope))*smoothstep(-.42,.24,up));
         ${streetProbe}
         #ifdef GARDEN_LACQUER
-          outgoingLight=mix(outgoingLight,outgoingLight*(.62+.11*rim)+local,street.a);
+          outgoingLight=mix(outgoingLight,outgoingLight*(.7+.13*rim)+local*1.9,street.a);
         #else
-          outgoingLight=mix(outgoingLight,outgoingLight*.21+local,street.a);
+          outgoingLight=mix(outgoingLight,outgoingLight*.145+local*2.2,street.a);
         #endif
       #endif
     #endif
@@ -45,10 +55,26 @@ function glazing(street,level){
 }
 const models={
   saloon:{name:'White saloon',build:gardenSaloon,paint:0xfafaf8,row:.5},
-  green4x4:{name:'Stelato G9',build:garden4x4,paint:0x173e36,row:.5},
+  green4x4:{name:'Stelato G9',build:garden4x4,paint:0x07221d,row:.5},
   glc350:{name:'Mercedes-Benz GLC 350',build:glc350,paint:0xfafaf8,row:5/6},
   qx80:{name:'Infiniti QX80',build:qx80,paint:0x101113,row:1/6}
 };
+// Use the same intentionally fictional 粤A designs as the moving fleet.
+// No copied registrations, no additional canvas. The front of a plate is
+// +Z on the nose and -Z on the tail. The atlas uploads top down.
+export function plateUV(position,green){
+  const out=new Float32Array(position.length/3*2);
+  for(let i=0,j=0;i<position.length;i+=3){
+    const [x,y,z]=[position[i],position[i+1],position[i+2]];
+    const u=x*Math.sign(z)/(green?.466:.445)+.5;
+    const v=((green?(z>0?.542:.463):.652)-y)/(green?.142:.14)+.5;
+    const clamp=t=>Math.min(.99,Math.max(.01,t));
+    out[j++]=((green?3:1)+clamp(u))/4;
+    out[j++]=((green?11:3)+clamp(v))/16;
+  }
+  return new T.BufferAttribute(out,2);
+}
+
 export function gardenCar(model,street=null){
   if(!Object.hasOwn(models,model))throw Error('Unknown car '+model);
   const {name,build,paint,row}=models[model];
@@ -64,7 +90,15 @@ export function gardenCar(model,street=null){
     if(key==='glass'||model==='green4x4'&&['paint','black','chrome','alloy'].includes(key)){
       if(street)material.defines.GARDEN_STREET=1;
       if(key!=='glass')material.defines.GARDEN_LACQUER=1;
+      if(key==='paint')material.defines.GARDEN_DARK_COAT=1;
       material.onBeforeCompile=glazing(street,row);
+    }
+    // Road dust on the large tyres catches the light on the shoulders.
+    if(model==='green4x4'){
+      if(key==='rubber')material.color.setHex(0x272726);
+      if(key==='red')material.color.setHex(0x731323);
+      if(key==='dark')material.color.setHex(0x16181b);
+      if(key==='alloy')material.color.setHex(0xb4b4b2);
     }
     material.name=key;
     const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);
@@ -84,6 +118,12 @@ export function gardenCar(model,street=null){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.BufferAttribute(position,3));
     geo.setAttribute('normal',new T.BufferAttribute(normal,3));
+    if(vehiclePlateSheet&&(model==='saloon'&&key==='plate'||model==='green4x4'&&key==='greenPlate')){
+      geo.setAttribute('uv',plateUV(position,key==='greenPlate'));
+      material.map=vehiclePlateSheet;
+      material.color.setHex(0xffffff);
+      material.metalness=.025;
+    }
     const mesh=new T.Mesh(geo,material);
     mesh.castShadow=mesh.receiveShadow=true;
     root.add(mesh);

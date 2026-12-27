@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
 import {gatePaving} from '../gate-approach.js';
+import {pourDrives} from '../garden-concrete.js';
+import {gardenAprons,streetCars,fenceCars} from '../garden-lane.js';
 import {roadIndex} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from '../speed-humps.js';
@@ -28,7 +30,8 @@ test('all 45 rubber strips and three painted tables clear side streets, gutters 
   assert.ok(W.D.items.every(([x,z,k])=>k!==4||Math.abs(x/10-table.x)>3.9||Math.abs(z/10-table.z)>7.4));
   assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table&&s.r===W.roads[4]));
   const eighteen=strips.find(s=>s.r.n==='绿怡花园十八街');
-  assert.equal(eighteen.count,8);
+  assert.equal(eighteen.count,32);
+  assert.equal(eighteen.offset,1.25);
   assert.ok(eighteen.x>207&&eighteen.x<209);
   const eighth=strips.find(s=>s.r===W.roads[251]);
   assert.equal(eighth.count,8);
@@ -48,7 +51,11 @@ test('all 45 rubber strips and three painted tables clear side streets, gutters 
       const p=point(u,v);
       const road=nearRoad(...p),other=nearRoad(...p,q=>q!==r && q.c<=8);
       assert.equal(road.r,r);
-      assert.ok(road.e<=-.59999);
+      if(r===eighteen.r&&road.e>-.6){
+        // The dropped area at the gate carries the end of the strip.
+        const [west,east,north,south]=gardenAprons[0];
+        assert.ok(p[0]>west&&p[0]<east&&p[1]>north-.61&&p[1]<south-.47);
+      }else assert.ok(road.e<=-.59999);
       assert.ok(!other||other.e>0);
     }
     close(lift(x,z),.05);
@@ -124,6 +131,7 @@ for(const compact of [false,true])test('rubber crowns and both painted slopes fo
       const paint=table&&W.buf('paint',table.x,table.z),paintStart=paint?.ni;
       W.makeRoads([],compact);
       if(table)checkLaneDashes(table,paint,paintStart);
+      if(r.i===628)pourDrives(road,W.ground,W.rng(182),gardenAprons,streetCars.at(-1),fenceCars);
       for(const s of strips.filter(s=>s.r===r)){
         const base=s.apron?new W.Buf():road;
         if(s.apron)gatePaving({ground:W.ground,buf:()=>base});
@@ -232,7 +240,9 @@ test('the 18th Street bands run diagonally between square ends without changing 
   close(across(last+1),across(last+62),.0001);
   for(let i=0;i<s.count-1;i++){
     const a=i*80;
-    assert.ok(across(a+1)-across(a+62)>.28);
+    close(across(a+1)-across(a+62),.35*.61,.0001);
+    // No inverted modules at the square end caps.
+    assert.ok(across(a+1)>across(a)&&across(a+62)>across(a+63));
     close(across(a+80)-across(a+1),.006,.0001);
     close(across(a+143)-across(a+62),.006,.0001);
   }

@@ -1,8 +1,11 @@
+import {cornerCode,cornerFinish} from './garden-concrete.js';
+
 // Keep the photographed aggregate fixed in world space, even through a
 // mitred bend. The road UVs can then describe the actual path in metres.
 // The spare alpha holds a forecourt flag, a 11-bit width in 5 cm units
 // and a 4-bit fade into the end caps. Leave 65535 for parking bays,
-// the hand-modelled 18th Street and other non-ribbon surfaces.
+// the unmarked slabs and other non-ribbon surfaces. Only the corner
+// at No. 2 uses the reserved profile immediately below 65535.
 export function roadProfile(r,d,apron=false){
   const width=Math.min(2046,Math.round(r.w*20));
   const fade=apron?1:Math.max(0,Math.min(1,d/5,(r.len-d)/5));
@@ -15,7 +18,7 @@ const coordinates=`
     if(color.a<1.){
       float code=floor(color.a*65535.+.5);
       float width=floor(mod(code,32768.)/16.)*.05;
-      vRoad=vec4(uv,code>=32768.?-width:width,mod(code,16.)/15.);
+      vRoad=vec4(uv,code>=32768.?-width:width,code==${cornerCode}. ? -1. : mod(code,16.)/15.);
       vMapUv=position.xz*.21;
       vNormalMapUv=vMapUv;
       vColor.a=1.;
@@ -41,6 +44,7 @@ const panels=`
 function finish(concrete){
   return `
   #ifdef USE_COLOR_ALPHA
+  ${concrete?`if(vRoad.w<0.){${cornerFinish}}else`:''}
   if(vRoad.z!=0.){
     float width=abs(vRoad.z),fade=vRoad.w;
     float x=vRoad.x+.5*width,d=vRoad.y;

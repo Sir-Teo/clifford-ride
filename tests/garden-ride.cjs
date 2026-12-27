@@ -42,14 +42,28 @@ async function run(browser,label){
     await advance(3.75);
     assert.ok(await yaw()<initial-.4);
     assert.equal(await slider.inputValue(),'3.75');
+    const filmed=()=>page.evaluate(()=>({
+      bank:ride.lk.roll,rotation:ride.cam.quaternion.toArray(),eye:ride.cam.position.toArray(),
+      caster:ride.S.children.some(o=>o.name==='18th Street photographer'&&o.visible)
+    }));
+    const captured=await filmed();
+    assert.ok(captured.caster&&Math.abs(captured.bank)>.01);
     await play.click();
     await advance(2);
     assert.equal(await slider.inputValue(),'3.75');
+    assert.deepEqual(await filmed(),captured);
     await slider.press('End');
     assert.equal(await slider.inputValue(),'8.73');
+    await advance(.01);
+    assert.ok((await filmed()).eye[2]<captured.eye[2]-.2);
     await play.click();
     await advance(1);
     assert.equal(await slider.inputValue(),'1');
+    await slider.evaluate(e=>{e.value=3.75;e.dispatchEvent(new Event('input'))});
+    await advance(.02);
+    assert.deepEqual(await filmed(),captured);
+    await slider.evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input'))});
+    await play.click();
     await page.mouse.move(165,300);
     await page.mouse.down();
     await page.mouse.move(235,300);
@@ -62,6 +76,7 @@ async function run(browser,label){
     assert.equal(await slider.inputValue(),'8.73');
     await page.selectOption('#gardenFacing','#street18');
     assert(await slider.isHidden());
+    assert.equal((await filmed()).caster,false);
     await page.selectOption('#gardenFacing','#pan18');
     assert.equal(await yaw(),initial);
     assert.equal(await slider.inputValue(),'0');

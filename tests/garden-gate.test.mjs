@@ -93,3 +93,22 @@ test('the gilt fan clears the globes and the two pulls stand off the street face
   assert.ok(peak>globe+.04&&peak<globe+.15);
   assert.equal(pulls.size,2);
 });
+
+test('square lamp caps overhang the band on all sides and the board grain faces out',()=>{
+  const {boxes,cells}=build(.8,-.6);
+  const caps=boxes.filter(b=>b.w===.666&&b.d===.666);
+  assert.equal(caps.length,2);
+  for(const cap of caps){
+    const band=boxes.find(b=>b.u===cap.u&&b.w===.586);
+    assert.ok(band&&Math.abs(band.y+band.h-cap.y)<1e-6);
+    assert.ok(Math.abs(cap.y+cap.h-1.597)<1e-6);
+  }
+  const wood=cells.plain;
+  let vertices=0;
+  for(let i=0;i<wood.nv;i++){
+    if(wood.P[3*i+1]<10.17)continue; // Shared with the sill.
+    vertices++;
+    assert.ok(.6*wood.N[4*i]+.8*wood.N[4*i+2]>125);
+  }
+  assert.equal(vertices,34*4*4);
+});

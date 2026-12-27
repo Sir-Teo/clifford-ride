@@ -4,6 +4,7 @@ import {gardenRowRoof} from './garden-row-roof.js';
 import {gardenVeranda} from './garden-verandas.js';
 import {gardenPorch} from './garden-porch.js';
 import {gardenNo2} from './garden-no2.js';
+import {junctionWindow,westSunroom} from './garden-junction-glass.js';
 import {junctionTerraces} from './garden-junction-villas.js';
 import {wallSeed} from './architecture.js';
 import {dquPlants} from './dqu-plants.js';
@@ -24,7 +25,7 @@ const profiles=[
   [.86,1.91,'#dedacf',3,'open',  'diamond', true,  0],
   [.54,1.75,'#f3f0ea',5,'room',  'closed',  false, 4],
   [.78,1.99,'#ebe8dd',3,'glass', 'diamond', true,  1],
-  [.49,1.82,'#f6f2ec',4,'white', 'low',     false, 2],
+  [.49,1.82,'#f6f2ec',4,'room',  'closed',  false, 2],
   [.66,2.15,'#f0efeb',4,'open',  'low',     true,  0]
 ];
 // Colour multipliers are linear. Keep weathered caps distinct from the
@@ -39,7 +40,7 @@ export function villaPlan(style){
 // A second set of doors opens onto a full depth upper terrace. The
 // front wall of the room below carries a pale band and a small drip.
 // On the enclosed terraces the pale cap spans a glazed addition.
-function upperTerrace({plan,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed,junction}){
+function upperTerrace({plan,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed,junction,style}){
   const back=.4,run=edge-back,mid=(left+right)/2,w=right-left;
   const stone=lin('#d9d5c7'),paint=lin('#f3f1e9'),dark=lin('#354445');
   const metal=(u,h,v,width,height,depth,col=dark)=>
@@ -52,6 +53,10 @@ function upperTerrace({plan,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,r
   block(mid,y-.147,edge+.037,w+.072,.119,.114,paint,'white');
   block(left-.036,y-.147,(edge+back)/2,.114,.119,run,paint,'white');
   if(junction)return;
+  if(style===10){
+    westSunroom({left,right,edge,y,fh,block,P,N,lin,x,z,buf,seed});
+    return;
+  }
   if(plan.rail==='closed'){
     // Recess the side panes behind the band, with a lightweight cap
     // tucked underneath the tile eaves, flashing and a gutter at the lip.
@@ -197,6 +202,9 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const i=l+(q-l)*j/split;
       put(i-.024,i+.024,sill,head,inset,inset+.041,aluminium,'metal');
     }
+    if(junction&&v===B[1]&&((style===5&&v===b&&sill>6)||(v===f&&wide&&sill>3&&sill<4))){
+      junctionWindow({style,point,inset,lin,buf,x,z,N:N(-t,0,s),l,q,sill,head,split});
+    }
     const cross=head-(wide?.417:.305);
     put(l,q,cross-.019,cross+.019,inset+.007,inset+.049,aluminium,'metal');
     if(wide){
@@ -286,7 +294,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     // Wrap the broad front window around a narrow corner post.
     const shaded=style===5&&j===2;
     const bayHead=shaded?y+2.399:Math.min(head,H-.29);
-    const setBack=shaded?.565:rowPlan?[.26,.455,.17,.365][rowPlan.rear]:design?.variant%3===0?.32:.118;
+    const setBack=shaded?.683:rowPlan?[.26,.455,.17,.365][rowPlan.rear]:design?.variant%3===0?.32:.118;
     const baySill=shaded?y+.593:design?.variant%4===1&&j>0?y+.46:sill;
     wall([k,b],[a,b],y,H,baySill,bayHead,[shaded?setBack:.31,a-k-setBack],design?.lights??4);
     wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
@@ -322,7 +330,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const left=-a+.06,right=k,span=right-left,mid=(left+right)/2;
       const edge=b-.295,run=edge-.4;
       block(mid,y-.172,.4+run/2,span,.188,run,grey,'white');
-      upperTerrace({plan:design,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed,junction});
+      upperTerrace({plan:design,left,right,edge,y,fh,dx,wall,block,P,N,lin,x,z,buf,rng,seed,junction,style});
       continue;
     }
     // Sliding terrace doors and the narrow sheltered entry or stair light.

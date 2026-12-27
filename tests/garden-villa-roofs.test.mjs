@@ -55,7 +55,13 @@ test('both 18街 rows have a continuous tiled L above the west bay with the deep
     assert.ok([...seams.values()].every(n=>n<=2));
     near(area,10.312*(6.856+.77)+(5.156+edge)*(6.856-.77));
     // The terrace runs to the recessed doors and the inside wall of the bay.
-    assert.equal(deck.length,4);
+    assert.equal(deck.length,v.feature?8:4);
+    if(v.feature){
+      const east=deck.filter(([x])=>x>4.61);
+      near(Math.max(...east.map(q=>q[2])),4.424);
+      // Only the centre balcony projects beyond the service court.
+      assert.ok(deck.every(([x,,v])=>v<4.425||x<=2.481));
+    }
     for(const [,y] of deck)near(y,6.342);
     near(Math.min(...deck.map(q=>q[0])),-jamb);
     near(Math.max(...deck.map(q=>q[0])),4.62);

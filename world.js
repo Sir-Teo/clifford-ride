@@ -35,7 +35,7 @@ import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
 import {entranceSpan} from './garden-frontages.js';
 import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
-import {rowGardens,gardenRoad,gardenCuts,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
+import {rowGardens,gardenRoad,gardenCuts,streetCars,gardenScooters,replacedGardenBuilding,villas as gardenFootprints} from './garden-lane.js';
 import {terraceDoorIndex} from './terrace-doors.js';
 import {huoliModel} from './huoli-layout.js';
 import {campusLayout} from './campus-layout.js';
@@ -480,7 +480,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   {const[c,g]=cv(512,128);g.fillStyle='#fff';const P=[[[20,14],[48,8],[80,8],[108,14],[124,48],[104,56],[98,44],[98,120],[30,120],[30,44],[24,56],[4,48]],[[30,8],[98,8],[106,120],[72,120],[64,48],[56,120],[22,120]],[[14,8],[114,8],[114,118],[14,118]],[[44,8],[84,8],[86,40],[116,120],[12,120],[42,40]]];P.forEach((p,i)=>{g.beginPath();p.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](i*128+x,y));g.fill();g.fillStyle='rgba(0,0,0,.13)';for(let k=0;k<5;k++)g.fillRect(i*128+26+k*17,8,5,112);g.fillStyle='#fff'});g.globalCompositeOperation='destination-in';g.beginPath();P.forEach((p,i)=>p.forEach(([x,y],k)=>g[k?'lineTo':'moveTo'](i*128+x,y)));g.fill();
     mats.cloth=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.5,side:T.DoubleSide,roughness:.95})}
   {const [sheet,g]=cv(384);castIron(g);
-    mats.laneIron=new T.MeshStandardMaterial({map:tex(sheet,true),vertexColors:true,alphaTest:.45,
+    mats.laneIron=new T.MeshStandardMaterial({map:tex(sheet,true),normalMap:normalFrom(sheet,.84),vertexColors:true,alphaTest:.45,
       roughness:.56,metalness:.23,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
   {const[c,g]=cv(256);
     stormLid(g,rng(743));
@@ -847,7 +847,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/2.6));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
-    if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c);
+    if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
     if(r.s&&compact){

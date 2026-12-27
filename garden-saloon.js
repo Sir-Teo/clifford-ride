@@ -19,6 +19,15 @@ export function gardenSaloon(add){
     g.computeVertexNormals();
     add(g,finish);
   }
+  function tube(finish,path,r){
+    for(let i=1;i<path.length;i++){
+      const a=new T.Vector3(...path[i-1]),b=new T.Vector3(...path[i]);
+      const dir=b.clone().sub(a),m=a.lerp(b,.5);
+      add(new T.CylinderGeometry(r,r,dir.length(),6,1,true)
+        .applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()))
+        .translate(m.x,m.y,m.z),finish);
+    }
+  }
   // Longitudinal stations give the half width, belt line and crown.
   const stations=[
     [-2.37,.733,.903,.934],[-2.31,.815,.939,.957],[-2.12,.88,.949,.969],
@@ -58,16 +67,45 @@ export function gardenSaloon(add){
     box('black',s*.921,1.01,.882,.193,.035,.052);
     add(new T.SphereGeometry(1,16,10).scale(.108,.06,.074).translate(s*.959,1.056,.868),'paint');
     for(const z of [-.99,.09])box('chrome',s*.929,.879,z,.022,.028,.164);
-    box('red',s*.631,.857,-2.403,.236,.018,.005);
-    box('chrome',s*.53,.491,-2.378,.139,.015,.011);
-    box('black',s*.428,.662,-2.377,.005,.296,.008);
-    box('black',s*.387,.472,-2.377,.005,.102,.008);
-    box('dark',s*.699,.427,-2.377,.023,.023,.007);
-    box('red',s*.663,.357,-2.36,.193,.031,.036);
+    // The smoke-tinted light bar pinches at each side of the hatch,
+    // then turns around the wing above the bumper. The hatch shut line
+    // has a rounded lower corner and runs under both badge groups.
+    const contour=[[0,-2.379],[.19,-2.379],[.39,-2.379],[.521,-2.377],
+      [.595,-2.371],[.706,-2.365],[.766,-2.349],[.804,-2.31],[.866,-2.153]];
+    const strip=(finish,start,end,section)=>patch(finish,
+      contour.slice(start,end).map(([u,z])=>section(u).map(([h,y])=>[u*s,h,z+y])));
+    const wave=u=>.048*Math.exp(-(((u-.55)/.148)**2));
+    strip('paint',0,9,u=>[[.213,.032],[.281,-.003],[.313,-.012],[.341,-.011],
+      [.382,-.001],[.513,.002],[.719,.002],[.798,.004],[.9,.008],
+      [.926,.014],[.936,.029],[.946,.073]]);
+    strip('black',0,9,u=>[[.77+wave(u),-.003],[.778+wave(u),-.017],[.81+wave(u)*.6,-.021],
+      [.869,-.021],[.887,-.014],[.893,-.004]]);
+    strip('dark',1,9,u=>[[.799+wave(u)*.63,-.022],[.822+wave(u)*.56,-.023]]);
+    strip('red',4,9,u=>[[.83+wave(u)*.51,-.023],[.84+wave(u)*.51,-.023]]);
+    strip('black',0,9,u=>[[.123,.059],[.174,-.006],[.24,-.012],[.258,.004],[.281,.012]]);
+    strip('chrome',0,8,u=>[[.244,.0],[.252,-.002]]);
+    tube('caliper',[[s*.568,.82,-2.382],[s*.548,.53,-2.38],[s*.536,.495,-2.38],
+      [s*.504,.478,-2.38],[s*.477,.473,-2.38],[0,.473,-2.38]],.0031);
+    for(const [u,h,n] of [[.389,.517,6],[.463,.715,3]]){
+      for(let i=0;i<n;i++){
+        const x=s*(u+i*.022-.011*(n-1));
+        box('caliper',x,h,-2.381,.016,.019,.005);
+        box('chrome',x,h+.006,-2.384,.016,.005,.004);
+      }
+    }
+    for(let i=0;i<5;i++)
+      box('brake',s*(.632+.021*i),.85,-2.389+i*.001,.009,.024,.004);
     box('lamp',s*.638,.645,2.319,.328,.086,.07,s*.32);
-    for(const x of [.574,.685]){
-      add(new T.CylinderGeometry(.052,.049,.17,20).rotateX(pi/2).translate(s*x,.205,-2.336),'chrome');
-      add(new T.CircleGeometry(.044,20).translate(s*x,.205,-2.422),'black');
+    for(const x of [.534,.644]){
+      const oval=(g,key)=>add(g.scale(1.08,.81,1).translate(s*x,.178,-2.424),key);
+      oval(new T.CylinderGeometry(.05,.05,.157,24).rotateX(pi/2).translate(0,0,.079),'chrome');
+      oval(new T.TorusGeometry(.049,.003,6,24),'alloy');
+      oval(new T.CircleGeometry(.046,24),'black');
+    }
+    for(const [i,z] of [-1.68,-.337,.983].entries()){
+      const w=i===1?.929:.919;
+      tube('caliper',[[s*(w-.009),.935,z],[s*w,.82,z],
+        [s*w,.675,z-.012],[s*(w-.021),i?.31:.679,z-.085]],.003);
     }
     for(const z of axles){
       const x=.79*s;
@@ -86,14 +124,12 @@ export function gardenSaloon(add){
     }
   }
   box('black',0,.255,0,1.48,.111,4.68);
-  box('paint',0,.566,-2.316,1.5,.685,.117);
   box('paint',0,.45,2.319,1.39,.454,.11);
   box('black',0,.42,2.38,1.209,.183,.023);
-  box('black',0,.852,-2.381,1.543,.104,.042);
-  box('chrome',0,.928,-2.377,1.521,.014,.024);
-  box('black',0,.262,-2.353,1.53,.123,.067);
-  box('black',0,.42,-2.377,.776,.006,.008);
-  box('chrome',0,.85,-2.405,.138,.021,.005);
+  box('black',0,.165,-2.276,1.414,.082,.159);
+  box('chrome',0,.824,-2.402,.117,.009,.004);
+  box('dark',0,.769,-2.392,.089,.021,.012);
+  box('chrome',0,.765,-2.4,.029,.008,.008);
   box('dark',0,.652,-2.382,.472,.163,.022);
   box('plate',0,.652,-2.397,.445,.14,.012);
   plateCaps(add,.652,-2.403);
