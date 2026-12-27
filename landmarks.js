@@ -19,6 +19,7 @@ import {makeYuzhengVerge} from './yuzheng-verge.js';
 import {kangyiLanding} from './kangyi-canopy.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
 import {makeEastWorks} from './east-works.js';
+import {wonderlandLetters} from './wonderland-letters.js';
 import {mingwangBend} from './mingwang-bend.js';
 import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeYardApron} from './oldyard-apron.js';
@@ -642,6 +643,7 @@ export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes
 // the big building site west of the workshops: hoardings all along the road
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
 function northernApproaches(site){
+  lakeItems.push(...wonderlandLetters({...site,put}));
   if(W.fuhuaJunction){
     fuhuaPaving(site,true);
     crossingPaving(site);
@@ -909,6 +911,7 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.tunnel&&q.i===188&&d>=28&&d<479)continue;
       if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
+      if(q.i===288&&x>286&&x<327)continue;
       if(W.D.mingwang&&x>694&&x<785&&z> -606.5&&z< -595.9)continue;
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;

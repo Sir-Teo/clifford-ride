@@ -33,6 +33,7 @@ import {outerDistricts} from './outer-districts.js';
 import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
 import {luyiVerge,luyiCars,onLuyiVerge} from './luyi-verge.js';
 import {gateTrees,gateSurface,onGateApron,gateLane,clearGateLamps} from './gate-approach.js';
+import {letterVerge} from './wonderland-letters.js';
 import {clearTableParking} from './luyi-tables.js';
 import {surveyLook} from './survey-camera.js';
 import {qianseMart,martVerge} from './qianse-mart.js';
@@ -765,6 +766,7 @@ for(const [x,z,k,s] of D.items){
     if(x===5792&&z===-6063){t.x=575.6;t.z=-605.9}
   }
   clearTableParking(t);
+  letterVerge(t,W.roads[288]);
   if(keepItem(t))items.push(t);
 }
 const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};

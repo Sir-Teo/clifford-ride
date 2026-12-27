@@ -35,3 +35,9 @@ Start the [guided ride](https://teozeng.dev/clifford-ride/#wonderland) or choose
 Run `node --test tests/wonderland*.test.mjs tests/hongfu-road.test.mjs tests/school-sports.test.mjs` for geometry, shop and camera checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#wonderland'` checks the guided ride through arrival.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Grass bank on 钟屏岔道
+
+[The view from the opposite lanes](https://map.baidu.com/@12616886.19,2612478.62,19z#panoid=09004800122212270850550296P&panotype=street&heading=202&pitch=0&l=19&tn=B_NORMAL_MAP) shows the full CLIFFORD WONDERLAND wordmark in front of trees. [The passing view](https://map.baidu.com/@12616872.51,2612453.09,19z#panoid=09004800122212271208538436P&panotype=street&heading=182&pitch=0&l=19&tn=B_NORMAL_MAP) and [view from the east](https://map.baidu.com/@12616882.15,2612457.35,19z#panoid=09004800122212270851058586P&panotype=street&heading=197&pitch=0&l=19&tn=B_NORMAL_MAP) show five contrasting coloured faces, exposed sides, a low base and the shaded grass verge. These December 2022 views also distinguish small median trees from mature ones behind the letters.
+
+[The model](../wonderland-letters.js) uses eighteen extruded shapes with open counters, shared by both detail settings. The 34 m run parallel to road 288, 2 m capital height, 39 cm body depth and positions of the shade trees are estimates. No lighting state can be established from these daytime views. The steel electricity tower and wires beyond remain omitted.
