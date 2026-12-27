@@ -13,7 +13,8 @@ export function officeTrip(roads){
   const [x,z]=at(r,start),[X,Z]=at(r,end);
   const route=itinerary([{r,start,end:r.L[1]},{r,start:r.L[1],end}],{x,z},
     {x:X,z:Z,en:'Clifford Group Centre',zh:'祈福集团中心'});
-  // The next parked car lies 4.3 m beyond the stop. Keep the normal
+  // The old survey parked a car 4.3 m past the stop, on the new zebra.
+  // Keep the original approach safe on older maps. Use the normal
   // avoidance range along the parked row, then ease it down to 3.5 m
   // so that the rider never begins a passing manoeuvre at the finish.
   const target=route.target;

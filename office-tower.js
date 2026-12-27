@@ -1,6 +1,7 @@
 // 祈福集团中心. Window colours, mullions, fins, the planted parapet
 // and the double-height entrance are based on the photos in docs/office.md.
 import {MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {conventionFront} from './office-convention.js';
 import {tower,podium} from './office-site.js';
 
 export const terrace=23.35;
@@ -239,6 +240,7 @@ function forecourt(W){
 export function makeOfficeTower(W,t){
   curtain(W);crown(W,t);forecourt(W);
   const beds=shoppingWing(W,t);
+  conventionFront(W,t.lo);
   lobby(W,677.27,-968.5,Math.PI/2,9.33,true);
   lobby(W,692.2,-946.23,Math.PI,11.25,false);
   return beds;

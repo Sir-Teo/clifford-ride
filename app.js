@@ -37,6 +37,7 @@ import {mingwangLook,mingwangBlocked,forecourtTrees} from './mingwang-site.js';
 import {yardLook} from './oldyard-site.js';
 import {yardApronBlocked} from './oldyard-apron.js';
 import {yardLinkBlocked} from './oldyard-link.js';
+import {setOfficeReflection,conventionPost} from './office-convention.js';
 import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
@@ -260,6 +261,9 @@ async function loadSurfaces(){
     }),
     loadImage('./tex/garden-lettering.png').then(setGardenLettering).catch(error=>{
       console.warn('Using local fonts for 18th Street',error);
+    }),
+    loadImage('./tex/office-street.webp').then(setOfficeReflection).catch(error=>{
+      console.warn('Using sky reflections at the convention centre',error);
     }),
     loadImage('./tex/garden-window.webp').then(setGardenReflection).catch(error=>{
       console.warn('Using the sky alone in the garden windows',error);
@@ -697,7 +701,7 @@ for(const item of items)types[item.k].push(item);
 const by=types.map(mk);
 types.length=0;
 const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
-const streetLights=streetLighting(by[3].a,D.box,ground,W.mats,plights);
+const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights);
 const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');by.forEach((o,k)=>o.a.forEach((t,i)=>{const s=k===2?t.s*.85:k<3?t.s:1,y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02)),ang=k<3?(t.azimuth??rv()*6.28):t.s;mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,ang),v1.set(s,s*(t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1)),s)).toArray(o.m,i*16);

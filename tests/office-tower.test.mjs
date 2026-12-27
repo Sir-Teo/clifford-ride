@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {tower} from '../office-site.js';
+import {conventionKerb,conventionPost,entrances} from '../office-convention.js';
+import {tower,podium} from '../office-site.js';
 import {makeOfficeTower,terrace,roof} from '../office-tower.js';
 
 W.setData(data);
@@ -87,17 +88,17 @@ test('both lobby approaches have headroom and continuous door collision, with th
       assert.ok(boxes.some(b=>covers(b,...at(i*.2,3))&&b.y>W.ground(x,z)+4.6&&b.y<W.ground(x,z)+5.4));
     }
   }
-  const [,x,y,z,angle]=signs.find(([s])=>s==='A');
+  const [,x,y,z,angle]=signs.find(([s,x,y,z])=>s==='A'&&z< -960);
   assert.equal(angle,Math.PI/2);
   const hit=(u)=>boxes.some(b=>covers(b,u,z)&&y>=b.y&&y<b.y+b.h);
   assert.ok(hit(x-.025)&&!hit(x));
-  assert.equal(signs.filter(([s])=>s.includes('CLIFFORD')).length,2);
+  assert.equal(signs.filter(([s])=>s.includes('CLIFFORD GROUP')).length,2);
 });
 
 test('forecourt and rooftop elements have positive dimensions, finite coordinates and clear the roads',()=>{
   for(const {x,y,z,w,h,d,yaw} of boxes){
     assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&Math.min(w,h,d)>0);
-    assert.ok(W.roadGap(x,z)>4);
+    assert.ok(W.roadGap(x,z)>4,[x,z,w,h,d,W.roadGap(x,z)].join());
   }
   for(const [,x,y,z,r,h] of cyls)assert.ok([x,y,z,r,h].every(Number.isFinite)&&Math.min(r,h)>0);
   assert.equal(balls.length,3);
@@ -106,7 +107,7 @@ test('forecourt and rooftop elements have positive dimensions, finite coordinate
 });
 
 test('lobby pulls are mounted to the glazing and recessed lights meet the soffits',()=>{
-  const pulls=boxes.filter(b=>b.w<.05&&b.h>1.4&&b.h<1.6);
+  const pulls=boxes.filter(b=>b.z< -940&&b.w<.05&&b.h>1.4&&b.h<1.6);
   assert.equal(pulls.length,8);
   for(const b of pulls){
     const fixtures=boxes.filter(q=>q.h<.09&&q.w<.09&&q.y>=b.y&&q.y<=b.y+b.h&&covers(q,b.x,b.z));
@@ -131,4 +132,50 @@ test('each flag meets its pole and condenser banks leave the planted roof edge c
   const fans=boxes.filter(b=>b.m==='metal'&&b.y===lo+terrace&&b.w>2&&b.d>3);
   assert.equal(fans.length,12);
   for(const fan of fans)for(const {x,z} of plants)assert.ok(!covers(fan,x,z,.7));
+});
+
+test('the west vestibule and the signed convention lobby leave two glazed approaches',()=>{
+  const z=podium[1][1];
+  const [main,other]=entrances;
+  assert.ok(main.x<679.75-6&&other.x>656.85&&main.x-main.r>other.x+other.r);
+  for(const text of ['祈 福 会 展 中 心','CLIFFORD CONVENTION CENTER','A']){
+    const [_,x,y,Z,yaw]=signs.find(([s,,,Z])=>s===text&&Z>z);
+    assert.ok(x>=main.x&&x<main.x+main.r&&yaw===0);
+    assert.ok(boxes.some(b=>covers(b,x,Z-.094)&&y>b.y&&y<b.y+b.h));
+  }
+  for(const {x,r} of entrances){
+    const glazing=boxes.filter(b=>b.m==='conventionGlass'&&b.h>2.9&&Math.abs(b.x-x)<r);
+    assert.equal(glazing.length,8);
+    for(const panel of glazing){
+      assert.ok(panel.z>z+1&&panel.z<z+1.4);
+      assert.ok(solids.some(b=>covers(b,panel.x,panel.z)));
+    }
+    for(const dx of [-1.5,0,1.5])for(let d=1.56;d<5;d+=.25)
+      assert.ok(!solids.some(b=>covers(b,x+dx,z+d)));
+  }
+  assert.ok(mats.conventionGlass.transparent&&!mats.conventionGlass.depthWrite);
+  for(const m of ['conventionLamp','conventionHall'])assert.ok(night.some(([mat,k])=>mat===mats[m]&&k>0));
+});
+
+test('the island post carries the street lamp and the tapers hug the kerb clear of the crossing',()=>{
+  const kit=[],cones=[],blocks=[];
+  conventionKerb({...W,box:(m,x,y,z,w,h,d)=>kit.push({m,x,y,z,w,h,d}),
+    cyl:(...args)=>cones.push(args),solid:(...args)=>blocks.push(args)});
+  assert.equal(blocks.length,1);
+  assert.ok(W.roadGap(conventionPost.x,conventionPost.z)>2.5);
+  const lamps=kit.filter(b=>b.m==='conventionLamp');
+  assert.equal(lamps.length,2);
+  for(const b of lamps)assert.ok(Math.hypot(b.x-conventionPost.x,b.z-conventionPost.z-1.5)<.1);
+  const bases=kit.filter(b=>b.w===.344);
+  assert.equal(bases.length,7);
+  for(const {x,y,z} of bases){
+    assert.ok(Math.abs(x-656.85)>2.5&&Math.abs(W.roadGap(x,z)+.278)<.01);
+    const parts=cones.filter(([,u,,v])=>u===x&&v===z);
+    assert.equal(parts.length,6);
+    let top=y+.069;
+    for(const [,,a,,r,h] of parts){
+      assert.ok(Math.abs(a-top)<1e-4&&r>0);
+      top+=h;
+    }
+  }
 });

@@ -1,6 +1,6 @@
 # Clifford Group Centre · 祈福集团中心
 
-[Ride west on 迎福路](https://teozeng.dev/clifford-ride/#office) from the hotel. The bike passes underneath the covered crossing and stops opposite the dark glass wing. [Look up from the fountain](https://teozeng.dev/clifford-ride/#leaf), [see the site from above](https://teozeng.dev/clifford-ride/#headquarters) or [move the divider](https://teozeng.dev/clifford-ride/layout.html#office) to compare the two plans.
+[Ride west on 迎福路](../index.html#office) from the hotel. Pass under the covered footbridge and look right for the dark glass wing. [Look up from the fountain](https://teozeng.dev/clifford-ride/#leaf), [see the site from above](https://teozeng.dev/clifford-ride/#headquarters) or [move the divider](https://teozeng.dev/clifford-ride/layout.html#office) to compare the two plans.
 
 ## The tower and lower wing
 
@@ -12,7 +12,7 @@ The [building gallery](https://panyu-offices.com/building/qifu-group) shows deep
 
 ## Entrance court and crossing
 
-The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c867e187c2b587562efe0e2d3041daea6e43e036fe6ab5a4601965b.webp) shows a curling gold leaf, a silver drop and concentric pools. The entrance island in the plan lines up with a small bright feature near (698,−969) in [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). The model places the sculpture there, with an estimated 4 m pool radius and a crown 3.86 m high. The fountain and tower views use late-morning light so the sun clears the hotel. The larger circle to the south sits on the lower roof. Its use is unclear.
+The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c867e187c2b587562efe0e2d3041daea6e43e036fe6ab5a4601965b.webp) shows a curling gold leaf, a silver drop and concentric pools. The entrance island in the plan lines up with a small bright feature near (698,−969) in [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9). The model places the sculpture there, with an estimated 4 m pool radius and a crown 3.86 m high. The fountain and tower views use late-morning light so the sun clears the hotel. A soft, warm wash on the leaf, silver drop and water after dark is an interpretation. The larger circle to the south sits on the lower roof. Its use is unclear.
 
 ## Under the bridge on 迎福路
 
@@ -20,7 +20,15 @@ The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c8
 
 [Look up from the road](https://teozeng.dev/clifford-ride/#officelink) or [ride west](https://teozeng.dev/clifford-ride/#office) about 45 m from the start. Both 3D modes include the bridge. Compact mode uses simpler buildings at each end. The [westbound Baidu panorama](https://map.baidu.com/@12617288.28,2612336.15,19z#panoid=09004800122101261333364655A&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP) shows two dark reflective bands with an open gap between them. [Closer to the span](https://map.baidu.com/@12617278.09,2612336.29,19z#panoid=09004800122101261333382785A&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP), pale strips interrupt the narrow gold-brown slats underneath. [Looking east](https://map.baidu.com/@12617264.25,2612336.46,19z#panoid=09004800122101261333400795A&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP), the same pattern is visible above the balustrade. The panoramas date from 26 January 2021.
 
-The [bridge model](../office-link.js) keeps the centre line at x = 679.75 m. The two rows of 22 panels on each side, the spacing of the slats and the shape of the supports are estimates. The street photographs also show a doorway west of the bridge and a zebra crossing farther west. Their positions still need checking against the game’s two carriageways.
+The [bridge model](../office-link.js) keeps the centre line at x = 679.75 m. The two rows of 22 panels on each side, the spacing of the slats and the shape of the supports are estimates. The blue-grey panels and thin bronze fins follow the views from either side.
+
+## Convention centre and crossing
+
+The [photograph next to the span](https://map.baidu.com/@12617264.25,2612336.46,19z#panoid=09004800122101261333400795A&panotype=street&heading=355&pitch=0&l=19&tn=B_NORMAL_MAP) shows gold 祈福会展中心 lettering, the English name, a separate A, a cream counter and recessed doors under glass. The [next station west](https://map.baidu.com/@12617255.63,2612336.54,19z#panoid=09004800122101261333411545A&panotype=street&heading=0&pitch=0&l=19&tn=B_NORMAL_MAP) shows a second opening, a single palm, a black lamp and a low band of yellow-green foliage. The [third station](https://map.baidu.com/@12617243.44,2612336.79,19z#panoid=09004800122101261333429425A&panotype=street&heading=25&pitch=0&l=19&tn=B_NORMAL_MAP) looks past the zebra towards the blue poster and the wayfinding panel.
+
+The three stations span about 19 m after adjusting map units for latitude. Using the footbridge as a reference, the model puts the door centres at x = 671.95 and 661.38 m. The crossing continues over roads 333 and 724 at x = 656.85 m. The game omits the parked car that blocked the westbound stripes. The original survey remains in the data file. The numbers on the blue plaques, lobby interiors, spacing of the striped cones and the illustration on the poster are estimates.
+
+[Look into the entrance](../index.html#convention) and turn around to see the [club windows](../index.html#clubnorth) and [western fountain](../index.html#clubwest). The glass reflects a static capture of this 3D street. The shader moves the reflected view with the camera and fades it after sunset. Passing vehicles and people have no live reflection. To refresh it after a change across the road, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/ --office` with a local server on port 8000.
 
 ## Checks
 

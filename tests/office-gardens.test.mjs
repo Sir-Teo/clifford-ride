@@ -50,7 +50,8 @@ test('the foliage surface follows the slope above the driveway and inside the ke
     const [a,b,c]=I.subarray(i,i+3);
     const [x,y,z]=[0,1,2].map(k=>(P[a*3+k]+P[b*3+k]+P[c*3+k])/3);
     const h=y-W.ground(x,z);
-    assert.ok(h>.14&&h<.32&&officeBeds.some(r=>W.inside(r,x,z)));
+    assert.ok(h>.14&&h<.39&&officeBeds.some(r=>W.inside(r,x,z)));
+    if(h>=.32)assert.ok(officeBeds.slice(10,12).some(r=>W.inside(r,x,z)));
   }
 });
 

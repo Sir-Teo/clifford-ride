@@ -26,6 +26,8 @@ export function officeBlocked({x,z,k}){
 }
 
 export function officeLook(hash){
+  // Across from the short palm island, looking past it into the main lobby.
+  if(hash==='#convention')return {x:670.54,z:-917.42,d:12.12,yaw:-.425,p:-.104,focus:4.44,fov:55,minHorizontalFov:76};
   // West from the north carriageway. Keep the gold slats under
   // the deck in the foreground, with the sky visible above the roof.
   if(hash==='#officelink')return {x:679.75,z:-907.07,d:11.15,yaw:1.553,p:-.459,focus:7.52,fov:66};

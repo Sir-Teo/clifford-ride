@@ -23,6 +23,7 @@ import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeYardApron} from './oldyard-apron.js';
 import {makeYardLink} from './oldyard-link.js';
 import {makeYardPlatforms} from './oldyard-platforms.js';
+import {conventionKerb} from './office-convention.js';
 import {makeOfficeTower} from './office-tower.js';
 import {makeOfficeFountain} from './office-fountain.js';
 import {makeOfficeLink} from './office-link.js';
@@ -656,6 +657,7 @@ function northernApproaches(site){
   if(office){
     const greenery=[...makeOfficeTower(site,office),...makeOfficeGardens(site,office)];
     lakeItems.push(...(site.compact?greenery.filter((t,i)=>t.k!==2||i%2===0):greenery));
+    conventionKerb(site);
     makeOfficeLink(site,office.lo);
     makeOfficeFountain(site,698,-969,ground(698,-969)+.08,Math.PI/2);
   }else if(!site.compact)for(const[x,z,d]of[[660,-934,1],[660,-988,-1]]){const f=face(x,z,0,d,24);f&&sign('祈福集团 CLIFFORD',f.x+f.nx*.3,f.top-3,f.z+f.nz*.3,f.ry,Math.min(26,f.L*.9),3,{fg:'#ffffff',glow:2})}

@@ -3,6 +3,7 @@
 // Serve the repo locally, then run with Node and Playwright installed.
 // node tools/garden-reflections.cjs http://127.0.0.1:8000/
 // Append --window to refresh just the courtyard at higher angular resolution.
+// Append --office to capture 迎福路 from the convention centre.
 // Append --junction to bake the convex mirror at 绿怡南路 instead.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -10,6 +11,7 @@ const {writeFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 
 async function bake(){
+  const office=process.argv.includes('--office');
   const junction=process.argv.includes('--junction'),windowOnly=process.argv.includes('--window');
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
@@ -26,7 +28,7 @@ async function bake(){
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:request(fn);
     });
     page.setDefaultTimeout(900000);
-    await page.goto(new URL(junction?'#hujing26':'#garden',process.argv[2]||'http://localhost:8000/').href);
+    await page.goto(new URL(office?'#convention':junction?'#hujing26':'#garden',process.argv[2]||'http://localhost:8000/').href);
     await page.waitForFunction(()=>window.ride&&!document.getElementById('load')||document.querySelector('#load.failed'));
     assert.deepEqual(errors,[]);
     console.log("Capturing static street");
@@ -72,7 +74,13 @@ async function bake(){
       R.shadowMap.autoUpdate=false;
       window.sampleView=(name,i)=>{
         const car=name?S.getObjectByName(name):null,court=!name&&i!==-1;
-        if(i===-1){
+        if(i===-2){
+          // In front of the visor, clear of the palm island. Exclude the
+          // doors to prevent a second reflection on subsequent captures.
+          capture.position.set(663.64,32.9,-914.76);
+          for(const child of S.children)if(child.material===W.mats.conventionGlass)child.visible=false;
+          i=0;
+        }else if(i===-1){
           // Capture from the centre of the housing, before anything
           // beyond the curb. Skip the mirror and its orange rim.
           capture.position.set(108.6,W.ground(108.6,96.5)+2.38,96.5);
@@ -125,6 +133,16 @@ async function bake(){
       };
       window.atlas=atlas;
     });
+    if(office){
+      const glass=await page.evaluate(()=>{
+        sampleView(null,-2);
+        return atlas.toDataURL('image/webp',.95);
+      });
+      assert.ok(glass.startsWith('data:image/webp;base64,'));
+      assert.deepEqual(errors,[]);
+      writeFileSync(resolve(__dirname,'../tex/office-street.webp'),Buffer.from(glass.split(',')[1],'base64'));
+      return;
+    }
     if(junction){
       const mirror=await page.evaluate(()=>{
         atlas.height=256;

@@ -13,8 +13,9 @@ const beds=[
   [620.5,-944.9,626.78,-931.2,1.43,0,5.2,1.05],
   [620.5,-930.55,626.78,-918,1.34,1,4.1,.88],
   [627.75,-917.5,638.66,-914.53,1.1,1,3.8,.78],
-  [639.32,-917.5,654.54,-914.53,1.1,1,3.8,.83],
-  [655.18,-917.5,673.19,-914.53,1.1,1,3.8,.77],
+  [639.32,-915.77,654.01,-913.92,.84,1,5.9,.82],
+  // A break at each lobby and a single palm between them.
+  [664.45,-915.29,668.23,-913.47,.85,1,4.2,.82],
   [686.6,-917.5,696.4,-914.29,1.1,1,4.1,.79],
   [697.1,-917.5,709.16,-914.29,1.1,1,4.1,.76],
   [744.64,-980.6,748.15,-959.6,1.64,0,5.3,.71],
@@ -39,6 +40,7 @@ export function officeGardensBlocked({x,z,k}){
   if(k>2||x<617||x>751||z< -997||z> -912.5)return false;
   // Clear the windows, flags and approach beside the sculpture. Keep the
   // existing lamps and parked vehicles on the south kerb.
+  if(x>=639&&x<677.5&&z>=-918.6&&z< -913)return true;
   if(x>676&&x<722.4&&z>=-994&&z<=-946)return true;
   if(x>=637&&x<678&&z>=-994&&z<-987)return true;
   if(x>=743&&x<750&&z>=-981&&z<=-916)return true;
@@ -52,9 +54,23 @@ function verge(W,id,b){
   const [x,z,X,Z]=b,mid=[(x+X)/2,(z+Z)/2];
   const rim=officeBeds[id],cap=corners(b,id,.056),inside=corners(b,id,.19);
   const stone=W.buf('plain',...mid),soil=W.buf('hedge',...mid);
-  const tint=W.lin(id<5?'#495157':'#98998e'),lip=W.lin(id<5?'#737c7d':'#c2baac');
+  const dark=id===10||id===11;
+  const tint=W.lin(dark?'#282728':id<5?'#495157':'#98998e');
+  const lip=W.lin(dark?'#48474a':id<5?'#737c7d':'#c2baac');
   const P=([a,c],h)=>[a,W.ground(a,c)+h,c];
   const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+  // The low yellow-green border sits against the black granite curb.
+  if(dark){
+    const leaves=W.buf('hedge',...mid),ring=corners(b,id,.37);
+    for(let i=0;i<inside.length;i++){
+      const j=(i+1)%inside.length;
+      const a=P(inside[i],.365),c=P(inside[j],.365);
+      const dx=c[0]-a[0],dz=c[2]-a[2],L=Math.hypot(dx,dz);
+      const col=[1.67,1.54,.57];
+      leaves.quad(P(inside[i],.243),a,c,P(inside[j],.243),[dz/L,0,-dx/L],uv,col);
+      leaves.quad(a,P(ring[i],.385),P(ring[j],.385),c,up,uv,col);
+    }
+  }
   const centre=soil.nv;
   for(const q of [mid,...inside])soil.v(...P(q,.235),...up,q[0]*.61,q[1]*.61,.94,1.09,.82);
   for(let i=0;i<rim.length;i++){
