@@ -25,7 +25,10 @@ export function makeHospitalEast(W,t){
   const solid=(u,d,w,b)=>{const [X,,Z]=P(u,0,d);W.solid(X,Z,w,b,skew)};
   const sign=(txt,y,d,w,h,props,u=0)=>W.sign(txt,...P(u,y,d),Math.PI+skew,w,h,props);
   const glow=(u,y,d,w,h,b)=>box(u,y,d,w,h,b,'#ffe7b0','clinicLight');
-  const glass=W.mats?.clinicDoors?'clinicDoors':W.mats?.lobbyGlass?'lobbyGlass':'foyer';
+  const pot=W.mats?.clinicStone?'clinicStone':'plain';
+  const foliage=W.mats?.clinicTopiary?'clinicTopiary':'hedge';
+  const transom=W.mats?.clinicTransom?'clinicTransom':'foyer';
+  const glass=W.mats?.clinicNorth?'clinicNorth':W.mats?.clinicDoors?'clinicDoors':W.mats?.lobbyGlass?'lobbyGlass':'foyer';
   const quad=(a,b,c,d,colour,material='plain',coords=uv)=>W.buf(material,x,z).quad(
     a,b,c,d,[-S,0,-C],coords,Array.isArray(colour)?colour:W.lin(colour));
   const arc=u=>15.9+Math.sqrt(24**2-u*u)-24;
@@ -64,10 +67,10 @@ export function makeHospitalEast(W,t){
     const l=i-8,r=l+1;
     for(let j=0;j<5;j++){
       const y=5.48+j*1.79,Y=y+1.79,d=1.32;
-      quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),[.53,1.21,1.26],'foyer',reflect(l,r,y,Y));
+      quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),[.53,1.21,1.26],transom,reflect(l,r,y,Y));
     }
     quad(P(l,14.42,1.326),P(r,14.42,1.326),P(r,arc(r),1.326),P(l,arc(l),1.326),
-      [.53,1.21,1.26],'foyer',reflect(l,r,14.42,arc(r),arc(l)));
+      [.53,1.21,1.26],transom,reflect(l,r,14.42,arc(r),arc(l)));
     for(let j=0;j<3;j++){
       const u=l+j/3,v=u+1/3;
       quad(P(u,arc(u)+1.31,2.125),P(v,arc(v)+1.31,2.125),P(v,17.32,2.125),P(u,17.32,2.125),ivory);
@@ -89,16 +92,29 @@ export function makeHospitalEast(W,t){
     const a=i*1.6-8;
     quad(P(a,.03,1.17),P(a+1.6,.03,1.17),P(a+1.6,5.49,1.17),P(a,5.49,1.17),
       i===4||i===5?[1.1,1.16,1.12]:[.63,1.02,1.04],glass,
-      uv.map(([u,v])=>[glass==='clinicDoors'?1-(i+u)/10:(i%2+u)/2,v]));
+      uv.map(([u,v])=>[glass==='clinicDoors'||glass==='clinicNorth'?1-(i+u)/10:(i%2+u)/2,v]));
     box(a,.04,1.22,.1,5.45,.16,metal,'metal');
     if(i===4||i===5)box((i===4?-1:1)*.103,.82,1.4,.046,1.24,.06,sand,'metal');
   }
+  for(const h of [1.08,1.17])box(0,h,1.321,15.92,.037,.024,'#d8e8dc');
+  // The automatic leaves close below a brass header. Recessed light
+  // slots pick out the header and the threshold in the evening view.
+  box(0,.055,1.32,15.96,.12,.23,metal,'metal');
+  box(0,3.02,1.41,6.82,.24,.26,'#775d43','metal');
+  for(const s of [-1,1])glow(1.63*s,3.14,1.55,2.7,.066,.045);
   solid(0,1.11,16.46,.18);
   glow(0,4.92,1.35,15.9,.085,.14);
   box(0,2.87,1.28,16,.21,.22,sand,'metal');
   box(0,4.15,1.23,16,.14,.21,metal);
   // Framed translucent canopy and a shallow soffit of warm strips.
-  box(0,5.32,5.7,22.9,.19,9.75,'#9ab4ae','metal');
+  box(0,5.32,5.7,22.9,.19,9.75,'#adc4c0');
+  // Recessed square lights sit between the lengthwise strips. Hold
+  // the lenses clear of the ceiling and its cross-members.
+  for(let i=-5;i<=4;i++)for(let j=0;j<6;j+=2){
+    const u=i*2.18+1.09,d=2.115+j*1.47;
+    box(u,5.254,d,.52,.071,.48,'#b09062','metal');
+    glow(u,5.244,d,.36,.041,.33);
+  }
   for(let i=-10;i<=10;i++){
     box(i*1.09,5.45,5.85,.094,.28,9.96,chalk);
     if(i%2===0)glow(i*1.09,5.26,5.37,.101,.066,8.37);
@@ -125,19 +141,40 @@ export function makeHospitalEast(W,t){
       box(u,4.87,d,.98,.27,.92,sand);
       solid(u,d,.79,.72);
     }
+    // Projecting stone cheeks with short returns at the head and foot.
+    // The inner ends stay behind the original rail line.
     box(s*6.51,-2.1,9.33,.46,2.18,3.41,sand);
+    box(s*6.51,.08,9.33,.51,.097,3.47,marble);
+    for(const i of [0,steps]){
+      const d=head+run*i+(i?.15:-.15),y=.9-i*riser;
+      box(s*6.13,y,d,.085,.082,.34,metal,'metal');
+      box(s*6.13,y-.18,d+(i?.13:-.13),.085,.18,.085,metal,'metal');
+    }
     solid(s*6.51,9.33,.46,3.41);
     for(let i=0;i<=4;i++)box(s*6.13,-i*riser*2.0,head+run*2*i,.066,.94,.066,metal,'metal');
     box(s*6.13,.9-steps*riser/2,(head+foot)/2,.085,.082,Math.hypot(run,riser)*steps+.22,metal,'metal',-Math.atan2(riser,run));
     const a=s*12.83;
     box(a,-2.16,7.31,10.27,2.12,6.47,sand);
     box(a,-.04,7.31,10.42,.21,6.66,ivory);
-    box(a,.17,7.31,10.08,.68,6.31,'#426137','hedge');
+    box(a,.17,7.31,10.08,.68,6.31,'#426137',foliage);
     solid(a,7.31,10.42,6.66);
-    for(let j=-3;j<=3;j++)glow(a+j*1.4,-.48,10.58,.33,.19,.14);
+    box(a,-.16,10.58,10.25,.085,.098,'#8c7659');
+    for(let j=-3;j<=3;j++){
+      const b=a+j*1.4;
+      box(b,-.55,10.57,.49,.33,.09,'#74644f','metal');
+      glow(b,-.48,10.63,.33,.19,.06);
+    }
+    // Small points of light at the hedge line sit on the cap, clear
+    // of the planting. The hedge and pots share the same reflected wash.
+    for(let i=-2;i<=2;i++){
+      const b=a+i*1.98;
+      W.cyl('metal',...P(b,.17,10.55),.076,.29,metal,8);
+      W.ball('clinicLight',...P(b,.5,10.55),.098,'#ffeaaf');
+    }
     for(const d of [7.4,10.88]){
-      W.cyl('plain',...P(s*6.9,-1.86,d),.41,2.73,stone,12,.53);
-      W.ball('hedge',...P(s*6.9,1.12,d),.61,'#476334',.95);
+      W.cyl(pot,...P(s*6.9,-1.86,d),.41,2.73,stone,12,.53);
+      W.cyl(pot,...P(s*6.9,.815,d),.58,.13,marble,14);
+      W.ball(foliage,...P(s*6.9,1.24,d),.61,'#476334',.95);
     }
   }
   // The upper band behind the crest has a row of tall, narrow windows.
@@ -147,4 +184,30 @@ export function makeHospitalEast(W,t){
     for(const v of [-.64,0,.64])box(u+v,step*22.9,.81,.072,4.28,.09,ivory);
     box(u,step*22.9+2.84,.81,2.3,.095,.09,ivory);
   }
+}
+
+// Glazed lunettes above the paired bays beside No. 2. The spring line,
+// radius and wall plane come directly from the bay that they finish.
+export function hospitalFanlight(W,point,s,y,r,x,z,normal){
+  if(!W.mats?.clinicHall)return false;
+  const glass=W.buf('clinicHall',x,z),trim=W.buf('plain',x,z);
+  const P=(u,h,d)=>point(s+u,y+h,d);
+  const pane=(u,h)=>P(u,h,.446);
+  const coords=(u,h)=>[.5+u/(2*r),.45+.54*h/r];
+  const rim=(t,a)=>P((r+a)*Math.cos(t),(r+a)*Math.sin(t),.504);
+  const surround=W.lin('#d8d1c5'),frame=W.lin('#30444a');
+  for(let i=0;i<16;i++){
+    const a=Math.PI*(1-i/16),b=Math.PI*(1-(i+1)/16);
+    const l=r*Math.cos(a),L=r*Math.sin(a),u=r*Math.cos(b),U=r*Math.sin(b);
+    glass.quad(pane(l,0),pane(u,0),pane(u,U),pane(l,L),normal,
+      [coords(l,0),coords(u,0),coords(u,U),coords(l,L)],[.61,.84,.91]);
+    trim.quad(rim(a,-.052),rim(b,-.052),rim(b,.081),rim(a,.081),normal,uv,surround);
+  }
+  const bar=(l,h,u,H)=>trim.quad(P(l,h,.516),P(u,h,.516),P(u,H,.516),P(l,H,.516),normal,uv,frame);
+  bar(-r,-.04,r,.054);
+  for(const f of [-.35,.35]){
+    const u=f*r;
+    bar(u-.044,0,u+.044,Math.sqrt(r*r-u*u));
+  }
+  return true;
 }

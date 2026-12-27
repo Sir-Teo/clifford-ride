@@ -100,5 +100,8 @@ export function compactHospitalSite(site){
     m==='plain'&&trimBox(w,h,d)?'white':m,x,y,z,w,h,d,...rest);
   const sign=(t,x,y,z,yaw,w,h,o)=>site.sign(t,x,y,z,yaw,w,h,
     {...o,pixelsPerMetre:Math.min(38,320/Math.max(w,h),Math.sqrt(20000/(w*h)))});
-  return {...near,buf,box,sign,tops:hospitalRings(site)};
+  // The paving immediately around the fountain has inlaid stones and
+  // longitudinal ribs. Only this 14.4 x 24.8 m rectangle needs finer pixels.
+  const fountainPatch=(a,b,c,d,px,...rest)=>site.patch(a,b,c,d,Math.min(px,17),...rest);
+  return {...near,buf,box,sign,fountainPatch,tops:hospitalRings(site)};
 }

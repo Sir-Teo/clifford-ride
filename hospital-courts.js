@@ -129,19 +129,19 @@ function material(W){
   }
   poolLight(mats.clinicWater,`
     float band=exp(-8.*(radius-1.56)*(radius-1.56));
-    vec3 wet=vec3(.026,.16,.152)+vec3(1.,.66,.28)*(1.33*lamp+.24*band);
+    vec3 wet=vec3(.037,.142,.121)+vec3(1.,.59,.18)*(.75*lamp+.18*band);
     totalEmissiveRadiance*=radius>6.?vec3(.003,.247,.22):wet*(.91+.18*glint);
   `);
   poolLight(mats.clinicFlow,`
     float spray=1.-smoothstep(.0,.39,abs(localPool.y));
-    float spill=1.-smoothstep(.19,.59,q.y);
-    diffuseColor.a*=1.-.65*spill;
+    float spill=1.-smoothstep(.22,.88,abs(dot(localPool.xz,vec2(.795,.607))));
+    diffuseColor.a*=1.-.83*spill;
     totalEmissiveRadiance*=.39+1.38*lamp+.21*spray+.19*glint;
   `);
   poolLight(mats.clinicBowl,`
     float pedestal=1.-smoothstep(1.44,2.41,radius);
     float dish=exp(-9.*(localPool.y-1.)*(localPool.y-1.));
-    float glow=.058+.46*lamp+.014*glint+pedestal*(.088+.27*dish);
+    float glow=.125+.38*lamp+.014*glint+pedestal*(.071+.39*dish);
     totalEmissiveRadiance*=glow*diffuseColor.rgb;
   `);
   night.push([mats.clinicLight,2.2,.12],[mats.clinicWater,.93,0],
@@ -237,16 +237,45 @@ function sheet(W,y,Y,r,R,phase){
         [[u,0],[v,0],[v,.16],[u,.16]],[1,1,1]);
   }
 }
+// The base of the stem swells before narrowing into a smaller collar.
+// Keep the channels continuous around its waist, even at compact detail.
+function stem(W,y){
+  const b=W.buf('clinicBowl',cx,cz);
+  const profile=[[-.08,.265,0],[.04,.286,0],[.09,.292,.012],[.24,.279,.021],
+    [.44,.238,.024],[.58,.189,.013],[.64,.196,0],[.69,.241,0]];
+  const count=48;
+  for(let i=0;i<count;i++){
+    const ring=(j,[h,r,a])=>{
+      const t=2*pi*j/count,d=r-a*(1-Math.cos(12*t));
+      return [cx+d*Math.cos(t),y+h,cz+d*Math.sin(t)];
+    };
+    for(let k=1;k<profile.length;k++){
+      const p=profile[k-1],q=profile[k];
+      const A=ring(i,p),B=ring(i,q),C=ring(i+1,q),D=ring(i+1,p);
+      const dx=D[0]-A[0],dz=D[2]-A[2],dy=B[1]-A[1];
+      const nx=dy*dz,ny=(B[2]-A[2])*dx-(B[0]-A[0])*dz,nz=-dy*dx;
+      const n=Math.hypot(nx,ny,nz);
+      b.quad(A,B,C,D,[nx/n,ny/n,nz/n],[[i/24,p[0]],[i/24,q[0]],[(i+1)/24,q[0]],[(i+1)/24,p[0]]],
+        W.lin(i%4===1||i%4===2?'#787664':'#928f7b'));
+    }
+  }
+}
 function cascade(W){
   const y=W.ground(cx,cz)+.49;
   rim(W,lobes,y,true);
   coping(W,y);
   const lathe=(h,r,H,R,c)=>W.cyl('clinicBowl',cx,y+h,cz,r,H-h,c,48,R);
-  for(const row of [[-.1,.41,.12,.48,granite],[.12,.48,.59,.28,marble],[.59,.28,.83,.52,granite],
-    [.83,.52,1.13,1.26,marble],[1.13,1.26,1.24,1.30,granite],
-    [1.23,.32,1.61,.17,marble],[1.61,.17,1.78,.33,granite],[1.78,.33,2.02,.69,marble],
-    [2.02,.69,2.11,.71,granite],[2.11,.18,2.39,.10,marble]])lathe(...row);
-  W.ball('clinicBowl',cx,y+2.41,cz,.153,marble,1.23);
+  stem(W,y);
+  const wet='#99947f',light='#beb59d';
+  for(const row of [[.68,.251,.734,.322,wet],[.734,.322,.768,.322,light],
+    [.768,.303,.84,.48,wet],[.84,.48,1.078,1.177,light],
+    [1.078,1.177,1.12,1.237,wet],[1.12,1.237,1.156,1.255,granite],
+    [1.156,1.255,1.24,1.30,light],[1.23,.241,1.32,.299,wet],
+    [1.32,.299,1.56,.154,light],[1.56,.154,1.63,.182,wet],[1.63,.182,1.71,.295,light],
+    [1.71,.295,1.77,.284,wet],[1.77,.284,1.98,.661,light],
+    [1.98,.661,2.03,.684,wet],[2.03,.684,2.11,.71,light],
+    [2.11,.16,2.17,.205,wet],[2.17,.205,2.21,.146,light],[2.21,.146,2.31,.068,wet]])lathe(...row);
+  W.ball('clinicBowl',cx,y+2.38,cz,.115,light,1.26);
   for(const [h,r,R,H,phase] of [[1.24,1.31,1.56,0,3],[2.11,.72,.94,1.25,11]]){
     W.cyl('clinicWater',cx,y+h,cz,r,.019,foam,48);
     sheet(W,y+h+.019,y+H,r,R,phase);
@@ -276,29 +305,59 @@ function gardenReturns(W){
   return planting;
 }
 
+// The dark border follows the fountain's four lobes. Draw it in the
+// same ground patch as the paving so all its joints follow the slope.
+function forecourtPaving(W,i,x,z){
+  return (g,w,h)=>{
+    const r=W.rng(613);
+    g.fillStyle='#8b837b';g.fillRect(0,0,w,h);
+    for(let a=0;a<w;a+=.84)for(let b=0;b<h;b+=.84){
+      g.fillStyle=['#c3bfb6','#c2bcb4','#bdb9b0','#c4beb6','#b7b3aa'][Math.floor(5*r())];
+      g.fillRect(a+.009,b+.009,.822,.822);
+      if(i===0){
+        g.fillStyle='#716962';g.fillRect(a-.081,b-.081,.162,.162);
+        g.fillStyle='#d1c9bd';g.fillRect(a-.076,b+.081,.155,.013);
+      }
+    }
+    if(i===0){
+      g.beginPath();
+      for(const [u,v] of lobes)g.lineTo(u-x,v-z);
+      g.closePath();
+      g.lineJoin='round';
+      for(const [width,col] of [[1.53,'#666663'],[1.18,'#aca79d'],[.73,'#776e63'],[.58,'#574e47']]){
+        g.lineWidth=width;g.strokeStyle=col;g.stroke();
+      }
+      for(let j=0;j<9200;j++){
+        g.fillStyle=j%2?'#4e463e32':'#fff9db45';
+        g.fillRect(r()*w,r()*h,.037,.052);
+      }
+    }
+    for(const a of [1.32,w-1.63]){
+      g.fillStyle='#967034';g.fillRect(a-.014,0,.338,h);
+      for(let b=0;b<h;b+=.42){
+        g.fillStyle='#e8ac3f';g.fillRect(a,b,.31,.404);
+        for(let j=0;j<4;j++){
+          g.fillStyle='#896229';g.fillRect(a+.022+j*.073,b+.03,.045,.346);
+          g.fillStyle='#ffdf8b';g.fillRect(a+.017+j*.073,b+.03,.024,.346);
+        }
+      }
+    }
+  };
+}
+
 export function makeHospitalCourts(W){
   material(W);
   for(const [i,[[x,z],,[X,Z]]] of decks.entries()){
-    const pavement=W.patch(x,z,X,Z,22,(g,w,h)=>{
-      g.fillStyle='#d5c9b9';g.fillRect(0,0,w,h);
-      const r=W.rng(613);
-      for(let a=0;a<w;a+=.87)for(let b=0;b<h;b+=.58){
-        g.fillStyle='rgba(103,93,82,'+(.085+.14*r())+')';g.fillRect(a,b,.83,.54);
-      }
-      for(const a of [1.32,w-1.62]){
-        g.fillStyle='#d8ab54';g.fillRect(a,0,.31,h);
-        g.fillStyle='#b79044';
-        for(let b=0;b<h;b+=.42)for(let i=0;i<4;i++)g.fillRect(a+.031+i*.073,b,.032,.351);
-      }
-    },i===1?.071:.105,.86);
+    const patch=i===0&&W.fountainPatch?W.fountainPatch:W.patch;
+    const pavement=patch(x,z,X,Z,i===0?30:22,forecourtPaving(W,i,x,z),i===1?.071:.105,.86);
     if(i<2&&pavement?.material){
       // Reuse the paving map for the warm spill from the doorway. The gold
       // guide remains visible on the lit stone without an extra canvas.
       const m=pavement.material;
       m.emissiveMap=m.map;
-      m.emissive.set('#ffdcac');
+      m.emissive.set(i===0?'#f9e7d8':'#ffdcac');
       m.emissiveIntensity=0;
-      W.night.push([m,i===0?.105:.33,0]);
+      W.night.push([m,i===0?.21:.33,0]);
     }
   }
   for(const [[x,z],,[X,Z]] of beds.slice(0,2)){

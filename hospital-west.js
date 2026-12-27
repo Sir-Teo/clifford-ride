@@ -223,7 +223,10 @@ function entrance(W,p,t,glass){
     block(left+2.94,sill-.39,.14,5.88,.39,.28,'#bcb6a9','plain');
     for(let j=0;j<4;j++){
       const l=left+j*1.47,r=l+1.47;
-      panel(l,r,sill,soffit,.089,[.88,1.07,1.09],glass);
+      // One interior continues around the shallow bend between doors.
+      const a=(i===6?j:j+4)/8;
+      panel(l,r,sill,soffit,.089,[.88,1.07,1.09],W.mats?.clinicNorth?'clinicNorth':glass,
+        [[a,0],[a+.125,0],[a+.125,1],[a,1]]);
       for(const u of [l+.025,r-.025])block(u,sill,.112,.045,5.12,.063,rail,'metal');
       for(const y of [.06,2.86,3.25,4.4])block(l+.735,sill+y,.12,1.47,.099,.069,silver,'metal');
       for(const y of [1.11,1.19])panel(l,r,sill+y,sill+y+.044,.158,'#faf5de');
@@ -239,7 +242,7 @@ function entrance(W,p,t,glass){
   }
   // The cornice above the turning lane projects further than the doors.
   block(0,soffit,.54,16.8,roof-soffit+1.31,1.63,cream,'plain');
-  arch(F,0,soffit+1.03,12.08,9.27,2.86,1.42,glass,true);
+  arch(F,0,soffit+1.03,12.08,9.27,2.86,1.42,W.mats?.clinicTransom?'clinicTransom':glass,true);
   for(const sign of [-1,1]){
     const u=sign*8.05;
     block(u,soffit+.14,1.12,1.77,roof-soffit+1.73,1.97,cream);
@@ -248,7 +251,7 @@ function entrance(W,p,t,glass){
     block(u,roof+2.53,1.14,2.31,.24,2.55,red);
     block(u,soffit+.75,2.12,1.28,.34,.29,stone);
     const x=axis+sign*postX,g=W.ground(x,postZ);
-    W.cyl('white',x,g-.18,postZ,.326,soffit-g+.22,cream,16);
+    W.cyl(W.mats?.clinicStone?'clinicStone':'white',x,g-.18,postZ,.326,soffit-g+.22,cream,16);
     W.cyl('metal',x,g-.18,postZ,.45,1.01,silver,16);
     W.cyl('metal',x,soffit-.42,postZ,.34,.42,silver,16,.61);
     W.solid(x,postZ,.9,.9);
@@ -259,7 +262,7 @@ function entrance(W,p,t,glass){
   W.sign('CLIFFORD HOSPITAL',...at(0,roof-4.31,1.413),F.yaw,10.6,1.04,
     {fg:'#263838',fill:.88,glow:.52});
   const depth=11.66;
-  block(0,soffit+.32,depth/2,15.96,.148,depth,'#9fbdbc','metal');
+  block(0,soffit+.32,depth/2,15.96,.148,depth,'#9fbdbc','plain');
   for(const u of [-7.88,-postX,postX,7.88])
     block(u,soffit,depth/2,.185,.49,depth,silver,'metal');
   for(let i=-4;i<=4;i++)block(i*1.45,soffit+.156,depth/2,.089,.164,depth,cream);

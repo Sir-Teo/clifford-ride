@@ -57,7 +57,7 @@ import {litHospital} from './hospital-lighting.js';
 import {compactHospitalSite} from './hospital-compact.js';
 import {makeHospitalSouth} from './hospital-court.js';
 import {makeHospitalWest} from './hospital-west.js';
-import {makeHospitalEast} from './hospital-east.js';
+import {makeHospitalEast,hospitalFanlight} from './hospital-east.js';
 import {makeHospitalJunction} from './hospital-junction.js';
 import {hospitalCrossing} from './hospital-crossing.js';
 import {makeHospitalCourts} from './hospital-courts.js';
@@ -534,7 +534,8 @@ function hospitalFront(tower,site){
               [-dz,0,dx],[[0,0],[1,0],[1,1],[0,1]],[.61,.84,.91]);
           }
         }else block(s,y+h/2,.38,2*r,h,.13,shadow);
-        put('white',new T.CircleGeometry(r,20,0,PI),at(...point(s,y+h,.45),angle),shadow);
+        if(!hospitalFanlight(site,point,s,y+h,r,x,z,[-dz,0,dx]))
+          put('white',new T.CircleGeometry(r,20,0,PI),at(...point(s,y+h,.45),angle),shadow);
         for(const offset of [-.35,.35])block(s+offset*r,y+h/2,.47,.1,h,.08,white);
         for(const dy of [step,step*2])block(s,y+dy,.46,2*r,.23,.09,white);
       }

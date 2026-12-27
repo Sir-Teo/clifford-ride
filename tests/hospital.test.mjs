@@ -5,8 +5,9 @@ import * as W from '../world.js';
 import {hospitalSite,hospitalMap,hospitalBlocked,hospitalAxis,courtLift,
   makeHospitalCourts} from '../hospital-courts.js';
 import {junctionBlocked,makeHospitalJunction} from '../hospital-junction.js';
-import {hospitalSteps,makeHospitalEast} from '../hospital-east.js';
-import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {hospitalSteps,makeHospitalEast,hospitalFanlight} from '../hospital-east.js';
+import {litHospital} from '../hospital-lighting.js';
+import {MeshStandardMaterial,PerspectiveCamera,Texture,Vector3} from '../lib/three.module.min.js';
 import {hospitalTrip,hospitalView,hospitalSpeed,hospitalLook} from '../hospital-ride.js';
 
 W.setData(data);
@@ -30,7 +31,13 @@ const point=(u,d)=>[hospitalAxis+u*C-d*S,(east[1]+west[1])/2-u*S-d*C];
 const level=(x,z)=>ground(x,z)+hospitalSteps(x,z,ground,lo);
 
 const buffers=new Map(),boxes=[],walls=[],solids=[],signs=[],patches=[];
-const pen={fillRect(){},beginPath(){},roundRect(){},fill(){}};
+const contours=[],tiles=[];
+const pen={
+  fillRect(x,z,w,h){if(w===.162)tiles.push([x,z])},
+  beginPath(){this.path=[]},lineTo(x,z){this.path.push([x,z])},
+  closePath(){},stroke(){contours.push({path:this.path,width:this.lineWidth})},
+  roundRect(){},fill(){}
+};
 const env={...W,walls,mats:{lobbyGlass:{}},waterMat:{normalMap:null},night:[],cv:()=>[{},pen],tx:()=>({}),
   buf(m){
     if(!buffers.has(m))buffers.set(m,new W.Buf());
@@ -332,4 +339,89 @@ test('two curved planted walls stop short of the guide strips and the inner driv
     assert.ok(shrubs.length>10);
     assert.ok(shrubs.every(t=>t.lift>.31&&t.lift<.41));
   }
+});
+
+test('the dark paving border tracks the four-lobed basin clear of both guide strips',()=>{
+  const [[x,z],,[X]]=hospitalMap.decks[0];
+  assert.ok(tiles.length>400);
+  assert.ok(contours.length>=2);
+  for(const {path,width} of contours){
+    assert.equal(path.length,hospitalMap.pools[0].length);
+    for(const [i,[u,v]] of path.entries()){
+      const [a,b]=hospitalMap.pools[0][i];
+      close(u+x,a);close(v+z,b);
+      assert.ok(u-width/2>1.63&&u+width/2<X-x-1.63);
+    }
+  }
+});
+
+test('the fluted pedestal narrows above the pool and carries outward-facing normals',()=>{
+  const bowl=buffers.get('clinicBowl'),y=ground(-241.6,-758.6)+.49;
+  const row=h=>{
+    const radii=[];
+    for(let i=0;i<bowl.nv;i++){
+      const [x,Y,z]=bowl.P.subarray(i*3,i*3+3);
+      if(Math.abs(Y-y-h)>.001)continue;
+      const u=x+241.6,v=z+758.6;
+      assert.ok(bowl.N[i*4]*u+bowl.N[i*4+2]*v>0);
+      radii.push(Math.hypot(u,v));
+    }
+    assert.ok(radii.length>60);
+    return radii;
+  };
+  const base=row(.24),top=row(.58);
+  assert.ok(Math.min(...base)>Math.max(...top));
+  assert.ok(Math.max(...base)-Math.min(...base)>.03);
+});
+
+test('the paired windows carry the same glazing through their semicircular heads',()=>{
+  const r=1.8,point=(x,y,z)=>[x,y,z],args=[point,0,0,r,0,0,[0,0,1]];
+  assert.equal(hospitalFanlight(env,...args),false);
+  const panels=new W.Buf(),bars=new W.Buf();
+  assert.equal(hospitalFanlight({mats:{clinicHall:{}},
+    lin:W.lin,buf:m=>m==='clinicHall'?panels:bars},...args),true);
+  assert.ok(panels.ni>32&&bars.ni>panels.ni);
+  let peak=0,left=0,right=0;
+  for(let i=0;i<panels.nv;i++){
+    const [x,y,z]=panels.P.subarray(3*i,3*i+3);
+    assert.ok(Math.hypot(x,y)<r+.001&&y>=0);
+    if(y>.001)close(Math.hypot(x,y),r);
+    close(z,.446);
+    left=Math.min(left,x);right=Math.max(right,x);peak=Math.max(peak,y);
+  }
+  close(left,-r);close(right,r);close(peak,r);
+  assert.ok(panels.U.subarray(0,panels.nv*2).every(v=>v>=0&&v<=1));
+});
+
+test('door and transom exposures remain local to the north facades',()=>{
+  const mats={plain:{map:null,normalMap:null},clinicDoors:new MeshStandardMaterial({emissiveMap:new Texture()}),
+    foyer:new MeshStandardMaterial({map:new Texture()}),hedge:new MeshStandardMaterial({map:new Texture()})};
+  const night=[];
+  litHospital({mats,night});
+  assert.equal(mats.clinicNorth.emissiveMap,mats.clinicDoors.emissiveMap);
+  assert.equal(mats.clinicTransom.emissiveMap,mats.foyer.map);
+  assert.equal(mats.clinicTopiary.emissiveMap,mats.hedge.map);
+  for(const original of [mats.foyer,mats.clinicDoors,mats.hedge]){
+    assert.ok(!night.some(([m])=>m===original));
+  }
+  const level=mat=>night.find(([m])=>m===mat)[1];
+  assert.ok(level(mats.clinicNorth)>level(mats.clinicTransom));
+  assert.ok(level(mats.clinicTopiary)>0);
+});
+
+test('the oblique gallery pose frames the fountain, doorway and crest together',()=>{
+  const cam=new PerspectiveCamera(64,404/256,.05,500);
+  cam.position.set(-237,ground(-237,-765.7)+1.61,-765.7);
+  cam.rotation.set(13*Math.PI/180,-209*Math.PI/180,0,'YXZ');
+  cam.updateMatrixWorld();
+  const screen=(point,x,y)=>{
+    const v=new Vector3(...point).project(cam);
+    assert.ok(v.z<1&&Math.hypot((1+v.x)*202-x,(1-v.y)*128-y)<16);
+  };
+  const emblem=signs.find(s=>!s.text);
+  screen([emblem.x,emblem.y,emblem.z],133,76);
+  screen([hospitalAxis,lo+5.1,-735.14],127,134);
+  const y=ground(-241.6,-758.6)+.49;
+  screen([-241.6,y,-758.6],224,211);
+  screen([-241.6,y+2.52,-758.6],224,150);
 });
