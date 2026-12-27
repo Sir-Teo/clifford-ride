@@ -1,17 +1,21 @@
 // 祈福湖. The island and wooded banks intercept much of the sky at
 // grazing angles. Store the local tree tops above the waterline in a
 // two-metre grid. Detached pools and ponds keep the original material.
+import {sailMasts} from './lake-lighting.js';
 import {DataTexture,RedFormat,LinearFilter,LinearMipmapLinearFilter,Vector3,Vector4} from './lib/three.module.min.js';
 
 const left=184,north=352,step=2,size=256;
 function canopy(items,ground,level){
   const data=new Uint8Array(size*size);
-  for(const [X,Z,kind,scale] of items){
+  for(const item of items){
+    const packed=Array.isArray(item);
+    const kind=packed?item[2]:item.k;
     if(kind>1)continue;
-    const x=X/10,z=Z/10,s=scale/100;
+    const x=packed?item[0]/10:item.x,z=packed?item[1]/10:item.z,s=packed?item[3]/100:item.s;
     const u=(x-left)/step-.5,v=(z-north)/step-.5,r=(kind===1?3.2:4.4)*s/step;
     if(u+r<0||v+r<0||u-r>=size||v-r>=size)continue;
-    const top=ground(x,z)-level+(kind===1?9:9.8)*s;
+    const height=packed?1:item.crownPose?.stretch??item.stretch??item.growth??1;
+    const top=(item.y??ground(x,z))+(item.lift??0)-level+(kind===1?9:9.8)*s*height;
     for(let i=Math.max(0,Math.ceil(u-r));i<=Math.min(size-1,u+r);i++){
       for(let j=Math.max(0,Math.ceil(v-r));j<=Math.min(size-1,v+r);j++){
         const d=((u-i)**2+(v-j)**2)/(r*r);
@@ -44,7 +48,7 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
   const lake=source.clone();
   // Photo 1 has a soft olive bed and bright reflections of the grey sky
   // between the tower stacks. Keep the same animated map as the pools.
-  lake.color.setHex(0x343820);
+  lake.color.setHex(0x41431b);
   lake.normalScale.multiplyScalar(.49);
   lake.envMapIntensity*=2.53;
   // Reuse the same dusk and night control as the shoreline lamps. Send
@@ -52,12 +56,14 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
   lake.emissive.set(0xffce99);
   lake.emissiveIntensity=0;
   night.push([lake,1]);
-  const heights=canopy(items,ground,level);
+  let heights;
   const blocks=reflectionBlocks(tops,level);
   // Use a fixed shader variant, including for maps without the towers.
   while(blocks.length<14)blocks.push(new Vector4(0,0,0,-1));
-  lake.addEventListener('dispose',()=>heights.dispose());
+  lake.addEventListener('dispose',()=>heights?.dispose());
   lake.onBeforeCompile=s=>{
+    heights??=canopy(items,ground,level);
+    s.uniforms.lakeSails={value:sailMasts.map(([x,z,h])=>new Vector3(x,z,h))};
     s.uniforms.lakeBlocks={value:blocks.slice(0,14)};
     s.uniforms.lakeCanopy={value:heights};
     s.uniforms.lakeGrid={value:new Vector3(left,north,step*size)};
@@ -65,12 +71,16 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
       #include <begin_vertex>
       lakePoint=position.xz;
     `);
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',
+      '#include <opaque_fragment>\ngl_FragColor.a=-1.-.2*lakeBend;');
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance=vec3(0.);');
     s.fragmentShader=`
       varying vec2 lakePoint;
+      float lakeBend=0.;
       uniform sampler2D lakeCanopy;
       uniform vec4 lakeBlocks[14];
+      uniform vec3 lakeSails[2];
       uniform vec3 lakeGrid;
     `+s.fragmentShader.replace('#include <lights_fragment_maps>',`
       #include <lights_fragment_maps>
@@ -95,6 +105,8 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
         #endif
         beam.xz+=vec2(-beam.z,beam.x)*edgeWave;
         beam.y+=edgeWave*.68;
+        float tilt=(beam.y+view.y)*44.+edgeWave*18.;
+        lakeBend=tilt*inversesqrt(1.+tilt*tilt);
         vec2 along=beam.xz/max(.001,length(beam.xz)),across=vec2(-along.y,along.x);
         float slope=beam.y/max(.001,length(beam.xz));
         float cover=0.;
@@ -129,22 +141,25 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
         }
         float grazing=smoothstep(-.055,.055,slope);
         vec3 reflection=mix(vec3(.10,.108,.053),vec3(1.-skyline),grazing);
-        reflection=mix(reflection,vec3(.126,.137,.069),cover);
+        reflection=mix(reflection,vec3(.083,.081,.034),cover);
         // Ivory fabric and the red cap catch the sky between tree trunks.
-        vec2 tent=vec2(384.,803.)-lakePoint,rotunda=vec2(562.,795.)-lakePoint;
-        float h=dot(tent,along)*slope;
-        // Project the scalloped silhouettes of both peaks separately.
-        float u=abs(dot(tent,across));
-        float summit=4.9+3.3*pow(max(0.,1.-abs(u-3.95*abs(across.y))*.25),2.);
-        float shade=(1.-smoothstep(5.,7.5,u))*smoothstep(2.8,4.2,h)*
-          (1.-smoothstep(summit-.65,summit+.65,h))*step(.0,dot(tent,along));
+        vec2 tent=lakeSails[0].xy-lakePoint,rotunda=vec2(562.,795.)-lakePoint;
+        float shade=0.;
+        for(int i=0;i<2;i++){
+          vec2 offset=lakeSails[i].xy-lakePoint;
+          float forward=dot(offset,along),h=forward*slope;
+          float u=abs(dot(offset,across));
+          float summit=4.02+(lakeSails[i].z-4.02)*pow(max(0.,1.-u/4.6),2.);
+          shade=max(shade,(1.-smoothstep(3.,4.8,u))*smoothstep(3.1,4.,h)*
+            (1.-smoothstep(summit-.5,summit+.5,h))*step(.0,forward));
+        }
         float cap=(1.-smoothstep(4.,7.,abs(dot(rotunda,across))))*
           smoothstep(.5,3.,dot(rotunda,along)*slope)*(1.-smoothstep(7.,10.,dot(rotunda,along)*slope))*step(.0,dot(rotunda,along));
         reflection=mix(reflection,vec3(1.42,1.4,1.36),shade);
         float column=smoothstep(.18,.89,abs(cos(dot(rotunda,across)*1.12)));
         reflection=mix(reflection,mix(vec3(.23+.49*column),vec3(.67,.36,.17),
           smoothstep(4.4,6.4,dot(rotunda,along)*slope)),cap);
-        radiance*=reflection*vec3(.99,.90,.61);
+        radiance*=reflection*vec3(1.10,.96,.59);
         if(emissive.r>0.){
           // Use one hash for the nearest intersected facade. Distortion is
           // driven by the same moving water normal as the tower silhouettes.

@@ -474,6 +474,12 @@ function setTime(i){
     SU.top.value.lerp(col.set('#9ab1cb'),cloud);
     SU.hor.value.lerp(col.set('#d6dfea'),cloud);
     SU.cl.value.lerp(col.set('#c5d1de'),cloud);
+    if(stopHash==='#lakeview'){
+      SU.top.value.set('#a7c4e5');
+      SU.hor.value.set('#dadfe2');
+      SU.cl.value.set('#c4d2e1');
+      SU.cov.value=.43;
+    }
     if(stopHash==='#hedgewalk'){
       SU.hor.value.set('#fff4f6');
       SU.cl.value.set('#efe8f4');
@@ -576,7 +582,10 @@ if(compact){
   }
   outlines=null;
 }else W.makeBuildings();
-W.makeWater(S);
+// Filled after the site models place their trees. The water reads the
+// final positions on the first render, once the survey has been filtered.
+const items=[];
+W.makeWater(S,items);
 const grounds=compact?compactGrounds(compactSite(S)):null;
 if(grounds){
   // The fitted campus models register only physical edges. In particular
@@ -669,7 +678,6 @@ const hotel=D.buildings.some(isCliffordHotel);
 const annex=W.tops.some(t=>t.huoliAnnex);
 const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
-const items=[];
 function keepItem(t){
   if(W.fuhuaJunction&&blocksFuhuaJunction(t))return false;
   // The two trees framing the west lawn replace the trunk in the sightline.
@@ -1327,6 +1335,7 @@ function airCam(P,Q){
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
   if(gardenHash==='#pan18')Q.multiply(q0.setFromAxisAngle(v1.set(0,0,-1),lk.roll));
+  else if(sitePreset?.bankRoll)Q.multiply(q0.setFromAxisAngle(v1.set(0,0,1),sitePreset.bankRoll));
 }
 function start(to){
   if(sitePreset&&to==='ride'){

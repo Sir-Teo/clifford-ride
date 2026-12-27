@@ -38,7 +38,7 @@ export function cloudCover(hash){
 // The walk and the clearing are both under the trees, with more sky
 // reaching the paving between the two figures. All distances are metres.
 export const photoDaylight={
-  '#lakeview':{exposure:.97,saturation:.92,lift:[.006,.007,.008]},
+  '#lakeview':{exposure:.94,saturation:.95,lift:[.005,.006,.007]},
   '#hedgewalk':{exposure:1.035,saturation:.93,lift:[.016,.017,.024],haze:.0055},
   '#laundry':{exposure:1.025,saturation:.91,lift:[.007,.011,.016],haze:.00048},
   '#tortoise':{exposure:1.09,saturation:.96,lift:[.011,.016,.024],haze:.0043},

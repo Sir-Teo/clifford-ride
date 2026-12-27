@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {yihuPlan} from '../lake-towers.js';
 import {lakeLook,lakePromenade,compactCrowns} from '../lake-view.js';
+import {sailMasts} from '../lake-lighting.js';
 import {lawnTrees} from '../lake-planting.js';
 import {bankFloor,lakePaving} from '../lake-walk.js';
 import {reflectionBlocks} from '../lake-reflection.js';
@@ -17,10 +18,10 @@ const towers=tops.filter(t=>t.floors===30&&t.st===2&&t.p[0][1]>680&&t.p[0][1]<93
   t.p[0][0]>100&&t.p[0][0]<750);
 
 test('the west lawn camera aligns the gold panels and both shelters in the portrait photograph',()=>{
-  const {x,z,d,p,yaw,focus,fov}=lakeLook('#lakeview',W.ground);
+  const {x,z,d,p,yaw,focus,fov,bankRoll}=lakeLook('#lakeview',W.ground);
   const c=new T.PerspectiveCamera(fov,.75,.1,9000),y=W.ground(x,z)+focus;
   c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
-  c.lookAt(x,y,z);c.updateMatrixWorld();
+  c.lookAt(x,y,z);c.rotateZ(bankRoll);c.updateMatrixWorld();
   assert.ok(!W.inside(W.pts(ring),c.position.x,c.position.z));
   const check=(point,u,v,dx,dy)=>{
     const projected=new T.Vector3(...point).project(c);
@@ -33,7 +34,9 @@ test('the west lawn camera aligns the gold panels and both shelters in the portr
     check(yihuPlan(t.p).P([0,27.58],t.top-4.5),u,v,28,36);
   }
   check([562,22,795],402,895,17,23);
-  check([384,22,803],827,903,17,23);
+  for(const [i,[x,z,h]] of sailMasts.entries()){
+    check([x,level+h,z],i===0?828:873,i===0?873:883,17,23);
+  }
 });
 
 test('compact crowns and the reflected skyline follow all fourteen tower footprints',()=>{
@@ -81,7 +84,8 @@ test('the two arcades share warm recessed fittings and the sails transmit light'
   lakePromenade(site,level);
   assert.equal(lights.filter(([x])=>x<300).length,8);
   assert.equal(lights.filter(([x])=>x>500).length,10);
-  assert.equal(lights.filter(([x])=>x===384).length,2);
+  for(const [a,b] of sailMasts)
+    assert.equal(lights.filter(([x,,z])=>x===a&&z===b).length,1);
   assert.equal(night.length,4);
   for(const [m,k] of night){
     assert.notEqual(m,mats.white);
@@ -106,10 +110,10 @@ test('the two photo trees are grounded outside the cycle path and leave the land
   assert.equal(trunks.length,2);
   assert.ok(tree.nv<65536&&tree.nv>0);
   assert.ok(tree.I.subarray(0,tree.ni).every(i=>i<tree.nv));
-  const {x,z,d,p,yaw,focus,fov}=lakeLook('#lakeview',W.ground);
+  const {x,z,d,p,yaw,focus,fov,bankRoll}=lakeLook('#lakeview',W.ground);
   const c=new T.PerspectiveCamera(fov,959/1280,.1,9000),y=W.ground(x,z)+focus;
   c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
-  c.lookAt(x,y,z);c.updateMatrixWorld();
+  c.lookAt(x,y,z);c.rotateZ(bankRoll);c.updateMatrixWorld();
   assert.ok(!lakePaving(c.position.x,c.position.z));
   for(const [X,Z] of trunks){
     assert.ok(!lakePaving(X,Z)&&!W.inside(W.pts(ring),X,Z));

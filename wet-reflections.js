@@ -9,7 +9,7 @@ export function wetReflections(touch){
   void main(){
     gl_FragColor=vec4(0.);
     float mask=1.-texture2D(street,u).a;
-    if(mask<.025)return;
+    if(mask<.025||mask>1.)return;
     vec3 p=vp(u);
     float z=-p.z;
     if(z>54.||z<.5)return;

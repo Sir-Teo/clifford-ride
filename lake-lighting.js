@@ -8,6 +8,8 @@ function ring(x,y,z,r,n,offset=0){
     return [x+r*Math.cos(a),y,z+r*Math.sin(a)];
   });
 }
+// World x, z and height above water of the two fabric peaks.
+export const sailMasts=[[382,804.4,7.72],[382,809.65,6.6]];
 export const westLights=level=>ring(283,level+3.85,768,2.82,8);
 export const landingLights=level=>ring(562,level+5.53,795,4.23,10,.5);
 
@@ -33,9 +35,9 @@ export function lightShelters(site,level,draw){
   }
   // The translucent fabric picks up light from the masts under each peak.
   const sail=[];
-  for(const z of [799.05,806.95]){
-    cyl('lakeDownlight',384,level+3.78,z,.245,.084,'#f9e7d6',16);
-    sail.push(...ring(384,level+3.82,z,1.28,5));
+  for(const [x,z] of sailMasts){
+    cyl('lakeDownlight',x,level+3.78,z,.245,.084,'#f9e7d6',16);
+    sail.push(...ring(x,level+3.82,z,1.28,5));
   }
   for(const name of ['lakeIvory','lakeStone']){
     bakeGardenLight(buf(name,283,768),[...west,...sail]);

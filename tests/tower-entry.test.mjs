@@ -97,6 +97,7 @@ test('only the numbered lakeside towers receive roof treatments',()=>{
   assert.equal(row.length,14);
   for(const t of row){
     const {wide,P,dx,dz}=yihuPlan(t.p),[X,,Z]=P([0,0],0);
+    const arched=['1座','2座','3座','5座','6座','8座','9座','10座','11座','15座'].includes(t.name);
     let n=0,peak=0,piers=0,lowPiers=0,slopes=0;
     lakeCanopy(t,(_,x,y,z,w,h,d,c,yaw,rx=0,roll=0)=>{
       n++;
@@ -109,7 +110,7 @@ test('only the numbered lakeside towers receive roof treatments',()=>{
       // The end trellises remain below 3 m, even on arched towers.
       assert.ok(top<=(u>14?3:wide?5.35:6.8));
       if(roll){
-        assert.ok(!wide&&u<4);
+        assert.ok(arched&&u<4);
         slopes++;
       }
       if(h>2){
@@ -122,7 +123,7 @@ test('only the numbered lakeside towers receive roof treatments',()=>{
     assert.ok(n>30&&n<=120);
     assert.equal(piers,12);
     assert.equal(lowPiers,4);
-    assert.equal(slopes,wide?0:12);
+    assert.equal(slopes,arched?12:0);
     assert.ok(peak>(wide?5.3:6.7));
   }
 });

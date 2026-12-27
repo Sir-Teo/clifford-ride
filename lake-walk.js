@@ -57,12 +57,21 @@ export function bankLimits(water,walk){
 // The western lookout is level. Replant the bank between the original
 // footpath and the retaining wall instead of exposing the low terrain grid.
 const back=z=>z<769.1?272.5+(769.1-z)*3.9/57.9:272.5-(z-769.1)*6.9/11.6;
+// The clipped grass rises toward the low hedge in Photo 1, with a
+// narrow return over the stones at the water. Keep the cycle path level.
+export const hedgeLine=z=>285.067-.039*(z-740);
+function lawnRise(x,z){
+  if(z<731||z>748||x<281.1||x>285.46)return 0;
+  const edge=hedgeLine(z);
+  return (.245+.17*smooth(z,739,744))*smooth(z,731,738)*(1-smooth(z,745,748))*
+    smooth(x,281.1,284.31)*(1-smooth(x,edge-.255,edge));
+}
 const grade=(x,z,g,level)=>{
   const shore=smooth(x-back(z),1,8)*smooth(z,701,712)*(1-smooth(z,787,800));
   const apron=1-smooth(radius(x,z),6.7,15);
   const hill=smooth(z,725,739)*(1-smooth(z,773,799))*smooth(x-back(z),1,4.6);
   const crest=level+.51+.19*smooth(x,276.5,278.4)*(1-smooth(x,279,283))*(1-smooth(z,750,763));
-  return g+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
+  return g+lawnRise(x,z)+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
 };
 export function lakeFloor(x,z,ground,level){
   const crest=.034*smooth(z,739,743)*(1-smooth(z,754,761))*smooth(x,275.5,277.5);
@@ -81,14 +90,25 @@ export function lawnMaterial(rng){
     const i=4*((x&255)+(z&255)*n);
     p[i]=L*.92*w;p[i+1]=L*w;p[i+2]=L*.43*w;p[i+3]=255;
   };
-  for(let i=0;i<n*n;i++)ink(i,i>>8,86+r()*55,1);
+  for(let i=0;i<n*n;i++)ink(i,i>>8,71+r()*58,1);
   for(let i=0;i<22400;i++){
-    const x=r()*n,z=r()*n,h=3+r()*7;
-    const a=r()*Math.PI*2,d=Math.sin(a),f=Math.cos(a),L=66+99*r()+i*.0017;
+    const x=r()*n,z=r()*n,h=2+r()*5;
+    const a=r()*Math.PI*2,d=Math.sin(a),f=Math.cos(a),L=56+107*r()+i*.0015;
     for(let j=0;j<h;j++){
       const t=j/h,u=Math.floor(x+d*j),v=Math.floor(z+j*(f+.28*t));
       ink(u,v,L,.7+.52*t);
       if(t<.6)ink(u+1,v,L,.62+.44*t);
+    }
+  }
+  // Scatter darker clumps and patches of new growth on the seamless tile.
+  for(let j=0;j<236;j++){
+    const x=Math.floor(n*r()),z=Math.floor(n*r()),radius=3+Math.floor(17*r());
+    const tint=(r()-.59)*.48;
+    for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++){
+      const w=1-(a*a+b*b)/(radius*radius);
+      if(w<=0)continue;
+      const i=4*(((x+a)&255)+n*((z+b)&255));
+      for(let k=0;k<3;k++)p[i+k]=Math.min(255,p[i+k]*(1+tint*w*w));
     }
   }
   const map=new T.DataTexture(p,n,n);
@@ -115,11 +135,42 @@ function plantBank({buf,ground,mats,rng},level,bounds){
     }
     rows.push(row);
   }
+  // Dark collars below the shrubs and trunks soften into the lawn.
+  const shade=([x,,z])=>{
+    const trunk=Math.min(Math.hypot(x-284.35,z-743.37),Math.hypot(x-284.31,z-738.09));
+    const edge=hedgeLine(z);
+    const planted=smooth(z,731,737)*(1-smooth(z,745,748));
+    // The inland lawn lies under the canopy. The crown thins toward
+    // the hedge, leaving a lighter strip just above the water.
+    const opening=.52+.64*smooth(x,282.61,284.14);
+    const cover=1-planted*(1-opening*(.77+.23*smooth(z,739.3,740.7)));
+    return cover*(1+.09*Math.sin(x*2.5+z*3.3)+.08*Math.cos(x*5.9-z*1.3))*
+      (1-.45*planted*smooth(x,edge-.66,edge-.36))*(.43+.57*smooth(trunk,0,.58));
+  };
   for(let i=1;i<rows.length;i++){
     for(let j=1;j<rows[i].length;j++){
       const p=[rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]];
-      const f=.215+.033*Math.sin(i*.38+j*.3)+.03*Math.sin(j*2.7-i*.4);
-      buf('lakeTurf',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.78,z*.78]),[f*.89,f,f*.82]);
+      buf('lakeTurf',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.63+z*.28,z*.63-x*.28]),[.215,.224,.052],undefined,p.map(shade));
+    }
+  }
+  // Short foreground blades follow the same triangle as the turf below.
+  if(!rng||!bounds.has(738)||!bounds.has(744))return;
+  const grass=buf('lakeTurf',284,741),random=rng(4481);
+  for(let i=0;i<1960;i++){
+    const target=282.26+2.19*random(),z=738.42+5.43*random(),cell=Math.floor(z)-rows[0][0][2];
+    const a=rows[cell],b=rows[cell+1],t=z-Math.floor(z);
+    const u=(target-a[0][0])/(a.at(-1)[0]-a[0][0])*(a.length-1);
+    const j=Math.floor(u),v=u-j;
+    const sample=k=>a[j][k]*(1-Math.max(t,v))+b[j+1][k]*Math.min(t,v)+
+      b[j][k]*Math.max(0,t-v)+a[j+1][k]*Math.max(0,v-t);
+    const x=sample(0),y=sample(1);
+    const height=.017+.039*random(),tint=shade([x,y,z])*(.73+.42*random());
+    for(let k=0;k<4;k++){
+      const angle=2.4*k+i,s=Math.sin(angle),c=Math.cos(angle);
+      const w=.003+.004*random(),l=height*(.42+random());
+      const point=(a,h,b,f)=>grass.v(x+s*a+c*b,y+h,z+c*a-s*b,-.5*s,.866,-.5*c,
+        x*.63+z*.28,z*.63-x*.28,.215*f*tint,.24*f*tint,.054*f*tint);
+      grass.tri(point(0,-.006,-w,.42),point(l,height*(.41+.47*random()),0,1.33),point(0,-.006,w,.47));
     }
   }
 }

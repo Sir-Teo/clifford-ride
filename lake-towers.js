@@ -44,21 +44,109 @@ export function yihuPlan(p){
   return {edges,front,P,at,dx,dz,wide:l>25};
 }
 
+// Use the existing 16-cell compact tower material. Layout 11 can wrap a
+// single bay around its two returns or put two railings side by side.
+// The rear slot and all entrances keep the ordinary building treatment.
+export function compactYihu(t,B,R,lin,D,ground){
+  if(t.st!==2||t.floors!==30||Math.abs(t.top-t.lo-94.4)>.001||!D?.buildings)return;
+  const bi=D.buildings.slice(1124,1138).findIndex(b=>b[3]===t.name&&b[1]===30&&
+    b[4].length===2*t.p.length&&t.p.every(([x,z],k)=>b[4][2*k]/10===x&&b[4][2*k+1]/10===z));
+  if(bi<0)return;
+  const {front,edges,at,P,dx,dz,wide}=yihuPlan(t.p);
+  const solid=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
+  const shade=lin('#a8adad'),reveal=lin('#92989b');
+  const pale=lin('#e3dedd'),screen=lin('#cfcdcd');
+  const chalk=lin('#eeece5'),out=[dz,0,-dx],up=[0,1,0];
+  const sill=Math.min(t.lo,...front.map(e=>ground(e.x,e.z)))-.22;
+  let drawn=false;
+  function wall(a,b,bottom,color,layout,seed,u=0,v=1){
+    const X=b[0]-a[0],Z=b[1]-a[1],L=Math.hypot(X,Z);
+    const normal=[(dz*X+dx*Z)/L,0,(dz*Z-dx*X)/L];
+    // End the 30th storey at the slab. The last 1.4 m is the unlit
+    // cornice cell of the compact atlas, including around the bays.
+    const lo=1+(bottom-t.lo)/3.1,hi=1+(t.top-t.lo)/3.1;
+    const uv=layout?[[u,lo],[v,lo],[v,hi],[u,hi]]:solid;
+    const m=layout?B:R,id=layout?(seed&65520)+layout:undefined;
+    m.quad(P(a,bottom),P(b,bottom),P(b,t.top),P(a,t.top),normal,uv,color,id,[.69,.69,1,1]);
+  }
+  return function edge(i,bottom){
+    const e=edges[i];
+    if(e.end){
+      const b=edges[(i+1)%edges.length];
+      wall([e.u,e.v],[b.u,b.v],bottom,shade);
+      return true;
+    }
+    if(!e.front)return false;
+    if(drawn)return true;
+    drawn=true;
+    const half=wide?2.65:2.43;
+    // All wings fan out over one continuous plinth. Take the lowest
+    // ground point so the downhill outer wall cannot hang in mid-air.
+    bottom=Math.min(bottom,sill);
+    wall(at(-half),at(half),bottom,reveal);
+    for(const s of [-1,1]){
+      const max=s<0?-front[0].u:front.at(-1).u;
+      const points=wing(half,max,wide);
+      for(const [j,[a,b,type]] of points.entries()){
+        const l=s<0?-b:a,r=s<0?-a:b,w=r-l;
+        const seed=wallSeed(1124+bi,s+2,j);
+        const corner=(u,d=0)=>[u,at(u)[1]+d];
+        // Seal the projection back into the roof, including at bends in
+        // the surveyed outline, and carry the deep bridge bands across it.
+        const cap=(A,C)=>{
+          const back=([u])=>P(corner(u,-.88),t.top-.06);
+          R.quad(back(A),back(C),P(C,t.top),P(A,t.top),up,solid,shade);
+        };
+        if(type==='bay'){
+          const A=corner(l+.68,.77),C=corner(r-.68,.77);
+          wall(at(l),A,bottom,pale,11,seed,0,.232);
+          wall(A,C,bottom,pale,11,seed,.232,.768);
+          wall(C,at(r),bottom,pale,11,seed,.768,1);
+          cap(at(l),A);cap(A,C);cap(C,at(r));
+        }else if(type==='balcony'){
+          const mid=corner((l+r)/2,1.62);
+          const A=corner(l+.14*w,1.24),C=corner(r-.14*w,1.24);
+          wall(at(l),A,bottom,screen,11,seed,1,1.26);
+          wall(A,mid,bottom,pale,11,seed,1.26,2);
+          wall(mid,C,bottom,pale,11,seed,2,2.74);
+          wall(C,at(r),bottom,screen,11,seed,2.74,3);
+          cap(at(l),A);cap(A,mid);cap(mid,C);cap(C,at(r));
+          for(const f of [7,15,23]){
+            const y=t.lo+f*3.1,tip=[mid[0],mid[1]+.15];
+            const left=[A[0],A[1]+.15],right=[C[0],C[1]+.15];
+            const pt=(a,h)=>P(a,y+h);
+            R.quad(pt(left,-.33),pt(tip,-.33),pt(tip,0),pt(left,0),out,solid,chalk);
+            R.quad(pt(tip,-.33),pt(right,-.33),pt(right,0),pt(tip,0),out,solid,chalk);
+          }
+        }else wall(at(l),at(r),bottom,screen,13,seed,0,type==='windows'?2:1);
+      }
+    }
+    return true;
+  };
+}
+
+function wing(half,end,wide){
+  const start=wide?8.73:8.08,finish=wide?16.15:14.98;
+  return [[half,5.35,'bay'],[5.35,start,'window'],[start,finish,'balcony'],
+    [finish,end-3.04,'windows'],[end-3.04,end,'bay']];
+}
+
 // Above the stone plinth each wing has a pair of bowed balconies, smaller
 // windows and two projecting bays. Interpolate along the individual map
 // outline, rather than extruding a standard width in front of each block.
-export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,bi,tint,lin}){
+export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,rail,hi,fh,top,bi,tint,lin}){
   const up=[0,1,0],down=[0,-1,0],out=[dz,0,-dx];
-  const ivory=lin('#e1dfda'),shade=lin('#bbbcb8'),soffit=lin('#a7a49d');
-  const glassTint=lin('#b2b1ad'),base=hi+fh;
+  const ivory=lin('#d2d0c9'),shade=lin('#b0b2ad'),soffit=lin('#999994');
+  const glassTint=lin('#cabcb5'),iron=lin('#969798'),base=hi+fh;
   // The towers share the same off-white finish. The shaded window
   // surrounds on the lake side sit back from the pale slab edges.
-  const render=tint.map(c=>c*.73);
+  const render=tint.map((c,k)=>c*[.46,.437,.449][k]);
+  const curved=tint.map((c,k)=>c*[.649,.59,.62][k]);
   const uv=(w,h,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
-  const plane=(a,b,y,Y,color,m=Q,t,seed)=>{
+  const plane=(a,b,y,Y,color,m=Q,t,seed,light)=>{
     const s=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(s,v);
     const n=[(dz*s+dx*v)/l,0,(dz*v-dx*s)/l];
-    m.quad(P(a,y),P(b,y),P(b,Y),P(a,Y),n,t||uv(l/3,(Y-y)/3),color,seed);
+    m.quad(P(a,y),P(b,y),P(b,Y),P(a,Y),n,t||uv(l/3,(Y-y)/3),color,seed,light);
   };
   const lift=([u,v],d)=>[u,v+d];
   const slab=(a,b,c,d,y,h)=>{
@@ -78,11 +166,13 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
   // The exposed piers and the shaded returns flank a deep central well.
   // Bake the change in skylight into the wall tints so it survives outside
   // the dynamic shadow range, especially in the view across the lake.
-  const well=lin('#636971'),reveal=lin('#86878b'),rim=lin('#c3c1bd');
+  const well=lin('#8a8f90'),reveal=lin('#a5a8a7'),rim=lin('#c8c8c5');
   const gap=half-.39,head=top-2*fh,edge=wide?27.58:27.19;
   const a=[-gap,recess],b=[gap,recess],c=[half,edge],d=[-half,edge];
   const l=[-gap,edge-.27],r=[gap,edge-.27];
-  plane(a,b,base,top,well);
+  // Light recedes into the slot beneath each transfer bridge.
+  for(let i=1;i<bands.length;i++)
+    plane(a,b,hi+bands[i-1]*fh,hi+bands[i]*fh,well,Q,undefined,undefined,[.89,.94,.54,.46]);
   plane(l,a,base,top,reveal);
   plane(b,r,base,top,reveal);
   plane(left,l,base,head,rim);
@@ -106,10 +196,7 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
     const mid=y+fh*2;
     slab(lift(a,.38),lift(b,.38),lift(b,1.2),lift(a,1.2),mid,.43);
     slab(lift(d,-.1),lift(c,-.1),c,d,y+1.04,.075);
-    for(let i=0;i<21;i++){
-      const u=half*((i+.5)/10.5-1);
-      plane([u-.031,edge-.03],[u+.031,edge-.03],y,y+.965,ivory);
-    }
+    plane([-half,edge-.03],[half,edge-.03],y,y+.965,iron,rail,uv(2.65,1));
   }
   plane(left,d,head,top,ivory);
   plane(c,right,head,top,ivory);
@@ -151,15 +238,23 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
   }
   for(const s of [-1,1]){
     const end=s<0?-front[0].u:front.at(-1).u;
-    const start=wide?8.73:8.08,finish=wide?16.15:14.98;
-    const intervals=[[half,5.35,'bay'],[5.35,start,'window'],[start,finish,'balcony'],
-      [finish,end-3.04,'windows'],[end-3.04,end,'bay']];
+    const intervals=wing(half,end,wide);
     for(const [i,[u,v,type]] of intervals.entries()){
       const l=s<0?-v:u,r=s<0?-u:v;
       const x=at(l),z=at(r),width=r-l;
       const seed=wallSeed(bi,s+2,i),row=seed%4;
-      const window=(a,b,m,col,color,n=1,slot=0)=>
-        plane(a,b,base,top,color,m,uv(n/4,29/4,col/4,row/4),slot?wallSeed(bi,s+2,i+slot):seed);
+      // Keep the same room ID through every facet of a curved window.
+      // V stays continuous when splitting at a ledge, so the lights and
+      // curtains retain their per-floor positions at night.
+      const window=(a,b,m,col,color,n=1,slot=0)=>{
+        const id=slot?wallSeed(bi,s+2,i+slot):seed;
+        for(let j=1;j<bands.length;j++){
+          const f=bands[j-1],F=bands[j],light=wallSeed(id,j)%27*.01+.86;
+          const dim=j===bands.length-1?.53:m===bay?.86:.74;
+          plane(a,b,hi+f*fh,hi+F*fh,color,m,uv(n/4,(F-f)/4,col/4,(row+f-1)/4),id,
+            [light,light,.93*light*dim,light*dim]);
+        }
+      };
       if(type==='balcony'){
         const mid=at((l+r)/2);
         window(x,mid,B,0,glassTint);
@@ -173,7 +268,19 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
             const y=hi+f*fh,h=f===30?.48:bands.includes(f)?.32:.235;
             if(!side)slab(at(u),at(v),C,A,y,h);
             else if(!bands.includes(f))plane(A,C,y-h,y,ivory);
-            if(f<30)plane(A,C,y,y+1.04,glassTint,glass,uv(side?1:2,1));
+            if(f===30)continue;
+            // The close-up shows open rails and a few enclosed sections.
+            // A corner keeps the same treatment as its adjoining gallery.
+            const id=wallSeed(bi,s+2,2*f+(j>3?1:0));
+            const open=id%9!==0,level=.75+(id%17)*.021;
+            plane(A,C,y,y+1.04,open?iron:glassTint,open?rail:glass,uv(side?.65:1.35,1),
+              undefined,[.68*level,.68*level,level,level]);
+            if(open&&(j===3||j===4)&&id%7===2){
+              // A small folded throw on the front rail, clear of the slab.
+              const drape=t=>lift([u+t*(v-u),A[1]+t*(C[1]-A[1])],.058);
+              const cloth=lin(['#989294','#e1d9c7','#847c7d','#a2abb1','#b88580'][id%5]);
+              plane(drape(.21),drape(.72),y+.34,y+1.05,cloth,Q,undefined,undefined,[.7,.79,1,.92]);
+            }
           }
         }
         const L=at(mid[0]-.083),R=at(mid[0]+.083),A=lift(L,1.69),C=lift(R,1.69);
@@ -186,10 +293,10 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
           // atlas coordinates avoids adding extra windows at the corners.
           const A=lift(at(l+.75),.79),C=lift(at(r-.75),.79);
           const J=lift(at(l+.24),.52),K=lift(at(r-.24),.52);
-          const arc=(a,b,col)=>plane(a,b,base,top,render,bay,uv(1/8,29/4,col/8,row/4),seed);
+          const arc=(a,b,col)=>plane(a,b,base,top,curved,bay,uv(1/8,29/4,col/8,row/4),seed);
           arc(x,J,0);
           arc(J,A,1);
-          window(A,C,bay,1,render);
+          window(A,C,bay,1,curved);
           arc(C,K,4);
           arc(K,z,5);
           for(let f=2;f<30;f++)if(!bands.includes(f)){
@@ -216,10 +323,15 @@ export function yihuElevation({front,P,at,dx,dz,wide},{Q,B,bay,glass,hi,fh,top,b
 // The lower wing frames overlap a taller, open centre. In the closer lake
 // view the inner piers continue the two bay stacks up to a shallow arch.
 // See docs/yihu-crowns.md for the provisional split between the two designs.
-export function lakeCanopy({p,top},box){
+export function lakeCanopy({p,top,name},box){
   const {front,P,at,dx,dz,wide}=yihuPlan(p);
   const cream='#a39f95',cap='#928e82',yaw=Math.atan2(dz,-dx);
-  const inner=3.9,outer=wide?12.42:11.52,height=wide?5.08:4.82;
+  // Photo 1 shows the straighter centre over 12 and 13, and a shallow
+  // arch over 8–11. Keep the previous high point of each roof unchanged.
+  const arch=['8座','9座','10座','11座'].includes(name)||
+    (!wide&&name!=='12座'&&name!=='13座');
+  const rise=arch?(wide?1.13:1.67):0;
+  const inner=3.9,outer=wide?12.42:11.52,peak=wide?5.08:6.49,height=peak-rise;
   // Soften the kinks of the map outline without straightening the wings.
   const point=(u,h,v)=>P([u,v+(at(u-1.2)[1]+at(u+1.2)[1]+2*at(u)[1])/4],top+h);
   const beam=([x,y,z],[X,Y,Z],w,d,color)=>{
@@ -252,10 +364,10 @@ export function lakeCanopy({p,top},box){
       }
     }
   }
-  const high=[[0,wide?height:height+1.67]];
+  const high=[[0,peak]];
   for(const s of [-1,1]){
     const end=s<0?-front[0].u:front.at(-1).u;
-    if(!wide)for(const t of [1/3,2/3])high.push([s*t*inner,height+1.67*(1-t*t)]);
+    if(arch)for(const t of [1/3,2/3])high.push([s*t*inner,height+rise*(1-t*t)]);
     high.push([s*inner,height],[s*6.3,height],[s*10,height],[s*(outer+1.19),height]);
     pier(s*inner,height);
     pier(s*outer,height);

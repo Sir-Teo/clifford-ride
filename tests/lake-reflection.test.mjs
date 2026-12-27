@@ -68,3 +68,16 @@ test('night reflections follow the lake lighting without illuminating unrelated 
   assert.match(code,/depth<nearest/);
   lake.dispose();
 });
+
+test('the canopy uses the final tree list and both sail heights at the first draw',()=>{
+  const trees=[];
+  const lake=lakeReflection(new T.MeshStandardMaterial(),trees,()=>21,18);
+  trees.push({x:401,z:455,s:1,stretch:1.5,k:0},{x:405,z:455,s:2,k:2});
+  const {lakeCanopy,lakeSails}=shader(lake).uniforms;
+  const {data,width}=lakeCanopy.value.image;
+  assert.equal(data[108+51*width],Math.round((3+9.8*1.5)*8));
+  assert.equal(lakeSails.value.length,2);
+  assert.ok(lakeSails.value[0].z>lakeSails.value[1].z);
+  assert.equal(lakeCanopy.value,shader(lake).uniforms.lakeCanopy.value);
+  lake.dispose();
+});

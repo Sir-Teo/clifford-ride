@@ -1,7 +1,8 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
-import {lawnTrees} from './lake-planting.js';
-import {lightShelters} from './lake-lighting.js';
+import {lawnTrees,nearHedge} from './lake-planting.js';
+import {lightShelters,sailMasts} from './lake-lighting.js';
+import {farBank} from './lake-bank.js';
 import {westLookout} from './lake-walk.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
 
@@ -10,7 +11,8 @@ export function lakeLook(hash,ground){
   const d=36,yaw=-1.889,p=-.164;
   const x=280-d*Math.sin(yaw)*Math.cos(p),z=739.6-d*Math.cos(yaw)*Math.cos(p);
   return {x,z,d,yaw,p,focus:20.24-ground(x,z)-Math.sin(p)*d,
-    fov:63.9,minHorizontalFov:50,minD:15};
+    // The waterline drops to the right in the handheld portrait.
+    bankRoll:.047,fov:63.9,minHorizontalFov:50,minD:15};
 }
 
 const ivory='#f5ebd4',stone='#ae9a80',tau=Math.PI*2;
@@ -35,72 +37,95 @@ function landing({box,cyl,solid,beam,V},level){
     const u=at(a,1.87,0);
     cyl('white',u.x,y+6.26,u.z,.14,1.22,ivory,8);
   }
-  cyl('plain',x,y+4.82,z,5.41,.53,ivory,32);
-  for(const [h,r,R,H] of [[5.34,6.07,2.06,1.18],[7.42,2.58,.16,1.01]]){
-    cyl('plain',x,y+h-.09,z,r,.18,'#a25131',40);
-    cyl('tile',x,y+h+.09,z,r,H,'#d26241',40,R);
-    cyl('plain',x,y+h+.09+H,z,R+.16,.13,'#ffc79c',40);
+  // Photo 1 shows a broad pale cornice, a short bright drum below the
+  // red cap and a darker line around the eaves of the main roof.
+  cyl('plain',x,y+4.82,z,5.41,.43,ivory,32);
+  cyl('white',x,y+5.23,z,5.78,.13,'#eedfbe',40);
+  cyl('plain',x,y+6.4,z,1.71,.96,'#a47459',24);
+  for(const [h,r,R,H] of [[5.34,6.07,2.06,1.25],[7.42,2.58,.16,.84]]){
+    cyl('plain',x,y+h-.04,z,r,.151,'#994630',40);
+    cyl('tile',x,y+h+.11,z,r,H,'#d57451',40,R);
+    cyl('plain',x,y+h+.09+H,z,R+.111,.105,'#edba92',40);
   }
-  cyl('metal',x,y+8.62,z,.14,.63,'#c49140',8,.02);
+  cyl('metal',x,y+8.39,z,.14,.63,'#b3894d',8,.02);
 }
 
 // Two fabric peaks over the water, following the existing platform.
 function shade({box,cyl,solid,buf,mats},level){
-  const x=384,z=803,y=level+.62;
-  box('plain',x,level-1.6,z+.5,15,2.22,20,stone);
-  box('plain',x,y,z+.5,15.3,.15,20.3,ivory);
+  const x=384,z=806.175,y=level+.62;
+  // The platform's north corner lines up with the last break in the
+  // planting. A darker water course sits below the warm stone coping.
+  box('plain',x,level-1.6,z,15,2.22,14.65,stone);
+  box('plain',x,level-.24,z,15.06,.43,14.71,'#7f725c');
+  box('plain',x,y,z,15.3,.15,14.95,'#cfb895');
   // Small triangles form one large sail. Keep the tips in the same
   // draw as the hem, including beyond the compact trim draw distance.
   mats.lakeCloth=mats.white;
   const cloth=buf('lakeCloth',x,z);
-  for(const side of [-1,1]){
-    const v=z+side*3.95;
-    cyl('white',x,y+.14,v,.163,6.49,ivory,10);
-    solid(x,v,.4,.4);
-    const point=(a,t)=>{
-      const r=.06+4.02*t;
-      return [x+1.23*r*Math.cos(a),y+3.26+3.29*(1-t)**2+.16*Math.cos(8*a)*t**3,v+r*Math.sin(a)];
+  // The two masts have unequal heights. Their panels share a single
+  // saddle, with both edges meeting on exactly the same folded seam.
+  const seam=(sailMasts[0][1]+sailMasts[1][1])*.5;
+  for(const [u,v,H] of sailMasts){
+    const side=v<seam?-1:1,span=side<0?4.62:3.88;
+    const summit=level+H;
+    cyl('white',u,y+.14,v,.134,summit-y-.14,ivory,10);
+    cyl('metal',u,summit-.034,v,.159,.112,'#a79875',10,.068);
+    solid(u,v,.4,.4);
+    const rim=a=>{
+      const dx=4.94*Math.cos(a),dz=Math.sin(a),inner=side*dz<0;
+      const Z=v+(inner?4.22:span)*dz;
+      const shared=side*(Z-seam)<0;
+      const h=shared?.62*(1-(dx/3.87)**2):.068*Math.cos(12*a);
+      return [u+dx,level+4.02+h,shared?seam:Z];
+    };
+    const point=([X,Y,Z],t,j)=>{
+      const fold=.057*Math.cos(j*Math.PI*.5)*Math.sin(t*Math.PI);
+      return [u+(X-u)*t,Y+(summit-Y)*(1-t)**1.89+fold,v+(Z-v)*t];
     };
     for(let j=0;j<48;j++){
-      const a=j*tau/48,b=(j+1)*tau/48,mid=(a+b)/2;
+      const A=rim(j*tau/48),B=rim((j+1)*tau/48);
       for(let k=0;k<8;k++){
-        const t=k/8,u=(k+1)/8,s=1.63*(1-(t+u)/2),n=Math.hypot(1,s);
-        const tone=.91+.08*Math.cos(8*mid);
-        cloth.quad(point(a,t),point(b,t),point(b,u),point(a,u),
-          [Math.cos(mid)*s/n,1/n,Math.sin(mid)*s/n],uv,[tone,tone,tone*.93]);
+        const t=k/8||.017,T=(k+1)/8;
+        const a=point(A,t,j),b=point(B,t,j+1),c=point(B,T,j+1),d=point(A,T,j);
+        const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+        const X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];
+        const n=[dy*Z-dz*Y,dz*X-dx*Z,dx*Y-dy*X],L=Math.hypot(...n);
+        const tone=.88+.065*Math.cos((j+.5)*Math.PI*.5);
+        cloth.quad(a,b,c,d,n.map(v=>v/L),uv,[tone,tone*.965,tone*.86]);
       }
-      const p=point(a,1),q=point(b,1);
-      cloth.quad(p,q,[q[0],q[1]-.16,q[2]],[p[0],p[1]-.16,p[2]],
-        [Math.cos(mid),0,Math.sin(mid)],uv,[.64,.61,.55]);
+      if(A[2]===seam&&B[2]===seam)continue;
+      const dx=B[0]-A[0],dz=B[2]-A[2],L=Math.hypot(dx,dz);
+      cloth.quad(A,B,[B[0],B[1]-.126,B[2]],[A[0],A[1]-.126,A[2]],
+        [dz/L,0,-dx/L],uv,[.53,.49,.392]);
     }
   }
-  for(const [a,b,w,d] of [[x-7.3,z+.5,.12,20],[x+7.3,z+.5,.12,20],[x,z-9.3,14.6,.12]]){
+  for(const [a,b,w,d] of [[x-7.3,z,.12,14.22],[x+7.3,z,.12,14.22],[x,z-7.11,14.6,.12]]){
     const count=Math.round(Math.max(w,d)/1.75);
-    for(let k=0;k<=count;k++){
-      const u=a+(k/count-.5)*w,v=b+(k/count-.5)*d;
-      box('plain',u,y+.12,v,.293,.862,.293,'#c2ac8f');
+    for(let k=d>w?1:0;k<=count;k++){
+      const u=a+(k/count-.5)*(d>w?0:w),v=b+(k/count-.5)*(d>w?d:0);
+      box('plain',u,y+.12,v,.319,.862,.319,'#c5ae97');
       box('plain',u,y+.982,v,.36,.071,.36,stone);
     }
-    for(const h of [.396,.795])box('metal',a,y+h,b,w,.085,d,'#70574a');
+    for(const h of [.396,.795])box('plain',a,y+h,b,w,.105,d,'#745549');
     solid(a,b,w+.24,d+.24);
   }
 }
 
 function westLawn({items,box},level){
-  for(let j=0;j<36;j++){
-    items.push({x:284.76+.039*(17.85-j*.51),z:730+j*.51,y:level+.49,k:2,
-      s:.71+.047*Math.sin(j),stretch:.68,a:1,c:[.71,.65,.45]});
-  }
-  // A second, lower line of shoots closes the little daylight gaps
-  // between bushes without losing the uneven upper outline.
-  for(let j=0;j<23;j++)items.push({x:284.58,z:737+j*.399,k:2,y:level+.47,
-    s:.51+.058*Math.sin(j*2.8),stretch:.75,c:[.46,.51,.39],a:1,azimuth:j*2.37});
+  nearHedge(items,level);
   // Low planting and a masonry edge run beside the two landings.
   // Keep the existing volleyball court, jetty and platform clear.
   for(const [a,b] of [[403,499],[499,533],[533,551]]){
     const end=x=>x<499?811+(x-403)*.035:814.36-(x-499)*.18;
     const yaw=Math.atan2(end(a)-end(b),b-a),w=Math.hypot(b-a,end(a)-end(b));
-    box('plain',(a+b)/2,level-.96,(end(a)+end(b))/2,w,1.61,1.03,stone,yaw);
+    const z=(end(a)+end(b))/2;
+    box('plain',(a+b)/2,level-.96,z,w,1.72,1.03,stone,yaw);
+    box('plain',(a+b)/2,level+.76,z,w,.127,1.13,'#cfbfaa',yaw);
+    box('plain',(a+b)/2,level+1.51,z,w,.086,.097,'#65564a',yaw);
+    for(let i=0,n=Math.ceil(w/2.4);i<n;i++){
+      const x=a+(b-a)*i/n;
+      box('plain',x,level+.86,end(x),.124,.764,.124,'#746252',yaw);
+    }
     for(let i=a+2;i<b;i+=4.4){
       const h=1.1+.63*Math.sin(i*1.27);
       box('hedge',i,level+.37,end(i)+1.77,4.57,h,2.46,'#899379',yaw);
@@ -172,5 +197,6 @@ export function lakePromenade(site,level){
     westLookout(local,level);
   });
   westLawn(site,level);
+  farBank(site,level);
   lawnTrees(site,level);
 }

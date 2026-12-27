@@ -1026,7 +1026,7 @@ export function makeBuildings(){
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     const yihu=lake==='yihu'&&yihuPlan(p);
-    if(yihu)yihuElevation(yihu,{Q,B,bay:buf('bay',cx,cz),glass:buf('foyer',cx,cz),hi,fh,top,bi,tint,lin});
+    if(yihu)yihuElevation(yihu,{Q,B,bay:buf('bay',cx,cz),glass:buf('foyer',cx,cz),rail:buf('rail',cx,cz),hi,fh,top,bi,tint,lin});
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       if(hospitalCourt)continue;
       if(approved){
@@ -1049,7 +1049,7 @@ export function makeBuildings(){
       if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(yihu&&(yihu.edges[i].front||yihu.edges[i].end)){
         if(!entry)W(Q,hi,hi+fh,0,L/3,0,fh/3,stone);
-        if(yihu.edges[i].end)W(Q,hi+fh,top,0,L/3,0,(top-hi-fh)/3,tint);
+        if(yihu.edges[i].end)W(Q,hi+fh,top,0,L/3,0,(top-hi-fh)/3,tint.map(k=>k*.51));
         W(Q,top,top+par,0,L/3,0,par/3,trim);
         continue;
       }
@@ -1305,11 +1305,11 @@ export function flush(scene){
 }
 // ---------- water
 export const waters=[];export let waterMat;
-export function makeWater(scene){
+export function makeWater(scene,trees=D.items){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
-  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,D.items,ground,lv/100,tops,night):waterMat;
+  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
     const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
 }

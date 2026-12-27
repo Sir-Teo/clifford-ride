@@ -1,5 +1,6 @@
 // Camera pipeline: HDR scene -> ambient occlusion -> sun haze -> bloom -> film tone curve.
 import {shaftMask,sunInFrame} from './morning-light.js';
+import {lakeMirror} from './lake-mirror.js';
 import {wetReflections} from './wet-reflections.js';
 import * as T from './lib/three.module.min.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -29,6 +30,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const mDn=mat(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture2D(t,u+o*d).rgb,vec3(18.));c+=s;}c*=.25;float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th,th*2.5,l);gl_FragColor=vec4(c,1.);}`,{t:null,d:new T.Vector2(),th:0});
   const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(t,u+vec2(x,y)*d).rgb*(x==0?2.:1.)*(y==0?2.:1.);gl_FragColor=vec4(c/16.+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
   const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
+    ${lakeMirror}
     vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     // Resolve single-pixel glints in swaying leaves and railings in
     // compressed luminance. Keep broad boundaries and text edges sharp.
@@ -58,8 +60,9 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     vec3 c=resolveGlints(scene.rgb,distanceHaze);
     #endif
     c*=1.-distanceHaze*(.10+.16*smoothstep(.24,1.5,dot(c,vec3(.3,.6,.1))));
+    if(scene.a<-.79)c=lakeImage(c,scene.a,z);
     #ifndef COMPACT
-    if(showers&&scene.a<.99){
+    if(showers&&scene.a>=0.&&scene.a<.99){
       vec2 d=vec2(0.,1.4/float(textureSize(reflections,0).y));
       vec4 r=.5*texture2D(reflections,u)+.25*(texture2D(reflections,u+d)+texture2D(reflections,u-d));
       c+=(r.rgb-c*r.a)*(1.-scene.a);
@@ -85,7 +88,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),toW:new T.Matrix3()});
+    {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   return{main,out:mOut.uniforms,ao:!compact||hdr,size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
@@ -106,6 +109,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       let src=main;for(let i=0;i<N;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
       let u=dn[N-1];for(let i=N-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}
       const o=mOut.uniforms;
+      o.lakeUp.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);
       o.sv.value.copy(sun).transformDirection(cam.matrixWorldInverse);
       o.asp.value=cam.aspect;
       o.shaftWeight.value=o.dayAir.value*sunInFrame(o.sv.value,U.tn,origin);
