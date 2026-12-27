@@ -97,3 +97,19 @@ test('ten continuous paved strips meet the lowered kerb and follow the four mapp
   }
   assert.deepEqual([...ids].sort(),[715,716,719,720]);
 });
+
+test('the saddle follows both faces of every cross path through its turns and approaches',async()=>{
+  const {hupanPathFloor}=await import('../hupan-paths.js');
+  const floor=hupanPathFloor(hupanSites,W.roads,W.ground);
+  for(const {sections} of gaps){
+    for(const {p:[A,B,C,D]} of sections){
+      for(const [p,q,r] of [[A,B,C],[A,C,D]]){
+        const [x,y,z]=p.map((a,i)=>(a+q[i]+r[i])/3);
+        near(floor(x,z),y);
+        assert.ok(y>W.ground(x,z)+.035);
+      }
+    }
+  }
+  assert.equal(floor(164.38,607.7),undefined);
+  assert.equal(floor(145,641),undefined);
+});

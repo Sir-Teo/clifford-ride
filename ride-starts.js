@@ -31,6 +31,8 @@ const starts={
   '#hujing1':[-371.998222,851.408045,1.569857],
   '#yard':[223.18,-939.5,3.141593],
   '#xiaofeng':[-771.480159,813.588205,1.951194],
+  '#kindergate':[686.55,713.43,1.0417],
+  '#playride':[699.48,712.83,1.7574],
   '#lakeside':[702.794565,894.364539,0.835584],
   '#crescent':[-1049.254566,606.935946,-0.556215],
   '#estates':[-799.707765,65.605003,0.010968],
@@ -54,6 +56,9 @@ const starts={
   '#yuzhengride':[-1202.771874,-39.030626,-1.552468],
   '#kangyi':[-330.096159,649.324132,1.563838],
   '#kornville':[-826.90806,388.86596,2.960893],
+  '#hupangap':[143,607.7,Math.PI/2],
+  '#haojingsouth':[163.16,465,Math.PI-.000768],
+  '#yihugardens':[178,921.01,Math.PI/2+.0013],
   '#haojing':[165.681497,845.999093,-0.000768],
   '#ride9':[152.103974,-123.34577,1.567164],
 };
@@ -128,8 +133,13 @@ export const districts=[
     ['hujing1','Lake View · 1st Street','湖景一街'],
     ['station','Fire station','祈福消防救援站'],
     ['haojing','Haojing West Road','豪景西路'],
+    ['hupangap','Hupan · Cross path','湖畔豪庭 · 宅间小径'],
+    ['haojingsouth','Haojing · Southbound','豪景西路 · 南行'],
     ['lakeside','Lakeside kindergarten','祈福倚湖湾幼儿园'],
+    ['kindergate','Lakeside · School gate','倚湖湾 · 园门'],
+    ['playride','Lakeside · Play court','倚湖湾 · 幼儿园操场'],
     ['yihu','Yihu Road','倚湖路'],
+    ['yihugardens','Yihu · Low-rise gardens','倚湖路 · 花园洋房'],
     ['tianhu','Tianhu 1st Street','祈福天湖一街']
   ]]
 ];

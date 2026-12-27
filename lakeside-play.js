@@ -1,0 +1,142 @@
+// Rebuild the frame seen from the blue courtyard. Its long axis and
+// placement relative to the gate are estimated. All positions in metres.
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {campusFloor} from './lakeside-site.js';
+const deck=campusFloor-.06,navy='#1652a9',royal='#096bc1',red='#ba3135',
+  gold='#f3bd08',steel='#363b41',tau=2*Math.PI;
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+const box=(W,x,h,z,w,y,d,c)=>W.box('white',x,deck+h,z,w,y,d,c);
+function bar(W,[x,y,z],[X,Y,Z],width,colour){
+  const dx=X-x,dz=Z-z,L=Math.hypot(dx,Y-y,dz);
+  W.box('white',(x+X)/2,deck+(y+Y)/2,(z+Z)/2,width,width,L,colour,
+    Math.atan2(dx,dz),-Math.asin((Y-y)/L));
+}
+
+// Sweep a rounded trough around the central post. Each section includes
+// the underside and both rolled edges, so the spiral reads from below.
+const section=[[-.56,.47],[-.544,.54],[-.48,.54],[-.43,.46],[-.38,.14],
+  [-.29,.05],[-.18,.015],[0,0],[.18,.015],[.29,.05],[.38,.14],[.43,.46],
+  [.48,.54],[.54,.54],[.56,.47],[.47,.095],[.3,-.045],[0,-.092],[-.3,-.045],[-.47,.095]];
+export function chutePoint(t,u=0,h=0){
+  const a=-Math.PI/2+5.56*t,r=1.105+u;
+  return [710.87+r*Math.cos(a),deck+2.21-2.018*t*t*(3-2*t)+h*(1-.49*t**6),706.44+r*Math.sin(a)];
+}
+function spiral(W){
+  const mesh=W.buf('schoolChute',711,706);
+  for(let j=0;j<54;j++){
+    const p=i=>chutePoint(j/54,...section[i]),q=i=>chutePoint((j+1)/54,...section[i]);
+    for(let i=0;i<section.length;i++){
+      const k=(i+1)%section.length,A=p(i),B=q(i),C=q(k),D=p(k);
+      const a=B.map((x,l)=>x-A[l]),b=D.map((x,l)=>x-A[l]);
+      const n=a.map((_,l)=>a[(l+1)%3]*b[(l+2)%3]-a[(l+2)%3]*b[(l+1)%3]);
+      const L=Math.hypot(...n);
+      mesh.quad(A,B,C,D,n.map(x=>x/L),uv,W.lin(i===1||i===12?'#268ada':i>13?'#0758ad':'#1188d5'));
+    }
+  }
+  W.cyl('white',710.87,deck,706.44,.104,2.49,navy,12);
+  for(const t of [.17,.52,.86]){
+    const [x,y,z]=chutePoint(t,-.04,-.11);
+    bar(W,[710.87,y-deck-.24,706.44],[x,y-deck,z],.075,navy);
+  }
+  W.solid(710.87,706.44,3.21,3.23);
+}
+
+function tunnel(W,x,y,z,colour){
+  const sheet=W.buf('schoolChute',x,z),r=.574;
+  const point=(u,t,R)=>[x+u,deck+y+R*Math.sin(t),z+R*Math.cos(t)];
+  for(let j=0;j<20;j++){
+    const a=tau*j/20,b=tau*(j+1)/20,m=(a+b)/2;
+    const ring=(u,U,R,c)=>sheet.quad(point(u,a,R),point(U,a,R),point(U,b,R),point(u,b,R),
+      [0,Math.sin(m),Math.cos(m)],uv,W.lin(c));
+    ring(-.74,.74,r,colour);
+    for(const d of [-.69,.69])ring(d-.039,d+.039,r+.027,colour);
+  }
+  for(const h of [-.16,.16])for(const d of [-.3,.3])
+    box(W,x+d,y+h,z+.543,.085,.086,.033,'#544b3e');
+}
+
+export function climbingFrame(W){
+  W.mats.schoolChute??=new MeshStandardMaterial({vertexColors:true,roughness:.36,side:DoubleSide});
+  const z=705.34;
+  for(const [j,x] of [699.67,702.42,705.17,707.92,710.23].entries()){
+    const h=j===4?2.12:1.10,paint=j%2?gold:red;
+    box(W,x,h,z,1.38,.118,1.38,steel);
+    for(const s of [-1,1])for(const q of [-1,1]){
+      const a=x+s*.625,b=z+q*.625,H=h+1.37;
+      W.cyl('white',a,deck,b,.069,H,navy,9);
+      W.cyl('metal',a,deck+H,b,.073,.071,royal,9,.042);
+      for(const y of [h-.02,h+.5,h+1.1])W.cyl('metal',a,deck+y,b,.084,.058,steel,9);
+    }
+    if(j<3)tunnel(W,x+1.37,h+.68,z,j===1?gold:red);
+    if(j===1||j===3||j===4){
+      W.cyl('white',x,deck+h,z-.12,.061,2.49,navy,10);
+      W.cyl('white',x,deck+h+2.36,z-.12,.686,.088,j===4?royal:paint,18);
+      for(let k=0;k<8;k++){
+        const a=k*Math.PI/4;
+        W.cyl('white',x+.57*Math.cos(a),deck+h+2.36,z-.12+.57*Math.sin(a),.298,.092,j===4?royal:paint,8);
+      }
+    }
+    for(const s of [-1,1]){
+      if(s===1&&j<4)continue;
+      for(const y of [.23,1.01])box(W,x,h+y,z+s*.632,1.18,.052,.052,red);
+      for(let k=0;k<7;k++)box(W,x+(k-3)*.156,h+.23,z+s*.632,.042,.79,.04,red);
+    }
+    if(j===0||j===2){
+      for(let i=0;i<7;i++)box(W,x,h-.185*i,z+.774+.241*i,1,.118,.253,steel);
+      for(const s of [-1,1]){
+        const a=x+.54*s;
+        for(let i=0;i<=6;i++)box(W,a,h-.183*i,z+.776+i*.25,.041,.89,.042,red);
+        bar(W,[a,h+.91,z+.714],[a,.91,z+2.331],.067,red);
+      }
+      W.solid(x,z+1.48,1.14,1.68);
+    }else if(j!==4){
+      box(W,x,h+.19,z+.658,1.16,.917,.117,gold);
+      for(const row of [-1,0,1])for(const col of [-1,0,1])
+        box(W,x+col*.292,h+.531+row*.24,z+.721,.265,.212,.03,row===col?'#d5961d':'#ffd53b');
+      for(const s of [-1,1])box(W,x+.435*s,.027,z+1.152,.047,1.59,.05,red);
+      for(let i=0;i<5;i++)box(W,x,.167+i*.264,z+1.152,.891,.045,.054,red);
+    }
+  }
+  for(let i=0;i<5;i++)box(W,708.62+i*.184,1.28+i*.211,z,.217,.093,1.17,steel);
+  for(const s of [-1,1])bar(W,[708.47,2.17,z+s*.538],[709.62,3.25,z+s*.538],.05,red);
+  W.solid(704.84,z+.23,11.74,1.95);
+  spiral(W);
+}
+
+// In the more recent facilities photograph a small playhouse and a
+// toddler slide flank the approach. Leave the central blue route clear.
+export function playhouse(W){
+  const pink='#f0abd2',violet='#985297';
+  const x=716.97,z=711.81;
+  for(const s of [-1,1]){
+    for(const u of [-1,1]){
+      const a=x+.679*s,b=z+.663*u;
+      W.cyl('white',a,deck,b,.218,1.03,pink,10);
+      W.cyl('white',a,deck+1.03,b,.256,.12,violet,10);
+      W.cyl('white',a,deck+1.15,b,.294,.51,s===u?violet:pink,10,.025);
+    }
+    box(W,x,0,z+.64*s,1.24,1.06,.126,pink);
+    box(W,x-.7,.014,z+.488*s,.105,.94,.24,pink);
+    box(W,x-.7,.9,z,.114,.24,1.15,pink);
+    for(const H of [.83,1.08])box(W,x,H,z+.64*s,1.24,.052,.17,violet);
+    for(const a of [-.275,.275])box(W,x+a,.48,z+.71*s,.289,.31,.04,violet);
+  }
+  W.cyl('white',x,deck+1.138,z,.997,.61,pink,8,.24);
+  W.cyl('white',x,deck+1.717,z,.203,.47,violet,8,.032);
+  W.solid(x,z,1.86,1.84);
+
+  const a=716.45,b=723.3;
+  for(const s of [-1,1]){
+    const t=b+s*.65;
+    box(W,a,.6,t,.86,.147,1.19,'#3b96b0');
+    for(const q of [-1,1]){
+      box(W,a+q*.36,.012,t,.127,1.39,.919,'#dad8c2');
+      box(W,a+q*.43,.947,t,.028,.28,.426,'#51726d');
+    }
+    W.cyl('white',a,deck+1.39,t,.81,.31,red,8,.1);
+    for(const side of [-1,0,1])
+      W.box('white',a-1.037,deck+.358,t+side*.31,1.52,side?.175:.063,side?.089:.64,
+        side?'#2b8bb7':'#67bdd7',0,0,.47);
+  }
+  W.solid(a-.713,b,2.41,2.52);
+}

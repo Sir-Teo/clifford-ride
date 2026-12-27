@@ -12,7 +12,7 @@ const {nearRoad}=roadIndex(W.roads);
 const streets=`maingate metrob ride18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
     station mingdu huoli yuxian breeze yihu tianhu equ aqu bqu cqu hujing shanquan
-    yueming haiqing yuzhengride kangyi kornville haojing ride9`.split(/\s+/);
+    yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
 
 test('street bookmarks start on the road without a route, speed or camera override',()=>{
   for(const name of streets){
@@ -37,7 +37,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'lakewalk','parkride','northbank','southcourt','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{

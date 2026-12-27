@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [local ride](../index.html). The 53 [ride starts](../ride-starts.js) include 46 streets, one path in 千色园 and six routes at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [local ride](../index.html). The 58 [ride starts](../ride-starts.js) include 48 streets, one path in 千色园, six routes at 祈福湖, a villa path and two kindergarten approaches. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 
@@ -20,7 +20,9 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects 116 locations comprising 53 ride starts, 12 photo views, 39 northern landmark views and 12 lake views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects 135 locations comprising 58 ride starts, 12 photo views, 39 northern landmark views, 12 lake views and 14 views of the surrounding neighbourhoods in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+
+Under **Lakeside neighbourhoods**, follow the [garage fronts](../index.html#villapaving), [cross path](../index.html#villagap) and [palms](../index.html#villapalms) on 豪景西路. The [gatehouse](../index.html#schoolarch), [slide](../index.html#courtyardplay), [portico](../index.html#lobbydoors), [pool](../index.html#splashpool) and [covered lanes](../index.html#sprintlanes) show the school from five directions. Compare the [entrance](../index.html#lowgardens), [corner balconies](../index.html#lowcorner) and [street](../index.html#lowstreet) on 倚湖路. At 天湖居, follow the [stone sign](../index.html#horizon) to the [drive](../index.html#tianhuentry) and [curved glass](../index.html#tianhubow).
 
 Under **Mingwang and Hongfu Road**, compare [the bridge](../index.html#busbridge), [祈福食街](../index.html#foodstreet), [the school car park](../index.html#schoolgate) and [Wonder Park](../index.html#wonderpark). The two lower views use the [tunnel deck](hongfu-tunnel.md) as their height reference.
 
@@ -82,7 +84,7 @@ The [gate, metro and divider work](https://github.com/Sir-Teo/clifford-ride/comm
 - [ ] **Southwest slopes** · Check downhill tower gaps at [#xiaofeng](xiaofeng.md), tiled roofs at [#kornville](kangyi-villas-evidence.md), the turn to the fountain at [#haiqing](haiqing-evidence.md) and balcony pairs at [#kangyi](kangyi-evidence.md).
 - [ ] **湖景居** · Check [#hujing](hujing-evidence.md) villa turns, the raised court at [#station](fire-station.md) and the path beside the pale L-shaped block at [#hujing1](kangyi-infill.md).
 - [x] **Clifford Lake** · Checked the [west fan](lake-walk.md), [view across the water](lake-view.md), two rides around the [plaza pool](lake-plaza.md) and the [jetty](lake-recreation.md). Hold W from [#lakepier](../index.html#lakepier), then press S to reverse from the rail. Compare the cap and fabric peaks with Photo 1.
-- [ ] **Lake and east shore** · Compare villa widths at [#haojing](hupan.md), gate clearance to the red portico at [#lakeside](lakeside-kindergarten.md), the low row at [#yihu](shore-evidence.md) and the glazed entrance at [#tianhu](shore-evidence.md).
+- [x] **Lake and east shore** · Compared garage widths on [豪景西路](hupan.md), the low row on [倚湖路](yihu-road.md) and the sign and glazed entrance at [天湖居](tianhu.md). Rode from [#hupangap](../index.html#hupangap) to the lane and from [the school gate](lakeside-kindergarten.md) around the slide to the portico in both modes.
 
 ## Map stops and automated coverage
 

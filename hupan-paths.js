@@ -1,3 +1,4 @@
+import {fitHupan} from './hupan-site.js';
 import * as T from './lib/three.module.min.js';
 
 // Low rubble plinth under the white render. Wrap the stone centres in both
@@ -114,7 +115,7 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
   endFace(prev,[f,0,0]);
 }
 
-function path({buf,ground,roads,lin},a,b,north,south){
+function profile({ground,roads},a,b,north,south){
   const {outer,front:f}=a,end=(a.apron+b.apron)/2;
   const length=Math.abs(end-outer),middle=(north+south)/2;
   // Four class-9 footways cross the back fences and stop part-way into
@@ -127,9 +128,6 @@ function path({buf,ground,roads,lin},a,b,north,south){
     extension=Math.max(f*(x-outer),f*(X-outer))+stub.w/2+.18;
     axis=u=>z+(Z-z)*(u-x)/(X-x);
   }
-  const batch=buf('lane',outer,middle),colour=lin('#98938a'),edge=lin('#736857');
-  const grass=buf('hedge',outer,middle),leaves=buf('plain',outer,middle);
-  const litter=['#846843','#bc9d54','#d7b557','#96844d'].map(lin);
   const section=d=>{
     const x=outer+f*d;
     const t=stub?Math.max(0,Math.min(1,(extension+8-d)/8)):0;
@@ -141,12 +139,52 @@ function path({buf,ground,roads,lin},a,b,north,south){
       return [x,ground(x,z)+h,z];
     });
   };
+  const steps=Math.ceil(length/1.38);
+  const sections=Array.from({length:steps+1},(_,i)=>section(length*i/steps));
+  return {outer,f,middle,length,sections};
+}
+
+function* pairs(sites){
+  for(const a of sites){
+    if(!a.end)continue;
+    const b=sites.find(s=>s.front===a.front&&s.start&&s.group===a.group+1);
+    if(b)yield [a,b,a.z+a.pitch/2,b.z-b.pitch/2];
+  }
+}
+
+// Interpolate the same two triangles drawn for each paving strip, including
+// the slight bends where a mapped path ends between the boundary walls.
+export function hupanPathFloor(sites,roads,ground){
+  const lots=sites.map(s=>fitHupan(s,ground));
+  const links=Array.from(pairs(lots),q=>profile({ground,roads},...q));
+  return (x,z)=>{
+    if(x<125||x>223||z<436||z>782)return;
+    for(const {outer,f,middle,length,sections} of links){
+      if(Math.abs(z-middle)>4)continue;
+      const t=f*(x-outer)/length;
+      if(t<0||t>1)continue;
+      const along=t*(sections.length-1),i=Math.min(Math.floor(along),sections.length-2),u=along-i;
+      const [A,B]=sections[i],[D,C]=sections[i+1];
+      const low=A[2]*(1-u)+D[2]*u,high=B[2]*(1-u)+C[2]*u;
+      if(z<low-1e-6||z>high+1e-6)continue;
+      const mid=A[2]*(1-u)+C[2]*u;
+      const y=A[1]*(1-u)+C[1]*u;
+      return y+(z-mid)*(z<mid?(C[1]-D[1])/(C[2]-D[2]):(B[1]-A[1])/(B[2]-A[2]));
+    }
+  };
+}
+
+function path(env,a,b,north,south){
+  const {buf,ground,lin}=env;
+  const {outer,f,middle,sections}=profile(env,a,b,north,south);
+  const batch=buf('lane',outer,middle),colour=lin('#98938a'),edge=lin('#736857');
+  const grass=buf('hedge',outer,middle),leaves=buf('plain',outer,middle);
+  const litter=['#846843','#bc9d54','#d7b557','#96844d'].map(lin);
   const lower=([x,y,z])=>[x,y-.3,z];
   const face=(p,n,c)=>batch.quad(...p,n,p.map(([x,y,z])=>[.32*x,.32*(n[1]?z:y)]),c);
-  let prev=section(0);
-  const steps=Math.ceil(length/1.38);
-  for(let i=1;i<=steps;i++){
-    const next=section(length*i/steps);
+  let prev=sections[0];
+  for(let i=1;i<sections.length;i++){
+    const next=sections[i];
     face([prev[0],prev[1],next[1],next[0]],up,colour);
     for(const j of [0,1])face([prev[j],next[j],lower(next[j]),lower(prev[j])],[0,0,2*j-1],edge);
     // Roll the lawn up to the path. Leave a narrow shadow where the
@@ -182,19 +220,15 @@ function path({buf,ground,roads,lin},a,b,north,south){
     }
     prev=next;
   }
-  for(const d of [0,length]){
-    const [p,q]=section(d);
+  for(const d of [0,sections.length-1]){
+    const [p,q]=sections[d];
     face([p,q,lower(q),lower(p)],[d?f:-f,0,0],edge);
   }
 }
 
 export function hupanPaths(env,sites){
-  for(const a of sites){
-    if(!a.end)continue;
-    const b=sites.find(s=>s.front===a.front&&s.start&&s.group===a.group+1);
-    if(!b)continue;
+  for(const [a,b,north,south] of pairs(sites)){
     env.mats.hupanStone??=fieldstone(env.rng);
-    const north=a.z+a.pitch/2,south=b.z-b.pitch/2;
     boundary(env,a,north,1);
     boundary(env,b,south,-1);
     path(env,a,b,north,south);

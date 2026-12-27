@@ -27,6 +27,10 @@ The [aerial view of the central groups](https://server.arcgisonline.com/ArcGIS/r
 
 The earlier reconstruction used public storyboard samples of the Bilibili flight. The storyboard service returned HTTP 412 on the later street-level pass, so the comparison used the four photographs and aerial tiles above. The photographs and tiles served as visual references. All new surfaces and geometry are generated in the game.
 
+## Between the gardens
+
+Begin at [the cross path](../index.html#hupangap) and hold W to follow the walls to the dropped kerb. The bike uses the height of each triangle in the paved surface on all ten passages. The interpolated surface meets the road at the apron. Both graphics modes use the same profile. [The southbound start](../index.html#haojingsouth) looks back along the garage entrances. Use `node tests/lakeside-court.cjs` to check the path ride in both modes.
+
 ## Checking the reconstruction
 
 [Plot limits](../hupan-site.js) use the game's local metre coordinates, with east positive X and south positive Z. The coverage of the overhead check was XYZ zoom 18, column 213592, rows 113885–113888. Aerial parallax makes roof edges unreliable at ground level. The model leaves space around all four mapped footpaths. A location in a group is a drawing index and has no connection to a postal address.

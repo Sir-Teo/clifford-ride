@@ -57,7 +57,7 @@ async function run(browser,quality){
   const lake=await render('lakeview');
   await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-280)<.01&&Math.abs(lake.eye[2]-739.6)<.01);
-  const {landmarkViews,hongfuViews,jinshanViews,lakeViews}=await import('../photo-views.js');
+  const {landmarkViews,hongfuViews,jinshanViews,lakeViews,shoreViews}=await import('../photo-views.js');
   // The standalone file has no sibling ES modules. Use the same map
   // in Node so height checks also work without a local HTTP server.
   const W=await import('../world.js');
@@ -168,7 +168,7 @@ async function run(browser,quality){
   await page.click('#bMap');
   await render('overview',60);
   const {rideStart}=await import('../ride-starts.js');
-  for(const [hash,[,,start]] of Object.entries(lakeViews)){
+  for(const [hash,[,,start]] of Object.entries({...lakeViews,...shoreViews})){
     await page.click('#bPlaces');
     await page.click('#photoViews');
     await select.selectOption(hash);
@@ -176,7 +176,10 @@ async function run(browser,quality){
     const expected=rideStart(start);
     const entry=await render('ride-'+hash.slice(1));
     assert.equal(entry.mode,'ride');
-    assert.ok(Math.hypot(entry.x-expected.x,entry.z-expected.z)<.12,hash+' to '+start);
+    // The road placement pass may move a street start sideways into
+    // the open lane, including the approach outside the kindergarten.
+    const clearance=shoreViews[hash]&&start!=='#playride'?1.65:.12;
+    assert.ok(Math.hypot(entry.x-expected.x,entry.z-expected.z)<clearance,hash+' to '+start);
     await page.click('#bMap');
     await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   }

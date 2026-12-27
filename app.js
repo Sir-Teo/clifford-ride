@@ -132,6 +132,7 @@ import {shanBays,shanCars} from './shan-parking.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
+import {hupanPathFloor} from './hupan-paths.js';
 import {hupanCars} from './hupan-cars.js';
 import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
@@ -631,8 +632,11 @@ const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podi
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
-const lakePath=(x,z)=>lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
+const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
+const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
+  const villa=villaPath(x,z);
+  if(villa!=null)return villa;
   if(lake&&(sandCourt(x,z)||fountainPaving(x,z)))return ground(x,z)+.06;
   if(lake&&northPaving(x,z))return northFloor(x,z,ground,lakeLevel);
   if(lake&&onPier(x,z))return lakeLevel+pierTop;
@@ -1319,7 +1323,19 @@ function pose(){
   const y1=surf(bike.x+Math.sin(h)*f,bike.z-Math.cos(h)*f),y0=surf(bike.x-Math.sin(h)*f,bike.z+Math.cos(h)*f);return[(y0+y1)/2,Math.atan2(y1-y0,2*f)]}
 const wheels=wheelResponse((x,z)=>bike.tunnel?0:lift(x,z),tyreImpact);
 let bump;
-function snap(){B.sway(0);const[y,p]=pose();bike.y=y;bike.p=p;bump=wheels(bike,0,B.bar.rotation.y)}
+function snap(){
+  B.sway(0);
+  const[y,p]=pose();bike.y=y;bike.p=p;
+  bump=wheels(bike,0,B.bar.rotation.y);
+  // Show the gate lettering and portico at rest. Normal steering recentres
+  // the rider's gaze as soon as the bike picks up speed.
+  if(D.lakeside){
+    for(const [hash,tilt] of [['#kindergate',.206],['#playride',.113]]){
+      const {x,z,h}=rideStart(hash);
+      if(Math.hypot(x-bike.x,z-bike.z)<1.6&&Math.abs(h-bike.h)<.01)look.y=tilt;
+    }
+  }
+}
 function placeRig(){
   rig.position.set(bike.x,bike.y,bike.z);
   rig.rotation.set(bike.p*.85,-bike.h,-bike.lean,'YXZ');

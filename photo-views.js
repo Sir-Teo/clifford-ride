@@ -30,6 +30,8 @@ export function cloudCover(hash){
   if(hash==='#lakelookout'||hash==='#sails')return .8;
   if(hash==='#landingarches'||hash==='#pierwalk')return .48;
   if(hash==='#jinshansigns')return .75;
+  if(hash==='#schoolarch'||hash==='#splashpool'||hash==='#lowgardens')return .53;
+  if(hash==='#courtyardplay'||hash==='#lobbydoors')return .69;
   if(hash==='#tortoise')return .55;
   if(hash==='#brickwalk')return .37;
   return 0;
@@ -130,8 +132,25 @@ export const lakeViews={
   '#pierwalk':['Jetty · Looking ashore','栈桥 · 回望岸边','#lakepier'],
   '#marina':['Boat slips · Aerial view','游船泊位 · 鸟瞰','#lakepier']
 };
-export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews]];
-export const landmarkViews={...northViews,...lakeViews};
+export const shoreViews={
+  '#villapaving':['Haojing · Paving and garages','豪景西路 · 铺地与车库','#haojingsouth'],
+  '#villagap':['Haojing · Cross path','湖畔豪庭 · 宅间小径','#hupangap'],
+  '#villapalms':['Haojing · Palm avenue','豪景西路 · 棕榈道','#haojing'],
+  '#schoolarch':['Lakeside · Gatehouse','倚湖湾幼儿园 · 门房','#kindergate'],
+  '#courtyardplay':['Lakeside · Spiral slide','倚湖湾幼儿园 · 螺旋滑梯','#playride'],
+  '#lobbydoors':['Lakeside · Red portico','倚湖湾幼儿园 · 红色门廊','#playride'],
+  '#splashpool':['Lakeside · Splash pool','倚湖湾幼儿园 · 戏水池','#playride'],
+  '#sprintlanes':['Lakeside · Covered track','倚湖湾幼儿园 · 有盖跑道','#kindergate'],
+  '#lowgardens':['Yihu · Tiled entrance','倚湖路 · 瓷砖门柱','#yihugardens'],
+  '#lowcorner':['Yihu · Corner balconies','倚湖路 · 转角阳台','#yihugardens'],
+  '#lowstreet':['Yihu · Garden fronts','倚湖路 · 沿街庭院','#yihugardens'],
+  '#horizon':['Tianhu · Horizon sign','天湖居 · 题名石','#tianhu'],
+  '#tianhuentry':['Tianhu · Entrance drive','天湖居 · 门前车道','#tianhu'],
+  '#tianhubow':['Tianhu · Curved glazing','天湖居 · 弧形玻璃幕墙','#tianhu']
+};
+export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
+  ['Lakeside neighbourhoods','湖畔街区',shoreViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -146,24 +165,38 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180,yaw=(heading>180?360-heading:-heading)*rad;
     return standing(x,z,ground(x,z)+height,yaw,-tilt*rad,d,fov,84);
   };
-  // Water views use an absolute eye, independent of lakebed elevation.
-  const lake=(x,z,y,heading,tilt,d,fov)=>{
+  // Use absolute eye heights for views over water, steep terraces and rooftops.
+  const eye=(x,z,y,heading,tilt,d,fov)=>{
     const rad=Math.PI/180;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,84);
   };
   switch(hash){
-    case '#westfan':return lake(257.5,763.55,21,99.5,3.5,24,61);
-    case '#lakelookout':return lake(285,762,21.1,115,10,75,55);
-    case '#northbasin':return lake(258.4,410.5,22.35,42,-8,17,62);
-    case '#northlanding':return lake(385.2,391,21.6,165.58,0,12,60);
-    case '#ringgarden':return lake(273,840,20.37,282,-9,12,62);
-    case '#sandcourt':return lake(345,840,20.86,66,0,16,55);
-    case '#islandbeach':return lake(315,565,20.28,55,0,26,54);
-    case '#sails':return lake(370,790,20.35,146,3,19,52);
-    case '#lakepool':return lake(587.45,820.45,21,315,-5,28,50);
-    case '#landingarches':return lake(526,777,20.61,118,6,39,37);
-    case '#pierwalk':return lake(538,770,20.7,134,0,33,53);
-    case '#marina':return lake(510,751,52,127,-35,56,54);
+    case '#westfan':return eye(257.5,763.55,21,99.5,3.5,24,61);
+    case '#lakelookout':return eye(285,762,21.1,115,10,75,55);
+    case '#northbasin':return eye(258.4,410.5,22.35,42,-8,17,62);
+    case '#northlanding':return eye(385.2,391,21.6,165.58,0,12,60);
+    case '#ringgarden':return eye(273,840,20.37,282,-9,12,62);
+    case '#sandcourt':return eye(345,840,20.86,66,0,16,55);
+    case '#islandbeach':return eye(315,565,20.28,55,0,26,54);
+    case '#sails':return eye(370,790,20.35,146,3,19,52);
+    case '#lakepool':return eye(587.45,820.45,21,315,-5,28,50);
+    case '#landingarches':return eye(526,777,20.61,118,6,39,37);
+    case '#pierwalk':return eye(538,770,20.7,134,0,33,53);
+    case '#marina':return eye(510,751,52,127,-35,56,54);
+    case '#villapaving':return eye(164.38,465,23.79,179,-4,19,58);
+    case '#villagap':return eye(143,607.7,23.07,90,-4,18,61);
+    case '#villapalms':return eye(164.58,811,20.39,359,3,22,64);
+    case '#schoolarch':return eye(685,714,32.24,59.7,6,8.73,61);
+    case '#courtyardplay':return eye(703.8,711.2,32.85,22,1,6.6,62);
+    case '#lobbydoors':return eye(704.28,715.12,33,94,7,16.34,54);
+    case '#splashpool':return eye(708.65,698.91,33.13,50,-10,7.1,58);
+    case '#sprintlanes':return eye(710.46,678.45,45.11,65,-17,10,67);
+    case '#lowgardens':return eye(177.5,920,19.22,192,5,11,47);
+    case '#lowcorner':return eye(188,917.7,18.833,234,17,17,53);
+    case '#lowstreet':return eye(164,918.8,19.024,117,11,23,59);
+    case '#horizon':return eye(1314.8,177,33.54,207,0,14,48);
+    case '#tianhuentry':return eye(1297,203,30.36,130,10,21,59);
+    case '#tianhubow':return eye(1308,268,25.8,0,9,32,59);
     case '#shoplanding':return street(832,-866,2.42,253,10,30,53);
     case '#busbridge':return street(825,-864,2.42,275,11,28,59);
     case '#courtlink':return street(729,-617,2.42,0,9,26,51);

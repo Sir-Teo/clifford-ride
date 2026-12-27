@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {Buf} from '../world.js';
+import {makeLakeside} from '../lakeside-school.js';
+import {campusFloor,gatePoint,angle} from '../lakeside-site.js';
+import {chutePoint} from '../lakeside-play.js';
+import {courtMap} from '../lakeside-light.js';
+import {shoreViews,landmarkGroups,landmarkViews,landmarkLook,photoNames,gardenNames} from '../photo-views.js';
+import {rideStart} from '../ride-starts.js';
+
+W.setData(data);
+W.prepRoads();
+const batches={},signs=[],obstacles=[],mats={},night=[];
+const noop=()=>{};
+makeLakeside({...W,mats,night,buf:k=>batches[k]??=new Buf(),box:noop,patch:noop,
+  cyl:noop,solid:(...q)=>obstacles.push(q),fence:noop,walls:[],tops:[],
+  sign:(...args)=>signs.push(args)});
+
+test('gate letters stand above the narrow white band, the English name below',()=>{
+  const [,,Y,,h]=signs.find(([label])=>label==='祈福倚湖湾幼儿园');
+  const [,,y]=signs.find(([label])=>label==='CLIFFORD INTERNATIONAL KINDERGARTEN');
+  assert.equal(h,angle);
+  assert.ok(Y>y+.7&&Y<W.ground(...gatePoint(0,0))+5);
+  for(let u=-1.35;u<=1.35;u+=.15){
+    const [x,z]=gatePoint(u,0);
+    for(const [a,b,w,d,t=0] of obstacles){
+      const du=(x-a)*Math.cos(t)-(z-b)*Math.sin(t);
+      const dv=(x-a)*Math.sin(t)+(z-b)*Math.cos(t);
+      assert.ok(Math.abs(du)>w/2+.6||Math.abs(dv)>d/2+.6);
+    }
+  }
+  assert.notEqual(mats.schoolBrick.map,mats.schoolTile.map);
+});
+
+test('slide descends continuously with raised edges, and the lobby glass spans the doorway',()=>{
+  let y=Infinity;
+  for(let j=0;j<=54;j++){
+    const t=j/54,[x,h,z]=chutePoint(t);
+    assert.ok(h<y&&h>campusFloor+.09);
+    y=h;
+    assert.ok(Math.abs(Math.hypot(x-710.87,z-706.44)-1.105)<1e-6);
+    for(const side of [-1,1])assert.ok(chutePoint(t,.48*side,.54)[1]>y+.22);
+  }
+  assert.ok(batches.schoolChute.ni>6000);
+  assert.equal(batches.schoolDoor.ni,6);
+  assert.ok(mats.schoolDoor.transparent&&!mats.schoolDoor.depthWrite);
+  assert.ok(night.some(([m])=>m===mats.schoolInside));
+});
+
+test('paving light follows the actual patch coordinates and fades beyond the lantern',()=>{
+  const map=courtMap([[700,34,703]],()=>31.32);
+  const {width,height,data}=map.image;
+  assert.equal(width,192);
+  assert.equal(height,216);
+  const glow=(x,z)=>data[4*((743-z)*4*width+(x-683)*4)];
+  assert.ok(glow(700,703)>glow(702,703)&&glow(702,703)>0);
+  assert.equal(glow(708,703),0);
+  assert.equal(glow(700,729),0);
+  map.dispose();
+});
+
+test('each shore bookmark opens its own view with a route back to dry ground',()=>{
+  const hashes=landmarkGroups.flatMap(([,,views])=>Object.keys(views));
+  assert.deepEqual(Object.keys(landmarkViews),hashes);
+  for(const [hash,[en,zh,start]] of Object.entries(shoreViews)){
+    assert.ok(!photoNames[hash]&&!gardenNames[hash]&&!rideStart(hash));
+    const bike=rideStart(start);
+    assert.ok(en&&zh&&bike&&!W.inWater(bike.x,bike.z),hash);
+    const {x,z,p,yaw,d,fov,focus}=landmarkLook(hash,W.ground);
+    const a=x+Math.sin(yaw)*d*Math.cos(p),b=z+Math.cos(yaw)*d*Math.cos(p);
+    const height=W.ground(x,z)+focus+Math.sin(p)*d;
+    assert.ok(fov>=40&&fov<72&&height>W.ground(a,b)+1,hash);
+    assert.ok(Math.hypot(a-bike.x,b-bike.z)<75,hash+' to '+start);
+  }
+});

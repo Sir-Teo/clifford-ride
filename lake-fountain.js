@@ -1,45 +1,14 @@
 // North-bank clearing. The aerial resolves a pale blue circle and a
 // small dark centre, but gives little detail below the tree canopy.
-import {waterMat} from './world.js';
+import {tiledPool} from './tiled-pool.js';
 
 const x=268.5,z=398.3,tau=2*Math.PI,n=80;
 const at=(a,r)=>[x+r*Math.cos(a),z+r*Math.sin(a)];
 const ring=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
 const up=[0,1,0];
 
-// Shallow blue-green water over a tiled bed. The same moving normal map
-// as the lake displaces the joints, which fade before they alias.
-function lining(mats){
-  if(!waterMat)return;
-  const m=mats.northPool=waterMat.clone();
-  m.color.setHex(0x6ca5a6);
-  m.vertexColors=true;
-  m.roughness=.144;
-  m.metalness=.06;
-  m.envMapIntensity=.72;
-  m.normalScale.multiplyScalar(1.32);
-  m.onBeforeCompile=shader=>{
-    shader.vertexShader=shader.vertexShader.replace('#include <common>',
-      '#include <common>\nvarying vec2 bed;').replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nbed=position.xz;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
-      '#include <common>\nvarying vec2 bed;').replace('#include <map_fragment>',`
-      #include <map_fragment>
-      #ifdef USE_NORMALMAP
-        vec2 ripple=texture2D(normalMap,vNormalMapUv).xy-.5;
-        ripple+=.57*(texture2D(normalMap,vNormalMapUv.yx*vec2(2.6,4.7)).xy-.5);
-        vec2 q=bed*7.+ripple*3.3;
-        vec2 w=fwidth(q);
-        vec2 joint=smoothstep(.466-w*.54,.5+w*.54,abs(fract(q)-.5));
-        float line=max(joint.x,joint.y)*(1.-smoothstep(.08,.54,max(w.x,w.y)));
-        diffuseColor.rgb*=(1.-line*.25)*(.97+.81*ripple.x+.61*ripple.y);
-      #endif
-    `);
-  };
-}
-
 function basin({buf,mats,ground,lin,cyl,walls},level){
-  lining(mats);
+  tiledPool(mats,'northPool',0x6ca5a6);
   const stone=buf('plain',x,z),pool=buf('northPool',x,z);
   const h=Math.max(level,...Array.from({length:n},(_,i)=>ground(...at(tau*i/n,9.02))))+.048;
   // Keep a single horizontal water plane. The wall becomes a low

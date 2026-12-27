@@ -58,7 +58,9 @@ function reducedSite(e){
       const area=(X-x)*(Z-z);
       // Doubles sidelines are only 75 mm wide. Reserve finer sampling
       // for those painted court slabs instead of the surrounding paths.
-      const density=Math.min(px,px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
+      // The two-tone play court and striped gate apron share one sheet.
+      const school=x===683&&z===689&&X===731&&Z===743;
+      const density=Math.min(px,school?11:px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
       return e.patch(x,z,X,Z,density,...args);
     }
   };
