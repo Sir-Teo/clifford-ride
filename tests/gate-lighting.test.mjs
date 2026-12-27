@@ -15,6 +15,8 @@ test('gate plaster keeps the weather shader and shares its maps with a single da
   box('plain',...dims);
   box('metal',...dims);
   assert.deepEqual(boxes,[['mainGateStone',...dims],['metal',...dims]]);
+  assert.ok(mats.mainGateGlass.transparent&&!mats.mainGateGlass.depthWrite);
+  assert.ok(mats.mainGateGlass.opacity>0&&mats.mainGateGlass.opacity<1);
   const stone=mats.mainGateStone;
   assert.equal(mats.gateStone,pavement);
   assert.notEqual(stone,mats.plain);
@@ -39,8 +41,16 @@ test('legends retain a shaded edge behind the gold at either canvas scale',()=>{
     const sign=gateLetters(text,serif);
     assert.ok(sign.glow>1);
     for(const k of [44,110]){
-      const g={strokeText:(s,x)=>{assert.equal(s,text);assert.equal(x,4.5*k)}};
+      const strokes=[],stops=[];
+      const g={
+        createLinearGradient:()=>({addColorStop:(t,c)=>stops.push([t,c])}),
+        fillText:(s,x)=>{assert.equal(s,text);assert.equal(x,4.5*k)},
+        strokeText:(s,x,y)=>{assert.equal(s,text);strokes.push([x,y])}
+      };
       sign.draw(g,9*k,k);
+      assert.equal(stops.length,4);
+      assert.equal(strokes[0][0],4.5*k);
+      assert.ok(strokes[1][0]>strokes[0][0]&&strokes[1][1]>strokes[0][1]);
       assert.equal(g.globalCompositeOperation,'destination-over');
       assert.ok(g.lineWidth>1&&g.lineWidth<.06*k);
     }

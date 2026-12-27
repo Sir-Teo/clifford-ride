@@ -1,3 +1,4 @@
+import {southIsland} from './gate-median.js';
 import {roadProfile} from './road-wear.js';
 
 // 祈福大道 entrance, viewed from both sides. See docs/gate-approach.md.
@@ -14,7 +15,10 @@ export function gateTrees(){
     [-170.5,-519],[-168.6,-512],[-109,-525],[-106.2,-533],[-105,-546],
     [-108.6,-552],[-105,-559]].map(([x,z],i)=>({
       x,z,k:0,s:1.22+.13*Math.cos(5*i),crown:i%2,azimuth:i*2.37
-    }));
+    })).concat([
+      {x:-140.37,z:-516.1,k:1,s:.51,azimuth:.96},
+      {x:-140.94,z:-512.1,k:1,s:.46,azimuth:1.88}
+    ]);
 }
 
 const up=[0,1,0],silver='#bac1bf',charcoal='#252c2f',white='#f0f0e9';
@@ -152,6 +156,7 @@ function cone({ground,box,buf,lin,walls},x,z){
 export function gateApproach(kit){
   const {ground,box,plants,sign}=kit;
   gatePaving(kit);
+  southIsland(kit);
   // Separate beds ahead of and behind the tower. The planted strip in
   // the north panorama ends well before the small hedge at the doors.
   for(const dir of [-1,1]){
@@ -171,15 +176,28 @@ export function gateApproach(kit){
     bed(kit,x,z,.86,4.65);
     reader(kit,x,z,dir);
   }
+  // The small yellow board is on the west return beside the booth.
+  // Its blue parking symbol can be made out but the rates cannot.
+  sign('P',-141.46,ground(-139,-529)+1.54,-530.73,-Math.PI/2,.73,.8,
+    {bg:'#d7ac32',glow:.13,draw(g,w,h){
+      g.fillStyle='#e7c347';g.fillRect(0,0,w,h);
+      g.fillStyle='#224871';g.fillRect(0,0,.4*w,.4*h);
+      g.font='bold '+h*.33+'px sans-serif';g.fillStyle=white;g.fillText('P',w*.2,h*.21);
+      g.fillStyle='#695736';
+      for(let j=0;j<6;j++)g.fillRect(w*.12,h*(.49+j*.079),w*(.7+.08*(j%2)),h*.023);
+    }});
   const y=ground(-149.38,-535.35);
   box('metal',-149.38,y+.27,-535.35,.052,2.22,.052,silver);
-  box('metal',-149.38,y+1.72,-535.35,.87,.81,.045,silver);
-  sign('',-149.38,y+2.125,-535.38,Math.PI,.828,.764,
-    {bg:'#19558b',glow:.23,draw(g,w,h){
+  box('metal',-149.38,y+1.36,-535.35,.69,1.32,.045,silver);
+  sign('',-149.38,y+2.02,-535.38,Math.PI,.652,1.28,
+    {bg:'#17407c',glow:.23,draw(g,w,h){
       g.fillStyle=white;
-      g.font='bold '+.21*h+'px sans-serif';
+      g.font='bold '+.158*h+'px sans-serif';
       for(const [i,text] of ['业主通道','凭证通行'].entries())
-        [...text].forEach((ch,j)=>g.fillText(ch,w*(.71-i*.42),h*(.13+.243*j)));
+        [...text].forEach((ch,j)=>g.fillText(ch,w*(.69-i*.38),h*(.124+.177*j)));
+      g.strokeStyle=white;g.lineWidth=.021*h;g.beginPath();
+      g.moveTo(.62*w,.784*h);g.lineTo(.35*w,.92*h);
+      g.lineTo(.35*w,.817*h);g.moveTo(.35*w,.92*h);g.lineTo(.55*w,.92*h);g.stroke();
     }});
   for(const x of [-158,-149.7,-120.6])cone(kit,x,x===-149.7?-535.66:-532.67);
 }
@@ -187,17 +205,31 @@ export function gateApproach(kit){
 // A thin bronze grid with a circular centre motif, visible from both
 // approaches. The top and bottom stiles of each bay meet at the ring.
 export function gateGrille({box,buf,lin},x,y,z,w){
-  const bronze='#283333',trim=buf('metal',x,z);
+  const bronze='#25272a',trim=buf('metal',x,z),glass=buf('mainGateGlass',x,z);
   const uv=[[0,0],[0,1],[1,1],[1,0]];
   for(const s of [-1,1]){
     const v=z+s*1.12;
+    // Both views show the distant bars through the green transom.
+    const panel=(u,h)=>[x+u,y+h,v-s*.056];
+    const half=w/2;
+    glass.quad(panel(-half,4.05),panel(-half,4.88),panel(half,4.88),panel(half,4.05),
+      [0,0,s],uv,lin('#386769'),undefined,[.98,.51,.51,.98]);
+    // The split piers have two thin antenna stays and a square bracket
+    // at the crown. Draw each once, from the adjoining inner span.
+    if(w>12){
+      const post=x+Math.sign(x+139)*w/2;
+      for(const d of [-.27,.27])
+        box('metal',post+d,y+7.14,z+s*1.68,.052,1.63,.19,silver);
+      for(let j=0;j<3;j++)
+        box('metal',post,y+8.03+j*.213,z+s*1.677,.54,.154,.11,bronze);
+    }
     for(const [h,d] of [[3.97,.11],[4.41,.07],[4.85,.12]])
       box('metal',x,y+h,v,w,d,.14,bronze);
-    for(const dx of [0,-.61,.61,-w/2+1.34,w/2-1.34,-w/2+1.92,w/2-1.92])
+    for(const dx of [0,-.79,.79,-w/2+1.34,w/2-1.34,-w/2+1.92,w/2-1.92])
       box('metal',x+dx,y+4.07,v,.078,.79,.122,bronze);
     for(let i=0;i<20;i++){
       const pt=(k,r)=>[x+r*Math.cos(Math.PI*k/10),y+4.465+r*Math.sin(Math.PI*k/10),v+s*.074];
-      trim.quad(pt(i,.29),pt(i+1,.29),pt(i+1,.36),pt(i,.36),[0,0,s],uv,lin(bronze));
+      trim.quad(pt(i,.329),pt(i+1,.329),pt(i+1,.377),pt(i,.377),[0,0,s],uv,lin(bronze));
     }
     // Two perpendicular ties return to the inner lintel.
     for(const dx of [-w*.25,w*.25])

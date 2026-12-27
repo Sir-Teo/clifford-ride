@@ -1,8 +1,15 @@
+import {MeshStandardMaterial} from './lib/three.module.min.js';
+
 // Warm reflected light on the entrance stone. Reuse the weathered plaster
 // shader's world coordinates, colour and maps. The roof, ironwork and
 // planting keep their own materials. See docs/gate-tower.md.
 export function litGateBox({mats,night,box},base){
+  // The other face still reads through the blue-green transom. Its
+  // front faces point outward so the tint is applied once per crossing.
+  mats.mainGateGlass=new MeshStandardMaterial({vertexColors:true,metalness:.16,
+    roughness:.26,transparent:true,opacity:.62,depthWrite:false});
   const stone=mats.mainGateStone=mats.plain.clone();
+  stone.color.set(0xe3e4e6);
   stone.emissive.set(0xffd09a);
   stone.emissiveIntensity=0;
   night.push([stone,.215]);
@@ -55,11 +62,18 @@ export function litGateBox({mats,night,box},base){
 // The edge of each gold letter stays dark against the stone, even with
 // the bicycle lamp pointed straight at the sign. Use the sign's own type.
 export function gateLetters(text,serif){
-  return {fg:'#ac803a',serif,glow:2.4,draw(g,w,h){
+  return {fg:'#ac803a',serif,glow:1.55,draw(g,w,h){
+    // A return and fine highlight on the raised metal lettering.
+    const gold=g.createLinearGradient(0,h*.12,0,h*.88);
+    for(const [at,c] of [[0,'#e4bb60'],[.35,'#ffe195'],[.54,'#ad7a29'],[1,'#e4b860']])
+      gold.addColorStop(at,c);
+    g.fillStyle=gold;g.fillText(text,w*.5,h*.53);
     g.globalCompositeOperation='destination-over';
     g.lineJoin='round';
     g.lineWidth=h*(serif?.038:.048);
-    g.strokeStyle='#241508';
-    g.strokeText(text,w*.5,h*.535);
+    g.strokeStyle='#482f11';
+    g.strokeText(text,w*.5,h*.549);
+    g.strokeStyle='#20170e';
+    g.strokeText(text,w*.5+h*.021,h*.573);
   }};
 }

@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
 import {lensPosition} from '../street-lighting.js';
-import {gateFlowers,bannerPostX,clearMedianLamps} from '../gate-median.js';
+import {gateTrees} from '../gate-approach.js';
+import {southIsland,gateFlowers,bannerPostX,clearMedianLamps} from '../gate-median.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
 W.setData(data);
@@ -54,4 +55,18 @@ test('the median lamp bases clear the stalls while their lenses stay over asphal
     assert(nearRoad(x,z,r=>r.c<=7).e<0);
   });
   assert.equal(moved,11);
+});
+
+test('the south gate planting sits inside a separate raised bed clear of both lanes',()=>{
+  const walls=[];
+  southIsland({ground:W.ground,buf:()=>new W.Buf(),lin:W.lin,walls});
+  const ring=walls.map(([x,z])=>[x,z]);
+  assert.ok(ring.every(([x,z])=>W.roadGap(x,z)>.4&&!parked(x,z,.5)));
+  const palms=gateTrees().filter(t=>t.k===1);
+  assert.equal(palms.length,2);
+  for(const {x,z} of palms)assert.ok(W.inside(ring,x,z));
+  gateFlowers((x,z,outer,lift)=>{
+    if(W.inside(ring,x,z))assert.ok(lift>.68&&lift<.86);
+    else assert.equal(lift,0);
+  });
 });

@@ -6,7 +6,9 @@ import {Euler,Vector3} from '../lib/three.module.min.js';
 function build(x,tower){
   const y=16.05,z=-529;
   const boxes=[],beams=[],walls=[],signs=[],spires=[],poles=[];
+  const sheets=[];
   const kit={
+    buf:m=>({quad:(...args)=>sheets.push([m,...args])}),lin:col=>col,
     box:(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>boxes.push({m,x,y,z,w,h,d,ry,rx,rz}),
     V:(...p)=>new Vector3(...p),
     beam:(m,a,b)=>beams.push([a,b]),
@@ -16,7 +18,7 @@ function build(x,tower){
     cyl:(...p)=>poles.push(p)
   };
   (tower?gateTower:gatePier)(kit,x,y,z);
-  return {x,y,z,boxes,beams,walls,signs,spires,poles};
+  return {x,y,z,boxes,beams,walls,signs,spires,poles,sheets};
 }
 
 test('gate relief at rider height stays within the five original collision rectangles',()=>{
@@ -68,4 +70,17 @@ test('diamond ribs meet the four hips and the antenna seats in the roof',()=>{
   // Count unculled box equivalents even when the game instances them.
   const pier=build(-168,false);
   assert(boxes.length+beams.length+4*pier.boxes.length<=200);
+});
+
+test('the booth has two glazed leaves facing the avenue and raised windows on the other faces',()=>{
+  const {x,y,z,sheets}=build(-139,true);
+  const panes=sheets.filter(([,a,b,c])=>c[1]-b[1]>1&&Math.hypot(a[0]-b[0],a[2]-b[2])>.75);
+  assert.equal(panes.length,8);
+  for(const [,a,b,c,d,n] of panes){
+    assert.ok(Math.abs(a[1]-y-(n[2]===1?.26:1.12))<1e-5);
+    for(const p of [a,b,c,d]){
+      assert.ok(Math.max(Math.abs(p[0]-x),Math.abs(p[2]-z))<2.5);
+      assert.ok(n[0]*(p[0]-x)+n[2]*(p[2]-z)>2.41);
+    }
+  }
 });

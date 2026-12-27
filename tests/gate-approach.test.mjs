@@ -57,7 +57,11 @@ test('all four readers have clear indicators and raised arms outside the overhea
     assert.ok(onGateApron(b[0],b[2]));
   }
   const words=[];
-  signs.at(-1).at(-1).draw({fillText:ch=>words.push(ch)},100,100);
+  const board=signs.at(-1),lines=[];
+  assert.ok(board[6]/board[5]>1.8);
+  board.at(-1).draw({fillText:ch=>words.push(ch),beginPath(){},stroke(){},
+    moveTo:(x,y)=>lines.push([x,y]),lineTo:(x,y)=>lines.push([x,y])},100,200);
+  assert.ok(lines[1][0]<lines[0][0]&&lines[1][1]>lines[0][1]);
   assert.equal(words.join(''),'业主通道凭证通行');
 });
 
@@ -120,5 +124,6 @@ test('rings, folds and sloping bed faces have no collapsed triangles',()=>{
       assert.ok((y*Z-z*Y)*nx+(z*X-x*Z)*ny+(x*Y-y*X)*nz>0);
     }
   }
+  assert.equal(batches.mainGateGlass.ni/6,8);
   assert.ok(count<2800);
 });

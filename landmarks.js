@@ -252,13 +252,13 @@ function gate(print=sign){
     }
   }
   for(const x of [-168,-158,-120.6,-110])gatePier({box:masonry,cyl,solid},x,y,z);
-  gateTower({box:masonry,beam,V,cyl,pyr,sign:print,solid},-139,y,z);
+  gateTower({box:masonry,buf,lin,beam,V,cyl,pyr,sign:print,solid},-139,y,z);
   for(const x of [-145.2,-131.3])gateFlag({buf,lin,cyl},x,y,z);
   gateApproach({ground,box,beam,V,cyl,sign:print,buf,lin,walls,plants:PLANTS});
   {const r=rng(5);
-    gateFlowers((x,z,outer)=>{
+    gateFlowers((x,z,outer,lift=0)=>{
       const color=outer?[.95,1.2,.85]:r()<.85?[4.8+r()*1.6,.35,.65]:[5,3.1,.4];
-      PLANTS.push([x,z,ground(x,z)-.05,outer?.62:.52,color]);
+      PLANTS.push([x,z,ground(x,z)-.05+lift,outer?.62:.52,color]);
     });
   }
   // flower bed in front, tall double lamps with purple banners

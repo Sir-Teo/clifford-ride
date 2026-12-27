@@ -10,7 +10,9 @@
 
 ## Model and checks
 
-The [approach](../gate-approach.js) retains the [earlier tower proportions](gate-tower.md). The game combines different years. The flag folds are fixed and the red and white arms stay raised to let riders through. The sign wording is illustrative. Tree positions, foliage, the space between islands, reader dimensions and number of devices are estimates. No source imagery is included.
+The [approach](../gate-approach.js) retains the [earlier tower proportions](gate-tower.md). The game combines different years. The flag folds are fixed and the red and white arms stay raised to let riders through. The 2019 blue sign is tall and narrow with a down-left arrow. Its wording is illustrative. The adjacent yellow parking panel uses a blue P and marks for the unreadable small print. In the panoramas, the far side of the grille is visible through a muted blue-green strip. The model uses one transparent sheet on each outward face, with estimated tint. The ladder-like brackets above the split piers follow the same photographs.
+
+Look north from the avenue to see the raised median at the near side of the gate. In the May 2017 panorama, palms rise above low red foliage within a curved green border. The model tapers this planting into the existing avenue median. It uses two short palms and keeps the original number of shrubs, with the first 13 rows raised to meet the hedge. Tree positions, foliage, the space between islands, reader dimensions and number of devices are estimates. No source imagery is included.
 
 The 58 × 39 m concrete apron follows the terrain, and the unsigned southbound road still supplies the travel line. The twelve half-metre [rubber units](speed-humps.md) share the game's 5 cm crest and tyre response. A short lateral adjustment guides simulated traffic clear of the west pier. Three generated street lamps move along their existing kerbs so the two near the gate clear the opening and the approach pole clears the roof from the riding start.
 
