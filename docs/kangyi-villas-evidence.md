@@ -43,6 +43,14 @@ The original [export](footprint-sources.md) keeps its 169 generated records, ind
 
 Roof collectors, individual gate designs, planted borders and the garage thresholds on the slope are illustrative. The game checks for overlapping houses, access to both sides of the fountain loop, door clearance and garden plants intruding into the lanes. The [map generator](../tools/layout_overview.py) rebuilds the two plans from game geometry. No source imagery is embedded in the maps.
 
+## From the lane to the roof
+
+The [doorway close-up](https://img7.jiwu.com/xiaoqupic/20/0183/183525_m.jpg) shows scalloped clay tile ends above the arch, irregular tan stone courses, two tapered dark lanterns and small amber globes on the terraces above. The [oblique corner](https://img7.jiwu.com/xiaoqupic/20/0183/183524_m.jpg) shows the edge of a light-framed cover running down from the top bedroom to a post over the outer rail. The [lane photograph](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) shows small leafy crowns and a low clipped border alongside the iron pickets. The game uses more broadleaf trees in the tight plots, keeps palms among them and fits each hedge to the slope between its two piers.
+
+The [northern rows in Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227770/427171) show orange to rust roof tones and a mix of dark, pale and open-looking patches in the corners of the roof plans. Trees and shadows obscure the boundaries of these patches. The [terrace model](../kangyi-villas.js) distributes 64 shades among 222 homes as an estimate. The street photographs cannot be tied to specific model plots. The positions of the shades and lights, roof colours, vegetation and night occupancy are illustrative. Queries for Baidu panoramas at sampled internal lanes returned no usable frames.
+
+Both renderers now use the same joined hips and stepped rooms. The compact version cuts square-framed panes from the shared dwelling texture and omits the small railing diamonds, condenser slats and rolled backs of the porch tiles. The [geometry checks](../tests/kangyi-villas.test.mjs) compare the compact and full roof records, solid edges and planted positions. They also check the shade supports, hedge setbacks, porch headroom and window crops. The changes leave the exported outlines, road grades and gate openings intact.
+
 ## Fountain
 
 The [ground-level photograph](https://imgs.soufunimg.com/viewimage/house/2012_04/26/gz/1335424848981_000/1400x1050.jpg?t=1) shows open shell sculptures with pale pearls on a rocky plinth, inside three concentric basins. The [01:20 aerial](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=80) shows the planting border and the three lobes of the central group. The game estimates the shell curvature, size, water levels and materials.

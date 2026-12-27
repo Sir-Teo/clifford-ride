@@ -3,6 +3,7 @@ import {fitKangyi} from './kangyi-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {kangyiHouse} from './kangyi-house.js';
 import {kangyiRoof,kangyiHeight} from './kangyi-roof.js';
+import {compactKornvilleGlass,porchTiles,terraceShade,gardenBorder} from './kangyi-villas.js';
 import {kangyiGate} from './kangyi-gate.js';
 import {kangyiTrees} from './kangyi-trees.js';
 
@@ -76,29 +77,30 @@ function court(local,s){
   }
 }
 
-export function makeKangyi(env,records){
+export function makeKangyi(env,records,compact=false){
   const {ground,tops,walls,roads}=env;
   const sites=records.map(s=>fitKangyi(s,ground));
   for(const s of sites){
     const {p,base}=s,local=hupanEnv(env,s);
     tops.push({kangyi:s,p,st:0,name:'',floors:3,lo:base,top:base+kangyiHeight(s)});
     p.forEach((a,i)=>walls.push([...a,...p[(i+1)%p.length]]));
-    kangyiHouse(local,s);
+    if(compact)local.windowBay=compactKornvilleGlass(local,s);
+    kangyiGate(local,s); // registers the shared glass globe material
+    kangyiHouse(local,s,compact);
+    porchTiles(local,s,compact);
+    terraceShade(local,s);
+    gardenBorder(local,s);
     kangyiRoof(local,s);
     court(local,s);
-    kangyiGate(local,s);
   }
   return kangyiTrees(sites,roads);
 }
 
-// The compact roof export already has the homes. Keep the two thresholds,
-// slope of each drive, four patterns of ironwork and all open gate spans.
+// CompactGrounds subtracts these same 222 plan rings from the exported
+// generic blocks, while retaining the map roofs for reflection and routing.
 export function kangyiFrontages(env,records){
-  const sites=records.map(s=>fitKangyi(s,env.ground));
-  for(const s of sites){
-    const local=hupanEnv(env,s);
-    court(local,s);
-    kangyiGate(local,s);
-  }
-  return kangyiTrees(sites,env.roads);
+  // Standalone grounds can also be drawn without the compactBlocks pass
+  // that installs the dwelling atlas before the combined scene flushes.
+  env.mats.compactHome??=env.mats.dquPane;
+  return makeKangyi(env,records,true);
 }

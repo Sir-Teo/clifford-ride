@@ -13,7 +13,9 @@ export function kangyiRoof({block,quad,rng},site){
   const [rear,wing]=kangyiPlan(site);
   const random=rng(site.seed+915);
   const pitch=fall(site),scale=Math.hypot(1,pitch)/2.52;
-  const red=[1.36+random()*.26,.89+random()*.18,.72+random()*.12];
+  // Vary firing tone by roof, keeping the main pitch and return together.
+  // Both pale orange and weathered rust appear in the northern rows.
+  const red=[.95+random()*.37,.65+random()*.22,.58+random()*.17];
 
   // Stop the return at the outer edge of each band. Overlapping the
   // rectangles here would leave two coplanar soffits in the inside corners.

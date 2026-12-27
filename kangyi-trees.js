@@ -83,7 +83,9 @@ export function kangyiTrees(sites,lanes){
     // fence and shade the lane, keeping the trunks inside the fence.
     if(bed>2.18){
       const u=2.51+rand()*(a-3.32),v=s.gate-.78-rand()*.49;
-      const k=bed<3.82||rand()<.27?1:0;
+      // The narrow lane photograph has a row of leafy clipped crowns,
+      // with only occasional palms visible above them.
+      const k=bed<3.82?(s.seed%4===1?1:0):(rand()<.27?1:0);
       tree(...point(u,v),k,.65+rand()*.29,s);
     }
     const n=Math.min(5,Math.floor(bed/.94));

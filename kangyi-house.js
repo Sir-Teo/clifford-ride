@@ -10,7 +10,7 @@ export function kangyiPlan({width:w,depth:d,variant,mirror:m,index,row}){
 }
 export const kangyiDoor=()=>0;
 
-export function kangyiHouse({block,quad,windowBay,lin},site){
+export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=false){
   const {width:w,depth:d,foundation,mirror:m,index:i,seed}=site;
   const [rear,wing]=kangyiPlan(site);
   const a=w/2,b=d/2,join=rear.d-b,outer=b-.26;
@@ -75,6 +75,7 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
       if(j===n)break;
       ribbon(t,t+1/n,.096,.94,.022);
       ribbon(t,t+1/n,.94,.096,.022);
+      if(compact)continue;
       const f=t+.5/n,r=.071/len;
       face([pt(f-r,.518),pt(f,.425),pt(f+r,.518),pt(f,.611)],iron,'metal');
     }
@@ -83,6 +84,12 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
     for(const x of [left,right]){
       box(x,y,front,.211,1.05,.211,wall);
       box(x,y+1.05,front,.27,.08,.27,trim);
+      // The doorway photo shows a smaller amber globe on two terrace
+      // corners. Keep these off the pier under a shade stanchion.
+      if(seed%7>1&&seed%3===0&&right<.6&&x===right){
+        box(x,y+1.13,front,.145,.04,.145,iron,'metal');
+        ball('kyGlobe',...point(m*x,y+1.26,front),.102,'#f7d699');
+      }
     }
     guard(left,front,right,front,y);
     guard(left,back,left,front,y);
@@ -102,9 +109,18 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
     // the foundation even where the first tread is high over the lawn.
     box(p,foundation,b+.33,.335,.25-foundation,.71,sill);
     box(p,2.55,b+.34,.34,.13,.72,sill);
-    for(let j=1;j<9;j++)panel(p,.25+j*.249,b+.655,.267,.012,shade);
+    // Stagger the colour of the sawn stone courses, matching the piers
+    // framing the dark porch in the close street photograph.
+    const hues=[.98,.88,1.08,1.02,.91,1.11,1.01,.87,.98];
+    for(let j=0;j<9;j++){
+      const k=hues[(j+i+s+1)%9];
+      panel(p,.25+j*.253,b+.655,.268,.242,stone.map(c=>c*k),'plain');
+    }
     box(p,1.84,b+.737,.14,.33,.158,iron,'metal');
-    panel(p,1.894,b+.82,.101,.221,light);
+    const luminous=seed%5===3?'white':'kyGlobe';
+    face([[p-.037,1.894,b+.833],[p+.037,1.894,b+.833],
+      [p+.054,2.115,b+.833],[p-.054,2.115,b+.833]],light,luminous);
+    panel(p,1.799,b+.809,.051,.06,iron,'metal');
     box(p,2.153,b+.742,.202,.062,.202,iron,'metal');
     panel(s*.401,.096,b+.092,.781,2.235,oak);
     for(const y of [.235,1.244]){
@@ -120,16 +136,6 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
     face([[l[0],l[1],b+.082],[r[0],r[1],b+.082],r,l],shade);
     face([l,r,[r[0],r[1]+.07,b+.65],[l[0],l[1]+.07,b+.65]],sill);
   }
-  box(0,2.77,b+.353,2.54,.134,.786,sill);
-  const ridge=[-.716,3.258,b],other=[.716,3.258,b];
-  const eave=[-1.307,2.904,b+.8],end=[1.307,2.904,b+.8];
-  face([ridge,eave,end,other],trim,'tile',[[.3,.68],[0,0],[1.68,0],[1.38,.68]]);
-  for(const s of [-1,1]){
-    const rim=s<0?eave:end,high=s<0?ridge:other,edge=[rim[0],rim[1],b];
-    const mid=[rim[0],rim[1],b+.4];
-    face(s<0?[mid,rim,high,edge]:[mid,edge,high,rim],trim,'tile',
-      s<0?[[.29,0],[.58,0],[0,.61],[0,0]]:[[.29,0],[0,0],[0,.61],[.58,0]]);
-  }
   // Garage floors follow the drive independently of the porch. Take
   // the frame past the projecting stone plinth and keep a human-scale
   // head on the steepest plots rather than stretching the door indefinitely.
@@ -140,8 +146,8 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
   if(i%5===2)glass(ga,garageY+.055,b+.062,gw,height-.11,4);
   else{
     const door=i%4===1?iron:sill,n=Math.round((height-.08)/.31),stepH=(height-.08)/n;
-    for(let j=0;j<n;j++)panel(ga,garageY+.04+j*stepH,b+.073,gw,stepH-.014,door);
-    panel(ga,garageY+.12+3*stepH,b+.085,.312,.045,reveal,'metal');
+    for(let j=0;j<n;j++)panel(ga,garageY+.04+j*stepH,b+.091,gw,stepH-.021,door);
+    panel(ga,garageY+.12+3*stepH,b+.114,.312,.045,reveal,'metal');
   }
   // A narrow divided fanlight fills the taller masonry band.
   if(head<2.04){
@@ -160,7 +166,7 @@ export function kangyiHouse({block,quad,windowBay,lin},site){
     const v=-d*.345;
     box(a+.172,y+1.579,v,.344,.083,.835,sill);
     box(a+.176,y+1.662,v,.27,.523,.727,trim);
-    for(let k=0;k<5;k++){
+    if(!compact)for(let k=0;k<5;k++){
       const h=y+1.74+k*.079;
       face([[a+.313,h,v+.28],[a+.313,h,v-.28],[a+.313,h+.034,v-.28],[a+.313,h+.034,v+.28]],shade);
     }
