@@ -1,0 +1,9 @@
+# An uphill garden walk
+
+Open [the uphill view](../index.html#hedgewalk) in compact or full mode. A 3:4 portrait window gives the closest framing.
+
+The supplied photograph `2-Photo-2.jpg` shows a narrow path climbing alongside parked cars. A yellow-green clipped hedge over red and green leaves screens the road. The garden side has fine grass, broad clumps of arching leaves, short crosswise hedges, pale walls and globes on dark brackets. The model also picks up the striped posts at breaks in the hedge and scattered leaves on the paving. The geometry and leaf texture are generated locally. The photograph stays outside the build.
+
+The address remains unconfirmed. The south verge of 绿怡十七街 is an illustrative placement chosen for its grade, tree cover and space between the street and homes. Along this stretch the game terrain rises about 2.2 m in 39 m. The 68 cm path, 50 cm paving pitch, parking positions and gate details are visual estimates. The two render profiles share the footway, planting, cars and gate. The façades, tree shapes and light differ from the photograph.
+
+Run `node --test tests/hedge-walk.test.mjs` to check the camera, slope, clearances, geometry and response to changes in the road data.

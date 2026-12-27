@@ -62,6 +62,19 @@ function plantFrame({x,z,dx,dz,ground,buf},r){
   return {solid,root,vertex,branch};
 }
 
+// The courtyard evergreen leans out from the planting bed. Its crown
+// uses the street shrub instances, so anchor the limbs to those centres.
+export function porticoTree(env,crown){
+  const {branch,root}=plantFrame(env,env.rng(1812)),wood=env.lin('#564332');
+  const stems=crown.map(([s,d,h,size])=>root(s,d).add(V(0,h+size*.38,0)));
+  branch(root(...crown[0].slice(0,2)),stems[0],.085,.068,wood,7);
+  const forks=[0,1,2,3,4,5,3,1,3,9,4];
+  for(const [i,parent] of forks.entries()){
+    const thick=[.068,.056,.044,.032,.022,.014,.024,.028,.021,.013,.016][i];
+    branch(stems[parent],stems[i+1],thick,thick*.79,wood,6);
+  }
+}
+
 export function gardenPlants(env){
   const {x,z,buf,lin,mats,cv,tx,rng,width,depth}=env;
   mats.gardenLeaf??=leafMaterial(cv,tx,rng);

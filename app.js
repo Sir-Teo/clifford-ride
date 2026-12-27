@@ -1,3 +1,6 @@
+import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
+import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift} from './park-walk.js';
+import {photoNames,photoLook,cloudCover} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {compactBlocks} from './compact-blocks.js';
@@ -131,7 +134,7 @@ import {clearMedianLamps} from './gate-median.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from './speed-humps.js';
 import {setGardenReflection,setGardenLettering} from './garden-no2-finish.js';
 import {panDuration,streetPan,panOffset} from './garden-pan.js';
-import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,replacedGardenBuilding,villas} from './garden-lane.js';
+import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {compactLandmarks,makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -299,6 +302,9 @@ const spot=new T.SpotLight(0xfff1d8,0,45,.5,.6,1.3);spot.visible=false;for(let i
 // Diffuse skylight in the shaded villa strip. Blend back into the
 // wider scene continuously on the ride out and when pulling up to the map.
 let gardenFill=0,courtyardLight=0,streetLight=0;
+// A bright cloud deck above the lake and hedge walk. Lighter broken
+// cloud over the park lets spots of direct sun through the canopy.
+const daylightCloud=()=>time===0?cloudCover(stopHash):0;
 function atmosphere(){
   const t=TIMES[time],storm=showerLight(time),r=weather.rain.value;
   sun.color.set(t.sun).lerp(col.set(storm.sun),r).lerp(col.set('#fffaff'),courtyardLight);
@@ -306,7 +312,7 @@ function atmosphere(){
   hemi.intensity=t.he+(storm.ambient-t.he)*r+1.34*gardenFill+1.12*courtyardLight-.72*streetLight;
   sun.color.lerp(col.set('#ffe0ac'),streetLight);
   sun.intensity+=1.15*streetLight;
-  if(time===0&&morningSun(location.hash)){
+  if(time===0&&(gardenHash==='#garden'||morningSun(location.hash))){
     sun.color.lerp(col.set('#ffcf8d'),.78*(1-r));
     sun.intensity+=1.52*(1-r);
   }
@@ -314,6 +320,15 @@ function atmosphere(){
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
   S.environmentIntensity=t.env*(1+.22*r);
+  const cloud=daylightCloud()*(1-r);
+  if(cloud){
+    sun.color.lerp(col.set('#f4f6ff'),cloud);
+    sun.intensity*=1-.78*cloud;
+    hemi.color.lerp(col.set('#e1edff'),cloud);
+    hemi.intensity+=2.52*cloud;
+    S.fog.color.lerp(col.set('#bacbd9'),cloud);
+    PO.out.glow.value.multiplyScalar(1-cloud);
+  }
   carLight.value=Math.max(t.n*1.6,r);
 }
 function setTime(i){
@@ -331,10 +346,10 @@ function setTime(i){
   const shops=i===0&&(location.hash==='#wonderland'||wonderlandLook(location.hash));
   const markets=i===0&&(location.hash==='#fuyi'||fuyiLook(location.hash));
   // Grazing light separates the paired rear walls from the tile apron.
-  const thirdStreet=i===0&&D.kangyi&&(!schoolStop&&stopHash||location.hash==='#kangyi');
-  const schoolLight=i===0&&D.yuzheng&&((schoolStop&&stopHash)||location.hash==='#yuzhengride');
+  const thirdStreet=i===0&&D.kangyi&&(!schoolStop&&stopHash&&!inPhotos||location.hash==='#kangyi');
+  const schoolLight=i===0&&D.yuzheng&&((schoolStop&&stopHash&&!inPhotos)||location.hash==='#yuzhengride');
   const lakeView=i===0&&D.hujing&&hujingLook(location.hash);
-  const luyiDay=i===0&&gardenLook(gardenHash||location.hash);
+  const luyiDay=i===0&&gardenLook(gardenHash||(sitePreset&&location.hash));
   const schoolside=luyiDay&&fieldLight();
   // Low raking light along the eastern wall, as seen from the lane.
   const house=atGarden&&gardenHash!=='#garden'&&i===0;
@@ -346,9 +361,11 @@ function setTime(i){
   const northWing=location.hash==='#northwing';
   const westDrive=location.hash==='#westdrive';
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
-  const winter=i===0&&morningSun(location.hash);
-  const t=TIMES[i],a=(winter?winter.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(winter?winter.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  // Low sunlight catches the west faces reflected in the balcony photo.
+  const photoSun=i===0&&(gardenHash==='#garden'?{az:249,el:27}:
+    stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash));
+  const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -356,9 +373,17 @@ function setTime(i){
   SU.star.value=i===2?1:0;SU.cov.value=t.cov;SU.pk.value=PHOTO[i]?t.pk:0;
   // The filmed turn has a clear blue sky. Keep the existing dusk,
   // night and weather transitions available from the same camera.
-  if(gardenHash==='#pan18'&&i===0){
+  if(i===0&&(stopHash==='#laundry'||['#pan18','#portico','#no2','#garden'].includes(gardenHash))){
     SU.pk.value=0;SU.cov.value=1;
     SU.top.value.set('#2979ce');SU.hor.value.set('#a5d4fd');
+  }
+  const cloud=daylightCloud();
+  if(cloud){
+    SU.pk.value=0;SU.cov.value=.51;
+    SU.top.value.lerp(col.set('#9ab1cb'),cloud);
+    SU.hor.value.lerp(col.set('#d6dfea'),cloud);
+    SU.cl.value.lerp(col.set('#c5d1de'),cloud);
+    SU.glow.value.multiplyScalar(1-cloud);
   }
   SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];
   W.roomLight.value=t.rl;
@@ -377,7 +402,7 @@ function environment(){
   if(!PM)return;
   // Booting directly into a ride sets the same lighting twice. Bake only
   // when a destination actually changes the light, weather or sky texture.
-  const key=[time,sdir.x,sdir.y,sdir.z,weather.enabled,SU.ph.value?.id].join('/');
+  const key=[time,sdir.x,sdir.y,sdir.z,weather.enabled,SU.ph.value?.id,SU.pk.value,SU.cov.value,daylightCloud()].join('/');
   if(key===envKey)return;
   const r=SU.rain.value;
   SU.rain.value=Number(weather.enabled);
@@ -406,6 +431,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  hedgeBlocked(t)||
   (D.jinfu&&jinfuBlocked(t))||
   (D.yuzheng&&(onWestCampus(t)||onYuzhengSports(t)))||
   (D.kangyi&&acrossKangyiEntry(t,W.roads))||
@@ -454,6 +480,8 @@ if(compact){
   compactBlocks(W.tops,W);
 }else W.makeBuildings();
 W.makeWater(S);
+parkWalk(W);
+const walkItems=hedgeWalk(W);
 await step(85);
 if(compact)compactLandmarks(S);
 else makeLandmarks(S);
@@ -471,9 +499,9 @@ const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.p
 const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
-const surf=(x,z)=>{if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
+const surf=(x,z)=>{if(parkPaving(x,z))return ground(x,z)+parkLift(z);if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
-    D.fuyi?fuyiLift(x,z):0,
+    hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
     D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
     D.lakeside?lakesideLift(x,z):0,
@@ -514,6 +542,8 @@ const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 const items=[];
 function keepItem(t){
+  // The two trees framing the west lawn replace the trunk in the sightline.
+  if(t.k<2&&Math.abs(t.x-281.4)<2&&Math.abs(t.z-740)<2)return false;
   return !(annex&&blocksHuoliAnnex(t)) &&
   !(D.luyi25&&atLuyi25(t)) &&
   !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
@@ -559,6 +589,8 @@ for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 items.push(...vergeCars);
 clearSchoolRoofs(items);
 clearGateLamps(items);
+parkPlants(items);
+items.push(...walkItems);
 clearMedianLamps(items);
 performance.mark('I-list');
 // parked scooters along the shops and by the flats
@@ -601,7 +633,7 @@ for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||onGateApron(x,z)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||parkPaving(x,z)||onGateApron(x,z)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&schoolGround({x,z,k:2}))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
   for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d)continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
@@ -880,11 +912,12 @@ await step(96);
 // ---------- bike
 performance.mark('bike0');const B=bikeModel(compact),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);
 const bike={x:0,z:0,h:0,v:0,st:0,y:0,p:0,lean:0,dist:0,on:null};let mode='air',look={x:0,y:0,t:0},placed=false;
+let inPhotos=Object.hasOwn(photoNames,location.hash);
 const schoolStop=D.yuzheng&&Object.hasOwn(yuzhengViews,location.hash);
 const stopViews=schoolStop?yuzhengViews:kangyiViews;
 const stopLook=hash=>schoolStop?yuzhengLook(hash,ground):kangyiLook(hash);
-let stopHash=schoolStop||D.kangyi&&kangyiLook(location.hash)?location.hash:'';
-if(stopHash){
+let stopHash=inPhotos||schoolStop||D.kangyi&&kangyiLook(location.hash)?location.hash:'';
+if(stopHash&&!inPhotos){
   $('gardenStop').querySelector('b').textContent=schoolStop?'毓正小学 · 祈福护老公寓':'康怡居 · 康怡三街';
   $('gardenFacing').replaceChildren(...Object.keys(stopViews).map(hash=>new Option('',hash)));
 }
@@ -897,12 +930,17 @@ const gardenNames={
   '#canopies':['Street · Verandas','十八街 · 对面露台'],
   '#portico':['Courtyard · Entrance','庭院 · 正门']
 };
+const photoOptions={...photoNames,...gardenNames};
+function fillPhotos(){
+  $('gardenFacing').replaceChildren(...Object.keys(photoOptions).map(hash=>new Option('',hash)));
+}
+if(inPhotos)fillPhotos();
 let gardenHash=Object.hasOwn(gardenNames,location.hash)?location.hash:'';
 let atGarden=!!gardenHash,gardenZoom=1;
 const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
-const siteLook=hash=>(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
+const siteLook=hash=>photoLook(hash,ground)||(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
 let sitePreset=siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
@@ -949,11 +987,35 @@ panPlay.onclick=()=>{
 panTime.oninput=()=>{
   stopPan();seekPan(panTime.valueAsNumber);panLabel();
 };
+// Keep the camera, sky and controls in sync even in a standalone file
+// where history.replaceState cannot change the hash.
+function openPhoto(hash){
+  const pose=siteLook(hash)||(hash==='#garden'&&gardenView);
+  if(!pose||!Object.hasOwn(photoOptions,hash))return;
+  if(!inPhotos)fillPhotos();
+  inPhotos=true;
+  stopPan();panTime.value=panSeconds=0;
+  atGarden=Object.hasOwn(gardenNames,hash);
+  gardenHash=atGarden?hash:'';
+  stopHash=atGarden?'':hash;
+  sitePreset=pose;
+  Object.assign(lk,pose);Object.assign(goal,pose);
+  cam.fov=pose.fov??rideFov;cam.zoom=gardenZoom=1;
+  if(location.protocol!=='file:')history.replaceState(history.state,'',hash);
+  size();setTime(time);ui();
+}
+$('photoViews').onclick=()=>{
+  if(fly||paused||mode!=='air')return;
+  $('places').close();
+  openPhoto('#lakeview');
+  cvs.focus({preventScroll:true});
+};
 // A direct cut avoids flying through the walls of the house. The selector
 // and time of day continue working when the standalone HTML has no URL API.
 $('gardenFacing').onchange=e=>{
   const hash=e.target.value;
   if(fly||paused)return;
+  if(inPhotos)return openPhoto(hash);
   if(stopHash){
     if(!Object.hasOwn(stopViews,hash))return;
     stopHash=hash;
@@ -981,9 +1043,22 @@ function leaveGarden(){
   cam.fov=rideFov;cam.updateProjectionMatrix();
   if(Object.hasOwn(gardenNames,location.hash)&&location.protocol!=='file:')
     history.replaceState(history.state,'',location.pathname+location.search);
+  setTime(time);
 }
 $('gardenRide').onclick=()=>{
   if(paused||fly||mode!=='air'||(!stopHash&&!atGarden))return;
+  if(stopHash&&inPhotos){
+    audio();
+    const park=stopHash==='#brickwalk'||stopHash==='#tortoise';
+    if(park)placeBike(rideStart('#parkride'));
+    else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
+    if(fly){
+      fly.T=.01;
+      if(park&&location.protocol!=='file:')history.replaceState(history.state,'','#parkride');
+    }
+    cvs.focus({preventScroll:true});
+    return;
+  }
   const hash=stopHash?(schoolStop?'#yuzhengride':'#kangyi'):'#ride18';
   audio();
   placeBike(rideStart(hash));
@@ -1033,13 +1108,13 @@ function pan(dx,dy){const k=goal.d*.0014,c=Math.cos(goal.yaw),s=Math.sin(goal.ya
 const ray=new T.Raycaster();function pick(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.02)return;let t=0;for(let i=0;i<400;i++){const h=o.y+d.y*t-ground(o.x+d.x*t,o.z+d.z*t);if(h<.5)break;t+=Math.max(.5,h*.6)}land(o.x+d.x*t,o.z+d.z*t)}
 // ---------- moves between map and street
 function land(x,z,h){
-  const start=landing(x,z,h);
+  const start=parkPaving(x,z)?{x,z,h:h??Math.PI/2}:landing(x,z,h);
   if(start)placeBike(start);
 }
 function safeStart(start){
   let {x,z,h}=start;
   const n=nearRoad(x,z,rideable);
-  if(n && n.r.w<=6.5){
+  if(!parkPaving(x,z)&&n && n.r.w<=6.5){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
     const shift=facadeOffset(n.x,n.z,tx,tz,o,wallH)-o;
     x-=tz*shift;z+=tx*shift;
@@ -1080,18 +1155,21 @@ function airCam(P,Q){
   if(atGarden){
     // On a wide display include the upper window above the gate.
     // On phones preserve the handheld sightline down to both covers.
-    const tilt=lk.p-(gardenHash==='#street18'?.05*clamp((cam.aspect-.65)/.78,0,1):0);
+    const balcony=gardenHash==='#garden'?portraitBalcony(cam.aspect):null;
+    const tilt=lk.p+(balcony?.pitch??0)-(gardenHash==='#street18'?.05*clamp((cam.aspect-.65)/.78,0,1):0);
     // Leave room for the number plaque on the right post in portrait.
-    const yaw=lk.yaw-(gardenHash==='#no2'?.025*clamp((.68-cam.aspect)/.19,0,1):0);
+    const yaw=lk.yaw+(balcony?.yaw??0)-(gardenHash==='#no2'?.025*clamp((.68-cam.aspect)/.19,0,1):0);
     v0.set(-Math.sin(yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt)).add(P);
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
 }
 function start(to){
   if(sitePreset&&to==='ride'){
+    const resetSky=daylightCloud()||stopHash==='#laundry';
     stopHash='';
     if(sitePreset.fov){cam.fov=rideFov;cam.updateProjectionMatrix()}
     sitePreset=null;
+    if(resetSky)setTime(time);
     if(siteLook(location.hash)&&location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+location.search);
   }
   if(atGarden&&to==='ride')leaveGarden();fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
@@ -1108,7 +1186,7 @@ function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
 function back(){if(!fly&&placed)down()}
 function ride(dt){
   let go=(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),tn=(key.d||key.arrowright?1:0)-(key.a||key.arrowleft?1:0);if(joy){go=Math.abs(joy.b)>.12?joy.b:0;tn=Math.abs(joy.a)>.1?joy.a:0}
-  const n=nearRoad(bike.x,bike.z),on=n&&n.e<.4;bike.on=n;const top=on?(key.shift?11.5:7.6):3.4;
+  const n=nearRoad(bike.x,bike.z),on=parkPaving(bike.x,bike.z)||n&&n.e<.4;bike.on=n;const top=on?(key.shift?11.5:7.6):3.4;
   let a=0;if(go>0)a=2.6*go*(1-bike.v/top);else if(go<0)a=bike.v>.05?-6*-go:(bike.v>-1.2?-1:0);a-=9.8*Math.sin(bike.p)*.28;a-=bike.v*(on?.045:.35)+Math.sign(bike.v)*.06;if(bike.v>top)a-=(bike.v-top)*1.6;bike.v+=a*dt;if(!go&&Math.abs(bike.v)<.12)bike.v=0;if(go<=0&&bike.v>0&&bike.v+a*dt<0)bike.v=0;
   const lim=.62/(1+Math.abs(bike.v)*.19);bike.st+=(tn*lim-bike.st)*(1-Math.exp(-dt*6));bike.h+=bike.v*Math.tan(bike.st)/1.12*dt;bike.lean+=(clamp(bike.v*bike.v*Math.tan(bike.st)/1.12/9.8,-.4,.4)*.6-bike.lean)*(1-Math.exp(-dt*6));
   const N=Math.ceil(Math.abs(bike.v)*dt/.2)||1;for(let i=0;i<N;i++){let x=bike.x+Math.sin(bike.h)*bike.v*dt/N,z=bike.z-Math.cos(bike.h)*bike.v*dt/N,hit=0;
@@ -1190,11 +1268,13 @@ function ui(){
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('gardenStop').hidden=!garden;
   panUI();
-  $('gardenRide').textContent=stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
+  $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
+  if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
+  $('gardenRide').textContent=stopHash&&inPhotos?(lang==='zh'?'附近骑行':'Ride nearby'):stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
   $('gardenMap').textContent=lang==='zh'?'全景地图':'Full map';
   const viewpoints=$('gardenFacing');
   viewpoints.setAttribute('aria-label',lang==='zh'?'切换视角 · 位置为估计':'Viewpoint · Approximate site');
-  for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||gardenNames[option.value])[lang==='zh'?1:0];
+  for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||photoOptions[option.value])[lang==='zh'?1:0];
   if(atGarden||stopHash)viewpoints.value=stopHash||gardenHash;
   menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
 $('mapMode').onclick=()=>location.assign(qualityURL('map'));
@@ -1246,16 +1326,21 @@ function hud(){
   }
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-bike.h);mini.scale(.95,.95);mini.translate(-bike.x,-bike.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(bike.x>w.b[0]-170&&bike.x<w.b[1]+170&&bike.z>w.b[2]-170&&bike.z<w.b[3]+170){mini.beginPath();w.o.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.fill()}
+  if(Math.abs(bike.x-337)<185&&Math.abs(bike.z-390)<170){
+    mini.beginPath();
+    for(const [x,z] of parkRoute)mini.lineTo(x,z);
+    mini.lineWidth=2;mini.strokeStyle='#dfc6a5';mini.stroke();
+  }
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}if(finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-bike.x,l.z-bike.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-bike.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
-  const n=bike.on,nm=n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
+  const n=bike.on,nm=parkPaving(bike.x,bike.z)?L('path'):n&&n.e<3?((localStreetName(n.r,bike.x))||L('path')):L('grass');let z=ZP.find(z=>W.inside(z[1],bike.x,bike.z)),t=z?z[0]:'';if(!z){let b=null;for(const p of D.pois){const d=Math.hypot(p[2]-bike.x,p[3]-bike.z);if(p[4]!=='peak'&&d<260&&(!b||d<b[0]))b=[d,p]}if(b)t=L('near')+(lang==='en'&&b[1][1]||b[1][0])}const k=nm+t;if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}}
 // ---------- frame
 // Leave room for both tiled gateposts on tall phones. In the other
 // views preserve the vertical framing of the reference photograph.
 function gardenFraming(){
   if(!atGarden)return;
-  const wide=(sitePreset?.fov??gardenFov)+
+  const wide=(sitePreset?.fov??portraitBalcony(cam.aspect).fov)+
     (gardenHash==='#street18'?4*clamp((cam.aspect-.85)/.72,0,1):0);
   cam.fov=gardenHash==='#no2'?clamp(2*Math.atan(.42/cam.aspect)*180/Math.PI,wide,87):wide;
 }
@@ -1392,6 +1477,13 @@ function tick(dt,elapsed=dt){
   districts.visible=c.y>22&&c.y<380;
   const nearGround=low?1-clamp((al-3)/20,0,1):0;
   PO.out.dayAir.value=nearGround*(1-rain)*(time===0?1:time===1?.54:0);
+  const cloud=daylightCloud();
+  if(cloud){
+    S.fog.density+=(stopHash==='#lakeview'?.00093:.00139)*cloud;
+    PO.out.hz.value+=.00032*cloud;
+    PO.out.sat.value*=1-.135*cloud;
+    PO.out.ex.value*=1+(stopHash==='#lakeview'?-.07:.17)*cloud*(1-rain);
+  }
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;
   if(rain>0&&nearGround>0){

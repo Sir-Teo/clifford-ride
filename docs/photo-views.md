@@ -1,0 +1,26 @@
+# Photographs and street evidence
+
+On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Ride nearby** starts the bicycle on the park path or on the nearest suitable street. **Full map** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
+
+The eight supplied photographs and the 8.73-second clip guided the geometry, lighting and camera angles. The game renders these scenes from the world model. The original media and the external reference images stay outside the repository.
+
+| Reference | Open in the local game | What the image establishes |
+| --- | --- | --- |
+| 1 | [Lake and towers](../index.html#lakeview) | The curved row of gold panels, red-roofed landing, tent peaks and reflections constrain the [view across 祈福湖](lake-view.md). The west lawn camera is an estimate. |
+| 2 | [Hedge walk](../index.html#hedgewalk) | A narrow uphill path, parking and several heights of planting. The [placement on 绿怡十七街](hedge-walk.md) is illustrative. |
+| 3 | [Laundry balconies](../index.html#laundry) | Shirts under a stained lintel, condensers, a pale parapet and distant towers. The [courtyard and skyline](laundry-view.md) are an estimated match. |
+| 4, 5 | [Tortoise and rabbit](../index.html#tortoise) and [brick path](../index.html#brickwalk) | The two figures, pads, planting, small paving units and drainage slot. Their [location and connection](park-walk.md) are inferred. |
+| 6 | [18th Street panorama](../index.html#pan18) | The existing [timed camera turn](garden-lane.md#the-18th-street-panorama) follows the saloon, paired traffic signs, inspection covers and parked SUV. The new lighting and planting follow this same scene. |
+| 7–9 | [Balcony](../index.html#garden), [gate](../index.html#no2) and [courtyard](../index.html#portico) | The [18th Street reconstruction](garden-lane.md) uses the gate and globe lights, dark window reflections, tiled parapets, door couplets and late sunlight on the opposite towers. |
+
+## Checking the wider area
+
+- The [Bilibili aerial at 1m15s](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75) and [later views around 2m40s](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=160) give context for the school, the roofs behind the trees and the mall skyline. Storyboard previews were available. Small objects and exact dimensions cannot be read from those previews.
+- The [district photograph](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg) and [Bilibili preview at 21s](https://www.bilibili.com/video/BV18R4y1A7tP/?t=21) informed the [silver sculpture and reflecting pool](wonderland-basin.md). Inspect it at [the plaza](../index.html#silverpool).
+- The [学院路 panorama](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP) and [福怡路 panorama](https://map.baidu.com/#panoid=09004800122212280901068496P&panotype=street&heading=180&pitch=0&l=19&tn=B_NORMAL_MAP) show winter light and pavement seams. See [road finishes](road-wear.md), [the hospital median](fuyi.md) and [the gate approach](gate-approach.md) for photographs from several years. Baidu may require its own viewer to navigate to a panorama ID.
+
+The [solar calculation](../morning-light.js) uses Panyu latitude and longitude and interprets the ID timestamps as 28 December 2022, 08:20 and 09:01 China Standard Time. These approximate morning directions apply at the school and Fuyi ride starts. The game clock does not drive a historical sun simulation. Light through gaps in the canopy uses screen depth, so occluders outside the view do not contribute. The west lawn and hedge walk use a bright cloudy sky. Direction and cloud cover at the other photographs are visual estimates.
+
+## Verification
+
+Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser checks visit all nine references, pedal past both figures, and return to the map. The separate device check covers graphics recovery and the mobile canvas budget.

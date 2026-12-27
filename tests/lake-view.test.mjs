@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import tops from '../data/compact.json' with {type:'json'};
+import {yihuPlan} from '../lake-towers.js';
+import {lakeLook,lakePromenade,compactCrowns} from '../lake-view.js';
+import {reflectionBlocks} from '../lake-reflection.js';
+
+W.setData(data);
+W.prepRoads();
+const [height,ring]=data.water.find(w=>w[3]==='祈福湖'),level=height/100;
+const towers=tops.filter(t=>t.floors===30&&t.st===2&&t.p[0][1]>680&&t.p[0][1]<930&&
+  t.p[0][0]>100&&t.p[0][0]<750);
+
+test('the west lawn camera aligns the gold panels and both shelters in the portrait photograph',()=>{
+  const {x,z,d,p,yaw,focus,fov}=lakeLook('#lakeview',W.ground);
+  const c=new T.PerspectiveCamera(fov,.75,.1,9000),y=W.ground(x,z)+focus;
+  c.position.set(x+d*Math.cos(p)*Math.sin(yaw),y+d*Math.sin(p),z+d*Math.cos(p)*Math.cos(yaw));
+  c.lookAt(x,y,z);c.updateMatrixWorld();
+  assert.ok(!W.inside(W.pts(ring),c.position.x,c.position.z));
+  const check=(point,u,v,dx,dy)=>{
+    const projected=new T.Vector3(...point).project(c);
+    assert.ok(projected.z>0&&projected.z<1);
+    assert.ok(Math.abs((1+projected.x)*540-u)<dx);
+    assert.ok(Math.abs((1-projected.y)*720-v)<dy);
+  };
+  for(const [n,u,v] of [[13,365,652],[12,485,665],[11,580,632],[10,654,599],[9,768,569],[8,918,480]]){
+    const t=towers.find(b=>b.name===n+'座');
+    check(yihuPlan(t.p).P([0,27.58],t.top-4.5),u,v,28,36);
+  }
+  check([562,22,795],402,895,17,23);
+  check([384,22,803],827,903,17,23);
+});
+
+test('compact crowns and the reflected skyline follow all fourteen tower footprints',()=>{
+  const blocks=reflectionBlocks(tops,level);
+  assert.equal(blocks.length,14);
+  const panels=[];
+  compactCrowns({tops,buildings:data.buildings,box:(...a)=>{
+    if(a[7]==='#b58a48')panels.push(a);
+  }});
+  assert.equal(panels.length,14);
+  for(const [i,b] of blocks.entries()){
+    assert.ok(W.inside(towers[i].p,b.x,b.y));
+    assert.ok(b.z>17&&b.z<26);
+    assert.ok(Math.abs(b.w+level-towers[i].top-3)<.001);
+    assert.ok(Math.hypot(panels[i][1]-b.x,panels[i][3]-b.y)<19);
+  }
+});
+
+test('both sails, the ten arches and the west hedge have finite geometry clear of the roads',()=>{
+  const boxes=[],beams=[],items=[],meshes={};
+  const site={ground:W.ground,mats:{},items,box:(...a)=>boxes.push(a),cyl(){},solid(){},
+    beam:(...a)=>beams.push(a),V:(...p)=>new T.Vector3(...p),buf:m=>meshes[m]??=new W.Buf()};
+  lakePromenade(site,level);
+  assert.equal(beams.length,80);
+  for(const [,a,b] of beams)assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
+  const cloth=meshes.lakeCloth.geo();
+  assert.ok(cloth.boundingBox.min.y>level+3&&cloth.boundingBox.max.y<level+8);
+  for(const [,x,y,z,w,h,d] of boxes)assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y)&&W.roadGap(x,z)>1);
+  for(const {x,z,k} of items)if(k===2)assert.ok(!W.inside(W.pts(ring),x,z));
+});

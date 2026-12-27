@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {hedgeLift,hedgeWalk,hedgeBlocked,hedgeLook,walkFurniture} from '../hedge-walk.js';
+
+W.setData(data);
+W.prepRoads();
+const walls=[],batches={};
+const items=hedgeWalk({...W,walls,buf:k=>batches[k]??=new W.Buf()});
+const offset=(x,z)=>z+555.3-(x+84)*.7/183.7;
+
+test('hedge walk looks uphill from eye level above the middle of the flags',()=>{
+  const v=hedgeLook('#hedgewalk',W.ground);
+  const x=v.x+Math.sin(v.yaw)*Math.cos(v.p)*v.d;
+  const z=v.z+Math.cos(v.yaw)*Math.cos(v.p)*v.d;
+  const y=W.ground(v.x,v.z)+v.focus+Math.sin(v.p)*v.d;
+  assert.ok(Math.abs(offset(x,z)-3.67)<.001);
+  assert.equal(hedgeLift(x,z),.15);
+  assert.equal(hedgeLift(x,z-2),0);
+  assert.equal(hedgeLift(x,z+1),.095);
+  assert.ok(Math.abs(y-W.ground(x,z)-hedgeLift(x,z)-1.52)<.001);
+  assert.ok(W.ground(x+39,z+.15)-W.ground(x,z)>2);
+  assert.ok(hedgeBlocked({x,z,k:0})&&!hedgeBlocked({x,z,k:4}));
+  assert.equal(hedgeLook('#elsewhere',W.ground),undefined);
+});
+
+test('hedge collisions stay outside the path and roadway',()=>{
+  assert.equal(walls.length,13*4);
+  for(const [x,z,X,Z] of walls){
+    assert.ok(W.roadGap(x,z)>.2);
+    const a=offset(x,z),b=offset(X,Z);
+    assert.ok(Math.min(a,b)>4.01||Math.max(a,b)<3.33);
+    assert.ok(Math.min(a,b)>2.3&&Math.max(a,b)<5.7);
+  }
+  const cars=items.filter(t=>t.k===4);
+  assert.equal(cars.length,5);
+  for(const [i,{x,z}] of cars.entries()){
+    assert.ok(offset(x,z)+.92<2.3);
+    if(i)assert.ok(x-cars[i-1].x>5);
+  }
+  assert.ok(items.filter(t=>t.k===0).every(t=>offset(t.x,t.z)>4.8));
+});
+
+test('pavers and plant meshes fit the batch budget and the globes flank the gate',()=>{
+  let n=0;
+  for(const b of Object.values(batches)){
+    assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
+    assert.ok(b.I.subarray(0,b.ni).every(index=>index<b.nv));
+    n+=b.nv;
+  }
+  assert.ok(n>10000&&n<55000);
+  const lamps=[],walls=[];
+  walkFurniture({...W,box(){},cyl(){},ball:(...p)=>lamps.push(p),solid:(...p)=>walls.push(p)});
+  assert.equal(lamps.length,2);
+  assert.ok(lamps[0][1]<walls[0][0]&&lamps[1][1]>walls[0][0]);
+  assert.ok(offset(...walls[0])>5.6);
+});
+
+test('a changed survey skips the paving and furniture',()=>{
+  const roads=W.roads.with(599,{...W.roads[599],w:6});
+  assert.deepEqual(hedgeWalk({roads}),[]);
+  walkFurniture({roads});
+});

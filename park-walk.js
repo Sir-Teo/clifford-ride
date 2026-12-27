@@ -1,0 +1,253 @@
+// Local reconstruction from photos 4 and 5. The siting and the link
+// between the two views are illustrative. See docs/park-walk.md.
+import {seg} from './navigation.js';
+import {animals} from './park-animals.js';
+import * as T from './lib/three.module.min.js';
+
+export const parkCentre=[337,390];
+const [X,Z]=parkCentre;
+const begin=-27,end=21;
+const width=d=>1.06+4.6*T.MathUtils.smoothstep(d,-7,-2)*(1-T.MathUtils.smoothstep(d,5,10));
+const bend=d=>-.48+1.13*Math.sin(.505*d+.37)*T.MathUtils.smoothstep(Math.abs(d),4,9);
+const within=(x,z,pad)=>x>=X+begin&&x<=X+end&&Math.abs(z-Z-bend(x-X))<=width(x-X)+pad;
+// Join two gaps in the palms on the southern pavement of 环湖北路.
+// The first cross section at each end is shared with the brick path.
+const path=d=>[X+d,Z+bend(d)];
+const link=(d,x,turn)=>{
+  const curve=new T.CatmullRomCurve3([path(d),turn,[x,383.4],[x,376.46]]
+    .map(([a,b])=>new T.Vector3(a,0,b)));
+  return curve.getSpacedPoints(49).map(v=>[v.x,v.z]);
+};
+const links=[link(begin,303.3,[305.8,387]),link(end,361.8,[361.2,387.2])];
+export const parkRoute=[...links[0].slice(1).reverse(),
+  ...Array.from({length:49},(_,i)=>path(begin+i)),...links[1].slice(1)];
+
+function onLink(x,z,pad){
+  if(z<376.45||z>391||x<300||x>365||x>311&&x<357)return false;
+  const line=links[x<X?0:1];
+  for(let i=1;i<line.length;i++){
+    if(seg(x,z,line[i-1],line[i])[0]<1.06+pad)return true;
+  }
+  return false;
+}
+export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05);
+export const parkLift=z=>.097+.163*(1-T.MathUtils.smoothstep(z,376.6,380.3));
+export function parkLook(hash){
+  if(hash==='#tortoise')return {x:X+.3,z:Z-.21,focus:1.13,yaw:-Math.PI/2,p:.073,d:8.32,
+    fov:44,minHorizontalFov:51,minD:3.8};
+  if(hash==='#brickwalk')return {x:X-15,z:Z-.63,focus:.28,yaw:-Math.PI/2+.008,p:.131,d:10.8,
+    fov:50,minHorizontalFov:44,minD:3};
+}
+
+// Preserve a clear passage, with spreading crowns over the path.
+export function parkPlants(items){
+  for(const t of items)if(t.k<4&&onLink(t.x,t.z,.8)){
+    // Near the bend, moving laterally alone can put a trunk back on
+    // the paving. Leave room for its flared base in either direction.
+    if(t.z>386)t.z+=3.1;
+    else if(t.x<X)t.x=t.x<303.3?300.9:306.1;
+    else t.x=t.x<361.8?359.25:364.15;
+  }
+  for(const t of items)if(t.k<4&&within(t.x,t.z,1.25)){
+    const d=t.x-X,side=t.z>Z+bend(d)?1:-1;
+    t.z=Z+bend(d)+side*(width(d)+1.9+Math.cos(d)*.42);
+  }
+  // Low cover in the gaps between the more widely spaced palms.
+  for(let i=0;i<41;i++){
+    const d=-4+i*.79;
+    items.push({x:X+d,z:Z+7+.72*Math.sin(i**2),k:2,s:1.95+.85*Math.cos(i*2.7),
+      c:[.69,.79,.62]});
+  }
+  for(let i=0;i<24;i++){
+    const d=-19.5+1.48*i;
+    items.push({x:X+d,z:Z-7.12-.62*Math.cos(i),k:2,s:2.19+.65*Math.sin(i*2.),
+      c:[.81,.92,.73]});
+  }
+  for(const side of [-1,1]){
+    for(const d of [-26,-21.4,-16.3,-11,-6.5,1.2,7,12.8,18.4]){
+      const v=d+side*(.76+.85*Math.sin(2.49*d));
+      const u=side*(width(v)+1.25+Math.abs(Math.sin(v)))+bend(v);
+      items.push({x:X+v,z:Z+u,k:0,s:1.08+.29*Math.sin(v),crown:d>11||Math.sin(v*2)>.35?1:0,c:[.58,.65,.63]});
+    }
+    for(let i=0;i<100;i++){
+      const d=begin+.47*i;
+      if(i%3===1)items.push({x:X+d,z:Z+bend(d)+side*(width(d)+2.42+Math.sin(d*.4)),
+        k:2,s:1.1+.38*Math.sin(d*.77),c:[.78,.92,.85]});
+      items.push({x:X+d,z:Z+bend(d)+side*(width(d)+.69+.15*Math.sin(i)),
+        k:2,s:.45+.19*Math.cos(2*d),c:[1.18,1.12,.88]});
+    }
+  }
+}
+const up=[0,1,0];
+const uv=[[0,0],[0,1],[1,1],[1,0]];
+export function parkWalk(W){
+  const {ground,buf,lin,rng,mats,walls}=W,random=rng(4545);
+  animals(W,X,Z);
+  if(mats){
+    mats.parkStone=mats.kerb.clone();
+    mats.parkStone.roughness=.95;
+  }
+  const floor=(d,u,h=.095)=>[X+d,ground(X+d,Z+u)+h,Z+u];
+  const part=(name,p,c,n=up)=>buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
+  const point=(d,offset,h)=>floor(d,bend(d)+offset,h);
+  const edge=(d,side,o,h)=>point(d,side*(width(d)+o),h);
+  // Keep the mortar close to the ground triangle beneath each stone.
+  // A single chord across the plaza rises above the pavers on this slope.
+  const stone=['#b59781','#c3aa99','#bfa793','#b79d89','#b49a83','#ac9580'];
+  // The walk widens into a continuous pale centre with square stone
+  // flags to either side. Clip the last flag at the curved drainage slot.
+  const flags=['#999387','#948b80','#998f86','#96968e','#a1998d'];
+  function shade([x,,z]){
+    const d=x-X,u=z-Z;
+    const distance=width(d)-Math.abs(u-bend(d));
+    const edge=.59+.41*T.MathUtils.smoothstep(distance,0,.6);
+    // Soft light between overlapping crowns, mottled in the open centre.
+    const gap=.5+.21*Math.sin(x*2.25+z*3.3)+.16*Math.sin(z*1.7-x*1.37)+
+      .12*Math.cos(x*10+z*5.8)+.09*Math.cos(z*13-x*7.4);
+    return edge*(.56+.54*T.MathUtils.smoothstep(gap,.18,.9));
+  }
+  for(let i=0;i<300;i++){
+    const a=begin+i*.16,b=a+.16;
+    const court=a>=-7.16&&a<10.1;
+    const slab=(left,right,h,c,gap,joint)=>{
+      const f=(d,l,t)=>point(d,Math.max(-width(d),Math.min(width(d),l+t)),h);
+      const v=a+gap,w=b-joint;
+      const p=[f(v,left,.003),f(v,right,-.003),f(w,right,-.003),f(w,left,.003)];
+      const mesh=buf('parkStone',p[0][0],p[0][2]);
+      mesh.quad(...p,up,p.map(([x,,z])=>[x*1.4,z*1.4]),lin(c),undefined,p.map(shade));
+    };
+    const n=court?24:14;
+    for(let j=0;j<n;j++){
+      const f=k=>court?(k-12)*.48:(k-7)*1.06/7;
+      const l=f(j),r=f(j+1),w=Math.max(width(a),width(b));
+      if(l>=w||r<=-w)continue;
+      const paving=(d,l)=>point(d,T.MathUtils.clamp(l,-width(d),width(d)),.083);
+      part('plain',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#6b6156');
+      if(court){
+        const block=Math.floor(i/3);
+        const id=Math.floor(100*Math.abs(Math.sin(block*12.49+j*4.71)))%flags.length;
+        const paint=j>=10&&j<14?'#d3bfa6':flags[id];
+        slab(l,r,.098,paint,i%3?0:.004,i%3===2?.004:0);
+      }else{
+        const paint=(j===2||j===11)&&i%2?'#8a978b':stone[Math.floor(random()*6)];
+        slab(l,r,.097+.002*random(),paint,.003,.003);
+      }
+    }
+    for(const side of [-1,1]){
+      const strip=(l,r,h,c,m='plain')=>part(m,[edge(a,side,l,h),edge(a,side,r,h),edge(b,side,r,h),edge(b,side,l,h)],c);
+      strip(0,.31,.09,'#a2927b');
+      strip(.04,.215,.099,'#463e37','metal');
+      for(let k=0;k<4;k++){
+        const v=a+.04*k;
+        part('metal',[edge(v,side,.044,.104),edge(v,side,.211,.104),
+          edge(v+.023,side,.211,.104),edge(v+.023,side,.044,.104)],'#806a57');
+      }
+      part('plain',[edge(a,side,.31,.091),edge(a,side,.31,-.08),
+        edge(b,side,.31,-.08),edge(b,side,.31,.091)],'#988572',[0,0,side]);
+    }
+  }
+  for(const line of links){
+    const row=(i,v,h)=>{
+      const [x,z]=line[i],a=line[i-1]||line[0],b=line[i+1]||line[i];
+      const dx=b[0]-a[0],dz=b[1]-a[1],k=(x<X?-1:1)*v/Math.hypot(dx,dz);
+      return floor(x-X-(i?k*dz:0),z-Z+(i?k*dx:v),parkLift(z)+h);
+    };
+    for(let i=1;i<line.length;i++)for(let j=0;j<7;j++){
+      const l=2.12*(j/7-.5),r=l+2.12/7;
+      const tile=[row(i-1,l,0),row(i-1,r,0),row(i,r,0),row(i,l,0)];
+      const color=(j===1||j===5)&&i%2?'#8a978b':stone[Math.floor(random()*6)];
+      buf('parkStone',...line[i]).quad(...tile,up,uv,lin(color),undefined,[.69,.81,.9,.92]);
+      if(j===0||j===6){
+        const v=j===0?l:r;
+        part('plain',[row(i-1,v,0),row(i-1,v,-.33),row(i,v,-.33),row(i,v,0)],'#867966',[0,0,1]);
+      }
+    }
+  }
+  const disc=(u,d,w,l)=>{
+    const mesh=buf('plain',X+d,Z+u);
+    for(let j=0;j<10;j++)for(let i=0;i<48;i++){
+      const v=(k,r)=>{
+        const t=Math.PI*k/24;
+        return floor(d+r*l*Math.cos(t)/10,u+r*w*Math.sin(t)/10,.129);
+      };
+      const p=[v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)];
+      const shadow=p.map(q=>{
+        const dx=q[0]-X-d,dz=q[2]-Z-u;
+        const dist=u>0?Math.min(Math.hypot(dx,dz)-1.58,Math.hypot(dx+1.46,dz+.51)-.58):
+          Math.hypot((dx-dz)*.53,(dx+dz)*.71)-1;
+        return shade(q)*(.26+.74*T.MathUtils.smoothstep(dist,-.09,.62));
+      });
+      mesh.quad(...p,up,uv,lin(j===9?'#70806a':'#7e967a'),undefined,shadow);
+    }
+  };
+  disc(2.17,0,2.25,2.54);disc(-3.29,3.22,1.71,1.99);
+  // Rough courses in the retaining wall, with a thin coping.
+  for(let j=0;j<4;j++)for(let i=0;i<19;i++){
+    const d=-4+.69*i+(j%2)*.34,u=-6.41;
+    const h=j===3?1.08:j*.36-.05,r=j===3?.45:.36;
+    const a=d+.006,b=d+.684;
+    const c=j===3?'#928673':['#74695c','#686659','#827567'][i%3];
+    for(const s of [-1,1]){
+      const x=s<0?a:b;
+      part('plain',[floor(x,u-.5*r,h),floor(x,u+.5*r,h),
+        floor(x,u+.5*r,h+.365),floor(x,u-.5*r,h+.365)],c,[s,0,0]);
+      const z=u+s*r*.5;
+      part('plain',[floor(a,z,h),floor(b,z,h),floor(b,z,h+.365),floor(a,z,h+.365)],c,[0,0,s]);
+    }
+    part('plain',[floor(a,u-.23,h+.366),floor(b,u-.23,h+.366),
+      floor(b,u+.23,h+.366),floor(a,u+.23,h+.366)],c);
+  }
+  walls.push([X-4,Z-6.4,X+9.4,Z-6.4]);
+  // Low ribbed garden lights and arching strap leaves along the drain.
+  if(mats){
+    const lamp=mats.walkLens=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffd79b});
+    W.night.push([lamp,1.86,.06]);
+  }
+  for(let j=0;j<11;j++){
+    const d=-24+j*4.1,s=j%3===0?-1:1,u=bend(d)+s*(width(d)+.56);
+    const b=buf('metal',X+d,Z+u);
+    for(let k=0;k<10;k++){
+      const a=k*Math.PI/5,t=a+Math.PI/5;
+      const p=(a,y,r=.063)=>floor(d+r*Math.cos(a),u+r*Math.sin(a),y);
+      const n=[Math.cos(a+.314),0,Math.sin(a+.314)];
+      b.quad(p(a,-.1),p(t,-.1),p(t,.61),p(a,.61),n,uv,lin('#333932'));
+      part('walkLens',[p(a,.61),p(t,.61),p(t,.79),p(a,.79)],'#dbbd8e',n);
+      for(let h=0;h<=5;h++){
+        const y=.61+h*.035;
+        b.quad(p(a,y,.078),p(t,y,.078),p(t,y+.019,.078),p(a,y+.019,.078),n,uv,lin('#313833'));
+      }
+      part('metal',[p(a,.805,.078),p(t,.805,.078),p(t,.831,.012),p(a,.831,.012)],'#394038');
+    }
+  }
+  // Dry lanceolate leaves gather beside the iron grating.
+  for(let i=0;i<332;i++){
+    const d=begin+random()*(end-begin),a=random()*Math.PI*2;
+    const u=bend(d)+width(d)*(i%2?1:-1)*(1-random()**2);
+    const X0=.04+random()*.071;
+    const p=(l,r,h)=>floor(d+Math.cos(a)*l-Math.sin(a)*r,u+Math.sin(a)*l+Math.cos(a)*r,h);
+    const color=lin(['#a67a39','#766229','#7b532c','#d1974b'][i%4]);
+    buf('white',X+d,Z+u).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
+      up,uv,color,undefined,[.91,.62,1,.86]);
+  }
+  for(let i=0;i<430;i++){
+    const d=begin+random()*(end-begin),s=i%2?1:-1,u=bend(d)+s*(width(d)+.51+random()*.8);
+    const tall=i%16===0,L=tall?.92:.45;
+    const A=buf('white',X+d,Z+u);
+    for(let j=0;j<12;j++){
+      const a=j*2.4+d,x=Math.cos(a),z=Math.sin(a),l=L*(.65+random()*.6);
+      const w=tall?.038:.015,h=l*(.59+random()*.46);
+      // A tapered strip with an arched spine. Cutting each leaf across
+      // its width avoids filling the space underneath its curled tip.
+      const blade=(t,side)=>{
+        const f=t*l*.49,b=side*w*(.14+.86*Math.sin(t*2.87));
+        return floor(d+x*f-z*b,u+z*f+x*b,h*(1.65*t-.88*t*t+.11*Math.sin(t*Math.PI)));
+      };
+      const tone=lin(tall?['#759540','#607438','#93a349'][j%3]:['#4a643e','#496037','#3b5233'][j%3]);
+      for(let n=0;n<3;n++){
+        const t=n/3,q=(n+1)/3;
+        A.quad(blade(t,-1),blade(t,1),blade(q,1),blade(q,-1),[x*.67,.73,z*.67],
+          uv,tone,undefined,[.18+t,.12+.73*t,.12+.73*q,.18+q]);
+      }
+    }
+  }
+}

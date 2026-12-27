@@ -82,9 +82,12 @@ function finish({mats,cv,tx,rng}){
     const soak=1+.51*Math.sin(i*.19)+.46*Math.sin(i*.061+2.8)+.22*Math.sin(i*1.32);
     const drip=r()<.13?r()*.5:0;
     for(let j=0;j<64;j++){
-      const wet=soak*Math.exp(-j/6.7)+drip*Math.exp(-j/18);
+      // Water pools on the exposed parapet and runs down in bands.
+      // Keep stains continuous across adjacent tiles at the same height.
+      const lip=Math.exp(-Math.abs(j-2)*.31);
+      const wet=(.32+soak)*(.78*lip+.86*Math.exp(-j/7.4))+drip*Math.exp(-j/21);
       const pit=r()<.24*wet+.008?r()*122:0;
-      const v=Math.round(Math.max(62,251-r()*8-wet*(44+r()*40)-pit));
+      const v=Math.round(Math.max(62,249-r()*9-wet*(54+r()*40)-pit));
       g.fillStyle='rgb('+v+','+v+','+(v-3)+')';
       g.fillRect(i*8,j*8,7.55,7.55);
       if(wet>.14){
@@ -133,9 +136,9 @@ function finish({mats,cv,tx,rng}){
       vec2 st=vec2(atan(ray.z,ray.x)*.15915494+.5,asin(clamp(ray.y,-1.,1.))*.31830989+.5);
       // Filter the branches by the ray footprint. Longitude jumps at
       // the panorama seam and gives a false broad blur while riding.
-      float cone=82.*max(length(dFdx(ray)),length(dFdy(ray)));
+      float cone=61.*max(length(dFdx(ray)),length(dFdy(ray)));
       vec4 garden=textureLod(map,st,clamp(log2(max(cone,1.)),0.,5.));
-      diffuseColor*=vec4(garden.rgb*vec3(.50,.69,.61),garden.a);
+      diffuseColor*=vec4(garden.rgb*vec3(.39,.51,.43),garden.a);
     `);
   };
   mats.no2Canopy=layer;
@@ -160,19 +163,19 @@ export function no2Finish(env){
         ?uv(710+6*Math.floor(offset%(51-span/6)),512+row*6,span,U(h))
         :uv(4+Math.floor(offset%Math.max(1,1016-span)),row*8,span,Math.min(h*208,504-row*8));
       faces.quad(P(s,y,t),P(S,y,T),P(S,y+h,T),P(s,y+h,t),normals[i],texture,c,
-        undefined,[.93,.93,1,1]);
+        undefined,[.84,.84,.95,.95]);
     }
     for(const j of [0,1]){
       faces.quad(...edges.map(([s,t])=>P(s,y+j*h,t)),N(0,j*2-1,0),
         mosaic?uv(710,650,U(w),U(d)):uv(2,176,U(w),Math.min(U(d),320)),
-        c,undefined,j?undefined:[.67,.67,.67,.67]);
+        c,undefined,j?undefined:[.45,.45,.45,.45]);
     }
   }
   function paper(u,y,v,w,h,a,b,W,H,angle=0){
     const side=Math.cos(angle),up=Math.sin(angle);
     const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
       P(u+(i*w*side-j*h*up)/2,y+(j*h*side+i*w*up)/2,v));
-    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),white);
+    faces.quad(...pts,N(0,0,1),uv(a+1,b+1,W-2,H-2),angle?lin('#9f9290'):lin('#e4bbcf'));
   }
   return {tile,paper};
 }

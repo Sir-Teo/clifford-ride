@@ -98,7 +98,17 @@ The mapped cross streets skip 四街 and 十四街. The change from six to four 
 
 ## Balcony framing
 
-The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 63.21° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within nine pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Other screen shapes show a different horizontal crop.
+The [balcony view](https://teozeng.dev/clifford-ride/#garden) uses a 63.21° vertical field of view. At the supplied photograph’s 1280 × 960 framing the lower corners of the gate project within nine pixels of the reference. The inferred horizon is close to one quarter of the way down the image. These measurements constrain the camera angle. The distances to the street and school, the planting and the vehicle positions remain estimates. Landscape screens retain the measured pitch and vertical field of view.
+
+## Additional photographs of No. 2
+
+The later user photographs 7, 8 and 9 show the balcony towards 学院路, the gate from the street and the entrance from the courtyard. They informed the geometry and lighting directly. The original files stay outside the game.
+
+* In portrait, `#garden` tilts up and widens continuously to 78.71° at 9∶16. The nearest tower roof and the gold gate crest both fit in the frame. Low, warm light on the west wall is an artistic estimate for the daylight preset. The camera stays on the same balcony during rotation.
+* The oblique 16∶9 street view at `#no2` uses both globe lights and the high corner of the villa to constrain the viewpoint. Low hedges surround the service cabinet, with dark grout near the bases of the piers.
+* The 9∶16 `#portico` view uses the hoop, the lettering above the door and the upper coping as anchors. Rain streaks deepen along the exposed crown, the shaded doors have darker finishes and a branching evergreen reaches over the west side of the step. The small objects beside the entrance and the material colours are interpretations.
+
+The [projection checks](../tests/garden-lane.test.mjs) cover the globe centres, crest, lettering and hoop. The photographs cannot fix the exact lens, positions of parked cars or the distance between towers. The housing block with drying laundry in photograph 3 has no confirmed street address and was left out of the camera fit.
 
 ## Visible details
 

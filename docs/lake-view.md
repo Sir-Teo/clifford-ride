@@ -1,0 +1,19 @@
+# Looking across 祈福湖 from the west lawn
+
+[Open the lake view](../index.html#lakeview) or [use compact 3D](../index.html?quality=compact#lakeview). A 3:4 portrait viewport gives the closest comparison with the supplied Photo 1. The landscape view includes more of the trees and shoreline at both ends.
+
+## Locating the camera
+
+The curved row of towers with openwork roofs and gold diamonds identifies [倚湖湾](yihu-crowns.md). Looking east from the west shore puts the red-roofed shelter near the middle of the picture and the white fabric shelter to its right. The red shelter lines up with the existing boat landing at (562, 795). The round lookout on the west shore would sit behind this camera.
+
+For the initial fit, I compared the screen positions of seven tower emblems from 15座 to 8座 with the game footprints. The high branches partly obscure the first one. I used the two shelters to check the result and kept the camera on the grass at (281.4, 740), about 2.2 m above the terrain grid. These are estimated game coordinates. The image does not establish GPS coordinates, a camera model or the height of the photographer. At 1080 × 1440 the [projection checks](../tests/lake-view.test.mjs) allow 28 pixels horizontally and 36 vertically for the six clearer panels, plus 17 horizontally and 23 vertically for the shelters. The tower positions and storey counts are unchanged.
+
+## Shoreline and water
+
+The [shoreline model](../lake-view.js) adds a round landing with pale arches and a two-tier red roof, two curved white fabric peaks on the existing deck, stone posts, clipped shrubs and a planted bank. The tree types, exact spacing, number of supports and rear elevations are inferred. Compact mode uses the original [openwork crown geometry](../lake-towers.js) on 14 matching footprints and simplified panels and glazing.
+
+The [lake shader](../lake-reflection.js) estimates how much sky the 14 towers, trees and shelters obscure. Tower widths come from the footprint vertices and the heights follow the rendered roofs. Fine ripples break up their vertical bands. This approximation avoids a second render of the estate. It omits individual balcony and boat reflections. The other ponds keep their own materials.
+
+Run `node --test tests/lake*.test.mjs tests/shore*.test.mjs tests/tower-entry.test.mjs tests/yihu*.test.mjs` to check the camera alignment, shelter geometry, tower crowns and reflection data. Photo 1 is a visual reference and is not bundled with the game.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

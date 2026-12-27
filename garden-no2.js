@@ -43,7 +43,7 @@ export function gardenNo2(env){
     pane.quad(...vertices(-.104),N(-t,0,s),glassUV,tint,id,[.87,.98,.89,.7]);
     if(glare)buf('no2Canopy',x,z).quad(...vertices(-.093),N(-t,0,s),glassUV,white);
   }
-  const moss=[.159,.395,.326],blue=[.25,1.23,1.39],shade=[.05,.112,.106];
+  const moss=[.125,.283,.231],blue=[.33,.99,1.02],shade=[.05,.112,.106];
   for(let j=0;j<3;j++){
     const y=j*fh,head=j===2?2.67:2.78,sill=[.153,.235,.82][j],glass=[shade,moss,blue][j];
     windowWall([k,b],[a,b],y,sill,head,glass,.365,j===1);
@@ -92,6 +92,9 @@ export function gardenNo2(env){
   for(const h of [3.722,5.723])metal(left-.058,h,slider-.062,.088,.048,.092,grey);
   metal(k-.056,5.738,slider+.143,.098,.164,.218,grey);
   block(k-.066,5.782,slider+.253,.081,.076,.051,white,'white');
+  // Small white hood and dark lens tucked under the landing.
+  block(k-.066,5.765,slider+.317,.099,.086,.128,cream,'white',.32);
+  metal(k-.066,5.776,slider+.382,.061,.039,.013);
   tile(mid,fh-.194,(edge+f)/2,width,.211,edge-f,17);
   for(const y of [fh,high]){
     const top=y===high;
@@ -224,30 +227,44 @@ export function gardenNo2(env){
 // Pale twin doors, corner shoe cupboard and the side practice hoop.
 function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,width,fh,foundation,
   white,cream,stone,iron}){
-  const floor=-.158;
+  // Both levels of projecting slabs shelter this recess. Keep the
+  // cupboards and door in open shade even with shadows disabled.
+  const floor=-.158,shaded=lin('#96918e'),enamel=lin('#a7a5a1');
+  const jamb=lin('#a69d95'),lip=lin('#83786c');
   block((k-a)/2,foundation,(edge+f)/2,a+k,floor-foundation,edge-f,stone);
-  block((k-a)/2,floor,(edge+f)/2,a+k,.035,edge-f,cream);
-  block((k-a)/2,floor,f-.114,a+k,fh-floor,.228,lin('#c9bfae'));
+  block((k-a)/2,floor,(edge+f)/2,a+k,.035,edge-f,shaded);
+  block((k-a)/2,floor,f-.114,a+k,fh-floor,.228,lin('#786f65'));
   const face=edge-.017;
   for(const [i,u] of [left+.173,k-.173].entries()){
-    tile(u,foundation,face-.18,.346,2.441-foundation,.36,21,cream);
+    tile(u,foundation,face-.18,.346,2.441-foundation,.36,21,jamb);
     paper(u,1.245,face+.006,.264,1.982,i*78,520,68,504);
   }
-  tile(mid,2.441,face-.219,width,.528,.449,6,lin('#c6bbab'));
+  tile(mid,2.441,face-.219,width,.528,.449,6,lin('#8d7d72'));
   tile(mid,2.905,face-.055,width+.03,.132,.244,13,stone);
   paper(mid,2.679,face+.016,.836,.222,160,520,286,88);
   const door=f+.105;
   block(mid,-.113,door-.053,1.674,2.58,.105,iron,'metal');
   for(const s of [-1,1]){
-    block(mid+s*.392,-.088,door,.771,2.486,.047,lin('#d7d6d0'),'white');
-    metal(mid+s*.797,-.111,door+.006,.046,2.542,.078,cream);
+    block(mid+s*.392,-.088,door,.771,2.486,.047,lin('#84817f'),'white');
+    metal(mid+s*.797,-.111,door+.006,.046,2.542,.078,shaded);
   }
   paper(mid-.393,1.713,door+.032,.461,.461,472,536,208,208,Math.PI/4);
   metal(mid-.09,.702,door+.048,.055,.392,.06);
   metal(mid-.09,.788,door+.087,.027,.24,.055);
+  metal(mid-.09,.726,door+.089,.021,.042,.01,stone);
+  metal(mid-.09,.638,door+.103,.023,.087,.01,stone);
+  // Threshold nosing, kick plate and a shallow dish on the right.
+  block(mid,-.175,edge+.018,width-.7,.044,.044,lip,'white');
+  for(const s of [-1,1])metal(mid+s*.392,-.089,door+.029,.774,.027,.016,shaded);
+  const stand=mid+1.034;
+  block(stand,-.122,f+.207,.231,.022,.229,lip,'white');
+  block(stand,-.101,f+.076,.114,.346,.056,lin('#694635'),'white');
+  block(stand,-.101,f+.231,.115,.061,.116,lin('#443530'),'white');
+  metal(stand,-.041,f+.231,.166,.024,.154,lin('#774e38'));
+  metal(stand,-.018,f+.231,.122,.005,.108,iron);
   metal(mid+1.012,1.214,f+.055,.096,.174,.097);
   block(mid+1.012,1.505,f+.02,.112,.277,.042,lin('#96382b'),'white');
-  block(mid,-.122,f+.748,.814,.017,.453,lin('#772e32'),'white');
+  block(mid,-.122,f+.748,.814,.017,.453,lin('#582632'),'white');
   for(const s of [-1,1]){
     const u=mid-.573+s*.052;
     block(u,-.12,f+.675,.093,.039,.215,white,'white');
@@ -258,7 +275,7 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   }
   // Recessed cabinets under the practice board, topped by a stone lip.
   const c=(left-a)/2,w=a+left;
-  block(c,2.438,(f+edge)/2,w,.554,edge-f,cream);
+  block(c,2.438,(f+edge)/2,w,.554,edge-f,jamb);
   block(-a+.077,floor,(f+edge)/2,.154,2.606,edge-f,cream);
   tile(-a+.114,floor,edge-.086,.204,2.626,.153,19,white);
   tile(c,2.896,edge-.056,w,.182,.184,12,cream);
@@ -267,12 +284,14 @@ function entrance({block,P,N,x,z,buf,metal,lin,tile,paper,a,k,edge,f,left,mid,wi
   block(left-.594,.957,f+.013,.112,.107,.025,white,'white');
   block(left-.594,.983,f+.029,.075,.059,.011,stone,'white');
   for(let j=0;j<5;j++)
-    block(c+(j-2)*.453,-.073,f+.46,.439,.762,.044,white,'white');
+    block(c+(j-2)*.453,-.073,f+.46,.439,.762,.044,enamel,'white');
   block(c,.697,f+.245,w-.106,.038,.51,cream,'white');
   const unit=left-.269;
-  block(unit,.73,f+.26,.456,1.136,.485,white,'white');
-  for(let j=0;j<4;j++)
-    block(unit,.741+.28*j,f+.507,.42,.248,.034,cream,'white');
+  block(unit,.73,f+.26,.456,1.136,.485,shaded,'white');
+  for(let j=0;j<4;j++){
+    block(unit,.741+.28*j,f+.507,.42,.248,.034,enamel,'white');
+    metal(unit,.948+.28*j,f+.53,.18,.016,.015,lip);
+  }
   practiceHoop({u:left-.93,v:edge+.08,P,N,box:metal,block,buf,x,z,lin});
 }
 

@@ -440,7 +440,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
   mats.road=roadWear(PT('road',92,.6,1.25,1.5),false);
   mats.lane=roadWear(PT('worn',150,.35,.8,1.2),true);
-  {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${88+q()*26},${38+q()*22}%,${13+t*20+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
+  {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${76+q()*25},${32+q()*16}%,${12+t*18+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
   {const[c,g]=cv(256,128);g.fillStyle='#fff';for(let i=0;i<8;i++)g.fillRect(i*32+12,0,8,128);g.fillRect(0,0,256,9);g.fillRect(0,112,256,9);mats.rail=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.35,alphaToCoverage:true,side:T.DoubleSide,roughness:.45,metalness:.4})}
   {
     const [c,g]=cv(256);
@@ -1193,7 +1193,7 @@ export function makeWater(scene){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
-  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,D.items,ground,lv/100):waterMat;
+  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,D.items,ground,lv/100,tops):waterMat;
     const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
 }

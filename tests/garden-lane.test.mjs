@@ -107,6 +107,33 @@ test('the balcony framing matches both lower gate hinges in the 4:3 photo',()=>{
   assert.ok(Math.abs(horizon-249)<5);
 });
 
+test('street and portrait photos retain the gate, hoop, lettering and balcony horizon',()=>{
+  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
+  function check(cam,point,height,x,y,delta){
+    const q=point.project(cam),X=(1+q.x)*cam.aspect*height*.5,Y=(1-q.y)*height*.5;
+    assert.ok(q.z<1&&Math.hypot(X-x,Y-y)<delta,[X,Y,x,y].join(','));
+  }
+  const street=balconyCamera(G.gardenLook('#no2'),16/9);
+  for(const [u,x,y] of [[-1.935,520,451],[1.935,779,460]]){
+    const [X,Z]=G.courtPoint(u,0);
+    check(street,new Vector3(X,sill+1.757,Z),720,x,y,30);
+  }
+  const portico=balconyCamera(G.gardenLook('#portico'),9/16);
+  const home=tops.find(t=>t.gardenVilla.feature);
+  const {x,z}=home.gardenVilla;
+  check(portico,new Vector3(x+3.17,home.lo+3.057,z-6.481),1280,167,637,22);
+  check(portico,new Vector3(x+.79,home.lo+2.679,z-6.019),1280,458,690,26);
+  const aspect=9/16,adjust=G.portraitBalcony(aspect);
+  const cam=balconyCamera({...view,fov:adjust.fov},aspect);
+  const yaw=view.yaw+adjust.yaw,p=view.p+adjust.pitch;
+  cam.lookAt(cam.position.clone().add(new Vector3(
+    -Math.sin(yaw)*Math.cos(p),-Math.sin(p),-Math.cos(yaw)*Math.cos(p))));
+  cam.updateMatrixWorld();
+  check(cam,new Vector3(c.x,sill+1.951,c.z),1280,200,1060,30);
+  assert.equal(G.portraitBalcony(4/3).fov,G.gardenFov);
+  assert.equal(Math.abs(G.portraitBalcony(16/9).pitch),0);
+});
+
 test('the 16:9 rail view lines up the gate crest and no-entry sign',()=>{
   const cam=balconyCamera(G.gardenLook('#terrace'),16/9);
   const screen=v=>{

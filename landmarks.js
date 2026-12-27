@@ -1,3 +1,6 @@
+import {laundryFront} from './laundry-view.js';
+import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
+import {lakePromenade,compactCrowns} from './lake-view.js';
 import {trimBox} from './detail.js';
 import {makeJinfu} from './jinfu.js';
 import {westCampus} from './yuzheng-site.js';
@@ -696,11 +699,10 @@ function lake(){const wl=W.waters.find(w=>inside(w.o,300,600)),lv=wl?.y??ground(
   const iy=Math.max(ground(418,575),lv+.4);pavilion(418,575,7,6,3.1,.1,2.2,iy);
   // footbridge to the islet
   // boat pier: tiled arched pavilion, jetty with fingers, pedal boats
-  const py=Math.max(ground(562,795),lv+.7);pavilion(562,795,9,7,3.6,.7,2.6,py);const a=[557,789],b=[527,759];beam('plain',V(a[0],lv+.75,a[1]),V(b[0],lv+.75,b[1]),3.4,.22,'#a88a66');const r=rng(4),col=['#e0362c','#f2c12e','#2b7fc9','#f6f6f2','#ee7fa6','#3aa648'];
+  lakePromenade({ground,box,beam,V,buf,cyl,solid,mats,items:lakeItems},lv);
+  const a=[557,789],b=[527,759];beam('plain',V(a[0],lv+.75,a[1]),V(b[0],lv+.75,b[1]),3.4,.22,'#a88a66');const r=rng(4),col=['#e0362c','#f2c12e','#2b7fc9','#f6f6f2','#ee7fa6','#3aa648'];
   for(let i=0;i<6;i++){const t=.12+i*.16,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;for(const s of[-1,1]){const ex=x+s*6.4,ez=z-s*6.4;beam('plain',V(x,lv+.62,z),V(ex,lv+.62,ez),1.1,.16,'#b3966f');cyl('plain',ex,lv-1.5,ez,.13,2.8,'#6d5a42',8);for(const k of[.35,.8])for(const o of[1.7]){const X=x+(ex-x)*k+o*.7,Z=z+(ez-z)*k+o*.7,c=col[r()*6|0],q=PI/4+(r()-.5)*.3;put('white',new T.SphereGeometry(1,14,8,0,2*PI,PI/2,PI/2),at(X,lv+.42,Z,q,0,0,[.85,.55,1.5]),c);box('white',X,lv+.4,Z,1.3,.1,2.4,WH,q);if(r()<.6){for(const u of[-.55,.55])box('metal',X+u*Math.cos(q),lv+.5,Z-u*Math.sin(q),.05,1.3,.05,'#dddddd',q);box('white',X,lv+1.8,Z,1.45,.08,1.9,c,q)}else ball('white',X+Math.sin(q)*1.3,lv+1.2,Z+Math.cos(q)*1.3,.34,c,1.5)}}}
   pool(571,803,579,813,0);for(const[x,z,w,d,ry]of[[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13,.1],[329,820,7,7.5,0],[437.5,819.5,6,6,0],[525,477,10,7,0]]){if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;if(w<5){const y=ground(x,z);for(let i=0;i<8;i++){const t=i*PI/4;cyl('white',x+Math.cos(t)*3.2,y-.3,z+Math.sin(t)*3.2,.22,4,WH,12);solid(x+Math.cos(t)*3.2,z+Math.sin(t)*3.2,.4,.4)}cyl('white',x,y+3.6,z,3.8,.5,WH,28);put('tile',new T.SphereGeometry(3.3,24,10,0,2*PI,0,PI/2),at(x,y+4.1,z),'#ffd9c4');cyl('pave',x,y-.3,z,4.4,.5,[1,1,1],28)}else{const y=ground(x,z);box('plain',x,y-.5,z,w,4.2,d,'#f1e4cc',ry);solid(x,z,w,d,ry);for(let i=0;i<4;i++){const u=(i-1.5)*w/4.4;for(const s of[-1,1])box('glass',x+u*Math.cos(ry)+s*d/2*Math.sin(ry),y+.9,z-u*Math.sin(ry)+s*d/2*Math.cos(ry),2.4,1.9,.12,[.8,.9,.95],ry)}hip(x,y+3.65,z,w+2.4,d+2.4,3.4,ry)}}
-  {const x=384,z=803,y=Math.max(ground(x,z),lv+.4);for(const s of[-1,1])for(const t of[-1,1])cyl('white',x+s*4,y,z+t*4,.12,3,WH,8);pyr('white',x,y+3,z,10.5,3.6,[.97,.97,.95]);
-    for(const o of[-3.6,3.6])put('white',new T.ConeGeometry(3.4,2.6,20,1,true),at(x,y+4.2,z+o),[.97,.97,.95]);box('pave',x,lv-1.4,803.5,15,1.8,20,'#c9bfa9');for(const[a,b,w,d]of[[x-7.3,803.5,.12,20],[x+7.3,803.5,.12,20],[x,793.7,14.6,.12]]){box('white',a,lv+1.3,b,w,.1,d,WH);box('white',a,lv+.85,b,w,.06,d,WH);solid(a,b,w+.1,d+.1)}}
   const G=(x,z)=>Math.max(ground(x,z),lv+.35),slab=(x0,z0,x1,z1,c,draw)=>patch(x0,z0,x1,z1,8,(g,w,d)=>{if(draw)draw(g,w,d);else{g.fillStyle=c;g.beginPath();g.roundRect(0,0,w,d,2);g.fill()}g.globalCompositeOperation='source-atop';speck(g,w,d,w*d*3|0,.06)},.06),disk=(c1,c2,k=.6)=>(g,w,d)=>{g.fillStyle=c1;g.beginPath();g.ellipse(w/2,d/2,w/2,d/2,0,0,7);g.fill();g.fillStyle=c2;g.beginPath();g.ellipse(w/2,d/2,w/2*k,d/2*k,0,0,7);g.fill()};
   // north shore: wading pool, sand clearing, lookout shelter
   slab(258,387,280,409,'',disk('#cdbb95','#9fd0e4',.82));{const y=G(269,398);fountain(269,398,3.4,2);for(let i=0;i<5;i++){const a=i*1.26+.4;put('white',new T.SphereGeometry(1.1,14,8,0,2*PI,0,PI/2),at(269+Math.cos(a)*7,y+.05,398+Math.sin(a)*7),['#e8b23a','#d9574a','#4f9d6a'][i%3])}}
@@ -760,7 +762,7 @@ function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||
 function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.add((X/10>>2)+','+(Z/10>>2));const cars=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(car.has(((x>>2)+i)+','+((z>>2)+j)))return true;return false};
   for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
     for(let i=0;i<n;i++){const l=L/n,P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o],a=P(i*l,1.7),b=P((i+1)*l,1.7),m=P((i+.5)*l,1.7),h=P((i+.5)*l,2.15);
-      const G=roadGap(m[0],m[1]);if(G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}
+      const G=roadGap(m[0],m[1]);if(hedgeBlocked({x:m[0],z:m[1],k:2})||G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}
       const ya=ground(a[0],a[1]),yb=ground(b[0],b[1]);if(Math.abs(ya-yb)>.8){open=true;continue}
       const column=([x,z],y,gate)=>{
         const h=gate?2.02:walkup?1.63:1.15,w=gate?.42:.3;
@@ -832,6 +834,7 @@ export function makeDquDoors(homes,segments=walls){
 }
 
 export function makeGarden(compact=false){
+  walkFurniture({roads:W.roads,ground,box,cyl,ball,solid});
   gardenLane({compact,ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
@@ -883,6 +886,11 @@ export function compactLandmarks(scene){
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,{...o,pixelsPerMetre:60});
   const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
   compactRetail(site);
+  const lake=W.waters.find(w=>inside(w.o,300,600));
+  if(lake){
+    lakePromenade({...site,beam,V,items:lakeItems},lake.y);
+    compactCrowns({tops,box,buildings:W.D.buildings});
+  }
   if(W.D.hospitalNorth)makeHospitalJunction(site);
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
   // The compact roof export retains the office name and floor datum.
@@ -904,6 +912,7 @@ export function compactLandmarks(scene){
   schoolGarage(school);
   schoolCanopy(school);
   makeSchoolSports(school,W.D);
+  laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
 }
 export function makeLandmarks(scene){
   S=scene;
@@ -1037,5 +1046,6 @@ export function makeLandmarks(scene){
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night});
   schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();lake();M('lake');
+  laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
   {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}

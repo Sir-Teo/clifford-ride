@@ -9,7 +9,7 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {paintPlates} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
-import {gardenPlants,streetPlants,banyanRoots} from './garden-plants.js';
+import {gardenPlants,streetPlants,banyanRoots,porticoTree} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
 import {gardenRowFrontage,gardenRowGateX} from './garden-row-frontage.js';
@@ -26,6 +26,12 @@ export function courtPoint(u,v){
 }
 // Matched to the 4:3 reference using the gate feet and the horizon.
 export const gardenFov=63.21;
+// The portrait photo looks over the same balcony towards the tops of
+// the towers. Leave the measured 4:3 frame and all wider views intact.
+export function portraitBalcony(aspect){
+  const t=Math.max(0,Math.min(1,(1.18-aspect)/.6175));
+  return {pitch:-.372*t,yaw:-.097*t,fov:gardenFov+15.5*t};
+}
 const yaw=-.5903,p=.28787,d=18.52;
 export const gardenView={x:206.36-Math.sin(yaw)*Math.cos(p)*d,
   z:-508.68-Math.cos(yaw)*Math.cos(p)*d,yaw,p,d};
@@ -43,12 +49,14 @@ export function gardenLook(hash){
     case '#pan18':return {...laneLook(0,0,66.4),...streetPan(0)};
     case '#street18':return laneLook(-.192,.017,66.4);
     case '#canopies':return laneLook(.869,-.092,59);
-    case '#no2':return {x:209.94,z:-515.6,d:5.18,
-      yaw:2.826,p:-.154,focus:2.44,fov:69};
+    // Oblique view from the east, triangulated from the two globe lamps
+    // and the narrow return pier in the 16:9 photograph.
+    case '#no2':return {x:210.14,z:-515.39,d:7.44,
+      yaw:2.07,p:-.209,focus:2.84,fov:52};
     case '#terrace':return {x:209.154,z:-515.6,d:8.5665,
       yaw:-.294,p:.252,focus:3.12644,fov:52.6};
-    case '#portico':return {x:210.27,z:-506.9,d:7.60,
-      yaw:-3.063,p:-.346,focus:4.05,fov:74};
+    case '#portico':return {x:210.70,z:-506.92,d:5.84,
+      yaw:3.0302,p:-.3245,focus:3.646,fov:92.8};
     // South-facing loggias on 十一街 and the covers along the service court.
     case '#fuhua':return {x:488,z:-215,d:29,minD:15,yaw:-.79,p:.35,focus:7.2,fov:43};
     // South-facing pediments on 十二街 and the paired terraces on 十街.
@@ -257,6 +265,25 @@ for(const side of [-1,1])for(let i=0;i<7;i++){
     if(j&&i<4)gardenTrees.push({x,z,k:2,s:1.32+.15*phase,lift:1.06+.38*phase,
       c:side===1?[1.36,1.53,.81]:[1.28,1.16,1.04]});
   }
+}
+// The clipped hedge turns out around the service cabinet. The short
+// shoots in front of its door stay below the tap and the number plate.
+for(const side of [-1,1])for(let i=0;i<7;i++){
+  const [x,z]=courtPoint(side*(1.94+i*.448),.67+.083*Math.sin(4*i));
+  gardenTrees.push({x,z,k:2,s:.706+.062*Math.cos(2.6*i),lift:.098,
+    azimuth:i*2.4,c:i%3?[1.58,1.55,.84]:[1.26,1.4,.69]});
+}
+// The west evergreen extends towards the front step. Its fringe hides
+// part of the right balcony from the gate, leaving the entrance clear.
+const porticoCrown=[
+  [2.81,-6.31,.54,1.37],[2.43,-6.68,1.58,1.41],[1.85,-6.91,2.23,1.28],
+  [1.15,-7.02,2.85,1.06],[.32,-7.16,3.12,1.18],[.26,-7.41,3.83,1.17],
+  [.49,-7.61,4.38,1.02],[1.09,-7.21,3.62,1.16],[2.75,-6.12,2.27,1.56],
+  [.58,-7.22,2.43,1.25],[.68,-6.94,2.22,.97],[.27,-6.97,3.47,1.19]
+];
+for(const [i,[u,v,h,s]] of porticoCrown.entries()){
+  const [x,z]=courtPoint(u,v);
+  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*2.4,c:[.61,.76,.43]});
 }
 // Back the glossy tips of the tall evergreen with an inner crown.
 for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
@@ -654,6 +681,7 @@ export function gardenLane(env){
   }
   gardenGate({...env,...COURT});
   gardenPlants({...env,...COURT});
+  porticoTree({...env,...COURT},porticoCrown);
   streetPlants({...env,...COURT});
   banyanRoots(env,banyans);
   signs(env);

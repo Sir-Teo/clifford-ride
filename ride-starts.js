@@ -1,6 +1,7 @@
 // Existing street bookmarks store a starting location and heading in world
 // coordinates. Resolve building clearances at placement time, as for map taps.
 const starts={
+  '#parkride':[311.3,389.52,1.571],
   '#maingate':[-154.4,-571.6,3.135],
   '#metrob':[770.12,-973.32,1.9368],
   '#ride18':[157.986048,-519.371766,1.567187],

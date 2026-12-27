@@ -1,0 +1,90 @@
+// Serve the repository, then set CHROMIUM_PATH and run node tests/photo-views.cjs.
+// Exercise the public buttons and real WebGL draws with a fixed game clock.
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {writeFileSync}=require('node:fs');
+const {join}=require('node:path');
+
+async function run(browser,quality){
+  const page=await browser.newPage({viewport:{width:600,height:800},reducedMotion:'reduce'});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{
+    if(m.type()==='error'&&/THREE|WebGL|shader|Ride startup/i.test(m.text()))errors.push(m.text().slice(-440));
+  });
+  await page.addInitScript(()=>{
+    const raf=window.requestAnimationFrame;
+    window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
+  });
+  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
+  url.searchParams.set('quality',quality);
+  await page.goto(url.href);
+  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
+  const select=page.locator('#gardenFacing');
+  const render=async(label,n=5)=>{
+    const result=await page.evaluate(([n,capture])=>{
+      for(let i=0;i<n;i++)ride.tick(.05);
+      ride.render();
+      const {cam,bike,R,S}=ride;
+      const sun=S.children.find(o=>o.isDirectionalLight);
+      return {mode:ride.mode,quality:ride.quality,x:bike.x,z:bike.z,v:bike.v,
+        frame:capture?R.domElement.toDataURL():null,tri:R.info.render.triangles,
+        fov:cam.fov,eye:cam.position.toArray(),light:sun.intensity,err:R.getContext().getError()};
+    },[n,!!process.env.RIDE_PROOF]);
+    const {frame,...state}=result;
+    console.log(label,JSON.stringify(state));
+    if(frame)writeFileSync(join(process.env.RIDE_PROOF,quality+'-'+label+'.png'),Buffer.from(frame.split(',')[1],'base64'));
+    assert.equal(state.quality,quality);
+    assert.equal(state.err,0);
+    assert.ok(state.tri>5000);
+    assert.ok(state.eye.every(Number.isFinite));
+    assert.deepEqual(errors,[]);
+    return state;
+  };
+  await page.click('#bPlaces');
+  await page.click('#photoViews');
+  assert.equal(await select.inputValue(),'#lakeview');
+  const lake=await render('lakeview');
+  assert.ok(Math.abs(lake.eye[0]-281.4)<.01&&Math.abs(lake.eye[2]-740)<.01);
+  for(const label of ['hedgewalk','laundry','garden','pan18','no2','portico','brickwalk','tortoise']){
+    await select.selectOption('#'+label);
+    assert.equal(await select.inputValue(),'#'+label);
+    const shot=await render(label);
+    assert.equal(shot.mode,'air');
+    if(label==='pan18')assert.ok(await page.isVisible('#panControls'));
+    if(label==='laundry')assert.ok(shot.light>lake.light);
+    if(label==='garden'||label==='tortoise')assert.ok(shot.fov>45);
+  }
+  await page.setViewportSize({width:1000,height:600});
+  await render('plaza');
+  await page.click('#gardenRide');
+  const start=await render('parkride');
+  assert.equal(start.mode,'ride');
+  assert.ok(Math.abs(start.x-311.3)<.05);
+  assert.ok(Math.abs(start.z-389.52)<.05);
+  assert.ok(start.light>lake.light);
+  await page.keyboard.down('w');
+  const passing=await render('approach',100);
+  assert.ok(passing.x>324&&passing.x<336);
+  const out=await render('past',89);
+  await page.keyboard.up('w');
+  assert.ok(out.x>342&&Math.abs(out.z-start.z)<.15);
+  assert.ok(out.v>1);
+  await page.click('#bMap');
+  await render('map',60);
+  await page.click('#bPlaces');
+  await page.click('#photoViews');
+  await render('again');
+  await page.click('#gardenMap');
+  const map=await render('exit',60);
+  assert.ok(map.eye[1]>500&&map.light>lake.light);
+  assert.equal(await page.isVisible('#gardenStop'),false);
+  assert.deepEqual(errors,[]);
+  await page.close();
+}
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  try{await run(browser,process.env.RIDE_QUALITY||'compact')}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

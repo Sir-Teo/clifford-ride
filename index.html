@@ -82,6 +82,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #places{border:0;border-radius:20px;padding:0;width:min(520px,94vw);background:#17302b;color:white}
 #places::backdrop{background:#08121099}
 #places>div{padding:20px}
+#photoViews{flex:none;margin-left:auto;background:#f6dbac;color:#182f28;padding:9px 12px;border-radius:10px}
 #places header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
 #pHeading{margin:0;font-size:22px;line-height:1.2}
 #closePlaces{width:44px;height:44px;flex:none;font-size:25px;border-radius:50%;background:#2c5048}
@@ -246,7 +247,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   </div>
 </dialog>
 <dialog id="places" aria-labelledby="pHeading">
-  <div><header><h2 id="pHeading"></h2><button id="closePlaces" autofocus>×</button></header>
+  <div><header><h2 id="pHeading"></h2><button type="button" id="photoViews"></button><button id="closePlaces" autofocus>×</button></header>
     <div id="placeList"></div>
   </div>
 </dialog>

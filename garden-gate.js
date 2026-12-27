@@ -123,7 +123,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     for(const [a,d] of [[0,1],[1,0],[0,-1],[-1,0]]){
       const corner=(s,t)=>point(u+(a+s*d)*half,base+t,(d-s*a)*half);
       b.quad(corner(-1,0),corner(1,0),corner(1,height),corner(-1,height),
-        [dx*a-dz*d,0,dz*a+dx*d],uv,lin(tint),undefined,[.84,.89,1,.98]);
+        [dx*a-dz*d,0,dz*a+dx*d],uv,lin(tint),undefined,base<.1?[.61,.66,.88,.86]:[.77,.82,1,.98]);
     }
   }
   function pier(p){
@@ -142,6 +142,10 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   // Left-hand utility cabinet, escutcheon and water service valve.
   block(-1.935,.402,.238,.342,.784,.012,'#594d42');
   block(-1.935,.41,.246,.327,.768,.012,'#b8a793');
+  // Folded edges and a fine drain slot below the cabinet front.
+  for(const a of [-1,1])block(-1.935+a*.157,.415,.252,.009,.75,.004,'#887565');
+  block(-1.935,1.173,.253,.33,.012,.033,'#cbb49b');
+  block(-1.935,.432,.253,.291,.011,.003,'#6f6055');
   block(-1.806,1.099,.254,.042,.056,.006,'#ebe4ce','plain');
   for(const h of [.481,1.02])block(-2.099,h,.249,.012,.084,.015,iron);
   ring(-1.799,1.032,.256,.012,.005,black);
