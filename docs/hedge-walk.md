@@ -11,3 +11,7 @@ Run `node --test tests/hedge-walk.test.mjs` to check the camera, slope, clearanc
 The clipped crown and sides have separate surface coordinates. A small shared leaf texture supplies the pale central rib and the finer curved veins. Side shoots break up the hedge above the lower red-green planting. The wall-side sedges spread and curl at different angles. Their colours, spacing and shape are inferred from Photo 2.
 
 The two bracket lamps cast light onto the tiled posts, flags and leaves within six metres of the side passage. Light levels are inferred from the daylight photo. The clipped hedge uses its own textured material, separate from the low leaves under the lamps in 千色园.
+
+Across the parked cars, Photo 2 shows a red tiled gable and a pale arch. The model uses a pair of pitched tile fields, a curved masonry opening and a grille. The slim outreach lamp farther uphill and the triangular yellow panel give the slope two more points of reference. The symbol on the panel is unclear, so the panel has no inscription. The gate dimensions, infill, exact positions and lamp output are estimates.
+
+The near trunk partly screens a two-part slatted shutter. Dark and red bands distinguish the two hedge markers. Extra leaf clusters follow the tops and ends of the short crosswise hedges, and pale leaves interrupt the deeper green clumps near the trunk. These details share the existing materials in both modes.

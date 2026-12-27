@@ -94,3 +94,29 @@ test('only the two brackets light the hedge near the side passage',async()=>{
     assert.ok(peak>4000&&peak<65535,key);
   }
 });
+
+test('the opposite arch, sign plate and uphill lamp clear the path and roadway',()=>{
+  const boxes=[],solids=[],poles=[],plate=new W.Buf();
+  walkFurniture({...W,box:(...args)=>boxes.push(args),solid:(...args)=>solids.push(args),
+    cyl:(...args)=>poles.push(args),ball(){},buf:()=>plate});
+  const gate=solids.find(([x,z])=>offset(x,z)<0);
+  assert.ok(gate);
+  for(const [x,z,w,d] of solids){
+    for(const a of [-.5,.5])for(const b of [-.5,.5]){
+      const u=offset(x+a*w,z+b*d);
+      assert.ok(u<-2.3||u>4.01);
+      assert.ok(W.roadGap(x+a*w,z+b*d)>.2);
+    }
+  }
+  const pitched=boxes.filter(([,x,,z,w,,,,,,angle])=>offset(x,z)<0&&w>1.5&&angle);
+  assert.ok(pitched.some(q=>q[10]<0)&&pitched.some(q=>q[10]>0));
+  assert.ok(poles.some(([,x,,z,,height])=>height>4&&offset(x,z)<-2.3));
+  assert.equal(plate.nv,6);
+  assert.equal(plate.ni,6);
+  for(let i=0;i<plate.nv;i++){
+    const [x,y,z]=plate.P.subarray(i*3,i*3+3);
+    const u=offset(x,z);
+    assert.ok(u>2.3&&u<3.33);
+    assert.ok(y-W.ground(x,z)>1.8);
+  }
+});
