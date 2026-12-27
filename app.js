@@ -3,6 +3,9 @@ import {parkWalk,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './pa
 import {photoNames,photoLook,cloudCover} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
+import {blocksMetroBParking} from './metro-b-approach.js';
+import {isVehicleShed} from './north-landmarks.js';
+import {compactGrounds} from './compact-grounds.js';
 import {compactBlocks} from './compact-blocks.js';
 import {jinfuBlocked} from './jinfu-plan.js';
 import {westCampus,onWestCampus} from './yuzheng-site.js';
@@ -137,7 +140,7 @@ import {setGardenReflection,setGardenLettering} from './garden-no2-finish.js';
 import {panDuration,streetPan,panOffset} from './garden-pan.js';
 import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
-import {compactLandmarks,makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
+import {compactSite,compactLandmarks,makeLandmarks,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
@@ -432,7 +435,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
-  hedgeBlocked(t)||
+  blocksMetroBParking(t)||hedgeBlocked(t)||
   (D.jinfu&&jinfuBlocked(t))||
   (D.yuzheng&&(onWestCampus(t)||onYuzhengSports(t)))||
   (D.kangyi&&acrossKangyiEntry(t,W.roads))||
@@ -475,14 +478,20 @@ if(compact){
   // Both rows on 18th Street use the original models, including their
   // gates, fences, courts and balconies. Avoid a second shell through them.
   for(const t of outlines){
-    if(t.street18)continue;
+    if(t.street18||isVehicleShed(t,D))continue;
     W.tops.push(t);
-    for(let j=0;j<t.p.length;j++)W.walls.push([...t.p[j],...t.p[(j+1)%t.p.length]]);
   }
   outlines=null;
-  compactBlocks(W.tops,W);
 }else W.makeBuildings();
 W.makeWater(S);
+const grounds=compact?compactGrounds(compactSite(S)):null;
+if(grounds){
+  // The fitted campus models register only physical edges. In particular
+  // the gallery roofs must not create an invisible wall across the path.
+  for(const {p} of grounds.blocks)
+    for(let i=0;i<p.length;i++)W.walls.push([...p[i],...p[(i+1)%p.length]]);
+  compactBlocks(grounds.blocks,W);
+}
 parkWalk(W);
 const walkItems=hedgeWalk(W);
 await step(85);
@@ -565,6 +574,7 @@ if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
 items.push(...gateTrees());
+if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenScooters,...gardenTrees);
 if(schoolRoad)items.push(...xueyuanCars());

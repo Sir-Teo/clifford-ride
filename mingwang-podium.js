@@ -143,6 +143,22 @@ function front(W,p,i,h){
       }
       const surround=red&&j%4!==2?rust:buff;
       part(u,.4,transom-.15,w,.21,h-transom-.47,surround);
+      if(W.compact){
+        // The intermediate fins are as narrow as 29 mm. Preserve their
+        // shadow line with a dark back and four separate panes in one draw.
+        const glass=W.buf('mingGlass',...at(u,.624));
+        const panel=(l,r,v,low,high,tint)=>glass.quad(
+          point(l,v,low),point(r,v,low),point(r,v,high),point(l,v,high),
+          [s,0,-c],[[0,0],[1,0],[1,1],[0,1]],W.lin(tint));
+        panel(u-w/2+.25,u+w/2-.25,.598,transom+.22,h-1.08,iron);
+        const stride=(w-.62)/4;
+        for(let k=0;k<4;k++){
+          const a=u+(k-2)*stride+.03;
+          panel(a,a+stride-.06,.657,transom+.36,h-1.25,(j+k)%3?'#435b66':'#52707d');
+        }
+        part(u,.662,transom+1.59,w-.51,.087,.085,iron,'metal');
+        continue;
+      }
       for(const v of [-1,1]){
         part(u+v*(w/2-.11),.547,transom-.07,.053,.105,h-transom-.84,red?'#762f25':ochre);
         for(let k=1;k<6;k++)part(u+v*(w/2-.117),.565,transom-.09+k*.825,.203,.043,.021,slate,'metal');
@@ -255,6 +271,10 @@ function front(W,p,i,h){
     }
     for(const sign of [-1,1]){
       const l=u+sign*(step/2-.112);
+      if(W.compact){
+        part(l,off-.09,low-.36,.224,.696,transom-low-.17,buff);
+        continue;
+      }
       part(l,off-.09,low-.36,.224,.696,transom-low-.17,buff);
       part(l,off+.253,low,.226,.038,.436,slate,'metal');
       for(let k=1;k<=4;k++)part(l,off+.269,low+k*.84,.226,.019,.023,ochre);
@@ -360,7 +380,9 @@ export function mingwangLobby(W,{x,z,name},numbers){
   for(let i=-4;i<=4;i++)part(i*1.12,1.972,3.329,.072,.036,1.96,bone,'courtGlow');
   part(0,3.172,2.79,2.15,.993,.159,brass,'metal');
   const point=(u,h)=>[x+u,g+h,z+3.258];
-  W.buf('blockNumber',x,z).quad(point(-1.02,2.85),point(1.02,2.85),
+  if(!numbers)W.sign(name,x,g+3.285,z+3.258,0,2.04,.87,
+    {fg:'#ffe8b1',bg:'#163c3a',serif:true,glow:.82});
+  else W.buf('blockNumber',x,z).quad(point(-1.02,2.85),point(1.02,2.85),
     point(1.02,3.72),point(-1.02,3.72),[0,0,1],numbers.get(name),[1,1,1]);
   W.sign('祈福名望天下',x,y+2.53,z+1.11,0,10.73,2.49,
     {fg:'#eac388',bg:'#302a2a',serif:true,fill:.62,glow:1.08});

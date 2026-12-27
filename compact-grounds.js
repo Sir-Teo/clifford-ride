@@ -1,0 +1,125 @@
+// Compact streets retain the entrance, sports field and landscape builders
+// used by the survey. Register their roof rings locally so the generic shells
+// don't end up closing off cloisters or filling the glass of a school gate.
+import {northernSite} from './north-landmarks.js';
+import {trimBox} from './detail.js';
+import {makeCultureClub} from './culture-club.js';
+import {makeEstatesSchool} from './estates-school.js';
+import {makeYuxiu} from './yuxiu.js';
+import {makeYuxian} from './yuxian.js';
+import {westCampus} from './yuzheng-site.js';
+import {makeYuzhengSchool} from './yuzheng-school.js';
+import {makeYuzhengGate} from './yuzheng-gate.js';
+import {makeYuzhengWalk} from './yuzheng-walk.js';
+import {makeYuzhengVerge} from './yuzheng-verge.js';
+import {makeYuzhengYard} from './yuzheng-yard.js';
+import {makeYuzhengSports} from './yuzheng-sports.js';
+import {makeYuzhengForecourt} from './yuzheng-forecourt.js';
+import {makeJinfu} from './jinfu.js';
+import {makeLakeStreet} from './lake-street.js';
+import {makeLakeside} from './lakeside-school.js';
+import {makeXiaofengGrounds} from './xiaofeng-site.js';
+import {fireStation} from './fire-station.js';
+import {kangyiFrontages} from './kangyi.js';
+import {pearlFountain} from './kangyi-fountain.js';
+import {SphereGeometry} from './lib/three.module.min.js';
+import {kangyiInfill} from './kangyi-infill.js';
+import {makeMingduGate} from './mingdu-gate.js';
+import {makeMingduCourt} from './mingdu-court.js';
+import {huoliGate} from './huoli-gate.js';
+import {makeHuoliLake} from './huoli-lake.js';
+import {eastGate} from './huoli2-gate.js';
+import {makeCrescent} from './crescent-club.js';
+import {makeBreezePools} from './breeze-pools.js';
+import {breezeSigns} from './breeze-signs.js';
+import {makeShanPark} from './shan-park.js';
+import {makeHaiqingPark} from './haiqing-park.js';
+import {makeYuePark} from './yue-park.js';
+
+function reducedSite(e){
+  // Use the existing instanced trim batch for small untextured projections.
+  // Keep plaster on walls, columns and fascias large enough to show the tiles.
+  const near=northernSite(e);
+  const box=(mat,x,y,z,w,h,d,...rest)=>
+    near.box(mat==='plain'&&trimBox(w,h,d)?'white':mat,x,y,z,w,h,d,...rest);
+  return {...e,box,tops:[],
+    cyl:(mat,x,y,z,r,h,c,n=14,r1=r)=>e.cyl(mat,x,y,z,r,h,c,Math.min(n,r>.4?16:7),r1),
+    sign:(t,x,y,z,ry,w,h,o)=>e.sign(t,x,y,z,ry,w,h,{...o,pixelsPerMetre:Math.min(42,480/w)}),
+    cv(w,h=w){
+      const [c,g]=e.cv(w/4,h/4);
+      g.scale(.25,.25);
+      return [c,g];
+    },
+    patch(x,z,X,Z,px,...args){
+      const area=(X-x)*(Z-z);
+      // Doubles sidelines are only 75 mm wide. Reserve finer sampling
+      // for those painted court slabs instead of the surrounding paths.
+      const density=Math.min(px,px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
+      return e.patch(x,z,X,Z,density,...args);
+    }
+  };
+}
+
+// Match the centimetre precision and winding of tools/compact-map.mjs.
+// Avoid mutating the roof list used for water reflections and navigation.
+export function remainingBlocks(outlines,built){
+  const key=p=>p.flat().map(n=>Math.round(n*100)).join(',');
+  const rings=new Set(built.map(t=>key(t.p)));
+  return outlines.filter(t=>!rings.has(key(t.p)));
+}
+
+export function compactGrounds(site){
+  const e=reducedSite(site),{D,mats}=e,items=[];
+  mats.lobbyGlass??=mats.foyer;
+  mats.shop??=mats.foyer;
+  if(D.cultureClub)items.push(...makeCultureClub(e,D.cultureClub));
+  if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
+  if(D.yuxiu)items.push(...makeYuxiu(e,D.yuxiu));
+  if(D.yuxian)makeYuxian(e,D.areas.slice(144,148));
+  if(D.jinfu)makeJinfu(e);
+  if(D.yuzheng){
+    // The south-facing galleries have a solid-colour glass and brick path
+    // that avoids allocating the desktop classroom and lettering atlases.
+    makeYuzhengSchool({...e,cv:null},westCampus);
+    makeYuzhengGate(e,westCampus);
+    makeYuzhengYard(e,westCampus);
+    makeYuzhengForecourt(e,westCampus);
+    items.push(...makeYuzhengWalk(e,westCampus),...makeYuzhengVerge(e));
+    makeYuzhengSports(e);
+  }
+  if(D.lakeside)items.push(...makeLakeside(e));
+  if(D.lakeStreet)items.push(...makeLakeStreet(e));
+  if(D.xiaofeng)items.push(...makeXiaofengGrounds(e));
+  for(const [record,draw] of [[D.fireStation,fireStation],
+    ...(D.kangyiInfill||[]).map(b=>[b,kangyiInfill])]){
+    if(!record)continue;
+    const p=e.pts(record[4]);
+    for(let i=0;i<p.length;i++)e.walls.push([...p[i],...p[(i+1)%p.length]]);
+    draw(e,p,record);
+    e.tops.push({p});
+  }
+  if(D.kangyi){
+    const globe=new SphereGeometry(1,7,4);
+    const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);
+    items.push(...kangyiFrontages({...e,ball},D.kangyi.sites));
+    pearlFountain(e);
+  }
+  if(D.mingdu){
+    makeMingduGate(e);
+    items.push(...makeMingduCourt(e));
+  }
+  if(D.huoli){
+    huoliGate(e);
+    items.push(...makeHuoliLake({...e,tops:site.tops}));
+  }
+  if(D.huoli2)eastGate(e);
+  if(D.crescent)items.push(...makeCrescent(e));
+  if(D.shan)items.push(...makeShanPark(e,D.shan.sites));
+  if(D.haiqing)items.push(...makeHaiqingPark(e,D.haiqing.sites));
+  if(D.yue)items.push(...makeYuePark(e,D.yue.sites));
+  if(D.breeze){
+    items.push(...makeBreezePools(e));
+    breezeSigns(e);
+  }
+  return {items,blocks:remainingBlocks(site.tops,e.tops)};
+}

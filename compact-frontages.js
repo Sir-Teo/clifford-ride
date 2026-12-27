@@ -1,0 +1,220 @@
+// Keep all window lights and frontage panels in the two existing home
+// sheets. The upper 128 pixels hold five kinds of street-level details.
+import {villas} from './garden-lane.js';
+import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
+import {bquDoor} from './bqu-site.js';
+import {bquGate} from './bqu-gardens.js';
+import {cquGate} from './cqu-gardens.js';
+import {hujingGate} from './hujing-gardens.js';
+import {rowDoors} from './equ-row.js';
+import {terraceFences} from './equ-gardens.js';
+import {equPoint} from './equ-site.js';
+import {hupanWestDoor} from './hupan-west.js';
+import {hupanEastDoor,hupanEastGarage} from './hupan-east.js';
+import {hujingCover} from './hujing-survey.js';
+import {terraceSurvey} from './cqu-roofs.js';
+
+export function frontagePaint(g){
+  const fill=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const iron='#34302f';
+  fill(0,0,512,128,'#eeeae0');
+  for(let x=0;x<512;x+=4)fill(x,0,.42,128,'#5147345c');
+  for(let y=0;y<128;y+=4)fill(0,y,512,.46,'#483f3c61');
+  // Black and brass gate, blue nameplate, recessed glass blocks.
+  for(const [x,w,y,h] of [[14,68,13,111],[230,84,0,70]]){
+    g.clearRect(x,y,w,h);
+    for(let i=x;i<x+w;i+=7){
+      fill(i,y,1.85,h,iron);
+      fill(i+.2,y,.42,h,'#aeae9f');
+    }
+    for(const j of [y+7,y+19,y+h-14,y+h-4])fill(x,j,w,2.5,iron);
+    for(let i=x+4;i<x+w-1;i+=7){
+      g.beginPath();g.ellipse(i,y+h-9,3.36,5,0,0,7);
+      g.lineWidth=.87;g.strokeStyle=iron;g.stroke();
+    }
+  }
+  for(const x of [14,46,79])fill(x,13,3,110,iron);
+  for(const x of [42,51])fill(x,62,2.5,13,'#d5aa5c');
+  for(const x of [2,83,98,211,224,314,320,408]){
+    fill(x,1,11,126,'#f2f0e9');
+    fill(x+9,3,2,123,'#bfbfb8');
+    fill(x,3,11,3,'#6b655e59');
+    fill(x,1,11,2,'#fffefa');
+  }
+  fill(83,13,10,9,'#145591');fill(85,16,6,2,'#ffffda');
+  fill(108,26,104,46,'#767f7b');
+  for(let i=0;i<11;i++)for(let j=0;j<4;j++){
+    const x=110+i*9,y=28+j*10;
+    fill(x,y,8,9,'#9db9b1');fill(x+1,y+1,6,7,'#4c7878');
+    fill(x+1,y+7,6,1,'#c1d3c7');fill(x+2,y+2,3,2,'#ffffff46');
+  }
+  fill(328,9,81,39,'#526764');fill(329,10,79,33,'#819e97');
+  for(let x=330;x<410;x+=19)fill(x,10,1.4,34,'#d4ddd7');
+  fill(328,43,81,3,'#575653');
+  // Ribbed roll-up door with a narrow strip of clerestory glass.
+  fill(416,0,96,128,'#565855');fill(420,8,88,117,'#c4c3b7');
+  for(let i=12;i<126;i+=12){
+    fill(420,i,88,1.6,'#898379');fill(420,i+2,88,1,'#e8e5d5');
+  }
+  for(let i=425;i<500;i+=16)fill(i,15,14,6,'#435555');
+  fill(416,2,95,7,'#363533ab');fill(0,117,416,11,'#37372f21');
+}
+
+// Round exactly as tools/compact-map.mjs does. A revised outline gets the
+// generic facade until its site and the export agree again.
+const ring=s=>s.p.map(([x,z])=>[Math.round(x*100),Math.round(z*100)]).join(' ');
+export function frontageIndex(D,tops){
+  const map=new Map(),present=new Set(tops.filter(t=>t.st===0&&!t.street18&&t.p?.length>=3).map(ring));
+  for(const kind of ['aqu','bqu','cqu','hujing','equ','hupan','garden']){
+    const entries=kind==='garden'?villas:D?.[kind]?.sites;
+    if(!entries)continue;
+    const keys=entries.map(ring);
+    for(const [i,s] of entries.entries()){
+      if(!present.has(keys[i]))continue;
+      // A door at the edge of a mirrored pair opens by its shared pier.
+      const terrace=kind==='aqu'||kind==='bqu';
+      const row={kind,s,door:terrace?bquDoor(s):0};
+      if(terrace||kind==='cqu'){
+        if(present.has(keys[i-1]))row.west=s.westBase;
+        if(present.has(keys[i+1]))row.east=s.eastBase;
+      }
+      map.set(keys[i],row);
+    }
+  }
+  return t=>t.st===0&&!t.street18?map.get(ring(t)):undefined;
+}
+
+const tile=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
+const spans={gate:[1,95],blocks:[97,223],rail:[225,319],glass:[321,415],garage:[417,511]};
+const coverColours={pale:'#e6e2d8',blue:'#97a6ab',dark:'#6d615a'};
+
+export function frontage({kind,s},t,B,R,{ground,lin,walls}){
+  const wall=lin('#f7f6ed'),v=s.side,step=lin('#e3d9c5');
+  const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
+  const at=([x,z],h)=>[x,h,z];
+  // Store only the outward face. The gate is a cut-out texture, so
+  // daylight, parked cars and the recessed door show between the bars.
+  function panel(a,b,n,style,height,base,finish=wall){
+    const [u,U]=spans[style].map(i=>i/512);
+    const y=base??ground(...a)-.11,Y=base??ground(...b)-.11;
+    B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
+      [[u,.756],[U,.756],[U,.995],[u,.995]],finish,undefined,[.56,.57,.99,.98]);
+    if(style!=='garage')walls?.push([...a,...b]);
+  }
+  function deck(u,d,width,depth,c){
+    const y=t.top+.064;
+    const p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>at(point(u+i*width/2,d+j*depth/2),y));
+    R.quad(...p,[0,1,0],[[0,0],[width/3,0],[width/3,depth/3],[0,depth/3]],lin(c));
+  }
+  if(kind==='hupan'){
+    const west=s.front>0,f=s.front,w=s.width,front=s.p[west?0:2][0]+f*.038;
+    const X=u=>[front,s.z+f*u],n=[f,0,0];
+    const car=west?-.19*w:hupanEastGarage(s),door=west?hupanWestDoor(s):hupanEastDoor(s);
+    const half=w*(west?.23:.175);
+    const y=west?Math.min(t.lo,ground(front,s.z)+.42):t.lo;
+    // Solid backing hides the stock sill below elevated doors.
+    const low=Math.min(...s.p.map(q=>ground(...q)))-.24;
+    const strip=(l,r,h,H,d=0)=>{
+      const p=(u,y)=>[front+f*d,y,s.z+f*u];
+      R.quad(p(l,h),p(r,h),p(r,H),p(l,H),n,tile,wall,undefined,[.67,.67,.94,.95]);
+    };
+    strip(-w/2,w/2,low,t.lo+3.13,-.022);
+    panel(X(car-half),X(car+half),n,'garage',2.69,y-.04,west?wall:lin('#70827f'));
+    const l=X(door-.86),r=X(door+.86);
+    B.quad(at(l,t.lo),at(r,t.lo),at(r,t.lo+2.9),at(l,t.lo+2.9),n,
+      [[.297,.001],[.453,.001],[.453,.16],[.297,.16]],wall);
+    for(const u of [door-1,door+1])strip(u-.132,u+.132,t.lo,t.lo+3.08,.17);
+    strip(-w/2,w/2,t.lo+2.94,t.lo+3.14,.26);
+    // The slim houses on the west have a straight side terrace. Opposite
+    // them the dark balustrade bows out above the garage.
+    const y1=t.lo+3.13,y2=y1+.87,reach=west?.41:.67;
+    const bay=(u,h,d)=>[front+f*d,h,s.z+f*u];
+    const a=west?.088*w:car-half-.2,b=west?.47*w:car+half+.2;
+    const points=west?[[a,reach],[b,reach]]:[[a,.14],[(a+b)/2,reach],[b,.14]];
+    for(let i=1;i<points.length;i++){
+      const [u,d]=points[i-1],[U,D]=points[i];
+      const p=bay(u,y1,d),q=bay(U,y1,D),nx=U-u,nz=d-D,len=Math.hypot(nx,nz);
+      const screen=west||s.index%3!==1;
+      const [left,right]=screen?[.638,.79]:[.448,.605];
+      B.quad(p,q,bay(U,y2,D),bay(u,y2,d),[f*nx/len,0,f*nz/len],
+        [[left,.891],[right,.891],[right,.989],[left,.989]],screen?lin('#accac8'):wall);
+      R.quad(bay(u,y1,0),p,q,bay(U,y1,0),[0,1,0],tile,step);
+    }
+    return;
+  }
+  if(kind==='equ'){
+    if(!s.side)return;
+    // A single elevation over a 75 m run buries some doors on the
+    // incline. Keep a separate sill at every surveyed entrance.
+    const doors=rowDoors(s,ground),depth=v*s.d/2,w=s.w/s.n;
+    const n=[-v*Math.sin(s.a),0,v*Math.cos(s.a)];
+    const panelAt=(a,b,y,Y,u,U)=>{
+      const l=equPoint(s,a,depth),r=equPoint(s,b,depth);
+      B.quad(at(l,y),at(r,y),at(r,Y),at(l,Y),n,[[u,.001],[U,.001],
+        [U,t.floors*3/16-.002],[u,t.floors*3/16-.002]],wall,undefined,[.66,.66,1,1]);
+    };
+    for(const [i,{u,base}] of doors.entries()){
+      const a=i*w-s.w/2,b=a+w,y=base-.06;
+      if(s.k==='V'){
+        const mirror=u<(a+b)*.5;
+        panelAt(a,b,y,t.top,mirror?.5:0,mirror?0:.5);
+      }else{
+        panelAt(a,b,y,t.top,0,.75);
+      }
+      const L=equPoint(s,a,depth),H=equPoint(s,b,depth);
+      R.quad(at(L,ground(...L)-.2),at(H,ground(...H)-.2),at(H,y),at(L,y),n,tile,
+        lin('#b8ad9c'),undefined,[.6,.6,.93,.93]);
+    }
+    for(const {l,r,d} of terraceFences(s,doors))
+      panel(equPoint(s,l,d),equPoint(s,r,d),[-v*Math.sin(s.a),0,v*Math.cos(s.a)],'rail',1.85);
+    return;
+  }
+  if(kind==='garden'){
+    for(const g of s.quarters??[s]){
+      const x=gardenRowGateX(g),h=gardenRowGateHalf(g),z=g.edge,f=g.front;
+      const n=[0,0,f],l=g.x-g.width/2,r=g.x+g.width/2;
+      panel([x-h,z],[x+h,z],n,'gate',1.83);
+      for(const [a,b] of [[l,x-h],[x+h,r]])panel([a,z],[b,z],n,'rail',1.68);
+      for(const sign of [-1,1]){
+        const X=sign===1?r:l;
+        panel([X,z],[X,g.z+f*(g.depth/2-.24)],[sign,0,0],'blocks',1.21);
+      }
+      const p=[[x-h,z+f*.5],[x+h,z+f*.5],[x+h,z-f*2],[x-h,z-f*2]]
+        .map(([X,Z])=>[X,ground(X,Z)+.075,Z]);
+      R.quad(...p,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],step);
+    }
+    return;
+  }
+  const lake=kind==='hujing',shared=kind==='cqu';
+  const {u=0,v:d,half}=lake?hujingGate(s):shared?cquGate(s):bquGate(s);
+  const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:2.24;
+  // On the narrow mirrored A/B plans the last 21 cm is the gate pier.
+  // Include that strip in the gate instead of squeezing another wall into it.
+  const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
+  panel(start,end,n,'gate',height);
+  const style=lake?'glass':shared||s.seed%3===1?'rail':'blocks';
+  for(const sign of [-1,1]){
+    const far=point(sign*a,d),near=sign<0?start:end;
+    if(Math.abs(near[0]-far[0])>.36)panel(near,far,n,style,height-.32);
+    if(sign<0?s.first:s.last)
+      panel(far,point(sign*a,lake?4.05:11.4),[sign,0,0],lake?'glass':'blocks',height-.32);
+    if(lake){
+      const q=hujingCover(s,sign);
+      if(q.width)deck(q.u,q.v,q.width,q.depth,coverColours[q.kind]);
+    }
+  }
+  // Short clay awnings alternate with converted open doorways.
+  if(!lake&&s.seed%6===0){
+    const y=height-.11;
+    const p=(a,z,h)=>at(point(a,d+z),ground(...point(a,d))+y+h);
+    R.quad(p(u-half,-.32,.074),p(u+half,-.32,.074),p(u+half,.33,-.077),p(u-half,.33,-.077),
+      [0,.974,v*.226],[[0,.5],[1,.5],[1,0],[0,0]],lin('#bb7050'));
+  }
+  if(shared){
+    const survey=terraceSurvey(s);
+    if(survey)for(const sign of [-1,1]){
+      const tint=sign<0?survey.west:survey.east;
+      if(tint.startsWith('#'))deck(sign*a*.57,5.7,a*.77,8.64,tint);
+    }
+  }
+}

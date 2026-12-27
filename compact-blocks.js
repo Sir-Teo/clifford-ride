@@ -1,6 +1,9 @@
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {tileRepair} from './cqu-roofs.js';
+import {frontageIndex,frontage,frontagePaint} from './compact-frontages.js';
+import {isOffice,isTerminal} from './north-landmarks.js';
 import {clubFootprint,clubParapet} from './water-club.js';
 
 // Preserve the compact map and collision rings. Replace the graphics only
@@ -33,6 +36,13 @@ function windows(high,night){
     const fade=g.createLinearGradient(0,y,0,y+h);
     fade.addColorStop(0,a);fade.addColorStop(1,b);
     rect(x,y,w,h,fade);
+  }
+  if(!high){
+    frontagePaint(g);
+    for(const ctx of [g,lamp]){
+      ctx.translate(0,128);
+      ctx.scale(1,.75);
+    }
   }
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){
     g.save();lamp.save();
@@ -67,7 +77,7 @@ function windows(high,night){
         rect(l===x+3?l+26:l+2,79,2,13,'#deb570');
       }
     }else{
-      wash(x,y,w,h,high?'#86a9bc':'#75b1ab',high?'#26353f':'#1b3432');
+      wash(x,y,w,h,high?'#86a9bc':'#9ab2b5',high?'#26353f':'#46565a');
       // Partial blinds, curtain folds and frames are independent of the tint.
       if(id%3===1)for(let t=y+4;t<y+h*.68;t+=4)rect(x,t,w,3,'#d4d8cdc0');
       if(id%3===2||id===8)for(let k=0;k<7;k++){
@@ -96,6 +106,18 @@ function windows(high,night){
         rect(x-6,y+h+3,w+12,5,'#e1ded2');
         wash(x-6,y+h+8,w+12,10,'#221b167d','#221b1600');
       }
+      // The A and B terraces have arches over the second floor.
+      // Two columns also let C move that detail to the upper floor.
+      if(!high&&((i===0&&j===2)||(i===2&&j===1))){
+        for(const ctx of [g,lamp]){
+          ctx.fillStyle=ctx===g?'#f5f2ea':'#000';
+          ctx.beginPath();ctx.moveTo(11,15);ctx.lineTo(117,15);
+          ctx.lineTo(117,66);ctx.bezierCurveTo(103,6,25,6,11,66);
+          ctx.closePath();ctx.fill();
+        }
+        g.beginPath();g.moveTo(16,66);g.bezierCurveTo(20,7,108,7,112,66);
+        g.lineWidth=6;g.strokeStyle='#e9e5d9';g.stroke();
+      }
       if(narrow&&j!==0){
         rect(94,84,29,22,'#0005');rect(92,82,29,20,'#cfcebf');
         g.beginPath();g.arc(103,92,8,0,Math.PI*2);g.fillStyle='#676d6d';g.fill();
@@ -106,6 +128,7 @@ function windows(high,night){
     g.restore();lamp.restore();
   }
   const m=new T.MeshLambertMaterial({map,vertexColors:true,emissive:0xffffff,emissiveMap,emissiveIntensity:0});
+  if(!high)m.alphaTest=.41;
   m.shareKey='compact-windows';
   night?.push([m,.82]);
   return m;
@@ -132,21 +155,30 @@ const plaster=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
 const homes=['#e5e2d6','#eeeae3','#e8dfcf','#f8f5ed','#e2ddd5'];
 const towers=['#e5dbca','#e8e5de','#f3f0eb','#e1dacf','#edddc6'];
 
-function terrace(B,p,top,tones,wall,lin){
+function terrace(B,p,top,tones,wall,lin,row){
   // These strips run east-west, with side walls exactly on the party lines.
   const [a,b,c,d]=p.map(([x,z])=>[x,top-1.45,z]);
   const left=[a[0],top,(a[2]+d[2])/2],right=[b[0],top,(b[2]+c[2])/2];
+  const repair=row?.kind==='cqu'?tileRepair(row.s):null;
   const run=Math.abs(a[2]-d[2])/2,hyp=Math.hypot(run,1.45),u=(b[0]-a[0])/2.5;
   for(const [west,east] of [[a,b],[d,c]]){
     const south=west[2]>left[2],colour=lin(cover[tones[+south]]||cover['.']);
     const uv=[[0,0],[u,0],[u,hyp/2.5],[0,hyp/2.5]];
     const n=south?1:-1;
     west[2]+=n*.08;east[2]+=n*.08;
-    B.quad(west,east,right,left,[0,run/hyp,n*1.45/hyp],uv,colour,undefined,[.73,.73,1,1]);
+    const slope=(a,b,c,d,col)=>B.quad(a,b,c,d,[0,run/hyp,n*1.45/hyp],uv,col,undefined,[.73,.73,1,1]);
+    if(repair){
+      const middle=(a,b)=>a.map((v,i)=>(v+b[i])*.5);
+      const e=middle(west,east),r=middle(left,right),patch=lin(repair[1]);
+      slope(west,e,r,left,repair[0]<0?patch:colour);
+      slope(e,east,right,r,repair[0]>0?patch:colour);
+    }else slope(west,east,right,left,colour);
     B.quad([west[0],top-1.59,west[2]],[east[0],top-1.59,east[2]],east,west,
       [0,0,n],plaster,[.58,.52,.42]);
   }
   for(const [u,v,r,n] of [[a,d,left,-1],[b,c,right,1]]){
+    // Interior gables share their bottom edge with the wall below.
+    if((n<0?row?.west:row?.east)!=null)continue;
     const first=B.nv;
     for(const q of [u,v,r])B.v(...q,n,0,0,.15,.15,...wall);
     B.tri(first,first+1,first+2);
@@ -203,13 +235,14 @@ function fins(B,x,z,ex,ez,n,count,L,lo,top){
   }
 }
 
-export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
+export function compactBlocks(tops,env){
+  const {buf,mats,ground,lin,night,D}=env,match=frontageIndex(D,tops);
   bindShopRows(tops,D);
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
   mats.compactRoof=roofMaterial();
   for(const t of tops){
-    if(t.fuyi)continue;
+    if(t.fuyi||isOffice(t,D)||isTerminal(t,D))continue;
     const {p,lo,st}=t;
     // The survey maximum is the north hall. The simplified shell at
     // the clock must end at the parapet supporting the west guard.
@@ -227,11 +260,14 @@ export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
     const seed=Math.abs(Math.round(cx*137+cz*321));
     const wall=lin(t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
+    const row=match(t),site=row?.s;
+    if(row)frontage(row,t,B,R,env);
     let y;
-    if(t.terrace&&p.length===4&&top-lo>2){
-      terrace(R,p,top,t.terrace,wall,lin);
+    const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
+    if(pitched&&p.length===4&&top-lo>2){
+      terrace(R,p,top,t.terrace||'rd',wall,lin,row);
       y=top-1.45;
-    }else if(home&&!t.flat&&Math.abs(area)<1200&&top-lo>4){
+    }else if(home&&!t.flat&&row?.kind!=='hupan'&&row?.kind!=='equ'&&Math.abs(area)<1200&&top-lo>4){
       const tile=t.gardenVilla?'#be6248':['#ba7157','#ab6652','#b88065','#94533e'][seed%4];
       y=hip(R,p,top,Math.abs(area)*.5,edge,lin(tile));
     }
@@ -245,6 +281,7 @@ export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
     for(let i=0;i<p.length;i++){
       // The terminal's glazed south facade takes the place of this wall.
       if(t.terminal&&i===2)continue;
+      if(row?.kind==='equ'&&site.side&&i===(site.side<0?0:2))continue;
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
@@ -254,11 +291,34 @@ export function compactBlocks(tops,{buf,mats,ground,lin,night,D}){
         R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));
         continue;
       }
-      const count=Math.max(1,Math.round(L/(t.terrace?2.4:3.36)));
-      const entry=t.terrace?i===0:edge===i;
+      // The matching wall of the higher neighbour closes the party line.
+      // Keep the outer two gables of each run and every stepped return.
+      if(site&&(t.terrace||row.kind==='cqu')&&(i===1||i===3)){
+        const neighbour=i===1?row.east:row.west;
+        if(neighbour!=null){
+          if(site.base<=neighbour)continue;
+          if(pitched){
+            const start=R.nv;
+            for(const q of [[x,bottom,z],[X,bottom,Z],[X,y,Z],[(x+X)/2,top,(z+Z)/2],[x,y,z]])
+              R.v(...q,...n,.15,.15,...wall);
+            R.tri(start,start+1,start+2,start,start+2,start+4,start+2,start+3,start+4);
+            continue;
+          }
+        }
+      }
+      const entry=t.terrace||row?.kind==='cqu'?i===2:row?.kind==='hujing'?i===13:edge===i;
+      if(entry&&row?.kind==='cqu'){
+        // Mirror the two flats about a single shared stair. One atlas
+        // column has the upper arch, the other the second-floor arch.
+        const u=site.n<17?.75:0,U=.375,m=(x+X)/2,M=(z+Z)/2;
+        for(const [a,b] of [[x,z],[X,Z]])B.quad([a,bottom,b],[m,bottom,M],[m,y,M],[a,y,b],
+          n,[[u,.002],[U,.002],[U,.56],[u,.56]],wall,undefined,[.64,.64,1,1]);
+        continue;
+      }
+      const count=entry&&t.terrace?2:Math.max(1,Math.round(L/(t.terrace?2.4:3.36)));
       const start=home?(entry?1-Math.floor(count/2):2+(seed+i)%Math.max(1,4-count)):(seed+i)%4;
-      const flip=t.terrace&&entry&&seed%2;
-      const u=(start+(flip?count:0))/4,U=(start+(flip?0:count))/4,v=home?0:seed%4/4,V=v+floors/4;
+      const flip=t.terrace&&entry&&(site?row.door>0:seed%2);
+      const u=(start+(flip?count:0))/4,U=(start+(flip?0:count))/4,v=home?.002:seed%4/4,V=home?floors*3/16-.002:v+floors/4;
       const trim=L<1.7||st===4&&i%2===1;
       const uv=trim?plaster:[[u,v],[U,v],[U,V],[u,V]];
       const shade=floors<8?.59:.75;

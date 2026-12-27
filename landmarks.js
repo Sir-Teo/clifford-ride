@@ -1,3 +1,6 @@
+import {metroApproach} from './metro-b-approach.js';
+import {compactStreets} from './compact-streets.js';
+import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
@@ -228,7 +231,7 @@ const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1
 // arched pavilion with a tiled roof
 function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=Math.sin(ry);for(const i of[-1,1])for(const j of[-1,1]){const u=i*(w/2-.4),v=j*(d/2-.4),X=x+u*c+v*s,Z=z-u*s+v*c;box('plain',X,y-.4,Z,.6,h+.4,.6,'#f1e4cc',ry);solid(X,Z,.6,.6,ry)}box('plain',x,y+h-.5,z,w,.6,d,'#f1e4cc',ry);box('plain',x,y+.02,z,w+.6,.14,d+.6,'#cdbfa6',ry);hip(x,y+h+.08,z,w+1.4,d+1.4,rise,ry)}
 // ---------- the main gate
-function gate(){
+function gate(print=sign){
   const z=-529,y=ground(-139,z),b=5.1,h=2.3;
   for(const [x0,x1] of [[-168,-158],[-158,-141],[-137,-120.6],[-120.6,-110]]){
     const x=(x0+x1)/2,w=x1-x0;
@@ -238,14 +241,14 @@ function gate(){
     gateGrille({box,buf,lin},x,y,z,w);
     for(const s of [-1,1]){
       const gold=w>12;
-      sign(gold?'祈　福　新　邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,
+      print(gold?'祈　福　新　邨':'CLIFFORD ESTATES',x,y+b+h*.5,z+s*1.23,s>0?0:PI,
         gold?9:w*.86,gold?1.5:.95,{fg:'#ac803a',serif:!gold,glow:.5});
     }
   }
   for(const x of [-168,-158,-120.6,-110])gatePier({box,cyl,solid},x,y,z);
-  gateTower({box,beam,V,cyl,pyr,sign,solid},-139,y,z);
+  gateTower({box,beam,V,cyl,pyr,sign:print,solid},-139,y,z);
   for(const x of [-145.2,-131.3])gateFlag({buf,lin,cyl},x,y,z);
-  gateApproach({ground,box,beam,V,cyl,sign,buf,lin,walls,plants:PLANTS});
+  gateApproach({ground,box,beam,V,cyl,sign:print,buf,lin,walls,plants:PLANTS});
   {const r=rng(5);
     gateFlowers((x,z,outer)=>{
       const color=outer?[.95,1.2,.85]:r()<.85?[4.8+r()*1.6,.35,.65]:[5,3.1,.4];
@@ -254,7 +257,18 @@ function gate(){
   }
   // flower bed in front, tall double lamps with purple banners
   const r=rng(8);for(const R of[13.5,14.6])for(let i=0;i<74;i++){const a=i/74*2*PI+R,X=-143+Math.cos(a)*R,Z=-607+Math.sin(a)*R;PLANTS.push([X,Z,ground(X,Z)-.05,.5,r()<.8?[5+r()*1.6,.4,.7]:[1.1,1.25,.9]])}hedge(-143,-607,16.2,0,2*PI,.7,.8);
-  for(let q=-500;q<=850;q+=45){const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])sign([...'祈福倚湖湾'],X+.75,Y+6.6,q+s*.02,s>0?0:PI,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8});box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
+  // Opposite faces and successive lamp posts carry the same artwork.
+  // Share one plane, emissive material and night control across the route.
+  let banner;
+  function postBanner(x,y,z,angle){
+    if(!banner){
+      banner=print([...'祈福倚湖湾'],x,y,z,angle,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8});
+      return;
+    }
+    const copy=banner.clone();
+    copy.position.set(x,y,z);copy.rotation.y=angle;S.add(copy);
+  }
+  for(let q=-500;q<=850;q+=45){const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])postBanner(X+.75,Y+6.6,q+s*.02,s>0?0:PI);box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
 // ---------- the big lawn roundabout and the fountains
 function rounds(){patch(-174.6,51,-102.6,123,10,(g,w)=>{const c=w/2,ring=(R,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,R,0,7);g.fill()};ring(35.8,'#43592c');ring(23.5,'#c9bd72');ring(20,'#6a8a3c');ring(14.4,'#36501f');ring(13.4,'#5d8a35');g.save();g.beginPath();g.arc(c,c,13.4,0,7);g.clip();for(let i=0;i<14;i++){g.fillStyle=i%2?'rgba(255,255,200,.07)':'rgba(0,30,0,.08)';g.fillRect(c-14+i*2,0,2,w)}g.restore();g.globalCompositeOperation='source-atop';speck(g,w,w,16000,.06)},.05);hedge(-138.6,87,24.5,0,2*PI,.9,1);hedge(-138.6,87,33,0,2*PI,.7,.9,'#3d5a24');hedge(-138.6,87,13.9,0,2*PI,.45,.6,'#8a7a2c');
   if(!W.D.haiqing)fountain(-706,148.3,8.5);
@@ -584,12 +598,12 @@ const RB=['#d8322b','#ee8a1e','#f2cf2b','#3aa648','#2b7fc9','#6b3fa0'];
 export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];
 // the big building site west of the workshops: hoardings all along the road
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
-function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
+function northernApproaches(site){
   const hotel=tops.find(t=>t.name==='祈福酒店');
   if(hotel && W.D.buildings.some(isCliffordHotel)){
-    hotelFront(hotel,{box,sign,buf,ground});
+    hotelFront(hotel,site.compact?{...site,buf:(name,x,z)=>buf(name==='hi'?'foyer':name,x,z)}:site);
     // Meet the east lobby and the raised sidewalk without crossing the kerb.
-    const apron=patch(742.6,-954.6,752,-944.4,28,(g,w,d)=>{
+    const apron=site.patch(742.6,-954.6,752,-944.4,28,(g,w,d)=>{
       g.fillStyle='#beb7a8';g.fillRect(0,0,w,d);
       g.strokeStyle='#918d83';g.lineWidth=.032;
       for(let x=0;x<w;x+=.95)for(let z=0;z<d;z+=.6)g.strokeRect(x,z,.95,.6);
@@ -604,32 +618,39 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     }
     apron.geometry.computeVertexNormals();
   }
-  if(W.D.mingwang)makeMingwangPodium(site);
-  if(W.D.eastWorks)makeEastWorks(site);
+
   if(W.D.oldYard){
     makeYardApron(site);
     lakeItems.push(...makeYardPlatforms(site));
     makeYardLink(site);
   }
-  const office=tops.find(t=>t.office);
+  const office=tops.find(t=>site.compact?isOffice(t,W.D):t.office);
   if(office){
-    lakeItems.push(...makeOfficeTower(site,office),...makeOfficeGardens(site,office));
+    const greenery=[...makeOfficeTower(site,office),...makeOfficeGardens(site,office)];
+    lakeItems.push(...(site.compact?greenery.filter((t,i)=>t.k!==2||i%2===0):greenery));
     makeOfficeLink(site,office.lo);
     makeOfficeFountain(site,698,-969,ground(698,-969)+.08,Math.PI/2);
-  }else for(const[x,z,d]of[[660,-934,1],[660,-988,-1]]){const f=face(x,z,0,d,24);f&&sign('祈福集团 CLIFFORD',f.x+f.nx*.3,f.top-3,f.z+f.nz*.3,f.ry,Math.min(26,f.L*.9),3,{fg:'#ffffff',glow:2})}
+  }else if(!site.compact)for(const[x,z,d]of[[660,-934,1],[660,-988,-1]]){const f=face(x,z,0,d,24);f&&sign('祈福集团 CLIFFORD',f.x+f.nx*.3,f.top-3,f.z+f.nz*.3,f.ry,Math.min(26,f.L*.9),3,{fg:'#ffffff',glow:2})}
   const terminal=tops.find(t=>t.terminal);
   if(terminal){
     mats.stationGlass??=stationGlass(night);
-    makeTransportNorth(site,terminal);
     makeTransportSouth(site,terminal);
-    makeTransportSides(site,terminal);
-    makeTransportRoof(site);
+    if(!site.compact||isTerminal(terminal,W.D)){
+      makeTransportNorth(site,terminal);
+      makeTransportSides(site,terminal);
+      makeTransportRoof(site);
+    }
     if(W.roads[439]?.w===7.6)terminalApproach(site,lakeItems);
     if(W.roads[722]?.one===1&&W.roads[724]?.one===1){
       transportMedian(site,terminal);
       boardingPaint(site,terminal);
     }
   }
+}
+function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
+  if(W.D.mingwang)makeMingwangPodium(site);
+  if(W.D.eastWorks)makeEastWorks(site);
+  northernApproaches(site);
   // Fallback for data without the two fitted retail buildings on 福怡路.
   if(!W.D.fuyi)for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
@@ -688,7 +709,10 @@ function metro(compact=false){
     buf('metal',...portal.point(side*3.58,-portal.length/2)),portal,side);
   const env={box,beam,V,cyl,solid,sign,font:FONT,ground,mats,glassBands,compact};
   for(const portal of W.metroSite.portals){
-    if(portal.ref==='B')metroBeds({...W,box},portal,lakeItems);
+    if(portal.ref==='B'){
+      metroBeds({...W,box},portal,lakeItems);
+      metroApproach({...env,lin,buf,terminal:tops.find(t=>t.terminal)},portal,lakeItems);
+    }
     metroEntrance(env,portal);
   }
 }
@@ -873,18 +897,22 @@ function compactRetail(site){
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)});
 }
 
+export function compactSite(scene){
+  S=scene;
+  return {...W,box,cyl,ball,beam,V,solid,patch,schoolGoal,speck,hoop,fence,sign,cv,tx,put,at,water};
+}
+
 // Share the gate, crossing locations, street furniture and the photographed
 // courtyard with the lighter renderer. Other roofs come from compact.json.
 export function compactLandmarks(scene){
   S=scene;
+  const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,
+    {...o,pixelsPerMetre:Math.min(44,800/w)});
   makeGarden(true);
-  gate();
+  gate(smallSign);
   streets(true);
-  metro(true);
-  // Keep the three street entrances at the same coordinates as the
-  // full scene, while limiting sign textures and omitting the interiors.
-  const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,{...o,pixelsPerMetre:60});
   const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
+  ({hupanPlants,equGround}=compactStreets({...site,roads:W.roads,D:W.D}));
   compactRetail(site);
   const lake=W.waters.find(w=>inside(w.o,300,600));
   if(lake){
@@ -893,18 +921,19 @@ export function compactLandmarks(scene){
   }
   if(W.D.hospitalNorth)makeHospitalJunction(site);
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
-  // The compact roof export retains the office name and floor datum.
-  // Match the surveyed podium before attaching the pedestrian bridge.
-  if(W.D.office){
-    const office=tops.find(t=>t.name===W.D.office.block[3]&&t.floors===W.D.office.block[1]&&
-      t.p.length*2===W.D.office.block[4].length&&
-      t.p.flat().every((v,i)=>v===W.D.office.block[4][i]/10));
-    if(office)makeOfficeLink({...site,D:W.D},office.lo);
+  const north=northernSite({...compactSite(scene),SHOPS,plants:PLANTS});
+  mats.lobbyGlass??=mats.foyer;
+  if(W.D.mingwang){
+    makeMingwangPodium(north);
+    mingwangLobby(north,{x:665.1,z:-632.7,name:'5座'});
   }
-  const terminal=tops.find(t=>t.terminal);
-  if(terminal){
-    mats.stationGlass??=stationGlass(night);
-    makeTransportSouth(site,terminal);
+  northernApproaches(north);
+  metro(true);
+  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(north));
+  const centre=tops.find(t=>t.mall);
+  if(centre){
+    wonderlandFront(centre,north);
+    wonderlandWest(centre,north);
   }
   // Preserve the layered view from the balcony through to the track.
   const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,

@@ -90,3 +90,15 @@ export function makeKangyi(env,records){
   }
   return kangyiTrees(sites,roads);
 }
+
+// The compact roof export already has the homes. Keep the two thresholds,
+// slope of each drive, four patterns of ironwork and all open gate spans.
+export function kangyiFrontages(env,records){
+  const sites=records.map(s=>fitKangyi(s,env.ground));
+  for(const s of sites){
+    const local=hupanEnv(env,s);
+    court(local,s);
+    kangyiGate(local,s);
+  }
+  return kangyiTrees(sites,env.roads);
+}

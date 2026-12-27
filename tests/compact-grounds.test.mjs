@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import * as T from '../lib/three.module.min.js';
+import {compactSite} from '../landmarks.js';
+import {compactGrounds,remainingBlocks} from '../compact-grounds.js';
+import {makeSchoolSports} from '../school-sports.js';
+import data from '../data/world.json' with {type:'json'};
+import roofs from '../data/compact.json' with {type:'json'};
+
+test('compact shell matching tolerates rounding but keeps a changed outline',()=>{
+  const p=[[0,1],[1,3],[3,0]],changed={p:[[0,1],[1,3.01],[3,0]]};
+  assert.deepEqual(remainingBlocks([{p},changed],[{p:[[0,1],[1,3.004],[3,0]]}]),[changed]);
+});
+
+test('surveyed campuses register real apertures and reuse the compact roof table',()=>{
+  const previous=globalThis.document;
+  const noop=()=>{},pixels=()=>({data:new Uint8ClampedArray(0)});
+  const gradient=()=>({addColorStop:noop});
+  globalThis.document={createElement(){
+    const canvas={getContext:()=>pen};
+    const pen=new Proxy({canvas,getImageData:pixels,createImageData:pixels,createLinearGradient:gradient,
+      createRadialGradient:gradient,measureText:text=>({width:text.length*16})},
+      {get:(o,k)=>o[k]??noop});
+    return canvas;
+  }};
+  try{
+    for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key]={width:1,height:1};
+    W.setData(data);
+    W.prepRoads();
+    const scene=new T.Scene();
+    W.makeMaterials({compact:true});
+    W.tops.push(...roofs);
+    W.makeWater(scene);
+    const site=compactSite(scene);
+    const {blocks,items}=compactGrounds(site);
+    assert.equal(W.tops.length,roofs.length);
+    assert.equal(roofs.length-blocks.length,80);
+    assert.ok(!blocks.some(t=>t.name==='毓秀小学'||t.name==='祈福倚湖湾幼儿园'));
+    assert.ok(items.length>5000&&items.every(p=>[p.x,p.z,p.k,p.s].every(Number.isFinite)));
+    assert.ok(W.walls.every(w=>w.every(Number.isFinite)));
+    assert.ok(W.mats.cultureMesh&&W.mats.kyIron&&W.mats.shanWater);
+    // The western sports courts share their cords with Clifford School.
+    makeSchoolSports(site,W.D);
+    W.flush(scene);
+    for(const mesh of scene.children){
+      const p=mesh.geometry.attributes.position;
+      assert.ok(p.array.every(Number.isFinite));
+      assert.ok(mesh.material);
+    }
+  }finally{
+    if(previous)globalThis.document=previous;
+    else delete globalThis.document;
+  }
+});

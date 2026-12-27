@@ -164,7 +164,7 @@ function teaching(env){
   // Roof link above the open slot on the southern side.
   box('plain',-968,first-.39,171,4.02,roof-first+.39,14,'#b59166');
   for(let j=0;j<4;j++){
-    box('plain',-968,first+j*pitch+.55,178.09,3.62,2.43,.22,'#476467','lobbyGlass');
+    box('lobbyGlass',-968,first+j*pitch+.55,178.09,3.62,2.43,.22,'#476467');
     for(let k=-1;k<2;k++)box('metal',-968+k,first+j*pitch+.55,178.23,.07,2.43,.08,white);
   }
   box('plain',-968,roof,171,4,.048,14,'#817969');
