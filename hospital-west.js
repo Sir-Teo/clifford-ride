@@ -18,7 +18,27 @@ function threshold(x){
   return -746.2-Math.abs(u)*(u<0?.5:.4)/7.4;
 }
 
+// Finish the walk between the two basins at the edge of drive 611.
+// The slope changes at the nearest vertex of the curved drop-off.
+function kerb(x){
+  const slope=x< -377.5?.4/7.1:-.5/7;
+  return -748.9+(x+377.5)*slope-2.52*Math.hypot(1,slope);
+}
+function coveredWalk(W){
+  const sheet=W.buf(W.mats?.clinicStone?'clinicStone':'pave',axis,postZ);
+  const edges=[-382.7,-381.38,-381.07,-377.5,-372.82,-372.51,-371.2];
+  for(let i=1;i<edges.length;i++)for(let j=0;j<8;j++){
+    const p=(x,k)=>{
+      const z=-758.6+(kerb(x)+758.6)*k/8;
+      return [x,W.ground(x,z)+.105,z];
+    };
+    const a=edges[i-1],b=edges[i],q=[p(a,j),p(a,j+1),p(b,j+1),p(b,j)];
+    sheet.quad(...q,[0,1,0],q.map(([x,,z])=>[x/3,z/3]),W.lin(
+      i===2||i===5?'#d5ac53':j===7?'#a19887':j%2?'#d5caba':'#d6cabb'));
+  }
+}
 export function hospitalWestLift(x,z,ground){
+  if(x>=-382.7&&x<=-371.2&&z>=-758.6&&z<=kerb(x))return .105;
   if(Math.abs(x-axis)>5.9)return 0;
   const d=threshold(x)-z;
   return d>=0&&d<=.28?Math.max(0,ground(axis,-746.2)+.14-ground(x,z)):0;
@@ -202,7 +222,7 @@ function entrance(W,p,t,glass){
     const d=1.18+i*1.46;
     block(0,soffit+.17,d,15.96,.16,.103,silver,'metal');
     if(i>0&&i%2)for(const u of [-4.36,0,4.36])
-      block(u,soffit+.103,d,.91,.066,.29,'#fff3ce','white');
+      block(u,soffit+.103,d,.91,.066,.29,'#fff3ce',W.mats?.clinicLight?'clinicLight':'white');
   }
   block(0,soffit,depth,16.12,.57,.184,cream);
   block(0,soffit+.07,depth+.094,16.14,.055,.059,bronze,'metal');
@@ -269,7 +289,8 @@ export function makeHospitalWest(W){
   const tower=W.tops.find(t=>t.st===8&&t.floors===19&&t.p[0][0]===-327.3);
   const base=W.tops.find(t=>t.st===8&&t.name==='一号楼'&&t.floors===4);
   if(!tower||!base)return;
-  const glass=W.mats?.lobbyGlass?'lobbyGlass':'foyer';
+  const glass=W.compact&&W.mats?.clinicHall?'clinicHall':W.mats?.lobbyGlass?'lobbyGlass':'foyer';
+  coveredWalk(W);
   podium(W,base.p,base,glass);
   entrance(W,base.p,base,glass);
   wards(W,tower.p,tower,base.top,glass);

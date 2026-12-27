@@ -25,7 +25,7 @@ export function makeHospitalEast(W,t){
   const solid=(u,d,w,b)=>{const [X,,Z]=P(u,0,d);W.solid(X,Z,w,b,skew)};
   const sign=(txt,y,d,w,h,props,u=0)=>W.sign(txt,...P(u,y,d),Math.PI+skew,w,h,props);
   const glow=(u,y,d,w,h,b)=>box(u,y,d,w,h,b,'#ffe7b0','clinicLight');
-  const glass=W.mats?.lobbyGlass?'lobbyGlass':'foyer';
+  const glass=W.mats?.clinicDoors?'clinicDoors':W.mats?.lobbyGlass?'lobbyGlass':'foyer';
   const quad=(a,b,c,d,colour,material='plain',coords=uv)=>W.buf(material,x,z).quad(
     a,b,c,d,[-S,0,-C],coords,Array.isArray(colour)?colour:W.lin(colour));
   const arc=u=>15.9+Math.sqrt(24**2-u*u)-24;
@@ -89,7 +89,7 @@ export function makeHospitalEast(W,t){
     const a=i*1.6-8;
     quad(P(a,.03,1.17),P(a+1.6,.03,1.17),P(a+1.6,5.49,1.17),P(a,5.49,1.17),
       i===4||i===5?[1.1,1.16,1.12]:[.63,1.02,1.04],glass,
-      uv.map(([u,v])=>[(i%2+u)/2,v]));
+      uv.map(([u,v])=>[glass==='clinicDoors'?1-(i+u)/10:(i%2+u)/2,v]));
     box(a,.04,1.22,.1,5.45,.16,metal,'metal');
     if(i===4||i===5)box((i===4?-1:1)*.103,.82,1.4,.046,1.24,.06,sand,'metal');
   }

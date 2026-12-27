@@ -10,7 +10,7 @@ Baidu’s [26 January 2021 approach](https://map.baidu.com/@12616334,2612302,19z
 
 The exported two-metre path 801 crosses the six-metre one-way road 321 at (−170.96, −866.11), 28.06 m along the road. The path continues across the divided avenue. The [model](../hospital-crossing.js) fits the bars to the existing carriageway with a 3.6 m crossing length. The surface rises about 18 cm between the near and far edges. Both detail modes follow the road triangles.
 
-The post spacing, paint wear, paving limits, yellow guide and sign sizes are visual estimates. The bollards leave the entire mapped path open. The upstream end of the pavement tapers over 2.4 m to meet the verge. This transition is an estimate. The model retains the existing kerb height. The wheelchair plaque records the photographed sign and does not certify step-free access. Road geometry and routes are unchanged.
+The post spacing, paint wear, paving limits, yellow guide and sign sizes are visual estimates. The bollards leave the entire mapped path open. The [January 2021 panorama](https://map.baidu.com/@12616334,2612302,19z#panoid=09004800122101261328253305A&panotype=street&heading=169&pitch=-12&l=19&tn=B_NORMAL_MAP) shows the pink herringbone brickwork following the curve past the crossing. The game carries it along 44 m of the slip road, offsetting the paving at each bend. The brick dimensions and 3 m tapers into the verge at the two ends are estimates. The model retains the existing kerb height. The wheelchair plaque records the photographed sign and does not certify step-free access. Road geometry and routes are unchanged.
 
 Run `node --test tests/hospital-crossing.test.mjs` to check the road and path alignment, paint clearance, signs and bollards.
 

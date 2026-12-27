@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
+import {hospitalRings} from '../hospital-compact.js';
 import {compactSite} from '../landmarks.js';
 import {compactGrounds,remainingBlocks} from '../compact-grounds.js';
 import {makeSchoolSports} from '../school-sports.js';
@@ -11,6 +12,18 @@ import roofs from '../data/compact.json' with {type:'json'};
 test('compact shell matching tolerates rounding but keeps a changed outline',()=>{
   const p=[[0,1],[1,3],[3,0]],changed={p:[[0,1],[1,3.01],[3,0]]};
   assert.deepEqual(remainingBlocks([{p},changed],[{p:[[0,1],[1,3.004],[3,0]]}]),[changed]);
+});
+
+test('compact wards, hall and roof garden require all six profiled rings',()=>{
+  W.setData(data);
+  const site={D:W.D,tops:roofs};
+  const rings=hospitalRings(site);
+  assert.equal(rings.length,6);
+  assert.deepEqual(rings.map(t=>t.hospitalCourt).filter(Boolean).sort(),['court','east','hall']);
+  for(const {p} of rings){
+    const other=roofs.map(t=>t.p===p?{...t,p:t.p.slice().reverse()}:t);
+    assert.deepEqual(hospitalRings({...site,tops:other}),[]);
+  }
 });
 
 test('surveyed campuses register real apertures and reuse the compact roof table',()=>{
@@ -35,10 +48,12 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const site=compactSite(scene);
     const {blocks,items}=compactGrounds(site);
     assert.equal(W.tops.length,roofs.length);
-    assert.equal(roofs.length-blocks.length,80);
+    assert.equal(roofs.length-blocks.length,86);
     assert.ok(!blocks.some(t=>t.name==='毓秀小学'||t.name==='祈福倚湖湾幼儿园'));
     assert.ok(items.length>5000&&items.every(p=>[p.x,p.z,p.k,p.s].every(Number.isFinite)));
     assert.ok(W.walls.every(w=>w.every(Number.isFinite)));
+    assert.ok(!blocks.some(t=>t.name==='一号楼'||t.name==='二号楼'));
+    assert.equal(W.mats.hosp.map.image.width,256);
     assert.ok(W.mats.cultureMesh&&W.mats.kyIron&&W.mats.shanWater);
     // The western sports courts share their cords with Clifford School.
     makeSchoolSports(site,W.D);

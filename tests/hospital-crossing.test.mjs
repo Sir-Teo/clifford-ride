@@ -125,18 +125,20 @@ test('the crossing ride starts upstream and can coast straight through the nine 
   }
 });
 
-test('the upstream paving tapers to the verge without crossing the kerb',()=>{
+test('the brick walk follows both turns, clears the kerb and tapers into the verge',()=>{
   for(const compact of [true,false]){
-    const edge=compact?3.07:3.165;
-    const surface=build(compact).faces.filter(f=>f.material==='pave')
-      .flatMap(f=>f.points).map(local).filter(([d,v])=>d<21&&v>0);
-    const toe=surface.filter(([d])=>d<18.61);
-    assert.ok(toe.length>0);
-    assert.ok(surface.every(([d,v])=>d>18.05&&v>=edge-.056));
-    const heights=toe.map(([d,v,y])=>{
+    const paving=build(compact).faces.filter(f=>f.material==='pave');
+    for(const {points} of paving){
+      const centre=[0,1,2].map(i=>points.reduce((s,p)=>s+p[i],0)/4);
+      for(const [x,,z] of [...points,centre])assert.ok(W.roadGap(x,z)>=(compact?.014:.109));
+    }
+    for(const d of [8,15,24,37,52]){
       const [x,z,tx,tz]=W.at(r,d);
-      return y-W.ground(x-tz*v,z+tx*v);
-    });
-    assert.ok(Math.abs(Math.max(...heights)-.024)<1e-5);
+      const heights=paving.flatMap(q=>q.points)
+        .filter(([a,,b])=>Math.abs((a-x)*tx+(b-z)*tz)<.00001&&(b-z)*tx-(a-x)*tz>3)
+        .map(([a,y,b])=>y-W.ground(a,b));
+      assert.ok(heights.length>0);
+      assert.ok(Math.abs(Math.max(...heights)-(d===8||d===52?.024:W.roadY(r.c)+.108))<1e-5);
+    }
   }
 });

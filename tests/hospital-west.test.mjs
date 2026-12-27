@@ -54,6 +54,7 @@ test('No. 1 canopy spans the lane without kerb collisions or blocked trees',()=>
     const lift=hospitalWestLift(x,-746.2-Math.abs(x+377.7)*.06-.12,ground);
     assert.ok(lift>0&&lift<.27);
     assert.equal(hospitalWestLift(x,-749,ground),0);
+    if(x>=-382.7&&x<=-371.2)assert.equal(hospitalWestLift(x,-754,ground),.105);
   }
 });
 

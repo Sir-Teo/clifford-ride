@@ -50,6 +50,8 @@ import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
+import {litHospital} from './hospital-lighting.js';
+import {compactHospitalSite} from './hospital-compact.js';
 import {makeHospitalSouth} from './hospital-court.js';
 import {makeHospitalWest} from './hospital-west.js';
 import {makeHospitalEast} from './hospital-east.js';
@@ -490,6 +492,7 @@ function estateSchool(){let f=face(-628,-78,0,1,40);f&&sign('祈福新村学校'
 // The long north face and its two recessed wings. The 2017 plan gives
 // the levels, the spacing of piers and lights follows the 2023 photograph.
 function hospitalFront(tower,site){
+  const {buf,box,sign}=site;
   const {p,top,lo,floors,podium}=tower,step=(top-lo-1)/floors;
   const white=lin('#fffdf5'),red=lin('#aa291c'),shadow=lin('#344750');
   for(let i=0;i<p.length;i++){
@@ -517,7 +520,14 @@ function hospitalFront(tower,site){
       if(centre&&Math.abs(s-L/2)<11)continue;
       for(let j=0;j<2;j++){
         const y=lo+step*3*j+.6,h=step*3-r-1.5;
-        block(s,y+h/2,.38,2*r,h,.13,shadow);
+        if(mats.clinicHall){
+          const doors=buf('clinicHall',x,z);
+          for(let floor=0;floor<2;floor++){
+            const a=y+floor*h/2,b=a+h/2;
+            doors.quad(point(s-r,a,.446),point(s+r,a,.446),point(s+r,b,.446),point(s-r,b,.446),
+              [-dz,0,dx],[[0,0],[1,0],[1,1],[0,1]],[.61,.84,.91]);
+          }
+        }else block(s,y+h/2,.38,2*r,h,.13,shadow);
         put('white',new T.CircleGeometry(r,20,0,PI),at(...point(s,y+h,.45),angle),shadow);
         for(const offset of [-.35,.35])block(s+offset*r,y+h/2,.47,.1,h,.08,white);
         for(const dy of [step,step*2])block(s,y+dy,.46,2*r,.23,.09,white);
@@ -577,11 +587,23 @@ function hospitalFront(tower,site){
   }
 }
 function hospital(site){
+  const {sign}=site;
   const north=W.D.hospitalNorth;
   if(north){
-    lakeItems.push(...makeHospitalCourts({...site,cv,tx}));
-    makeHospitalWest(site);
+    lakeItems.push(...makeHospitalCourts(site));
+    if(site.compact){
+      const [hall,g]=site.cv(192,384);
+      g.scale(.75,.75);
+      lobbyLight(g);
+      mats.clinicHall=mats.foyer.clone();
+      mats.clinicHall.emissive.set(0xffefd6);
+      mats.clinicHall.emissiveMap=tx(hall);
+      mats.clinicHall.emissiveIntensity=0;
+      night.push([mats.clinicHall,.64]);
+    }else mats.clinicHall=mats.lobbyGlass;
     lakeItems.push(...makeHospitalSouth(site));
+    site=litHospital(site);
+    makeHospitalWest(site);
   }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
   if(tower)hospitalFront(tower,site);
@@ -826,7 +848,7 @@ function streets(compact=false){
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
     xueyuanPlanter(corner);
   }
-  hospitalCrossing({roads:RD,at:W.at,box,buf,ground,lin,cyl,sign,walls,roadY:W.roadY},compact);
+  hospitalCrossing({roads:RD,at:W.at,box,buf,ground,lin,cyl,sign,walls,roadY:W.roadY,cv,tx,mats},compact);
   const paint=zebraPaint(crossings);
   if(paint){mats.zebra=paint.material;S.add(paint)}
   const tiles=!compact&&crossingTiles(crossings,W.D,inBld);
@@ -919,7 +941,11 @@ export function compactLandmarks(scene){
     lakePromenade({...site,beam,V,items:lakeItems},lake.y);
     compactCrowns({tops,box,buildings:W.D.buildings});
   }
-  if(W.D.hospitalNorth)makeHospitalJunction(site);
+  if(W.D.hospitalNorth){
+    const clinic=compactHospitalSite(compactSite(scene));
+    if(clinic.tops.length)hospital(clinic);
+    else makeHospitalJunction(site);
+  }
   if(W.D.waterClub)compactClubClock(site,W.pts(W.D.waterClub[4]));
   const north=northernSite({...compactSite(scene),SHOPS,plants:PLANTS});
   mats.lobbyGlass??=mats.foyer;

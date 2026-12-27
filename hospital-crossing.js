@@ -1,5 +1,6 @@
 // The red crossing over the southeast slip road at 钟屏岔道.
 // See docs/hospital-crossing.md for the three Baidu views.
+import {RepeatWrapping} from './lib/three.module.min.js';
 import {roadCell} from './road-surface.js';
 
 const blue='#155294',white='#f5f5ed',steel='#9da5a6';
@@ -76,6 +77,24 @@ function zebra({ground,buf,lin},road,axis,y,compact){
   strip(24.95,25.21,.03,2.86,lin('#c7c4bc'),25.5);
 }
 
+// The hospital-side footway is laid in 2:1 herringbone brick. Continue
+// the pattern past the tile edges so no line repeats across the bend.
+function brick({cv,tx,mats}){
+  if(!cv||!tx||!mats?.pave)return 'pave';
+  const [sheet,g]=cv(128,128);
+  g.fillStyle='#7b6c63';g.fillRect(0,0,128,128);
+  for(let i=-1;i<16;i++)for(let j=-1;j<16;j++){
+    const k=(i-j+16)%4;
+    if(k!==0&&k!==3)continue;
+    g.fillStyle=['#c49584','#b48979','#c6978a','#b38b82','#c7907e'][
+      ((i&15)*3+(j&15)**2)%5];
+    g.fillRect(i*8+.39,j*8+.39,(k===0?16:8)-.78,(k===3?16:8)-.78);
+  }
+  const m=mats.clinicBrick=mats.pave.clone();
+  m.map=tx(sheet);m.map.wrapS=m.map.wrapT=RepeatWrapping;
+  return 'clinicBrick';
+}
+
 export function hospitalCrossing(env,compact=false){
   const {roads,at,box,buf,ground,lin,cyl,sign,walls,roadY}=env;
   const r=roads[321],path=roads[801];
@@ -90,24 +109,28 @@ export function hospitalCrossing(env,compact=false){
 
   // The export has kerbs here but no pavements. Return the edges of
   // the two landings to the terrain instead of exposing a floating slab.
-  const paving=buf('pave',x,z),top=y+.108;
+  const top=y+.108,material=brick(env);
   const point=(d,v,h)=>{
-    const [X,Z]=axis(d,v);
+    // Offset the actual polyline at both turns. Mitre the inside
+    // corner instead of cutting diagonally through the carriageway.
+    const [a,b]=at(r,d),[,,u,t]=at(r,d-.01),[,,U,T]=at(r,d+.01);
+    const f=v/(1+u*U+t*T);
+    const X=a-(t+T)*f,Z=b+(u+U)*f;
     return [X,ground(X,Z)+h,Z];
   };
   const edge=compact?3.07:3.165;
   function apron(a,b,side,width,tint){
     // The crossfall on the outer side meets the existing path. Let the
     // inner edge follow the unbroken kerb in the full-detail road mesh.
+    const paving=buf(side>0?material:'pave',x,z);
     const profile=[[edge-.055,-.04],[edge,top],[width,top],[6.45,.085],[6.5,-.04]];
     if(side<0)profile.reverse();
-    // Ease the upstream end of the hospital pavement down to the
-    // grass before the bend. Keep the sign bases and guide tiles level.
-    const rows=side===1?[a-2.4,a-1.8,a-1.2,a-.6]:[];
-    for(let d=a;d<b;d++)rows.push(d);
-    rows.push(b);
+    // Ease both ends into the verge away from the crossing itself.
+    const rows=[a,b,...r.L.filter(d=>d>a&&d<b)];
+    for(let d=a+1;d<b;d++)if(r.L.every(s=>Math.abs(s-d)>.75))rows.push(d);
+    rows.sort((l,r)=>l-r);
     const surface=(d,v,h)=>{
-      const u=Math.max(0,(a-d)/2.4);
+      const u=side>0?Math.max(0,1-Math.min(d-a,b-d)/3):0;
       const t=v-Math.max(0,v-width)*.56*u*u;
       return point(d,t,h>0?h*(1-u)+.024*u:h);
     };
@@ -119,7 +142,10 @@ export function hospitalCrossing(env,compact=false){
         const slope=(q[1][1]-q[0][1])/(r-l),grade=(q[3][1]-q[0][1])/(D-d);
         const L=Math.hypot(slope,grade,1);
         const n=[(tz*slope-tx*grade)/L,1/L,(-tx*slope-tz*grade)/L];
-        paving.quad(...q,n,q.map(([X,,Z])=>[X*.45,Z*.45]),tint);
+        const uv=side>0&&material==='clinicBrick'
+          ?q.map(([X,,Z])=>[(X*tx+Z*tz)/1.6,(Z*tx-X*tz)/1.6])
+          :q.map(([X,,Z])=>[X*.45,Z*.45]);
+        paving.quad(...q,n,uv,tint);
       }
       for(const [d,s] of [[rows[0],-1],[b,1]]){
         const q=[surface(d,l,h),surface(d,r,H),surface(d,r,-.10),surface(d,l,-.10)];
@@ -128,7 +154,7 @@ export function hospitalCrossing(env,compact=false){
       }
     }
   }
-  apron(21,32,1,5.38,[1.15,.74,.63]);
+  apron(8,52,1,5.38,material==='clinicBrick'?[1,.99,.99]:[1.15,.74,.63]);
   apron(25.4,30.4,-1,4.45,[.91,.94,.95]);
 
   // A narrow yellow guide turns towards the wheelchair plaque.

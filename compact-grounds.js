@@ -1,6 +1,7 @@
 // Compact streets retain the entrance, sports field and landscape builders
 // used by the survey. Register their roof rings locally so the generic shells
 // don't end up closing off cloisters or filling the glass of a school gate.
+import {compactHospitalShells} from './hospital-compact.js';
 import {northernSite} from './north-landmarks.js';
 import {trimBox} from './detail.js';
 import {makeCultureClub} from './culture-club.js';
@@ -72,6 +73,7 @@ export function compactGrounds(site){
   const e=reducedSite(site),{D,mats}=e,items=[];
   mats.lobbyGlass??=mats.foyer;
   mats.shop??=mats.foyer;
+  if(D.hospitalNorth)e.tops.push(...compactHospitalShells(site));
   if(D.cultureClub)items.push(...makeCultureClub(e,D.cultureClub));
   if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
   if(D.yuxiu)items.push(...makeYuxiu(e,D.yuxiu));
