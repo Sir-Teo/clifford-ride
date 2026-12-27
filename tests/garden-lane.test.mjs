@@ -460,6 +460,9 @@ test('courtyard paving follows grade and darkens at both beds and gate piers',()
   };
   const centre=sample(0,-3);
   assert.ok(centre>.8);
+  assert.ok(sample(0,-.04)<centre*.5);
+  assert.ok(sample(0,-7.9)<centre*.65);
+  assert.ok(sample(0,-5)>sample(0,-7.9));
   for(const side of [-1,1]){
     const edge=sample(2.45*side,-3);
     assert.ok(edge>.3&&edge<sample(2*side,-3)&&edge<centre*.88);
@@ -480,7 +483,7 @@ test('the gate approach and both fence aprons exclude freestanding finds',()=>{
   assert.ok(!G.gardenDriveway(226,-529));
 });
 
-test('the corner pan stays at one eye point, clear of cars, with the lids on the south side',()=>{
+test('both fixed corner views share one eye point, clear of cars, with the lids on the south side',()=>{
   const west=G.gardenLook('#street18'),north=G.gardenLook('#canopies');
   assert.equal(west.d,0);
   assert.equal(north.d,0);
@@ -532,41 +535,60 @@ test('the slab joints stay flush and clear both iron covers along the approach',
   assert.ok(centre>0&&centre<.8*interior);
 });
 
-test('the phone pan passes the signs and covers in the observed order at 720 × 1280',()=>{
+test('the phone pan follows 53 visible sign, lamp and cover centres at 720 × 1280',()=>{
   const eye=G.gardenLook('#pan18'),cam=new PerspectiveCamera(eye.fov,9/16,.05,100);
   const {P}=cells.gardenSign;
   const face=i=>new Vector3().fromArray(P,i*12).lerp(new Vector3().fromArray(P,i*12+6),.5);
-  function check(t,point,u,v,tolerance=32){
+  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
+  function lamp(u){
+    const [x,z]=G.courtPoint(u,0);
+    return new Vector3(x,sill+1.757,z);
+  }
+  const covers=lids.map(([x,z])=>new Vector3(x,W.ground(x,z)+.141,z));
+  function error(t,point,u,v){
     const {dx,dy,dz}=panOffset(t),{yaw,p,roll}=streetPan(t);
     const x=eye.x+dx,z=eye.z+dz;
     cam.position.set(x,W.ground(x,z)+eye.focus+dy,z);
     cam.rotation.set(-p,yaw,-roll,'YXZ');cam.updateMatrixWorld();
-    point.project(cam);
-    const a=360*(1+point.x),b=640*(1-point.y);
-    assert.ok(point.z<1&&Math.hypot(a-u,b-v)<tolerance,[t,a,b,u,v]);
+    const q=point.clone().project(cam);
+    assert.ok(q.z<1);
+    return Math.hypot(360*(1+q.x)-u,640*(1-q.y)-v);
   }
   assert.ok(letters.includes('LÜYIHUAYUAN 18 JIE'));
-  check(0,face(5),387,580);
-  check(0,face(6),384,700);
-  check(48/29,face(5),173,530);
-  check(48/29,face(6),169,654);
-  const sill=Math.max(...[-1.7,0,1.7].map(u=>W.ground(...G.courtPoint(u,0))));
-  for(const [u,X,Y] of [[-1.935,132,588],[1.935,289,598]]){
-    const [x,z]=G.courtPoint(u,0);
-    check(109/29,new Vector3(x,sill+1.757,z),X,Y,45);
+  // Manually read from the phone recording. Frame index, pixel x and y,
+  // optional tolerance for foreshortening and partially hidden objects.
+  const marks=[
+    [face(5),[0,387,580],[25,296,562],[48,173,530],[58,114,519,41]],
+    [face(6),[0,384,700],[25,292,678],[48,169,654],[58,108,641,38]],
+    [lamp(-1.935),[25,650,680,82],[48,522,653,63],[58,468,641,62],[76,345,630,54],
+      [89,265,613,50],[101,183,596,42],[109,132,588,45],[126,19,566,52]],
+    [lamp(1.935),[48,682,657,39],[58,624,649,36],[76,494,635],[89,415,620],
+      [101,341,602],[109,289,598,45],[126,184,576,43]],
+    [covers[0],[76,652,960,18],[89,569,938,18],[101,480,918,18],[109,435,909,18],
+      [126,336,889,18],[145,156,912,18],[156,50,894,18]],
+    [covers[1],[58,650,1205,18],[76,524,1165,18],[89,435,1142,18],[101,350,1124,18],
+      [109,299,1118,18],[126,192,1107,18]],
+    [face(2),[188,696,442],[206,499,413,38],[225,376,430],[232,364,430],
+      [242,325,430],[250,303,430],[252,317,430]],
+    [face(7),[225,639,377],[232,630,382],[242,591,386],[250,568,385],[252,586,385]],
+    [face(8),[225,635,501],[232,627,501],[242,587,505],[250,565,506],[252,582,506]]
+  ];
+  const distances=[];
+  for(const [point,...samples] of marks)for(const [frame,u,v,limit=32] of samples){
+    const d=error(frame/29,point,u,v);
+    assert.ok(d<limit,[frame,u,v,d]);
+    distances.push(d);
   }
-  for(const [i,[x,z]] of lids.entries()){
-    const centre=()=>new Vector3(x,W.ground(x,z)+.141,z);
-    check(76/29,centre(),[652,524][i],[960,1165][i],18);
-    check(126/29,centre(),[336,192][i],[889,1107][i],18);
-    check(145/29,centre(),[156,-8][i],[912,1146][i],18);
-    check(3.75,new Vector3(x,W.ground(x,z)+.141,z),[442,305][i],[912,1117][i]);
-  }
-  check(206/29,face(2),499,413,38);
-  check(225/29,face(7),639,377);
-  check(8.62,face(2),303,430);
-  check(8.62,face(7),568,385);
-  check(8.62,face(8),565,506);
+  assert.equal(distances.length,53);
+  const mean=distances.reduce((sum,d)=>sum+d,0)/distances.length;
+  assert.ok(mean<22,mean);
+  // The second cover is just outside the crop here. Also check the
+  // fractional times reached by the game's hundredth-second slider.
+  assert.ok(error(145/29,covers[1],-8,1146)<18);
+  for(const [i,point] of covers.entries())assert.ok(error(3.75,point,[442,305][i],[912,1117][i])<32);
+  assert.ok(error(8.62,face(2),303,430)<32);
+  assert.ok(error(8.62,face(7),568,385)<32);
+  assert.ok(error(8.62,face(8),565,506)<32);
 });
 
 test('the handheld turn keeps a continuous eye path through the last wrist correction',()=>{

@@ -247,10 +247,12 @@ export function gardenCanopy(items){
 // The projecting crown immediately north of the opening rises
 // above the garage fascia in the portrait view from No. 2. Opposite
 // the junction, a lower crown lets sunlight through to the parking bay.
+// The five trees beyond the parked cars overlap at balcony height,
+// hiding most of the tower bases from behind the landing rail.
 for(const z of [-576,-569,-561,-552,-543,-530.8,-510,-502,-494,-485,-476,-467,-459])
   gardenTrees.push({x:z===-543?227.05:z>=-494&&z<=-467?226.95:226.34,z,k:0,
-    s:z===-530.8?1.15:z===-510?.73:z===-502?1.02:1.27,
-    growth:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
+    s:z<=-543?1.69+.1*Math.sin(z):z===-530.8?1.15:z===-510?.73:z===-502?1.02:1.27,
+    growth:z<=-543?1.12:z===-530.8?1.33:undefined,crown:z===-530.8?1:z>=-561&&z<=-543?0:undefined});
 gardenTrees.push({x:205.66,z:-525.88,k:0,s:1.05,stretch:.95,crown:0,c:[1.25,1.12,.69],azimuth:2.4},
   {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.
@@ -397,7 +399,7 @@ for(const [x,surveyZ,s,crown] of [
   [151.82,-515.58,1.19,0],[156.36,-530.84,.91,1],[164.49,-516.74,1.41,0],
   [168.42,-529.89,.88,0],[176.51,-517.36,1.21,1],[181.38,-530.79,1.07,1],
   [189.03,-516.14,1.27,0],[193.48,-531.71,1.24,1],[201.18,-516.6,.96,1],
-  [215.99,-539.3,1.27,1]
+  [215.99,-539.3,1.6,1]
 ]){
   const z=x<205?surveyZ+laneShift:surveyZ;
   if(!gardenTrees.some(t=>t.k===0&&Math.hypot(t.x-x,t.z-z)<3.4))
@@ -681,16 +683,19 @@ export function gardenLane(env){
   const q=buf('gateStone',x,z),courtRepeat=4;
   // Skylight falls off beneath the overhanging branches and at the feet
   // of the two piers. Follow the grade and share samples across each row.
+  // The canopy shades the gate threshold. The overhang at the other
+  // end leaves the strip across the middle of the courtyard brightest.
+  const shade=v=>1-.46*Math.max(0,1+v/2.8)-.42*Math.min(1,Math.max(0,(-v-3.4)/3.6));
   const nx=48,nz=42;
   for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){
     const u=(i/nx-.5)*width,v=-depth*j/nz;
     const [a,b]=courtPoint(u,v);
     const bed=Math.max(0,2.52-Math.abs(u),u<0?-porticoBedEnd-v:0),pier=Math.hypot(Math.abs(u)-1.97,v);
     const cover=.32+.059*Math.sin(3*v+u)+.063*Math.sin(4.1*u-1.6*v);
-    const light=(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
+    const light=shade(v)*(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
       (1-cover*Math.exp(-bed*1.44)-.19*Math.exp(-10*bed));
     const k=q.v(a,ground(a,b)+.061,b,0,1,0,u/courtRepeat,v/courtRepeat,
-      light,light*.933,light*.816);
+      light,light*.96,light*.89);
     if(i&&j)q.tri(k-nx-2,k-nx-1,k,k-nx-2,k,k-1);
   }
   for(const side of [-1,1]){
@@ -713,11 +718,13 @@ export function gardenLane(env){
     [213.63,-505.23],rightRear];
   const tileUV=([a,b])=>[((a-x)*COURT.dx+(b-z)*COURT.dz)/courtRepeat,
     (-(a-x)*COURT.dz+(b-z)*COURT.dx)/courtRepeat];
+  const rearLight=.89*shade(-depth);
   for(const [i,j] of [[0,1],[1,2],[3,4]]){
     const [a,b]=[corners[i],corners[j]];
     const end=Math.min(b[0],rightRear[0]);
     const points=[a,b,[end,backEdge(end)],[a[0],backEdge(a[0])]];
-    q.quad(...points.map(([X,Z])=>[X,ground(X,Z)+.061,Z]),[0,1,0],points.map(tileUV),[1,.99,.96]);
+    q.quad(...points.map(([X,Z])=>[X,ground(X,Z)+.061,Z]),[0,1,0],points.map(tileUV),
+      [rearLight,rearLight*.96,rearLight*.89]);
   }
   gardenGate({...env,...COURT});
   gardenPlants({...env,...COURT});
