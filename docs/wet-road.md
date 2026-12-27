@@ -4,7 +4,7 @@
 
 ## Water and motion
 
-One 256 × 256 texture serves all four materials. Its red channel contains six scales of smooth noise. The shader samples it at two orientations and sizes in map coordinates, so the patches follow the street as the camera moves. The other channels give nearby drops independent locations and phases. Each expanding ring briefly alters the surface normal, fades, then reappears elsewhere. The shader suppresses rings when the projected detail becomes too small to resolve.
+One 256 × 256 texture serves all the surfaces, including the courtyard slabs, uphill flags, 千色园 walk and west lakeside paving. The floor below the west lookout stays dry, with a gradual change under the edge of the roof. The texture’s red channel contains six scales of smooth noise. The shader samples it at two orientations and sizes in map coordinates, so the patches follow the street as the camera moves. The other channels give nearby drops independent locations and phases. Each expanding ring briefly alters the surface normal, fades, then reappears elsewhere. The shader suppresses rings when the projected detail becomes too small to resolve.
 
 Call `wetRoads(mats, wetness, clock, impact)` after the weathering and street lighting hooks, before the first render. The three controls are shared uniform objects.
 

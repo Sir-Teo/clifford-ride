@@ -47,19 +47,20 @@ const declarations=`
   }
 `;
 
-const wetSurface=`
+const wetSurface=lookout=>`
   float wetMask=0.;
   if(roadWetness>0.){
+    float rain=roadWetness${lookout?'*smoothstep(3.35,4.28,distance(vRainXZ,vec2(283.,768.)))':''};
     // Two scales and orientations hide the tile period. Rain fills shallow
     // hollows first, then spreads over the intervening exposed aggregate.
     vec2 p=vRainXZ;
     float depth=.72*texture2D(rainField,p/15.2).r+
       .28*texture2D(rainField,mat2(.8,-.6,.6,.8)*p/5.3).r;
     float up=smoothstep(.72,.97,dot(nonPerturbedNormal,viewMatrix[1].xyz));
-    float pool=smoothstep(.55,.73,depth+.14*roadWetness)*up;
-    float film=rainRetention*roadWetness;
+    float pool=smoothstep(.55,.73,depth+.14*rain)*up;
+    float film=rainRetention*rain;
     wetMask=film*(.18+.82*pool);
-    diffuseColor.rgb*=1.-roadWetness*(.17+.11*depth)-.28*wetMask;
+    diffuseColor.rgb*=1.-rain*(.17+.11*depth)-.28*wetMask;
     float grain=1.-max(0.,dot(normal,nonPerturbedNormal));
     roughnessFactor=mix(roughnessFactor,.54-.13*depth-.32*pool+min(.055,.4*grain),film);
     normal=normalize(mix(normal,nonPerturbedNormal,film*(.28+.68*pool)));
@@ -77,7 +78,11 @@ const wetSurface=`
 // response to the environment and lights in Three's physical lighting path.
 export function wetRoads(mats,wetness,clock,impact=wetness){
   const field={value:rainField()};
-  for(const [name,retention] of [['road',1],['lane',.92],['hupanRoad',.92],['pave',.74],['kerb',.54]]){
+  const surfaces=[['road',1],['lane',.92],['hupanRoad',.92],['pave',.74],['kerb',.54],
+    ['hedgeFlags',.79],['gateStone',.73],['parkStone',.61],['lakePave',.74],['lakeKerb',.54]];
+  for(const [name,retention] of surfaces){
+    // The west lookout keeps the inner floor dry up to the drip line.
+    const lookout=name==='lakePave'||name==='lakeKerb';
     const mat=mats[name];
     if(!mat)continue;
     const prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
@@ -88,9 +93,9 @@ export function wetRoads(mats,wetness,clock,impact=wetness){
       shader.vertexShader='varying vec2 vRainXZ;\n'+shader.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\nvRainXZ=position.xz;');
       shader.fragmentShader=declarations+shader.fragmentShader
-        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+wetSurface)
+        .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+wetSurface(lookout))
         .replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.a=1.-wetMask;');
     };
-    mat.customProgramCacheKey=()=>key+'-wet-road';
+    mat.customProgramCacheKey=()=>key+(lookout?'-wet-lookout':'-wet-road');
   }
 }
