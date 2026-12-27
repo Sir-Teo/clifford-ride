@@ -7,6 +7,8 @@ import {aquSigns} from './aqu-ride.js';
 import {fulinCorner} from './bqu-corner.js';
 import {equPaths} from './equ-paths.js';
 import {equGardens} from './equ-gardens.js';
+import {drawEquHedges} from './equ-hedges.js';
+import {compactEquStairs} from './equ-stairs.js';
 import {equCars} from './equ-parking.js';
 import {fitHupan,laneX} from './hupan-site.js';
 import {hupanPaths} from './hupan-paths.js';
@@ -29,6 +31,8 @@ function eastCourts(env,sites){
   const {ground,roads}=env;
   const paths=equPaths(sites,ground,roads),cars=equCars(sites,ground,roads,paths);
   const plants=equGardens(sites,ground,roads,cars,paths);
+  drawEquHedges(env,sites,paths,cars);
+  for(const s of sites)if(s.side)compactEquStairs(env,s);
   for(const {a,tx,tz,half:h,length,start,end,n,y,rise,point,height,site} of paths.walks){
     const pave=paving(env,...a);
     const p=(u,v,Y=height(u,v))=>{

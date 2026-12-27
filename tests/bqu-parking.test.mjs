@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {roadIndex} from '../navigation.js';
+import {fulinVerge,fulinPosts} from '../bqu-corner.js';
+import {lensPosition} from '../street-lighting.js';
+import {roadIndex,seg} from '../navigation.js';
 import {bquSites,bquDoor,bquRoads,fitBqu} from '../bqu-site.js';
 import {bquLift} from '../bqu-gardens.js';
 import {bquCars,bquTrees,bquBlocked} from '../bqu-parking.js';
@@ -92,4 +94,27 @@ test('trees and hedge runs fit the aprons and keep clear of gates, lamps and par
         Math.abs(dx*sn+dz*cs)>2.6+2.6*b+1.2*a);
     }
   }
+});
+
+
+test('the sign trees, street lamp and 4x4 leave the sight lines and paired doors clear',()=>{
+  const verge=fulinVerge(W.ground);
+  const entrances=sites.filter(s=>s.road===261&&s.x<624);
+  const suv=cars.find(c=>c.x>620&&c.x<626&&Math.abs(c.z+204)<1);
+  assert.equal(suv.parkModel,6);
+  assert.ok(Math.sin(suv.s)<-.95&&Math.max(...suv.c)<.03);
+  const post=verge.find(t=>t.k===3);
+  assert.ok(W.roadGap(post.x,post.z)>.45);
+  const lens=lensPosition(post);
+  assert.ok(W.roadGap(lens.x,lens.z)<-.65);
+  const trees=verge.filter(t=>t.k===0);
+  assert.equal(trees.length,2);
+  for(const {x,z} of [post,...trees]){
+    for(const [X,Z] of fulinPosts)assert.ok(Math.hypot(X-x,Z-z)>.65);
+    for(const [X,Z] of [[613.81,-203.21],[615.63,-203.21],[612.53,-203.1],[613.42,-203.1]])
+      assert.ok(seg(x,z,[613.5,-207.7],[X,Z])[0]>.42);
+    for(const s of entrances)assert.ok(Math.abs(x-s.x-bquDoor(s))>1.1);
+    assert.ok(Math.hypot(suv.x-x,suv.z-z)>3.3);
+  }
+  assert.ok(trees.every(t=>W.roadGap(t.x,t.z)>.58));
 });

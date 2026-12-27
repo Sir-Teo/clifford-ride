@@ -51,6 +51,14 @@ function clear(x,z,margin){
   }
 }
 
+test('the Eighth Street corner faces the rear of the white saloon',()=>{
+  const bay=cars.filter(c=>c.x>870&&c.x<880&&c.z> -328&&c.z< -324);
+  assert.equal(bay.length,1);
+  assert.equal(bay[0].parkModel,0);
+  assert.ok(Math.sin(bay[0].s)>0&&Math.cos(bay[0].s)>0);
+  assert.ok(bay[0].c.every(v=>v>.8));
+});
+
 test('parking preserves gate and handrail clearances with tires on paving or asphalt',()=>{
   const byRoad=new Map();
   for(const {x,z,s,k,parkModel} of cars){
@@ -73,7 +81,13 @@ test('parking preserves gate and handrail clearances with tires on paving or asp
 
 test('planted verges clear walkways, signs, parked vehicles and lamps',()=>{
   assert.ok(plants.filter(t=>t.k===0).length>250);
-  for(const {x,z,k} of plants){
+  for(const {x,z,k,fuxiang} of plants){
+    // The hand-placed corner beds wrap the sign posts. Their actual
+    // footprints, wall heights and doorways are checked in aqu-verges.
+    if(fuxiang){
+      assert.ok(W.roadGap(x,z)>1);
+      continue;
+    }
     clear(x,z,1.32);
     assert.ok(nearRoad(x,z,r=>r.c<=8).e>.45);
     assert.equal(aquLift(x,z,sites,W.ground),.07,JSON.stringify({x,z,k}));

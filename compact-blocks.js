@@ -8,6 +8,7 @@ import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {towerWalk,springWalks} from './compact-tower-walks.js';
+import {compactBayGlass} from './cqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint} from './compact-frontages.js';
 import {isOffice,isTerminal} from './north-landmarks.js';
@@ -325,6 +326,7 @@ export function compactBlocks(tops,env){
       }
       const entry=t.terrace||row?.kind==='cqu'?i===2:row?.kind==='hujing'?i===13:edge===i;
       if(entry&&row?.kind==='cqu'){
+        if(compactBayGlass(site,B,n))continue;
         // Mirror the two flats about a single shared stair. One atlas
         // column has the upper arch, the other the second-floor arch.
         const u=site.n<17?.75:0,U=.375,m=(x+X)/2,M=(z+Z)/2;

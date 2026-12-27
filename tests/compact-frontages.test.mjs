@@ -14,19 +14,19 @@ W.prepRoads();
 const {D}=W;
 
 function build(){
-  const cells={},walls=[],mats={},night=[];
+  const cells={},walls=[],mats={},night=[],canopyLamps=[];
   const buf=m=>cells[m]??=new W.Buf();
   const noop=()=>{};
   const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
   const previous=globalThis.document;
   try{
     globalThis.document={createElement:()=>({getContext:()=>ctx})};
-    compactBlocks(roofs,{D,buf,ground:W.ground,lin:W.lin,walls,mats,night});
+    compactBlocks(roofs,{D,buf,ground:W.ground,lin:W.lin,walls,mats,night,canopyLamps});
   }finally{
     if(previous===undefined)delete globalThis.document;
     else globalThis.document=previous;
   }
-  return {cells,walls,mats,night};
+  return {cells,walls,mats,night,canopyLamps};
 }
 
 test('the compact survey binds exact street rings and skips replacement homes on 18th Street',()=>{
@@ -44,7 +44,9 @@ test('the compact survey binds exact street rings and skips replacement homes on
 });
 
 test('the entire compact export including gate panels and garage bays stays within budget',()=>{
-  const {mats,cells,walls,night}=build();
+  const {mats,cells,walls,night,canopyLamps}=build();
+  assert.ok(canopyLamps.length>800&&canopyLamps.length<1350,canopyLamps.length);
+  for(const {x,z,h} of canopyLamps)assert.ok(Number.isFinite(x+z+h)&&h>1&&h<3.3,[x,z,h]);
   assert.equal(Object.keys(mats).length,3);
   assert.equal(night.length,2);
   assert.ok(mats.compactHome.alphaTest>0);
@@ -70,7 +72,7 @@ test('the entire compact export including gate panels and garage bays stays with
     if(U[2*i]===1/512){gates++;switches[C[i*4+3]&3]++}
     if(U[2*i]===417/512)garages++;
   }
-  assert.equal(gates,1035+738+590+366+208);
+  assert.equal(gates,1035+(738-2)+590+366+208); // Two modeled gates at 福临十一街
   assert.equal(garages,78);
   assert.ok(switches.every(n=>n>100),switches);
   for(const hash of ['#aqu','#bqu','#cqu','#equ','#ride9','#hujing','#haojing']){

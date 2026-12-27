@@ -140,7 +140,7 @@ function path({s,gate,at,quad,steps,start,end,surface,centre,gap,joined}){
 
 const black='#2f3030',brass='#caa159',cream='#e8e1ce';
 const strip=n=>[[0,0],[n,0],[n,1],[0,1]];
-const focus=s=>s.district!=='A'&&(s.index===247||s.index===248);
+export const fulinEntrance=s=>s.district!=='A'&&(s.index===247||s.index===248);
 
 function finishes({mats,cv,tx,roads,night}){
   if(mats.bquIron)return;
@@ -175,6 +175,9 @@ function finishes({mats,cv,tx,roads,night}){
   const bars=tx(iron);
   if(bars)bars.wrapS=bars.wrapT=RepeatWrapping;
   mats.bquIron=new MeshStandardMaterial({map:bars,roughness:.45,metalness:.32,alphaTest:.40,side:DoubleSide});
+  mats.bquLamp=new MeshStandardMaterial({color:0xfff3d7,roughness:.42,
+    emissive:0xffd098,emissiveIntensity:0,side:DoubleSide});
+  night.push([mats.bquLamp,1.31,0]);
   const [glass,b]=cv(192,192);
   b.fillStyle='#d6d5bd';b.fillRect(0,0,192,192);
   for(let i=0;i<4;i++)for(let j=0;j<4;j++){
@@ -190,7 +193,7 @@ function finishes({mats,cv,tx,roads,night}){
   mats.bquGlass=new MeshStandardMaterial({map:blocks,emissiveMap:blocks,emissive:0xffdda3,
     emissiveIntensity:0,roughness:.29,side:DoubleSide});
   night.push([mats.bquGlass,.72]);
-  mats.bquPorch=new MeshStandardMaterial({color:0xbed1ce,transparent:true,opacity:.42,
+  mats.bquPorch=new MeshStandardMaterial({color:0xdcebe6,transparent:true,opacity:.68,
     depthWrite:false,roughness:.24,side:DoubleSide});
 }
 
@@ -199,7 +202,7 @@ function finishes({mats,cv,tx,roads,night}){
 function plates({mats,cv,tx,roads},ids,name,key){
   if(mats[key])return;
   const height=120*Math.ceil(ids.length/4);
-  const [canvas,p]=cv(768,height);
+  const [canvas,p]=cv(192*Math.min(4,ids.length),height);
   p.textAlign='center';p.textBaseline='middle';
   for(const [i,id] of ids.entries()){
     const x=i%4*192,y=Math.floor(i/4)*120;
@@ -215,7 +218,11 @@ function plates({mats,cv,tx,roads},ids,name,key){
   mats[key]=new MeshStandardMaterial({map:tx(canvas),roughness:.41,side:DoubleSide});
 }
 
-function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,key){
+function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,key,lights){
+  function light(u,v,y){
+    const [x,z]=bquPoint(s,u,v);
+    lights?.push({x,z,h:y-at(u,v)});
+  }
   const hand=Math.sign(centre),a=s.width/2;
   const front=gate-.055,v=front-.245;
   const h=Math.max(s.base+1.91,surface(centre,v)+2.09);
@@ -234,11 +241,12 @@ function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,
     pier(hand*(a-(free?w/2:0)),free?w:2*w);
   }
   const i=ids.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
-  const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/768,1-(y+3+(1-v)*114)/(120*Math.ceil(ids.length/4))]);
+  const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/(192*Math.min(4,ids.length)),1-(y+3+(1-v)*114)/(120*Math.ceil(ids.length/4))]);
   face(key,'#fff',inner-.134,inner+.134,front+.008,h-.446,h-.284,uv);
-  if(!focus(s)&&random()<.43){
+  if(!fulinEntrance(s)&&random()<.43){
     post(inner,v,.16,.16,h+.124,h+.18,black,'metal');
-    post(inner,v,.137,.137,h+.18,h+.366,'#ffe2a7','white');
+    post(inner,v,.137,.137,h+.18,h+.366,'#ffe2a7','bquLamp');
+    light(inner,v,h+.273);
     post(inner,v,.183,.183,h+.366,h+.426,black,'metal');
     post(inner,v,.061,.061,h+.426,h+.48,brass,'metal');
   }
@@ -255,17 +263,31 @@ function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,
   }
   // The highlighted entrance on Eleventh Street has a translucent awning
   // supported by slender metal posts. Keep it below the terracotta eave.
-  if(focus(s)){
+  if(fulinEntrance(s)){
     const end=s.index===247;
-    const left=end?-a+.04:centre-.835,right=centre+.835,back=11.45,edge=gate+(end?.37:-.04);
-    const y=Math.max(h+.222,s.base+2.37);
+    const left=end?-a+.04:centre-.835,right=centre+.835,back=11.45,edge=gate+(end?1.07:.28);
+    const y=Math.max(h+.76,s.base+2.92);
+    // Wide, milky sheets over the double gate, with the thinner purlins
+    // showing through from below. The front rail sits behind the plates.
+    for(const f of [.04,.42,.76]){
+      const t=mix(back,edge,f),Y=y-.08*f;
+      post((left+right)/2,t,right-left,.045,Y-.045,Y-.008,'#879795','metal');
+    }
+    // Cast a narrow wash down the ironwork from beneath the front rail.
+    if(end){
+      const u=left+1.08,t=edge-.32;
+      post(u,t,1.02,.14,y-.176,y-.068,'#718082','metal');
+      post(u,t,.94,.104,y-.215,y-.176,cream,'bquLamp');
+      light(u,t,y-.215);
+    }
     const glass=[[left,y,back],[left,y-.08,edge],[right,y-.08,edge],[right,y,back]];
     quad('bquPorch',glass,cream);
-    for(const u of end?[left,left+1.28,left+2.58,centre,right]:[left,centre,right]){
+    for(const u of end?[left,left+1.06,left+2.12,left+3.18,centre,right]:[left,centre,right]){
       quad('metal',[[u-.022,y+.01,back],[u-.022,y-.07,edge],
         [u+.022,y-.07,edge],[u+.022,y+.01,back]],'#aeb8b6');
       if(u===left||u===right)post(u,end&&u===left?edge-.04:v,.046,.046,end&&u===left?at(u,edge):h+.123,y-.066,'#959d96','metal');
       if(end&&u===left)collision(u-.03,edge-.04,u+.03,edge-.04);
+      if(u!==right&&u!==left)face('metal','#97a6a0',u-.024,u+.024,edge+.003,y-.145,y-.058);
     }
     face('metal','#9ba3a0',left,right,edge,y-.125,y-.073);
   }
@@ -284,8 +306,10 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
   };
   const edge=(x,X,y,c)=>quad(tile,[[u(x),y,v],[u(X),y,v],[u(X),y,back],[u(x),y,back]],c);
   const pierced=s.district==='A'&&s.width>4.4&&random()<.36;
-  const glazed=!focus(s)&&!pierced&&(s.width>=7||random()<.48);
-  if(focus(s)&&s.index===247){
+  const glazed=!fulinEntrance(s)&&!pierced&&(s.width>=7||random()<.48);
+  if(s.district==='A'&&[399,585,586].includes(s.index)){
+    // Low corner walls and planters are built together in aqu-corner.js.
+  }else if(fulinEntrance(s)&&s.index===247){
     // The corner photo shows a closed iron double gate beside the green
     // post. The pedestrian entrance stays open to the east of the gate.
     const sill=Math.max(at(l,v),at(r,v))+.182;
@@ -340,7 +364,7 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
     }
     edge(0,w,H,cream);
   }else{
-    const h=H-(focus(s)?1.25:1.02);
+    const h=H-(fulinEntrance(s)?1.25:1.02);
     solid(0,w,low,h);edge(0,w,h,cream);
     face('bquIron',black,l,r,v-.094,h,H,strip(Math.max(2,Math.round(w/.61))));
     for(let i=1;i<w/1.56;i++){
@@ -364,6 +388,7 @@ function boundary({s,centre,gate,at,tile,post,quad,face,collision,random},plants
     const free=sign>0?s.last:s.first;
     if(sign<0&&!free)continue;
     const x=sign*(a-(free?.083:0)),y=Math.max(H+.17,s.base+2.03);
+    if(s.district==='A'&&[399,585,586].includes(s.index)&&sign!==hand)continue;
     const t=sign===hand?gate-.49:v-.07;
     const rear=11.33;
     for(const U of [x-.078,x+.078])quad(tile,[[U,low,rear],[U,low,t],[U,y,t],[U,y,rear]],tint);
@@ -383,7 +408,18 @@ export function bquAprons(env,sites){
   }
 }
 
+// The two compact houses at the Eleventh Street sign retain the iron
+// leaves, open pedestrian entrances and canopy. Their aprons already
+// came from bquAprons, so draw the vertical structures only.
+export function compactFulinGardens(env,sites){
+  return gardens(env,sites.filter(fulinEntrance),[261],null,false);
+}
+
 export function makeBquGardens(env,sites,ids=bquRoads,details=null){
+  return gardens(env,sites,ids,details,true);
+}
+
+function gardens(env,sites,ids,details,includePath){
   if(!sites?.length)return [];
   finishes(env);
   const name=sites[0].district??'B',key=name==='A'?'aquPlate':'bquPlate';
@@ -391,8 +427,8 @@ export function makeBquGardens(env,sites,ids=bquRoads,details=null){
   const plants=[];
   for(const e of approaches(sites,env.ground).entries){
     const local=kit(env,e);
-    path(local);
-    gateway(local,ids,key);
+    if(includePath)path(local);
+    gateway(local,ids,key,env.canopyLamps);
     boundary(local,plants);
     details?.(local,plants);
   }

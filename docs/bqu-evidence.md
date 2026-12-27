@@ -8,6 +8,14 @@ A [street photograph in the 房天下 gallery](https://imgwcs2.soufunimg.com/vie
 
 The [same gallery](https://gz.esf.fang.com/loupan/2811514444/photo/) includes a [different intersection marked 祈福福祥十街](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/0d653399-5a33-4473-bc42-a1f8e35e8c71/1400x1050.jpg?t=1) to the east. The underlying map uses 福华十一街 across multiple neighbourhoods. The ride shows 福临十一街 between 福华路 and 福临路 and preserves the C区 name to the west. Other numbered streets in B区 use the same prefix by inference.
 
+## Two directions from the rubber strip
+
+[Face the gate](../index.html#fulinsigns) to compare the spacing of the plates, the yield triangle, the two leaves of the iron gate, the white canopy and the loose striped cone. Both graphics modes now draw the same two entrances. The blue plate sits farther east so the English line on the green plate stays visible from the carriageway. The trees, pots and clipped hedge leave both approaches clear.
+
+[Look back along the road](../index.html#fulinstrip) for the dark 4×4. It sits in the first free bay east of the pair of doors. The photograph places its wheel closer to the strip, where the car would obstruct a path in the current reconstruction. The [night lighting](../index.html?time=night#fulinsigns) under the canopy and on the far verge is inferred. There is no night photograph of this corner.
+
+From [#fulin11](../index.html#fulin11), ride 51 m west. The two signs are on the left as you pass the strip. The [terraces](../index.html#fulinarches) have longer, taller hedge runs where the parked cars and gate spacing leave room.
+
 ## Reading the roofs
 
 The [Esri World Imagery mosaic](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227763/427192) covers columns 427190–427194 and rows 227759–227766 at zoom 19. Eleven strips of back-to-back houses follow twelve street axes. Short, separated roofs appear across the northern and southern strips. The long roofs through the centre have transverse divisions and narrower house fronts. The northeastern corner steps back to clear the curve. The southern gardens change depth as 绿怡南路 cuts diagonally along the edge.

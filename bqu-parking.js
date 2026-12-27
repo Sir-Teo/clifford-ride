@@ -44,7 +44,13 @@ function park(s,left,right,r){
     const u=start+i*spacing;
     const [x,z]=point(s,u,clearance+depth/2+Math.min(.4,space-depth)*.38);
     const heading=Math.PI/2-tilt+(r()<.35?Math.PI:0);
-    cars.push({x,z,k:4,s:heading,parkModel:models[Math.floor(r()*models.length)]});
+    const model=models[Math.floor(r()*models.length)];
+    // Place the dark 4x4 in the first clear bay east of the two gates.
+    // Moving the wheel onto the strip itself would block the path.
+    if(road===261&&left===621.41&&i===0){
+      const X=623.47;
+      cars.push({x:X,z:z+(X-x)*s.slope,k:4,s:Math.PI*1.5-tilt,parkModel:6,c:[.019,.021,.024]});
+    }else cars.push({x,z,k:4,s:heading,parkModel:model});
   }
 }
 
@@ -77,13 +83,28 @@ function shade(s,left,right,r,near){
       break;
     }
   }
+  // Keep the original random sequence for the cars and street trees.
+  // A separate planted strip fits the taller clipped verge to long walls.
+  const hedge=gap>3.1&&s.road!==4&&rng(s.seed+Math.floor(left*97))()<.68;
+  if(hedge){
+    const count=Math.ceil((gap-.88)/.495),v=13.71;
+    const rand=rng(Math.floor(53*left)+s.seed);
+    const c=shades[Math.floor(rand()*shades.length)],h=1.11+.54*rand();
+    for(let i=0;i<=count;i++){
+      const u=left+.44+i*(gap-.88)/count;
+      if(v>lip(s,u)-.59)continue;
+      const [x,z]=point(s,u,v);
+      if(!free(x,z,.81))continue;
+      plants.push({x,z,k:2,s:.79+.068*rand(),c,lift:.07,stretch:h,azimuth:rand()*6.28});
+    }
+  }
   if(r()>.64)return;
   const c=shades[Math.floor(r()*shades.length)];
   for(let u=left+.37;u<right-.36;u+=.84+.16*r()){
     const v=13.58+.08*r();
     if(v>lip(s,u)-.52)continue;
     const [x,z]=point(s,u,v),scale=.48+.16*r();
-    if(free(x,z,.91*scale))plants.push({x,z,k:2,s:scale,c,lift:.07});
+    if(!hedge&&free(x,z,.91*scale))plants.push({x,z,k:2,s:scale,c,lift:.07});
   }
 }
 

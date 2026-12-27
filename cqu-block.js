@@ -2,6 +2,7 @@
 // U points east, V out towards the street, Y starts at the entrance.
 import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
+import {cquBay,photographedStreet} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
 import {terraceSurvey,tileRepair} from './cqu-roofs.js';
 
@@ -123,19 +124,20 @@ function entry(k,s,c){
 
 // The arch is cut right through the loggia wall. Its front mosaic and
 // shaded intrados meet the straight jambs at the spring line.
-function arch(k,l,r,y,Y,c){
+function arch(k,l,r,y,Y,c,seed){
   const {panel,wall}=k;
   const radius=(r-l)/2,mid=l+radius,rise=Math.min(1.36,radius*.88);
   function arc(i){
     const a=Math.PI*i/14;
     return [mid-radius*Math.cos(a),y+rise*Math.sin(a)];
   }
+  const rain=i=>.49+.52*(wallSeed(seed,73,i)%33)/32;
   for(let i=0;i<14;i++){
     const [x,h]=arc(i),[X,H]=arc(i+1);
     const p=[[x,h,lip],[X,H,lip],[X,Y,lip],[x,Y,lip]];
-    panel(wall,p,c,p.map(([u,b])=>[u/2.56,b/2.56]));
+    panel(wall,p,c,p.map(([u,b])=>[u/2.56,b/2.56]),undefined,[.96,.96,rain(i+1),rain(i)]);
     panel(wall,[[x,h,lip-.245],[X,H,lip-.245],[X,H,lip],[x,h,lip]],stone,
-      uv(Math.hypot(X-x,H-h)/2.56,.07),undefined,[.52,.52,.91,.91]);
+      uv(Math.hypot(X-x,H-h)/2.56,.07),undefined,[.29,.29,.83,.83]);
   }
 }
 
@@ -146,11 +148,11 @@ function brow(k,l,r,seed){
   face(r,lip+.01,r,lip,fh-.29,fh+.048,stone);
   const p=i=>[l+(r-l)*i/8,lip+.337*Math.sin(i*Math.PI/8)+.01];
   const age=(wallSeed(seed,6)%19)/18;
-  const runoff=i=>.12+.37*age+wallSeed(seed,12,i)%40/100;
+  const runoff=i=>.075+.34*age+wallSeed(seed,12,i)%40/100;
   for(let i=0;i<8;i++){
     const [u,v]=p(i),[U,V]=p(i+1);
     face(u,v,U,V,fh-.29,fh+.048,'#d3d1c8','dquTrim',uv(.102,.23,i*.102,.01+.25*(seed%4)),
-      undefined,[.49+.48*age,.49+.48*age,runoff(i+1),runoff(i)]);
+      undefined,[.31+.56*age,.31+.56*age,runoff(i+1),runoff(i)]);
     for(const y of [fh-.29,fh+.048]){
       const q=[[u,y,lip],[u,y,v],[U,y,V],[U,y,lip]];
       panel('white',y<fh?q.reverse():q,y<fh?shadow:stone);
@@ -185,9 +187,9 @@ function loggia(k,s,l,r,c,id,rnd){
   const south=s.n>=17,archFloor=south?1:2,back=9.31;
   const foot=s.foundation-s.base;
   front(l,r,lip,foot,0,shadow,'pave');
-  front(l,r,back,0,top,'#a3a39b');
-  face(a,lip,a,back,0,top,c,k.wall,undefined,undefined,[1,.43,.43,1]);
-  face(b,back,b,lip,0,top,c,k.wall,undefined,undefined,[.43,1,1,.43]);
+  front(l,r,back,0,top,'#878681');
+  face(a,lip,a,back,0,top,c,k.wall,undefined,undefined,[.9,.26,.26,.9]);
+  face(b,back,b,lip,0,top,c,k.wall,undefined,undefined,[.26,.9,.9,.26]);
   front(l,a,lip,0,top,c);
   front(b,r,lip,0,top,c);
   for(let j=0;j<3;j++){
@@ -201,7 +203,9 @@ function loggia(k,s,l,r,c,id,rnd){
     flat(a,b,back,lip,y,stone,'pave');
     flat(a,b,lip,back,head,'#8c8b81');
     if(j){
-      front(a,b,lip,y,sill,c,k.wall,undefined,undefined,[1,1,.83,.83]);
+      // Rain collects on the upstand, especially below the corners.
+      const stain=wallSeed(s.seed,id,j)%37/100;
+      front(a,b,lip,y,sill,c,k.wall,undefined,undefined,[.99,.98,.54+stain,.85-.47*stain]);
       front(b,a,lip-.293,y,sill,stone);
       flat(a,b,lip-.293,lip,sill,stone);
     }else{
@@ -219,7 +223,7 @@ function loggia(k,s,l,r,c,id,rnd){
       }
     }
     if(arched){
-      arch(k,a,b,head-1.47,y+fh,c);
+      arch(k,a,b,head-1.47,y+fh,c,id+s.seed);
       if(enclosed)front(a,b,v+.051,y+1.885,y+1.951,steel,'metal');
     }
     else front(a,b,lip,head,y+fh,c);
@@ -254,10 +258,7 @@ function exterior(k,s,env,d,c,rnd){
   const a=s.width/2,foot=s.foundation-s.base;
   const next=d<0?s.westBase:s.eastBase,free=d<0?s.first:s.last;
   const id=d+7,wide=a>5.53;
-  const span=Math.min(4.19,(a-shaft)*(wide ? .657 : .812));
-  const atStair=s.n>=17;
-  const u=atStair?shaft+.11:a-span-.18,U=u+span;
-  const X=d<0?-U:u,R=d<0?-u:U;
+  const {u,U,l:X,r:R}=cquBay(s,d);
   loggia(k,s,X,R,c,id,rnd);
   const outer=(x,v,t,V,b=foot,Y=top,shade)=>{
     const p=d>0?[x,v,t,V]:[-t,V,-x,v];
@@ -277,7 +278,8 @@ function exterior(k,s,env,d,c,rnd){
     const w=Math.min(1.81,gap-.2);
     for(let j=0;j<3;j++){
       const y=j*fh,seed=wallSeed(s.seed,id+6,j);
-      const ac=j>0&&rnd()<.34;
+      const ac=j>0?rnd()<(photographedStreet(s)?.425:.34):
+        photographedStreet(s)&&s.side<0&&seed%6===0;
       const H=y+(ac ? .73 : .88);
       light(mid,recess,H,w,ac?1.02:1.52,2,seed);
       const x=mid+m*(w-.95)*.44;

@@ -14,9 +14,11 @@ The compact setting now follows the same site plans as the full scene on the sev
 
 Gate ornament, glazing, awning frequency, planting and vehicle choices are illustrative. The compact version renders the ironwork as holes in textured panels and uses flat patches for rooftop covers. A high oblique view can reveal the simplified backs, and some clearances and landings differ from the full reconstruction. No new source photographs or map tiles are distributed.
 
+Eleven [villa street views](../photo-views.js) pair the signs, awnings, arches and glazed stairwells with nearby ride starts. The A区 globe and B区 gate downlight illuminate the pavement. Along the other villa rows, lit jambs contribute to the same ground lighting map. Their switch patterns and light levels are estimates.
+
 ## How to check
 
-Run `node --test tests/compact-blocks.test.mjs tests/compact-frontages.test.mjs tests/compact-hupan.test.mjs`. The second test file runs the complete exported map with the fitted sites. The building batches stay below 350,000 vertices and 3 MiB of base texture data, including 2,937 gates and 78 garages. The gates and garage doors occupy the upper quarter of the existing home texture. [Paved approaches and plantings](../compact-streets.js) use the street and vehicle systems separately, including the existing 512 × 512 patterned road texture on 豪景西路. These limits cover building batches only.
+Run `node --test tests/compact-blocks.test.mjs tests/compact-frontages.test.mjs tests/compact-hupan.test.mjs`. The second test file runs the complete exported map with the fitted sites. The building batches stay below 350,000 vertices and 3 MiB of base texture data, including 2,935 gate panels and 78 garages. The two additional [福临十一街 entrances](bqu-evidence.md) use the full ironwork. The other gates and garage doors occupy the upper quarter of the existing home texture. [Paved approaches and plantings](../compact-streets.js) use the street and vehicle systems separately, including the existing 512 × 512 patterned road texture on 豪景西路. These limits cover building batches only.
 
 ## The two sides of 豪景西路
 

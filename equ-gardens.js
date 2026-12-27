@@ -1,4 +1,5 @@
 // Clipped verges along the E terraces and palm-lined courts near the lake.
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {equPoint} from './equ-site.js';
 import {seg,spatialHash} from './navigation.js';
 import {rng} from './world.js';
@@ -49,6 +50,9 @@ export function equGardens(sites,ground,roads,cars,paths){
           if(place(...at(u,v),palm?1:0,palm?.7+roll()*.25:.59+roll()*.21))break;
         }
       }
+      // Continuous clipped runs on the terrace side have their own
+      // grade-following mesh. Keep individual shrubs in the light courts.
+      if(s.side)continue;
       for(let u=-s.w/2+.65;u<s.w/2;u+=6.5){
         const c=tint[Math.floor(roll()*tint.length)];
         if(roll()<.22)continue;
@@ -80,7 +84,10 @@ export function terraceFences(s,doors){
   return spans;
 }
 
-export function drawTerraceFences({ground,box,walls,buf,lin},s,doors){
+// Glazed infill on the walk-up type with the full-height stair window.
+export const glazedVerge=s=>s.k==='B'||s.tag==='W3';
+
+export function drawTerraceFences({ground,box,walls,buf,lin,mats},s,doors){
   const white='#eeeae0',edge='#d5d1c5',iron='#343438',dark=lin(iron);
   const c=Math.cos(s.a),t=Math.sin(s.a),uv=[[0,0],[0,1],[1,1],[1,0]];
   for(const {l,r,d,last} of terraceFences(s,doors)){
@@ -91,11 +98,22 @@ export function drawTerraceFences({ground,box,walls,buf,lin},s,doors){
     walls.push([...a,...b]);
     box('plain',x,foot,z,r-l,h-foot,.174,white,-s.a);
     box('plain',x,h,z,r-l,.06,.218,edge,-s.a);
-    for(const v of [.144,.914])
+    const glazed=glazedVerge(s);
+    for(const v of glazed?[.084]:[.144,.914])
       box('metal',x,h+v,z,r-l,.037,.039,iron,-s.a);
     for(const [X,Z] of last?[a,b]:[a]){
       box('plain',X,foot,Z,.211,h-foot+1.09,.22,white,-s.a);
       box('plain',X,h+1.09,Z,.254,.076,.257,edge,-s.a);
+    }
+    if(glazed){
+      const [X,Z]=a,[U,V]=b,n=[-t*s.side,0,c*s.side];
+      mats.equGlass??=new MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.48,
+        roughness:.24,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+      buf('equGlass',x,z).quad([X,h+.097,Z],[U,h+.097,V],[U,h+.963,V],[X,h+.963,Z],
+        n,[[0,0],[1,0],[1,1],[0,1]],[.38,.69,.64],undefined,[.54,.54,.99,1]);
+      box('metal',x,h+.098,z,.019,.864,.034,'#b2c6bf',-s.a);
+      box('metal',x,h+.956,z,r-l,.025,.045,'#607472',-s.a);
+      continue;
     }
     const count=Math.max(2,Math.round((r-l-.19)/.142));
     for(let i=0;i<count;i++){

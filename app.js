@@ -116,6 +116,7 @@ import {equBlocked} from './equ-parking.js';
 import {aquCars,aquTrees,aquBlocked} from './aqu-parking.js';
 import {fuxiangName} from './aqu-ride.js';
 import {aquLift} from './aqu-gardens.js';
+import {fulinVerge} from './bqu-corner.js';
 import {bquCars,bquTrees,bquBlocked} from './bqu-parking.js';
 import {fulinName} from './bqu-ride.js';
 import {bquLift} from './bqu-gardens.js';
@@ -599,7 +600,7 @@ if(grounds){
   // the gallery roofs must not create an invisible wall across the path.
   for(const {p} of grounds.blocks)
     for(let i=0;i<p.length;i++)W.walls.push([...p[i],...p[(i+1)%p.length]]);
-  compactBlocks(grounds.blocks,W);
+  compactBlocks(grounds.blocks,{...W,canopyLamps});
 }
 const lake=W.waters.find(w=>W.inside(w.o,300,600)),lakeLevel=lake?.y;
 const bank=lake&&bankLimits(lake,W.roads[718]);
@@ -746,7 +747,7 @@ if(D.breeze)items.push(...breezeTrees);
 if(shoreGround)items.push(...shoreGround.items);
 if(equGround)items.push(...equGround.items);
 if(D.aqu)items.push(...aquCars(),...aquTrees());
-if(D.bqu)items.push(...bquCars(),...bquTrees());
+if(D.bqu)items.push(...bquCars(),...bquTrees(),...fulinVerge(ground));
 if(D.cqu)items.push(...cquCars(),...cquTrees());
 if(D.hujing)items.push(...hujingCars(),...hujingTrees());
 if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items));

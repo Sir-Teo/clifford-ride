@@ -2,6 +2,7 @@
 // S, B and L use a shared stair, with extra rooms on the long elevations.
 // Apertures and conversions are illustrative, not unit-by-unit records.
 import {wallSeed} from './architecture.js';
+import {glazedVerge} from './equ-gardens.js';
 
 const level=3.05,white='#f6f4eb',sand='#d1cec0',shade='#aca99f',iron='#454641';
 const panes=[[.034,.043,.047],[.038,.056,.061],[.058,.063,.058],[.048,.061,.065]];
@@ -183,7 +184,7 @@ function build(env,s,rows,i){
     if(rnd()<.84)ac(door,5.14,tower);
     strip(r,l,front,deck,crown,sand);
   }else{
-    const slot=s.k==='B'||s.tag==='W3',H=crown-3.26;
+    const slot=glazedVerge(s),H=crown-3.26;
     if(slot){
       window(door,3.03,tower,.48,H,1,id(1,4));
       for(let j=0;j<10;j++){
@@ -202,6 +203,13 @@ function build(env,s,rows,i){
   // The S and B bands omit L's extra bedroom between stair and lounge.
   function bay(L,R,key){
     const m=(L+R)/2,w=R-L,A=L+.174,B=R-.174;
+    if(!villa){
+      // The top balcony has a double-edged white projecting sunshade,
+      // aligned to the slab below the private terrace.
+      block(m,deck-.236,b-.67,w,.163,1.478,paint);
+      block(m,deck-.074,b-.619,w+.035,.121,1.58,white);
+      strip(L,R,b+.173,deck-.054,deck-.022,'#aca999','metal');
+    }
     const floor=villa&&s.tag==='W1',arcDepth=.21;
     window(m,.338,front,w-.34,2.15,4,id(key,0));
     if(rnd()<.47){

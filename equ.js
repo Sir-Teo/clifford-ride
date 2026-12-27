@@ -5,6 +5,7 @@ import {cuihuT} from './equ-t.js';
 import {cuihuWings} from './equ-wings.js';
 import {equGardens,drawTerraceFences} from './equ-gardens.js';
 import {drawEquPaths,equPaths} from './equ-paths.js';
+import {drawEquHedges} from './equ-hedges.js';
 import {equCars} from './equ-parking.js';
 import {spatialHash} from './navigation.js';
 
@@ -61,5 +62,6 @@ export function makeEqu(env,sites){
   drawEquPaths(env,paths);
   const cars=equCars(sites,ground,roads,paths),parking=paving(env,cars);
   const plants=equGardens(sites,ground,roads,cars,paths);
+  drawEquHedges(env,sites,paths,cars);
   return {items:[...cars,...plants],lift:(x,z)=>Math.max(paths.lift(x,z),parking(x,z))};
 }

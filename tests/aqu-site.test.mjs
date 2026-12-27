@@ -96,10 +96,10 @@ test('each approach reaches its street or the raised pavement at a bend',()=>{
   }
 });
 
-test('the paired street signs, lamp and planter clear neighbouring gates',()=>{
+test('the paired street signs and lamp clear neighbouring gates',()=>{
   for(const [n,x,z] of aquSigns){
     const posts=n===8?[[x,z],[x-1.38,z+.01],[x+1.7,z+.09],[x-2.25,z-.18]]:
-      [[x,z],[x-1.38,z+.14],[x+1.35,z-.12]];
+      [[x,z],[x-1.38,z+.14]];
     for(const [X,Z] of posts){
       assert.ok(W.roadGap(X,Z)>1);
       for(const s of sites){

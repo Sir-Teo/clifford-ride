@@ -94,6 +94,8 @@ import {compactShore} from './shore-compact.js';
 import {makeEqu} from './equ.js';
 import {makeAqu} from './aqu.js';
 import {makeBqu} from './bqu.js';
+import {cquStreetDetails} from './cqu-gardens.js';
+import {compactFulinGardens} from './bqu-gardens.js';
 import {makeCqu} from './cqu.js';
 import {makeHujing} from './hujing.js';
 import {makeShan} from './shan.js';
@@ -956,12 +958,14 @@ export function compactSite(scene){
 export function compactLandmarks(scene){
   S=scene;
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,
-    {...o,pixelsPerMetre:o?.gateNotice?155:Math.min(44,800/w)});
+    {...o,pixelsPerMetre:(o?.gateNotice||o?.streetPlate)?155:Math.min(44,800/w)});
   makeGarden(true);
   gate(smallSign);
   streets(true);
-  const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
+  const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng,canopyLamps};
   ({hupanPlants,equGround}=compactStreets({...site,roads:W.roads,D:W.D}));
+  cquStreetDetails({...site,roads:W.roads},W.D.cqu?.sites);
+  bquPlants=W.D.bqu?compactFulinGardens({...site,roads:W.roads,cv,tx,night},W.D.bqu.sites):[];
   compactRetail(site);
   const mainLake=W.waters.find(w=>inside(w.o,300,600));
   if(mainLake){
@@ -1025,9 +1029,9 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
   cquPlants=W.D.cqu?makeCqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads},W.D.cqu.sites):[];
-  bquPlants=W.D.bqu?makeBqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  bquPlants=W.D.bqu?makeBqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.bqu.sites):[];
-  aquPlants=W.D.aqu?makeAqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  aquPlants=W.D.aqu?makeAqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.aqu.sites):[];
   equGround=W.D.equ?makeEqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.equ.sites):null;

@@ -1,7 +1,8 @@
 // 福祥 streets. Diagonal rows alternate along the south verges. Preserve
 // both entrance paths of each pair and the two photographed sign corners.
 import {aquDoor,aquPoint,aquSites} from './aqu-site.js';
-import {rng} from './world.js';
+import {rng,ground} from './world.js';
+import {vergePlants} from './aqu-verges.js';
 
 const cars=[],trees=[],strips=[];
 const occupancy=[.68,.96,.75,.62,.96,.77,.92,.90,.96,.90,.59,.95,.98,.82];
@@ -47,7 +48,15 @@ function park(s,left,right,r){
   // occasional wider pockets opposite, never immediately abreast.
   if(side>0&&cars.some(c=>Math.abs(c.x-x)<7&&Math.abs(c.z-z)<11))return;
   const heading=Math.PI/2-tilt+(r()<.38?Math.PI:0);
-  cars.push({x,z,k:4,s:heading,parkModel:models[Math.floor(r()*models.length)]});
+  const car={x,z,k:4,s:heading,parkModel:models[Math.floor(r()*models.length)]};
+  // The first bay beyond the Eighth Street plates shows the rear of
+  // a white saloon. Keep the measured apron and the clearance envelope.
+  if(road===251&&side<0&&x<880){
+    car.parkModel=0;
+    car.s=Math.PI/2-tilt;
+    car.c=[.86,.86,.835];
+  }
+  cars.push(car);
 }
 
 function plant(s,left,right,r){
@@ -104,7 +113,7 @@ for(const {s,left,right,doors} of [...strips].sort((a,b)=>a.s.side-b.s.side)){
 }
 
 export const aquCars=()=>cars;
-export const aquTrees=()=>trees;
+export const aquTrees=()=>[...trees,...vergePlants(ground)];
 
 // Only the legacy parking on the numbered streets. Clip each band
 // before the intersection, preserving all three surrounding avenues.

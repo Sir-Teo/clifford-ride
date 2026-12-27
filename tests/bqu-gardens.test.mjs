@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {bquDoor,bquPoint,bquSites,fitBqu} from '../bqu-site.js';
-import {bquGate,bquLift,makeBquGardens} from '../bqu-gardens.js';
+import {bquGate,bquLift,makeBquGardens,compactFulinGardens} from '../bqu-gardens.js';
 
 W.setData(data);
 W.prepRoads();
@@ -13,7 +13,8 @@ const close=(a,b,tolerance=.0001)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b)
 const lift=(x,z)=>bquLift(x,z,sites,W.ground);
 const height=(x,z)=>W.ground(x,z)+lift(x,z);
 const walls=[],night=[],faces={},mats={bquTile:{}},labels=[];
-const plants=makeBquGardens({
+const canopyLamps=[];
+const env={canopyLamps,
   ground:W.ground,lin:W.lin,rng:W.rng,mats,walls,night,roads:W.roads,
   buf(m){return {quad(a,b,c,d,n,uv,col){
     (faces[m]??=[]).push([a,b,c,d]);
@@ -23,7 +24,8 @@ const plants=makeBquGardens({
   }}},
   cv:()=>[{},{fillRect(){},strokeRect(){},fillText(t){labels.push(t)},
     beginPath(){},arc(){},stroke(){},lineTo(){},moveTo(){},bezierCurveTo(){},fill(){}}],tx:()=>null
-},sites);
+};
+const plants=makeBquGardens(env,sites);
 
 test('paired gate piers leave 1.32 m clear across each stair',()=>{
   assert.equal(faces.bquPlate.length,sites.length);
@@ -120,4 +122,31 @@ test('planted beds clear the central passage and facade',()=>{
     }
   }
   assert.equal(pots,2);
+});
+
+
+test('Eleventh Street retains the full iron gate, both canopies and passage clearances in compact mode',()=>{
+  const walls=[],lamps=[],panels={},night=[],mats={};
+  compactFulinGardens({...env,night,mats,walls,canopyLamps:lamps,buf(m){
+    return {quad(a,b,c,d,n,uv){
+      (panels[m]??=[]).push([a,b,c,d]);
+      if(m==='bquPlate')assert.ok(uv.flat().every(u=>u>0&&u<1));
+    }};
+  }},sites);
+  assert.equal(panels.bquPlate.length,2);
+  assert.ok(!panels.pave&&!panels.lane);
+  assert.deepEqual(panels.bquPorch,faces.bquPorch);
+  for(const panel of panels.bquIron)assert.ok(faces.bquIron.some(face=>face.every((v,i)=>
+    v.every((x,j)=>x===panel[i][j]))));
+  assert.equal(panels.bquIron.length,8);
+  assert.equal(lamps.length,1);
+  const [{x,z,h}]=lamps;
+  assert.ok(x>612&&x<614.5&&z<-202&&z>-203&&h>2.56&&h<3.28);
+  assert.ok(canopyLamps.some(l=>l.x===x&&l.z===z&&l.h===h));
+  assert.ok(night.some(([mat,strength])=>mat===mats.bquLamp&&strength>0));
+  for(const s of sites.filter(t=>t.index===247||t.index===248)){
+    const {u,v,half}=bquGate(s);
+    for(let d=v-1.6;d<s.kerb(u);d+=.12)for(const [x,z,X,Z] of walls)
+      assert.ok(seg(...bquPoint(s,u,d),[x,z],[X,Z])[0]>=half-.001);
+  }
 });

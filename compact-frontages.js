@@ -1,15 +1,16 @@
 // Keep all window lights and frontage panels in the two existing home
 // sheets. The upper 128 pixels hold five kinds of street-level details.
 import {wallSeed} from './architecture.js';
-import {gateLights,lampID} from './compact-lanterns.js';
+import {gateLights,lampID,lampUV} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
-import {bquGate} from './bqu-gardens.js';
+import {bquGate,fulinEntrance} from './bqu-gardens.js';
+import {photographedStreet} from './cqu-compact.js';
 import {cquGate} from './cqu-gardens.js';
 import {hujingGate} from './hujing-gardens.js';
 import {rowDoors} from './equ-row.js';
-import {terraceFences} from './equ-gardens.js';
+import {terraceFences,glazedVerge} from './equ-gardens.js';
 import {equPoint} from './equ-site.js';
 import {hupanOpenings} from './compact-hupan.js';
 import {hujingCover} from './hujing-survey.js';
@@ -93,7 +94,7 @@ const tile=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
 const spans={gate:[1,95],blocks:[97,223],rail:[225,319],glass:[321,415],garage:[417,511]};
 const coverColours={pale:'#e6e2d8',blue:'#97a6ab',dark:'#6d615a'};
 
-export function frontage({kind,s},t,B,R,{ground,lin,walls}){
+export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
   const wall=lin('#f7f6ed'),v=s.side,step=lin('#e3d9c5');
   const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
   const at=([x,z],h)=>[x,h,z];
@@ -103,6 +104,12 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     const [u,U]=spans[style].map(i=>i/512);
     const y=base??ground(...a)-.11,Y=base??ground(...b)-.11;
     const id=style==='gate'?lampID(a[0],a[1],kind==='hujing'):undefined;
+    // Match the two bits in the emissive sheet. Position the light on
+    // the switched jamb, well clear of the middle of the passage.
+    if(canopyLamps&&style==='gate'&&(kind==='aqu'||kind==='bqu'||kind==='cqu')){
+      for(const [bit,f] of [[1,.075],[2,.925]])if(id&bit)
+        canopyLamps.push({x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,h:height*.74-.11});
+    }
     B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
       [[u,.756],[U,.756],[U,.995],[u,.995]],finish,id,[.56,.57,.99,.98]);
     if(style!=='garage')walls?.push([...a,...b]);
@@ -158,7 +165,8 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     if(!s.side)return;
     // A single elevation over a 75 m run buries some doors on the
     // incline. Keep a separate sill at every surveyed entrance.
-    const doors=rowDoors(s,ground),depth=v*s.d/2,w=s.w/s.n;
+    const villa=s.k==='V',doors=rowDoors(s,ground),w=s.w/s.n;
+    const depth=v*(s.d/2-(villa?0:1.41));
     const n=[-v*Math.sin(s.a),0,v*Math.cos(s.a)];
     const panelAt=(a,b,y,Y,u,U)=>{
       const l=equPoint(s,a,depth),r=equPoint(s,b,depth);
@@ -172,14 +180,32 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
         const mirror=u<(a+b)*.5;
         panelAt(a,b,y,t.top,mirror?.5:0,mirror?0:.5);
       }else{
-        panelAt(a,b,y,t.top,0,.75);
+        // Leave the second and third-floor arch tiles to C区. Each
+        // rectangular bank sits behind an open balcony. The ground
+        // course and projecting stair core are built with the paths.
+        if(s.k==='L'){
+          // A separate bedroom lies between the lounge and stairs.
+          panelAt(a,a+3.24,y,t.top,.802,.948);
+          panelAt(a+3.24,u,y,t.top,.806,.991);
+          panelAt(u,b-3.24,y,t.top,.991,.806);
+          panelAt(b-3.24,b,y,t.top,.948,.802);
+        }else{
+          panelAt(a,u,y,t.top,.784,.966);
+          panelAt(u,b,y,t.top,.966,.784);
+        }
+        const p=equPoint(s,u-1.057,v*(s.d/2+.062)),q=equPoint(s,u-.963,v*(s.d/2+.062));
+        if(lampID(...p)&1)canopyLamps?.push({x:p[0],z:p[1],h:base+1.825-ground(...p)});
+        B.quad(at(p,base+1.73),at(q,base+1.73),at(q,base+1.92),at(p,base+1.92),
+          n,[lampUV,lampUV,lampUV,lampUV],wall,lampID(...p));
+        continue;
       }
       const L=equPoint(s,a,depth),H=equPoint(s,b,depth);
       R.quad(at(L,ground(...L)-.2),at(H,ground(...H)-.2),at(H,y),at(L,y),n,tile,
         lin('#b8ad9c'),undefined,[.6,.6,.93,.93]);
     }
-    for(const {l,r,d} of terraceFences(s,doors))
-      panel(equPoint(s,l,d),equPoint(s,r,d),[-v*Math.sin(s.a),0,v*Math.cos(s.a)],'rail',1.85);
+    // The glazed plinths share physical panes with full mode.
+    if(!glazedVerge(s))for(const {l,r,d} of terraceFences(s,doors))
+      panel(equPoint(s,l,d),equPoint(s,r,d),n,'rail',1.85);
     return;
   }
   if(kind==='garden'){
@@ -198,6 +224,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     }
     return;
   }
+  if(kind==='bqu'&&fulinEntrance(s))return;
   const lake=kind==='hujing',shared=kind==='cqu';
   const {u=0,v:d,half}=lake?hujingGate(s):shared?cquGate(s):bquGate(s);
   const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:2.24;
@@ -207,6 +234,8 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
   panel(start,end,n,'gate',height);
   const style=lake?'glass':shared||s.seed%3===1?'rail':'blocks';
   for(const sign of [-1,1]){
+    // The photographed A corners carry their own low walls.
+    if(sign===-Math.sign(u)&&kind==='aqu'&&[399,585,586].includes(s.index))continue;
     const far=point(sign*a,d),near=sign<0?start:end;
     if(Math.abs(near[0]-far[0])>.36)panel(near,far,n,style,height-.32);
     if(sign<0?s.first:s.last)
@@ -217,7 +246,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls}){
     }
   }
   // Short clay awnings alternate with converted open doorways.
-  if(!lake&&s.seed%6===0){
+  if(!lake&&s.seed%6===0&&!(shared&&photographedStreet(s))){
     const y=height-.11;
     const p=(a,z,h)=>at(point(a,d+z),ground(...point(a,d))+y+h);
     R.quad(p(u-half,-.32,.074),p(u+half,-.32,.074),p(u+half,.33,-.077),p(u-half,.33,-.077),
