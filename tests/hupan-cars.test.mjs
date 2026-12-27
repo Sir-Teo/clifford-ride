@@ -10,6 +10,7 @@ import {apronHeight} from '../hupan-paving.js';
 import {makeHupan} from '../hupan.js';
 import {hupanTrees} from '../hupan-trees.js';
 import {hupanCars} from '../hupan-cars.js';
+import {compactStreets} from '../compact-streets.js';
 import {hupanEastDoor} from '../hupan-east.js';
 import {hupanWestDoor} from '../hupan-west.js';
 
@@ -48,6 +49,7 @@ const parked=cars.map((t,i)=>{
 
 test('the ride passes varied parked models with all four tyres supported on the sloping approaches',()=>{
   assert.ok(cars.every(t=>t.k===4&&parkedModel(t,0)===parkedModel(t,7)));
+  assert.equal(cars.length,44);
   assert.equal(new Set(cars.map(t=>t.parkModel)).size,8);
   for(const z of [450,540,790])assert.ok(cars.some(t=>Math.abs(t.z-z)<5));
   const points=[];
@@ -98,4 +100,26 @@ test('underbody contact is baked into the driveway and small props follow the sa
   assert.equal(apronHeight(sites,laneX(465),465),undefined);
   assert.equal(apronHeight(sites,168,443),undefined);
   assert.ok(apronHeight(sites,168.3,456)>W.ground(168.3,456)+.14);
+});
+
+test('the compact street supports the same 176 tyre contacts and includes the ten paths',()=>{
+  const mats={pave:new T.MeshBasicMaterial()},cells={},walls=[],scene=new T.Scene();
+  compactStreets({D:{hupan:W.D.hupan},buf:k=>cells[k]??=new W.Buf(),roads:W.roads,
+    ground:W.ground,lin:W.lin,box:()=>{},walls,mats,rng:W.rng});
+  assert.equal(walls.length,20);
+  assert.ok(cells.rail.nv>0&&cells.hupanStone.nv>0);
+  scene.add(new T.Mesh(cells.pave.geo(),mats.pave));
+  const poses=m.slice(),points=[];
+  for(const [i,t] of cars.entries())new T.Matrix4().makeRotationY(t.s).setPosition(t.x,0,t.z).toArray(poses,16*i);
+  poseParkedCars({a:cars,m:poses},models,scene,mats,W.ground);
+  for(const [i,{model}] of parked.entries()){
+    const {front,rear,half}=footprint(model),matrix=new T.Matrix4().fromArray(poses,i*16);
+    for(const z of [front,rear])for(const x of [-half,half])
+      points.push(new T.Vector3(x,0,z).applyMatrix4(matrix));
+  }
+  const heights=parkingHeights(points.map(p=>p.x),points.map(p=>p.z),scene,mats,W.ground);
+  for(const [i,p] of points.entries()){
+    assert.ok(heights[i]-W.ground(p.x,p.z)>.1,JSON.stringify(p));
+    assert.ok(Math.abs(heights[i]-p.y)<.035,JSON.stringify(p));
+  }
 });

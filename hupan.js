@@ -10,7 +10,7 @@ import {hupanFurniture} from './hupan-furniture.js';
 import {hupanTerrace} from './hupan-terrace.js';
 import {hupanRoad} from './hupan-road.js';
 import {hupanPaths} from './hupan-paths.js';
-import {apronSurface} from './hupan-paving.js';
+import {apronSurface,entryPlate} from './hupan-paving.js';
 import {hupanTrees} from './hupan-trees.js';
 
 const render='#e4e1d7',cap='#f7f4ea';
@@ -149,6 +149,7 @@ export function makeHupan(env,records){
       hupanRoof(local,s);
       hupanFurniture(local,s,trees);
     }
+    entryPlate(env,s,f>0?hupanWestDoor(s):hupanEastDoor(s),false);
     terracePots(local,s);
     approaches(local,s);
     garden(local,s);

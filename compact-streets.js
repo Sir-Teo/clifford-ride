@@ -9,6 +9,7 @@ import {equPaths} from './equ-paths.js';
 import {equGardens} from './equ-gardens.js';
 import {equCars} from './equ-parking.js';
 import {fitHupan,laneX} from './hupan-site.js';
+import {hupanPaths} from './hupan-paths.js';
 import {hupanRoad} from './hupan-road.js';
 import {hupanTrees} from './hupan-trees.js';
 import {hupanCars} from './hupan-cars.js';
@@ -131,6 +132,7 @@ function lakeVillas(env,sites){
   const {ground,box}=env;
   const lots=sites.map(s=>fitHupan(s,ground));
   hupanRoad(env);
+  if(env.roads.length)hupanPaths(env,lots);
   for(const s of lots)approach(env,s);
   const plants=hupanTrees(lots).filter(t=>t.hupanPlanter||t.k!==2||t.x>154&&t.x<176);
   for(const t of plants){

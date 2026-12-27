@@ -54,3 +54,20 @@ export function apronHeight(sites,x,z){
     }
   }
 }
+
+// Blue enamel just below the entrance lamp in the street photograph.
+// Leave the number unreadable. Plot indices describe the model only.
+export function entryPlate({buf,lin},s,door,compact){
+  const {front:f,width,z,base}=s,west=f>0;
+  const u=door-(compact?.982:west?.146*width-.127:1.01);
+  const depth=compact?(west?.29:.63)+.038+(west?0:.82):west?.008:.715;
+  const x=s.facade+f*depth,y=base+(west?1.53:1.34),Z=z+u*f;
+  const b=buf('metal',x,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const face=(w,h,d,c,j=0)=>{
+    const p=(a,b)=>[x+f*d,y+j+h*b,Z+f*w*a];
+    b.quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[f,0,0],uv,lin(c));
+  };
+  face(.101,.064,.009,'#d7dbd9');
+  face(.095,.059,.012,'#0b397e');
+  face(.074,.004,.014,'#c3d6db',.029);
+}

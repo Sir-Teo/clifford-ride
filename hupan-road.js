@@ -6,8 +6,8 @@ import * as T from './lib/three.module.min.js';
 function paving(rng,lane){
   const size=512,half=size/2,course=31,random=rng(8154);
   const rgba=new Uint8Array(size*size*4);
-  const grey=[143,141,134],buff=[207,191,152],brick=[161,92,71];
-  const cuts=[1,12,16,24,24,32,32,40];
+  const grey=[136,133,125],buff=[195,178,135],brick=[151,85,66];
+  const cuts=[1,10,13,16,20,24,28,32];
   const tones=cuts.map(n=>Array.from({length:n},()=>.92+random()*.16));
 
   // Periodic aggregate and larger patches where the coloured finish
@@ -24,7 +24,7 @@ function paving(rng,lane){
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const x=i+.5-half,y=j+.5-half,r=Math.sqrt(x*x+y*y),ring=r/course|0;
     const grain=random(),patch=mottling(i,j),chip=chips(i,j);
-    let col=grey,tone=1,joint=Math.abs(x)-.35;
+    let col=grey,tone=1,joint=Math.abs(x)-.57;
     if(ring<cuts.length){
       col=ring===1||ring===5?brick:buff;
       const angle=(Math.atan2(y,x)/(2*Math.PI)+.5)*cuts[ring];
@@ -57,6 +57,36 @@ function paving(rng,lane){
     polygonOffset:true,polygonOffsetFactor:-.35,polygonOffsetUnits:-1});
   // Share the lane's world-space weathering to vary successive circles.
   if(lane)mat.onBeforeCompile=lane.onBeforeCompile;
+  if(lane?.map){
+    // The Kfang photograph has a continuous irregular strip of
+    // worn concrete across successive red and ochre courses. Sample
+    // the estate aggregate in world space so wear does not tile with
+    // the motif and never breaks the scored joints beneath the paint.
+    const prepare=lane.onBeforeCompile;
+    mat.onBeforeCompile=shader=>{
+      prepare(shader);
+      shader.uniforms.driveStone={value:lane.map};
+      shader.fragmentShader='uniform sampler2D driveStone;\n'+shader.fragmentShader.replace(
+        '#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+        {
+          vec2 p=vP.xz;
+          float crossDist=abs(p.x-164.2-.000768*(p.y-349.1));
+          float groove=abs(crossDist-.86-.19*(wn(vec2(.28*p.y,13.))-.5));
+          float tyre=1.-smoothstep(.04,.39,groove);
+          float coarse=texture2D(driveStone,p*.34).g;
+          float fines=texture2D(driveStone,p.yx*1.75).g;
+          float chip=.39*wn(p*1.42)+.24*wn(p*7.7)+.18*wn(p*.146)+
+                     .26*(coarse+fines)+.12*tyre;
+          float scuffed=smoothstep(.59,.735,chip)*.79;
+          vec3 concrete=vec3(1.01,.973,.89)*clamp(.62*coarse+.38*fines,.1,.43);
+          float seam=smoothstep(.006,.024,crossDist);
+          diffuseColor.rgb=mix(diffuseColor.rgb,concrete,scuffed*seam);
+          diffuseColor.rgb*=.77+.47*clamp(fines,.06,.69)-.13*tyre
+             -.26*smoothstep(2.3,2.8,crossDist);
+          roughnessFactor=clamp(roughnessFactor-.16*tyre+.035*chip,.59,1.);
+        }`);
+    };
+  }
   return mat;
 }
 

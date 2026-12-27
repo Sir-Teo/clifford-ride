@@ -18,12 +18,14 @@ The sum matches the 78 buildings listed by [链家](https://news.lianjia.com/gz/
 ## What to look for
 
 - In the [view across the western gardens](https://image1.kfangcdn.com/prod/garden/f94cbb1135cc412cb852ae34434aaf2a.jpg-f800x600w), each high wing stands beside a lower covered terrace. Glass rails and shaded ribbon windows face the garden. Underneath are a row of condensers, a red tiled canopy and a bowed patio with steps down one side.
-- The [opposite façades](https://image.kfangcdn.com/prod/garden/a9f3425181bf49eeb917f024a9cc0858.jpg-f800x600w) show a mix of enclosed and open balconies on three main levels. [01:10](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=70) and [02:45](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=165) help distinguish the roof decks, garden setbacks and terrace outlines. The visible rooftop fittings include collectors, curved rooflights and planted beds.
-- The [street photograph](https://image.kfangcdn.com/prod/garden/97f1b313b7854d488922af4614ede1ca.jpg-f800x600w) shows red and buff concentric paving, a centre joint, palms and vehicles beside garage entrances. The game follows the road mesh with a repeating pattern. The radial joints, wear and 24 parked vehicles are illustrative.
-- [The cross path](https://image4.kfangcdn.com/prod/garden/ecfbc61824274799ae6608a79c21a15c.jpg-f800x600w) has clipped hedges, a stone base and high white walls. Four mapped paths enter the site. The other connections follow inferred gaps in the rows. The game does not establish real-world public access.
+- The [opposite façades](https://image4.kfangcdn.com/prod/garden/a9f3425181bf49eeb917f024a9cc0858.jpg-f800x600w) show a mix of enclosed and open balconies on three main levels. [01:10](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=70) and [02:45](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=165) help distinguish the roof decks, garden setbacks and terrace outlines. The visible rooftop fittings include collectors, curved rooflights and planted beds.
+- The [street photograph](https://image4.kfangcdn.com/prod/garden/97f1b313b7854d488922af4614ede1ca.jpg-f800x600w) shows red and buff concentric paving, a centre joint, palms and vehicles beside garage entrances. The game follows the road mesh with radial courses. Grey patches cut across the red and buff inlays where tyres have worn through them. The wear varies along the street, with an unbroken joint through the centre. The blue entrance plates carry no street numbers.
+- [The cross path](https://image4.kfangcdn.com/prod/garden/ecfbc61824274799ae6608a79c21a15c.jpg-f800x600w) has clipped hedges, a stone base and high white walls. In both graphics modes, narrow strips of grass slope up to the path and small breaks in the hedge catch the light. The masonry has a coping, shallow upper panels and a drip line over the stone. Four mapped paths enter the site. The other connections follow inferred gaps in the rows. The game does not establish real-world public access.
 - [01:45](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=105) helps distinguish narrow, transverse and rounded pools. The game places 23 basins on each side. Tree cover obscures some yards. Pool count, individual shapes and depths, building dimensions, finishes, car positions and furnishings are estimates.
 
-Only public storyboard samples were accessible for the Bilibili flight. The photographs and tiles served as visual references. All new surfaces and geometry are generated in the game.
+The [aerial view of the central groups](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/113886/213592) and the street photograph show breaks in the tree cover and parked cars on both sides. The street now mixes larger palms with broadleaf trees beside the garages. Compact mode also separates the upper window bays and carries curved railings above the wider entrances. The 44 parked vehicles are a street scene, with each model fitted to the grade of a driveway. Individual plates, vehicle locations and the amount of wear are illustrative.
+
+The earlier reconstruction used public storyboard samples of the Bilibili flight. The storyboard service returned HTTP 412 on the later street-level pass, so the comparison used the four photographs and aerial tiles above. The photographs and tiles served as visual references. All new surfaces and geometry are generated in the game.
 
 ## Checking the reconstruction
 
@@ -31,10 +33,10 @@ Only public storyboard samples were accessible for the Bilibili flight. The phot
 
 The source export stays unchanged. A runtime overlay replaces 77 outlines and adds the 78th. The renderer, collision boundaries, planner and comparison maps use the revised geometry. Terrain varies across each plot, so the decks use sampled heights and some western garage thresholds sit below the front doors.
 
-Run these checks from the repository root. The browser test needs a server on port 8791.
+Run these checks from the repository root. The browser test defaults to a server on port 8791. Set `RIDE_URL` to use another local server.
 
 ```sh
-node --test tests/hupan-*.test.mjs
+node --test tests/hupan-*.test.mjs tests/compact-hupan.test.mjs tests/compact-frontages.test.mjs
 CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#haojing'
 python3 -B tools/layout_overview.py hupan.png --tiles 18 213591 113885 3 4 --scale 2
 ```

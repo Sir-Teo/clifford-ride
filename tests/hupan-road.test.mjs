@@ -79,3 +79,19 @@ test('a district without this lane adds no mesh or material',()=>{
   hupanRoad({roads:W.roads.filter(r=>r!==road),mats});
   assert.deepEqual(mats,{});
 });
+
+test('paint wear samples stone across repeats without importing rain twice',()=>{
+  const stone=new T.Texture(),lane=new T.MeshStandardMaterial({map:stone});
+  const mats={lane};
+  let prepared=0;
+  lane.onBeforeCompile=()=>prepared++;
+  hupanRoad({buf,mats,rng:W.rng,roads:W.roads});
+  // Weather later wraps every road surface separately.
+  lane.onBeforeCompile=()=>assert.fail('ran a second rain hook');
+  const shader={uniforms:{},fragmentShader:'#include <metalnessmap_fragment>'};
+  mats.hupanRoad.onBeforeCompile(shader);
+  assert.equal(prepared,1);
+  assert.equal(shader.uniforms.driveStone.value,stone);
+  assert.match(shader.fragmentShader,/texture2D\(driveStone,p\*/);
+  assert.match(shader.fragmentShader,/scuffed\*seam/);
+});

@@ -1,9 +1,10 @@
 // 倚湖湾二期 · four full levels and a terrace with a recessed fifth.
 // +u east, +v south. Each stair and its two flanking flats share a datum.
 import {wallSeed} from './architecture.js';
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {hupanEnv} from './hupan-kit.js';
 
-const tile='#efece5',shadow='#c6c2ba',steel='#474742',rail='#37342e',rim='#a59f94';
+const tile='#efece5',shadow='#c6c2ba',steel='#474742',rail='#625849',rim='#a59f94';
 const pitch=3.03,deck=pitch*4,peak=15.56;
 const pane=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const tints=[[.038,.069,.068],[.052,.086,.087],[.064,.102,.101],[.042,.090,.083]];
@@ -52,7 +53,7 @@ function lobby(e,v){
   block(0,0,v-.056,2.3,2.56,.115,'#292722','metal');
   for(const k of [-1,1]){
     const x=1.181*k;
-    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.16,'#bad1cc',
+    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.16,'#9e7067',
       e.compact&&e.mats?.shoreGlass?'shoreGlass':'lobbyGlass');
     block(k*.077,.86,v-.179,.032,.57,.072,'#b8a784','metal');
     block(x,0,v-.54,.353,1.9,.83,tile);
@@ -76,20 +77,23 @@ function balcony(e,x,v,y,w,id){
   block(x,y-.214,v-.89,w,.245,1.78,tile);
   block(x,y+.029,v-.871,w-.067,.034,1.74,shadow);
   block(x,y-.259,v-.88,.205,.045,.205,'#e5e3d8','white');
-  const tint=id%3===0?'#d7e3dc':'#aec8c4';
+  const tint=['#95aaa5','#b3c2bd','#c9d4d1','#8a9c98'][id%4];
   // Narrow horizontal shadow line below the glass.
   strip(e,r+.066,b-.063,l-.066,b-.063,y-.074,y-.039,rim);
   for(const [u,z,U,Z,n] of [[r,b,l,b,3],[l,b,l,v,2],[r,v,r,b,2]]){
-    strip(e,u,z,U,Z,y+.14,y+1.035,tint,'foyer',[[0,0],[n,0],[n,1],[0,1]]);
-    if(closed)strip(e,u,z,U,Z,y+1.071,y+pitch-.214,'#aabebb','solarium',
-      [[0,0],[n/2,0],[n/2,1],[0,1]]);
+    // Clear infill below a second, raised handrail. Projecting plants and
+    // the dark sliders are visible through the glass in the photographs.
+    strip(e,u,z,U,Z,y+.14,y+.927,tint,'yihuBalustrade');
+    if(closed)strip(e,u,z,U,Z,y+1.071,y+pitch-.214,'#8b928d','yihuBalustrade');
     const W=Math.abs(U-u),D=Math.abs(Z-z);
     block((u+U)/2,y+.095,(z+Z)/2,W+.044,.05,D+.044,rail,'metal');
+    block((u+U)/2,y+.918,(z+Z)/2,W+.039,.027,D+.039,rail,'metal');
     block((u+U)/2,y+1.03,(z+Z)/2,W+.052,.058,D+.052,rail,'metal');
     for(let j=0;j<n;j++){
       const f=j/n,X=u+f*(U-u),Z0=z+f*(Z-z);
       strip(e,X+.023,Z0,X-.023,Z0,y+.06,y+1.035,rail);
       strip(e,X,Z0-.023,X,Z0+.023,y+.06,y+1.035,rail);
+      if(closed)strip(e,X+.018,Z0,X-.018,Z0,y+1.035,y+pitch-.214,steel);
     }
   }
 }
@@ -98,9 +102,17 @@ function balcony(e,x,v,y,w,id){
 // Turn the slat texture through 90 degrees on the fronts and returns.
 function screen(e,x,v,y,w){
   const z=v-.713,a=w/2;
-  e.block(x,y,v-.284,w,pitch,.569,'#635e58','metal');
+  // The pale wall shows through the deep horizontal louvres above
+  // each condenser. A hose returns from the unit to the wall.
+  e.block(x,y+.094,v-.234,w-.095,.715,.47,'#b5aea1');
+  e.block(x+w*.364,y+.803,v-.219,.064,.191,.073,'#8f8d79');
+  e.block(x+w*.364,y+.941,v-.115,.064,.079,.271,'#8f8d79');
+  const fan=(i,r)=>[x-.084+r*Math.cos(i*Math.PI/5),y+.449+r*Math.sin(i*Math.PI/5),v-.478];
+  for(let i=0;i<10;i++)
+    e.quad('metal',[fan(i,.052),fan(i,.283),fan(i+1,.283),fan(i+1,.052)],'#515456');
+  strip(e,x+.204,v-.487,x-.371,v-.487,y+.165,y+.738,'#98948b','rail');
   for(const [u,V,U,Z] of [[x+a,z,x-a,z],[x-a,z,x-a,v],[x+a,v,x+a,z]])
-    strip(e,u,V,U,Z,y,y+pitch,'#958f84','rail',[[0,0],[0,1],[4,1],[4,0]]);
+    strip(e,u,V,U,Z,y,y+pitch,'#6d6559','rail',[[0,0],[0,1],[3,1],[3,0]]);
   for(const k of [-1,1])
     strip(e,x+k*a+.029,z-.01,x+k*a-.029,z-.01,y,y+pitch,rail);
   e.block(x,y,z+.35,w+.073,.079,.781,steel,'metal');
@@ -128,10 +140,11 @@ function terrace(e,w,v,seed){
       windowAt(e,mid,face,deck+.06,w*.19,2.55,4,wallSeed(seed,91+j,k));
       if(glass){
         const a=w*.097;
-        strip(e,mid+a,v+.2,mid-a,v+.2,deck+1.04,deck+2.76,
-          '#bfceca','solarium',[[0,0],[2,0],[2,1],[0,1]]);
+        strip(e,mid+a,v+.2,mid-a,v+.2,deck+1.04,deck+2.76,'#bfceca','yihuBalustrade');
+        for(const t of [-1,0,1])
+          strip(e,mid+t*a+.027,v+.174,mid+t*a-.027,v+.174,deck+1.04,deck+2.76,steel);
         for(const t of [-1,1])strip(e,mid+t*a,v+.2,mid+t*a,face,
-          deck+1.04,deck+2.76,'#b3c4c0','solarium');
+          deck+1.04,deck+2.76,'#b3c4c0','yihuBalustrade');
         block(mid,deck+2.714,v+1.12,2*a,.031,1.84,'#aabbb8','metal');
       }
     }
@@ -162,6 +175,10 @@ function endWall(e,x,v,k,seed,angle){
 }
 
 export function yihuLow(env,s){
+  if(env.mats&&!env.mats.yihuBalustrade){
+    env.mats.yihuBalustrade=new MeshStandardMaterial({vertexColors:true,transparent:true,
+      opacity:.39,roughness:.19,metalness:.14,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+  }
   const doors=yihuDoors(s,env.ground),w=s.w/doors.length;
   const foot=Math.min(...s.p.map(p=>env.ground(...p)),...doors.map(d=>d.base))-.62;
   for(const [i,door] of doors.entries()){

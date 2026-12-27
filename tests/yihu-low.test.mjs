@@ -79,7 +79,7 @@ test('Yihu front has three balcony rows, a recessed fifth storey and bounded det
           levels.add(level);
           if(level===4)assert.ok(v>=-s.d/2+1.9,'top-floor glazing set back');
         }
-        if(key==='foyer'&&v<-s.d/2-1.65)balconies.add(level);
+        if(key==='yihuBalustrade'&&v<-s.d/2-1.65)balconies.add(level);
       }
     }
     assert.deepEqual(levels,new Set([0,1,2,3,4]));

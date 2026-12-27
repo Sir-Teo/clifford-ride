@@ -16,7 +16,7 @@ function fieldstone(rng){
       if(d<a){b=a;a=d;tone=c;tint=t}
       else if(d<b)b=d;
     }
-    const edge=Math.sqrt(b)-Math.sqrt(a)+random()*1.5;
+    const edge=Math.sqrt(b)-Math.sqrt(a)+random()*1.5+.85*Math.sin(x*.36+Math.sin(y*.61));
     const shade=(random()-.5)*38+(edge<3.6?198:edge<5?tone*.68:tone);
     const p=(y*w+x)*4;
     pixels[p]=shade+tint*.41;pixels[p+1]=shade;pixels[p+2]=shade-tint;
@@ -40,6 +40,7 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
   const stone=buf('hupanStone',outer,z),wall=buf('plain',outer,z);
   const rim=buf('white',outer,z), hedge=buf('hedge',outer,z);
   const skin=[0,0,side],inside=[0,0,-side];
+  const ochre=lin('#a99674'),drip=lin('#c4bea9');
   const r=(x,d,h)=>[x,h,z+d*side];
   const profile=x=>{
     const y=ground(x,z);
@@ -55,12 +56,26 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
     if(j){
       function strip(batch,lo,hi,n,c,scale=.4){
         const pts=[lo(a),lo(b),hi(b),hi(a)];
-        batch.quad(...pts,n,pts.map(([x,y])=>[x*scale,y*(batch===stone?1.44:scale)]),c);
+        batch.quad(...pts,n,pts.map(([x,y])=>[x*scale,y*(batch===stone?1.44:scale)]),c,undefined,
+          batch===wall?[.83,.81,.98,.96]:undefined);
       }
       const p=(d,h,top=false)=>o=>r(o.x,d,(top?o.top:o.y)+h);
       strip(wall,p(.006,-.27),p(.006,.1,true),inside,white);
       strip(stone,p(.18,-.27),p(.18,.69),skin,white,.36);
       strip(wall,p(.18,.69),p(.18,-.13,true),skin,white);
+      // Narrow coping overhang, a dark drip line under it, and a pair
+      // of small recessed rectangles on the otherwise white walls.
+      strip(rim,p(.199,.67),p(.199,.702),skin,ochre);
+      strip(rim,p(.192,-.177,true),p(.192,-.129,true),skin,drip);
+      for(const t of [.28,.72]){
+        const recess=(u,h,d)=>{
+          const v=t+u/(b.x-a.x);
+          return r(a.x+(b.x-a.x)*v,d,a.top+(b.top-a.top)*v+h);
+        };
+        const l=recess(-.32,-.23,.198),q=recess(.32,-.23,.198);
+        rim.quad(l,q,recess(.32,-.45,.198),recess(-.32,-.45,.198),
+          skin,[[0,0],[1,0],[1,1],[0,1]],white,undefined,[.69,.72,1,1]);
+      }
       strip(rim,p(.18,-.13,true),p(.235,0,true),skin,shade);
       strip(rim,p(.235,0,true),p(.235,.1,true),skin,cap);
       strip(rim,p(.235,.1,true),p(.006,.1,true),up,white);
@@ -75,7 +90,8 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
   const row=i=>{
     const x=outer+f*(start+(length-2*start)*i/segments);
     const y=ground(x,z+side*.61),h=.55+.024*Math.sin(i*1.8+s.seed);
-    return [r(x,.32,y-.07),r(x,.38,y+h),r(x,.845,y+h),r(x,.91,y-.07)];
+    const spread=.036*Math.sin(5.15*i+.38*s.seed);
+    return [r(x,.32,y-.07),r(x,.38,y+h),r(x,.846+spread,y+h),r(x,.91,y-.07)];
   };
   const endFace=(q,n)=>hedge.quad(...q,n,[[0,0],[0,1],[1,1],[1,0]],[.72,.79,.49]);
   let prev=row(0);
@@ -85,8 +101,14 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
     for(let k=0;k<3;k++){
       const pts=[prev[k],cur[k],cur[k+1],prev[k+1]];
       const uv=pts.map(([x,y,z])=>[x*.88,k===1?z:y]);
-      hedge.quad(...pts,[inside,up,skin][k],uv,k===1?[1.21,1.25,.67]:[.83,.91,.56]);
+      hedge.quad(...pts,[inside,up,skin][k],uv,k===1?[1.19,1.23,.61]:[.94,.99,.55],
+        undefined,k===2?[1,.91,.34,.42]:undefined);
     }
+    // Shoots break the straight, clipped silhouette on the path side.
+    const [x,y]=cur[2],X=prev[2][0],t=.44+.24*Math.cos(i*113+s.seed);
+    const c=X+t*(x-X);
+    hedge.quad(r(c-.16,.824,y-.04),r(c+.18,.824,y-.04),r(c+.086,.891,y+.032),
+      r(c-.037,.903,y+.071),skin,[[0,0],[.28,0],[.24,.1],[.07,.13]],[1.2,1.22,.69]);
     prev=cur;
   }
   endFace(prev,[f,0,0]);
@@ -105,7 +127,9 @@ function path({buf,ground,roads,lin},a,b,north,south){
     extension=Math.max(f*(x-outer),f*(X-outer))+stub.w/2+.18;
     axis=u=>z+(Z-z)*(u-x)/(X-x);
   }
-  const batch=buf('lane',outer,middle),colour=lin('#c2bdb5'),edge=lin('#918b7d');
+  const batch=buf('lane',outer,middle),colour=lin('#98938a'),edge=lin('#736857');
+  const grass=buf('hedge',outer,middle),leaves=buf('plain',outer,middle);
+  const litter=['#846843','#bc9d54','#d7b557','#96844d'].map(lin);
   const section=d=>{
     const x=outer+f*d;
     const t=stub?Math.max(0,Math.min(1,(extension+8-d)/8)):0;
@@ -125,6 +149,37 @@ function path({buf,ground,roads,lin},a,b,north,south){
     const next=section(length*i/steps);
     face([prev[0],prev[1],next[1],next[0]],up,colour);
     for(const j of [0,1])face([prev[j],next[j],lower(next[j]),lower(prev[j])],[0,0,2*j-1],edge);
+    // Roll the lawn up to the path. Leave a narrow shadow where the
+    // turf touches the face of the stone and under the clipped bed.
+    for(const j of [0,1]){
+      const border=([x,y,z])=>[x,y-.024,z];
+      const turf=([x])=>{
+        const z=j?south-.76:north+.76;
+        return [x,ground(x,z)+.029,z];
+      };
+      const q=[border(prev[j]),border(next[j]),turf(next[j]),turf(prev[j])];
+      grass.quad(...q,up,q.map(([x,,z])=>[x*1.8,z*1.8]),[.95,1,.66],
+        undefined,[.93,.98,.45,.43]);
+    }
+    if(i%3===2){
+      const joint=(j,k)=>{
+        const [x,y,z]=prev[j];
+        return [x+k*f*.035,y+.006,z];
+      };
+      leaves.quad(joint(0,0),joint(1,0),joint(1,1),joint(0,1),up,
+        [[0,0],[1,0],[1,1],[0,1]],lin('#595541'));
+    }
+    {
+      const j=i%2;
+      const u=.29+.23*Math.cos(54*i+j+a.seed),t=.5+(j-.5)*(.49+.44*Math.cos(9*i+a.seed));
+      const p=(dx,dz,h)=>{
+        const [x,y,z]=prev[0].map((v,k)=>v+(next[0][k]-v)*u+(prev[1][k]-v)*t);
+        return [x+dx,y+h,z+dz];
+      };
+      const v=.049*Math.sin(i*17+3*j),w=.056*Math.cos(i*17+3*j);
+      leaves.quad(p(-v,-w,.008),p(-.43*w,.43*v,.013),p(v,w,.017),p(.43*w,-.43*v,.008),
+        up,[[0,0],[1,0],[1,1],[0,1]],litter[(i+j)%4]);
+    }
     prev=next;
   }
   for(const d of [0,length]){

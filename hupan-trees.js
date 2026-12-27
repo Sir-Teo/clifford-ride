@@ -18,13 +18,17 @@ export function hupanTrees(sites){
     const tint=()=>colours[Math.floor(rand()*colours.length)];
     // Vary the planted corners. The garages and pedestrian entrances
     // change sides between the two rows.
-    if(rand()<(west?.69:.88)){
+    if(rand()<(west?.83:.92)){
       const u=west?.255*width+1.69:-.39*width;
       const X=x+f*(depth/2+(west?1.54:2.22)),Z=z+f*u;
       const y=base+site.garageY-.06;
-      plants.push({x:X,z:Z,k:1,s:.39+rand()*.105,y,hupanPlanter:true});
+      // Kfang shows broad crowns among the palms and deep shade on the
+      // lower floors. Keep the crown size tied to the space over each bed.
+      const leafy=(site.seed*17%11)<(west?4:2);
+      const scale=leafy?.46+rand()*.117:.49+rand()*.227;
+      plants.push({x:X,z:Z,k:leafy?0:1,s:scale,y,hupanPlanter:true});
       for(const off of [-.31,.31])
-        plants.push({x:X+off,z:Z+rand()*.16-.08,k:2,s:.52+rand()*.25,y,c:tint()});
+        plants.push({x:X+off,z:Z+rand()*.16-.08,k:2,s:.69+rand()*.3,y,c:tint()});
     }
 
     // Rear coordinates run from the outer boundary back towards the

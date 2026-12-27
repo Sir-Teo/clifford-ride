@@ -14,7 +14,7 @@ export function makeShore(env,{sites,atrium}){
   };
   for(const s of sites){
     yihuLow(env,s);
-    yihuTerraces(env,s);
+    yihuTerraces(env,s,items);
     const heights=yihuDoors(s,ground).map(d=>d.base);
     register(s.p,{yihu:s,st:1,lo:Math.min(...heights),top:Math.max(...heights)+15.56,floors:5});
   }

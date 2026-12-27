@@ -1,5 +1,6 @@
 // Both the street mesh and the panel atlas use the same projections.
 // Local U follows the frontage, D points out towards the paving.
+import {entryPlate} from './hupan-paving.js';
 import {lampUV,lampID} from './compact-lanterns.js';
 import {hupanWestDoor} from './hupan-west.js';
 import {hupanEastDoor,hupanEastGarage} from './hupan-east.js';
@@ -14,8 +15,14 @@ export function hupanOpenings(s){
 
 // Draw the return, soffit and curved lip with one strip across the opening.
 // A single straight panel spans the narrower houses on the west bank.
-export function hupanPortico({buf,lin},s){
+export function hupanPortico(env,s){
+  const {buf,lin}=env;
+
   const {west,car,half,door,front}=hupanOpenings(s);
+  if(env.roads?.length){
+    laneside(env,s);
+    entryPlate(env,s,door,true);
+  }
   const {front:f,z,base,garageY,index}=s;
   const b=buf('white',front,z),id=lampID(front,z,true);
   const point=(u,h,d)=>[front+f*d,base+h,z+f*u];
@@ -79,5 +86,39 @@ export function shadeDrive({buf,lin},[a,b,c,d],stone,car){
     const light=1-.84*Math.exp(-((cross/1.03)**4+(along/2.17)**6));
     const k=batch.v(x,y,z,0,1,0,x*.62,(y+z)*.62,...rgb.map(t=>t*light));
     if(i&&j)batch.tri(k-n-2,k-1,k,k-n-2,k,k-n-1);
+  }
+}
+
+// On the narrow street the side returns are just as visible as the
+// front elevation. Break the stock continuous window strip into the
+// two separate bays and project a curved railing over the east garages.
+function laneside({box,buf,lin},s){
+  const {front:f,width:w,z,base:y,index:i}=s;
+  const {car,half,front,west}=hupanOpenings(s);
+  const a=car-half-.172,b=car+half+.172;
+  const skin=['#eceae1','#efefe7','#dfdfdb','#e5e3da'][i%4];
+  const panel=(lo,hi,d,h,H,depth,c)=>box('plain',front+f*(d-depth/2),y+h,z+f*(lo+hi)/2,
+    depth,H-h,hi-lo,c);
+  const top=west?9.53:9.45;
+  for(const [l,r] of [[-w/2+.018,a],[b,w/2-.018]]){
+    if(r-l<1.7)panel(l,r,.177,3.12,top,.23,skin);
+    else{
+      panel(l,l+.53,.177,3.12,top,.23,skin);
+      panel(r-.53,r,.177,3.12,top,.23,skin);
+    }
+  }
+  if(!west)panel(-.184*w,-.088*w,.127,3.12,top,.18,skin);
+  for(const h of [3.09,6.27,9.45]){
+    panel(-w/2+.01,w/2-.01,.28,h,h+.176,.36,'#f7f3e9');
+    if(west||h!==6.27)continue;
+    const edge=buf('plain',front,z),rail=buf('rail',front,z);
+    // Carry the curved upper balcony out over the straight portico.
+    const p=(k,j,u=1)=>[front+f*u*(.79-.62*(k/3-1)**2),y+h+j,z+f*(a+(b-a)*k/6)];
+    for(let k=0;k<6;k++){
+      const n=[f,0,0],uv=[[0,0],[.8,0],[.8,1],[0,1]];
+      edge.quad(p(k,0),p(k+1,0),p(k+1,.2),p(k,.2),n,uv,lin('#f2f1e9'));
+      edge.quad(p(k,0),p(k+1,0),p(k+1,0,0),p(k,0,0),[0,-1,0],uv,lin('#c0b9ab'));
+      rail.quad(p(k,.18),p(k+1,.18),p(k+1,1.14),p(k,1.14),n,uv,lin('#493e34'));
+    }
   }
 }

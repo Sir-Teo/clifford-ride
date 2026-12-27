@@ -37,14 +37,16 @@ test('each site has repeatable garden beds, above the deck and clear of water an
   }
 });
 
-test('street palms and their low planting fit square planters beside the entrances and garage approaches',()=>{
+test('street palms, shade trees and their low planting fit square planters beside the entrances and garage approaches',()=>{
   assert.ok(fronts.length>sites.length/2&&fronts.length<sites.length);
+  assert.ok(fronts.filter(t=>t.k===0).length>=12);
+  assert.ok(fronts.filter(t=>t.k===1&&t.s>.58).length>=15);
   for(const site of sites){
     const {front:f,facade,base,z,pitch,width}=site;
     const street=hupanTrees([site]).filter(t=>(t.x-facade)*f>0);
     if(!street.length)continue;
     const planter=street.find(t=>t.hupanPlanter);
-    assert.equal(planter.k,1);
+    assert.ok(planter.k===1||planter.k===0);
     const u=(planter.z-z)*f,door=f>0?hupanWestDoor(site):hupanEastDoor(site);
     const garage=f>0?-.19*width:hupanEastGarage(site);
     assert.ok(Math.abs(u)+.51<pitch/2);
