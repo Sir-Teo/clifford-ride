@@ -10,7 +10,9 @@ function fill(tile, source, x, z, near, far) {
   const matrix = mesh.instanceMatrix;
   const color = mesh.instanceColor;
   let n = 0;
-  for (const i of indices) {
+  for(let j=0;j<indices.length;j++){
+    if(!(tile.bits[j]&tile.mask))continue;
+    const i=indices[j];
     const p = source.a[i];
     const d = (p.x - x) ** 2 + (p.z - z) ** 2;
     if (d < near * near || d >= far * far) continue;
@@ -29,49 +31,87 @@ function fill(tile, source, x, z, near, far) {
   }
 }
 
-// Return a distance selector refreshed at the same positions as the close and
-// middle batches. Frustum tests still happen every frame, including free look.
+// One draw per 625 m tile. Within it, keep a 4 x 4 grid of conservative
+// bounds. During a ride these silhouettes never cast shadows, so invisible
+// subcells can be removed without changing the light's view of the street.
 export function distantTrees(scene, source, [geometry, material]) {
   const tiles = new Map();
+  const transform=new T.Matrix4(), bounds=new T.Box3();
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  // Include the leaf shader's horizontal displacement and vertical flutter.
+  const shape=geometry.boundingBox.clone();
+  shape.expandByScalar(.02+.015*Math.max(Math.abs(shape.min.y),Math.abs(shape.max.y)));
   for (let i = 0; i < source.n; i++) {
     const { x, z } = source.a[i];
     const col = Math.floor(x / CELL), row = Math.floor(z / CELL);
     const key = col + ',' + row;
     if (!tiles.has(key)) tiles.set(key, {
-      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: []
+      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: [],bits:[],boxes:[],mask:65535
     });
-    tiles.get(key).indices.push(i);
+    const tile=tiles.get(key);
+    const slot=(Math.floor(x*4/CELL)&3)+4*(Math.floor(z*4/CELL)&3);
+    tile.indices.push(i);
+    tile.bits.push(1<<slot);
+    const box=tile.boxes[slot]??=new T.Box3();
+    box.union(bounds.copy(shape).applyMatrix4(transform.fromArray(source.m,16*i)));
   }
   for (const tile of tiles.values()) {
     const size = tile.indices.length;
     const mesh = tile.mesh = new T.InstancedMesh(geometry, material, size);
     mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3);
     mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate=false;
+    tile.bits=Uint16Array.from(tile.bits);
+    tile.indices=Uint32Array.from(tile.indices);
     fill(tile, source, 0, 0, 0, Infinity);
-    // Keep a conservative bound for every subsequent subset. Computing it for
-    // a partial batch would make reappearing trees vanish near the view edge.
-    mesh.computeBoundingBox();
+    // Bounds must cover every subset, including trees outside today's view.
+    mesh.boundingBox=new T.Box3();
+    for(const box of tile.boxes)if(box)mesh.boundingBox.union(box);
     mesh.boundingSphere = mesh.boundingBox.getBoundingSphere(new T.Sphere());
     scene.add(mesh);
   }
   const radius = Math.SQRT1_2 * CELL;
-  return function select(x, z, mode, midDistance, range=RANGE) {
+  const active=[];
+  let cx,cz,inner,outer;
+  function select(x, z, mode, midDistance, range=RANGE) {
     const near = mode === 'air' ? 0 : midDistance;
     const far = mode === 'ride' ? range : Infinity;
+    active.length=0;
+    cx=x;cz=z;inner=near;outer=far;
     for (const tile of tiles.values()) {
       const mesh = tile.mesh;
       mesh.castShadow = mode !== 'ride';
       const d = Math.hypot(tile.x - x, tile.z - z);
       if (d + radius < near || d - radius >= far) {
         mesh.visible = false;
-      } else if (mesh.count === tile.indices.length && (near === 0 || d - radius >= near) && d + radius < far) {
-        // The entire cell stays in this band. Reuse its uploaded transforms.
+        continue;
+      }
+      if(mode==='ride')active.push(tile);
+      // Restore all subcells on returning to an orbit with active shadows.
+      tile.mask=65535;
+      if (mesh.count === tile.indices.length && (near === 0 || d - radius >= near) && d + radius < far) {
         mesh.visible = true;
       } else {
         fill(tile, source, x, z, near, far);
       }
     }
+  }
+  select.cull=frustum=>{
+    for(const tile of active){
+      let mask=0;
+      if(frustum.intersectsBox(tile.mesh.boundingBox)){
+        for(let i=0;i<tile.boxes.length;i++){
+          const box=tile.boxes[i];
+          if(box&&frustum.intersectsBox(box))mask|=1<<i;
+        }
+      }
+      if(mask===tile.mask)continue;
+      tile.mask=mask;
+      if(mask)fill(tile,source,cx,cz,inner,outer);
+      else tile.mesh.visible=false;
+    }
   };
+  return select;
 }
 
 // A low inspection camera can orbit dozens of metres from the selected

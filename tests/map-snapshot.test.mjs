@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {snapshot} from '../tools/pages/map.mjs';
+import {restoreMap} from '../map-snapshot.js';
+import {mapPlaces,roadIndex} from '../navigation.js';
+import {routePlanner,elevation} from '../routing.js';
+import {mapFootprints} from '../ride-charts.js';
+
+test('Pages map keeps every route, elevation sample and building outline',()=>{
+  W.setData(data);
+  W.prepRoads();
+  const pins=mapPlaces(W.D,W.roads);
+  const reference=routePlanner(W.roads,pins,roadIndex(W.roads));
+  const itineraries=[];
+  for(let i=0;i<pins.length;i++)for(let j=0;j<pins.length;j++){
+    if(i===j)continue;
+    const trip=reference(i,j);
+    itineraries.push({i,j,length:trip.length,samples:elevation(trip).samples});
+  }
+  const json=JSON.stringify(snapshot());
+  const decoded=JSON.parse(json),map=restoreMap(decoded);
+  assert.equal(map.D.items,undefined);
+  assert.deepEqual(decoded.pins,pins);
+  assert.deepEqual(map.roads,W.roads);
+  assert.deepEqual(map.footprints,mapFootprints(W));
+  const plan=routePlanner(map.roads,decoded.pins,roadIndex(map.roads));
+  for(const {i,j,length,samples} of itineraries){
+    const trip=plan(i,j);
+    assert.equal(trip.length,length);
+    assert.deepEqual(elevation(trip).samples,samples);
+  }
+});

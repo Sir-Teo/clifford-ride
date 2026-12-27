@@ -102,7 +102,6 @@ header{padding-bottom:12px}
 const world=/* DATA */null;
 const {routes,places}=world;
 world.pts=r=>{const p=[];for(let i=0;i<r.length;i+=2)p.push([r[i]/10,r[i+1]/10]);return p};
-world.D.buildings=world.D.buildings.map(r=>({4:r}));
 const $=id=>document.getElementById(id);
 const choices=[
   ['short','Shortest','最短路线',(a,b)=>a.length<b.length],
@@ -149,7 +148,7 @@ function inspect(){
   [...$('steps').children].forEach((li,k)=>li.firstChild.classList.toggle('chosen',k===active));
 }
 function draw(){
-  project=paintMap($('map'),world,trip);
+  project=paintMap($('map'),world,trip,world.footprints);
   inspect();
 }
 function show(r){

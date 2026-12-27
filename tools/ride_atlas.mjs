@@ -3,6 +3,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import * as world from '../world.js';
 import {mapPlaces,roadIndex} from '../navigation.js';
+import {mapFootprints,layout} from '../ride-charts.js';
 import {routePlanner,elevation} from '../routing.js';
 
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -28,9 +29,10 @@ for(let i=0;i<pins.length;i++)for(let j=0;j<pins.length;j++){
     course:course.map(point=>point.map(round)),
     turns:turns.map((t,k)=>[round(t.position),round(angles[k]),t.name||''])});
 }
-const data={places,routes,roads:world.roads.filter(r=>r.c<=8).map(({w,p})=>({w,p})),
-  D:{water:world.D.water,buildings:world.D.buildings.filter(b=>b!==world.metroSite?.underground).map(b=>b[4])}};
-const html=read('./ride_atlas.html').replace('/* PAINTERS */',()=>read('../ride-charts.js'))
+const data={places,routes,footprints:mapFootprints(world),layout,roads:world.roads.filter(r=>r.c<=8).map(({w,p})=>({w,p})),
+  D:{water:world.D.water,breeze:{pools:world.D.breeze?.pools},huoli:{pools:world.D.huoli?.pools},
+    mingwang:!!world.D.mingwang,oldYard:!!world.D.oldYard}};
+const html=read('./ride_atlas.html').replace('/* PAINTERS */',()=>read('../map-paint.js'))
   .replace('/* DATA */null',()=>JSON.stringify(data).replaceAll('<','\\u003c'));
 const output=process.argv[2] || 'rides.html';
 if(!output.endsWith('.html'))throw Error('Specify an output with an .html extension');

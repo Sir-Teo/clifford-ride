@@ -1,0 +1,16 @@
+import {pts,setSurface} from './road-surface.js';
+
+export function restoreMap({D,roads,footprints,layout,terrain,box,cause}){
+  const {h,grades,...grid}=terrain;
+  grid.H=Float32Array.from(h,v=>v/20);
+  for(let i=0;i<grades.length;i+=2)grid.H[grades[i]]=grades[i+1];
+  setSurface(grid,box,cause);
+  // Keep the exact road vertices. Distances are cheap to reconstruct locally.
+  for(const r of roads){
+    const p=r.p,L=r.L=[0];
+    for(let i=1;i<p.length;i++)
+      L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+    r.len=L[L.length-1];
+  }
+  return {D,roads,footprints,layout,pts};
+}

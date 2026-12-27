@@ -64,3 +64,14 @@ test('trim batches preserve transforms, bounds, tint and zoom after buffer growt
   cam.zoom=4;cam.updateProjectionMatrix();
   d.update(cam,85);assert(m.visible);
 });
+
+test('glint filtering waits for sustained headroom and backs off before resolution drops',()=>{
+  const c=resolutionController();
+  const play=(fps,seconds)=>{for(let i=0;i<fps*seconds;i++)c.sample(1/fps)};
+  play(60,4);assert(!c.filter);
+  play(60,3);assert(c.filter);
+  play(36,3);assert(!c.filter);
+  assert.equal(c.scale,1);
+  play(15,3);assert(c.scale<1);
+  play(60,7);assert(!c.filter);
+});

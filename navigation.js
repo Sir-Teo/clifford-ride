@@ -1,5 +1,5 @@
 // Pure map queries shared by the browser and the offline route audit.
-import {at, clamp} from './world.js';
+import {at, clamp} from './road-surface.js';
 
 export function spatialHash(size) {
   const cells = new Map();

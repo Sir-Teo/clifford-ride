@@ -1,0 +1,23 @@
+// Pure road and elevation queries shared by the game and the map-only build.
+import {edgeHeight} from './terrain-edge.js';
+
+let terr,box;
+export let cause=[];
+export function setSurface(terrain,bounds,causeways){
+  terr=terrain;
+  box=bounds;
+  // Low causeways carry streets over water above the coarse ground grid.
+  cause=(causeways||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}));
+}
+export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+export function ground(x,z){
+  let y=grid(x,z);for(const c of cause)if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)for(let i=1;i<c.p.length;i++){const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=((x-a[0])*dx+(z-a[1])*dz)/L;if(t<-.15||t>1.15)continue;const k=clamp(t,0,1);if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k)}return y}
+export function grid(x,z){
+  const g=terr,fx=clamp((x-box[0])/g.step,0,g.nx-1.001),fz=clamp((z-box[2])/g.step,0,g.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,H=g.H,o=j*g.nx+i;
+  const a=H[o],d=H[o+1],b=H[o+g.nx],c=H[o+g.nx+1];
+  const edge=g.edge;
+  if(edge&&i===edge.i&&j>=edge.j&&j<edge.j+edge.rows.length)return edgeHeight(edge,j-edge.j,u,v,d,c);
+  return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
+}
+export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
+export function at(r,d){d=clamp(d,0,r.len);let k=1;while(k<r.L.length-1&&r.L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=r.L[k]-r.L[k-1]||1,t=(d-r.L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}

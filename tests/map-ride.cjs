@@ -25,6 +25,10 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await page.waitForSelector('#planner[open]');
     assert(page.url().endsWith('?quality=map#ride18'));
     assert.equal(await page.locator('#tripFrom option').count(),19);
+    if(requests.some(r=>r.includes('/bundles/map-ride.js'))){
+      assert(requests.some(r=>r.includes('/bundles/map.json')));
+      assert(!requests.some(r=>/world\.json|three\.module/.test(r)));
+    }
     await page.locator('#rideTrip').tap();
     await page.waitForSelector('#positionDot:visible');
     await page.locator('#rideTrip').tap();

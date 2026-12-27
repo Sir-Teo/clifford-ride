@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import {instanceView} from '../instance-view.js';
+import {distantTrees} from '../distance.js';
+
+function view(direction=0,x=0){
+  const cam=new T.PerspectiveCamera(30,1,.1,1200);
+  cam.rotation.y=direction;
+  cam.position.x=x;
+  cam.updateMatrixWorld();
+  return new T.Frustum().setFromProjectionMatrix(
+    new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+}
+function source(points){
+  return {
+    a:points.map(([x,z])=>({x,z})),n:points.length,
+    m:points.flatMap(([x,z])=>new T.Matrix4().makeTranslation(x,0,z).elements),
+    c:points.flatMap((_,i)=>[i,.3,.5])
+  };
+}
+
+test('view and light share visible instances and retain unuploaded rows across ticks',()=>{
+  const data=source([[0,-30],[0,30],[200,-30],[400,-30]]);
+  const meshes=[1,2].map(size=>new T.InstancedMesh(new T.BoxGeometry(size,size,size),new T.MeshBasicMaterial(),4));
+  const [a,b]=meshes;
+  b.instanceMatrix=a.instanceMatrix;
+  a.instanceColor=b.instanceColor=new T.InstancedBufferAttribute(new Float32Array(12),3);
+  const layer=instanceView(data,meshes,4,true);
+  for(let i=0;i<data.n;i++)layer.add(i);
+  const check=ids=>{
+    for(const m of meshes){
+      assert.equal(m.count,ids.length);
+      for(const [j,i] of ids.entries()){
+        assert.equal(m.instanceColor.getX(j),i);
+        assert.equal(m.instanceMatrix.array[j*16+14],data.a[i].z);
+      }
+    }
+  };
+  layer.draw(view(),view(0,200));
+  check([0,2]);
+  for(const m of meshes)m.onBeforeRender();
+  check([0]);
+  for(const m of meshes)m.onAfterRender();
+  check([0,2]);
+  const version=a.instanceMatrix.version;
+  layer.draw(view(),view(0,200));
+  assert.equal(a.instanceMatrix.version,version);
+  layer.draw(view(Math.PI),view(0,200));
+  check([1,2]);
+  assert.deepEqual(a.instanceMatrix.updateRanges,[{start:0,count:32}]);
+  a.instanceMatrix.clearUpdateRanges();
+  layer.draw(view(Math.PI),view(0,400));
+  check([1,3]);
+  assert.deepEqual(a.instanceMatrix.updateRanges,[{start:16,count:16}]);
+  layer.draw();
+  check([0,1,2,3]);
+  layer.reset();
+  layer.draw();
+  assert(!a.visible&&!b.visible);
+});
+
+test('turning in place culls subcells and returning to orbit restores shadow casters',()=>{
+  const scene=new T.Scene();
+  const select=distantTrees(scene,source([[0,-400],[400,-400],[0,400],[400,400]]),
+    [new T.BoxGeometry(4,10,4),new T.MeshStandardMaterial()]);
+  const ids=()=>scene.children.filter(m=>m.visible).flatMap(m=>
+    Array.from({length:m.count},(_,i)=>m.instanceColor.getX(i))).sort();
+  select(0,0,'ride',10);
+  select.cull(view());
+  assert.deepEqual(ids(),[0]);
+  const versions=scene.children.map(m=>m.instanceMatrix.version);
+  select.cull(view());
+  assert.deepEqual(scene.children.map(m=>m.instanceMatrix.version),versions);
+  select.cull(view(Math.PI));
+  assert.deepEqual(ids(),[2]);
+  select(0,0,'air',10);
+  select.cull(view());
+  assert.deepEqual(ids(),[0,1,2,3]);
+  assert(scene.children.every(m=>m.castShadow));
+});

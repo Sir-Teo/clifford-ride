@@ -5,8 +5,47 @@ import {canopyProfile} from './distance-canopy.js';
 import * as T from './lib/three.module.min.js';
 import {rng,photoTex} from './world.js';
 const M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
-export function merge(list){const P=[],N=[],U=[],C=[];for(let[g,m,c]of list){g=g.index?g.toNonIndexed():g;if(m)g=g.clone().applyMatrix4(m);const p=g.attributes.position.array,n=g.attributes.normal.array,u=g.attributes.uv?.array,k=new T.Color(c??'#fff');for(let i=0;i<p.length;i++){P.push(p[i]);N.push(n[i])}for(let i=0;i<p.length/3;i++){U.push(u?u[i*2]:0,u?u[i*2+1]:0);C.push(k.r,k.g,k.b)}}
-  const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('uv',new T.Float32BufferAttribute(U,2));o.setAttribute('color',new T.Float32BufferAttribute(C,3));return o}
+// Write the final arrays once. Shared input shapes are never modified.
+// Some vehicle shaders address individual triangle corners, so preserve the
+// expanded layout by default. Static parts can retain their vertex indices.
+export function merge(list,indexed=false){
+  let vertices=0,corners=0;
+  for(const [g] of list){
+    const n=g.attributes.position.count, count=g.index?.count??n;
+    vertices+=indexed?n:count;
+    corners+=count;
+  }
+  const P=new Float32Array(vertices*3),N=new Float32Array(vertices*3);
+  const U=new Float32Array(vertices*2),C=new Float32Array(vertices*3);
+  const index=indexed?new (vertices<65536?Uint16Array:Uint32Array)(corners):null;
+  const point=new T.Vector3(),normal=new T.Vector3(),matrix=new T.Matrix3(),color=new T.Color();
+  let base=0,offset=0;
+  for(const [g,m,c] of list){
+    const {position,normal:n,uv}=g.attributes,src=g.index?.array;
+    const size=src?.length??position.count,count=indexed?position.count:size;
+    if(index)for(let j=0;j<size;j++)index[offset++]=base+(src?src[j]:j);
+    color.set(c??'#fff');
+    if(m)matrix.getNormalMatrix(m);
+    for(let j=0;j<count;j++){
+      const i=!indexed&&src?src[j]:j,k=base+j;
+      point.fromBufferAttribute(position,i);
+      normal.fromBufferAttribute(n,i);
+      if(m){point.applyMatrix4(m);normal.applyNormalMatrix(matrix)}
+      point.toArray(P,3*k);
+      normal.toArray(N,3*k);
+      if(uv){U[2*k]=uv.getX(i);U[2*k+1]=uv.getY(i)}
+      color.toArray(C,3*k);
+    }
+    base+=count;
+  }
+  const out=new T.BufferGeometry();
+  out.setAttribute('position',new T.BufferAttribute(P,3));
+  out.setAttribute('normal',new T.BufferAttribute(N,3));
+  out.setAttribute('uv',new T.BufferAttribute(U,2));
+  out.setAttribute('color',new T.BufferAttribute(C,3));
+  if(index)out.setIndex(new T.BufferAttribute(index,1));
+  return out;
+}
 const box=(x,y,z)=>new T.BoxGeometry(x,y,z),cyl=(a,b,h,n=8,o=false)=>new T.CylinderGeometry(a,b,h,n,1,o);
 export const wind={value:0},carLight={value:0};
 // One brake signal per moving instance. Reuse the existing lamp surfaces
@@ -82,7 +121,7 @@ export function treeModels(compact=false){
       return [g,matrix,k===0?'#a39a8c':'#8f8678'];
     });
     L.push([new T.CylinderGeometry(.19,.34,.5,n+4,1,true),M(0,.15,0),'#8a8174']);
-    return merge(L);
+    return merge(L,true);
   };
   const crown=(tips,per,size,seed,jx,jy,proxy=0)=>{
     const r=rng(seed),L=[],c=new T.Vector3();
@@ -115,7 +154,7 @@ export function treeModels(compact=false){
         L.push(card(p,n,(pair?proxy*.78:proxy||size)*(.85+direction()*.33),q,sh,bend));
       }
     }
-    return merge(L);
+    return merge(L,true);
   };
   const A=streetTree(17,0,rng),B=streetTree(29,1,rng),O=streetTree(43,2,rng);
   const TI=(()=>{const r=rng(61),W=[],tips=[],V=(x,y,z)=>new T.Vector3(x,y,z);for(let i=0;i<5;i++)W.push([V(0,i*1.75-.1,0),V(0,i*1.75+1.7,0),.17-i*.03,.14-i*.03,0]);[[2.6,2.9],[3.9,3],[5.2,2.5],[6.4,1.9],[7.5,1.2],[8.4,.5]].forEach(([y,R],t)=>{const n=6;for(let i=0;i<n;i++){const a=i/n*6.283+t*.6+r()*.3,e=V(Math.cos(a)*R,y+.45+r()*.15,Math.sin(a)*R),s=V(0,y,0);W.push([s,e,.05,.02,1]);for(const f of[.42,.72,1]){const m=s.clone().lerp(e,f);tips.push(m);if(f>.5)for(const o of[-1,1]){const q=m.clone().add(V(Math.cos(a+1.57*o)*R*.26,.05,Math.sin(a+1.57*o)*R*.26));W.push([m,q,.018,.01,2]);tips.push(q)}}}});return{W,tips}})();
@@ -131,9 +170,9 @@ export function treeModels(compact=false){
     };
   };
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}
-      g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L)};
-  const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']]),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
-  const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L)})();
+      g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L,true)};
+  const ptrunk=n=>{const pr=[[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]].map(p=>new T.Vector2(...p)),g=new T.LatheGeometry(pr,n),c=[],y=g.attributes.position;const o=merge([[g,null,'#fff']],true),k=o.attributes.color,p=o.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i),q=v>6.2?[.2,.3,.1]:[.62,.58,.52];k.setXYZ(i,...q)}return o};
+  const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L,true)})();
   const low=[
     [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,7.15,1.25],[TI,4.45,10.28,1.03],
     [{},3.7,9.38,0]
@@ -209,9 +248,22 @@ export function carLow(){
   const ex=(pt,w,b)=>{const s=new T.Shape();pt.forEach((p,i)=>s[i?'lineTo':'moveTo'](p[0],p[1]));const g=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(0,0,-(w-2*b)/2);return g};
   const L=[[ex([[-2.15,.34],[2.1,.34],[2.2,.52],[2.12,.78],[1.15,.93],[-1.75,.98],[-2.2,.92],[-2.25,.5]],1.8,.07),null,'#ffffff'],[ex([[-1.75,.95],[1.05,.92],[.28,1.38],[-1.2,1.42]],1.56,.05),null,'#10171b'],[ex([[-1.2,1.41],[.24,1.38],[.1,1.45],[-1,1.48]],1.4,.04),null,'#ffffff']];
   for(const x of[-1.35,1.35])for(const z of[-.82,.82]){L.push([cyl(.34,.34,.24,16),M(x,.34,z,Math.PI/2),'#141414'],[cyl(.2,.2,.25,10),M(x,.34,z,Math.PI/2),'#8e9496']);}
-  for(const z of[-.62,.62]){L.push([box(.08,.12,.4),M(2.17,.68,z),'#fff'],[box(.08,.13,.4),M(-2.25,.78,z),'#c01616'],[box(.2,.13,.1),M(.72,.98,z*1.58),'#1b1b1b']);}
-  L.push([box(.04,.11,.42),M(2.28,.48,0),'#1d5fc0'],[box(.04,.11,.42),M(-2.33,.55,0),'#1d5fc0'],[box(.05,1.0,.03),M(-.35,.9,0),'#111']);
-  const g=merge(L);g.rotateY(-Math.PI/2);  // nose toward +z
+  // Put lights and trim outside the bevel. The previous lamp boxes sat
+  // partly inside the boot and the white headlamps inherited body paint.
+  const panel=(x,y,z,w,h,color)=>L.push([new T.PlaneGeometry(w,h),M(x,y,z,0,Math.sign(x)*Math.PI/2),color]);
+  for(const side of [-1,1]){
+    const z=side*.62;
+    panel(2.26,.68,z,.4,.12,'#d5eaff');
+    panel(-2.315,.78,z,.4,.14,'#c01616');
+    panel(-2.317,.76,z,.24,.025,'#ebba91');
+    L.push([box(.2,.13,.1),M(.72,.98,z*1.58),'#1b1b1b'],
+      [box(.072,.45,.025),M(-.35,1.18,side*.784),'#1e2529']);
+  }
+  panel(2.274,.56,0,.8,.26,'#212729');
+  panel(2.28,.48,0,.42,.11,'#1d5fc0');
+  panel(-2.329,.55,0,.42,.11,'#1d5fc0');
+  panel(-2.323,.394,0,1.48,.052,'#303539');
+  const g=merge(L,true);g.rotateY(-Math.PI/2);  // nose toward +z
   return{g,m:tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.28,metalness:.25}))}}
 export function carModel(){
   const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},loft=(st,sec,col,cap)=>{const V=st.map(z=>sec(z).map(p=>[p[0],p[1],z]));if(cap)for(const e of[0,1]){const q=e?V[V.length-1]:V[0],cy=(q[0][1]+q[q.length>>1][1])/2,z=q[0][2]+(e?.03:-.03);const c=q.map(p=>[p[0]*.05,cy+(p[1]-cy)*.05,z]);e?V.push(c):V.unshift(c)}
@@ -502,7 +554,7 @@ export function bikeModel(compact=false){makeHand(compact);performance.mark('L-h
       batches.get(material).push(child);
     }
     for(const [material,parts] of batches)if(parts.length>1){
-      const geometry=merge(parts.map(o=>{o.updateMatrix();return [o.geometry,o.matrix]}));
+      const geometry=merge(parts.map(o=>{o.updateMatrix();return [o.geometry,o.matrix]}),true);
       parent.remove(...parts);
       add(parent,geometry,material);
     }

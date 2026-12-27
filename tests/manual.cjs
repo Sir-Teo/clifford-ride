@@ -73,7 +73,11 @@ async function test() {
         const obsolete=W.D.buildings.filter(replacedGardenBuilding);
         // At the default estate camera the air batch is full. Custom cars
         // are appended after the export, beyond the old first-2600 cutoff.
-        const batch=ride.S.children.find(m=>m.isInstancedMesh&&m.instanceMatrix.count===2600);
+        // Compact street and aerial batches have the same capacity. Only
+        // the aerial one should be active at the default map camera.
+        const active=ride.S.children.filter(m=>m.isInstancedMesh&&m.visible&&m.instanceMatrix.count===2600);
+        if(active.length!==1||active[0].count!==2600)throw Error('Expected a single full aerial parking batch');
+        const batch=active[0];
         const poses=batch.instanceMatrix.array;
         const parked=new Set();
         for(let i=0;i<batch.count;i++)

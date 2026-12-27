@@ -160,7 +160,7 @@ export function distantRidges(scene,sky){
   });
   const mesh=new T.Mesh(ridgeGeometry(),material);
   mesh.name='Distant hills';
-  mesh.renderOrder=-9;
+  mesh.renderOrder=999;
   mesh.geometry.computeBoundingBox();
   staticRange(mesh);
   scene.add(mesh);

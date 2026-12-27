@@ -53,7 +53,7 @@ import {huoli2Profile,huoli2End} from './huoli2-fronts.js';
 import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
-import {edgeHeight,edgeMesh} from './terrain-edge.js';
+import {edgeMesh} from './terrain-edge.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
 import {hospitalSite} from './hospital-courts.js';
@@ -95,12 +95,15 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
+import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
+export {clamp,ground,pts,at};
 export let D, box, terr, metroSite;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
   const north=huoliModel(officeModel(campus));
   D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(north))))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
+  setSurface(terr,box,d.cause);
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(D.shan)shanBasin(terr,box,grid);
   D=hujingModel(D,grid);
@@ -137,21 +140,9 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=eastWorksModel(mingwangModel(oldYardModel(individualSites(D,terr,box,pts))));
   if([1710,1713].every(i=>fuyiPart(i,D.buildings[i])))D={...D,fuyi:true};
   xueyuanGrade(D,terr,box);
-  cause=(d.cause||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}))}
-// low causeways carry streets over water; the ground grid is too coarse to hold them
-let cause=[];
-export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
-export function ground(x,z){
-  let y=grid(x,z);for(const c of cause)if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)for(let i=1;i<c.p.length;i++){const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=((x-a[0])*dx+(z-a[1])*dz)/L;if(t<-.15||t>1.15)continue;const k=clamp(t,0,1);if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k)}return y}
-function grid(x,z){
-  const g=terr,fx=clamp((x-box[0])/g.step,0,g.nx-1.001),fz=clamp((z-box[2])/g.step,0,g.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,H=g.H,o=j*g.nx+i;
-  const a=H[o],d=H[o+1],b=H[o+g.nx],c=H[o+g.nx+1];
-  const edge=g.edge;
-  if(edge&&i===edge.i&&j>=edge.j&&j<edge.j+edge.rows.length)return edgeHeight(edge,j-edge.j,u,v,d,c);
-  return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
 }
-export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
+export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
 export function inside(p,x,z){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 let aniso=4;export const setAniso=v=>aniso=v;
@@ -206,8 +197,18 @@ export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this
   orient(){const{P:p,N:n,I:i}=this;for(let k=0;k<this.ni;k+=3){const a=i[k]*3,b=i[k+1]*3,c=i[k+2]*3,m=i[k]*4,x1=p[b]-p[a],y1=p[b+1]-p[a+1],z1=p[b+2]-p[a+2],x2=p[c]-p[a],y2=p[c+1]-p[a+1],z2=p[c+2]-p[a+2];
     if((y1*z2-z1*y2)*n[m]+(z1*x2-x1*z2)*n[m+1]+(x1*y2-y1*x2)*n[m+2]<0){const t=i[k+1];i[k+1]=i[k+2];i[k+2]=t}}}
   // the copies in memory go once the graphics card has them
-  geo(){this.orient();const g=new T.BufferGeometry(),n=this.nv,A=(k,a,s,z)=>g.setAttribute(k,new T.BufferAttribute(a.subarray(0,n*s),s,z));A('position',this.P,3);A('normal',this.N,4,true);A('uv',this.U,2);A('color',this.C,4,true);
-    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):this.I.subarray(0,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
+  geo(useUV=true){
+    this.orient();
+    // Unseen cells can stay on the CPU for an entire ride. Release large
+    // unused tails of the doubling buffers, without copying near-full arrays.
+    const packed=(a,size)=>a.length-size>4096&&size<a.length*.8?a.slice(0,size):a.subarray(0,size);
+    const g=new T.BufferGeometry(),n=this.nv;
+    const attribute=(key,a,s,normalized)=>g.setAttribute(key,new T.BufferAttribute(packed(a,n*s),s,normalized));
+    attribute('position',this.P,3);
+    attribute('normal',this.N,4,true);
+    if(useUV)attribute('uv',this.U,2);
+    attribute('color',this.C,4,true);
+    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):packed(this.I,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
 const CH=500,cells=new Map();
 export let details=null;
 const trimMaterials=new Set(['plain','white','metal']);
@@ -575,7 +576,7 @@ export function prepRoads(overlay=junctions){
     roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]});
   });
 }
-export function at(r,d){d=clamp(d,0,r.len);let k=1;while(k<r.L.length-1&&r.L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=r.L[k]-r.L[k-1]||1,t=(d-r.L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}
+
 const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY=c=>RY[c];
 function ribbon(m,r,cols,yo,uv,from=0,to=r.len,dash=0,gap=0){
   const ds=[];if(dash){for(let d=from;d<to;d+=dash+gap)ds.push([d,Math.min(to,d+dash)])}else ds.push([from,to]);
@@ -1109,7 +1110,11 @@ export function flush(scene){
     if(!b.ni)continue;
     const material=mats[b.m];
     dbl(material);
-    const m=new T.Mesh(b.geo(),material);
+    // Plain solid colours do not sample a texture. Custom shaders and
+    // materials with any texture slots keep their original UV data.
+    const solid=material.isMeshStandardMaterial&&material.onBeforeCompile===T.Material.prototype.onBeforeCompile&&
+      !Object.values(material).some(v=>v?.isTexture);
+    const m=new T.Mesh(b.geo(!solid),material);
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;
     staticRange(m);

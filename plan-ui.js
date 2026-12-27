@@ -1,4 +1,4 @@
-import {mapFootprints,paintMap,paintProfile} from './ride-charts.js';
+import {paintMap,paintProfile} from './map-paint.js';
 import {elevation} from './routing.js';
 
 const labels={
@@ -16,7 +16,7 @@ const labels={
 export function plannerUI($,world,pins,lang,plan){
   const dialog=$('planner'),from=$('tripFrom'),to=$('tripTo'),slider=$('scrub');
   const t=()=>labels[lang()];
-  let trip,profile,project,footprints;
+  let trip,profile,project;
   const metres=n=>Math.round(n)+t().metre;
   const distance=n=>n<1000?metres(n):(n/1000).toFixed(2)+(lang()==='zh'?' 公里':' km');
   function inspect(){
@@ -35,8 +35,7 @@ export function plannerUI($,world,pins,lang,plan){
   }
   function repaint(){
     if(!dialog.hasAttribute('open') || !trip)return;
-    footprints??=mapFootprints(world);
-    project=paintMap($('tripMap'),world,trip,footprints);
+    project=paintMap($('tripMap'),world,trip,world.footprints);
     inspect();
   }
   function update(){

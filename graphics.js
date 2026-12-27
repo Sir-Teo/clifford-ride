@@ -54,7 +54,7 @@ export function qualityURL(mode){
 // Short windows allow very slow devices to respond before the first 150 frames.
 // A longer recovery period avoids reallocating all targets around the threshold.
 export function resolutionController(){
-  let scale=1,seconds=0,count=0,fast=0,stalled=false;
+  let scale=1,seconds=0,count=0,fast=0,stalled=false,filter=false;
   function reset(){seconds=count=fast=0;stalled=false}
   function sample(dt){
     if(!(dt>0)){reset();return false}
@@ -64,7 +64,7 @@ export function resolutionController(){
       const shrink=stalled&&scale>.55;
       reset();
       stalled=true;
-      if(shrink)scale=.55;
+      if(shrink){scale=.55;filter=false}
       return shrink;
     }
     stalled=false;
@@ -73,9 +73,13 @@ export function resolutionController(){
     const fps=count/seconds,previous=scale;
     count=seconds=0;
     fast=fps>52?fast+1:0;
+    // Spend sustained spare time on specular edge filtering. Release it
+    // before sacrificing resolution. No extra render target is needed.
+    if(fps<42)filter=false;
+    else if(scale===1&&fast>=6)filter=true;
     if(fps<27)scale=Math.max(.55,scale*(fps<18?.75:.87));
     else if(fast>=6){scale=Math.min(1,scale+.08);fast=0}
     return previous!==scale;
   }
-  return {get scale(){return scale},sample,reset};
+  return {get scale(){return scale},get filter(){return filter},sample,reset};
 }
