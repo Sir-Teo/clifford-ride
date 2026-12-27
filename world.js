@@ -113,8 +113,9 @@ import {hujingAprons} from './hujing-gardens.js';
 import {roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
+import {mergeGrade} from './jinshan-cut.js';
 import {hongfuRoute} from './hongfu-route.js';
-import {cutRamps} from './hongfu-cut.js';
+import {cutRamps,overCut} from './hongfu-cut.js';
 export let D, box, terr, metroSite, tunnel;
 let gradedBays;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
@@ -165,6 +166,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=setbackParking(D,terr,box,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
+  mergeGrade(D,terr,box);
   tunnel=hongfuRoute(D,ground);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -661,7 +663,9 @@ function ribbonStations(r,a,b){
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
 // On 鸿福路 the two inner edges face a retaining wall and planting beds.
-const medianEdge=(r,x,side)=>tunnel&&(r.i===11||r.i===568)&&side<0&&x>348&&x<580;
+const medianEdge=(r,x,side,d)=>tunnel&&side<0&&(
+  (r.i===11||r.i===568)&&x>348&&x<580||
+  r.i===188&&d>27.5&&d<376.5);
 function ribbon(m,r,cols,yo,uv,shut){
   const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv;
@@ -684,7 +688,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
-    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0])))for(let k=0;k<cols.length-1;k++){
+    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)))for(let k=0;k<cols.length-1;k++){
       const a=row+k,b=a-cols.length;
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
@@ -818,7 +822,7 @@ function kerbs(bays,compact){
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
         const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
-        const nx=tz*s,nz=-tx*s,K=medianEdge(r,k[0],s)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         if(compact){
           p0=compactKerb(B,K,d,nx,nz,p0,C,F);
           continue;
@@ -1288,7 +1292,7 @@ export function flush(scene){
     const m=new T.Mesh(b.geo(!solid),material);
     if(tunnel&&['pave','kerb','paint','lane','road','iron','crack'].includes(b.m)){
       const {min,max}=m.geometry.boundingBox;
-      if(max.x>374&&min.x<730&&max.z> -1336&&min.z< -598)cutRamps(m.geometry,tunnel);
+      if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;

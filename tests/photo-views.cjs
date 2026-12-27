@@ -57,7 +57,7 @@ async function run(browser,quality){
   const lake=await render('lakeview');
   await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-280)<.01&&Math.abs(lake.eye[2]-739.6)<.01);
-  const {northViews,hongfuViews}=await import('../photo-views.js');
+  const {northViews,hongfuViews,jinshanViews}=await import('../photo-views.js');
   // The standalone file has no sibling ES modules. Use the same map
   // in Node so height checks also work without a local HTTP server.
   const W=await import('../world.js');
@@ -69,9 +69,11 @@ async function run(browser,quality){
     assert.equal(new URL(page.url()).hash,hash);
     const shot=await render(hash.slice(1));
     assert.equal(shot.mode,'air');
-    if(hongfuViews[hash]){
+    if(hongfuViews[hash]||jinshanViews[hash]){
       const [x,y,z]=shot.eye;
-      if(hash==='#grandtunnel'||hash==='#tunnelbend'){
+      if(hash==='#guangtai')assert.ok(Math.abs(y-W.ground(x,z)-105)<.01);
+      else if(hash==='#jinshanexit')assert.ok(Math.abs(y-W.tunnel.sample(960).y-2.24)<.01);
+      else if(hash==='#grandtunnel'||hash==='#tunnelbend'){
         const q=W.tunnel.sample(hash==='#grandtunnel'?85:207);
         assert.ok(Math.hypot(x-q.x,y-q.y-1.65,z-q.z)<.01,hash+' tunnel eye');
       }else assert.ok(Math.abs(y-W.ground(x,z)-2.42)<.01,hash+' street eye');

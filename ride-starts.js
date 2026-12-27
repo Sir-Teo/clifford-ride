@@ -10,6 +10,7 @@ const starts={
   // the inner through lane and clear both pedestrian refuges.
   '#fuhuaride':[593.68,-946,3.111],
   '#fuyi':[-497.074706,-750.031666,3.139356],
+  '#jinshan':[734.88,-1357.44,.301],
   '#hongfutunnel':[356,-601.6,1.54636],
   '#wonderland':[462.197349,-612.315325,-1.578026],
   '#terminal':[750.893611,-887.251373,1.931633],
@@ -78,12 +79,13 @@ export const districts=[
     ['fuyi','Fuyi Road','福怡路'],
     ['fuhuaride','Fuhua Road · Yingfu junction','福华路 · 迎福路口'],
     ['metrob','Shiguanglu · Exit B','市广路站B口'],
+    ['hongfutunnel','Hongfu Tunnel','鸿福隧道'],
+    ['jinshan','Jinshan Avenue West','金山大道西'],
     ['terminal','Transport centre','祈福交通中心'],
     ['office','Clifford Group Centre','祈福集团中心'],
     ['club','Water park','祈福水上世界']
   ]],
   ['Shops and plazas','商场与广场',[
-    ['hongfutunnel','Hongfu Tunnel','鸿福隧道'],
     ['wonderland','Clifford Wonderland mall','祈福缤纷世界'],
     ['mingwang','Mingwang shopping street','祈福名望天下'],
     ['busyard','Former bus terminal','原祈福巴士总站'],

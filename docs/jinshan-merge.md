@@ -1,0 +1,11 @@
+# 金山大道西 · northern merge
+
+The [merge](../jinshan-merge.js) starts above the north ramp on road 291 where it joins road 188. Distances below follow the model's centreline of 188 from its south end.
+
+* At 182 m the [28 December 2022 tunnel exit](https://map.baidu.com/@12617302,2612748,19z#panoid=09004800122212280954046196P&panotype=street) shows two raised red and white arms on yellow bases, a short flexible divider, the triangular 让 sign and a white return wall behind a steel rail. The arms stay raised. The divider ends before the lanes join.
+* The [25 December 2022 view](https://map.baidu.com/@12617308,2612788,19z#panoid=09004800122212251053028566P&panotype=street) shows the blue lane diagram and the stacked no-stopping and 60 signs. The [January 2021 view farther north](https://map.baidu.com/@12617322,2612817,19z#panoid=09004800122101250853046875A&panotype=street) helps locate the end of the rail against the cut. The two groups of transverse white bars follow the approximate spacing in [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer).
+* Near 346 m the [25 January 2021 approach](https://map.baidu.com/@12617362,2612932,19z#panoid=09004800122101250853137045A&panotype=street) shows yellow 60s on two lanes, forward arrows and black and yellow sleeves. The [closer view](https://map.baidu.com/@12617365,2612945,19z#panoid=09004800122101250853147045A&panotype=street) shows a bicycle warning, an overhead 500 m fuel, parking and toilet sign and an orange panel. [December 2022 imagery](https://map.baidu.com/@12617369,2612960,19z#panoid=09004800122212251053151226P&panotype=street) provides a second angle.
+
+The signs are redrawn. The orange panel uses representative construction wording where the small text is uncertain. These signs describe a historical scene and cannot confirm current services or restrictions. The post counts, transverse bar counts, taper, dimensions and intervals are estimates fitted to the available road width. No panorama tiles are bundled.
+
+The markings follow the generated asphalt triangles in both modes. Two ordinary dashes give way to a continuous taper. The [tests](../tests/jinshan-merge.test.mjs) cover grade alignment, clearance on the outgoing tunnel heading, through-lane continuity and gantry height.

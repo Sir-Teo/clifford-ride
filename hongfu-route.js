@@ -1,6 +1,7 @@
 // Street axes in local metres. Between the two surface links the alignment
 // is OSM way 832857996, © OpenStreetMap contributors, ODbL 1.0.
 // https://www.openstreetmap.org/way/832857996
+import {jinshanCut} from './jinshan-cut.js';
 const bore=[
   [477.5,-603],[560.5,-602.6],[570.1,-603.1],[580.1,-604.6],[587.5,-607],
   [594.1,-610.5],[598.9,-615.6],[601.3,-621.9],[602,-630.4],[602.4,-640.4],
@@ -73,10 +74,10 @@ export function hongfuRoute(data,ground){
   // away from the retaining wall, then centre it on the original lane.
   function jinshanOffset(r,z,o){
     if(r.i!==188)return o;
-    const mix=clamp(Math.min((-z-1224)/96,(z+1372)/42),0,1);
+    const mix=clamp(Math.min((-z-1224)/96,(z+1396)/40),0,1);
     return o+(-1.95-o)*mix;
   }
-  return {parts,length,entry,exit,link,height,sample,nearest,open,clear,jinshanOffset};
+  return {motorway:jinshanCut(data),parts,length,entry,exit,link,height,sample,nearest,open,clear,jinshanOffset};
 }
 
 // Keep surface crossings independent of the lower level. A click inside

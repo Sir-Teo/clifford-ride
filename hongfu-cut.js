@@ -4,12 +4,15 @@
 import {BufferAttribute} from './lib/three.module.min.js';
 
 function openings(route){
-  const cuts=[];
+  const spans=[...(route.motorway?.spans??[])];
   for(const {s,l} of route.parts){
     if(s>=route.entry&&s<route.exit)continue;
-    const a=route.sample(s),b=route.sample(s+l);
+    spans.push([route.sample(s),route.sample(s+l),3.36]);
+  }
+  const cuts=[];
+  for(const [a,b,width] of spans){
     const edge=({x,z,u,v},o)=>[x-v*o,z+u*o];
-    const p=[edge(a,-3.36),edge(b,-3.36),edge(b,3.36),edge(a,3.36)];
+    const p=[edge(a,-width),edge(b,-width),edge(b,width),edge(a,width)];
     const sides=p.map(([x,z],i)=>{
       const [X,Z]=p[(i+1)%4];
       return v=>(X-x)*(v[2]-z)-(Z-z)*(v[0]-x);
@@ -44,6 +47,8 @@ function subtract(poly,sides){
   return outside;
 }
 
+export const overCut=(x,X,z,Z)=>x<770&&X>374&&z< -598&&Z> -1504;
+
 export function cutRamps(g,route){
   const cuts=route.cuts??=openings(route),idx=g.index.array,P=g.attributes.position.array;
   const attrs=Object.entries(g.attributes),extra=[],added=[];
@@ -58,7 +63,7 @@ export function cutRamps(g,route){
     const x=Math.min(P[a],P[b],P[c]),X=Math.max(P[a],P[b],P[c]);
     const z=Math.min(P[a+2],P[b+2],P[c+2]),Z=Math.max(P[a+2],P[b+2],P[c+2]);
     let fragments;
-    if(x<730&&X>374&&z< -598&&Z> -1336){
+    if(overCut(x,X,z,Z)){
       for(const cut of cuts){
         if(x>=cut.X||X<=cut.x||z>=cut.Z||Z<=cut.z)continue;
         fragments??=[[vertex(idx[i]),vertex(idx[i+1]),vertex(idx[i+2])]];

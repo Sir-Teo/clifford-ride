@@ -27,6 +27,7 @@ export const photoLook=(hash,ground)=>lakeLook(hash,ground)||hedgeLook(hash,grou
 
 export function cloudCover(hash){
   if(hash==='#lakeview'||hash==='#hedgewalk')return 1;
+  if(hash==='#jinshansigns')return .75;
   if(hash==='#tortoise')return .55;
   if(hash==='#brickwalk')return .37;
   return 0;
@@ -92,13 +93,22 @@ export const hongfuViews={
   '#tunnelbend':['Grand Tunnel · Bend','鸿福隧道 · 弯道','#hongfutunnel']
 };
 
+export const jinshanViews={
+  '#jinshanexit':['Hongfu · North exit','鸿福隧道 · 北出口','#jinshan'],
+  '#jinshanscreen':['Jinshan · Divider','金山大道西 · 隔离网','#jinshan'],
+  '#jinshanmerge':['Jinshan · Merge','金山大道西 · 汇入口','#jinshan'],
+  '#jinshansigns':['Jinshan · Service signs','金山大道西 · 服务区指示牌','#jinshan'],
+  '#guangtai':['Guangtai · Twin portals','广台高速 · 双洞口','#jinshan']
+};
+
 // The picker and the screenshot runner use the same sequence as the
 // gallery. Adding a section needs no change to the gallery file paths.
 export const northGroups=[
   ['Northern landmarks','北区地标',northernLandmarks],
   ['Gate and hospital','正门与医院',gateHospitalViews],
   ['Fuhua and Yingfu roads','福华路与迎福路',junctionViews],
-  ['Mingwang and Hongfu Road','名望天下与鸿福路',hongfuViews]
+  ['Mingwang and Hongfu Road','名望天下与鸿福路',hongfuViews],
+  ['Jinshan Avenue West','金山大道西',jinshanViews]
 ];
 export const northViews=Object.assign({},...northGroups.map(([,,views])=>views));
 
@@ -123,6 +133,15 @@ export function northLook(hash,ground,metroSite,tunnel){
     case '#mallcorner':return street(278,-600,2.42,336,10,24,58);
     case '#schoolgate':return street(400,-595,2.42,184,2,18,63);
     case '#wonderpark':return street(477,-607.9,2.42,0,14,16,66);
+    case '#jinshanexit':{
+      if(!tunnel)return;
+      const q=tunnel.sample(960);
+      return standing(q.x,q.z,q.y+2.24,-q.h,.016,20,55,88);
+    }
+    case '#jinshanscreen':return street(709,-1306,2.42,25,1,26,60);
+    case '#jinshanmerge':return street(727,-1338,2.42,22,0,26,54);
+    case '#jinshansigns':return street(763,-1451,2.42,8,1.2,35,55);
+    case '#guangtai':return street(672,-1291,105,29,-83,105,58);
     case '#grandtunnel':
     case '#tunnelbend':{
       if(!tunnel)return;

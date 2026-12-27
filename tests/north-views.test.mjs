@@ -32,6 +32,19 @@ test('each northern stop has a unique bilingual photo entry and a nearby riding 
     const {x,z,yaw,p,d,focus}=pose;
     const X=x+d*Math.sin(yaw)*Math.cos(p),Z=z+d*Math.cos(yaw)*Math.cos(p);
     const eye=W.ground(x,z)+focus+d*Math.sin(p)-W.ground(X,Z);
+    if(hash==='#jinshanexit'||hash==='#guangtai'){
+      const q=W.tunnel.sample(960);
+      assert.equal(start,'#jinshan');
+      assert.ok(Math.hypot(X-bike.x,Z-bike.z)<100,hash);
+      if(hash==='#guangtai'){
+        assert.ok(W.tunnel.motorway.inside(X,Z));
+        assert.ok(Math.abs(eye-105)<.01&&p>1.4);
+      }else{
+        assert.ok(Math.hypot(X-q.x,Z-q.z)<.001);
+        assert.ok(Math.abs(W.ground(x,z)+focus+d*Math.sin(p)-q.y-2.24)<1e-5);
+      }
+      continue;
+    }
     if(hash==='#grandtunnel'||hash==='#tunnelbend'){
       const q=W.tunnel.nearest(X,Z);
       assert.equal(start,'#hongfutunnel');

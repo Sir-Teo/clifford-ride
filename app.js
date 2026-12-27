@@ -47,6 +47,10 @@ import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked} from './academy-plaza.js';
 import {academyLook} from './academy-ride.js';
 import {enterRamp,tunnelStep} from './hongfu-route.js';
+import {jinshanVerge,jinshanVergeAt} from './jinshan-verge.js';
+import {jinshanBores} from './jinshan-bores.js';
+import {jinshanMerge} from './jinshan-merge.js';
+import {jinshanScreen,jinshanScreenAt} from './jinshan-screen.js';
 import {makeHongfuTunnel} from './hongfu-tunnel.js';
 import {atLuyi25} from './hongfu-site.js';
 import {qingyiBayBlocked} from './qingyi-lanes.js';
@@ -513,6 +517,7 @@ const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const onPrivateGround=t=>
+  W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
   blocksMetroBParking(t)||hedgeBlocked(t)||
   (D.jinfu&&jinfuBlocked(t))||
@@ -579,7 +584,15 @@ const walkItems=hedgeWalk(W);
 await step(85);
 if(compact)compactLandmarks(S);
 else makeLandmarks(S);
-if(W.tunnel)makeHongfuTunnel(compactSite(S),W.tunnel,compact);
+const jinshanPlants=[];
+if(W.tunnel){
+  const site=compactSite(S);
+  makeHongfuTunnel(site,W.tunnel,compact);
+  jinshanBores(site,W.tunnel.motorway,compact);
+  jinshanScreen(site,W.tunnel,compact);
+  jinshanMerge(site,W.tunnel,compact);
+  jinshanPlants.push(...jinshanVerge(site,W.tunnel,compact));
+}
 parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
@@ -676,7 +689,7 @@ const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=
 if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
-items.push(...gateTrees());
+items.push(...gateTrees(),...jinshanPlants);
 if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenScooters,...gardenTrees);

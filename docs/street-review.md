@@ -1,6 +1,6 @@
 # Street review
 
-Use the hashes on the [local ride](../index.html). The 47 [ride starts](../ride-starts.js) include 45 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
+Use the hashes on the [local ride](../index.html). The 48 [ride starts](../ride-starts.js) include 46 streets and the paths in 千色园 and at 祈福湖. Each box tracks a comparison on one build. Record the commit, view and direction, source date, visible mismatch and next check in the linked district notes. Keep estimated dimensions separate from observations.
 
 ## Starting a ride in any district
 
@@ -20,9 +20,11 @@ The browser checks the menu on a narrow screen, opens each street and area, draw
 
 ## Offline comparison gallery
 
-The [gallery builder](../tools/street-gallery.mjs) collects 93 locations comprising 47 ride starts, 12 photo views and 34 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
+The [gallery builder](../tools/street-gallery.mjs) collects 99 locations comprising 48 ride starts, 12 photo views and 39 northern landmark views in both graphics modes, in daylight and at night. Choose **Day** or **Night** to change the lighting. Choose **Compare** and drag the dividing line to inspect the same place. **Open in game** preserves the location and lighting in the adjacent standalone game. Compare opens the full version. The [night view of 祈福湖](../index.html?time=night#lakeview) and [night ride through 千色园](../index.html?time=night#parkride) also work as direct links. Use the arrow keys to move through the gallery, or pick a location by name on a narrow screen.
 
 Under **Mingwang and Hongfu Road**, compare [the bridge](../index.html#busbridge), [祈福食街](../index.html#foodstreet), [the school car park](../index.html#schoolgate) and [Wonder Park](../index.html#wonderpark). The two lower views use the [tunnel deck](hongfu-tunnel.md) as their height reference.
+
+Under **Jinshan Avenue West**, follow the [north exit](../index.html#jinshanexit) to the [merge](../index.html#jinshanmerge) and [service signs](../index.html#jinshansigns). The [overhead view](../index.html#guangtai) shows the six openings of the neighbouring expressway. The [source notes](jinshan-cut.md) distinguish that road from the rideable tunnel.
 
 Under **Northern landmarks**, start at the [main gate](../index.html#outergate), go to the [metro steps](../index.html#exitb) and [bus terminal](../index.html#boarding), then follow the hotel and 迎福路 west to the [convention centre](../index.html#convention) and [club fountain](../index.html#clubwest). In the game these are in **Places → Photo views**. Choose **Ride nearby** to start on the road beside the site. The rider display uses the nearby station entrance and bus platforms in preference to the more distant map centres.
 
