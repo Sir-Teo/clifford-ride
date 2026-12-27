@@ -197,11 +197,31 @@ export const villaViews={
   '#cuihustairs':['Cuihu · Glazed stairwell','翠湖居 · 玻璃楼梯间','#equ'],
   '#cuihuverge':['Cuihu · Palm and hedges','翠湖居 · 棕榈与绿篱','#equ']
 };
+export const eastViews={
+  '#tennisfront':['Cultural Club · Tennis gates','文化会所 · 网球场大门','#tenniscourt'],
+  '#tennisnet':['Cultural Club · Baseline','文化会所 · 网球底线','#tenniscourt'],
+  '#basketfront':['Cultural Club · Basketball gates','文化会所 · 篮球场大门','#hoopcourt'],
+  '#practicekeys':['Cultural Club · Practice courts','文化会所 · 练习半场','#hoopcourt'],
+  '#elitefront':['Elite Kindergarten · Main steps','祈福精英幼儿园 · 门前台阶','#elite'],
+  '#eliteportal':['Elite Kindergarten · Lettering','祈福精英幼儿园 · 门头','#elite'],
+  '#penguins':['Elite Kindergarten · Penguin pool','祈福精英幼儿园 · 企鹅泳池','#elite'],
+  '#climbbank':['Elite Kindergarten · Climbing slope','祈福精英幼儿园 · 攀爬山坡','#elite'],
+  '#serenityline':['Funing Road · Kindergarten crossing','福宁路 · 幼儿园路段','#serenity'],
+  '#serenitypost':['Funing Road · Green street sign','福宁路 · 绿色路牌','#serenity'],
+  '#serenitybay':['Funing Road · Parking lane','福宁路 · 林荫停车道','#serenity'],
+  '#yuxianarch':['Yuxian School · Lettering','毓贤学校 · 校名','#yuxiangate'],
+  '#yuxiangrille':['Yuxian School · Sliding gate','毓贤学校 · 校门','#yuxiangate'],
+  '#yuxianwalk':['Yuxian School · Gallery','毓贤学校 · 雨廊','#coveredwalk'],
+  '#yuxianoval':['Yuxian School · Running track','毓贤学校 · 跑道','#yuxianfield'],
+  '#flagcourt':['Yuxian School · Flag platform','毓贤学校 · 升旗台','#yuxianfield'],
+  '#classcourt':['Yuxian School · Courtyard','毓贤学校 · 教学楼中庭','#coveredwalk']
+};
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
   ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
-  ['Villa streets','别墅街区',villaViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews};
+  ['Villa streets','别墅街区',villaViews],
+  ['Eastern schools and sport','东区学校与运动场',eastViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -221,7 +241,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=(Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+    const span=(Object.hasOwn(eastViews,hash)||Object.hasOwn(villaViews,hash)||Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
       ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
@@ -237,6 +257,23 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#cuihulane':return eye(151,217,30.87,90,5,21,57);
     case '#cuihustairs':return eye(164,215,31.35,207,19,10,56);
     case '#cuihuverge':return eye(192,219,32.125,46,16,12,58);
+    case '#tennisfront':return eye(699.5,-382,32.395,343,2,12,55);
+    case '#tennisnet':return eye(675,-393,32.42,79,6,19,53);
+    case '#basketfront':return eye(731.5,-382,32.37,342,3,14,55);
+    case '#practicekeys':return eye(711,-406,32.42,51,5,13,55);
+    case '#elitefront':return eye(1167.42,188.4,33.98,270,15,7,67);
+    case '#eliteportal':return eye(1167.1,184.8,33.58,239,31,8,48);
+    case '#penguins':return eye(1159.7,174.65,33.92,305,15,11,68);
+    case '#climbbank':return eye(1119.5,206.5,34.77,63,8,12,62);
+    case '#serenityline':return eye(1171.7,209.5,35.81,354,1,15,49);
+    case '#serenitypost':return eye(1174.8,210.7,34.607,38,3,6,40);
+    case '#serenitybay':return eye(1172.4,211,35.541,91,1,14,53);
+    case '#yuxianarch':return eye(1170.85,265.5,36.56,251,17,16,42);
+    case '#yuxiangrille':return eye(1159,269,37.36,261,4,10,65);
+    case '#yuxianwalk':return eye(1140,261.2,37.79,266,3,20,60);
+    case '#yuxianoval':return eye(1085,166,38,210,4,52,35.8);
+    case '#flagcourt':return eye(1051,218,38,201,15,16,57);
+    case '#classcourt':return eye(1052,264,48.8,180,3,16,83);
     case '#buslanes':
     case '#jetfans':
     case '#hosecabinet':{

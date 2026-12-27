@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {funingLift,funingItems,funingCut,funingVerge} from '../funing-verge.js';
+import {rideStart} from '../ride-starts.js';
+import {eastViews,landmarkLook,landmarkViews} from '../photo-views.js';
+
+W.setData(data);
+W.prepRoads();
+
+test('the northbound street and kindergarten steps clear all parked vehicles and tree trunks',()=>{
+  const items=funingItems();
+  assert.equal(items.filter(t=>t.k===5).length,4);
+  assert.equal(items.filter(t=>t.k===4).length,9);
+  for(const t of items){
+    assert.ok([t.x,t.z,t.s].every(Number.isFinite));
+    if(t.k===2)continue;
+    if(t.x>1161.9&&t.x<1167&&t.z>180&&t.z<195.5)assert.fail('blocked stairs');
+    if(t.x>1180&&t.k===4){
+      for(const u of [-2.6,2.6])for(const v of [-1.2,1.2]){
+        const x=t.x+u*Math.sin(t.s)+v*Math.cos(t.s),z=t.z+u*Math.cos(t.s)-v*Math.sin(t.s);
+        assert.ok(funingCut(x,z));
+        assert.equal(funingLift(x,z),.158);
+      }
+    }
+    const width=t.k===4?2.6*Math.abs(Math.sin(t.s))+1.2*Math.abs(Math.cos(t.s)):1.1;
+    if(t.z>=170&&t.z<=221)assert.ok(Math.abs(t.x-1171.16)>width+1.3);
+  }
+  for(let z=184.2;z<=192.5;z+=.2)assert.equal(funingLift(1163,z),.251);
+});
+
+test('both asphalt extensions follow the hill and the old street plate keeps the English name',()=>{
+  const b=new W.Buf(),noop=()=>{},letters=[];
+  const pen=new Proxy({fillText(t){letters.push(t)}},{get:(o,k)=>o[k]??noop});
+  funingVerge({buf:()=>b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
+    sign:(text,x,y,z,ry,w,h,opt)=>opt.draw(pen,312,128)});
+  assert.ok(letters.join('').includes('福宁路SERENITY ROAD'));
+  assert.ok(b.nv>0&&b.nv<1700);
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.slice(3*i,3*i+3);
+    assert.ok(Math.abs(y-W.ground(x,z)-(x>1175?.158:.156))<.001);
+  }
+  for(const [hash,distance,lift] of [['#yuxianfield',86,.075],['#coveredwalk',48,.08]]){
+    const {x,z,h}=rideStart(hash);
+    for(let s=0;s<distance;s+=.05)
+      assert.equal(funingLift(x+Math.sin(h)*s,z-Math.cos(h)*s),lift);
+  }
+});
+
+test('east district cameras retain their heights, directions and nearby ride starts',()=>{
+  for(const [hash,v] of Object.entries(eastViews)){
+    assert.equal(landmarkViews[hash],v);
+    assert.ok(v[0]&&v[1]&&!rideStart(hash));
+    const bike=rideStart(v[2]);
+    const {x,z,yaw,p,d,focus}=landmarkLook(hash,W.ground);
+    const a=x+Math.sin(yaw)*Math.cos(p)*d,b=z+Math.cos(yaw)*Math.cos(p)*d;
+    const h=W.ground(x,z)+focus+Math.sin(p)*d-W.ground(a,b);
+    assert.ok(Math.hypot(a-bike.x,b-bike.z)<90&&h>1&&h<13,hash+' '+h);
+    if(hash==='#serenityline')assert.ok(Math.cos(yaw)>.98&&b>203);
+    if(hash==='#yuxianarch')assert.ok(a>1167&&Math.sin(-yaw)<-.91);
+  }
+});

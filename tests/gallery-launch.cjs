@@ -15,6 +15,8 @@ async function launch(browser,view,quality,night){
   });
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
+  if(view==='serenityline')await page.getByRole('button',{name:/^Funing Road · Kindergarten crossing/}).click();
+  if(view==='tennisnet')await page.getByRole('button',{name:/^Cultural Club · Baseline/}).click();
   if(view==='fulinsigns')await page.getByRole('button',{name:/^Zone B · Eleventh Street signs/}).click();
   if(view==='fuhuaterrace')await page.getByRole('button',{name:/^Zone C · 22nd Street balconies/}).click();
   if(view==='convention')await page.getByRole('button',{name:/^Convention centre/}).click();
@@ -43,6 +45,8 @@ async function launch(browser,view,quality,night){
     assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
   }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
+      serenityline:[1171.7,35.81,209.5,'#serenity',1171.17,208.75],
+      tennisnet:[675,32.42,-393,'#tenniscourt',699.5,-382.5],
       fulinsigns:[613.5,35.514,-207.7,'#fulin11',659,-208.69],
       fuhuaterrace:[439,31.925,212,'#fuhua22',480,213.73],
       marina:[510,null,751,'#lakepier',568.02,801.21],
@@ -86,5 +90,7 @@ async function launch(browser,view,quality,night){
     await launch(browser,'administration','compact',true);
     await launch(browser,'fulinsigns','compact',true);
     await launch(browser,'fuhuaterrace','full',false);
+    await launch(browser,'serenityline','full',false);
+    await launch(browser,'tennisnet','compact',true);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
