@@ -33,8 +33,14 @@ For example, the light patch in the south row of [strip 5](https://wayback.mapti
 
 Strip 2 has three particularly clear square hatches close to the street along each western and central frontage. The model estimates five stairs along each. Only the centre hatches line up confidently enough to move toward the street. The four outer positions per frontage, entrance spacing and building outlines are unchanged. The red caps in the 二十二街 photograph belong to the southern rows.
 
+## Details from the bike
+
+Look above the curved concrete drip edges for open loggias. Some have washing drying on rods behind the arches, as in the [十一街 photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/74e5cc0a-191c-47f4-bbcc-c221ab844b84/1400x1050.jpg?t=1). A few of the [garden awnings](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/a54b6dac-79cf-4410-aef9-6028beb958e9/1400x1050.jpg?t=1) extend from the wall above the concrete ledge towards the fence on a separate silver frame. The paired grilles at the foot of the stairs follow this [entrance photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/3da39298-da03-48c3-8fd3-a4e957378f76/1400x1050.jpg?t=1). Their proportions, the planting, and the choice of which residents have enclosed a balcony are estimates. A common mosaic texture keeps the small square tiles continuous across the arches. Bands of weathering on the tiles follow the walls in world space.
+
+[Look across the terraces](https://teozeng.dev/clifford-ride/#fuhua) and compare the [observations for strips 6–21](cqu-terraces.md). The pale parapets run along the darker service courts between rows. I used grey concrete for the deck, with darker runoff along the upstand and a shallow frame under the lighter covers. Several light patches could be repairs to the deck itself.
+
 ## What remains uncertain
 
 [Fang](https://www.fang.com/xiaoqu/gz-2811513356/), [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599362.html) and [Kfang](https://m.kfang.com/gzbk/3860.html) report 901, 688 and 1,025 buildings respectively. None establishes a unique mapping from buildings to shared stairs. Listings include [three](https://zu.fang.com/gz/chuzu/8_1020121246_1.htm) and [four](https://zu.fang.com/gz/chuzu/8_1019395531_1.htm) floors. The reconstruction uses three full storeys plus varying roof additions, following the two identified street photographs.
 
-The aerial shows diagonal cars on the small streets and perpendicular parking behind the northern sidewalk on 绿怡南路. Individual car positions and trees are estimates. The game leaves room for through buses by omitting parallel parking on the south side of the avenue.
+The aerial shows diagonal cars on the small streets and perpendicular parking behind the northern sidewalk on 绿怡南路. Individual car positions and trees are estimates. [Street canopy observations](cqu-canopy.md) explain the changes in tree height along the route. The game leaves room for through buses by omitting parallel parking on the south side of the avenue.

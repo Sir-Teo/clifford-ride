@@ -1,3 +1,4 @@
+import {gardenLook} from '../garden-lane.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -82,4 +83,12 @@ test('ride turns right twice and looks south towards the photographed arches on 
     assert.ok(Math.abs(p.pan-q.pan)*4*cquSpeed<.21);
     assert.ok(Math.abs(p.tilt-q.tilt)*4*cquSpeed<.12);
   }
+});
+
+test('Fuhua aerial looks across 11th Street towards the loggias from above the facing roof',()=>{
+  const {x,z,yaw,p,d,focus}=gardenLook('#fuhua');
+  const eyeX=x+Math.sin(yaw)*Math.cos(p)*d,eyeZ=z+Math.cos(yaw)*Math.cos(p)*d;
+  assert.ok(eyeZ> -207&&z< -207&&eyeX>465&&eyeX<x);
+  assert.ok(focus+d*Math.sin(p)>15);
+  assert.ok(focus>6&&focus<10);
 });

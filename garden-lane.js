@@ -29,6 +29,8 @@ export const gardenView={x:204.81-Math.sin(yaw)*Math.cos(p)*d,
 // 学院路, using the athletic field and the villa roofs as landmarks.
 export function gardenLook(hash){
   switch(hash){
+    // South-facing loggias on 十一街 and the covers along the service court.
+    case '#fuhua':return {x:488,z:-215,d:29,minD:15,yaw:-.79,p:.35,focus:7.2,fov:43};
     // South-facing pediments on 十二街 and the paired terraces on 十街.
     case '#cuiyi':return {x:72.5,z:-321.8,d:19.5,minD:14,yaw:.67,p:.28,focus:13.6,fov:53};
     case '#lvyi':return {x:52.2,z:-226.3,d:48,minD:22,yaw:.75,p:.66,focus:10.7,fov:42};

@@ -180,7 +180,12 @@ export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this
   room(k){if(this.nv+k<=this.cap)return;while(this.nv+k>this.cap)this.cap*=2;const c=this.cap;this.P=more(this.P,c*3);this.N=more(this.N,c*4);this.U=more(this.U,c*2);this.C=more(this.C,c*4)}
   v(x,y,z,nx,ny,nz,u,v,r,g,b){this.room(1);const k=this.nv++,i=k*3,j=k*4,{P,N,U,C}=this;P[i]=x;P[i+1]=y;P[i+2]=z;N[j]=Math.round(nx*127);N[j+1]=Math.round(ny*127);N[j+2]=Math.round(nz*127);U[k*2]=u;U[k*2+1]=v;C[j]=Math.min(65535,r*32768);C[j+1]=Math.min(65535,g*32768);C[j+2]=Math.min(65535,b*32768);C[j+3]=65535;return k}
   tri(...t){if(this.ni+t.length>this.ci){while(this.ni+t.length>this.ci)this.ci*=2;this.I=more(this.I,this.ci)}for(let i=0;i<t.length;i++)this.I[this.ni++]=t[i]}
-  quad(a,b,c,d,n,uv,col,seed){this.room(4);const k=this.nv,x=n[0],y=n[1],z=n[2],r=col[0],g=col[1],l=col[2];this.v(a[0],a[1],a[2],x,y,z,uv[0][0],uv[0][1],r,g,l);this.v(b[0],b[1],b[2],x,y,z,uv[1][0],uv[1][1],r,g,l);this.v(c[0],c[1],c[2],x,y,z,uv[2][0],uv[2][1],r,g,l);this.v(d[0],d[1],d[2],x,y,z,uv[3][0],uv[3][1],r,g,l);
+  quad(a,b,c,d,n,uv,col,seed,shade){this.room(4);const k=this.nv,x=n[0],y=n[1],z=n[2],r=col[0],g=col[1],l=col[2];this.v(a[0],a[1],a[2],x,y,z,uv[0][0],uv[0][1],r,g,l);this.v(b[0],b[1],b[2],x,y,z,uv[1][0],uv[1][1],r,g,l);this.v(c[0],c[1],c[2],x,y,z,uv[2][0],uv[2][1],r,g,l);this.v(d[0],d[1],d[2],x,y,z,uv[3][0],uv[3][1],r,g,l);
+    // Baked corner occlusion is independent of the room ID and daylight.
+    if(shade)for(let i=0;i<4;i++){
+      const j=(k+i)*4,f=shade[i];
+      this.C[j]*=f;this.C[j+1]*=f;this.C[j+2]*=f;
+    }
     // Opaque facades carry a constant wall ID in the otherwise unused alpha channel.
     if(seed!==undefined)for(let i=k;i<k+4;i++)this.C[i*4+3]=seed;
     if(this.ni+6>this.ci){this.ci*=2;this.I=more(this.I,this.ci)}const I=this.I,q=this.ni;I[q]=I[q+3]=k;I[q+1]=k+1;I[q+2]=I[q+4]=k+2;I[q+5]=k+3;this.ni+=6}
@@ -200,7 +205,7 @@ function blotch(g,S,r,n,a,sz=1){for(let i=0;i<n;i++){const x=r()*S,y=r()*S,R=(40
 // wall 1 = rain streaks and patches; wall 2 = those over small glazed tiles, 47 mm apart, that melt into an even tone far off
 const MOSAIC=`{vec2 h=normalize(vec2(-vNo.z,vNo.x)+1e-5),q=vec2(dot(vP.xz,h),vP.y)/.047,w=fwidth(q);float far=max(w.x,w.y),on=(1.-smoothstep(.22,.62,far))*smoothstep(.75,.9,length(vNo.xz))*(1.-smoothstep(.12,.45,metalnessFactor*float(WALLMETAL)))*smoothstep(.16,.3,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))*(1.-smoothstep(.25,.45,1.-min(vColor.r,vColor.b)/max(vColor.r,1e-4)));
   vec2 f=abs(fract(q)-.5),e=smoothstep(vec2(.5)-.045-w*.6,vec2(.5)-.045+w*.6,f);float g=max(e.x,e.y),c=wh(floor(q)*.0137+.7),d=wn(q*.045);float t=mix(1.03+(c-.5)*.1-step(.985,c)*.12,.76-.2*d,g);diffuseColor.rgb*=mix(1.,t,on);roughnessFactor=mix(roughnessFactor,mix(.36+.2*c,.95,g),on);}`;
-function weather(m,wall){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;');
+export function weather(m,wall){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
   varying vec3 vP;varying vec3 vNo;float wh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <map_fragment>','#include <map_fragment>\n'+(wall?`{vec2 a=vec2(vP.x+vP.z*.83,vP.y);float st=wn(a*vec2(2.6,.16))*.6+wn(a*vec2(7.,.3))*.4;float bl=wn(a*.23)*.6+wn(a*.9)*.4;diffuseColor.rgb*=mix(vec3(1.),vec3(.7,.67,.6),smoothstep(.45,.95,st)*${wall===2?'.42':'.55'})*(${wall===2?'.92+.15':'.84+.26'}*bl);}`
   :`{float a=wn(vP.xz*.11)*.55+wn(vP.xz*.47)*.3+wn(vP.xz*2.1)*.15;float o=smoothstep(.62,.8,wn(vP.xz*.31+40.)*.7+wn(vP.xz*1.7)*.3);diffuseColor.rgb*=(.7+.52*a)*(1.-.26*o);diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.,.9),wn(vP.xz*.06+9.));}`)).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(wall?'':'roughnessFactor*=.82+.3*wn(vP.xz*.5);')).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+(wall===2?MOSAIC.replace('WALLMETAL',m.metalnessMap?1:0):''))};return m}

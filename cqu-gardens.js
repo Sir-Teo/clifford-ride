@@ -4,6 +4,8 @@
 // planting and replacement privacy panels are illustrative.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {cquPoint,cquRoads} from './cqu-site.js';
+import {cquTreeWell} from './cqu-parking.js';
+import {wallSeed} from './architecture.js';
 import {spatialHash} from './navigation.js';
 
 const door=10.8,half=.95,apron=.07;
@@ -75,14 +77,16 @@ function finishes({mats,cv,tx,roads}){
   g.fillStyle=g.strokeStyle='#ffffff';
   g.lineWidth=5;
   for(const x of [32,96]){
-    g.fillRect(x-3,14,6,242);
+    g.fillRect(x-4,14,8,242);
     g.beginPath();g.arc(x,228,26,0,2*Math.PI);g.stroke();
     g.beginPath();g.moveTo(x,0);g.lineTo(x-10,19);g.lineTo(x+10,19);g.fill();
   }
   for(const y of [29,198,251])g.fillRect(0,y,128,5);
   const bars=tx(iron);
-  if(bars)bars.wrapS=bars.wrapT=RepeatWrapping;
-  mats.cquIron=new MeshStandardMaterial({map:bars,vertexColors:true,roughness:.53,alphaTest:.37,side:DoubleSide});
+  // Repeating vertically also brings the bottom bar over the finials.
+  if(bars)bars.wrapS=RepeatWrapping;
+  mats.cquIron=new MeshStandardMaterial({map:bars,vertexColors:true,roughness:.53,
+    alphaTest:.29,alphaToCoverage:true,side:DoubleSide});
   const [canvas,p]=cv(768,720);
   p.textAlign='center';p.textBaseline='middle';
   for(const [i,id] of cquRoads.entries()){
@@ -101,7 +105,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
   const tile=mats.bquTile?'bquTile':'plain';
   const point=([u,y,v])=>{const [x,z]=cquPoint(s,u,v);return [x,y,z]};
   const collision=(u,v,U,V)=>walls.push([...cquPoint(s,u,v),...cquPoint(s,U,V)]);
-  const quad=(m,p,c,uv)=>{
+  const quad=(m,p,c,uv,shade)=>{
     const [a,b,q,d]=p.map(point);
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];
     const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,len=Math.hypot(nx,ny,nz);
@@ -111,7 +115,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     const N=ny<0&&(m==='pave'||m==='lane')?-len:len;
     if(!palette.has(c))palette.set(c,lin(c));
     const B=batches[m]??=buf(m,s.x,s.z);
-    B.quad(a,b,q,d,[nx/N,ny/N,nz/N],uv??[[0,0],[u,0],[u,v],[0,v]],palette.get(c));
+    B.quad(a,b,q,d,[nx/N,ny/N,nz/N],uv??[[0,0],[u,0],[u,v],[0,v]],palette.get(c),undefined,shade);
   };
   const face=(m,c,u,U,v,y,Y,uv)=>quad(m,[[u,y,v],[U,y,v],[U,Y,v],[u,Y,v]],c,uv);
   function post(u,v,w,d,y,Y,c,m=tile){
@@ -120,7 +124,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     for(const i of [r,l])quad(m,[[i,y,a],[i,y,b],[i,Y,b],[i,Y,a]],c);
     quad(m,[[l,Y,a],[l,Y,b],[r,Y,b],[r,Y,a]],c);
   }
-  return {...entry,quad,post,face,collision,tile,random:rng(s.seed+61),
+  return {...entry,quad,post,face,collision,tile,random:rng(s.seed+61),pots:rng(s.seed+89),
     at:(u,v)=>grade(s,ground,u,v)};
 }
 
@@ -129,16 +133,38 @@ function path({s,gate,at,quad,steps,start,end,surface}){
   const foot=([u,y,v])=>[u,Math.min(at(u,v),y)-.26,v];
   const fascia=(p,q)=>quad('plain',[foot(p),foot(q),q,p],'#a09b8e');
   for(const sign of [-1,1]){
-    const n=Math.ceil((a-half)/2.9);
-    const corner=(i,outer)=>{
-      const u=sign*mix(half,a,i/n),v=outer?limit(s,u):gate;
-      return [u,at(u,v)+apron,v];
+    const pit=cquTreeWell(s,sign),r=.46;
+    // Cut the well out of the apron. Both the frame and the verge use
+    // its corner heights, with no plane or decal under the soil.
+    const point=(u,v)=>[u,at(u,v)+apron,v];
+    const ground=(p,c='#c7c3bd',shade)=>quad('lane',p,c,p.map(([u,,v])=>[u*.31,v*.31]),shade);
+    const edge=(u,v)=>point(u,v??limit(s,u));
+    const strip=(l,h,v=gate,V)=>{
+      const p=[point(l,v),edge(l,V),edge(h,V),point(h,v)];
+      ground(p);
+      if(h===sign*a&&(sign<0?s.first:s.last))fascia(p[2],p[3]);
     };
-    for(let i=0;i<n;i++){
-      const p=[corner(i,false),corner(i,true),corner(i+1,true),corner(i+1,false)];
-      quad('lane',p,'#c7c3bd',p.map(([u,,v])=>[u*.31,v*.31]));
-      if(i===n-1&&(sign<0?s.first:s.last))fascia(p[2],p[3]);
+    if(!pit){
+      const n=Math.ceil((a-half)/2.9);
+      for(let i=0;i<n;i++)strip(sign*mix(half,a,i/n),sign*mix(half,a,(i+1)/n));
+      continue;
     }
+    const {u,v}=pit,l=u-sign*r,h=u+sign*r;
+    for(const [x,X] of [[sign*half,l],[h,sign*a]]){
+      // Keep the edges joined across the two changes in paving grade.
+      strip(x,X,gate,v-r);
+      strip(x,X,v-r,v+r);
+      strip(x,X,v+r);
+    }
+    strip(l,h,gate,v-r);
+    strip(l,h,v+r);
+    const ring=w=>[point(u-w,v-w),point(u-w,v+w),point(u+w,v+w),point(u+w,v-w)];
+    const outer=ring(r),inner=ring(r-.076);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      ground([outer[j],outer[k],inner[k],inner[j]],'#dad8cd',[1,1,.63,.63]);
+    }
+    ground(inner,'#806a55');
   }
   function tread(v,V,h,H,c,join=false){
     const edge=u=>join?[u,surface(u,limit(s,u)),limit(s,u)]:[u,H,V];
@@ -148,15 +174,15 @@ function path({s,gate,at,quad,steps,start,end,surface}){
     if(join)fascia(p[1],p[2]);
   }
   const h=surface(0,start),H=surface(0,end);
-  tread(door,start,h,h,'#b7b5aa');
-  if(!steps)tread(start,end,h,H,'#d5cdbc');
+  tread(door,start,h,h,'#afb9c3');
+  if(!steps)tread(start,end,h,H,'#b5c1ce');
   for(let i=0;i<steps;i++){
     const v=mix(start,end,i/steps),V=mix(start,end,(i+1)/steps);
     const y=surface(0,v),Y=surface(0,V),top=Math.max(y,Y),lip=Y>y?v:V;
-    tread(v,V,top,top,'#dcd7cb');
+    tread(v,V,top,top,'#bcc8d1');
     quad('plain',[[-half,y,lip],[half,y,lip],[half,Y,lip],[-half,Y,lip]],'#a8a093');
   }
-  tread(end,0,H,0,'#bdb7aa',true);
+  tread(end,0,H,0,'#a0acb9',true);
 }
 
 const iron='#302d29',cream='#e4e0cf',stained='#cbc5b2';
@@ -178,14 +204,82 @@ function entrance({s,gate,at,post,quad,face,surface,collision}){
   }
 }
 
-function garden({s,gate,at,tile,post,quad,face,collision,random},side,plants){
+// Small hanging pots on the street face of the rails, as on 十一街.
+// Place uneven groups over a few bars, leaving the plaques clear.
+function baskets({gate,quad,post,pots},u,U,y,Y,add){
+  if(pots()>.19)return;
+  const count=pots()<.45?2:3;
+  const span=Math.abs(U-u),step=.33+.07*pots();
+  const start=.39+pots()*(span-.39-.66-step*(count-1));
+  const flowers=pots()<.27;
+  for(let j=0;j<count;j++){
+    const k=(start+j*step)/span,x=mix(u,U,k);
+    const top=mix(y,Y,k)+.975,h=top-.058-.18*pots();
+    const a=.092+.026*pots(),v=gate-.008;
+    const finish=pots()<.74?'#a86549':'#605b49';
+    post(x,gate-.094,.031,.076,h-.06,top,iron,'metal');
+    // Flared pot and a small patch of soil between the shoots.
+    const at=(i,d,b)=>[x+d*Math.cos(i*Math.PI/3),b,v+d*Math.sin(i*Math.PI/3)];
+    for(let i=0;i<6;i++)quad('plain',[
+      at(i,a*.66,h-.175),at(i,a,h),at(i+1,a,h),at(i+1,a*.66,h-.175)
+    ],finish,undefined,[.62,1,1,.62]);
+    for(const i of [0,3])quad('plain',[3,2,1,0].map(j=>at(i+j,a,h)),'#4f4031');
+    const size=.202+.079*pots(),flower=flowers&&pots()<.68,angle=pots()*Math.PI*2;
+    add(x,h-.04,v,size,false,angle);
+    // Reuse the balcony shoot atlas for individual stems and blossoms.
+    for(let i=0;i<4;i++){
+      const t=angle+i*2.4,dx=Math.cos(t),dz=Math.sin(t);
+      const leaf=(w,d,b)=>[x+dx*d-dz*w,h+b,v+dz*d+dx*w];
+      const b=size*(1.15+.27*Math.sin(t));
+      const tile=flower&&i<2?j%4:4+(j+i)%4;
+      const uv=strip(1).map(([u,v])=>[(tile%4+.012+.976*u)/4,1-((tile>>2)+.99-.98*v)/2]);
+      quad('dquFoliage',[leaf(-.09,0,-.006),leaf(.09,0,-.006),leaf(.09,.13,b),leaf(-.09,.13,b)],'#ffffff',uv);
+    }
+  }
+}
+
+// The silver garden roofs in the 十一街 photos pass over the curved
+// concrete brow and drain towards the fence. A separate seed keeps
+// their placement independent of the gates, baskets and street trees.
+function shelter({s,gate,post,face,quad},side,y,Y){
+  const seed=wallSeed(s.seed,59+side);
+  if(seed%100>=(s.n>=17?17:29))return;
+  const a=s.width/2,u=side*1.39,U=side*(a-.12);
+  const l=Math.min(u,U),r=Math.max(u,U),front=gate-.12,rear=10.85;
+  const edge=s.base+3.01+(seed%9)*.012,high=s.base+3.49;
+  const tone=['#b9bcb7','#c6cac7','#b3bdba','#aec0c3','#ccd0cc'][(seed>>6)%5];
+  const frame='#858d8a',lip='#ced1ca';
+  const roof=(x,v,h=0)=>[x,mix(high,edge,(v-rear)/(front-rear))+h,v];
+  quad('white',[roof(l,rear),roof(l,front),roof(r,front),roof(r,rear)],tone,
+    undefined,[.62,.97,1,.68]);
+  const bays=Math.round((r-l)/.73);
+  for(let j=0;j<=bays;j++){
+    const x=mix(l,r,j/bays);
+    quad('metal',[roof(x,rear,-.071),roof(x,front,-.071),roof(x,front,.008),roof(x,rear,.008)],frame);
+    quad('metal',[roof(x-.022,rear,.016),roof(x-.022,front,.016),
+      roof(x+.022,front,.016),roof(x+.022,rear,.016)],lip);
+  }
+  for(const v of [front,front-.82]){
+    const h=roof(l,v)[1];
+    face('metal',v===front?lip:frame,l-.02,r+.02,v,h-.104,h+.017);
+  }
+  // The inner upright rests on the entry pier. The other meets the
+  // upper rail just inside the party wall, clear of its planter.
+  const x=side*(a-.44);
+  post(u,front,.057,.057,s.base+1.84,edge-.046,lip,'metal');
+  post(x,front,.057,.057,mix(y,Y,(a-.44-1.56)/(a-1.56))+.95,edge-.046,lip,'metal');
+}
+
+function garden(entry,side,plants){
+  const {s,gate,at,tile,post,quad,face,collision,random}=entry;
   const a=s.width/2,end=side<0?s.first:s.last;
   const u=side*1.56,U=side*a,v=gate-.12;
   const colour=random()<.48?cream:stained;
   const low=Math.min(at(u,v),at(U,v))-.34;
   const y=Math.max(s.base+.67,at(u,v)+.89),Y=Math.max(s.base+.67,at(U,v)+.89);
   const panel=(m,c,f,l,h,uv)=>quad(m,[[u,y+l,f],[U,Y+l,f],[U,Y+h,f],[u,y+h,f]],c,uv);
-  for(const f of [gate,gate-.24])quad(tile,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],colour);
+  for(const f of [gate,gate-.24])quad(tile,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
+    colour,undefined,[.46,.53,.91,.96]);
   quad(tile,[[u,y,gate],[U,Y,gate],[U,Y,gate-.24],[u,y,gate-.24]],cream);
   panel('cquIron',iron,v,0,1.06,strip(Math.round(Math.abs(U-u)/.32)));
   panel('metal','#423a31',v+.016,.94,.975);
@@ -196,11 +290,13 @@ function garden({s,gate,at,tile,post,quad,face,collision,random},side,plants){
   // the wider end posts as stands for terracotta pots.
   const k=.35+.3*random(),X=mix(u,U,k),z=gate-.57,t=mix(y,Y,k)-.23;
   post(X,z,Math.min(1.9,Math.abs(U-u)*.5),.51,low,t,'#a0967e','plain');
-  const add=(x,y,v,size,flower)=>{
+  const add=(x,y,v,size,flower,azimuth)=>{
     const [X,Z]=cquPoint(s,x,v);
-    plants.push({x:X,z:Z,k:2,s:size,y,c:flower?[2.84,.5,.81]:[1.09,1.34,.78]});
+    plants.push({x:X,z:Z,k:2,s:size,y,azimuth,c:flower?[2.84,.5,.81]:[1.09,1.34,.78]});
   };
-  add(X,t-.027,z,.34+random()*.09,random()<.19);
+  add(X,t-.027,z,Math.min(.39+random()*.105,(z-11.79)/.85),random()<.19);
+  baskets(entry,u,U,y,Y,add);
+  shelter(entry,side,y,Y);
 
   // The shared party wall and post belong to the home on the west.
   if(side<0&&!end)return;

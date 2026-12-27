@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {cquPoint,cquSites,fitCqu} from '../cqu-site.js';
+import {cquTrees} from '../cqu-parking.js';
 import {cquGate,cquLift,makeCquGardens} from '../cqu-gardens.js';
 
 W.setData(data);
@@ -12,11 +13,12 @@ const sites=fitCqu(cquSites,W.ground);
 const close=(a,b,tolerance=.0001)=>assert.ok(Math.abs(a-b)<tolerance,a+' vs '+b);
 const lift=(x,z)=>cquLift(x,z,sites,W.ground);
 const height=(x,z)=>W.ground(x,z)+lift(x,z);
-const walls=[],faces={},mats={bquTile:{}},labels=[];
+const soil=[],walls=[],faces={},mats={bquTile:{}},labels=[];
 const plants=makeCquGardens({
   ground:W.ground,lin:W.lin,rng:W.rng,mats,walls,roads:W.roads,
   buf(m){return {quad(a,b,c,d,n,uv,col){
     (faces[m]??=[]).push([a,b,c,d]);
+    if(m==='lane'&&col.every((v,i)=>v===W.lin('#806a55')[i]))soil.push([a,b,c,d]);
     if(![...a,...b,...c,...d,...n,...uv.flat(),...col].every(Number.isFinite))
       throw new Error('Non-finite '+m+' panel');
     close(Math.hypot(...n),1);
@@ -88,5 +90,37 @@ test('planted beds and pots clear the central passage and facade',()=>{
     assert.ok(site&&!W.inside(site.p,x,z));
     const u=x-site.x,v=site.side*(z-site.z-u*site.slope);
     assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
+  }
+});
+
+test('each tree well sits flush with the apron under one adjusted street trunk',()=>{
+  const trunks=cquTrees().filter(t=>t.k===0),used=new Set();
+  assert.equal(soil.length,trunks.length);
+  for(const p of soil){
+    const x=(p[0][0]+p[2][0])/2,z=(p[0][2]+p[2][2])/2;
+    const tree=trunks.find(t=>Math.hypot(x-t.x,z-t.z)<1e-5);
+    assert.ok(tree&&!used.has(tree));
+    used.add(tree);
+    for(const [u,y,v] of p){
+      close(y,W.ground(u,v)+.07);
+      assert.ok(Math.hypot(x-u,z-v)>.48);
+    }
+  }
+});
+
+test('garden awnings slope away from the wall and keep the gate open',()=>{
+  const shelters=faces.white;
+  assert.ok(shelters.length>100&&shelters.length<sites.length);
+  for(const [a,b,c,d] of shelters){
+    const mid=(a[0]+c[0])/2;
+    const site=sites.find(s=>Math.abs(mid-s.x)<s.width/2&&
+      Math.abs((a[2]-s.z-(a[0]-s.x)*s.slope)*s.side-10.85)<.001);
+    assert.ok(site);
+    assert.ok(a[1]>b[1]&&c[1]===b[1]&&d[1]===a[1]);
+    assert.ok(a[1]>site.base+3.4&&b[1]>site.base+3);
+    for(const [x,,z] of [a,b,c,d]){
+      const u=x-site.x,v=(z-site.z-site.slope*u)*site.side;
+      assert.ok(Math.abs(u)>1.3&&Math.abs(u)<site.width/2&&v<cquGate(site).v);
+    }
   }
 });

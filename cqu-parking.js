@@ -1,13 +1,48 @@
 // 福华 streets. The aerial resolves groups of diagonal cars against
 // the south frontage, deeper parking along 十八街 and square parking
 // north of 绿怡南路. The positions of individual cars are illustrative.
-import {cquPoint,cquSites} from './cqu-site.js';
+import {cquPoint,cquSites,cquRoads} from './cqu-site.js';
 import {rng} from './world.js';
 
 const shades=[[.85,1.09,.74],[.98,1.14,.77],[1.1,1.24,.78],[.86,1.04,.89]];
 const makes=[0,1,4,2,0,3,1,5,6,4,0,7];
 const wall=12.8;
 const cars=[],plants=[];
+const treeWells=new Map();
+export const cquTreeWell=(site,side)=>treeWells.get(2*site.index+(side>0?1:0));
+
+// Green cover in 10 m squares along each street, from west to east.
+// Digits give tenths of the area. See docs/cqu-canopy.md for sources.
+const canopy=[
+  '59979997887986893', '99768797899978763', // 一街, 二街
+  '67744775348764535', '57775542149879747', // 三街, 五街
+  '54272563577988226', '44764895588778878', // 六街, 七街
+  '98688636745975453', '48879577886656467', // 八街, 九街
+  '74648525854453856', '41113333222413231', // 十街, 十一街
+  '76357462454545748', '14234643464616537', // 十二街, 十三街
+  '43224733313231223', '32322822122211213', // 十五街, 十六街
+  '13111323441222121', '23232412325231332', // 十七街, 十八街
+  '21321221101211121', '39879988889969998', // 绿怡南路, 二十街
+  '35576866368763534', '46999989999998685', // 二十一街, 二十二街
+  '46944432586875462', '83234555643637896'  // 二十三街, 二十五街
+];
+
+// The trees on 二十二街 reach the top-floor loggias, some above the
+// parapets. Keep the spread limited by the distance to the building,
+// but allow the main leaders to grow taller in the dense stretches.
+function streetCrown(t,site,sign){
+  const row=canopy[cquRoads.indexOf(site.road)];
+  const i=Math.max(0,Math.min(16,(t.x-425-.0033*(t.z+575))/10));
+  const a=Math.floor(i),b=Math.ceil(i);
+  const cover=(.5+Number(row[a])+(i-a)*(row[b]-row[a]))/10;
+  const r=rng(site.seed+113*sign);
+  t.crown=r()<.54+.42*cover?0:1;
+  // Keep mature rows from growing into two parallel walls. Some of the
+  // closely spaced crowns on 二十二街 sit well below their neighbours.
+  const height=.72+.91*cover+.30*r();
+  const lower=cover>.6&&r()<.23;
+  t.growth=Math.min(2.54,height*(lower ? .62+.17*r() : 1)/t.s);
+}
 
 function parked(site,u,v,heading,random){
   const [x,z]=cquPoint(site,u,v);
@@ -69,16 +104,39 @@ function plant(site){
   const {road,seed,width,kerb}=site;
   if(road===4&&site.side<0)return;
   const shade=[693,684,686].includes(road);
-  const random=rng(seed+45),a=width/2;
+  const random=rng(seed+45),hedge=rng(seed+73),a=width/2;
   const nearby=cars.filter(c=>Math.abs(c.x-site.x)<a+5&&Math.abs(c.z-site.z)<23);
-  function place(u,v,k,s,c){
-    const [x,z]=cquPoint(site,u,v);
-    const gap=k===0 ? .64 : s*.92;
+  function clear([x,z],gap){
     for(const car of nearby){
       const dx=x-car.x,dz=z-car.z,sn=Math.sin(car.s),cs=Math.cos(car.s);
       if(Math.abs(dx*sn+dz*cs)<2.6+gap&&Math.abs(dx*cs-dz*sn)<1.2+gap)return false;
     }
-    plants.push({x,z,k,s,c,lift:.07});
+    return true;
+  }
+  function place(u,v,k,s,c,azimuth){
+    let p=cquPoint(site,u,v);
+    const gap=k===0 ? .64 : s*.92;
+    if(!clear(p,gap))return false;
+    if(k===0){
+      // Use the kerb edge where possible to give the canopy more room.
+      // Ease close pairs apart while keeping the original parking gaps.
+      const U=.4*u+.6*Math.sign(u)*Math.max(2.12,a/2);
+      const V=kerb(U)-(road===4?2.1:0)-.69;
+      const q=cquPoint(site,U,V);
+      if(clear(q,gap)){
+        p=q;
+        s=Math.min((V-site.depth-.08)/6.4,s+.09);
+      }
+    }
+    const [x,z]=p,t={x,z,k,s,c,azimuth,lift:.07};
+    if(k===0){
+      streetCrown(t,site,Math.sign(u));
+      // Store the adjusted point in the same axes as the paving.
+      const dx=x-site.x;
+      treeWells.set(2*site.index+(dx>0?1:0),{u:dx,v:(z-site.z-dx*site.slope)*site.side});
+    }
+    else t.s*=1.08;
+    plants.push(t);
     return true;
   }
   for(const sign of [-1,1]){
@@ -91,8 +149,18 @@ function plant(site){
     }
     if(random()>.58)continue;
     const tint=shades[Math.floor(random()*shades.length)];
-    for(let u=2.04;u<=edge;u+=.88+.13*random())
-      place(sign*u,wall+.71+.08*random(),2,.53+.14*random(),tint);
+    // Fill the base of each continuous run with a darker second row.
+    // Use its own bearings so the rest of the estate keeps its colours.
+    let last;
+    for(let u=2.04;u<=edge;u+=.88+.13*random()){
+      const ok=place(sign*u,wall+.71+.08*random(),2,.53+.14*random(),tint);
+      if(ok&&last){
+        const tone=.71+.2*hedge();
+        place(sign*(last+u)/2,wall+.53+.08*hedge(),2,.57+.14*hedge(),
+          tint.map(c=>c*tone),hedge()*Math.PI*2);
+      }
+      last=ok?u:undefined;
+    }
   }
 }
 

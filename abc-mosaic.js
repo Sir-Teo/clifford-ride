@@ -2,7 +2,7 @@
 // bquTile as the shared buffer key, including for the E区 row houses.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 
-export function terraceMosaic({mats,cv,tx,rng}){
+export function terraceMosaic({mats,cv,tx,rng,weather}){
   if(mats.bquTile)return 'bquTile';
   if(!cv||!tx)return 'plain';
   const [canvas,g]=cv(512,512),r=rng(94653);
@@ -27,6 +27,12 @@ export function terraceMosaic({mats,cv,tx,rng}){
   const map=tx(canvas);
   map.wrapS=map.wrapT=RepeatWrapping;
   mats.bquTile=new MeshStandardMaterial({map,vertexColors:true,roughness:.77,side:DoubleSide});
+  // The 40 mm grout repeats. Larger runoff and stains follow the building
+  // in world space and continue around projecting corners and arch segments.
+  if(weather){
+    weather(mats.bquTile,1);
+    mats.bquTile.customProgramCacheKey=()=>'terrace-runoff';
+  }
   return 'bquTile';
 }
 

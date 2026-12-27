@@ -857,11 +857,11 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.shan.sites):[];
   hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
-  cquPlants=W.D.cqu?makeCqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  cquPlants=W.D.cqu?makeCqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads},W.D.cqu.sites):[];
-  bquPlants=W.D.bqu?makeBqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  bquPlants=W.D.bqu?makeBqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.bqu.sites):[];
-  aquPlants=W.D.aqu?makeAqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  aquPlants=W.D.aqu?makeAqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.aqu.sites):[];
   equGround=W.D.equ?makeEqu({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.equ.sites):null;

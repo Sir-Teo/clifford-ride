@@ -1,0 +1,40 @@
+# C区 · From the school courts to 福华二十二街
+
+[Ride 福华街](https://teozeng.dev/clifford-ride/#cqu) · [Street photographs and strips 1–5](cqu-evidence.md) · [Roof observations](../cqu-roofs.js)
+
+At 福华十一街, look for the change in width between stair entrances. The northern strips generally have narrower homes. Strips 9–11 have wider terraces, each with a small square opening near the street. Strip 11 ends one stair earlier at 福华路. From strip 12 south the roof openings return to the middle.
+
+## Bearings
+
+Count the strips south from the first red roofs opposite the school. Strip 6 is the first with flat terraces all the way east. Strip 16 borders the north side of 绿怡南路 and strip 17 borders the south. On both sides of each service passage, read each roof **west to east** from 福荫路 toward 福华路.
+
+I compared five Esri World Imagery Wayback mosaics at zoom 19, columns 427188–427191 and rows 227760–227769. The dates below come from the imagery metadata at the site. The linked tiles all show the western end of strip 8. Check the roof ends, the gaps between groups and the square openings before comparing colours. The images shift by several metres between dates.
+
+| Capture date | Ground resolution | Wayback release |
+| --- | ---: | --- |
+| [1 April 2017](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2018_r16/MapServer/4/query?geometry=113.327934%2C22.967487&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.46 m | [239](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227761/427188) |
+| [4 March 2019](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2020_r16/MapServer/4/query?geometry=113.327934%2C22.967487&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.31 m | [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227761/427188) |
+| [10 December 2021](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2022_r15/MapServer/4/query?geometry=113.327934%2C22.967487&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.46 m | [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227761/427188) |
+| [6 April 2022](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2025_r12/MapServer/4/query?geometry=113.327934%2C22.967487&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.50 m | [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427188) |
+| [2 April 2025](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?geometry=113.327934%2C22.967487&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.50 m | [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227761/427188) |
+
+## Details to compare
+
+- On [strip 8 in 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427188), look along the northern face of the western group for two pale rectangles separated by a dark gap, then a [blue patch at the start of the next tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427189). The blue has faded or changed colour in the 2025 exposure. On the [southern face at the other end](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427190), there is another blue patch just east of the pale middle section.
+- On [strip 10](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227762/427188), the adjoining pale rectangles on the north side straddle the first division. At the [short eastern end of strip 11](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227763/427190), a broad buff area meets the trees on the south side.
+- On [strip 13](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227764/427189), the third stair in the middle group has a particularly clear double cover on its south side. Near the western end of strip 16, a [pale roof in 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227765/427188) appears [reddish in 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427188). The game uses the later colour there.
+- South of the avenue, [strip 18](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227767/427189) has a broad light patch with a rust-coloured edge. A [blue patch on strip 21](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227769/427189) appears in [2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227769/427189) too.
+
+## How much is visible
+
+Each shared stair has two terrace halves in the [site model](../cqu-site.js). A dark continuous deck with visible dividers and a hatch suggests an exposed terrace. A rectangular patch spanning most of one half, especially when it persists between images, suggests a cover. Where trees, shadows, small objects or changes of shape make the reading doubtful, the game retains a seeded estimate.
+
+| Strips | Apparently exposed | Probable covers | Unresolved |
+| --- | ---: | ---: | ---: |
+| 6–8 | 122 | 29 | 45 |
+| 9–11 | 76 | 22 | 30 |
+| 12–16 | 167 | 39 | 54 |
+| 17–21 | 136 | 36 | 88 |
+| **6–21** | **501** | **126** | **217** |
+
+The observations combine dates. A patch may be a resurfaced deck or a temporary shade. Colours, heights, walls beneath covers and the exact edges are estimates. The broad rows use a hatch centre 8.42 m from the rear wall. Elsewhere in strips 6–21 that distance is 5.36 m. The model keeps the existing stair counts and outlines, including at tree-covered ends where the last divider is hard to place.

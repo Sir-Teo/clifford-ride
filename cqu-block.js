@@ -24,19 +24,22 @@ function tools(env,s,wall){
     return palette.get(c);
   };
   const block=(u,y,v,w,h,d,c,m='plain')=>box(m,...point(u,y,v),w,h,d,color(c),angle);
-  function panel(m,p,c,tex=one,id){
+  function panel(m,p,c,tex=one,id,shade){
     if(m==='bquTile'&&tex!==one)offsetMosaic(tex,s.seed);
     const P=p.map(a=>point(...a));
-    if(s.side<0){P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]]}
+    if(s.side<0){
+      P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]];
+      if(shade)shade=[shade[3],shade[2],shade[1],shade[0]];
+    }
     const [a,b,,d]=P;
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];
     const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,l=Math.hypot(nx,ny,nz);
     const batch=batches[m]??=buf(m,s.x,s.z);
-    batch.quad(...P,[nx/l,ny/l,nz/l],tex,color(c),id);
+    batch.quad(...P,[nx/l,ny/l,nz/l],tex,color(c),id,shade);
   }
-  const face=(x,v,X,V,y,Y,c,m=wall,t,id)=>panel(m,
-    [[x,y,v],[X,y,V],[X,Y,V],[x,Y,v]],c,t??uv(Math.hypot(X-x,V-v)/2.56,(Y-y)/2.56,x/2.56,y/2.56),id);
-  const front=(x,X,v,y,Y,c,m,t,id)=>face(x,v,X,v,y,Y,c,m,t,id);
+  const face=(x,v,X,V,y,Y,c,m=wall,t,id,shade)=>panel(m,
+    [[x,y,v],[X,y,V],[X,Y,V],[x,Y,v]],c,t??uv(Math.hypot(X-x,V-v)/2.56,(Y-y)/2.56,x/2.56,y/2.56),id,shade);
+  const front=(x,X,v,y,Y,c,m,t,id,shade)=>face(x,v,X,v,y,Y,c,m,t,id,shade);
   const flat=(x,X,v,V,y,c,m='plain')=>panel(m,
     [[x,y,v],[x,y,V],[X,y,V],[X,y,v]],c,uv((V-v)/3,(X-x)/3));
   function light(x,v,y,w,h,divisions,id,dir=1){
@@ -59,28 +62,36 @@ function entry(k,s,c){
   const e=11.33,h=s.pitched?top:10.28;
   const y=s.foundation-s.base;
   front(-shaft,shaft,e,y,0,shadow,'pave');
-  front(-shaft,shaft,e,2.44,h,c);
+  front(-shaft,shaft,e,2.44,h,c,k.wall,undefined,undefined,[.69,.71,.95,.94]);
   // The approach paving reaches the door itself.
   flat(-.77,.77,e,10.8,2.44,shadow);
-  front(-.77,.77,10.8,0,2.44,'#555b58','metal');
+  front(-.77,.77,10.8,0,2.44,'#abb0ae','metal');
   for(const d of [-1,1]){
     const x=.77*d,X=d*shaft,mid=.383*d;
     front(Math.min(x,X),Math.max(x,X),e,0,2.44,c);
     face(x,d<0?e:10.8,x,d<0?10.8:e,0,2.44,stone);
     face(X,d<0?recess:e,X,d<0?e:recess,y,h,c);
-    front(mid-.327,mid+.327,10.817,.19,2.08,'#657572','foyer',one);
+    front(mid-.327,mid+.327,10.817,.16,2.08,'#464847','foyer',one);
     for(let i=-3;i<=3;i++){
       const u=mid+i*.085;
-      front(u-.009,u+.009,10.852,.19,2.08,silver,'metal');
+      front(u-.009,u+.009,10.852,.16,2.08,silver,'metal');
     }
-    block(d*.094,.87,10.899,.029,.48,.085,'#ccb387','metal');
-    block(d*.93,2.87,e+.015,.15,h-2.87,.114,white);
+    // Inset grille and paired pull handles on the stainless
+    // leaves in the entrance photograph. Keep the centre gap open.
+    for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,white,'metal');
+    for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,white,'metal');
+    block(d*.045,1.125,10.839,.03,.263,.074,'#e0e0db','metal');
+    const l=d*.93-.075,r=l+.15;
+    front(l,r,e+.072,2.87,h,white);
+    for(const u of [l,r])face(u,e,u,e+.072,2.87,h,stone);
+    flat(l,r,e,e+.072,h,stone);
   }
   front(-.71,.71,10.817,2.16,2.39,'#aab5b1','foyer',one);
-  front(-.71,.71,10.854,.91,.966,silver,'metal');
+  front(-.71,.71,10.873,1.01,1.057,silver,'metal');
+  front(.38,.664,10.85,2.305,2.375,steel,'metal');
   // Little pitched canopy over the steel grille.
   panel('tile',[[-1.21,2.91,e],[-1.21,2.5,11.74],[1.21,2.5,11.74],[1.21,2.91,e]],
-    [1.27,.92,.78],[[0,.24],[0,0],[.86,0],[.86,.24]]);
+    [.84,.8,.74],[[0,.24],[0,0],[.86,0],[.86,.24]]);
   block(0,2.416,11.315,2.46,.086,.862,stone);
   front(1.21,-1.21,e-.004,2.5,2.91,stone);
   for(const d of [-1,1]){
@@ -124,7 +135,7 @@ function arch(k,l,r,y,Y,c){
     const p=[[x,h,lip],[X,H,lip],[X,Y,lip],[x,Y,lip]];
     panel(wall,p,c,p.map(([u,b])=>[u/2.56,b/2.56]));
     panel(wall,[[x,h,lip-.245],[X,H,lip-.245],[X,H,lip],[x,h,lip]],stone,
-      uv(Math.hypot(X-x,H-h)/2.56,.07));
+      uv(Math.hypot(X-x,H-h)/2.56,.07),undefined,[.52,.52,.91,.91]);
   }
 }
 
@@ -134,12 +145,36 @@ function brow(k,l,r,seed){
   face(l,lip,l,lip+.01,fh-.29,fh+.048,stone);
   face(r,lip+.01,r,lip,fh-.29,fh+.048,stone);
   const p=i=>[l+(r-l)*i/8,lip+.337*Math.sin(i*Math.PI/8)+.01];
+  const age=(wallSeed(seed,6)%19)/18;
+  const runoff=i=>.12+.37*age+wallSeed(seed,12,i)%40/100;
   for(let i=0;i<8;i++){
     const [u,v]=p(i),[U,V]=p(i+1);
-    face(u,v,U,V,fh-.29,fh+.048,'#e4e2da','dquTrim',uv(.102,.23,i*.102,.01+.25*(seed%4)));
+    face(u,v,U,V,fh-.29,fh+.048,'#d3d1c8','dquTrim',uv(.102,.23,i*.102,.01+.25*(seed%4)),
+      undefined,[.49+.48*age,.49+.48*age,runoff(i+1),runoff(i)]);
     for(const y of [fh-.29,fh+.048]){
       const q=[[u,y,lip],[u,y,v],[U,y,V],[U,y,lip]];
       panel('white',y<fh?q.reverse():q,y<fh?shadow:stone);
+    }
+  }
+}
+
+// Washing on the inside of an open loggia, as in the photo of 十一街.
+// Split the cloth at the centre fold. The top edge meets the wall-to-wall
+// rod, and both ends are well behind the curve of the arch.
+function washing(k,a,b,sill,seed){
+  const t=sill+1.21,v=lip-.61;
+  k.front(a,b,v,t-.027,t,steel,'metal');
+  const count=Math.min(Math.floor((b-a)/.44),3+seed%4);
+  const start=a+.23+((b-a)-count*.44)*(seed%23)/22;
+  const dyes=['#e3e1d6','#7389a1','#3d474d','#ceada9','#476d73','#c7b299','#373e65','#993e3b'];
+  for(let i=0;i<count;i++){
+    const n=wallSeed(seed,4,i),u=start+.44*i,h=.56+.31*(n%19)/18;
+    const cell=n%4,dye=dyes[(n>>3)%8],z=v+.044+.058*(n%7)/6;
+    for(const j of [-1,1]){
+      const l=u+Math.min(0,j)*.208,r=l+.208;
+      const left=j<0?v-.038:z,right=j<0?z:v-.038;
+      k.panel('cloth',[[l,t-h,left],[r,t-h,right],[r,t,v],[l,t,v]],dye,
+        uv(.122,.887,cell*.25+(j<0?.003:.125),.063));
     }
   }
 }
@@ -150,9 +185,9 @@ function loggia(k,s,l,r,c,id,rnd){
   const south=s.n>=17,archFloor=south?1:2,back=9.31;
   const foot=s.foundation-s.base;
   front(l,r,lip,foot,0,shadow,'pave');
-  front(l,r,back,0,top,'#dfdfd8');
-  face(a,lip,a,back,0,top,c);
-  face(b,back,b,lip,0,top,c);
+  front(l,r,back,0,top,'#a3a39b');
+  face(a,lip,a,back,0,top,c,k.wall,undefined,undefined,[1,.43,.43,1]);
+  face(b,back,b,lip,0,top,c,k.wall,undefined,undefined,[.43,1,1,.43]);
   front(l,a,lip,0,top,c);
   front(b,r,lip,0,top,c);
   for(let j=0;j<3;j++){
@@ -164,9 +199,9 @@ function loggia(k,s,l,r,c,id,rnd){
     light(x,v,enclosed?sill:y+.025,w-.027,head-(enclosed?sill:y+.025),w>3.5?4:3,
       wallSeed(s.seed,id,j));
     flat(a,b,back,lip,y,stone,'pave');
-    flat(a,b,lip,back,head,shadow);
+    flat(a,b,lip,back,head,'#8c8b81');
     if(j){
-      front(a,b,lip,y,sill,c);
+      front(a,b,lip,y,sill,c,k.wall,undefined,undefined,[1,1,.83,.83]);
       front(b,a,lip-.293,y,sill,stone);
       flat(a,b,lip-.293,lip,sill,stone);
     }else{
@@ -188,6 +223,16 @@ function loggia(k,s,l,r,c,id,rnd){
       if(enclosed)front(a,b,v+.051,y+1.885,y+1.951,steel,'metal');
     }
     else front(a,b,lip,head,y+fh,c);
+    const rail=wallSeed(s.seed,id+21,j);
+    if(j&&!enclosed&&rail%7<2)washing(k,a,b,sill,rail);
+    if(south&&j===2&&!enclosed&&rail%3!==0){
+      const v=lip-.094;
+      front(a,b,v,sill+.212,sill+.24,silver,'metal');
+      for(let i=0;i<6;i++){
+        const l=a+.071+(w-.165)*i/5;
+        front(l,l+.023,v,sill,sill+.212,steel,'metal');
+      }
+    }
     if(j&&!enclosed&&rnd()<.4){
       const pot=x+(rnd()-.5)*(w-.96);
       k.block(pot,sill-.03,lip-.153,.74,.199,.283,'#a0694b');
@@ -214,9 +259,9 @@ function exterior(k,s,env,d,c,rnd){
   const u=atStair?shaft+.11:a-span-.18,U=u+span;
   const X=d<0?-U:u,R=d<0?-u:U;
   loggia(k,s,X,R,c,id,rnd);
-  const outer=(x,v,t,V,b=foot,Y=top)=>{
+  const outer=(x,v,t,V,b=foot,Y=top,shade)=>{
     const p=d>0?[x,v,t,V]:[-t,V,-x,v];
-    face(...p,b,Y,c);
+    face(...p,b,Y,c,k.wall,undefined,undefined,shade);
   };
   for(const [x,t] of [[shaft,u],[U,a]]){
     outer(x,recess,t,recess);
@@ -238,18 +283,24 @@ function exterior(k,s,env,d,c,rnd){
       const x=mid+m*(w-.95)*.44;
       block(x,y+(ac ? 1.907 : 2.48),recess+.22,.983,.092,.49,stone);
       if(ac&&env.fits)env.fits.push([3,...point(x,y+2.347,recess+.009),
-        angle+(s.side<0?Math.PI:0),1,1,[.9,.91,.86]]);
+        angle+(s.side<0?Math.PI:0),1,1,seed%3?[.76,.77,.71]:[.6,.61,.56]]);
     }
   }
   outer(u,recess,u,lip);
   outer(U,lip,U,recess);
   const side=a*d;
   if(free){
-    outer(a,recess,a,0);
+    outer(a,recess,a,0,foot,top,[.53,.53,1,1]);
+    // Downpipe carried around the end, just behind the last slider.
+    const edge=(u,w)=>d>0?[u,3.73+w,u,3.73-w]:[u,3.73-w,u,3.73+w];
+    const rise=s.pitched?top:top+.52;
+    block(side+.055*d,foot,9.9,.1,rise-foot,.099,'#b4b4a9','metal');
     for(let j=0;j<3;j++){
       const y=j*fh;
-      face(side+.012*d,d>0?4.25:3.21,side+.012*d,d>0?3.21:4.25,y+1.24,y+2.49,
+      face(...edge(side+.01*d,.558),y+1.225,y+2.53,steel,'metal');
+      face(...edge(side+.026*d,.52),y+1.24,y+2.49,
         glass[(id+j)%4],'dquPane',room,wallSeed(s.seed,id+8,j)%65535);
+      face(...edge(side+.045*d,.018),y+1.24,y+2.49,steel,'metal');
       block(side+.041*d,y+1.153,3.73,.19,.088,1.18,stone);
     }
   }else{
@@ -270,12 +321,12 @@ function exterior(k,s,env,d,c,rnd){
   }
   // Behind the roof upstand, cover the thin front projections and
   // the loggia ceiling. On the narrower rows the edge steps in.
-  flat(X,R,recess,lip,top,stone,'pave');
+  flat(X,R,recess,lip,top,'#bbbab0',k.wall);
   if(!s.pitched){
     const coping=(x,v,t,V)=>{
-      outer(x,v,t,V,top,top+.652);
-      const du=Math.sign(V-v)*.123,dv=Math.sign(x-t)*.123;
-      outer(t+du,V+dv,x+du,v+dv,top,top+.652);
+      outer(x,v,t,V,top,top+.652,[1,1,.72,.72]);
+      const du=Math.sign(V-v)*.165,dv=Math.sign(x-t)*.165;
+      outer(t+du,V+dv,x+du,v+dv,top,top+.652,[.41,.41,.91,.91]);
       const p=[[x,v],[x+du,v+dv],[t+du,V+dv],[t,V]];
       if(d>0)p.reverse();
       k.panel('white',p.map(([u,z])=>[d*u,top+.652,z]),stone);
@@ -343,14 +394,33 @@ function pitched(k,s,rnd){
 }
 
 function terrace(k,s,rnd){
-  const {block,flat}=k,a=s.width/2;
-  const color=['#77756c','#867f71','#757675','#716e67'][s.seed%4];
-  flat(-a,a,0,recess,top,color,'pave');
+  const {block,panel}=k,a=s.width/2;
+  // The slab in the aerial is dull grey with a dark line running
+  // inside the pale upstand. Keep one continuous texture across it.
+  const seed=wallSeed(s.seed,34);
+  const color=['#a6a7a1','#949691','#96958d','#a3a39c','#908f89'][seed%5];
+  const X=[-a,.64-a,a-.64,a],Z=[0,.57,recess-.57,recess];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const rect=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]];
+    const p=rect.map(([u,v])=>[X[u],top,Z[v]]);
+    const shade=rect.map(([u,v])=>u*v===0||u===3||v===3 ? .35 : 1);
+    panel('lane',p,color,p.map(([x,,v])=>[v/4.8+(seed%29)/29,x/4.8]),undefined,shade);
+  }
   // Square hatch above the stair, usually nearer the street on the
   // broadest rows. Each canopy covers just one side of a stair.
   const survey=terraceSurvey(s),z=survey?.hatch??(s.n>=9&&s.n<=11?8.42:5.36);
-  block(0,top,z,1.37,.21,1.24,stone);
-  block(0,top+.21,z,1.147,.048,1.03,'#424341','metal');
+  const curb=top+.18+.012*(seed%7),half=.46+.021*((seed>>6)%5);
+  block(0,top,z,1.37,curb-top,1.24,seed%3?stone:'#b3afa0');
+  // A recessed pane inside a turned-up rim. The taper gives the lid
+  // a dark reveal even where the sun is almost directly overhead.
+  const ring=(i,d,h)=>[(i>1?1:-1)*(half+d),curb+h,z+((i+1)%4<2?-1:1)*(half+d-.056)];
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    panel('metal',[ring(i,.047,0),ring(i,.047,.07),ring(j,.047,.07),ring(j,.047,0)],shadow);
+    panel('metal',[ring(i,.047,.07),ring(i,0,.016),ring(j,0,.016),ring(j,.047,.07)],steel);
+  }
+  const pane=['#585c5a','#464742','#566364','#75766d','#393d39'][(seed>>4)%5];
+  panel('metal',[0,1,2,3].map(i=>ring(i,0,.016)),pane,one,undefined,[.51,.85,1,.68]);
   // Always consume the original per-section draws. A cloudy or
   // otherwise unresolved half keeps its existing extension.
   const generated=rnd()<=.49?{
@@ -377,11 +447,16 @@ function roofCover(k,s,side,tint,opaque){
     k.light(x,9.91,top+.81,w-.42,.856,3,wallSeed(s.seed,23));
   }else{
     for(const u of [l,r])for(const v of [.8,9.91])block(u,top,v,.062,h-top,.062,silver,'metal');
+    // Recessed square-section frame under the opal sheet. Two intermediate
+    // members are visible from the street through the end of the canopy.
+    for(const v of [.8,3.84,6.88,9.91])k.front(l,r,v,h-.085,h,shadow,'metal');
+    for(const u of [l,r])face(u,.8,u,9.91,h-.085,h,steel,'metal');
   }
   block(x,h,5.355,w+.173,.09,9.36,tint,'metal');
-  for(let i=1;i<w/.76;i++){
-    const t=l+i*.76;
-    panel('metal',[[t,h+.103,.72],[t,h+.103,10.01],[t+.027,h+.103,10.01],[t+.027,h+.103,.72]],silver);
+  const count=Math.ceil(w/.82);
+  for(let i=1;i<count;i++){
+    const t=l+i*w/count;
+    panel('metal',[[t,h+.104,.72],[t,h+.104,10.01],[t+.036,h+.104,10.01],[t+.036,h+.104,.72]],'#858780');
   }
 }
 

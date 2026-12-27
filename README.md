@@ -80,9 +80,9 @@ On [九街](https://teozeng.dev/clifford-ride/#ride9), ride east between the row
 
 [Ride through A区](https://teozeng.dev/clifford-ride/#aqu) at up to 7.5 km/h. Pass the green and blue signs on 福祥八街, return along 福祥九街 and stop by the palm on 福祥十街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#aqu) and [see how the roof spacing and photographs informed the houses](docs/aqu-evidence.md).
 
-[Ride through B区](https://teozeng.dev/clifford-ride/#bqu) at up to 7.6 km/h. Ride east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu) and [review the photographs and estimates for the 293 roof groups](docs/bqu-evidence.md).
+[Ride through B区](https://teozeng.dev/clifford-ride/#bqu) at up to 7.6 km/h. Ride east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Check the A区 and B区 roof survey](docs/terrace-roofs.md), [compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu) and [review the photographs and estimates for the 293 roof groups](docs/bqu-evidence.md).
 
-[Ride through C区](https://teozeng.dev/clifford-ride/#cqu) at up to 8 km/h. Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
+[Ride through C区](https://teozeng.dev/clifford-ride/#cqu) at up to 8 km/h. Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](docs/cqu-terraces.md). [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu) and [see how the street photographs locate the two styles of arched balcony](docs/cqu-evidence.md).
 
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
@@ -240,7 +240,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 - Zones A to E have three window layouts and the later low zones two. Mosaic, steel double gates and dark glass follow photographs; which row
   gets which layout is made up. Phones keep one layout per zone to save memory. Zone cards quote build years and home counts from fang.com.
 - Stair towers, rooms built out over the gardens and roof edge heights on the low houses are made up. The pilasters follow a photograph of 绿怡居.
-- Small white wall tiles follow photos of 祈福新村C区; which other houses have them is a guess. They are drawn in the shader (`MOSAIC` in world.js).
+- The small white wall tiles follow photos of 祈福新村C区. A区, B区, C区 and parts of E区 share the 40 mm mosaic in `abc-mosaic.js`. Some other walls use the estimated 47 mm pattern in `world.js`.
 - The [two shop buildings on 福怡路](docs/fuyi.md) follow mapped footprints. The 39 storefronts illustrate a mix of tenants from listings of different dates. The precise units, frontages, displays and awnings are estimates.
 - Generic shops elsewhere use an interior drawn behind the glass in the shader (`shopRoom` in world.js).
 - Neighbours at the garden gates (`GATES` in landmarks.js) are made up.

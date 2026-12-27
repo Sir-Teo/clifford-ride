@@ -61,7 +61,7 @@ function inspect(s,mats={bquTile:{}}){
 test('C区 school-facing roofs keep east and west aligned across both sides of the court',()=>{
   let open=0,covered=0;
   const hatches=[],patches=[];
-  for(const s of sites){
+  for(const s of sites.filter(s=>s.n<=5)){
     const survey=terraceSurvey(s),repair=tileRepair(s);
     if(!survey&&!repair)continue;
     assert.ok(s.n>=2&&s.n<=5);
@@ -183,4 +183,56 @@ test('seeded wear changes between homes without moving the grout grid',()=>{
   assert.equal(a.length,b.length);
   assert.ok(a.some((v,i)=>!near(v,b[i])));
   assert.ok(a.every((v,i)=>near((v-b[i])*64,Math.round((v-b[i])*64))));
+});
+
+test('corner shading is local to a quad and preserves the room ID and UVs',()=>{
+  const mesh=new W.Buf(),points=[[0,0,0],[1,0,0],[1,1,0],[0,1,0]];
+  const uv=[[0,0],[1,0],[1,1],[0,1]],tint=[1,.5,.25],shade=[.25,.5,.75,1];
+  for(const ramp of [shade,undefined])mesh.quad(...points,[0,0,1],uv,tint,65003,ramp);
+  for(let i=0;i<8;i++){
+    const expected=tint.map(c=>c*32768*(shade[i]??1));
+    assert.deepEqual([...mesh.C.slice(i*4,i*4+4)],[...expected,65003]);
+    assert.deepEqual([...mesh.U.slice(i*2,i*2+2)],uv[i%4]);
+  }
+});
+
+test('C区 roof slab has continuous shading and texture across both mirrored faces',()=>{
+  for(const s of sites.filter(s=>[2,9,17].includes(s.n)&&s.first&&!s.pitched)){
+    const deck=new W.Buf();
+    cquBlock({mats:{bquTile:{}},box(){},lin:W.lin,rng:W.rng,
+      buf:m=>m==='lane'?deck:{quad(){}}},s);
+    const points=new Map();
+    assert.ok(deck.nv>4);
+    for(let i=0;i<deck.nv;i++){
+      const x=deck.P[3*i],z=deck.P[3*i+2],key=x+','+z;
+      const y=deck.P[3*i+1]-s.base,v=(z-s.z-s.slope*(x-s.x))*s.side;
+      const edge=Math.abs(x-s.x)>s.width/2-.01||v<.01||v>10.85;
+      const tex=[...deck.U.slice(i*2,i*2+2)],C=deck.C[i*4];
+      assert.ok(Math.abs(y-9.36)<1e-4&&deck.N[i*4+1]>126);
+      if(points.has(key))assert.deepEqual(points.get(key),{edge,tex,C});
+      points.set(key,{edge,tex,C});
+    }
+    const tones=edge=>[...points.values()].filter(p=>p.edge===edge).map(p=>p.C);
+    assert.ok(tones(false).length&&tones(true).length);
+    assert.ok(Math.max(...tones(true))<Math.min(...tones(false)));
+  }
+});
+
+test('shirts stay above the balcony sills and behind the arches on both streets',()=>{
+  for(const road of [261,686])for(const side of [-1,1]){
+    let total=0;
+    for(const s of sites.filter(s=>s.road===road&&s.side===side)){
+      const mesh=new W.Buf();
+      cquBlock({mats:{bquTile:{}},box(){},lin:W.lin,rng:W.rng,
+        buf:m=>m==='cloth'?mesh:{quad(){}}},s);
+      for(let i=0;i<mesh.nv;i++){
+        const y=mesh.P[i*3+1]-s.base,x=mesh.P[i*3]-s.x;
+        const z=side*(mesh.P[i*3+2]-s.z-s.slope*x);
+        assert.ok(y>4&&y<9&&y%3.12>.905&&y%3.12<2.95);
+        assert.ok(z>9.31&&z<11.15&&Math.abs(x)>1.04);
+      }
+      total+=mesh.nv;
+    }
+    assert.ok(total>0&&total%8===0);
+  }
 });

@@ -2,6 +2,7 @@
 // and the rest of the house together about the local centreline.
 import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
+import {terraceRoof,terraceHatch} from './terrace-roofs.js';
 import {wallSeed} from './architecture.js';
 import {bquPoint,bquDoor} from './bqu-site.js';
 
@@ -32,15 +33,18 @@ function tools(env,s,wall){
     return palette.get(c);
   };
   const block=(u,y,v,w,h,d,c,m='plain')=>box(m,...point(u,y,v),w,h,d,color(c),angle);
-  function panel(m,p,c,tex=one,id){
+  function panel(m,p,c,tex=one,id,shade){
     if(m==='bquTile'&&tex!==one)offsetMosaic(tex,s.seed);
     const P=p.map(a=>point(...a));
-    if(s.side*hand<0){P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]]}
+    if(s.side*hand<0){
+      P.reverse();tex=[tex[3],tex[2],tex[1],tex[0]];
+      if(shade)shade=shade.slice().reverse();
+    }
     const [a,b,,d]=P;
     const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2],X=d[0]-a[0],Y=d[1]-a[1],Z=d[2]-a[2];
     const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X,l=Math.hypot(nx,ny,nz);
     const batch=batches[m]??=buf(m,s.x,s.z);
-    batch.quad(...P,[nx/l,ny/l,nz/l],tex,color(c),id);
+    batch.quad(...P,[nx/l,ny/l,nz/l],tex,color(c),id,shade);
   }
   const face=(x,v,X,V,y,Y,c,m=wall,t,id)=>panel(m,
     [[x,y,v],[X,y,V],[X,Y,V],[x,Y,v]],c,t??uv(Math.hypot(X-x,V-v)/2.56,(Y-y)/2.56,x/2.56,y/2.56),id);
@@ -475,63 +479,100 @@ function services(k,s,c,rnd){
 // Exposed clay roof, a small proportion of renewed sheet roofs, and
 // white rendered firebreaks. The gable ends follow the same pitch as
 // the pan tiles, including on the stepped party walls of the terraces.
+// Linear multipliers on the clay texture. Firewalls and eaves absorb
+// dirt and moisture before the middle of a run of pan tiles does.
+const clay={
+  '.':[.39,.47,.59],r:[.50,.43,.54],d:[.26,.34,.49],
+  a:[.54,.68,.85],g:[.26,.47,.76],k:[.135,.25,.47],
+};
+const cover={p:'#e7e7df',b:'#cbbeaa',s:'#a4b2b6'};
 function roof(k,s,c,rnd){
   const {a,hand,flat,panel,front,block,wall,face}=k;
   const ridge=4.67,peak=top+1.447;
-  const sheet=rnd()<(k.aqu ? .052 : .132);
-  const laid=sheet?'metal':'tile';
-  const shade=sheet?['#e4e1d4','#bfc5c1','#6b6963','#ebe8de'][rnd()*4|0]:
-    [.43+rnd()*.29,.47+rnd()*.23,.49+rnd()*.17];
+  const wear=.9+.2*rnd(),phase=Math.floor(12*rnd());
+  const hatch=terraceHatch(s);
+  const count=Math.round((s.width-.28)/.195),pan=(s.width-.28)/count;
+  const coping=['#b5afa3','#cec5b6','#afa896','#c0bcb4'][rnd()*4|0];
   const v0=-.137,v1=9.557;
+  let covered=false;
   for(const sign of [-1,1]){
+    const tone=terraceRoof(s,sign);
+    const sheet=cover[tone];
+    if(sheet)covered=true;
     const e=sign<0?v0:v1;
     const l=-sign*a,r=sign*a;
     const height=v=>top+(peak-top)*(v-e)/(ridge-e);
     const at=(u,v,h=0)=>[u,height(v)+h,v];
-    const slope=(x,X,v,V,h,col,m)=>{
+    const slope=(x,X,v,V,h,col,m,shade)=>{
+      if((X-x)*sign<0)[x,X]=[X,x];
       const p=[at(x,V,h),at(x,v,h),at(X,v,h),at(X,V,h)];
-      panel(m,p,col,p.map(([u,,z])=>[u/2.51,(e-z)*sign/2.27]));
+      // Twelve pans across the texture. Align their centres to the eaves.
+      const tex=p.map(([u,,z])=>[(phase+(u+a-.14)/pan)/12,(e-z)*sign/2.54]);
+      panel(m,p,col,tex,undefined,shade);
     };
-    slope(l,r,e,ridge,0,shade,laid);
-    front(l,r,e,top-.122,top,white);
-    flat(-a,a,sign<0?0:e,sign<0?e:back,top-.122,stone);
+    const tint=sheet||clay[tone].map(q=>q*wear);
+    const edge=sheet ? .9 : .66+rnd()*.19;
+    slope(l,r,e,ridge,0,tint,sheet?'metal':'tile',[1,edge,edge,1]);
+    front(l,r,e,top-.122,top,sheet?'#8a8d89':'#7c5947');
+    flat(-a,a,sign<0?0:e,sign<0?e:back,top-.122,shadow);
     for(const d of [-1,1]){
       const side=d*hand,next=side<0?s.westBase:s.eastBase;
-      const x=d*a,u=x-d*.129;
-      slope(x,u,e,ridge,.122,stone,'white');
-      panel(wall,[at(u,e),at(u,ridge),at(u,ridge,.122),at(u,e,.122)],stone,uv(1.94,.048));
-      front(x,u,e,top,top+.122,white);
+      const x=d*a,u=x-d*.116;
+      slope(x,u,e,ridge,.122,coping,'white',[1,.75,.75,1]);
+      const inner=[at(u,e),at(u,ridge),at(u,ridge,.122),at(u,e,.122)];
+      if(d*sign>0)inner.reverse();
+      panel(wall,inner,shadow,uv(1.94,.048));
+      front(d*sign>0?u:x,d*sign>0?x:u,e,top,top+.122,coping);
       if(next==null||next<s.base){
         const lo=next==null?top:top+next-s.base;
         if(next==null)face(x,e,x,sign<0?0:back,top-.122,top,c);
         const hi=next==null?lo:peak+next-s.base;
-        panel(wall,[[x,lo,e],[x,hi,ridge],at(x,ridge,.122),at(x,e,.122)],c,
-          [[0,0],[1.9,0],[1.9,(peak+.122-hi)/2.56],[0,(top+.122-lo)/2.56]]);
+        const end=[[x,lo,e],[x,hi,ridge],at(x,ridge,.122),at(x,e,.122)];
+        const tex=[[0,0],[1.9,0],[1.9,(peak+.122-hi)/2.56],[0,(top+.122-lo)/2.56]];
+        const shade=[.93,1,.84,.69];
+        if(d*sign<0){end.reverse();tex.reverse();shade.reverse()}
+        panel(wall,end,c,tex,undefined,shade);
       }
     }
     if(!sheet&&sign>0){
       // The pan tiles terminate in a scalloped, shaded eaves course.
-      const count=Math.ceil((s.width-.28)/.23);
       for(let j=0;j<count;j++){
-        const u=-a+.14+(s.width-.28)*(j+.5)/count;
-        const w=(s.width-.28)*.48/count;
+        const u=-a+.14+pan*(j+.5),w=pan*.48;
         panel('plain',[[u-w,top-.018,e+.025],[u+w,top-.018,e+.025],
-          [u+.037,top+.018,e+.026],[u-.037,top+.018,e+.026]],'#ab6752');
+          [u+.037,top+.018,e+.026],[u-.037,top+.018,e+.026]],'#8f5038');
       }
     }
     if(sheet){
-      for(let i=1;i<s.width/.732;i++){
-        const x=-a+i*.706;
-        slope(x,x+.021,e,ridge,.025,silver,'metal');
+      // Standing seams meet the sheet on both sides instead of floating.
+      const bays=Math.round((s.width-.232)/.706);
+      for(let i=1;i<bays;i++){
+        const x=-a+.116+i*(s.width-.232)/bays;
+        for(const d of [-1,1]){
+          const u=x+d*.021;
+          const seam=[at(u,ridge),at(u,e),at(x,e,.042),at(x,ridge,.042)];
+          if(sign*d>0)seam.reverse();
+          panel('metal',seam,silver);
+        }
       }
-    }else if(rnd()<.196){
-      const v=sign>0?7.18:2.13,V=v-sign*.769;
-      const x=(rnd()-.5)*a;
-      slope(x-.53,x+.53,v,V,.026,silver,'metal');
-      slope(x-.461,x+.461,v-sign*.068,V+sign*.068,.042,'#59645f','metal');
+    }else if(hatch&&hatch[1]*s.side*sign>0){
+      // A folded metal curb surrounds the dark inset. Keep the four
+      // bevels edge-to-edge so they never flicker over the inset.
+      const x=hatch[0]*hand,v=ridge+hatch[1]*s.side;
+      const ring=(w,d,h)=>[at(x-w,v-d,h),at(x-w,v+d,h),at(x+w,v+d,h),at(x+w,v-d,h)];
+      const rim=ring(.526,.424,0),lid=ring(.454,.352,.109);
+      for(let j=0;j<4;j++){
+        const i=(j+1)%4;
+        panel('metal',[rim[j],rim[i],lid[i],lid[j]],silver);
+      }
+      panel('metal',lid,'#4d504b');
     }
   }
-  block(0,peak-.066,ridge,s.width-.283,.141,.217,sheet?silver:'#a95841');
+  // The rounded ridge meets the two firewalls. Its profile hides the
+  // ridge joint, with a narrower band of reflected light along the top.
+  const profile=[[-.136,-.044],[-.13,.034],[-.057,.1],[.057,.1],[.13,.034],[.136,-.044]];
+  const cap=(d,i)=>[d*(a-.116),peak+profile[i][1],ridge+profile[i][0]];
+  for(let j=0;j<profile.length-1;j++)
+    panel('plain',[cap(-1,j),cap(-1,j+1),cap(1,j+1),cap(1,j)],covered?silver:'#7d4230');
   // A channel and small drop outlet discharge into the rear court.
   block(0,top-.151,v0-.038,s.width-.07,.115,.104,'#a3a49f','metal');
   if(s.count===1||s.first||s.last)
