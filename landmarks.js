@@ -956,7 +956,7 @@ export function makeLandmarks(scene){
     const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls,ball,mats},p,b);
     tops.push({p,...meta,...levels});
   }
-  const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,patch,schoolGoal,speck,hoop,beam,fence};
+  const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,night,patch,schoolGoal,speck,hoop,beam,fence};
   const site={...W,...campus,cv,tx};
   lakeItems=[];
   const annex=tops.find(t=>t.huoliAnnex);

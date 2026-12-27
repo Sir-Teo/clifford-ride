@@ -1,5 +1,6 @@
 // Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
+import {lightCourt} from './court-lighting.js';
 import {schoolDeckHeight} from './school-garage.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
@@ -248,6 +249,7 @@ function westStand({box},y){
   for(let j=0;j<7;j++)box('metal',252.56,y+4.83,-496+j*1.5,.12,5.28,.085,'#394147');
 }
 
+const eastLights=[-552,-522,-492,-462,-432];
 function eastDeck(env,y){
   const {box,walls,cyl}=env;
   box('plain',376.15,y-4.45,-493.25,40.5,4.15,173.5,'#a9a9a2');
@@ -262,7 +264,7 @@ function eastDeck(env,y){
     const p=(s,h)=>[x+w*s,y+h,z+d*s];
     net(env,p(-.5,.18),p(.5,.18),p(.5,1.15),p(-.5,1.15),steel,.097);
   }
-  for(const z of [-552,-522,-492,-462,-432]){
+  for(const z of eastLights){
     box('plain',357.25,y,z+9,1.17,.35,15,'#c4bfaa');
     box('plain',357.25,y+.35,z+9,1.1,.59,14.8,'#45632e');
     for(const x of [359,395.5]){
@@ -292,25 +294,32 @@ export function makeSchoolSports(env,data){
       for(let i=0;i<pos.count;i++)pos.setY(i,y);
       pos.needsUpdate=true;geo.computeBoundingSphere();
     }
+    return surface;
   }
-  surface(...p.old[0].slice(1),true,pitch);
+  const masts=[],field=surface(...p.old[0].slice(1),true,pitch);
   westStand(env,y);
   for(const side of [-1,1]){
     goal(env,305.5,y,-491.5+side*52.5,0,side,true);
     for(const z of [-520,-463])goal(env,305.5+side*32,y,z,side,0,false);
     // The west poles pass outside the last riser of the stand.
     const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
-    for(const z of stations)flood(env,side<0?253.1:354.5,y,z,-side);
+    for(const z of stations){
+      const x=side<0?253.1:354.5;
+      masts.push([x,z]);
+      flood(env,x,y,z,-side);
+    }
   }
+  lightCourt(field,env.night,masts,24.5,.92);
   eastDeck(env,y);
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){
     const courts=p.courts.filter(q=>q.east===east);
-    surface(x,z,X,Z,east,(g,w,d)=>{
+    const floor=surface(x,z,X,Z,east,(g,w,d)=>{
       g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);
       for(const q of courts)courtPaint(g,q);
       g.restore();
     });
+    if(east)lightCourt(floor,env.night,eastLights.flatMap(z=>[[359,z],[395.5,z]]),7.2,.84);
     for(const q of courts)courtKit(env,q,east?y:env.ground(q.x,q.z)+.085);
   }
   return new Set(p.old);

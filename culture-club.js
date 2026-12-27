@@ -1,6 +1,7 @@
 // 祈福文化会所网球场. The name refers to the courts. The two halls
 // retain unnamed records pending confirmation of their uses.
 import * as T from './lib/three.module.min.js';
+import {lightCourt} from './court-lighting.js';
 import {wallSeed} from './architecture.js';
 
 const hash=a=>Array.isArray(a)?a.reduce((h,n)=>Math.imul(31,h)+n|0,0):null;
@@ -163,6 +164,8 @@ function hall(env,b,i){
 
 // Court photos show blue singles and doubles areas with green surrounds,
 // two transverse basketball games and a shorter practice area to the east.
+const floodlights=[[671,-421],[671,-399],[703,-421],[703,-400],[735.6,-421],
+  [735.6,-400],[751.7,-414],[751.7,-398],[719,-427],[719,-391.4],[687,-391.4]];
 const green='#44805e',red='#b45642';
 function paint(env){
   const {patch,speck}=env;
@@ -204,36 +207,39 @@ function paint(env){
     }
     g.restore();
   }
-  for(const [k,[a,b,c,d]] of apron.entries())patch(a,b,c,d,27,(g,w,h)=>{
-    g.fillStyle=k?red:green;g.fillRect(0,0,w,h);
-    if(!k){
-      for(const x of lanes){
-        g.save();g.translate(x-a,netZ-b);
-        g.fillStyle='#3767a0';g.fillRect(-5.485,-11.885,10.97,23.77);
-        g.lineWidth=.075;g.strokeStyle='#f9f7ec';
-        g.strokeRect(-5.485,-11.885,10.97,23.77);
-        g.strokeRect(-4.115,-11.885,8.23,23.77);
-        g.strokeRect(-4.115,-6.4,8.23,12.8);
-        g.beginPath();g.moveTo(0,-6.4);g.lineTo(0,6.4);g.stroke();
-        g.restore();
+  for(const [k,[a,b,c,d]] of apron.entries()){
+    const surface=patch(a,b,c,d,27,(g,w,h)=>{
+      g.fillStyle=k?red:green;g.fillRect(0,0,w,h);
+      if(!k){
+        for(const x of lanes){
+          g.save();g.translate(x-a,netZ-b);
+          g.fillStyle='#3767a0';g.fillRect(-5.485,-11.885,10.97,23.77);
+          g.lineWidth=.075;g.strokeStyle='#f9f7ec';
+          g.strokeRect(-5.485,-11.885,10.97,23.77);
+          g.strokeRect(-4.115,-11.885,8.23,23.77);
+          g.strokeRect(-4.115,-6.4,8.23,12.8);
+          g.beginPath();g.moveTo(0,-6.4);g.lineTo(0,6.4);g.stroke();
+          g.restore();
+        }
+      }else{
+        const subset=k===1?plays.slice(0,2):plays.slice(2);
+        for(const [x,z,W,D] of subset){
+          g.save();g.translate(x-a,z-b);
+          if(k===1)basket(g,W,D);
+          else {g.rotate(Math.PI/2);basket(g,D,W)}
+          g.restore();
+        }
+        if(k===1){
+          // The short yellow cross-court marking visible on the north half.
+          g.strokeStyle='#d7c767';g.lineWidth=.083;
+          g.strokeRect(16,1.8,10.6,13.8);g.strokeRect(19.35,1.8,4,3);
+          g.beginPath();g.arc(21.3,1.8,5.13,0,Math.PI);g.stroke();
+        }
       }
-    }else{
-      const subset=k===1?plays.slice(0,2):plays.slice(2);
-      for(const [x,z,W,D] of subset){
-        g.save();g.translate(x-a,z-b);
-        if(k===1)basket(g,W,D);
-        else {g.rotate(Math.PI/2);basket(g,D,W)}
-        g.restore();
-      }
-      if(k===1){
-        // The short yellow cross-court marking visible on the north half.
-        g.strokeStyle='#d7c767';g.lineWidth=.083;
-        g.strokeRect(16,1.8,10.6,13.8);g.strokeRect(19.35,1.8,4,3);
-        g.beginPath();g.arc(21.3,1.8,5.13,0,Math.PI);g.stroke();
-      }
-    }
-    speck(g,w,h,w*h*7,.033);
-  },.104);
+      speck(g,w,h,w*h*7,.033);
+    },.104);
+    lightCourt(surface,env.night,floodlights,8,.58);
+  }
 }
 
 // A fine diamond mesh has open areas on both sides. The short opaque
@@ -308,9 +314,23 @@ function basketball(env,x,z,ry){
   }
 }
 
-function courts(env){
-  const {ground,box,solid,sign}=env;
-  meshMaterial(env.mats);
+function courts(site){
+  const {ground,solid,sign,mats,night}=site;
+  meshMaterial(mats);
+  // Luminous strips alone left the net tape, padded posts and backboards
+  // black against the field. Match their spill to the court paint.
+  const trim=mats.cultureTrim=new T.MeshStandardMaterial({vertexColors:true,
+    roughness:.59,metalness:.17,emissive:0xfff8ef,emissiveIntensity:0});
+  trim.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');
+  };
+  night?.push([trim,.34]);
+  mats.cultureGlass.emissive.set(0xb8cfcf);
+  mats.cultureGlass.emissiveIntensity=0;
+  night?.push([mats.cultureGlass,.14]);
+  const box=(m,...args)=>site.box(m==='metal'||m==='plain'?'cultureTrim':m,...args);
+  const env={...site,box};
   for(const [a,b] of [
     [[671,-427],[735.6,-427]],[[735.6,-427],[735.6,-418]],[[735.6,-418],[751.7,-418]],
     [[751.7,-418],[751.7,-391.4]],[[751.7,-391.4],[735.6,-391.4]],
@@ -323,14 +343,16 @@ function courts(env){
     if(w>d)basketball(env,x+q*w/2,z,-q*Math.PI/2);
     else basketball(env,x,z+q*d/2,q<0?0:Math.PI);
   }
-  for(const [x,z] of [[671,-421],[671,-399],[703,-421],[703,-400],[735.6,-421],
-    [735.6,-400],[751.7,-414],[751.7,-398],[719,-427],[719,-391.4],[687,-391.4]]){
+  const lamp=env.mats.cultureFlood=new T.MeshStandardMaterial({color:0xf6f6ea,
+    emissive:0xfff8ef,emissiveIntensity:0,roughness:.4});
+  env.night?.push([lamp,4.1]);
+  for(const [x,z] of floodlights){
     const y=ground(x,z)+.104;
     box('metal',x,y,z,.19,8.16,.19,forest);
     box('metal',x,y+7.89,z,2.32,.13,.12,iron);
     for(let j=-1;j<=1;j++){
       box('metal',x+j*.75,y+7.99,z,.69,.14,.58,iron);
-      box('white',x+j*.75,y+7.95,z,.645,.051,.53,'#fff8df');
+      box('cultureFlood',x+j*.75,y+7.94,z,.645,.062,.53,'#fff8df');
     }
   }
   // Small covered sideline seat row with an open green valance.

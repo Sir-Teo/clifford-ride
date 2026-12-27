@@ -13,3 +13,7 @@ The [court listing](https://huodong.com/venue/detail/eyWDx) has a [numbered over
 The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. Both halls have an estimated two storeys. Their entrances, façades, roof equipment and uses remain unverified. The original 26 × 51 m pool stays in place.
 
 A [local guide](https://m.kfang.com/gzbk/520.html) calls the courts 祈福新村文化会所-篮球网球场. The [2017 pool licensing list, entry 102](https://www.sohu.com/a/148146014_546743) supports a 文化俱乐部 swimming facility but gives only the subdistrict. [Leju](https://house.leju.com/gz/741/xinxi/) lists 文化俱乐部, 祈福度假俱乐部 and 阳光俱乐部 separately. The old Sunshine Club label at this location lacks confirmation. The new name therefore applies to the tennis courts. Ownership of the neighbouring halls and pool is unresolved.
+
+## Evening play
+
+The [night court photograph](https://store.is.autonavi.com/showpic/7ed45f1f5913ec15c479c203bd6067fa) shows bright banks of lights, a blue playing area and green surfacing beside the lines. Each bank now lights the court mesh, with softer light on the equipment. The same calculation uses the mast positions and deck height at [Clifford School](school-sports.md). Beam spread and colour are estimates. The lights follow the game's time settings and make no claim about current opening hours.
