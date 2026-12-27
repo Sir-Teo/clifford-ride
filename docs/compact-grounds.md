@@ -1,6 +1,6 @@
 # Grounds and entrances in the compact ride
 
-The lighter scene now uses the same plans as the detailed ride for the sites below. The [ground builders](../compact-grounds.js) replace 104 closed shells with fitted models. Only the physical walls block a rider. Roofs still contribute to reflections and map queries. The matching step uses the export's centimetre rounding.
+The lighter scene now uses the same plans as the detailed ride for the sites below. The [ground builders](../compact-grounds.js) replace 330 closed shells with fitted models. Only the physical walls block a rider. Roofs still contribute to reflections and map queries. The matching step uses the export's centimetre rounding.
 
 | Part of the estate | Details visible on approach |
 | --- | --- |
@@ -13,6 +13,6 @@ The lighter scene now uses the same plans as the detailed ride for the sites bel
 | 祈福医院 | [Hospital towers, portals, fountain, water terraces and roof garden](hospital.md) |
 | Northern housing | [名都 portals and courtyard](mingdu-evidence.md), [活力花园](huoli-layout.md) gates and water garden |
 
-The station, school, park and garden references are of different dates. [Kornville's photographed street](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) informed the iron gates, globe lamps and hedge placement. The compact version retains generic upper floors on those homes. It also uses reduced sign and court textures, simplified cylinders and solid tints for some brick and glazing. Gate ornament and individual garden planting are estimates.
+The station, school, park and garden references are of different dates. [Kornville's photographed street](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) informed the iron gates, globe lamps and hedge placement. The compact version models the split hipped roofs and terraced rooms of 222 Kornville homes and paired balconies and entrances at four 康怡三街 buildings. It also uses reduced sign and court textures, simplified cylinders and solid tints for some brick and glazing. Gate ornament and individual garden planting are estimates.
 
 Run `node --test tests/compact-grounds.test.mjs` to check that the assemblies match the exported footprints and submit finite vertices. [Street review](street-review.md) covers approaches and viewing directions.

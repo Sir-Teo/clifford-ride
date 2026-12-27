@@ -25,3 +25,9 @@ The aerial shows a dark, nearly continuous strip between the eastern rows. The c
 Open [康怡三街](https://teozeng.dev/clifford-ride/#kangyi) for a 155-metre eastbound ride along mapped road 490, [the street view](https://teozeng.dev/clifford-ride/#kangyifront) for an example of the central stair, and [the aerial view](https://teozeng.dev/clifford-ride/#kangyiroofs) for the roof setbacks. The viewpoints illustrate the model without assigning addresses to the photos.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Site photography and imagery were used for visual comparison only.
+
+## Third Street in both graphics profiles
+
+At [康怡三街](../index.html#kangyi), the [compact pass](../kangyi-compact.js) matches the four six-storey outlines that qualify for a central stair here. It uses the same stair recess, lowered roof, tiled porch, flared balcony edges, garden piers and door openings as the full model. The [front photograph](https://image5.kfangcdn.com/prod/garden/a99e737860b143efa37765aaaa59b191.jpg-f800x600w) gives a useful comparison for the dark ironwork, recessed green stair window and two rows of projecting balconies. Planter colours and which flats have their lights on vary by design. The compact side and rear windows have simpler glass and no room interiors. The original roof table and the surrounding streets are unchanged.
+
+Two generated shrubs would block these gates. Both profiles leave those openings clear. The [checks](../tests/kangyi-compact.test.mjs) cover the building matches, reservations and triangle budget. A change to an outline or storey count leaves the standard shell in place.

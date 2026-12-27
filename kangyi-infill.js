@@ -1,5 +1,6 @@
 // Two continuous runs between the mapped 康怡一街 walk-ups. See
 // docs/kangyi-infill.md for observed roof details and inferred elevations.
+import {gardenWalk,gardenWalkLift,apartmentGlass} from './kangyi-walk.js';
 import {wallSeed} from './architecture.js';
 
 const sites=[[-366.1,816.3],[-301,815.8]],width=61.7,depth=13.6,slope=.5/width;
@@ -51,7 +52,7 @@ function approach(lo,x,z,ground){
   return {count,rise:h/count,run:.56+.24*(count-1)};
 }
 export function kangyiInfillLift(x,z,ground){
-  if(z<813||z>816.4)return 0;
+  if(z<813||z>816.4)return gardenWalkLift(x,z);
   for(const [a,b] of sites){
     const u=x-a,d=b-u*slope-z;
     if(d<0||d>apron||u<0||u>width)continue;
@@ -67,7 +68,8 @@ export function kangyiInfillLift(x,z,ground){
 const white='#f2f1e7',trim='#fbf8ee',stone='#c3b69f',iron='#43504e',red='#a65b46';
 const uv=[[0,0],[1,0],[1,1],[0,1]],room=uv.map(([u,v])=>[.002+u*.246,.002+v*.246]);
 const tones=['#617977','#52635f','#606a70','#4b5b60','#71695e'];
-export function kangyiInfill({ground,box,cyl,buf,lin,solid},p,b){
+export function kangyiInfill(W,p,b){
+  const {ground,box,cyl,buf,lin,solid}=W;
   const [x,z]=p[0],west=x< -310,floors=b[1],roof=pitch*floors;
   const {lo,foot}=grade(x,z,ground),yaw=Math.atan(slope);
   const P=(u,h,v)=>[x+u,lo+h,z+v-slope*u];
@@ -98,7 +100,7 @@ export function kangyiInfill({ground,box,cyl,buf,lin,solid},p,b){
     const h=tall?.1:.79,H=2.54-h,v=dir<0?0:depth;
     const glass=(t,Y,d,W,ht,...args)=>face(u+t,y+Y,v+dir*d,W,ht,dir,...args);
     glass(0,h-.06,.018,w+.12,H+.12,iron);
-    glass(0,h,.041,w,H,tones[id%tones.length],'dquPane',id);
+    glass(0,h,.041,w,H,tones[id%tones.length],apartmentGlass(W,id),id);
     for(const s of [-1,1])glass(s*w/6,h,.056,.05,H,iron);
     glass(0,2.09,.058,w,.047,iron);
     if(!tall)block(u,y+h-.12,v+dir*.092,w+.28,.095,.23,trim);
@@ -146,16 +148,55 @@ export function kangyiInfill({ground,box,cyl,buf,lin,solid},p,b){
     for(let f=0;f<floors;f++){
       const y=f*pitch,id=wallSeed(seed,101,f*16+j);
       opening(u,y,open?2.82:2.35,1,id,open&&f>0);
-      if(!open)continue;
-      block(u,y+pitch-.2,depth+.51,bay-.016,.21,1.04,trim);
+      if(!open){
+        // The return photograph shows the compressors above small steel
+        // shelves, to one side of the adjacent casement.
+        if(f&&id%5!==2){
+          const c=u+(j%4===0?-1:1)*1.44,h=y+.19;
+          block(c,h,depth+.215,.89,.059,.44,'#948d81','metal');
+          block(c,h+.059,depth+.222,.79,.51,.36,id%3?'#e3e1d9':'#c8c6bd','metal');
+          face(c-.105,h+.104,depth+.409,.39,.39,1,'#4b5351','metal');
+          face(c-.105,h+.104,depth+.418,.39,.39,1,trim,'rail',undefined,[[0,0],[1.4,0],[1.4,1],[0,1]]);
+          face(c+.235,h+.371,depth+.41,.149,.081,1,'#6e9497','metal');
+          for(const t of [-.28,.28])block(c+t,h-.105,depth+.11,.052,.107,.22,iron,'metal');
+        }
+        continue;
+      }
+      const rail=(l,r,d,D,h,H,color,mat,uv)=>{
+        const len=Math.hypot(D-d,r-l);
+        q(mat,[P(l,h,d),P(r,h,D),P(r,H,D),P(l,H,d)],[(d-D)/len,0,(r-l)/len],color,uv);
+      };
+      // The neighbouring pairs meet at a narrow pier with a separate
+      // bow, coping and shaded soffit on each side of the divider.
+      for(let a=0;a<5;a++){
+        const l=u+bay*(a/5-.5),r=l+bay/5;
+        const d=depth+.93+.32*Math.sin(a*Math.PI/5)**2;
+        const D=depth+.93+.32*Math.sin((a+1)*Math.PI/5)**2;
+        for(const [h,ny,col] of [[y+pitch-.206,-1,'#b8b4a7'],[y+pitch+.034,1,trim]])
+          q('plain',[P(l,h,depth),P(r,h,depth),P(r,h,D),P(l,h,d)],[0,ny,0],col);
+        rail(l,r,d,D,y+pitch-.206,y+pitch+.034,trim,'plain');
+        rail(l,r,d+.012,D+.012,y+pitch-.136,y+pitch-.077,stone,'plain');
+        if(!f)continue;
+        const U=a*.4;
+        rail(l,r,d-.057,D-.057,y+.034,y+1.05,iron,'walkupIron',[[U,0],[U+.4,0],[U+.4,1],[U,1]]);
+        rail(l,r,d-.052,D-.052,y+1.021,y+1.079,iron,'metal');
+      }
+      if(j%4===1)block(u+bay*.5,y,depth+.425,.162,pitch,.89,trim);
+      const dir=j%4===1?-1:1,a=u+dir*bay*.5;
+      q('plain',[P(a,y+pitch-.206,depth),P(a,y+pitch-.206,depth+.93),
+        P(a,y+pitch+.034,depth+.93),P(a,y+pitch+.034,depth)],[dir,0,0],trim);
       if(!f)continue;
-      face(u,y+.012,depth+.966,bay-.02,1.05,1,iron,'rail',undefined,[[0,0],[3,0],[3,1],[0,1]]);
-      block(u,y+1.04,depth+.97,bay-.01,.072,.065,iron,'metal');
-      for(const dir of [-1,1]){
-        const a=u+dir*(bay/2-.057);
-        block(a,y,depth+.962,.08,1.08,.08,iron,'metal');
-        if((j%4===1)===(dir<0))
-          q('rail',[P(a,y,depth),P(a,y,depth+.96),P(a,y+1.06,depth+.96),P(a,y+1.06,depth)],[dir,0,0],iron);
+      q('rail',[P(a,y,depth),P(a,y,depth+.874),P(a,y+1.06,depth+.874),P(a,y+1.06,depth)],[dir,0,0],iron);
+      if(id%5===2){
+        block(u,y+2.318,depth+.66,bay-.13,.045,.048,iron,'metal');
+        for(const hand of [-1,1])block(u+hand*(bay/2-.11),y+2.318,depth+.34,.039,.043,.67,iron,'metal');
+        for(let k=0;k<3;k++){
+          const U=((id+k)%4)*.25;
+          face(u+(k-1)*.72,y+1.57,depth+.668,.7,.75,1,['#e7e2d8','#758ca2','#b36960','#415460'][(id+k)%4],
+            'cloth',undefined,[[U,0],[U+.25,0],[U+.25,1],[U,1]]);
+        }
+      }else if(id%4===1){
+        face(u,y+.079,depth+.765,bay-.22,.875,1,id%7?'#856346':'#655e54');
       }
     }
   }
@@ -184,5 +225,6 @@ export function kangyiInfill({ground,box,cyl,buf,lin,solid},p,b){
     block(52,roof+2.465,9.38,6.14,.15,5.32,trim);
     face(52,roof+.24,6.82,1.23,2.05,-1,iron);
   }
+  if(!west)gardenWalk(W);
   return {lo,top:lo+roof+(west?2.615:.849),floors};
 }

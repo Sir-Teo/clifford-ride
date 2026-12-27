@@ -40,7 +40,9 @@ corner(910,0);
 walk(rect(-214.6,917.25,-186.5,920.75));
 walk(rect(-214.6,863.25,-211.1,917.25));
 walk(rect(-201.4,855.95,-196.6,859.75));
-const crosses=[875,885,895,905];
+// The short northern connector lies close to the first of the four
+// regular paths. Keep the southern one wholly on the tangent.
+const crosses=[872.55,879.4,890.05,899.8,908.85];
 for(const z of crosses){
   walk(rect(-188.5,z-1.15,-179.25,z+1.15));
   walk(rect(-175.75,z-1.15,-165.8,z+1.15));
@@ -49,11 +51,12 @@ const landing=rect(-201.4,863.25,-196.6,867);
 decks.push(landing);
 const beds=[[-208.8,863.47,-201.85,866.63],[-196.15,863.47,-189.2,866.63],
   [-217.6,869,-215.05,901],[-208.9,856.22,-202.1,859.43],[-195.9,856.22,-183,859.43]];
-for(const z of [870,880,890,900,910]){
-  beds.push([-187.7,z-3.35,z===870||z===910?-180.7:-179.9,z+3.35],[-175.12,z-3.35,-166,z+3.35]);
+for(const [n,s,edge] of [[866.8,870.98,-180.7],[874.1,877.85],[881,888.45],[891.6,898.25],
+  [901.35,907.3],[910.5,914.6,-181.15]]){
+  beds.push([-187.7,n,edge??-179.9,s],[-175.12,n,-166,s]);
 }
 const trees=[[-206,857.3],[-193.5,857.6],[-186,857.5],[-216.4,872],[-216.4,885],
-  [-216.4,898],[-170,871],[-171,889],[-169,909],[-182.8,890]]
+  [-216.4,898],[-170,869],[-171,887],[-169,905],[-182.8,884.7]]
   .map(([x,z],i)=>({x,z,k:i%4===1?1:0,s:i<3?.94:.74,lift:.084}));
 export const lakeStreetMap={beds:beds.map(b=>rect(...b)),decks,trees,pools:[],courts:[]};
 export function lakeStreetBlocked({x,z}){
@@ -181,8 +184,45 @@ function surface(W,p,lift,color,mat='pave'){
     }
   }
 }
+// A continuous dark boundary separates the cross paths from the next
+// parcel in the aerial. Its dark rail and pale support finishes are inferred.
+function boundary(W){
+  const ink=W.lin('#39453c'),panel=W.buf('rail',-166,890);
+  const post=(x,z)=>{
+    const y=W.ground(x,z);
+    W.box('plain',x,y-.17,z,.285,1.98,.285,'#d5ccb9');
+    W.box('plain',x,y+1.81,z,.371,.087,.371,cream);
+    W.box('metal',x,y+1.897,z,.34,.039,.34,steel);
+    return y;
+  };
+  const X=-165.59;
+  for(let i=0;i<18;i++){
+    const z=864+i*2.96,Z=z+2.96;
+    const a=post(X,z),b=i===17?post(X,Z):W.ground(X,Z);
+    W.walls.push([X,z,X,Z]);
+    for(const [offset,height,w,c,m] of [[-.21,.57,.17,'#a9a699','plain'],[.34,.08,.22,cream,'plain'],
+      [1.633,.064,.086,dark,'metal']]){
+      W.box(m,X,(a+b)/2+offset,(z+Z)/2,Math.hypot(2.96,b-a),height,w,c,
+        -Math.PI/2,0,Math.atan2(b-a,2.96));
+    }
+    panel.quad([X,a+.41,z],[X,b+.41,Z],[X,b+1.65,Z],[X,a+1.65,z],[-1,0,0],
+      [[0,0],[2.92,0],[2.92,1],[0,1]],ink);
+  }
+}
+
 function grounds(W){
+  boundary(W);
   for(const {p,lift} of walks)surface(W,p,lift,'#dbd1bc');
+  // Crossings have a pale concrete pad and a drain at the wall.
+  for(const z of crosses){
+    for(const x of [-188.35,-166.19]){
+      surface(W,rect(x,z-.97,x+.27,z+.97),.103,'#ada596','plain');
+      for(let j=0;j<18;j++){
+        const t=z-.89+j*.1;
+        surface(W,rect(x+.046,t,x+.223,t+.047),.111,'#494744','metal');
+      }
+    }
+  }
   // Outline the curved walk with two slim red-brown paving courses.
   for(const {p,lift} of walks.slice(0,28)){
     const [a,b,c,d]=Math.abs(p[0][0]-p[2][0])>20?[p[1],p[2],p[3],p[0]]:p;
@@ -193,7 +233,23 @@ function grounds(W){
   const plants=trees.map(t=>({...t}));
   beds.forEach(([l,n,r,s],i)=>{
     const p=lakeStreetMap.beds[i];
-    surface(W,p,.066,'#7b9253','plain');
+    // Let the grass material remain visible between the planting and the
+    // paths. A narrow dark strip of soil meets the inside of the kerbs.
+    const inset=rect(l+.34,n+.34,r-.34,s-.34);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      surface(W,[p[j],p[k],inset[k],inset[j]],.028,'#726249','plain');
+    }
+    const leaves=W.buf('dquFoliage',l,n);
+    const countLeaves=Math.floor((r-l)*7);
+    for(let j=0;j<countLeaves;j++){
+      const x=l+.21+(r-l-.42)*(j+.5)/countLeaves,z=n+.17+.08*Math.cos(j*2.4);
+      const y=W.ground(x,z)+.01,t=i*37+j*2.37,dx=.2*Math.cos(t),dz=.15*Math.sin(t);
+      const u=.25*((i+j)%4),v=(j+3*i)%7?.005:.505,H=y+.39+.09*Math.cos(j*7.32);
+      leaves.quad([x-dx,y,z-dz],[x+dx,y,z+dz],[x+dx+.09,H,z+dz],[x-dx+.09,H,z-dz],
+        [-Math.sin(t),0,Math.cos(t)],[[u+.003,v],[u+.246,v],[u+.246,v+.49],[u+.003,v+.49]],
+        [.72,.8,.61],undefined,[.26,.32,1,.9]);
+    }
     for(let j=0;j<4;j++){
       const [x,z]=p[j],[X,Z]=p[(j+1)%4];
       const count=Math.ceil(Math.hypot(X-x,Z-z)/1.8);
@@ -234,6 +290,12 @@ function porch(W){
       0,-Math.atan2(4*rise,1.36));
     W.walls.push([x,863.84,x,866.8]);
   }
+  // Pale tactile strips at the upper landing and contrast on the first
+  // riser pick out the grade change from either approach.
+  for(let i=0;i<5;i++)
+    W.box('metal',-199,base-(4-i)*rise+.003,first+i*tread+.095,4.33,.006,.038,'#746d60');
+  for(let i=-3;i<=3;i++)
+    W.box('plain',-199+i*.56,base,865.45,.54,.012,.32,'#c19959');
   // A shallow canopy with slim brackets, soffit grid and slot lights.
   W.box('plain',-199,18.84,865.68,5.62,.23,2.64,cream);
   W.box('metal',-199,19.07,865.68,5.55,.046,2.54,steel);

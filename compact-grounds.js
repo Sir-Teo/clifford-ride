@@ -27,6 +27,7 @@ import {fireStation} from './fire-station.js';
 import {kangyiFrontages} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {SphereGeometry} from './lib/three.module.min.js';
+import {compactKangyi} from './kangyi-compact.js';
 import {kangyiInfill} from './kangyi-infill.js';
 import {makeMingduGate} from './mingdu-gate.js';
 import {makeMingduCourt} from './mingdu-court.js';
@@ -109,6 +110,7 @@ export function compactGrounds(site){
     draw(e,p,record);
     e.tops.push({p});
   }
+  compactKangyi(e,site.tops);
   if(D.kangyi){
     const globe=new SphereGeometry(1,7,4);
     const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);

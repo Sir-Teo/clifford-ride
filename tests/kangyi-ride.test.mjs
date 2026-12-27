@@ -61,7 +61,8 @@ test('new trunks and the scooter turnout leave the road, apartments and entrance
   const models=kangyiCanopy({...W,tops},items);
   const trees=models.filter(t=>t.k===0);
   assert.ok(trees.length>=20&&trees.length<60);
-  assert.equal(models.filter(t=>t.k===5).length,2);
+  assert.equal(models.filter(t=>t.k===5&&t.z<800).length,2);
+  assert.equal(models.filter(t=>t.k===5&&t.z>830).length,11);
   const blocks=tops.filter(t=>t.diewu?.side==='south');
   for(const t of models){
     const {x,z,k}=t;

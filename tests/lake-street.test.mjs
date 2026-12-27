@@ -87,3 +87,15 @@ test('fenestration, paving, canopy and roof seams emit valid geometry',()=>{
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
   }
 });
+
+test('The short upper link and all four regular cross paths reach the boundary without a kerb across the bike',()=>{
+  for(const z of [872.55,879.4,890.05,899.8,908.85]){
+    for(let j=0;j<218;j++){
+      const x=-187.6+j*.1;
+      assert.equal(lakeStreetLift(x,z,W.ground),.091);
+      assert.ok(!map.beds.some(p=>W.inside(p,x,z)));
+    }
+  }
+  assert.equal(walls.filter(([x,,X])=>x===-165.59&&X===x).length,18);
+  assert.ok(meshes.rail.nv&&meshes.dquFoliage.nv);
+});

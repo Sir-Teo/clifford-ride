@@ -1,11 +1,18 @@
+import {gardenWalkItems} from './kangyi-walk.js';
 import {clearance} from './qinglu-canopy.js';
+
+const thirdStreetPlans=new WeakMap();
+export function bindKangyiCanopy(t,diewu,walkup){
+  thirdStreetPlans.set(t,{p:t.p,diewu,walkup});
+}
 
 // The canopy in the southern part of the Esri image runs continuously
 // between the roof lines. Infer the trunks in gaps on the wider verge,
 // away from the paired entrances and from existing mature trees.
-export function kangyiCanopy({tops,roads,roadGap,rng,ground},items){
-  const blocks=tops.filter(t=>t.diewu?.side==='south');
-  if(!blocks.length)return [];
+export function kangyiCanopy({D,tops,roads,roadGap,rng,ground},items){
+  const blocks=tops.map(t=>thirdStreetPlans.get(t)??t).filter(t=>t.diewu?.side==='south');
+  const walk=D?.kangyiInfill?gardenWalkItems(ground):[];
+  if(!blocks.length)return walk;
   const near=items.filter(t=>t.x>-464&&t.x< -144&&t.z>420&&t.z<831),added=[];
   for(const road of roads){
     if(road.i<488||road.i>497||road.c!==7)continue;
@@ -67,7 +74,7 @@ export function kangyiCanopy({tops,roads,roadGap,rng,ground},items){
       [-220.12,651.86,.125,[.137,.147,.168]],[-219.12,652.03,-.164,[.624,.224,.18]]
     ])added.push({x,z,k:5,s,c,y:ground(x,z)+.096});
   }
-  return added;
+  return added.concat(walk);
 }
 
 // A small unmarked, two-tone paved turnout beside the end garden.

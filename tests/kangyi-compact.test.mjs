@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import roofs from '../data/compact.json' with {type:'json'};
+import * as W from '../world.js';
+import {compactKangyi,atKangyiDoor} from '../kangyi-compact.js';
+import {gardenWalkItems,gardenWalkLift,gardenWalk} from '../kangyi-walk.js';
+import {kangyiInfillLift} from '../kangyi-infill.js';
+
+W.setData(data);
+W.prepRoads();
+function site(){
+  const mesh={};
+  return {...W,mesh,tops:[],walls:[],buf:m=>mesh[m]??=new W.Buf(),box(){}};
+}
+
+test('Four paired doors replace only their matched compact shells and reserve the planned entrances',()=>{
+  const s=site();
+  compactKangyi(s,roofs);
+  assert.equal(s.tops.length,4);
+  assert.equal(s.mesh.foyer.nv,4*(5+2)*4);
+  assert.ok(s.mesh.walkupIron.nv>4*5*20*4);
+  assert.ok(Object.values(s.mesh).reduce((sum,b)=>sum+b.ni/3,0)<23500);
+  assert.ok(s.walls.every(([x,z,X,Z])=>W.roadGap(x,z)>.2&&W.roadGap(X,Z)>.2));
+  const items=data.items.filter(([x,z,k])=>atKangyiDoor({x:x/10,z:z/10,k}));
+  assert.deepEqual(items.map(a=>a.slice(0,3)),[[-2603,6518,2],[-1793,6512,2]]);
+  const changed=roofs.map(t=>s.tops.some(q=>q.p===t.p)?{...t,floors:7}:t);
+  const other=site();
+  compactKangyi(other,changed);
+  assert.equal(other.tops.length,0);
+  assert.equal(atKangyiDoor({x:-260.3,z:651.8,k:2}),false);
+});
+
+test('The winding path, drain and parked scooters follow the same grade as the bike',()=>{
+  const s=site();
+  gardenWalk(s);
+  assert.equal(s.walls.length,14);
+  const items=gardenWalkItems(W.ground);
+  const bikes=items.filter(t=>t.k===5);
+  assert.equal(bikes.length,11);
+  for(const b of bikes)assert.equal(b.y,W.ground(b.x,b.z)+kangyiInfillLift(b.x,b.z,W.ground));
+  for(const t of items.filter(t=>t.k!==5))assert.equal(gardenWalkLift(t.x,t.z),0);
+  const check=(x,z)=>{
+    assert.equal(kangyiInfillLift(x,z,W.ground),.079,[x,z].join());
+    for(const t of items)assert.ok(Math.hypot(t.x-x,t.z-z)>1.25);
+  };
+  for(let j=0;j<=340;j++)check(-292+j/10,837.3);
+  for(let j=0;j<=100;j++){
+    const a=j*Math.PI/200;
+    check(-258+5*Math.sin(a),842.3-5*Math.cos(a));
+  }
+  for(let i=0;i<s.mesh.kyPavers.nv;i++){
+    const [x,y,z]=s.mesh.kyPavers.P.subarray(3*i,3*i+3);
+    assert.ok(Math.abs(y-W.ground(x,z)-.079)<.001);
+    assert.ok(W.roadGap(x,z)>1);
+  }
+});

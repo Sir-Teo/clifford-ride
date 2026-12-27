@@ -71,7 +71,7 @@ export function kangyiLoggias(plan,{a,b,top,hi,trim,tint,Q,buf,cx,cz,bi,rng},edg
       const t=j/m;
       return [e*(2*t-1),.985+.347*Math.sin(t*Math.PI)**2];
     });
-    const underside=scale(trim,.57);
+    const underside=scale(trim,.69);
     const segment=([l,d],[r,D],y,roof,j)=>{
       const length=Math.hypot(r-l,D-d),n=normal((d-D)/length,(r-l)/length);
       const band=(batch,y0,y1,offset,c,texture=uv(length*.43,.11),light)=>{
@@ -121,6 +121,26 @@ export function kangyiLoggias(plan,{a,b,top,hi,trim,tint,Q,buf,cx,cz,bi,rng},edg
       span(-.157,.157,y-.112,y-.112,face-.13,face,trim);
       if(roof)continue;
       const id=wallSeed(bi,edge,side+5551+f*51);
+      // The fronts in the Kfang view show straight painted planters
+      // behind some of the bowed rails. Keep a setback from the gate.
+      if(id%5===3&&!(f<=2&&id%7===1)){
+        const c=id%2?.69:-.69,stone=[.314,.201,.135],rim=[.413,.294,.213];
+        rect(Q,c-.47,c+.47,y+.039,y+.265,.798,stone,[.45,.46,.87,1]);
+        rect(Q,c-.49,c+.49,y+.231,y+.289,.816,rim);
+        span(c-.49,c+.49,y+.289,y+.289,.517,.816,[.13,.084,.049]);
+        for(const s of [-1,1]){
+          const u=c+s*.47;
+          Q.quad(point(u,y+.039,.52),point(u,y+.039,.798),point(u,y+.265,.798),point(u,y+.265,.52),
+            normal(s,0),uv(),stone);
+        }
+        const leaves=buf('dquFoliage',cx,cz);
+        for(let i=0;i<10;i++){
+          const x=c-.391+i*.088,h=y+.61+.152*Math.sin(i*2.91+id),d=.653+.092*Math.sin(i*2.51);
+          const k=i%6?4+(i%4):id%4;
+          rect(leaves,x-.135,x+.135,y+.29,h,d,[.87,.96,.72],[.42,.4,1,1],[[k%4/4+.004,k<4?.505:.005],
+            [k%4/4+.246,k<4?.505:.005],[k%4/4+.246,k<4?.995:.495],[k%4/4+.004,k<4?.995:.495]]);
+        }
+      }
       // Retrofit sliding enclosures on occasional low balconies. Keep
       // the original balustrade outside the aluminium track.
       if(f<=2&&id%7===1){

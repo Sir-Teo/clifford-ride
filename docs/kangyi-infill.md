@@ -25,3 +25,9 @@ The coordinates below are approximate local metres, with positive Z pointing sou
 The supplement checks the district, both flanking outlines and the three adjacent streets. A changed signature or a new footprint overlapping either site disables the pair for review. The [Node tests](../tests/kangyi-infill.test.mjs) check these safeguards, the two roof profiles, road and neighbour clearances, step heights and vegetation.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## The walk behind the eastern block
+
+The [Kfang garden photograph](https://image2.kfangcdn.com/prod/garden/c76b4cab573f46409e5241aaff9b1be4.jpg-f800x600w) shows brown perforated paving around a winding grey-green strip with narrow red borders. A row of two-wheelers stands by the iron fences. A slotted channel runs along the planting edge. The [paired balconies](https://image3.kfangcdn.com/prod/garden/0da8780730de44e79870dbc8632d544b.jpg-f800x600w) and [end wall](https://image1.kfangcdn.com/prod/garden/eb4acd0c8aa248169a229fa5a2fac38d.jpg-f800x600w) give examples of curved slab edges, shared piers and compressor shelves.
+
+These pictures do not establish a particular street. The [modelled walk](../kangyi-walk.js) is an illustrative placement under the tree belt at the east block. It runs about 34 metres east, then curves through a gap in the palms to meet the 湖景一街 pavement. The clear strip, scooter parking, drain and fence fit between existing buildings and street furniture. The 79 mm raised paving follows the slope. Materials, individual balcony alterations, planting and scooter positions are inferred. The public-road network stays unchanged.
