@@ -17,6 +17,7 @@ import {makeYuzhengWalk} from './yuzheng-walk.js';
 import {makeYuzhengVerge} from './yuzheng-verge.js';
 import {makeYuzhengYard} from './yuzheng-yard.js';
 import {makeYuzhengSports} from './yuzheng-sports.js';
+import {makeYuzhengResidence} from './yuzheng-residence.js';
 import {makeYuzhengForecourt} from './yuzheng-forecourt.js';
 import {makeJinfu} from './jinfu.js';
 import {makeLakeStreet} from './lake-street.js';
@@ -60,7 +61,8 @@ function reducedSite(e){
       // for those painted court slabs instead of the surrounding paths.
       // The two-tone play court and striped gate apron share one sheet.
       const school=x===683&&z===689&&X===731&&Z===743;
-      const density=Math.min(px,school?11:px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
+      const track=x===-1452&&z===-5&&X===-1335&&Z===163;
+      const density=Math.min(px,school?11:track?4.5:px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
       return e.patch(x,z,X,Z,density,...args);
     }
   };
@@ -87,9 +89,8 @@ export function compactGrounds(site){
   if(D.yuxian)items.push(...makeYuxian(e,D.areas.slice(144,148)));
   if(D.jinfu)makeJinfu(e);
   if(D.yuzheng){
-    // The south-facing galleries have a solid-colour glass and brick path
-    // that avoids allocating the desktop classroom and lettering atlases.
-    makeYuzhengSchool({...e,cv:null},westCampus);
+    makeYuzhengSchool(e,westCampus);
+    makeYuzhengResidence(e,westCampus);
     makeYuzhengGate(e,westCampus);
     makeYuzhengYard(e,westCampus);
     makeYuzhengForecourt(e,westCampus);

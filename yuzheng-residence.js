@@ -1,3 +1,5 @@
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+
 // 祈福护老公寓. The seven and eleven repeated upper levels and the stepped
 // east face are inferred from the exterior photograph in the Hong Kong
 // care-home directory. The unseen apartment layouts are estimates.
@@ -42,8 +44,9 @@ function facade({buf},base,[x,z],[X,Z],seed){
   const window=(l,r,y,Y,d,cols,c=glass[(seq*73+Math.floor(seq/5))%6],top=.42,frame=iron,hall=false)=>{
     const id=seq++&65535;
     if(hall){
-      const q=.72+(id%7)*.035;
-      panel(l,r,y,Y,d,colour(c,q),'foyer',uv(),undefined,[.83,.91,1,.95]);
+      const lobby=y<4&&Y>3.9;
+      const q=(lobby?.37:.62)+(id%7)*.035;
+      panel(l,r,y,Y,d,colour(c,q),lobby?'yzFoyer':'foyer',uv(),undefined,[.83,.91,1,.95]);
     }else panel(l,r,y,Y,d,c,'dquPane',room,id,[.79,.91,.81,.76]);
     for(let j=0;j<=cols;j++){
       const u=l+(r-l)*j/cols,t=j&&j<cols?.029:.041;
@@ -85,7 +88,7 @@ const alphabet={
   A:'0a40 408a 2666',E:'0a00 0080 0575 0a8a',H:'000a 808a 0585',M:'0a00 0046 4680 808a'
 };
 function sign({bar},x,y,d,s,paint=gold){
-  const stroke=(u,v,U,V,w)=>bar(x+u*s,y+v*s,x+U*s,y+V*s,d,w*s,paint,'white');
+  const stroke=(u,v,U,V,w)=>bar(x+u*s,y+v*s,x+U*s,y+V*s,d,w*s,paint,'yzBrass');
   const glyph=(path,X,Y,h,w)=>{
     for(const line of path.split(' ')){
       const [a,b,c,e]=[...line].map(t=>parseInt(t,11));
@@ -235,6 +238,8 @@ function gardenWall(f,plinth,height,step){
 }
 
 // Upright supports and slim diagonal stays over the covered drop-off.
+export const careLamps=[11.34,17.3,23.33,29.32,34.89,41.82,42.857,44.62];
+
 function entrance(f){
   const {length:w,panel,window,box,P,N,batch}=f;
   const left=10.68,right=w-11.5;
@@ -245,7 +250,16 @@ function entrance(f){
     box(a-.061,a+.064,.146,8.591,.054,.258,iron,'metal');
     if(i===1||i===2||i===3){
       const u=(a+b)*.5;
+      // Paired glass doors below the transom. The slim meeting stiles
+      // and vertical handles stay out in front of the recessed glass.
       panel(a,b,.18,.272,.332,silver,'metal');
+      for(const v of [a+.175,u,b-.175]){
+        box(v-.029,v+.029,.241,2.696,.176,.237,graphite,'metal');
+      }
+      box(a+.152,b-.152,2.67,2.761,.169,.281,iron,'metal');
+      for(const v of [a+.176,u+.018]){
+        panel(v,v+(b-a)*.5-.191,1.274,1.305,.246,[.34,.337,.32],'metal');
+      }
       for(const j of [-1,1])box(u+.128*j-.028,u+.128*j+.028,.91,1.913,.166,.257,silver,'metal');
     }
   }
@@ -281,9 +295,10 @@ function entrance(f){
   box(left-.6,right+.21,.023,.151,.014,1.67,[.358,.321,.308]);
   sign(f,right+1.26,1.57,.102,.641,gold.map(k=>k*.28));
   sign(f,right+.75,6.09,.101,1.034);
-  for(const l of [11.34,17.3,23.33,29.32,right+.39,w-4.18,w-3.143,w-1.38]){
+  for(const l of careLamps){
     box(l-.238,l+.238,.01,4.061,.018,.393,graphite);
-    box(l-.153,l+.153,2.14,3.77,.372,.537,[.863,.818,.722],'white');
+    box(l-.153,l+.153,2.14,3.77,.372,.537,[.863,.818,.722],'yzSconce');
+    for(const h of [2.069,3.77])box(l-.173,l+.173,h,h+.065,.369,.559,iron,'metal');
   }
   box(w-3.412,w-.541,.043,.188,.061,1.574,shade);
   for(const d of [.392,1.482]){
@@ -335,6 +350,10 @@ function podium(f,tower,edge,p){
     for(let i=0;i<=n;i++){
       const u=start+(w-start-.186)*i/n;
       panel(u-.026,u+.026,p,p+1.144,-.086,iron,'metal');
+      if(i<n){
+        const end=u+(w-start-.186)/n;
+        panel(u+.027,end-.027,p+.116,p+1.104,-.096,[.25,.45,.51],'yzBarrier');
+      }
     }
     for(const y of [p+.085,p+1.109])
       panel(start,w-.186,y,y+.047,-.063,silver,'metal');
@@ -398,7 +417,22 @@ function plant(f,w,d,h,tower){
 }
 
 export function makeYuzhengResidence(env,{A,B,base}){
-  const {tops,walls}=env;
+  const {tops,walls,mats,night}=env;
+  if(mats&&!mats.yzBarrier){
+    const finish=(key,colour,level,source)=>{
+      const m=mats[key]=source?.clone()??new MeshStandardMaterial({vertexColors:true,side:DoubleSide});
+      m.emissive.set(colour);m.emissiveIntensity=0;
+      if(m.map)m.emissiveMap=m.map;
+      night?.push([m,level]);
+    };
+    // The cream sconces flank the darker lower inscription. Use the
+    // existing foyer texture to keep reflections in the entrance at dusk.
+    finish('yzSconce','#ffe9c7',1.39);
+    finish('yzFoyer','#ffd3a0',.36,mats.foyer);
+    finish('yzBrass','#f6ac59',.46);
+    mats.yzBarrier=new MeshStandardMaterial({vertexColors:true,roughness:.14,metalness:.17,
+      transparent:true,opacity:.38,side:DoubleSide,depthWrite:false});
+  }
   for(const p of [A,B]){
     const tower=p===B,podiumH=tower?8.9:4.43,step=tower?3.19:3.3;
     const height=podiumH+(tower?11:7)*step+(tower?3.09:1.39);

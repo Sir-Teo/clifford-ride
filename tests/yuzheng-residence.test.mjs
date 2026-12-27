@@ -104,3 +104,25 @@ test('Six separate jets stay inside the basin and return to its surface',()=>{
   assert.equal(falling,6*5*5);
   assert.equal(beads,6*31*6);
 });
+
+test('care entrance sconces light the threshold without altering the common material',async()=>{
+  const {MeshStandardMaterial}=await import('../lib/three.module.min.js');
+  const mats={pave:new MeshStandardMaterial(),foyer:new MeshStandardMaterial()};
+  const groups={},env={buf:m=>groups[m]??=new Buf(),walls:[],tops:[],mats,night:[],rng};
+  makeYuzhengResidence(env,westCampus);
+  makeYuzhengForecourt(env,westCampus);
+  assert.ok(mats.yzBarrier.transparent&&!mats.yzBarrier.depthWrite);
+  assert.ok(groups.yzSconce.nv===8*20);
+  assert.notEqual(mats.pave,mats.yzLanding);
+  for(const key of ['yzLanding','yzSconce','yzBrass','yzFoyer']){
+    assert.equal(mats[key].emissiveIntensity,0);
+    assert.ok(env.night.some(([m,n])=>m===mats[key]&&n>0));
+  }
+  const b=groups.yzLanding;
+  let lit=0,unlit=0;
+  for(let i=0;i<b.nv;i++){
+    assert.ok(Math.abs(b.P[3*i+1]-base+.02)<.001);
+    if(b.C[4*i+3]>0)lit++;else unlit++;
+  }
+  assert.ok(lit>0&&unlit>0);
+});

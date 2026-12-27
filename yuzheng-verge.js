@@ -25,8 +25,12 @@ export function makeYuzhengVerge(env){
         const [u,v]=p(j+.51),dx=(X-x)/(f.length*n),dz=(Z-z)/(f.length*n);
         const dx1=u-dz*1.48,dz1=v+dx*1.48;
         if(j%2===0&&i>1||i===1&&j===2){
-          trees.push({x:dx1,z:dz1,k:0,crown:r()<.4?0:1,s:.62+r()*.24,
-            azimuth:r()*6.28,c:[.82+r()*.26,.91+r()*.19,.76+r()*.32]});
+          const tree={x:dx1,z:dz1,k:0,crown:r()<.4?0:1,s:.62+r()*.24,
+            azimuth:r()*6.28,c:[.82+r()*.26,.91+r()*.19,.76+r()*.32]};
+          // Keep a lower break between the two groups of roadside trees.
+          // Otherwise the procedural crowns cover all four gym bays together.
+          if(tree.z>58&&tree.z<68)tree.s*=.48;
+          trees.push(tree);
         }
         for(let k=0;k<3;k++){
           const [u,v]=p(j+.14+k*.32);

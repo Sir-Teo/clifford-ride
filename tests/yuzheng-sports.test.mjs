@@ -86,3 +86,24 @@ test('eight rim assemblies, goals and boundary walls sit clear of the inner lap'
     }
   }
 });
+
+test('the flag stands east of the gym and clear of track, classrooms and road',async()=>{
+  const {flagStaff:[x,z]}=await import('../yuzheng-sports.js');
+  const {westCampus}=await import('../yuzheng-site.js');
+  const cloth=[],walls=[];
+  makeYuzhengSports({
+    box(){},cyl(){},beam(){},solid(){},schoolGoal(){},patch(){},lin:W.lin,walls,
+    buf:m=>({quad(...p){if(m==='white')cloth.push(...p.slice(0,4))}})
+  });
+  assert.ok(x>westCampus.E[2][0]&&z>westCampus.E[2][1]);
+  assert.ok(cloth.length>50);
+  for(const [u,h,v] of cloth){
+    assert.ok(Math.hypot(u-x,v-z)<1.4&&h>sportsDatum+9&&h<sportsDatum+14);
+  }
+  const landing=walls.filter(([a,b])=>Math.hypot(x-a,z-b)<6);
+  assert.equal(landing.length,4);
+  for(const [u,v] of landing){
+    assert.ok(W.roadGap(u,v)>4);
+    assert.ok(Math.abs(W.ground(u,v)-sportsDatum)<.16);
+  }
+});

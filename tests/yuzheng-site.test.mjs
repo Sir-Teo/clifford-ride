@@ -88,3 +88,23 @@ test('road 13 parking stands across from the teaching entrance',async()=>{
     assert.equal(yuzhengGateLift(X,Z,ground,site),0);
   }
 });
+
+test('the reduced atlas copies the same five classroom light tiles as the full school',async()=>{
+  const {MeshStandardMaterial}=await import('../lib/three.module.min.js');
+  for(const divisor of [1,4]){
+    const copies=[],stub=()=>{};
+    const g=new Proxy({drawImage:(_,x,y,w,h)=>copies.push([x,y,w,h]),
+      createLinearGradient:()=>({addColorStop:stub})},{get:(o,k)=>o[k]??stub});
+    const env={ground,tops:[],walls:[],night:[],rng:W.rng,lin:W.lin,
+      mats:{white:new MeshStandardMaterial()},buf:()=>({quad:stub}),tx:c=>({image:c}),
+      cv:(w,h)=>[{width:w/divisor,height:h/divisor},g]};
+    makeYuzhengSchool(env,site);
+    makeYuzhengGate(env,site);
+    assert.deepEqual(copies,[1,4,6,10,14].map(i=>[
+      i%4*384/divisor,Math.floor(i/4)*256/divisor,384/divisor,256/divisor]));
+    for(const key of ['yzGlass','yzGold','yzDisplay']){
+      assert.ok(env.mats[key].map.image.width>0);
+      assert.ok(env.night.some(([m])=>m===env.mats[key]));
+    }
+  }
+});

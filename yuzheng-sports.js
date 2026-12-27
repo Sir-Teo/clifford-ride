@@ -299,6 +299,46 @@ function kit({box,cyl,beam,solid,buf,lin,walls},frame){
   return {basket,light,fence,block,post,bar};
 }
 
+// The field photograph places the flag beyond the right corner of
+// the gym. The aerial shows a pale east-west strip at that end of the
+// terrace. Keep the raised landing and its stairs clear of the courts.
+export const flagStaff=[-1331.86,78.12];
+function flagLanding({box,cyl,beam,solid,buf,lin,walls}){
+  const [x,z]=flagStaff,dais=base+.68;
+  const ledge=(dx,dz,h,w,H,d,c)=>box('plain',x+dx,base+h,z+dz,w,H,d,c);
+  ledge(-.69,0,-.19,6.52,.78,3.38,'#d7d3c4');
+  ledge(-.69,0,.59,6.63,.09,3.53,'#eae5d8');
+  ledge(0,0,.68,1.08,.16,.98,'#aaa69c');
+  for(let i=0;i<4;i++)ledge(-5.17+i*.34,0,-.151,.342,.321+i*.17,3.36,'#d2d0c7');
+  const rail=(d,h)=>new Vector3(x+d,base+h,z+1.59);
+  for(const h of [.17,1.15]){
+    beam('metal',rail(-5.33,h),rail(-3.955,h+.68),.052,.047,steel);
+    beam('metal',rail(-3.955,h+.68),rail(2.44,h+.68),.048,.049,steel);
+  }
+  for(let i=0;i<=39;i++){
+    const d=-5.29+i*.198,e=.68*Math.min(1,(d+5.33)/1.375);
+    beam('metal',rail(d,.055+e),rail(d,1.153+e),.032,.032,steel);
+  }
+  const a=x-5.35,b=x+2.57,v=z-1.7,V=z+1.7;
+  walls.push([a,v,b,v],[b,v,b,V],[b,V,a,V],[a,V,a,v]);
+  cyl('metal',x,dais+.15,z,.097,12.47,'#d2d6d2',10,.048);
+  cyl('metal',x,dais+12.617,z,.085,.144,'#ad9560',10,.048);
+  solid(x,z,.21,.21);
+  // A mostly furled red cloth, as seen from the track, with the free
+  // edge hanging below the hoist. Both sides share the same folds.
+  const cloth=buf('white',x,z);
+  const point=(u,t)=>new Vector3(x-.045-u*(.58+.57*t),dais+12.42-1.72*t-2.21*u,
+    z+u*(.12+.19*Math.sin(16*u+2.6*t)+.15*t));
+  const tex=[[0,0],[1,0],[1,1],[0,1]];
+  for(let i=0;i<16;i++)for(let j=0;j<5;j++){
+    const at=(s,t)=>point((i+s)/16,(j+t)/5);
+    const p=at(0,0),q=at(1,0),r=at(1,1),s=at(0,1);
+    const n=q.clone().sub(p).cross(s.clone().sub(p)).normalize();
+    const c=lin(i%6<3?'#b52826':'#a41d23');
+    cloth.quad(p.toArray(),q.toArray(),r.toArray(),s.toArray(),n.toArray(),tex,c);
+  }
+}
+
 function field(env){
   const {at,c,s}=athletics;
   const {post,light,block,bar}=kit(env,athletics);
@@ -315,10 +355,7 @@ function field(env){
     }
     for(const [u,h] of [[14.28,.94],[15.04,0]])bar([u,h,v-.88],[u,h,v+.88],.048,.048,white);
   }
-  // Tapered flagstaff and plinth on the apron by the sports hall.
-  block('plain',21.6,-.09,-16.8,2.13,.27,1.78,'#b4afa5');
-  block('white',21.6,.18,-16.8,1.64,.17,1.32,'#e4ddd0');
-  post(21.6,-16.8,.071,9.21,'#dddcd6',.032);
+  flagLanding(env);
   for(const v of [-37,0,34])light(-23.07,v,1);
   // White boundary on the uphill edge. Alternate lower and upper
   // panels between the posts, leaving the north end open.

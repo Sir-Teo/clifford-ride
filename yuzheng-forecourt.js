@@ -1,3 +1,5 @@
+import {gardenReceiver,bakeGardenLight} from './garden-lighting.js';
+import {careLamps} from './yuzheng-residence.js';
 import {reflectingPool,nozzles,spacing} from './yuzheng-water.js';
 // Care-home forecourt, looking southwest from the entrance lane. The
 // photograph shows slim palms, a dark rectangular basin, a low cap of
@@ -12,7 +14,7 @@ const soil=[.069,.048,.032],pale=[.53,.507,.471],charcoal=[.018,.021,.026];
 const shadeStone=[.317,.311,.291];
 const chrome=[.64,.71,.72],black=[.035,.038,.039];
 
-export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
+export function makeYuzhengForecourt({buf,mats,rng,walls,night},{B,base}){
   const [[west,north],[,south],[east]]=B,y=base-.02;
   const batch=m=>buf(m,east,north);
   const r=rng(167039);
@@ -63,16 +65,33 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
   const extent=-1352;
   sides('plain',west,-60,extent,north-.014,10-y,0,shadeStone);
   sides('plain',east+.013,north,extent,south,10-y,0,shadeStone);
+  // Subdivide the strip directly below the sconces. Each of the
+  // eight pools of light follows a fixture on the entrance façade.
+  const strip=(x,X,z,Z,col)=>{
+    const n=Math.ceil((X-x)/1.5),k=Math.ceil((Z-z)/1.5);
+    const a=i=>x+(X-x)*i/n,b=j=>z+(Z-z)*j/k;
+    for(let i=0;i<n;i++)for(let j=0;j<k;j++){
+      top(mats?.yzLanding?'yzLanding':'pave',a(i),b(j),a(i+1),b(j+1),0,col);
+    }
+  };
+  if(mats?.pave&&night){
+    const m=mats.yzLanding=mats.pave.clone();
+    m.onBeforeCompile=mats.pave.onBeforeCompile;
+    gardenReceiver(m,night,1.82);
+  }
   top('pave',west,-60,east,north,0,terracotta);
-  top('pave',east,north,-1361.15,south,0,terracotta);
-  top('pave',-1361.15,north,-1360.96,south,0,shadeStone);
+  strip(east,-1361.15,north,south,terracotta);
+  strip(-1361.15,-1360.96,north,south,shadeStone);
   // Flush return of the rose paving around the corner of the palm bed.
   const rose=[.799,.403,.357],edge=-1355.838,end=-50.63;
   top('pave',east,-60,edge,north,0,rose);
   top('pave',edge,-60,extent,north,0,limestone);
-  top('pave',-1360.96,north,edge,end,0,rose);
+  strip(-1360.96,edge,north,end,rose);
   top('pave',edge,north,extent,end,0,limestone);
-  top('pave',-1360.96,end,extent,south,0,limestone);
+  strip(-1360.96,edge,end,south,limestone);
+  top('pave',edge,end,extent,south,0,limestone);
+  if(mats?.yzLanding)
+    bakeGardenLight(batch('yzLanding'),careLamps.map(u=>[east+.67,base+2.58,south-u]));
 
   function palm(x,z,h,leanX,leanZ,seed){
     const rand=rng(seed),H=.514;
@@ -91,8 +110,8 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
     const green=[[.166,.226,.061],[.106,.19,.05],[.229,.328,.091],[.145,.235,.054]];
     for(let j=0;j<15;j++){
       const t=j/15,a=j*2.399+seed*.43+(rand()-.5)*.38;
-      const reach=(1.679-t*.648)*(.78+.28*rand());
-      const rise=.327+t*1.043+.183*rand(),fall=(1.814-t*1.21)*(.86+.29*rand());
+      const reach=(1.817-t*.639)*(.87+.26*rand());
+      const rise=.442+t*1.19+.18*rand(),fall=(1.814-t*1.21)*(.86+.29*rand());
       const spine=u=>sum(p,radial(a,reach*u*(1.17-.17*u),u*(rise+fall*(1-1.8*u))));
       const col=times(green[j%4],.8+rand()*.41);
       let last=p;
@@ -104,13 +123,13 @@ export function makeYuzhengForecourt({buf,mats,rng,walls},{B,base}){
             normal(Math.cos(a)*(u-.5),1,Math.sin(a)*(u-.5)),uv(),times(col,1.36));
           last=v;
         }
-        if(k<3)continue;
+        if(k<5)continue;
         for(const s of [-1,1]){
           // The pinnae sweep forward along the rachis and twist as they
           // droop. Add a second bend to those visible above the fountain.
           const angle=a+s*(1.53-.66*u+(rand()-.5)*.38);
           const len=(.116+.405*Math.sin(u*3.1))*(.69+.58*rand());
-          const start=s===1?v:spine(u-.022),width=(.013+rand()*.014)*(1.21-.47*u);
+          const start=s===1?v:spine(u-.022),width=(.017+rand()*.016)*(1.21-.47*u);
           const hang=.52+.44*rand()+.24*u-.39*t,twist=(rand()-.5)*1.13;
           const N=normal(Math.cos(angle)*hang,1,Math.sin(angle)*hang);
           const fold=radial(angle+Math.PI/2,width,width*twist),index=b.nv;

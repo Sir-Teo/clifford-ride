@@ -47,6 +47,27 @@ function schoolPaving({mats,cv,rng,tx}){
   return 'yzPaving';
 }
 
+// Only the dot pattern and blue-green colour variation are recoverable.
+// Keep both faces on one small sheet and leave the content illegible.
+function gateDisplay({mats,cv,tx,night}){
+  if(!mats?.white||!cv||!tx)return 'metal';
+  if(!mats.yzDisplay){
+    const [sheet,g]=cv(512,192);
+    g.fillStyle='#122449';g.fillRect(0,0,512,192);
+    for(let i=0;i<128;i++)for(let j=0;j<48;j++){
+      const t=Math.sin(i*.103+j*.12)+Math.sin(j*.24-i*.07)+.8*Math.sin(i*.36+j*.6);
+      const f=Math.max(0,1-Math.abs(j-22-t*4)/11);
+      g.fillStyle='rgb('+Math.round(45+f*26)+','+Math.round(91+102*f+t*7)+','+Math.round(166-f*37+t*9)+')';
+      g.fillRect(4*i,4*j,3.52,3.48);
+    }
+    const m=mats.yzDisplay=mats.white.clone();
+    m.map=m.emissiveMap=tx(sheet);
+    m.emissive.set('#d6edff');m.emissiveIntensity=.22;
+    night?.push([m,.47,.16]);
+  }
+  return 'yzDisplay';
+}
+
 export function makeYuzhengGate(env,site){
   const {buf,ground,walls,lin,rng}=env;
   const x=-1266,z=-29.6,base=site.classBase+.03;
@@ -69,7 +90,7 @@ export function makeYuzhengGate(env,site){
   walls.push([x,z+4.31,x,z-7.82]);
   // Steel expanding lattice. The small knuckle plates sit at the moving
   // pivots rather than being printed onto an opaque backing.
-  const first=7.83,last=15.9,n=24,pitch=(last-first)/n;
+  const first=7.83,last=15.9,n=30,pitch=(last-first)/n;
   const bar=(u,h,U,H,depth,b,tint)=>{
     const len=Math.hypot(U-u,H-h),a=(h-H)*b/len,k=(U-u)*b/len;
     quad('metal',[P(u-a,h-k,depth),P(U-a,H-k,depth),P(U+a,H+k,depth),P(u+a,h+k,depth)],
@@ -77,17 +98,27 @@ export function makeYuzhengGate(env,site){
   };
   for(let i=0;i<=n;i++){
     const u=first+i*pitch;
-    block(u-.022,u+.022,.139,1.681,-.283,-.173,silver,'metal',true);
-    if(i%2===0)block(u-.05,u+.05,.0,.163,-.335,-.125,dark,'metal',true);
+    for(const d of [-.376,-.17]){
+      block(u-.027,u+.027,.139,1.691,d-.073,d,silver,'metal',true);
+      face(u-.023,u-.008,.19,1.613,d+.003,'#68757d','metal');
+    }
+    block(u-.045,u+.045,1.628,1.701,-.474,-.159,'#879399','metal',true);
+    if(i%2===0){
+      block(u-.056,u+.056,0,.164,-.441,-.133,dark,'metal',true);
+      face(u-.032,u+.032,.057,.118,-.126,steel,'metal');
+    }
     if(i===n)break;
     for(let j=0;j<2;j++){
       const h=.21+j*.706;
+      bar(u,h,u+pitch,h+.706,-.353,.032,steel);
+      bar(u,h+.706,u+pitch,h,-.329,.034,silver);
       bar(u,h,u+pitch,h+.706,-.128,.024,'#919ca3');
       bar(u,h+.706,u+pitch,h,-.105,.021,'#e3dfd0');
       face(u+pitch*.5-.026,u+pitch*.5+.026,h+.32,h+.384,-.091,steel,'metal');
     }
     block(u-.032,u+.032,1.637,1.73,-.298,-.13,'#ddd9ce','metal',true);
   }
+  for(const h of [.173,1.629])block(first,last,h,h+.039,-.405,-.188,steel,'metal',true);
   for(const u of [first,last]){
     block(u-.12,u+.12,.05,1.73,-.376,-.02,silver,'metal',true);
     face(u-.076,u+.076,1,1.608,-.011,dark);
@@ -166,16 +197,12 @@ export function makeYuzhengGate(env,site){
       i%3===2?'#c5cacc':'#c4c8c8');
   }
   block(last+.15,23.95,2.913,2.977,.244,.423,'#dfdfd6','plain',true);
-  // Blue-green double-sided rooftop display, with individual louvers.
+  const screen=gateDisplay(env);
   for(const [a,b] of [[ring[0],ring[1]],[ring[1],ring[2]]]){
     const g=schoolFacade(env,a,b,base),w=g.length-.755,start=a===ring[0]?.22:.756;
     for(const u of [start+.08,w-.22])g.block(u,u+.118,4.59,5.23,-.9,-.76,steel,'metal',true);
     g.block(start,w,5.08,7.348,-1.017,-.752,silver,'metal',true);
-    g.face(start+.057,w-.068,5.177,7.286,-.732,'#274e88','metal');
-    for(let i=0;i<12;i++){
-      const h=5.213+.17*i;
-      g.face(start+.074,w-.087,h,h+.108,-.724,i<4||i>8?'#2978b9':'#41a68d','metal');
-    }
+    g.face(start+.057,w-.068,5.177,7.286,-.732,screen==='metal'?'#274e88':chalk,screen,uv());
   }
   // Pave the trapezoidal court up to the angled western curb of road 13.
   const apron=(z,t)=>{
@@ -229,8 +256,8 @@ export function makeYuzhengGate(env,site){
     }
   }
   const r=rng(92821);
-  for(let j=0;j<26;j++){
-    const u=-4.135+j*.397+r()*.03,v=.478+r()*.109;
+  for(let j=0;j<31;j++){
+    const u=-4.135+j*.325+r()*.03,v=.478+r()*.109;
     const w=.135+.03*r(),h=.215+.067*r();
     const clay=['#864733','#713926','#6e3c31'][Math.floor(r()*3)];
     block(u-w,u+w,0,h,v-w,v+w,clay,'plain',true);

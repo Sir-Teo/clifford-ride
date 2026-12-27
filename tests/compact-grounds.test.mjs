@@ -48,7 +48,7 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const site=compactSite(scene);
     const {blocks,items}=compactGrounds(site);
     assert.equal(W.tops.length,roofs.length);
-    assert.equal(roofs.length-blocks.length,102);
+    assert.equal(roofs.length-blocks.length,104);
     for(const b of W.D.west.plan){
       const same=t=>JSON.stringify(t.p)===JSON.stringify(W.pts(b[4]));
       assert.equal(roofs.filter(same).length,1);

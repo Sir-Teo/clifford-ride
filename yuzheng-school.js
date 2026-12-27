@@ -35,7 +35,9 @@ function schoolMaterials({cv,mats,rng,tx,tex,night}){
         g.fillRect(x+r()*29,y+.7+r()*13,1+r()*3,.7+r());
       }
     }
-    material('yzBrick',c,.95,true).envMapIntensity=.83;
+    const brick=material('yzBrick',c,.95,true);
+    brick.envMapIntensity=.77;
+    brick.color.set('#dfddda');
   }
   {
     // Six-light classroom windows and four-light gym windows.
@@ -81,15 +83,21 @@ function schoolMaterials({cv,mats,rng,tx,tex,night}){
         for(let j=0;j<384;j+=9)g.fillRect(j,196,1.35,60);
       }else{
         g.fillStyle='#131e20';
-        for(const y of [65,157,215])g.fillRect(0,y,384,4);
+        for(const y of [64,128,192])g.fillRect(0,y,384,4);
       }
       g.fillStyle='#182728';
       for(let j=0;j<=cols;j++)g.fillRect(j*384/cols-2.2,0,4.4,256);
       g.strokeStyle='#94afb238';g.lineWidth=3;g.strokeRect(3,3,378,250);
       g.restore();
-      if([1,4,6,10,14].includes(i))h.drawImage(c,x,y,384,256,x,y,384,256);
+      // Source rectangles are in physical pixels. Compact atlases apply
+      // the quarter scale only to destination coordinates.
+      if([1,4,6,10,14].includes(i)){
+        const w=c.width/4,H=c.height/4;
+        h.drawImage(c,(i%4)*w,Math.floor(i/4)*H,w,H,x,y,384,256);
+      }
     }
-    const m=material('yzGlass',c,.48);m.metalness=.08;m.envMapIntensity=.56;
+    const m=material('yzGlass',c,.48);m.metalness=.09;m.envMapIntensity=.34;
+    m.color.set('#b7c6c7');
     if(night){
       m.emissiveMap=tex?tex(mask,true,false):tx(mask);
       m.emissive.set('#ffdeb0');m.emissiveIntensity=0;
@@ -111,6 +119,7 @@ function schoolMaterials({cv,mats,rng,tx,tex,night}){
     const m=material('yzGold',c,.68);
     m.alphaTest=.25;m.alphaToCoverage=true;m.metalness=.48;m.envMapIntensity=.39;
     m.emissiveMap=m.map;m.emissive.set('#f7b420');m.emissiveIntensity=.18;
+    night?.push([m,.65,.18]);
   }
 }
 
@@ -182,13 +191,28 @@ function facade(env,a,b,base){
       // The court-side gym wall catches a pale reflection across the
       // lower band of the four centre panes, above the opening lights.
       const h=Y-y;
-      for(const t of [.16,.388,.746]){
+      for(const t of [.25,.5,.75]){
         const z=y+h*t;
         block(l+.022,r-.022,z-.037,z+.037,v-d+.018,v-d+.078,'#536164');
       }
       if(y>5&&y<6)for(let j=0;j<4;j++){
         const a=l+(r-l)*j/4,b=l+(r-l)*(j+1)/4;
-        face(a+.052,b-.052,y+h*.178,y+h*.37,v-d+.023,j%3?'#839493':'#788989','white');
+        // Four top-hinged opening lights below the transom in the
+        // Education Bureau's interior view. The bottom edges project
+        // towards the field and catch the sky when seen from the track.
+        const x=a+.039,X=b-.039,lo=y+.25*h+.036,hi=y+.5*h-.034;
+        const near=v+.258,far=v-d+.069;
+        const p=(x,u)=>point(x,lo+(hi-lo)*u,near+(far-near)*u);
+        const n=normal(0,.942,.336);
+        quad('white',[p(x,0),p(X,0),p(X,1),p(x,1)],n,uv(),j%3?'#779496':'#86989a');
+        for(const u of [x,X-.038]){
+          quad('metal',[p(u,0),p(u+.038,0),p(u+.038,1),p(u,1)],n,uv(),gloss);
+        }
+        block(x,X,lo-.044,lo+.016,near-.049,near+.014,iron,'metal',true);
+        for(const u of [x,X]){
+          quad('metal',[point(u,lo,far-.024),point(u,lo,near),point(u,hi,far),point(u,hi,far-.024)],
+            normal(u===x?-1:1,0),uv(),smoke);
+        }
       }
     }
   }
@@ -256,6 +280,17 @@ function front(f){
     for(let i=0;i<5;i++){
       const l=a+w*i,r=l+w;
       windowBay(l,r,y,y+2.481,.014,drapes[j][i]);
+      // Offset dark slots in the lower panes of the five-bay façade.
+      const open=[[1,3,-1,1,-1],[4,4,1,-1,3],[-1,2,-1,3,4],[2,-1,3,2,-1],[-1,1,-1,4,3]][j][i];
+      if(open>=0){
+        const L=l+w*open/6+.043,R=L+w/6-.086;
+        face(L,R,y+.64,y+1.557,-.101,'#192829','white');
+        for(const s of [L,R-.036]){
+          quad('metal',[point(s,y+.644,.152),point(s+.036,y+.644,.152),
+            point(s+.036,y+1.875,-.088),point(s,y+1.875,-.088)],normal(0,.982,.191),uv(),iron);
+        }
+        block(L,R,y+.636,y+.686,.097,.158,iron,'metal',true);
+      }
       block(l+.13,r-.13,y+.578,y+.634,-.116,.033,iron,'metal',true);
       for(let k=1;k<=3;k++){
         const x=l+k*w/4;
@@ -265,8 +300,8 @@ function front(f){
       if(j===4)continue;
       for(let k=0;k<7;k++){
         const h=y+2.56+k*.151;
-        face(l,r,h,h+.087,.105,'#ab8877','metal');
-        shelf(l,r,h+.086,.022,.105,'#bba795','metal');
+        face(l,r,h,h+.087,.105,'#84665b','metal');
+        shelf(l,r,h+.086,.022,.105,'#997e72','metal');
       }
       for(let k=1;k<4;k++){
         const s=l+(r-l)*k/4;
