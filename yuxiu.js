@@ -1,5 +1,6 @@
 // 毓秀小学, 晋景路. Metres in the ride's east/south axes.
 // The teaching block and the detached south hall retain the two mapped rings.
+import {drive,parking,eastWalk,schoolDrive} from './yuxiu-drive.js';
 import {preserveWest} from './terrain-edge.js';
 const hash=a=>a?.reduce((h,v)=>Math.imul(h,31)+v|0,0);
 export function yuxiuModel(data,terrain,box){
@@ -26,30 +27,29 @@ export function yuxiuModel(data,terrain,box){
   return {...data,yuxiu:{school,hall}};
 }
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
-const drive=[[-1114,98],[-1114,108],[-1016,126],[-1005,126],[-1005,116]];
-const walks=[rect(-1016,120,-1000,183),rect(-1016,178,-944,186),
+const walks=[rect(-1016,126,-1000,183),rect(-1016,178,-944,186),
   rect(-970,161,-966,178),rect(-985,140,-951,164),rect(-976,185,-970,222)];
 const beds=[rect(-1009,145,-1004,167),rect(-1002,189,-978,201),
   rect(-984.3,141,-977,143.3),rect(-959,141,-951.7,143.3)];
 function canopy(){
-  const plants=[{x:-1019,z:123,k:0,s:1.46},{x:-1001,z:122,k:0,s:1.52}];
+  const plants=[{x:-1022,z:126,k:0,s:1.46},{x:-996,z:124.3,k:0,s:1.52}];
   for(let x=-1095;x<=-985;x+=8.9)plants.push({x,z:217,k:0,s:.75+.12*Math.sin(x)});
   for(let z=133;z<215;z+=8.6)plants.push({x:-1104,z,k:0,s:.77+.12*Math.cos(z)});
   for(let x=-1098;x<-1021;x+=8.8)plants.push({x,z:106+(x+1114)*.177-10,k:0,s:.83});
   for(let z=132;z<=173;z+=8)plants.push({x:-1003,z,k:0,s:.74});
   return plants;
 }
-export const yuxiuMap={decks:[drive,...walks],beds,courts:[],trees:canopy()};
+export const yuxiuMap={decks:[drive,parking,eastWalk,...walks],beds,courts:[],trees:canopy()};
 export function atYuxiu({x,z}){
-  return x>=-1114&&x<=-934&&z>=96&&z<=222&&
-    (z>=125||x< -992&&z>96+.177*(x+1110)&&z<111+.19*(x+1110));
+  return x>=-1114.5&&x<=-934&&z>=96&&z<=222&&
+    (z>=125||within(eastWalk,x,z)||within(parking,x,z)||x< -992&&z>96+.177*(x+1110)&&z<111+.19*(x+1110));
 }
 
 const first=38.03,pitch=3.56,roof=first+4*pitch,stage=33.79,gym=33.06;
-const ivory='#eadac0',stone='#bba98d',white='#fff9eb',shadow='#635e54',slate='#465456',ochre='#b17343';
+const ivory='#e2e4e5',stone='#bba98d',white='#fff9eb',shadow='#635e54',slate='#465456',ochre='#b17343';
 const roomUV=[[.004,.004],[.246,.004],[.246,.246],[.004,.246]];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-const panes=['#8eaca7','#aeb9aa','#6f9194','#bfd0c6','#88a2a1'];
+const panes=['#64747b','#a2abaa','#4f5b5d','#8f9b9a','#6a767c'];
 function front({box,buf,lin},x,z,X,Z){
   const L=Math.hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L,yaw=Math.atan2(-v,u);
   const point=(a,y,d)=>[x+u*a-v*d,y,z+v*a+u*d];
@@ -65,25 +65,31 @@ function front({box,buf,lin},x,z,X,Z){
 function classes(env,edge,index,base,floors,h,wide){
   const {L,block,pane}=front(env,...edge);
   const n=Math.max(1,Math.round(L/(wide?5:4))),w=L/n;
-  block(L/2,base,.04,L,.35,.26,stone);
+  block(L/2,base,.04,L,.35,.26,ivory);
   for(let j=0;j<floors;j++){
     const y=base+j*h;
     block(L/2,y+h-.26,.24,L+.5,.18,.76,white);
     block(L/2,y+h-.36,.07,L,.095,.32,shadow);
     for(let i=0;i<n;i++){
+      // White end panel masks two bays, and the next bay is open stairs.
+      if(index===4&&!wide&&i<3)continue;
       const id=(j*97+index*17+i*37)%227,stairs=!wide&&n>6&&(i===1||i===n-2);
       const a=w*i+.35,b=w*(i+1)-.35,sill=y+(stairs?.26:wide?1.37:.82),top=y+h-.62;
       const c=panes[id%5],mid=(a+b)/2;
       pane(a-.1,b+.1,sill-.06,top+.09,.03,shadow);
       pane(a,b,sill,top,.048,c,id);
       block(mid,sill-.107,.078,b-a+.26,.1,.35,white);
-      block(mid,top+.04,.13,b-a+.26,.12,.51,stone);
+      block(mid,top+.04,.16,b-a+.26,.12,.58,ivory);
       pane(a,b,top-.53,top-.46,.081,slate);
       for(const t of [.25,.5,.75]){
         const X=a+(b-a)*t;
         pane(X-.032,X+.032,sill,top,.079,t===.5?white:slate);
       }
-      if(stairs)block(a-.23,y,.18,.21,h,.46,ochre);
+      if(stairs)block(a-.23,y,.18,.21,h,.46,index<3?ochre:ivory);
+      if(!wide&&index>=3&&i%3===1&&j>0){
+        block(a+.46,y+.15,.24,.89,.5,.46,'#b2b6b5','metal');
+        for(let k=0;k<4;k++)pane(a+.1,a+.78,y+.2+.103*k,y+.247+.103*k,.48,'#788282');
+      }
       if((i%2===0||wide)&&i)block(a-.35,y,.14,.24,h-.23,.42,white);
     }
   }
@@ -274,10 +280,11 @@ function within(poly,x,z){
   return inside;
 }
 export function yuxiuLift(x,z){
-  if(x< -1114||x> -934||z<97||z>223)return 0;
+  if(x< -1114.5||x> -934||z<97||z>223)return 0;
   if(x>=-1097&&x<=-1013&&z>=164&&z<=212)return .088;
   if(x>=-1095&&x<=-1022&&z>=132&&z<=160)return .06;
-  if(within(drive,x,z))return .105;
+  if(within(parking,x,z))return .125;
+  if(within(drive,x,z)||within(eastWalk,x,z))return .105;
   return walks.some(p=>within(p,x,z))?.086:0;
 }
 
@@ -326,7 +333,7 @@ function sculpture({buf,lin},x,y,z){
 }
 
 function groundworks(env){
-  const {patch,speck,cyl,ground,box,ball,solid,sign}=env;
+  const {patch,speck,cyl,ground,box,ball,solid}=env;
   function paving(x,z,X,Z,polys,lift){
     patch(x,z,X,Z,9,(g,w,d)=>{
       for(const p of polys){
@@ -344,7 +351,6 @@ function groundworks(env){
       }
     },lift,.89,false);
   }
-  paving(-1114,98,-1005,126,[drive],.105);
   paving(-1016,120,-944,222,walks,.086);
   // Three rising leaves in the open light well.
   const x=-968,z=151,y=ground(x,z)+.12;
@@ -353,26 +359,10 @@ function groundworks(env){
   cyl('plain',x,y+.44,z,1.32,.69,slate,12,.93);
   sculpture(env,x,y,z);
   ball('metal',x,y+4.06,z,.54,'#e6ba61');
-  // Entrance line across the north walk, with two mature trees at the jambs.
-  for(const x of [-1016.3,-1003.7]){
-    const y=ground(x,122);
-    box('plain',x,y-.48,122,1.3,4.46,1.36,stone);solid(x,122,1.3,1.36);
-    box('plain',x,y+3.98,122,1.58,.26,1.58,white);
-    box('metal',x,y+.65,121.26,.37,2.51,.17,slate);
-  }
-  box('plain',-1010,37.12,122,15,.91,2.8,ivory);
-  box('metal',-1010,38.03,122,15.5,.16,3.3,slate);
-  sign('番禺区毓秀小学',-1010,37.56,120.56,Math.PI,8.4,.91,{fg:'#824629',fill:.83});
-  // Western street marker outside the uphill path.
-  const h=ground(-1106,113);
-  box('plain',-1106,h-1.94,113,1.26,4.37,6.19,stone);
-  solid(-1106,113,1.26,6.19);
-  box('plain',-1106,h+2.43,113,1.48,.15,6.41,white);
-  box('plain',-1106.68,h+.85,113,.13,1.53,5.7,slate);
-  sign('毓秀小学',-1106.79,h+1.65,113,-Math.PI/2,5.13,1.16,{fg:'#fff0cb',fill:.83});
   for(const edge of [[-1107,116,-1107,219],[-1107,219,-979,219],[-966,219,-937,219],
-    [-1105,95,-1024,109.1]])boundary(env,...edge);
+    [-1107,116,-1100,115],[-1100,115,-1039,126.7],[-1039,126.7,-1020.54,125.1]])boundary(env,...edge);
   const plants=[...yuxiuMap.trees];
+  schoolDrive(env,plants);
   for(const p of beds){
     const [[x,z],,[X,Z]]=p;
     const w=X-x,d=Z-z,a=(x+X)/2,b=(z+Z)/2,h=ground(a,b);

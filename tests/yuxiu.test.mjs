@@ -43,7 +43,7 @@ test('Five teaching levels and a separate low hall retain the full outline and r
   assert.ok(!W.inside(tops[0].p,-968,151)&&!W.inside(tops[0].p,-968,174));
   assert.ok(W.inside(tops[0].p,-990,151));
   assert.ok(boxes.length>500&&panels.dquPane.nv>400);
-  assert.ok(signs.some(([s])=>s==='番禺区毓秀小学'));
+  assert.ok(signs.some(([s,x,y])=>s==='番禺毓秀小学'&&x< -1000&&y>52));
   for(const [,x,y,z,w,h,d] of boxes)assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
   for(const [,x,y,z,r] of shapes)assert.ok([x,y,z,r].every(Number.isFinite)&&r>0);
   assert.ok(boxes.some(([,x,y,z,w,h])=>x===-968&&z===171&&y>37&&w>=4&&h>10));
@@ -66,7 +66,7 @@ test('An unobstructed wheel line runs up from the west and under the south porta
   }
   assert.ok(atYuxiu({x:-1111.8,z:107.3})&&!atYuxiu({x:-1115,z:103}));
   assert.equal(yuxiuLift(-1116,103),0);
-  assert.deepEqual(yuxiuMap.decks[0][0],[-1114,98]);
+  assert.deepEqual(yuxiuMap.decks[0][0],[-1114.5,98]);
 });
 test('The western pavement follows the uphill grade with a gentle crossfall',()=>{
   for(let x=-1101;x<=-1037;x++){
@@ -135,4 +135,39 @@ test('The new driveway mesh meets the old pavement without altering a single str
     W.terr.edge=edge;
     W.terr.H=H;
   }
+});
+
+test('No. 13 is on the glass lodge next to the open concertina gate, not on an overhead arch',()=>{
+  const plaque=signs.find(([t])=>Array.isArray(t)&&t.join(' ')==='晋景路 13');
+  assert.ok(plaque&&plaque[1]< -1016&&plaque[3]<124.13);
+  assert.ok(signs.some(([t,x,y,z])=>t==='番禺毓秀小学'&&x> -1006&&z>124&&y<36));
+  assert.ok(!signs.some(([t,x])=>t==='毓秀小学'&&x< -1050));
+  const gate=solids.filter(([,z])=>z===124.63);
+  assert.equal(gate.length,2);
+  const [[x,,w],[X,,W]]=gate;
+  const clear=X-W/2-x-w/2;
+  assert.ok(clear>5&&clear<7);
+  for(const [m,u,y,v,width,h,d]of boxes){
+    if(Math.abs(v-124.63)>d/2+.12||Math.abs(u+1011.6)>width/2+1.41)continue;
+    assert.ok(y>ground(-1011.6,124.63)+2.25||y+h<ground(-1011.6,124.63)+.2,m);
+  }
+});
+
+test('Wheels cross the new kerb opening, concrete and east return without leaving the campus surfaces',()=>{
+  for(const z of [98.1,103,107.9]){
+    assert.equal(yuxiuLift(-1114.51,z),0);
+    assert.equal(yuxiuLift(-1114.36,z),.105);
+  }
+  for(let x=-1114.32;x<=-942;x+=.11){
+    const z=Math.min(119,103+.173*(x+1114));
+    assert.equal(yuxiuLift(x,z),.105);
+    assert.ok(!solids.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.51&&Math.abs(z-v)<d/2+.51));
+  }
+  for(let x=-1100+.12;x<-1039;x+=.5){
+    for(const offset of [4,6.6,9.1])assert.equal(yuxiuLift(x,103+.173*(x+1114)+offset),.125);
+  }
+  const arms=boxes.filter(([m,x,y,z,w,h,d])=>m==='metal'&&x===-1103.7&&h===.321&&d===.105);
+  assert.equal(arms.length,24);
+  for(const [,x,y,z]of arms)assert.ok(Math.abs(z-103-.173*(x+1114))>2.9);
+  assert.equal(patches.filter(p=>p[0]===-1100&&p[2]===-1039&&p[6]===.125).length,1);
 });

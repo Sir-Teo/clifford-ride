@@ -5,6 +5,8 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {blocksTravelLane,roadIndex,seg} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
+import {yuxiuCars} from '../yuxiu-parking.js';
+import {parking} from '../yuxiu-drive.js';
 import {carLow,parkedCarSilhouette} from '../models.js';
 import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
 
@@ -171,4 +173,40 @@ test('parked scooter contacts account for the scan offset and the grade at any h
       }
     });
   }
+});
+
+test('Yuxiu cars sit across the sloping grass blocks and ignore the cut-out corners',()=>{
+  W.setData(read('data/world'));W.prepRoads();
+  const cut=W.kerbCuts([]);
+  for(const z of [99,103,107]){
+    assert.ok(cut(-1114.34,z,W.roads[20],-.05));
+    assert.ok(!cut(-1121.94,z,W.roads[20],-.05));
+  }
+  const scene=new T.Scene(),g=new T.PlaneGeometry(61,17,21,6).rotateX(-Math.PI/2);
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i)-1069.5,z=p.getZ(i)+117.5;
+    p.setXYZ(i,x,W.ground(x,z)+.125,z);
+  }
+  const mesh=new T.Mesh(g);
+  mesh.userData.parkingSurface=(x,z)=>W.inside(parking,x,z);
+  scene.add(mesh);
+  const a=yuxiuCars(),group=instances(a,W.ground);
+  poseParkedCars(group,cars,scene,{},W.ground);
+  assert.equal(a.length,12);
+  assert.equal(parkingHeights([-1099],[125],scene,{},W.ground)[0],W.ground(-1099,125));
+  let roll=0,largest=0;
+  a.forEach(({s,parkModel},i)=>{
+    const matrix=new T.Matrix4().fromArray(group.m,16*i);
+    assert.ok(Math.cos(s)<-.96&&Math.sin(s)>.12);
+    roll=Math.max(roll,Math.abs(matrix.elements[1]));
+    for(const point of treadCentres(cars[parkModel][0])){
+      const {x,y,z}=point.applyMatrix4(matrix);
+      assert.ok(W.inside(parking,x,z));
+      const h=parkingHeights([x],[z],scene,{},W.ground)[0];
+      largest=Math.max(largest,Math.abs(h-y));
+    }
+  });
+  assert.ok(roll>.07,roll);
+  assert.ok(largest<.04,largest);
 });

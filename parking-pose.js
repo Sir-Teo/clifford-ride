@@ -35,7 +35,10 @@ export function parkingHeights(X,Z,scene,mats,ground){
   const base=Y.slice();
   const surfaces=new Set([mats.road,mats.lane,mats.pave,mats.kerb]);
   for(const mesh of scene.children){
-    if(!mesh.isMesh||!surfaces.has(mesh.material)||!mesh.geometry.index)continue;
+    // A painted pad may have a transparent border and a different grade
+    // from the underlying road. Sample its actual triangles only inside the bays.
+    const pad=mesh.userData?.parkingSurface;
+    if(!mesh.isMesh||(!pad&&!surfaces.has(mesh.material))||!mesh.geometry.index)continue;
     const g=mesh.geometry,p=g.attributes.position.array,idx=g.index.array;
     for(let t=0;t<idx.length;t+=3){
       const a=idx[t]*3,b=idx[t+1]*3,c=idx[t+2]*3;
@@ -49,7 +52,7 @@ export function parkingHeights(X,Z,scene,mats,ground){
       for(let row=top;row<=bottom;row++)for(let col=left;col<=right;col++){
         for(let i=cells[row*cols+col];i>=0;i=next[i]){
           const x=X[i],z=Z[i];
-          if(x<xa||x>xb||z<za||z>zb)continue;
+          if(x<xa||x>xb||z<za||z>zb||(pad&&!pad(x,z)))continue;
           const u=((x-ax)*vz-(z-az)*vx)/det,v=(ux*(z-az)-uz*(x-ax))/det;
           if(u<0||v<0||u+v>1)continue;
           const y=p[a+1]+u*(p[b+1]-p[a+1])+v*(p[c+1]-p[a+1]);
