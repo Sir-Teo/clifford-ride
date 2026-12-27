@@ -2,10 +2,13 @@
 // Use their plan extents and parapet levels, so apparent height and parallax
 // follow the camera without a second render of the estate.
 import * as T from './lib/three.module.min.js';
+import {compactHuoliProfile} from './huoli-fronts.js';
 import {poolField,waterTime} from './club-water.js';
 
 export function gardenWater(tops=[],islands=[]){
-  const blocks=tops.filter(t=>t.huoli);
+  // The compact export omits the in-memory flag. Reuse the same exact
+  // ring match as its façade pass before admitting a tower reflection.
+  const blocks=tops.filter(t=>t.huoli||compactHuoliProfile(t));
   const bounds=blocks.map(({p})=>{
     const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
     // Pull the balcony envelope back to the main face of each tower.
@@ -44,13 +47,19 @@ export function gardenWater(tops=[],islands=[]){
       vec4 drift=texture2D(map,p*.44+vec2(.012,-.008)*poolTime);
       vec4 wave=texture2D(map,p*mat2(.74,.67,-.67,.74)+.064*drift.gb-vec2(.011,.019)*poolTime);
       vec2 ripple=wave.gb+.74*drift.gb-.865;
-      vec2 tile=p*16.+ripple*.18;
+      vec2 tile=p*24.+ripple*.15;
       vec2 span=fwidth(tile);
       float edge=1.-opening(tile.x,.469,span.x)*opening(tile.y,.469,span.y);
-      vec3 liner=vec3(.048,.241,.438)*(.93+.25*drift.r+.28*wave.r+.08*ripple.y+.14*edge);
+      // Darker blue individual mosaics grouped in large panels. Fade
+      // grout to the mean tile colour before it aliases at grazing angles.
+      vec2 cell=mod(floor(tile),179.);
+      float pigment=fract(23.34*fract(cell.x*.183+cell.y*.751)+.033*cell.x*cell.y)-.5;
+      float panel=opening(tile.x/48.,.494,span.x/48.)*opening(tile.y/48.,.494,span.y/48.);
+      vec3 liner=vec3(.023,.184,.367)*(.847+.173*drift.r+.208*wave.r+.05*ripple.y+
+        .28*pigment*(1.-smoothstep(.5,1.75,length(span)))+.152*edge+.11*panel);
       vec3 eye=normalize(cameraPosition-gardenPos);
       vec3 bounce=reflect(-eye,normalize(vec3(ripple.x*.014,1.,ripple.y*.014)));
-      vec3 image=vec3(.46,.61,.72);
+      vec3 image=vec3(.32,.48,.67);
       #if GARDEN_BLOCKS > 0
         vec2 inv=mix(vec2(-1.),vec2(1.),step(vec2(0.),bounce.xz))/max(abs(bounce.xz),vec2(.0001));
         float best=1000.,side=0.,height=0.,start=0.;
@@ -84,7 +93,7 @@ export function gardenWater(tops=[],islands=[]){
         }
         // Sandstone and plantings interrupt long reflections at the banks.
         strength*=.38+.62*smoothstep(.5,9.,gap);
-        contact=.52+.48*smoothstep(-.4,1.15,gap);
+        contact=.341+.659*smoothstep(-.43,1.39,gap);
       #endif
       diffuseColor.rgb*=contact*mix(liner,image,strength);
     `).replace('#include <normal_fragment_begin>',`

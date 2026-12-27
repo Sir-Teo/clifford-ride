@@ -41,7 +41,7 @@ function sample(p,t,closed=false){
 
 export function elephant({buf,lin},x,z,angle,scale,baseHeight=20){
   const b=buf('white',x,z),ca=cos(angle),sa=sin(angle),adult=scale>.9;
-  const stone=lin('#bcbdbb'),dark=lin('#929592'),eye=lin('#717374');
+  const stone=lin('#b2aca3'),dark=lin('#929592'),eye=lin('#54534e');
   // Smooth normals from the two neighbouring rings. The ear sheets use
   // the same stitching with the radius running out toward the rolled rim.
   function mesh(rows,color,sign=1){
@@ -55,7 +55,7 @@ export function elephant({buf,lin},x,z,angle,scale,baseHeight=20){
       const l=Y*W-Z*V,m=Z*U-X*W,r=X*V-Y*U,f=sign/Math.hypot(l,m,r);
       // Warmer sheltered edges in the stone, paler raised carving.
       const grain=cos(18*u+7*v)*cos(23*y)+.62*sin(34*y-11*v+9*u);
-      const tint=shade*(.83+.16*m*f+.055*grain)*(.72+.28*Math.min(1,Math.abs(y)*2.6));
+      const tint=shade*(.81+.156*m*f+.076*grain)*(.615+.385*Math.min(1,Math.abs(y)*2.6));
       b.v(x+(ca*u-sa*v)*scale,baseHeight+y*scale,z+(sa*u+ca*v)*scale,
         (ca*l-sa*r)*f,m*f,(sa*l+ca*r)*f,0,0,...color.map(q=>q*tint));
       if(i){
@@ -154,8 +154,13 @@ export function elephant({buf,lin},x,z,angle,scale,baseHeight=20){
     [0,.89,1],[.003,.67,.99],[.002,.001,.81]]){
     ledge.push(Array.from({length:42},(_,j)=>{
       const a=tau*j/42+angle,d=f*(2.072+.184*cos(3*a)+.105*cos(6*a)+.129*sin(11*a)+.052*cos(19*a));
-      return [d*cos(a),y+.035*f**6*sin(5*a),d*.946*sin(a),t*(.93+.12*cos(5*a)+.1*sin(13*a))];
+      const rough=.073*cos(17*a)+.035*sin(8*a);
+      const u=d*cos(a),v=d*.946*sin(a);
+      const foot=Math.hypot(Math.min(Math.abs(u+.92),Math.abs(u-.51)),Math.abs(v)-.355);
+      const crack=Math.max(0,Math.cos(11*a+.54*y))**11;
+      const shade=.91+.136*cos(5*a)+.14*sin(13*a)-.42*crack*f-.58*Math.max(0,1.17-foot*2);
+      return [u,y+f**6*(.035*sin(5*a)+rough),v,t*shade];
     }));
   }
-  mesh(ledge,lin('#d3bda2'),-1);
+  mesh(ledge,lin('#cba987'),-1);
 }

@@ -26,7 +26,7 @@ test('The two stepped portals face south and the open right lane leads around th
     cyl(m,x,y,z,r,h){assert.ok(r>0&&h>0&&isFinite(y))},
     solid(x,z,w,d){solids.push([x,z,w,d])},
     sign(s,x,y,z,a,w,h,opts){signs.push({x,y,z,a,w,h,opts})},
-    buf:()=>({quad:(...args)=>paving.push(args.slice(0,4))})});
+    buf:m=>({quad:(...args)=>m==='pave'&&paving.push(args.slice(0,4))})});
   assert.equal(signs.length,2);
   for(const {opts,a,w,h} of signs){
     const labels=[];

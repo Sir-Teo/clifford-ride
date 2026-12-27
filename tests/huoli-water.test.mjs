@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import source from '../data/world.json' with {type:'json'};
+import compact from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {waterTime,poolMaterial} from '../club-water.js';
@@ -51,4 +52,12 @@ test('all three garden cameras frame the intended details above grade',()=>{
     }
   }
   assert.equal(huoliLook('#huoli'),undefined);
+});
+
+test('compact reflections select all twelve original rings and reject a moved lookalike',()=>{
+  const [tower]=compact.filter(t=>t.name==='8座'&&t.floors===18&&t.p[0][1]===-740.5);
+  const other=structuredClone(tower);
+  other.p[1][0]+=.3;
+  assert.equal(gardenWater(compact).defines.GARDEN_BLOCKS,12);
+  assert.equal(gardenWater([tower,other]).defines.GARDEN_BLOCKS,1);
 });

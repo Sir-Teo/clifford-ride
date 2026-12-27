@@ -2,6 +2,8 @@
 // sculptures and planting are interpretations of the Dynamic Garden photos.
 import * as T from './lib/three.module.min.js';
 import {elephant} from './huoli-elephants.js';
+import {bridgeFittings,crossingGardens,poolBank} from './huoli-crossing.js';
+import {shoots} from './huoli-greens.js';
 import {gardenWater} from './huoli-water.js';
 
 export const huoliPools=[
@@ -126,6 +128,14 @@ for(const row of borders)for(let j=1;j<row.length;j++){
       plants.push(tree);
   }
 }
+// Crowns behind the silver palm beds obscure parts of the plinths in
+// the ground views. The pool curb is considerably above the terrain here.
+for(const [x,z,s] of [[-23.4,-725,.93],[-15.4,-724.7,.884],[-6.5,-728.15,1.06],
+  [3.26,-730.8,.88],[13.7,-731.88,1.12],[19.35,-729.69,.893],
+  [44.75,-735.31,1.22],[54,-744.6,1.08],[62.53,-745.3,1.07],[68.19,-745.1,1.09]]){
+  const tree={x,z,k:0,s};
+  if(!huoliBlocked(tree))plants.push(tree);
+}
 export const huoliPlants=()=>plants;
 
 function tools(env){
@@ -143,15 +153,15 @@ function tools(env){
     const d=dist(a,b);
     face([a,b,b,a],[h,H,low,low],c,[(a[1]-b[1])/d,0,(b[0]-a[0])/d],'plain');
   }
-  function blob(x,y,z,w,h,d,c,a=0,g=stone){
-    const b=buf('white',x,z),k=b.nv,col=lin(c);
+  function blob(x,y,z,w,h,d,c,a=0,leaf=false){
+    const g=stone,b=buf(leaf?'hedge':'white',x,z),k=b.nv,col=lin(c);
     const {position:P,normal:N}=g.attributes,cos=Math.cos(a),sin=Math.sin(a);
     for(let j=0;j<P.count;j++){
       const u=P.getX(j)*w,v=P.getZ(j)*d;
       const l=N.getX(j)/w,m=N.getY(j)/h,n=N.getZ(j)/d,len=Math.hypot(l,m,n);
       const damp=.78+.22*P.getY(j);
       b.v(x+cos*u-sin*v,y+P.getY(j)*h,z+cos*v+sin*u,
-        (cos*l-sin*n)/len,m/len,(cos*n+sin*l)/len,0,0,col[0]*damp,col[1]*damp,col[2]*damp);
+        (cos*l-sin*n)/len,m/len,(cos*n+sin*l)/len,(u+.73*v)*.88,(P.getY(j)+.37*v)*.83,col[0]*damp,col[1]*damp,col[2]*damp);
     }
     if(g.index)for(const i of g.index.array)b.tri(k+i);
     else for(let i=0;i<P.count;i++)b.tri(k+i);
@@ -175,7 +185,9 @@ function shore(e,i){
   const lip=offset(p,()=>.32);
   for(const [j,a] of p.entries()){
     const k=(j+1)%p.length,b=p[k],A=edge[j],B=edge[k];
-    wall(b,a,h,h,level-.09,'#527e87');
+    wall(b,a,h,h,level-.09,'#3e8ca4');
+    const axis=Math.atan2(a[1]-b[1],b[0]-a[0]);
+    e.box('white',(a[0]+b[0])*.5,h-.068,(a[1]+b[1])*.5,dist(a,b)+.015,.068,.109,'#7b8283',axis);
     face([a,b,lip[k],lip[j]],h+.015,'#f0e5ce');
     face([lip[j],lip[k],B,A],h,'#d6cbb6');
     wall(A,B,h,h,Math.min(ground(...A),ground(...B),ground(...mix(A,B,.5)))-.4,'#978979');
@@ -194,11 +206,13 @@ function shore(e,i){
   }
 }
 
-function crossing({wall,face,ground,box,cyl,blob,walls}){
+function crossing(e){
+  const {wall,face,ground,box,cyl,blob,walls}=e;
+  const fixture=bridgeFittings(e);
   const iron='#3c3631',cream='#ebdfc8';
   for(const [i,p] of spans.entries()){
     const h=spanHeights(i,ground);
-    face(p,h,'#decbad');
+    fixture.deck(p,h,i>=2&&i<=6);
     for(const [u,v] of [[0,3],[1,2]]){
       const a=p[u],b=p[v];
       if(u===0)wall(b,a,h[v],h[u],Math.min(h[u],h[v],ground(...a),ground(...b))-.28,'#8e7968');
@@ -219,7 +233,8 @@ function crossing({wall,face,ground,box,cyl,blob,walls}){
         const pier=h[u]+(h[v]-h[u])*j/n;
         if(j<n||i===spans.length-1){
           if(chain&&(i!==2||j)){
-            for(const d of [-.045,.045])
+            fixture.standard(x,z,pier,yaw,u===0?1:-1,j);
+            for(const d of [-.054,.054])
               box('metal',x+d*Math.cos(yaw),pier,z-d*Math.sin(yaw),.029,1.035,.039,iron,yaw);
             box('metal',x,pier+1.02,z,.14,.032,.055,iron,yaw);
             box('metal',x,pier,z,.17,.045,.14,iron,yaw);
@@ -227,9 +242,11 @@ function crossing({wall,face,ground,box,cyl,blob,walls}){
             box('plain',x,pier,z,.29,1.02,.29,'#c4ac8d',yaw);
             box('plain',x,pier+.988,z,.35,.062,.35,cream,yaw);
             box('plain',x,pier,z,.35,.095,.35,'#a18772',yaw);
+            fixture.marker(x,z,pier,yaw,u===0?1:-1);
             if(!j&&[1,2,7,8].includes(i)){
               cyl('plain',x,pier+1.05,z,.119,.171,'#a56743',10,.167);
               cyl('plain',x,pier+1.19,z,.182,.048,'#bc8458',10);
+              shoots(e,x,pier+1.269,z,.45,2*i+u,12);
               for(let f=0;f<9;f++){
                 const t=f*2.4;
                 blob(x+.12*Math.cos(t),pier+1.32+.044*Math.sin(f),z+.12*Math.sin(t),
@@ -244,8 +261,14 @@ function crossing({wall,face,ground,box,cyl,blob,walls}){
           const [x,z]=mix(a,b,(j+(k+.5)/steps)/n);
           const y=t=>pier+(h[v]-h[u])*t/(steps*n)+.968-(chain?.174:0)*Math.sin(Math.PI*t/steps);
           const y0=y(k),y1=y(k+1);
-          const gauge=chain?.023:.038;
-          for(const off of (chain?[0,-.279,-.558]:[0,-.344,-.71]))
+          if(chain){
+            const at=t=>mix(a,b,(j+t/steps)/n);
+            for(const c of [0,-.279,-.558])
+              fixture.chain(at(k),at(k+1),c,y0,y1,k*d*9,(k+1)*d*9);
+            continue;
+          }
+          const gauge=.038;
+          for(const off of [0,-.344,-.71])
             box('metal',x,(y0+y1-gauge)/2+off,z,
               Math.hypot(d,y1-y0)+.003,gauge,gauge,iron,yaw,0,Math.atan2(y1-y0,d));
         }
@@ -253,6 +276,8 @@ function crossing({wall,face,ground,box,cyl,blob,walls}){
     }
 
   }
+  fixture.bake();
+  crossingGardens(e,spans);
 }
 
 // Keep the stone shelves anchored to the west basin even if its level changes.
@@ -269,6 +294,8 @@ export function makeHuoliLake(env){
       const r=p[(i+1)%p.length];
       e.wall(r,q,h,h,h-.81,'#967758');
       e.blob(q[0],h-.26,q[1],.68,.41,.56,sand[i%4],i*.51);
+      const [u,v]=mix(q,beds[j],.218);
+      shoots(e,u,h+.03,v,.718+.16*Math.cos(i*7.6),i,9);
     }
   }
   // Low, weathered stone connects both shelves back to the bank.
@@ -277,6 +304,8 @@ export function makeHuoliLake(env){
     [-8.14,-717.37,2.18,.53,1.68,.26,1],[-6.76,-715.88,1.29,.48,.89,.03,3],
     [-5.73,-718.65,2.28,.57,1.85,-.18,0],[-4.21,-716.96,1.43,.41,.86,.14,1]
   ])e.blob(x,levels[0]+.09,z,w,h,d,sand[t],a);
-  for(const f of figures)elephant(e,...f,levels[0]+.45);
+  const carving=poolBank(e,figures,levels[0]);
+  for(const f of figures)elephant({...e,buf:(m,x,z)=>carving.batch(x,z)},...f,levels[0]+.45);
+  carving.bake();
   return huoliPlants();
 }

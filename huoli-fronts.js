@@ -237,18 +237,21 @@ export function huoliEnd(env,end,{p,hi,k,bays,stacks}){
 
 // Recover the Phase I elevations only for their original ordered rings.
 // The compact height includes the 1.4 m parapet above the eighteenth slab.
-export function compactHuoli(t,B,R,lin){
+export function compactHuoliProfile(t){
   if(t.st!==2||t.floors!==18||Math.abs(t.top-t.lo-roof-1.4)>.001)return;
   const index=plans.findIndex(([n])=>t.name===n+'座')+875;
   if(index<875)return;
   const coords=t.p.flat().map(n=>Math.round(n*10));
   if(t.p.some(([x,z],j)=>x!==coords[j*2]/10||z!==coords[j*2+1]/10))return;
-  const ends=huoliProfile(index,[2,18,1,t.name,coords],'祈福新村活力花园');
+  return huoliProfile(index,[2,18,1,t.name,coords],'祈福新村活力花园');
+}
+export function compactHuoli(t,B,R,lin){
+  const ends=compactHuoliProfile(t);
   if(!ends)return;
   const env={buf:()=>R,lin},top=t.lo+roof;
   const pale=lin(chalk),base=lin(chocolate);
   return function edge(i,bottom){
-    const end=ends[i],{lake,street,shoulder,left,blank,nb}=end;
+    const end=ends[i],{index,lake,street,shoulder,left,blank,nb}=end;
     const e=facade(env,t.p,i,t.lo),{L,panel}=e;
     const [x,z]=t.p[i],[X,Z]=t.p[(i+1)%t.p.length];
     const dx=(X-x)/L,dz=(Z-z)/L;
