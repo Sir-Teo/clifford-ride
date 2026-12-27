@@ -1,6 +1,7 @@
 // Eastern service lane, No. 2. The two drives in the November 2019
 // panorama sit below the fourth and sixth glazed bays. The mapped
 // outline remains the back of the recess, including its collision wall.
+import {hospitalLink} from './hospital-link.js';
 import {roadProfile} from './road-wear.js';
 import {wallSeed} from './architecture.js';
 const pitch=8.6;
@@ -20,7 +21,7 @@ function elevation(W,t,i){
   const quad=(a,b,y,Y,d,c,m=stone,coords=uv,seed,fade)=>m.quad(P(a,y,d),P(b,y,d),P(b,Y,d),P(a,Y,d),
     n,coords,typeof c==='string'?W.lin(c):c,seed,fade);
   const H=(top-lo-1)/floors,belt=lo+podium*H,upper=belt+2*H;
-  const east=i===19,bays=east?6:i===17?1:2,span=east?pitch:L/bays;
+  const east=i===19,west=i===9,bays=east||west?6:i===17?1:2,span=east||west?pitch:L/bays;
   const sill=lo+5.98,spring=belt-3.16,rail=lo+16.17;
   const bottom=Math.min(W.ground(x,z),W.ground(X,Z))-1;
   // White brick over the granite base, with a shaded strip under the
@@ -113,7 +114,7 @@ function elevation(W,t,i){
   }
 
   for(let j=0;j<bays;j++){
-    const s=span*(j+.5),r=span*.354;
+    const s=west?L-span*(j+.5):span*(j+.5),r=span*.354;
     arcade(s,r);
     service(s,j,r);
     // The visible stacks are *pairs* of horizontally proportioned
@@ -129,7 +130,7 @@ function elevation(W,t,i){
     }
   }
   for(let j=0;j<=bays;j++){
-    const s=Math.min(L-.57,Math.max(.57,j*span));
+    const s=Math.min(L-.57,Math.max(.57,west?L-j*span:j*span));
     box(s,lo+1.36,.36,1.12,belt-lo-1.63,.49,white);
     for(const y of [rail-.24,rail+.18]){
       box(s,y,.44,1.37,.14,.68,cream);
@@ -138,15 +139,15 @@ function elevation(W,t,i){
     box(s,belt+.98,.31,.81,top-belt-2,.36,white);
     for(const side of [-1,1])quad(s+side*.47-.042,s+side*.47+.042,belt+.97,top-.95,.404,cream);
   }
-  if(east){
-    const seam=span*bays+3.04;
+  if(east||west){
+    const seam=west?L-span*bays-3.04:span*bays+3.04;
     for(let k=0;k<floors;k++){
       const y=lo+k*H;
       quad(seam-.87,seam+.87,y,y+H,.306,[.45,.69,.8],glass);
       quad(seam-.87,seam+.87,y,y+.18,.314,dark);
     }
     for(const d of [-.95,.95])box(seam+d,lo,.306,.16,top-lo-.8,.19,cream);
-    box(L-.61,lo+1.46,.37,1.16,top-lo-1.85,.49,white);
+    box(west?.61:L-.61,lo+1.46,.37,1.16,top-lo-1.85,.49,white);
   }
 }
 
@@ -194,6 +195,11 @@ function access(W){
       W.box('hedge',x+1.01,ground(x+1,h)-.17,h,.6,.49,dz+.04,[.88,1.01,.37]);
     }
   }
+}
+
+export function hospitalConnection(W,tower){
+  elevation(W,tower,9);
+  hospitalLink(W,tower);
 }
 
 export function hospitalAvenue(W,tower){

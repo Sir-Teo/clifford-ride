@@ -22,8 +22,9 @@ The west elevation now also faces the approach on 福怡路.
 * The [night approach to No. 2](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230512112.jpg)
   shows the turquoise emblem and vertical illuminated characters on the
   older tower on the right. The arched return below is modelled along the
-  long east wall of No. 1. The exact bay count and corridor connections
-  are uncertain. This addition leaves the space between the buildings open.
+  long east wall of No. 1. The November 2019 street views establish [a glazed link](hospital-link.md)
+  across the service drive. The exact bay count and internal connections
+  are uncertain.
 
 The canopy span, lighting, glazing divisions, stone courses, door leaves,
 logo artwork and sign sizes are visual estimates. In particular the

@@ -60,6 +60,7 @@ import {edgeMesh} from './terrain-edge.js';
 import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
+import {hospitalLane} from './hospital-link.js';
 import {hospitalSite} from './hospital-courts.js';
 import {vehicleYardModel} from './vehicle-yard.js';
 import {lakeStreetModel} from './lake-street.js';
@@ -896,6 +897,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
+    if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
       const school=r.i===192&&xueyuanSite(r);
       if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
       paintLanes(buf,r,surface,crossings.get(r),school);
@@ -1048,7 +1050,7 @@ export function makeBuildings(){
       const elevation=elevations?.[i];
       // The two north elevations and east service wing carry their own bands, arches and eaves.
       const hospitalFace=D.hospitalNorth&&((bi===921&&(i<=13||i===23))||(bi===920&&i<=4)||
-        (bi===919&&(i===0||i===4||i===8||i>=16)));
+        (bi===919&&(i===0||i===4||i===8||i===9||i>=16)));
       const entry=lobby?.edge===i,retail=shop&&!entry;
       const k=entry||retail?1:0,y0=hi+fh*k;
       W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);

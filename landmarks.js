@@ -19,6 +19,7 @@ import {makeYuzhengVerge} from './yuzheng-verge.js';
 import {kangyiLanding} from './kangyi-canopy.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
 import {makeEastWorks} from './east-works.js';
+import {mingwangBend} from './mingwang-bend.js';
 import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeYardApron} from './oldyard-apron.js';
 import {makeYardLink} from './oldyard-link.js';
@@ -53,7 +54,7 @@ import {waterClub,compactClubClock} from './water-club.js';
 import {makeMingjia} from './mingjia.js';
 import {makeHilltop} from './hilltop.js';
 import {makeFuyi} from './fuyi.js';
-import {hospitalAvenue} from './hospital-avenue.js';
+import {hospitalAvenue,hospitalConnection} from './hospital-avenue.js';
 import {litHospital} from './hospital-lighting.js';
 import {compactHospitalSite} from './hospital-compact.js';
 import {makeHospitalSouth} from './hospital-court.js';
@@ -625,10 +626,10 @@ function hospital(site){
   }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
   if(tower)hospitalFront(tower,site);
-  if(north&&tower)hospitalAvenue(site,tower);
+  if(north&&tower){hospitalAvenue(site,tower);hospitalConnection(site,tower)}
   const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
   for(const[x,z,dx,dz,w]of[...(north?[]:[[-376,-734,0,-1,26]]),...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),[-376,-700,0,1,24]]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
-  for(const[x,z,dx]of[[-292,-690,-1],...(north?[]:[[-191,-690,1]])]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
+  if(!north)for(const[x,z,dx]of[[-292,-690,-1],[-191,-690,1]]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
   if(!north)for(const[x,z]of[[-376,-761],[-240,-725]]){const f=face(x,z,0,-1,45);if(!f)continue;const y=ground(f.x,f.z-7),X=f.x,Z=f.z-4.5;if(roadGap(X,Z)<4)continue;box('white',X,y+5,Z,22,.8,9,WH);box('white',X,y+5.8,Z,23,.3,10,lin('#b55a38'));for(const i of[-9.6,-3.4,3.4,9.6]){cyl('white',X+i,y-.3,Z-3.6,.42,5.4,WH,16);solid(X+i,Z-3.6,.8,.8)}sign('CLIFFORD HOSPITAL',X,y+5.42,Z-4.52,PI,15,.75,{fg:teal,serif:true,glow:1});if(tower&&x===-240)continue;for(let i=0;i<9;i++){const q=(i-4)*4.6;if(Math.abs(q)<3)continue;put('glass',new T.CircleGeometry(1.4,16,0,PI),at(X+q,y+10.6,f.z-.1,PI),[.8,.95,1]);box('glass',X+q,y+7.3,f.z-.06,2.8,3.3,.06,[.8,.95,1])}}
   if(!north){const fz=-776;if(roadGap(-376,fz)>7)fountain(-376,fz,6,2);if(roadGap(-240,-760)>9){hedge(-240,-760,7,0,2*PI,.7,.9);cyl('plain',-240,ground(-240,-760)-.2,-760,1,1.8,'#d9d3c6',16);cyl('plain',-240,ground(-240,-760)+1.6,-760,.42,2.4,'#f2f0ea',12,.24);ball('plain',-240,ground(-240,-760)+4.3,-760,.34,'#f2f0ea')}
   }
@@ -697,7 +698,10 @@ function northernApproaches(site){
   }
 }
 function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
-  if(W.D.mingwang)makeMingwangPodium(site);
+  if(W.D.mingwang){
+    makeMingwangPodium(site);
+    lakeItems.push(...mingwangBend(site));
+  }
   if(W.D.eastWorks)makeEastWorks(site);
   northernApproaches(site);
   // Fallback for data without the two fitted retail buildings on 福怡路.
@@ -994,6 +998,7 @@ export function compactLandmarks(scene){
   mats.lobbyGlass??=mats.foyer;
   if(W.D.mingwang){
     makeMingwangPodium(north);
+    lakeItems.push(...mingwangBend(north));
     mingwangLobby(north,{x:665.1,z:-632.7,name:'5座'});
   }
   northernApproaches(north);

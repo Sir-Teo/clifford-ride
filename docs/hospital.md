@@ -42,7 +42,7 @@ The January 2021 Baidu views [from the zebra](https://map.baidu.com/@12616334,26
 
 ## What remains open
 
-The [hospital’s garden description](https://clifford-hospital.org/about/service.html) and the visitor guide identify elevated gardens on levels 6 and 8. [Opening coverage](https://meeting.dxy.cn/specials/qfyszrlf/tag/express) mentions four corridors between the two main buildings. The sources leave the exact paths and levels of those links unresolved. The reconstruction leaves the drive between the wings open. It concentrates on the two north approaches, with simpler treatment of the rear elevations. The rooftop garden layouts remain unverified.
+The [hospital’s garden description](https://clifford-hospital.org/about/service.html) and the visitor guide identify elevated gardens on levels 6 and 8. [Opening coverage](https://meeting.dxy.cn/specials/qfyszrlf/tag/express) mentions four corridors between the two main buildings. The November 2019 street views establish [a glazed link above the drive](hospital-link.md). The number of interior corridors in that crossing and the exact paths and levels of the others remain unresolved. The rooftop garden layouts remain unverified.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The comparison shows two versions of the game, with no aerial photographs embedded.
 

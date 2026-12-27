@@ -1,6 +1,7 @@
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY} from './world.js';
+import {luyiTables} from './luyi-tables.js';
 import {gateTables} from './gate-tables.js';
 import {gateSurface} from './gate-approach.js';
 import {roadCell} from './road-surface.js';
@@ -125,6 +126,7 @@ export function speedHumps(roads,roadH,crossings){
       strips.push({x,z,tx,tz,half,count:7,point,r:school,d,offset,table:true});
   }
   strips.push(...gateTables(roads,crossings));
+  strips.push(...luyiTables(roads,crossings));
   return strips;
 }
 
@@ -176,11 +178,12 @@ function paintTable({half,count,tx,tz},batch,vertex){
 export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const {point,half,count,r,tx,tz,offset=0}=strip;
   // 十八街 keeps its full concrete slab mesh in both graphics modes.
-  const diagonal=r.i===628&&r.n==='绿怡花园十八街';
+  const apronBand=r.i===628&&r.n==='绿怡花园十八街';
+  const diagonal=apronBand||strip.diagonal;
   const height=strip.apron?gateSurface:roadY(r.c);
-  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,compact&&!diagonal);
+  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,compact&&!apronBand);
   const vertex=(u,v,h)=>{
-    if(diagonal&&v+offset>r.w/2){
+    if(apronBand&&v+offset>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+.124+h,z];
     }

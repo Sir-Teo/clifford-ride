@@ -19,19 +19,19 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 46 rubber strips and nine painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,55);
+test('all 47 rubber strips and 23 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,70);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,9);
-  const table=strips.find(s=>s.table&&s.r===W.roads[4]);
+  assert.equal(strips.filter(s=>s.table).length,23);
+  const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
   close(table.z,89.2,.02);
   assert.equal(table.count,14);
   assert.ok(W.D.items.every(([x,z,k])=>k!==4||Math.abs(x/10-table.x)>3.9||Math.abs(z/10-table.z)>7.4));
-  assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table&&s.r===W.roads[4]));
+  assert.ok(!speedHumps(W.roads,roadH,[[table.x,table.z,4]]).some(s=>s.table&&s.r===W.roads[4]&&s.d===193.5));
   const eighteen=strips.find(s=>s.r.n==='绿怡花园十八街');
   assert.equal(eighteen.count,32);
   assert.equal(eighteen.offset,1.25);
@@ -89,14 +89,14 @@ test('the main gate strip follows the incoming road only and leaves the zebra cl
 });
 
 test('the approach table lifts northbound traffic only and stops short of the divider',()=>{
-  const r=W.roads[192],s=strips.find(t=>t.r===r&&t.table);
+  const r=W.roads[192],s=strips.find(t=>t.r===r&&t.table&&t.offset===-2.75);
   assert.equal(s.count,7);
   const [x,z,tx,tz]=W.at(r,s.d);
   for(let d=-.95;d<1;d+=.1){
     for(const v of [-2.53,-2.2,0])close(lift(x+tx*d+tz*v,z+tz*d-tx*v),0);
   }
   for(const v of [2.53,2.2])close(lift(x+tz*v,z-tx*v),.05);
-  assert.ok(!speedHumps(W.roads,roadH,[[x,z,5.5]]).some(t=>t.r===r&&t.table));
+  assert.ok(!speedHumps(W.roads,roadH,[[x,z,5.5]]).some(t=>t.r===r&&t.table&&t.offset===-2.75));
 });
 
 test('the 福怡路 table lies between the hospital drives and only lifts the shop-side carriageway',()=>{
@@ -275,9 +275,51 @@ test('all four approaches to the palm island have tables clear of stripes and la
     const t=strips.find(s=>s.r.i===id&&s.table);
     close(t.z,z,.025);
     for(const [a,b] of laneMarks(t.r,zebraCrossings(W.roads).get(t.r)))assert.ok(a>t.d+.94||b<t.d-.94);
-    const enabled=(r,marks)=>speedHumps(W.roads.with(id,r),roadH,marks).some(s=>s.table&&s.r.i===id);
+    const enabled=(r,marks)=>speedHumps(W.roads.with(id,r),roadH,marks).some(s=>s.table&&s.r.i===id&&s.d===t.d);
     assert.ok(!enabled({...t.r,one:0},crossings));
     assert.ok(!enabled(t.r,[[...t.point(3.4,0),t.r.w/2]]));
     assert.ok(!enabled(t.r,[[...t.point(0,2),4]]));
   }
+});
+
+test('each 2017 approach stays in its own clear cell, including the diagonal rubber strip on 十街',async()=>{
+  const {luyiTables}=await import('../luyi-tables.js');
+  const {laneMarks}=await import('../road-markings.js');
+  const all=luyiTables(W.roads,crossings);
+  assert.equal(all.length,15);
+  const band=all.find(t=>!t.table);
+  assert.equal(band.r.n,'绿怡十街');
+  assert.equal(band.diagonal,true);
+  assert.equal(band.count,22);
+  assert.equal(all.filter(t=>t.r.n==='绿怡东路').length,4);
+  for(const t of all){
+    for(const [a,b] of laneMarks(t.r))assert.ok(a>t.d+.94||b<t.d-.94);
+    const conflict=luyiTables(W.roads,[[t.x,t.z,t.r.w/2]]);
+    assert.ok(!conflict.some(u=>u.r===t.r&&u.d===t.d));
+    assert.equal(conflict.length,14);
+    const pose=all.find(s=>s.r===t.r&&s!==t);
+    if(pose)assert.ok(conflict.some(u=>u.r===pose.r&&u.d===pose.d));
+  }
+});
+
+test('three kerbside cars move off the painted ridges without changing lanes or overlapping other cars',async()=>{
+  const {luyiTables,clearTableParking}=await import('../luyi-tables.js');
+  const tables=luyiTables(W.roads,crossings);
+  const cars=W.D.items.filter(([x,z,k])=>k===4).map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  const shifted=[];
+  for(const car of cars){
+    const {x,z}=car;
+    clearTableParking(car);
+    if(car.x!==x||car.z!==z){
+      shifted.push(car);
+      assert.equal(nearRoad(x,z).r,nearRoad(car.x,car.z).r);
+    }
+    for(const t of tables){
+      const u=car.x-t.x,v=car.z-t.z;
+      assert.ok(Math.abs(t.tx*u+t.tz*v)>3.65||Math.abs(t.tx*v-t.tz*u)>t.half+1.2);
+    }
+  }
+  assert.equal(shifted.length,3);
+  for(const a of shifted)for(const b of cars)if(a!==b)
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
