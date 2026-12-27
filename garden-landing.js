@@ -17,7 +17,7 @@ export function landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,d
     Math.max(0,Math.abs(v)-d/2))/falloff);
   const posts=[left+.173,k-.173];
   patch(95,40,-a,f,a+k,edge-f,(u,v)=>P(u,top,v),N(0,1,0),'#b49e87',(u,v)=>{
-    let value=.93-.44*Math.exp(-Math.max(0,v-door)/.37);
+    let value=.68-.345*Math.exp(-Math.max(0,v-door)/.37);
     value*=1-.44*near(u-mid,v-f-.748,.814,.453,.048);
     value*=1-.56*near(u-mid+.573,v-f-.675,.196,.215,.064);
     value*=1-.68*near(u-mid-1.034,v-f-.207,.231,.229,.085);
@@ -29,7 +29,7 @@ export function landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,d
   });
   // The sheltered plaster above the worktop is darker along the soffit.
   patch(21,16,-a,.73,a+left,1.708,(u,h)=>P(u,h,f+.016),N(0,0,1),
-    '#ae967a',(u,h)=>.96-.56*Math.exp((h-2.438)*2.35)-.21*Math.exp((u-left)*3));
+    '#a48d70',(u,h)=>.64-.37*Math.exp((h-2.438)*2.35)-.15*Math.exp((u-left)*3));
   // A few damp marks survive on the vertical return below the overhang.
   for(const [l,r] of [[-a,left],[left+.346,k-.346]]){
     patch(38,6,l,top-.37,r-l,.367,(u,y)=>P(u,y,edge+.008),N(0,0,1),'#ae9986',
@@ -37,7 +37,7 @@ export function landingFinish({P,N,buf,x,z,lin,metal,a,k,left,mid,f,edge,floor,d
   }
   // Darkest just under the lintel, with warm bounce off the paving.
   const front=N(0,0,1);
-  const under=h=>.89-.57*Math.exp(Math.min(0,h-2.44)*1.58)-.27*Math.exp((-h-.11)*8);
+  const under=h=>.765-.50*Math.exp(Math.min(0,h-2.44)*1.58)-.27*Math.exp((-h-.11)*8);
   patch(8,4,mid-.84,2.467,1.68,.35,(u,h)=>P(u,h,f+.006),front,'#99816d',(_,h)=>under(h));
   for(const sign of [-1,1]){
     const centre=mid+sign*.392;

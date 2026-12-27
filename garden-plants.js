@@ -110,11 +110,11 @@ export function porticoTree(env,crown){
   }
   // Glossy, slightly folded terminal shoots break up the evergreen
   // silhouette in the near field. Keep the balcony side of the tree clear.
-  const tones=['#284128','#385226','#19371b','#6e753d'].map(env.lin);
+  const tones=['#223815','#2c4816','#122e11','#606f32'].map(env.lin);
   for(const i of [4,5,6,9,11,12,13,14,15,16]){
     const node=stems[i],size=crown[i][3];
-    for(let j=0;j<21;j++){
-      const a=1.1+j*2.4,reach=size*(.28+.32*r());
+    for(let j=0;j<29;j++){
+      const a=1.1+j*2.4,reach=size*(.31+.34*r());
       const tip=offset(node,a,reach,(r()-.47)*size*.92);
       // Tuck the upper sprigs to the house side of the balcony pier.
       tip.z=Math.min(crown[i][2]>3?-7.48:-7.14,tip.z);

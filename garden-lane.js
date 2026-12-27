@@ -306,7 +306,7 @@ const porticoCrown=[
 ];
 for(const [i,[u,v,h,s]] of porticoCrown.entries()){
   const [x,z]=courtPoint(u,v);
-  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*2.4,c:[.42,.53,.35]});
+  gardenTrees.push({x,z,k:2,lift:h,s,azimuth:i*2.4,c:[.29,.47,.21]});
 }
 // Back the glossy tips of the tall evergreen with an inner crown.
 for(const [u,v,lift,s] of [[3.6,-2.69,2.26,1.7],[3.27,-2.98,3.59,1.54],
@@ -720,10 +720,13 @@ export function gardenLane(env){
     const [a,b]=courtPoint(u,v);
     const bed=Math.max(0,2.52-Math.abs(u),u<0?-porticoBedEnd-v:0),pier=Math.hypot(Math.abs(u)-1.97,v);
     const cover=.32+.059*Math.sin(3*v+u)+.063*Math.sin(4.1*u-1.6*v);
-    const light=shade(v)*(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
+    // Projecting step and cupboard shelter the back half of the court.
+    // The warmest strip lies between the canopy shadow and the overhang.
+    const recess=Math.min(1,Math.max(0,(-v-2.85)/1.6));
+    const light=(1-.29*recess)*shade(v)*(.89-.21*Math.exp(5*v)-.36*Math.exp(-2.4*pier))*
       (1-cover*Math.exp(-bed*1.44)-.19*Math.exp(-10*bed));
     const k=q.v(a,ground(a,b)+.061,b,0,1,0,u/courtRepeat,v/courtRepeat,
-      light,light*.96,light*.89);
+      light,light*.96,light*(.89-.145*recess));
     if(i&&j)q.tri(k-nx-2,k-nx-1,k,k-nx-2,k,k-1);
   }
   for(const side of [-1,1]){

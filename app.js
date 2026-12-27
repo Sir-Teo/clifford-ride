@@ -375,6 +375,7 @@ function atmosphere(){
   S.fog.color.set(t.fog).lerp(SU.stormHorizon.value,r);
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
   S.environmentIntensity=t.env*(1+.22*r)*(gardenDay?1-.53*(1-r):1);
+  if(gardenDay&&gardenHash==='#portico')S.environmentIntensity*=1-.28*(1-r);
   const cloud=daylightCloud()*(1-r);
   if(cloud){
     sun.color.lerp(col.set('#f4f6ff'),cloud);
@@ -452,6 +453,14 @@ function setTime(i){
     SU.top.value.set('#1479fd');
     SU.hor.value.set('#a2d9ff');
     SU.hor.value.b=1.45;
+    // The still exposes for the shaded entry. The sky above the roof
+    // is considerably paler than in the moving view from the gate.
+    if(gardenHash==='#portico'){
+      SU.top.value.set('#35a7ff');
+      SU.top.value.b=1.72;
+      SU.hor.value.set('#afdcff');
+      SU.hor.value.b=1.96;
+    }
   }
   if(SU.cirrus.value){
     // Extra blue in the bright band close to the roof line survives
