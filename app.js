@@ -388,7 +388,8 @@ function setRain(on){
 }
 // ---------- world
 // Start optional downloads while the procedural world is being built.
-const vehicles=loadCars(compact);
+// Retain the no-download fleet for data saver and graphics recovery.
+const vehicles=loadCars(compact,!navigator.connection?.saveData&&hdr&&!graphics.interrupted);
 await step(62);W.makeMaterials({compact});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrainTiles(terrain));
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
@@ -669,17 +670,25 @@ function overheadCars(cars,x,z,limit,radiusSq){
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }
+  const plain=carLow();
   if(compact){
-    // All eight compact paint variants and both LODs share a single mesh.
+    // The entire fleet shares one distant silhouette. Limit the eight
+    // textured models to the near street, including a 14 m bucket margin.
     const [ordinary]=split(o,t=>t.vehicle?1:0,2);
-    if(ordinary.n)layer(ordinary,[[CARS.cars[0][0],CARS.still]],0,150*q,1,ordinary.n);
+    const near=CARS.cars[0][0].attributes.kind?38:0;
+    if(near)split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
+      if(!p.n)return;
+      layer(p,[[CARS.cars[k][0],CARS.still]],0,16,1,120);
+      layer(p,[[CARS.cars[k][1],CARS.still]],16,near,1,p.n);
+    });
+    if(ordinary.n)layer(ordinary,[[plain.g,plain.m]],near,150*q,1,ordinary.n);
   }else split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
     if(!p.n)return;
     const g=CARS.cars[k];
     layer(p,[[g[0],CARS.still]],0,34*q,1,120);
     layer(p,[[g[1],CARS.still]],34*q,150*q,1,500);
   });
-  const silhouettes=[[parkedCarSilhouette(),compact?CARS.still:carLow().m]];
+  const silhouettes=[[parkedCarSilhouette(),plain.m]];
   if(compact)layer(o,silhouettes,150*q,155,1,2600);
   layer(o,silhouettes,compact?155:150*q,420,!compact,2600);
 }

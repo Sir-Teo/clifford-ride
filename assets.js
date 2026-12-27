@@ -40,9 +40,19 @@ if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=21
      .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}')};
   m.customProgramCacheKey=()=>'car'+!!moving;
   return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.'):m}
-async function cars() {
+async function cars(compact=false) {
   try {
     const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
+    // The UVs and plate coordinates refer to the source atlas. Halving both
+    // axes preserves those coordinates and saves ~12 MiB with mipmaps.
+    if(compact){
+      const atlas=document.createElement('canvas');
+      atlas.width=map.image.width/2;
+      atlas.height=map.image.height/2;
+      atlas.getContext('2d').drawImage(map.image,0,0,atlas.width,atlas.height);
+      map.image=atlas;
+      map.anisotropy=2;
+    }
     const cars=data.h.cars.map(c=>geos(data,c.geo));
     if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
     return {cars,still:carPaint(map,false),moving:carPaint(map,true)};
@@ -97,8 +107,8 @@ function plainScooters(compact=false){
   const g=scooterModel(compact);
   return {scoot:[g,g],scootM:tintPaint(new T.MeshStandardMaterial({vertexColors:true}))};
 }
-export async function loadCars(lite=false) {
-  if(lite)return {...plainCars(),...plainScooters(true)};
+export async function loadCars(lite=false,detail=true) {
+  if(lite)return {...(detail?await cars(true):plainCars()),...plainScooters(true)};
   const [fleet,bikes]=await Promise.all([cars(),scooter()]);
   return {...fleet,...bikes};
 }
