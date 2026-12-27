@@ -613,6 +613,7 @@ clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
 if(D.hujing)items.push(...hujingNorthPlants());
+W.shadeRoots(terrain,items);
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.

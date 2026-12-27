@@ -55,6 +55,7 @@ import {kangyiInfillModel} from './kangyi-infill.js';
 import {mingjiaModel} from './mingjia.js';
 import {waterClubModel} from './water-club.js';
 import {edgeMesh} from './terrain-edge.js';
+import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
 import {hospitalSite} from './hospital-courts.js';
@@ -531,6 +532,11 @@ export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
   g.computeVertexNormals();
   return g;
 }
+export function shadeRoots(terrain,items){
+  const {map}=terrain.material;
+  plantShade(map.image,box,items);
+  map.needsUpdate=true;
+}
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
@@ -552,13 +558,21 @@ export function makeTerrain(compact=false){
   const sites=siteBuildings(D);
   x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
   x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sites){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
-  grassMask(c,x);const map=tex(c,true,false),[dc,dg]=cv(512);dg.fillStyle='#808080';dg.fillRect(0,0,512,512);
-  for(let i=0;i<9000;i++){const X=r()*512,Y=r()*512,a=r()*7,l=6+r()*10;dg.strokeStyle=`rgba(${r()<.5?'25,28,20':'220,225,190'},.30)`;dg.lineWidth=1+r();dg.beginPath();dg.moveTo(X,Y);dg.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);dg.stroke()}
-  const det=tex(dc,false),gt=tex(photo('grass',128,.55,1),false),m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
-  m.onBeforeCompile=q=>{q.uniforms.det={value:det};q.uniforms.gt={value:gt};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position.xz;');
-    q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW;uniform sampler2D det,gt;').replace('#include <map_fragment>',`#include <map_fragment>
-    float dd=length(vViewPosition);float d1=texture2D(det,vW*.42).r,d2=texture2D(det,vW*.053).r,d3=texture2D(det,vW*.0071).r;
-    vec3 gc=texture2D(gt,vW*.29).rgb*.65+texture2D(gt,vW.yx*.083).rgb*.35;diffuseColor.rgb*=mix(vec3(1.),gc*2.,exp(-dd*.012))*mix(1.,.6+.8*d1,exp(-dd*.03))*(.55+.9*d2)*(.6+.8*d3);`)};
+  grassMask(c,x);
+  function* streets(){
+    for(const [k,w,p,,,line] of D.roads){
+      const points=pts(line);
+      yield [k,w,p,k===7?gardenRoad(points):points];
+    }
+  }
+  function* plots(){
+    for(const b of sites)if(b!==metroSite.underground&&!replacedGardenBuilding(b))yield pts(b[4]);
+    for(const {p} of gardenFootprints)yield p;
+  }
+  marginMask(x,s,box,streets(),plots());
+  const map=tex(c,true,false);
+  const m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
+  turfMaterial(m,tex(photo('grass',128,.55,1),false),rng(7524));
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;return mesh}
 // ---------- roads
 export const roads=[];
