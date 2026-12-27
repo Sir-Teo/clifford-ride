@@ -11,7 +11,7 @@ import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js'
 import {towerWalk,springWalks} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
 import {tileRepair} from './cqu-roofs.js';
-import {frontageIndex,frontage,frontagePaint} from './compact-frontages.js';
+import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {isOffice,isTerminal} from './north-landmarks.js';
 import {clubFootprint,clubParapet} from './water-club.js';
 
@@ -287,16 +287,16 @@ export function compactBlocks(tops,env){
     const [cx,cz]=p[0],sign=area<0?1:-1;
     const floors=Math.max(1,t.floors||Math.round((top-lo)/3.2)),home=st===0&&floors<=4;
     const seed=Math.abs(Math.round(cx*137+cz*321));
-    const stack=tower(t);
-    const wall=lin(stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
+    const stack=tower(t),row=match(t),site=row?.s;
+    const lake=row?.kind==='hujing'&&p.length===28&&t.flat&&floors===4;
+    const wall=lin(lake?'#e1effd':stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
     const skyline=compactWonderland(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground);
-    const row=match(t),site=row?.s;
     if(row)frontage(row,t,B,R,env);
-    // The Haojing terraces have broad straight casements and glazed side
-    // galleries above the garage. Keep the domestic arch atlas off them.
+    // Both Lake View and Haojing have straight casements. The home
+    // sheet still supplies their gates, garden walls and garages.
     const gallery=row?.kind==='hupan';
-    const facade=gallery?buf('compactTower',cx,cz):B;
+    const facade=gallery||lake?buf('compactTower',cx,cz):B;
     const threshold=stack&&towerWalk(stack,R,env);
     if(stack?.kind==='shan')shan=true;
     let y;
@@ -346,7 +346,14 @@ export function compactBlocks(tops,env){
           }
         }
       }
-      const entry=t.terrace||row?.kind==='cqu'?i===2:row?.kind==='hujing'?i===13:edge===i;
+      if(lake){
+        const face=hujingWall(site,t,i,bottom);
+        const a=[x,bottom,z],b=[X,bottom,Z],c=[X,y,Z],d=[x,y,z];
+        if(face?.id!==undefined)facade.quad(a,b,c,d,n,face.uv,wall,face.id,[.76,.76,1,1]);
+        else R.quad(a,b,c,d,n,face?.uv??plaster,wall,undefined,[.78,.78,1,1]);
+        continue;
+      }
+      const entry=t.terrace||row?.kind==='cqu'?i===2:edge===i;
       if(entry&&row?.kind==='cqu'){
         if(compactBayGlass(site,B,n))continue;
         // Mirror the two flats about a single shared stair. One atlas

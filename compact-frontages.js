@@ -95,7 +95,7 @@ const spans={gate:[1,95],blocks:[97,223],rail:[225,319],glass:[321,415],garage:[
 const coverColours={pale:'#e6e2d8',blue:'#97a6ab',dark:'#6d615a'};
 
 export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
-  const wall=lin('#f7f6ed'),v=s.side,step=lin('#e3d9c5');
+  const wall=lin(kind==='hujing'?'#e9f6ff':'#f7f6ed'),v=s.side,step=lin('#e3d9c5');
   const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
   const at=([x,z],h)=>[x,h,z];
   // Store only the outward face. The gate is a cut-out texture, so
@@ -259,4 +259,31 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
       if(tint.startsWith('#'))deck(sign*a*.57,5.7,a*.77,8.64,tint);
     }
   }
+}
+
+// 湖景居 has two handed flats sharing a stair. A short cheek carrying
+// condensers steps in from the blind tiled end. See hujing-block.js and
+// docs/hujing-evidence.md. Keep one quad per edge of the 28-point plan.
+export function hujingWall(s,t,i,bottom){
+  // Both sides step from 0 to 13 in hujing-site.js. The service court
+  // runs along the single remaining edge, facing the opposite stair row.
+  const edge=i===27?27:Math.min(i,26-i);
+  // Use the rectangular casements, utility shelves, loggias and entrance
+  // from the existing tower sheet. The very narrow jambs stay plain.
+  const type=edge===5?4:edge===2||edge===27?5:edge===8||edge===11?9:edge===13?2:0;
+  if(!type){
+    // The roof sheet has 8 horizontal courses and 16 ribs. Turn it a
+    // quarter turn on the blank end panel for 100 × 50 mm tile joints.
+    if(edge===0){
+      const h=(t.top-bottom)/.8;
+      return {uv:[[0,0],[0,5],[h,5],[h,0]]};
+    }
+    return;
+  }
+  // Mirror the utility window and shelf as a pair. The condenser is
+  // nearest the corner bedroom on both free ends of the terrace.
+  const [u,U]=edge===2?(i===2?[.09,.92]:[.92,.09]):[0,edge===27?8:1];
+  const id=(wallSeed(s.seed,i)&65520)+type;
+  const v=(bottom-t.lo)*4/(t.top-t.lo);
+  return {id,uv:[[u,v],[U,v],[U,4],[u,4]]};
 }

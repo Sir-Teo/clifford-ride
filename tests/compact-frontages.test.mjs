@@ -13,7 +13,7 @@ W.setData(data);
 W.prepRoads();
 const {D}=W;
 
-function build(){
+function build(tops=roofs){
   const cells={},walls=[],mats={},night=[],canopyLamps=[];
   const buf=m=>cells[m]??=new W.Buf();
   const noop=()=>{};
@@ -21,7 +21,7 @@ function build(){
   const previous=globalThis.document;
   try{
     globalThis.document={createElement:()=>({getContext:()=>ctx})};
-    compactBlocks(roofs,{D,buf,ground:W.ground,lin:W.lin,walls,mats,night,canopyLamps});
+    compactBlocks(tops,{D,buf,ground:W.ground,lin:W.lin,walls,mats,night,canopyLamps});
   }finally{
     if(previous===undefined)delete globalThis.document;
     else globalThis.document=previous;
@@ -41,6 +41,39 @@ test('the compact survey binds exact street rings and skips replacement homes on
     assert.equal(lookup(changed),undefined);
   }
   assert.deepEqual(count,{aqu:1035,bqu:738,cqu:590,equ:68,hujing:366,hupan:78,garden:124});
+});
+
+test('Lake View corners have square casements, mirrored AC shelves and blind tiled ends',()=>{
+  const lookup=frontageIndex(D,roofs);
+  const corners=roofs.filter(t=>{
+    const row=lookup(t);
+    return row?.kind==='hujing'&&[650,667].includes(row.s.road)&&t.p[0][0]>100;
+  });
+  assert.equal(corners.length,4);
+  for(const t of corners){
+    const {compactHome:gate,compactRoof:tile,compactTower:front}=build([t]).cells;
+    // Keep the iron gate and glass garden boundary on their original
+    // sheet, but never sample the arched window cells below that strip.
+    assert.ok(gate.nv>0);
+    for(let j=0;j<gate.nv;j++)assert.ok(gate.U[j*2+1]>.75);
+    const edges=new Map();
+    for(let j=0;j<front.nv;j+=4){
+      const i=t.p.findIndex(([x,z])=>Math.hypot(x-front.P[3*j],z-front.P[3*j+2])<.001);
+      edges.set(i,front.C[4*j+3]&15);
+      assert.equal(front.U[2*j+5],4);
+      if(i===2||i===24)assert.equal(front.U[j*2]<front.U[j*2+2],i===2);
+    }
+    assert.deepEqual([...edges],[[2,5],[5,4],[8,9],[11,9],[13,2],[15,9],[18,9],[21,4],[24,5],[27,5]]);
+    for(const i of [0,26]){
+      const [x,z]=t.p[i];
+      let tiled=false;
+      for(let j=0;j<tile.nv;j++){
+        if(Math.hypot(x-tile.P[j*3],z-tile.P[j*3+2])<.001&&tile.U[j*2]>15&&
+           Math.abs(tile.P[j*3+1]-t.top)<.001)tiled=true;
+      }
+      assert.ok(tiled,'blank tiled end '+i);
+    }
+  }
 });
 
 test('the entire compact export including gate panels and garage bays stays within budget',()=>{
