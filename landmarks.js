@@ -3,6 +3,7 @@ import {compactStreets} from './compact-streets.js';
 import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
+import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {trimBox} from './detail.js';
 import {makeJinfu} from './jinfu.js';
@@ -739,25 +740,21 @@ function metro(compact=false){
   }
 }
 // ---------- the lake
-function lake(){const wl=W.waters.find(w=>inside(w.o,300,600)),lv=wl?.y??ground(300,600)+1.5;
-  // beach on the island
-  {const g=new T.CircleGeometry(1,36).rotateX(-PI/2);put('plain',g,at(345,lv+.3,553.5,.06,0,-.04,[16,1,26]),'#d9cba6');put('plain',new T.CircleGeometry(1,30).rotateX(-PI/2),at(347,lv+.72,553.5,.06,0,-.03,[10,1,19]),'#e6dabb');patch(329,528,357,581,8,(g,w,d)=>{const P=[[1.5,27],[4,14],[13,3.5],[22,-1],[25,8],[26,24],[25,46],[18,51],[8,42]];g.fillStyle='#d9c79c';g.beginPath();P.forEach((p,i)=>{const n=P[(i+1)%P.length];g[i?'quadraticCurveTo':'moveTo'](...(i?[...p,(p[0]+n[0])/2,(p[1]+n[1])/2]:[(p[0]+n[0])/2,(p[1]+n[1])/2]))});g.quadraticCurveTo(...P[0],(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2);g.fill();g.globalCompositeOperation='source-atop';speck(g,w,d,5000,.06)},.12,.95);pavilion(352.5,556.5,3.4,3.4,2.6,.2,1.4,lv+.8);for(let i=0;i<6;i++){const z=537+i*6.4,x=337.5+Math.abs(i-2.5)*1.5;cyl('white',x,lv+.3,z,.05,2.5,WH,6);put('white',new T.ConeGeometry(1.6,.6,10,1,true),at(x,lv+2.9,z),['#d8432b','#f2c12e','#2b7fc9'][i%3])}}
-  const iy=Math.max(ground(418,575),lv+.4);pavilion(418,575,7,6,3.1,.1,2.2,iy);
-  // footbridge to the islet
-  // boat pier: tiled arched pavilion, jetty with fingers, pedal boats
-  lakePromenade({ground,box,beam,V,buf,cyl,solid,mats,items:lakeItems},lv);
-  const a=[557,789],b=[527,759];beam('plain',V(a[0],lv+.75,a[1]),V(b[0],lv+.75,b[1]),3.4,.22,'#a88a66');const r=rng(4),col=['#e0362c','#f2c12e','#2b7fc9','#f6f6f2','#ee7fa6','#3aa648'];
-  for(let i=0;i<6;i++){const t=.12+i*.16,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;for(const s of[-1,1]){const ex=x+s*6.4,ez=z-s*6.4;beam('plain',V(x,lv+.62,z),V(ex,lv+.62,ez),1.1,.16,'#b3966f');cyl('plain',ex,lv-1.5,ez,.13,2.8,'#6d5a42',8);for(const k of[.35,.8])for(const o of[1.7]){const X=x+(ex-x)*k+o*.7,Z=z+(ez-z)*k+o*.7,c=col[r()*6|0],q=PI/4+(r()-.5)*.3;put('white',new T.SphereGeometry(1,14,8,0,2*PI,PI/2,PI/2),at(X,lv+.42,Z,q,0,0,[.85,.55,1.5]),c);box('white',X,lv+.4,Z,1.3,.1,2.4,WH,q);if(r()<.6){for(const u of[-.55,.55])box('metal',X+u*Math.cos(q),lv+.5,Z-u*Math.sin(q),.05,1.3,.05,'#dddddd',q);box('white',X,lv+1.8,Z,1.45,.08,1.9,c,q)}else ball('white',X+Math.sin(q)*1.3,lv+1.2,Z+Math.cos(q)*1.3,.34,c,1.5)}}}
-  pool(571,803,579,813,0);for(const[x,z,w,d,ry]of[[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13,.1],[329,820,7,7.5,0],[437.5,819.5,6,6,0],[525,477,10,7,0]]){if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;if(w<5){const y=ground(x,z);for(let i=0;i<8;i++){const t=i*PI/4;cyl('white',x+Math.cos(t)*3.2,y-.3,z+Math.sin(t)*3.2,.22,4,WH,12);solid(x+Math.cos(t)*3.2,z+Math.sin(t)*3.2,.4,.4)}cyl('white',x,y+3.6,z,3.8,.5,WH,28);put('tile',new T.SphereGeometry(3.3,24,10,0,2*PI,0,PI/2),at(x,y+4.1,z),'#ffd9c4');cyl('pave',x,y-.3,z,4.4,.5,[1,1,1],28)}else{const y=ground(x,z);box('plain',x,y-.5,z,w,4.2,d,'#f1e4cc',ry);solid(x,z,w,d,ry);for(let i=0;i<4;i++){const u=(i-1.5)*w/4.4;for(const s of[-1,1])box('glass',x+u*Math.cos(ry)+s*d/2*Math.sin(ry),y+.9,z-u*Math.sin(ry)+s*d/2*Math.cos(ry),2.4,1.9,.12,[.8,.9,.95],ry)}hip(x,y+3.65,z,w+2.4,d+2.4,3.4,ry)}}
-  const G=(x,z)=>Math.max(ground(x,z),lv+.35),slab=(x0,z0,x1,z1,c,draw)=>patch(x0,z0,x1,z1,8,(g,w,d)=>{if(draw)draw(g,w,d);else{g.fillStyle=c;g.beginPath();g.roundRect(0,0,w,d,2);g.fill()}g.globalCompositeOperation='source-atop';speck(g,w,d,w*d*3|0,.06)},.06),disk=(c1,c2,k=.6)=>(g,w,d)=>{g.fillStyle=c1;g.beginPath();g.ellipse(w/2,d/2,w/2,d/2,0,0,7);g.fill();g.fillStyle=c2;g.beginPath();g.ellipse(w/2,d/2,w/2*k,d/2*k,0,0,7);g.fill()};
-  // north shore: wading pool, sand clearing, lookout shelter
-  slab(258,387,280,409,'',disk('#cdbb95','#9fd0e4',.82));{const y=G(269,398);fountain(269,398,3.4,2);for(let i=0;i<5;i++){const a=i*1.26+.4;put('white',new T.SphereGeometry(1.1,14,8,0,2*PI,0,PI/2),at(269+Math.cos(a)*7,y+.05,398+Math.sin(a)*7),['#e8b23a','#d9574a','#4f9d6a'][i%3])}}
-  slab(407,384,427,397,'',disk('#cbb98f','#dcc99c'));slab(379,388,397,412,'',disk('#bfae8c','#cdbf9f'));{const y=G(388,398);for(let i=0;i<8;i++){const t=i*PI/4;cyl('white',388+Math.cos(t)*3.2,y-.3,400+Math.sin(t)*3.2,.2,3.7,WH,12);solid(388+Math.cos(t)*3.2,400+Math.sin(t)*3.2,.4,.4)}put('white',new T.TorusGeometry(3.3,.3,8,30).rotateX(PI/2),at(388,y+3.5,400),WH);put('tile',new T.ConeGeometry(4.1,1.9,24),at(388,y+4.6,400),'#c9b8a8')}
-  // south shore: beach volleyball court, the round tank garden, stone edges
-  slab(334,827.5,374,846.5,'',(g,w,d)=>{g.fillStyle='#c9814f';g.fillRect(0,2,9,14);g.fillStyle='#dcbc7c';g.beginPath();g.roundRect(4,0,w-4,d,2.5);g.fill();g.strokeStyle='#2f66a8';g.lineWidth=.1;g.strokeRect(12,5,16,8)});for(const z of[831.5,841.5]){const y=G(354,z);cyl('metal',354,y,z,.06,2.6,'#dddddd',8);solid(354,z,.2,.2)}box('rail',354,G(354,836.5)+1.5,836.5,.03,.9,10,[.9,.9,.9]);
-  slab(251,827,273,849,'',disk('#b98f6a','#3a4138',.72));for(let i=0;i<5;i++)box('plain',255.5+i*3.2,G(262,838)+.05,838,1.1,.35,13-Math.abs(i-2)*3,'#8b6a4c');
+function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false){
+  if(!wl)return;
+  const lv=wl.y;
+  const site={ground,box,beam,V,buf,cyl,solid,mats,items:lakeItems};
+  lakePromenade(site,lv);
+  lakeRecreation({...site,compact,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
   // a low stone edge all round the water, with a rail on the promenade side
-  const E=wl?.o||[];for(let i=0;i<E.length;i++){const a=E[i],b=E[(i+1)%E.length],d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<1)continue;beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');if(a[0]>536&&a[1]>700&&a[1]<790){const n=Math.ceil(d/2.2);for(let k=0;k<n;k++){const t=k/n;box('white',a[0]+(b[0]-a[0])*t,lv+.4,a[1]+(b[1]-a[1])*t,.14,1,.14,WH)}beam('white',V(a[0],lv+1.35,a[1]),V(b[0],lv+1.35,b[1]),.1,.1,WH);beam('white',V(a[0],lv+.9,a[1]),V(b[0],lv+.9,b[1]),.06,.06,WH)}}}
+  const E=wl.o;
+  for(let i=0;i<E.length;i++){
+    const a=E[i],b=E[(i+1)%E.length];
+    if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)continue;
+    beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');
+    if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin},a,b,lv);
+  }
+}
 // small shapes used thousands of times: made once, then copied into the shared buffers
 const GLOBE=new T.SphereGeometry(1,10,7),POT=new T.CylinderGeometry(1.3,1,1.85,8);
 const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=W.details&&mat==='plain'?W.details.batch(mat,x,z,W.Buf):buf(mat,x,z),p=o.attributes.position.array,n=o.attributes.normal.array,u=o.attributes.uv.array,k=b.nv,I=o.index.array;for(let i=0;i<p.length/3;i++)b.v(x+p[i*3]*s,y+p[i*3+1]*s,z+p[i*3+2]*s,n[i*3],n[i*3+1],n[i*3+2],u[i*2]*s*2,u[i*2+1]*s*2,c[0],c[1],c[2]);for(let i=0;i<I.length;i+=3)b.tri(k+I[i],k+I[i+1],k+I[i+2])};
@@ -934,9 +931,9 @@ export function compactLandmarks(scene){
   const site={ground,box,buf,lin,sign:smallSign,solid,cyl,walls,mats,rng};
   ({hupanPlants,equGround}=compactStreets({...site,roads:W.roads,D:W.D}));
   compactRetail(site);
-  const lake=W.waters.find(w=>inside(w.o,300,600));
-  if(lake){
-    lakePromenade({...site,beam,V,items:lakeItems},lake.y);
+  const mainLake=W.waters.find(w=>inside(w.o,300,600));
+  if(mainLake){
+    lake(mainLake,true);
     compactCrowns({tops,box,buildings:W.D.buildings});
   }
   if(W.D.hospitalNorth){
