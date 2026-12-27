@@ -57,7 +57,7 @@ async function run(browser,quality){
   const lake=await render('lakeview');
   await nightFrame(page,quality,'lakeview');
   assert.ok(Math.abs(lake.eye[0]-280)<.01&&Math.abs(lake.eye[2]-739.6)<.01);
-  const {landmarkViews,hongfuViews,jinshanViews,lakeViews,shoreViews,xueyuanViews}=await import('../photo-views.js');
+  const {landmarkViews,hongfuViews,jinshanViews,lakeViews,shoreViews,xueyuanViews,hongfuDetailViews,squareViews}=await import('../photo-views.js');
   // The standalone file has no sibling ES modules. Use the same map
   // in Node so height checks also work without a local HTTP server.
   const W=await import('../world.js');
@@ -168,7 +168,7 @@ async function run(browser,quality){
   await page.click('#bMap');
   await render('overview',60);
   const {rideStart}=await import('../ride-starts.js');
-  for(const [hash,[,,start]] of Object.entries({...lakeViews,...shoreViews,...xueyuanViews})){
+  for(const [hash,[,,start]] of Object.entries({...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews})){
     await page.click('#bPlaces');
     await page.click('#photoViews');
     await select.selectOption(hash);

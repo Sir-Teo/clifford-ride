@@ -199,9 +199,13 @@ function canopy(W,index){
     }
     line(W,point(u,ridge,bottom),point(u,ridge,y(u,ridge)-.18),.094,.094,zinc);
     if(j%2===1){
-      const [x,z]=P(u,ridge);
-      W.box('metal',x,bottom-.22,z,.26,.16,1.78,metalTone(ridge),yaw);
-      W.box('yardFluorescent',x,bottom-.275,z,.2,.054,1.65,cream,yaw);
+      // Mount the lamps on the cross beams, clear of the posts.
+      for(const v of south?[ridge]:[ridge,b-.99]){
+        const [x,z]=P(u,v);
+        W.box('metal',x,bottom-.22,z,.26,.16,1.78,metalTone(ridge),yaw);
+        W.box('yardFluorescent',x,bottom-.275,z,.2,.054,1.65,cream,yaw);
+        W.canopyLamps?.push({x,z,h:bottom-.275-W.ground(x,z)});
+      }
     }
   }
   const samples=p.map(local);

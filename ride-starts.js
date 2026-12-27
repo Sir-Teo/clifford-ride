@@ -22,6 +22,9 @@ const starts={
   '#terminal':[750.893611,-887.251373,1.931633],
   '#club':[617.623649,-873.092641,3.136648],
   '#mingwang':[843.066976,-756.80506,-2.770489],
+  '#shelters':[255,-920.5,1.3295],
+  '#depotlane':[205,-891.2,-1.80596],
+  '#huoliwalk':[37,-638.6,0],
   '#busyard':[243.875159,-912.842426,1.428899],
   '#office':[739.523759,-903.970709,-1.399232],
   '#yardride':[305,-91.2,Math.PI],
@@ -103,8 +106,11 @@ export const districts=[
     ['wonderland','Clifford Wonderland mall','祈福缤纷世界'],
     ['mingwang','Mingwang shopping street','祈福名望天下'],
     ['busyard','Former bus terminal','原祈福巴士总站'],
+    ['shelters','Former terminal · South aisle','原祈福巴士总站 · 南通道'],
     ['yard','Vehicle depot','车场'],
+    ['depotlane','Vehicle depot · Canopy lane','车场 · 棚下通道'],
     ['huoli','Huoli Garden','活力花园'],
+    ['huoliwalk','Huoli Garden · Promenade','活力花园 · 滨水步道'],
     ['mingdu','Mingdu gateway','祈福名都']
   ]],
   ['Schools and sport','学校与运动场',[

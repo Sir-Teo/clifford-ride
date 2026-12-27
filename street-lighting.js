@@ -11,7 +11,7 @@ export function lensPosition(lamp){
 // A single-channel ground light map keeps every row of lamps visible beyond
 // the four lights that shade moving characters. Approximate a downward beam
 // incident on a horizontal surface, with a soft cutoff at a 0.96 rad cone.
-const height=6.4,radius=height*Math.tan(.96);
+const height=6.4;
 function smooth(t){
   t=Math.min(1,Math.max(0,t));
   return t*t*(3-2*t);
@@ -22,14 +22,15 @@ export function bakeStreetLights(lenses,box,width=2048){
   const rows=Math.ceil(width*(south-north)/(east-west));
   const sx=width/(east-west),sz=rows/(south-north);
   const data=new Uint8Array(width*rows);
-  for(const {x,z} of lenses){
+  for(const {x,z,h=height} of lenses){
+    const radius=h*Math.tan(.96);
     const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
     const i0=Math.max(0,Math.ceil(cx-radius*sx)),i1=Math.min(width-1,Math.floor(cx+radius*sx));
     const j0=Math.max(0,Math.ceil(cz-radius*sz)),j1=Math.min(rows-1,Math.floor(cz+radius*sz));
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
       const d2=((i-cx)/sx)**2+((j-cz)/sz)**2;
       if(d2>=radius*radius)continue;
-      const cos=height/Math.sqrt(height*height+d2);
+      const cos=h/Math.sqrt(h*h+d2);
       const light=cos**3*smooth((radius-Math.sqrt(d2))/(radius*.4));
       const index=j*width+i;
       data[index]=Math.min(255,data[index]+Math.round(180*light));
@@ -42,7 +43,9 @@ export function bakeStreetLights(lenses,box,width=2048){
 // lights within 34 m. The fifth closest lens defines the cutoff in a cluster.
 export function localLights(lenses,ground){
   const grid=spatialHash(40);
-  for(const {x,z} of lenses)grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+height});
+  for(const {x,z,h=height} of lenses){
+    grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+h,gain:Math.min(1,h*h/(height*height))});
+  }
   return (x,z,lights)=>{
     const candidates=[];
     for(const p of grid.get(x,z)){
@@ -55,13 +58,15 @@ export function localLights(lenses,ground){
       const c=candidates[i];
       if(!c){light.intensity=0;return}
       light.position.set(c.p.x,c.p.y,c.p.z);
-      light.intensity=32*smooth((cutoff-c.d)/Math.max(.01,cutoff*.38));
+      light.intensity=32*c.p.gain*smooth((cutoff-c.d)/Math.max(.01,cutoff*.38));
     });
   };
 }
 
-export function streetLighting(lamps,box,ground,mats,lights){
-  const lenses=lamps.map(lensPosition);
+export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
+  // Under a canopy the fitting is already at the measured centre. It
+  // has no street bracket, and its mounting height sets the pool size.
+  const lenses=lamps.map(lensPosition).concat(fixtures);
   const {width,rows,data}=bakeStreetLights(lenses,box);
   const field=new T.DataTexture(data,width,rows,T.RedFormat);
   field.magFilter=T.LinearFilter;

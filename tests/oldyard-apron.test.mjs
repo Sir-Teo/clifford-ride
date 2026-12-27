@@ -76,3 +76,13 @@ test('the opening across the island is paved up to road 286, without grass or tr
   }
   assert.ok(!yardApronBlocked({x:246,z:-931,k:0}));
 });
+
+test('the west opening cuts both kerbs of lane 538 and joins the east side of Xueyuan',()=>{
+  const cuts=W.kerbCuts([]);
+  for(const z of [-926,-923,-920]){
+    const x=235.8-(z+912.8)*4.3/31.7;
+    assert.ok(cuts(x+3,z,W.roads[286],-.05));
+    for(const edge of [249.8,255.4])assert.ok(cuts(edge,z,W.roads[538],-.05));
+  }
+  for(const edge of [250.5,256.2])assert.ok(!cuts(edge,-935,W.roads[538],-.05));
+});

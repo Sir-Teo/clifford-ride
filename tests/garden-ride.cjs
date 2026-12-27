@@ -117,7 +117,9 @@ async function run(browser,label){
   assert.equal(await page.locator('#journey,#guidedRides,#bCruise,#tip').count(),0);
   // A short start check can pass even when the kerb or a newly added
   // porch blocks the far end. Ride through the measured section.
-  const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64}[label];
+  const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64,
+    '#wonderland':119,'#mingwang':45,'#huoli':42,'#yard':44,'#busyard':47,
+    '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
     await page.keyboard.down('w');
     const leg=await page.evaluate(({start,distance})=>{
@@ -134,6 +136,39 @@ async function run(browser,label){
     await page.keyboard.up('w');
     assert.ok(leg.advance>=distance&&leg.drift<.1,label+' '+JSON.stringify(leg));
     console.log('Rode',label,distance,'m');
+  }
+  if(label==='#huoliwalk'){
+    // Steer through the bends between the pools using ordinary key
+    // events. The first straight leg ends on the first bridge span.
+    const {huoliMap}=await import('../huoli-lake.js');
+    const crossing=await page.evaluate(tracks=>{
+      const b=ride.bike;
+      const held=new Set();
+      function key(name,down){
+        if(held.has(name)===down)return;
+        document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:name,bubbles:true}));
+        if(down)held.add(name);else held.delete(name);
+      }
+      function centre(z){
+        for(const [[x1,z1],[x2,z2]] of tracks)
+          if(z>=z2)return x1+(x2-x1)*(z-z1)/(z2-z1);
+        return tracks.at(-1)[1][0];
+      }
+      let deviation=0;
+      for(let i=0;i<640&&b.z> -736.5;i++){
+        const aim=Math.atan2(centre(b.z-2.35)-b.x,2.35);
+        const turn=aim-b.h-.13*b.v*Math.tan(b.st)/1.12;
+        key('w',b.v<2.85);
+        key('s',b.v>3.5);
+        key('a',turn<-.035);key('d',turn>.035);
+        ride.tick(.05);
+        deviation=Math.max(deviation,Math.abs(b.x-centre(b.z)));
+      }
+      for(const k of held)key(k,false);
+      return {x:b.x,z:b.z,deviation};
+    },huoliMap.tracks);
+    console.log('Huoli crossing',crossing);
+    assert.ok(crossing.z<=-736.5&&crossing.deviation<1.05,JSON.stringify(crossing));
   }
   if(button){
     // Exercise real touch events, including cancellation without a pointerup.

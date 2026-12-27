@@ -701,7 +701,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
   if(centre){
     // The illuminated lattice sits in deep shade under the north towers.
     goldScreen();
-    const retail={...site,SHOPS,plants:PLANTS};
+    const retail={...site,canopyLamps,SHOPS,plants:PLANTS};
     wonderlandFront(centre,retail);
     wonderlandWest(centre,retail);
     lakeItems.push(...wonderlandSouth(centre,retail));
@@ -908,6 +908,7 @@ export function makeGarden(compact=false){
   gardenLane({compact,ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 
+export const canopyLamps=[];
 export let lakeItems=[],westItems=[],estatesPlants=[],clubPlants=[];
 export let mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[];
 export let equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[];
@@ -929,7 +930,7 @@ function compactRetail(site){
     g.scale(.5,.5);
     return [c,g];
   };
-  const retail={...W,...site,night,cv:smallCanvas,tx,SHOPS,plants:PLANTS};
+  const retail={...W,...site,canopyLamps,night,cv:smallCanvas,tx,SHOPS,plants:PLANTS};
   const centre=tops.find(t=>t.mall);
   if(W.D.fuyi)lakeItems.push(...makeFuyi(retail));
   if(!centre)return;
@@ -985,7 +986,7 @@ export function compactLandmarks(scene){
   }
   northernApproaches(north);
   metro(true);
-  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(north));
+  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard({...north,canopyLamps}));
   const centre=tops.find(t=>t.mall);
   if(centre){
     wonderlandFront(centre,north);
@@ -1054,7 +1055,7 @@ export function makeLandmarks(scene){
   if(annex)lakeItems.push(...buildHuoliAnnex(site,annex));
   if(W.D.fuyi)lakeItems.push(...makeFuyi(site));
   if(W.D.waterClub)lakeItems.push(...clubPool(site));
-  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard(site));
+  if(W.D.vehicleYard)lakeItems.push(...makeVehicleYard({...site,canopyLamps}));
   if(W.D.lakeStreet)lakeItems.push(...makeLakeStreet(site));
   if(W.D.xiaofeng){
     makeXiaofengTowers(site);

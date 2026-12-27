@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {rideStart,districts} from '../ride-starts.js';
-import {xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
+import {hongfuDetailViews,squareViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
 import {inJunction} from '../fuhua-junction.js';
 
 W.setData(data);W.prepRoads();
@@ -38,7 +38,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','parkride','kindergate','playride','hupangap','northbank','southcourt','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{
@@ -71,4 +71,25 @@ test('school and Lüyi Garden photographs have a nearby ride and a standing came
   const lawn=rideStart('#schoolcourt'),turn=rideStart('#turn18');
   assert.equal(lawn.z,-152.45);
   assert.ok(Math.sin(lawn.h)>.99&&Math.sin(turn.h)<-.99);
+});
+
+test('the Hongfu, yard and Huoli views hand off to distinct dry ride starts',()=>{
+  for(const [hash,view] of Object.entries({...hongfuDetailViews,...squareViews})){
+    const [en,zh,start]=view,bike=rideStart(start);
+    assert.equal(landmarkViews[hash],view);
+    assert.ok(en&&zh&&bike&&!gardenNames[hash]&&!photoNames[hash]&&!rideStart(hash));
+    const {x,z,yaw,p,d,focus,fov}=landmarkLook(hash,W.ground,W.metroSite,W.tunnel);
+    const a=x+Math.sin(yaw)*Math.cos(p)*d,b=z+Math.cos(yaw)*Math.cos(p)*d;
+    const height=W.ground(x,z)+focus+Math.sin(p)*d;
+    assert.ok(Number.isFinite(height)&&fov>=40&&fov<=66);
+    assert.ok(!W.inWater(bike.x,bike.z),hash);
+    if(start==='#hongfutunnel'){
+      const s={'#buslanes':12,'#jetfans':150,'#hosecabinet':190}[hash];
+      const q=W.tunnel.sample(s),offset=s===190?.31:0;
+      assert.ok(Math.hypot(a-q.x+q.v*offset,b-q.z-q.u*offset)<.001);
+      assert.ok(Math.abs(height-q.y-(s===190?1.55:1.65))<.001);
+    }
+    if(hash==='#oldentrance')assert.ok(a<251&&Math.sin(-yaw)>.99);
+    if(hash==='#depotroofs')assert.ok(p>1.45&&height>130);
+  }
 });

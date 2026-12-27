@@ -8,7 +8,8 @@ import {vehicleYardModel,vehicleYardMap,vehicleYardBlocked,vehicleYardLift,
 W.setData(data);
 W.prepRoads();
 const D=vehicleYardModel(W.D),mesh={},tops=[],solids=[],spans=[],boxes=[];
-const plants=makeVehicleYard({...W,D,tops,buf:key=>mesh[key]??=new W.Buf(),
+const canopyLamps=[];
+const plants=makeVehicleYard({...W,D,tops,canopyLamps,buf:key=>mesh[key]??=new W.Buf(),
   solid:(...q)=>solids.push(q),beam:(...q)=>spans.push(q),box:(...q)=>boxes.push(q)});
 const lift=(x,z)=>vehicleYardLift(x,z,W.ground);
 const distance=([u,v,w,d,r],x,z)=>{
@@ -123,6 +124,12 @@ test('the north parking strip has grounded cars, a low curb and a clear service 
       assert.equal(lift(x,z),.078);
     }
   }
-  assert.equal(boxes.filter(([m])=>m==='yardFluorescent').length,14);
+  const bulbs=boxes.filter(([m])=>m==='yardFluorescent');
+  assert.equal(bulbs.length,21);
+  assert.equal(canopyLamps.length,bulbs.length);
+  for(const [i,[,x,y,z]] of bulbs.entries()){
+    assert.deepEqual(canopyLamps[i],{x,z,h:y-W.ground(x,z)});
+    assert.ok(canopyLamps[i].h>3.5&&canopyLamps[i].h<7);
+  }
   assert.ok(W.night.some(([mat,power])=>mat===W.mats.yardFluorescent&&power>1));
 });

@@ -19,7 +19,7 @@ function seafood(g,w,h){
   g.restore();
 }
 
-export function gateSix({base,block,word,panel,at},{solid},top){
+export function gateSix({base,block,word,panel,at},{solid,canopyLamps,ground},top){
   const g=base(369)+.1;
   panel(363,374,g-.26,6.2,.067,'#1d1716','white');
   panel(365,372,g+.07,3.46,.107,'#594c48','streetWindow',
@@ -36,7 +36,11 @@ export function gateSix({base,block,word,panel,at},{solid},top){
   block(364.7,372.3,31.52,.71,1.65,3.33,'#692b1c');
   block(364.7,372.3,31.66,.52,3.34,.17,'#ad4027','metal');
   for(let i=0;i<6;i++)block(364.7,372.3,31.46,.074,.43+i*.47,.12,'#522d27','metal');
-  for(const x of [365.6,371.4])block(x-.42,x+.42,31.43,.057,2.7,.067,paper,'goldScreen');
+  for(const u of [365.6,371.4]){
+    block(u-.42,u+.42,31.43,.057,2.7,.067,paper,'goldScreen');
+    const [x,y,z]=at(u,31.43,2.7);
+    canopyLamps?.push({x,z,h:y-ground(x,z)});
+  }
   panel(364.7,372.3,32.2,top-32.2,.25,'#30475d');
   for(let j=0;j<=5;j++){
     const x=364.7+j*1.52;
@@ -47,11 +51,12 @@ export function gateSix({base,block,word,panel,at},{solid},top){
 
 // Red piers, a broad aluminium lid, three seats and a turquoise hanging
 // plate. The bus numbers record a photograph, not a current timetable.
-export function stopShelter({box,solid,ground,sign},kerb){
+export function stopShelter({box,solid,ground,sign,canopyLamps},kerb){
   const x=382.16,z=kerb(x)-5.69,g=ground(x,z)+.1;
   const b=(u,y,v,w,h,d,c,m='metal')=>box(m,x+u,g+y,z+v,w,h,d,c,0);
   b(0,2.94,0,5.6,.18,1.94,steel);
   b(0,2.902,.62,4.85,.042,.09,paper,'goldScreen');
+  for(const u of [-1.45,0,1.45])canopyLamps?.push({x:x+u,z:z+.62,h:g+2.902-ground(x+u,z+.62)});
   for(const s of [-1,1]){
     const u=s*2.24;
     b(u,-.18,0,.51,3.13,.68,red,'redCourse');

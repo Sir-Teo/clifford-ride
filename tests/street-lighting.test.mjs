@@ -80,3 +80,15 @@ test('the fifth lamp fades the fourth before it changes slots',()=>{
   update(100,0,lights);
   assert(lights.every(l=>l.intensity===0));
 });
+
+test('shelter downlights keep their mounting height and narrower footprint',()=>{
+  const box=[-15.5,15.5,-15.5,15.5],lamp={x:0,z:0,h:3};
+  const field=bakeStreetLights([lamp],box,31).data,centre=15*31+15;
+  assert.equal(field[centre],180);
+  assert.ok(field[centre+2]>0);
+  assert.equal(field[centre+5],0);
+  const light={position:{set(x,y,z){Object.assign(this,{x,y,z})}}};
+  localLights([lamp],()=>26)(0,0,[light]);
+  assert.equal(light.position.y,29);
+  assert.ok(light.intensity>6&&light.intensity<8);
+});

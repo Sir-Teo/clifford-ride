@@ -162,9 +162,32 @@ export const xueyuanViews={
   '#pairedporch':['9th Street · Paired houses','九街 · 双拼住宅','#ride9'],
   '#diamondrail':['9th Street · Detached house','九街 · 独栋住宅','#ride9']
 };
+export const hongfuDetailViews={
+  '#buslanes':['Hongfu Tunnel · Bus lanes','鸿福隧道 · 客车专用道','#hongfutunnel'],
+  '#jetfans':['Hongfu Tunnel · Jet fans','鸿福隧道 · 射流风机','#hongfutunnel'],
+  '#hosecabinet':['Hongfu Tunnel · Hose cabinet','鸿福隧道 · 消防箱','#hongfutunnel'],
+  '#foodsix':['Clifford Food Street · Gate 6','祈福食街 · 6号门','#wonderland'],
+  '#mallstop':['Wonderland · Bus shelter','祈福缤纷世界 · 巴士上落点','#wonderland'],
+  '#parkdrive':['Wonder Park · Parking entrance','动感乐园 · 停车场入口','#wonderland'],
+  '#wonderlandii':['Mingwang · Glass bridge','名望天下 · 玻璃连廊','#mingwang'],
+  '#birdcourt':['Mingwang · Bird sculpture','名望天下 · 飞鸟雕塑','#mingwang']
+};
+export const squareViews={
+  '#oldroofline':['Former terminal · Three roofs','原祈福巴士总站 · 三排车棚','#busyard'],
+  '#oldentrance':['Former terminal · Xueyuan Road','原祈福巴士总站 · 学院路入口','#busyard'],
+  '#southaisle':['Former terminal · South aisle','原祈福巴士总站 · 南通道','#shelters'],
+  '#depotroofs':['Vehicle depot · Folded roofs','车场 · 锯齿形棚顶','#depotlane'],
+  '#depotbays':['Vehicle depot · Diagonal bays','车场 · 斜列车位','#depotlane'],
+  '#northparking':['Vehicle depot · North curb','车场 · 北侧车位','#yard'],
+  '#huolientry':['Huoli Garden · Entrance','活力花园 · 大门','#huoliwalk'],
+  '#butterflygate':['Huoli Garden · Butterfly sign','活力花园 · 蝴蝶门牌','#huoliwalk'],
+  '#poolcrossing':['Huoli Garden · Footbridge','活力花园 · 水上步道','#huoliwalk'],
+  '#stonepair':['Huoli Garden · Stone elephants','活力花园 · 石象','#huoliwalk']
+};
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
-  ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews};
+  ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
+  ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews]];
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -184,10 +207,35 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     const rad=Math.PI/180;
     // A narrow entrance photograph should retain its framing after
     // resizing to another wide screen. Only widen it on tall displays.
-    const span=Object.hasOwn(xueyuanViews,hash)?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
+    const span=(Object.hasOwn(xueyuanViews,hash)||Object.hasOwn(squareViews,hash)||Object.hasOwn(hongfuDetailViews,hash))
+      ?Math.min(84,2*Math.atan(Math.tan(fov*rad/2)*1.65)/rad):84;
     return standing(x,z,y,(heading>180?360-heading:-heading)*rad,-tilt*rad,d,fov,span);
   };
   switch(hash){
+    case '#buslanes':
+    case '#jetfans':
+    case '#hosecabinet':{
+      if(!tunnel)return;
+      const [s,offset,lift,turn,up,d,fov]=hash==='#buslanes'?[12,0,1.65,0,-6,20,54]:
+        hash==='#jetfans'?[150,0,1.65,0,11,14,56]:[190,.31,1.55,50,0,5,56];
+      const q=tunnel.sample(s),rad=Math.PI/180;
+      return standing(q.x-q.v*offset,q.z+q.u*offset,q.y+lift,-q.h-turn*rad,-up*rad,d,fov,84);
+    }
+    case '#foodsix':return street(371,-609.8,2.42,351,23,14.3,65);
+    case '#mallstop':return street(385,-610,2.42,346,7,11.8,56);
+    case '#parkdrive':return street(475,-608,2.42,0,14,15,64);
+    case '#wonderlandii':return eye(751,-611,34.6,325,6,25,40);
+    case '#birdcourt':return eye(778,-615,35.15,21,5,18,44);
+    case '#oldroofline':return eye(217,-907,62,73,-29,86,53);
+    case '#oldentrance':return eye(245,-920,21.34,81,8,18.9,61);
+    case '#southaisle':return eye(310,-934,21.55,114,6,20,59);
+    case '#depotroofs':return eye(128,-880,145,0,-86,123,49);
+    case '#depotbays':return eye(152,-878,19.77,347,1,9,52);
+    case '#northparking':return eye(181,-927,21,249,-5,24,53);
+    case '#huolientry':return eye(38.4,-597.55,23.99,2,6,16,48);
+    case '#butterflygate':return eye(37.7,-603.2,23.33,10,5,8,48);
+    case '#poolcrossing':return eye(39.6,-688,22.21,350,1,15,60);
+    case '#stonepair':return eye(-14.1,-704,21.74,34,1,14,40);
     case '#xueyuanentry':return eye(238.01,-539.75,24.523,173,7,19,62);
     case '#ticketwindow':return eye(237.8,-524.6,24.537,116,2,7,68);
     case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
