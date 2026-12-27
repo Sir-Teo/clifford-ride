@@ -93,3 +93,8 @@ test('warm light reaches the path and both figures, leaving the ends in shade',(
   assert.ok(batches.scutes.C.some((v,i)=>i%4===3&&v>5000));
   assert.ok(batches.walkLens.C.subarray(0,batches.walkLens.nv*4).every((v,i)=>i%4!==3||v===65535));
 });
+
+test('park planting stays separate from the uphill clipped hedge',()=>{
+  assert.ok(batches.qianseLeaves.nv>10000);
+  assert.equal(batches.walkLeaves,undefined);
+});

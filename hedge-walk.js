@@ -1,5 +1,6 @@
 // Photo 2 supplies the planting and paving details. This stretch of
 // 绿怡十七街 is an illustrative setting, not a geolocation of the photo.
+import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import * as T from './lib/three.module.min.js';
 
 const start=-69.45,offset=3.67;
@@ -75,12 +76,28 @@ function matches(roads){
   return r?.n==='绿怡十七街'&&r.w===4.6&&r.p.join()==='-84,-555.3,99.7,-554.6';
 }
 
+function bracketLights(ground){
+  const [x,z]=point(9.15,5.75),y=ground(x,z);
+  return [-1,1].map(s=>[x+s*.98,y+1.92,z-.363]);
+}
+
 export function hedgeWalk(W){
   if(!matches(W.roads))return [];
   leaves(W);
   const random=W.rng(5992),items=[];
   const batch=m=>W.buf(m,start,-552);
-  const stone=batch('lane'),loam=batch('plain'),plants=batch(W.mats.walkBlade?'walkBlade':'white');
+  const {mats,night}=W;
+  if(mats.walkLeaves){
+    // Use the aggregate maps without the lane shader. The lane uses the
+    // spare vertex channel for road widths, these flags use it for light.
+    mats.hedgeFlags=mats.lane.clone();
+    mats.hedgePost=mats.plain.clone();
+    mats.hedgePost.onBeforeCompile=mats.plain.onBeforeCompile;
+    mats.hedgeGlobe=new T.MeshStandardMaterial({color:0xfff2d9,emissive:0xffdaa0,emissiveIntensity:0});
+    night.push([mats.hedgeGlobe,1.83]);
+    gardenReceiver(mats.hedgePost,night,.68);
+  }
+  const stone=batch(mats.hedgeFlags?'hedgeFlags':'lane'),loam=batch('plain'),plants=batch(W.mats.walkBlade?'walkBlade':'white');
   const hedge=batch(W.mats.walkLeaves?'walkLeaves':'hedge');
   const pos=(d,u,h)=>{
     const [x,z]=point(d,u);
@@ -211,12 +228,19 @@ export function hedgeWalk(W){
     const [x,z]=point(d,1.36);
     items.push({x,z,k:4,parkModel,c,s:(d<15?-1:1)*Math.PI/2-.004});
   }
+  if(mats.hedgeFlags){
+    const lights=bracketLights(W.ground);
+    for(const [b,m] of [[stone,mats.hedgeFlags],[hedge,mats.walkLeaves],[plants,mats.walkBlade]]){
+      bakeGardenLight(b,lights);
+      gardenReceiver(m,night,.76);
+    }
+  }
   return items;
 }
 
 // The photo shows a striped marker at a break in the hedge and small
 // white globes on dark brackets. Position the gate in the side passage.
-export function walkFurniture({roads,ground,box,cyl,ball,solid}){
+export function walkFurniture({roads,ground,box,cyl,ball,solid,mats,buf}){
   if(!matches(roads))return;
   for(const [d,u] of [[10,2.69],[16.4,2.72]]){
     const [x,z]=point(d,u),y=ground(x,z)+.1;
@@ -224,15 +248,16 @@ export function walkFurniture({roads,ground,box,cyl,ball,solid}){
     cyl('metal',x,y,z,.068,.09,'#49443f',9);
   }
   const stone='#e6e1d6',bronze='#433e36',d=9.15,[x,z]=point(d,5.75),y=ground(x,z);
-  for(const s of [-1,1]){
-    const a=x+s*.98;
-    box('plain',a,y-.23,z,.33,2.41,.36,stone);
-    box('plain',a,y+2.17,z,.41,.08,.42,'#bbb6a7');
+  const lights=bracketLights(ground),post=mats?.hedgePost?'hedgePost':'plain';
+  for(const [a,h,b] of lights){
+    box(post,a,y-.23,z,.33,2.41,.36,stone);
+    box(post,a,y+2.17,z,.41,.08,.42,'#bbb6a7');
     box('metal',a,y+1.76,z-.236,.078,.064,.31,bronze);
-    ball('white',a,y+1.92,z-.363,.122,'#f1ebd4',1.15);
+    ball(mats?.hedgeGlobe?'hedgeGlobe':'white',a,h,b,.122,'#f1ebd4',1.15);
     cyl('metal',a,y+2.04,z-.363,.138,.065,bronze,12,.072);
     cyl('metal',a,y+2.10,z-.363,.027,.062,bronze,8);
   }
+  if(mats?.hedgePost)bakeGardenLight(buf(post,x,z),lights);
   for(let i=-8;i<=8;i++)box('metal',x+i*.092,y+.05,z,.023,1.74,.041,bronze);
   for(const h of [.17,1.36,1.72])box('metal',x,y+h,z,1.6,.058,.05,bronze);
   solid(x,z,2.25,.36);

@@ -2,7 +2,7 @@
 // shader's world coordinates, colour and maps. The roof, ironwork and
 // planting keep their own materials. See docs/gate-tower.md.
 export function litGateBox({mats,night,box},base){
-  const stone=mats.gateStone=mats.plain.clone();
+  const stone=mats.mainGateStone=mats.plain.clone();
   stone.emissive.set(0xffd09a);
   stone.emissiveIntensity=0;
   night.push([stone,.215]);
@@ -49,7 +49,7 @@ export function litGateBox({mats,night,box},base){
       }
     `);
   };
-  return (m,...parts)=>box(m==='plain'?'gateStone':m,...parts);
+  return (m,...parts)=>box(m==='plain'?'mainGateStone':m,...parts);
 }
 
 // The edge of each gold letter stays dark against the stone, even with

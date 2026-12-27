@@ -100,7 +100,7 @@ export function parkWalk(W){
   if(mats){
     mats.parkStone=mats.kerb.clone();
     mats.parkStone.roughness=.95;
-    mats.walkLeaves=mats.white.clone();
+    mats.qianseLeaves=mats.white.clone();
     mats.walkPlaster=mats.plain.clone();
     mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
     mats.walkIron=mats.metal.clone();
@@ -262,13 +262,13 @@ export function parkWalk(W){
     const X0=.04+random()*.071;
     const p=(l,r,h)=>floor(d+Math.cos(a)*l-Math.sin(a)*r,u+Math.sin(a)*l+Math.cos(a)*r,h);
     const color=lin(['#a67a39','#766229','#7b532c','#d1974b'][i%4]);
-    buf('walkLeaves',X-u,Z+d).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
+    buf('qianseLeaves',X-u,Z+d).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
       up,uv,color,undefined,[.91,.62,1,.86]);
   }
   for(let i=0;i<430;i++){
     const d=begin+random()*(end-begin),s=i%2?1:-1,u=bend(d)+s*(width(d)+.51+random()*.8);
     const tall=i%16===0,L=tall?.92:.45;
-    const A=buf('walkLeaves',X-u,Z+d);
+    const A=buf('qianseLeaves',X-u,Z+d);
     for(let j=0;j<12;j++){
       const a=j*2.4+d,x=Math.cos(a),z=Math.sin(a),l=L*(.65+random()*.6);
       const w=tall?.038:.015,h=l*(.59+random()*.46);

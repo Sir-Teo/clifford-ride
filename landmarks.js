@@ -877,7 +877,7 @@ export function makeDquDoors(homes,segments=walls){
 }
 
 export function makeGarden(compact=false){
-  walkFurniture({roads:W.roads,ground,box,cyl,ball,solid});
+  walkFurniture({roads:W.roads,ground,box,cyl,ball,solid,mats,buf});
   gardenLane({compact,ground,roadGap:W.roadGap,box,buf,lin,night,mats,cv,tx,walls,tops,rng,fits:W.fits});
 }
 

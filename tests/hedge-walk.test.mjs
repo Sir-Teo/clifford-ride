@@ -72,3 +72,25 @@ test('folded leaves have bounded vein coordinates and normalized surface normals
     for(const q of b.U.subarray(2*i,2*i+2))assert.ok(q>=0&&q<=1);
   }
 });
+
+test('only the two brackets light the hedge near the side passage',async()=>{
+  const {MeshStandardMaterial}=await import('../lib/three.module.min.js');
+  const mats={},night=[],local={};
+  for(const m of ['hedge','plain','white','lane','qianseLeaves'])mats[m]=new MeshStandardMaterial({vertexColors:true});
+  const park=mats.qianseLeaves;
+  hedgeWalk({...W,mats,night,walls:[],buf:k=>local[k]??=new W.Buf()});
+  assert.notEqual(mats.walkLeaves,park);
+  assert.equal(mats.walkLeaves.map.image.width,256);
+  assert.equal(mats.walkBlade.map.image.width,64);
+  assert.ok(night.every(([m])=>m!==park&&m.emissiveIntensity===0));
+  for(const key of ['walkLeaves','walkBlade','hedgeFlags']){
+    const b=local[key];
+    let peak=0;
+    for(let i=0;i<b.nv;i++){
+      const value=b.C[i*4+3];
+      if(b.P[i*3]>-50)assert.equal(value,0);
+      peak=Math.max(peak,value);
+    }
+    assert.ok(peak>4000&&peak<65535,key);
+  }
+});

@@ -9,3 +9,5 @@ The address remains unconfirmed. The south verge of 绿怡十七街 is an illust
 Run `node --test tests/hedge-walk.test.mjs` to check the camera, slope, clearances, geometry and response to changes in the road data.
 
 The clipped crown and sides have separate surface coordinates. A small shared leaf texture supplies the pale central rib and the finer curved veins. Side shoots break up the hedge above the lower red-green planting. The wall-side sedges spread and curl at different angles. Their colours, spacing and shape are inferred from Photo 2.
+
+The two bracket lamps cast light onto the tiled posts, flags and leaves within six metres of the side passage. Light levels are inferred from the daylight photo. The clipped hedge uses its own textured material, separate from the low leaves under the lamps in 千色园.

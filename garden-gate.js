@@ -2,7 +2,7 @@ import * as T from './lib/three.module.min.js';
 
 // One repeat covers a pier face. Mipmaps keep the 22 mm mosaic grout from
 // sparkling at riding distance. A few tiles differ in hue and glazing.
-function pierTiles(){
+function pierTiles(globe,left,right){
   const count=20,step=12,n=count*step,data=new Uint8Array(n*n*4);
   let seed=18;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -25,7 +25,29 @@ function pierTiles(){
   map.anisotropy=4;
   map.colorSpace=T.SRGBColorSpace;
   map.needsUpdate=true;
-  return new T.MeshStandardMaterial({map,vertexColors:true,roughness:.58});
+  const tile=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.58});
+  // The two frosted globes share one time control. Only this tiled finish
+  // receives their spill, which fades out before the unlit return post.
+  tile.onBeforeCompile=s=>{
+    s.uniforms.globeLevel={get value(){return globe.emissiveIntensity}};
+    s.uniforms.leftGlobe={value:new T.Vector3(...left)};
+    s.uniforms.rightGlobe={value:new T.Vector3(...right)};
+    s.vertexShader='varying vec3 pierPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\npierPoint=position;');
+    s.fragmentShader='varying vec3 pierPoint; uniform vec3 leftGlobe,rightGlobe; uniform float globeLevel;\n'+
+      s.fragmentShader.replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        {
+          vec3 a=leftGlobe-pierPoint,b=rightGlobe-pierPoint;
+          float r2=min(dot(a,a),dot(b,b));
+          float spill=.021*(1.-smoothstep(1.1,3.,r2))/(r2+.09);
+          // The stepped cap casts a narrow shadow onto the shaft.
+          float lip=smoothstep(.275,.29,a.y)*(1.-smoothstep(.29,.41,a.y));
+          totalEmissiveRadiance+=vec3(1.,.53,.21)*diffuseColor.rgb*globeLevel*spill*(1.-.59*lip);
+        }
+      `);
+  };
+  return tile;
 }
 
 // Local coordinates are left, up and towards the street, viewed from the yard.
@@ -115,7 +137,8 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     const [X,Z]=at(u,d);
     return [X,y+h,Z];
   };
-  mats.gateTile??=pierTiles();
+  const pierOffset=1.935,globeHeight=1.757;
+  mats.gateTile??=pierTiles(mats.gateGlobe,point(-pierOffset,globeHeight,0),point(pierOffset,globeHeight,0));
   function course(u,base,height,size,tint){
     const half=size*.5+.003;
     const b=buf('gateTile',x,z),w=Math.round(size/.023)/20,h=Math.round(height/.023)/20;
@@ -135,9 +158,9 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     course(p,1.48,.052,.508,'#d7d1c7');
     course(p,1.532,.065,.544,'#efede5');
     lathe(p,1.597,0,[[.078,0],[.08,.012],[.066,.016],[.059,.034]],brass);
-    mesh(new T.SphereGeometry(.143,26,18).translate(p,1.757,0),'#fff5c7','gateGlobe');
+    mesh(new T.SphereGeometry(.143,26,18).translate(p,globeHeight,0),'#fff5c7','gateGlobe');
   }
-  for(const p of [-1.935,1.935])pier(p);
+  for(const p of [-pierOffset,pierOffset])pier(p);
 
   // Left-hand utility cabinet, escutcheon and water service valve.
   block(-1.935,.402,.238,.342,.784,.012,'#594d42');

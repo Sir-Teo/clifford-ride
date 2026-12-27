@@ -8,13 +8,15 @@ test('gate plaster keeps the weather shader and shares its maps with a single da
   const night=[],boxes=[],mats={plain:weather(new MeshStandardMaterial({
     map:new Texture(),normalMap:new Texture(),vertexColors:true
   }),2)};
+  const pavement=mats.gateStone=new MeshStandardMaterial();
   const base=16.05;
   const box=litGateBox({mats,night,box:(...args)=>boxes.push(args)},base);
   const dims=[-139,base,-529,4.6,13.5,4.6,'#fffdf6'];
   box('plain',...dims);
   box('metal',...dims);
-  assert.deepEqual(boxes,[['gateStone',...dims],['metal',...dims]]);
-  const stone=mats.gateStone;
+  assert.deepEqual(boxes,[['mainGateStone',...dims],['metal',...dims]]);
+  const stone=mats.mainGateStone;
+  assert.equal(mats.gateStone,pavement);
   assert.notEqual(stone,mats.plain);
   for(const key of ['map','normalMap'])assert.equal(stone[key],mats.plain[key]);
   assert.equal(mats.plain.emissive.getHex(),0);
