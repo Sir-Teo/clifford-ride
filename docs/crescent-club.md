@@ -1,8 +1,17 @@
-# The west crescent
+# 半山会所 · Hillside Club
 
-A curved complex faces the bend of the western road, close to the game coordinates (−1048, 510). The three new plan records describe connected masses of this one complex. Current use and tenants remain unconfirmed. No business name appears in the model.
+The curved complex at (−1048, 510) has three connected wings. [Amap](https://ditu.amap.com/place/B00140H6IG) lists 祈福新村半山会所. A [Clifford Hospital pharmacy announcement](https://www.clifford-hospital.org/service/healthnews_8379.html) independently places the 你我他 convenience shop here. The in-game signs show the photographed period. Present tenants and opening hours remain unverified.
 
-## What the imagery supports
+## What happened to the dome
+
+The earlier photographs below show a glazed hemisphere in front of an oval stair tower. Three Baidu Street View panoramas from 3 May 2017 show a low white shop wing occupying that part of the plaza. The [Esri overhead tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227772/427167) shows an uninterrupted rectangular roof here, just southwest of the fan-shaped entrance canopy. The former dome centre (−1065, 516.8) falls inside that roof. The model uses the later street appearance. It retains the oval stair tower with its green glass rim, the red terrace and the pale roof behind it.
+
+- [Southwest steps](https://map.baidu.com/@12615346.53,2610801.97,19z#panoid=09004800011705031025261259B&panotype=street&heading=75&pitch=0&l=19&tn=B_NORMAL_MAP) show the depth of the single-storey shop, the broad steps turning the corner, framed posters, dark wall lights and clipped hedges along the slope.
+- [Across the entrance](https://map.baidu.com/@12615344.83,2610808.65,19z#panoid=09004800011705031025273779B&panotype=street&heading=88&pitch=0&l=19&tn=B_NORMAL_MAP) the red restaurant curves toward a white trussed canopy. The visible fascia reads 焖喜 Cook Well. The [shop model](../crescent-shops.js) interprets the other lettering and uses [original drawings](../crescent-print.js) for menu posters, shelving, lights and glass reflections.
+- [The forecourt](https://map.baidu.com/@12615342.28,2610817.03,19z#panoid=09004800011705031025287959B&panotype=street&heading=103&pitch=0&l=19&tn=B_NORMAL_MAP) shows interlocking bands of grey and pale blocks, clipped planting in a circular bed, and groups of two-wheelers at either side.
+- [The northwest court](https://map.baidu.com/@12615326,2610882,19z#panoid=09004800011705031025377789B&panotype=street&heading=92&pitch=0&l=19&tn=B_NORMAL_MAP) has a green playing surface, red run-off and a high dark fence. The game follows this tennis layout. The overhead tile also shows a centre circle and coloured end areas, possibly from another use of the space.
+
+## Earlier elevation and pool photographs
 
 - The [2012 southwest view](https://imgs.soufunimg.com/viewimage/house/2012_05/03/gz/1336035282566_000/1400x1050.jpg?t=1), [entrance](https://img3.soufunimg.com/viewimage/agents/2013_09/01/M01/02/90/wKgFqFIiqrWISXzmAAJZATFZjk8AAEAjwKWO7AAAlkZ669/1400x1050.jpg?t=1) and [upper terrace](https://img3.soufunimg.com/viewimage/agents/2013_09/01/M02/02/90/wKgFqFIiqrqIXcRLAAKdmeLDZjcAAEAjANci08AAp2x280/1400x1050.jpg?t=1) show a white curved elevation, dark glass dome with triangular glazing bars, glazed entrance fan, circular planting, elliptical stair volume, red roof terrace and pale barrel canopy. The raised terrace is visible above the windows.
 - The [opposite side](https://imgs.soufunimg.com/viewimage/house/2012_05/03/gz/1336035292907_000/1400x1050.jpg?t=1) and [pool-facing view](https://img3.soufunimg.com/viewimage/agents/2013_12/23/M04/0B/8C/wKgFr1K4PiCIVgu7AALpqTcItHoAASCzABskKEAAunB107/1400x1050.jpg?t=1) show green window bands, a taller blue-green curtain wall, balustrades and stretched white shade.
@@ -13,6 +22,6 @@ A curved complex faces the bend of the western road, close to the game coordinat
 
 The arc radii, heights, window spacing, canopy structure, railings, shade tension, trees and sports markings are estimates. The hillside rises about six metres under the southern wing. The lower facade meets this slope, with raised retaining edges supporting the northern decks. The two basin surrounds sit at 29.67 and 30.79 m in the game, linked by seven steps. The drop-off follows local grade. No terrain samples or source buildings change.
 
-[Ride north along the bend](https://teozeng.dev/clifford-ride/#crescent) to the curved entrance. The forecourt opens onto road 20 through a lowered kerb. Two procedurally placed cars across the driveway have been removed to keep the approach clear.
+[Ride north along the bend](https://teozeng.dev/clifford-ride/#crescent) to the curved entrance. The forecourt opens onto road 20 through a lowered kerb. Two procedurally placed cars and one lamp across the driveway have been removed to keep the approach clear. From (−1091, 499), a bearing of 92° leaves at least 32 metres across the patterned paving clear of walls and parked scooters. The stepped shop entrances are boundaries for the bicycle. The two pools have narrow closed surrounds and are best viewed from the gallery.
 
 The overlay is conditional on roads 14 and 20 retaining their original coordinates. Run `node --test tests/crescent-club.test.mjs` to check record identity, elevations, approach and road clearances.

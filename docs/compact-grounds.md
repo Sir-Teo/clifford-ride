@@ -6,7 +6,7 @@ The lighter scene now uses the same plans as the detailed ride for the sites bel
 | --- | --- |
 | 福华七街 and 福宁路 | [Cultural Club courts](culture-club.md), nets, lamps, two halls, [Yuxian School and the nursery](yuxian-evidence.md) |
 | 晋福路 and the western schools | [West service buildings and the two basins](west-fronts.md), the [Estates School](estates-school.md) gate, [Yuxiu](yuxiu-evidence.md) southern portal and [Yuzheng](yuzheng-evidence.md) terraces and both wings of 祈福护老公寓 |
-| Western slopes | The [crescent dome](crescent-club.md), [Breeze pools](breeze-evidence.md), [山泉居 bridge](shanquan-evidence.md), [月明轩](yueming-evidence.md) and [海晴居](haiqing-evidence.md) gardens |
+| Western slopes | The [Hillside Club shops](crescent-club.md), [Breeze pools](breeze-evidence.md), [山泉居 bridge](shanquan-evidence.md), [月明轩](yueming-evidence.md) and [海晴居](haiqing-evidence.md) gardens |
 | 康怡雅园 | [Gate piers, paired driveways, palms, three shell groups and the ring planting](kangyi-villas-evidence.md) |
 | South shore | [Fire station](fire-station.md), [湖景一街 apartments](kangyi-infill.md), [晓峰园 approaches](xiaofeng.md) and [kindergarten play yard](lakeside-kindergarten.md) |
 | Eastern shore | [Seven residential rows, curved atrium, pool clubhouse and the connecting walks](shore-evidence.md#street-level-details-in-both-profiles) |

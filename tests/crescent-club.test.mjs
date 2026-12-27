@@ -6,9 +6,9 @@ import {crescentModel,crescentMap,crescentLift,crescentBlocked,makeCrescent} fro
 
 W.setData(data);
 W.prepRoads();
-const D=crescentModel(W.D),walls=[],tops=[],mesh={},boxes=[];
+const D=crescentModel(W.D),walls=[],tops=[],mesh={},boxes=[],signs=[],patches=[];
 const plants=makeCrescent({...W,D,walls,tops,buf:k=>mesh[k]??=new W.Buf(),
-  box:(...a)=>boxes.push(a),cyl(){},ball(){}});
+  box:(...a)=>boxes.push(a),cyl(){},ball(){},sign:(...a)=>signs.push(a),patch:(...a)=>patches.push(a)});
 test('three joined volumes on the existing road bend, no source replacements',()=>{
   assert.equal(D.buildings,W.D.buildings);
   assert.equal(crescentModel(data).buildings,data.buildings);
@@ -24,8 +24,8 @@ test('three joined volumes on the existing road bend, no source replacements',()
     const b=D.crescent.plan[i];
     assert.ok(crescent&&floors===b[1]&&top>lo+8);
     assert.deepEqual(p,W.pts(b[4]));
-    assert.equal(b[3],'');
-    assert.ok(p.every(([x,z])=>W.ground(x,z)<top-6&&crescentBlocked({x,z})));
+    assert.equal(b[3],i===1?'半山会所':'');
+    assert.ok(p.every(([x,z])=>W.ground(x,z)<top-(i===2?1.34:6)&&crescentBlocked({x,z})));
   });
 });
 test('the two striped lobes are retained on separate terraces above the existing grade',()=>{
@@ -55,11 +55,59 @@ test('collision geometry and planting leave both roads clear',()=>{
     assert.ok(tops.every(t=>!W.inside(t.p,x,z)));
   }
   const removed=data.items.filter(([x,z,k])=>k>=3&&crescentBlocked({x:x/10,z:z/10,k}));
-  assert.deepEqual(removed.map(([x,z,k])=>[x,z,k]),[[-10923,5024,4],[-10937,4964,4]]);
+  assert.deepEqual(removed.map(([x,z,k])=>[x,z,k]),[[-10905,5033,3],[-10923,5024,4],[-10937,4964,4]]);
   assert.ok(crescentLift(-1090.3,499.8,W.ground)>.12);
   for(const b of Object.values(mesh)){
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
     assert.ok(b.I.subarray(0,b.ni).every(j=>j<b.nv));
   }
   assert.ok(boxes.every(([,x,y,z,w,h,d])=>Number.isFinite(x+y+z)&&w>0&&h>0&&d>0));
+});
+
+test('The south shop roof follows the Esri footprint across the site of the former dome',()=>{
+  const south=tops[2];
+  assert.equal(south.floors,1);
+  assert.ok(W.inside(south.p,-1065,516.8));
+  assert.ok(south.top<35&&tops[1].top>40);
+  assert.ok(signs.some(([s])=>s==='焖喜  Cook Well'));
+  assert.ok(signs.some(([s])=>s==='你我他'));
+  assert.ok(mesh.clubPosters.nv>=80);
+  assert.ok(boxes.filter(([m,x,y,z,w,h])=>m==='plain'&&x< -1068&&z>514&&w>10&&h>0&&y===26.49).length===8);
+});
+
+test('A 32 metre line leads through the kerb cut and past the clipped round bed',()=>{
+  const a=92*Math.PI/180;
+  for(let i=0;i<=320;i++){
+    const x=-1091+i*.1*Math.sin(a),z=499-i*.1*Math.cos(a);
+    assert.ok(crescentLift(x,z,W.ground)>=.09);
+    for(const [u,v,U,V] of walls){
+      const t=Math.max(0,Math.min(1,((x-u)*(U-u)+(z-v)*(V-v))/((u-U)**2+(v-V)**2)));
+      assert.ok(Math.hypot(x-u-t*(U-u),z-v-t*(V-v))>.8);
+    }
+    for(const p of plants)if(p.k!==2)assert.ok(Math.hypot(p.x-x,p.z-z)>1.4);
+  }
+  assert.equal(patches.filter(a=>a[6]===.09).length,2);
+  assert.equal(patches.filter(a=>a[6]===.127).length,1);
+});
+
+test('The fenced green court has service lines, a lowered net centre and a red border',()=>{
+  assert.ok(boxes.filter(([m,x,y,z,w,h])=>m==='white'&&x===-1073&&h===.049).length===2);
+  assert.ok(boxes.some(([m,x,y,z,w,h])=>m==='plain'&&y>29&&x===-1073&&Math.abs(w-12.812)<.001));
+  assert.ok(boxes.some(([m,x,y,z,w,h])=>m==='metal'&&y>32.9&&z===442.5&&w>=30));
+});
+
+test('Scooters clear shop steps and canopy piers, and gallery eyes sit on dry ground',()=>{
+  const parked=plants.filter(t=>t.k===5);
+  assert.equal(parked.length,10);
+  for(const {x,z} of parked){
+    assert.equal(crescentLift(x,z,W.ground),.09);
+    for(const [u,v,U,V] of walls){
+      const t=Math.max(0,Math.min(1,((x-u)*(U-u)+(z-v)*(V-v))/((u-U)**2+(v-V)**2)));
+      assert.ok(Math.hypot(x-u-t*(U-u),z-v-t*(V-v))>1.3);
+    }
+  }
+  for(const [x,z,y] of [[-1083,501,28.44],[-1093,515,29.12],[-1093,451,30.05],[-1014.1,455.7,32.42]]){
+    assert.equal(crescentMap.pools.some(p=>W.inside(p,x,z)),false);
+    assert.ok(Math.abs(W.ground(x,z)+crescentLift(x,z,W.ground)+1.63-y)<.02);
+  }
 });

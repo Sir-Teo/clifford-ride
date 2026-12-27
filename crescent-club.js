@@ -1,4 +1,5 @@
-// Unnamed west crescent. Heights in absolute metres retain the existing hillside.
+// 半山会所. Heights in absolute metres retain the existing hillside.
+import {clubShops} from './crescent-shops.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 
 const PI=Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),
@@ -27,7 +28,7 @@ const PI=Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),
   decks=[local([[-15,1],[15,1],[15,15],[9,21],[-10,21],[-15,16]]),local([[-16,-1],[-16,-14],[-9,-20],[9,-20],[16,-14],[16,-1]]),strip(-1088,442.5,30,16)],
   heights=[29.67,30.79,29.03],
   courts=[strip(-1086.8,443.5,27.6,14)],
-  entry=[[-1089,494],[-1078,489],[-1065,492],[-1053,500],[-1055,513],[-1084,521]],
+  entry=[[-1089,494],[-1081,487],[-1074,478],...wing.slice(15),[-1054,500],[-1056,513],[-1074,519],[-1084,521]],
   drive=[[-1093,494.8],[-1087.6,493.4],[-1084.9,505.8],[-1090.1,506.6]],
   beds=[ellipse(-1074,506,3.75),ellipse(-1080,478,5,8),ellipse(-1022,541,6,5)],
   trees=[[-1083,469],[-1079,476],[-1082,482],[-1021,542],[-1018,536],
@@ -40,11 +41,12 @@ const hash=a=>a?.reduce((h,v)=>Math.imul(h,31)+v|0,0);
 export function crescentModel(data){
   if(data.crescent||hash(data.roads?.[14]?.[5])!==-1041765977||
     hash(data.roads?.[20]?.[5])!==-424115899)return data;
-  return {...data,crescent:{plan:roofs.map((p,i)=>[5,i?3:2,1,'',p.flat().map(x=>Math.round(10*x)),2])}};
+  return {...data,crescent:{plan:roofs.map((p,i)=>[5,[2,3,1][i],1,i===1?'半山会所':'',p.flat().map(x=>Math.round(10*x)),2])}};
 }
 export const crescentCuts=[[-10924,4978],[-10912,5028]];
 export function crescentBlocked({x,z,k}){
   // The source has parallel cars across the entrance. Keep the next car south.
+  if(k===3&&x===-1090.5&&z===503.3)return true;
   if(k===4&&x>=-1095&&x<=-1090&&z>=494&&z<=505)return true;
   if(k<3&&x>=-1093&&x<=-1084&&z>=493&&z<=507&&inside(drive,x,z))return true;
   return z>=441&&z<=558&&x>=-1090+Math.max(0,(z-505)*.35)&&x<= (z<489?-1005:-1011);
@@ -102,7 +104,7 @@ function film(W,p,q,h,k,color){
   }
 }
 // Positive shoelace winding, with the glazing slightly proud of the plaster.
-function facade(W,a,b,y,Y,tall,entrance){
+function facade(W,a,b,y,Y,tall){
   const x=b[0]-a[0],z=b[1]-a[1],L=Math.hypot(x,z),nx=z/L,nz=-x/L;
   const Q=(u,t,v)=>[a[0]+u*x/L+v*nx,t,a[1]+u*z/L+v*nz];
   const face=(u,v,lo,hi,o,c,mat='plain')=>{
@@ -115,7 +117,7 @@ function facade(W,a,b,y,Y,tall,entrance){
     const grade=W.ground(...mix(a,b,(i+.5)/N));
     for(let t=y;t<Y-2;t+=4.15){
       if(t+2<grade)continue;
-      const l=Math.max(t+((entrance&&t===y)||tall?0:.82),grade+.06),h=Math.min(t+(tall?4.08:3.43),Y-.38);
+      const l=Math.max(t+(tall?0:.82),grade+.06),h=Math.min(t+(tall?4.08:3.43),Y-.38);
       if(h-l<.5)continue;
       face(j-.04,k+.04,l-.05,h+.05,.03,edge);
       face(j,k,l,h,.046,tall?dark:green,'foyer');
@@ -125,55 +127,31 @@ function facade(W,a,b,y,Y,tall,entrance){
         face(m-.026,m+.026,l,h,.066,tall?metal:chalk);
       }
       face(j,k,h-.58,h-.52,.071,tall?metal:chalk);
-      if(entrance&&t===y)face(u+w*.5-.05,u+w*.5+.05,l+.78,l+1.2,.08,stone);
     }
   }
   span(W,a,b,Y-.35,.36,.4,chalk);
 }
 function structure(W,p,i){
-  const lo=[28.14,27.18,28.12][i],roof=[36.44,39.63,40.57][i],top=[40.21,42.14,45.1][i];
+  const lo=[28.14,27.18,25.84][i],roof=[36.44,39.63,33.77][i],top=[40.21,42.14,34.76][i];
   edges(p,(a,b,j)=>{
     W.walls.push([...a,...b]);
-    facade(W,i===0?b:a,i===0?a:b,lo,roof,i===1&&j<9,i===1&&j===25);
+    if(i===2||i===0&&j>=13&&j<25||i===1&&j===25)return;
+    facade(W,i===0?b:a,i===0?a:b,lo,roof,i===1&&j<9);
   });
   surface(W,p,roof,i===2?'#797770':brick);
   rim(W,p,roof,.49,.2,wall);
   rim(W,p,roof+.49,.08,.28,chalk);
-  W.tops.push({crescent:true,st:5,p,lo,top,floors:i?3:2,name:''});
-}
-// The triangular lattice sits just outside the dark faceted glass.
-function dome(W){
-  const x=-1065,z=516.8,y=28.8,r=6.7,n=24;
-  W.cyl('plain',x,26,z,r,2.81,green,n);
-  const base=ellipse(x,z,r,r,0,n);
-  edges(base,(a,b)=>W.walls.push([...a,...b]));
-  for(let i=0;i<7;i++){
-    const ring=j=>seq(n,k=>{
-      const phi=j*PI/14,t=PI*2*(k+j*.5)/n;
-      return [x+r*Math.cos(phi)*Math.cos(t),y+r*Math.sin(phi),z+r*Math.cos(phi)*Math.sin(t)];
-    });
-    const a=ring(i),b=ring(i+1),M=W.buf('foyer',x,z);
-    const idx=p=>M.v(...p,(p[0]-x)/r,(p[1]-y)/r,(p[2]-z)/r,0,0,...W.lin('#25474a'));
-    for(let k=0;k<n;k++){
-      const j=(k+1)%n;
-      M.tri(idx(a[k]),idx(b[k]),idx(a[j]));
-      if(i<6)M.tri(idx(a[j]),idx(b[k]),idx(b[j]));
-      for(const q of i===6?[a[j],b[k]]:[a[j],b[k],b[(k+n-1)%n]]){
-        const p=a[k],dx=q[0]-p[0],dz=q[2]-p[2],dy=q[1]-p[1],L=Math.hypot(dx,dz,dy);
-        W.box('metal',p[0]+dx/2,p[1]+dy/2-.035,p[2]+dz/2,.07,.07,L,metal,Math.atan2(dx,dz),-Math.asin(dy/L));
-      }
-    }
-  }
+  W.tops.push({crescent:true,st:5,p,lo,top,floors:[2,3,1][i],name:i===1?'半山会所':''});
 }
 function roofscape(W){
   // Elliptic stair volume above the junction of the southern bar and the terrace.
-  surface(W,glass,44.89,brick);
+  surface(W,glass,41.39,brick);
   edges(glass,(a,b)=>{
-    span(W,a,b,39.5,3.65,.21,wall);
-    span(W,a,b,43.15,1.74,.16,green,'foyer');
-    W.box('metal',a[0],43.1,a[1],.104,1.8,.104,metal);
+    span(W,a,b,33.63,6.02,.21,wall);
+    span(W,a,b,39.65,1.74,.16,'#7bada0','foyer');
+    W.box('metal',a[0],39.61,a[1],.104,1.8,.104,metal);
   });
-  rim(W,glass,44.89,.21,.24,metal);
+  rim(W,glass,41.39,.21,.24,metal);
   // Ribbed barrel canopy, leaving the inner burgundy terrace exposed.
   const shell=i=>sweep(24+i*1.34),h=i=>40.68+1.46*Math.sin(PI*i/8);
   for(let i=0;i<8;i++){
@@ -200,18 +178,6 @@ function roofscape(W){
     const p=[a[i],b[i],b[i+1],a[i+1]],Y=j=>40.14-.82*Math.abs(Math.sin(PI*j/3));
     W.buf('plain',...a[i]).quad(...p.map(([x,z],j)=>[x,j===1||j===2?39.07:Y(i+(j===3)),z]).reverse(),up,uv,W.lin(chalk));
   }
-  // Shallow glazed fan on white radial ribs over the recessed doorway.
-  const q=arc(-1050,507,14.7,159,210,12),o=[-1054,506.8];
-  surface(W,[o,...q],31.64,'#96b1af','foyer');
-  edges(q,(a,b,i)=>{
-    span(W,a,b,31.55,.18,.17,chalk);
-    span(W,o,a,31.58,.16,.095,chalk);
-    if(i===1||i===10){
-      W.cyl('metal',a[0],26,a[1],.12,5.6,chalk);
-      W.walls.push([a[0]-.15,a[1],a[0]+.15,a[1]]);
-    }
-  },false);
-  span(W,o,q.at(-1),31.58,.16,.095,chalk);
 }
 function basin(W,i){
   const [u,v,a,b]=basins[i],y=heights[i],p=pools[i],B=W.buf('plain',...p[0]);
@@ -221,7 +187,7 @@ function basin(W,i){
     return B.v(X,y+.035,Z,...up,0,0,...W.lin(c));
   };
   for(let j=0;j<8;j++){
-    const c=j%2?'#65bbcf':'#93d4df',t=j*.25-1;
+    const c=j%2?'#459ac1':'#78c1da',t=j*.25-1;
     let last;
     for(let k=0;k<=32;k++){
       const x=-Math.cos(k*PI/32),l=vertex(x,t,c),r=vertex(x,t+.25,c);
@@ -230,7 +196,8 @@ function basin(W,i){
       last=[l,r];
     }
   }
-  rim(W,p,y,.15,.26,chalk);
+  rim(W,p,y,.115,.26,'#9e9381');
+  rim(W,p,y+.114,.052,.29,'#e0cfb6');
   edges(p,(a,b)=>W.walls.push([...a,...b]));
   if(!i){
     const q=local(ellipse(-8.25,10.8,4.66));
@@ -254,67 +221,130 @@ function terraces(W){
   }
   for(let i=-15;i<=15;i+=5){
     const [x,z]=rot(i,0);
-    W.box('plain',x,26,z,.72,5.34,1.97,stone,-.795);
+    W.box('plain',x,26,z,.67,5.23,1.94,'#ae9579',-.795);
+    W.box('plain',x,31.23,z,.83,.11,2.1,stone,-.795);
     W.ball('plain',x,31.56,z,.25,chalk);
     W.walls.push([...rot(i,-1),...rot(i,1)]);
   }
-  const p=courts[0],y=heights[2];
-  surface(W,p,y+.025,'#66866d');
-  rim(W,p,y+.03,.015,.082,chalk);
-  for(const x of [-1086.8,-1063.8]){
-    const end=strip(x,448,4.6,5);
-    surface(W,end,y+.05,'#ab674c');
-    rim(W,end,y+.055,.012,.08,chalk);
+  // White recliners on the wider, clipped corners of the high deck.
+  for(const [u,v]of [[-12.8,-15.25],[-11.2,-16.44],[11.02,-16.47],[12.6,-15.17]]){
+    const s=Math.sign(u),[x,z]=rot(u,v),a=-.795+s*.64,h=heights[1];
+    const put=(w,y,d,L,b,D,c,t=0)=>W.box('white',x+Math.cos(a)*w+Math.sin(a)*d,
+      h+y,z-Math.sin(a)*w+Math.cos(a)*d,L,b,D,c,a,t);
+    put(0,.34,.34,.7,.088,1.32,chalk);
+    put(0,.58,-.55,.7,.083,.81,chalk,.76);
+    for(const q of [-1,1])for(const j of [-.21,.78])put(q*.289,0,j,.063,.37,.078,chalk);
+    W.walls.push([x-.78*Math.sin(a),z-.78*Math.cos(a),x+.9*Math.sin(a),z+.9*Math.cos(a)]);
   }
-  span(W,[-1073,443.5],[-1073,457.5],y+.03,.015,.08,chalk);
-  rim(W,ellipse(-1073,450.5,1.8),y+.05,.015,.08,chalk);
-  rail(W,decks[2],y);
+  tennis(W,heights[2]);
+}
+function tennis(W,y){
+  const wire='#1d433c',p=decks[2];
+  surface(W,p,y+.013,'#a45548');
+  surface(W,courts[0],y+.023,'#4b7964');
+  const mesh=W.mats?.clubMesh?'clubMesh':W.mats?.cultureMesh?'cultureMesh':'rail';
+  function net(a,b,h,H){
+    const [x,z]=a,[X,Z]=b,L=Math.hypot(X-x,Z-z);
+    W.buf(mesh,x,z).quad([x,y+.04,z],[X,y+.04,Z],[X,y+H,Z],[x,y+h,z],
+      [(z-Z)/L,0,(X-x)/L],[[0,0],[3*L,0],[3*L,3*H],[0,3*h]],W.lin(wire));
+  }
+  rim(W,strip(-1084.89,445.01,23.78,10.98),y+.032,.014,.078,chalk);
+  for(const s of [-1,1]){
+    span(W,[-1084.89,450.5+s*4.115],[-1061.11,450.5+s*4.115],y+.032,.014,.058,chalk);
+    span(W,[-1073+s*6.4,446.38],[-1073+s*6.4,454.62],y+.032,.014,.06,chalk);
+    const z=450.5+s*6.1;
+    net([-1073,450.5],[-1073,z],.94,1.1);
+    W.cyl('metal',-1073,y,z,.05,1.18,wire,8);
+    W.box('white',-1073,y+.999,450.5+s*3.05,.041,.049,6.11,chalk,0,-s*.026);
+  }
+  span(W,[-1079.4,450.5],[-1066.6,450.5],y+.032,.015,.065,chalk);
+  edges(p,(a,b)=>{
+    const n=Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/3.5);
+    for(let i=0;i<n;i++){
+      const [x,z]=mix(a,b,i/n);
+      W.cyl('metal',x,y,z,.061,4.02,wire,7);
+    }
+    for(const h of [.23,1.92,3.95])span(W,a,b,y+h,.056,.05,wire,'metal');
+    net(a,b,3.95,3.95);
+  });
 }
 function garden(W){
   const G=(x,z)=>W.ground(x,z)+.09,plants=trees.map(t=>({...t}));
-  // Densely sample the grade at the drop-off, keeping the western edge flush.
-  const fan=(p,h,color)=>{
-    const centre=p.reduce(([x,z],[u,v])=>[x+u/p.length,z+v/p.length],[0,0]);
-    edges(p,(a,b)=>{
-      const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4);
-      for(let j=0;j<n;j++){
-        const u=mix(a,b,j/n),v=mix(a,b,(j+1)/n);
-        for(let k=1;k<=8;k++){
-          const q=[mix(centre,u,k/8),mix(centre,v,k/8),mix(centre,v,(k-1)/8)];
-          if(k>1)q.push(mix(centre,u,(k-1)/8));
-          surface(W,q,(x,z)=>G(x,z)+h,color,'pave');
-        }
-      }
-    });
-  };
-  fan(entry,0,'#dfd3be');
-  fan(drive,.037,'#d3c5af');
-  for(let r=4;r<=10;r+=1.4){
-    edges(ellipse(-1074,506,r,r,0,56),(a,b)=>{
-      span(W,a,b,G(...mix(a,b,.5))+.018,.022,.16,'#a6927f');
-    });
+  // The planted screen around the pool perimeter leaves the central
+  // steps and the narrow, ball-topped divider unobstructed.
+  for(let i=-8;i<=8;i++){
+    const [x,z]=rot(i*1.05,-20.77);
+    plants.push({x,z,y:30.05,k:2,s:1.31,c:[.9,1,.71]});
+    if(i%6===0&&W.roadGap(x+.98,z-.89)>3)plants.push({x:x+.98,z:z-.89,k:1,s:.94});
   }
+  for(let i=0;i<9;i++){
+    const [x,z]=rot(17.1,-12+i*2.6);
+    plants.push({x,z,k:i%4?2:1,s:i%4?1.53:.92});
+  }
+  // Overlapping circular motifs in three colours of interlocking paving.
+  // Draw one patch on the existing grade, including the dropped kerb.
+  const paint=(p,x,z,X,Z,h)=>W.patch(x,z,X,Z,21,(g,w,d)=>{
+    g.translate(-x,-z);
+    g.beginPath();for(const pt of p)g.lineTo(...pt);g.closePath();g.clip();
+    g.fillStyle='#bdb8a8';g.fillRect(x,z,w,d);
+    g.lineWidth=.021;
+    function wheel(a,b,radii){
+      for(let i=0;i<radii.length;i++){
+        const r=radii[i];
+        g.beginPath();g.arc(a,b,r,0,PI*2);g.fillStyle=['#85898f','#ccc4af','#888e99','#c3bcaa','#9f8d79'][i];g.fill();
+        g.strokeStyle='rgba(64,58,55,.58)';
+        const stop=radii[i+1]||0;
+        g.beginPath();
+        for(let q=r;q>stop;q-=.183){
+          const n=Math.ceil(2*PI*q/.31);
+          g.moveTo(a+q,b);g.arc(a,b,q,0,2*PI);
+          for(let j=0;j<n;j++){
+            const t=2*PI*(j+q)/n,u=Math.cos(t),v=Math.sin(t);
+            g.moveTo(a+q*u,b+q*v);g.lineTo(a+(q-.18)*u,b+(q-.18)*v);
+          }
+        }
+        g.stroke();
+      }
+    }
+    wheel(-1074,506,[16.8,14.8,12.7,10.6,8.6]);
+    wheel(-1084.3,509.8,[5.86,4.74,3.34,2.34,1.15]);
+    wheel(-1069.9,492.8,[6.1,4.75,3.42,2.58,1.27]);
+    wheel(-1074,506,[8.84,7.77,6.54,5.32,4.18]);
+    g.translate(x,z);W.speck(g,w,d,3600,.037);
+  },h,.88,false);
+  paint(entry,-1090,474,-1046,498,.09);
+  paint(entry,-1090,498,-1046,522,.09);
+  paint(drive,-1093,493,-1084,507,.127);
   beds.forEach((p,i)=>{
-    const y=Math.max(...p.map(q=>G(...q)))+.22;
+    const y=Math.max(...p.map(q=>G(...q)))+(i?.22:.04);
     surface(W,p,y,'#5a7841');
     for(const t of plants)if(inside(p,t.x,t.z))t.lift=y-W.ground(t.x,t.z);
     edges(p,(a,b,j)=>{
       span(W,a,b,25,y-24.94,.18,stone);
       W.walls.push([...a,...b]);
-      if(!(j%2)){
+      if(!i||!(j%2)){
         const [x,z]=a;
-        plants.push({x,z,k:2,s:i?.68:.58,lift:y-W.ground(x,z)});
+        if(i)plants.push({x,z,k:2,s:.68,lift:y-W.ground(x,z)});
+        else plants.push({x:x*.92-1074*.08,z:z*.92+506*.08,k:2,s:.53,y:y-.075,c:[.85,1.08,.81]});
       }
     });
   });
-  W.ball('plain',-1074,27.65,506,2.69,'#487239',.39);
+  const Y=Math.max(...beds[0].map(q=>G(...q)))+.05;
+  W.cyl('hedge',-1074,Y,506,3.28,.37,[.83,.57,.57],32);
+  W.cyl('hedge',-1074,Y+.34,506,2.89,.49,[.61,.86,.49],32,2.77);
+  for(let j=0;j<42;j++){
+    const a=2*PI*j/42;
+    plants.push({x:-1074+3.04*Math.sin(a),z:506+3.04*Math.cos(a),y:Y+.07,k:2,s:.69,c:[1.01,.55,.58]});
+  }
+  for(let j=0;j<6;j++)plants.push({x:-1083.91+j*.85,z:492.21+j*.46,k:5,s:.18+j*.065});
+  plants.push({x:-1085,z:490,k:0,s:1.08},{x:-1082.67,z:486,k:0,s:.99});
   return plants;
 }
 export function makeCrescent(W){
   if(!W.D.crescent)return [];
   roofs.forEach((p,i)=>structure(W,p,i));
-  dome(W);
+  const shops=clubShops(W,wing,crescent,bar);
   roofscape(W);
   terraces(W);
-  return garden(W);
+  return [...garden(W),...shops];
 }

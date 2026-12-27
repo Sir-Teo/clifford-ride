@@ -70,7 +70,7 @@ On [九街](index.html#ride9), ride east between the rows of detached villas on 
 
 [Ride to 祈福倚湖湾幼儿园](index.html#lakeside) along 倚湖路, or begin [at the gate](index.html#kindergate). Bear right just inside, then left past the slide. For a straight run to the red portico, choose **Streets → Around the lake → [Lakeside · Play court](index.html#playride)** and hold W. [Compare the hillside plans](https://teozeng.dev/clifford-ride/layout.html#yihu) and [check the school photographs](docs/lakeside-kindergarten.md).
 
-[Follow the western bend](https://teozeng.dev/clifford-ride/#crescent) for 118 metres to the [glazed dome and curved galleries](docs/crescent-club.md). Look behind the raised terrace for two striped basins. By the hotel, look up for [two overhead canopies at the transport centre](docs/transport-roof.md).
+[Follow the western bend](https://teozeng.dev/clifford-ride/#crescent) for 118 metres to the [Hillside Club shops and curved galleries](docs/crescent-club.md). Look behind the raised terrace for two striped basins. By the hotel, look up for [two overhead canopies at the transport centre](docs/transport-roof.md).
 
 [Ride to 祈福新邨学校](https://teozeng.dev/clifford-ride/#estates). Pass the [long white block and the diagonal roof](docs/west-fronts.md) on the left, then turn onto 晋福路. The 306-metre ride ends opposite the entrance. Turn right to circle the garden in front of 综合楼. [Compare the two campus plans](https://teozeng.dev/clifford-ride/layout.html#estates) or [check the school photographs and placement](docs/estates-school.md).
 
