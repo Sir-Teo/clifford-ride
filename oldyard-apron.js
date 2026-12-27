@@ -3,7 +3,7 @@
 // The eastern drive is inside the yard. It adds no public driving route.
 import {apronWear,apronLight} from './oldyard-surface.js';
 export const yardApron=[
-  [250.2,-915.7],[250.6,-938.5],[251.5,-944.5],[254.8,-948.5],[263,-956.1],
+  [250.2,-915.7],[250.2,-917],[239.35,-917],[241.05,-928],[250.4,-928],[250.6,-938.5],[251.5,-944.5],[254.8,-948.5],[263,-956.1],
   [270.8,-959.8],[278,-966.7],[284,-971.8],[295,-976.3],[339,-989.1],
   [363,-995],[374,-996.4],[381.5,-995.2],[387.4,-990.3],[390.9,-980.6],
   [394.1,-965],[395.9,-950.2],[395.6,-940.2],[393,-928.5],[389,-921.5],
@@ -12,7 +12,7 @@ export const yardApron=[
 ];
 
 export function yardApronBlocked({x,z,k}){
-  if(k>4||x<250||x>396||z< -997||z> -891)return false;
+  if(k>4||x<239||x>396||z< -997||z> -891)return false;
   let inside=false;
   for(let i=0,j=yardApron.length-1;i<yardApron.length;j=i++){
     const [a,b]=yardApron[i],[c,d]=yardApron[j];
@@ -39,21 +39,19 @@ function westCrossing(W){
 
 export function makeYardApron(W){
   const random=W.rng(538);
-  const apron=W.patch(250,-997,396,-891,12,g=>{
-    g.save();g.translate(-250,997);
+  const apron=W.patch(239,-997,396,-891,12,g=>{
+    g.save();g.translate(-239,997);
     g.beginPath();
     for(const [i,[x,z]] of yardApron.entries())if(i)g.lineTo(x,z);else g.moveTo(x,z);
     g.closePath();g.clip();
     // A worn light concrete slab grid parallel to the two southern covers.
-    g.fillStyle='#938f86';g.fillRect(250,-997,146,106);
+    g.fillStyle='#938f86';g.fillRect(239,-997,157,106);
     g.save();g.translate(264,-934.5);g.rotate(-.237);
     for(let i=-6;i<29;i++)for(let j=-14;j<16;j++){
       g.fillStyle=random()<.5?'#534b4019':'#f9f7e915';
       g.fillRect(i*5,j*4,5,4);
     }
-    g.fillStyle='#493e34a0';
-    for(let i=-6;i<29;i++)g.fillRect(i*5,-80,.115,150);
-    for(let i=-16;i<16;i++)g.fillRect(-35,i*4,180,.112);
+    // The narrower joints are drawn at screen resolution by apronLight.
     // Old paint is strongest north of the long canopy. Do not reinstate
     // functional parking bays, signs or arrows on the retired platforms.
     const bays=(left,top,count,step,skew,length,opacity)=>{
@@ -89,7 +87,7 @@ export function makeYardApron(W){
     g.restore();
     for(let i=0;i<24500;i++){
       g.fillStyle=i%2?'#514c4220':'#fff8ee25';
-      g.fillRect(250+random()*146,-997+random()*106,.07+random()*.12,.107);
+      g.fillRect(239+random()*157,-997+random()*106,.07+random()*.12,.107);
     }
     g.restore();
   },.085);

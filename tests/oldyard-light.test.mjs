@@ -3,26 +3,32 @@ import assert from 'node:assert/strict';
 import {MeshStandardMaterial,ShaderLib} from '../lib/three.module.min.js';
 import {apronLight} from '../oldyard-surface.js';
 import {makeYardPlatforms} from '../oldyard-platforms.js';
-import {frame,gallery,galleryWidth} from '../oldyard-site.js';
+import {gardenAxis,gardenHeight} from '../oldyard-west.js';
+import {frame} from '../oldyard-site.js';
 import {lin,Buf} from '../world.js';
 
-test('the east banner and red discs face the square and fit over the two front piers',()=>{
+test('the garden banner, height marker and two red discs face west towards 学院路',()=>{
   const signs=[];
   makeYardPlatforms({ground:()=>18,mats:{},night:[],box(){},solid(){},lin,
     sign:(...q)=>signs.push(q),buf:()=>new Buf()});
-  assert.equal(signs.length,3);
-  const {s,c,yaw}=frame(gallery[1],gallery[2]);
-  const [x,z]=gallery[1];
+  assert.equal(signs.length,4);
+  const {s,c,yaw,L}=frame(...gardenAxis),[x,z]=gardenAxis[0];
+  const discs=[];
   for(const [text,X,y,Z,a,w,h] of signs){
-    assert.equal(a,yaw+Math.PI);
-    const v=(Z-z)*c-(X-x)*s+galleryWidth/2;
-    if(text){
-      assert.ok(v<0&&v>-.03&&y>26.45&&w>7);
+    assert.ok(a===yaw&&Math.sin(a)<-.97&&X>259&&X<263);
+    const v=(Z-z)*c-(X-x)*s,u=(X-x)*c+(Z-z)*s;
+    if(y>gardenHeight-1){
+      assert.ok(v>2.97&&Math.abs(u-L/2)<.01);
+      if(text)assert.ok(w>12&&y>gardenHeight);
+      else assert.ok(w===h&&y<gardenHeight);
     }else{
-      assert.ok(v>.48&&v<.51);
+      assert.ok(v>2.7&&v<2.73);
       assert.ok(y>20&&y<21&&w===h);
+      discs.push(u);
     }
   }
+  assert.equal(discs.length,2);
+  assert.ok(Math.abs(discs[1]-discs[0]-11.9)<.01);
 });
 
 test('apron retains its patch shader and responds to the existing ceiling lamps',()=>{
@@ -33,6 +39,7 @@ test('apron retains its patch shader and responds to the existing ceiling lamps'
   const shader={...ShaderLib.standard,uniforms:{}};
   material.onBeforeCompile(shader);
   assert.match(shader.fragmentShader,/paving/);
+  assert.match(shader.fragmentShader,/float joint=/);
   assert.doesNotMatch(shader.fragmentShader,/NaN|Infinity/);
   assert.equal(shader.uniforms.yardGlow.value,.05);
   mats.yardLamp.emissiveIntensity=1.42;

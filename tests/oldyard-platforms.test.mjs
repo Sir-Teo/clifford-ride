@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {gardenAxis,gardenHeight} from '../oldyard-west.js';
 import {makeYardPlatforms} from '../oldyard-platforms.js';
 import {platforms,platformRings,gallery,frame,deck,oldYardModel,yardTrees,yardLook} from '../oldyard-site.js';
 import {yardLinkPlan} from '../oldyard-link.js';
@@ -71,13 +72,20 @@ test('three blue roof strips and the folded gallery span the platforms above wor
     }
     const points=roofs[i].flatMap(q=>q.slice(0,4)),heights=points.map(p=>p[1]);
     assert.ok(Math.min(...points.map(u))<.3&&Math.max(...points.map(u))>L-(w?4:.1));
-    assert.ok(Math.min(...heights)>deck+3&&Math.max(...heights)-Math.min(...heights)>.28);
+    const lip=Math.min(...heights),lower=i===1||i===2;
+    assert.ok(Math.max(...heights)-lip>.28);
+    if(lower){
+      assert.ok(lip<deck-1);
+      for(const [x,y,z] of points){
+        assert.ok(y-W.ground(x,z)>4.1&&y-W.ground(x,z)<6.3);
+      }
+    }else assert.ok(lip>deck+3);
     for(const q of roofs[i]){
       assert.ok(q.flat(2).every(Number.isFinite));
       assert.ok(close(Math.hypot(...q[4]),1)&&q[4][1]>.93);
     }
     const lights=lamps.filter(([,x,y,z,,,,,yaw])=>close(yaw,angle)&&
-      u([x,y,z])>0&&u([x,y,z])<L&&y<deck-.6&&y>deck-1);
+      u([x,y,z])>0&&u([x,y,z])<L&&(lower?y<lip-.16&&y>lip-.32:y<deck-.6&&y>deck-1));
     assert.ok(lights.length>=L/10);
   }
 });
@@ -117,11 +125,11 @@ test('the approach lane passes under the northern span with full-width vehicle h
   assert.ok(covered>100);
 });
 
-test('the three open portals lead onto a continuous elevated gallery and the plaza link',()=>{
+test('the high northern roof leads onto a continuous elevated gallery and the plaza link',()=>{
   const floors=boxes.filter(([,x,y,z,w,h,d])=>Math.abs(y+h-deck)<.03&&w>2&&d>2).map(footprint);
   const barriers=boxes.filter(([,x,y,z,w,h])=>y+h>deck+.15&&y<deck+2.42).map(footprint);
   // Turn south through the opening in the last gallery railing and then east.
-  for(const [a,b,w] of [...runs,[[375,-921.47],[375,-917.6]],[[375,-917.6],yardLinkPlan[0]]]){
+  for(const [a,b,w] of [runs[0],...runs.slice(3),[[375,-921.47],[375,-917.6]],[[375,-917.6],yardLinkPlan[0]]]){
     const {L,xy}=frame(a,b);
     for(let i=0;i<=Math.ceil(L*4);i++){
       const u=Math.min(i/4,L);
@@ -138,9 +146,9 @@ test('the two graded soil beds enclose the tree lines and the elevated planting 
   // Match patch()'s two triangles in each apron cell. The apron and
   // planter grids don't coincide, so test the surface, not just grade.
   function apron(x,z){
-    const u=(x-250)*49/146,v=(z+997)*36/106;
+    const u=(x-239)*53/157,v=(z+997)*36/106;
     const X=Math.floor(u),Z=Math.floor(v),r=u-X,t=v-Z;
-    const g=(i,j)=>W.ground(250+(X+i)*146/49,-997+(Z+j)*106/36)+.085;
+    const g=(i,j)=>W.ground(239+(X+i)*157/53,-997+(Z+j)*106/36)+.085;
     return r+t<=1?g(0,0)*(1-r-t)+r*g(1,0)+t*g(0,1):
       g(1,1)*(r+t-1)+(1-r)*g(0,1)+(1-t)*g(1,0);
   }
@@ -158,11 +166,34 @@ test('the two graded soil beds enclose the tree lines and the elevated planting 
   const [a,b]=platforms[0],{s,c}=frame(a,b);
   assert.ok(sprays.length>0);
   for(const q of sprays){
-    assert.ok(close(Math.hypot(...q[4]),1));
+    assert.ok(Math.abs(Math.hypot(...q[4])-1)<.001);
     for(const [x,y,z] of q.slice(0,4)){
+      if(x<270){
+        const {s,c,L}=frame(...gardenAxis),[X,Z]=gardenAxis[0];
+        const v=-(x-X)*s+(z-Z)*c,u=(x-X)*c+(z-Z)*s;
+        assert.ok(u>0&&u<L);
+        if(y<gardenHeight){
+          assert.ok(v>2.8&&v<4.8&&u<11);
+          assert.ok(y>W.ground(x,z)+.68);
+        }else assert.ok(Math.abs(v)<2.9&&y>gardenHeight+.34);
+        continue;
+      }
       const v=(x-a[0])*(-s)+(z-a[1])*c;
       assert.ok(v>2.53&&v<3.9);
       assert.ok(y>deck+.58&&y<deck+1.21);
+    }
+  }
+});
+
+test('the western garden leaves a clear approach and a continuous 108 m south aisle',()=>{
+  const h=1.3295;
+  for(let d=0;d<=108;d+=.25){
+    const x=255+Math.sin(h)*d,z=-920.5-Math.cos(h)*d;
+    for(const q of solids)assert.ok(distance(q,x,z)>2.4,'footing at '+[x,z]);
+    if(d>14)continue;
+    for(const q of boxes){
+      if(distance(footprint(q),x,z)<1.6)
+        assert.ok(q[2]-W.ground(x,z)>4.5,'headroom at '+[x,z]);
     }
   }
 });

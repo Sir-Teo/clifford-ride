@@ -32,12 +32,15 @@ test('apron encompasses the old platforms but avoids the plaza and neighbouring 
     const [X,Z]=yardApron[(i+1)%yardApron.length];
     for(let t=0;t<1;t+=.02){
       const a=x+t*(X-x),b=z+t*(Z-z);
+      const approach=a<250.5&&b>=-928&&b<=-917;
       for(const id of [286,288,333,410,724,726]){
         const {p,w}=W.roads[id];
         for(let j=1;j<p.length;j++){
           const [u,v]=p[j-1],dx=p[j][0]-u,dz=p[j][1]-v;
           const r=Math.max(0,Math.min(1,((a-u)*dx+(b-v)*dz)/(dx*dx+dz*dz)));
-          assert.ok(Math.hypot(a-u-r*dx,b-v-r*dz)>w/2+2.1,'clear of road '+id);
+          const gap=Math.hypot(a-u-r*dx,b-v-r*dz)-w/2;
+          assert.ok(approach&&(id===286||id===726)?gap>-.35:gap>2.1,
+            'clear of road '+[id,a,b,gap]);
         }
       }
     }
@@ -64,4 +67,12 @@ test('western zebra stands just above the mapped road, eastern drive uses the lo
     const rise=y-W.ground(x,z)-W.roadY(W.roads[538].c);
     assert.ok(rise>.01&&rise<.02);
   }
+});
+
+test('the opening across the island is paved up to road 286, without grass or trees',()=>{
+  for(let x=242;x<=258;x+=.5)for(let z=-927;z<=-918;z+=.5){
+    assert.ok(W.inside(yardApron,x,z));
+    assert.ok(yardApronBlocked({x,z,k:0}));
+  }
+  assert.ok(!yardApronBlocked({x:246,z:-931,k:0}));
 });

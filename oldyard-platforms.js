@@ -1,5 +1,6 @@
 // Elevated canopies beside Clifford Square. The dated images and limits
 // of the reconstruction are documented in docs/oldyard.md.
+import {westGarden} from './oldyard-west.js';
 import {pierGrid} from './oldyard-surface.js';
 import {planterSprays} from './planter-sprays.js';
 import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
@@ -102,6 +103,7 @@ function span(W,a,b){
       const v=centre+side*(half-.24);
       block((start+end)/2,centre+side*half,deck+lift-.19,end-start+.13,.15,.25,pearl,'white');
       block((start+end)/2,v,deck+lift-.21,end-start,.16,.22,steel,'metal');
+      if(lift<0)continue; // Lower shelters stand directly on the apron.
       for(let i=0;i<=count;i++){
         const u=start+q*i;
         block(u,v,deck,.121,.155,lift-.15,steel,'metal');
@@ -109,7 +111,7 @@ function span(W,a,b){
       }
     }
   }
-  return {L,block,rail,pier,cover,seats,xy};
+  return {L,block,rail,pier,cover,seats,solid,xy,yaw};
 }
 const silver='#b2c0c1';
 
@@ -146,9 +148,51 @@ function bed(W,a,b,w){
   }
 }
 
-function platform(W,row){
-  const [a,b,w]=platforms[row],{L,block,rail,pier,cover,seats}=span(W,a,b);
-  if(row!==1)bed(W,a,b,w);
+// The two thin roofs meet the gallery below the level of its walkway.
+// Use separate bench marks because the southern slab sits about 1 m higher.
+function shelter(W,row){
+  const [a,b,w]=platforms[row],{L,xy,block,solid,yaw,seats,cover}=span(W,a,b);
+  const half=w/2,{n,step}=pierGrid(a,b),lip=row===1?24.48:25.23;
+  const start=row===1?.16:-1.7,end=L-(row===1?1.58:3.13),length=end-start;
+  if(row===2)bed(W,a,b,w);
+  cover(start,end,half-.12,0,.34,5.43,lip-deck);
+  for(const side of [-1,1]){
+    const v=side*(half-.26),N=Math.ceil(length/.9),run=length/N;
+    block(start+length/2,v,lip-.658,length,.097,.079,steel,'metal');
+    for(let i=0;i<N;i++){
+      const [x,z]=xy(start+run*(i+.5),v);
+      W.box('metal',x,lip-.435,z,Math.hypot(run,.458),.049,.061,silver,yaw,0,
+        (i%2?-1:1)*Math.atan2(.458,run));
+    }
+  }
+  for(let i=0;i<=n;i++){
+    const u=1.42+i*step;
+    block(u,0,lip-.507,.24,w-.42,.295,silver,'metal');
+    for(const side of [-1,1]){
+      const v=side*(half-.53),g=W.ground(...xy(u,v)),width=row===1?.376:.237;
+      block(u,v,g-.28,.64,.656,.57,'#9f9c92');
+      block(u,v,g+.284,.5,.516,.093,steel,'metal');
+      block(u,v,g+.355,width,width,lip-g-.778,pearl,'white');
+      block(u,v,lip-.622,width+.11,width+.09,.162,silver,'metal');
+      solid(u,v,.64,.656);
+      for(let k=0;k<3;k++)
+        block(u,v,g+.401+k*.214,width+.019,width+.019,.082,steel,'metal');
+      if(i===n)continue;
+      if(side===1&&i%3===0){
+        block(u+.26,v,g,.107,.129,lip-g-.18,'#87918a','metal');
+        for(let k=0;k<3;k++)block(u+.26,v,g+.55+k*1.52,.128,.146,.06,charcoal,'metal');
+      }
+      const x=u+step/2,y=side*(half-.98);
+      block(x,y,lip-.163,2.05,.26,.328,steel,'metal');
+      block(x,y,lip-.201,1.97,.205,.047,pearl,'yardLamp');
+    }
+    if(i<n&&i%3===1)seats(u+step/2,0);
+  }
+}
+
+function northPlatform(W){
+  const [a,b,w]=platforms[0],{L,block,rail,pier,cover,xy}=span(W,a,b);
+  bed(W,a,b,w);
   const half=w/2,{n,step}=pierGrid(a,b);
   // Stop short of the transverse roof. Continue the floor into its slab.
   const last=L-3.91,u=L/2;
@@ -165,14 +209,9 @@ function platform(W,row){
   // the one-way lane. Each transfer beam reaches across the full deck.
   for(let i=0;i<=n;i++){
     const j=1.42+i*step;
-    if(!row){
-      pier(j,2.225,.71,.98);
-      block(j,.18,deck-.94,.638,w-.44,.386,pearl);
-      block(j,1.664,deck-1.12,.621,2.29,.25,limestone);
-    }else{
-      for(const s of [-1,1])pier(j,s*(half-.53),.58,.59);
-      block(j,0,deck-.873,.57,w-.16,.311,limestone);
-    }
+    pier(j,2.225,.71,.98);
+    block(j,.18,deck-.94,.638,w-.44,.386,pearl);
+    block(j,1.664,deck-1.12,.621,2.29,.25,limestone);
     if(i<n){
       const x=j+step/2;
       for(const s of [-1,1]){
@@ -180,49 +219,28 @@ function platform(W,row){
         block(x,v,deck-.64,1.97,.275,.082,steel,'metal');
         block(x,v,deck-.674,1.89,.226,.05,pearl,'yardLamp');
       }
-      if(row&&i%3===1)seats(x,0);
-      if(!row||i%3===0){
-        const v=row?half-.53:2.225;
-        const [X,Z]=frame(a,b).xy(j+.41,v+.19),g=W.ground(X,Z);
-        block(j+.41,v+.19,g,.125,.133,deck-g-.598,'#87918a','metal');
-        for(let k=0;k<3;k++)
-          block(j+.41,v+.19,g+.56+k*1.69,.152,.16,.062,charcoal,'metal');
-      }
+      const v=2.225,g=W.ground(...xy(j+.41,v+.19));
+      block(j+.41,v+.19,g,.125,.133,deck-g-.598,'#87918a','metal');
+      for(let k=0;k<3;k++)
+        block(j+.41,v+.19,g+.56+k*1.69,.152,.16,.062,charcoal,'metal');
     }
   }
   for(const side of [-1,1])block(.22,side*(half-.26),deck-.57,.51,.34,1.72,pearl);
   for(const h of [.35,.7,1.09])block(.124,0,deck+h,.069,w-.39,.074,charcoal,'metal');
   for(let i=1;i<5;i++)block(.124,-half+i*w/5,deck,.064,.075,1.11,steel,'metal');
-  // Open triangular steel web below the long western eaves. Leave
-  // the full underside of the northern access lane at its original height.
-  if(row){
-    const {yaw,xy}=frame(a,b);
-    for(const side of [-1,1]){
-      const v=side*(half-.13),length=last-.12,n=Math.ceil(length/.98),run=length/n;
-      block(.12+length/2,v,deck-1.131,length,.084,.074,charcoal,'metal');
-      for(let i=0;i<n;i++){
-        const [x,z]=xy(.12+run*(i+.5),v);
-        W.box('metal',x,deck-.88,z,Math.hypot(run,.481),.05,.06,steel,yaw,0,
-          (i%2?-1:1)*Math.atan2(.481,run));
-      }
-    }
+  // The thin white projection at the west tip is above the driveway.
+  block(-4.19,-2.6,deck-.51,8.52,1.46,.34,pearl,'white');
+  block(-4.19,-2.6,deck-.17,8.52,1.51,.048,steel,'metal');
+  // Low planters along the southern lip, behind the railing.
+  for(let i=0;i<10;i++){
+    const x=4.2+i*7.81;
+    block(x,3.23,deck,7.47,.89,.54,limestone);
+    block(x,3.23,deck+.54,7.58,.97,.083,pearl);
+    for(let j=-4;j<=4;j++)block(x+j*.83,3.23,deck+.62,.816,.61,.19+.055*Math.cos(j+i),
+      j%2?'#546e39':'#446836');
+    planterSprays(W,xy(x-3.68,3.23),xy(x+3.68,3.23),deck+.63,.84,.38);
   }
-  if(!row){
-    // The thin white projection at the west tip is above the driveway.
-    block(-4.19,-2.6,deck-.51,8.52,1.46,.34,pearl,'white');
-    block(-4.19,-2.6,deck-.17,8.52,1.51,.048,steel,'metal');
-    // Low planters along the southern lip, behind the railing.
-    for(let i=0;i<10;i++){
-      const x=4.2+i*7.81;
-      block(x,3.23,deck,7.47,.89,.54,limestone);
-      block(x,3.23,deck+.54,7.58,.97,.083,pearl);
-      for(let j=-4;j<=4;j++)block(x+j*.83,3.23,deck+.62,.816,.61,.19+.055*Math.cos(j+i),
-        j%2?'#546e39':'#446836');
-      const {xy}=frame(a,b);
-      planterSprays(W,xy(x-3.68,3.23),xy(x+3.68,3.23),deck+.63,.84,.38);
-    }
-  }
-  cover(.21,L-[3.39,1.58,3.13][row],half-(row?.12:.91),row?0:-.75,row?.395:.508,5.43);
+  cover(.21,L-3.39,half-.91,-.75,.508,5.43);
 }
 
 function transverse(W){
@@ -243,37 +261,13 @@ function transverse(W){
     const n=Math.ceil(L/8.1);
     for(let j=0;j<n;j++){
       const u=L*(j+.44)/n;
-      // The west side opens towards the three platform landings.
       for(const s of [-1,1])pier(u,s*(half-.82),.642,.616);
       block(u,0,deck-.972,.68,galleryWidth-.24,.291,pearl);
       block(u+.74,0,deck-.836,.364,1.693,.095,pearl,'yardLamp');
     }
-    // The east-facing blue banner crosses the opening between two
-    // piers with red discs. The lettering here is an original place label.
-    if(i===2){
-      const {xy,yaw}=frame(a,b),centre=L*1.94/n,width=L/n+.94;
-      block(centre,-half+.035,deck+.108,width,.061,.924,'#243d78','white');
-      const label=(u,v,h,w,H,o,text='')=>{
-        const [x,z]=xy(u,v);
-        W.sign?.(text,x,h,z,yaw+Math.PI,w,H,o);
-      };
-      label(centre,-half-.015,deck+.565,width-.24,.77,
-        {fg:'#e6e8e9',fill:.78,glow:.22,pixelsPerMetre:75},'祈 福 广 场    ·    CLIFFORD SQUARE');
-      for(const k of [1,2]){
-        const u=L*(k+.44)/n,g=W.ground(...xy(u,-half+.82));
-        label(u,-half+.498,g+2.46,.617,.617,{glow:.18,draw(g,w,h){
-          g.fillStyle='#fcf9eb';g.beginPath();g.arc(w/2,h/2,w*.5,0,2*Math.PI);g.fill();
-          g.fillStyle='#b74239';g.beginPath();g.arc(w/2,h/2,w*.45,0,2*Math.PI);g.fill();
-          g.fillStyle='#fcf9eb';g.fillRect(.159*w,.443*h,.682*w,.114*h);
-        }});
-        block(u,-half+.491,g+1.452,.47,.031,.61,'#d3d2c2','white');
-        block(u,-half+.468,g+1.94,.47,.014,.12,'#34517b','white');
-        for(let j=0;j<5;j++)
-          block(u,-half+.468,g+1.51+j*.076,.39,.015,.026,'#6c7775','metal');
-      }
-    }
     rail(i===4?6.9:0,L,-half+.14);
-    if(i===2){rail(.25,6.1,half-.14);rail(14.27,L-7.64,half-.14)}
+    // Only the northern walkway reaches this level.
+    if(i===2)rail(.25,L,half-.14);
     cover(-.34,L+.34,half-.124,0,.31,4.88,3.71);
   }
   // Join the eastward arcade at (379, -917.6).
@@ -285,7 +279,10 @@ function transverse(W){
 }
 export function makeYardPlatforms(W){
   materials(W);
-  for(let i=0;i<platforms.length;i++)platform(W,i);
+  northPlatform(W);
+  shelter(W,1);
+  shelter(W,2);
+  westGarden(W,span);
   transverse(W);
   return yardTrees;
 }
