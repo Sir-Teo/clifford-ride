@@ -1,5 +1,6 @@
 import * as T from './lib/three.module.min.js';
 import {Buf,at,buf,rng} from './world.js';
+import {zhongyunRed} from './zhongyun-verge.js';
 import {staticRange} from './static-range.js';
 
 const length=3.2,width=.45,pitch=.95;
@@ -50,7 +51,7 @@ function clip(poly,axis,bound,sign){
   return out;
 }
 
-export function paintCrossing(batch,road,d){
+export function paintCrossing(batch,road,d,bed){
   const [x,z,tx,tz]=at(road,d),half=road.w/2,radius=half+length/2;
   // world.ribbon stores each whole road in the batch of its first point.
   const material=road.c<5||/大道/.test(road.n)?'road':'lane';
@@ -71,6 +72,17 @@ export function paintCrossing(batch,road,d){
        Math.max(P[a+2],P[b+2],P[c+2])<z-radius||Math.min(P[a+2],P[b+2],P[c+2])>z+radius)continue;
     const strip=clip(clip([local(a),local(b),local(c)],0,-length/2,1),0,length/2,-1);
     if(strip.length<3)continue;
+    // The faded red ground beneath the two white zebras follows the
+    // same clipped road faces. Reuse the existing worn concrete batch.
+    if(bed){
+      const p=clip(clip(strip,1,-half+.31,1),1,half-.31,-1);
+      const base=bed.nv;
+      for(const [u,v,y]of p){
+        const X=x+tx*u-tz*v,Z=z+tz*u+tx*v;
+        bed.v(X,y+.007,Z,0,1,0,.21*X,.21*Z,.835,.319,.314);
+      }
+      for(let j=2;j<p.length;j++)bed.tri(base,base+j-1,base+j);
+    }
     const offsets=strip.map(p=>p[1]),lo=Math.min(...offsets),hi=Math.max(...offsets);
     for(const {o,row,flip,tint} of bars){
       if(lo>=o+width/2||hi<=o-width/2)continue;
@@ -90,7 +102,10 @@ export function paintCrossing(batch,road,d){
 
 export function zebraPaint(crossings){
   const batch=new Buf();
-  for(const [road,ds] of crossings)for(const d of ds)paintCrossing(batch,road,d);
+  for(const [road,ds] of crossings)for(const d of ds){
+    const bed=zhongyunRed(road,d)?buf('lane',...road.p[0]):null;
+    paintCrossing(batch,road,d,bed);
+  }
   if(!batch.nv)return;
   const mesh=new T.Mesh(batch.geo(),zebraMaterial());
   mesh.receiveShadow=true;
