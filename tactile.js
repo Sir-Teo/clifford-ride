@@ -25,6 +25,19 @@ export function zebraCrossings(roads){
     }
     if(marks.length)crossings.set(road,marks);
   }
+  // The two carriageways on 迎福路 have a mid-block crossing west of
+  // the office bridge. The 2021 street survey shows the stripes on both
+  // sides. Register them together so lane paint and walkers share the site.
+  const west=roads[333],east=roads[724];
+  const spans=[[west,1,716.6,-906.4,617.7,-908.2],[east,6,618.6,-898.1,708.8,-897.4]];
+  if(spans.every(([r,i,x,z,X,Z])=>r?.c===5&&r.one===1&&r.w===7.6&&r.s&&
+    r.p[i]?.[0]===x&&r.p[i][1]===z&&r.p[i+1]?.[0]===X&&r.p[i+1][1]===Z)){
+    for(const [road,i,x,,X] of spans){
+      const d=road.L[i]+(road.L[i+1]-road.L[i])*(656.85-x)/(X-x);
+      const ds=crossings.get(road)??[];
+      crossings.set(road,[...ds,d].sort((a,b)=>a-b));
+    }
+  }
   return crossings;
 }
 

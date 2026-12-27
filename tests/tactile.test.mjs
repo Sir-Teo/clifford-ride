@@ -14,9 +14,9 @@ for(const b of data.buildings)if(!W.metroSite.replaced.has(b))W.tops.push({p:W.p
 const marks=zebraCrossings(W.roads);
 const mesh=crossingTiles(marks,data,inBld);
 
-test('crossing paint follows the original 242 endpoints and avoids isolated road ends',()=>{
+test('paint retains the original endpoints and adds both office approaches',()=>{
   assert.equal(marks.size,142);
-  assert.equal([...marks.values()].flat().length,242);
+  assert.equal([...marks.values()].flat().length,244);
   assert.deepEqual(marks.get(W.roads[1]),[11.5]);
   assert.deepEqual(marks.get(W.roads[4]),[14.5,W.roads[4].len-10]);
   assert.equal(zebraCrossings([W.roads[4]]).size,0);
@@ -25,8 +25,8 @@ test('crossing paint follows the original 242 endpoints and avoids isolated road
 test('one batch of tiled strips stays entirely on the pavement beside zebra crossings',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const {position:p,uv}=mesh.geometry.attributes;
-  assert.equal(p.count/4,222);
-  assert.equal(mesh.geometry.index.count/3,444);
+  assert.equal(p.count/4,226);
+  assert.equal(mesh.geometry.index.count/3,452);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
   for(let i=0;i<p.count;i+=4){
@@ -68,4 +68,18 @@ test('crossing tiles respect kerb cuts, buildings and mapped street furniture',(
   const items=[-1,1].map(s=>[10*(x-tz*s*(road.w/2+.45)),10*(z+tx*s*(road.w/2+.45)),3,0]);
   assert.ok(crossingTiles(single,{},clear));
   assert.equal(crossingTiles(single,{items},clear),undefined);
+});
+
+test('the office crossing spans both halves of 迎福路 with a shared axis and drops out on a stale plan',()=>{
+  for(const r of [W.roads[333],W.roads[724]]){
+    const ds=marks.get(r);
+    assert.equal(ds.length,3);
+    assert.ok(ds[0]<ds[1]&&ds[1]<ds[2]);
+    const [x,z]=W.at(r,ds[1]);
+    assert.ok(Math.abs(x-656.85)<1e-5);
+    assert.ok(z> -909&&z< -897);
+  }
+  const bad=W.roads.with(724,{...W.roads[724],one:0});
+  assert.equal(zebraCrossings(bad).get(bad[333]).length,2);
+  assert.equal(zebraCrossings(bad).get(bad[724]).length,2);
 });
