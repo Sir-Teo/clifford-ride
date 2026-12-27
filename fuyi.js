@@ -4,6 +4,8 @@ import {inFuyiMedian,fuyiMedian,fuyiSouthBeds} from './fuyi-median.js';
 import {fuyiShelter,fuyiApron,fuyiLanding} from './fuyi-shelter.js';
 import {fuyiFittings,underFuyiFrame} from './fuyi-fittings.js';
 import {retailMaterials} from './wonderland-window.js';
+import {makeZhongfu} from './zhongfu-market.js';
+import {squareLift} from './zhongfu-square.js';
 import {parkingShade} from './garden-concrete.js';
 
 const rings={
@@ -30,9 +32,10 @@ function edge(z){
   return -501.94+(z+752.4)*.00263;
 }
 export function fuyiBlocked({x,z,k}){
-  return k<3&&(underFuyiFrame(x,z)||fuyiApron(x,z)||inFuyiMedian(x,z)||z>=-771&&z<=-457&&x>=-510&&x<=edge(z)+.75);
+  return k<3&&(squareLift(x,z)>0||underFuyiFrame(x,z)||fuyiApron(x,z)||inFuyiMedian(x,z)||z>=-771&&z<=-457&&x>=-510&&x<=edge(z)+.75);
 }
 export function fuyiLift(x,z){
+  if(x< -517)return squareLift(x,z);
   if(fuyiApron(x,z)||fuyiLanding(x,z))return .23;
   if(x< -509||x> -501||z< -769.5||z> -458)return 0;
   return x<=edge(z)&&x>=front(z)-.09 ? .23 : 0;
@@ -949,5 +952,5 @@ export function makeFuyi(W){
   fuyiFittings(W);
   fuyiSouthBeds(W);
   fuyiShelter(W);
-  return [...planting(W),...bikes];
+  return [...planting(W),...bikes,...makeZhongfu(W)];
 }

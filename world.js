@@ -47,6 +47,7 @@ import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {hospitalCourtPart} from './hospital-court.js';
+import {zhongfuWall} from './zhongfu-market.js';
 import {fuyiPart} from './fuyi.js';
 import {schoolApproach,xueyuanSite} from './school-approach.js';
 import {xueyuanSouth} from './xueyuan-south.js';
@@ -1087,7 +1088,7 @@ export function makeBuildings(){
         wonderlandSkyline({buf,lin,rng},bi,i,a,b,hi,fh,F,par);
         continue;
       }
-      if(mall&&streetElevation(i)){
+      if(mall&&streetElevation(i)||st===3&&zhongfuWall(D,p,i)){
         // Back the recessed openings with shade. Advance the old atlas
         // cursor so the other elevations retain their original shop order.
         W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#332e2b'));

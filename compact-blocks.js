@@ -1,3 +1,4 @@
+import {zhongfuWall} from './zhongfu-market.js';
 import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
@@ -325,6 +326,7 @@ export function compactBlocks(tops,env){
     for(let i=0;i<p.length;i++){
       if(setback&&i!==0)continue;
       if(hidden.get(t)?.has(i))continue;
+      if(st===3&&zhongfuWall(D,p,i))continue;
       // The terminal's glazed south facade takes the place of this wall.
       if(t.terminal&&i===2)continue;
       if(club&&t.clubLobby&&clubLobbyEdge(i))continue;
