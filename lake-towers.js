@@ -83,6 +83,10 @@ export function compactYihu(t,B,R,lin,D,ground){
     // All wings fan out over one continuous plinth. Take the lowest
     // ground point so the downhill outer wall cannot hang in mid-air.
     bottom=Math.min(bottom,sill);
+    // The street-level sashes follow the mapped ring. Start the compact
+    // projections on the first slab and close the ledge from beneath.
+    const plinth=t.lo+3.1;
+    if(D.shore)bottom=plinth;
     wall(at(-half),at(half),bottom,reveal);
     for(const s of [-1,1]){
       const max=s<0?-front[0].u:front.at(-1).u;
@@ -97,12 +101,17 @@ export function compactYihu(t,B,R,lin,D,ground){
           const back=([u])=>P(corner(u,-.88),t.top-.06);
           R.quad(back(A),back(C),P(C,t.top),P(A,t.top),up,solid,shade);
         };
+        const ledge=(a,b,A,C)=>{
+          const back=u=>P(corner(u,-.41),plinth);
+          R.quad(back(a),back(b),P(C,plinth),P(A,plinth),[0,-1,0],solid,shade);
+        };
         if(type==='bay'){
           const A=corner(l+.68,.77),C=corner(r-.68,.77);
           wall(at(l),A,bottom,pale,11,seed,0,.232);
           wall(A,C,bottom,pale,11,seed,.232,.768);
           wall(C,at(r),bottom,pale,11,seed,.768,1);
           cap(at(l),A);cap(A,C);cap(C,at(r));
+          if(D.shore)ledge(l,r,A,C);
         }else if(type==='balcony'){
           const mid=corner((l+r)/2,1.62);
           const A=corner(l+.14*w,1.24),C=corner(r-.14*w,1.24);
@@ -111,6 +120,9 @@ export function compactYihu(t,B,R,lin,D,ground){
           wall(mid,C,bottom,pale,11,seed,2,2.74);
           wall(C,at(r),bottom,screen,11,seed,2.74,3);
           cap(at(l),A);cap(A,mid);cap(mid,C);cap(C,at(r));
+          if(D.shore){
+            ledge(l,mid[0],A,mid);ledge(mid[0],r,mid,C);
+          }
           for(const f of [7,15,23]){
             const y=t.lo+f*3.1,tip=[mid[0],mid[1]+.15];
             const left=[A[0],A[1]+.15],right=[C[0],C[1]+.15];

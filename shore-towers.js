@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {yihuBase} from './yihu-base.js';
 import {lobbyIndex,lobbyPlates,lobbyLight,buildLobby} from './tower-entry.js';
 import {roadIndex,spatialHash} from './navigation.js';
 
@@ -140,6 +141,7 @@ export function shoreLobbies(env,items){
   env.night.push([env.mats.shoreLens,1.85]);
   if(!entries.length)return;
   stone(env);
+  for(const t of entries)yihuBase(env,t);
   const letters=compact&&compactLetters(env,entries);
   for(const {lobby:e} of entries){
     // Compact's existing tower fins project 36 cm. The stone face and
