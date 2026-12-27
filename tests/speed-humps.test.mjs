@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 45 rubber strips and 43 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,88);
+test('all 45 rubber strips and 60 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,105);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,43);
+  assert.equal(strips.filter(s=>s.table).length,60);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -286,7 +286,11 @@ test('each 2017 approach stays in its own clear cell, including the diagonal rub
   const {luyiTables}=await import('../luyi-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const all=luyiTables(W.roads,crossings);
-  assert.equal(all.length,24);
+  assert.equal(all.length,41);
+  assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612]);
+  assert.deepEqual(all.filter(t=>t.r.i===698).map(t=>Math.round(t.z)),[70,-95,-344]);
+  assert.deepEqual(all.filter(t=>t.r.i===48).map(t=>Math.round(t.x)),[1076,1100,1127,1128,1116]);
+  assert.deepEqual(all.filter(t=>t.r.i===230).map(t=>Math.round(t.z)),[284,104,74]);
   const band=all.find(t=>!t.table);
   assert.equal(band.r.n,'绿怡十街');
   assert.equal(band.diagonal,true);
@@ -296,13 +300,13 @@ test('each 2017 approach stays in its own clear cell, including the diagonal rub
     for(const [a,b] of laneMarks(t.r))assert.ok(a>t.d+.94||b<t.d-.94);
     const conflict=luyiTables(W.roads,[[t.x,t.z,t.r.w/2]]);
     assert.ok(!conflict.some(u=>u.r===t.r&&u.d===t.d));
-    assert.equal(conflict.length,23);
+    assert.equal(conflict.length,all.length-1);
     const pose=all.find(s=>s.r===t.r&&s!==t);
     if(pose)assert.ok(conflict.some(u=>u.r===pose.r&&u.d===pose.d));
   }
 });
 
-test('six kerbside cars move off the painted ridges without changing lanes or overlapping other cars',async()=>{
+test('sixteen kerbside cars move off the painted ridges without changing lanes or overlapping other cars',async()=>{
   const {luyiTables,clearTableParking}=await import('../luyi-tables.js');
   const tables=luyiTables(W.roads,crossings);
   const cars=W.D.items.filter(([x,z,k])=>k===4).map(([x,z,k])=>({x:x/10,z:z/10,k}));
@@ -319,7 +323,7 @@ test('six kerbside cars move off the painted ridges without changing lanes or ov
       assert.ok(Math.abs(t.tx*u+t.tz*v)>3.65||Math.abs(t.tx*v-t.tz*u)>t.half+1.2);
     }
   }
-  assert.equal(shifted.length,6);
+  assert.equal(shifted.length,16);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
@@ -362,7 +366,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,28);
+  assert.equal(rows.length,45);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);

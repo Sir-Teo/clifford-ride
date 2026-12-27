@@ -8,7 +8,14 @@ const sites=[
   [580,'绿怡东路',9,[
     [658.5,99.76,-567],[448.5,98.96,-357],[253.5,98.25,-162],[49.5,103.87,41.08]]],
   [593,'绿怡十街',4.6,[[214.5,85.3,-212.65]]],
-  [4,'绿怡南路',10,[[28.5,-63.1,89.03],[304.5,212.90,89.11],[349.5,257.90,89.09]]],
+  [4,'绿怡南路',10,[[28.5,-63.1,89.03],[304.5,212.90,89.11],[349.5,257.90,89.09],
+    [493.5,401.90,89.01],[514.5,422.90,88.99],[679.5,587.90,88.82],[703.5,611.90,88.59]]],
+  // Use a straight cell just before the bend. The gutter vertices at
+  // station 588 sit on a mitre outside the ordinary lane cross-section.
+  [698,'福临路',8.5,[[169.5,858.04,69.6],[334.5,857.48,-95.4],[583.5,852.39,-343.72]]],
+  [230,'福华路',9,[[94.5,603.97,283.6],[274.5,603.27,103.6],[304.5,603.17,73.6]]],
+  [48,'福宁路',8.5,[[208.5,1075.97,-369.76],[244.5,1099.82,-343.62],[298.5,1126.92,-296.95],
+    [364.5,1127.68,-232.71],[403.5,1115.97,-195.50]]],
   [7,'',7.6,[
     [187.5,-154.32,-388.20],[220.5,-154.20,-355.20],
     [295.5,-153.93,-280.20],[349.5,-153.41,-226.21]]],
@@ -17,7 +24,7 @@ const sites=[
   [192,'学院路',11,[[649.5,238.97,59.20],[688.5,238.88,98.2],[754.5,238.73,164.2],
     [838.5,238.53,248.2],[913.5,238.4,323.2]]],
   [622,'',7.6,[[763.5,115.4,107],[664.5,115.68,206],[433.5,116.27,437]]],
-  [620,'环湖北路',9,[[619.5,263.26,369.96]]]
+  [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]]
 ];
 
 export function luyiTables(roads,crossings){
@@ -25,7 +32,7 @@ export function luyiTables(roads,crossings){
   for(const [id,name,width,stations] of sites){
     const r=roads[id];
     if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8))continue;
-    const marks=laneMarks(r),half=width/2-.7,band=id===593;
+    const marks=laneMarks(r),half=id===48?3.5:width/2-.7,band=id===593;
     for(const [d,X,Z] of stations){
       if(d+1.5>r.len||r.L.some(a=>Math.abs(a-d)<1.5))continue;
       const [x,z,tx,tz]=at(r,d);
@@ -40,7 +47,7 @@ export function luyiTables(roads,crossings){
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?22:Math.round(half*3.36)});
+        count:band?22:id===48?11:Math.round(half*3.36)});
     }
   }
   return out;
@@ -56,4 +63,16 @@ export function clearTableParking(t){
   if(t.x===95.5&&t.z===-358)t.z=-345.6;
   if(t.x===258.6&&t.z===93)t.x=264.8;
   if(t.x===-156.9&&t.z===-355.6)t.z=-349.4;
+  if(t.x===587.2&&t.z===92.7)t.x=574.8;
+  if(t.x===389.8&&t.z===366.7)t.x=396;
+  if(t.x===470.4&&t.z===366.9)t.x=464.2;
+  if(t.x===606.7&&t.z===102.2)t.z=108.4;
+  if(t.x===1076.6&&t.z===-372.9){t.x=1071.17;t.z=-375.33;t.s=4.377}
+  if(t.x===1131.2&&t.z===-233.4){t.x=1134.64;t.z=-245.6;t.s=2.894}
+  if(t.x===854.3&&t.z===-98.7)t.z=-104.9;
+  // Three cars follow the inner kerb around the bend, including the
+  // change of direction between successive segments of the road.
+  if(t.x===848.4&&t.z===-344.4){t.x=841.94;t.z=-353.56;t.s=.727}
+  if(t.x===845.3&&t.z===-349.3){t.x=837.69;t.z=-357.27;t.s=.9}
+  if(t.x===850.8&&t.z===-339.1){t.x=845.3;t.z=-349.3;t.s=.59}
 }
