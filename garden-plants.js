@@ -684,7 +684,7 @@ export function streetPlants(env){
   // Two very different crowns frame the balcony. The glossy one grows
   // dense and round, the silver-green one is open with a few pink tips.
   const wax=['#233e22','#274727','#37562b','#617736','#799440'].map(lin);
-  const ash=['#516342','#576540','#748255','#96a46e','#a48e78'].map(lin);
+  const ash=['#65735e','#727861','#858c71','#a9ae88','#ad9785'].map(lin);
   function crown(u,v,height,rx,ry,rz,lacy,count){
     const base=root(u,v);
     const core=base.clone().add(V(0,height,0));
@@ -699,7 +699,8 @@ export function streetPlants(env){
       if(!lacy){
         // The spreading crown arches towards the balcony at head
         // height. Keep a tunnel below it for the view across the threshold.
-        const edge=2.84-.74*Math.max(0,p.y-base.y-3.72);
+        const edge=2.84-.74*Math.max(0,p.y-base.y-3.72)
+          -.61*Math.max(0,Math.min(1,p.y-base.y-2.15))*Math.max(0,Math.min(1,p.z+2.79));
         if(p.x<edge)p.x=edge+(p.x-edge)*.15;
       }else if(p.x> -2.39)p.x=-2.39+(p.x+2.39)*.10;
       return p;
@@ -759,6 +760,6 @@ export function streetPlants(env){
       spray(p,tip,.171,(r()-.5)*2.3,privet[j%3],.77,false);
     }
   }
-  crown(2.93,-2.96,4.34,2.07,1.35,1.37,false,17);
+  crown(2.91,-2.39,4.19,1.84,1.37,1.42,false,17);
 
 }

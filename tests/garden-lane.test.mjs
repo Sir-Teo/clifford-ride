@@ -361,6 +361,17 @@ test('both rows put their projecting glazed bays at the west end',()=>{
   }
 });
 
+test('the repair follows the long slab edge and the tar remains under one centimetre wide',()=>{
+  const {P,U,nv}=cells.crack;
+  assert.equal(nv,4);
+  const start=new Vector3().fromArray(P);
+  const span=i=>start.distanceTo(new Vector3().fromArray(P,3*i));
+  assert.ok(span(3)>1.8&&span(1)<.24);
+  assert.ok(U[0]===U[2]&&U[1]===U[7]);
+  // The sealed line is 15 texels wide in the 1024-pixel road atlas.
+  assert.ok(span(1)*15/(1024*Math.abs(U[1]-U[3]))<.01);
+});
+
 test('courtyard paving follows grade and darkens at both beds and gate piers',()=>{
   const {P,C,nv}=cells.gateStone;
   const sample=(u,v)=>{

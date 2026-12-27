@@ -701,6 +701,8 @@ export function gardenLane(env){
     buf(key,X,Z).quad(v(-.5,-.5),v(-.5,.5),v(.5,.5),v(.5,-.5),up,uv,col);
   }
   patch('iron',211.87,-518.06,.82,.82,-.34,.131,[[0,0],[1,0],[1,1],[0,1]],[.65,.65,.69]);
-  patch('crack',211.21,-519.67,1.96,.5,.32,.127,
-    [[.51,.51],[.99,.51],[.99,.99],[.51,.99]],[.83,.83,.8]);
+  // The long seam runs along U in the road-wear atlas. Mapping it
+  // across the short side makes the sealant read as a wide black zigzag.
+  patch('crack',211.21,-519.67,1.86,.235,.69,.127,
+    [[.51,.51],[.51,.99],[.99,.99],[.99,.51]],[.83,.83,.8]);
 }
