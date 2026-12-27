@@ -10,6 +10,7 @@ import data from '../data/world.json' with {type:'json'};
 const specs={
   glc350:{size:[2.22,1.67,4.91],window:1.28,radius:.372,tread:.112,section:.25,axles:[.814,1.4365,-1.4365]},
   green4x4:{size:[2.15,1.91,5.377],window:1.6,radius:.40765,tread:.206,section:.285,axles:[.873,1.742,-1.418]},
+  saloon:{size:[2.13,1.46,4.8],window:1.21,radius:.338,tread:.182,section:.22,axles:[.79,1.415,-1.415]},
   qx80:{size:[2.03,1.93,5.33],window:1.5,radius:.405,tread:.196,section:.279,axles:[.868,1.585,-1.49]}
 };
 const cars=gardenSpaces.filter(car=>car.vehicle);
@@ -81,7 +82,7 @@ for(const [i,{vehicle,axles}] of cars.entries()){
       assert.equal(paint.name,'paint');
       if(vehicle==='green4x4')assert.ok(paint.color.g>paint.color.r*2&&paint.color.g>paint.color.b);
       else for(const channel of paint.color.toArray())
-        assert.ok(vehicle==='glc350'?channel>.8:channel<.03);
+        assert.ok(['glc350','saloon'].includes(vehicle)?channel>.8:channel<.03);
       const windows=[finish([.17,spec.window+.04,4*s],[0,0,-s]),
         ...[-.78,.14].map(z=>finish([3*s,spec.window,z],[-s,0,0]))];
       for(const glass of windows){
@@ -93,7 +94,7 @@ for(const [i,{vehicle,axles}] of cars.entries()){
 }
 
 test('rear model lettering reads from behind, with raised faces and open counters',()=>{
-  const [glc,,qx]=bodies;
+  const [glc,,saloon,qx]=bodies;
   function rear(car,x,y,front,back,clearance=.004){
     const ray=new T.Raycaster(new T.Vector3(x,y,-3),new T.Vector3(0,0,1),0,.8);
     const hits=ray.intersectObject(car);
@@ -116,7 +117,7 @@ test('rear model lettering reads from behind, with raised faces and open counter
   rear(qx,-.626,.708,'chrome','paint');
   rear(qx,.232,.958,'caliper','chrome');
   rear(qx,.211,.958,'chrome');
-  for(const [car,y] of [[glc,.407],[qx,.826]]){
+  for(const [car,y] of [[glc,.407],[qx,.826],[saloon,.652]]){
     rear(car,0,y,'plate');
     for(const x of [-.164,.164])for(const h of [-.046,.046])
       rear(car,x,y+h,'alloy','plate',.0035);
@@ -124,8 +125,8 @@ test('rear model lettering reads from behind, with raised faces and open counter
   for(const x of [-.665,.665])rear(qx,x,.47,'red','black',.005);
 });
 
-test('all three SUVs sit on their driving surfaces and the GLC has clear space behind its rear tyres',()=>{
-  assert.deepEqual(cars.map(c=>c.vehicle),['glc350','green4x4','qx80']);
+test('all four cars sit on their driving surfaces and the GLC has clear space behind its rear tyres',()=>{
+  assert.deepEqual(cars.map(c=>c.vehicle),['glc350','green4x4','saloon','qx80']);
   W.setData(data);
   W.prepRoads();
   const lane=new W.Buf(),skip={nv:0,v(){return this.nv++},tri(){},quad(){}};
@@ -160,7 +161,7 @@ test('all three SUVs sit on their driving surfaces and the GLC has clear space b
     const feet=contacts(body).map(({point})=>point.applyMatrix4(pose));
     const heights=parkingHeights(feet.map(p=>p.x),feet.map(p=>p.z),scene,mats,W.ground);
     feet.forEach(({x,y,z},j)=>{
-      near(heights[j],W.ground(x,z)+(i===2?.124:.13),.015);
+      near(heights[j],W.ground(x,z)+(i>=2?.124:.13),.015);
       near(y,heights[j],.015);
     });
   }
@@ -177,8 +178,8 @@ test('each glass batch samples its own band of the street and retains a sky-only
     const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
     glass.onBeforeCompile(shader);
     assert.equal(shader.uniforms.streetView.value,texture);
-    // Texture images are flipped vertically at upload. Each parked car gets its own band.
-    assert.equal(shader.uniforms.streetRow.value,vehicle==='green4x4'?.5:vehicle==='glc350'?5/6:1/6);
+    // Texture images are flipped vertically at upload. The saloon shares the neighbouring G9 view.
+    assert.equal(shader.uniforms.streetRow.value,['green4x4','saloon'].includes(vehicle)?.5:vehicle==='glc350'?5/6:1/6);
     assert.match(shader.fragmentShader,/textureLod\(streetView/);
     assert.equal(batch.children.length,bodies[i].children.length);
     for(const {geometry,material} of batch.children){

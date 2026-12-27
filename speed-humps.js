@@ -131,15 +131,21 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+roadY(r.c),compact);
   const vertex=(u,v,h)=>sample(u,v+offset,h);
   if(strip.table)return paintTable(strip,batch,vertex);
+  // The short rubber hump at the gate has diagonal bands. Keep its
+  // ends square to the gutter and its mounting holes on the crown.
+  const diagonal=r.n==='绿怡花园十八街';
   for(let i=0;i<count;i++){
     const v=i*.5-half+.25,l=v-.247,rgt=v+.247,color=i%2?yellow:black;
+    const edge=(u,b)=>diagonal&&Math.abs(b)<half-.01?b-u*.84:b;
     for(let j=1;j<profile.length;j++){
       const [u,h]=profile[j-1],[w,k]=profile[j],slope=(h-k)/(w-u),m=1/Math.hypot(slope,1);
       const normal=[tx*slope*m,m,tz*slope*m];
-      batch.quad(vertex(u,l,h),vertex(u,rgt,h),vertex(w,rgt,k),vertex(w,l,k),normal,uv,color);
+      batch.quad(vertex(u,edge(u,l),h),vertex(u,edge(u,rgt),h),
+        vertex(w,edge(w,rgt),k),vertex(w,edge(w,l),k),normal,uv,color);
       for(const side of [-1,1]){
         const e=side<0?l:rgt;
-        batch.quad(vertex(u,e,0),vertex(w,e,0),vertex(w,e,k),vertex(u,e,h),[-tz*side,0,tx*side],uv,black);
+        const a=edge(u,e),b=edge(w,e);
+        batch.quad(vertex(u,a,0),vertex(w,b,0),vertex(w,b,k),vertex(u,a,h),[-tz*side,0,tx*side],uv,black);
       }
     }
     // Recessed mounting holes represented by a dark inset on the crown.

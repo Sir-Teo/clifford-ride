@@ -13,11 +13,11 @@ export function setGardenLettering(image){lettering=image}
 
 export function paintPlates(g){
   if(lettering)return g.drawImage(lettering,0,0,1024,512,0,0,1024,512);
-  g.fillStyle='#16598b';g.fillRect(0,0,1024,224);
+  g.fillStyle='#1769a1';g.fillRect(0,0,1024,224);
   g.strokeStyle='#f3f4ed';g.lineWidth=7;g.strokeRect(6,6,1012,212);
   g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';
   g.font='bold 112px "Noto Sans CJK SC","Noto Sans SC",sans-serif';g.fillText('绿怡花园十八街',512,79);
-  g.font='600 40px sans-serif';g.fillText('LÜYI GARDEN   18TH STREET',512,177);
+  g.font='500 46px sans-serif';g.fillText('LÜYIHUAYUAN 18 JIE',512,177);
   g.fillStyle='#bd1933';g.beginPath();g.arc(138,371,134,0,7);g.fill();
   g.fillStyle='#fff';g.fillRect(20,342,236,58);
   // Fired blue number plate and the small enamel plaque over the bell.

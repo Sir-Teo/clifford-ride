@@ -1,3 +1,4 @@
+import {gardenSaloon} from './garden-saloon.js';
 import * as T from './lib/three.module.min.js';
 import {garden4x4} from './garden-4x4.js';
 import {glc350} from './glc.js';
@@ -12,7 +13,7 @@ const finishes={
   amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
   white:[0xf3f4ef,.29,.17],greenPlate:[0x79caa0,.43,.14]
 };
-// One street panorama per parked SUV. The sky was left out of the
+// The saloon shares the nearest SUV panorama. The sky was left out of the
 // captures so that it still comes from the current weather and hour.
 function glazing(street,level){
   return shader=>{
@@ -49,22 +50,28 @@ function glazing(street,level){
     #include <opaque_fragment>`);
   };
 }
+const models={
+  saloon:{name:'White saloon',build:gardenSaloon,paint:0xfafaf8,row:.5},
+  green4x4:{name:'Stelato G9',build:garden4x4,paint:0x173e36,row:.5},
+  glc350:{name:'Mercedes-Benz GLC 350',build:glc350,paint:0xfafaf8,row:5/6},
+  qx80:{name:'Infiniti QX80',build:qx80,paint:0x101113,row:1/6}
+};
 export function gardenCar(model,street=null){
+  if(!Object.hasOwn(models,model))throw Error('Unknown car '+model);
+  const {name,build,paint,row}=models[model];
   const groups=new Map(),root=new T.Group();
-  const glc=model==='glc350',green=model==='green4x4';
-  if(!glc&&!green&&model!=='qx80')throw Error('Unknown car '+model);
-  root.name=green?'Stelato G9':glc?'Mercedes-Benz GLC 350':'Infiniti QX80';
-  (green?garden4x4:glc?glc350:qx80)((geo,key)=>{
+  root.name=name;
+  build((geo,key)=>{
     if(!groups.has(key))groups.set(key,[]);
     groups.get(key).push(geo);
   });
   for(const [key,parts] of groups){
-    const [color,roughness,metalness]=key==='paint'?[green?0x173e36:glc?0xfafaf8:0x101113,.235,.225]:finishes[key];
+    const [color,roughness,metalness]=key==='paint'?[paint,.235,.225]:finishes[key];
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
-    if(key==='glass'||green&&['paint','black','chrome','alloy'].includes(key)){
+    if(key==='glass'||model==='green4x4'&&['paint','black','chrome','alloy'].includes(key)){
       if(street)material.defines.GARDEN_STREET=1;
       if(key!=='glass')material.defines.GARDEN_LACQUER=1;
-      material.onBeforeCompile=glazing(street,green?.5:glc?5/6:1/6);
+      material.onBeforeCompile=glazing(street,row);
     }
     material.name=key;
     const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);

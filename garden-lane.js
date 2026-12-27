@@ -1,4 +1,5 @@
-import {streetCorner,signBase,grating} from './garden-corner.js';
+import {streetPan} from './garden-pan.js';
+import {streetCorner,signBase,grating,scooterHat} from './garden-corner.js';
 import {laneTrees} from './luyi-laneway.js';
 import {luyiVergeCuts} from './luyi-verge.js';
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
@@ -39,6 +40,7 @@ export function gardenLook(hash){
   switch(hash){
     // From the lane, the new balcony, and just inside the paired gates.
     // Negative pitch here looks up from just above pavement height.
+    case '#pan18':return {...laneLook(0,0,66.4),...streetPan(0)};
     case '#street18':return laneLook(-.192,.017,66.4);
     case '#canopies':return laneLook(.869,-.092,59);
     case '#no2':return {x:209.94,z:-515.6,d:5.18,
@@ -79,7 +81,8 @@ export const streetCars=[
   westbound(182.63,1,[.31,.015,.014],.017,1.05),
   westbound(171.66,0,[.39,.44,.48],.008),
   // The rear of the saloon at the beginning of the pan faces the turn.
-  {x:217.14,z:-513.81,k:4,parkModel:0,c:[.88,.89,.87],s:-.027}
+  {x:217.14,z:-513.81,k:4,parkModel:0,c:[.88,.89,.87],s:-.027,
+    vehicle:'saloon',axles:{half:.79,front:1.415,rear:-1.415}}
 ];
 export const fenceCars=[
   {x:225.98,z:-519.9,k:4,parkModel:3,s:17*Math.PI/180,c:[.99,.49,.026]},
@@ -513,9 +516,9 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
     if(j)metal.tri(middle,q-1,q);
   }
   const sx=214.26,sz=-524.176,sy=ground(sx,sz);
-  box('metal',sx,sy-.02,sz,.054,2.558,.054,'#758381');
-  plate(sx+.034,sz+.045,sy+2.23,1.57,.34,1,1,1023,223,.606,.79545);
-  box('metal',sx,sy+2.226,sz,1.584,.354,.026,'#777c7d',.651);
+  box('metal',sx,sy-.02,sz,.054,2.52,.054,'#758381');
+  plate(sx+.034,sz+.045,sy+2.19,1.22,.345,1,1,1023,223,.606,.79545);
+  box('metal',sx,sy+2.186,sz,1.234,.359,.026,'#777c7d',.651);
   const sill=Math.max(...[-1.7,0,1.7].map(u=>ground(...courtPoint(u,0))));
   plate(...courtPoint(2.006,.251),sill+.926,.185,.158,
     289,241,603,511,-COURT.dz,COURT.dx);
@@ -545,7 +548,7 @@ function signs({mats,night,cv,tx,box,buf,ground,lin}){
       box('metal',X-.005,y-.004,Z,.068,.038,.078,'#626a70');
     }
   }
-  for(const [X,Z] of [courtPoint(...signBase),[216.61,-523.81]]){
+  for(const [X,Z] of [courtPoint(...signBase),[216.44,-523.68]]){
     const Y=ground(X,Z);
     box('metal',X,Y-.11,Z,.055,2.89,.055,Z< -524?'#879198':'#475a4e');
     roundSign(X,Y+2.54,Z,0);
@@ -654,6 +657,7 @@ export function gardenLane(env){
   streetPlants({...env,...COURT});
   banyanRoots(env,banyans);
   signs(env);
+  scooterHat(env,gardenScooters[1]);
   // The opposite gatepost and clipped hedge are visible past the SUV.
   const postX=214.38,postZ=-528.12+laneShift,postH=ground(postX,postZ);
   box('plain',postX,postH-.06,postZ,.53,1.65,.53,'#e4e2d9');
@@ -715,6 +719,8 @@ export function gardenLane(env){
       const fall=Math.exp(-((side/1.06)**4+(long/2.28)**6));
       const rim=Math.max(0,Math.min(1,Math.min(a-A,B-a,b-C,D-b)*2.2));
       const light=tint*(.65+.35*rim)*(1-.89*fall);
+      if(i===0)return paving.v(a,ground(a,b)+.124,b,0,1,0,a*.21,b*.21,
+        light*.77,light*.82,light*.89);
       return paving.v(a,ground(a,b)+.124,b,0,1,0,a*.31,b*.31,light,light*.98,light*.91);
     };
     for(let j=0;j<countZ;j++)for(let k=0;k<countX;k++){

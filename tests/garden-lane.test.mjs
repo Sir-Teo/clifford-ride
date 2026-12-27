@@ -1,8 +1,9 @@
+import {streetPan,panDuration,panOffset} from '../garden-pan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
-import {lids,signBase,streetConcrete} from '../garden-corner.js';
+import {lids,signBase,streetConcrete,scooterHat} from '../garden-corner.js';
 import * as G from '../garden-lane.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 import {parkedModel} from '../parking-pose.js';
@@ -482,4 +483,61 @@ test('the slab joints stay flush and clear both iron covers along the approach',
   }
   assert.ok(seen.every(n=>n>3));
   assert.ok(centre>0&&centre<.8*interior);
+});
+
+test('the phone pan passes the signs and covers in the observed order at 720 × 1280',()=>{
+  const eye=G.gardenLook('#pan18'),cam=new PerspectiveCamera(eye.fov,9/16,.05,100);
+  const {P}=cells.gardenSign;
+  const face=i=>new Vector3().fromArray(P,i*12).lerp(new Vector3().fromArray(P,i*12+6),.5);
+  function check(t,point,u,v){
+    const {dx,dz}=panOffset(t),{yaw,p}=streetPan(t);
+    const x=eye.x+dx,z=eye.z+dz;
+    cam.position.set(x,W.ground(x,z)+eye.focus,z);
+    cam.rotation.set(-p,yaw,0,'YXZ');cam.updateMatrixWorld();
+    point.project(cam);
+    const a=360*(1+point.x),b=640*(1-point.y);
+    assert.ok(point.z<1&&Math.hypot(a-u,b-v)<40,[t,a,b]);
+  }
+  assert.ok(letters.includes('LÜYIHUAYUAN 18 JIE'));
+  check(0,face(5),387,580);
+  check(0,face(6),384,700);
+  for(const [i,[x,z]] of lids.entries()){
+    check(3.75,new Vector3(x,W.ground(x,z)+.141,z),[442,305][i],[912,1117][i]);
+  }
+  check(8.62,face(2),303,430);
+  check(8.62,face(7),568,385);
+  check(8.62,face(8),565,506);
+});
+
+test('pan controls clamp time, turn continuously and settle at the west-facing viewpoint',()=>{
+  assert.equal(panDuration,8.73);
+  assert.deepEqual(streetPan(-1),streetPan(0));
+  assert.deepEqual(streetPan(12),streetPan(panDuration));
+  let prev=streetPan(0);
+  assert.equal(prev.yaw,G.gardenLook('#pan18').yaw);
+  for(let i=1;i<=873;i++){
+    const t=i/100,next=streetPan(t);
+    assert.ok(next.yaw<=prev.yaw&&prev.yaw-next.yaw<.006&&Math.abs(prev.p-next.p)<.002);
+    const {dx,dz}=panOffset(t),eye=G.gardenLook('#pan18');
+    assert.ok(spaces.every(({x,z})=>Math.hypot(eye.x+dx-x,eye.z+dz-z)>3));
+    if(t>=3.49)assert.ok(dx===0&&dz===0);
+    prev=next;
+  }
+});
+
+test('the bound straw brim hangs below the grip of the scooter by the green SUV',()=>{
+  const scooter=G.gardenScooters[1],{x,z,s}=scooter;
+  const mesh=new W.Buf();
+  scooterHat({buf:()=>mesh,ground:W.ground,lin:W.lin},scooter);
+  let bottom=Infinity,top=0;
+  for(let i=0;i<mesh.nv;i++){
+    const [a,y,b]=mesh.P.subarray(3*i,3*i+3);
+    const side=(a-x)*Math.cos(s)-(b-z)*Math.sin(s);
+    const length=(a-x)*Math.sin(s)+(b-z)*Math.cos(s);
+    assert.ok(side>.12&&side<.39&&length>-.015&&length<.52);
+    const h=y-W.ground(x,z)-.13;
+    bottom=Math.min(bottom,h);top=Math.max(top,h);
+  }
+  assert.ok(bottom>.45&&bottom<.49);
+  assert.ok(top>1.025&&top<1.05);
 });

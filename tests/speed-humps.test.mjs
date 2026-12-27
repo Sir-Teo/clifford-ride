@@ -171,3 +171,19 @@ test('steering fixes the head tube, contact follows the tyre, and a stationary o
     assert.deepEqual(response({x:0,z:0,h:0},.05,a),{rise:0,pitch:0});
   }
 });
+
+test('the 18th Street bands run diagonally between square ends without changing the ride height',()=>{
+  const s=strips.find(strip=>strip.r.n==='绿怡花园十八街');
+  const mesh=new W.Buf();
+  drawHump(s,mesh);
+  const across=i=>(mesh.P[3*i+2]-s.z)*s.tx-(mesh.P[3*i]-s.x)*s.tz;
+  const last=(s.count-1)*80;
+  close(across(0),across(63),.0001);
+  close(across(last+1),across(last+62),.0001);
+  for(let i=0;i<s.count-1;i++){
+    const a=i*80;
+    assert.ok(across(a+1)-across(a+62)>.28);
+    close(across(a+80)-across(a+1),.006,.0001);
+    close(across(a+143)-across(a+62),.006,.0001);
+  }
+});

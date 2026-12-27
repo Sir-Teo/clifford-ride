@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 
 async function run(browser,label){
-  const button=label==='#garden';
+  const button=label==='#garden'||label==='#pan18';
   const page=await browser.newPage({
     viewport:button?{width:390,height:844}:{width:1280,height:800},
     isMobile:button,hasTouch:button,reducedMotion:'no-preference'
@@ -30,7 +30,50 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  const choices={'#garden':'#ride18','#yuzheng':'#yuzhengride','#kangyifront':'#kangyi'};
+  if(label==='#pan18'){
+    const play=page.locator('#panPlay'),slider=page.locator('#panTime');
+    const advance=seconds=>page.evaluate(s=>ride.tick(.01,s),seconds);
+    assert(await slider.isVisible());
+    await advance(1);
+    assert.equal(await slider.inputValue(),'0');
+    const yaw=()=>page.evaluate(()=>ride.lk.yaw);
+    const initial=await yaw();
+    await play.click();
+    await advance(3.75);
+    assert.ok(await yaw()<initial-.4);
+    assert.equal(await slider.inputValue(),'3.75');
+    await play.click();
+    await advance(2);
+    assert.equal(await slider.inputValue(),'3.75');
+    await slider.press('End');
+    assert.equal(await slider.inputValue(),'8.73');
+    await play.click();
+    await advance(1);
+    assert.equal(await slider.inputValue(),'1');
+    await page.mouse.move(165,300);
+    await page.mouse.down();
+    await page.mouse.move(235,300);
+    await page.mouse.up();
+    await advance(2);
+    assert.equal(await slider.inputValue(),'1');
+    await play.click();await advance(10);
+    assert.equal(await slider.inputValue(),'8.73');
+    await advance(1);
+    assert.equal(await slider.inputValue(),'8.73');
+    await page.selectOption('#gardenFacing','#street18');
+    assert(await slider.isHidden());
+    await page.selectOption('#gardenFacing','#pan18');
+    assert.equal(await yaw(),initial);
+    assert.equal(await slider.inputValue(),'0');
+    for(const [width,height] of [[320,640],[844,390],[390,844]]){
+      await page.setViewportSize({width,height});
+      const bounds=await page.locator('#gardenStop').boundingBox();
+      assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>height*.6);
+      assert(await slider.isVisible());
+    }
+    await play.click();await advance(2);
+  }
+  const choices={'#pan18':'#ride18','#garden':'#ride18','#yuzheng':'#yuzhengride','#kangyifront':'#kangyi'};
   const expected=choices[label]||label;
   if(choices[label]){
     assert(await page.locator('#gardenFacing').isVisible());
@@ -81,6 +124,6 @@ async function run(browser,label){
     args:['--disable-accelerated-2d-canvas','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     const hashes=process.argv.slice(2);
-    for(const hash of hashes.length?hashes:['#garden','#ride18','#yuzheng','#kangyifront','#ride9'])await run(browser,hash);
+    for(const hash of hashes.length?hashes:['#garden','#pan18','#ride18','#yuzheng','#kangyifront','#ride9'])await run(browser,hash);
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

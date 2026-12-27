@@ -168,10 +168,44 @@ export function streetConcrete({buf,ground,at},r,y,colour){
         const edge=Math.min(1,(r.w/2-Math.abs(w))/.48);
         const cover=1-.092*(1+.61*Math.cos(x*1.82+z*2.45))*Math.max(0,Math.min(1,(213-x)/7));
         const t=groove*patina*(.61+.39*edge)*cover;
-        const id=lane.v(x,h,z,0,1,0,x*.21,z*.21,t*colour[0],t*colour[1],t*colour[2]);
+        const id=lane.v(x,h,z,0,1,0,x*.21,z*.21,t*colour[0]*.86,t*colour[1]*.96,t*colour[2]*1.12);
         if(i&&j)lane.tri(id-count-1,id-1,id,id-count-1,id,id-count);
       }
     }
     start=finish;
+  }
+}
+
+// The last second shows a woven sun hat hanging from the near grip.
+// Use the same local frame as the parked scooter (+Z towards the fork).
+export function scooterHat({buf,ground,lin},{x,z,s}){
+  const mesh=buf('plain',x,z),base=ground(x,z)+.13,c=Math.cos(s),d=Math.sin(s);
+  const point=(u,h,v)=>[x+c*u+d*v,base+h,z-d*u+c*v];
+  const normal=(u,h,v)=>[c*u+d*v,h,-d*u+c*v];
+  const uv=[[0,0],[.02,0],[.02,.02],[0,.02]];
+  const band=lin('#794328'),straw=lin('#e1ab58'),edge=lin('#b77a35');
+  // Slouch at the rim, a darker bound edge, and a narrow hatband
+  // between the brim and the shallow, indented crown.
+  const shape=[[.234,-.018],[.236,-.009],[.231,-.006],[.2,.004],[.17,.011],
+    [.132,.014],[.107,.016],[.106,.038],[.101,.047],[.092,.102],[.082,.12],
+    [.053,.126],[.023,.117],[0,.117]];
+  const ring=(a,[r,w])=>{
+    const y=r*Math.sin(a),v=r*Math.cos(a);
+    return point(.228+w-.22*y+.013*Math.sin(3*a)*(r/.235)**3,.707+y,.244+v+.23*y);
+  };
+  for(let i=1;i<shape.length;i++){
+    const [r,w]=shape[i-1],[R,W]=shape[i],length=Math.hypot(W-w,R-r);
+    const out=(r-R)/length,side=(W-w)/length;
+    const colour=i===7?band:i<3?edge:straw;
+    for(let j=0;j<32;j++){
+      const a=Math.PI*j/16,b=Math.PI*(j+1)/16,m=(a+b)/2;
+      const n=normal(out,side*Math.sin(m),side*Math.cos(m));
+      mesh.quad(ring(a,shape[i-1]),ring(b,shape[i-1]),ring(b,shape[i]),ring(a,shape[i]),
+        n,uv,colour.map(v=>v*(.94+.06*Math.cos(j*2.7+i))));
+    }
+  }
+  for(const v of [.219,.364]){
+    mesh.quad(point(.191,.84,v),point(.191,.84,v+.008),point(.282,1.042,.367),
+      point(.282,1.042,.359),normal(1,0,0),uv,band);
   }
 }

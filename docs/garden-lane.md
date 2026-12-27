@@ -4,7 +4,15 @@
 
 On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
 
-## Six views of No. 2
+## The 18th Street panorama
+
+Open `#pan18` or choose **18th Street · Panorama** in the viewpoint menu. Press **Play** to follow the 8.73-second turn. Drag the time slider to compare a specific frame. Dragging the street pauses the turn so you can look around. Use **Ride 18th Street** to leave the panorama on the bike.
+
+The [camera path](../garden-pan.js) follows the supplied phone video. The opening view lines up the arrow and speed limit above the [white saloon](../garden-saloon.js). At 3.75 seconds, the two inspection covers frame the gate approach. At 8.62 seconds the blue street plate and second pair of signs sit above the dark green SUV. The [projection tests](../tests/garden-lane.test.mjs) use the phone's 720 × 1280 frame. Wider screens show more to either side.
+
+The short approach at the start is an estimate from the apparent size of the signs. It settles at the existing viewpoint by 3.49 seconds. The saloon's nose and wheelbase, the pinyin spacing and the woven hat on the scooter are interpretations. The car uses a blank plate. The video and its audio stay outside the game.
+
+## Six fixed views of No. 2
 
 [Look west along 十八街](https://teozeng.dev/clifford-ride/#street18), then [turn to the verandas](https://teozeng.dev/clifford-ride/#canopies). Both views use the same eye position, about 1.72 m above the local terrain. On a phone the first view uses a 66.4° vertical field of view. The landscape crop is a little wider to include the roof and the near inspection cover.
 
