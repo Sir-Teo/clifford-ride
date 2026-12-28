@@ -84,3 +84,18 @@ Another five broad painted crests mark the approaches around the east and south 
 | 241 祈福天湖一街 | [Unnamed 1342.7, 223.2](https://map.baidu.com/@12617993.48,2611113.75,19z#panoid=09004800121705021703272919B&panotype=street) | 1342.29, 223.28 |
 
 Baidu places the name change on the lake road farther south than the game. Near the bend at x603 the model uses a straight section northwest of the viewpoint so that the crest, gutter mitre and centre dash stay separate. The nearest crossing is four metres away measured along the lane, leaving 1.46 m between edges. One additional parked vehicle moves to a free position on that same curved kerb. All ten additions pass road-height, overlap and lift checks in `tests/speed-humps.test.mjs`.
+
+## Two approaches to 祈福天湖路
+
+The May 2, 2017 panoramas show different surfaces where two parallel streets meet the same green verge. Rectilinear views down each street and back across its entrance help separate the two controls from the existing one around the bend on road 687.
+
+| Game road | Baidu cameras facing the control | Crest centre |
+| --- | --- | --- |
+| 4 绿怡南路 | [第十九街 looking east](https://map.baidu.com/@12617948.33,2611260.16,19z#panoid=09004800121705021656582739B&panotype=street) and [back from the junction](https://map.baidu.com/@12617958.54,2611256.12,19z#panoid=09004800121705021657018659B&panotype=street) | 1307.82, 81.06 |
+| 707 福华二十街 | [第二十街 looking out](https://map.baidu.com/@12617943.23,2611212.18,19z#panoid=09004800121705021716186059B&panotype=street) and [back through the open gate](https://map.baidu.com/@12617952.59,2611210.82,19z#panoid=09004800121705021716252909B&panotype=street) | 1300.70, 130.60 |
+
+On 第十九街 the first view shows two rows of opposing yellow teeth. Their apparent distance from the camera puts the table near x1304–1305. A centre dash spans that road cell, so the game uses the next cell east and retains 2.44 m of clearance to the zebra crossing. The white crossing is a separate map feature and is not clear in these images.
+
+At 第二十街 one narrow black and yellow strip crosses the driveway just inside the open metal gates, east of the fork to 福华二十一街. The two viewpoints bracket it near x1301. The 22 bands and 5 cm rise follow the other local rubber strips. The camera data cannot fix individual module counts or height. Both pairs use the game road centrelines, which differ by several metres from the camera tracks, especially on 第十九街.
+
+For comparison, look east from (1298, 81.5) and (1295, 130.6). Both graphics profiles were checked in both directions. The regression in `tests/speed-humps.test.mjs` checks the tyre response halfway up the broad ramp, the much shorter contact of the striped control, and clearance from the junction and crossing.

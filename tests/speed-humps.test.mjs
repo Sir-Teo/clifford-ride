@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 55 rubber strips and 101 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,156);
+test('all 56 rubber strips and 102 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,158);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,101);
+  assert.equal(strips.filter(s=>s.table).length,102);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -286,8 +286,8 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const {luyiTables}=await import('../luyi-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const all=luyiTables(W.roads,crossings);
-  assert.equal(all.length,103);
-  assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612,843,867,1158,1182,1242]);
+  assert.equal(all.length,105);
+  assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612,843,867,1158,1182,1242,1308]);
   assert.deepEqual(all.filter(t=>t.r.i===698).map(t=>Math.round(t.z)),[70,-95,-344]);
   assert.deepEqual(all.filter(t=>t.r.i===48).map(t=>Math.round(t.x)),[1062,1100,1127,1128,1116,1112,1136,1170,1170]);
   assert.deepEqual(all.filter(t=>t.r.i===230).map(t=>Math.round(t.z)),[284,104,74]);
@@ -296,13 +296,14 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(620,'x'),[263,389,473,599]);
   assert.deepEqual(stations(241),[280,223]);
   assert.deepEqual(stations(687),[77,30,-49]);
+  assert.deepEqual(stations(707,'x'),[1301]);
   assert.deepEqual(stations(621),[599,668,758,848]);
   assert.deepEqual(stations(17),[167,287,365,506,728]);
   assert.deepEqual(stations(18),[246,327,465,669,819]);
   assert.deepEqual(stations(20,'x'),[-857,-642,-597]);
   assert.deepEqual(stations(647,'x'),[-187,-331]);
   assert.ok(strips.filter(s=>[17,18].includes(s.r.i)).every(s=>s.table));
-  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[22,36,...Array(15).fill(22),34,34,34,18,18]);
+  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[22,36,...Array(16).fill(22),34,34,34,18,18]);
   const band=all.find(t=>!t.table);
   assert.equal(band.r.n,'绿怡十街');
   assert.equal(band.diagonal,true);
@@ -315,6 +316,25 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
     assert.equal(conflict.length,all.length-1);
     const pose=all.find(s=>s.r===t.r&&s!==t);
     if(pose)assert.ok(conflict.some(u=>u.r===pose.r&&u.d===pose.d));
+  }
+});
+
+test('the two Tianhu entrances retain distinct profiles before the eastern junctions',()=>{
+  const table=strips.find(s=>s.r.i===4&&s.x>1300);
+  const band=strips.find(s=>s.r.i===707);
+  assert.ok(table.centred&&table.table);
+  assert.ok(band.diagonal&&!band.table);
+  close(table.x,1307.82,.01);
+  close(band.x,1300.7,.01);
+  // The zebra starts 1.6 m before its centre along road 4.
+  const [X,Z]=crossings.find(([x,z])=>Math.hypot(x-1312.8,z-81.04)<.01);
+  assert.ok((X-table.x)*table.tx+(Z-table.z)*table.tz-.94-1.6>2.4);
+  // This strip comes after the 21st Street junction, still inside the gate.
+  assert.ok(band.d>band.r.L[2]+5.5&&band.d<band.r.len-20);
+  for(const s of [table,band]){
+    close(lift(...s.point(0,0)),.05);
+    close(lift(...s.point(.52,0)),s===table ? .025 : 0);
+    close(lift(...s.point(0,s.half+.01)),0);
   }
 });
 
@@ -379,7 +399,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,86);
+  assert.equal(rows.length,87);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);
