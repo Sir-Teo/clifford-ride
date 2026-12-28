@@ -56,7 +56,7 @@ function kiosk({box,cyl,ground,solid}){
 
 // Each stripe follows the grade. On the southbound lay-by a horizontal
 // box would cut into the uphill end of the paving.
-function marking({buf,ground,lin},x,z,w,d,a,colour){
+export function marking({buf,ground,lin},x,z,w,d,a,colour){
   const c=Math.cos(a),s=Math.sin(a);
   const corner=(u,v)=>{
     const X=x+u*c*w/2+v*s*d/2,Z=z-u*s*w/2+v*c*d/2;

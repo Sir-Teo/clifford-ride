@@ -92,17 +92,41 @@ export function rowVerge(D){
 
 // The end facing the eastern fence has one narrow service recess.
 // Two more returns break the equivalent wall by the western lane.
-// Only the two ends seen across this street receive this fit.
+// The corresponding east recesses on Fifth and Seventh use the
+// same profile, starting from different corners of their footprints.
 export function rowReturn(bi,i){
+  if(bi===1042&&i>=6&&i<=10)return i-5;
+  if(bi===975&&i>=1&&i<=5)return i;
   if(bi===1015&&i<=4||bi===1009&&i>=10&&i<=18)return i+1;
   return 0;
 }
 
 export function returnWindows(bi,i,L,hi,{face,band,trim}){
-  const east=bi===1015,shade=[.117,.151,.145],glass=[.069,.168,.145];
+  const east=bi!==1009,shade=[.117,.151,.145],glass=[.069,.168,.145];
   const outer=east?i===0||i===4:i===10||i===18;
   const belt=hi+6.2;
   if(outer){
+    // The wall beside the avenue has a stack of windows tight
+    // against the inside corner. Its broad outer face stays plain.
+    if(bi===975||bi===1042){
+      const u=i===0?L-1.68:.35;
+      for(let f=0;f<6;f++){
+        const y=hi+3.1*f;
+        face(u-.06,u+1.306,y+.703,y+2.467,.05,trim);
+        face(u,u+1.24,y+.785,y+2.386,.064,glass);
+        face(u+.54,u+.581,y+.785,y+2.386,.081,shade);
+        band(u-.12,u+1.36,y+.65,y+.761,.136,trim);
+        if(f<2)for(let j=0;j<9;j++){
+          const l=u+.03+j*.148;
+          face(l,l+.022,y+.757,y+2.431,.152,shade);
+        }
+        if(i===4&&f<4){
+          band(u+1.332,u+2.198,y+1.58,y+1.677,.484,shade);
+          band(u+1.413,u+2.129,y+1.677,y+2.249,.413,trim);
+          for(let j=0;j<6;j++)face(u+1.47,u+1.98,y+1.748+j*.072,y+1.784+j*.072,.437,shade);
+        }
+      }
+    }
     band(.005,L-.005,belt-.184,belt+.139,.19,trim);
     band(.01,L-.01,belt+.139,belt+.224,.242,trim);
     return;

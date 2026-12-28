@@ -1,4 +1,5 @@
 import {crossingFurniture} from './fuyi-wayfinding.js';
+import {boardFurniture} from './fuyi-board.js';
 import {exitFurniture} from './fuyi-span.js';
 import {courtTower,exitTower,courtBeds} from './fuyi-court.js';
 import {latticeFrame,wireSpan} from './fuyi-fittings.js';
@@ -76,6 +77,7 @@ function booth({box,ground,cyl,solid}){
 export function courtFurniture(W){
   wireSpan(W,mast(W,courtTower),mast(W,exitTower),-484,265);
   exitFurniture(W);
+  boardFurniture(W);
   courtBeds(W);
   booth(W);
   crossingFurniture(W);

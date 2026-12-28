@@ -173,7 +173,10 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Forty median spaces and 14 outer slots replace ten visible cars.
   // Clearing the 海晴居 gate zebra uncovers one extra raw template.
   assert.equal(carsHere.some(t=>t.x===-508&&t.z===119.9),!fitted);
-  assert.equal(carsHere.length,fitted?7838:7503);
+  // The 康怡雅园 stripes exclude two former templates. The new
+  // paired rows and shoulders add 61 in place of 12.
+  for(const [x,z] of [[-488.1,531.2],[-472,532.6]])assert.ok(!carsHere.some(t=>t.x===x&&t.z===z));
+  assert.equal(carsHere.length,fitted?7887:7501);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

@@ -1,4 +1,4 @@
-// Restore the walk-ups between 康怡三街 and 康怡一街.
+// Restore the walk-ups between 蝶舞七街 and 康怡一街.
 // Let the same door planner handle changes to the terrain or a new tree.
 // A different footprint or floor count keeps its generic shell.
 import {diewuSite,kangyiGardenId} from './diewu-site.js';
@@ -19,7 +19,7 @@ export function compactKangyi(W,tops){
   hits.clear();
   const {roads,D,pts,inside,ground,roadGap,walls}=W;
   if(roads[490]?.n!=='康怡三街')return;
-  const nearby=tops.filter(({p})=>p.some(([x,z])=>x> -460&&x< -155&&z>419&&z<840));
+  const nearby=tops.filter(({p})=>p.some(([x,z])=>x> -460&&x< -155&&z>402&&z<840));
   const outlines=new Map(nearby.map(t=>[t.p.join(),{p:t.p}]));
   for(const [bi,b] of D.buildings.entries()){
     const diewu=diewuSite(b);

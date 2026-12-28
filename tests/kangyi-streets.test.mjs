@@ -31,8 +31,9 @@ test('all five carriageways stay within the estate and mismatched records are sk
   }
   assert.equal(kangyiStreetLift(-164.42,570,false),0);
   assert.equal(kangyiStreetLift(-164.42,570,true),.096);
-  assert.equal(kangyiStreetLift(-443,473.04,true),.084);
-  assert.equal(kangyiStreetLift(-440,473.04,true),0);
+  assert.equal(kangyiStreetLift(-443,473.04,true),0);
+  assert.equal(kangyiStreetLift(-438.9,473.04,true),.084);
+  assert.equal(kangyiStreetLift(-435,473.04,true),0);
 });
 
 test('the walk and hardstanding retain the surrounding trees and only clear shrubs within the surfaces',()=>{

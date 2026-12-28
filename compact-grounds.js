@@ -42,6 +42,7 @@ import {fireStation} from './fire-station.js';
 import {kangyiFrontages} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {SphereGeometry} from './lib/three.module.min.js';
+import {gardenPlates} from './garden-plates.js';
 import {compactKangyi} from './kangyi-compact.js';
 import {compactSeventeen} from './cuiyi-seventeen.js';
 import {compactNine} from './luyi-nine.js';
@@ -141,6 +142,7 @@ export function compactGrounds(site){
     draw(e,p,record);
     e.tops.push({p});
   }
+  e.numberPlate=gardenPlates(site,true);
   compactKangyi(e,site.tops);
   compactDiewu(e,site.tops);
   diewuEnds(e,site.tops);

@@ -2,6 +2,7 @@ import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
+import {qingyiGrade} from './qingyi-grade.js';
 import {hasCourtFinish} from './qingyi-courts.js';
 import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
 import {eastArmPlan,eastArmDash,eastArmPaving,eastArmWear,sixthBends} from './qingyi-east.js';
@@ -126,6 +127,7 @@ import {lvyiRoof,levelLvyiRoofs} from './lvyi-roofs.js';
 import {luyiSiteIndex} from './luyi-site.js';
 import {qingluPlan,qingluTrim,ironPattern} from './qinglu-elevation.js';
 import {diewuSite,kangyiGardenId,louvredEnd} from './diewu-site.js';
+import {upperVerge,upperOpening} from './kangyi-upper.js';
 import {rowOpening,rowVerge} from './kangyi-rows.js';
 import {slotVerge,slotOpening} from './kangyi-slots.js';
 import {northVerge,northOpening} from './kangyi-north.js';
@@ -358,7 +360,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=channelPlan(D,gradedBays);
   D=annexPlan(D);
   D=cornerPlan(D);
-  D=rowVerge(slotVerge(gatePlan(D)));
+  D=upperVerge(rowVerge(slotVerge(gatePlan(D))));
   D=sixthPlan(D,haiqingApproach);
   D=eastLanePlan(D,haiqingApproach,gradedBays);
   D=bridgePlan(D,haiqingApproach,gradedBays);
@@ -386,6 +388,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
+  terr.qingyi=qingyiGrade(grid,D);
   if(D.shan){
     starLanding(terr,box);
     terr.star=starGrade(grid);
@@ -860,10 +863,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -1158,6 +1161,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.upperVerge&&upperOpening(r.i,x,z))return true;
     if(D?.rowVerge&&r.i>=491&&r.i<=493&&rowOpening(r.i,x,z))return true;
     if(D?.slotVerge&&(r.i===494||r.i===492)&&slotOpening(r.i,x,z))return true;
     if(D?.kangyiFirst&&r.i===494&&(gateOpening(x,z)||firstOpening(x,z)))return true;
@@ -1240,6 +1244,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       if(D?.eighthStreet&&side>0&&(r.i===483||r.i===485)&&(d===184.5||d===223.5))yield d-3;
       // Keep the two eastern drains together, beyond the new garden opening.
       else if(D?.kangyiEnds&&r.i===490&&side>0&&d>=223.5)yield d+3;
+      // Move both Fifth Street inlets two stations clear of the porch.
+      else if(D?.upperVerge&&r.i===488&&side>0&&(d===184.5||d===223.5))yield d-6;
       // Shift two pairs a station west to clear the approaches to
       // numbers 15 and 5 on 康怡二街. Preserve the 39 m spacing.
       else if(D?.rowVerge&&r.i===492&&side>0&&(d<=67.5||d===184.5||d===223.5))yield d-3;

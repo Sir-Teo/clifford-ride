@@ -170,6 +170,7 @@ import {qingyiCircle} from './qingyi-circle.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
 import {qingyiLows} from './qingyi-low.js';
 import {diewuEnds} from './diewu-ends.js';
+import {gardenPlates} from './garden-plates.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
 import {wonderlandSouth} from './wonderland-south.js';
@@ -1311,7 +1312,7 @@ export function makeLandmarks(scene){
     mats.lobbyGlass.emissiveMap=tx(hall);
     mats.lobbyGlass.emissiveIntensity=0;
     night.push([mats.lobbyGlass,.68]);
-    diewuDoors(tops,{ground,box,buf,walls:W.walls});
+    diewuDoors(tops,{ground,box,buf,walls:W.walls,numberPlate:gardenPlates({...W,cv,tx})});
     makeDquDoors(tops);
     luyiDoors(tops,{ground,box,buf});
     const qingyi=tops.filter(t=>t.qingyi);

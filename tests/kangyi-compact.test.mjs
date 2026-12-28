@@ -14,19 +14,23 @@ function site(){
   return {...W,mesh,tops:[],walls:[],buf:m=>mesh[m]??=new W.Buf(),box(){}};
 }
 
-test('Thirteen paired and forty-one fitted doors replace only their matched compact shells and reserve the planned entrances',()=>{
+test('Twenty-one paired and sixty-nine fitted doors replace only their matched compact shells and reserve the planned entrances',()=>{
   const s=site();
   compactKangyi(s,roofs);
-  assert.equal(s.tops.length,54);
-  assert.equal(s.mesh.foyer.nv,(54*5+13*2)*4);
+  assert.equal(s.tops.length,90);
+  assert.equal(s.mesh.foyer.nv,(90*5+21*2)*4);
   assert.ok(s.mesh.walkupIron.nv>4*5*20*4);
   const triangles=t=>Object.values(t.mesh).reduce((sum,b)=>sum+b.ni/3,0);
-  const earlier=roofs.filter(t=>t.p[0][1]<689||t.p[0][1]>810||
+  const previous=roofs.filter(t=>t.p[0][1]>605),rows=site();
+  compactKangyi(rows,previous);
+  assert.equal(rows.tops.length,54);
+  assert.ok(triangles(s)-triangles(rows)<135000);
+  const earlier=previous.filter(t=>t.p[0][1]<689||t.p[0][1]>810||
     t.p.length===24&&(t.p[0][1]>=707&&t.p[0][1]<712||t.p[0][1]>788&&t.p[0][1]<791));
   const slots=site();
   compactKangyi(slots,earlier);
   assert.equal(slots.tops.length,29);
-  assert.ok(triangles(s)-triangles(slots)<90000);
+  assert.ok(triangles(rows)-triangles(slots)<90000);
   const gardens=site(),rest=earlier.filter(t=>t.p[0][1]<694||t.p[0][1]>712);
   compactKangyi(gardens,rest);
   assert.equal(gardens.tops.length,27);

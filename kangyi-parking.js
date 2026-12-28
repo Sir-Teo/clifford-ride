@@ -28,17 +28,24 @@ export function kangyiParking(data,graded){
   const bays=data.bays.map(bay=>{
     const [x,z,a]=bay,car=angled.get(x);
     if(!car||car[1]!==z||a!==262||Math.abs(Math.cos((car[3]-a)/100))<.999)return bay;
-    const next=park(car,[x+15,z-27,a]);
-    parkingMouth.set(next,bay);
+    // Three stair slots on the north side face the other three.
+    // Slide the two end cars and their openings clear of the paths.
+    const X=x===-4445?x+41:x===-3978?x+40:x;
+    const next=park(car,[X+15,z-27,a]);
+    parkingMouth.set(next,X===x?bay:[X,z,a]);
     return next;
   });
   // The parallel cars in the export have no slab. Spread close pairs
   // apart by 20 cm at either end so their 5.8 m slabs meet edge to edge.
+  // Allow passage to the deep gardens north of Fifth as well as
+  // the short flights south of it. Coordinates after pair spacing.
+  const slide=new Map([[-4441,-4453],[-4382,-4363],[-2871,-2841],
+    [-2812,-2782],[-2070,-2029],[-2011,-1969],[-1819,-1786]]);
   parallel.sort(([x],[X])=>x-X);
   parallel.forEach((car,i)=>{
     const [x,z,,a]=car;
     const dx=parallel[i+1]?.[0]-x<58?-2:x-parallel[i-1]?.[0]<58?2:0;
-    bays.push(park(car,[x+dx,z-59,a]));
+    bays.push(park(car,[slide.get(x+dx)??x+dx,z-59,a]));
   });
   if(!kangyiBays.size)return data;
   // Keep every shrub and tree. Fit displaced plants in adjacent gaps

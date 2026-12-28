@@ -43,9 +43,9 @@ export function walkupPlan(p,site,door){
     const slot=site.firstRow?0:site.garden?site.frontEdge:23;
     // Corresponding outer recesses on the three streets. The west
     // end of Second Street has the service bay on the opposite wall.
-    const face=site.northRow===989?i:site.slotRow===1021||site.slotRow===1000?i+1:
+    const face=site.upper?.bi===984?i-9:site.northRow===989?i:site.slotRow===1021||site.slotRow===1000?i+1:
       site.slotRow===999?i-9:0;
-    const endBay=rowReturn(site.porch?.bi,i);
+    const endBay=rowReturn(site.porch?.bi||site.upper?.bi,i);
     const pocket=[4,6,7,8,10].includes(face)?face:0;
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';

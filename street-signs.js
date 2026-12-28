@@ -97,6 +97,9 @@ export function signSites(roads,index,streetName=r=>r.n){
             x=-451.08;z=319.62;
           }
           // Keep the east pole beside the stair to the first apartment.
+          if(end&&r.i===488&&r.n==='康怡五街'&&r.p.at(-1)?.join()==='-172.2,566'){
+            x=-175.72;z=569.58;
+          }
           if(end&&r.i===492&&r.n==='康怡二街'&&r.p.at(-1)?.join()==='-171.1,728.6'){
             x=-175.52;z=731.58;
           }

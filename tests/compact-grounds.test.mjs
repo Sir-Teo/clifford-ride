@@ -55,12 +55,12 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const glow=W.mats.clubLobbyGlass;
     assert.ok(glow!==W.mats.foyer&&W.night.some(([m,a])=>m===glow&&a>0));
     assert.equal(glow.emissiveMap.image.width,64);
-    // 54 Kangyi walk-ups, 67 Diewu walk-ups, four plain end buildings, 159 Qingyi and three low blocks, 74 Haiqing, 24 Cuiyi and 75 D区 buildings
+    // 90 Kangyi walk-ups, 66 Diewu walk-ups, four plain end buildings, 159 Qingyi and three low blocks, 74 Haiqing, 24 Cuiyi and 75 D区 buildings
     // share their site-specific models between graphics modes.
     // The uphill court now includes the entrance and the two school wings.
     // Both 祈福半山幼儿园 wings have real windows and an entrance.
     // Both low western buildings in 山泉居 also replace generic shells.
-    assert.equal(roofs.length-blocks.length,842);
+    assert.equal(roofs.length-blocks.length,877);
     for(const b of W.D.hilltop.plan){
       const ring=W.pts(b[4]);
       assert.equal(roofs.filter(t=>t.p.join()===ring.join()).length,1);

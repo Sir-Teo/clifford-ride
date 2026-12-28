@@ -7,7 +7,7 @@ import {planDiewuDoors} from '../diewu-doors.js';
 import {walkupPlan} from '../diewu-elevation.js';
 import {kangyiVerge} from '../kangyi-verge.js';
 
-test('fences on the twenty paired entrances follow the slopes without crossing paths or planted trees',()=>{
+test('fences on the twenty-one paired entrances follow the slopes without crossing paths or planted trees',()=>{
   const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
   W.setData(data);
   W.prepRoads();
@@ -56,8 +56,8 @@ test('fences on the twenty paired entrances follow the slopes without crossing p
       }
     }
   }
-  assert.equal(sites,20);
-  assert.equal(fences,102+34+16);
-  assert.equal(green,15);
-  assert.ok(triangles<18000);
+  assert.equal(sites,21);
+  assert.equal(fences,102+34+16+8);
+  assert.equal(green,16);
+  assert.ok(triangles<19000);
 });

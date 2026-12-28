@@ -1,80 +1,12 @@
-// Map data © OpenStreetMap contributors, ODbL, changeset 171611383.
-// See docs/kangyi-map.md. Each tuple links a source building index to
-// addr:housenumber and its first map vertex, in decimetres. The export
-// leaves the residential names blank. Keep these strings out of 3D data.
-
+import {gardenAddresses} from '../../garden-addresses.js';
+export {rows} from '../../garden-addresses.js';
 import {louvredEnd} from '../../diewu-site.js';
 import {endApproach} from '../../diewu-ends.js';
 import {spatialHash,narrowLaneTarget} from '../../navigation.js';
 import {ridePoint} from '../../explore-position.js';
 
-export const rows=[
-  ['康怡一街',[
-    [953,1,-1791,8185],[1021,2,-1788,7893],[955,3,-2006,8187],[954,5,-2215,8190],
-    [957,6,-1922,7915],[950,7,-3793,8196],[956,8,-2247,7915],[952,9,-4008,8199],
-    [1006,10,-2517,7918],[951,11,-4217,8202],[1020,12,-2780,7922],[1019,16,-3205,7924],
-    [958,18,-3483,7924],[960,20,-3753,7929],[959,22,-4161,7896],[1022,26,-4382,7895],
-  ]],
-  ['康怡二街',[
-    [1015,1,-1698,7502],[1000,2,-1785,7070],[1016,3,-1949,7500],[1017,5,-2202,7499],
-    [1002,6,-1924,7106],[1005,7,-2446,7502],[1001,8,-2181,7110],[1018,9,-2765,7508],
-    [1003,10,-2449,7110],[1012,11,-3194,7500],[1004,12,-2768,7116],[1011,13,-3444,7505],
-    [1023,15,-3702,7509],[1013,16,-3214,7107],[1010,17,-4014,7513],[1014,18,-3461,7109],
-    [1009,19,-4279,7515],[1008,20,-3782,7110],[1007,22,-4046,7112],[999,26,-4392,7078],
-  ]],
-  ['康怡三街',[
-    [993,1,-1887,6688],[989,2,-1812,6247],[965,3,-2067,6570],[996,5,-2207,6689],
-    [988,6,-2039,6243],[995,7,-2491,6693],[985,8,-2179,6284],[994,9,-2789,6694],
-    [987,10,-2748,6289],[997,11,-3219,6697],[986,12,-2991,6292],[991,13,-3484,6694],
-    [998,15,-3806,6697],[990,16,-3222,6286],[962,17,-4184,6578],[964,18,-3489,6291],
-    [961,19,-4417,6582],[963,20,-3777,6293],[992,22,-4175,6251],[966,26,-4513,6297],
-  ]],
-  ['康怡五街',[
-    [984,1,-1816,5758],[975,2,-1920,5462],[980,3,-2145,5875],[983,5,-2188,5874],
-    [978,6,-1962,5470],[982,7,-2725,5876],[979,8,-2500,5473],[981,9,-2968,5879],
-    [977,10,-2753,5458],[970,11,-3223,5879],[976,12,-2898,5424],[974,13,-3535,5883],
-    [973,15,-3817,5885],[967,16,-3734,5475],[972,17,-4065,5891],[968,18,-4046,5478],
-    [971,19,-4415,5770],[969,20,-4396,5445],
-  ]],
-  ['康怡六街',[
-    [1024,1,-3962,4945],[1027,2,-3961,4635],[1026,5,-4441,4934],[1025,6,-4189,4940],
-    [1028,6,-4188,4637],[1029,8,-4418,4679],
-  ]],
-  ['康怡径',[
-    [1030,2,-3284,5420],[1031,6,-3624,5109],[1033,8,-3635,4475],[1032,10,-3297,4161],
-  ]],
-  ['蝶舞七街',[
-    [1042,1,-1935,4096],[1051,2,-1831,3772],[1045,3,-1977,4088],[1046,5,-2515,4089],
-    [1047,6,-2161,3657],[1044,7,-2767,4107],[1050,8,-2204,3659],[1043,9,-2913,4141],
-    [1049,10,-2741,3660],[1034,11,-3749,4097],[1048,12,-2984,3660],[1035,13,-4061,4096],
-    [1036,15,-4411,4132],[1037,16,-3239,3661],[1041,18,-3551,3660],[1040,20,-3833,3660],
-    [1039,22,-4081,3657],[1038,26,-4430,3780],
-  ]],
-  ['蝶舞八街',[
-    [1056,1,-1826,3261],[1063,2,-1908,2815],[1055,3,-2053,3266],[1052,5,-2193,3226],
-    [1065,6,-1974,2791],[1054,7,-2762,3226],[1067,8,-2253,2797],[1053,9,-3005,3225],
-    [1066,10,-2518,2797],[1057,11,-3236,3232],[1064,12,-2800,2797],[1058,13,-3479,3233],
-    [1059,15,-3791,3233],[1069,16,-3230,2797],[1060,17,-4188,3275],[1071,18,-3509,2803],
-    [1061,19,-4415,3270],[1070,20,-3774,2803],[1068,22,-4056,2803],[1062,26,-4525,2852],
-  ]],
-  ['蝶舞九街',[
-    [1073,1,-1811,2402],[1092,2,-1733,1923],[1075,3,-1950,2366],[1074,5,-2207,2364],
-    [1093,6,-1984,1926],[1076,7,-2476,2367],[1094,8,-2237,1929],[1077,9,-2794,2364],
-    [1078,10,-2481,1928],[1090,11,-3240,2376],[1095,12,-2800,1925],[1091,13,-3487,2375],
-    [1083,15,-3808,2377],[1089,16,-3229,1937],[1082,17,-4073,2377],[1088,18,-3479,1933],
-    [1072,19,-4418,2414],[1109,20,-3737,1931],[1085,22,-4050,1930],[1084,26,-4300,1928],
-  ]],
-  ['蝶舞十街',[
-    [1099,1,-1917,1540],[1102,2,-2228,1160],[1100,3,-2146,1534],[1096,5,-2289,1505],
-    [1101,6,-2457,1163],[1081,7,-2539,1505],[1103,8,-2684,1165],[1098,9,-2802,1503],
-    [1104,10,-2913,1168],[1097,11,-3247,1499],[1105,12,-3231,1221],[1108,13,-3499,1500],
-    [1087,15,-3809,1499],[1080,16,-3570,1072],[1086,17,-4074,1499],[1079,18,-3834,1072],
-    [1107,19,-4423,1537],[1106,20,-4190,1179],
-  ]],
-];
-
-// Use the same clearance as safeStart. Only reverse an approach when
-// the usual riding side is obstructed and the other legal side is clear.
+// Keep the start clear of parked vehicles. The opposing paths on 康怡六街
+// end on the same lane, so prefer the side nearest that particular door.
 function freeSide(roads,items){
   const grid=spatialHash(8);
   for(const [X,Z,k,A] of items){
@@ -89,9 +21,10 @@ function freeSide(roads,items){
   };
   return (road,point)=>{
     const r=roads[road],start=ridePoint(roads,...point,r);
-    if(!start||start.r!==r||clear(start))return false;
+    if(!start||start.r!==r)return false;
     const other=ridePoint(roads,...point,r,true);
-    return other.r===r&&clear(other);
+    const distance=({x,z})=>Math.hypot(x-point[0],z-point[1]);
+    return other.r===r&&(road===496&&distance(other)<distance(start)||!clear(start))&&clear(other);
   };
 }
 
@@ -99,19 +32,13 @@ export function kangyiAddresses({D,roads,inside,pts,walkupLayout},dHomes){
   const result=new Map();
   if(!D.estate?.[0]||!D.zones?.[7]?.[3])return result;
   const {plans}=walkupLayout(dHomes),turn=freeSide(roads,D.items);
-  const regions=[D.estate[0],D.zones[7][3]].map(pts);
-  for(const [street,addresses] of rows)for(const [bi,number,x,z] of addresses){
-    const b=D.buildings[bi];
-    if(!b||b[3]||b[4]?.[0]!==x||b[4][1]!==z)continue;
+  for(const {bi,b,street,number,side} of gardenAddresses({D,pts,inside})){
     const {diewu:site,walkup:door}=plans.get(b)||{};
     const end=louvredEnd(b)===bi?endApproach(bi):null;
     const road=end?.road??site?.roadIndex;
     if(!roads[road]||!end&&!door)continue;
-    const outline=pts(b[4]);
-    if(!regions.every(p=>outline.every(([x,z])=>inside(p,x,z))))continue;
     // A map address can face a parallel, unnamed path. Follow the door
     // fitted in the 3D scene, including the three recessed garden stairs.
-    const side=bi===1025?'（南排）':bi===1028?'（北排）':'';
     const cm=n=>Math.round(n*100)/100;
     const approach=end?[cm(end.x),cm(end.z)]:
       [cm(door.x+door.nx*door.depth),cm(door.z+door.nz*door.depth)];

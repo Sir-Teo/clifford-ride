@@ -68,7 +68,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
       // Keep the outer cells available for corner window stacks.
       const margin=L>9?1:0;
       for(let bay=margin;bay<count-margin;bay++){
-        const porch=t.diewu?.porch;
+        const porch=t.diewu?.porch||t.diewu?.upper;
         if(porch&&(porch.edge!==edge||porch.bay!==bay))continue;
         const s=(bay+.5)*width,x=X+dx*s,z=Z+dz*s;
         const at=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
@@ -78,13 +78,14 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         if(sitePlan.inset)entry.inset=true;
         // Slight skew in the 2.2–2.3 m recesses. Check the full
         // 1.88 m walk plus 1 cm on either side.
-        const narrow=sitePlan.firstRow===950||sitePlan.slotRow;
+        const narrow=sitePlan.firstRow===950||sitePlan.slotRow||sitePlan.upper&&entry.inset;
         const half=narrow?.95:entry.inset?1.04:1.35;
         if(width<(entry.inset?2.19:2.65)||walls.some(q=>obstructed(q.p,entry,half,2.45)))continue;
         // Sampling the approach in 0.6 m intervals leaves room for
         // the canopy even at a bend in the kerb.
         let gap;
-        if(sitePlan.slotRow){
+        if(sitePlan.upper)gap=sitePlan.upper.depth+.18;
+        else if(sitePlan.slotRow){
           const i=sitePlan.roadIndex;
           gap=Math.min(slotReach(i,entry,-1.17),slotReach(i,entry,1.17));
         }else{
@@ -134,6 +135,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
       }
     }
     // Meet the slanting kerb at both corners of the paved strip.
+    if(best&&sitePlan.upper&&Math.abs(sitePlan.upper.depth-best.depth)<.01)best.ends=sitePlan.upper.ends;
     if(best&&sitePlan.slotRow){
       best.ends=[-.94,.94].map(u=>slotReach(sitePlan.roadIndex,best,u)-.18);
     }
@@ -157,13 +159,13 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   return ({x,z,k})=>clear.has(itemKey(x,z,k));
 }
 
-export function diewuDoors(tops,{ground,box,buf,walls}){
+export function diewuDoors(tops,{ground,box,buf,walls,numberPlate}){
   for(const {p,diewu,walkup:entry,lo} of tops){
     if(!diewu||!entry)continue;
     if(diewu.northRow===989&&walls)eastGarden({ground,box,buf,walls});
     const a=p[entry.edge],b=p[(entry.edge+1)%p.length];
     if(kangyiCentre(diewu,Math.hypot(b[0]-a[0],b[1]-a[1]),entry.bay)){
-      kangyiPorch(entry,lo,{ground,box,buf});
+      kangyiPorch(entry,lo,{ground,box,buf,numberPlate,p});
       continue;
     }
     const {x,z,dx,dz,nx,nz,width,y,low,grade,depth,steps}=entry;
@@ -193,6 +195,7 @@ export function diewuDoors(tops,{ground,box,buf,walls}){
     }
     block(0,0,.2,.066,2.42,.056,dark,'metal');
     block(0,2.13,.19,1.8,.085,.06,dark,'metal');
+    numberPlate?.(p,entry,2.216,.239);
     block(0,2.43,.61,2.51,.16,1.24,trim);
     // The short tile roof is tucked between the projecting balconies.
     const cap=buf('tile',x,z),uv=[[0,0],[1.26,0],[1.26,.68],[0,.68]];
@@ -210,7 +213,7 @@ export function diewuDoors(tops,{ground,box,buf,walls}){
     }
     // The apron strips on 482 and 483 are nearly planar. At 1.6 m
     // intervals their midpoints follow the ground within 4 mm.
-    const step=fittedCourt(diewu.roadIndex,p)?1.6:.75;
+    const step=diewu.upper||fittedCourt(diewu.roadIndex,p)?1.6:.75;
     const pad=buf('pave',x,z),n=Math.ceil(((entry.ends?Math.max(...entry.ends):depth)-1.25)/step);
     const foot=(u,j)=>{
       const d=entry.ends?.[u>0?1:0]??depth;

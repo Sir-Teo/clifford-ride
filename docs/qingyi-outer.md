@@ -24,3 +24,5 @@ Both modes now show the 16 mapped walkup entrances on 一街 and the 17 on 十�
 All 22 complete footprints are more than 52 m inside 祈福新邨. The northern edges of 十街8栋, 6栋 and 2栋 project about 0.7, 0.9 and 1.3 m past the 青怡居 outline into the strip behind the fence. The existing outer faces keep their compact tower finish. Only the original vertices of those three buildings extend beyond the district polygon. All new details, including the garden corners and path links, stay inside both boundaries. Neither the checkpoint nor the road outside it changes.
 
 Run `node --test tests/qingyi-{first,tenth-ends,outer,wings}.test.mjs tests/compact-grounds.test.mjs`. The new 22 compact shells use 27,979 fixed triangles and 840 fittings in this fit. The detailed returns would use 56,735 and 3,611. The 159 addresses share one 1024 × 640 compact sheet. In the browser, both directions of the two passages and each of the 22 approaches passed at three lateral positions in both graphics modes, 204 runs per mode with moving traffic disabled.
+
+The [east landing check](qingyi-grade.md) covers the slope and the two sides of the path at 十街1栋.

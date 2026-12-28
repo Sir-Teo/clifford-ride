@@ -45,15 +45,17 @@ test('Fifth and Sixth retain paired cars, paving and trees on the same street',(
     const [U,V]=d.parkingMouth.get(bay)??bay;
     const r=W.roads[bay[2]===262?496:488];
     if(r.i===496){
-      assert.ok(data.bays.includes(d.parkingMouth.get(bay)));
-      assert.deepEqual([U,V],old.slice(0,2));
+      const slide=old[0]===-4445?41:old[0]===-3978?40:0;
+      assert.equal(data.bays.includes(d.parkingMouth.get(bay)),!slide);
+      assert.deepEqual([U,V],[old[0]+slide,old[1]]);
+      assert.deepEqual([X,Z],[U+15,V-27]);
     }
     const [a,b,u,v]=W.at(r,0);
     const t=(U/10-a)*u+(V/10-b)*v;
     assert.ok(cuts(a+t*u+v*r.w/2,b+t*v-u*r.w/2,r,0));
   }
   assert.equal(cars,31);
-  assert.equal(plants,88);
+  assert.equal(plants,91);
   for(const id of [488,496]){
     const other=kangyiParking({...data,roads:data.roads.with(id,data.roads[490])},new Set());
     assert.equal(other.kangyiBays.size,id===488?6:25);

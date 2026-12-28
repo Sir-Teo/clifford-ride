@@ -89,7 +89,7 @@ export function laneMarks(r,crossings=[],school=false){
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
       if((d+length>342||d+length>181&&d<219&&crossings.includes(westStripe))&&qiRoad(r))continue;
-      if((r.i===649&&d+length>966&&d<1282||r.i===224&&d+length>431&&d<742)&&
+      if((r.i===649&&d+length>966&&d<1417||r.i===224&&d+length>293&&d<742)&&
         courtStripes.some(([i,z])=>i===r.i&&crossings.includes(z)))continue;
       if(r.i===649&&d+length>936&&d<966&&r.p[13]?.join()==='-492.9,88.9')continue;
       if(d+length>18&&d<633&&eastRows(r))continue;

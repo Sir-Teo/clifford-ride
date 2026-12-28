@@ -13,6 +13,7 @@ export function kangyiCanopy({D,tops,roads,roadGap,rng,ground},items){
   const blocks=tops.map(t=>thirdStreetPlans.get(t)??t).filter(t=>t.diewu?.side==='south');
   const walk=D?.kangyiInfill?gardenWalkItems(ground):[];
   if(!blocks.length)return walk;
+  fitGardenCrowns(items);
   const near=items.filter(t=>t.x>-464&&t.x< -144&&t.z>420&&t.z<831),added=[];
   for(const road of roads){
     if(road.i<488||road.i>497||road.c!==7)continue;
@@ -89,5 +90,60 @@ export function kangyiLanding({roads,buf,ground}){
       const inside=r-l>1&&b-a>1;
       m.quad(...points,[0,1,0],points.map(([x,,z])=>[x*.85,z*.85]),inside?tile:border);
     }
+  }
+}
+
+// Trees with low branches across a stair approach in at least one of the
+// two renderers. Building, trunk in decimetres, crown, yaw and height
+// factor. Keep the original random draws for all subsequent trees.
+const poses=[
+  [956,-2337,7735,0,2.47,1.01],
+  [957,-2028,7731,0,0.00,1.04],
+  [960,-3944,7746,0,5.85,1.01],
+  [960,-3880,7745,0,5.98,1.01],
+  [963,-3884,6115,0,2.99,1.11],
+  [975,-1856,5503,1,3.64,1.02],
+  [978,-2046,5522,1,1.04,1.01],
+  [985,-2356,6105,0,6.11,1.01],
+  [986,-2928,6109,0,3.12,1.13],
+  [1001,-2246,6920,3,2.08,1.01],
+  [1007,-4183,6935,0,2.86,1.09],
+  [1009,-4412,7338,0,2.99,1.19],
+  [1010,-4157,7336,1,1.17,1.18],
+  [1010,-4102,7335,0,0.00,1.01],
+  [1023,-3815,7268,3,5.98,1.01],
+  [1034,-3929,4076,1,1.17,1.01],
+  [1035,-4205,4063,1,0.26,1.01],
+  [1038,-4360,3632,2,3.64,1.01],
+  [1039,-4206,3631,2,1.17,1.01],
+  [1039,-4130,3630,2,2.21,1.01],
+  [1046,-2424,4060,1,1.69,1.01],
+  [1049,-2648,3622,1,0.52,1.01],
+  [1050,-2330,3620,0,5.98,1.01],
+  [1053,-2904,3186,0,2.99,1.25],
+  [1055,-2007,3181,0,5.07,1.01],
+  [1058,-3620,3190,0,0.26,1.19],
+  [1059,-3947,3192,1,1.04,1.01],
+  [1061,-4465,3195,0,6.11,1.01],
+  [1066,-2614,2748,0,0.52,1.18],
+  [1066,-2614,2770,0,6.11,1.25],
+  [1068,-4194,2776,0,3.25,1.01],
+  [1069,-3334,2766,0,2.99,1.01],
+  [1070,-3870,2754,1,3.77,1.01],
+  [1072,-4467,2320,0,0.91,1.01],
+  [1084,-4392,1898,0,0.00,1.08],
+  [1085,-4180,1882,0,2.34,1.07],
+  [1087,-3940,1465,0,3.12,1.02],
+  [1095,-2906,1898,0,6.11,1.12],
+  [1105,-3270,1274,0,5.59,1.01],
+];
+const byTrunk=new Map(poses.map(([,x,z,crown,azimuth,stretch])=>
+  [x*65536+z,{crown,crownPose:{azimuth,stretch}}]));
+
+export function fitGardenCrowns(items){
+  for(const t of items){
+    if(t.k!==0||t.x< -447||t.x> -185||t.z<127||t.z>775)continue;
+    const fit=byTrunk.get(t.x*10*65536+t.z*10);
+    if(fit)Object.assign(t,fit);
   }
 }

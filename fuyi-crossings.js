@@ -9,10 +9,15 @@ export function schoolTurn(roads){
 
 export const courtStripes=[[649,976.94],[224,735.702]];
 export const exitStripes=[[649,1231.64],[224,481.002]];
+export const boardStripes=[[649,1400.84],[224,311.802]];
+export function boardRoads(roads){
+  return courtRoads(roads)&&roads[476]?.p?.slice(0,2).join()==='-475.8,498.3,-491.8,498.4'&&
+    roads[477]?.p?.slice(-2).join()==='-491.8,523.2,-475.8,523.2';
+}
 export const middleStripes=[[649,1103.54],[224,609.1]];
 // Flush shoulders. Neither end of this crossing lands on the
 // raised pavement used by generic walkers and warning tiles.
-export const middleStripe=(road,d)=>[...middleStripes,...exitStripes].some(([i,s])=>i===road.i&&d===s);
+export const middleStripe=(road,d)=>[...middleStripes,...exitStripes,...boardStripes].some(([i,s])=>i===road.i&&d===s);
 export function courtRoads(roads){
   return schoolTurn(roads)&&roads[649].p[14]?.join()==='-492.9,115.7'&&
     northTurn(roads[224])&&roads[461]?.p[0]?.join()==='-492.9,115.7';
@@ -38,7 +43,7 @@ export function fuyiCrossings(roads,crossings){
       if(keep.length)crossings.set(drive,keep);
       else crossings.delete(drive);
     }
-    for(const [i,d] of [...courtStripes,...middleStripes,...(exit?exitStripes:[])]){
+    for(const [i,d] of [...courtStripes,...middleStripes,...(exit?exitStripes:[]),...(boardRoads(roads)?boardStripes:[])]){
       const r=roads[i];
       crossings.set(r,[...crossings.get(r)??[],d]);
     }

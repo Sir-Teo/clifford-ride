@@ -1,6 +1,6 @@
 // South of 绿怡南路. The later overheads show two rows at right angles
 // to the old parallel spaces. Keep the masonry box around the mast.
-// See docs/fuyi-court.md and docs/fuyi-wayfinding.md for dates and qualifications.
+// See docs/fuyi-court.md, docs/fuyi-wayfinding.md and docs/fuyi-board.md.
 import {streetCastings} from './street-castings.js';
 import {at} from './road-surface.js';
 
@@ -14,29 +14,38 @@ const blocks=[
   [204.19,'ww..w.s','wds..ww'],
   [239.15,'w.s.wwb.w.d.www.s.bww..wwwsd..w.swdw..','..w..sw.d.w.s.ww.b.dww.s.ws..swdw.w..d'],
   [366.95,'s.w','w.s'],
-  [386.2,'w...ds','s.w.d.']
+  [386.2,'w...ds','s.w.d.'],
+  [405.82,'s.ww...ds.w..wswws..w.wws.b..d.sw','.wd....s.ws...swd.w.s.db.ws.swds.'],
+  [502.15,'d.w.ww','.w.s..'],
+  [535.05,'.wd','..w']
 ];
 const tones={w:[.72,.71,.662],s:[.324,.346,.34],b:[.064,.119,.224],d:[.034,.036,.041]};
 const pitch=2.61;
-const shoulders=[[649,996,1212],[224,498,729],[649,1233,1278],[224,435,480]];
+const shoulders=[[649,996,1212],[224,498,729],[649,1233,1365],[224,294,480],[649,1398,1419]];
 const western=z=>-492.9+Math.max(0,z-115.7)*.7/237.6;
 const eastern=z=>-476.9+(z-90.2)*.7/264.5;
 const left=[[129.1,'w'],[135.3,'s'],[141.5,'d'],[147.7,'w'],[160.1,'d'],[172.5,'s'],[178.7,'s'],[184.9,'d'],[197.3,'w'],
   [205.8,'s'],[216.7,'w'],[244.4,'s'],[250.6,'b'],[256.8,'w'],[269.2,'d'],[275.4,'w'],
-  [281.6,'w'],[294,'s'],[300.2,'s'],[312.6,'b'],[318.8,'w'],[331.2,'s'],[388.2,'s'],[395.8,'d']];
+  [281.6,'w'],[294,'s'],[300.2,'s'],[312.6,'b'],[318.8,'w'],[331.2,'s'],[388.2,'s'],[395.8,'d'],
+  [411.8,'w'],[430.4,'s'],[448.9,'d'],[455.1,'w'],[461.3,'s'],[467.5,'d'],[484.7,'w']];
 const right=[[117.2,'s'],[123.4,'w'],[129.6,'d'],[142,'w'],[166.8,'s'],
   [213.2,'w'],[219.4,'d'],[247.7,'w'],[253.9,'d'],[260.1,'w'],[266.3,'s'],[278.7,'w'],
-  [284.9,'d'],[291.1,'w'],[297.3,'b'],[303.5,'s'],[322.1,'w'],[328.3,'s'],[334.5,'w'],[369.4,'w'],[388.9,'s']];
+  [284.9,'d'],[291.1,'w'],[297.3,'b'],[303.5,'s'],[322.1,'w'],[328.3,'s'],[334.5,'w'],[369.4,'w'],[388.9,'s'],
+  [412.4,'w'],[431.0,'s'],[449.6,'w'],[455.8,'d'],[462,'s'],[474.4,'w'],[486.8,'s'],[540.1,'s']];
 const lamps=new Map([
   [1029,[-4876,1094]],[1669,[-4875,1571]],[1836,[-4819,1576]],
   [1349,[-4994,1349]],[1989,[-4992,1989]],[1196,[-4819,1095]],[1515,[-4703,1515]],
   [2155,[-4701,2155]],[2795,[-4699,2795]],[2629,[-4990,2629]],[3269,[-4988,3269]],
   [2309,[-4873,2241]],[2476,[-4816,2483]],[2949,[-4871,2953]],[3116,[-4815,3109]],
-  [3589,[-4870,3632]],[3909,[-4987,3909]]
+  [3589,[-4870,3632]],[3909,[-4987,3909]],
+  [4075,[-4695,4075]],[4715,[-4694,4715]],[5355,[-4693,5355]],[4549,[-4984,4549]],
+  [4396,[-4814,4384]],[5036,[-4812,5035]],[4229,[-4868,4228]],[4869,[-4866,4854]]
 ]);
 
 export function courtPlan(D){
   if(!D.fuyiSchool||D.fuyiCourt||D.roads[461]?.[5]?.slice(0,4).join()!=='-4929,1157,-5116,1175'||
+    D.roads[476]?.[5]?.slice(0,4).join()!=='-4758,4983,-5155,4984'||
+    D.roads[477]?.[5]?.slice(-4).join()!=='-5155,5233,-4758,5232'||
     D.roads[461][5].slice(-6).join()!=='-5058,3547,-4922,3533,-4762,3547')return D;
   const paint=new Map(D.qiBays.paint),cars=[],line=[];
   function car(x,z,angle,colour,i){
@@ -45,17 +54,23 @@ export function courtPlan(D){
     paint.set(t,{parkModel:[0,2,1,4,5,0,6,1][i%8],c:tones[colour]});
     return t;
   }
-  for(const [start,...sides] of blocks)for(const s of [-1,1]){
-    const row=sides[+(s>0)];
-    for(let j=0;j<row.length;j++){
-      if(row[j]==='.')continue;
-      const z=start+(j+.5)*pitch;
-      car(median(z)+s*2.76,z,(j%4===1?157:-157)*s,row[j],cars.length);
+  // Add the southern rows after the original roster to keep model
+  // and colour assignments north of the 403 m table unchanged.
+  for(const south of [false,true]){
+    for(const [start,...sides] of blocks)for(const s of [-1,1]){
+      if((start>405)!==south)continue;
+      const row=sides[+(s>0)];
+      for(let j=0;j<row.length;j++){
+        if(row[j]==='.')continue;
+        const z=start+(j+.5)*pitch;
+        car(median(z)+s*2.76,z,(j%4===1?157:-157)*s,row[j],cars.length);
+      }
     }
-  }
-  for(const [s,slots] of [[-1,left],[1,right]])for(const [z,c] of slots){
-    const x=(s<0?western:eastern)(z)+s*5.04;
-    line.push(car(x,z,s<0?0:314,c,cars.length));
+    for(const [s,slots] of [[-1,left],[1,right]])for(const [z,c] of slots){
+      if((z>405)!==south)continue;
+      const x=(s<0?western:eastern)(z)+s*5.04;
+      line.push(car(x,z,s<0?0:314,c,cars.length));
+    }
   }
   let n=0;
   const items=D.items.map(t=>{
@@ -63,8 +78,9 @@ export function courtPlan(D){
     // Clearing the spurious gate zebra would expose an old car on its
     // approach. Use the template here without consuming a paint draw.
     if(k===4&&x===-5080&&z===1199)return cars[n++];
-    if(z<970||z>4052||x< -5050||x> -4670)return t;
-    if(k===4&&((x>=-4891&&x<=-4885)||(x>=-4731&&x<=-4726))){
+    if(z<970||z>5440||x< -5050||x> -4670)return t;
+    if(k===4&&(z<=4052?x>=-4891&&x<=-4885||x>=-4731&&x<=-4726:
+      x>=-4883&&x<=-4881||x>=-4723&&x<=-4720)){
       const q=cars[n++];paint.get(q).samplePaint=true;
       return q;
     }
@@ -77,19 +93,23 @@ export function courtPlan(D){
       if(x===-5024&&z===3479)return [-5041,3469,k,a];
       if(x===-5010&&z===3481)return [-5011,3465,k,a];
       if(x===-4981&&z===3602)return [-5012,3629,k,a];
+      if(x===-4829&&z===5061)return [-4629,z,k,a];
+      if(x===-4989&&z===5379)return [-5024,z,k,a];
       if(x> -4890&&x< -4800){
         if(k<2)return [-4669,z,k,a];
         // Keep all three hedge strips off the one-way mouth at 461.
         return [x< -4850?-4661:-4646,z,k,a];
       }
+      if(x===-4691&&z===5058)return [-4651,z,k,a];
       if(x> -4710)return [x+14,z,k,a];
+      if(x>=-4990&&x< -4980&&z>=4053&&(z<4920||z>5250))return [x-18,z,k,a];
       if(x< -4990&&x> -5020&&z>=1210)return [x-(z===2467?19:14),z,k,a];
       if(x===-5042&&z===1104)return [-5075,1082,k,a];
       if(x===-5000&&z===1073)return [x,z,1,a];
     }
     return t;
   });
-  if(n!==37)return D;
+  if(n!==49)return D;
   items.push(...cars.slice(n));
   return {...D,items,qiBays:{...D.qiBays,paint},fuyiCourt:{cars,line}};
 }
@@ -106,16 +126,18 @@ export function courtBeds({box,ground}){
 
 export function courtCut(r,x,z){
   if(r.i===461&&x> -497.1&&z>344)return true;
-  return z>108&&z<405&&(z<349||z>359)&&(r.i===649&&x> -489||r.i===224&&x< -480);
+  if((r.i===476||r.i===477)&&x> -496.6)return true;
+  return z>108&&z<543.5&&(z<349||z>359)&&(r.i===649&&x> -489||r.i===224&&x< -480);
 }
 export function courtStep(i,d){
   for(const [id,a,b] of shoulders)if(i===id&&d>a&&d<b)return 1.64*Math.min(1,(d-a)/3,(b-d)/3);
   return 0;
 }
 export function courtLift(x,z){
-  if(z<106||z>406||x< -501||x> -466)return 0;
+  if(z<106||z>546||x< -501||x> -466)return 0;
+  if(Math.abs(z-505.37)<=1.855&&Math.abs(x+466.96)<=.577)return .258;
   const v=x-median(z);
-  if(Math.abs(v)<3.35&&z>=107&&z<=405)return .148;
+  if(Math.abs(v)<3.35&&z>=107&&z<=543.5)return .148;
   const o=v<0?western(z)-x:x-eastern(z);
   if(o<4.69)return 0;
   const step=v<0?courtStep(649,873.04+z):courtStep(224,839.6-z);
@@ -152,20 +174,20 @@ export function courtPaving({ground,buf,lin,mats},r,surface){
   }
   // Continue the crossing across the flat median, up to the last
   // stripe painted on each carriageway. Leave the 2017 posts north.
-  for(const z of [230.5,358.6])for(let j=-3;j<=3;j++){
+  for(const z of [230.5,358.6,527.8])for(let j=-3;j<=3;j++){
     const stripe=buf('plain',median(z),z);
     const a=j*.95-.225,b=j*.95+.225;
     slab(stripe,[point(a,z+1.6,.162),point(b,z+1.6,.162),point(b,z-1.6,.162),point(a,z-1.6,.162)],lin('#c7c3b9'));
   }
-  for(let z=107;z<405;z+=1.98){
-    const Z=Math.min(405,z+1.98),B=buf('lane',median(z),z);
+  for(let z=107;z<543.5;z+=1.98){
+    const Z=Math.min(543.5,z+1.98),B=buf('lane',median(z),z);
     for(const v of [-3.35,0])slab(B,[point(v,Z,.148),point(v+3.35,Z,.148),
       point(v+3.35,z,.148),point(v,z,.148)],stone);
   }
   for(const [start,row] of blocks)for(let j=0;j<=row.length;j++)
     for(const s of [-1,1]){
       const z=start+j*pitch;
-      if((s<0?[211.46,337.46]:[241.1]).every(h=>Math.abs(h-z)>1.22))bar(s*.28,s*5.22,z);
+      if((s<0?[211.46,337.46,478.46]:[241.1,421.1,535.1]).every(h=>Math.abs(h-z)>1.22))bar(s*.28,s*5.22,z);
     }
   for(const [s,slots] of [[-1,left],[1,right]]){
     const zs=new Set();

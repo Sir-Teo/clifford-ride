@@ -1,4 +1,4 @@
-import {schoolTurn,courtRoads} from './fuyi-crossings.js';
+import {schoolTurn,courtRoads,boardRoads} from './fuyi-crossings.js';
 import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
@@ -113,9 +113,10 @@ export function speedHumps(roads,roadH,crossings){
   }
   // Near the school corner the lane and zebra rectangles stay
   // separate even though their outer bounding circles intersect.
-  const court=courtRoads(roads);
+  const court=courtRoads(roads),board=boardRoads(roads);
   for(const [enabled,r,d] of [[schoolTurn(roads),market,943.5],[court,roads[224],727.5],
-    [court,market,1084.5],[court,market,1210.5],[court,market,1276.5],[court,roads[224],598.5]]){
+    [court,market,1084.5],[court,market,1210.5],[court,market,1276.5],[court,roads[224],598.5],
+    [board,market,1351.5],[board,roads[224],304.5]]){
     if(!enabled)continue;
     const half=4,[x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];

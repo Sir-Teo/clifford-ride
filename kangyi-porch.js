@@ -5,7 +5,7 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 const iron=[.018,.021,.023],bronze=[.46,.326,.138],cream=[.86,.823,.738];
 const shadow=[.246,.218,.181],stone=[.58,.501,.421],base=[.43,.375,.316];
 
-export function kangyiPorch(entry,lo,{box,buf,ground}){
+export function kangyiPorch(entry,lo,{box,buf,ground,numberPlate,p}){
   const {x,z,dx,dz,nx,nz,y,width,steps,grade,low,depth}=entry;
   const normal=[nx,0,nz],angle=Math.atan2(-dz,dx);
   const point=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
@@ -23,15 +23,18 @@ export function kangyiPorch(entry,lo,{box,buf,ground}){
   face(0,2.018,.085,1.795,.134,iron,'rail',[[0,0],[1.5,0],[1.5,1],[0,1]]);
   face(0,.033,.097,.064,1.981,iron,'metal');
   face(0,2.218,.053,1.936,soffit-2.218,stone);
-  // 入口 on the blue plate. Individual house numbers are unknown.
-  const label=2.226+rise*.5,blue=[.016,.063,.208];
-  face(0,label,.067,.351,.17,cream);
-  face(0,label+.013,.073,.325,.144,blue,'metal');
-  face(.065,label+.038,.079,.099,.094,cream,'metal');
-  face(.065,label+.053,.083,.069,.064,blue,'metal');
-  for(const [l,r,a,b,d] of [[-.132,-.109,-.074,-.054,.079],[-.038,-.017,-.099,-.078,.081]]){
-    buf('metal',x,z).quad(point(l,label+.036,d),point(r,label+.036,d),
-      point(b,label+.134,d),point(a,label+.134,d),normal,uv,cream);
+  const label=2.226+rise*.5;
+  if(!numberPlate?.(p,entry,label,.067)){
+    // Keep the generic 入口 sign if no house number can be matched.
+    const blue=[.016,.063,.208];
+    face(0,label,.067,.351,.17,cream);
+    face(0,label+.013,.073,.325,.144,blue,'metal');
+    face(.065,label+.038,.079,.099,.094,cream,'metal');
+    face(.065,label+.053,.083,.069,.064,blue,'metal');
+    for(const [l,r,a,b,d] of [[-.132,-.109,-.074,-.054,.079],[-.038,-.017,-.099,-.078,.081]]){
+      buf('metal',x,z).quad(point(l,label+.036,d),point(r,label+.036,d),
+        point(b,label+.134,d),point(a,label+.134,d),normal,uv,cream);
+    }
   }
   for(const side of [-1,1]){
     for(const h of [.531,1.489]){
@@ -113,6 +116,10 @@ export function kangyiPorch(entry,lo,{box,buf,ground}){
   // neighbouring courses the same ground samples all along the join.
   const pad=buf('pave',x,z),count=Math.ceil((depth-1.25)/1.32);
   const foot=(s,d)=>{
+    if(entry.ends){
+      const [l,r]=entry.ends;
+      d+=(l+(r-l)*(s+.94)/1.88-depth)*(d-1.25)/(depth-1.25);
+    }
     const p=point(s,0,d);
     p[1]=ground(p[0],p[2])+.055;
     return p;
@@ -124,8 +131,8 @@ export function kangyiPorch(entry,lo,{box,buf,ground}){
   };
   for(let i=0;i<count;i++){
     const a=1.25+(depth-1.25)*i/count,b=1.25+(depth-1.25)*(i+1)/count;
+    strip(a,a+.096,-.94,.94,edge);
     for(const [l,r] of [[-.94,-.809],[-.809,.809],[.809,.94]]){
-      strip(a,a+.096,l,r,edge);
       strip(a+.096,b,l,r,l<0&&r>0?inside:edge);
     }
   }

@@ -2,6 +2,7 @@
 // decimetres from the pinned export. Map data © OpenStreetMap contributors,
 // ODbL. See docs/footprint-sources.md and docs/floor-review.md.
 import {firstRowHome} from './kangyi-first-plan.js';
+import {upperFront} from './kangyi-upper.js';
 import {rowPorch} from './kangyi-rows.js';
 import {streetSlot} from './kangyi-slots.js';
 import {northCourt,gardenStair} from './kangyi-north.js';
@@ -109,6 +110,14 @@ export function diewuSite(building){
   const north=ring[1]<4022;
   const shape=p.length===24?'twin':p.length===12?'notched':
     p.length===20?(width>25?'wide':'deep'):'rect';
+  const upper=upperFront(roadIndex,p);
+  if(upper){
+    const {edge,roadIndex:i}=upper,a=p[edge],b=p[(edge+1)%p.length];
+    const u=b[0]-a[0],v=b[1]-a[1],L=Math.hypot(u,v);
+    return {upper,inset:p.length===24,garden:true,cx:cx/p.length,cz:cz/p.length,
+      side:'south',group:'kangyi',shape,frontEdge:edge,frontEdges:[edge],
+      dx:u/L,dz:v/L,width:L,roadIndex:i,street:lanes.find(t=>t[0]===i)[1]};
+  }
   const slot=streetSlot(roadIndex,p);
   if(slot)return {...slot,inset:true,garden:true,cx:cx/p.length,cz:cz/p.length,
     side:'south',group:'kangyi',shape};
@@ -125,4 +134,4 @@ export function diewuSite(building){
 }
 
 // Return the source index only for the matched garden and stair plans.
-export const kangyiGardenId=d=>d?.third||d?.northRow||d?.firstRow||d?.slotRow||d?.porch?.bi;
+export const kangyiGardenId=d=>d?.third||d?.northRow||d?.firstRow||d?.slotRow||d?.porch?.bi||d?.upper?.bi;

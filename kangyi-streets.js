@@ -19,7 +19,7 @@ const pavement=[ // Bends around the trunks alongside the parked cars.
 const width=.74;
 const gateRows=[[644.46,649.98],[807.21,812.47]];
 const runs=[[549,gateRows[0][0]],[gateRows[0][1],gateRows[1][0]],[gateRows[1][1],824]];
-const sixth=[[-446.5,-440.5],[-432.7,-426.1],[-416.1,-410.1],[-410.1,-404.6],[-404.6,-399.05],[-399.05,-393.2]];
+const sixth=[[-442.4,-436.4],[-432.7,-426.1],[-416.1,-410.1],[-410.1,-404.6],[-404.6,-399.05],[-395.05,-389.2]];
 const sixthEdge=x=>482.2-(x+454)*.4/72.1-8.83;
 function centre(z){
   let i=1;

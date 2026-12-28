@@ -48,7 +48,7 @@ test('160 unnamed source rings match distinct OSM ways and all stay in the estat
 
 test('street tags, searches and paths distinguish both rows of all four 蝶舞 streets',()=>{
   assert.deepEqual(['七','八','九','十'].map(n=>homes.filter(t=>t.zh.startsWith('蝶舞'+n+'街')).length),[18,20,20,18]);
-  assert.equal(homes.filter(t=>!t.entrance.n).length,58);
+  assert.equal(homes.filter(t=>!t.entrance.n).length,54);
   for(const t of homes){
     const code=t.en.replace(/(\d+)(?:st|nd|rd|th) Street/,'$1').replace(' · Block ','-').replace(' · ',' ');
     for(const q of [t.zh,t.en,code])assert.equal(places.search(q)[0],t,q);
@@ -70,8 +70,14 @@ test('the two ways with number 6 remain distinct on the south and north rows',()
     assert.deepEqual(places.search(q),pair,q);
   const [south,north]=pair.map(start);
   assert.equal(south.r.i,496);
-  assert.equal(north.r.i,495);
-  assert.ok(south.z-north.z>38);
+  assert.equal(north.r.i,496);
+  assert.ok(south.z-north.z>2.19);
+  const six=homes.filter(t=>t.entrance.i===496);
+  assert.equal(six.length,6);
+  for(const t of six){
+    const {x,z}=start(t);
+    assert.ok(Math.hypot(x-t.approach[0],z-t.approach[1])<2);
+  }
 });
 
 test('ride starts use the fitted stair exit and turn only onto a legal side',()=>{
