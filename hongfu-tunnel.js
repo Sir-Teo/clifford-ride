@@ -1,5 +1,6 @@
 // Hongfu / Grand Tunnel, photographed just before opening in April 2017.
 // Stationing is shared by the geometry, the ramp cut-outs and the rider.
+import {bayStations,liningPoint,markBays} from './hongfu-bays.js';
 import {tunnelFixtures} from './hongfu-fixtures.js';
 import {hongfuGantry} from './hongfu-gantry.js';
 import {liningMaterials,liningStrip,trackBed,roofBand,wallBand,toeBand,ledgeBand,slotBand} from './hongfu-lining.js';
@@ -68,6 +69,7 @@ export function makeHongfuTunnel(W,route,compact){
     const n=Math.ceil(l/(s<entry||s>=exit?2.2:3));
     for(let i=0;i<n;i++)sets.add(s+i*l/n);
   }
+  bayStations(sets);
   const lightCentre=entry+2;
   for(let s=lightCentre;s<exit;s+=8)sets.add(s);
   const stations=[...sets].sort((a,b)=>a-b).map(sample);
@@ -80,7 +82,7 @@ export function makeHongfuTunnel(W,route,compact){
     const light=open?'white':'hongfuInterior';
     function strip(m,l,h,r,H,n,c,Y=h,V=H,scale=1){
       const B=buf(m,a.x,a.z),u=a.s*scale,v=b.s*scale;
-      B.quad(point(a,l,h),point(a,r,H),point(b,r,V),point(b,l,Y),n,
+      B.quad(liningPoint(a,l,h),liningPoint(a,r,H),liningPoint(b,r,V),liningPoint(b,l,Y),n,
         [[u,0],[u,1],[v,1],[v,0]],c);
     }
     trackBed(buf,a,b,lightCentre,open);
@@ -89,7 +91,7 @@ export function makeHongfuTunnel(W,route,compact){
     for(const j of [-1,1]){
       const normal=[j*a.v,0,-j*a.u],opposite=normal.map(v=>-v),l=j*3.2,r=j*3.6;
       // Slotted kerb, toe of the wall, narrow ledge and crown.
-      panel(j*2.81,0,j*2.84,.34,normal,toeBand);
+      panel(j*2.81,0,j*2.84,.34,normal,open?ledgeBand:toeBand);
       panel(j*2.84,.34,l,.34,up,ledgeBand);
       panel(j*2.545,.009,j*2.807,.009,up,slotBand);
       strip(light,j*2.404,.013,j*2.514,.013,up,lin('#e2e0d8'));
@@ -163,7 +165,7 @@ export function makeHongfuTunnel(W,route,compact){
       bar(s+.41*i,1.214*j,2.036*j,.205);
     }
   }
-  for(let s=entry+148;s<exit-22;s+=4.7)bar(s,-2.21,-1.94,1.56);
+  markBays(W,route,bar);
   // Rust-red rectangular access hatch beside the last approach drain.
   const hatch=sample(entry-5.1);
   box('metal',...point(hatch,2.538,.012),.503,.024,1.283,'#893931',-hatch.h,Math.atan(-.05));
@@ -178,6 +180,8 @@ export function makeHongfuTunnel(W,route,compact){
     for(const j of [-1,1])box('metal',...point(q,j*3.4,top(q,j*3.2)+.18),.055,.43,.052,'#475b5a',-q.h);
   }
   tunnelFixtures(W,route);
-  for(const s of [entry+59,entry+221,entry+473,exit-91])
+  // Fan pairs over the straight appear near z −714, −924 and −1045
+  // in the December 2022 survey. None hangs over the hatched mouths.
+  for(const s of [entry+59,entry+224,entry+434,entry+555])
     for(const o of [-.86,.86])ventilator(W,sample(s),o,compact);
 }

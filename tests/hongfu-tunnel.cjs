@@ -27,7 +27,7 @@ async function cross(browser,quality){
   await page.keyboard.down('Shift');await page.keyboard.down('w');
   const dir=process.env.RIDE_PROOF;
   if(dir)mkdirSync(dir,{recursive:true});
-  for(const metres of [0,32,106,165,228,376,575,780,893,962,1030]){
+  for(const metres of [0,32,106,165,228,376,438,456,575,584,632,780,893,962,1030]){
     const sample=await page.evaluate(({metres,save})=>{
       const {bike:b,R}=ride;
       let steps=0;

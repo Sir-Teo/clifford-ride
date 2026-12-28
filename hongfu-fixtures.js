@@ -1,11 +1,16 @@
 // Photographs by Wang Feng, 7 April 2017. See docs/hongfu-tunnel.md.
 // Positive d follows the heading. Keep all equipment inside the ledge.
+import {liningOffset} from './hongfu-bays.js';
 import {doorLabelUV} from './hongfu-lining.js';
 import {MeshBasicMaterial,AdditiveBlending,DoubleSide} from './lib/three.module.min.js';
 const uv=[[0,0],[0,1],[1,1],[1,0]],bright=[1.68,1.77,1.94];
 function frame(W,q){
   const p=(o,h,d=0)=>[q.x-q.v*o+d*q.u,q.y+h,q.z+q.u*o+d*q.v];
-  const box=(o,h,d,w,H,D,c,mat='hongfuInterior')=>W.box(mat,...p(o,h,d),w,H,D,c,-q.h);
+  const box=(o,h,d,w,H,D,c,mat='hongfuInterior')=>{
+    // Recessed wall brackets move with the lining. Keep lamps and
+    // their halos aligned with the original rails.
+    W.box(mat,...p(liningOffset(q,o),h,d),w,H,D,c,-q.h);
+  };
   return {p,box};
 }
 
