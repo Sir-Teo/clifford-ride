@@ -44,7 +44,7 @@ test('only the garden sides and shared joint of 10–13 replace stock tower wall
     const plan=p.map((_,i)=>returnFace(name,p,i));
     assert.deepEqual(plan.filter(Boolean),[
       ['grille','slot','hall','service'],['joint','grille','hall','hall','grille','slot'],
-      ['slot','grille','hall','hall','grille','joint'],['slot','grille','hall']
+      ['slot','grille','hall','hall','grille','joint'],['slot','slot','grille','hall','hall','grille']
     ][j]);
     assert.equal(plan[lobby.edge],undefined);
     const changed=p.slice();
@@ -61,13 +61,14 @@ test('only the garden sides and shared joint of 10–13 replace stock tower wall
 
 for(const mobile of [false,true])test('both window families meet the crown, compact='+mobile,()=>{
   for(const {p,name,lo,top} of entries.filter(t=>t.floors===17)){
-    let tris=0,crowns=0,louvres=0,bays=0,cells=0,masks=0;
+    let edge,tris=0,crowns=0,louvres=0,bays=0,cells=0,masks=0;
     const buf=m=>({quad(a,b,c,d,n,uv,rgb,id){
       check(a,b,c,d,n);
       assert.ok(uv.flat().every(Number.isFinite)&&rgb.every(Number.isFinite));
       for(const [x,y,z] of [a,b,c,d]){
         assert.ok(y<=top+1e-5);
-        assert.ok(W.roadGap(x,z)>(name==='13座'?(y<lo+4?3.58:2.64):5));
+        const narrow=edge===10?[3.17,2.20]:[3.58,2.64];
+        assert.ok(W.roadGap(x,z)>(name==='13座'?narrow[y<lo+4?0:1]:5));
       }
       if(m==='rail'){
         assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=2&&v>.12&&v<.88));
@@ -90,16 +91,17 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       tris+=2;
     }});
     for(let i=0;i<p.length;i++){
+      edge=i;
       const ok=gardenReturn({ground,lin,buf},name,p,i,lo,top,mobile);
       assert.equal(ok,!!returnFace(name,p,i));
     }
     if(['10座','11座','12座','13座'].includes(name)){
-      const groups=name==='11座'||name==='12座'?2:1;
-      assert.equal(crowns,name==='10座'?4:groups===2?5:3);
-      assert.equal(louvres,(mobile?9:48)*groups);
+      const groups=name==='10座'?1:2;
+      assert.equal(crowns,name==='10座'?4:name==='13座'?6:5);
+      assert.equal(louvres,(mobile?3:48)*groups);
       if(mobile){
-        assert.equal(masks,{'10座':1,'11座':9,'12座':9,'13座':4}[name]);
-        assert.equal(cells,name==='10座'?13:groups===2?19:10);
+        assert.equal(masks,{'10座':2,'11座':11,'12座':11,'13座':11}[name]);
+        assert.equal(cells,name==='10座'?13:name==='13座'?21:19);
         assert.ok(bays===groups*3&&tris<=220*groups);
       }else assert.ok(bays>=36*groups&&tris<2700*groups);
     }else assert.equal(tris,0);

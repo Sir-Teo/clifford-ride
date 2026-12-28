@@ -76,6 +76,15 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
+    await p.fill('#mapSearch','山泉居三街');
+    const third=p.locator('#matches button');
+    assert.equal(await third.count(),2);
+    await third.filter({hasText:'West'}).tap();
+    assert.equal(await p.textContent('#locName'),'Spring Garden 3rd Street · West');
+    await p.tap('#mapCycle');
+    await p.waitForSelector('#bikeAim');
+    assert(Math.abs(+pos()[1]+1251.49)<.02&&Math.abs(+pos()[2]-61.7)<.02);
+    await p.tap('#mapCycle');await moved();
     // Both sides of the drive have a Ninth Street sign. The western
     // garden connects to the new climb and has its own map-bike start.
     await p.fill('#mapSearch','山泉居九街');

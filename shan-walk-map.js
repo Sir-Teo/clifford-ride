@@ -1,3 +1,4 @@
+import {thirdPath} from './shan-third-plan.js';
 // The garden corridors belong on the cycling map, separate from the
 // traffic and fixed-stop graph. Reuse the same centre lines as the paving.
 import {shanWalks} from './shan-site.js';
@@ -36,6 +37,7 @@ export function springPaths(shan,ground){
     if(w.up==='w6')p.push(east);
     path(w.width,p,(eastWalks[w.up]||westWalks[w.up]).number);
   }
+  path(2.74,thirdPath,'三');
   path(1.66,northRuns[1].p);
   path(3.9,[...southWalks[0].map(mid),...groveLines[2].slice(0,-1).reverse(),west],'七');
   path(2.65,[...southWalks[1].map(mid),[-1191.35,163]],'六');

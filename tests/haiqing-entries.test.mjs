@@ -22,9 +22,9 @@ function build(tops=roofs){
   return {...e,cells,boxes};
 }
 
-test('only the 56 matching 海晴居 roofs beside the garden and drives 457–459, 464, 466 and 469–472 use the physical geometry',()=>{
+test('only the 63 matching 海晴居 roofs beside the garden and drives 457–459, 462, 464, 466 and 469–472 use the physical geometry',()=>{
   const {tops}=build();
-  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-56);
+  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-63);
   assert.deepEqual(tops.filter(t=>t.haiqing.lane.i===469).map(t=>t.haiqing.index),[17,18,19,20,28,29,31,32]);
   assert.deepEqual(tops.filter(t=>[468,459].includes(t.haiqing.lane.i)).map(t=>t.haiqing.index),
     [41,42,43,44,45,52,53,54,55,56,64,65,66,67,68,69]);
@@ -118,5 +118,5 @@ test('ten exposed end walls have six pairs of kitchen windows and supported cond
         Math.abs(z-(inward?Math.sign(z)*.204:0)-v)<.001));
     }
   }
-  assert.deepEqual(detailed,[0,5,13,16,21,24,27,33,37,40]);
+  assert.deepEqual(detailed,[0,5,13,16,21,24,27,33,37,40,46,57]);
 });

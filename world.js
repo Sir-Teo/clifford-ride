@@ -1,3 +1,4 @@
+import {thirdGrade,thirdOpening} from './shan-third-plan.js';
 import {ninthGrade} from './shan-ninth-grade.js';
 import {eighthGrade} from './shan-eighth-plan.js';
 import {starGrade,starLanding} from './shan-star-plan.js';
@@ -47,6 +48,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
 import {circlePlan,circleWalk} from './haiqing-circle-plan.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
 import {firstStreet,tenthLine,tenthCut} from './luyi-streets.js';
@@ -297,6 +299,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=funingMartPlan(D);
   D=haiqingWalk(D,gradedBays);
   D=circlePlan(D,gradedBays);
+  D=channelPlan(D,gradedBays);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -325,6 +328,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
     terr.star=starGrade(grid);
     terr.eighth=eighthGrade(grid);
     terr.ninth=ninthGrade(grid);
+    terr.third=thirdGrade(grid);
   }
   if(D.yuxiu?.school)schoolTerrain(terr,grid);
   else if(D.springApproach){
@@ -793,10 +797,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -911,14 +915,14 @@ export function prepRoads(overlay=junctions){
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
-    const round=i===465&&D.eastGardenBays;
-    const p = round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+    const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
+    const p = channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
     const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
-    roads.push({i,c:round?8:walk||court?9:r[0],w:round?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    roads.push({i,c:round||channel?8:walk||court?9:r[0],w:channel?2.2:round?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
@@ -1042,6 +1046,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
     if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
     if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
@@ -1066,7 +1071,7 @@ export function kerbCuts(bays){
     if(D?.west&&r.i===20&&onWestGate(x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
-    if(D?.shan&&r.i===13&&shanNorthCut(x,z))return true;
+    if(D?.shan&&r.i===13&&(shanNorthCut(x,z)||thirdOpening(x,z)))return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
     for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   return shut;
@@ -1272,7 +1277,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
-    if(D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
+    if(D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
   if(D.haiqingWalk)for(const link of walkLinks()){
     const L=[0],p=link.p;

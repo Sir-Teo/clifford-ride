@@ -1,5 +1,6 @@
 // Three pocket gardens on the inner side of 祈福天湖一街. Coordinates
 // in each building's entrance frame. See docs/horizon-bend.md.
+import {seatHeight,aisleEnds,aisleLift} from './horizon-thirteen.js';
 import {forkClear,forkLift,link} from './horizon-fork.js';
 import {joinedClear,joinedFloor} from './horizon-join.js';
 import {segmentDistance} from './navigation.js';
@@ -28,6 +29,7 @@ export function courtOutline(e,road){
   return {l,r,a,b,m,edge:[reach(m-.86),reach(m+.86)],walk};
 }
 export function courtClears({court:c,name},u,d){
+  if(name==='13座'&&u>11.72&&u<20.87&&d> -13.3&&d<1.89)return true;
   if(name==='12座'&&(forkClear(u,d)||Math.hypot(u-21.836,d-8.302)<2.1||Math.abs(u-21.836)<1.24&&d>3.9&&d<14.4))return true;
   if(name==='11座'&&joinedClear(u,d))return true;
   if(name==='11座'&&Math.abs(u-8.445)<.75&&d>0&&d<6.7)return true;
@@ -44,12 +46,14 @@ export function courtLift(e,x,z,ground){
     if(h)return h;
   }
   if(c.walk&&Math.abs(u-21.836)<=.96&&d>=link&&d<=walkEnd(c,u))return .044;
+  if(e.name==='13座'&&d<c.a)return aisleLift(e,x,z,ground);
   if(e.name==='11座'&&d<c.a)return joinedFloor(e,u,d,ground);
   if(e.name==='11座'&&Math.abs(u-8.445)<=.447){
     const i=Math.round((d-.522)/.82);
     if(i>=0&&i<8&&Math.abs(d-.522-.82*i)<=.2315)return .067;
   }
   if(u<c.l||u>c.r||d<c.a||d>c.b&&(Math.abs(u-c.m)>.86||d>limit(c,u)))return 0;
+  if(e.name==='13座'&&d<=c.b)return Math.max(.072,seatHeight(e,u,d,ground)-ground(x,z));
   return d>c.b?.072:Math.max(.072,ground(...front(e,u,c.b))+.072-ground(x,z));
 }
 
@@ -59,7 +63,7 @@ export function towerCourt(W,e,items,scooters){
   const angle=Math.atan2(-e.dz,e.dx),plan=(u,d)=>front(e,u,d);
   const point=(u,y,d)=>[e.x+e.dx*u-e.dz*d,y,e.z+e.dz*u+e.dx*d];
   const at=(u,d)=>ground(...plan(u,d));
-  const top=(u,d)=>Math.max(at(u,d),at(u,b))+.072;
+  const top=(u,d)=>n===13&&d<=b?Math.max(at(u,d)+.072,seatHeight(e,u,d,ground)):Math.max(at(u,d),at(u,b))+.072;
   const beam=(u,y,d,w,h,L,color,mat='plain')=>box(mat,...point(u,y,d),w,h,L,color,angle);
   const wall=(u,d,U,D)=>walls.push([...plan(u,d),...plan(U,D)]);
   const batch=buf('plain',e.x,e.z);
@@ -79,18 +83,26 @@ export function towerCourt(W,e,items,scooters){
     return Array.from({length:count+1},(_,i)=>start+(end-start)*i/count);
   }
   const us=[l,...cuts(l+.16,r-.16),r],ds=[a,...cuts(a+.16,b-.16),b];
+  const gap=n===13&&aisleEnds(e);
+  if(gap){us.push(...gap);us.sort((a,b)=>a-b)}
   for(let i=1;i<us.length;i++){
     const u=us[i-1],U=us[i];
     for(let j=1;j<ds.length;j++){
       const d=ds[j-1],D=ds[j],rim=i===1||j===1||i+1===us.length||j+1===ds.length;
       const fill=n===12?((i+j)%2?'#b76556':'#b46759'):(i+j)%3?'#d2c5ac':'#d8c8ac';
-      quad([cap(u,d),cap(U,d),cap(U,D),cap(u,D)],rim?trim:fill);
+      const corners=[cap(u,d),cap(U,d),cap(U,D),cap(u,D)];
+      if(gap&&!rim&&U<15.88&&D< -1.03){
+        const turf=buf('hedge',e.x,e.z);
+        turf.quad(corners[0],corners[3],corners[2],corners[1],[0,1,0],
+          [corners[0],corners[3],corners[2],corners[1]].map(([x,,z])=>[.63*x,.63*z]),[1.41,1.32,.956]);
+      }else quad(corners,rim?trim:fill);
       if(i===1)retained(l,d,l,D,[-e.dx,0,-e.dz]);
       if(i+1===us.length)retained(r,d,r,D,[e.dx,0,e.dz]);
     }
-    if(n!==11)retained(u,a,U,a,[e.dz,0,-e.dx]);
+    if(n!==11&&(!gap||U<=gap[0]||u>=gap[1]))retained(u,a,U,a,[e.dz,0,-e.dx]);
   }
-  if(n!==11)wall(l,a,r,a);
+  if(gap){wall(l,a,gap[0],a);wall(gap[1],a,r,a)}
+  else if(n!==11)wall(l,a,r,a);
   wall(l,a,l,b-.27);wall(r,a,r,b-.27);
   // Subdivide the metre-scale bend at the top of each return.
   const count=Math.ceil((Math.max(...edge)-b)/.3);

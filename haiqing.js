@@ -1,5 +1,6 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {channelWall,channelSide} from './haiqing-channel-plan.js';
 import {gardenRail} from './haiqing-circle.js';
 import {gardenWall} from './haiqing-circle-plan.js';
 import {gardenFront} from './haiqing-south-front.js';
@@ -23,7 +24,7 @@ function structure(local,s){
   for(const [i,[u,v]] of outline.entries()){
     const [U,V]=outline[(i+1)%outline.length],w=Math.hypot(u-U,v-V);
     const face=(y,h,c,m)=>quad(m,[[u,y,v],[U,y,V],[U,h,V],[u,h,v]],c,uv(w/3,(h-y)/3));
-    if(westHaiqing(s)||gardenEntry(s))face(foundation,.12,'#dddcd4','plain');
+    if(westHaiqing(s)||gardenEntry(s)||channelSide(s))face(foundation,.12,'#dddcd4','plain');
     else face(foundation,.12,'#bdb7ab','pave');
     face(.12,17.7,w<3||v===door&&V===door?'#dfdfd7':wall,'plain');
   }
@@ -128,13 +129,13 @@ function residence(env,s){
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   structure(local,s);
   if(!gardenEntry(s))walk(local,s);
-  const rear=gardenWall(s);
+  const rear=gardenWall(s)||channelWall(s);
   if(rear)gardenRail(local,s,rear);
   haiqingBalconies(local,s);
   haiqingRoof(local,s);
 }
 
-// The homes by the garden walk and drives 457–459, 464, 466, 469–472 use their physical bays, loggias,
+// The homes by the garden walk and drives 457–459, 462, 464, 466, 469–472 use their physical bays, loggias,
 // entry steps and tiled roof in the reduced model. Match the ordered
 // centimetre rings so we cannot hide a different compact shell.
 export function compactHaiqing(env,tops){

@@ -134,7 +134,7 @@ test('The two north approaches meet the rear walk, keep every triangle above gra
 
 test('The existing public paths stay open, including the old southern doors and the path to the star court',()=>{
   const beds=shanGardens(shanSites,W.roads,W.D.items);
-  assert.equal(beds.length,1628);
+  assert.equal(beds.length,1620);
   const original=[-12141,-219,1,100],moved=[-12184,-219,1,100];
   const count=(items,row)=>items.filter(a=>a.join()===row.join()).length;
   assert.equal(count(data.items,original),1);

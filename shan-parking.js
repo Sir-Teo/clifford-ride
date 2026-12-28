@@ -38,7 +38,10 @@ function row(x,z,X,Z,side,start,pattern,turf=false){
 // Road 13. Groups beside the short west-facing ends of the apartments.
 const north=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,1,d,p,true);
 north(27.7,'420-1');
-north(66.7,'513-02-4');
+north(73.2,'513-0-0');
+stalls.at(-1).colour=[.56,.57,.6];
+north(105.67,'2');
+stalls.at(-1).colour=[.98,.703,.015];
 north(115.7,'2--6-1');
 // Park on the outside of the bend alongside the school grounds.
 const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p,true);
@@ -50,7 +53,13 @@ row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52',true);
 row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2731',true);
 row(-1282.2,1.6,-1298.4,22,-1,5.63,'4-0271',true);
 // The vented west face is on a planted bank. Park beyond its southern end.
-row(-1310.7,45.6,-1314.2,63.1,-1,5.35,'246',true);
+row(-1310.7,45.6,-1314.2,63.1,-1,5.35,'20',true);
+stalls.at(-2).colour=[.77,.79,.81];
+stalls.at(-1).colour=[.83,.83,.81];
+// Two vacant spaces line up with the garden path. Keep the dark
+// saloon on the far side of the opening, on the next tangent.
+row(-1314.2,63.1,-1312.9,104.8,-1,2.86,'0',true);
+stalls.at(-1).colour=[.019,.023,.029];
 
 // Road 22. Leave full pedestrian openings at each break in the row.
 const south=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,1,d,p,true);

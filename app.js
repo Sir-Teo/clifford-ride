@@ -249,6 +249,8 @@ import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
+import {channelGarden,porticoHeight} from './haiqing-channel.js';
+import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
@@ -860,6 +862,7 @@ if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
+if(D.channelBays)eastGarden.push(...channelGarden(compactSite(S)));
 if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
 laneSky.add(W.tops,extraRoofs);
@@ -896,7 +899,7 @@ const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
-  westBend&&bendLift(x,z)>0||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
+  westBend&&bendLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
   // The parking entry and school turning head replace the raised kerb.
@@ -929,6 +932,7 @@ const surf=(x,z)=>{
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
+  if(D.channelBays){const y=porticoHeight(x,z,ground);if(y!=null)return y}
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}

@@ -1,6 +1,6 @@
 // Tianhu 10–13, the two sides of the path and the shared court. The
 // photographed first storeys and assumed upper repeats share a datum.
-// See docs/horizon-returns.md, docs/horizon-join.md and docs/horizon-fork.md.
+// See docs/horizon-returns.md, horizon-join.md, horizon-fork.md and horizon-thirteen.md.
 import {northLobby} from './horizon-bend.js';
 import {eastLobby} from './horizon-east.js';
 
@@ -8,7 +8,7 @@ const ten={10:'hall',11:'service',0:'grille',1:'slot'};
 const eleven={5:'hall',4:'grille',3:'slot'};
 const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
-const thirteen={6:'slot',7:'grille',8:'hall'};
+const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
   if(name==='10座'&&ten[i]&&eastLobby(name,p)?.edge===9&&
     p[11][0]===1457&&p[11][1]===320.3&&p[0][0]===1454.6&&p[0][1]===315.9&&
@@ -23,7 +23,9 @@ export function returnFace(name,p,i){
     p[10][0]===1376.4&&p[10][1]===275.1&&p[11][0]===1371.9&&p[11][1]===285.5&&
     p[12][0]===1364.6&&p[12][1]===282.4&&p[13][0]===1362&&p[13][1]===288.4)return twelve[i];
   if(name==='13座'&&thirteen[i]&&northLobby(name,p)===9&&p[6][0]===1356.5&&p[6][1]===279.3&&
-    p[7][0]===1364.7&&p[7][1]===271.9&&p[8][0]===1361.3&&p[8][1]===268.2)return thirteen[i];
+    p[7][0]===1364.7&&p[7][1]===271.9&&p[8][0]===1361.3&&p[8][1]===268.2&&
+    p[11][0]===1346.5&&p[11][1]===252&&p[0][0]===1343.1&&p[0][1]===248.3&&
+    p[1][0]===1334.9&&p[1][1]===255.7)return thirteen[i];
 }
 
 const plaster='#f5f5f2',putty='#dedbd2',iron='#3c4846',shadow='#696e6b';
@@ -34,8 +36,8 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   if(!face)return false;
   const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],L=Math.hypot(X-x,Z-z);
   const dx=(X-x)/L,dz=(Z-z)/L,n=[-dz,0,dx],right=[dx,0,dz],left=[-dx,0,-dz];
-  const short=name==='13座',fork=name==='12座'&&i>=10;
-  const paired=name==='12座'&&!fork||name==='11座'&&i>=7,mirror=fork||paired&&name==='11座';
+  const short=name==='13座',west=short&&(i>=10||i===0),fork=name==='12座'&&i>=10;
+  const paired=name==='12座'&&!fork||name==='11座'&&i>=7,mirror=west||fork||paired&&name==='11座';
   // The two overlapping sides share one central vertical joint in the
   // photographs. Carry the courses level across the bottom and absorb
   // the map's difference in the upper repeats, keeping each roof fixed.
@@ -147,8 +149,11 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
       bars(l+.07,r-.07,y+.08,Y-.08,.533,'#ece9e0',11);
       return;
     }
-    const count=compact?9:j<4?12:6;
-    for(let k=0;k<count;k++){
+    // Keep the projecting lower vanes. Share the remaining rows on the
+    // thin white mask, so an extra wing costs no new texture allocation.
+    const count=j<4?12:6;
+    if(compact)bars(l+.07,r-.07,y+.085+3*1.55/count,y+1.635,.533,'#ece9e0',count-3);
+    for(let k=0;k<(compact?3:count);k++){
       const h=y+.085+k*1.55/count,H=h+1.04/count;
       if(j>=4)pane(l+.07,r-.07,h,H,.526,'#c2c1b8');
       else wall.quad(point(l+.073,h,.568),point(r-.073,h,.568),
@@ -158,7 +163,9 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   }
   function pipes(u){
     if(compact){
-      pane(u-.14,u+.14,sill,crown-.31,.155,putty);
+      if(west&&face==='grille'){
+        for(const a of [u-.103,u,u+.103])pane(a-.038,a+.038,sill,crown-.31,.155,putty);
+      }else pane(u-.14,u+.14,sill,crown-.31,.155,putty);
       return;
     }
     for(let q=-1;q<=1;q++){
@@ -171,7 +178,7 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   // The intermediate wing has a painted blank side to the garden.
   // Only the narrow stack at the corner breaks the lower wall.
   if(face==='slot'){
-    for(let j=0;j<levels;j++)window(first||fork?.672:L-.672,.367,.707+3.1*j,1.377,j,true);
+    for(let j=0;j<levels;j++)window(first||fork||west?.672:L-.672,.367,.707+3.1*j,1.377,j,true);
   }
   if(face==='grille'){
     const at=u=>mirror?L-u:u;
@@ -193,6 +200,9 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
         block(a-1.245,a+1.245,-.621,-.51,0,.17,putty);
       }
       if(mirror)block(L-.157,L+.146,sill,crown-.21,0,.232,'#a4a4a0');
+    }else if(west){
+      // Shallow low-level louvres behind the clipped privet.
+      for(const u of [1.152,3.761])vent(u,-1.088,1.879);
     }else if(fork||short){
       // Two separate dark openings, each just above the terminal tiles.
       const a=short?1.87:L-1.4,y=(short?25.752:24.207)-base-rise;
@@ -220,15 +230,19 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
     for(let j=0;j<levels;j++){
       const h=3.1*j;
       screen(u,h+.449,j);
-      for(const k of [-1,1])window(u+k*1.427,short?1.006:1.261,h+.487,1.518,j);
-      window(first?3.224:short?.229:at(5.991),short?.256:.362,h+.59,1.402,j,true);
+      if(west){
+        window(.488,.745,h+.499,1.514,j);
+        window(1.505,.271,h+.491,1.524,j,true);
+        window(3.956,1.105,h+.491,1.524,j);
+      }else for(const k of [-1,1])window(u+k*1.427,short?1.006:1.261,h+.487,1.518,j);
+      window(first?3.224:short?at(.229):at(5.991),short?.256:.362,h+.59,1.402,j,true);
       if(first)window(1.59,2.028,h+.466,1.539,j);
     }
     if(compact){
       const a=u-.723,b=u+.723;
       room(point(a,6.2,.139),point(b,6.2,.139),point(b,crown,.139),point(a,crown,.139),n,.347,.653,13,13);
     }
-    pipes(first?4.204:short?4.748:at(6.899));
+    pipes(first?4.204:west?1.098:short?4.748:at(6.899));
   }
   if(face==='service'){
     for(let j=0;j<levels;j++){

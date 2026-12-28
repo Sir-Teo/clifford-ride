@@ -1,5 +1,6 @@
 // On either side of the two garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
+import {near,far} from './horizon-thirteen.js';
 import {serviceWalk} from './horizon-service.js';
 import {roundelGarden} from './horizon-roundel.js';
 import {passage as p,spurs,half,depth,passageHeight} from './horizon-north.js';
@@ -28,6 +29,7 @@ function way(W,items,s){
   const q=(u,d)=>xyz(u,d,bed(u,d));
   const batch=buf('plain',...p(s,11)),top=buf('pave',...p(s,14));
   const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const left=west?near:8.7,right=west?far:12.1;
   const stops=[2.256,2.62,3.12,3.6,...Array.from({length:34},(_,i)=>3.6+(i+1)*(depth-3.6)/34)];
   const lines=[-half,-2.766,-1.36,0,1.36,2.766,half];
   const border=[.31,.361,.416];
@@ -48,7 +50,8 @@ function way(W,items,s){
       if(j>=4&&b<depth-1){
         const [x,z]=p(s+k*(half+.39),(a+b)/2);
         const h=(A[1]+B[1])/2;
-        const intercept=!west&&k<0&&a<12.1&&b>8.7;
+        const margin=west?.15:0;
+        const intercept=k<0&&a<right+margin&&b>left-margin;
         if(!intercept){
           items.push({x,z,k:2,s:.856,c:[.318,.521,.194],lift:h-ground(x,z)+.055});
         }
@@ -56,7 +59,7 @@ function way(W,items,s){
     }
   }
   for(const k of [-1,1]){
-    const runs=!west&&k<0?[[3.6,8.7],[12.1,depth-1]]:[[3.6,depth-1]];
+    const runs=k<0?[[3.6,left],[right,depth-1]]:[[3.6,depth-1]];
     for(const [a,b] of runs)walls.push([...p(s+k*half,a),...p(s+k*half,b)]);
   }
   for(const u of [-2.676,-1.338,0,1.338,2.676]){
@@ -97,7 +100,7 @@ export function northPaths(W){
   hedge(711.88,5.975,711.88,8.21);
   for(const [s,d,h] of [[574.32,4.9,.936],
     [589.779,4.496,.98],[600.616,4.56,.935],[616.829,4.459,.843],
-    [636.157,4.721,.99],[657.547,5.205,.884],[698.996,5.49,.92]]){
+    [636.157,4.721,.99],[657.547,5.205,.884],[700.426,5.49,.92]]){
     const [x,z]=p(s,d);
     plants.push({x,z,k:0,s:h,azimuth:2*s});
   }

@@ -109,8 +109,7 @@ function terrace({buf,box,walls,ground},{x,z,edge,deck}){
 // Project cream spots onto the same curved shell as the red skin. The
 // dome is a shallow segment of a sphere with a rolled lower edge.
 function mushroom({buf,cyl,box,lin},{x,z,r,deck}){
-  const y=deck+2.32,chord=1.16,R=r/Math.sin(chord),cy=y-R*Math.cos(chord);
-  const stem=r*.697,n=40,b=buf('white',x,z),cap=lin('#d76162'),dot=lin('#fff9e2');
+  const y=deck+2.32,stem=r*.697,n=40;
   cyl('plain',x,deck-.07,z,stem+.035,.29,'#b3a478',n);
   cyl('white',x,deck+.22,z,stem,2.13,'#f3e4a9',n,stem-.028);
   cyl('plain',x,y-.077,z,r-.085,.102,'#ab8872',n,r);
@@ -121,6 +120,14 @@ function mushroom({buf,cyl,box,lin},{x,z,r,deck}){
   };
   if(z> -256){window(-2.074,.658,.923,.673);window(-2.974,.609,.03,1.774)}
   else window(-.653,.647,.03,1.817);
+  spottedCap({buf,lin},x,y,z,r);
+}
+
+// Both the mushroom buildings by the plaza and the smaller shade roofs
+// above the play equipment have spots following the curve of the dome.
+export function spottedCap({buf,lin},x,y,z,r,shade=false){
+  const n=40,chord=shade?.98:1.16,R=r/Math.sin(chord),cy=y-R*Math.cos(chord);
+  const b=buf('white',x,z),cap=lin(shade?'#b43648':'#d76162'),dot=lin(shade?'#ffe7b5':'#fff9e2');
   const vertex=(a,t,off,col)=>{
     const nx=Math.cos(a)*Math.sin(t),ny=Math.cos(t),nz=Math.sin(a)*Math.sin(t);
     return b.v(x+(R+off)*nx,cy+(R+off)*ny,z+(R+off)*nz,nx,ny,nz,0,0,...col);
@@ -131,7 +138,7 @@ function mushroom({buf,cyl,box,lin},{x,z,r,deck}){
     if(i===1)b.tri(top,k,next);
     else b.tri(k-n,next-n,next,k-n,next,k);
   }
-  for(const [t,count,radius] of [[.247,3,.219],[.626,6,.314],[.975,9,.317]]){
+  for(const [t,count,radius] of shade?[[.22,3,.119],[.68,8,.234]]:[[.247,3,.219],[.626,6,.314],[.975,9,.317]]){
     for(let j=0;j<count;j++){
       const a=(j+t)*Math.PI*2/count,mid=vertex(a,t,.017,dot),size=radius*(1+.15*Math.sin(17*j));
       for(let i=0;i<14;i++){

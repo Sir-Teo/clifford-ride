@@ -1,3 +1,4 @@
+import {playCourt,playCourtPlants} from './qianse-playcourt.js';
 import {mushroomGarden,mushroomPlants} from './qianse-mushrooms.js';
 // West retaining wall of 千色园. Each range runs southwards. The
 // recessed sections at the crossings have short returns on both sides.
@@ -53,6 +54,7 @@ export function edgeVerge(items){
     }
   }
   mushroomPlants(items,ground);
+  playCourtPlants(items);
   items.push({x:106.12,z:-370.65,y:ground(eastKerb(-368.9)+.81,-368.9)+.196,k:5,s:.14,c:[.074,.023,.019]},
     {x:106.08,z:-368.02,y:ground(eastKerb(-368.9)+.81,-368.9)+.196,k:5,s:-.19,c:[.19,.059,.067]});
 }
@@ -163,7 +165,7 @@ export function gardenWall(W){
   for(const z of clusters)gardenLantern(W,z);
   for(const z of bins)refuse(W,z);
   latticeEntrance(W);
-  shelter(W);mushroomGarden(W);
+  shelter(W);mushroomGarden(W);playCourt(W);
 }
 
 // The double lattice is open in the centre. Trim every diagonal to

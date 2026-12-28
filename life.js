@@ -224,8 +224,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const tx=a[2]*o.dir,tz=a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
+      // Perpendicular parking across the east pavement on 458. Follow
+      // the ends of the bays and ease back onto the footway at the bends.
+      const row=!o.rider&&!o.cross&&!o.plan&&o.r.i===458&&o.side===1&&W.D?.channelBays;
+      const narrow=row?Math.max(0,Math.min(1,(a[1]-154)/3,(305-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
-      const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):nominal;
+      const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
+        narrow?nominal+(3.43*sd-nominal)*narrow:nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(o.cross?.far){
         X=o.cross.x;Z=o.cross.z+o.cross.tx*o.cross.offset;

@@ -1009,6 +1009,7 @@ function streets(compact=false){
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
       // A generated pair of bins lands on the perpendicular row at 171.4.
+      if(q.i===458&&W.D.channelBays&&x> -620&&z>229&&z<300)continue;
       if(q.i===458&&W.D.eastGardenBays&&x> -620&&z>157&&z<218)continue;
       if(q.i===459&&W.D.haiqing&&southEntryApron(x,z,W.D.haiqing.sites))continue;
       if(W.D.springLane&&springCut(x,z,q.i))continue;

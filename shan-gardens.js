@@ -1,3 +1,4 @@
+import {thirdLift,thirdPath,thirdBlocked} from './shan-third-plan.js';
 import {fifthClear} from './shan-fifth-plan.js';
 import {northLift,northBlocked} from './shan-north.js';
 import {eastWidth,eastBlocked} from './shan-east-plan.js';
@@ -18,10 +19,10 @@ import {shanParkBlocked,shanParkLift} from './shan-park.js';
 
 const spring={
   outside:(x,z)=>x< -1365||x> -1108||z< -65||z>410,
-  park:t=>fifthClear(t)||northBlocked(t)||eastBlocked(t)||noticeClear(t)||shanCourtBlocked(t)||shanParkBlocked(t)||ancillaryBlocked(t)||shanReplaced(t),
+  park:t=>thirdBlocked(t)||fifthClear(t)||northBlocked(t)||eastBlocked(t)||noticeClear(t)||shanCourtBlocked(t)||shanParkBlocked(t)||ancillaryBlocked(t)||shanReplaced(t),
   bays:shanBays,
   wooded:true,
-  lines:shanWalks
+  lines:[...shanWalks,{p:thirdPath,width:2.74}]
 };
 export const shanBlocked=(t,sites)=>yueBlocked(t,sites,spring);
 export function shanGardens(sites,roads,items){
@@ -74,5 +75,5 @@ export function shanLift(x,z,sites,ground){
     if(Math.abs(z-w.z)>width+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }
-  return landingLift(x,z,ground)||courtLift(x,z,ground)||(ground?northLift(x,z,ground)||northDoorLift(x,z,sites,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
+  return thirdLift(x,z)||landingLift(x,z,ground)||courtLift(x,z,ground)||(ground?northLift(x,z,ground)||northDoorLift(x,z,sites,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
 }

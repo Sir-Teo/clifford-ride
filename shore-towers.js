@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {atriumGarden} from './horizon-thirteen.js';
 import {forkGarden} from './horizon-fork.js';
 import {joinedCourt} from './horizon-join.js';
 import {southPaths,southClears,southCourt} from './horizon-south.js';
@@ -174,6 +175,7 @@ export function shoreLobbies(env,items,scooters=[],forecourts=[]){
         if(e.south)southCourt(env,e,items,scooters);
         else horizonGarden(env,e,items,scooters);
         if(e.court)towerCourt(env,e,items,scooters);
+        if(e.court&&e.name==='13座')atriumGarden(env,e,items,scooters);
         if(e.court&&e.name==='12座')forkGarden(env,e,items);
         if(e.court&&e.name==='11座')joinedCourt(env,e,items);
       }else oneTower(env,tower,items);

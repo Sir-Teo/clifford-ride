@@ -2,6 +2,7 @@
 // Existing street planting remains in place. Only fill gaps where the
 // back garden has room between the projecting bays and the next path.
 import {D,rng} from './world.js';
+import {channelGround,channelWall} from './haiqing-channel-plan.js';
 import {gardenWall} from './haiqing-circle-plan.js';
 import {roadIndex,spatialHash,segmentDistance} from './navigation.js';
 import {walkClearance} from './haiqing-walk.js';
@@ -15,7 +16,7 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
   if(!sites.length)return [];
   const rails=[],plants=[],occupied=spatialHash(7),lots=spatialHash(10),beds=spatialHash(8);
   for(const s of sites){
-    const wall=gardenWall(s);
+    const wall=gardenWall(s)||channelWall(s);
     if(wall)rails.push(wall.map(([u,v])=>[s.x+u*s.fz+v*s.fx,s.z-u*s.fx+v*s.fz]));
     lots.put(s.x-21,s.z-37,s.x+21,s.z+37,s);
     const a=s.width/2,z=s.z-s.fz*(s.depth/2+4);
@@ -59,10 +60,11 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
       const walk=Math.hypot(Math.max(0,u-1.45),Math.max(0,b-v,v-s.reach-1.3));
       radius=Math.min(radius,building,walk);
     }
-    if(x>-617&&x<-582&&z>167&&z<204)
+    if(x>-617&&x<-569&&(z>167&&z<204||z>250&&z<292))
       for(const p of rails)for(let j=1;j<p.length;j++)
         radius=Math.min(radius,segmentDistance(x,z,p[j-1],p[j])-.221);
     for(const p of occupied.get(x,z))radius=Math.min(radius,Math.hypot(p.x-x,p.z-z)-p.r);
+    if(D?.channelBays&&radius>0&&channelGround(x,z,radius+.25))return 0;
     if(D?.haiqingWalk&&radius>0&&walkClearance(x,z,radius))return 0;
     return radius-.08;
   }

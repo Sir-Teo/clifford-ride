@@ -1,6 +1,6 @@
 # Riding the last stretch from a map stop
 
-The local Chromium run reached all **20 Places targets, a second club entrance and six additional road approaches in both graphics modes**. The 54 rides used simulated keyboard controls and covered about 2.26 km per mode, 4.52 km in total. Start and finish views were also checked visually. A district can cover many buildings, so the check for a district uses one recognizable stretch of street, garden or entrance.
+The local Chromium run reached all **20 Places targets, a second club entrance and six additional road approaches in both graphics modes**. The 54 rides used simulated keyboard controls and covered about 2.47 km per mode, 4.95 km in total. Start and finish views were also checked visually. A district can cover many buildings, so the check for a district uses one recognizable stretch of street, garden or entrance.
 
 ## From Places in 3D
 
@@ -14,7 +14,7 @@ Open **Places** and choose a stop from the first tab. Distances are cumulative b
 | 3 | [Main gate](gate-approach.md) | 8 | 59.3 | Ride south through the gateway onto the palm-lined avenue. |
 | 4 | [Clifford Lake](lake-walk.md) | 621 | 35.9 | Follow the bank to the **right**, then turn left between the white columns of the west lookout. Riding straight reaches the water. |
 | 5 | [Lakeview homes](hujing-evidence.md) | 667 | 40.7 | Ride west on 湖景十二街 and turn right to a garden gate. |
-| 6 | [Lakeside towers](yihu-road.md) | 19 | 62.9 | Follow the 倚湖路 bend along the residential row. Keep clear of the van on the right. The test ends on the street beside the parking bays. |
+| 6 | [Lakeside towers](yihu-road.md) | 19 | 63.0 | Follow the 倚湖路 bend along the residential row. Keep clear of the van on the right. The test ends on the street beside the parking bays. |
 | 7 | [Hilltop towers](tianhu.md) | 241 | 148.7 | Turn at walking speed on the roadway beside the [north parking row](horizon-north.md), head northwest and turn south into the drive facing the glass doors. Check the Tianhu label at the north entrance. |
 | 8 | [Mall and towers](wonderland-food.md) | 568 | 126.2 | Pass under the footbridge, go west to the gap in the stone bollards and turn right toward the 72街 doors. |
 | 9 | [Zone A villas](aqu-evidence.md) | 703 | 51.6 | Follow 福祥九街 west and turn right to a gated front garden. |
@@ -26,8 +26,8 @@ Open **Places** and choose a stop from the first tab. Distances are cumulative b
 | 15 | [Zone E villas](equ-evidence.md) | 679 | 47.9 | Head east on 翠湖二十二路. Stop by a front gate on the right, clear of the SUV. |
 | 16 | [Clifford Hotel](clifford-hotel.md) | 439 | 70.9 | Go south, loop right around the corner and approach the green glazed south doorway. |
 | 17 | [Mingdu towers](mingdu-evidence.md) | 649 | 34.6 | Follow the brick drive north through the open gate towards the garden. |
-| 18 | [Hillside towers](breeze-evidence.md) | 20 | 79.5 | Clear the car on the shoulder, follow the road north and turn left to the oval 倚云居 sign. |
-| 19 | [Qianse Garden](park-walk.md) | 626 | 25.6 | Follow the winding path south to the rabbit and tortoise. |
+| 18 | [Hillside towers](breeze-evidence.md) | 20 | 79.6 | Clear the car on the shoulder, follow the road north and turn left to the oval 倚云居 sign. |
+| 19 | [Qianse Garden](park-walk.md) | 626 | 222.7 | Pass between the rabbit and tortoise, keep left at the hollow trunk and follow the garden path south to the brick walk. |
 
 The second [club approach](water-club.md#southern-lobby) continues past the clock. Stay in the lane until the final parked car, turn left and follow the curved paving to the glazed entrance. The bike travels 155.1 m.
 

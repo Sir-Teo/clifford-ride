@@ -15,8 +15,8 @@ import {seg} from '../navigation.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]),garden=W.pts(data.zones[4][3]);
-function check(x,z){
-  assert.ok(W.inside(estate,x,z)&&W.inside(garden,x,z)&&z<65,[x,z].join());
+function check(x,z,max=65){
+  assert.ok(W.inside(estate,x,z)&&W.inside(garden,x,z)&&z<max,[x,z].join());
 }
 const parts=[],walls=[],tops=[],mesh={};
 const env={ground:W.ground,box:(...s)=>parts.push(s),mats:{shanWeave:1},
@@ -56,7 +56,8 @@ test('The whole hall, paths, crowns, fittings and thirty grass bays stay in both
   }
   for(const [X,Z,a] of stalls.slice(19,49))for(const u of [-2.9,2.9])for(const v of [-1.75,1.75]){
     const x=X/10+u*Math.sin(a/100)+v*Math.cos(a/100),z=Z/10+u*Math.cos(a/100)-v*Math.sin(a/100);
-    check(x,z);
+    // The final car has moved onto the next tangent beyond 三街.
+    check(x,z,Z/10>65?68:65);
     assert.equal(bankLift(x,z,W.ground),0);
   }
   for(const {P,N,I,nv,ni} of Object.values(mesh)){

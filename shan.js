@@ -1,3 +1,4 @@
+import {makeThird} from './shan-third.js';
 import {shanFront,shanWalls} from './shan-fronts.js';
 import {makeShanSteps} from './shan-steps.js';
 import {makeShanFifth} from './shan-fifth.js';
@@ -24,5 +25,5 @@ export function makeShan(env,records){
   }
   const landing=makeShanAncillary(env);
   return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites),
-    ...makeShanSteps(env),...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanNorth(env),...makeShanWest(env,sites),...makeShanEast(env,sites),...landing];
+    ...makeShanSteps(env),...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanNorth(env),...makeShanWest(env,sites),...makeShanEast(env,sites),...makeThird(env),...landing];
 }

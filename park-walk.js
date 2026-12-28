@@ -1,3 +1,4 @@
+import {onOutlet,onShadePad,outlet} from './qianse-playcourt.js';
 import {parkBoughs} from './qianse-boughs.js';
 import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-brick.js';
 // The photographer identified the sculptures in photo 4 as 千色园.
@@ -78,7 +79,8 @@ function onLink(x,z,pad){
   if(band)for(const [a,b] of band)if(seg(x,z,a,b)[0]<1.06+pad)return true;
   return false;
 }
-export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||brickPaving(x,z);
+export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||brickPaving(x,z)||
+  (z< -493&&z> -497&&onOutlet(x,z));
 export const parkLift=(x,z)=>.097+(z< -560?.163*(1-T.MathUtils.smoothstep(x,106.58,109.8)):0)+
   .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
 export function parkLook(hash,ground){
@@ -308,6 +310,11 @@ export function parkWalk(W){
       }
     }
     for(const side of [-1,1]){
+      // End the channel where a pad reaches the edge of the walk.
+      if(side===1){
+        const p=parkCourtEdge((a+b)/2,side);
+        if(onShadePad(...p,.12)||onOutlet(...p,.12))continue;
+      }
       const strip=(l,r,h,c,m='walkPlaster')=>part(m,[edge(a,side,l,h),edge(a,side,r,h),edge(b,side,r,h),edge(b,side,l,h)],c);
       if(side===1&&a>=-6.99&&a<-.1){
         // The channel stops at the exposed clay edge in Photo 4.
@@ -360,12 +367,16 @@ export function parkWalk(W){
   const disc=(model,w,l)=>{
     const {u,d}=model;
     const mesh=buf('walkPlaster',X-u,Z+d);
-    // In Photo 4 the green pad follows two overlapping lobes. Extend the
-    // same mesh around the brow and front toes, avoiding coincident faces.
+    // Extend the same green pad around the brow and front toes in Photo 4
+    // and as far as the slide exit in the reverse view.
     const rim=Array.from({length:48},(_,k)=>{
       const t=Math.PI*k/24,a=l*Math.cos(t),b=w*Math.sin(t),A=a*a+b*b;
-      const D=1.66,U=1.04,B=a*D+b*U,C=D*D+U*U-1.39**2;
-      const m=u>0&&B*B>A*C?Math.max(1,(Math.sqrt(B*B-A*C)-B)/A):1;
+      const extent=(D,U,r)=>{
+        const B=a*D+b*U,C=D*D+U*U-r*r;
+        return B*B>A*C?(Math.sqrt(B*B-A*C)-B)/A:0;
+      };
+      const m=u>0?Math.max(1,extent(1.66,1.04,1.39),
+        extent(Z+d-outlet.z,outlet.x-X+u,outlet.r)):1;
       return [m*a,m*b];
     });
     for(let j=0;j<10;j++)for(let i=0;i<48;i++){
@@ -378,6 +389,11 @@ export function parkWalk(W){
         return shade(q)*castContact(model,X-q[0]-u,q[2]-Z-d);
       });
       mesh.quad(...p,up,uv,lin(j===9?'#778a73':'#809680'),undefined,shadow);
+      if(u>0&&j===9&&p.slice(2).some(([x,,z])=>onOutlet(x,z,.18))){
+        const low=([x,h,z])=>[x,h-.187,z];
+        const t=(i+.5)*Math.PI/24;
+        mesh.quad(p[2],p[3],low(p[3]),low(p[2]),[-Math.sin(t),0,Math.cos(t)],uv,lin('#536351'));
+      }
     }
   };
   disc(tortoise,2.44,2.94);disc(rabbit,1.61,1.85);
@@ -418,7 +434,8 @@ export function parkWalk(W){
   const lights=Array.from({length:11},(_,j)=>{
     const d=-24+j*4.1,s=j%3===0?-1:1;
     // Stay on the garden side of the retaining wall beside the rabbit.
-    return [d,Math.max(-5.85,bend(d)+s*(width(d)+.56))];
+    const u=Math.max(-5.85,bend(d)+s*(width(d)+.56));
+    return [d,onOutlet(X-u,Z+d,.23)?u+.91:u];
   });
   for(const [d,u] of lights){
     sources.push(floor(d,u,.70));
@@ -451,16 +468,18 @@ export function parkWalk(W){
     const X0=.04+random()*.071;
     const p=(l,r,h)=>floor(d+Math.cos(a)*l-Math.sin(a)*r,u+Math.sin(a)*l+Math.cos(a)*r,h);
     const color=lin(['#a67a39','#766229','#7b532c','#d1974b'][i%4]);
+    if(onShadePad(X-u,Z+d,.07)||onOutlet(X-u,Z+d,.07))continue;
     buf('qianseLeaves',X-u,Z+d).quad(p(-X0,0,.116),p(0,-.026,.104),p(X0*.62,0,.109),p(0,.024,.104),
       up,uv,color,undefined,[.91,.62,1,.86]);
   }
   for(let i=0;i<430;i++){
     const d=begin+random()*(end-begin),s=i%2?1:-1,u=bend(d)+s*(width(d)+.51+random()*.8);
     const tall=i%16===0,L=tall?.92:.45;
-    const A=buf('qianseLeaves',X-u,Z+d);
+    const skip=onShadePad(X-u,Z+d,.57)||onOutlet(X-u,Z+d,.58),A=buf('qianseLeaves',X-u,Z+d);
     for(let j=0;j<12;j++){
       const a=j*2.4+d,x=Math.cos(a),z=Math.sin(a),l=L*(.65+random()*.6);
       const w=tall?.038:.015,h=l*(.59+random()*.46);
+      if(skip)continue;
       // A tapered strip with an arched spine. Cutting each leaf across
       // its width avoids filling the space underneath its curled tip.
       const blade=(t,side)=>{

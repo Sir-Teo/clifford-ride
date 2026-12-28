@@ -15,3 +15,5 @@ The [Esri imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Im
 The [north end wall](https://map.baidu.com/@12615859.43,2611175.17,19z#panoid=09004800011705031001597939B&panotype=street&heading=90&pitch=2), [garden fence](https://map.baidu.com/@12615859.45,2611146.06,19z#panoid=09004800011705031001532949B&panotype=street&heading=90&pitch=2) and [south end wall](https://map.baidu.com/@12615859.45,2611133.48,19z#panoid=09004800011705031001502539B&panotype=street&heading=90&pitch=3) show the exposed equipment stacks and dark rails between capped pale piers. Sections 21 and 33 have these details. The higher solid base on the south side accommodates the simulated slope. Sections 21–23 on 466 and 33–36 on 464 use the [estate balcony and stair details](haiqing-service.md) in both graphics modes. Individual fittings are estimates.
 
 The [checks](../tests/haiqing-circle.test.mjs) cover both 祈福新邨 and 海晴居 boundaries, the map line, clearances across its whole width, planted areas, vehicle count, bay cuts and tyre contact on the rendered paving in both modes.
+
+The [dry channel and colonnade](haiqing-channel.md) are farther south on the same drive.

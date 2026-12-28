@@ -117,7 +117,7 @@ export function gardenRail({block,point,ground,quad,walls},s,outline){
     const [x,,z]=point(u,0,v);
     return [x,z,ground(x,z)-s.base];
   });
-  const top=Math.max(...p.map(q=>q[2]))+(s.index===33 ? .791 : .279);
+  const top=Math.max(...p.map(q=>q[2]))+(s.index===33||s.index===57 ? .791 : .279);
   for(let j=1;j<p.length;j++){
     const [u,v]=outline[j-1],[U,V]=outline[j],a=p[j-1],b=p[j];
     const h=Math.min(a[2],b[2])-.35,l=Math.hypot(u-U,v-V),n=Math.ceil(l/3.86);
