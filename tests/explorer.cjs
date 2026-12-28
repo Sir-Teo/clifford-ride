@@ -178,6 +178,23 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
       assert.deepEqual(pos(),camera);
       assert.equal(await p.textContent('#locName'),'Balcony · Gate');
       assert.equal(await p.evaluate(()=>sessionStorage.getItem('clifford-camera-origin')),null);
+      // The model camera looks back at the shore from beyond the rail.
+      // Returning to the map must keep the camera eye, not the orbit pivot.
+      await p.fill('#mapSearch','#sails');
+      await p.keyboard.press('Enter');await moved();
+      const sails=pos();
+      assert.deepEqual(sails.slice(1,3),['370.000','790.000']);
+      await p.tap('#mapPhoto');
+      await p.waitForSelector('#gardenRide');await ready();
+      assert.equal(await p.inputValue('#gardenFacing'),'#sails');
+      await p.tap('#bExplore');
+      await p.waitForSelector('#mapPhoto');await ready();
+      assert.deepEqual(pos(),sails);
+      assert.equal(await p.textContent('#locName'),'South bank · Twin sails');
+      await p.tap('#mapCycle');
+      await p.waitForSelector('#bikeAim');
+      assert.deepEqual(pos().slice(1,3),['384.000','864.280']);
+      await p.tap('#mapCycle');
       await p.fill('#mapSearch','Qianse');
       await p.keyboard.press('Enter');await moved();
       await p.tap('#mapCycle');

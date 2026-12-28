@@ -27,7 +27,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const hash=sessionStorage.getItem('clifford-map-camera');
     sessionStorage.removeItem('clifford-map-camera');
     if(hash&&restored){
-      const match=places.all.find(p=>p.type==='photo'&&p.photo===hash);
+      const match=places.cameras.get(hash);
       if(match&&Math.hypot(match.x-view.x,match.z-view.z)<.001)selected=match;
     }
   }catch{}
@@ -47,7 +47,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(!selected?.photo||cycle.rider)return;
     // A street or park pin can open a scene some distance from its label.
     // Keep the camera eye available even if 3D never reaches its first frame.
-    const eye=places.all.find(p=>p.type==='photo'&&p.photo===selected.photo);
+    const eye=places.cameras.get(selected.photo);
     try{
       sessionStorage.setItem('clifford-map-zoom',String(view.s));
       if(eye)sessionStorage.setItem('clifford-camera-origin',JSON.stringify({
@@ -120,7 +120,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const note=selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
     const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
     $('locDetail').textContent=note?[note,distance>8?distance+t(' m to bike',' 米至起点'):area].filter(Boolean).join(' · '):
-      [area,detail].filter(Boolean).join(' · ');
+      distance>8?detail:area||detail;
   }
   function settle(){
     clearTimeout(settleTimer);settleTimer=0;
@@ -154,8 +154,18 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function choose(p){
     closeSearch();search.value='';
     selected=p;
-    const zoom=p.type==='building'||p.type==='photo'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
-    view={x:p.x,z:p.z,s:Math.max(view.s,zoom)};
+    const zoom=p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
+    let scale=Math.max(view.s,zoom);
+    // Frame the dry ride entrance with its landmark, even for a camera
+    // beyond the shore. Don't change zoom during manual exploration.
+    const bike=p.type==='view'&&rideStart(p.start);
+    if(bike){
+      const dx=Math.abs(p.x-bike.x),dz=Math.abs(p.z-bike.z);
+      const fitX=(canvas.clientWidth/2-75)/Math.max(dx,1);
+      const fitZ=(canvas.clientHeight/2-98)/Math.max(dz,1);
+      scale=Math.max(minimum(),Math.min(scale,fitX,fitZ));
+    }
+    view={x:p.x,z:p.z,s:scale};
     move();settle();
   }
   function results(){

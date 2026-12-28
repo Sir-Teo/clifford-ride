@@ -201,6 +201,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .mapText{flex:1;line-height:1.25}
 .mapText>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #locName{font-size:16px;font-weight:600}
+#explorer .mapDock:has(#mapPhoto:not([hidden])) #locName{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:1.12}
 #locDetail,#mapNotice{font-size:13px;color:var(--muted)}
 #mapNotice:not([hidden]){color:#a04320}
 .mapText:has(#mapNotice:not([hidden])) #locDetail{display:none}

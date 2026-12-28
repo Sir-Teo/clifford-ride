@@ -8,6 +8,7 @@ const symbols={
   school:['#8662ad','M-6 -1L0 -5L6 -1L0 2ZM-4 1V4Q0 7 4 4V1'],
   market:['#b86a35','M-5 -2H5L6 5H-6ZM-2 0V-3a2 2 0 0 1 4 0V0'],
   metro:['#3864ad','M-5 4V-4L0 2L5 -4V4'],
+  camera:['#426179','M-6 -3H-3L-2 -5H2L3 -3H6V5H-6ZM-2.5 1a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0'],
   poi:['#386863','M-4 5V-5L5 -2L-4 1'],
   zone:['#637979','M-4 5V-4H2V5M2 0H5V5M-1 -2V-1M-1 2V3']
 };
@@ -26,6 +27,7 @@ const font='Outfit,"PingFang SC","Noto Sans SC",sans-serif';
 
 export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places){
   const g=canvas.getContext('2d',{alpha:false});
+  const labelScale=[.10,.23,.36,.7,.58,1.8];
   const icons=Object.fromEntries(Object.entries(symbols).map(([key,[color,path]])=>[key,[color,new Path2D(path)]]));
   const zones=D.zones.map(([,,,r])=>shape(pts(r)));
   const greens=D.estate.map(r=>shape(pts(r)));
@@ -38,6 +40,19 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const paths=mapRoads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
+  const detailInk={court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+    pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
+  const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:kind!=='deck'&&kind!=='court'}));
+  function drawPlans(g,s,visible,above){
+    if(s<.9)return;
+    for(const plan of plans){
+      const {kind,path}=plan;
+      if(above!==plan.above||!visible(plan))continue;
+      g.fillStyle=detailInk[kind];g.fill(path);
+      if(kind==='fold'||kind==='mast')continue;
+      g.strokeStyle=above?'#576e6366':'#ac956e91';g.lineWidth=.8/s;g.stroke(path);
+    }
+  }
   // Group the survey by column so a street-level redraw only visits
   // nearby trees. Retain both shade assignments from the original order.
   const columns=new Map();
@@ -117,6 +132,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         g.fill();
       }
     }
+    drawPlans(g,s,visible,false);
     if(s>.18){
       const shown=blocks.filter(visible);
       g.save();g.translate(.65,Math.min(1.8,2/s));g.fillStyle='#c5c1b5';
@@ -142,6 +158,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         if(trail)g.setLineDash([]);
       }
     }
+    drawPlans(g,s,visible,true);
     g.restore();
     return active;
   }
@@ -236,7 +253,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.strokeText(word,u,v);g.fillText(word,u,v);
     }
     for(const p of places.labels){
-      if(p===selected||s<([.10,.23,.36,.7,.58][Math.max(0,p.pr)]))continue;
+      // The extra camera labels belong at street scale only. Higher
+      // priorities have already claimed their space at this point.
+      if(p.pr===5&&s<labelScale[5])break;
+      if(p===selected||s<labelScale[Math.max(0,p.pr)])continue;
       const a=X(p.x),b=Z(p.z);
       if(a<0||a>w||b<0||b>h)continue;
       const word=p[lang],zone=p.type==='zone';

@@ -1,12 +1,72 @@
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
 import * as world from '../../world.js';
-import {parkRoute} from '../../park-walk.js';
+import {parkRoute,parkCentre,parkCourtEdge} from '../../park-walk.js';
+import {tortoise,rabbit} from '../../park-animals.js';
+import {sailSections} from '../../lake-sails.js';
+import {sailRim} from '../../lake-view.js';
+import {sailMasts} from '../../lake-lighting.js';
+import {pierPoint,pierAxis,pierTip} from '../../lake-pier.js';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
-import {villas} from '../../garden-lane.js';
+import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {mapPlaces} from '../../navigation.js';
+import {landmarkGroups,landmarkLook} from '../../photo-views.js';
+import {mapEye} from '../../explore-photos.js';
+import {fuyiLook} from '../../fuyi-ride.js';
+import {officeLook} from '../../office-site.js';
+import {clubLook} from '../../club-ride.js';
+import {terminalLook} from '../../transport-ride.js';
+
+// Store the bilingual index and eye positions once. Search and map labels
+// can then select all the neighbourhood views without booting the 3D scene.
+function viewpoints(){
+  return landmarkGroups.map(([area,areaZh,views])=>[area,areaZh,
+    Object.entries(views).map(([hash,[en,zh,start]])=>{
+      const pose=landmarkLook(hash,world.ground,world.metroSite,world.tunnel)||
+        fuyiLook(hash)||terminalLook(hash)||clubLook(hash)||officeLook(hash);
+      if(!pose)throw Error('Missing map camera for '+hash);
+      const {x,z}=mapEye(pose);
+      return [hash,en,zh,start,x,z];
+    })
+  ]);
+}
+
+// Plan symbols at walking scale. Keep the walkable surfaces distinct
+// from selectable building footprints and from the fixed road network.
+function sitePlans(){
+  const details=[];
+  function add(kind,points){
+    details.push([kind,points.map(pair=>pair.map(n=>Math.round(n*100)/100))]);
+  }
+  const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
+  const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
+    [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  add('deck',strip(sailSections,([z,w],side)=>[384+side*w,z]));
+  add('deck',[[371.1,840],[396,840],[396,843],[371.1,843]]);
+  for(const [x,z] of sailMasts){
+    const rim=Array.from({length:24},(_,j)=>{
+      const [u,,v]=sailRim(x,z,0,Math.PI*j/12);
+      return [u,v];
+    });
+    add('sail',rim);
+    add('fold',[[x,z],...rim.slice(0,10)]);
+    add('mast',oval(x,z,.43,.43));
+  }
+  add('deck',strip([[-14,6.175],[-1.65,6.175],[-1.65,3.32],[3.76,3.32],[3.76,2.5],[pierTip,2.5]],
+    ([s,w],side)=>pierPoint(s,(w>6?-.8:pierAxis)+side*w)));
+  const half=COURT.width/2;
+  add('court',strip([0,-COURT.depth],(v,side)=>courtPoint(side*half,v)));
+  add('gate',strip([.17,-.17],(v,side)=>courtPoint(side*2.17,v)));
+  add('court',strip(Array.from({length:35},(_,i)=>i*.5-7),parkCourtEdge));
+  for(const [model,w,d] of [[tortoise,2.44,2.94],[rabbit,1.61,1.85]]){
+    const x=parkCentre[0]-model.u,z=parkCentre[1]+model.d;
+    add('pad',oval(x,z,w,d));
+    add(model===tortoise?'tortoise':'rabbit',oval(x,z,w*.59,d*.6));
+  }
+  return details;
+}
 
 export function snapshot(){
   const {D,box,terr:{nx,nz,step,H,edge}}=world;
@@ -43,9 +103,12 @@ export function snapshot(){
   // precision, so the map never needs to load their meshes or Three.js.
   const walks=[[parkRoute,2.12,'千色园'],[lakeRoute,2.68,'祈福湖'],[westApproach,4,'祈福湖']]
     .map(([path,w,n])=>({n,w,c:8,p:path.map(([x,z])=>[Math.round(x*100)/100,Math.round(z*100)/100])}));
+  // Paths have rounded ends. Keep the bike inside the north railing
+  // and carry the south end across the kerb to the South Lake Road lane.
+  walks.push({n:'双帆亭步道',w:3,c:8,p:[[384,869.8],[384,801.345]]});
   return {
     walks,
-    D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,
+    D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),
       sport:D.sport,pools:D.pools,floorsByRoof,water:D.water,breeze:{pools:D.breeze?.pools},huoli:{pools:D.huoli?.pools},
       mingwang:!!D.mingwang,oldYard:!!D.oldYard},
     pins:mapPlaces(D,world.roads),layout,footprints:mapFootprints(world),

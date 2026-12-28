@@ -4,7 +4,7 @@ import {catalogue} from '../explore-places.js';
 import {photoStops} from '../explore-photos.js';
 import {restoreMap} from '../map-snapshot.js';
 import data from '../data/map.json' with {type:'json'};
-import {photoNames,gardenNames,photoLook} from '../photo-views.js';
+import {landmarkGroups,landmarkViews,photoNames,gardenNames,photoLook} from '../photo-views.js';
 import {gardenView,gardenLook} from '../garden-lane.js';
 import {panOffset} from '../garden-pan.js';
 import {rideStart} from '../ride-starts.js';
@@ -75,4 +75,23 @@ test('the camera and its bike use the same side of each block and the establishe
       assert.ok(n.e<0);
     }
   }
+});
+
+test('the map indexes every gallery group, bilingual label, bookmark and ride start',()=>{
+  assert.equal(places.cameras.size,photos.length+Object.keys(landmarkViews).length);
+  assert.deepEqual(data.D.views.map(g=>g.slice(0,2)),landmarkGroups.map(g=>g.slice(0,2)));
+  for(const [hash,[en,zh,start]] of Object.entries(landmarkViews)){
+    const view=places.cameras.get(hash);
+    assert.equal(view.type,'view');
+    assert.deepEqual([view.en,view.zh,view.start],[en,zh,start]);
+    assert.ok(rideStart(start),hash);
+    assert.equal(places.search(hash)[0],view);
+    for(const name of [en,zh])assert.ok(places.search(name).includes(view),name);
+  }
+  for(const name of ['双帆亭','Twin sails']){
+    const p=places.search(name)[0];
+    assert.deepEqual([p.photo,p.start],['#sails','#sailwalk']);
+  }
+  const {x,z}=places.cameras.get('#sails');
+  assert.deepEqual([x,z],[370,790]);
 });

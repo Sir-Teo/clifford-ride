@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import baked from '../data/map.json' with {type:'json'};
 import {snapshot} from '../tools/pages/map.mjs';
 import {restoreMap} from '../map-snapshot.js';
 import {mapPlaces,roadIndex} from '../navigation.js';
@@ -20,7 +21,14 @@ test('Pages map keeps every route, elevation sample and building outline',()=>{
     itineraries.push({i,j,length:trip.length,samples:elevation(trip).samples});
   }
   const json=JSON.stringify(snapshot());
-  const decoded=JSON.parse(json),map=restoreMap(decoded);
+  const decoded=JSON.parse(json);
+  assert.deepEqual(decoded.D.views,baked.D.views);
+  assert.deepEqual(decoded.walks,baked.walks);
+  assert.deepEqual(decoded.D.sitePlans,baked.D.sitePlans);
+  for(const [,ring] of decoded.D.sitePlans){
+    assert.ok(ring.length>=3&&ring.flat().every(Number.isFinite));
+  }
+  const map=restoreMap(decoded);
   assert.equal(map.D.items,undefined);
   assert.deepEqual(decoded.pins,pins);
   assert.deepEqual(map.roads,W.roads);

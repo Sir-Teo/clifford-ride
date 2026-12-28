@@ -27,3 +27,11 @@ export const photoStops=[
   {photo:'#canopies',x:218.28,z:-519.07,en:'Street · Verandas',zh:'十八街 · 对面露台',
     start:'#turn18',alias:'绿怡花园十八街'}
 ];
+
+// The gallery stores the camera target, which can be across a road or out
+// over the water. Pin the default eye in map coordinates to the millimetre.
+export function mapEye({x,z,d,yaw,p}){
+  const radius=d*Math.cos(p);
+  return {x:Math.round((x+radius*Math.sin(yaw))*1000)/1000,
+    z:Math.round((z+radius*Math.cos(yaw))*1000)/1000};
+}

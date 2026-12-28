@@ -207,7 +207,7 @@ import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {instanceView,streetVisibility} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
-import {photoStops} from './explore-photos.js';
+import {photoStops,mapEye} from './explore-photos.js';
 import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
@@ -1731,7 +1731,9 @@ function ui(){
   menu.update(lang,air&&!fly);$('tools').hidden=paused;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;$('bBell').hidden=air}
 function activePhoto(){
   if(mode!=='air'||fly||!(stopHash||gardenHash))return;
-  return photoStops.find(p=>p.photo===(stopHash||gardenHash));
+  const photo=stopHash||gardenHash;
+  if(sitePreset&&Object.hasOwn(landmarkViews,photo))return {photo,...mapEye(sitePreset)};
+  return photoStops.find(p=>p.photo===photo);
 }
 function mapPosition(){
   // A panorama is located at the eye, which may be tens of metres from
