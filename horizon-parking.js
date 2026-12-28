@@ -11,23 +11,11 @@ import {hallCut,hallLift,hallKerbs} from './horizon-east-verge.js';
 import {east,eastPlaces,eastStation,eastTree,clearedStation} from './horizon-east-bays.js';
 import {kerbFrame} from './kerb-frame.js';
 
-const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
-  [1343.3,427.3],[1379.4,448.2],[1384.9,450.1]];
-const frame=kerbFrame(axis,-223.45645374178648);
-export const parkPoint=(s,t)=>frame.point(s,-t);
-export function parkStation(x,z){
-  if(x<1263||x>1384||z<389||z>453)return;
-  const p=frame.station(x,z,-6.1,5);
-  if(p)return [p[0],-p[1]];
-}
+import {axis,frame,parkPoint,parkStation,parallelRows,shoulderFloor} from './horizon-shoulder.js';
+export {parkPoint,parkStation,parallelRows,southCuts} from './horizon-shoulder.js';
 
 const black=[.017,.022,.027],slate=[.079,.101,.142],wine=[.346,.033,.041];
 const silver=[.484,.526,.557],white=[.822,.838,.854];
-export const parallelRows=[
-  [235.52,251.85,[235.52,241.5,247.94,251.85]],
-  [255.51,273.61,[255.51,261.05,266.68,272.1,273.61]],
-  [275.37,316.72,[275.37,281.05,286.97,292.65,298.33,303.89,309.68,316.72]]
-];
 const places=[
   [238.52,black,0],[244.63,wine,3],
   [258.33,wine,0],[263.89,silver,3],[269.24,white,2],
@@ -172,7 +160,8 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
   const parkPoint=(s,t)=>frame.point(s,-t);
   const pt=(s,t,h)=>{
     const [x,z]=parkPoint(s,t);
-    const y=frame===north.frame&&t>0?northFloor(ground,s,t):ground(x,z);
+    const y=frame===north.frame&&t>0?northFloor(ground,s,t):
+      frame===south.frame&&t>0&&s>=255.51?shoulderFloor(ground,s,t):ground(x,z);
     return [x,y+h,z];
   };
   // Break the mesh at each bend, sharing the same mitre on both sides.

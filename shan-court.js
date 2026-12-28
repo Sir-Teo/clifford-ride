@@ -1,3 +1,5 @@
+import {starBank,starBankLift,bankPlants} from './shan-star-bank.js';
+import {links} from './shan-chain.js';
 import {ridgePlants,ridgeBlocked,ridgeLift,makeRidge} from './shan-ninth.js';
 import {groveBlocked,groveLift} from './shan-grove-plan.js';
 import {grovePlants,makeGrove} from './shan-grove.js';
@@ -12,7 +14,7 @@ import * as T from './lib/three.module.min.js';
 import {seventhMaterials,seventhShade,seventhMarker,shellBack} from './shan-seventh.js';
 
 const bridgeX=-1246.764442;
-const ivory='#eeeae2',stone='#b4ab9a',iron='#41433f',tau=2*Math.PI;
+const ivory='#eeeae2',stone='#b4ab9a',tau=2*Math.PI;
 // Cross sections at weirs [east, north bank, south bank].
 const reaches=[[-1276,154.6,158.5],[-1270,152.8,159.7],[-1263,152.2,159.7],
   [-1256,153.3,159.7],[-1251,153,159.7],[-1242,153.5,158.7],
@@ -43,7 +45,7 @@ function mainPlanting(){
   return plants;
 }
 const banks=mainPlanting();
-export const courtBanks=()=>[...mainPlanting(),...starBorder()];
+export const courtBanks=()=>[...mainPlanting(),...starBorder(),...bankPlants()];
 const benches=[-1292,-1199];
 // Follow road 15's western kerb through its shallow bend. Only the
 // entrance apron reaches this far east, and stops at the road surface.
@@ -151,7 +153,7 @@ function crossing({at,quad,bar,box,walls}){
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z,ground){
   if(x<-1302&&x>=-1324&&z>109&&z<132&&Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
-  const apron=entryLift(x,z);
+  const apron=entryLift(x,z)||starBankLift(x,z,ground);
   if(apron)return apron;
   const grove=ridgeLift(x,z,ground)||groveLift(x,z,ground);
   if(grove)return grove;
@@ -177,6 +179,7 @@ export function makeShanCourt(env,sites){
   starEntry(k);
   walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
   makeStar(k);
+  starBank(k);
   brook(k);
   crossing(k);
   seventhMarker(k);
@@ -196,19 +199,7 @@ function chain({ground,mesh,quad,walls},left,right){
     const x=left+i*dx;
     mesh(post,x,y(x),z,'#c9c6bb');
     if(i===count)break;
-    const links=19,step=dx/links;
-    const centre=t=>y(x+t*dx)+.45-.70*t*(1-t);
-    for(let j=0;j<links;j++){
-      const t=(j+.5)/links;
-      const loop=(a,b)=>{
-        const u=t+Math.cos(a)*(.636*step-b)/dx,v=Math.sin(a)*(.041-b);
-        return [x+u*dx,centre(u)+(j%2?v:0),z+(j%2?0:v)];
-      };
-      for(let l=0;l<8;l++){
-        const a=l*tau/8,b=(l+1)*tau/8;
-        quad('metal',[loop(a,0),loop(b,0),loop(b,.015),loop(a,.015)],iron,j%2?[0,0,1]:[0,1,0]);
-      }
-    }
+    links(quad,[x,z],[x+dx,z],t=>y(x+t*dx)+.45-.70*t*(1-t));
   }
 }
 

@@ -147,6 +147,7 @@ import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './schoo
 import {nineGarden,nineCut} from './luyi-nine.js';
 import {cuiyiSouthGarden} from './cuiyi-south.js';
 import {fifteenGarden} from './cuiyi-fifteen.js';
+import {seventeenGarden} from './cuiyi-seventeen-east.js';
 import {sixteenGarden} from './cuiyi-sixteen.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
@@ -929,7 +930,7 @@ function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.
   for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){
     if(W.D.luyiNine&&nineGarden(x0,z0,x1,z1))continue;
     if(fifteenGarden(x0,z0,x1,z1)||W.D.cuiyiSouth&&cuiyiSouthGarden(x0,z0,x1,z1))continue;
-    if(sixteenGarden(x0,z0,x1,z1))continue;
+    if(sixteenGarden(x0,z0,x1,z1)||seventeenGarden(x0,z0,x1,z1))continue;
     const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
     for(let i=0;i<n;i++){const l=L/n,P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o],a=P(i*l,1.7),b=P((i+1)*l,1.7),m=P((i+.5)*l,1.7),h=P((i+.5)*l,2.15);
       const G=roadGap(m[0],m[1]);if(hedgeBlocked({x:m[0],z:m[1],k:2})||G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}

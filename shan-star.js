@@ -7,12 +7,14 @@ export function starShade(plants){
   for(const [x,z,s] of [
     [-1324.55,121.8,1.38],[-1324.3,114.5,1.21],[-1320.6,132.75,1.22],
     [-1314.3,132.84,1.31],[-1313,140,.91],[-1322.1,143.83,.85],
-    [-1301.6,130.45,1.1],[-1299.1,135.27,1.29],[-1298.11,129.84,.87],
+    [-1301.02,131.63,1.1],[-1299.1,135.27,1.29],[-1297.34,130.81,.87],
     [-1319.15,111.08,.92]
   ])plants.push({x,z,s,k:0});
-  for(const a of [7,28,33,38,44,95,104,111,114,119,142,199,224,237,241]){
-    const t=a*tau/360;
-    plants.push({x:circle[0]+11.66*Math.cos(t),z:circle[1]+11.66*Math.sin(t),k:2,
+  // The five shrubs along the east rim sit behind the pale chain.
+  const offset=[14.31,17.74,17.48,17.69,17.81];
+  for(const [i,a] of [7,28,33,38,44,95,104,111,114,119,142,199,224,237,241].entries()){
+    const t=a*tau/360,r=offset[i]??11.66;
+    plants.push({x:circle[0]+r*Math.cos(t),z:circle[1]+r*Math.sin(t),k:2,
       s:.75+.13*Math.sin(a),c:a%4?[.96,1.08,.83]:[1.52,.8,.6]});
   }
 }

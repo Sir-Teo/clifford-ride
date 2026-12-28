@@ -1,15 +1,17 @@
-// The western court on 绿怡十七街. See docs/cuiyi-seventeen.md for
+// The two courts on 绿怡十七街. See docs/cuiyi-seventeen.md for
 // perspective checks and the distinct source of the #hedgewalk scene.
+import {eastLine,northDoors17,east17,apron17,opening17,porches17} from './cuiyi-seventeen-east.js';
+export {seventeenPole} from './cuiyi-seventeen-east.js';
 import {courtCars,courtCut,courtLift} from './cuiyi-parking.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 
 const raw='-840,-5553,997,-5546';
 const line=[-840,-5553,-708,-5553,-687,-5555,-661,-5561,-640,-5562,
-  -336,-5561,-294,-5567,-237,-5581,-208,-5584,-50,-5584,-13,-5578,48,-5555,77,-5549,997,-5546];
+  -336,-5561,-294,-5567,-237,-5581,-208,-5584,-50,-5584,-13,-5578,...eastLine];
 export const street599=B=>B.join()===raw?line:B;
 const key=line.map(x=>x/10).join();
-export function hasSeventeen(roads){
-  const r=roads[599];
+export const hasSeventeen=roads=>isSeventeenStreet(roads[599]);
+export function isSeventeenStreet(r){
   return r?.n==='绿怡十七街'&&r.w===4.6&&r.p.join()===key;
 }
 let blocked=()=>false;
@@ -17,7 +19,10 @@ export const atSeventeenDoor=t=>blocked(t);
 export function compactSeventeen(W,tops){
   blocked=()=>false;
   if(!hasSeventeen(W.roads))return;
-  blocked=compactCuiyiPairs(W,tops,[[42,873],[898,899],[905,907],[910,911],[41,912],[902,906]],[-106,12,-596,-515]);
+  blocked=compactCuiyiPairs(W,tops,[[42,873],[898,899],[905,907],[910,911],[41,912],[902,906],
+    [901,909],[903,904],[900,908]],[-106,96,-596,-515]);
+  porches17(W);
+  northDoors17(W,tops);
 }
 
 const axis=x=>-555.3+(x+84)*.7/183.7;
@@ -25,11 +30,13 @@ const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 const court=(x,z)=>x>=-71.45&&x<=-28.5&&z>=-560&&z<=-550;
 export function seventeenCut(x,z,i){
   if(i!==599)return false;
+  if(x>=3)return opening17(x,z);
   if(courtCut(x,z))return true;
   if(!court(x,z))return false;
   return z>axis(x)||Math.abs(x+46.2)<1.15;
 }
 export function seventeenLift(x,z){
+  if(x>=3)return apron17(x,z);
   if(!court(x,z))return courtLift(x,z);
   const u=z-axis(x);
   if(Math.abs(x+45.5)<.97&&u>=2.21&&u<=4.92)return .154;
@@ -37,7 +44,7 @@ export function seventeenLift(x,z){
   return u>=.12&&u<2.32?.126:0;
 }
 
-export function cuiyiSeventeen(W){
+export function cuiyiSeventeen(W,compact){
   if(!hasSeventeen(W.roads))return [];
   const {buf,ground,lin,drawDrain,box}=W;
   const lane=buf('lane',-46,-554),iron=buf('kerb',-46,-555),plain=buf('plain',-46,-552);
@@ -72,5 +79,6 @@ export function cuiyiSeventeen(W){
     box('metal',x,y+.093,z,.677,.027,.688,'#575550');
     for(const d of [-1,1])box('metal',x+.217*d,y+.12,z,.041,.008,.091,'#302d28');
   }
-  return courtCars(W);
+  if(!compact)porches17(W);
+  return [...courtCars(W),...east17(W)];
 }

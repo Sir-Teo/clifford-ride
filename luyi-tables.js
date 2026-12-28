@@ -75,7 +75,7 @@ const sites=[
   [457,'',7.6,[[79.5,-790.39,160.92],[205.5,-789.72,286.92]]],
   // Narrow diagonal strips to the east of the stepped court and just
   // before the approach to 绿怡东路.
-  [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],
+  [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[173.11,87.66,-554.6]],18],
   // The red saloon is immediately east of the transverse strip.
   [598,'绿怡十六街',4.6,[[169.5,38.46,-497.4]],18],
   // Looking west from 绿怡东路. Keep the strip beyond the red saloon,

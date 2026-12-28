@@ -1,4 +1,4 @@
-// Paired entrances along 绿怡十五街, 绿怡十六街 and west 绿怡十七街. Their stepped
+// Paired entrances along 绿怡十五街, 绿怡十六街 and 绿怡十七街. Their stepped
 // canopies and central stucco relief are visible across the parking row.
 export function courtStair(site,e){
   if(site?.roadIndex===594&&site.street==='绿怡十一街'&&e)return true;
@@ -7,7 +7,8 @@ export function courtStair(site,e){
   if(site?.roadIndex===597&&site.street==='绿怡十五街'&&e)return true;
   if(site?.roadIndex===598&&site.street==='绿怡十六街'&&e)return true;
   return site?.roadIndex===599&&site.street==='绿怡十七街'&&e&&
-    [[-72.35,-565],[-73.35,-549.2],[-45.5,-549],[-46.2,-565.1],[-17.85,-565.3],[-17.2,-548.9]].some(
+    [[-72.35,-565],[-73.35,-549.2],[-45.5,-549],[-46.2,-565.1],[-17.85,-565.3],[-17.2,-548.9],
+      [14,-550.6],[46.05,-550.6],[78.5,-550.1]].some(
       ([x,z])=>Math.abs(e.x-x)<.015&&Math.abs(e.z-z)<.015);
 }
 

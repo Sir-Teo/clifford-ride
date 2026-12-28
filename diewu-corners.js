@@ -4,13 +4,15 @@ import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {diewuSite} from './diewu-site.js';
 import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
-import {walkupPlan,walkupTrim} from './diewu-elevation.js';
+import {tenthRow} from './diewu-ten.js';
+import {walkupPlan,walkupTrim,balconyKey} from './diewu-elevation.js';
 import {apartmentGlass} from './kangyi-walk.js';
 
 // The ten entrances on the inner lane behind 蝶舞七街 include 1051,
 // already in the corner set. Keep the other nine on the same planner.
 const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
-const mouths=[...inner,1042,1051,1055,1056,1063,1073,1092,1099,1100,1102];
+const north=[1101,1102,1103,1104];
+const mouths=[1101,1103,1104,...inner,1042,1051,1055,1056,1063,1073,1092,1099,1100,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
@@ -27,6 +29,8 @@ export function compactDiewu(W,tops){
     if(!diewu)continue;
     const p=pts(b[4]);
     if(inner.includes(bi)&&(diewu.roadIndex!==486||!p.every(([x,z])=>inside(zone,x,z))))continue;
+    if(north.includes(bi)&&(diewu.roadIndex!==481||tenthRow(p[11],p[12])!==bi||
+      !p.every(([x,z])=>inside(zone,x,z))))continue;
     const o=outlines.get(p.join())||outlines.get(p.reverse().join());
     if(!o||o.t.st!==1||o.t.floors!==6||Math.abs(o.t.top-o.lo-19.6)>.02)continue;
     if(p.every(([x,z])=>inside(estate,x,z)))Object.assign(o,{diewu,bi});
@@ -38,7 +42,7 @@ export function compactDiewu(W,tops){
     W.tops.push({p});
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     draw(W,t,bi,walkupPlan(p,diewu,walkup));
-    if(diewu.roadIndex===486)rails(W,p,walkup);
+    if(diewu.roadIndex===486||north.includes(bi))rails(W,p,walkup);
   }
   diewuDoors(nearby,W);
 }
@@ -49,7 +53,7 @@ const panes=[[.13,.23,.2],[.22,.31,.29],[.093,.154,.16]];
 
 function draw(W,{p,lo,top:lip},bi,plans){
   const {buf,lin,ground}=W,[cx,cz]=p[0],top=lip-1,Q=buf('plain',cx,cz);
-  const detailed=inner.includes(bi)||bi===1051;
+  const tenth=north.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
   const trim=lin('#f8f6ee'),tint=lin('#eae7df'),sill=lin('#b8b1a5');
   const start=Q.nv,roof=lin('#bcb8ad');
   for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
@@ -100,7 +104,7 @@ function draw(W,{p,lo,top:lip},bi,plans){
       // Three facets read as a curved edge even obliquely down the street.
       const rail=buf('walkupIron',cx,cz);
       if(detailed){
-        curvedRail(Q,rail,P,mid,width,lo,trim,sill);
+        curvedRail(Q,rail,P,mid,width,lo,trim,sill,tenth&&i===11);
         continue;
       }
       for(let f=1;f<6;f++)for(let k=0;k<3;k++){
@@ -199,7 +203,7 @@ export function diewuCorners(W){
 
 // Paired scalloped balconies with closed undersides, short returns
 // and an inset black guard. No extra material or atlas in compact.
-function curvedRail(Q,M,P,mid,w,lo,trim,shade){
+function curvedRail(Q,M,P,mid,w,lo,trim,shade,key){
   const panel=(B,a,b,y,h,c)=>{
     const x=b[0]-a[0],z=b[2]-a[2],l=Math.hypot(x,z);
     const raise=(p,v)=>[p[0],v,p[2]];
@@ -213,6 +217,10 @@ function curvedRail(Q,M,P,mid,w,lo,trim,shade){
       const d=[.427,.93,1.153,1.153,.93,.427];
       const a=P(u,y,d[i]),b=P(v,y,d[i+1]);
       panel(Q,a,b,y-.201,h,trim);
+      if(key){
+        const du=b[0]-a[0],dv=b[2]-a[2],l=Math.hypot(du,dv);
+        balconyKey(Q,[a[0],a[2]],[b[0],b[2]],y-.161,[-dv/l,0,du/l],trim,i===2);
+      }
       Q.quad(P(u,h),P(u,h,d[i]),P(v,h,d[i+1]),P(v,h),[0,1,0],uv,trim);
       Q.quad(P(u,y-.201),P(v,y-.201),P(v,y-.201,d[i+1]),P(u,y-.201,d[i]),[0,-1,0],uv,shade);
       panel(M,P(u,y,d[i]-.04),P(v,y,d[i+1]-.04),h,h+1.021,iron);

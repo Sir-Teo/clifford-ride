@@ -1,3 +1,4 @@
+import {tenthRow,tenthGarden} from './diewu-ten.js';
 import {kangyiCentre} from './diewu-doors.js';
 import {kangyiStair} from './kangyi-stair.js';
 import {wallSeed} from './architecture.js';
@@ -59,6 +60,8 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
     }
   };
   const w=L/plan.cells.length,roof=top+par;
+  if(plan.long&&plan.north&&bi&&tenthRow(a,b)===bi)
+    tenthGarden(bi,{P,Q,n,trim,w,hi});
   if(plan.wing){
     // Shallow expansion joints on the rendered blank walls.
     for(let f=1;f<=3;f++)face(0,L,hi+f*4.65,hi+f*4.65+.032,.012,accent);

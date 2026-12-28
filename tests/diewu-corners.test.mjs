@@ -84,21 +84,21 @@ test('The parking overlay preserves matched pairs, plant counts, and unrecognise
   assert.equal(other.diewuBays.size,130-39);
 });
 
-test('Only nineteen matching six-storey shells receive the compact walk-up treatment',()=>{
+test('Only twenty-two matching six-storey shells receive the compact walk-up treatment',()=>{
   const s=site();
   compactDiewu(s,roofs);
-  assert.equal(s.tops.length,19);
-  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1063,1073,1092,1099,1100,1102];
+  assert.equal(s.tops.length,22);
+  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1063,1073,1092,1099,1100,1101,1102,1103,1104];
   for(const id of ids){
     const p=W.pts(data.buildings[id][4]);
     assert.ok(p.every(q=>within(...q)));
     assert.ok(s.tops.some(t=>t.p.join()===p.join()||t.p.join()===p.toReversed().join()));
   }
-  assert.equal(s.walls.length,32+s.tops.reduce((n,t)=>n+t.p.length,0));
-  assert.equal(s.mesh.rail.nv,19*4);
-  assert.equal(s.mesh.foyer.nv,19*5*4);
+  assert.equal(s.walls.length,44+s.tops.reduce((n,t)=>n+t.p.length,0));
+  assert.equal(s.mesh.rail.nv,22*4);
+  assert.equal(s.mesh.foyer.nv,22*5*4);
   assert.ok(s.mesh.white.nv>800&&s.mesh.walkupIron.nv>1800);
-  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<39000);
+  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<49000);
   const cleared=W.D.items.filter(([x,z,k])=>atDiewuDoor({x:x/10,z:z/10,k}));
   assert.equal(cleared.length,18);
   assert.ok(cleared.every(a=>a[2]===2));

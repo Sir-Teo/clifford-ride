@@ -34,6 +34,8 @@ test('the tilt across the whole 7座 entrance eases without a step in the approa
     }
     return {roll,along,bank};
   }
+  const approach=check(263,329,ground),prior=check(263,329,before);
+  assert.ok(prior.roll>.14&&approach.roll<.03&&approach.bank<.031&&approach.along<.025);
   const old=check(330,349,before),core=check(330,349,ground);
   assert.ok(old.roll>.152&&core.roll<.029&&core.along<.023&&core.bank<.031);
   const entrance=check(343.356,350.953,ground);
@@ -44,11 +46,11 @@ test('the tilt across the whole 7座 entrance eases without a step in the approa
   assert.ok(!horizonGrade(before,shifted).south.delta.some(Boolean));
 });
 
-test('the gate road, the old parking edge and all garage deck samples retain their heights',()=>{
+test('the gate road, the cart pad and all garage deck samples retain their heights',()=>{
   for(const i of [240,241,242]){
     const road=roads[i];
     for(let d=0;d<road.len;d+=.08){
-      if(road===r&&d>317.55&&d<363.09)continue;
+      if(road===r&&d>251.86&&d<363.09)continue;
       const [x,z,u,v]=W.at(road,d);
       for(let k=-10;k<=10;k++){
         const n=k*road.w/20;
@@ -71,7 +73,7 @@ test('the southern mesh stays inside both boundaries and shares the exact road s
   const {south}=bendMesh(b,grid,W.box,terr.nx+1);
   const last=p.count-1-terr.garden.vertices-terr.breeze.vertices-terr.campus.vertices-terr.forecourt.vertices;
   const first=last-south.vertices;
-  assert.ok(south.vertices<930&&south.indices/3<1650);
+  assert.ok(south.vertices<1850&&south.indices/3<3320);
   let count=0,changed=0;
   for(let i=0;i<idx.length;i+=3){
     if(idx[i]<first||idx[i]>=last)continue;
@@ -84,14 +86,14 @@ test('the southern mesh stays inside both boundaries and shares the exact road s
       continue;
     }
     for(const [a,,c]of xyz){
-      assert.ok(a>=1341&&a<=1384&&c>=421&&c<=453);
+      assert.ok(a>=1280&&a<=1384&&c>=401&&c<=453);
       assert.ok(W.inside(estate,a,c)&&W.inside(zone,a,c));
     }
     changed++;
   }
   g.dispose();
-  assert.equal(changed,1130);
-  assert.equal(count,1632);
+  assert.equal(changed,2379);
+  assert.equal(count,3336);
 });
 
 test('both entrances, the cross walk and the shared garden spur stay clear of every crossed grid plane',()=>{
@@ -123,7 +125,7 @@ test('both entrances, the cross walk and the shared garden spur stay clear of ev
 
 test('the Pages map and the rider use the same southern bend height',()=>{
   const probes=[];
-  for(let s=315;s<365;s+=.113){
+  for(let s=250;s<365;s+=.113){
     const p=point(s);
     for(const t of [-4.78,-2.3,0,2.3,3.67,5.6,7.6]){
       const q=p(t);

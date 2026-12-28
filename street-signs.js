@@ -2,6 +2,7 @@
 import * as T from './lib/three.module.min.js';
 import {at,ground} from './world.js';
 import {seg} from './navigation.js';
+import {isSeventeenStreet,seventeenPole} from './cuiyi-seventeen.js';
 import {isSixteenStreet} from './cuiyi-sixteen.js';
 import {isFifteenStreet} from './cuiyi-fifteen.js';
 import {cuiyiSouthProfile} from './cuiyi-south.js';
@@ -96,8 +97,9 @@ export function signSites(roads,index,streetName=r=>r.n){
             x=-138.15;z=-235.48;
           }
           // The eastern post is part of the photographed iron bracket.
-          const meadows=r.i===598&&end&&isSixteenStreet(r);
-          if(meadows)[x,z]=sixteenPole;
+          const east17=r.i===599&&end&&isSeventeenStreet(r);
+          const meadows=east17||r.i===598&&end&&isSixteenStreet(r);
+          if(meadows)[x,z]=east17?seventeenPole:sixteenPole;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
           if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))

@@ -1,5 +1,6 @@
 // Inside the Tianhu checkpoint. The parallel bays run from the east
 // bend to 13座, with the planted bank uphill on the right.
+import {shoulderBed} from './horizon-shoulder.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1485.5,339.6],[1484.3,329.1],[1480.6,319.3],[1474.8,310.5],
@@ -85,6 +86,6 @@ export function parkingGround(ground){
   return (x,z)=>{
     const p=northStation(x,z);
     if(p&&p[0]>=start&&p[0]<=end&&p[1]>2.31&&p[1]<=5.238)return northFloor(ground,...p);
-    return ground(x,z);
+    return shoulderBed(x,z,ground)??ground(x,z);
   };
 }

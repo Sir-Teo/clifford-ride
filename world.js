@@ -64,7 +64,8 @@ import {luyiNineSite,nineLine,nineCut} from './luyi-nine.js';
 import {cuiyiSouthSite,cuiyiSouthLine,cuiyiSouthCut} from './cuiyi-south.js';
 import {street597,fifteenCut,cuiyiFifteenSite} from './cuiyi-fifteen.js';
 import {street598,sixteenCut,cuiyiSixteenSite} from './cuiyi-sixteen.js';
-import {street599,seventeenCut} from './cuiyi-seventeen.js';
+import {seventeenVerge} from './cuiyi-seventeen-east.js';
+import {street599,seventeenCut,isSeventeenStreet} from './cuiyi-seventeen.js';
 import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
 import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
 import {lakeviewParking} from './lakeview-parking.js';
@@ -178,7 +179,7 @@ import {basinGrid,basinMesh,breezeGrid,refine} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
 import {horizonGrade,bendMesh} from './horizon-grade.js';
 import {gardenReturn} from './horizon-returns.js';
-import {southParking,parkCut,parkSurface} from './horizon-parking.js';
+import {southParking,parkCut,parkSurface,southCuts} from './horizon-parking.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
@@ -298,6 +299,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
+  D=seventeenVerge(D);
   cuiyiGrade(D,terr,box);
   D=lakeviewPassagePlan(D);
   D=qifuCrossingPlan(D,gradedBays);
@@ -854,7 +856,7 @@ export function shadeRoots(terrain,items){
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
-  if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut,D.tianhuPark&&southCut,...(D.tianhuPark?northCuts:[]));
+  if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut,D.tianhuPark&&southCut,...(D.tianhuPark?[...northCuts,...southCuts]:[]));
   if(compact)compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
@@ -1124,6 +1126,13 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
   function* locations(side){
+    // 绿怡十七街 has angled parking on the south and a winding kerb.
+    // Fit the visible open spans independently of the porch grates.
+    if(r.i===599&&isSeventeenStreet(r)){
+      if(side<0)yield* [22.5,67.5,145.5];
+      else yield 58.5;
+      return;
+    }
     if(fork){
       if(r.i===12&&side>0)yield 37.5;
       if(r.i===15&&side>0)yield 118.5;

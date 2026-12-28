@@ -123,7 +123,8 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // either end of 绿怡十七街.
     if(i===599)expected.splice(1,0,[-70.8,-555.3],[-68.7,-555.5],[-66.1,-556.1],
       [-64,-556.2],[-33.6,-556.1],[-29.4,-556.7],[-23.7,-558.1],[-20.8,-558.4],
-      [-5,-558.4],[-1.3,-557.8],[4.8,-555.5],[7.7,-554.9]);
+      [-5,-558.4],[-1.3,-557.8],[2.9,-556.2],[4,-556.1],[5.2,-556.4],[9.9,-558],
+      [11.8,-558.3],[69.6,-558.3],[72.3,-558],[82.8,-555.1],[84.8,-554.6]);
     // The northbound approach passes around the landing's corner post.
     if(i===713)expected.splice(4,2,[559.4,808.5],[571.2,796.8]);
     // The Funing Road apron begins at the last mapped point. Check

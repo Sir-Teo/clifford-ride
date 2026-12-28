@@ -1,3 +1,4 @@
+import {axis} from './horizon-shoulder.js';
 import {kerbFrame} from './kerb-frame.js';
 
 // Short section of 祈福天湖一街 behind the entrance booth. Positive
@@ -34,14 +35,16 @@ function sections(p){
   return s;
 }
 
-// The private side of the bend between 6座 and 7座. Keep the taper
-// clear of the last parking space and the mouth of the 242 gate road.
-// See docs/horizon-south-grade.md.
+// The private side of the southern bend, past 5座 through 7座.
+// Keep the taper clear of the cart and the mouth of the 242 gate road.
+// See docs/horizon-south-grade.md and docs/horizon-shoulder.md.
 const south=[
+  [253,19.01,.016],[265,19.105,.011],[274,19.212,.013],
+  [284,19.284,.005],[299,19.373,.006],[310,19.435,.004],
   [318,19.49,.021],[327,19.70,.022],[339,19.946,.016],
   [350,20.137,.022],[358,20.303,.014],[363,20.345,-.005]
 ];
-const top={x0:1322,z0:200,nx:169,nz:121},bottom={x0:1322,z0:416,nx:73,nz:49};
+const top={x0:1322,z0:200,nx:169,nz:121},bottom={x0:1274,z0:392,nx:121,nz:73};
 function gridPatch({x0,z0,nx,nz},delta){
   const contains=(x,z)=>x>x0&&x<x0+nx-1&&z>z0&&z<z0+nz-1;
   function offset(x,z){
@@ -56,9 +59,9 @@ function gridPatch({x0,z0,nx,nz},delta){
 
 function southGrade(grid,road){
   const {nx,nz,x0,z0}=bottom,delta=new Float32Array(nx*nz);
-  if(road.slice(20,25).flat().join()!=='1336.8,424.3,1343.3,427.3,1379.4,448.2,1384.9,450.1,1390.6,450.5')
+  if(road.slice(16,24).flat().join()!==axis.flat().join()||road[24]?.join()!=='1390.6,450.5')
     return gridPatch(bottom,delta);
-  const frame=kerbFrame(road.slice(20,25),-311.3256726272201);
+  const frame=kerbFrame(road.slice(16,25),-223.45645374178648);
   // Keep the rubber strip on one plane across its full three-metre
   // road cell. The local tangent continues just past the mitred edge.
   const [X,Z]=frame.point(358.5,0),{u,v}=frame.span(358.5);
@@ -69,9 +72,10 @@ function southGrade(grid,road){
     // The last metre cell must remain within the residential boundary.
     // On the tower side the grade eases back into the planted approach.
     const bank=4.59-.763*ramp((s-354)/8);
-    const verge=ramp(Math.min((n+bank)/(bank-3.715),(6.86-n)/3.138));
-    if(!verge||s<=318.414||s>=361.92)continue;
-    const mix=ramp(Math.min((s-318.414)/11.4,(361.92-s)/12.5));
+    const limit=Math.min(6.86,3.78+Math.max(0,s-314)*.32);
+    const verge=ramp(Math.min((n+bank)/(bank-3.715),(limit-n)/(limit-3.722)));
+    if(!verge||s<=253.31||s>=361.92)continue;
+    const mix=ramp(Math.min((s-253.31)/10.37,(361.92-s)/12.5));
     const a=(x-X)*u+(z-Z)*v,b=(x-X)*v-(z-Z)*u;
     const atTable=ramp(Math.min((a+6.45)/3.52,(361.92-s)/1.11));
     const h=grid(x,z),table=20.522+.0775*a-.12*b;

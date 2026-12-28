@@ -37,7 +37,14 @@ function facade(p,seams,roads){
       for(let i=1;i<r.p.length;i++){
         const [a,b]=r.p[i-1],[c,d]=r.p[i];
         if(Math.abs(c-a)<10||mx<Math.min(a,c)-1||mx>Math.max(a,c)+1)continue;
-        const gap=(b+(mx-a)/(c-a)*(d-b)-mz)*dx-r.w/2;
+        let gap=(b+(mx-a)/(c-a)*(d-b)-mz)*dx-r.w/2;
+        // At the last pair on 十七街 the road cuts across the steps
+        // diagonally. Measure perpendicular to the kerb at the nearer
+        // end of the same 2.4 m approach used by planDiewuDoors.
+        if(roadIndex===599&&mx>75&&mx<80&&a===72.3&&c===82.8){
+          const slope=(d-b)/(c-a);
+          gap=(gap+r.w/2-1.2*Math.abs(slope))/Math.hypot(1,slope)-r.w/2;
+        }
         if(gap>1.85&&gap<19)faces.push({edge,roadIndex,street:r.n||null,gap,dx,dz,width});
       }
     }

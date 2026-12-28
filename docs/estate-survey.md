@@ -94,6 +94,8 @@ Look back at [parking on the climb](shan-climb-parking.md) in 山泉居. The [pa
 
 From the star garden look up at [the six service windows](shan-star-wing.md). Other interior views include [the twin pools and 七街 in 蝶舞轩](diewu-butterflies.md), [the road at 天湖居 7座](horizon-south-grade.md) and [the slab paths and blue slide in 翠怡居](cuiyi-sixteen.md).
 
+Follow [the linked posts and steps](shan-star-bank.md) around the plaza. Compare the [slotted pillars near 天湖居 6座](horizon-shoulder.md), [the eastern half of 绿怡十七街](cuiyi-seventeen.md) and [the balcony stacks on 蝶舞十街](diewu-ten.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

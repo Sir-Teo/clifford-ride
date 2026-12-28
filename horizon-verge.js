@@ -4,6 +4,7 @@ import {parkPoint as pos,westPoint} from './horizon-parking.js';
 import {cart,shuttle} from './horizon-carts.js';
 import {hallCovers} from './horizon-east-verge.js';
 import {eastVerge} from './horizon-east-bays.js';
+import {shoulderPiers} from './horizon-piers.js';
 import {westFence,eastFence} from './horizon-fence.js';
 const iron='#292924',amber='#dca523';
 function yaw(s,t,pos){
@@ -39,6 +40,7 @@ export const chains=[[275.183,278.026],[281.021,287.846],[291.311,298.424],
 export function parkVerge(W){
   const {ground,cyl,solid,box,beam,V}=W,items=[];
   cart(W,pos);
+  shoulderPiers(W,items);
   const line=(p,q,w,c)=>beam('metal',V(...p),V(...q),w,w,c);
   // A low white and red chain on striped posts follows the garden side.
   for(const [a,b] of chains){

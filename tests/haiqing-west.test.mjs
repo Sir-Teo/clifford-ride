@@ -132,7 +132,7 @@ for(const compact of [true,false])test('all west tyre contacts and cord endpoint
 
 test('photographed striped ridges clear junctions and lift both sides of each drive',()=>{
   const tables=luyiTables(roads,[]).filter(t=>t.r.i===457||t.r.i===599);
-  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.table]),[[457,79.5,true],[457,205.5,true],[599,85.5,false],[599,172.5,false]]);
+  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.table]),[[457,79.5,true],[457,205.5,true],[599,85.5,false],[599,173.11,false]]);
   const lift=humpField(tables);
   for(const t of tables)for(const lateral of [-.69,.69]){
     for(const d of [-1.2,0,1.2]){
