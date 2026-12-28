@@ -1,3 +1,4 @@
+import {westTenth} from './diewu-west.js';
 import {tenthRow,tenthGarden} from './diewu-ten.js';
 import {kangyiCentre} from './diewu-doors.js';
 import {kangyiStair} from './kangyi-stair.js';
@@ -21,7 +22,9 @@ export function walkupPlan(p,site,door){
     // under the little gable, then two swept stacks at the centre.
     const basin=site.roadIndex===486&&z>381.5&&z<382&&dx>.99&&
       (Math.abs(x+338)<.15?-1:Math.abs(x+287.85)<.15?1:0);
-    const count=basin?8:Math.max(1,Math.round(L/3.4));
+    const west=site.roadIndex===481&&westTenth(p[i],p[(i+1)%p.length]);
+    const paired=west===1079||west===1080;
+    const count=paired?6:basin?8:Math.max(1,Math.round(L/3.4));
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;
     const wing=end&&Math.min(max-s,s-min)<(site.shape==='twin'?3.55:.65)&&L>=4.15;
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
@@ -30,6 +33,7 @@ export function walkupPlan(p,site,door){
       if(q===sideDoor)return 'stair';
       if(centre&&Math.abs(q-sideDoor)===1)return 'loggia';
       if(wing||L<2.35)return 'solid';
+      if(paired&&(q===1||q===4))return 'bay';
       if(long&&(q===0||q===count-1))return 'bay';
       // A paired stack at the centre in the wider plans. Short wings
       // opposite a single long wall have one balcony on each half.
@@ -39,8 +43,8 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    return {cells,cols,long,wing,basin,north,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
-      pediment:north&&long&&L>19,cap:north&&(long||wing),sideDoor};
+    return {cells,cols,long,wing,basin,north,west,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
+      pediment:north&&long&&L>19&&!west,cap:north&&(long||wing),sideDoor};
   });
 }
 
@@ -60,8 +64,8 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
     }
   };
   const w=L/plan.cells.length,roof=top+par;
-  if(plan.long&&plan.north&&bi&&tenthRow(a,b)===bi)
-    tenthGarden(bi,{P,Q,n,trim,w,hi});
+  if(plan.long&&plan.north&&bi&&(plan.west===bi||tenthRow(a,b)===bi))
+    tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
   if(plan.wing){
     // Shallow expansion joints on the rendered blank walls.
     for(let f=1;f<=3;f++)face(0,L,hi+f*4.65,hi+f*4.65+.032,.012,accent);

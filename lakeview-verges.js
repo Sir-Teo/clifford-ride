@@ -17,7 +17,7 @@ export function stationEdge({x,z,k}){
   return k<3&&x>=-469&&x<=-404&&z>=853.6&&z<=864||
     k<3&&x>=-468.6&&x<=-458.5&&z>861&&z<900;
 }
-function hydrant(e,x,z,y){
+export function hydrant(e,x,z,y){
   const Y=e.ground(x,z)+y;
   const post=(h,r,H,c=red,t=r)=>e.cyl('metal',x,Y+h,z,r,H,c,12,t);
   post(-.05,.176,.12,iron);post(.07,.129,.57);post(.6,.176,.062);

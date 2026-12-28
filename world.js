@@ -1,3 +1,4 @@
+import {qiRoad,qiParking,qiBay,qiPaving} from './qingyi-south.js';
 import {sideCut as shanSideCut} from './shan-side-plan.js';
 import {westPlates} from './haiqing-plates.js';
 import {spineRoad} from './shan-spine.js';
@@ -296,6 +297,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=cuiyiWalkSite(D);
   D=luyiNineSite(D);
   D=luyiEastParking(D);
+  D=qiParking(D);
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -1058,6 +1060,7 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.qiBays&&r.i===6&&qiBay(x,z))return true;
     if(D?.tianhuPark&&parkCut(x,z,r.i))return true;
     if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
     if(D?.innerFuning&&innerCut(x,z,r.i))return true;
@@ -1367,6 +1370,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yihuService&&r.i===19)yihuMarks(surface,{buf,lin});
     if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
+    if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
     if(D.qifuTurn&&r.i===7)crossingMarks(r,surface,{buf,lin});
     if(D.haiqing&&r.i===455)clubhouseBands({buf,lin},surface);
     if(D.hujing&&r.i===622&&r.n==='湖景路')lakeviewParking(r,{buf,lin},surface);

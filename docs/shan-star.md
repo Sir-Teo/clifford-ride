@@ -8,7 +8,7 @@ The roundel is south of the junction of roads 12 and 13, east of the school trac
 
 [The public cycling preview around 13:27](https://www.youtube.com/watch?v=-MLejVGgVt0&t=807s) follows the [strip of scooters](shan-fifth.md) into the plaza. Grey and buff stone meet along each point. A low pale seat, trees, a white wall with a mesh top and a small blue slide appear to the right. The [account of the ride](https://www.ciaonihon.com/338534/) helps distinguish this part of the trip from adjacent hillside gardens. Only preview stills and text were used.
 
-Eight long and eight short split points are fitted to the exposed sectors and repeated under the branches. The planting, exact hues, seat count, fence spacing, individual stones, centre palm, details of the play equipment and its setting on the bank are estimates. The [inlays](../shan-star.js) occupy their own strips of the surface so the curved lines stay visible on the slope.
+Eight long and eight short split points are fitted to the exposed sectors and repeated under the branches. The planting, exact hues, seat count, fence spacing, individual stones, [size of the fan palm](shan-star-palm.md), details of the play equipment and its setting on the bank are estimates. The [inlays](../shan-star.js) occupy their own strips of the surface so the curved lines stay visible on the slope.
 
 ## Heights and extent
 

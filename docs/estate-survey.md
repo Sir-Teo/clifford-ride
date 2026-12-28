@@ -96,6 +96,8 @@ From the star garden look up at [the six service windows](shan-star-wing.md). Ot
 
 Follow [the linked posts and steps](shan-star-bank.md) around the plaza. Compare the [slotted pillars near 天湖居 6座](horizon-shoulder.md), [the eastern half of 绿怡十七街](cuiyi-seventeen.md) and [the balcony stacks on 蝶舞十街](diewu-ten.md).
 
+Look through [the fan palm at the star plaza](shan-star-palm.md) and compare [the 蝶舞十街 windows west of 青怡路](diewu-west.md), [the parking near the 绿怡南路 roundabout](qingyi-south.md) and [the brick walk between 天湖居 5座 and 6座](horizon-brick.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

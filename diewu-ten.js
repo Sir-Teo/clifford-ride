@@ -1,3 +1,5 @@
+import {westGallery} from './diewu-west.js';
+
 // Four north-facing gardens of the twin plans beside 蝶舞十街.
 // The order here runs from west to east in docs/diewu-ten.md.
 const faces=[[1104,-285.2,105,-299.6,104.9],[1103,-262.2,104.7,-276.6,104.6],
@@ -10,10 +12,10 @@ export function tenthRow(a,b){
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const shade=[.391,.343,.284],stile=[.502,.49,.449],teal=[.025,.108,.101],ink=[.052,.059,.054];
 const glass=[[.038,.094,.085],[.064,.137,.119],[.144,.177,.146]];
-export function tenthGarden(id,{P,Q,n,trim,w,hi}){
+export function tenthGarden(id,{P,Q,n,trim,w,hi,count=4}){
   // Looking south, increasing u runs to the right, towards the west.
   const left=[-n[2],0,n[0]],right=[n[2],0,-n[0]],down=[0,-1,0],up=[0,1,0];
-  const p=(u,v,d)=>P(u,hi+v,d);
+  const p=(u,v,d)=>P(u+(count-4)*w/2,hi+v,d);
   const quad=(a,b,c,d,N,col,M=Q)=>M.quad(a,b,c,d,N,uv,col);
   const front=(a,b,y,Y,d,col)=>quad(p(a,y,d),p(b,y,d),p(b,Y,d),p(a,Y,d),n,col);
   function slab(a,b,y,Y,d,D,c){
@@ -53,7 +55,9 @@ export function tenthGarden(id,{P,Q,n,trim,w,hi}){
     }
     for(const y of [.16,1.372,2.322])slab(a,b,y,y+.063,d+.004,d+.029,frame);
   }
-  if(id===1104){
+  if(id===1079||id===1080||id===1105){
+    westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,teal,porch});
+  }else if(id===1104){
     // Blue and ochre vertical blind with a darker lower screen.
     const l=2*w+.08,r=4*w-.412,step=(r-l)/31;
     for(let i=0;i<31;i++)front(l+step*i,l+step*(i+1),.974,2.644,1.241,i%2?teal:[.7,.432,.173]);
@@ -82,12 +86,12 @@ export function tenthGarden(id,{P,Q,n,trim,w,hi}){
     const y=7.368,u=2.193*w;
     for(let i=0;i<10;i++){
       const edge=(j,h)=>p(u+j*.197,y+h-.039*Math.sin(j*Math.PI/10),1.327+(j%2)*.042);
-      const fold=j=>p(u+j*.197,y-.06,.879);
+      const fold=j=>p(u+j*.197,y-.421,.806);
       quad(edge(i,0),edge(i+1,0),fold(i+1),fold(i),up,trim);
       quad(edge(i,-1.51),edge(i+1,-1.51),edge(i+1,0),edge(i,0),n,i%2?[.655,.686,.728]:[.836,.867,.911]);
     }
   }else{
-    // The easternmost ground floor has open pale sliding doors.
+    // The outer sections have open pale sliding doors.
     for(const j of [1,2]){
       const s=j*w+.195,t=(j+1)*w-.195;
       slab(s,t,-.381,.067,0,.465,trim);

@@ -1,4 +1,4 @@
-// Tianhu 6 and 7, their projecting corners and screened window walls.
+// Tianhu 5–7, their projecting corners and screened window walls.
 // u follows the ring starting from the street, d is out into the garden.
 const shape=[[1362.3,425.9],[1383.1,433.4],[1386.9,422.8],[1394.5,425.4],[1396.7,419.3]];
 export function sevenFace(p,i){
@@ -98,10 +98,10 @@ export function sevenWall(W,p,i,base,top,compact,part=i,flip=false){
 // devices. Draw the framing, louvres and stepped ledge in the same
 // batches as the stone portico. The condensers use the fitting mesh.
 export function sevenDetail(W,p){
-  for(const i of [7,8,9])wingDetail(W,p,i,sevenDatum,i,false);
+  for(const i of [7,8,9])wingDetail(W,p,i,sevenDatum,i,false,i===8);
 }
 
-export function wingDetail(W,p,i,base,part,flip){
+export function wingDetail(W,p,i,base,part,flip,opening=false){
   const {lin,box,fits}=W;
   const {L,a,b,pt,panel,plain,window,flat,n,orient}=elevation(W,p,i,base,flip);
   const angle=Math.atan2(-b,a),beam=(u,y,d,w,h,l,c,m='plain')=>box(m,...pt(u,y,d),w,h,l,c,angle);
@@ -157,7 +157,7 @@ export function wingDetail(W,p,i,base,part,flip){
     for(const u of [8.142,8.917,9.716,10.509])panel(u-.029,u+.029,1.441,4.436,.134,iron);
     panel(pier+.266,L-.2,3.938,4.017,.138,iron);
   }else if(part===8){
-    if(i===8)panel(5.235,7.105,-.896,.147,.04,'#363b39');
+    if(opening)panel(5.235,7.105,-.896,.147,.04,'#363b39');
     for(const u of [2.254,2.459]){
       beam(u,-1.884,.123,.09,17.452,.093,belt);
       for(const y of [1.021,4.106,7.217,10.302,13.441])beam(u,y,.123,.122,.045,.117,'#b2b0a7');

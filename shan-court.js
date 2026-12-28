@@ -1,3 +1,4 @@
+import {starPalm,circlePlanting} from './shan-star-palm.js';
 import {starBank,starBankLift,bankPlants} from './shan-star-bank.js';
 import {links} from './shan-chain.js';
 import {ridgePlants,ridgeBlocked,ridgeLift,makeRidge} from './shan-ninth.js';
@@ -14,7 +15,7 @@ import * as T from './lib/three.module.min.js';
 import {seventhMaterials,seventhShade,seventhMarker,shellBack} from './shan-seventh.js';
 
 const bridgeX=-1246.764442;
-const ivory='#eeeae2',stone='#b4ab9a',tau=2*Math.PI;
+const ivory='#eeeae2',stone='#b4ab9a';
 // Cross sections at weirs [east, north bank, south bank].
 const reaches=[[-1276,154.6,158.5],[-1270,152.8,159.7],[-1263,152.2,159.7],
   [-1256,153.3,159.7],[-1251,153,159.7],[-1242,153.5,158.7],
@@ -27,12 +28,7 @@ export function courtPools(){
 }
 
 function mainPlanting(){
-  const plants=[{x:circle[0],z:circle[1],k:1,s:1.18}];
-  for(let i=0;i<10;i++){
-    const t=tau*i/10;
-    plants.push({x:circle[0]+1.38*Math.cos(t),z:circle[1]+1.38*Math.sin(t),k:2,s:.76,
-      c:i%3?[1.32,1.48,.72]:[2.68,.75,1.07]});
-  }
+  const plants=circlePlanting();
   for(const [x,z] of [[-1273,150.2],[-1256.8,149.7],[-1235.2,149.3],[-1220,150.2],
     [-1293,156.1],[-1198,155.9],[-1232,169.8]]){
     plants.push({x,z,k:1,s:.86});
@@ -180,6 +176,7 @@ export function makeShanCourt(env,sites){
   walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
   makeStar(k);
   starBank(k);
+  starPalm(k);
   brook(k);
   crossing(k);
   seventhMarker(k);

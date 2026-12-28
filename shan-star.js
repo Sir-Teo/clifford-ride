@@ -79,8 +79,17 @@ export function makeStar(k){
     quad('white',[p,q,point(outer,b,-.13),point(outer,a,-.13)],'#95816f',[Math.cos(a),0,Math.sin(a)]);
     if(j%2)continue;
     const e=a+2*tau/n,A=point(2.16,a,.34),B=point(2.16,e,.34);
-    bar(A,B,.27,.37,rim);
-    bar(point(2.16,a,.55),point(2.16,e,.55),.32,.078,j%6?'#e2dcd0':'#d0c8bd');
+    // The low rim is faced in narrow, upright stones. The fine joint
+    // stays darker than the overhanging edge in both rendering modes.
+    bar(A,B,.233,.28,'#766656');
+    for(const [l,r] of [[a,b],[b,e]]){
+      const begin=l+.0019,end=r-.0019;
+      const at=(t,h)=>point(2.289,t,h);
+      const n=[Math.cos((l+r)/2),0,Math.sin((l+r)/2)];
+      quad('white',[at(begin,.188),at(begin,.461),at(end,.461),at(end,.188)],
+        (l===a?j:j+1)%3?'#c1b29e':'#b5a792',n);
+    }
+    bar(point(2.16,a,.48),point(2.16,e,.48),.275,.049,j%6?'#cfbfa9':'#c2b09e');
     if(j%8===0){
       const C=point(2.16,a+tau/16);
       walls.push([A[0],A[2],C[0],C[2]]);

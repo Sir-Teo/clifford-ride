@@ -1,3 +1,4 @@
+import {qiRoad,qiPole} from './qingyi-south.js';
 // Guangzhou street plates. See docs/street-signs.md for sources and scope.
 import * as T from './lib/three.module.min.js';
 import {at,ground} from './world.js';
@@ -98,8 +99,9 @@ export function signSites(roads,index,streetName=r=>r.n){
           }
           // The eastern post is part of the photographed iron bracket.
           const east17=r.i===599&&end&&isSeventeenStreet(r);
-          const meadows=east17||r.i===598&&end&&isSixteenStreet(r);
-          if(meadows)[x,z]=east17?seventeenPole:sixteenPole;
+          const qi=end&&qiRoad(r);
+          const meadows=qi||east17||r.i===598&&end&&isSixteenStreet(r);
+          if(meadows)[x,z]=qi?qiPole:east17?seventeenPole:sixteenPole;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
           if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))

@@ -1,3 +1,4 @@
+import {qiRoad,qiZebra} from './qingyi-south.js';
 import {schoolVerge,gardenGates,southRoad,collegeRoad,collegeStripe} from './college-road.js';
 import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
@@ -94,6 +95,9 @@ export function zebraCrossings(roads){
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);
   luyiCrossings(roads,crossings);
+  // The west arm of the lawn circle passes between the hydrant and the sign.
+  const qi=roads[6],arm=crossings.get(qi);
+  if(qiRoad(qi)&&arm?.length===2)arm[1]=qiZebra;
   return crossings;
 }
 

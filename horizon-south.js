@@ -1,5 +1,6 @@
 // The three inward-facing entrance gardens before the southern gate.
 // Coordinates in the frame of each 22 m front. See docs/horizon-south.md.
+import {outlets,clay,slate} from './horizon-brick.js';
 import {wallSeed} from './architecture.js';
 import {segmentDistance} from './navigation.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
@@ -151,6 +152,28 @@ export function southCourt(W,e,items,scooters){
   const tile=buf('plain',e.x,e.z);
   for(const p of e.paths){
     const steps=Math.ceil((Math.max(...p.edge)-p.d)/.77),cols=p.edge.length-1;
+    // Course along each edge of the brick paths in the 5–6 court.
+    // Stop it at the three outlets, keeping the original kerb grade.
+    if(p.brick&&p.a>0){
+      const cross=p.a===9.612;
+      const grid=(a,b,n,extra)=>[...Array.from({length:n+1},(_,j)=>a+(b-a)*j/n),...extra].sort((x,y)=>x-y);
+      const [l,L,r,R]=outlets;
+      const U=grid(p.a,p.b,cols,cross?[...outlets,18.041,19.604]:[p.a+.116,p.b-.116]);
+      const F=grid(0,1,steps,cross?[.116/1.54,1-.116/1.54]:[]);
+      const pt=(u,f)=>{
+        const d=p.d+(end(p,u)-p.d)*f;
+        return P(u,at(u,d)+.067,d);
+      };
+      for(let i=1;i<U.length;i++)for(let j=1;j<F.length;j++){
+        const u=U[i-1],v=U[i],f=F[j-1],g=F[j];
+        const border=cross?j===1&&(v<=l||u>=L&&v<=r||u>=R)||
+          j===F.length-1&&(v<=18.041||u>=19.604):i===1||i===U.length-1;
+        const pts=[pt(u,f),pt(u,g),pt(v,g),pt(v,f)];
+        tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),
+          border?slate:clay[(i+j)%2]);
+      }
+      continue;
+    }
     function vertex(i,j){
       const u=p.a+(p.b-p.a)*i/cols,d=p.d+(p.edge[i]-p.d)*j/steps;
       return P(u,at(u,d)+.067,d);
@@ -170,16 +193,16 @@ export function southCourt(W,e,items,scooters){
     scooters.push({x,z,k:5,s:angle+turn,lift:.067,c});
   };
   for(const s of [-1,1]){
-    plant(5.292*s,1.588,1,n===7?.676:.82);
-    for(let j=0;j<4;j++)plant((5.043+j*.681)*s,2.137,2,.683);
+    if(n!==6||s>0)plant(5.292*s,1.588,1,n===7?.676:.82);
+    for(let j=0;j<4;j++)plant((5.043+j*.681)*s,n===5&&s>0?2.464:2.137,2,.683);
   }
   if(n<7){
     const h=n===5?3.072:4.053;
     plant(13.28,-1.147,0,.84);
     if(n===6)plant(25.431,-3.061,0,.84);
     else plant(23.63,-1.147,0,.84);
-    for(let i=0;i<10;i++)plant(10.328+i*.775,3.331,2,.684);
-    for(let i=0;i<10;i++)plant(20.939+i*.747,h,2,.703);
+    for(let i=0;i<(n===5?8:10);i++)plant(10.328+i*.775,3.331,2,.684);
+    for(let i=n===5?3:0;i<10;i++)plant(20.939+i*.747,h,2,.703);
     const [x,z]=plan(21.025,n===5?2.717:5.266);
     cuiyiHydrant({ground,cyl,box,solid:(x,z,w)=>walls.push([x-w/2,z,x+w/2,z])},x,z);
   }
