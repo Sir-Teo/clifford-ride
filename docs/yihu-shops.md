@@ -1,0 +1,19 @@
+# The tiled shop row on 倚湖路
+
+From [the wine shop](../index.html#survey/550/919/180/7/72/1.8), look left past the high windows to [the café](../index.html#survey/568/919/180/6/69/1.85). Continue east to [the food poster and the delivery bikes](../index.html#survey/581/920/218/6/72/1.8). The shops face 9座 and 10座. The entire modelled roof lies in both the 祈福新邨 and 倚湖湾 polygons. It is roof 5382 in the local survey.
+
+## What the street views show
+
+The storefronts represent **2 May 2017**. I have no confirmation of the current businesses. The game uses original drawings and geometry. The text on the signs is a reading of the large lettering, with the small print, phone numbers and uncertain Chinese shop names omitted.
+
+| View towards the south | Details used in the game |
+| --- | --- |
+| [West end](https://map.baidu.com/@12617124.44,2610355.72,19z#panoid=09004800121705021553461609B&panotype=street&heading=170&pitch=-2) and [number 35](https://map.baidu.com/@12617134.62,2610355.7,19z#panoid=09004800121705021553441699B&panotype=street&heading=180&pitch=-2) | The wine sign reads as TERREL with smaller bistro lettering. An open canopy shades a table, with a folded green parasol near the next door. There is a red mat under the arch and a striped cone next to the white car. |
+| [Central pair](https://map.baidu.com/@12617141.45,2610355.65,19z#panoid=09004800121705021553427239B&panotype=street&heading=180&pitch=-4) and [the café](https://map.baidu.com/@12617151.67,2610355.39,19z#panoid=09004800121705021553407429B&panotype=street&heading=180&pitch=-3) | Two rectangular upper windows with brown divisions sit between arched transoms. The glazing has pale decals. The white diamond lattice runs below the café windows. The street changes to red paving beside the silver wagon and bronze saloon. |
+| [Number 40](https://map.baidu.com/@12617162.74,2610356.04,19z#panoid=09004800121705021553381719B&panotype=street&heading=180&pitch=-2) and [looking back from the grass bays](https://map.baidu.com/@12617172.98,2610356.93,19z#panoid=09004800121705021553362009B&panotype=street&heading=230&pitch=-3) | Knowing Café, the blue MEGA PIE lettering and red A, round projecting sign, two dark approaches, framed poster, board and two delivery boxes. The bins are blue, dark and blue. A drain, striped posts and an open parking court separate the shops from the next building. |
+
+## What is fitted
+
+The row has eight openings. Rays to the piers from adjacent panoramas put the ends about 33.6 m apart. The camera tracks are offset from the in-game carriageway. The fitted front follows the pavement and falls about 2.54 m southward towards the west **in plan**. The back is mostly hidden by trees in the [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227778/427190). The single storey, 5.89 m depth, parapet heights, back wall, thresholds, paver pattern, glazing, 39 between the visible numbers 38 and 40, colours and distances to the kerb are estimates. The vehicles record the arrangement on one day.
+
+[Tests](../tests/yihu-shops.test.mjs) sample every wall against the two boundaries, check both maps, trace the raised brick strip and check parked vehicle corners, trees, bins, screens and the new collision edges in both modes.

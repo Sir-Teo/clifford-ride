@@ -7,7 +7,7 @@ import {isFifteenStreet} from './cuiyi-fifteen.js';
 import {cuiyiSouthProfile} from './cuiyi-south.js';
 import {sixteenPole} from './sixteen-sign.js';
 import {nineProfile} from './luyi-nine.js';
-import {eastPole} from './cuiyi-signs.js';
+import {courtPole} from './cuiyi-signs.js';
 
 // Only supply readings for recognised names. In particular, never turn a
 // route code or the contents of an OSM annotation into a guessed street name.
@@ -65,8 +65,8 @@ export function signSites(roads,index,streetName=r=>r.n){
     if(cuiyiSouthProfile(r.i)?.fitted(r))continue; // surveyed traffic posts on both ends
     const court=nineProfile(r.i);
     if(court?.fitted(r)){
-      // The post on the west verge carries only traffic signs.
-      const [x,z]=eastPole(court);
+      // One hanging plate per street, paired with the no-entry post.
+      const [x,z]=courtPole(court);
       sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});
       continue;
     }

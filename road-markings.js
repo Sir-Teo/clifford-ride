@@ -1,6 +1,7 @@
 // Paint in the road mesh's own frame. UVs run across the lane and along
 // the centreline in metres. This keeps the paint on the underlying triangle
 // even at a crest where the compact mesh spans the entire road width.
+import {luyiStripe} from './luyi-crossings.js';
 import {yueLoop} from './yue-stop.js';
 import {clearCrests} from './road-relief.js';
 import {at} from './road-surface.js';
@@ -85,6 +86,7 @@ export function laneMarks(r,crossings=[],school=false){
   else if(!aisle&&r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
+    if(luyiStripe(r,d))continue; // neither approach shows a transverse stop line
     // A mid-block zebra is approached along the direction of travel,
     // even when it falls on the first half of a one-way street.
     const interior=d>crossings[0]&&d<crossings.at(-1);
@@ -139,5 +141,22 @@ export function paintLanes(buf,r,surface,crossings,school){
   for(const [a,b,l,h] of laneMarks(r,crossings,school)){
     const [x,z]=at(r,a);
     paintRect(buf('paint',x,z),surface,a,b,l,h);
+  }
+}
+
+// The 10–12座 bend carries short dashes with a break across the brick walk.
+// A pair of arrows points away from the two ends of the island at 11.
+export function riseMarks(surface,{buf}){
+  for(const [a,b,x,z] of [[256,315,711,886],[333,375,658,911],[375,435.4,594,917]]){
+    const B=buf('paint',x,z);
+    for(let d=a;d+1.48<b;d+=4.57)paintRect(B,surface,d,d+1.48,-.064,.064);
+  }
+  for(const [d,sign] of [[357.25,-1],[362.34,1]]){
+    const B=buf('paint',645,912),v=sign*1.315;
+    paintRect(B,surface,d-1.079,d+1.079,v-.088,v+.088);
+    for(let j=0;j<24;j++){
+      const u=d+sign*(1.078+j*.034),w=.423*(1-j/24);
+      paintRect(B,surface,sign>0?u:u-.034,sign>0?u+.034:u,v-w,v+w);
+    }
   }
 }

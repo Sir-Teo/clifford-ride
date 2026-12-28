@@ -1,6 +1,7 @@
 // Warning tiles at the ends of the existing pedestrian crossings.
 import * as T from './lib/three.module.min.js';
 import {yueLoop,yueCrossing} from './yue-stop.js';
+import {luyiCrossings} from './luyi-crossings.js';
 import {fuyiCrossings} from './fuyi-crossings.js';
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
@@ -65,6 +66,7 @@ export function zebraCrossings(roads){
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);
+  luyiCrossings(roads,crossings);
   return crossings;
 }
 

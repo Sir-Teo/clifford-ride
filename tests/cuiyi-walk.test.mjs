@@ -9,6 +9,8 @@ import {cuiyiSouthProfile} from '../cuiyi-south.js';
 import {courtSigns} from '../cuiyi-signs.js';
 import {nineProfile} from '../luyi-nine.js';
 import {signSites} from '../street-signs.js';
+import {cuiyiEastLift} from '../cuiyi-east.js';
+import {zebraCrossings} from '../tactile.js';
 import {luyiTables} from '../luyi-tables.js';
 import {humpField} from '../speed-humps.js';
 
@@ -48,7 +50,7 @@ test('all 380 trips stay connected after excluding both garden shortcuts from Cr
         assert.equal(through.r.n,'绿怡十五街');
         assert.equal(through.dir,-1);
       }else assert.equal(a.length,b.length);
-      assert.ok(b.segments.every(s=>![577,578,579].includes(s.r.i)));
+      assert.ok(b.segments.every(s=>![575,576,577,578,579].includes(s.r.i)));
     }
     assert.deepEqual(detours,[[13,3],[14,3]]);
   }
@@ -72,24 +74,27 @@ for(const compact of [true,false])test('pavilion, scooter and planting leave bot
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
   }
   for(const [,x,y,z] of s.boxes)assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-  const plants=W.D.items.filter(([x,z,k])=>k<3&&x> -1300&&x<1000&&z>=-4100&&z<=-2700);
+  const plants=W.D.items.filter(([x,z,k])=>k<3&&x> -1300&&x<1000&&z>=-5350&&z<=-2700);
   const shut=W.kerbCuts([]);
   for(const dir of [-1,1]){
     assert.ok(shut(-124.37,-338.5+dir*.65,W.roads[8],-.05));
     assert.ok(shut(94.4,-339.45+dir*.65,W.roads[580],-.05));
     assert.ok(!cuiyiWalkCut(-135,-338.5,8)&&!cuiyiWalkCut(103.45,-339.45,580));
-    for(const id of [577,578,579])checkLine(W.roads[id],dir);
+    for(const id of [575,576,577,578,579])checkLine(W.roads[id],dir);
   }
   function checkLine(r,dir){
-    let last=.15;
-    for(let d=0;d<r.len;d+=.1){
+    // The existing east curve has its own 0–30 m tyre and trunk test in
+    // cuiyi-east.test.mjs. Start at its straight landing with 8 m overlap.
+    const start=r.i===576?22:0;
+    let last=start?.09:.15;
+    for(let d=start;d<r.len;d+=.1){
       const [a,b,u,v]=W.at(r,d),x=a-dir*v*.65,z=b+dir*u*.65;
       assert.ok(W.inside(estate,x,z));
-      const opening=cuiyiWalkLift(x,z),lift=opening||roadLift(roadH,x,z,W.roadY);
+      const opening=cuiyiWalkLift(x,z)||cuiyiEastLift(x,z),lift=opening||roadLift(roadH,x,z,W.roadY);
       if(opening)assert.ok(shut(x,z,W.roads[x<0?8:580],-.05));
       assert.ok(lift>.085&&Math.abs(lift-last)<.021,[d,x,z,last,lift].join());
       last=lift;
-      for(const [X,Z] of plants)assert.ok((X/10-x)**2+(Z/10-z)**2>1);
+      for(const [X,Z] of plants)if(Math.abs(X/10-x)<1)assert.ok((X/10-x)**2+(Z/10-z)**2>1,[r.i,d,x,z,X,Z].join());
       for(const [X,Z,w,h] of s.posts)assert.ok(Math.abs(X-x)>w/2+.54||Math.abs(Z-z)>h/2+.54);
       assert.ok(Math.abs(x-bike.x)>1.26||Math.abs(z-bike.z)>.85);
     }
@@ -122,8 +127,8 @@ test('east and west traffic posts alternate sides with the photographed signs on
   }
 });
 
-test('Ninth and Eleventh have ironwork number plates and east-facing no-entry discs',()=>{
-  for(const [id,n] of [[592,'9'],[594,'11']]){
+test('Seventh, Ninth and Eleventh have ironwork number plates and east-facing no-entry discs',()=>{
+  for(const [id,n] of [[589,'7'],[592,'9'],[594,'11']]){
     const road=W.roads[id],f=nineProfile(id),s=site();
     assert.ok(f.fitted(road));
     const sites=signSites([road],roadH);
@@ -152,6 +157,34 @@ test('Ninth and Eleventh have ironwork number plates and east-facing no-entry di
   }
 });
 
+test('the west Eighth Street exit faces the avenue, the east arrow precedes the striped hump',()=>{
+  const road=W.roads[590],f=nineProfile(590),s=site();
+  assert.ok(f.fitted(road));
+  const sites=signSites([road],roadH);
+  assert.equal(sites.length,1);
+  assert.ok(sites[0].x< -118&&sites[0].meadows);
+  courtSigns(s,f);
+  assert.equal(s.posts.length,3);
+  assert.deepEqual(s.posts[0].slice(0,2),[sites[0].x,sites[0].z]);
+  for(const [x,z] of s.posts)assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>.52);
+  const [bar]=s.boxes.filter(q=>q[7]==='#fffaf1');
+  assert.ok(bar[1]< -110&&Math.sin(bar[8])===-1);
+  assert.equal(s.signs.length,3);
+  const [number,...east]=s.signs,words=[];
+  number[7].draw(new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})}),240,160);
+  assert.deepEqual(words,['绿怡','8','MEADOWS','STREET','街']);
+  assert.ok(Math.sin(number[4])<-.9);
+  for(const [,x,,z,a] of east)assert.ok(x>90&&z<f.axis(x)&&Math.sin(a)===1);
+  const strips=luyiTables(W.roads,[]),lift=humpField(strips);
+  const strip=strips.find(t=>t.r===road);
+  assert.equal(strip.count,18);
+  assert.ok(strip.diagonal&&Math.abs(strip.x-80.88)<.01&&strip.d+1.5<road.L[5]);
+  for(const dir of [-1,1]){
+    assert.equal(lift(...strip.point(0,dir*1.59)),.05);
+    assert.equal(lift(...strip.point(0,dir*1.61)),0);
+  }
+});
+
 test('the garden table stays beside the entrance, and the narrow bands stop before the bend on 十二街',()=>{
   const strips=luyiTables(W.roads,[]),lift=humpField(strips);
   const table=strips.find(s=>s.r.i===8&&s.d===377),band=strips.find(s=>s.r.i===595);
@@ -162,4 +195,34 @@ test('the garden table stays beside the entrance, and the narrow bands stop befo
     assert.equal(lift(...s.point(0,v)),.05);
     assert.equal(lift(...s.point(0,v+Math.sign(v)*.02)),0);
   }
+});
+
+
+test('the fork on 575 leaves the main walk clear and both sites retain real thresholds',()=>{
+  const path=W.roads[575],west=W.roads[576],s=site();
+  assert.equal(path.c,9);
+  assert.ok(path.w===1.8&&path.len>188&&path.len<190&&!cruiseRoad(path));
+  assert.deepEqual([path.p[0],path.p.at(-1)],W.pts(data.roads[575][5]));
+  assert.ok(west.w===2&&west.len>233&&west.len<234);
+  for(const id of [575,576]){
+    const other={...data,roads:data.roads.with(id,data.roads[577])};
+    assert.equal(cuiyiWalkSite(other),other);
+  }
+  cuiyiWalk(s,true);
+  assert.ok(s.posts.some(([x,z])=>x===85&&z===-526.2));
+  const crosses=zebraCrossings(W.roads);
+  for(const [i,d] of [[8,144.5],[580,614.4]]){
+    const q=W.roads[i],[x,z,u,v]=W.at(q,d);
+    assert.ok(crosses.get(q).includes(d)&&W.inside(estate,x,z));
+    const stale={...q,w:q.w+1};
+    assert.ok(!zebraCrossings(W.roads.with(i,stale)).get(stale)?.includes(d));
+    if(i===580)assert.ok(cuiyiWalkCut(x-5,z,i));
+    else assert.ok(s.posts.some(([X,Z])=>Math.hypot(X-(x-v*6.55),Z-(z+u*6.55))<2));
+  }
+  for(const z of [-458.62,-100.25]){
+    const rows=s.posts.filter(([x,Z])=>x< -121&&Math.abs(Z-z)<3);
+    assert.equal(rows.length,4);
+    assert.ok(rows.every(([x,Z])=>W.roadGap(x,Z)>.42));
+  }
+  assert.ok(s.posts.some(([x,z,w,d,a])=>z===-87.52&&a>.5&&W.roadGap(x,z)>1.6));
 });

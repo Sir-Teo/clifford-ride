@@ -1,9 +1,20 @@
 // Garden walks in 祈福新邨. See docs/cuiyi-walk.md.
-import {cuiyiHydrant} from './cuiyi-east.js';
+import {luyiStops} from './luyi-stops.js';
+import {cuiyiHydrant,west576} from './cuiyi-east.js';
 
 // Both junctions stay fixed. Between them, follow the visible pale tiles
 // in the aerial survey and keep long landings for the paired entrances.
+const north575=[
+  [-84.9,-523.3],[-75,-523.6],[-68,-523.7],[-64,-525.1],
+  [-61,-526.5],[-55,-526.7],[-43.5,-526.7],[-38,-527.4],[-35,-526.4],
+  [-31,-524.2],[-26,-523.7],[-15,-523.7],[-10,-524.6],[-6,-527.1],[-3,-527.7],
+  [1,-527.7],[5,-526.5],[9,-524.4],[16,-524],[28,-524],[36,-524],
+  [40,-524.8],[46,-525.9],[50,-525.2],[53,-524],[64,-524],[70,-524.8],
+  [76,-525.8],[79,-525.5],[82,-524.1],[85,-523.4],[88,-523.6],[91,-524.6],
+  [93,-524.7],[95.1,-524.5],[99.6,-523.6]
+];
 export const gardens={
+  575:north575.slice().reverse(),
   577:[
     [-129.9,-399.8],[-124.5,-401.1],[-120.8,-401.4],[-113,-400.5],[-106,-400.1],
     [-98,-400.1],[-85,-399.3],[-78,-398.7],[-74,-399.6],[-71,-400.2],[-64,-399.6],
@@ -34,15 +45,18 @@ export function cuiyiWalkSite(D){
     const r=D.roads?.[i];
     return r?.[0]===c&&r[1]===w&&!r[4]&&r[5]?.join()===line;
   };
-  if(D.cuiyiWalk||!D.items||!match(577,9,2,'-1299,-3998,991,-4012')||
+  if(D.cuiyiWalk||!D.items||!match(575,7,4.6,'996,-5236,-849,-5233')||
+    !match(576,9,2,'994,-4612,-1302,-4620')||!match(577,9,2,'-1299,-3998,991,-4012')||
     !match(578,7,4.6,'-1297,-3382,989,-3374')||!match(579,7,4.6,'-1294,-2765,987,-2765')||
     D.roads[8]?.[4]!=='祈福大道'||D.roads[580]?.[4]!=='绿怡东路')return D;
   // Keep the garden planting, moving the screen that crossed the bends
   // and the trees in the pavilion's footprint.
   const items=D.items.map(t=>{
     const [X,Z,k]=t;
-    if(k>2||X< -1230||X>924)return t;
-    const i=Math.abs(Z+4020)<73?577:Math.abs(Z+3385)<=65?578:Math.abs(Z+2780)<65?579:0;
+    if(k>2||X< -1230||X>929)return t;
+    if(X===-1209&&Z===-985)return [-1182,-987,k,t[3]];
+    if(X===-1225&&Z===-4595)return [-1203,-4573,k,t[3]];
+    const i=Math.abs(Z+5250)<77?575:Math.abs(Z+4630)<68?576:Math.abs(Z+4020)<73?577:Math.abs(Z+3385)<=65?578:Math.abs(Z+2780)<65?579:0;
     if(!i)return t;
     // Leave room for the western bin, hydrant and two side paths.
     if(X===-1138&&Z===-2802)return [-1152,-2778,k,t[3]];
@@ -52,14 +66,16 @@ export function cuiyiWalkSite(D){
     if(X===865&&Z===-2802)return [847,-2827,k,t[3]];
     if(X===-977&&Z===-3413)return [-1001,-3434,k,t[3]];
     if(X===-929&&Z===-3342)return [-932,-3355,k,t[3]];
-    const line=gardens[i];
+    const line=i===575?north575:i===576?west576:gardens[i];
+    if(X/10<line[0][0]||X/10>line.at(-1)[0])return t;
+    if(i===575&&X>780&&X<922&&Z> -5291&&Z< -5258)return [X,-5294,k,t[3]];
     let j=1;
     while(line[j][0]<X/10)j++;
     const [a,b]=line[j-1],[c,d]=line[j];
     const v=10*b+(X-10*a)*(d-b)/(c-a);
     const delta=Z-v;
     if(i===578&&X> -1035&&X< -944&&Z> -3390)return [X,-3446,k,t[3]];
-    if(Math.abs(delta)>=18)return t;
+    if(Math.abs(delta)>=(i===575?20:18))return t;
     return [X,Math.round(v+(delta<0?-22:22)),k,t[3]];
   });
   return {...D,items,cuiyiWalk:true};
@@ -68,6 +84,7 @@ export function cuiyiWalkSite(D){
 // Both thresholds span a 2.13 m pavement. The three slabs at each
 // opening drop continuously from the road lip to the garden tiles.
 const ends=[
+  [95.1,-524.6,-1],[-124.85,-463.2,1],
   [-124.6,-401.2,1],[94.6,-403.1,-1],[-124.4,-338.5,1],[94.4,-339.45,-1],
   [-124.1,-279.6,1],[94.2,-280.2,-1]
 ];
@@ -81,9 +98,9 @@ function level(u,t){
   return (.157-.053*u/2.16)*(1-rise)+.274*rise;
 }
 export function cuiyiWalkLift(x,z){
-  if(z< -408||z> -275||x< -125||x>95||x> -121&&x<91)return 0;
-  const j=z< -370?0:z< -310?2:4;
-  const [X,Z,dir]=ends[j+(x>0?1:0)],u=(x-X)*dir;
+  if(z< -529||z> -275||x< -125||x>95.2||x> -121&&x<91)return 0;
+  const j=z< -490?0:z< -435?1:(z< -370?2:z< -310?4:6)+(x>0?1:0);
+  const [X,Z,dir]=ends[j],u=(x-X)*dir;
   if(u>=-.035&&u<=2.16&&Math.abs(z-Z)<=4.2)return level(u,z-Z);
   return 0;
 }
@@ -162,6 +179,12 @@ function borders({buf,ground,rng,lin},compact){
     [91.8,-344.8,91.8,-341.5,.32,'#84a64d'],
     [91.8,-341.5,88.6,-341.8,.27,'#7f9547'],
     [85.5,-345.8,82.6,-345.1,.41,'#743240'],
+    [92.26,-531.6,92.25,-526.4,.55,'#799758'],
+    [91.6,-522.8,88.7,-521.8,.51,'#54784b'],
+    [88.7,-521.8,85.8,-521.7,.49,'#7d9748'],
+    [80.9,-522.8,77.6,-523.65,.34,'#684044'],
+    [-121.8,-461.2,-115.5,-461.4,.39,'#7d2d46'],
+    [-115.5,-461.4,-110.6,-459,.46,'#883447'],
     [-121.7,-402.8,-116.3,-402.2,.39,'#793041'],
     [-116.3,-402.2,-114.2,-404.8,.35,'#823044'],
     [-121.8,-399.6,-118,-399.5,.42,'#873645'],
@@ -250,6 +273,58 @@ function twelfthGarden(W){
   cuiyiHydrant(W,-121.77,-273.35,-1);
 }
 
+// The path forks around a dark raised bed just inside the east hedge.
+// The through line takes its wider southern arc. The narrow branch is
+// ground detail, so it does not create a second route between houses.
+function bambooBed({ground,buf,lin,solid,cyl,rng}){
+  const x=85,z=-526.2,y=ground(x,z);
+  const b=buf('plain',x,z),leaf=buf('white',x,z),random=rng(575);
+  const points=[[79,-525.6],[80.1,-526.38],[81.15,-527.2],[82.9,-527.97],[85,-528.27],
+    [87,-528.1],[88,-527.7],[89,-526.9],[90,-525.48],[91.45,-524.64]];
+  const joints=lin('#86705f'),path=[],rose=['#ae8374','#b98976','#ae7f70'].map(c=>lin(c));
+  for(let i=0;i<points.length;i++){
+    const [X,Z]=points[i],a=points[i-1]||points[i],c=points[i+1]||points[i];
+    const u=c[0]-a[0],v=c[1]-a[1],w=.59/Math.hypot(u,v);
+    path.push([-1,1].map(s=>[X-s*v*w,Z+s*u*w]));
+    if(!i)continue;
+    const n=Math.ceil(Math.hypot(X-a[0],Z-a[1])/.44);
+    const p=(t,f)=>{
+      const at=(j,k)=>path[j][0][k]*(1-f)+path[j][1][k]*f;
+      const x=at(i-1,0)*(1-t)+at(i,0)*t,z=at(i-1,1)*(1-t)+at(i,1)*t;
+      return [x,ground(x,z)+.103,z];
+    };
+    for(let j=0;j<n;j++){
+      const l=j/n,h=(j+1)/n,m=h-.035/n;
+      for(let k=0;k<3;k++){
+        const s=k/3,t=(k+1)/3;
+        b.quad(p(l,s),p(l,t),p(m,t),p(m,s),up,uv,rose[(k+j+i)%3]);
+      }
+      b.quad(p(m,0),p(m,1),p(h,1),p(h,0),up,uv,joints);
+    }
+  }
+  const rim=lin('#9f8270'),brick=lin('#825540'),soil=lin('#634534');
+  for(let j=0;j<24;j++){
+    const P=(i,k,h)=>[x+2.04*k*Math.cos(i*Math.PI/12),y+h,z+.952*k*Math.sin(i*Math.PI/12)];
+    const a=(j+.5)*Math.PI/12;
+    b.quad(P(j,1,-.12),P(j+1,1,-.12),P(j+1,1,.24),P(j,1,.24),
+      [Math.cos(a),0,Math.sin(a)],uv,brick);
+    b.quad(P(j,1,.24),P(j+1,1,.24),P(j+1,.86,.24),P(j,.86,.24),up,uv,rim);
+    b.quad(P(j,.86,.235),P(j+1,.86,.235),P(j+1,.08,.235),P(j,.08,.235),up,uv,soil);
+  }
+  cyl('plain',x,y+.02,z,.18,.22,'#634534',8);
+  solid(x,z,3.91,1.78);
+  for(let i=0;i<11;i++){
+    const X=x+(random()-.5)*2.84,Z=z+(random()-.5)*.91,H=2.7+random()*1.63;
+    cyl('plain',X,y+.21,Z,.036,H,'#64613a',6,.018);
+    for(let k=0;k<19;k++){
+      const a=k*2.4+i,u=Math.cos(a),v=Math.sin(a),l=.37+random()*.73;
+      const p=(d,w,t)=>[X+d*u-w*v,y+H+.12-k*.065+t,Z+d*v+w*u];
+      const col=lin(['#62783f','#38572e','#708e4c'][k%3]);
+      leaf.quad(p(0,0,0),p(l*.59,.148,.13),p(l,0,-.09),p(l*.54,-.139,.16),up,uv,col);
+    }
+  }
+}
+
 export function cuiyiWalk(W,compact){
   thresholds(W);
   pavilion(W);
@@ -259,5 +334,7 @@ export function cuiyiWalk(W,compact){
   lamp(W,83.9,-342.42);
   eastVerge(W);
   twelfthGarden(W);
+  bambooBed(W);
+  luyiStops(W);
   return [scooter(W)];
 }

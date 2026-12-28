@@ -9,7 +9,7 @@ The default **Inside 祈福新邨** view checks the complete prepared road line 
 | Within the estate | Total | Nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 278 | 222 | 56 |
-| Scene roofs | 4,635 | 3,695 | 940 |
+| Scene roofs | 4,637 | 3,697 | 940 |
 | Source footprints | 5,090 | 3,661 | 1,429 |
 
 Start at the [steps on 湖景路](lakeview-east.md), compare [366 湖景居 sections](hujing-aprons.md), then visit [the gates at 蝶舞](diewu-corners.md) and the [five 康怡居 streets](kangyi-streets.md).
@@ -30,6 +30,8 @@ Along 倚湖路, [5座 and 6座](yihu-pair.md) flank [the low roofs on either si
 
 Continue to [7座, 8座 and 9座](yihu-east.md) and look across the lane at [the fourteen numbered entrances](yihu-stairs.md). To the north, [绿怡九街 and 十一街](luyi-nine.md) now have 67 homes facing onto their gardens.
 
+Across from [the shops on 倚湖路](yihu-shops.md), follow [the rising curve past 10座, 11座 and 12座](yihu-rise.md). In 绿怡居, compare [七街 and 八街](luyi-seven.md) with [the stops, crossings and paths](luyi-stops.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.
@@ -37,10 +39,10 @@ The review covered 19,493 distinct Baidu panorama previews from the survey area,
 | Game or source records | Total | At least one nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 1,115 | 879 | 236 |
-| Scene roofs | 5,381 | 4,298 | 1,083 |
+| Scene roofs | 5,383 | 4,300 | 1,083 |
 | Source footprints | 5,785 | 4,219 | 1,566 |
 
-The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,153 roof groups and overhead views for the other 228. The two-dimensional map has a separate set of 5,522 selectable outlines, including individual units and shop fronts that can share a roof.
+The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,161 roof groups and overhead views for the other 222. The two-dimensional map has a separate set of 5,524 selectable outlines, including individual units and shop fronts that can share a roof.
 
 ## Checking the road and facade pass
 
@@ -60,13 +62,13 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 
 The [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=60) shows narrow passages separating the pale buildings and much wider tree-lined streets at the edges. The supplied villa and park photographs also show the difference in brightness between sheltered walls and open ground. They inform the contrast. The amount of shade at any particular address is an estimate.
 
-[Street sky](../street-sky.js) integrates short lengths of wall along all 5,381 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
+[Street sky](../street-sky.js) integrates short lengths of wall along all 5,383 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
 
 The renderer builds one two-channel texture locally at ride startup. Compact samples a 5 m grid (1,558,656 bytes) and full a 3 m grid (4,329,600 bytes). The final camera pass reads it without drawing extra geometry. The 2D map needs no additional download. Run `node --test tests/street-sky.test.mjs tests/road-finish.test.mjs` to check the inventory and the texture limits.
 
 ### Render audit
 
-During the original audit both running versions supplied the same 5,370 rings as the local index at centimetre precision. Each one received a street or overhead preview, alongside both directions on all 1,115 road lines. The local check decoded all 15,200 JPEGs and checked their frame logs, camera positions and WebGL status. The [Fuyin Road shop](fuyin-mart.md), [second numbered block](warehouse-fronts.md), [two west yard roofs](warehouse-west.md), [two 湖景路 buildings](lakeview-east.md), [海晴居会所](haiqing-hall.md), [the small louvred building by 倚湖湾](yihu-bend.md), [two more on 倚湖路](yihu-service.md) and [the tiled building by 7座](yihu-east.md) bring the collection to 15,222. The index reuses earlier frames only when the camera matches. Selected paired views were inspected visually. The collection contains images from different builds. Tree cover still obscures parts of some facades.
+During the original audit both running versions supplied the same 5,370 rings as the local index at centimetre precision. Each one received a street or overhead preview, alongside both directions on all 1,115 road lines. The local check decoded all 15,200 JPEGs and checked their frame logs, camera positions and WebGL status. The [Fuyin Road shop](fuyin-mart.md), [second numbered block](warehouse-fronts.md), [two west yard roofs](warehouse-west.md), [two 湖景路 buildings](lakeview-east.md), [海晴居会所](haiqing-hall.md), [the small louvred building by 倚湖湾](yihu-bend.md), [two more on 倚湖路](yihu-service.md), [the tiled building by 7座](yihu-east.md), [the 倚湖路 shops](yihu-shops.md) and the 绿怡居 service building bring the collection to 15,226. The index reuses earlier frames only when the camera matches. Selected paired views were inspected visually. The collection contains images from different builds. Tree cover still obscures parts of some facades.
 
 Across the nine ride positions in `tests/render-submissions.cjs`, submitted triangles increased by 0.25% in compact and 0.03% in full relative to 298ec49. The test measures submitted work and does not measure frame rate. On a two-lap, eleven-stop compact tour in macOS Playwright WebKit, the renderer reported 1,703 geometries and 537 textures at the end of both laps. The previous build reported 1,700 and 534. This test cannot reproduce the memory limits of a physical iPhone.
 
@@ -111,7 +113,7 @@ python3 -B tools/estate_survey.py
 node tests/estate-index.cjs
 ```
 
-Each run renders 5,381 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
+Each run renders 5,383 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
 
 The browser check uses Playwright with Chrome. To include local street references, pass `--references DIRECTORY`. The directory contains a `locations.json` object keyed by Baidu panorama ID, with the provider coordinates `X` and `Y`, estimated game position `x` and `z`, and optional street name `n`. The second input, `reviewed.txt`, lists the IDs inspected. The index only includes links for IDs present in both files. No source photographs, street tiles or external requests are needed to build or open the index. Opening a Baidu link uses the internet.
 

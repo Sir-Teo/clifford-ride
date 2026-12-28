@@ -1,3 +1,5 @@
+import {luyiServiceRoof} from '../luyi-seven-plan.js';
+import {shopRoof} from '../yihu-shops-plan.js';
 import {sevenRoof} from '../yihu-east-plan.js';
 import {serviceRoofs} from '../yihu-service-plan.js';
 import {bendRoof} from '../yihu-bend-plan.js';
@@ -26,7 +28,8 @@ const lo=W.ground(x,z)+.43;
 roofs.push({p:[[x,z],[x+d,z],[x+d,z+l],[x,z+l]],name:'千色园 · 便利店',floors:1,
   top:lo+4.25,lo:lo-.7,st:0});
 roofs.push(...westParkRoofs(W.ground));
-roofs.push(fuyinRoof(W.ground),...eastRoofs(W.ground),hallRoof(W.ground),bendRoof(W.ground),...serviceRoofs(W.ground),sevenRoof(W.ground));
+roofs.push(fuyinRoof(W.ground),...eastRoofs(W.ground),hallRoof(W.ground),bendRoof(W.ground),...serviceRoofs(W.ground),sevenRoof(W.ground),
+  luyiServiceRoof(W.ground),shopRoof(W.ground));
 // Look up the actual runtime replacements on object identity. Displaced
 // roofs can have zero area in common with their old source ring.
 const replaced={};

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import {gardenWalk} from '../haiqing-walk.js';
 import {gardens} from '../cuiyi-walk.js';
+import {west576} from '../cuiyi-east.js';
 import {roadFollower} from '../follower.js';
 import {key,buildGraph,distances} from '../tools/route_graph.mjs';
 import assert from 'node:assert/strict';
@@ -58,15 +59,19 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
         [-155.2,-176],[-155.4,-168],[-155.4,15],[-155.6,26],W.roads[119].p[2]);
     }
     // The 翠怡居 walk turns north around a planted bed as it reaches
-    // 绿怡东路. The long straight section still meets 祈福大道.
+    // 绿怡东路. The western beds curve back towards 祈福大道.
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
-      [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],[78,-461.3]);
+      [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],...west576.slice(1).reverse());
     // Preserve both junctions when following the walk between rear gardens.
     if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));
     if(gardens[i])expected.splice(1,0,...gardens[i].slice(1,-1));
     // The centre of 绿怡一街 runs between the four-storey rows.
     if(i===585)expected.splice(1,0,[-97.5,57.7],[-93.8,56.7],[-83.6,51.4],[-80,50],[-76,49.4],
       [-71.1,49.2],[-41.3,49],[49,48.9],[93.9,48.6]);
+    if(i===589)expected.splice(1,0,[-124,-114],[-121,-114.4],[-113,-116.8],[-108,-117.3],
+      [83,-117.8],[87,-117.4],[94,-114.3],[96.5,-113.4]);
+    if(i===590)expected.splice(1,0,[-124,-145.5],[-121,-145.9],[-113,-149.2],[-108,-149.8],
+      [83,-150.7],[87,-150.3],[94,-146],[96.5,-145]);
     if(i===592)expected.splice(1,0,[-124,-180.5],[-121,-180.9],[-113,-182.9],[-108,-183.2],
       [83,-184.2],[87,-183.9],[94,-180.8],[96.5,-179.9]);
     if(i===594)expected.splice(1,0,[-124,-244.3],[-121,-244.9],[-110,-249.8],[-106,-250.6],

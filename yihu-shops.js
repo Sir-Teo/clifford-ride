@@ -1,0 +1,170 @@
+// The shop terrace opposite 9–10座, from the May 2017 street views.
+// shopPoint measures east along the row, so screen-right is decreasing u.
+import {shopPoint,shopRoof,shopWidth as L,yaw,depth} from './yihu-shops-plan.js';
+import {shopCourt} from './yihu-shops-court.js';
+
+const cream='#eeeae0',black='#272323',rim='#75584a',brass='#b19a61';
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+const piers=[0,4.35,8.57,13.22,17.61,22.15,26.03,29.65,L];
+const N=[Math.sin(yaw),0,Math.cos(yaw)];
+// The photos show a framed food poster. Draw the large shapes and omit
+// the unreadable menu, prices and phone number.
+function board(g,w,h){
+  g.scale(w/120,h/230);
+  for(const [y,c] of [[17,'#c13721'],[35,'#c88b39'],[186,'#b53825'],[203,'#e3ac5c']]){
+    g.fillStyle=c;g.fillRect(13,y,94,10);
+  }
+  g.fillStyle='#d58c3b';g.beginPath();g.arc(64,113,52,0,Math.PI*2);g.fill();
+  g.fillStyle='#efbf66';g.beginPath();g.arc(64,113,47,0,Math.PI*2);g.fill();
+  for(let i=0;i<22;i++){
+    const a=i*2.4,d=Math.sqrt(i)*9;
+    g.fillStyle=i%3?'#a23722':'#59632a';g.beginPath();
+    g.arc(64+d*Math.sin(a),113+d*Math.cos(a),i%3?6:3,0,Math.PI*2);g.fill();
+  }
+}
+function star(g,w,h){
+  g.scale(w,h);
+  g.fillStyle='#cd2316';g.font='900 .64px sans-serif';
+  g.fillText('A',.5,.42);
+  g.beginPath();
+  for(let i=0;i<10;i++){
+    const t=i*Math.PI/5,d=i%2?.031:.08;
+    g.lineTo(.5+d*.57*Math.sin(t),.436-d*Math.cos(t));
+  }
+  g.fillStyle='#faf3df';g.fill();
+  g.font='bold .148px sans-serif';g.fillStyle='#518bc0';
+  g.fillText('MEGA PIE',.5,.822);
+}
+function wine(g,w,h){
+  g.scale(w/400,h/200);
+  g.fillStyle='#cfac50';g.font='bold 40px Georgia,serif';
+  g.fillText('TERREL',200,82);
+  g.fillRect(78,111,244,2);
+  g.font='25px Georgia,serif';g.fillText('WineBarAndBistro',200,151);
+  for(let j=-1;j<=1;j++){
+    g.beginPath();g.ellipse(200+j*19,33,6,14,-.15,0,2*Math.PI);g.fill();
+  }
+}
+function row(W,compact){
+  const roof=shopRoof(W.ground),top=roof.top,wall=roof.lo;
+  W.tops.push(roof);
+  for(const [i,p] of roof.p.entries())W.walls.push([...p,...roof.p[(i+1)%4]]);
+  const at=(u,y,v)=>{const [x,z]=shopPoint(u,v);return [x,y,z]};
+  const part=(u,y,v,w,h,d,col=cream,m='schoolTile')=>W.box(m,...at(u,y,v),w,h,d,col,yaw);
+  const trim=(u,y,v,w,h,d,col=black)=>part(u,y,v,w,h,d,col,'metal');
+  const label=(text,u,y,v,w,h,o)=>W.sign(text,...at(u,y,v),yaw,w,h,{pixelsPerMetre:compact?68:119,...o});
+  // Recess the shop windows behind the plaster returns. Continuous level
+  // cornice, with a raised centre over the two rectangular clerestories.
+  part(L/2,wall,-depth/2-.133,L,top-wall-.32,depth-.266);
+  part(L/2,top-.35,-depth/2,L,.084,depth,'#867c69','plain');
+  part(L/2,top-.294,-depth+.105,L,.303,.21);
+  for(const u of [.103,L-.103])part(u,top-.32,-depth/2,.206,.32,depth-.34);
+  for(const [l,r,high] of [[0,8.57,0],[8.57,13.22,.26],[13.22,22.15,.74],[22.15,26.03,.26],[26.03,L,0]]){
+    const u=(l+r)/2,w=r-l;
+    part(u,top-1.06,-.107,w,1.06+high,.558);
+    part(u,top+high-.096,-.12,w+.066,.11,.748);
+    part(u,top+high-.192,.164,w,.084,.138,'#d4cdbf');
+    if(high>.5)continue;
+    if(high>0){part(u,top-.622,.205,w,.101,.14);continue}
+    for(let i=0;i<=Math.ceil(w/.153);i++)trim(l+i*w/Math.ceil(w/.153),top,-.19,.026,.861,.026);
+    for(const v of [.19,.812])trim(u,top+v,-.19,w,.044,.038);
+  }
+  const B=W.buf('plain',562,927);
+  for(const [i,u] of piers.entries()){
+    const v=i===0?.204:i===8?L-.204:u;
+    part(v,wall,-.129,.436,top-wall,.646);
+    part(v,top-3.82,.18,.451,.071,.083,'#c6bfb2');
+    // Wall lanterns with two small finials and a dark four-rail cage.
+    const x=top-3.08;
+    trim(v,x-.366,.26,.092,.72,.146);
+    trim(v,x-.242,.361,.199,.059,.206);
+    part(v,x-.183,.361,.166,.38,.16,'#f8d89d','shoreLens');
+    for(const s of [-1,1])trim(v+s*.08,x-.18,.447,.024,.384,.024);
+    trim(v,x+.199,.36,.218,.061,.217);
+    for(const [h,r,R] of [[.257,.141,.03],[-.396,.03,.135]])
+      W.cyl('metal',...at(v,x+h,.366),r,.155,black,4,R);
+    if([2,6,7,8].includes(i))label(String(i+33-Number(i>2)),v,x+.774,.211,.31,.223,{fg:'#5e411d',serif:true,glow:.1});
+    if(!i)continue;
+    const l=piers[i-1]+(i===1?.422:.214),r=u-(i===8?.422:.214),mid=(l+r)/2,w=r-l;
+    const y=W.ground(...shopPoint(mid,0))+.294,head=top-2.91;
+    const colour=i===7?'#cac6b9':i<=2?'#362725':'#2a3131';
+    part(mid,wall,-.095,w,y-wall,.498,'#796456','plain');
+    part(mid,y,-.152,w,head-y,.148,'#24221f','plain');
+    // The dark mullions and waist rails are in front of the reflections.
+    const facade=i===7?'#889389':i===8?'#595c53':i<=2?'#57595a':'#466260';
+    for(let j=0;j<4;j++){
+      const v=l+w*(j+.5)/4;
+      part(v,y,-.074,w/4-.044,head-y-.026,.053,facade,'dquPane');
+      trim(l+w*j/4,y,.001,.043,head-y,.064,colour);
+      if(i===4||i===5){
+        // Light leaves and flower decals at staggered heights.
+        const x=1.1+.37*Math.cos(j*5+i);
+        for(let k=0;k<5;k++){
+          const t=k*2*Math.PI/5;
+          part(v+.063*Math.sin(t),y+x+.063*Math.cos(t),-.037,.066,.069,.018,'#e1ddc9','plain');
+        }
+      }
+    }
+    for(const h of [y,head-.064])trim(mid,h,0,w,.067,.072,colour);
+    if(i===2||i===3||i===7||i===8){
+      for(const s of [-1,1])trim(mid+s*.098,y+.917,.046,.036,.468,.043,brass);
+      part(mid,y-.069,.222,w*.598,.051,.712,i===3?'#851d14':'#433a33','plain');
+    }else trim(mid,y+.421,0,w,.032,.047,colour);
+    if(i===3||i===6){
+      // Tile spandrel over a segmental arch. Two straight shoulders frame
+      // the curved insert. Use the same parametric edge for both colours.
+      const base=head+.392,R=w*.269;
+      part(mid,head,-.108,w,1.928,.101,'#42332d','plain');
+      for(let j=-1;j<=1;j++)trim(mid+j*w*.24,head,-.044,.036,.968,.042,rim);
+      trim(mid,base-.026,-.037,w,.04,.039,rim);
+      const p=(t,dy)=>at(mid-t,base+dy,.116);
+      const f=t=>.498*Math.max(0,1-(t/R)**2);
+      const n=compact?18:36;
+      for(let j=0;j<n;j++){
+        const a=w*(j/n-.5),b=w*((j+1)/n-.5);
+        B.quad(p(a,f(a)),p(b,f(b)),p(b,1.604),p(a,1.604),N,uv,W.lin(cream));
+        B.quad(p(a,f(a)-.052),p(b,f(b)-.052),p(b,f(b)),p(a,f(a)),N,uv,W.lin(rim));
+      }
+      if(i===6)trim(mid,head-.145,.045,w*.753,.051,.016,'#b82d1e');
+    }else if(i===4||i===5){
+      part(mid,head,-.079,w,.582,.334);
+      part(mid,head+.581,-.141,w,1.46,.122,'#503432','plain');
+      for(let j=1;j<5;j++)trim(l+w*j/5,head+.575,-.043,.034,1.444,.089,rim);
+      trim(mid,head+1.19,-.061,w,.04,.088,rim);
+    }else{
+      part(mid,head,-.048,w,1.984,.351,i===7?cream:i===8?'#26242a':'#493334',i===7?'schoolTile':'plain');
+      if(i===7)label('Knowing Café',mid,head+.559,.169,w*.89,.434,{serif:true,fg:'#352720',glow:.34});
+      if(i===8){
+        label('',mid,head+.937,.16,w,1.836,{bg:'#26242a',draw:star});
+        trim(mid-w*.36,y+.087,.057,.874,1.969,.112,'#c2b9a3');
+        label('',mid-w*.36,y+1.067,.129,.799,1.89,{bg:'#392727',draw:board});
+        // Circular projecting blade between the café and its neighbour.
+        trim(l-.201,head+.668,.483,.106,.061,.667);
+        const [x,z]=shopPoint(l-.201,.812);
+        const point=(r,j,d)=>at(l-.201+d,head+.405+r*Math.sin(j*Math.PI/10),.812+r*Math.cos(j*Math.PI/10));
+        for(let j=0;j<20;j++)for(const s of [-1,1]){
+          const u=s*.081;
+          const q=[point(0,j,u),point(.346,j,u),point(.346,j+1,u),point(0,j+1,u)];
+          B.quad(...(s>0?q.reverse():q),[-s*N[2],0,s*N[0]],uv,W.lin('#22589a'));
+        }
+        for(const s of [-1,1])W.sign('A',x-s*.086*N[2],head+.405,z+s*.086*N[0],yaw-s*Math.PI/2,.463,.478,
+          {fg:'#ed3121',pixelsPerMetre:88});
+      }
+      if(i===2){
+        for(let k=0;k<38;k++)trim(l+.06+k*(w-.12)/37,head,.144,.031,1.95,.044,'#2d2626');
+        label('',mid,head+.994,.191,w*.974,1.876,{draw:wine});
+      }
+      if(i===1)for(let j=-1;j<=1;j++){
+        const v=mid+j*.838;
+        part(v,head+.38,.173,.68,1.224,.048,['#c09d66','#d6c6af','#904438'][j+1],'plain');
+        trim(v,head+.54,.222,.183,.622,.038);
+        trim(v,head+1.16,.222,.081,.257,.04);
+        trim(v,head+.679,.246,.158,.235,.025,'#c3a873');
+      }
+    }
+  }
+}
+export function yihuShops(W,compact){
+  row(W,compact);
+  return shopCourt(W,compact);
+}

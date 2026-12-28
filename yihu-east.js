@@ -2,7 +2,7 @@
 import {frontage,bins} from './yihu-service.js';
 import {eastBrick,booth} from './yihu-junction.js';
 import {yards,lots,eastEdge,sevenRoof} from './yihu-east-plan.js';
-import {crest} from './yihu-one-garden.js';
+import {crest,digit} from './yihu-one-garden.js';
 import {blooms} from './yihu-pair-garden.js';
 import {speedDisc,chain,patch} from './yihu-drive-garden.js';
 import {globe} from './lakeside-verge.js';
@@ -141,11 +141,14 @@ function alley(W,items){
     items.push({k:2,x,z:878.23+i*1.275,s:1.17,c:i%3?[.451,.684,.225]:[.437,.175,.184]});
   // Small glazed guard booth across 倚湖路, in front of the trees.
   booth(W,505.671,924.796);
+  const guard=W.buf('plain',505.67,924.8),base=ground(505.671,924.796)+.541;
+  for(const [x,n] of [[505.82,5],[505.52,8]])
+    digit(guard,n,(u,v)=>[x-u*.336,base+v*.336,924.043],[.61,.021,.015],[0,0,-1]);
   for(const [a,b] of [[502.64,504.48],[506.764,508.503]])
     shrubs(items,a,b,924.213,1.168);
-  for(const x of [503.618,520.426,525.67,532.363,545.14,434.74,442.86,449.233])
+  for(const x of [503.618,520.426,525.67,532.363,539.99,434.74,442.86,449.233])
     items.push({k:0,x,z:930.413,s:.961,crown:1});
-  for(const [a,n] of [[430,9],[508.5,14]]){
+  for(const [a,n] of [[430,9],[508.5,12]]){
     const z=a<500?923.096:923.203;
     for(let i=0;i<=n;i++){
       const x=a+i*2.8,y=ground(x,z)+.121;

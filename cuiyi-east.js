@@ -6,7 +6,18 @@ import {qingluDoors} from './qinglu-doors.js';
 import {compactWalkupShell,compactWalkupGarden} from './qingyi-fronts.js';
 
 const before='994,-4612,-1302,-4620';
-const turn=[994,-4665,930,-4665,912,-4664,894,-4659,878,-4652,860,-4642,842,-4632,823,-4623,803,-4617,780,-4613,-1302,-4620];
+// Keep the photographed eastern approach and follow the older aerial
+// through the western beds. Long landings meet all three path doors.
+export const west576=[
+  [-130.2,-462],[-124.9,-463.1],[-119,-463.4],[-103,-463.2],[-98,-463.2],
+  [-93,-464.3],[-89,-465.1],[-84,-464.5],[-78,-462.9],[-73,-463.2],[-69,-462.4],
+  [-66,-461.1],[-62,-460.7],[-58,-461.3],[-51,-463.7],[-46,-465.1],[-42,-465.1],
+  [-32,-463.2],[-23,-462.4],[-13,-461.8],[-3,-461.8],[1,-462.6],[7,-463.5],
+  [20,-462.4],[28,-463.5],[33,-461.7],[36,-461.6],[40,-462.5],[51,-462.7],
+  [55,-462],[62,-461.8],[66,-461.5],[78,-461.3]
+];
+const turn=[994,-4665,930,-4665,912,-4664,894,-4659,878,-4652,860,-4642,
+  842,-4632,823,-4623,803,-4617,...west576.slice().reverse().flat().map(t=>Math.round(t*10))];
 export const path576=B=>B.join()===before?turn:B;
 export function cuiyiEastSite(D){
   if(D.cuiyiEast||D.roads?.[576]?.[5]?.join()!==before||D.roads[580]?.[4]!=='绿怡东路'||!D.items)return D;

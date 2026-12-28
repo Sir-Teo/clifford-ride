@@ -1,4 +1,4 @@
-export function courtProfile(i,name,line,north,south,owners,width){
+export function courtProfile(i,name,line,north,south,owners,width,west=6.47){
   const before=[...line.slice(0,2),...line.slice(-2)].join(),key=line.map(x=>x/10).join();
   const fitted=r=>r?.n===name&&r.w===4.6&&r.p?.join()===key;
   const axis=x=>{
@@ -7,7 +7,7 @@ export function courtProfile(i,name,line,north,south,owners,width){
     return (line[j-1]+(line[j+1]-line[j-1])*(x*10-line[j-2])/(line[j]-line[j-2]))/10;
   };
   const left=-116,right=90;
-  const edge=x=>Math.min(6.47-(6.47-width)*Math.min(1,Math.max(0,(x+14)/10)),
+  const edge=x=>Math.min(west-(west-width)*Math.min(1,Math.max(0,(x+14)/10)),
     2.34+Math.min(x-left,right-x)*1.12);
   return {i,name,line,before,fitted,north,south,owners,edge,axis,left,right};
 }

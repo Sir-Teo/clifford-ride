@@ -1,0 +1,36 @@
+# Garden paths and roadside stops in northern 祈福新邨
+
+The 3 May 2017 Baidu photographs establish the fixtures and planting at the ends of the paths. The curves under the trees, heights and colours are estimates. All the changes stay inside the main estate polygon. The closest points of paths 575 and 576 are 358 m and 378 m inside the boundary, respectively.
+
+## 575 between 绿怡十六街 and 绿怡十七街
+
+[Look west from 绿怡东路](../index.html#survey/97/-523.8/270/-4/61/2.3). The [northern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030939192859B&from=PC) shows brick paving curving around a low, dark planting bed, clipped hedges and parallel parking. The [southern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030939167949B&from=PC) looks past the entrance steps to the same fork. Its [right edge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030939167949B&from=PC) shows a cluster of slender stems. The model interprets these as bamboo. Neither species nor exact planter shape is certain.
+
+The [western](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227757/427181), [central](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227757/427182) and [eastern](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227757/427183) Esri Wayback tiles show the narrow path between the parallel residential rows. The [western lawn in a second edition](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227757/427181) supports retaining the dead end at x −84.9. No connection to 祈福大道 has been assumed.
+
+The old straight 4.6 m service road is now a 188.70 m walk of estimated width 1.8 m. Cruise uses the adjacent streets. The bicycle follows the wider southern fork. Shorter rose-coloured pavers complete the northern branch. Sampling both edges and the centre in two-metre spans gives a maximum modelled grade of 14.55% on the western hillside. The final ten metres run nearly straight to limit the slope across a wheel track.
+
+The [view south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705030939192859B&from=PC) and [view north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800011705030939154839B&from=PC) show short white bars across 绿怡东路 beside the parked cars. The [crossing](../luyi-crossings.js) lies near z −522.9. White bars 1.94 m long use the same tyre wear and pavement heights as the longer zebra crossings.
+
+## 576 and the two shelters
+
+The [eastern approach](cuiyi-east.md) retains its curved entry, pavement and planting. Esri’s [west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427181), [middle](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427182) and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427183) tiles show the western bends. The 2 m wide path now runs 233.24 m and serves the same three eastern stairwells. Its widest two-metre grade change is 9.47%. The [west opening](../index.html#survey/-133/-462/105/-5/67/2.3) slopes between garden paving and 祈福大道.
+
+| Site | Evidence from both directions |
+| --- | --- |
+| Just south of 576 | [Shelter and rolled roof](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030946031639B&from=PC) and [notice case](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030946004029B&from=PC) |
+| South of 绿怡七街 | [Silver frame and end panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030956351569B&from=PC) and [notice case](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030956323049B&from=PC) |
+| Booth near 绿怡六街 | [Cream panelled front](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030956323049B&from=PC) and [side opening](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030956303319B&from=PC) |
+
+The [two shelters](../luyi-stops.js) have tubular frames, curved blue-green roofs, a rear bench and a separate metal notice case. The panel lettering is too small to transcribe. Estimated centres at z −458.62 and −100.25 follow the camera bearings and available pavement. The booth stands at (−121.2, −87.52) with paired sliding panes and a small red plaque. Exact uses and current services are unknown.
+
+[Yellow bars looking south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705030956351569B&from=PC) and [north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_12&z=5&sid=09004800011705030956323049B&from=PC) locate a second crossing on 祈福大道 near z −103.1. Its estimated 1.52 m bars are shorter than those on 绿怡东路. Neither site has a visible transverse stop line. Automated pedestrians require two metres of continuous raised pavement on both sides of their landing. The shelter frame interrupts one landing and the lowered slabs at 575 interrupt the other. Both crossings remain visible to riders.
+
+## Seventh and Eighth Street signs
+
+- At 绿怡七街, the [green number 7](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030938081429B&from=PC) and [red disc](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030938081429B&from=PC) face the east approach. The west end shows a [blue arrow](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030956351569B&from=PC) above a [20](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030956351569B&from=PC).
+- At 绿怡八街, the [red disc](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030956398689B&from=PC) faces west. [Another angle](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705030956411799B&from=PC) shows the green plate behind the disc. The number 8 is inferred from the mapped street because the lettering is in deep shade. The east end has a [blue arrow](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030938138829B&from=PC) over a [20](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030938138829B&from=PC). A [diagonal speed strip](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030938138829B&from=PC) precedes the black saloon. The 18 black and yellow sections span 3.2 m, with an estimated 5 cm crest at (80.88, −150.69), clear of the bend. The adjacent yellow table on 绿怡东路 is already present.
+
+The period controls are visual evidence only. Mapped traffic directions remain unchanged. Both graphics modes share the physical geometry. Run `node --test tests/cuiyi-walk.test.mjs tests/cuiyi-grade.test.mjs tests/speed-humps.test.mjs tests/zebra-paint.test.mjs` to check approach slopes, kerb openings, signs, clearance, paint and tyre contact. The browser survey rode roads 8, 575, 576, 580, 589, 590 and 591 in both directions in each mode.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Source images remain with the publishers.

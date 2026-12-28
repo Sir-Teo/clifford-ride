@@ -1,12 +1,21 @@
-// 绿怡九街 and 十一街. Both run eastwards with parked cars to the south,
+// 绿怡七街 to 十一街, except 十街. All have angled parking to the south,
 // but only 十一街 has a row of five-storey walk-ups on the north side.
-import {nineDetails} from './luyi-nine-details.js';
+import {sevenDetails} from './luyi-seven.js';
+import {nineDetails,apronLinks} from './luyi-nine-details.js';
 import {courtProfile,courtShoulder} from './cuiyi-shoulder.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
 import {rowGardens} from './luyi-courts.js';
 import {courtSigns} from './cuiyi-signs.js';
 
+const seven=courtProfile(589,'绿怡七街',
+  [-1288,-1140,-1240,-1140,-1210,-1144,-1130,-1168,-1080,-1173,830,-1178,870,-1174,940,-1143,965,-1134,981,-1132],
+  [-107.5,-94.3,-82.1,-72.2,-59.9,-50,-37.8,-27,-19.8,-12.6,-9,1.8,9,16.2,19.8,27.1,42.3,59.9,70.9,85],
+  [-74.7,-63.8,-57.7,-46.8,-32.6,-23.7,-10.1,-1.2,12.4,21.3,70.8,88.4],[],5.82,6.1);
+const eight=courtProfile(590,'绿怡八街',
+  [-1289,-1455,-1240,-1455,-1210,-1459,-1130,-1492,-1080,-1498,830,-1507,870,-1503,940,-1460,965,-1450,982,-1447],
+  [-105.8,-102.2,-91.4,-87.8,-77,-69.8,-66.2,-55.4,-51.8,-41,-28.9,-18.9,-6.8,3.2,15.4,25.4,41.7,59.3,70.2,87.8],
+  [-104.3,-94.3,-82.1,-72.2,-59.9,-50,-34.2,-27,-19.8,-12.6,-5.4,1.8,9.1,16.2,19.8,27.1,42.3,59.9,70.9,88.5],[],5.74,5.68);
 const nine=courtProfile(592,'绿怡九街',
   [-1291,-1805,-1240,-1805,-1210,-1809,-1130,-1829,-1080,-1832,830,-1842,870,-1839,940,-1808,965,-1799,983,-1797],
   [-104.7,-101.1,-93.9,-86.7,-79.5,-68.7,-65.1,-57.9,-47.1,-39.9,-27.8,-17.9,-5.6,4.2,13.2,26.4,42.7,60.3,71.3,88.9],
@@ -17,8 +26,8 @@ const eleven=courtProfile(594,'绿怡十一街',
   [-101.3,-73.6,-45.35,-17.05,14.1,46.2,78.2],
   [-105.4,-98.2,-91,-83.8,-80.2,-73,-65.8,-58.6,-47.8,-40.6,-28.6,-18.6,-6.3,3.5,15.8,25.8,42,59.6,70.6,84.7],
   [[84,812],[85,810],[86,809],[87,811],[88,814],[89,813],[90,808]],5.94);
-const streets=[nine,eleven];
-export const nineProfile=i=>i===592?nine:i===594?eleven:null;
+const streets=[nine,eleven,seven,eight];
+export const nineProfile=i=>i===592?nine:i===594?eleven:i===589?seven:i===590?eight:null;
 export function nineLine(i,line){
   const s=nineProfile(i);
   return s&&line.join()===s.before?s.line:line;
@@ -30,12 +39,19 @@ export function luyiNineSite(D){
   // the bins and the signs. Spread displaced shrubs along the same row.
   const used=new Map();
   const items=D.items.map(t=>{
+    // Two original garden trees with underplanting were in the newly
+    // identified roof. Replant them in the adjoining common garden.
+    if(t[0]>=-1072&&t[0]<=-853&&t[1]>=-1070&&t[1]<=-919&&t[2]<=2)
+      return [t[0]+1384,t[1]-58,...t.slice(2)];
     const [X,Z,k]=t;
+    if(X===930&&Z===-1165&&k===3)return [930,-1206,k,t[3]];
+    if(X===-1209&&k===1&&(Z===-1057||Z===-918))return [X,Z,0,Z===-1057?137:123];
     if(k>2||X< -1210||X>930)return t;
-    const s=Z>=-2545&&Z<=-2400?eleven:Z>=-1894&&Z<=-1758?nine:null;
+    const s=Z>=-2545&&Z<=-2400?eleven:Z>=-1894&&Z<=-1758?nine:
+      Z>=-1554&&Z<=-1400?eight:Z>=-1234&&Z<=-1092?seven:null;
     if(!s)return t;
     let x=X/10;
-    const north=Z<(s===eleven?-2450:-1800);
+    const north=Z<(s===eleven?-2450:s===nine?-1800:s===eight?-1450:-1140);
     const doors=north?s.north:s.south,key=s.i*4+(north?1:0)+(k===2?2:0);
     const row=used.get(key)||[];
     const clear=u=>u>=-121&&u<=(k===2?89.8:87.5)&&!doors.some(g=>Math.abs(u-g)<1.68)&&
@@ -52,8 +68,8 @@ export function luyiNineSite(D){
   return {...D,luyiNine:true,items};
 }
 export function nineLift(x,z){
-  if(x< -116||x>90||z< -251||z> -172)return 0;
-  const s=z> -210?nine:eleven,u=z-s.axis(x);
+  if(x< -116||x>90||z< -251||z> -105)return 0;
+  const s=z> -129?seven:z> -165?eight:z> -210?nine:eleven,u=z-s.axis(x);
   return u>=2.24&&u<=s.edge(x)?.13:0;
 }
 export function nineCut(x,z,i){
@@ -62,7 +78,8 @@ export function nineCut(x,z,i){
 }
 export function nineGarden(x,z,X,Z){
   return Math.min(x,X)>=-114&&Math.max(x,X)<=95&&Math.abs(z-Z)<.4&&
-    (z>=-258.4&&z<=-255.2||z>=-241.6&&z<=-239.4||z>=-192.1&&z<=-189.2||z>=-175.4&&z<=-173.1);
+    (z>=-258.4&&z<=-255.2||z>=-241.6&&z<=-239.4||z>=-192.1&&z<=-189.2||z>=-175.4&&z<=-173.1||
+     z>=-157.1&&z<=-155.9||z>=-142.4&&z<=-139.9||z>=-125.9&&z<=-123.3||z>=-110&&z<=-106.1);
 }
 let blocked=()=>false;
 export const atNineDoor=t=>blocked(t);
@@ -77,12 +94,19 @@ export function luyiNine(W,compact,plans){
   for(const s of streets){
     if(!s.fitted(W.roads[s.i]))continue;
     if(!compact&&s===eleven)courtEntrances(W,s.axis,s.edge,s.i);
-    courtShoulder(W,{...s,drains:s===nine?[-94.7,-67.2,-27.1,1.1,42.6,73.3]:[-97.1,-62.8,-16,9.1,34.2,72.3]});
+    const drains=s===nine?[-94.7,-67.2,-27.1,1.1,42.6,73.3]:s===eleven?[-97.1,-62.8,-16,9.1,34.2,72.3]:
+      s===seven?[-112,-83.65,-39.7,-19.74,25.18,59.2,76.81]:[-109,-76.98,-53.57,-8.58,30.73,51.75,83.11];
+    courtShoulder(W,{...s,drains});
     courtSigns(W,s);
     const arches=rows.filter(t=>t?.roadIndex===s.i).map(t=>nineCourt(t,W.ground))
       .filter(Boolean).sort((a,b)=>a.x-b.x);
-    items.push(...rowGardens(W,arches),...parking(s));
-    nineDetails(W,s,arches);
+    items.push(...rowGardens(W,arches));
+    apronLinks(W,s,arches);
+    if(s===seven||s===eight)items.push(...sevenDetails(W,s,arches));
+    else{
+      items.push(...parking(s));
+      nineDetails(W,s,arches);
+    }
   }
   return items;
 }
@@ -93,9 +117,13 @@ export function nineCourt(l,ground){
   const s=nineProfile(l?.roadIndex);
   if(!s||l.street!==s.name||l.type!=='row')return;
   const {door:e,cx,span}=l,north=e.nz>0,x=e.x;
-  const moved=s===eleven&&x>80,depth=north?2.33:moved?3.25:e.run-.05;
+  // Six villas facing Seventh have a projecting 3 m wing alongside
+  // the recessed door. Carry the arch to the front of both wings.
+  const recess=s===seven&&!north&&e.z> -107;
+  const moved=s===eleven&&x>80||recess,depth=north?s===seven&&x>80?3.34:2.33:recess?4.06:moved?3.25:e.run-.05;
   const z=e.z+e.nz*depth,y=north||moved?ground(x,z)+.056:e.y;
   const c={north,moved,left:cx-span/2,right:cx+span/2,e,x,z,y,base:l.base};
+  if(north&&s===seven&&x< -90)c.screen='#206451';
   if(!north){
     // Clip each path at the parking strip, including the sharp taper at
     // the eastern end. The former walks carried on underneath the slab.

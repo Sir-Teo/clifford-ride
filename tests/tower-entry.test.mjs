@@ -57,8 +57,8 @@ test('entrances sit outside numbered blocks, on the correct level and clear of t
 test('every plate samples its own upright cell and faces away from the lobby',()=>{
   const names=towers.map(t=>t.name).filter(Boolean);
   const uv=lobbyPlates(names,{fillRect(){},strokeRect(){},fillText(){}});
-  assert.equal(uv.size,42);
-  assert.equal(new Set([...uv.values()].map(cell=>JSON.stringify(cell))).size,42);
+  assert.equal(uv.size,45);
+  assert.equal(new Set([...uv.values()].map(cell=>JSON.stringify(cell))).size,45);
   for(const {lobby:e} of towers){
     if(!e)continue;
     let count=0;

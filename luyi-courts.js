@@ -44,6 +44,7 @@ function screen(site,c,a,b,order,plants){
     const p=(x,H)=>[x,h+H,z];
     const H=tall?1.77:1.58;
     const pts=[p(u,.7),p(v,.7),p(v,H),p(u,H)];
+    if(c.screen)skirt((u+v)/2,.7,-.027,v-u,H-.7,.022,c.screen);
     glass.quad(...(north?pts:pts.reverse()),[0,0,side],[[0,0],[1,0],[1,1],[0,1]],
       lin(frost[order%frost.length]));
     skirt(u,.7,0,.018,H-.68,.029,soot,'metal');

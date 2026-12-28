@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import map from '../data/map.json' with {type:'json'};
+import {mapFootprints} from '../ride-charts.js';
+import {yihuShops} from '../yihu-shops.js';
+import {shopRoof,shopRing,shopPlan,shopLift,axis,brick} from '../yihu-shops-plan.js';
+import {obstructedParking} from '../parking-clearance.js';
+import {blocksTravelLane,roadIndex} from '../navigation.js';
+
+W.setData(data);W.prepRoads();
+const {D,ground,roads}=W;
+const {roadH}=roadIndex(roads);
+const estate=W.pts(data.estate[0]),zone=W.pts(data.zones.find(t=>t[0]==='祈福新邨倚湖湾')[3]);
+function check(x,z){
+  assert.ok(W.inside(estate,x,z)&&W.inside(zone,x,z),[x,z].join());
+}
+const cars=D.yihuShops.cars;
+function clear(x,z,pad=0,ignore){
+  for(const t of cars)if(t!==ignore){
+    const dx=x-t[0]/10,dz=z-t[1]/10,c=Math.cos(t[3]/100),s=Math.sin(t[3]/100);
+    assert.ok(Math.abs(dx*c-dz*s)>1.08+pad||Math.abs(dx*s+dz*c)>2.5+pad,[x,z,t[0],t[1]].join());
+  }
+}
+
+test('the May 2017 shop terrace fits entirely within 倚湖湾 and is selectable on the map',()=>{
+  assert.equal(shopPlan(D),D);
+  const stale={...D,yihuShops:null,yihuRise:null};
+  assert.equal(shopPlan(stale),stale);
+  assert.deepEqual(mapFootprints(W).at(-1),shopRing);
+  assert.deepEqual(map.footprints.at(-1),shopRing);
+  assert.equal(map.D.floorsByRoof.at(-1),1);
+  for(const [i,[x,z]] of shopRing.entries()){
+    const [X,Z]=shopRing[(i+1)%4];
+    for(let j=0;j<=140;j++){
+      const u=x+(X-x)*j/140,v=z+(Z-z)*j/140;
+      check(u,v);
+      assert.ok(W.roadGap(u,v)>4.6);
+      assert.ok(ground(u,v)>shopRoof(ground).lo);
+      clear(u,v);
+    }
+  }
+});
+
+test('six cars sit off the lane after trunk clearance, on either side of the paved strip',()=>{
+  const invalid=obstructedParking(D.items),cut=W.kerbCuts(D.bays);
+  assert.equal(cars.length,6);
+  for(const t of cars){
+    assert.ok(!invalid(...t)&&D.yihuDrive.paint.has(t));
+    const [u,v,,a]=t,x=u/10,z=v/10,c=Math.cos(a/100),s=Math.sin(a/100);
+    assert.ok(!blocksTravelLane(x,z,roadH,a/100));
+    assert.ok(cut(x,axis(x)+2.75,roads[19],.1));
+    for(const d of [-2.47,0,2.47])for(const l of [-1.06,1.06]){
+      const X=x+d*s+l*c,Z=z+d*c-l*s;
+      check(X,Z);clear(X,Z,0,t);
+      assert.ok(W.roadGap(X,Z)>.064);
+      assert.equal(shopLift(X,Z),.12);
+    }
+  }
+  for(let x=brick[0];x<=brick[1];x+=.071)for(const t of [-2.74,0,2.74]){
+    check(x,axis(x)+t);
+    assert.equal(shopLift(x,axis(x)+t),.164);
+  }
+  for(const x of [brick[0]-.02,brick[1]+.02])assert.equal(shopLift(x,axis(x)),0);
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' shows eight separate openings and keeps all street furniture clear',()=>{
+  const tops=[],walls=[],signs=[],cells={};
+  let panes=0;
+  const part=(m,x,y,z)=>{
+    check(x,z);
+    assert.ok(Number.isFinite(y));
+    if(m==='dquPane')panes++;
+  };
+  const items=yihuShops({...W,tops,walls,box:part,cyl:part,
+    buf:key=>cells[key]??=new W.Buf(),
+    sign:(text,...args)=>{part(null,...args);signs.push(text)},
+    solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.min(w,d)/2)}},compact);
+  assert.deepEqual(tops,[shopRoof(ground)]);
+  assert.equal(panes,32);
+  assert.deepEqual(signs.filter(t=>/^\d+$/.test(t)),['35','38','39','40']);
+  assert.ok(signs.includes('Knowing Café'));
+  assert.equal(items.filter(t=>t.k===5).length,2);
+  for(const {x,z,k} of items){check(x,z);clear(x,z,k===5?.72:.25)}
+  for(const [x,z,X,Z] of walls)for(let j=0;j<=24;j++){
+    const u=x+(X-x)*j/24,v=z+(Z-z)*j/24;
+    check(u,v);clear(u,v);
+    assert.ok(W.roadGap(u,v)>2.6);
+  }
+  for(const B of Object.values(cells)){
+    assert.ok(B.P.subarray(0,3*B.nv).every(Number.isFinite));
+    assert.ok(B.I.subarray(0,B.ni).every(i=>i<B.nv));
+  }
+});

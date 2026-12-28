@@ -3,6 +3,7 @@ import test from 'node:test';
 import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
+import {luyiServiceRoof,luyiServiceRing} from '../luyi-seven-plan.js';
 import {compactLuyi} from '../luyi-compact.js';
 import {luyiSiteIndex} from '../luyi-site.js';
 import {compactNine,luyiNine,luyiNineSite,nineCourt,nineCut,nineGarden,
@@ -21,10 +22,11 @@ function environment(){
 const compact=environment(),full=environment(),estate=W.pts(W.D.estate[0]);
 compactNine(compact,roofs);
 const items=luyiNine(compact,true,compactRows.houses.values());
-full.tops=compact.tops.map(({walkup,cuiyi,p,lo})=>({walkup,cuiyi,p,lo}));
+const paired=compact.tops.filter(t=>t.walkup);
+full.tops=paired.map(({walkup,cuiyi,p,lo})=>({walkup,cuiyi,p,lo}));
 const detailed=luyiNine(full,false,rows.values());
 
-test('the seven paired walk-ups and the two eastern corner rooms match in both modes',()=>{
+test('the paired walk-ups and the eastern corner rooms match in both modes',()=>{
   assert.equal(luyiNineSite(W.D),W.D);
   const fallback={...environment(),D:data};
   compactNine(fallback,roofs);
@@ -36,8 +38,8 @@ test('the seven paired walk-ups and the two eastern corner rooms match in both m
   assert.equal(nineCut(0,-213,593),false);
   assert.equal(nineGarden(0,-213,11,-213),false);
   assert.deepEqual(items,detailed);
-  assert.deepEqual(compact.tops.map(t=>t.bi),[84,85,86,87,88,89,90]);
-  for(const t of compact.tops){
+  assert.deepEqual(paired.map(t=>t.bi),[84,85,86,87,88,89,90]);
+  for(const t of paired){
     const {x,z,nz}=t.walkup;
     assert.ok(nz>.99&&nineCut(x,z,594)&&nineGarden(x-2,z,x+2,z));
     assert.equal(t.cuiyi.roadIndex,594);
@@ -45,14 +47,51 @@ test('the seven paired walk-ups and the two eastern corner rooms match in both m
   }
   for(const {boxes,mesh,fits,mats} of [compact,full]){
     assert.ok(mats.courtScreen.transparent&&mesh.courtScreen.nv>900);
-    assert.equal(fits.filter(([model,x,,z])=>model===3&&x>89&&z>-242).length,6);
+    assert.equal(fits.filter(([model,x,,z])=>model===3&&x>89&&z>-242&&z< -170).length,6);
     for(const [,x,y,z,w,h] of boxes)assert.ok(w>0&&h>0&&Number.isFinite(y)&&W.inside(estate,x,z));
     for(const b of Object.values(mesh))for(let i=0;i<3*b.nv;i+=3)
       assert.ok(Number.isFinite(b.P[i+1])&&W.inside(estate,b.P[i],b.P[i+2]));
   }
 });
 
-for(const i of [592,594]){
+test('the louvred building has one three-level roof and four collision edges inside 绿怡居',()=>{
+  const outline=W.pts(data.zones.find(t=>t[0]==='祈福新邨绿怡居')[3]);
+  const roof=luyiServiceRoof(W.ground);
+  assert.equal(roof.floors,3);
+  assert.equal(roof.name,'');
+  assert.equal(roof.p,luyiServiceRing);
+  for(const [x,z] of roof.p){
+    assert.ok(W.inside(estate,x,z)&&W.inside(outline,x,z));
+    assert.ok(W.roadGap(x,z)>7.9);
+    const h=W.ground(x,z);
+    assert.ok(h>=roof.lo&&roof.top-h>9.5&&roof.top-h<11.5);
+  }
+  for(const [X,Z] of W.D.items)assert.ok(!W.inside(roof.p,X/10,Z/10));
+  for(const {tops,walls,boxes} of [compact,full]){
+    assert.deepEqual(tops.filter(t=>t.p===luyiServiceRing),[roof]);
+    for(const [i,p] of roof.p.entries()){
+      const edge=[...p,...roof.p[(i+1)%4]];
+      assert.equal(walls.filter(e=>e.join()===edge.join()).length,1);
+    }
+    assert.ok(boxes.some(([m,x,,z,w])=>m==='schoolTile'&&Math.abs(x+96.25)<.01&&z< -91&&w>21));
+    assert.ok(boxes.some(([m,x,,z,w,h])=>m==='metal'&&x< -107.2&&z===-94.25&&h>3.24));
+  }
+  assert.equal(items.filter(t=>t.k===0&&t.x>28&&t.x<64&&t.z> -108&&t.z< -90).length,8);
+  assert.equal(W.D.items.filter(([x,z,k])=>x===-1209&&(z===-1057||z===-918)&&k===0).length,2);
+});
+
+test('the six recessed doors on Seventh clear the projecting rooms on both sides',()=>{
+  const doors=Array.from(rows.values()).filter(t=>t.roadIndex===589&&t.cz> -115)
+    .map(t=>nineCourt(t,W.ground)).filter(t=>t.moved);
+  assert.equal(doors.length,6);
+  for(const g of doors){
+    assert.ok(g.z< -110.35&&g.z> -110.6);
+    assert.ok(g.e.z-g.z>4);
+    assert.ok(g.z-nineProfile(589).axis(g.x)-nineProfile(589).edge(g.x)>.91);
+  }
+});
+
+for(const i of [589,590,592,594]){
   const s=nineProfile(i),road=W.roads[i];
   const plans=Array.from(rows.values()).filter(t=>t.roadIndex===i);
   const gates=plans.map(l=>nineCourt(l,W.ground));
@@ -63,9 +102,9 @@ for(const i of [592,594]){
       const [x,z]=W.at(road,d);
       assert.ok(Math.abs(s.axis(x)-z)<1e-6&&W.inside(estate,x,z));
     }
-    assert.equal(plans.length,i===592?40:20);
+    assert.equal(plans.length,i===589?32:i===594?20:40);
     assert.deepEqual(gates,Array.from(compactRows.houses.values()).filter(t=>t.roadIndex===i).map(l=>nineCourt(l,W.ground)));
-    assert.equal(gates.filter(t=>!t.north).length,20);
+    assert.equal(gates.filter(t=>!t.north).length,i===589?12:20);
     for(const [b,plan] of rows)if(plan.roadIndex===i){
       assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estate,x,z)));
       assert.equal(plan.edges[plan.door.edge].kind,'front');
@@ -86,9 +125,14 @@ for(const i of [592,594]){
   });
   test(s.name+' supports all tyres and clears gate openings and the two riding lines',()=>{
     const cars=items.filter(t=>t.k===4&&Math.abs(t.z-s.axis(t.x))<8);
-    assert.equal(cars.length,i===592?16:18);
-    assert.equal(cars.at(-1).parkModel,0);
-    assert.ok(cars.at(-1).c[0]>.27);
+    assert.equal(cars.length,i<592?22:i===592?16:18);
+    assert.equal(cars.at(-1).parkModel,i===589?2:0);
+    if(i>=592)assert.ok(cars.at(-1).c[0]>.27);
+    else assert.ok(cars.at(-1).c[0]<.18);
+    if(i===590){
+      assert.ok(cars.every(q=>q.s<0&&q.x<77));
+      assert.ok(cars.every(q=>80.88-q.x>4.5));
+    }
     const frames=cars.map(({x,z,s})=>({x,z,c:Math.cos(s),sn:Math.sin(s)}));
     for(const a of frames){
       const {x,z,sn,c}=a;

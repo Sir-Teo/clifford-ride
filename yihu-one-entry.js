@@ -1,4 +1,4 @@
-// Southern lobbies of 倚湖湾 1–6. Recess the broad treads on the
+// Southern lobbies of 倚湖湾 1–12. Recess the broad treads on the
 // narrow forecourts so the bottom riser meets the mapped footprint.
 export const doorInset=e=>e.yihuDrive&&e.yihuDrive!==1126?1.78:0;
 export function oneDoor(e,box,buf,uv){
@@ -9,7 +9,7 @@ export function oneDoor(e,box,buf,uv){
   // Three broad treads and a darker threshold under the recessed doors.
   for(let i=0;i<3;i++){
     const d=1.98-i*.33;
-    const rise=e.yihuDrive>=1135?1.022:.54;
+    const rise=e.yihuDrive>=1132?1.022:.54;
     b('plain',0,-rise,d/2,6.56,rise+i*.105,d,i===2?'#ae9582':'#837261');
     b('metal',0,i*.105-.041,d,6.56,.032,.039,'#634e40');
   }

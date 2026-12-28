@@ -1,9 +1,10 @@
-// South and service elevations of 1–9座. The north side, high-level crown
+// South and service elevations of 1–12座. The north side, high-level crown
 // and both outer end walls retain the lake model. See docs/yihu-one.md.
 import {wallSeed} from './architecture.js';
 import {oneGarden} from './yihu-one-garden.js';
 import {driveGarden} from './yihu-drive-garden.js';
 import {pairGarden} from './yihu-pair-garden.js';
+import {riseTower} from './yihu-rise-plan.js';
 import {doorInset} from './yihu-one-entry.js';
 
 const white=[.84,.842,.814],sill=[.59,.574,.512],shade=[.364,.34,.298];
@@ -47,24 +48,29 @@ function wall(W,t,i){
 function balconies(W,t){
   const {l,face,panel,flat,screen,block,point}=wall(W,t,t.lobby.edge);
   const c=l/2,inset=doorInset(t.lobby),bi=t.lobby.yihuDrive||1124;
-  const east=bi>=1135,pair=bi===1126||bi===1128||east;
+  const rise=riseTower(bi),east=bi>=1132,pair=bi===1126||bi===1128||east;
   // Both ends of the longer front extend past the curved side bays.
   // The road drops over two metres along 8座. Close the uphill gap to
   // the tower datum independently from the level canopy and stairs.
   const floor=t.lobby.yihuDrive?t.lobby.y+.104-t.lo:0;
-  const bottom=east?Math.min(floor-2.17,-2.3):pair?Math.min(floor-.98,-1.4):-1.4;
+  const skirt=Math.min(floor-2.17,-2.3);
+  const bottom=rise?Math.min(skirt,...[0,l].map(s=>{
+    const [x,,z]=point(s,0);
+    return W.ground(x,z)-t.lo-.27;
+  })):east?skirt:pair?Math.min(floor-.98,-1.4):-1.4;
+  const head=rise?5.42+floor:5.42;
   // The two banks share a tall centre rib. Keep their ledge and top
   // guard continuous around the bend, including above the canopy.
   const left=c-4.12,right=c+4.12;
   panel(0,left,bottom,6.2,0,stone,'shoreStone');
   panel(right,l,bottom,6.2,0,stone,'shoreStone');
-  panel(left,right,5.42,6.2,0,stone,'shoreStone');
-  panel(left,right,bottom,5.42,-inset,[.135,.112,.087]);
+  panel(left,right,head,6.2,0,stone,'shoreStone');
+  panel(left,right,bottom,head,-inset,[.135,.112,.087]);
   panel(c-2.96,c+2.96,2.781+floor,4.86+(east?floor:0),.037-inset,glass,'foyer');
   if(inset){
-    flat(left,right,5.42,0,0,-inset,shade,false);
-    face(left,left,0,-inset,bottom,5.42,stone,'shoreStone');
-    face(right,right,-inset,0,bottom,5.42,stone,'shoreStone');
+    flat(left,right,head,0,0,-inset,shade,false);
+    face(left,left,0,-inset,bottom,head,stone,'shoreStone');
+    face(right,right,-inset,0,bottom,head,stone,'shoreStone');
   }
   block('plain',c,6.08,1.082,.265,88.32,2.19,white);
   for(const side of [-1,1]){
@@ -75,7 +81,7 @@ function balconies(W,t){
     const start=side<0?.62:east?l-6.37:l-3.45;
     if(east){
       for(const v of [start+.09,start+3.32]){
-        if(bi===1135&&side<0&&v>3)continue;
+        if(bi===1135&&side<0&&v>3||bi===1132&&Math.abs(v+1.213-c)<5.55)continue;
         panel(v,v+2.426,bottom,3.55,.028,[.131,.109,.085]);
         panel(v+.17,v+2.256,bottom,3.347,.051,[.063,.055,.044]);
         panel(v,v+2.426,3.981,5.584,.023,[.135,.114,.093]);
@@ -175,7 +181,7 @@ function balconies(W,t){
     block('plain',c+s*3.718,base,.997-inset,1.062,4.484+drop-base,2.082,'#dbd2c5');
     for(let j=-1;j<7;j++)panel(c+s*3.718-.525,c+s*3.718+.525,j*.634+drop,j*.634+.016+drop,2.044-inset,sill);
     block('plain',c+s*4.426,base,.135,.38,4.536+drop-base,.32,shade);
-    if(pair&&bi!==1137){
+    if(pair&&bi!==1137&&!rise){
       const u=c+s*3.718,d=2.056-inset,foot=floor+.39;
       // Two sculpted piers. Alternating volutes suggest the carved
       // vine panels without allocating a unique facade texture.
@@ -259,7 +265,7 @@ function service(W,t){
 
 export function oneTower(W,t,items){
   balconies(W,t);
-  if(t.lobby.yihuDrive>=1135)return;
+  if(t.lobby.yihuDrive>=1132)return;
   service(W,t);
   if(t.lobby.yihuOne)oneGarden(W,items);
   else if(t.lobby.yihuDrive===1126||t.lobby.yihuDrive===1128)pairGarden(W,t,items);

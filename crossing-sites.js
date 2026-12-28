@@ -1,10 +1,14 @@
 import {at,roads as worldRoads,D} from './world.js';
 import {roadIndex,seg,spatialHash} from './navigation.js';
+import {luyiStripe} from './luyi-crossings.js';
 import {zebraCrossings} from './tactile.js';
 
 // Use the actual painted line and the same pavement offset as life.js.
 // The two metres on either side let a walker enter or leave in either direction.
 function usable(road,d,blocked,things,roadH,bays){
+  // The north post of the Seven Street shelter and the dropped slabs
+  // at walk 575 interrupt the two metres of raised pavement used below.
+  if(luyiStripe(road,d))return false;
   const [x,z,tx,tz]=at(road,d),h=road.w/2,end=h+1.25;
   const step=road.len/Math.round(road.len/1.5);
   const first=Math.floor((d-2)/step),last=Math.ceil((d+2)/step);

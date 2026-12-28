@@ -1,7 +1,11 @@
+import {shopClear,shopLift} from './yihu-shops-plan.js';
+import {yihuShops} from './yihu-shops.js';
 import {turnLenses} from './indicators.js';
 import {laneTarget} from './junction-path.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {fountainPaving} from './lake-fountain.js';
+import {riseClear,riseLift} from './yihu-rise-plan.js';
+import {yihuRise} from './yihu-rise.js';
 import {eastClear,eastLift} from './yihu-east-plan.js';
 import {yihuEast} from './yihu-east.js';
 import {serviceClear,serviceLift} from './yihu-service-plan.js';
@@ -641,7 +645,7 @@ const yueLift=(x,z)=>D.yue&&x> -1080&&x< -480&&z>490&&z<865?
   apartmentApproachLift(x,z,D.yue.sites,ground):0;
 const atYihuCorner=yihuCorner(W.roads),westBend=atBend(D);
 const onPrivateGround=t=>
-  (D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
+  (D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
   W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
   blocksMetroBParking(t)||hedgeBlocked(t)||
@@ -774,6 +778,8 @@ if(westBend){
 }
 if(D.yihuService)walkItems.push(...yihuService(compactSite(S),compact));
 const eastGarden=D.yihuEast?yihuEast(compactSite(S),compact):[];
+if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
+if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
 laneSky.add(W.tops,extraRoofs);
 PO.setStreetSky(laneSky.finish());
@@ -808,6 +814,8 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(D.yihuShops){const h=shopLift(x,z);if(h)return ground(x,z)+h}
+  if(D.yihuRise){const h=riseLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;

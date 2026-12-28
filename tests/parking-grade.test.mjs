@@ -15,7 +15,13 @@ const raw=Float32Array.from(data.terrain.h,h=>h/20),H=raw.slice();
 const bays=[...parkingGrade(W.D,{...W.terr,H},W.box)];
 
 test('hill parking corrections stay local and reject different street and terrain data',()=>{
-  assert.equal(bays.length,60);
+  // Two generic bays on the bend were rebuilt with the 12座 car court.
+  const old=data.bays.filter(([x,z])=>x===7220&&z===8664||x===7144&&z===8772);
+  assert.equal(old.length,2);
+  assert.ok(old.every(t=>!W.D.bays.includes(t)));
+  assert.equal(bays.length,58);
+  assert.equal(parkingGrade({...W.D,bays:W.D.bays.concat(old)},
+    {...W.terr,H:raw.slice()},W.box).size,60);
   assert.equal(H.filter((h,i)=>h!==raw[i]).length,194);
   const other=raw.slice(),terrain={...W.terr,H:other};
   const roads=data.roads.map(r=>[...r.slice(0,5),r[5].concat(1)]);

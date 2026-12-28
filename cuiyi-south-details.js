@@ -2,7 +2,7 @@
 // leaning against the green screen at the entrance to Twelfth Street.
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
-function carCover({buf,ground},{x,z,s}){
+export function carCover({buf,ground},{x,z,s}){
   const Q=buf('white',x,z),c=Math.cos(s),a=Math.sin(s);
   const point=(v,u,h)=>{
     const X=x+v*a+u*c,Z=z+v*c-u*a;

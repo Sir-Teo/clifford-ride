@@ -76,6 +76,9 @@ export function nineDetails(W,s,arches){
   if(corner)eastRoom(W,corner,eleven);
   const bins=eleven?[-118.7,-118.01,62.55]:[-118.4,62.55];
   courtServices(W,s,eleven?[[91.38,-1.35],[-120.03,.354]]:[[91.44,-1.54],[-119.42,.47]],bins);
+}
+
+export function apronLinks(W,s,arches){
   // A short, flush connection follows the parking apron through each
   // opening. Its outer edge follows the local taper at the last house.
   const color=W.lin('#bcb3a0');

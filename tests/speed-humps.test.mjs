@@ -21,8 +21,8 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 70 rubber strips and 114 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,184);
+test('all 71 rubber strips and 114 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,185);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
@@ -327,7 +327,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const {luyiTables}=await import('../luyi-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const all=luyiTables(W.roads,crossings);
-  assert.equal(all.length,126);
+  assert.equal(all.length,127);
   assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612,843,867,1158,1182,1242,1308]);
   assert.deepEqual(all.filter(t=>t.r.i===698).map(t=>Math.round(t.z)),[70,-95,-344]);
   assert.deepEqual(all.filter(t=>t.r.i===48).map(t=>Math.round(t.x)),[1062,1100,1127,1128,1116,1112,1136,1170,1170]);
@@ -335,6 +335,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const stations=(id,axis='z')=>all.filter(t=>t.r.i===id).map(t=>Math.round(t[axis]));
   assert.deepEqual(stations(8),[-392,-336,-200,-71]);
   assert.deepEqual(stations(595,'x'),[82]);
+  assert.deepEqual(stations(590,'x'),[81]);
   assert.deepEqual(stations(5,'x'),[150,210,261,396,450,623,619]);
   assert.deepEqual(stations(620,'x'),[263,389,473,599]);
   assert.deepEqual(stations(241),[280,223]);
@@ -354,8 +355,8 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(599,'x'),[1,88]);
   assert.deepEqual(stations(647,'x'),[-187,-331]);
   assert.ok(strips.filter(s=>[17,18].includes(s.r.i)).every(s=>s.table));
-  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[22,36,18,18,18,18,18,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
-  const band=all.find(t=>!t.table);
+  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[18,22,36,18,18,18,18,18,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
+  const band=all.find(t=>!t.table&&t.r.i===593);
   assert.equal(band.r.n,'绿怡十街');
   assert.equal(band.diagonal,true);
   assert.equal(band.count,22);

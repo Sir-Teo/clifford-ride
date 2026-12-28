@@ -1,9 +1,10 @@
 import * as T from './lib/three.module.min.js';
 import {Buf,at,buf,rng} from './world.js';
+import {luyiStripe} from './luyi-crossings.js';
 import {zhongyunRed} from './zhongyun-verge.js';
 import {staticRange} from './static-range.js';
 
-const length=3.2,width=.45,pitch=.95;
+const width=.45,pitch=.95;
 
 // Eight paint samples in one atlas. Combine small aggregate pits with larger
 // chips, ragged edges and lengthwise scuffing along the direction of travel.
@@ -52,6 +53,8 @@ function clip(poly,axis,bound,sign){
 }
 
 export function paintCrossing(batch,road,d,bed){
+  const localLength=luyiStripe(road,d),length=localLength||3.2;
+  const yellow=localLength&&road.i===8;
   const [x,z,tx,tz]=at(road,d),half=road.w/2,radius=half+length/2;
   // world.ribbon stores each whole road in the batch of its first point.
   const material=road.c<5||/大道/.test(road.n)?'road':'lane';
@@ -93,7 +96,7 @@ export function paintCrossing(batch,road,d,bed){
         const track=Math.abs((v+half)%lane-lane*.5)-.76;
         const light=tint*(1-.14*Math.exp(-track*track/.095));
         batch.v(x+tx*u-tz*v,y+.014,z+tz*u+tx*v,0,1,0,.5+flip*u/length,
-          (row+.5+.98*(v-o)/width)/8,light,light,light);
+          (row+.5+.98*(v-o)/width)/8,light,yellow?.69*light:light,yellow?.25*light:light);
       }
       for(let j=2;j<poly.length;j++)batch.tri(k,k+j-1,k+j);
     }

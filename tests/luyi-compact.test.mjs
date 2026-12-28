@@ -14,7 +14,7 @@ test('the compact 绿怡居 match requires the ordered footprint and floor count
   const variants=[{...t,floors:3},{...t,flat:false},{...t,p:t.p.slice().reverse()}];
   assert.equal(compactLuyi(variants,W).houses.size,0);
   const dropped=W.D.items.filter(([x,z,k])=>blocksItem({x:x/10,z:z/10,k}));
-  assert.equal(dropped.length,5);
+  assert.equal(dropped.length,2);
   assert.ok(dropped.every(q=>q[2]===2));
 });
 

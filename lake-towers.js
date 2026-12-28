@@ -71,7 +71,7 @@ export function compactYihu(t,B,R,lin,D,ground){
     m.quad(P(a,bottom),P(b,bottom),P(b,t.top),P(a,t.top),normal,uv,color,id,[.69,.69,1,1]);
   }
   return function edge(i,bottom){
-    if((bi>=11?D.yihuEast:bi===0?D.yihuOne:bi===2||bi===4?D.yihuDrive?.pair:D.yihuDrive)&&yihuOneWall(i,bi+1124))return true;
+    if((bi>=11?D.yihuEast:bi>=8?D.yihuRise:bi===0?D.yihuOne:bi===2||bi===4?D.yihuDrive?.pair:D.yihuDrive)&&yihuOneWall(i,bi+1124))return true;
     const e=edges[i];
     if(e.end){
       const b=edges[(i+1)%edges.length];

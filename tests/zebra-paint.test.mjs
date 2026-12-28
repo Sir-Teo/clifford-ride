@@ -17,7 +17,7 @@ const marks=zebraCrossings(W.roads);
 const mesh=zebraPaint(marks);
 
 test('all existing crossings share one shadow-receiving batch',()=>{
-  assert.equal([...marks.values()].flat().length,250);
+  assert.equal([...marks.values()].flat().length,252);
   assert(mesh.isMesh);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
@@ -26,11 +26,13 @@ test('all existing crossings share one shadow-receiving batch',()=>{
   assert.equal(zebraPaint(new Map()),undefined);
 });
 
-test('each painted bar stays on its original 3.20 by 0.45 m footprint',()=>{
+test('each painted bar keeps its surveyed length and 0.45 m width',()=>{
   const batch=new W.Buf();
   let count=0;
   for(const [road,ds] of marks)for(const d of ds){
     const [x,z,tx,tz]=W.at(road,d),first=batch.nv;
+    const amber=road.i===8&&d===144.5;
+    const half=amber?.76:road.i===580&&d===614.4?.97:1.6;
     paintCrossing(batch,road,d);
     const bars=[];
     for(let o=-road.w/2+.55;o<road.w/2-.3;o+=.95)bars.push({o,min:Infinity,max:-Infinity});
@@ -38,7 +40,8 @@ test('each painted bar stays on its original 3.20 by 0.45 m footprint',()=>{
       const dx=batch.P[i*3]-x,dz=batch.P[i*3+2]-z;
       const u=dx*tx+dz*tz,v=dz*tx-dx*tz;
       const bar=bars.find(b=>Math.abs(b.o-v)<.2252);
-      assert(bar&&Math.abs(u)<1.6002);
+      assert(bar&&Math.abs(u)<half+.0002);
+      assert.equal(batch.C[4*i]>2*batch.C[4*i+2],amber);
       bar.min=Math.min(u,bar.min);bar.max=Math.max(u,bar.max);
       const row=Math.floor(batch.U[i*2+1]*8);
       assert(row>=0&&row<8);
@@ -46,12 +49,12 @@ test('each painted bar stays on its original 3.20 by 0.45 m footprint',()=>{
       assert.equal(bar.row,row);
     }
     for(const [i,b] of bars.entries()){
-      assert(b.min< -1.599&&b.max>1.599,'bar on road '+road.i);
+      assert(b.min< -half+.001&&b.max>half-.001,'bar on road '+road.i);
       if(i)assert.notEqual(b.row,bars[i-1].row);
     }
     count+=bars.length;
   }
-  assert.equal(count,2095);
+  assert.equal(count,2115);
   assert.equal(batch.ni,mesh.geometry.index.count);
 });
 

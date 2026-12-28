@@ -3,18 +3,20 @@ import {straightAhead,speed20} from './aqu-corner.js';
 import {noEntry} from './garden-traffic.js';
 import {meadowsSign} from './sixteen-sign.js';
 
-export const eastPole=s=>[92,s.axis(92)+3.44];
+export const courtPole=s=>s.i===590?[-119.6,-143.1]:[92,s.axis(92)+3.44];
 
 export function courtSigns(W,s){
   if(!s?.axis)return;
-  if(s.i===592||s.i===594)meadowsSign(W,eastPole(s),1.96,s.i===592?'9':'11');
+  const number={589:'7',590:'8',592:'9',594:'11'}[s.i];
+  if(number)meadowsSign(W,courtPole(s),s.i===590?-1.96:1.96,number);
+  const westExit=s.i===590||s.i===595;
   for(const dir of [-1,1]){
-    const x=dir>0?91:-118,z=s.axis(x)-dir*3.18,y=W.ground(x,z);
+    const x=dir>0?91:-118,z=s.axis(x)-dir*(s.i===590?3.45:3.18),y=W.ground(x,z);
     const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=dir*Math.PI/2;
     for(const side of [-1,1])
       W.cyl('metal',x,y-.1,z+side*.073,.031,2.61,'#263432',9);
     W.solid(x,z,.07,.21);
-    if((dir<0)===(s.i===595)){
+    if((dir<0)===westExit){
       noEntry(W,x+dir*.069,y+2.33,z,turn);
       // Both exit views show the corners of a triangular backing plate.
       // The opposite face is hidden, so leave it unlettered.
