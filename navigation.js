@@ -2,19 +2,43 @@
 import {at, clamp} from './road-surface.js';
 
 export function spatialHash(size) {
-  const cells = new Map();
-  const cell = v => Math.floor(v / size);
+  // Most wall and tree cells are never visited. Allocate the grid in
+  // 16×16 pages, with the estate centred on page 32 in each direction.
+  // Until first use a cell holds a chain of insertion IDs. Zero ends it.
+  const pages=[],values=[null],previous=[0];
   return {
     put(x0,z0,x1,z1,value) {
-      for(let i=cell(Math.min(x0,x1)); i<=cell(Math.max(x0,x1)); i++){
-        for(let j=cell(Math.min(z0,z1)); j<=cell(Math.max(z0,z1)); j++){
-          const key=i*4096+j;
-          if(!cells.has(key)) cells.set(key,[]);
-          cells.get(key).push(value);
+      const x=Math.floor(Math.min(x0,x1)/size),X=Math.floor(Math.max(x0,x1)/size);
+      const z=Math.floor(Math.min(z0,z1)/size),Z=Math.floor(Math.max(z0,z1)/size);
+      for(let i=x;i<=X;i++){
+        const column=pages[Math.floor(i/16)+32]??=[];
+        for(let j=z;j<=Z;j++){
+          const page=column[Math.floor(j/16)+32]??=new Array(256);
+          const slot=(i&15)*16+(j&15),head=page[slot];
+          // Planting and parking also interleave queries and inserts.
+          // A previously returned bucket must keep its identity.
+          if(Array.isArray(head))head.push(value);
+          else{
+            page[slot]=values.length;
+            values.push(value);
+            previous.push(head||0);
+          }
         }
       }
     },
-    get(x,z) { return cells.get(cell(x)*4096+cell(z)) || []; }
+    get(x,z) {
+      const i=Math.floor(x/size),j=Math.floor(z/size);
+      const page=pages[Math.floor(i/16)+32]?.[Math.floor(j/16)+32];
+      const slot=(i&15)*16+(j&15),head=page?.[slot];
+      if(typeof head!=='number')return head||[];
+      // Fill backwards so narrow-lane and corner collisions retain the
+      // original survey order. Subsequent reads reuse the exact-size array.
+      let n=0;
+      for(let k=head;k;k=previous[k])n++;
+      const bucket=page[slot]=new Array(n);
+      for(let k=head;k;k=previous[k])bucket[--n]=values[k];
+      return bucket;
+    }
   };
 }
 
