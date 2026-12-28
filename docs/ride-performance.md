@@ -6,7 +6,31 @@ The default page now opens a searchable Qifu map. Panning, zooming, route planni
 
 The 3D builder packs repeated vertices, uses smaller storage for eligible material attributes and releases arrays after GPU upload. On iOS it limits spare capacity as buffers grow. The renderer skips occluded geometry, shares shader programs, coalesces resize events and leaves the drawing buffer alone when only the viewpoint changes. Compact mode retains the existing 800,000 pixel ceiling and adapts resolution while riding.
 
-### WebKit measurements
+### Map and 3D ride follow-up
+
+This pass compares local bundles from `fda109e` and `80f8007`. The viewing distances, texture resolutions and scene detail stayed the same. Measurements use the same macOS WebKit profile as the startup checks below. Each cell shows the median of three independent process peaks in MB.
+
+| Scene | WebContent before | WebContent after | GPU before | GPU after |
+| --- | ---: | ---: | ---: | ---: |
+| Free map | 80 | 77 | 242 | 250 |
+| No. 2 gate | 1,108 | 1,084 | 794 | 785 |
+| 千色园 ride | 1,116 | 1,078 | 632 | 609 |
+| Two laps of 11 stops | 1,250 | 1,083 | 1,052 | 1,025 |
+
+The two-lap test jumps to each bookmark in sequence and renders one frame at each stop. It checks for GL errors, context loss and changes in resource counts between laps. All three new runs ended both laps with 1,703 geometries and 534 textures. The 167 MB reduction in median peak WebContent memory applies to that tour. Continuous riding and device memory limits can give different results.
+
+The map's GPU peak rose by 8 MB in this sample. During a drag at neighbourhood scale, the map temporarily caches up to three million pixels of roads and buildings. It frees that surface on idle, resize or departure. In a separate Chromium check at 390 × 844, the average time to paint and read back a frame during a 52-frame pan of the opening map fell from 15.5 to 3.0 ms. Zooming still redraws the vectors.
+
+Compact 3D releases eligible canvas and raw texture data after the GPU upload. A Chromium inventory of those pixel buffers at `#ride18` fell from 80.54 to 38.41 MiB after startup and from 75.69 to 13.69 MiB after visiting 11 locations. These are estimates using four bytes per canvas pixel plus raw texture byte lengths. They exclude browser overhead and GPU resources. All 12 captured RGB frames matched the reference pixels at 412 × 830, including a return in night rain.
+
+The renderer now splits large opaque batches where at least 4,000 consecutive triangles can be skipped. It checks each camera and shadow pass independently. The following totals include shadows across nine street views in `tests/render-submissions.cjs`. That script suppresses GPU draws, so the counts measure submitted work only.
+
+| Detail | Triangles before | Triangles after | Draw calls before | Draw calls after |
+| --- | ---: | ---: | ---: | ---: |
+| Compact, 390 × 844 | 11,400,201 | 10,336,470 | 4,373 | 4,459 |
+| Full, 1200 × 720 | 71,484,386 | 67,722,139 | 10,496 | 10,776 |
+
+### Earlier WebKit startup measurements
 
 These are the median process peaks from three fresh starts per case with local Pages bundles at `1d408ee` and `31f5c46`. Each run used macOS Playwright 1.66.1 WebKit with an iPhone 14 profile, reduced motion and external fonts blocked. The test renders the first frame and pauses the animation loop. The first row compares the two default landing pages. The other rows open the same compact 3D scenes.
 
@@ -23,6 +47,8 @@ Serve the two packed versions at the respective local addresses. Run the measure
 ```sh
 export RIDE_URL=http://127.0.0.1:8796/
 BASELINE_URL=http://127.0.0.1:8797/ node tests/webkit-startup.cjs
+RIDE_TOUR=1 BASELINE_URL=http://127.0.0.1:8797/ node tests/webkit-startup.cjs
+node tests/render-submissions.cjs
 WEBKIT=1 RIDE_CHECK=1 node tests/explorer.cjs
 WEBKIT=1 node tests/device.cjs
 node tests/tablet.cjs
