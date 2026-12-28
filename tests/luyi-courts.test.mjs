@@ -58,7 +58,7 @@ test('the planted screens, stair towers, lanterns and signs clear the lane and e
     sign:(...args)=>signs.push(args),solid:(...args)=>walls.push(args)},plans);
   assert.equal(signs.length,4);
   assert.equal(plants.filter(t=>t.k===0).length,10);
-  assert.equal(fits.filter(([id])=>id===3).length,90);
+  assert.equal(fits.filter(([id])=>id===3).length,120);
   assert.ok(plants.length>75&&mats.courtScreen.transparent);
   assert.ok(cells.courtScreen.nv>800);
   const trees=W.D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>t.k<=2&&

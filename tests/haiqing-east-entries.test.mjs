@@ -81,7 +81,10 @@ test('four rising walks and the short drop below the pool block join the kerbs w
       const lift=gardenEntryLift(x,z,all,ground);
       assert.ok(Math.abs(lift-.151)<1e-5);
       assert.ok(Math.abs(lift+floor(u,v)-y)<1e-5);
-      assert.ok(Math.abs(W.roadGap(x,z))<.021);
+      // roadGap omits pedestrian paths. Project onto the actual facing edge.
+      const lane=W.roads[s.lane.i];
+      const gap=Math.min(...lane.p.slice(1).map((q,j)=>seg(x,z,lane.p[j],q)[0]))-lane.w/2;
+      assert.ok(Math.abs(gap)<.021);
     }
     for(const u of [-1.24,-.65,0,.65,1.24]){
       let last;

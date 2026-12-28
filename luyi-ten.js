@@ -1,4 +1,5 @@
 // 绿怡十街 · see docs/luyi-ten.md for the May 2017 camera stations.
+import {westDigits,westLine} from './luyi-ten-west.js';
 import {tenth,tenthAxis as road} from './luyi-streets.js';
 
 const cream='#e9e8dd',edge='#c4bfb1',iron='#3c3e39';
@@ -13,10 +14,10 @@ function entrance({box,fits},g){
   for(const side of [-1,1]){
     at('plain',side*.781,-.272,.456,.463,12.766,.135,cream);
     at('metal',side*.533,.028,.469,.04,11.926,.035,iron);
-    // Thin shelves either side of the stair. The western row has less
-    // space between the party walls, so stagger the condensers there.
+    // On the narrow western fronts the condensers belong over the
+    // recessed service windows. The eastern wings flank this stair.
+    if(x< -40)continue;
     for(let j=1;j<4;j++){
-      if(x< -40&&(j%2===0)===(side>0))continue;
       const u=side*1.62,h=3.1*j+1.85;
       at('plain',u,h-.11,.263,1.012,.111,.674,edge);
       fits.push([3,x+u,base+h+.326,wall+s*.209,north?0:Math.PI,1,1,[.802,.811,.785]]);
@@ -85,6 +86,8 @@ function tileBed({box,ground},g){
 export function tenthDetails(site,gates){
   for(const g of gates){
     entrance(site,g);
+    westDigits(site,g);
+    westLine(site,g);
     if(g.x===20.8)drying(site,g);
     if(g.x===80.1)eastCorner(site,g);
     if(g.x===-23.6)tileBed(site,g);

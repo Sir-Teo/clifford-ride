@@ -1,3 +1,4 @@
+import {sixthFront} from './qingyi-sixth-corner.js';
 import {addTenthEnds,tenthBack} from './qingyi-tenth-ends.js';
 import {addCourtRings,courtReturn,longHood,courtFinish} from './qingyi-courts.js';
 import {atTwelve,wingStart,twelvePorch,galleryInset} from './qingyi-twelve.js';
@@ -181,12 +182,13 @@ export function qingyiDoorDetail(W,tops){
 
 // The original higher-detail front already has a garden fence. Recreate
 // just the entrance-side sections on the replacement compact shells.
-export function compactWalkupGarden({ground,box,buf,walls},{p,walkup:e}){
+export function compactWalkupGarden({D,ground,box,buf,walls},{p,walkup:e}){
   const {x,z,dx,dz,nx,nz,edge}=e,angle=Math.atan2(-dz,dx);
   const point=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
   const rail=buf('walkupIron',x,z);
   for(const side of [-1,1]){
     const [a,b]=p[(edge+(side>0?1:0))%p.length];
+    if(side>0&&sixthFront(D,...point(1.65,0),a,b))continue;
     const length=Math.hypot(a-x,b-z)-1.65,N=Math.ceil(length/2.7),w=length/N;
     let prev;
     for(let j=0;j<=N;j++){

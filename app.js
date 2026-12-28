@@ -1,4 +1,5 @@
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
+import {cornerGarden} from './kornville-corner.js';
 import {kornvilleTerrace} from './kornville-terrace.js';
 import {sideGate,sideGateLift} from './kornville-gate.js';
 import {northGarden} from './kornville-north.js';
@@ -130,6 +131,7 @@ import {qingyiPlay,gardenPlayLift,playTrees} from './qingyi-play.js';
 import {palmRow,palmRowLift} from './qifu-palm-row.js';
 import {qifuCrossing,crossingLift} from './qifu-crossing.js';
 import {avenueStreet,avenueLift} from './avenue-approach.js';
+import {sixthCorner} from './qingyi-sixth-corner.js';
 import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
@@ -284,6 +286,7 @@ import {channelGarden,porticoHeight} from './haiqing-channel.js';
 import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
+import {poolMouths,poolLift} from './haiqing-pool-walk.js';
 import {twinGarden,twinLift} from './haiqing-twin.js';
 import {orchardGarden,orchardLift} from './haiqing-orchard.js';
 import {upperGarden,upperLift} from './haiqing-upper.js';
@@ -871,6 +874,7 @@ const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 fuyinMart({...compactSite(S),compact});
 if(D.funingMart)walkItems.push(...funingMart({...compactSite(S),compact}));
 qingyiSixth(compactSite(S));
+sixthCorner(compactSite(S));
 if(D.eastArm)eastArmDrums(compactSite(S));
 if(D.fuyiCourt)courtFurniture(compactSite(S));
 if(D.kornvilleEntry){
@@ -879,7 +883,7 @@ if(D.kornvilleEntry){
   kornvillePool(site);
   northGarden(site);
   sideGate(site);
-  if(D.kornvilleEntry.gardenBay)kornvilleTerrace(site);
+  if(D.kornvilleEntry.gardenBay){kornvilleTerrace(site);cornerGarden(site)}
 }
 if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
@@ -936,6 +940,7 @@ if(D.eastLane)eastGarden.push(...eastMouth(compactSite(S)));
 if(D.haiqingSixth)eastGarden.push(...sixthMouth(compactSite(S)));
 if(D.channelBays)eastGarden.push(...channelGarden(compactSite(S)));
 if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
+if(D.poolWalk)poolMouths(compactSite(S));
 if(D.twin)eastGarden.push(...twinGarden(compactSite(S),compact));
 if(D.orchard)eastGarden.push(...orchardGarden(compactSite(S),compact));
 if(D.haiqingUpper)eastGarden.push(...upperGarden(compactSite(S),compact));
@@ -1035,6 +1040,7 @@ const surf=(x,z)=>{
   if(D.haiqingAnnex){const a=annexLift(x,z);if(a)return ground(x,z)+a}
   if(D.channelBays){const y=porticoHeight(x,z,ground);if(y!=null)return y}
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
+  if(D.poolWalk&&poolLift(x,z))return ground(x,z)+.136;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   // Give the four sloping entrances priority over their overlapping shoulders.
@@ -1189,6 +1195,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.dquCourts?.covered?.has(row))t.parkModel=2;
   if(k===4&&D.palmWalk)Object.assign(t,D.palmWalk.paint.get(row));
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
+  if(k===4&&D.poolWalk)Object.assign(t,D.poolWalk.paint.get(row));
   if(k===4&&D.twin)Object.assign(t,D.twin.paint.get(row));
   if(k===4&&D.orchard)Object.assign(t,D.orchard.paint.get(row));
   if(k===4&&D.haiqingUpper)Object.assign(t,D.haiqingUpper.paint.get(row));

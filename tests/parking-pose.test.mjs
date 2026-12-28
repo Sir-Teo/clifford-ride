@@ -184,7 +184,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Six occupied spaces on 457 replace thirteen templates on 471.
   // Six more positions on 457 replace fourteen on the paired tracks.
   // One saloon sits inside the garden fence on 康怡雅园 row B.
-  assert.equal(carsHere.length,fitted?7829:7501);
+  // Fourteen occupied positions at the ends of 468 replace twenty templates.
+  assert.equal(carsHere.length,fitted?7823:7501);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

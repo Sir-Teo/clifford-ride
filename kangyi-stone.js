@@ -13,13 +13,18 @@ export function kornvillePlan(D,graded){
   const old=D.bays.filter(row);
   if(old.length!==19)return D;
   const bay=[-5525,5204,157],car=[bay[0],bay[1],4,bay[2]];
-  let n=0,shrubs=0,edge=0;
+  let n=0,shrubs=0,edge=0,corner=0;
   const items=[];
   for(const t of D.items){
     const [x,z,k,a]=t;
     if(k===4&&row(t)){
       if(x!==old[n]?.[0]||z!==old[n][1])return D;
       if(n++===0)items.push(car);
+      continue;
+    }
+    // Keep the variegated corner and hydrant free of larger azaleas.
+    if(k===2&&x>=-5040&&x<=-5000&&z>3590&&z<3650){
+      items.push([-5053,3733+corner++*11,k,a]);
       continue;
     }
     // The plain grass and stepping slabs between the black double

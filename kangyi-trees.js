@@ -150,6 +150,13 @@ export function kangyiTrees(sites,lanes){
       t.x=-507.22;t.z=377.53;t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
     }
     if(t.x< -516&&t.x> -516.4&&Math.abs(t.z-391.2)<.1)t.x=-514.61;
+    if(t.x< -516&&t.x> -516.4&&Math.abs(t.z-370.63)<.1){
+      t.x=-513.19;t.z=365.02;
+    }
+    if(t.x> -511.7&&t.x< -511.3&&Math.abs(t.z-369.95)<.1){
+      t.x=-510.275;t.z=371.37;
+      t.s=Math.min(t.s,.63);
+    }
   }
   return plants;
 }

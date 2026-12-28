@@ -1,6 +1,7 @@
 // 康怡雅园. See docs/kangyi-villas-evidence.md for the three house types.
 // Each roof covers a distinct part of the upper floor. The rear rectangle
 // runs the width of the lot. The short front return can sit inboard.
+import {cornerBalcony} from './kornville-corner.js';
 export function kangyiPlan({width:w,depth:d,variant,mirror:m,index,row}){
   const rear=Math.min(w-.22,d*(variant===177?.64:variant===234?.60:.57));
   const wing=w*(variant===177?.45:variant===234?.50:.48);
@@ -159,6 +160,11 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
   // reverse on opposite sides of the back gardens.
   const east=i===97&&site.row==='D'?1:i===111&&site.row==='E'?-1:0;
   if(east)endTerrace(east,a,b,{box,glass,face,guard,trim,stone,sill,iron});
+  const sideA=i===28&&site.row==='A';
+  if(sideA){
+    cornerBalcony(a,foundation,{box,glass,face,ball,point,trim,sill,iron});
+    sideCap(1,a,box,face,stone,2.813,2.545);
+  }
   const sideB=i===53&&site.row==='B';
   if(sideB){
     // Tiled cap with a gutter, covered side terrace and three pendant
@@ -208,7 +214,7 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
     glass(.218*w,y+(j?.72:.066),-b,.35*w,j?1.75:2.43,4,-1);
     glass(-.242*w,y+.76,-b,.237*w,1.69,3,-1);
     if(east!==-1)glass(-a,y+.73,-d*.267,.73,1.74,1,-2);
-    if(sideB&&j===0)continue;
+    if(sideB&&j===0||sideA&&j<2)continue;
     glass(a,y+1.22,-d*.065,.532,.583,1,2);
     const v=-d*.345;
     box(a+.172,y+1.579,v,.344,.083,.835,sill);
@@ -259,12 +265,13 @@ function endTerrace(e,a,b,{box,glass,face,guard,trim,stone,sill,iron}){
 }
 
 // Hipped tile cap over the smaller side opening.
-function sideCap(e,a,box,face,stone,shift=0){
-  const pt=(x,v,y)=>[e*(a+x),y,v+shift];
+function sideCap(e,a,box,face,stone,shift=0,depth=.754){
+  // On A the tiled hip sits out over the leading edge of the porch.
+  const pt=(x,v,y)=>[e*(a+x*depth/.754),y,v+shift];
   const A=pt(0,-3.44,2.919),B=pt(.754,-3.44,2.919),C=pt(.754,-.873,2.919),D=pt(0,-.873,2.919);
   const p=pt(0,-2.799,3.304),q=pt(0,-1.51,3.304);
   const cap=(P,uv)=>face(e>0?P:P.toReversed(),[1.07,.74,.608],'tile',e>0?uv:uv.toReversed());
-  box(e*(a+.349),2.784,-2.156+shift,.724,.145,2.506,stone);
+  box(e*(a+depth/2-.028),2.784,-2.156+shift,depth-.03,.145,2.506,stone);
   cap([B,p,q,C],[[.03,0],[.284,.34],[.796,.34],[1.05,0]]);
   cap([A,p,B,A],[[0,0],[0,.31],[.299,0],[0,0]]);
   cap([C,q,D,C],[[.299,0],[0,.31],[0,0],[.299,0]]);

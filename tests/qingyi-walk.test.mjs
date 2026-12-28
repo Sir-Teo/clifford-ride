@@ -91,11 +91,13 @@ test('the numbered green plate hangs from its own post, inside the apartment gar
     buf:()=>new W.Buf(),solid:(...q)=>walls.push(q)};
   seventhGate(env,trees);
   assert.equal(trees.length,6);
-  assert.equal(calls.length,1);
-  const [,x,,z,,w,h,opts]=calls[0];
-  assert.ok(w>h&&opts.streetPlate&&W.inside(W.pts(data.estate[0]),x,z));
-  opts.draw({scale(){},fillRect(){},fillText:t=>letters.push(t)},240,160);
-  assert.deepEqual(letters,['青怡','7','QINGYI','STREET','街']);
+  assert.equal(calls.length,2);
+  assert.ok(Math.abs(calls[1][4]-calls[0][4]-Math.PI)<1e-8);
+  for(const [,x,,z,,w,h,opts] of calls){
+    assert.ok(w/h>1.7&&opts.streetPlate&&W.inside(W.pts(data.estate[0]),x,z));
+    opts.draw({scale(){},fillRect(){},fillText:t=>letters.push(t)},240,160);
+    assert.deepEqual(letters.splice(0),['青怡','7','GREENARY','STREET','街']);
+  }
   for(const [x,z] of walls){
     const [d,v]=local(x,z);
     assert.ok(v>9&&Math.abs(d-48.51)>2.6);

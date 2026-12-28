@@ -4,6 +4,7 @@ import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {courtSigns} from './cuiyi-signs.js';
 import {tenthApproaches} from './luyi-tenth-stop.js';
 import {tenth,tenthStair,tenthAxis as road,tenthShoulder} from './luyi-streets.js';
+import {westBay,westRooms} from './luyi-ten-west.js';
 import {tenthDetails,tenthShade} from './luyi-ten.js';
 
 export function tenthCourt(l,ground){
@@ -93,13 +94,22 @@ export function canopy(site,c,a,b,mint,dark=false){
 
 export function tenthGardens(site,plans){
   const {ground}=site;
-  const courts=Array.from(plans,t=>tenthCourt(t,ground)).filter(c=>c&&!c.partner).sort((a,b)=>a.x-b.x);
+  const homes=[],courts=[];
+  for(const t of plans){
+    const c=tenthCourt(t,ground);
+    if(!c)continue;
+    if(!c.partner)courts.push(c);
+    const bay=westBay(t,t.door.edge);
+    if(bay)homes.push(bay);
+  }
+  courts.sort((a,b)=>a.x-b.x);
   if(courts.length!==20||!tenth.fitted(site.roads[593]))return [];
   tenthShoulder(site,courts);
   courtSigns(site,{i:593,axis:road});
   tenthApproaches(site);
   const plants=rowGardens(site,courts,true);
   tenthDetails(site,courts);
+  for(const bay of homes)westRooms(site,bay);
   plants.push(...tenthShade());
   return plants;
 }
@@ -120,6 +130,7 @@ export function rowGardens(site,courts,tenth=false){
     screen(site,c,start,a,i,plants);
     screen(site,c,b,end,i,plants);
     if(tenth&&north){
+      if(x===-46)canopy(site,c,start+.16,a-.13,false,true);
       if(x===-103.6||x===-46||x===20.8||x===79.4)
         canopy(site,c,b+.13,end-.16,x>79);
       if(x===50.8){

@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {poolSteps} from './haiqing-pool-plan.js';
 import {twinStairs} from './haiqing-twin-plan.js';
 import {orchardStairs} from './haiqing-orchard-plan.js';
 import {palmEntry} from './haiqing-palm-plan.js';
@@ -67,7 +68,7 @@ export function entryLevels(s,ground){
   if(byBridge(s))return s.row==='D'?laneLevels(s,floor):eastLevels(s,floor);
   if(laneNorth(s))return laneLevels(s,floor);
   if(southeast(s)||byPool(s))return eastLevels(s,floor);
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s))return slopeLevels(s,floor);
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
   // North entrances have a nearly level garden. The short flight
   // sits just inside the opening below the tiled lintel.
@@ -97,7 +98,8 @@ export function entryLevels(s,ground){
 
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
-  if(!(x>=-700&&x<=-696&&z>=222&&z<=234||
+  if(!(x>=-700&&x<=-696&&z>=222&&z<=236||
+    x>=-769&&x<=-640&&z>=237&&z<=252||
     x>=-603&&x<=-525&&z>=208&&z<=244||
     x>=-609&&x<=-524.5&&z>=296&&z<=333||
     x>=-783&&x<=-648&&z>=315.15&&z<=335||
@@ -107,7 +109,7 @@ export function gardenEntryLift(x,z,sites,ground){
     x>=-763&&x<=-525&&z>=125&&z<=162)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||byPool(s)).map(q=>{
+    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||byPool(s)).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
@@ -274,7 +276,7 @@ export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
   if(byPool(s))return plan;
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)){
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)){
     slopeRails(local,s,plan);
     if(sixth(s))slopeGarden(local,s,plan,post);
   }else{

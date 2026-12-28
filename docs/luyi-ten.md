@@ -12,7 +12,7 @@ The 228.8 m line and an 8 m buffer fall entirely inside 祈福新邨. The neares
 
 ## Matching the fronts
 
-The photographs show a repeated tall dark stair window behind an arch, with a wing on either side. Each row has five closely spaced pairs, three wider pairs and two larger pairs behind deeper recesses. The game places one arch at each pair of adjoining roof outlines and retains both inner doors. These are survey IDs. Street numbers are too small to read reliably.
+The photographs show a repeated tall dark stair window behind an arch, with a wing on either side. Each row has five closely spaced pairs, three wider pairs and two larger pairs behind deeper recesses. The game places one arch at each pair of adjoining roof outlines and retains both inner doors. These are survey IDs. A [closer view of the western windows and service recesses](luyi-ten-west.md) resolves six north-side entrance numbers. The other arches remain unlabelled.
 
 | From west to east | North outlines | South outlines | Baidu details used in the model |
 |---|---|---|---|
