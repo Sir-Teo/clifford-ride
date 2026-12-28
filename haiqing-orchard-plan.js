@@ -29,21 +29,30 @@ const plants=[
 const inLane=([x,z])=>x<=-8045&&x>=-8810&&(z===1818||z===1930);
 export function orchardPlan(D,approach,graded){
   if(D.orchard||!D.haiqingUpper||D.roads[471].join()!=='7,5.5,0,0,,-7903,1874,-9029,1874')return D;
+  const narrow=([x,z])=>x<=-7968&&x>=-7970&&z>=1742&&z<=2065;
+  return fitWestPath(D,approach,graded,{key:'orchard',i:471,line:orchardLine,width:2.6,c:9,
+    first:24,stairs:orchardStairs,inLane,narrow,plants,parking,count:13,signature:102959489,
+    post:[-7945,1934,1923]});
+}
+
+// Both garden drives reuse parts of the same west parking row. Keep
+// D.roads intact for the grade signature. The live roads, stair levels
+// and map are prepared from the fitted points and widths.
+export function fitWestPath(D,approach,graded,plan){
+  const {key,i,line,width,c,first,stairs,inLane,narrow,plants,parking,count,signature,post}=plan;
   const old=D.items.filter(t=>t[2]===4&&inLane(t)),pads=[...D.haiqingWestBays].filter(inLane);
-  if(old.length!==13||old.flat().reduce((h,v)=>Math.imul(h,31)+v|0,0)!==102959489||
-    pads.length!==13||!pads.every(t=>D.bays.includes(t)&&old.some(o=>o[0]===t[0]&&o[1]===t[1])))return D;
-  // Only the door approaches need this copy. Retain the original 471
-  // survey line in D for haiqingGrade. prepRoads installs orchardLine.
+  if(old.length!==count||old.flat().reduce((h,v)=>Math.imul(h,31)+v|0,0)!==signature||
+    pads.length!==count||!pads.every(t=>D.bays.includes(t)&&old.some(o=>o[0]===t[0]&&o[1]===t[1])))return D;
   const roads=D.roads.slice();
-  roads[471]=[9,2.6,0,0,'',orchardLine.flat().map(n=>Math.round(n*100)/10)];
-  const sites=D.haiqing.sites.map(s=>s.lane.i===471?approach(s,roads):s);
-  if(![24,25,26,27].every(i=>sites[i]&&orchardStairs(sites[i])&&Math.abs(sites[i].reach-D.haiqing.sites[i].reach)<.006))return D;
+  roads[i]=[c,width,0,0,'',line.flat().map(n=>Math.round(n*1000)/100)];
+  const sites=D.haiqing.sites.map(s=>s.lane.i===i?approach(s,roads):s);
+  if(![first,first+1,first+2,first+3].every(i=>sites[i]&&stairs(sites[i])&&Math.abs(sites[i].reach-D.haiqing.sites[i].reach)<.006))return D;
   const paint=new Map(),bays=new Set(),rows=[];
   for(const [x,z,a,parkModel,c] of parking){
     const row=[x,z,4,a],pad=[x,z,157];
     rows.push(row);
-    // The thirteen visible cars were consecutive in the original export.
-    paint.set(row,{parkModel,c,samplePaint:rows.length===parking.length?8:1});
+    // The visible cars were consecutive in the original export.
+    paint.set(row,{parkModel,c,samplePaint:rows.length===parking.length?count-parking.length+1:1});
     bays.add(pad);graded.add(pad);
   }
   for(const b of pads)graded.delete(b);
@@ -54,13 +63,12 @@ export function orchardPlan(D,approach,graded){
       if(t===old[0])items.push(...rows);
       continue;
     }
-    if(k===3&&x===-7945&&z===1934){items.push([x,1923,k,t[3]]);continue}
-    const q=k<3&&x>=-8082&&x<=-7958&&z>=1771&&z<=2077&&plants.find(([u,v])=>x===u&&z===v);
+    if(post&&k===3&&x===post[0]&&z===post[1]){items.push([x,post[2],k,t[3]]);continue}
+    const q=k<3&&x>=-8082&&x<=-7950&&z>=1771&&z<=2469&&plants.find(([u,v])=>x===u&&z===v);
     items.push(q?[q[2],q[3],k,q[4]??t[3]]:t);
   }
   const west=[...D.haiqingWestBays].filter(t=>!inLane(t)).concat([...bays]);
-  const narrow=new Set(west.filter(([x,z])=>x<=-7968&&x>=-7970&&z>=1742&&z<=2065));
   return {...D,items,haiqing:{...D.haiqing,sites},bays:D.bays.filter(t=>!inLane(t)).concat([...bays]),
     haiqingWestBays:new Set(west),haiqingWestPavers:new Set([...D.haiqingWestPavers,...bays]),
-    orchard:{bays,paint,narrow}};
+    [key]:{bays,paint,narrow:new Set(west.filter(narrow))}};
 }

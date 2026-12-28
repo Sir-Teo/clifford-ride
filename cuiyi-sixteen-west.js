@@ -101,7 +101,7 @@ export function sixteenWindows({edge,courtWing},{P,L,hi,floor,top,Q,n,dx,dz,cour
       band(u,1.096,h+.717,.076,.524,chalk);
       bar(u,.903,h,.707,.042,dark);
       const shaded=bi===53&&s===-1&&f<2||bi===46&&s===1&&f===1;
-      if(wide&&!shaded||bi===49&&s===1&&f===1){
+      if(wide&&!shaded||bi===49&&s===1&&f===1||bi===42&&f<2){
         fits.push([3,...P(u,h+.35,.029),yaw,1,1,f===0?[.764,.728,.669]:[.855,.844,.801]]);
       }else{
         for(let i=0;i<5;i++)bar(u,.859,h+.107+i*.114,.043,.071,frame);
@@ -185,12 +185,16 @@ export function sixteenRack({M,C,P,pt,y,left,right,n,bi,first,f,floor,rack}){
   }
 }
 
+export function sheetGlass(mats){
+  if(mats)mats.sixteenSheet??=new MeshStandardMaterial({vertexColors:true,transparent:true,
+    opacity:.34,roughness:.24,metalness:.12,depthWrite:false,side:DoubleSide});
+}
+
 // The short wing beyond 25 has a translucent patio roof on silver
 // posts. The back edge returns to the window, behind the street piers.
 export function sixteenShade({buf,box,mats,ground},lo,z){
   const a=-95.49,b=-91.25,y=lo+2.19,front=z-.624,metal='#a5a49a';
-  if(mats)mats.sixteenSheet??=new MeshStandardMaterial({vertexColors:true,transparent:true,
-    opacity:.34,roughness:.24,metalness:.12,depthWrite:false,side:DoubleSide});
+  sheetGlass(mats);
   const Q=buf('sixteenSheet',a,z),tint=[.432,.516,.49];
   box('metal',(a+b)/2,y-.052,front,b-a,.066,.051,metal);
   for(const x of [a,b]){

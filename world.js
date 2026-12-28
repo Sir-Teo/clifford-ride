@@ -1,3 +1,4 @@
+import {terracePlan} from './kornville-terrace.js';
 import {kornvillePlan} from './kangyi-stone.js';
 import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
@@ -228,6 +229,7 @@ import {yueModel,yueTerraces} from './yue-site.js';
 import {palmPlan} from './haiqing-palm-plan.js';
 import {bridgePlan,bridgeWalk} from './haiqing-bridge-plan.js';
 import {eastLanePlan,eastLane} from './haiqing-lane-plan.js';
+import {twinLine,twinPlan} from './haiqing-twin-plan.js';
 import {orchardLine,orchardPlan} from './haiqing-orchard-plan.js';
 import {orchardPaving} from './haiqing-orchard.js';
 import {upperLine,upperPlan} from './haiqing-upper-plan.js';
@@ -374,6 +376,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=sixthPlan(D,haiqingApproach);
   D=upperPlan(D,haiqingApproach,gradedBays);
   D=orchardPlan(D,haiqingApproach,gradedBays);
+  D=twinPlan(D,haiqingApproach,gradedBays);
   D=eastLanePlan(D,haiqingApproach,gradedBays);
   D=bridgePlan(D,haiqingApproach,gradedBays);
   D=palmPlan(D,haiqingApproach,gradedBays);
@@ -388,6 +391,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=benchPlan(D);
   D=southParking(D);
   D=springLane(breezeKerb(clubPlan(yiyunPlan(D))));
+  D=terracePlan(D,gradedBays);
   xueyuanSouth(D,terr,box);
   academyDriveGrade(D,terr,box);
   westernGrade(D,terr,box);
@@ -997,7 +1001,7 @@ export function prepRoads(overlay=junctions){
       raw.push(...D.yuxian.apron);
     if(i===498&&D.kangyiEnds)raw.splice(0,raw.length,...westernLane(raw));
     if(i===480&&D.tenthCourt)raw.splice(1,0,...courtPath.map(p=>p.slice()));
-    const sixth=i===460&&D.haiqingSixth,orchard=i===471&&D.orchard;
+    const sixth=i===460&&D.haiqingSixth,orchard=i===471&&D.orchard,twin=i===472&&D.twin;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
     // Join the two directions on 青怡路 without moving the ends of the through road.
@@ -1005,13 +1009,13 @@ export function prepRoads(overlay=junctions){
       raw.splice(4,0,[-335,89.47],[-313.3,89.5],[-300,89.29]);
     const p = i===479&&D.qiEntry?entryLine():
       i===464&&D.bridgeWalk?bridgeWalk:i===462&&D.eastLane?eastLane:
-      orchard?orchardLine:i===473&&D.haiqingUpper?upperLine:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+      twin?twinLine:orchard?orchardLine:i===473&&D.haiqingUpper?upperLine:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
     const n=sixth?sixthName:D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
-    roads.push({i,c:sixth||round||channel?8:walk||court||orchard?9:r[0],w:sixth?sixthWidth:channel?2.2:round||orchard?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    roads.push({i,c:sixth||twin||round||channel?8:walk||court||orchard?9:r[0],w:sixth||twin?sixthWidth:channel?2.2:round||orchard?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
@@ -1185,6 +1189,7 @@ export function kerbCuts(bays){
     if(D?.slotVerge&&(r.i===494||r.i===492)&&slotOpening(r.i,x,z))return true;
     if(D?.kangyiFirst&&r.i===494&&(gateOpening(x,z)||firstOpening(x,z)))return true;
     if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
+    if(D?.twin&&r.i===457&&x< -792&&Math.abs(z-231.5)<1.81)return true;
     if(D?.orchard&&r.i===457&&x< -792&&Math.abs(z-187.4)<1.66)return true;
     if(D?.haiqingUpper&&r.i===457&&x< -792&&Math.abs(z-271.9)<1.62)return true;
     if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
@@ -1489,9 +1494,9 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.eastArm&&D.qingyiBays.has(bay)&&bay[0]< -1900)continue;
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
     const parallel=D.palmWalk?.parallel.has(bay);
-    const small=D.orchard?.narrow.has(bay)||D.haiqingUpper?.bays.has(bay)||D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
+    const small=D.twin?.narrow.has(bay)||D.orchard?.narrow.has(bay)||D.haiqingUpper?.bays.has(bay)||D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
       !parallel&&D.palmWalk?.bays.has(bay);
-    const plain=D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay)||D.eighthStreet?.has(bay);
+    const plain=bay===D.kornvilleEntry?.gardenBay||D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay)||D.eighthStreet?.has(bay);
     const half=plain?(bay[2]===-157?1.61:1.43):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75;
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf,half,!plain);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
@@ -1527,7 +1532,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       if(d&&D.fuyiCourt&&r.i===461)continue;
       const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c);
     }
-    if(D.palmWalk&&r.i===466||D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
+    if(D.twin&&r.i===472||D.palmWalk&&r.i===466||D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
     if(D.orchard&&r.i===471)orchardPaving({buf,ground,mats,rng,lin});
     if(D.haiqingUpper&&r.i===473)upperPaving({buf,ground,mats,rng,lin});
     if(D.haiqingSixth&&r.i===460)sixthPaving(surface,{buf,mats,lin,ground});

@@ -1,6 +1,7 @@
+import {northFront} from './cuiyi-seventeen-north.js';
 import {seventeenFront} from './cuiyi-seventeen-front.js';
 import {sixteenHood,sixteenCap} from './cuiyi-sixteen-west.js';
-import {porchEntry} from './cuiyi-porch.js';
+import {porchEntry,porchNumber} from './cuiyi-porch.js';
 import {courtStair,courtCanopy,courtLanterns} from './cuiyi-stairs.js';
 
 // One atlas for mapped Qingyi addresses. The portal render uses no generated
@@ -24,6 +25,7 @@ export function qingyiPlates(entries,g,columns=16){
 }
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
+const northNumbers=new Map([[41,['15']],[913,['11']],[915,['7']],[40,['3','1']]]);
 export function qingluDoors(tops,{ground,box,buf,plates}){
   for(const {p,qingyi,cuiyi,walkup:e,lo} of tops){
     if(!e||!qingyi&&!cuiyi)continue;
@@ -36,7 +38,9 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     const stone='#dfd9c9',white='#f6f2e7',dark='#273732';
     const rise=lo-y;
     block(0,low-y-.15,.055,2.84,rise+y-low+3.23,.12,stone);
-    const tiled=sixteenHood(p,cuiyi,e)||!!seventeenFront(p,cuiyi,e);
+    const north=northFront(p,cuiyi,e);
+    const tiled=sixteenHood(p,cuiyi,e)||!!seventeenFront(p,cuiyi,e)||!!north;
+    if(north)for(const [j,d] of (northNumbers.get(north.owner)||[]).entries())porchNumber(buf,e,j,d);
     if(e.sill||tiled)porchEntry({buf,e,pt,front,block});
     else{
       block(0,0,.135,1.92,2.53,.1,'#354841','lobbyGlass');

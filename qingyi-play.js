@@ -94,12 +94,12 @@ function playTower(W){
       post(x,-.08,z,.055,2.671,red);
       for(const y of [.053,1.091,1.978,2.435])post(x,y,z,.068,.062,'#982f28');
     }
-    const x=.553*side;
-    box('metal',X+x,h+1.241,Z,.067,.79,.889,side>0?'#37984c':'#298c85');
-    box('metal',X+x,h+1.994,Z,.083,.07,.957,'#52aa56');
+    const x=.553*side,rail=side<0?yellow:red;
+    box('metal',X+x,h+1.241,Z,.067,.79,.889,side>0?'#37984c':'#efa524');
+    box('metal',X+x,h+1.994,Z,.083,.07,.957,side>0?'#52aa56':red);
     for(let j=-2;j<=2;j++){
       const z=Z+j*.15;
-      box('metal',X+x+side*.037,h+1.363,z,.023,.526,.061,'#63b446');
+      box('metal',X+x+side*.037,h+1.363,z,.023,.526,.061,side>0?'#63b446':yellow);
     }
     // Rail returns above the two open sides of the landing.
     for(const z of [-.55,.55]){
@@ -109,8 +109,8 @@ function playTower(W){
     // Short feet close the gap on the low end of the sloping lawn.
     post(side*.413,-.098,2.253,.042,.293,iron);
     beam('metal',p(side*.413,1.116,.55),p(side*.413,.12,2.341),.071,.114,red);
-    beam('metal',p(side*.413,1.926,.6),p(side*.413,.951,2.302),.058,.061,red);
-    for(let j=0;j<7;j++)post(side*.413,1.108-j*.155,.628+j*.274,.024,.829,red);
+    beam('metal',p(side*.413,1.926,.6),p(side*.413,.951,2.302),.058,.061,rail);
+    for(let j=0;j<7;j++)post(side*.413,1.108-j*.155,.628+j*.274,.024,.829,rail);
   }
   for(let j=1;j<=6;j++)box('metal',X,h+1.195-j*.168,Z+.466+j*.282,.792,.095,.308,'#b98040');
   solid(X,Z+.864,1.217,2.962);

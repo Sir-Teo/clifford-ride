@@ -155,7 +155,7 @@ export function compactGrounds(site){
   compactCuiyiSouth(e,site.tops);
   compactFifteen(e,site.tops);
   compactSixteen(e,site.tops);
-  compactSeventeen(e,site.tops);
+  const north17=compactSeventeen(e,site.tops);
   if(D.kangyi){
     const globe=new SphereGeometry(1,7,4);
     const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);
@@ -182,6 +182,10 @@ export function compactGrounds(site){
     breezeSigns(e);
   }
   const blocks=remainingBlocks(site.tops,e.tops);
+  if(north17?.size)for(const [i,t] of blocks.entries()){
+    const edges=north17.get(t);
+    if(edges)blocks[i]={...t,north17:edges};
+  }
   if(D.shan)compactShanFronts(e,blocks);
   if(D.waterClub){
     // Flag only the local shell, retaining its collision and map records.

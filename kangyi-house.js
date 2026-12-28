@@ -159,6 +159,38 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
   // reverse on opposite sides of the back gardens.
   const east=i===97&&site.row==='D'?1:i===111&&site.row==='E'?-1:0;
   if(east)endTerrace(east,a,b,{box,glass,face,guard,trim,stone,sill,iron});
+  const sideB=i===53&&site.row==='B';
+  if(sideB){
+    // Tiled cap with a gutter, covered side terrace and three pendant
+    // lights behind the fourth fence bay north of the C lane.
+    sideCap(1,a,box,face,stone,-.13);
+    glass(a,.739,-2.268,1.37,1.52,2,2);
+    box(a+.74,2.747,-2.286,.087,.09,2.589,sill);
+    box(a+.452,2.727,-3.562,.612,.086,.085,sill);
+    box(a+.178,foundation,-3.561,.093,2.775-foundation,.093,sill);
+    for(const y of [.48,1.581,2.51])box(a+.137,y,-3.561,.17,.074,.114,trim);
+    glass(a,.121,1.58,2.89,2.354,4,2);
+    box(a+.83,foundation,1.651,1.66,.037-foundation,5.053,stone);
+    box(a+.845,.037,1.651,1.69,.063,5.128,sill);
+    const pt=(x,v,h=0)=>[a+x,3.133-.19*x+h,v];
+    face([pt(0,-.956),pt(0,4.251),pt(1.824,4.251),pt(1.824,-.956)],sill,'metal');
+    for(let j=0;j<=7;j++){
+      const v=-.956+j*.744;
+      face([pt(0,v-.026,.013),pt(0,v+.026,.013),pt(1.824,v+.026,.013),pt(1.824,v-.026,.013)],trim,'metal');
+      face([pt(0,v),pt(1.824,v),pt(1.824,v,-.083),pt(0,v,-.083)],sill);
+    }
+    box(a+1.787,2.667,1.647,.099,.139,5.316,trim);
+    box(a+1.546,2.597,1.647,.094,.264,5.128,iron,'metal');
+    for(const v of [-.778,4.033])box(a+1.546,.1,v,.112,2.534,.112,iron,'metal');
+    for(const v of [2.1,2.493,2.886]){
+      const u=a+1.546;
+      box(u,2.381,v,.03,.235,.03,iron,'metal');
+      ball('white',...point(m*u,2.314,v),.152,'#ae241a');
+      ball('kyGlobe',...point(m*(u+.118),2.314,v),.066,'#ffdf99');
+      for(const y of [2.155,2.439])box(u,y,v,.148,.039,.148,'#b8893a','metal');
+      box(u,2.013,v,.049,.142,.049,'#a73124');
+    }
+  }
   if(i===77&&site.row==='C'){
     // Paired side window and gutter visible behind the closed gate.
     // Only the short clay eyebrow repeats on this smaller house.
@@ -176,6 +208,7 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
     glass(.218*w,y+(j?.72:.066),-b,.35*w,j?1.75:2.43,4,-1);
     glass(-.242*w,y+.76,-b,.237*w,1.69,3,-1);
     if(east!==-1)glass(-a,y+.73,-d*.267,.73,1.74,1,-2);
+    if(sideB&&j===0)continue;
     glass(a,y+1.22,-d*.065,.532,.583,1,2);
     const v=-d*.345;
     box(a+.172,y+1.579,v,.344,.083,.835,sill);

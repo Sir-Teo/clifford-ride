@@ -22,7 +22,7 @@ export function slopeLevels(s,floor){
   if(garden)flights.push([gate,toe,porch,low,2]);
   const stops=[-1.27,-1.1,0,1.1,1.27].map(u=>{
     const v=s.reach+u*s.lane.slope+.039;
-    return [u,floor(u,v)+(garden?s.lane.c===8?.106:.086:.136),v];
+    return [u,floor(u,v)+(s.lane.c===8?.106:garden?.086:.136),v];
   });
   return {gate,door,toe,sill,porch,low,flights,stops,floor,terrace:sill-.113};
 }

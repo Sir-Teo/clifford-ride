@@ -1,3 +1,5 @@
+import {sevenEnd,sevenRecess} from './qingyi-seven-end.js';
+import {northFront,northWing} from './cuiyi-seventeen-north.js';
 import {seventeenFront,seventeenWing,seventeenRacks,terraceLine} from './cuiyi-seventeen-front.js';
 import {sixteenFront,sixteenWindows,sixteenRack} from './cuiyi-sixteen-west.js';
 import {tenthStart,tenthRecess} from './qingyi-tenth-ends.js';
@@ -19,12 +21,14 @@ import {dryingRack} from './diewu-elevation.js';
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
   const twelve=atTwelve(p,qingyi),start=wingStart(p,qingyi);
-  const tenth=tenthStart(p,qingyi);
+  const tenth=tenthStart(p,qingyi),east=sevenEnd(p,qingyi);
   const south=seventeenFront(p,cuiyi,walkup);
-  const court=south?.wide?south:sixteenFront(p,cuiyi,walkup);
+  const north=northFront(p,cuiyi,walkup);
+  const court=p.length===20?(north||south||sixteenFront(p,cuiyi,walkup)):undefined;
   const avenue=cuiyi?westCourt(p):undefined;
   const pocket=cuiyi?serviceCourt(p):undefined,first=firstAddress(qingyi);
   return p.map(([x,z],i)=>{
+    const seven=east&&i>=11;
     const offset=(i+20-tenth)%20,service=offset<5?offset:undefined;
     const ei=court&&(i+20-court.i)%20;
     const courtWing=!court?undefined:court.wide?(ei===0?0:undefined):ei===2?1:ei===18?-1:undefined;
@@ -39,7 +43,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const pair=firstBack&&p.length===16&&i===0;
     const curve=first&&p.length===25&&i>=22&&firstGarden(...p[21],...p[22]);
     const side=luyi?.edges[i],count=gallery?(length>30?8:6):pair?6:side?.count??entranceBays(length,true);
-    const wing=cuiyi&&p.length===16?seventeenWing(south,i)??casementWing(p[i],p[(i+1)%p.length]):undefined;
+    const wing=cuiyi&&p.length===16?northWing(north,i)??seventeenWing(south,i)??casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;
     const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
     const principal=sideDoor>=0,wide=Math.abs(X-x)>9&&Math.abs(Z-z)<.18*length;
@@ -47,7 +51,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(service!==undefined||wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
+      if(seven||service!==undefined||wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
       if(courtWing!==undefined&&(courtWing!==0||Math.abs(q-sideDoor)>1))return 'solid';
       if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
@@ -71,7 +75,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,courtWing,riseFront:ei===0||i===south?.i,service,twelve,shoulders,wingEdge,curve,gallery,firstBack,westCourt:westCourtSide,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,fenced:!!north?.project&&i===north.i,courtWing,riseFront:ei===0||i===south?.i||i===north?.i,service,seven,twelve,shoulders,wingEdge,curve,gallery,firstBack,westCourt:westCourtSide,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -128,6 +132,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
   };
   // Paired horizontal profiles at the cornice. The ground and top courses
   // continue around the outside, stopping at the party walls.
+  if(plan.seven){
+    sevenRecess(plan.edge,{L,P,n,dx,dz,hi,roof,floor,bi,buf,cx,cz,Q,fits,course,panel,env});
+    return;
+  }
   if(plan.service!==undefined){
     tenthRecess(plan.service,{L,P,n,dx,dz,hi,roof,floor,bi,buf,cx,cz,Q,fits,course,panel,env});
     return;

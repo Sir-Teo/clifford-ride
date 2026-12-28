@@ -71,7 +71,7 @@ export function cuiyiRoofPlan(bi,p,site){
   return {x,z,wide,crown:wide?sixteenCrown(a,b):undefined,twin:!wide&&width>21,front,length,dx,dz,cover,edge,rim:inset(p,.23)};
 }
 
-export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
+export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz,frontOnly=false}){
   const plan=cuiyiRoofPlan(bi,p,site);
   if(!plan)return false;
   const {x,z,wide,twin,front,length,dx,dz,cover,rim}=plan;
@@ -108,6 +108,9 @@ export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
     for(let i=0;i<ring.length;i++)wall(ring[i],ring[(i+1)%ring.length],y,Y,color);
     slab(ring,Y,roof);
   }
+
+  // On 绿怡十七街 the compact deck and back stay exactly as before.
+  if(frontOnly)return projection();
 
   // The existing wall loop supplies the outside faces and the sloping
   // tile verge. Close the inner cheeks and join each return of the cap.
@@ -155,7 +158,9 @@ export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
         floor,lip-.04,inner,chalk);
     }
   }
-  if(wide){
+  return wide?projection():true;
+
+  function projection(){
     // On the stepped wall only, run a short hip round the outer
     // corner of each wing. The long flat elevation uses the shared trim.
     const tile=buf('tile',cx,cz),dye=[.30,.25,.25];
@@ -207,6 +212,6 @@ export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
       for(const h of [.51,.65])Q.quad(P(end,-.61,h),P(0,-.61,h+riseBy),
         P(0,-.49,h+riseBy),P(end,-.49,h),h>.6?N:N.map(v=>-v),uv(slope/3,.04),h>.6?chalk:inner);
     }
+    return true;
   }
-  return true;
 }

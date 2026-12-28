@@ -1,5 +1,8 @@
 // Eastern end of 绿怡十七街. Both rows are on the residential side of
 // the 绿怡东路 barrier. See docs/cuiyi-seventeen.md for the street views.
+import {compactWalkupShell} from './qingyi-fronts.js';
+import {cuiyiRoof} from './cuiyi-roofs.js';
+import {northFront} from './cuiyi-seventeen-north.js';
 import {cuiyiIndex} from './cuiyi-site.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {qingluDoors} from './qinglu-doors.js';
@@ -64,21 +67,36 @@ export function porches17(W){
   courtEntrances({...W,tops},axis,edge,599);
 }
 
-// Retain the original northern shells. Only their street-level entrances
-// are missing on the reduced model. Reuse the full model’s stair planner.
+// The three eastern blocks retain their existing backs and roof decks.
+// Match the joined walkup by the full ring before replacing any face.
 export function northDoors17(W,roofs){
-  const blocks=[40,917,913,914,915,916].map(i=>W.D.buildings[i]);
+  const ids=[40,917,913,914,915,916],blocks=ids.map(i=>W.D.buildings[i]);
   if(blocks.some(b=>!b))return;
   const pairs=cuiyiIndex(blocks,W.roads),plans=[];
   for(const b of blocks){
     const t=pairs.get(b);
     if(t?.owner!==b||t.site.roadIndex!==599)continue;
     const roof=roofs.find(r=>r.p[0][0]===t.p[0][0]&&r.p.join()===t.p.join());
-    if(roof)plans.push({...roof,cuiyi:t.site});
+    if(roof&&roof.st===0&&roof.floors===5&&Math.abs(roof.top-roof.lo-16.5)<.02)
+      plans.push({...roof,cuiyi:t.site,bi:ids[t.members[0]],shell:roof});
   }
   planDiewuDoors(plans,W);
   qingluDoors(plans,W);
   return plans;
+}
+
+// The five sides facing the residential lane form a continuous Z-shaped
+// return on either side of the stair. Share the same edge set between
+// the detailed elevation and the generic outer wall loop.
+export function northShells17(W,plans){
+  const fronts=new Map(),edges=new Set([13,14,15,0,1]);
+  for(const t of plans||[]){
+    const face=northFront(t.p,t.cuiyi,t.walkup);
+    if(!face?.project||face.owner!==t.bi)continue;
+    compactWalkupShell(W,t,cuiyiRoof,edges);
+    fronts.set(t.shell,edges);
+  }
+  return fronts;
 }
 
 // Northern porches stay in their surveyed positions. Make a short

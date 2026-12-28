@@ -143,5 +143,13 @@ export function kangyiTrees(sites,lanes){
     t.z=429.31;
     t.s=Math.min(t.s,.842,room(t.x,t.z).crown/6.25);
   }
+  if(lanes[1093]?.p.at(-1)?.join()==='-514.2,381.1')for(const t of plants){
+    if(t.k!==0)continue;
+    // Keep the large crown above the new drive, growing from its north verge.
+    if(t.x> -510&&t.x< -509&&Math.abs(t.z-381.36)<.1){
+      t.x=-507.22;t.z=377.53;t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
+    }
+    if(t.x< -516&&t.x> -516.4&&Math.abs(t.z-391.2)<.1)t.x=-514.61;
+  }
   return plants;
 }

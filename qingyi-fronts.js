@@ -108,17 +108,18 @@ export function compactPlates({cv,tx,mats,night},plans){
 const pane=[[.075,.128,.125],[.18,.24,.215],[.088,.136,.157],[.17,.205,.21]];
 // The neighbouring 翠怡居 pairs use the same windows and recessed wings
 // but supply their own stepped deck and pediments instead of this flat roof.
-export function compactWalkupShell(W,t,roofBuilder){
+export function compactWalkupShell(W,t,roofBuilder,frontEdges){
   const {lin,buf,ground,fits,rng}=W,{bi,p,lo:hi,top:lip}=t,[cx,cz]=p[0];
   const top=lip-1,Q=buf('plain',cx,cz),tint=lin('#eae8e2'),trim=lin('#fbfaf5');
   const stone=lin('#c2bcad'),roof=lin('#bdbbb4'),frame=lin('#6a7470');
-  if(!roofBuilder?.({bi,p,site:t.cuiyi,Q,top,par:1,lin,buf,cx,cz})){
+  if(!roofBuilder?.({bi,p,site:t.cuiyi,Q,top,par:1,lin,buf,cx,cz,frontOnly:!!frontEdges})){
     const start=Q.nv;
     for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
     for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))
       Q.tri(start+a,start+b,start+c);
   }
   for(const [i,plan] of qingluPlan(p,t).entries()){
+    if(frontEdges&&!frontEdges.has(i))continue;
     const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
     const P=(s,y,d=0)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d],n=[-dz,0,dx];
@@ -133,7 +134,7 @@ export function compactWalkupShell(W,t,roofBuilder){
     // Follow the landing below the first full floor at 十街's eastern end.
     if(t.qingyi?.street==='青怡十街'&&plan.principal&&hi-t.walkup.y>1.25)
       hillsideBase({buf,lin,ground},{a,b,hi,elevation:plan,stone});
-    if(t.court&&!plan.principal&&!plan.shoulders&&!plan.wingEdge&&plan.service===undefined){
+    if(t.court&&!plan.principal&&!plan.shoulders&&!plan.wingEdge&&!plan.seven&&plan.service===undefined){
       courtReturn({Q,buf,cx,cz,P,L,n,tint,trim,top,hi,i,bi,plan});
       continue;
     }

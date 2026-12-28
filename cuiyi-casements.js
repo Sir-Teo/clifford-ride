@@ -21,7 +21,9 @@ const stacks={
   nw44:'FBFFBBFBSF',ne44:'BFFFBFFBSB',sw51:'BBFFSSFBBS',se51:'BBFFSBFBSB',
   nw43:'BFFFBFFSBS',ne43:'BSFFBBFFBS',sw50:'BBBBSSFBSS',se50:'SSFFBBFFBS',
   sw901:'BBBBFFBBSS',se901:'BBFFFBFBSB',sw903:'FFBBSSBBFB',se903:'BFFFFBFBSB',
-  sw900:'FFFBBBSFSF',se900:'FFFBBSFBSS'
+  sw900:'FFFBBBSFSF',se900:'FFFBBSFBSS',
+  nw913:'FFFFBBSSFS',ne913:'FFFFSFBFBB',nw915:'FFFSSFFBBS',ne915:'SSBBSSBFFB',
+  nw40:'BFFSFBBSBB',ne40:'FFBBFBBSFS'
 };
 
 const umber=[.062,.052,.043],bronze=[.113,.1,.082],dark=[.031,.034,.028],
@@ -79,7 +81,7 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
       band(u,w/2+.035,sill-.089,.089,depth+.062,stone);
       const split=w<1.4?[x]:[l+w*.279,b-w*.279];
       for(const a of split)panel(metal,a-.026,a+.026,sill,head,depth+.018,bronze);
-      if(!f&&wing==='nw44'&&!outer){
+      if(!f&&(wing==='nw44'||wing==='nw915')&&!outer){
         for(let j=1;j<=4;j++){
           const a=l+w*j/5;
           panel(metal,a-.019,a+.019,sill,head,depth+.024,chalk);
@@ -118,7 +120,7 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
     if(bank){
       for(const [j,u] of [3.927,6.05].entries()){
         const c=bank[2*f+j];
-        const twin=!f&&(wing==='se900'&&!j||wing==='se903'&&j);
+        const twin=!f&&(wing==='nw915'&&!j||wing==='se900'&&!j||wing==='se903'&&j);
         if(twin){
           // Two units on a common support in the east court. Keep the
           // gap beside the divider clear of both the box and its fan.

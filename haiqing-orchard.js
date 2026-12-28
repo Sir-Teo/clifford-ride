@@ -86,8 +86,8 @@ function gravel({ground,buf,lin,beam,V,walls,rng}){
 
 // The white oval hangs from a curved pale standard. Leave its face blank
 // because the text in the panorama cannot be read at this resolution.
-function oval({ground,beam,V,buf,lin,cyl,walls}){
-  const x=-800.42,z=189.95,y=ground(x,z),shade='#91978b';
+export function gardenOval({ground,beam,V,buf,lin,cyl,walls},x,z){
+  const y=ground(x,z),shade='#91978b';
   cyl('metal',x,y-.093,z,.047,2.301,shade,9);
   cyl('metal',x,y,z,.063,.443,'#4b928e',9);
   let p=V(x,y+2.2,z);
@@ -108,7 +108,7 @@ function oval({ground,beam,V,buf,lin,cyl,walls}){
 export function orchardGarden(W){
   const {box,ground,walls,cyl}=W;
   const beds=gravel(W);
-  oval(W);
+  gardenOval(W,-800.42,189.95);
   for(const [x,z,s,azimuth,stretch] of [[-802.7,194.13,.894,1.03,.932],[-803.64,194.57,.739,4.25,.91],[-804.48,194.24,.882,3.41,.851]])
     beds.push({x,z,k:1,s,azimuth,stretch,c:[.78,.84,.62]});
   // Paired refuse carts tucked against the pale blue car.

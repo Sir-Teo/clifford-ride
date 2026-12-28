@@ -15,13 +15,13 @@ The [Esri north tile](https://server.arcgisonline.com/ArcGIS/rest/services/World
 
 | Game road | Parked cars | Placement |
 | --- | ---: | --- |
-| 457 | 40 | Both sides of the long drive and around its northern bend |
+| 457 | 46 | Both sides of the long drive and around its northern bend |
 | 470 | 15 | Opposite gaps between row A and row B entrances |
 | 471 | 0 | [Garden path to row C](haiqing-orchard.md) |
-| 472 | 14 | Beside row D |
+| 472 | 0 | [Pair of garden tracks to row D](haiqing-twin.md) |
 | 478 | 19 | Parallel on the northern stretch, perpendicular around the short return |
 
-The first layout increased the 72 original vehicles to 95. Removing the parked row from 471 and fitting six of those vehicles on 457 leaves 88. The four additional vehicles at the [upper garden](haiqing-upper.md) are counted separately. The imagery does not establish the exact stall count, angles under the canopy, occupied positions or grade. The game keeps the last 16 m or more at each uphill end free. Three lengths of cord stop short of the staggered junctions to allow turns. Their precise lengths and post spacing are estimates.
+The first layout increased the 72 original vehicles to 95. Removing the 13 cars from 471 and 14 from 472 and fitting six vehicles from each group onto 457 leaves 80. The four additional vehicles at the [upper garden](haiqing-upper.md) are counted separately. The imagery does not establish the exact stall count, angles under the canopy, occupied positions or grade. The game keeps the last 16 m or more at each uphill end free. Three lengths of cord stop short of the staggered junctions to allow turns. Their precise lengths and post spacing are estimates.
 
 ## 绿怡十七街
 

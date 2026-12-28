@@ -67,8 +67,8 @@ test('rounded kerbs sit beyond the final station and each drive stays open',()=>
     assert.ok(W.inside(ring,x,z));
     assert.ok(Math.abs(y-W.ground(x,z))<.3);
     const [d,lane]=ends.map(t=>[Math.hypot(t.x-x,t.z-z),t.i]).sort((a,b)=>a[0]-b[0])[0];
-    // The ends of 471 and 473 meet the narrower garden walks under the trees.
-    assert.ok(d>(lane===471||lane===473?1.15:2.6)&&d<3.71);
+    // The ends of 471–473 meet the narrower garden walks under the trees.
+    assert.ok(d>(lane===471||lane===473?1.15:lane===472?1.35:2.6)&&d<3.71);
     if(d<3.44)assert.ok(d<roads[lane].w/2);
   }
 });

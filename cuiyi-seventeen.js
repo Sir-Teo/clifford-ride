@@ -1,8 +1,9 @@
 // The two courts on 绿怡十七街. See docs/cuiyi-seventeen.md for
 // perspective checks and the distinct source of the #hedgewalk scene.
+import {northPatios} from './cuiyi-seventeen-patios.js';
 import {porchLift,seventeenSills} from './cuiyi-porch-plan.js';
 import {porchTiles} from './cuiyi-sixteen-gates.js';
-import {eastLine,northDoors17,east17,apron17,opening17,porches17} from './cuiyi-seventeen-east.js';
+import {eastLine,northDoors17,northShells17,east17,apron17,opening17,porches17} from './cuiyi-seventeen-east.js';
 export {seventeenPole} from './cuiyi-seventeen-east.js';
 import {courtCars,courtCut,courtLift} from './cuiyi-parking.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
@@ -24,7 +25,10 @@ export function compactSeventeen(W,tops){
   blocked=compactCuiyiPairs(W,tops,[[42,873],[898,899],[905,907],[910,911],[41,912],[902,906],
     [901,909],[903,904],[900,908]],[-106,96,-596,-515]);
   porches17(W);
-  northDoors17(W,tops);
+  const east=northDoors17(W,tops);
+  northPatios(W,W.tops);
+  if(east)northPatios(W,east);
+  return northShells17(W,east);
 }
 
 const axis=x=>-555.3+(x+84)*.7/183.7;
@@ -84,6 +88,6 @@ export function cuiyiSeventeen(W,compact){
     box('metal',x,y+.093,z,.677,.027,.688,'#575550');
     for(const d of [-1,1])box('metal',x+.217*d,y+.12,z,.041,.008,.091,'#302d28');
   }
-  if(!compact)porches17(W);
+  if(!compact){porches17(W);northPatios(W,W.tops)}
   return [...courtCars(W),...east17(W)];
 }

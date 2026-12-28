@@ -1,4 +1,5 @@
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
+import {kornvilleTerrace} from './kornville-terrace.js';
 import {sideGate,sideGateLift} from './kornville-gate.js';
 import {northGarden} from './kornville-north.js';
 import {kornvillePool} from './kornville-pool.js';
@@ -283,6 +284,7 @@ import {channelGarden,porticoHeight} from './haiqing-channel.js';
 import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
+import {twinGarden,twinLift} from './haiqing-twin.js';
 import {orchardGarden,orchardLift} from './haiqing-orchard.js';
 import {upperGarden,upperLift} from './haiqing-upper.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
@@ -877,6 +879,7 @@ if(D.kornvilleEntry){
   kornvillePool(site);
   northGarden(site);
   sideGate(site);
+  if(D.kornvilleEntry.gardenBay)kornvilleTerrace(site);
 }
 if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
@@ -933,6 +936,7 @@ if(D.eastLane)eastGarden.push(...eastMouth(compactSite(S)));
 if(D.haiqingSixth)eastGarden.push(...sixthMouth(compactSite(S)));
 if(D.channelBays)eastGarden.push(...channelGarden(compactSite(S)));
 if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
+if(D.twin)eastGarden.push(...twinGarden(compactSite(S),compact));
 if(D.orchard)eastGarden.push(...orchardGarden(compactSite(S),compact));
 if(D.haiqingUpper)eastGarden.push(...upperGarden(compactSite(S),compact));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
@@ -1033,6 +1037,8 @@ const surf=(x,z)=>{
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
+  // Give the four sloping entrances priority over their overlapping shoulders.
+  if(D.twin){const a=twinLift(x,z);if(a)return ground(x,z)+a}
   if(D.palmWalk){const h=palmLift(x,z);if(h)return ground(x,z)+h}
   if(D.bridgeWalk){const h=channelApproachLift(x,z);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
@@ -1183,6 +1189,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.dquCourts?.covered?.has(row))t.parkModel=2;
   if(k===4&&D.palmWalk)Object.assign(t,D.palmWalk.paint.get(row));
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
+  if(k===4&&D.twin)Object.assign(t,D.twin.paint.get(row));
   if(k===4&&D.orchard)Object.assign(t,D.orchard.paint.get(row));
   if(k===4&&D.haiqingUpper)Object.assign(t,D.haiqingUpper.paint.get(row));
   if(k===4&&D.eastLane)Object.assign(t,D.eastLane.paint.get(row));

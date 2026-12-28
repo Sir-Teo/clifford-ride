@@ -17,3 +17,7 @@ Five cameras travelling south on 3 May 2017 show the same small yellow roof.
 Intersecting the five sight lines after aligning the carriageway puts the roof near X −184.5 m. Varying the common heading correction from −12° to −9° moves the estimated centre from Z −287.2 to −289.0 m. The [model](../qingyi-play.js) uses Z −288.16. The trees and grille obscure the lower parts. The rail spacing, six treads, curved slide profile, canopy height, mat outline and colours are approximations. No public road or break in the wall has been added.
 
 The [tests](../tests/qingyi-play.test.mjs) check the sloping pad and landing, the continuous fall of the chute, clearance to the existing trees and buildings, the connection to both ends of the railing and all three forecourt spaces. The ride checks run in both directions around the equipment and beside the fence.
+
+## The garden side
+
+The [garden photo](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) in the [青怡居 gallery](https://mfang.58.com/gz/xinfang/xq100452926/huxingtu/) appears to show the same blue chute, red legs and stairs facing the other way against the white pillars. The [west view](../index.html#survey/-191/-286/72/0/51/1.76) takes its yellow panel and handrail from this angle. The green infill toward the avenue follows Baidu. The address and date of the gallery photo are uncertain. The [service court](qingyi-seven-end.md) rises behind the slide.

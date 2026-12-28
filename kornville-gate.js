@@ -3,12 +3,14 @@
 // nine individual stones. See docs/kornville-gate.md.
 import {kornvillePanel,kornvillePier} from './kangyi-stone.js';
 import {northEnd,broadLeaves} from './kornville-north.js';
+import {terraceLift} from './kornville-terrace.js';
 import {border} from './huoli-greens.js';
 
 const X=-504.32,Z=425.1,gate=2.52,first=-514.19,last=-500.54;
 const slot=(last-X)/9;
 const apron=x=>.144-Math.max(0,x+512)*.0134;
 export function sideGateLift(x,z){
+  if(z<=393.3)return terraceLift(x,z);
   if(x<first||x>last||Math.abs(z-Z)>1.91)return 0;
   if(x<=X)return apron(x);
   if(Math.abs((x-X)%slot-slot/2)<.164&&Math.abs(z-Z+.713)<.311)return .036;

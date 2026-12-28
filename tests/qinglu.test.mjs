@@ -1,3 +1,4 @@
+import {northFront} from '../cuiyi-seventeen-north.js';
 import {seventeenFront} from '../cuiyi-seventeen-front.js';
 import {sixteenHood} from '../cuiyi-sixteen-west.js';
 import {tenthTrees,tenthShade} from '../luyi-ten.js';
@@ -127,9 +128,9 @@ test('Qingyi plates retain the exact street and block. Cuiyi has no invented num
     counts[m]=(counts[m]||0)+1;
   }})});
   assert.equal(counts.qingyiNumber,163);
-  // Seventeen primary hoods have a twelve-strip clay bed under the glazed tiles.
-  const glazed=sites.filter(t=>sixteenHood(t.p,t.cuiyi,t.walkup)||seventeenFront(t.p,t.cuiyi,t.walkup));
-  assert.equal(glazed.length,17);
+  // Twenty-three primary hoods have a twelve-strip clay bed under the glazed tiles.
+  const glazed=sites.filter(t=>sixteenHood(t.p,t.cuiyi,t.walkup)||seventeenFront(t.p,t.cuiyi,t.walkup)||northFront(t.p,t.cuiyi,t.walkup));
+  assert.equal(glazed.length,23);
   assert.equal(counts.tile-12*glazed.length,74-glazed.length);
 });
 

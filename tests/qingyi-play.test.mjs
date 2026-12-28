@@ -73,3 +73,13 @@ test('the curved rail joins the end pier and the forecourt and leaves all three 
       assert.ok(Math.hypot(Math.max(Math.abs(x-X)-1.15,0),Math.max(Math.abs(z+257.9)-2.57,0))>.59);
   }
 });
+
+test('the west handrail faces the garden and the red rail faces the avenue',()=>{
+  const rails=spans.filter(s=>s.w===.058&&s.h===.061);
+  assert.deepEqual(rails.map(t=>t.c),['#ffc13b','#b3302e']);
+  for(const [i,{a,b}] of rails.entries()){
+    assert.equal(a.x,b.x);
+    assert.equal(a.x< -184.53,!i);
+    assert.ok(a.y>b.y&&a.z<b.z);
+  }
+});

@@ -48,6 +48,15 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const site=compactSite(scene);
     const {blocks,items}=compactGrounds(site);
     assert.equal(W.tops.length,roofs.length);
+    // Replace five inward faces on each of the three northern 599
+    // projections. Keep all back walls and the compact floor exports.
+    const north=blocks.filter(t=>t.north17);
+    assert.deepEqual(north.map(t=>t.p[0][0]).sort((a,b)=>a-b),[19.5,51.6,84]);
+    assert.ok(!W.tops.some(t=>t.north17));
+    for(const home of north){
+      assert.deepEqual([...home.north17].sort((a,b)=>a-b),[0,1,13,14,15]);
+      assert.ok(W.tops.some(t=>t.p===home.p&&t.lo===home.lo&&t.top===home.top));
+    }
     const lobbies=blocks.filter(t=>t.clubLobby);
     assert.equal(lobbies.length,1);
     assert.ok(!W.tops.some(t=>t.clubLobby));
