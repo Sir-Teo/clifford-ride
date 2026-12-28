@@ -1,4 +1,5 @@
 import {villaVergePlan,villaMargins,villaOffset} from './fuyi-verge.js';
+import {islandPlan,islandFloor,islandCut} from './kornville-island.js';
 import {villaCourtPlan,villaCourtFloor} from './kornville-court.js';
 import {fitKornvilleLane,laneWidth} from './kornville-lane.js';
 import {terracePlan} from './kornville-terrace.js';
@@ -84,6 +85,7 @@ import {cornerPlan,cornerCut} from './haiqing-corner-plan.js';
 import {annexPlan,annexCut} from './haiqing-annex-plan.js';
 import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
 import {circlePlan,circleWalk} from './haiqing-circle-plan.js';
+import {gardenOpening} from './haiqing-stepping.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
 import {firstStreet,tenthLine,tenthCut} from './luyi-streets.js';
 import {dquCourts,dquApron,threeStoreyD} from './dqu-courts.js';
@@ -403,6 +405,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=southParking(D);
   D=springLane(breezeKerb(clubPlan(yiyunPlan(D))));
   D=villaCourtPlan(D);
+  D=islandPlan(D);
   D=terracePlan(D,gradedBays);
   D=villaVergePlan(D);
   xueyuanSouth(D,terr,box);
@@ -1128,6 +1131,9 @@ function ribbon(m,r,cols,yo,uv,shut){
     // Both carriageways and the flat crossover already provide
     // the surface. Avoid drawing a second road through their paint.
     if(surface&&D.fuyiCourt&&r.i===461&&d>267.71)continue;
+    // At the closed villa gate the poured apron replaces exactly three
+    // compact pavement panels. Leave both adjoining slabs level.
+    if(shut&&r.i===649&&cols[0][0]>0&&D.kornvilleEntry?.islandCars&&d>1599&&d<=1608)continue;
     if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)))for(let k=0;k<cols.length-1;k++){
       const a=row+k,b=a-cols.length;
       batch.tri(b,a,a+1,b,a+1,b+1);
@@ -1172,6 +1178,7 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.kornvilleEntry?.islandCars&&islandCut(r.i,x,z,g))return true;
     if(D?.fuyiCourt&&courtCut(r,x,z))return true;
     if(D?.fuyiSchool&&schoolCut(r,x,z,g))return true;
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
@@ -1518,6 +1525,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     hujingAprons(site,D.hujing?.sites);
   }
   if(D.tianhuPark&&roads.some(r=>r.i===241))parkSurface({buf,ground});
+  if(D.kornvilleEntry?.islandCars&&roads.some(r=>r.i===1099))islandFloor({buf,ground});
   if(D.kornvilleEntry?.innerCars&&roads.some(r=>r.i===1097))villaCourtFloor({buf,ground});
   const crossings=zebraCrossings(roads);
   const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
@@ -1533,7 +1541,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const small=D.bendCourt?.narrow.has(bay)||D.haiqingBays?.has(bay)||D.poolWalk?.bays.has(bay)||D.twin?.narrow.has(bay)||D.orchard?.narrow.has(bay)||D.haiqingUpper?.bays.has(bay)||D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
       !parallel&&D.palmWalk?.bays.has(bay);
     const plain=bay===D.kornvilleEntry?.gardenBay||D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay)||D.eighthStreet?.has(bay);
-    const half=plain?(bay[2]===-157?1.61:1.43):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75;
+    const half=D.gardenStalls?.widths.get(bay)??(plain?(bay[2]===-157?1.61:1.43):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75);
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf,half,!plain);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
@@ -1563,6 +1571,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.qiCircle&&r.i===574)qiCirclePaving({ground,buf,lin});
     if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
+    else if(D.gardenStalls&&r.i===467)surface=ribbon(m,gardenOpening({ground,buf,mats,lin},r),cs,y,.4);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){
       if(d&&D.fuyiCourt&&r.i===461)continue;

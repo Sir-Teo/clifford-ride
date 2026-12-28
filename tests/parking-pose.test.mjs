@@ -8,6 +8,7 @@ import {zebraCrossings} from '../tactile.js';
 import {yuxiuCars} from '../yuxiu-parking.js';
 import {parking} from '../yuxiu-drive.js';
 import {carLow,parkedCarSilhouette} from '../models.js';
+import {lotGround} from '../club-lot.js';
 import {parkingGround} from '../horizon-north.js';
 import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
 
@@ -107,7 +108,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   const scene=new T.Scene();
   for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
-  const bed=fitted?parkingGround(W.ground):W.ground;
+  const bed=fitted?lotGround(parkingGround(W.ground)):W.ground;
   const surface=(x,z)=>{
     let y=0,p=0;
     for(const [a,b,r] of roadH.get(x,z)){
@@ -193,7 +194,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   assert.ok(!carsHere.some(t=>t.x===-471.8&&t.z===625.6||t.x===-471.7&&t.z===631.8));
   // The paired 5号站 bays reuse one east-side car and add six.
   // Eleven templates around the next opening now occupy thirty bays.
-  assert.equal(carsHere.length,fitted?7864:7499);
+  // Five cars in the first row inside the club side drive.
+  // One hatchback at the stepping stones on 467.
+  assert.equal(carsHere.length,fitted?7872:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

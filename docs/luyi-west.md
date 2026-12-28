@@ -2,6 +2,8 @@
 
 Look across the [two seats between Tenth and Eleventh](../index.html#survey/-117.9/-223.6/69/5/76/1.9), [towards the canopy at Ninth](../index.html#survey/-117/-180/56/6/68/2.31) or [along the green screen at Seventh](../index.html#survey/-116/-122/51/9/73/2.35). The west side has a different plan from the [east end walls](luyi-ends.md). The rear corners step back from the avenue on four of the five pairs. Between Seventh and Eighth the step is on the garden side.
 
+The [four pairs around the bend](luyi-lawns.md) continue the survey south of Fifth. The positions and counts below describe the five northern pairs.
+
 ## Camera check
 
 The Baidu views below were captured on 3 May 2017. The [northbound camera by Ninth](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800011705030956437539B&from=PC) gives a heading of 359.15° and NorthDir of 270.85°. The join between columns 15 and 0 at level 5 faces the homes to the east. Each pair in the table uses the two original building indices in `data/world.json`. No address is inferred.

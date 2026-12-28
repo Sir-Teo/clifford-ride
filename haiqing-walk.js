@@ -34,23 +34,50 @@ export function haiqingWalk(D,graded){
   const old=D.items.filter(t=>t[2]===4&&inGarden(t)),pads=D.bays.filter(inGarden);
   if(old.length!==17||pads.length!==6||
     old.flat().reduce((n,x)=>Math.imul(31,n)+x|0,0)!==503759728)return D;
-  // Three cars under the trees at the western end face the main drive.
+  // Two white saloons north of the empty grass stalls, a silver one to the south.
   const bays=[[-7832,2694,157],[-7832,2726,157],[-7831,2817,157]];
-  const items=D.items.filter(([x,z,k,s])=>{
-    if(k===4)return !inGarden([x,z]);
-    if(x< -7950||x> -6160||z<2300||z>3160)return true;
-    const m=k===2?s*.0085:k===3?.24:.55;
-    return !walkClearance(x/10,z/10,m)&&
-      !bays.some(([X,Z])=>Math.abs(x-X)<27+m*10&&Math.abs(z-Z)<13+m*10);
+  const paint=new Map();
+  // The trunk hidden under the road template in the old survey belongs
+  // in the hedge behind the cars. Do not shift the seeded foliage palette.
+  const tree=[-7794,2704,0,75];
+  const items=[];
+  for(let row of D.items){
+    const [x,z,k,s]=row;
+    if(k===4){
+      if(inGarden(row))continue;
+      if(x===-7831&&z===2852){
+        row=[x,z,k,471];
+        paint.set(row,{parkModel:1,c:[.89,.91,.923],samplePaint:1});
+      }
+      if(x===-7832&&z===2630)paint.set(row,{parkModel:0,c:[.31,.022,.014],samplePaint:1});
+    }else if(x>=-7950&&x<=-6160&&z>=2300&&z<=3160){
+      const m=k===2?s*.0085:k===3?.24:.55;
+      if(walkClearance(x/10,z/10,m)||
+        bays.some(([X,Z])=>Math.abs(x-X)<27+m*10&&Math.abs(z-Z)<13+m*10))continue;
+      if(k===0&&x===-7831&&z===2656)row=tree;
+      if(k===2&&x===-7806&&z===2657)row=[-7792,2656,k,s];
+      if(k===2&&x===-7824&&z===2658)row=[-7792,2671,k,s];
+    }
+    items.push(row);
+  }
+  bays.forEach(([x,z,a],i)=>{
+    const row=[x,z,4,a+314];
+    items.push(row);
+    paint.set(row,{parkModel:0,c:i===2?[.541,.582,.609]:[.867,.889,.91],samplePaint:1});
   });
-  bays.forEach(([x,z,a],i)=>items.push([x,z,4,i===1?a+314:a]));
+  // A fourth space, nose towards the garden, is visible from farther north.
+  const hatch=[-7832,2663,4,157];
+  bays.push([-7832,2663,157]);
+  items.push(hatch);
+  paint.set(hatch,{parkModel:2,c:[.149,.212,.234]});
   for(const t of bays)graded.add(t);
+  const widths=new Map([[bays[0],1.589],[bays[1],1.589],[bays[2],1.652],[bays[3],1.473]]);
   return {...D,items,bays:D.bays.filter(t=>!inGarden(t)).concat(bays),haiqingWalk:true,
-    haiqingWestPavers:new Set([...D.haiqingWestPavers,...bays])};
+    gardenStalls:{paint,widths,tree},haiqingWestPavers:new Set([...D.haiqingWestPavers,...bays])};
 }
 
 export function walkCut(x,z,i){
-  return i===457&&x> -789&&Math.abs(z-277)<1.46||
+  return i===457&&x> -789&&Math.abs(z-277.11)<2.976||
     i===458&&x< -623&&Math.abs(z-276.5)<1.46||
     i===468&&z>236.6&&Math.abs(x+717.5)<1.16||
     i===459&&z<311&&Math.abs(x+692.7)<1.16;

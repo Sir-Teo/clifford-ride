@@ -49,7 +49,11 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
   for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
   W.makeRoads(undefined,compact);
   let paths=0,main=0,custom=0;
-  for(const r of W.roads){
+  for(const road of W.roads){
+    // The stepping stones and grass grid replace the first 15 m of
+    // path 467. Check the continuous ribbon from the surveyed join.
+    const r=road.i===467?{...road,p:[W.at(road,15).slice(0,2),...road.p.slice(2)],
+      L:[0,...road.L.slice(2).map(d=>d-15)],len:road.len-15}:road;
     const [m,key]=streetFinish(r),b=W.buf(m,...r.p[0]);
     if(key==='corner'){
       assert.ok(b.C.includes(cornerCode));

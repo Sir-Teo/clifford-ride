@@ -2,7 +2,7 @@ import {westEnds} from './luyi-west.js';
 import {eastEnds} from './luyi-ends.js';
 // 绿怡二街 to 十一街, except 十街. Fifth has the parking on the north.
 // Eleventh has a row of five-storey walk-ups on the north side.
-import {firstCut,firstGarden,firstGardens,firstLift} from './luyi-one.js';
+import {firstCourt,firstCut,firstGarden,firstGardens,firstLift} from './luyi-one.js';
 import {threeDetails,thirdLift} from './luyi-three.js';
 import {sixDetails} from './luyi-six.js';
 import {sevenDetails} from './luyi-seven.js';
@@ -163,7 +163,7 @@ export function luyiNine(W,compact,plans){
   }
   items.push(...firstGardens(W,rows));
   eastEnds(W,rows);
-  items.push(...westEnds(W,rows,t=>nineCourt(t,W.ground)??tenthCourt(t,W.ground)));
+  items.push(...westEnds(W,rows,t=>nineCourt(t,W.ground)??tenthCourt(t,W.ground)??firstCourt(t,W.ground)));
   return items;
 }
 

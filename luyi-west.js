@@ -11,7 +11,8 @@ const curtains=[[.105,.166,.148],[.073,.12,.101],[.122,.174,.16],[.076,.111,.109
 const seats=new Map([
   [785,[-112.18,-237.5]],[788,[-112.16,-225.87]],
   [739,[-111.97,-191.9]],[720,[-112.31,-172.42]],
-  [582,[-105.65,-72.66]],[590,[-105.24,-60.74]]
+  [582,[-105.65,-72.66]],[590,[-105.24,-60.74]],
+  [462,[-89.84,29.83]],[461,[-77.84,32.99]]
 ]);
 
 function endFace(W,{base,westEnd:e,edges}){
@@ -55,17 +56,23 @@ function endFace(W,{base,westEnd:e,edges}){
   }
   course(12.874,.126,.229,'#dedbcf');
   course(13.071,.107,.292,'#d3cebe');
-  // At the step between Seventh and Eighth a short return sits behind
-  // the outer corner. Keep the condenser brackets on that setback.
+  // Follow the short recess around the street corner, including
+  // the 10 cm taper where it meets the first bay of the front wall.
   if(step>=0){
-    const length=edges[step].length;
-    const Z=sign>0?e.Z+length/2:e.z-length/2;
+    const {length,dx,dz}=edges[step],[a,b]=e.jamb;
+    const X=a+dx*length/2,Z=b+dz*length/2,angle=Math.atan2(-dz,dx);
+    const at=d=>[X-dz*d,Z+dx*d];
     for(let f=0;f<4;f++){
       const h=base+f*3.1;
-      box('plain',-109.268,h+2.76,Z,.152,.108,length,white);
-      box('plain',-109.391,h+1.916,Z,.423,.087,.996,coping);
+      const shelf=(y,w,d,D,H,c)=>{
+        const [x,z]=at(d);
+        box('plain',x,y,z,w,H,D,c,angle);
+      };
+      shelf(h+2.76,length,.068,.152,.108,white);
+      shelf(h+1.916,.996,.191,.423,.087,coping);
       // The feet sit on the sill and the vertical tracks touch the wall.
-      W.fits.push([3,-109.207,h+2.315,Z,-Math.PI/2,.91,.91,[.799,.795,.758]]);
+      const [x,z]=at(.007);
+      W.fits.push([3,x,h+2.315,z,angle,.91,.91,[.799,.795,.758]]);
     }
   }
 }
@@ -102,17 +109,20 @@ function garden({box,ground,solid,buf},e,c){
     [-1,0,0],uv,id===663?[.017,.274,.206]:[.105,.159,.146]);
   box('metal',x,h+1.481,mid,.044,.03,d,'#474339');
   if(id===663)box('plain',x+.03,h+.72,mid,.021,.768,d,'#206451');
-  // The open canopy at Ninth has a pale frame and narrow ribs.
-  if(id===739||id===720){
-    const B=buf('courtScreen',x,mid);
+  // A longer screen has a second upright between the piers.
+  if(d>5)box('metal',x,h+.729,mid,.055,.765,.053,'#464637');
+  // The pale ribs visible opposite one another on Ninth and Third.
+  const third=id===534||id===545;
+  if(id===739||id===720||third){
+    const B=buf('courtScreen',x,mid),width=third?1.841:3.822,n=third?4:6;
     const p=(u,l)=>[x+u,h+2.722-.089*l,z+sign*l];
     const y=h+2.722-.089*d;
-    const q=[p(0,0),p(0,d),p(3.822,d),p(3.822,0)];
+    const q=[p(0,0),p(0,d),p(width,d),p(width,0)];
     B.quad(...(sign>0?q:q.reverse()),[0,.996,sign*.089],uv,[.671,.689,.666]);
-    for(let j=0;j<7;j++)
-      box('metal',x+j*.637,h+2.647-.089*d/2,mid,.05,.071,d*1.004,white,0,sign*.089);
-    box('plain',x+1.911,y-.131,c.z,3.918,.137,.106,white);
-    for(const u of [.101,3.729])box('metal',x+u,h+.631,c.z,.073,y-h-.688,.073,white);
+    for(let j=0;j<=n;j++)
+      box('metal',x+j*width/n,h+2.647-.089*d/2,mid,.05,.071,d*1.004,white,0,sign*.089);
+    box('plain',x+width/2,y-.131,c.z,width+.096,.137,.106,white);
+    for(const u of [.101,width-.093])box('metal',x+u,h+.631,c.z,.073,y-h-.688,.073,white);
   }
 }
 
@@ -152,6 +162,8 @@ export function westEnds(W,rows,court){
       }
     }
     if(e.sign<0&&homes.has(e.other))partition(W,t,homes.get(e.other));
+    if(e.id===534)driveGarden(W,plants);
+    if(e.id===461)roundGarden(plants);
     const len=Math.hypot(e.X-e.x,e.Z-e.z),n=Math.ceil(len/.747);
     for(let i=0;i<n;i++){
       const z=e.z+(e.Z-e.z)*(i+.5)/n;
@@ -164,4 +176,45 @@ export function westEnds(W,rows,court){
     plants.push({x,z,k:1,s,azimuth:z,stretch:height/s,c:[.599,.772,.522]});
   }
   return plants;
+}
+
+// Inside the return of the short drive, the clipped edge surrounds a
+// lower bed of variegated leaves. Keep its spine behind the entrance
+// to the fenced cabinet. The other hedge is on the far side of the drive.
+function driveGarden({box,ground,buf},plants){
+  const B=buf('plain',-106,0),colours=[[.384,.113,.112],[.529,.246,.181],
+    [.303,.053,.079],[.536,.373,.236],[.104,.178,.047]];
+  for(let j=0;j<25;j++){
+    const a=j*Math.PI/31,x=-105.47-3.772*Math.sin(a),z=-1.75-6.63*Math.cos(a);
+    const h=ground(x,z),turn=-Math.atan2(6.63*Math.sin(a),-3.772*Math.cos(a));
+    const w=Math.hypot(3.772*Math.cos(a),6.63*Math.sin(a))*.1014;
+    box('hedge',x,h-.108,z,w+.067,.516,.597,[.476,.633,.26],turn);
+  }
+  for(let j=0;j<27;j++){
+    const z=-4.85+.312*j,x=-107.861+Math.sin(j*.431)*.237,y=ground(x,z);
+    plants.push({x,z,k:2,s:.701,azimuth:j*.47,stretch:.994,c:[.43,.448,.204]});
+    for(let i=0;i<8;i++){
+      const angle=i*2.4+j*.215,s=Math.sin(angle),c=Math.cos(angle);
+      const X=x+.382*s,Y=y+.147+.064*Math.cos(i*4+j),Z=z+.31*c;
+      const top=.334+.065*Math.sin(i*73+j);
+      const p=(u,v,d)=>[X+u*c+d*s,Y+v,Z-u*s+d*c];
+      B.quad(p(.027,0,0),p(-.027,0,0),p(-.102,top,.214),p(.102,top,.214),
+        [-s*.841,.54,-c*.841],uv,colours[(i+j)%colours.length]);
+    }
+  }
+  for(const [x,z] of [[-106.29,-.06],[-105.88,2.41],[-104.47,-4.585]])
+    plants.push({x,z,k:2,s:1.19,azimuth:x,stretch:1.43,c:[.421,.602,.238]});
+}
+
+// The lawn seen through the stop has a pale, rounded crown between
+// the stone seats and closely clipped bushes below the end windows.
+function roundGarden(plants){
+  plants.push({x:-85.17,z:31.06,k:0,crown:1,s:.607,stretch:1.117,azimuth:.71,c:[1.02,1.08,.622]});
+  for(const [u,v,n] of [[-73.4,28.9,13],[-73.1,37.9,8],[-64.81,70.885,9]]){
+    for(let j=0;j<n;j++){
+      const x=u+.873*(j%5)+.323*Math.sin(j),z=v+.766*Math.floor(j/5)+.171*Math.cos(4*j);
+      plants.push({x,z,k:2,s:1.078+.179*Math.sin(j),stretch:1.244,azimuth:j*2.67,
+        c:j%3?[.48,.632,.235]:[.593,.731,.369]});
+    }
+  }
 }

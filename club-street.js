@@ -1,5 +1,6 @@
 // May 2017 approach to 半山会所. See docs/club-street.md.
 import {paveRows} from './parking-surface.js';
+import {parkingTerrace,lotBank} from './club-lot.js';
 import {clubCourt} from './club-court.js';
 import {waitingGarden} from './club-waiting.js';
 import {pitch,yiyunPoint as clubPoint} from './yiyun-parking.js';
@@ -188,15 +189,17 @@ function courtBeds(W,kit){
 export function clubStreet(W){
   const kit=paveRows(W,pos,rows,pitch);
   for(const stop of stops)stopBay(W,kit,...stop);
-  for(const [a,b,s,w] of entrances){
-    kit.strip(a,b,Math.min(s*3.76,s*w),Math.max(s*3.76,s*w),.171,'lane',[.311,.27,.248]);
+  for(const [a,b,s] of entrances){
+    kit.strip(a,b,s*3.76,s*16.11,.171,'lane',[.311,.27,.248]);
     kit.edge(a,s*3.77,a,9.85);
     kit.edge(b,9.85,b,s*3.77);
   }
   kit.covers([[675.57,2.67],[673.43,11.38],[690.54,-2.17],[714.82,1.13],[746.2,-2.49],[749.8,-2.274],
     [752.41,2.21],[767.31,-1.48],[783.42,1.98]],[716.69,769.52]);
   waitingGarden(W,kit,basis);
+  parkingTerrace(W);
   const items=[];
+  lotBank(W,items);
   shelter(W);westBins(W);clubCourt(W,kit,basis,items);courtBeds(W,kit);
   const shrub=(d,t,s)=>{
     const [x,z]=pos(d,t);

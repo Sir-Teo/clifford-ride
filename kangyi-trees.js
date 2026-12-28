@@ -2,6 +2,7 @@
 // canopy outside the drive and narrow strips of planting inside the gates.
 import {gardenPoint,oldKangyiPlant} from './kangyi-site.js';
 import {rng} from './world.js';
+import {islandLift} from './kornville-island.js';
 import {roadIndex,spatialHash} from './navigation.js';
 
 const leaves=[[1.14,1.36,.96],[1.53,1.61,.78],[.86,1.09,.81],[1.04,1.27,.85],[1.64,1.53,.81]];
@@ -178,6 +179,18 @@ export function kangyiTrees(sites,lanes){
     t.x=t.z<588?-512.14:-512.36;
     if(t.z>588)t.z=588.32;
     t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
+  }
+  // The southern court occupies part of the old gap between the
+  // drive ends. Keep seeded order and move its grove to the verges.
+  if(lanes[1099]?.p.at(-1)?.join()==='-515.3,710.7'&&lanes[1104]?.p.at(-1)?.join()==='-514.2,745.9'){
+    const slots=[[-508.11,708.91],[-523.64,732.02],[-504.06,714.31],[-509.13,742.17],
+      [-537.27,714.53],[-515.28,722.11],[-538.1,721.92],[-530.95,727.26],[-517.69,738.65],[-526.8,727.6]];
+    let j=0;
+    for(const t of plants){
+      if(t.k!==0||!islandLift(t.x,t.z)||j>=slots.length)continue;
+      [t.x,t.z]=slots[j++];
+      t.s=Math.min(t.s,.94,room(t.x,t.z).crown/6.25);
+    }
   }
   return plants;
 }

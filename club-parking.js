@@ -2,6 +2,7 @@
 // the preceding 倚云居 parking. Positive offsets face the shops.
 import {pitch,loopStation,loopFleet,yiyunPoint as pos} from './yiyun-parking.js';
 import {inCourt,boothWalk} from './club-court.js';
+import {inLot,parkTerrace} from './club-lot.js';
 import {waitingLift} from './club-waiting.js';
 const white=[.864,.856,.817],black=[.018,.021,.028],grey=[.115,.121,.124],
   silver=[.52,.521,.51],red=[.229,.021,.023],blue=[.019,.057,.128],pearl=[.608,.54,.418];
@@ -27,6 +28,7 @@ function paved(d,t){
   return pieces.some(([a,b,s,w])=>d>=a&&d<=b&&s*t>0&&s*t<=w);
 }
 export function clubLift(x,z){
+  if(inLot(x,z))return .171;
   const p=clubStation(x,z);
   if(p&&p[1]>0){
     const [d,t]=p;
@@ -46,6 +48,7 @@ export function clubCut(x,z,i){
 }
 export function clubClear({x,z,k}){
   if(k>2)return false;
+  if(inLot(x,z))return true;
   const p=clubStation(x,z);
   if(!p)return false;
   const [d,t]=p;
@@ -60,6 +63,7 @@ export function clubPlan(D){
   const original=D.items.filter(([x,z,k])=>k===4&&z>4700&&z<5500&&old.includes(x));
   if(original.length!==old.length)return D;
   const {cars,paint}=loopFleet(rows,'clubBay');
+  parkTerrace(cars,paint);
   const replace=new Map(original.map((q,i)=>[q,cars[i]]));
   const lamps=new Map([[-10899,[706.96,-4.67]],[-10905,[744.78,4.612]],[-11062,[773.59,-4.67]]]);
   for(const row of D.items)if(row[2]===3&&row[1]>4700&&row[1]<5400&&lamps.has(row[0])){

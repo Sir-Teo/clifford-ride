@@ -15,6 +15,8 @@ On both streets the photos place the moving lane north of the parked row. The ol
 
 ## The west drive
 
+The [west lawns and the green 2](luyi-lawns.md) place the post beside the blue bins by the cabinet and follow the sight line to the recessed end walls.
+
 - [The view from the avenue](https://map.baidu.com/@12616394.33,2611348.52,19z#panoid=09004800011705030956157909B&panotype=street&heading=90&pitch=-4&l=19&tn=B_NORMAL_MAP) places a red boxy vehicle on a short stretch of concrete behind a clipped bed. At the eastern edge of the drive, a cream cabinet stands inside a dark picket fence.
 - [The entrance on Second](https://map.baidu.com/@12616396.88,2611337.97,19z#panoid=09004800011705030956136389B&panotype=street&heading=88&pitch=-3&l=19&tn=B_NORMAL_MAP) shows the curved pink planting, blue bin and angled black car. [The next view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030956123349B&from=PC) shows the green 2 sign and several small cabinet labels. The lettering is too small to establish who uses the equipment.
 - The Esri aerial shows the drive at the right edge of [tile 427180](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227765/427180) and the bright square top near pixel (12, 90) in [tile 427181](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227765/427181). [A second aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227765/427181) shows the same strip under heavier foliage.

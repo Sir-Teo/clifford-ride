@@ -77,12 +77,14 @@ for(const compact of [true,false])test('lane joints and stop approaches carry bo
   const X=[],Z=[],heights=[],scene=new T.Scene();
   for(const k of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);W.flush(scene);
-  for(const [id,a,b] of [[649,1500.2,1547.8],[224,164.8,198.1],[224,108.2,161.8],[649,1546.8,1580.1],[649,1593.7,1611.1]]){
+  for(const [id,a,b] of [[649,1500.2,1547.8],[224,164.8,198.1],[224,108.2,161.8],[649,1546.8,1580.1],[649,1587.7,1611.1]]){
     for(let d=a;d<=b;d+=.17){
       const [x,z,u,v]=W.at(roads[id],d),step=courtStep(id,d);
       for(const side of [1,-1])for(const j of [-.02,.025,.12,.67]){
         const o=side*(4.7+(side>0?step:0)+j);
-        X.push(x-v*o);Z.push(z+u*o);heights.push(j<=0||side===-1?.148:j<.17?.27:.26);
+        // The silver car now stops before the flush villa gate apron.
+        const apron=id===649&&side>0&&d>1599&&d<1608;
+        X.push(x-v*o);Z.push(z+u*o);heights.push(j<=0||side===-1||apron?.148:j<.17?.27:.26);
       }
     }
   }

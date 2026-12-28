@@ -3,6 +3,7 @@ import {fifthStops} from './fuyi-fifth.js';
 import {medianGap} from './fuyi-open.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
+import {islandGarden,islandLift} from './kornville-island.js';
 import {villaCourtGarden,villaCourtLift} from './kornville-court.js';
 import {gardenBed,bedTree} from './qingyi-garden-bed.js';
 import {laneWidth} from './kornville-lane.js';
@@ -49,6 +50,7 @@ import {funingMartClear,funingMartLift,funingPave} from './funing-mart-plan.js';
 import {upperApron,upperClear} from './east-approach.js';
 import {cornerLift as loopLift,vergeClear} from './breeze-kerb.js';
 import {breezeStreet} from './breeze-street.js';
+import {lotGround} from './club-lot.js';
 import {clubLift,clubClear} from './club-parking.js';
 import {clubStreet} from './club-street.js';
 import {garageFloor,onGarage} from './yihu-garage-plan.js';
@@ -296,6 +298,7 @@ import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {waveEnds,waveLift} from './haiqing-wave-walk.js';
+import {gardenLamps,gardenLift} from './haiqing-stepping.js';
 import {poolMouths,poolLift} from './haiqing-pool-walk.js';
 import {haiqingBendGarden,haiqingBendLift} from './haiqing-bend.js';
 import {twinGarden,twinLift} from './haiqing-twin.js';
@@ -893,6 +896,7 @@ if(D.kornvilleEntry){
   kornvilleGarden(site);
   kornvillePool(site);
   if(D.kornvilleEntry.innerCars)villaCourtGarden(site);
+  if(D.kornvilleEntry.islandCars)islandGarden(site);
   if(D.fuyiVerge){
     villaRoots(site);
     thirdStreet(site);
@@ -963,6 +967,7 @@ if(D.channelBays)eastGarden.push(...channelGarden(compactSite(S)));
 if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
 if(D.waveCourt)waveEnds(compactSite(S),compact);
 if(D.poolWalk)poolMouths(compactSite(S));
+if(D.gardenStalls)gardenLamps(compactSite(S));
 if(D.bendCourt)eastGarden.push(...haiqingBendGarden(compactSite(S)));
 if(D.twin)eastGarden.push(...twinGarden(compactSite(S),compact));
 if(D.orchard)eastGarden.push(...orchardGarden(compactSite(S),compact));
@@ -998,8 +1003,9 @@ const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
-const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const parkingBase=D.tianhuPark?parkingGround(ground):ground;
+const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
+const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
@@ -1015,6 +1021,7 @@ const surf=(x,z)=>{
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
   if(D.fuyiCourt){const h=fuyiCourtLift(x,z);if(h)return ground(x,z)+h}
+  if(D.kornvilleEntry?.islandCars){const h=islandLift(x,z);if(h)return ground(x,z)+h}
   if(D.kornvilleEntry?.innerCars){const h=villaCourtLift(x,z);if(h)return ground(x,z)+h}
   if(D.kornvilleEntry){const h=sideGateLift(x,z);if(h)return ground(x,z)+h}
   if(D.fuyiSchool){const h=schoolLift(x,z);if(h)return ground(x,z)+h}
@@ -1038,7 +1045,7 @@ const surf=(x,z)=>{
   if(college&&collegePad(x,z))return ground(x,z)+.103;
   if(D.springLane){const h=springLift(x,z);if(h)return ground(x,z)+h}
   if(D.breezeKerb){const h=loopLift(x,z);if(h)return ground(x,z)+h}
-  if(D.clubKerb){const h=clubLift(x,z);if(h)return ground(x,z)+h}
+  if(D.clubKerb){const h=clubLift(x,z);if(h)return parkingBed(x,z)+h}
   if(D.tianhuPark){
     const h=tianhuParkingLift(x,z,ground);if(h)return parkingBed(x,z)+h;
     const y=driveFloor(x,z,ground)??arbourFloor(x,z,ground);
@@ -1067,6 +1074,7 @@ const surf=(x,z)=>{
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.waveCourt&&waveLift(x,z,W.roads[469]))return ground(x,z)+.136;
   if(D.poolWalk&&poolLift(x,z))return ground(x,z)+.136;
+  if(D.gardenStalls&&x> -787&&x< -774){const h=gardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   // Give the four sloping entrances priority over their overlapping shoulders.
@@ -1224,6 +1232,8 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
   if(k===4&&D.wavePaint)Object.assign(t,D.wavePaint.get(row));
   if(k===4&&D.poolWalk)Object.assign(t,D.poolWalk.paint.get(row));
+  if(row===D.gardenStalls?.tree)Object.assign(t,{azimuth:4.271,stretch:1.08,c:[.928,.961,.881]});
+  if(k===4&&D.gardenStalls)Object.assign(t,D.gardenStalls.paint.get(row));
   if(k===4&&D.bendCourt)Object.assign(t,D.bendCourt.paint.get(row));
   if(k===4&&D.twin)Object.assign(t,D.twin.paint.get(row));
   if(k===4&&D.orchard)Object.assign(t,D.orchard.paint.get(row));
@@ -1384,7 +1394,7 @@ for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
-const noLitter=(x,z)=>D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
+const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=segmentDistance(x,z,a,b)-R0.w/2,v=R0.i===649&&x< -496&&villaMargins(R0,z),o=s-(v?v[1]+.05:R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     if(lakeTurfWet(x,z)||D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}

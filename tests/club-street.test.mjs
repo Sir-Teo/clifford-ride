@@ -13,6 +13,10 @@ import {speedHumps} from '../speed-humps.js';
 import {obstructedParking} from '../parking-clearance.js';
 import {roadIndex,blocksTravelLane} from '../navigation.js';
 
+import {lotGround,courtPoint,inLot} from '../club-lot.js';
+import {carLow} from '../models.js';
+import {parkingHeights,poseParkedCars} from '../parking-pose.js';
+
 W.setData(data);
 W.prepRoads();
 const {D,roads,ground}=W,r=roads[20],{roadH}=roadIndex(roads);
@@ -67,7 +71,7 @@ test('both shuttle boxes, the cream booth and the pool walk stay on the estate s
 
 test('all models fit the marked spaces and avoid the pool walk and the adjacent gate',()=>{
   const blocked=obstructedParking(D.items);
-  assert.equal(cars.length,29);
+  assert.equal(cars.length,34);
   for(const q of cars){
     const [x,z,,a]=q,c=Math.cos(a/100),s=Math.sin(a/100);
     assert.ok(!blocked(...q)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
@@ -158,4 +162,51 @@ test('the one-way club drive opens beyond the parking line between two stone gat
   assert.ok(d<672.59&&t>10&&t<11);
   const booth=parts.find(([, , ,w,h])=>w===1.788&&h===1.314);
   assert.ok(clubStation(booth[0],booth[2])[0]>678.69);
+});
+
+test('all five hillside cars sit on the terrace and the third stall is empty',()=>{
+  const bed=lotGround(ground),lane=mesh.lane;
+  const surface=new T.BufferGeometry(),mats={lane:new T.MeshBasicMaterial()};
+  surface.setAttribute('position',new T.Float32BufferAttribute(lane.P.slice(0,lane.nv*3),3));
+  surface.setIndex(Array.from(lane.I.slice(0,lane.ni)));
+  const scene=new T.Scene();
+  scene.add(new T.Mesh(surface,mats.lane));
+  const row=cars.filter(([x,z])=>inLot(x/10,z/10));
+  assert.equal(row.length,5);
+  const a=row.map(([x,z,,s])=>({x:x/10,z:z/10,s:s/100}));
+  const m=new Float32Array(a.length*16);
+  for(const [i,{x,z,s}] of a.entries())
+    new T.Matrix4().makeRotationY(s).setPosition(x,ground(x,z),z).toArray(m,i*16);
+  poseParkedCars({a,m},Array(8).fill([carLow().g]),scene,mats,bed);
+  const samples=[];
+  for(let i=0;i<a.length;i++)for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+    const {x,y,z}=new T.Vector3(u,0,v).applyMatrix4(new T.Matrix4().fromArray(m,16*i));
+    samples.push([x,z,y]);
+  }
+  assert.equal(samples.length,20);
+  for(let u=.01;u<21.17;u+=.092)for(const v of [-1.723,-.834,.29]){
+    const [x,z]=courtPoint(u,v);
+    samples.push([x,z]);
+    check(x,z);
+    open(x,z,.31);
+    assert.ok(W.roadGap(x,z)>.25);
+  }
+  for(let v=.33;v<6.23;v+=.082){
+    const [x,z]=courtPoint(11.06,v);
+    open(x,z,.352);
+  }
+  const h=parkingHeights(samples.map(p=>p[0]),samples.map(p=>p[1]),scene,mats,bed);
+  for(const [i,[x,z,y]] of samples.entries()){
+    if(y!=null)assert.ok(Math.abs(h[i]-y)<.012,[x,z,h[i]-y].join());
+    assert.ok(Math.abs(h[i]-bed(x,z)-clubLift(x,z))<.006,[x,z,h[i]-bed(x,z)].join());
+  }
+  const lane1112=roads[1112];
+  for(let d=lane1112.len-58;d<lane1112.len;d+=.097){
+    const [x,z,u,v]=W.at(lane1112,d);
+    for(const t of [-2.25,0,2.25]){
+      const X=x-v*t,Z=z+u*t;
+      assert.equal(bed(X,Z),ground(X,Z));
+      assert.equal(clubLift(X,Z),0);
+    }
+  }
 });

@@ -85,12 +85,12 @@ export function firstCourt(l,ground){
     const z=x< -40?78.2:78.9;
     // The two retained front doors share the gate on the party line.
     return {x,z,north:true,y:ground(x,z)+.056,scale:1.32,partner:cx>x,
-      left:x-span,right:x+span,e,base:l.base,south:l.south};
+      left:x-span,right:x+span,e,base:l.base,south:l.south,west:l.westEnd};
   }
   if(l.roadIndex!==585||l.street!==first.name)return;
   const north=e.nz>0,x=e.x;
   const z=north?first.axis(x)-4.86:Math.min(e.z-1.322,first.axis(x)+first.edge(x)+1.05);
-  const c={north,x,z,left:cx-span/2,right:cx+span/2,y:ground(x,z)+.056,e,base:l.base,moved:true};
+  const c={north,x,z,left:cx-span/2,right:cx+span/2,y:ground(x,z)+.056,e,base:l.base,west:l.westEnd,moved:true};
   const length=Math.abs(e.z-first.axis(x))-(north?2.24:first.edge(x)-.12);
   const n=Math.ceil((length-e.run)/.96);
   c.path=Array.from({length:n+1},(_,j)=>[0,e.run-.08+(length-e.run+.08)*j/n,.8]);

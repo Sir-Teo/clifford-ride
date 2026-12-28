@@ -8,8 +8,9 @@ export function courtPoles(s){
     case 585:return [[-87.5,61.05]];
     case 586:return [[-120,-10.8]];
     case 587:return [[91.8,-45.55]];
-    // On Second, a second board faces the avenue beside the cabinet.
-    case 588:return [[92,s.axis(92)+3.85],[-118,s.axis(-118)-3.7]];
+    // The second green 2 hangs beside the blue bins, on the
+    // residential side of the cabinet drive. See docs/luyi-lawns.md.
+    case 588:return [[92,s.axis(92)+3.85],[-109.73,11.43]];
     case 590:return [[-119.6,-143.1]];
     case 591:return [[-120,-77.8]];
     case 593:return [[-118.08,-210.22],[92.37,-216.89]];
@@ -25,7 +26,8 @@ export function courtSigns(W,s){
   // the arrow beside the face of the green 10 plate.
   if(number)for(const p of courtPoles(s)){
     const west=p[0]<0;
-    meadowsSign(W,p,s.i===593?(west?-2.65:-1.06):(west?-1.96:1.96),number);
+    const angle=s.i===588&&west?-.33:s.i===593?(west?-2.65:-1.06):(west?-1.96:1.96);
+    meadowsSign(W,p,angle,number);
   }
   for(const dir of [-1,1]){
     const fixed=s.i===585?(dir>0?[97.28,45.1]:[-88.3,59.6]):

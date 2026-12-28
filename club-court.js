@@ -12,8 +12,8 @@ function opening(W,kit){
   for(const [start,end] of sides){
     let left=9.85;
     // Split at the end of the flare before following the straight kerb.
-    for(let i=1;i<=22;i++){
-      const t=i<=7?9.85+3.65*i/7:13.5+8.33*(i-7)/15;
+    for(let i=1;i<=12;i++){
+      const t=i<=7?9.85+3.65*i/7:13.5+2.61*(i-7)/5;
       const p=(u,j)=>kit.point(start+(flare(u,start,end)-start)*j/4,u,.171);
       for(let j=0;j<4;j++){
         const q=[p(left,j),p(t,j),p(t,j+1),p(left,j+1)];
@@ -24,7 +24,6 @@ function opening(W,kit){
       left=t;
     }
   }
-  kit.edge(670.53,21.83,678.69,21.83);
   kit.strip(678.69,681.942,10.15,15.54,.222,'pave',[.516,.465,.442]);
   for(const d of [678.69,681.942])kit.edge(d,10.15,d,15.54);
   for(const t of [10.15,15.54])kit.edge(678.69,t,681.942,t);

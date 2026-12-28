@@ -34,8 +34,9 @@ function rail({V,beam,solid,ground},x,z,angle){
 
 export function medianGap(W){
   const {box,solid,ground}=W;
-  for(let i=1;i<=14;i++)kornvillePanel(W,-502.74,670.91+4*i,0,4);
-  border(W,[[-502.01,670.94],[-502.01,726.89]],.857,.397);
+  for(let i=1;i<=13;i++)kornvillePanel(W,-502.74,670.91+4*i,0,4);
+  kornvillePanel(W,-502.74,727.81,0,4.9);
+  border(W,[[-502.01,670.94],[-502.01,727.52]],.857,.397);
   clippedColumns(W,[676.8,684.04,692.36,699.5,707.2,714.6,737.39,744.81]);
   medianLamp(W,-483.13,722.52);
 
