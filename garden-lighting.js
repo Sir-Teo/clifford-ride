@@ -5,8 +5,9 @@ export function bakeGardenLight(batch,sources){
   for(let i=0;i<nv;i++){
     const p=3*i,n=4*i;
     let light=0;
-    for(const [x,y,z] of sources){
-      const dx=x-P[p],dy=y-P[p+1],dz=z-P[p+2],r2=dx*dx+dy*dy+dz*dz;
+    // Visit every source for every vertex without unpacking an iterator per pair.
+    for(let j=0;j<sources.length;j++){
+      const a=sources[j],dx=a[0]-P[p],dy=a[1]-P[p+1],dz=a[2]-P[p+2],r2=dx*dx+dy*dy+dz*dz;
       if(r2>=36)continue;
       const facing=(N[n]*dx+N[n+1]*dy+N[n+2]*dz)/(127*Math.sqrt(r2+.04));
       // Frosted glass softens the grazing angle, with a little bounce from

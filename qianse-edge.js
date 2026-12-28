@@ -16,8 +16,11 @@ export function eastKerb(z){
   // Interpolate the road centre using the actual 绿怡东路 vertices.
   const knots=roads[580].p;
   for(let i=1;i<knots.length;i++){
-    const [x,a]=knots[i-1],[y,b]=knots[i];
-    if(b<=z)return x+(y-x)*(z-a)/(b-a)+6.08+.267*Math.max(0,Math.min(1,(z-16)/4.2));
+    const b=knots[i];
+    if(b[1]<=z){
+      const a=knots[i-1];
+      return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+6.08+.267*Math.max(0,Math.min(1,(z-16)/4.2));
+    }
   }
 }
 

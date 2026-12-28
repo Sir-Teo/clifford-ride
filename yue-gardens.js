@@ -90,7 +90,10 @@ export function yueGardens(sites,roads,items,area=yueming){
     if(!outside(x,z)&&lots.get(x,z).length&&!yueBlocked({x,z,k,s},sites,area))
       reserve(x,z,radius(k,s));
   }
-  for(const [X,Z,k,S] of items)keep(X/10,Z/10,k,S/100);
+  for(let i=0;i<items.length;i++){
+    const row=items[i];
+    keep(row[0]/10,row[1]/10,row[2],row[3]/100);
+  }
   for(const [X,Z,S] of D?.bays??[])keep(X/10,Z/10,4,S/100);
   for(const [X,Z] of area.bays?.()??[])reserve(X/10,Z/10,3.4);
   function room(x,z,r){

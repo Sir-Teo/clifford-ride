@@ -146,6 +146,15 @@ function tableHeight(u){
   return t>0?.05*t*t*(3-2*t):0;
 }
 
+// Pass the packed attributes directly. Spreading a vertex and a colour
+// into a fresh argument list adds up across the 100+ painted tables.
+function tableVertex(batch,p,c){
+  return batch.v(p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7],c[0],c[1],c[2]);
+}
+function tableFace(batch,a,b,c,colour){
+  batch.tri(tableVertex(batch,a,colour),tableVertex(batch,b,colour),tableVertex(batch,c,colour));
+}
+
 function paintTable({half,count,tx,tz,centred},batch,vertex){
   const ochre=lin(centred?'#e0ab44':'#ebb853'),grey=lin(centred?'#4e4d4d':'#706d6c');
   const width=2*half/count;
@@ -163,14 +172,15 @@ function paintTable({half,count,tx,tz,centred},batch,vertex){
       // Their left and right boundaries meet halfway across each repeat.
       const delta=width*(step/run);
       const cuts=centred?[left,left+delta/2,step===run?left+width/2:right-delta/2,right]:[left,left+delta,right];
-      const row=cuts.map(v=>[...vertex(u,v,h+.002),
-        tx*slope*m,m,tz*slope*m,u*.8,v*.8]);
+      const row=cuts.map(v=>{
+        const p=vertex(u,v,h+.002);
+        return [p[0],p[1],p[2],tx*slope*m,m,tz*slope*m,u*.8,v*.8];
+      });
       if(prior)for(let j=0;j<row.length-1;j++){
         const colour=(centred||side>0)===(j===1)?paint:grey;
-        const [a,b]=side>0?[prior,row]:[row,prior];
-        const face=(A,B,C)=>batch.tri(batch.v(...A,...colour),batch.v(...B,...colour),batch.v(...C,...colour));
-        if(a[j][7]!==a[j+1][7])face(a[j],a[j+1],b[j+1]);
-        if(b[j][7]!==b[j+1][7])face(a[j],b[j+1],b[j]);
+        const a=side>0?prior:row,b=side>0?row:prior;
+        if(a[j][7]!==a[j+1][7])tableFace(batch,a[j],a[j+1],b[j+1],colour);
+        if(b[j][7]!==b[j+1][7])tableFace(batch,a[j],b[j+1],b[j],colour);
       }
       if(prior&&(i===0||i===count-1)){
         const edge=i===0?-1:1,v=edge*half;

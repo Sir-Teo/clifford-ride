@@ -445,24 +445,31 @@ function stairs({point,stair:s,top,foot,risers,run,tread,flights},block,pt,beam,
   solid(x,z,2.7,run,angle);
 }
 
+function bridgeConflict({east,origin,length,piers,stair,run},{x,z,k}){
+  const s=east?x-origin[0]:z-origin[1];
+  if(s<0)return false;
+  const d=east?z-origin[1]:origin[0]-x;
+  const margin=k===4?2.5:k===0||k===1?1.9:.7;
+  if(!east&&s>length+schoolEnd.front-margin&&s<length+schoolEnd.back+margin&&
+    d>-schoolEnd.east-margin&&d<2.6+margin)return true;
+  if(s>length+2)return false;
+  if(east&&Math.abs(s-stair)<1.35+margin&&d>2-margin&&d<2+run+margin)return true;
+  if(Math.abs(d)<.75+margin){
+    for(let i=0;i<piers.length;i++)if(Math.abs(piers[i]-s)<.6+margin)return true;
+  }
+  return (k===0||k===1||k===3)&&Math.abs(d)<(east?2.36:2.6)+margin;
+}
+
 // Keep the road surface and moving traffic intact. Remove scenery inside
 // the stairs and the supports, plus tall objects intersecting a span.
 export function clearBridgeApproaches(tops,items,ground){
   const plans=bridgePlans(tops,ground);
+  if(!plans.length)return;
+  // Origins belong to the two bridges, independent of all the planted items.
+  for(const plan of plans)plan.origin=plan.point(0,0);
   let write=0;
-  for(const item of items){
-    const {x,z,k}=item;
-    if(plans.some(({east,point,length,piers,stair,run})=>{
-      const [a,b]=point(0,0),s=east?x-a:z-b,d=east?z-b:a-x;
-      if(s<0)return false;
-      const margin=k===4?2.5:k===0||k===1?1.9:.7;
-      if(!east&&s>length+schoolEnd.front-margin&&s<length+schoolEnd.back+margin&&
-        d>-schoolEnd.east-margin&&d<2.6+margin)return true;
-      if(s>length+2)return false;
-      return (east&&Math.abs(s-stair)<1.35+margin&&d>2-margin&&d<2+run+margin)||
-        (Math.abs(d)<.75+margin&&piers.some(t=>Math.abs(t-s)<.6+margin))||
-        ((k===0||k===1||k===3)&&Math.abs(d)<(east?2.36:2.6)+margin);
-    }))continue;
+  outer: for(const item of items){
+    for(let i=0;i<plans.length;i++)if(bridgeConflict(plans[i],item))continue outer;
     items[write++]=item;
   }
   items.length=write;
