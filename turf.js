@@ -1,5 +1,5 @@
 import {DataTexture,LinearFilter,LinearMipmapLinearFilter,RepeatWrapping} from './lib/three.module.min.js';
-import {parkCentre,parkRoute} from './park-walk.js';
+import {parkCentre,parkRoute,parkBranch} from './park-walk.js';
 
 // Terrain detail is baked into the existing ground map. Alpha is available
 // after the CPU grass placement mask is built. Keep RGB and UVs intact.
@@ -42,7 +42,7 @@ export function marginMask(x,s,bounds,roads,footprints){
     x.stroke();
   }
   for(const [c,w,p,points] of roads)stroke(points,w+(p?4.2:c===7?.34:0)+.92);
-  stroke(parkRoute,3.24);
+  stroke(parkRoute,3.24);stroke(parkBranch,2.36);
   const [a,b]=parkCentre;
   stroke([[a,b-1],[a,b+4]],12.16);
   x.strokeStyle='rgba(0,0,0,.39)';

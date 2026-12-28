@@ -78,7 +78,7 @@ test('the camera and its bike use the same side of each block and the establishe
       assert.equal(p.start,'#lakewalk');
       assert.ok(distance<5);
     }else if(p.photo==='#tortoise'||p.photo==='#brickwalk'){
-      assert.equal(p.start,'#parkride');
+      assert.equal(p.start,p.photo==='#brickwalk'?'#brickride':'#parkride');
       assert.ok(distance<18);
     }else{
       assert.equal(p.start,'#turn18');

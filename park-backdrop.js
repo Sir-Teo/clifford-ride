@@ -5,7 +5,8 @@ const tau=2*Math.PI;
 
 export function parkBackdrop({floor,buf,lin,rng,walls}){
   const random=rng(319);
-  const metal=buf('walkIron',120,-297),stone=buf('walkPlaster',120,-297);
+  const [x,,z]=floor(7,0,0);
+  const metal=buf('walkIron',x,z),stone=buf('walkPlaster',x,z);
   // A pair of red circular frames on green feet. At the resolution of the
   // source only the light and dark areas of the motif can be distinguished.
   function marker(d,u,angle){

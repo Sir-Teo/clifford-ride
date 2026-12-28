@@ -1,13 +1,14 @@
-// Tianhu 10–12, the two sides of the path and the shared court. The
+// Tianhu 10–13, the two sides of the path and the shared court. The
 // photographed first storeys and assumed upper repeats share a datum.
-// See docs/horizon-returns.md and docs/horizon-join.md for both plans.
+// See docs/horizon-returns.md, docs/horizon-join.md and docs/horizon-fork.md.
 import {northLobby} from './horizon-bend.js';
 import {eastLobby} from './horizon-east.js';
 
 const ten={10:'hall',11:'service',0:'grille',1:'slot'};
 const eleven={5:'hall',4:'grille',3:'slot'};
 const joined={7:'hall',8:'grille',9:'joint'};
-const twelve={6:'joint',7:'grille',8:'hall'};
+const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
+const thirteen={6:'slot',7:'grille',8:'hall'};
 export function returnFace(name,p,i){
   if(name==='10座'&&ten[i]&&eastLobby(name,p)?.edge===9&&
     p[11][0]===1457&&p[11][1]===320.3&&p[0][0]===1454.6&&p[0][1]===315.9&&
@@ -18,7 +19,11 @@ export function returnFace(name,p,i){
   if(name==='11座'&&joined[i]&&northLobby(name,p)===6&&p[8][0]===1407&&p[8][1]===300.4&&
     p[9][0]===1399.6&&p[9][1]===297.3&&p[10][0]===1397&&p[10][1]===303.3)return joined[i];
   if(name==='12座'&&twelve[i]&&northLobby(name,p)===9&&p[8][0]===1392.3&&p[8][1]===294.1&&
-    p[7][0]===1399.6&&p[7][1]===297.3&&p[6][0]===1397&&p[6][1]===303.3)return twelve[i];
+    p[7][0]===1399.6&&p[7][1]===297.3&&p[6][0]===1397&&p[6][1]===303.3&&
+    p[10][0]===1376.4&&p[10][1]===275.1&&p[11][0]===1371.9&&p[11][1]===285.5&&
+    p[12][0]===1364.6&&p[12][1]===282.4&&p[13][0]===1362&&p[13][1]===288.4)return twelve[i];
+  if(name==='13座'&&thirteen[i]&&northLobby(name,p)===9&&p[6][0]===1356.5&&p[6][1]===279.3&&
+    p[7][0]===1364.7&&p[7][1]===271.9&&p[8][0]===1361.3&&p[8][1]===268.2)return thirteen[i];
 }
 
 const plaster='#f5f5f2',putty='#dedbd2',iron='#3c4846',shadow='#696e6b';
@@ -29,11 +34,12 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   if(!face)return false;
   const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],L=Math.hypot(X-x,Z-z);
   const dx=(X-x)/L,dz=(Z-z)/L,n=[-dz,0,dx],right=[dx,0,dz],left=[-dx,0,-dz];
-  const paired=name==='12座'||name==='11座'&&i>=7,mirror=paired&&name==='11座';
+  const short=name==='13座',fork=name==='12座'&&i>=10;
+  const paired=name==='12座'&&!fork||name==='11座'&&i>=7,mirror=fork||paired&&name==='11座';
   // The two overlapping sides share one central vertical joint in the
   // photographs. Carry the courses level across the bottom and absorb
   // the map's difference in the upper repeats, keeping each roof fixed.
-  const rise=paired?27.546-base:0,high=top-base,crown=high-7.6;
+  const rise=paired?27.546-base:short?-1.104:0,high=top-base,crown=high-7.6;
   const level=y=>base+y+rise*Math.min(1,Math.max(0,(crown-y)/(crown-6.2)));
   const point=(u,y,d)=>[x+dx*u-dz*d,level(y),z+dz*u+dx*d];
   const wall=buf('plain',x,z),glass=buf('foyer',x,z);
@@ -76,8 +82,10 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
     const u=Math.max(.18,Math.min(L-.18,L*j/cols));
     block(u-.17,u+.17,crown,high-1,0,.24,plaster);
   }
-  for(const [y,h,d] of [[crown-.18,.34,.51],[high-1.05,.5,.68],[high-.27,.27,.97]])
+  for(const [y,h,d] of [[crown-.18,.34,.51],[high-1.05,.5,.68],[high-.27,.27,.97]]){
+    if(compact&&d===.68)continue;
     block(-d*.98,L+d*.98,y,y+h,0,d,plaster,false);
+  }
 
   // The colonnade occupies the end nearest each entrance. The backs
   // of the columns, the enclosing pier and the floor belong to the hall.
@@ -95,7 +103,7 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const belt=first?3.14:2.98;
   const end=face==='hall'&&!opensLeft?L-2.5:L+.123;
   block(face==='hall'&&mirror?2.5:-.123,end,belt-.125,belt+.041,0,.174,putty);
-  if(face!=='hall'){
+  if(face!=='hall'&&(!compact||face==='grille')){
     block(-.051,L+.051,belt-.934,belt-.13,0,.067,'#ecebe7');
     pane(0,L,belt-.984,belt-.934,.012,shadow);
   }
@@ -106,12 +114,12 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
     const l=u-w/2,r=u+w/2,Y=y+h;
     const c=['#c9eee6','#a5c1c2','#dce3cd','#87a7a0'][(j+i)%4];
     if(compact){
-      if(j===0){
-        const a=u-w*.647,b=u+w*.647;
-        room(point(a,6.2,.031),point(b,6.2,.031),point(b,crown,.031),point(a,crown,.031),n,.239,.761,13,13);
-      }
+      if(j)return;
+      // Batch every casement above the lower sill into one room strip.
+      const a=u-w*.647,b=u+w*.647;
+      room(point(a,3.1,.031),point(b,3.1,.031),point(b,crown,.031),point(a,crown,.031),n,.239,.761,14,13);
       pane(l,r,y,Y,.041,c,glass,slit?1:2);
-      if(j===0&&!slit)pane(l-.043,r+.043,y-.076,y,.067,putty);
+      if(!slit&&w>1.6)pane(l-.043,r+.043,y-.076,y,.067,putty);
       return;
     }
     pane(l-.039,r+.039,y-.034,Y+.047,.025,iron);
@@ -125,11 +133,21 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
     block(l-.081,r+.081,y-.09,y+.013,0,slit?.119:.216,putty);
     pane(l-.081,r+.081,Y+.04,Y+.104,.064,shadow);
   }
+  // The 8 vertical slits of the existing rail mask run horizontally
+  // across the secondary grilles. Crop off both perimeter bars.
+  function bars(l,r,y,Y,d,c,count){
+    buf('rail',x,z).quad(point(l,y,d),point(r,y,d),point(r,Y,d),point(l,Y,d),n,
+      [[0,.13],[0,.87],[count/8,.87],[count/8,.13]],lin(c));
+  }
   function screen(u,y,j){
     const l=u-.749,r=u+.749,Y=y+1.72;
     block(l,r,y,Y,0,.494,putty,!compact||j===0);
     pane(l+.066,r-.066,y+.079,Y-.079,.502,'#4c5350');
-    const count=compact?(j?6:9):j<4?12:6;
+    if(compact&&j){
+      bars(l+.07,r-.07,y+.08,Y-.08,.533,'#ece9e0',11);
+      return;
+    }
+    const count=compact?9:j<4?12:6;
     for(let k=0;k<count;k++){
       const h=y+.085+k*1.55/count,H=h+1.04/count;
       if(j>=4)pane(l+.07,r-.07,h,H,.526,'#c2c1b8');
@@ -153,21 +171,39 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   // The intermediate wing has a painted blank side to the garden.
   // Only the narrow stack at the corner breaks the lower wall.
   if(face==='slot'){
-    for(let j=0;j<levels;j++)window(first?.672:L-.672,.367,.707+3.1*j,1.377,j,true);
+    for(let j=0;j<levels;j++)window(first||fork?.672:L-.672,.367,.707+3.1*j,1.377,j,true);
   }
   if(face==='grille'){
     const at=u=>mirror?L-u:u;
-    const u=first?7.31:at(3.14);
+    const u=first?7.31:short?2.508:at(3.14);
+    function vent(a,y,w=1.75){
+      block(a-w/2,a+w/2,y,y+1.358,0,.083,iron);
+      if(compact)bars(a-w/2+.035,a+w/2-.035,y+.051,y+1.31,.104,'#d4d5ca',12);
+      else for(let j=0;j<14;j++)
+        pane(a-w/2+.035,a+w/2-.035,y+.054+j*.09,y+.11+j*.09,.107,'#999991');
+    }
     if(paired){
       for(const v of [2.351,5.206]){
         const a=at(v);
         pane(a-1.196,a+1.196,-2.13,-.619,.034,iron);
-        const count=compact?5:12;
-        for(let j=0;j<count;j++)
+        const count=12;
+        if(compact)bars(a-1.178,a+1.178,-2.11,-.67,.061,'#dddcd4',count);
+        else for(let j=0;j<count;j++)
           pane(a-1.178,a+1.178,-2.11+1.44*j/count,-2.11+1.44*(j+.645)/count,.058,'#c2c1b7');
         block(a-1.245,a+1.245,-.621,-.51,0,.17,putty);
       }
       if(mirror)block(L-.157,L+.146,sill,crown-.21,0,.232,'#a4a4a0');
+    }else if(fork||short){
+      // Two separate dark openings, each just above the terminal tiles.
+      const a=short?1.87:L-1.4,y=(short?25.752:24.207)-base-rise;
+      pane(a-.621,a+.621,y,y+2.129,.045,'#2b312e');
+      block(a-.696,a+.696,y+2.12,y+2.217,0,.136,putty);
+      if(!compact){
+        for(const k of [-1,1])block(a+k*.633-.043,a+k*.633+.043,y,y+2.125,0,.098,iron);
+        pane(a-.45,a-.395,y+.94,y+.998,.059,'#b1ac98');
+      }
+      if(short)vent(3.839,y+.511,1.477);
+      else for(const v of [3.459,5.701])vent(at(v),y+.641);
     }else if(!first){
       // The exposed service level under 11 has a dark opening and
       // shuttered vents facing the end of the short concrete path.
@@ -176,23 +212,23 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
       for(const u of [.79,2.01])block(u-.046,u+.046,-3.808,-1.58,0,.104,iron);
       for(const a of [3.128,5.689]){
         block(a-.875,a+.875,-3.318,-1.52,0,.083,iron);
-        const count=compact?6:15;
-        for(let j=0;j<count;j++)pane(a-.859,a+.859,-3.27+j*1.71/count,-3.27+(j+.55)*1.71/count,.107,'#838278');
+        const count=15;
+        if(compact)bars(a-.859,a+.859,-3.27,-1.56,.107,'#c3c3ba',count);
+        else for(let j=0;j<count;j++)pane(a-.859,a+.859,-3.27+j*1.71/count,-3.27+(j+.55)*1.71/count,.107,'#838278');
       }
     }
     for(let j=0;j<levels;j++){
       const h=3.1*j;
       screen(u,h+.449,j);
-      window(u-1.427,1.261,h+.487,1.518,j);
-      window(u+1.427,1.261,h+.487,1.518,j);
-      window(first?3.224:at(5.991),.362,h+.59,1.402,j,true);
+      for(const k of [-1,1])window(u+k*1.427,short?1.006:1.261,h+.487,1.518,j);
+      window(first?3.224:short?.229:at(5.991),short?.256:.362,h+.59,1.402,j,true);
       if(first)window(1.59,2.028,h+.466,1.539,j);
     }
     if(compact){
       const a=u-.723,b=u+.723;
       room(point(a,6.2,.139),point(b,6.2,.139),point(b,crown,.139),point(a,crown,.139),n,.347,.653,13,13);
     }
-    pipes(first?4.204:at(6.899));
+    pipes(first?4.204:short?4.748:at(6.899));
   }
   if(face==='service'){
     for(let j=0;j<levels;j++){
@@ -244,7 +280,7 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
       const b=at(6.94);
       block(b-.552,b+.552,h+.466,h+1.144,0,.384,'#dcdad4');
       pane(b-.468,b+.456,h+.561,h+1.044,.396,shadow);
-      if(j<4&&(!compact||!paired))for(let n=0;n<6;n++)pane(b-.423,b+.413,h+.573+.078*n,h+.614+.078*n,.414,putty);
+      if(!compact&&j<4)for(let n=0;n<6;n++)pane(b-.423,b+.413,h+.573+.078*n,h+.614+.078*n,.414,putty);
     }
     pipes(at(8.012));
     if(!first){
@@ -252,8 +288,9 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
         const u=at(a);
         const y=paired?-2.033:a<5?-2.062:-2.876;
         block(u-.977,u+.977,y,y+1.358,0,.083,iron);
-        const count=compact?5:14;
-        for(let j=0;j<count;j++)pane(u-.942,u+.942,y+.059+j*1.274/count,y+.059+(j+.71)*1.274/count,.11,'#999991');
+        const count=14;
+        if(compact)bars(u-.942,u+.942,y+.059,y+1.324,.11,'#c3c3ba',count);
+        else for(let j=0;j<count;j++)pane(u-.942,u+.942,y+.059+j*1.274/count,y+.059+(j+.71)*1.274/count,.11,'#999991');
       }
     }
   }

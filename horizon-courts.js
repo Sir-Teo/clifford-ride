@@ -1,5 +1,6 @@
 // Three pocket gardens on the inner side of 祈福天湖一街. Coordinates
 // in each building's entrance frame. See docs/horizon-bend.md.
+import {forkClear,forkLift,link} from './horizon-fork.js';
 import {joinedClear,joinedFloor} from './horizon-join.js';
 import {segmentDistance} from './navigation.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
@@ -27,7 +28,7 @@ export function courtOutline(e,road){
   return {l,r,a,b,m,edge:[reach(m-.86),reach(m+.86)],walk};
 }
 export function courtClears({court:c,name},u,d){
-  if(name==='12座'&&(Math.hypot(u-21.836,d-8.302)<2.1||Math.abs(u-21.836)<1.24&&d>3.9&&d<14.4))return true;
+  if(name==='12座'&&(forkClear(u,d)||Math.hypot(u-21.836,d-8.302)<2.1||Math.abs(u-21.836)<1.24&&d>3.9&&d<14.4))return true;
   if(name==='11座'&&joinedClear(u,d))return true;
   if(name==='11座'&&Math.abs(u-8.445)<.75&&d>0&&d<6.7)return true;
   return c&&u>c.l-1.62&&u<c.r+1.62&&d>c.a-.7&&d<Math.max(...c.edge)+.35;
@@ -38,7 +39,11 @@ export function courtLift(e,x,z,ground){
   const u=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(z-e.z)*e.dx-(x-e.x)*e.dz;
   const c=e.court;
   if(e.name==='12座'&&Math.hypot((u-21.836)/.971,(d-8.302)/1.07)<=1.655)return .065;
-  if(c.walk&&Math.abs(u-21.836)<=.96&&d>=4.43&&d<=walkEnd(c,u))return .044;
+  if(c.walk&&d<link){
+    const h=forkLift(u,d);
+    if(h)return h;
+  }
+  if(c.walk&&Math.abs(u-21.836)<=.96&&d>=link&&d<=walkEnd(c,u))return .044;
   if(e.name==='11座'&&d<c.a)return joinedFloor(e,u,d,ground);
   if(e.name==='11座'&&Math.abs(u-8.445)<=.447){
     const i=Math.round((d-.522)/.82);
@@ -133,7 +138,7 @@ export function towerCourt(W,e,items,scooters){
     const U=21.836,D=8.302;
     // A ribbon leads between the tree and 13座 to the garden walk.
     function path(i,j){
-      const u=U-.96+.24*i,d=4.43+(walkEnd(e.court,u)-4.43)*j/44;
+      const u=U-.96+.24*i,d=link+(walkEnd(e.court,u)-link)*j/44;
       return point(u,at(u,d)+.044,d);
     }
     for(let i=0;i<8;i++)for(let j=0;j<44;j++){

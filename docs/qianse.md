@@ -2,7 +2,7 @@
 
 [Look down at the plaza](https://teozeng.dev/clifford-ride/#qianse). The long garden separates 绿怡东路 on the west from the narrow lane along 绿怡花园 on the east. The round paving lies just south of the axis of 绿怡花园十二街. In the [map export](../data/world.json) these are area 135 and roads 580, 626 and 633. The 千色园 place label marks the park near the plaza.
 
-Choose **Places → Qianse Garden** to [ride to the tortoise and rabbit](../index.html#parkride). The photographer confirmed that the figures are in 千色园. The [park walk](park-walk.md) joins the north side of the plaza in compact and full 3D. Its alignment and the exact position of each figure are estimates.
+Choose **Places → Qianse Garden** to [ride to the tortoise and rabbit](../index.html#parkride). The photographer confirmed that the figures are in 千色园. The [street views and measured bearings](park-walk.md#locating-the-court-on-绿怡东路) put them in the northern grove by 绿怡十七街. The path to the plaza includes an estimated connection under the trees. The [brick walk](../index.html#brickride) has its own start.
 
 ## Locating the centre
 
@@ -18,7 +18,7 @@ Run `node --test tests/qianse*.test.mjs` to check registration, clearances, terr
 
 ## 绿怡东路
 
-The [west wall](../qianse-edge.js) follows road 580. Two recesses interrupt the tiled face, one with [a five-globe lamp and striped crossing](https://map.baidu.com/@12616639.7,2611803.38,19z#panoid=09004800011705030938597409B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) and another with [two scooters and a bin](https://map.baidu.com/@12616639.73,2611753.63,19z#panoid=09004800011705030938519199B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP). The [pale shelter](https://map.baidu.com/@12616639.72,2611715.3,19z#panoid=09004800011705030938453669B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) is adjacent to the entrance to the photographed walk in the game. The exact entrance alignment is uncertain. The [lattice entrance](https://map.baidu.com/@12616640.69,2611531.09,19z#panoid=09004800011705030938157569B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) has a circular seat around a tree, opening out between beds. The wall height, level changes and spacing of light clusters are estimates from May 2017.
+The [west wall](../qianse-edge.js) follows road 580. Two recesses interrupt the tiled face, one with [a five-globe lamp and striped crossing](https://map.baidu.com/@12616639.7,2611803.38,19z#panoid=09004800011705030938597409B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) and another with [two scooters and a bin](https://map.baidu.com/@12616639.73,2611753.63,19z#panoid=09004800011705030938519199B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP). The [pale shelter](https://map.baidu.com/@12616639.72,2611715.3,19z#panoid=09004800011705030938453669B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) stands behind a continuous tiled wall. Reach the photographed animals via the opening south of the [north gate](luyi-gate.md). The [lattice entrance](https://map.baidu.com/@12616640.69,2611531.09,19z#panoid=09004800011705030938157569B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) has a circular seat around a tree, opening out between beds. The wall height, level changes and spacing of light clusters are estimates from May 2017.
 
 Compare the game views of the [scooter bay](../index.html#survey/98.7/-368/91/-2/65/2.42) and [lattice](../index.html#survey/98.7/-162/90/0/64/2.42).
 

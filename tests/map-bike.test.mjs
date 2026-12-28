@@ -22,7 +22,7 @@ test('the vector bike can start from every search result without a WebGL world',
   }
 });
 test('garden and lake start on the photographed walks, No. 2 on its road',()=>{
-  for(const [hash,name] of [['#parkride','千色园'],['#lakewalk','祈福湖'],['#turn18','绿怡花园十八街']]){
+  for(const [hash,name] of [['#parkride','千色园'],['#brickride','千色园'],['#lakewalk','祈福湖'],['#turn18','绿怡花园十八街']]){
     const start=rideStart(hash),bike=mapBike(world,nearRoad,start);
     assert.deepEqual([bike.x,bike.z,bike.h,bike.road.n],[start.x,start.z,start.h,name]);
     for(let i=0;i<120;i++)bike.step(.05,1,0);

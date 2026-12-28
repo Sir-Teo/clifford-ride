@@ -1,6 +1,7 @@
 // Secondary leaders sharing the planted trunk positions in photos 4 and 5.
 // Offsets are world east, up and south. Keep the low bends over the beds.
 import {Vector3} from './lib/three.module.min.js';
+import {parkCentre} from './park-animals.js';
 import {gardenShoot} from './garden-plants.js';
 
 export function parkBoughs(W,compact){
@@ -40,7 +41,7 @@ export function parkBoughs(W,compact){
     }
   }
   // Above the ears, a long diagonal fork across the gap to the palms.
-  tree(123.56,-294.65,[
+  tree(parkCentre[0]+3.56,parkCentre[1]+9.35,[
     [[0,.08,0,.148],[.1,1.08,.13,.107],[.71,1.99,.07,.102],[1.22,3.68,.36,.084],
       [1.96,4.42,.19,.064],[2.55,6.41,.19,.01]],
     [[0,.2,0,.16],[-.11,1.28,.07,.127],[.03,2.44,-.23,.1],[-.79,3.94,-.16,.095],

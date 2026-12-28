@@ -64,7 +64,7 @@ import {onPier,pierPoint,pierAxis,pierTop,pierTip,dockRows} from './lake-pier.js
 import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
-import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkLift,parkCentre} from './park-walk.js';
+import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkBranch,parkLift,parkCentre} from './park-walk.js';
 import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
@@ -244,10 +244,12 @@ import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
 import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
+import {bendPlanting} from './shan-bend.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
+import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
@@ -858,6 +860,7 @@ if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
+if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
 laneSky.add(W.tops,extraRoofs);
 PO.setStreetSky(laneSky.finish());
@@ -893,7 +896,7 @@ const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
-  westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
+  westBend&&bendLift(x,z)>0||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
   // The parking entry and school turning head replace the raised kerb.
@@ -926,6 +929,7 @@ const surf=(x,z)=>{
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
+  if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
@@ -1122,7 +1126,7 @@ if(D.bqu)items.push(...bquCars(),...bquTrees(),...fulinVerge(ground));
 if(D.cqu)items.push(...cquCars(),...cquTrees());
 if(D.hujing)items.push(...hujingCars(),...hujingTrees(),...lakeviewItems());
 if(D.fireStation)items.push(...stationItems());
-if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items),...shanShade());
+if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items),...shanShade(),...bendPlanting());
 if(D.yue)items.push(...yueGardens(D.yue.sites,W.roads,D.items));
 if(atYueStop){
   let write=0;
@@ -1642,7 +1646,7 @@ $('gardenRide').onclick=()=>{
   if(stopHash&&inPhotos){
     audio();
     const start=stopHash==='#lakeview'?'#lakewalk':
-      stopHash==='#brickwalk'||stopHash==='#tortoise'?'#parkride':landmarkViews[stopHash]?.[2];
+      stopHash==='#brickwalk'?'#brickride':stopHash==='#tortoise'?'#parkride':landmarkViews[stopHash]?.[2];
     if(start)placeBike(rideStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){
@@ -2116,9 +2120,12 @@ function hud(){
     }
     mini.lineWidth=1.8;mini.strokeStyle='#a48d73';mini.stroke();
   }
-  if(Math.abs(bike.x-parkCentre[0])<175&&Math.abs(bike.z-parkCentre[1])<175){
+  if(Math.abs(bike.x-parkCentre[0])<175&&bike.z>parkRoute[0][1]-175&&bike.z<parkRoute.at(-1)[1]+175){
     mini.beginPath();
-    for(const [x,z] of parkRoute)mini.lineTo(x,z);
+    for(const line of [parkRoute,parkBranch]){
+      mini.moveTo(...line[0]);
+      for(const [x,z] of line)mini.lineTo(x,z);
+    }
     mini.lineWidth=2;mini.strokeStyle='#dfc6a5';mini.stroke();
   }
   springGuide?.draw(mini,bike.x,bike.z);

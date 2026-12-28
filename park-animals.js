@@ -6,7 +6,8 @@ const TAU=Math.PI*2;
 const V=(...p)=>new T.Vector3(...p);
 
 // The pads, castings and collision rings share each placement. Distances
-// are west and south of the court origin in park-walk.js.
+// are west and south of the court origin.
+export const parkCentre=[114,-500];
 export const tortoise={u:3.19,d:2.57,turn:-.60,ratio:1.21};
 export const rabbit={u:-3.89,d:3.59,turn:.69,ratio:.93};
 
@@ -95,7 +96,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
     // Surface wear should continue over UV seams and the separate castings.
     for(const m of [mat,mats.scutes])m.onBeforeCompile=s=>{
       s.vertexShader=s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 castPoint;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ncastPoint=position-vec3(120.,26.,-304.);');
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\ncastPoint=position-vec3(${X.toFixed(3)},${Math.round(ground(X,Z))}.,${Z.toFixed(3)});`);
       s.fragmentShader=s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 castPoint;
         float chips(vec2 p){

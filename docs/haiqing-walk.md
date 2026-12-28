@@ -13,3 +13,5 @@ The game keeps both junctions of line 467. The new path is 170.9 m long with a m
 The ten garden-facing sections now use the stepped bays, projecting balcony edges and service ledges of the [estate photographs](haiqing-evidence.md) in both graphics modes. Their internal roof indices are 41–45 and 52–56. Window positions and occupancy are illustrative. The road test samples both approaches and the film follows the curve while looking up at the apartments.
 
 Run `node --test tests/haiqing*.test.mjs tests/film-route.test.mjs` to check the geometry, access, planting, map and camera.
+
+The [round garden off 458](haiqing-circle.md) is a separate passage farther northeast, on line 465.

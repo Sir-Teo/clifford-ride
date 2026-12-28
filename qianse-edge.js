@@ -8,7 +8,7 @@ export const northBay=[-524.42,-517.28,1.55];
 export const sections=[
   [-573.92,-565.53],[-563,northBay[0]],northBay,[northBay[1],-417.8],
   [-417.8,-410.06,1.68],[-410.06,-372.3],
-  [-372.3,-365.5,1.62],[-365.5,-338.46],[-334,-295.17],
+  [-372.3,-365.5,1.62],[-365.5,-295.17],
   [-280.64,-277.44],[-234.69,-168.55],[-157.28,-15.1],
   [-8.81,20.2],[20.2,39.03]
 ];
@@ -128,7 +128,12 @@ export function gardenWall(W){
       box('plain',u,h,v,.307,.075,w,'#928676',angle);
       if(hedge){
         const tex=buf('hedge',u,v),colour=[.94+.12*Math.sin(v),1.08,.82];
-        const top=t=>1.733+.046*Math.sin(1.84*(t+z))+.055*Math.sin(t*3.23+x);
+        // The short border just above the tiles leaves the sculpture
+        // visible in both bearings on 绿怡东路.
+        const top=t=>{
+          const q=t+z,low=Math.min(1,Math.max(0,(q+517)/6),Math.max(0,(-482-q)/6));
+          return 1.733-.289*low+.046*Math.sin(1.84*q)+.055*Math.sin(t*3.23+x);
+        };
         for(const side of [-.065,.798]){
           const s=side>0?1:-1;
           tex.quad(point(a,1.291,side),point(b,1.291,side),point(b,top(b),side),point(a,top(a),side),

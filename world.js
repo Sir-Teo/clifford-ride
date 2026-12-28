@@ -6,6 +6,7 @@ import {fifthPaving} from './shan-fifth.js';
 import {fifthLine} from './shan-fifth-plan.js';
 import {southOpening} from './shan-south-plan.js';
 import {walkOpening} from './shan-walk-kit.js';
+import {bendPaving,bendCut as shanBendCut} from './shan-bend.js';
 import {ninthRoad} from './shan-ninth-road.js';
 import {forkLids,southHatches} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
@@ -46,6 +47,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {circlePlan,circleWalk} from './haiqing-circle-plan.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
 import {firstStreet,tenthLine,tenthCut} from './luyi-streets.js';
 import {dquCourts,dquApron,threeStoreyD} from './dqu-courts.js';
@@ -294,6 +296,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=dquCourts(D);
   D=funingMartPlan(D);
   D=haiqingWalk(D,gradedBays);
+  D=circlePlan(D,gradedBays);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -908,13 +911,14 @@ export function prepRoads(overlay=junctions){
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
-    const p = court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+    const round=i===465&&D.eastGardenBays;
+    const p = round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
     const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
-    roads.push({i,c:walk||court?9:r[0],w:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    roads.push({i,c:round?8:walk||court?9:r[0],w:round?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
@@ -1012,7 +1016,7 @@ export function kerbCuts(bays){
   const shut=(x,z,r,g)=>{
     if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
     if(D?.shan&&(r.i===13||r.i===22)&&walkOpening(x,z))return true;
-    if(D?.shan&&r.i===22&&southOpening(x,z))return true;
+    if(D?.shan&&r.i===22&&(southOpening(x,z)||shanBendCut(x,z)))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
     if(shade&&r.i===4&&shadeApron(x,z))return true;
     if(dorm&&r.i===4&&dormApron(x,z))return true;
@@ -1268,7 +1272,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
-    if(D.haiqingWestPavers?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
+    if(D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
   if(D.haiqingWalk)for(const link of walkLinks()){
     const L=[0],p=link.p;
@@ -1306,6 +1310,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.shan&&r.i===22){
       southHatches(surface,buf,lin);
       ninthRoad(r,surface,buf,lin);
+      bendPaving({ground,buf,mats});
     }
     if(D.shan&&r.i===12)fifthPaving({buf,lin,mats},r,surface);
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});

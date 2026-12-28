@@ -15,6 +15,7 @@ async function launch(browser,view,quality,night){
   });
   await page.goto(pathToFileURL(resolve(process.argv[2]||'dist/views','index.html')).href);
   if(view==='parkride')await page.getByRole('button',{name:/^Qianse Garden · Tortoise/}).click();
+  if(view==='brickride')await page.getByRole('button',{name:/^Qianse Garden · Brick walk/}).click();
   if(view==='moonjets')await page.getByRole('button',{name:/^Yueming · Twelve jets/}).click();
   if(view==='kycourtyard')await page.getByRole('button',{name:/^Kangyi · Looking back/}).click();
   if(view==='firebays')await page.getByRole('button',{name:/^Fire station · Appliance bays/}).click();
@@ -47,7 +48,10 @@ async function launch(browser,view,quality,night){
   assert.equal(result.light<1,night);
   if(view==='parkride'){
     assert.equal(result.mode,'ride');
-    assert.ok(Math.hypot(result.x-120.48,result.z+329.7)<.05);
+    assert.ok(Math.hypot(result.x-114.48,result.z+525.7)<.05);
+  }else if(view==='brickride'){
+    assert.equal(result.mode,'ride');
+    assert.ok(Math.hypot(result.x-120.03,result.z+336)<.05);
   }else if(view!=='lakeview'){
     const [x,y,z,start,bx,bz]={
       moonjets:[-973,44.75,671.6,'#moonentry',-993.739,691.179],
@@ -97,6 +101,7 @@ async function launch(browser,view,quality,night){
     await launch(browser,'parkride','compact',true);
     await launch(browser,'lakeview','full',true);
     await launch(browser,'parkride','compact',false);
+    await launch(browser,'brickride','full',false);
     await launch(browser,'convention','compact',true);
     await launch(browser,'convention','full',false);
     await launch(browser,'marina','full',false);

@@ -6,7 +6,7 @@ import {circle,outer} from '../../shan-star-plan.js';
 import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
-import {parkRoute,parkCentre,parkCourtEdge} from '../../park-walk.js';
+import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
 import {sailSections} from '../../lake-sails.js';
 import {sailRim} from '../../lake-view.js';
@@ -136,12 +136,13 @@ export function snapshot(){
   // Paths in the photo scenes are walkable but separate from the road
   // graph used by the fixed-stop planner. Bake the curves at centimetre
   // precision, so the map never needs to load their meshes or Three.js.
-  const walks=[[parkRoute,2.12,'千色园'],[lakeRoute,2.68,'祈福湖'],[westApproach,4,'祈福湖']]
-    .map(([path,w,n])=>({n,w,c:8,p:path.map(([x,z])=>[Math.round(x*100)/100,Math.round(z*100)/100])}));
+  const walk=(path,w,n)=>({n,w,c:8,p:path.map(([x,z])=>[Math.round(x*100)/100,Math.round(z*100)/100])});
+  const walks=[walk(parkRoute,2.12,'千色园'),walk(lakeRoute,2.68,'祈福湖'),walk(westApproach,4,'祈福湖')];
   // Paths have rounded ends. Keep the bike inside the north railing
   // and carry the south end across the kerb to the South Lake Road lane.
   walks.push({n:'双帆亭步道',w:3,c:8,p:[[384,869.8],[384,801.345]]});
   if(D.haiqingWalk)walks.push(...walkLinks());
+  walks.push(walk(parkBranch,1.62,'千色园'));
   if(D.shan)walks.push(...springPaths(D.shan,world.ground));
   return {
     walks,

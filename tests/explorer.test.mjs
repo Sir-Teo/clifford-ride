@@ -14,7 +14,7 @@ test('free map has searchable districts, real streets and numbered buildings',()
   for(const query of ['千色园','qianse garden','Tortoise']){
     const p=places.search(query)[0];
     assert.equal(p.start,'#parkride');
-    assert.equal(rideStart(p.start).z,-329.7);
+    assert.equal(rideStart(p.start).z,-525.7);
   }
   for(const query of ['绿怡花园十八街','绿怡花园18街','luyi 18','Lüyi 18th Street']){
     const p=places.search(query)[0];

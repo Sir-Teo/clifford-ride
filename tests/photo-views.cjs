@@ -101,18 +101,38 @@ async function run(browser,quality){
   await page.click('#gardenRide');
   const start=await render('parkride');
   assert.equal(start.mode,'ride');
-  assert.ok(Math.abs(start.x-120.48)<.05);
-  assert.ok(Math.abs(start.z+329.7)<.05);
+  assert.ok(Math.abs(start.x-114.48)<.05);
+  assert.ok(Math.abs(start.z+525.7)<.05);
   assert.ok(start.light>lake.light);
   await page.keyboard.down('w');
   const passing=await render('approach',100);
-  assert.ok(passing.z> -317&&passing.z< -305);
+  assert.ok(passing.z> -513&&passing.z< -501);
   const out=await render('past',89);
-  const medallion=await render('medallion',70);
   await page.keyboard.up('w');
-  assert.ok(medallion.z> -267&&medallion.z< -252);
-  assert.ok(out.z> -298&&Math.abs(out.x-start.x)<.15);
+  assert.ok(out.z> -494&&Math.abs(out.x-start.x)<.15);
   assert.ok(out.v>1);
+  // Turn through the grove to the plaza using only ordinary riding controls.
+  const {parkRoute}=await import('../park-walk.js');
+  const maxError=await page.evaluate(points=>{
+    const {bike:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
+    let max=0,i=points.findIndex(([,z])=>z>b.z-2);
+    for(let k=0;k<1640&&b.z< -264;k++){
+      while(i<points.length-1&&dist(i+1)<dist(i))i++;
+      max=Math.max(max,dist(i));
+      const [x,z]=points[Math.min(i+3,points.length-1)];
+      const angle=Math.atan2(x-b.x,b.z-z)-b.h;
+      const err=Math.atan2(Math.sin(angle),Math.cos(angle))-.46*b.st;
+      key.d=err>.018;
+      key.a=err<-.018;
+      key.w=b.v<4.6;
+      ride.tick(.05);
+    }
+    key.d=key.a=key.w=false;
+    return max;
+  },[...parkRoute,[120.49,-270],[120.49,-267],[120.49,-264]]);
+  const medallion=await render('medallion',0);
+  assert.ok(medallion.z> -267&&medallion.z< -252);
+  assert.ok(maxError<1.7,'garden route '+maxError);
   await page.click('#bMap');
   await render('map',60);
   await page.click('#bPlaces');
@@ -133,6 +153,15 @@ async function run(browser,quality){
   await page.click('#bPlaces');
   await page.click('#photoViews');
   const {lakeRoute}=await import('../lake-walk.js');
+  await select.selectOption('#brickwalk');
+  await page.click('#gardenRide');
+  const bricks=await render('brickride');
+  assert.equal(bricks.mode,'ride');
+  assert.ok(Math.hypot(bricks.x-120.03,bricks.z+336)<.05);
+  await page.click('#bMap');
+  await render('garden-return',60);
+  await page.click('#bPlaces');
+  await page.click('#photoViews');
   await select.selectOption('#lakeview');
   await render('westlawn');
   await page.click('#gardenRide');

@@ -8,7 +8,8 @@ const starts={
   '#lakeplaza':[584.63,823.28,-Math.PI/4],
   '#lakepier':[568.02,801.21,-Math.PI/4],
   '#lakewalk':[275.79,738.91,1.99],
-  '#parkride':[120.48,-329.7,Math.PI],
+  '#parkride':[114.48,-525.7,Math.PI],
+  '#brickride':[120.03,-336,-.117],
   '#maingate':[-154.4,-571.6,3.135],
   '#metrob':[770.12,-973.32,1.9368],
   '#turn18':[218.28,-519.07,-1.5744],
@@ -116,6 +117,7 @@ export function rideStart(hash){
 export const districts=[
   ['Gardens and villas','花园与别墅',[
     ['parkride','Qianse Garden · Tortoise and rabbit','千色园 · 龟兔竞赛场'],
+    ['brickride','Qianse Garden · Brick walk','千色园 · 砖径北行'],
     ['ride18','Lüyi 18th Street','绿怡花园十八街'],
     ['turn18','Lüyi 18th Street · From the turn','绿怡花园十八街 · 东端转角'],
     ['ride9','Lüyi 9th Street','绿怡花园九街'],

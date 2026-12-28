@@ -31,7 +31,7 @@ const normalize=s=>digits(s.toLowerCase().normalize('NFD')).replace(/新邨/g,'�
   .replace(/[\s.·\u0300-\u036f]/g,'').replace(/(\d+)(st|nd|rd|th)/g,'$1');
 const pinStarts={'千色园':'#parkride','祈福湖':'#lakewalk','祈福大道正门':'#maingate','市广路站':'#metrob',
   '祈福水上世界':'#club','祈福名都':'#mingduentry','绿怡花园十八街':'#ride18'};
-const nearbyPhoto={'#sailwalk':'#sails','#parkride':'#tortoise','#lakewalk':'#lakeview','#ride18':'#pan18','#turn18':'#pan18'};
+const nearbyPhoto={'#sailwalk':'#sails','#parkride':'#tortoise','#brickride':'#brickwalk','#lakewalk':'#lakeview','#ride18':'#pan18','#turn18':'#pan18'};
 function icon(n,type){
   if(/医院/.test(n))return 'hospital';
   if(/学校|幼儿园|中学|小学/.test(n))return 'school';

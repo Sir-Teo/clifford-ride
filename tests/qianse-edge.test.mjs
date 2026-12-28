@@ -23,9 +23,10 @@ test('the park edge follows 绿怡东路 and preserves the four pedestrian openi
   assert.ok(sections.reduce((a,[l,r])=>a+r-l,0)>530);
   assert.ok(walls.every(([x,z])=>W.roadGap(x,z)>1.49));
   for(const [x,z] of parkRoute)assert.ok(clearance(x,z)>1.08,x+','+z);
-  for(const z of [-336.25,-289,-256.8,-162.9,-12]){
+  for(const z of [-564.265,-289,-256.8,-162.9,-12]){
     for(let x=103.8;x<109;x+=.23)assert.ok(clearance(x,z)>1.12,x+','+z);
   }
+  assert.ok(clearance(eastKerb(-336.25),-336.25)<.02);
   assert.equal(globes.length,50);
   assert.ok(globes.every(([m])=>m==='martPearl'));
   assert.ok(beams.length>56);

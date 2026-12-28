@@ -2,6 +2,7 @@
 // both sides of the two spines and both sides of the southern return.
 // The runs and gaps follow visible groups of cars in the overhead view.
 // Occupancy, facing and model assignments are illustrative.
+import {bendLift,onBendPavers} from './shan-bend.js';
 import {markShanBay,padHeight} from './shan-pavers.js';
 import {seg} from './navigation.js';
 
@@ -10,7 +11,11 @@ import {seg} from './navigation.js';
 const legacy=[
   [[-1298.4,22],[-1310.7,45.6]],
   [[-1310.7,45.6],[-1314.2,63.1]],[[-1314.2,63.1],[-1312.9,104.8]],
-  [[-1191.5,365.9],[-1177.7,381.9]],
+  [[-1191.5,365.9],[-1190.9,370.4]],
+  [[-1190.9,370.4],[-1189,374.6]],
+  [[-1189,374.6],[-1186,378.1]],
+  [[-1186,378.1],[-1182.1,380.6]],
+  [[-1182.1,380.6],[-1177.7,381.9]],
   [[-1191.1,223.8],[-1182,207.3]],[[-1182,207.3],[-1163.1,195.2]]
 ];
 const stalls=[];
@@ -74,6 +79,17 @@ lower(29.6,'15-44203-');
 lower(69.8,'6--510-23');
 lower(114.4,'05---20-');
 
+// The blue and dark hatchbacks stand on adjoining tangents. Fill the
+// tapered gap between their pads with open blocks in shan-bend.js. On the inside
+// shoulder a single car faces out from the shade.
+function bend(x,z,X,Z,side,model,colour){
+  row(x,z,X,Z,side,Math.hypot(X-x,Z-z)/2,String(model),true);
+  stalls.at(-1).colour=colour;
+}
+bend(-1189,374.6,-1186,378.1,1,2,[.029,.119,.307]);
+bend(-1190.9,370.4,-1189,374.6,1,2,[.027,.026,.031]);
+bend(-1189,374.6,-1186,378.1,-1,0,[.026,.027,.029]);
+
 export function shanBays(){
   return stalls.map(t=>{
     const bay=[t.x*10,t.z*10,t.angle*100];
@@ -83,18 +99,22 @@ export function shanBays(){
 }
 
 export function shanParkingLift(x,z,ground){
-  if(x< -1314||x> -1180||z< -48||z>365||(z>98&&z<231))return 0;
+  if(x< -1314||x> -1174||z< -48||z>385||(z>98&&z<231))return 0;
   for(const t of stalls){
     if(!t.turf||Math.abs(z-t.z)>3.4||Math.abs(x-t.x)>3.4)continue;
     const dx=x-t.x,dz=z-t.z,u=t.nx*dx+t.nz*dz,v=t.nz*dx-t.nx*dz;
     if(Math.abs(u)<=2.9&&Math.abs(v)<=1.75)return padHeight(t,u,v,ground)-ground(x,z);
   }
-  return 0;
+  return bendLift(x,z,ground);
 }
 
 export function shanCars(){
-  return stalls.flatMap(({x,z,angle,model},i)=>model===null?[]:
-    [{x,z,k:4,s:angle+(i%5<2?Math.PI:0),parkModel:model}]);
+  return stalls.flatMap(({x,z,angle,model,colour},i)=>{
+    if(model===null)return [];
+    const car={x,z,k:4,s:angle+(colour||i%5<2?Math.PI:0),parkModel:model};
+    if(colour)car.c=colour;
+    return [car];
+  });
 }
 
 // Apply only to the original export. Remove the old diagonal templates
@@ -103,6 +123,7 @@ export function shanCars(){
 export function shanReplaced({x,z,k,s=1}){
   if(x< -1330||x> -1120||z< -55||z>398)return false;
   if(k===4)return legacy.some(([a,b])=>seg(x,z,a,b)[0]<3.5);
+  if(onBendPavers(x,z))return true;
   const r=k===2?s+.19:k<2?s*.42+.39:.47;
   return stalls.some(t=>{
     const dx=x-t.x,dz=z-t.z;

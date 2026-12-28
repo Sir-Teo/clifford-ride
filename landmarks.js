@@ -1,3 +1,4 @@
+import {bendCabinet} from './shan-bend.js';
 import {ninthStops} from './shan-ninth-road.js';
 import {forkSigns} from './shan-forks.js';
 import {springCut} from './spring-lane.js';
@@ -967,6 +968,7 @@ function streets(compact=false){
   if(W.D.shan){
     forkSigns({...verges,walls});
     ninthStops({...verges,walls},RD[22]);
+    bendCabinet({...verges,walls});
   }
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.hujing)lakeviewVerge(verges);
@@ -1006,6 +1008,8 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      // A generated pair of bins lands on the perpendicular row at 171.4.
+      if(q.i===458&&W.D.eastGardenBays&&x> -620&&z>157&&z<218)continue;
       if(q.i===459&&W.D.haiqing&&southEntryApron(x,z,W.D.haiqing.sites))continue;
       if(W.D.springLane&&springCut(x,z,q.i))continue;
       if(W.D.breezeKerb&&kerbCut(x,z,q.i))continue;

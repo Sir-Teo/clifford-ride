@@ -72,6 +72,8 @@ The [山泉居 walking map](shan-walk-map.md) connects the drive to the hill, th
 
 From [the southern bend in 山泉居](shan-ninth-road.md), compare the two 九街 entrances. Look for [Nos. 13 and 11 in 海晴居](haiqing-north.md), [the shared garden behind 天湖居 11座 and 12座](horizon-join.md) and [the pink recess at 千色园](qianse.md#northern-zebra-and-signpost).
 
+Check the [parking on the 山泉居 turn](shan-bend.md) and [the split entrances to 天湖居 12座 and 13座](horizon-fork.md). In [海晴居](haiqing-circle.md), follow the garden path around the stone pedestal. In 千色园, [the tortoise and rabbit](park-walk.md#locating-the-court-on-绿怡东路) have their own ride start, separate from the brick path.
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.
@@ -90,7 +92,7 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 - [The logistics entrance](freight-gate.md) connects the [loading bays](loading-fronts.md), [C building and shed](logistics-shed.md) and [roof parking](warehouse-west.md). The [yard profile](warehouse-grade.md) records the changes to the hill and checks the neighbouring roads.
 - [The east bank lookout](lake-lookout.md), [shore planting](lake-view.md) and [causeway approaches](crossing-grade.md) follow the walk from the boat landing to 环湖北路.
 - [Road relief and lake access](road-relief.md) describes the terrain checks on all 1,115 lines, the eleven tight bends, the two reservoir approaches and the climb through the trees beside 祈福湖.
-- [Street finishes](road-wear.md#street-and-footway-finishes-across-the-map) covers 1,115 prepared lines, including 177 path ribbons. Surface wear is representative. Road alignment, legal direction and collision geometry are unchanged.
+- [Street finishes](road-wear.md#street-and-footway-finishes-across-the-map) covers 1,115 prepared lines, including 181 path ribbons. Surface wear is representative. Road alignment, legal direction and collision geometry are unchanged.
 - [Windows and sills](facade-detail.md) describes which window sheets and glass materials changed. A building can use several finishes. The number of materials that touch a roof cannot be summed to count buildings.
 - [青怡路](qingyi-circle.md) records two turning circles, the kettle fountain, radial parking and the apartment ends. Local photos and overheads fill a gap in the panorama survey. [View the kettle](../index.html#survey/-291/-238.2/280/7/47/1.75).
 - [The terrace walkthrough](bilibili-references.md#terraced-houses) shows why the arched openings have deep reveals, a solid parapet and an adjacent service recess. [View a compact terrace row](../index.html?quality=compact#survey/1014.309/-127.3/171.071/11/59/2.37).

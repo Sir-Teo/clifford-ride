@@ -48,7 +48,7 @@ const garden=[...shots.find(s=>s[0]==='street')];
 garden[0]='garden';garden[1]=480;garden[5]*=2/3;
 // Standalone ride through 千色园. Coast into the paved court, glancing
 // first at the green shell on the right, then at the ears on the left.
-const qianse=['qianse',384,120.48,-329.7,Math.PI,2.62,0,0,.045,0];
+const qianse=['qianse',384,114.48,-525.7,Math.PI,2.62,0,0,.045,0];
 const takes=[...shots,garden,qianse,ninth,haojing,kornville,pearl,haiqing,watermark,yueming,shanquan,arch,hujing,fulin];
 function pose(shot,frame){
   const [name,frames,x,z,h,speed,from,to,pitch]=shot;
@@ -65,8 +65,8 @@ function pose(shot,frame){
     // Quintic fade keeps curvature continuous at the court, so that
     // the rider's wrists ease back to level as the bend straightens.
     const sway=Z=>{
-      const r=Math.max(0,Math.min(1,(Z+317)/9));
-      return -.4*Math.sin(.505*(Z+304)+.37)*(1-r**3*(10+r*(6*r-15)));
+      const r=Math.max(0,Math.min(1,(Z-z-12.7)/9));
+      return -.4*Math.sin(.505*(Z-z-25.7)+.37)*(1-r**3*(10+r*(6*r-15)));
     };
     const slope=(sway(Z+.01)-sway(Z-.01))/.02;
     const curvature=(sway(Z+.01)-2*sway(Z)+sway(Z-.01))/.0001/(1+slope*slope)**1.5;

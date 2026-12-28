@@ -1,5 +1,7 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {gardenRail} from './haiqing-circle.js';
+import {gardenWall} from './haiqing-circle-plan.js';
 import {gardenFront} from './haiqing-south-front.js';
 import {detailedHaiqing,westHaiqing,gardenEntry} from './haiqing-service.js';
 import {fitHaiqing} from './haiqing-site.js';
@@ -126,11 +128,13 @@ function residence(env,s){
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   structure(local,s);
   if(!gardenEntry(s))walk(local,s);
+  const rear=gardenWall(s);
+  if(rear)gardenRail(local,s,rear);
   haiqingBalconies(local,s);
   haiqingRoof(local,s);
 }
 
-// The homes by the garden walk and drives 457–459, 466, 469–472 use their physical bays, loggias,
+// The homes by the garden walk and drives 457–459, 464, 466, 469–472 use their physical bays, loggias,
 // entry steps and tiled roof in the reduced model. Match the ordered
 // centimetre rings so we cannot hide a different compact shell.
 export function compactHaiqing(env,tops){

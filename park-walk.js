@@ -1,19 +1,19 @@
 import {parkBoughs} from './qianse-boughs.js';
 import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-brick.js';
 // The photographer identified the sculptures in photo 4 as 千色园.
-// The precise location and connection to photo 5 are estimates.
+// Two bearings along 绿怡东路 put it in the northern grove. See docs/park-walk.md.
 import {seg} from './navigation.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {parkBackdrop} from './park-backdrop.js';
 import {gardenShoot} from './garden-plants.js';
 import {parkVerge} from './park-verge.js';
 import {parkAggregate,parkFinish,fallenLeaf,flagUV} from './park-paving.js';
-import {animals,tortoise,rabbit,castContact} from './park-animals.js';
+import {animals,tortoise,rabbit,castContact,parkCentre} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
 // Face south along the garden. Forward d increases world z, while
 // viewer-right u points west. Keep the curved court clear of the medallion.
-export const parkCentre=[120,-304];
+export {parkCentre};
 const [X,Z]=parkCentre;
 const begin=-27,end=21;
 const width=d=>1.06+4.6*T.MathUtils.smoothstep(d,-7,-2)*(1-T.MathUtils.smoothstep(d,5,10));
@@ -41,28 +41,45 @@ const within=(x,z,pad)=>{
   return d>=begin&&d<=end&&u>=edgeOffset(d,-1)-pad&&u<=edgeOffset(d,1)+pad;
 };
 const path=d=>[X-bend(d),Z+d];
-const link=points=>new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)))
-  .getSpacedPoints(49).map(v=>[v.x,v.z]);
-// Cross the gap between two mature trees on 绿怡东路. The south path
-// meets the fan of paving at the north edge of the existing plaza.
-const links=[
-  link([path(begin),[119.85,-334.35],[114.3,-336.25],[105.24,-336.25]]),
-  link([path(end),[121.42,-280],[120.56,-276.8],[120.49,-273.41]])
-];
-const entry=links[0].slice(1).reverse();
-export const parkRoute=[...entry.slice(0,15),...northRoute,...entry.slice(44),
-  ...Array.from({length:49},(_,i)=>path(begin+i)),...links[1].slice(1)];
+// Connect the confirmed pedestrian opening immediately south of the
+// barrier to the former brick loop, then to the plaza. Keep a clear
+// straight run beside the arches. Between the court and the turn, stay
+// on the garden side of the covered shelters seen from 绿怡东路.
+const link=(points,n)=>new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)))
+  .getSpacedPoints(n).map(v=>[v.x,v.z]);
+const turn=136;
+const approach=link([path(begin),[115.85,-531.42],[118.92,-539.61],[119.48,-546.1],
+  [119.4,-559.28],[118.83,-562.53],[117.02,-564.07],[112,-564.265],[105.99,-564.265]],78);
+const middle=link([path(end),[115.29,-475.58],[117.68,-469.61],[118.74,-461.07],
+  [117.25,-437.36],[117.89,-420.17],[117.07,-409.52],[118.2,-396.87],
+  [117.73,-382.43],northRoute[turn]],158);
+const branch=link([northRoute[0],[110.77,-334.96],[112.32,-334.37],[116.37,-334.46],
+  [118.86,-334.47],northRoute.at(-1)],25);
+const plaza=link([northRoute.at(-1),[120.75,-331.36],[120.49,-312.85],[120.17,-300],
+  [120.54,-286.5],[121.42,-280],[120.56,-276.8],[120.49,-273.41]],99);
+const links=[approach,middle,branch,plaza];
+export const parkRoute=[...approach.slice(1).reverse(),...Array.from({length:49},(_,i)=>path(begin+i)),
+  ...middle.slice(1),...northRoute.slice(turn+1),...plaza.slice(1)];
+export const parkBranch=[...northRoute.slice(0,turn+1).reverse(),...branch.slice(1)];
 
-function onLink(x,z,pad){
-  if(x<105.2||x>124||z< -338.5||z> -272.9||z> -329&&z< -285)return false;
-  const line=links[z<Z?0:1];
-  for(let i=1;i<line.length;i++){
-    if(seg(x,z,line[i-1],line[i])[0]<1.06+pad)return true;
+// Index by northing so tyre and vegetation checks need only sample
+// nearby edges. Four metres of padding covers the tree relocation pass.
+const bands=new Map();
+for(const line of links)for(let i=1;i<line.length;i++){
+  const a=line[i-1],b=line[i];
+  for(let j=Math.floor((Math.min(a[1],b[1])-4)/4);j<=(Math.max(a[1],b[1])+4)/4;j++){
+    if(!bands.has(j))bands.set(j,[]);
+    bands.get(j).push([a,b]);
   }
+}
+function onLink(x,z,pad){
+  if(x<105.9||x>124||z< -567||z> -272.9)return false;
+  const band=bands.get(Math.floor(z/4));
+  if(band)for(const [a,b] of band)if(seg(x,z,a,b)[0]<1.06+pad)return true;
   return false;
 }
 export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||brickPaving(x,z);
-export const parkLift=(x,z)=>.097+.163*(1-T.MathUtils.smoothstep(x,105.5,108.9))+
+export const parkLift=(x,z)=>.097+(z< -560?.163*(1-T.MathUtils.smoothstep(x,106.58,109.8)):0)+
   .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
 export function parkLook(hash,ground){
   const pose=(d,u,dist,p,fov,minHorizontalFov,minD,angle=0)=>{
@@ -73,20 +90,26 @@ export function parkLook(hash,ground){
       1.77-ground(x,z)-dist*Math.sin(p);
     return {x,z,focus,yaw,p,d:dist,fov,minHorizontalFov,minD};
   };
-  if(hash==='#tortoise')return pose(.3,.008,8.32,-.005,44,47,3.8,.124);
+  if(hash==='#tortoise')return pose(0,-.005,8.525,-.0165,44,47,3.8,.1198);
   if(hash==='#brickwalk')return brickLook(ground);
 }
 
 // Keep the planted border in the narrow garden, away from the two lanes.
 export function parkPlants(items){
   for(const t of items)if(t.k<4){
+    // Keep the view over the short planting at the animal court. Preserve
+    // the two street-side trees, staggering the northern one a little.
+    if(t.x===106.5&&t.z===-502.5&&t.k===0)t.z=-505.74;
     if(within(t.x,t.z,1.25)){
       const d=t.z-Z,centre=X-bend(d),side=t.x>centre?1:-1;
       t.x=centre+side*(width(d)+1.9+Math.cos(d)*.42);
     }
     if(onLink(t.x,t.z,.88)){
-      if(t.z<Z)t.z=-339.25;
-      else t.x=t.x<X?116.95:125.45;
+      if(t.z< -561.4)t.z=-567.56;
+      else if(t.z<Z)t.x=122.28;
+      else if(t.z< -379)t.x=t.x<117?113.7:122.15;
+      else if(t.z< -328)t.z=-338.68;
+      else t.x=t.x<120?116.95:125.45;
     }
   }
   function plant(d,u,detail){items.push({x:X-u,z:Z+d,...detail})}
@@ -115,7 +138,7 @@ export function parkPlants(items){
   // Low cover in the gaps between the more widely spaced palms.
   for(let i=0;i<41;i++){
     const d=-4+i*.79;
-    plant(d,7+.72*Math.sin(i**2),{k:2,s:1.95+.85*Math.cos(i*2.7),
+    plant(d,7+.46*Math.sin(i**2),{k:2,s:d<10?.85+.24*Math.cos(i*2.7):1.95+.85*Math.cos(i*2.7),
       c:[.69,.79,.62]});
   }
   for(let i=0;i<24;i++){
@@ -142,7 +165,20 @@ export function parkPlants(items){
   // Low shrubs beyond the mesh break the roofline into small glimpses.
   for(let j=0;j<10;j++)plant(.5+j*1.05,-8.7-.52*Math.cos(j),
     {k:2,s:2.86+.66*Math.cos(j*2),c:[.68,.85,.72]});
+  // Do not allow outer shrubs to project through the roadside wall.
+  for(const t of items)if(t.k===2&&t.x>105&&t.x<107.6&&t.z>Z-6&&t.z<Z+29){
+    t.x=Math.max(106.95,t.x);
+    t.s=Math.min(t.s,1);
+  }
   brickPlants(items);
+  for(const t of items)if(t.k<=2&&onLink(t.x,t.z,.64)){
+    if(t.z< -533)t.x=122.71;
+    else if(t.z< -515)t.x-=2.24;
+    else if(t.z< -380)t.x+=2.5;
+    else if(t.z< -373)t.z-=3.6;
+    else if(t.z< -331)t.z-=3.43;
+    else t.x+=3.42;
+  }
 }
 const up=[0,1,0];
 const uv=[[0,0],[0,1],[1,1],[1,0]];
@@ -196,8 +232,8 @@ export function parkWalk(W){
     mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
     mats.walkIron=mats.metal.clone();
     const texture=parkAggregate(rng);
-    parkFinish(mats.parkStone,texture,true);
-    parkFinish(mats.walkPlaster,texture);
+    parkFinish(mats.parkStone,texture,parkCentre,true);
+    parkFinish(mats.walkPlaster,texture,parkCentre);
   }
   const floor=(d,u,h=.095)=>[X-u,ground(X-u,Z+d)+h,Z+d];
   const part=(name,p,c,n=up)=>buf(name,p[0][0],p[0][2]).quad(...p,n,uv,lin(c));
@@ -297,8 +333,17 @@ export function parkWalk(W){
   for(const line of links){
     const row=(i,v,h)=>{
       const [x,z]=line[i],a=line[i-1]||line[0],b=line[i+1]||line[i];
-      const dx=b[0]-a[0],dz=b[1]-a[1],k=(line===links[0]?-1:1)*v/Math.hypot(dx,dz);
-      const X0=x-(i?k*dz:v),Z0=z+(i?k*dx:0);
+      let dx=b[0]-a[0],dz=b[1]-a[1];
+      // Match the transverse rows of the court and the brick walk. The
+      // incoming path narrows into the angled northern turn of the loop.
+      if(!i&&line!==branch){dx=0;dz=1}
+      else if(line===approach){dx=-dx;dz=-dz}
+      else if(line===middle&&i===line.length-1){
+        dx=northRoute[turn+1][0]-northRoute[turn-1][0];
+        dz=northRoute[turn+1][1]-northRoute[turn-1][1];
+        v*=.81/1.06;
+      }
+      const k=v/Math.hypot(dx,dz),X0=x-k*dz,Z0=z+k*dx;
       return [X0,ground(X0,Z0)+parkLift(X0,Z0)+h,Z0];
     };
     for(let i=1;i<line.length;i++)for(let j=0;j<7;j++){

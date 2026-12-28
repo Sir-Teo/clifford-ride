@@ -65,7 +65,7 @@ const paverDetail=`
         diffuseColor.rgb*=1.-seam*(.43+.29*coarse.g);
       }`;
 
-export function parkFinish(material,texture,pavers=false){
+export function parkFinish(material,texture,[x,z],pavers=false){
   // World coordinates let the chips and moss continue over the expansion
   // joints. Leave the spare vertex alpha for gardenReceiver's lamp falloff.
   const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
@@ -87,7 +87,7 @@ export function parkFinish(material,texture,pavers=false){
     }
     shader.vertexShader=shader.vertexShader.replace('#include <common>',
       '#include <common>\nvarying vec2 walkPoint;').replace('#include <begin_vertex>',
-      '#include <begin_vertex>\nwalkPoint=position.xz-vec2(120.,-304.);');
+      `#include <begin_vertex>\nwalkPoint=position.xz-vec2(${x.toFixed(3)},${z.toFixed(3)});`);
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
       '#include <common>\nvarying vec2 walkPoint; uniform sampler2D parkGrit;')
       .replace('#include <color_fragment>',`#include <color_fragment>

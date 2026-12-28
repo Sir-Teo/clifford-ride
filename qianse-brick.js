@@ -1,4 +1,4 @@
-// Photo 5. Face north from the bend by the existing link to 绿怡东路.
+// Photo 5. Face north along the eastern leg of the return loop.
 // Measured points are in the photograph's local right/forward frame,
 // projected back to the terrain. The return through the grove is inferred.
 import * as T from './lib/three.module.min.js';
@@ -48,7 +48,7 @@ export function brickLook(ground){
 }
 
 // The paired uprights in the foreground and a staggered line of trees
-// through the turn frame a view along the bricks, away from the animals.
+// through the turn frame a view along the bricks towards the turn.
 export function brickPlants(items){
   for(const t of items){
     const d=Z-t.z,u=t.x-X;
@@ -156,6 +156,9 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
   }
   for(let i=1;i<turn.length;i++){
     const tile=(k,w)=>{
+      // Seat the first row against the straight transverse end course.
+      // Using the tangent at this bend left a wedge of bare soil.
+      if(!k)return row(39,-w/.81);
       const [x,z]=turn[k],[a,b]=turn[k-1]||turn[0],[c,d]=turn[k+1]||turn.at(-1);
       const t=w/Math.hypot(c-a,d-b);
       return p(x-X+t*(d-b),Z-z+t*(c-a),.099);

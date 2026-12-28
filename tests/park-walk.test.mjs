@@ -11,9 +11,10 @@ import {roadIndex,seg} from '../navigation.js';
 import {qianseGrove} from '../qianse-grove.js';
 import {inQiansePlaza} from '../qianse.js';
 import {rideStart} from '../ride-starts.js';
-import {parkCanopy,parkWalk,parkPaving,parkRoute,parkPlants,parkLook,parkLift} from '../park-walk.js';
+import {parkCanopy,parkWalk,parkPaving,parkRoute,parkBranch,parkCentre,parkPlants,parkLook,parkLift} from '../park-walk.js';
 import {cloudCover} from '../photo-views.js';
 
+const [X,Z]=parkCentre;
 W.setData(data);
 W.prepRoads();
 const batches={},walls=[];
@@ -49,16 +50,16 @@ test('both figures are inside 千色园 and the walk joins 绿怡东路 to the p
   assert.ok(e>1.7&&e<2.1);
   assert.equal(parkLift(x,z),W.roadY(r.c)+.11);
   assert.ok(inQiansePlaza(...parkRoute.at(-1)));
-  for(const [x,z] of parkRoute)assert.ok(parkPaving(x,z));
+  for(const [x,z] of [...parkRoute,...parkBranch])assert.ok(parkPaving(x,z));
   assert.equal(parkPaving(337,390),false);
 });
 
 test('the bike clears trees and both animal footprints between the pads',()=>{
   const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
-    .filter(t=>t.k<4&&t.x>95&&t.x<145&&t.z> -355&&t.z< -225);
+    .filter(t=>t.k<4&&t.x>95&&t.x<145&&t.z> -572&&t.z< -225);
   qianseGrove(items);
   parkPlants(items);
-  for(const [x,z] of parkRoute)for(const t of items)if(t.k!==2)
+  for(const [x,z] of [...parkRoute,...parkBranch])for(const t of items)if(t.k!==2)
     assert.ok(Math.hypot(x-t.x,z-t.z)>1.12,`trunk at ${t.x}, ${t.z}`);
   const start=rideStart('#parkride');
   assert.ok(walls.length>=15);
@@ -85,13 +86,13 @@ test('warm light reaches the path and both figures, leaving the ends in shade',(
   for(let i=0;i<mesh.nv;i++){
     const alpha=mesh.C[i*4+3]/65535;
     peak=Math.max(peak,alpha);
-    if(mesh.P[i*3]<110||mesh.P[i*3+2]>-277)end=Math.max(end,alpha);
+    if(mesh.P[i*3+2]<Z-55||mesh.P[i*3+2]>-277)end=Math.max(end,alpha);
   }
   assert.ok(peak>.25&&peak<.95);
   assert.equal(end,0);
   const paint=batches.animalPaint,lit=[0,0];
   for(let i=0;i<paint.nv;i++){
-    const side=Number(paint.P[3*i]>120);
+    const side=Number(paint.P[3*i]>X);
     lit[side]=Math.max(lit[side],paint.C[i*4+3]/65535);
   }
   assert.ok(lit.every(f=>f>.25&&f<1));
@@ -109,7 +110,7 @@ test('the tortoise paint, dark markings and orange inner ears retain their disti
   let teal=0,dark=0,ochre=0;
   for(let i=0;i<b.nv;i++){
     const r=b.C[i*4]/32768,g=b.C[i*4+1]/32768,blue=b.C[i*4+2]/32768;
-    if(b.P[i*3]<120){
+    if(b.P[i*3]<X){
       if(r<.08&&g>.14&&blue>.095)teal++;
       if(r<.02&&g<.04&&blue<.03)dark++;
     }else if(r>.5&&g<.4&&blue<.05)ochre++;
@@ -129,7 +130,7 @@ test('the front shell clears the feet and the pad reaches around the brow',()=>{
   let edges=0;
   for(let i=0;i<pads.nv*3;i+=3){
     const [x,y,z]=pads.P.subarray(i,i+3);
-    if(z> -304.44&&z< -304.1&&x>117.35&&x<118.45&&Math.abs(y-W.ground(x,z)-.129)<.001)edges++;
+    if(z>Z-.44&&z<Z-.1&&x>X-2.65&&x<X-1.55&&Math.abs(y-W.ground(x,z)-.129)<.001)edges++;
   }
   assert.ok(edges>6,'green lobe in front of the casting');
 });
@@ -165,16 +166,16 @@ test('the two walks share repeatable, mipmapped aggregate with independent grain
 
 test('the exposed north margin has low leaves and the cord stays clear of the bicycle',()=>{
   const leaves=batches.qianseLeaves,iron=batches.walkIron;
-  assert.ok(!parkPaving(119.35,-308.5));
-  assert.ok(parkPaving(120.48,-308.5));
+  assert.ok(!parkPaving(X-.65,Z-4.5));
+  assert.ok(parkPaving(X+.48,Z-4.5));
   let lowLeaves=0,cord=0;
   for(let i=0;i<leaves.nv*3;i+=3){
     const x=leaves.P[i],z=leaves.P[i+2],h=leaves.P[i+1]-W.ground(x,z);
-    if(x>117.5&&x<119.35&&z> -309&&z< -308&&h>.12&&h<.36)lowLeaves++;
+    if(x>X-2.5&&x<X-.65&&z>Z-5&&z<Z-4&&h>.12&&h<.36)lowLeaves++;
   }
   for(let i=0;i<iron.nv*3;i+=3){
     const x=iron.P[i],z=iron.P[i+2],h=iron.P[i+1]-W.ground(x,z);
-    if(x<120&&x>115.5&&z> -310.2&&z< -306.2&&h>.2&&h<.38){
+    if(x<X&&x>X-4.5&&z>Z-6.2&&z<Z-2.2&&h>.2&&h<.38){
       cord++;
       for(const [a,b] of parkRoute)assert.ok(Math.hypot(x-a,z-b)>.8);
     }
@@ -186,13 +187,13 @@ test('the two red discs and outcrop leave the entire walk clear',()=>{
   const metal=batches.walkIron,red=[0,0];
   for(let i=0;i<metal.nv;i++){
     const x=metal.P[i*3],y=metal.P[i*3+1],z=metal.P[i*3+2];
-    if(z< -296||z> -294||y-W.ground(x,z)<.77||metal.C[4*i]<9000)continue;
+    if(z<Z+8||z>Z+10||y-W.ground(x,z)<.77||metal.C[4*i]<9000)continue;
     if(metal.C[i*4+1]*2>metal.C[i*4])continue;
-    red[+(x>120)]++;
+    red[+(x>X)]++;
   }
   assert.ok(red.every(n=>n>=150),'red marker on each side');
   for(const [x,z] of parkRoute)for(const [a,b,c,d] of walls){
-    if(b< -296||b> -291)continue;
+    if(b<Z+8||b>Z+13)continue;
     assert.ok(seg(x,z,[a,b],[c,d])[0]>1.25,'backdrop clips path');
   }
 });
@@ -214,7 +215,7 @@ function portrait(hash){
   };
 }
 
-test('the northern loop is paved, has room to ride, and faces away from the animals',()=>{
+test('the brick loop is paved, has room to ride, and the figures stay outside the portrait',()=>{
   const project=portrait('#brickwalk');
   const park=W.pts(data.areas[135][1]);
   for(let i=1;i<northRoute.length;i++){
@@ -239,7 +240,7 @@ test('photo 4 frames the rabbit on the left and crops the painted shell on the r
   for(const [b,xMin,yMin,xMax] of [[batches.animalPaint,58,676,251],[batches.scutes,681,636,null]]){
     let l=Infinity,t=Infinity,r=-Infinity;
     for(let i=0;i<b.nv*3;i+=3){
-      if(b===batches.animalPaint&&b.P[i]<120)continue;
+      if(b===batches.animalPaint&&b.P[i]<X)continue;
       const [x,y]=project(b.P[i],b.P[i+1],b.P[i+2]);
       l=Math.min(x,l);t=Math.min(t,y);r=Math.max(x,r);
     }
@@ -258,7 +259,7 @@ test('the high fork casts over the path with headroom for the rider',()=>{
       assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
       for(let i=0;i<b.nv*3;i+=3){
         const [x,y,z]=b.P.subarray(i,i+3);
-        if(Math.abs(x-120)<1.1&&z>-309&&z< -302){
+        if(Math.abs(x-X)<1.1&&z>Z-5&&z<Z+2){
           assert.ok(y-W.ground(x,z)>3.25);
           overhead++;
         }
@@ -281,7 +282,7 @@ test('the forked trees keep the approach, north loop and gate clear in both prof
         if(z< -340&&z> -350&&x<118&&height<1.2)trunks++;
         if(z< -340&&z> -344&&x>121&&height>1.5&&height<3.2)twigs++;
         if(height>2.4)continue;
-        for(const [u,v] of parkRoute)assert.ok(Math.hypot(x-u,z-v)>.76);
+        for(const [u,v] of [...parkRoute,...parkBranch])assert.ok(Math.hypot(x-u,z-v)>.76);
       }
     }
     assert.ok(trunks>100&&twigs>150);
@@ -343,4 +344,58 @@ test('recessed grate turns through a quarter circle at both ends of the side ent
   assert.equal(straight,248);
   assert.equal(curved,32);
   assert.ok(returns>=4);
+});
+
+test('three southward street bearings locate the court at the north end of the same garden',()=>{
+  // Approximate visible centres in the May 2017 panorama strips. Register
+  // the Baidu station laterally to the 580 axis before comparing headings.
+  const axis=z=>{
+    const p=W.roads[580].p,i=p.findIndex(([,v])=>v<=z);
+    const [x,a]=p[i-1],[y,b]=p[i];
+    return x+(y-x)*(z-a)/(b-a);
+  };
+  const bearing=(z,m)=>Math.atan2(X-m.u-axis(z),z-Z-m.d)*180/Math.PI;
+  for(const [z,shell,ears] of [[-519.53,154,144],[-513.34,144,135],[-503.06,117]]){
+    assert.ok(Math.abs(bearing(z,tortoise)-shell)<3);
+    if(ears)assert.ok(Math.abs(bearing(z,rabbit)-ears)<3);
+  }
+  // On the return bearing the shell is left of the rabbit. Both are north.
+  assert.ok(bearing(-483.51,tortoise)<bearing(-483.51,rabbit)&&bearing(-483.51,rabbit)<90);
+  const a=rideStart('#parkride'),b=rideStart('#brickride');
+  assert.ok(a.z< -525&&b.z===-336&&Math.cos(a.h)<-.99&&Math.cos(b.h)>.99);
+});
+
+test('the whole mesh stays inside 千色园 past the gate, including both shoulders of the approach',async()=>{
+  const {luyiGate}=await import('../luyi-gate.js');
+  const gate=[],cells={},estate=W.pts(data.estate[0]),garden=W.pts(data.areas[135][1]);
+  luyiGate({...W,buf:m=>cells[m]??=new W.Buf(),solid:(...v)=>gate.push(v),box(){},cyl(){},sign(){}});
+  assert.ok(gate.some(([,z])=>z===-574.6));
+  for(const b of Object.values(batches))for(let i=0;i<b.nv*3;i+=3){
+    const x=b.P[i],z=b.P[i+2];
+    assert.ok(z> -565.4&&W.inside(garden,x,z));
+    if(z> -530||b!==batches.parkStone)continue;
+    assert.ok(W.inside(estate,x,z));
+    for(const [u,v,w,d] of gate)assert.ok(Math.abs(x-u)>w/2+.19||Math.abs(z-v)>d/2+.19);
+  }
+  for(const p of garden)assert.ok(W.inside(estate,...p));
+  for(const line of [parkRoute,parkBranch]){
+    for(let i=1;i<line.length;i++){
+      const [x,z]=line[i-1],[u,v]=line[i],length=Math.hypot(x-u,z-v);
+      assert.ok(length>0&&length<1.16);
+      assert.ok(Math.abs(W.ground(x,z)+parkLift(x,z)-W.ground(u,v)-parkLift(u,v))<.08*length);
+      for(let k=0;k<4;k++)assert.ok(parkPaving(x+(u-x)*k/4,z+(v-z)*k/4));
+    }
+  }
+  for(const q of [parkBranch[0],parkBranch.at(-1)])assert.ok(parkRoute.some(p=>Math.hypot(q[0]-p[0],q[1]-p[1])<.001));
+});
+
+test('pavers meet across the full width of the northern brick turn',()=>{
+  const b=batches.parkStone;
+  const edge=new Set();
+  for(let i=0;i<b.nv*3;i+=3)if(Math.abs(b.P[i+2]+375)<.001&&b.P[i]>116.8&&b.P[i]<118.28)
+    edge.add(b.P[i].toFixed(3));
+  // The last paving row and the return have 12 and 10 subdivisions,
+  // respectively. They share the endpoints and the middle joint.
+  assert.equal(edge.size,21);
+  assert.ok(edge.has('116.810')&&edge.has('118.270')&&edge.has('117.540'));
 });
