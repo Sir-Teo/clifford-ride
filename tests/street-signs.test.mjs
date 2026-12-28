@@ -27,6 +27,7 @@ test('front and back sample distinct rows of upright lettering',()=>{
 });
 
 test('street labels use full pinyin, numbered rows and a safe map-only fallback',()=>{
+  assert.equal(pinyin('湖景路'),'HUJING LU');
   assert.equal(pinyin('祈福大道'),'QIFU DADAO');
   assert.equal(pinyin('学院路'),'XUEYUAN LU');
   assert.equal(pinyin('鸿福路'),'HONGFU LU');
@@ -39,12 +40,13 @@ test('street labels use full pinyin, numbered rows and a safe map-only fallback'
   assert.equal(pinyin('未知路'),'');
 });
 
-test('posts keep the original junction count and stay off the carriageway',()=>{
+test('posts include both ends of 湖景路 and stay off the carriageway',()=>{
   W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
   W.prepRoads();
   const {roadH}=roadIndex(W.roads);
   const sites=signSites(W.roads,roadH);
-  assert.equal(sites.length,439);
+  assert.equal(sites.length,441);
+  assert.equal(sites.filter(s=>s.name==='湖景路').length,2);
   const names=new Set(signSites(W.roads,roadH,fuxiangName).map(s=>s.name));
   for(const n of ['福祥八街','福祥十街','福华十一街'])assert.ok(names.has(n),n);
   console.log('Plates with pinyin',sites.filter(s=>pinyin(s.name)).length);

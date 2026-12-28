@@ -111,13 +111,27 @@ function landing(k,s,base,c){
 }
 
 function casement(k,a,y,seed,frame){
-  const {block,window}=k;
+  const {block,window,face,flat,front,sheet}=k;
   const x=.76*a,w=.24*a;
   // The square bay sits in front of the bedroom wall. Four real
   // returns give a shaded reveal even with the sun grazing the street.
   const sill=y+.51,h=2.01,depth=bay-bed;
-  block(x,sill-.13,bed+depth/2,w+.074,.13,depth,stone);
-  block(x,sill+h,bed+depth/2,w+.04,.123,depth,white);
+  // The dark lip on the projecting head and sill is visible from the
+  // street. The cap falls away from the glazing over a stained edge.
+  function ledge(b,t,width,c,row){
+    const l=x-width/2,r=x+width/2,end=bay+.042;
+    flat(l,r,bed,bay,t,c,'white');
+    sheet('white',[[l,t,bay],[l,t-.019,end],[r,t-.019,end],[r,t,bay]],stone);
+    front(l,r,end,b,t-.019,c,'dquTrim',uv(width/5,.22,(seed%53)/53,.013+row*.25));
+    flat(l,r,bed,end,b,shadow,'white',true);
+    for(const u of [l,r]){
+      face(u,u===l?bed:bay,u,u===l?bay:bed,b,t,c);
+      const tip=[[u,b,bay],[u,t,bay],[u,t-.019,end],[u,b,end]];
+      sheet('white',u===l?tip.reverse():tip,c);
+    }
+  }
+  ledge(sill-.13,sill,w+.074,stone,seed%4);
+  ledge(sill+h,sill+h+.123,w+.04,white,(seed+1)%4);
   for(const side of [-1,1])
     block(x+side*(w/2-.061),sill,bed+depth/2,.122,h,depth,white);
   window(x,bay-.178,sill,w-.244,h,w>3?3:2,seed,1,frame);
@@ -276,6 +290,7 @@ function half(k,s,env,c){
     face(x,v,X,V,0,top,c);
   };
   facade(shaft,lip,shaft,wall,11.81);
+  face(shaft,5.79,shaft,wall,11.81,11.976,c);
   facade(shaft,wall,l,wall);
   facade(l,wall,l,bed);
   facade(l,bed,u,bed);
@@ -322,7 +337,7 @@ function half(k,s,env,c){
 }
 
 function roof(k,s,r){
-  const {block,sheet,flat}=k;
+  const {block,sheet,flat,front}=k;
   const l=s.width*.31,high=12.62,low=11.984;
   // Only the sloping front band is tiled. The visible flat concrete
   // deck extends to the far wall of the rear service court.
@@ -336,12 +351,26 @@ function roof(k,s,r){
   };
   ramp(-l,l,0,red,'tile');
   ramp(-l,l,-.073,'#d6d0c4','white');
-  block(0,low-.092,7.653,2*l+.068,.106,.109,white);
+  block(0,low-.092,7.653,2*l+.068,.112,.109,white);
   block(0,12.58,5.754,l*2,.084,.151,stone);
-  flat(-shaft,shaft,wall,lip,11.806,shadow);
+  // Looking up from the balcony, line the projecting slab with a
+  // soffit. Otherwise the dark perimeter of the roof finish shows.
+  flat(-l,l,wall,5.79,11.976,stone,'white',true);
+  front(-l,l,5.79,11.976,12,stone,'white');
+  front(-shaft,shaft,5.79,11.81,11.976,white);
+  flat(-shaft,shaft,5.79,7.147,11.81,stone,'white');
   for(const side of [-1,1]){
-    const x=side*l;
-    sheet('white',[[x,11.881,6.896],[x,12.208,6.896],[x,low,7.67],[x,low-.092,7.67]],white);
+    // Fold the pale edge over the end tiles. The previous short cheek
+    // stopped below the slope and showed its back face on one hand.
+    const x=side*(l+.014),u=side*(l-.082),foot=low-.092;
+    const cheek=(p,c)=>sheet('white',side<0?p.reverse():p,c);
+    cheek([[x,foot,5.79],[x,high+.02,5.79],[x,low+.02,7.67],[x,foot,7.67]],white);
+    cheek([[u,high+.02,5.79],[u,low+.02,7.67],[x,low+.02,7.67],[x,high+.02,5.79]],stone);
+    cheek([[u,high+.02,5.79],[u,high,5.79],[u,low,7.67],[u,low+.02,7.67]],shadow);
+    const nose=7.653-.109/2;
+    cheek([[u,foot,bed],[x,foot,bed],[x,foot,nose],[u,foot,nose]],stone);
+    const start=high+(low-high)*(bed-5.79)/(7.67-5.79);
+    cheek([[u,foot,bed],[u,foot,7.67],[u,low-.073,7.67],[u,start-.073,bed]],white);
   }
 }
 

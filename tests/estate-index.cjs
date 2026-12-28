@@ -1,6 +1,7 @@
 // Run after the offline game and the estate index are built.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
 const {resolve}=require('node:path');
 const {pathToFileURL}=require('node:url');
 
@@ -11,7 +12,8 @@ const {pathToFileURL}=require('node:url');
   try{
     const page=await browser.newPage({offline:true,viewport:{width:1180,height:805},reducedMotion:'reduce'});
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(pathToFileURL(resolve('dist/estate/index.html')).href);
+    const url=pathToFileURL(resolve('dist/estate/index.html')).href;
+    await page.goto(url);
     assert.deepEqual(errors,[]);
     const check=await page.evaluate(()=>{
       const valid=pose=>pose?.length===6&&pose.every(Number.isFinite);
@@ -21,16 +23,67 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5374,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5376,true,true,true,true]);
+    assert.equal(await page.inputValue('#scope'),'inside');
+    assert.match(await page.textContent('#stat'),/^4,630 scene roofs$/);
+    assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
+    const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4630]);
+    assert.equal(inside[0][622],true);
+    assert.equal(inside[0][1064],false);
+    // 祈福天湖路 leaves the estate between two in-bound vertices.
+    assert.equal(inside[0][687],false);
+    for(const [i,name] of ['roads','footprints','roofs'].entries()){
+      const [header,...rows]=readFileSync(resolve('dist/estate',name+'.csv'),'utf8').trimEnd().split(/\r?\n/);
+      assert.ok(header.endsWith(',inside_qifu'));
+      assert.deepEqual(rows.map(row=>row.split(',').at(-1)),inside[i].map(v=>v?'True':'False'));
+    }
     const [pathEye,warehouse]=await page.evaluate(()=>[site.r[713].pose,site.b[135].above]);
     assert(Math.abs(pathEye[0]-464)<.01&&Math.abs(pathEye[1]-822.7)<.1);
     assert(warehouse[5]<70&&warehouse[4]>=80);
     if(process.env.RIDE_PROOF)await page.screenshot({path:resolve(process.env.RIDE_PROOF,'desktop.png')});
     await page.selectOption('#group','s');
+    assert.match(await page.textContent('#stat'),/^5,090 source footprints$/);
+    assert(await page.evaluate(()=>current.inside&&eligible[0]===index));
     await page.selectOption('#focus','different');
+    assert.match(await page.textContent('#stat'),/^67 /);
+    await page.selectOption('#scope','all');
     assert.match(await page.textContent('#stat'),/^69 /);
     await page.click('#next');
+    await page.selectOption('#scope','inside');
     await page.selectOption('#group','r');
+    assert.equal(await page.inputValue('#scope'),'inside');
+    assert.match(await page.textContent('#stat'),/^278 roads$/);
+    assert.equal(await page.locator('#different').isDisabled(),true);
+    await page.click('#prev');
+    assert(await page.evaluate(()=>current.inside&&eligible.at(-1)===index));
+    await page.click('#next');
+    assert(await page.evaluate(()=>index===eligible[0]));
+    if(await page.evaluate(()=>site.cameras.length)){
+      for(const filter of ['near','far']){
+        await page.selectOption('#focus',filter);
+        assert(await page.evaluate(q=>eligible.length>0&&eligible.includes(index)&&
+          eligible.every(i=>site.r[i].inside&&Boolean(site.r[i].near.length)===(q==='near')),filter));
+      }
+      await page.selectOption('#focus','all');
+    }
+    await page.fill('#search','1064');
+    assert.equal(await page.locator('#results button').count(),0);
+    await page.fill('#search','622');
+    await page.press('#search','Enter');
+    assert.match(await page.textContent('#name'),/湖景路/);
+    await page.selectOption('#scope','all');
+    assert.match(await page.textContent('#stat'),/^1,115 roads$/);
+    await page.fill('#search','1064');
+    await page.press('#search','Enter');
+    assert(await page.evaluate(()=>index===1064&&!current.inside));
+    // A saved exterior link stays usable. Returning to the estate must
+    // select a valid in-scope record even if the old ID was excluded.
+    await page.reload();
+    assert.equal(await page.inputValue('#scope'),'all');
+    assert(await page.evaluate(()=>index===1064&&eligible.includes(index)));
+    await page.selectOption('#scope','inside');
+    assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     await page.fill('#search','580');
     await page.press('#search','Enter');
     assert.match(await page.textContent('#name'),/绿怡东路/);

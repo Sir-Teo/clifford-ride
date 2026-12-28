@@ -9,7 +9,7 @@ const names={
   市广路:'SHIGUANG LU',祈福大道:'QIFU DADAO',学院路:'XUEYUAN LU',鸿福路:'HONGFU LU',
   福怡路:'FUYI LU',福华路:'FUHUA LU',福荫路:'FUYIN LU',福宁路:'FUNING LU',福临路:'FULIN LU',
   环湖南路:'HUANHU NANLU',环湖北路:'HUANHU BEILU',环湖西路:'HUANHU XILU',
-  倚湖路:'YIHU LU',倚湖街:'YIHU JIE',湖景径:'HUJING JING',祈福天湖路:'QIFUTIANHU LU',
+  倚湖路:'YIHU LU',倚湖街:'YIHU JIE',湖景路:'HUJING LU',湖景径:'HUJING JING',祈福天湖路:'QIFUTIANHU LU',
   康怡径:'KANGYI JING',青怡路:'QINGYI LU',绿怡南路:'LÜYI NANLU',绿怡东路:'LÜYI DONGLU',
   豪景西路:'HAOJING XILU',莲花大道:'LIANHUA DADAO',兴学路:'XINGXUE LU',学艺路:'XUEYI LU',
   金山大道西:'JINSHAN DADAO XI',兴业大道西:'XINGYE DADAO XI',东艺路:'DONGYI LU',

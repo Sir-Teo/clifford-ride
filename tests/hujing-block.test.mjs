@@ -14,6 +14,8 @@ const close=(x,y)=>Math.abs(x-y)<1e-6;
 // walls and both orientations without building another world mesh.
 function inspect(s){
   const fits=[],panes=[],tiles=[],decks=[],shelters=[],racks=[],steps=[],rails=[],boxes=[],doors=[];
+  const sills=[],cheeks=[];
+  let soffit=false;
   const a=s.width/2;
   let triangles=0;
   const local=([x,y,z])=>[x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
@@ -31,6 +33,21 @@ function inspect(s){
         (m==='hujingSheet'?shelters:decks).push(pts);
       }
       if(m==='tile')tiles.push([A,B,C,D].map(local));
+      if(m==='white'){
+        const [u,y,v]=local(A),[U,Y,V]=local(C);
+        if(close(Math.abs(u),s.width*.31+.014)&&close(u,U)){
+          assert.ok(n[0]*u>0);
+          cheeks.push([A,B,C,D].map(local));
+        }
+        if(close(y,11.976)&&close(Y,y)&&Math.abs(V-v)>.33&&n[1]<-.99)soffit=true;
+      }
+      if(m==='dquTrim'){
+        const [u,y,v]=local(A),[U,Y]=local(C);
+        if(close(v,7.472)){
+          assert.ok(n[2]*s.side>.99&&Math.abs(Y-y)>.1&&Math.abs(Y-y)<.12);
+          sills.push([(u+U)/2,Math.min(y,Y)]);
+        }
+      }
       if(m==='yueGuard')rails.push(local(A[1]<D[1]?A:D));
       if(m==='foyer')doors.push(local(A));
       if(m==='dquPane'){
@@ -63,22 +80,31 @@ function inspect(s){
     triangles+=12;
   }
   hujingBlock({box,buf,rng:W.rng,lin:W.lin,ground:W.ground,mats,fits},s);
-  return {triangles,tiles,decks,shelters,racks,rails,panes,fits,steps,doors,boxes};
+  return {triangles,tiles,decks,shelters,racks,rails,panes,fits,steps,doors,boxes,sills,soffit,cheeks};
 }
 
 test('both orientations preserve four occupied tiers, the stepped fronts and the open service slot',()=>{
   let total=0;
   const variants=new Set();
   for(const s of sites){
-    const {tiles,racks,rails,panes,triangles,fits,steps,doors}=inspect(s);
+    const {tiles,racks,rails,panes,triangles,fits,steps,doors,sills,soffit,cheeks}=inspect(s);
+    assert.ok(soffit);
+    assert.equal(cheeks.length,2);
+    assert.equal(sills.length,16);
     variants.add(s.type+s.side);
     total+=triangles;
     for(const side of [-1,1]){
+      const end=cheeks.find(ps=>ps[0][0]*side>0);
+      for(const [,h,v] of tiles[0]){
+        assert.ok(end.some(([,y,z])=>close(v,z)&&close(y,h+.02)));
+      }
       const free=side<0?s.first:s.last;
       const delta=(side<0?s.westBase:s.eastBase)-s.base;
       if(free||delta<0)assert.ok(steps.some(p=>p.x*side>0&&close(p.Y,12)&&
         close(p.y,free?0:12+delta)));
       for(let j=0;j<4;j++){
+        for(const height of [.38,2.52])
+          assert.ok(sills.some(([u,y])=>u*side>0&&close(y,3*j+height)));
         const lights=panes.filter(p=>p.u*side>0&&Math.floor(p.y/3)===j);
         assert.ok(lights.some(p=>p.n>.99&&close(p.v,5.472)));
         assert.ok(lights.some(p=>p.n>.99&&p.v>7&&p.v<7.43));

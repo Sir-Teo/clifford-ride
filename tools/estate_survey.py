@@ -230,6 +230,12 @@ def export(folder, source_folder):
     lines = np.array([LineString(t['p']) for t in roads])
     shapes = polygons([np.array(t['p']) for t in roofs])
     raw = polygons([points(t[4]) for t in base['buildings']])
+    # A centre or even every vertex can lie inside while the line between
+    # them crosses a concavity. Test the entire exported geometry, allowing
+    # contact with the estate boundary. Keep original indices in all layers.
+    estate = Polygon(points(base['estate'][0])).buffer(0)
+    sh.prepare(estate)
+    road_in, roof_in, source_in = (sh.covers(estate, rows).tolist() for rows in (lines, shapes, raw))
     original = provenance(book, len(raw))
     source_match, roof_match = overlaps(raw, shapes)
     poses = roof_poses(roofs, shapes, lines, roads)
@@ -244,37 +250,38 @@ def export(folder, source_folder):
         p = points(t[4]).tolist()
         c = raw[i].centroid
         pose = bookmark(c.x, c.y+24, 0, -64, 65, min(590, t[1]*3.6+52))
-        src.append(dict(p=p, n=t[3], f=t[1], origin=original[i], matches=source_match[i],
+        src.append(dict(p=p, n=t[3], f=t[1], inside=source_in[i], origin=original[i], matches=source_match[i],
                         near=raw_links[i], above=pose, replacement=scene['replaced'].get(str(i))))
     for i, t in enumerate(roads):
         t.update(length=round(lines[i].length, 2), count=int(counts[i]), hits=int(hits[i]),
-                 pose=road_pose(lines[i]), near=road_links[i])
+                 pose=road_pose(lines[i]), near=road_links[i], inside=road_in[i])
     for i, t in enumerate(roofs):
         pose, road, above = poses[i]
         t.update(matches=roof_match[i], near=roof_links[i], pose=pose, above=above, road=road,
-                 n=t.get('name', ''), f=t['floors'])
+                 n=t.get('name', ''), f=t['floors'], inside=roof_in[i])
     write_rows(folder/'roads.csv',
                ['id', 'name', 'length_m', 'width_m', 'class', 'one_way', 'rideable',
-                'points', 'near_reviewed_camera', 'panoramas_14m'],
+                'points', 'near_reviewed_camera', 'panoramas_14m', 'inside_qifu'],
                [[i, t['n'], t['length'], t['w'], t['c'], t['one'], t['ride'],
-                 t['count'], t['hits'], len(t['near'])] for i, t in enumerate(roads)])
+                 t['count'], t['hits'], len(t['near']), t['inside']] for i, t in enumerate(roads)])
     write_rows(folder/'roofs.csv',
                ['id', 'name', 'levels', 'top_m', 'base_m', 'source_intersections',
-                'sightline_road', 'panoramas_45m'],
+                'sightline_road', 'panoramas_45m', 'inside_qifu'],
                [[i, t['n'], t['f'], t['top'], t['lo'], ' '.join(map(str, t['matches'])),
-                 t['road'], len(t['near'])] for i, t in enumerate(roofs)])
+                 t['road'], len(t['near']), t['inside']] for i, t in enumerate(roofs)])
     write_rows(folder/'footprints.csv',
                ['id', 'name', 'levels', 'source', 'osm_id', 'tagged_levels', 'version',
-                'replacement', 'roof_intersections', 'panoramas_45m'],
+                'replacement', 'roof_intersections', 'panoramas_45m', 'inside_qifu'],
                [[i, t['n'], t['f'], *t['origin'], t['replacement'], ' '.join(map(str, t['matches'])),
-                 len(t['near'])] for i, t in enumerate(src)])
+                 len(t['near']), t['inside']] for i, t in enumerate(src)])
     info = {'r': roads, 'b': roofs, 's': src, 'cameras': photos, 'bounds': base['box'],
             'ring': points(base['estate'][0]).tolist(), 'previews': preview_sets(folder, roads, roofs)}
     payload = json.dumps(info, ensure_ascii=False, separators=(',', ':'))
     html = (ROOT/'tools/estate-survey.html').read_text()
     (folder/'index.html').write_text(html.replace('/*DATA*/', payload.replace('<', r'\u003c')))
     for name, rows in [('roads', roads), ('roofs', roofs), ('source', src)]:
-        print(len(rows), name, 'near a reviewed camera', sum(bool(t['near']) for t in rows))
+        print(len(rows), name, 'inside 祈福新邨', sum(t['inside'] for t in rows),
+              'near a reviewed camera', sum(bool(t['near']) for t in rows))
         if name != 'roads':
             print('Overlap counts', Counter(len(t['matches']) for t in rows))
     return info

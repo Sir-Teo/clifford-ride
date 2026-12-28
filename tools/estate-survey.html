@@ -25,6 +25,7 @@ button:hover,a.cta:hover{background:#e0eae2;color:var(--ink)}
 .flex>*{min-width:0}
 .flex button,select{flex:1}
 select,input{display:block;width:100%}
+#scope{margin-bottom:9px}
 #search{margin:10px 0 8px}
 #results{max-height:162px;overflow:auto;margin:4px 0 10px}
 #results button{display:block;border:0;text-align:left;width:100%;padding:7px 10px}
@@ -70,10 +71,14 @@ canvas:active{cursor:grabbing}
 </header>
 <main>
 <aside>
+<select id="scope" aria-label="Survey area">
+<option value="inside" selected>Inside 祈福新邨</option>
+<option value="all">Whole map</option>
+</select>
 <select id="group" aria-label="Map layer"></select>
 <input type="search" id="search" placeholder="Search by name or number" aria-label="Search index">
 <div id="results" hidden></div>
-<select id="focus" aria-label="Filter records"><option value="all">All records</option><option value="near">Near reviewed cameras</option><option value="far">No reviewed camera nearby</option><option value="different">No overlapping outline</option></select>
+<select id="focus" aria-label="Filter records"><option value="all">All records</option><option value="near">Near reviewed cameras</option><option value="far">No reviewed camera nearby</option><option id="different" value="different">No overlapping outline</option></select>
 <div class="counter flex"><span id="id"></span><button id="prev" aria-label="Previous record">←</button><button id="next" aria-label="Next record">→</button></div>
 <h1 id="name"></h1>
 <div class="note" id="caption"></div>
@@ -88,6 +93,7 @@ canvas:active{cursor:grabbing}
 <div id="links"></div>
 <p id="warning" class="note"></p>
 <details><summary>How to read this map</summary>
+<p>Inside 祈福新邨 includes a road when its entire centreline lies within or on the estate boundary. The same check applies to the full area of each roof and source footprint. Switch to Whole map to inspect features that cross the boundary or lie outside. Each CSV includes both areas in the <code>inside_qifu</code> column.</p>
 <p>Choose a road or roof, or switch to the original footprint layer. The red outline marks the selected record. When available, previews show the game at this location. Source previews use the roof with the largest overlap. Drag to pan and scroll to zoom. The arrows step through the current filter.</p>
 <p>Scene roofs include merged homes and replacement models. An overlap means two outlines share at least 0.25 m² of ground. Neighbouring roofs can cross an old footprint. The numbers identify game records, not addresses.</p>
 <p>Reviewed cameras are approximate positions. Trees, fences and the date of capture affect visibility. A nearby camera does not establish that a whole building was photographed. Links to Baidu require internet access.</p>
@@ -111,12 +117,17 @@ const title={b:'Roof',r:'Road',s:'Source'};
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
 let group='b',index=site.b.length-1,current,eligible=[],zoom=1,cx=0,cz=0,pixel=1,w,h;
 const fmt=n=>n.toLocaleString('en-US');
+const bounds=p=>{
+  const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
+  return [Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)];
+};
+const estateBox=bounds(site.ring);
+const insideOnly=()=>$('scope').value==='inside';
 for(const [key,name] of Object.entries(labels)){
-  $('group').add(new Option(name+' · '+fmt(site[key].length),key));
+  $('group').add(new Option(name,key));
   for(const row of site[key]){
-    const x=row.p.map(p=>p[0]),z=row.p.map(p=>p[1]);
-    row.box=[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z)];
-    row.c=[(row.box[0]+row.box[1])/2,(row.box[2]+row.box[3])/2];
+    row.box=bounds(row.p);
+    row.centre=[(row.box[0]+row.box[1])/2,(row.box[2]+row.box[3])/2];
   }
 }
 const make=(tag,label)=>{const node=document.createElement(tag);node.textContent=label;return node};
@@ -132,13 +143,18 @@ function recordName(row,i){
   return road?.n?road.n+' · '+title[group]+' '+i:title[group]+' '+i;
 }
 function filter(){
-  const q=$('focus').value;
+  const q=$('focus').value,local=insideOnly();
+  for(const option of $('group').options){
+    const key=option.value,rows=site[key];
+    option.text=labels[key]+' · '+fmt(local?rows.filter(t=>t.inside).length:rows.length);
+  }
   eligible=[];
   site[group].forEach((t,i)=>{
+    if(local&&!t.inside)return;
     if(q==='all'||q==='near'&&t.near.length||q==='far'&&!t.near.length||
       q==='different'&&t.matches&&!t.matches.length)eligible.push(i);
   });
-  $('focus').options[3].disabled=group==='r';
+  $('different').disabled=group==='r';
   if(!eligible.length){
     $('focus').value='all';return filter();
   }
@@ -170,7 +186,8 @@ function choose(i,move=true){
   $('group').value=group;
   $('id').textContent=title[group]+' '+index+'   ·   '+fmt(eligible.indexOf(i)+1)+' / '+fmt(eligible.length);
   $('name').textContent=recordName(current,index);
-  $('caption').textContent='Local position  '+current.c.map(v=>v.toFixed(1)).join(', ')+' m';
+  $('caption').textContent=(current.inside?'Inside 祈福新邨':'Outside or crossing 祈福新邨')+
+    ' · '+current.centre.map(v=>v.toFixed(1)).join(', ')+' m';
   $('launch').replaceChildren();$('data').replaceChildren();$('links').replaceChildren();$('cross').replaceChildren();
   function datum(k,v){
     const row=make('div','');row.append(make('dt',k),make('dd',v));$('data').append(row);
@@ -208,7 +225,7 @@ function choose(i,move=true){
   const radius=group==='r'?14:45;
   for(const [j,d] of current.near.slice(0,6)){
     const [sid,X,Y,x,z]=site.cameras[j];
-    const bearing=(Math.atan2(current.c[0]-x,z-current.c[1])*180/Math.PI+360)%360;
+    const bearing=(Math.atan2(current.centre[0]-x,z-current.centre[1])*180/Math.PI+360)%360;
     const date='20'+sid.slice(10,12)+'–'+sid.slice(12,14);
     const url='https://map.baidu.com/@'+X+','+Y+',19z#panoid='+sid+
       '&panotype=street&heading='+Math.round(bearing)+'&pitch=0&l=19&tn=B_NORMAL_MAP';
@@ -222,11 +239,14 @@ function choose(i,move=true){
   if(move)locate();else draw();
 }
 function change(g,i){
-  group=g;$('focus').value='all';filter();choose(i);
+  group=g;
+  // Preserve explicit bookmarks and cross-references to outlying records.
+  if(i!==undefined&&!site[g][i].inside)$('scope').value='all';
+  $('focus').value='all';filter();choose(i??eligible[0]);
 }
 function step(dir){choose(eligible[(eligible.indexOf(index)+dir+eligible.length)%eligible.length])}
-$('group').onchange=e=>change(e.target.value,0);
-$('focus').onchange=()=>{filter();choose(eligible.includes(index)?index:eligible[0])};
+$('group').onchange=e=>change(e.target.value);
+$('scope').onchange=$('focus').onchange=()=>{filter();choose(eligible.includes(index)?index:eligible[0])};
 $('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
 $('search').oninput=e=>{
   const q=e.target.value.trim().toLowerCase(),list=$('results');
@@ -237,7 +257,7 @@ $('search').oninput=e=>{
     const button=make('button',i+' · '+recordName(site[group][i],i));
     button.onclick=()=>choose(i);list.append(button);
   }
-  if(!ids.length)list.textContent='No matches in this layer';
+  if(!ids.length)list.textContent=insideOnly()?'No match in this selection. Try Whole map.':'No matches in this selection.';
 };
 $('search').onkeydown=e=>{
   if(e.key==='Enter')$('results').querySelector('button')?.click();
@@ -250,6 +270,7 @@ document.onkeydown=e=>{
 
 function draw(){
   if(!w||!current)return;
+  const local=insideOnly();
   const d=w/zoom*.5,hz=h/zoom*.5;
   const visible=([l,r,t,b])=>l<cx+d&&r>cx-d&&t<cz+hz&&b>cz-hz;
   const scale=pixel*zoom;
@@ -264,13 +285,13 @@ function draw(){
   ctx.fillStyle='#d9e3d6';ctx.fill();ctx.lineWidth=1.3/zoom;ctx.strokeStyle='#7e9c8d';ctx.stroke();
   for(const t of site.r)if(visible(t.box)){
     ctx.beginPath();path(t.p,false);ctx.lineWidth=Math.max(.68/zoom,t.w);
-    ctx.strokeStyle=group==='r'&&t.near.length?'#e0cba3':'#fffefa';ctx.stroke();
+    ctx.strokeStyle=local&&!t.inside?'#e0e2da':group==='r'&&t.near.length?'#e0cba3':'#fffefa';ctx.stroke();
   }
   const rows=group==='s'?site.s:site.b;
   for(const t of rows)if(visible(t.box)){
     ctx.beginPath();path(t.p,true);
-    ctx.fillStyle=t.near.length?'#839f91':'#adb8b2';
-    ctx.fill();ctx.strokeStyle='#70867d';ctx.lineWidth=.76/zoom;ctx.stroke();
+    ctx.fillStyle=local&&!t.inside?'#d8dbd2':t.near.length?'#839f91':'#adb8b2';
+    ctx.fill();ctx.strokeStyle=local&&!t.inside?'#c8ccc3':'#70867d';ctx.lineWidth=.76/zoom;ctx.stroke();
   }
   if(group!=='r'){
     ctx.beginPath();
@@ -282,7 +303,7 @@ function draw(){
   if(group!=='r'){ctx.fillStyle='#ed826aaf';ctx.fill()}
   ctx.strokeStyle='#b83416';ctx.lineWidth=(group==='r'?4:2.5)/zoom;ctx.stroke();
   if(zoom<.8){
-    ctx.beginPath();ctx.arc(...current.c,9/zoom,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(...current.centre,9/zoom,0,Math.PI*2);ctx.stroke();
   }
   if($('markers').checked){
     ctx.fillStyle='#125547b3';
@@ -293,7 +314,7 @@ function draw(){
   if(zoom>.47){
     ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='600 '+(12/zoom)+'px sans-serif';
     const seen=new Set();
-    for(const t of site.r)if(t.n&&visible(t.box)&&!seen.has(t.n)&&t.length*zoom>140){
+    for(const t of site.r)if(t.n&&(!local||t.inside)&&visible(t.box)&&!seen.has(t.n)&&t.length*zoom>140){
       const [x,z,b]=t.pose;
       if(Math.abs(x-cx)>d||Math.abs(z-cz)>hz)continue;
       ctx.save();ctx.translate(x,z);ctx.rotate((b%180+180)%180*Math.PI/180-Math.PI/2);
@@ -303,7 +324,7 @@ function draw(){
   }
   if(current.pose&&group==='b'){
     const [x,z,b]=current.pose;
-    ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(...current.c);ctx.lineWidth=1.3/zoom;
+    ctx.beginPath();ctx.moveTo(x,z);ctx.lineTo(...current.centre);ctx.lineWidth=1.3/zoom;
     ctx.strokeStyle='#b7361a';ctx.stroke();
     ctx.beginPath();ctx.arc(x,z,5/zoom,0,Math.PI*2);ctx.fillStyle='#b7361a';ctx.fill();
     ctx.strokeStyle='#fff';ctx.stroke();
@@ -321,7 +342,7 @@ function magnify(f,x=w/2,y=h/2){
   cx+=(x-w/2)*(1/zoom-1/next);cz+=(y-h/2)*(1/zoom-1/next);
   zoom=next;draw();
 }
-$('centre').onclick=locate;$('reset').onclick=()=>fit(site.bounds,0);
+$('centre').onclick=locate;$('reset').onclick=()=>fit(insideOnly()?estateBox:site.bounds,0);
 $('in').onclick=()=>magnify(1.7);$('out').onclick=()=>magnify(1/1.7);$('markers').onchange=draw;
 canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-.002*e.deltaY),e.offsetX,e.offsetY)};
 let drag;
@@ -365,7 +386,7 @@ function resize(){
 }
 resize();new ResizeObserver(resize).observe(canvas);
 const match=/^#([brs])(\d+)$/.exec(location.hash);
-if(match&&site[match[1]][Number(match[2])]){group=match[1];index=Number(match[2])}
-change(group,index);
+if(match&&site[match[1]][Number(match[2])])change(match[1],Number(match[2]));
+else change(group,site.b[index].inside?index:undefined);
 </script>
 </html>

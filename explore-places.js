@@ -6,7 +6,7 @@ const streets={
   双帆亭步道:'Twin Sails Walk',祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
   鸿福路:'Hongfu Road',福宁路:'Funing Road',福怡路:'Fuyi Road',福华路:'Fuhua Road',福临路:'Fulin Road',
   学院路:'Xueyuan Road',学艺路:'Xueyi Road',绿怡东路:'Lüyi East Road',耀福街:'Yaofu Street',
-  环湖南路:'South Lake Road',环湖北路:'North Lake Road',环湖西路:'West Lake Road',湖景径:'Lakeview Path',
+  环湖南路:'South Lake Road',环湖北路:'North Lake Road',环湖西路:'West Lake Road',湖景路:'Hujing Road',湖景径:'Lakeview Path',
   毓秀东路:'Yuxiu East Road',毓秀西路:'Yuxiu West Road',金山大道西:'Jinshan Avenue West',
   新光快速路:'Xinguang Expressway',广台高速:'Guangtai Expressway',祈福天湖路:'Tianhu Road'
 };

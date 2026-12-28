@@ -18,6 +18,7 @@ import {compactTerrace} from './bqu-compact.js';
 import {compactGardenVilla} from './garden-compact.js';
 import {roofMaterial,slabVertices} from './compact-roof.js';
 import {tileRepair,terraceColour} from './cqu-roofs.js';
+import {hujingCompactRoof} from './hujing-apron.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {showroomShell} from './showrooms.js';
 import {warehouseShell} from './warehouse-fronts.js';
@@ -312,6 +313,8 @@ export function compactBlocks(tops,env){
       const tile=t.gardenVilla?'#be6248':['#ba7157','#ab6652','#b88065','#94533e'][seed%4];
       y=hip(R,p,top,Math.abs(area)*.5,edge,lin(tile));
     }
+    const eave=lake&&hujingCompactRoof(R,site,t,lin);
+    if(eave)y=top;
     if(y===undefined){
       y=top;
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
@@ -367,7 +370,8 @@ export function compactBlocks(tops,env){
       }
       if(lake){
         const face=hujingWall(site,t,i,bottom);
-        const a=[x,bottom,z],b=[X,bottom,Z],c=[X,y,Z],d=[x,y,z];
+        const Y=eave&&i>=8&&i<=18?eave:y;
+        const a=[x,bottom,z],b=[X,bottom,Z],c=[X,Y,Z],d=[x,Y,z];
         if(face?.id!==undefined)facade.quad(a,b,c,d,n,face.uv,wall,face.id,[.76,.76,1,1]);
         else R.quad(a,b,c,d,n,face?.uv??plaster,wall,undefined,[.78,.78,1,1]);
         continue;

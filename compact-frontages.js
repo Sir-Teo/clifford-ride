@@ -272,7 +272,9 @@ export function hujingWall(s,t,i,bottom){
   const edge=i===27?27:Math.min(i,26-i);
   // Use the rectangular casements, utility shelves, loggias and entrance
   // from the existing tower sheet. The very narrow jambs stay plain.
-  const type=edge===5?4:edge===2||edge===27?5:edge===8||edge===11?9:edge===13?2:0;
+  // 8 and 10 run back towards the wall. The broad projecting front
+  // and recessed inner bay are the two edges parallel to the street.
+  const type=edge===5?4:edge===2||edge===27?5:edge===9||edge===11?9:edge===13?2:0;
   if(!type){
     // The roof sheet has 8 horizontal courses and 16 ribs. Turn it a
     // quarter turn on the blank end panel for 100 × 50 mm tile joints.

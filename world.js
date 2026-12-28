@@ -20,6 +20,10 @@ import {showroomShell} from './showrooms.js';
 import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js';
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
+import {kangyiParkingCut} from './kangyi-streets.js';
+import {lakeviewParking} from './lakeview-parking.js';
+import {diewuParking} from './diewu-parking.js';
+import {kangyiParking} from './kangyi-parking.js';
 import {logisticsSite,logisticsTop} from './logistics-shed.js';
 import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
 import {loadingSite,loadingTop} from './loading-fronts.js';
@@ -194,6 +198,8 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
+  D=diewuParking(D,gradedBays);
+  D=kangyiParking(D,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
@@ -758,7 +764,8 @@ export function prepRoads(overlay=junctions){
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
-    roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n:r[4],p,L,len:L[L.length-1]});
+    const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
+    roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   if(tunnel)for(const i of [267,291]){
     roads[i].ramp=true;
@@ -845,6 +852,7 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    if(D?.kangyi&&r.i===18&&kangyiParkingCut(x,z))return true;
     if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;
     // The lakeside walk arrives at the south kerb of the causeway.
     if(r.i===717&&z>603&&z<606&&Math.abs(x-536)<1.8)return true;
@@ -1056,6 +1064,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
+    if(D.hujing&&r.i===622&&r.n==='湖景路')lakeviewParking(r,{buf,lin},surface);
     if(D.warehouse&&freightRoad(r))freightMarks({buf,lin},surface);
     if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
       const school=r.i===192&&xueyuanSite(r);

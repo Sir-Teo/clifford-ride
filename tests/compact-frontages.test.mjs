@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import {compactBlocks} from '../compact-blocks.js';
 import {compactStreets} from '../compact-streets.js';
 import {frontageIndex} from '../compact-frontages.js';
+import {hujingCompactRoof} from '../hujing-apron.js';
 import {rideStart} from '../ride-starts.js';
 import {seg} from '../navigation.js';
 import data from '../data/world.json' with {type:'json'};
@@ -61,9 +62,15 @@ test('Lake View corners have square casements, mirrored AC shelves and blind til
       const i=t.p.findIndex(([x,z])=>Math.hypot(x-front.P[3*j],z-front.P[3*j+2])<.001);
       edges.set(i,front.C[4*j+3]&15);
       assert.equal(front.U[2*j+5],4);
+      const top=front.P[j*3+7];
+      assert.ok(Math.abs(top-(i>=8&&i<=18?t.top-.848:t.top))<.001);
       if(i===2||i===24)assert.equal(front.U[j*2]<front.U[j*2+2],i===2);
     }
-    assert.deepEqual([...edges],[[2,5],[5,4],[8,9],[11,9],[13,2],[15,9],[18,9],[21,4],[24,5],[27,5]]);
+    assert.deepEqual([...edges],[[2,5],[5,4],[9,9],[11,9],[13,2],[15,9],[17,9],[21,4],[24,5],[27,5]]);
+    for(const [i,type] of edges)if(type===9){
+      const [[x,z],[X,Z]]=t.p.slice(i,i+2);
+      assert.ok(Math.abs(X-x)>1.3&&Math.abs(Z-z)<.08,'balcony faces the street');
+    }
     for(const i of [0,26]){
       const [x,z]=t.p[i];
       let tiled=false;
@@ -74,6 +81,36 @@ test('Lake View corners have square casements, mirrored AC shelves and blind til
       assert.ok(tiled,'blank tiled end '+i);
     }
   }
+});
+
+test('all Lake View aprons remain inside the estate with upward tiles and closed ends',()=>{
+  const lookup=frontageIndex(D,roofs),estate=W.pts(data.estate[0]),streets=new Set();
+  let total=0;
+  for(const t of roofs){
+    const row=lookup(t);
+    if(row?.kind!=='hujing')continue;
+    const {s}=row;
+    streets.add(D.roads[s.road][4]);
+    for(const ring of [t.p,s.p])for(const [x,z] of ring)assert.ok(W.inside(estate,x,z));
+    const b=new W.Buf(),eave=hujingCompactRoof(b,s,t,W.lin);
+    assert.ok(Math.abs(eave-(t.top-.848))<.001);
+    assert.equal(b.nv,t.p.length);
+    assert.equal(b.ni,26*3);
+    const {P,I}=b;
+    const diff=(i,j)=>[0,1,2].map(k=>P[3*i+k]-P[3*j+k]);
+    for(let i=0;i<b.ni;i+=3){
+      const [x,y,z]=diff(I[i+1],I[i]),[X,Y,Z]=diff(I[i+2],I[i]);
+      const nx=y*Z-z*Y,ny=z*X-x*Z,nz=x*Y-y*X;
+      if(i<48)assert.ok(ny>0);
+      else if(i<54)assert.ok(ny>0&&nz*s.side>0);
+      else if(i<60)assert.ok(nz*s.side>0);
+      else if(i<66)assert.ok(ny<0);
+      else assert.ok(i<72?nx<0:nx>0);
+    }
+    total++;
+  }
+  assert.equal(total,366);
+  assert.equal(streets.size,23);
 });
 
 test('the entire compact export including gate panels and garage bays stays within budget',()=>{

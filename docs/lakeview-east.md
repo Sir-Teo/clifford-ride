@@ -1,0 +1,27 @@
+# 湖景路 inside 祈福新邨
+
+[Start at 湖景二十六街](https://teozeng.dev/clifford-ride/#survey/115/114/215/0/61/1.8), turn towards the [stepped entrances](https://teozeng.dev/clifford-ride/#survey/115.75/134/109/6/65/1.79), then continue to the [planted bank](https://teozeng.dev/clifford-ride/#survey/116/269/14/2/59/1.78) and [湖景一街](https://teozeng.dev/clifford-ride/#survey/116/851/312/-11/63/1.8).
+
+The 781 m road runs along the eastern ends of the [湖景居 terraces](hujing-evidence.md). Search for 湖景路 or Hujing Road in the game. The source export left road 622 unnamed. Of 85 Baidu previews checked along this approach, 76 carry the 湖景路 name. The other views include the junctions. The name is also consistent with the position of 湖景居 in [Andy’s flight at 00:15](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=15).
+
+## Street evidence
+
+The Baidu images are from 3 May 2017. Each link opens a separate camera position.
+
+| Place | Details used in the scene |
+| --- | --- |
+| [二十六街](https://map.baidu.com/@12616655.32,2611235.78,19z#panoid=09004800011705030936351489B&panotype=street&heading=270&pitch=0) | Cream booth with a dark cap, trees above a row of scooters, blue ahead arrow over a 20 sign and a bin. |
+| [North return](https://map.baidu.com/@12616655.33,2611223.33,19z#panoid=09004800011705030936331779B&panotype=street&heading=80&pitch=0) | Long light wall with a darker base, short vents and a planted edge. |
+| [Steps and louvres](https://map.baidu.com/@12616655.33,2611209.69,19z#panoid=09004800011705030936312899B&panotype=street&heading=90&pitch=0) | Small gabled room, upright louvre, staggered hedges, steps between the two buildings and scooters on the pavement. |
+| [South entrance](https://map.baidu.com/@12616655.34,2611196.02,19z#panoid=09004800011705030936295249B&panotype=street&heading=105&pitch=0) | Projecting upper storey, cross braces, dark double doors, white rail, blue plates and an orange screen alongside a second doorway. |
+| [Sloping bank](https://map.baidu.com/@12616655.35,2611173.57,19z#panoid=09004800011705030936265809B&panotype=street&heading=140&pitch=0) | Bands of planting rise behind a low hedge to a tan rail and palms. |
+| [East wall](https://map.baidu.com/@12616658.95,2610641.08,19z#panoid=09004800011705030935062039B&panotype=street&heading=90&pitch=0) and [southern approach](https://map.baidu.com/@12616659.87,2610464.06,19z#panoid=09004800011705030934320679B&panotype=street&heading=90&pitch=0) | Dense climbing plants, pale piers and railings. The two mapped garden paths interrupt the wall. |
+| [一街](https://map.baidu.com/@12616659.87,2610433.94,19z#panoid=09004800011705030934256979B&panotype=street&heading=325&pitch=0) | Small yellow hatched corner, striped cones, cord, bin and the adjacent speed table. |
+
+## Where the model is approximate
+
+The two previously missing roofs appear in the Esri Wayback [north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227766/427184) and [south](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227767/427184) tiles. Releases [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227766/427184), [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227766/427184) and [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227766/427184) help distinguish the low roofs from nearby houses. These are layer identifiers. They do not establish four independent capture dates.
+
+The [footprints](../lakeview-east-plan.js) use approximate registration to road junctions and building corners. The northern roof is about 9.4 by 15.3 m. The southern outline steps back at both ends of a 22.7 m frontage. The model estimates heights, materials, storeys, the hidden elevations and details behind the hedges. Occupants, uses and current conditions remain unknown. The plaques have no invented names.
+
+The [street scene](../lakeview-east.js) and [parking](../lakeview-parking.js) interpret the planting and parking pattern. Intervals, the lamp alignment, exact parking occupancy and cone positions are estimates. The 97 parked cars include the six fitted earlier at 十二街 and 十八街. The two modes share the new roofs, vehicle positions and collision limits. The [street tests](../tests/lakeview-east.test.mjs) check the estate boundary, map and search results, access to the paths, speed tables and room to turn. The 23 mapped side streets cover 一街 through 二十六街 with gaps at 四, 十四 and 二十四. Both directions were ridden in compact mode without moving traffic. The through road was also tested with moving traffic in both modes.

@@ -1,3 +1,4 @@
+import {overKangyiBay} from './kangyi-streets.js';
 // The street is named in the road data. The building entrance numbers
 // cannot be identified in the photographs, so frame the type, not a unit.
 export const kangyiViews={
@@ -25,6 +26,7 @@ export function kangyiView(d,remaining){
 // junctions in the source export. Project the full padded car, including
 // its overhang, onto each approach. Keep both sides of the mouth open.
 export function acrossKangyiEntry(t,roads){
+  if(overKangyiBay(t,roads))return true;
   if(t.k!==4||t.x< -170||t.x> -154)return false;
   for(const i of [485,490,494]){
     const r=roads[i];
