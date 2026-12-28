@@ -25,10 +25,6 @@ def points(flat):
     return np.reshape(flat, (-1, 2)) / 10
 
 
-def midpoint(g):
-    return g.interpolate(.5, normalized=True) if g.geom_type == 'LineString' else g.centroid
-
-
 def provenance(book, count):
     rows = [None]*count
     for i, kind, ref, version, shift, trim, zone, levels, tagged, _, _ in book['osm']:
@@ -127,8 +123,12 @@ def bookmark(x, z, bearing, tilt, fov=68, height=2.37):
 
 def road_pose(g):
     centre = g.length/2
+    # At the bend of path 713 the lens lands inside a tree crown. The
+    # straight section further west has a clear view in both directions.
+    if g.coords[0] == (329.9, 822.8) and g.coords[-1] == (535.5, 601.2):
+        centre = g.project(Point(464, 822.7))
     before, after = [g.interpolate(centre + min(centre, 3)*s) for s in (-1, 1)]
-    p = midpoint(g)
+    p = g.interpolate(centre)
     return bookmark(p.x, p.y, angle(after.x-before.x, after.y-before.y), -2)
 
 
@@ -183,6 +183,10 @@ def roof_poses(roofs, shapes, lines, roads):
     for i, t in enumerate(centres):
         d = max(13, span[i]*.92)
         overhead = bookmark(t.x, t.y+d*.57, 0, -60, 62, min(600, heights[i]+d))
+        # The north edge of this block continues outside the playable
+        # terrain. Look over the near facade below the boundary fog.
+        if abs(t.x-1910.171) < .01 and bounds[i, 1] < -1939:
+            overhead = bookmark(t.x, -1820, 0, -53, 85, 66)
         result.append((*out.get(i, (None, None)), overhead))
     return result
 
