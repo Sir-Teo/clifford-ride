@@ -1013,7 +1013,7 @@ function streets(compact=false){
       // The west bench on 457 crosses the walk from the south porch.
       if(q.i===457&&W.D.haiqingAnnex&&x< -793&&z>292&&z<298)continue;
       // A generated pair of bins lands on the perpendicular row at 171.4.
-      if(q.i===458&&W.D.channelBays&&x> -620&&z>229&&z<300)continue;
+      if(q.i===458&&W.D.channelBays&&x> -620&&z>229&&z<(W.D.eastLane?311:300))continue;
       if(q.i===458&&W.D.eastGardenBays&&x> -620&&z>157&&z<218)continue;
       if(q.i===459&&W.D.haiqing&&southEntryApron(x,z,W.D.haiqing.sites))continue;
       if(W.D.springLane&&springCut(x,z,q.i))continue;

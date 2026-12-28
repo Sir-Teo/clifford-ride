@@ -23,9 +23,10 @@ export function southEntryApron(x,z,sites){
 }
 export const northEntry=s=>s.row==='A'&&(s.index===6&&s.lane?.i===457||
   s.index===7&&s.lane?.i===458||s.index>=8&&s.index<=12&&s.lane?.i===466);
+export const laneNorth=s=>s.row==='E'&&s.lane?.i===462&&s.lane.c===8&&s.index>=57&&s.index<=60;
 export const southeast=s=>s.row==='F'&&s.lane?.i===462&&s.index>=70&&s.index<=73;
 export const byPool=s=>s.row==='C'&&s.lane?.i===468&&s.index===30;
-export const gardenEntry=s=>southEntry(s)||northEntry(s)||sixth(s)||southeast(s);
+export const gardenEntry=s=>southEntry(s)||northEntry(s)||sixth(s)||southeast(s)||laneNorth(s);
 export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||gardenEntry(s)||uphill(s)||byCircle(s)||channelSide(s)||byPool(s);
 
 // Only the outer ends are exposed enough to resolve these details.

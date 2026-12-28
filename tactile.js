@@ -35,6 +35,17 @@ export function zebraCrossings(roads){
     }
     if(marks.length)crossings.set(road,marks);
   }
+  // The pedestrian arm of the 海晴居 bend is now class 8. Retain
+  // the two crossing sites on the adjoining carriageways.
+  const turn=roads[458],side=roads[459],lane=roads[462];
+  if(turn?.w===7.6&&side?.w===7.6&&lane?.c===8&&lane.w===3&&
+    turn.p[0]?.join()==='-628,311.4'&&side.p.at(-1)?.join()===turn.p[0].join()&&
+    lane.p[0]?.join()===turn.p[0].join()&&lane.p.at(-1)?.join()==='-512.8,313.3'){
+    for(const [r,d] of [[turn,8.8],[side,side.len-8.8]]){
+      const ds=crossings.get(r)??[];
+      if(!ds.includes(d))crossings.set(r,[...ds,d].sort((a,b)=>a-b));
+    }
+  }
   // The two carriageways on 迎福路 have a mid-block crossing west of
   // the office bridge. The 2021 street survey shows the stripes on both
   // sides. Register them together so lane paint and walkers share the site.

@@ -287,7 +287,7 @@ function checkPads(items,pavers,mat,inside){
   assert.ok(worst<.021,'largest wheel gap '+worst);
 }
 
-test('both LODs of all 110 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
+test('both LODs of all 118 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
   const {shanCars,shanBays}=await import('../shan-parking.js');
   const {paveShanBay}=await import('../shan-pavers.js');
   W.setData(read('data/world'));
@@ -296,7 +296,7 @@ test('both LODs of all 110 山泉居 cars stand on the grass blocks along the in
   const buf=k=>k==='shanPaver'?pavers:walls;
   const pads=shanBays().filter(b=>paveShanBay(b,W.ground,buf,mats));
   const items=shanCars().filter(t=>pads.some(([x,z])=>x===t.x*10&&z===t.z*10));
-  assert.equal(items.length,110);
+  assert.equal(items.length,118);
   const group=instances(items,W.ground);
   scene.add(new T.Mesh(pavers.geo(),mats.shanPaver));
   poseParkedCars(group,cars,scene,mats,W.ground);

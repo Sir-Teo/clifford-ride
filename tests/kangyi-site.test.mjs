@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {eastLane} from '../haiqing-lane-plan.js';
 import {avenueApproach} from '../avenue-approach.js';
 import {sceneBuildings} from '../hupan-site.js';
 import {fitKangyi,gardenPoint,kangyiLanes,kangyiModel} from '../kangyi-site.js';
@@ -31,7 +32,9 @@ test('康怡雅园 guards the source layout and preserves unrelated buildings, r
 
   assert.deepEqual(kangyi.removed,new Set(W.D.buildings.slice(5519,5688)));
   assert.deepEqual(overlay.roads.slice(0,kangyi.start),data.roads);
-  assert.deepEqual(W.D.roads.slice(0,kangyi.start),avenueApproach(data).roads);
+  // The complete scene also applies the separate 海晴居 east path.
+  const prior=avenueApproach(data).roads.with(462,[8,3,0,0,'',eastLane.flat().map(v=>Math.round(v*1000)/100)]);
+  assert.deepEqual(W.D.roads.slice(0,kangyi.start),prior);
   const scene=kangyi.buildings;
   assert.equal(scene.length,hupan.buildings.length+222-169);
   for(const [i,b] of hupan.buildings.entries())

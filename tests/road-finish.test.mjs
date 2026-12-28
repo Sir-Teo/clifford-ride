@@ -8,8 +8,8 @@ import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
 W.prepRoads();
-const counts={express:40,avenue:177,concrete:303,service:407,school:1,fuyi:4,
-  corner:1,cycle:26,foot:122,path:15,steps:7,track:12};
+const counts={express:40,avenue:177,concrete:303,service:406,school:1,fuyi:4,
+  corner:1,cycle:27,foot:122,path:15,steps:7,track:12};
 
 test('the prepared network retains each survey material, with locally calibrated finishes',()=>{
   const total={};
@@ -76,7 +76,7 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
     assert.ok(Math.abs(last-r.len)<=.051,label+' end '+last+' / '+r.len);
     if(walk)paths++;else main++;
   }
-  assert.deepEqual({paths,main,custom},{paths:182,main:932,custom:1});
+  assert.deepEqual({paths,main,custom},{paths:183,main:931,custom:1});
   W.flush(new T.Scene());
 });
 

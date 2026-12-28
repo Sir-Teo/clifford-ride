@@ -42,7 +42,7 @@ test('The raised service hall replaces precisely one shell and remains a single 
   assert.ok(12*parts.length+Object.values(mesh).reduce((n,b)=>n+b.ni/3,0)<8100);
 });
 
-test('The whole hall, paths, crowns, fittings and thirty grass bays stay in both polygons',()=>{
+test('The whole hall, paths, crowns, fittings and thirty-two grass bays stay in both polygons',()=>{
   for(const [,x,y,z,w,h,d,,ry=0,rx=0] of parts){
     assert.ok([x,y,z,w,h,d,ry,rx].every(Number.isFinite)&&Math.min(w,h,d)>0);
     for(const u of [-1,1])for(const v of [-1,1]){
@@ -54,7 +54,7 @@ test('The whole hall, paths, crowns, fittings and thirty grass bays stay in both
     const r=k? s:6.25*s;
     for(const dx of [-r,r])for(const dz of [-r,r])check(x+dx,z+dz);
   }
-  for(const [X,Z,a] of stalls.slice(19,49))for(const u of [-2.9,2.9])for(const v of [-1.75,1.75]){
+  for(const [X,Z,a] of stalls.slice(19,51))for(const u of [-2.9,2.9])for(const v of [-1.75,1.75]){
     const x=X/10+u*Math.sin(a/100)+v*Math.cos(a/100),z=Z/10+u*Math.cos(a/100)-v*Math.sin(a/100);
     // The final car has moved onto the next tangent beyond 三街.
     check(x,z,Z/10>65?68:65);
@@ -74,7 +74,7 @@ test('The whole hall, paths, crowns, fittings and thirty grass bays stay in both
       assert.ok(dot>0,[a,b,c,P[a],P[a+2],dot].join());
     }
   }
-  assert.deepEqual([stalls.length,cars.length],[146,123]);
+  assert.deepEqual([stalls.length,cars.length],[159,131]);
 });
 
 test('Kerb openings, inside corner and all three riding lines remain clear of obstructions',()=>{

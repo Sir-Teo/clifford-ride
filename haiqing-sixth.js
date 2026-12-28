@@ -11,9 +11,12 @@ const square=[[0,0],[1,0],[1,1],[0,1]];
 // A pair of grey running strips between the grass-filled shoulders
 // and median. Read the same cross sections as the actual road so
 // the material follows the camber and the opening at the bend.
-export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground}){
-  const n=cols.length,rock=buf('pave',-795,305);
-  const lawn=mats.haiqingLawn&&buf('haiqingLawn',-795,305);
+// The eastern row has the same paired strips running in the opposite
+// direction. It has one wider stone margin and a single scooter flare.
+export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},east=false){
+  const [X,Z]=east?[-611,312]:[-795,305];
+  const n=cols.length,rock=buf('pave',X,Z);
+  const lawn=mats.haiqingLawn&&buf('haiqingLawn',X,Z);
   const row=(i,u)=>{
     // The overlay may append to this same buffer and grow its storage.
     const {P}=batch,a=(first+i*n)*3,b=a+(n-1)*3,t=.5+u/3;
@@ -23,11 +26,12 @@ export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground}){
     return [x,Math.abs(u)>1.5?ground(x,z)+.106:y+.009,z];
   };
   const tint=lin('#c3c3bc'),tone=lin('#c9b9a2');
-  const span=[-2.026,-1.455,-.395,.395,1.455,2.026];
+  const span=[-2.026,-1.455,-.395,.395,1.455,east?2.49:2.026];
+  const pads=east?[[-1,21,27]]:[[1,11,20],[-1,17.3,19]];
   for(let i=1;i<stations.length;i++){
     const s=stations[i-1],e=stations[i];
-    if(s<5.8)continue;
-    for(const [side,l,r] of [[1,11,20],[-1,17.3,19]]){
+    if(east?s<9||e>stations.at(-1)-4.7:s<5.8)continue;
+    for(const [side,l,r] of pads){
       if(s<l||s>=r)continue;
       const a=2.026*side,b=4.19*side;
       const q=[row(i-1,a),row(i,a),row(i,b),row(i-1,b)];
@@ -35,11 +39,12 @@ export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground}){
       if(lawn)lawn.quad(...q,[0,1,0],[[.14,0],[.14,(e-s)/4.6],[.86,(e-s)/4.6],[.86,0]],[1.23,1.39,1.18]);
     }
     for(let j=1;j<span.length;j++){
-      // Leave the three private walks clear where they join the south edge.
+      // The raised walks on the east row lap onto both margins.
+      // On the west row keep three private paths clear of the pavers.
       const a=span[j-1],b=span[j],gap=j===1;
       const A=row(i-1,a),B=row(i,a),C=row(i,b),D=row(i-1,b);
-      if(gap&&[-806.13,-835.55,-863.98].some(x=>A[0]>x-1.37&&B[0]<x+1.37))continue;
-      const grass=j%2===1,quad=[A,B,C,D],uv=[[a,s],[a,e],[b,e],[b,s]];
+      if(!east&&gap&&[-806.13,-835.55,-863.98].some(x=>A[0]>x-1.37&&B[0]<x+1.37))continue;
+      const grass=j%2===1&&(!east||j!==5),quad=[A,B,C,D],uv=[[a,s],[a,e],[b,e],[b,s]];
       rock.quad(...quad,[0,1,0],uv.map(([x,z])=>[x*.722,z*.722]),grass?tone:tint);
       if(grass&&lawn){
         const l=.5-(b-a)/5.1,r=1-l,h=Math.min(1,(e-s)/4.65);

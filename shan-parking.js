@@ -51,8 +51,13 @@ for(const [i,colour] of [[6,[.46,.022,.019]],[5,[.032,.043,.06]],[4,[.526,.547,.
   Object.assign(stalls.at(-i),{colour,samplePaint:i!==4&&i!==5});
 // Park on the outside of the bend alongside the school grounds.
 const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p,true);
-top(4.2,'652-1');
-top(30.4,'205');
+top(4.2,'010-0--');
+top(30.4,'201');
+// White, black and warm silver near the bend. Farther east the red
+// and silver saloons and a grey SUV face the canopy across the drive.
+for(const [i,colour] of [[10,[.84,.84,.82]],[9,[.021,.022,.028]],[8,[.387,.334,.27]],
+  [6,[.458,.449,.425]],[3,[.46,.016,.015]],[2,[.509,.543,.566]],[1,[.28,.29,.31]]])
+  Object.assign(stalls.at(-i),{colour,samplePaint:true});
 // The school entrance is on the west side of road 13. The cars in
 // the aerial stand across from it, interrupted at the apartment paths.
 row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52',true);
@@ -115,6 +120,18 @@ function bend(x,z,X,Z,side,model,colour){
 bend(-1189,374.6,-1186,378.1,1,2,[.029,.119,.307]);
 bend(-1190.9,370.4,-1189,374.6,1,2,[.027,.026,.031]);
 bend(-1189,374.6,-1186,378.1,-1,0,[.026,.027,.029]);
+
+// Under the four trees on the inside of the northern elbow, before
+// the bins. The white saloon backs onto the drive. Three empty pads
+// separate the yellow four-wheel drive from the last three cars.
+row(-1190.2,-37.7,-1239.3,-38.6,-1,6.1,'006-00--000',true);
+const shadeTones={w:[.891,.881,.85],b:[.021,.022,.026],y:[.983,.575,.011],
+  s:[.521,.523,.527],g:[.228,.213,.211]};
+for(const [i,t] of [...'wby-sw--wbg'].entries())if(t!=='-'){
+  const bay=stalls.at(i-11);
+  bay.colour=shadeTones[t];
+  if(i===5)bay.backOut=true;
+}
 
 // Opposite the western 二街 path the bays run against the school
 // fence. End each strip before the change of tangent. The cover with

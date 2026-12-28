@@ -6,6 +6,9 @@ import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {cuiyiIndex} from '../cuiyi-site.js';
 import {twelfthPatio} from '../cuiyi-patio.js';
+import {sixteenLaundry} from '../cuiyi-laundry.js';
+import {compactCuiyiEast,cuiyiEast} from '../cuiyi-east.js';
+import {compactSixteen,cuiyiSixteen,sixteenAxis,sixteenEdge} from '../cuiyi-sixteen.js';
 import {compactNine} from '../luyi-nine.js';
 import {compactFifteen} from '../cuiyi-fifteen.js';
 import {compactCuiyiSouth,cuiyiSouth} from '../cuiyi-south.js';
@@ -16,7 +19,7 @@ import {serviceCourt} from '../cuiyi-flanks.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]),pairs=cuiyiIndex(data.buildings,W.roads);
-const owners=[56,63,70,77,84,847];
+const owners=[50,56,63,70,77,84,847,853];
 
 function site(){
   const mesh={},solids=[];
@@ -24,6 +27,8 @@ function site(){
     box(){},cyl(){},sign(){},solid:(...q)=>solids.push(q)};
 }
 const compact=site();
+compactCuiyiEast(compact,roofs);
+compactSixteen(compact,roofs);
 compactFifteen(compact,roofs);
 compactCuiyiSouth(compact,roofs);
 compactNine(compact,roofs);
@@ -31,14 +36,14 @@ compactNine(compact,roofs);
 test('only the surveyed east recesses on 绿怡东路 receive five bespoke edges',()=>{
   const found=[...new Set(pairs.values())].filter(t=>serviceCourt(t.p)!==undefined);
   assert.deepEqual(found.map(t=>t.members[0]).sort((a,b)=>a-b),owners);
-  for(const {p,site} of found){
+  for(const {p,site,members} of found){
     const i=serviceCourt(p),alternate=p.with(i+2,[p[i+2][0]+.1,p[i+2][1]]);
     assert.equal(serviceCourt(alternate),undefined);
     assert.ok(qingluPlan(p,{}).every(w=>w.flank===undefined));
     assert.ok(qingluPlan(alternate,{cuiyi:site}).every(w=>w.flank===undefined));
     for(const [x,z] of p){
       assert.ok(W.inside(estate,x,z));
-      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>487));
+      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>(members[0]===50?426:members[0]===853?458:487)));
     }
   }
 });
@@ -57,7 +62,7 @@ for(const bi of owners)test('full and compact stacks align with shelves and rece
   const [x,z]=p[i],back=p[i+2][0];
   assert.deepEqual(s.fits,compact.fits.filter(([,X,,Z])=>X>back&&X<x+.58&&Z<z&&Z>p[i+5][1]));
   const ac=s.fits.filter(([k])=>k===3),bars=s.fits.filter(([k])=>k===1);
-  assert.equal(ac.length,bi===63||bi===77?10:9);
+  assert.equal(ac.length,[63,77,853].includes(bi)?10:9);
   assert.equal(bars.length,10);
   assert.ok(bars.every(([,X,,Z])=>X===back+.01&&Z<p[i+1][1]&&Z>p[i+3][1]));
   const Q=s.mesh.plain;
@@ -71,6 +76,13 @@ for(const bi of owners)test('full and compact stacks align with shelves and rece
     }
     assert.ok(support);
   }
+  if(bi===50){
+    const north=ac.filter(([,,,Z])=>Z< -483.3);
+    assert.equal(north.length,4);
+    assert.ok(Math.abs(north[0][2]-lo-4.4308)<.001);
+  }
+  if(bi===853)for(const [Z,h] of [[-452.19,5.6346],[-443.61,8.7346]])
+    assert.ok(ac.some(([,,Y,v])=>Math.abs(v-Z)<.001&&Math.abs(Y-lo-h)<.001));
   if(bi===56)assert.ok(ac.some(([,X,Y,Z])=>Y-lo>5.62&&Y-lo<5.64&&Z> -384.4));
   for(const q of [Q,s.mesh.metal])for(let j=0;j<q.nv;j++){
     const [u,h,v]=q.P.subarray(3*j,3*j+3);
@@ -191,4 +203,59 @@ test('the lamp stands between the side path, approach sign and street hedge',()=
     for(const [x,z] of p)
       assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>591));
   }
+});
+
+test('the two round pipes reach the sloping ground and clear the garden entrance',()=>{
+  const s=site(),cyl=[];
+  cuiyiEast({...s,tops:compact.tops,cyl:(...p)=>cyl.push(p)},true);
+  const pipes=cyl.filter(q=>q[4]===.063);
+  assert.equal(pipes.length,4);
+  for(const [,x,y,z] of pipes.filter(q=>q[5]===15.5)){
+    assert.ok(pipes.some(([,a,b,c,,h])=>a===x&&c===z&&Math.abs(b+h-y)<.001&&b<W.ground(x,z)));
+    assert.ok(W.roadGap(x,z)>2);
+  }
+});
+
+test('the laundry terrace replaces one screen only, away from the public stair',()=>{
+  const full=site();
+  full.tops=compact.tops.map(({cuiyi,p,lo,walkup})=>({cuiyi,p,lo,walkup}));
+  for(const s of [compact,full]){
+    const steps=()=>s.solids.filter(([x,z])=>x===89.075&&z===-491.133);
+    assert.equal(steps().length,s===compact?1:0);
+    cuiyiSixteen(s,s===compact);
+    assert.equal(steps().length,1);
+    const lines=s.walls.filter(([x,z])=>x>78&&z===-491.06);
+    assert.deepEqual(lines,[[79.79,-491.06,88.54,-491.06],[89.61,-491.06,91.29,-491.06],[91.29,-491.06,91.29,-488.8]]);
+    const [[x,z,w]]=steps();
+    assert.ok(Math.abs(x-w/2-lines[0][2])<.001&&Math.abs(x+w/2-lines[1][0])<.001);
+    assert.ok(W.roadGap(x,z)>1.3);
+  }
+});
+
+test('Sixteenth’s shade follows the jog in the wall with a clear sight line to the washing machine',()=>{
+  const s=site(),boxes=[],lo=compact.tops.find(t=>t.bi===50).lo;
+  s.box=(...a)=>boxes.push(a);
+  sixteenLaundry(s,lo,79.79,91.29,-491.06);
+  const panels=boxes.filter(([m,,,,,h])=>m==='metal'&&h===.051);
+  assert.equal(panels.length,2);
+  for(const [,x,y,z,w,,d] of panels){
+    assert.ok(Math.abs(z+d/2-(x<84.4?-490.2:-488.8))<.001);
+    assert.ok(y>lo+2.5&&y<lo+2.75);
+  }
+  const washer=boxes.find(([,x,,,w])=>x===89.1&&w===.633);
+  assert.ok(washer&&washer[2]===lo-.08&&washer[3]-washer[6]/2> -491);
+  const check=(x,z)=>{
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>.58,[x,z].join());
+    if(x<87)assert.ok(z>sixteenAxis(x)+sixteenEdge(x),[x,z].join());
+    assert.ok(x-78.25>1.3);
+  };
+  for(const [,x,y,z,w,h,d] of boxes){
+    assert.ok(h>0&&y+h<lo+3);
+    for(const a of [x-w/2,x+w/2])for(const b of [z-d/2,z+d/2])check(a,b);
+    if(z<washer[3]&&y<lo+.6&&y+h>lo+.25)
+      assert.ok(x+w/2<88.85||x-w/2>89.35);
+  }
+  assert.ok(s.mesh.cloth.nv>0);
+  for(const q of Object.values(s.mesh))for(let i=0;i<3*q.nv;i+=3)
+    check(q.P[i],q.P[i+2]);
 });

@@ -4,6 +4,7 @@ import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {exitFit,exitClear,exitTree,exitLift,exitCut} from './horizon-south-drive.js';
 import {eightBay,eightCut,eightLift,eightTree,eightClear} from './horizon-eight-path.js';
 import {hallCut,hallLift,hallKerbs} from './horizon-east-verge.js';
 import {east,eastPlaces,eastStation,eastTree,clearedStation} from './horizon-east-bays.js';
@@ -80,7 +81,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
@@ -108,7 +109,7 @@ export function parkLift(x,z,ground){
 }
 export function parkCut(x,z,i){
   if(i!==241)return false;
-  if(hallCut(x,z)||eightCut(x,z))return true;
+  if(hallCut(x,z)||eightCut(x,z)||exitCut(x,z))return true;
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
@@ -117,7 +118,7 @@ export function parkCut(x,z,i){
 }
 export function parkClears({x,z,k}){
   if(k>2)return false;
-  if(westCourtClear(x,z)||eightClear(x,z))return true;
+  if(westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
   // The walk opposite the eastern bays is cleared by onShoreWalk.
   if(clearedStation(x,z)!=null)return true;
   const p=parkingStation(x,z);
@@ -131,7 +132,7 @@ export function parkClears({x,z,k}){
 export function southParking(D){
   const r=D.roads[241];
   if(!D.shore?.north||D.tianhuPark||r?.[4]!=='祈福天湖一街'||r[1]!==4.6||
-    !pergolaFit(r[5])||!northFit(r[5])||r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
+    !exitFit(r[5])||!pergolaFit(r[5])||!northFit(r[5])||r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
     r[5].slice(10,34).join()!==westRoute.flat().map(v=>Math.round(v*10)).join())return D;
   const paint=new Map();
   function vehicle([s,c,parkModel,t=3.72]){
@@ -147,7 +148,7 @@ export function southParking(D){
   const gardenCar=vehicle([404.823,silver,0,-3.788]);
   for(const row of D.items){
     const [x,z,k]=row;
-    const trunk=k<=1&&(eastTree(x/10,z/10)||eightTree(x,z));
+    const trunk=k<=1&&(eastTree(x/10,z/10)||eightTree(x,z)||exitTree(x,z));
     if(trunk){items.push(trunk);continue}
     // Move this trunk to the grass beside the short walk at 11座.
     // Keep the row so subsequent parked-car seeds do not change.

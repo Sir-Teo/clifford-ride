@@ -1,3 +1,4 @@
+import {northBoundary} from './shan-boundary.js';
 import {makeSideGate} from './shan-side-gate.js';
 import {sideClear,sideLift} from './shan-side-plan.js';
 import {stepClear,stepLift} from './shan-steps-plan.js';
@@ -296,7 +297,7 @@ export function makeShanPark(env,sites){
   colonnade(e,deck);
   marker(e,plants);
   makeGates(e,plants);
-  plants.push(...makeCurve(e),...makeSideGate(e));
+  plants.push(...makeCurve(e),...makeSideGate(e),...northBoundary(e));
   bollards(e);
   return plants;
 }

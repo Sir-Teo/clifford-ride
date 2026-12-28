@@ -1,4 +1,5 @@
 // 翠怡居. The west-side garden path between 绿怡十五街 and 十六街.
+import {serviceRun} from './cuiyi-flanks.js';
 import {cuiyiIndex} from './cuiyi-site.js';
 import {cuiyiRoof} from './cuiyi-roofs.js';
 import {planDiewuDoors} from './diewu-doors.js';
@@ -110,20 +111,18 @@ function slabs({buf,ground,lin}){
   }
 }
 
-// The five paired concrete shelves enclose the condensers already mounted
-// by qingluTrim. Tie the pipe clips to the same riser and storey spacing.
-function wings({tops,box,cyl}){
+// The new shelf positions in servicePanels also locate these round pipes.
+function wings({tops,box,cyl,ground}){
   for(const [x,z,length] of [[91.5,-473.7,5.5],[91.1,-450,5.4]]){
     const t=tops.find(t=>t.p.some(([X,Z])=>X===x&&Z===z));
     if(!t||Math.abs(t.top-t.lo-16.5)>.02)continue;
-    const mid=z-length*.33;
-    cyl('plain',x+.114,t.lo,mid-.563,.063,15.5,'#ded9ca',7);
+    const {r}=serviceRun(z,length,z===-450?-1:1);
+    const foot=ground(x+.114,z-r)-.052;
+    if(t.lo>foot)cyl('plain',x+.114,foot,z-r,.063,t.lo-foot,'#d6cfc0',7);
+    cyl('plain',x+.114,t.lo,z-r,.063,15.5,'#ded9ca',7);
     for(let f=0;f<5;f++){
       const y=t.lo+(f+.63)*3.1;
-      box('plain',x+.284,y+.69,mid,.57,.092,1.08,'#c9c5b8');
-      box('plain',x+.55,y-.092,mid,.034,.11,1.08,'#a49d89');
-      box('plain',x+.016,y+.046,z-length*.5,.036,.019,length,'#b0ad9f');
-      cyl('metal',x+.114,y+.92,mid-.563,.075,.047,'#aaa395',7);
+      cyl('metal',x+.114,y+.92,z-r,.075,.047,'#aaa395',7);
     }
     box('plain',x+.058,t.lo,z-.165,.152,6.15,.32,'#f1ede2');
     box('plain',x+.063,t.lo+5.78,z-.165,.21,.097,.43,'#d6d0c1');
@@ -193,6 +192,9 @@ function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
       }
     }
   }
+  // Short clipped hedges at the exposed wings, with both pockets open.
+  for(const [x,a,b] of [[92.07,-488.35,-483.7],[92.05,-478.9,-475],[91.95,-451,-450.4],[91.95,-445.53,-440.76]])
+    row([[x,a],[x,(a+b)/2],[x,b]],'#e2e9ab',.43,.29);
   // A red hydrant sits just outside the south wing, facing the parking row.
   cuiyiHydrant({ground,cyl,box,solid},92.48,-455.9);
 }

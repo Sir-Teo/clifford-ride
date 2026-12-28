@@ -8,6 +8,8 @@ export const spineLids=[
   [36.84,-.94],[54.98,-.86],[57.03,-1.66],[74.32,-1.34],[77.43,.11],
   [87.8,-.94],[96.82,-1.33],[108.04,-1.06],[116.2,-.74],[118.38,-1.83],
   [135.08,-1.07],[137.19,-.41],
+  // Westbound across the crown, then onto the first diagonal.
+  [172.84,.81],[186.52,1.24],[201.57,-1.86],[204.47,-.31],[210.84,1.16],
   // The second stretch follows the western turn through 二街.
   [230.61,.88],[240.88,-1.53],[253.18,.88],[270.92,1.41],[276.28,-1.62],[274.57,.74]
 ];
@@ -18,6 +20,8 @@ export const spinePanels=[
 export const spineGrates=[
   [53.85,-1],[56.1,1],[67.85,-1],[75.27,1],[91.64,1],[93.16,-1],
   [133.23,-1],[135.27,1],
+  [173.09,1],[174.87,-1],[187.38,1],[190.17,-1],
+  [199.46,-1],[203.71,1],[211.43,1],[215.86,-1],
   [230.71,1],[253.12,1]
 ].flatMap(([d,sign])=>[-.46,.46].map(t=>[d+t,2.435*sign]))
   .concat([[233.16,-2.435],[258.93,-2.435],[272.65,-2.435]]);
@@ -31,6 +35,11 @@ export function spineRoad(r,surface,buf,lin){
   for(const [d,t] of spinePanels){
     const [x,z]=at(r,d);
     inspectionHatch(buf('plain',x,z),surface,lin,d,t);
+  }
+  // Short transverse marks end at the inside gutter of the bend.
+  for(const d of [196.7,202.28,205.82]){
+    const [x,z]=at(r,d);
+    roadBrush(surface,buf('plain',x,z),lin('#e0d8c5'))(d,-2.63,d,-1.43);
   }
   for(const [d,s,w] of boxes){
     const [x,z]=at(r,d),line=roadBrush(surface,buf('plain',x,z),lin('#d4a23c'));

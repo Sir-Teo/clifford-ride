@@ -2,7 +2,7 @@
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
 import {slopeLevels,slopeRails,slopeGarden,sixth,uphill} from './haiqing-slope.js';
 import {fitHaiqing} from './haiqing-site.js';
-import {gardenEntry,northEntry,southeast,byPool} from './haiqing-service.js';
+import {gardenEntry,northEntry,southeast,laneNorth,byPool} from './haiqing-service.js';
 
 const white='#f0efe8',cap='#c6c1b4',dark='#4c4642';
 const axes=(s,u,v)=>[s.x+u*s.fz+v*s.fx,s.z-u*s.fx+v*s.fz];
@@ -16,11 +16,28 @@ function eastLevels(s,floor){
   const pool=byPool(s),gate=pool?l+.62:b+4.75;
   const porch=pool?-.316:Math.max(floor(-a,gate),floor(a,gate),floor(0,gate))+.17;
   const flights=[[door,l,0,0,0],[l,gate,0,porch,pool?2:0]];
-  const stops=[-1.27,-1.1,0,1.1,1.27].map(u=>{
+  const stops=eastStops(s,floor);
+  return {gate,door,toe:gate,sill:0,porch,low:porch,terrace:porch,flights,stops,floor};
+}
+
+function eastStops(s,floor){
+  return [-1.27,-1.1,0,1.1,1.27].map(u=>{
     const v=s.reach+u*s.lane.slope+.019;
     return [u,floor(u,v)+.151,v];
   });
-  return {gate,door,toe:gate,sill:0,porch,low:porch,terrace:porch,flights,stops,floor};
+}
+
+// Across 462 the ground falls away towards the lane. Split the drop
+// between the sheltered vestibule and the outside of the garden gate.
+function laneLevels(s,floor){
+  const b=s.depth/2,a=s.width/2,door=b-2.92,l=door+1.22,gate=b+4.18;
+  const porch=Math.max(floor(-a,b),floor(a,b),floor(0,b))+.174;
+  const n=Math.ceil(-porch/.163),finish=l+n*.31;
+  const base=Math.max(floor(-1.27,gate),floor(1.27,gate),floor(0,gate));
+  const count=Math.floor((porch-base-.166)/.158),toe=gate+count*.32,low=porch-count*.158;
+  const flights=[[door,l,0,0,0],[l,finish,0,porch,n],
+    [finish,gate,porch,porch,0],[gate,toe,porch,low,count]];
+  return {gate,door,toe,sill:0,porch,low,terrace:porch,flights,stops:eastStops(s,floor),floor};
 }
 
 // A short flight outside the gate is visible in several panoramas.
@@ -31,6 +48,7 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(laneNorth(s))return laneLevels(s,floor);
   if(southeast(s)||byPool(s))return eastLevels(s,floor);
   if(sixth(s)||uphill(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
@@ -63,7 +81,7 @@ export function entryLevels(s,ground){
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
   if(!(x>=-700&&x<=-696&&z>=222&&z<=234||
-    x>=-609&&x<=-525&&z>=314&&z<=333||
+    x>=-609&&x<=-524.5&&z>=296&&z<=333||
     x>=-783&&x<=-648&&z>=315.15&&z<=335||
     x>=-879&&x<=-803&&z>=274&&z<=335||
     x>=-763&&x<=-525&&z>=125&&z<=144)||!sites?.length)return 0;
@@ -78,7 +96,7 @@ export function gardenEntryLift(x,z,sites,ground){
   for(const {s,door,flights,stops,toe,low} of cache.entries){
     if(Math.abs(x-s.x)>1.79)continue;
     const u=(x-s.x)*s.fz-(z-s.z)*s.fx,v=(x-s.x)*s.fx+(z-s.z)*s.fz;
-    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach+.05)continue;
+    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach+.066)continue;
     const level=h=>Math.max(0,s.base+h-ground(x,z));
     for(const [l,r,h,H] of flights)
       if(v<=r&&r>l)return level(h+(H-h)*(v-l)/(r-l));
@@ -172,12 +190,12 @@ function forecourt(local,s,plan){
     const center=side*1.724;
     post(local,center,g,y,Math.min(floor(center,g)-.28,y-.38));
     const edge=side*a,start=side*1.394;
-    if(southeast(s)){
+    if(southeast(s)||laneNorth(s)){
       relief(local,center,g,y);
       // A lower square pier closes the exposed far corner above
       // the side path. Keep it inside the original frontage limits.
-      if(side===1&&s.index===70){
-        const x=edge-.178,lo=floor(x,g)-.24;
+      if(side===1&&s.index===70||side===-1&&s.index===57){
+        const x=edge-side*.178,lo=floor(x,g)-.24;
         block(x,lo,g,.578,y+.359-lo,.567,cap);
         block(x,y+.352,g,.5,.923,.5,white);
         block(x,y+1.275,g,.605,.085,.587,cap);

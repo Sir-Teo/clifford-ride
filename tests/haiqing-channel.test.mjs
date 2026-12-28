@@ -92,9 +92,9 @@ test('short bridge is passable in both directions and its deck shares the height
 test('both rows, retaining rails, colonnade and channel fit the two polygons and batches',()=>{
   assert.deepEqual(sites.map(s=>s.index),[46,47,48,57,58,59,60]);
   assert.equal(env.tops.length,7);
-  assert.equal(cells.tile.nv,560);
-  assert.equal(cells.walkupIron.nv,1984);
-  assert.equal(env.walls.length,294);
+  assert.equal(cells.tile.nv,576);
+  assert.equal(cells.walkupIron.nv,3328);
+  assert.equal(env.walls.length,318);
   assert.equal(env.canopyLamps.length,9);
   assert.equal(cylinders.filter(p=>p[5]===2.435).length,8);
   let vertices=0;
@@ -105,7 +105,7 @@ test('both rows, retaining rails, colonnade and channel fit the two polygons and
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
     for(let i=0;i<nv;i++)inside(P[i*3],P[i*3+2]);
   }
-  assert.ok(vertices<66000&&boxes.length<2040&&beams.length<310);
+  assert.ok(vertices<91000&&boxes.length<2200&&beams.length<310);
   for(const [,x,,z,w,h,d,,yaw=0] of boxes){
     assert.ok(w>0&&h>0&&d>0);
     for(const i of [-.5,.5])for(const j of [-.5,.5])
@@ -186,17 +186,17 @@ for(const compact of [true,false])test('tyres sit on all twelve channel entrance
   tyres.forEach((p,i)=>assert.ok(Math.abs(p.y-H[i])<.004));
 });
 
-test('both directions of the east walk on 458 follow the ends of the two parking rows',()=>{
-  const r=roads[458],spaces=[...bays,...D.eastGardenBays];
+test('both directions of the east walk on 458 follow the parking rows through the 462 bend',()=>{
+  const r=roads[458],spaces=[...bays,...D.eastGardenBays,...D.eastLane.bays];
   const life=makeLife({W,veh:[],S:new T.Scene(),advance:roadFollower([r]),
     blocked:()=>false,surf:()=>0,dodge:(x,z)=>[x,z],
     scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
   const o=life.people[2];
   life.people.splice(0,life.people.length,o);
   for(const dir of [-1,1]){
-    Object.assign(o,{r,d:dir>0?10:157,dir,side:1,sp:1.36,x:null,out:0});
+    Object.assign(o,{r,d:dir>0?2:157,dir,side:1,sp:1.36,x:null,out:0});
     const passed=new Set();
-    for(let j=0;j<2190;j++){
+    for(let j=0;j<2280;j++){
       life.update(.05,-575,232,true,26,null);
       for(const pair of spaces){
         if(Math.abs(o.z-pair[1]/10)>1.55)continue;
@@ -204,6 +204,6 @@ test('both directions of the east walk on 458 follow the ends of the two parking
         passed.add(pair);
       }
     }
-    assert.equal(passed.size,26);
+    assert.equal(passed.size,31);
   }
 });

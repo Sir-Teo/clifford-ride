@@ -1,23 +1,24 @@
-// Front of the car park under the garden between Tianhu 1 and 2.
+// Car park entrances below the Tianhu gardens, between 1–2 and 7–8.
 // The missing interior stays in shadow underneath the first lintel.
-import {C,S,yaw,drivePoint as p,driveHeight,half as w,L,rail} from './horizon-drive.js';
+import * as west from './horizon-drive.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
 
-const uv=[[0,0],[0,1],[1,1],[1,0]],up=[0,1,0],front=[-S,0,-C];
+const uv=[[0,0],[0,1],[1,1],[1,0]],up=[0,1,0];
 const plaster=[.715,.709,.662],concrete=[.474,.445,.402],stain=[.237,.221,.196];
 const navy=[.029,.071,.211],chalk=[.809,.816,.798];
-function pt(u,d,h){
-  const [x,z]=p(u,d);
-  return [x,h,z];
-}
-
-export function westGarage(W,items){
+// Both entrances have the same angled white rails and low lintel.
+export function garageShell(W,{C,S,yaw,p,w,L,rail,height},exit){
+  const front=[-S,0,-C];
+  const pt=(u,d,h)=>{
+    const [x,z]=p(u,d);
+    return [x,h,z];
+  };
   const {ground,box,walls,beam,V}=W;
   const paint=W.buf('plain',...p(0,L/2)),lane=W.buf('lane',...p(0,L/2));
   const piece=(u,d,y,a,b,h,c,m='plain')=>box(m,...pt(u,d,y),a,h,b,c,yaw);
   const panel=(q,n,c,flip=false)=>paint.quad(...(flip?q.reverse():q),n,uv,c);
   const line=(a,b,w,c)=>beam('metal',V(...pt(...a)),V(...pt(...b)),w,w,c);
-  const floor=(u,d)=>driveHeight(u,d,ground);
+  const floor=(u,d)=>height(u,d,ground);
   const bottom=floor(0,L),top=bottom+3.657;
   function deck(a,b,d,D,h,col,batch=paint){
     const coords=[[a,d],[a,D],[b,D],[b,d]],q=coords.map(([u,s])=>pt(u,s,floor(u,s)+h));
@@ -25,23 +26,9 @@ export function westGarage(W,items){
     batch.quad(...q,[i*C+j*S,1,j*C-i*S],coords.map(([u,s])=>[u*.5,s*.5]),col);
   }
 
-  // Form the widened apron with two wings. The metal drain is in
-  // front of both wall ends. The street itself keeps the old grade.
-  for(let i=0;i<6;i++)for(let j=0;j<8;j++){
-    const a=-4.74+1.185*j;
-    deck(a,a+1.185,-3.46*(6-i)/6,-3.46*(5-i)/6,0,[.568,.545,.496],lane);
-  }
   for(let i=0;i<36;i++){
     const shade=.49-.243*(i/36)**3;
     deck(-w-.048,w+.048,i*.6,(i+1)*.6,0,[shade,shade*.978,shade*.954],lane);
-  }
-  deck(-w,w,-.48,-.016,.007,[.154,.162,.159]);
-  for(let i=-32;i<=32;i++)deck(i*.094-.017,i*.094+.017,-.464,-.027,.012,[.393,.386,.368]);
-  for(let j=0;j<16;j++){
-    const point=(r,i)=>{const a=Math.PI*i/8,u=-1.446+r*Math.cos(a),d=1.716+r*Math.sin(a);
-      return pt(u,d,floor(u,d)+.014)};
-    panel([point(.034,j),point(.034,j+1),point(.335,j+1),point(.335,j)],up,[.162,.151,.127]);
-    panel([point(.337,j),point(.337,j+1),point(.383,j+1),point(.383,j)],up,concrete);
   }
   for(let d=2.357;d<L-.52;d+=.35)deck(-w,w,d,d+.023,.006,[.243,.234,.217]);
 
@@ -77,6 +64,7 @@ export function westGarage(W,items){
       const t=v-(h>.65?k*.164:0);
       line([t,9.78,y(9.78)+h],[t,21.46,y(21.46)+h],.036,'#d1d0cc');
     }
+    if(exit)continue;
     for(const d of [5.55,14.06]){
       const h=floor(u,d)+.687;
       const mark=(s,b)=>pt(u-k*.011,d+s,h+b);
@@ -90,10 +78,34 @@ export function westGarage(W,items){
   }
   walls.push([...p(-rail,L),...p(rail,L)]);
   walls.push([...p(-rail,L+.436),...p(rail,L+.436)]);
-  // The six circles and dark centre plate are visible on the lintel.
-  // Leave their small lettering and speed limits unspecified.
   piece(0,L+.219,bottom-.316,2*w+.689,.457,top-bottom+.387,'#ada598');
   piece(0,L-.014,bottom-.08,2*w,.044,2.511,'#17181b');
+  for(let i=-3;i<=3;i++)piece(i,L+.192,top+.066,.042,.042,.772,'#4a4642','metal');
+  for(const h of [.327,.563,.823])piece(0,L+.192,top+h,6.08,.042,.032,'#4a4642','metal');
+
+  return {deck,piece,pt,front,floor,top,bottom,panel,line,lane};
+}
+
+export function westGarage(W,items){
+  const {ground,walls}=W;
+  const {drivePoint:p,driveHeight:height,half:w,L}=west;
+  const {piece,deck,pt,front,floor,top,bottom,panel,line,lane}=garageShell(W,{...west,p,height,w},false);
+  // Form the widened apron with two wings. The metal drain is in
+  // front of both wall ends. The street itself keeps the old grade.
+  for(let i=0;i<6;i++)for(let j=0;j<8;j++){
+    const a=-4.74+1.185*j;
+    deck(a,a+1.185,-3.46*(6-i)/6,-3.46*(5-i)/6,0,[.568,.545,.496],lane);
+  }
+  deck(-w,w,-.48,-.016,.007,[.154,.162,.159]);
+  for(let i=-32;i<=32;i++)deck(i*.094-.017,i*.094+.017,-.464,-.027,.012,[.393,.386,.368]);
+  for(let j=0;j<16;j++){
+    const point=(r,i)=>{const a=Math.PI*i/8,u=-1.446+r*Math.cos(a),d=1.716+r*Math.sin(a);
+      return pt(u,d,floor(u,d)+.014)};
+    panel([point(.034,j),point(.034,j+1),point(.335,j+1),point(.335,j)],up,[.162,.151,.127]);
+    panel([point(.337,j),point(.337,j+1),point(.383,j+1),point(.383,j)],up,concrete);
+  }
+  // The six circles and dark centre plate are visible on the lintel.
+  // Leave their small lettering and speed limits unspecified.
   for(let i=0;i<6;i++){
     const x=i<3?-1.646+i*.511:.624+(i-3)*.511;
     const ring=(j,r)=>pt(x+r*Math.cos(j*Math.PI/8),L-.024,bottom+2.99+r*Math.sin(j*Math.PI/8));
@@ -101,8 +113,6 @@ export function westGarage(W,items){
       i===5?navy:[.301,.039,.033]);
   }
   piece(0,L-.021,bottom+2.755,.603,.038,.472,'#333841');
-  for(let i=-3;i<=3;i++)piece(i,L+.192,top+.066,.042,.042,.772,'#4a4642','metal');
-  for(const h of [.327,.563,.823])piece(0,L+.192,top+h,6.08,.042,.032,'#4a4642','metal');
 
   // White P and bent arrow on a blue plate to the right of the drain.
   const a=-3.693,d=-.36,y=ground(...p(a,d));

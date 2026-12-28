@@ -1,6 +1,7 @@
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {southGarage} from './horizon-south-ramp.js';
 import {eightGarden} from './horizon-eight-garden.js';
 import {pergolaGarden} from './horizon-pergola.js';
 import {near,far} from './horizon-thirteen.js';
@@ -113,6 +114,7 @@ export function northPaths(W){
   if(W.D?.tianhuPark){
     pergolaGarden(W,plants);
     plants.push(...eightPath(W));
+    southGarage(W,plants);
   }
   return plants;
 }

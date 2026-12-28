@@ -1,5 +1,6 @@
 // Ground-floor access on the two sides of 绿怡十六街. The eastern three
 // pairs keep their entrances on the footway beyond the south elevation.
+import {sixteenLaundry} from './cuiyi-laundry.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {qingluDoors} from './qinglu-doors.js';
 
@@ -40,7 +41,7 @@ function plinth({buf,lin},x,y,X,Y,z){
   const q=[p(0,.327,-.091),p(0,.327,.091),p(1,.327,.091),p(1,.327,-.091)];
   stone.quad(...(s>0?q:q.reverse()),[0,1,0],uv,top);
 }
-function gates(W,{p,walkup:e},axis,edge,road){
+function gates(W,{p,lo,walkup:e},axis,edge,road){
   const fifteen=road===597;
   const {ground,box,walls,buf}=W;
   const {x,y,z,nz}=e;
@@ -56,6 +57,10 @@ function gates(W,{p,walkup:e},axis,edge,road){
   const iron=buf('walkupIron',x,z),tint=[.036,.034,.027];
   for(const side of [-1,1]){
     const from=x+side*1.54,to=side>0?far-.21:near+.21;
+    if(road===598&&nz<0&&x===78.25&&side>0&&p.slice(5,8).join()==='91.5,-488.8,84.4,-488.8,84.4,-490.2'){
+      sixteenLaundry(W,lo,from,to,mid);
+      continue;
+    }
     const count=Math.ceil(Math.abs(to-from)/2.91);
     for(let j=0;j<=count;j++){
       const X=from+(to-from)*j/count,Y=ground(X,mid),h=j?1.56:1.84,w=j?.25:.34;

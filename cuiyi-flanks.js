@@ -2,6 +2,8 @@
 // See docs/cuiyi-flanks.md for photographs and fitting limits.
 const ends=[
   // X, outer south edge, two returns, outer north edge, inset X
+  [91.5,-473.7,-479.2,-483.3,-488.8,86.2],
+  [91.1,-440.4,-445.8,-450,-455.4,85.8],
   [90.8,-410.8,-416.3,-420.4,-425.9,85.5],
   [90.9,-349.3,-354.8,-359,-364.4,85.6],
   [92.7,-317.6,-323.1,-327.2,-332.7,87.4],
@@ -22,12 +24,22 @@ const pipe=[.82,.793,.695],cap=[.63,.586,.516],iron=[.108,.103,.092],
   stone=[.49,.46,.395],grime=[.245,.235,.212],dark=[.036,.042,.041];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
+// Two round risers carried by cuiyiEast use the same coordinates as the
+// half pipes. Align the brackets to the pocket openings on both faces.
+export function serviceRun(z,L,dir){
+  const u=dir>0?L-2.19:2.19;
+  return {u,r:u+(z>-370?.64:.895)*dir,round:z===-473.7||z===-450};
+}
+
 export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,metal,fits}){
   const dir=edge<2?1:-1,n=[-dz,0,dx],t=[dx,0,dz];
   const fit=(type,u,y,w,h,col)=>fits.push([type,...P(u,y,.01),Math.atan2(-dz,dx),w,h,col]);
 
   // Open half of each pipe, with its hidden back against the wall.
   const stack=(u,r,d)=>{
+    // On both sides of 576 the sill sits well above the verge. Return
+    // these pipes into the plinth where the lower end would be exposed.
+    if(a[1]< -440)course(u-r-.01,u+r+.01,hi,hi+.138,d+r+.012,cap,true);
     const point=(i,y)=>P(u+r*Math.sin(i*Math.PI/3),y,d+r*Math.cos(i*Math.PI/3));
     for(let i=-2;i<2;i++){
       const q=(i+.5)*Math.PI/3,c=Math.cos(q),s=Math.sin(q);
@@ -36,7 +48,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
     }
   };
   if(edge===0||edge===4){
-    const south=a[1]>-370,u=dir>0?L-2.19:2.19,r=u+(south?.64:.895)*dir;
+    const south=a[1]>-370,{u,r,round}=serviceRun(a[1],L,dir);
     // A sagging hose to one side of the recess, a short upturned
     // connection to the other. Small loops on Eleventh's two stacks.
     const hose=(y,points)=>{
@@ -47,17 +59,33 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
           P(u+q+x,y+g+v,.109),P(u+p+x,y+h+v,.109),n,uv,grime);
       }
     };
-    stack(r,.063,.129);
+    if(!round)stack(r,.063,.129);
     for(let f=0;f<5;f++){
-      const cross=a[1]===-378.9,above=f===1&&(cross||a[1]===-266.4);
+      const cross=a[1]===-378.9,above=f===1&&(cross||a[1]===-266.4||a[1]===-450)||f===2&&a[1]===-440.4;
       const y=hi+floor*(f+(above?.456:.618)),m=y+.685;
       panel(Q,.18,L-.18,m-.119,m-.101,.019,stone);
       panel(Q,u-.451,u+.451,y-.015,m,.024,dark);
       course(u-.54,u+.54,y-.124,y,.53,cap,true);
       course(u-.55,u+.55,m,m+.086,.55,pipe,true);
       panel(Q,u-.55,u+.55,m,m+.032,.558,grime);
-      panel(metal,r-.072,r+.072,y+.043,y+.081,.197,iron);
-      panel(metal,r-.074,r+.074,y-.872,y-.82,.198,cap);
+      if(!round){
+        panel(metal,r-.072,r+.072,y+.043,y+.081,.197,iron);
+        panel(metal,r-.074,r+.074,y-.872,y-.82,.198,cap);
+      }
+      // At Sixteenth an empty niche below a dark grille and a second
+      // unit slung beneath its shelf, riding on two metal brackets.
+      if(a[1]===-483.3&&f===0){
+        hose(y,[[.39,.049],[.578,.198],[.607,.528],[.5,.708]]);
+        continue;
+      }
+      if(a[1]===-483.3&&f===1){
+        for(const k of [-.266,.266]){
+          course(u+k-.033,u+k+.033,y-1.047,y-.935,.51,iron,true);
+          panel(metal,u+k-.042,u+k+.042,y-1.24,y-.85,.059,grime);
+        }
+        fit(3,u,y-.935+.35,1,1,[.91,.9,.86]);
+        hose(y,[[.46,.33],[.632,.169],[.574,-.41],[.471,-.769],[.23,-1.07],[.06,-1.11],[.02,-.87]]);
+      }
       if(f===0&&a[1]===-287.1)hose(y,[[-.4,.236],[-.68,.21],[-1.12,.19],[-1.7,.246],[-2.24,.35],[-2.55,.474]]);
       if(f===0&&a[1]===-296.7)hose(y,[[.38,.071],[.66,.093],[.75,.171],[.798,.539]]);
       if(a[1]===-256.8&&f===0)continue; // Empty recess facing Eleventh.
@@ -66,10 +94,10 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
         hose(y,Array.from({length:13},(_,i)=>[c*(.4+.264*Math.sin(i*Math.PI/12)),.329+.195*Math.cos(i*Math.PI/12)]));
       }
       if(above&&!cross)hose(y,[[.29,.065],[.34,.386],[.485,.578],[.5,.836],[.395,.929]]);
-      // Two north wings have dark box units on the second floor.
+      // Three north wings have dark box units on the second floor.
       // On the opposite wing at Thirteenth the compressor sits on
       // the hood instead and two exposed lines cross the empty niche.
-      if(edge===4&&!south&&f===1||a[1]===-317.6&&f===0){
+      if(edge===4&&!south&&a[1]!==-450&&f===1||a[1]===-317.6&&f===0){
         course(u-.3,u+.3,y,y+.395,.44,pipe,true);
         panel(metal,u-.268,u+.268,y+.05,y+.369,.448,dark);
         for(let k=0;k<5;k++)panel(metal,u-.248,u+.248,y+.082+.06*k,y+.097+.06*k,.452,iron);
@@ -86,6 +114,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   if(edge===2){
     // The recessed rear windows have deep vertical guards.
     const u=L/2;
+    if(a[1]===-445.8)stack(u,.049,.357);
     for(let f=0;f<5;f++){
       const y=hi+floor*(f+.267);
       panel(Q,u-1.32,u+1.32,y,y+1.76,.018,dark);
