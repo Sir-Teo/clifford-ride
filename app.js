@@ -206,6 +206,7 @@ import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {instanceView} from './instance-view.js';
 import {terrainTiles} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
+import {photoStops} from './explore-photos.js';
 import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
@@ -1397,7 +1398,12 @@ $('gardenMap').onclick=()=>{
 };
 // ---------- input
 const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
-addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
+addEventListener('keydown',e=>{
+  if(document.body.classList.contains('clearPhoto')){
+    document.body.classList.remove('clearPhoto');
+    if(e.key==='Escape')return;
+  }
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 function resetInput(){
   B.controls.reset();
@@ -1455,6 +1461,12 @@ function lookGarden(dx,dy){
 function pan(dx,dy){const k=goal.d*.0014,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);goal.x=clamp(goal.x-(dx*c+dy*s)*k,-2300,2300);goal.z=clamp(goal.z+(dx*s-dy*c)*k,-1850,1800)}
 const ray=new T.Raycaster();
 function pick(x,y){
+  if(activePhoto()){
+    // Look around or play the recorded pan without controls covering
+    // the frame. Only the explicit ride button starts the bicycle.
+    document.body.classList.toggle('clearPhoto');
+    return;
+  }
   ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);
   const o=ray.ray.origin,d=ray.ray.direction;
   if(d.y>-.02)return;
@@ -1698,6 +1710,7 @@ function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=
   }
   for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){
+  document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('airTools').hidden=$('airAim').hidden=!browse3D||!air||!!fly||garden;
   if(!$('airTools').hidden)tiltLabel();
@@ -1706,7 +1719,7 @@ function ui(){
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
   $('gardenRide').textContent=stopHash&&inPhotos?(lang==='zh'?'附近骑行':'Ride nearby'):stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
-  $('gardenMap').textContent=lang==='zh'?'全景地图':'Full map';
+  $('gardenMap').textContent=lang==='zh'?'鸟瞰':'Aerial view';
   const viewpoints=$('gardenFacing');
   viewpoints.setAttribute('aria-label',lang==='zh'?'切换视角 · 位置为估计':'Viewpoint · Approximate site');
   for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||photoOptions[option.value])[lang==='zh'?1:0];
@@ -1715,11 +1728,21 @@ function ui(){
   $('bRideHere').textContent=lang==='zh'?'骑行':'Ride';
   $('bRideHere').hidden=!air||!!fly||garden;
   menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
+function activePhoto(){
+  if(mode!=='air'||fly||!(stopHash||gardenHash))return;
+  return photoStops.find(p=>p.photo===(stopHash||gardenHash));
+}
 function mapPosition(){
-  const {x,z}=mode==='ride'||fly?.to==='ride'?bike:lk;
+  // A panorama is located at the eye, which may be tens of metres from
+  // the look target. In particular the lake view starts on the bank.
+  const {x,z}=mode==='ride'||fly?.to==='ride'?bike:activePhoto()||lk;
   return [clamp(x,D.box[0],D.box[1]),clamp(z,D.box[2],D.box[3])];
 }
-$('bExplore').onclick=()=>moveTo('explore',...mapPosition(),mapZoom);
+$('bExplore').onclick=()=>{
+  const photo=activePhoto();
+  if(photo)try{sessionStorage.setItem('clifford-map-camera',photo.photo)}catch{}
+  moveTo('explore',...mapPosition(),mapZoom);
+};
 $('bRideHere').onclick=()=>{
   const point=browse3D?goal:lk;
   if(!fly&&mode==='air')land(point.x,point.z);

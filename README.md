@@ -2,6 +2,8 @@
 
 [Explore Qifu](https://teozeng.dev/clifford-ride/) opens a north-up street map of Clifford Estates in Panyu. Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks the bike start when the pin is off the road. **Ride here** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
 
+Search **Photo views** or **实景视角** for the twelve modelled viewpoints, including the No. 2 gate, courtyard, balconies and the phone panorama. Select **View scene** or **Panorama** above the pin. Tap the scene to hide or restore the controls. The hedge walk and laundry balconies have approximate locations. **Map** brings you back to the camera position.
+
 While riding, **Map** returns to the lightweight map at the bike's location and **Fly** opens the 3D aerial view. In 3D exploration, tap to centre the view, drag to pan, and pinch or twist with two fingers to zoom and rotate. Tap the compass for north, **Top** for an overhead view, or **Ride** to start near the centre marker. **Resume** returns to the bike you left behind. On a keyboard, use the arrow keys, + and − on the street map, / to search and R to ride. **Route** opens the elevation and playback planner.
 
 The map works without WebGL. **2D ride** follows your bike on the street map without loading the 3D scene. Drag toward your destination or pedal and steer with the arrow keys. **End ride** returns to exploration and **3D ride** switches to street level. This mode uses mapped road widths and paths. It does not simulate traffic or pedestrians.

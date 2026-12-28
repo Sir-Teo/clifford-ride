@@ -16,11 +16,18 @@ export function parsePosition(hash,box){
 export function viewHash(type,x,z,v){
   return '#'+type+'/'+x.toFixed(3)+'/'+z.toFixed(3)+'/'+v.toFixed(5);
 }
+// Use replace for scene changes so the browser never retains a second
+// live WebGL world in the tab's back-forward cache.
+export function visitScene(hash){
+  const target=new URL(location.href);
+  target.searchParams.set('quality','compact');
+  target.hash=hash;
+  location.replace(target.href);
+}
 export function moveTo(type,x,z,value){
   const target=new URL(location.href);
   target.searchParams.set('quality',type==='explore'?'explore':'compact');
   target.hash=viewHash(type,x,z,value);
-  // Never retain another WebGL world in the tab's back-forward cache.
   location.replace(target.href);
 }
 

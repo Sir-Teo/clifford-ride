@@ -1,7 +1,7 @@
 import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
-import {moveTo,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
+import {moveTo,visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 
 export function startExplorer($,world,pins,lang,toggle,plan,lookup){
@@ -16,6 +16,20 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   let view=restored?.s?restored:home(),selected=null,start,drawId=0,settleTimer=0;
   const saved=places.all[history.state?.place];
   if(saved&&Math.hypot(saved.x-view.x,saved.z-view.z)<.001)selected=saved;
+  try{
+    const hash=sessionStorage.getItem('clifford-map-camera');
+    sessionStorage.removeItem('clifford-map-camera');
+    if(hash&&restored){
+      const match=places.all.find(p=>p.type==='photo'&&p.photo===hash);
+      if(match&&Math.hypot(match.x-view.x,match.z-view.z)<.001)selected=match;
+    }
+  }catch{}
+  const photo=$('mapPhoto');
+  photo.onclick=()=>{
+    if(!selected?.photo||cycle.rider)return;
+    try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
+    visitScene(selected.photo);
+  };
   const pointers=new Map();
   let beforeRide;
   const cycle=cycleControls($,world,lookup,t,(rider,store)=>{
@@ -67,10 +81,12 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
     const detail=distance>8?t('Ride starts '+distance+' m away','骑行起点距此 '+distance+' 米'):
       t('Panyu, Guangzhou','广州 · 番禺');
+    photo.hidden=!selected?.photo;
+    photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
     $('locName').textContent=title;
     $('locName').title=title;
     const floors=selected?.floors;
-    const note=floors?floors+t(floors===1?' floor':' floors',' 层'):null;
+    const note=selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
     const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
     $('locDetail').textContent=note?[note,distance>8?distance+t(' m to bike',' 米至起点'):area].filter(Boolean).join(' · '):
       [area,detail].filter(Boolean).join(' · ');
@@ -84,7 +100,9 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   }
   function move(from=center,to=center,factor=1){
     const next=cycle.rider?transformView(view,center,center,factor,1.5,box):transformView(view,from,to,factor,minimum(),box);
-    if(Math.abs(next.x-view.x)+Math.abs(next.z-view.z)>.001)selected=null;
+    if(Math.abs(next.x-view.x)+Math.abs(next.z-view.z)>.001){
+      selected=null;photo.hidden=true;
+    }
     view=next;
     let m=1;
     for(const size of [1,2,5,10,20,50,100,200,500,1000])if(size*view.s<=90)m=size;
@@ -103,7 +121,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function choose(p){
     closeSearch();search.value='';
     selected=p;
-    const zoom=p.type==='building'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
+    const zoom=p.type==='building'||p.type==='photo'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
     view={x:p.x,z:p.z,s:Math.max(view.s,zoom)};
     move();settle();
   }

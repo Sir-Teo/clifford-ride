@@ -24,6 +24,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #bar{width:min(300px,70vw);height:6px;border-radius:3px;background:rgba(22,48,43,.2);overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:#c8401a}
 #gardenStop{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 10px 10px 17px;background:#123730f2;border-radius:18px;box-shadow:0 4px 18px #09251f40}
+.clearPhoto #tools,.clearPhoto #gardenStop{display:none}
 #gardenStop b{font-size:18px}
 #panControls{display:flex;align-items:center;gap:8px}
 #panControls button{background:#286453;color:#fff;min-width:76px;height:36px;border-radius:9px;font-size:14px}
@@ -225,6 +226,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .mapCredit{position:fixed;bottom:var(--bottom);left:var(--left);display:flex;align-items:flex-end;gap:8px;font-size:11px;text-shadow:0 0 3px white,0 1px 2px white}
 .mapCredit a{color:#29493e;background:#ffffffb8;padding:0 4px;text-decoration:none}
 #mapScale{display:block;text-align:center;border:solid currentColor;border-width:0 1.5px 1.5px;line-height:1.3}
+#explorer #mapPhoto{position:fixed;left:50%;top:50%;transform:translate(-50%,-108px);min-height:42px;box-shadow:0 2px 8px #254c3f40;background:#183c37;color:white;font-size:14px;white-space:nowrap;border:2px solid white;border-radius:24px;padding:0 14px}
+#explorer #mapPhoto:hover{background:#246457}
+#explorer.cycling #mapPhoto{display:none}
 #bikeAim{position:fixed;pointer-events:none;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;filter:drop-shadow(0 1px 2px #25494155)}
 #explorer.cycling :is(.searchBox,#mapPlan,#mapAim,#mapAir){display:none}
 #explorer.cycling .mapActions{top:var(--top)}
@@ -312,6 +316,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   <svg id="bikeAim" viewBox="0 0 44 44" aria-hidden="true" hidden><circle cx="22" cy="22" r="19" fill="#196757" fill-opacity=".22"/><path d="M22 3 36 37 22 31 8 37Z" fill="#0b685d" stroke="white" stroke-linejoin="round" stroke-width="3"/></svg>
   <div id="bikeHint" class="panel" hidden></div>
   <div id="bikeStick" hidden><div></div></div>
+  <button id="mapPhoto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span></span></button>
   <svg id="mapAim" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 44C13 36 2 27 2 18a16 16 0 0 1 32 0c0 9-11 18-16 26Z" fill="#ed5e35" stroke="white" stroke-width="2.6"/><circle cx="18" cy="18" r="6" fill="white"/></svg>
   <div class="mapDock panel">
     <div class="mapText"><strong id="locName" aria-live="polite"></strong><small id="locDetail"></small></div>
