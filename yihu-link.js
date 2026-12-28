@@ -1,6 +1,7 @@
 // Private two-way drive between the low brick crossing and booth 56.
 // See docs/yihu-link.md for the two Baidu camera passes.
-import {drive,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork} from './yihu-link-plan.js';
+import {yihuGarage} from './yihu-garage.js';
+import {drive,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
 import {digit} from './yihu-one-garden.js';
 import {globe,schoolSign} from './lakeside-verge.js';
 
@@ -63,8 +64,7 @@ function pavement({ground,buf},compact){
   }
   for(const s of [122.7,130,134.38,138.76,143.14,147.52,151.9,156.28])
     strip(upper,s,s+1.41,-.06,.06,.165,'plain',chalk);
-  // A pair of parallel drains crosses the apron in front of the ramp.
-  for(let j=0;j<2;j++)strip(drive,21,28.2,-5.28+j*.146,-5.16+j*.146,.149,'plain',[.106,.098,.087]);
+  lines(t=>lerp(apron[0],apron[1],t),t=>lerp(apron[3],apron[2],t),Math.ceil(8.8/step),'lane',.128,slab);
 }
 
 // A shallow hip roof, open side door, sliding window, desk and stool.
@@ -192,6 +192,7 @@ function roadKit(W,items,compact){
 export function yihuLink(W,compact){
   pavement(W,compact);
   const items=[];
+  yihuGarage(W,items,compact);
   booth(W);
   roadKit(W,items,compact);
   borders(W,items);
@@ -250,12 +251,12 @@ function borders(W,items){
   }
   for(const [a,b,d] of [[10.13,29.56,5.78],[29.56,43.11,3.017],[43.11,50.79,5.973],
     [50.79,55.24,3.017],[55.24,64.63,5.75],[64.63,66,3.017],
-    [12.93,20.68,-3.017],[28.56,34.85,-3.017],[43.92,52.77,-3.017]])border(drive,a,b,d);
+    [12.93,mouth[0],-3.017],[mouth[1],34.85,-3.017],[43.92,52.77,-3.017]])border(drive,a,b,d);
   border(upper,140.04,166.664,5.636);
   border(upper,134.425,147.021,-3.018);
   border(upper,129.332,132.211,-6.99,false);
   for(const [frame,s,d,k,size] of [
-    [drive,14.39,-6.808,1,1.12],[drive,17.468,-6.957,1,1.09],[drive,32.43,-5.56,0,.871],
+    [drive,14.39,-6.808,1,1.12],[drive,16.47,-6.957,1,1.09],[drive,32.43,-5.56,0,.871],
     [drive,38.174,-10.625,1,1.136],[drive,44.146,-7.724,1,.977],
     [drive,16.324,8.199,0,1.154],[drive,25.712,8.481,1,1.14],[drive,30.584,6.412,1,1.06],
     [drive,37.481,6.552,0,.915],[drive,47.271,8.293,0,.95],[drive,53.47,6.666,0,.874],

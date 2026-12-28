@@ -20,7 +20,8 @@ const sites=[
   [590,'绿怡八街',4.6,[[210.5,80.88,-150.69]],18],
   // Across Sixth, just inland of the silver car on the south side.
   [591,'绿怡六街',4.6,[[209.5,80.34,-85.29]],18],
-  [593,'绿怡十街',4.6,[[214.5,85.3,-212.65]]],
+  // West of the east bend, opposite the last pair of archways.
+  [593,'绿怡十街',4.6,[[209.5,79.96,-217.295]],22],
   [4,'绿怡南路',10,[[28.5,-63.1,89.03],[304.5,212.90,89.11],[349.5,257.90,89.09],
     [493.5,401.90,89.01],[514.5,422.90,88.99],[679.5,587.90,88.82],[703.5,611.90,88.59],
     [934.5,842.83,82.97],[958.5,866.82,82.57]]],
@@ -114,7 +115,7 @@ export function luyiTables(roads,crossings){
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
-      const band=!!modules||width===5.5&&id!==85&&id!==253||id===593||id===6&&d===184.5;
+      const band=!!modules||width===5.5&&id!==85&&id!==253||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
         count:band?(modules??(id===6?36:22)):(id===48&&z<0||id===457)?11:id===5?12:Math.round(half*3.36)});
     }

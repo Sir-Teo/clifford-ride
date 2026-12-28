@@ -12,17 +12,17 @@ export function luyiDoors(tops,{ground,box,buf}){
     const {x,z,dx,dz,nx,nz,depth,run,grade,y,low,steps}=e;
     const doorPoint=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
     const gate=tenthCourt(t.luyi,ground)||nineCourt(t.luyi,ground)||firstCourt(t.luyi,ground);
-    const k=gate?.scale||1;
+    const k=gate?.scale||1,short=gate?.short;
     const outside=gate?.north||gate?.moved;
     const point=outside?(s,h,d)=>[gate.x+k*(dx*s+nx*(d-front)),gate.y+k*h,gate.z+k*(dz*s+nz*(d-front))]:doorPoint;
-    const angle=Math.atan2(-dz,dx),n=[nx,0,nz],front=run-.05;
+    const angle=Math.atan2(-dz,dx),n=[nx,0,nz],front=short?.56:run-.05;
     const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w*k,H*k,D*k,c,angle);
     const door=(s,h,d,w,H,D,c,m='plain')=>box(m,...doorPoint(s,h,d),w,H,D,c,angle);
     const plain=buf('plain',x,z),glass=buf('lobbyGlass',x,z);
     const pale=[.84,.82,.76],shade=[.42,.39,.34],green=[.18,.33,.31];
     for(let i=0;i<steps;i++){
-      const d=run-.26*i,h=grade+(y-grade)*(i+1)/steps;
-      door(0,low-y-.16,d/2,2.17,h-low+.16,d,i===steps-1?stone:'#a69c8d');
+      const d=short?.66-.138*i:run-.26*i,h=grade+(y-grade)*(i+1)/steps;
+      door(0,low-y-.16,d/2,short?1.76:2.17,h-low+.16,d,i===steps-1?stone:'#a69c8d');
     }
     // Deep square piers to either side of a recessed glazed door.
     door(0,0,.06,1.55,2.12,.13,'#37524c','lobbyGlass');
@@ -54,7 +54,7 @@ export function luyiDoors(tops,{ground,box,buf}){
 
     const tile=buf('tile',x,z);
     for(const side of [-1,1]){
-      const roof=[point(side*1.12,2.98,run),point(0,3.59,run),point(0,3.59,0),point(side*1.12,2.98,0)];
+      const roof=[point(side*1.12,2.98,front+.05),point(0,3.59,front+.05),point(0,3.59,0),point(side*1.12,2.98,0)];
       tile.quad(...(side>0?roof.reverse():roof),[dx*side*.478,.878,dz*side*.478],
         [[0,0],[.86,0],[.86,run/1.65],[0,run/1.65]],[1,.93,.85]);
     }

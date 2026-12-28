@@ -1,3 +1,4 @@
+import {tenthTrees,tenthShade} from '../luyi-ten.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -172,9 +173,10 @@ test('each tiled roof strip closes on both ends, even at stepped party walls',()
 test('the infill trees shade the paired rows without closing any of the approaches',()=>{
   const items=luyiNineSite(data).items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
     .filter(t=>!blocked(t)&&!rows.blocksItem(t));
+  tenthTrees(items);
   const before=items.map(t=>[t.x,t.z,t.k,t.s]);
   assert.deepEqual(qingluCanopy({tops:[],roads,roadGap,rng:W.rng},items),[]);
-  const trees=qingluCanopy({tops,roads,roadGap,rng:W.rng},items);
+  const trees=[...tenthShade(),...qingluCanopy({tops,roads,roadGap,rng:W.rng},items)];
   assert.ok(trees.length>=20&&trees.length<=60);
   assert.ok(items.filter(t=>t.growth>1).length>300);
   for(const [i,t] of items.entries()){

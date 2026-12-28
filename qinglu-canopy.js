@@ -1,5 +1,6 @@
 // Tree-lined east-west lanes between the roof pairs in 翠怡居 and 绿怡居.
 // Overheads establish the bands of shade. Individual trunks are inferred.
+
 export function clearance(p,x,z){
   let best=20,inside=false;
   for(let i=0;i<p.length;i++){
@@ -33,7 +34,7 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
     }
     // The narrow verges from Fifth to Eleventh are tightly planted. Give
     // these trunks a taller crown without broadening it against the homes.
-    const slim=t.x<85&&(t.z< -185&&t.z> -188||t.z< -252&&t.z> -254||
+    const slim=t.x<85&&(t.z< -219&&t.z> -221||t.z< -185&&t.z> -188||t.z< -252&&t.z> -254||
       t.z< -152&&t.z> -154||t.z< -119&&t.z> -122||t.z< -87&&t.z> -89||t.z< -45&&t.z> -47||
       t.z< -21.6&&t.z> -22.6||t.z>10.8&&t.z<11.9);
     if(gap<(slim?2.7:3.85)||gap>8.6||roadGap(t.x,t.z)<(slim?.51:.68))continue;
@@ -57,7 +58,7 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
       for(let s=4+random()*4;s<len-3;s+=4+random()*2){
         const first=random()>.5?1:-1;
         for(const side of [first,-first]){
-          if(road.p.length>2&&(side<0?road.n==='绿怡五街':/^绿怡([二三六七八九]|十一)街$/.test(road.n)))continue;
+          if(road.p.length>2&&(side<0?road.n==='绿怡五街':/^绿怡([二三六七八九]|十|十一)街$/.test(road.n)))continue;
           const d=side*(road.w/2+.92+random()*.59);
           const x=x0+u*s-v*d,z=z0+v*s+u*d;
           if(x< -111||x>93||roadGap(x,z)<.9)continue;

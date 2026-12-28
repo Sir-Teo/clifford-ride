@@ -96,7 +96,7 @@ function shelter(W){
 }
 
 function westBins(W){
-  const {block,floor,solid}=basis(W,748.05,-7.77);
+  const {block,floor,solid}=basis(W,747.14,-7.94);
   for(const [u,c] of [[-.367,'#313a38'],[.367,'#245a9c']]){
     const h=floor(u,0);
     block(u,0,h+.071,.572,.882,.673,c);
@@ -137,6 +137,55 @@ function sideBooth(W){
     {streetPlate:true,bg:'#265282',fg:'#f5f5df',fill:.91,glow:.09});
 }
 
+// Two clipped rows flank the narrow path. Open the same gap in both
+// for the link between the shuttle bay and the pool bridge.
+function courtBeds(W,kit){
+  const leaf=[1.72,1.58,.84],dark=[.55,.71,.43],copper=[1.38,.43,.42];
+  for(const [l,r] of [[730,748.51],[751,785]]){
+    kit.strip(l,r,-11.84,-10.78,.112,'pave',[.471,.388,.31]);
+    for(const t of [-11.84,-10.78])kit.edge(l,t,r,t);
+  }
+  const hedge=(a,b,t,w,h,c)=>{
+    const n=Math.ceil((b-a)/1.2),s=(b-a)/n;
+    for(let i=0;i<n;i++){
+      const {floor,block}=basis(W,a+s*(i+.5),t);
+      const y=floor(0,0);
+      block(0,0,y-.392,s+.032,h+.227,w,c,'hedge');
+    }
+  };
+  for(const [l,r] of [[732,748.34],[751.19,784.42]]){
+    for(let d=l,j=0;d<r;d+=3.85,j++){
+      hedge(d,Math.min(r,d+3.8),-10.156,.89,.438,j%2?dark:leaf);
+    }
+    hedge(l,r,-12.398,.84,.724,l===732?copper:dark);
+  }
+
+  const {a,floor,block,at,solid}=basis(W,751.77,-12.08),h=floor(0,0);
+  block(0,0,h-.245,.042,1.383,.051,'#757d72');
+  block(0,0,h+.748,.63,.52,.053,'#e8e9cf');
+  block(0,.029,h+.759,.605,.494,.01,'#18595b');
+  // Only the large digits resolve. Keep the two smaller lines abstract.
+  W.sign('1.8',...at(-.074,.042,h+1.093),a,.428,.235,
+    {streetPlate:true,bg:'#18595b',fg:'#eef1de',fill:.9,glow:.018});
+  for(const y of [.832,.914])block(0,.042,h+y,.51,.019,.009,'#adc8ba');
+  solid(0,0,.63,.071);
+  for(const d of [743.84,746.76,752.72,756.92,768.65,779.21]){
+    const [x,z]=pos(d,-12.77),y=W.ground(x,z);
+    W.cyl('plain',x,y-.14,z,.235,.76,'#654632',8,.18);
+    const B=W.buf('plain',x,z);
+    for(let i=0;i<20;i++){
+      const a=d+i*2.39996,c=Math.cos(a),s=Math.sin(a),t=i/20;
+      const p=(u,v,h)=>[x+c*u+s*v,y+h,z+s*u-c*v];
+      const base=p(.046,0,.374),tip=p(1.122-.836*t,0,1.188+1.058*t);
+      const middle=v=>p(.356-.17*t,v,.94+.434*t);
+      const q=[base,middle(.102),tip,middle(-.102)],uv=[[0,0],[1,0],[1,1],[0,1]];
+      const tint=W.lin(i%2?'#426f50':'#385f56');
+      B.quad(...q,[c*.8,.6,s*.8],uv,tint);
+      B.quad(...q.reverse(),[-c*.8,-.6,-s*.8],uv,tint);
+    }
+  }
+}
+
 export function clubStreet(W){
   const kit=paveRows(W,pos,rows,pitch);
   for(const stop of stops)stopBay(W,kit,...stop);
@@ -147,7 +196,7 @@ export function clubStreet(W){
   }
   kit.covers([[675.57,2.67],[690.54,-2.17],[714.82,1.13],[746.2,-2.49],[749.8,-2.274],
     [752.41,2.21],[767.31,-1.48],[783.42,1.98]],[716.69,769.52]);
-  shelter(W);westBins(W);sideBooth(W);
+  shelter(W);westBins(W);sideBooth(W);courtBeds(W,kit);
   const items=[];
   const shrub=(d,t,s)=>{
     const [x,z]=pos(d,t);
@@ -155,17 +204,21 @@ export function clubStreet(W){
   };
   for(const [a,b,s] of bays){
     for(let d=a+.32;d<b;d+=.812){
-      if(s>0&&d>728&&d<750||s<0&&d>737&&d<745)continue;
+      if(s>0&&d>728&&d<750||s<0&&d>732&&d<785)continue;
       shrub(d,10.424*s,.79+.101*Math.cos(2.7*d));
     }
   }
-  for(const [a,b,t] of [[703.6,721.28,11.62],[713.8,720.7,12.62],[744,748.56,-10.15],[751.14,757.1,-10.14],
-    [708.9,713.64,7.76],[719.32,720.3,8.31],[760.2,769.1,-11.31]]){
+  for(const [a,b,t] of [[703.6,721.28,11.62],[713.8,720.7,12.62],[744,747.86,-10.15],[751.14,757.1,-10.14],
+    [708.9,713.64,7.76],[719.32,720.3,8.31],[765.3,771.7,-12.49]]){
     for(let d=a;d<b;d+=.743)shrub(d,t,.8);
   }
   for(const d of [712.4,719.21,726.39,733.47,746.86,754.1,761.23,768.24,775.63,782.67]){
-    const [x,z]=pos(d,-11.57);
+    const [x,z]=pos(d,d<730?-11.57:-12.41);
     items.push({x,z,k:1,s:.937+.045*Math.sin(d),stretch:1.19,azimuth:d});
+  }
+  for(const d of [708,716.82,724.34,732.3,740.3,744.72,753.78,758.9,765,772,780.1,787]){
+    const [x,z]=pos(d,-12.36);
+    items.push({x,z,k:2,s:1.44,stretch:1.12,c:[.47,.68,.26],azimuth:d});
   }
   for(const d of [768.3,777.34,786.46]){
     const [x,z]=pos(d,11.12);

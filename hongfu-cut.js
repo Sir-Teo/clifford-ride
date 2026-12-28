@@ -13,14 +13,19 @@ function openings(route){
   for(const [a,b,width] of spans){
     const edge=({x,z,u,v},o)=>[x-v*o,z+u*o];
     const p=[edge(a,-width),edge(b,-width),edge(b,width),edge(a,width)];
-    const sides=p.map(([x,z],i)=>{
-      const [X,Z]=p[(i+1)%4];
-      return v=>(X-x)*(v[2]-z)-(Z-z)*(v[0]-x);
-    });
-    const X=p.map(v=>v[0]),Z=p.map(v=>v[1]);
-    cuts.push({sides,x:Math.min(...X),X:Math.max(...X),z:Math.min(...Z),Z:Math.max(...Z)});
+    cuts.push(opening(p));
   }
   return cuts;
+}
+
+// Four corners in positive signed area order in the x,z plane.
+function opening(p){
+  const sides=p.map(([x,z],i)=>{
+    const [X,Z]=p[(i+1)%4];
+    return v=>(X-x)*(v[2]-z)-(Z-z)*(v[0]-x);
+  });
+  const X=p.map(v=>v[0]),Z=p.map(v=>v[1]);
+  return {sides,x:Math.min(...X),X:Math.max(...X),z:Math.min(...Z),Z:Math.max(...Z)};
 }
 
 // Peel off the outside of each half plane. Interpolating the whole
@@ -49,8 +54,11 @@ function subtract(poly,sides){
 
 export const overCut=(x,X,z,Z)=>x<770&&X>374&&z< -598&&Z> -1504;
 
-export function cutRamps(g,route){
-  const cuts=route.cuts??=openings(route),idx=g.index.array,P=g.attributes.position.array;
+export function cutRamps(g,route,garage){
+  // One terrain pass for the two disjoint sites. Batches of road
+  // geometry receive only the original Hongfu ramp cuts.
+  const cuts=route?(route.cuts??=openings(route)):[],site=garage&&opening(garage);
+  const localCut=site&&[site],idx=g.index.array,P=g.attributes.position.array;
   const attrs=Object.entries(g.attributes),extra=[],added=[];
   const vertex=i=>{
     const point=[];
@@ -63,8 +71,9 @@ export function cutRamps(g,route){
     const x=Math.min(P[a],P[b],P[c]),X=Math.max(P[a],P[b],P[c]);
     const z=Math.min(P[a+2],P[b+2],P[c+2]),Z=Math.max(P[a+2],P[b+2],P[c+2]);
     let fragments;
-    if(overCut(x,X,z,Z)){
-      for(const cut of cuts){
+    const local=site&&x<site.X&&X>site.x&&z<site.Z&&Z>site.z;
+    if(local||overCut(x,X,z,Z)){
+      for(const cut of local?localCut:cuts){
         if(x>=cut.X||X<=cut.x||z>=cut.Z||Z<=cut.z)continue;
         fragments??=[[vertex(idx[i]),vertex(idx[i+1]),vertex(idx[i+2])]];
         fragments=fragments.flatMap(poly=>subtract(poly,cut.sides));

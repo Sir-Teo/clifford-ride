@@ -31,7 +31,7 @@ import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
-import {firstStreet,tenthCut} from './luyi-streets.js';
+import {firstStreet,tenthLine,tenthCut} from './luyi-streets.js';
 import {dquCourts,dquApron,archCourt} from './dqu-courts.js';
 import {cuiyiGrade} from './cuiyi-grade.js';
 import {gardens,cuiyiWalkSite,cuiyiWalkCut} from './cuiyi-walk.js';
@@ -147,6 +147,8 @@ import {isSuites,suitesModel} from './wonderland-plaza.js';
 import {funingCut} from './funing-verge.js';
 import {yuxianModel} from './yuxian-site.js';
 import {breezeCut} from './breeze-junction.js';
+import {breezeMap,poolLevel} from './breeze-pools.js';
+import {basinGrid,basinMesh} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
@@ -186,6 +188,7 @@ export {clamp,ground,pts,at};
 import {jinshanBank} from './jinshan-bank.js';
 import {mergeGrade,reservoirShelf} from './jinshan-cut.js';
 import {hongfuRoute} from './hongfu-route.js';
+import {garageRing} from './yihu-garage-plan.js';
 import {cutRamps,overCut} from './hongfu-cut.js';
 export let D, box, terr, metroSite, tunnel;
 let gradedBays;
@@ -280,6 +283,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
+  if(D.breeze)terr.garden=basinGrid(grid,breezeMap,poolLevel,pts(D.roads[20][5]).slice(16,27));
   tunnel=hongfuRoute(D,ground);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -734,11 +738,11 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,vertices=nx*nz+(n?2*n+1:0);
-  const p=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),idx=new Uint32Array((nx-1)*(nz-1)*6+12*n);
+  const n=edge?.rows.length??0,vertices=nx*nz+(n||garden?2*n+1:0)+(garden?.vertices??0);
+  const p=new Float32Array(vertices*3),uv=new Float32Array(vertices*2),idx=new Uint32Array((nx-1)*(nz-1)*6+12*n+(garden?.indices??0));
   let k=0;
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const o=j*nx+i,x=Math.min(w,i*step),z=Math.min(h,j*step);
@@ -748,7 +752,8 @@ export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
     uv[o*2]=x/w;uv[o*2+1]=1-z/h;
     if(i<nx-1&&j<nz-1){idx.set([o,o+nx,o+1,o+nx,o+nx+1,o+1],k);k+=6}
   }
-  if(edge)edgeMesh(edge,nx,nz,p,uv,idx);
+  if(edge||garden)edgeMesh(edge||{rows:[]},nx,nz,p,uv,idx);
+  if(garden)basinMesh(garden,bounds,nx,p,uv,idx);
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.BufferAttribute(p,3));
   g.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -765,7 +770,7 @@ export function shadeRoots(terrain,items){
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
-  if(tunnel)cutRamps(g,tunnel);
+  if(tunnel||D.yihuLink)cutRamps(g,tunnel,D.yihuLink&&garageRing);
   if(compact)compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
@@ -831,7 +836,7 @@ export function prepRoads(overlay=junctions){
     const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
     const raw=pts(i===576&&D.cuiyiEast?path576(line):
       (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line):
-      (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):line);
+      (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)

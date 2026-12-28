@@ -8,6 +8,7 @@ import {cuiyiSouthProfile} from './cuiyi-south.js';
 import {sixteenPole} from './sixteen-sign.js';
 import {nineProfile} from './luyi-nine.js';
 import {courtPoles} from './cuiyi-signs.js';
+import {tenth} from './luyi-streets.js';
 import {firstPlate} from './luyi-first-stop.js';
 
 // Only supply readings for recognised names. In particular, never turn a
@@ -70,7 +71,7 @@ export function signSites(roads,index,streetName=r=>r.n){
       sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});
       if(r.i===585)continue;
     }
-    const court=nineProfile(r.i);
+    const court=r.i===593?tenth:nineProfile(r.i);
     if(court?.fitted(r)){
       for(const [x,z] of courtPoles(court))
         sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});

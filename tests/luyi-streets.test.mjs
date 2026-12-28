@@ -6,7 +6,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 import {luyiSiteIndex} from '../luyi-site.js';
 import {compactLuyi} from '../luyi-compact.js';
 import {tenthCourt,tenthLane} from '../luyi-courts.js';
-import {firstPlant,firstStreet,tenthAxis,tenthShoulder,tenthLift} from '../luyi-streets.js';
+import {firstPlant,firstStreet,tenth,tenthLine,tenthAxis,tenthShoulder,tenthLift} from '../luyi-streets.js';
 import {streetCars} from '../garden-lane.js';
 
 W.setData(data);
@@ -47,12 +47,20 @@ test('绿怡一街 runs between all 24 porches in both modes, inside the estate'
 });
 
 test('十街 parking strip supports the outside tyres and avoids every archway',()=>{
-  const gates=plans.map(q=>tenthCourt(q,W.ground)).filter(Boolean).sort((a,b)=>a.x-b.x);
+  const gates=plans.map(q=>tenthCourt(q,W.ground)).filter(g=>g&&!g.partner).sort((a,b)=>a.x-b.x);
   const cells={},boxes=[];
   tenthShoulder({...W,buf:m=>cells[m]??=new W.Buf(),box:(...q)=>boxes.push(q),cyl:()=>{}},gates);
   const shut=W.kerbCuts([]),r=W.roads[593];
-  assert.equal(cells.kerb.ni,30);
-  assert.equal(cells.lane.ni,1200);
+  assert.equal(cells.kerb.ni,36);
+  assert.equal(cells.lane.ni,24*(tenth.right-tenth.left)*2);
+  assert.deepEqual(tenthLine(data.roads[593][5]),tenth.line);
+  assert.equal(tenthLine(tenth.line),tenth.line);
+  assert.deepEqual([r.p[0],r.p.at(-1)],W.pts(data.roads[593][5]));
+  for(let d=0;d<=r.len;d+=.2){
+    const [x,z,tx,tz]=W.at(r,d);
+    assert.ok(Math.abs(tenthAxis(x)-z)<1e-6);
+    for(const side of [-1,1])here(x+tz*2.3*side,z-tx*2.3*side);
+  }
   for(const [,x,,z,w,,d] of boxes)for(const c of gates){
     if(Math.abs(c.z-z)>1.25+d/2)continue;
     assert.ok(Math.abs(x-c.x)-w*.5>.79,[x,c.x].join());
@@ -60,16 +68,17 @@ test('十街 parking strip supports the outside tyres and avoids every archway',
   for(const {k,x,z,s} of tenthLane()){
     if(k!==4)continue;
     assert.ok(shut(x,tenthAxis(x)+2.38,r,-.05));
-    for(const u of [-1.55,1.55]){
-      const X=x+u*Math.sin(s),Z=z+u*Math.cos(s)+.87;
+    for(const u of [-1.59,1.59])for(const v of [-.87,.87]){
+      const X=x+u*Math.sin(s)+v*Math.cos(s),Z=z+u*Math.cos(s)-v*Math.sin(s);
       here(X,Z);
-      assert.equal(tenthLift(X,Z),W.roadY(7));
-      const j=2*Math.floor(X+118);
-      assert.ok(Z>cells.lane.P[j*3+2]&&Z<cells.lane.P[(j+1)*3+2]);
+      if(Z-tenthAxis(X)>2.29)assert.equal(tenthLift(X,Z),W.roadY(7),[x,X,Z].join());
+      else assert.ok(W.roadGap(X,Z)<0);
+      const i=16*Math.floor((X-tenth.left)*2);
+      assert.ok(Z>cells.lane.P[3*i+2]-.36&&Z<cells.lane.P[3*(i+13)+2]);
     }
-    assert.ok(z-tenthAxis(x)-2.6*Math.abs(Math.cos(s))>1.2+.65);
+    assert.ok(z-tenthAxis(x)-2.6*Math.abs(Math.cos(s))-1.2*Math.abs(Math.sin(s))>1.08);
   }
-  for(const x of [-119,83])assert.equal(tenthLift(x,tenthAxis(x)+2.68),0);
+  for(const x of [-120,86])assert.equal(tenthLift(x,tenthAxis(x)+2.68),0);
   assert.equal(tenthLift(0,tenthAxis(0)-2.68),0);
 });
 

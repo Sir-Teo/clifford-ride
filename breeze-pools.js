@@ -8,8 +8,12 @@ const mix=([x,z],[X,Z],t)=>[x+t*(X-x),z+t*(Z-z)];
 const distance=([x,z],[X,Z])=>Math.hypot(X-x,Z-z);
 const smooth=p=>p.flatMap((a,i)=>[.2,.8].map(t=>mix(a,p[(i+1)%p.length],t)));
 const frame=(x,z,a)=>(u,v)=>[x+u*Math.cos(a)-v*Math.sin(a),z+u*Math.sin(a)+v*Math.cos(a)];
-const crossing=frame(-1118,519,-.29);
-const bridgeV=(x,z)=>(x+1118)*Math.sin(.29)+(z-519)*Math.cos(.29);
+// From the two bins, the walk lines up with the staggered deck.
+// Positive u points to the club, positive v towards the tree island.
+const spanX=-1119.65,spanZ=513.5;
+const crossing=frame(spanX,spanZ,-.29);
+const bridgeU=(x,z)=>(x-spanX)*Math.cos(.29)-(z-spanZ)*Math.sin(.29);
+const bridgeV=(x,z)=>(x-spanX)*Math.sin(.29)+(z-spanZ)*Math.cos(.29);
 
 export const breezePools=[
   [[-1078,328.8],[-1074.5,326.2],[-1070.2,325.4],[-1066,326.6],[-1062.7,329.4],
@@ -20,11 +24,11 @@ export const breezePools=[
    [-1000.9,358.9],[-998.8,352.9],[-1000.5,318.3],[-1031.7,301.6],[-1075.5,300.8],
    [-1080.3,302.4],[-1084.3,305.5],[-1087.1,309.7],[-1088.2,321.7],[-1085.3,328],
    [-1080,332.5]],
-  smooth(smooth([[-1139.8,468.7],[-1124.3,470.3],[-1119.4,477],[-1117.2,487.3],
-    [-1109.7,500.5],crossing(7.5,-1.1),crossing(-7.5,-1.1),[-1132.4,507.6],
-    [-1132.4,498.9],[-1140.4,490.5],[-1133.7,477.7]])),
-  smooth(smooth([crossing(-7.1,1.1),crossing(7.1,1.1),[-1106.2,527.5],
-    [-1100.7,542],[-1096.5,551],[-1108,555.7],[-1109.8,564],[-1107,572],
+  smooth(smooth([[-1138.59,468.7],[-1124.3,470.3],[-1119.4,477],[-1117.2,487.3],
+    [-1112.1,499.3],crossing(7.5,-1.1),crossing(-7.5,-1.1),[-1134.1,502.1],
+    [-1134.1,496.9],[-1139.28,490.5],[-1133.7,477.7]])),
+  smooth(smooth([crossing(-7.1,1.1),crossing(7.1,1.1),[-1107.3,527.5],
+    [-1102.4,542],[-1098.7,551],[-1108,555.7],[-1109.8,564],[-1107,572],
     [-1118.5,574.2],[-1122,569.4],[-1122.3,559.1],[-1115.2,547.8],[-1123.3,536.2]])),
   smooth([[-1088,340.5],[-1078,339],[-1073,344.5],[-1064.8,343.8],[-1060.2,350],
     [-1062,356.5],[-1068,361],[-1081,359],[-1089,352]])
@@ -32,7 +36,8 @@ export const breezePools=[
 
 // Only displace the submerged grid and its immediate rim. Retain terrain
 // triangles under the two ring roads and the existing tower plinths.
-const levels=[31.62,29.63,31.5,31.62];
+export const poolLevel=27.37;
+const levels=[31.62,poolLevel,poolLevel,31.62],spanY=poolLevel+.39;
 const cut=[
   [296,-1090,-1066,31],[308,-1090,-1018,31],[320,-1090,-994,31],
   [332,-1090,-994,31],[344,-1090,-994,31],[356,-1090,-994,31],[368,-1090,-994,31],
@@ -81,7 +86,9 @@ const neck=outline(frame(-1084.4,335.5,-.05),7.2,2.89);
 const plaza=outline(frame(-1091.4,335.5,0),3.9,9.2);
 const island=circle(-1070.3,335,9.28);
 const southern=circle(-1105.3,562.5,5.25);
-const bridge=outline(crossing,10.9,1.98);
+const half=1.78,shift=.55;
+const bridge=[[-10.9,-half+shift],[0,-half+shift],[0,-half-shift],[10.9,-half-shift],
+  [10.9,half-shift],[0,half-shift],[0,half+shift],[-10.9,half+shift]].map(q=>crossing(...q));
 const gazebos=[
   {p:frame(-1009,326,.04),a:.04,dir:1,i:0},
   {p:frame(-1120.7,532,-.075),a:-.075,dir:-1,i:2}
@@ -104,25 +111,41 @@ const widths=rings.map((p,i)=>p.map(([x,z])=>{
 const decks=rims.map((r,i)=>r.map((f,j)=>f(widths[i][j])));
 const inCourt=(x,z)=>x>-1113&&x<-984&&z>291&&z<378||x>-1159&&x<-1087&&z>454&&z<591;
 const paved=(i,x,z,r)=>on(decks[i],x,z,r)||flags[i].some(p=>on(p,x,z,r));
-const deckY=(i,x,z)=>levels[i]+.34+(i===1?1.87*clamp((bridgeV(x,z)+16)/13):0);
+const deckY=i=>levels[i]+.34;
 
 // The separate brick promenade follows grade. Two connecting arms take
 // up the difference to the level bridge and western tree court.
-const promenade=[[-1149,465],[-1144.5,477],[-1146.3,489],[-1141,498],
-  [-1137.2,507],[-1135.9,524.35],[-1135.2,533],[-1133.8,547],[-1129.2,559],[-1129.2,574]];
+const promenade=[[-1147.2,465],[-1145.3,477],[-1146.1,489],[-1142.7,498],
+  [-1139,507],[-1136.3,518.46],[-1135.2,533],[-1133.8,547],[-1129.2,559],[-1129.2,574]];
+// Adjacent paving strips meet on the angle bisector at each bend.
+const walkEdges=promenade.map(([x,z],i)=>{
+  const normal=j=>{
+    const a=promenade[j],b=promenade[j+1],d=distance(a,b);
+    return [(a[1]-b[1])/d,(b[0]-a[0])/d];
+  };
+  const [a,b]=normal(Math.max(0,i-1)),[c,d]=normal(Math.min(i,promenade.length-2));
+  const m=1+a*c+b*d;
+  return v=>[x+v*(a+c)/m,z+v*(b+d)/m];
+});
+const paving=walkEdges.slice(1).map((b,i)=>(t,v)=>mix(walkEdges[i](v),b(v),t));
+const walk=paving.map((q,i)=>[promenade[i],promenade[i+1],1.59]);
 const stepping=[[-1129.2,574],[-1125,578],[-1118,579.5],[-1108,579],[-1102,574],[-1100,568],[-1100.15,562.5]];
+// Start each stair at the edge of the brick walk. Starting the rail
+// at its centre used to block the northbound bicycle at the pavilion.
+const westStair=(a,b,w,target,n)=>[mix(a,b,1.54/distance(a,b)),b,w,target,n];
 const tracks=[
-  ...promenade.slice(1).map((b,i)=>[promenade[i],b,1.59]),
-  [promenade[5],crossing(-10.74,0),1.48,31.89,13],
-  [[-1099.7,516.18],crossing(10.74,0),1.48,31.89,24],
+  ...walk,
+  westStair(promenade[5],crossing(-10.74,0),1.12,spanY,4),
+  [[-1103.09,508.95],crossing(10.74,0),1.13,spanY],
   [[-1111,335.5],[-1095.15,335.5],2,32.025],
-  [[-1135.2,533],gazebos[1].p(-9.35,0),1.5,31.905,10],
+  westStair(promenade[6],gazebos[1].p(-9.35,0),1.5,levels[2]+.405,3),
   ...stepping.slice(1).map((b,i)=>[stepping[i],b,.71,null,0,true])
 ];
 function pathY([a,b,w,target,stairs],x,z,t,ground){
   if(!target)return ground(x,z)+.13;
   if(stairs)t=Math.min(1,(Math.floor(t*stairs)+1)/stairs);
-  return (ground(...a)+.13)*(1-t)+target*t;
+  const approach=target===spanY&&!stairs;
+  return (ground(...a)+(approach?.18:.13))*(1-t)+target*t;
 }
 export function breezeLift(x,z,ground){
   if(!inCourt(x,z))return 0;
@@ -130,7 +153,7 @@ export function breezeLift(x,z,ground){
   let y=g;
   for(const [i,p] of flags.entries()){
     if(on(decks[i],x,z))y=Math.max(y,deckY(i,x,z));
-    if(p.some(q=>on(q,x,z)))y=Math.max(y,on(bridge,x,z)?31.89:levels[i]+.405);
+    if(p.some(q=>on(q,x,z)))y=Math.max(y,on(bridge,x,z)?spanY:levels[i]+.405);
   }
   for(const line of tracks){
     const [a,b,w]=line,d=distance(a,b);
@@ -167,6 +190,20 @@ for(const [i,r] of rims.entries()){
       const c=j%6===3?[1.82,.82,.68]:[.9,1.26,.72];
       plants.push({x:u,z,k,s:(dx?.77:1.04)+.15*Math.sin(i+j+dx),...(dx?{c}:{})});
     }
+  }
+}
+// Mixed-height groups behind the pool walk, with gaps to the stairs,
+// the pavilion steps and the return arm of the stepping-stone path.
+for(const [i,point] of paving.entries())for(const side of [1,-1]){
+  const [a,b]=walk[i],n=Math.ceil(distance(a,b)/.83);
+  for(let j=0;j<n;j++){
+    const tall=side>0&&j===5||side<0&&j===8;
+    const [x,z]=point((j+.5)/n,side*(tall?3.53:2.59)+.24*Math.sin(2*j+i));
+    if(x< -1144&&z>502||besidePath(x,z,tall?1.42:.65)||[1,2].some(i=>paved(i,x,z,tall?1.45:.69)))continue;
+    if(tall){
+      if(plants.some(p=>p.k!==2&&Math.hypot(p.x-x,p.z-z)<4.84))continue;
+      plants.push({x,z,k:i%3===1?0:1,s:.86+.15*Math.cos(i),stretch:1.09,azimuth:i});
+    }else plants.push({x,z,k:2,s:1.18+.191*Math.sin(i+j),azimuth:j,c:i%3?[.86,1.34,.68]:[1.12,1.59,.5]});
   }
 }
 export const breezePlants=()=>plants;
@@ -219,6 +256,8 @@ function shore(e,i){
   flat(breezePools[i],level,['#68b3bf','#5b9fb9','#56a3b9','#70b7cd'][i],'yueWater');
   for(let j=0;j<p.length;j++){
     const k=(j+1)%p.length,a=p[j],b=p[k],A=edge[j],B=edge[k];
+    // The middle three edges of each shore open into the passage.
+    if((i===1||i===2)&&underSpan(a)&&underSpan(b))continue;
     const y=deckY(i,...a),Y=deckY(i,...b);
     const c=rims[i][j](.29),d=rims[i][k](.29);
     skirt(b,a,Y,y,level-.13,'#798b8f');
@@ -255,11 +294,64 @@ function shore(e,i){
   }
 }
 
+const underSpan=q=>Math.abs(bridgeV(...q))<2;
+function flatWater(e){
+  // Share actual shoreline vertices so there is no seam or second water plane.
+  const side=i=>rings[i].filter(underSpan).sort((a,b)=>bridgeU(...a)-bridgeU(...b));
+  const a=side(1),b=side(2);
+  e.flat([...a,...b.slice().reverse()],poolLevel,'#5b9fb9','yueWater');
+  for(const j of [0,a.length-1]){
+    e.skirt(a[j],b[j],spanY-.16,spanY-.16,poolLevel-.25,ash);
+  }
+}
+
+// Warm, faceted stones gathered at both abutments.
+function granite({buf,lin},x,z,r,seed){
+  const b=buf('plain',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const ring=(j,t,w,h)=>{
+    const a=(j%7)*tau/7+seed+t*.2,L=w*r*(1+.222*Math.cos(3*a+t));
+    return [x+L*Math.cos(a)+t*r*.114,poolLevel+h*r+r*.16*Math.sin(2*a),z+L*.88*Math.sin(a)];
+  };
+  for(let j=0;j<7;j++){
+    const a=ring(j,0,1,-.43),d=ring(j+1,0,1,-.43);
+    const u=ring(j,1,.76,.65),v=ring(j+1,1,.76,.65);
+    const top=[x+.15*r,poolLevel+r*.94,z];
+    const angle=(j+.5)*tau/7+seed;
+    b.quad(a,d,v,u,[.9*Math.cos(angle),.435,.9*Math.sin(angle)],uv,lin(j%2?'#b78c59':'#ad8254'));
+    b.quad(u,v,top,top,[.4*Math.cos(angle),.916,.4*Math.sin(angle)],uv,lin(j%3?'#cba370':'#b9905e'));
+  }
+}
+function timber(e){
+  const {box,chain}=e,h=spanY;
+  flatWater(e);
+  // The photographs show two offset runs over a short line of piers.
+  for(const u of [-5.8,0,5.8]){
+    const [x,z]=crossing(u,0);
+    box('white',x,h-.82,z,.78,.664,2.25,'#58544c',.29);
+  }
+  for(const dir of [-1,1]){
+    const v=-dir*shift,[x,z]=crossing(dir*5.45,v);
+    box('plain',x,h-.166,z,10.9,.128,2*half,'#4c3429',.29);
+    for(let j=0;j<47;j++){
+      const [a,b]=crossing(dir*(j+.5)*10.9/47,v);
+      box('plain',a,h-.043,b,10.9/47-.006,.043,2*half,j%3?'#7e5644':'#714a38',.29);
+    }
+    for(const side of [-1,1]){
+      const t=v+side*(half-.139);
+      chain(crossing(0,t),crossing(dir*6.85,t),h,h,2.2);
+      for(let i=0;i<4;i++){
+        const [X,Z]=crossing(dir*(6.35+.62*i),t+side*(.71+.58*Math.sin(3*i+dir)));
+        const r=.5+.18*Math.sin(2*i-dir);
+        granite(e,X,Z,r,i+dir+side);
+      }
+    }
+  }
+}
 function paths(e){
   const {face,skirt,ground,bar,chain,box}=e;
-  for(const line of tracks){
+  for(const [i,line] of tracks.entries()){
     const [a,b,w,target,stairs,stones]=line,d=distance(a,b),n=stairs||Math.ceil(d/(stones?.64:1.42));
-    const p=frame(...a,Math.atan2(b[1]-a[1],b[0]-a[0]));
+    const p=paving[i]?(u,v)=>paving[i](u/d,v):frame(...a,Math.atan2(b[1]-a[1],b[0]-a[0]));
     if(stairs)for(const s of [-1,1]){
       const v=s*(w-.12),h=ground(...a)+.13;
       const u=p(.11,v),q=p(d-.12,v);
@@ -282,23 +374,14 @@ function paths(e){
       }
       const q=[p(d*t,-w),p(d*u,-w),p(d*u,w),p(d*t,w)];
       const y=q.map(([x,z],i)=>pathY(line,x,z,i===0||i===3?t:u,ground));
-      face(q,y,red);
+      face(q,y,target===spanY?'#bcb5a4':'#a17c65');
       for(const [i,j] of [[0,1],[2,3]]){
         skirt(q[i],q[j],y[i],y[j],Math.min(y[i],y[j],ground(...q[i]),ground(...q[j]))-.26,ash);
         bar(q[i],q[j],y[i],.15,.08,cream,'white',y[j]);
       }
     }
   }
-  // Difference in estimated water levels is hidden by a stone sill
-  // under the low crossing instead of pitching either water surface.
-  const h=31.89;
-  box('white',-1118,27.1,519,21.8,h-27.32,2.27,'#797d7a',.29);
-  box('plain',-1118,h-.24,519,21.8,.21,3.96,'#564137',.29);
-  for(let j=0;j<94;j++){
-    const [x,z]=crossing((j-46.5)*21.8/94,0);
-    box('plain',x,h-.043,z,21.8/94-.006,.043,3.96,j%3?'#926c58':'#835f52',.29);
-  }
-  for(const side of [-1,1])chain(crossing(-7.6,side*1.78),crossing(7.6,side*1.78),h,h,2.1);
+  timber(e);
 }
 
 function treeCourt(e,i){
@@ -397,4 +480,4 @@ export function makeBreezePools(env){
   return breezePlants();
 }
 
-export const breezeMap={decks,flags,tracks};
+export const breezeMap={decks,flags,tracks,walk,paving};

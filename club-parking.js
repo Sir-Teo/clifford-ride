@@ -15,7 +15,7 @@ export const rows=[
 // Keep at least 4 m of raised pavement either side of the crossing.
 export const stops=[[708.53,720.19,1],[745.68,757.34,-1]];
 export const bays=rows.map(([d,s,t])=>[d,d+pitch*t.length,s]);
-export const entrances=[[672.59,676.74,1,21.83],[739.08,743.61,-1,9.78]];
+export const entrances=[[672.59,676.74,1,21.83]];
 const pieces=[...bays.map(([a,b,s])=>[a,b,s,9.594]),...stops.map(([a,b,s])=>[a,b,s,9.3]),...entrances];
 export function clubStation(x,z){
   if(x< -1118||x> -1041||z<453||z>586)return;
@@ -26,6 +26,7 @@ function paved(d,t){
 }
 export function clubLift(x,z){
   const p=clubStation(x,z);
+  if(p&&p[0]>=730&&p[0]<=785&&p[1]>=-11.84&&p[1]<=-10.78)return .112;
   return p&&Math.abs(p[1])>=3.76&&paved(...p) ? .171 : 0;
 }
 export function clubCut(x,z,i){

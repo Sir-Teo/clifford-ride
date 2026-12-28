@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {breezeBasin,breezePools,breezeBlocked,breezeLift,breezePlants,makeBreezePools} from '../breeze-pools.js';
+import {breezeBasin,breezeMap,breezePools,breezeBlocked,breezeLift,breezePlants,makeBreezePools} from '../breeze-pools.js';
 
 W.setData(data);
 W.prepRoads();
@@ -35,7 +35,7 @@ test('The mapped 迎风阁 pool is preserved and all garden basins clear the ter
         if(W.inside(p,x,z))assert.ok(W.ground(x,z)+.035<h);
     start+=p.length;
   }
-  assert.equal(nv,start);
+  assert.equal(nv,start+8); // The last polygon continues the water below the bridge.
   for(const b of Object.values(mesh))for(let j=0;j<b.nv;j++){
     const [x,y,z]=b.P.subarray(3*j,3*j+3);
     assert.ok([x,y,z].every(Number.isFinite));
@@ -76,13 +76,13 @@ test('Grading leaves the plinths, roadways, entrance monuments and adjacent cres
   }finally{W.terr.H.set(initial)}
 });
 
-test('The crossing and both sets of steps are clear of posts and continuous underfoot',()=>{
+test('The crossing and its two approaches are clear of posts and continuous underfoot',()=>{
   const clearance=([x,z])=>Math.min(...walls.map(([a,b,c,d])=>{
     const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));
     return Math.hypot(x-a-(c-a)*t,z-b-(d-b)*t);
   }));
-  const path=[[-1135.9,524.35],[-1118-10.74*Math.cos(.29),519+10.74*Math.sin(.29)],
-    [-1118+10.74*Math.cos(.29),519-10.74*Math.sin(.29)],[-1099.7,516.18]];
+  const path=[[-1136.3,518.46],[-1119.65-10.74*Math.cos(.29),513.5+10.74*Math.sin(.29)],
+    [-1119.65+10.74*Math.cos(.29),513.5-10.74*Math.sin(.29)],[-1103.09,508.95]];
   let last=height(...path[0]);
   for(const [i,[x,z]] of path.slice(1).entries()){
     const [a,b]=path[i];
@@ -91,7 +91,7 @@ test('The crossing and both sets of steps are clear of posts and continuous unde
       assert.ok(clearance(q)>.83);
       const h=height(...q);
       assert.ok(Math.abs(last-h)<.19);
-      if(i===1)assert.ok(Math.abs(h-31.89)<.01);
+      if(i===1)assert.ok(Math.abs(h-27.76)<.01);
       last=h;
     }
   }
@@ -115,5 +115,79 @@ test('Trees and shrubs leave paved paths and old cars and lamps unobstructed',()
       assert.ok(!breezeBlocked({x,z,k}));
       assert.equal(breezeLift(x,z,W.ground),0);
     }else if(breezeLift(x,z,W.ground)>.025)assert.ok(breezeBlocked({x,z,k}));
+  }
+});
+
+test('the finer terrain stays inside 祈福新邨, with the same height in rendering and riding',()=>{
+  const {garden}=W.terr,estate=W.pts(data.estate[0]);
+  const g=W.terrainGeometry(W.terr,W.box),p=g.attributes.position,idx=g.index.array;
+  const first=p.count-1-garden.vertices;
+  let samples=0,covered=0;
+  for(let i=0;i<idx.length;i+=3){
+    if(idx[i]<first||idx[i]===p.count-1)continue;
+    let x=0,y=0,z=0;
+    for(const k of idx.subarray(i,i+3)){
+      assert.ok(k>=first&&k<p.count-1);
+      x+=p.getX(k);y+=p.getY(k);z+=p.getZ(k);
+      assert.ok(W.inside(estate,p.getX(k),p.getZ(k)));
+    }
+    assert.ok(Math.abs(W.ground(x/3,z/3)-y/3)<.000005);
+    samples++;
+    if(breezePools.slice(1,3).some(q=>W.inside(q,x/3,z/3))){
+      assert.ok(y/3<27.33);
+      covered++;
+    }
+  }
+  assert.equal(samples,2*48*96);
+  assert.ok(covered>1000);
+  g.dispose();
+  // Include both kerbs and the full depth of the club bays.
+  const r=W.roads[20];
+  for(let d=655;d<820;d+=.2){
+    const [x,z,u,v]=W.at(r,d);
+    for(let t=-9.7;t<=9.7;t+=.25)assert.equal(garden.offset(x+t*v,z-t*u),0);
+  }
+  for(let i=1118;i<=1123;i++){
+    const ring=W.pts(data.buildings[i][4]);
+    for(const [j,[x,z]] of ring.entries()){
+      const [a,b]=ring[(j+1)%ring.length];
+      for(let t=0;t<1;t+=.01)assert.equal(garden.offset(x+(a-x)*t,z+(b-z)*t),0);
+    }
+  }
+});
+
+test('the two basins meet under the deck and the brick walk clears the hillside',()=>{
+  const {P,nv}=mesh.yueWater;
+  for(let i=breezePools[0].length;i<nv;i++){
+    if(i>=nv-8||i<nv-8-breezePools[3].length)assert.ok(Math.abs(P[3*i+1]-27.37)<.00001);
+  }
+  const {walk,paving}=breezeMap;
+  for(const [i,point] of paving.entries()){
+    const [a,b,w]=walk[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const n=Math.ceil(len/1.42);
+    if(i)assert.deepEqual(point(0,w),paving[i-1](1,w));
+    for(let k=0;k<n;k++){
+      const g=(u,v)=>W.ground(...point((k+u)/n,v));
+      const A=g(0,-w),B=g(1,-w),C=g(1,w),E=g(0,w);
+      for(let u=0;u<=1;u+=.0625){
+        assert.ok(Math.abs(g(u,-w)-g(u,w))<.06*2*w);
+        assert.ok(Math.abs(g(u,0)-g(u+.025,0))<.11*len*.025/n);
+        for(let v=0;v<=1;v+=.0625){
+          const h=A*(1-Math.max(u,v))+C*Math.min(u,v)+Math.max(0,u-v)*B+Math.max(0,v-u)*E;
+          assert.ok(h+.13>g(u,2*w*v-w)+.015);
+        }
+      }
+    }
+  }
+});
+
+test('both travel lines on the west walk clear the stair rails and trees',()=>{
+  for(const point of breezeMap.paving)for(const v of [-.65,.65])for(let i=0;i<=64;i++){
+    const [x,z]=point(i/64,v);
+    for(const [a,b,c,d] of walls){
+      const t=Math.max(0,Math.min(1,((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2)));
+      assert.ok(Math.hypot(x-a-(c-a)*t,z-b-(d-b)*t)>.62,[x,z,a,b,c,d].join());
+    }
+    for(const p of plants)if(p.k!==2)assert.ok(Math.hypot(x-p.x,z-p.z)>1.1);
   }
 });

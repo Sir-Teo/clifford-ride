@@ -1,6 +1,7 @@
 // Private drive behind 16座. Baidu drove this in May 2017. The east end
 // clears the present 15座 footprint and meets the existing school road.
 // See docs/yihu-link.md for the registration, photos and uncertainties.
+import {garagePoint,onGarage} from './yihu-garage-plan.js';
 import {kerbFrame} from './kerb-frame.js';
 import {northPoint,northFrame as upper} from './yihu-north-plan.js';
 
@@ -12,17 +13,17 @@ const {point,station}=drive;
 export const lower=kerbFrame([[622.9,747.4],[621.6,733.7],[619.6,725.6]],Math.hypot(1.3,13.7));
 export {upper};
 export const driveLots=[
-  [10.08,29.56,5.783],[34.85,43.92,-8.735],[43.11,50.79,5.973],[55.24,64.63,5.75],
-  [20.68,28.56,-5.41]
+  [10.08,29.56,5.783],[34.85,43.92,-8.735],[43.11,50.79,5.973],[55.24,64.63,5.75]
 ];
 export const upperLots=[[122.58,129.26,-5.876],[129.26,132.28,-6.99],[139.89,168.87,5.636]];
 export const kiosk=upper.point(130.736,-5.533);
 export const driveEdge=s=>3.017+Math.max(0,13-s)*.194;
 export const fork=[point(66,-3.017),upper.point(127.29,2.624),upper.point(138.85,2.624),point(66,3.017)];
-function atFork(x,z){
-  if(x<685||z<730||z>741)return false;
+export const mouth=[17.04,25.96];
+export const apron=[garagePoint(-3.32,0),garagePoint(3.32,0),point(mouth[1],-2.944),point(mouth[0],-2.944)];
+function inQuad(x,z,p){
   for(let i=0;i<4;i++){
-    const [a,b]=fork[i],[u,v]=fork[(i+1)%4];
+    const [a,b]=p[i],[u,v]=p[(i+1)%4];
     if((u-a)*(z-b)-(v-b)*(x-a)>1e-7)return false;
   }
   return true;
@@ -34,7 +35,9 @@ function nearby(x,z){
   return x>614&&x<711&&z>700&&z<754;
 }
 export function linkClear({x,z,k}){
-  if(k>2||!nearby(x,z))return false;
+  if(k>2)return false;
+  if(onGarage(x,z,1.22))return true;
+  if(!nearby(x,z))return false;
   const q=station(x,z,-10.2,8.28);
   if(q&&(Math.abs(q[1])<=driveEdge(q[0])+2.2||lot(q[0],q[1]*.786,driveLots)))return true;
   const u=upper.station(x,z,-8.05,7.45);
@@ -44,7 +47,8 @@ export function linkLift(x,z){
   if(!nearby(x,z))return 0;
   const west=x<629&&lower.station(x,z,-4.56,4.56);
   if(west&&west[0]>=-8.67&&west[0]<=5.92)return .191;
-  if(atFork(x,z))return .144;
+  if(x>=685&&z>=730&&z<=741&&inQuad(x,z,fork))return .144;
+  if(x>=637&&x<=647&&z>=738&&z<=744&&inQuad(x,z,apron))return .128;
   const q=station(x,z,-8.76,6.42);
   if(q){
     const [s,d]=q;

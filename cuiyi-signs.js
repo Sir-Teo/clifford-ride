@@ -12,24 +12,33 @@ export function courtPoles(s){
     case 588:return [[92,s.axis(92)+3.85],[-118,s.axis(-118)-3.7]];
     case 590:return [[-119.6,-143.1]];
     case 591:return [[-120,-77.8]];
+    case 593:return [[-118.08,-210.22],[92.37,-216.89]];
     default:return [[92,s.axis(92)+3.44]];
   }
 }
 
 export function courtSigns(W,s){
   if(!s?.axis&&s?.i!==585)return;
-  const number={585:'1',586:'3',587:'5',588:'2',589:'7',590:'8',591:'6',592:'9',594:'11'}[s.i];
-  const westExit=[585,586,590,591,595].includes(s.i);
-  if(number)for(const p of courtPoles(s))meadowsSign(W,p,p[0]<0?-1.96:1.96,number);
+  const number={585:'1',586:'3',587:'5',588:'2',589:'7',590:'8',591:'6',592:'9',593:'10',594:'11'}[s.i];
+  const westExit=[585,586,590,591,593,595].includes(s.i);
+  // The view looking out from the last north house shows the back of
+  // the arrow beside the face of the green 10 plate.
+  if(number)for(const p of courtPoles(s)){
+    const west=p[0]<0;
+    meadowsSign(W,p,s.i===593?(west?-2.65:-1.06):(west?-1.96:1.96),number);
+  }
   for(const dir of [-1,1]){
-    const x=s.i===585?(dir>0?97.28:-88.3):(dir>0?91:-118);
+    const fixed=s.i===585?(dir>0?[97.28,45.1]:[-88.3,59.6]):
+      s.i===593?(dir>0?[93.01,-216.65]:[-120.34,-210.86]):null;
+    const x=fixed?fixed[0]:dir>0?91:-118;
     const gap=s.i===586||s.i===588?(dir>0?3.9:3.6):
       s.i===590||s.i===591?3.45:s.i===587&&dir>0?3.8:3.18;
-    const z=s.i===585?(dir>0?45.1:59.6):s.axis(x)-dir*gap,y=W.ground(x,z);
-    const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=dir*Math.PI/2;
+    const z=fixed?fixed[1]:s.axis(x)-dir*gap,y=W.ground(x,z);
+    const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=s.i===593&&dir>0?1.084:dir*Math.PI/2;
+    const nx=Math.sin(turn),nz=Math.cos(turn),yaw=turn-dir*Math.PI/2;
     for(const side of [-1,1])
-      W.cyl('metal',x,y-.1,z+side*.073,.031,2.61,'#263432',9);
-    W.solid(x,z,.07,.21);
+      W.cyl('metal',x-side*nz*.073,y-.1,z+side*nx*.073,.031,2.61,'#263432',9);
+    W.solid(x,z,.07,.21,yaw);
     if((dir<0)===westExit){
       noEntry(W,x+dir*.069,y+2.33,z,turn);
       // Both exit views show the corners of a triangular backing plate.
@@ -42,16 +51,16 @@ export function courtSigns(W,s){
       continue;
     }
     for(const [h,w,draw] of [[2.6,.72,straightAhead],[1.875,.676,speed20]]){
-      const X=x+dir*.055,Y=y+h;
-      W.sign?.('',X+dir*.012,Y,z,turn,w,w,{draw,streetPlate:true,pixelsPerMetre:190,day:.05,glow:.16});
-      const center=metal.v(X,Y,z,-dir,0,0,0,0,...silver);
+      const X=x+nx*.055,Y=y+h,Z=z+nz*.055;
+      W.sign?.('',X+nx*.012,Y,Z+nz*.012,turn,w,w,{draw,streetPlate:true,pixelsPerMetre:190,day:.05,glow:.16});
+      const center=metal.v(X,Y,Z,-nx,0,-nz,0,0,...silver);
       for(let j=0;j<=32;j++){
-        const a=Math.PI*j/16;
-        const k=metal.v(X,Y+w*.5*Math.sin(a),z+w*.5*Math.cos(a),-dir,0,0,0,0,...silver);
+        const a=Math.PI*j/16,u=w*.5*Math.cos(a);
+        const k=metal.v(X-nz*u,Y+w*.5*Math.sin(a),Z+nx*u,-nx,0,-nz,0,0,...silver);
         if(j)metal.tri(center,k-1,k);
       }
       for(const d of [-.146,.146])
-        W.box('metal',x+dir*.031,Y+d,z,.049,.036,.458,'#676e6c');
+        W.box('metal',x+nx*.031,Y+d,z+nz*.031,.049,.036,.458,'#676e6c',yaw);
     }
   }
 }

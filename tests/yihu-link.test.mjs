@@ -117,7 +117,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
     }})};
   const items=yihuLink(site,compact);
-  assert.ok(digits>20&&boards===1&&walls.length===9);
+  assert.ok(digits>20&&boards===1&&walls.length===15);
   assert.ok(solids.some(([x,z,w])=>x===kiosk[0]&&z===kiosk[1]&&w===1.628));
   for(const {x,z} of items)clear(x,z,.17);
   for(const pt of [t=>drive.point(t*80,0),t=>gatePoint(0,t*8)]){

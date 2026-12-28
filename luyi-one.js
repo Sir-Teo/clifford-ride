@@ -107,6 +107,14 @@ export function pairWalk(pad,c,ground){
       pad.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.6,z*.6]),[.81,.78,.71]);
     }
   };
+  if(c.short){
+    const dir=c.north?1:-1,turn=c.z-1.58*dir;
+    const rect=(l,r,a,b)=>path(l,r,Math.min(a,b),Math.max(a,b));
+    rect(e.x-.758,e.x+.758,e.z+.56*dir,turn);
+    rect(...(c.partner?[x+.769,e.x+.758]:[e.x-.758,x-.769]),turn,turn+.876*dir);
+    if(!c.partner)rect(x-.769,x+.769,turn,c.end);
+    return;
+  }
   const turn=c.z-2.78;
   path(e.x-.803,e.x+.803,e.z+e.run-.105,turn);
   path(...(c.partner?[x+.862,e.x+.803]:[e.x-.803,x-.862]),turn,turn+1.32);

@@ -1,6 +1,6 @@
 // 绿怡一街 runs through the garden gap. Fit the road between both rows of
 // four-storey houses, keeping the original junctions and carriageway width.
-import {roadProfile,streetTints} from './road-wear.js';
+import {courtProfile,courtShoulder} from './cuiyi-shoulder.js';
 
 const old='-1015,582,1061,485';
 const line=[-1015,582,-975,577,-938,567,-836,514,-800,500,-760,494,-711,492,
@@ -34,16 +34,30 @@ export function southStair(l){
     return southSeams.find(x=>Math.abs(Math.abs(x-l.cx)-l.span/2)<.15);
 }
 
-export const tenthAxis=x=>-213.4+(x+129.2)*.8/227.6;
-// The south pour narrows against the last two garden walls.
-const edge=x=>3.21-.24*Math.min(1,Math.max(0,(x-37)/33));
+export const tenth=courtProfile(593,'绿怡十街',
+  [-1292,-2134,-1247,-2134,-1210,-2141,-1140,-2160,-1100,-2164,-400,-2167,
+    430,-2172,820,-2173,860,-2166,934,-2131,962,-2127,984,-2126],
+  [-103.6,-89.2,-74.8,-60.4,-46,-23.6,-1.4,20.8,50.8,79.4],
+  [-102.9,-88.5,-74.1,-59.7,-45.3,-22.9,-.7,21.5,51.55,80.1],[],5.92,5.74);
+export const tenthAxis=tenth.axis,isTenthStreet=tenth.fitted;
+export const tenthLine=B=>B.join()===tenth.before?tenth.line:B;
+// One stair per pair of shallow outlines. The kerb bends back to
+// the mapped junctions at the two ends of the block.
+export function tenthStair(l){
+  if(l?.roadIndex===593&&l.street===tenth.name&&l.type==='row')
+    return (l.door.nz>0?tenth.north:tenth.south).find(x=>Math.abs(Math.abs(x-l.cx)-l.span/2)<.11);
+}
+tenth.left=-119.5;tenth.right=85;
+tenth.edge=x=>Math.min(5.67+.21*Math.min(1,Math.max(0,(x+50)/70)),2.34+Math.min(x+119.5,85-x)*1.305);
+tenth.drains=[-108.24,-70.6,-29.87,11.1,46.33,74.28];
 export function tenthCut(x,z,i){
-  return i===593&&x>=-118&&x<=82&&z>tenthAxis(x);
+  return i===593&&x>=tenth.left&&x<=tenth.right&&
+    (z>tenthAxis(x)||tenth.north.some(u=>Math.abs(u-x)<1.25));
 }
 export function tenthLift(x,z){
-  if(x< -118||x>82||z< -212||z> -209)return 0;
+  if(x<tenth.left||x>tenth.right||z< -216||z> -207)return 0;
   const u=z-tenthAxis(x);
-  return u>=2.27&&u<=edge(x)?.13:0;
+  return u>=2.24&&u<=tenth.edge(x)?.13:0;
 }
 
 // The western panoramas show pairs of low exposed pipe runs beside the
@@ -67,50 +81,17 @@ function meters({ground,cyl,box},c,x){
 }
 
 export function tenthShoulder(site,courts){
-  const {roads,buf,ground,box,cyl,lin,drawDrain}=site,r=roads[593];
-  if(r?.n!=='绿怡十街'||r.w!==4.6||r.p.join()!=='-129.2,-213.4,98.4,-212.6')return;
-  const p=(x,u,h)=>[x,ground(x,tenthAxis(x)+u)+h,tenthAxis(x)+u];
-  const C=lin(streetTints.service),code=roadProfile(r,10);
-  const lip=buf('plain',-18,-211),grey=lin('#817c71'),uv=[[0,0],[1,0],[1,1],[0,1]];
-  const riser=(a,b,A,B,n)=>lip.quad(p(a,b,-.08),p(A,B,-.08),p(A,B,.13),p(a,b,.13),n,uv,grey);
-  riser(-118,2.27,-118,edge(-118),[-1,0,0]);
-  riser(82,edge(82),82,2.27,[1,0,0]);
-  const lane=buf('lane',-18,-211),gates=courts.filter(c=>!c.north);
-  // Share the longitudinal joints and road grain with the original slab.
-  // Tuck the inner lip below the lane to prevent flicker at the overlap.
-  for(let j=0;j<=200;j++){
-    const x=-118+j;
-    if(j)riser(x-1,edge(x-1),x,edge(x),[0,0,1]);
-    for(const u of [2.27,edge(x)]){
-      const i=lane.v(...p(x,u,u===2.27?.125:.13),0,1,0,u,Math.hypot(x+129.2,tenthAxis(x)+213.4),...C);
-      lane.C[4*i+3]=code;
-      if(j&&u>2.27)lane.tri(i-3,i-2,i,i-3,i,i-1);
-    }
-  }
-  // Leave the concrete flush in front of each porch. To the east the
-  // garden wall itself nearly meets the parking shoulder.
-  for(const c of gates){
-    if(c.left>25)break;
-    for(const [a,b] of [[c.left,c.x-1.12],[c.x+1.12,c.right]]){
-      if(b-a<.36)continue;
-      const n=Math.ceil((b-a)/1.32),w=(b-a)/n;
-      for(let i=0;i<n;i++){
-        const x=a+(i+.5)*w;
-        box('plain',...p(x,3.278,-.017),w-.012,.25,.148,'#a49e90',-.00351);
-      }
-    }
-  }
+  const {roads,ground,box,cyl}=site;
+  if(!isTenthStreet(roads[593]))return;
+  courtShoulder(site,tenth);
   for(const [north,x] of [[false,-106.37],[false,-99.24],[true,-99.6],[false,-92.05],[true,-86.41],[false,-77.65]]){
     const c=courts.find(g=>g.north===north&&g.left<x&&g.right>x);
     if(c)meters(site,c,x);
   }
-  // Slots beside the southern parking row and the small round service
-  // cover near the western gates. World.streetDrains serves the north.
-  for(const x of [-107.87,-70.6,-29.87,11.1,46.33])
-    drawDrain(buf('kerb',x,-210),(a,b)=>p(x+a,edge(x)-.625+b,.142));
   const x=-90.76;
-  cyl('metal',...p(x,2.727,.124),.294,.021,'#48443c',18);
-  cyl('metal',...p(x,2.727,.145),.251,.008,'#666155',18);
+  const p=(u,h)=>[u,ground(u,tenthAxis(u)+2.727)+h,tenthAxis(u)+2.727];
+  cyl('metal',...p(x,.124),.294,.021,'#48443c',18);
+  cyl('metal',...p(x,.145),.251,.008,'#666155',18);
   for(const s of [-1,1])
-    box('metal',...p(x+s*.158,2.727,.153),.035,.005,.074,'#272722');
+    box('metal',...p(x+s*.158,.153),.035,.005,.074,'#272722');
 }

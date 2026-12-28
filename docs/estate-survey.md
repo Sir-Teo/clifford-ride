@@ -38,6 +38,8 @@ Follow [the side drive by booth 129](yiyun-street.md) into 倚云居, then compa
 
 Ride downhill to [the two shuttle bays beside 半山会所](club-street.md), visit [the six garden gates on 绿怡南路](luyi-one.md) and [the shelter at 绿怡一街](luyi-first-stop.md), then take [the private drive behind 倚湖湾 16座](yihu-link.md).
 
+Walk between the hedges to [the low garden bridge in 倚云居](yiyun-pools.md). Compare [绿怡十街 and its twenty garden gates](luyi-ten.md) with [both of its junctions](luyi-tenth-stop.md), then descend [the ramp beside 倚湖湾 16座](yihu-garage.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

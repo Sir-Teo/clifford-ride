@@ -15,4 +15,4 @@ The [kerb plan](../club-parking.js) has seven rows, 30 slots and 29 parked cars.
 
 ## Checks
 
-Run `node --test tests/club-street.test.mjs tests/crescent-club.test.mjs tests/drains.test.mjs`. The checks cover estate containment, the open approach to the booth, the parked models, the pool stair, crossing landings, sign orientation and road contact on the slope.
+Run `node --test tests/club-street.test.mjs tests/crescent-club.test.mjs tests/drains.test.mjs`. The checks cover estate containment, the open approach to the booth, the parked models, the [path to the pool](yiyun-pools.md), crossing landings, sign orientation and road contact on the slope.

@@ -65,7 +65,7 @@ test('both shuttle boxes, the cream booth and the pool walk stay on the estate s
   }
 });
 
-test('all models fit the marked spaces and avoid the pool stair and the adjacent gate',()=>{
+test('all models fit the marked spaces and avoid the pool walk and the adjacent gate',()=>{
   const blocked=obstructedParking(D.items);
   assert.equal(cars.length,29);
   for(const q of cars){

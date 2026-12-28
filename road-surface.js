@@ -22,6 +22,7 @@ export function setSurface(terrain,bounds,causeways,path){
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export function ground(x,z){
   let y=grid(x,z);
+  if(terr.garden&&x> -1150&&x< -1078&&z>452&&z<596)y+=terr.garden.offset(x,z);
   if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y);
   for(const c of cause){
     if(x<=c.x0||x>=c.x1||z<=c.z0||z>=c.z1)continue;

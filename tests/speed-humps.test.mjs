@@ -249,7 +249,7 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
 });
 
 test('two impacts even at sprint speed, oblique angles, in reverse and at 20 Hz',()=>{
-  for(const s of [strips.find(s=>s.r.i===192&&s.d===184.5),...strips.filter(s=>s.table||s.apron||[585,586,588,595,597].includes(s.r.i))])
+  for(const s of [strips.find(s=>s.r.i===192&&s.d===184.5),...strips.filter(s=>s.table||s.apron||[585,586,588,593,595,597].includes(s.r.i))])
   for(const dt of [.05,.016])for(const speed of [1.2,5.6,11.5,-1.2])for(const angle of [0,.41]){
     const h=Math.atan2(s.tx,-s.tz)+angle;
     const hits=[],response=wheelResponse(lift,()=>hits.push(distance));
@@ -363,6 +363,8 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[18,18,18,18,18,22,36,18,18,18,18,18,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
   const band=all.find(t=>!t.table&&t.r.i===593);
   assert.equal(band.r.n,'绿怡十街');
+  assert.deepEqual(stations(593,'x'),[80]);
+  assert.equal(band.d,209.5);
   assert.equal(band.diagonal,true);
   assert.equal(band.count,22);
   assert.equal(all.filter(t=>t.r.n==='绿怡东路').length,4);
