@@ -32,7 +32,15 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   const photo=$('mapPhoto');
   photo.onclick=()=>{
     if(!selected?.photo||cycle.rider)return;
-    try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
+    // A street or park pin can open a scene some distance from its label.
+    // Keep the camera eye available even if 3D never reaches its first frame.
+    const eye=places.all.find(p=>p.type==='photo'&&p.photo===selected.photo);
+    try{
+      sessionStorage.setItem('clifford-map-zoom',String(view.s));
+      if(eye)sessionStorage.setItem('clifford-camera-origin',JSON.stringify({
+        photo:eye.photo,position:viewHash('explore',eye.x,eye.z,view.s)
+      }));
+    }catch{}
     visitScene(selected.photo);
   };
   const pointers=new Map();

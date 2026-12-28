@@ -478,7 +478,18 @@ async function start(){
     sessionStorage.removeItem('clifford-ride-active');
   }catch{}
   const explore=preference==='explore'||(!preference&&(!location.hash||location.hash.startsWith('#explore/')));
-  const mapEntry=/^#(bike|air)\//.test(location.hash);
+  // A map-launched photo has a named hash, unlike an aerial or bike link.
+  // Its origin alone never triggers recovery on a normal first visit.
+  const cameraKey='clifford-camera-origin';
+  function clearCamera(){try{sessionStorage.removeItem(cameraKey)}catch{}}
+  let cameraOrigin;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(cameraKey));
+    if(preference==='compact'&&saved?.photo===location.hash&&saved.position.startsWith('#explore/'))
+      cameraOrigin=saved.position;
+  }catch{}
+  if(!cameraOrigin)clearCamera();
+  const mapEntry=cameraOrigin||(/^#(bike|air)\//.test(location.hash)?location.hash:null);
   const loadMap=()=>import('./map-ride.js');
   function recover(position,reason){
     // A normal navigation fires pagehide and clears the checkpoint. A killed
@@ -490,10 +501,14 @@ async function start(){
     // checkpoint directly to the local map for those tabs.
     document.body.dataset.mapRecovery=reason;
     document.body.dataset.mapPosition=position;
+    if(cameraOrigin){
+      clearCamera();
+      try{sessionStorage.setItem('clifford-map-camera',location.hash)}catch{}
+    }
     try{history.replaceState(null,'',target.href)}catch{}
   }
   if(!explore&&preference!=='map'&&(last||interrupted&&mapEntry))
-    recover(last||location.hash,'interrupted');
+    recover(last||mapEntry,'interrupted');
   if(explore||last||preference==='map'||interrupted||(!preference&&navigator.deviceMemory<=2)){
     if(explore||last)screen.querySelector('[data-mode="explore"]').hidden=true;
     screen.querySelector('[data-mode="map"]').hidden=true;
@@ -503,11 +518,12 @@ async function start(){
   const canvas=document.getElementById('view');
   if(!canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'})){
     if(mapEntry){
-      recover(location.hash,'no-webgl');
+      recover(mapEntry,'no-webgl');
       return loadMap();
     }
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
+  if(cameraOrigin)addEventListener('pagehide',clearCamera,{once:true});
   return import('./app.js');
 }
 start().catch(showFailure);
