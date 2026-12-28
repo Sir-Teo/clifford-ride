@@ -42,6 +42,7 @@ import {letterVerge} from './wonderland-letters.js';
 import {clearTableParking} from './luyi-tables.js';
 import {surveyLook} from './survey-camera.js';
 import {qianseMart,martVerge} from './qianse-mart.js';
+import {fuyinMart,martAccess,martGround} from './fuyin-mart.js';
 import {playFloor,playTerrace} from './qianse-play.js';
 import {gardenWall,edgeVerge} from './qianse-edge.js';
 import {courtEntrance,courtVerge} from './qianse-court.js';
@@ -695,6 +696,7 @@ const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
 westCheckpoint(compactSite(S));
 const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
+fuyinMart({...compactSite(S),compact});
 laneSky.add(W.tops,extraRoofs);
 PO.setStreetSky(laneSky.finish());
 courtEntrance(compactSite(S));
@@ -778,7 +780,7 @@ const surf=(x,z)=>{
     D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
     hospitalDatum?Math.max(courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
-    D.west?westLift(x,z,W.ground):0,westParkLift(x,z),
+    D.west?westLift(x,z,W.ground):0,westParkLift(x,z),martGround(x,z,W.ground),
     D.estatesSchool?estatesLift(x,z,W.ground):0,
     D.cultureClub?cultureClubLift(x,z,W.ground):0,
     D.hilltop?hilltopLift(x,z,W.ground):0,
@@ -849,6 +851,8 @@ for(let i=0;i<D.items.length;i++){
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;
+  // The planted pool and the island at 福华二街 supply their own canopy.
+  if(D.aqu&&D.bqu&&k<=2&&x>=6070&&x<=6360&&z>=-5340&&z<=-4960)continue;
   letterVerge(t,W.roads[288]);
   if(keepItem(t))items.push(t);
 }
@@ -896,6 +900,7 @@ gateVerge(items,W.roads[580]);
 if(W.D.suitesSite)poolVerge(items);
 zhongyunTrees(items,W.roads);
 martVerge(items);
+martAccess(items);
 courtVerge(items);
 edgeVerge(items);
 items.push(...playPlants,...wenxing.plants);

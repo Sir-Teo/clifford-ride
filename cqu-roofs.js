@@ -4,6 +4,8 @@
 //
 // . exposed terrace, ? unresolved, p pale, b blue-grey, t buff, r russet.
 // The visible patch is evidence for a cover, not for the walls beneath.
+import {wallSeed} from './architecture.js';
+
 const terraceRuns=[
   // Strip 2. The centre hatch is the one unambiguous alignment here.
   [32,'?? b? .. ?? ?b'], [37,'b? ?? .. ?p ?p'],
@@ -88,13 +90,20 @@ for(const [start,row] of terraceRuns)row.split(' ').forEach((pair,j)=>{
 });
 const finishes={p:'#e3e1d5',b:'#b1c3c9',t:'#d3bfa7',r:'#af7762'};
 
+export function terraceColour(s){
+  return ['#a6a7a1','#949691','#96958d','#a3a39c','#908f89'][wallSeed(s.seed,34)%5];
+}
+
+export function terraceHatch(s){
+  if(s.n===2&&[34,39,44,49].includes(s.index))return 8.26;
+  return s.n>=9&&s.n<=11?8.42:5.36;
+}
+
 export function terraceSurvey(s){
   if(s.pitched||s.n<2||s.n>21)return;
   const pair=covers.get(s.index);
   if(!pair)return;
-  const centre=s.n===2&&[34,39,44,49].includes(s.index);
-  const hatch=centre?8.26:s.n>=9&&s.n<=11?8.42:5.36;
-  return {hatch,west:finishes[pair[0]]??pair[0],east:finishes[pair[1]]??pair[1]};
+  return {hatch:terraceHatch(s),west:finishes[pair[0]]??pair[0],east:finishes[pair[1]]??pair[1]};
 }
 
 // Pitched strips east of the flats. Replace only the affected half,

@@ -19,12 +19,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 56 rubber strips and 106 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,162);
+test('all 60 rubber strips and 108 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,168);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,106);
+  assert.equal(strips.filter(s=>s.table).length,108);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -286,7 +286,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const {luyiTables}=await import('../luyi-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const all=luyiTables(W.roads,crossings);
-  assert.equal(all.length,109);
+  assert.equal(all.length,115);
   assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612,843,867,1158,1182,1242,1308]);
   assert.deepEqual(all.filter(t=>t.r.i===698).map(t=>Math.round(t.z)),[70,-95,-344]);
   assert.deepEqual(all.filter(t=>t.r.i===48).map(t=>Math.round(t.x)),[1062,1100,1127,1128,1116,1112,1136,1170,1170]);
@@ -303,7 +303,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(20,'x'),[-857,-642,-597]);
   assert.deepEqual(stations(647,'x'),[-187,-331]);
   assert.ok(strips.filter(s=>[17,18].includes(s.r.i)).every(s=>s.table));
-  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[22,36,...Array(16).fill(22),34,34,34,18,18]);
+  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[22,36,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
   const band=all.find(t=>!t.table);
   assert.equal(band.r.n,'绿怡十街');
   assert.equal(band.diagonal,true);
@@ -316,6 +316,32 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
     assert.equal(conflict.length,all.length-1);
     const pose=all.find(s=>s.r===t.r&&s!==t);
     if(pose)assert.ok(conflict.some(u=>u.r===pose.r&&u.d===pose.d));
+  }
+});
+
+test('福荫路 changes from four narrow bands to two broad tables, with two wheel contacts in each lane',()=>{
+  const row=strips.filter(s=>s.r.i===9).sort((a,b)=>a.z-b.z);
+  assert.deepEqual(row.map(s=>[Math.round(s.z),s.count,s.table]),[
+    [-564,38,false],[-399,38,false],[-129,38,false],[72,38,false],[102,12,true],[282,12,true]
+  ]);
+  const mart=row[3],south=row[4];
+  const junction=W.at(W.roads[4],504)[1],edge=W.roads[4].w/2;
+  assert.ok(mart.z>70&&mart.z<76.5&&mart.diagonal);
+  assert.ok(mart.z+.175<junction-edge&&south.z-.94>junction+edge&&south.centred);
+  for(const s of row)for(const dir of [-1,1]){
+    const across=dir*1.7,h=Math.atan2(dir*s.tx,-dir*s.tz);
+    close(lift(...s.point(.52,across)),s.table?.025:0);
+    const hits=[],ride=wheelResponse(lift,()=>hits.push(d));
+    let lo=0,hi=0,d=-3;
+    for(;d<=4;d+=.25){
+      const [x,z]=s.point(d*dir,across);
+      const {pitch}=ride({x,z,h},.05);
+      lo=Math.min(lo,pitch);
+      hi=Math.max(hi,pitch);
+    }
+    assert.equal(hits.length,2);
+    close(hits[1]-hits[0],1.49,.25);
+    assert.ok(lo<-.002&&hi>.002);
   }
 });
 
@@ -355,7 +381,7 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
       assert.ok(Math.abs(t.tx*u+t.tz*v)>3.65||Math.abs(t.tx*v-t.tz*u)>t.half+1.2);
     }
   }
-  assert.equal(shifted.length,24);
+  assert.equal(shifted.length,25);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
@@ -399,7 +425,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,91);
+  assert.equal(rows.length,93);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);

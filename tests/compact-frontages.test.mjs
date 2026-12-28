@@ -140,3 +140,46 @@ test('the lakeside approaches and E parking share surveyed trees, paths and car 
   for(let i=casements;i<nv-78*8;i++)assert.equal(C[4*i+3]&3,3);
   assert.ok(cells.pave.nv>5000&&cells.pave.nv<50000,cells.pave.nv);
 });
+
+test('compact roof sheet separates pitched clay, rough slabs and all 498 C区 stair terraces',()=>{
+  const {mats,cells}=build(),{image,generateMipmaps}=mats.compactRoof.map;
+  assert.equal(generateMipmaps,true);
+  assert.equal(image.data.length,256*256*2);
+  const byte=(x,y,k)=>image.data[2*(256*y+x)+k];
+  assert.equal(byte(38,38,0),255);
+  assert.ok(byte(5,0,0)<byte(5,8,0)); // shadow under the overlapping course
+  assert.ok(byte(16,8,0)<byte(21,8,0)); // trough and crown
+  const {U,P,nv}=cells.compactRoof;
+  const roof=new Map(),counts=new Map();
+  for(let i=0;i<nv;i++){
+    const u=U[i*2],v=U[i*2+1];
+    if(u<200)continue;
+    if(u===256){
+      assert.equal(v,0);
+      continue;
+    }
+    assert.ok(Math.abs(u-512)<8);
+    const key=[P[3*i].toFixed(2),P[3*i+2].toFixed(2)].join();
+    const band=Math.floor(v/32);
+    const hatch=[5.36,8.42,8.26][band];
+    counts.set(hatch,(counts.get(hatch)||0)+1);
+    const values=roof.get(key)||[];
+    values.push([u-512,v-32*band,hatch]);
+    roof.set(key,values);
+  }
+  let n=0;
+  for(const s of D.cqu.sites){
+    if(s.pitched)continue;
+    n++;
+    const h=[34,39,44,49].includes(s.index)?8.26:s.n>=9&&s.n<=11?8.42:5.36;
+    for(const [i,[x,z]] of s.p.entries()){
+      const key=[Math.round(x*100)/100,Math.round(z*100)/100].map(a=>a.toFixed(2)).join();
+      const u=(i===1||i===2?1:-1)*s.width/2;
+      assert.ok(roof.get(key)?.some(([a,b,c])=>
+        Math.abs(a-u)<.001&&Math.abs(b-(i<2?0:11.4))<.001&&c===h),s.index+' '+key);
+    }
+  }
+  assert.equal(n,498);
+  assert.equal(counts.get(8.26),4*4);
+  assert.equal([...counts.values()].reduce((a,b)=>a+b),n*4);
+});

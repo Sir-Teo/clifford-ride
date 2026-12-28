@@ -16,7 +16,8 @@ import {compactBayGlass} from './cqu-compact.js';
 import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
 import {compactGardenVilla} from './garden-compact.js';
-import {tileRepair} from './cqu-roofs.js';
+import {roofMaterial,slabVertices} from './compact-roof.js';
+import {tileRepair,terraceColour} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {showroomShell} from './showrooms.js';
 import {wenxingShell} from './wenxing.js';
@@ -144,20 +145,6 @@ function windows(high,night){
   compactRooms(m,high);
   night?.push([m,.82]);
   return m;
-}
-
-function roofMaterial(){
-  const {g,map}=sheet(128);
-  g.fillStyle='#f2f2f2';g.fillRect(0,0,128,128);
-  for(let i=0;i<128;i+=8){
-    g.fillStyle='#bfbfbf';g.fillRect(i,0,2,128);
-    g.fillStyle='#ffffff';g.fillRect(i+2,0,2,128);
-  }
-  for(let j=0;j<128;j+=16){
-    g.fillStyle='#0003';g.fillRect(0,j,128,2);
-    g.fillStyle='#fff8';g.fillRect(0,j+14,128,2);
-  }
-  return new T.MeshLambertMaterial({map,vertexColors:true,side:T.DoubleSide});
 }
 
 // North and south roof colours use the same aerial survey as terrace-roofs.
@@ -322,8 +309,9 @@ export function compactBlocks(tops,env){
     }
     if(y===undefined){
       y=top;
-      const rc=lin(st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
-      for(const [x,z] of p)R.v(x,y,z,0,1,0,x/16,z/16,...rc);
+      const stair=row?.kind==='cqu'&&!site.pitched?site:null;
+      const rc=lin(stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
+      slabVertices(R,p,y,rc,stair);
       for(const [a,b,c] of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[]))
         R.tri(start+a,start+b,start+c);
     }

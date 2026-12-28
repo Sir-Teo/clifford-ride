@@ -40,3 +40,18 @@ test('Pages map keeps every route, elevation sample and building outline',()=>{
     assert.deepEqual(elevation(trip).samples,samples);
   }
 });
+
+test('the two Fuyin Road shops share a searchable roof and the correct street approach',async()=>{
+  const {catalogue}=await import('../explore-places.js');
+  const {fuyinRing}=await import('../fuyin-mart-plan.js');
+  const map=restoreMap(structuredClone(baked));
+  const places=catalogue(map,baked.pins);
+  const [shop]=places.search('Fuyin Road · Convenience store');
+  assert.equal(shop.zh,'福荫路 · 便利店');
+  assert.equal(places.search(shop.zh)[0],shop);
+  assert.equal(shop.entrance.n,'福荫路');
+  assert.equal(shop.floors,1);
+  assert.equal(map.D.floorsByRoof[shop.id],1);
+  assert.deepEqual(map.footprints[shop.id],fuyinRing);
+  assert.deepEqual([shop.x,shop.z],[399.5,59.65]);
+});

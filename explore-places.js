@@ -72,11 +72,12 @@ export function catalogue({D,roads,box},pins){
     if(p)add({zh,en,x:p.x,z:p.z,type:'ride',start});
   }
   for(const [zh,x,z,floors,id] of D.buildings){
-    const en=zh==='绿怡花园十八街2号'?'No. 2 · Lüyi 18th Street':undefined;
+    const villa=zh==='绿怡花园十八街2号',mart=zh==='福荫路 · 便利店';
+    const en=villa?'No. 2 · Lüyi 18th Street':mart?'Fuyin Road · Convenience store':undefined;
     // The villa faces 18th Street. Its side lane happens to be closer.
-    const entrance=en?street.get('绿怡花园十八街'):undefined;
+    const entrance=villa?street.get('绿怡花园十八街'):mart?street.get('福荫路'):undefined;
     const building={zh,en,x,z,floors,id,entrance,type:'building'};
-    if(en){
+    if(villa){
       building.photo='#no2';
       building.start='#turn18';
     }

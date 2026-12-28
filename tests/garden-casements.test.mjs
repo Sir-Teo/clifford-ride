@@ -4,6 +4,7 @@ import {Buf,lin,rng} from '../world.js';
 import {villas} from '../garden-lane.js';
 import {gardenVilla} from '../garden-villa.js';
 import {compactGardenVilla} from '../garden-compact.js';
+import {gardenRowGateHalf,gardenRowGateX} from '../garden-row-frontage.js';
 import {frontageIndex} from '../compact-frontages.js';
 import {scrollGate} from '../garden-iron.js';
 import roofs from '../data/compact.json' with {type:'json'};
@@ -49,15 +50,45 @@ test('compact roof slopes stop at all 96 eastern recesses and share the surveyed
     assert.ok(Math.abs(Math.max(...tiles.map(p=>p[1]))-t.top)<.0001);
     assert.ok(tiles.every(([x,,z])=>x<=v.x-v.rowPlan.jamb+.371||v.front*(z-v.z)<.771));
     assert.ok(vertices(home).some(([x,h,z])=>x>v.x+4.7&&h>t.lo+9&&Math.abs(z-v.z-.4*v.front)<.001));
-    assert.equal(home.nv,32);
+    assert.equal(home.nv,v.rowPlan.rail==='closed'?36:32);
     assert.ok(roof.I.subarray(0,roof.ni).every(i=>i<roof.nv));
     if(v.rowPlan.cover!=='open'){
       covers++;
-      assert.ok(points.slice(-2).every(([,h,z])=>h<t.top-v.rowPlan.rise&&v.front*(z-v.z)>2.8));
+      assert.ok(points.slice(-2).every(([,h,z])=>h<=t.top-v.rowPlan.rise+.0001&&v.front*(z-v.z)>2.8));
     }
     assert.equal(roof.nv,v.rowPlan.cover==='open'?32:34);
   }
   assert.deepEqual([houses,covers],[96,59]);
+});
+
+test('compact doors face their gates and all five sunrooms wrap the corner under a flat cap',()=>{
+  const lookup=frontageIndex({},roofs);
+  let closed=0;
+  for(const t of roofs){
+    const v=lookup(t)?.s;
+    if(!v||v.quarters)continue;
+    const home=new Buf(),roof=new Buf();
+    compactGardenVilla(v,t,home,roof,{ground:()=>t.lo,lin});
+    const walls=vertices(home),cap=vertices(roof);
+    // The door is centred in the second atlas column on the lower front.
+    const door=walls[8][0]+(.375-home.U[16])/(home.U[18]-home.U[16])*(walls[9][0]-walls[8][0]);
+    assert.ok(Math.abs(door-v.x-(1.18-v.rowPlan.jamb)/2)<.081);
+    assert.ok(Math.abs(door-gardenRowGateX(v))<gardenRowGateHalf(v));
+    if(v.rowPlan.rail!=='closed')continue;
+    closed++;
+    assert.deepEqual(walls[13],walls[16]);
+    assert.deepEqual(walls[14],walls[19]);
+    assert.deepEqual(cap.slice(28,30),walls.slice(16,18));
+    assert.equal(roof.N[28*4+1],-127);
+    for(let i=12;i<20;i++){
+      assert.equal(home.N[i*4+(i<16?0:2)],i<16?127:v.front*127);
+      assert.equal(home.C[i*4+3],home.C[12*4+3]);
+      assert.equal(Math.floor(home.U[i*2]*4),2);
+      assert.equal(Math.floor(home.U[i*2+1]*16/3),1);
+    }
+    assert.ok(cap.slice(-2).every(([,h,z])=>h===walls[19][1]&&v.front*(z-walls[19][2])>.16));
+  }
+  assert.equal(closed,5);
 });
 
 test('the scrolls mirror around the latch without projecting into the street',()=>{

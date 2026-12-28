@@ -21,7 +21,7 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5370,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5371,true,true,true,true]);
     const [pathEye,warehouse]=await page.evaluate(()=>[site.r[713].pose,site.b[135].above]);
     assert(Math.abs(pathEye[0]-464)<.01&&Math.abs(pathEye[1]-822.7)<.1);
     assert(warehouse[5]<70&&warehouse[4]>=80);

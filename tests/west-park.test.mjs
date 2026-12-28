@@ -23,9 +23,12 @@ const outside=(x,z,[cx,cz,w,d,yaw],margin=0)=>{
 test('the western roofs, map and survey agree and the lanes stay open',()=>{
   assert.equal(tops.length,14);
   assert.deepEqual(tops,westParkRoofs(W.ground));
-  assert.deepEqual(map.footprints.slice(-14),tops.map(t=>t.p));
+  const [x,z]=tops[0].p[0];
+  const start=map.footprints.findIndex(([[u,v]])=>u===x&&v===z);
+  assert.ok(start>=0);
+  assert.deepEqual(map.footprints.slice(start,start+14),tops.map(t=>t.p));
   assert.equal(map.D.floorsByRoof.length,map.footprints.length);
-  assert.deepEqual(map.D.floorsByRoof.slice(-14),tops.map(t=>t.floors));
+  assert.deepEqual(map.D.floorsByRoof.slice(start,start+14),tops.map(t=>t.floors));
   for(const {p} of tops)for(const [i,[x,z]] of p.entries()){
     const [a,b]=p[(i+1)%4];
     const n=Math.ceil(Math.hypot(a-x,b-z));

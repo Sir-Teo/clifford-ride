@@ -3,6 +3,7 @@
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {westParkRoofs} from '../west-park.js';
+import {fuyinRoof} from '../fuyin-mart.js';
 import {martSite} from '../qianse-mart.js';
 import {rideable,cruiseRoad} from '../navigation.js';
 
@@ -20,6 +21,7 @@ const lo=W.ground(x,z)+.43;
 roofs.push({p:[[x,z],[x+d,z],[x+d,z+l],[x,z+l]],name:'千色园 · 便利店',floors:1,
   top:lo+4.25,lo:lo-.7,st:0});
 roofs.push(...westParkRoofs(W.ground));
+roofs.push(fuyinRoof(W.ground));
 // Look up the actual runtime replacements on object identity. Displaced
 // roofs can have zero area in common with their old source ring.
 const replaced={};

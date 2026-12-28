@@ -58,6 +58,7 @@ import {makeMingjia} from './mingjia.js';
 import {makeYaofu} from './yaofu-tunnel.js';
 import {fulinRoad} from './fulin-road.js';
 import {nineteenthGarden} from './nineteenth-garden.js';
+import {fuhuaPool} from './fuhua-pool.js';
 import {eastPortals} from './east-portals.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
@@ -698,6 +699,7 @@ function northernApproaches(site){
   if(W.D.mingjia)lakeItems.push(...makeYaofu(site));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...fulinRoad(site));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...nineteenthGarden({...site,water}));
+  if(W.D.aqu&&W.D.bqu)lakeItems.push(...fuhuaPool({...site,water}));
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
   if(W.D.cqu)lakeItems.push(...cquAvenue(site));
   if(W.D.cqu)lakeItems.push(...fuyinRoad(site));
@@ -1226,4 +1228,4 @@ export function makeLandmarks(scene){
   schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();lake();M('lake');
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
-  {const x=617,z=-513,y=ground(x,z);if(roadGap(x,z)>9)fountain(x,z,9,1)}}
+}

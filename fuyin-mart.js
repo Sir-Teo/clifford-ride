@@ -1,0 +1,211 @@
+// 2017 street views from the junction of 福荫路 and 第十九街.
+// Positive x faces the ride. The two shopfronts share one roof.
+import {fuyinRing} from './fuyin-mart-plan.js';
+import {martFinish} from './qianse-shopfront.js';
+
+const [[back,north],[X],[,south]]=fuyinRing;
+const pale='#f4f1e9',trim='#aaa493',bronze='#423831',teal='#133e38';
+const level=ground=>ground(X,55)+.49;
+export function fuyinRoof(ground){
+  const y=level(ground);
+  return {p:fuyinRing,lo:y-.95,top:y+4.67,name:'福荫路 · 便利店',floors:1,st:0};
+}
+
+// Keep the raised paving and the bike on the same plane. The concrete
+// follows the crossfall of the Fuyin pavement below the shop step.
+export function martGround(x,z,ground){
+  if(z<41.76||z>78.19||x<back||x>411.25)return 0;
+  if(x<405.895)return level(ground)-ground(x,z);
+  return .277;
+}
+
+export function martAccess(items){
+  // Replace trees and parallel parking only within the historical
+  // projection. The lamp to the north and the avenue row stay put.
+  for(let i=items.length-1;i>=0;i--){
+    const {x,z,k}=items[i];
+    if(k!==3&&z>=40.5&&z<78.84&&x>394.28&&x<(k===4?413.7:411.35))
+      items.splice(i,1);
+  }
+  const light=[.83,.81,.77];
+  for(const [i,parkModel,c] of [[0,1,light],[6,5,light],[7,3,[.15,.10,.085]],
+    [8,6,[.50,.51,.47]],[9,0,light],[11,2,light]]){
+    items.push({x:408.61,z:43.26+(i+.5)*2.89,k:4,s:Math.PI/2+.041*Math.cos(i*6.98),
+      c,parkModel});
+  }
+  for(const [i,z] of [49.28,50.45,51.62,56.81,57.85,59.1].entries()){
+    items.push({x:407.42+.25*Math.cos(i),z,k:5,s:-1.35+.23*Math.sin(i*7),
+      c:[[.15,.25,.19],[.044,.035,.055],[.46,.55,.12],[.49,.07,.06]][i%4]});
+  }
+}
+
+function forecourt(W,y){
+  const {ground,buf,lin,box,solid}=W;
+  box('plain',400.4,y-.96,59.975,11,.96,36.43,'#b9b69f');
+  // Small diagonal flags, including the return to the south entrance.
+  const B=buf('pave',403,59);
+  B.quad([back,y+.004,41.76],[back,y+.004,78.19],[405.9,y+.004,78.19],[405.9,y+.004,41.76],
+    [0,1,0],[[0,0],[27,27],[35.16,18.84],[8.16,-8.16]],[.72,.81,.88]);
+  const p=(x,z,h)=>[x,ground(x,z)+.277+h,z];
+  const grid=(x,X,a,b,m,col,h=0)=>{
+    const q=[p(x,a,h),p(x,b,h),p(X,b,h),p(X,a,h)];
+    buf(m,x,a).quad(...q,[0,1,0],q.map(([x,,z])=>[(x-406)*.24,z*.24]),lin(col));
+  };
+  for(let j=0;j<12;j++){
+    const a=43.26+2.89*j,b=a+2.89;
+    grid(405.9,411.25,a,b,'plain','#99968e');
+    grid(405.9,411.2,a,a+.088,'plain','#e3e0cc',.009);
+    grid(411.11,411.2,a+.088,b,'plain','#e3e0cc',.009);
+  }
+  grid(405.9,411.2,77.84,77.94,'plain','#e3e0cc',.009);
+  // Gently return the bay ends to the tiled pavement.
+  for(const [a,b] of [[41.76,43.26],[77.94,78.19]])grid(405.9,411.25,a,b,'pave','#aaa8a3');
+  for(const [z,d] of [[41.76,-1],[78.19,1]]){
+    const u=d<0?411.25:405.9,v=d<0?405.9:411.25;
+    B.quad(p(u,z,-.42),p(v,z,-.42),p(v,z,0),p(u,z,0),[0,0,d],
+      [[0,0],[2,0],[2,.17],[0,.17]],[.39,.4,.4]);
+  }
+  for(let i=0;i<3;i++){
+    const x=409.68+.22*i,z=42.08+.47*i,Y=ground(x,z)+.277;
+    const c=i===2?'#285a89':'#303639';
+    box('plain',x,Y,z,.47,.81,.44,c);
+    box('plain',x,Y+.81,z,.52,.085,.5,c);
+    box('plain',x+.246,Y+.37,z,.02,.16,.12,'#c2c7bb');
+    solid(x,z,.48,.47);
+  }
+}
+
+function sandwich(W,y){
+  const {box,sign,cyl,solid}=W;
+  for(const [i,z] of [45.33,50.08].entries()){
+    box('plain',X+.128,y+2.68,z,.28,.661,4.47,teal);
+    sign(i?'SUBWAY':'赛百味',X+.274,y+3.006,z,Math.PI/2,3.61,.57,
+      {fg:i?['#f8f5e7','#f8f5e7','#f8f5e7','#f3ca38','#f3ca38','#f3ca38']:'#ffdc48',glow:1.24});
+    // A dark counter and pendant strips can be seen behind the panes.
+    box('plain',X-.89,y,z,.08,2.7,4.57,'#2e2a24');
+    box('plain',X-.48,y+.69,z,.69,.096,4.16,'#8b6344');
+    for(const k of [-1,1]){
+      box('martPearl',X-.47,y+2.34,z+k*.96,.086,.036,1.54,'#d6c98b');
+      for(let j=0;j<3;j++){
+        box('plain',X-.81,y+1.35,z+k*(.41+j*.635),.06,.46,.57,
+          ['#8b4939','#b9b29a','#728450'][j]);
+      }
+    }
+    box('metal',X-.06,y+1.98,z,.074,.049,4.48,bronze);
+    for(let j=-2;j<=2;j++)box('metal',X-.06,y,z+j*1.04,.079,2.7,.048,bronze);
+    if(!i)for(let k=0;k<4;k++){
+      const Z=43.85+k*.97;
+      box('plain',X-.101,y+.19,Z,.035,1.41,.88,['#819f90','#9d8ca0','#95878c','#9d997b'][k]);
+      for(let j=0;j<4;j++)box('plain',X-.079,y+.84+j*.125,Z,.019,.061,.606,'#dedaca');
+    }
+  }
+  // Rail over the small terrace on the north side. Leave the
+  // entrance and the cafe tables to the south of the ramp clear.
+  for(let j=0;j<=22;j++)box('metal',405.67,y,43.19+j*.194,.034,.91,.03,'#bdbcb0');
+  box('metal',405.67,y+.91,45.324,.064,.053,4.38,'#cfcdbd');
+  solid(405.67,45.324,.064,4.38);
+  for(const z of [48.7,50.83]){
+    cyl('metal',405.04,y,z,.067,.72,bronze);
+    cyl('plain',405.04,y+.72,z,.363,.057,'#906442',16);
+    for(const d of [-1,1]){
+      box('plain',405.04,y+.42,z+d*.56,.43,.084,.41,'#83523c');
+      box('plain',405.04,y+.43,z+d*.73,.43,.45,.057,'#87543a');
+      for(const k of [-1,1])box('metal',405.04+k*.16,y,z+d*.56,.035,.42,.06,bronze);
+    }
+    solid(405.04,z,.69,1.52);
+  }
+}
+
+export function fuyinMart(W){
+  const {ground,box,solid,sign,tops,mats,buf,lin,cyl,ball}=W;
+  const y=level(ground),roof=fuyinRoof(ground);
+  tops.push(roof);
+  solid((back+X)/2,(north+south)/2,X-back,south-north);
+  forecourt(W,y);
+  const wall=mats.bquTile?'bquTile':'plain';
+  const slab=(x,h,z,w,H,d,c=pale,m=wall)=>box(m,x,y+h,z,w,H,d,c);
+  slab(398.95,0,59.65,8.1,3.99,33.7);
+  slab(403.55,3.21,59.65,1.1,.78,33.7);
+  slab(399.5,3.99,59.65,9.39,.114,33.85,trim);
+  // Recess the entry tile and raise the sign above the shared parapet.
+  slab(401.8,4.104,54.39,4.64,.456,4.18);
+  slab(401.8,4.56,54.39,4.78,.11,4.31,trim);
+  const print=martFinish(W,X,y,0);
+  for(const z of [42.98,47.7,52.38,56.38,60.53,64.74,68.81,72.93]){
+    slab(403.7,0,z,.8,3.28,.367);
+    slab(404.235,2.565,z,.23,.28,.12,bronze,'metal');
+    slab(404.235,2.612,z,.239,.167,.131,'#ded2aa','martPearl');
+  }
+  sandwich(W,y);
+  // South shop. Reuse the estate's glass and shelf stock, mirrored
+  // in world space so the lettering reads correctly from the east.
+  for(const [i,a] of [56.38,60.53,64.74,68.81].entries()){
+    const b=[60.53,64.74,68.81,72.93][i];
+    slab(403.75,.01,(a+b)/2,.47,.391,b-a,trim);
+    for(let j=0;j<3;j++){
+      const L=a+.16+(b-a-.32)*j/3,R=a+.16+(b-a-.32)*(j+1)/3;
+      print(R,.401,.135,L-R,0,2.81,[((j+i)%3)*338+3,4,331,501],'#e4e6dd',true);
+      slab(X-.09,.38,L,.083,2.85,.054,bronze,'metal');
+    }
+    slab(X-.092,2.46,(a+b)/2,.073,.043,b-a,bronze,'metal');
+    slab(X-.092,.4,(a+b)/2,.073,.058,b-a,bronze,'metal');
+    slab(X-.093,2.81,(a+b)/2,.074,.049,b-a,'#fff5ae','martPearl');
+    slab(X+.72,3.041,(a+b)/2,1.71,.077,b-a,teal,'plain');
+    for(let j=0;j<5;j++)
+      slab(X+.7,2.966,a+j*.83,1.7,.078,.031,'#314e4a','metal');
+  }
+  slab(403.55,0,74.69,1.1,3.42,3.62);
+  // The dark end canopy and perpendicular blue sign mark the corner
+  // seen past the speed table on Nineteenth Street.
+  slab(399.34,2.49,76.91,9.53,.39,.84,teal,'plain');
+  for(const x of [395.8,397.37,398.94]){
+    slab(x,1.99,76.52,.71,.42,.061,bronze,'plain');
+    slab(x,2.399,76.63,.83,.058,.38);
+  }
+  for(const [i,z] of [43.1,76.18].entries()){
+    const d=i?1:-1;
+    slab(404.62,3.35,z,1.25,.047,.055,bronze,'metal');
+    const B=buf('martFront',404.8,z);
+    for(let k=0;k<24;k++){
+      const start=B.v(404.89,y+3.07,z,0,0,d,160/1024,1-683/1024,1,1,1);
+      for(const j of [k,k+1]){
+        const a=j*Math.PI/12,u=Math.cos(a),v=Math.sin(a);
+        B.v(404.89+d*.409*u,y+3.07+.409*v,z,0,0,d,(160+150*u)/1024,1-(683-150*v)/1024,1,1,1);
+      }
+      B.tri(start,start+1,start+2);
+    }
+  }
+  for(let i=0;i<4;i++){
+    const z=79.14+.031*Math.cos(i*4);
+    box('hedge',395.6+1.7*i,ground(396,z)-.12,z,1.77,1.13+.061*Math.sin(i),1.21,[.81,1.04,.67]);
+  }
+  solid(398.15,79.14,6.85,1.19);
+  for(const [z,c] of [[74.06,'#306546'],[75.35,'#377e8a']]){
+    slab(404.132,.92,z,.052,1.17,.83,trim,'metal');
+    slab(404.17,1.011,z,.03,1.01,.72,c,'plain');
+    for(let k=0;k<5;k++)slab(404.199,1.17+k*.161,z,.031,.05,.49,pale,'plain');
+  }
+  // The raised centre has a yellow ribbon, broad blue panel and doors
+  // behind the tiled piers. Use a descriptive label for the indistinct text.
+  slab(404.15,2.38,54.38,.24,1.42,3.68,'#175088','plain');
+  sign('便利店',404.283,y+3.292,54.38,Math.PI/2,2.96,.817,
+    {fg:['#8aac63','#e36e53','#ffce50'],glow:1.04});
+  sign('PRIME MART',404.29,y+2.553,54.38,Math.PI/2,3.68,.355,
+    {bg:'#eabe33',fg:'#343124',glow:.91});
+  slab(404.57,3.76,54.38,1.42,.115,4.27);
+  print(56.2,.063,.72,-3.65,0,2.37,[678,2,331,502],'#e9e1cd',true);
+  for(const z of [52.62,54.38,56.15])slab(403.46,.06,z,.085,2.37,.072,'#bab7a5','metal');
+  for(const z of [54.23,54.53])slab(403.55,.79,z,.073,.61,.039,trim,'metal');
+  slab(404.38,0,54.38,1.39,.021,2.17,'#873332','plain');
+  slab(405.11,0,52.71,.59,.076,.81,bronze,'metal');
+  slab(405.11,.03,52.71,.07,1.64,.831,'#ac3867','plain');
+  for(let j=0;j<6;j++)slab(405.16,.39+.161*j,52.71,.028,.117,.737,'#dddac9','plain');
+  // A purple parasol amongst the scooters and the small yellow ride.
+  const Y=ground(407.64,57.85)+.277;
+  cyl('metal',407.64,Y+.62,57.85,.016,1.37,trim);
+  cyl('plain',407.64,Y+1.94,57.85,.847,.308,'#9753bd',9,.041);
+  cyl('plain',404.92,y,60.39,.34,.295,'#385879',12);
+  ball('plain',404.92,y+.557,60.39,.351,'#e2b621');
+  ball('plain',404.92,y+.962,60.39,.267,'#b63928');
+  solid(404.92,60.39,.66,.66);
+}

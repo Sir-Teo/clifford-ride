@@ -4,7 +4,7 @@ import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
-import {terraceSurvey,tileRepair} from './cqu-roofs.js';
+import {terraceColour,terraceHatch,terraceSurvey,tileRepair} from './cqu-roofs.js';
 
 const white='#fafaf5',stone='#d3d1c7',shadow='#aca99f',silver='#a9acaa',steel='#414342';
 const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]];
@@ -417,7 +417,7 @@ function terrace(k,s,rnd){
   // The slab in the aerial is dull grey with a dark line running
   // inside the pale upstand. Keep one continuous texture across it.
   const seed=wallSeed(s.seed,34);
-  const color=['#a6a7a1','#949691','#96958d','#a3a39c','#908f89'][seed%5];
+  const color=terraceColour(s);
   const X=[-a,.64-a,a-.64,a],Z=[0,.57,recess-.57,recess];
   for(let i=0;i<3;i++)for(let j=0;j<3;j++){
     const rect=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]];
@@ -427,7 +427,7 @@ function terrace(k,s,rnd){
   }
   // Square hatch above the stair, usually nearer the street on the
   // broadest rows. Each canopy covers just one side of a stair.
-  const survey=terraceSurvey(s),z=survey?.hatch??(s.n>=9&&s.n<=11?8.42:5.36);
+  const survey=terraceSurvey(s),z=terraceHatch(s);
   const curb=top+.18+.012*(seed%7),half=.46+.021*((seed>>6)%5);
   block(0,top,z,1.37,curb-top,1.24,seed%3?stone:'#b3afa0');
   // A recessed pane inside a turned-up rim. The taper gives the lid

@@ -38,3 +38,11 @@ Each shared stair has two terrace halves in the [site model](../cqu-site.js). A 
 | **6–21** | **501** | **126** | **217** |
 
 The observations combine dates. A patch may be a resurfaced deck or a temporary shade. Colours, heights, walls beneath covers and the exact edges are estimates. The broad rows use a hatch centre 8.42 m from the rear wall. Elsewhere in strips 6–21 that distance is 5.36 m. The model keeps the existing stair counts and outlines, including at tree-covered ends where the last divider is hard to place.
+
+## Compact roofs
+
+[Look northwest across 十街](../index.html?quality=compact#survey/604/-221/285/-49/62/32), then [compare the shops and flats near the avenue](../index.html?quality=compact#survey/422/74/335/-63/65/45). All 498 flat stair sections of C区 now show a grey walking surface, a narrow pale edge, a darker strip inside it and a square hatch. The two roof modes use [the same palette and stair offsets](../cqu-roofs.js). The compact hatch and parapet are surface details. Full mode models the raised rim and recessed lid in geometry. Locations outside the clearest rows follow the neighbouring pattern.
+
+The [compact roof material](../compact-roof.js) keeps two finishes in one 256 px sheet. Broad mottling extends across adjoining concrete slabs. The sloping roofs use finer channels and overlapping courses along their own eaves. Compare the red roof runs, lighter rear terraces and changes of tone in the [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=25) and [湖畔豪庭 terraces](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=80). The previews show the overall finish. Individual tile dimensions, staining and the thickness of the pale edges are illustrative.
+
+Run `node --test tests/compact-frontages.test.mjs tests/cqu-*.test.mjs` to check each stair, including the direction of the street on either side of a court.
