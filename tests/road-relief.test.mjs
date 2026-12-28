@@ -95,13 +95,16 @@ for(const compact of [true,false])test('continuous '+(compact?'compact':'full')+
     const [j,rows,cols]=ranges[r.i];
     for(let i=j;i<j+rows*cols;i++){
       const x=X[i],z=Z[i];
-      if(Y[i]>grid(x,z)+.001)continue;
+      // Above the western climb both street meshes use the subdivided
+      // surface. The original 12 m grid no longer exists on this patch.
+      const floor=(r.i===12||r.i===13)&&x< -1290&&z>40&&z<118?W.ground(x,z):grid(x,z);
+      if(Y[i]>floor+.001)continue;
       // The tunnel builder subtracts these precise polygons before
       // rendering the separated ramps and carriageways.
       if(W.tunnel.cuts.some(c=>c.x-.001<=x&&x<=c.X+.001&&c.z-.001<=z&&z<=c.Z+.001&&
         c.sides.every(side=>side([x,0,z])>=-.001))){
         openings.add(r.i);cut++;
-      }else if(misses.length<10)misses.push([r.i,x,z,Y[i],grid(x,z)]);
+      }else if(misses.length<10)misses.push([r.i,x,z,Y[i],floor]);
     }
   }
   assert.deepEqual(misses,[]);

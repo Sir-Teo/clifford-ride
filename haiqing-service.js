@@ -1,6 +1,7 @@
 // 海晴居 west rows. The narrow side faces of the buildings beside 457
 // carry two service stacks between the taller white wings. See the
 // matching camera positions in docs/haiqing-service.md.
+import {byBridge} from './haiqing-bridge-plan.js';
 import {channelSide,exposedEnd} from './haiqing-channel-plan.js';
 import {byCircle} from './haiqing-circle-plan.js';
 import {sixth,uphill} from './haiqing-slope.js';
@@ -26,7 +27,7 @@ export const northEntry=s=>s.row==='A'&&(s.index===6&&s.lane?.i===457||
 export const laneNorth=s=>s.row==='E'&&s.lane?.i===462&&s.lane.c===8&&s.index>=57&&s.index<=60;
 export const southeast=s=>s.row==='F'&&s.lane?.i===462&&s.index>=70&&s.index<=73;
 export const byPool=s=>s.row==='C'&&s.lane?.i===468&&s.index===30;
-export const gardenEntry=s=>southEntry(s)||northEntry(s)||sixth(s)||southeast(s)||laneNorth(s);
+export const gardenEntry=s=>southEntry(s)||northEntry(s)||sixth(s)||southeast(s)||laneNorth(s)||byBridge(s);
 export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||gardenEntry(s)||uphill(s)||byCircle(s)||channelSide(s)||byPool(s);
 
 // Only the outer ends are exposed enough to resolve these details.

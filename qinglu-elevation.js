@@ -1,5 +1,6 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
+import {sixteenCrown,stairArch,stairWashing,balconyCrown,balconyRelief} from './cuiyi-crowns.js';
 import {serviceCourt,servicePanels} from './cuiyi-flanks.js';
 import {courtStair,courtLandings,courtTowels} from './cuiyi-stairs.js';
 import {southStair,tenthStair} from './luyi-streets.js';
@@ -40,7 +41,8 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const cols=cells.map((c,q)=>c==='balcony'?2:luyi&&side.kind!=='side'?0:
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
-    return {cells,cols,flank,pediment,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
+    return {cells,cols,flank,pediment,crown,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -140,12 +142,13 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
     }
     return;
   }
-  const glass=buf('foyer',cx,cz);
+  const glass=buf('foyer',cx,cz),paired=plan.crown==='pair';
   for(let j=0;j<plan.cells.length;j++){
     const cell=plan.cells[j],l=j*w,r=l+w,m=l+w/2;
     if(cell==='solid')continue;
     if(cell==='stair'&&plan.court){
-      courtLandings({Q,rail:buf('crossRail',cx,cz),P,course,panel,hi,top,m});
+      courtLandings({Q,rail:buf('crossRail',cx,cz),P,course,panel,hi,top,m,paired});
+      if(plan.crown==='arch')stairArch({Q,P,n,course,roof,m});
       continue;
     }
     if(cell==='stair'){
@@ -175,11 +178,22 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       }
     }
     if(cell!=='balcony')continue;
-    const left=l+.15,right=r-.15,W=right-left,depth=row?1.07:1.26;
+    const left=paired&&j>0?l-.437:l+.15,right=paired&&j===0?r+.437:r-.15;
+    const W=right-left,depth=row?1.07:1.26;
     const R=buf(row?'foyer':qing?'flowerRail':'crossRail',cx,cz);
     const rng0=rng(791*bi+53*j+Math.floor(Math.abs(a[1])*10));
     // Two square supports frame each open bay at Cuiyi.
-    if(cui){
+    if(paired){
+      for(const s of [left+.103,right-.103]){
+        course(s-.293,s+.293,hi+floor-.22,roof+.21,1.046,trim,true);
+        for(const h of [hi+5.79,hi+7.52,hi+12.47]){
+          course(s-.341,s+.341,h-.087,h,1.112,stone,true);
+          course(s-.392,s+.392,h,h+.14,1.153,trim,true);
+        }
+      }
+      balconyCrown({Q,P,dx,n,roof,l:left-.19,r:right+.19,course});
+      balconyRelief({Q,P,n,hi,floor,l:left,r:right});
+    }else if(cui){
       for(const s of [left+.08,right-.08]){
         course(s-.125,s+.125,hi+floor-.2,roof+.48,.87,trim,true);
         course(s-.18,s+.18,top-.25,top-.07,.95,stone,true);
@@ -198,7 +212,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         Q.quad(P(s,y-.19),P(t,y-.19),B,A,down,uv(),stone);
         Q.quad(pt(k,Y),pt(k+1,Y),P(t,Y),P(s,Y),up,uv(),trim);
         Q.quad(pt(k,y-.1,.03),pt(k+1,y-.1,.03),pt(k+1,y-.035,.03),pt(k,y-.035,.03),N,uv(),stone);
-        if(f===plan.floors)continue;
+        if(f===plan.floors||paired&&f===2)continue;
         const u=k/count*3,v=(k+1)/count*3;
         R.quad(pt(k,Y,-.038),pt(k+1,Y,-.038),pt(k+1,H,-.038),pt(k,H,-.038),N,
           [[u,0],[v,0],[v,1],[u,1]],row?[.39,.53,.53]:[.9,.9,.9]);
@@ -207,7 +221,11 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       for(const side of [-1,1]){
         const k=side<0?0:count,s=k===0?left:right,N=[dx*side,0,dz*side];
         Q.quad(P(s,y-.19),pt(k,y-.19),pt(k,Y),P(s,Y),N,uv(),trim);
-        if(f<plan.floors)R.quad(P(s,Y),pt(k,Y,-.038),pt(k,H,-.038),P(s,H),N,uv(),row?[.39,.53,.53]:[.9,.9,.9]);
+        if(f<plan.floors&&!(paired&&f===2))R.quad(P(s,Y),pt(k,Y,-.038),pt(k,H,-.038),P(s,H),N,uv(),row?[.39,.53,.53]:[.9,.9,.9]);
+      }
+      if(plan.crown==='arch'){
+        if(f===2||f===3)stairWashing({M:buf('metal',cx,cz),C:buf('cloth',cx,cz),P,n,left,right,y,j,f});
+        continue;
       }
       if(plan.court&&bi===905&&j===plan.sideDoor+1&&f===3) courtTowels(buf('white',cx,cz),pt,y);
       if(f===plan.floors||rng0()>.36)continue;

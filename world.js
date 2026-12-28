@@ -188,6 +188,7 @@ import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
+import {bridgePlan,bridgeWalk} from './haiqing-bridge-plan.js';
 import {eastLanePlan,eastLane} from './haiqing-lane-plan.js';
 import {sixthPaving} from './haiqing-sixth.js';
 import {sixthPlan,sixthLine,sixthWidth,sixthName} from './haiqing-sixth-plan.js';
@@ -313,6 +314,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=cornerPlan(D);
   D=sixthPlan(D,haiqingApproach);
   D=eastLanePlan(D,haiqingApproach,gradedBays);
+  D=bridgePlan(D,haiqingApproach,gradedBays);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -813,7 +815,7 @@ export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])
 export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -930,7 +932,7 @@ export function prepRoads(overlay=junctions){
     const sixth=i===460&&D.haiqingSixth;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
-    const p = i===462&&D.eastLane?eastLane:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+    const p = i===464&&D.bridgeWalk?bridgeWalk:i===462&&D.eastLane?eastLane:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
@@ -953,7 +955,7 @@ const RY=[.21,.2,.19,.18,.165,.15,.145,.13,.1,.09,.08,.08,.1];export const roadY
 // two-way entrance around the Yueming island in either graphics mode.
 // The rises on Yaofu, Seventh Street and the eastern lake shore also
 // need these narrower cells to keep soil below the carriageway.
-const narrowStreets=new Set([20,567,174,620,717,191]);
+const narrowStreets=new Set([20,567,174,620,717,191,12,13]);
 export function broadRibbon(r,compact){
   return compact&&!parkingRow(r)&&!narrowStreets.has(r.i)&&!(D.yue&&[1,2,7].includes(r.i-D.yue.start));
 }
@@ -969,6 +971,10 @@ function ribbonStations(r,a,b){
   }
   // The outer edge of road 191 crosses a sharp drop to the
   // sculpture pool. Sample the shoulder and the bend more closely.
+  if(D.shan&&(r.i===12||r.i===13)){
+    // The final climb and the junction at 五街 use 1.5 m terrain cells.
+    for(let d=r.len-(r.i===13?67:28);d<r.len;d+=.75)if(d>a&&d<b)st.add(d);
+  }
   if(r.i===191)for(let d=147;d<163;d++)if(d>a&&d<b)st.add(d);
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   // End the handrail at the lookout return, clear of the open bay.
@@ -1020,6 +1026,10 @@ function ribbon(m,r,cols,yo,uv,shut){
   }
   const field=(surface||path)&&!r.ramp?{grid,x0:box[0],z0:box[2],step:terr.step}:null;
   if(field&&r.i===241&&terr.bend)field.fine={grid,...terr.bend.field};
+  if(field&&terr.star&&(r.i===13||r.i===12))field.fine={
+    grid:ground,x0:-1330,z0:44,step:1.5,
+    contains:(x,z)=>x< -1290&&x> -1324&&z>40&&z<118
+  };
   if(field)clearCrests(batch,start,field);
   return {batch,first,stations,cols,field};
 }
@@ -1291,10 +1301,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays){
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
-    const small=D.eastLane?.bays.has(bay)&&bay[1]>3000;
+    const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay);
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf,small?1.398:1.75);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
-    if(D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
+    if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
   if(D.haiqingWalk)for(const link of walkLinks()){
     const L=[0],p=link.p;
@@ -1312,7 +1322,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
-    if(D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},true);
+    if(D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
     if(D.haiqingSixth&&r.i===460)sixthPaving(surface,{buf,mats,lin,ground});
     if(r.i===713&&isLakeClimb(r.p))lakeWall({buf,grid,lin,walls},surface);
     if(r.i===239&&r.n==='金山大道西'&&jinshanBank({roads,buf,ground,lin,walls,at,roadY,mats,tunnel},r,surface))continue;

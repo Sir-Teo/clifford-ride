@@ -88,6 +88,8 @@ The [closed garden gate](shan-side-gate.md) faces the northern bend of 山泉居
 
 Follow [the shaded stretch of 山泉居](shan-boundary.md) west from the gate. In 海晴居 compare the eight approaches along [the double strip east lane](haiqing-lane.md). In 天湖居 the [southern drive](horizon-south-drive.md) runs between the tower gardens. See also the [laundry rails in 翠怡居](cuiyi-flanks.md).
 
+Ride [up to the star garden](shan-climb.md) in 山泉居 or turn onto [the bridge walk](haiqing-bridge.md) in 海晴居. Compare [the garage end of 天湖居 7座](horizon-seven.md) with the [roof courts in 翠怡居](cuiyi-roofs.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

@@ -13,7 +13,7 @@ export function courtStair(site,e){
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const trim=[.843,.812,.753],stone=[.638,.594,.505],dark=[.046,.052,.048];
-export function courtLandings({Q,rail,P,course,panel,hi,top,m}){
+export function courtLandings({Q,rail,P,course,panel,hi,top,m,paired}){
   // Recesses with a low iron balustrade. The wall is still closed behind
   // the stairwell. The recess models only what can be seen from outside.
   panel(Q,m-1.11,m+1.11,hi+3.18,top,.086,dark,uv);
@@ -29,6 +29,7 @@ export function courtLandings({Q,rail,P,course,panel,hi,top,m}){
     panel(rail,m-1,m+1,y+.07,y+.93,.53,[.45,.46,.46],[[0,0],[1.52,0],[1.52,1],[0,1]]);
     course(m-1,m+1,y+.917,y+.962,.55,dark,true);
   }
+  if(paired)return; // Two rings on the balcony fronts instead.
   // Circular ring on the solid spandrel above the second landing. Both
   // returns are bevelled to catch the sunlight at a shallow angle.
   const y=hi+6.2;

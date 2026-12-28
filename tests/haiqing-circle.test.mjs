@@ -61,9 +61,9 @@ test('465 retains both nodes, map access and tyre clearance around the Haiqing g
 test('both garden ends, the stepped plinth and the stone seats are entirely inside both boundaries',()=>{
   assert.deepEqual(sites.map(s=>s.index),[21,22,23,33,34,35,36]);
   assert.equal(env.tops.length,7);
-  assert.equal(cells.tile.nv,560);
-  assert.equal(cells.walkupIron.nv,1984);
-  assert.equal(env.walls.length,7*20+2*3+12+2+1);
+  assert.equal(cells.tile.nv,576);
+  assert.equal(cells.walkupIron.nv,3328);
+  assert.equal(env.walls.length,7*20+2*3+12+2+1+4*6);
   assert.equal(cylinders.filter(p=>p[1]===center[0]&&p[3]===center[1]).length,9);
   let vertices=0;
   for(const {P,nv,U,I,ni} of Object.values(cells)){
@@ -73,7 +73,7 @@ test('both garden ends, the stepped plinth and the stone seats are entirely insi
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
     for(let i=0;i<nv;i++)inside(P[i*3],P[i*3+2]);
   }
-  assert.ok(vertices<63000&&boxes.length<1990);
+  assert.ok(vertices<86000&&boxes.length<2130);
   for(const [,x,,z,w,h,d,,yaw=0] of boxes){
     assert.ok(w>0&&h>0&&d>0);
     for(const i of [-.5,.5])for(const j of [-.5,.5])

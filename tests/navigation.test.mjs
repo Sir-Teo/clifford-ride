@@ -1,6 +1,7 @@
 // Road-network regressions run directly against the same data and landing
 // selection as the game. No renderer, network access or external packages.
 import test from 'node:test';
+import {bridgeWalk} from '../haiqing-bridge-plan.js';
 import {eastLane} from '../haiqing-lane-plan.js';
 import {sixthLine} from '../haiqing-sixth-plan.js';
 import {channelWalk} from '../haiqing-channel-plan.js';
@@ -78,6 +79,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // Preserve both junctions when following the walk between rear gardens.
     if(i===460)expected.splice(1,0,...sixthLine.slice(1,-1));
     if(i===462)expected.splice(1,0,...eastLane.slice(1,-1));
+    if(i===464)expected.splice(1,0,...bridgeWalk.slice(1,-1));
     if(i===463)expected.splice(1,0,...channelWalk.slice(1,-1));
     if(i===465)expected.splice(1,0,...circleWalk.slice(1,-1));
     if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));

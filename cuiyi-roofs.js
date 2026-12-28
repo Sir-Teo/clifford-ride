@@ -1,5 +1,6 @@
 // 翠怡居, the five-storey paired blocks west of 绿怡东路.
 // See docs/cuiyi-roofs.md for the overhead and street views.
+import {sixteenCrown,stairCoping} from './cuiyi-crowns.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 
 // Indices name the first member of each pair. X points east and Z south.
@@ -67,7 +68,7 @@ export function cuiyiRoofPlan(bi,p,site){
     const piece=clip(clip(inset(p,.46),0,x+side*middle,side),1,z+end*.39,end);
     cover={piece,side,end,finish};
   }
-  return {x,z,wide,twin:!wide&&width>21,front,length,dx,dz,cover,edge,rim:inset(p,.23)};
+  return {x,z,wide,crown:wide?sixteenCrown(a,b):undefined,twin:!wide&&width>21,front,length,dx,dz,cover,edge,rim:inset(p,.23)};
 }
 
 export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
@@ -181,25 +182,30 @@ export function cuiyiRoof({bi,p,site,Q,top,par,lin,buf,cx,cz}){
     // coping projects over the sloping fascia on either side of the ridge.
     const P=(u,v,h)=>at(front(u,v),lip+h);
     const half=length/2-.04;
+    if(plan.crown==='arch'){
+      stairCoping(Q,P,dx,half);
+      return true;
+    }
+    const riseBy=plan.crown==='pair'?.43:1.12;
     Q.quad(P(-half,-.49,0),P(half,-.49,0),P(half,0,0),P(-half,0,0),
       [0,-1,0],uv(length/3,.16),inner);
     for(const sign of [-1,1]){
       const end=half*sign;
-      const slope=Math.hypot(half,1.12),rise=1.12*sign/slope;
+      const slope=Math.hypot(half,riseBy),rise=riseBy*sign/slope;
       const N=[dx*rise,half/slope,dz*rise];
       for(const [v,c,s] of [[-.49,chalk,1],[.22,inner,-1]]){
-        Q.quad(P(end,v,0),P(0,v,0),P(0,v,1.77),P(end,v,.65),
+        Q.quad(P(end,v,0),P(0,v,0),P(0,v,.65+riseBy),P(end,v,.65),
           [-dz*s,0,dx*s],uv(half/3,.48),c);
       }
       Q.quad(P(end,-.49,0),P(end,.22,0),P(end,.22,.65),P(end,-.49,.65),
         [dx*sign,0,dz*sign],uv(.25,.25),cap);
       Q.quad(P(end,-.61,.51),P(end,-.49,.51),P(end,-.49,.65),P(end,-.61,.65),
         [dx*sign,0,dz*sign],uv(.04,.05),cap);
-      Q.quad(P(end,-.49,.65),P(0,-.49,1.77),P(0,.22,1.77),P(end,.22,.65),N,uv(slope/3,.24),cap);
-      Q.quad(P(end,-.61,.51),P(0,-.61,1.63),P(0,-.61,1.77),P(end,-.61,.65),
+      Q.quad(P(end,-.49,.65),P(0,-.49,.65+riseBy),P(0,.22,.65+riseBy),P(end,.22,.65),N,uv(slope/3,.24),cap);
+      Q.quad(P(end,-.61,.51),P(0,-.61,.51+riseBy),P(0,-.61,.65+riseBy),P(end,-.61,.65),
         [-dz,0,dx],uv(slope/3,.05),chalk);
-      for(const h of [.51,.65])Q.quad(P(end,-.61,h),P(0,-.61,h+1.12),
-        P(0,-.49,h+1.12),P(end,-.49,h),h>.6?N:N.map(v=>-v),uv(slope/3,.04),h>.6?chalk:inner);
+      for(const h of [.51,.65])Q.quad(P(end,-.61,h),P(0,-.61,h+riseBy),
+        P(0,-.49,h+riseBy),P(end,-.49,h),h>.6?N:N.map(v=>-v),uv(slope/3,.04),h>.6?chalk:inner);
     }
   }
   return true;

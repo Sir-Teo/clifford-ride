@@ -1,6 +1,7 @@
-// Tianhu 8–13, the paired street fronts and garden returns. The
+// Tianhu 7–13, the paired street fronts and garden returns. The
 // photographed first storeys and assumed upper repeats share a datum.
 // See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md, horizon-pergola.md and horizon-pair.md.
+import {sevenFace,sevenWall} from './horizon-seven.js';
 import {pairElevation} from './horizon-pair.js';
 import {northLobby} from './horizon-bend.js';
 import {eastLobby} from './horizon-east.js';
@@ -11,6 +12,7 @@ const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
+  if(name==='7座')return sevenFace(p,i);
   if(name==='8座'||name==='9座'){
     const e=eastLobby(name,p);
     if(e?.id===1143&&i===12&&p[i][0]===1414.6&&p[i][1]===415.4)return 'path';
@@ -42,6 +44,10 @@ const unit=[[0,0],[1,0],[1,1],[0,1]];
 export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const face=returnFace(name,p,i);
   if(!face)return false;
+  if(name==='7座'){
+    sevenWall({buf,lin,ground},p,i,base,top,compact);
+    return true;
+  }
   if(face==='street'||face==='party'||face==='path'){
     pairElevation({buf,lin,ground},name,p,i,top,face,compact);
     return true;

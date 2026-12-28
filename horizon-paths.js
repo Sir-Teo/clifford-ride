@@ -1,6 +1,7 @@
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {sevenGarden} from './horizon-seven-garden.js';
 import {southGarage} from './horizon-south-ramp.js';
 import {eightGarden} from './horizon-eight-garden.js';
 import {pergolaGarden} from './horizon-pergola.js';
@@ -115,6 +116,7 @@ export function northPaths(W){
     pergolaGarden(W,plants);
     plants.push(...eightPath(W));
     southGarage(W,plants);
+    sevenGarden(W,plants);
   }
   return plants;
 }

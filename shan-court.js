@@ -1,6 +1,7 @@
 import {ridgePlants,ridgeBlocked,ridgeLift,makeRidge} from './shan-ninth.js';
 import {groveBlocked,groveLift} from './shan-grove-plan.js';
 import {grovePlants,makeGrove} from './shan-grove.js';
+import {entryLift,starEntry} from './shan-star-entry.js';
 import {makeStar,starShade} from './shan-star.js';
 import {circle,outer,bend,courtX} from './shan-star-plan.js';
 import {southBlocked,southLift} from './shan-south-plan.js';
@@ -55,7 +56,7 @@ export function shanCourtBlocked({x,z,k,s=1}){
   const m=k===4?3.4:k===2?s:k===0||k===1?.46*s:.42;
   if(Math.hypot(x-circle[0],z-circle[1])<outer+.16+m||
     (z>=110-m&&z<=131+m&&x>=-1333.2-m&&x<=-1323+m)||
-    (z>107-m&&z<114&&Math.abs(x-circle[0])<2+m)||
+    (z>105.8-m&&z<114&&Math.abs(x-circle[0])<3.89+m)||
     (z>160.5-m&&z<165.5+m&&x> -1310-m&&x<kerb(Math.max(z,160.5))+m)||
     (z>151-m&&z<161&&x> -1277-m&&x< -1214+m)||
     (Math.abs(z-159.7)<.34+m&&benches.some(a=>Math.abs(x-a)<1.25+m))||
@@ -149,6 +150,8 @@ function crossing({at,quad,bar,box,walls}){
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z,ground){
   if(x<-1302&&x>=-1324&&z>109&&z<132&&Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
+  const apron=entryLift(x,z);
+  if(apron)return apron;
   const grove=ridgeLift(x,z,ground)||groveLift(x,z,ground);
   if(grove)return grove;
   const south=southLift(x,z);
@@ -159,7 +162,6 @@ export function courtLift(x,z,ground){
     return .16+2.72*t*(1-t);
   }
   if(z>=160.5&&z<=165.5&&x>=-1310&&x<=kerb(z)||
-    z>=107.55&&z<=111&&Math.abs(x+1313)<=1.75||
     z>=126&&z<=140&&Math.abs(x-courtX-bend(z))<=1.37)return .16;
   return 0;
 }
@@ -171,7 +173,7 @@ export function makeShanCourt(env,sites){
   walk({...k,at:apron},[-1310,163],[-1176.45,163],5);
   makeGrove(k);
   makeRidge(k);
-  walk(k,[-1313,107.55],[-1313,111],3.5);
+  starEntry(k);
   walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
   makeStar(k);
   brook(k);

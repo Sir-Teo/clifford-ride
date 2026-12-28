@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {byBridge} from './haiqing-bridge-plan.js';
 import {slopeLevels,slopeRails,slopeGarden,sixth,uphill} from './haiqing-slope.js';
 import {fitHaiqing} from './haiqing-site.js';
 import {gardenEntry,northEntry,southeast,laneNorth,byPool} from './haiqing-service.js';
@@ -48,6 +49,7 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(byBridge(s))return s.row==='D'?laneLevels(s,floor):eastLevels(s,floor);
   if(laneNorth(s))return laneLevels(s,floor);
   if(southeast(s)||byPool(s))return eastLevels(s,floor);
   if(sixth(s)||uphill(s))return slopeLevels(s,floor);
@@ -81,6 +83,7 @@ export function entryLevels(s,ground){
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
   if(!(x>=-700&&x<=-696&&z>=222&&z<=234||
+    x>=-603&&x<=-525&&z>=208&&z<=244||
     x>=-609&&x<=-524.5&&z>=296&&z<=333||
     x>=-783&&x<=-648&&z>=315.15&&z<=335||
     x>=-879&&x<=-803&&z>=274&&z<=335||
@@ -190,11 +193,11 @@ function forecourt(local,s,plan){
     const center=side*1.724;
     post(local,center,g,y,Math.min(floor(center,g)-.28,y-.38));
     const edge=side*a,start=side*1.394;
-    if(southeast(s)||laneNorth(s)){
+    if(southeast(s)||laneNorth(s)||byBridge(s)){
       relief(local,center,g,y);
       // A lower square pier closes the exposed far corner above
       // the side path. Keep it inside the original frontage limits.
-      if(side===1&&s.index===70||side===-1&&s.index===57){
+      if(side===1&&(s.index===70||s.index===46)||side===-1&&(s.index===57||s.index===33)){
         const x=edge-side*.178,lo=floor(x,g)-.24;
         block(x,lo,g,.578,y+.359-lo,.567,cap);
         block(x,y+.352,g,.5,.923,.5,white);
@@ -248,6 +251,9 @@ export function gardenGate(local,s){
   if(sixth(s)||uphill(s)){
     slopeRails(local,s,plan);
     if(sixth(s))slopeGarden(local,s,plan,post);
-  }else forecourt(local,s,plan);
+  }else{
+    if(byBridge(s)&&s.row==='D')slopeRails(local,s,plan);
+    forecourt(local,s,plan);
+  }
   return plan;
 }

@@ -1,0 +1,20 @@
+# The 海晴居 walk beside the arched bridge
+
+The western entrance to lane 464 is on the east side of 458, between the [round garden](haiqing-circle.md) and the [winding channel](haiqing-channel.md). The numbers here identify game records. No legible street name has been found.
+
+## Views from 458
+
+* [East from the opening](https://map.baidu.com/@12615859.46,2611116.78,19z#panoid=09004800011705031001451599B&panotype=street&heading=90&pitch=0) on 3 May 2017 shows slim metal posts, a narrow line across the paving, mottled blocks between the wheel tracks, scooters beneath the trees and a smooth margin alongside the little arch. Low pale stone uprights follow the outside of that margin. Two striped uprights stand closer to the road. The [upper panorama tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031001451599B&from=PC) shows the dense canopy.
+* [Turning left in the same panorama](https://map.baidu.com/@12615859.46,2611116.78,19z#panoid=09004800011705031001451599B&panotype=street&heading=66&pitch=0) reveals pale square piers with pitched caps, greenish apartment glass, bowed balconies, dark railings over a low wall, three dark bins and a silver saloon. The stacked bags beside the bins appear temporary and are omitted.
+* [Looking back from the south](https://map.baidu.com/@12615859.47,2611105.36,19z#panoid=09004800011705031001423739B&panotype=street&heading=45&pitch=0) resolves the blue and yellow vehicles, white dividers in grass paving and the corner garden fence. [A view toward the bridge](https://map.baidu.com/@12615859.47,2611105.36,19z#panoid=09004800011705031001423739B&panotype=street&heading=90&pitch=0) places the coloured cars just south of the crossing.
+* [Esri west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227768/427173), [middle](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227768/427174) and [eastern end](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227768/427175) show the tree belt and the channel beyond the eastern roofs. Branches obscure most of the route.
+
+## Fit and uncertainties
+
+The posts and shaded path replace a 5.5 m service road with a 3 m bicycle and pedestrian route. It runs 110.79 m between the same two nodes. The slight deflection through the mouth fits between the existing parking rows. Both bridge approaches meet the southern paved margin. The channel, arch, deck and traffic crossings stay in place. Nineteen additional trees fill breaks in the two rows, leaving sight lines across the arch. Centres, size, paving widths, the interpretation of the transverse line as a drain, scooter count and the detail of the low posts are estimates.
+
+The five visible cars formerly angled across 464 move into the row along 458, four flanking the walk and one in the break further north. A 2.8 m pitch fits the pairs either side. The colours follow the photographs where visible. The yellow car uses an existing bay. The parked fleet and bay counts are unchanged. Nine door-obstructing source positions remain excluded from both graphics modes.
+
+Sections 33–36 and 46–48 share the garden piers, glazed entries, bowed balcony courses and projecting window stacks seen from the corner. The farther elevations, porch depth, railings and stairs are estimates. Road heights and all seven building outlines remain unchanged. On the higher south row, two short flights absorb the difference between the porch and the walk. On the north side the paved approach rises continuously from each door. Shrubs were moved off the new patios and slabs.
+
+[Approach tests](../tests/haiqing-bridge.test.mjs) check the active map, wheel support at all seven doors and both ends of the bridge, parking contacts in both graphics modes and the boundaries of 祈福新邨 and 海晴居. The [channel](../tests/haiqing-channel.test.mjs) and [round garden](../tests/haiqing-circle.test.mjs) checks include every new wall and façade batch and both walking directions past the 36 spaces on 458.

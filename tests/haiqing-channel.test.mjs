@@ -92,9 +92,9 @@ test('short bridge is passable in both directions and its deck shares the height
 test('both rows, retaining rails, colonnade and channel fit the two polygons and batches',()=>{
   assert.deepEqual(sites.map(s=>s.index),[46,47,48,57,58,59,60]);
   assert.equal(env.tops.length,7);
-  assert.equal(cells.tile.nv,576);
-  assert.equal(cells.walkupIron.nv,3328);
-  assert.equal(env.walls.length,318);
+  assert.equal(cells.tile.nv,588);
+  assert.equal(cells.walkupIron.nv,4336);
+  assert.equal(env.walls.length,336);
   assert.equal(env.canopyLamps.length,9);
   assert.equal(cylinders.filter(p=>p[5]===2.435).length,8);
   let vertices=0;
@@ -105,7 +105,7 @@ test('both rows, retaining rails, colonnade and channel fit the two polygons and
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
     for(let i=0;i<nv;i++)inside(P[i*3],P[i*3+2]);
   }
-  assert.ok(vertices<91000&&boxes.length<2200&&beams.length<310);
+  assert.ok(vertices<112000&&boxes.length<2400&&beams.length<310);
   for(const [,x,,z,w,h,d,,yaw=0] of boxes){
     assert.ok(w>0&&h>0&&d>0);
     for(const i of [-.5,.5])for(const j of [-.5,.5])
@@ -187,7 +187,7 @@ for(const compact of [true,false])test('tyres sit on all twelve channel entrance
 });
 
 test('both directions of the east walk on 458 follow the parking rows through the 462 bend',()=>{
-  const r=roads[458],spaces=[...bays,...D.eastGardenBays,...D.eastLane.bays];
+  const r=roads[458],spaces=[...bays,...D.eastGardenBays,...D.eastLane.bays,...D.bridgeWalk.bays];
   const life=makeLife({W,veh:[],S:new T.Scene(),advance:roadFollower([r]),
     blocked:()=>false,surf:()=>0,dodge:(x,z)=>[x,z],
     scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
@@ -204,6 +204,6 @@ test('both directions of the east walk on 458 follow the parking rows through th
         passed.add(pair);
       }
     }
-    assert.equal(passed.size,31);
+    assert.equal(passed.size,36);
   }
 });

@@ -4,7 +4,11 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {cuiyiIndex} from '../cuiyi-site.js';
 import {cuiyiRoof,cuiyiRoofPlan} from '../cuiyi-roofs.js';
-import {qingluPlan} from '../qinglu-elevation.js';
+import {seg} from '../navigation.js';
+import {compactCuiyiEast} from '../cuiyi-east.js';
+import {compactSixteen} from '../cuiyi-sixteen.js';
+import {sixteenCrown} from '../cuiyi-crowns.js';
+import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
 W.setData(data);
@@ -94,4 +98,68 @@ test('the roof mesh spans the inset area exactly, without degenerate faces or du
     assert.ok(Math.abs(deck-area(plan.rim))<.005,bi);
   }
   assert.ok(count<=18500,String(count));
+});
+
+test('only the six matched projections on 十六街 depart from the regular straight profile',()=>{
+  const estate=W.pts(W.D.estate[0]),found=[];
+  for(const {members:[i],p,site} of pairs){
+    const {edge,crown}=cuiyiRoofPlan(i,p,site),walls=qingluPlan(p,{cuiyi:site});
+    assert.deepEqual(walls.flatMap((w,j)=>w.crown?[[j,w.crown]]:[]),crown?[[edge,crown]]:[]);
+    if(!crown)continue;
+    found.push([i,crown]);
+    const a=p[edge],b=p[(edge+1)%p.length];
+    assert.equal(sixteenCrown([a[0]+.1,a[1]],b),undefined);
+    assert.equal(sixteenCrown(b,a),undefined);
+    for(const [x,z] of p){
+      assert.ok(z> -521&&z< -470&&W.inside(estate,x,z));
+      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>382));
+    }
+  }
+  assert.deepEqual(found.sort(([a],[b])=>a-b),[[43,'pair'],[44,'pair'],[45,'pair'],[50,'pair'],[51,'pair'],[52,'arch']]);
+});
+
+test('the arched stair and paired mouldings appear at the same height on the six compact shells',()=>{
+  const roofs=JSON.parse(readFileSync(new URL('../data/compact.json',import.meta.url)));
+  const site=()=>{
+    const mesh={};
+    return {...W,mesh,tops:[],walls:[],fits:[],night:[],mats:{},buf:m=>mesh[m]??=new W.Buf(),box(){},cyl(){},solid(){}};
+  };
+  const compact=site();
+  compactCuiyiEast(compact,roofs);
+  compactSixteen(compact,roofs);
+  const positions=q=>{
+    const result=new Set();
+    for(let i=0;i<3*q.nv;i+=3)result.add(q.P.subarray(i,i+3).join());
+    return result;
+  };
+  const shell=positions(compact.mesh.plain),hang=positions(compact.mesh.cloth);
+  for(const bi of [43,44,45,50,51,52]){
+    const t=compact.tops.find(t=>t.bi===bi);
+    const {cuiyi,p,lo,top:lip}=t,top=lip-1,q=site(),Q=q.buf('plain');
+    const {edge,front,length}=cuiyiRoofPlan(bi,p,cuiyi),plan=qingluPlan(p,t)[edge];
+    const a=p[edge],b=p[(edge+1)%p.length];
+    cuiyiRoof({bi,p,site:cuiyi,Q,top,par:1,lin:W.lin,buf:q.buf});
+    qingluTrim(plan,{a,b,hi:lo,top,par:1,bi,Q,trim:[1,1,1],tint:[1,1,1],buf:q.buf,rng:W.rng,fits:q.fits});
+    const keys=positions(Q);
+    for(const k of keys)assert.ok(shell.has(k),bi+': '+k);
+    const hit=(offset,d,h)=>{
+      const [x,z]=front(offset,-d);
+      return keys.has(new Float32Array([x,h,z]).join());
+    };
+    if(bi===52){
+      assert.ok(hit(0,1.242,lip+.982)&&hit(2.1,1.242,lip+.622));
+      assert.ok(hit(0,1.125,lip-1.073)&&hit(-1.05,1.125,lip-1.73));
+      assert.equal(q.mesh.cloth.nv,(15+6+8+3)*4);
+      for(const k of positions(q.mesh.cloth))assert.ok(hang.has(k));
+    }else{
+      // Twin projecting caps with a clear recess over the middle landing.
+      const span=length/6-.437-.19-.298;
+      for(const sign of [-1,1]){
+        assert.ok(hit(sign*span,1.565,lip+1.129));
+        assert.ok(hit(sign*(length/2+.338),1.565,lip+1.129));
+      }
+      assert.ok(!hit(0,1.565,lip+1.129));
+      assert.ok(hit(0,.49,lip+1.08));
+    }
+  }
 });

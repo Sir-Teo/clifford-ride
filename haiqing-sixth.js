@@ -13,8 +13,9 @@ const square=[[0,0],[1,0],[1,1],[0,1]];
 // the material follows the camber and the opening at the bend.
 // The eastern row has the same paired strips running in the opposite
 // direction. It has one wider stone margin and a single scooter flare.
-export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},east=false){
-  const [X,Z]=east?[-611,312]:[-795,305];
+export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},lane=460){
+  const bridge=lane===464,east=lane!==460;
+  const [X,Z]=bridge?[-611,226]:east?[-611,312]:[-795,305];
   const n=cols.length,rock=buf('pave',X,Z);
   const lawn=mats.haiqingLawn&&buf('haiqingLawn',X,Z);
   const row=(i,u)=>{
@@ -26,8 +27,8 @@ export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},ea
     return [x,Math.abs(u)>1.5?ground(x,z)+.106:y+.009,z];
   };
   const tint=lin('#c3c3bc'),tone=lin('#c9b9a2');
-  const span=[-2.026,-1.455,-.395,.395,1.455,east?2.49:2.026];
-  const pads=east?[[-1,21,27]]:[[1,11,20],[-1,17.3,19]];
+  const span=[-2.026,-1.455,-.395,.395,1.455,bridge?2.96:east?2.49:2.026];
+  const pads=bridge?[[-1,12,19]]:east?[[-1,21,27]]:[[1,11,20],[-1,17.3,19]];
   for(let i=1;i<stations.length;i++){
     const s=stations[i-1],e=stations[i];
     if(east?s<9||e>stations.at(-1)-4.7:s<5.8)continue;

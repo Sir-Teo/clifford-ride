@@ -10,6 +10,8 @@ The local Baidu archive has 24 positions on the May 2017 run. In the [view acros
 
 A 4.6 m through lane and a south parking strip of 3.08–4.06 m fit the space between the stairwells. The western part has more room for angled vehicles. The new [street model](../cuiyi-sixteen.js) keeps both junctions, moves the running line north between them and refits the tree row. The 28 cars and five scooters represent the parking pattern. Positions, counts, paint colours and angles are estimates that keep the gates open.
 
+The [six street-facing crowns](cuiyi-roofs.md) distinguish the curved stair opening on the south side from the five paired balcony projections.
+
 ## Reading the photographs
 
 - [Fang’s doorway](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/4f92d9a9-e5dd-4aee-b047-516f8fd79cea/1400x1050.jpg?t=1) and the Baidu views of [27](https://mapsv0.bdimg.com/?qt=pdata&pos=1_3&z=4&sid=09004800011705030940413929B&from=PC) and [25](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030940413929B&from=PC) locate the western entrance at roof 43. Three further frames show [11 and 9](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030941142239B&from=PC), [7 and 5](https://mapsv0.bdimg.com/?qt=pdata&pos=1_3&z=4&sid=09004800011705030941247159B&from=PC) and [3](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030941317629B&from=PC). Only those readings appear on the [gate models](../cuiyi-sixteen-gates.js). The dark numerals use small faces in the existing mesh.
