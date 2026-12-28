@@ -4,7 +4,8 @@ import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {courtSigns} from './cuiyi-signs.js';
 import {tenthApproaches} from './luyi-tenth-stop.js';
 import {tenth,tenthStair,tenthAxis as road,tenthShoulder} from './luyi-streets.js';
-import {tenthBay} from './luyi-ten-frame.js';
+import {tenthBay,eastBay} from './luyi-ten-frame.js';
+import {eastRooms} from './luyi-ten-east.js';
 import {galleryRooms,galleryCanopy} from './luyi-ten-middle.js';
 import {westRooms} from './luyi-ten-west.js';
 import {tenthDetails,tenthShade} from './luyi-ten.js';
@@ -101,7 +102,7 @@ export function tenthGardens(site,plans){
     const c=tenthCourt(t,ground);
     if(!c)continue;
     if(!c.partner)courts.push(c);
-    const bay=tenthBay(t,t.door.edge);
+    const bay=eastBay(t)??tenthBay(t,t.door.edge);
     if(bay)homes.push(bay);
   }
   courts.sort((a,b)=>a.x-b.x);
@@ -111,7 +112,11 @@ export function tenthGardens(site,plans){
   tenthApproaches(site);
   const plants=rowGardens(site,courts,true);
   tenthDetails(site,courts);
-  for(const bay of homes)(bay.gallery?galleryRooms:westRooms)(site,bay);
+  for(const bay of homes){
+    if(bay.corner)eastRooms(site,bay);
+    else if(bay.gallery)galleryRooms(site,bay);
+    else westRooms(site,bay);
+  }
   plants.push(...tenthShade());
   return plants;
 }

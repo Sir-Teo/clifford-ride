@@ -40,8 +40,8 @@ function drive({buf,lin,ground,box,cyl}){
   for(const s of [-1,1])box('metal',x,y+.04,z+s*.207,.103,.009,.033,'#312e28');
 }
 
-function ironwork({box,solid,ground}){
-  const base=ground(X,Z)+apron(X)+.035,rail='#2d2c30',brass='#a99066',width=gate-.23;
+export function gardenGate({box,solid,ground},X,Z,gate,lift,plain=false){
+  const base=ground(X,Z)+lift+.035,rail='#2d2c30',brass='#a99066',width=gate-.23;
   const part=(z,y,w,h,x=0,d=.057,c=rail,tilt=0)=>box('metal',X+x,base+y,Z+z,d,h,w,c,0,tilt);
   const stroke=(z,y,v,h,r,x=0,c=rail)=>part((z+v)/2,(y+h)/2,Math.hypot(v-z,h-y),r,x,.041,c,Math.atan2(y-h,v-z));
   // The top rises to the centre seam. Keep the black middle
@@ -61,14 +61,16 @@ function ironwork({box,solid,ground}){
         stroke(C,1.678,b,1.776,.021,.02);
       }
     }
-    for(const side of [-1,1])for(let i=0;i<8;i++){
+    if(!plain)for(const side of [-1,1])for(let i=0;i<8;i++){
       const tip=t=>[s*1.561+side*(.066+.081*Math.sin(t*.72)),1.138-.116*Math.cos(t*.72)];
       stroke(...tip(i),...tip(i+1),.023,.039,brass);
     }
   }
-  part(-1.141,.121,.065,1.764,.046,.049);
-  part(-1.679,1.337,1.069,.359,.046,.044);
-  part(-1.243,1.031,.192,.03,.088,.051,brass);
+  if(!plain){
+    part(-1.141,.121,.065,1.764,.046,.049);
+    part(-1.679,1.337,1.069,.359,.046,.044);
+    part(-1.243,1.031,.192,.03,.088,.051,brass);
+  }
   solid(X,Z,.168,2*gate);
 }
 
@@ -78,7 +80,7 @@ export function sideGate(W){
   for(let j=0;j<5;j++)kornvillePanel(W,X,Z-gate-4.103*j,0,4.103);
   kornvillePier(W,X,Z-gate-5*4.103);
   drive(W);
-  ironwork(W);
+  gardenGate(W,X,Z,gate,apron(X));
   border(W,[[-502.64,435.81],[-503.31,428.09]],.826,.43);
   border(W,[[-503.53,422.07],[-503.49,402.36]],.952,.448);
   border(W,[[-502.87,407.04],[-502.87,402.71]],.845,.547,[1.18,.286,.424]);

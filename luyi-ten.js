@@ -4,7 +4,7 @@ import {westLine} from './luyi-ten-west.js';
 import {tenth,tenthAxis as road} from './luyi-streets.js';
 
 const cream='#e9e8dd',edge='#c4bfb1',iron='#3c3e39';
-function entrance({box,fits},g){
+function entrance({box},g){
   const {x,z,north,y,base}=g,s=north?1:-1;
   // The stair in the wider east block sits back behind two wings.
   const recess=x>35?1.89:0;
@@ -15,14 +15,6 @@ function entrance({box,fits},g){
   for(const side of [-1,1]){
     at('plain',side*.781,-.272,.456,.463,12.766,.135,cream);
     at('metal',side*.533,.028,.469,.04,11.926,.035,iron);
-    // The two eastern pairs retain their stair shelves. Farther west
-    // these are now fitted directly to each service window.
-    if(x<35)continue;
-    for(let j=1;j<4;j++){
-      const u=side*1.62,h=3.1*j+1.85;
-      at('plain',u,h-.11,.263,1.012,.111,.674,edge);
-      fits.push([3,x+u,base+h+.326,wall+s*.209,north?0:Math.PI,1,1,[.802,.811,.785]]);
-    }
   }
   for(let j=1;j<8;j++)at('metal',0,j*1.497,.478,1.093,.073,.043,iron);
   at('plain',0,12.347,.161,2.17,.208,.933,cream);
@@ -38,9 +30,9 @@ function entrance({box,fits},g){
   }
 }
 
-function eastCorner({box,cyl,ground},g){
-  // The south corner garden has a long horizontal sunshade, red hanging
-  // lanterns, tall dark mesh and a narrow clipped hedge along the glass.
+function eastCorner({box,ground},g){
+  // The south corner garden has a long horizontal sunshade, tall dark
+  // mesh and a narrow clipped hedge along the glass.
   const {x,z}=g;
   const a=x+1.497,b=91.49,m=(a+b)*.5,y=ground(m,z);
   const w=b-a;
@@ -52,12 +44,6 @@ function eastCorner({box,cyl,ground},g){
     if(j===9)continue;
     const u=X+w/18;
     box('hedge',u,ground(u,z)-.039,z-.296,w/9+.032,.391,.379,[.478,.66,.279]);
-  }
-  for(const X of [a+.983,b-2.527]){
-    cyl('metal',X,y+2.503,z+.24,.012,.391,iron,6);
-    for(const [h,r,H,c] of [[2.431,.096,.08,'#cda44a'],[2.135,.168,.31,'#98261a'],
-      [2.067,.084,.071,'#cda44a'],[1.927,.025,.143,'#a12a24']])
-      cyl('plain',X,y+h,z+.24,r,H,c,9);
   }
 }
 // Pale tiled court behind frameless panels on the approach to the
@@ -94,8 +80,18 @@ export function tenthTrees(items){
         t.x=x< -116?-120.63:-109.22;
         t.z=x< -116?-208.33:-209.6-(x+116)*.19;
       }else if(k===0){
-        t.x=x===79.2?76.43:x;
-        t.z=road(t.x)+7.11;
+        // The four trunks by the last two arches stand outside the
+        // wall. Behind it they'd obstruct the walk to the doors and
+        // pierce the roof over the lantern garden.
+        const west=z===-209.4&&(x===47.2||x===54.4);
+        if(west||z===-209.3&&(x===79.2||x===84.5)){
+          t.x=x===79.2?73.22:x;
+          t.z=road(west?51.55:80.1)+6.049;
+          if(x!==84.5){
+            t.crown=1;
+            t.crownPose={stretch:1.22};
+          }
+        }else t.z=road(t.x)+7.11;
       }else t.z=road(t.x)+6.96;
       continue;
     }

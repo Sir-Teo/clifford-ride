@@ -4,7 +4,36 @@ import {apartmentGlass} from './kangyi-walk.js';
 import {tenthStair} from './luyi-streets.js';
 import {digit} from './yihu-one-garden.js';
 
+// Each outer room on the last four pairs steps towards the street.
+// Walk the two real edges either way from the existing door rather
+// than treating the ten-metre central elevation as one long wall.
+export function eastBay(l){
+  if(l?.roadIndex!==593||l.edges?.length!==6||!l.door||l.span<14.29||l.span>14.41)return;
+  const x=tenthStair(l),door=l.door;
+  if(!(x>40))return;
+  const side=Math.sign(l.cx-x),k=side*Math.sign(door.dx);
+  const inner=l.edges.findIndex(e=>e.kind==='front'&&Math.abs(e.length-7)<.01);
+  const outer=(inner+2*k+6)%6;
+  const a=l.edges[inner],j=l.edges[(inner+k+6)%6],b=l.edges[outer];
+  if(!a||b.kind!=='front'||Math.abs(b.length-7.25)>.06||Math.abs(j.length-1.85)>.06||
+      a.count!==2||b.count!==2||![inner,outer].includes(door.edge))return;
+  const distance=(door.bay+.5-(k<0?2:0))*door.width;
+  const edge=(p,X,Z)=>({x:X,z:Z,dx:p.dx,dz:p.dz,nx:-p.dz,nz:p.dx});
+  const [X,Z]=[door.x-door.dx*distance,door.z-door.dz*distance];
+  const dx=k*(a.dx*a.length+j.dx*j.length),dz=k*(a.dz*a.length+j.dz*j.length);
+  const outerDoor=door.edge===outer;
+  const e=edge(a,outerDoor?X-dx:X,outerDoor?Z-dz:Z);
+  const wing=edge(b,e.x+dx,e.z+dz);
+  if(Math.abs(e.x-x)>.052)return;
+  // At 绿怡东路 the last two outer walls are too close to the kerb.
+  // Keep the original finishes there pending a survey along 580.
+  const keep=x>70&&side>0;
+  return {x,side,e,base:l.base,corner:true,outerDoor,inner,outer,keep,wing,length:b.length};
+}
+
 export function tenthBay(l,i){
+  const east=eastBay(l);
+  if(east)return east.inner===i||east.outer===i&&!east.keep?east:undefined;
   if(l?.roadIndex!==593||!l.door||l.door.edge!==i||l.frontEdge!==i||l.edges.length!==6)return;
   const edge=l.edges[i],x=tenthStair(l);
   if(edge.kind!=='front'||!edge.projects.every(Boolean))return;
@@ -18,13 +47,13 @@ const uv=[[0,0],[1,0],[1,1],[0,1]],paneUV=[[.002,.002],[.248,.002],[.248,.248],[
 const glassTint=[[.047,.087,.076],[.132,.221,.207],[.086,.117,.134],[.194,.228,.189]];
 const dark=[.038,.039,.032],rim=[.091,.077,.055];
 const numbers=new Map([[-103.6,[39,37]],[-89.2,[35,33]],[-46,[23,21]],
-  [-23.6,[null,17]],[-1.4,[15,13]],[20.8,[11,9]]]);
+  [-23.6,[null,17]],[-1.4,[15,13]],[20.8,[11,9]],[79.4,[3]]]);
 
 export function tenthDigits({buf},{x,y,z}){
   const labels=numbers.get(x);
   if(!labels)return;
   // Small numerals between the horizontal courses just above each
-  // lantern. Omit obscured numbers, including the left one at 17.
+  // lantern. Omit obscured numbers, including those beside 17 and 3.
   const panel=buf('metal',x,z);
   for(const [i,label] of labels.entries()){
     if(!label)continue;

@@ -171,5 +171,13 @@ export function kangyiTrees(sites,lanes){
     t.z=356.53;
     t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
   }
+  // Keep the trees lining the inside of the I/J return, away from
+  // the paved aisle and its four parked cars. Preserve their draw order.
+  if(lanes[1097]?.p.at(-1)?.join()==='-514.2,592')for(const t of plants){
+    if(t.k!==0||t.x<=-511.88||t.x>=-504||t.z<550||t.z>594)continue;
+    t.x=t.z<588?-512.14:-512.36;
+    if(t.z>588)t.z=588.32;
+    t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
+  }
   return plants;
 }

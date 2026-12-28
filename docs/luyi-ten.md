@@ -1,6 +1,6 @@
 # 绿怡十街 · twenty shared gates on road 593
 
-[Look along the street from 绿怡东路](../index.html#survey/94.7/-214.1/261/1/69/2.4). The closest house has lanterns under a long sunshade. Across the road, a mint-green canopy hangs over the last garden. The fronts of the homes farther west sit closer to the street on the north side than on the south. Those differences were visible throughout the Baidu drive on 3 May 2017.
+[Look along the street from 绿怡东路](../index.html#survey/94.7/-214.1/261/1/69/2.4). A long sunshade covers the closest garden. Two lanterns hang west of the arch. Across the road, a mint-green canopy hangs over the last garden. The fronts of the homes farther west sit closer to the street on the north side than on the south. Those differences were visible throughout the Baidu drive on 3 May 2017.
 
 ## Fitting the street between the rows
 
@@ -12,7 +12,7 @@ The 228.8 m line and an 8 m buffer fall entirely inside 祈福新邨. The neares
 
 ## Matching the fronts
 
-The photographs show a repeated tall dark stair window behind an arch, with a wing on either side. Each row has five closely spaced pairs, three wider pairs and two larger pairs behind deeper recesses. The game places one arch at each pair of adjoining roof outlines and retains both inner doors. These are survey IDs. A [closer view of the western windows and service recesses](luyi-ten-west.md) resolves six north-side entrance numbers. The [middle balconies and service recesses](luyi-ten-middle.md) have five more legible numbers on the north side.
+The photographs show a repeated tall dark stair window behind an arch, with a wing on either side. Each row has five closely spaced pairs, three wider pairs and two larger pairs behind deeper recesses. The game places one arch at each pair of adjoining roof outlines and retains both inner doors. These are survey IDs. A [closer view of the western windows and service recesses](luyi-ten-west.md) resolves six north-side entrance numbers. The [middle balconies and service recesses](luyi-ten-middle.md) have five more legible numbers on the north side. A [close view of the final two pairs](luyi-ten-east.md) confirms No. 3 and the position of the red lanterns.
 
 | From west to east | North outlines | South outlines | Baidu details used in the model |
 |---|---|---|---|

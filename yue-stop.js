@@ -1,3 +1,4 @@
+import {boardingGarden,boardingFence} from './yue-boarding.js';
 import {roadBrush} from './road-brush.js';
 // 月明轩 shuttle stop on the estate loop. Distances run northwest from
 // the centre of the split drive. See docs/yue-stop.md for registration.
@@ -53,7 +54,7 @@ export function yueStopClear({x,z,k}){
   if(k>3)return false;
   if(yueParking(x,z,k===2?.85:.48))return true;
   const [s,t]=local(frameFor(-12),x,z);
-  if(s> -28&&s< -8&&t>3.4&&t<7.64)return true;
+  if(s> -32&&s< -11.1&&t>3.4&&t<9.49||s> -28&&s< -8&&t>3.4&&t<7.64)return true;
   const [q,b]=local(frameFor(-35),x,z);
   return Math.abs(q+34.927)<2.85&&Math.abs(b)<7.84;
 }
@@ -104,7 +105,7 @@ export function yueHatch({buf,lin},r,surface){
 
 // Shared white frame with a shallow arched green canopy and two
 // poster cases. The path continues through the open rear.
-function shelter({roads,ground,box,solid,cyl}){
+function shelter({roads,ground,box,solid,cyl,sign}){
   const r=roads[20],centre=-20.65,F=frame(r,centre),white='#dfdfd8';
   const point=(s,t)=>F.point(s+centre,t+5.43);
   const pos=(s,t)=>ground(...point(s,t));
@@ -143,11 +144,17 @@ function shelter({roads,ground,box,solid,cyl}){
 
   // Two wheeled blue bins by the approach end.
   for(const s of [2.31,2.93]){
-    const t=-.83,[x,z]=point(s,t),y=pos(s,t)+.25;
+    const t=-.83,[x,z]=point(s,t),y=pos(s,t)+.284;
     block(s,t,y+.075,.51,.79,.555,'#235489');
     block(s,t,y+.86,.575,.061,.64,'#2168a2');
     block(s,t-.29,y+.832,.44,.025,.106,'#1b4165');
     for(const u of [-.2,.2])block(s+u,t+.183,y,.084,.153,.155,'#2a3030');
+    block(s,t-.296,y+.774,.489,.046,.052,'#1694b2');
+    block(s,t-.285,y+.536,.153,.117,.027,'#7daaba');
+    for(const e of [-1,1]){
+      block(s+e*.247,t-.293,y+.136,.021,.596,.053,'#1b4273');
+      block(s+e*.224,t+.31,y+.903,.046,.064,.065,'#164168');
+    }
     solid(x,z,.51,.56,F.angle);
   }
   // Paint and bumpers share the bus-side edge of the speed table.
@@ -158,11 +165,12 @@ function shelter({roads,ground,box,solid,cyl}){
     solid(x,z,.22,.228,f.angle);
   }
   const [x,z]=f.point(-24.99,3.34),y=ground(x,z)+.16;
-  cyl('metal',x,y,z,.181,.037,white,14);
-  cyl('metal',x,y,z,.025,.812,white,8);
-  box('metal',x,y+.508,z,.037,.308,.394,white,f.angle);
-  box('metal',x+.022*f.u,y+.52,z+.022*f.v,.012,.286,.375,'#28588d',f.angle);
-  for(let i=0;i<2;i++)box('white',x+.03*f.u,y+.585+i*.096,z+.03*f.v,.01,.023,.25+.07*i,white,f.angle);
+  cyl('metal',x,y,z,.255,.044,white,16);
+  cyl('metal',x,y+.044,z,.142,.038,white,16);
+  cyl('metal',x,y,z,.025,.82,white,8);
+  box('metal',x,y+.458,z,.037,.392,.51,white,f.angle);
+  sign(['邨巴通道','请勿泊车'],x+.021*f.u,y+.654,z+.021*f.v,f.angle+Math.PI/2,.502,.384,
+    {streetPlate:true,bg:'#25548f',fg:'#f0f0e6',fill:.876,glow:.024});
 }
 
 // The round 20 and inverted 让 share a single stem on the planted nose.
@@ -224,23 +232,10 @@ function approach({ground,box,buf,lin,solid}){
   solid(x,z,1.73,.9,turn);
 }
 
-// Clipped lime edging continues around the open ends of the shelter.
-// Leave a break in the rear bed opposite the gate path.
-function border({ground,box,roads}){
-  const {point,angle}=frame(roads[20],-20);
-  for(const [a,b,t,col] of [[-22.96,-18.95,7.16,'#76363b'],[-18.94,-13,7.06,'#664134'],
-      [-25.8,-22.63,5.07,'#93af54'],[-17.06,-13.65,5.34,'#839e45']]){
-    const count=Math.ceil((b-a)/.48),pitch=(b-a)/count;
-    for(let i=0;i<count;i++){
-      const [x,z]=point(a+(i+.5)*pitch,t);
-      box('hedge',x,ground(x,z)+.039,z,pitch+.053,.56+.048*Math.cos(i),.7,col,angle);
-    }
-  }
-}
-
 export function yueStop(env){
   approach(env);
-  border(env);
+  boardingGarden(env);
+  boardingFence(env);
   yueAprons(env);
   shelter(env);
   priority(env);

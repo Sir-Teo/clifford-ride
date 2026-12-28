@@ -27,7 +27,7 @@ test('only the twenty narrow 十街 fronts replace the generic windows in both m
   for(const [roof,t] of compact.houses){
     for(const [i,e] of t.edges.entries()){
       const bay=tenthBay(t,i);
-      if(!bay||bay.gallery)continue;
+      if(!bay||bay.gallery||bay.corner)continue;
       actual.push(bay);
       assert.equal(rowWall(t,i,61),null);
       assert.equal(e.kind,'front');

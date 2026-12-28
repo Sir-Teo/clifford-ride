@@ -4,6 +4,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {yueLoop,yueParking,yueStopClear,yueStop,yueStopCars,yueCrossing} from '../yue-stop.js';
+import {boardingLift,boardingTrees} from '../yue-boarding.js';
 import {zebraCrossings} from '../tactile.js';
 import {crossingSites} from '../crossing-sites.js';
 import {spatialHash,roadIndex,blocksTravelLane} from '../navigation.js';
@@ -44,7 +45,12 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
     cyl:(_,x,y,z)=>inside(x,z),sign:(...args)=>signs.push(args)});
   assert.equal(parts.filter(c=>c==='#357673').length,12);
   assert.equal(parts.filter(c=>c==='#235489').length,2);
-  assert.equal(signs.length,2);
+  assert.equal(signs.length,3);
+  const [label,x,,z,angle]=signs.shift();
+  assert.deepEqual(label,['邨巴通道','请勿泊车']);
+  const [a,b,u,v]=W.at(r,r.L[15]-25);
+  assert.ok(u*Math.sin(angle)+v*Math.cos(angle)>.999);
+  assert.ok(Math.abs((z-b)*u-(x-a)*v-3.34)<.01);
   assert.ok(Math.abs(signs[0][4]+Math.PI-signs[1][4])<.001);
   for(const {P,nv} of Object.values(batches))
     for(let i=0;i<nv;i++)inside(P[3*i],P[3*i+2]);
@@ -79,5 +85,41 @@ for(const compact of [true,false])test((compact?'compact':'full')+' paved bays s
   for(let i=0;i<X.length;i++){
     const err=heights[i]-W.ground(X[i],Z[i])-.126;
     assert.ok(Math.abs(err)<.054,[X[i],Z[i],err].join());
+  }
+});
+
+test('the lamp, boarding path, clipped shrubs and fence leave the stop open',()=>{
+  const walls=[],shrubs=[],canopyLamps=[],batches={};
+  yueStop({...W,box(){},cyl(){},sign(){},canopyLamps,ball:(...p)=>shrubs.push(p),
+    solid:(...p)=>walls.push(p),buf:m=>batches[m]??=new W.Buf()});
+  assert.equal(shrubs.length,2);
+  assert.equal(canopyLamps.length,1);
+  const [a,b,u,v]=W.at(r,r.L[15]-20);
+  const point=(s,t)=>[a+(s+20)*u-v*t,b+(s+20)*v+u*t];
+  for(const {x,z} of boardingTrees()){
+    inside(x,z);
+    assert.ok(W.roadGap(x,z)>4&&!boardingLift(x,z));
+  }
+  for(const [,x,,z] of shrubs)inside(x,z);
+  const lamp=canopyLamps[0];
+  assert.ok(lamp.h>7&&lamp.h<8);
+  inside(lamp.x,lamp.z);
+  for(const [s,t] of [[-34.44,7],[-8.76,7],[-20,3.8],[-20,7.97]])assert.equal(boardingLift(...point(s,t)),0);
+  for(let s=-31;s< -12;s+=.125)for(const t of [6.48,7,7.4]){
+    const [x,z]=point(s,t);
+    assert.ok(boardingLift(x,z)>.24);
+    for(const [X,Z,w,d,yaw=0] of walls){
+      const U=(x-X)*Math.cos(yaw)-(z-Z)*Math.sin(yaw);
+      const V=(x-X)*Math.sin(yaw)+(z-Z)*Math.cos(yaw);
+      assert.ok(Math.abs(U)>w/2+.32||Math.abs(V)>d/2+.32);
+    }
+  }
+  const {P,nv}=batches.pave;
+  assert.ok(nv>=4*138);
+  for(let i=0;i<nv;i++){
+    // Nudge off the outer rectangle to sidestep single-precision storage.
+    const x=P[i*3],z=P[i*3+2],s=(x-a)*u+(z-b)*v-20,t=(z-b)*u-(x-a)*v;
+    const p=point(s+.0001*Math.sign(-20-s),t+.0001*Math.sign(5.3-t));
+    assert.ok(Math.abs(P[i*3+1]-W.ground(x,z)-boardingLift(...p))<.00006);
   }
 });

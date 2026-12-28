@@ -31,6 +31,7 @@ test('one door per plan, aligned with the pitched entry, with no glazing on part
       }
       if(tenthBay(plan,i)){
         assert.equal(face,null);
+        if(i!==plan.door.edge)continue;
         const {x,z,nx,nz}=plan.door;
         luyiDoors([{luyi:plan}],{...W,buf:()=>new W.Buf(),box(m,X,Y,Z){
           if(m==='lobbyGlass'){

@@ -157,7 +157,7 @@ function porch({box,beam,cyl,sign,V,solid,night,mats},base,compact){
 }
 
 export function hallLift(x,z){
-  if(x< -720||x> -690||z<161||z>200.1)return 0;
+  if(x< -720||x> -690||z<161||z>201.5)return 0;
   for(const [X,north,south] of hallPaths)if(Math.abs(x-X)<1.06&&z>north&&z<south)return .092;
   const u=(x+730+z-181.9)*Math.SQRT1_2,r=(x+730-z+181.9)*Math.SQRT1_2;
   return Math.abs(u)<2.13&&r>20&&r<24.21+.317*u?.145:0;

@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {waveEntry} from './haiqing-parking.js';
 import {poolSteps} from './haiqing-pool-plan.js';
 import {twinStairs} from './haiqing-twin-plan.js';
 import {orchardStairs} from './haiqing-orchard-plan.js';
@@ -68,7 +69,16 @@ export function entryLevels(s,ground){
   if(byBridge(s))return s.row==='D'?laneLevels(s,floor):eastLevels(s,floor);
   if(laneNorth(s))return laneLevels(s,floor);
   if(southeast(s)||byPool(s))return eastLevels(s,floor);
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s))return slopeLevels(s,floor);
+  if(waveEntry(s)&&s.row==='B'){
+    // The north thresholds are already nearly level with the path.
+    const end=door+1.22;
+    const stops=[-1.27,-1.1,0,1.1,1.27].map(u=>{
+      const v=s.reach+u*s.lane.slope+.039;
+      return [u,floor(u,v)+.136,v];
+    });
+    return {door,flights:[[door,end,0,0,0]],toe:end,low:0,stops,floor};
+  }
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
   // North entrances have a nearly level garden. The short flight
   // sits just inside the opening below the tiled lintel.
@@ -99,6 +109,7 @@ export function entryLevels(s,ground){
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
   if(!(x>=-700&&x<=-696&&z>=222&&z<=236||
+    x>=-772&&x<=-641&&z>=175&&z<=212||
     x>=-769&&x<=-640&&z>=237&&z<=252||
     x>=-603&&x<=-525&&z>=208&&z<=244||
     x>=-609&&x<=-524.5&&z>=296&&z<=333||
@@ -109,7 +120,7 @@ export function gardenEntryLift(x,z,sites,ground){
     x>=-763&&x<=-525&&z>=125&&z<=162)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||byPool(s)).map(q=>{
+    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s)||byPool(s)).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
@@ -118,7 +129,7 @@ export function gardenEntryLift(x,z,sites,ground){
   for(const {s,door,flights,stops,toe,low} of cache.entries){
     if(Math.abs(x-s.x)>1.79)continue;
     const u=(x-s.x)*s.fz-(z-s.z)*s.fx,v=(x-s.x)*s.fx+(z-s.z)*s.fz;
-    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach+.066)continue;
+    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach+Math.max(.066,.04+1.27*Math.abs(s.lane.slope)))continue;
     const level=h=>Math.max(0,s.base+h-ground(x,z));
     for(const [l,r,h,H] of flights)
       if(v<=r&&r>l)return level(h+(H-h)*(v-l)/(r-l));
@@ -275,8 +286,8 @@ function forecourt(local,s,plan){
 export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
-  if(byPool(s))return plan;
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)){
+  if(byPool(s)||waveEntry(s)&&s.row==='B')return plan;
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s)){
     slopeRails(local,s,plan);
     if(sixth(s))slopeGarden(local,s,plan,post);
   }else{

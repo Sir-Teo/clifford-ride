@@ -3,10 +3,10 @@
 import {northRail,kornvillePanel} from './kangyi-stone.js';
 import {border} from './huoli-greens.js';
 
-export function broadLeaves({buf,ground},x,z,i){
+export function broadLeaves({buf,ground},x,z,i,scale=1){
   const leaves=buf('plain',x,z),y=ground(x,z);
   for(let j=0;j<6;j++){
-    const a=2.4*j+i,c=Math.cos(a),s=Math.sin(a),H=1.217+.5*Math.cos(8*a);
+    const a=2.4*j+i,c=Math.cos(a),s=Math.sin(a),H=(1.217+.5*Math.cos(8*a))*scale;
     const point=(r,h,w)=>[x+c*r-s*w,y+h*H,z+s*r+c*w];
     const stem=point(.053,.166,0),neck=point(.247,.565,0);
     const rib=point(.47,.862,0),tip=point(.696,1,0);

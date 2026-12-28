@@ -1,0 +1,17 @@
+# 康怡雅园 · the private turning court
+
+[Look west from 福怡路](../index.html#survey/-492.5/591/268/-8/62/2.4), [ride to the closed gate](../index.html#survey/-515/592/93/-5/66/2.32) or [turn into the parking court](../index.html#survey/-507.2/590/348/-6/63/2.15).
+
+The lane between rows I and J ends behind the villa fence, south of the [pool](kornville-pool.md). The row letters and lane number 1097 are model references. The estate polygon contains the full x −530 to −480, z 535 to 615 m envelope with more than 291 m to spare. Baidu’s 福怡路 sequence continues from the [lettered villa entrance](kangyi-stone.md) and [internal boarding stop](fuyi-board.md) past these same detached houses.
+
+## Reading the photographs
+
+* On 3 May 2017 the [straight view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031015217909B&from=PC) looks through a gate between two pale piers into a residential lane. The [south leaf](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015217909B&from=PC) and [north leaf](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031015217909B&from=PC) meet behind a dark panel. Bins stand just inside. Grass covers the approach from the boulevard. The [view from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031015232939B&from=PC) shows a hedge interrupted at the gate.
+* The [light vehicle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031015187589B&from=PC) and [grey car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015187589B&from=PC) sit inside the railing. [Looking back north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031015200599B&from=PC) and [from farther north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015168259B&from=PC) separates this row from the vehicles on the public side of the fence. The [camera timeline](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800011705031015187589B) contains only May 2017.
+* A vehicle-sized shape under the trees in [Esri Wayback 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227773/427175) and [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227773/427175) supports the north–south alignment. Tree cover prevents an exact parking count. The four occupied positions, vehicle makes and colours represent the scene. No numbered or painted bays were legible.
+
+## Model fit
+
+The side gate follows the existing lane axis at z 592, accounting for several metres of drift between the raw camera coordinates and the villa roofs. Its closed leaves, twelve-metre approach and grass verge preserve the end of the drive. Piers continue from the pool fence. The spacing, dark inset plates, hinge detail, blue and green bins, planting, unmarked parking aisle and concrete joints are estimates. Existing garden trees move clear after the seeded planting pass. The model keeps the same access to the estate and the same route graph.
+
+Run `node --test tests/kornville-court.test.mjs tests/kornville-gate.test.mjs tests/kangyi-trees.test.mjs tests/parking-pose.test.mjs`. The tests sample the mesh in both quality modes at all sixteen wheel positions and along three lines through the aisle and turn. Local ride checks also tested the gate from both sides at five offsets, with the bike stopping outside the ironwork from each direction.

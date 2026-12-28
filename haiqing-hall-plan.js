@@ -15,5 +15,5 @@ export function hallRoof(ground){
 }
 
 export const hallName='海晴居会所';
-export const hallPaths=[[-708.7,188,199.99],[-692.25,186.8,200.06]];
+export const hallPaths=[[-708.7,188,201.34],[-692.25,186.8,201.42]];
 export const hallCut=(x,z,i)=>i===469&&z>198&&z<202&&hallPaths.some(([X])=>Math.abs(x-X)<1.15);

@@ -6,7 +6,7 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 const clothTones=[[.076,.084,.103],[.842,.779,.658],[.228,.329,.373],
   [.427,.083,.093],[.718,.538,.143],[.259,.236,.29]];
 
-function washing({box,buf},bay,{k,n,point,yaw},h,l,r,d,sequence,drop=.196){
+export function washing({box,buf},bay,{k,n,point,yaw},h,l,r,d,sequence,drop=.196){
   const b=buf('cloth',bay.e.x,bay.e.z);
   box('metal',...point((l+r)/2,h,d),r-l,.032,.037,'#806f61',yaw);
   for(const u of [l+.074,r-.074])
@@ -43,7 +43,8 @@ export function galleryRooms(W,bay){
   // The inner door occupies the middle third. On the north side of the
   // first pair a red square hangs on each of the two patio sliders.
   pane(1.264,2.904,.293,2.34,.036,0,true);
-  pane(6.982,L-.212,.154,2.41,.034,0);
+  if(!bay.corner)pane(6.982,L-.212,.154,2.41,.034,0);
+  else if(bay.outerDoor)pane(3.442,6.375,.131,2.385,.045,0);
   if(x===21.5||x===-.7||x===-1.4)grille(6.982,L-.212,.154,2.251);
   if(x===-23.6){
     const R=buf('metal',e.x,e.z),u=5.482,red=[.346,.024,.015];
@@ -51,7 +52,7 @@ export function galleryRooms(W,bay){
     R.quad(p(-.174,1.622),p(0,1.448),p(.174,1.622),p(0,1.796),frame.n,uv,red);
   }
   ceiling(W,bay,frame);
-  wall(6.781,L-.019,2.893,9.927,.537,face);
+  if(!bay.corner)wall(6.781,L-.019,2.893,9.927,.537,face);
   for(let j=1;j<=3;j++){
     const y=3.1*j;
     // The narrow service light and condenser shelf rise with each
@@ -62,9 +63,11 @@ export function galleryRooms(W,bay){
     wall(1.087,2.127,y+1.763,.106,.669,lip);
     const [X,Y,Z]=point(1.599,y+2.195,.056);
     fits.push([3,X,Y,Z,yaw,1,1,[.784,.78,.742]]);
-    wall(6.798,L-.016,y-.134,.114,.607,lip);
-    wall(6.755,L-.009,y+.449,.106,.645,lip);
-    pane(6.993,L-.216,y+.614,y+2.644,.552,j);
+    if(!bay.corner){
+      wall(6.798,L-.016,y-.134,.114,.607,lip);
+      wall(6.755,L-.009,y+.449,.106,.645,lip);
+      pane(6.993,L-.216,y+.614,y+2.644,.552,j);
+    }
 
     // A dark-framed door sits back behind the balcony. A short clear
     // light above the tiled parapet carries the dark, square handrail.
@@ -95,6 +98,7 @@ export function galleryRooms(W,bay){
   wall(2.951,6.798,12.176,.242,1.338,face);
   block(4.874,12.398,1.234,3.785,.509,.164,face);
   block(4.874,12.899,1.228,3.82,.101,.244,lip);
+  if(bay.corner)return frame;
   wall(6.762,L-.012,12.726,.126,.683,edge);
   wall(6.721,L-.009,12.993,.156,.747,face);
   if(x===-22.9)washing(W,bay,frame,5.814,3.421,6.374,.962,side>0?'413101':'011204');
