@@ -1,5 +1,6 @@
 // Ground-floor access on the two sides of 绿怡十六街. The eastern three
 // pairs keep their entrances on the footway beyond the south elevation.
+import {casementWing,casementPatio,diamondRail} from './cuiyi-casements.js';
 import {sixteenLaundry} from './cuiyi-laundry.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {qingluDoors} from './qinglu-doors.js';
@@ -61,6 +62,9 @@ function gates(W,{p,lo,walkup:e},axis,edge,road){
       sixteenLaundry(W,lo,from,to,mid);
       continue;
     }
+    const i=(e.edge+side*2*nz+p.length)%p.length;
+    const wing=road===598&&p.length===16?casementWing(p[i],p[(i+1)%p.length]):undefined;
+    if(wing)casementPatio(W,wing,lo,mid,from,z);
     const count=Math.ceil(Math.abs(to-from)/2.91);
     for(let j=0;j<=count;j++){
       const X=from+(to-from)*j/count,Y=ground(X,mid),h=j?1.56:1.84,w=j?.25:.34;
@@ -73,7 +77,8 @@ function gates(W,{p,lo,walkup:e},axis,edge,road){
         box('white',m,(Y+y0)*.5+.28,mid-nz*.057,l,1.17,.018,green?'#23553e':x>0?'#294d86':x< -82?'#a6b6b2':'#235950');
       }
       const row=[[x0,y0+.29,mid],[X,Y+.29,mid],[X,Y+1.52,mid],[x0,y0+1.52,mid]];
-      iron.quad(...(side*nz>0?row:row.reverse()),[0,0,nz],[[0,0],[l/.988,0],[l/.988,1],[0,1]],tint);
+      if(wing)diamondRail(W,x0,y0,X,Y,mid,nz);
+      else iron.quad(...(side*nz>0?row:row.reverse()),[0,0,nz],[[0,0],[l/.988,0],[l/.988,1],[0,1]],tint);
       walls.push([x0,mid,X,mid]);
       if(depth-offset>1.22||road===598&&x> -22&&x< -13)
         box('hedge',m,ground(m,mid+nz*.322)-.085,mid+nz*.322,l,.51,.415,[.56,.65,.49]);

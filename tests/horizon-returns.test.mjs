@@ -34,10 +34,10 @@ function check(a,b,c,d,n){
     assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,b,c,d,n].join());
 }
 
-test('only the paired street fronts and garden returns of 7–13 replace stock tower walls',()=>{
+test('only the paired street fronts and garden returns of 6–13 replace stock tower walls',()=>{
   const fitted=entries.filter(t=>t.p.some((_,i)=>returnFace(t.name,t.p,i)));
-  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','7座']);
-  // The paired street fronts and the garage side have separate
+  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','6座','7座']);
+  // The paired street fronts and both sides of 7 have separate
   // footprint checks in horizon-pair and horizon-seven.
   for(const [j,t] of fitted.slice(2,6).entries()){
     const {name,p,lobby,lo}=t;
@@ -63,6 +63,7 @@ test('only the paired street fronts and garden returns of 7–13 replace stock t
 
 for(const mobile of [false,true])test('both window families meet the crown, compact='+mobile,()=>{
   for(const {p,name,lo,top} of entries.filter(t=>t.floors===17&&!t.lobby.east?.shift)){
+    const court=name==='6座'&&returnFace(name,p,10)==='court';
     const garage=name==='7座'&&returnFace(name,p,7)==='arcade';
     let edge,tris=0,crowns=0,louvres=0,bays=0,cells=0,masks=0;
     const buf=m=>({quad(a,b,c,d,n,uv,rgb,id){
@@ -80,7 +81,7 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
         masks++;
       }
       if(m==='compactTower'){
-        assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=(garage?3:1)&&v>=5&&v<=20));
+        assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=(garage||court?3:1)&&v>=5&&v<=20));
         if((id&15)===11)bays++;
         else assert.equal(id&15,13);
         cells++;
@@ -98,10 +99,11 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       const ok=gardenReturn({ground,lin,buf},name,p,i,lo,top,mobile);
       assert.equal(ok,!!returnFace(name,p,i));
     }
-    if(garage){
-      assert.equal(crowns,3);
-      assert.equal(cells,mobile?7:0);
-      assert.equal(tris,mobile?30:538);
+    if(garage||court){
+      const joint=court?2:0;
+      assert.equal(crowns,garage?5:2);
+      assert.equal(cells,mobile?(garage?13:6):0);
+      assert.equal(tris,(mobile?24:486)+joint+(garage?(mobile?30:538):0));
     }else if(['10座','11座','12座','13座'].includes(name)){
       const groups=2;
       assert.equal(crowns,name==='10座'?7:name==='13座'?6:5);

@@ -65,6 +65,7 @@ test('The eight removable posts leave both traffic lines and the turns through �
 
 for(const compact of [false,true])test('Iron frames, drains and paint stay above the pavement in both districts, compact='+compact,()=>{
   const regions=[
+    [spine,-1313,73,-1316.94,-1310.16,67,101.44],
     [spine,-1190,36,-1192.75,-1186.15,1,79],
     [spine,-1190,-15,-1192.97,-1187,-32,-.1],
     [spine,-1282,1,-1299.31,-1276.14,-1.91,22.3],
@@ -136,8 +137,8 @@ test('Western 二街 keeps the two removable posts to the sides of the three fix
     for(const d of [-.7,0,.7])for(const e of northRuns[0].edge)
       assert.ok(seg(...e.at(d),w.slice(0,2),w.slice(2))[0]>.91);
   }
-  assert.equal(spineGrates.filter(([d])=>d>217).length,7);
-  assert.equal(spineLids.filter(([d])=>d>217).length,6);
+  assert.equal(spineGrates.filter(([d])=>d>217&&d<295).length,7);
+  assert.equal(spineLids.filter(([d])=>d>217&&d<295).length,6);
 });
 
 test('The silver cover follows the parked hatchback between the white off-roader and SUV',async()=>{

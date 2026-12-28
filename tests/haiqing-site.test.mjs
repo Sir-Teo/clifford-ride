@@ -109,6 +109,7 @@ test('block and water outlines clear each other and the full widths of roads and
 
 test('foundations enclose the terrain and the full width of every entrance walk reaches its kerb',()=>{
   assert.equal(sites.filter(s=>s.lane.c===10).length,0);
+  assert.deepEqual(sites.filter(s=>s.lane.i===466&&s.lane.c===8).map(s=>s.index),[8,9,10,11,12,21,22,23]);
   assert.deepEqual(sites.filter(s=>s.lane.i===464&&s.lane.c===8).map(s=>s.index),[33,34,35,36,46,47,48]);
   assert.deepEqual(sites.filter(s=>s.lane.i===462&&s.lane.c===8).map(s=>s.index),[57,58,59,60,70,71,72,73]);
   assert.deepEqual(sites.filter(s=>s.lane.i===460&&s.lane.c===8).map(s=>s.index),[61,62,63]);

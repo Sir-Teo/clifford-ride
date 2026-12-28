@@ -175,7 +175,9 @@ export function southCourt(W,e,items,scooters){
   }
   if(n<7){
     const h=n===5?3.072:4.053;
-    for(const u of [13.28,23.63])plant(u,-1.147,0,.84);
+    plant(13.28,-1.147,0,.84);
+    if(n===6)plant(25.431,-3.061,0,.84);
+    else plant(23.63,-1.147,0,.84);
     for(let i=0;i<10;i++)plant(10.328+i*.775,3.331,2,.684);
     for(let i=0;i<10;i++)plant(20.939+i*.747,h,2,.703);
     const [x,z]=plan(21.025,n===5?2.717:5.266);

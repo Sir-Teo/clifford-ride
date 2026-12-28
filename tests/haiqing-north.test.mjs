@@ -5,6 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import {fitHaiqing,haiqingBlocked} from '../haiqing-site.js';
 import {entryLevels,gardenEntryLift} from '../haiqing-south-entry.js';
 import {northEntry} from '../haiqing-service.js';
+import {palmCar} from '../haiqing-palm-plan.js';
 import {address,gardenPlants} from '../haiqing-north.js';
 import {compactHaiqing} from '../haiqing.js';
 import {haiqingPools} from '../haiqing-park.js';
@@ -119,11 +120,18 @@ test('the north gardens do not overlap other plots and fourteen northern and two
       check(x,z);
       assert.ok(!haiqingBlocked({x,z,k,s:S/100}));
     }
-    assert.ok(D.items.some(([x,z,k])=>k===2&&x===t[0]&&z===t[1]));
+    // Four shrubs behind the service parking now line the palm bed.
+    const p=new Map([[-6368,-6212],[-6407,-6223],[-6429,-6236],[-6453,-6247]]).get(t[0]);
+    assert.ok(D.items.some(([x,z,k])=>k===2&&x===(p??t[0])&&z===(p?1391:t[1])));
   }
   for(const [X,Z,k,S] of D.items){
     const x=X/10,z=Z/10,s=S/100;
     if(x< -781||x> -515||z<117||z>146||haiqingBlocked({x,z,k,s}))continue;
-    assert.ok(gap(x,z)>(k===4?3.1:k===2?s+.16:1.1),[x,z,k]);
+    if(k===4&&palmCar(x,z)){
+      // The long side is parallel to these walls. Sample both flanks
+      // beyond the mirrors and the full length of each parking pad.
+      for(let u=-2.9;u<=2.91;u+=.1)for(const v of [-1.18,1.18])
+        assert.ok(gap(x+u*Math.sin(s)+v*Math.cos(s),z+u*Math.cos(s)-v*Math.sin(s))>.17,[x,z]);
+    }else assert.ok(gap(x,z)>(k===4?3.1:k===2?s+.16:1.1),[x,z,k]);
   }
 });

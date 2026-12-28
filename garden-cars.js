@@ -1,5 +1,6 @@
 import {streetProbe} from './street-probe.js';
 import {vehiclePlateSheet} from './assets.js';
+import {roadster} from './haiqing-roadster.js';
 import {gardenSaloon} from './garden-saloon.js';
 import * as T from './lib/three.module.min.js';
 import {garden4x4} from './garden-4x4.js';
@@ -90,6 +91,7 @@ function glazing(street,level){
   };
 }
 const models={
+  roadster:{name:'White roadster',build:roadster,paint:0xf5f7f8,row:.5},
   saloon:{name:'White saloon',build:gardenSaloon,paint:0xfafaf8,row:.5},
   green4x4:{name:'Stelato G9',build:garden4x4,paint:0x07221d,row:.5},
   glc350:{name:'Mercedes-Benz GLC 350',build:glc350,paint:0xfafaf8,row:5/6},
@@ -160,7 +162,7 @@ export function gardenCar(model,street=null){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.BufferAttribute(position,3));
     geo.setAttribute('normal',new T.BufferAttribute(normal,3));
-    if(vehiclePlateSheet&&(model==='saloon'&&key==='plate'||model==='green4x4'&&key==='greenPlate')){
+    if(vehiclePlateSheet&&((model==='saloon'||model==='roadster')&&key==='plate'||model==='green4x4'&&key==='greenPlate')){
       geo.setAttribute('uv',plateUV(position,key==='greenPlate'));
       material.map=vehiclePlateSheet;
       material.color.setHex(0xffffff);

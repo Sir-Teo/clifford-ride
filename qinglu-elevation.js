@@ -1,5 +1,6 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
+import {casementWing,casements} from './cuiyi-casements.js';
 import {sixteenCrown,stairArch,stairWashing,balconyCrown,balconyRelief} from './cuiyi-crowns.js';
 import {serviceCourt,servicePanels} from './cuiyi-flanks.js';
 import {courtStair,courtLandings,courtTowels} from './cuiyi-stairs.js';
@@ -15,6 +16,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
+    const wing=cuiyi&&p.length===16?casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;
     const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
     const principal=sideDoor>=0,wide=Math.abs(X-x)>9&&Math.abs(Z-z)<.18*length;
@@ -22,7 +24,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
+      if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
       if(side){
         if(stair!==undefined&&side.kind==='front'){
           // The slatted balcony sits on the outer wing, clear of the
@@ -42,7 +44,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,flank,pediment,crown,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -79,7 +81,7 @@ export function ironPattern(g,qing){
 const uv=(w=1,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 const iron=[.032,.036,.035],stone=[.7,.67,.61],shadow=[.34,.30,.27];
 const up=[0,1,0],down=[0,-1,0];
-export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rng}){
+export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rng,env={}}){
   if(plan.party)return;
   const qing=plan.family==='qingyi',row=plan.family==='luyi',cui=!qing&&!row;
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
@@ -123,6 +125,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         if(sign<0)Q.tri(k,k+2,k+1);else Q.tri(k,k+1,k+2);
       }
     }
+  }
+  if(plan.wing){
+    casements(plan,{P,L,Q,metal:buf('metal',cx,cz),hi,roof,course,panel,buf,cx,cz,bi,fits,env});
+    return;
   }
   if(plan.flank!==undefined){
     servicePanels(plan.flank,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,metal:buf('metal',cx,cz),fits});

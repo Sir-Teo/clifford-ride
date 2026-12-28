@@ -1,3 +1,4 @@
+import {climbCars,climbShade} from './shan-climb-parking.js';
 import {canReverse} from './road-direction.js';
 import {collegeGates,gatePlant} from './college-gates.js';
 import {academyFront,schoolPlant} from './academy-front.js';
@@ -255,6 +256,7 @@ import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
+import {palmMouth,palmLift} from './haiqing-palm.js';
 import {bridgeMouth,bridgeLift as channelApproachLift} from './haiqing-bridge.js';
 import {eastMouth,apronLift as eastApronLift} from './haiqing-lane.js';
 import {sixthMouth} from './haiqing-sixth.js';
@@ -872,6 +874,7 @@ if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
+if(D.palmWalk)eastGarden.push(...palmMouth(compactSite(S)));
 if(D.bridgeWalk)eastGarden.push(...bridgeMouth(compactSite(S)));
 if(D.eastLane)eastGarden.push(...eastMouth(compactSite(S)));
 if(D.haiqingSixth)eastGarden.push(...sixthMouth(compactSite(S)));
@@ -912,7 +915,7 @@ const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
-  D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
+  D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
@@ -953,6 +956,7 @@ const surf=(x,z)=>{
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
+  if(D.palmWalk){const h=palmLift(x,z);if(h)return ground(x,z)+h}
   if(D.bridgeWalk){const h=channelApproachLift(x,z);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
   if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
@@ -1096,6 +1100,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.yiyunCourt)Object.assign(t,D.yiyunCourt.paint.get(row));
   if(k===4&&D.xiaofengCourt)Object.assign(t,D.xiaofengCourt.paint.get(row));
   if(k===4&&D.dquCourts?.covered?.has(row))t.parkModel=2;
+  if(k===4&&D.palmWalk)Object.assign(t,D.palmWalk.paint.get(row));
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
   if(k===4&&D.eastLane)Object.assign(t,D.eastLane.paint.get(row));
   if(k===4&&D.yihuDrive)Object.assign(t,D.yihuDrive.paint.get(row));
@@ -1162,6 +1167,7 @@ if(D.haiqing)items.push(...haiqingCars(),...hallItems(),...haiqingGardens(D.haiq
 if(D.hupan)items.push(...hupanCars(D.hupan.sites));
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 items.push(...vergeCars);
+if(D.shan)items.push(...climbShade(W.roads[13]));
 if(tenthPlants.length)items.push(...tenthLane());
 clearSchoolRoofs(items);
 circlePlants(items);
@@ -1199,6 +1205,7 @@ if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
+if(D.shan)items.push(...climbCars(W.roads[13]));
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
@@ -1328,9 +1335,8 @@ function overheadCars(cars,x,z,limit,radiusSq){
   layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
   // Custom vehicles use the measured wheel planes through the close
   // and middle ranges. Only the overhead/distant layer is shared.
-  for(const car of gardenSpaces)if(car.vehicle){
-    const i=o.a.indexOf(car);
-    const body=gardenCar(car.vehicle,streetGlass);
+  for(const [i,car] of o.a.entries())if(car.vehicle){
+    const body=gardenCar(car.vehicle,car.vehicle==='roadster'?null:streetGlass);
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }

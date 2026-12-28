@@ -1,6 +1,7 @@
-// Tianhu 7–13, the paired street fronts and garden returns. The
+// Tianhu 6–13, the paired street fronts and garden returns. The
 // photographed first storeys and assumed upper repeats share a datum.
 // See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md, horizon-pergola.md and horizon-pair.md.
+import {meetingFace,plazaY} from './horizon-meeting.js';
 import {sevenFace,sevenWall} from './horizon-seven.js';
 import {pairElevation} from './horizon-pair.js';
 import {northLobby} from './horizon-bend.js';
@@ -12,6 +13,7 @@ const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
+  if(name==='6座'||name==='7座'&&i<6)return meetingFace(name,p,i);
   if(name==='7座')return sevenFace(p,i);
   if(name==='8座'||name==='9座'){
     const e=eastLobby(name,p);
@@ -44,6 +46,19 @@ const unit=[[0,0],[1,0],[1,1],[0,1]];
 export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const face=returnFace(name,p,i);
   if(!face)return false;
+  if(face==='common'){
+    // The exact reversed edge belongs to both outlines. Fill it
+    // only on 6, whose parapet is 13 cm higher than its neighbour.
+    if(name==='6座'){
+      const [x,z]=p[i],[X,Z]=p[i+1],l=Math.hypot(X-x,Z-z),sill=Math.min(ground(x,z),ground(X,Z))-.31;
+      buf('plain',x,z).quad([x,sill,z],[X,sill,Z],[X,top,Z],[x,top,z],[(z-Z)/l,0,(X-x)/l],unit,lin(plaster));
+    }
+    return true;
+  }
+  if(face==='court'||face==='screened'){
+    sevenWall({buf,lin,ground},p,i,plazaY,top,compact,face==='court'?7:8,name==='7座');
+    return true;
+  }
   if(name==='7座'){
     sevenWall({buf,lin,ground},p,i,base,top,compact);
     return true;

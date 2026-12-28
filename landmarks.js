@@ -1,3 +1,4 @@
+import {climbVerge} from './shan-climb-parking.js';
 import {spinePosts} from './shan-spine.js';
 import {bendCabinet} from './shan-bend.js';
 import {ninthStops} from './shan-ninth-road.js';
@@ -970,6 +971,7 @@ function streets(compact=false){
     forkSigns({...verges,walls});
     ninthStops({...verges,walls},RD[22]);
     spinePosts({...verges,walls},RD[13]);
+    climbVerge({...verges,walls},RD[13]);
     bendCabinet({...verges,walls});
   }
   if(W.D.fireStation)stationVerge(verges);

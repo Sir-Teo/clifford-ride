@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
+import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
+import {casementWing} from '../cuiyi-casements.js';
+import {cuiyiIndex} from '../cuiyi-site.js';
 import * as W from '../world.js';
 import {compactCuiyiEast} from '../cuiyi-east.js';
 import {sixteenEntrances} from '../cuiyi-sixteen-gates.js';
@@ -101,6 +104,64 @@ test('each outside tyre rests on a poured slab and each parking envelope clears 
       const extent=(t,u,v)=>t.w*Math.abs(u*t.c-v*t.s)+t.l*Math.abs(u*t.s+v*t.c);
       assert.ok([[s,c],[c,-s],[b.s,b.c],[b.c,-b.s]].some(([u,v])=>
         Math.abs((b.x-x)*u+(b.z-z)*v)>extent(a,u,v)+extent(b,u,v)),[x,b.x].join());
+    }
+  }
+});
+
+test('the two houses opposite the arch have distinct casements and shelf patterns in both modes',()=>{
+  const target=[],panes={nw:15,ne:15,sw:10,se:10},fans={nw:6,ne:4,sw:1,se:4};
+  for(const {members:[bi],p,site:cuiyi} of new Set(cuiyiIndex(data.buildings,W.roads).values())){
+    const walls=qingluPlan(p,{cuiyi});
+    for(const [i,wall] of walls.entries()){
+      if(!wall.wing)continue;
+      const a=p[i],b=p[(i+1)%p.length],s=site(),t=compact.tops.find(q=>q.bi===bi);
+      assert.ok(t);
+      target.push(bi+'-'+wall.wing);
+      assert.equal(casementWing(a,[b[0]+.1,b[1]]),undefined);
+      assert.ok(wall.cells.every(x=>x==='solid'));
+      const Q=s.buf('plain');
+      qingluTrim(wall,{a,b,Q,top:t.top-1,hi:t.lo,par:1,trim:[1,1,1],tint:[1,1,1],bi,
+        buf:s.buf,fits:s.fits,rng:W.rng});
+      const ac=s.fits.filter(([kind])=>kind===3);
+      assert.equal(ac.length,fans[wall.wing]);
+      assert.equal(s.mesh.dquPane.nv,panes[wall.wing]*4);
+      for(const fit of ac){
+        assert.ok(compact.fits.some(q=>q.join()===fit.join()));
+        const [,x,y,z]=fit;
+        let shelf=false;
+        for(let j=0;j<3*Q.nv;j+=3){
+          if(Math.abs(Q.P[j]-x)<.49&&Math.abs(Q.P[j+1]-y+.35)<.001&&
+             Math.abs(Math.abs(Q.P[j+2]-z)-.517)<.001)shelf=true;
+        }
+        assert.ok(shelf);
+      }
+      for(const q of Object.values(s.mesh))for(let j=0;j<3*q.nv;j+=3){
+        const [x,y,z]=q.P.subarray(j,j+3);
+        assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>2);
+        assert.ok(Number.isFinite(y)&&y>t.lo-.082&&y<t.top);
+      }
+    }
+  }
+  assert.deepEqual(target.sort(),['45-ne','45-nw','52-se','52-sw']);
+});
+
+test('the bench and trellis stay behind four returned terrace walls in full and compact',()=>{
+  for(const m of [compact,full]){
+    const boxes=m.boxes.filter(([,x,,z])=>x>1&&x<28&&z>=-503.5&&z<-488.6);
+    assert.equal(boxes.filter(([,x,,z,w])=>x===23.175&&z===-502.43&&w===3.881).length,1);
+    assert.equal(boxes.filter(([,x,,z,w])=>x===23.88&&z===-490.458&&w===6.32).length,1);
+    for(const x of [1.404,27.508,1.01,27.19]){
+      const wall=m.walls.filter(([a,b,u,v])=>x===a&&a===u&&Math.abs(b-v)>2.3);
+      assert.equal(wall.length,1);
+      for(let j=0;j<=10;j++){
+        const [,b,,v]=wall[0],z=b+(v-b)*j/10;
+        assert.ok(W.roadGap(x,z)>.95&&W.inside(estate,x,z));
+      }
+    }
+    for(const [x,z] of [[14.45,-500.66],[14.15,-491.06]]){
+      const ends=m.walls.filter(([X,Z,u,v])=>Math.abs(Z-z)<.001&&X===u&&Math.abs(X-x)<1.6&&Math.abs(v-Z)>.8);
+      assert.equal(ends.length,2);
+      assert.ok(ends.every(([u])=>Math.abs(u-x)>1.5));
     }
   }
 });

@@ -1,5 +1,6 @@
 // 海晴居. Local roof centres estimated from the aerial mosaic described
 // in docs/haiqing-evidence.md. The row letters are internal survey labels.
+import {palmCar} from './haiqing-palm-plan.js';
 import {gardenPlants} from './haiqing-north.js';
 import {gardenPoint} from './kangyi-site.js';
 import {sceneBuildings} from './hupan-site.js';
@@ -102,6 +103,7 @@ export function haiqingModel(data){
 // walk clear of hedges and car bodies, including the downhill flights.
 export function haiqingBlocked({x,z,k,s}){
   if(x<-930||x>-500||z<87||z>359)return false;
+  if(k===4&&palmCar(x,z))return false;
   // The lone car without a bay obscures the Watermark fan.
   if(k===4&&Math.abs(x+722.9)<.08&&Math.abs(z-93.2)<.08)return true;
   if(Math.hypot(x+706,z-148.3)<20||

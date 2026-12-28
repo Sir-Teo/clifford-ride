@@ -30,7 +30,7 @@ test('the three garage-side faces stay on the internal 17-storey 7座, keeping t
   assert.equal(t.top,73.15);
   const full=lobbyIndex(D,W.roads,W)(1152,p,t.lo);
   assert.ok(full.horizon&&full.edge===6&&full.south===7&&t.lobby.edge===6);
-  const sides=p=>p.map((_,i)=>returnFace(t.name,p,i)).filter(Boolean);
+  const sides=p=>p.map((_,i)=>returnFace(t.name,p,i)).slice(7).filter(Boolean);
   assert.deepEqual(sides(p),['arcade','screen','slit']);
   for(let i=6;i<=10;i++){
     const changed=structuredClone(p);

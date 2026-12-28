@@ -90,6 +90,8 @@ Follow [the shaded stretch of 山泉居](shan-boundary.md) west from the gate. I
 
 Ride [up to the star garden](shan-climb.md) in 山泉居 or turn onto [the bridge walk](haiqing-bridge.md) in 海晴居. Compare [the garage end of 天湖居 7座](horizon-seven.md) with the [roof courts in 翠怡居](cuiyi-roofs.md).
 
+Look back at [parking on the climb](shan-climb-parking.md) in 山泉居. The [palm entrance in 海晴居](haiqing-palm.md), [shared garden at 天湖居 6座 and 7座](horizon-meeting.md) and [window details at 翠怡居](cuiyi-sixteen.md) have separate views.
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

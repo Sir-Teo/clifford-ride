@@ -98,7 +98,7 @@ export function compactWalkupShell(W,t,roofBuilder){
     const low=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2))-.4;
     panel(Q,0,L,low,hi,0,stone);
     panel(Q,0,L,hi,lip,0,tint,undefined,[.69,.69,1,1]);
-    qingluTrim(plan,{a,b,top,hi,par:1,trim,tint,Q,buf,cx,cz,bi,fits,rng});
+    qingluTrim(plan,{a,b,top,hi,par:1,trim,tint,Q,buf,cx,cz,bi,fits,rng,env:W});
     const w=L/plan.cells.length;
     for(const [j,type] of plan.cells.entries()){
       if(type==='solid'||type==='stair')continue;

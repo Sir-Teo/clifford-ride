@@ -35,7 +35,8 @@ test('康怡雅园 guards the source layout and preserves unrelated buildings, r
   assert.deepEqual(overlay.roads.slice(0,kangyi.start),data.roads);
   // The complete scene also applies the separate 海晴居 east paths.
   const lane=p=>[8,3,0,0,'',p.flat().map(v=>Math.round(v*1000)/100)];
-  const prior=avenueApproach(data).roads.with(462,lane(eastLane)).with(464,lane(bridgeWalk));
+  const prior=avenueApproach(data).roads.with(462,lane(eastLane)).with(464,lane(bridgeWalk))
+    .with(466,[8,3,0,0,'',data.roads[466][5]]);
   assert.deepEqual(W.D.roads.slice(0,kangyi.start),prior);
   const scene=kangyi.buildings;
   assert.equal(scene.length,hupan.buildings.length+222-169);

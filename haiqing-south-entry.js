@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {palmEntry} from './haiqing-palm-plan.js';
 import {byBridge} from './haiqing-bridge-plan.js';
 import {slopeLevels,slopeRails,slopeGarden,sixth,uphill} from './haiqing-slope.js';
 import {fitHaiqing} from './haiqing-site.js';
@@ -19,6 +20,17 @@ function eastLevels(s,floor){
   const flights=[[door,l,0,0,0],[l,gate,0,porch,pool?2:0]];
   const stops=eastStops(s,floor);
   return {gate,door,toe:gate,sill:0,porch,low:porch,terrace:porch,flights,stops,floor};
+}
+
+// Across the palm walk, the short flights sit under the loggias.
+// Match both ends of the patio to the high side of each frontage.
+function palmLevels(s,floor){
+  const b=s.depth/2,a=s.width/2,door=b-2.92,l=door+1.22,gate=b+3.65;
+  const terrace=Math.max(floor(-a,b),floor(a,b),floor(-a,gate),floor(a,gate))+.18;
+  const porch=Math.max(floor(-1.27,gate),floor(1.27,gate),floor(0,gate))+.225;
+  const n=Math.ceil(-porch/.164),finish=l+n*.312;
+  const flights=[[door,l,0,0,0],[l,finish,0,porch,n],[finish,gate,porch,porch,0]];
+  return {gate,door,toe:gate,sill:0,porch,low:porch,terrace,flights,stops:eastStops(s,floor),floor};
 }
 
 function eastStops(s,floor){
@@ -49,6 +61,7 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(palmEntry(s))return palmLevels(s,floor);
   if(byBridge(s))return s.row==='D'?laneLevels(s,floor):eastLevels(s,floor);
   if(laneNorth(s))return laneLevels(s,floor);
   if(southeast(s)||byPool(s))return eastLevels(s,floor);
@@ -87,7 +100,7 @@ export function gardenEntryLift(x,z,sites,ground){
     x>=-609&&x<=-524.5&&z>=296&&z<=333||
     x>=-783&&x<=-648&&z>=315.15&&z<=335||
     x>=-879&&x<=-803&&z>=274&&z<=335||
-    x>=-763&&x<=-525&&z>=125&&z<=144)||!sites?.length)return 0;
+    x>=-763&&x<=-525&&z>=125&&z<=162)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
     const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||byPool(s)).map(q=>{
@@ -193,20 +206,29 @@ function forecourt(local,s,plan){
     const center=side*1.724;
     post(local,center,g,y,Math.min(floor(center,g)-.28,y-.38));
     const edge=side*a,start=side*1.394;
-    if(southeast(s)||laneNorth(s)||byBridge(s)){
+    if(southeast(s)||laneNorth(s)||byBridge(s)||palmEntry(s)){
       relief(local,center,g,y);
       // A lower square pier closes the exposed far corner above
       // the side path. Keep it inside the original frontage limits.
-      if(side===1&&(s.index===70||s.index===46)||side===-1&&(s.index===57||s.index===33)){
+      if(side===1&&(s.index===70||s.index===46||s.index===21)||side===-1&&(s.index===57||s.index===33)){
         const x=edge-side*.178,lo=floor(x,g)-.24;
         block(x,lo,g,.578,y+.359-lo,.567,cap);
         block(x,y+.352,g,.5,.923,.5,white);
         block(x,y+1.275,g,.605,.085,.587,cap);
         block(x,y+1.36,g,.661,.079,.646,white);
+        if(s.index===21){
+          block(x,y+1.439,g,.141,.066,.141,dark,'metal');
+          const p=(u,v)=>[x+.156*Math.sin(u)*Math.cos(v),y+1.649+.156*Math.sin(v),
+            g+.156*Math.cos(u)*Math.cos(v)];
+          for(let i=0;i<10;i++)for(let j=-3;j<3;j++){
+            const a=i*Math.PI/5,b=a+Math.PI/5,l=j*.496,h=l+.496;
+            quad('white',[p(a,l),p(b,l),p(b,h),p(a,h)],'#e7c46c');
+          }
+        }
       }
     }
     const line=(u,v,U,V,high)=>{
-      const base=northEntry(s)?Math.max(y,terrace-.16):y;
+      const base=northEntry(s)||palmEntry(s)?Math.max(y,terrace-.16):y;
       const L=Math.hypot(u-U,v-V),bottom=Math.min(y-.41,floor(u,v)-.39,floor(U,V)-.39);
       const rail=(h,H,w,c,m)=>block((u+U)/2,h,(v+V)/2,u===U?w:L,H,u===U?L:w,c,m);
       rail(bottom,base+.314-bottom,.22,'#dad6c8');
@@ -227,7 +249,7 @@ function forecourt(local,s,plan){
     block(center,lo,(startV+endV)/2,.598,y+.372-lo,endV-startV,[1.11,1.19,.89],'hedge');
     // Keep patio slabs behind the posts, leaving both stair flights open.
     const u0=1.43,back=g-.14;
-    const floorAt=(u,v)=>[side*u,.023+(northEntry(s)?terrace:y+(terrace-y)*(back-v)/(back-b)),v];
+    const floorAt=(u,v)=>[side*u,.023+(northEntry(s)||palmEntry(s)?terrace:y+(terrace-y)*(back-v)/(back-b)),v];
     const patio=[floorAt(u0,b),floorAt(u0,back),floorAt(a-.1,back),floorAt(a-.1,b)];
     if(side<0)patio.reverse();
     quad('pave',patio,'#c4b6a1',patio.map(([u,,v])=>[u*.5,v*.5]));

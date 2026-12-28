@@ -1,5 +1,6 @@
 // The north and south garden entrances have balconies on the street
 // side as well as the recessed loggias overlooking the channels.
+import {palmEntry} from './haiqing-palm-plan.js';
 import {byBridge} from './haiqing-bridge-plan.js';
 import {dquPlants} from './dqu-plants.js';
 import {wallSeed} from './architecture.js';
@@ -106,7 +107,7 @@ function balcony(local,s,side,x,w,level){
         at(r,H,R+d),at(l,H,L+d)],c,tex);
       band(y-.191,y,.017,paint);
       band(y-.034,y+.025,.042,trim);
-      if(southeast(s)||laneNorth(s)||byBridge(s)){
+      if(southeast(s)||laneNorth(s)||byBridge(s)||palmEntry(s)){
         // Two narrow projecting mouldings and the shadow groove seen
         // against the sky from the lower end of the drive.
         band(y-.178,y-.128,.046,paint);
@@ -133,7 +134,7 @@ function balcony(local,s,side,x,w,level){
       panel(y+.994,y+1.046,iron,'metal');
       block(x+t*w/2,y,front(t)-.058,.061,1.053,.071,iron,'metal');
     }
-    if(southeast(s)||laneNorth(s)||byBridge(s))block(x,y-.229,b+.704,.327,.039,.195,'#ede4c7','white');
+    if(southeast(s)||laneNorth(s)||byBridge(s)||palmEntry(s))block(x,y-.229,b+.704,.327,.039,.195,'#ede4c7','white');
     if(i===1){
       const d=front(0)-.31;
       dquPlants({s:0,y:y+.01,d,w:w*.64,point:(u,h,v)=>point(x+u,h,v),
@@ -158,7 +159,7 @@ export function gardenFront(local,s){
   doorway(local,s,plan);
   const {block,windowBay}=local;
   const a=s.width/2,b=s.depth/2,span=a-s.half,north=northEntry(s);
-  const twins=sixth(s)||laneNorth(s)||(southeast(s)||byBridge(s))&&s.type!=='S';
+  const twins=sixth(s)||laneNorth(s)||(southeast(s)||byBridge(s)||palmEntry(s))&&s.type!=='S';
   const paired=twins||north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
   if(southeast(s))eastBeds(local,s,plan.gate);
   for(const t of [-1,1]){

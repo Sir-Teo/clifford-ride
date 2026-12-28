@@ -188,6 +188,7 @@ import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
+import {palmPlan} from './haiqing-palm-plan.js';
 import {bridgePlan,bridgeWalk} from './haiqing-bridge-plan.js';
 import {eastLanePlan,eastLane} from './haiqing-lane-plan.js';
 import {sixthPaving} from './haiqing-sixth.js';
@@ -315,6 +316,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=sixthPlan(D,haiqingApproach);
   D=eastLanePlan(D,haiqingApproach,gradedBays);
   D=bridgePlan(D,haiqingApproach,gradedBays);
+  D=palmPlan(D,haiqingApproach,gradedBays);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -1301,8 +1303,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays){
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
-    const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay);
-    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,small?1.398:1.75);
+    const parallel=D.palmWalk?.parallel.has(bay);
+    const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
+      !parallel&&D.palmWalk?.bays.has(bay);
+    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,parallel?1.18:small?1.398:1.75);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
@@ -1322,7 +1326,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
-    if(D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
+    if(D.palmWalk&&r.i===466||D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
     if(D.haiqingSixth&&r.i===460)sixthPaving(surface,{buf,mats,lin,ground});
     if(r.i===713&&isLakeClimb(r.p))lakeWall({buf,grid,lin,walls},surface);
     if(r.i===239&&r.n==='金山大道西'&&jinshanBank({roads,buf,ground,lin,walls,at,roadY,mats,tunnel},r,surface))continue;

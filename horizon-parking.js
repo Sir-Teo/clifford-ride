@@ -4,6 +4,7 @@ import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {courtLift} from './horizon-meeting.js';
 import {exitFit,exitClear,exitTree,exitLift,exitCut} from './horizon-south-drive.js';
 import {eightBay,eightCut,eightLift,eightTree,eightClear} from './horizon-eight-path.js';
 import {hallCut,hallLift,hallKerbs} from './horizon-east-verge.js';
@@ -81,7 +82,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);

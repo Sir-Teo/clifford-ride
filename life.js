@@ -227,7 +227,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // Perpendicular parking across the east pavement on 458. Follow
       // the ends of the bays and ease back onto the footway at the bends.
       const row=!o.rider&&!o.cross&&!o.plan&&o.r.i===458&&o.side===1&&W.D?.channelBays;
-      const narrow=row?Math.max(0,Math.min(1,(a[1]-154)/3,((W.D.eastLane?308:305)-a[1])/4)):0;
+      const end=W.D?.palmWalk?(189-o.d)/4:(a[1]-154)/3;
+      const narrow=row?Math.max(0,Math.min(1,end,((W.D.eastLane?308:305)-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
       const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
         narrow?nominal+(3.43*sd-nominal)*narrow:nominal;

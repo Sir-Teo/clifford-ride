@@ -1,3 +1,4 @@
+import {ends} from './shan-climb-parking.js';
 // North drive inside 山泉居. Positive offsets are east on the northbound
 // ribbon. Register the western and eastern openings independently.
 import {at} from './road-surface.js';
@@ -11,7 +12,9 @@ export const spineLids=[
   // Westbound across the crown, then onto the first diagonal.
   [172.84,.81],[186.52,1.24],[201.57,-1.86],[204.47,-.31],[210.84,1.16],
   // The second stretch follows the western turn through 二街.
-  [230.61,.88],[240.88,-1.53],[253.18,.88],[270.92,1.41],[276.28,-1.62],[274.57,.74]
+  [230.61,.88],[240.88,-1.53],[253.18,.88],[270.92,1.41],[276.28,-1.62],[274.57,.74],
+  // From the bins to the last bar below the plaza.
+  [307.12,-.695],[331.04,.06],[357.83,-1.18]
 ];
 export const spinePanels=[
   [44.42,1.61],[46.33,.56],[69.34,1.65],[71.12,.61],[90.7,.48],
@@ -22,7 +25,7 @@ export const spineGrates=[
   [133.23,-1],[135.27,1],
   [173.09,1],[174.87,-1],[187.38,1],[190.17,-1],
   [199.46,-1],[203.71,1],[211.43,1],[215.86,-1],
-  [230.71,1],[253.12,1]
+  [230.71,1],[253.12,1],[304.96,-1],[304.16,1],[359.47,-1]
 ].flatMap(([d,sign])=>[-.46,.46].map(t=>[d+t,2.435*sign]))
   .concat([[233.16,-2.435],[258.93,-2.435],[272.65,-2.435]]);
 
@@ -40,6 +43,10 @@ export function spineRoad(r,surface,buf,lin){
   for(const d of [196.7,202.28,205.82]){
     const [x,z]=at(r,d);
     roadBrush(surface,buf('plain',x,z),lin('#e0d8c5'))(d,-2.63,d,-1.43);
+  }
+  for(const [d,s] of ends){
+    const [x,z]=at(r,d);
+    roadBrush(surface,buf('plain',x,z),lin('#d4cdbb'))(d,2.65*s,d,1.09*s);
   }
   for(const [d,s,w] of boxes){
     const [x,z]=at(r,d),line=roadBrush(surface,buf('plain',x,z),lin('#d4a23c'));
