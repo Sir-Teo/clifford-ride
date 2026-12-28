@@ -1,6 +1,6 @@
 # Neighbourhood layout review
 
-[Look out from the balcony](https://teozeng.dev/clifford-ride/#garden), [inspect the junction](https://teozeng.dev/clifford-ride/layout.html#corner) or [play the tour](https://teozeng.dev/clifford-ride/tour.html). The 3D scene combines observations from several dates. The original map export stays intact, so the runtime changes can be checked against the starting outlines.
+[Look out from the balcony](https://teozeng.dev/clifford-ride/#garden), [inspect the junction](https://teozeng.dev/clifford-ride/layout.html#corner) or [open the map](https://teozeng.dev/clifford-ride/). The 3D scene combines observations from several dates. The original map export stays intact, so the runtime changes can be checked against the starting outlines.
 
 ## Overhead comparison
 

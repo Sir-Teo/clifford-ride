@@ -232,13 +232,9 @@ T.ShaderChunk.fog_fragment=`
 const $=i=>document.getElementById(i),{clamp,ground,rng}=W,touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const wait=()=>new Promise(r=>setTimeout(r,20));
 // ---------- words
-const TX={en:{sub:'Pick a place, or click any street to start riding',load:'Opening the estate',build:'Building the streets',map:'Map',rain:'Rain',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Help',resume:'Ride on',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',back:'Resume',
-  book:'Finds',close:'Close',groups:['Street scenes','Real places','Moments','Streets'],none:'Nothing yet. Dots on the small map show what is near.',streets:(a,b)=>`${a} of ${b} named streets ridden`,
-  keys:touch?[['Drag up / down','Pedal / brake'],['Drag sideways','Steer'],['Map','Fly up, tap a street to land'],['••• → Rain','Toggle rain']]:[['W / S','Pedal / brake'],['A / D','Steer'],['Shift','Pedal harder'],['Space','Bell'],['M','Map'],['T','Time of day'],['R','Toggle rain'],['Drag','Look around']],
+const TX={en:{load:'Opening the estate',build:'Building the streets',map:'Map',rain:'Rain',time:['Morning','Sunset','Night'],bell:'Bell',lang:'中文',pause:'Pause',resume:'Resume',on:'Sound on',off:'Sound off',near:'near ',path:'Unnamed lane',grass:'Off the road',back:'Resume',
   about:'Streets, lakes, hills and most buildings follow the real map. Terraces, villas, schools, sports grounds and the workshops by the metro missing from the map were placed by eye from aerial pictures, good to a few metres. The gate, both schools, hospital, hotel, metro exits and lake pier are modelled after photographs. Window layouts, colours of single houses, small shops, street furniture, plants, cars, scooters, people and the street scenes you can find are imagined.'},
- zh:{sub:'选一个地点，或点击任意街道开始骑行',load:'正在打开小区',build:'正在铺设街道',map:'地图',rain:'下雨',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'帮助',resume:'继续骑行',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',back:'继续',
-  book:'发现',close:'关闭',groups:['街头小景','真实地点','时刻','街道'],none:'还没有。小地图上的圆点表示附近有东西。',streets:(a,b)=>`已骑过 ${b} 条有名街道中的 ${a} 条`,
-  keys:touch?[['上 / 下拖动','踩踏 / 刹车'],['左右拖动','转向'],['地图','升空后点击街道降落'],['••• → 下雨','切换雨天']]:[['W / S','踩踏 / 刹车'],['A / D','转向'],['Shift','加速'],['空格','车铃'],['M','地图'],['T','切换时间'],['R','切换雨天'],['拖动','环顾四周']],
+ zh:{load:'正在打开小区',build:'正在铺设街道',map:'地图',rain:'下雨',time:['早晨','日落','夜晚'],bell:'车铃',lang:'EN',pause:'暂停',resume:'继续',on:'声音：开',off:'声音：关',near:'靠近',path:'无名小路',grass:'离开道路',back:'继续',
   about:'街道、湖泊、山坡和大部分建筑依据真实地图。地图上缺少的联排屋、别墅、学校、运动场和地铁站旁的厂房，是对照航拍图目测补上的，误差约几米。小区正门、两所学校、医院、酒店、地铁口和湖边码头参照照片建模。窗户排布、单栋房屋颜色、小店铺、街道设施、植物、车辆、电动车、行人和街头小景为想象。'}};
 let lang='en';try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
 const L=k=>TX[lang][k];$('loadT').textContent=L('load');
@@ -1331,7 +1327,7 @@ function openPhoto(hash){
 }
 $('photoViews').onclick=()=>{
   if(fly||paused||mode!=='air')return;
-  $('places').close();
+  menu.closePlaces();
   openPhoto('#lakeview');
   cvs.focus({preventScroll:true});
 };
@@ -1409,7 +1405,7 @@ addEventListener('keydown',e=>{
     document.body.classList.remove('clearPhoto');
     if(e.key==='Escape')return;
   }
-  if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(!$('pause').hidden){if(k==='escape')pause(false);return}if(!$('book').hidden){if(k==='escape')book(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(paused){if(k==='escape')pause(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k===' ')ring();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 function resetInput(){
   B.controls.reset();
@@ -1579,8 +1575,6 @@ function start(to){
 function down(){look.x=look.y=0;snap();placeRig();mode='air';start('ride')}
 function toAir(view={x:bike.x,z:bike.z,d:1100,yaw:-bike.h,p:.8}){
   if(fly)return;
-  clearTimeout(cardT);
-  $('find').classList.remove('on');
   resetInput();
   bike.v=0;
   Object.assign(goal,view);
@@ -1734,7 +1728,7 @@ function ui(){
   $('bExplore').textContent=lang==='zh'?'地图':'Map';
   $('bRideHere').textContent=lang==='zh'?'骑行':'Ride';
   $('bRideHere').hidden=!air||!!fly||garden;
-  menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
+  menu.update(lang,air&&!fly);$('tools').hidden=paused;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;$('bBell').hidden=air}
 function activePhoto(){
   if(mode!=='air'||fly||!(stopHash||gardenHash))return;
   return photoStops.find(p=>p.photo===(stopHash||gardenHash));
@@ -1763,7 +1757,6 @@ function tiltLabel(){
 $('airTilt').onclick=()=>{goal.p=goal.p>1.4?.73:1.53;tiltLabel()};
 $('airIn').onclick=()=>zoomAir(1/1.6);
 $('airOut').onclick=()=>zoomAir(1.6);
-$('mapMode').onclick=()=>location.replace(qualityURL('map'));
 $('quality').onclick=()=>{
   const target=qualityURL(compact?'full':'compact');
   if(target===location.href)location.reload();
@@ -1774,23 +1767,35 @@ function words(){
     $(id).title=lang==='zh'?zh:en;
     $(id).setAttribute('aria-label',$(id).title);
   }
-  $('mapMode').textContent=lang==='zh'?'地图骑行':'Map ride';
   $('quality').hidden=graphics.mobileSafari||!hdr||maxSize<4096;
-  $('quality').textContent=compact
-    ?(lang==='zh'?'切换至高清版（需更多内存）':'Reload in full detail (high memory)')
-    :(lang==='zh'?'切换至轻量版':'Reload in compact mode');
-  book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=browse3D?(lang==='zh'?'轻触定位，双指缩放或旋转':'Tap to centre. Pinch or twist to explore.'):L('sub');$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
+  $('quality').textContent=compact?(lang==='zh'?'高清版':'Full detail'):(lang==='zh'?'轻量版':'Compact');
+  $('quality').title=compact?(lang==='zh'?'重新加载高清版（需更多内存）':'Reload in full detail (high memory)'):$('quality').textContent;
+  document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+  $('bRain').textContent=L('rain');
+  $('bTime').textContent=L('time')[time];
+  $('bBell').textContent=L('bell');
+  $('bLang').textContent=L('lang');
+  $('bPause').textContent=L('pause');
+  $('resume').textContent=L('resume');
+  $('sound').textContent=L(snd?'on':'off');
+  $('about').textContent=L('about');
+  $('credits').querySelector('summary').textContent=lang==='zh'?'制作与来源':'Credits';
+  ui();
+}
 let paused=false;
-function pauseWorld(v) {
+function pause(v) {
   paused=v;
   if(v)AC?.suspend();
   else if(AC)AC.resume();
   else if(mode==='ride')audio();
   for(const id of ['view','tools','pins','gardenStop','airTools'])$(id).inert=v;
+  $('pause').hidden=!v;
+  $('tools').hidden=v;
+  $('credits').open=false;
   resetInput();
+  (v?$('resume'):cvs).focus({preventScroll:true});
 }
-function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
-const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('bBook',()=>finds&&book(true));tap('kC',()=>book(false));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=showerSound=ambient=null}words()});
+const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bBell',ring);tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=showerSound=ambient=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
 function localStreetName(r,x){
   if(D.hujing&&r.i===622&&!r.n)return lang==='zh'?'湖景路':'Hujing Road';
@@ -1947,7 +1952,7 @@ function frame(){
   if(graphicsLost)return;
   requestAnimationFrame(frame);
   const raw=clock.getDelta();
-  if(paused||document.hidden||$('places').open){
+  if(paused||document.hidden){
     resolution.reset();
     return;
   }
@@ -1961,10 +1966,8 @@ function frame(){
   PO.render(S,sdir);
 }
 // ---------- things to find
-let finds=null,cardT;function card(l,n,m){const c=$('find'),[a,b]=l[lang];$('fT').textContent=a;$('fD').textContent=b;$('fN').textContent=n+' / '+m;c.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),l.t===3?4600:6000);book0();if(AC&&snd&&l.t!==3)for(const[f,d]of[[784,0],[1175,.11]]){const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.55)}}
+let finds=null;
 function note(f,at,len,v,type){if(!AC||!snd||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.linearRampToValueAtTime(f*1.12,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
-function book0(){if(finds)$('bBook').textContent=L('book')+' '+finds.got.size+'/'+finds.list.length}
-function book(v){$('book').hidden=!v;pauseWorld(v);if(!v){cvs.focus({preventScroll:true});return}$('kT').textContent=L('book');$('kS').textContent=L('streets')(finds.streets.size,finds.total);$('kC').textContent=L('close');$('kL').replaceChildren(...[0,2,1,3].flatMap(t=>{const A=finds.list.filter(l=>l.t===t),G=A.filter(l=>finds.got.has(l.id)),h=document.createElement('h3'),u=document.createElement('ul');h.textContent=L('groups')[t]+' '+G.length+' / '+A.length;for(const l of G){const i=document.createElement('li'),b=document.createElement('b');b.textContent=l[lang][0];i.append(b,' '+l[lang][1]);u.append(i)}if(!G.length){const i=document.createElement('li');i.textContent=L('none');u.append(i)}return[h,u]}));$('kC').focus({preventScroll:true});$('book').firstElementChild.scrollTop=0}
 function tick(dt,elapsed=dt){
   if(panPlaying)seekPan(panSeconds+elapsed);
   const oldRain=weather.rain.value;
@@ -2131,7 +2134,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
-performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,card,note});book0();performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
+performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(bike,{x:d.x,z:d.z,h:d.h,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;setTime(d.time|0);snap();placeRig();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
   if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.
   checkGraphics();
@@ -2163,7 +2166,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     },750);
   },30);
 };
-window.ride={quality:compact?'compact':'full',weather,setRain,life,finds,book,SHOPS,bike,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,bike,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:()=>PO.render(S,sdir),hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z:bike.z,h:bike.h,time,tunnel:!!bike.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

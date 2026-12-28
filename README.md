@@ -1,10 +1,10 @@
 # Ride 祈福新村
 
-[Explore Qifu](https://teozeng.dev/clifford-ride/) opens a north-up street map of Clifford Estates in Panyu. Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks the bike start when the pin is off the road. **Ride here** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
+[Explore Qifu](https://teozeng.dev/clifford-ride/) opens a north-up street map of Clifford Estates in Panyu. Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks the bike start when the pin is off the road. **3D ride** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
 
-Search **Photo views** or **实景视角** for the twelve modelled viewpoints, including the No. 2 gate, courtyard, balconies and the phone panorama. Select **View scene** or **Panorama** above the pin. Tap the scene to hide or restore the controls. The hedge walk and laundry balconies have approximate locations. **Map** brings you back to the camera position.
+Search **Photo views** or **实景视角** for the twelve modelled viewpoints, including the No. 2 gate, courtyard, balconies and the phone panorama. Tap the camera beside the location name. Tap the scene to hide or restore the controls. The hedge walk and laundry balconies have approximate locations. **Map** brings you back to the camera position.
 
-While riding, **Map** returns to the lightweight map at the bike's location and **Fly** opens the 3D aerial view. In 3D exploration, tap to centre the view, drag to pan, and pinch or twist with two fingers to zoom and rotate. Tap the compass for north, **Top** for an overhead view, or **Ride** to start near the centre marker. **Resume** returns to the bike you left behind. On a keyboard, use the arrow keys, + and − on the street map, / to search and R to ride. **Route** opens the elevation and playback planner.
+While riding, **Map** returns to the lightweight map at the bike's location and **Fly** opens the 3D aerial view. In 3D exploration, tap to centre the view, drag to pan, and pinch or twist with two fingers to zoom and rotate. Tap the compass for north, **Top** for an overhead view, or **Ride** to start near the centre marker. **Resume** returns to the bike you left behind. On a keyboard, use the arrow keys, + and − on the street map, / to search and R to ride. The route icon in the search bar opens the elevation and playback planner.
 
 The map works without WebGL. **2D ride** follows your bike on the street map without loading the 3D scene. Drag toward your destination or pedal and steer with the arrow keys. **End ride** returns to exploration and **3D ride** switches to street level. This mode uses mapped road widths and paths. It does not simulate traffic or pedestrians.
 
@@ -17,8 +17,6 @@ Under **Streets → Around the lake**, pedal from the [west entrance](index.html
 From the [cross path at 湖畔豪庭](index.html#hupangap), hold W to reach 豪景西路 between the garden walls. Ride [south past the villas](index.html#haojingsouth) or [along the low garden fronts on 倚湖路](index.html#yihugardens). Under **Photo views → Lakeside neighbourhoods**, look for the [school courtyard](index.html#courtyardplay) and [天湖居 entrance](index.html#horizon).
 
 In the 3D map, choose **Places → Qianse Garden (千色园)** to [ride past the rabbit and tortoise](index.html#parkride) towards the round plaza. Choose **Places → Photo views** to switch between the [lake](index.html#lakeview), [hedge walk](index.html#hedgewalk), [laundry balconies](index.html#laundry), [rabbit and tortoise](index.html#tortoise), [brick path](index.html#brickwalk) and 18th Street. See [photographs and street evidence](docs/photo-views.md) for camera locations, sources and estimates.
-
-[Watch the slower ride at 0.75×](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75) · [Watch all fifteen chapters](https://teozeng.dev/clifford-ride/tour.html?cut=full) · [Watch the 48-second ride](https://teozeng.dev/clifford-ride/tour.html) · [Download MP4](https://teozeng.dev/clifford-ride/media/clifford-ride.mp4?v=ride48) · [Watch 福临十一街](https://teozeng.dev/clifford-ride/tour.html?street=fulin) · [Watch 湖景居](https://teozeng.dev/clifford-ride/tour.html?street=hujing) · [Watch 山泉居](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) · [Watch 月明轩](https://teozeng.dev/clifford-ride/tour.html?street=yueming) · [Watch 海晴居](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) · [Watch 康怡雅园](https://teozeng.dev/clifford-ride/tour.html?street=kornville) · [Watch 豪景西路](https://teozeng.dev/clifford-ride/tour.html?street=haojing) · [Watch the new approach to No. 2](https://teozeng.dev/clifford-ride/tour.html?street=18) · [Watch 9th Street](https://teozeng.dev/clifford-ride/tour.html?street=9)
 
 [Start the ride](https://teozeng.dev/clifford-ride/) · [Ride 18th Street in compact mode](https://teozeng.dev/clifford-ride/?quality=compact#ride18) · [Ride 9th Street](https://teozeng.dev/clifford-ride/#ride9) · [Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) · [Visit 绿怡花园18街2号](https://teozeng.dev/clifford-ride/#garden) · [Compare the two layouts](https://teozeng.dev/clifford-ride/layout.html) · [Explore D区 in 3D](https://teozeng.dev/clifford-ride/dqu.html)
 
@@ -131,7 +129,7 @@ The [street review](docs/street-review.md) tracks 67 street starts, 32 routes th
 The [neighbourhood review](docs/neighbourhood-review.md) covers the 136 modelled villa buildings in 25 rows, the revised junctions on 十七街 through 十九街 and the [school athletics deck](docs/school-garage.md) across 学院路.
 
 Run `python3 -m http.server 8791` in this folder, then open http://localhost:8791.
-For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/`. Keep the model credits and licences. The 3D ride requires WebGL 2. GitHub Pages bundles the two interactive entry points with esbuild during deployment. Each visit loads one bundle for the selected mode.
+For static hosting, include the root HTML and JS files plus `lib/`, `data/`, `models/`, `tex/` and `media/ride-*.mp3`. Keep the model credits and licences. The 3D ride requires WebGL 2. GitHub Pages bundles the two interactive entry points with esbuild during deployment. Each visit loads one bundle for the selected mode.
 
 ### Graphics and mobile devices
 
@@ -141,47 +139,15 @@ Open the [3D overview](https://teozeng.dev/clifford-ride/#overview) for automati
 
 The map avoids loading Three.js, meshes or texture assets. A ride launched from the map uses compact graphics. On iPhone and iPad even a full-detail link stays in compact mode. If Safari restores an interrupted session and retains its session storage, the app returns to the street map at the last checkpoint.
 
-On supported desktops choose **Help** to switch graphics modes. This restarts the ride. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with lighter settings.
+On supported desktops choose **••• → Pause** to switch graphics modes. This restarts the ride. The [full-detail gate view](https://teozeng.dev/clifford-ride/?quality=full#no2) requires substantial memory and a compatible GPU. If the browser loses its graphics context, **Open compact ride** reloads the same link with lighter settings.
 
-[Map ride](https://teozeng.dev/clifford-ride/?quality=map) runs without WebGL, 3D models or textures. Choose two places and press **Play route** or drag the elevation chart. This moves a dot on the elevation map. It cannot steer the bike. Use **Return to 3D** to try compact mode. Map ride is available on the loading screen and opens automatically on a default visit if the browser reports 2 GB of memory or less, or when it restores a tab interrupted during compact startup.
+[Map ride](https://teozeng.dev/clifford-ride/?quality=map) runs without WebGL, 3D models or textures. Choose two places and press **Play route** or drag the elevation chart. This moves a dot on the elevation map. It cannot steer the bike. Use **Return to 3D** to try compact mode. The default start always opens the free map. Old film links also land there.
 
 Run `WEBKIT=1 RIDE_CHECK=1 node tests/explorer.cjs` with the local server to test search, zoom, route planning, interrupted-session recovery and both ways into 3D. Run `node tests/map-ride.cjs` with the local server to check no-WebGL playback and interrupted startup. Use `WEBKIT=1 node tests/map-ride.cjs` for WebKit. `node tests/render-submissions.cjs` compares the aerial view and nine street positions with physical draws suppressed. It reports triangle counts and draw calls.
 
 After replacing a source texture, run `node tools/compact-textures.cjs` with sharp 0.35.5 installed and commit the small JPEGs. These match the texture sizes used on compact devices.
 
 After changing building outlines or roof heights, run `node tools/compact-map.mjs` and commit the updated `data/compact.json`. Use `node tools/compact-map.mjs --check` to compare it with the full model. With Playwright and a local server running, `node tests/device.cjs` checks a phone-sized ride, rotation, night rain and graphics recovery in Chromium. Use `WEBKIT=1 node tests/device.cjs` for the ride in WebKit.
-
-### Film
-
-[![Cycling past the villas of 绿怡花园十八街](media/ride-pov.jpg?v=ride48)](https://teozeng.dev/clifford-ride/tour.html)
-
-[The film](tour.html) follows the bike through seven short stretches of the game. Start at the main gate, pass the hospital and Wonderland footbridge, then turn to 学院路 and 绿怡花园. The last two shots show the lakeside path at dusk and Wonderland after dark. The ride down 十八街 towards No. 2 runs from **0:24** to **0:37.33**. The downloaded MP4 includes all seven chapter markers for compatible players.
-
-The 48-second cut runs at half the pace of the first edit. Use the **0.75×** or **0.5×** playback controls for more time at each stop. The two passes at the school and 十八街 were captured again at a lower cycling speed. The [entrance canopy](docs/school-garage.md#vehicle-entrance-opposite-十八街) appears from both sides of the fence. The edit uses frame interpolation for 24 fps playback. Longer journeys between locations are cut. Audio includes an original instrumental score, tyres, chain and a bell. The MP4 contains only rendered scenes and original sound.
-
-The [20-second 绿怡花园18街2号 film](https://teozeng.dev/clifford-ride/tour.html?street=18) gives the approach to No. 2 more time. This separate take follows the updated houses and courtyard at two-thirds of the speed of the original chapter. The bike starts at 9.6 km/h and the display follows its deceleration. It uses 240 new frames captured at 12 fps and interpolated to 24 fps. The [MP4](media/eighteenth-street.mp4) has tyre, chain and bell sounds. The full film uses this take from 0:24 to 0:44. The 48-second highlights retain the earlier, shorter approach.
-
-The [12-second 九街 film](https://teozeng.dev/clifford-ride/tour.html?street=9) follows a single eastbound pass at 9 km/h, with tyres, a bicycle chain and a bell. The ride uses the game's bike camera, recorded at 12 fps and interpolated to 24 fps. The [playable version](https://teozeng.dev/clifford-ride/#ride9) also allows time to start, yield, brake and stop.
-
-The [12-second 湖畔豪庭 film](https://teozeng.dev/clifford-ride/tour.html?street=haojing) covers 30 metres on 豪景西路. The camera stays on the bike and looks from the western garages to the eastern balconies. The [MP4](media/haojing.mp4) plays at 9 km/h with bicycle sounds. This take was also recorded at 12 fps and interpolated to 24 fps. The [guided ride](https://teozeng.dev/clifford-ride/#haojing) covers the longer 485-metre stretch.
-
-The [12-second 康怡雅园 film](https://teozeng.dev/clifford-ride/tour.html?street=kornville) takes the bike through a garden lane and around the shell fountain. The [MP4](media/kornville.mp4) plays at 8.6 km/h with bicycle sounds. The cut between the two locations is at 0:07.5. Both passes use the bike camera at 12 fps with interpolation to 24 fps.
-
-The [12-second 海晴居 film](https://teozeng.dev/clifford-ride/tour.html?street=haiqing) follows the flowering trees on the eastern lane. At 0:07.5 the view switches to the approach to the fountain. The rider brakes from 8.2 km/h to a stop. The [MP4](media/haiqing.mp4) combines two bike-camera passes recorded at 12 fps and interpolated to 24 fps. This chapter also starts at 1:20 in the longer film.
-
-The [12-second 月明轩 film](https://teozeng.dev/clifford-ride/tour.html?street=yueming) follows the lane west at 7.9 km/h. The camera looks right across the entrance paths towards the bowed glass and open roof frames. The [MP4](media/yueming.mp4) is one continuous bike-camera pass, recorded at 12 fps and interpolated to 24 fps. The same shot starts at 1:32 in the longer film.
-
-The [12-second 山泉居 film](https://teozeng.dev/clifford-ride/tour.html?street=shanquan) heads north past the rounded windows at 7.6 km/h. At 0:07.5 it cuts to the garden walk and the bike slows beside the arched bridge. The [MP4](media/shanquan.mp4) uses 24 fps bike-camera footage as the scooter passes. The rest of the chapter uses 12 fps footage interpolated to 24 fps. The audio includes tyre, chain and bell sounds. This chapter starts at 1:44 in the longer film.
-
-The [12-second 湖景居 film](https://teozeng.dev/clifford-ride/tour.html?street=hujing) travels west along 湖景十八街 at 7.2 km/h. The view turns right from the road towards the iron railings and upper balconies. The [MP4](media/hujing.mp4) uses 12 fps game footage interpolated to 24 fps with bicycle sounds. This chapter starts at 1:56 in the full film and 2:34.67 in the slower download.
-
-The [12-second 福临十一街 film](https://teozeng.dev/clifford-ride/tour.html?street=fulin) follows the bike west at 7.6 km/h. The rider slows to a stop just beyond the rubber strip and looks left at the paired gates and street plates. The [MP4](media/fulin.mp4) uses 12 fps game footage interpolated to 24 fps with bicycle sounds. It starts at 2:08 in the full film and 2:50.67 in the slower download.
-
-To rebuild the [2:31 MP4](media/estate-tour.mp4), run `python3 tools/ride-reel.py tour-151s.mp4` with FFmpeg and ffprobe installed. The combined film follows 18th Street with 9th Street, 豪景西路, 康怡雅园, 海晴居, 月明轩, 山泉居, 湖景居 and 福临十一街 before the lake and night scenes. All ten source films stay intact.
-
-For an offline copy at 0.75×, run `python3 tools/ride-reel.py --slow tour-201s.mp4`. It uses the published 2:31 MP4, keeps all 3,616 frames, slows the sound without lowering its pitch and moves the chapter markers. No. 2 begins at 0:32 in this file. In the [slower web player](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75), the media timeline still shows 0:24. Open directly at [No. 2](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75&chapter=18), [Fulin](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75&chapter=fulin) or [Lake View](https://teozeng.dev/clifford-ride/tour.html?cut=full&speed=0.75&chapter=hujing). Selecting a chapter updates the link in your address bar.
-
-Run `node tests/tour-film.cjs` against the local server to test all eleven films, chapter seeking, posters and navigation. Set `RIDE_URL` to test a hosted project path and `CHROMIUM_PATH` to choose an installed Chromium build with H.264 support.
 
 #### Revisit a camera angle
 
@@ -209,14 +175,14 @@ With Playwright installed, `RIDE_HTML=clifford-offline.html node tests/manual.cj
 
 - Pick one of the 20 starts in **Places** or tap a street on the map. Street bookmarks place you at a fixed starting point, facing along the road. The links above describe routes you can explore at your own pace.
 - Select **Mall and towers** (祈福缤纷世界) in **Places** for the shopping centre. Follow 福华路 north under the bridge to the flower lights. The separate **Clifford Wonderland** pin (祈福水上世界) points to the water park across the road.
-- Use W/S to pedal and brake, A/D to steer, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. The **•••** menu includes language, lighting, help and your Finds once you have ridden.
-- Select **Rain** or press **R** to start a summer shower at any time of day. On narrow screens open **•••** first. Try 学院路 at night, then switch the rain off to see the road dry. Reduced motion keeps the changing light and wet streets while hiding drops and ripple animation.
+- Use W/S to pedal and brake, A/D to steer, M for the map, T for lighting and Space for the bell. On touchscreens, drag up or down and sideways. Use **•••** for language, lighting, rain and pause. Escape pauses and resumes without covering the view.
+- Select **Rain** or press **R** to start a summer shower at any time of day. Open **•••** first. Try 学院路 at night, then switch the rain off to see the road dry. Reduced motion keeps the changing light and wet streets while hiding drops and ripple animation.
 - Watch people cross at the zebra markings on 学院路. Brake with S, the down arrow or a downward drag.
 - Look for helmeted scooter riders near the crossings. They lean through turns, slow down at night and wait for walkers.
 - Watch for **brake lights** when cars, buses and scooters slow or queue. At night, watch the low beams turn with traffic and the red glow on the road behind a braking car. Look for the old 祈福新邨 destination on the red 312 bus and the red-and-white bands on Shiguanglu’s glass entrances.
-- Listen with headphones as traffic passes. Drag to look around and hear the direction change. At the lake, turn to hear the [water along the bank](docs/neighbourhood-sound.md). Try switching from morning to night under the trees in 千色园. Help includes the sound switch.
+- Listen with headphones as traffic passes. Drag to look around and hear the direction change. At the lake, turn to hear the [water along the bank](docs/neighbourhood-sound.md). Try switching from morning to night under the trees in 千色园. Pause to switch sound on or off.
 - Listen for both tyres crossing the black and yellow speed humps. Look down to see the cable adjusters and bell striker. Dotted yellow tiles mark some crossing ends.
-- Finds are saved locally in this browser for this site. Streets and access are approximate. This is a game.
+- Discoveries are saved locally while you ride, without interrupting the view. Streets and access are approximate. This is a game.
 
 Run `node tools/ride_atlas.mjs rides.html` to explore all 380 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](docs/route-planner.md) for movement and street coverage.
 

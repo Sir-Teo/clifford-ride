@@ -14,7 +14,7 @@ const labels={
 };
 
 export function plannerUI($,world,pins,lang,plan){
-  const dialog=$('planner'),from=$('tripFrom'),to=$('tripTo'),slider=$('scrub');
+  const planner=$('planner'),from=$('tripFrom'),to=$('tripTo'),slider=$('scrub');
   const t=()=>labels[lang()];
   let trip,profile,project;
   const metres=n=>Math.round(n)+t().metre;
@@ -34,7 +34,7 @@ export function plannerUI($,world,pins,lang,plan){
     paintProfile($('elevationPlot'),profile,i);
   }
   function repaint(){
-    if(!dialog.hasAttribute('open') || !trip)return;
+    if(planner.hidden || !trip)return;
     project=paintMap($('tripMap'),world,trip,world.footprints);
     inspect();
   }
@@ -72,8 +72,8 @@ export function plannerUI($,world,pins,lang,plan){
     for(const select of [from,to])pins.forEach((p,i)=>select.options[i].textContent=p[lang()]);
     $('swapTrip').setAttribute('aria-label',l.swap);
     $('closePlan').setAttribute('aria-label',l.close);
-    dialog.setAttribute('open','');
-    dialog.scrollTop=0;
+    planner.hidden=false;
+    planner.scrollTop=0;
     update();
   }
   $('swapTrip').onclick=()=>{

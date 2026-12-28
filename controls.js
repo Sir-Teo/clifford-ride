@@ -2,7 +2,7 @@ import {districts} from './ride-starts.js';
 
 // Keep all places accessible even when map labels collide or fall off screen.
 export function mapControls($, pins, choose) {
-  const dialog=$('places'), more=$('bMore'), tools=$('tools');
+  const strip=$('places'), more=$('bMore'), tools=$('tools');
   function expand(on) {
     more.setAttribute('aria-expanded',String(on));
     tools.classList.toggle('expanded',on);
@@ -16,8 +16,13 @@ export function mapControls($, pins, choose) {
   }
   $('streetMode').onclick=()=>setStreets(true);
   $('areaMode').onclick=()=>setStreets(false);
+  function closePlaces(){
+    strip.hidden=true;
+    tools.classList.remove('choosing');
+    $('bPlaces').setAttribute('aria-expanded','false');
+  }
   function pick(p){
-    dialog.close();
+    closePlaces();
     choose(p);
     $('view').focus({preventScroll:true});
   }
@@ -37,13 +42,26 @@ export function mapControls($, pins, choose) {
   $('bPlaces').onclick=()=>{
     expand(false);
     setStreets(false);
-    dialog.showModal();
-    places.scrollTop=0;
+    strip.hidden=false;
+    tools.classList.add('choosing');
+    $('bPlaces').setAttribute('aria-expanded','true');
+    places.scrollLeft=0;
+    $('areaMode').focus({preventScroll:true});
   };
-  $('closePlaces').onclick=()=>dialog.close();
-  dialog.addEventListener('click',e=>{
-    if(e.target===dialog) dialog.close();
-  });
+  $('closePlaces').onclick=()=>{
+    closePlaces();
+    $('bPlaces').focus({preventScroll:true});
+  };
+  strip.addEventListener('wheel',e=>{
+    const list=e.target.closest('.startList');
+    if(list&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+      list.scrollLeft+=e.deltaY;
+      e.preventDefault();
+    }
+  },{passive:false});
+  addEventListener('pointerdown',e=>{
+    if(!strip.hidden&&!strip.contains(e.target))closePlaces();
+  },true);
   more.onclick=()=>expand(!tools.classList.contains('expanded'));
   $('secondary').addEventListener('click',e=>{
     if(e.target.tagName==='BUTTON')expand(false);
@@ -52,7 +70,9 @@ export function mapControls($, pins, choose) {
   addEventListener('focusin',e=>{if(!tools.contains(e.target))expand(false)});
   let current='';
   return {
+    closePlaces,
     update(lang,air) {
+      closePlaces();
       $('bPlaces').hidden=!air;
       expand(false);
       if(current===lang)return;
@@ -83,7 +103,10 @@ export function mapControls($, pins, choose) {
       }
     },
     handleKey(event) {
-      if(dialog.open)return true;
+      if(!strip.hidden){
+        if(event.key==='Escape')$('closePlaces').click();
+        return true;
+      }
       if(event.key==='Escape' && tools.classList.contains('expanded')) {
         expand(false);
         more.focus();

@@ -1,6 +1,6 @@
 # 湖畔豪庭 · 豪景西路
 
-[Ride north](https://teozeng.dev/clifford-ride/#haojing) for 485 metres or [compare the plans](https://teozeng.dev/clifford-ride/layout.html#hupan). The guided ride takes about three minutes. [Watch a 12-second pass](https://teozeng.dev/clifford-ride/tour.html?street=haojing) to see the two frontages from the bike. Drag to look around. Steering or braking takes over from the guide.
+[Ride north](https://teozeng.dev/clifford-ride/#haojing) for 485 metres or [compare the plans](https://teozeng.dev/clifford-ride/layout.html#hupan). Drag to look around as you ride past the two frontages.
 
 ## Counting the two rows
 

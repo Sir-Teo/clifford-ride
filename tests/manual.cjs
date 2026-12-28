@@ -52,7 +52,7 @@ async function test() {
     await page.waitForFunction(() => !document.getElementById('load') ||
       document.getElementById('load').classList.contains('failed'),null,{timeout:180000});
     assert.equal(await page.locator('#load').count(),0,'Boot failed '+errors.join(' ').slice(0,200));
-    if(singleFile)assert.equal(await page.locator('#pause details').count(),2);
+    if(singleFile)assert.equal(await page.locator('#credits details').count(),2);
     const ids=await page.evaluate(()=>window.ride.finds.list.map(item=>item.id));
     assert.equal(ids.length,483);
     assert.equal(new Set(ids).size,ids.length);
@@ -182,9 +182,13 @@ async function test() {
     const soundState=state=>page.waitForFunction(s=>window.contexts.at(-1)?.state===s,state);
     await soundState('running');
     assert.equal(await page.evaluate(()=>window.contexts[0].panners),4);
-    await page.evaluate(()=>ride.book(true));
+    assert.equal(await page.locator('dialog,[role=dialog],#find,#book').count(),0);
+    await el('bMore').tap();
+    await el('bPause').tap();
+    assert.equal(await el('tools').isVisible(),false);
+    assert.equal(await el('resume').isVisible(),true);
     await soundState('suspended');
-    await el('kC').tap();
+    await el('resume').tap();
     await soundState('running');
     await page.keyboard.press('Escape');
     await soundState('suspended');

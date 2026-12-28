@@ -214,17 +214,32 @@ byId('map').innerHTML=W.roads.filter(r=>r.c<=9&&r.p.some(([x,z])=>x>800&&x<1400&
  '<circle id="marker" r="16"/>';
 for(const [i,t] of plans.entries())select.add(new Option(label(t),i));
 select.onchange=()=>choose(+select.value);
-byId('map').onclick=e=>{if(e.target.dataset.i!==undefined){choose(+e.target.dataset.i);if(picker.open)picker.close()}};
+byId('map').onclick=e=>{if(e.target.dataset.i!==undefined){choose(+e.target.dataset.i);if(!picker.hidden)backToModel()}};
 byId('prev').onclick=()=>choose(index-1);byId('next').onclick=()=>choose(index+1);
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=+b.dataset.view;compose()};
 for(const b of document.querySelectorAll('[data-sun]'))b.onclick=()=>lighting(+b.dataset.sun);
-byId('info').onclick=()=>byId('notes').showModal();
-const picker=byId('picker');
-byId('browse').onclick=()=>{
-  picker.querySelector('section').append(byId('map'));
-  picker.showModal();
-};
-picker.onclose=()=>document.querySelector('.map').prepend(byId('map'));
+// Switch the content of the existing sidebar. The model stays interactive.
+const picker=byId('picker'),notes=byId('notes');
+let previous;
+function inspect(section,button){
+  previous=button;
+  if(section===picker)picker.querySelector('section').append(byId('map'));
+  section.hidden=false;
+  section.parentElement.scrollTop=0;
+  section.querySelector('button').focus({preventScroll:true});
+}
+function backToModel(){
+  if(!picker.hidden)document.querySelector('.map').prepend(byId('map'));
+  picker.hidden=notes.hidden=true;
+  previous?.focus();
+}
+for(const [section,button] of [[picker,byId('browse')],[notes,byId('info')]]){
+  button.onclick=()=>inspect(section,button);
+  section.querySelector('button').onclick=backToModel;
+}
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&(!picker.hidden||!notes.hidden))backToModel();
+});
 byId('reset').onclick=compose;
 function magnify(f){
   zoom=Math.max(view===0||view===4?.32:view===3?.4:.41,Math.min(1.72,zoom*f));request();

@@ -62,7 +62,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.click('#next');assert.equal(await page.inputValue('#record'),'0');
     await page.click('#prev');assert.equal(await page.inputValue('#record'),'264');
     await page.setViewportSize({width:390,height:830});
+    assert.equal(await page.locator('dialog,[role=dialog]').count(),0);
     await page.click('#browse');
+    assert.equal(await page.isVisible('aside #picker'),true);
     await page.locator('#picker #m24').dispatchEvent('click');
     assert.equal(await page.locator('#picker').isVisible(),false);
     assert.equal(await page.inputValue('#record'),'24');
@@ -70,6 +72,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
     await page.click('[data-sun="0"]');await snap('mobile');
     await page.click('#info');assert.equal(await page.locator('#notes').isVisible(),true);
     await page.keyboard.press('Escape');
+    assert.equal(await page.isVisible('#notes'),false);
     assert.equal(await page.evaluate(()=>document.body.scrollWidth<=innerWidth),true);
     assert.deepEqual(errors,[]);
     console.log('D viewer offline · 265 models, 300 outlines and 16 estimates, all cameras, lighting, controls and mobile map passed');

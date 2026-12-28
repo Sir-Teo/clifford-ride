@@ -24,11 +24,12 @@ jobs:
           node-version: 24
       - name: Check packed map, visibility and mesh equivalence
         run: node --test tests/map-snapshot.test.mjs tests/instance-view.test.mjs tests/mesh-merge.test.mjs tests/graphics.test.mjs
-      - name: Collect game, film and maps
+      - name: Collect map, ride and ambient audio
         run: |
           mkdir site
           cp -R index.html dqu.html tour.html layout.html *.js lib data models tex site/
-          cp -R media site/
+          mkdir site/media
+          cp media/ride-*.mp3 site/media/
       # Collapse the transitive module graph into one request per entry.
       # Keep the source modules for standalone builds and the other pages.
       - name: Bundle the interactive ride and WebGL-free map

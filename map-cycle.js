@@ -4,15 +4,15 @@ import {streetName} from './explore-places.js';
 // An input session is active only while riding on the vector map. Releasing
 // the controls stops repainting once the last metre of coasting finishes.
 export function cycleControls($,world,lookup,t,follow){
-  const canvas=$('view'),marker=$('bikeAim'),stick=$('bikeStick'),hint=$('bikeHint');
+  const canvas=$('view'),marker=$('bikeAim'),stick=$('bikeStick');
   const keys=new Set();
   let rider,frame=0,last=0,saveAt=0,drag=null;
   function label(){
     const active=!!rider;
-    $('mapCycle').querySelector('span').textContent=active?t('End ride','结束骑行'):t('2D ride','地图骑行');
-    $('rideHere').querySelector('span').textContent=active?t('3D ride','三维骑行'):t('Ride here','从这里骑');
+    $('mapCycle').querySelector('span').textContent=active?t('End ride','结束骑行'):t('2D ride','二维骑行');
+    $('rideHere').querySelector('span').textContent=t('3D ride','三维骑行');
     canvas.setAttribute('aria-label',active?t('Drag to ride or use the arrow keys. Escape ends the ride.','拖动或使用方向键骑行。按 Esc 结束骑行。'):t('Drag to explore Qifu. Tap a place, then Ride here.','拖动地图，点选地点后即可骑行。'));
-    if(active)hint.textContent=t('Drag to steer or use the arrow keys.','拖动或使用方向键骑行。');
+    $('rideHere').setAttribute('aria-label',active?t('3D ride','三维骑行'):t('Ride here in 3D','从这里开始三维骑行'));
     if(active)stats();
   }
   function stats(){
@@ -65,7 +65,7 @@ export function cycleControls($,world,lookup,t,follow){
     stick.firstElementChild.style.transform='translate('+x*f+'px,'+y*f+'px)';
     drag.power=Math.min(1,Math.max(0,(d-6)/36));
     drag.heading=d>6?Math.atan2(x,-y):null;
-    if(d>6){hint.hidden=true;wake()}
+    if(d>6)wake();
   }
   function up(e){
     if(drag?.id!==e.pointerId)return;
@@ -79,7 +79,7 @@ export function cycleControls($,world,lookup,t,follow){
       // Releasing one of two opposing controls can resume a stopped bike.
       if(keys.delete(k)&&keys.size)wake();
     }
-    else{hint.hidden=true;keys.add(k);wake()}
+    else{keys.add(k);wake()}
   }
   function reset(){
     cancelAnimationFrame(frame);frame=0;
@@ -98,7 +98,7 @@ export function cycleControls($,world,lookup,t,follow){
     for(const [target,type,f] of listeners)target.addEventListener(type,f);
     $('explorer').classList.add('cycling');
     rider.trail=[[rider.x,rider.z]];
-    marker.removeAttribute('hidden');hint.hidden=false;
+    marker.removeAttribute('hidden');
     canvas.focus({preventScroll:true});
     label();
     return rider;
@@ -108,7 +108,7 @@ export function cycleControls($,world,lookup,t,follow){
     rider=null;
     for(const [target,type,f] of listeners)target.removeEventListener(type,f);
     $('explorer').classList.remove('cycling');
-    marker.setAttribute('hidden','');hint.hidden=true;
+    marker.setAttribute('hidden','');
     label();
   }
   return {start,stop,label,get rider(){return rider}};

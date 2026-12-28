@@ -28,17 +28,18 @@ export function startMap(world,pins){
     }};
   }
   const plan=(i,j)=>(routes??=routePlanner(world.roads,pins,lookup()))(i,j);
-  const dialog=$('planner'),slider=$('scrub'),play=$('rideTrip');
+  const planner=$('planner'),slider=$('scrub'),play=$('rideTrip');
   const language=document.createElement('button');
   language.id='mapLang';
   $('closePlan').before(language);
-  dialog.classList.add('mapRide');
-  // The planner stays open in this mode, including on browsers without showModal.
+  planner.classList.add('mapRide');
   const openMap=plannerUI($,world,pins,()=>lang,plan);
   let explorer;
   function dismiss(){
     stop();
-    dialog.removeAttribute('open');
+    planner.hidden=true;
+    $('view').inert=false;
+    $('explorer').inert=false;
     $('explorer').removeAttribute('aria-hidden');
     $('view').focus({preventScroll:true});
   }
@@ -75,7 +76,7 @@ export function startMap(world,pins){
     try{localStorage.setItem('ride-lang',lang)}catch{}
     document.documentElement.lang=lang;
     explorer?.update();
-    if(dialog.open)localize();
+    if(!planner.hidden)localize();
   }
   language.onclick=toggle;
   play.onclick=()=>{
@@ -90,17 +91,19 @@ export function startMap(world,pins){
     caption();
   };
   slider.addEventListener('input',stop);
-  dialog.addEventListener('change',stop);
+  planner.addEventListener('change',stop);
   $('swapTrip').addEventListener('click',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   if(explore){
     document.documentElement.lang=lang;
     explorer=startExplorer($,world,pins,()=>lang,toggle,()=>{
+      $('view').inert=true;
+      $('explorer').inert=true;
       $('explorer').setAttribute('aria-hidden','true');
       localize();
       $('closePlan').focus();
     },bikeLookup);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)dismiss()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!planner.hidden)dismiss()});
   }else localize();
   $('load').remove();
 }

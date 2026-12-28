@@ -212,8 +212,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
     hits.length=0;
     const occupied=[[cx-21,cy-46,cx+21,cy+16]];
-    if(selected?.photo)occupied.push([cx-84,cy-112,cx+84,cy-62]);
-    for(const selector of ['.mapCredit','.mapZoom','.mapActions','.mapDock','.searchBox']){
+    for(const selector of ['.mapCredit','.mapZoom','.mapDock','.searchBox']){
       const {left,top,right,bottom}=document.querySelector('#explorer '+selector).getBoundingClientRect();
       occupied.push([left-2,top-2,right+2,bottom+2]);
     }

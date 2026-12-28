@@ -113,6 +113,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       t('Panyu, Guangzhou','广州 · 番禺');
     photo.hidden=!selected?.photo;
     photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
+    photo.title=photo.textContent;
     $('locName').textContent=title;
     $('locName').title=title;
     const floors=selected?.floors;
@@ -176,10 +177,12 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   }
   $('locate').onsubmit=e=>{
     e.preventDefault();
+    if(!search.value.trim()){search.focus();return}
     if(matches.hidden)results();
-    else matches.querySelector('button')?.click();
+    matches.querySelector('button')?.click();
   };
-  search.oninput=search.onfocus=results;
+  search.oninput=()=>{if(search.value.trim())results();else matches.hidden=true};
+  search.onfocus=()=>{if(search.value.trim())results()};
   search.onkeydown=e=>{
     if(e.key==='ArrowDown'){e.preventDefault();matches.querySelector('button')?.focus()}
   };
@@ -263,7 +266,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     move(p,p,Math.exp(Math.min(1,Math.max(-1,-delta))));
   },{passive:false});
   window.addEventListener('keydown',e=>{
-    if($('planner').open||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(!$('planner').hidden||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==='Escape'){
       if(cycle.rider)toggleCycle();
       closeSearch();canvas.focus();return;
@@ -289,12 +292,12 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   window.addEventListener('resize',()=>move());
   document.fonts?.ready.then(draw);
   function update(){
-    search.placeholder=t('Search streets & places','搜索街道和地点');
-    $('mapHome').querySelector('b').textContent=t('Qifu','祈福');
+    search.placeholder=t('Search Qifu','搜索祈福新邨');
     cycle.label();
     $('mapPlan').querySelector('span').textContent=t('Route','路线');
-    $('exploreLang').textContent=t('中文','English');
+    $('exploreLang').textContent=t('中文','EN');
     for(const [id,title] of Object.entries({
+      exploreLang:t('中文','English'),mapPlan:t('Plan a route','规划路线'),
       mapHome:t('Clifford Estates · Reset map','祈福新邨 · 重置地图'),
       recenter:t('North up · Reset map','正北朝上 · 重置地图'),
       mapFind:t('Search','搜索'),mapSearch:search.placeholder,mapIn:t('Zoom in','放大'),mapOut:t('Zoom out','缩小'),
@@ -311,8 +314,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const unavailable=mapRecovery==='no-webgl';
     if(unavailable&&restored?.h!=null)toggleCycle(restored);
     const notice=$('mapNotice');
-    notice.textContent=unavailable?t('3D unavailable. You can ride on this map.','三维暂不可用，可在地图上骑行。'):
-      t('3D was interrupted. Try 2D ride to stay on the map.','三维已中断，选择地图骑行可以继续。');
+    notice.textContent=unavailable?t('3D unavailable · 2D ride','三维不可用 · 地图骑行'):
+      t('3D interrupted · Try 2D','三维已中断 · 可试二维');
     notice.hidden=false;
     const dismiss=()=>{notice.hidden=true};
     setTimeout(dismiss,5200);

@@ -67,14 +67,10 @@ def pack(*, district_d=False):
     for title, name in credits:
         licenses.append('<details><summary>'+title+' · MIT</summary><pre style="white-space:pre-wrap">'+
                         html.escape((ROOT/name).read_text(encoding='utf-8'))+'</pre></details>')
-    if district_d:
-        if page.count('<!--LICENSE-->') != 1:
-            raise ValueError('Check the D区 license placeholder before packaging')
-        page = page.replace('<!--LICENSE-->', ''.join(licenses))
-    else:
-        page = page.replace(' (models/ROCKETBOX-LICENSE.txt)', '')
-        page = page.replace('<div class="row"><button id="resume">', ''.join(licenses)+
-                            '<div class="row"><button id="resume">')
+    if page.count('<!--LICENSE-->') != 1:
+        raise ValueError('Missing license placeholder in '+template)
+    page = page.replace(' (models/ROCKETBOX-LICENSE.txt)', '')
+    page = page.replace('<!--LICENSE-->', ''.join(licenses))
     bundle = ('<script type="importmap">'+json.dumps({'imports': modules})+'</script>\n'+
               '<script>globalThis.rideFiles='+json.dumps(assets).replace('<', r'\u003c')+'</script>\n')
     if page.count('<script type="module">') != 1 or f"import('ride/{entry}')" not in page:

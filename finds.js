@@ -207,7 +207,7 @@ export function egretHome(x,z){
   return [x,z];
 }
 
-export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
+export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
   const WQ=new Map();for(const w of W.walls)for(let i=Math.floor((Math.min(w[0],w[2])-9)/32);i<=Math.floor((Math.max(w[0],w[2])+9)/32);i++)for(let j=Math.floor((Math.min(w[1],w[3])-9)/32);j<=Math.floor((Math.max(w[1],w[3])+9)/32);j++){const k=i*8192+j;WQ.has(k)?WQ.get(k).push(w):WQ.set(k,[w])}
@@ -387,7 +387,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const all=new Set(list.map(l=>l.id));for(const g of got)if(!all.has(g))got.delete(g);
   const total=new Set(W.roads.filter(q=>rideable(q)&&q.n).map(q=>q.n)).size,save=()=>{try{localStorage.setItem('ride-finds',JSON.stringify({g:[...got],s:[...streets]}))}catch{}};
   const seenT=new Set(),topY=Math.max(...A.map(s=>s.hi))-1.5;
-  const queue=[];let shown=0;const hit=l=>{if(got.has(l.id))return;got.add(l.id);if(l.t!==3)queue.push(l);else if(shown<=0&&!queue.length){card(l,got.size,list.length);shown=5}save()},ev=id=>hit(list.find(l=>l.id===id));
+  const hit=l=>{if(got.has(l.id))return;got.add(l.id);save()},ev=id=>hit(list.find(l=>l.id===id));
   return{list,got,streets,total,ring(){if(++rings===8)ev('e-bell')},
     update(dt,b,on,time){
       clock+=dt;
@@ -410,7 +410,6 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
         else if(l.k==='ball'&&D<1.3&&Math.abs(b.v)>.8&&!l.kick){l.kick=1;l.dir=b.h;l.sp=Math.abs(b.v)*1.1+1}
         if(l.kick&&l.sp>.05){const nx=l.m.position.x+Math.sin(l.dir)*l.sp*dt,nz=l.m.position.z-Math.cos(l.dir)*l.sp*dt;if(LM.inBld(nx,nz))l.sp=0;else{l.m.position.set(nx,ground(nx,nz)+.02,nz);l.m.rotation.x+=l.sp*dt/.11*.3;l.sp*=Math.exp(-dt*1.1)}}
         if(note&&D<26&&(l.wait-=dt)<0){const v=.03*Math.max(0,1-D/26);if(l.k==='cage'){l.wait=1.2+Math.random()*3.5;const f=2400+Math.random()*900,n=2+(Math.random()*4|0);for(let i=0;i<n;i++)note(f*(1+(i%2?.16:0)+Math.random()*.05),i*.11,.075,v,'sine')}else if(l.k==='radio'){l.wait=.42;l.st=((l.st??2)+(Math.random()*3|0)-1+5)%5;if(Math.random()<.78)note([392,440,523,587,659][l.st],0,.55,v*.9,'triangle')}}}
-      shown-=dt;if(queue.length&&shown<=0){card(queue.shift(),got.size,list.length);shown=6.5}
       if(!on||(acc+=dt)<.25)return;const d=acc;acc=0;
       for(const l of list)if(l.t<2&&!got.has(l.id)&&(l.o&&W.inside(l.o,b.x,b.z)||l.R&&Math.hypot(l.x-b.x,l.z-b.z)<l.R)){hit(l);break}
       const q=b.on;if(q&&q.e<.4&&q.r.n&&!streets.has(q.r.n)){streets.add(q.r.n);const l=byName.get(q.r.n);l?hit(l):save();if(streets.size>=20)ev('e-20');if(streets.size>=100)ev('e-100')}

@@ -9,13 +9,10 @@ import {seg} from '../navigation.js';
 import {COURT} from '../garden-lane.js';
 import {schoolLaneX} from '../school-garage.js';
 
-test('the seven camera runs match the player chapters and stop after 48 seconds',()=>{
-  const html=readFileSync(new URL('../tour.html',import.meta.url),'utf8');
-  const times=[...html.matchAll(/data-time="([\d.]+)"/g)].map(m=>Number(m[1]));
-  assert.equal(times.length,shots.length);
+test('the seven reference camera runs stop after 48 seconds',()=>{
+  assert.equal(shots.length,7);
   let frame=0;
-  for(const [i,shot] of shots.entries()){
-    assert.ok(Math.abs(times[i]-frame/24)<.001);
+  for(const shot of shots){
     frame+=shot[1];
     for(let j=0;j<shot[1];j++){
       const p=pose(shot,j);
