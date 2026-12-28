@@ -406,6 +406,14 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <script type="module">
 // Catch module download failures as well as exceptions during world assembly.
 const screen = document.getElementById('load');
+// Leaving a failed or partially assembled 3D scene should replace its
+// history entry. Preserve the browser's shortcuts for opening a new tab.
+screen.addEventListener('click',event=>{
+  const link=event.target.closest('a[data-mode]');
+  if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  event.preventDefault();
+  location.replace(link.href);
+});
 function showFailure(error) {
   console.error('Ride startup failed', error);
   if (screen.classList.contains('failed')) return;

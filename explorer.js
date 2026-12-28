@@ -1,7 +1,7 @@
 import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
-import {moveTo,visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
+import {visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 
 export function startExplorer($,world,pins,lang,toggle,plan,lookup){
@@ -29,6 +29,16 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       if(match&&Math.hypot(match.x-view.x,match.z-view.z)<.001)selected=match;
     }
   }catch{}
+  function open3D(hash){
+    const target=new URL(location.href);
+    if(!mapRecovery||target.searchParams.get('quality')!=='compact')return visitScene(hash);
+    // A file tab can reject the recovery map's replaceState. It still
+    // has the compact URL, so a fragment alone cannot load the 3D entry.
+    if(target.searchParams.has('mapRetry'))target.searchParams.delete('mapRetry');
+    else target.searchParams.set('mapRetry','1');
+    target.hash=hash;
+    location.replace(target.href);
+  }
   const photo=$('mapPhoto');
   photo.onclick=()=>{
     if(!selected?.photo||cycle.rider)return;
@@ -41,7 +51,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
         photo:eye.photo,position:viewHash('explore',eye.x,eye.z,view.s)
       }));
     }catch{}
-    visitScene(selected.photo);
+    open3D(selected.photo);
   };
   const pointers=new Map();
   let beforeRide;
@@ -189,8 +199,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(ride){
       const bike=cycle.rider;
       const pos=bike?(bike.dist>.01?bike:beforeRide.start):start;
-      if(pos)moveTo('bike',pos.x,pos.z,pos.h);
-    }else moveTo('air',view.x,view.z,innerHeight*.73/view.s);
+      if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
+    }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));
   }
   $('rideHere').onclick=()=>depart(true);
   $('mapAir').onclick=()=>depart(false);
