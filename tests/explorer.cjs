@@ -76,6 +76,27 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
+    // Preserve the row in a narrow map card, including both copies
+    // of the disputed number. Each ride starts beside its own path.
+    for(const [name,label,x,z] of [
+      ['康怡居三街12号','Kangyi 3rd St · 12',-290.415,606.4],
+      ['Kangyi 6-6 North','Kangyi 6-6 North',-421.6,441.045],
+      ['康怡六街6栋（南排）','Kangyi 6-6 South',-425.684,483.143],
+      ['Diewu 7-11','Diewu 7th St · 11',-387.183,403.604]
+    ]){
+      await p.fill('#mapSearch',name);
+      await p.keyboard.press('Enter');
+      assert.equal(await p.textContent('#locName'),label);
+      if(label.includes('6-6'))assert.match(await p.textContent('#locDetail'),/Shared number/);
+      assert(await p.evaluate(()=>['locName','locDetail'].every(id=>{
+        const el=document.getElementById(id);
+        return el.scrollWidth<=el.clientWidth;
+      })));
+      await p.tap('#mapCycle');
+      await p.waitForSelector('#bikeAim');
+      assert(Math.abs(+pos()[1]-x)<.03&&Math.abs(+pos()[2]-z)<.03);
+      await p.tap('#mapCycle');await moved();
+    }
     // 六街 is divided by the kettle island. A western address must
     // start on the private path west of the fountain.
     for(const [name,label,x,z] of [

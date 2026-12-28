@@ -2,6 +2,7 @@ import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
+import {hasSeventhFinish} from './qingyi-courts.js';
 import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
 import {eastArmPlan,eastArmDash,eastArmPaving,eastArmWear,sixthBends} from './qingyi-east.js';
 import {qingyiLowRoof} from './qingyi-low.js';
@@ -1150,7 +1151,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
-    if(D?.slotVerge&&r.i===494&&slotOpening(r.i,x,z))return true;
+    if(D?.slotVerge&&(r.i===494||r.i===492)&&slotOpening(r.i,x,z))return true;
     if(D?.kangyiFirst&&r.i===494&&(gateOpening(x,z)||firstOpening(x,z)))return true;
     if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
     if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
@@ -1565,13 +1566,11 @@ function floorRange(p){
   return {lo,hi};
 }
 export let blocksWalkup=()=>false;
-export function makeBuildings(){
-  const schoolRoad=roads.find(r=>r.n==='学院路');
-  const plans=new Map(),outlines=[];
-  const dHomes=dquSiteIndex(D,{ground,roadGap});
-  const pairs=cuiyiIndex(D.buildings,roads),rows=luyiSiteIndex(D,{ground,roadGap});
-  levelLvyiRoofs(rows,D.buildings);
-  const IN=new Map();for(const b of sceneBuildings(D)){
+// Share the chosen doorways with the offline map builder. This part
+// needs just the prepared roads, building rings and ground heights.
+export function walkupLayout(dHomes=dquSiteIndex(D,{ground,roadGap})){
+  const plans=new Map(),outlines=[],pairs=cuiyiIndex(D.buildings,roads);
+  for(const b of sceneBuildings(D)){
     if(b===metroSite.underground||dHomes.skipped.has(b))continue;
     const pair=pairs.get(b);
     if(pair&&pair.owner!==b)continue;
@@ -1583,8 +1582,25 @@ export function makeBuildings(){
       outlines.push(outline);
       plans.set(b,outline);
     }else outlines.push({p});
-    const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){const k=i*8192+j;IN.has(k)?IN.get(k).push(p):IN.set(k,[p])}}
+  }
   const blocked=planDiewuDoors(outlines,{ground,roadGap,items:D.items});
+  return {blocked,plans,pairs,outlines,dHomes};
+}
+export function makeBuildings(){
+  const schoolRoad=roads.find(r=>r.n==='学院路');
+  const rows=luyiSiteIndex(D,{ground,roadGap});
+  levelLvyiRoofs(rows,D.buildings);
+  const {plans,blocked,pairs,outlines,dHomes}=walkupLayout();
+  const IN=new Map();
+  for(const {p} of outlines){
+    const X=p.map(q=>q[0]),Z=p.map(q=>q[1]);
+    for(let i=Math.floor(Math.min(...X)/16);i<=Math.floor(Math.max(...X)/16);i++)
+      for(let j=Math.floor(Math.min(...Z)/16);j<=Math.floor(Math.max(...Z)/16);j++){
+        const k=i*8192+j;
+        if(IN.has(k))IN.get(k).push(p);
+        else IN.set(k,[p]);
+      }
+  }
   blocksWalkup=t=>blocked(t)||rows.blocksItem(t)||dHomes.blocksItem(t);
   const ZN=D.zones.filter(z=>z[4]).map(z=>{const o=pts(z[3]),L=LOOK.find(l=>l[0].test(z[0]));return L&&[o,L[1],L[2],Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1])),z[0],L[3]]}).filter(Boolean),look=(x,z)=>ZN.find(q=>x>q[3]&&x<q[4]&&z>q[5]&&z<q[6]&&inside(q[0],x,z));
   const indoors=(x,z)=>(IN.get(Math.floor(x/16)*8192+Math.floor(z/16))||[]).some(p=>inside(p,x,z));
@@ -1947,6 +1963,8 @@ export function makeBuildings(){
           else if(own.roof<.44){const c=lin('#9dbdb4');bx(u,v,dx,dz,.75,tint);bx(u,v,dx-.06,dz-.06,1.4,c,.75);bx(u,v,dx+.15,dz+.15,.12,lin(['#e9ebea','#4f7fae','#a8463c'][rr()*3|0]),2.15);for(const i of[-1,0,1])for(const j of[-1,0,1])if(i||j)bx(u+i*dx,v+j*dz,.05,.05,1.42,trim,.74)}
           else for(let i=0;i<(rr()<.4?2:1);i++){const U=al?u+(i?1.3:-1.1):u,V=al?v:v+(i?1.3:-1.1);bx(U,V-.7,.95,.22,.42,lin('#e4e6e6'),1.05);for(let j=0;j<5;j++)bx(U,V-.35+j*.33,.88,.17,.07,lin('#20283a'),.95-j*.2);for(const q of[-.8,.8])bx(U+q,V-.7,.03,.03,1.05,lin('#9aa0a2'))}}}
         const s=(o.a0+o.a1)/2,t2=(o.b0+o.b1)/2;
+        // Four surveyed flat finishes cross the generic equipment box.
+        if(qingyi&&D.qiNorth&&D.qiSecond&&hasSeventhFinish(bi,p,qingyi,inside))return;
         if(A<120){
           const t=t2+(r()-.5)*4,w=1.6+r()*1.6,d=1.3+r()*1.2;
           if(fitsRoof(s,t,w,d))bx(s,t,w,d,2.5,tint);

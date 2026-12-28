@@ -77,7 +77,7 @@ test('each frontage faces its mapped lane, including curved and unnamed approach
       assert.ok(rayHit,`block ${index}, wall ${i}, lane ${roadIndex}`);
     }
   }
-  assert.equal(counts.get(null),57);
+  assert.equal(counts.get(null),55);
   assert.equal(counts.get('康怡径'),4);
   assert.equal(counts.get('蝶舞七街'),8);
   assert.equal(counts.get('蝶舞十街'),18);

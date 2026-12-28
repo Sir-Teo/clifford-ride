@@ -30,6 +30,7 @@ export function speedHumps(roads,roadH,crossings){
     const r=roads[id];
     if(!r || r.n!==name || r.c!==5)continue;
     for(const z0 of targets){
+      if(z0===240&&courtRoads(roads))continue;
       if(id===649&&z0===67&&schoolTurn(roads))continue;
       const k=r.p.findIndex((p,i)=>i && (p[1]-z0)*(r.p[i-1][1]-z0)<=0 && p[1]!==r.p[i-1][1]);
       if(k<1)continue;
@@ -112,7 +113,9 @@ export function speedHumps(roads,roadH,crossings){
   }
   // Near the school corner the lane and zebra rectangles stay
   // separate even though their outer bounding circles intersect.
-  for(const [enabled,r,d] of [[schoolTurn(roads),market,943.5],[courtRoads(roads),roads[224],727.5]]){
+  const court=courtRoads(roads);
+  for(const [enabled,r,d] of [[schoolTurn(roads),market,943.5],[court,roads[224],727.5],
+    [court,market,1084.5],[court,market,1210.5],[court,roads[224],598.5]]){
     if(!enabled)continue;
     const half=4,[x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];

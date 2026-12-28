@@ -1,5 +1,5 @@
 import {addTenthEnds,tenthBack} from './qingyi-tenth-ends.js';
-import {addCourtRings,courtReturn,longHood} from './qingyi-courts.js';
+import {addCourtRings,courtReturn,longHood,seventhFinish} from './qingyi-courts.js';
 import {atTwelve,wingStart,twelvePorch,galleryInset} from './qingyi-twelve.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
 // Gate, circle and interior 青怡居 housing, including the western courts.
@@ -53,9 +53,8 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
   for(const {p,lo,top,st,floors} of tops){
     if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89||
        W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
-       W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296||
-       W.D.qiTurn&&x> -351&&x< -279&&z> -431&&z< -372||
-       W.D.qiTurn&&x> -307&&x< -280&&z> -469&&z< -447||
+       W.D.qiNorth&&x> -462&&z> -358&&z< -292||
+       W.D.qiTurn&&x> -462&&z> -512&&z< -368||
        W.D.qiTenth&&x> -355&&x< -275&&z> -584&&z< -549||
        W.D.qiSecond&&x> -462&&z> -282&&z<6)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
@@ -63,7 +62,7 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
   }
   const items=W.D.items;
   const porch=planDiewuDoors(nearby,{...W,items});
-  // Keep the individually fitted rows together on the atlas. Four private
+  // Keep the individually fitted rows together on the atlas. Seven private
   // courts share this same sheet, materials and door batches.
   const plans=nearby.filter(o=>o.walkup&&!o.court);
   for(const t of nearby)if(t.court&&t.walkup)plans.push(t);
@@ -81,7 +80,7 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
   qingluDoors(plans,{...W,plates:compactPlates(W,plans)});
   for(const t of plans){
     if(firstAddress(t.qingyi))firstRear(W,t);
-    else details(W,t,t.bi,t.court);
+    else details(W,t,t.bi,t.court,true);
     compactWalkupGarden(W,t);
   }
 }
@@ -210,7 +209,7 @@ export {details as qingyiTrim};
 // Full and compact share this second pass. The stair is the local origin.
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,
 // stepped balcony edges and condensers beside the stair at several levels.
-function details(W,{walkup:e,lo,p,qingyi},bi,court){
+function details(W,{walkup:e,lo,p,qingyi,top},bi,court,compact=false){
   const {buf,box,fits,mats,night}=W,pair=wingStart(p,qingyi);
   const wide=atTwelve(p,qingyi)||pair&&e.edge===0;
   const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
@@ -288,6 +287,8 @@ function details(W,{walkup:e,lo,p,qingyi},bi,court){
   // These entrances keep their bowed rails, gold handles and lit jambs.
   // Omit the separate per-picket finials and balcony underside beads.
   if(court){
+    // Full roofs sit 95 cm below the parapet. Compact lids are flush.
+    seventhFinish(W,Q,bi,p,qingyi,top+(compact?.027:-.923));
     if(qingyi.shape==='long')longHood({Q,box,P,n,e,angle,lo,diamond});
     return;
   }

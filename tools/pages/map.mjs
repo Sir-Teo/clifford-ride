@@ -1,3 +1,4 @@
+import {kangyiAddresses} from './kangyi.mjs';
 import {entryRoof} from '../../qingyi-entry.js';
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
@@ -100,17 +101,21 @@ export function snapshot(){
   const h=D.terrain.h, grades=[];
   for(let i=0;i<H.length;i++)if(H[i]!==Math.fround(h[i]/20))grades.push(i,H[i]);
   const buildings=[],floorsByRoof=[],plans=mapPlans(world);
-  const courts=new Set();
-  for(const site of dquSiteIndex(D,world).values())if(threeStoreyD(site))
+  const courts=new Set(),dHomes=dquSiteIndex(D,world);
+  for(const site of dHomes.values())if(threeStoreyD(site))
     for(const id of site.members)courts.add(D.buildings[id]);
+  const addresses=kangyiAddresses(world,dHomes);
   for(const [id,building] of plans.entries()){
     const [,levels,,name,ring]=building,floors=courts.has(building)?3:louvredEnd(building)?4:qingyiLowId(building)?2:levels;
     floorsByRoof.push(floors);
-    if(!name)continue;
+    const address=addresses.get(building);
+    if(!name&&!address)continue;
     const half=ring.length/2;
     let x=0,z=0;
     for(let i=0;i<ring.length;i+=2){x+=ring[i];z+=ring[i+1]}
-    buildings.push([name,Math.round(x/half)/10,Math.round(z/half)/10,floors,id]);
+    const record=[name||address.name,Math.round(x/half)/10,Math.round(z/half)/10,floors,id];
+    if(address)record.push(address.road,address.approach,address.turn);
+    buildings.push(record);
   }
   for(const v of villas){
     if(v.feature)buildings.push(['绿怡花园十八街2号',v.x,v.z,3,floorsByRoof.length]);

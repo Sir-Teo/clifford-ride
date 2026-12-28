@@ -56,30 +56,37 @@ export function northVerge(D){
   return n===moves.length?{...D,items,northVerge:true}:D;
 }
 
-// Recess and short returns visible from the two east cameras. Higher
+// Recess and short returns visible from the side cameras. Higher
 // shelves repeat the lower pattern where foliage masks the upper wall.
-export function eastPocket(i,L,hi,{face,band,trim},bi){
+export function sidePocket(i,L,hi,{face,band,trim},bi){
   const dark=[.146,.187,.174],ivory=[.824,.804,.73],glass=[.075,.126,.102];
+  const second=bi===999||bi===1000;
   const condenser=(u,y)=>{
     band(u-.076,u+.754,y-.091,y,.458,dark);
     band(u,u+.684,y,y+.515,.361,ivory);
     for(let j=0;j<6;j++)face(u+.055,u+.561,y+.065+j*.067,y+.093+j*.067,.394,dark);
   };
   if(i===7){
-    for(const x of [L-1.17,L-1.02,.21])band(x-.045,x+.045,hi-.45,hi+18.62,.19,ivory);
+    // On Second Street the condenser trays occupy the strip to
+    // the left of the grille. Keep the pipe and glass clear of them.
+    const windows=second?[[1.249,1.046],[2.531,1.405]]:[[.41,1.41],[2.095,1.685]];
+    for(const x of [L-1.17,L-1.02,second?.107:.21])band(x-.045,x+.045,hi-.45,hi+18.62,.19,ivory);
     for(let f=0;f<6;f++){
       const y=hi+3.1*f;
-      for(const [l,w] of [[.41,1.41],[2.095,1.685]]){
+      for(const [l,w] of windows){
         band(l-.086,l+w+.086,y+.759,y+2.493,.087,trim);
         face(l,l+w,y+.849,y+2.42,.095,glass);
         face(l+w*.43,l+w*.43+.041,y+.849,y+2.42,.111,ivory);
         band(l-.126,l+w+.126,y+.67,y+.816,.217,trim);
-        if(f<2)for(let k=0;k<10;k++){
+        if(f<(bi===1000?3:2))for(let k=0;k<10;k++){
           const x=l+w*k/9;
           face(x-.012,x+.012,y+.811,y+2.43,.219,dark);
         }
       }
-      if(f<(bi===1021?3:4))condenser(L-.842,y+.886);
+      if(f<(bi===1021?3:4)){
+        if(second)condenser(.296,y+1.441);
+        else condenser(L-.842,y+.886);
+      }
     }
   }else if(i===8||i===6){
     const x=i===8?1.69:.35;
@@ -92,7 +99,7 @@ export function eastPocket(i,L,hi,{face,band,trim},bi){
   }else{
     // The end slabs at 1021 are nearly blank. The lower tray is
     // tight against the outer edge of the south wall.
-    const trays=bi===1021?(i===4?[0,2]:[1]):[0,1,3,4];
+    const trays=bi===1021?(i===4?[0,2]:[1]):second?[1,2]:[0,1,3,4];
     for(const f of trays)condenser(bi===1021?(i===4?.086:L-.81):(L-.69)*.5,hi+1.46+3.1*f);
     for(let k=1;k<6;k++)face(.02,L-.02,hi+3.1*k,hi+3.1*k+.035,.019,dark);
   }

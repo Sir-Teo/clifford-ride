@@ -114,18 +114,22 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     photo.hidden=!selected?.photo;
     photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
     photo.title=photo.textContent;
-    $('locName').textContent=title;
+    $('locName').textContent=selected?.caption?.[lang()]||title;
     $('locName').title=title;
     const floors=selected?.floors;
-    const note=selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
+    const note=selected?.sharedNumber?t('Shared number','两栋楼同号'):
+      selected?.approach&&floors?t('~'+floors+' floors','约 '+floors+' 层'):
+      selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
     const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
-    $('locDetail').textContent=note?[note,distance>8?distance+t(' m to bike',' 米至起点'):area].filter(Boolean).join(' · '):
+    const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to bike',' 米至起点');
+    $('locDetail').textContent=note?[note,distance>8?distance+unit:area].filter(Boolean).join(' · '):
       distance>8?detail:area||detail;
   }
   function settle(){
     clearTimeout(settleTimer);settleTimer=0;
     if(cycle.rider){cycle.label();save();draw();return}
-    start=rideStart(selected?.start)||ridePoint(world.mapRoads||roads,view.x,view.z,selected?.entrance||selected?.r);
+    const [x,z]=selected?.approach||[view.x,view.z];
+    start=rideStart(selected?.start)||ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
     $('rideHere').disabled=!start;
     describe();save();draw();
   }

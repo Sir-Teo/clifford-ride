@@ -3,7 +3,7 @@ import {districts,rideStart} from './ride-starts.js';
 import {photoStops} from './explore-photos.js';
 
 const streets={
-  双帆亭步道:'Twin Sails Walk',祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
+  康怡径:'Kangyi Path',双帆亭步道:'Twin Sails Walk',祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
   鸿福路:'Hongfu Road',福宁路:'Funing Road',福怡路:'Fuyi Road',福华路:'Fuhua Road',福临路:'Fulin Road',
   学院路:'Xueyuan Road',学艺路:'Xueyi Road',绿怡东路:'Lüyi East Road',耀福街:'Yaofu Street',
   环湖南路:'South Lake Road',环湖北路:'North Lake Road',环湖西路:'West Lake Road',湖景路:'Hujing Road',湖景径:'Lakeview Path',
@@ -11,7 +11,7 @@ const streets={
   新光快速路:'Xinguang Expressway',广台高速:'Guangtai Expressway',祈福天湖路:'Tianhu Road'
 };
 const prefixes={山泉居:'Spring Garden',绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
-  康怡:'Kangyi',青怡:'Qingyi',翠湖:'Cuihu',天湖:'Tianhu',倚湖湾:'Yihuwan'};
+  蝶舞:'Diewu',康怡:'Kangyi',青怡:'Qingyi',翠湖:'Cuihu',天湖:'Tianhu',倚湖湾:'Yihuwan'};
 function digits(s){
   return s.replace(/[一二三四五六七八九十]+/g,v=>{
     const n=x=>'〇一二三四五六七八九'.indexOf(x);
@@ -91,7 +91,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const start='#'+id,p=rideStart(start);
     if(p)add({zh,en,x:p.x,z:p.z,type:'ride',start});
   }
-  for(const [zh,x,z,floors,id] of D.buildings){
+  for(const [zh,x,z,floors,id,access,approach,turnAround] of D.buildings){
     const villa=zh==='绿怡花园十八街2号',mart=zh==='福荫路 · 便利店';
     const en=villa?'No. 2 · Lüyi 18th Street':mart?'Fuyin Road · Convenience store':undefined;
     // The villa faces 18th Street. Its side lane happens to be closer.
@@ -113,6 +113,27 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
         // results available while giving the chosen address first place.
         for(const text of [building.en,code])addresses.set(normalize(text),building);
       }
+    }
+    // The way's addr:street identifies the home. The extra road index
+    // is often a different, unnamed lane on the entrance side.
+    const garden=Number.isInteger(access)&&roads[access]&&
+      zh.match(/^(康怡径|康怡[一二三五六]街|蝶舞七街)(\d+)栋(?:（([南北])排）)?$/);
+    if(garden){
+      const [,row,num,side]=garden,en=streetName(row);
+      const base=en+' · Block '+num;
+      const code=en.replace(/(\d+)(?:st|nd|rd|th) Street/,'$1')+'-'+num;
+      const suffix=side?(side==='北'?'North':'South'):'';
+      building.entrance=roads[access];
+      building.approach=approach;
+      building.turnAround=turnAround;
+      if(side)building.sharedNumber=true;
+      building.en=base+(suffix?' · '+suffix:'');
+      const short=en.replace(' Street',' St')+' · '+num;
+      building.caption={en:side?code+' '+suffix:short};
+      building.short={zh:row==='康怡径'?zh:zh.slice(2),en:short.replace(/^(Kangyi|Diewu) /,'')};
+      const local=row.startsWith('康怡')?'康怡居'+zh.slice(2):'蝶舞轩'+zh.slice(2);
+      building.alias=[local,code,suffix,row+num+'号',local.replace('栋','号'),en+' '+num].join(' ');
+      if(!side)for(const text of [base,code,en+' '+num])addresses.set(normalize(text),building);
     }
     if(zh==='海晴居会所'){
       building.en='Watermark Clubhouse';

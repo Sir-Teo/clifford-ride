@@ -9,11 +9,15 @@ async function check(){
   const {ridePoint}=await import('../explore-position.js');
   const snapshot=require('../data/map.json');
   const map=restoreMap(snapshot),district=districtNames(map.D.zones);
-  const homes=catalogue(map,snapshot.pins).all.filter(b=>
+  const all=catalogue(map,snapshot.pins).all;
+  const homes=all.filter(b=>
     b.type==='building'&&district(b.x,b.z)==='青怡居');
   assert.equal(homes.length,166);
-  const starts=homes.map(b=>{
-    const {x,z,h}=ridePoint(map.mapRoads,b.x,b.z,b.entrance);
+  const garden=all.filter(b=>b.approach);
+  assert.equal(garden.length,90);
+  const starts=[...homes,...garden].map(b=>{
+    const [u,v]=b.approach||[b.x,b.z];
+    const {x,z,h}=ridePoint(map.mapRoads,u,v,b.entrance,b.turnAround);
     return [b.zh,x,z,h];
   });
   const root=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');

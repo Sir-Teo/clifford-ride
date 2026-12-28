@@ -1,4 +1,4 @@
-import {eastPocket} from './kangyi-north.js';
+import {sidePocket} from './kangyi-north.js';
 import {southernTrim} from './kangyi-southern.js';
 import {thirdServices} from './kangyi-third.js';
 import {endWindows} from './diewu-bay.js';
@@ -40,9 +40,10 @@ export function walkupPlan(p,site,door){
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
     const centre=long&&kangyiCentre(site,L,sideDoor);
     const slot=site.firstRow?0:site.garden?site.frontEdge:23;
-    // The corner block at First Street has its ring origin one
-    // corner farther round than the matching block at Third Street.
-    const face=site.northRow===989?i:site.slotRow===1021?i+1:0;
+    // Corresponding outer recesses on the three streets. The west
+    // end of Second Street has the service bay on the opposite wall.
+    const face=site.northRow===989?i:site.slotRow===1021||site.slotRow===1000?i+1:
+      site.slotRow===999?i-9:0;
     const pocket=[4,6,7,8,10].includes(face)?face:0;
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
@@ -88,7 +89,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   if(plan.long&&plan.north&&bi&&(plan.west===bi||plan.south===bi||tenthRow(a,b)===bi))
     tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
   if(plan.southern)southernTrim(plan.southern,bi,L,hi,{band,face,trim});
-  if(plan.pocket)eastPocket(plan.pocket,L,hi,{face,band,trim},bi);
+  if(plan.pocket)sidePocket(plan.pocket,L,hi,{face,band,trim},bi);
   if(plan.utility)thirdServices(L,hi,{band,face,trim});
   if(plan.service)endWindows(plan.service,L,hi,{band,face,trim});
   if(plan.wing){

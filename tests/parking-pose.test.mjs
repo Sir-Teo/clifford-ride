@@ -173,7 +173,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Forty median spaces and 14 outer slots replace ten visible cars.
   // Clearing the 海晴居 gate zebra uncovers one extra raw template.
   assert.equal(carsHere.some(t=>t.x===-508&&t.z===119.9),!fitted);
-  assert.equal(carsHere.length,fitted?7769:7507);
+  assert.equal(carsHere.length,fitted?7826:7504);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

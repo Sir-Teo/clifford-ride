@@ -1,3 +1,4 @@
+import {crossingFurniture} from './fuyi-wayfinding.js';
 import {courtTower,courtBeds} from './fuyi-court.js';
 import {latticeFrame} from './fuyi-fittings.js';
 import {trafficDisc} from './garden-traffic.js';
@@ -60,6 +61,7 @@ export function courtFurniture(W){
   mast(W);
   courtBeds(W);
   booth(W);
+  crossingFurniture(W);
   const {box,cyl,ground,solid,sign}=W;
   const x=-499.76,z=122.94,y=ground(x,z)+.17;
   cyl('metal',x,y-.18,z,.048,2.69,'#328865',9);

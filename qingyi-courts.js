@@ -1,4 +1,4 @@
-// Additional courts, see docs/qingyi-courts.md and docs/qingyi-fifth.md.
+// Additional courts, see docs/qingyi-courts.md, qingyi-fifth.md and qingyi-upper.md.
 // Entries are [source roof, block number]. Leave 342, 338, 351 and 352
 // to their individually fitted pier, shade and west garden models.
 import {qingyiSite} from './qingyi-site.js';
@@ -12,7 +12,13 @@ const courts=[
     [346,13],[347,15],[363,22],[364,20],[365,18]]],
   ['五',[[292,1],[293,2],[320,10],[321,6],[322,8],[323,3],[324,9],[325,5],[326,7],
     [353,22],[354,26],[355,16],[356,18],[357,20],[358,19],[359,17],[360,15],[361,13],[362,11]]],
-  ['六',[[366,13],[367,9],[368,11],[405,18],[406,12],[407,16]]]
+  ['六',[[366,13],[367,9],[368,11],[405,18],[406,12],[407,16]]],
+  ['七',[[394,26],[401,13],[402,15],[403,17],[404,19],[412,2],[421,7],[422,3],[423,5],
+    [424,1],[425,10],[426,8],[427,6],[434,22],[435,20],[436,18]]],
+  ['八',[[387,18],[388,22],[389,20],[395,26],[397,19],[410,1],[414,2],[428,7],[429,5],
+    [430,3],[431,10],[432,8],[433,6],[437,17],[438,15],[439,13]]],
+  ['九',[[390,17],[391,15],[392,26],[396,19],[417,1],[418,10],[441,13],[442,11],[443,20],
+    [444,22],[445,18],[446,16],[447,3],[448,5],[449,7],[450,2],[451,8],[452,6]]]
 ];
 
 // Use the same data guard for the matching hardware on the full-detail doors.
@@ -23,6 +29,7 @@ export function addCourtRings({D,roads,inside,pts},allowed){
   const regions=[D.estate[0],D.zones[6][3]].map(pts);
   for(const [street,blocks] of courts)for(const [bi,n] of blocks){
     if(street==='六'&&!D.qiRim)continue;
+    if((street==='八'||street==='九')&&!D.qiTurn)continue;
     const b=D.buildings[bi];
     if(b?.[3]!==street+'街'+n+'栋')continue;
     const qingyi=qingyiSite(b,roads);
@@ -72,4 +79,35 @@ export function longHood({Q,box,P,n,e,angle,lo,diamond}){
     const d=(depth(j)+depth(j+1))*.5+.009,slope=(depth(j+1)-depth(j))*5/width;
     for(let f=1;f<=4;f++)diamond(u,lo+3.1*f+.55,d,.034,.047,slope);
   }
+}
+
+// Four persistent surface contrasts in the two Wayback views. Follow the
+// stair-shaped returns in plan. Neither height nor function is resolved.
+const finishes=new Map([
+  [435,[[-388.6,-373,-351.6,-348.3],[-388.6,-376.3,-348.3,-346.2],
+    [-388.6,-381.4,-346.2,-344.5]]],
+  [401,[[-358.7,-352.5,-306.6,-303.1],[-362.4,-352.5,-303.1,-302.2],
+    [-366.1,-352.5,-302.2,-299.5]]],
+  [426,[[-243,-236,-344.4,-342.7],[-248.1,-236,-342.7,-340.5],
+    [-251.5,-236,-340.5,-337.2],[-235.8,-220.2,-351.8,-348.5,1],
+    [-235.8,-223.6,-348.5,-346.4,1],[-235.8,-228.7,-346.4,-344.6,1]]],
+  [421,[[-274.6,-261.9,-314.4,-311,2],[-273.5,-261.9,-311,-308.9,2],
+    [-268.5,-261.9,-308.9,-307,2]]]
+]);
+const palette=[[.89,.86,.78],[.14,.28,.44],[.43,.57,.62]];
+const observed=new Map([
+  [435,['七街20栋',-372.3,-352.4]],[401,['七街13栋',-366.6,-298.9]],
+  [426,['七街8栋',-219.6,-352.5]],[421,['七街7栋',-247.6,-315.2]]
+]);
+export function hasSeventhFinish(bi,p,qingyi,inside){
+  const source=observed.get(bi);
+  if(!source||qingyi?.address!==source[0]||p[0][0]!==source[1]||p[0][1]!==source[2])return false;
+  return finishes.get(bi).every(([l,r,n,s])=>
+    inside(p,l,n)&&inside(p,r,n)&&inside(p,r,s)&&inside(p,l,s));
+}
+export function seventhFinish({inside},Q,bi,p,qingyi,y){
+  if(!Number.isFinite(y)||!hasSeventhFinish(bi,p,qingyi,inside))return;
+  for(const [l,r,n,s,c=0] of finishes.get(bi))
+    Q.quad([l,y,n],[l,y,s],[r,y,s],[r,y,n],[0,1,0],
+      [[l/4,n/4],[l/4,s/4],[r/4,s/4],[r/4,n/4]],palette[c]);
 }

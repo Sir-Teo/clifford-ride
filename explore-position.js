@@ -41,7 +41,7 @@ export function transformView(view,from,to,factor,min,box){
 
 // On an explicit selection check every eligible segment, including more
 // distant lanes across a park or lake. Only invoked after a gesture ends.
-export function ridePoint(roads,x,z,selected){
+export function ridePoint(roads,x,z,selected,turnAround=false){
   let best=Infinity,chosen;
   for(const r of selected?[selected]:roads){
     if(!rideable(r)||r.spur||r.len<=15)continue;
@@ -58,6 +58,6 @@ export function ridePoint(roads,x,z,selected){
   if(!chosen)return selected?ridePoint(roads,x,z):null;
   const {r,d}=chosen;
   const [X,Z,tx,tz]=at(r,clamp(d,4,r.len-4));
-  const dir=canReverse(r,d)&&d>r.len/2?-1:1, offset=r.foot?0:r.w*.2*dir;
+  const dir=canReverse(r,d)&&(d>r.len/2)!==turnAround?-1:1, offset=r.foot?0:r.w*.2*dir;
   return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir),r};
 }

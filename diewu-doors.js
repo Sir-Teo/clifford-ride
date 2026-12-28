@@ -80,8 +80,10 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         // Sampling the approach in 0.6 m intervals leaves room for
         // the canopy even at a bend in the kerb.
         let gap;
-        if(sitePlan.slotRow)gap=Math.min(slotReach(entry,-1.17),slotReach(entry,1.17));
-        else{
+        if(sitePlan.slotRow){
+          const i=sitePlan.roadIndex;
+          gap=Math.min(slotReach(i,entry,-1.17),slotReach(i,entry,1.17));
+        }else{
           gap=sitePlan.garden?gardenReach(x,z):99;
           for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
         }
@@ -129,7 +131,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
     }
     // Meet the slanting kerb at both corners of the paved strip.
     if(best&&sitePlan.slotRow){
-      best.ends=[-.94,.94].map(u=>slotReach(best,u)-.18);
+      best.ends=[-.94,.94].map(u=>slotReach(sitePlan.roadIndex,best,u)-.18);
     }
     if(best&&extend===1099){
       const {x,z,dx,dz,nx,nz,depth}=best;
