@@ -68,11 +68,13 @@ function surface(s,walk,ground,roadGap,buf){
   for(let i=0;i<=n;i++)drawTo(s.length*i/n,s.length/n);
 }
 
-export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[]}){
+export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOnly=false}){
   const blocks=tops.filter(t=>t.qingyi&&t.walkup);
   if(!blocks.length)return ()=>false;
-  const lanes=qingyiLanes(roads),strips=[...passages];
-  for(const s of passages)surface(s,false,ground,roadGap,buf);
+  // The compact 六街 façades only need their six links to the mapped
+  // street. Do not draw the other private passages or reserve their props.
+  const lanes=qingyiLanes(roads),strips=approachesOnly?[]:[...passages];
+  for(const s of strips)surface(s,false,ground,roadGap,buf);
   for(const {qingyi,walkup} of blocks){
     const lane=lanes.find(l=>l.street===qingyi.street&&l.roadIndex===qingyi.roadIndex);
     const s=lane&&link(walkup,lane);

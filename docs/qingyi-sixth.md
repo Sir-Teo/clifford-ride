@@ -1,0 +1,19 @@
+# 青怡六街 · Entrance to 青怡居
+
+[Look west from 祈福大道](../index.html#survey/-154/-244/270/0/69/2.32) · [Read the entrance stone](../index.html#survey/-166.5/-248/270/-2/62/1.72) · [See both lanes from above](../index.html#survey/-178/-248/0/-80/67/21.2)
+
+## What the cameras show
+
+In the [3 May 2017 Baidu view](https://map.baidu.com/@12616361.75,2611618.13,19z#panoid=09004800011705030947092289B&panotype=street&heading=286&pitch=0&l=19&tn=B_NORMAL_MAP), a low island of clipped leaves stands between two approaches. The [entrance detail](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800011705030947092289B&from=PC) shows the dark 青怡居 lettering on a pale slab, a white booth with a broad flat cornice and round lamps, raised arms on yellow boxes and a slotted drain. The smaller lettering is indistinct and has been omitted.
+
+From [farther north](https://map.baidu.com/@12616361.75,2611629.31,19z#panoid=09004800011705030947078079B&panotype=street&heading=270&pitch=0&l=19&tn=B_NORMAL_MAP), cars stand against a white wall with dark metal railings to the right of the gate. The [reverse angle](https://map.baidu.com/@12616361.76,2611602.04,19z#panoid=09004800011705030947112299B&panotype=street&heading=321&pitch=0&l=19&tn=B_NORMAL_MAP) puts the white sign at the tip of the island and the booth at its other end.
+
+## How the placement was estimated
+
+The small square roof appears near the right edge of the Esri World Imagery Wayback tiles in [December 2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227761/427179), [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427179) and [April 2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227761/427179). The [tile to the east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227761/427180) continues the island towards the avenue.
+
+The roof spans about 13 pixels at roughly 0.275 m per pixel. The [model](../qingyi-sixth.js) fits a 3.54 m roof between the two lanes, about 11 m west of the sign. Registration varies by a few metres. The exact dimensions, fence spacing, control boxes, drain locations, side door, lettering style and planting are estimates. The second lane is a local paved connection. The surveyed street centreline and the route network are unchanged.
+
+## Bike clearance
+
+Eleven angled parking spaces along the [eastern arm of 六街](qingyi-lanes.md) met the bicycle line 65 cm right of centre. Their centres move 2.8 m north, leaving the kerb openings and paths to 2, 6 and 8栋 clear. Two more spaces that would occupy the hedge move to the north edge of the forecourt. The [placement check](../tests/qingyi-sixth.test.mjs) covers the parked cars, vegetation, both approaches, mesh orientation and the boundary of 祈福新邨. The same geometry is used in both graphics modes.

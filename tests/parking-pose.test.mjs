@@ -91,9 +91,10 @@ test('sample actual overlapping triangles and ignore scenery',()=>{
   assert.deepEqual(Array.from(y,h=>Math.round(h*100)),[7,19,31,0]);
 });
 
-test('actual parked fleet settles on generated street and bay surfaces',()=>{
-  const data=read('data/world');
-  W.setData(data);W.prepRoads();
+for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked fleet settles on generated street and bay surfaces',()=>{
+  const source=read('data/world');
+  W.setData(source);W.prepRoads();
+  const data=fitted?W.D:source;
   const {roadH}=roadIndex(W.roads);
   const bays=data.bays.filter(([x,z,s])=>!W.tunnel.clear(x/10,z/10)&&!blocksTravelLane(x/10,z/10,roadH,s/100));
   const cross=[];
@@ -153,7 +154,7 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
     assert.ok(!carsHere.some(t=>t.x===x&&t.z===z),'parking clear at both 福怡路 crossings');
   // The colonnade crossings also exclude the two bays on the south kerb.
   for(const x of [1157.5,1182.3])assert.ok(!carsHere.some(t=>t.x===x&&t.z>85&&t.z<86));
-  assert.equal(carsHere.length,7517);
+  assert.equal(carsHere.length,fitted?7325:7524);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

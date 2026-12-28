@@ -31,7 +31,7 @@ test('junctions preserve the original node order and endpoints before the garden
   }
 });
 
-test('only six shared garden junctions move in the final road network',()=>{
+test('six shared garden junctions and the avenue approach match the fitted network',()=>{
   const moved=new Map([
     ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
     ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
@@ -48,6 +48,13 @@ test('only six shared garden junctions move in the final road network',()=>{
       uses.set(key,(uses.get(key)??0)+1);
       return moved.get(key);
     });
+    // The approach leaves the old chord at the start of the angled
+    // parking and meets the adjacent node on the same roundabout.
+    if(i===7){
+      expected.pop();
+      expected.push([-153.8+6.5*38.4/284.2,-205],[-153.1,-200],[-154.4,-187],
+        [-155.2,-176],[-155.4,-168],[-155.4,15],[-155.6,26],W.roads[119].p[2]);
+    }
     // The Funing Road apron begins at the last mapped point. Check
     // every original point and all four driveway samples independently.
     if(i===705)expected.push([1171,226],[1170.1,240.8],[1168.4,253.1],[1167.8,267.2]);

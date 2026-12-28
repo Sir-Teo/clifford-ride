@@ -55,8 +55,8 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const glow=W.mats.clubLobbyGlass;
     assert.ok(glow!==W.mats.foyer&&W.night.some(([m,a])=>m===glow&&a>0));
     assert.equal(glow.emissiveMap.image.width,64);
-    // The ten Diewu corner buildings now use their own model in both modes.
-    assert.equal(roofs.length-blocks.length,342);
+    // Ten Diewu and six Qingyi buildings use their own models in both modes.
+    assert.equal(roofs.length-blocks.length,348);
     // The market deck keeps a map roof but has open parking below it.
     const garage=W.pts(W.D.zhongfu.garage[4]);
     assert.ok(roofs.some(t=>t.p.join()===garage.join()));

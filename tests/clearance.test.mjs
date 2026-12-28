@@ -44,7 +44,10 @@ test('angled parking near sharp bends is screened for both cars and paint',()=>{
   const blocked=(x,z,s)=>blocksTravelLane(x/10,z/10,roadH,s/100);
   const cars=W.D.items.filter(([x,z,k,s])=>k===4 && blocked(x,z,s));
   const bays=W.D.bays.filter(([x,z,s])=>blocked(x,z,s));
-  assert.equal(cars.length,29);
+  // The revised southbound lane and three parking rows now clear
+  // the avenue between the north gate and the central roundabout.
+  assert.equal(cars.length,16);
+  assert(!cars.some(([x,z])=>x> -1680&&x< -1340&&z> -2782&&z<410));
   assert.equal(bays.length,4);
   for(const index of [1490,1492,18662,23228])assert(cars.includes(W.D.items[index]));
   assert(bays.includes(W.D.bays[1106]));

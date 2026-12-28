@@ -1,6 +1,6 @@
 # Riding the last stretch from a map stop
 
-The local Chromium run reached all **20 Places targets, a second club entrance and six additional road approaches in both graphics modes**. The 54 rides used simulated keyboard controls. Start and finish views were also checked visually. A district can cover many buildings, so the check for a district uses one recognizable stretch of street, garden or entrance.
+The local Chromium run reached all **20 Places targets, a second club entrance and six additional road approaches in both graphics modes**. The 54 rides used simulated keyboard controls and covered about 2.26 km per mode, 4.52 km in total. Start and finish views were also checked visually. A district can cover many buildings, so the check for a district uses one recognizable stretch of street, garden or entrance.
 
 ## From Places in 3D
 
@@ -42,7 +42,7 @@ The [map planner](route-planner.md) uses a road centreline. The 3D rider starts 
 | 11 | #metrob | 114.1 m south then east and around to the steps at **C**. The approach crosses open terrain. |
 | 12 | #club | 14.1 m from farther down the lane to the same clock entrance. |
 | 17 | #mingduentry | 296.5 m south on 福怡路, right along the northern side of 晋福路 to leave room for buses, then right through the gate. The original landing is near the school. |
-| 19 | #parkride | 21.5 m west from the side lane to the [round stone plaza](qianse.md), south of the sculptures. |
+| 19 | #parkride | 33.9 m from the side lane. Cross the grass westward, curve around the north end of the stepped seating and turn south through the opening to the [round stone plaza](qianse.md). |
 
 ## Reproducing the check
 

@@ -35,6 +35,10 @@ import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.js';
 import {atKangyiDoor} from './kangyi-compact.js';
+import {atQingyiDoor,qingyiDoorDetail} from './qingyi-fronts.js';
+import {qifuCrossing,crossingLift} from './qifu-crossing.js';
+import {avenueStreet,avenueLift} from './avenue-approach.js';
+import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners} from './diewu-corners.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
 import {outerDistricts} from './outer-districts.js';
@@ -704,6 +708,7 @@ const tenthPlants=tenthGardens(compactSite(S),luyi?luyi.houses.values():W.tops.m
 if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
 diewuCorners(compactSite(S),compact);
+if(!compact)qingyiDoorDetail(compactSite(S),W.tops);
 const kangyiFront=kangyiStreets(compactSite(S),compact);
 const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
@@ -715,6 +720,9 @@ logisticsShed(compactSite(S),compact);
 westCheckpoint(compactSite(S));
 const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 fuyinMart({...compactSite(S),compact});
+qingyiSixth(compactSite(S));
+qifuCrossing(compactSite(S));
+if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
 laneSky.add(W.tops,extraRoofs);
 PO.setStreetSky(laneSky.finish());
@@ -746,6 +754,8 @@ const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefin
 const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
+  if(D.qifuTurn){const h=crossingLift(x,z);if(h)return ground(x,z)+h}
+  if(D.avenueApproach){const h=avenueLift(x,z);if(h)return ground(x,z)+h}
   if(kangyiFront&&kangyiParkingCut(x,z))return ground(x,z)+.138;
   if(D.fireStation){
     const lift=streetEdgeLift(x,z);
@@ -861,7 +871,7 @@ function keepItem(t){
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
   !(D.breeze&&(atBreezeCorner(t)||inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
-  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !luyi?.blocksItem(t) && !(compact&&(atKangyiDoor(t)||atDiewuDoor(t))) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
+  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !luyi?.blocksItem(t) && !(compact&&(atKangyiDoor(t)||atDiewuDoor(t)||atQingyiDoor(t))) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !inInfill(t) && (t.k!==4 || (!nearCrossing(t) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)));
 }

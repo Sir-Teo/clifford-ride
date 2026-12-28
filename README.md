@@ -124,6 +124,8 @@ Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on 
 
 [Ride along 湖景路](https://teozeng.dev/clifford-ride/#survey/115.75/134/109/6/65/1.79) past the [two stepped entrances](docs/lakeview-east.md), look up at the [湖景居 roof edges](docs/hujing-aprons.md) and visit the gates of [蝶舞](docs/diewu-corners.md) and [康怡居](docs/kangyi-streets.md).
 
+[Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the new [Sixth Street gate](docs/qingyi-sixth.md). Look back at [the crossing on 祈福大道](docs/qifu-crossing.md) or continue to the [six apartment buildings](docs/qingyi-fronts.md).
+
 The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,630 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,376 roof groups.
 
 For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [297 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [bike tracks from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and ride north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.

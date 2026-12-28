@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {avenueApproach} from '../avenue-approach.js';
 import {sceneBuildings} from '../hupan-site.js';
 import {fitKangyi,gardenPoint,kangyiLanes,kangyiModel} from '../kangyi-site.js';
 import {kangyiDoor} from '../kangyi-house.js';
@@ -29,7 +30,8 @@ test('康怡雅园 guards the source layout and preserves unrelated buildings, r
   assert.equal(kangyiModel(detached),detached);
 
   assert.deepEqual(kangyi.removed,new Set(W.D.buildings.slice(5519,5688)));
-  assert.deepEqual(W.D.roads.slice(0,kangyi.start),data.roads);
+  assert.deepEqual(overlay.roads.slice(0,kangyi.start),data.roads);
+  assert.deepEqual(W.D.roads.slice(0,kangyi.start),avenueApproach(data).roads);
   const scene=kangyi.buildings;
   assert.equal(scene.length,hupan.buildings.length+222-169);
   for(const [i,b] of hupan.buildings.entries())

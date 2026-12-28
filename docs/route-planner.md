@@ -4,6 +4,8 @@ Open [Map ride](https://teozeng.dev/clifford-ride/?quality=map) and select two o
 
 The plan covers the nearest rideable stop at each end. A building’s door can be on a different street. For example, the metro stop takes the rider to a nearby lane. [Shiguanglu’s three entrances](shiguanglu.md) have their own mapped locations. For 千色园 (Qianse Garden), the planner uses the lane east of the plaza. In 3D, **Places → Qianse Garden** starts the bike on the [garden path](../index.html#parkride) near the rabbit and tortoise.
 
+The [southbound approach on 祈福大道](avenue-approach.md) now joins the next existing node west on the roundabout. All 380 ordered routes were checked for legal direction, continuity and shortest distance. The 342 routes between the original 19 stops total about 575.184 km with this correction. The 38 routes involving 千色园 total about 50.974 km.
+
 ## What to try first
 
 | Route | What to check |

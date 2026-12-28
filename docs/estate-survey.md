@@ -14,6 +14,8 @@ The default **Inside 祈福新邨** view checks the complete prepared road line 
 
 Start at the [steps on 湖景路](lakeview-east.md), compare [366 湖景居 sections](hujing-aprons.md), then visit [the gates at 蝶舞](diewu-corners.md) and the [five 康怡居 streets](kangyi-streets.md).
 
+At [青怡六街](qifu-crossing.md) compare the [guardhouse](qingyi-sixth.md) and [apartment fronts](qingyi-fronts.md), then follow the [southbound carriageway](avenue-approach.md) to the roundabout.
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

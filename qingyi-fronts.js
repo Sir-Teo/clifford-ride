@@ -1,0 +1,251 @@
+// The six mapped blocks between the 青怡路 circle and the 六街 gate.
+// See docs/qingyi-fronts.md for the two photographic references.
+import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {wallSeed} from './architecture.js';
+import {apartmentGlass} from './kangyi-walk.js';
+import {qingyiSite} from './qingyi-site.js';
+import {planDiewuDoors} from './diewu-doors.js';
+import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
+import {qingluPlan,qingluTrim} from './qinglu-elevation.js';
+import {qingyiPaths} from './qingyi-lanes.js';
+
+const homes=[370,371,372,409,419,420];
+let blocked=()=>false;
+export const atQingyiDoor=t=>blocked(t);
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+
+// Match actual rings in either winding, with no assumptions about compact
+// roof order. Recheck the address and estate boundary before drawing.
+function frontageRings({D,inside,pts,roads}){
+  const allowed=new Map();
+  if(!D.estate?.[0]||roads[78]?.n!=='青怡六街')return allowed;
+  const estate=pts(D.estate[0]);
+  for(const bi of homes){
+    const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
+    if(qingyi?.roadIndex!==78)continue;
+    const p=pts(b[4]);
+    if(!p.every(([x,z])=>inside(estate,x,z)))continue;
+    const address={qingyi,bi};
+    allowed.set(p.join(),address);
+    allowed.set(p.reverse().join(),address);
+  }
+  return allowed;
+}
+
+export function compactQingyi(W,tops){
+  blocked=()=>false;
+  const allowed=frontageRings(W);
+  if(!allowed.size)return;
+  const nearby=[];
+  for(const {p,lo,top,st,floors} of tops){
+    if(!p.some(([x,z])=>x> -302&&x< -165&&z> -310&&z< -186))continue;
+    const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
+    nearby.push({p,lo,top,...b});
+  }
+  const items=W.D.items;
+  const porch=planDiewuDoors(nearby,{...W,items});
+  const plans=nearby.filter(o=>o.walkup);
+  if(!plans.length)return;
+  const path=qingyiPaths(plans,{...W,items,approachesOnly:true});
+  blocked=t=>porch(t)||path(t);
+  for(const t of plans){
+    const {p}=t;
+    W.tops.push(t);
+    for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
+    shell(W,t);
+  }
+  qingluDoors(plans,{...W,plates:plates(W,plans)});
+  for(const t of plans){details(W,t);garden(W,t)}
+}
+
+// Crop the shared 16×16 address layout to a single short row. The reduced
+// canvas factory supplies 64 px per number at the normal compact settings.
+function plates({cv,tx,mats,night},plans){
+  const [sheet,g]=cv(256*plans.length,256);
+  const w=128*plans.length;
+  g.setTransform(sheet.width/w,0,0,sheet.height/128,0,0);
+  const numbers=qingyiPlates(plans,g);
+  for(const coords of numbers.values())for(const point of coords){
+    point[0]*=2048/w;
+    point[1]=1-(1-point[1])*16;
+  }
+  const map=tx(sheet);
+  mats.qingyiNumber=new MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
+    emissiveIntensity:.13,side:DoubleSide,roughness:.47});
+  night.push([mats.qingyiNumber,.65,.13]);
+  return numbers;
+}
+
+const pane=[[.075,.128,.125],[.18,.24,.215],[.088,.136,.157],[.17,.205,.21]];
+function shell(W,t){
+  const {lin,buf,ground,fits,rng}=W,{bi,p,lo:hi,top:lip}=t,[cx,cz]=p[0];
+  const top=lip-1,Q=buf('plain',cx,cz),tint=lin('#eae8e2'),trim=lin('#fbfaf5');
+  const stone=lin('#c2bcad'),roof=lin('#bdbbb4'),frame=lin('#6a7470');
+  const start=Q.nv;
+  for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
+  for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))
+    Q.tri(start+a,start+b,start+c);
+  for(const [i,plan] of qingluPlan(p,t).entries()){
+    const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
+    const P=(s,y,d)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d],n=[-dz,0,dx];
+    const panel=(M,l,r,y,Y,d,c,id,shade)=>M.quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),n,
+      M===Q?[[0,0],[(r-l)/3,0],[(r-l)/3,(Y-y)/3],[0,(Y-y)/3]]:uv,c,id,shade);
+    const low=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2))-.4;
+    panel(Q,0,L,low,hi,0,stone);
+    panel(Q,0,L,hi,lip,0,tint,undefined,[.69,.69,1,1]);
+    qingluTrim(plan,{a,b,top,hi,par:1,trim,tint,Q,buf,cx,cz,bi,fits,rng});
+    const w=L/plan.cells.length;
+    for(const [j,type] of plan.cells.entries()){
+      if(type==='solid'||type==='stair')continue;
+      const balcony=type==='balcony',mid=(j+.5)*w;
+      const width=balcony?w*.72:Math.min(1.85,w*.54);
+      const l=mid-width/2,r=mid+width/2;
+      for(let f=0;f<5;f++){
+        const id=wallSeed(bi,i,j+64*f),y=hi+f*3.1;
+        const sill=y+(balcony?.23:.76),head=y+(balcony?2.58:2.37);
+        panel(buf(apartmentGlass(W,id),cx,cz),l,r,sill,head,.018,pane[id%4],id,[.66,.73,1,.87]);
+        panel(Q,mid-.024,mid+.024,sill,head,.032,frame);
+        panel(Q,l,r,head-.36,head-.32,.04,frame);
+        const fit=(kind,s,h,width,height,c)=>fits.push([kind,...P(s,h,.026),angle,width,height,c]);
+        fit(0,mid,(sill+head)/2,width,head-sill,trim);
+        if(balcony)continue;
+        if((f<2&&id%3===0)||id%13===0)
+          fit(id%2?1:2,mid,(sill+head)/2,width,head-sill,[.54,.56,.54]);
+        // Keep each condenser on its own wall, including inside the notches.
+        if(w-width>1.86)
+          fit(3,r+.49,sill+.27,1,1,[.84,.84,.79]);
+      }
+    }
+  }
+}
+
+export function qingyiDoorDetail(W,tops){
+  const allowed=frontageRings(W);
+  for(const t of tops)if(t.walkup&&t.qingyi?.roadIndex===78&&
+    allowed.get(t.p.join())?.qingyi.address===t.qingyi.address)details(W,t);
+}
+
+
+// The original higher-detail front already has a garden fence. Recreate
+// just the entrance-side sections on the six replacement compact shells.
+function garden({ground,box,buf,walls},{p,walkup:e}){
+  const {x,z,dx,dz,nx,nz,edge}=e,angle=Math.atan2(-dz,dx);
+  const point=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
+  const rail=buf('walkupIron',x,z);
+  for(const side of [-1,1]){
+    const [a,b]=p[(edge+(side>0?1:0))%p.length];
+    const length=Math.hypot(a-x,b-z)-1.65,N=Math.ceil(length/2.7),w=length/N;
+    let prev;
+    for(let j=0;j<=N;j++){
+      const pos=side*(1.65+j*w),[X,Z]=point(pos,1.7),base=ground(X,Z);
+      const h=j?1.63:2.02,size=j?.3:.42;
+      box('plain',X,base-.25,Z,size,h+.25,size,'#f4f1e9',angle);
+      box('plain',X,base+h,Z,size+.12,.095,size+.12,'#e3dcd1',angle);
+      if(prev){
+        const [u,v,y]=prev;
+        const [mx,mz]=point(pos-side*w*.5,1.7);
+        box('plain',mx,Math.min(y,base)-.27,mz,w,.58,.18,'#e8e2d6',angle);
+        const [hx,hz]=point(pos-side*w*.5,2.15);
+        box('hedge',hx,ground(hx,hz)-.14,hz,w+.02,.72,.5,'#98aa78',angle);
+        rail.quad([u,y+.25,v],[X,base+.25,Z],[X,base+1.54,Z],[u,y+1.54,v],
+          [nx,0,nz],[[0,0],[w,0],[w,1],[0,1]],[.024,.03,.027]);
+        walls.push([u,v,X,Z]);
+      }
+      prev=[X,Z,base];
+    }
+  }
+}
+
+// Full and compact share this second pass. The stair is the local origin.
+// Frame 5 in the Fang gallery shows the same rail studs, split glazing,
+// stepped balcony edges and condensers beside the stair at several levels.
+function details({buf,box,fits,mats,night},{walkup:e,lo}){
+  const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
+  const n=[nx,0,nz],P=(u,y,d)=>[x+dx*u+nx*d,y,z+dz*u+nz*d];
+  const plate=buf('metal',x,z),Q=buf('plain',x,z);
+  const dark=[.04,.047,.048],accent=[.92,.61,.22],trim=[.91,.88,.82];
+  const strip=(l,r,y,Y,d,col)=>plate.quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),n,uv,col);
+  const diamond=(l,y,d,w,h,slope=0,N=n)=>plate.quad(P(l-w,y,d-w*slope),P(l,y-h,d),P(l+w,y,d+w*slope),P(l,y+h,d),N,uv,accent);
+  // Canopy moulding, stepped lantern crowns and brass pull surrounds.
+  box('plain',...P(0,e.y+2.87,.72),3.18,.072,1.61,'#f5f3ec',angle);
+  const iron=buf('walkupIron',x,z);
+  // The compact lobby uses plain glass. Keep the small lamp panes on
+  // their own night circuit so the door itself stays dark.
+  if(!mats.qingyiLantern){
+    mats.qingyiLantern=new MeshStandardMaterial({vertexColors:true,roughness:.43,side:DoubleSide,
+      emissive:0xffc680,emissiveIntensity:0});
+    night.push([mats.qingyiLantern,.94]);
+  }
+  const lamp=buf('qingyiLantern',x,z);
+  const light=[.84,.72,.49];
+  box('metal',...P(0,e.y+2.53,.93),.225,.045,.225,'#565448',angle);
+  lamp.quad(P(-.087,e.y+2.525,.84),P(.087,e.y+2.525,.84),
+    P(.087,e.y+2.525,1.02),P(-.087,e.y+2.525,1.02),[0,-1,0],uv,light);
+  for(const sign of [-1,1]){
+    const u=sign*1.165;
+    box('metal',...P(u,e.y+2.26,1.45),.15,.046,.148,'#292821',angle);
+    box('metal',...P(u,e.y+2.306,1.45),.055,.08,.055,'#393931',angle);
+    for(const side of [-1,1]){
+      const a=u+side*.034;
+      lamp.quad(P(a-.025,e.y+1.97,1.551),P(a+.025,e.y+1.97,1.551),
+        P(a+.025,e.y+2.19,1.551),P(a-.025,e.y+2.19,1.551),n,uv,light);
+    }
+    strip(u-.012,u+.012,e.y+1.97,e.y+2.19,1.56,dark);
+    for(const h of [.91,1.4])diamond(sign*.12,e.y+h,.299,.04,.043);
+    const mid=sign*.535;
+    iron.quad(P(mid-.344,e.y+.26,.202),P(mid+.344,e.y+.26,.202),
+      P(mid+.344,e.y+1.94,.202),P(mid-.344,e.y+1.94,.202),n,uv,[.125,.14,.135]);
+    for(const h of [.23,1.94])strip(mid-.362,mid+.362,e.y+h,e.y+h+.032,.212,dark);
+    for(const u of [mid-.172,mid+.172])diamond(u,e.y+1.11,.212,.042,.059);
+  }
+  const start=lo+3.18,height=(lo+15.5-.34-start)/4;
+  for(let f=0;f<4;f++){
+    const y=start+height*f;
+    for(const q of [.25,.75])strip(-.53,.53,y+q*height,y+q*height+.038,.146,dark);
+    // One projected upper hopper vent per landing.
+    const a=y+height*.75,b=y+height-.05;
+    plate.quad(P(-.51,a,.21),P(.51,a,.21),P(.51,b,.145),P(-.51,b,.145),
+      [nx,.09,nz],uv,[.095,.149,.155]);
+    strip(-.53,.53,a-.021,a+.046,.214,dark);
+    for(const sign of [-1,1]){
+      // The rear bracket lands on the rendered wall beside the narrow stair
+      // glass. The unit stays inside the gap between it and the balcony.
+      const u=sign*(w*.5-.43),h=lo+3.1*(f+1)+2.15;
+      fits.push([3,...P(u,h,.017),angle,1,1,[.865,.859,.81]]);
+      strip(u-.4,u+.4,h-.355,h-.315,.377,[.43,.45,.42]);
+    }
+  }
+  for(const sign of [-1,1]){
+    // Match the five chords used by qingluTrim, including its 15 cm
+    // side inset, to avoid straight fascia pieces clipping the curve.
+    const span=w-.3,u=k=>sign*w+span*(k/5-.5);
+    const depth=k=>1.26-.49*(2*k/5-1)**2;
+    for(let k=0;k<5;k++){
+      const a=u(k),b=u(k+1),d=depth(k),D=depth(k+1);
+      const l=Math.hypot(b-a,D-d),s=(d-D)/l,t=(b-a)/l;
+      const N=[dx*s+nx*t,0,dz*s+nz*t];
+      for(let f=1;f<=5;f++){
+        const y=lo+f*3.1;
+        Q.quad(P(a,y-.21,d+.052),P(b,y-.21,D+.052),P(b,y-.122,D+.052),P(a,y-.122,d+.052),N,uv,trim);
+        Q.quad(P(a,y-.21,d-.025),P(b,y-.21,D-.025),P(b,y-.21,D+.052),P(a,y-.21,d+.052),
+          [0,-1,0],uv,[.55,.51,.46]);
+        if(f===5)continue;
+        // The iron texture repeats three times. Register the ornaments
+        // with the 24 uprights and six flower centres across those repeats.
+        for(let j=1;j<12;j++){
+          const t=j*5/12-k;
+          if(t<0||t>=1)continue;
+          const m=a+(b-a)*t,h=d+(D-d)*t-.019,slope=(D-d)/(b-a);
+          diamond(m,y+.883,h,.027,.027,slope,N);
+          if(j%2===0)continue;
+          diamond(m,y+.55,h,.031,.042,slope,N);
+          for(const v of [-1,1]){
+            diamond(m+.058*v,y+.55,h+.058*v*slope,.027,.017,slope,N);
+            diamond(m,y+.55+.072*v,h,.018,.032,slope,N);
+          }
+        }
+      }
+    }
+  }
+}

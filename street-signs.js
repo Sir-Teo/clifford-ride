@@ -61,7 +61,12 @@ export function signSites(roads,index,streetName=r=>r.n){
         if(d>r.len-7)break;
         const [cx,cz,tx,tz]=at(r,end?r.len-d:d);
         for(const side of [1,-1]){
-          const offset=(r.w/2+1)*side,x=cx-tz*offset,z=cz+tx*offset;
+          const offset=(r.w/2+1)*side;
+          let x=cx-tz*offset,z=cz+tx*offset;
+          // Keep the 青怡六街 blade on the planted nose, outside the apron.
+          if(r.i===78&&end&&r.n==='青怡六街'&&r.p.at(-1).join()==='-129.3,-244.3'){
+            x=-138.15;z=-235.48;
+          }
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
           if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))

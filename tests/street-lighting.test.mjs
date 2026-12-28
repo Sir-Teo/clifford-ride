@@ -20,7 +20,8 @@ test('every bracket points over the road, including both sides of Clifford Avenu
   assert(Math.abs(offset-1.5)<.01);
   assert(Math.abs(min.z+max.z)<.001);
   let before=0,avenue=0;
-  const items=data.items.map(([X,Z,k,S])=>({x:X/10,z:Z/10,k,s:S/100}));
+  // Mapped roads and lamp bases both use the prepared street layout.
+  const items=W.D.items.map(([X,Z,k,S])=>({x:X/10,z:Z/10,k,s:S/100}));
   clearMedianLamps(items);
   for(const {x,z,k:kind,s} of items){
     if(kind!==3)continue;
