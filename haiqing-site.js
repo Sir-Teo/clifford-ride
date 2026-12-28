@@ -1,5 +1,6 @@
 // 海晴居. Local roof centres estimated from the aerial mosaic described
 // in docs/haiqing-evidence.md. The row letters are internal survey labels.
+import {northPlants} from './haiqing-north.js';
 import {gardenPoint} from './kangyi-site.js';
 import {sceneBuildings} from './hupan-site.js';
 
@@ -93,7 +94,7 @@ export function haiqingModel(data){
   sites.forEach((s,i)=>{
     buildings[i<old.length?start+i:buildings.length]=[1,6,1,'',s.p.flat().map(n=>n*10),2];
   });
-  return {...data,haiqing:{sites,buildings,removed:new Set(old)}};
+  return {...data,items:northPlants(data.items),haiqing:{sites,buildings,removed:new Set(old)}};
 }
 
 // The earlier planting and kerbside parking followed the old outlines.

@@ -1,4 +1,16 @@
 import {MeshStandardMaterial} from './lib/three.module.min.js';
+import {shanWalks} from './shan-site.js';
+import {eastWalks} from './shan-east-plan.js';
+import {westWalks} from './shan-west-plan.js';
+
+// Drop the raised kerb across the fan, only on the side that carries
+// the opening. The far path end may lie many buildings away.
+const openings=shanWalks.map(w=>({
+  x:w.kerb(w.z),z:w.z,half:w.width/2+(eastWalks[w.up]??westWalks[w.up]).flare
+}));
+export function walkOpening(x,z){
+  return openings.some(w=>Math.abs(x-w.x)<.4&&Math.abs(z-w.z)<w.half);
+}
 
 const white='#edefeb',ink='#292b30',blue='#265597',steel='#a8a79c';
 
@@ -135,6 +147,7 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
     };
     if(!j)close(B,A,[0,0,-1]);
     if(j===2)close(D,C,[0,0,1]);
+    if(a===0)close(A,D,[-dir,0,0]);
     if(b===run)close(C,B,[dir,0,0]);
   }
   const n=Math.round(run/6);

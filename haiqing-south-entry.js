@@ -1,7 +1,7 @@
-// Road 459, six entrances along the southern side. U increases to the
-// west, V towards the kerb. See docs/haiqing-south-entry.md.
+// Enclosed gardens along 459 and the north row. V points towards the
+// kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
 import {fitHaiqing} from './haiqing-site.js';
-import {southEntry} from './haiqing-service.js';
+import {gardenEntry,northEntry} from './haiqing-service.js';
 
 const white='#f0efe8',cap='#c6c1b4',dark='#4c4642';
 const axes=(s,u,v)=>[s.x+u*s.fz+v*s.fx,s.z-u*s.fx+v*s.fz];
@@ -10,14 +10,19 @@ const axes=(s,u,v)=>[s.x+u*s.fz+v*s.fx,s.z-u*s.fx+v*s.fz];
 // Absorb any additional difference to the high side of the building
 // inside the garden instead of extending those treads into the street.
 export function entryLevels(s,ground){
-  const b=s.depth/2,door=b-2.92,gate=s.reach-(s.index===64?7.16:5.99);
+  const north=northEntry(s),b=s.depth/2,door=b-2.92;
+  const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
+    s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
-  const count=s.index>=68?3:4,toe=gate+.33*count;
-  const low=max(toe)+.171;
+  // North entrances have a nearly level garden. The short flight
+  // sits just inside the opening below the tiled lintel.
+  const count=north?0:s.index>=68?3:4,toe=gate+.33*count;
+  const low=max(toe)+(north&&s.lane.i===466 ? .225 : .171);
   const porch=Math.max(low+count*(s.index===69?.118:.155),max(gate)+.117);
-  const sill=Math.max(-.74,porch,max(door)+.115);
-  const landing=door+1.22,inner=Math.max(0,Math.ceil((sill-porch-.255)/.17));
+  const n=s.index===6?1:2;
+  const sill=north?porch+n*.168:Math.max(-.74,porch,max(door)+.115);
+  const landing=north?b-.29:door+1.22,inner=north?n:Math.max(0,Math.ceil((sill-porch-.255)/.17));
   const rise=Math.max(porch,sill-inner*.168);
   const finish=landing+inner*.31;
   const edge=u=>s.reach+u*s.lane.slope-.115;
@@ -28,16 +33,21 @@ export function entryLevels(s,ground){
     const v=edge(u);
     return [u,floor(u,v)+.155,v];
   });
-  const terrace=Math.max(porch,floor(s.width/2,b)+.16,floor(-s.width/2,b)+.16);
+  // Along the north row the terrain climbs across each site. Keep
+  // the two patio floors on a raised plinth even at the uphill end.
+  const a=s.width/2;
+  const terrace=Math.max(porch,floor(a,b)+.16,floor(-a,b)+.16,
+    north?Math.max(floor(a,gate),floor(-a,gate))+.16:porch);
   return {gate,door,toe,sill,porch,low,terrace,flights,stops,floor};
 }
 
 const plans=new WeakMap();
-export function southEntryLift(x,z,sites,ground){
-  if(x< -783||x> -648||z<315.15||z>335||!sites?.length)return 0;
+export function gardenEntryLift(x,z,sites,ground){
+  if(!(x>=-783&&x<=-648&&z>=315.15&&z<=335||
+    x>=-763&&x<=-525&&z>=125&&z<=144)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(southEntry).map(q=>{
+    const entries=sites.filter(gardenEntry).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
@@ -125,11 +135,12 @@ function forecourt(local,s,plan){
     post(local,center,g,y,Math.min(floor(center,g)-.28,y-.38));
     const edge=side*a,start=side*1.394;
     const line=(u,v,U,V,high)=>{
+      const base=northEntry(s)?Math.max(y,terrace-.16):y;
       const L=Math.hypot(u-U,v-V),bottom=Math.min(y-.41,floor(u,v)-.39,floor(U,V)-.39);
       const rail=(h,H,w,c,m)=>block((u+U)/2,h,(v+V)/2,u===U?w:L,H,u===U?L:w,c,m);
-      rail(bottom,y+.314-bottom,.22,'#dad6c8');
-      rail(y+.295,.073,.276,cap);
-      const n=Math.ceil(L/1.54),h=y+.37;
+      rail(bottom,base+.314-bottom,.22,'#dad6c8');
+      rail(base+.295,.073,.276,cap);
+      const n=Math.ceil(L/1.54),h=base+.37;
       const p=(q,t)=>[u+(U-u)*q,h+t,v+(V-v)*q];
       quad('walkupIron',[p(0,0),p(1,0),p(1,high),p(0,high)],dark,
         [[0,0],[L,0],[L,1],[0,1]]);
@@ -140,12 +151,12 @@ function forecourt(local,s,plan){
     line(start,g,edge,g,1.043);
     line(edge,g,edge,b,1.043);
     // A low hedge follows the path between the two private patios.
-    const startV=b+2.06,endV=g-.43;
+    const startV=b+(northEntry(s) ? .316 : 2.06),endV=g-.43;
     const lo=Math.min(floor(center,startV),floor(center,endV))-.36;
     block(center,lo,(startV+endV)/2,.598,y+.372-lo,endV-startV,[1.11,1.19,.89],'hedge');
     // Keep patio slabs behind the posts, leaving both stair flights open.
     const u0=1.43,back=g-.14;
-    const floorAt=(u,v)=>[side*u,y+.023+(terrace-y)*(back-v)/(back-b),v];
+    const floorAt=(u,v)=>[side*u,.023+(northEntry(s)?terrace:y+(terrace-y)*(back-v)/(back-b)),v];
     const patio=[floorAt(u0,b),floorAt(u0,back),floorAt(a-.1,back),floorAt(a-.1,b)];
     if(side<0)patio.reverse();
     quad('pave',patio,'#c4b6a1',patio.map(([u,,v])=>[u*.5,v*.5]));
@@ -162,7 +173,7 @@ function forecourt(local,s,plan){
   }
 }
 
-export function southGate(local,s){
+export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
   forecourt(local,s,plan);

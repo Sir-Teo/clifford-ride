@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
 import {fitHaiqing,haiqingBlocked} from '../haiqing-site.js';
-import {entryLevels,southEntryLift} from '../haiqing-south-entry.js';
+import {entryLevels,gardenEntryLift} from '../haiqing-south-entry.js';
 import {southEntry,southEntryApron} from '../haiqing-service.js';
 import {compactHaiqing} from '../haiqing.js';
 import {seg} from '../navigation.js';
@@ -61,12 +61,12 @@ test('both patio slabs clear the ground and both wheel tracks reach every recess
       assert.ok(porch+.023+(terrace-porch)*(gate-.14-v)/(gate-.14-b)-floor(side*u,v)>.18);
     for(const [u,,v] of stops){
       const [x,z]=pos(s,u,v);
-      assert.ok(Math.abs(southEntryLift(x,z,all,ground)-.155)<1e-5);
+      assert.ok(Math.abs(gardenEntryLift(x,z,all,ground)-.155)<1e-5);
     }
     for(const u of [-1.22,-.65,0,.65,1.22]){
       let last;
       for(let v=door+.872;v<s.reach-.12;v+=.05){
-        const [x,z]=pos(s,u,v),lift=southEntryLift(x,z,all,ground);
+        const [x,z]=pos(s,u,v),lift=gardenEntryLift(x,z,all,ground);
         assert.ok(gap(x,z)>(Math.abs(u)>.65 ? .16 : .72));
         assert.ok(lift>.15);
         const h=ground(x,z)+lift;
@@ -77,7 +77,7 @@ test('both patio slabs clear the ground and both wheel tracks reach every recess
   }
   for(let d=0;d<W.roads[459].len;d+=.1){
     const [x,z]=W.at(W.roads[459],d);
-    assert.equal(southEntryLift(x,z,all,ground),0);
+    assert.equal(gardenEntryLift(x,z,all,ground),0);
   }
 });
 

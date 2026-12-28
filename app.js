@@ -251,7 +251,7 @@ import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
-import {southEntryLift} from './haiqing-south-entry.js';
+import {gardenEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {hupanPathFloor} from './hupan-paths.js';
@@ -927,7 +927,7 @@ const surf=(x,z)=>{
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
-  if(D.haiqing){const h=hallLift(x,z)||southEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
+  if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
   if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z);if(h)return ground(x,z)+h}

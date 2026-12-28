@@ -1,8 +1,10 @@
-// The six sections facing 459 have balconies on the entrance side as
-// well as the recessed loggias overlooking the southern gardens.
+// The north and south garden entrances have balconies on the street
+// side as well as the recessed loggias overlooking the channels.
 import {dquPlants} from './dqu-plants.js';
 import {wallSeed} from './architecture.js';
-import {southGate} from './haiqing-south-entry.js';
+import {northEntry} from './haiqing-service.js';
+import {address,gardenScreen} from './haiqing-north.js';
+import {gardenGate} from './haiqing-south-entry.js';
 
 const paint='#efeee7',trim='#d1cec3',rim='#bbb5a7',alloy='#d6d6cd',iron='#423d36';
 const uv=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
@@ -21,8 +23,8 @@ function doorway({block,quad,windowBay},s,{door:v,sill:h}){
   }
   block(1.842,h+1.18,v+.102,.211,.394,.182,iron,'metal');
   block(1.842,h+1.325,v+.212,.146,.071,.045,'#68918c','white');
-  // A circular ornament within a two-bar iron transom. The small
-  // address digits over the passage are not assigned to model IDs.
+  // A circular ornament within a two-bar iron transom.
+  address(quad,s,lintel);
   const at=(x,y)=>[x,lintel-.258+y,b+.281];
   for(let i=0;i<16;i++){
     const p=(j,r)=>at(r*Math.cos(j*Math.PI/8),r*Math.sin(j*Math.PI/8));
@@ -132,16 +134,22 @@ function balcony(local,s,side,x,w,level){
   block(x,level-.026,b+.093,w-.114,2.693-level,.208,paint);
 }
 
-export function southFront(local,s){
-  const plan=southGate(local,s);
+export function gardenFront(local,s){
+  const plan=gardenGate(local,s);
   doorway(local,s,plan);
   const {block,windowBay}=local;
-  const a=s.width/2,b=s.depth/2,w=(a-s.half)*.487;
+  const a=s.width/2,b=s.depth/2,span=a-s.half,north=northEntry(s);
+  const paired=north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
   for(const t of [-1,1]){
     const x=t*(s.half+w*.5+.214);
     const lower=plan.terrace+.105;
     balcony(local,s,t,x,w,lower);
-    chamfer(local,s,t,s.half+w*1.358+.224,w*.611);
+    if(paired){
+      for(const f of [.602,.851])chamfer(local,s,t,s.half+span*f,span*.2);
+    }else if(north&&s.index===7){
+      chamfer(local,s,t,a-1.386,2.385);
+    }else chamfer(local,s,t,s.half+w*1.358+.224,w*.611);
+    if(north)gardenScreen(local,s,t,x,w,plan);
     for(let i=0;i<6;i++){
       const y=i*2.95;
       if(i)windowBay(x,y+.054,b,w-.19,2.366,4,alloy);
@@ -150,7 +158,7 @@ export function southFront(local,s){
         windowBay(x,y+.061,b+.209,w-.19,2.466-y,4,alloy);
         if(y-lower>.1)windowBay(x,lower,b+.209,w-.19,y-lower-.012,4,alloy);
       }
-      windowBay(t*(a-.536),y+.872,b,.737,1.398,2,alloy);
+      if(!paired&&s.index!==7)windowBay(t*(a-.536),y+.872,b,.737,1.398,2,alloy);
     }
     // The pale awning beside the third gate has a scalloped hem.
     if(s.index===66&&t===1){

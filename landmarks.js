@@ -1,3 +1,4 @@
+import {ninthStops} from './shan-ninth-road.js';
 import {forkSigns} from './shan-forks.js';
 import {springCut} from './spring-lane.js';
 import {innerCut} from './funing-inner-plan.js';
@@ -963,7 +964,10 @@ function occupiesHujingVerge(road,x,z){
 function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
   const verges={ground,box,buf,lin,sign,cyl,solid};
-  if(W.D.shan)forkSigns({...verges,walls});
+  if(W.D.shan){
+    forkSigns({...verges,walls});
+    ninthStops({...verges,walls},RD[22]);
+  }
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.hujing)lakeviewVerge(verges);
   if(xueyuanSite(RD[192])){
@@ -983,9 +987,9 @@ function streets(compact=false){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
       const station=W.D.hujing&&q.i===4&&Math.abs(d-190.36)<.04?195.4:d;
       const a=W.at(q,station),o=(r()<.5?-1:1)*q.w*.24;
-      // Keep the seeded sequence, replacing only the two random covers
-      // nearest the photographed groups on the 山泉居 branches.
-      if(W.D.shan&&(q.i===12&&d<30||q.i===22&&d>240))continue;
+      // Consume both draws but replace the covers within the surveyed
+      // groups at the forks and on the southern approach to 九街.
+      if(W.D.shan&&(q.i===12&&d<30||q.i===22&&(d>240||d>61&&d<126)))continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }
     // cracks, sealed repairs, tar patches and oil spots

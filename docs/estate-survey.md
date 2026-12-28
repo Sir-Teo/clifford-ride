@@ -70,6 +70,8 @@ On [九街 in 山泉居](shan-ninth-street.md), turn uphill for [the low buildin
 
 The [山泉居 walking map](shan-walk-map.md) connects the drive to the hill, the footbridge and the apartment doors. In [海晴居](haiqing-south-entry.md) look for six garden entrances south of the drive. Compare [the service walls behind 天湖居 10座 and 11座](horizon-returns.md) and [the mushroom roofs in 千色园](qianse.md#mushroom-roofs-beside-the-arcade).
 
+From [the southern bend in 山泉居](shan-ninth-road.md), compare the two 九街 entrances. Look for [Nos. 13 and 11 in 海晴居](haiqing-north.md), [the shared garden behind 天湖居 11座 and 12座](horizon-join.md) and [the pink recess at 千色园](qianse.md#northern-zebra-and-signpost).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

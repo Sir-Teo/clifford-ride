@@ -64,8 +64,12 @@ export function forkLids(r,surface,buf){
   // Clip both the pair on the southern curve and the pair beside
   // the five steps to their actual road triangles before mapping slots.
   const pair=r.i===22?[235.12,236.04]:r.i===12?[18.36,19.28]:[];
-  for(const d of pair){
-    const [x,z,tx,tz]=at(r,d),o=-2.435;
+  streetCastings(r,surface,buf,pair.map(d=>[d,-2.435]),covers[r.i]);
+}
+
+export function streetCastings(r,surface,buf,grates,lids){
+  for(const [d,o] of grates){
+    const [x,z,tx,tz]=at(r,d);
     const b=buf('kerb',x,z),first=b.nv;
     paintRect(b,surface,d-.425,d+.425,o-.275,o+.275);
     for(let i=first;i<b.nv;i++){
@@ -75,7 +79,7 @@ export function forkLids(r,surface,buf){
       b.C[i*4+3]=inlet;
     }
   }
-  for(const [d,o] of covers[r.i]){
+  for(const [d,o] of lids){
     const [x,z,tx,tz]=at(r,d);
     const b=buf('laneIron',x,z),first=b.nv;
     paintRect(b,surface,d-.46,d+.46,o-.46,o+.46);

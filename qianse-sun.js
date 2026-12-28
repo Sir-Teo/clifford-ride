@@ -160,7 +160,7 @@ function plantedWall({ground,buf,walls,box},a,b,height,depth){
   walls.push([x,a,X1,b],[x+depth,a,X1+depth,b],[x,a,x+depth,a],[X1,b,X1+depth,b]);
 }
 
-function family(g,w,h){
+export function family(g,w,h){
   g.scale(w/100,h/100);g.fillStyle='#2159a4';
   g.beginPath();g.arc(50,50,50,0,Math.PI*2);g.fill();
   g.fillStyle=g.strokeStyle='#eeefe9';g.lineCap='round';

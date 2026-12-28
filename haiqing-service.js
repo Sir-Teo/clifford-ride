@@ -18,7 +18,10 @@ export function southEntryApron(x,z,sites){
   return z>=315&&z<319&&sites.some(s=>southEntry(s)&&
     Math.abs((x-s.x)*s.fz-(z-s.z)*s.fx)<2.12);
 }
-export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||southEntry(s);
+export const northEntry=s=>s.row==='A'&&(s.index===6&&s.lane?.i===457||
+  s.index===7&&s.lane?.i===458||s.index>=8&&s.index<=12&&s.lane?.i===466);
+export const gardenEntry=s=>southEntry(s)||northEntry(s);
+export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||gardenEntry(s);
 
 // Only the outer ends are exposed enough to resolve these details.
 // The party-facing utility wells retain the simple inset treatment.

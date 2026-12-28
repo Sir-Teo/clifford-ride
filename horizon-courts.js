@@ -1,5 +1,6 @@
 // Three pocket gardens on the inner side of 祈福天湖一街. Coordinates
 // in each building's entrance frame. See docs/horizon-bend.md.
+import {joinedClear,joinedFloor} from './horizon-join.js';
 import {segmentDistance} from './navigation.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
 
@@ -27,6 +28,7 @@ export function courtOutline(e,road){
 }
 export function courtClears({court:c,name},u,d){
   if(name==='12座'&&(Math.hypot(u-21.836,d-8.302)<2.1||Math.abs(u-21.836)<1.24&&d>3.9&&d<14.4))return true;
+  if(name==='11座'&&joinedClear(u,d))return true;
   if(name==='11座'&&Math.abs(u-8.445)<.75&&d>0&&d<6.7)return true;
   return c&&u>c.l-1.62&&u<c.r+1.62&&d>c.a-.7&&d<Math.max(...c.edge)+.35;
 }
@@ -37,6 +39,7 @@ export function courtLift(e,x,z,ground){
   const c=e.court;
   if(e.name==='12座'&&Math.hypot((u-21.836)/.971,(d-8.302)/1.07)<=1.655)return .065;
   if(c.walk&&Math.abs(u-21.836)<=.96&&d>=4.43&&d<=walkEnd(c,u))return .044;
+  if(e.name==='11座'&&d<c.a)return joinedFloor(e,u,d,ground);
   if(e.name==='11座'&&Math.abs(u-8.445)<=.447){
     const i=Math.round((d-.522)/.82);
     if(i>=0&&i<8&&Math.abs(d-.522-.82*i)<=.2315)return .067;
@@ -80,9 +83,10 @@ export function towerCourt(W,e,items,scooters){
       if(i===1)retained(l,d,l,D,[-e.dx,0,-e.dz]);
       if(i+1===us.length)retained(r,d,r,D,[e.dx,0,e.dz]);
     }
-    retained(u,a,U,a,[e.dz,0,-e.dx]);
+    if(n!==11)retained(u,a,U,a,[e.dz,0,-e.dx]);
   }
-  wall(l,a,r,a);wall(l,a,l,b-.27);wall(r,a,r,b-.27);
+  if(n!==11)wall(l,a,r,a);
+  wall(l,a,l,b-.27);wall(r,a,r,b-.27);
   // Subdivide the metre-scale bend at the top of each return.
   const count=Math.ceil((Math.max(...edge)-b)/.3);
   for(let j=0;j<count;j++)for(let i=0;i<4;i++){
@@ -148,19 +152,7 @@ export function towerCourt(W,e,items,scooters){
       quad([p(t,start(t)),p(T,start(T)),p(T,end(T)),p(t,end(t))],i%2?'#dfcc9e':'#534a41');
     }
   }else{
-    // The stepped planters frame the small seating recess at the join.
-    for(const u of [15.98,22.142]){
-      const h=top(u,.05),d=.239;
-      beam(u,h-.19,d,3.384,.783,1.514,stone);
-      beam(u,h+.593,d,3.5,.087,1.624,trim);
-      beam(u,h+.684,d,3.242,.021,1.328,'#604838');
-      wall(u-1.726,d+.751,u+1.726,d+.751);
-      for(let j=0;j<4;j++){
-        const V=u-1.151+j*.767,[x,z]=plan(V,d);
-        items.push({x,z,k:2,s:.856,c:grass,lift:h+.741-ground(x,z)});
-      }
-    }
-    seat(14.13,2.611,1.416);seat(23.87,2.611,1.189);
+    // The matching walled garden and two side ramps continue inside.
     plant(22.522,4.81,0,.946);
     hydrant(21.144,5.799);
     const u=20.526,d=4.641,h=at(u,d);

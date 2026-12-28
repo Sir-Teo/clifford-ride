@@ -5,6 +5,8 @@ import {stepCut} from './shan-steps-plan.js';
 import {fifthPaving} from './shan-fifth.js';
 import {fifthLine} from './shan-fifth-plan.js';
 import {southOpening} from './shan-south-plan.js';
+import {walkOpening} from './shan-walk-kit.js';
+import {ninthRoad} from './shan-ninth-road.js';
 import {forkLids,southHatches} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
 import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
@@ -1009,6 +1011,7 @@ export function kerbCuts(bays){
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
     if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
+    if(D?.shan&&(r.i===13||r.i===22)&&walkOpening(x,z))return true;
     if(D?.shan&&r.i===22&&southOpening(x,z))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
     if(shade&&r.i===4&&shadeApron(x,z))return true;
@@ -1300,7 +1303,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.shan)forkLids(r,surface,buf);
-    if(D.shan&&r.i===22)southHatches(surface,buf,lin);
+    if(D.shan&&r.i===22){
+      southHatches(surface,buf,lin);
+      ninthRoad(r,surface,buf,lin);
+    }
     if(D.shan&&r.i===12)fifthPaving({buf,lin,mats},r,surface);
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});
     if(D.yihuEast&&r.i===19)eastYihuMarks(surface,{buf,lin});

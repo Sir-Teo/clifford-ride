@@ -19,3 +19,5 @@ The [fountain](../haiqing-fountain.js) uses the existing lower pool and an estim
 The [building checks](../tests/haiqing-entries.test.mjs) cover the eight footprints, casements, condenser supports and estate boundary. The [water checks](../tests/haiqing-water.test.mjs) verify both levels, planting clearance and the path of the streams above the raised rim into the lower pool.
 
 [Six garden entrances south of drive 459](haiqing-south-entry.md) show the opposing street-facing balcony stacks, garden walls and lamp piers.
+
+[Seven garden entrances on the north row](haiqing-north.md) include the numbered lintels west and east of the fountain.

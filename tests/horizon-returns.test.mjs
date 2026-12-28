@@ -19,7 +19,7 @@ const {ground,lin,D}=W;
 const zone=W.pts(D.zones[14][3]),estate=W.pts(D.estate[0]);
 const entries=shoreEntries({...W,compact:true,tops:[],towerTops:structuredClone(compact)});
 const full=lobbyIndex(D,W.roads,W);
-const ids=[1144,1146];
+const ids=[1144,1145,1146];
 const blocks=ids.map(i=>W.pts(raw.buildings[i][4]));
 function inside(x,z){
   assert.ok(W.inside(zone,x,z)&&W.inside(estate,x,z));
@@ -34,18 +34,22 @@ function check(a,b,c,d,n){
     assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,b,c,d,n].join());
 }
 
-test('only the seven garden returns of 10 and 11 replace stock tower walls',()=>{
+test('only the garden sides and shared joint of 10, 11 and 12 replace stock tower walls',()=>{
   const fitted=entries.filter(t=>t.p.some((_,i)=>returnFace(t.name,t.p,i)));
-  assert.deepEqual(fitted.map(t=>t.name),['10座','11座']);
+  assert.deepEqual(fitted.map(t=>t.name),['10座','12座','11座']);
   for(const [j,t] of fitted.entries()){
     const {name,p,lobby,lo}=t;
     assert.deepEqual(p,blocks[j]);
     assert.equal(lobby.edge,full(ids[j],p,lo).edge);
     const plan=p.map((_,i)=>returnFace(name,p,i));
-    assert.deepEqual(plan.filter(Boolean),j?['slot','grille','hall']:['grille','slot','hall','service']);
+    assert.deepEqual(plan.filter(Boolean),[
+      ['grille','slot','hall','service'],['joint','grille','hall'],
+      ['slot','grille','hall','hall','grille','joint']
+    ][j]);
     assert.equal(plan[lobby.edge],undefined);
     const changed=p.slice();
-    changed[j?4:11]=[0,0];
+    changed[[11,8,4][j]]=[0,0];
+    if(j===2)changed[8]=[0,0];
     for(const [i,[x,z]] of p.entries()){
       const [X,Z]=p[(i+1)%p.length];
       for(let k=0;k<=96;k++)inside(x+(X-x)*k/96,z+(Z-z)*k/96);
@@ -83,13 +87,14 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       const ok=gardenReturn({ground,lin,buf},name,p,i,lo,top,mobile);
       assert.equal(ok,!!returnFace(name,p,i));
     }
-    if(name==='10座'||name==='11座'){
-      assert.equal(crowns,name==='10座'?4:3);
-      assert.equal(louvres,mobile?18:48);
+    if(['10座','11座','12座'].includes(name)){
+      const groups=name==='11座'?2:1;
+      assert.equal(crowns,name==='10座'?4:name==='11座'?5:2);
+      assert.equal(louvres,(mobile?15:48)*groups);
       if(mobile){
-        assert.equal(cells,name==='10座'?12:9);
-        assert.ok(bays===3&&tris<=350);
-      }else assert.ok(bays>=39&&tris<2700);
+        assert.equal(cells,name==='10座'?13:name==='11座'?19:9);
+        assert.ok(bays===groups*3&&tris<=220*groups);
+      }else assert.ok(bays>=36*groups&&tris<2700*groups);
     }else assert.equal(tris,0);
   }
 });

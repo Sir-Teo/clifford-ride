@@ -4,8 +4,10 @@ import {mushroomGarden,mushroomPlants} from './qianse-mushrooms.js';
 import {roads,ground} from './world.js';
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 
+export const northBay=[-524.42,-517.28,1.55];
 export const sections=[
-  [-573.92,-565.53],[-563,-417.8],[-417.8,-410.06,1.68],[-410.06,-372.3],
+  [-573.92,-565.53],[-563,northBay[0]],northBay,[northBay[1],-417.8],
+  [-417.8,-410.06,1.68],[-410.06,-372.3],
   [-372.3,-365.5,1.62],[-365.5,-338.46],[-334,-295.17],
   [-280.64,-277.44],[-234.69,-168.55],[-157.28,-15.1],
   [-8.81,20.2],[20.2,39.03]
@@ -39,7 +41,8 @@ export function edgeVerge(items){
     if(x===118.9&&z===-160.6){t.x=121.15;t.z=-159.8;continue}
     const offset=x-eastKerb(z);
     if(offset<-.3||offset>3.14)continue;
-    if((z>-417.98&&z<-410.02)||(z>-372.6&&z<-365.3)){
+    if(z>=northBay[0]-.59&&z<=northBay[1]+.3&&offset<2.1)t.x+=2.09;
+    else if((z>-417.98&&z<-410.02)||(z>-372.6&&z<-365.3)){
       if(offset<2.48)t.x+=2.42;
     }else if(z>-168.55&&z<-157.28||z>-15.1&&z<-8.81){
       t.z=(z<-100?-169.16:-15.88)-Math.abs(z*.36%4);
@@ -143,13 +146,13 @@ export function gardenWall(W){
   for(const [a,b,off=0] of sections){
     for(let z=a;z<b;z+=18){
       const end=Math.min(b,z+18);
-      run(eastKerb(z)+off,z,eastKerb(end)+off,end);
+      run(eastKerb(z)+off,z,eastKerb(end)+off,end,a!==northBay[0]);
     }
     if(off){
       // The south return at Fifteenth opens onto a short stair.
       for(const z of [a,b])if(z!==-410.06)run(eastKerb(z),z,eastKerb(z)+off,z,false);
       const mid=(a+b)/2,x=eastKerb(mid)+off/2;
-      if(a!==-417.8)box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
+      if(a!==-417.8&&a!==northBay[0])box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
     }
   }
   for(const z of clusters)gardenLantern(W,z);

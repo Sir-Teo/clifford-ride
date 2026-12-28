@@ -2,11 +2,13 @@
 // camera IDs are in docs/luyi-east-parking.md.
 import {gardenLantern} from './qianse-edge.js';
 import {courtRecess} from './qianse-mushrooms.js';
+import {northRecess,recessFloor} from './qianse-recess.js';
 import {familySign} from './qianse-sun.js';
 
 const left=105.257,right=106.914,begin=-410.06,end=-407.03;
 const tread=.345,rise=.168,base=24.96,iron='#404a43';
 export function gardenSteps(x,z,ground){
+  if(z< -517)return recessFloor(x,z,ground);
   if(x<104.89||x>122.58||z< -417.8||z> -158.9)return;
   if(courtRecess(x,z))return ground(x,z)+.251;
   if(z>=-166.9&&(x>=108.54||Math.abs(z+162.9)<=2))
@@ -75,7 +77,7 @@ function latticeNotices({box,cyl,solid}){
 export function gardenCrossings(W){
   stair(W);balanceBike(W);latticeNotices(W);
   familySign(W,-226.95,-1.34);
-  gardenLantern(W,-231.41);
+  gardenLantern(W,-231.41);northRecess(W);
   return [{x:118.5,z:-162.9,k:0,s:1.26},{x:106.57,z:-165.83,k:1,s:.74},
     {x:106.51,z:-159.72,k:1,s:.71}];
 }

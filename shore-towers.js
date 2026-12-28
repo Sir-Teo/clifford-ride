@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {joinedCourt} from './horizon-join.js';
 import {southPaths,southClears,southCourt} from './horizon-south.js';
 import {eastOutline,eastHall,eastClears} from './horizon-east.js';
 import {courtOutline,courtClears,towerCourt} from './horizon-courts.js';
@@ -172,6 +173,7 @@ export function shoreLobbies(env,items,scooters=[],forecourts=[]){
         if(e.south)southCourt(env,e,items,scooters);
         else horizonGarden(env,e,items,scooters);
         if(e.court)towerCourt(env,e,items,scooters);
+        if(e.court&&e.name==='11座')joinedCourt(env,e,items);
       }else oneTower(env,tower,items);
       if(e.horizon)forecourts.push(e);
       if(compact)buildLobby(e,(m,...args)=>box(m==='lobbyGlass'?'shoreGlass':m,...args),
