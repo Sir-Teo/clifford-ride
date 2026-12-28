@@ -1,3 +1,5 @@
+import {springCut} from './spring-lane.js';
+import {innerCut} from './funing-inner-plan.js';
 import {funingGardenCut} from './funing-garden-grade.js';
 import {kerbCut} from './breeze-kerb.js';
 import {clubCut} from './club-parking.js';
@@ -979,7 +981,9 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      if(W.D.springLane&&springCut(x,z,q.i))continue;
       if(W.D.breezeKerb&&kerbCut(x,z,q.i))continue;
+      if(W.D.innerFuning&&innerCut(x,z,q.i))continue;
       if(W.D.funingGarden&&funingGardenCut(x,z,q.i))continue;
       if(W.D.clubKerb&&clubCut(x,z,q.i))continue;
       if(W.D.yiyunCourt&&yiyunCut(x,z,q.i)||W.D.xiaofengCourt&&benchCut(x,z,q.i))continue;

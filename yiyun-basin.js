@@ -54,7 +54,7 @@ export function breezeGrid(grid,{decks,flags},level,towers){
 
 // A shared fine grid keeps the original diagonal and all four edges.
 // Queries use exactly the same triangles as the visible hillside.
-function refine(grid,x0,z0,nx,nz,change){
+export function refine(grid,x0,z0,nx,nz,change){
   const heights=new Float32Array(nx*nz),delta=new Float32Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const x=x0+i*step,z=z0+j*step,o=j*nx+i,h=grid(x,z);

@@ -1,3 +1,4 @@
+import {nurseryRow} from './dqu-nursery.js';
 import {drawingRatio} from './graphics.js';
 // Interactive single-building study. The ride and the study share site,
 // surface, facade, fitting and entrance builders. Render only on change.
@@ -52,6 +53,9 @@ function request(){
     byId('loading').hidden=true;
   });
 }
+function centre(s,y,out){
+  return anchor(s+(site.fronts?site.edges[site.frontEdge].length/4:0),y,out);
+}
 function anchor(s,y,out){
   const {x,z,nx,nz,dx,dz}=site.door;
   return new T.Vector3(x+dx*s+nx*out,y,z+dz*s+nz*out);
@@ -92,15 +96,15 @@ function compose(){
     const size=gate?Math.max(5,6.4/cam.aspect):Math.max(5.6,6.5/cam.aspect);
     distance=size*.5/tan+(gate?1:.8);
   }else{
-    focus.copy(anchor(0,base+(view===3?(three?8.7:10.95):4.68),-3.55));
+    focus.copy(centre(0,base+(view===3?(three?8.7:10.95):4.68),-3.55));
     // Fit the actual section between the controls, accounting for
     // perspective and the depth of the garden at the near corners.
     const half=span/2;
     const points=[];
     for(const sign of [-1,1]){
-      for(const d of [-11.2,4.1])for(const y of [bottom-base,0])points.push(anchor(sign*(half+.64),base+y,d));
-      for(const d of [-10.7,1.28])points.push(anchor(sign*half,base+(three?10.03:13.13),d));
-      if(!three)for(const d of [-8.6,-.6])points.push(anchor(sign*2.45,base+14.92,d));
+      for(const d of [-11.2,4.1])for(const y of [bottom-base,0])points.push(centre(sign*(half+.64),base+y,d));
+      for(const d of [-10.7,1.28])points.push(centre(sign*half,base+(three?10.03:13.13),d));
+      if(!three)for(const d of [-8.6,-.6])points.push(centre(sign*2.45,base+14.92,d));
     }
     const yaw=azimuth+Math.atan2(door.nx,door.nz);
     const axis=new T.Vector3(Math.sin(yaw)*Math.cos(elevation),Math.sin(elevation),Math.cos(yaw)*Math.cos(elevation));
@@ -138,7 +142,7 @@ function plinth(){
   const x=site.span/2+.64,rows=32,cols=40,positions=[],colours=[],indices=[];
   const uvs=[];
   function pt(s,d,y,c){
-    const p=anchor(s,0,d);
+    const p=centre(s,0,d);
     positions.push(p.x,y??W.ground(p.x,p.z),p.z);
     const edge=Math.max(Math.abs(s)-site.span/2,d,-10.6-d);
     const ao=.67+.33*Math.min(1,Math.max(0,edge)*1.5);
@@ -195,11 +199,13 @@ function choose(i){
   makeDquDoors([{dqu:site}],[]);
   W.flush(group);mountFits(fits);
   byId('street').textContent=(street||'South edge')+' · '+(index+1)+' / '+plans.length;
-  const facts=[['Frontage',span.toFixed(1)+' m'],['Storeys',threeStoreyD(site)?'3':'4'],['Entrance steps',door.steps],
+  const facts=[['Frontage',span.toFixed(1)+' m'],['Storeys',threeStoreyD(site)?'3':'4'],['Entrance steps',site.fronts?site.fronts.map(f=>f.door.steps).join(' / '):door.steps],
     ['Garden wall',archCourt(site)?'Iron railings':door.gardenDepth?'Frosted glass':'Open approach']];
   byId('facts').innerHTML=facts.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');
   byId('details').textContent=label(site)+' · '+facts.map(p=>p.join(' ')).join(' · ');
-  byId('sources').textContent=funingCourt(site)?'The May 2017 views by 福宁路 show projecting box balconies and narrow stair windows. Heights and finishes are estimates.':
+  byId('sources').textContent=site.fronts?'Paired entrances on Twenty-first Street and the rear lane appear in May 2017 views. Each pair shares a roof outline. Positions and heights are estimates.':
+    nurseryRow(site)&&site.estimate?'This section is estimated from the roof line and May 2017 street views by 福宁路. Its exact entrance and address are unknown.':
+    nurseryRow(site)||funingCourt(site)?'The May 2017 views by 福宁路 show projecting box balconies and narrow stair windows. Heights and finishes are estimates.':
     archCourt(site)?'May 2017 street views show paired arches below an upper terrace. The roof heights and finishes are estimates.':
     site.estimate?'This section is estimated from the roof line. Its exact entrance and address are unknown.':
     site.fallback?'The entrance faces open ground. No facing street appears on the map.':

@@ -1,3 +1,5 @@
+import {nurseryRow,nurseryParking} from './dqu-nursery.js';
+import {parkCourt,parkRows,parkSide} from './dqu-park.js';
 import {funingCourt,funingTrees} from './dqu-funing.js';
 
 // Western end of 第十七街 and 第十八街. The first unbroken runs
@@ -5,6 +7,7 @@ import {funingCourt,funingTrees} from './dqu-funing.js';
 const north17=[1382,1380,1378,1374,1376],south17=[1463,1462,1461,1464,1460];
 const north18=[1459,1458,1457,1455,1456],south18=[1402,1399,1396,1403,1391];
 export function archCourt(plan){
+  if(parkCourt(plan))return true;
   const id=plan.members[0],e=plan.door;
   if(!e||e.x<872||e.x>924||e.bay!==2||plan.p.length!==4)return false;
   if(plan.roadIndex===258)return Math.abs(e.z+4.4)<8.3&&(e.nz>0?north17:south17).includes(id);
@@ -12,9 +15,9 @@ export function archCourt(plan){
   return false;
 }
 
-export const threeStoreyD=plan=>archCourt(plan)||funingCourt(plan);
+export const threeStoreyD=plan=>archCourt(plan)||funingCourt(plan)||nurseryRow(plan);
 export const courtLine=(i,x)=>i===258?-4.4-(x-857.8)/311.8:36.5-(x-857.9)/311.8;
-export const dquApron=(x,z,i)=>x>864.9&&x<941.7&&
+export const dquApron=(x,z,i)=>parkSide(x,z,i,courtLine)||x>864.9&&x<941.7&&
   (i===258&&z<courtLine(i,x)||i===709&&z>courtLine(i,x))||
   i===709&&x>1176&&x<1336&&z>37;
 
@@ -63,5 +66,5 @@ export function dquCourts(D){
   const verge=items.filter(([x,z,k])=>k!==2||x<8640||x>9350||
     !cars.some(([X,Z])=>Math.abs(x-X)<36&&Math.abs(z-Z)<27));
   funingTrees(D,verge);
-  return {...D,items:verge,bays,dquCourts:{cars,parallel}};
+  return nurseryParking(parkRows({...D,items:verge,bays,dquCourts:{cars,parallel}},courtLine));
 }

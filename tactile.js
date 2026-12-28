@@ -1,3 +1,4 @@
+import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
@@ -70,6 +71,7 @@ export function zebraCrossings(roads){
   // South of the club steps, where the shelter bay ends.
   if(yiyunRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],724.5].sort((a,b)=>a-b));
   if(breezeRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],923.78].sort((a,b)=>a-b));
+  if(springRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],1102.5].sort((a,b)=>a-b));
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);

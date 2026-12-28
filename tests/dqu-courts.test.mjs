@@ -15,7 +15,7 @@ import {mapPlans} from '../ride-charts.js';
 
 W.setData(raw);
 W.prepRoads();
-const homes=[...dquSiteIndex(W.D,W).values()].filter(archCourt);
+const homes=[...dquSiteIndex(W.D,W).values()].filter(t=>archCourt(t)&&t.door.x<940);
 const estate=W.pts(raw.estate[0]);
 const {cars,parallel}=W.D.dquCourts;
 const {nearRoad}=roadIndex(W.roads);
@@ -67,7 +67,7 @@ test('twenty three-storey sections have two arches, a matching roof and a clear 
 test('fifteen angled and eighteen parallel cars clear trunks, approaches and the nominal riding line',()=>{
   const props=[],walls=[],pads=[];
   dquStreet({...W,walls,box:(...a)=>props.push(a),cyl:(...a)=>props.push(a),sign:(...a)=>props.push(a),
-    buf:m=>({quad(...points){
+    buf:m=>({nv:0,v(x,y,z){bounds(x,z)},tri(){},quad(...points){
       const q=points.slice(0,4);
       for(const [x,,z] of q)bounds(x,z);
       if(m==='lane')pads.push(q.map(([x,,z])=>[x,z]));

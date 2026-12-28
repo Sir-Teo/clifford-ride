@@ -1,7 +1,11 @@
+import {dquEntrances} from './dqu-site.js';
+import {nurseryRow} from './dqu-nursery.js';
 // Street elevations for 祈福新邨D区. See docs/dqu-model.md for evidence,
 // placement assumptions and the range of terrace treatments.
 import {wallSeed} from './architecture.js';
 import {funingCourt,funingGrille,funingLaundry} from './dqu-funing.js';
+import {parkCourt} from './dqu-park.js';
+import {parkAlterations,parkWing} from './dqu-park-front.js';
 import {archCourt} from './dqu-courts.js';
 import {archWing,archEntrance} from './dqu-arches.js';
 import {dquSide} from './dqu-side.js';
@@ -175,7 +179,15 @@ function balcony(f,e,options){
   }else if(seed%3===0){
     pane(a+.06,b-.06,y+guard+.046,rail-.03,d-.077,[.7,.72,.68],'foyer',uv(2,1));
   }
-  if(top&&doShade)shade(f,a,b,y,d+.2,r,options.funing);
+  if(top&&options.nursery){
+    // Square cantilever, shadow reveal and a recessed lamp on the
+    // underside, as seen from Twenty-first Street and the rear lane.
+    beam(a-.024,b+.024,y+2.899,y+3.026,0,d+.056,white,'dquTrim',stain(r,w));
+    beam(a-.04,b+.04,y+3.024,y+3.094,0,d+.078,white);
+    const s=(a+b)/2;
+    beam(s-.124,s+.124,y+2.874,y+2.901,.473,.721,ash,'metal');
+    beam(s-.102,s+.102,y+2.858,y+2.875,.495,.699,white);
+  }else if(top&&doShade)shade(f,a,b,y,d+.2,r,options.funing);
   if(!options.funing&&!screened&&!top&&r()<.31)laundry(f,a+.12,b-.12,y,d-.29,r);
   if(options.red)funingLaundry(f,a+.12,b-.12,y);
   if(!screened&&!options.red&&(options.planter||seed%4===1)){
@@ -194,7 +206,7 @@ function elevation(e,site,env,edge){
   pane(0,L,lo,base,0,soffit);
   for(let j=0;j<count;j++){
     const a=w*j,b=w*(j+1);
-    const door=front&&j===site.door.bay,outer=Math.abs(j-mid)===2;
+    const door=front&&j===site.door.bay,outer=Math.abs(j-mid)===(site.nursery?mid:2);
     // Leave the pair of utility windows and their AC shelves outside
     // the returns of the projecting arch bays.
     const narrow=site.court&&front&&outer;
@@ -205,16 +217,23 @@ function elevation(e,site,env,edge){
       const y=base+3.1*k,Y=y+3.1,seed=wallSeed(bi,edge,j*4+k);
       if(!e.exposed[j]||door&&!k){pane(a,b,y,Y,0,c);continue}
       const top=k===floors-1,wide=stack||!front&&j===mid;
-      const socket=narrow?.506:door?.38:wide?Math.min(1.45,w*.406):funing?w*.45:w*.30;
-      const tall=door&&site.continuous;
-      const sill=y+(door?(tall?.045:.58):wide?.17:funing?.68:.81);
-      const head=y+(door?(tall?3.055:2.46):wide?2.61:funing?2.11:2.49);
+      const socket=narrow?.506:door?(site.park?.565:site.nursery?.233:.38):wide?Math.min(1.45,w*.406):funing?w*.45:w*.30;
+      const tall=door&&site.continuous&&!site.park;
+      const sill=y+(door?(site.park?.957:tall?.045:.58):wide?.17:funing?.68:.81);
+      const head=y+(door?(site.park?2.121:tall?3.055:2.46):wide?2.61:funing?2.11:2.49);
       opening(f,{a,b,y,Y,l:s-socket,h:s+socket,head,sill,c,r,seed,wide,stair:door});
       if(door){
         for(const sign of [-1,1]){
           const pos=s+sign*(socket+.26);
           pane(pos-.023,pos+.023,y,Y,.01,soffit,'white');
-          if(funing){
+          if(site.nursery){
+            const left=sign<0?a+.141:s+socket+.021,right=sign<0?s-socket-.021:b-.141;
+            beam(left,right,y,Y,0,.216,white);
+            if(top){
+              beam(left-.04,right+.04,Y-.209,Y-.117,0,.267,white);
+              beam(left-.087,right+.087,Y-.088,Y+.031,0,.313,c);
+            }
+          }else if(funing){
             beam(pos-.057,pos+.057,y,Y,0,.128,c);
             if(top)beam(pos-.072,pos+.072,Y-.137,Y-.06,0,.206,white);
           }
@@ -229,13 +248,23 @@ function elevation(e,site,env,edge){
         beam(a,b,y+2.668,y+2.753,1.835,1.889,steel,'metal');
         laundry(f,a+.116,b-.116,y-.031,1.53,r);
       }else if(stack&&k&&site.court){
-        if(k===1)archWing(f,e,site,bi,Math.sign(j-mid));
-        if(top&&seed%3===1)laundry(f,s-.94,s+.94,y,.619,r);
+        const sign=Math.sign(j-mid);
+        if(k===1){
+          archWing(f,e,site,bi,sign);
+          if(site.park)parkAlterations(f,e,site,env,sign);
+        }
+        if(top&&(site.park?parkWing(bi,sign).drying:seed%3===1)){
+          const u=site.park?e.length/2+sign*2.986:s;
+          laundry(f,u-.94,u+.94,y,site.park?1.067:.619,r);
+        }
       }else if(stack&&k){
         const depth=top&&!funing?.87:1.235;
-        balcony(f,e,{a:a+.049,b:b-.049,y,d:depth,r,seed,top,doShade:site.cover[j<mid?0:1],buf,rng,funing,
+        balcony(f,e,{a:a+.049,b:b-.049,y,d:depth,r,seed,top,doShade:site.cover[j<mid?0:1],buf,rng,funing,nursery:site.nursery,
           red:funing&&bi===1325&&j===4&&k===1,
           planter:funing&&(bi===1335||bi===1330||bi===1325&&(j===0||top))});
+        if(site.nursery&&!top&&(bi===1185&&j===0||bi===1176&&j===4||bi===1189||
+          bi===1248&&j===4||bi===1165&&j===2||bi===1172||bi===1173&&j===2))
+          laundry(f,a+.17,b-.17,y,1.033,r);
       }else if(!stack&&d>.25){
         beam(s-socket-.057,s+socket+.057,sill-.073,sill,0,.155,white,'dquTrim',stain(r,socket*2));
         const fitting=(type,u,Y,width,height,colour)=>{
@@ -325,12 +354,17 @@ function rooftop(site,env){
 
 export function dquBuilding(plan,env){
   const {bi,lo,base,rng}=env,r=rng(bi*235+8);
-  const court=archCourt(plan),funing=funingCourt(plan),floors=court||funing?3:4,cap=base+3.1*floors;
-  const site={...plan,court,funing,floors,tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
+  const court=archCourt(plan),nursery=nurseryRow(plan),funing=funingCourt(plan)||nursery,floors=court||funing?3:4,cap=base+3.1*floors;
+  const site={...plan,court,funing,nursery,floors,park:court&&parkCourt(plan),tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
     continuous:funing||plan.street==='绿怡南路'||r()<.45,cover:funing?[true,true]:[r()<.66,r()<.67]};
   for(const [i,e] of site.edges.entries()){
-    if(e.kind==='side')dquSide(e,env,floors,funing);
-    else if(e.kind==='party'){
+    if(e.kind==='side')dquSide(e,env,floors,funing&&!nursery,site.park,nursery?site:null);
+    else if(site.fronts&&e.kind==='front'){
+      for(const entry of dquEntrances(site)){
+        const id=site.members[entry.door.dx>0?entry.wing:1-entry.wing];
+        elevation(entry.edges[i],entry,{...env,bi:id},i);
+      }
+    }else if(e.kind==='party'){
       const f=face(e,env);
       f.pane(0,e.length,lo,cap,0,site.tint);
       f.beam(0,e.length,cap,cap+.73,-.18,0,site.tint);

@@ -46,7 +46,7 @@ test('windows are inside the wall, with a stable room per opening and no glass o
     }
     assert.deepEqual(levels,Array(floors).fill(count-1));
   }
-  assert.equal(panes,8832);
+  assert.equal(panes,8417);
 });
 
 test('D meshes have finite, bounded geometry and supported stair heads on every terrace',()=>{

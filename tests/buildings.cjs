@@ -120,9 +120,9 @@ const path=require('node:path');
         throw new Error('Hupan villa count or pools missing');
       const dqu=W.tops.filter(t=>t.dqu);
       const {archCourt,threeStoreyD}=await import('./dqu-courts.js');
-      if(dqu.filter(t=>archCourt(t.dqu)&&t.floors===3).length!==20)
+      if(dqu.filter(t=>archCourt(t.dqu)&&t.floors===3).length!==45)
         throw new Error('Missing three-storey arches by 福临路');
-      if(dqu.filter(t=>threeStoreyD(t.dqu)&&t.floors===3).length!==28)
+      if(dqu.filter(t=>threeStoreyD(t.dqu)&&t.floors===3).length!==75)
         throw new Error('Missing three-storey sections by 福宁路');
       if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
       const panes=scene.children.filter(m=>m.material===W.mats.dquPane)

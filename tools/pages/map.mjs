@@ -82,7 +82,8 @@ export function snapshot(){
   for(let i=0;i<H.length;i++)if(H[i]!==Math.fround(h[i]/20))grades.push(i,H[i]);
   const buildings=[],floorsByRoof=[],plans=mapPlans(world);
   const courts=new Set();
-  for(const [building,site] of dquSiteIndex(D,world))if(threeStoreyD(site))courts.add(building);
+  for(const site of dquSiteIndex(D,world).values())if(threeStoreyD(site))
+    for(const id of site.members)courts.add(D.buildings[id]);
   for(const [id,building] of plans.entries()){
     const [,levels,,name,ring]=building,floors=courts.has(building)?3:levels;
     floorsByRoof.push(floors);

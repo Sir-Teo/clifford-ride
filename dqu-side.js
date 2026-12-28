@@ -1,8 +1,9 @@
+import {nurseryVents} from './dqu-nursery-ends.js';
 import {funingVents} from './dqu-funing.js';
 
 // Exposed service gables. The joint lines, pipe offsets, dark vents and paired
 // condenser ledges follow the Sixteenth Street view in docs/dqu-site.md.
-export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false){
+export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false,park=false,nursery=null){
   if(edge.kind!=='side')return;
   const {x,z,dx,dz,length:L}=edge,n=[-dz,0,dx],up=[0,1,0],down=[0,-1,0];
   const point=(u,y,d=0)=>[x+dx*u-dz*d,y,z+dz*u+dx*d];
@@ -67,9 +68,19 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false
     const [X,Y,Z]=point(s,y+.35,.012);
     fits.push([3,X,Y,Z,Math.atan2(-dz,dx),1,1,r()<.4?[.74,.72,.63]:[.91,.9,.86]]);
   }
+  // The two white ends beside the park have recessed returns but no
+  // visible external condenser stacks across their broad elevations.
+  if(park&&(bi===1427||bi===1431)){
+    const a=bi===1427?L-.38:.38;
+    face(plaster,a-.122,a+.114,lo,roof,.026,slab);
+    face(metal,a-.031,a+.031,lo,roof,.042,light);
+    for(const h of [1.3,4.2,7.4])face(metal,a-.067,a+.069,base+h,base+h+.043,.053,steel);
+    return;
+  }
   if(funing)return funingVents(bi,L,base,{face,shelf,wash,condenser,plaster,metal,glass,point,n,lo});
+  const end=nursery&&nurseryVents(nursery,L,base,{face,shelf,wash,condenser,metal,glass,lo,point,n,plaster});
   const A=L*.443,B=L*.587;
-  for(let f=0;f<floors;f++){
+  if(!end)for(let f=0;f<floors;f++){
     const y=base+f*3.1;
     // Rain marks fan out under the ledge before fading into the plaster.
     const foot=Math.max(lo+.13,y-1.08-r()*.5);
@@ -93,17 +104,17 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false
   // A trimmed corner at the Tianhu bend has room for the centre shelves
   // but no projecting hood on its road-facing end.
   const tight=edge.projectDepth[0]<.6;
-  if(!tight){
+  if(!end&&!tight){
     vent(L*.127,base+.97,.94,1.22);
     shelf(L*.127,base+2.02,1.62,.055,.46);
   }
-  if(r()<.7){
+  if(!end&&r()<.7){
     vent(L*.855,roof-2.11,1.34,1.15);
     shelf(L*.855,roof-2.11,1.36,.12,.26);
   }
 
   // Hexagonal pipe with two mitred turns into the service valve.
-  const s=L*(tight?.734:.286),u=s+.32,y=base+.68;
+  const s=end?.pipe??L*(tight?.734:.286),u=end?.turn??s+.32,y=base+.68;
   face(plaster,s-.135,s-.026,y,roof+.35,.007,lin('#bab9ad'));
   const pipe=(a,h,turn)=>Array.from({length:6},(_,i)=>{
     const theta=i*Math.PI/3,q=.052*Math.cos(theta);

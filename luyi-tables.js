@@ -1,3 +1,4 @@
+import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
@@ -50,7 +51,8 @@ const sites=[
   // Three distinct painted ridges between 晓峰园 and 月明轩.
   [20,'',7.6,[[172.5,-668.09,843.44],[211.5,-706.17,835.14],[256.5,-748.86,821.00],
     [511.5,-977.49,711.71],[649.5,-1056.09,598.82],[736.5,-1090.81,519.36],
-    [910.5,-1116.88,347.95],[1573.5,-856.89,-100.37],
+    [910.5,-1116.88,347.95],[1033.5,-1117.53,224.95],
+    [1084.5,-1117.77,173.95],[1573.5,-856.89,-100.37],
     [1798.5,-642.09,-129.02],[1843.5,-597.09,-129.19]]],
   [5,'环湖南路',9,[[28.5,149.9,870.1],[88.5,209.9,870.1],[139.5,260.9,870.12]]],
   [6,'绿怡南路',10,[[193.5,-519.31,89.19],[184.5,-528.31,89.29]]],
@@ -104,7 +106,9 @@ export function luyiTables(roads,crossings){
       if(club&&!yiyunRoad(r))continue;
       const breeze=id===20&&d===910.5;
       if(breeze&&!breezeRoad(r))continue;
-      const half=yue||club||breeze||id===20&&d<300?3.54:id===48?3.5:id===18?3:width/2-.7;
+      const spring=id===20&&(d===1033.5||d===1084.5);
+      if(spring&&!springRoad(r))continue;
+      const half=yue||club||breeze||spring||id===20&&d<300?3.54:id===48?3.5:id===18?3:width/2-.7;
       if(d+1.5>r.len||r.L.some(a=>Math.abs(a-d)<1.5))continue;
       const [x,z,tx,tz]=at(r,d);
       if(Math.hypot(x-X,z-Z)>.085)continue;

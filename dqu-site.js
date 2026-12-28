@@ -1,3 +1,11 @@
+import {nurseryFronts} from './dqu-nursery.js';
+
+export function dquEntrances(site){
+  if(!site.fronts)return [site];
+  return site.fronts.map(({door,face},i)=>({...site,door,wing:i,fronts:null,
+    edges:site.edges.map((edge,j)=>j===site.frontEdge?face:edge)}));
+}
+
 // 祈福新邨D区. Map data © OpenStreetMap contributors, ODbL.
 // See docs/dqu-site.md for the inferred frontages and clearance model.
 const key=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
@@ -235,13 +243,19 @@ export function dquSiteIndex(data,{ground,roadGap}){
     const frontEdge=door?.edge??-1,lane=edges[frontEdge]?.lane;
     if(door){
       edges[frontEdge].kind='front';
-      for(const id of door.hits)clear.add(id);
     }
     const facades=edges.map(({things,depths,garden,lane,...face})=>face);
     const extra=data.dquSouth,offset=extra&&members[0]-extra.start;
     const estimate=extra&&offset>=0&&offset<extra.count?'S'+String(offset+1).padStart(2,'0'):null;
-    plans.set(record,{p,members,cx,cz,base,estimate,span:r-l,edges:facades,frontEdge,door,fallback:!lane,
-      roadIndex:lane?.roadIndex??null,street:lane?.street??null});
+    const plan={p,members,cx,cz,base,estimate,span:r-l,edges:facades,frontEdge,door,fallback:!lane,
+      roadIndex:lane?.roadIndex??null,street:lane?.street??null};
+    const fronts=nurseryFronts(plan,edges[frontEdge],portal,ground);
+    if(fronts){
+      plan.fronts=fronts;
+      plan.door=fronts[0].door;
+    }
+    if(door)for(const {door:d} of fronts||[plan])for(const id of d.hits)clear.add(id);
+    plans.set(record,plan);
   }
   return plans;
 }

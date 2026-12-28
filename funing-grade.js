@@ -61,6 +61,7 @@ export function funingGrade(data,{nx,nz,step,h,H},box){
     H[key(x,-424)]=y+.38;
     H[key(x,-436)]=(H[key(x,-448)]+y+.38)*.5;
   }
+  innerStreetGrade(H,key);
   // The three strips of warning tiles on this junction straddle
   // terrain triangles. Keep the paving band planar at each crossing.
   H[key(938,-472)]=H[key(938,-484)]+H[key(950,-484)]-H[key(950,-496)];
@@ -76,4 +77,15 @@ export function funingGrade(data,{nx,nz,step,h,H},box){
     H[key(x,-40)]=Y;
   }
   yaofuGrade(pts(data.roads[567][5]),H,key);
+}
+
+export function innerStreetGrade(H,key){
+  // The inner Fifth and Sixth junctions sit downhill of the checkpoint.
+  // Keep the crossing controls at Z=-460 and north intact.
+  for(const [i,[north,south]] of [[38.06],[39.24,35.6],[40.4,36.9],[41.08,38.16]].entries()){
+    const x=914+i*12;
+    H[key(x,-448)]=north;
+    H[key(x,-436)]=(north+H[key(x,-424)])*.5;
+    if(south)H[key(x,-400)]=south;
+  }
 }

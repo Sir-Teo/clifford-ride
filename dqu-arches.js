@@ -1,11 +1,14 @@
-// Ten doors on each of the two approaches from 福临路. A glazed
+import {parkWing} from './dqu-park-front.js';
+
+// Short rows at 福临路 and west of the 福宁路 park. A glazed
 // half-round over a projecting bow, then a recessed drying terrace.
 const white=[.868,.856,.803],returnWall=[.634,.605,.561],bronze=[.066,.062,.054];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export function archWing(f,e,site,bi,sign){
   const {emit,point,pane,beam,side,flat,n}=f;
   const mid=e.length/2+sign*2.986,y=site.base,rad=1.578,half=rad+.231;
-  const tint=site.tint,light=(bi+sign)%5===0;
+  const variant=site.park?parkWing(bi,sign):null;
+  const tint=site.tint,light=variant?variant.white:(bi+sign)%5===0;
   const frame=light?[.66,.698,.698]:bronze;
   // The sill bows forward. Keep the folding window above it planar.
   const l=mid-half,r=mid+half,d=.922,H=y+3.701,Y=y+4.891;
@@ -32,7 +35,7 @@ export function archWing(f,e,site,bi,sign){
   }
   const L=mid-rad,R=mid+rad;
   const border=[.143,.15,.15],glass=(bi+sign)%3===0?[.199,.261,.271]:[.108,.134,.135];
-  const edge=d-.112,blind=(bi*3+sign)%5===0;
+  const edge=d-.112,blind=variant?variant.bars&&!variant.white:(bi*3+sign)%5===0;
   // Two arches share a datum but the frames, grilles and open panes
   // vary by apartment. The intrados closes the opening back to the glass.
   for(let i=0;i<18;i++){
@@ -59,7 +62,7 @@ export function archWing(f,e,site,bi,sign){
     const s=mid+rad*j/2;
     pane(s-.024,s+.024,H+.035,j===0?Y+rad:Y,edge+.027,frame,'metal');
   }
-  if((bi+sign)%3===0)for(let j=-6;j<=6;j++){
+  if(!variant&&(bi+sign)%3===0)for(let j=-6;j<=6;j++){
     const s=mid+j*.231;
     pane(s-.011,s+.011,H+.036,Y-.022,edge+.047,white,'metal');
   }
@@ -67,7 +70,7 @@ export function archWing(f,e,site,bi,sign){
   flat(l,r,y+7.19,0,d,white);
   beam(l,r,y+9.15,y+9.31,0,d+.06,tint);
   for(const s of [l,r-.167])beam(s,s+.167,y+7.19,y+9.15,0,d,tint);
-  if(bi%3){
+  if(bi%3||variant?.drying||variant?.shade){
     pane(l+.15,r-.15,y+7.19,y+7.537,d-.085,white,'rail',[[0,0],[4,0],[4,1],[0,1]]);
     beam(l+.145,r-.145,y+7.52,y+7.56,d-.124,d-.033,frame,'metal');
   }
@@ -94,9 +97,9 @@ export function archEntrance(f,site){
   const h=site.door.y+2.97;
   beam(c-1.423,c+1.423,h-.134,h+.009,0,depth+.3,white);
   for(let j=0;j<2;j++){
-    const D=depth+.3-j*.45,a=h+j*.18;
-    emit('tile',point(c-1.42,a,D),point(c+1.42,a,D),point(c+1.42,a+.18,D-.45),
-      point(c-1.42,a+.18,D-.45),[.371*n[0],.929,.371*n[2]],[.946,.855,.803],
+    const D=depth+.3-j*.45,slope=site.park?.308:.18,a=h+j*slope;
+    emit('tile',point(c-1.42,a,D),point(c+1.42,a,D),point(c+1.42,a+slope,D-.45),
+      point(c-1.42,a+slope,D-.45),site.park?[.565*n[0],.825,.565*n[2]]:[.371*n[0],.929,.371*n[2]],site.park?[.819,.48,.507]:[.946,.855,.803],
       [[0,0],[1.435,0],[1.435,.28],[0,.28]]);
   }
 }

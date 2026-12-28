@@ -1,3 +1,4 @@
+import {springGrade} from '../spring-grade.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -213,7 +214,7 @@ test('two rectangular roofs on the western slope remain separate from the apartm
   }
 });
 
-test('the entrance pool clears the hillside without lowering either road',()=>{
+test('the entrance pool clears the hillside without lowering either regraded road',()=>{
   const samples=[];
   for(const r of [W.roads[15],W.roads[20]]){
     for(let d=0;d<r.len;d+=.25){
@@ -228,7 +229,9 @@ test('the entrance pool clears the hillside without lowering either road',()=>{
   }
   const graded=W.terr.H;
   try{
-    W.terr.H=Float32Array.from(data.terrain.h,n=>n/20);
+    const grid={...W.terr,H:Float32Array.from(data.terrain.h,n=>n/20)};
+    assert.ok(springGrade(W.D,grid,W.box));
+    W.terr.H=grid.H;
     for(const [x,z,y] of samples)near(W.ground(x,z),y);
   }finally{W.terr.H=graded}
   const water=shanWaterLevel(W.ground);

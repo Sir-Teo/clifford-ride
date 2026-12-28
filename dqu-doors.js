@@ -1,3 +1,5 @@
+import {dquEntrances} from './dqu-site.js';
+import {nurseryRow} from './dqu-nursery.js';
 import {funingCourt,funingGarden} from './dqu-funing.js';
 import {archCourt} from './dqu-courts.js';
 import * as T from './lib/three.module.min.js';
@@ -98,14 +100,14 @@ export function dquMaterial(cv,tx){
 }
 
 export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
-  const entries=tops.filter(t=>t.dqu?.door);
+  const entries=tops.filter(t=>t.dqu?.door).flatMap(t=>dquEntrances(t.dqu));
   if(!entries.length)return;
   if(!mats.dquEntry){
     mats.dquEntry=dquMaterial(cv,tx);
     night.push([mats.dquEntry,1.48,0]);
   }
-  for(const {dqu} of entries){
-    const e=dqu.door,iron=archCourt(dqu),funing=funingCourt(dqu),id=dqu.members[0];
+  for(const dqu of entries){
+    const e=dqu.door,iron=archCourt(dqu),nursery=nurseryRow(dqu),funing=funingCourt(dqu)||nursery,id=dqu.members[0];
     const {x,z,dx,dz,nx,nz,y,steps,run,width,bay,grade,depth,low,gardenDepth}=e;
     const angle=Math.atan2(-dz,dx),normal=[nx,0,nz],detail=buf('dquEntry',x,z);
     const at=(s,d)=>[x+s*dx+d*nx,z+s*dz+d*nz];
@@ -124,18 +126,24 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
     const top=2.96+dqu.base-y;
     // Recessed entrance beyond the portico. The head is below the
     // first projecting floor. The hall receives light behind the grille.
-    block(0,base,.048,jamb*2+.06,top-base,.09,'#a39c8e');
+    if(!nursery)block(0,base,.048,jamb*2+.06,top-base,.09,'#a39c8e');
     face(0,0,.105,jamb*2,2.32,entry);
-    block(0,0,.126,.056,2.32,.04,black,'metal');
+    if(nursery){
+      // The square pillars at the southern entrances have a continuous
+      // tiled skirt. Keep the meeting stile flat on the grille.
+      const q=buf('metal',x,z);
+      q.quad(pt(-.027,0,.12),pt(.027,0,.12),pt(.027,2.32,.12),pt(-.027,2.32,.12),
+        normal,[[0,0],[1,0],[1,1],[0,1]],[.019,.017,.012]);
+    }else block(0,0,.126,.056,2.32,.04,black,'metal');
     for(const side of [-1,1]){
       block(side*.106,.8,.157,.029,.57,.114,'#bea171','metal');
       const s=side*post;
       block(s,base,front/2,.406,2.61-base,front,ivory);
       face(s,base,front+.009,.404,2.61-base,pillar,tint);
-      block(s,base,front/2,.444,.44-base,front+.042,stone);
+      if(!nursery)block(s,base,front/2,.444,.44-base,front+.042,stone);
       block(s,2.21,front/2,.468,.068,front+.062,ivory);
       block(s,2.47,front/2,.534,.115,front+.106,stone);
-      face(s,1.43,front+.027,.297,.225,plaque);
+      if(!nursery)face(s,1.43,front+.027,.297,.225,plaque);
       // Tapered bronze carriage lantern, sloped lid and frosted panes.
       block(s,1.76,front+.059,.119,.248,.117,black,'metal');
       const l=front+.212;
@@ -197,7 +205,10 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
       walls.push([...at(side*start,line),...at(last,line)],[...at(last,line),...at(last,.01)]);
       const returnY=ground(...at(last,line/2))-y;
       block(last,returnY-.27,line/2,.18,1.99,line,ivory);
-      const pieces=Math.max(1,Math.round((end-start)/2.5)),w=(end-start)/pieces;
+      // The nursery rows have continuous glass between the gate and
+      // end post. Keep the central pier only on the widest gardens.
+      const pieces=nursery?Math.ceil((end-start)/6.4):Math.max(1,Math.round((end-start)/2.5));
+      const w=(end-start)/pieces;
       for(let j=0;j<pieces;j++){
         const u=side*(start+(j+.5)*w);
         const first=ground(...at(u-w/2,line))-y,lastY=ground(...at(u+w/2,line))-y;

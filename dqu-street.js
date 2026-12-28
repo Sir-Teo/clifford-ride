@@ -1,9 +1,11 @@
+import {nurseryEnds} from './dqu-nursery-ends.js';
 // The D区 courts at 福临路 and both pairs of end sections at 福宁路.
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding} from './dqu-elevation.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {apartmentGlass} from './kangyi-walk.js';
+import {carCover} from './cuiyi-south-details.js';
 import {funingWalls} from './dqu-funing.js';
 import {threeStoreyD,courtLine,eastLine} from './dqu-courts.js';
 
@@ -35,7 +37,9 @@ export function compactDquCourts(W,tops){
   dquDoors(chosen,W);
   const path=dquWalks(chosen,{...W,items:D.items,bays:D.bays});
   blocked=t=>(t.x>860&&t.x<934&&t.z> -26&&t.z<58||
-    t.x>1175&&t.x<1208&&t.z> -7&&t.z<78)&&(path(t)||plans.blocksItem(t));
+    t.x>1068&&t.x<1135&&t.z> -25&&t.z<78||
+    t.x>1175&&t.x<1208&&t.z> -7&&t.z<78||
+    t.x>1131&&t.x<1221&&t.z>87&&t.z<210)&&(path(t)||plans.blocksItem(t));
 }
 
 const plates=[
@@ -91,6 +95,7 @@ function parking(W,lo,hi,line,s,width){
 }
 export function dquStreet(W){
   funingWalls(W);
+  nurseryEnds(W);
   const {buf,ground,drawDrain}=W;
   for(const row of plates)corner(W,row);
   // Stop the concrete between neighbouring groups at the existing
@@ -116,9 +121,51 @@ export function dquStreet(W){
       parking(W,a,b,u=>courtLine(i,u),side,5.734);
     }
   }
+  if(W.D.dquCourts.park)parkFurniture(W);
+  if(W.D.dquCourts.park)for(const i of [258,709]){
+    const sign=i===258?-1:1;
+    for(const [X,Z,,angle] of W.D.dquCourts.park){
+      if(Math.sign(Z)!==sign)continue;
+      parking(W,X/10-2.64,X/10+2.64,u=>courtLine(i,u),sign,angle>=130?4.58:5.14);
+    }
+  }
   for(const [X] of W.D.dquCourts.parallel)parking(W,X/10-2.53,X/10+2.53,eastLine,1,3.347);
   for(const [i,x,side] of [[258,864.85,1],[709,864.98,-1],[709,887.36,-1]]){
     const z=courtLine(i,x)+2.72*side;
     drawDrain(buf('kerb',x,z),(u,v)=>[x+u,ground(x+u,z-side*v)+.144,z-side*v]);
+  }
+}
+
+// The approach from the west has white globes on dark fluted poles,
+// a short return wall behind the end house, and plain wheeled bins.
+function parkFurniture(W){
+  const {box,cyl,walls,ground,D}=W;
+  for(const [X,Z,,a] of D.dquCourts.covered)
+    carCover(W,{x:X/10,z:Z/10,s:a/100});
+  for(const [x,a,b] of [[1070.99,13.8,18.1],[1133.49,13.6,18],[1133.89,54.4,58.8]]){
+    const z=(a+b)*.5,h=ground(x,z)+2.24,base=Math.min(ground(x,a),ground(x,b))-.18;
+    box('plain',x,base,z,.176,h-base,b-a+.03,'#e7e6de');
+    box('plain',x,h,z,.222,.059,b-a+.03,'#c0c1b6');
+    walls.push([x,a,x,b]);
+  }
+  for(const [x,z] of [[1070.4,-1.76],[1125.22,-1.86],[1084.83,32.29],[1131.51,32.19]]){
+    const h=ground(x,z),iron='#30322b';
+    cyl('metal',x,h-.105,z,.054,2.719,iron,8);
+    cyl('metal',x,h-.075,z,.103,.56,iron,8,.077);
+    cyl('metal',x,h+2.563,z,.073,.16,iron,8,.192);
+    for(let j=0;j<6;j++){
+      const a=.245*Math.sin(j*Math.PI/6),b=.245*Math.sin((j+1)*Math.PI/6);
+      const y=h+2.714+.245*(1-Math.cos(j*Math.PI/6));
+      const H=.245*(Math.cos(j*Math.PI/6)-Math.cos((j+1)*Math.PI/6));
+      cyl('white',x,y,z,Math.max(a,.008),H,'#f7efda',10,Math.max(b,.008));
+    }
+    walls.push([x-.082,z,x+.082,z]);
+  }
+  for(const [x,z] of [[1069.82,-1.629],[1106.22,32.373]]){
+    const h=ground(x,z),color='#2e5978';
+    box('white',x,h+.075,z,.527,.744,.502,color);
+    box('white',x,h+.815,z,.596,.059,.534,color);
+    for(const s of [-1,1])box('metal',x+.21*s,h-.021,z+.183,.071,.153,.135,'#2e2d2b');
+    walls.push([x-.256,z,x+.256,z]);
   }
 }

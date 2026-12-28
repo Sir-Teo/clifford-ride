@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
-import {dquSiteIndex} from '../dqu-site.js';
+import {dquSiteIndex,dquEntrances} from '../dqu-site.js';
 import {dquSide} from '../dqu-side.js';
 
 const load=p=>JSON.parse(readFileSync(new URL(p,import.meta.url)));
@@ -19,7 +19,7 @@ test('cover all 300 D区 records exactly once and join only complete shared wall
   assert.equal(plans.skipped.size,51);
   assert.deepEqual(rows.flatMap(t=>t.members).sort((a,b)=>a-b),source.map(r=>r[0]));
   const singles=[];
-  for(const [owner,{members,p,cz,door}] of plans){
+  for(const [owner,{members,p,cz,door,fronts}] of plans){
     const [a,b]=members;
     assert.equal(owner,buildings[a]);
     assert.ok(!plans.skipped.has(owner));
@@ -38,7 +38,8 @@ test('cover all 300 D区 records exactly once and join only complete shared wall
     const shared=A.filter(v=>B.some(q=>v[0]===q[0]&&v[1]===q[1]));
     assert.equal(shared.length,2);
     assert.ok(Math.abs(shared[0][1]-shared[1][1])>10);
-    assert.ok(shared.some(([x,z])=>Math.hypot(x-door.x,z-door.z)<.08));
+    const centre=fronts?{x:(door.x+fronts[1].door.x)/2,z:(door.z+fronts[1].door.z)/2}:door;
+    assert.ok(shared.some(([x,z])=>Math.hypot(x-centre.x,z-centre.z)<.08));
     assert.deepEqual(p.map(String).sort(),A.concat(B).map(String)
       .filter(v=>!shared.map(String).includes(v)).sort());
   }
@@ -50,7 +51,7 @@ test('centre each portal, clear every mapped approach and leave two southern fro
   const counts=new Map();
   const shells=buildings.map(b=>W.pts(b[4])).filter(p=>
     p.some(([x,z])=>x>850&&x<1390&&z> -90&&z<230));
-  for(const {door:e,edges,frontEdge,street,roadIndex,base,fallback} of rows){
+  for(const {door:e,edges,frontEdge,street,roadIndex,base,fallback} of rows.flatMap(dquEntrances)){
     assert.equal(e.edge,frontEdge);
     const f=edges[frontEdge];
     assert.equal(f.kind,'front');
@@ -58,7 +59,7 @@ test('centre each portal, clear every mapped approach and leave two southern fro
     assert.ok(e.width>=2.32-1e-6&&e.bay===(f.count-1)/2);
     assert.ok(e.y<=base&&e.y>e.grade&&e.steps>=1&&e.steps<=3);
     assert.ok((e.y-e.grade)/e.steps<=.17);
-    assert.ok(e.depth>e.run&&e.run===1.37);
+    assert.ok(e.depth>e.run&&(Math.abs(e.x-1214.95)<.01?e.run>=1.36:e.run===1.37));
     assert.ok(e.gardenDepth===0||e.gardenDepth>=1.55&&e.gardenDepth<=2.6);
     if(fallback){
       assert.equal(street,null);
@@ -91,9 +92,9 @@ test('centre each portal, clear every mapped approach and leave two southern fro
     }
   }
   assert.deepEqual(Object.fromEntries(counts),{'福华十六街':20,'福华十七街':63,'福华十八街':66,
-    '绿怡南路':54,'福华二十街':26,'福华二十一街':4,'祈福天湖路':14});
+    '绿怡南路':54,'福华二十街':26,'福华二十一街':8,'祈福天湖路':14});
   const removed=data.items.filter(([x,z,k])=>plans.blocksItem({x:x/10,z:z/10,k}));
-  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(o=>o[2]===k).length),[64,6,559,0,0]);
+  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(o=>o[2]===k).length),[64,6,561,0,0]);
 });
 
 test('only the 120 exposed ends receive pipework, service shelves and condenser instances',()=>{

@@ -44,6 +44,8 @@ Look for [the oval stone beside the two booths](breeze-street.md), ride through 
 
 Cross from [the 迎风阁 stop to the tree landing](breeze-landing.md). At the other end of the estate, look across [the play garden on 福宁路](funing-garden.md) to [the three-storey homes on the next two streets](dqu-funing.md). The [你我他 shop and its covered walk](funing-mart.md) stand just south of the garden.
 
+Follow [the crossing between 山泉居 and 毓秀小学](spring-approach.md) past the notice board and green shelter. On 福宁路, compare [the A区 fork](funing-inner.md), [the D区 park façades](dqu-park.md) and [the homes facing the kindergarten](dqu-nursery.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

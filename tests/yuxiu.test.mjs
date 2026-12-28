@@ -1,3 +1,4 @@
+import {springGrade} from '../spring-grade.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -100,8 +101,10 @@ test('The approach follows the two connected public roads at cycling pace',()=>{
   }
   assert.ok(prev< -1.56);
 });
-test('The new driveway mesh meets the old pavement without altering a single street sample',()=>{
-  const {edge,nx,H}=W.terr,old=data.terrain.h;
+test('The new driveway mesh meets the regraded pavement without altering a single street sample',()=>{
+  const {edge,nx,H}=W.terr;
+  const grid={...W.terr,H:Float32Array.from(data.terrain.h,n=>n/20)};
+  assert.ok(springGrade(W.D,grid,W.box));
   assert.equal(edge.rows.length,4);
   const mesh=W.terrainGeometry(W.terr,W.box);
   const p=mesh.attributes.position,idx=mesh.index.array;
@@ -123,13 +126,13 @@ test('The new driveway mesh meets the old pavement without altering a single str
   assert.equal(area,12*48);
   for(let i=0;i<5;i++){
     const o=(edge.j+i)*nx+edge.i;
-    assert.ok(Math.abs(H[o]-old[o]/20)<1e-5);
+    assert.ok(Math.abs(H[o]-grid.H[o])<1e-5);
   }
   const heights=[];
   for(let z=80;z<=128;z+=.5)for(let x=-1124;x<=-1111;x+=.5)heights.push([x,z,ground(x,z)]);
   try{
     W.terr.edge=null;
-    W.terr.H=Float32Array.from(old,h=>h/20);
+    W.terr.H=grid.H;
     for(const [x,z,y] of heights)assert.ok(Math.abs(y-ground(x,z))<1e-5);
   }finally{
     W.terr.edge=edge;

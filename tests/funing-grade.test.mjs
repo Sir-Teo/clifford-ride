@@ -33,7 +33,7 @@ test('Funing is local to the eastern slope and runs before the A terraces are fi
     assert.ok(Math.abs(isolated[i]-before[i])<11);
     n++;
   }
-  assert.equal(n,618);
+  assert.equal(n,619); // Includes the added Sixth Street shoulder at (926, −400).
   const fitted=fitAqu(aquSites,W.ground);
   for(const s of W.D.aqu.sites){
     assert.equal(s.base,fitted[s.index].base);

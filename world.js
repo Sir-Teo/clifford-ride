@@ -1,3 +1,4 @@
+import {springLane,springCut} from './spring-lane.js';
 import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
 import {upperCut} from './east-approach.js';
 import {breezeKerb,kerbCut} from './breeze-kerb.js';
@@ -152,7 +153,7 @@ import {funingCut} from './funing-verge.js';
 import {yuxianModel} from './yuxian-site.js';
 import {breezeCut} from './breeze-junction.js';
 import {breezeMap,poolLevel,breezeLevel} from './breeze-pools.js';
-import {basinGrid,basinMesh,breezeGrid} from './yiyun-basin.js';
+import {basinGrid,basinMesh,breezeGrid,refine} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
@@ -160,6 +161,7 @@ import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
 import {cquModel} from './cqu-site.js';
 import {hujingModel} from './hujing-site.js';
+import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
 import {haiqingModel} from './haiqing-site.js';
@@ -172,6 +174,7 @@ import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {setbackParking} from './parking-setback.js';
 import {approachGrade} from './approach-grade.js';
+import {innerFuningPlan,innerCut} from './funing-inner-plan.js';
 import {funingGardenPlan,funingGardenCut} from './funing-garden-grade.js';
 import {funingGrade} from './funing-grade.js';
 import {yueLoop,yueHatch,yueParking,yueThroat} from './yue-stop.js';
@@ -206,6 +209,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   setSurface(terr,box,d.cause,pts(d.roads?.[713]?.[5]||[]));
   approachGrade(D,terr,box);
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
+  if(springGrade(D,terr,box))D={...D,springApproach:true};
   if(D.shan)shanBasin(terr,box,grid);
   D=hujingModel(D,grid);
   D=cquModel(D,grid);
@@ -249,6 +253,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   haiqingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
   D=funingGardenPlan(D,terr,box);
+  D=innerFuningPlan(D);
   D=diewuParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
@@ -278,7 +283,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=northPlan(D);
   D=linkPlan(D);
   D=benchPlan(D);
-  D=breezeKerb(clubPlan(yiyunPlan(D)));
+  D=springLane(breezeKerb(clubPlan(yiyunPlan(D))));
   xueyuanSouth(D,terr,box);
   academyDriveGrade(D,terr,box);
   westernGrade(D,terr,box);
@@ -291,6 +296,13 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
+  if(D.springApproach){
+    // Uncover the school pavement beside the raised athletic field.
+    terr.campus=refine(grid,-1114,128,9,65,(x,z,h)=>{
+      const y=grid(-1114,z)+.014*(x+1114);
+      return y+(h-y)*Math.min(1,Math.max(0,(x+1108)/6,(z-218)/6));
+    });
+  }
   if(D.breeze){
     terr.garden=basinGrid(grid,breezeMap,poolLevel,pts(D.roads[20][5]).slice(16,27));
     const towers=D.buildings.slice(1110,1118).map(b=>pts(b[4]));
@@ -750,10 +762,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -961,7 +973,9 @@ export function kerbCuts(bays){
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
+    if(D?.springLane&&springCut(x,z,r.i))return true;
     if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
+    if(D?.innerFuning&&innerCut(x,z,r.i))return true;
     if(D?.funingGarden&&funingGardenCut(x,z,r.i))return true;
     if(D?.funingMart&&funingMartCut(x,z,r.i))return true;
     if(D?.clubKerb&&clubCut(x,z,r.i))return true;

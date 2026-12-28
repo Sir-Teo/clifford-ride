@@ -1,3 +1,4 @@
+import {dquEntrances} from './dqu-site.js';
 // Ride-only extensions of dqu-doors.js paving. Work in the doorway's
 // local frame, with the outer edge of the existing pad at v=0.
 const key=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
@@ -105,7 +106,7 @@ function pave([a,b,c,d],ground,buf){
 }
 
 export function dquWalks(tops,{ground,roadGap,roads,buf,items=[],bays=[]}){
-  const blocks=tops.map(t=>t.dqu).filter(t=>t?.door&&t.roadIndex!=null);
+  const blocks=tops.map(t=>t.dqu).filter(t=>t?.door&&t.roadIndex!=null).flatMap(dquEntrances);
   if(!blocks.length)return ()=>false;
   const objects=obstacles(items,bays,blocks),clear=new Set();
   for(const plan of blocks){

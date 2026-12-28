@@ -1,3 +1,4 @@
+import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
@@ -73,6 +74,7 @@ export function laneMarks(r,crossings=[],school=false){
       // The private drive behind 16座 joins the brick circle.
       if(r.i===5&&r.n==='环湖南路'&&r.p.at(-5)?.[0]===621.6&&d+length>578.4&&d<593.1)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      if(r.i===20&&springRoad(r)&&(d<1034.54&&d+length>1032.46||d<1124&&d+length>1056))continue;
       if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
@@ -95,7 +97,12 @@ export function laneMarks(r,crossings=[],school=false){
   if(!r.one&&r.w>6)dash(0,school?75.5:8,r.len-8,3,4.5);
   else if(!aisle&&r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
 
+  if(r.i===20&&springRoad(r))for(const offset of [-.51,.51])
+    for(const [a,b] of [[1056,1083.43],[1085.57,1100.56],[1104.44,1123.6]])
+      marks.push([a,b,offset-.065,offset+.065]);
+
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
+    if(d===1102.5&&springRoad(r))continue;
     if(luyiStripe(r,d))continue; // neither approach shows a transverse stop line
     // A mid-block zebra is approached along the direction of travel,
     // even when it falls on the first half of a one-way street.

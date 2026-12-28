@@ -37,7 +37,7 @@ The rounded bays and arched shades also appear at [月明轩](yueming-evidence.m
 
 ## Terrain and parking
 
-At the pool the coarse elevation grid carries the hillside across the water. The model cuts six grid points beneath the basin and paving, keeping the road heights on both sides. The terrace level is estimated from the western drive. Three shallow levels of water follow the curved divider. The raised planting beds approximate the yellow and green hedge between the pool and the uphill crossing. The two unidentified rectangular roofs to the west are shown as single-storey buildings with uphill entrances, both inferred.
+At the pool the coarse elevation grid carries the hillside across the water. The model cuts six grid points beneath the basin and paving, keeping the [regraded road heights](spring-approach.md) on both sides. The terrace level is estimated from the western drive. Three shallow levels of water follow the curved divider. The raised planting beds approximate the yellow and green hedge between the pool and the uphill crossing. The two unidentified rectangular roofs to the west are shown as single-storey buildings with uphill entrances, both inferred.
 
 The [parking layout](../shan-parking.js) follows groups of cars in the aerial image. The two approach lanes and the southern return have perpendicular rows separated by gaps at the walks. The 85 bays and 71 cars are model estimates. The imagery does not establish precise bay markings, occupancy or vehicle models.
 
