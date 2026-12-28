@@ -1,3 +1,4 @@
+import {horizonLift} from './horizon-west.js';
 import {shoreLobbies} from './shore-towers.js';
 import {lakeLift,makeLakeCourts} from './lake-courts.js';
 import {tianhuAtrium} from './tianhu-atrium.js';
@@ -7,7 +8,8 @@ import {shorePaths,shoreGardens} from './shore-gardens.js';
 
 export function makeShore(env,{sites,atrium}){
   const {walls,tops,ground,roads}=env,items=[];
-  shoreLobbies(env,items);
+  const scooters=[],forecourts=[];
+  shoreLobbies(env,items,scooters,forecourts);
   const register=(p,record)=>{
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
     tops.push({...record,p,name:''});
@@ -22,5 +24,9 @@ export function makeShore(env,{sites,atrium}){
   const paths=shorePaths(sites,ground,roads);
   items.push(...shoreGardens(env,sites,paths));
   items.push(...makeLakeCourts(env));
-  return {items,lift:(x,z)=>Math.max(paths.lift(x,z),lakeLift(x,z,ground))};
+  return {items,scooters,lift(x,z){
+    if(x>1244&&x<1274&&z>266&&z<350)
+      for(const e of forecourts)if(horizonLift(e,x,z))return .065;
+    return Math.max(paths.lift(x,z),lakeLift(x,z,ground));
+  }};
 }

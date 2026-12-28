@@ -358,11 +358,11 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#estatessenior':return eye(-675,-51,14.1,132,7,20,57);
     case '#estatesjunior':return eye(-702,-50,14.1,222,7,20,57);
     case '#estateshall':return eye(-691,-23,14.01,166,8,16,68);
-    case '#yuxiuboom':return eye(-1118,103,27.85,98,9,14,56);
-    case '#yuxiubays':return eye(-1099,105.6,30.56,106,5,18,56);
-    case '#yuxiupost':return eye(-1029,116.9,34.8,116,9,19,53);
-    case '#yuxiugate':return eye(-1020,114.96,34.99,128,14,18,62);
-    case '#yuxiutower':return eye(-1011,115.8,35.31,168,7,12,60);
+    case '#yuxiuboom':return eye(-1118,103,27.85,98,2,14,56);
+    case '#yuxiubays':return eye(-1099,105.6,28.14,106,2,18,56);
+    case '#yuxiupost':return eye(-1029,116.9,29.03,116,9,19,53);
+    case '#yuxiugate':return eye(-1020,114.96,29.29,128,14,18,62);
+    case '#yuxiutower':return eye(-1011,115.8,29.52,168,7,12,60);
     case '#yuzhengpost':return eye(-1247.2,-33.8,14.76,275,13.8,18,49);
     case '#yuzhenghall':return eye(-1270,-33,14.07,278,31,16,79);
     case '#yuzhenggym':return eye(-1314,66,19.72,273,15,25,55);

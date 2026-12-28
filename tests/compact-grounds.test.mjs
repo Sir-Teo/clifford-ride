@@ -58,7 +58,13 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // Ten Diewu, six Qingyi, 36 Haiqing, 21 Cuiyi and 75 D区 buildings
     // share their site-specific models between graphics modes.
     // The uphill court now includes the entrance and the two school wings.
-    assert.equal(roofs.length-blocks.length,529);
+    // Both 祈福半山幼儿园 wings have real windows and an entrance.
+    assert.equal(roofs.length-blocks.length,531);
+    for(const b of W.D.hilltop.plan){
+      const ring=W.pts(b[4]);
+      assert.equal(roofs.filter(t=>t.p.join()===ring.join()).length,1);
+      assert.ok(!blocks.some(t=>t.p.join()===ring.join()));
+    }
     assert.ok(!blocks.some(t=>t.p.join()===W.pts(W.D.eastCourt.plan[0][4]).join()));
     // The market deck keeps a map roof but has open parking below it.
     const garage=W.pts(W.D.zhongfu.garage[4]);

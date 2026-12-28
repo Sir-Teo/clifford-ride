@@ -1,3 +1,4 @@
+import {horizonDoors,horizonWest} from './horizon-west.js';
 import {northTower} from './yihu-north-plan.js';
 import {riseTower} from './yihu-rise-plan.js';
 import {eastTower} from './yihu-east-plan.js';
@@ -19,7 +20,7 @@ function crosses({x,z,dx,dz,half,depth},a,b,pad=0){
   return Math.abs(u*(t-v)-(v-(h+l)/2)*(s-u))<=w*Math.abs(t-v)+(h-l)/2*Math.abs(s-u);
 }
 
-export function lobbyIndex({buildings,water,yihuOne,yihuDrive,yihuEast,yihuRise,yihuNorth},roads,{pts,inside,ground}){
+export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yihuRise,yihuNorth},roads,{pts,inside,ground}){
   const structures=buildings.map(b=>bounds(pts(b[4])));
   const pond=water.map(([,r])=>bounds(pts(r)));
   const mall=structures[buildings.findIndex(b=>b[0]===3&&b[3]==='祈福缤纷世界')];
@@ -80,6 +81,7 @@ export function lobbyIndex({buildings,water,yihuOne,yihuDrive,yihuEast,yihuRise,
     }
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
+      if(shore&&best.edge===9&&b[1]===17&&horizonWest(b[3],p))best.horizon=true;
       if(one)best.yihuOne=true;
       if(east||turn||last)best.yihuDrive=bi;
       if(yihuDrive&&best.edge===0&&(pair||bi===1125||bi===1127))best.yihuDrive=bi;
@@ -137,6 +139,7 @@ export function lobbyPlates(names,g){
 }
 
 export function buildLobby(entry,box,buf,uv,ground){
+  if(entry.horizon)return horizonDoors(entry,box,buf,uv);
   if(entry.yihuOne||entry.yihuDrive)return oneDoor(entry,box,buf,uv,ground);
   const {x,z,dx,dz,half,depth,length,y,name,low,base}=entry;
   const point=(s,h,d)=>[x+dx*s-dz*d,y+h,z+dz*s+dx*d];

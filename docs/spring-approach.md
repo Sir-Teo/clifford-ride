@@ -17,7 +17,7 @@ The comparison uses the two mouths of road 15, the half-disc [pool](shanquan-evi
 
 ## Ground and access
 
-The [local height fit](../spring-grade.js) changes 91 samples of the 12 m grid. The fit limits slopes along five lanes and across both halves of each lane while keeping the pool terrace, nearby gardens and junctions connected. A finer mesh at 1.5 m spacing follows the school pavement. Absolute elevations, the remaining bank above the pavement and the relationship of the road to the courts are estimates. The [comparison test](../tests/spring-approach.test.mjs) measures road profiles in 10 cm steps. It includes the same basin cut on both runs.
+The [local height fit](../spring-grade.js) changes 91 samples of the 12 m grid. The fit limits slopes along five lanes and across both halves of each lane while keeping the pool terrace, nearby gardens and junctions connected. A finer mesh at 1.5 m spacing follows the school pavement. The [school terrain pass](yuxiu-evidence.md#matching-heights) continues across the former bank to the track and courts. Absolute elevations and the relationship of the road to the courts are estimates. The [comparison test](../tests/spring-approach.test.mjs) measures road profiles in 10 cm steps. It includes the same basin cut on both runs.
 
 | Road | Measurement | Earlier surface | Revised surface |
 | --- | --- | ---: | ---: |

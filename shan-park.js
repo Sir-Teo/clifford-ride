@@ -2,6 +2,7 @@
 // follow the overhead plan and Fang's 2011/2020 views. The terrace heights,
 // individual column bays and gate fittings are estimates, in world metres.
 import * as T from './lib/three.module.min.js';
+import {makeGates,gateClear,gateLift} from './shan-gates.js';
 import {shanWaterLevel} from './shan-site.js';
 
 const X=-1134,Z=168.15,R=14.75,rad=Math.PI/180;
@@ -32,6 +33,7 @@ export function shanBanks(){
 }
 
 export function shanParkBlocked({x,z,k,s=1}){
+  if(gateClear({x,z,k,s}))return true;
   const d=k===4?2.7:k===0||k===1?Math.min(4.5,3*s):.6;
   return (x<X+7.5+d&&Math.hypot(Math.min(0,x-X),z-Z)<31+d)||
     (x>-1138-d&&x<-1124+d&&z>190-d&&z<204+d)||
@@ -110,7 +112,7 @@ function drains({surface},deck){
 const deckHeight=(grade,y,r)=>Math.max(grade+.155,y-.11-Math.max(0,r-16)*.026);
 
 export function shanParkLift(x,z,ground){
-  if(x<X-30||x>X+6||Math.abs(z-Z)>30)return 0;
+  if(x<X-30||x>X+6||Math.abs(z-Z)>30)return gateLift(x,z);
   const r=Math.hypot(Math.min(0,x-X),z-Z);
   if(r>30||x<X&&r<14.35)return 0;
   const grade=ground(x,z);
@@ -265,60 +267,8 @@ function marker({box,put,wall,buf,lin,ground,cv,tx,mats,night},plants){
   }
 }
 
-// A slim glass booth with deep eaves, a raised barrier and an open black
-// iron gate on the inside of the southern arm, clear of the traffic spline.
-function gate({ground,box,wall,put},plants){
-  const x=-1134.25,z=201.86,h=ground(x+1.3,z)+.23;
-  const block=(m,u,v,t,w,d,H,c,rx=0,rz=0)=>box(m,x+u,h+t,z+v,w,H,d,c,0,rx,rz);
-  block('plain',0,0,-1.45,3.22,3.29,1.45,'#b49f82');
-  block('plain',0,0,0,2.69,2.44,.68,'#babfb3');
-  block('metal',0,0,.68,2.65,2.39,1.88,'#376767');
-  block('white',0,0,.63,2.85,2.59,.09,'#c7cfc8');
-  for(const side of [-1,1]){
-    for(const u of [-1.33,-.51,.51,1.33])
-      block('metal',u,side*1.2,.68,.068,.067,1.9,'#94a99d');
-    for(const v of [-.43,.43])block('metal',side*1.33,v,.68,.068,.059,1.9,'#94a99d');
-    for(let i=0;i<4;i++){
-      block('metal',0,side*1.24,2.16+i*.093,2.76,.131,.031,'#a5b2a1');
-      block('metal',1.36*side,0,2.16+i*.093,.131,2.56,.031,'#a5b2a1');
-    }
-    wall([x-1.59,z+side*1.62],[x+1.59,z+side*1.62]);
-    wall([x+side*1.59,z-1.62],[x+side*1.59,z+1.62]);
-  }
-  block('plain',0,0,2.56,2.89,2.56,.47,'#d4d3bd');
-  block('metal',0,0,3.02,4.67,4.46,.13,'#606c5e');
-  block('plain',0,0,3.15,4.73,4.54,.11,'#e2ddcc');
-  block('metal',0,-.44,3.26,2.86,1.12,.68,'#587260');
-  block('metal',0,.1,3.47,3.23,2.41,.15,'#668468',.27);
-  // Openwork folding leaves with a gilt diamond set at each centre.
-  for(const side of [-1,1]){
-    const u=side*1.77;
-    block('plain',u,1.75,-1,.52,.56,3.86,cream);
-    for(const t of [.15,2.51,2.81])block('plain',u,1.75,t,.66,.67,.13,'#d5cdbb');
-    for(const t of [.23,1.91,2.06])block('metal',u,.65,t,.084,1.84,.051,ink);
-    for(let j=0;j<11;j++)block('metal',u,-.25+j*.18,.23,.037,.037,1.97,ink);
-    for(const a of [-1,1])for(const b of [-1,1])
-      block('metal',u+.068,.65+.225*a,1.06+.225*b-.321,.043,.046,.642,'#c7aa68',a*b*Math.PI/4);
-  }
-  block('metal',2.49,2.08,-.91,.36,.39,2.11,'#dca928');
-  block('metal',2.49,2.08,1.18,.39,.41,.11,ink);
-  for(let i=0;i<11;i++)block('metal',2.49+.056*i,2.08,1.29+.32*i,
-    .09,.092,.326,i%3===2?'#ac3526':cream,0,-.173);
-  wall([x-1.98,z+1.75],[x+2.69,z+2.08]);
-  const u=-1125.34,v=202.6,Y=ground(u,v);
-  box('metal',u,Y-.21,v,.072,2.9,.072,'#a1a09b');
-  put('metal',new T.CylinderGeometry(.394,.394,.07,32).rotateZ(Math.PI/2),u,Y+2.37,v,'#2364ab');
-  wall([u-.065,v],[u+.065,v]);
-  box('white',u+.046,Y+2.08,v,.022,.56,.085,cream);
-  for(const side of [-1,1])box('white',u+.046,Y+2.37,v+.085*side,.022,.298,.072,cream,0,-side*.65);
-  for(let j=0;j<11;j++){
-    plants.push({x:u-.18-j*.51,z:200.13,k:2,s:.52,c:j%2?[1.2,.72,.54]:[1.35,1.63,.71]});
-  }
-}
-
 function bollards({ground,box,wall}){
   const posts=Array.from({length:10},(_,i)=>[-1125,147.4+4.58*i]);
-  posts.push([-1138.4,203.88],[-1129.4,203.88],[-1126.7,203.88],[-1123.99,203.88]);
   for(const [x,z] of posts){
     const y=ground(x,z);
     for(let j=0;j<5;j++){
@@ -338,7 +288,7 @@ export function makeShanPark(env,sites){
   drains(e,deck);
   colonnade(e,deck);
   marker(e,plants);
-  gate(e,plants);
+  makeGates(e,plants);
   bollards(e);
   return plants;
 }

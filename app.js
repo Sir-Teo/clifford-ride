@@ -962,7 +962,7 @@ const surf=(x,z)=>{
     D.mingdu?Math.max(mingduGateLift(x,z),mingduLift(x,z,W.ground)):0,
     D.huoli?Math.max(gateLift(x,z),huoliLift(x,z,W.ground)):0,
     D.breeze?breezeLift(x,z,W.ground):0,
-    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1260&&x<1450&&z>195&&z<395))?shoreGround.lift(x,z):0,
+    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1450&&z>195&&z<395))?shoreGround.lift(x,z):0,
     equGround&&x>120&&x<550&&z>90&&z<369?equGround.lift(x,z):0,
     D.aqu&&x>619&&x<1164&&z> -580&&z< -43?aquLift(x,z,D.aqu.sites,ground):0,
     D.bqu&&x>607&&x<852&&z> -373&&z<85?bquLift(x,z,D.bqu.sites,ground):0,
@@ -1101,6 +1101,7 @@ clearLobbyApproaches(W.tops,items);
 // The 7–9 palms and scooters stand on the islands beyond the through
 // walk. Keep the generic clearance test for automatically placed items.
 items.push(...eastGarden);
+if(shoreGround)items.push(...shoreGround.scooters);
 clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));

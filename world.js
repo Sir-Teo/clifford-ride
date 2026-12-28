@@ -134,6 +134,7 @@ import {westModel} from './west.js';
 import {estatesSchoolModel} from './estates-school.js';
 import {cultureClubModel} from './culture-club.js';
 import {hilltopModel} from './hilltop.js';
+import {schoolTerrain} from './yuxiu-grade.js';
 import {yuxiuModel} from './yuxiu.js';
 import {fireStationModel} from './fire-station.js';
 import {serviceHallModel} from './service-hall.js';
@@ -296,7 +297,8 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
-  if(D.springApproach){
+  if(D.yuxiu?.school)schoolTerrain(terr,grid);
+  else if(D.springApproach){
     // Uncover the school pavement beside the raised athletic field.
     terr.campus=refine(grid,-1114,128,9,65,(x,z,h)=>{
       const y=grid(-1114,z)+.014*(x+1114);
@@ -762,10 +764,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -1423,14 +1425,15 @@ export function makeBuildings(){
       // planted beds. Preserve the atlas cursor on all other sides.
       const noShop=mingdu?.[i].gateWall;
       const entry=lobby?.edge===i,retail=shop&&!entry&&!noShop;
-      const k=entry||retail?1:0,y0=hi+fh*k;
-      W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+      const portico=entry&&lobby.horizon;
+      const k=portico?2:entry||retail?1:0,y0=hi+fh*k;
+      if(!portico)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(academy&&academyWall(academy,a,b)){
         W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#efece2'));
         continue;
       }
       if((diewu||qingyi||cuiyi)&&hi-lo>1.85)hillsideBase({buf,lin,ground},{a,b,hi,elevation,stone});
-      if(entry)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
+      if(entry&&!portico)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(yihu&&(yihu.edges[i].front||yihu.edges[i].end)){
         if(!entry)W(Q,hi,hi+fh,0,L/3,0,fh/3,stone);
         if(yihu.edges[i].end)W(Q,hi+fh,top,0,L/3,0,(top-hi-fh)/3,tint.map(k=>k*.51));

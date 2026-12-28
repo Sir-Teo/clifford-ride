@@ -44,7 +44,9 @@ test('compact doors match the existing 14 and 12 tower groups and connect to the
   for(const {lobby:e} of towers){
     const x=e.x-e.apron*e.dz,z=e.z+e.apron*e.dx;
     assert.ok(onShoreWalk(x,z));
-    assert.ok(!onShoreWalk(x+2*e.dx,z+2*e.dz));
+    const gap=e.horizon?6:2;
+    if(e.horizon)assert.ok(onShoreWalk(x+3*e.dx,z+3*e.dz));
+    assert.ok(!onShoreWalk(x+gap*e.dx,z+gap*e.dz));
     const hit=nearRoad(x,z);
     assert.ok(hit.e>=0&&hit.e<1,JSON.stringify([e.name,hit.e]));
     assert.ok(!tops.some(t=>W.inside(t.p,x,z)));

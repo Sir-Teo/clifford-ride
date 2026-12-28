@@ -46,6 +46,8 @@ Cross from [the 迎风阁 stop to the tree landing](breeze-landing.md). At the o
 
 Follow [the crossing between 山泉居 and 毓秀小学](spring-approach.md) past the notice board and green shelter. On 福宁路, compare [the A区 fork](funing-inner.md), [the D区 park façades](dqu-park.md) and [the homes facing the kindergarten](dqu-nursery.md).
 
+Turn into [either 山泉居 gate](shan-gates.md) for the iron leaves and curved green roofs. Across the street, [the school drive and playing fields](yuxiu-evidence.md) share the approach with [祈福半山幼儿园](hilltop.md). On the east side of the estate, compare [the paired doors on 天湖居 1–3座](horizon-west.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

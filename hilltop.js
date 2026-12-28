@@ -1,6 +1,7 @@
 // 祈福半山幼儿园, uphill from 晋景路. See docs/hilltop.md for the
 // projected roofs and the inferred height of the smaller return.
 import * as T from './lib/three.module.min.js';
+import {forecourt} from './yuxiu-grade.js';
 import {wallSeed} from './architecture.js';
 
 const name='祈福半山幼儿园',rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
@@ -17,13 +18,13 @@ export function hilltopModel(data){
   return {...data,hilltop:{plan}};
 }
 
-const entry=34.98,upper=29.1;
+const entry=forecourt+1.01,upper=28.15;
 const slabs=[
   [-1010,17,-984,37,23.3],[-1010,39,-982,56,26.65],
   [-1006,69,-984,88,entry],[-1010,88,-1006,103,entry],
   [-1010,103,-958,112,entry],[-968,98,-958,103,entry],
   [-958,105,-941,112,entry],[-942,80,-941,105,entry],
-  [-983,72,-958,78,30.7],[-958,72,-941,80,27.2]
+  [-983,72,-958,78,28.12],[-958,72,-941,80,27.2]
 ];
 const beds=[[-1004.8,110.5,-971,111.58],[-966,110.5,-943,111.58],
   [-1009.7,89,-1008.7,103],[-957,73,-943,74.8]];
@@ -40,7 +41,7 @@ export function hilltopBlocked({x,z}){
   return (x>=-1016&&x<=-975&&z>=13&&z<64)||
     (x>=-1017&&x<=-933&&z>=64&&z<=Math.min(116,97.5+.17*(x+1114)));
 }
-const stepY=[34.83,34.68,34.53,34.38,34.25,34.13];
+const stepY=[.15,.30,.45,.60,.73,.85].map(d=>entry-d);
 export function hilltopLift(x,z,ground){
   if(x< -1010||x> -941||z<17||z>114.94)return 0;
   for(const [a,b,c,d,y] of slabs)if(x>=a&&x<=c&&z>=b&&z<=d)return y-ground(x,z);
@@ -48,7 +49,7 @@ export function hilltopLift(x,z,ground){
     const i=Math.floor((z-112)/.33);
     if(i<stepY.length)return stepY[i]-ground(x,z);
     const w=(114.94-z)/(114.94-112-.33*stepY.length);
-    return .095+Math.max(0,34.12-.095-ground(x,z))*w;
+    return .095+Math.max(0,stepY.at(-1)-.105-ground(x,z))*w;
   }
   return 0;
 }
@@ -174,10 +175,10 @@ function yards(e){
   fence(e,-941,111.91,-941,80,entry);
   fence(e,-984,69,-984,78,entry);
   fence(e,-1006,69,-1006,88,entry);
-  fence(e,-983,72,-958,72,30.7);
+  fence(e,-983,72,-958,72,28.12);
   fence(e,-958,72,-941,72,27.2);
-  fence(e,-983,72,-983,78,30.7);
-  fence(e,-958,72,-958,78,30.7);
+  fence(e,-983,72,-983,78,28.12);
+  fence(e,-958,72,-958,78,28.12);
   fence(e,-941,72,-941,80,27.2);
   // Curved shade above the west court, sprung from the outer pair
   // of long beams. The pale roof, not the supports, is visible overhead.
@@ -211,7 +212,7 @@ function yards(e){
 function path(e){
   const left=-1009.6,right=-1005.8;
   stepY.forEach((y,i)=>{
-    e.box('pave',-1007.7,33.13,112+(i+.5)*.33,3.8,y-33.13,.33,'#d5cec1');
+    e.box('pave',-1007.7,entry-1.85,112+(i+.5)*.33,3.8,y-entry+1.85,.33,'#d5cec1');
     e.box('plain',-1007.7,y,112+(i+.91)*.33,3.8,.009,.06,white);
   });
   const vert=(x,z)=>[x,e.ground(x,z)+hilltopLift(x,z,e.ground),z];

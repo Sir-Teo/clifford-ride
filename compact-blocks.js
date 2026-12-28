@@ -4,6 +4,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {horizonWest} from './horizon-west.js';
 import {compactYihu} from './lake-towers.js';
 import {compactHuoli} from './huoli-fronts.js';
 import {compactWonderland} from './compact-wonderland.js';
@@ -334,7 +335,8 @@ export function compactBlocks(tops,env){
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
-      const bottom=Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      const portico=i===9&&st===2&&floors===17&&D?.shore&&horizonWest(t.name,p);
+      const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
       if(house){
         const face=rowWall(house,i,seed);
         (face?B:R).quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,face?.uv??plaster,

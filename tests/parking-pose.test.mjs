@@ -216,7 +216,7 @@ test('Yuxiu cars sit across the sloping grass blocks and ignore the cut-out corn
       largest=Math.max(largest,Math.abs(h-y));
     }
   });
-  assert.ok(roll>.07,roll);
+  assert.ok(roll>.011&&roll<.018,`car roll ${roll}`);
   assert.ok(largest<.04,largest);
 });
 

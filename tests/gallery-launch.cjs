@@ -54,7 +54,7 @@ async function launch(browser,view,quality,night){
       kycourtyard:[-257.2,15.55,837.5,'#kywalk',-290.6,837.15],
       firebays:[-455,17.199,893,'#firecourt',-461.6,859],
       estatesgrove:[-688,14.85,-61,'#estatesdrive',-688,-112],
-      yuxiubays:[-1099,30.56,105.6,'#yuxiuclimb',-1118,102.35],
+      yuxiubays:[-1099,28.14,105.6,'#yuxiuclimb',-1118,102.35],
       serenityline:[1171.7,35.81,209.5,'#serenity',1171.17,208.75],
       tennisnet:[675,32.42,-393,'#tenniscourt',699.5,-382.5],
       fulinsigns:[613.5,35.514,-207.7,'#fulin11',659,-208.69],

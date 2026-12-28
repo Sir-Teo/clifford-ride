@@ -20,10 +20,22 @@ Three Baidu Street View panoramas trace the route up from 晋景路. They docume
 
 The game uses the aerial footprints, existing road and sports fields as anchors. Heights, distances and the length of the east return are estimates. The panorama coordinates in the links are Baidu map coordinates. No source tiles are distributed.
 
+## View across the sports ground
+
+From the [south end of the track](https://map.baidu.com/@12615319.07,2611166.67,19z#panoid=09004800011705031026227959B&panotype=street&heading=102&pitch=0&l=19&tn=B_NORMAL_MAP) the pitch, small side goals and lower windows of the pale hall are all visible above the roadside planting. A dark stone wall holds up the bank behind the far lane. The [next position north](https://map.baidu.com/@12615319.91,2611179.14,19z#panoid=09004800011705031026258239B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) shows the change from track to court. The [court-side view](https://map.baidu.com/@12615319.48,2611186.48,19z#panoid=09004800011705031026342909B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP) shows dark green offset supports and backboards. Four courts, eight baskets and four small practice frames are the model’s interpretation of the visible rows. The markings and equipment dimensions are estimates.
+
+At the school end of the drive, look past the electronic board. A second 5 sign stands by the scooters, small trees and hedge. The white wall closes the far end of the lane. The photo shows a row of two-wheelers. The game uses 18 scooters with estimated spacing, colours and headings. The steps behind the lodge descend to the court. Their six treads and the handrail positions are estimates. The continuous walk to their east leads under the classroom arcade.
+
+## Matching heights
+
+Baidu reports a camera height of 2.32 m for the three drive panoramas. Its Z values increase from [22.40](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800011705031026521599B&from=PC) to [22.97](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800011705031027002719B&from=PC) to [23.65](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800011705031027139539B&from=PC). This suggests a rise of about 1.25 m. The absolute elevations are uncertain, so the fit uses only that change and the street sight lines.
+
+The [local terrain](../yuxiu-grade.js) keeps both playing surfaces on a common 26.52 m base in the game. The drive rises about 1.26 m between the pavement cut and the school gate. A second small grid supports the eastern end of the lane above the wooded slope. The stone face south of the track carries roughly 2 to 2.6 m of the rise to the bank. Its profile tapers away from the pitch. The hall walk climbs to the existing southern opening, passing a level landing at the door. Both graphics modes share the grade, steps, planting, court markings and the two [Hilltop Kindergarten](hilltop.md) wings. The public road alignments and original footprint records are unchanged.
+
 ## Geometry and limits
 
 The [game export](../data/world.json) supplies both rings, in local decimetres. Record 5772 spans 64 × 52 m with a 34 × 24 m courtyard. Its four-metre southern slot remains open at ground level. A roof crossing above this passage is inferred from the aerial. The upper-floor galleries face the court. The positions of stair bays, ground-floor glazing and shading remain estimates. The light roof of record 5767 follows its original 35 × 22 m outline. The model retains two levels, with the interior use unresolved.
 
-The 84 × 48 m athletics patch now has its goals on the long axis. Four courts occupy the 73 × 28 m strip directly to the north. Track lane count, field markings, poles and fence heights are approximations. The drive climbs from the west towards the two schools. The model smooths only the local terrain samples east of the road to avoid a cross-slope caused by the original field terrace. The street alignment stays unchanged. The path through the campus is a game route. Public access has not been verified.
+The 84 × 48 m athletics patch now has its goals on the long axis. Four courts occupy the 73 × 28 m strip directly to the north. Track lane count, field markings, poles and fence heights are approximations. The drive climbs from the west towards the two schools. The path through the campus is a game route. Public access has not been verified.
 
-[Geometry](../yuxiu.js) · [Ride](../yuxiu-ride.js) · [Clearance tests](../tests/yuxiu.test.mjs) · [Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+[Geometry](../yuxiu.js) · [Field](../yuxiu-field.js) · [Grade tests](../tests/yuxiu-grade.test.mjs) · [Ride](../yuxiu-ride.js) · [Clearance tests](../tests/yuxiu.test.mjs) · [Map data © OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

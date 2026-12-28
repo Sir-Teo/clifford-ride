@@ -44,10 +44,10 @@ test('Five teaching levels and a separate low hall retain the full outline and r
   assert.ok(!W.inside(tops[0].p,-968,151)&&!W.inside(tops[0].p,-968,174));
   assert.ok(W.inside(tops[0].p,-990,151));
   assert.ok(boxes.length>500&&panels.dquPane.nv>400);
-  assert.ok(signs.some(([s,x,y])=>s==='番禺毓秀小学'&&x< -1000&&y>52));
+  assert.ok(signs.some(([s,x,y])=>s==='番禺毓秀小学'&&x< -1000&&y>tops[0].top-3));
   for(const [,x,y,z,w,h,d] of boxes)assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
   for(const [,x,y,z,r] of shapes)assert.ok([x,y,z,r].every(Number.isFinite)&&r>0);
-  assert.ok(boxes.some(([,x,y,z,w,h])=>x===-968&&z===171&&y>37&&w>=4&&h>10));
+  assert.ok(boxes.some(([,x,y,z,w,h])=>x===-968&&z===171&&y>tops[0].lo+3.6&&w>=4&&h>10));
   assert.equal(plants.filter(t=>t.k===0&&t.s>1.4).length,2);
 });
 test('An unobstructed wheel line runs up from the west and under the south portal',()=>{
@@ -105,6 +105,8 @@ test('The new driveway mesh meets the regraded pavement without altering a singl
   const {edge,nx,H}=W.terr;
   const grid={...W.terr,H:Float32Array.from(data.terrain.h,n=>n/20)};
   assert.ok(springGrade(W.D,grid,W.box));
+  // The 116 row holds the shared drive shoulder before the cell is cut.
+  grid.H[(edge.j+3)*nx+edge.i+1]=26.44;
   assert.equal(edge.rows.length,4);
   const mesh=W.terrainGeometry(W.terr,W.box);
   const p=mesh.attributes.position,idx=mesh.index.array;

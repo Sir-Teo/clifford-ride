@@ -1,11 +1,38 @@
 // Shared school approach off 晋景路. The May 2017 panoramas show three
 // distinct strips: separated walking lane, concrete drive, grass pavers.
+import {forecourt,stage} from './yuxiu-grade.js';
 const pi=Math.PI,steel='#afb6b7',white='#e5e7e5',dark='#292a2c',yellow='#eaa731',blue='#15417c';
 export const center=x=>103+(x+1114)*.173;
 const bay=(x,d)=>[x,center(x)+d];
 export const parking=[bay(-1100,3.9),bay(-1100,9.3),bay(-1039,9.3),bay(-1039,3.9)];
-export const drive=[[-1114.5,98],[-1114.5,108],[-1016,126],[-1005,126],[-1005,116]];
+export const drive=[[-1114.5,98],[-1114.5,108],[-1016,126],[-1005,126],[-1005,114.95],[-1010,114.95]];
 export const eastWalk=[[-1005,112.05],[-1005,125.99],[-941,125.99],[-941,112.05]];
+
+const scooters=Array.from({length:18},(_,j)=>({
+  x:-993.55+1.27*j+(j>=11?2.6:0),z:122.63+.13*Math.sin(j*2),
+  s:.36+.155*Math.cos(j*3.7)+(j%4===2?pi:0)
+}));
+
+// Bake contact into this same concrete sheet. The two dark centres
+// match the tread offsets used by poseParkedCars, even for reversed bikes.
+function scooterShade(g,x,z){
+  const shade=g.createRadialGradient(0,0,0,0,0,1);
+  shade.addColorStop(0,'rgba(22,22,24,.82)');
+  shade.addColorStop(.5,'rgba(24,24,26,.43)');
+  shade.addColorStop(1,'rgba(26,26,28,0)');
+  g.fillStyle=shade;
+  function mark(t,w,d,a){
+    g.save();g.translate(0,t);g.scale(w,d);
+    g.globalAlpha=a;g.fillRect(-1,-1,2,2);g.restore();
+  }
+  for(const bike of scooters){
+    g.save();g.translate(bike.x-x,bike.z-z);g.rotate(-bike.s);
+    mark(0,.58,1.3,.77);
+    mark(.662,.174,.265,1);
+    mark(-.57,.174,.265,1);
+    g.restore();
+  }
+}
 
 function concrete({patch,speck}){
   function paint(x,z,X,Z,shape,bays=false){
@@ -58,7 +85,10 @@ function concrete({patch,speck}){
       }
       g.restore();
       speck(g,w,d,Math.floor(w*d*7),.046);
+      if(shape===eastWalk)scooterShade(g,x,z);
     },bays?.125:.105,.94,false);
+    if(shape===eastWalk&&mesh?.userData)mesh.userData.parkingSurface=(x,z)=>
+      x>=-1005&&x<=-941&&z>=112.05&&z<=125.99;
     if(bays&&mesh?.userData)mesh.userData.parkingSurface=(x,z)=>
       x>=-1100&&x<=-1039&&z>=center(x)+3.9&&z<=center(x)+9.3;
   }
@@ -66,6 +96,37 @@ function concrete({patch,speck}){
   paint(-1005,112,-941,126,eastWalk);
   paint(-1100,109,-1039,126,parking,true);
 }
+function five({cyl,sign},x,z,y){
+  cyl('metal',x,y,z,.042,2.61,steel,8);
+  sign('',x-.09,y+2.36,z,-pi/2,.77,.77,{glow:0,draw(g,w,h){
+    for(const [r,c]of [[.49,'#ad2823'],[.394,'#fff']]){
+      g.fillStyle=c;g.beginPath();g.arc(w/2,h/2,r*w,0,2*pi);g.fill();
+    }
+    g.fillStyle='#24272b';g.font='bold '+h*.64+'px sans-serif';g.fillText('5',w/2,h*.537);
+  }});
+}
+
+function schoolReturn(env,plants){
+  const {box,ground,solid,lin}=env;
+  // The far end of the concrete lane meets a low white wall. The
+  // May photo shows a single line of two-wheelers below a lighter hedge.
+  const end=-940.96,z=119,y=ground(end,z);
+  box('plain',end,y-.76,z,.27,2.69,14.2,white);
+  box('plain',end,y+1.93,z,.32,.1,14.28,'#f7f5ea');
+  for(let i=0;i<5;i++)box('plain',end-.04,y-.15,112+i*3.5,.31,2.12,.34,white);
+  solid(end,z,.34,14.2);
+  five(env,-994.9,121.49,ground(-994.9,121.49)+.1);
+  solid(-994.9,121.49,.1,.1);
+  for(let j=0;j<10;j++){
+    const x=-993.3+4.89*j,z=124.78;
+    box('hedge',x,ground(x,z)+.11,z,4.93,.71+Math.sin(j)*.08,1.91,[.98,1.12,.7]);
+    plants.push({k:0,x,z,s:.61+.06*Math.sin(j),growth:1.12});
+  }
+  solid(-971.3,124.78,48.9,1.91);
+  const paints=['#383c43','#383c43','#603436','#e9e5da','#44587c','#2a2d34'];
+  for(const [j,bike]of scooters.entries())plants.push({...bike,k:5,c:lin(paints[j%6])});
+}
+
 function entry({box,cyl,ground,sign,solid,walls}){
   // Open swing arms, paired manual pivots, 5 km/h disc.
   const x=-1103.7;
@@ -83,13 +144,7 @@ function entry({box,cyl,ground,sign,solid,walls}){
     box('metal',x,y+4.6,z-s*.61,.21,.04,.16,dark);
   }
   const z=center(x)+4.18,y=ground(x,z)+.1;
-  cyl('metal',x,y,z,.042,2.61,steel,8);
-  sign('',x-.09,y+2.36,z,-pi/2,.77,.77,{glow:0,draw(g,w,h){
-    for(const [r,c]of [[.49,'#ad2823'],[.394,'#fff']]){
-      g.fillStyle=c;g.beginPath();g.arc(w/2,h/2,r*w,0,2*pi);g.fill();
-    }
-    g.fillStyle='#24272b';g.font='bold '+h*.64+'px sans-serif';g.fillText('5',w/2,h*.537);
-  }});
+  five({cyl,sign},x,z,y);
   const a=-1110.82,b=-1018,d=-2.85,span=(b-a)/25;
   walls.push([...bay(a,d),...bay(b,d)]);
   for(let i=0;i<=25;i++){
@@ -126,7 +181,7 @@ function badge(sign,x,y,z,a,d){
 
 function gate({box,cyl,sign,ground,solid,buf,lin:colour},plants){
   // Tiled west lodge, repeat the transom pattern on its return.
-  const x=-1018.2,z=124.13,y=33.22;
+  const x=-1018.2,z=124.13,y=forecourt+.17;
   box('plain',x,y-.9,z+1.91,4.64,4.74,3.82,white);
   box('plain',x,y+3.84,z+1.91,4.74,.095,3.92,'#c9c8bf');
   solid(x,z+1.91,4.64,3.82);
@@ -168,24 +223,24 @@ function gate({box,cyl,sign,ground,solid,buf,lin:colour},plants){
   // Stepped name wall, school emblem disk and small palms at the back.
   for(let i=0;i<11;i++){
     const x=-1005.15+i*.48;
-    box('plain',x,32.67,124.53,.481,2.82+.19*Math.cos(i*.62),.74,white);
+    box('plain',x,forecourt-.69,124.53,.481,2.82+.19*Math.cos(i*.62),.74,white);
   }
   solid(-1002.75,124.53,5.28,.74);
-  sign('番禺毓秀小学',-1003.18,34.69,124.12,pi,3.67,.69,{fg:'#7d292c',fill:.83,glow:0});
-  sign('Panyu Yuxiu Primary School',-1003.18,34.27,124.12,pi,3.64,.25,{fg:'#28473c',glow:0});
-  badge(sign,-1000.78,34.61,124.11,pi,.67);
+  sign('番禺毓秀小学',-1003.18,forecourt+1.33,124.12,pi,3.67,.69,{fg:'#7d292c',fill:.83,glow:0});
+  sign('Panyu Yuxiu Primary School',-1003.18,forecourt+.91,124.12,pi,3.64,.25,{fg:'#28473c',glow:0});
+  badge(sign,-1000.78,forecourt+1.25,124.11,pi,.67);
   for(const x of [-1001,-1003.7])plants.push({x,z:125.53,k:1,s:.51});
-  box('hedge',-1019.53,33.02,123.64,5.93,.87,.72,[.54,.58,.48]);
+  box('hedge',-1019.53,forecourt-.03,123.64,5.93,.87,.72,[.54,.58,.48]);
   for(let x=-1022;x< -1016.5;x+=.76)plants.push({x,z:123.58,k:2,s:.65});
   // The glazed shelter is behind the concertina gate, over the threshold.
   for(const X of [-1015.57,-1005.54]){
-    box('metal',X,32.96,127.3,.124,3.05,.124,steel);
+    box('metal',X,forecourt-.15,127.3,.124,3.05,.124,steel);
     solid(X,127.3,.124,.124);
   }
   for(const s of [-1,1]){
-    box('lobbyGlass',-1010.56,36.06,127.3+s*.77,10.52,.093,1.61,'#417488',0,.23*s);
-    for(let j=0;j<=7;j++)box('metal',-1015.81+j*1.5,36.16,127.3+s*.77,.083,.08,1.61,steel,0,.23*s);
-    box('metal',-1010.56,35.83,127.3+s*1.55,10.67,.15,.094,steel);
+    box('lobbyGlass',-1010.56,forecourt+2.95,127.3+s*.77,10.52,.093,1.61,'#417488',0,.23*s);
+    for(let j=0;j<=7;j++)box('metal',-1015.81+j*1.5,forecourt+3.05,127.3+s*.77,.083,.08,1.61,steel,0,.23*s);
+    box('metal',-1010.56,forecourt+2.72,127.3+s*1.55,10.67,.15,.094,steel);
   }
   // Yellow and purple parasol just outside the guard's window.
   const u=-1015.98,v=123.69,h=ground(u,v)+.1,sheet=buf('plain',u,v);
@@ -209,8 +264,8 @@ function gate({box,cyl,sign,ground,solid,buf,lin:colour},plants){
 // Distinct white corner and blue/gold relief on the end of the north
 // classroom wing. Interpret the open book and science motifs in paint.
 function endWall({box,sign}){
-  box('plain',-1000.43,35.41,130.04,.44,17.67,8.1,white);
-  sign('',-1000.69,44.18,130.04,-pi/2,8.15,17.82,{glow:0,draw(g,w,h){
+  box('plain',-1000.43,stage+1.62,130.04,.44,17.67,8.1,white);
+  sign('',-1000.69,stage+10.39,130.04,-pi/2,8.15,17.82,{glow:0,draw(g,w,h){
     g.scale(w/8,h/18);
     const line=(c,d,...points)=>{
       g.strokeStyle=c;g.lineWidth=d;g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.stroke();
@@ -239,20 +294,20 @@ function endWall({box,sign}){
   }});
   // Recessed shadow of the stair landing and a parapet sign facing west.
   for(let i=0;i<4;i++){
-    const y=38.03+3.56*i;
+    const y=stage+4.24+3.56*i;
     box('plain',-1000.53,y,136,.29,3.56,3.92,'#373c3f');
     for(const t of [1.21,1.31])box('metal',-1000.72,y+t,136,.046,.045,3.85,'#2a2826');
     for(const t of [-1,1])box('plain',-1000.62,y,136+t*1.97,.18,3.56,.17,white);
     box('plain',-1000.69,y,136,.25,1.17,3.92,'#d4d6d7');
   }
-  box('plain',-1000.51,51.02,144.4,.45,2.44,13.29,white);
-  sign('番禺毓秀小学',-1000.78,52.41,145.4,-pi/2,9.65,1.37,{fg:'#ab692e',fill:.84,glow:0});
-  badge(sign,-1000.78,52.2,139.72,-pi/2,1.79);
-  sign('Panyu Yuxiu Primary School',-1000.78,51.51,145.4,-pi/2,10.3,.61,{fg:'#396047',glow:0});
+  box('plain',-1000.51,stage+17.23,144.4,.45,2.44,13.29,white);
+  sign('番禺毓秀小学',-1000.78,stage+18.62,145.4,-pi/2,9.65,1.37,{fg:'#ab692e',fill:.84,glow:0});
+  badge(sign,-1000.78,stage+18.41,139.72,-pi/2,1.79);
+  sign('Panyu Yuxiu Primary School',-1000.78,stage+17.72,145.4,-pi/2,10.3,.61,{fg:'#396047',glow:0});
 }
 
 export function schoolDrive(env,plants){
-  concrete(env);entry(env);gate(env,plants);endWall(env);
+  concrete(env);entry(env);gate(env,plants);endWall(env);schoolReturn(env,plants);
   const {box,ground,solid,cyl}=env;
   for(const x of [-1107,-1074,-1041,-1017.42]){
     const z=x===-1017.42?123.34:center(x)-5.45,y=ground(x,z),s=x===-1017.42?-1:1;
@@ -293,7 +348,7 @@ export function schoolDrive(env,plants){
     box('white',x-.115+Math.cos(.59)*u,y+1.71+.445*i,z-.171-Math.sin(.59)*u,
       .245,.27,.034,(i+j)%4===0?'#702630':'#882332',.59);
   }
-  box('hedge',x,33.27,z,4.72,.74,1.6,[.65,.85,.51],.59);
+  box('hedge',x,y-.08,z,4.72,.74,1.6,[.65,.85,.51],.59);
   for(let i=0;i<9;i++)plants.push({x:x+(i-4)*.42,z:z-.6-(i-4)*.28,k:2,s:.88});
   solid(x,z,3.57,2.45);
 }

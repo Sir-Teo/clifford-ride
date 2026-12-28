@@ -10,4 +10,6 @@ Esri World Imagery at zoom 19 provided a roof reference north of the primary sch
 
 The name faces the west approach by inference from the corner photo. The cover is interpreted as a barrel shade over the smaller court. The two green surfaces to the north are represented as a play terrace and a striped mini pitch. Their exact markings, goals, access stairs, planting and retaining structures are estimates. The surrounding wooded boundary is approximate. No source photographs, tiles or school artwork are included in the model.
 
-The terrain falls about 14 m between the southwest and northeast ends of the teaching bar. Separate raised surfaces and the stepped approach preserve the existing ground and keep the uphill lane open. Run `node --test tests/hilltop.test.mjs` to check overlay guards, roof area, road and driveway clearance, terrace heights and geometry.
+The two wings and their six-step entrance share the [Yuxiu drive grade](yuxiu-evidence.md#matching-heights) in both graphics modes. The main landing stands about a metre above the concrete lane. The older play terrace and mini pitch retain their original levels. The game terrain falls about 8 m from the high part of the teaching bar to its northeast corner. Raised slabs support the classrooms and play spaces over this estimated slope.
+
+Run `node --test tests/hilltop.test.mjs tests/yuxiu-grade.test.mjs` to check roof area, road and driveway clearance, terrace heights and the connection to the school lane.

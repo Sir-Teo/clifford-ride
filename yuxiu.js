@@ -1,7 +1,9 @@
 // 毓秀小学, 晋景路. Metres in the ride's east/south axes.
 // The teaching block and the detached south hall retain the two mapped rings.
 import {drive,parking,eastWalk,schoolDrive} from './yuxiu-drive.js';
-import {preserveWest} from './terrain-edge.js';
+import {ground} from './road-surface.js';
+import {courtSteps,courtStepLift,schoolCourts,practiceFrames,southBank} from './yuxiu-field.js';
+import {schoolDriveGrade,stage,gym} from './yuxiu-grade.js';
 const hash=a=>a?.reduce((h,v)=>Math.imul(h,31)+v|0,0);
 export function yuxiuModel(data,terrain,box){
   const school=data.buildings?.[5772],hall=data.buildings?.[5767];
@@ -11,29 +13,18 @@ export function yuxiuModel(data,terrain,box){
     hash(data.roads?.[474]?.[5])!==-959827168||
     !data.sport?.some(s=>s.join(',')==='track,-1097,164,-1013,212')||
     !data.sport?.some(s=>s.join(',')==='courts,-1095,132,-1022,160'))return data;
-  // The field terrace in the coarse elevation grid used to extend halfway
-  // across the drive. Keep the road and sidewalk west of x = −1111 unchanged.
-  if(terrain?.step===12&&box?.[0]===-2350&&box[2]===-1900){
-    const {H,nx}=terrain;
-    preserveWest(terrain,(-1114-box[0])/12,(80-box[2])/12,4,.25);
-    for(const [i,h] of [28.4,29.92,31.38,32.61,33.05,33.05,33.05].entries()){
-      const x=-1102+i*12;
-      for(const z of [92,104,116]){
-        if(z===92&&x> -1066)continue;
-        H[(z-box[2])/12*nx+(x-box[0])/12]=h+(z-104)*(x< -1066?.016:0);
-      }
-    }
-  }
+  if(terrain?.step===12&&box?.[0]===-2350&&box[2]===-1900)schoolDriveGrade(terrain,box);
   return {...data,yuxiu:{school,hall}};
 }
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
-const walks=[rect(-1016,126,-1000,183),rect(-1016,178,-944,186),
+const walks=[[[-1015,126],[-1015,132],[-1016,132],[-1016,183],[-1000,183],[-1000,126]],
+  rect(-1016,178,-944,186),
   rect(-970,161,-966,178),rect(-985,140,-951,164),rect(-976,185,-970,222)];
-const beds=[rect(-1009,145,-1004,167),rect(-1002,189,-978,201),
+const beds=[rect(-1009,145,-1004,167),rect(-1002,189,-979,201),
   rect(-984.3,141,-977,143.3),rect(-959,141,-951.7,143.3)];
 function canopy(){
   const plants=[{x:-1022,z:126,k:0,s:1.46},{x:-996,z:124.3,k:0,s:1.52}];
-  for(let x=-1095;x<=-985;x+=8.9)plants.push({x,z:217,k:0,s:.75+.12*Math.sin(x)});
+  for(let x=-1095;x<=-985;x+=8.9)plants.push({x,z:220.25,k:0,s:.75+.12*Math.sin(x)});
   for(let z=133;z<215;z+=8.6)plants.push({x:-1104,z,k:0,s:.77+.12*Math.cos(z)});
   for(let x=-1098;x<-1021;x+=8.8)plants.push({x,z:106+(x+1114)*.177-10,k:0,s:.83});
   for(let z=132;z<=173;z+=8)plants.push({x:-1003,z,k:0,s:.74});
@@ -45,7 +36,7 @@ export function atYuxiu({x,z}){
     (z>=125||within(eastWalk,x,z)||within(parking,x,z)||x< -992&&z>96+.177*(x+1110)&&z<111+.19*(x+1110));
 }
 
-const first=38.03,pitch=3.56,roof=first+4*pitch,stage=33.79,gym=33.06;
+const first=stage+4.24,pitch=3.56,roof=first+4*pitch;
 const ivory='#e2e4e5',stone='#bba98d',white='#fff9eb',shadow='#635e54',slate='#465456',ochre='#b17343';
 const roomUV=[[.004,.004],[.246,.004],[.246,.246],[.004,.246]];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -146,7 +137,7 @@ function teaching(env){
     box('plain',a,roof,b,w-.02,.04,d-.02,'#847e70');
     // Ground floor is recessed behind the columns. Leave both sides
     // of the four-metre portal accessible, including the daylight court.
-    box('plain',a,27,b,w-4,first-27,d-4,stone);
+    box('plain',a,20,b,w-4,first-20,d-4,stone);
     solid(a,b,w-4,d-4);
     box('plain',a,first-.37,b,w+.025,.37,d+.025,white);
   }
@@ -160,9 +151,9 @@ function teaching(env){
       block(u,base,-.39,.62,stage+.27-base,.62,stone);
       block(u,first-.56,-.39,.83,.2,.86,ivory);
       solid(x,z,.59,.59);
-      block(u,33.88,-1.96,L/n-.82,3.05,.14,'#3f5555','lobbyGlass');
-      block(u,33.86,-1.865,.074,3.1,.07,'#b5c3bf','metal');
-      block(u,36.37,-1.87,L/n-.82,.09,.07,'#b5c3bf','metal');
+      block(u,stage+.09,-1.96,L/n-.82,3.05,.14,'#3f5555','lobbyGlass');
+      block(u,stage+.07,-1.865,.074,3.1,.07,'#b5c3bf','metal');
+      block(u,stage+2.58,-1.87,L/n-.82,.09,.07,'#b5c3bf','metal');
     }
   }
   for(const [i,edge] of outer.entries())classes(env,edge,i,first,4,pitch,false);
@@ -197,7 +188,7 @@ function teaching(env){
 function hall(env){
   const {box,solid}=env;
   const h=4.65,base=gym+4.02;
-  box('plain',-952.5,27,197,35,gym-27,22,'#98836e');
+  box('plain',-952.5,21,197,35,gym-21,22,'#98836e');
   box('plain',-952.5,gym,197,35,base+h-gym,22,ivory);
   solid(-952.5,197,35,22);
   const walls=[[-970,208,-935,208],[-935,208,-935,186],[-935,186,-970,186],[-970,186,-970,208]];
@@ -210,12 +201,12 @@ function hall(env){
       block(x,gym+(entrance?0:1),.06,L/n-.86,entrance?3.37:2.37,.21,'#5b7675','lobbyGlass');
       block(x,gym,.19,.087,3.37,.09,white);
       block(x,gym+2.76,.19,L/n-.81,.088,.09,white);
-      block(j*L/n+.17,30,.07,.35,base+h-30,.43,white);
+      block(j*L/n+.17,21,.07,.35,base+h-21,.43,white);
     }
   }
   box('plain',-971.15,gym+3.68,197,3.2,.28,8.1,white);
   for(const z of [193.73,200.27]){
-    box('metal',-972.25,31,z,.19,gym+3.68-31,.19,slate);
+    box('metal',-972.25,gym-1,z,.19,4.68,.19,slate);
     solid(-972.25,z,.19,.19);
   }
   for(let i=0;i<22;i++)box('metal',-952.5,base+h,186.5+i,34.58,.095,.94,'#fbefda');
@@ -257,7 +248,7 @@ function field({patch,speck,schoolGoal,ground,cyl,solid,ball,box}){
   box('plain',x,y+.24,z,2.1,.33,3.79,ivory);
   cyl('metal',x,y+.57,z,.095,11.21,'#e2e0d8',12,.049);
   ball('metal',x,y+11.8,z,.131,'#e3b053');
-  for(const z of [130,159,214])for(const x of [-1098,-1018]){
+  for(const z of [130,159,214])for(const x of [-1098,z===130?-1023:-1018]){
     const y=ground(x,z);
     cyl('metal',x,y-.2,z,.16,9.7,slate,10,.088);solid(x,z,.29,.29);
     box('metal',x,y+9.19,z,.13,.14,2.3,slate);
@@ -283,6 +274,7 @@ export function yuxiuLift(x,z){
   if(x< -1114.5||x> -934||z<97||z>223)return 0;
   if(x>=-1097&&x<=-1013&&z>=164&&z<=212)return .088;
   if(x>=-1095&&x<=-1022&&z>=132&&z<=160)return .06;
+  if(z>=128&&z<=132&&x>=-1021&&x<=-1015)return courtStepLift(x,z,ground);
   if(within(parking,x,z))return .125;
   if(within(drive,x,z)||within(eastWalk,x,z))return .105;
   return walks.some(p=>within(p,x,z))?.086:0;
@@ -378,6 +370,7 @@ function groundworks(env){
 }
 export function makeYuxiu(env,{school,hall:annex}){
   teaching(env);hall(env);field(env);
+  courtSteps(env);schoolCourts(env);practiceFrames(env);southBank(env);
   for(const [b,lo,top]of [[school,stage,roof+2.76],[annex,gym,gym+9.52]]){
     const p=[];
     for(let i=0;i<b[4].length;i+=2)p.push([b[4][i]/10,b[4][i+1]/10]);
