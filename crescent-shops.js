@@ -33,7 +33,7 @@ function frame(W,a,b){
     for(const dy of [0,h-.68,h])slab(u,y+dy,d+.173,w+.11,.063,.09,white,'metal');
     slab(u,y-.12,d+.19,w+.24,.1,.27,plaster);
   }
-  return {W,p,slab,glass,text,wall,L};
+  return {W,p,slab,glass,text,wall,L,yaw};
 }
 
 // Original poster miniatures. The small print in the source is illegible.
@@ -47,31 +47,128 @@ function menu({slab,W,p},u,y,d,id,w=1.09,h=1.55){
 // climbs five metres along the wall. Estimate a shallow fall towards
 // the low entrance while keeping the original eight step levels.
 export const shopRoof=33.77,shopRise=3.29;
-function display(side,u,y,w,h,n,blue){
-  const {slab,text}=side;
-  slab(u,y-.06,.128,w+.14,h+.12,.18,iron);
-  slab(u,y,.235,w,h,.061,blue?'#195490':'#882c2d','plain');
-  // The wrapping spans multiple panes. Suggest the skyline, packages
-  // and reflection strips without making up discounts or tiny type.
-  const l=u-w/2;
-  for(let i=0;i<11;i++){
-    const H=h*(.184+.42*((i*13)%7)/7);
-    const x=l+w*(.361+.057*i);
-    slab(x,y+h*.146,.277,w*.049,H,.024,
-      (blue?['#7993af','#95aaba','#376282']:['#906050','#b0a391','#473f45'])[i%3]);
-    slab(x,y+h*.146+H,.28,w*.05,.039,.024,'#b9bbb5');
-    for(let j=1;j<5;j++)slab(x,y+h*.142+H*j/5,.292,w*.037,.023,.008,'#c6c4ac');
+// The 2023 Route 1 approach shows glass through the tall red returns
+// beside the palms and a dark mullioned opening nearer the portal.
+// The older 2017 photograph fixes the two widths. The film is too soft
+// to transcribe either sign or assign an occupier to either window.
+function display(side,u,y,w,h,south){
+  const {slab,glass}=side,n=south?7:6;
+  const casing=south?'#d5342a':'#364744',frame=south?'#85312e':'#35424b';
+  const a=w/(n*2);
+  slab(u,y-.124,.126,w+.334,h+.246,.181,frame);
+  glass(u,y,w,h,n,.18,south?'#403e34':green);
+  for(const s of [-1,1]){
+    const x=u+s*(w/2+.073);
+    slab(x,y-.102,.356,south?.377:.149,h+.244,.264,casing,'metal');
+    slab(x+s*(south?.169:.057),y-.094,.484,.038,h+.207,.025,south?'#e07053':'#798686');
+    if(south)slab(x,y-.106,.492,.361,.244,.023,'#cb8339');
   }
-  if(blue)text('新鲜 · 丰富',l+w*.233,y+.464*h,.299,w*.38,h*.169,'#eec49a',{glow:.06});
-  else text('品味生活',l+w*.18,y+.394*h,.299,w*.247,h*.125,'#eee2ca',{glow:.06});
-  for(let i=0;i<n;i++){
-    const x=l+w*(i+.5)/n;
-    slab(x,y+h*.837,.306,w/n*.556,.017,.012,'#d9d8c9','white');
-    slab(x-.19,y+h*.703,.308,w/n*.24,.012,.012,'#c3beb4');
+  for(let j=0;j<n;j++){
+    const x=u-w/2+(2*j+1)*a;
+    // A deeper lower panel behind a rail, thin upper sky reflections
+    // and the partial bright strip visible through the centre.
+    slab(x,y+.012,.381,2*a-.071,south?.345:.486,.022,
+      south?['#e4bc65','#efd18a','#dd9b51'][j%3]:['#596c69','#526266','#51625f'][j%3]);
+    slab(x,y+h-.221,.386,2*a-.073,.026,.012,'#c5ccc1');
+    if(south&&j>1&&j<5)slab(x,y+.4,.377,2*a-.184,.103,.022,'#f3eac9');
   }
-  for(let i=0;i<=n;i++)slab(l+w*i/n,y,.351,.045,h,.051,silver,'metal');
-  for(const t of [0,.211,.792,1])slab(u,y+h*t,.366,w+.065,.044,.058,silver,'metal');
+  const lower=south?.357:.497;
+  for(let j=1;j<n;j++)slab(u-w/2+2*a*j,y,.385,.052,h,.071,frame,'metal');
+  for(const r of [.016,lower,h-.65,h-.044])
+    slab(u,y+r,.403,w+.065,.054,.065,casing,'metal');
+  slab(u,y-.145,.29,w+.548,.109,.556,'#b4ab9a','pave');
+  if(south){
+    slab(u,y+h-.085,.4,w+.54,.186,.37,casing);
+    slab(u,y+h+.071,.467,w+.58,.036,.251,'#e1d5bb','metal');
+    for(const s of [-1,1])slab(u+s*a,y+.439,.422,.141,.716,.043,'#efdfa7');
+  }else{
+    for(let j=0;j<4;j++){
+      const x=u+(j-1.5)*2.228;
+      slab(x,y+h-.044,.736,.065,.099,1.203,iron,'metal');
+      slab(x,y+h+.207,.627,.047,.063,1.016,'#82938f','metal',.394);
+    }
+    slab(u,y+h+.046,.786,w+.396,.083,1.373,'#6a9798','foyer');
+    slab(u,y+h-.097,1.446,w+.459,.176,.142,'#26454b','metal');
+    slab(u,y+h-.109,1.502,w+.36,.032,.062,'#8db5ab','metal');
+  }
 }
+
+// Rounded shoulders on two ranks of clipped planting. Sample the
+// hillside at every section.
+function shopBank({p,W}){
+  const {ground,buf,lin}=W;
+  const bed=buf('hedge',-1068,535),n=54;
+  for(let j=0;j<2;j++){
+    const t=.501+j*1.16,H=j?.58:.994;
+    const section=[[0,-.17],[0,H-.148],[.128,H],[.97,H],[1.106,H-.139],[1.106,-.17]];
+    const tones=(j?['#799050','#94ac48','#b4ca57','#a7bc4d','#899e43']:
+      ['#5d8145','#73994a','#87ae58','#72964a','#506c3d']).map(c=>lin(c));
+    let previous;
+    for(let i=0;i<=n;i++){
+      const u=.196+32.786*i/n;
+      const row=section.map(([d,h])=>{
+        const [x,,z]=p(u,0,t+d);
+        return [x,ground(x,z)+h+.021*Math.sin(i*1.721+j),z];
+      });
+      if(i===0||i===n){
+        const sign=i===0?1:-1,normal=[.35112*sign,0,.93633*sign];
+        for(const r of [[0,1,4,5],[1,2,3,4]]){
+          const q=(i===0?r:r.reverse()).map(k=>row[k]);
+          bed.quad(...q,normal,[[0,0],[0,.42],[.37,.42],[.37,0]],tones[0]);
+        }
+      }
+      if(i>0)for(let k=0;k<5;k++){
+        const [d,h]=section[k],[D,H]=section[k+1],l=Math.hypot(D-d,H-h);
+        const a=previous[k],b=previous[k+1],c=row[k+1],e=row[k];
+        const uv=[[i-1,d+h*.5],[i,d+h*.5],[i,D+H*.5],[i-1,D+H*.5]];
+        bed.quad(a,e,c,b,[.93633*(H-h)/l,(D-d)/l,-.35112*(H-h)/l],
+          uv.map(([x,y])=>[x*.227,y*.425]),tones[k]);
+      }
+      previous=row;
+    }
+  }
+}
+// Two round, projecting signs above the shop steps. The upper disk
+// can be read in the north view. Leave the lower tenant unspecified.
+function cornerSigns({p,L,slab,W,yaw}){
+  const u=L-.61,d=.813,r=.499;
+  const [x,,z]=p(u,0,d),[X,,Z]=p(u,0,d+1),rim=W.buf('metal',x,z);
+  for(const [y,blue] of [[32.587,true],[31.522,false]]){
+    const pt=(s,t,R)=>p(u+s,y+R*Math.sin(t),d+R*Math.cos(t));
+    for(let j=0;j<24;j++){
+      const t=j*Math.PI/12,q=t+Math.PI/12;
+      const normal=[(X-x)*Math.cos((t+q)/2),Math.sin((t+q)/2),(Z-z)*Math.cos((t+q)/2)];
+      rim.quad(pt(-.105,t,r),pt(-.105,q,r),pt(.105,q,r),pt(.105,t,r),normal,
+        [[0,0],[1,0],[1,1],[0,1]],W.lin('#b7b9b0'));
+    }
+    for(const dy of [-.191,.196])slab(u,y+dy,.224,.101,.054,.463,iron,'metal');
+    for(const side of [-1,1]){
+      W.sign('',...p(u+side*.106,y,d),yaw-side*pi/2,1.006,1.006,{
+        glow:blue?.52:.22,draw(g,w,h){
+          g.save();g.scale(w/100,h/100);g.translate(50,50);
+          g.beginPath();g.arc(0,0,49.8,0,2*pi);g.fillStyle='#dbded3';g.fill();
+          g.beginPath();g.arc(0,0,46.5,0,2*pi);g.fillStyle=blue?'#1f618e':'#ebe7d2';g.fill();
+          if(blue){
+            g.font='bold 23px sans-serif';
+            for(const [i,c] of ['#aed076','#ed6c58','#ffcf52'].entries()){
+              g.fillStyle=c;g.fillText('你我他'[i],(i-1)*23,-10);
+            }
+            g.fillStyle='#a3d46e';g.font='bold 24px sans-serif';g.fillText('24',0,14);
+            g.fillRect(-22,29,44,2);
+          }else{
+            g.strokeStyle='#5d5046';g.lineWidth=2.6;
+            g.beginPath();g.arc(0,-19,10,0,2*pi);g.stroke();
+            g.fillStyle='#66574c';
+            for(let i=0;i<4;i++)g.fillRect(i*15-28,3,11,7);
+            g.fillRect(-24,17,48,2);
+          }
+          g.restore();
+        }
+      });
+    }
+  }
+}
+
 function retail(W,bar){
   const f=frame(W,bar[0],bar[1]),{slab,text,L,glass,wall,p}=f;
   const base=28.51;
@@ -111,22 +208,20 @@ function retail(W,bar){
   // A single-storey service elevation along the rising road.
   const side=frame(W,bar[3],bar[0]);
   const rise=u=>shopRise*(1-u/side.L);
-  display(side,5.257,33.591,7.324,2.536,8,true);
-  display(side,20.274,31.572,7.59,2.435,8,false);
+  display(side,5.257,33.614,7.27,2.273,true);
+  display(side,20.274,31.395,7.558,2.391,false);
   for(let j=0;j<5;j++)menu(side,side.L-1.62-j*1.53,30.247,.16,j+1,1.13,1.86);
   for(const [u,i]of [[11.1,3],[14.02,0]])menu(side,u,33.042,.16,i,2.15,1.39);
-  for(const v of [1.2,9.2,16.1,24.7,32.17]){
+  for(const v of [1.17,9.42,16.1,24.7,33.384]){
     side.slab(v,26.8,.117,.22,6.12+rise(v),.24,white);
-    if(v>1.2){
+    if(v>1.2&&v<32){
       const h=32.28+rise(v);
       side.slab(v,h,.279,.1,.272,.141,iron,'metal');
       side.slab(v,h+.016,.347,.06,.148,.041,'#efdaa1','white');
     }
   }
-  for(let i=0;i<14;i++){
-    const u=1.25+i*2.31,[x,,z]=side.p(u,0,1.25),y=W.ground(x,z);
-    for(let j=0;j<2;j++)side.slab(u,y-.35,1.05+j*1.17,2.325,1.16-j*.33,1.21,[.59,.69,.52],'hedge');
-  }
+  shopBank(side);
+  cornerSigns(side);
   side.wall(.1,32.9,2.84);
   // The rear and street-side walls close up to the same four roof
   // corners. Box depth is measured along the horizontal wall normal.

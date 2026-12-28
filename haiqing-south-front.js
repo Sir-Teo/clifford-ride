@@ -8,6 +8,7 @@ import {northEntry,southeast,laneNorth} from './haiqing-service.js';
 import {address,gardenScreen} from './haiqing-north.js';
 import {frondBed} from './haiqing-fronds.js';
 import {sixth} from './haiqing-slope.js';
+import {thirteenGlass,casement,thirteenWing} from './haiqing-thirteen.js';
 import {gardenGate} from './haiqing-south-entry.js';
 
 const paint='#efeee7',trim='#d1cec3',rim='#bbb5a7',alloy='#d6d6cd',iron='#423d36';
@@ -66,6 +67,7 @@ function doorway({block,quad,windowBay},s,{door:v,sill:h}){
 // A canted corner bay, with one room ID shared across the panes.
 function chamfer({quad},s,side,mid,w){
   const b=s.depth/2,l=mid-w/2,r=mid+w/2;
+  const outer=mid>s.half+(s.width/2-s.half)*.71;
   const pts=[[l,0],[l+.387,.47],[r-.387,.47],[r,0]];
   for(let j=1;j<pts.length;j++){
     const [x,z]=pts[j-1],[X,Z]=pts[j];
@@ -80,7 +82,12 @@ function chamfer({quad},s,side,mid,w){
     for(let i=0;i<6;i++){
       const y=i*2.95+.445,Y=y+2.061,id=wallSeed(s.seed,181+side,i);
       panel(0,1,y,Y,.023,alloy);
-      panel(margin,1-margin,y+.057,Y-.057,.046,tints[id%4],'dquPane',id);
+      const tint=tints[id%4];
+      const room=s.index===6?thirteenGlass(side,outer,i,tint):tint;
+      panel(margin,1-margin,y+.057,Y-.057,.046,room,'dquPane',id);
+      if(room!==tint&&j===2)for(const a of [.126,.199,.308,.417,.532,.647,.768,.864])
+        panel(a,a+.031,y+.273,Y-.418,.049,'#a5b7ac');
+      if(s.index===6&&j===(outer?3:1))casement(quad,side,outer,mid,w,b,i);
       if(j===2)panel(.481,.519,y,Y,.063,alloy);
       for(const h of [y+.21,Y-.41])panel(0,1,h,h+.047,.077,alloy);
       for(const h of [y-.088,Y]){
@@ -107,6 +114,7 @@ function balcony(local,s,side,x,w,level){
         at(r,H,R+d),at(l,H,L+d)],c,tex);
       band(y-.191,y,.017,paint);
       band(y-.034,y+.025,.042,trim);
+      if(s.index===6)band(y-.155,y-.117,.029,'#a5a094');
       if(southeast(s)||laneNorth(s)||byBridge(s)||palmEntry(s)){
         // Two narrow projecting mouldings and the shadow groove seen
         // against the sky from the lower end of the drive.
@@ -120,9 +128,11 @@ function balcony(local,s,side,x,w,level){
         const q=[at(l,h,b),at(r,h,b),at(r,h,R+.017),at(l,h,L+.017)];
         quad('white',h===y?q.reverse():q,h===y?rim:trim);
       }
-      band(y+.026,y+1.007,-.079,iron,'walkupIron',[[j*w/6,0],[(j+1)*w/6,0],
-        [(j+1)*w/6,1],[j*w/6,1]]);
-      for(const h of [.092,.86,.995])band(y+h,y+h+.038,-.044,iron,'metal');
+      const flare=s.index===6?.077:0;
+      quad('walkupIron',[at(l,y+.026,L-.079),at(r,y+.026,R-.079),
+        at(r,y+1.007,R-.079+flare),at(l,y+1.007,L-.079+flare)],iron,
+        [[j*w/6,0],[(j+1)*w/6,0],[(j+1)*w/6,1],[j*w/6,1]]);
+      for(const h of [.092,.86,.995])band(y+h,y+h+.038,-.044+flare*h,iron,'metal');
     }
     for(const t of [-1,1]){
       const panel=(h,H,c,m='white')=>{
@@ -141,7 +151,7 @@ function balcony(local,s,side,x,w,level){
         buf,rng,x:s.x,z:s.z,dx:s.fz,dz:-s.fx,seed:s.seed+side*761});
     }
     // A few short washing rails on the street-facing side.
-    if(i>1&&(s.index+i+side)%5===1){
+    if(s.index!==6&&i>1&&(s.index+i+side)%5===1){
       block(x,y+2.325,b+.919,w*.764,.027,.025,alloy,'metal');
       for(const t of [-1,1])block(x+t*w*.352,y+2.317,b+.919,.028,.449,.027,alloy,'metal');
       for(let k=0;k<3;k++){
@@ -167,7 +177,10 @@ export function gardenFront(local,s){
     const lower=plan.terrace+.105;
     balcony(local,s,t,x,w,lower);
     if(paired){
-      if(twins)for(const f of [.578,.893])chamfer(local,s,t,s.half+span*f,span*.185);
+      if(s.index===6){
+        for(const f of [.559,.858])chamfer(local,s,t,s.half+span*f,span*.18);
+        thirteenWing(local,s,t,x,w,plan.terrace);
+      }else if(twins)for(const f of [.578,.893])chamfer(local,s,t,s.half+span*f,span*.185);
       else for(const f of [.602,.851])chamfer(local,s,t,s.half+span*f,span*.2);
     }else if(north&&s.index===7){
       chamfer(local,s,t,a-1.386,2.385);

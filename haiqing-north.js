@@ -73,16 +73,6 @@ function palm(block,quad,x,z,y,high,seed){
   }
 }
 
-function quilt(quad,x,b){
-  const point=(i,j)=>{
-    const u=(i-5)*.19;
-    return [x+u,3.314+j*.121-.041*Math.cos(7*u),b+1.649-.083*u*u+.037*(i%2)];
-  };
-  for(let i=0;i<10;i++)for(let j=0;j<6;j++)
-    quad('plain',[point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)],
-      (i+j)%3?'#b2b990':'#cacda9');
-}
-
 export function gardenScreen({block,quad,fits,point,windowBay},s,side,x,w,plan){
   const b=s.depth/2;
   if(s.index===7){
@@ -123,8 +113,11 @@ export function gardenScreen({block,quad,fits,point,windowBay},s,side,x,w,plan){
       block(0,h+j*.455+.205,b-2.756,1.856,.051,.151,'#d6d3c9','metal');
     }
   }
-  if(s.index===6&&side<0)quilt(quad,x,b);
-  else{
+  if(s.index===6&&side<0){
+    // Slim pair beyond the drying frame, inside the front ironwork.
+    palm(block,quad,-10.27,b+1.932,plan.terrace,3.279,x);
+    palm(block,quad,-7.672,b+1.916,plan.terrace,2.728,x+3);
+  }else{
     palm(block,quad,x+side*.61,b+1.717,plan.terrace,2.89,x);
     palm(block,quad,x+side*1.54,b+1.68,plan.terrace,2.29,x+3);
   }

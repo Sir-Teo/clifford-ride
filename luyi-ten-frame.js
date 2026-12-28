@@ -25,9 +25,9 @@ export function eastBay(l){
   const e=edge(a,outerDoor?X-dx:X,outerDoor?Z-dz:Z);
   const wing=edge(b,e.x+dx,e.z+dz);
   if(Math.abs(e.x-x)>.052)return;
-  // At 绿怡东路 the last two outer walls are too close to the kerb.
-  // Keep the original finishes there pending a survey along 580.
-  const keep=x>70&&side>0;
+  // Only extend the two final wings where the matching avenue survey
+  // leaves room for their sills and shades beside road 580.
+  const keep=x>70&&side>0&&!l.eastEnd;
   return {x,side,e,base:l.base,corner:true,outerDoor,inner,outer,keep,wing,length:b.length};
 }
 

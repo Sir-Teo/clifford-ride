@@ -46,6 +46,14 @@ function frame({box,ground,walls},rod,z,x=median(z),rise=0,painted=1){
   // The south pair bridges a crest in the terrain grid. Keep the
   // striped feet and arm spacing unchanged, extend the panels between.
   if(rise)for(const p of ridge)p[0]+=rise*Math.max(0,Math.min(1,(p[0]-3)/12.4));
+  // At the garden gate, two short chevron panels finish at a
+  // single red top rail below the ordinary unpainted diagonals.
+  const paired=painted==='chevrons';
+  if(paired){
+    ridge[0]=[1.3,2.14];
+    ridge[1]=[4.85,1.96];
+    painted=1;
+  }
   const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
   const at=(i,j)=>{
     const [h,r]=ridge[i],[u,v]=corners[j%4];
@@ -57,12 +65,27 @@ function frame({box,ground,walls},rod,z,x=median(z),rise=0,painted=1){
     // The northern support is already enclosed by a clipped hedge.
     if(z!==stations[0]){
       walls.push([a,b,c,d]);
-      for(let i=0;i<4;i++)
+      if(!paired)for(let i=0;i<4;i++)
         box('metal',a,y+.12+i*.45,b,.512,.441,.512,i%2?'#a84733':'#ede8dc');
     }
     for(let i=1;i<ridge.length;i++){
       const p=at(i-1,j),q=at(i,j),r=at(i-1,j+1),s=at(i,j+1);
       const bands=i<=painted?5:0;
+      if(paired&&i===1){
+        const mix=(a,b,t=.5)=>a.map((v,k)=>v+t*(b[k]-v));
+        const m=mix(p,q),n=mix(r,s),tie=mix(m,n);
+        rod(p,q,.144,.1,5);
+        rod(q,s,.076,.1,1);
+        rod(m,n,.062,.1,1);
+        for(const [a,b] of [[p,q],[r,s]]){
+          const elbow=mix(mix(a,b),tie);
+          rod(a,elbow,.066,.1,3);
+          rod(b,elbow,.066,.1,3);
+          rod(mix(p,r),elbow,.066,.1,3);
+          rod(mix(q,s),elbow,.066,.1,3);
+        }
+        continue;
+      }
       rod(p,q,.096,.13,bands);
       rod(q,s,.063,.127,bands?1:0);
       rod(p,s,.047,.106,bands);

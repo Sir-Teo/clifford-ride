@@ -1,3 +1,4 @@
+import {eastSurvey} from './luyi-east-axis.js';
 import {firstPlant} from './luyi-streets.js';
 // Compact rows of 绿怡居. See docs/luyi-site.md. Coordinates in the export
 // are decimetres. All plans use metres and the clockwise order of makeBuildings.
@@ -115,6 +116,30 @@ function frontWalk(e,rings,items,roadGap){
   }
 }
 
+// Road 580 faces eight pairs of matching end walls. Each pair abuts
+// the same service alley. Both original corners must still be present.
+// [source record, numbered street, south x,z, north x,z] in decimetres.
+const ends=[
+  [[528,588,942,80,942,11],[532,586,942,-34,942,-103]],
+  [[553,586,943,-251,942,-320],[555,587,943,-365,943,-434]],
+  [[601,587,940,-580,940,-649],[613,591,940,-694,940,-763]],
+  [[632,591,941,-913,941,-982],[644,589,939,-1029,939,-1098]],
+  [[653,589,940,-1239,939,-1308],[672,590,940,-1353,940,-1422]],
+  [[693,590,933,-1570,933,-1638],[712,592,933,-1684,933,-1752]],
+  [[733,592,944,-1902,943,-1970],[752,593,944,-2016,944,-2084]],
+  [[806,593,937,-2232,937,-2301],[777,594,937,-2346,937,-2415]]
+];
+function eastPlans(data,plans){
+  if(!eastSurvey(data))return;
+  for(const pair of ends)for(const [side,[id,road,x,z,X,Z]] of pair.entries()){
+    const b=data.buildings[id],plan=plans.get(b),i=3-side;
+    if(plan?.roadIndex!==road||plan.edges.length!==6||plan.edges[i].kind!=='side'||
+      !plan.edges[i].exposed.every(Boolean)||!plan.door||plan.door.nz*(1-2*side)<.99||
+      b[4].slice(2*i,2*i+4).join()!==[x,z,X,Z].join())continue;
+    plan.eastEnd={id,i,x:x/10,z:z/10,X:X/10,Z:Z/10,partner:pair[1-side][0]};
+  }
+}
+
 export function luyiSiteIndex(data,{ground,roadGap}){
   const plans=new Map(),clear=new Set();
   plans.blocksItem=({x,z,k})=>clear.has(key(x,z,k));
@@ -197,5 +222,6 @@ export function luyiSiteIndex(data,{ground,roadGap}){
     plan.frontEdge=best&&edges[best.edge].kind==='front'?best.edge:frontEdge;
     plans.set(record,plan);
   }
+  eastPlans(data,plans);
   return plans;
 }

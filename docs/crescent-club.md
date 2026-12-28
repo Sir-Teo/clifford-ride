@@ -1,6 +1,6 @@
 # 半山会所 · Hillside Club
 
-The curved complex at (−1048, 510) has three connected wings. [Amap](https://ditu.amap.com/place/B00140H6IG) lists 祈福新村半山会所. A [Clifford Hospital pharmacy announcement](https://www.clifford-hospital.org/service/healthnews_8379.html) independently places the 你我他 convenience shop here. The in-game signs show the photographed period. Present tenants and opening hours remain unverified.
+The curved complex at (−1048, 510) has three connected wings. [Amap](https://ditu.amap.com/place/B00140H6IG) lists 祈福新村半山会所. A [Clifford Hospital pharmacy announcement](https://www.clifford-hospital.org/service/healthnews_8379.html) independently places the 你我他 convenience shop here. The signs reflect different photographs from 2017 and 2023. Present tenants and opening hours remain unverified.
 
 ## What happened to the dome
 
@@ -10,6 +10,14 @@ The earlier photographs below show a glazed hemisphere in front of an oval stair
 - [Across the entrance](https://map.baidu.com/@12615344.83,2610808.65,19z#panoid=09004800011705031025273779B&panotype=street&heading=88&pitch=0&l=19&tn=B_NORMAL_MAP) the red restaurant curves toward a white trussed canopy. The visible fascia reads 焖喜 Cook Well. The [shop model](../crescent-shops.js) interprets the other lettering and uses [original drawings](../crescent-print.js) for menu posters, shelving, lights and glass reflections.
 - [The forecourt](https://map.baidu.com/@12615342.28,2610817.03,19z#panoid=09004800011705031025287959B&panotype=street&heading=103&pitch=0&l=19&tn=B_NORMAL_MAP) shows interlocking bands of grey and pale blocks, clipped planting in a circular bed, and groups of two-wheelers at either side.
 - [The northwest court](https://map.baidu.com/@12615326,2610882,19z#panoid=09004800011705031025377789B&panotype=street&heading=92&pitch=0&l=19&tn=B_NORMAL_MAP) has a green playing surface, red run-off and a high dark fence. The game follows this tennis layout. The overhead tile also shows a centre circle and coloured end areas, possibly from another use of the space.
+
+## What changed on the west wall
+
+[Look across the forecourt](../index.html#survey/-1085/504/114/5/59/1.93), [stand at the corner](../index.html#survey/-1081/514/91/9/48/2.4) or [see the whole wall from the shuttle bay](../index.html#survey/-1086.4/533/78/-2/69/2.25). This stretch is on the residential side of the checkpoint. The rectangle from x −1120 to −1038 and z 475 to 574 m lies over 84 m inside the estate outline.
+
+The [Baidu view past the shelter](<https://map.baidu.com/@12615352.53,2610786.52,19z#panoid=09004800011705031025233499B&panotype=street&heading=104&pitch=-3>) shows five tall posters, a wide red display, two landscape cases and a blue display in 2017. The [uphill window](<https://map.baidu.com/@12615359.36,2610763.84,19z#panoid=09004800011705031025199679B&panotype=street&heading=90&pitch=0>) sits above two clipped bands. The [closer corner tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705031025273779B&from=PC) resolves a pair of projecting round signs. The upper disk carries the store colours and 24. The lower text is too blurred to read. The model leaves the lower face unlabelled.
+
+In the public preview of [Route 1 at 3:25](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=205), filmed 6 August 2023, the nearer long opening is dark under a projecting shade. [Five seconds later](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=210) the opening beside the palms has bright red ends, lighter glass divisions and a yellow lower strip. The bus shelter places it at the uphill end. The model follows those later colours and keeps the opening widths from the earlier street views. Pane counts, shelf contents, frame depths, supports, hedge profiles and the intervening poster art are estimates. No particular tenant is inferred from the colours.
 
 ## Earlier elevation and pool photographs
 

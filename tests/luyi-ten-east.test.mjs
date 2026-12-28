@@ -16,11 +16,11 @@ const {D,ground}=W,rows=luyiSiteIndex(D,W),compact=compactLuyi(roofs,W);
 const polygons=[data.estate[0],data.zones.find(r=>r[0]==='祈福新邨绿怡居')[3]].map(r=>W.pts(r));
 const homes=Array.from(rows).filter(([,t])=>eastBay(t));
 function here(x,y,z){
-  assert.ok(Number.isFinite(y)&&x<=91.5&&W.roadGap(x,z)>.72,[x,y,z].join());
+  assert.ok(Number.isFinite(y)&&x<=94.4&&W.roadGap(x,z)>.72,[x,y,z].join());
   for(const p of polygons)assert.ok(W.inside(p,x,z));
 }
 
-test('eight matching entrances, six re-clad outer rooms and two original avenue corner finishes',()=>{
+test('eight matching entrances with eight projecting outer rooms clear of the realigned avenue',()=>{
   assert.deepEqual(homes.map(([b])=>D.buildings.indexOf(b)),[745,749,752,758,804,805,806,807]);
   let count=0,edges=0;
   for(const [t,l] of compact.houses){
@@ -30,7 +30,8 @@ test('eight matching entrances, six re-clad outer rooms and two original avenue 
     const [b,site]=homes.find(([,q])=>q.cx===l.cx&&q.cz===l.cz);
     const i=D.buildings.indexOf(b);
     assert.deepEqual(bay,eastBay(site));
-    assert.equal(bay.keep,i===752||i===806);
+    assert.equal(bay.keep,false);
+    assert.equal(eastBay({...l,eastEnd:null}).keep,i===752||i===806);
     assert.ok(t.top-bay.base>13.25);
     const plan=qingluPlan(t.p,{luyi:l});
     for(const [j,[x,z]] of t.p.entries()){
@@ -45,10 +46,9 @@ test('eight matching entrances, six re-clad outer rooms and two original avenue 
       assert.equal(rowWall(l,j,13),null);
       assert.ok(plan[j].cells.every(c=>c==='solid'||c==='stair'));
     }
-    if(bay.keep)assert.ok(rowWall(l,bay.outer,13));
     assert.ok(!eastBay({...l,span:15})&&!eastBay({...l,roadIndex:580}));
   }
-  assert.deepEqual([count,edges],[8,14]);
+  assert.deepEqual([count,edges],[8,16]);
 });
 
 test('both loggia returns, canopy, cage, relief numbers and lanterns stay clear of doors and road 580',()=>{
@@ -100,8 +100,8 @@ test('both loggia returns, canopy, cage, relief numbers and lanterns stay clear 
   assert.deepEqual([...new Set(labels)],[79.4]);
   assert.equal(reds.length,2);
   assert.ok(reds.every(([x,z])=>x>73&&x<77&&z< -207&&z> -208));
-  assert.deepEqual([ids.size,fans,guards,clothes],[165,60,32,49]);
-  assert.ok(boxes*24+faces*4<15000);
+  assert.deepEqual([ids.size,fans,guards,clothes],[192,72,32,49]);
+  assert.ok(boxes*24+faces*4<15000,[boxes,faces,boxes*24+faces*4].join());
 });
 
 test('four photographed trunks stand outside the walls, off the apron and away from parked vehicles',()=>{

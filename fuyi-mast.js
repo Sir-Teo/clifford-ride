@@ -1,7 +1,7 @@
 import {crossingFurniture} from './fuyi-wayfinding.js';
 import {boardFurniture} from './fuyi-board.js';
 import {exitFurniture} from './fuyi-span.js';
-import {courtTower,exitTower,courtBeds} from './fuyi-court.js';
+import {courtTower,exitTower,villaTower,courtBeds} from './fuyi-court.js';
 import {latticeFrame,wireSpan} from './fuyi-fittings.js';
 import {trafficDisc} from './garden-traffic.js';
 
@@ -9,8 +9,8 @@ import {trafficDisc} from './garden-traffic.js';
 // tower. Reuse the tapered frame from farther north on this same road.
 function mast(W,[x,z]){
   const {box,solid,ground}=W,y=ground(x,z);
-  const south=z===exitTower[1];
-  const tips=latticeFrame(W,x,z,4.2,south?2:1);
+  const south=z!==courtTower[1],villa=z===villaTower[1];
+  const tips=latticeFrame(W,x,z,4.2,villa?'chevrons':south?2:1);
   for(const s of [-1,1]){
     const a=x+s*2.81,b=z+s*3.14;
     box('plain',a,y-.48,z,.141,1.45,6.4,'#756f62');
@@ -22,9 +22,22 @@ function mast(W,[x,z]){
       const v=x+s*2.14,w=z+end*2.14;
       box('white',v,y+.05,w,.767,1.12,.767,'#e3dbcc');
       box('metal',v,y+1.17,w,.68,.174,.68,'#94383c');
+      if(villa){
+        box('metal',v,y+.69,w,.776,.185,.776,'#902b31');
+        box('metal',v,y+1.33,w,.417,.173,.417,'#852a30');
+      }
     }
   }
-  solid(x,z,5.79,6.46);
+  if(villa){
+    // The near face photographed from the west has a pale coping,
+    // cast joints and distinct remnants of white paint on dark cement.
+    box('plain',x-2.883,y+.12,z,.04,.83,6.31,'#584f47');
+    for(const t of [-2,0,2])box('plain',x-2.91,y+.12,z+t,.02,.83,.019,'#3f382f');
+    for(const [t,w,h] of [[-2.67,.18,.36],[-2.45,.22,.17],[-1.21,.127,.11],
+      [-.64,.21,.19],[.32,.17,.26],[.54,.16,.17],[1.84,.08,.14]])
+      box('plain',x-2.913,y+.95-h,z+t,.018,h,w,'#baab90',0,.32);
+  }
+  solid(x,z,villa?5.85:5.79,6.46);
   // The green trace in the recent aerials broadens around the mast.
   for(const d of [-4.8,4.52]){
     const h=ground(x,z+d);
@@ -32,16 +45,24 @@ function mast(W,[x,z]){
     for(const t of [-1,1])box('hedge',x+t*1.31,h+.49,z+d,.974,.703,.972,[.31,.51,.23]);
     solid(x,z+d,4.73,2.28);
   }
+  if(villa){
+    // A taller grey plate hangs between blue and green on the
+    // south face. No lettering is distinguishable at this distance.
+    box('metal',x,y+3.36,z+2.06,.526,.861,.038,'#bab8aa');
+    for(let i=0;i<6;i++)box('metal',x,y+3.48+i*.113,z+2.084,.38,i?.017:.034,.019,'#81796b');
+    for(const v of [-.19,.19])box('metal',x+v,y+4.2,z+2.05,.017,.662,.019,'#706c62');
+    for(const s of [-1,1])box('white',x-2.19,y+2.07,z+s*2.079,.031,.57,.218,'#e4e4d6');
+  }
   if(south){
     // The two pairs of small plates on the lower diagonal braces
     // differ in colour. Individual identifiers are unreadable.
     for(const s of [-1,1])for(const t of [-1,1]){
       const colour=s<0?(t<0?'#b6922f':'#982e32'):(t<0?'#34538c':'#2e6759');
-      const a=x+t*.87,b=z+s*2.039;
-      box('white',a,y+4.934,b,.631,.636,.039,'#d6d6bf');
-      box('metal',a,y+4.953,b+.022*s,.598,.596,.012,colour);
-      for(const h of [4.98,5.63])box('metal',a,y+h,b,.061,.132,.106,'#62665e');
-      for(const q of [-1,1])box('metal',a+q*.25,y+5.486,b+s*.029,.018,.713,.016,'#6b675d');
+      const a=x+t*.87,b=z+s*2.039,h=y-(villa?1.08:0);
+      box('white',a,h+4.934,b,.631,.636,.039,'#d6d6bf');
+      box('metal',a,h+4.953,b+.022*s,.598,.596,.012,colour);
+      for(const dy of [4.98,5.63])box('metal',a,h+dy,b,.061,.132,.106,'#62665e');
+      for(const q of [-1,1])box('metal',a+q*.25,h+5.486,b+s*.029,.018,.713,.016,'#6b675d');
     }
   }
   return tips;
@@ -75,7 +96,9 @@ function booth({box,ground,cyl,solid}){
 }
 
 export function courtFurniture(W){
-  wireSpan(W,mast(W,courtTower),mast(W,exitTower),-484,265);
+  const north=mast(W,courtTower),middle=mast(W,exitTower);
+  wireSpan(W,north,middle,-484,265);
+  wireSpan(W,middle,mast(W,villaTower),-483.8,483);
   exitFurniture(W);
   boardFurniture(W);
   courtBeds(W);

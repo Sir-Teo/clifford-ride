@@ -26,7 +26,7 @@ export function compactLuyi(tops,W){
 // glazed stair. No other elevation should show a second front door.
 export function rowWall(plan,i,seed){
   const e=plan.edges[i],door=plan.door;
-  if(e.kind==='party'||e.length<1.68||tenthBay(plan,i))return null;
+  if(e.kind==='party'||e.length<1.68||i===plan.eastEnd?.i||tenthBay(plan,i))return null;
   const side=e.kind==='side';
   const n=side?1:e.count;
   const start=door.edge===i?1-door.bay:side?3:2;

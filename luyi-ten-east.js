@@ -19,7 +19,7 @@ function lanterns({cyl},{point}){
 
 // The expanded guard on one of the north casements has little arches
 // above a rectangular lower grille and brackets back under the sill.
-function cage(W,{point,yaw,k,n},e){
+function cage(W,{point,yaw,k,n,rail},e){
   const metal=W.buf('metal',e.x,e.z),h=3.774,d=.584;
   const bar=(u,y,v,w,H,D)=>W.box('metal',...point(u,y,v),w,H,D,iron,yaw);
   for(const y of [h,h+.129,h+.365,h+1.832])bar(4.806,y,d,1.968,.035,.048);
@@ -28,7 +28,7 @@ function cage(W,{point,yaw,k,n},e){
     bar(u,h,.381,.033,.047,.433);
     bar(u,h,d,.038,1.85,.038);
     if(j===3)continue;
-    bar(u+.317,h,d,.026,1.437,.031);
+    rail(u+.304,u+.33,h,h+1.437,d+.013,[.06,.049,.042]);
     const p=(i,r)=>point(u+.317+k*r*Math.cos(i*Math.PI/8),h+1.402+r*Math.sin(i*Math.PI/8),d);
     for(let i=0;i<8;i++)metal.quad(p(i,.288),p(i,.32),p(i+1,.32),p(i+1,.288),n,uv,[.06,.049,.042]);
   }
@@ -38,8 +38,8 @@ function rooms(W,bay){
   const {x,side,base,outerDoor,wing:e,length:L}=bay;
   const outer={x:e.x,e,side,base};
   const frame=tenthFrame(W,outer),{wall,light,pane,rail,point,yaw}=frame;
-  // On five of these six wings one existing door lies at the nearer
-  // quarter point. The remaining door is on the recessed inner edge.
+  // Where the door lies on the recessed inner wall the whole corner
+  // room is glazed. Otherwise leave its nearer quarter point open.
   if(!outerDoor)pane(.267,3.369,.177,2.266,.054,0,true);
   pane(3.827,L-.26,.163,2.322,.039,0);
   if(x===79.4||x===51.55)for(let j=1;j<18;j++){
@@ -71,7 +71,7 @@ function rooms(W,bay){
   }
   wall(.014,L-.015,12.833,.153,.289,pale);
   wall(.012,L-.013,13.081,.113,.349,lip);
-  if(x===79.4)cage(W,frame,e);
+  if(x===79.4&&side<0)cage(W,frame,e);
   if(x===51.55&&side>0){
     // A low roof shelters the drying rack on the east of this gate.
     const Q=W.buf('courtScreen',e.x,e.z),width=L-.239;

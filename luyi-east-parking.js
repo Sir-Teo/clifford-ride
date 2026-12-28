@@ -67,3 +67,15 @@ export const southRow=roads=>eastRows(roads[580]??{})&&roads[4]?.n==='绿怡南�
   roads[4].p[2]?.join()==='222.8,89.1'&&roads[636]?.n==='绿怡花园一街'&&roads[636].p[0]?.join()==='140.2,71.9';
 export const shadeApron=(x,z)=>x>=121&&x<=217.8&&z>=80.34&&z<=84.28;
 export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1&&z<80.34?.117:0;
+
+// West footway along the short end walls. The normal 1.25 m inboard
+// puts walkers in the clipped planting, or inside the end wall while
+// chatting. Pass three lamp standards on their garden side. Ease back
+// to the normal pavement at the two junctions beyond the survey.
+export function eastWalk(r,z){
+  if(z>=17||z<=-246||!eastRows(r))return;
+  const light=Math.min(Math.abs(z-11.4),Math.abs(z+57.5),Math.abs(z+120.6));
+  const bend=Math.max(0,Math.min(1,(4-light)/2.6));
+  const t=Math.min(1,(17-z)/3,(246+z)/3);
+  return {mix:t,offset:5+.51*bend,turn:.14*(1-bend)};
+}

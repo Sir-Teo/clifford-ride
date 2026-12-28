@@ -75,7 +75,7 @@ test('The south shop roof follows the Esri footprint across the site of the form
     assert.ok(heights.some((X,i)=>i%3===0&&Math.abs(X-x)<.001&&
       Math.abs(heights[i+1]-target)<.001&&Math.abs(heights[i+2]-z)<.001));
   }
-  assert.ok(signs.some(([s])=>s==='品味生活')&&signs.some(([s])=>s==='新鲜 · 丰富'));
+  assert.ok(!signs.some(([s])=>s==='品味生活'||s==='新鲜 · 丰富'));
   assert.ok(signs.some(([s])=>s==='焖喜  Cook Well'));
   assert.ok(signs.some(([s])=>s==='你我他'));
   assert.ok(mesh.clubPosters.nv>=80);
@@ -116,5 +116,49 @@ test('Scooters clear shop steps and canopy piers, and gallery eyes sit on dry gr
   for(const [x,z,y] of [[-1083,501,28.44],[-1093,515,29.12],[-1093,451,30.05],[-1014.1,455.7,32.42]]){
     assert.equal(crescentMap.pools.some(p=>W.inside(p,x,z)),false);
     assert.ok(Math.abs(W.ground(x,z)+crescentLift(x,z,W.ground)+1.63-y)<.02);
+  }
+});
+
+test('the two shop windows face road 20 with a projecting sign pair at the forecourt corner',()=>{
+  const L=Math.hypot(12,32),estate=W.pts(W.D.estate[0]);
+  const local=(x,z)=>[(-12*(x+1062)-32*(z-551))/L,(-32*(x+1062)+12*(z-551))/L];
+  const disks=signs.filter(([t,,,,,w,h,o])=>t===''&&w===1.006&&h===1.006&&o.draw);
+  assert.equal(disks.length,4);
+  const faces=[];
+  for(const [,x,y,z,a] of disks){
+    const [u,d]=local(x,z);
+    assert.ok(u>L-1&&u<L&&Math.abs(d-.813)<.001);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>3);
+    const n=(-12*Math.sin(a)-32*Math.cos(a))/L;
+    assert.ok(Math.abs(n)>.999&&Math.sign(n)===Math.sign(u-(L-.61)));
+    faces.push([Math.sign(n),y]);
+  }
+  assert.deepEqual(faces,[[-1,32.587],[1,32.587],[-1,31.522],[1,31.522]]);
+  const red=boxes.filter(([m,,,,w,h])=>m==='metal'&&w===.377&&h>2.4);
+  assert.equal(red.length,2);
+  const awning=boxes.find(([m,,,,w])=>m==='foyer'&&Math.abs(w-7.954)<1e-5);
+  assert.ok(awning);
+  for(const [,x,y,z,w,h,d] of [...red,awning]){
+    const [u,t]=local(x,z);
+    const roof=33.77+3.29*(1-(u+w/2)/L);
+    assert.ok(t-d/2>0&&t+d/2<2&&y+h<roof&&y>W.ground(x,z)+.15);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>3);
+  }
+});
+
+test('the two clipped tiers follow the hillside at a constant height',()=>{
+  const {P,I,N,nv,ni}=mesh.hedge;
+  assert.equal(nv,2*(54*5+4)*4);
+  for(let j=0;j<ni;j+=3){
+    const [a,b,c]=Array.from(I.subarray(j,j+3),v=>v*3);
+    const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2];
+    const vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2];
+    const k=I[j]*4;
+    assert.ok((uy*vz-uz*vy)*N[k]+(uz*vx-ux*vz)*N[k+1]+(ux*vy-uy*vx)*N[k+2]>0);
+  }
+  for(let i=0;i<nv;i++){
+    const j=i*3,x=P[j],z=P[j+2];
+    const h=P[j+1]-W.ground(x,z);
+    assert.ok(h>-.21&&h<1.025&&W.roadGap(x,z)>3);
   }
 });

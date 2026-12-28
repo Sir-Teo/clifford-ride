@@ -1,3 +1,4 @@
+import {eastEnds} from './luyi-ends.js';
 // 绿怡二街 to 十一街, except 十街. Fifth has the parking on the north.
 // Eleventh has a row of five-storey walk-ups on the north side.
 import {firstCut,firstGarden,firstGardens,firstLift} from './luyi-one.js';
@@ -160,6 +161,7 @@ export function luyiNine(W,compact,plans){
     }
   }
   items.push(...firstGardens(W,rows));
+  eastEnds(W,rows);
   return items;
 }
 

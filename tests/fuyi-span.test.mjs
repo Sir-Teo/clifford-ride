@@ -7,7 +7,7 @@ import data from '../data/world.json' with {type:'json'};
 import {exitFurniture} from '../fuyi-span.js';
 import {courtFurniture} from '../fuyi-mast.js';
 import {exitStripes} from '../fuyi-crossings.js';
-import {courtPlan,courtLift,courtTower,exitTower} from '../fuyi-court.js';
+import {courtPlan,courtLift,courtTower,exitTower,villaTower} from '../fuyi-court.js';
 import {roadIndex,seg} from '../navigation.js';
 import {roadFollower} from '../follower.js';
 import {laneTarget} from '../junction-path.js';
@@ -46,16 +46,18 @@ test('the kiosk, stop and no-parking board are on the inside approach, with no p
   assert.equal(courtPlan(stale),stale);
 });
 
-test('both towers meet the same twelve wires over the crest and clear every lamp',()=>{
+test('three towers meet the same twelve wires over the crest and clear every lamp',()=>{
   courtFurniture(site);
   const {fuyiWire:b}=batches;
-  assert.equal(b.nv,12*24*4);
+  assert.equal(b.nv,2*12*24*4);
   for(let i=0;i<b.nv;i+=96){
     const [x,y,z]=b.P.subarray(i*3,i*3+3),[X,Y,Z]=b.P.subarray((i+95)*3,(i+96)*3);
-    assert.equal(z,courtTower[1]);
-    assert.equal(Z,exitTower[1]);
-    assert.ok(Math.abs((X-x)-(exitTower[0]-courtTower[0]))<.0001);
-    assert.ok(Math.abs((Y-y)-(W.ground(...exitTower)-W.ground(...courtTower)))<.0001);
+    const [a,c]=i<12*96?[courtTower,exitTower]:[exitTower,villaTower];
+    assert.equal(z,a[1]);
+    assert.equal(Z,c[1]);
+    assert.ok(Math.abs((X-x)-(c[0]-a[0]))<.0001);
+    assert.ok(Math.abs((Y-y)-(W.ground(...c)-W.ground(...a)))<.0001);
+    if(i>=12*96)assert.deepEqual(b.P.slice(i*3,i*3+3),b.P.slice((i-12*96+95)*3,(i-12*96+96)*3));
     assert.ok(Math.abs((y+Y)*.5-b.P[(i+48)*3+1]-3.38)<.0001);
     for(let j=i;j<i+96;j+=4){
       if(j>i)assert.deepEqual(b.P.slice(3*j,3*j+3),b.P.slice(3*j-3,3*j));

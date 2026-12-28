@@ -37,7 +37,6 @@ export function villaVergePlan(D){
     if(k===2&&x===-4998&&(z===6117||z===6139))return [-5010,z,k,s];
     if(k===3&&x===-4968&&z===5829)return [-4969,5994,3,0];
     if(k===3&&x===-4865&&z===5509)return [-4968,5667,3,0];
-    if(k===4&&x===-4879&&(z===5746||z===5808))return [x,z===5746?5668:5893,k,s];
     return t;
   });
   return {...D,items,fuyiVerge:true};

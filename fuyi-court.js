@@ -7,7 +7,12 @@ import {streetCastings} from './street-castings.js';
 import {at} from './road-surface.js';
 
 const median=z=>-484.89+(z-100)*.0028;
-export const courtTower=[median(153),153],exitTower=[median(380),380];
+export const courtTower=[median(153),153],exitTower=[median(380),380],villaTower=[median(586),586];
+const medianEnd=620;
+// At the two villa drives the southbound road runs straight along
+// x = -491.8 before easing east. Keep 2 cm on its actual asphalt,
+// covering the thin strip of lowered sidewalk at the joint.
+const westJoint=z=>z<498.4?3.35:Math.max(3.35,median(z)+491.8-4.68-Math.max(0,z-523.2)*.9/316.5);
 // One character per bay. Dots mark gaps in occupancy, not a route.
 // The clear space at the north end meets the school zebra.
 const blocks=[
@@ -19,7 +24,11 @@ const blocks=[
   [386.2,'w...ds','s.w.d.'],
   [405.82,'s.ww...ds.w..wswws..w.wws.b..d.sw','.wd....s.ws...swd.w.s.db.ws.swds.'],
   [502.15,'d.w.ww','.w.s..'],
-  [535.05,'.wd','..w']
+  [535.05,'.wd','..w'],
+  // Continue the final bar of that row. The break in front of
+  // the garden gate accommodates the plinth and the clipped beds.
+  [542.88,'w.ds...d..s...','w..s...bdw.s..'],
+  [592.35,'wd.....swb','w...s..w..']
 ];
 const tones={w:[.72,.71,.662],s:[.324,.346,.34],b:[.064,.119,.224],d:[.034,.036,.041]};
 const pitch=2.61;
@@ -45,7 +54,8 @@ const lamps=new Map([
 ]);
 
 export function courtPlan(D){
-  if(!D.fuyiSchool||D.fuyiCourt||D.roads[461]?.[5]?.slice(0,4).join()!=='-4929,1157,-5116,1175'||
+  if(!D.fuyiSchool||D.fuyiCourt||D.roads[649]?.[5]?.slice(-2).join()!=='-4909,8397'||
+    D.roads[224]?.[5]?.slice(0,2).join()!=='-4749,8396'||D.roads[461]?.[5]?.slice(0,4).join()!=='-4929,1157,-5116,1175'||
     D.roads[476]?.[5]?.slice(0,4).join()!=='-4758,4983,-5155,4984'||
     D.roads[477]?.[5]?.slice(-4).join()!=='-5155,5233,-4758,5232'||
     D.roads[461][5].slice(-6).join()!=='-5058,3547,-4922,3533,-4762,3547')return D;
@@ -58,9 +68,11 @@ export function courtPlan(D){
   }
   // Add the southern rows after the original roster to keep model
   // and colour assignments north of the 403 m table unchanged.
-  for(const south of [false,true]){
+  let villa;
+  for(const section of [0,1,2]){
+    if(section===2)villa=cars.length;
     for(const [start,...sides] of blocks)for(const s of [-1,1]){
-      if((start>405)!==south)continue;
+      if((start>542?2:start>405?1:0)!==section)continue;
       const row=sides[+(s>0)];
       for(let j=0;j<row.length;j++){
         if(row[j]==='.')continue;
@@ -69,17 +81,28 @@ export function courtPlan(D){
       }
     }
     for(const [s,slots] of [[-1,left],[1,right]])for(const [z,c] of slots){
-      if((z>405)!==south)continue;
+      if((z>405?1:0)!==section)continue;
       const x=(s<0?western:eastern)(z)+s*5.04;
       line.push(car(x,z,s<0?0:314,c,cars.length));
     }
   }
-  let n=0;
+  let n=0,used=0;
   const items=D.items.map(t=>{
     const [x,z,k,a]=t;
     // Clearing the spurious gate zebra would expose an old car on its
     // approach. Use the template here without consuming a paint draw.
     if(k===4&&x===-5080&&z===1199)return cars[n++];
+    if(z>5440&&z<=6204&&x>=-4880&&x<=-4718){
+      if(k===4){
+        const q=cars[villa+used++];paint.get(q).samplePaint=true;
+        return q;
+      }
+      if(k===3&&z===5676)return [-4702,z,k,314];
+      if(k===3&&z===6149)return [-4968,z,k,0];
+      // Move the superseded median trees into the double bank on
+      // the 康怡居 side. Retain the original foliage draws.
+      if(k<3&&x< -4800)return [k===2?(x< -4836?-4652:-4643):-4658,z,k,a];
+    }
     if(z<970||z>5440||x< -5050||x> -4670)return t;
     if(k===4&&(z<=4052?x>=-4891&&x<=-4885||x>=-4731&&x<=-4726:
       x>=-4883&&x<=-4881||x>=-4723&&x<=-4720)){
@@ -111,8 +134,8 @@ export function courtPlan(D){
     }
     return t;
   });
-  if(n!==49)return D;
-  items.push(...cars.slice(n));
+  if(n!==49||used!==6)return D;
+  items.push(...cars.slice(n,villa),...cars.slice(villa+used));
   return {...D,items,qiBays:{...D.qiBays,paint},fuyiCourt:{cars,line}};
 }
 
@@ -129,17 +152,17 @@ export function courtBeds({box,ground}){
 export function courtCut(r,x,z){
   if(r.i===461&&x> -497.1&&z>344)return true;
   if((r.i===476||r.i===477)&&x> -496.6)return true;
-  return z>108&&z<543.5&&(z<349||z>359)&&(r.i===649&&x> -489||r.i===224&&x< -480);
+  return z>108&&z<medianEnd&&(z<349||z>359)&&(r.i===649&&x> -489||r.i===224&&x< -480);
 }
 export function courtStep(i,d){
   for(const [id,a,b] of shoulders)if(i===id&&d>a&&d<b)return 1.64*Math.min(1,(d-a)/3,(b-d)/3);
   return 0;
 }
 export function courtLift(x,z){
-  if(z<106||z>546||x< -501||x> -466)return 0;
+  if(z<106||z>medianEnd||x< -501||x> -466)return 0;
   if(Math.abs(z-505.37)<=1.855&&Math.abs(x+466.96)<=.577)return .258;
   const v=x-median(z);
-  if(Math.abs(v)<3.35&&z>=107&&z<=543.5)return .148;
+  if(v<3.35&&v> -westJoint(z)&&z>=107)return .148;
   const o=v<0?western(z)-x:x-eastern(z);
   if(o<4.69)return 0;
   const step=v<0?courtStep(649,873.04+z):courtStep(224,839.6-z);
@@ -188,15 +211,16 @@ export function courtPaving({ground,buf,lin,mats},r,surface){
     const a=j*.95-.225,b=j*.95+.225;
     slab(stripe,[point(a,z+1.6,.162),point(b,z+1.6,.162),point(b,z-1.6,.162),point(a,z-1.6,.162)],lin('#c7c3b9'));
   }
-  for(let z=107;z<543.5;z+=1.98){
-    const Z=Math.min(543.5,z+1.98),B=buf('lane',median(z),z);
-    for(const v of [-3.35,0])slab(B,[point(v,Z,.148),point(v+3.35,Z,.148),
-      point(v+3.35,z,.148),point(v,z,.148)],stone);
+  for(let z=107;z<medianEnd;z+=1.98){
+    const Z=Math.min(medianEnd,z+1.98),B=buf('lane',median(z),z);
+    slab(B,[point(-westJoint(Z),Z,.148),point(0,Z,.148),point(0,z,.148),point(-westJoint(z),z,.148)],stone);
+    slab(B,[point(0,Z,.148),point(3.35,Z,.148),point(3.35,z,.148),point(0,z,.148)],stone);
   }
   for(const [start,row] of blocks)for(let j=0;j<=row.length;j++)
     for(const s of [-1,1]){
+      if(start===542.88&&!j)continue;
       const z=start+j*pitch;
-      if((s<0?[211.46,337.46,478.46]:[241.1,421.1,535.1]).every(h=>Math.abs(h-z)>1.22))bar(s*.28,s*5.22,z);
+      if((s<0?[211.46,337.46,478.46,577.46,607.46]:[241.1,421.1,535.1,601.1]).every(h=>Math.abs(h-z)>1.22))bar(s*.28,s*5.22,z);
     }
   for(const [s,slots] of [[-1,left],[1,right]]){
     const zs=new Set();
