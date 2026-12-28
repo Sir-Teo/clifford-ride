@@ -47,7 +47,7 @@ test('the coping follows the southern wings with an open notch over each centred
     if(caps.size)tiled++;
     else flat++;
   }
-  assert.equal(south,92);
+  assert.equal(south,90);
   assert.ok(cut>=18&&tiled>30&&flat>30,[cut,tiled,flat]);
 });
 

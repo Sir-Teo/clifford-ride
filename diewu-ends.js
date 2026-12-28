@@ -1,9 +1,10 @@
-// The two exceptional plain elevations between 蝶舞九街 and 八街.
+// Louvred elevations near 蝶舞八街 and 康怡三街.
 // Source tags, grille pitch and projection uncertainty in docs/diewu-ends.md.
-import {louvredEnd} from './diewu-site.js';
+import {endRail} from './kangyi-ends.js';
+import {endIds,louvredEnd} from './diewu-site.js';
 
 const ids=[1062,1063];
-const gate=id=>id===1062?[-440.6,283.565]:[-183.3,281.541];
+const gate=id=>id===966?[-439.788,616.672]:id===993?[-177.188,655.772]:id===1062?[-440.6,283.565]:[-183.3,281.541];
 
 export function endRoof(id,p,ground){
   const lo=ground(...gate(id))+.14;
@@ -37,7 +38,7 @@ const white='#edeae0',steel='#414949';
 
 export function diewuEnds(W,compactRoofs){
   const {D,pts}=W;
-  for(const id of ids){
+  for(const id of endIds){
     const b=D.buildings[id];
     if(louvredEnd(b)!==id)continue;
     const p=pts(b[4]),key=p.join();
@@ -50,6 +51,7 @@ export function diewuEnds(W,compactRoofs){
     shell(W,id,t);
     approach(W,id);
     if(id===1063)leanTo(W,t.lo);
+    if(id===966||id===993)endRail(W,id);
   }
 }
 
@@ -57,7 +59,7 @@ function shell(W,id,{p,lo,top}){
   const {box,buf,lin}=W,base=lo-1.65;
   const [x0,z0]=p.at(-1),[x1,z1]=p.at(-3);
   const cx=(x0+x1)/2,cz=(z0+z1)/2,slab=buf('plain',cx,cz);
-  const vertex=([x,z])=>slab.v(x,top-.48,z,0,1,0,0,0,...lin(id===1063?'#565459':'#88796a'));
+  const vertex=([x,z])=>slab.v(x,top-.48,z,0,1,0,0,0,...lin(id===1063||id===993?'#565459':'#88796a'));
   const first=slab.nv;
   vertex([cx,cz]);
   p.forEach(vertex);
@@ -79,7 +81,8 @@ function shell(W,id,{p,lo,top}){
     const end=Math.abs(v)>.8,north=u<-.8;
     const ribs=end?[.4,l-.4]:[.35,l/2-.19,l/2+.19,l-.35];
     for(const s of ribs)block(s,base,.072,.31,top-base-.271,.181,'#e3e1d7');
-    const slots=end?[.21,.5,.79]:[.108,.232,.36,.64,.768,.892];
+    // Four stacks are visible in the paired May views at 康怡三街.
+    const slots=end?(id===966||id===993?[.137,.38,.62,.863]:[.21,.5,.79]):[.108,.232,.36,.64,.768,.892];
     for(const [j,f] of slots.entries()){
       const s=north&&j===3?l*.59:l*f,w=end?1.11:.86;
       const door=north&&(id===1063?j===1||j===3:j===2)||u>.8&&j===4;
@@ -122,6 +125,12 @@ function approach({ground,buf},id){
     }
   }
   // Only a landing at the south door. No paved lane is established there.
+  if(id===966||id===993){
+    const [u,v]=id===966?[-437.246,629.546]:[-174.646,668.646];
+    pad(u-1.19,u+1.19,v-.1,v+1.74);
+    pad(x-1.26,x+1.26,id===966?610.95:649.77,z+.09);
+    return;
+  }
   const [u,v]=east?[-176.77,294.48]:[-438.42,296.48];
   pad(u-1.19,u+1.19,v-.12,v+1.74);
   pad(x-1.26,x+1.26,east?273.47:274.93,east?278.24:z+.09);

@@ -1,6 +1,6 @@
 # Two long roofs between 康怡一街 and 湖景一街
 
-The [supplement](../kangyi-infill.js) adds two unnamed buildings south of 康怡一街, on either side of the projected line of 青怡路. The original 92 康怡居 walk-up outlines and their counts stay unchanged.
+The [supplement](../kangyi-infill.js) adds two unnamed buildings south of 康怡一街, on either side of the projected line of 青怡路. All 92 original 康怡居 outlines remain in place, including [two smaller louvred buildings](kangyi-ends.md).
 
 ## What the maps show
 

@@ -26,8 +26,8 @@ const tops=data.buildings.map(b=>{
 const blocked=planDiewuDoors(tops,{ground:W.ground,roadGap,items:data.items});
 const chosen=tops.filter(t=>t.walkup);
 
-test('all 158 entrance bays are street-facing, outside nearby outlines and clear of kerbs',()=>{
-  assert.equal(chosen.length,158);
+test('all 156 entrance bays are street-facing, outside nearby outlines and clear of kerbs',()=>{
+  assert.equal(chosen.length,156);
   const local=tops.filter(t=>t.p.some(([x,z])=>x>=-500&&x<-100&&z>60&&z<890));
   const water=data.water.map(([,ring])=>W.pts(ring));
   const ponds=[[-211.5,-174.5,491.5,517.5],[-325,-318,384,399],[-308,-301,384,399]];
@@ -52,7 +52,7 @@ test('all 158 entrance bays are street-facing, outside nearby outlines and clear
   const removed=data.items.filter(([X,Z,k])=>blocked({x:X/10,z:Z/10,k}));
   // The unchanged export includes planting in the longer approaches.
   // The runtime overlay moves those instances before door planning.
-  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(q=>q[2]===k).length),[4,1,87,0,6]);
+  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(q=>q[2]===k).length),[4,1,86,0,6]);
   const current=planDiewuDoors(tops.map(t=>({...t})),{ground:W.ground,roadGap,items:W.D.items});
   const hits=W.D.items.filter(([X,Z,k])=>current({x:X/10,z:Z/10,k}));
   assert.equal(hits.filter(([x,z])=>x>=-4550&&x< -1710&&z>1810&&z<2110).length,0);
@@ -61,9 +61,9 @@ test('all 158 entrance bays are street-facing, outside nearby outlines and clear
 test('door lights, handsets, treads, tiled canopies and paving share existing materials',()=>{
   const boxes=[],quads=[];
   diewuDoors(tops,{ground:W.ground,box:(...a)=>boxes.push(a),buf:m=>({quad:(...args)=>quads.push([m,...args])})});
-  assert.equal(quads.filter(([m])=>m==='tile').length,158);
-  assert.equal(quads.filter(([m])=>m==='rail').length,158);
-  assert.equal(quads.filter(([m])=>m==='lobbyGlass').length,316);
+  assert.equal(quads.filter(([m])=>m==='tile').length,156);
+  assert.equal(quads.filter(([m])=>m==='rail').length,156);
+  assert.equal(quads.filter(([m])=>m==='lobbyGlass').length,312);
   for(const [,x,y,z,w,h,d,,angle] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite)&&w>0&&h>0&&d>0);
     assert.ok(roadGap(x,z)>.5);

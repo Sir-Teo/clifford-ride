@@ -1,4 +1,4 @@
-// Restore the four paired stairs on 康怡三街 in the street renderer.
+// Restore the three paired stairs on 康怡三街 in the street renderer.
 // Let the same door planner handle changes to the terrain or a new tree.
 // A different footprint or floor count keeps its generic shell.
 import {diewuSite} from './diewu-site.js';

@@ -13,7 +13,7 @@ const enriched=kangyiInfillModel(data),bars=enriched.kangyiInfill;
 test('Supplement keeps the original numbered-street records and retires on changed surveys',()=>{
   assert.equal(bars.length,2);
   assert.equal(enriched.buildings,data.buildings);
-  assert.equal(data.buildings.filter(b=>diewuSite(b)?.group==='kangyi').length,92);
+  assert.equal(data.buildings.filter(b=>diewuSite(b)?.group==='kangyi').length,90);
   assert.equal(kangyiInfillModel(enriched),enriched);
   for(const b of bars){
     assert.deepEqual(b.slice(0,4),[1,6,1,'']);

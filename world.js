@@ -1,3 +1,4 @@
+import {qiNorthPlan,qiNorthCut,qiNorthPaving,qiNorthIron} from './qingyi-north.js';
 import {rimPlan,rimCut,rimPaving} from './qingyi-rim.js';
 import {turnParking,parkingStep,parallelPaving,turnPaving,turnStations,turnLevel,turnCut} from './fuyi-turn.js';
 import {westPlan,westPaving} from './qingyi-west.js';
@@ -116,6 +117,7 @@ import {lvyiRoof,levelLvyiRoofs} from './lvyi-roofs.js';
 import {luyiSiteIndex} from './luyi-site.js';
 import {qingluPlan,qingluTrim,ironPattern} from './qinglu-elevation.js';
 import {diewuSite,louvredEnd} from './diewu-site.js';
+import {endVerge,endOpening,westernLane} from './kangyi-ends.js';
 import {endRoof,endPlanting} from './diewu-ends.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim,balconyKey,walkupPanels,walkupIron,dryingRack} from './diewu-elevation.js';
@@ -313,13 +315,14 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=endPlanting(D);
   D=eighthVerge(D,gradedBays);
   D=eighthStreetParking(D,gradedBays);
+  D=endVerge(D);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
   D=cuiyiWalkSite(D);
   D=luyiNineSite(D);
   D=luyiEastParking(D);
   D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
-  D=rimPlan(turnParking(westPlan(D)));
+  D=qiNorthPlan(rimPlan(turnParking(westPlan(D))));
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -957,6 +960,7 @@ export function prepRoads(overlay=junctions){
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
+    if(i===498&&D.kangyiEnds)raw.splice(0,raw.length,...westernLane(raw));
     if(i===480&&D.tenthCourt)raw.splice(1,0,...courtPath.map(p=>p.slice()));
     const sixth=i===460&&D.haiqingSixth;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
@@ -1078,6 +1082,7 @@ export function kerbCuts(bays){
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
     if(D?.ninthJunction&&ninthOpening(r.i,x,z))return true;
+    if(D?.kangyiEnds&&(r.i===489||r.i===490)&&endOpening(r.i,x,z))return true;
     if(D?.eighthStreet&&r.i>=481&&r.i<=486&&diewuOpening(r.i,x,z))return true;
     if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
     if(D?.shan&&(r.i===13||r.i===22)&&walkOpening(x,z))return true;
@@ -1093,6 +1098,7 @@ export function kerbCuts(bays){
     if(D?.springLane&&springCut(x,z,r.i))return true;
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
     if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
+    if(D?.qiNorth&&r.i===77&&qiNorthCut(x,z))return true;
     if(D?.qiRim&&r.i===68&&rimCut(x,z))return true;
     if(D?.qiSecond&&r.i===573&&z<2.6&&z> -201.45)return true;
     if(D?.qiCircle&&r.i===574&&qiCircleBay(x,z))return true;
@@ -1209,7 +1215,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     // row. Keep the west inlets on the new edge and match the two
     // triangles of the paving rather than projecting along the terrain.
     const second=D?.qiSecond&&r.i===573&&side<0&&secondLift(X-nx*.01,Z-nz*.01)===.13;
-    if(second&&secondLift(x-nx*3.81,z-nz*3.81)===.13){
+    const north=D?.qiNorth&&r.i===77&&side<0&&qiNorthCut(x,z);
+    if(north||second&&secondLift(x-nx*3.81,z-nz*3.81)===.13){
       const point=(u,v)=>[x+tx*u+nx*v,z+tz*u+nz*v];
       const cell=shoulderCell({point,shoulder:3.82,r},ground,RY[r.c]);
       emit(buf('kerb',x,z),(u,v)=>cell(u,v-3.82,.011),d,side);
@@ -1419,6 +1426,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.qiWest?.parallel&&r.i===224)parallelPaving({ground,buf,lin},(d,v)=>{
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];
     });
+    if(D.qiNorth&&r.i===77)qiNorthPaving({ground,buf,lin,mats});
     if(D.qiRim&&r.i===68)rimPaving({ground,buf,lin});
     if(D.qiSecond&&r.i===573)secondPaving({ground,buf,lin});
     if(D.qiCircle&&r.i===574)qiCirclePaving({ground,buf,lin});
@@ -1445,6 +1453,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);
+    if(D.qiNorth&&r.i===77)qiNorthIron(r,surface,buf);
     if(D.shan)forkLids(r,surface,buf);
     if(D.shan&&r.i===13){
       spineRoad(r,surface,buf,lin);

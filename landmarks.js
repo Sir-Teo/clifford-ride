@@ -1,3 +1,4 @@
+import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
 import {qiWestLift} from './qingyi-west.js';
 import {secondLift} from './qingyi-second.js';
@@ -1010,6 +1011,8 @@ function streets(compact=false){
       // Consume both draws but replace the covers within the surveyed
       // groups at the forks and on the southern approach to 九街.
       if(W.D.shan&&(q.i===12&&d<30||q.i===22&&(d>240||d>61&&d<126)))continue;
+      // The northbound walk places the first 青怡路 lid on the right.
+      if(W.D.qiNorth&&q.i===77&&d<45)continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }
     // cracks, sealed repairs, tar patches and oil spots
@@ -1050,6 +1053,7 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.qiNorth&&qiNorthLift(x,z))continue;
       if(W.D.qiRim&&rimLift(x,z))continue;
       if(W.D.qiWest&&qiWestLift(x,z))continue;
       if(W.D.qiSecond&&secondLift(x,z))continue;

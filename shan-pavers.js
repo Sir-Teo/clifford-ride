@@ -3,7 +3,7 @@
 import {DataTexture,LinearFilter,LinearMipmapLinearFilter,MeshStandardMaterial,SRGBColorSpace}
   from './lib/three.module.min.js';
 
-function finish(){
+export function grassBlock(){
   const width=168,height=288,pixels=new Uint8Array(width*height*4);
   // The half-columns on the two long edges meet at the bay boundary.
   // Group the little holes into concrete units. Darken the inside lip
@@ -49,7 +49,7 @@ const point=({x,z,nx,nz,split},u,v,ground)=>{
 export function paveShanBay(bay,ground,buf,mats){
   const t=registry.get(bay);
   if(!t)return false;
-  mats.shanPaver??=finish();
+  mats.shanPaver??=grassBlock();
   const {x,z,nx,nz}=t;
   const at=(u,v)=>point(t,u,v,ground);
   const tone=.87+.053*Math.cos(x*17+z*.46);

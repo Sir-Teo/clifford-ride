@@ -92,8 +92,8 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
     }
     if(site.roadIndex===485)eighth+=total()-before;
   }
-  assert.deepEqual([stairs,butterflies,pediments],[158,227,75]);
-  assert.equal(buf('foyer').nv,158*5*4);
+  assert.deepEqual([stairs,butterflies,pediments],[156,227,75]);
+  assert.equal(buf('foyer').nv,156*5*4);
   let triangles=0;
   for(const [name,b] of materials){
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite),name);

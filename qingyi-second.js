@@ -6,7 +6,6 @@ const xy=(u,v)=>[x0+u*tx-v*tz,z0+u*tz+v*tx];
 const edge=3.82,outer=9.51;
 const west=-1,east=1;
 const passages=[28.7,102.64,177.52];
-const passage=u=>passages.some(d=>Math.abs(u-d)<2.35);
 // Narrow only the western shoulder at the projecting ends of 三街11栋
 // and 五街16栋. Keep the 5.5 m surveyed road untouched throughout.
 function margin(u,side){
@@ -100,8 +99,13 @@ const walks=[
 export function secondLift(x,z){
   if(x< -333||x> -289||z< -202||z>2.65)return 0;
   const a=x-x0,b=z-z0,u=tx*a+tz*b,v=tx*b-tz*a;
-  if(Math.abs(v)<=margin(u,Math.sign(v)))return u>=3&&u<=207 ? .13 : 0;
-  if(Math.abs(v)<10.3&&passage(u))return .117;
+  return axialLift(u,v,{margin,rows,walks,passages,start:3,end:207});
+}
+
+// Both stretches of 青怡路 share the northbound frame and paving profile.
+export function axialLift(u,v,{margin,rows,walks,passages,start,end}){
+  if(Math.abs(v)<=margin(u,Math.sign(v)))return u>=start&&u<=end ? .13 : 0;
+  if(Math.abs(v)<10.3&&passages.some(d=>Math.abs(u-d)<2.35))return .117;
   for(const [side,start,pitch,count,far] of rows)
     if(v*side>0&&Math.abs(v)<=far&&u>=start&&u<=start+pitch*count)return .143;
   for(const walk of walks)for(let i=1;i<walk.length;i++){
@@ -126,7 +130,11 @@ export function shoulderCell({point,shoulder,r},ground,h){
   return (u,v,y)=>v<0?left(u,v+centre,y):right(u,v-centre,y);
 }
 
-export function secondPaving({buf,ground,lin}){
+export function secondPaving(site){
+  axialPaving(site,{xy,x0,z0,margin,rows,walks,passages,start:3,end:207});
+}
+
+export function axialPaving({buf,ground,lin},{xy,x0,z0,margin,rows,walks,passages,start:lo,end:hi,gridEnd=0}){
   const up=[0,1,0],concrete=lin('#bfc1be'),kerb=lin('#afa996'),white=lin('#f9f7e8'),tan=lin('#c9c5b9');
   const p=(u,v,h)=>{
     const [x,z]=xy(u,v);
@@ -136,7 +144,7 @@ export function secondPaving({buf,ground,lin}){
   const band=(a,b,l,r,h,c,mat)=>quad(mat,[p(a,l,h),p(a,r,h),p(b,r,h),p(b,l,h)],up,c);
   for(const s of [west,east]){
     // Keep the same diagonal on both shoulders as in shoulderCell.
-    for(let d=3;d<207;d+=3){
+    for(let d=lo;d<hi;d+=3){
       const strip=t=>s<0?[-margin(t,s),-2.75]:[2.75,edge];
       const [a,b]=strip(d),[c,e]=strip(d+3);
       quad('lane',[p(d,a,.13),p(d,b,.13),p(d+3,e,.13),p(d+3,c,.13)],up,concrete);
@@ -147,18 +155,34 @@ export function secondPaving({buf,ground,lin}){
   }
   for(const [side,start,pitch,count,far] of rows){
     const k=side*far,f=k+side*.148,near=margin(start,side);
+    const grid=start+count*pitch<=gridEnd&&pitch<=3.2;
     for(let i=0;i<count;i++){
       const a=start+i*pitch,b=a+pitch;
       const n=Math.ceil((far-near)/2.1),m=Math.ceil(pitch/3.2);
       for(let l=0;l<n;l++)for(let j=0;j<m;j++){
         const delta=(far-near)/n;
-        band(a+pitch*j/m,a+pitch*(j+1)/m,side*(near+l*delta),side*(near+(l+1)*delta),.143,concrete,'lane');
+        if(grid){
+          // Use one open-block pattern per bay. Same
+          // diagonal and vertices keep tyre heights unchanged at the join.
+          const v=side*(near+l*delta),w=v+side*delta,f=l/n,g=(l+1)/n;
+          buf('shanPaver',x0,z0).quad(p(a,v,.143),p(a,w,.143),p(b,w,.143),p(b,v,.143),
+            up,[[0,f],[0,g],[1,g],[1,f]],[.83,.79,.76]);
+        }else band(a+pitch*j/m,a+pitch*(j+1)/m,side*(near+l*delta),side*(near+(l+1)*delta),.143,concrete,'lane');
       }
     }
     // Share the six points of each kerb profile between sections.
     const lip=buf('kerb',x0,z0),n=count*Math.ceil(pitch/3.4);
-    for(let i=0;i<=n;i++){
-      const u=start+i*pitch*count/n;
+    // Straight rear lips can run across several bays. Keep every grade
+    // break over 1 cm and retain the original UV scale on both faces.
+    const at=i=>start+i*pitch*count/n;
+    const levels=Array.from({length:n+1},(_,i)=>[ground(...xy(at(i),k)),ground(...xy(at(i),f))]);
+    const flat=(a,b)=>levels[a].every((v,s)=>{
+      const m=(levels[b][s]-v)/(b-a);
+      for(let j=a+1;j<b;j++)if(Math.abs(levels[j][s]-v-m*(j-a))>.01)return false;
+      return true;
+    });
+    for(let i=0;i<=n;){
+      const u=at(i);
       const face=(v,h,V,H,normal)=>{
         const A=p(u,v,h),B=p(u,V,H);
         const index=lip.v(...A,...normal,A[0]*.28,A[2]*.28,...kerb);
@@ -168,7 +192,12 @@ export function secondPaving({buf,ground,lin}){
       face(k,.13,k,.249,[-side,0,0]);
       face(k,.249,f,.249,up);
       face(f,.249,f,-.015,[side,0,0]);
+      let j=Math.min(i+4,n);
+      while(j>i+1&&!flat(i,j))j--;
+      i=Math.max(i+1,j);
     }
+    // The open-block tile includes short white marks at the stall edges.
+    if(grid)continue;
     for(let i=0;i<=count;i++){
       const d=start+i*pitch;
       band(d-.046,d+.046,side*(near+.38),k,.157,white,'paint');

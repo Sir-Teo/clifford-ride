@@ -4,6 +4,7 @@ import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {fernLift,fernTree} from './horizon-fern-plan.js';
 import {threeLift,threeTrunk} from './horizon-three-plan.js';
 import {shadeClear,shadeCut,shadeLift,shadeTree} from './horizon-shade-plan.js';
 import {limeCut,limeLift,limeClear,limeTree} from './horizon-lime-plan.js';
@@ -75,7 +76,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z)||fernLift(x,z);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
@@ -112,7 +113,7 @@ export function parkCut(x,z,i){
 }
 export function parkClears({x,z,k}){
   if(k>2)return false;
-  if(threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
+  if(fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
   // The walk opposite the eastern bays is cleared by onShoreWalk.
   if(clearedStation(x,z)!=null)return true;
   const p=parkingStation(x,z);
@@ -142,7 +143,7 @@ export function southParking(D){
   const gardenCar=vehicle([404.823,silver,0,-3.788]);
   for(const row of D.items){
     const [x,z,k]=row;
-    const trunk=k===2&&threeTrunk(x,z)||k<=2&&(limeTree(x,z)||shadeTree(row))||k<=1&&(eastTree(x/10,z/10)||eightTree(x,z)||exitTree(x,z));
+    const trunk=k===2&&threeTrunk(x,z)||k<=2&&(fernTree(row)||limeTree(x,z)||shadeTree(row))||k<=1&&(eastTree(x/10,z/10)||eightTree(x,z)||exitTree(x,z));
     if(trunk){items.push(trunk);continue}
     // Move this trunk to the grass beside the short walk at 11座.
     // Keep the row so subsequent parked-car seeds do not change.

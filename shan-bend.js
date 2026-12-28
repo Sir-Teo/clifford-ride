@@ -1,3 +1,4 @@
+import {grassBlock} from './shan-pavers.js';
 // Thin wedge between the two outside stalls and the continuous sweep
 // of grass blocks underneath the trees on the inside of the turn.
 // Each pair runs from the road lip to the soil at the back of the bay.
@@ -41,7 +42,7 @@ export function bendCut(x,z){
 }
 
 export function bendPaving({ground,buf,mats}){
-  if(!mats.shanPaver)return;
+  mats.shanPaver??=grassBlock();
   const paver=buf('shanPaver',-1189,374);
   for(const {A,B,C,u,v,U,V,det,j,k} of faces){
     const h=ground(...A),m=ground(...B)-h,n=ground(...C)-h;

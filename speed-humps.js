@@ -1,3 +1,4 @@
+import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
 // The original estate art specified approximate locations along north/south
@@ -168,6 +169,7 @@ export function speedHumps(roads,roadH,crossings){
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   const entry=entryTable(roads[479],crossings);
   if(entry)strips.push(entry);
+  if(D.qiNorth)strips.push(...qiNorthTables(roads,crossings));
   if(D.qiSecond)for(const d of [13.5,115.5]){
     const second=secondTable(roads[573],crossings,d);
     if(second)strips.push(second);

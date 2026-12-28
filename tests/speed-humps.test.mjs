@@ -1,3 +1,4 @@
+import {qiNorthLift} from '../qingyi-north.js';
 import {secondLift} from '../qingyi-second.js';
 import {entryApron} from '../qingyi-entry.js';
 import test from 'node:test';
@@ -23,12 +24,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 80 rubber strips and 136 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,216);
+test('all 80 rubber strips and 138 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,218);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,136);
+  assert.equal(strips.filter(s=>s.table).length,138);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -71,8 +72,8 @@ test('all 80 rubber strips and 136 painted tables clear side streets, gutters an
         // The dropped area at the gate carries the end of the strip.
         const [west,east,north,south]=gardenAprons[0];
         assert.ok(p[0]>west&&p[0]<east&&p[1]>north-.61&&p[1]<south-.47);
-      }else if(r.i===573){
-        assert.equal(secondLift(...p),.13);
+      }else if(r.i===573||r.i===77){
+        assert.equal((r.i===77?qiNorthLift:secondLift)(...p),.13);
         assert.ok(Math.abs(v)<=3.82-.6);
       }else if(r.i===479){
         assert.ok(entryApron(...p));

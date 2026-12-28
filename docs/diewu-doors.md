@@ -1,8 +1,8 @@
 # Walk-up entrances in 蝶舞轩 and 康怡居
 
-All 158 mapped walk-up outlines now have a modelled entrance facing a local lane. Each gets a double gate, a grille over green glass, a call panel, paired black lanterns and a short red-tile canopy. The entrance sits under the stair windows. Residents' garden walls end either side of the approach.
+All 156 mapped walk-up outlines now have a modelled entrance facing a local lane. Each gets a double gate, a grille over green glass, a call panel, paired black lanterns and a short red-tile canopy. The entrance sits under the stair windows. Residents' garden walls end either side of the approach.
 
-The [18 central entrances in 康怡居](kangyi-evidence.md) have a deeper, hipped terracotta roof tucked below the stair landing, diamond gate grilles, stone-clad piers and a paved garden approach. The plaques read 入口 because the numbers are unconfirmed.
+The [17 central entrances in 康怡居](kangyi-evidence.md) have a deeper, hipped terracotta roof tucked below the stair landing, diamond gate grilles, stone-clad piers and a paved garden approach. The plaques read 入口 because the numbers are unconfirmed.
 
 ## What the pictures show
 
@@ -17,6 +17,6 @@ The design borrows the gate details for the doorway, including moving the lanter
 3. The raised threshold sits at the building's floor level where possible. At 90 downhill entrances the threshold sits lower, leaving the remaining level change inside. One to three steps lead up from a path that follows the terrain. The canopy, lamps and gate follow the threshold.
 4. In this export the entrance filter flags 4 generated trees, 76 shrubs and 6 parked cars for omission. All street lamps remain. Other game filters may already exclude some objects. No map records change.
 
-Run `node --test tests/diewu-doors.test.mjs tests/diewu-site.test.mjs`. The checks cover all 158 approaches, sampled clearances to roads, walls and ponds, step heights, mesh orientation and two deliberately obstructed walls. The doors and approaches use fewer than 33,000 triangles in the existing material batches, with no new textures.
+Run `node --test tests/diewu-doors.test.mjs tests/diewu-site.test.mjs`. The checks cover all 156 approaches, sampled clearances to roads, walls and ponds, step heights, mesh orientation and two deliberately obstructed walls. The doors and approaches use fewer than 33,000 triangles in the existing material batches, with no new textures.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

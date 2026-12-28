@@ -79,16 +79,20 @@ for(const compact of [false,true])test('Nine Street surface details track the ro
     const faces=[];
     for(let j=from;j<b.ni;j+=3){
       const index=b.I[j],x=b.P[index*3],z=b.P[index*3+2];
-      if(x< -1196||x> -1174||z<320||z>386||b.N[4*index+1]<112)continue;
+      if(b!==beds&&(x< -1196||x> -1174||z<320||z>386)||b.N[4*index+1]<112)continue;
       if(b===drain&&b.C[4*index+3]!==inlet)continue;
       faces.push(Array.from(b.I.subarray(j,j+3),i=>new T.Vector3().fromArray(b.P,3*i)));
     }
     return faces;
   };
   const [lane,round,drain,paint]=['lane','laneIron','kerb','plain'].map(m=>W.buf(m,-1191,349));
-  const batches=[lane,round,drain,paint],offset=batches.map(b=>b.ni);
+  // Include the tapered parking faces supporting the two bend covers.
+  const beds=W.buf('shanPaver',-1189,374);
+  const batches=[lane,beds,round,drain,paint],offset=batches.map(b=>b.ni);
   W.makeRoads([],compact);
-  const [road,...details]=batches.map((b,i)=>triangles(b,offset[i]));
+  const [road,parking,...details]=batches.map((b,i)=>triangles(b,offset[i]));
+  assert.ok(parking.length>0);
+  road.push(...parking);
   const ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0)),hit=new T.Vector3();
   for(const group of details){
     assert.ok(group.length>10);

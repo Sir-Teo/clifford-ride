@@ -35,15 +35,18 @@ function inDistrict(x,z){
   return inside;
 }
 
-// The two ends of the lane north of 八街 are the exception to the
+// The four plain ends near 八街 and 三街 are exceptions to the
 // district height override. Match the exact exported tags and rings.
+export const endIds=[1062,1063,966,993];
 const ends=[
   [-4525,2852,-4524,2964,-4342,2965,-4341,2836,-4525,2835],
-  [-1908,2815,-1909,2944,-1725,2945,-1725,2816]
+  [-1908,2815,-1909,2944,-1725,2945,-1725,2816],
+  [-4513,6297,-4330,6295,-4332,6166,-4515,6168],
+  [-1887,6688,-1704,6686,-1706,6557,-1889,6559]
 ];
 export function louvredEnd(b){
   if(b?.[0]!==1||b[1]!==6||b[2]!==1||b[3]!==''||b[5]!==2)return null;
-  for(const [i,r] of ends.entries())if(r.length===b[4]?.length&&r.every((n,j)=>n===b[4][j]))return 1062+i;
+  for(const [i,r] of ends.entries())if(r.length===b[4]?.length&&r.every((n,j)=>n===b[4][j]))return endIds[i];
   return null;
 }
 

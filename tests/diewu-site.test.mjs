@@ -14,7 +14,7 @@ test('all and only the 160 mapped zone 7 blocks match across the full export',()
   const source=osm.filter(row=>row[6]===7);
   assert.equal(source.length,160);
   const ends=buildings.flatMap((b,i)=>louvredEnd(b)?[i]:[]);
-  assert.deepEqual(ends,[1062,1063]);
+  assert.deepEqual(ends,[966,993,1062,1063]);
   const all=[...matched,...ends].sort((a,b)=>a-b);
   assert.deepEqual(all,source.map(row=>row[0]));
   assert.ok(source.every(row=>row[7]===6&&row[8]==='4'&&row[9]==='differ'));
@@ -26,9 +26,9 @@ test('all and only the 160 mapped zone 7 blocks match across the full export',()
   assert.deepEqual(all,inZone);
   const sites=matched.map(i=>diewuSite(buildings[i]));
   assert.equal(sites.filter(s=>s.side==='north'&&s.group==='diewu').length,66);
-  assert.equal(sites.filter(s=>s.side==='south'&&s.group==='kangyi').length,92);
+  assert.equal(sites.filter(s=>s.side==='south'&&s.group==='kangyi').length,90);
   assert.equal(sites.filter(s=>s.cz<130&&s.group==='diewu').length,8);
-  for(const [key,n] of Object.entries({rect:2,twin:45,notched:43,deep:41,wide:27}))
+  for(const [key,n] of Object.entries({rect:0,twin:45,notched:43,deep:41,wide:27}))
     assert.equal(sites.filter(s=>s.shape===key).length,n);
   assert.equal(sites.filter(s=>s.frontEdges.length===2&&s.shape==='twin').length,31);
 });
@@ -76,7 +76,7 @@ test('each frontage faces its mapped lane, including curved and unnamed approach
       assert.ok(rayHit,`block ${index}, wall ${i}, lane ${roadIndex}`);
     }
   }
-  assert.equal(counts.get(null),64);
+  assert.equal(counts.get(null),63);
   assert.equal(counts.get('康怡径'),4);
   assert.equal(counts.get('蝶舞七街'),8);
   assert.equal(counts.get('蝶舞十街'),18);
