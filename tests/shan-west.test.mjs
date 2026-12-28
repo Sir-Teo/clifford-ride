@@ -43,8 +43,13 @@ test('Three west walks have double-sided street ovals and the same gardens in bo
   // The detailed renderer already supplies its own utility windows.
   assert.equal(full.mesh.dquPane,undefined);
   assert.equal(compact.mesh.dquPane.nv,6*6*(3+2*2)*4);
-  assert.ok(compact.parts.length<1400);
-  assert.ok(Object.values(compact.mesh).reduce((n,b)=>n+b.nv,0)<5700);
+  // Replacing projecting joints with flat faces also saves enough
+  // triangles for the new 八街 bank and screen.
+  const triangles=Object.values(compact.mesh).reduce((n,b)=>n+b.ni/3,0);
+  assert.ok(compact.parts.length<1310);
+  assert.ok(12*compact.parts.length+triangles<18500);
+  assert.equal(full.mesh.hedge.nv,4);
+  assert.equal(full.mesh.walkupIron.nv,4*(6+3));
 });
 
 test('Garden walls, trellis, lamp posts and six apartment ends clear the public-road side',()=>{

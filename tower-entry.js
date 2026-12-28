@@ -1,3 +1,4 @@
+import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
 import {northLobby} from './horizon-bend.js';
 import {horizonDoors,horizonWest} from './horizon-west.js';
@@ -49,6 +50,9 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
     const last=yihuNorth&&northTower(bi);
     const hall=shore?.north&&b[1]===17?eastLobby(b[3],p,bi):null;
     const bend=shore?.north&&b[1]===17?northLobby(b[3],p,bi):-1;
+    // Three shallow steps on the garden side. The old 2.15 m rectangle
+    // ran into the rising soil and sent 6座 around the corner.
+    const garden=shore?.north&&b[1]===17?southLobby(b[3],p,bi):-1;
     let best=null;
     for(let i=0;i<p.length;i++){
       if((one||pair||turn&&bi===1132||last&&bi!==1129)&&i!==0)continue;
@@ -57,7 +61,7 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
       if(L<4.7)continue;
       const dx=(x1-x0)/L,dz=(z1-z0)/L,shift=i===hall?.edge?hall.shift:0;
       const x=(x0+x1)/2+dx*shift,z=(z0+z1)/2+dz*shift;
-      const half=Math.min(3.25,L/2-.16),depth=2.15;
+      const half=Math.min(3.25,L/2-.16),depth=i===garden?1.82:2.15;
       const entry={edge:i,x,z,dx,dz,half,depth,length:L,name:b[3]};
       const px=x-dz,pz=z+dx;
       if(rings.some(r=>{
@@ -81,7 +85,7 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
       const low=Math.min(...levels),high=Math.max(...levels);
       const y=Math.min(base,high+.12);
       if(high>y-.015)continue;
-      const score=(i===bend||i===hall?.edge?-100:0)+street+7*(high-low)+3*(base-y)-Math.min(14,L)*.4;
+      const score=(i===garden||i===bend||i===hall?.edge?-100:0)+street+7*(high-low)+3*(base-y)-Math.min(14,L)*.4;
       if(!best||score<best.score)best={...entry,y,base,low,score};
     }
     // A short paved landing. Stop at the first obstacle or road kerb.
@@ -90,6 +94,10 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
         best.horizon=true;
         best.east=hall;
         best.sill=best.y+(hall.shift?-.041:.365);
+      }
+      if(garden===best.edge){
+        best.south=parseInt(b[3]);
+        best.horizon=true;
       }
       if(bend===best.edge)best.horizon=best.north=true;
       if(shore&&best.edge===9&&b[1]===17&&horizonWest(b[3],p))best.horizon=true;

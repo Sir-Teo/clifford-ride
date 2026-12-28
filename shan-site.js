@@ -1,3 +1,4 @@
+import {fifthZ} from './shan-fifth-plan.js';
 import {noticeRing} from './shan-notices.js';
 // 山泉居. Index each pair by the centre of its straight roof core.
 // See docs/shanquan-evidence.md for alignment and floor estimates.
@@ -35,7 +36,6 @@ const rows={
 const spine=(x,z,X,Z)=>v=>x+(X-x)*(v-z)/(Z-z);
 const north=spine(-1188.9,106.7,-1190.2,-37.7);
 const south=spine(-1191.5,365.9,-1191.1,223.8);
-const west=spine(106.7,-1188.9,104.8,-1312.9);
 const gardens=[
   ['e1','e2',-12.3,-1137,north],
   ['w1','w2',13.5,-1273,north],
@@ -61,9 +61,9 @@ function link(s){
     s.row==='w5'?165.5:s.row==='court'?140:bridge?151.5:160.5;
   function edge(u){
     if(s.row==='w3'){
-      // Intersect the slanted southern approach with the north kerb.
+      // Meet the same edge of the curving 五街 as the paving.
       const x=s.x+s.fz*u,z=s.z-s.fx*u;
-      return (west(x)-2.73-z)/(s.fz-s.fx*(west(x+1)-west(x)));
+      return (fifthZ(x,-2.73)-z)/(s.fz-s.fx*(fifthZ(x+1,-2.73)-fifthZ(x,-2.73)));
     }
     return entry*(target-s.z+s.fx*u)/s.fz;
   }

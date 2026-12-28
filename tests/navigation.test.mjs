@@ -54,6 +54,10 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
       uses.set(key,(uses.get(key)??0)+1);
       return moved.get(key);
     });
+    // Keep the school-side junction and ring end of 五街. Only
+    // the formerly straight section between them changes.
+    if(i===12)expected.splice(2,0,[-1199,106.62],[-1223,109.18],[-1231,109.36],
+      [-1256,105.8],[-1278,104.15],[-1284,104.31],[-1302,106.28],[-1308.5,104.87]);
     // 十三街 ends behind the continuous fence beside 学院路.
     if(i===632)assert.deepEqual(expected.pop(),[239.8,-305.5]);
     // The approach leaves the old chord at the start of the angled

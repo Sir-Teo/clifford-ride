@@ -1,5 +1,6 @@
 // 2017 street views from the junction of 福荫路 and 第十九街.
 // Positive x faces the ride. The two shopfronts share one roof.
+import {clippedHedge} from './street-hedge.js';
 import {fuyinRing} from './fuyin-mart-plan.js';
 import {martFinish} from './qianse-shopfront.js';
 
@@ -14,6 +15,10 @@ export function fuyinRoof(ground){
 // Keep the raised paving and the bike on the same plane. The concrete
 // follows the crossfall of the Fuyin pavement below the shop step.
 export function martGround(x,z,ground){
+  if(z>78.19&&z<=81.72&&Math.abs(x-398.68)<.59){
+    const t=(z-78.19)/3.53;
+    return level(ground)*(1-t)+(ground(x,81.72)+.143)*t-ground(x,z);
+  }
   if(z<41.76||z>78.19||x<back||x>411.25)return 0;
   if(x<405.895)return level(ground)-ground(x,z);
   return .277;
@@ -155,13 +160,7 @@ export function fuyinMart(W){
       slab(X+.7,2.966,a+j*.83,1.7,.078,.031,'#314e4a','metal');
   }
   slab(403.55,0,74.69,1.1,3.42,3.62);
-  // The dark end canopy and perpendicular blue sign mark the corner
-  // seen past the speed table on Nineteenth Street.
-  slab(399.34,2.49,76.91,9.53,.39,.84,teal,'plain');
-  for(const x of [395.8,397.37,398.94]){
-    slab(x,1.99,76.52,.71,.42,.061,bronze,'plain');
-    slab(x,2.399,76.63,.83,.058,.38);
-  }
+  serviceEnd(W,y,slab);
   for(const [i,z] of [43.1,76.18].entries()){
     const d=i?1:-1;
     slab(404.62,3.35,z,1.25,.047,.055,bronze,'metal');
@@ -175,11 +174,6 @@ export function fuyinMart(W){
       B.tri(start,start+1,start+2);
     }
   }
-  for(let i=0;i<4;i++){
-    const z=79.14+.031*Math.cos(i*4);
-    box('hedge',395.6+1.7*i,ground(396,z)-.12,z,1.77,1.13+.061*Math.sin(i),1.21,[.81,1.04,.67]);
-  }
-  solid(398.15,79.14,6.85,1.19);
   for(const [z,c] of [[74.06,'#306546'],[75.35,'#377e8a']]){
     slab(404.132,.92,z,.052,1.17,.83,trim,'metal');
     slab(404.17,1.011,z,.03,1.01,.72,c,'plain');
@@ -208,4 +202,55 @@ export function fuyinMart(W){
   ball('plain',404.92,y+.557,60.39,.351,'#e2b621');
   ball('plain',404.92,y+.962,60.39,.267,'#b63928');
   solid(404.92,60.39,.66,.66);
+}
+
+// The reverse view from 绿怡南路 separates the dark awning over the
+// east corner from the three openings in the south service wall.
+function serviceEnd(W,y,slab){
+  const {ground,solid,box,buf,cyl,lin}=W;
+  slab(402.97,2.67,76.92,2.48,.286,.94,teal,'plain');
+  for(const h of [.8,1.59,2.38,3.17])slab(399.5,h,76.508,9.19,.012,.017,trim,'plain');
+  slab(395.28,.0,76.547,.043,3.99,.05,trim,'metal');
+  for(const [x,w] of [[396.52,1.52],[399.95,1.03],[401.59,1.03]]){
+    slab(x,1.74,76.538,w,.754,.074,bronze,'metal');
+    if(x<398){
+      for(const s of [-1,1])slab(x+s*.38,1.803,76.583,.676,.625,.041,'#332f29','plain');
+    }else{
+      box('metal',x,y+1.917,76.645,w-.045,.557,.038,'#5b6468',0,-.29);
+      slab(x,1.881,76.744,w,.05,.059,trim,'metal');
+    }
+    slab(x-w/2-.13,2.268,76.543,.177,.21,.055,bronze,'plain');
+  }
+  slab(398.68,.009,76.542,1.156,2.031,.09,bronze,'metal');
+  for(const x of [398.435,398.925])for(const h of [.106,1.071])
+    slab(x,h,76.599,.429,.858,.036,'#352b1f','plain');
+  slab(398.29,.892,76.662,.031,.244,.106,trim,'metal');
+  // Tile the narrow passage through the two beds and blend the level
+  // shop plinth back into the sloping pavement outside.
+  const path=buf('pave',398.68,79);
+  const q=[[398.09,78.19],[398.09,81.72],[399.27,81.72],[399.27,78.19]];
+  path.quad(...q.map(([x,z])=>[x,z===78.19?y+.004:ground(x,z)+.15,z]),
+    [0,1,0],q.map(([x,z])=>[(x+z)*.77,(z-x)*.77]),lin('#d3cfc2'));
+  for(const [x,w] of [[396.39,3.36],[401.14,3.71]]){
+    clippedHedge(W,()=>x,77.94,80.49,w,1.54,[.65,.79,.39]);
+    clippedHedge(W,()=>x+.041,80.46,81.175,w-.41,1.335,[.81,1.04,.42]);
+    solid(x,79.54,w,3.28);
+  }
+  // Blue wayfinding panel. Only the up arrow is legible.
+  slab(400.59,.173,80.19,.041,1.51,.041,trim,'metal');
+  slab(400.59,1.289,80.19,.892,.56,.047,'#15417e','plain');
+  for(const h of [1.38,1.493,1.606,1.719])slab(400.481,h,80.218,.508,.026,.013,'#9fadb7','plain');
+  slab(400.894,1.55,80.226,.036,.214,.019,pale,'plain');
+  for(const k of [-1,1])box('plain',400.894+.041*k,y+1.702,80.226,.045,.124,.019,pale,0,0,.68*k);
+  // Linked weighted posts around the corner apron, clear of the sidewalk.
+  const g=ground(407.9,80.07)+.143;
+  for(const x of [406.88,408.92]){
+    box('metal',x,g-.019,80.07,.357,.092,.363,bronze);
+    for(let j=0;j<5;j++)cyl('metal',x,g+.073+j*.152,80.07,.047,.152,j%2?'#efbb2d':bronze,8);
+  }
+  for(let j=0;j<12;j++){
+    const x=406.965+j*.17,d=x-407.9;
+    box('plain',x,g+.62+d*d*.144,80.07,.18,.019,.019,j%2?pale:'#a64236',0,0,d*.27);
+  }
+  solid(407.9,80.07,2.4,.37);
 }

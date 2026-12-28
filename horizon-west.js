@@ -116,11 +116,12 @@ function arcade(e,beam){
     for(let j=0;j<4;j++)beam(s*8.676,y+1.078+j*.209,-2.483,1.258,.076,.093,'#4d5447');
   }
   beam(0,cap-.714,.064,e.length+.017,.688,.127,pale);
-  for(let j=0;j<4;j++){
-    const d=step-.293*j;
-    beam(0,base,d*.5,6.683,y-.141*(3-j)-base,d,'#b7a285');
-    beam(0,y-.141*(3-j)-.023,d*.5+.008,6.702,.036,d+.019,cream);
-    beam(0,y-.141*(3-j)-.049,d+.009,6.686,.021,.024,'#5b5347');
+  const count=e.south?3:4,rise=e.south===6?.095:e.south?.124:.141;
+  for(let j=0;j<count;j++){
+    const d=e.south?e.depth-.338*j:step-.293*j,h=y-rise*(count-1-j);
+    beam(0,base,d*.5,6.683,h-base,d,'#b7a285');
+    beam(0,h-.023,d*.5+.008,6.702,.036,d+.019,cream);
+    beam(0,h-.049,d+.009,6.686,.021,.024,'#5b5347');
   }
 }
 
@@ -130,7 +131,7 @@ export function horizonApron(e,roads,side=false){
     const u=side?8.71+(j-2)*.475:(j-8)*.455;
     // For 13 the far side of the road is under 9 m from the door.
     // Start the upper bound within the lane to find the near kerb.
-    let lo=1.5,hi=e.name==='13座'?6:16;
+    let lo=1.5,hi=e.name==='13座'?6:e.south&&e.south!==7?7:16;
     for(let i=0;i<15;i++){
       const d=(lo+hi)/2,p=plan(u,d);
       if(path.p.some((q,k)=>k&&segmentDistance(...p,q,path.p[k-1])<path.w*.5+.124))hi=d;
@@ -170,7 +171,8 @@ export function horizonPortico(W,e){
     walls.push([...plan(m-.52,3.15-shift),...plan(m+.52,3.15-shift)]);
     for(const u of [m-.52,m+.52])walls.push([...plan(u,3.15-shift),...plan(u,2.234-shift)]);
   }
-  walls.push([...plan(-3.34,step),...plan(3.34,step)]);
+  const toe=e.south?e.depth:step;
+  walls.push([...plan(-3.34,toe),...plan(3.34,toe)]);
   if(e.stair){
     paving(W,e,pt,e.stair,2.235);
     // The southern corner has a second flight down from the colonnade.

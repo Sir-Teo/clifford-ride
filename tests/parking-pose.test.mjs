@@ -161,7 +161,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The unadjusted template beside the College Road crossing is also
   // excluded here. clearTableParking fits it along the same kerb at runtime.
   assert.ok(!carsHere.some(t=>t.x===252.4&&t.z===93));
-  assert.equal(carsHere.length,fitted?7502:7512);
+  // The re-aligned 五街 centreline excludes three templates here.
+  // The garden pass removes the other twelve along with the bay pads.
+  assert.equal(carsHere.length,fitted?7499:7509);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);
@@ -247,8 +249,22 @@ test('both LODs of the school cars rest on grass blocks with space for walkers o
   const items=academyFront({...W,V:(...p)=>new T.Vector3(...p),at:noop,solid:noop,fence:noop,sign:noop,
     put:noop,box:noop,cyl:noop,ball:noop,beam:noop,buf:m=>m==='westPaver'?pavers:other});
   assert.equal(items.length,19);
-  const group=instances(items,W.ground),scene=new T.Scene(),mats={westPaver:new T.MeshBasicMaterial()};
-  scene.add(new T.Mesh(pavers.geo(),mats.westPaver));
+  checkPads(items,pavers,'westPaver',b=>b.min.x>246.45&&b.max.x<251.8);
+});
+
+test('angled dorm parking keeps both LODs clear of the plants and the pedestrian strip',async()=>{
+  const {dormGate}=await import('../dorm-gate.js');
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const lane=new W.Buf(),other=new W.Buf(),noop=()=>{};
+  const items=dormGate({...W,at:noop,solid:noop,sign:noop,put:noop,box:noop,buf:m=>m==='lane'?lane:other});
+  assert.equal(items.length,9);
+  checkPads(items,lane,'lane',b=>b.min.z>76.88&&b.max.z<82.48);
+});
+
+function checkPads(items,pavers,mat,inside){
+  const group=instances(items,W.ground),scene=new T.Scene(),mats={[mat]:new T.MeshBasicMaterial()};
+  scene.add(new T.Mesh(pavers.geo(),mats[mat]));
   poseParkedCars(group,cars,scene,mats,W.ground);
   let worst=0;
   for(const [i,{parkModel}] of items.entries()){
@@ -261,8 +277,32 @@ test('both LODs of the school cars rest on grass blocks with space for walkers o
         worst=Math.max(worst,Math.abs(h-y));
       }
       const bounds=new T.Box3().setFromBufferAttribute(model.attributes.position).applyMatrix4(pose);
-      assert.ok(bounds.min.x>246.45&&bounds.max.x<251.8);
+      assert.ok(inside(bounds),JSON.stringify(bounds));
     }
   }
   assert.ok(worst<.021,'largest wheel gap '+worst);
+}
+
+test('both LODs of all 62 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
+  const {shanCars,shanBays}=await import('../shan-parking.js');
+  const {paveShanBay}=await import('../shan-pavers.js');
+  W.setData(read('data/world'));
+  W.prepRoads();
+  const pavers=new W.Buf(),walls=new W.Buf(),mats={},scene=new T.Scene();
+  const buf=k=>k==='shanPaver'?pavers:walls;
+  const pads=shanBays().filter(b=>paveShanBay(b,W.ground,buf,mats));
+  const items=shanCars().filter(t=>pads.some(([x,z])=>x===t.x*10&&z===t.z*10));
+  assert.equal(items.length,62);
+  const group=instances(items,W.ground);
+  scene.add(new T.Mesh(pavers.geo(),mats.shanPaver));
+  poseParkedCars(group,cars,scene,mats,W.ground);
+  const tyres=[];
+  for(const [i,{parkModel}] of items.entries()){
+    const pose=new T.Matrix4().fromArray(group.m,16*i);
+    for(const model of cars[parkModel])
+      for(const t of treadCentres(model))tyres.push(t.applyMatrix4(pose));
+  }
+  const y=parkingHeights(tyres.map(t=>t.x),tyres.map(t=>t.z),scene,mats,W.ground);
+  const max=Math.max(...tyres.map((t,i)=>Math.abs(t.y-y[i])));
+  assert.ok(max<.02,'largest wheel gap '+max);
 });

@@ -35,6 +35,7 @@ export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
   const base=Y.slice();
   const surfaces=new Set([mats.road,mats.lane,mats.pave,mats.kerb]);
   if(mats.westPaver)surfaces.add(mats.westPaver);
+  if(mats.shanPaver)surfaces.add(mats.shanPaver);
   for(const mesh of scene.children){
     // A painted pad may have a transparent border and a different grade
     // from the underlying road. Sample its actual triangles only inside the bays.

@@ -1,3 +1,5 @@
+import {fifthPaving} from './shan-fifth.js';
+import {fifthLine} from './shan-fifth-plan.js';
 import {southOpening} from './shan-south-plan.js';
 import {forkLids,southHatches} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
@@ -173,9 +175,10 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {gardenGates,collegeApron,schoolParking,schoolVerge} from './college-road.js';
+import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
+import {paveShanBay} from './shan-pavers.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
 import {setbackParking} from './parking-setback.js';
 import {approachGrade} from './approach-grade.js';
@@ -876,6 +879,7 @@ export function prepRoads(overlay=junctions){
     const raw=pts(i===576&&D.cuiyiEast?path576(line):
       (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line):
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line):line);
+    if(i===12&&D.shan)raw.splice(1,raw.length-1,...fifthLine.map(p=>p.slice()));
     // The fence between 十三街 and 学院路 is continuous. End the
     // drive at the service road's existing node in both planner and game.
     if(i===632&&r[4]==='绿怡花园十三街'&&r[1]===5.5&&raw.join()==='138.8,-305.1,221.4,-305.4,239.8,-305.5'&&
@@ -985,10 +989,12 @@ export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
-  const gates=gardenGates(roads),front=schoolVerge(roads);
+  const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
+    if(D?.shan&&r.i===12&&x< -1192&&z<113)return true;
     if(D?.shan&&r.i===22&&southOpening(x,z))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
+    if(dorm&&r.i===4&&dormApron(x,z))return true;
     if(front&&r.i===192&&schoolParking(x,z))return true;
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
@@ -1235,6 +1241,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays){
+    if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(D.haiqingWestPavers?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
@@ -1273,6 +1280,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     }
     if(D.shan)forkLids(r,surface,buf);
     if(D.shan&&r.i===22)southHatches(surface,buf,lin);
+    if(D.shan&&r.i===12)fifthPaving({buf,lin,mats},r,surface);
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});
     if(D.yihuEast&&r.i===19)eastYihuMarks(surface,{buf,lin});
     if(D.yihuService&&r.i===19)yihuMarks(surface,{buf,lin});
@@ -1460,6 +1468,7 @@ export function makeBuildings(){
       // planted beds. Preserve the atlas cursor on all other sides.
       const noShop=mingdu?.[i].gateWall;
       const entry=lobby?.edge===i,retail=shop&&!entry&&!noShop;
+      if(entry&&lobby.south)continue; // the entire balcony face is drawn with the portico
       const portico=entry&&lobby.horizon;
       const k=portico?2:entry||retail?1:0,y0=hi+fh*k;
       if(!portico)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);

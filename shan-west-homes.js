@@ -9,7 +9,7 @@ const pitch=2.96;
 
 // Recessed rooms on each side of the service slot, with steel grilles
 // on the lower windows. The outer tile cheeks have no regular windows.
-function service({block,quad,windowBay},s){
+function service({block,quad,windowBay},s,straight){
   const a=s.width/2,b=s.depth/2,c=a-s.cut,h=s.well;
   const end=(l,r,lo,hi,c)=>quad('plain',[[a+.023,lo,r],[a+.023,lo,l],
     [a+.023,hi,l],[a+.023,hi,r]],c);
@@ -17,7 +17,13 @@ function service({block,quad,windowBay},s){
     const l=side>0?h:-b,r=side>0?b:-h;
     end(l,r,.12,21.48,brick);
     block(a+.097,s.foundation,side*(h+(b-h)*.36),.17,21.54-s.foundation,.19,'#e5d9cc');
-    for(let j=1;j<=6;j++)block(a+.031,j*pitch,(l+r)/2,.026,.025,r-l,'#d4d3c7');
+    // Thin horizontal tile joints. Flat faces avoid the broken shadow
+    // cast by a row of protruding strips on the blank wall.
+    for(let j=1;j<=6;j++){
+      if(!straight){block(a+.031,j*pitch,(l+r)/2,.026,.025,r-l,'#d4d3c7');continue}
+      const hi=j*pitch+.019,lo=hi-.034,d=a+.039;
+      quad('white',[[d,lo,r],[d,lo,l],[d,hi,l],[d,hi,r]],'#c6c5ba');
+    }
     block(a-.042,21.33,(l+r)/2,.28,.175,r-l+.064,cream);
   }
   for(let i=0;i<6;i++){
@@ -58,6 +64,56 @@ function meter({block,ground,walls},s){
   block(a+.092,y-.09,line,.069,18.23-y,.07,'#9b816d','metal');
   for(let j=0;j<6;j++)block(a+.092,pitch*j+.45,line,.115,.061,.118,dark,'metal');
   walls.push([...yuePoint(s,a+.17,z-w/2),...yuePoint(s,a+.17,z+w/2)]);
+}
+
+// Looking west across the red cars on 八街. A little sloping bed
+// separates the grass blocks from the low vents in the service court.
+function serviceBank({block,quad,walls},s){
+  const a=s.width/2,h=s.well-.024,l=a+.34,r=a+1.84;
+  const high=-.26,low=-.741;
+  const slope=u=>high+(low-high)*(u-l)/(r-l);
+  const edge=(u,y)=>[u,y,h];
+  const face=(u,y)=>[u,y,-h];
+  block(a-.09,-1,0,.9,.74,h*2,'#877d64');
+  quad('hedge',[edge(l,high),edge(r,low),face(r,low),face(l,high)],
+    [1.92,1.13,1.56],[[0,0],[1,0],[1,2],[0,2]]);
+  for(const d of [-1,1]){
+    const v=d*h;
+    quad('white',[[l,-1.2,v],[r,-1.2,v],[r,low,v],[l,high,v]],'#998868');
+  }
+  block(r,-1.11,0,.14,.39,h*2+.17,'#998971');
+  for(const d of [-1,1]){
+    const u=d<0?r-.232:r-.685,v=d*.235;
+    block(u,slope(u)-.22,v,.504,.326,.68,'#b6a792');
+    block(u,slope(u)+.092,v,.524,.057,.69,'#c1b6a2');
+  }
+  // Burgundy groundcover at the top of the bank and a low grey box
+  // just inside the recess. No lettering is legible on the blue strip.
+  for(let j=0;j<10;j++){
+    const v=-h+.18+j*.345,tint=j===4||j===5?[.99,1.2,.7]:[1.83,.54,1.74];
+    block(a-.06,high-.014,v,.706,.148+.058*Math.cos(j*2.5),.37,tint,'hedge');
+  }
+  block(a-.56,-.57,.34,.38,1.09,.652,'#807c70','metal');
+  block(a-.366,.008,.34,.027,.135,.468,'#3e7288');
+  block(a+.14,.05,2.087,.294,.445,.316,'#a3a296','metal');
+  block(a+.15,.492,2.087,.331,.046,.38,slate,'metal');
+  for(const v of [-h,h])block(a+.097,-.6,v,.098,2.85,.097,'#8e5645','metal');
+  walls.push([...yuePoint(s,r,-h),...yuePoint(s,r,h)]);
+  for(const v of [-h,h])walls.push([...yuePoint(s,r,v),...yuePoint(s,a,v)]);
+}
+
+// The white garden return nearest the south side of 八街 carries an
+// enclosed grille partway along its top, short of the corner post.
+function screen({block,quad},u,b,y){
+  const near=-b,far=near-2.94,w=near-far;
+  block(u-.735,y+1.413,(near+far)/2,1.78,.094,w+.1,'#c7c2b3');
+  for(let i=0;i<=4;i++)block(u,y,far+w*i/4,.054,1.44,.06,slate,'metal');
+  for(let i=0;i<3;i++)block(u,y+.03+.668*i,(near+far)/2,.074,.05,w,steel,'metal');
+  for(const pos of [u,u-.157])
+    quad('walkupIron',[[pos,y,near],[pos,y,far],[pos,y+1.41,far],[pos,y+1.41,near]],dark,
+      [[0,0],[5,0],[5,1],[0,1]]);
+  quad('walkupIron',[[u,y,far],[u-1.5,y,far],[u-1.5,y+1.41,far],[u,y+1.41,far]],dark,
+    [[0,0],[2.5,0],[2.5,1],[0,1]]);
 }
 
 // Diagonal openwork below the light canopy at the north corner of 九街.
@@ -108,6 +164,7 @@ function garden(local,s){
   local.quad('walkupIron',[[l,y-1,v],[a,y-1,v],[a,y-.06,v],[l,y-.06,v]],dark,
     [[0,0],[w,0],[w,1],[0,1]]);
   walls.push([...corner(end),...yuePoint(s,l,v)]);
+  if(s.index===35)screen(local,a,b,y+.17);
   if(s.index===39)veranda(local,s,a,b,end,y+.17);
 }
 
@@ -117,12 +174,23 @@ export function endHome(env,site,compact,east=false){
   // and the entry-side garden stays on the same side of the building.
   const s=east?{...fit,fx:-fit.fx,fz:-fit.fz,entry:-fit.entry}:fit;
   const local=hupanEnv(env,s);
-  if(compact)service(local,s);
+  const straight=s.z<102||s.z>225;
+  if(compact)service(local,s,straight);
   // Cream tiles run down to the ground beside the parked cars.
   const a=s.width/2+.029,b=s.depth/2;
   for(const side of [-1,1]){
     const l=side>0?s.well:-b,r=side>0?b:-s.well;
     local.quad('plain',[[a,s.foundation,r],[a,s.foundation,l],[a,.123,l],[a,.123,r]],'#e1ded3');
+  }
+  if(straight){
+    if(s.index===29)serviceBank(local,s);
+    // The recessed section stays pale right down to the groundcover.
+    const back=a-s.cut,lo=s.foundation,hi=.105,h=s.well-.016;
+    local.quad('white',[[back,lo,h],[back,lo,-h],[back,hi,-h],[back,hi,h]],'#d1cec3');
+    for(const d of [-1,1]){
+      const l=d<0?back:a,r=d<0?a:back,v=d*h;
+      local.quad('white',[[l,lo,v],[r,lo,v],[r,hi,v],[l,hi,v]],'#dddacf');
+    }
   }
   meter(local,s);
   garden(local,s);

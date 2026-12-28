@@ -35,6 +35,21 @@ for(const compact of [true,false]){
       assert.ok(nearRoad(x+s*w/2,z+t*d/2).e>1);
   });
 
+  test(profile+' · the service entrance, corner canopy and paired posts face 绿怡南路',()=>{
+    const x=398.68;
+    const canopy=boxes.find(([,a,,z])=>a===402.97&&z===76.92);
+    assert.ok(canopy[4]<2.6&&canopy[4]>2.42);
+    assert.ok(boxes.some(([,a,,z,w,h])=>a===x&&z===76.542&&w>1.05&&h>2));
+    assert.ok(solids.some(([a,z,w])=>a===407.9&&z===80.07&&w===2.4));
+    assert.ok(solids.every(([a,z,w,d])=>z+d/2<81.5&&
+      (z<77||Math.abs(a-x)>w/2+.58)));
+    const y=z=>W.ground(x,z)+martGround(x,z,W.ground);
+    for(let z=78.19;z<81.69;z+=.02)assert.ok(Math.abs(y(z)-y(z+.02))<.0034);
+    assert.ok(Math.abs(martGround(x,81.72,W.ground)-.143)<.0001);
+    assert.equal(martGround(x,81.73,W.ground),0);
+    assert.equal(martGround(x,84,W.ground),0);
+  });
+
   test(profile+' · parking apron meets the bike surface and stops before the travel lane',()=>{
     const b=buffers.plain;
     for(let i=0;i<b.nv;i++){

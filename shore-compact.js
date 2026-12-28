@@ -1,5 +1,5 @@
 // Replace only the matching road-facing terraces, entrance atrium and
-// courtyard shell. The 26 numbered towers keep their upper elevations.
+// courtyard shell. The upper loggias of 5–7 are built with their entrances.
 import {MeshStandardMaterial,SphereGeometry} from './lib/three.module.min.js';
 import {lakeClub} from './lake-courts.js';
 import {makeShore} from './shore.js';

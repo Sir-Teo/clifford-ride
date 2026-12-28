@@ -227,6 +227,19 @@ export function placeTerraceTackle(props,level){
   set.m.rotation.y=PI;
 }
 
+// The 6座 apron now covers the old melon mat. Preserve the seeded
+// discovery and align its mat to the lawn, clear of the steps.
+export function placeGardenMelons(props,ground){
+  const tray=props.find(p=>p.k==='melon'&&Math.abs(p.x-1334.15)<.3&&Math.abs(p.z-419.62)<.3);
+  if(!tray)return;
+  const x=1330.6,z=418.35,y=ground(x,z)+.002,yaw=Math.atan2(-7.5,20.8);
+  const slope=(u,v)=>Math.atan(ground(x+u/2,z+v/2)-ground(x-u/2,z-v/2));
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  tray.x=x;tray.z=z;tray.home=[x,y,z,yaw];
+  tray.m.position.set(x,y,z);
+  tray.m.rotation.set(-slope(s,c),yaw,slope(c,-s),'YXZ');
+}
+
 export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
@@ -407,6 +420,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   discoveryReach(W,rideable,list);
   // Keep the seeded slots, saved IDs and discovery radii. Computing the
   // street radius at the deck would award the find 70 m away at the gate.
+  if(W.D.shore?.north)placeGardenMelons(props,ground);
   placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,rings=0,off=0,clock=0;

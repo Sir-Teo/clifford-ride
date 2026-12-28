@@ -50,8 +50,11 @@ test('Five signed eastern walks, six service courts and the new rear path at 三
   assert.equal(compact.parts.filter(([,x,,,w,h])=>w===.083&&h===.87).length,20);
   assert.equal(full.mesh.dquPane,undefined);
   assert.equal(compact.mesh.dquPane.nv,6*6*(3+2*2)*4);
-  assert.ok(compact.parts.length<1600);
-  assert.ok(Object.values(compact.mesh).reduce((n,b)=>n+b.nv,0)<6000);
+  // Flat joins replace 72 boxes. Count the 12 triangles per box as
+  // well as the batched faces, so the combined ceiling can come down.
+  const triangles=Object.values(compact.mesh).reduce((n,b)=>n+b.ni/3,0);
+  assert.ok(compact.parts.length<1450);
+  assert.ok(12*compact.parts.length+triangles<20500);
 });
 
 test('Every eastern frontage, parking corner and garden stays on the interior stretches',()=>{

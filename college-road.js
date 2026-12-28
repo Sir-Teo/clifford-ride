@@ -26,3 +26,17 @@ export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='
   roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='222.1,-124.7'&&
   [629,637,639,638,641,640,643,642].every((i,j)=>roads[i]?.p?.some(p=>p.join()===roads[635].p[9-j]?.join()));
 export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(z>=-265&&z<=-197||z>=-107&&z<=-50);
+
+// South dormitory gate. Retain the footway clear of the angled stalls.
+export const dormFront=roads=>southRoad(roads[4])&&roads[9]?.n==='福荫路'&&roads[9].w===8.5&&
+  roads[9].p[7]?.join()==='415.8,89'&&roads[9].p[8]?.join()==='415.6,38';
+export const dormApron=(x,z)=>x>=251.6&&x<=411.4&&z>=76.64&&z<84.04;
+// The existing southern semicircle of dorm-court.js is centred on (325,51.4).
+export const dormWalkStart=x=>51.4+Math.sqrt(13.4**2-(x-325)**2);
+export function dormGateLift(x,z){
+  if(dormApron(x,z)&&(x<394.9||z>=78.19))return .143;
+  if(z>=64.39&&z<76.64&&Math.abs(x-325)<=(z<72.4?3.25:5.361)&&
+    (z>=64.8||z>=dormWalkStart(x)))
+    return .143-Math.max(0,72.4-z)*.009;
+  return 0;
+}

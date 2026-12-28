@@ -15,6 +15,10 @@ export function ovals({cv,tx,mats},walks,mat){
     }
     g.textAlign='center';g.textBaseline='middle';g.fillStyle='#255d48';
     g.font='bold 94px "Noto Serif CJK SC","Songti SC",serif';
+    if(walks[k].bold){
+      g.fillStyle=g.strokeStyle='#103f30';g.lineWidth=3.5;
+      g.strokeText(number+'   街',224,i*224+86);
+    }
     g.fillText(number+'   街',224,i*224+86);
     g.font='bold 36px Georgia,serif';g.fillStyle='#344d45';
     g.fillText(street,224,i*224+159);

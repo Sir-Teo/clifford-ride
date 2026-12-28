@@ -4,6 +4,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
 import {northLobby} from './horizon-bend.js';
 import {horizonWest} from './horizon-west.js';
@@ -335,6 +336,7 @@ export function compactBlocks(tops,env){
       const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
+      if(st===2&&floors===17&&D?.shore?.north&&i===southLobby(t.name,p))continue;
       const portico=st===2&&floors===17&&D?.shore&&
         (i===9&&horizonWest(t.name,p)||D.shore.north&&(i===northLobby(t.name,p)||i===eastLobby(t.name,p)?.edge));
       const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;

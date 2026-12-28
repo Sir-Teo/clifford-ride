@@ -1,3 +1,4 @@
+import {southLift} from './horizon-south.js';
 import {eastLift} from './horizon-east.js';
 import {courtLift} from './horizon-courts.js';
 import {horizonLift} from './horizon-west.js';
@@ -27,7 +28,8 @@ export function makeShore(env,{sites,atrium}){
   items.push(...shoreGardens(env,sites,paths));
   items.push(...makeLakeCourts(env));
   return {items,scooters,lift(x,z){
-    if(x>1244&&x<1274&&z>266&&z<350||x>1339&&x<1432&&z>231&&z<298||x>1418&&x<1486&&z>304&&z<425)
+    if(x>1244&&x<1274&&z>266&&z<350||x>1339&&x<1432&&z>231&&z<298||
+      x>1418&&x<1486&&z>304&&z<425||x>1280&&x<1394&&z>393&&z<450)
       for(const e of forecourts){
         if(e.east){
           const h=eastLift(e,x,z,ground);
@@ -35,6 +37,10 @@ export function makeShore(env,{sites,atrium}){
           continue;
         }
         if(horizonLift(e,x,z))return .065;
+        if(e.south){
+          const h=southLift(e,x,z);
+          if(h)return h;
+        }
         if(e.court){
           const h=courtLift(e,x,z,ground);
           if(h)return h;

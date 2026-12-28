@@ -46,9 +46,15 @@ test('angled parking near sharp bends is screened for both cars and paint',()=>{
   const bays=W.D.bays.filter(([x,z,s])=>blocked(x,z,s));
   // The revised southbound lane and three parking rows now clear
   // the avenue between the north gate and the central roundabout.
-  assert.equal(cars.length,16);
+  // The curved 五街 centreline intersects the middle of three of
+  // the fifteen parking templates removed by the garden filter.
+  for(const list of [cars,bays]){
+    for(const [a,b] of [[-12158,1092],[-12295,1090],[-12349,1089]])
+      assert.ok(list.some(([x,z])=>x===a&&z===b));
+  }
+  assert.equal(cars.length,19);
   assert(!cars.some(([x,z])=>x> -1680&&x< -1340&&z> -2782&&z<410));
-  assert.equal(bays.length,4);
+  assert.equal(bays.length,7);
   // Identify by position, independent of earlier planting and parking changes.
   for(const [X,Z] of [[-2018,-8428],[-1854,-8266],[-9154,-1072],[-15491,13231]])
     assert(cars.some(([x,z])=>x===X&&z===Z));

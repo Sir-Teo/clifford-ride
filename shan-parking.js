@@ -2,6 +2,7 @@
 // both sides of the two spines and both sides of the southern return.
 // The runs and gaps follow visible groups of cars in the overhead view.
 // Occupancy, facing and model assignments are illustrative.
+import {markShanBay,padHeight} from './shan-pavers.js';
 import {seg} from './navigation.js';
 
 // The old diagonal rows hug the centre lines, including several
@@ -12,7 +13,7 @@ const legacy=[
   [[-1191.1,223.8],[-1182,207.3]],[[-1182,207.3],[-1163.1,195.2]]
 ];
 const stalls=[];
-function row(x,z,X,Z,side,start,pattern){
+function row(x,z,X,Z,side,start,pattern,turf=false){
   const L=Math.hypot(X-x,Z-z),tx=(X-x)/L,tz=(Z-z)/L;
   if(!legacy.some(([a,b])=>a[0]===x&&a[1]===z&&b[0]===X&&b[1]===Z))
     legacy.push([[x,z],[X,Z]]);
@@ -23,12 +24,13 @@ function row(x,z,X,Z,side,start,pattern){
   for(let i=0;i<pattern.length;i++){
     const d=start+3.5*i;
     stalls.push({x:x+d*tx+nx*setback,z:z+d*tz+nz*setback,
-      nx,nz,angle,model:pattern[i]==='-'?null:Number(pattern[i])});
+      nx,nz,angle,turf,left:side===1?i===0:i===pattern.length-1,
+      right:side===1?i===pattern.length-1:i===0,model:pattern[i]==='-'?null:Number(pattern[i])});
   }
 }
 
 // Road 13. Groups beside the short west-facing ends of the apartments.
-const north=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,1,d,p);
+const north=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,1,d,p,true);
 north(27.7,'420-1');
 north(66.7,'513-02-4');
 north(115.7,'2--6-1');
@@ -44,7 +46,7 @@ row(-1282.2,1.6,-1298.4,22,-1,3,'4-0271');
 row(-1298.4,22,-1310.7,45.6,-1,12,'246');
 
 // Road 22. Leave full pedestrian openings at each break in the row.
-const south=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,1,d,p);
+const south=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,1,d,p,true);
 south(9.8,'240');
 south(27.2,'526');
 south(55.2,'7-351');
@@ -59,19 +61,33 @@ end(1,26.1,'021');
 
 // East-facing groups. Break at each oval, the tree beds and the
 // projecting end of the second block. Keep older model rotations stable.
-const east=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,-1,d,p);
+const east=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,-1,d,p,true);
 east(5.8,'1-24');
 east(33.25,'20');
 east(63.67,'4');
 east(79.2,'035-2176');
 east(122,'11');
-const lower=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,-1,d,p);
+const lower=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,-1,d,p,true);
 lower(29.6,'15-44203-');
 lower(69.8,'6--510-23');
 lower(114.4,'05---20-');
 
 export function shanBays(){
-  return stalls.map(({x,z,angle})=>[x*10,z*10,angle*100]);
+  return stalls.map(t=>{
+    const bay=[t.x*10,t.z*10,t.angle*100];
+    if(t.turf)markShanBay(bay,t);
+    return bay;
+  });
+}
+
+export function shanParkingLift(x,z,ground){
+  if(x< -1200||x> -1180||z< -34||z>365||(z>98&&z<231))return 0;
+  for(const t of stalls){
+    if(!t.turf||Math.abs(z-t.z)>1.8||Math.abs(x-t.x)>3)continue;
+    const dx=x-t.x,dz=z-t.z,u=t.nx*dx+t.nz*dz,v=t.nz*dx-t.nx*dz;
+    if(Math.abs(u)<=2.9&&Math.abs(v)<=1.75)return padHeight(t,u,v,ground)-ground(x,z);
+  }
+  return 0;
 }
 
 export function shanCars(){
@@ -90,4 +106,21 @@ export function shanReplaced({x,z,k,s=1}){
     const dx=x-t.x,dz=z-t.z;
     return Math.abs(dx*t.nx+dz*t.nz)<2.9+r&&Math.abs(dx*t.nz-dz*t.nx)<1.75+r;
   });
+}
+
+// The camera sees nearly continuous shade over the open-cell paving
+// between 八街 and 九街. Keep the trunks in the narrow soil strip behind
+// the cars. Existing trees supply the gap between the two eastern rows.
+export function shanShade(){
+  const row=[
+    [-1178.85,-28.7],[-1179.6,-23.1],[-1181.89,15.24],[-1180.19,43.61],
+    [-1180.18,48.1],[-1179.96,67.85],
+    [-1200.56,275.95],[-1200.82,280.46],[-1200.71,285.93],
+    [-1180.21,255.32],[-1180.39,261.8],[-1180.68,267.77],[-1180.49,273.99],
+    [-1181.36,280.89],[-1180.77,294.21],[-1180.68,300.6],[-1180.23,306.47],
+    [-1180.19,313.37],[-1181.19,319.61],[-1180.62,339.22],[-1179.31,345.8],
+    [-1179.65,351.07],[-1179.79,357.3],[-1179.22,363.39]
+  ];
+  return row.map(([x,z],i)=>({x,z,k:0,s:x< -1190?.61:z<100?.75:.94+.036*(i%4),
+    stretch:x< -1190?1.54:1.24+.053*(i%3),azimuth:2.448*i,c:[.83,1.014,.82+.03*(i%3)]}));
 }

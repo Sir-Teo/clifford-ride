@@ -1,7 +1,8 @@
 import {canReverse} from './road-direction.js';
 import {collegeGates,gatePlant} from './college-gates.js';
 import {academyFront,schoolPlant} from './academy-front.js';
-import {schoolParking,schoolVerge,collegeApron} from './college-road.js';
+import {dormGate,dormPlant} from './dorm-gate.js';
+import {schoolParking,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
@@ -228,7 +229,7 @@ import {hujingLift} from './hujing-gardens.js';
 import {courtHeight} from './hujing-courts.js';
 import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
-import {shanBays,shanCars} from './shan-parking.js';
+import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
@@ -822,6 +823,8 @@ const college=collegeCorner(compactSite(S));
 const gardenEntry=collegeGates(compactSite(S));
 const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge)eastGarden.push(...academyFront(compactSite(S)));
+const atDormGate=D.academy&&dormFront(W.roads);
+if(atDormGate)eastGarden.push(...dormGate(compactSite(S)));
 if(D.springLane)springStreet(compactSite(S));
 if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
@@ -867,6 +870,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
   if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
   if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
   if(college&&collegePad(x,z))return ground(x,z)+.103;
@@ -974,7 +978,7 @@ const surf=(x,z)=>{
     D.mingdu?Math.max(mingduGateLift(x,z),mingduLift(x,z,W.ground)):0,
     D.huoli?Math.max(gateLift(x,z),huoliLift(x,z,W.ground)):0,
     D.breeze?breezeLift(x,z,W.ground):0,
-    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<425))?shoreGround.lift(x,z):0,
+    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<450))?shoreGround.lift(x,z):0,
     equGround&&x>120&&x<550&&z>90&&z<369?equGround.lift(x,z):0,
     D.aqu&&x>619&&x<1164&&z> -580&&z< -43?aquLift(x,z,D.aqu.sites,ground):0,
     D.bqu&&x>607&&x<852&&z> -373&&z<85?bquLift(x,z,D.bqu.sites,ground):0,
@@ -1040,6 +1044,7 @@ for(let i=0;i<D.items.length;i++){
   clearTableParking(t);
   if(college)collegeVerge(t);
   if(gardenEntry&&gatePlant(t))continue;
+  if(atDormGate&&dormPlant(t))continue;
   if(atSchoolVerge&&schoolPlant(t))continue;
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
@@ -1079,7 +1084,7 @@ if(D.bqu)items.push(...bquCars(),...bquTrees(),...fulinVerge(ground));
 if(D.cqu)items.push(...cquCars(),...cquTrees());
 if(D.hujing)items.push(...hujingCars(),...hujingTrees(),...lakeviewItems());
 if(D.fireStation)items.push(...stationItems());
-if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items));
+if(D.shan)items.push(...shanCars(),...shanGardens(D.shan.sites,W.roads,D.items),...shanShade());
 if(D.yue)items.push(...yueGardens(D.yue.sites,W.roads,D.items));
 if(atYueStop){
   let write=0;

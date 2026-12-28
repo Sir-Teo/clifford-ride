@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {seg} from '../navigation.js';
+import {dormGate,dormPlant} from '../dorm-gate.js';
+import {dormFront,dormGateLift} from '../college-road.js';
+import {dormCourtLift} from '../dorm-court.js';
+
+W.setData(data);W.prepRoads();
+const {roads,ground,D}=W,r=roads[4],cut=W.kerbCuts(D.bays);
+const walls=[],signs=[],B={},noop=()=>{};
+const cars=dormGate({...W,solid:(...p)=>walls.push(p),buf:m=>B[m]??=new W.Buf(),
+  box:noop,put:noop,at:noop,sign:(...p)=>signs.push(p)});
+const ring=W.pts(D.estate[0]);
+function inside(x,z){
+  assert.ok(W.inside(ring,x,z)&&Math.min(...ring.map((a,i)=>seg(x,z,a,ring[(i+1)%ring.length])[0]))>260);
+}
+test('dorm gate ② and the closed leaves line up with the school garden across both tiers',()=>{
+  assert.ok(dormFront(roads));
+  for(const i of [4,9])assert.deepEqual(dormGate({D,roads:roads.with(i,roads[i+1])}),[]);
+  assert.deepEqual(dormGate({D:{},roads}),[]);
+  assert.equal(signs.length,1);
+  const [[label,x,y,z,yaw]]=signs;
+  assert.equal(label,'2');assert.ok(x<320&&z>76&&yaw===0&&y>ground(x,z)+1.78);
+  assert.ok(walls.some(([X,Z,w])=>X===323.25&&Z===72.4&&w===3.5));
+  assert.ok(walls.some(([X,Z,w])=>X===326.75&&Z===72.4&&w===3.5));
+  assert.ok(B.rail.nv>=4*36);
+  for(const [x,z,w,d,a=0] of walls){
+    for(const i of [-.5,.5])for(const j of [-.5,.5]){
+      const X=x+i*w*Math.cos(a)+j*d*Math.sin(a),Z=z-i*w*Math.sin(a)+j*d*Math.cos(a);
+      inside(X,Z);assert.ok(Z<77&&X<394.91);
+    }
+  }
+  assert.ok(Math.abs(dormGateLift(325,64.81)-dormCourtLift(325,64.79))<.01);
+  for(let z=64.81;z<84;z+=.1)assert.ok(dormGateLift(325,z)>.07);
+  for(const p of [[325,89],[325,60],[404,78],[415,79],[238,81]])assert.equal(dormGateLift(...p),0);
+});
+
+test('diagonal stalls stay on the school shoulder and keep the pedestrian strip and both lamps',()=>{
+  const items=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!dormPlant(t));
+  const lamps=items.filter(({x,z,k})=>k===3&&x>250&&x<410&&z>79&&z<84);
+  assert.deepEqual(lamps.map(t=>t.x),[308.3,372.3]);
+  assert.equal(cars.length,9);
+  for(const t of cars){
+    inside(t.x,t.z);
+    assert.ok(t.z===79.74&&Math.abs(t.x-325)>8.3&&t.s>3.78&&t.s<3.91);
+    assert.ok(cut(t.x,83.92,r)&&!cut(t.x,94.18,r));
+    assert.ok(items.every(q=>Math.abs(q.x-t.x)>2.93||Math.abs(q.z-t.z)>2.79));
+    assert.ok(cars.every(q=>q===t||Math.abs(t.x-q.x)>3.46));
+  }
+  assert.ok(items.every(t=>t.k>2||t.x<251.6||t.x>410||t.z<76.7||t.z>83.9));
+  for(let i=0;i<B.lane.nv;i++){
+    const [x,y,z]=B.lane.P.slice(i*3,i*3+3);
+    assert.ok(x>251.5&&x<411.5&&z>76.6&&z<84.2);
+    assert.ok(Math.abs(y-ground(x,z)-.143)<.0001);
+  }
+});
