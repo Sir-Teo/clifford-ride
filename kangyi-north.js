@@ -58,7 +58,7 @@ export function northVerge(D){
 
 // Recess and short returns visible from the two east cameras. Higher
 // shelves repeat the lower pattern where foliage masks the upper wall.
-export function eastPocket(i,L,hi,{face,band,trim}){
+export function eastPocket(i,L,hi,{face,band,trim},bi){
   const dark=[.146,.187,.174],ivory=[.824,.804,.73],glass=[.075,.126,.102];
   const condenser=(u,y)=>{
     band(u-.076,u+.754,y-.091,y,.458,dark);
@@ -79,7 +79,7 @@ export function eastPocket(i,L,hi,{face,band,trim}){
           face(x-.012,x+.012,y+.811,y+2.43,.219,dark);
         }
       }
-      if(f<4)condenser(L-.842,y+.886);
+      if(f<(bi===1021?3:4))condenser(L-.842,y+.886);
     }
   }else if(i===8||i===6){
     const x=i===8?1.69:.35;
@@ -90,7 +90,10 @@ export function eastPocket(i,L,hi,{face,band,trim}){
       band(x-.09,x+1.23,y+.57,y+.733,.112,trim);
     }
   }else{
-    for(const f of [0,1,3,4])condenser((L-.69)*.5,hi+1.46+3.1*f);
+    // The end slabs at 1021 are nearly blank. The lower tray is
+    // tight against the outer edge of the south wall.
+    const trays=bi===1021?(i===4?[0,2]:[1]):[0,1,3,4];
+    for(const f of trays)condenser(bi===1021?(i===4?.086:L-.81):(L-.69)*.5,hi+1.46+3.1*f);
     for(let k=1;k<6;k++)face(.02,L-.02,hi+3.1*k,hi+3.1*k+.035,.019,dark);
   }
 }

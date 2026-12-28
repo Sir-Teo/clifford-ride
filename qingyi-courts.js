@@ -1,4 +1,4 @@
-// Remaining doors on the two residential courts. See docs/qingyi-courts.md.
+// Additional courts, see docs/qingyi-courts.md and docs/qingyi-fifth.md.
 // Entries are [source roof, block number]. Leave 342, 338, 351 and 352
 // to their individually fitted pier, shade and west garden models.
 import {qingyiSite} from './qingyi-site.js';
@@ -9,7 +9,10 @@ const courts=[
     [311,10],[339,26],[340,20],[341,22],[348,17],[349,15],[350,13]]],
   ['三',[[294,1],[295,2],[312,3],[313,9],[314,5],[315,7],[316,6],[317,12],
     [318,8],[319,10],[336,16],[337,26],[343,17],[344,19],[345,11],
-    [346,13],[347,15],[363,22],[364,20],[365,18]]]
+    [346,13],[347,15],[363,22],[364,20],[365,18]]],
+  ['五',[[292,1],[293,2],[320,10],[321,6],[322,8],[323,3],[324,9],[325,5],[326,7],
+    [353,22],[354,26],[355,16],[356,18],[357,20],[358,19],[359,17],[360,15],[361,13],[362,11]]],
+  ['六',[[366,13],[367,9],[368,11],[405,18],[406,12],[407,16]]]
 ];
 
 // Use the same data guard for the matching hardware on the full-detail doors.
@@ -19,6 +22,7 @@ export function addCourtRings({D,roads,inside,pts},allowed){
   if(!D.qiSecond||!D.qiNorth||!D.zones?.[6]?.[3])return;
   const regions=[D.estate[0],D.zones[6][3]].map(pts);
   for(const [street,blocks] of courts)for(const [bi,n] of blocks){
+    if(street==='六'&&!D.qiRim)continue;
     const b=D.buildings[bi];
     if(b?.[3]!==street+'街'+n+'栋')continue;
     const qingyi=qingyiSite(b,roads);

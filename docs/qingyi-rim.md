@@ -9,6 +9,6 @@ The [kettle fountain](qingyi-circle.md) sits inside 青怡居. It is west of the
 
 The game uses four short rows with 33 estimated spaces and 20 parked vehicles. The outer row follows the existing road at a radius of 40.15 m, about 1–3 m farther out than some western car centres in the imagery, keeping the lane and both apartment corners clear. The pitch, divider paint, vehicle colours, occupancy and planting are estimates. The inner parking stays in place with its kerb opened.
 
-In compact mode the western path continues to the far edge of the two closest apartments. The longer [private passage](qingyi-lanes.md) in full mode remains an estimate. Both modes use the same front doors, balcony details and numbers at 六街7栋 and 10栋. These follow the mapped building outlines, existing address records and [nearby apartment examples](qingyi-fronts.md). The images do not resolve the individual doors.
+Both modes now follow the [private passage](qingyi-lanes.md) to the [six outer doors](qingyi-fifth.md). Its precise length remains an estimate. Both modes use the same front doors, balcony details and numbers at 六街7栋 and 10栋. These follow the mapped building outlines, existing address records and [nearby apartment examples](qingyi-fronts.md). The images do not resolve the individual doors.
 
 Run `node --test tests/qingyi-*.test.mjs tests/compact-grounds.test.mjs tests/parking-pose.test.mjs` for footprint matching, kerb openings, road clearance and support under all 80 new tyre positions.

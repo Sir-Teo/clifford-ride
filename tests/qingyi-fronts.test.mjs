@@ -15,7 +15,7 @@ const estate=W.pts(data.estate[0]);
 const blocks=[370,371,372,409,419,420];
 // Isolate 六街 here so the existing geometry limits stay specific to its
 // six blocks. The combined number atlas is tested in qingyi-first.
-const roofs=all.filter(t=>t.p.some(([x,z])=>x> -318&&z< -180&&z> -295));
+const roofs=all.filter(t=>t.p.some(([x,z])=>x> -318&&z< -203&&z> -295));
 
 function site(){
   const mesh={},boxes=[],text=[];

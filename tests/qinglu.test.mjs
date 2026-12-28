@@ -143,7 +143,7 @@ test('74 shared approaches reach their lane without paving over its edge',()=>{
   }
 });
 
-test('each tiled roof strip closes on both ends, even at stepped party walls',()=>{
+test('separate tiled strips close at both ends and continuous runs close at the outer ends',()=>{
   const families=new Set();
   for(const t of sites){
     const {p,lo}=t;
@@ -158,8 +158,12 @@ test('each tiled roof strip closes on both ends, even at stepped party walls',()
         bi:t.i,cx:0,cz:0,rng:W.rng,fits:[]});
       if(!roof){assert.equal(ends.length,0);continue}
       families.add(wall.family);
-      assert.equal(ends.length,2);
-      for(const [side,end] of ends.entries()){
+      // The continuous 十街 tile covers five faces of the same wall.
+      // Its four shared joints are checked in qingyi-tenth-ends.test.mjs.
+      const sides=wall.service===undefined?[0,1]:wall.service===0?[0]:wall.service===4?[1]:[];
+      assert.equal(ends.length,sides.length);
+      for(const [index,end] of ends.entries()){
+        const side=sides[index];
         for(const point of [roof[side],roof[3-side]])
           assert.ok(end.some(v=>point.every((x,j)=>x===v[j])));
         const dot=(end[0][3]*(b[0]-a[0])+end[0][5]*(b[1]-a[1]))/L;
@@ -167,7 +171,7 @@ test('each tiled roof strip closes on both ends, even at stepped party walls',()
       }
     }
   }
-  assert.deepEqual(families,new Set(['cuiyi','luyi']));
+  assert.deepEqual(families,new Set(['cuiyi','luyi','qingyi']));
 });
 
 test('the infill trees shade the paired rows without closing any of the approaches',()=>{

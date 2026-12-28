@@ -21,7 +21,8 @@ const vertices=b=>Array.from({length:b.nv},(_,i)=>Array.from(b.P.slice(3*i,3*i+3
 const radius=(x,z)=>Math.hypot(x+314.5,z+242.45);
 
 test('the central circle has a level pool, five cups and a tilted spout within the collision ring',()=>{
-  const {batches,walls,plinths}=site;
+  const {batches,plinths}=site;
+  const walls=site.walls.filter(([x])=>x> -350);
   const water=vertices(batches.yueWater),metal=vertices(batches.metal);
   const level=water[0][1];
   assert.ok(water.every(([x,y,z])=>y===level&&y>W.ground(x,z)+.15));
@@ -69,18 +70,37 @@ test('radial parking and palms leave the road surfaces clear and preserve the ro
   assert.equal(JSON.stringify(W.roads),before);
 });
 
-test('only the two matching Sixth Street ends receive five pairs of recessed windows',()=>{
+test('only the two matching Sixth Street ends receive five tiers of four recessed windows',()=>{
   const ends=compact.filter(t=>t.name==='六街7栋'||t.name==='六街10栋');
   assert.equal(ends.length,2);
   const full=build(ends.map(t=>({...t,qingyi:{}})));
   const glazing=s=>s.boxes.filter(([m])=>m==='foyer');
   assert.deepEqual(glazing(site),glazing(full));
-  assert.equal(glazing(site).length,20);
+  assert.equal(glazing(site).length,40);
   for(const t of ends){
     const windows=glazing(site).filter(([,x,y,z])=>Math.abs(z-t.p[2][1])<10);
-    assert.equal(windows.length,10);
+    assert.equal(windows.length,20);
+    assert.equal(windows.filter(b=>b[6]===.435).length,10);
+    assert.equal(windows.filter(b=>b[6]===.883).length,10);
     assert.equal(new Set(windows.map(([,x,y])=>y)).size,5);
     assert.ok(windows.every(([,x,y,z])=>y>=t.lo&&y<t.top&&x< -356&&!W.inside(t.p,x,z)));
   }
   assert.equal(glazing(build(ends.map(t=>({...t,floors:4})))).length,0);
+});
+
+test('the low enclosure and iron deck sit within the northern cut, clear of the bays and loop',()=>{
+  const recess=site.walls.filter(([x])=>x< -350);
+  assert.equal(recess.length,4);
+  for(const [i,[x,z,X,Z]] of recess.entries()){
+    if(i>0)assert.deepEqual(recess[i-1].slice(2),[x,z]);
+    for(const [u,v] of [[x,z],[X,Z]]){
+      assert.ok(u>=-356.5&&u< -355.1&&v>=-268.71&&v<=-265);
+      assert.ok(W.roadGap(u,v)>8);
+      assert.ok(W.inside(W.pts(data.estate[0]),u,v)&&W.inside(W.pts(data.zones[6][3]),u,v));
+      for(const [U,V] of W.D.qiRim.cars)assert.ok(Math.hypot(U/10-u,V/10-v)>5.9);
+    }
+  }
+  assert.ok(site.boxes.some(([m,x,y,z,w,h])=>m==='metal'&&w===1.555&&h===.057));
+  const noDeck=build(compact.filter(t=>t.name!=='六街10栋'));
+  assert.equal(noDeck.walls.length,48);
 });

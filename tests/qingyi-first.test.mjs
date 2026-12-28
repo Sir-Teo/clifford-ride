@@ -26,12 +26,13 @@ test('一街 replaces exactly nine surveyed five-floor roofs and shares the 六�
   const s=site();
   compactQingyi(s,all);
   const ids=[...first,369,370,371,372,398,399,400,408,409,411,413,415,416,419,420,440,
-    294,295,296,297,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,
-    336,337,339,340,341,343,344,345,346,347,348,349,350,363,364,365];
+    292,293,294,295,296,297,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,
+    320,321,322,323,324,325,326,336,337,339,340,341,343,344,345,346,347,348,349,350,
+    353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,375,379,405,406,407];
   assert.deepEqual(s.tops.map(t=>t.bi),ids);
   assert.deepEqual(s.text,ids.flatMap(bi=>['祈福青怡'+data.buildings[bi][3].replace(/\d+栋$/,''),data.buildings[bi][3].match(/\d+/)[0]]));
   const sheet=s.mats.qingyiNumber.map.image;
-  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[960,256,240]);
+  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[960,384,348]);
   const plans=s.tops.slice(0,first.length);
   for(const t of plans){
     assert.deepEqual(t.p,W.pts(data.buildings[t.bi][4]));

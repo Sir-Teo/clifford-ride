@@ -43,7 +43,9 @@ test('the two batches and four individually fitted entrances cover all 39 addres
   stale.D={...W.D,buildings:W.D.buildings.with(294,W.D.buildings[295])};
   const missing=new Map();
   addCourtRings(stale,missing);
-  assert.equal(missing.size,34);
+  const earlier=Array.from(missing.values()).filter(t=>/^青怡[二三]街$/.test(t.qingyi.street));
+  assert.equal(earlier.length,34);
+  assert.ok(!earlier.some(t=>t.bi===294));
   compactQingyi(stale,adjacent.map(t=>({...t,p:t.p.toReversed()})));
   assert.equal(stale.tops.length,0);
   assert.ok(adjacent.every(t=>!t.walkup));

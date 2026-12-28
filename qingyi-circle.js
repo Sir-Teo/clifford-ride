@@ -186,10 +186,9 @@ function parking({patch,rng,ground,lin,buf},items,circle){
   }
 }
 
-// The view towards 福怡路 shows closely spaced vertical services and two
-// small dark windows per level in the recess. Keep the cream wings solid
-// in compact as they already are on the full five-storey buildings.
-function sixthStreet({tops,box,ground}){
+// The enlarged westward view resolves a narrow opening either side
+// of the two broad lights in each recess. See docs/qingyi-fifth.md.
+function sixthStreet({tops,box,ground,D,walls}){
   for(const [name,x,z] of [['六街7栋',-353.1,-220.2],['六街10栋',-352.9,-261.2]]){
     const block=tops.find(t=>t.name===name&&t.floors===5&&t.p.length===16&&
       t.p.some(([u,v])=>u===x&&v===z));
@@ -208,24 +207,61 @@ function sixthStreet({tops,box,ground}){
       box('white',X+.101,top-.443,v,.232,.089,width+.05,'#c9c5bb');
       box('plain',X+.115,lo+5.97,v,.274,.217,width+.04,'#e7e4d9');
     };
-    if(!qingyi){
+    // The fitted compact shells already have their solid end walls
+    // and cornices. Cover the old atlas only on an unfitted roof.
+    if(!qingyi&&!D?.qiRim){
       for(const i of [0,2]){
         const [u,v]=east[i],[a,b]=east[i+1];
         wall(Math.max(u,a),(v+b)/2,v-b,'#eae7df');
       }
       wall(recess,mid,east[1][1]-east[2][1],'#d6d1c7');
     }
-    for(const d of [-2.58,-.251,.246,2.52])
-      box('white',recess+.167,lo-.21,mid+d,.14,top-lo-.29,.116,'#d1cdbf');
+    for(const d of [-1.736,-.194,.166,1.772])
+      box('white',recess+.167,lo-.21,mid+d,.14,top-lo-.78,.116,'#d1cdbf');
     for(let i=0;i<5;i++){
-      // Keep both windows below the full model’s projecting AC shelves.
-      const y=lo+3.1*i+.467;
-      for(const d of [-1.17,1.17]){
-        box('white',recess+.131,y,mid+d,.089,1.36,.99,'#26312f');
-        box('foyer',recess+.179,y+.074,mid+d,.042,1.22,.847,'#58716b');
-        box('plain',recess+.172,y-.089,mid+d,.35,.105,1.11,'#c9c2b5');
+      const y=lo+3.1*i+.761;
+      for(const d of [-2.322,-.957,.957,2.322]){
+        const thin=Math.abs(d)>2,w=thin?.435:.883;
+        box('white',recess+.131,y,mid+d,.089,1.535,w+.096,'#26312f');
+        box('foyer',recess+.179,y+.066,mid+d,.042,1.411,w,'#37464a');
+        box('metal',recess+.209,y+1.214,mid+d,.032,.049,w,'#252827');
+        box('plain',recess+.157,y-.076,mid+d,.31,.093,w+.171,'#c9c2b5');
       }
+      for(const d of [-1.736,1.772])
+        box('metal',recess+.176,y+.48,mid+d,.176,.063,.162,'#aaa497');
     }
+    if(D?.qiRim&&name==='六街10栋'&&recess===-356.5&&mid===-268.1)
+      recessDeck({box,walls,ground},recess,lo,mid);
+  }
+}
+
+// At the viewer's left in the north building's cut, a pale plinth
+// supports the low rail and a dark, shallow shelter. The green enclosure
+// is visible below. Local coordinates increase towards the kettle and south.
+function recessDeck({box,walls,ground},x,y,z){
+  const pale='#e9e6df',iron='#373835',stone='#c0bbae';
+  const slab=(mat,u,h,v,w,H,d,c)=>box(mat,x+u,y+h,z+v,w,H,d,c);
+  const base=ground(x+1,z+1.73)-y-.31;
+  slab('plain',.688,base,1.761,1.38,2.956-base,2.54,pale);
+  slab('plain',.706,2.85,1.762,1.467,.116,2.587,stone);
+  slab('plain',.722,2.966,1.762,1.509,.116,2.602,pale);
+  for(const h of [3.13,3.877,3.995]){
+    slab('metal',1.321,h,1.733,.055,.042,2.41,iron);
+    slab('metal',.691,h,.535,1.227,.042,.055,iron);
+  }
+  for(let j=0;j<=12;j++)slab('metal',1.321,3.112,.544+j*.198,.028,.914,.027,iron);
+  for(let j=0;j<6;j++)slab('metal',.106+j*.201,3.112,.535,.027,.914,.028,iron);
+  for(const v of [.541,2.911])slab('metal',1.328,3.067,v,.052,2.492,.051,iron);
+  slab('metal',.737,5.556,1.729,1.555,.057,2.544,'#484b47');
+  slab('metal',1.475,5.497,1.729,.077,.094,2.547,iron);
+  slab('metal',.334,base,-.063,.674,1.494-base,1.084,'#345040');
+  slab('metal',.349,1.487,-.063,.729,.052,1.131,'#405c49');
+  for(const v of [-.327,.205])slab('metal',.677,.084,v,.021,1.338,.503,'#3d604a');
+  // The terrace and adjacent enclosure form one continuous footprint.
+  const line=[[0,-.605],[.672,-.605],[.672,.49],[1.378,.49],[1.378,3.1]];
+  for(let i=1;i<line.length;i++){
+    const [a,b]=line[i-1],[c,d]=line[i];
+    walls.push([x+a,z+b,x+c,z+d]);
   }
 }
 

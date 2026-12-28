@@ -23,7 +23,7 @@ export function compactKangyi(W,tops){
   const outlines=new Map(nearby.map(t=>[t.p.join(),{p:t.p}]));
   for(const [bi,b] of D.buildings.entries()){
     const diewu=diewuSite(b);
-    if(diewu?.side!=='south'||!diewu.third&&!diewu.northRow&&!diewu.firstRow)continue;
+    if(diewu?.side!=='south'||!diewu.third&&!diewu.northRow&&!diewu.firstRow&&!diewu.slotRow)continue;
     const p=pts(b[4]);
     const shell=outlines.get(p.join())||outlines.get(p.reverse().join());
     if(shell)Object.assign(shell,{bi,diewu});

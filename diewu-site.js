@@ -2,6 +2,7 @@
 // decimetres from the pinned export. Map data © OpenStreetMap contributors,
 // ODbL. See docs/footprint-sources.md and docs/floor-review.md.
 import {firstRowHome} from './kangyi-first-plan.js';
+import {streetSlot} from './kangyi-slots.js';
 import {northCourt,gardenStair} from './kangyi-north.js';
 import {thirdHome,thirdThreshold} from './kangyi-third.js';
 const boundary=[-2071,1009,-4639,1019,-4607,8428,-1660,8415,-1689,1511,-1771,1464,-1911,1341,-2014,1186];
@@ -107,6 +108,9 @@ export function diewuSite(building){
   const north=ring[1]<4022;
   const shape=p.length===24?'twin':p.length===12?'notched':
     p.length===20?(width>25?'wide':'deep'):'rect';
+  const slot=streetSlot(roadIndex,p);
+  if(slot)return {...slot,inset:true,garden:true,cx:cx/p.length,cz:cz/p.length,
+    side:'south',group:'kangyi',shape};
   const northRow=northCourt(roadIndex,p),garden=gardenStair(northRow,p);
   if(garden)return {northRow,inset:true,garden:true,cx:cx/p.length,cz:cz/p.length,
     side:'south',group:'kangyi',shape,frontEdge:garden.edge,frontEdges:[garden.edge],

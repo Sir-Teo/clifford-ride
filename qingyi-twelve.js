@@ -16,6 +16,9 @@ export function atTwelve(p,site){
 // doorway side and *all* offsets from it. Keep the photographed 12栋 fit
 // separate from these estimates. See docs/qingyi-wings.md.
 const pairs=new Map([
+  // Three flanks along 青怡路 and both east ends facing the kettle.
+  ['五街9栋',[-3029,-1454,8]],['五街16栋',[-3438,-1829,0]],['五街11栋',[-3444,-1443,8]],
+  ['六街7栋',[-3729,-2202,8]],['六街10栋',[-3728,-2611,0]],
   // End walls facing 青怡路 at the two lower courts.
   ['二街12栋',[-3017,-326,0]],['三街9栋',[-3020,-698,8]],
   ['三街12栋',[-3017,-1082,0]],['三街16栋',[-3447,-1075,0]],
@@ -28,8 +31,15 @@ export function wingStart(p,site){
   if(site?.shape!=='notched'||p?.length!==16)return;
   const row=pairs.get(site.address);
   if(!row||site.frontEdge!==row[2]||p[0][0]!==row[0]/10||p[0][1]!==row[1]/10)return;
-  const fits=p.every((v,i)=>v.every((a,k)=>
-    Math.abs(Math.round(10*a)-row[k]-corners[2*i+k]+corners[k])<=2));
+  // Resolve the small rotation of the long wall at 五街11栋 before
+  // comparing its corners in the same 20 cm tolerance as the other ends.
+  const a=Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0])-
+    Math.atan2(corners[3]-corners[1],corners[2]-corners[0]);
+  const c=Math.cos(a),s=Math.sin(a);
+  const fits=p.every(([x,z],i)=>{
+    const u=corners[2*i]-corners[0],v=corners[2*i+1]-corners[1];
+    return Math.abs(10*x-row[0]-u*c+v*s)<=2&&Math.abs(10*z-row[1]-u*s-v*c)<=2;
+  });
   if(fits)return row[0]< -3200?1:11;
 }
 
@@ -79,6 +89,9 @@ export function twelveWing(i,{L,P,dx,dz,n,Q,metal,course,panel,hi,roof,fits,pair
     return;
   }
   if(i===13){
+    // The two kettle recesses have a distinct four-window pattern, kept
+    // with their pipes and sills in qingyi-circle.js.
+    if(pair===369||pair===408)return;
     for(const u of [1.84,4.19]){
       course(u+.62,u+.71,hi-.17,roof-1.04,.127,stone,true);
       for(let f=0;f<5;f++){

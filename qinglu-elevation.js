@@ -1,3 +1,4 @@
+import {tenthStart,tenthRecess} from './qingyi-tenth-ends.js';
 import {sixthRow,sixthGallery} from './qingyi-eight.js';
 import {atTwelve,wingStart,twelveWing,twelveWash,galleryInset} from './qingyi-twelve.js';
 import {firstAddress,firstGarden} from './qingyi-first.js';
@@ -15,8 +16,10 @@ import {dryingRack} from './diewu-elevation.js';
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
   const twelve=atTwelve(p,qingyi),start=wingStart(p,qingyi);
+  const tenth=tenthStart(p,qingyi);
   const pocket=cuiyi?serviceCourt(p):undefined,first=firstAddress(qingyi);
   return p.map(([x,z],i)=>{
+    const offset=(i+20-tenth)%20,service=offset<5?offset:undefined;
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     // The wide elevation is edge 0 even when the stair faces the other way.
@@ -34,7 +37,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
+      if(service!==undefined||wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
       if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
       if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
@@ -57,7 +60,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,twelve,shoulders,wingEdge,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,service,twelve,shoulders,wingEdge,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -114,6 +117,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
   };
   // Paired horizontal profiles at the cornice. The ground and top courses
   // continue around the outside, stopping at the party walls.
+  if(plan.service!==undefined){
+    tenthRecess(plan.service,{L,P,n,dx,dz,hi,roof,floor,bi,buf,cx,cz,Q,fits,course,panel,env});
+    return;
+  }
   if(plan.wingEdge||plan.shoulders||plan.twelve&&(plan.principal||plan.edge>=11)){
     twelveWing(plan.wingEdge??plan.edge,{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,
       fits,pair:plan.twelve?undefined:bi});
