@@ -1,7 +1,7 @@
 // Local 1.5 m terrain triangles beneath 倚云居. The 12 m height field
 // reaches from the water to the tower plinths and the club parking.
 // Keep the boundary on those original triangles. See docs/yiyun-pools.md.
-const step=1.5,ratio=12/step;
+const defaultStep=1.5;
 const mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t));
 function gap(r,x,z,open=false){
   let inside=false,d=Infinity;
@@ -55,7 +55,9 @@ export function breezeGrid(grid,{decks,flags},level,towers){
 // A shared fine grid keeps the original diagonal and all four edges.
 // Queries use exactly the same triangles as the visible hillside.
 // Adjacent patches can supply the same height function on shared rows.
-export function refine(grid,x0,z0,nx,nz,change,sharedRows,sharedColumns){
+export function refine(grid,x0,z0,nx,nz,change,sharedRows,sharedColumns,step=defaultStep){
+  // The finer spacing under short porch thresholds also divides 12 m exactly.
+  const ratio=12/step;
   const heights=new Float32Array(nx*nz),delta=new Float32Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
     const x=x0+i*step,z=z0+j*step,o=j*nx+i,h=grid(x,z);
@@ -74,12 +76,13 @@ export function refine(grid,x0,z0,nx,nz,change,sharedRows,sharedColumns){
     const a=delta[o],b=delta[o+nx],c=delta[o+1+nx],d=delta[o+1];
     return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
   }
-  return {x0,z0,nx,nz,offset,heights,vertices:nx*nz,indices:6*(nx-1)*(nz-1)*(1-1/(ratio*ratio))};
+  return {x0,z0,nx,nz,step,offset,heights,vertices:nx*nz,indices:6*(nx-1)*(nz-1)*(1-1/(ratio*ratio))};
 }
 
 // Keep the first two triangle slots of each coarse cell in place.
 // Other cutouts address the original grid directly by row and column.
-export function basinMesh({x0,z0,nx,nz,heights},bounds,cols,p,uv,idx,first,k){
+export function basinMesh({x0,z0,nx,nz,heights,step=defaultStep},bounds,cols,p,uv,idx,first,k){
+  const ratio=12/step;
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const col=(x0-bounds[0])/12,row=(z0-bounds[2])/12;
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){

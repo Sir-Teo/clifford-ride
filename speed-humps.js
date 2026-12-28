@@ -124,6 +124,14 @@ export function speedHumps(roads,roadH,crossings){
       Math.abs((X-x)*tx+(Z-z)*tz)>4.1:Math.hypot(x-X,z-Z)>R+half+2))
       strips.push({x,z,tx,tz,half,count:12,point,r,d,table:true,centred:true});
   }
+  // The eastern return at 康怡雅园, after the bend. Both rows of
+  // triangular teeth sit on the straight leading to 福怡路.
+  if(D?.kornvilleEntry&&board&&roads[477]?.w===5.5&&roads[477].one===1){
+    const r=roads[477],d=64.5,half=2.1,[x,z,tx,tz]=at(r,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(Math.hypot(x+511.52,z-523.28)<.02&&crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:7,point,r,d,table:true,centred:true});
+  }
   // Both May 2017 views have opposing rows of yellow triangles. Keep
   // the tables between lane dashes, beyond the junction or zebra.
   for(const [site,id,d,half,count] of [[D?.fireStation,647,559.5,3.6,12],

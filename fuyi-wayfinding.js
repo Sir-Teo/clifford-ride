@@ -62,10 +62,10 @@ export function stopBoard({cyl,ground,box,sign,solid},x,z){
   solid(x,z,.114,.114);
 }
 
-export function markers({box,cyl,ground,solid}){
+export function markers({box,cyl,ground,solid},lift=.148){
   const dark='#2d2b28',gold='#d39e39';
   return function post(x,z){
-    const y=ground(x,z)+.148;
+    const y=ground(x,z)+lift;
     box('metal',x,y,z,.322,.135,.322,dark);
     for(const s of [-1,1]){
       box('plain',x,y+.012,z+s*.162,.104,.119,.008,gold);

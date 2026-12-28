@@ -11,4 +11,6 @@ The unadjusted grid rises 4.85 m between two adjacent samples 12 m apart. That t
 
 The [grade test](../tests/cuiyi-grade.test.mjs) compares two-metre intervals on the centre and both edges against cross sections between the edges. The table gives the largest absolute slopes found in the west approach area. The [gate tests](../tests/gate-approach.test.mjs) also check the exposed paving, controls and planting.
 
+The [six shared approaches](cuiyi-porches.md) have a separate fine grade at the doorstep. Those measurements describe the landings, while the table here describes the streets.
+
 Elevation source data from Mapzen Terrain Tiles and SRTM. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

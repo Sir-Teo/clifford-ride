@@ -1,5 +1,6 @@
 // Garden walks in 祈福新邨. See docs/cuiyi-walk.md.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {cuiyiStop,stopSite,stopLift} from './cuiyi-stop.js';
 import {luyiStops} from './luyi-stops.js';
 import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
@@ -84,7 +85,7 @@ export function cuiyiWalkSite(D){
     if(Math.abs(delta)>=(i===575?20:18))return t;
     return [X,Math.round(v+(delta<0?-22:22)),k,t[3]];
   });
-  return {...D,items,cuiyiWalk:true};
+  return stopSite({...D,items,cuiyiWalk:true});
 }
 
 // Both thresholds span a 2.13 m pavement. The three slabs at each
@@ -103,7 +104,8 @@ function level(u,t){
   const rise=Math.min(1,Math.max(0,(Math.abs(t)-1.15)/1.76));
   return (.157-.053*u/2.16)*(1-rise)+.274*rise;
 }
-export function cuiyiWalkLift(x,z){
+export function cuiyiWalkLift(x,z,stop=false){
+  if(stop&&x< -121){const h=stopLift(x,z);if(h)return h}
   if(z< -529||z> -275||x< -125||x>95.2||x> -121&&x<91)return 0;
   const j=z< -490?0:z< -435?1:(z< -370?2:z< -310?4:6)+(x>0?1:0);
   const [X,Z,dir]=ends[j],u=(x-X)*dir;
@@ -406,5 +408,6 @@ export function cuiyiWalk(W,compact){
   twelfthGarden(W);
   bambooBed(W);
   luyiStops(W);
+  if(W.D.cuiyiStop)cuiyiStop(W);
   return [scooter(W)];
 }

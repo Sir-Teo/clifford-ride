@@ -1,5 +1,7 @@
 // The two courts on 绿怡十七街. See docs/cuiyi-seventeen.md for
 // perspective checks and the distinct source of the #hedgewalk scene.
+import {porchLift,seventeenSills} from './cuiyi-porch-plan.js';
+import {porchTiles} from './cuiyi-sixteen-gates.js';
 import {eastLine,northDoors17,east17,apron17,opening17,porches17} from './cuiyi-seventeen-east.js';
 export {seventeenPole} from './cuiyi-seventeen-east.js';
 import {courtCars,courtCut,courtLift} from './cuiyi-parking.js';
@@ -30,12 +32,14 @@ const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 const court=(x,z)=>x>=-71.45&&x<=-28.5&&z>=-560&&z<=-550;
 export function seventeenCut(x,z,i){
   if(i!==599)return false;
+  if(x< -71&&seventeenSills.some(([,X,Z])=>Math.abs(x-X)<1.15&&Math.abs(z-Z)<8.1))return true;
   if(x>=3)return opening17(x,z);
   if(courtCut(x,z))return true;
   if(!court(x,z))return false;
   return z>axis(x)||Math.abs(x+46.2)<1.15;
 }
 export function seventeenLift(x,z){
+  if(x< -71&&x> -75&&z>=-565&&z<=-549)return porchLift(x,z,599);
   if(x>=3)return apron17(x,z);
   if(!court(x,z))return courtLift(x,z);
   const u=z-axis(x);
@@ -47,6 +51,7 @@ export function seventeenLift(x,z){
 export function cuiyiSeventeen(W,compact){
   if(!hasSeventeen(W.roads))return [];
   const {buf,ground,lin,drawDrain,box}=W;
+  for(const [,x,z,,,,lip] of seventeenSills)porchTiles(W,x,z,Math.sign(lip-z),Math.abs(lip-z));
   const lane=buf('lane',-46,-554),iron=buf('kerb',-46,-555),plain=buf('plain',-46,-552);
   const p=(x,u,h)=>{
     const z=axis(x)+u;

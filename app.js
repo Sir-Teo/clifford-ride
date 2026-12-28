@@ -1,4 +1,5 @@
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
+import {kornvilleGarden,kornvillePalms} from './kangyi-stone.js';
 import {courtFurniture} from './fuyi-mast.js';
 import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
 import {schoolFurniture,schoolLift} from './fuyi-school.js';
@@ -110,6 +111,7 @@ import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.
 import {atKangyiDoor} from './kangyi-compact.js';
 import {firstPlant,tenthLift} from './luyi-streets.js';
 import {dquStreet,atDquCourt} from './dqu-street.js';
+import {stopTrees} from './cuiyi-stop.js';
 import {cuiyiWalk,cuiyiWalkLift} from './cuiyi-walk.js';
 import {luyiNine,atNineDoor,nineLift} from './luyi-nine.js';
 import {cuiyiSouth,atCuiyiSouthDoor,cuiyiSouthLift} from './cuiyi-south.js';
@@ -862,6 +864,7 @@ if(D.funingMart)walkItems.push(...funingMart({...compactSite(S),compact}));
 qingyiSixth(compactSite(S));
 if(D.eastArm)eastArmDrums(compactSite(S));
 if(D.fuyiCourt)courtFurniture(compactSite(S));
+if(D.kornvilleEntry)kornvilleGarden(compactSite(S));
 if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
 if(D.qiJunction)junctionGate(compactSite(S));
@@ -1014,7 +1017,7 @@ const surf=(x,z)=>{
   if(D.bridgeWalk){const h=channelApproachLift(x,z);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
   if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
-  if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z);if(h)return ground(x,z)+h}
+  if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z,D.cuiyiStop);if(h)return ground(x,z)+h}
   if(D.luyiNine){const h=firstStopLift(x,z)||nineLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiSouth){const h=cuiyiSouthLift(x,z);if(h)return ground(x,z)+h}
   const streetLift=fifteenLift(x,z)||sixteenLift(x,z)||seventeenLift(x,z)||tenthLift(x,z);if(streetLift)return ground(x,z)+streetLift;
@@ -1255,6 +1258,7 @@ if(shoreGround)items.push(...shoreGround.scooters);
 if(D.qiJunction)items.push({...blueMoped});
 if(D.eastArm)items.push(...eastArmPalms());
 if(D.qiTenth)items.push(...qiTenthPalms());
+if(D.kornvilleEntry)items.push(...kornvillePalms());
 clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
@@ -1263,6 +1267,7 @@ parkStreetTrees(items,westParkItems);
 items.push(...westParkItems);
 if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
+if(D.cuiyiStop)items.push(...stopTrees());
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
@@ -1288,7 +1293,9 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
   mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
     v1.set(s,s*(t.crownPose?.stretch??stretch),s)).toArray(o.m,i*16);
-  if(t.samplePaint)rv(); // Preserve the other parked paint choices.
+  // One draw per car replaced. Kornville consolidates 19 successive
+  // templates into one white saloon. The other flags are booleans.
+  if(t.samplePaint)for(let j=0;j<t.samplePaint;j++)rv();
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)

@@ -1,3 +1,4 @@
+import {porchSill} from './cuiyi-porch-plan.js';
 import {kangyiGardenId} from './diewu-site.js';
 import {slotReach} from './kangyi-slots.js';
 import {gardenReach,eastGarden} from './kangyi-north.js';
@@ -153,6 +154,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
     // Keep the setback of the original iron fence when lengthening
     // only the last 35 cm of pavement up to the opening in the kerb.
     if(best&&gardenId)best.gardenDepth=best.depth-.35;
+    if(t.cuiyi&&best)porchSill(t.cuiyi,best,ground);
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
   }

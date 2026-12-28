@@ -1,4 +1,5 @@
 // 绿怡十六街 and the paired five-storey blocks. See docs/cuiyi-sixteen.md.
+import {porchLift} from './cuiyi-porch-plan.js';
 import {steppingLift,steppingWalks} from './cuiyi-stepping.js';
 import {sixteenEntrances} from './cuiyi-sixteen-gates.js';
 import {sixteenSign} from './sixteen-sign.js';
@@ -65,6 +66,10 @@ export function sixteenCut(x,z,i){
     (z>sixteenAxis(x)||Math.abs(x-62.04)<.51||gates.some(X=>Math.abs(x-X)<1.2));
 }
 export function sixteenLift(x,z){
+  if(x< -71&&x> -103&&z>=-504&&z<=-487){
+    const h=porchLift(x,z,598);
+    if(h)return h;
+  }
   if(x>=55&&x<64){const h=steppingLift(x,z);if(h)return h}
   if(x<left||x>right||z< -502||z> -489)return 0;
   const u=z-sixteenAxis(x);

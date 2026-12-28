@@ -1,29 +1,35 @@
-// Small roadside shelters at the west end of garden path 576 and beside
-// 绿怡七街. See docs/luyi-stops.md for the two views of each structure.
+// Rolled shelters along 祈福大道. See docs/luyi-stops.md and docs/cuiyi-stop.md.
 import {cuiyiHydrant} from './cuiyi-east.js';
 
 const steel='#b4babc',trim='#757f83',uv=[[0,0],[1,0],[1,1],[0,1]];
 
-function shelter({ground,box,solid,cyl,lin,buf},x,z){
-  const y=ground(x,z)+.278;
+export function rolledRoof({box,lin,buf},x,y,z,radius,end,rise,ribs,colour){
   // Thin rolled roof with a dark underside, silver ribs and open edges.
-  const skin=buf('metal',x,z),light=lin('#758b83'),dark=lin('#3a5750'),rib=lin(steel);
-  const p=(u,v,h=0)=>[x+u,y+2.38+.24*(1-u*u)+h,z+v];
+  const skin=buf('metal',x,z),light=lin(colour),dark=lin('#3a5750'),rib=lin(steel);
+  const p=(u,v,h=0)=>[x+u*radius,y+rise*(1-u*u)+h,z+v];
   for(let j=0;j<10;j++){
-    const a=-1+j*.2,b=a+.2,s=.24*(a+b),n=Math.hypot(1,s);
+    const a=-1+j*.2,b=a+.2,s=rise*(a+b)/radius,n=Math.hypot(1,s);
     const normal=[s/n,1/n,0];
-    skin.quad(p(a,-1.92),p(a,1.92),p(b,1.92),p(b,-1.92),normal,uv,light);
-    skin.quad(p(a,-1.92,-.034),p(b,-1.92,-.034),p(b,1.92,-.034),p(a,1.92,-.034),
+    skin.quad(p(a,-end+.02),p(a,end-.02),p(b,end-.02),p(b,-end+.02),normal,uv,light);
+    skin.quad(p(a,-end+.02,-.034),p(b,-end+.02,-.034),p(b,end-.02,-.034),p(a,end-.02,-.034),
       [-s/n,-1/n,0],uv,dark);
-    for(const v of [-1.93,0,1.93])
+    for(const v of ribs)
       skin.quad(p(a,v-.025,.013),p(a,v+.025,.013),p(b,v+.025,.013),p(b,v-.025,.013),normal,uv,rib);
     for(const d of [-1,1]){
-      const v=1.94*d;
+      const v=end*d;
       skin.quad(p(a,v,-.08),p(b,v,-.08),p(b,v,.01),p(a,v,.01),[0,0,d],uv,rib);
     }
   }
   for(const d of [-1,1]){
-    box('metal',x+d*.99,y+2.31,z,.065,.092,3.88,steel);
+    box('metal',x+d*(radius-.01),y-.07,z,.065,.092,2*end,steel);
+  }
+}
+
+function shelter(W,x,z){
+  const {ground,box,solid,cyl}=W;
+  const y=ground(x,z)+.278;
+  rolledRoof(W,x,y+2.38,z,1,1.94,.24,[-1.93,0,1.93],'#758b83');
+  for(const d of [-1,1]){
     for(const k of [-1,1]){
       const X=x+d*.605,Z=z+k*1.67;
       cyl('metal',X,y-.18,Z,.04,2.59,steel,10);

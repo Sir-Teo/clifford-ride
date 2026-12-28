@@ -1,7 +1,9 @@
+import {kornvillePlan} from './kangyi-stone.js';
 import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
+import {porchGrid} from './cuiyi-porch-plan.js';
 import {qingyiGrade} from './qingyi-grade.js';
 import {hasCourtFinish} from './qingyi-courts.js';
 import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
@@ -341,6 +343,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=qiTenthPlan(qiTurnPlan(D));
   D=eastArmPlan(D,gradedBays);
   D=courtPlan(schoolPlan(D));
+  D=kornvillePlan(D,gradedBays);
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -389,6 +392,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
   terr.qingyi=qingyiGrade(grid,D);
+  terr.porches=porchGrid(grid,D);
   if(D.shan){
     starLanding(terr,box);
     terr.star=starGrade(grid);
@@ -863,10 +867,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);

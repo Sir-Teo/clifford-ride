@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {stopSite,stopLift,stopTrees,cuiyiStop} from '../cuiyi-stop.js';
+import {cuiyiWalkLift} from '../cuiyi-walk.js';
+import {laneMarks} from '../road-markings.js';
+
+W.setData(data);
+W.prepRoads();
+const estate=W.pts(W.D.estate[0]);
+const boxes=[],frames=[],mesh={},notices=[];
+const record=(...args)=>boxes.push(args);
+cuiyiStop({...W,box:record,cyl:record,buf:m=>mesh[m]??=new W.Buf(),
+  solid:(...args)=>frames.push(args),sign:(...args)=>notices.push(args)});
+
+test('the shelter belongs to the avenue just south of 绿怡十二街 and stays inside Qifu',()=>{
+  assert.equal(W.D.cuiyiStop,true);
+  assert.equal(stopSite(W.D),W.D);
+  const changed={...data,cuiyiWalk:true,roads:data.roads.with(595,data.roads[594])};
+  assert.equal(stopSite(changed),changed);
+  for(const [,x,y,z] of boxes){
+    assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
+    assert.ok(x>=-124&&x< -121&&z> -297&&z< -288);
+  }
+  for(const b of Object.values(mesh))for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.subarray(3*i,3*i+3);
+    assert.ok(W.inside(estate,x,z)&&Number.isFinite(y));
+  }
+  assert.equal(mesh.metal.nv,10*8*4); // ten sections, two skins, four ribs, two ends
+  assert.equal(notices.length,2);
+  assert.ok(notices.every(([t,x,y,z,angle])=>t===''&&z< -295&&angle===-Math.PI/2));
+});
+
+test('the bench sits south of the two open frames and 30 tiles meet the pavement grade',()=>{
+  assert.equal(frames.length,5);
+  const [north,south,board,bench,bin]=frames;
+  assert.ok(board[1]<north[1]&&south[1]<bin[1]&&bin[1]<bench[1]);
+  assert.ok(Math.abs(south[1]-north[1]-3.02)<1e-5);
+  for(const [x,z,w,d] of frames){
+    assert.ok(W.roadGap(x,z)>w/2+.64);
+    for(const t of stopTrees()){
+      assert.ok(Math.hypot(Math.max(0,Math.abs(x-t.x)-w/2),Math.max(0,Math.abs(z-t.z)-d/2))>.4);
+      assert.ok(W.roadGap(t.x,t.z)>1.4&&W.inside(estate,t.x,t.z));
+    }
+  }
+  for(let i=0;i<30;i++){
+    const k=3*(i*8+4),[x,y,z]=mesh.plain.P.subarray(k,k+3);
+    assert.ok(Math.abs(y-W.ground(x,z)-cuiyiWalkLift(x,z,true))<1e-5);
+    assert.equal(stopLift(x,z),.274);
+    assert.equal(cuiyiWalkLift(x,z,false),0);
+    for(const [u,v,t] of W.D.items)if(t<=2)
+      assert.ok(Math.hypot(u/10-x,v/10-z)>.65);
+  }
+  assert.equal(stopLift(-124.4,-293),0);
+  assert.equal(stopLift(-123,-291.5),0);
+});
+
+test('the photographed cover pair sits on the road with the dashed paint clear on both sides',()=>{
+  const r=W.roads[8],marks=laneMarks(r);
+  assert.ok(!marks.some(([a,b])=>a<350&&b>316));
+  assert.ok(marks.some(([a])=>a===306)&&marks.some(([a])=>a===356));
+  assert.equal(mesh.iron.nv,8);
+  for(let i=0;i<8;i++){
+    const [x,y,z]=mesh.iron.P.subarray(i*3,i*3+3);
+    assert.ok(W.roadGap(x,z)<-2.8&&Math.abs(y-W.ground(x,z)-W.roadY(r.c)-.012)<1e-5);
+  }
+});

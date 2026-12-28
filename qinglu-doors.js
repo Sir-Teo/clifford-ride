@@ -1,3 +1,4 @@
+import {porchEntry} from './cuiyi-porch.js';
 import {courtStair,courtCanopy} from './cuiyi-stairs.js';
 
 // One atlas for mapped Qingyi addresses. The portal render uses no generated
@@ -33,12 +34,15 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     const stone='#dfd9c9',white='#f6f2e7',dark='#273732';
     const rise=lo-y;
     block(0,low-y-.15,.055,2.84,rise+y-low+3.23,.12,stone);
-    block(0,0,.135,1.92,2.53,.1,'#354841','lobbyGlass');
-    block(0,0,.206,.075,2.52,.05,dark,'metal');
-    block(0,2.12,.206,1.91,.075,.05,dark,'metal');
+    if(e.sill)porchEntry({buf,e,pt,front,block});
+    else{
+      block(0,0,.135,1.92,2.53,.1,'#354841','lobbyGlass');
+      block(0,0,.206,.075,2.52,.05,dark,'metal');
+      block(0,2.12,.206,1.91,.075,.05,dark,'metal');
+    }
     for(const side of [-1,1]){
       const s=side*1.165;
-      block(side*.12,.9,.24,.035,.52,.095,'#ba9864','metal');
+      if(!e.sill)block(side*.12,.9,.24,.035,.52,.095,'#ba9864','metal');
       block(s,low-y-.1,.72,.44,y-low+2.69,1.31,white);
       block(s,low-y-.1,.72,.53,y-low+.45,1.38,stone);
       block(s,2.34,.72,.52,.095,1.36,stone);
@@ -68,6 +72,8 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
       front('foyer',0,h,.122,1.12,rise+3-h,[.44,.49,.47]);
       block(0,rise+3,.15,1.5,.105,.31,white);
     }
+    // These six sills meet the flared tiles of the street model directly.
+    if(e.sill)continue;
     for(let j=0;j<steps;j++){
       const d=1.37-.26*j,Y=grade+(y-grade)*(j+1)/steps;
       block(0,low-y-.22,d/2,2.07,Y-low+.22,d,j===steps-1?white:'#aaa599');
