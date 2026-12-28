@@ -4,6 +4,8 @@
 import {segmentDistance} from './navigation.js';
 import {transom} from './horizon-west.js';
 
+// One continuous upper sill across the shared scooter recess.
+export const eastDatum=21.612;
 const halls=[
   {id:1144,name:'10座',count:12,edge:9,shift:0,a:[1477.3,334.5],b:[1467,315]},
   {id:1142,name:'9座',count:16,edge:2,shift:-9.45,a:[1444.6,393.3],b:[1469.2,366.4]},
@@ -11,6 +13,7 @@ const halls=[
 ];
 export function eastLobby(name,p,id){
   return halls.find(h=>name===h.name&&(id===undefined||id===h.id)&&p.length===h.count&&
+    (!h.shift||p[h.shift>0?15:1][0]===1439.2&&p[h.shift>0?15:1][1]===388.5)&&
     p[h.edge][0]===h.a[0]&&p[h.edge][1]===h.a[1]&&p[h.edge+1][0]===h.b[0]&&p[h.edge+1][1]===h.b[1]);
 }
 
@@ -178,7 +181,7 @@ function paving(W,e,point,wall){
 }
 
 export function eastHall(W,e,items,scooters){
-  const {ground,box,buf,walls}=W,base=e.sill,cap=e.base+6.2;
+  const {ground,box,buf,walls}=W,base=e.sill,cap=e.east.shift?eastDatum:e.base+6.2;
   const shift=e.east.shift,s=Math.sign(shift),yaw=Math.atan2(-e.dz,e.dx);
   const point=(u,h,d)=>[e.x+u*e.dx-d*e.dz,h,e.z+u*e.dz+d*e.dx];
   const plan=(u,d)=>front(e,u,d),floor=(u,d)=>ground(...plan(u,d));
@@ -191,7 +194,9 @@ export function eastHall(W,e,items,scooters){
     items.push({x,z,k,s:size,azimuth:u*.421,stretch:.98,...k===2?{c:seed||[.32,.53,.21]}:{}});
   };
   paving(W,e,point,wall);
-  block(0,low,cap,7.12,-.081,'#cfc4ac');
+  // Tuck the recessed backing behind the new upper wall.
+  const backing=shift?cap+.075:cap;
+  block(0,low,backing,7.12,-.081,'#cfc4ac');
   for(const side of [-1,1]){
     const m=side*(shift?3.004:3.604),d=shift?2.29:3.38,w=shift?.644:.922;
     const foot=floor(m,d)-.26,h=base+4.327;
@@ -227,7 +232,7 @@ export function eastHall(W,e,items,scooters){
     // Split at the common recess. Both halves have a long white
     // ground-floor wall with barred utility windows along the outer wing.
     const end=e.end,len=s>0?-left:right,mid=s*(end+5.08)/2;
-    block(s*4.318,low,cap,1.606,-.082,'#efe9da');
+    block(s*4.318,low,backing,1.606,-.082,'#efe9da');
     block(mid,low,cap,end-5.08,-2.076,'#453f39');
     beam(s*5.088,low,-.91,.198,cap-low,2.165,tile);
     beam(s*(end-.17),low,-.91,.344,cap-low,2.17,tile);
@@ -243,29 +248,48 @@ export function eastHall(W,e,items,scooters){
     for(const k of [-1,0,1])beam(mid+k*w*.483,18.706,.764,.055,1.397,.08,iron,'metal');
     beam(mid,18.623,.632,w+.15,.122,.362,ivory);
     beam(mid,20.081,.627,w+.181,.103,.362,tile);
-    block(-s*(len+3.54)/2,low,cap,len-3.54,-.083,'#eeeae0');
+    block(-s*(len+3.54)/2,low,backing,len-3.54,-.083,'#eeeae0');
     for(const j of [1.048,2.27,3.42])beam(s*4.317,base+j,.023,1.41,.023,.03,'#99948c');
     for(const side of [-1,1]){
       const offset=side>0?1.62:-1.62;
       beam(offset,base+4.932,.045,2.856,cap-base-5.15,.152,'#507470','foyer');
       beam(offset,base+4.933,.141,.081,cap-base-5.148,.056,iron);
     }
+    // The central run has a wider opening between short casements.
+    // Both ends project around a barred utility window at garden level.
     for(const h of [1.04,4.18]){
-      for(let i=0;i<5;i++){
-        const u=-s*(9.14+i*3.518),height=i===4?1.12:1.41;
-        block(u,base+h,base+h+height,2.288,.034,'#345559','foyer');
-        beam(u,base+h-.081,.152,2.52,.124,.282,'#ccc8b9');
-        for(const a of [-.688,.685])beam(u+a,base+h,.122,.057,height,.068,iron,'metal');
-        if(i===4)for(let j=1;j<6;j++)beam(u,base+h+.181*j,.164,2.319,.027,.038,iron,'metal');
+      // The hill rises towards the outer end of 8座. Step the
+      // lowest sills on either side of the projecting bay, keeping
+      // the three windows in the centre at a single level.
+      const level=v=>h+(h>4?base:s<0?13.964:v<17.566?15.641:16.393);
+      for(const [v,w] of [[8.288,1.578],[11.632,2.868],[14.863,1.576],[20.384,1.941],[25.981,1.975]]){
+        const u=-s*v,y=level(v);
+        block(u,y,y+1.41,w,.034,'#345559','foyer');
+        beam(u,y-.081,.152,w+.12,.124,.282,'#ccc8b9');
+        if(w>2)for(const k of [-1,0,1])beam(u+.752*k,y,.122,.057,1.41,.068,iron,'metal');
+        else beam(u,y,.122,.057,1.41,.068,iron,'metal');
       }
-      const u=-s*25.376;
-      beam(u,base+h+.224,.222,2.268,.947,.561,'#b6b19f');
-      for(let j=0;j<7;j++)beam(u,base+h+.293+j*.113,.514,2.054,.079,.046,'#52534b','metal');
+      const u=-s*23.14,y=level(23.14);
+      beam(u,y+.224,.222,3.181,.947,.561,'#b6b19f');
+      beam(u,y+.307,.513,3.028,.789,.024,'#434746');
+      for(const k of [-1,1]){
+        beam(u+.515*k,y+.295,.534,.073,.811,.06,tile);
+        for(let j=0;j<5;j++)beam(u+1.027*k,y+.353+j*.156,.535,.936,.058,.046,'#a8a79e','metal');
+      }
     }
-    for(const h of [3.37,5.92]){
-      const span=len-3.46;
-      beam(-s*(len+3.46)/2,base+h,.127,span,.191,.374,'#dad8cf');
+    for(const v of [5.765,17.566]){
+      const u=-s*v,rise=s>0&&v>10?.605:0,y=base+2.592+rise*.625;
+      block(u,base+rise+1.056,base+rise+2.193,1.805,.042,'#294340','foyer');
+      const bar=(a,h)=>point(u+a,base+rise+h,.161);
+      buf('rail',e.x,e.z).quad(bar(-.893,1.057),bar(.893,1.057),bar(.893,2.192),bar(-.893,2.192),
+        [-e.dz,0,e.dx],[[0,.13],[0,.87],[1,.87],[1,.13]],W.lin('#343b36'));
+      beam(u,y,.459,2.696,1.532,.946,tile);
+      beam(u,y+1.529,.457,2.662,1.515,.903,'#627e7f','foyer');
+      beam(u,y+3.044,.459,2.696,cap-y-3.044,.946,tile);
+      for(const k of [-1,0,1])beam(u+.697*k,y+1.529,.917,.049,1.518,.038,iron,'metal');
+      beam(u,y+2.688,.918,2.664,.052,.038,iron,'metal');
     }
+    for(const h of [3.37,5.92])beam(-s*11.65,base+h,.128,9.102,.191,.374,'#dad8cf');
     for(let i=0;i<24;i++)plant(-s*(5.857+i*.901),1.123,2,.796+.069*Math.sin(i));
     for(const u of [6.04,12.9,24.92])plant(-s*u,1.73,0,.85);
     for(let i=0;i<3;i++)plant(s*(3.99+.467*i),.961,2,.661,[.24,.45,.21]);

@@ -58,7 +58,7 @@ for(const [row,slope,dir,types,...points] of rows){
 // Intersect the centreline of the entry walk with the facing kerb.
 // Use the actual road width, including the narrow pedestrian lane west
 // of the south drive. A road running alongside the wing isn't an approach.
-function approach(s,roads){
+export function approach(s,roads){
   const project=(x,z)=>[(x/10-s.x)*s.fz-(z/10-s.z)*s.fx,(x/10-s.x)*s.fx+(z/10-s.z)*s.fz];
   let reach=Infinity,lane;
   for(let i=454;i<=478;i++){

@@ -1,6 +1,7 @@
 // The half cover wraps the front glass and mirror housings of the
 // eastern yellow hatchback. Its origin is the fitted car, including
 // the pitch and roll measured under its four tyres.
+import {carCover} from './cuiyi-south-details.js';
 import {BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial}
   from './lib/three.module.min.js';
 
@@ -35,4 +36,28 @@ export function sunshade(){
   geo.setIndex(indices);
   geo.computeVertexNormals();
   return new Mesh(geo,new MeshStandardMaterial({vertexColors:true,roughness:.94}));
+}
+
+// Reuse the measured hatchback sections in the vehicle frame. The
+// car's own matrix supplies the parking slope and suspension height.
+export function silverCover({Buf,mats}){
+  const b=new Buf();
+  carCover({buf:()=>b,ground:()=>-.13},{x:0,z:0,s:0});
+  // The canvas gathers around each mirror. Two short orange tapes
+  // help the ends stand out under the tree canopy.
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const side of [-1,1]){
+    const at=(u,t)=>[side*(.938+.177*Math.sin(Math.PI*u)+.026*Math.cos(t*Math.PI/2)),
+      .994+.128*t,.49+.335*u];
+    for(let j=0;j<6;j++){
+      const u=j/6,v=(j+1)/6;
+      for(const [i,a] of [-1,-.31,-.095,.095,.31].entries()){
+        const h=[-.31,-.095,.095,.31,1][i];
+        const n=[side*Math.sin(Math.PI*u),a*.5,-Math.cos(Math.PI*u)],l=Math.hypot(...n);
+        b.quad(at(u,a),at(v,a),at(v,h),at(u,h),n.map(t=>t/l),uv,
+          i%2?[.918,.19,.048]:[.208,.223,.252]);
+      }
+    }
+  }
+  return new Mesh(b.geo(false),mats.white);
 }

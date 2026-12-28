@@ -151,15 +151,16 @@ export function speedHumps(roads,roadH,crossings){
     if(!crossings.some(([X,Z,R])=>Math.hypot(x-X,z-Z)<R+4))
       strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
   }
-  // The same opposing teeth appear north of 二街 and beyond 九街.
+  // The same opposing teeth appear at both ends of 二街 and beyond 九街.
   // Fit whole sets between the paired inlets and the residential walks.
-  if(D.shan)for(const [i,d,X,Z] of [[13,103.5,-1189.83,3.2],[22,100.5,-1191.45,349.38]]){
+  if(D.shan)for(const [i,d,X,Z,count=8,half=2.125] of [[13,103.5,-1189.83,3.2],
+    [13,256.5,-1284.81,4.88,14,2.1],[22,100.5,-1191.45,349.38]]){
     const r=roads[i];
     if(r?.w!==5.5||r.c!==7)continue;
-    const half=2.125,[x,z,tx,tz]=at(r,d);
+    const [x,z,tx,tz]=at(r,d);
     if(Math.hypot(x-X,z-Z)>.05||crossings.some(([a,b,R])=>Math.hypot(x-a,z-b)<=R+half+2))continue;
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
-    strips.push({x,z,tx,tz,half,count:8,point,r,d,table:true,centred:true});
+    strips.push({x,z,tx,tz,half,count,point,r,d,table:true,centred:true});
   }
   strips.push(...gateTables(roads,crossings));
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));

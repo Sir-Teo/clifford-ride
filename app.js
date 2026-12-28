@@ -245,7 +245,7 @@ import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {bendPlanting} from './shan-bend.js';
-import {sunshade} from './shan-sunshade.js';
+import {sunshade,silverCover} from './shan-sunshade.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
@@ -255,6 +255,7 @@ import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
+import {sixthMouth} from './haiqing-sixth.js';
 import {haiqingAnnex} from './haiqing-annex.js';
 import {annexLift} from './haiqing-annex-plan.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
@@ -866,6 +867,7 @@ if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
+if(D.haiqingSixth)eastGarden.push(...sixthMouth(compactSite(S)));
 if(D.channelBays)eastGarden.push(...channelGarden(compactSite(S)));
 if(D.eastGardenBays)eastGarden.push(...roundGarden(compactSite(S)));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
@@ -1302,13 +1304,13 @@ function overheadCars(cars,x,z,limit,radiusSq){
 {
   const o=by[4];
   poseParkedCars(o,CARS.cars,S,W.mats,parkingBed,CARS.trim?by[5]:null);
-  // This drape fits the detailed hatchback only. Leave the flat proxy
-  // uncovered on devices that did not load the vehicle pack.
-  const shade=D.shan&&CARS.cars[2][0].attributes.kind?o.a.findIndex(t=>t.sunshade):-1;
-  if(shade>=0){
-    const body=sunshade();
-    body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*shade);
-    body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car:o.a[shade],body});
+  // Both fitted covers use the detailed hatchback profile. Leave
+  // the simpler proxy uncovered when the vehicle pack is unavailable.
+  if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){
+    if(!car.sunshade&&!car.silverCover)continue;
+    const body=car.sunshade?sunshade():silverCover(W);
+    body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
+    body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }
   layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
   // Custom vehicles use the measured wheel planes through the close

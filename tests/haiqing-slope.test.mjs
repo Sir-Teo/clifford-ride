@@ -80,7 +80,7 @@ test('the six split approaches follow every flight and join the two lanes while 
       const [x,z]=pos(s,u,v);
       inside(x,z);
       const lift=gardenEntryLift(x,z,all,ground);
-      assert.ok(Math.abs(lift-(garden?.086:.136))<.00001);
+      assert.ok(Math.abs(lift-(garden?.106:.136))<.00001);
       assert.ok(Math.abs(lift+floor(u,v)-y)<.00001);
     }
     for(const u of [-1.24,-.65,0,.65,1.24]){

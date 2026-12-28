@@ -9,7 +9,7 @@ import data from '../data/world.json' with {type:'json'};
 W.setData(data);
 W.prepRoads();
 const counts={express:40,avenue:177,concrete:303,service:407,school:1,fuyi:4,
-  corner:1,cycle:25,foot:122,path:16,steps:7,track:12};
+  corner:1,cycle:26,foot:122,path:15,steps:7,track:12};
 
 test('the prepared network retains each survey material, with locally calibrated finishes',()=>{
   const total={};

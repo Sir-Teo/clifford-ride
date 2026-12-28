@@ -1,0 +1,109 @@
+// Recesses facing 绿怡东路 on the paired five-storey blocks.
+// See docs/cuiyi-flanks.md for photographs and fitting limits.
+const ends=[
+  // X, outer south edge, two returns, outer north edge, inset X
+  [90.8,-410.8,-416.3,-420.4,-425.9,85.5],
+  [91.2,-378.9,-384.4,-388.6,-394,85.9],
+];
+
+export function serviceCourt(p){
+  if(p.length!==16)return;
+  for(const [x,a,b,c,d,X] of ends){
+    const i=p.findIndex(([u,v])=>u===x&&v===a);
+    if(i>=0&&p.slice(i,i+6).join()=== [x,a,x,b,X,b,X,c,x,c,x,d].join())return i;
+  }
+}
+
+const pipe=[.82,.793,.695],cap=[.63,.586,.516],iron=[.108,.103,.092],
+  stone=[.49,.46,.395],grime=[.245,.235,.212],dark=[.036,.042,.041];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+
+export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,metal,fits}){
+  const dir=edge<2?1:-1,n=[-dz,0,dx],t=[dx,0,dz];
+  const fit=(type,u,y,w,h,col)=>fits.push([type,...P(u,y,.01),Math.atan2(-dz,dx),w,h,col]);
+
+  // Open half of each pipe, with its hidden back against the wall.
+  const stack=(u,r,d)=>{
+    const point=(i,y)=>P(u+r*Math.sin(i*Math.PI/3),y,d+r*Math.cos(i*Math.PI/3));
+    for(let i=-2;i<2;i++){
+      const q=(i+.5)*Math.PI/3,c=Math.cos(q),s=Math.sin(q);
+      metal.quad(point(i,hi),point(i+1,hi),point(i+1,top),point(i,top),
+        [n[0]*c+t[0]*s,0,n[2]*c+t[2]*s],uv,pipe);
+    }
+  };
+  if(edge===0||edge===4){
+    const u=dir>0?L-2.19:2.19,r=u+.895*dir;
+    stack(r,.063,.129);
+    for(let f=0;f<5;f++){
+      const above=edge===0&&f===1&&a[1]===-378.9;
+      const y=hi+floor*(f+(above?.456:.618)),m=y+.685;
+      panel(Q,.18,L-.18,m-.119,m-.101,.019,stone);
+      panel(Q,u-.451,u+.451,y-.015,m,.024,dark);
+      course(u-.54,u+.54,y-.124,y,.53,cap,true);
+      course(u-.55,u+.55,m,m+.086,.55,pipe,true);
+      panel(Q,u-.55,u+.55,m,m+.032,.558,grime);
+      panel(metal,r-.072,r+.072,y+.043,y+.081,.197,iron);
+      panel(metal,r-.074,r+.074,y-.872,y-.82,.198,cap);
+      // Two north wings have dark box units on the second floor.
+      // On the opposite wing at Thirteenth the compressor sits on
+      // the hood instead and two exposed lines cross the empty niche.
+      if(edge===4&&f===1){
+        course(u-.3,u+.3,y,y+.395,.44,pipe,true);
+        panel(metal,u-.268,u+.268,y+.05,y+.369,.448,dark);
+        for(let k=0;k<5;k++)panel(metal,u-.248,u+.248,y+.082+.06*k,y+.097+.06*k,.452,iron);
+      }else{
+        if(above)for(const k of [-1,1])metal.quad(
+          P(u-.432,y+.245+.155*k,.16),P(u+.424,y+.245-.155*k,.16),
+          P(u+.424,y+.269-.155*k,.16),P(u-.432,y+.269+.155*k,.16),n,uv,cap);
+        fit(3,u,(above?m+.086:y)+.35,1,1,f%3===0?[.77,.75,.68]:[.91,.9,.86]);
+      }
+    }
+    return;
+  }
+
+  if(edge===2){
+    // The recessed rear windows have deep vertical guards.
+    const u=L/2;
+    for(let f=0;f<5;f++){
+      const y=hi+floor*(f+.267);
+      panel(Q,u-1.32,u+1.32,y,y+1.76,.018,dark);
+      course(u-1.425,u+1.425,y-.104,y,.286,stone,true);
+      course(u-1.425,u+1.425,y+1.76,y+1.884,.25,cap,true);
+      for(const q of [-1,1])fit(1,u+q*.662,y+.927,1.27,1.67,iron);
+    }
+    return;
+  }
+
+  // Two narrow service windows on each return, the outer sash swung
+  // outwards on some floors. Measure from the open end on both sides.
+  const s=u=>dir>0?u:L-u;
+  for(const p of [.48,1.81,2.08,4.52])stack(s(p),p===.48?.031:.057,.087);
+  for(let f=0;f<5;f++){
+    const y=hi+(f+.243)*floor;
+    for(const u of [s(1.093),s(3.81)]){
+      panel(Q,u-.365,u+.365,y-.035,y+1.87,.021,iron);
+      panel(metal,u-.309,u+.309,y+.028,y+1.811,.029,dark);
+      course(u-.41,u+.41,y-.092,y,.175,cap,true);
+      course(u-.412,u+.412,y+1.88,y+1.965,.194,stone,true);
+      const open=u===s(1.093)&&(f===0||f===2||f===3);
+      const a=u-.29,b=a+(open?.28:.58),d=open?.565:.062;
+      const normal=open?[n[0]*.486-t[0]*.874,0,n[2]*.486-t[2]*.874]:n;
+      const pt=(q,h)=>P(a+(b-a)*q,y+h,.062+(d-.062)*q);
+      const pane=(l,r,y,Y,c)=>metal.quad(pt(l,y),pt(r,y),pt(r,Y),pt(l,Y),normal,uv,c);
+      pane(.062,.938,.094,1.112,open?[.129,.245,.219]:[.076,.136,.119]);
+      pane(0,.062,.094,1.112,dark);
+      pane(.938,1,.094,1.112,dark);
+      pane(0,1,.049,.094,dark);
+      pane(0,1,1.112,1.17,dark);
+      panel(metal,a,a+.58,y+1.17,y+1.78,.062,[.056,.094,.089]);
+      course(u-.537,u-.432,y+1.553,y+1.756,.237,grime,true);
+    }
+    // Short offset branches into the soil stack, clips and couplings.
+    for(const p of [1.81,2.08,4.52]){
+      const u=s(p),v=u+.288*dir,h=y+2.086;
+      panel(metal,u-.077,u+.077,h-.11,h-.042,.152,stone);
+      panel(metal,u-.068,u+.068,y+.46,y+.51,.155,grime);
+      metal.quad(P(u,h,.141),P(v,h+.105,.141),P(v,h+.177,.141),P(u,h+.072,.141),n,uv,pipe);
+    }
+  }
+}

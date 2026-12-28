@@ -108,7 +108,8 @@ test('block and water outlines clear each other and the full widths of roads and
 });
 
 test('foundations enclose the terrain and the full width of every entrance walk reaches its kerb',()=>{
-  assert.equal(sites.filter(s=>s.lane.c===10).length,3);
+  assert.equal(sites.filter(s=>s.lane.c===10).length,0);
+  assert.deepEqual(sites.filter(s=>s.lane.i===460&&s.lane.c===8).map(s=>s.index),[61,62,63]);
   for(const s of sites){
     const {lane,reach,depth,base,foundation}=fitHaiqing(s,W.ground);
     const road=W.roads[lane.i];

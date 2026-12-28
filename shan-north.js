@@ -125,6 +125,41 @@ function roundel({ground,box,walls}){
     box('pave',x,y+(i?i*.113:-.14),z,w,i?.113:.253,w,'#b4ab99');
 }
 
+// The service box above the blue bin has a loop of dark cable on
+// the road side. The low leaves turn up, then droop under the box.
+function secondVerge({buf,box,ground,lin},x,z,edge){
+  const y=ground(x,z),iron=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const face=(batch,a,b,c,d,tint)=>{
+    const [u,v,w]=b.map((t,i)=>t-a[i]),[U,V,W]=c.map((t,i)=>t-a[i]);
+    const n=[v*W-w*V,w*U-u*W,u*V-v*U],l=Math.hypot(...n);
+    batch.quad(a,b,c,d,n.map(t=>t/l),uv,lin(tint));
+    batch.quad(d,c,b,a,n.map(t=>-t/l),uv,lin(tint));
+  };
+  box('metal',x-.187,y+2.144,z+.033,.136,.252,.236,'#6b7476');
+  const at=(i,r)=>{
+    const a=i*Math.PI/8,u=r*Math.cos(a);
+    return [x-.079+.8*u,y+1.853+r*Math.sin(a),z-.104-.6*u];
+  };
+  for(let i=0;i<16;i++)
+    face(iron,at(i,.122),at(i,.214),at(i+1,.214),at(i+1,.122),i%4?'#21232a':'#30333a');
+  const bed=buf('white',x,z);
+  for(let j=0;j<16;j++){
+    const [X,Z]=edge[3+j%4].at(2.71+.087*(j%3)),angle=j*2.4;
+    const h=.62+.17*Math.sin(j*11),u=Math.cos(angle),v=Math.sin(angle),base=ground(X,Z);
+    const p=(d,w,H)=>[X+u*d+v*w,base+h*H,Z+v*d-u*w];
+    let a=p(0,-.021,-.14),b=p(0,.021,-.14);
+    for(const [d,w,H] of [[.14,.087,.79],[.321,.072,.94],[.617,.004,.39]]){
+      const c=p(d,w,H),e=p(d,-w,H);
+      face(bed,a,b,c,e,j%3?'#346327':'#66883d');a=e;b=c;
+    }
+  }
+  // This cover is on the raised brick entrance, above the road slab.
+  const [A,B]=edge[1].at(-.21);
+  const lid=(u,v)=>[A+u,ground(A+u,B+v)+.173,B+v];
+  buf('laneIron',A,B).quad(lid(-.37,-.37),lid(-.37,.37),lid(.37,.37),lid(.37,-.37),
+    [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[1.22,1.1,.97]);
+}
+
 export function makeShanNorth(env){
   const {box,ground,walls}=env;
   for(const run of northRuns)floor(env,run);
@@ -136,7 +171,9 @@ export function makeShanNorth(env){
     walls.push([x-.046,z,x+.046,z]);
   }
   wheelie(env,...edge[2].at(2.36),'blue',-1,-.76);
+  wheelie(env,...edge[3].at(2.06),'ink',-1,-.76);
   const [x,z]=edge[4].at(2.13),y=ground(x,z);
+  secondVerge(env,x,z,edge);
   box('metal',x,y-.097,z,.118,4.1,.118,'#babbb6');
   box('metal',x,y+2.036,z,.311,.46,.381,'#989994');
   box('metal',x,y+2.061,z+.126,.33,.41,.086,'#c0c0b7');

@@ -80,6 +80,8 @@ From [二街 in 山泉居](shan-spine.md), follow the teeth and posts to the sha
 
 Look up at the [split service windows in 山泉居](shan-service-end.md) and the [garden end of 六街 in 海晴居](haiqing-slope.md). In 天湖居, [follow the tree line opposite 8座 and 9座](horizon-east-bays.md). At 千色园, the [three garden shelters](qianse-frames.md) stand along the winding brick path.
 
+The [western entrance to 二街 in 山泉居](shan-second-west.md) has two rows of yellow teeth and a covered hatchback. Look for the [stone dishes on 海晴六街](haiqing-sixth.md), the [service courts off 绿怡东路](cuiyi-flanks.md) and the [joined upper walls of 天湖居 8座 and 9座](horizon-pair.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

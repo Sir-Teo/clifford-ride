@@ -186,7 +186,9 @@ import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
 import {yueModel,yueTerraces} from './yue-site.js';
-import {haiqingModel} from './haiqing-site.js';
+import {sixthPaving} from './haiqing-sixth.js';
+import {sixthPlan,sixthLine,sixthWidth,sixthName} from './haiqing-sixth-plan.js';
+import {haiqingModel,approach as haiqingApproach} from './haiqing-site.js';
 import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
@@ -304,6 +306,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=circlePlan(D,gradedBays);
   D=channelPlan(D,gradedBays);
   D=annexPlan(D);
+  D=sixthPlan(D,haiqingApproach);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -918,15 +921,16 @@ export function prepRoads(overlay=junctions){
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
+    const sixth=i===460&&D.haiqingSixth;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
-    const p = channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+    const p = sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
-    const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
-    roads.push({i,c:round||channel?8:walk||court?9:r[0],w:channel?2.2:round?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    const n=sixth?sixthName:D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
+    roads.push({i,c:sixth||round||channel?8:walk||court?9:r[0],w:sixth?sixthWidth:channel?2.2:round?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
@@ -1300,6 +1304,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
+    if(D.haiqingSixth&&r.i===460)sixthPaving(surface,{buf,mats,lin,ground});
     if(r.i===713&&isLakeClimb(r.p))lakeWall({buf,grid,lin,walls},surface);
     if(r.i===239&&r.n==='金山大道西'&&jinshanBank({roads,buf,ground,lin,walls,at,roadY,mats,tunnel},r,surface))continue;
     if(r.s&&compact){

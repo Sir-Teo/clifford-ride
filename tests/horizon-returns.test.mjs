@@ -34,10 +34,12 @@ function check(a,b,c,d,n){
     assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,b,c,d,n].join());
 }
 
-test('only the garden sides and shared joint of 10–13 replace stock tower walls',()=>{
+test('only the paired street fronts and garden returns of 8–13 replace stock tower walls',()=>{
   const fitted=entries.filter(t=>t.p.some((_,i)=>returnFace(t.name,t.p,i)));
-  assert.deepEqual(fitted.map(t=>t.name),['10座','12座','11座','13座']);
-  for(const [j,t] of fitted.entries()){
+  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座']);
+  // The two long street fronts have their own dimensions and budget
+  // checks in horizon-pair.test.mjs.
+  for(const [j,t] of fitted.slice(2).entries()){
     const {name,p,lobby,lo}=t;
     assert.deepEqual(p,blocks[j]);
     assert.equal(lobby.edge,full(ids[j],p,lo).edge);
@@ -60,7 +62,7 @@ test('only the garden sides and shared joint of 10–13 replace stock tower wall
 });
 
 for(const mobile of [false,true])test('both window families meet the crown, compact='+mobile,()=>{
-  for(const {p,name,lo,top} of entries.filter(t=>t.floors===17)){
+  for(const {p,name,lo,top} of entries.filter(t=>t.floors===17&&!t.lobby.east?.shift)){
     let edge,tris=0,crowns=0,louvres=0,bays=0,cells=0,masks=0;
     const buf=m=>({quad(a,b,c,d,n,uv,rgb,id){
       check(a,b,c,d,n);

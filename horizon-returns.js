@@ -1,6 +1,7 @@
-// Tianhu 10–13, the two sides of the path and the shared court. The
+// Tianhu 8–13, the paired street fronts and garden returns. The
 // photographed first storeys and assumed upper repeats share a datum.
-// See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md and horizon-pergola.md.
+// See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md, horizon-pergola.md and horizon-pair.md.
+import {pairElevation} from './horizon-pair.js';
 import {northLobby} from './horizon-bend.js';
 import {eastLobby} from './horizon-east.js';
 
@@ -10,6 +11,11 @@ const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
+  if(name==='8座'||name==='9座'){
+    const e=eastLobby(name,p);
+    if(e&&i===e.edge)return 'street';
+    if(e&&i===e.edge+Math.sign(e.shift))return 'party';
+  }
   if(name==='10座'&&ten[i]&&eastLobby(name,p)?.edge===9&&
     p[6][0]===1459.8&&p[6][1]===349.2&&p[7][0]===1469.6&&p[7][1]===344.1&&
     p[8][0]===1467.3&&p[8][1]===339.7&&p[11][0]===1457&&p[11][1]===320.3&&p[0][0]===1454.6&&p[0][1]===315.9&&
@@ -35,6 +41,10 @@ const unit=[[0,0],[1,0],[1,1],[0,1]];
 export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const face=returnFace(name,p,i);
   if(!face)return false;
+  if(face==='street'||face==='party'){
+    pairElevation({buf,lin,ground},name,p,i,top,face,compact);
+    return true;
+  }
   const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],L=Math.hypot(X-x,Z-z);
   const dx=(X-x)/L,dz=(Z-z)/L,n=[-dz,0,dx],right=[dx,0,dz],left=[-dx,0,-dz];
   const short=name==='13座',west=short&&(i>=10||i===0),fork=name==='12座'&&i>=10;

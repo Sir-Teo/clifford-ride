@@ -22,8 +22,9 @@ function check(r,x,z){
     assert.ok(W.inside(p,x,z),[r.i,x,z].join());
 }
 
-test('Both sets of opposing teeth contact both wheels and avoid the new ironwork',()=>{
+test('Three sets of opposing teeth contact both wheels and avoid the new ironwork',()=>{
   for(const [r,station,teeth,covers] of [[spine,103.5,8,[...spineLids,...spineGrates,...spinePanels]],
+    [spine,256.5,14,[...spineLids,...spineGrates,...spinePanels]],
     [west,205.5,11,[...westLids,...westInlets]]]){
     const s=fit.find(q=>q.r===r&&q.d===station);
     assert.ok(s.table&&s.centred);
@@ -46,16 +47,16 @@ test('Both sets of opposing teeth contact both wheels and avoid the new ironwork
   }
 });
 
-test('The six removable posts leave both traffic lines and the turns through 二街 and 五街 clear',()=>{
+test('The eight removable posts leave both traffic lines and the turns through 二街 and 五街 clear',()=>{
   const walls=[],bases=[];
   spinePosts({walls,ground:W.ground,box:(...b)=>bases.push(b),cyl(){}},spine);
-  assert.equal(walls.length,6);
+  assert.equal(walls.length,8);
   for(const [m,x,,z] of bases)if(m==='plain'){
     for(const u of [-.25,.25])for(const v of [-.25,.25])check(spine,x+u,z+v);
   }
   for(const w of walls){
     const gap=(x,z)=>seg(x,z,w.slice(0,2),w.slice(2))[0];
-    for(const dir of [-1,1])for(let d=22;d<132;d+=.13)
+    for(const dir of [-1,1])for(let d=22;d<279;d+=.13)
       assert.ok(gap(...laneTarget({r:spine,d,dir,plan:{exit:spine.len}}))>1.1);
     for(const z of [-12.3,13.5,76])for(let x=-1196;x<=-1184;x+=.1)
       for(let dz=-.64;dz<=.64;dz+=.16)assert.ok(gap(x,z+dz)>1.12);
@@ -66,6 +67,7 @@ for(const compact of [false,true])test('Iron frames, drains and paint stay above
   const regions=[
     [spine,-1190,36,-1192.75,-1186.15,1,79],
     [spine,-1190,-15,-1192.97,-1187,-32,-.1],
+    [spine,-1282,1,-1299.31,-1276.14,-1.91,22.3],
     [west,-790,290,-793.55,-790.02,288,294.44]
   ].map(([r,x,z,...bounds])=>({r,bounds,batches:['lane','laneIron','kerb','plain'].map(m=>{
     const b=m==='lane'?W.buf(m,...r.p[0]):W.buf(m,x,z);return [b,b.ni,m];
@@ -122,4 +124,41 @@ test('The front half-cover fits just one parked hatchback and leaves the bonnet 
     check(spine,t.x+x*Math.cos(t.s)+z*Math.sin(t.s),t.z-x*Math.sin(t.s)+z*Math.cos(t.s));
   }
   cover.geometry.dispose();cover.material.dispose();
+});
+
+test('Western 二街 keeps the two removable posts to the sides of the three fixed posts',async()=>{
+  const {northRuns}=await import('../shan-north.js');
+  const walls=[];
+  spinePosts({box(){},cyl(){},walls,ground:W.ground},spine);
+  const mouth=walls.filter(([x])=>x< -1277);
+  assert.equal(mouth.length,2);
+  for(const w of mouth){
+    for(const d of [-.7,0,.7])for(const e of northRuns[0].edge)
+      assert.ok(seg(...e.at(d),w.slice(0,2),w.slice(2))[0]>.91);
+  }
+  assert.equal(spineGrates.filter(([d])=>d>217).length,7);
+  assert.equal(spineLids.filter(([d])=>d>217).length,6);
+});
+
+test('The silver cover follows the parked hatchback between the white off-roader and SUV',async()=>{
+  const {silverCover}=await import('../shan-sunshade.js');
+  const {shanCars}=await import('../shan-parking.js');
+  const cars=shanCars(),covered=cars.filter(t=>t.silverCover);
+  assert.equal(covered.length,1);
+  const [t]=covered,i=cars.indexOf(t);
+  assert.deepEqual(cars.slice(i-1,i+2).map(t=>t.parkModel),[6,2,1]);
+  assert.ok(t.samplePaint&&cars[i-1].samplePaint&&!cars[i+1].samplePaint);
+  const {geometry:g}=silverCover(W),{position:p,color:c}=g.attributes;
+  let tape=0;
+  for(let j=0;j<p.count;j++){
+    const x=p.getX(j),z=p.getZ(j),h=p.getY(j);
+    assert.ok(Math.abs(x)<1.18&&Math.abs(z)<2.29&&h>.093&&h<1.612);
+    check(spine,t.x+x*Math.cos(t.s)+z*Math.sin(t.s),t.z-x*Math.sin(t.s)+z*Math.cos(t.s));
+    if(c.getX(j)>c.getZ(j)*3){
+      tape++;
+      assert.ok(Math.abs(x)>.93&&h>.94&&h<1.04&&z>.48&&z<.83);
+    }
+  }
+  assert.equal(tape,96);
+  g.dispose();
 });

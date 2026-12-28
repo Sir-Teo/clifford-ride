@@ -1,5 +1,6 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
+import {serviceCourt,servicePanels} from './cuiyi-flanks.js';
 import {courtStair,courtLandings,courtTowels} from './cuiyi-stairs.js';
 import {southStair,tenthStair} from './luyi-streets.js';
 import {lvyiEave} from './lvyi-roofs.js';
@@ -8,7 +9,9 @@ import {dryingRack} from './diewu-elevation.js';
 
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
+  const pocket=cuiyi?serviceCourt(p):undefined;
   return p.map(([x,z],i)=>{
+    const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
     const second=cuiyi?.courtEdge===i;
@@ -18,7 +21,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(length<2||blank||(side&&!side.exposed[q]))return 'solid';
+      if(flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
       if(side){
         if(stair!==undefined&&side.kind==='front'){
           // The slatted balcony sits on the outer wing, clear of the
@@ -37,7 +40,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const cols=cells.map((c,q)=>c==='balcony'?2:luyi&&side.kind!=='side'?0:
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
-    return {cells,cols,pediment,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,flank,pediment,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -118,6 +121,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         if(sign<0)Q.tri(k,k+2,k+1);else Q.tri(k,k+1,k+2);
       }
     }
+  }
+  if(plan.flank!==undefined){
+    servicePanels(plan.flank,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,metal:buf('metal',cx,cz),fits});
+    return;
   }
   if(plan.blank){
     // Visible flanks carry a stack of outdoor condenser units and a riser.

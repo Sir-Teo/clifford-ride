@@ -54,6 +54,9 @@ export function cuiyiWalkSite(D){
   const items=D.items.map(t=>{
     const [X,Z,k]=t;
     if(k>2||X< -1230||X>929)return t;
+    // The westward photographs at the recess show low clipped planting
+    // in front of the service pipes, with no trunk across the opening.
+    if(X===922&&Z===-4186&&k===0)return [862,-4052,k,47];
     if(X===-1209&&Z===-985)return [-1182,-987,k,t[3]];
     if(X===-1225&&Z===-4595)return [-1203,-4573,k,t[3]];
     const i=Math.abs(Z+5250)<77?575:Math.abs(Z+4630)<68?576:Math.abs(Z+4020)<73?577:Math.abs(Z+3385)<=65?578:Math.abs(Z+2780)<65?579:0;
@@ -192,7 +195,10 @@ function borders({buf,ground,rng,lin},compact){
     [90.4,-405.7,86.4,-404.9,.43,'#7d3347'],
     [86.4,-404.9,81.6,-404.8,.37,'#7b3341'],
     [82.3,-277.1,87.2,-278.4,.4,'#803045'],
-    [87.2,-278.4,90.2,-278.8,.34,'#889b4b']]){
+    [87.2,-278.4,90.2,-278.8,.34,'#889b4b'],
+    [91.84,-425.46,91.84,-410.7,.4,'#739643'],
+    [92.23,-394.21,92.23,-388.92,.36,'#648245'],
+    [92.23,-384.38,92.23,-379.27,.38,'#749646']]){
     const leaves=buf('white',x,z);
     const L=Math.hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L;
     const n=Math.ceil(L*(compact?4:7)),tint=lin(col);
@@ -329,6 +335,7 @@ export function cuiyiWalk(W,compact){
   thresholds(W);
   pavilion(W);
   borders(W,compact);
+  cuiyiHydrant(W,92.06,-384.99);
   cuiyiHydrant(W,-121.54,-340.04,-1);
   lamp(W,-111.7,-336.71);
   lamp(W,83.9,-342.42);

@@ -56,8 +56,14 @@ top(30.4,'205');
 // The school entrance is on the west side of road 13. The cars in
 // the aerial stand across from it, interrupted at the apartment paths.
 row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52',true);
-row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2731',true);
-row(-1282.2,1.6,-1298.4,22,-1,5.63,'4-0271',true);
+row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2736',true);
+// The boxy white off-roader faces the yellow corner posts. The covered
+// hatchback faces out on the far side, one stall before a white SUV.
+Object.assign(stalls.at(-1),{colour:[.862,.867,.837],samplePaint:true});
+row(-1282.2,1.6,-1298.4,22,-1,5.63,'210271',true);
+Object.assign(stalls.at(-6),{colour:[.117,.13,.143],silverCover:true,samplePaint:true});
+stalls.at(-5).colour=[.824,.857,.858];
+Object.assign(stalls.at(-1),{colour:[.804,.827,.836],backOut:true});
 // The vented west face is on a planted bank. Park beyond its southern end.
 row(-1310.7,45.6,-1314.2,63.1,-1,5.35,'20',true);
 stalls.at(-2).colour=[.77,.79,.81];
@@ -129,12 +135,13 @@ export function shanParkingLift(x,z,ground){
 }
 
 export function shanCars(){
-  return stalls.flatMap(({x,z,angle,model,colour,sunshade,backOut,samplePaint},i)=>{
+  return stalls.flatMap(({x,z,angle,model,colour,sunshade,backOut,samplePaint,silverCover},i)=>{
     if(model===null)return [];
     const car={x,z,k:4,s:angle+(!backOut&&(colour||i%5<2)?Math.PI:0),parkModel:model};
     if(colour)car.c=colour;
     if(sunshade||backOut||samplePaint)car.samplePaint=true;
     if(sunshade)car.sunshade=true;
+    if(silverCover)car.silverCover=true;
     return [car];
   });
 }
