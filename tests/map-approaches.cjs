@@ -26,7 +26,9 @@ const paths=[
   [15,[310,218.8],[314,222]],
   [16,[755.6,-910],[752,-904],[737,-904],[733.6,-912.5]],
   [17,[-607.2,-170]],
-  [18,[-1100.4,477],[-1105,457],[-1108.5,439],[-1112.8,437.6]],
+  // Keep to the right of the centre line while a car from the east
+  // turns south off road 14, then cross behind it to the oval sign.
+  [18,[-1100.4,477],[-1105,457],[-1107.25,439.25],[-1112.8,437.6]],
   // Come through the figures and follow the bend east of the hollow
   // trunk before joining the original brick walk.
   [19,[114.48,-502],[114.48,-496],[115.25,-490],[113.57,-484],[115.36,-478],

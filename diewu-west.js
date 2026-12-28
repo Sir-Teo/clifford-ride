@@ -37,7 +37,7 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
       }
     }
   }
-  if(id===1105||id===1108){
+  if(id===1105||id===1108||id===1109||id===1078){
     // Broad rectangular aprons under the paired windows. Only 1105
     // has direct evidence of an enclosed garden and an open terrace.
     for(let f=0;f<6;f++){
@@ -48,7 +48,7 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
         slab(u+.142,u+2*w-.112,y+.449,y+.541,.009,.199,stile);
       }
     }
-    if(id===1108)return;
+    if(id!==1105)return;
     porch(w-.169,2*w-.056,5,stile,[.294,.194,.106]);
     for(let j=0;j<8;j++)slab(w-.192,2*w-.037,.321+j*.269,.347+j*.269,1.317,1.351,pale);
     pots(2.197*w,2);

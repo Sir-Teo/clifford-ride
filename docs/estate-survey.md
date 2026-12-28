@@ -100,6 +100,8 @@ Look through [the fan palm at the star plaza](shan-star-palm.md) and compare [th
 
 Compare [the newer parking on the approach to 五街](shan-star-parking.md), [the walk around three parked cars beside 青怡路](diewu-court.md), [the first four fronts on 青怡一街](qingyi-first.md) and [the court at 天湖居 5座](horizon-five.md).
 
+Along 绿怡南路, compare [the roots and parking below 青怡一街](qingyi-verge.md) with [the crossing to 康怡居](qingyi-junction.md). Farther inside, see [the lane between 蝶舞十街 and 九街](diewu-middle.md) and [the shaded path at 天湖居](horizon-shade.md).
+
 From [the stair behind the 山泉居 fan palm](shan-court-windows.md), compare [the 青怡居 gate and kerb inlets](qingyi-entry.md), [the southern 蝶舞十街 gardens](diewu-south.md) and [the diagonal approach to 天湖居 5座](horizon-lime.md).
 
 ## Whole map coverage

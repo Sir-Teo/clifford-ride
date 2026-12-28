@@ -52,7 +52,9 @@ test('all 380 trips stay connected after excluding both garden shortcuts from Cr
       }else assert.equal(a.length,b.length);
       assert.ok(b.segments.every(s=>![575,576,577,578,579].includes(s.r.i)));
     }
-    assert.deepEqual(detours,[[13,3],[14,3]]);
+    // 康怡居 now has a shorter exit across the shared 青怡路 junction.
+    assert.deepEqual([...new Set(plan(14,3).segments.map(s=>s.r.i))],[85,6,119,8]);
+    assert.deepEqual(detours,[[13,3]]);
   }
 });
 

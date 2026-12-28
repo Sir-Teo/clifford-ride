@@ -1,10 +1,11 @@
+import {parkingKerb} from './qingyi-entry.js';
 // 绿怡南路, west arm of the lawn roundabout. See docs/qingyi-south.md.
 import {hydrant} from './lakeview-verges.js';
 import {yueFringe} from './yue-banks.js';
 import {meadowsSign} from './sixteen-sign.js';
 
 export const qiRoad=r=>r?.i===6&&r.n==='绿怡南路'&&r.w===10&&!r.one&&
-  r.p[3]?.join()==='-476.9,90.2'&&r.p[4]?.join()==='-185.6,88.7';
+  r.p[3]?.join()==='-476.9,90.2'&&r.p.at(-1)?.join()==='-185.6,88.7';
 export const qiZebra=504.25,qiPole=[-216.22,77.89];
 const tilt=1.5/291.3,axis=x=>88.7-(x+185.6)*tilt;
 const left=-299.6,right=-214.4,outer=10.72;
@@ -71,10 +72,8 @@ export function qiPaving({ground,buf,lin}){
     for(let i=0;i<56;i++){
       const x=left+i*(right-left)/56,X=left+(i+1)*(right-left)/56;
       band('lane',x,X,4.96,outer,.146,.146,up,fill);
-      band('kerb',x,X,outer,outer,.145,.256,[0,0,-s],edge);
-      band('kerb',x,X,outer,outer+.16,.256,.256,up,edge);
-      band('kerb',x,X,outer+.16,outer+.16,.256,-.04,[0,0,s],edge);
     }
+    parkingKerb(buf('kerb',left,90),point,left,right,56,s,edge);
     for(let i=0;i<=27;i++){
       const x=east(i-.5);
       band('paint',x-.047,x+.047,5.57,outer-.03,.157,.157,up,white);

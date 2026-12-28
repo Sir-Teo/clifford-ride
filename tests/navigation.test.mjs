@@ -68,6 +68,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     if(i===632)assert.deepEqual(expected.pop(),[239.8,-305.5]);
     // The approach leaves the old chord at the start of the angled
     // parking and meets the adjacent node on the same roundabout.
+    if(i===6)expected.splice(4,0,[-335,89.47],[-313.3,89.5],[-300,89.29]);
     if(i===7){
       expected.pop();
       expected.push([-153.8+6.5*38.4/284.2,-205],[-153.1,-200],[-154.4,-187],

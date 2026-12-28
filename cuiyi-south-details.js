@@ -55,19 +55,25 @@ export function carCover({buf,ground},{x,z,s}){
   }
 }
 
-function bicycle({ground,buf,box,solid}){
-  const x=88.62,z=-305.59,y=ground(x,z);
-  const Q=buf('metal',x,z),dark=[.023,.028,.026],iron=[.447,.465,.454],blue=[.026,.232,.384];
-  const p=(u,v,d=0)=>[x+u,ground(x+u,z)+v,z+d+.124*v];
+export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=false){
+  const co=Math.cos(yaw),si=Math.sin(yaw),y=ground(x,z)+(shared ? .151:0);
+  const Q=buf('metal',x,z),dark=[.023,.028,.026],iron=[.447,.465,.454];
+  const tint=shared?[1,.66,.019]:[.026,.232,.384];
+  const p=(u,v,d)=>{
+    const w=d+.124*v;
+    return [x+u*co+w*si,(shared?y:ground(x+u,z))+v,z-u*si+w*co];
+  };
+  const frame=(u,v,d,w,h,l,c)=>box('metal',x+u*co+d*si,y+v,z-u*si+d*co,w,h,l,c,yaw);
+  const normal=(a,b,c)=>[a*co+c*si,b,-a*si+c*co];
   const line=([u,v],[a,b],r,tint,d=-.018)=>{
     const len=Math.hypot(a-u,b-v),h=r*(a-u)/len,w=r*(b-v)/len;
     const face=k=>[p(u+w,v-h,k),p(a+w,b-h,k),p(a-w,b+h,k),p(u-w,v+h,k)];
     const front=face(d-r),back=face(d+r);
-    Q.quad(front[3],front[2],front[1],front[0],[0,0,-1],uv,tint);
-    Q.quad(...back,[0,0,1],uv,tint);
+    Q.quad(front[3],front[2],front[1],front[0],normal(0,0,-1),uv,tint);
+    Q.quad(...back,normal(0,0,1),uv,tint);
     if(r<.005)return;
-    Q.quad(front[0],front[1],back[1],back[0],[w/r,-h/r,0],uv,tint);
-    Q.quad(back[3],back[2],front[2],front[3],[-w/r,h/r,0],uv,tint);
+    Q.quad(front[0],front[1],back[1],back[0],normal(w/r,-h/r,0),uv,tint);
+    Q.quad(back[3],back[2],front[2],front[3],normal(-w/r,h/r,0),uv,tint);
   };
   for(const [u,v] of [[-.563,.329],[.563,.329]]){
     const ring=(j,r)=>[u+r*Math.cos(j*Math.PI/11),v+r*Math.sin(j*Math.PI/11)];
@@ -78,17 +84,26 @@ function bicycle({ground,buf,box,solid}){
     }
   }
   const back=[-.563,.329],seat=[-.224,.772],crank=[-.079,.296],head=[.348,.744];
-  for(const [u,v] of [[back,seat],[back,crank],[seat,crank],[seat,head],[crank,head],[head,[.563,.329]]])
-    line(u,v,.023,blue,-.028);
+  for(const [u,v] of [[back,seat],[back,crank],[seat,crank],shared?[[-.145,.487],[.33,.626]]:[seat,head],[crank,head],[head,[.563,.329]]])
+    line(u,v,.023,tint,-.028);
   line([-.212,.703],[-.258,.882],.018,iron);
   line([.339,.677],[.305,.978],.017,iron);
   line(crank,[.019,.164],.012,iron,-.057);
   line([-.563,.329],crank,.011,iron,-.062);
-  box('metal',x+.019,y+.154,z-.136,.081,.026,.18,'#232824');
-  box('metal',x-.249,y+.872,z+.099,.257,.065,.145,'#222525');
-  box('metal',x+.299,y+.969,z+.124,.035,.031,.513,'#a9aaa9');
-  for(const sign of [-1,1])box('metal',x+.299,y+.968,z+.124+sign*.213,.042,.055,.119,'#292b2b');
-  solid(x,z,1.75,.32);
+  frame(.019,.154,-.136,.081,.026,.18,'#232824');
+  frame(-.249,.872,.099,.257,.065,.145,'#222525');
+  frame(.299,.969,.124,.035,.031,.513,'#a9aaa9');
+  for(const sign of [-1,1])frame(.299,.968,.124+sign*.213,.042,.055,.119,'#292b2b');
+  if(shared){
+    frame(.557,.677,.083,.342,.018,.278,'#292c28');
+    for(const sign of [-1,1]){
+      const d=.083+sign*.134;
+      for(let i=0;i<6;i++)frame(.395+.065*i,.676,d,.012,.208,.011,'#292c28');
+      frame(.557,.873,d,.345,.015,.012,'#252a26');
+      frame(.557+sign*.165,.873,.083,.012,.015,.27,'#252a26');
+    }
+  }
+  solid(x,z,1.75,shared ? .48:.32,yaw);
 }
 
 export function courtDetails(W,s,cars){

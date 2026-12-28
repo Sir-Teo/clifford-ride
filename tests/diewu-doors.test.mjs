@@ -50,7 +50,12 @@ test('all 160 entrance bays are street-facing, outside nearby outlines and clear
     }
   }
   const removed=data.items.filter(([X,Z,k])=>blocked({x:X/10,z:Z/10,k}));
-  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(q=>q[2]===k).length),[4,0,76,0,6]);
+  // The unchanged export includes planting in the longer approaches.
+  // The runtime overlay moves those instances before door planning.
+  assert.deepEqual([0,1,2,3,4].map(k=>removed.filter(q=>q[2]===k).length),[4,1,79,0,6]);
+  const current=planDiewuDoors(tops.map(t=>({...t})),{ground:W.ground,roadGap,items:W.D.items});
+  const hits=W.D.items.filter(([X,Z,k])=>current({x:X/10,z:Z/10,k}));
+  assert.equal(hits.filter(([x,z])=>x>=-4550&&x< -1710&&z>1810&&z<2110).length,0);
 });
 
 test('door lights, handsets, treads, tiled canopies and paving share existing materials',()=>{

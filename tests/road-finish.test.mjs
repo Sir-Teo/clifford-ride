@@ -78,7 +78,7 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
         assert.ok(last>z);
       }
       assert.ok(Math.abs(last-84.58)<.001);
-      assert.ok(Math.abs(b.P[(start+20*widths.length-3)*3]+304.5)<.001);
+      assert.ok(Math.abs(b.P[(start+20*widths.length-3)*3]+305.35)<.001);
       custom++;
       continue;
     }

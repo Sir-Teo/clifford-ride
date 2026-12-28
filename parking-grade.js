@@ -69,7 +69,7 @@ export function parkingGrade(data,{nx,nz,step,H},box){
 // On the repaired slopes, set the apron just below the 13 cm carriageway.
 // The top and markings share one local plane. Close all exposed sides
 // below the soil so no daylight shows under the outer lip.
-export function paveBay([X,Z,A],graded,ground,buf,half=1.75){
+export function paveBay([X,Z,A],graded,ground,buf,half=1.75,marked=true){
   const x=X/10,z=Z/10,s=Math.sin(A/100),c=Math.cos(A/100);
   const base=graded?ground(x,z)+.115:0;
   const du=graded?(ground(x+1.35*s,z+1.35*c)-ground(x-1.35*s,z-1.35*c))/2.7:0;
@@ -90,6 +90,7 @@ export function paveBay([X,Z,A],graded,ground,buf,half=1.75){
         [[0,0],[length*.21,0],[length*.21,.05],[0,.05]],[.48,.47,.44]);
     }
   }
+  if(!marked)return Q;
   for(const v of [-.8*half,.8*half]){
     const lift=graded?.005:.012;
     buf('paint',x,z).quad(point(2.5,v-.05,lift),point(2.5,v+.05,lift),

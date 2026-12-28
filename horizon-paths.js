@@ -1,6 +1,7 @@
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {shadeGarden} from './horizon-shade.js';
 import {limeGarden} from './horizon-lime.js';
 import {fiveGarden} from './horizon-five.js';
 import {brickGarden} from './horizon-brick-garden.js';
@@ -18,8 +19,13 @@ import {cuiyiHydrant} from './cuiyi-east.js';
 
 const steel='#b9bcb9',brass='#b28854',iron='#252a27',white='#e5e4da';
 function sign(W,s,point=p){
-  const {ground,cyl,solid,beam,V}=W,[x,z]=point(s,4.77),[X,Z]=point(s,3.77);
-  const turn=Math.atan2(X-x,Z-z),h=ground(x,z),a=Math.cos(turn),b=Math.sin(turn);
+  const [x,z]=point(s,4.77),[X,Z]=point(s,3.77);
+  discPole(W,x,z,Math.atan2(X-x,Z-z));
+}
+
+export function discPole(W,x,z,turn){
+  const {ground,cyl,solid,beam,V}=W;
+  const h=ground(x,z),a=Math.cos(turn),b=Math.sin(turn);
   const pt=(u,y,v=0)=>[x+a*u+b*v,h+y,z-b*u+a*v];
   solid(x,z,.196,.112,turn);
   for(const u of [-.066,.066])cyl('metal',...pt(u,-.072),.038,3.089,white,8);
@@ -125,6 +131,7 @@ export function northPaths(W){
     brickGarden(W,plants);
     fiveGarden(W,plants);
     plants.push(...limeGarden(W,steelPost));
+    shadeGarden(W,plants,discPole);
   }
   return plants;
 }

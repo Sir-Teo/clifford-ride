@@ -4,7 +4,7 @@ import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {diewuSite} from './diewu-site.js';
 import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
-import {southTenth,southernHomes,tenthDeck} from './diewu-south.js';
+import {southTenth,southernHomes,tenthDeck,middleHomes,middleCourt,walkupDeck} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow} from './diewu-ten.js';
 import {walkupPlan,walkupTrim,balconyKey} from './diewu-elevation.js';
@@ -15,7 +15,7 @@ import {apartmentGlass} from './kangyi-walk.js';
 const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
 const north=[1101,1102,1103,1104];
 const west=[1079,1080,1105,1106];
-const mouths=[...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1063,1073,1092,1102];
+const mouths=[...middleHomes,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1063,1073,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
@@ -38,6 +38,8 @@ export function compactDiewu(W,tops){
       !p.some((a,i)=>westTenth(a,p[(i+1)%p.length])===bi)))continue;
     if(southernHomes.includes(bi)&&(diewu.roadIndex!==481||southTenth(p)!==bi||
       !p.every(([x,z])=>inside(zone,x,z))))continue;
+    if(middleHomes.includes(bi)&&(diewu.roadIndex!==482||middleCourt(p)!==bi||
+      !p.every(([x,z])=>inside(zone,x,z))))continue;
     const o=outlines.get(p.join())||outlines.get(p.reverse().join());
     if(!o||o.t.st!==1||o.t.floors!==6||Math.abs(o.t.top-o.lo-19.6)>.02)continue;
     if(p.every(([x,z])=>inside(estate,x,z)))Object.assign(o,{diewu,bi});
@@ -49,7 +51,7 @@ export function compactDiewu(W,tops){
     W.tops.push({p});
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     draw(W,t,bi,walkupPlan(p,diewu,walkup));
-    if(diewu.roadIndex===486||north.includes(bi)||west.includes(bi)||southernHomes.includes(bi))rails(W,p,walkup);
+    if(diewu.roadIndex===486||north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||middleHomes.includes(bi))rails(W,p,walkup);
   }
   diewuDoors(nearby,W);
 }
@@ -60,10 +62,11 @@ const panes=[[.13,.23,.2],[.22,.31,.29],[.093,.154,.16]];
 
 function draw(W,{p,lo,top:lip},bi,plans){
   const {buf,lin,ground}=W,[cx,cz]=p[0],top=lip-1,Q=buf('plain',cx,cz);
-  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
+  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||middleHomes.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
   const trim=lin('#f8f6ee'),tint=lin('#eae7df'),sill=lin('#b8b1a5');
   const start=Q.nv,roof=lin('#bcb8ad');
-  if(!tenthDeck(bi,p,Q,lip)){
+  if(middleHomes.includes(bi))walkupDeck(p,Q,lip,bi);
+  else if(!tenthDeck(bi,p,Q,lip)){
     for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
     for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))Q.tri(start+a,start+b,start+c);
   }
@@ -199,7 +202,33 @@ function clearBox({buf,ground,lin}){
   mark(l,t,r,b);mark(l,b,r,t);
 }
 
-export function diewuCorners(W){
+export function diewuCorners(W,compact=false){
+  if(W.D?.ninthVerge&&middleCourt(W.pts(W.D.buildings[1092][4]))===1092){
+    // The generic full fence skips whole panels when a car is nearby.
+    // Both modes can use the exact line behind the fitted parking pads.
+    if(!compact)for(const t of W.tops)if(t.walkup&&t.diewu?.roadIndex===482&&middleCourt(t.p))
+      rails(W,t.p,t.walkup);
+    gardenRail(W,-171.61,209.68,190.6,false);
+    for(const [x,z,a] of [[-173.29,190.6,-1],[-173.41,209.68,1]]){
+      const end=-171.61,m=(x+end)/2,y=W.ground(m,z);
+      W.box('plain',m,y-.22,z,end-x,.54,.172,'#b5ad9f');
+      const p=[x,y+.29,z],q=[end,y+.29,z];
+      W.buf('walkupIron',m,z).quad(...(a>0?[p,q]:[q,p]),
+        ...[a>0?q:p,a>0?p:q].map(([X,,Z])=>[X,y+1.56,Z]),[0,0,a],uv,iron);
+      W.walls.push([x,z,end,z]);
+    }
+    for(let i=0;i<23;i++){
+      const z=187.1+i,x=-170.72-.16*Math.sin(.28*z),h=i<6?.706:.414;
+      const y=W.ground(x,z);
+      W.box('hedge',x,y-.14,z,1.15,h+.14,1.005,i<6?'#89335b':i%3?'#578047':'#657e47');
+      if(i<6)for(let j=0;j<4;j++){
+        const d=(j-1.5)*.247;
+        W.box('hedge',x+.11+.26*Math.sin(j*2+i),y+h-.17,z+d,.69,.21+.12*Math.sin(j+i)**2,.33,
+          j%2?'#bf416d':'#903458',.12*Math.cos(j+i));
+      }
+    }
+    W.solid(-170.72,198.1,1.15,23);
+  }
   if(W.roads[485]?.n==='蝶舞八街'&&W.roads[485].p.at(-1)[0]===-152.5){
     gardenRail(W,-162.63,310.91,297.1,true);
     gardenRail(W,-162.63,317.49,331.3,true);
@@ -253,13 +282,18 @@ function rails({ground,box,buf,walls},p,gate){
     const pt=u=>[a[0]+dx*u-dz*1.7,a[1]+dz*u+dx*1.7];
     const center=(gate.bay+.5)*gate.width;
     const segments=gate.edge===i?[[0,center-1.67],[center+1.67,L]]:[[0,L]];
+    // Stop the last pier a little short at both corners of lane 498.
+    if(p[0][0]===-430&&middleCourt(p)===1084){
+      if(a[0]<-452)segments[0][0]+=.68;
+      if(b[0]<-452)segments.at(-1)[1]-=.68;
+    }
     for(const [l,r] of segments){
       const count=Math.ceil((r-l)/3.61);
       if(r-l<1.75)continue;
       walls.push([...pt(l),...pt(r)]);
       for(let j=0;j<=count;j++){
         const u=l+j*(r-l)/count,[x,z]=pt(u),g=ground(x,z);
-        const high=(j===0&&l>0||j===count&&r<L),h=high?2.032:1.63,w=high?.432:.343;
+        const high=gate.edge===i&&(j===0&&l>1||j===count&&r<L-1),h=high?2.032:1.63,w=high?.432:.343;
         box('plain',x,g-.24,z,w,h+.24,w,'#e5dfcf',angle);
         box('plain',x,g+h,z,w+.119,.118,w+.119,'#d1cabb',angle);
         if(!j)continue;

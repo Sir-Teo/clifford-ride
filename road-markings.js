@@ -1,3 +1,4 @@
+import {jointZebra} from './qingyi-junction.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
 import {southRoad,collegeGap,collegeStripe} from './college-road.js';
 import {springRoad} from './spring-lane.js';
@@ -84,7 +85,7 @@ export function laneMarks(r,crossings=[],school=false){
       if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
-      if(d+length>412&&qiRoad(r))continue;
+      if(d+length>342&&qiRoad(r))continue;
       if(d+length>18&&d<633&&eastRows(r))continue;
       // Leave the painted table opposite the garden walk unstriped.
       if(r.i===8&&d===376&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
@@ -109,7 +110,7 @@ export function laneMarks(r,crossings=[],school=false){
       marks.push([a,b,offset-.065,offset+.065]);
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
-    if(d===qiZebra&&qiRoad(r))continue;
+    if((d===qiZebra||d===jointZebra)&&qiRoad(r))continue;
     if(d===1102.5&&springRoad(r))continue;
     if(luyiStripe(r,d)||d===collegeStripe&&southRoad(r))continue; // neither approach shows a transverse stop line
     // A mid-block zebra is approached along the direction of travel,

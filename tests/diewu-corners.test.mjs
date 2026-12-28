@@ -85,23 +85,23 @@ test('The parking overlay preserves matched pairs, plant counts, and unrecognise
   assert.equal(other.diewuBays.size,130-39);
 });
 
-test('Only thirty-four matching six-storey shells receive the compact walk-up treatment',()=>{
+test('Only forty-three matching six-storey shells receive the compact walk-up treatment',()=>{
   const s=site();
   compactDiewu(s,roofs);
-  assert.equal(s.tops.length,34);
-  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1063,1073,1092,1099,1100,1101,1102,1103,1104,1079,1080,1105,1106,1107,1086,1087,1108,1097,1098,1081,1096];
+  assert.equal(s.tops.length,43);
+  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1063,1073,1092,1099,1100,1101,1102,1103,1104,1079,1080,1105,1106,1107,1086,1087,1108,1097,1098,1081,1096,1084,1085,1109,1088,1089,1095,1078,1094,1093];
   for(const id of ids){
     const p=W.pts(data.buildings[id][4]);
     assert.ok(p.every(q=>within(...q)));
     assert.ok(s.tops.some(t=>t.p.join()===p.join()||t.p.join()===p.toReversed().join()));
   }
-  assert.equal(s.walls.length,86+s.tops.reduce((n,t)=>n+t.p.length,0));
-  assert.equal(s.mesh.rail.nv,34*4);
-  assert.equal(s.mesh.foyer.nv,34*5*4);
+  assert.equal(s.walls.length,116+s.tops.reduce((n,t)=>n+t.p.length,0));
+  assert.equal(s.mesh.rail.nv,43*4);
+  assert.equal(s.mesh.foyer.nv,43*5*4);
   assert.ok(s.mesh.white.nv>800&&s.mesh.walkupIron.nv>1800);
-  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<92000);
+  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<124000);
   const cleared=W.D.items.filter(([x,z,k])=>atDiewuDoor({x:x/10,z:z/10,k}));
-  assert.equal(cleared.length,26);
+  assert.equal(cleared.length,25);
   assert.ok(cleared.every(a=>a[2]===2));
   const other=site();
   compactDiewu(other,roofs.map(t=>s.tops.some(({p})=>t.p===p)?{...t,floors:7}:t));
@@ -112,8 +112,8 @@ test('Only thirty-four matching six-storey shells receive the compact walk-up tr
 for(const compact of [true,false])test('The Eighth gate and Ninth benches clear both routes in '+(compact?'compact':'full'),()=>{
   const s=site();
   diewuCorners(s,compact);
-  assert.equal(s.walls.length,3);
-  assert.equal(s.solids.length,3);
+  assert.equal(s.walls.length,6);
+  assert.equal(s.solids.length,4);
   assert.equal(s.mesh.white.nv,24);
   for(const [x,z,X,Z] of s.walls)for(let k=0;k<=100;k++){
     const a=x+(X-x)*k/100,b=z+(Z-z)*k/100;

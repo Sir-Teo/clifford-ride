@@ -9,16 +9,32 @@ const sites=[
   [1100,-214.6,153.4,-223.1,165.1],[1099,-191.7,154,-200.1,165.8]
 ];
 export const southernHomes=sites.map(t=>t[0]);
-export function southTenth(p){
+export const southTenth=p=>match(p,sites);
+function match(p,rows){
   const a=p[0],b=p[p.length/2];
-  return b&&sites.find(([,x,z,X,Z])=>a[0]===x&&a[1]===z&&b[0]===X&&b[1]===Z)?.[0];
+  return b&&rows.find(([,x,z,X,Z])=>a[0]===x&&a[1]===z&&b[0]===X&&b[1]===Z)?.[0];
 }
-export const pairedSouth=id=>id===1086||id===1087||id===1081;
+// Next row facing the unnamed path immediately north of 九街.
+const middle=[
+  [1084,-430,192.8,-452.6,208.5],[1085,-405,193,-427.6,208.6],
+  [1109,-373.7,193.1,-401.9,208.7],[1088,-347.9,193.3,-370.5,208.9],
+  [1089,-322.9,193.7,-343.9,209.3],[1095,-280,192.5,-301,208.2],
+  [1078,-248.1,192.8,-276.3,208.5],[1094,-223.7,192.9,-244.7,208.6],
+  [1093,-198.4,192.6,-219.4,208.3],[1092,-173.3,192.3,-194.3,207.9]
+];
+export const middleHomes=middle.map(t=>t[0]);
+export const middleCourt=p=>match(p,middle);
+export const pairedSouth=id=>id===1086||id===1087||id===1081||id===1084||id===1085||id===1088;
+export const wideSouth=id=>id===1108||id===1109||id===1078;
 
 // The original export generated an equipment box in the centre. The
 // aerials show open grey roofs and two adjoining light-coloured halves.
 export function tenthDeck(id,p,Q,lip){
   if(southTenth(p)!==id)return false;
+  return walkupDeck(p,Q,lip,id);
+}
+
+export function walkupDeck(p,Q,lip,id){
   const rim=[.692,.665,.599],inner=[.326,.307,.278],base=[.245,.227,.204];
   const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0],floor=lip-.265;
   const normals=p.map(([x,z],i)=>{

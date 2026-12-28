@@ -8,7 +8,7 @@ import {fiveGarden} from '../horizon-five.js';
 import {steelPost} from '../horizon-paths.js';
 import {limeGarden} from '../horizon-lime.js';
 import {parkLift,parkCut,parkClears} from '../horizon-parking.js';
-import {point,local,limeLift,branch,depth,half,separation,span,postsAt,steps} from '../horizon-lime-plan.js';
+import {point,local,limeLift,limeCut,branch,depth,half,separation,span,postsAt,steps} from '../horizon-lime-plan.js';
 import {fiveLift} from '../horizon-five-plan.js';
 import {parkingHeights} from '../parking-pose.js';
 
@@ -81,7 +81,10 @@ test('five posts between the two lamp stands leave four gaps inside the resident
     assert.equal(parkLift(x,z),.142);
     assert.equal(parkLift(...point(u,0)),0);
   }
-  for(const [x,z]of [point(-half-.34,2.38),point(half+.34,2.38)])assert.ok(!parkCut(x,z,241));
+  for(const [x,z]of [point(-half-.34,2.38),point(half+.34,2.38)]){
+    assert.ok(!limeCut(x,z)&&parkCut(x,z,241));
+    assert.ok(parkLift(x,z)>.142);
+  }
   for(const {x,z}of [...groundItems,...plants])assert.ok(!limeLift(x,z),[x,z].join());
   for(let d=2.256;d<depth;d+=.071){
     const y=u=>ground(...point(u,d))+parkLift(...point(u,d));

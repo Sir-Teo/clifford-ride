@@ -1,4 +1,5 @@
-import {southTenth,pairedSouth} from './diewu-south.js';
+import {endWindows} from './diewu-bay.js';
+import {southTenth,pairedSouth,wideSouth,middleCourt} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow,tenthGarden} from './diewu-ten.js';
 import {kangyiCentre} from './diewu-doors.js';
@@ -17,14 +18,15 @@ export function walkupPlan(p,site,door){
   const axis=sides.reduce((a,b)=>a.length>b.length?a:b);
   const along=([x,z])=>x*axis.dx+z*axis.dz;
   const xs=p.map(along),min=Math.min(...xs),max=Math.max(...xs);
-  const north=site.side==='north';
+  const north=site.side==='north',middle=site.roadIndex===482&&middleCourt(p);
   return sides.map(({i,length:L,x,z,dx,dz})=>{
     // The two south faces beside the pools have a pair of windows
     // under the little gable, then two swept stacks at the centre.
     const basin=site.roadIndex===486&&z>381.5&&z<382&&dx>.99&&
       (Math.abs(x+338)<.15?-1:Math.abs(x+287.85)<.15?1:0);
     const west=site.roadIndex===481&&westTenth(p[i],p[(i+1)%p.length]);
-    const south=site.roadIndex===481&&i===p.length/2&&southTenth(p);
+    const south=i===p.length/2&&(middle||site.roadIndex===481&&southTenth(p));
+    const service=middle===1092&&(i===7||i===9||i===11)?i:0;
     const paired=west===1079||west===1080||pairedSouth(south);
     const count=paired?6:basin?8:Math.max(1,Math.round(L/3.4));
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;
@@ -34,7 +36,7 @@ export function walkupPlan(p,site,door){
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
       if(centre&&Math.abs(q-sideDoor)===1)return 'loggia';
-      if(wing||L<2.35)return 'solid';
+      if(service||wing||L<2.35)return 'solid';
       if(paired&&(q===1||q===4))return 'bay';
       if(long&&(q===0||q===count-1))return 'bay';
       // A paired stack at the centre in the wider plans. Short wings
@@ -45,8 +47,8 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    return {cells,cols,long,wing,basin,north,west,south,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
-      pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&south!==1108,cap:north&&(long||wing),sideDoor};
+    return {cells,cols,long,wing,basin,north,west,south,service,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
+      pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing),sideDoor};
   });
 }
 
@@ -68,6 +70,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   const w=L/plan.cells.length,roof=top+par;
   if(plan.long&&plan.north&&bi&&(plan.west===bi||plan.south===bi||tenthRow(a,b)===bi))
     tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
+  if(plan.service)endWindows(plan.service,L,hi,{band,face,trim});
   if(plan.wing){
     // Shallow expansion joints on the rendered blank walls.
     for(let f=1;f<=3;f++)face(0,L,hi+f*4.65,hi+f*4.65+.032,.012,accent);

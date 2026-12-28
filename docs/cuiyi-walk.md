@@ -28,7 +28,7 @@ The parking beside 577 and 579 needs a wider survey. The cameras near (−132.65
 
 ## Navigation and ride checks
 
-The original straight 4.6 m service lines at 578 and 579 become garden paths. Manual riding remains possible. Cruise and passing traffic use the surrounding streets. All 380 ordered trips retain a route. With adjacent streets held fixed, restoring either former shortcut would affect just two trips, from Tiled-roof homes and Kangyi homes to Main gate. They now follow [绿怡十五街](cuiyi-fifteen.md) west from 绿怡东路, adding 0.505 m compared with 579 or 0.804 m compared with 578.
+The original straight 4.6 m service lines at 578 and 579 become garden paths. Manual riding remains possible. Cruise and passing traffic use the surrounding streets. All 380 ordered trips retain a route. With adjacent streets held fixed, restoring either former shortcut would change only the trip from Tiled-roof homes to Main gate. The ride from Kangyi homes now takes the [青怡路 junction](qingyi-junction.md). The trip from Tiled-roof homes follows [绿怡十五街](cuiyi-fifteen.md) west from 绿怡东路, adding 0.505 m compared with 579 or 0.804 m compared with 578.
 
 Two runs per walk in both graphics modes cleared every entrance. Sampling at 10 cm intervals along both sides of each centreline gave a maximum ground slope of 4.6%, crossfall under 3.7% and changes in paving height under 2 cm between samples. These values describe the scene terrain.
 

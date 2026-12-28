@@ -36,7 +36,7 @@ export function entryBay(x,z){
 }
 // Occupied stalls on the north side. The five diagonal templates that
 // formerly occupied the booth are replaced by a run of painted spaces.
-const stalls=[0,1,2,6,7,9,11,13];
+const stalls=[0,1,2,6,7,9,11,12];
 const moves=new Map([
   [-3687,857],[-3625,856],[-3501,856]
 ]);
@@ -74,7 +74,7 @@ export function entryPlan(D){
 // Outside edges of the concrete apron at successive stations. Hold a
 // full 13 m across the two rows of triangles, narrowing into the circle.
 const edges=[[39.1,2.75],[41,3.7],[44,5.26],[47,6.5],[54,6.5],[60,6.96],
-  [65,6.96],[71,6.96],[77,6.96],[80,7.23],[82.6,7.89],[84.58,9]];
+  [65,6.96],[71,6.96],[77,6.96],[80,7.23],[82.6,7.89],[84.58,8.15]];
 function breadth(z){
   const j=edges.findIndex(v=>v[0]>=z);
   if(j<=0)return edges[0][1];
@@ -82,7 +82,7 @@ function breadth(z){
   return h+(z-s)/(e-s)*(k-h);
 }
 export const entryApron=(x,z)=>z>=39.1&&z<=84.58&&Math.abs(x-centre)<=9&&Math.abs(x-centre)<=breadth(z);
-export const entryCut=(i,x,z)=>i===479||i===6&&z<89&&(x>=-322.7&&x<=-304.3||x>=left&&x<=right);
+export const entryCut=(i,x,z)=>i===479||i===6&&z<89&&(x>=-321.8&&x<=-305.2||x>=left&&x<=right);
 
 export function entryTable(r,crossings){
   if(!onEntry(r))return;
@@ -115,23 +115,41 @@ export function entryPaving({buf,ground,lin}){
   }
 }
 
+// Adjacent half stalls share each kerb profile. Keep distinct vertices
+// at the hard corners to preserve the normals of the cap and both faces.
+export function parkingKerb(mesh,at,x0,x1,steps,side,colour){
+  let prev;
+  for(let i=0;i<=steps;i++){
+    const x=x0+(x1-x0)*i/steps;
+    const vertex=([u,y,z],n)=>mesh.v(u,y,z,...n,u*.31,z*.31,...colour);
+    const inner=at(x,outer,.256),back=at(x,outer+.16,.256);
+    const a=[0,0,-side],b=[0,0,side];
+    const row=[vertex(at(x,outer,.145),a),vertex(inner,a),vertex(inner,up),
+      vertex(back,up),vertex(back,b),vertex(at(x,outer+.16,-.04),b)];
+    if(prev)for(let j=0;j<6;j+=2){
+      const k=side>0?j+1:j,l=side>0?j:j+1;
+      mesh.tri(prev[k],row[k],row[l],prev[k],row[l],prev[l]);
+    }
+    prev=row;
+  }
+}
+
 // One continuous shoulder replaces separate generic parking slabs.
-export function entryParking({buf,ground,lin}){
-  const P=(x,v,h)=>[x,ground(x,street(x)-v)+h,street(x)-v];
+export function entryParking({buf,ground,lin},start=left,count=14,side=-1,width=3.1){
+  const P=(x,v,h)=>[x,ground(x,street(x)+side*v)+h,street(x)+side*v];
   const edge=lin('#9c9689'),fill=lin('#c3c6c5'),white=lin('#fffcee');
   const band=(m,a,b,v,V,h,H,n,c)=>{
     const p=[P(a,v,h),P(b,v,h),P(b,V,H),P(a,V,H)];
-    buf(m,a,82).quad(...p,n,p.map(([u,,z])=>[u*.31,z*.31]),c);
+    if(side>0)p.reverse();
+    buf(m,a,side>0?97:82).quad(...p,n,p.map(([u,,z])=>[u*.31,z*.31]),c);
   };
-  for(let i=0;i<28;i++){
-    const a=left+i*1.55,b=a+1.55;
+  for(let i=0;i<count*2;i++){
+    const a=start+i*width/2,b=a+width/2;
     band('lane',a,b,4.96,outer,.146,.146,up,fill);
-    band('kerb',a,b,outer,outer,.145,.256,[0,0,1],edge);
-    band('kerb',a,b,outer,outer+.16,.256,.256,up,edge);
-    band('kerb',a,b,outer+.16,outer+.16,.256,-.04,[0,0,-1],edge);
   }
-  for(let i=0;i<=14;i++){
-    const x=left+i*3.1;
+  parkingKerb(buf('kerb',start,side>0?97:82),P,start,start+width*count,count*2,side,edge);
+  for(let i=0;i<=count;i++){
+    const x=start+i*width;
     band('paint',x-.047,x+.047,5.57,outer-.03,.157,.157,up,white);
   }
 }

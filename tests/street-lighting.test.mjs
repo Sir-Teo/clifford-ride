@@ -1,3 +1,4 @@
+import {vergeBay} from '../qingyi-verge.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -20,6 +21,7 @@ test('every bracket points over the road, including both sides of Clifford Avenu
   assert(Math.abs(offset-1.5)<.01);
   assert(Math.abs(min.z+max.z)<.001);
   let before=0,avenue=0;
+  const shoulder=[];
   // Mapped roads and lamp bases both use the prepared street layout.
   const items=W.D.items.map(([X,Z,k,S])=>({x:X/10,z:Z/10,k,s:S/100}));
   clearMedianLamps(items);
@@ -37,11 +39,21 @@ test('every bracket points over the road, including both sides of Clifford Avenu
       assert.equal(reversed.r.n,'绿怡花园十九街');
       assert(reversed.e<0 && pavement(x,z).e>0);
     }
-    assert(over.e<0 && over.e<pavement(x,z).e-.2);
-    assert(pavement(x+offset*Math.cos(s),z-offset*Math.sin(s)).e<0);
+    assert(over.e<pavement(x,z).e-.2);
+    const X=x+offset*Math.cos(s),Z=z-offset*Math.sin(s);
+    if(over.r.i===6&&vergeBay(lens.x,lens.z)){
+      // The two lamp bases stand in the planting behind the new bays.
+      // Both the baked light and model lens must overhang the parking.
+      assert(!vergeBay(x,z)&&vergeBay(X,Z));
+      shoulder.push(x);
+    }else{
+      assert(over.e<0);
+      assert(pavement(X,Z).e<0);
+    }
     if(pavement(x,z).r.n==='祈福大道')avenue++;
     lenses.push(lens);
   }
+  assert.deepEqual(shoulder,[-448.6,-403.4]);
   assert.equal(lenses.length,3656);
   assert.equal(before,45);
   assert.equal(avenue,61);

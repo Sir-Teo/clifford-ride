@@ -8,7 +8,7 @@ import {shoreEntries,onShoreWalk} from '../shore-towers.js';
 import {lobbyIndex} from '../tower-entry.js';
 import {returnFace,gardenReturn} from '../horizon-returns.js';
 import {fiveGarden} from '../horizon-five.js';
-import {fiveCenter as mid,fiveHalf as half,fiveEnd as end,toe,fiveLift} from '../horizon-five-plan.js';
+import {fiveCenter as mid,fiveHalf as half,fiveEnd as end,toe,fiveLift,fiveCut} from '../horizon-five-plan.js';
 import {brickPoint as pt,brickLocal} from '../horizon-brick.js';
 import {southLift} from '../horizon-south.js';
 import {parkLift,parkCut,parkStation} from '../horizon-parking.js';
@@ -167,6 +167,9 @@ test('the pale walk descends to a closed sill with two edge walls, separate from
     assert.equal(fiveLift(...q),0);
     assert.equal(southLift(t.lobby,...q),.067);
   }
-  assert.equal(parkCut(...pt(mid-half-.45,toe(mid-half-.45)),241),false);
+  // Outside the concrete threshold the brick walk now carries its own kerb.
+  const side=pt(mid-half-.45,toe(mid-half-.45));
+  assert.ok(!fiveCut(...side)&&parkCut(...side,241));
+  assert.ok(parkLift(...side)>.138);
   g.dispose();
 });

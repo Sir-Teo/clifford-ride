@@ -56,10 +56,10 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
     }
   }
   assert.equal(count,380);
-  // The 青怡居 booth adds 1.18 m per trip to or from 康怡居.
+  // The shared junction on 绿怡南路 shortens 40 trips through 青怡路.
   // Keep the 38 trips involving 千色园 separate from the original set.
-  near(garden,51355,1);
-  near(total-garden,575390,1);
+  near(garden,50142,1);
+  near(total-garden,555009,1);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

@@ -108,7 +108,7 @@ function beds(W){
     const n=Math.ceil(Math.hypot(v-u,D-d)/.563);
     for(let i=0;i<=n;i++)plant(u+(v-u)*i/n,d+(D-d)*i/n,2,s,c);
   };
-  const lime=[.714,.86,.122],leaf=[.231,.443,.118];
+  const lime=[3.45,2.72,.621],leaf=[.231,.443,.118];
   hedge(-8.282,4.486,-4.676,4.478,lime);
   hedge(-4.428,4.895,-4.681,11.331,lime);
   hedge(4.131,9.934,4.299,14.833,leaf);

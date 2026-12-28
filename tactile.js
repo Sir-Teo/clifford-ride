@@ -1,3 +1,4 @@
+import {jointZebra} from './qingyi-junction.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
 import {schoolVerge,gardenGates,southRoad,collegeRoad,collegeStripe} from './college-road.js';
 import {springRoad} from './spring-lane.js';
@@ -97,7 +98,10 @@ export function zebraCrossings(roads){
   luyiCrossings(roads,crossings);
   // The west arm of the lawn circle passes between the hydrant and the sign.
   const qi=roads[6],arm=crossings.get(qi);
-  if(qiRoad(qi)&&arm?.length===2)arm[1]=qiZebra;
+  if(qiRoad(qi)&&arm?.length===2){
+    arm[1]=qiZebra;
+    if(qi.p[5]?.join()==='-313.3,89.5')arm.splice(1,0,jointZebra);
+  }
   return crossings;
 }
 

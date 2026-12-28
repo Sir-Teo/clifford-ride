@@ -1,4 +1,4 @@
-import {pairedSouth} from './diewu-south.js';
+import {pairedSouth,wideSouth} from './diewu-south.js';
 import {westGallery} from './diewu-west.js';
 
 // Four north-facing gardens of the twin plans beside 蝶舞十街.
@@ -56,9 +56,9 @@ export function tenthGarden(id,{P,Q,n,trim,w,hi,count=4}){
     }
     for(const y of [.16,1.372,2.322])slab(a,b,y,y+.063,d+.004,d+.029,frame);
   }
-  if(id===1079||id===1080||id===1105||id===1108||pairedSouth(id)){
+  if(id===1079||id===1080||id===1105||wideSouth(id)||pairedSouth(id)){
     westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,teal,porch});
-    if(id!==1108)return;
+    if(!wideSouth(id))return;
   }
   if(id===1104){
     // Blue and ochre vertical blind with a darker lower screen.

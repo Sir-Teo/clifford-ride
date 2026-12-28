@@ -62,6 +62,7 @@ for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.
 for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
+  const shoulder=W.buf('lane',-399,82),startShoulder=shoulder.ni;
   try{
     W.roads.length=0;
     W.roads.push(road);
@@ -71,9 +72,10 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
     W.roads.push(...all);
   }
   const mesh=W.buf(road.c<5?'road':'lane',...road.p[0]);
-  function pavement(x,z){
-    for(let i=first;i<mesh.ni;i+=3){
-      const a=mesh.I[i]*3,b=mesh.I[i+1]*3,c=mesh.I[i+2]*3,p=mesh.P;
+  function pavement(x,z,parking){
+    const surface=parking?shoulder:mesh;
+    for(let i=parking?startShoulder:first;i<surface.ni;i+=3){
+      const a=surface.I[i]*3,b=surface.I[i+1]*3,c=surface.I[i+2]*3,p=surface.P;
       const u=p[b]-p[a],v=p[b+2]-p[a+2],s=p[c]-p[a],t=p[c+2]-p[a+2];
       const det=u*t-s*v,dx=x-p[a],dz=z-p[a+2];
       if(Math.abs(det)<1e-6)continue;
@@ -85,9 +87,11 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   const sides=new Set(),stations=[];
   W.streetDrains(road,shut,(_,point,d,side)=>{
     stations.push([d,side]);
+    const parking=road.i===6&&(side>0?d===369.6||d===370.5:d===292.5||d===316.5);
     for(const u of [-.425,.425])for(const v of [.04,.59]){
       const [x,y,z]=point(u,v);
-      assert.ok(Math.abs(y-pavement(x,z)-.011)<.0001);
+      if(parking)assert.ok(Math.abs(z-W.at(road,d)[1])>10);
+      assert.ok(Math.abs(y-pavement(x,z,parking)-.011)<.0001,[road.i,d,side,x,z,y].join());
     }
     if(sides.has(side))return;
     sides.add(side);

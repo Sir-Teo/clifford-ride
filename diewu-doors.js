@@ -1,4 +1,4 @@
-import {southTenth} from './diewu-south.js';
+import {southTenth,middleCourt} from './diewu-south.js';
 import {kangyiPorch} from './kangyi-porch.js';
 
 // Entrance positions are estimates. See docs/diewu-doors.md.
@@ -52,7 +52,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
-    const extend=t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
+    const extend=(t.diewu?.roadIndex===482&&middleCourt(p))||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
     const radius=t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
     const edges=sitePlan.frontEdges||[sitePlan.frontEdge];
@@ -177,7 +177,10 @@ export function diewuDoors(tops,{ground,box,buf}){
       const D=1.37-.28*i,h=grade+(y-grade)*(i+1)/steps;
       box('plain',x+nx*D/2,low-.18,z+nz*D/2,2.17,h-low+.18,D,i===steps-1?trim:stone,angle);
     }
-    const pad=buf('pave',x,z),n=Math.ceil(((entry.ends?Math.max(...entry.ends):depth)-1.25)/.75);
+    // The ten apron strips on 482 are nearly planar. At 1.6 m
+    // intervals their midpoints follow the ground within 4 mm.
+    const step=diewu.roadIndex===482&&middleCourt(p)?1.6:.75;
+    const pad=buf('pave',x,z),n=Math.ceil(((entry.ends?Math.max(...entry.ends):depth)-1.25)/step);
     const foot=(u,j)=>{
       const d=entry.ends?.[u>0?1:0]??depth;
       const p=point(u*.94,0,1.25+(d-1.25)*j/n);

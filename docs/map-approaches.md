@@ -26,7 +26,7 @@ Open **Places** and choose a stop from the first tab. Distances are cumulative b
 | 15 | [Zone E villas](equ-evidence.md) | 679 | 47.9 | Head east on 翠湖二十二路. Stop by a front gate on the right, clear of the SUV. |
 | 16 | [Clifford Hotel](clifford-hotel.md) | 439 | 70.9 | Go south, loop right around the corner and approach the green glazed south doorway. |
 | 17 | [Mingdu towers](mingdu-evidence.md) | 649 | 34.6 | Follow the brick drive north through the open gate towards the garden. |
-| 18 | [Hillside towers](breeze-evidence.md) | 20 | 79.6 | Clear the car on the shoulder, follow the road north and turn left to the oval 倚云居 sign. |
+| 18 | [Hillside towers](breeze-evidence.md) | 20 | 80.4 | Clear the car on the shoulder. Keep right for southbound traffic coming out of the bend, then cross behind it to the oval 倚云居 sign. |
 | 19 | [Qianse Garden](park-walk.md) | 626 | 222.7 | Pass between the rabbit and tortoise, keep left at the hollow trunk and follow the garden path south to the brick walk. |
 
 The second [club approach](water-club.md#southern-lobby) continues past the clock. Stay in the lane until the final parked car, turn left and follow the curved paving to the glazed entrance. The bike travels 155.1 m.
