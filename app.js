@@ -112,6 +112,8 @@ import {terminalLook,frontageName} from './transport-ride.js';
 import {terminalBuses,terminalForecourt} from './transport-site.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
+import {onWestGate,westGateHeight,clearWestGate} from './west-checkpoint-apron.js';
+import {westCheckpoint} from './west-checkpoint.js';
 import {estatesBlocked,estatesLift} from './estates-school.js';
 import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
 import {hilltopBlocked,hilltopLift} from './hilltop.js';
@@ -668,6 +670,7 @@ if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
 const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
+westCheckpoint(compactSite(S));
 courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
@@ -729,6 +732,7 @@ const surf=(x,z)=>{
     const [a,b]=bank.get(Math.floor(z));
     if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
   }
+  if(D.west&&onWestGate(x,z))return ground(x,z)+westGateHeight;
   const play=playFloor(x,z);
   if(play!=null)return play;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
@@ -803,6 +807,7 @@ for(const [x,z,k,s] of D.items){
   }
   clearTableParking(t);
   serviceTree(t,showCourts);
+  if(D.west)clearWestGate(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;
   letterVerge(t,W.roads[288]);
   if(keepItem(t))items.push(t);

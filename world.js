@@ -13,6 +13,7 @@ import {mingwangModel,crownHeights} from './mingwang-site.js';
 import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
 import {showroomShell} from './showrooms.js';
+import {onWestGate} from './west-checkpoint-apron.js';
 import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
 import {officeModel} from './office-site.js';
@@ -719,6 +720,7 @@ export function kerbCuts(bays){
     // The west entrance crosses both edges of the access lane and
     // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
     if(D?.hospitalNorth&&roundDriveKerb(r.i,x,z))return true;
+    if(D?.west&&r.i===20&&onWestGate(x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;

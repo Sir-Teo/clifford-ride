@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import {westCheckpoint} from '../west-checkpoint.js';
+import {clearWestGate,onWestGate,westGateHeight,gateZ,boothX} from '../west-checkpoint-apron.js';
+import data from '../data/world.json' with {type:'json'};
+
+W.setData(data);
+W.prepRoads();
+function scene(){
+  const boxes=[],solids=[],buffers={},cylinders=[],lamps=[],signs=[];
+  westCheckpoint({...W,buf:k=>buffers[k]??=new W.Buf(),canopyLamps:lamps,
+    box:(...args)=>boxes.push(args),solid:(...args)=>solids.push(args),
+    cyl:(...args)=>cylinders.push(args),sign:(...args)=>signs.push(args)});
+  return {boxes,solids,buffers,cylinders,lamps,signs};
+}
+
+test('the western road signature enables one numbered Hilltop checkpoint',()=>{
+  westCheckpoint({D:{}});
+  assert(W.D.west);
+  assert.equal(W.roads[20].w,7.6);
+  const {boxes,lamps,signs,buffers,cylinders}=scene();
+  assert.equal(lamps.length,2);
+  assert.deepEqual(signs.map(([s])=>[].concat(s).join('').replaceAll(' ','')),['半山区CLIFFORDHILLTOP','7','P']);
+  assert(signs[0][3]<gateZ&&signs[0][4]===Math.PI);
+  assert.equal(boxes.filter(([m,x,y,z,w,h,d])=>m==='white'&&d===1.71).length,60);
+  assert.equal(boxes.filter(([,x,y,z,w,h,d,c])=>c==='#aa2827').length,9);
+  let triangles=boxes.length*12+cylinders.length*32;
+  for(const {P,nv,I,ni} of Object.values(buffers)){
+    assert(P.subarray(0,nv*3).every(Number.isFinite));
+    assert(I.subarray(0,ni).every(i=>i<nv));
+    triangles+=ni/3;
+  }
+  assert(triangles<9200,triangles);
+});
+
+test('full width of road 20 remains open on both sides of the centreline',()=>{
+  const {boxes,solids}=scene();
+  for(const [x,z,w,d] of solids){
+    for(const i of [-1,1])assert(W.roadGap(x,z+d*i/2)>w/2,[x,z,w,d]);
+  }
+  for(const [,x,y,z,w,,d] of boxes){
+    if(W.roadGap(x,z)>w/2)continue;
+    for(const t of [-.5,.5])assert(y-W.ground(x,z+t*d)-westGateHeight>4.4,[x,y,z,w,d]);
+  }
+  const shut=W.kerbCuts([]);
+  for(const x of [-1122.48,-1114.73]){
+    for(const z of [0,gateZ,37])assert(shut(x,z,W.roads[20],.2));
+    for(const z of [-8,44])assert(!shut(x,z,W.roads[20],.2));
+  }
+});
+
+test('the striped apron and rider follow the same hillside grade',()=>{
+  const {buffers}=scene();
+  assert(onWestGate(boothX,gateZ));
+  assert(!onWestGate(boothX,-2));
+  for(const [p,h] of [[buffers.lane,0],[buffers.white,.016]])for(let k=0;k<p.ni;k+=3){
+    const avg=j=>(p.P[3*p.I[k]+j]+p.P[3*p.I[k+1]+j]+p.P[3*p.I[k+2]+j])/3;
+    const x=avg(0),z=avg(2);
+    if(x< -1132.95||x> -1109.67||z<=-1.49||z>=37.49||avg(1)>24)continue;
+    assert(onWestGate(x,z));
+    assert(Math.abs(avg(1)-W.ground(x,z)-westGateHeight-h)<.021,[x,z,avg(1)]);
+  }
+});
+
+test('repositioning existing trees, lamp and parking preserves vehicle and riding clearances',()=>{
+  const {solids}=scene();
+  let parked=0;
+  for(const [X,Z,k] of data.items){
+    const p={x:X/10,z:Z/10,k};
+    if(!onWestGate(p.x,p.z))continue;
+    clearWestGate(p);
+    if(k!==4){assert(!onWestGate(p.x,p.z));continue}
+    parked++;
+    assert(W.roadGap(p.x,p.z)>1.2);
+    for(const [x,z,w,d] of solids)
+      assert(Math.abs(p.x-x)>w/2+1.2||Math.abs(p.z-z)>d/2+2.6,[p.x,p.z,x,z]);
+  }
+  assert.equal(parked,5);
+});
