@@ -4,7 +4,9 @@
 
 While riding, **Map** returns to the lightweight map at the bike's location and **Fly** opens the 3D aerial view. In 3D exploration, tap to centre the view, drag to pan, and pinch or twist with two fingers to zoom and rotate. Tap the compass for north, **Top** for an overhead view, or **Ride** to start near the centre marker. **Resume** returns to the bike you left behind. On a keyboard, use the arrow keys, + and − on the street map, / to search and R to ride. **Route** opens the elevation and playback planner.
 
-The map works without WebGL. Every 3D ride starts with the bike stopped. Pedal and steer with W/A/S/D or drag on the screen. Local development needs no build step.
+The map works without WebGL. **2D ride** follows your bike on the street map without loading the 3D scene. Drag toward your destination or pedal and steer with the arrow keys. **End ride** returns to exploration and **3D ride** switches to street level. This mode uses mapped road widths and paths. It does not simulate traffic or pedestrians.
+
+Every 3D ride starts with the bike stopped. Pedal and steer with W/A/S/D or drag on the screen. Local development needs no build step.
 
 Use **Places → Streets** to [choose a starting point](docs/street-review.md) by neighbourhood. The bike faces along the route, ready to ride. The first tab lists the original map destinations. **Clifford Lake** opens the [west shore walk](index.html#lakewalk) by the viewpoint in Photo 1.
 

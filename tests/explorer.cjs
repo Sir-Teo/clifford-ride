@@ -47,6 +47,28 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await p.keyboard.press('Enter');
     assert.equal(await p.textContent('#locName'),'Lüyi 18th Street');
     const here=pos();
+    await p.tap('#mapCycle');
+    await p.waitForSelector('#bikeAim');
+    assert.equal(await p.textContent('#rideHere span'),'3D ride');
+    assert.equal(await p.isVisible('#mapAim'),false);
+    await p.tap('#mapCycle');await moved();
+    assert.deepEqual(pos(),here);
+    await p.tap('#mapCycle');
+    const bikeX=+pos()[1];
+    await p.mouse.move(110,500);await p.mouse.down();await p.mouse.move(170,500,{steps:4});
+    await p.waitForFunction(()=>parseInt(document.getElementById('locDetail').textContent)>3);
+    await p.mouse.up();
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('0 km/h'));
+    await p.waitForFunction(x=>Number(location.hash.split('/')[1])>x+.1,bikeX,{timeout:3000});
+    await p.keyboard.down('ArrowUp');
+    await p.waitForFunction(()=>parseInt(document.getElementById('locDetail').textContent)>2);
+    await p.keyboard.up('ArrowUp');
+    await p.keyboard.press('Escape');await moved();
+    assert.equal(await p.isVisible('#bikeAim'),false);
+    assert.equal(pos()[3],here[3]);
+    await p.fill('#mapSearch','Luyi 18');
+    await p.keyboard.press('Enter');
+    assert.deepEqual(pos(),here);
     for(const [width,height] of [[320,568],[844,390],[390,844]]){
       await p.setViewportSize({width,height});await moved();
       assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#explorer .panel')]
@@ -70,7 +92,9 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     if(process.env.RIDE_CHECK){
       await p.fill('#mapSearch','Qianse');
       await p.keyboard.press('Enter');await moved();
+      await p.tap('#mapCycle');
       const zoom=pos()[3];
+      assert(Math.abs(+pos()[1]-120.48)<.1);
       await p.tap('#rideHere');
       await p.waitForSelector('#bExplore');await ready();
       const [mode,x,z,quality]=await p.evaluate(()=>[ride.mode,ride.bike.x,ride.bike.z,ride.quality]);

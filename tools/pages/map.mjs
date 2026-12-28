@@ -1,6 +1,8 @@
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
 import * as world from '../../world.js';
+import {parkRoute} from '../../park-walk.js';
+import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {villas} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {mapPlaces} from '../../navigation.js';
@@ -33,7 +35,13 @@ export function snapshot(){
     cells.add(cell);
     trees.push(Math.round(x/10),Math.round(z/10));
   }
+  // Paths in the photo scenes are walkable but separate from the road
+  // graph used by the fixed-stop planner. Bake the curves at centimetre
+  // precision, so the map never needs to load their meshes or Three.js.
+  const walks=[[parkRoute,2.12,'千色园'],[lakeRoute,2.68,'祈福湖'],[westApproach,4,'祈福湖']]
+    .map(([path,w,n])=>({n,w,c:8,p:path.map(([x,z])=>[Math.round(x*100)/100,Math.round(z*100)/100])}));
   return {
+    walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,
       sport:D.sport,pools:D.pools,floorsByRoof,water:D.water,breeze:{pools:D.breeze?.pools},huoli:{pools:D.huoli?.pools},
       mingwang:!!D.mingwang,oldYard:!!D.oldYard},

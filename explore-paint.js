@@ -24,7 +24,7 @@ function shape(p,closed=true){
 const palette=['#b1d6ae','#d8e6bf','#98ceb1','#e8b9a1','#8dcedd','#e4dfd2','#e9dcc7'];
 const font='Outfit,"PingFang SC","Noto Sans SC",sans-serif';
 
-export function mapPainter(canvas,{D,roads,footprints,box},places){
+export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places){
   const g=canvas.getContext('2d',{alpha:false});
   const icons=Object.fromEntries(Object.entries(symbols).map(([key,[color,path]])=>[key,[color,new Path2D(path)]]));
   const zones=D.zones.map(([,,,r])=>shape(pts(r)));
@@ -35,7 +35,7 @@ export function mapPainter(canvas,{D,roads,footprints,box},places){
     for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
     return a;
   });
-  const paths=roads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
+  const paths=mapRoads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const buildings=places.all.filter(p=>p.type==='building');
@@ -59,7 +59,7 @@ export function mapPainter(canvas,{D,roads,footprints,box},places){
   function hit(x,y){
     return hits.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4];
   }
-  function paint(view,lang,selected,start,dragging){
+  function paint(view,lang,selected,start,dragging,trail){
     const {x,z,s}=view,w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2500000/(w*h)));
@@ -128,6 +128,13 @@ export function mapPainter(canvas,{D,roads,footprints,box},places){
         g.stroke(path);
         if(trail)g.setLineDash([]);
       }
+    }
+    if(trail?.length){
+      g.beginPath();
+      for(const a of trail)g.lineTo(a[0],a[1]);
+      g.lineTo(x,z);
+      g.strokeStyle='white';g.lineWidth=6/s;g.stroke();
+      g.strokeStyle='#228771';g.lineWidth=3/s;g.stroke();
     }
     if(selected?.r){
       g.strokeStyle='#198672';g.lineWidth=Math.max(3/s,selected.r.w*.52);

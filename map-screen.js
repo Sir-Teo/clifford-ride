@@ -17,8 +17,17 @@ export function startMap(world,pins){
     zh:['地图骑行','播放路线','暂停','继续','重播','返回三维骑行','English']
   };
   // Only build the route graph if someone opens the planner.
-  let routes;
-  const plan=(i,j)=>(routes??=routePlanner(world.roads,pins,roadIndex(world.roads)))(i,j);
+  let routes,index,walkIndex;
+  function lookup(){return index??=roadIndex(world.roads)}
+  function bikeLookup(){
+    if(!world.mapRoads||world.mapRoads.length===world.roads.length)return lookup();
+    const road=lookup(),walk=walkIndex??=roadIndex(world.mapRoads.slice(world.roads.length));
+    return {nearRoad(x,z,ok){
+      const a=road.nearRoad(x,z,ok),b=walk.nearRoad(x,z,ok);
+      return b&&(!a||b.e<a.e)?b:a;
+    }};
+  }
+  const plan=(i,j)=>(routes??=routePlanner(world.roads,pins,lookup()))(i,j);
   const dialog=$('planner'),slider=$('scrub'),play=$('rideTrip');
   const language=document.createElement('button');
   language.id='mapLang';
@@ -90,7 +99,7 @@ export function startMap(world,pins){
       $('explorer').setAttribute('aria-hidden','true');
       localize();
       $('closePlan').focus();
-    });
+    },bikeLookup);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)dismiss()});
   }else localize();
   $('load').remove();

@@ -1,9 +1,10 @@
+import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
 import {moveTo,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 
-export function startExplorer($,world,pins,lang,toggle,plan){
+export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   const {roads,box,D}=world,canvas=$('view'),search=$('mapSearch'),matches=$('matches');
   const places=catalogue(world,pins),district=districtNames(D.zones);
   const painter=mapPainter(canvas,world,places);
@@ -16,13 +17,40 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   const saved=places.all[history.state?.place];
   if(saved&&Math.hypot(saved.x-view.x,saved.z-view.z)<.001)selected=saved;
   const pointers=new Map();
+  let beforeRide;
+  const cycle=cycleControls($,world,lookup,t,(rider,store)=>{
+    view.x=rider.x;view.z=rider.z;
+    if(store)save();
+    draw();
+  });
+  function toggleCycle(){
+    if(cycle.rider){
+      const moved=cycle.rider.dist>.01;
+      cycle.stop();
+      if(!moved){view=beforeRide.view;selected=beforeRide.selected}
+      else view.s=beforeRide.view.s;
+      beforeRide=null;
+    }else{
+      settle();
+      closeSearch();
+      if(!start)return;
+      const rider=cycle.start(start);
+      if(!rider)return;
+      beforeRide={view,selected,start};
+      view={x:rider.x,z:rider.z,s:Math.max(view.s,6)};
+      selected=start=null;
+      pointers.clear();canvas.classList.remove('panning');
+    }
+    move();settle();
+  }
+  $('mapCycle').onclick=toggleCycle;
   canvas.classList.add('mapView');
   $('explorer').hidden=false;
   function draw(){
     if(drawId)return;
     drawId=requestAnimationFrame(()=>{
       drawId=0;
-      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer);
+      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer,cycle.rider?.trail);
     });
   }
   function save(){
@@ -49,12 +77,13 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   }
   function settle(){
     clearTimeout(settleTimer);settleTimer=0;
-    start=rideStart(selected?.start)||ridePoint(roads,view.x,view.z,selected?.entrance||selected?.r);
+    if(cycle.rider){cycle.label();save();draw();return}
+    start=rideStart(selected?.start)||ridePoint(world.mapRoads||roads,view.x,view.z,selected?.entrance||selected?.r);
     $('rideHere').disabled=!start;
     describe();save();draw();
   }
   function move(from=center,to=center,factor=1){
-    const next=transformView(view,from,to,factor,minimum(),box);
+    const next=cycle.rider?transformView(view,center,center,factor,1.5,box):transformView(view,from,to,factor,minimum(),box);
     if(Math.abs(next.x-view.x)+Math.abs(next.z-view.z)>.001)selected=null;
     view=next;
     let m=1;
@@ -62,7 +91,7 @@ export function startExplorer($,world,pins,lang,toggle,plan){
     $('mapScale').style.width=(m*view.s)+'px';
     $('mapScale').textContent=m+t(' m',' 米');
     $('mapIn').disabled=view.s>=14;
-    $('mapOut').disabled=view.s<=minimum()+1e-6;
+    $('mapOut').disabled=view.s<=(cycle.rider?1.5:minimum())+1e-6;
     clearTimeout(settleTimer);
     settleTimer=pointers.size?0:setTimeout(settle,140);
     draw();
@@ -117,6 +146,7 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   $('mapIn').onclick=()=>move(center,center,1.65);
   $('mapOut').onclick=()=>move(center,center,1/1.65);
   $('mapHome').onclick=$('recenter').onclick=()=>{
+    if(cycle.rider){view.s=6;move();return}
     selected=null;view=home();search.value='';closeSearch();move();settle();
   };
   $('exploreLang').onclick=toggle;
@@ -125,7 +155,9 @@ export function startExplorer($,world,pins,lang,toggle,plan){
     settle();
     try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
     if(ride){
-      if(start)moveTo('bike',start.x,start.z,start.h);
+      const bike=cycle.rider;
+      const pos=bike?(bike.dist>.01?bike:beforeRide.start):start;
+      if(pos)moveTo('bike',pos.x,pos.z,pos.h);
     }else moveTo('air',view.x,view.z,innerHeight*.73/view.s);
   }
   $('rideHere').onclick=()=>depart(true);
@@ -135,7 +167,7 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   const middle=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
   let dragged=false,origin,lastTap;
   canvas.onpointerdown=e=>{
-    if(e.button!==0||pointers.size>=2)return;
+    if(cycle.rider||e.button!==0||pointers.size>=2)return;
     canvas.focus({preventScroll:true});
     canvas.setPointerCapture(e.pointerId);
     origin=point(e);
@@ -181,7 +213,11 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   },{passive:false});
   window.addEventListener('keydown',e=>{
     if($('planner').open||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(e.key==='Escape'){closeSearch();canvas.focus();return}
+    if(e.key==='Escape'){
+      if(cycle.rider)toggleCycle();
+      closeSearch();canvas.focus();return;
+    }
+    if(cycle.rider&&e.key.startsWith('Arrow'))return;
     if(e.target===search||matches.contains(e.target))return;
     const step=e.shiftKey?180:68;
     const arrow={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
@@ -189,12 +225,13 @@ export function startExplorer($,world,pins,lang,toggle,plan){
     else if(e.key==='+'||e.key==='=')$('mapIn').click();
     else if(e.key==='-')$('mapOut').click();
     else if(e.key==='Home')$('recenter').click();
-    else if(e.key==='/'){e.preventDefault();search.focus()}
+    else if(!cycle.rider&&e.key==='/'){e.preventDefault();search.focus()}
     else if(e.key.toLowerCase()==='r')depart(true);
   });
   window.addEventListener('hashchange',()=>{
     const dest=parsePosition(location.hash,box);
     if(!dest?.s)return;
+    if(cycle.rider)toggleCycle();
     view=dest;selected=null;closeSearch();search.value='';
     move();settle();
   });
@@ -203,14 +240,14 @@ export function startExplorer($,world,pins,lang,toggle,plan){
   function update(){
     search.placeholder=t('Search streets & places','搜索街道和地点');
     $('mapHome').querySelector('b').textContent=t('Qifu','祈福');
-    $('rideHere').querySelector('span').textContent=t('Ride here','从这里骑');
+    cycle.label();
     $('mapPlan').querySelector('span').textContent=t('Route','路线');
     $('exploreLang').textContent=t('中文','English');
     for(const [id,title] of Object.entries({
       mapHome:t('Clifford Estates · Reset map','祈福新邨 · 重置地图'),
       recenter:t('North up · Reset map','正北朝上 · 重置地图'),
       mapFind:t('Search','搜索'),mapSearch:search.placeholder,mapIn:t('Zoom in','放大'),mapOut:t('Zoom out','缩小'),
-      mapAir:t('Explore in 3D','三维浏览'),view:t('Drag to explore Qifu. Tap a place, then Ride here.','拖动地图，点选地点后即可骑行。')
+      mapAir:t('Explore in 3D','三维浏览')
     })){
       $(id).setAttribute('aria-label',title);
       if(id!=='view')$(id).title=title;
