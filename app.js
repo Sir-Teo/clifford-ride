@@ -145,6 +145,7 @@ import {fulinVerge} from './bqu-corner.js';
 import {bquCars,bquTrees,bquBlocked} from './bqu-parking.js';
 import {fulinName} from './bqu-ride.js';
 import {nineteenthLift,nineteenthVerge} from './nineteenth-garden.js';
+import {eastPortalBlocked} from './east-portals.js';
 import {bquLift} from './bqu-gardens.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {cquLift} from './cqu-gardens.js';
@@ -802,7 +803,7 @@ for(const [x,z,k,s] of D.items){
   }
   clearTableParking(t);
   serviceTree(t,showCourts);
-  if(D.aqu&&D.bqu&&nineteenthVerge(t))continue;
+  if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;
   letterVerge(t,W.roads[288]);
   if(keepItem(t))items.push(t);
 }
