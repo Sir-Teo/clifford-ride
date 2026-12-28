@@ -42,7 +42,8 @@ export function markShanBay(bay,slot){
 }
 const point=({x,z,nx,nz},u,v,ground)=>{
   const a=x+u*nx+v*nz,b=z+u*nz-v*nx;
-  return [a,ground(a,b)+.084,b];
+  // The steep diagonals bridge a shallow terrain dip at the foot of the bank.
+  return [a,ground(a,b)+(x< -1278&&z<65?.066:.084),b];
 };
 
 export function paveShanBay(bay,ground,buf,mats){

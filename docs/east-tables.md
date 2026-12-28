@@ -81,6 +81,7 @@ Another five broad painted crests mark the approaches around the east and south 
 | 687 祈福天湖路 | [福祥路 1365.3, 28.0](https://map.baidu.com/@12618018.07,2611324.72,19z#panoid=09004800121705021722362329B&panotype=street) | 1363.99, 30.17 |
 | 687 祈福天湖路 | [福祥路 1350.3, -48.8](https://map.baidu.com/@12618001.83,2611407.79,19z#panoid=09004800121705021647112799B&panotype=street) | 1349.30, -49.44 |
 | 241 祈福天湖一街 | [Unnamed 1253.5, 281.6](https://map.baidu.com/@12617896.51,2611050.64,19z#panoid=09004800121705021658323239B&panotype=street) | 1254.90, 280.34 |
+| 241 祈福天湖一街 | [Approach to the south checkpoint](https://map.baidu.com/@12618025.06,2610868.64,19z#panoid=09004800121705021700102199B&panotype=street&heading=118) and [reverse view](https://map.baidu.com/@12618036.98,2610864.14,19z#panoid=09004800121705021700132819B&panotype=street&heading=296) · [parking and kerbs](horizon-parking.md) | 1377.93, 447.35 |
 | 241 祈福天湖一街 | [Unnamed 1342.7, 223.2](https://map.baidu.com/@12617993.48,2611113.75,19z#panoid=09004800121705021703272919B&panotype=street) | 1342.29, 223.28 |
 
 Baidu places the name change on the lake road farther south than the game. Near the bend at x603 the model uses a straight section northwest of the viewpoint so that the crest, gutter mitre and centre dash stay separate. The nearest crossing is four metres away measured along the lane, leaving 1.46 m between edges. One additional parked vehicle moves to a free position on that same curved kerb. All ten additions pass road-height, overlap and lift checks in `tests/speed-humps.test.mjs`.

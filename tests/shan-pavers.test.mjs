@@ -20,10 +20,10 @@ const rows=bays.filter(b=>paveShanBay(b,W.ground,buf,mats));
 const w=168,h=288;
 
 test('Only registered perpendicular pads get the shared grass lattice and white inserts',()=>{
-  assert.equal(rows.length,81);
-  assert.equal(bays.length-rows.length,44);
-  assert.equal(blocks.nv,4*81);
-  assert.equal(rims.nv,4*(81+2*16)); // 16 runs. One lip at either end.
+  assert.equal(rows.length,111);
+  assert.equal(bays.length-rows.length,14);
+  assert.equal(blocks.nv,4*111);
+  assert.equal(rims.nv,4*(111+2*22)); // 22 runs. One lip at either end.
   assert.equal(paveShanBay([...rows[0]],W.ground,buf,mats),false);
   assert.ok(data.bays.every(b=>!paveShanBay(b,W.ground,buf,mats)));
   const {width,height,data:rgba}=mats.shanPaver.map.image;

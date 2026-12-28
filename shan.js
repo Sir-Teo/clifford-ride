@@ -1,4 +1,6 @@
+import {makeShanSteps} from './shan-steps.js';
 import {makeShanFifth} from './shan-fifth.js';
+import {makeShanNorth} from './shan-north.js';
 import {makeShanSouth} from './shan-south.js';
 import {makeShanEast} from './shan-east.js';
 import {makeShanWest} from './shan-west.js';
@@ -19,5 +21,5 @@ export function makeShan(env,records){
   }
   makeShanAncillary(env);
   return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites),
-    ...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanWest(env,sites),...makeShanEast(env,sites)];
+    ...makeShanSteps(env),...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanNorth(env),...makeShanWest(env,sites),...makeShanEast(env,sites)];
 }

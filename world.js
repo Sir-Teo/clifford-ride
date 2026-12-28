@@ -1,3 +1,4 @@
+import {stepCut} from './shan-steps-plan.js';
 import {fifthPaving} from './shan-fifth.js';
 import {fifthLine} from './shan-fifth-plan.js';
 import {southOpening} from './shan-south-plan.js';
@@ -5,6 +6,7 @@ import {forkLids,southHatches} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
 import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
 import {upperCut} from './east-approach.js';
+import {northCut as shanNorthCut} from './shan-north.js';
 import {breezeKerb,kerbCut} from './breeze-kerb.js';
 import {academyDriveGrade} from './academy-drive-grade.js';
 import {clubPlan,clubCut} from './club-parking.js';
@@ -161,6 +163,7 @@ import {breezeMap,poolLevel,breezeLevel} from './breeze-pools.js';
 import {basinGrid,basinMesh,breezeGrid,refine} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
 import {horizonGrade,bendMesh} from './horizon-grade.js';
+import {southParking,parkCut,parkSurface} from './horizon-parking.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
@@ -292,6 +295,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=northPlan(D);
   D=linkPlan(D);
   D=benchPlan(D);
+  D=southParking(D);
   D=springLane(breezeKerb(clubPlan(yiyunPlan(D))));
   xueyuanSouth(D,terr,box);
   academyDriveGrade(D,terr,box);
@@ -839,7 +843,7 @@ export function makeTerrain(compact=false){
   }
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   const sites=siteBuildings(D);
-  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==D.shan?.notice&&b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
+  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==D.shan?.notice&&b!==D.shan?.service&&b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
   x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sites){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);
   function* streets(){
@@ -991,7 +995,7 @@ export function kerbCuts(bays){
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
-    if(D?.shan&&r.i===12&&x< -1192&&z<113)return true;
+    if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
     if(D?.shan&&r.i===22&&southOpening(x,z))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
     if(dorm&&r.i===4&&dormApron(x,z))return true;
@@ -1001,6 +1005,7 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.tianhuPark&&parkCut(x,z,r.i))return true;
     if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
     if(D?.innerFuning&&innerCut(x,z,r.i))return true;
     if(D?.funingGarden&&funingGardenCut(x,z,r.i))return true;
@@ -1040,6 +1045,7 @@ export function kerbCuts(bays){
     if(D?.west&&r.i===20&&onWestGate(x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
+    if(D?.shan&&r.i===13&&shanNorthCut(x,z))return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
     for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   return shut;
@@ -1234,6 +1240,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     cquAprons(site,D.cqu?.sites);
     hujingAprons(site,D.hujing?.sites);
   }
+  if(D.tianhuPark&&roads.some(r=>r.i===241))parkSurface({buf,ground});
   const crossings=zebraCrossings(roads);
   const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
   const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));

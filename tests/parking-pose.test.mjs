@@ -163,7 +163,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   assert.ok(!carsHere.some(t=>t.x===252.4&&t.z===93));
   // The re-aligned 五街 centreline excludes three templates here.
   // The garden pass removes the other twelve along with the bay pads.
-  assert.equal(carsHere.length,fitted?7499:7509);
+  // Twelve more parked cars along the south side of 祈福天湖一街.
+  assert.equal(carsHere.length,fitted?7511:7509);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);
@@ -283,7 +284,7 @@ function checkPads(items,pavers,mat,inside){
   assert.ok(worst<.021,'largest wheel gap '+worst);
 }
 
-test('both LODs of all 62 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
+test('both LODs of all 88 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
   const {shanCars,shanBays}=await import('../shan-parking.js');
   const {paveShanBay}=await import('../shan-pavers.js');
   W.setData(read('data/world'));
@@ -292,7 +293,7 @@ test('both LODs of all 62 山泉居 cars stand on the grass blocks along the int
   const buf=k=>k==='shanPaver'?pavers:walls;
   const pads=shanBays().filter(b=>paveShanBay(b,W.ground,buf,mats));
   const items=shanCars().filter(t=>pads.some(([x,z])=>x===t.x*10&&z===t.z*10));
-  assert.equal(items.length,62);
+  assert.equal(items.length,88);
   const group=instances(items,W.ground);
   scene.add(new T.Mesh(pavers.geo(),mats.shanPaver));
   poseParkedCars(group,cars,scene,mats,W.ground);

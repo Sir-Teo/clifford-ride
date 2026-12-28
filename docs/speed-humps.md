@@ -4,7 +4,7 @@ On 祈福大道, [学院路](college-road.md) and 福怡路, look for alternatin
 
 On [福宁路](funing-road.md), the [northbound ride](../index.html#serenity) crosses a narrow striped row 5.7 m from the start. The 7.2 m span and 38 bands are estimates based on the two May 2017 panoramas. The strip reaches both lanes and leaves 65 cm free at each kerb.
 
-The [晓峰园 approach](xiaofeng-street.md) has three sets of opposed yellow triangles. They follow the bend, past the tower entrance and the white crossing. Another set stands beside the [倚云居 fire gate](yiyun-street.md). Another precedes the [迎风阁 crossing](breeze-street.md). Two more mark the [山泉居 approaches](spring-approach.md). Two more flank [the school driveway and 十六街](college-gates.md). The [school approach](academy-front.md) has two more painted tables. The current model has 127 painted tables and 74 rubber strips, including two at the ends of [福华十七街 and 十八街](funing-garden.md) and two near [福华五街 and 六街](funing-inner.md).
+The [晓峰园 approach](xiaofeng-street.md) has three sets of opposed yellow triangles. They follow the bend, past the tower entrance and the white crossing. Another set stands beside the [倚云居 fire gate](yiyun-street.md). Another precedes the [迎风阁 crossing](breeze-street.md). Two more mark the [山泉居 approaches](spring-approach.md). Two more flank [the school driveway and 十六街](college-gates.md). The [school approach](academy-front.md) has two more painted tables. The current model has 127 painted tables and 79 rubber strips, including two at the ends of [福华十七街 and 十八街](funing-garden.md) and two near [福华五街 and 六街](funing-inner.md). Four more strips mark the [gates south of 绿怡南路](cuihu-gates.md) and one lies near the [southern bend in 天湖居](horizon-parking.md).
 
 ## Shape and placement
 

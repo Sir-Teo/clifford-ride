@@ -20,13 +20,13 @@ export function gatePlant(t){
     t.x>=227&&t.x<233.8&&t.z>-402&&t.z< -398.1;
 }
 
-export function discs(W,x,z){
+export function discs(W,x,z,side=1){
   const y=W.ground(x,z);
   W.cyl('metal',x,y-.07,z,.043,2.84,green,9);
   W.solid(x,z,.097,.097);
   for(const [h,d,draw] of [[2.41,.74,straightAhead],[1.69,.65,speed20]]){
-    W.put('metal',new CylinderGeometry(d/2,d/2,.05,24),W.at(x+.04,y+h,z,pi/2,pi/2),steel);
-    W.sign('',x+.069,y+h,z,pi/2,d,d,{draw,streetPlate:true,pixelsPerMetre:181,glow:.09});
+    W.put('metal',new CylinderGeometry(d/2,d/2,.05,24),W.at(x+side*.04,y+h,z,side*pi/2,pi/2),steel);
+    W.sign('',x+side*.069,y+h,z,side*pi/2,d,d,{draw,streetPlate:true,pixelsPerMetre:181,glow:.09});
   }
 }
 

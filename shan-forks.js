@@ -61,9 +61,10 @@ export const covers={
 };
 export function forkLids(r,surface,buf){
   if(!covers[r.i])return;
-  // On the southern return neither grate fits a single triangle.
-  // Clip to the curved road first, then map each group of slots.
-  if(r.i===22)for(const d of [235.12,236.04]){
+  // Clip both the pair on the southern curve and the pair beside
+  // the five steps to their actual road triangles before mapping slots.
+  const pair=r.i===22?[235.12,236.04]:r.i===12?[18.36,19.28]:[];
+  for(const d of pair){
     const [x,z,tx,tz]=at(r,d),o=-2.435;
     const b=buf('kerb',x,z),first=b.nv;
     paintRect(b,surface,d-.425,d+.425,o-.275,o+.275);

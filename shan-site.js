@@ -93,10 +93,11 @@ export function shanModel(data){
   const buildings=sceneBuildings(data).slice();
   for(const s of shanSites)
     buildings[s.source??buildings.length]=[1,7,1,'',s.p.flat().map(n=>n*10),2];
-  for(const s of shanAncillary)buildings.push([3,1,1,'',s.p.flat().map(n=>n*10),0]);
+  const ancillary=shanAncillary.map(s=>[3,1,1,'',s.p.flat().map(n=>n*10),0]);
+  buildings.push(...ancillary);
   const notice=[3,1,1,'',noticeRing.flat().map(n=>n*10),0];
   buildings.push(notice);
-  return {...data,shan:{sites:shanSites,notice,removed:new Set(prior),buildings}};
+  return {...data,shan:{sites:shanSites,notice,service:ancillary[0],removed:new Set(prior),buildings}};
 }
 
 export const shanWaterLevel=ground=>ground(-1173.65,168.15)+.38;

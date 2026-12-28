@@ -1,4 +1,7 @@
-// Two tree-fringed rectangles at the west ends of rows w2 and w8. Only
+import {makeShanUtility} from './shan-utility.js';
+
+// Two tree-fringed rectangles at the west ends of rows w2 and w8.
+// The northern front resolves on road 13. On the southern building only
 // the flat roofs and pale rims resolve clearly from above. One low storey,
 // uphill entrances, retaining walls and openings are inferred. No use,
 // street number or residential units are assigned to these buildings.
@@ -21,8 +24,10 @@ export function ancillaryBlocked({x,z,k,s=1}){
 
 const render='#e9e5db',cap='#f6f2e6',stone='#b9af9f',frame='#d2d2c9',ink='#495450';
 
-export function makeShanAncillary({ground,box,tops,walls}){
+export function makeShanAncillary(env){
+  const {ground,box,tops,walls}=env;
   for(const [index,s] of shanAncillary.entries()){
+    if(!index){makeShanUtility(env,s);continue}
     const {x,z,width,depth,p}=s,a=width/2,b=depth/2;
     const grade=(u,v)=>ground(x+u,z+v);
     const levels=[];

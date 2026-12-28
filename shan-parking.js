@@ -8,6 +8,7 @@ import {seg} from './navigation.js';
 // The old diagonal rows hug the centre lines, including several
 // bend and return segments without clear space for a new parking pad.
 const legacy=[
+  [[-1298.4,22],[-1310.7,45.6]],
   [[-1310.7,45.6],[-1314.2,63.1]],[[-1314.2,63.1],[-1312.9,104.8]],
   [[-1191.5,365.9],[-1177.7,381.9]],
   [[-1191.1,223.8],[-1182,207.3]],[[-1182,207.3],[-1163.1,195.2]]
@@ -35,15 +36,16 @@ north(27.7,'420-1');
 north(66.7,'513-02-4');
 north(115.7,'2--6-1');
 // Park on the outside of the bend alongside the school grounds.
-const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p);
+const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p,true);
 top(4.2,'652-1');
 top(30.4,'205');
 // The school entrance is on the west side of road 13. The cars in
 // the aerial stand across from it, interrupted at the apartment paths.
-row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52');
-row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2731');
-row(-1282.2,1.6,-1298.4,22,-1,3,'4-0271');
-row(-1298.4,22,-1310.7,45.6,-1,12,'246');
+row(-1239.3,-38.6,-1282.2,1.6,-1,7,'13-52',true);
+row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2731',true);
+row(-1282.2,1.6,-1298.4,22,-1,5.63,'4-0271',true);
+// The vented west face is on a planted bank. Park beyond its southern end.
+row(-1310.7,45.6,-1314.2,63.1,-1,5.35,'246',true);
 
 // Road 22. Leave full pedestrian openings at each break in the row.
 const south=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,1,d,p,true);
@@ -81,9 +83,9 @@ export function shanBays(){
 }
 
 export function shanParkingLift(x,z,ground){
-  if(x< -1200||x> -1180||z< -34||z>365||(z>98&&z<231))return 0;
+  if(x< -1314||x> -1180||z< -48||z>365||(z>98&&z<231))return 0;
   for(const t of stalls){
-    if(!t.turf||Math.abs(z-t.z)>1.8||Math.abs(x-t.x)>3)continue;
+    if(!t.turf||Math.abs(z-t.z)>3.4||Math.abs(x-t.x)>3.4)continue;
     const dx=x-t.x,dz=z-t.z,u=t.nx*dx+t.nz*dz,v=t.nz*dx-t.nx*dz;
     if(Math.abs(u)<=2.9&&Math.abs(v)<=1.75)return padHeight(t,u,v,ground)-ground(x,z);
   }

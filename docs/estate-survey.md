@@ -56,6 +56,8 @@ Inside 山泉居, ride [the five east walks](shan-east.md) and look for [the thr
 
 At the north fork in 山泉居 compare [the grass-block parking bays](shan-pavers.md) with [the scooter strip along 五街](shan-fifth.md). On 绿怡南路 look for [the school garden gate marked ②](dorm-gate.md). At 天湖居, [5–7座](horizon-south.md) face the southern gardens.
 
+On the short 山泉居 diagonal, look for [the five steps and blue tipper](shan-steps.md), then continue around the school to [the tall service hall and west paths](shan-north.md). In the east of the estate, compare [the four 翠湖居 crossings](cuihu-gates.md) and [the cart beside 天湖居](horizon-parking.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.
