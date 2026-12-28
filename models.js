@@ -1,3 +1,4 @@
+import {fixedArtwork} from './texture-copies.js';
 import {greens,mandarins,basketMotion} from './market-basket.js';
 import {glovePoses,stitchGlove,handlebarControls,leverPath,leverPivot} from './handlebar.js';
 import {shrubShoots} from './shrub-shoots.js';
@@ -88,6 +89,7 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
   // spread leaf colour into the empty pixels so edges stay green, not black
   const im=g.getImageData(0,0,S,S),a=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R/n;a[i+1]=G/n;a[i+2]=B/n;a[i+3]=1}g.putImageData(im,0,0);
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  fixedArtwork(t);
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true,roughness:1,envMapIntensity:.6,...opt});
   m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
     // Stabilise cutout coverage against bright sky. A derivative-based
@@ -133,6 +135,7 @@ function barkMaterial(){
   normalMap.generateMipmaps=true;
   normalMap.anisotropy=map.anisotropy;
   normalMap.needsUpdate=true;
+  fixedArtwork(map);fixedArtwork(normalMap);
   const material=new T.MeshStandardMaterial({map,normalMap,color:0xd1d3d4,vertexColors:true,roughness:.96});
   // The bark photograph and its normal field move together. Draw the same
   // side of each tree through the near and intermediate mesh transition.
@@ -397,7 +400,9 @@ export function busModel(city,compact=false){
     }
     g.fillStyle='#137a48';g.fillRect(X+196,936,120,38);g.fillStyle='#fff';g.font='700 26px sans-serif';g.fillText(city?'粤A·033':'粤A·066',X+256,956);g.fillStyle='#16191a';g.fillRect(X,992,512,32)}
   busEnds(g,city);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const P=[],N=[],U=[],Cc=[],tri=(q,uv)=>{const a=new T.Vector3(...q[0]),n=new T.Vector3(...q[1]).sub(a).cross(new T.Vector3(...q[2]).sub(a)).normalize();q.forEach((v,i)=>{P.push(...v);N.push(n.x,n.y,n.z);U.push(...uv(v,n));Cc.push(1,1,1)})};
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
+  fixedArtwork(t);
+  const P=[],N=[],U=[],Cc=[],tri=(q,uv)=>{const a=new T.Vector3(...q[0]),n=new T.Vector3(...q[1]).sub(a).cross(new T.Vector3(...q[2]).sub(a)).normalize();q.forEach((v,i)=>{P.push(...v);N.push(n.x,n.y,n.z);U.push(...uv(v,n));Cc.push(1,1,1)})};
   const side=(v,n)=>{
     if(Math.abs(n.x)<.5)return [.3,.99];
     const right=n.x<0,u=.5+(right?1:-1)*v[2]/(2*L),h=(v[1]-Y0)/(Y1-Y0);

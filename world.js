@@ -1,3 +1,4 @@
+import {releaseSurfaceCopies} from './texture-copies.js';
 import {releasePaint} from './static-paint.js';
 import {closeDetails,trimPanel} from './detail.js';
 import {compactAttributes,dropUploadedArray,nextCapacity,resizeStorage} from './static-storage.js';
@@ -217,6 +218,15 @@ export async function loadTextures(small,compact=false) {
 // k = target brightness, mix = how much of the photo's own colour to keep
 function photo(name,k,mix=1,con=1){const c0=IM[name],n=c0.width,[c,g]=cv(n);g.drawImage(c0,0,0);const d=g.getImageData(0,0,n,n),a=d.data;let m=[0,0,0];for(let i=0;i<a.length;i+=64)for(let j=0;j<3;j++)m[j]+=a[i+j];m=m.map(v=>v/(a.length/64));const L=(m[0]+m[1]+m[2])/3;
   for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){const v=l+(a[i+j]-l)*mix;a[i+j]=((v-L)*con+L)/L*k}}g.putImageData(d,0,0);return c}
+// The compact ride has finished all surface, tree bark and turf draws.
+// The separate full-resolution building viewer can still request photos.
+export function releaseTextureCopies(scene){
+  releaseSurfaceCopies(mats,scene);
+  for(const key of Object.keys(IM)){
+    IM[key].width=IM[key].height=1;
+    delete IM[key];
+  }
+}
 export const photoTex=(...a)=>tex(photo(...a),true);
 // The height field occupies one channel. After copying it, write the
 // normals into that same pixel array. Single-purpose height canvases can
@@ -695,7 +705,7 @@ export function makeTerrain(compact=false){
   marginMask(x,s,box,streets(),plots());
   const map=tex(c,true,false);
   const m=new T.MeshStandardMaterial({map,roughness:.97,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:6});
-  turfMaterial(m,tex(photo('grass',128,.55,1),false),rng(7524));
+  turfMaterial(m,fixedMap(photo('grass',128,.55,1),false),rng(7524));
   const mesh=new T.Mesh(g,m);mesh.receiveShadow=true;return mesh}
 // ---------- roads
 export const roads=[];

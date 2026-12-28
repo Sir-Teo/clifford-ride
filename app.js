@@ -1240,6 +1240,7 @@ const sites=crossingSites(W.roads,blocked,thingH,roadH);
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH,localStreetName,compact);
+if(compact)W.releaseTextureCopies(S);
 await step(96);
 // ---------- bike
 performance.mark('bike0');const B=bikeModel(compact),rig=new T.Group();S.add(rig);rig.add(B.root);performance.mark('bike1');const eye=new T.Vector3(0,1.6,.02);B.root.add(spot,spot.target);spot.position.set(0,1,-1.1);spot.target.position.set(0,-.2,-12);

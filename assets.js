@@ -1,3 +1,4 @@
+import {fixedArtwork} from './texture-copies.js';
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
 import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
@@ -59,6 +60,7 @@ async function cars(compact,street) {
       atlas.height=map.image.height/2;
       atlas.getContext('2d').drawImage(map.image,0,0,atlas.width,atlas.height);
       map.image=atlas;
+      fixedArtwork(map);
       map.anisotropy=2;
     }
     const cars=data.h.cars.map(c=>{
@@ -72,6 +74,7 @@ async function cars(compact,street) {
     });
     if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
     SHEET||=plateSheet(compact);
+    if(compact)fixedArtwork(SHEET);
     return {cars,still:carPaint(map,false,street),moving:carPaint(map,true,street)};
   } catch (error) {
     console.warn('Using the built-in cars',error);
