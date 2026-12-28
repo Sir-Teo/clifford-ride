@@ -1,6 +1,7 @@
 // 绿怡十六街 and the paired five-storey blocks. See docs/cuiyi-sixteen.md.
 import {sixteenEntrances} from './cuiyi-sixteen-gates.js';
 import {sixteenSign} from './sixteen-sign.js';
+import {courtShoulder} from './cuiyi-shoulder.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 
 const before='-1303,-4935,995,-4926';
@@ -71,32 +72,7 @@ export function sixteenGarden(x,z,X,Z){
     (z<=-501.8&&z>=-505.4||z>=-490.3&&z<=-487.45);
 }
 
-const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
-function shoulder({buf,ground,lin,drawDrain}){
-  const at=(x,u,h)=>[x,ground(x,sixteenAxis(x)+u)+h,sixteenAxis(x)+u];
-  const slab=lin('#c8cacf'),side=lin('#8d897c'),top=lin('#c8bfae');
-  for(let x=left;x<right;x+=.5){
-    const X=x+.5,a=edge(x),b=edge(X),Z=sixteenAxis(x);
-    const lane=buf('lane',x,Z),curb=buf('plain',x,Z);
-    for(let j=0;j<4;j++){
-      const P=(u,v,k)=>at(u,2.24+(v-2.24)*k/4,k?.13:.122);
-      const q=[P(x,a,j),P(x,a,j+1),P(X,b,j+1),P(X,b,j)];
-      lane.quad(...q,up,q.map(([x,,z])=>[x*.21,z*.21]),slab);
-    }
-    curb.quad(at(x,a,.13),at(x,a,-.095),at(X,b,-.095),at(X,b,.13),[0,0,1],uv,side);
-    if(south.some(g=>Math.abs(x+.25-g)<1.26))continue;
-    const h=.218;
-    curb.quad(at(x,a-.012,h),at(x,a+.122,h),at(X,b+.122,h),at(X,b-.012,h),up,uv,top);
-    for(const u of [-.012,.122]){
-      const pts=[at(x,a+u,h),at(X,b+u,h),at(X,b+u,-.06),at(x,a+u,-.06)];
-      curb.quad(...(u>0?pts.reverse():pts),[0,0,Math.sign(u)],uv,side);
-    }
-  }
-  for(const x of [-97.8,-62.32,-22.9,17.47,56.06,80.57]){
-    const u=edge(x)-.62;
-    drawDrain(buf('kerb',x,-493),(a,b)=>at(x+a,u+b,.145));
-  }
-}
+const uv=[[0,0],[0,1],[1,1],[1,0]];
 
 const grey=[.42,.43,.43],white=[.87,.86,.84],black=[.021,.023,.023];
 function parking(){
@@ -125,7 +101,7 @@ export function cuiyiSixteen(W,compact){
   if(!fitted(W.roads[598]))return [];
   if(!compact)sixteenEntrances(W,sixteenAxis,edge);
   sixteenSign(W);
-  shoulder(W);
+  courtShoulder(W,{left,right,axis:sixteenAxis,edge,south,drains:[-97.8,-62.32,-22.9,17.47,56.06,80.57]});
   details(W);
   return parking();
 }

@@ -1,0 +1,26 @@
+# 倚湖湾 5座 and 6座
+
+Ride east along 倚湖路 past [the palms at 5座](../index.html#survey/305.55/923/0/12/79/1.8) and [the ramp at 6座](../index.html#survey/349.1/919/0/7/70/1.86). Turn north [through the parked cars](../index.html#survey/384/921/0/4/74/1.86) and look back [from 环湖南路](../index.html#survey/384/872/180/6/74/1.86). The unnamed connection is road 331 in the ride. Both ends and all four sides of both towers are inside 祈福新邨.
+
+## What the photographs show
+
+* Baidu on 2 May 2017 shows [the two date palms and white 5 marker](https://map.baidu.com/@12616863.62,2610353.52,19z#panoid=09004800121705021554431559B&panotype=street) and [the right side of the lobby](https://map.baidu.com/@12616871.31,2610353.84,19z#panoid=09004800121705021554416899B&panotype=street). A light glass A plaque is fixed to the stone wall. A black and yellow rail rests on striped blocks in front of the hedge. Blue and white cones and a red flower tub mark the eastern end.
+* [The west approach to 6座](https://map.baidu.com/@12616912.22,2610353.38,19z#panoid=09004800121705021554337159B&panotype=street) shows black rails turning towards the steps behind a flowering planter. [The front](https://map.baidu.com/@12616923.29,2610353.29,19z#panoid=09004800121705021554316829B&panotype=street) shows the white marker, the letter B, carved piers, warm entrance lights and rounded corner bays. [Looking into the east garden](https://map.baidu.com/@12616936.27,2610354.41,19z#panoid=09004800121705021554291619B&panotype=street) reveals two pairs of small windows, a globe lamp and the narrower stair balconies.
+* [The southern turn](https://map.baidu.com/@12616951.42,2610357.51,19z#panoid=09004800121705021558532639B&panotype=street) and [the alley looking north](https://map.baidu.com/@12616951.42,2610367.12,19z#panoid=09004800121705021559067019B&panotype=street) show the red paving and four perpendicular spaces on each grass-paver bed. One silver saloon shows its rear. Scooters occupy both verges farther north. [The park end](https://map.baidu.com/@12616951.83,2610407.48,19z#panoid=09004800121705021557401509B&panotype=street) shows another brick surface, striped bollards, a red and white chain and a portable blue 消防通道 禁止停车 notice.
+* The [Esri roof view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [adjacent tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227778/427188) help locate the tower pair. The [shoreline evidence](shore-evidence.md) identifies the western sequence in a Bilibili preview. Neither source resolves the south doors as well as the street photographs.
+
+## Fit and uncertainty
+
+The [site overlay](../yihu-pair-plan.js) keeps the original 1126 and 1128 footprints, 30-storey estimates and crowns. The upper balconies are difficult to count in perspective. The model repeats four glass panels per side for 28 residential tiers above a double-height base. The two south entrances face 倚湖路 at x 305.55 and 355.65. Moving the second door from the side wall leaves a solid return facing the scooter lane. The narrower 6座 forecourt calls for a 1.78 m recess. Both letter plaques fit on the existing shared number sheet.
+
+The camera tracks run several metres south of the game kerbs. [The gardens and street furniture](../yihu-pair-garden.js) follow the game ground and kerbs. Bed lengths, ramp slopes, scroll patterns, colours, tree sizes, exact parking positions and scooter count are estimates. The arrangement reuses 13 existing cars, moves two trees clear of the grass pavers and omits the temporary delivery tricycle. The movable fire-lane barriers leave a central gap for bicycles. The photographs establish a historical arrangement, and parked vehicles and portable barriers can change.
+
+[Regression checks](../tests/yihu-pair.test.mjs) cover the entrance faces, estate boundary, balcony glass, surviving palms, tyre support, car clearances, garden approach and both brick surfaces. Repeat the rides with traffic disabled using [the estate ride tool](../tools/estate-rides.cjs).
+
+```sh
+node --test tests/yihu*.test.mjs tests/shore*.test.mjs tests/tower-entry.test.mjs tests/parking-pose.test.mjs
+SELECT='^(5|19|331)$' QUALITY=compact node tools/estate-rides.cjs
+SELECT='^(5|19|331)$' QUALITY=full node tools/estate-rides.cjs
+```
+
+Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Imagery linked for comparison only.

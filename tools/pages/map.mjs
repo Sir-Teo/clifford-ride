@@ -105,6 +105,7 @@ export function snapshot(){
   buildings.push([hallName,...doorPoint(0,14.5),3,floorsByRoof.length]);
   floorsByRoof.push(3);
   floorsByRoof.push(2); // louvred building on the inside of the 倚湖路 bend
+  floorsByRoof.push(1,1); // the two low roofs between 5座 and 6座
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

@@ -66,6 +66,9 @@ export function laneMarks(r,crossings=[],school=false){
       // are undivided. The white dashes resume by the southern taxi bay.
       if(r.i===621&&r.n==='环湖西路'||r.i===5&&r.n==='环湖南路'&&d>94&&d<136)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      // Leave the painted table opposite the garden walk unstriped.
+      if(r.i===8&&d===376&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
+        r.p.some(([x,z])=>x===-129.7&&z===-338.2))continue;
       let a=d,b=Math.min(d+length,end);
       for(const z of crossings){
         if(b<=z-3.25||a>=z+3.25)continue;
@@ -93,6 +96,22 @@ export function laneMarks(r,crossings=[],school=false){
     marks.push([a-.13,a+.13,l,h]);
   }
   return marks;
+}
+
+// Narrow private lane through 倚湖湾. The centre line stops before the
+// brick junction on the east and leaves a gap over the rubber strip.
+export function yihuMarks(surface,{buf,lin}){
+  const dash=buf('paint',332,920);
+  for(let d=631.72;d<714;d+=4.56){
+    if(d<674&&d+1.45>673)continue;
+    paintRect(dash,surface,d,d+1.45,-.064,.064);
+  }
+  // The parking access has two yellow-edged covers and a break in the line.
+  const edge=buf('plain',327,922),first=edge.nv;
+  for(const [a,b] of [[631.72,664.41],[671.26,714.23]])
+    paintRect(edge,surface,a,b,-2.48,-2.36);
+  const ochre=lin('#e1a938').map(t=>t*32768);
+  for(let i=first;i<edge.nv;i++)edge.C.set(ochre,i*4);
 }
 
 export function paintLanes(buf,r,surface,crossings,school){

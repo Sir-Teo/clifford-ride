@@ -1,9 +1,9 @@
-// Southern lobbies of 倚湖湾 1–3. Recess the broad treads on the
-// two narrow forecourts so the bottom riser meets the mapped footprint.
-export const doorInset=e=>e.yihuDrive?1.78:0;
+// Southern lobbies of 倚湖湾 1–6. Recess the broad treads on the
+// narrow forecourts so the bottom riser meets the mapped footprint.
+export const doorInset=e=>e.yihuDrive&&e.yihuDrive!==1126?1.78:0;
 export function oneDoor(e,box,buf,uv){
   const {x,z,dx,dz,name}=e,angle=Math.atan2(-dz,dx);
-  const inset=doorInset(e),y=inset?e.y+.104:e.base;
+  const inset=doorInset(e),y=e.yihuDrive?e.y+.104:e.base;
   const p=(s,h,d)=>[x+dx*s-dz*(d-inset),y+h,z+dz*s+dx*(d-inset)];
   const b=(m,s,h,d,w,H,D,c)=>box(m,...p(s,h,d),w,H,D,c,angle);
   // Three broad treads and a darker threshold under the recessed doors.
@@ -22,6 +22,14 @@ export function oneDoor(e,box,buf,uv){
   }
   b('metal',0,2.684,.096,6.04,.102,.143,'#ab8d5f');
   b('metal',0,.21,.115,.046,2.53,.082,'#584634');
+  if(e.yihuDrive===1126||e.yihuDrive===1128){
+    // The individual wing letter is on the tiled return right of the door.
+    const d=inset+.066;
+    b('metal',6.52,2.047,d-.036,.533,.533,.054,'#928571');
+    buf('blockNumber',x,z).quad(p(6.276,2.07,d),p(6.764,2.07,d),
+      p(6.764,2.558,d),p(6.276,2.558,d),[-dz,0,dx],uv.get('倚湖湾'+parseInt(name)),[1,1,1]);
+    return;
+  }
   b('metal',-3.718,1.748,2.06,.477,.477,.034,'#706b59');
   buf('blockNumber',x,z).quad(p(-3.935,1.77,2.08),p(-3.501,1.77,2.08),
     p(-3.501,2.204,2.08),p(-3.935,2.204,2.08),[-dz,0,dx],uv.get('倚湖湾'+parseInt(name)),[1,1,1]);

@@ -1,0 +1,183 @@
+// 倚湖路, May 2017. Three wide doors either side of a stone middle
+// section. Across the lane the brown wall has paired high and low vents.
+import {serviceRoofs} from './yihu-service-plan.js';
+import {patch} from './yihu-drive-garden.js';
+import {globe} from './lakeside-verge.js';
+
+const tile='#edece4',iron='#433f38',reveal='#282621',bronze='#645e51';
+const stones=['#c6ae8e','#d0b697','#ead8b9','#d9c6a0','#bda98d','#d2b893'];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+
+function frontage(W,roof,south,compact){
+  const [[a,z0],,[b,z1]]=roof.p,base=roof.lo+.72,h=roof.top-base;
+  const s=south?-1:1,z=south?z0:z1,mid=(a+b)/2,depth=z1-z0,len=b-a;
+  W.tops.push(roof);
+  for(const [i,q] of roof.p.entries())W.walls.push([...q,...roof.p[(i+1)%4]]);
+  // Positive local depth faces the carriageway on both buildings.
+  const box=(x,y,v,w,H,d,c=tile,m='schoolTile')=>W.box(m,x,base+y,z+s*v,w,H,d,c);
+  const part=(x,y,v,w,H,d,c)=>box(x,y,v,w,H,d,c,'metal');
+  box(mid,-.72,-depth/2-.12,len,h+.41,depth-.24,south?'#a18968':tile);
+  box(mid,h-.32,-depth/2,len,.068,depth,'#8a8476','plain');
+  for(const v of [-.104,-depth+.104])box(mid,h-.29,v,len,.29,.208);
+  for(const X of [a+.1,b-.1])box(X,h-.29,-depth/2,.2,.29,depth-.4);
+  if(!south){
+    box(mid,h-.235,-6.18,25.25,.116,3.1,'#a7bda3','plain');
+    for(const side of [-1,1])for(let i=0;i<5;i++){
+      const x=mid+side*(1.2+i*2.25);
+      box(x,h-.128,-6.1,1.22,.048,.85,'#939d8d','metal');
+      part(x,h-.08,-6.1,1.16,.038,.79,'#5a685e');
+    }
+  }
+
+  const B=W.buf('metal',mid,z),N=[0,.514,s*.858];
+  function blades(x,y,w,H,n){
+    const dy=H/n;
+    part(x,y,-.118,w,H,.052,reveal);
+    // A folded front lip leaves the interior recess visible even at
+    // glancing angles. Reverse winding on the return side of the street.
+    for(let j=0;j<n;j++){
+      const bottom=base+y+j*dy;
+      const p=(u,d,v)=>[x+u*s*w*.5,bottom+d,z+s*v];
+      B.quad(p(-1,0,.013),p(1,0,.013),p(1,dy*.74,-.039),p(-1,dy*.74,-.039),
+        N,uv,W.lin(south?'#827965':j%3?'#8c8575':'#998e7b'));
+    }
+  }
+  function door(x,w,i){
+    const label=i%2?1:-1,colour=south?'#aaa18a':'#80796e';
+    const apron=W.ground(x,z+s*.44)+.105-base;
+    box(x,apron,.126,w+.23,Math.max(.065,.043-apron),.718,'#a39b89','plain');
+    part(x,.018,-.19,w+.11,3.101,.137,iron);
+    for(const sign of [-1,1]){
+      const u=x+sign*w/4,span=w/2-.061;
+      part(u,1.06,-.055,span,1.033,.078,colour);
+      blades(u,.09,span,.94,compact?9:11);
+      blades(u,2.104,span,.944,compact?9:11);
+      for(const y of [.041,1.034,2.077,3.043])part(u,y,.017,span,.041,.045,bronze);
+    }
+    for(const t of [-.5,0,.5])part(x+w*t,.035,.013,.046,3.075,.053,iron);
+    if(south){
+      blades(x,3.17,w,.395,5);
+      part(x,3.16,.015,.043,.42,.068,bronze);
+    }
+    part(x,1.439,.074,.448,.051,.078,iron);
+    part(x+.053,1.352,.115,.043,.134,.065,reveal);
+    part(x+.055,1.304,.132,.073,.091,.063,'#9e7d42');
+    // The small lettering cannot be resolved. Keep the contrasting
+    // bands and warning colour without attributing any room numbers.
+    const u=x+label*w*.234,L=Math.min(.513,w*.394);
+    part(u,1.514,.026,L,.43,.039,'#eba925');
+    for(const j of [0,1,2])part(u,1.578+j*.132,.049,L*(j===1?.535:.79),j===1?.044:.023,.009,iron);
+    if(!south){
+      const X=x-w/2-.269;
+      part(X,1.67,.026,.369,.18,.06,'#746f66');
+      part(X,1.735,.061,.258,.041,.012,reveal);
+    }
+  }
+  function vent(x,w,y,H){
+    part(x,y-.044,-.168,w+.112,H+.101,.12,bronze);
+    blades(x,y,w,H,Math.round(H*9));
+    if(south)part(x,y,.013,.032,H,.041,bronze);
+  }
+  if(!south){
+    // Six short visors and a single long one. Buff masonry continues
+    // above the piers between them as small vertical inlays.
+    for(const [i,x] of [319.16,322.085,325.02,328.97,331.88,333.64,336.02,339.02,342.05].entries()){
+      const centre=i>=3&&i<=5;
+      if(!centre||i===4){
+        const span=centre?8.07:2.263;
+        const u=centre?mid:x;
+        box(u,3.155,.162,span,.141,.85);
+        box(u,3.125,.482,span,.048,.152,'#aba394','plain');
+      }
+      door(x,centre?i===4?1.32:1.116:1.967,i);
+    }
+    for(const [x,w] of [[318,.8],[320.62,.79],[323.55,.846],[326.356,.576],[334.79,.319],
+      [337.52,.881],[340.54,.896],[343.344,.512]])box(x,-.53,-.164,w,4.4,.325);
+    for(const [x,w] of [[326.66,1.696],[328.355,.046],[329.59,1.567],[332.625,.414],[334.26,.463]]){
+      const n=Math.ceil(w/.432);
+      for(let i=0;i<n;i++)for(let j=0;j<9;j++){
+        const X=x+w*(i+.5)/n;
+        box(X,j*.355,-.17,w/n-.004,.351,.165,stones[(i*5+j*2+Math.floor(x))%6],'plain');
+      }
+    }
+    for(const x of [327.42,330.39])vent(x,.89,1.913,1.116);
+    for(const x of [320.59,323.56,326.32,334.82,337.59,340.56]){
+      box(x,.01,-.082,.325,3.903,.176,stones[1],'plain');
+      box(x,3.883,.027,.425,.22,.115);
+    }
+    box(mid,3.306,-.093,len,.79,.223);
+  }else{
+    box(mid,3.629,.094,len,.159,.794);
+    box(mid,3.793,-.12,len,.584,.269,'#b59a76');
+    for(const X of [316.332,319.726,323.145,326.833,330.558,334.623])
+      box(X,-.368,-.145,.647,4.325,.346);
+    for(const [i,x] of [317.497,321.977,325.08,328.266,332.436,333.674].entries())
+      door(x,i===5?1.034:1.215,i);
+    for(const x of [318.817,320.739,324.17,327.378,329.577,331.568]){
+      const w=x===327.378?.372:.877;
+      vent(x,w,.28,.912);
+      vent(x,w,2.303,.914);
+    }
+    // Two notice sheets with a blue divider under the trees.
+    part(325.976,1.29,-.092,.666,1.04,.032,'#e6dbc0');
+    for(const y of [1.756,2.271])part(325.976,y,-.064,.663,.056,.038,'#264b74');
+    for(let j=0;j<8;j++)part(325.976,1.395+.111*j,-.058,j%2?.463:.372,.018,.021,bronze);
+  }
+}
+
+function bins({box,ground,solid}){
+  for(const [i,x] of [336.012,336.644,337.273].entries()){
+    const z=916.52+.057*i,H=ground(x,z)+.119,h=i===2?.731:.898;
+    const col=i===1?'#2c3137':'#174f98';
+    box('plain',x,H+.082,z,.46,h-.103,.522,col);
+    box('plain',x,H+h-.15,z,.523,.136,.562,col);
+    box('plain',x,H+h-.016,z,.541,.067,.597,col);
+    box('plain',x,H+h+.047,z-.19,.355,.045,.086,iron);
+    box('plain',x,H+h*.677,z+.274,.117,.08,.027,'#c4c1ac');
+    box('metal',x,H+.143,z+.262,.131,.052,.111,iron);
+    for(const s of [-1,1])box('metal',x+s*.228,H,z-.181,.077,.153,.166,iron);
+    solid(x,z,.512,.566);
+  }
+}
+
+export function yihuService(W,compact){
+  const items=[];
+  serviceRoofs(W.ground).forEach((roof,i)=>frontage(W,roof,i===1,compact));
+  patch(W,330.625,915.041,26.95,4.278,[.395,.367,.332]);
+  patch(W,325.465,924.605,19.17,3.93,[.337,.309,.257]);
+  patch(W,338.36,925.94,6.62,6.6,[.327,.303,.236]);
+  for(let j=0;j<17;j++)for(let i=0;i<18;i++){
+    const x=335.283+i*.36+(j%2)*.095,z=922.844+j*.384;
+    const p=(u,v)=>[x+u,W.ground(x+u,z+v)+.127,z+v];
+    W.buf('plain',x,z).quad(p(-.128,0),p(0,.137),p(.128,0),p(0,-.137),[0,1,0],uv,[.106,.133,.052]);
+  }
+  for(const x of [335.449,338.149,341.31]){
+    const y=W.ground(x,922.985)+.12;
+    for(let i=0;i<6;i++)W.cyl('metal',x,y+i*.147,922.985,.066,.148,i%2?'#dba339':iron,8);
+    W.solid(x,922.985,.139,.139);
+  }
+  for(const x of [336.716,339.753]){
+    const y=W.ground(x,923.033)+.123;
+    W.cyl('plain',x,y,923.033,.366,.021,'#daab3b',20);
+    W.cyl('metal',x,y+.018,923.033,.284,.012,iron,20);
+  }
+  for(const [x,X,z,d] of [[317.78,320.19,915.97,.788],[322.98,335.24,914.487,.75],
+    [336.095,338.057,914.512,.792],[339.983,343.56,914.614,.891],
+    [315.99,317.92,923.37,1.165],[320.36,330.155,923.37,1.165],[332.15,335.036,923.37,1.165]]){
+    const n=Math.ceil((X-x)/.621);
+    patch(W,(x+X)/2,z,X-x,d,[.164,.117,.076],'plain',.137);
+    for(let i=0;i<n;i++){
+      const a=x+(X-x)*(i+.5)/n,b=z+.068*Math.sin(i*1.8),purple=z>920&&(a<321.43||a>327.83);
+      items.push({x:a,z:b,k:2,lift:.15,s:.94+.13*Math.sin(a*6),c:purple?[.282,.082,.09]:[.503,.704,.327]});
+    }
+    for(const s of [-1,1])patch(W,(X+x)/2,z+s*d/2,X-x,.097,[.451,.408,.343],'plain',.152);
+  }
+  for(const [x,z] of [[342.425,914.485],[317.13,923.35],[321.665,923.39],[325.773,923.46],[329.344,923.364],[333.638,923.43]])
+    items.push({x,z,k:0,crown:x>340?0:1,lift:.137,s:x>340?.568:.781});
+  globe(W,318.53,915.84);
+  globe(W,330.182,914.465);
+  globe(W,343.536,914.482);
+  bins(W);
+  items.push({x:331.14,z:924.553,k:5,s:1.184,c:[.023,.022,.018]});
+  return items;
+}

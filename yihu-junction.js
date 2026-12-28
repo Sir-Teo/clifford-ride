@@ -50,17 +50,28 @@ export function yihuVerge({x,z,k}){
   return x>=229&&x<233&&z>861&&z<866||x>244&&x<249&&z>858&&z<861;
 }
 const apron=[[219.8,250.6,865.6,874.6],[233.1,242.1,854.7,865.6],[225.15,230.65,874.6,879.4]];
+const north=[[376.94,391.77,865.7,874.7],[381.25,386.75,874.7,877.4]];
+const south=[[377.06,390.99,917.15,922.65],[381.25,386.75,915.1,917.15]];
+export function pairBrick(site){
+  layBrick(site,north);
+  layBrick(site,south);
+}
 export function yihuBrickLift(x,z){
+  if(x>=376.94&&x<=391.77){
+    if(z<865.7||z>922.65)return 0;
+    return (z<900?north:south).some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b)?yihuBrickHeight(x,z):0;
+  }
   if(x<219.8||x>250.6||z<854.7||z>879.4)return 0;
   return apron.some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b)?yihuBrickHeight(x,z):0;
 }
 function yihuBrickHeight(x,z){
+  if(x>376)return z>900?.164:.18-.023*Math.max(0,Math.min(1,(z-874.7)/2.7));
   return .18-.023*Math.max(0,Math.min(1,(z-874.6)/2));
 }
-export function layBrick({ground,buf,mats,rng}){
+export function layBrick({ground,buf,mats,rng},rects=apron){
   if(!mats.yihuBond)mats.yihuBond=herringbone(rng);
-  const batch=buf('yihuBond',237.6,870.1);
-  for(const [l,r,a,b] of apron){
+  const [x,X,z,Z]=rects[0],batch=buf('yihuBond',(x+X)/2,(z+Z)/2);
+  for(const [l,r,a,b] of rects){
     const cols=Math.ceil(r-l),rows=Math.ceil(b-a);
     const point=(i,j)=>{
       const x=l+(r-l)*i/cols,z=a+(b-a)*j/rows;

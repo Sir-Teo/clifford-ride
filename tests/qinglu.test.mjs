@@ -73,7 +73,7 @@ test('all 588 plans have a primary stair, matching level and independent window 
     const {luyi,p,lo}=t,door=luyi?.door||t.walkup,F=luyi?4:5;
     assert.ok(door,'door at '+t.i);
     const walls=qingluPlan(p,t);
-    assert.equal(walls.flatMap(w=>w.cells).filter(k=>k==='stair').length,[50,51,52,847,848,849].includes(t.i)?2:1);
+    assert.equal(walls.flatMap(w=>w.cells).filter(k=>k==='stair').length,[50,51,52,63,64,65,77,78,79,847,848,849].includes(t.i)?2:1);
     assert.equal(walls[door.edge].cells[door.bay],'stair');
     if(!luyi){
       assert.equal(walls[door.edge].cells.filter(k=>k==='balcony').length,2);

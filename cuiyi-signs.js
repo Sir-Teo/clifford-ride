@@ -1,0 +1,37 @@
+// The signs on 十二街 face the opposite way to those on 十三街.
+import {straightAhead,speed20} from './aqu-corner.js';
+import {noEntry} from './garden-traffic.js';
+
+export function courtSigns(W,s){
+  if(!s?.axis)return;
+  for(const dir of [-1,1]){
+    const x=dir>0?91:-118,z=s.axis(x)-dir*3.18,y=W.ground(x,z);
+    const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=dir*Math.PI/2;
+    for(const side of [-1,1])
+      W.cyl('metal',x,y-.1,z+side*.073,.031,2.61,'#263432',9);
+    W.solid(x,z,.07,.21);
+    if((dir>0)===(s.i===596)){
+      noEntry(W,x+dir*.069,y+2.33,z,turn);
+      // Both exit views show the corners of a triangular backing plate.
+      // The opposite face is hidden, so leave it unlettered.
+      for(const normal of [-dir,dir]){
+        for(const [u,h] of [[-.465,.35],[.465,.35],[0,-.427]])
+          metal.v(x-dir*.042,y+2.33+h,z+u,normal,0,0,0,0,...silver);
+        metal.tri(metal.nv-3,metal.nv-2,metal.nv-1);
+      }
+      continue;
+    }
+    for(const [h,w,draw] of [[2.6,.72,straightAhead],[1.875,.676,speed20]]){
+      const X=x+dir*.055,Y=y+h;
+      W.sign?.('',X+dir*.012,Y,z,turn,w,w,{draw,streetPlate:true,pixelsPerMetre:190,day:.05,glow:.16});
+      const center=metal.v(X,Y,z,-dir,0,0,0,0,...silver);
+      for(let j=0;j<=32;j++){
+        const a=Math.PI*j/16;
+        const k=metal.v(X,Y+w*.5*Math.sin(a),z+w*.5*Math.cos(a),-dir,0,0,0,0,...silver);
+        if(j)metal.tri(center,k-1,k);
+      }
+      for(const d of [-.146,.146])
+        W.box('metal',x+dir*.031,Y+d,z,.049,.036,.458,'#676e6c');
+    }
+  }
+}

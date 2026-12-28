@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import world from '../data/world.json' with {type:'json'};
+import map from '../data/map.json' with {type:'json'};
+import {serviceRings,servicePlan,serviceLift,serviceRoofs,serviceClear} from '../yihu-service-plan.js';
+import {yihuService} from '../yihu-service.js';
+import {yihuMarks} from '../road-markings.js';
+import {speedHumps} from '../speed-humps.js';
+import {mapFootprints} from '../ride-charts.js';
+import {lowBlocks} from '../yihu-plan.js';
+import {blocksTravelLane,roadIndex} from '../navigation.js';
+
+W.setData(world);
+W.prepRoads();
+const {roads,D,ground}=W,r=roads[19],{roadH}=roadIndex(roads);
+const area=[W.pts(D.estate[0]),W.pts(world.zones.find(t=>t[0]==='祈福新邨倚湖湾')[3])];
+function check(x,z){
+  for(const p of area)assert.ok(W.inside(p,x,z),[x,z].join());
+}
+test('both additional roofs remain in 祈福新邨 and 倚湖湾 between the existing apartment rows',()=>{
+  const existing=[1126,1128].map(i=>W.pts(D.buildings[i][4])).concat(lowBlocks.map(t=>t.p));
+  assert.deepEqual(mapFootprints(W).slice(-2),serviceRings);
+  assert.deepEqual(map.footprints.slice(-2),serviceRings);
+  assert.deepEqual(map.D.floorsByRoof.slice(-2),[1,1]);
+  for(const {p,name} of serviceRoofs(ground)){
+    assert.equal(name,'');
+    for(const [i,[x,z]] of p.entries()){
+      const [X,Z]=p[(i+1)%4];
+      for(let j=0;j<=100;j++){
+        const u=x+(X-x)*j/100,v=z+(Z-z)*j/100;
+        check(u,v);
+        assert.ok(!existing.some(poly=>W.inside(poly,u,v)));
+        assert.ok(W.roadGap(u,v)>3.6);
+        assert.ok(serviceClear({x:u,z:v,k:0}));
+      }
+    }
+  }
+});
+
+test('the occupied parallel bays and the van on grass pavers leave the through lane clear',()=>{
+  assert.equal(servicePlan(D),D);
+  const changed={...D,yihuService:null};
+  assert.equal(servicePlan(changed),changed);
+  const cars=D.yihuService.cars;
+  assert.equal(cars.length,4);
+  const cut=W.kerbCuts(D.bays);
+  for(const row of cars){
+    const [a,b,,yaw]=row,x=a/10,z=b/10;
+    assert.ok(D.items.includes(row)&&D.yihuDrive.paint.has(row));
+    assert.equal(serviceLift(x,z),.12);
+    assert.ok(!blocksTravelLane(x,z,roadH,yaw/100));
+    assert.ok(cut(x,z>920?922.65:917.15,r,.01));
+    for(const u of [-.924,.924])for(const v of [-2.265,2.265]){
+      const X=x+u*Math.cos(yaw/100)+v*Math.sin(yaw/100),Z=z+v*Math.cos(yaw/100)-u*Math.sin(yaw/100);
+      check(X,Z);
+      assert.ok(W.roadGap(X,Z)>.1);
+      assert.ok(serviceLift(X,Z));
+    }
+  }
+  assert.ok(!D.bays.some(([x,z])=>x>2790&&x<3440&&z===9169));
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' louvred leaves and planting respect the lane edge',()=>{
+  const tops=[],walls=[],cells={},boxes=[];
+  const checkPart=(_,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
+  const env={...W,tops,walls,buf:m=>cells[m]??=new W.Buf(),ball:checkPart,cyl:checkPart,
+    box:(m,x,y,z,w,h,d,c)=>{
+      assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y));
+      for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])check(x+u,z+v);
+      boxes.push({x,z,c});
+    },solid:(x,z)=>assert.ok(W.roadGap(x,z)>.25)};
+  const items=yihuService(env,compact);
+  assert.deepEqual(tops,serviceRoofs(ground));
+  assert.equal(walls.length,8);
+  const plates=boxes.filter(t=>t.c==='#eba925');
+  assert.deepEqual([plates.filter(t=>t.z<920).length,plates.filter(t=>t.z>920).length],[9,6]);
+  assert.equal(items.filter(t=>t.k===5).length,1);
+  assert.equal(items.filter(t=>t.k===0).length,6);
+  for(const {x,z} of items){
+    check(x,z);
+    assert.ok(W.roadGap(x,z)>.51&&!serviceRings.some(p=>W.inside(p,x,z)));
+  }
+  assert.ok(cells.metal.nv>2100);
+  for(const b of Object.values(cells)){
+    assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
+    assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
+  }
+});
+
+test('the centre dashes skip the rubber strip and the yellow edge stops at the van access',()=>{
+  const strip=speedHumps(roads,roadH,[]).find(t=>t.r===r);
+  assert.equal(strip.count,8);
+  assert.ok(!speedHumps(roads,roadH,[[strip.x,strip.z,3]]).some(t=>t.r===r));
+  const batch=new W.Buf(),cols=[[-2.75],[0],[2.75]],stations=[],cells={};
+  for(let d=630;d<=717;d+=3){
+    const [x,z]=W.at(r,d);
+    stations.push(d);
+    for(const [v] of cols)batch.v(x,ground(x,z-v),z-v,0,1,0,0,0,1,1,1);
+  }
+  yihuMarks({batch,first:0,stations,cols},{buf:m=>cells[m]??=new W.Buf(),lin:W.lin});
+  for(const [m,b] of Object.entries(cells)){
+    assert.ok(b.nv>90);
+    for(let j=0;j<b.ni;j+=3){
+      const X=Array.from(b.I.slice(j,j+3),i=>b.P[i*3]);
+      if(m==='paint')assert.ok(Math.max(...X)<strip.x-.45||Math.min(...X)>strip.x+.45);
+      else assert.ok(Math.min(...X)>341.67||Math.max(...X)<335.05);
+    }
+  }
+});

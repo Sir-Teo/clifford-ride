@@ -128,6 +128,14 @@ export function speedHumps(roads,roadH,crossings){
       Math.abs((b-z)*tx-(a-x)*tz)>R+half+2))
       strips.push({x,z,tx,tz,half,count:7,point,r:school,d,offset,table:true});
   }
+  // Between the two louvred buildings on 倚湖路, alongside the estate car.
+  const alley=roads[19];
+  if(D.yihuService&&alley?.n==='倚湖路'&&alley.w===5.5){
+    const d=673.5,half=2,[x,z,tx,tz]=at(alley,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(Math.hypot(x-332.7,z-919.9)<.05&&crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:8,point,r:alley,d});
+  }
   strips.push(...gateTables(roads,crossings));
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   strips.push(...luyiTables(roads,crossings));

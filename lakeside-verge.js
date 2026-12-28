@@ -215,7 +215,7 @@ export function lakesideVerge(W){
   return sideScooters();
 }
 
-function globe(W,x,z){
+export function globe(W,x,z){
   const {ground,cyl,solid}=W,Y=ground(x,z);
   cyl('metal',x,Y-.12,z,.094,1.01,dark,9,.064);
   cyl('metal',x,Y+.85,z,.048,2.1,dark,9);

@@ -3,6 +3,7 @@
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
 import {fifteenSigns} from './fifteen-signs.js';
 import {luyi25} from './luyi-25.js';
+import {courtShoulder} from './cuiyi-shoulder.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 
 const before='-1300,-4306,992,-4297';
@@ -76,41 +77,9 @@ export function cuiyiFifteen(W,compact){
   if(!isFifteenStreet(W.roads[597]))return [];
   if(!compact)courtEntrances(W,fifteenAxis,fifteenEdge,597);
   fifteenSigns(W);
-  shoulder(W);
+  courtShoulder(W,{left,right,axis:fifteenAxis,edge:fifteenEdge,north,drains:[-115.25,-82.4,-38,5.5,37.2,66.4,88.15]});
   details(W);
   return [...parking(),...canopy()];
-}
-
-function shoulder({buf,ground,lin,drawDrain}){
-  const at=(x,u,h)=>{
-    const z=fifteenAxis(x)-u;
-    return [x,ground(x,z)+h,z];
-  };
-  const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
-  const slab=lin('#c8cacf'),side=lin('#918b7e'),top=lin('#cac4b2');
-  // Sample the surface at half-metre intervals so the concrete drains
-  // with the roadway, including the change in width near the stairs.
-  for(let x=left;x<right;x+=.5){
-    const X=x+.5,a=fifteenEdge(x),b=fifteenEdge(X),z=fifteenAxis(x)-4;
-    const lane=buf('lane',x,z),curb=buf('plain',x,z);
-    const P=(u,v,k)=>at(u,2.24+(v-2.24)*k/4,k?.13:.122);
-    for(let j=0;j<4;j++){
-      const q=[P(x,a,j),P(X,b,j),P(X,b,j+1),P(x,a,j+1)];
-      lane.quad(...q,up,q.map(([x,,z])=>[x*.21,z*.21]),slab);
-    }
-    curb.quad(at(x,a,.13),at(X,b,.13),at(X,b,-.095),at(x,a,-.095),[0,0,-1],uv,side);
-    if(north.some(g=>Math.abs(x+.25-g)<1.29))continue;
-    const h=.216;
-    curb.quad(at(x,a-.012,h),at(X,b-.012,h),at(X,b+.122,h),at(x,a+.122,h),up,uv,top);
-    for(const u of [-.012,.122]){
-      const pts=[at(x,a+u,h),at(X,b+u,h),at(X,b+u,-.06),at(x,a+u,-.06)];
-      curb.quad(...(u<0?pts.reverse():pts),[0,0,-Math.sign(u)],uv,side);
-    }
-  }
-  for(const x of [-115.25,-82.4,-38,5.5,37.2,66.4,88.15]){
-    const u=fifteenEdge(x)-.42;
-    drawDrain(buf('kerb',x,-435),(a,b)=>at(x+a,u-b,.145));
-  }
 }
 
 function parking(){

@@ -20,6 +20,12 @@ function outside(p,i){
   return Array.from({length:p.length-2},(_,j)=>p[(i+2+j)%p.length]);
 }
 
+// Street -> [garden path, east-facing group of three street thresholds].
+const pairedApproaches=new Map([
+  [595,[579,14.05,46.1,78.15]], [596,[578,13.5,45.55,77.6]],
+  [597,[577,13.4,45.45,77.5]], [598,[576,14.15,46.2,78.25]]
+]);
+
 function facade(p,seams,roads){
   const faces=[];
   for(const edge of seams){
@@ -43,17 +49,16 @@ function facade(p,seams,roads){
   // Three eastern pairs on each street have a path entrance and a
   // photographed street entrance. Keep the path as their primary approach.
   const streetFace=faces.find(f=>{
-    if(f.dz!==0||f.dx>=0||f.roadIndex!==598&&f.roadIndex!==597)return false;
-    const centers=f.roadIndex===598?[14.15,46.2,78.25]:[13.4,45.45,77.5];
+    const row=pairedApproaches.get(f.roadIndex);
+    if(!row||f.dz!==0||f.dx>=0)return false;
     const mid=(p[f.edge][0]+p[(f.edge+1)%p.length][0])/2;
-    return centers.some(x=>Math.abs(mid-x)<.02);
+    return row.slice(1).some(x=>Math.abs(mid-x)<.02);
   });
-  const other=streetFace&&faces.find(f=>f.roadIndex===(streetFace.roadIndex===598?576:577));
+  const other=streetFace&&faces.find(f=>f.roadIndex===pairedApproaches.get(streetFace.roadIndex)[0]);
   if(other)faces.unshift(...faces.splice(faces.indexOf(other),1));
   const {edge,roadIndex,street,dx,dz,width}=faces[0];
   return {group:'cuiyi',frontEdge:edge,frontEdges:[...new Set(faces.map(f=>f.edge))],
-    street,roadIndex,dx,dz,width,seams,faces,...(other?{
-      [streetFace.roadIndex===598?'sixteenEdge':'fifteenEdge']:streetFace.edge}:{})};
+    street,roadIndex,dx,dz,width,seams,faces,...(other?{courtEdge:streetFace.edge}:{})};
 }
 
 export function cuiyiIndex(buildings,roads){

@@ -43,7 +43,7 @@ function eighth(g,w,h){
   text(g,'E I G H T H',149,79,19,white,'sans-serif');
 }
 
-function forward(g,w,h){
+export function straightAhead(g,w,h){
   g.scale(w/100,h/100);
   function disc(r,c){
     g.beginPath();g.arc(50,50,r,0,2*Math.PI);g.fillStyle=c;g.fill();
@@ -56,7 +56,7 @@ function forward(g,w,h){
 
 // The lower disc resolves to a black 20 with a red rim in the native
 // Eighth Street photograph. Its position is relative to the blue arrow.
-function limit(g,w,h){
+export function speed20(g,w,h){
   g.scale(w/100,h/100);
   for(const [r,color] of [[50,steel],[49,'#c83d2d'],[42,'#f1eee1']]){
     g.beginPath();g.arc(50,50,r,0,2*Math.PI);g.fillStyle=color;g.fill();
@@ -150,7 +150,7 @@ export function fuxiangCorner(env,n,x,z){
     // Both discs face the junction, perpendicular to the nameplates.
     const A=x-2.25,B=z-.18,C=foot(A,B,.052);
     cyl('metal',A,C-.15,B,.042,2.845,green,12);
-    for(const [h,d,draw] of [[2.39,.74,forward],[1.664,.67,limit]]){
+    for(const [h,d,draw] of [[2.39,.74,straightAhead],[1.664,.67,speed20]]){
       sign('',A-.064,C+h,B,-Math.PI/2,d,d,{draw,glow:.15,day:.05,streetPlate:true});
       sign('',A-.045,C+h,B,Math.PI/2,d,d,{draw(g,w,h){
         g.beginPath();g.arc(w/2,h/2,w/2,0,Math.PI*2);g.fillStyle=steel;g.fill();

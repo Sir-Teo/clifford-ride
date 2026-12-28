@@ -2,6 +2,7 @@
 // selection as the game. No renderer, network access or external packages.
 import test from 'node:test';
 import {gardenWalk} from '../haiqing-walk.js';
+import {garden578} from '../cuiyi-walk.js';
 import {roadFollower} from '../follower.js';
 import {key,buildGraph,distances} from '../tools/route_graph.mjs';
 import assert from 'node:assert/strict';
@@ -62,9 +63,17 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],[78,-461.3]);
     // Preserve both junctions when following the walk between rear gardens.
     if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));
+    if(i===578)expected.splice(1,0,...garden578.slice(1,-1));
     // The centre of 绿怡一街 runs between the four-storey rows.
     if(i===585)expected.splice(1,0,[-97.5,57.7],[-93.8,56.7],[-83.6,51.4],[-80,50],[-76,49.4],
       [-71.1,49.2],[-41.3,49],[49,48.9],[93.9,48.6]);
+    // The south parking rows on Twelfth and Thirteenth turn in opposite directions.
+    if(i===595)expected.splice(1,0,[-124,-307.3],[-119,-308.1],[-110.5,-311.6],[-107.3,-312.3],
+      [-104.8,-312.5],[-14,-312.5],[-4,-311.4],[84,-311.4],[86.2,-311.2],[88.1,-310.6],
+      [93.1,-308.1],[95.4,-307.1],[97.2,-306.5]);
+    if(i===596)expected.splice(1,0,[-124,-369.1],[-119.4,-369.8],[-111.6,-373],[-108,-373.8],
+      [-105.5,-374],[-14,-374],[-4,-373.1],[84,-373.1],[86.3,-372.8],[88.5,-372.1],
+      [93,-369.9],[95.3,-368.9],[97.2,-368.3]);
     // The north parking strip leaves a narrow south garden at the east end.
     if(i===597)expected.splice(1,0,[-124.5,-430.6],[-116,-431.1],[-14,-431.1],[-4,-431.8],
       [88.2,-431.8],[90.3,-431.6],[92.9,-430.9],[95.8,-430],[97.4,-429.7]);

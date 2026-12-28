@@ -57,7 +57,7 @@ test('the thirteen paired blocks include the street faces of all three eastern p
   assert.equal(compact.tops.length,15); // one additional home is across path 576
   const path=compact.tops.filter(t=>t.cuiyi?.roadIndex===577);
   assert.deepEqual(path.map(t=>t.bi),[847,848,849]);
-  assert.ok(path.every(t=>t.walkup.nz>0&&t.cuiyi.fifteenEdge!==t.walkup.edge));
+  assert.ok(path.every(t=>t.walkup.nz>0&&t.cuiyi.courtEdge!=null&&t.cuiyi.courtEdge!==t.walkup.edge));
   const check=site();
   check.tops=compact.tops;
   const entries=courtEntrances(check,fifteenAxis,fifteenEdge,597);

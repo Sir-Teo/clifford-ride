@@ -14,7 +14,7 @@ W.setData(data);
 W.prepRoads();
 const {D,roads,ground}=W,estate=W.pts(D.estate[0]);
 const entries=shoreEntries({...W,compact:true,towerTops:structuredClone(roofs)});
-const towers=entries.filter(t=>t.lobby.yihuDrive);
+const towers=entries.filter(t=>[1125,1127].includes(t.lobby.yihuDrive));
 const {cars,paint}=D.yihuDrive;
 const parked=cars.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
 const {roadH}=roadIndex(roads);

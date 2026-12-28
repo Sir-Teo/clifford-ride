@@ -57,7 +57,7 @@ test('the fourteen portals include the street faces of all three eastern path en
   assert.equal(compact.tops.length,15); // one additional home is across path 576
   const path=compact.tops.filter(t=>t.cuiyi.roadIndex===576);
   assert.deepEqual(path.map(t=>t.bi),[50,51,52]);
-  assert.ok(path.every(t=>t.walkup.nz>0&&t.cuiyi.sixteenEdge!==t.walkup.edge));
+  assert.ok(path.every(t=>t.walkup.nz>0&&t.cuiyi.courtEdge!=null&&t.cuiyi.courtEdge!==t.walkup.edge));
   const check=site();
   check.tops=compact.tops;
   const entries=sixteenEntrances(check,sixteenAxis,sixteenEdge);

@@ -4,7 +4,7 @@ import {crest,digit} from './yihu-one-garden.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const chalk=[.866,.831,.794],iron='#242525',kerb=[.286,.252,.223];
 
-function patch({ground,buf},x,z,w,d,col,material='lane',h=.12){
+export function patch({ground,buf},x,z,w,d,col,material='lane',h=.12){
   const tile=buf(material,x,z),n=Math.ceil(w),m=Math.ceil(d);
   const point=(i,j)=>{
     const u=x+w*(i/n-.5),v=z+d*(j/m-.5);
@@ -16,7 +16,7 @@ function patch({ground,buf},x,z,w,d,col,material='lane',h=.12){
   }
 }
 
-function chain({ground,cyl,box,walls,buf},a,b,z,red=false){
+export function chain({ground,cyl,box,walls,buf},a,b,z,red=false,reverse=false){
   const span=b-a,B=buf('metal',a,z);
   for(const x of [a,b]){
     const y=ground(x,z)+.105;
@@ -28,8 +28,11 @@ function chain({ground,cyl,box,walls,buf},a,b,z,red=false){
     const t=i/16,x=a+t*span;
     return [x,ground(x,z)+.697-.139*4*t*(1-t)+h,z];
   };
-  for(let i=0;i<16;i++)B.quad(p(i,0),p(i+1,0),p(i+1,.021),p(i,.021),
-    [0,0,1],uv,red&&i%4<2?[.624,.071,.056]:chalk);
+  for(let i=0;i<16;i++){
+    const pts=[p(i,0),p(i+1,0),p(i+1,.021),p(i,.021)],c=red&&i%4<2?[.624,.071,.056]:chalk;
+    B.quad(...pts,[0,0,1],uv,c);
+    if(reverse)B.quad(...pts.reverse(),[0,0,-1],uv,c);
+  }
   walls.push([a,z,b,z]);
 }
 
@@ -103,20 +106,24 @@ function corner({box,buf,ground,cyl,ball,walls}){
   }
 }
 
-function parking(W,items){
+export function pavers(W,x,z){
   const {buf,ground}=W;
+  patch(W,x,z,5.526,10.875,[.332,.306,.237]);
+  // Small staggered grass-filled voids on the two concrete beds. Sample
+  // the same local slope as the lane surface under each tyre.
+  const B=buf('plain',x,z);
+  for(let j=0;j<31;j++)for(let i=0;i<15;i++){
+    const u=x+(i-7)*.351+(j%2?-.087:.087),v=z+(j-15)*.349;
+    const p=(a,b)=>[u+a,ground(u+a,v+b)+.126,v+b];
+    B.quad(p(-.116,0),p(0,.125),p(.116,0),p(0,-.125),up,uv,
+      (i+3*j)%4?[.112,.124,.058]:[.14,.086,.055]);
+  }
+}
+
+function parking(W,items){
   for(const s of [-1,1]){
     const x=227.9+s*5.457;
-    patch(W,x,907.55,5.526,10.875,[.332,.306,.237]);
-    // Small staggered grass-filled voids on the two concrete beds. Sample
-    // the same local slope as the lane surface under each tyre.
-    const B=buf('plain',x,907);
-    for(let j=0;j<31;j++)for(let i=0;i<15;i++){
-      const u=x+(i-7)*.351+(j%2?-.087:.087),v=907.55+(j-15)*.349;
-      const p=(a,b)=>[u+a,ground(u+a,v+b)+.126,v+b];
-      B.quad(p(-.116,0),p(0,.125),p(.116,0),p(0,-.125),up,uv,
-        (i+3*j)%4?[.112,.124,.058]:[.14,.086,.055]);
-    }
+    pavers(W,x,907.55);
     // The row ends short of the pedestrian turning space and the 20 disc.
     const X=x+.619*s;
     chain(W,X-2.25,X+2.25,916.736);

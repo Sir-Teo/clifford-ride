@@ -51,7 +51,7 @@ export function compactCuiyiPairs(W,tops,pairs,[left,right,north,south]){
     compactWalkupShell(W,t,cuiyiRoof);
     // The south gardens stop at the hedge walk and its staggered beds.
     // 十六街 draws the white piers and garden screens at measured setbacks.
-    if(t.cuiyi.roadIndex!==597&&t.cuiyi.roadIndex!==598&&(t.cuiyi.roadIndex!==599||t.walkup.nz>0||t.walkup.x> -30))
+    if((t.cuiyi.roadIndex<595||t.cuiyi.roadIndex>598)&&(t.cuiyi.roadIndex!==599||t.walkup.nz>0||t.walkup.x> -30))
       compactWalkupGarden(W,t);
   }
   qingluDoors(plans,W);
@@ -176,11 +176,15 @@ function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
     }
   }
   // A red hydrant sits just outside the south wing, facing the parking row.
-  const x=92.48,z=-455.9,y=ground(x,z),red='#bb2923';
+  cuiyiHydrant({ground,cyl,box,solid},92.48,-455.9);
+}
+
+export function cuiyiHydrant({ground,cyl,box,solid},x,z,dir=1){
+  const y=ground(x,z),red='#bb2923';
   for(const [base,r,h,R] of [[0,.14,.18,.14],[.18,.087,.59,.087],[.3,.115,.04,.115],
     [.71,.131,.055,.131],[.765,.119,.1,.047],[.865,.039,.046,.039]])
     cyl('metal',x,y+base,z,r,h,red,9,R);
-  box('metal',x+.106,y+.427,z,.161,.133,.136,red);
-  box('metal',x+.19,y+.448,z,.042,.088,.088,'#e86346');
+  box('metal',x+dir*.106,y+.427,z,.161,.133,.136,red);
+  box('metal',x+dir*.19,y+.448,z,.042,.088,.088,'#e86346');
   solid(x,z,.29,.24);
 }

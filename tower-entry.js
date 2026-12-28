@@ -35,9 +35,12 @@ export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside
     // A photographed lobby on the south side of 1座. The nearer west
     // kerb follows a solid sandstone end wall without a street door.
     const one=bi===1124&&yihuOne&&p[0][0]===139.7&&p[1][0]===163;
+    // The A and B entrances of 5 and 6 both face 倚湖路. The shorter
+    // walk east from 6 goes to a blind end wall on the scooter alley.
+    const pair=yihuDrive?.pair&&(bi===1126||bi===1128);
     let best=null;
     for(let i=0;i<p.length;i++){
-      if(one&&i!==0)continue;
+      if((one||pair)&&i!==0)continue;
       const [x0,z0]=p[i],[x1,z1]=p[(i+1)%p.length],L=Math.hypot(x1-x0,z1-z0);
       if(L<4.7)continue;
       const dx=(x1-x0)/L,dz=(z1-z0)/L,x=(x0+x1)/2,z=(z0+z1)/2;
@@ -71,7 +74,7 @@ export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
       if(one)best.yihuOne=true;
-      if(yihuDrive&&best.edge===0&&(bi===1125||bi===1127))best.yihuDrive=bi;
+      if(yihuDrive&&best.edge===0&&(pair||bi===1125||bi===1127))best.yihuDrive=bi;
       best.apron=best.depth;
       if(deck===null)for(let d=best.depth+.1;d<5.5;d+=.1){
         const shape={...best,depth:d,half:1.36};
@@ -100,16 +103,16 @@ export function lobbyPlates(names,g){
     const l=(x+5)/1024,r=(x+251)/1024,t=1-(y+5)/2048,b=1-(y+123)/2048;
     uv.set(name,[[l,b],[r,b],[r,t],[l,t]]);
   }
-  // A single spare 256×128 cell fits the three small, pale glass
-  // numerals on the stone piers without enlarging either atlas.
-  const idx=uv.size,y=Math.floor(idx/4)*128+24;
+  // Pack the five glass plaques into the two spare cells on the
+  // compact atlas. The 5 and 6 numerals appear only on garden markers.
+  const idx=uv.size;
   g.font='bold 62px Georgia,serif';
-  for(let i=0;i<3;i++){
-    const x=idx%4*256+5+83*i;
+  for(const [i,label] of [1,2,3,'A','B'].entries()){
+    const cell=idx+Math.floor(i/3),x=cell%4*256+5+83*(i%3),y=Math.floor(cell/4)*128+24;
     g.fillStyle='#acc2b7';g.fillRect(x,y,80,80);
-    g.fillStyle='#172222';g.fillText(i+1,x+40,y+42,67);
+    g.fillStyle='#172222';g.fillText(label,x+40,y+42,67);
     const l=(x+4)/1024,r=(x+76)/1024,t=1-(y+4)/2048,b=1-(y+76)/2048;
-    uv.set('倚湖湾'+(i+1),[[l,b],[r,b],[r,t],[l,t]]);
+    uv.set('倚湖湾'+(i<3?i+1:i+2),[[l,b],[r,b],[r,t],[l,t]]);
   }
   return uv;
 }
