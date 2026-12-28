@@ -1,80 +1,11 @@
 // The two narrow western blocks on 绿怡十街. See docs/luyi-ten-west.md.
-import {wallSeed} from './architecture.js';
-import {apartmentGlass} from './kangyi-walk.js';
-import {tenthStair} from './luyi-streets.js';
-import {digit} from './yihu-one-garden.js';
+import {tenthFrame} from './luyi-ten-frame.js';
 
-export function westBay(l,i){
-  if(l?.roadIndex!==593||!l.door||l.door.edge!==i||l.frontEdge!==i||l.edges.length!==6||
-      Math.abs(l.span-7.2)>.001||l.edges[i].count!==2||l.edges[i].kind!=='front'||
-      !l.edges[i].projects.every(Boolean))return;
-  const x=tenthStair(l);
-  if(x< -40)return {x,side:Math.sign(l.cx-x),e:l.door,base:l.base};
-}
-
-const uv=[[0,0],[1,0],[1,1],[0,1]],paneUV=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
-const glassTint=[[.047,.087,.076],[.132,.221,.207],[.086,.117,.134],[.194,.228,.189]];
-const dark=[.038,.039,.032],rim=[.091,.077,.055];
 const face='#e8e7de',lip='#d4d0c2',shadow='#a5a08f';
-const numbers=new Map([[-103.6,[39,37]],[-89.2,[35,33]],[-46,[23,21]]]);
 
-export function westDigits({buf},{x,y,z}){
-  const labels=numbers.get(x);
-  if(!labels)return;
-  // Small numerals between the horizontal courses just above each
-  // lantern. Only the three pairs legible from the north tiles.
-  const panel=buf('metal',x,z);
-  for(const [i,label] of labels.entries()){
-    const u=x+(i?1:-1)*1.078;
-    for(const [j,n] of [Math.floor(label/10),label%10].entries())
-      digit(panel,n,(s,h)=>[u+(j-.5)*.077+s*.094,y+2.369+h*.097,z+.066],dark);
-  }
-}
-
-export function westRooms(W,{x,side,e,base}){
-  const {box,buf,fits}=W;
-  // u increases from the party line to the next service recess. Work
-  // in the original wall plane, including the 10 cm step along sloping edges.
-  const k=side*Math.sign(e.dx),start=(x-e.x)/e.dx;
-  const point=(u,h,d)=>{
-    const a=start+k*u;
-    return [e.x+e.dx*a+e.nx*d,base+h,e.z+e.dz*a+e.nz*d];
-  };
-  const n=[e.nx,0,e.nz],yaw=Math.atan2(-e.dz,e.dx);
-  const tag=Math.round(-10*x)*2+(side>0?1:0),m=buf('metal',e.x,e.z);
-  const wall=(l,r,h,H,d,tint)=>box('plain',...point((l+r)/2,h,d/2),r-l,H,d,tint,yaw);
-  const panel=(B,l,r,h,H,d,c,id)=>{
-    const a=k<0?r:l,b=k<0?l:r;
-    B.quad(point(a,h,d),point(b,h,d),point(b,H,d),point(a,H,d),n,
-      id===undefined?uv:paneUV,c,id,id===undefined?undefined:[.69,.78,1,.93]);
-  };
-  const rail=(...args)=>panel(m,...args);
-  function pane(a,b,y,Y,d,f,service=false){
-    const id=wallSeed(tag,593,f*2+Number(service));
-    const glass=buf(apartmentGlass(W,id),e.x,e.z);
-    const colour=glassTint[id%4];
-    const w=b-a,s=w*.245;
-    rail(a-.062,b+.062,y-.06,Y+.061,d,dark);
-    panel(glass,a,b,y,Y,d+.019,colour,id);
-    // Slim casements either side of the undivided middle light.
-    for(const u of [a+s,b-s])rail(u-.029,u+.029,y,Y,d+.039,rim);
-    if(f){
-      const v=y+(Y-y)*(service?.52:.405);
-      for(const u of [a,b-s])rail(u,u+s,v,v+.057,d+.036,dark);
-    }
-    // Curtains across the broad centre light behind the narrow vents.
-    if(!service&&(id%5===1||x===-46&&f===1||x===-59.7&&f===1)){
-      const c=id%2?[.074,.135,.111]:[.113,.163,.144];
-      for(let j=0;j<8;j++){
-        const u=a+s+(w-2*s)*(j+.5)/8;
-        rail(u-.023,u+.023,y+.016,Y-.021,d+.024,c);
-      }
-    }
-    // Some ground-floor patios have a close iron grille across the glass.
-    if(!f&&[-74.1,-45.3,-46].includes(x))
-      for(let i=1;i<16;i++)rail(a+w*i/16-.012,a+w*i/16+.012,y,Y,d+.059,dark);
-  }
-
+export function westRooms(W,bay){
+  const {x,e,side}=bay,{fits}=W;
+  const {pane,wall,point,yaw}=tenthFrame(W,bay);
   // The shared stair and the two independent threshold positions stay
   // clear. The larger ground-floor light sits beside the existing door.
   const outer=Math.abs(e.x-x)>3;

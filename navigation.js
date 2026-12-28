@@ -1,3 +1,4 @@
+import {laneWidth} from './kornville-lane.js';
 import {canReverse} from './road-direction.js';
 // Pure map queries shared by the browser and the offline route audit.
 import {at, clamp} from './road-surface.js';
@@ -59,7 +60,7 @@ export function seg(x,z,a,b){
   return out;
 }
 
-const none=[];
+const none=[],projection=[0,0,0,0];
 export function roadLift(roadH,x,z,height){
   // Collision cells include a 22 m search margin. Most segments have
   // neither asphalt nor pavement beneath this wheel. Test their extent
@@ -67,10 +68,11 @@ export function roadLift(roadH,x,z,height){
   let deck=0,walk=0;
   const cell=roadH.get(x,z,none);
   for(let i=0;i<cell.length;i++){
-    const q=cell[i],a=q[0],b=q[1],r=q[2],half=r.w/2,reach=half+2.101;
+    const q=cell[i],a=q[0],b=q[1],r=q[2],reach=r.w/2+2.101;
     if(x<Math.min(a[0],b[0])-reach||x>Math.max(a[0],b[0])+reach||
        z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
-    const d=segmentDistance(x,z,a,b);
+    const d=segmentDistance(x,z,a,b,r.widths?projection:null);
+    const half=(r.widths?laneWidth(projection[1]):r.w)/2;
     if(d<half)deck=Math.max(deck,height(r.c));
     else if(r.s&&d<half+2.1)walk=Math.max(walk,height(r.c)+.11);
   }
@@ -185,7 +187,7 @@ export function roadIndex(roads) {
     for(const [a,b,r,k] of roadH.get(x,z)) {
       if(!ok(r)) continue;
       const [d,X,Z,t]=seg(x,z,a,b);
-      const e=d-r.w/2;
+      const e=d-(r.widths?laneWidth(X):r.w)/2;
       if(!best || e<best.e) best={e,d,x:X,z:Z,r,at:r.L[k-1]+t*(r.L[k]-r.L[k-1]),
                                  tx:b[0]-a[0],tz:b[1]-a[1]};
     }
@@ -204,7 +206,7 @@ export function roadIndex(roads) {
     const r=best.r,d=clamp(best.at,4,r.len-4);
     const [X,Z,tx,tz]=at(r,d);
     const reverse=canReverse(r,d) && (h!=null ? tx*Math.sin(h)-tz*Math.cos(h)<0 : d>r.len/2);
-    const dir=reverse?-1:1, offset=r.w*.2*dir;
+    const dir=reverse?-1:1, offset=(r.widths?laneWidth(X):r.w)*.2*dir;
     return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir)};
   }
   return {roadH,nearRoad,landing};

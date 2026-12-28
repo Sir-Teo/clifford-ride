@@ -1,3 +1,4 @@
+import {gardenStones} from './qingyi-garden-bed.js';
 // A small play tower in the walled lawn between 青怡六街 and 七街.
 // The five camera rays and the obstructed areas are in docs/qingyi-play.md.
 const X=-184.53,Z=-288.16,red='#b3302e',blue='#2182be',yellow='#ffc13b',iron='#323534';
@@ -5,6 +6,7 @@ const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 const pad=.071;
 
 export function gardenPlayLift(x,z){
+  if(x< -200)return gardenStones(x,z);
   const a=Math.abs(x-X),b=Math.abs(z-Z+.35);
   return a<=4.02&&b<=5.12&&a+b<=8.17?pad:0;
 }

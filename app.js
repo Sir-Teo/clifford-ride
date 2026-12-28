@@ -1,5 +1,7 @@
+import {gardenBed,bedTree} from './qingyi-garden-bed.js';
+import {laneWidth} from './kornville-lane.js';
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
-import {cornerGarden} from './kornville-corner.js';
+import {cornerGarden,laneGardens,laneTrees} from './kornville-corner.js';
 import {kornvilleTerrace} from './kornville-terrace.js';
 import {sideGate,sideGateLift} from './kornville-gate.js';
 import {northGarden} from './kornville-north.js';
@@ -884,6 +886,7 @@ if(D.kornvilleEntry){
   northGarden(site);
   sideGate(site);
   if(D.kornvilleEntry.gardenBay){kornvilleTerrace(site);cornerGarden(site)}
+  if(W.roads[474]?.widths)laneGardens(site);
 }
 if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
@@ -892,6 +895,7 @@ if(D.qiEntry)entryBooth(compactSite(S));
 qifuCrossing(compactSite(S));
 palmRow(compactSite(S));
 qingyiPlay(compactSite(S));
+gardenBed(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
@@ -1285,7 +1289,7 @@ items.push(...walkItems);
 clearMedianLamps(items);
 performance.mark('I-list');
 // parked scooters along the shops and by the flats
-const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.d>n.r.w/2+1||n.r.s&&n.d>n.r.w/2+.6};
+const standOK=(x,z)=>{const n=nearRoad(x,z,q=>q.c<=9);return !n||n.e>1||n.r.s&&n.e>.6};
 for(const[x,z,a]of W.stands)if(!inBld(x,z)&&standOK(x,z)&&!(mall&&inFuhuaVerge({x,z,k:5},W.roads[245])))items.push({x,z,k:5,s:a});
 clearLobbyApproaches(W.tops,items);
 // The 7–9 palms and scooters stand on the islands beyond the through
@@ -1296,6 +1300,7 @@ if(D.qiJunction)items.push({...blueMoped});
 if(D.eastArm)items.push(...eastArmPalms());
 if(D.qiTenth)items.push(...qiTenthPalms());
 if(D.kornvilleEntry)items.push(...kornvillePalms());
+if(W.roads[474]?.widths)items.push(...laneTrees());
 clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
@@ -1305,7 +1310,7 @@ items.push(...westParkItems);
 if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
 if(D.cuiyiStop)items.push(...stopTrees());
-if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees());
+if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees(),bedTree());
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
@@ -1921,9 +1926,10 @@ function land(x,z,h){
 function safeStart(start){
   let {x,z,h}=start;
   const n=nearRoad(x,z,rideable);
-  if(!lakePath(x,z)&&!parkPaving(x,z)&&n&&n.e<1&&n.r.w<=9){
+  const width=n?.r.widths?laneWidth(n.x):n?.r.w;
+  if(!lakePath(x,z)&&!parkPaving(x,z)&&n&&n.e<1&&width<=9){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
-    const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,n.r.w,thingH,.96);
+    const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,width,thingH,.96);
     const shift=facadeOffset(n.x,n.z,tx,tz,(cz-n.z)*tx-(cx-n.x)*tz,wallH)-o;
     x-=tz*shift;z+=tx*shift;
   }
@@ -2284,7 +2290,7 @@ function hud(){
   }
   springGuide?.draw(mini,bike.x,bike.z);
   if(D.qiTurn)drawQingyi(mini,bike.x,bike.z);
-  mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}
+  mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,(r.widths?laneWidth((a[0]+b[0])/2):r.w)*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}
   if(bike.tunnel){
     mini.beginPath();
     for(const [x,z] of W.tunnel.link.p)mini.lineTo(x,z);

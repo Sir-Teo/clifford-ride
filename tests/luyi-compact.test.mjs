@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {westBay} from '../luyi-ten-west.js';
+import {tenthBay} from '../luyi-ten-frame.js';
 import {luyiDoors} from '../luyi-doors.js';
 import {compactLuyi,rowWall} from '../luyi-compact.js';
 import base from '../data/world.json' with {type:'json'};
@@ -29,7 +29,7 @@ test('one door per plan, aligned with the pitched entry, with no glazing on part
       if(side.kind==='party'){
         assert.equal(face,null);count++;
       }
-      if(westBay(plan,i)){
+      if(tenthBay(plan,i)){
         assert.equal(face,null);
         const {x,z,nx,nz}=plan.door;
         luyiDoors([{luyi:plan}],{...W,buf:()=>new W.Buf(),box(m,X,Y,Z){

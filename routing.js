@@ -1,4 +1,5 @@
 // Plan on the shipped game streets. No remote requests, GPS or live routing.
+import {laneWidth} from './kornville-lane.js';
 import {at,ground,clamp} from './road-surface.js';
 import {cruiseRoad,rideable,seg} from './navigation.js';
 import {buildGraph,distances,key} from './route-graph.js';
@@ -66,7 +67,7 @@ export function itinerary(path,start,finish,junctions=new Set()){
     if(Math.abs(change)>.52)turns.push({position:after.from,change,name:after.r.n});
   }
   const first=segments[0];
-  const o=first.r.w*.2;
+  const o=(first.r.widths?laneWidth(start.x):first.r.w)*.2;
   const pose={x:start.x+Math.cos(first.heading)*o,z:start.z+Math.sin(first.heading)*o,h:first.heading};
   function locate(d){
     let lo=0,hi=segments.length-1;

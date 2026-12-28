@@ -1,5 +1,6 @@
 // 绿怡十街 · see docs/luyi-ten.md for the May 2017 camera stations.
-import {westDigits,westLine} from './luyi-ten-west.js';
+import {tenthDigits} from './luyi-ten-frame.js';
+import {westLine} from './luyi-ten-west.js';
 import {tenth,tenthAxis as road} from './luyi-streets.js';
 
 const cream='#e9e8dd',edge='#c4bfb1',iron='#3c3e39';
@@ -14,9 +15,9 @@ function entrance({box,fits},g){
   for(const side of [-1,1]){
     at('plain',side*.781,-.272,.456,.463,12.766,.135,cream);
     at('metal',side*.533,.028,.469,.04,11.926,.035,iron);
-    // On the narrow western fronts the condensers belong over the
-    // recessed service windows. The eastern wings flank this stair.
-    if(x< -40)continue;
+    // The two eastern pairs retain their stair shelves. Farther west
+    // these are now fitted directly to each service window.
+    if(x<35)continue;
     for(let j=1;j<4;j++){
       const u=side*1.62,h=3.1*j+1.85;
       at('plain',u,h-.11,.263,1.012,.111,.674,edge);
@@ -37,20 +38,6 @@ function entrance({box,fits},g){
   }
 }
 
-function drying({box},g){
-  // Two lines of garments under the canopy east of the eighth north arch.
-  const {x,z,y}=g;
-  const cloth=['#253649','#635b66','#b19e83','#aa302d','#ebe4dd','#262f49'];
-  for(let j=0;j<2;j++){
-    const X=x+7.1+3.5*j,Z=z-.326-.311*j;
-    box('metal',X,y+2.533,Z,3.09,.031,.037,iron);
-    for(let i=0;i<6;i++){
-      const u=X+(i-2.5)*.472,H=.586+((i*7+j)%4)*.077;
-      box('metal',u,y+2.413,Z,.022,.125,.022,iron);
-      box('plain',u,y+2.422-H,Z,.384,H,.051,cloth[(i+j)%6],.06*(i%3-1));
-    }
-  }
-}
 function eastCorner({box,cyl,ground},g){
   // The south corner garden has a long horizontal sunshade, red hanging
   // lanterns, tall dark mesh and a narrow clipped hedge along the glass.
@@ -86,9 +73,8 @@ function tileBed({box,ground},g){
 export function tenthDetails(site,gates){
   for(const g of gates){
     entrance(site,g);
-    westDigits(site,g);
+    tenthDigits(site,g);
     westLine(site,g);
-    if(g.x===20.8)drying(site,g);
     if(g.x===80.1)eastCorner(site,g);
     if(g.x===-23.6)tileBed(site,g);
   }

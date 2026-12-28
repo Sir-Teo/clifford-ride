@@ -19,7 +19,14 @@ export function kangyiTrees(sites,lanes){
   const {nearRoad}=roadIndex(lanes.filter(r=>r.p.some(([x,z],i)=>{
     const [u,v]=r.p[i+1]??[x,z];
     return Math.min(x,u)<right&&Math.max(x,u)>left&&Math.min(z,v)<bottom&&Math.max(z,v)>top;
-  })));
+  })).map(r=>{
+    // Sample the original broad edge first so the random sequence in
+    // the other gardens is independent of the short taper by building A.
+    if(!r.widths||r.i!==474)return r;
+    const p=[...r.p.slice(0,8),r.p.at(-1)];
+    const len=r.L[7]+Math.hypot(p[8][0]-p[7][0],p[8][1]-p[7][1]);
+    return {...r,widths:null,p,len,L:[...r.L.slice(0,8),len]};
+  }));
   for(const s of sites)homes.put(s.x-25,s.z-25,s.x+25,s.z+25,s);
   // Bound crowns by the widest horizontal extent of the rotating meshes
   // in models.js, including the larger leaf cards in the middle LOD.
@@ -157,6 +164,12 @@ export function kangyiTrees(sites,lanes){
       t.x=-510.275;t.z=371.37;
       t.s=Math.min(t.s,.63);
     }
+  }
+  // Keep the two outermost trunks between the shifted kerb and rail.
+  if(lanes[474]?.widths)for(const t of plants){
+    if(t.k!==0||t.x<=-550||t.x>=-526||t.z<355||t.z>=356.5)continue;
+    t.z=356.53;
+    t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
   }
   return plants;
 }

@@ -1,3 +1,4 @@
+import {laneWidth} from '../kornville-lane.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
@@ -92,12 +93,14 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
       // the tapers. The graph still follows the clear half by the booth.
       const distance=b.U[2*i+1];
       const t=r.i===78?Math.max(0,Math.min(1,(distance-2)/13,(96-distance)/15)):0;
+      const width=r.widths?laneWidth(W.at(r,distance)[0]):r.w;
       const d=b.U[2*i]-1.715*t;
-      if(Math.abs(d-walk+r.w/2)>.0003||b.U[2*i+1]<=last)break;
+      if(Math.abs(d-walk+width/2)>.0003||b.U[2*i+1]<=last)break;
       last=b.U[2*i+1];
       for(let c=0;c<=n;c++){
         const k=i+c,[x,y,z]=b.P.subarray(3*k,3*k+3);
-        assert.ok(Math.abs(b.U[2*k]-walk-1.715*t+r.w/2-c*r.w/n)<.0003,label);
+        assert.ok(Math.abs(b.U[2*k]-walk-1.715*t+width/2-c*width/n)<.0003,label);
+        if(r.widths)assert.equal(b.C[4*k+3]>>4,Math.round(width*20));
         if(r.i===78)assert.equal(b.C[4*k+3]>>4,Math.round((5.5+t*5.55)*20));
         assert.equal(b.U[2*k+1],last);
         assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(r.c))<.001,label);

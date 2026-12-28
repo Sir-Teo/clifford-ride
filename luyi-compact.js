@@ -1,7 +1,7 @@
 // Four-storey 绿怡居 rows. Match entire floor plates in their original
 // order. Entrance edges and bay numbers are local to those rings.
 import {luyiSiteIndex} from './luyi-site.js';
-import {westBay} from './luyi-ten-west.js';
+import {tenthBay} from './luyi-ten-frame.js';
 import {wallSeed} from './architecture.js';
 
 export function compactLuyi(tops,W){
@@ -26,7 +26,7 @@ export function compactLuyi(tops,W){
 // glazed stair. No other elevation should show a second front door.
 export function rowWall(plan,i,seed){
   const e=plan.edges[i],door=plan.door;
-  if(e.kind==='party'||e.length<1.68||westBay(plan,i))return null;
+  if(e.kind==='party'||e.length<1.68||tenthBay(plan,i))return null;
   const side=e.kind==='side';
   const n=side?1:e.count;
   const start=door.edge===i?1-door.bay:side?3:2;

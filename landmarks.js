@@ -1,3 +1,4 @@
+import {rearGarden} from './qingyi-garden-bed.js';
 import {sixthFront} from './qingyi-sixth-corner.js';
 import {qiTenthLift} from './qingyi-tenth.js';
 import {qiTurnLift} from './qingyi-turn.js';
@@ -947,7 +948,7 @@ function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.
   for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){
     if(W.D.luyiNine&&nineGarden(x0,z0,x1,z1))continue;
     if(fifteenGarden(x0,z0,x1,z1)||W.D.cuiyiSouth&&cuiyiSouthGarden(x0,z0,x1,z1))continue;
-    if(sixthFront(W.D,x0,z0,x1,z1))continue;
+    if(sixthFront(W.D,x0,z0,x1,z1)||rearGarden(W.D,x0,z0,x1,z1))continue;
     if(W.D.qiBays&&firstGarden(x0,z0,x1,z1))continue;
     if(sixteenGarden(x0,z0,x1,z1)||seventeenGarden(x0,z0,x1,z1))continue;
     const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;

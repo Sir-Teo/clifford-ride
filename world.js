@@ -1,3 +1,4 @@
+import {fitKornvilleLane,laneWidth} from './kornville-lane.js';
 import {terracePlan} from './kornville-terrace.js';
 import {kornvillePlan} from './kangyi-stone.js';
 import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
@@ -973,8 +974,8 @@ export function makeTerrain(compact=false){
 export const roads=[];
 export let fuhuaJunction;
 // street pieces filed by 32 m squares; anything further than 14 m counts as far away
-let RG=null;export const roadGap=(x,z)=>{if(!RG){RG=new Map();for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],c=r.p[k],v=[a,c,r.w/2];for(let i=Math.floor((Math.min(a[0],c[0])-14)/32);i<=Math.floor((Math.max(a[0],c[0])+14)/32);i++)for(let j=Math.floor((Math.min(a[1],c[1])-14)/32);j<=Math.floor((Math.max(a[1],c[1])+14)/32);j++){const q=i*8192+j;RG.has(q)?RG.get(q).push(v):RG.set(q,[v])}}}
-  let b=99;for(const[a,c,h]of RG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a[0],c[0])-14>x||Math.max(a[0],c[0])+14<x||Math.min(a[1],c[1])-14>z||Math.max(a[1],c[1])+14<z)continue;const dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-h)}return b};
+let RG=null;export const roadGap=(x,z)=>{if(!RG){RG=new Map();for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],c=r.p[k],v=r.widths?[a,c,r.w/2,r.widths]:[a,c,r.w/2];for(let i=Math.floor((Math.min(a[0],c[0])-14)/32);i<=Math.floor((Math.max(a[0],c[0])+14)/32);i++)for(let j=Math.floor((Math.min(a[1],c[1])-14)/32);j<=Math.floor((Math.max(a[1],c[1])+14)/32);j++){const q=i*8192+j;RG.has(q)?RG.get(q).push(v):RG.set(q,[v])}}}
+  let b=99;for(const[a,c,h,widths]of RG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a[0],c[0])-14>x||Math.max(a[0],c[0])+14<x||Math.min(a[1],c[1])-14>z||Math.max(a[1],c[1])+14<z)continue;const dx=c[0]-a[0],dz=c[1]-a[1],l=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/l));b=Math.min(b,Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)-(widths?laneWidth(a[0]+dx*t)/2:h))}return b};
 
 // Apply the verified OSM junctions to both street geometry and navigation.
 // A fresh world export may reorder roads. Never apply only half a crossing.
@@ -1004,6 +1005,7 @@ export function prepRoads(overlay=junctions){
       raw.push(...D.yuxian.apron);
     if(i===498&&D.kangyiEnds)raw.splice(0,raw.length,...westernLane(raw));
     if(i===480&&D.tenthCourt)raw.splice(1,0,...courtPath.map(p=>p.slice()));
+    const widths=i===474&&fitKornvilleLane(D,raw);
     const sixth=i===460&&D.haiqingSixth,orchard=i===471&&D.orchard,twin=i===472&&D.twin;
     const pool=i===468&&D.poolWalk,walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
@@ -1019,6 +1021,7 @@ export function prepRoads(overlay=junctions){
     }
     const n=sixth?sixthName:D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
     roads.push({i,c:sixth||twin||round||channel?8:walk||court||orchard||pool?9:r[0],w:pool?2.8:sixth||twin?sixthWidth:channel?2.2:round||orchard?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    if(widths)roads[i].widths=widths;
   });
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
@@ -1088,12 +1091,13 @@ function ribbon(m,r,cols,yo,uv,shut){
     const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
     const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
     const east=surface&&D.eastArm&&r.i===78&&d<96?eastArmWear(d):null;
-    const profile=surface?(east?east[0]:roadProfile(r,d)):65535,row=batch.nv;
+    const width=r.widths?laneWidth(q[0]):r.w,cut=(r.w-width)/2;
+    const profile=surface?(east?east[0]:roadProfile(r,d,false,width)):65535,row=batch.nv;
     // Compact pavements used to carry their tan tiles across side streets.
     // Lower both edges together ahead of each opening and through bay cuts.
     let y=yo;
     if(shut){
-      const o=(cols[0][0]+cols.at(-1)[0])*.5*mi,x=q[0]-tz*o,z=q[1]+tx*o;
+      const o=((cols[0][0]+cols.at(-1)[0])*.5-Math.sign(cols[0][0])*cut)*mi,x=q[0]-tz*o,z=q[1]+tx*o;
       if(onGateApron(x,z)||shut(x,z,r,.9)||shut(x-tx*1.55,z-tz*1.55,r,.9)||
         shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
       if(D.qiWest)y=turnLevel(r.i,d,o)??y;
@@ -1101,10 +1105,10 @@ function ribbon(m,r,cols,yo,uv,shut){
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
     for(const [o,c,drop=0] of cols){
       const fraction=.5+o/r.w;
-      const offset=o>0?o+extra:o;
+      const offset=cut?(surface?o*width/r.w:o-Math.sign(o)*cut):o>0?o+extra:o;
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
-      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?o:x*uv;
+      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
       const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
@@ -1225,7 +1229,7 @@ export function kerbCuts(bays){
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
     if(D?.shan&&r.i===13&&(starCut(x,z)||shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
-    for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
+    for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<(v[3].widths?laneWidth(a[0]+dx*t)/2:h)+g)return true}return false};
   return shut;
 }
 
@@ -1420,7 +1424,7 @@ function kerbs(bays,compact){
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
-    const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    const y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
     if(r.ramp||r.i===239&&r.n==='金山大道西')continue;
     streetDrains(r,shut,drawDrain,compact);
     // Road 7 is the unnamed southbound half of the main entrance.
@@ -1434,7 +1438,7 @@ function kerbs(bays,compact){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
-        const extra=s>0?outerStep(r.i,d):0;
+        const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;
         const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
         const driveway=(terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
@@ -1534,7 +1538,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){
       if(d&&D.fuyiCourt&&r.i===461)continue;
-      const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c);
+      const q=at(r,d);disc(m,q[0],q[1],r.widths?laneWidth(q[0])/2:h,y-.002,main?.21:.4,c);
     }
     if(D.twin&&r.i===472||D.palmWalk&&r.i===466||D.bridgeWalk&&r.i===464||D.eastLane&&r.i===462)sixthPaving(surface,{buf,mats,lin,ground},r.i);
     if(D.poolWalk&&r.i===468)poolPaving({buf,ground,lin});

@@ -125,3 +125,41 @@ export function cornerGarden(W){
   ball(W.mats?.kyGlobe?'kyGlobe':'white',u,y+2.716,v,.204,'#f5e1b7');
   solid(u,v,.192,.192);
 }
+
+// Looking west past the exit booth, the pale piers continue on the
+// villa side. The apartments have much closer verticals and a clipped
+// hedge which turns away from the lane before the footway on 461.
+export function laneGardens(W){
+  const {box,ground,solid}=W;
+  for(let i=1;i<=18;i++)
+    kornvillePanel(W,-526.42-3.508*i,357.79+.039*i,-3.508,.039);
+  const iron='#4c534d';
+  const rail=[[-518.48,346.98],[-518.89,348.39],[-520.14,349.33],[-522,349.69]];
+  for(let i=1;i<=18;i++)rail.push([-522-3.678*i,349.69+.031*i]);
+  for(let i=0;i<rail.length;i++){
+    const [x,z]=rail[i],y=ground(x,z);
+    if(i!==1){
+      box('white',x,y-.145,z,.285,2.067,.302,'#d7d7c9');
+      box('white',x,y+1.916,z,.331,.112,.353,'#e4e4db');
+    }
+    if(!i)continue;
+    const [u,v]=rail[i-1],dx=x-u,dz=z-v,w=Math.hypot(dx,dz);
+    const X=x-dx*.5,Z=z-dz*.5,h=ground(X,Z),t=Math.atan2(-dz,dx);
+    box('plain',X,h-.233,Z,w,.718,.285,'#818379',t);
+    for(const a of [.47,.618,1.774])box('metal',X,h+a,Z,w,.055,.058,iron,t);
+    const n=Math.ceil(w/.157);
+    for(let j=0;j<n;j++){
+      const f=(j+.5)/n;
+      box('metal',u+dx*f,h+.47,v+dz*f,.033,1.395,.043,iron,t);
+    }
+    solid(X,Z,w,.302,t);
+  }
+  border(W,[[-518.02,346.97],[-518.5,348.7],[-520.03,349.78],[-522,350.14],[-588.2,350.7]],.56,.568);
+}
+
+export function laneTrees(){
+  return [-522.6,-530.2,-538.3,-543.7,-551.2,-558.6,-565.1,-571.2,-578.7,-585.3].map((x,i)=>({
+    x,z:348.48+i*.055,k:0,s:.691+.041*Math.sin(5.5*i),stretch:1.11+.107*Math.cos(i*3),
+    azimuth:1.375*i,c:[.93,1.03,.84]
+  }));
+}

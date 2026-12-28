@@ -1,3 +1,4 @@
+import {laneWidth} from '../kornville-lane.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
@@ -76,8 +77,9 @@ for(const compact of [true,false])test('continuous '+(compact?'compact':'full')+
     let [j,rows,cols]=ranges[r.i];
     for(let a=0;a<rows;a++){
       const [x,z,u,v]=W.at(r,r.len*(a+.5)/rows);
+      const width=r.widths?laneWidth(x):r.w;
       for(let b=0;b<cols;b++,j++){
-        const o=(b/(cols-1)-.5)*(r.w-.24);
+        const o=(b/(cols-1)-.5)*(width-.24);
         X[j]=x+v*o;Z[j]=z-u*o;
       }
     }

@@ -6,8 +6,8 @@ import {cornerCode,cornerFinish} from './garden-concrete.js';
 // and a 4-bit fade into the end caps. Leave 65535 for parking bays,
 // the unmarked slabs and other non-ribbon surfaces. Only the corner
 // at No. 2 uses the reserved profile immediately below 65535.
-export function roadProfile(r,d,apron=false){
-  const width=Math.min(2046,Math.round(r.w*20));
+export function roadProfile(r,d,apron=false,metres=r.w){
+  const width=Math.min(2046,Math.round(metres*20));
   const fade=apron?1:Math.max(0,Math.min(1,d/5,(r.len-d)/5));
   return (apron?32768:0)+16*width+Math.round(15*fade);
 }

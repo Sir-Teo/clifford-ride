@@ -76,7 +76,11 @@ export function paintMap(canvas,world,trip,footprints){
   }
   ctx.fillStyle='#becfc1';
   ctx.fill();
-  for(const r of world.roads)if(r.c<=8)plot(r.p,'#fbfdf5',Math.max(.7,r.w*k));
+  for(const r of world.roads)if(r.c<=8){
+    if(!r.widths)plot(r.p,'#fbfdf5',Math.max(.7,r.w*k));
+    else for(let i=1;i<r.p.length;i++)
+      plot([r.p[i-1],r.p[i]],'#fbfdf5',Math.max(.7,(r.widths[i-1]+r.widths[i])*.5*k));
+  }
   plot(points,'#fff',7);
   plot(points,'#db5227',4);
   const a=project(points[0]),b=project(points.at(-1));

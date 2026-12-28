@@ -1,0 +1,19 @@
+# 青怡居 · behind the patio on 六街
+
+[Look past the lamp](../index.html#survey/-208.68/-287.68/105.1/-13/51/1.55) · [See the roots and the slide](../index.html#survey/-207.61/-287.87/105/-5/39/1.6) · [See the rail from the lawn](../index.html#survey/-198/-287/166/-8/67/1.75)
+
+## Matching the view
+
+The [garden photograph](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) in the [青怡居 gallery](https://mfang.58.com/gz/xinfang/xq100452926/huxingtu/) shows the yellow stair rail to the right of the red supports, a blue slide to the left, a green bed and one black ribbed garden light. A tree with a flared base partly obscures the chute. A white pier and low iron fence run towards the camera on the right. The corner of an irregular stone pad is visible at the lower left. [Another view in the same gallery](https://pic1.ajkimg.com/m/02ff567df36da9e29ec6b45b3c97f17f/1200x900.jpg) shows the pattern of stone paving used in the gardens.
+
+The [Baidu views from the avenue](qingyi-play.md) give the model a position for the play tower. The rear wall of 六街2栋 is the other anchor. Both features match a view east along the lawn between 六街 and 七街. The new detail sits within X −211 to −192 m, Z −291 to −281 m, more than 335 m inside the estate and 21 m inside the 青怡居 boundary.
+
+## What was inferred
+
+I fitted a camera to the 675 × 900 gallery image using the locations of the tower leg, runout, foot of the steps and the garden pier. The sight line consistent with the lawn and rear rail starts near (−208.7, −287.7), facing roughly 105° at an eye height of 1.55 m. With a focal length near 700 pixels, the base of the trunk near (78, 338) in the photograph falls around (−199, −288.6) in the model and the lamp near (404, 463) falls around (−204.7, −286.2). The landscape view in the game uses a shallower downward angle to keep both the lamp and playground in frame.
+
+These placements depend on the existing play tower dimensions, the assumed corner pier and the obscured ground plane. A different fit to the visible supports moved the tree by about three metres. The photo has no reliable capture date or precise address. The length of the stones, four spans of ironwork, lamp size, plant species and colours are estimates. Only the visible stretch of paving is modelled. It adds no connection to the route graph.
+
+## Checks
+
+[The model](../qingyi-garden-bed.js) samples the terrain separately under each group of stones so the grout stays below the surface. Both modes share the same rear fence. In full detail it replaces one strip of generic fence. The [tests](../tests/qingyi-garden-bed.test.mjs) check the roof and road clearances, lamp ribs, locations of all mesh vertices, stone slope, support for the wheels and the fence span. Ride checks cross the stones in both directions and pass either side of the lamp.

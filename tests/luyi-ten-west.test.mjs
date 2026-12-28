@@ -5,14 +5,15 @@ import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import {luyiSiteIndex} from '../luyi-site.js';
 import {tenthCourt,canopy} from '../luyi-courts.js';
-import {westBay,westDigits,westLine,westRooms} from '../luyi-ten-west.js';
+import {tenthBay,tenthDigits} from '../luyi-ten-frame.js';
+import {westLine,westRooms} from '../luyi-ten-west.js';
 import {compactLuyi,rowWall} from '../luyi-compact.js';
 import {qingluPlan} from '../qinglu-elevation.js';
 
 W.setData(data);W.prepRoads();
 const estate=W.pts(data.estate[0]),district=W.pts(data.zones.find(d=>d[0]==='祈福新邨绿怡居')[3]);
 const sites=luyiSiteIndex(W.D,W),compact=compactLuyi(roofs,W);
-const homes=Array.from(sites).filter(([b,t])=>westBay(t,t.door.edge));
+const homes=Array.from(sites).filter(([b,t])=>t.cx< -40&&tenthBay(t,t.door.edge));
 function here(x,z){
   assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),[x,z].join());
   assert.ok(W.roadGap(x,z)>.72,[x,z].join());
@@ -25,22 +26,22 @@ test('only the twenty narrow 十街 fronts replace the generic windows in both m
   const actual=[];
   for(const [roof,t] of compact.houses){
     for(const [i,e] of t.edges.entries()){
-      const bay=westBay(t,i);
-      if(!bay)continue;
+      const bay=tenthBay(t,i);
+      if(!bay||bay.gallery)continue;
       actual.push(bay);
       assert.equal(rowWall(t,i,61),null);
       assert.equal(e.kind,'front');
       const q=qingluPlan(roof.p,{luyi:t})[i];
-      assert.ok(q.narrow);
+      assert.ok(q.tenFront);
       assert.equal(q.cells[t.door.bay],'stair');
       assert.equal(q.cells[1-t.door.bay],'solid');
-      assert.ok(!westBay({...t,span:7.1},i)&&!westBay({...t,roadIndex:594},i));
+      assert.ok(!tenthBay({...t,span:7.1},i)&&!tenthBay({...t,roadIndex:594},i));
     }
   }
   assert.equal(actual.length,20);
   for(const [b,t] of homes){
     for(const p of W.pts(b[4]))here(...p);
-    const bay=westBay(t,t.door.edge);
+    const bay=tenthBay(t,t.door.edge);
     assert.deepEqual(actual.find(u=>u.x===bay.x&&u.side===bay.side),bay);
   }
 });
@@ -49,7 +50,7 @@ test('recessed services, curtains and sills clear the stairs, doors and paired w
   const ids=new Set(),fits=[];
   let panels=0,boxes=0;
   for(const [,t] of homes){
-    const bay=westBay(t,t.door.edge),{x,e,base}=bay;
+    const bay=tenthBay(t,t.door.edge),{x,e,base}=bay;
     const check=([X,Y,Z])=>{
       here(X,Z);
       assert.ok(Math.abs(X-x)>1.001);
@@ -89,7 +90,7 @@ test('six readable entrance numbers and the one hanging rail stay over the right
   const numbered=[],drying=[];
   for(const t of sites.values()){
     const g=tenthCourt(t,W.ground);
-    if(!g||g.partner)continue;
+    if(!g||g.partner||g.x> -40)continue;
     const sides=new Set(),sheets=[];
     if(g.x===-46)canopy({ground:W.ground,lin:W.lin,box(){},
       buf:()=>({quad:(...args)=>sheets.push(args.slice(0,4))})
@@ -114,7 +115,7 @@ test('six readable entrance numbers and the one hanging rail stay over the right
       }
       if(m==='cloth')drying.push(g.x);
     }})};
-    westDigits(env,g);
+    tenthDigits(env,g);
     westLine(env,g);
     if(sides.size){
       assert.equal(sides.size,2);
