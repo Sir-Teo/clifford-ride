@@ -1,0 +1,105 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import {sealedRepair,asphaltPatch,streetFinish,streetTints,walkU,roadProfile} from '../road-wear.js';
+import {cornerCode} from '../garden-concrete.js';
+import data from '../data/world.json' with {type:'json'};
+
+W.setData(data);
+W.prepRoads();
+const counts={express:40,avenue:177,concrete:303,service:413,school:1,fuyi:4,
+  corner:1,cycle:23,foot:118,path:16,steps:7,track:12};
+
+test('the prepared network retains each survey material, with locally calibrated finishes',()=>{
+  const total={};
+  for(const r of W.roads){
+    const [m,key]=streetFinish(r);
+    assert.equal(m,r.c>=8?'pave':r.c<5||/大道/.test(r.n)?'road':'lane');
+    assert.match(streetTints[key],/^#[0-9a-f]{6}$/);
+    total[key]=(total[key]||0)+1;
+    if(key==='corner')assert.equal(r.i,628);
+    if(r.c>=8){
+      assert.equal(r.w*10,Math.round(r.w*10));
+      assert.ok(r.w<=3&&r.w>=1.5);
+    }
+  }
+  assert.equal(W.roads.length,1115);
+  assert.deepEqual(total,counts);
+  const luyi=W.roads.filter(r=>r.w===9&&r.c>=5&&r.c<8&&r.p.some(([x,z])=>Math.abs(x-99)<8&&z< -330&&z> -565));
+  assert.deepEqual(luyi.map(r=>r.i),[580]);
+});
+
+// Look up the actual first section in the material cell. Several roads
+// share a start node or a cap, so check the offset and width as well.
+function ribbonStart(batch,r){
+  const [x,z,tx,tz]=W.at(r,0),u=-r.w*.5;
+  const walk=r.c>=8?walkU(r.w*10):0;
+  const alpha=walk?65535:roadProfile(r,0);
+  for(let i=0;i<batch.nv;i++){
+    if(batch.U[2*i+1]!==0||batch.C[4*i+3]!==alpha)continue;
+    if(Math.abs(batch.U[2*i]-walk-u)>.0003)continue;
+    if(Math.hypot(batch.P[3*i]-x+tz*u,batch.P[3*i+2]-z-tx*u)<.002)return i;
+  }
+  return -1;
+}
+
+for(const compact of [true,false])test('the '+(compact?'compact':'full')+' street mesh retains widths, distances, levels and opaque path colours',()=>{
+  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
+  W.makeRoads(undefined,compact);
+  let paths=0,main=0,custom=0;
+  for(const r of W.roads){
+    const [m,key]=streetFinish(r),b=W.buf(m,...r.p[0]);
+    if(key==='corner'){
+      assert.ok(b.C.includes(cornerCode));
+      custom++;
+      continue;
+    }
+    const first=ribbonStart(b,r),label=r.i+' '+r.n;
+    assert.ok(first>=0,'missing '+label);
+    const n=W.broadRibbon(r,compact)?1:Math.ceil(r.w/(r.i===191?1.3:2.6));
+    const walk=r.c>=8?walkU(r.w*10):0;
+    let last=-1;
+    for(let i=first;i<b.nv;i+=n+1){
+      const d=b.U[2*i];
+      if(Math.abs(d-walk+r.w/2)>.0003||b.U[2*i+1]<=last)break;
+      last=b.U[2*i+1];
+      for(let c=0;c<=n;c++){
+        const k=i+c,[x,y,z]=b.P.subarray(3*k,3*k+3);
+        assert.ok(Math.abs(b.U[2*k]-walk+r.w/2-c*r.w/n)<.0003,label);
+        assert.equal(b.U[2*k+1],last);
+        assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(r.c))<.001,label);
+        if(walk)assert.equal(b.C[4*k+3],65535);
+      }
+    }
+    // Consecutive samples less than 5 cm apart are merged by ribbonStations.
+    assert.ok(Math.abs(last-r.len)<=.051,label+' end '+last+' / '+r.len);
+    if(walk)paths++;else main++;
+  }
+  assert.deepEqual({paths,main,custom},{paths:176,main:938,custom:1});
+  W.flush(new T.Scene());
+});
+
+
+test('the sealed crack has one tapered run and the atlas preserves random sequencing',()=>{
+  const rand=W.rng(24),paths=[];
+  let calls=0;
+  const random=()=>{calls++;return rand()};
+  const g={
+    beginPath(){paths.push([])},lineTo(x,y){paths.at(-1).push([x,y])},
+    closePath(){},fill(){},strokeRect(){},fillRect(){}
+  };
+  sealedRepair(g,random);
+  assert.equal(calls,42);
+  assert.equal(paths.length,3);
+  const centre=paths[1];
+  for(let i=0;i<22;i++){
+    const [x,y]=centre[i],[u,v]=centre.at(-i-1);
+    assert.equal(x,u);
+    assert.ok(v>y&&v-y<10);
+    assert.ok(x>=24&&x<=480&&y>20&&v<490);
+    if(i)assert.ok(x>centre[i-1][0]);
+  }
+  asphaltPatch(g,random);
+  assert.equal(calls,15042);
+});

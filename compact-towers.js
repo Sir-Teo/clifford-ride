@@ -3,6 +3,7 @@
 import {xiaofengSites} from './xiaofeng-site.js';
 import {fixtureLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
+import {casement,sill,condenserFace} from './facade-detail.js';
 
 const key=t=>t.p.map(([x,z])=>[Math.round(x*100),Math.round(z*100)]).join(' ');
 const groups=[
@@ -81,6 +82,19 @@ const occupancy=`
   totalEmissiveRadiance*=bulb*step(.67,chance.x)*(.115+.66*chance.z*chance.z);
 `;
 
+// Reuse the filtered pane mask. An individual blind in a flat can stop
+// partway down a row of lights, without brightening the frame or rail.
+// The unwrapped floor and bay keep it fixed across a turn in the wall.
+const blinds=`
+  float exposure=clamp(lampMask.r*1.4,0.,1.);
+  float drop=step(.65,fract(chance.x*5.3+chance.z*3.7))*
+    smoothstep(0.,.025,pane.y-.31-.38*chance.y);
+  vec3 cloth=mix(vec3(.155,.212,.203),vec3(.378,.343,.275),chance.z);
+  diffuseColor.rgb*=1.+exposure*(chance.y*.8-.41);
+  diffuseColor.rgb=mix(diffuseColor.rgb,cloth,exposure*drop*.81);
+  totalEmissiveRadiance*=1.-drop*.45;
+`;
+
 // UV gradients come from the continuous wall coordinates. Derivatives of
 // a per-room atlas lookup would select the last mip at every window edge.
 const stack=`
@@ -144,6 +158,7 @@ export function compactRooms(m,high){
         ${occupancy}
         float sky=1.-abs(dot(normal,normalize(vViewPosition)));
         diffuseColor.rgb+=lampMask*vec3(.057,.107,.133)*(.3+sky+chance.y*.54);
+        if(slot<10.){ ${blinds} }
       `);
     else s.fragmentShader=s.fragmentShader
       .replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb;')
@@ -151,7 +166,12 @@ export function compactRooms(m,high){
         float id=floor(vColor.a*65535.+.5);
         vec2 room=floor(vMapUv*vec2(4.,16./3.))+vec2(mod(id,256.),floor(id/256.))*vec2(.739,.853);
         ${roomHash}
-        ${fixtureLight} else { ${occupancy} }
+        ${fixtureLight} else {
+          ${occupancy}
+          vec2 pane=fract(vMapUv*vec2(4.,16./3.));
+          vec3 lampMask=emissiveColor.rgb;
+          ${blinds}
+        }
       `);
   };
 }
@@ -219,6 +239,7 @@ export function towerPaint(g,lamp){
         if(j)box(l-1,y,2,h,door?'#a28a65':'#d1d9d6');
       }
       if(i===1||i===7)for(let t=y+4;t<y+h*.41;t+=4)box(x,t,w,2.5,'#dce1d5ab');
+      if(!door)casement(g,x,y,w,h,n,i);
       wash(x,y,w,14,'#16292e90','#07131600');
       box(x,y+h*.24,w,1.8,door?'#c7a978':'#d5dfdb');mask(x,y+h*.24-1,w,4,'#111');
       if(door){
@@ -245,6 +266,7 @@ export function towerPaint(g,lamp){
       }else if(!screen){
         box(x-5,y+h+2,w+10,4,'#ebece6');
         wash(x-5,y+h+6,w+10,9,'#34392e64','#34392e00');
+        sill(g,x-5,y+h+4,w+10,125,i);
         if(i===2){
           for(let k=22;k<108;k+=7)box(k,75,1.7,28,'#485652');
           box(18,74,92,2,'#3f4945');
@@ -252,11 +274,8 @@ export function towerPaint(g,lamp){
         }
       }
       if(service){
-        box(75,65,22,27,'#363b3c5d');box(73,61,22,26,'#eaeee6');
-        g.beginPath();g.ellipse(81,74,5.7,10,0,0,Math.PI*2);g.fillStyle='#465052';g.fill();
-        for(let k=76;k<88;k+=2)box(k,65,.8,18,'#cad1c8');
-        for(let k=67;k<84;k+=3)box(75,k,13,.75,'#d1d5ce');
-        box(90,70,3,2,'#869592');
+        box(75,65,22,27,'#363b3c5d');
+        condenserFace(g,73,61,22,26);
         box(72,87,25,3,'#babdb6');wash(72,90,25,13,'#35373365','#36373300');
       }
     }

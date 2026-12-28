@@ -25,6 +25,7 @@ import {roof as officeRoof} from './office-tower.js';
 // Builds the static world: ground, roads, buildings, water. No scene logic here.
 import {dquPlantMaterial} from './dqu-plants.js';
 import {drawRooms,roomLayers} from './room-layers.js';
+import {casement,sill,condenserFace,paneSeal,sealedGlass} from './facade-detail.js';
 import {southDModel} from './dqu-south.js';
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding,drawDquTrim} from './dqu-elevation.js';
@@ -124,7 +125,7 @@ import {westernGrade} from './western-grade.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
-import {roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
+import {sealedRepair,asphaltPatch,streetFinish,streetTints,walkU,walkWear,roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
 import {mergeGrade} from './jinshan-cut.js';
@@ -400,6 +401,8 @@ function facade(kind){
     g.fillStyle='rgba(40,34,28,.28)';g.fillRect(x-5,y-3,w+12,h+12);g.fillStyle=frame;g.fillRect(x-6,y-6,w+12,h+12);
     const q=g.createLinearGradient(x,y,x+w*.4,y+h);q.addColorStop(0,GL[0]);q.addColorStop(.45,GL[1]);q.addColorStop(1,GL[2]);g.fillStyle=q;g.fillRect(x,y,w,h);
     if(r()<.6){g.fillStyle=['rgba(236,226,204,.6)','rgba(196,206,214,.5)','rgba(214,178,150,.5)'][r()*3|0];const cw=w*(.15+r()*.25);g.fillRect(x,y,cw,h);g.fillRect(x+w-cw,y,cw,h)}
+    const sash=cellOf(x+w/2,y+h/2);
+    if(home)casement(g,x,y,w,h,n,sash,2);
     g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y,w,6);
     g.fillStyle=frame;for(let i=1;i<n;i++)g.fillRect(x+w*i/n-3,y,6,h);g.fillRect(x,y+h*.28,w,4);
     if(bars){g.strokeStyle='rgba(225,228,228,.85)';g.lineWidth=2.5;for(let i=x;i<=x+w;i+=13){g.beginPath();g.moveTo(i,y);g.lineTo(i,y+h);g.stroke()}g.strokeRect(x,y+h*.5,w,1)}
@@ -412,9 +415,15 @@ function facade(kind){
     eg.fillRect(x,y+h*.28,w,4);
     if(bars)for(let i=x;i<=x+w;i+=13)eg.fillRect(i-1,y,2,h);
     g.fillStyle='#cfc9bd';g.fillRect(x-10,y+h+6,w+20,8);hg.fillStyle='#fff';hg.fillRect(x-10,y+h+6,w+20,8);const sh=g.createLinearGradient(0,y+h+14,0,y+h+30);sh.addColorStop(0,'rgba(40,32,24,.5)');sh.addColorStop(1,'rgba(40,32,24,0)');g.fillStyle=sh;g.fillRect(x-10,y+h+14,w+20,16);
+    if(home)sill(g,x-8,y+h+11,w+16,(Math.floor(y/B)+1)*B,sash,2);
     for(let i=0;i<5;i++){const X=x-8+r()*(w+14),l=20+r()*46,q=g.createLinearGradient(0,y+h+14,0,y+h+14+l);q.addColorStop(0,'rgba(66,58,46,.32)');q.addColorStop(1,'rgba(66,58,46,0)');g.fillStyle=q;g.fillRect(X,y+h+14,1.5+r()*4,l)}
     const in2=g.createLinearGradient(x,0,x+12,0);in2.addColorStop(0,'rgba(0,0,0,.5)');in2.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=in2;g.fillRect(x,y,12,h);const in3=g.createLinearGradient(0,y,0,y+20);in3.addColorStop(0,'rgba(0,0,0,.6)');in3.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=in3;g.fillRect(x,y,w,20)};
-  const ac=(x,y)=>{ACS[kind][cellOf(x+31,y+21)]=[x%B,y%B];g.fillStyle='rgba(40,34,28,.35)';g.fillRect(x+4,y+6,62,44);g.fillStyle='#e4e5e1';g.fillRect(x,y,62,42);g.fillStyle='#8b9090';g.beginPath();g.arc(x+24,y+21,16,0,7);g.fill();g.fillStyle='#c9ccca';g.beginPath();g.arc(x+24,y+21,5,0,7);g.fill();hg.fillStyle='#f0f0f0';hg.fillRect(x,y,62,42)};
+  const ac=(x,y)=>{
+    ACS[kind][cellOf(x+31,y+21)]=[x%B,y%B];
+    g.fillStyle='rgba(40,34,28,.35)';g.fillRect(x+4,y+6,62,44);
+    condenserFace(g,x,y,62,42);
+    hg.fillStyle='#f0f0f0';hg.fillRect(x,y,62,42);
+  };
   for(let j=0;j<4;j++)for(let i=0;i<4;i++){const x=i*B,y=j*B,bot=j===3;
     if(kind==='old'){
       // the first zones, A to E: white mosaic, arches on the upper floors, deep loggias, silver windows
@@ -546,10 +555,10 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
     {
       const [canvas,g]=cv(1024);
       drawRooms(g,rng(1743));roomAtlas=tex(canvas,true,false);
-      const [glass,pen]=cv(4);pen.fillStyle='#ffffff';pen.fillRect(0,0,4,4);
+      const [glass,pen]=cv(256);paneSeal(pen);
       const pane=new T.MeshStandardMaterial({map:tex(glass,true),vertexColors:true,roughness:.23,
         metalness:.60,emissive:0xffffff,emissiveIntensity:0});
-      mats.dquPane=rooms(weather(pane,1),true,false);
+      mats.dquPane=sealedGlass(rooms(weather(pane,1),true,false));
       night.push([pane,1.25]);
       const [trim,paint]=cv(1024,512);drawDquTrim(paint,rng(1986));
       mats.dquTrim=weather(new T.MeshStandardMaterial({map:tex(trim,true),vertexColors:true,
@@ -568,7 +577,7 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
   kerbWear(mats.kerb);
   mats.road=roadWear(PT('road',92,.6,1.25,1.5),false);
   mats.lane=roadWear(PT('worn',150,.35,.8,1.2),true);
-  {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${76+q()*25},${32+q()*16}%,${12+t*18+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=PT('pave',150,.75,1.05,1.8);
+  {const[c,g]=cv(256),q=rng(21);g.fillStyle='#1f3315';g.fillRect(0,0,256,256);for(let i=0;i<5200;i++){const x=q()*256,y=q()*256,s=3+q()*5,t=i/5200;g.fillStyle=`hsl(${76+q()*25},${32+q()*16}%,${12+t*18+q()*9}%)`;g.beginPath();g.ellipse(x,y,s,s*.5,q()*3.2,0,7);g.fill()}mats.hedge=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(c,3),vertexColors:true,roughness:.85})};mats.pave=walkWear(PT('pave',150,.75,1.05,1.8));
   {const[c,g]=cv(256,128);g.fillStyle='#fff';for(let i=0;i<8;i++)g.fillRect(i*32+12,0,8,128);g.fillRect(0,0,256,9);g.fillRect(0,112,256,9);mats.rail=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,alphaTest:.35,alphaToCoverage:true,side:T.DoubleSide,roughness:.45,metalness:.4})}
   {
     const [c,g]=cv(256);
@@ -613,8 +622,8 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
   // road wear, four pictures in one: web of cracks, long sealed crack, tar patch, oil spot
   {const[c,g]=cv(compact?256:1024);if(compact)g.scale(.25,.25);const line=(x,y,a,l,w,col)=>{g.strokeStyle=col;g.lineCap='round';let X=x,Y=y;for(let i=0;i<l;i++){a+=(r()-.5)*.9;const nx=X+Math.cos(a)*9,ny=Y+Math.sin(a)*9;g.lineWidth=w*(.5+r()*.8)*(1-i/l*.6);g.beginPath();g.moveTo(X,Y);g.lineTo(nx,ny);g.stroke();X=nx;Y=ny;if(r()<.13&&w>1.2)line(X,Y,a+(r()<.5?-1:1)*(.7+r()*.7),l*.35|0,w*.65,col)}},cell=(i,f)=>{g.save();g.beginPath();g.rect((i&1)*512,(i>>1)*512,512,512);g.clip();g.translate((i&1)*512,(i>>1)*512);f();g.restore()};
     cell(0,()=>{for(let i=0;i<4;i++)line(256+(r()-.5)*160,256+(r()-.5)*160,r()*6.3,22,3.2,'rgba(14,14,15,.8)')});
-    cell(1,()=>{let y=256;g.strokeStyle='rgba(22,22,24,.86)';g.lineJoin='round';for(const w of[15,9]){g.lineWidth=w;g.beginPath();g.moveTo(30,y);let Y=y;for(let x=30;x<482;x+=22){Y+=(r()-.5)*26;g.lineTo(x,Y)}g.stroke()}line(200,256,1.2,14,2.4,'rgba(16,16,17,.8)')});
-    cell(2,()=>{g.fillStyle='rgba(34,34,36,.4)';g.fillRect(40,40,432,432);for(let i=0;i<5000;i++){g.fillStyle=r()<.5?'rgba(80,80,80,.25)':'rgba(8,8,9,.25)';g.fillRect(40+r()*430,40+r()*430,3,3)}g.strokeStyle='rgba(16,16,17,.7)';g.lineWidth=6;g.strokeRect(40,40,432,432)});
+    cell(1,()=>{sealedRepair(g,r);line(200,256,1.2,14,2.4,'rgba(16,16,17,.57)')});
+    cell(2,()=>asphaltPatch(g,r));
     cell(3,()=>{for(let i=0;i<7;i++){const x=256+(r()-.5)*170,y=256+(r()-.5)*170,R=40+r()*110,q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,'rgba(12,12,13,.42)');q.addColorStop(.6,'rgba(14,14,15,.2)');q.addColorStop(1,'rgba(14,14,15,0)');g.fillStyle=q;g.fillRect(0,0,512,512)}});
     mats.crack=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
   mats.white=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide});mats.metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.55,side:T.DoubleSide});
@@ -778,6 +787,8 @@ const medianEdge=(r,x,side,d)=>D.mingwang&&r.i===437&&side>0&&d>r.len-21||side<0
 function ribbon(m,r,cols,yo,uv,shut){
   const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv;
+  const path=!surface&&r.c>=8;
+  const walk=path?walkU(Math.round(10*r.w)):shut?walkU(r.c===7?1:0):0;
   for(const d of stations){
     const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));
     let tx=e0[2]+e1[2],tz=e0[3]+e1[3];
@@ -794,7 +805,8 @@ function ribbon(m,r,cols,yo,uv,shut){
     }
     for(const [o,c,drop=0] of cols){
       const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;
-      const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,surface?o:x*uv,surface?d:z*uv,c[0],c[1],c[2]);
+      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?o:x*uv;
+      const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
     if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)))for(let k=0;k<cols.length-1;k++){
@@ -915,7 +927,8 @@ function kerbs(bays,compact){
   const cuts=kerbCuts(bays);
   const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
   const terminal=isTerminal(D.buildings?.[38]);
-  const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=[1,1,1];
+  const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
+  const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
     const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
@@ -952,8 +965,24 @@ function kerbs(bays,compact){
             B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?C:F,kerbstone);
           }
         }
-        p0=K;previous=d;
-        if(r.s){const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:[P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];if(O&&w0){const V=buf('pave',q[0],q[1]);for(let m=0;m<3;m++){const Q=[O[m],w0[m],w0[m+1],O[m+1]];V.quad(...(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]),m<2?[0,1,0]:[-nx,0,-nz],(s>0?Q:[Q[1],Q[0],Q[3],Q[2]]).map(v=>[v[0]*.45,v[2]*.45]),W1)}}w0=O}}}}
+        p0=K;
+        if(r.s){
+          const a=P(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:
+            [P(h+.17,top-.01),P(h+1.2,top-.01),P(h+2.1,top-.01),P(h+2.1,-.05)];
+          if(O&&w0){
+            const V=buf('pave',q[0],q[1]);
+            const a=s>0?O:w0,b=s>0?w0:O,d0=s>0?d:previous,d1=s>0?previous:d;
+            for(let m=0;m<3;m++){
+              const u=walkCols[m],v=walkCols[m+1],uv=[[u,d0],[u,d1],[v,d1],[v,d0]];
+              V.quad(a[m],b[m],b[m+1],a[m+1],m<2?[0,1,0]:[-nx,0,-nz],uv,W1);
+            }
+          }
+          w0=O;
+        }
+        previous=d;
+      }
+    }
+  }
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
@@ -967,10 +996,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     hujingAprons(site,D.hujing?.sites);
   }
   const crossings=zebraCrossings(roads);
-  const W=[1,1,1],G=lin('#cfccc4'),P=lin('#d6c9b4'),stone=lin('#a6a9a9');
-  // The scored carriageways in the school and Fuyi panoramas are darker
-  // than the pale concrete on the residential side streets.
-  const concrete=lin('#d9d6d0'),schoolGrey=lin('#b2b3b3'),fuyiGrey=lin('#9b9da2');
+  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
+  const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));
   // shoulders and stone banks of the causeways
   for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
     B.quad(q(a,m,-w,-.02),q(a,m,w,-.02),q(b,n,w,-.02),q(b,n,-w,-.02),[0,1,0],S,[.34*k,.32*k,.27*k]);for(const s of[-1,1]){const P=[q(a,m,s*w,-.02),q(a,m,s*(w+2.6),-3.6),q(b,n,s*(w+2.6),-3.6),q(b,n,s*w,-.02)];B.quad(...(s>0?P:P.reverse()),[m[0]*s*.8,.6,m[1]*s*.8],S,[.3*k,.29*k,.25*k])}}
@@ -978,13 +1005,13 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays)paveBay(bay,gradedBays.has(bay),ground,buf);
   for(const r of roads){
-    const h=r.w/2,y=RY[r.c],main=r.c<8,m=main?(r.c<5||/大道/.test(r.n)?'road':'lane'):'pave';
-    const c=!main?P:m==='road'?W:r.n==='学院路'?schoolGrey:r.n==='福怡路'?fuyiGrey:concrete;
+    const h=r.w/2,y=RY[r.c],main=r.c<8,[m,finish]=streetFinish(r);
+    const c=tints[finish];
     // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
-    if(r.i===628&&r.n==='绿怡花园十八街')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
+    if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
     if(r.s&&compact){

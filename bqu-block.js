@@ -153,7 +153,10 @@ function entrance(k,s,c,r){
     }
   }
   // The upper service wall recedes behind a shelf for condensers.
-  front(l,a,recess,2.455,deck,c);
+  // Darkened tile under the projecting condenser shelf and the top
+  // of the service slot. Keep the bracket and window positions intact.
+  panel(wall,[[l,2.455,recess],[a,2.455,recess],[a,deck,recess],[l,deck,recess]],
+    c,uv((a-l)/2.56,(deck-2.455)/2.56,l/2.56,2.455/2.56),undefined,[.78,.76,.54,.61]);
   flat(l,a,recess,11.76,2.455,shadow);
   front(l,a,11.76,2.455,2.574,stone);
   for(const u of [l,a]){
@@ -211,7 +214,7 @@ function arch(k,l,r,c){
     const face=[[a,y,lip],[b,Y,lip],[b,cap,lip],[a,cap,lip]];
     panel(wall,face,c,face.map(([u,h])=>[u/2.56,h/2.56]));
     panel(wall,[[a,y,lip-.207],[b,Y,lip-.207],[b,Y,lip],[a,y,lip]],
-      stone,uv(Math.hypot(b-a,Y-y)/2.56,.081));
+      stone,uv(Math.hypot(b-a,Y-y)/2.56,.081),undefined,[.62,.62,.94,.94]);
   }
 }
 

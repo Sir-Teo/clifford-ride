@@ -34,3 +34,9 @@ The counts describe visible roof groups and may differ from legal parcels. Check
 - [湖畔豪庭](hupan.md) compares the roof groups and pools with the ground photographs. Count from the opposite end when the camera looks back along 豪景西路.
 - [康怡居](kangyi-evidence.md) compares the shared entrance and six-storey façades with the apartments visible from [02:50 to 03:00](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=170) in the 康怡雅园 flight.
 - [海晴居 and 月明轩](haiqing-evidence.md) compares the stepped apartment roofs and diagonal boundary in the [last part of the 康怡雅园 flight](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=180) with the overhead imagery and housing counts.
+
+## Terraced houses
+
+A sixth video, [广州番禺祈福新村联排别墅](https://www.bilibili.com/video/BV16T4y1r7A1/?t=24), provides 25 public storyboard images. At approximately 00:24–00:36 the view moves from cars parked across the end of a leafy lane to a pair of arched upper rooms and then a tiled courtyard. One arch is open to a shaded room. The shared recess carries condensers over a short canopy, with darker staining below the mounts. An upper terrace at [01:28](https://www.bilibili.com/video/BV16T4y1r7A1/?t=88) has discoloured masonry near the coping.
+
+Compare the different enclosed and open arches in the [Baidu view on Eighth](https://map.baidu.com/@12617306.17,2611713.35,19z#panoid=09004800121705021620077269B&panotype=street&heading=359&pitch=0) and [the paired frontages on Tenth](https://map.baidu.com/@12617291.76,2611625.54,19z#panoid=09004800121705021627027699B&panotype=street&heading=356&pitch=0). The exact address in the video is unknown. The [compact arch and service recess](../terrace-balcony.js) use those details as typical treatments on the shared home sheet. The [full terrace models](../bqu-block.js) retain their individual condenser placements and recessed glass, with stronger shade at the back of each opening. No private interiors or source pictures are included in the game.

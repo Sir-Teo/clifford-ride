@@ -1,0 +1,251 @@
+// The large and small turning circles on 青怡路. Dimensions are derived
+// from the overhead relative to the mapped road, see docs/qingyi-circle.md.
+const tau=Math.PI*2;
+const plaza={x:-314.5,z:-242.45,inner:24.1,outer:33.05,bays:60};
+const north={x:-315.55,z:-521.8,inner:9.15,outer:16.9,bays:22};
+const polar=({x,z},r,a)=>[x+r*Math.cos(a),z+r*Math.sin(a)];
+const up=[0,1,0];
+
+// Share vertices along the circumference as well as between the rings.
+// Local X points towards the photographer, Z towards the tilted spout.
+function lathe(b,profile,n,origin,tilt=0){
+  const c=Math.cos(tilt),s=Math.sin(tilt),base=b.nv;
+  for(let j=0;j<profile.length;j++){
+    const [r,h,col]=profile[j],before=profile[Math.max(0,j-1)],after=profile[Math.min(j+1,profile.length-1)];
+    const dr=after[0]-before[0],dh=after[1]-before[1],l=Math.hypot(dr,dh);
+    for(let i=0;i<n;i++){
+      const a=i*tau/n,u=Math.cos(a),v=Math.sin(a),k=base+j*n+i;
+      const patina=.76+.09*Math.sin(i*5+j*2)+.065*Math.sin(i*1.7+j*3.42);
+      b.v(origin[0]+u*r,origin[1]+c*h-s*v*r,origin[2]+s*h+c*v*r,
+        u*dh/l,(-c*dr-s*v*dh)/l,(-s*dr+c*v*dh)/l,0,0,...col.map(v=>v*patina));
+      if(j){
+        const m=i+1===n?k-n+1:k+1;
+        b.tri(k-n,k,m,m,m-n,k-n);
+      }
+    }
+  }
+}
+
+// Bend a round section along a centre line in the YZ plane. End tangents
+// turn down at the spout and return to the neck at both ends of the handle.
+function tube(b,origin,line,colour){
+  const n=8,base=b.nv;
+  for(let j=0;j<line.length;j++){
+    const [z,y,r]=line[j],a=line[Math.max(j-1,0)],e=line[Math.min(j+1,line.length-1)];
+    const t=Math.atan2(e[1]-a[1],e[0]-a[0]);
+    for(let i=0;i<n;i++){
+      const x=Math.cos(i*tau/n),v=Math.sin(i*tau/n),ny=Math.cos(t)*v,nz=-Math.sin(t)*v;
+      const k=base+j*n+i,m=i+1===n?k-n+1:k+1;
+      b.v(origin[0]+x*r,origin[1]+y+ny*r,origin[2]+z+nz*r,x,ny,nz,0,0,...colour);
+      if(j)b.tri(k-n,k,m,m,m-n,k-n);
+    }
+  }
+}
+
+function kettle({buf,lin,cyl},y){
+  const {x,z}=plaza,b=buf('metal',x,z);
+  const bronze=lin('#5a3c2f'),gold=lin('#946b42'),black=lin('#281f18'),rim=lin('#674531');
+  cyl('plain',x,y-.11,z,.91,1.2,'#efe8d7',36);
+  cyl('white',x,y+1.09,z,.93,.067,'#fffae5',36);
+  cyl('metal',x,y+1.15,z,.49,.111,'#755635',20,.29);
+  const p=[x,y+1.223,z];
+  lathe(b,[
+    [.22,-.021,black],[.57,.079,bronze],[.712,.22,black],[.766,.486,bronze],
+    [.78,.508,gold],[.74,.537,black],[.563,.614,rim],[.429,.82,bronze],
+    [.373,1.18,rim],[.338,1.86,bronze],[.364,2.012,black],[.396,2.057,gold],
+    [.374,2.093,black],[.414,2.124,black],[.427,2.223,bronze],[.375,2.284,gold],
+    [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.097,2.818,gold],
+    [.034,2.88,bronze],[.045,2.98,black],[.004,3.016,gold]
+  ],28,p,.334);
+  tube(b,p,[[.725,1.52,.259],[.92,1.673,.226],[1.123,1.799,.179],
+    [1.327,1.86,.137],[1.528,1.873,.108],[1.704,1.831,.079],[1.782,1.78,.047]],bronze);
+  tube(b,p,[[.409,1.982,.042],[.204,2.15,.039],[.09,2.17,.034],
+    [-.055,2.097,.035],[-.171,2.009,.032],[-.259,2.058,.041],[-.312,1.88,.036],
+    [-.33,1.61,.036],[-.266,1.38,.043],[-.126,1.175,.044],[-.08,1.03,.054],
+    [-.139,.822,.067]],rim);
+
+  // Five cups can be distinguished in the west-facing photograph.
+  // Keep the far centre open instead of assuming another behind the pot.
+  for(const [dx,dz] of [[.9,4.49],[1.64,3.17],[-.99,2.67],[1.08,-2.08],[-1.37,-3.26]]){
+    const X=x+dx,Z=z+dz;
+    cyl('plain',X,y-.066,Z,.358,.295,'#ede7d3',16);
+    lathe(b,[[.252,.217,black],[.329,.262,bronze],[.424,.82,rim],
+      [.459,.88,black],[.451,.918,gold],[.397,.918,rim],[.341,.7,black],[.01,.647,black]],
+      16,[X,y,Z]);
+    // Crossed ribs over the flared part of the cups.
+    for(let i=0;i<12;i++)for(const side of [-1,1]){
+      const a=i*tau/12;
+      const point=(a,r,h)=>[X+r*Math.cos(a),y+h,Z+r*Math.sin(a)];
+      const rib=(k,d)=>{
+        const h=k/2;
+        return point(a+.67*h*side+d,.348+.087*h,.272+.535*h);
+      };
+      for(const k of [0,1]){
+        const q=[rib(k,0),rib(k,.057),rib(k+1,.057),rib(k+1,0)];
+        b.quad(...q,[Math.cos(a),-.15,Math.sin(a)],q.map(()=>[0,0]),gold);
+      }
+    }
+  }
+}
+
+function fountain(site,items){
+  const {ground,buf,lin,walls,box}=site;
+  const {x,z}=plaza,n=96;
+  const level=Math.max(...Array.from({length:n},(_,i)=>ground(...polar(plaza,15,i*tau/n))))+.19;
+  const tile=buf('plain',x,z),pool=buf('yueWater',x,z),hedge=buf('hedge',x,z);
+  const wall=lin('#c8bfac'),cap=lin('#f4eeda'),blue=lin('#62a6b1'),water=lin('#397687');
+  const P=(r,h,a)=>{
+    const [x,z]=polar(plaza,r,a);
+    return [x,h,z];
+  };
+  const edge=(a,r,d)=>Math.max(ground(...polar(plaza,r,a))+d,level+d-.73);
+  const burgundy=[.75,.124,.34],green=[.87,.77,.68];
+  for(let i=0;i<n;i++){
+    const a=i*tau/n,t=(i+1)*tau/n,m=(a+t)/2,out=[Math.cos(m),0,Math.sin(m)];
+    const section=(b,r,R,h,H,col,N=up)=>{
+      const pt=(r,h,u)=>P(r,typeof h==='number'?level+h:h(u),u);
+      const q=[pt(r,h,a),pt(r,h,t),pt(R,H,t),pt(R,H,a)];
+      const uv=q.map(([x,y,z],j)=>{
+        if(b===pool)return [x/7,z/7];
+        if(b===hedge&&r===R)return [((j===1||j===2)?i+1:i)*.625,y*.64];
+        return [(x+y)*.52,(z+y)*.52];
+      });
+      const shade=b===hedge&&r===R?[.39,.39,.91,.91]:undefined;
+      b.quad(...q,N,uv,col,undefined,shade);
+    };
+    section(pool,.73,13.42,0,0,water);
+    section(pool,13.42,14.49,0,0,water.map(v=>v*.78));
+    section(tile,14.46,14.46,-.06,.176,blue,[-out[0],0,-out[2]]);
+    section(tile,14.46,15.03,.176,.176,cap);
+    section(tile,15.03,15.03,.176,-1.38,wall,out);
+    // Concentric clipped borders. The higher foliage is inside the lime
+    // hedge. Sink both beds into the bank on the lower side of the plot.
+    for(const [r,R,h,col] of [[15.36,17.11,.84,burgundy],[17.11,18.05,.49,green]]){
+      const high=u=>edge(u,(r+R)/2,h+.041*Math.sin(45*u)+.036*Math.sin(19*u));
+      section(hedge,R,R,u=>ground(...polar(plaza,R,u))-.055,high,col,out);
+      section(hedge,r,R,high,high,col);
+      if(r===15.36)section(hedge,r,r,u=>ground(...polar(plaza,r,u))-.055,high,col,[-out[0],0,-out[2]]);
+    }
+    for(const dt of [.18,.72]){
+      const [X,Z]=polar(plaza,16.84,a+dt*tau/n);
+      items.push({x:X,z:Z,k:2,y:edge(a,16.23,.252),s:.77+.084*Math.sin(49*a+dt*4),
+        c:[1.61,.285,.59],azimuth:i*2.4+dt*5});
+    }
+    if(i%2===0)walls.push([...polar(plaza,18.05,a),...polar(plaza,18.05,a+2*tau/n)]);
+  }
+  // The green notice in the lower right of the Fang view is too small
+  // to read. Keep just its post and pale horizontal strokes.
+  const [X,Z]=polar(plaza,18.18,.042),h=ground(X,Z);
+  box('white',X-.046,h-.05,Z,.055,1.18,.055,'#ececd8');
+  box('metal',X,h+.776,Z,.042,.38,.666,'#208865');
+  for(const [dy,w] of [[1.08,.35],[.998,.58],[.945,.53],[.861,.54]])
+    box('white',X+.022,h+dy,Z,.006,.016,w,'#cbddd6');
+  kettle(site,level);
+}
+
+function parking({patch,rng,ground,lin,buf},items,circle){
+  const {x,z,inner,outer,bays}=circle;
+  const random=rng(bays*19);
+  // A small mask suppresses grass inside the parking apron. Use the same
+  // concrete and aggregate texture as the lane for the tyre surface.
+  patch(x-outer,z-outer,x+outer,z+outer,2,(g,w)=>{
+    const r=w/2;
+    g.fillStyle='#56534e';
+    g.beginPath();g.arc(r,r,r,0,tau);g.arc(r,r,inner+.08,0,tau,true);g.fill('evenodd');
+  },.01);
+  const lane=buf('lane',x,z),kerb=buf('kerb',x,z);
+  const point=(a,r,lift)=>{
+    const [x,z]=polar(circle,r,a);
+    return [x,ground(x,z)+lift,z];
+  };
+  for(let i=0;i<bays;i++){
+    const a=i*tau/bays,e=(i+1)*tau/bays;
+    const ring=(b,u,v,r,s,h,col)=>{
+      const q=[point(u,r,h),point(v,r,h),point(v,s,h),point(u,s,h)];
+      b.quad(...q,up,q.map(([x,,z])=>[x*.21,z*.21]),col);
+    };
+    const shade=.55+.053*Math.sin(i*8.1);
+    for(let k=0;k<3;k++){
+      const r=inner+(outer-inner)*k/3,s=inner+(outer-inner)*(k+1)/3;
+      ring(lane,a,e,r,s,.055,[shade,shade,.975*shade]);
+      if(k<2)ring(kerb,a-.048/r,a+.048/r,r+(k===0?.17:0),
+        Math.min(s,inner+5.43),.073,[1.05,1.03,.91]);
+    }
+    ring(kerb,a,e,inner,inner+.16,.072,[.51,.46,.4]);
+  }
+  const colours=['#d3d0bd','#5b6060','#241e23','#ab9e96','#dedfda','#742d24','#e2e3dc'];
+  for(let i=0;i<bays;i++){
+    // Leave gaps along the axes of the approaches.
+    const a=(i+.5)*tau/bays;
+    if(Math.abs(Math.sin(2*a))<.16||random()<.26)continue;
+    const [X,Z]=polar(circle,inner+2.84+.19*random(),a);
+    const s=Math.PI/2-a+(random()<.67?0:Math.PI);
+    const c=lin(colours[Math.floor(random()*colours.length)]);
+    items.push({x:X,z:Z,k:4,s,c,parkModel:[0,1,2,0,1,4][i%6]});
+  }
+}
+
+// The view towards 福怡路 shows closely spaced vertical services and two
+// small dark windows per level in the recess. Keep the cream wings solid
+// in compact as they already are on the full five-storey buildings.
+function sixthStreet({tops,box,ground}){
+  for(const [name,x,z] of [['六街7栋',-353.1,-220.2],['六街10栋',-352.9,-261.2]]){
+    const block=tops.find(t=>t.name===name&&t.floors===5&&t.p.length===16&&
+      t.p.some(([u,v])=>u===x&&v===z));
+    if(!block)continue;
+    const {p,lo,top,qingyi}=block;
+    // Sort the four eastern corners by depth into the paired wings. This
+    // also accepts the opposite winding used by the compact roof list.
+    const east=p.filter(([u,v])=>u>x-.24).sort((a,b)=>b[1]-a[1]);
+    if(east.length!==4)continue;
+    const recess=Math.max(...p.filter(([u,v])=>u<x-.24).map(([u])=>u));
+    const mid=(east[1][1]+east[2][1])/2;
+    const wall=(X,v,width,colour)=>{
+      const y=Math.min(lo,ground(X,v))-.15;
+      box('plain',X+.027,y,v,.114,top-y-.012,width,colour);
+      box('plain',X+.116,top-.246,v,.292,.189,width+.12,'#faf8ef');
+      box('white',X+.101,top-.443,v,.232,.089,width+.05,'#c9c5bb');
+      box('plain',X+.115,lo+5.97,v,.274,.217,width+.04,'#e7e4d9');
+    };
+    if(!qingyi){
+      for(const i of [0,2]){
+        const [u,v]=east[i],[a,b]=east[i+1];
+        wall(Math.max(u,a),(v+b)/2,v-b,'#eae7df');
+      }
+      wall(recess,mid,east[1][1]-east[2][1],'#d6d1c7');
+    }
+    for(const d of [-2.58,-.251,.246,2.52])
+      box('white',recess+.167,lo-.21,mid+d,.14,top-lo-.29,.116,'#d1cdbf');
+    for(let i=0;i<5;i++){
+      // Keep both windows below the full model’s projecting AC shelves.
+      const y=lo+3.1*i+.467;
+      for(const d of [-1.17,1.17]){
+        box('white',recess+.131,y,mid+d,.089,1.36,.99,'#26312f');
+        box('foyer',recess+.179,y+.074,mid+d,.042,1.22,.847,'#58716b');
+        box('plain',recess+.172,y-.089,mid+d,.35,.105,1.11,'#c9c2b5');
+      }
+    }
+  }
+}
+
+export function qingyiCircle(site,items,previous=()=>false){
+  const {roads}=site;
+  if(roads[68]?.n!=='青怡路'||roads[68].p[0].join()!=='-314.4,-207.6')return previous;
+  sixthStreet(site);
+  fountain(site,items);
+  parking(site,items,plaza);
+  const small=roads[90]?.n==='青怡路'&&roads[90].p[0].join()==='-315.5,-502.7';
+  if(small)parking(site,items,north);
+  // Two groups of palms flank the side walls of the west approach.
+  for(const [x,z,s] of [[-354.8,-241.9,.85],[-358.2,-242.7,.71],[-370,-242.8,.92],
+    [-355.9,-255.3,.93],[-359.2,-254.7,.82],[-366.8,-254.8,.69],[-348.9,-263.2,.81]])
+    items.push({k:1,x,z,s,azimuth:x*z,stretch:1.08,c:[.89,.9,.77]});
+  return t=>{
+    if(t.k<=2&&t.x> -348&&t.x< -281){
+      if((t.x-plaza.x)**2+(t.z-plaza.z)**2<plaza.outer**2)return true;
+      const d=(t.x-north.x)**2+(t.z-north.z)**2;
+      if(small&&d<north.outer**2&&d>(north.inner-.9)**2)return true;
+    }
+    return previous(t);
+  };
+}

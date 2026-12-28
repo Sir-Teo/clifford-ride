@@ -1,0 +1,23 @@
+# 青怡居 · Kettle fountain on 青怡路
+
+[Look west across the pool](../index.html#survey/-291/-238.2/280/7/47/1.75) · [Approach on Sixth Street](../index.html#survey/-268/-243/271/3/56/2.42) · [Look down on the turning circle](../index.html#survey/-314.5/-202/0/-49/67/53)
+
+The [local survey](estate-survey.md) has no Baidu preview within 14 m of roads 68, 77, 90, 573 or 574. Footprints 369 and 408 have no preview within 45 m. Fresh Baidu checks at the four sides of the big circle and on the north and south approaches returned no panorama at level 18. The six approximate game positions checked were (−314, −282), (−280, −241), (−314, −208), (−350, −243), (−314, −493) and (−314, −15). Coverage could differ on other dates or at other points.
+
+## Identifying the site
+
+A [2013 neighbourhood guide](https://www.gzmama.com/thread-3687017-1-1.html) describes a large kettle fountain at the centre of 青怡居. [Fang’s ground photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/17b3a2cc-628a-4a9e-9e0a-7d47deeae17d/1400x1050.jpg?t=1) shows a tipped metal pot with a raised lid, a long spout and a loop handle. Five smaller cups are visible on low pale supports. The pool has a light rim, two colours of clipped foliage, a green notice and cars parked around it. The image path is dated November 2019. The capture date is unknown.
+
+[Esri’s central tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427178) and its [western neighbour](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427177) resolve the turquoise pool and the parking ring. At this latitude a pixel is about 0.275 m. Across both tiles, the outside of the pale rim spans about 110 pixels and the grass inside the parked cars about 172 pixels. The rim centre falls about four metres north of the mapped road centre. The [model](../qingyi-circle.js) fits a 30.06 m rim concentrically inside road 68 so the parking and openings remain clear of the carriageway. The water is horizontal even though the road falls towards the southeast.
+
+The [northern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227757/427178) at road 90 also has cars parked nose-in around a much smaller group of trees. The [southern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427178) has more canopy and already has parking. Its geometry is unchanged.
+
+## Apartment ends and limits
+
+The towers behind the low buildings and the side lane suggest a view west towards 福怡路. The likely flanking apartments are [六街7栋](https://www.openstreetmap.org/way/1427689950) and [六街10栋](https://www.openstreetmap.org/way/1427689989). The two cream wings on the ends facing the pool have stepped cornices around a recessed pair of small windows and vertical services. [Another view of a similar end](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/e393c506-a2ee-493e-961a-9c102edae629/1400x1050.jpg?t=1) shows the offsets and narrow air conditioner shelves. Both game profiles keep the mapped five floors, outlines and approach roads.
+
+The precise camera location, apartment assignment, palm positions, window spacing, bronze colour, sculpture dimensions, number of hidden cups, bay count and occupancy are estimates. The notice lettering is indistinct. The model uses a still fountain as the photograph shows no running jets. It makes no changes to navigation or access rules. No photographs or street imagery are bundled.
+
+Run `node --test tests/qing*.test.mjs` to check the two apartment ends, pool height, hedge collision perimeter, parking and road clearance. In both 3D modes the [Places approach](map-approaches.md) at stop 13 traversed 67.7 m using the ride controls without a collision. The approach check covers the northeast part of road 68. Both approaches to road 90 were checked visually.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

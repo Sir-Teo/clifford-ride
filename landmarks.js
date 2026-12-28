@@ -124,6 +124,7 @@ import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {luyiDoors} from './luyi-doors.js';
 import {qingyiPaths} from './qingyi-lanes.js';
+import {qingyiCircle} from './qingyi-circle.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
@@ -1054,6 +1055,7 @@ export function compactLandmarks(scene){
     clubNorth(site);
   }
   shoreGround=compactShore(compactSite(scene));
+  blocksQingyiPath=qingyiCircle(compactSite(scene),lakeItems);
   const north=northernSite({...compactSite(scene),SHOPS,plants:PLANTS});
   mats.lobbyGlass??=mats.foyer;
   if(W.D.mingwang){
@@ -1161,6 +1163,7 @@ export function makeLandmarks(scene){
   if(W.D.yuxian)lakeItems.push(...makeYuxian({...site,canopyLamps,fits:W.fits},W.D.areas.slice(144,148)));
   blocksDquPath=dquWalks(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items,bays:W.D.bays});
   blocksQingyiPath=qingyiPaths(tops,{ground,roadGap,roads:W.roads,buf,items:W.D.items});
+  blocksQingyiPath=qingyiCircle(site,lakeItems,blocksQingyiPath);
   const M=n=>performance.mark('L-'+n);gate();M('gate');yards();fronts();kangyiLanding(W);M('yards');streets();M('streets');rounds();gardens();M('gardens');
   if(W.D.jinfu)makeJinfu(site);
   if(W.D.yuzheng){

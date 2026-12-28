@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import compact from '../data/compact.json' with {type:'json'};
+import * as W from '../world.js';
+import {qingyiCircle} from '../qingyi-circle.js';
+
+W.setData(data);
+W.prepRoads();
+const before=JSON.stringify(W.roads);
+function build(tops){
+  const batches={},walls=[],items=[],boxes=[],plinths=[],pads=[];
+  const env={...W,tops,walls,buf:m=>batches[m]??=new W.Buf(),
+    box:(...args)=>boxes.push(args),cyl:(...args)=>plinths.push(args),
+    patch:(...args)=>pads.push(args)};
+  const blocks=qingyiCircle(env,items,t=>t.x===-415);
+  return {batches,walls,items,boxes,plinths,pads,blocks};
+}
+const site=build(compact);
+const vertices=b=>Array.from({length:b.nv},(_,i)=>Array.from(b.P.slice(3*i,3*i+3)));
+const radius=(x,z)=>Math.hypot(x+314.5,z+242.45);
+
+test('the central circle has a level pool, five cups and a tilted spout within the collision ring',()=>{
+  const {batches,walls,plinths}=site;
+  const water=vertices(batches.yueWater),metal=vertices(batches.metal);
+  const level=water[0][1];
+  assert.ok(water.every(([x,y,z])=>y===level&&y>W.ground(x,z)+.15));
+  assert.ok(Math.abs(Math.max(...water.map(([x,,z])=>radius(x,z)))-14.49)<.001);
+  assert.equal(plinths.filter(([m,x,y,z])=>m==='plain'&&radius(x,z)>1).length,5);
+  assert.ok(metal.some(([x,y,z])=>y>level+3.98&&z> -241.55&&Math.abs(x+314.5)<.07));
+  assert.ok(metal.some(([,y,z])=>y>level+2.85&&z> -240.75));
+  assert.equal(walls.length,48);
+  for(const [i,[x,z,X,Z]] of walls.entries()){
+    const [u,v]=walls[(i+1)%walls.length];
+    assert.ok(Math.abs(radius(x,z)-18.05)<1e-6&&Math.hypot(X-u,Z-v)<1e-6);
+  }
+  assert.ok(Object.values(batches).reduce((n,b)=>n+b.nv,0)<9000);
+  for(const b of Object.values(batches)){
+    assert.ok(vertices(b).flat().every(Number.isFinite));
+    assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
+  }
+});
+
+test('radial parking and palms leave the road surfaces clear and preserve the road graph',()=>{
+  const {items,pads,blocks}=site;
+  const cars=items.filter(t=>t.k===4);
+  assert.equal(pads.length,2);
+  assert.equal(cars.filter(t=>t.z> -300).length,37);
+  assert.equal(cars.filter(t=>t.z< -500).length,12);
+  for(const t of cars){
+    const s=Math.sin(t.s),c=Math.cos(t.s);
+    for(const a of [-2.6,2.6])for(const b of [-1.2,1.2]){
+      const x=t.x+a*s+b*c,z=t.z+a*c-b*s;
+      assert.ok(W.roadGap(x,z)>1.2);
+      for(const u of cars)if(u!==t){
+        const dx=x-u.x,dz=z-u.z,S=Math.sin(u.s),C=Math.cos(u.s);
+        assert.ok(Math.abs(dx*S+dz*C)>2.6||Math.abs(dx*C-dz*S)>1.2);
+      }
+    }
+  }
+  for(const t of items.filter(t=>t.k===1)){
+    assert.ok(W.roadGap(t.x,t.z)>2);
+    assert.ok(!compact.some(({p})=>W.inside(p,t.x,t.z)));
+  }
+  const original=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  assert.ok(original.filter(t=>radius(t.x,t.z)<33).every(blocks));
+  assert.ok(!blocks({x:-315,z:-522,k:0}),'the north grove remains');
+  assert.ok(blocks({x:-415,z:-325,k:0}),'existing passage filter retained');
+  assert.equal(JSON.stringify(W.roads),before);
+});
+
+test('only the two matching Sixth Street ends receive five pairs of recessed windows',()=>{
+  const ends=compact.filter(t=>t.name==='六街7栋'||t.name==='六街10栋');
+  assert.equal(ends.length,2);
+  const full=build(ends.map(t=>({...t,qingyi:{}})));
+  const glazing=s=>s.boxes.filter(([m])=>m==='foyer');
+  assert.deepEqual(glazing(site),glazing(full));
+  assert.equal(glazing(site).length,20);
+  for(const t of ends){
+    const windows=glazing(site).filter(([,x,y,z])=>Math.abs(z-t.p[2][1])<10);
+    assert.equal(windows.length,10);
+    assert.equal(new Set(windows.map(([,x,y])=>y)).size,5);
+    assert.ok(windows.every(([,x,y,z])=>y>=t.lo&&y<t.top&&x< -356&&!W.inside(t.p,x,z)));
+  }
+  assert.equal(glazing(build(ends.map(t=>({...t,floors:4})))).length,0);
+});

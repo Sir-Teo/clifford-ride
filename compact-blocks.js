@@ -1,3 +1,4 @@
+import {balconyArch,balconyService} from './terrace-balcony.js';
 import {zhongfuWall} from './zhongfu-market.js';
 import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
@@ -9,6 +10,7 @@ import {compactWonderland} from './compact-wonderland.js';
 import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
+import {casement,sill,condenserFace} from './facade-detail.js';
 import {towerWalk,springWalks} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
 import {rowWall} from './luyi-compact.js';
@@ -66,8 +68,8 @@ function windows(high,night){
     const balcony=!porch&&i===1;
     const narrow=i===3,metal='#384744';
     rect(0,0,128,128,'#faf8f2');
-    for(let t=0;t<128;t+=8){
-      rect(t,0,1,128,'#3428140c');rect(0,t,128,1,'#3428140d');
+    for(let t=0;t<128;t+=4){
+      rect(t,0,.68,128,'#34281412');rect(0,t,128,.84,'#34281413');
     }
     wash(0,0,128,15,'#332b2570','#332b2500');
     const w=porch?68:balcony?100:narrow?56:84;
@@ -100,6 +102,7 @@ function windows(high,night){
         rect(x+k*3,y,3,h,tint);rect(x+w-3-k*3,y,3,h,tint);
       }
       const panes=narrow?2:i===2?4:3;
+      casement(g,x,y,w,h,panes,id);
       lamp.fillStyle='#e2e2e2';
       for(let k=0;k<panes;k++){
         const a=x+w*k/panes;
@@ -119,23 +122,17 @@ function windows(high,night){
       }else{
         rect(x-6,y+h+3,w+12,5,'#e1ded2');
         wash(x-6,y+h+8,w+12,10,'#221b167d','#221b1600');
+        sill(g,x-6,y+h+6,w+12,122,id);
       }
       // The A and B terraces have arches over the second floor.
       // Two columns also let C move that detail to the upper floor.
-      if((i===0&&j===2)||(i===2&&j===1)){
-        for(const ctx of [g,lamp]){
-          ctx.fillStyle=ctx===g?'#f5f2ea':'#000';
-          ctx.beginPath();ctx.moveTo(11,15);ctx.lineTo(117,15);
-          ctx.lineTo(117,66);ctx.bezierCurveTo(103,6,25,6,11,66);
-          ctx.closePath();ctx.fill();
-        }
-        g.beginPath();g.moveTo(16,66);g.bezierCurveTo(20,7,108,7,112,66);
-        g.lineWidth=6;g.strokeStyle='#e9e5d9';g.stroke();
-      }
+      if((i===0&&j===2)||(i===2&&j===1))balconyArch(g,lamp,j===1);
+      if(i===1&&j===2)balconyService(g,lamp);
       if(narrow&&j!==0){
-        rect(94,84,29,22,'#0005');rect(92,82,29,20,'#cfcebf');
-        g.beginPath();g.arc(103,92,8,0,Math.PI*2);g.fillStyle='#676d6d';g.fill();
-        for(let t=98;t<=110;t+=3)rect(t,86,1,12,'#dbded6');
+        rect(94,84,29,22,'#0005');
+        condenserFace(g,92,82,29,20);
+        rect(90,102,33,2,'#b4b2a4');
+        wash(90,104,33,10,'#21160967','#362b1c00');
       }
     }
     rect(0,122,128,2,'#928e813d');rect(0,124,128,4,'#f5f5f0');

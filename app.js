@@ -186,6 +186,7 @@ import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
 import {rainSound} from './rain-sound.js';
 import {makePost} from './post.js';
+import {streetSky} from './street-sky.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
 import {clearMedianLamps} from './gate-median.js';
@@ -636,7 +637,9 @@ if(D.hujing)bays.push(...hujingBays());
 if(D.shan)bays.push(...shanBays());
 W.makeRoads(bays,compact);
 await step(80);
+const laneSky=streetSky(compact);
 if(compact){
+  laneSky.add(outlines);
   // Both rows on 18th Street use the original models, including their
   // gates, fences, courts and balconies. Avoid a second shell through them.
   for(const t of outlines){
@@ -667,6 +670,8 @@ const walkItems=hedgeWalk(W);
 await step(85);
 if(compact)compactLandmarks(S);
 else makeLandmarks(S);
+if(!compact)laneSky.add(W.tops);
+const extraRoofs=W.tops.length;
 const jinshanPlants=[];
 if(W.tunnel){
   const site=compactSite(S);
@@ -689,6 +694,8 @@ const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
 westCheckpoint(compactSite(S));
 const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
+laneSky.add(W.tops,extraRoofs);
+PO.setStreetSky(laneSky.finish());
 courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));

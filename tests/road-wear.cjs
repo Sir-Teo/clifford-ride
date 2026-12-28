@@ -14,7 +14,7 @@ async function run(){
     await page.goto(new URL('wear.html',process.env.RIDE_URL||'http://127.0.0.1:8791/').href);
     const results=await page.evaluate(async()=>{
       const W=await import('./world.js'),T=await import('./lib/three.module.min.js');
-      const {roadProfile}=await import('./road-wear.js');
+      const {roadProfile,walkU}=await import('./road-wear.js');
       const {wetRoads}=await import('./wet-road.js');
       const renderer=new T.WebGLRenderer(),scene=new T.Scene();
       const camera=new T.OrthographicCamera(-2.75,2.75,6,-6,.1,50);
@@ -26,6 +26,8 @@ async function run(){
       for(const name of ['lane','road','paint']){
         W.buf(name,0,0).quad(...p,[0,1,0],p.map(([x,,z])=>[x,z+12]),[1,1,1],roadProfile(r,12));
       }
+      const footway=p.map(([x,y,z])=>[Math.sign(x),y,z]);
+      W.buf('pave',0,0).quad(...footway,[0,1,0],footway.map(([x,,z])=>[walkU(20)+x,z+12]),[1,1,1]);
       W.drawDrain(W.buf('kerb',0,0),(u,v)=>[u,0,v-.315]);
       W.flush(scene);
       const strips=scene.children.slice();
@@ -63,11 +65,22 @@ async function run(){
       const slots=row(590),spine=row(600);
       const openings=slots.filter((value,i)=>value<55&&slots[i-1]>=55).length;
       output.push({name:'kerb',openings,lo:Math.min(...slots),hi:Math.max(...slots),spine:Math.min(...spine)});
+      const walk=capture('pave');
+      let edge=0,inside=0;
+      for(let y=0;y<height;y++){
+        for(let dx=4;dx<12;dx++){
+          const a=4*(y*width+175+dx),b=4*(y*width+374-dx);
+          edge+=walk[a]+walk[b];
+          inside+=walk[a+120]+walk[b-120];
+        }
+      }
+      output.push({name:'pave',edging:edge/inside});
       return output;
     });
     console.table(results);
     assert.deepEqual(errors,[]);
-    const [lane,road,paint,drain]=results;
+    const [lane,road,paint,drain,walk]=results;
+    assert.ok(walk.edging>.6&&walk.edging<.95);
     assert.ok(drain.openings>=11&&drain.openings<=13);
     assert.ok(drain.lo+22<drain.spine);
     assert.ok(lane.centre<.8&&lane.transverse<.8);
