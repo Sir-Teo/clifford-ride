@@ -5,6 +5,8 @@ const ends=[
   [90.8,-410.8,-416.3,-420.4,-425.9,85.5],
   [90.9,-349.3,-354.8,-359,-364.4,85.6],
   [92.7,-317.6,-323.1,-327.2,-332.7,87.4],
+  [91.4,-287.1,-292.6,-296.7,-302.2,86.1],
+  [91.5,-256.8,-262.3,-266.4,-271.9,86.2],
   [91.2,-378.9,-384.4,-388.6,-394,85.9],
 ];
 
@@ -35,9 +37,19 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   };
   if(edge===0||edge===4){
     const south=a[1]>-370,u=dir>0?L-2.19:2.19,r=u+(south?.64:.895)*dir;
+    // A sagging hose to one side of the recess, a short upturned
+    // connection to the other. Small loops on Eleventh's two stacks.
+    const hose=(y,points)=>{
+      for(let j=1;j<points.length;j++){
+        const [p,h]=points[j-1],[q,g]=points[j],w=.017/Math.hypot(p-q,h-g);
+        const x=w*(h-g),v=w*(q-p);
+        metal.quad(P(u+p-x,y+h-v,.109),P(u+q-x,y+g-v,.109),
+          P(u+q+x,y+g+v,.109),P(u+p+x,y+h+v,.109),n,uv,grime);
+      }
+    };
     stack(r,.063,.129);
     for(let f=0;f<5;f++){
-      const above=edge===0&&f===1&&a[1]===-378.9;
+      const cross=a[1]===-378.9,above=f===1&&(cross||a[1]===-266.4);
       const y=hi+floor*(f+(above?.456:.618)),m=y+.685;
       panel(Q,.18,L-.18,m-.119,m-.101,.019,stone);
       panel(Q,u-.451,u+.451,y-.015,m,.024,dark);
@@ -46,6 +58,14 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
       panel(Q,u-.55,u+.55,m,m+.032,.558,grime);
       panel(metal,r-.072,r+.072,y+.043,y+.081,.197,iron);
       panel(metal,r-.074,r+.074,y-.872,y-.82,.198,cap);
+      if(f===0&&a[1]===-287.1)hose(y,[[-.4,.236],[-.68,.21],[-1.12,.19],[-1.7,.246],[-2.24,.35],[-2.55,.474]]);
+      if(f===0&&a[1]===-296.7)hose(y,[[.38,.071],[.66,.093],[.75,.171],[.798,.539]]);
+      if(a[1]===-256.8&&f===0)continue; // Empty recess facing Eleventh.
+      if(a[1]===-256.8&&f===1||a[1]===-266.4&&f===2){
+        const c=a[1]===-256.8?-1:1;
+        hose(y,Array.from({length:13},(_,i)=>[c*(.4+.264*Math.sin(i*Math.PI/12)),.329+.195*Math.cos(i*Math.PI/12)]));
+      }
+      if(above&&!cross)hose(y,[[.29,.065],[.34,.386],[.485,.578],[.5,.836],[.395,.929]]);
       // Two north wings have dark box units on the second floor.
       // On the opposite wing at Thirteenth the compressor sits on
       // the hood instead and two exposed lines cross the empty niche.
@@ -54,7 +74,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
         panel(metal,u-.268,u+.268,y+.05,y+.369,.448,dark);
         for(let k=0;k<5;k++)panel(metal,u-.248,u+.248,y+.082+.06*k,y+.097+.06*k,.452,iron);
       }else{
-        if(above)for(const k of [-1,1])metal.quad(
+        if(above&&cross)for(const k of [-1,1])metal.quad(
           P(u-.432,y+.245+.155*k,.16),P(u+.424,y+.245-.155*k,.16),
           P(u+.424,y+.269-.155*k,.16),P(u-.432,y+.269+.155*k,.16),n,uv,cap);
         fit(3,u,(above?m+.086:y)+.35,1,1,f%3===0?[.77,.75,.68]:[.91,.9,.86]);
@@ -81,7 +101,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   const s=u=>dir>0?u:L-u;
   for(const p of [.48,1.81,2.08,4.52])stack(s(p),p===.48?.031:.057,.087);
   // Meter branches and elbows in the notch opposite Twelfth's walk.
-  if(a[1]===-359||a[1]===-327.2){
+  if([-359,-327.2,-266.4].includes(a[1])){
     for(const h of [.122,.33,.538]){
       const u=s(.421);
       course(u-.192,u+.073,hi+h,hi+h+.092,.131,grime,true);

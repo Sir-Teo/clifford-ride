@@ -17,11 +17,11 @@ function pixel({data,width,height},x,z){
 
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  test(profile+' covers every assembled wall including the last 31 site roofs',()=>{
-    assert.equal(roofs.length,5390);
+  test(profile+' covers every assembled wall including the last 32 site roofs',()=>{
+    assert.equal(roofs.length,5391);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-31));
-    field.add(roofs,roofs.length-31);
+    field.add(roofs.slice(0,roofs.length-32));
+    field.add(roofs,roofs.length-32);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

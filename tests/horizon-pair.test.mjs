@@ -19,7 +19,7 @@ const full=lobbyIndex(D,W.roads,W);
 function inside(x,z){
   assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),[x,z].join());
 }
-test('only the two photographed 36 m walls and their reversed 7.22 m joint match',()=>{
+test('the two photographed 36 m walls, 8座 path return and reversed 7.22 m joint match',()=>{
   assert.deepEqual(towers.map(t=>t.name),['9座','8座']);
   const [nine,eight]=towers;
   assert.deepEqual(nine.p.slice(1,3),eight.p.slice(14).toReversed());
@@ -29,7 +29,7 @@ test('only the two photographed 36 m walls and their reversed 7.22 m joint match
     assert.equal(full(id,p,lo).edge,e.edge);
     assert.equal(top,[68.87,71.02][j]);
     const plan=p.map((_,i)=>returnFace(name,p,i));
-    assert.deepEqual(plan.filter(Boolean),j?['street','party']:['party','street']);
+    assert.deepEqual(plan.filter(Boolean),j?['path','street','party']:['party','street']);
     assert.equal(plan[e.edge],'street');
     for(const i of j?[13,14,15]:[1,2,3]){
       const moved=structuredClone(p);
@@ -90,6 +90,7 @@ for(const mobile of [true,false])test('the openings and wire screens meet both c
     }});
     for(let i=0;i<p.length;i++){
       side=returnFace(name,p,i);
+      if(side==='path')continue; // Measured separately in horizon-eight-path.test.mjs.
       assert.equal(gardenReturn({ground,lin,buf},name,p,i,lo,top,mobile),!!side);
     }
     assert.equal(crowns,1);

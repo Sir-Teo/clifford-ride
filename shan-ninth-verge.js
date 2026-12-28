@@ -14,7 +14,7 @@ export const ninthScooters=()=>stations.map((x,i)=>({
 
 // Loose waterproof covers, higher over the mirrors than the saddle.
 // Draw down the hem towards the front wheel and leave the tyres exposed.
-function drape({buf,ground,lin},{x,z,s},tint){
+export function drape({buf,ground,lin},{x,z,s},tint){
   const B=buf('white',x,z),c=Math.cos(s),d=Math.sin(s);
   const p=(u,h,v)=>{
     const X=x+c*u-d*v,Z=z-d*u-c*v;

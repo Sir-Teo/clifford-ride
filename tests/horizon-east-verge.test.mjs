@@ -5,7 +5,7 @@ import raw from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import {shoreEntries} from '../shore-towers.js';
 import {eastHall,eastLift} from '../horizon-east.js';
-import {hallKerbs,hallCovers,halls} from '../horizon-east-verge.js';
+import {hallCut,hallLift,hallKerbs,hallCovers,halls} from '../horizon-east-verge.js';
 import {parkCut,parkLift} from '../horizon-parking.js';
 import {vergePoint as point,verge} from '../horizon-pergola-plan.js';
 import {inlet,kerbstone} from '../road-wear.js';
@@ -40,8 +40,11 @@ test('the new edging fits the original two porch mouths and only the inner side 
     assert.ok(cut(x,z,road,-.05)&&parkCut(x,z,241)&&!parkCut(x,z,240));
     assert.equal(parkLift(...point(s,-3.45)),.139);
   }
-  assert.equal(parkCut(...point(415.62,2.38),241),false);
-  assert.equal(parkLift(...point(416,2.32)),0);
+  // The adjoining path now supplies the kerb just before this strip.
+  assert.equal(hallCut(...point(415.62,2.38)),false);
+  assert.equal(hallLift(...point(416,2.32)),0);
+  assert.equal(parkCut(...point(415.62,2.38),241),true);
+  assert.equal(parkLift(...point(416,2.32)),.211);
   assert.equal(parkLift(...point(488.55,2.32)),.211);
 });
 

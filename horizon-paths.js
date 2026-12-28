@@ -1,5 +1,7 @@
-// On either side of the two garden paths, the residential frontages
+// On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
+import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {eightGarden} from './horizon-eight-garden.js';
 import {pergolaGarden} from './horizon-pergola.js';
 import {near,far} from './horizon-thirteen.js';
 import {serviceWalk} from './horizon-service.js';
@@ -9,8 +11,8 @@ import {noEntry} from './garden-traffic.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
 
 const steel='#b9bcb9',brass='#b28854',iron='#252a27',white='#e5e4da';
-function sign(W,s){
-  const {ground,cyl,solid,beam,V}=W,[x,z]=p(s,4.77),[X,Z]=p(s,3.77);
+function sign(W,s,point=p){
+  const {ground,cyl,solid,beam,V}=W,[x,z]=point(s,4.77),[X,Z]=point(s,3.77);
   const turn=Math.atan2(X-x,Z-z),h=ground(x,z),a=Math.cos(turn),b=Math.sin(turn);
   const pt=(u,y,v=0)=>[x+a*u+b*v,h+y,z-b*u+a*v];
   solid(x,z,.196,.112,turn);
@@ -21,6 +23,12 @@ function sign(W,s){
   for(let i=0;i<10;i++)beam('metal',arch(i),arch(i+1),.074,.066,white);
   beam('metal',V(...pt(-.516,2.773)),V(...pt(-.516,2.911)),.067,.049,white);
   noEntry(W,...pt(-.516,2.482,.047),turn);
+}
+
+function steelPost({solid,cyl},x,y,z){
+  solid(x,z,.072,.072);
+  cyl('metal',x,y-.046,z,.036,.767,steel,8);
+  cyl('metal',x,y+.714,z,.036,.026,'#848780',8,.027);
 }
 
 function way(W,items,s){
@@ -63,12 +71,7 @@ function way(W,items,s){
     const runs=k<0?[[3.6,left],[right,depth-1]]:[[3.6,depth-1]];
     for(const [a,b] of runs)walls.push([...p(s+k*half,a),...p(s+k*half,b)]);
   }
-  for(const u of [-2.676,-1.338,0,1.338,2.676]){
-    const [x,y,z]=q(u,3.164);
-    solid(x,z,.072,.072);
-    cyl('metal',x,y-.046,z,.036,.767,steel,8);
-    cyl('metal',x,y+.714,z,.036,.026,'#848780',8,.027);
-  }
+  for(const u of [-2.676,-1.338,0,1.338,2.676])steelPost(W,...q(u,3.164));
   sign(W,s+half+.73);
   const hydrant=p(s+(west?5.84:-4.54),west?5.14:6.734);
   cuiyiHydrant(W,...hydrant);
@@ -107,6 +110,19 @@ export function northPaths(W){
   }
   roundelGarden(W,plants);
   serviceWalk(W,plants);
-  if(W.D?.tianhuPark)pergolaGarden(W,plants);
+  if(W.D?.tianhuPark){
+    pergolaGarden(W,plants);
+    plants.push(...eightPath(W));
+  }
+  return plants;
+}
+
+export function eightPath(W){
+  const plants=eightGarden(W);
+  sign(W,gardenHalf+.411,trail);
+  for(const u of [-2.93,-1.465,0,1.465,2.93]){
+    const d=3.893,[x,z]=trail(u,d);
+    steelPost(W,x,W.ground(x,z)+rise(u,d),z);
+  }
   return plants;
 }

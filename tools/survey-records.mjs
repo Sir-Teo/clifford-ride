@@ -1,3 +1,4 @@
+import {cornerRoof} from '../haiqing-corner-plan.js';
 import {annexRoof} from '../haiqing-annex-plan.js';
 import {funingRoof} from '../funing-mart-plan.js';
 import {northRoof} from '../yihu-north-plan.js';
@@ -36,6 +37,7 @@ roofs.push(fuyinRoof(W.ground),...eastRoofs(W.ground),hallRoof(W.ground),bendRoo
   luyiServiceRoof(W.ground),shopRoof(W.ground),...utilityRoofs(W.ground),northRoof(W.ground));
 if(W.D.funingMart)roofs.push(funingRoof(W.ground));
 if(W.D.haiqingAnnex)roofs.push(annexRoof(W.ground));
+if(W.D.haiqingCorner)roofs.push(cornerRoof(W.ground));
 // Look up the actual runtime replacements on object identity. Displaced
 // roofs can have zero area in common with their old source ring.
 const replaced={};

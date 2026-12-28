@@ -1,5 +1,6 @@
 // The narrower running lanes of 绿怡十二街 and 十三街 leave parking along
 // the south gardens. Original junctions stay on 祈福大道 and 绿怡东路.
+import {twelfthPatio} from './cuiyi-patio.js';
 import {courtDetails} from './cuiyi-south-details.js';
 import {courtShoulder,courtProfile} from './cuiyi-shoulder.js';
 import {courtSigns} from './cuiyi-signs.js';
@@ -69,13 +70,17 @@ export function compactCuiyiSouth(W,tops){
   if(!W.D.cuiyiSouth||streets.some(s=>!s.fitted(W.roads[s.i]))){blocked=()=>false;return}
   blocked=compactCuiyiPairs(W,tops,[...twelve.owners,...thirteen.owners],[-125,110,-410,-268]);
   for(const s of streets)courtEntrances(W,s.axis,s.edge,s.i);
+  twelfthPatio(W);
 }
 export function cuiyiSouth(W,compact){
   if(!W.D.cuiyiSouth)return [];
   const items=[];
   for(const s of streets){
     if(!s.fitted(W.roads[s.i]))continue;
-    if(!compact)courtEntrances(W,s.axis,s.edge,s.i);
+    if(!compact){
+      courtEntrances(W,s.axis,s.edge,s.i);
+      if(s===twelve)twelfthPatio(W);
+    }
     courtShoulder(W,{...s,drains:s===twelve?[-94.7,-67.2,-27.1,2.6,42.6,73.3]:[-97.1,-62.8,-16,9.1,34.2,72.3]});
     courtSigns(W,s);
     const cars=parking(s);

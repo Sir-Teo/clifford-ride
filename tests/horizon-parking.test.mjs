@@ -12,6 +12,7 @@ import {westPoint,westStation,westGaps,parkPoint,parkStation,parkCut,parkLift,pa
 import {placeWestFinds} from '../finds.js';
 import {horizonLift} from '../horizon-west.js';
 import {northPoint,northStation,parkingGround} from '../horizon-north.js';
+import {verge,vergePoint} from '../horizon-pergola-plan.js';
 import {eastPoint,eastStation} from '../horizon-east-bays.js';
 import {parkVerge,chains} from '../horizon-verge.js';
 
@@ -75,19 +76,20 @@ test('the surveyed west shoulder fits both boundaries and follows road 241 at ev
   }
 });
 
-const allRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars,...D.tianhuPark.northCars,...D.tianhuPark.eastCars];
-test('all 70 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
+const allRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars,...D.tianhuPark.northCars,...D.tianhuPark.eastCars,D.tianhuPark.gardenCar];
+test('all 71 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
   const {cars,paint,westCars,northCars,eastCars}=D.tianhuPark,blocked=obstructedParking(D.items),cut=W.kerbCuts([]);
   assert.equal(cars.length,12);
   assert.equal(westCars.length,22);
   assert.equal(northCars.length,19);
   assert.equal(eastCars.length,17);
-  assert.equal(paint.size,70);
+  assert.equal(paint.size,71);
   for(const car of allRows){
     const [x,z,k,a]=car;
     assert.ok(k===4&&D.items.includes(car)&&paint.has(car));
     assert.ok(!blocked(x,z)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
-    const [point,station]=cars.includes(car)?[parkPoint,parkStation]:
+    const [point,station]=car===D.tianhuPark.gardenCar?[vergePoint,(x,z)=>verge.frame.station(x,z,0,6)]:
+      cars.includes(car)?[parkPoint,parkStation]:
       westCars.includes(car)?[westPoint,westStation]:
       eastCars.includes(car)?[eastPoint,eastStation]:[northPoint,northStation];
     const [s]=station(x/10,z/10);
@@ -192,7 +194,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
   assert.ok(south>1000&&south<1900,south);
   assert.ok(north>2100&&north<3000,north);
   // Includes both raised edges and the rounded returns at 8座/9座.
-  assert.equal(east,2644);
+  assert.equal(east,2712);
   assert.ok(west>2000&&west<3600,west);
 });
 

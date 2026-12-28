@@ -1,3 +1,5 @@
+import {makeSideGate} from './shan-side-gate.js';
+import {sideClear,sideLift} from './shan-side-plan.js';
 import {stepClear,stepLift} from './shan-steps-plan.js';
 // Spring Garden. The half-disc, three stretches of water and radial walks
 // follow the overhead plan and Fang's 2011/2020 views. The terrace heights,
@@ -35,7 +37,7 @@ export function shanBanks(){
 }
 
 export function shanParkBlocked({x,z,k,s=1}){
-  if(stepClear({x,z,k,s})||gateClear({x,z,k,s})||curveClear({x,z,k,s}))return true;
+  if(sideClear({x,z,k,s})||stepClear({x,z,k,s})||gateClear({x,z,k,s})||curveClear({x,z,k,s}))return true;
   const d=k===4?2.7:k===0||k===1?Math.min(4.5,3*s):.6;
   return (x<X+7.5+d&&Math.hypot(Math.min(0,x-X),z-Z)<31+d)||
     (x>-1138-d&&x<-1124+d&&z>190-d&&z<204+d)||
@@ -114,7 +116,7 @@ function drains({surface},deck){
 const deckHeight=(grade,y,r)=>Math.max(grade+.155,y-.11-Math.max(0,r-16)*.026);
 
 export function shanParkLift(x,z,ground){
-  const t=stepLift(x,z,ground);
+  const t=sideLift(x,z,ground)||stepLift(x,z,ground);
   if(t)return t;
   if(x<X-30||x>X+6||Math.abs(z-Z)>30)return gateLift(x,z)||curveLift(x,z);
   const r=Math.hypot(Math.min(0,x-X),z-Z);
@@ -294,7 +296,7 @@ export function makeShanPark(env,sites){
   colonnade(e,deck);
   marker(e,plants);
   makeGates(e,plants);
-  plants.push(...makeCurve(e));
+  plants.push(...makeCurve(e),...makeSideGate(e));
   bollards(e);
   return plants;
 }

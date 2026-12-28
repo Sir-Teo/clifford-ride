@@ -32,6 +32,33 @@ export function pairElevation({buf,lin,ground},name,p,i,top,face,compact){
   function soffit(l,r,y,d){
     wall.quad(point(l,y,0),point(r,y,0),point(r,y,d),point(l,y,d),down,unit,lin('#bbb9b2'));
   }
+  if(face==='path'){
+    // Beside the five steel posts the visible windows start high in
+    // the wall above the red riser, with no patio door at pavement level.
+    pane(0,L,Math.min(ground(x,z),ground(X,Z))-.36,top,0,tile);
+    pane(0,L,crown,top-1.4,.026,'#ffffff',buf('solarium',x,z),2);
+    for(const u of [1.41,5.73]){
+      const a=u-1.011,b=u+1.011;
+      pane(a,b,18.548,20.104,.028,'#80a09e',glass);
+      pane(u-.036,u+.036,18.548,20.104,.067,trim);
+      pane(a,b,19.793,19.839,.068,trim);
+      if(!compact){
+        pane(a,b,18.519,18.548,.048,trim);
+      }
+    }
+    if(!compact)pane(0,L,base-.22,base-.057,.127,lip);
+    if(compact)room(.034,.035,L-.034,.035,n,13,0,2);
+    else for(let j=0;j<13;j++){
+      const y=floor(j);
+      for(const u of [1.41,5.73]){
+        pane(u-1.044,u+1.044,y+.65,y+2.273,.019,trim);
+        pane(u-.992,u+.992,y+.713,y+2.214,.048,'#a7cbc6',glass);
+        pane(u-.034,u+.034,y+.713,y+2.214,.088,trim);
+        pane(u-1.089,u+1.089,y+.523,y+.65,.116,lip);
+      }
+    }
+    return;
+  }
   pane(0,L,base,top,0,tile);
   pane(0,L,crown,top-1.4,.026,'#ffffff',buf('solarium',x,z),11);
   if(!compact)for(const h of [crown,top-1.06,top-.28]){

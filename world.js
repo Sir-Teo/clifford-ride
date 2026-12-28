@@ -1,3 +1,4 @@
+import {sideCut as shanSideCut} from './shan-side-plan.js';
 import {westPlates} from './haiqing-plates.js';
 import {spineRoad} from './shan-spine.js';
 import {thirdGrade,thirdOpening} from './shan-third-plan.js';
@@ -50,6 +51,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {cornerPlan,cornerCut} from './haiqing-corner-plan.js';
 import {annexPlan,annexCut} from './haiqing-annex-plan.js';
 import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
 import {circlePlan,circleWalk} from './haiqing-circle-plan.js';
@@ -306,6 +308,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=circlePlan(D,gradedBays);
   D=channelPlan(D,gradedBays);
   D=annexPlan(D);
+  D=cornerPlan(D);
   D=sixthPlan(D,haiqingApproach);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
@@ -1054,6 +1057,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
     if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
     if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
     if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
@@ -1080,7 +1084,7 @@ export function kerbCuts(bays){
     if(D?.west&&r.i===20&&onWestGate(x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
-    if(D?.shan&&r.i===13&&(shanNorthCut(x,z)||thirdOpening(x,z)))return true;
+    if(D?.shan&&r.i===13&&(shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
     for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   return shut;

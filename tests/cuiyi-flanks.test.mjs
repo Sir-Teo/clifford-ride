@@ -5,8 +5,10 @@ import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {cuiyiIndex} from '../cuiyi-site.js';
+import {twelfthPatio} from '../cuiyi-patio.js';
+import {compactNine} from '../luyi-nine.js';
 import {compactFifteen} from '../cuiyi-fifteen.js';
-import {compactCuiyiSouth} from '../cuiyi-south.js';
+import {compactCuiyiSouth,cuiyiSouth} from '../cuiyi-south.js';
 import {cuiyiWalk,cuiyiWalkLift} from '../cuiyi-walk.js';
 import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
 import {serviceCourt} from '../cuiyi-flanks.js';
@@ -14,7 +16,7 @@ import {serviceCourt} from '../cuiyi-flanks.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]),pairs=cuiyiIndex(data.buildings,W.roads);
-const owners=[56,63,70,847];
+const owners=[56,63,70,77,84,847];
 
 function site(){
   const mesh={},solids=[];
@@ -24,6 +26,7 @@ function site(){
 const compact=site();
 compactFifteen(compact,roofs);
 compactCuiyiSouth(compact,roofs);
+compactNine(compact,roofs);
 
 test('only the surveyed east recesses on 绿怡东路 receive five bespoke edges',()=>{
   const found=[...new Set(pairs.values())].filter(t=>serviceCourt(t.p)!==undefined);
@@ -54,7 +57,7 @@ for(const bi of owners)test('full and compact stacks align with shelves and rece
   const [x,z]=p[i],back=p[i+2][0];
   assert.deepEqual(s.fits,compact.fits.filter(([,X,,Z])=>X>back&&X<x+.58&&Z<z&&Z>p[i+5][1]));
   const ac=s.fits.filter(([k])=>k===3),bars=s.fits.filter(([k])=>k===1);
-  assert.equal(ac.length,bi===63?10:9);
+  assert.equal(ac.length,bi===63||bi===77?10:9);
   assert.equal(bars.length,10);
   assert.ok(bars.every(([,X,,Z])=>X===back+.01&&Z<p[i+1][1]&&Z>p[i+3][1]));
   const Q=s.mesh.plain;
@@ -139,5 +142,53 @@ for(const reduced of [true,false])test('covered scooter, outboard wheels and rou
       assert.ok(u<93.28);
       assert.ok(path.slice(1).every((a,i)=>seg(u,v,a,path[i])[0]>1.3));
     }
+  }
+});
+
+test('Twelfth corner returns to the existing pier exactly once per renderer',()=>{
+  const full=site();
+  full.tops=compact.tops.map(({cuiyi,p,lo,walkup})=>({cuiyi,p,lo,walkup}));
+  for(const s of [compact,full]){
+    const patio=()=>s.solids.filter(([x,z])=>x===88.315&&z===-303.635);
+    assert.equal(patio().length,s===compact?1:0);
+    cuiyiSouth(s,s===compact);
+    const [[x,z,w,d]]=patio();
+    assert.equal(patio().length,1);
+    assert.ok(Math.abs(x+w/2-91.19)<1e-6&&Math.abs(z-d/2+305.07)<1e-6);
+    assert.equal(z+d/2,-302.2);
+    // Bicycle at the same screen. Its handlebar projects behind the post.
+    assert.ok(s.solids.some(([X,Z,W,D])=>X===88.62&&Z+D/2<z-d/2-.14&&W===1.75));
+  }
+});
+
+test('patio meshes attach to the surveyed entrance and clear the street',()=>{
+  const s=site(),t=compact.tops.find(t=>t.bi===77),pos=[];
+  s.box=(...a)=>pos.push(a);
+  twelfthPatio({...s,tops:[{...t,p:t.p.with(5,[91.6,-302.2])}]});
+  assert.equal(pos.length,0);
+  twelfthPatio({...s,tops:[t]});
+  assert.equal(pos.filter(([m,,,z,w])=>m==='metal'&&z===-305.07&&w===.046).length,3);
+  for(const [m,x,y,z,w,h,d] of pos){
+    assert.ok(Number.isFinite(y)&&y+h<t.lo+3);
+    for(const u of [x-w/2,x+w/2])for(const v of [z-d/2,z+d/2])
+      assert.ok(W.inside(estate,u,v)&&W.roadGap(u,v)>1.1);
+  }
+  for(const q of Object.values(s.mesh))for(let j=0;j<q.nv;j++){
+    const [x,y,z]=q.P.subarray(3*j,3*j+3);
+    assert.ok(y>W.ground(x,z)&&y<t.lo+3&&W.roadGap(x,z)>1.1);
+  }
+});
+
+test('the lamp stands between the side path, approach sign and street hedge',()=>{
+  const s=site(),path=W.roads[579].p;
+  cuiyiWalk(s,true);
+  const x=89.52,z=-284.1;
+  assert.ok(s.solids.some(([a,b,w,d])=>a===x&&b===z&&w===.161));
+  assert.ok(path.slice(1).every((a,i)=>seg(x,z,a,path[i])[0]>2.5));
+  assert.ok(x-88.26>1.12/2+.56&&Math.hypot(x-89.15,z+282.94)>1.1);
+  for(const i of [77,84]){
+    const p=pairs.get(data.buildings[i]).p;
+    for(const [x,z] of p)
+      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>591));
   }
 });

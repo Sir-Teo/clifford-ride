@@ -256,6 +256,8 @@ import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
 import {sixthMouth} from './haiqing-sixth.js';
+import {haiqingCorner} from './haiqing-corner.js';
+import {cornerLift as haiqingCornerLift} from './haiqing-corner-plan.js';
 import {haiqingAnnex} from './haiqing-annex.js';
 import {annexLift} from './haiqing-annex-plan.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
@@ -832,6 +834,7 @@ if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
 if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
+if(D.haiqingCorner)walkItems.push(...haiqingCorner(compactSite(S)));
 if(D.haiqing){
   haiqingHall(compactSite(S),compact);
   haiqingBank(W);
@@ -905,6 +908,7 @@ const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
+  D.haiqingCorner&&haiqingCornerLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
@@ -938,6 +942,7 @@ const surf=(x,z)=>{
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
+  if(D.haiqingCorner){const a=haiqingCornerLift(x,z);if(a)return ground(x,z)+a}
   if(D.haiqingAnnex){const a=annexLift(x,z);if(a)return ground(x,z)+a}
   if(D.channelBays){const y=porticoHeight(x,z,ground);if(y!=null)return y}
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;

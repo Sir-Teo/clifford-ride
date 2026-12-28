@@ -13,6 +13,7 @@ const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
   if(name==='8座'||name==='9座'){
     const e=eastLobby(name,p);
+    if(e?.id===1143&&i===12&&p[i][0]===1414.6&&p[i][1]===415.4)return 'path';
     if(e&&i===e.edge)return 'street';
     if(e&&i===e.edge+Math.sign(e.shift))return 'party';
   }
@@ -41,7 +42,7 @@ const unit=[[0,0],[1,0],[1,1],[0,1]];
 export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const face=returnFace(name,p,i);
   if(!face)return false;
-  if(face==='street'||face==='party'){
+  if(face==='street'||face==='party'||face==='path'){
     pairElevation({buf,lin,ground},name,p,i,top,face,compact);
     return true;
   }
