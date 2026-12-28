@@ -15,9 +15,10 @@ const assert=require('node:assert/strict');
     await page.goto(address);
     const results=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js');
-      const {Buf}=await import('./world.js'), {staticRange}=await import('./static-range.js');
+      const {Buf}=await import('./world.js'), {staticRange,enableStaticSpans}=await import('./static-range.js');
       const r=new T.WebGLRenderer(), scene=new T.Scene(), cam=new T.PerspectiveCamera(50,.75,.1,130);
       const target=new T.WebGLRenderTarget(150,200);
+      enableStaticSpans(r);
       r.setRenderTarget(target);
       r.shadowMap.enabled=true;
       const sun=new T.DirectionalLight(0xffffff,3);

@@ -1,5 +1,5 @@
-// Keep each large static mesh in a single draw. Cluster opaque triangle indices
-// spatially, then trim both invisible ends independently for each render pass.
+// Cluster opaque triangles once. Each camera and shadow pass selects
+// visible spans independently, keeping the original order within a bin.
 import * as T from './lib/three.module.min.js';
 import {dropUploadedArray,workArray} from './static-storage.js';
 import {collectWalls,wallView,hidden} from './wall-view.js';
@@ -93,18 +93,60 @@ export function terrainTiles(mesh){
   return group;
 }
 
+// An extra draw is worth making only for a large contiguous gap.
+// Small holes remain in the original draw to limit driver overhead.
+const gap=12000; // indices, or 4,000 triangles
+const spans=Symbol('static draw spans');
+export function enableStaticSpans(renderer){
+  const draw=renderer.renderBufferDirect;
+  renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+    const cuts=geometry[spans];
+    // Three intersects a group's range with the geometry's drawRange.
+    // Respect existing material groups, non-triangles and wireframe views.
+    if(!cuts?.length||group||material.wireframe||!object.isMesh)
+      return draw.call(this,camera,scene,geometry,material,object,group);
+    for(let i=0;i<cuts.length;i++){
+      const part=cuts[i];
+      draw.call(this,camera,scene,geometry,material,object,part);
+    }
+  };
+}
+
 function bindRange(mesh,bounds,parts,count){
   const {geometry}=mesh;
+  const cuts=parts&&parts.at(-1).end-parts[0].start>gap?[]:null;
+  // Reuse the groups even as the camera moves between disjoint spans.
+  const pool=[];
+  function add(start,end){
+    const group=pool[cuts.length]??={start:0,count:0,materialIndex:0};
+    group.start=start;group.count=end-start;
+    cuts.push(group);
+  }
+  if(cuts)geometry[spans]=cuts;
   function select(frustum,view) {
+    if(cuts)cuts.length=0;
     // Buf releases vertex data after upload, so use only precomputed boxes.
     if(!frustum.intersectsBox(bounds)||view&&hidden(bounds,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
-    // Leave invisible bins between the first and last hit in the same draw.
+    // First discard the invisible prefix and suffix at no draw cost.
     let a=0,b=parts.length-1;
     while(a<=b && (!frustum.intersectsBox(parts[a].box)||view&&hidden(parts[a].box,view)))a++;
     if(a>b)return geometry.setDrawRange(0,0);
     while(a<b && (!frustum.intersectsBox(parts[b].box)||view&&hidden(parts[b].box,view)))b--;
-    geometry.setDrawRange(parts[a].start,parts[b].end-parts[a].start);
+    let first=parts[a].start;
+    geometry.setDrawRange(first,parts[b].end-first);
+    if(!cuts||b-a<2||parts[b].start-parts[a].end<gap)return;
+    let end=parts[a].end;
+    for(let i=a+1;i<=b;i++){
+      const bin=parts[i];
+      if(i<b&&(!frustum.intersectsBox(bin.box)||view&&hidden(bin.box,view)))continue;
+      if(bin.start-end>=gap){
+        add(first,end);
+        first=bin.start;
+      }
+      end=bin.end;
+    }
+    if(cuts.length)add(first,end);
   }
   // Almost all streets are already in world coordinates. Build the
   // six frustum planes once per camera pass, including shadow passes.

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
-import {staticRange,terrainTiles} from '../static-range.js';
+import {staticRange,terrainTiles,enableStaticSpans} from '../static-range.js';
 
 function city({transparent=false,wide=false,small=false}={}) {
   const geo=new T.BufferGeometry(), positions=[], original=[];
@@ -132,4 +132,39 @@ test('ground tiles reuse buffers and cover each visible triangle exactly once',(
       ground.attributes.position,ground.index.getX(k)));
     assert(!frustum.intersectsBox(box),'missing ground at '+i);
   }
+});
+
+test('a large hidden middle span is skipped while a light can still see all three groups',()=>{
+  // Morton order visits the lower-left, lower-right and upper-left cells.
+  // A narrow orthographic view captures just the two on the left.
+  const g=new T.BufferGeometry();
+  const xyz=[],ix=[];
+  for(const [x,z,n] of [[-4,-10,10],[4,-10,4200],[-4,-3,10]]){
+    const k=xyz.length/3;
+    xyz.push(x,0,z,x+.2,0,z,x,.2,z);
+    for(let j=0;j<n;j++)ix.push(k,k+1,k+2);
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  g.setIndex(ix);
+  g.computeBoundingBox();
+  const m=new T.Mesh(g,new T.MeshBasicMaterial()),calls=[];
+  staticRange(m);
+  const r={renderBufferDirect(camera,scene,geometry,material,object,group){
+    const {start,count}=group||geometry.drawRange;
+    calls.push([start,count]);
+  }};
+  enableStaticSpans(r);
+  const cam=new T.OrthographicCamera(-5,-3,1,-1,.1,16);
+  const light=new T.OrthographicCamera(-6,6,1,-1,.1,16);
+  const draw=group=>{r.renderBufferDirect(cam,null,g,m.material,m,group);return calls.splice(0)};
+  m.onBeforeRender(r,null,cam);
+  assert.deepEqual(draw(),[[0,30],[ix.length-30,30]]);
+  assert.deepEqual(draw({start:12,count:6}),[[12,6]]);
+  m.material.wireframe=true;
+  assert.deepEqual(draw(),[[0,ix.length]]);
+  m.material.wireframe=false;
+  m.onBeforeShadow(r,m,cam,light);
+  assert.deepEqual(draw(),[[0,ix.length]]);
+  m.onBeforeRender(r,null,cam);
+  assert.deepEqual(draw(),[[0,30],[ix.length-30,30]]);
 });

@@ -205,7 +205,7 @@ import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {instanceView,streetVisibility} from './instance-view.js';
-import {terrainTiles} from './static-range.js';
+import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {photoStops} from './explore-photos.js';
 import {moveTo,parsePosition,viewHash} from './explore-position.js';
@@ -280,6 +280,7 @@ try {
   throw Object.assign(new Error('WebGL 2 unavailable',{cause:error}),{rideStage:'webgl'});
 }
 const graphics=graphicsProfile(R,touch),{compact,hdr,maxSize}=graphics;
+enableStaticSpans(R);
 const activeKey='clifford-ride-active';
 let mapZoom=1.2;
 try{
