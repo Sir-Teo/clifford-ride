@@ -1,3 +1,15 @@
+// The three dark, flush-sided decks east of 青怡路. The export assigns the
+// district's five floors by default. See docs/qingyi-low.md for parallax.
+export const lowOutlines=[
+  [291,'五街12栋',[-3024,-1953,-3023,-1823,-2835,-1825,-2836,-1955]],
+  [373,'九街12栋',[-3036,-5003,-3035,-4873,-2846,-4875,-2847,-5005]],
+  [374,'七街9栋',[-3016,-3123,-3015,-2993,-2827,-2995,-2828,-3125]]
+];
+export function qingyiLowId(b){
+  if(b?.[0]!==1||b[1]!==5||b[2]!==1||b[5]!==2||b[4]?.length!==8)return null;
+  return lowOutlines.find(([,name,p])=>name===b[3]&&p.every((v,i)=>v===b[4][i]))?.[0]??null;
+}
+
 // Map data © OpenStreetMap contributors, ODbL. The building names and
 // footprints are in data/world.json, zone 6. See docs/footprint-sources.md.
 // Approximate the missing passages halfway between opposing address rows,
@@ -30,6 +42,7 @@ export function qingyiLanes(roads=[]){
 // would select the angled ends or rear wall on several of these outlines.
 export function qingyiSite(building,roads){
   if(building?.[0]!==1||building[1]!==5||building[2]!==1||building[5]!==2)return null;
+  if(qingyiLowId(building))return null;
   const address=building[3],ring=building[4];
   const match=/^([一二三五六七八九十])街([1-9]\d?)栋$/.exec(address);
   if(!match||![8,32,40,50].includes(ring?.length))return null;

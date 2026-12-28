@@ -1,4 +1,4 @@
-// Tianhu 2, 3 and 5–13, the paired street fronts and garden returns. The
+// Tianhu 1–3 and 5–13, the paired street fronts and garden returns. The
 // photographed first storeys and assumed upper repeats share a datum.
 // See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md, horizon-pergola.md and horizon-pair.md.
 import {recessFace,recessWall} from './horizon-recess.js';
@@ -20,7 +20,7 @@ const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
   if(bayFront(name,p,i))return 'balconies';
-  if(name==='2座'||name==='3座'){
+  if(name==='1座'||name==='2座'||name==='3座'){
     const face=recessFace(name,p,i);
     if(face)return face;
   }

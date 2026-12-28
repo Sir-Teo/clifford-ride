@@ -67,7 +67,7 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
     if(!materials.has(name))materials.set(name,new Buf());
     return materials.get(name);
   };
-  let butterflies=0,pediments=0,stairs=0,eighth=0;
+  let butterflies=0,pediments=0,stairs=0,eighth=0,service=0;
   const total=()=>Array.from(materials.values()).reduce((n,m)=>n+m.ni/3,0);
   for(const {bi,p,site} of blocks){
     const before=total(),edge=site.frontEdge,bay=Math.floor(site.width/6.8);
@@ -88,7 +88,9 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
         assert.ok(Number.isInteger(seed));
       }},i);
       assert.equal(panels,w.cells.filter(c=>c==='window'||c==='balcony').length*2);
+      const start=w.utility?total():0;
       walkupTrim(w,detail);
+      if(w.utility)service+=total()-start;
     }
     if(site.roadIndex===485)eighth+=total()-before;
   }
@@ -101,7 +103,8 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
     triangles+=b.ni/3;
   }
   // Separate the ten new 八街 courts and end grilles from the original rows.
-  assert.ok(triangles-eighth<79000);
+  assert.ok(triangles-eighth-service<79000);
+  assert.ok(service>0&&service<1300,service);
   assert.ok(eighth<10650,eighth+' triangles on 八街');
-  assert.ok(triangles<89650,triangles+' triangles');
+  assert.ok(triangles-service<89650,triangles+' triangles');
 });

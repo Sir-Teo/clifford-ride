@@ -1,6 +1,6 @@
 // The large and small turning circles on 青怡路. Dimensions are derived
 // from the overhead relative to the mapped road, see docs/qingyi-circle.md.
-import {qiNorthMarker} from './qingyi-north.js';
+import {qiNorthMarker,seventhGate} from './qingyi-north.js';
 const tau=Math.PI*2;
 const plaza={x:-314.5,z:-242.45,inner:24.1,outer:33.05,bays:60};
 const north={x:-315.55,z:-521.8,inner:9.15,outer:16.9,bays:22};
@@ -234,6 +234,7 @@ export function qingyiCircle(site,items,previous=()=>false){
   if(roads[68]?.n!=='青怡路'||roads[68].p[0].join()!=='-314.4,-207.6')return previous;
   sixthStreet(site);
   qiNorthMarker(site);
+  seventhGate(site,items);
   fountain(site,items);
   parking(site,items,plaza);
   const small=roads[90]?.n==='青怡路'&&roads[90].p[0].join()==='-315.5,-502.7';

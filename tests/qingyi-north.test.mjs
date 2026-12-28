@@ -23,25 +23,29 @@ test('the northern apron retains the road and its internal residential links',()
     assert.ok(W.inside(estate,x,z));
     for(const [j,a] of estate.entries())assert.ok(seg(x,z,a,estate[(j+1)%estate.length])[0]>193);
   }
+  for(const x of [-349,-279])for(const z of [-505,-295]){
+    assert.ok(W.inside(estate,x,z));
+    for(const [j,a] of estate.entries())assert.ok(seg(x,z,a,estate[(j+1)%estate.length])[0]>150);
+  }
   for(const i of [77,78])assert.deepEqual(roads[i].p,W.pts(data.roads[i][5]));
   assert.equal(qiNorthPlan(D),D);
   const source={...D,qiNorth:null,items:data.items,bays:data.bays};
   const wrong={...source,roads:data.roads.with(77,data.roads[78])};
   assert.equal(qiNorthPlan(wrong),wrong);
   const plan=qiNorthPlan(source);
-  assert.equal(plan.bays.length,data.bays.length-8);
-  assert.equal(plan.items.length,data.items.length+8);
+  assert.equal(plan.bays.length,data.bays.length-31);
+  assert.equal(plan.items.length,data.items.length+39);
   for(const [i,t] of plan.items.entries())if(t!==data.items[i])
     for(const [x,z] of [t,data.items[i]].filter(Boolean))
-      assert.ok(x>=-3260&&x<=-3030&&z<=-2850&&z>=-3295);
+      assert.ok(x>=-3260&&x<=-3030&&z<=-2850&&z>=-4950);
 });
 
 test('north and east approach markings match the road with 60 cm to spare',()=>{
   const tables=speedHumps(roads,roadH,[]).filter(t=>t.r===r||t.r===roads[78]);
   const lift=humpField(tables),cut=W.kerbCuts(D.bays);
-  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.count]),[[77,13.5,10],[78,16.5,8]]);
+  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.count]),[[77,13.5,10],[77,109.5,10],[77,211.5,10],[78,16.5,8]]);
   for(const t of tables){
-    assert.ok(!qiNorthTables(roads,[[t.x,t.z,2.75]]).some(s=>s.r===t.r));
+    assert.ok(!qiNorthTables(roads,[[t.x,t.z,2.75]]).some(s=>s.r===t.r&&s.d===t.d));
     for(const s of [-1,1]){
       const v=s*t.half;
       assert.equal(lift(...t.point(0,v*.999)),.05);
@@ -52,15 +56,15 @@ test('north and east approach markings match the road with 60 cm to spare',()=>{
       }else assert.ok(t.r.w/2-t.half>=.6);
     }
   }
-  for(const s of [-1,1])for(let v=4;v<10;v+=.5)
-    assert.equal(qiNorthLift(...point(48.51,v*s)),.117);
+  for(const d of [48.51,123.95,199.4])for(const s of [-1,1])for(let v=4;v<10;v+=.5)
+    assert.equal(qiNorthLift(...point(d,v*s)),.117);
 });
 
 test('west and east parking clears the passages, planting and apartment corners',()=>{
-  assert.equal(cars.length,16);
-  assert.equal(cars.filter(t=>t[3]===0).length,0);
-  const trees=D.items.filter(([x,z,k])=>k<4&&x>=-3260&&x<=-3030&&z>=-3290&&z<=-2830);
-  const houses=data.buildings.map(t=>W.pts(t[4])).filter(p=>p.some(([x,z])=>x>-380&&x< -255&&z>=-350&&z< -270));
+  assert.equal(cars.length,70);
+  assert.equal(cars.filter(t=>t[3]===0).length,10);
+  const trees=D.items.filter(([x,z,k])=>k<4&&x>=-3260&&x<=-3030&&z>=-4950&&z<=-2830);
+  const houses=data.buildings.map(t=>W.pts(t[4])).filter(p=>p.some(([x,z])=>x>-380&&x< -255&&z>=-520&&z< -270));
   for(const [X,Z,k] of trees){
     const x=X/10,z=Z/10;
     assert.equal(qiNorthLift(x,z),0);
@@ -82,7 +86,7 @@ test('west and east parking clears the passages, planting and apartment corners'
   }
 });
 
-for(const compact of [false,true])test('the pavement supports all 64 tyres in '+(compact?'compact':'full'),()=>{
+for(const compact of [false,true])test('the pavement supports all 280 tyres in '+(compact?'compact':'full'),()=>{
   const X=[],Z=[],scene=new T.Scene();
   for(const [x,z,,s] of cars)for(const u of [-.93,.93])for(const v of [-1.65,1.65]){
     X.push(.1*x+u*Math.cos(s/100)+v*Math.sin(s/100));

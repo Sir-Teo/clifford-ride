@@ -51,7 +51,7 @@ export function compactDiewu(W,tops){
     if(!walkup)continue;
     W.tops.push({p});
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
-    draw(W,t,bi,walkupPlan(p,diewu,walkup));
+    compactWalkup(W,t,bi,walkupPlan(p,diewu,walkup));
     if(diewu.roadIndex===486||north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||courts.includes(bi))rails(W,p,walkup);
   }
   diewuDoors(nearby,W);
@@ -61,12 +61,13 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 const iron=[.025,.032,.03];
 const panes=[[.13,.23,.2],[.22,.31,.29],[.093,.154,.16]];
 
-function draw(W,{p,lo,top:lip},bi,plans){
+export function compactWalkup(W,{p,lo,top:lip},bi,plans,parapet){
   const {buf,lin,ground}=W,[cx,cz]=p[0],top=lip-1,Q=buf('plain',cx,cz);
-  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||courts.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
+  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||courts.includes(bi),detailed=!!parapet||inner.includes(bi)||bi===1051||tenth;
   const trim=lin('#f8f6ee'),tint=lin('#eae7df'),sill=lin('#b8b1a5');
   const start=Q.nv,roof=lin('#bcb8ad');
-  if(courts.includes(bi))walkupDeck(p,Q,lip,bi);
+  if(parapet)parapet({p,hi:lo,top,par:1,trim,tint,Q,buf,cx,cz,bi,rng:W.rng,elevations:plans});
+  else if(courts.includes(bi))walkupDeck(p,Q,lip,bi);
   else if(!tenthDeck(bi,p,Q,lip)){
     for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
     for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))Q.tri(start+a,start+b,start+c);

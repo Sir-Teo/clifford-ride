@@ -2,6 +2,7 @@
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
 import {westBalconies} from './horizon-bays.js';
+import {firstDetails} from './horizon-one.js';
 import {fernGarden} from './horizon-fern.js';
 import {recessArcades} from './horizon-recess.js';
 import {threeGarden} from './horizon-three.js';
@@ -139,8 +140,10 @@ export function northPaths(W){
     threeGarden(W,plants);
     westBalconies(W);
     westBalconies(W,1150);
+    westBalconies(W,1148);
     recessArcades(W);
     fernGarden(W,plants);
+    firstDetails(W);
   }
   return plants;
 }

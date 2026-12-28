@@ -11,22 +11,23 @@ W.prepRoads();
 const sites=data.buildings.map(b=>qingyiSite(b,W.roads));
 const selected=sites.filter(Boolean);
 
-test('assign exactly the 166 five-storey 青怡居 footprints in the pinned zone',()=>{
+test('assign exactly the 163 five-storey 青怡居 footprints in the pinned zone',()=>{
   const source=load('../docs/footprint-sources.json').osm.filter(r=>r[6]===6);
   assert.equal(source.length,166);
-  assert.deepEqual(sites.flatMap((s,i)=>s?[i]:[]),source.map(r=>r[0]));
+  const high=source.filter(([id])=>![291,373,374].includes(id));
+  assert.deepEqual(sites.flatMap((s,i)=>s?[i]:[]),high.map(r=>r[0]));
   const district=W.pts(data.zones[6][3]);
-  for(const [i] of source){
+  for(const [i] of high){
     const s=sites[i],b=data.buildings[i];
     assert.ok(W.inside(district,s.cx,s.cz));
     assert.deepEqual(b.slice(0,4),[1,5,1,s.address]);
     assert.equal(s.group,'qingyi');
     assert.equal(s.street,'青怡'+b[3].split('街')[0]+'街');
   }
-  assert.equal(new Set(selected.map(s=>s.address)).size,166);
-  for(const [key,n] of Object.entries({rect:3,notched:41,angled:8,long:109,small:5}))
+  assert.equal(new Set(selected.map(s=>s.address)).size,163);
+  for(const [key,n] of Object.entries({rect:0,notched:41,angled:8,long:109,small:5}))
     assert.equal(selected.filter(s=>s.shape===key).length,n);
-  assert.equal(selected.filter(s=>s.side==='north').length,83);
+  assert.equal(selected.filter(s=>s.side==='north').length,81);
 });
 
 test('fronts face the paired row, including all eight angled east ends',()=>{

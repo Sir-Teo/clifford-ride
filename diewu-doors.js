@@ -52,10 +52,10 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
-    const extend=fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
+    const extend=t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
     const radius=t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
-    const edges=sitePlan.frontEdges||[sitePlan.frontEdge];
+    const edges=sitePlan.inset?[23]:sitePlan.frontEdges||[sitePlan.frontEdge];
     let best=null;
     for(const edge of edges){
       const [X,Z]=p[edge],[U,V]=p[(edge+1)%p.length],L=Math.hypot(U-X,V-Z);
@@ -67,7 +67,11 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         const s=(bay+.5)*width,x=X+dx*s,z=Z+dz*s;
         const at=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
         const entry={edge,bay,x,z,width,dx,dz,nx,nz};
-        if(width<2.65||walls.some(q=>obstructed(q.p,entry,1.35,2.45)))continue;
+        // The 2.2–2.3 m stair slots have a narrower, inset porch.
+        // The outside wings stay clear of the entire 1.88 m path.
+        if(sitePlan.inset)entry.inset=true;
+        const half=entry.inset?1.04:1.35;
+        if(width<(entry.inset?2.19:2.65)||walls.some(q=>obstructed(q.p,entry,half,2.45)))continue;
         // Sampling the approach in 0.6 m intervals leaves room for
         // the canopy even at a bend in the kerb.
         let gap=99;
@@ -80,7 +84,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         if(extend===1072||extend===1061){
           while(depth<6.9&&[-1.29,1.29].every(u=>roadGap(...at(u,depth+.02))>.18))depth+=.02;
         }
-        while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;
+        while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,half,depth)))depth-=.25;
 
         const hits=[];
         let penalty=0;
@@ -127,6 +131,9 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         return d;
       });
     }
+    // Keep the setback of the original iron fence when lengthening
+    // only the last 35 cm of pavement up to the opening in the kerb.
+    if(best&&t.diewu?.third)best.gardenDepth=best.depth-.35;
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
   }
@@ -143,12 +150,13 @@ export function diewuDoors(tops,{ground,box,buf}){
     }
     const {x,z,dx,dz,nx,nz,width,y,low,grade,depth,steps}=entry;
     const angle=Math.atan2(-dz,dx),normal=[nx,0,nz];
-    const point=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
-    const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w,H,D,c,angle);
+    const scale=entry.inset?.79:1;
+    const point=(s,h,d)=>[x+dx*s*scale+nx*d,y+h,z+dz*s*scale+nz*d];
+    const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w*scale,H,D,c,angle);
     const trim='#e7e2d6',stone='#a59c8b',dark='#293633';
     const tile=diewu.group==='diewu'?[.93,.8,.73]:[1,.95,.87];
     // Ground floor surround seals the original painted bay at grade.
-    block(0,low-y-.08,.035,width-.025,lo-low+3.05,.09,trim);
+    block(0,low-y-.08,.035,(width-.025)/scale,lo-low+3.05,.09,trim);
     block(0,0,.126,1.78,2.44,.11,'#526d65','lobbyGlass');
     const rail=buf('rail',x,z);
     rail.quad(point(-.88,.12,.19),point(.88,.12,.19),point(.88,2.16,.19),point(-.88,2.16,.19),
@@ -180,7 +188,7 @@ export function diewuDoors(tops,{ground,box,buf}){
     block(.995,1.19,.437,.135,.24,.042,dark,'metal');
     for(let i=0;i<steps;i++){
       const D=1.37-.28*i,h=grade+(y-grade)*(i+1)/steps;
-      box('plain',x+nx*D/2,low-.18,z+nz*D/2,2.17,h-low+.18,D,i===steps-1?trim:stone,angle);
+      box('plain',x+nx*D/2,low-.18,z+nz*D/2,entry.inset?1.994:2.17,h-low+.18,D,i===steps-1?trim:stone,angle);
     }
     // The apron strips on 482 and 483 are nearly planar. At 1.6 m
     // intervals their midpoints follow the ground within 4 mm.
@@ -188,7 +196,7 @@ export function diewuDoors(tops,{ground,box,buf}){
     const pad=buf('pave',x,z),n=Math.ceil(((entry.ends?Math.max(...entry.ends):depth)-1.25)/step);
     const foot=(u,j)=>{
       const d=entry.ends?.[u>0?1:0]??depth;
-      const p=point(u*.94,0,1.25+(d-1.25)*j/n);
+      const p=point(u*.94/scale,0,1.25+(d-1.25)*j/n);
       p[1]=ground(p[0],p[2])+.055;
       return p;
     };

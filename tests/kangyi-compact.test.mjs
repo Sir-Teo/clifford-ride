@@ -14,13 +14,13 @@ function site(){
   return {...W,mesh,tops:[],walls:[],buf:m=>mesh[m]??=new W.Buf(),box(){}};
 }
 
-test('Three paired doors replace only their matched compact shells and reserve the planned entrances',()=>{
+test('Three paired and six staggered doors replace only their matched compact shells and reserve the planned entrances',()=>{
   const s=site();
   compactKangyi(s,roofs);
-  assert.equal(s.tops.length,3);
-  assert.equal(s.mesh.foyer.nv,3*(5+2)*4);
+  assert.equal(s.tops.length,9);
+  assert.equal(s.mesh.foyer.nv,(9*5+3*2)*4);
   assert.ok(s.mesh.walkupIron.nv>3*5*20*4);
-  assert.ok(Object.values(s.mesh).reduce((sum,b)=>sum+b.ni/3,0)<23500);
+  assert.ok(Object.values(s.mesh).reduce((sum,b)=>sum+b.ni/3,0)<36000);
   assert.ok(s.walls.every(([x,z,X,Z])=>W.roadGap(x,z)>.2&&W.roadGap(X,Z)>.2));
   const items=data.items.filter(([x,z,k])=>atKangyiDoor({x:x/10,z:z/10,k}));
   assert.deepEqual(items.map(a=>a.slice(0,3)),[[-2603,6518,2]]);

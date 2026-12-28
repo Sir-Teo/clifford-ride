@@ -1,5 +1,5 @@
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// Eight blocks around the 青怡路 circle and 六街 gate and nine on 一街.
+// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街 and three on 七街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -22,9 +22,11 @@ function frontageRings({D,inside,pts,roads}){
   if(!D.estate?.[0]||roads[78]?.n!=='青怡六街')return allowed;
   const estate=pts(D.estate[0]);
   const west=D.qiRim?[369,408]:[];
-  for(const bi of D.qiBays?[...homes,...firstBlocks,...west]:homes){
+  const seventh=D.qiNorth?[398,400,413]:[];
+  for(const bi of D.qiBays?[...homes,...firstBlocks,...west,...seventh]:homes){
     const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
-    if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)||west.includes(bi)&&qingyi.street==='青怡六街'))continue;
+    if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)||
+      west.includes(bi)&&qingyi.street==='青怡六街'||seventh.includes(bi)&&qingyi.street==='青怡七街'))continue;
     const p=pts(b[4]);
     if(!p.every(([x,z])=>inside(estate,x,z)))continue;
     const address={qingyi,bi};
@@ -41,7 +43,8 @@ export function compactQingyi(W,tops){
   const nearby=[];
   for(const {p,lo,top,st,floors} of tops){
     if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89||
-       W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218)))continue;
+       W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
+       W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }

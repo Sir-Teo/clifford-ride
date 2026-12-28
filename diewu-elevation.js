@@ -1,3 +1,4 @@
+import {thirdServices} from './kangyi-third.js';
 import {endWindows} from './diewu-bay.js';
 import {southTenth,pairedSouth,wideSouth,fittedCourt,offsetRear} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
@@ -39,7 +40,8 @@ export function walkupPlan(p,site,door){
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
       if(centre&&Math.abs(q-sideDoor)===1)return 'loggia';
-      if(service||wing||L<2.35)return 'solid';
+      if(service||wing||L<2.35||site.inset&&(i===0||i===22))return 'solid';
+      if(site.inset&&i===21)return q?'balcony':'bay';
       if(paired&&(q===1||q===4))return 'bay';
       if(long&&(q===0||q===count-1))return 'bay';
       // A paired stack at the centre in the wider plans. Short wings
@@ -50,7 +52,10 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    return {cells,cols,long,wing,basin,north,west,south,service,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
+    const utility=site.third===997&&i===2||site.third===994&&i===8;
+    const fenced=site.inset&&(i===1||i===21)||
+      site.third===997&&(i===0||i===4)||site.third===994&&(i===6||i===10);
+    return {fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
       pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing||service===105||service===109),sideDoor};
   });
 }
@@ -73,6 +78,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   const w=L/plan.cells.length,roof=top+par;
   if(plan.long&&plan.north&&bi&&(plan.west===bi||plan.south===bi||tenthRow(a,b)===bi))
     tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
+  if(plan.utility)thirdServices(L,hi,{band,face,trim});
   if(plan.service)endWindows(plan.service,L,hi,{band,face,trim});
   if(plan.wing){
     // Shallow expansion joints on the rendered blank walls.

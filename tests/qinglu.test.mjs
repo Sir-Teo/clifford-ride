@@ -64,8 +64,8 @@ test('74 shared walls close 148 records, leaving the shallow rows and outlier un
   }
 });
 
-test('all 588 plans have a primary stair, matching level and independent window lighting',()=>{
-  assert.equal(sites.length,588);
+test('all 585 plans have a primary stair, matching level and independent window lighting',()=>{
+  assert.equal(sites.length,585);
   const mats=new Map(),buf=m=>{
     if(!mats.has(m))mats.set(m,new W.Buf());
     return mats.get(m);
@@ -110,8 +110,8 @@ test('all 588 plans have a primary stair, matching level and independent window 
 test('Qingyi plates retain the exact street and block. Cuiyi has no invented numbers',()=>{
   const addresses=sites.filter(t=>t.qingyi),text=[];
   const plates=qingyiPlates(addresses,{fillRect(){},strokeRect(){},fillText(s){text.push(s)}});
-  assert.equal(plates.size,166);
-  assert.equal(new Set([...plates.values()].map(String)).size,166);
+  assert.equal(plates.size,163);
+  assert.equal(new Set([...plates.values()].map(String)).size,163);
   for(const [i,t] of addresses.entries()){
     assert.equal(text[2*i],'祈福'+t.qingyi.street);
     assert.equal(text[2*i+1],data.buildings[t.i][3].match(/\d+/)[0]);
@@ -124,7 +124,7 @@ test('Qingyi plates retain the exact street and block. Cuiyi has no invented num
     assert.ok([a,b,c,d,n,uv].flat(2).every(Number.isFinite));
     counts[m]=(counts[m]||0)+1;
   }})});
-  assert.equal(counts.qingyiNumber,166);
+  assert.equal(counts.qingyiNumber,163);
   assert.equal(counts.tile,74);
 });
 

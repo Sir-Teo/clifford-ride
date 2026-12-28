@@ -13,12 +13,13 @@ function enamel(g,w,h,number){
     g.font='bold 23px Georgia,serif';g.fillText(number==='学院路'?'COLLEGE ROAD':number==='青怡南路'?'QINGYI NANLU':'LÜYI NANLU',120,119,195);
     return;
   }
+  const seventh=number==='青怡七街';
   g.fillRect(8,8,97,144);
   g.fillRect(110,8,122,144);
   g.fillStyle=paper;
-  g.font='bold 33px '+font;g.fillText('绿怡',57,61,84);
-  g.font='bold 87px Georgia,serif';g.fillText(number,171,60,100);
-  g.font='bold 19px Georgia,serif';g.fillText('MEADOWS',57,121,87);
+  g.font='bold 33px '+font;g.fillText(seventh?'青怡':'绿怡',57,61,84);
+  g.font='bold 87px Georgia,serif';g.fillText(seventh?'7':number,171,60,100);
+  g.font='bold 19px Georgia,serif';g.fillText(seventh?'QINGYI':'MEADOWS',57,121,87);
   g.fillText('STREET',156,121,72);
   g.font='bold 19px '+font;g.fillText('街',209,121);
 }

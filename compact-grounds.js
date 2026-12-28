@@ -53,6 +53,7 @@ import {compactDquCourts} from './dqu-street.js';
 import {compactHaiqing} from './haiqing.js';
 import {compactQingyi} from './qingyi-fronts.js';
 import {compactDiewu} from './diewu-corners.js';
+import {qingyiLows} from './qingyi-low.js';
 import {diewuEnds} from './diewu-ends.js';
 import {kangyiInfill} from './kangyi-infill.js';
 import {makeMingduGate} from './mingdu-gate.js';
@@ -143,6 +144,7 @@ export function compactGrounds(site){
   compactKangyi(e,site.tops);
   compactDiewu(e,site.tops);
   diewuEnds(e,site.tops);
+  qingyiLows(e,site.tops);
   compactQingyi(e,site.tops);
   compactHaiqing(e,site.tops);
   compactDquCourts(e,site.tops);

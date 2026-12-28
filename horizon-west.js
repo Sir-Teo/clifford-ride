@@ -99,9 +99,9 @@ function arcade(e,beam){
   beam(0,base,-.112,7.24,cap-base,.221,'#c9ba9e');
   for(const s of [-1,1]){
     const width=half-3.59,mid=(half+3.59)*.5*s;
-    // On the shared court and the southern corner of 3座 the
+    // At 1座, the shared court and the southern corner of 3座 the
     // back wall turns into the side arcade behind the pillars.
-    const turn=e.name==='3座'&&e.x===1263.55&&e.z===343.45||s>0&&second(e)?2.529:0;
+    const turn=e.name==='3座'&&e.x===1263.55&&e.z===343.45||s>0&&second(e)||s<0&&first(e)?2.529:0;
     beam(mid-s*turn/2,base,-2.568,width-turn,cap-base,.135,'#817f70');
     beam(mid,cap-.71,-1.23,width,.718,2.507,pale);
     beam(3.565*s,base,-1.21,.128,cap-base,2.535,cream);
@@ -117,7 +117,14 @@ function arcade(e,beam){
     }
     beam(s*3.266,base,.046,.436,y+.173-base,.126,'#87674c');
     // The 5座 west opening has a diagonal grille in horizon-five.js.
-    if(!turn&&(e.south!==5||s>0))for(let j=0;j<4;j++)beam(s*8.676,y+1.078+j*.209,-2.483,1.258,.076,.093,'#4d5447');
+    if(first(e)&&s>0){
+      // The dark diamond panel is behind the south stair.
+      beam(8.685,y+.911,-2.483,1.467,1.791,.066,'#aa9479');
+      for(const n of [-1,1]){
+        beam(8.685+.711*n,y+.902,-2.419,.04,1.798,.034,frame,'metal');
+        beam(8.685,y+1.768+.861*n,-2.417,1.462,.044,.033,frame,'metal');
+      }
+    }else if(!turn&&(e.south!==5||s>0))for(let j=0;j<4;j++)beam(s*8.676,y+1.078+j*.209,-2.483,1.258,.076,.093,'#4d5447');
   }
   beam(0,cap-.714,.064,e.length+.017,.688,.127,pale);
   const count=e.south?3:4,rise=e.south===6?.095:e.south?.124:.141;
@@ -147,10 +154,11 @@ export function horizonApron(e,roads,side=false){
 }
 
 // Tile surface follows the grade right to the dark band against the kerb.
+const first=e=>e.name==='1座'&&e.x===1260.85&&e.z===274.3;
 const second=e=>e.name==='2座'&&e.x===1271.3&&e.z===308.15;
 function paving(W,e,pt,outline,start){
   // The wheel solver samples the paving mesh under the parked pair.
-  const {ground,buf,lin}=W,west=second(e)||e.name==='3座'&&e.x===1263.55&&e.z===343.45;
+  const {ground,buf,lin}=W,west=first(e)||second(e)||e.name==='3座'&&e.x===1263.55&&e.z===343.45;
   const tile=buf(west?'pave':'plain',e.x,e.z);
   const rows=Math.ceil((Math.max(...outline.map(p=>p[1]))-start)/.69)+2;
   const q=([u,d],j)=>{
@@ -231,7 +239,18 @@ export function horizonGarden(W,e,items,scooters){
       scooters.push({x,z,k:5,s:Math.atan2(e.dx,e.dz)+s*.035,c:s<0?[.023,.125,.177]:[.701,.117,.046]});
     }
   }
-  if(second(e)){
+  if(first(e)){
+    const [x,z]=plan(2.021,2.508);
+    scooters.push({x,z,k:5,s:Math.atan2(e.dx,e.dz),c:[.53,.035,.039]});
+    for(const [u,d,r,c]of [[-8.111,-1.401,.052,[.229,.024,.063]],[-9.192,-1.161,-.108,[.063,.193,.236]]]){
+      const [x,z]=plan(u,d);
+      scooters.push({x,z,k:5,s:Math.atan2(-e.dz,e.dx)+r,deckY:e.y+.297,c});
+    }
+    for(const u of [4.87,5.39,5.92]){
+      const [x,z]=plan(u,2.747);
+      items.push({x,z,k:2,s:.805,c:[1.916,2.328,.632]});
+    }
+  }else if(second(e)){
     // A pair along the left border and a staggered row of three on
     // the right. All point into the court with their tails to the road.
     for(const [u,d,a,c]of [[-2.963,4.774,.103,[.356,.035,.037]],[-1.979,3.453,.135,[.056,.044,.041]],

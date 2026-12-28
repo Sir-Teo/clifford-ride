@@ -87,7 +87,7 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   const sides=new Set(),stations=[];
   W.streetDrains(road,shut,(_,point,d,side)=>{
     stations.push([d,side]);
-    if(road.i===573&&d<60||road.i===77&&d===19.5){
+    if(road.i===573&&d<60||road.i===77){
       const [x,,z]=point(0,0),[a,b]=W.at(road,d);
       assert.ok(Math.abs(Math.hypot(x-a,z-b)-3.82)<1e-5);
     }

@@ -6,7 +6,20 @@ function strip([x,z],[u,v],width){
   const length=Math.hypot(u-x,v-z);
   return {x,z,dx:(u-x)/length,dz:(v-z)/length,length,h:width/2};
 }
-const passages=qingyiLanes().map(({path,width})=>strip(...path,width));
+const privateLanes=qingyiLanes();
+const passages=privateLanes.map(({path,width})=>strip(...path,width));
+
+// The three passages alongside the low rooms are continuous from the
+// west boundary to the angled east wings. Match the private walk in both
+// modes, including the seam where the 青怡路 parking aprons stop.
+const lowLinks=passages.filter((_,i)=>['青怡五街','青怡七街','青怡九街'].includes(privateLanes[i].street));
+export function lowPassage(x,z){
+  if(x< -455.02||x> -176.98||z> -168||z< -481)return false;
+  return lowLinks.some(p=>{
+    const a=x-p.x,b=z-p.z,u=a*p.dx+b*p.dz;
+    return u>=0&&u<=p.length&&Math.abs(b*p.dx-a*p.dz)<=p.h;
+  });
+}
 
 // Project the same car/bay envelope used for the approach and parking meshes.
 // The centre can sit outside the strip with a corner blocking a side street.
@@ -87,6 +100,7 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
     const start=west?x:-312;
     strips.push(west?passages[0]:strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
   }
+  if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡七街'))strips.push(...lowLinks);
   for(const s of strips)surface(s,false,ground,roadGap,buf);
   for(const {qingyi,walkup} of blocks){
     const lane=lanes.find(l=>l.street===qingyi.street&&l.roadIndex===qingyi.roadIndex);

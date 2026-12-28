@@ -1,3 +1,4 @@
+import {gardenFront,serviceFront} from './kangyi-third.js';
 import {dquPlants} from './dqu-plants.js';
 
 // The stone piers on the two sides of the entrance are taller than
@@ -5,7 +6,13 @@ import {dquPlants} from './dqu-plants.js';
 const uv=(w=1,h=1,l=0,b=0)=>[[l,b],[l+w,b],[l+w,b+h],[l,b+h]];
 const up=[0,1,0],cream=[.8,.771,.704],coping=[.592,.548,.46],iron=[.026,.025,.021];
 
-export function kangyiVerge(entry,{ground,roadGap,indoors,items,blocked,buf,walls,rng}){
+export function kangyiVerge(entry,{front:wall,ground,roadGap,indoors,items,blocked,buf,walls,rng}){
+  if(entry.gardenDepth)entry={...entry,depth:entry.gardenDepth};
+  if(wall){
+    const side=serviceFront(wall);
+    if(side)kangyiVerge(side,{ground,roadGap,indoors,items,blocked,buf,walls,rng});
+    entry=gardenFront(wall,entry);
+  }
   const {x,z,dx,dz,nx,nz,bay,width,depth}=entry;
   const point=(s,y,d)=>[x+dx*s+nx*d,y,z+dz*s+nz*d];
   const normal=(s,d,h=0)=>[dx*s+nx*d,h,dz*s+nz*d];
@@ -37,8 +44,8 @@ export function kangyiVerge(entry,{ground,roadGap,indoors,items,blocked,buf,wall
   }
 
   for(const side of [-1,1]){
-    let limit=end;
-    while(limit>start+1&&roadGap(...at(limit,1.95))<.46)limit-=.5;
+    let limit=entry.sides?entry.sides[side<0?0:1]:end;
+    while(limit>start+1&&roadGap(...at(entry.sides?side*limit:limit,1.95))<.46)limit-=.5;
     if(limit<=start+1)continue;
     const count=Math.max(1,Math.round((limit-start)/3.12)),step=(limit-start)/count;
     const obstacles=clearances.filter(([s,,w])=>s*side+w>=start-.28&&s*side-w<=limit+.28);

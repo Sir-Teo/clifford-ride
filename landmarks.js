@@ -165,6 +165,7 @@ import {luyiDoors} from './luyi-doors.js';
 import {qingyiPaths} from './qingyi-lanes.js';
 import {qingyiCircle} from './qingyi-circle.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
+import {qingyiLows} from './qingyi-low.js';
 import {diewuEnds} from './diewu-ends.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
@@ -1183,6 +1184,7 @@ export function compactLandmarks(scene){
 export function makeLandmarks(scene){
   S=scene;
   diewuEnds(compactSite(scene));
+  qingyiLows(compactSite(scene));
   makeGarden();
   hupanPlants=W.D.hupan?makeHupan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     roads:W.roads,roadGap,waterMat:W.waterMat},W.D.hupan.sites):[];

@@ -22,6 +22,7 @@ import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {dquSiteIndex} from '../../dqu-site.js';
+import {qingyiLowId} from '../../qingyi-site.js';
 import {louvredEnd} from '../../diewu-site.js';
 import {threeStoreyD} from '../../dqu-courts.js';
 import {mapPlaces} from '../../navigation.js';
@@ -102,7 +103,7 @@ export function snapshot(){
   for(const site of dquSiteIndex(D,world).values())if(threeStoreyD(site))
     for(const id of site.members)courts.add(D.buildings[id]);
   for(const [id,building] of plans.entries()){
-    const [,levels,,name,ring]=building,floors=courts.has(building)?3:louvredEnd(building)?4:levels;
+    const [,levels,,name,ring]=building,floors=courts.has(building)?3:louvredEnd(building)?4:qingyiLowId(building)?2:levels;
     floorsByRoof.push(floors);
     if(!name)continue;
     const half=ring.length/2;

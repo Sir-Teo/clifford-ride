@@ -1,13 +1,13 @@
-// Restore the three paired stairs on 康怡三街 in the street renderer.
+// Restore the residential row on 康怡三街 in the street renderer.
 // Let the same door planner handle changes to the terrain or a new tree.
 // A different footprint or floor count keeps its generic shell.
 import {diewuSite} from './diewu-site.js';
-import {planDiewuDoors} from './diewu-doors.js';
+import {compactWalkup} from './diewu-corners.js';
+import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim} from './diewu-elevation.js';
 import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
-import {kangyiPorch} from './kangyi-porch.js';
 import {apartmentGlass} from './kangyi-walk.js';
 import {kangyiLanding,bindKangyiCanopy} from './kangyi-canopy.js';
 import {wallSeed} from './architecture.js';
@@ -40,15 +40,17 @@ export function compactKangyi(W,tops){
   for(const {t,walkup,diewu,bi} of planned){
     if(!walkup)continue;
     const {p}=t,elevations=walkupPlan(p,diewu,walkup);
-    if(!elevations[walkup.edge].kangyiCentre)continue;
+    const centre=elevations[walkup.edge].kangyiCentre;
+    if(!centre&&!diewu.third)continue;
     for(const key of walkup.hits)hits.add(key);
     bindKangyiCanopy(t,diewu,walkup);
     W.tops.push({p});
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
-    draw(W,t,bi,elevations);
-    kangyiPorch(walkup,t.lo,W);
+    if(centre)draw(W,t,bi,elevations);
+    else compactWalkup(W,t,bi,elevations,kangyiParapet);
+    diewuDoors([{p,walkup,diewu,lo:t.lo}],W);
     const indoors=(x,z)=>nearby.some(o=>inside(o.p,x,z));
-    kangyiVerge(walkup,{...W,items,blocked:atKangyiDoor,indoors});
+    kangyiVerge(walkup,{...W,items,front:diewu.third&&!centre?p:null,blocked:atKangyiDoor,indoors});
   }
   kangyiLanding(W);
 }

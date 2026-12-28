@@ -33,13 +33,13 @@ const env={ground:W.ground,roadGap:W.roadGap,roads:W.roads,buf,items:data.items}
 const before=JSON.stringify(W.roads);
 const blocked=qingyiPaths(tops,env);
 
-test('each of 166 stone approaches reaches its own passage, with no break at the pad',()=>{
+test('each of 163 stone approaches reaches its own passage, with no break at the pad',()=>{
   const key=p=>p.map(v=>v.toFixed(5)).join(',');
   const edges=new Map(quads.map(({points:[a,b,c,d]})=>[key(a)+key(b),[d,c]]));
   const pads=[];
   qingluDoors(chosen,{ground:W.ground,box:()=>{},plates:new Map(),
     buf:m=>({quad:(a,b,c,d)=>{if(m==='pave')pads.push(key(d)+key(c))}})});
-  assert.equal(chosen.length,166);
+  assert.equal(chosen.length,163);
   for(const {walkup:e,qingyi:{lane,address}} of chosen){
     const point=s=>{
       const x=e.x+s*.94*e.dx+e.depth*e.nx,z=e.z+s*.94*e.dz+e.depth*e.nz;
@@ -83,7 +83,7 @@ test('private lanes retain the original road graph and clear conflicting bays an
   const bays=data.bays.filter(([x,z,s])=>qingyiBayBlocked(x/10,z/10,s/100));
   assert.equal(bays.length,9);
   const cleared=data.items.filter(([x,z,k])=>blocked({x:x/10,z:z/10,k}));
-  assert.deepEqual([0,1,2,3,4].map(k=>cleared.filter(o=>o[2]===k).length),[80,15,124,0,12]);
+  assert.deepEqual([0,1,2,3,4].map(k=>cleared.filter(o=>o[2]===k).length),[79,14,124,0,12]);
   assert.ok(!blocked({x:0,z:0,k:4}));
   const count=quads.length;
   const empty=qingyiPaths([],env);

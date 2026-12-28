@@ -34,9 +34,9 @@ function check(a,b,c,d,n){
     assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,b,c,d,n].join());
 }
 
-test('only the paired street fronts and garden returns of 2, 3 and 5–13 replace stock tower walls',()=>{
+test('only the paired street fronts and garden returns of 1–3 and 5–13 replace stock tower walls',()=>{
   const fitted=entries.filter(t=>t.p.some((_,i)=>returnFace(t.name,t.p,i)));
-  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','3座','2座','6座','7座','5座']);
+  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','1座','3座','2座','6座','7座','5座']);
   // The paired street fronts and both sides of 7 have separate
   // footprint checks in horizon-pair and horizon-seven.
   for(const [j,t] of fitted.slice(2,6).entries()){
@@ -71,7 +71,7 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.ok(uv.flat().every(Number.isFinite)&&rgb.every(Number.isFinite));
       for(const [x,y,z] of [a,b,c,d]){
         assert.ok(y<=top+1e-5);
-        const narrow=name==='3座'&&edge===9?[5,4.16]:name==='3座'&&edge===10?[13.44,4.62]:name==='5座'&&edge===5?[12.70,4.97]:name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
+        const narrow=name==='1座'&&edge===9?[5,2.58]:name==='1座'&&edge===8?[5,3.24]:name==='3座'&&edge===9?[5,4.16]:name==='3座'&&edge===10?[13.44,4.62]:name==='5座'&&edge===5?[12.70,4.97]:name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
           name==='10座'&&edge===8?[5.14,4.03]:name==='13座'?(edge===10?[3.17,2.20]:[3.58,2.64]):[5,5];
         assert.ok(W.roadGap(x,z)>narrow[y<lo+4?0:1]);
       }
@@ -105,7 +105,7 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.equal(cells,mobile?25:0);
       assert.equal(bays,mobile?18:200);
       assert.equal(tris,mobile?78:1720);
-    }else if(name==='2座'&&returnFace(name,p,9)==='balconies'){
+    }else if((name==='1座'||name==='2座')&&returnFace(name,p,9)==='balconies'){
       assert.equal(crowns,3);
       assert.equal(cells,mobile?18:0);
       assert.equal(bays,mobile?15:160);

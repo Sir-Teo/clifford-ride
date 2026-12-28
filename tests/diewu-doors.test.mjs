@@ -41,7 +41,8 @@ test('all 156 entrance bays are street-facing, outside nearby outlines and clear
     assert.ok(e.y<=lo&&e.y>e.grade);
     assert.ok(e.steps>=1&&e.steps<=3&&(e.y-e.grade)/e.steps<=.17);
     const neighbours=local.filter(t=>t.p.some(([x,z])=>Math.abs(x-e.x)<35&&Math.abs(z-e.z)<35));
-    for(const offset of [-1.29,0,1.29])for(const d of [.05,.8,1.37,e.depth]){
+    const reach=e.inset?1.04:1.29;
+    for(const offset of [-reach,0,reach])for(const d of [.05,.8,1.37,e.depth]){
       const a=e.x+offset*e.dx+d*e.nx,b=e.z+offset*e.dz+d*e.nz;
       assert.ok(roadGap(a,b)>.15);
       assert.ok(!neighbours.some(t=>W.inside(t.p,a,b)));

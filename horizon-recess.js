@@ -9,6 +9,8 @@ const bay=[[4.65,0],[5.142,.649],[7.281,.649],[7.768,0]];
 const link=[[1279.1,326.1],[1277.9,330.2]];
 
 export function recessFace(name,p,i){
+  if(name==='1座'&&bayFront(name,p,9)&&p[7][0]===1265.4&&p[7][1]===255.3)
+    return i===8?'wing':i===7?'vent':undefined;
   const two=name==='2座';
   if((!two&&name!=='3座')||!bayFront(name,p,9))return;
   if(two?p[0][0]!==1279.1||p[0][1]!==326.1:p[7][0]!==1277.9||p[7][1]!==330.2||
@@ -20,7 +22,7 @@ export function recessFace(name,p,i){
 // The compact white window cells cover the high repeats only. Model
 // the lower windows, blades and piers once for both graphics profiles.
 export function recessWall(W,p,i,lo,top,compact){
-  const rev=i<9,side=i===10||i===8,base=side?lo:datum;
+  const rev=i<9,side=i===10||i===8,base=side||p[9][0]===1256.8?lo:datum;
   const {x,z,pt,L,panel,orient,normal,flat,plain,window}=wingElevation(W,p,i,base,rev);
   const high=top-base,crown=high-7.6,start=15.5,step=(crown-start)/10;
   const sill=Math.min(W.ground(x,z),W.ground(...p[(i+1)%p.length]))-base-.52;
@@ -60,19 +62,19 @@ export function recessWall(W,p,i,lo,top,compact){
   }
 }
 
-function arcade(W,p,rev){
-  const base=rev?22.95:24.41;
+function arcade(W,p,rev,base=rev?22.95:24.41){
+  const floor=base===27.59?-.209:-.017;
   const {pt,panel,flat,window,plain,a,b,L}=wingElevation(W,p,rev?8:10,base,rev);
   const yaw=Math.atan2(-b,a);
   const block=(u,y,d,w,h,D,c,m='plain')=>W.box(m,...pt(u,y,d),w,h,D,c,yaw);
   // Open the corner back to the existing porch pier, above the plinth.
   panel(stone,L,-2.995,5.49,0,cream);
   panel(2.441,stone,-.213,5.641,-2.521,'#928b79');
-  panel(stone,stone,-.14,5.611,-2.564,'#c7bfae',plain,0);
+  panel(stone,stone,-.256,5.611,-2.564,'#c7bfae',plain,0);
   flat(2.434,stone,5.49,.017,-2.641,'#bcb8aa');
-  flat(2.47,stone,-.017,-2.519,0,'#d2c8b9');
-  panel(0,stone,-2.992,-.017,.009,'#cab79e');
-  panel(0,stone,-.153,-.009,.026,'#b4a28d');
+  flat(2.47,stone,floor,-2.519,0,'#d2c8b9');
+  panel(0,stone,-2.992,floor,.009,'#cab79e');
+  panel(0,stone,floor-.136,floor+.008,.026,'#b4a28d');
   for(const u of [3.157,6.947]){
     block(u,-2.646,-.441,1.055,8.14,.941,'#f1eadc','shoreStone');
     block(u,5.327,-.427,1.134,.152,1.011,'#d8cdbc');
@@ -80,8 +82,8 @@ function arcade(W,p,rev){
   block(L/2,5.481,0,L+.158,.753,.188,'#e9e8e2');
   block(L/2,6.163,.051,L+.19,.079,.324,'#bdb9ad');
   // Small guardrail across the gap between the rear columns.
-  for(const u of [3.652,4.581,5.493,6.457])block(u,.004,-.208,.037,.826,.041,trim,'metal');
-  for(const v of [.101,.445,.816])block(5.057,v,-.205,2.796,.036,.041,trim,'metal');
+  for(const u of [3.652,4.581,5.493,6.457])block(u,floor+.021,-.208,.037,.826,.041,trim,'metal');
+  for(const v of [.101,.445,.816])block(5.057,v+floor+.017,-.205,2.796,.036,.041,trim,'metal');
   for(const h of [1.117,6.94,10.04,13.14]){
     panel(8.157,10.783,h-.069,h+1.799,.041,trim);
     panel(8.201,10.739,h,h+1.732,.064,glass,window,.064,2);
@@ -113,8 +115,8 @@ function arcade(W,p,rev){
 
 // Rows of projecting louvres flank a pair of narrow windows. The
 // mouldings line up between the two towers despite the sloping lawn.
-function screen(W,p,rev,top){
-  const {pt,panel,window,plain,a,b,L,n,orient}=wingElevation(W,p,rev?7:11,datum,rev);
+function screen(W,p,rev,top,base=datum){
+  const {pt,panel,window,plain,a,b,L,n,orient}=wingElevation(W,p,rev?7:11,base,rev);
   const block=(u,y,d,w,h,D,c)=>W.box('plain',...pt(u,y,d),w,h,D,c,Math.atan2(-b,a));
   const vent=(l,r,y,h,D)=>{
     panel(l,r,y,y+h,.088,'#555950');
@@ -135,7 +137,7 @@ function screen(W,p,rev,top){
   block(L/2,6.033,.069,L,.127,.194,slab);
   vent(.991,4.376,-1.492,1.181,.153);
   for(let j=0;j<10;j++){
-    const h=15.5+j*(top-datum-7.6-15.5)/10;
+    const h=15.5+j*(top-base-7.6-15.5)/10;
     panel(1.073,2.566,h+.617,h+2.522,.429,'#aaaba2');
     for(let k=0;k<5;k++)panel(1.093,2.544,h+.748+k*.357,h+.831+k*.357,.456,cap);
   }
@@ -180,4 +182,10 @@ export function recessArcades(W){
     wings.push(i);
   }
   if(wings.length===2)seam(W);
+  const b=W.D.buildings[1148];
+  if(b?.[1]!==17||b[3]!=='1座')return;
+  const p=W.pts(b[4]);
+  if(!recessFace(b[3],p,8))return;
+  arcade(W,p,true,27.59);
+  screen(W,p,true,81.69,27.59);
 }
