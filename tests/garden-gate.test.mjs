@@ -23,11 +23,41 @@ test('paired piers enclose a 3.4 m run and the washbasin is on the positive cour
     assert.equal(boxes.filter(b=>b.w===.026).length,14);
     const [a,b,c,d]=walls[0];
     assert.ok(Math.abs(Math.hypot(c-a,d-b)-4.34)<1e-5);
-    const bowl=cells.white;
-    for(let i=0;i<bowl.nv;i++){
-      const X=bowl.P[3*i]-89,Z=bowl.P[3*i+2]+201;
-      assert.ok(X*dx+Z*dz>1.68&&Z*dx-X*dz< -.26);
+    const finish=cells.white;
+    let bowl=0,cabinet=0;
+    for(let i=0;i<finish.nv;i++){
+      const X=finish.P[3*i]-89,Z=finish.P[3*i+2]+201;
+      const u=X*dx+Z*dz,v=Z*dx-X*dz;
+      if(v<0){
+        assert.ok(u>1.68&&v<-.26);
+        bowl++;
+      }else{
+        assert.ok(u>-2.1&&u<-1.77&&v>.252&&v<.253);
+        cabinet++;
+      }
     }
+    assert.ok(bowl>300);
+    assert.equal(cabinet,64);
+  }
+});
+
+test('street-facing iron relief stays distinct from its darker backing on both leaves',()=>{
+  const {metal:b}=build(1,0).cells;
+  for(const side of [-1,1]){
+    let low=0,high=0,backing=0;
+    for(let i=0;i<b.nv;i++){
+      const u=side*(b.P[3*i]-89),h=b.P[3*i+1]-10,d=b.P[3*i+2]+201;
+      if(u<.33||u>1.54)continue;
+      const tone=b.C[4*i]/32768;
+      if(Math.abs(d+.014)<.0001&&h<.17){
+        assert.ok(tone<.005);
+        backing++;
+      }
+      if(d<.003||h<.53||h>.91)continue;
+      if(tone>.12)high++;
+      if(tone<.04)low++;
+    }
+    assert.ok(backing>12&&high>200&&low>200);
   }
 });
 

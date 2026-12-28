@@ -71,9 +71,15 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   };
   function mesh(g,c,m='metal'){
     const {position:p,normal:n}=g.attributes,b=buf(m,x,z),offset=b.nv,rgb=lin(c);
+    const castEdge=c===black||c===iron;
     for(let i=0;i<p.count;i++){
       const [X,Z]=at(p.getX(i),p.getZ(i)),a=n.getX(i),d=n.getZ(i);
-      b.v(X,y+p.getY(i),Z,dx*a-dz*d,n.getY(i),dz*a+dx*d,0,0,...rgb);
+      // Exposed arrises of the scrollwork wear to a brighter graphite,
+      // especially over the black backing. Keep the recesses in shadow.
+      const worn=castEdge&&Math.abs(p.getX(i))<1.7?
+        .195*Math.max(0,.82*d+.38*n.getY(i)-.42*a)**2:0;
+      b.v(X,y+p.getY(i),Z,dx*a-dz*d,n.getY(i),dz*a+dx*d,0,0,
+        rgb[0]+worn,rgb[1]+worn,rgb[2]+worn);
     }
     const idx=g.index.array;
     for(let i=0;i<idx.length;i+=3)b.tri(offset+idx[i],offset+idx[i+1],offset+idx[i+2]);
@@ -124,7 +130,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     tube([[u,h,d],...pts],t,c,16);
   }
   if(!mats.gateGlobe){
-    mats.gateGlobe=new T.MeshStandardMaterial({color:0xffdf82,roughness:.34,emissive:0xffbd5b,emissiveIntensity:0});
+    mats.gateGlobe=new T.MeshStandardMaterial({color:0xffcc55,roughness:.64,emissive:0xffbd5b,emissiveIntensity:0});
     night.push([mats.gateGlobe,2.8,0]);
   }
   // Stone between the 61 mm tiled court and 123 mm outside apron.
@@ -176,6 +182,16 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   // Left-hand utility cabinet, escutcheon and water service valve.
   block(-1.935,.402,.238,.342,.784,.012,'#594d42');
   block(-1.935,.41,.246,.327,.768,.012,'#b8a793');
+  // The street view shows a much warmer, streaked cabinet inset in the
+  // cold white tile. Leave both the folded frame and latch proud of it.
+  const cover=buf('white',x,z),enamel=lin('#d0a77b');
+  const patina=i=>.81+.07*Math.cos(i*1.97)+.12*Math.sin(i*.63);
+  for(let i=0;i<16;i++){
+    const a=-2.087+.019*i,b=a+.019;
+    const l=patina(i),r=patina(i+1);
+    cover.quad(point(a,.444,.2526),point(b,.444,.2526),point(b,1.17,.2526),point(a,1.17,.2526),
+      [-dz,0,dx],[[0,0],[1,0],[1,1],[0,1]],enamel,undefined,[l*.53,r*.53,r,l]);
+  }
   // Folded edges and a fine drain slot below the cabinet front.
   for(const a of [-1,1])block(-1.935+a*.157,.415,.252,.009,.75,.004,'#887565');
   block(-1.935,1.173,.253,.33,.012,.033,'#cbb49b');
@@ -214,7 +230,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   course(-end,.39,1.034,.216,'#ebe9df');
   block(-end,1.424,0,.264,.061,.264,'#d8d3c6','plain');
   course(-end,1.424,.061,.264,'#d3c9ba');
-  const boards=['#68453b','#724638','#6b4038','#795044','#663929'];
+  const boards=['#87594c','#8b5241','#81463d','#946054','#753f34'];
   block(-(start+span/2),.389,-.032,span,1.01,.024,'#432927','plain');
   // The first second shows uneven vertical red-brown boards behind the
   // ironwork. Taper the drip below the capping and leave pale grain in
@@ -286,17 +302,26 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
   // rosette gallery above it open. Form each leaf separately so that the
   // meeting seam, hinges and the small clearance under the gate are real.
   function screen(side){
-    const b=buf('metal',x,z),c=lin('#3d393b');
+    // Behind the raised iron the opaque surface is very dark, with a
+    // narrow occlusion trough at each spindle along the street face.
+    const b=buf('metal',x,z),front=lin('#08070a'),rear=lin('#282529');
     const uv=[[0,0],[1,0],[1,1],[0,1]];
-    for(let i=0;i<24;i++){
-      const a=.018+1.64*i/24,e=.018+1.64*(i+1)/24;
+    const sections=[.018,.1];
+    for(let i=0;i<7;i++){
+      const u=.239+i*.207;
+      sections.push(u-.048,u,u+.048);
+    }
+    sections.push(1.658);
+    for(let i=1;i<sections.length;i++){
+      const a=sections[i-1],e=sections[i];
       const pt=(u,v,h)=>point(side*u,h,v);
       const ha=crown(a)-.181,he=crown(e)-.181;
       for(const d of [-.026,-.014]){
         const k=d<-.02?-1:1;
+        const tone=j=>k>0&&j%3===0?.27:.94+.06*Math.sin(j*1.91);
+        const l=tone(i-1),r=tone(i);
         b.quad(pt(a,d,.162),pt(e,d,.162),pt(e,d,he),pt(a,d,ha),[-dz*k,0,dx*k],
-          uv,c,undefined,[.52,.52,.84,.84].map((f,j)=>
-            f*(.92+.08*Math.sin((i+(j===1||j===2?1:0))*1.91))));
+          uv,k>0?front:rear,undefined,[.57*l,.57*r,r,l]);
       }
     }
   }
@@ -332,7 +357,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     }
     for(let i=0;i<7;i++){
       const a=.239+i*.207,u=side*a,h=crown(a)-.182;
-      block(u,.43,0,.026,h-.415,.026,black);
+      block(u,.43,0,.026,h-.415,.026,'#535457');
       for(const s of [-1,1]){
         // Mirror the little split leaves on each spindle. The longer
         // drop curls fan out halfway down, with a pinch at the waist.
@@ -409,7 +434,7 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     const u=side*.148;
     const stroke=([a,h,d])=>[u+side*a,h,d];
     tube([[.018,.916,.022],[.007,.963,.093],[-.006,1.035,.119],
-      [.004,1.114,.109],[.021,1.16,.035]].map(stroke),.02,'#e5a74d',15);
+      [.004,1.114,.109],[.021,1.16,.035]].map(stroke),.024,'#ffbf53',15);
     for(const up of [-1,1]){
       const h=1.035+.105*up;
       mesh(new T.SphereGeometry(.034,12,8).scale(.96,1.4,.75).translate(u,h,.047),brass);

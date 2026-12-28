@@ -129,20 +129,33 @@ function finish({mats,cv,tx,rng}){
   g.fillStyle='#60696a';g.fillRect(704,512,320,512);
   for(let i=0;i<53;i++){
     const streak=r()<.36?r()*.8:0;
+    // Runoff follows a few joints under the cap, tinting the grout
+    // and lifting chips out of the neighbouring glaze. The corners in
+    // the landscape photo meet around columns 16 (right) and 36 (left).
+    const deposit=Math.exp(-Math.abs(i-16)*.37)+.76*Math.exp(-Math.abs(i-36)*.51);
     for(let j=0;j<85;j++){
+      const mineral=deposit*Math.exp(-Math.abs(j-14)*.08);
+      const speck=(.5+.5*Math.sin(i*5.1+.76*j)*Math.cos(i*1.2-j*.48))**4;
       const edge=Math.exp(-Math.abs(j-4)*.53);
       const wet=(.38+.34*Math.sin(i*.64)+r()*.63)*edge+
-        streak*Math.exp(-j/23)*(.45+1.1*r());
-      const chip=r()<.21*wet+.015?r()*108:0;
+        streak*Math.exp(-j/23)*(.45+1.1*r())+mineral*(.42+.94*r())+.44*speck;
+      const chip=r()<.21*wet+.015+.28*mineral?r()*108:0;
       const v=Math.round(Math.max(76,251-r()*12-89*wet-chip));
       const X=704+i*6,Y=512+j*6;
       g.fillStyle='rgb('+v+','+(v+2)+','+(v-2)+')';
-      g.fillRect(X,Y,4.92,4.92);
+      g.fillRect(X,Y,4.83+.52*r(),4.87+.38*r());
       if(wet>.25){
         g.fillStyle='rgba(42,45,38,.35)';
         g.fillRect(X+r()*2,Y+r()*2,1+r()*2.3,1+r()*2.3);
         g.fillStyle='rgba(46,50,41,.36)';
         g.fillRect(X+4.3,Y,.6+r(),1+r()*5);
+      }
+      if(mineral>.035){
+        g.fillStyle='rgba(53,46,40,'+Math.min(.72,mineral*r()*1.9)+')';
+        g.fillRect(X+3.9,Y,1.5+r(),2+7*r());
+        const oxide=Math.exp(-Math.abs(i-18)*.64-Math.abs(j-10)*.41);
+        g.fillStyle='rgba(166,99,44,'+Math.min(.55,oxide*r()*3.2)+')';
+        g.fillRect(X+r(),Y+r(),4+r(),3+3*r());
       }
     }
   }

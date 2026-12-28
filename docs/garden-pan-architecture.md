@@ -13,6 +13,14 @@ The supplied handheld recording and the 720 × 1280 courtyard photograph show di
 
 The roof outlines and approximate placement come from the [earlier aerial review](garden-roofs.md). Branches obscure the rear framing. Pane counts, patterns, hardware and colours are estimates. The line of sight to each villa changes with camera height and trees, particularly near the end of the pan.
 
+## Street gate and balcony
+
+In daylight Photo 8 the two gate leaves have black backing below the open rosette band. The split leaves, curled iron and twisted spindles stand out from it even in shade. In [the gate model](../garden-gate.js) the front sheet darkens behind each spindle and the casts have lighter, worn outer edges. The left cabinet has a warm streaked face behind its folded rim. The lamp glass shared with nearby villa gates has a warmer, more diffuse daylight finish. The night intensity and the spill on the tiled posts are unchanged.
+
+The landscape balcony photograph shows a dark line down the corner beside the right rail socket and a smaller ochre patch just below the cap. The [existing tile sheet](../garden-no2-finish.js) carries these marks and uneven glaze along the joints. On the [inner face of the rail](../garden-no2.js), each square boss has four sloping shoulders. A fine polished edge runs between the top collars. These are estimates of finish and wear from the daylight views. The exact material of the gate screen and the cause of the staining are uncertain.
+
+The two views share their existing material batches in compact and full detail. This pass adds 126 triangles across the cabinet, gate backing and balcony together. It keeps the camera anchors, tiled posts, crest, gate clearances, plaques and collision walls in place.
+
 ## From the courtyard
 
 The hoop, horizontal greeting and two pier caps locate the camera inside the gate. The red sloping coping appears above a solid pale surface to the left of the upper balcony. The service side of the deck ends about 1.66 m behind the front edge of the main balcony in the model. The exact depth and the position of the condenser behind this wall remain uncertain.

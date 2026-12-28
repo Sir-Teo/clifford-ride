@@ -249,6 +249,9 @@ export function gardenNo2(env){
     function bar(s,h,w,H,d,tilt=0,colour=enamel){
       box('metal',...P(s,fh+h-H/2,v+slope*(s-u)),w,H,d,colour,angle,0,tilt);
     }
+    const inner=(s,h,step,depth)=>P(s+(step+slope*depth)/scale,fh+h,
+      v+slope*(s-u)+(slope*step-depth)/scale);
+    const highlight=buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
     const a=u+leftInset,b=U-rightInset,mid=(a+b)/2,width=(b-a)*scale;
     for(const [height,H,d] of [[.199,.021,.024],[.713,.015,.021],
         [1.087,.011,.015],[1.184,.016,.033]])
@@ -256,6 +259,12 @@ export function gardenNo2(env){
     // A flattened top edge catches the sky. Leave a dark return and
     // a shallow collar where the handrail enters each tiled post.
     bar(mid,1.192,width,.002,.029,0,lin('#566062'));
+    // A fine, rubbed arris links the two collars, catching a strip of
+    // sky above the darker front face at the balcony camera height.
+    const runEnd=width/2-.022;
+    highlight.quad(inner(mid,1.1913,-runEnd,.0175),inner(mid,1.1913,runEnd,.0175),
+      inner(mid,1.193,runEnd,.0146),inner(mid,1.193,-runEnd,.0146),
+      N(.506*slope/scale,.863,-.506/scale),uv,lin('#666f70'),undefined,[.73,.88,.98,.96]);
     for(const sign of [-1,1]){
       const t=mid+sign*((b-a)/2-.014);
       bar(t,1.184,.017,.024,.037,0,lin('#303737'));
@@ -264,11 +273,10 @@ export function gardenNo2(env){
     // Flecks of worn enamel only along the exposed inner arris and
     // the raised bosses. Keep them on the iron as the viewer turns.
     function chip(s,h,depth,w,H,oxide){
-      const q=(step,y)=>P(s+(step+slope*depth)/scale,fh+h+y,
-        v+slope*(s-u)+(slope*step-depth)/scale);
+      const q=(step,y)=>inner(s,h+y,step,depth);
       const colour=lin(oxide?'#725b42':'#87918d');
-      buf('white',x,z).quad(q(-w,0),q(.4*w,H),q(w,.15*H),q(0,-H),
-        N(slope/scale,0,-1/scale),[[0,0],[1,0],[1,1],[0,1]],colour);
+      highlight.quad(q(-w,0),q(.4*w,H),q(w,.15*H),q(0,-H),
+        N(slope/scale,0,-1/scale),uv,colour);
     }
     for(const [l,r] of panels){
       const s=(l+r)/2,w=(r-l)*scale;
@@ -291,6 +299,16 @@ export function gardenNo2(env){
         // Forged square boss with a recessed dark centre at the crossing.
         bar(s,h,.041,.041,.017,0,lin('#646663'));
         bar(s,h,.031,.031,.021,0,lin('#393e3c'));
+        // Four sloping shoulders on the boss. Oxide breaks the paint
+        // on the upper lip, most visible on the right-hand X.
+        for(const [i,j] of [[0,1],[1,0],[0,-1],[-1,0]]){
+          const edge=(r,d,t)=>inner(s,h+r*(j-i*t),r*(i+j*t),d);
+          const rust=j===1&&s<2;
+          highlight.quad(edge(.0204,.0086,-1),edge(.0204,.0086,1),
+            edge(.0154,.0107,1),edge(.0154,.0107,-1),
+            N((.39*i+.92*slope)/scale,.39*j,(.39*i*slope-.92)/scale),
+            uv,lin(rust?'#997351':'#696e6c'),undefined,[.81,1,.87,.67]);
+        }
         for(let i=0;i<4;i++)chip(s+.012*Math.cos(s*22+i*1.6),
           h+.014+.002*Math.cos(i*4),.0109,.003,.0018,i%3);
       }

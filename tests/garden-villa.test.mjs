@@ -97,6 +97,26 @@ test('the splayed west handrail spans the tiled posts and both side rails reach 
   assert.equal(build(-1,false).boxes.filter(q=>q[3]<-7.5).length,0);
 });
 
+test('No. 2 terrace bosses have four sloping shoulders seated on each crossing',()=>{
+  const {boxes,cells:{white:trim}}=build(-1,true);
+  const bosses=boxes.filter(([m,,y,z,w,h])=>m==='metal'&&z<-6.4&&y>3&&w===.041&&h===.041);
+  assert.equal(bosses.length,12);
+  for(const [,x,y,z,,,d,,yaw] of bosses){
+    const sides=new Set();
+    for(let i=0;i<trim.nv;i+=4){
+      const u=trim.P[i*3]-x,v=trim.P[i*3+2]-z;
+      const along=u*Math.cos(yaw)-v*Math.sin(yaw),depth=-u*Math.sin(yaw)-v*Math.cos(yaw);
+      const up=trim.P[i*3+1]-y-.0205;
+      if(Math.abs(depth-d/2)>.0005||Math.abs(up)>.021||Math.abs(along)>.021)continue;
+      const rise=trim.N[i*4+1]/127;
+      const run=(trim.N[i*4]*Math.cos(yaw)-trim.N[i*4+2]*Math.sin(yaw))/127;
+      if(Math.abs(rise)>.3)sides.add(rise>0?'top':'bottom');
+      if(Math.abs(run)>.3)sides.add(run>0?'right':'left');
+    }
+    assert.equal(sides.size,4);
+  }
+});
+
 test('foreground terrace piers have fourteen tiles across without crossing atlas seams',()=>{
   const {cells:{no2Ceramic:t}}=build(-1,true);
   let piers=0,returns=0,caps=0;
