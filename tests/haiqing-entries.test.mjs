@@ -22,19 +22,20 @@ function build(tops=roofs){
   return {...e,cells,boxes};
 }
 
-test('only the 36 matching 海晴居 roofs beside the garden and drives 469–472 use the physical geometry',()=>{
+test('only the 42 matching 海晴居 roofs beside the garden and drives 459 and 469–472 use the physical geometry',()=>{
   const {tops}=build();
-  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-36);
+  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-42);
   assert.deepEqual(tops.filter(t=>t.haiqing.lane.i===469).map(t=>t.haiqing.index),[17,18,19,20,28,29,31,32]);
   assert.deepEqual(tops.filter(t=>[468,459].includes(t.haiqing.lane.i)).map(t=>t.haiqing.index),
-    [41,42,43,44,45,52,53,54,55,56]);
+    [41,42,43,44,45,52,53,54,55,56,64,65,66,67,68,69]);
   assert.deepEqual(tops.filter(t=>t.haiqing.lane.i>=470).map(t=>t.haiqing.index),
     [0,1,2,3,4,5,13,14,15,16,24,25,26,27,37,38,39,40]);
 });
 
 for(const [drives,n,limit,maxBoxes] of [[[459,468],10,82000,2700],[[469],8,66000,2100],[[470,471,472],18,151000,5300]]){
   test('all 海晴居 details on '+drives.join(', ')+' stay in the estate and off the road',()=>{
-    const selected=sites.filter(s=>drives.includes(s.lane.i));
+    // The six southern courtyards have their own wall and geometry tests.
+    const selected=sites.filter(s=>s.index<64&&drives.includes(s.lane.i));
     const untouched=new Set(remainingBlocks(roofs,selected));
     const picked=roofs.filter(r=>!untouched.has(r));
     const {tops,walls,boxes,cells,fits,night}=build(picked);

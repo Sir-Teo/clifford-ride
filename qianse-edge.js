@@ -1,3 +1,4 @@
+import {mushroomGarden,mushroomPlants} from './qianse-mushrooms.js';
 // West retaining wall of 千色园. Each range runs southwards. The
 // recessed sections at the crossings have short returns on both sides.
 import {roads,ground} from './world.js';
@@ -6,7 +7,7 @@ import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module
 export const sections=[
   [-573.92,-565.53],[-563,-417.8],[-417.8,-410.06,1.68],[-410.06,-372.3],
   [-372.3,-365.5,1.62],[-365.5,-338.46],[-334,-295.17],
-  [-280.64,-269.43],[-244.92,-168.55],[-157.28,-15.1],
+  [-280.64,-277.44],[-234.69,-168.55],[-157.28,-15.1],
   [-8.81,20.2],[20.2,39.03]
 ];
 const clusters=[-492.4,-418.56,-399.2,-376.8,-332.5,-171.4,-156.31,-80.98,-8.34,28.63];
@@ -48,6 +49,7 @@ export function edgeVerge(items){
       t.x=eastKerb(t.z)+1.03+.47*(x%4);
     }
   }
+  mushroomPlants(items,ground);
   items.push({x:106.12,z:-370.65,y:ground(eastKerb(-368.9)+.81,-368.9)+.196,k:5,s:.14,c:[.074,.023,.019]},
     {x:106.08,z:-368.02,y:ground(eastKerb(-368.9)+.81,-368.9)+.196,k:5,s:-.19,c:[.19,.059,.067]});
 }
@@ -153,7 +155,7 @@ export function gardenWall(W){
   for(const z of clusters)gardenLantern(W,z);
   for(const z of bins)refuse(W,z);
   latticeEntrance(W);
-  shelter(W);
+  shelter(W);mushroomGarden(W);
 }
 
 // The double lattice is open in the centre. Trim every diagonal to

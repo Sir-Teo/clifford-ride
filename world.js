@@ -166,6 +166,7 @@ import {breezeMap,poolLevel,breezeLevel} from './breeze-pools.js';
 import {basinGrid,basinMesh,breezeGrid,refine} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
 import {horizonGrade,bendMesh} from './horizon-grade.js';
+import {gardenReturn} from './horizon-returns.js';
 import {southParking,parkCut,parkSurface} from './horizon-parking.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
@@ -1474,6 +1475,7 @@ export function makeBuildings(){
     if(yihu)yihuElevation(yihu,{Q,B,bay:buf('bay',cx,cz),glass:buf('foyer',cx,cz),rail:buf('rail',cx,cz),hi,fh,top,bi,tint,lin});
     for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)continue;walls.push([a[0],a[1],b[0],b[1]]);
       if(hospitalCourt)continue;
+      if(solarium&&lobby?.horizon&&gardenReturn({buf,lin,ground},name,p,i,hi,top+par))continue;
       if(approved){
         towerFace({buf,lin,rng},bi,i,a,b,lo,hi,top,par);
         continue;

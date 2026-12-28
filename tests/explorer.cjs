@@ -76,6 +76,17 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
+    // Both sides of the drive have a Ninth Street sign. The western
+    // garden connects to the new climb and has its own map-bike start.
+    await p.fill('#mapSearch','山泉居九街');
+    const ninth=p.locator('#matches button');
+    assert.equal(await ninth.count(),2);
+    await ninth.filter({hasText:'West'}).tap();
+    assert.equal(await p.textContent('#locName'),'Spring Garden 9th Street · West');
+    await p.tap('#mapCycle');
+    await p.waitForSelector('#bikeAim');
+    assert(Math.abs(+pos()[1]+1219.1)<.02&&Math.abs(+pos()[2]-357)<.02);
+    await p.tap('#mapCycle');await moved();
     await p.fill('#mapSearch','Luyi 18');
     await p.keyboard.press('Enter');
     assert.equal(await p.textContent('#locName'),'Lüyi 18th Street');

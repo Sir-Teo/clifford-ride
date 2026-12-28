@@ -1,5 +1,6 @@
 // On either side of the two garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
+import {serviceWalk} from './horizon-service.js';
 import {roundelGarden} from './horizon-roundel.js';
 import {passage as p,spurs,half,depth,passageHeight} from './horizon-north.js';
 import {noEntry} from './garden-traffic.js';
@@ -101,5 +102,6 @@ export function northPaths(W){
     plants.push({x,z,k:0,s:h,azimuth:2*s});
   }
   roundelGarden(W,plants);
+  serviceWalk(W,plants);
   return plants;
 }

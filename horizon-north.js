@@ -37,7 +37,16 @@ export const northGaps=[[538.24,546.31],mouth(spurs[0]),[605.95,613.53],
 export const north={frame,point:northPoint,rows:[[start,end,marks]],
   gaps:northGaps,walkStart:536.37,walkEnd:712.14,inner:-3.378};
 export const passage=(s,d)=>northPoint(s,-d);
+export const serviceAxis=591.278,serviceHalf=.916,serviceEnd=21.465;
+export function serviceHeight(s,d,ground){
+  const start=ground(...passage(s,3.378))+.191,t=(d-3.378)/(serviceEnd-3.378);
+  // Fall to the sill at the side of 11. Ease out the strong initial
+  // crossfall during the first few metres of the descent.
+  const mid=ground(...passage(serviceAxis,3.378))+.191;
+  return mid+(start-mid)*Math.max(0,1-t*4.15)+(21.888-mid)*t;
+}
 export function pathBank(s,d){
+  if(d>=3.35&&d<serviceEnd&&Math.abs(s-serviceAxis)<1.26)return true;
   if(d<1.87||d>depth+.76)return false;
   if(d<11&&s>707.46&&s<712.51)return true;
   return spurs.some(a=>Math.abs(s-a)<half+1.02);
@@ -54,6 +63,8 @@ export function passageHeight(s,d,ground){
   return Math.max(a+(b-a)*(d-3.6)/(depth-3.6),ground(...passage(s,d))+.052);
 }
 export function passageFloor(s,d,ground){
+  if(d>=3.378&&d<=serviceEnd&&Math.abs(s-serviceAxis)<=serviceHalf)
+    return serviceHeight(s,d,ground);
   if(d>=2.256&&d<=depth&&spurs.some(a=>Math.abs(s-a)<=half))
     return passageHeight(s,d,ground);
 }

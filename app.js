@@ -241,6 +241,8 @@ import {hujingLook,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
 import {courtHeight} from './hujing-courts.js';
 import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
+import {springMap} from './shan-walk-map.js';
+import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
@@ -249,6 +251,7 @@ import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
+import {southEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {hupanPathFloor} from './hupan-paths.js';
@@ -684,6 +687,7 @@ const districts=outerDistricts(S,SU);
 await step(74);W.prepRoads();
 const schoolRoad=xueyuanSite(W.roads[192])?W.roads[192]:null;
 const {roadH,nearRoad,landing}=roadIndex(W.roads);
+const springGuide=springMap(D.shan,ground);
 // Use the same clearance check for marked bays, kerb cuts and parked cars.
 const atYueStop=D.yue&&yueLoop(W.roads[20]);
 const yueLift=(x,z)=>D.yue&&x> -1080&&x< -480&&z>490&&z<865?
@@ -923,7 +927,7 @@ const surf=(x,z)=>{
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
-  if(D.haiqing){const h=hallLift(x,z);if(h)return ground(x,z)+h}
+  if(D.haiqing){const h=hallLift(x,z)||southEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
   if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z);if(h)return ground(x,z)+h}
@@ -1753,7 +1757,7 @@ function pick(x,y){
 }
 // ---------- moves between map and street
 function land(x,z,h){
-  const start=parkPaving(x,z)||lakePath(x,z)?{x,z,h:h??Math.PI}:landing(x,z,h);
+  const start=parkPaving(x,z)||lakePath(x,z)?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
   if(start)placeBike(start);
 }
 function safeStart(start){
@@ -2117,6 +2121,7 @@ function hud(){
     for(const [x,z] of parkRoute)mini.lineTo(x,z);
     mini.lineWidth=2;mini.strokeStyle='#dfc6a5';mini.stroke();
   }
+  springGuide?.draw(mini,bike.x,bike.z);
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,r.w*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}
   if(bike.tunnel){
     mini.beginPath();
@@ -2127,6 +2132,7 @@ function hud(){
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-bike.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
   const {x,z,on:n}=bike;
+  const springWalk=springGuide?.label(x,z);
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
   let nm,t;
   if(bike.tunnel){
@@ -2146,6 +2152,10 @@ function hud(){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
+  }else if(springWalk){
+    const number=springWalk.n.slice(3);
+    [nm,t]=lang==='zh'?['山泉居',number||'花园步道']:
+      ['Spring Garden',number?streetName(springWalk.n).slice('Spring Garden '.length):'Garden walk'];
   }else if(frontage){
     [nm,t]=frontage;
     if(n.r.n)nm=localStreetName(n.r,x);

@@ -7,6 +7,7 @@ import * as T from './lib/three.module.min.js';
 import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
 import {northLobby} from './horizon-bend.js';
+import {gardenReturn} from './horizon-returns.js';
 import {horizonWest} from './horizon-west.js';
 import {compactYihu} from './lake-towers.js';
 import {compactHuoli} from './huoli-fronts.js';
@@ -337,6 +338,7 @@ export function compactBlocks(tops,env){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       if(st===2&&floors===17&&D?.shore?.north&&i===southLobby(t.name,p))continue;
+      if(st===2&&floors===17&&D?.shore?.north&&gardenReturn(env,t.name,p,i,lo,top,true))continue;
       const portico=st===2&&floors===17&&D?.shore&&
         (i===9&&horizonWest(t.name,p)||D.shore.north&&(i===northLobby(t.name,p)||i===eastLobby(t.name,p)?.edge));
       const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;

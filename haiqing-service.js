@@ -11,7 +11,14 @@ const rows=new Map([
 export const westHaiqing=s=>!!rows.get(s.lane?.i)?.includes(s.index);
 export const byGardenWalk=s=>s.lane?.i===468&&s.index>=41&&s.index<=45||
   s.lane?.i===459&&s.index>=52&&s.index<=56;
-export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s);
+export const southEntry=s=>s.row==='F'&&s.lane?.i===459&&s.index>=64&&s.index<=69;
+// Skip generated sidewalk furniture spanning a gate walk on the south
+// side of 459. In full mode one pair of bins used to block entrance 65.
+export function southEntryApron(x,z,sites){
+  return z>=315&&z<319&&sites.some(s=>southEntry(s)&&
+    Math.abs((x-s.x)*s.fz-(z-s.z)*s.fx)<2.12);
+}
+export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||southEntry(s);
 
 // Only the outer ends are exposed enough to resolve these details.
 // The party-facing utility wells retain the simple inset treatment.

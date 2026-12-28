@@ -23,7 +23,7 @@ cascadeVerge(items);
 const rockWalls=walls.slice(),apronCount=cells.pave.nv;
 // The west wall and its lamp and bin frame the entrance to the court.
 gardenWall({...site,box:noop,beam:noop,cyl:noop,ball:noop,buf:m=>cells[m]??=new W.Buf(),
-  mats:{parkTiles:true}});
+  mats:{parkTiles:true,parkRubble:true}});
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' vs '+b);
 const clearance=(x,z)=>Math.min(...walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]));
 

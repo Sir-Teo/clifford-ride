@@ -10,7 +10,7 @@ const streets={
   毓秀东路:'Yuxiu East Road',毓秀西路:'Yuxiu West Road',金山大道西:'Jinshan Avenue West',
   新光快速路:'Xinguang Expressway',广台高速:'Guangtai Expressway',祈福天湖路:'Tianhu Road'
 };
-const prefixes={绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
+const prefixes={山泉居:'Spring Garden',绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
   康怡:'Kangyi',青怡:'Qingyi',翠湖:'Cuihu',天湖:'Tianhu',倚湖湾:'Yihuwan'};
 function digits(s){
   return s.replace(/[一二三四五六七八九十]+/g,v=>{
@@ -41,7 +41,7 @@ function icon(n,type){
   if(/缤纷世界|市场/.test(n))return 'market';
   return type;
 }
-export function catalogue({D,roads,box},pins){
+export function catalogue({D,roads,mapRoads=roads,box},pins){
   const all=[],seen=new Set();
   function add(p){
     if(!p.zh||p.x<box[0]||p.x>box[1]||p.z<box[2]||p.z>box[3])return;
@@ -66,6 +66,20 @@ export function catalogue({D,roads,box},pins){
   for(const [zh,r] of street){
     const [x,z]=at(r,r.len/2);
     add({zh,en:streetName(zh),x,z,type:'street',r});
+  }
+  // Several oval signs carry the same number on the two sides of
+  // Spring Garden. Keep each approach searchable at its own position.
+  const walks=mapRoads.filter(r=>r.foot&&r.n);
+  for(const r of walks){
+    const [x,z]=at(r,r.len/2),en=streetName(r.n);
+    const pair=walks.find(t=>t!==r&&t.n===r.n);
+    let suffix='',side='';
+    if(pair){
+      const west=x<at(pair,pair.len/2)[0];
+      suffix=west?'（西）':'（东）';
+      side=west?' · West':' · East';
+    }
+    add({zh:r.n+suffix,en:en+side,x,z,type:'street',r,alias:'Shanquan '+en.slice('Spring Garden '.length)});
   }
   for(const [,,entries] of districts)for(const [id,en,zh] of entries){
     const start='#'+id,p=rideStart(start);

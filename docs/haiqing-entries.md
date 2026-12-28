@@ -17,3 +17,5 @@ The 3 May 2017 Baidu views from [southwest of the island](https://mapsv0.bdimg.c
 The [fountain](../haiqing-fountain.js) uses the existing lower pool and an estimated 34 cm rise to the second water surface. The sculpture has three fish around a shallow saucer. The number of fish, ornament spacing, colours, hedge divisions and dimensions are interpretations of the available views. The fourteen animated streams and night lighting are scenic effects. Neither reference establishes the pump layout or current operation.
 
 The [building checks](../tests/haiqing-entries.test.mjs) cover the eight footprints, casements, condenser supports and estate boundary. The [water checks](../tests/haiqing-water.test.mjs) verify both levels, planting clearance and the path of the streams above the raised rim into the lower pool.
+
+[Six garden entrances south of drive 459](haiqing-south-entry.md) show the opposing street-facing balcony stacks, garden walls and lamp piers.

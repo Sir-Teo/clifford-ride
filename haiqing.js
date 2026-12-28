@@ -1,6 +1,7 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
-import {detailedHaiqing,westHaiqing} from './haiqing-service.js';
+import {southFront} from './haiqing-south-front.js';
+import {detailedHaiqing,westHaiqing,southEntry} from './haiqing-service.js';
 import {fitHaiqing} from './haiqing-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {haiqingBalconies} from './haiqing-balconies.js';
@@ -11,7 +12,8 @@ import {apartmentGlass} from './kangyi-walk.js';
 const chalk='#ecebe3',pale='#d1d1c9',iron='#3c4441',granite='#b2a899';
 const uv=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
 
-function structure({quad,block,windowBay,rng},s){
+function structure(local,s){
+  const {quad,block,windowBay,rng}=local;
   const {width,depth,outline,half,foundation,seed}=s;
   const a=width/2,b=depth/2,door=b-2.92,rand=rng(seed);
   const wall=['#f8f7ee','#faf8f1','#f5f3eb','#f1efe7'][Math.floor(rand()*4)];
@@ -19,10 +21,11 @@ function structure({quad,block,windowBay,rng},s){
   for(const [i,[u,v]] of outline.entries()){
     const [U,V]=outline[(i+1)%outline.length],w=Math.hypot(u-U,v-V);
     const face=(y,h,c,m)=>quad(m,[[u,y,v],[U,y,V],[U,h,V],[u,h,v]],c,uv(w/3,(h-y)/3));
-    if(westHaiqing(s))face(foundation,.12,'#dddcd4','plain');
+    if(westHaiqing(s)||southEntry(s))face(foundation,.12,'#dddcd4','plain');
     else face(foundation,.12,'#bdb7ab','pave');
     face(.12,17.7,w<3||v===door&&V===door?'#dfdfd7':wall,'plain');
   }
+  if(southEntry(s))return southFront(local,s);
   const span=a-half;
   // Stair lights are halfway between the apartments. The sheltered
   // threshold and the utility windows are estimates from the plan.
@@ -122,12 +125,12 @@ function residence(env,s){
   env.tops.push({haiqing:s,p,st:1,name:'',floors:6,lo:base,top:base+19.71});
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   structure(local,s);
-  walk(local,s);
+  if(!southEntry(s))walk(local,s);
   haiqingBalconies(local,s);
   haiqingRoof(local,s);
 }
 
-// The homes by the garden walk and drives 469–472 use their physical bays, loggias,
+// The homes by the garden walk and drives 459, 469–472 use their physical bays, loggias,
 // entry steps and tiled roof in the reduced model. Match the ordered
 // centimetre rings so we cannot hide a different compact shell.
 export function compactHaiqing(env,tops){

@@ -15,7 +15,7 @@ const centres=[...cross].flatMap(([r,ds])=>ds.map(d=>[...W.at(r,d).slice(0,2),r.
 const walls=[],signs=[],boxes=[],solids=[],cells={},noop=()=>{};
 const site={...W,walls,box:(...p)=>boxes.push(p),solid:(...p)=>solids.push(p),
   V:(...p)=>p,cyl:noop,beam:noop,ball:noop,buf:m=>cells[m]??=new W.Buf(),
-  sign:(...p)=>signs.push(p),mats:{parkTiles:true}};
+  sign:(...p)=>signs.push(p),mats:{parkTiles:true,parkRubble:true}};
 const plants=gardenCrossings(site);
 gardenWall(site);
 const clearance=(x,z)=>Math.min(...walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]),

@@ -133,6 +133,7 @@ import {makeHujing} from './hujing.js';
 import {makeShan} from './shan.js';
 import {makeYue} from './yue.js';
 import {makeHaiqing} from './haiqing.js';
+import {southEntryApron} from './haiqing-service.js';
 import {makeKangyi} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
@@ -1001,6 +1002,7 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      if(q.i===459&&W.D.haiqing&&southEntryApron(x,z,W.D.haiqing.sites))continue;
       if(W.D.springLane&&springCut(x,z,q.i))continue;
       if(W.D.breezeKerb&&kerbCut(x,z,q.i))continue;
       if(W.D.innerFuning&&innerCut(x,z,q.i))continue;

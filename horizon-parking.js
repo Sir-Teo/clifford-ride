@@ -123,7 +123,15 @@ export function southParking(D){
     return row;
   }
   const cars=places.map(vehicle),westCars=westPlaces.map(vehicle),northCars=northPlaces.map(vehicle);
-  const items=D.items.filter(([x,z,k])=>k>1||!parkClears({x:x/10,z:z/10,k})).concat(cars,westCars,northCars);
+  const items=[];
+  for(const row of D.items){
+    const [x,z,k]=row;
+    // Move this trunk to the grass beside the short walk at 11座.
+    // Keep the row so subsequent parked-car seeds do not change.
+    if(k===0&&x===14399&&z===2990)items.push([14376,2981,k,row[3]]);
+    else if(k>1||!parkClears({x:x/10,z:z/10,k}))items.push(row);
+  }
+  items.push(...cars,...westCars,...northCars);
   return {...D,items,tianhuPark:{cars,westCars,northCars,paint}};
 }
 

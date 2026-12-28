@@ -1,6 +1,10 @@
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
 import * as world from '../../world.js';
+import {centre,square} from '../../shan-eighth-plan.js';
+import {circle,outer} from '../../shan-star-plan.js';
+import {courtPools} from '../../shan-court.js';
+import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
 import {parkRoute,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
@@ -49,6 +53,14 @@ function sitePlans(){
   const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.shan){
+    const [x,z,X,Z]=square;
+    add('court',[[x,z],[X,z],[X,Z],[x,Z]]);
+    add('roundel',oval(...centre,3.76,3.76));
+    add('court',oval(...circle,outer,outer));
+    add('pad',oval(...circle,2.16,2.16));
+    for(const p of courtPools())add('pool',p);
+  }
   add('deck',strip(sailSections,([z,w],side)=>[384+side*w,z]));
   add('deck',[[371.1,840],[396,840],[396,843],[371.1,843]]);
   for(const [x,z] of sailMasts){
@@ -130,6 +142,7 @@ export function snapshot(){
   // and carry the south end across the kerb to the South Lake Road lane.
   walks.push({n:'双帆亭步道',w:3,c:8,p:[[384,869.8],[384,801.345]]});
   if(D.haiqingWalk)walks.push(...walkLinks());
+  if(D.shan)walks.push(...springPaths(D.shan,world.ground));
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

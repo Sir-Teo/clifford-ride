@@ -44,7 +44,7 @@ export function transformView(view,from,to,factor,min,box){
 export function ridePoint(roads,x,z,selected){
   let best=Infinity,chosen;
   for(const r of selected?[selected]:roads){
-    if(!rideable(r)||r.len<=15)continue;
+    if(!rideable(r)||r.spur||r.len<=15)continue;
     for(let i=1;i<r.p.length;i++){
       const a=r.p[i-1],b=r.p[i];
       if(x<Math.min(a[0],b[0])-best||x>Math.max(a[0],b[0])+best||
@@ -58,6 +58,6 @@ export function ridePoint(roads,x,z,selected){
   if(!chosen)return selected?ridePoint(roads,x,z):null;
   const {r,d}=chosen;
   const [X,Z,tx,tz]=at(r,clamp(d,4,r.len-4));
-  const dir=canReverse(r,d)&&d>r.len/2?-1:1, offset=r.w*.2*dir;
+  const dir=canReverse(r,d)&&d>r.len/2?-1:1, offset=r.foot?0:r.w*.2*dir;
   return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir),r};
 }
