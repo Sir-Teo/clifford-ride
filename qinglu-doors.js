@@ -1,4 +1,4 @@
-import {sixteenFront,sixteenCap} from './cuiyi-sixteen-west.js';
+import {sixteenHood,sixteenCap} from './cuiyi-sixteen-west.js';
 import {porchEntry} from './cuiyi-porch.js';
 import {courtStair,courtCanopy,courtLanterns} from './cuiyi-stairs.js';
 
@@ -35,7 +35,8 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     const stone='#dfd9c9',white='#f6f2e7',dark='#273732';
     const rise=lo-y;
     block(0,low-y-.15,.055,2.84,rise+y-low+3.23,.12,stone);
-    if(e.sill)porchEntry({buf,e,pt,front,block});
+    const tiled=sixteenHood(p,cuiyi,e);
+    if(e.sill||tiled)porchEntry({buf,e,pt,front,block});
     else{
       block(0,0,.135,1.92,2.53,.1,'#354841','lobbyGlass');
       block(0,0,.206,.075,2.52,.05,dark,'metal');
@@ -43,7 +44,7 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     }
     for(const side of [-1,1]){
       const s=side*1.165;
-      if(!e.sill)block(side*.12,.9,.24,.035,.52,.095,'#ba9864','metal');
+      if(!e.sill&&!tiled)block(side*.12,.9,.24,.035,.52,.095,'#ba9864','metal');
       block(s,low-y-.1,.72,.44,y-low+2.69,1.31,white);
       block(s,low-y-.1,.72,.53,y-low+.45,1.38,stone);
       block(s,2.34,.72,.52,.095,1.36,stone);
@@ -54,12 +55,11 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     }
     block(0,2.57,.72,2.98,.34,1.47,stone);
     block(0,2.92,.71,3.08,.13,1.55,white);
-    const west=sixteenFront(p,cuiyi,e);
     if(qingyi){
       front('qingyiNumber',0,2.578,1.467,.33,.33,[1,1,1],plates.get(qingyi.address));
     }else if(courtStair(cuiyi,e)){
       const cap={buf,x,z,pt,block,n,dx,dz};
-      if(west){
+      if(tiled){
         sixteenCap(cap);
         courtLanterns(block);
       }else courtCanopy(cap);
@@ -73,7 +73,7 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     }
     // A high foundation on the downhill side exposes a glazed landing
     // between the entrance and the first full storey.
-    if(west&&rise>1.03){
+    if(tiled&&rise>1.03){
       front('plain',0,3.67,.122,1.925,rise-.39,[.028,.03,.028]);
     }else if(rise>1.03){
       const h=qingyi?3.15:3.71;

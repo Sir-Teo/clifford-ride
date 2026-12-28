@@ -15,6 +15,7 @@ export function haiqingEnds(roads){
 export function haiqingBank({roads,ground,buf,lin}){
   const colours=['#b89e7c','#d5c09b','#978771','#b8ac99','#c6bdb0','#857c6d'].map(lin);
   for(const {x,z,i} of haiqingEnds(roads)){
+    const rim=roads[i].w/2-.14;
     const point=(a,r,h)=>{
       const X=x-r*Math.cos(a),Z=z+r*Math.sin(a);
       return [X,ground(X,Z)+h,Z];
@@ -29,13 +30,13 @@ export function haiqingBank({roads,ground,buf,lin}){
       const a=Math.PI*(j/24-.5),b=Math.PI*((j+1)/24-.5);
       // Fill right up to the inscribed twelve-sided road cap. At the
       // ends the light band meets the straight kerbs on the two arms.
-      strip(a,b,2.61,3.46,.118,.118,(j+i)%5?0:1);
+      strip(a,b,rim,3.46,.118,.118,(j+i)%5?0:1);
       const gap=j<3||j>=21;
       const rise=gap?.13:.28;
       strip(a,b,3.46,3.48,.118,rise,2);
       strip(a,b,3.48,3.68,rise,rise,(j+i)%3?3:4);
       strip(a,b,3.68,3.7,rise,-.13,5);
-      if(j%3===0)strip(a,a+.007,2.68,3.45,.122,.122,5);
+      if(j%3===0)strip(a,a+.007,rim+.07,3.45,.122,.122,5);
     }
   }
 }

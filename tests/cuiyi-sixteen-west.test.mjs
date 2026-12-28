@@ -16,7 +16,7 @@ const polygons=[data.estate[0],data.zones[34][3]].map(W.pts);
 const inside=(x,z)=>polygons.every(p=>W.inside(p,x,z));
 const dist=(x,z,p)=>Math.min(...p.map((a,i)=>seg(x,z,a,p[(i+1)%p.length])[0]));
 const plans=W.walkupLayout().plans,pairs=cuiyiIndex(W.D.buildings,W.roads);
-const sites=[[47,896],[48,892],[49,872],[54,890],[55,870],[871,874]];
+const sites=[[46,895],[47,896],[48,892],[49,872],[53,889],[54,890],[55,870],[871,874]];
 const full=i=>plans.get(W.D.buildings[i]);
 function model(){
   const mesh={},boxes=[];
@@ -27,11 +27,11 @@ const compact=model();
 compactSixteen(compact,roofs);
 const matches=({p,cuiyi,walkup})=>sixteenFront(p,cuiyi,walkup);
 
-test('Only the six photographed frontages on Sixteenth match across the two profiles',()=>{
+test('Only the eight stepped or broad frontages on Sixteenth match across the two profiles',()=>{
   for(const rows of [Array.from(plans.values()),compact.tops]){
     const selected=rows.map(matches).filter(Boolean);
     assert.deepEqual(selected.map(s=>s.owner).sort((a,b)=>a-b),sites.map(q=>q[0]));
-    assert.equal(selected.filter(s=>s.wide).length,3);
+    assert.equal(selected.filter(s=>s.wide).length,5);
   }
   for(const [i,j] of sites){
     const {p,cuiyi,walkup:e}=full(i);
@@ -73,7 +73,7 @@ for(const [bi,other] of sites)test('Openings, canopy and clothesline at '+bi+' +
     assert.ok(y>=lo&&y<top-1);
   }
   assert.equal(keys.size,expected);
-  assert.equal(s.fits.length,wide?10:bi===49?1:0);
+  assert.equal(s.fits.length,bi===46?9:bi===53?8:wide?10:bi===49?1:0);
   for(const a of s.fits){
     assert.equal(a[0],3);
     assert.ok(compact.fits.some(b=>a.join()===b.join()));
@@ -107,7 +107,8 @@ test('The tiled hoods span the stairs above the rider. The clear terrace at 25 s
     const m=model(),pt=(u,h,d)=>[x+u*dx+nx*d,y+h,z+u*dz+nz*d];
     sixteenCap({...m,x,z,pt,block(){},n:[nx,0,nz],dx,dz});
     const Q=m.mesh.plain;
-    assert.equal(Q.nv,4*(4*10+8+12*6+10));
+    assert.equal(Q.nv,4*(4*10+8+12*5+10));
+    assert.equal(m.mesh.tile.nv,12*4);
     for(let j=0;j<Q.nv;j++){
       const [a,b,c]=Q.P.subarray(3*j,3*j+3);
       assert.ok(b-y>2.91&&b-y<4.12&&inside(a,c)&&W.roadGap(a,c)>.5);

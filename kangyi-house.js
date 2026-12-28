@@ -155,13 +155,17 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
     panel(ga,y-.147,b+.022,gw,.294,iron,'metal');
     for(let j=-1;j<=1;j++)panel(ga+j*gw/3,y-.115,b+.031,gw/3-.054,.23,'#465857','metal');
   }
+  // The two eastern ends face the long fence by 福怡路. House axes
+  // reverse on opposite sides of the back gardens.
+  const east=i===97&&site.row==='D'?1:i===111&&site.row==='E'?-1:0;
+  if(east)endTerrace(east,a,b,{box,glass,face,guard,trim,stone,sill,iron});
   // Garden elevations and service flanks. Keep the tall side walls
   // largely unbroken apart from stair lights, pipes and AC brackets.
   for(let j=0;j<3;j++){
     const y=3.15*j;
     glass(.218*w,y+(j?.72:.066),-b,.35*w,j?1.75:2.43,4,-1);
     glass(-.242*w,y+.76,-b,.237*w,1.69,3,-1);
-    glass(-a,y+.73,-d*.267,.73,1.74,1,-2);
+    if(east!==-1)glass(-a,y+.73,-d*.267,.73,1.74,1,-2);
     glass(a,y+1.22,-d*.065,.532,.583,1,2);
     const v=-d*.345;
     box(a+.172,y+1.579,v,.344,.083,.835,sill);
@@ -172,4 +176,49 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
     }
   }
   for(const s of [-1,1])box(s*(a-.137),.08,-b-.125,.081,9.25,.081,sill);
+}
+
+// The orange awnings flank the gap between the last two homes.
+// Keep the cross-braced balcony over the paired casements and put
+// the light rear canopy on E only. See docs/kornville-north.md.
+function endTerrace(e,a,b,{box,glass,face,guard,trim,stone,sill,iron}){
+  const side=(x,y,v,w,h,d,c=trim,mat)=>box(e*(a+x),y,v,w,h,d,c,mat);
+  const casement=(y,v,w,h,n)=>glass(e*a,y,v,w,h,n,2*e);
+  const l=-.96,r=2.741,t=e*(a+.73);
+  casement(.763,.861,1.34,1.568,2);
+  casement(.977,-2.127,.705,1.238,1);
+  casement(3.218,.19,1.78,2.338,3);
+  side(.393,2.959,(l+r)/2,.861,.193,r-l+.178,sill);
+  side(.795,3.062,(l+r)/2,.094,.102,r-l+.18);
+  guard(t,l,t,r,3.15);
+  for(const v of [l,r]){
+    guard(e*a,v,t,v,3.15);
+    side(.73,3.153,v,.093,.998,.096,iron,'metal');
+  }
+  if(e>0)casement(6.855,.038,.811,1.43,2);
+  // Hipped tile cap over the smaller side opening.
+  const pt=(x,v,y)=>[e*(a+x),y,v];
+  const A=pt(0,-3.44,2.919),B=pt(.754,-3.44,2.919),C=pt(.754,-.873,2.919),D=pt(0,-.873,2.919);
+  const p=pt(0,-2.799,3.304),q=pt(0,-1.51,3.304);
+  const cap=(P,uv)=>face(e>0?P:P.toReversed(),[1.07,.74,.608],'tile',e>0?uv:uv.toReversed());
+  side(.349,2.784,-2.156,.724,.145,2.506,stone);
+  cap([B,p,q,C],[[.03,0],[.284,.34],[.796,.34],[1.05,0]]);
+  cap([A,p,B,A],[[0,0],[0,.31],[.299,0],[0,0]]);
+  cap([C,q,D,C],[[.299,0],[0,.31],[0,0],[.299,0]]);
+  if(e>0)return;
+
+  // The pale sheet spans the back windows. Its estimated wall
+  // brackets leave the passage and low hedges underneath clear.
+  const y=2.86,v=-b-2.306,L=a-.149;
+  const top=(u,k,h=0)=>[u,y+k*.273+h,v+k*2.317];
+  face([top(-L,0),top(-L,1),top(L,1),top(L,0)],[.47,.561,.447],'metal');
+  box(0,y-.129,v,L*2+.075,.131,.094,sill);
+  for(let i=0;i<=8;i++){
+    const u=(i/4-1)*L;
+    face([top(u-.037,0,.009),top(u-.037,1,.009),top(u+.037,1,.009),top(u+.037,0,.009)],trim,'metal');
+    if(i%4===0)for(const side of [-.052,.052]){
+      const X=u+side;
+      face([top(X,0),top(X,0,-.108),top(X,1,-.329),top(X,1)],sill);
+    }
+  }
 }

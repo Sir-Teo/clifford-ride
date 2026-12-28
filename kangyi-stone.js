@@ -182,7 +182,7 @@ function cabin(W){
 
 // Both the drive and the short return beside the pool have
 // a stepped stone base and two iron lozenges in each panel.
-export const southRail=526.49;
+export const northRail=494.64,southRail=526.49;
 export function kornvillePanel({ground,box,solid},x,v,dx,dz){
   const stone='#d9d8cd',iron='#29332f',y=ground(x,v);
   box('white',x,y-.16,v,.482,2.31,.446,stone);
@@ -224,7 +224,7 @@ export function kornvilleGarden(W){
       box('white',...at(0,-.271,.021),.095,.467,.01,'#efeddf',Math.PI/2);
       for(const k of [-1,1])box('white',...at(k*.084,.06,.021),.094,.269,.01,'#efeddf',Math.PI/2,0,k*.75);
     }
-    railing(W,s>0?southRail:494.64,s);
+    railing(W,s>0?southRail:northRail,s);
     for(const a of [-500.64,-505.27,-509.17,-517.2])post(a,s>0?525.49:496.14);
   }
 }

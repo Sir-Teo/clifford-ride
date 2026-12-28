@@ -15,7 +15,9 @@ import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
 
-const north=[-480,-326,-107];
+// The two views near z -326 show uninterrupted concrete. The next
+// raised surfaces on each side are the painted tables in luyi-tables.js.
+const north=[-480,-107];
 const fuyi=[-98,-2,67,240,420,600];
 const sites=[
   // On the eastern carriageway the surveyed table in luyi-tables.js
@@ -131,6 +133,15 @@ export function speedHumps(roads,roadH,crossings){
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     if(Math.hypot(x+511.52,z-523.28)<.02&&crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
       strips.push({x,z,tx,tz,half,count:7,point,r,d,table:true,centred:true});
+  }
+  // The smaller pair visible from above opposite the last row E
+  // house. Keep the whole strip in the straight 3 m paving cell.
+  const lane=D?.kornvilleEntry&&roads[D.kangyi.start+8];
+  if(lane?.w===4.1&&lane.c===7&&lane.p.slice(-2).join()==='-595,478.2,-514.2,478.2'){
+    const d=127.5,half=1.44,[x,z,tx,tz]=at(lane,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(Math.hypot(x+520.6,z-478.2)<.01&&crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:4,point,r:lane,d,table:true,centred:true});
   }
   // Both May 2017 views have opposing rows of yellow triangles. Keep
   // the tables between lane dashes, beyond the junction or zebra.

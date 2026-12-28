@@ -1,7 +1,8 @@
-// The six pairs on the western rise of 绿怡十六街. The widths of the
+// The eight pairs on the western rise of 绿怡十六街. The widths of the
 // entrance fronts alternate. See docs/cuiyi-sixteen-west.md.
 // Map data © OpenStreetMap contributors, ODbL.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {sixteenCrown} from './cuiyi-crowns.js';
 import {wallSeed} from './architecture.js';
 import {apartmentGlass} from './kangyi-walk.js';
 
@@ -11,7 +12,9 @@ const fronts=[
   [871,19,-67.3,-487.5,-79.9,-487.7],
   [48,19,-84.8,-503.4,-61.6,-503.4],
   [47,19,-56.6,-503.7,-33.5,-503.7],
-  [54,9,-33.8,-488.5,-56.9,-488.5]
+  [54,9,-33.8,-488.5,-56.9,-488.5],
+  [46,19,-28.3,-503.8,-5.1,-503.8],
+  [53,9,-5.5,-488.4,-28.6,-488.4]
 ];
 export function sixteenFront(p,site,door){
   if(!door||site?.roadIndex!==598||p?.length!==20)return;
@@ -21,6 +24,15 @@ export function sixteenFront(p,site,door){
     if(door.bay!==(wide?3:1))return;
     return {owner,i,wide};
   }
+}
+
+// The three pairs to the east also have entrances on a garden path.
+// Only the photographed street side gets this cover.
+export function sixteenHood(p,site,door){
+  if(!door||site?.roadIndex!==598)return false;
+  if(p?.length===20)return !!sixteenFront(p,site,door);
+  return p?.length===16&&door.bay===1&&[7,15].includes(door.edge)&&
+    !!sixteenCrown(p[door.edge],p[(door.edge+1)%16]);
 }
 
 const umber=[.068,.052,.043],frame=[.117,.095,.084],dark=[.038,.045,.039];
@@ -88,7 +100,8 @@ export function sixteenWindows({edge,courtWing},{P,L,hi,floor,top,Q,n,dx,dz,cour
       band(u,1.066,h-.086,.086,.511,stone);
       band(u,1.096,h+.717,.076,.524,chalk);
       bar(u,.903,h,.707,.042,dark);
-      if(wide||bi===49&&s===1&&f===1){
+      const shaded=bi===53&&s===-1&&f<2||bi===46&&s===1&&f===1;
+      if(wide&&!shaded||bi===49&&s===1&&f===1){
         fits.push([3,...P(u,h+.35,.029),yaw,1,1,f===0?[.764,.728,.669]:[.855,.844,.801]]);
       }else{
         for(let i=0;i<5;i++)bar(u,.859,h+.107+i*.114,.043,.071,frame);
@@ -100,7 +113,7 @@ export function sixteenWindows({edge,courtWing},{P,L,hi,floor,top,Q,n,dx,dz,cour
 // Tile grid on a slightly bowed cap. Keep the pilaster, lamp and number
 // locations fixed. The lip is wider than the header on both sides.
 export function sixteenCap({buf,x,z,pt,block,n,dx,dz}){
-  const Q=buf('plain',x,z);
+  const Q=buf('plain',x,z),clay=buf('tile',x,z);
   const glaze=[[.581,.25,.166],[.508,.18,.117],[.572,.225,.143],[.518,.207,.133]];
   const courses=[[2.913,1.614,1.587,stone],[3.027,1.628,1.624,chalk],
     [3.111,1.623,1.589,shadow],[3.244,1.662,1.653,stone],[3.349,1.666,1.679,chalk]];
@@ -117,11 +130,11 @@ export function sixteenCap({buf,x,z,pt,block,n,dx,dz}){
       Q.quad(pt(s*a[1],a[0],.05),lip(s,...a),lip(s,...b),pt(s*b[1],b[0],.05),N,uv,b[3]);
     }
   }
-  const R=(t,h,r=0)=>lip(t,3.349+.748*h+r,1.666-.713*h,1.679-.981*h+r);
-  const roof=[n[0]*.606,.795,n[2]*.606];
+  const R=(t,h,r=0)=>lip(t,3.349+.748*h+r,1.666-.713*h,1.679-.529*h+r);
+  const roof=[n[0]*.816,.578,n[2]*.816];
   for(let j=0;j<12;j++){
     const l=j/6-1,r=l+1/6;
-    Q.quad(R(l,0),R(r,0),R(r,1),R(l,1),roof,uv,shadow);
+    clay.quad(R(l,0),R(r,0),R(r,1),R(l,1),roof,uv,[.43,.386,.328]);
     for(let k=0;k<5;k++){
       const a=k*.2,b=a+.189;
       Q.quad(R(l,a,.011),R(r-.006,a,.011),R(r-.006,b,.011),R(l,b,.011),
@@ -136,8 +149,8 @@ export function sixteenCap({buf,x,z,pt,block,n,dx,dz}){
         pt(s*(1.666-.713*b),3.349+.748*b,.05),N,uv,glaze[k%4]);
     }
   }
-  block(0,4.089,.327,1.939,.104,.76,'#b3a996');
-  block(0,4.192,.322,2.026,.062,.814,'#e2ddce');
+  block(0,4.089,.555,1.939,.104,1.222,'#b3a996');
+  block(0,4.192,.551,2.026,.062,1.278,'#e2ddce');
 }
 
 // In the southwest pair the fine grille reaches the soffit on the
@@ -156,7 +169,7 @@ export function sixteenRack({M,C,P,pt,y,left,right,n,bi,first,f,floor}){
       M.quad(bar(0,h),bar(1,h),bar(1,h+.041),bar(0,h+.041),n,uv,frame);
     }
   }
-  const layout=bi===55?['3210431','2150301']:bi===49?['112','301522']:bi===54?['2410330','']:['',''];
+  const layout=bi===55?['3210431','2150301']:bi===49?['112','301522']:bi===54?['2410330','']:bi===46?['3021','41']:bi===53?['344512','1']:['',''];
   const line=layout[first?0:1];
   if(!line||f!==1)return;
   const shades=[[.445,.109,.118],[.821,.804,.756],[.227,.165,.361],[.088,.142,.28],[.176,.41,.187],[.552,.181,.328]];

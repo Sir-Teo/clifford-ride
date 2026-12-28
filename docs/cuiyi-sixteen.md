@@ -1,5 +1,7 @@
 # 绿怡十六街 · road 598
 
+[The remaining six street fronts](cuiyi-sixteen-terraces.md) include the pebble garden, the tiled patios at 7 and 5 and the blue striped screen.
+
 [The western six pairs](cuiyi-sixteen-west.md) include two distinct wing profiles, screened balconies and the covered terrace at 25.
 
 [Approach the eastern gates](../index.html#survey/39/-497.5/90/0/68/2.35) or [look back toward the scooter parking](../index.html#survey/-25/-498.9/126/-7/65/2.35). The street, both lines of houses and the new details fall within the first 祈福新邨 boundary. The original line was more than 376 m from its edge.
@@ -24,7 +26,7 @@ The [six street-facing crowns](cuiyi-roofs.md) distinguish the curved stair open
 
 ## Casements and the four terraces flanking the arched stair
 
-The stair at X 14.15 looks across the road towards the entrance marked 11 and 9. The model keys these end walls to the [same six projected fronts](cuiyi-roofs.md) but only changes the four wings of the two central buildings, 45 and 52. Their surveyed corners lie more than 382 m inside the first estate polygon, south of the north barrier. These numbers are export indices. No new door numbers were inferred.
+The stair at X 14.15 looks across the road towards the entrance marked 11 and 9. The model keys these end walls to the [same six projected fronts](cuiyi-roofs.md) and the comparison here covers the four wings of the two central buildings, 45 and 52. Their surveyed corners lie more than 382 m inside the first estate polygon, south of the north barrier. These numbers are export indices. No new door numbers were inferred.
 
 | Street view on 3 May 2017 | Visible details |
 | --- | --- |

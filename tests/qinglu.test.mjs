@@ -1,4 +1,4 @@
-import {sixteenFront} from '../cuiyi-sixteen-west.js';
+import {sixteenHood} from '../cuiyi-sixteen-west.js';
 import {tenthTrees,tenthShade} from '../luyi-ten.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -126,10 +126,10 @@ test('Qingyi plates retain the exact street and block. Cuiyi has no invented num
     counts[m]=(counts[m]||0)+1;
   }})});
   assert.equal(counts.qingyiNumber,163);
-  // Western Sixteenth has individual glazed tiles in the plain batch.
-  const glazed=sites.filter(t=>sixteenFront(t.p,t.cuiyi,t.walkup));
-  assert.equal(glazed.length,6);
-  assert.equal(counts.tile+glazed.length,74);
+  // Eleven primary hoods have a twelve-strip clay bed under the glazed tiles.
+  const glazed=sites.filter(t=>sixteenHood(t.p,t.cuiyi,t.walkup));
+  assert.equal(glazed.length,11);
+  assert.equal(counts.tile-12*glazed.length,74-glazed.length);
 });
 
 test('74 shared approaches reach their lane without paving over its edge',()=>{

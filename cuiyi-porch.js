@@ -19,17 +19,33 @@ export function porchEntry({buf,e,pt,front,block}){
   }
   const head=[pt(-.94,2.56,.12),pt(.94,2.56,.12),pt(.94,2.56,1.35),pt(-.94,2.56,1.35)];
   Q.quad(...head,[0,-1,0],uv,[.128,.105,.082]);
-  block(0,-.31,.694,1.897,.306,1.372,'#887362');
-  front('plain',0,-.044,1.381,1.887,.037,[.235,.159,.104]);
+  // Sit directly on the last tread when the approach is stepped.
+  // The lower treads remain visible all the way across the opening.
+  const broadEast=e.nz===-1&&e.z===-490.2&&e.x===78.25;
+  if(broadEast){
+    // A small red hanging square over a tablet in the shadow of the
+    // entrance, without attempting to transcribe lettering in the dark.
+    const red=[.257,.018,.009],gold=[.506,.272,.087];
+    const square=(d,w,c)=>Q.quad(pt(-w,2.048,d),pt(0,2.048-w,d),pt(w,2.048,d),
+      pt(0,2.048+w,d),[0,0,-1],uv,c);
+    square(.151,.202,red);
+    square(.154,.096,gold);
+    front('plain',0,1.58,.152,.56,.22,red);
+    front('plain',0,1.595,.156,.527,.016,gold);
+  }
+  const edge=e.sill?1.38:1.37-.26*(e.steps-1);
+  const p=(x,d)=>pt(x,e.sill?0:.007,.136+(edge-.136)*(d-.136)/1.244);
+  if(e.sill)block(0,-.31,.694,1.897,.306,1.372,'#887362');
+  front('plain',0,-.044,edge+.003,1.887,.037,[.235,.159,.104]);
   for(let j=0;j<3;j++){
     const a=.136+j*.4,shade=.33+j*.113;
     for(let i=0;i<5;i++){
       const b=-.938+i*.376;
-      Q.quad(pt(b,0,a),pt(b,0,a+.394),pt(b+.37,0,a+.394),pt(b+.37,0,a),
+      Q.quad(p(b,a),p(b,a+.394),p(b+.37,a+.394),p(b+.37,a),
         up,uv,[shade,shade*.889,shade*.772]);
     }
   }
-  Q.quad(pt(-.946,0,1.33),pt(-.946,0,1.38),pt(.946,0,1.38),pt(.946,0,1.33),
+  Q.quad(p(-.946,1.33),p(-.946,1.38),p(.946,1.38),p(.946,1.33),
     up,uv,[.318,.231,.145]);
 }
 

@@ -179,7 +179,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The detached villa entrance has one parallel saloon in place
   // of 19 oblique templates astride its two one-way drives.
   // The additional northern walk beside 青怡六街 clears 17 templates.
-  assert.equal(carsHere.length,fitted?7852:7501);
+  // Two bays hidden by poles are empty in the restored palm row.
+  // Four cars on 457 replace eleven unsupported templates along 473.
+  assert.equal(carsHere.length,fitted?7843:7501);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

@@ -25,12 +25,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 76 rubber strips and 149 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,225);
+test('all 74 rubber strips and 150 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,224);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,149);
+  assert.equal(strips.filter(s=>s.table).length,150);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -252,8 +252,11 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
   let previous=.05;
   for(let i=0;i<=100;i++){
     const h=lift(...table.point(i/100,0));
-    // The one-way fountain exit has a 3.2 m table between the gutters.
-    close(lift(...table.point(-i/100,table.r.i===618?1.5:2)),h);
+    // The fountain exit and the last row E drive have narrower
+    // painted spans. Sample 10 cm inside both of those edges.
+    const lateral=table.r.i===618?1.5:table.r.i===1101?1.34:2;
+    close(lift(...table.point(-i/100,lateral)),h);
+    close(lift(...table.point(i/100,-lateral)),h);
     assert.ok(h<=previous+1e-12&&previous-h<.001);
     previous=h;
   }
@@ -517,7 +520,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,127);
+  assert.equal(rows.length,128);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);

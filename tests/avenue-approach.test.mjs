@@ -46,7 +46,7 @@ test('the southbound approach rejoins the next circle node without moving the no
   for(const [r,marks] of zebraCrossings(roads))
     for(const d of marks)crossings.push([...W.at(r,d).slice(0,2),r.w/2]);
   const strips=speedHumps(roads,roadH,crossings).filter(t=>t.r===lane);
-  for(const d of [40.5,187.5,220.5,295.5,349.5,469.5,580.5]){
+  for(const d of [40.5,187.5,220.5,289.5,349.5,469.5,580.5]){
     const strip=strips.find(t=>t.d===d);
     assert.ok(strip);
     assert.equal(avenueLift(strip.x,strip.z),0);

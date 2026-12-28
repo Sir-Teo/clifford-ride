@@ -1,3 +1,4 @@
+import {eastPatio,pebbleGarden} from './cuiyi-sixteen-terraces.js';
 import {sixteenFront,sixteenShade} from './cuiyi-sixteen-west.js';
 import {porchNumber} from './cuiyi-porch.js';
 // Ground-floor access on the two sides of 绿怡十六街. The eastern three
@@ -46,7 +47,11 @@ function gates(W,{p,cuiyi,lo,walkup:e},axis,edge,road){
     }
     const i=(e.edge+side*2*nz+p.length)%p.length;
     const wing=road===598&&p.length===16?casementWing(p[i],p[(i+1)%p.length]):undefined;
-    if(wing)casementPatio(W,wing,lo,mid,from,z);
+    if(wing?.length===2)casementPatio(W,wing,lo,mid,from,z);
+    else if(wing)eastPatio(W,wing,lo,mid,from,to,z,p[i],p[(i+1)%p.length]);
+    if(west?.owner===46&&side===1)pebbleGarden(W,lo,mid,from,to,z);
+    const blue=wing==='sw50',silver=wing==='sw51'||wing==='se51';
+    const gold=wing==='nw44'?[.68,.443,.087]:undefined;
     const count=Math.ceil(Math.abs(to-from)/2.91);
     for(let j=0;j<=count;j++){
       const X=from+(to-from)*j/count,Y=ground(X,mid),h=j?1.56:1.84,w=j?.25:.34;
@@ -55,14 +60,22 @@ function gates(W,{p,cuiyi,lo,walkup:e},axis,edge,road){
       if(!j)continue;
       const x0=X-(to-from)/count,y0=ground(x0,mid),l=Math.abs(X-x0),m=(X+x0)/2;
       plinth(W,x0,y0,X,Y,mid);
-      if(screen){
+      if(blue){
+        // Low striped privacy sheet on the uphill terrace, below the iron diamonds.
+        for(let k=0;k<16;k++){
+          const xx=x0+(X-x0)*(k+.5)/16;
+          box('white',xx,lo-.139,mid+.052,l/16,.824,.016,k%2?'#265795':'#2964aa');
+        }
+      }else if(silver){
+        box('white',m,lo-.123,mid+.05,l,.947,.017,'#c4baac');
+      }else if(screen&&!(west?.owner===46&&side===1)){
         box('white',m,(Y+y0)*.5+.28,mid-nz*.057,l,1.17,.018,green?'#23553e':x>0?'#294d86':x< -82?'#a6b6b2':'#235950');
       }
       const row=[[x0,y0+.29,mid],[X,Y+.29,mid],[X,Y+1.52,mid],[x0,y0+1.52,mid]];
-      if(wing||west)diamondRail(W,x0,y0,X,Y,mid,nz);
+      if(wing||west)diamondRail(W,x0,y0,X,Y,mid,nz,gold);
       else iron.quad(...(side*nz>0?row:row.reverse()),[0,0,nz],[[0,0],[l/.988,0],[l/.988,1],[0,1]],tint);
       walls.push([x0,mid,X,mid]);
-      if(depth-offset>1.22||road===598&&x> -22&&x< -13)
+      if(depth-offset>1.22||road===598&&x> -22&&x< -13&&side<0)
         box('hedge',m,ground(m,mid+nz*.322)-.085,mid+nz*.322,l,.51,.415,[.56,.65,.49]);
     }
   }

@@ -58,8 +58,8 @@ test('the bench sits south of the two open frames and 30 tiles meet the pavement
 
 test('the photographed cover pair sits on the road with the dashed paint clear on both sides',()=>{
   const r=W.roads[8],marks=laneMarks(r);
-  assert.ok(!marks.some(([a,b])=>a<350&&b>296));
-  assert.ok(marks.some(([a])=>a===286)&&marks.some(([a])=>a===356));
+  assert.ok(!marks.some(([a,b])=>a<380&&b>296));
+  assert.ok(marks.some(([a])=>a===286)&&marks.some(([a])=>a===386));
   assert.equal(mesh.iron.nv,8);
   for(let i=0;i<8;i++){
     const [x,y,z]=mesh.iron.P.subarray(i*3,i*3+3);

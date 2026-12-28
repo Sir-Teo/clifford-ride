@@ -1,13 +1,26 @@
-// The two opposing blocks at the arched stair on 绿怡十六街.
+// Three pairs of opposing blocks on 绿怡十六街.
 // Read each wall from its outside corner towards the entrance.
 import {wallSeed} from './architecture.js';
 import {apartmentGlass} from './kangyi-walk.js';
 
 const edges=new Map([
   ['1.2,-503.5,8.3,-503.5','nw'], ['20.6,-503.5,27.7,-503.5','ne'],
-  ['8,-488.7,0.8,-488.7','sw'], ['27.4,-488.7,20.3,-488.7','se']
+  ['8,-488.7,0.8,-488.7','sw'], ['27.4,-488.7,20.3,-488.7','se'],
+  ['33.3,-503.5,40.4,-503.5','nw44'],['52.7,-503.5,59.8,-503.5','ne44'],
+  ['40,-488.7,32.9,-488.7','sw51'],['59.5,-488.7,52.4,-488.7','se51'],
+  ['65.3,-503.3,72.4,-503.3','nw43'],['84.7,-503.3,91.9,-503.3','ne43'],
+  ['72.1,-488.8,65,-488.8','sw50'],['91.5,-488.8,84.4,-488.8','se50']
 ]);
 export const casementWing=(a,b)=>edges.get(a+','+b);
+
+// Ground up in pairs of slots, outside to inside. The upper floors
+// repeat the best visible sequence when obscured by a crown or tree.
+// F = full condenser, B = smaller louvred box, S = slot only.
+// The camera at the northeast corner also sees a raised condenser.
+const stacks={
+  nw44:'FBFFBBFBSF',ne44:'BFFFBFFBSB',sw51:'BBFFSSFBBS',se51:'BBFFSBFBSB',
+  nw43:'BFFFBFFSBS',ne43:'BSFFBBFFBS',sw50:'BBBBSSFBSS',se50:'SSFFBBFFBS'
+};
 
 const umber=[.062,.052,.043],bronze=[.113,.1,.082],dark=[.031,.034,.028],
   chalk=[.78,.754,.697],stone=[.576,.517,.421],grey=[.42,.4,.35];
@@ -19,15 +32,16 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
   const U=u=>north===west?u:L-u;
   const n=[0,0,dir],angle=north?0:Math.PI;
   const band=(u,r,y,h,d,c)=>course(U(u)-r,U(u)+r,y,y+h,d,c,true);
-  // There are three tall windows across the north wing. To the south
-  // a vertical run of condensers and a slim sash replace the inner two.
-  const panes=north?[[1.327,1.92],[3.978,2.02],[6.028,1.714]]:[[1.69,2.368],[5.926,1.29]];
-  const piers=north?[.142,2.621,5.158]:[.187,3.184];
+  // Only the southern pair at the arched stair has one narrow sash
+  // and a vertical stack of condensers instead of three full windows.
+  const bank=stacks[wing],three=north||!!bank;
+  const panes=three?[[1.327,1.92],[3.978,2.02],[6.028,1.714]]:[[1.69,2.368],[5.926,1.29]];
+  const piers=three?[.142,2.621,5.158]:[.187,3.184];
   for(const u of piers)band(u,.167,hi,roof-hi-.387,.341,chalk);
   const mid=panes[0][0],r=piers[1]*.5;
   band(mid,r+.143,hi+5.87,.144,.478,stone);
   band(mid,r+.192,hi+6.014,.084,.528,chalk);
-  if(wing!=='sw'){
+  if(!['sw','sw50','se50'].includes(wing)){
     const v=hi+5.477;
     band(mid,r-.116,v-.328,.67,.329,chalk);
     for(const side of [-1,1]){
@@ -50,8 +64,10 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
     for(const [k,[u,w]] of panes.entries()){
       const outer=k===0,x=U(u),l=x-w/2,b=x+w/2;
       const slot=wing==='se'&&!f&&outer;
-      const sill=base+(slot?1.784:!f&&outer?.03:.526),head=base+(slot?2.308:outer?f===1?1.994:2.55:2.194);
-      const depth=outer?.282:north?.245:.062;
+      const raised=wing==='ne43'&&!f&&k===1;
+      const covered=wing==='se50'&&!f&&outer;
+      const sill=base+(slot?1.784:!f&&outer?.03:.526),head=base+(covered?2.417:raised?1.926:slot?2.308:outer?f===1?1.994:2.55:2.194);
+      const depth=outer?.282:three?.245:.062;
       const id=wallSeed(bi,edge,(north===west?k:k===2?2:1-k)+64*f);
       const g=buf(apartmentGlass(env,id),cx,cz);
       course(l,b,sill,head,depth,umber,true);
@@ -61,6 +77,13 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
       band(u,w/2+.035,sill-.089,.089,depth+.062,stone);
       const split=w<1.4?[x]:[l+w*.279,b-w*.279];
       for(const a of split)panel(metal,a-.026,a+.026,sill,head,depth+.018,bronze);
+      if(!f&&wing==='nw44'&&!outer){
+        for(let j=1;j<=4;j++){
+          const a=l+w*j/5;
+          panel(metal,a-.019,a+.019,sill,head,depth+.024,chalk);
+        }
+        for(const h of [.54,1.08])panel(metal,l,b,sill+h,sill+h+.037,depth+.031,chalk);
+      }
       if(slot||(!f&&outer))continue;
       if(split.length===2)for(const s of [-1,1]){
         const hinge=s<0?l:b,t=hinge-s*w*.279;
@@ -90,7 +113,18 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
         for(let j=0;j<6;j++)panel(metal,x-.27,x+.27,y+.07+j*.057,y+.087+j*.057,.473,bronze);
       }
     };
-    if(north){
+    if(bank){
+      for(const [j,u] of [3.927,6.05].entries()){
+        const c=bank[2*f+j];
+        if(wing==='ne43'&&!f&&!j){
+          vent(u,base+2.039,'box');
+          vent(u,base+2.691,'fan');
+          continue;
+        }
+        const y=base+(wing==='se50'&&!f?2.678:2.388);
+        vent(u,y,c==='F'?'fan':c==='B'?'box':'slot');
+      }
+    }else if(north){
       for(const u of [3.927,6.05]){
         vent(u,base+2.388,(!f&&west||f===1||f===3&&u>5||f===4&&u<5)?'fan':f===3?'slot':'box');
       }
@@ -104,19 +138,20 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
 
 // The arch neighbours have simple uprights and a pair of iron diamonds
 // between each two piers. The line of the existing plinth stays in place.
-export function diamondRail({buf},x,y,X,Y,z,dir){
+export function diamondRail({buf},x,y,X,Y,z,dir,inlay=dark){
   const M=buf('metal',x,z),at=(u,h)=>[x+u*(X-x),y+u*(Y-y)+h,z];
   const n=[0,0,dir];
-  const line=(u,h,v,H,w=.018)=>{
+  const line=(u,h,v,H,w=.018,color=dark)=>{
     const k=w*.5/Math.hypot((v-u)*(X-x),H-h);
     const dx=(h-H)*k/(X-x),dy=(v-u)*(X-x)*k;
-    M.quad(at(u-dx,h-dy),at(v-dx,H-dy),at(v+dx,H+dy),at(u+dx,h+dy),n,uv,dark);
+    M.quad(at(u-dx,h-dy),at(v-dx,H-dy),at(v+dx,H+dy),at(u+dx,h+dy),n,uv,color);
   };
   for(const h of [.366,1.135,1.392])line(0,h,1,h,.027);
   for(let j=1;j<=15;j++)line(j/16,.318,j/16,j===8?1.514:1.392);
   for(const a of [.25,.75])for(const s of [-1,1]){
-    line(a,1.38,a+s*.061,1.18,.03);
-    line(a+s*.061,1.18,a,.98,.03);
+    line(a,1.38,a+s*.061,1.18,.03,inlay);
+    line(a+s*.061,1.18,a,.98,.03,inlay);
+    if(inlay!==dark)line(a-s*.029,1.084,a+s*.029,1.276,.019,inlay);
   }
   for(const s of [7,9])line(s/16,1.392,s/16,1.514);
   line(7/16,1.514,9/16,1.514,.024);

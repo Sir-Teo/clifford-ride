@@ -1,0 +1,19 @@
+# 海晴居 hillside garden
+
+[Look west from the drive](../index.html#survey/-791.8/271.9/270/-9/68/2.2) · [Walk across the garden](../index.html#survey/-804.3/273.53/270/-7/73/1.8) · [Return to the annex](../index.html#survey/-818/273.7/90/-8/66/1.89)
+
+The path runs west from the private drive beside the [two-storey annex](haiqing-annex.md). It serves the [three hillside stairs](haiqing-slope.md) above 海晴六街. In the game 473 identifies this path, 457 the drive and 467 the [other garden walk](haiqing-walk.md) across the drive. These are internal map identifiers. No street name was legible here.
+
+## What the photographs establish
+
+* The [3 May 2017 west-facing Baidu view](https://map.baidu.com/@12615671.71,2611071.72,19z#panoid=09004800011705031000328079B&panotype=street&heading=270&pitch=-5) shows people walking under the canopy and transverse parking along the drive. The [south half](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800011705031000328079B&from=PC) resolves a silver car, grass blocks, a pale margin and darker setts. The [north half](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800011705031000328079B&from=PC) shows the blue-and-white cone and angled brick bond. A [closer view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031000328079B&from=PC) shows a blue bin, pale transverse strip and light posts along a short crossing in the distance.
+* Match the [next camera south](https://map.baidu.com/@12615671.71,2611062.42,19z#panoid=09004800011705031000347899B&panotype=street&heading=270&pitch=3) by the projecting porch, glass blocks and white planting boxes to the left. The two cameras are 8.61 m apart. The fit uses the junction and annex as anchors because the raw camera positions here are several metres north of the corresponding features on the map.
+* Compare [Esri west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427170) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427171) with [Wayback 239](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227769/427170) and [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227769/427171). The garden lies between the two groups of apartment wings. None of the views supports a continuous row of angled parking along its north side. Most of the route is obscured by tree crowns.
+
+## Reconstruction and limits
+
+The game used a 5.5 m service road. The new 2.6 m path is approximately one car bay wide, with a slight flare towards the drive. Its 98.36 m length, curves beneath the canopy, surface farther west, four vehicle positions, silver and dark colours, cone offset, planting and short stone span are estimates. The photo shows the posts, but only part of the banks. The reconstruction stops at two low returns and pale ground. It does not assume flowing water, a continuing channel or another through route.
+
+The original endpoints stay fixed. The path passes south of the old centreline to meet all three stair toes within 6 mm of their previous positions. The existing terrain is unchanged. Manual cycling remains available, while the game excludes this class of garden path from suggested road starts. The complete work fits within x −895 to −779 and z 258 to 284, 349 m inside the estate boundary and over 5 m inside 海晴居.
+
+Eleven generated car and bay pairs give way to four pairs along 457. Five former cars survived the live scene filters. The replacement colours consume those five random samples to preserve vehicle paint farther along the route. The checks in [haiqing-upper.test.mjs](../tests/haiqing-upper.test.mjs) cover both map nodes, the annex threshold, all three stair approaches, marker and car clearances, the map export and both levels of detail.

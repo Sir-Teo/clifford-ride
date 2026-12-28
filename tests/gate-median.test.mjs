@@ -42,7 +42,8 @@ test('gate median flowers and banner posts clear the angled parking rows',()=>{
 const sourceRoads=W.roads.map(r=>r.i===7?{...r,p:W.pts(data.roads[7][5])}:r);
 for(const [layout,rows,near,expected] of [
   ['source',data.items,roadIndex(sourceRoads).nearRoad,11],
-  ['installed',W.D.items,nearRoad,6]
+  // Two poles already face open bays on the fitted block at 十二街.
+  ['installed',W.D.items,nearRoad,4]
 ])test('the median lamp bases clear the stalls while their lenses stay over asphalt, '+layout,()=>{
   const items=rows.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
   const parking=items.filter(p=>p.k===4&&p.x>-160&&p.x<-125&&p.z>=-510&&p.z<40);

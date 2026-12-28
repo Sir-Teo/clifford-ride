@@ -79,7 +79,7 @@ test('the fourteen portals include the street faces of all three eastern path en
     }
   }
   assert.ok(!sixteenGarden(64,-473,74,-473));
-  assert.ok(check.mesh.tile.nv>=12);
+  assert.equal(check.mesh.tile.nv,3*12*4);
 });
 
 test('each outside tyre rests on a poured slab and each parking envelope clears the rider',()=>{
@@ -111,8 +111,9 @@ test('each outside tyre rests on a poured slab and each parking envelope clears 
   }
 });
 
-test('the two houses opposite the arch have distinct casements and shelf patterns in both modes',()=>{
-  const target=[],panes={nw:15,ne:15,sw:10,se:10},fans={nw:6,ne:4,sw:1,se:4};
+test('six houses including the arch have distinct casements and shelf patterns in both modes',()=>{
+  const target=[],panes={nw:15,ne:15,sw:10,se:10},
+    fans={nw:6,ne:4,sw:1,se:4,nw44:5,ne44:5,nw43:5,ne43:5,sw51:3,se51:3,sw50:1,se50:4};
   for(const {members:[bi],p,site:cuiyi} of new Set(cuiyiIndex(data.buildings,W.roads).values())){
     const walls=qingluPlan(p,{cuiyi});
     for(const [i,wall] of walls.entries()){
@@ -127,7 +128,7 @@ test('the two houses opposite the arch have distinct casements and shelf pattern
         buf:s.buf,fits:s.fits,rng:W.rng});
       const ac=s.fits.filter(([kind])=>kind===3);
       assert.equal(ac.length,fans[wall.wing]);
-      assert.equal(s.mesh.dquPane.nv,panes[wall.wing]*4);
+      assert.equal(s.mesh.dquPane.nv,(panes[wall.wing]??15)*4);
       for(const fit of ac){
         assert.ok(compact.fits.some(q=>q.join()===fit.join()));
         const [,x,y,z]=fit;
@@ -145,7 +146,8 @@ test('the two houses opposite the arch have distinct casements and shelf pattern
       }
     }
   }
-  assert.deepEqual(target.sort(),['45-ne','45-nw','52-se','52-sw']);
+  assert.deepEqual(target.sort(),['43-ne43','43-nw43','44-ne44','44-nw44','45-ne','45-nw',
+    '50-se50','50-sw50','51-se51','51-sw51','52-se','52-sw']);
 });
 
 test('the bench and trellis stay behind four returned terrace walls in full and compact',()=>{

@@ -54,7 +54,16 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     });
   }
   console.log({count,triangles,streets:streets.size});
-  assert.ok(count>=2000&&triangles===2*count&&streets.size>100);
+  // Both western kerbs at 十二街 are now continuous parking apron.
+  // Check the two removed grate positions and their opposite inlets.
+  const avenue=[];
+  W.streetDrains(W.roads[8],shut,(_,point,d,side)=>{
+    if(d>=317&&d<383)avenue.push([d,side]);
+  });
+  assert.deepEqual(avenue,[[331.5,1],[370.5,1]]);
+  assert.equal(count,1998);
+  assert.equal(triangles,2*count);
+  assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
