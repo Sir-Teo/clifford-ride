@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {Vector3} from '../lib/three.module.min.js';
-import {zebraCrossings} from '../tactile.js';
+import {zebraCrossings,warningStrip} from '../tactile.js';
 import {paintCrossing} from '../zebra-paint.js';
 import {zhongyunVerge,zhongyunTrees,zhongyunRed} from '../zhongyun-verge.js';
 
@@ -12,19 +12,36 @@ W.setData(data);
 W.prepRoads();
 const marks=zebraCrossings(W.roads);
 
-test('only the pair of fitted crossings receives a red ground and a stale map keeps both old stations',()=>{
+test('the mall pair and western X939 crossing are independent on a stale map',()=>{
   const red=[];
   for(const [r,ds] of marks)for(const d of ds)if(zhongyunRed(r,d))red.push([r.i,d]);
-  assert.deepEqual(red,[[294,21.5],[341,31.5]]);
+  assert.deepEqual(red,[[294,21.5],[341,31.5],[761,W.roads[761].L[10]+2.05]]);
   const roads=W.roads.with(341,{...W.roads[341],one:0}),stale=zebraCrossings(roads);
   assert.equal(stale.get(roads[294])[0],11.5);
   assert.equal(stale.get(roads[341])[0],10.5);
+  assert.deepEqual(stale.get(roads[761]),marks.get(roads[761]));
   zhongyunVerge({roads});
+});
+
+test('X939 has one bed between the survey points and no invented crossing on the far side',()=>{
+  const west=W.roads[761],far=W.roads[189],[d]=marks.get(west);
+  const [x,z,tx,tz]=W.at(west,d);
+  assert(Math.hypot(x+1023.39,z+707.11)<.02);
+  for(const [X,Z,sign]of [[-1017,-706.91,-1],[-1029.13,-704.01,1]]){
+    const along=sign*((X-x)*tx+(Z-z)*tz);
+    assert(along>5&&along<7);
+  }
+  assert(marks.get(far).every(s=>Math.abs(s-far.L[22])>20));
+  for(const side of [-1,1])assert.equal(warningStrip(west,d,side,()=>false,()=>false),undefined);
+  const stale={...west,p:west.p.with(10,[-1021.5,-707.6])};
+  assert(!zebraCrossings(W.roads.with(761,stale)).has(stale));
+  assert(!zhongyunRed(stale,d));
+  assert(!zhongyunRed(west,d+2));
 });
 
 test('the red bed spans each approach from gutter to gutter on the same road triangles as the bars',()=>{
   W.makeRoads([]);
-  for(const r of [W.roads[341],W.roads[294]]){
+  for(const r of [W.roads[341],W.roads[294],W.roads[761]]){
     const white=new W.Buf(),bed=new W.Buf();
     paintCrossing(white,r,marks.get(r)[0],bed);
     assert(white.nv>bed.nv);

@@ -69,7 +69,7 @@ export function crossingSites(roads,blocked,things,roadH=roadIndex(roads).roadH)
     bays.put(x-4,z-4,x+4,z+4,[x,z]);
   }
   for(const [road,marks] of zebraCrossings(roads)){
-    if(road.c<3||Math.hypot(...at(road,road.len/2).slice(0,2))>1900)continue;
+    if(!road.s||road.c<3||Math.hypot(...at(road,road.len/2).slice(0,2))>1900)continue;
     const clear=marks.filter(d=>usable(road,d,blocked,things,roadH,bays));
     if(clear.length)sites.set(road,clear);
   }

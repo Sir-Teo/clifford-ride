@@ -7,7 +7,17 @@ const points=[
   [294,21.5,493.9,-1123.9,477.49,-1110.01]
 ];
 
+// X939, January 2021. The two views facing one another across the
+// paint fix one crossing on the narrow carriageway west of the hospital.
+// There is no mapped pavement here and no matching survey on road 189.
+function westStation(r){
+  if(r?.i===761&&r.w===6&&r.c===3&&r.one===1&&r.s===0&&
+    r.p[10]?.[0]===-1021.4&&r.p[10][1]===-707.6&&
+    r.p[11]?.[0]===-1095.6&&r.p[11][1]===-689.2)return r.L[10]+2.05;
+}
+
 export function zhongyunRed(r,d){
+  if(d!==undefined&&d===westStation(r))return true;
   const fit=points.find(([i,station])=>r?.i===i&&d===station);
   if(!fit||r.w!==11||!r.one||r.c!==3||r.p[0][0]!==fit[2]||r.p[0][1]!==fit[3])return false;
   const [x,z]=at(r,d);
@@ -15,6 +25,8 @@ export function zhongyunRed(r,d){
 }
 
 export function zhongyunCrossings(roads,crossings){
+  const west=roads[761],d=westStation(west);
+  if(d!==undefined)crossings.set(west,[d]);
   if(!points.every(([i,d])=>zhongyunRed(roads[i],d)&&crossings.get(roads[i])?.length===2))return;
   for(const [i,d] of points){
     const r=roads[i];
