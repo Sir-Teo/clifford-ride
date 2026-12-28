@@ -1,5 +1,5 @@
 import {endWindows} from './diewu-bay.js';
-import {southTenth,pairedSouth,wideSouth,fittedCourt} from './diewu-south.js';
+import {southTenth,pairedSouth,wideSouth,fittedCourt,offsetRear} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow,tenthGarden} from './diewu-ten.js';
 import {kangyiCentre} from './diewu-doors.js';
@@ -25,9 +25,11 @@ export function walkupPlan(p,site,door){
     const basin=site.roadIndex===486&&z>381.5&&z<382&&dx>.99&&
       (Math.abs(x+338)<.15?-1:Math.abs(x+287.85)<.15?1:0);
     const west=site.roadIndex===481&&westTenth(p[i],p[(i+1)%p.length]);
-    const south=i===p.length/2&&(middle||site.roadIndex===481&&southTenth(p));
+    const south=i===p.length/2-(offsetRear(middle)?1:0)&&(middle||site.roadIndex===481&&southTenth(p));
     const service=middle===1092&&(i===7||i===9||i===11)||
-      middle===1073&&(i===15||i===17)?i:0;
+      middle===1073&&(i===15||i===17)?i:
+      middle===1056&&(i===14||i===16)?i+1:
+      middle===1061&&[3,5,7,9,11].includes(i)?i+100:0;
     const paired=west===1079||west===1080||pairedSouth(south);
     const count=paired?6:basin?8:Math.max(1,Math.round(L/3.4));
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;
@@ -49,7 +51,7 @@ export function walkupPlan(p,site,door){
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
     return {cells,cols,long,wing,basin,north,west,south,service,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
-      pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing),sideDoor};
+      pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing||service===105||service===109),sideDoor};
   });
 }
 

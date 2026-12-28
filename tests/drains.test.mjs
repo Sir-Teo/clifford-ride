@@ -58,7 +58,7 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573],W.roads[224]])
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573],W.roads[224],W.roads[68]])
 for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
@@ -123,8 +123,24 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   else if(road.i===12)assert.deepEqual(stations,[[36.6,1],[37.5,1]]);
   else if(road.i===15)assert.deepEqual(stations,[[117.6,1],[118.5,1]]);
   else if(road.i===599)assert.deepEqual(stations,[[22.5,-1],[67.5,-1],[145.5,-1],[58.5,1]]);
+  else if(road.i===68)assert.deepEqual(stations,[[136.5,-1],[28.5,1]]);
   else if(road.i===573)assert.deepEqual(stations,[[19.5,-1],[58.5,-1],[97.5,-1],[136.5,-1],[175.5,-1]]);
   else if(road.i===6)assert.deepEqual(stations.filter(([d])=>d>=240&&d<380),
     [-1,1].flatMap(side=>qingyiInlets[side].map(d=>[d,side])));
   else assert.equal(sides.size,2);
+});
+
+test('蝶舞八街 and 九街 inlets fit the kerb west of the reopened paths',()=>{
+  for(const id of [483,485]){
+    const sites=[],r=W.roads[id];
+    W.streetDrains(r,shut,(_,point,d,side)=>{
+      if(side!==1)return;
+      sites.push(d);
+      for(const u of [-1.5,0,1.5]){
+        const [x,,z]=point(u,-.08);
+        assert.ok(!shut(x,z,r,-.05));
+      }
+    });
+    assert.deepEqual(sites,[28.5,67.5,106.5,181.5,220.5,262.5]);
+  }
 });

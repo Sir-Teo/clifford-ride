@@ -19,8 +19,17 @@ export function endWindows(edge,L,hi,{band,face,trim}){
     band(x,x+.61,y,y+.459,.368,light);
     for(let j=0;j<7;j++)face(x+.045,x+.511,y+.059+.052*j,y+.084+.052*j,.376,shade);
   }
-  if(edge===17){
-    // The broader cut-out of 1073 carries windows either side of a
+  if(edge===103||edge===111){
+    const u=edge===103?.19:L-.82;
+    for(let f=0;f<5;f++)if(edge===103||f===4)condenser(u,hi+3.1*f+2.077);
+    for(let f=1;f<=5;f++)face(.015,L-.02,hi+f*3.1,hi+f*3.1+.021,.023,shade);
+  }else if(edge===105||edge===109){
+    // The short outer walls have a broad pale panel under the coping.
+    const top=hi+18.6;
+    band(.034,L-.034,top-2.71,top-.24,.112,light);
+    for(const y of [-2.76,-1.96,-.215,.15,.56])band(-.039,L+.039,top+y,top+y+.086,.237,trim);
+  }else if(edge===17||edge===107){
+    // The broader cut-outs on the twin plans carry windows either side of a
     // condenser shelf. Two pale downpipes follow the east return.
     for(const u of [L-.61,L-.43,1.91])band(u-.049,u+.049,hi-.36,hi+18.67,.183,shade);
     for(let f=0;f<6;f++){

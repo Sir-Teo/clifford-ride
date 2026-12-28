@@ -4,7 +4,7 @@ import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {diewuSite} from './diewu-site.js';
 import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
-import {southTenth,southernHomes,tenthDeck,eighthHomes,ninthHomes,middleHomes,middleCourt,fittedCourt,walkupDeck} from './diewu-south.js';
+import {southTenth,southernHomes,tenthDeck,eighthStreetHomes,eighthHomes,ninthHomes,middleHomes,middleCourt,fittedCourt,walkupDeck} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow} from './diewu-ten.js';
 import {walkupPlan,walkupTrim,balconyKey} from './diewu-elevation.js';
@@ -15,8 +15,8 @@ import {apartmentGlass} from './kangyi-walk.js';
 const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
 const north=[1101,1102,1103,1104];
 const west=[1079,1080,1105,1106];
-const courts=[...middleHomes,...ninthHomes,...eighthHomes];
-const mouths=[...courts,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1102];
+const courts=[...middleHomes,...ninthHomes,...eighthHomes,...eighthStreetHomes];
+const mouths=[...courts,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
@@ -267,19 +267,30 @@ function curvedRail(Q,M,P,mid,w,lo,trim,shade,key){
     B.quad(raise(a,y),raise(b,y),raise(b,h),raise(a,h),[-z/l,0,x/l],
       [[0,0],[l,0],[l,1],[0,1]],c);
   };
+  // Each curved slab is convex. Share the six edge vertices and
+  // two rear corners on each plane, without flattening the profile.
+  const d=[.427,.93,1.153,1.153,.93,.427];
+  const edge=i=>mid+w*.482*(i*.4-1);
+  function deck(y,n,c){
+    const k=Q.nv;
+    const at=(i,t)=>Q.v(...P(edge(i),y,t),0,n,0,i*.2,t/1.153,...c);
+    at(0,0);
+    for(let i=0;i<6;i++)at(i,d[i]);
+    at(5,0);
+    for(let i=1;i<=6;i++)Q.tri(k,k+i+(n<0?1:0),k+i+(n<0?0:1));
+  }
   for(let f=1;f<6;f++){
     const y=lo+f*3.1,h=y+.064;
+    deck(h,1,trim);
+    deck(y-.201,-1,shade);
     for(let i=0;i<5;i++){
-      const u=mid+w*.482*(i*.4-1),v=u+w*.1928;
-      const d=[.427,.93,1.153,1.153,.93,.427];
+      const u=edge(i),v=edge(i+1);
       const a=P(u,y,d[i]),b=P(v,y,d[i+1]);
       panel(Q,a,b,y-.201,h,trim);
       if(key){
         const du=b[0]-a[0],dv=b[2]-a[2],l=Math.hypot(du,dv);
         balconyKey(Q,[a[0],a[2]],[b[0],b[2]],y-.161,[-dv/l,0,du/l],trim,i===2);
       }
-      Q.quad(P(u,h),P(u,h,d[i]),P(v,h,d[i+1]),P(v,h),[0,1,0],uv,trim);
-      Q.quad(P(u,y-.201),P(v,y-.201),P(v,y-.201,d[i+1]),P(u,y-.201,d[i]),[0,-1,0],uv,shade);
       panel(M,P(u,y,d[i]-.04),P(v,y,d[i+1]-.04),h,h+1.021,iron);
     }
     for(const sign of [-1,1]){

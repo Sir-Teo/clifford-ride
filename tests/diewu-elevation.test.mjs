@@ -67,9 +67,10 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
     if(!materials.has(name))materials.set(name,new Buf());
     return materials.get(name);
   };
-  let butterflies=0,pediments=0,stairs=0;
+  let butterflies=0,pediments=0,stairs=0,eighth=0;
+  const total=()=>Array.from(materials.values()).reduce((n,m)=>n+m.ni/3,0);
   for(const {bi,p,site} of blocks){
-    const edge=site.frontEdge,bay=Math.floor(site.width/6.8);
+    const before=total(),edge=site.frontEdge,bay=Math.floor(site.width/6.8);
     const walls=walkupPlan(p,site,{edge,bay});
     assert.equal(walls.some(w=>w.emblem),site.side==='north');
     for(const [i,w] of walls.entries()){
@@ -89,8 +90,9 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
       assert.equal(panels,w.cells.filter(c=>c==='window'||c==='balcony').length*2);
       walkupTrim(w,detail);
     }
+    if(site.roadIndex===485)eighth+=total()-before;
   }
-  assert.deepEqual([stairs,butterflies,pediments],[158,229,79]);
+  assert.deepEqual([stairs,butterflies,pediments],[158,227,75]);
   assert.equal(buf('foyer').nv,158*5*4);
   let triangles=0;
   for(const [name,b] of materials){
@@ -98,5 +100,8 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
     triangles+=b.ni/3;
   }
-  assert.ok(triangles<85000,triangles+' triangles');
+  // Separate the ten new 八街 courts and end grilles from the original rows.
+  assert.ok(triangles-eighth<79000);
+  assert.ok(eighth<10650,eighth+' triangles on 八街');
+  assert.ok(triangles<89650,triangles+' triangles');
 });

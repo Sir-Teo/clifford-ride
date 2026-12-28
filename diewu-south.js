@@ -41,14 +41,26 @@ const eighth=[
 ];
 export const eighthHomes=eighth.map(t=>t[0]);
 export const eighthCourt=p=>match(p,eighth);
-const deep=[1086,1087,1081,1084,1085,1088,1082,1083,1074,1070,1071,1066,1067];
+// South side of 蝶舞八街. Four rings start just past their front wall.
+const street=[
+  [1061,-441.5,327,-450,338.8],[1060,-418.8,327.5,-427.3,339.3],
+  [1059,-379.1,323.3,-407.3,339],[1058,-347.9,323.3,-376.1,339],
+  [1057,-323.6,323.2,-344.6,338.9],[1053,-300.5,322.5,-279.5,338.1],
+  [1054,-276.2,322.6,-248,338.2],[1052,-219.3,322.6,-242,338.3],
+  [1055,-205.3,326.6,-196.8,338.4],[1056,-182.6,326.1,-174.1,337.8]
+];
+export const eighthStreetHomes=street.map(t=>t[0]);
+export const eighthStreet=p=>match(p,street);
+export const offsetRear=id=>id===1053||id===1054||id===1055||id===1056;
+const deep=[1086,1087,1081,1084,1085,1088,1082,1083,1074,1070,1071,1066,1067,1052];
 export const pairedSouth=id=>deep.includes(id);
-const broad=[1108,1109,1078,1091,1076];
+const broad=[1108,1109,1078,1091,1076,1054,1058,1059];
 export const wideSouth=id=>broad.includes(id);
 export function fittedCourt(index,p){
   if(index===482)return middleCourt(p);
   if(index===483)return ninthCourt(p);
   if(index===484)return eighthCourt(p);
+  if(index===485)return eighthStreet(p);
 }
 
 // The original export generated an equipment box in the centre. The
@@ -77,8 +89,8 @@ export function walkupDeck(p,Q,lip,id){
   }
   // Cut triangles at the change of finish. The boundary runs across
   // the narrow waist of the plan, leaving both side recesses open.
-  const split=id===1087?157.63:id===1108?157.81:id===1064?287.49:id===1065?286.92:null;
-  const sector=id===1064?-290.55:id===1065?-208.91:null;
+  const split=id===1087?157.63:id===1108?157.81:id===1052?330.5:id===1064?287.49:id===1065?286.92:null;
+  const sector=id===1052?-230.65:id===1064?-290.55:id===1065?-208.91:null;
   const clip=(ring,sign,axis=1,cut=split)=>{
     const out=[];
     for(const [i,a] of ring.entries()){
@@ -98,11 +110,11 @@ export function walkupDeck(p,Q,lip,id){
     const ring=triangle.map(i=>inset[i]);
     if(sector){
       // The SW patch on 1065 changes colour between dates. The SE
-      // section of 1064 stays darker. Preserve both outlines exactly.
-      const south=clip(ring,-1),sign=id===1064?-1:1;
+      // sections on 1064 and 1052 stay darker. Follow each outline.
+      const south=clip(ring,-1),sign=id===1065?1:-1;
       paint(clip(ring,1),base);
       paint(clip(south,-sign,0,sector),base);
-      paint(clip(south,sign,0,sector),id===1064?[.095,.087,.088]:[.443,.271,.201]);
+      paint(clip(south,sign,0,sector),id!==1065?[.095,.087,.088]:[.443,.271,.201]);
     }else if(!split)paint(ring,base);
     else{
       const side=id===1087?1:-1;

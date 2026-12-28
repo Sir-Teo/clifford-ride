@@ -1,0 +1,21 @@
+# The south side of 蝶舞八街
+
+Ten north-facing entrances lie along road 485. West to east they are source rows 1061, 1060, 1059, 1058 and 1057, then across 青怡路 1053, 1054, 1052, 1055 and 1056. The last two already used the same model in both graphics modes. Eight more now do. All ten retain their original six-storey envelopes and roof rings. The two shorter [louvred buildings](diewu-ends.md) are on the next row north.
+
+## What is visible
+
+* At the west end, the [May 2017 view across 福怡路](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705031014398139B&from=PC) shows a recessed window bay and condensers on the outer wall. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_8&z=5&sid=09004800011705031014398139B&from=PC) and the views [from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=2_8&z=5&sid=09004800011705031014382549B&from=PC) and [south](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705031014412489B&from=PC) help distinguish the pale short piers with terracotta caps from the broad blank walls.
+* The [opposite recess](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030949202549B&from=PC) and [oblique view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030949187619B&from=PC) show pipes, caged windows and air conditioners on the east end. The positions of individual grilles, shelves and windows are approximate. The street cameras are sight lines only.
+* Compare the [west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427176), [west central](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427177), [east central](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427178) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427179) roofs with the [older east central view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227769/427178). On 1052 a persistent dark southeast patch is represented as a finish change. I could not identify a distinct raised structure there. A lighter area on 1061 changes between dates and is omitted.
+
+The narrower twin balcony stacks on 1052 and paired windows in the wider layouts follow the roofs and [corresponding photographs of related plans](diewu-west.md). Four of these outlines start at a different corner, so their garden treatment shifts one edge to reach the actual south wall. The upper floor heights, colours, window spacing, private garden layouts and exact door axes are estimates based on the same building family. The [row across the street](diewu-eighth.md) explains how the cornices, garden walls and gate breaks fit.
+
+## Crossing the verge
+
+Along roads 481 through 486 the south kerb now clears the 58 stair paths and two shorter buildings. Openings follow the intersection of each approach with its local kerb. On 八街 the westernmost path reaches the kerb and the small street blade moves roughly three metres along the verge to clear the approach. The opposite blade is unchanged.
+
+[The earlier aerial view of 青怡路](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227769/427177) suggests a short group on the west and a parallel vehicle on the east farther south. Four existing cars and bays move to those areas, leaving the gate breaks clear. Eighteen low shrubs move within the verge or into the adjacent planting. The exact positions are estimates. The vehicle and plant totals are unchanged.
+
+The [street tests](../tests/diewu-eight-street.test.mjs) check the two graphics modes, access widths, kerb openings, signs, car and shrub placement, and containment within both 祈福新邨 and the combined 康怡居 / 蝶舞轩 district. The compact balcony slabs share their edge vertices within each face. This keeps the curved outline while reducing the number of triangles.
+
+Two of the old inlet locations intersected the newly opened paths. On both 八街 and 九街 the pair at 184.5 m and 223.5 m moves 3 m west. That retains 39 m spacing between the two inlets and keeps both on intact kerb sections. These are fitted positions, estimated from the approach clearances.

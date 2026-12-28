@@ -85,23 +85,23 @@ test('The parking overlay preserves matched pairs, plant counts, and unrecognise
   assert.equal(other.diewuBays.size,130-39);
 });
 
-test('Only fifty-nine matching six-storey shells receive the compact walk-up treatment',()=>{
+test('Only sixty-seven matching six-storey shells receive the compact walk-up treatment',()=>{
   const s=site();
   compactDiewu(s,roofs);
-  assert.equal(s.tops.length,59);
-  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1073,1092,1099,1100,1101,1102,1103,1104,1079,1080,1105,1106,1107,1086,1087,1108,1097,1098,1081,1096,1084,1085,1109,1088,1089,1095,1078,1094,1093,1072,1082,1083,1091,1090,1077,1076,1074,1075,1064,1065,1066,1067,1068,1069,1070,1071];
+  assert.equal(s.tops.length,67);
+  const ids=[1037,1038,1039,1040,1041,1047,1048,1049,1050,1042,1051,1055,1056,1073,1092,1099,1100,1101,1102,1103,1104,1079,1080,1105,1106,1107,1086,1087,1108,1097,1098,1081,1096,1084,1085,1109,1088,1089,1095,1078,1094,1093,1072,1082,1083,1091,1090,1077,1076,1074,1075,1064,1065,1066,1067,1068,1069,1070,1071,1052,1053,1054,1057,1058,1059,1060,1061];
   for(const id of ids){
     const p=W.pts(data.buildings[id][4]);
     assert.ok(p.every(q=>within(...q)));
     assert.ok(s.tops.some(t=>t.p.join()===p.join()||t.p.join()===p.toReversed().join()));
   }
-  assert.equal(s.walls.length,170+s.tops.reduce((n,t)=>n+t.p.length,0));
-  assert.equal(s.mesh.rail.nv,59*4);
-  assert.equal(s.mesh.foyer.nv,59*5*4);
+  assert.equal(s.walls.length,200+s.tops.reduce((n,t)=>n+t.p.length,0));
+  assert.equal(s.mesh.rail.nv,67*4);
+  assert.equal(s.mesh.foyer.nv,67*5*4);
   assert.ok(s.mesh.white.nv>800&&s.mesh.walkupIron.nv>1800);
-  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<180470);
+  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<204940);
   const cleared=W.D.items.filter(([x,z,k])=>atDiewuDoor({x:x/10,z:z/10,k}));
-  assert.equal(cleared.length,25);
+  assert.equal(cleared.length,23);
   assert.ok(cleared.every(a=>a[2]===2));
   const other=site();
   compactDiewu(other,roofs.map(t=>s.tops.some(({p})=>t.p===p)?{...t,floors:7}:t));

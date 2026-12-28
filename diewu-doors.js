@@ -75,9 +75,9 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         if(gap<(t.cuiyi?1.85:1.92))continue;
         let depth=t.cuiyi?Math.min(12,gap-.22,t.cuiyi.faces.find(f=>f.edge===edge).gap-.12):Math.min(4.5,gap-.53);
         if(extend)depth=gap-.18;
-        // The west end of 九街 is closer to the side lane than to
+        // The west end of 九街 and 八街 is closer to the side lane than to
         // its own approach. Continue along the selected front normal.
-        if(extend===1072){
+        if(extend===1072||extend===1061){
           while(depth<6.9&&[-1.29,1.29].every(u=>roadGap(...at(u,depth+.02))>.18))depth+=.02;
         }
         while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;

@@ -80,18 +80,55 @@ export function eighthVerge(D,graded){
   return fittedVerge(D,graded,eighthSpaces,eighthPlants,2730,3019,2780,'eighthVerge');
 }
 
+const row=[
+  [-3151,3270,-3179,3207],[-3151,3323,-3179,3240],
+  [-3151,3379,-3179,3273],[-3150,3488,-3078,3498,0]
+];
+const shrubs=[
+  [-4475,3201,-4500,3206,2],[-4234,3199,-4253,3205,2],
+  [-3919,3197,-3937,3207,2],[-3898,3197,-3885,3206,2],
+  [-3633,3196,-3656,3206,2],[-2885,3191,-2861,3193,2],
+  [-2307,3188,-2282,3187,2],[-1984,3186,-1961,3189,2],
+  [-1838,3185,-1803,3194,2],
+  [-3164,3211,-3226,3210,2],[-3164,3230,-3222,3234,2],
+  [-3169,3193,-3224,3195,2],[-3192,3193,-3187,3300,2],
+  [-3163,3290,-3172,3304,2],
+  [-3077,3529,-3058,3529,2],[-3077,3506,-3058,3506,2],
+  [-3078,3485,-3058,3485,2],[-3078,3465,-3058,3465,2]
+];
+export function eighthStreetParking(D,graded){
+  if(!D.eighthVerge||D.eighthStreet||D.roads[485]?.join()!=='7,5.5,0,0,蝶舞八街,-4550,3159,-1525,3141'||
+     D.roads[85]?.[5]?.slice(-4).join()!=='-3118,4046,-3133,895')return D;
+  return fittedVerge(D,graded,row,shrubs,3170,3530,3170,'eighthStreet');
+}
+
+// Kerbs go in before the buildings. These are the centres of the
+// southern gate paths at the kerb, checked against the door planner.
+const gateRows={
+  481:[143.0,146.5,[-440.77,-421.91,-392.23,-362.22,-336.87,-288.88,-265.18,-241.07,-221.4,-198.88]],
+  482:[185.7,188,[-441.28,-416.28,-389.49,-359.17,-331.58,-292.25,-263.94,-232.38,-207.11,-185.46]],
+  483:[229.5,231.6,[-448.48,-418.57,-392.07,-360.97,-332.68,-288.12,-259.87,-231.97,-207.25,-187.79]],
+  485:[316.9,319.2,[-448.23,-422.54,-391.42,-363.74,-332.35,-288.33,-260.37,-230.63,-198.51,-184.13]],
+  486:[360.6,362.8,[-440.23,-416.83,-391.99,-366.38,-339.69,-289.73,-261.82,-234.91,-207.41,-180.33]]
+};
+export function diewuOpening(id,x,z){
+  if(id===484)return eighthOpening(x,z);
+  const row=gateRows[id];
+  return !!row&&z>row[0]&&z<row[1]&&row[2].some(a=>Math.abs(x-a)<1.35);
+}
+
 function fittedVerge(D,graded,spaces,plants,lo,hi,turn,keyName){
   const item=new Map(),original=new Map(),moves=new Map(),bays=new Map();
   const key=(x,z,k)=>(x*65536+z)*8+k;
   for(const t of D.items)if(t[1]>=lo&&t[1]<=hi)item.set(key(t[0],t[1],t[2]),t);
   for(const t of D.bays)if(t[1]>=lo&&t[1]<=hi)original.set(key(t[0],t[1],4),t);
-  for(const [x,z,X,Z] of spaces){
+  for(const [x,z,X,Z,angle] of spaces){
     const car=item.get(key(x,z,4)),bay=original.get(key(x,z,4)),parallel=z<turn;
     if(!car||!bay||bay[2]!==(parallel?52:-208))return D;
     if(parallel?car[3]!==53&&car[3]!==367:car[3]!==-209)return D;
-    const a=parallel?158:-157;
+    const a=angle??(parallel?158:-157);
     bays.set(bay,[X,Z,a]);
-    moves.set(car,[X,Z,4,parallel&&car[3]===53?158:-157,...car.slice(4)]);
+    moves.set(car,[X,Z,4,angle??(parallel&&car[3]===53?158:-157),...car.slice(4)]);
   }
   for(const [x,z,X,Z,k] of plants){
     const t=item.get(key(x,z,k));

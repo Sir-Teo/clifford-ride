@@ -72,6 +72,13 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
   const blocks=tops.filter(t=>t.qingyi&&t.walkup);
   if(!blocks.length)return ()=>false;
   const lanes=qingyiLanes(roads),strips=approachesOnly?[]:[...passages];
+  // Two compact apartment fronts share the west end of the circle.
+  // Match the existing passage and stop at the far edge of these homes.
+  if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡六街'&&t.qingyi.roadIndex===null)){
+    const {path:[[x,z],end],width}=lanes.find(l=>l.street==='青怡六街'&&l.roadIndex===null);
+    const start=-373;
+    strips.push(strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
+  }
   // 一街 reaches the west garden behind all nine southern entrances.
   // Retain the short strip for isolated models of just the east group.
   if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡一街')){

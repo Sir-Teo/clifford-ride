@@ -1,5 +1,5 @@
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// The six blocks between the 青怡路 circle and 六街 gate and nine on 一街.
+// Eight blocks around the 青怡路 circle and 六街 gate and nine on 一街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -21,9 +21,10 @@ function frontageRings({D,inside,pts,roads}){
   const allowed=new Map();
   if(!D.estate?.[0]||roads[78]?.n!=='青怡六街')return allowed;
   const estate=pts(D.estate[0]);
-  for(const bi of D.qiBays?[...homes,...firstBlocks]:homes){
+  const west=D.qiRim?[369,408]:[];
+  for(const bi of D.qiBays?[...homes,...firstBlocks,...west]:homes){
     const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
-    if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)))continue;
+    if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)||west.includes(bi)&&qingyi.street==='青怡六街'))continue;
     const p=pts(b[4]);
     if(!p.every(([x,z])=>inside(estate,x,z)))continue;
     const address={qingyi,bi};
@@ -39,7 +40,8 @@ export function compactQingyi(W,tops){
   if(!allowed.size)return;
   const nearby=[];
   for(const {p,lo,top,st,floors} of tops){
-    if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89)))continue;
+    if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89||
+       W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
@@ -55,7 +57,7 @@ export function compactQingyi(W,tops){
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     compactWalkupShell(W,t);
   }
-  qingluDoors(plans,{...W,plates:plates(W,plans)});
+  qingluDoors(plans,{...W,plates:compactPlates(W,plans)});
   for(const t of plans){
     if(firstAddress(t.qingyi))firstRear(W,t);
     else details(W,t);
@@ -63,16 +65,17 @@ export function compactQingyi(W,tops){
   }
 }
 
-// Crop the shared 16×16 address layout to a single short row. The reduced
-// canvas factory supplies 64 px per number at the normal compact settings.
-function plates({cv,tx,mats,night},plans){
-  const [sheet,g]=cv(256*plans.length,256);
-  const w=128*plans.length;
-  g.setTransform(sheet.width/w,0,0,sheet.height/128,0,0);
-  const numbers=qingyiPlates(plans,g);
+// Pack rows evenly as the list grows. Compact canvas settings yield
+// 64 px per number, also for the last partial row.
+export function compactPlates({cv,tx,mats,night},plans){
+  const rows=Math.ceil(plans.length/16),cols=Math.ceil(plans.length/rows);
+  const [sheet,g]=cv(256*cols,256*rows);
+  const w=128*cols,h=128*rows;
+  g.setTransform(sheet.width/w,0,0,sheet.height/h,0,0);
+  const numbers=qingyiPlates(plans,g,cols);
   for(const coords of numbers.values())for(const point of coords){
     point[0]*=2048/w;
-    point[1]=1-(1-point[1])*16;
+    point[1]=1-(1-point[1])*2048/h;
   }
   const map=tx(sheet);
   mats.qingyiNumber=new MeshStandardMaterial({map,emissiveMap:map,emissive:0xffffff,
@@ -170,6 +173,8 @@ export function compactWalkupGarden({ground,box,buf,walls},{p,walkup:e}){
     }
   }
 }
+
+export {details as qingyiTrim};
 
 // Full and compact share this second pass. The stair is the local origin.
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,

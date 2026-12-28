@@ -1,3 +1,4 @@
+import {rimPlan,rimCut,rimPaving} from './qingyi-rim.js';
 import {turnParking,parkingStep,parallelPaving,turnPaving,turnStations,turnLevel,turnCut} from './fuyi-turn.js';
 import {westPlan,westPaving} from './qingyi-west.js';
 import {secondPaving,secondPlan,secondLift,shoulderCell} from './qingyi-second.js';
@@ -82,7 +83,7 @@ import {qifuCrossingPlan,crossingCut,crossingMarks} from './qifu-crossing.js';
 import {avenueApproach,avenueCut} from './avenue-approach.js';
 import {qingyiSixthPlan} from './qingyi-sixth-plan.js';
 import {ninthJunction,ninthOpening,ninthSkirt} from './diewu-ninth.js';
-import {ninthVerge,eighthVerge,eighthOpening} from './diewu-verge.js';
+import {ninthVerge,eighthVerge,eighthStreetParking,diewuOpening} from './diewu-verge.js';
 import {southRowParking,tenthDeck,fittedCourt,walkupDeck} from './diewu-south.js';
 import {tenthCourt,courtPath} from './diewu-court.js';
 import {diewuParking} from './diewu-parking.js';
@@ -311,13 +312,14 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=ninthJunction(D,gradedBays);
   D=endPlanting(D);
   D=eighthVerge(D,gradedBays);
+  D=eighthStreetParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
   D=cuiyiWalkSite(D);
   D=luyiNineSite(D);
   D=luyiEastParking(D);
   D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
-  D=turnParking(westPlan(D));
+  D=rimPlan(turnParking(westPlan(D)));
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -1076,7 +1078,7 @@ export function kerbCuts(bays){
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
     if(D?.ninthJunction&&ninthOpening(r.i,x,z))return true;
-    if(D?.eighthVerge&&r.i===484&&eighthOpening(x,z))return true;
+    if(D?.eighthStreet&&r.i>=481&&r.i<=486&&diewuOpening(r.i,x,z))return true;
     if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
     if(D?.shan&&(r.i===13||r.i===22)&&walkOpening(x,z))return true;
     if(D?.shan&&r.i===22&&(southOpening(x,z)||shanBendCut(x,z)))return true;
@@ -1091,6 +1093,7 @@ export function kerbCuts(bays){
     if(D?.springLane&&springCut(x,z,r.i))return true;
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
     if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
+    if(D?.qiRim&&r.i===68&&rimCut(x,z))return true;
     if(D?.qiSecond&&r.i===573&&z<2.6&&z> -201.45)return true;
     if(D?.qiCircle&&r.i===574&&qiCircleBay(x,z))return true;
     if(D?.qiVerge&&r.i===6&&vergeCut(x,z))return true;
@@ -1181,7 +1184,10 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
       // Two double grates flank the side walk. The single inlet by
       // the exposed roots is farther west than the regular interval.
-      if(qingyi&&side<0&&d===253.5)yield* [244.5,256.5];
+      // Keep both inlets west of the new approach cuts on 蝶舞八街
+      // and 九街, preserving their spacing on the 3 m surface grid.
+      if(D?.eighthStreet&&side>0&&(r.i===483||r.i===485)&&(d===184.5||d===223.5))yield d-3;
+      else if(qingyi&&side<0&&d===253.5)yield* [244.5,256.5];
       else if(qingyi&&side<0&&d===331.5)yield 316.5;
       else if(!hillside||d>=561.45&&d<=790)yield d;
     }
@@ -1210,7 +1216,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       continue;
     }
     // The narrow taper can only seat a grate on the original ribbon.
-    if(!second&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    const rim=D?.qiRim&&r.i===68&&(side<0?d===136.5:d===28.5);
+    if(!second&&!rim&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
     // Reconstruct the outer triangle in ribbon() so even a sloping inlet
     // sits just above the tarmac where the terrain grid changes gradient.
     const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
@@ -1390,8 +1397,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const parallel=D.palmWalk?.parallel.has(bay);
     const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
       !parallel&&D.palmWalk?.bays.has(bay);
-    const plain=D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay);
-    const half=plain?(bay[2]===158?1.43:1.61):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75;
+    const plain=D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay)||D.eighthStreet?.has(bay);
+    const half=plain?(bay[2]===-157?1.61:1.43):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75;
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf,half,!plain);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
@@ -1412,6 +1419,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.qiWest?.parallel&&r.i===224)parallelPaving({ground,buf,lin},(d,v)=>{
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];
     });
+    if(D.qiRim&&r.i===68)rimPaving({ground,buf,lin});
     if(D.qiSecond&&r.i===573)secondPaving({ground,buf,lin});
     if(D.qiCircle&&r.i===574)qiCirclePaving({ground,buf,lin});
     if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}

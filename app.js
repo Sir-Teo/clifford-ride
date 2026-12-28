@@ -1,3 +1,4 @@
+import {rimLift} from './qingyi-rim.js';
 import {parallelLift,turnLift,turnFurniture} from './fuyi-turn.js';
 import {qiWestLift,westGate} from './qingyi-west.js';
 import {secondLift} from './qingyi-second.js';
@@ -107,6 +108,7 @@ import {cuiyiFifteen,fifteenLift,atFifteenDoor} from './cuiyi-fifteen.js';
 import {cuiyiSixteen,sixteenLift,atSixteenDoor} from './cuiyi-sixteen.js';
 import {cuiyiSeventeen,seventeenLift,atSeventeenDoor} from './cuiyi-seventeen.js';
 import {atCuiyiDoor,cuiyiEast,cuiyiEastLift} from './cuiyi-east.js';
+import {qingyiPier,pierWalk,pierPlant} from './qingyi-pier.js';
 import {atQingyiDoor,qingyiDoorDetail} from './qingyi-fronts.js';
 import {qifuCrossing,crossingLift} from './qifu-crossing.js';
 import {avenueStreet,avenueLift} from './avenue-approach.js';
@@ -779,6 +781,7 @@ if(compact){
 const items=[];
 W.makeWater(S,items);
 const grounds=compact?compactGrounds(compactSite(S)):null;
+const secondPier=qingyiPier(compactSite(S),grounds);
 const luyi=grounds&&compactLuyi(grounds.blocks,W);
 if(grounds){
   // The fitted campus models register only physical edges. In particular
@@ -793,6 +796,7 @@ const bank=lake&&bankLimits(lake,W.roads[718]);
 if(bank)lakeWalk(W,lakeLevel,bank);
 parkWalk(W);
 const walkItems=hedgeWalk(W);
+if(secondPier)walkItems.push(...secondPier.trees);
 await step(85);
 if(compact)compactLandmarks(S);
 else makeLandmarks(S);
@@ -927,16 +931,19 @@ const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
+  secondPier&&pierWalk(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
+  if(secondPier){const h=pierWalk(x,z);if(h)return ground(x,z)+h}
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(D.qiRim){const h=rimLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiWest){const h=qiWestLift(x,z)||turnLift(x,z)||parallelLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiSecond){const h=secondLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiCircle&&qiCircleBay(x,z))return ground(x,z)+.143;
@@ -1091,6 +1098,7 @@ function nearCrossing(t){
   return false;
 }
 function keepItem(t){
+  if(secondPier&&pierPlant(t))return false;
   if(D.fireStation&&stationEdge(t))return false;
   if(D.hujing&&t.k===4&&t.x===113.2&&t.z===334.1)return false;
   if(t.k<=2&&t.x>345&&t.x<430&&t.z>548&&t.z<584&&islandShelter(t.x,t.z,t.k===2?.55:1.4))return false;

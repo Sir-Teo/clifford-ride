@@ -99,10 +99,10 @@ function arcade(e,beam){
   beam(0,base,-.112,7.24,cap-base,.221,'#c9ba9e');
   for(const s of [-1,1]){
     const width=half-3.59,mid=(half+3.59)*.5*s;
-    // At 3座 the glazed recess turns behind the chairs to meet the
-    // grille on the south side. Leave the last opening clear.
-    const turn=e.name==='3座'&&s>0&&e.x===1263.55&&e.z===343.45?2.529:0;
-    beam(mid-turn/2,base,-2.568,width-turn,cap-base,.135,'#817f70');
+    // On the shared court and the southern corner of 3座 the
+    // back wall turns into the side arcade behind the pillars.
+    const turn=e.name==='3座'&&e.x===1263.55&&e.z===343.45||s>0&&second(e)?2.529:0;
+    beam(mid-s*turn/2,base,-2.568,width-turn,cap-base,.135,'#817f70');
     beam(mid,cap-.71,-1.23,width,.718,2.507,pale);
     beam(3.565*s,base,-1.21,.128,cap-base,2.535,cream);
     beam(mid,base,-1.243,width,y-.03-base,2.604,'#ad9a82');

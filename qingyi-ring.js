@@ -57,22 +57,23 @@ export function qiCircleBay(x,z){
   return r>=core&&r<=14.12||a>=west&&a<=end&&r>=19.13&&r<=rim;
 }
 
-export function qiCirclePaving({ground,buf,lin}){
+// Share the curved pavement profile with the two other circles.
+export function radialPaving({ground,buf,lin},x0,z0){
   const up=[0,1,0],concrete=lin('#c4c5c3'),stone=lin('#aea997'),milk=lin('#fffff3');
   const point=(a,r,h)=>{
-    const [x,z]=polar(a,r);
+    const x=x0+Math.sin(a*rad)*r,z=z0+Math.cos(a*rad)*r;
     return [x,ground(x,z)+h,z];
   };
   // Share the vertices between successive stations. The lip has
   // separate normals for its top, inside face and outside face.
   const arc=(start,stop,step,radii,edge,dir)=>{
-    const lane=buf('lane',cx,cz),lip=buf('kerb',cx,cz);
+    const lane=buf('lane',x0,z0),lip=buf('kerb',x0,z0);
     const emit=(b,a,r,h,n,c)=>{
       const [x,y,z]=point(a,r,h);
       return b.v(x,y,z,...n,x*.31,z*.31,...c);
     };
     const join=(b,i,stride)=>b.tri(i-stride,i+1-stride,i+1,i-stride,i+1,i);
-    for(let a=start;a<=stop;a+=step){
+    for(let a=start;a<=stop+.00001;a+=step){
       const n=[Math.sin(a*rad)*dir,0,Math.cos(a*rad)*dir],k=edge-dir*.156;
       const row=lane.nv;
       for(const r of radii)emit(lane,a,r,.143,up,concrete);
@@ -87,12 +88,17 @@ export function qiCirclePaving({ground,buf,lin}){
       side(k,.25,k,-.05,n.map(v=>-v));
     }
   };
-  arc(0,360,6,[core,9.85,11.97,14.12],core,1);
-  arc(west,end,4,[19.13,21.22,23.29,rim],rim,-1);
   const mark=(a,w,r,R)=>{
     const p=[point(a-w,r,.157),point(a-w,R,.157),point(a+w,R,.157),point(a+w,r,.157)];
-    buf('paint',cx,cz).quad(...p,up,p.map(([x,,z])=>[x*.31,z*.31]),milk);
+    buf('paint',x0,z0).quad(...p,up,p.map(([x,,z])=>[x*.31,z*.31]),milk);
   };
+  return {arc,mark};
+}
+
+export function qiCirclePaving(site){
+  const {arc,mark}=radialPaving(site,cx,cz);
+  arc(0,360,6,[core,9.85,11.97,14.12],core,1);
+  arc(west,end,4,[19.13,21.22,23.29,rim],rim,-1);
   for(let a=0;a<360;a+=18)mark(a,.268,core+.12,13.46);
   for(let a=west;a<=end;a+=8)mark(a,.128,19.95,rim-.14);
 }

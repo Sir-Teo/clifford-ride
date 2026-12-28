@@ -1,3 +1,4 @@
+import {rimLift} from './qingyi-rim.js';
 import {qiWestLift} from './qingyi-west.js';
 import {secondLift} from './qingyi-second.js';
 import {qiCircleBay} from './qingyi-ring.js';
@@ -1049,6 +1050,7 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.qiRim&&rimLift(x,z))continue;
       if(W.D.qiWest&&qiWestLift(x,z))continue;
       if(W.D.qiSecond&&secondLift(x,z))continue;
       if(W.D.qiCircle&&qiCircleBay(x,z))continue;
