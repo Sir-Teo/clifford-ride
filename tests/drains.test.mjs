@@ -58,7 +58,7 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573]])
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573],W.roads[224]])
 for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
@@ -91,11 +91,13 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
       const [x,,z]=point(0,0),[a,b]=W.at(road,d);
       assert.ok(Math.abs(Math.hypot(x-a,z-b)-3.82)<1e-5);
     }
+    const layBy=road.i===224&&side>0&&d===799.5;
     const parking=road.i===6&&(side>0?d===369.6||d===370.5:d===292.5||d===316.5);
     for(const u of [-.425,.425])for(const v of [.04,.59]){
       const [x,y,z]=point(u,v);
       if(parking)assert.ok(Math.abs(z-W.at(road,d)[1])>10);
-      assert.ok(Math.abs(y-pavement(x,z,parking)-.011)<.0001,[road.i,d,side,x,z,y].join());
+      if(layBy)assert.ok(Math.abs(x-W.at(road,d)[0])>5.55);
+      assert.ok(Math.abs(y-pavement(x,z,parking||layBy)-.011)<.0001,[road.i,d,side,x,z,y].join());
     }
     if(sides.has(side))return;
     sides.add(side);

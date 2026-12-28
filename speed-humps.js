@@ -168,8 +168,10 @@ export function speedHumps(roads,roadH,crossings){
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   const entry=entryTable(roads[479],crossings);
   if(entry)strips.push(entry);
-  const second=D.qiSecond&&secondTable(roads[573],crossings);
-  if(second)strips.push(second);
+  if(D.qiSecond)for(const d of [13.5,115.5]){
+    const second=secondTable(roads[573],crossings,d);
+    if(second)strips.push(second);
+  }
   strips.push(...luyiTables(roads,crossings));
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));

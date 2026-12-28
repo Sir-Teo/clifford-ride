@@ -33,13 +33,22 @@ const ninth=[
 ];
 export const ninthHomes=ninth.map(t=>t[0]);
 export const ninthCourt=p=>match(p,ninth);
-const deep=[1086,1087,1081,1084,1085,1088,1082,1083,1074];
+const eighth=[
+  [1068,-405.6,280.3,-426.6,295.9],[1070,-377.4,280.3,-400,295.9],
+  [1071,-350.9,280.3,-373.6,295.9],[1069,-323,279.7,-344,295.3],
+  [1064,-280,279.7,-301,295.3],[1066,-251.8,279.7,-274.4,295.3],
+  [1067,-225.3,279.7,-247.9,295.3],[1065,-197.4,279.1,-218.4,294.8]
+];
+export const eighthHomes=eighth.map(t=>t[0]);
+export const eighthCourt=p=>match(p,eighth);
+const deep=[1086,1087,1081,1084,1085,1088,1082,1083,1074,1070,1071,1066,1067];
 export const pairedSouth=id=>deep.includes(id);
 const broad=[1108,1109,1078,1091,1076];
 export const wideSouth=id=>broad.includes(id);
 export function fittedCourt(index,p){
   if(index===482)return middleCourt(p);
   if(index===483)return ninthCourt(p);
+  if(index===484)return eighthCourt(p);
 }
 
 // The original export generated an equipment box in the centre. The
@@ -68,13 +77,14 @@ export function walkupDeck(p,Q,lip,id){
   }
   // Cut triangles at the change of finish. The boundary runs across
   // the narrow waist of the plan, leaving both side recesses open.
-  const split=id===1087?157.63:id===1108?157.81:null;
-  const clip=(ring,sign)=>{
+  const split=id===1087?157.63:id===1108?157.81:id===1064?287.49:id===1065?286.92:null;
+  const sector=id===1064?-290.55:id===1065?-208.91:null;
+  const clip=(ring,sign,axis=1,cut=split)=>{
     const out=[];
     for(const [i,a] of ring.entries()){
-      const b=ring[(i+1)%ring.length],l=sign*(a[1]-split),r=sign*(b[1]-split);
+      const b=ring[(i+1)%ring.length],l=sign*(a[axis]-cut),r=sign*(b[axis]-cut);
       if(l<=0)out.push(a);
-      if(l*r<0)out.push([a[0]+(b[0]-a[0])*l/(l-r),split]);
+      if(l*r<0)out.push(a.map((v,k)=>k===axis?cut:v+(b[k]-v)*l/(l-r)));
     }
     return out;
   };
@@ -86,7 +96,14 @@ export function walkupDeck(p,Q,lip,id){
   };
   for(const triangle of ShapeUtils.triangulateShape(inset.map(q=>new Vector2(...q)),[])){
     const ring=triangle.map(i=>inset[i]);
-    if(!split)paint(ring,base);
+    if(sector){
+      // The SW patch on 1065 changes colour between dates. The SE
+      // section of 1064 stays darker. Preserve both outlines exactly.
+      const south=clip(ring,-1),sign=id===1064?-1:1;
+      paint(clip(ring,1),base);
+      paint(clip(south,-sign,0,sector),base);
+      paint(clip(south,sign,0,sector),id===1064?[.095,.087,.088]:[.443,.271,.201]);
+    }else if(!split)paint(ring,base);
     else{
       const side=id===1087?1:-1;
       paint(clip(ring,side),[.807,.767,.679]);

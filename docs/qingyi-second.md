@@ -2,7 +2,7 @@
 
 [Ride toward 二街](../index.html#survey/-314/11/0/-8/66/2.05) · [Look back toward the circle](../index.html#survey/-313/-22/178/-3/72/1.9) · [Compare the two parking rows](../index.html#survey/-315/-25/0/-84/59/64)
 
-This stretch of road 573 lies between apartment rows in 青怡居. From the [internal entrance](qingyi-entry.md), pass the [planted turning circle](qingyi-ring.md) heading north. All fitted details lie over 400 m inside the estate outline. The survey found no close Baidu panorama here. The positioning below is based on Esri Wayback imagery at about 3.64 pixels per metre.
+This stretch of road 573 lies between apartment rows in 青怡居. From the [internal entrance](qingyi-entry.md), pass the [planted turning circle](qingyi-ring.md) heading north. The first 65 m of the fit lies over 400 m inside the estate outline. The survey found no close Baidu panorama here. The positioning below is based on Esri Wayback imagery at about 3.64 pixels per metre.
 
 | Release | Source and reading |
 | --- | --- |
@@ -14,4 +14,14 @@ This stretch of road 573 lies between apartment rows in 青怡居. From the [int
 
 The [model](../qingyi-second.js) retains the 5.5 m survey line and adds flush 1.07 m shoulders on each side. The two new approaches stop near the last visible sections of path. They do not add through roads. The existing [inferred access strip](qingyi-lanes.md) remains clear at 二街. The corresponding gap in the parked rows is a gameplay allowance. Five former oblique templates give way to 17 parked cars.
 
-The [local tests](../tests/qingyi-second.test.mjs) check the two bands against wheel contact, the parking envelopes against both the travel line and the private passage, and all 68 tyre contacts in both graphics modes. The [speed tests](../tests/speed-humps.test.mjs) compare every top vertex against the actual road and shoulder triangles.
+## Continuing from 三街 to 五街
+
+[Look north towards the second pair](../index.html#survey/-313/-100/0/-4/67/2.14) · [See the apartment setbacks](../index.html#survey/-314/-151/0/-83/62/82) · [Approach the kettle circle](../index.html#survey/-314/-185/0/-3/74/2.36)
+
+The northern section stays more than 300 m inside the mapped estate. It ends before the [existing kettle circle](qingyi-circle.md), preserving the road, fountain and its own parking. Alongside 三街11栋 and 五街16栋 the apartments project towards the street. Only the western concrete shoulder narrows there. The through lane keeps its full 5.5 m width. Gaps in the parked rows maintain both 三街 and 五街 approaches.
+
+The [12718 view at 三街](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227763/427178) shows another pair of yellow bands. They appear fainter in [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227763/427178) and are hard to distinguish in [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227763/427178). The bands shift a few metres relative to the underlying road between images. The second 5 cm speed table at 115.5 m along the street (z ≈ −109.9) is an estimate. The model squares it to the road. Its height, skew, ten teeth per side and present condition cannot be read reliably from above.
+
+On the [north approach in 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227762/427178) and [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227762/427178), cars stand side by side on the west. The east has fewer cars, mostly parallel and intermittently obscured by trees. The model keeps a transverse space near z = −126, visible in [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227763/427178). The fitted north section replaces sixteen oblique cars with 32. Species, trunk locations, stall widths and occupancy are approximate.
+
+The [local tests](../tests/qingyi-second.test.mjs) check both sets of bands against wheel contact, the parking envelopes against both the travel line and the private passages, and all 196 tyre contacts in both graphics modes. The [speed tests](../tests/speed-humps.test.mjs) compare every top vertex against the actual road and shoulder triangles.

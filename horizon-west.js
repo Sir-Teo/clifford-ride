@@ -147,9 +147,10 @@ export function horizonApron(e,roads,side=false){
 }
 
 // Tile surface follows the grade right to the dark band against the kerb.
+const second=e=>e.name==='2座'&&e.x===1271.3&&e.z===308.15;
 function paving(W,e,pt,outline,start){
   // The wheel solver samples the paving mesh under the parked pair.
-  const {ground,buf,lin}=W,west=e.name==='3座'&&e.x===1263.55&&e.z===343.45;
+  const {ground,buf,lin}=W,west=second(e)||e.name==='3座'&&e.x===1263.55&&e.z===343.45;
   const tile=buf(west?'pave':'plain',e.x,e.z);
   const rows=Math.ceil((Math.max(...outline.map(p=>p[1]))-start)/.69)+2;
   const q=([u,d],j)=>{
@@ -229,19 +230,41 @@ export function horizonGarden(W,e,items,scooters){
       const [x,z]=plan(1.975*s,2.438);
       scooters.push({x,z,k:5,s:Math.atan2(e.dx,e.dz)+s*.035,c:s<0?[.023,.125,.177]:[.701,.117,.046]});
     }
-    if(n===2){
-      const [x,z]=plan(2.553*s,3.899);
-      scooters.push({x,z,k:5,s:Math.atan2(-e.dz,e.dx)-s*.25,lift:.069,c:s<0?[.085,.032,.03]:[.062,.077,.098]});
-    }
   }
-  const [x,z]=plan(n===3?-5.36:n===13?7.47:5.36,n===2?5.42:n===13?1.82:2.915);
-  const y=ground(x,z),dark='#302d26';
-  cyl('metal',x,y-.109,z,.043,1.885,dark,8);
-  cyl('metal',x,y-.064,z,.105,.151,dark,8,.075);
-  cyl('shoreLens',x,y+1.731,z,.093,.204,'#fef8e4',10,.168);
-  cyl('metal',x,y+1.902,z,.267,.098,dark,10,.054);
-  cyl('metal',x,y+1.985,z,.042,.058,dark,8);
-  walls.push([x-.056,z,x+.056,z]);
+  if(second(e)){
+    // A pair along the left border and a staggered row of three on
+    // the right. All point into the court with their tails to the road.
+    for(const [u,d,a,c]of [[-2.963,4.774,.103,[.356,.035,.037]],[-1.979,3.453,.135,[.056,.044,.041]],
+      [1.596,3.481,-.061,[.074,.121,.369]],[2.553,3.561,-.111,[.891,.621,.068]],
+      [2.364,5.872,.218,[.115,.103,.116]]]){
+      const [x,z]=plan(u,d);
+      scooters.push({x,z,k:5,s:Math.atan2(e.dz,-e.dx)+a,c});
+    }
+    // Pale circular pavers flush with the lawn flank the forecourt.
+    for(const s of [-1,1])for(const [u,d]of [[4.471,5.517],[4.157,6.374],[4.819,7.05]]){
+      const [x,z]=plan(s*u,d);
+      cyl('plain',x,ground(x,z)-.122,z,.257,.156,'#cfc4b6',10);
+    }
+    const [x,z]=plan(-4.929,4.52),h=ground(x,z);
+    cyl('metal',x,h-.103,z,.069,.571,'#413b35',8);
+    cyl('shoreLens',x,h+.467,z,.076,.152,'#efe5d1',8);
+    cyl('metal',x,h+.61,z,.103,.093,'#372f2b',8,.051);
+    walls.push([x-.067,z,x+.067,z]);
+    const site=plan(4.678,4.461),H=ground(...site);
+    walls.push([site[0]-.032,site[1],site[0]+.032,site[1]]);
+    beam(4.678,H-.109,4.461,.05,.512,.047,'#6e7673','metal');
+    beam(4.678,H+.373,4.531,.051,.052,.174,'#949b97','metal');
+    beam(4.678,H+.329,4.606,.071,.068,.065,'#707471','metal');
+  }else{
+    const [x,z]=plan(n===3?-5.36:n===13?7.47:5.36,n===13?1.82:2.915);
+    const y=ground(x,z),dark='#302d26';
+    cyl('metal',x,y-.109,z,.043,1.885,dark,8);
+    cyl('metal',x,y-.064,z,.105,.151,dark,8,.075);
+    cyl('shoreLens',x,y+1.731,z,.093,.204,'#fef8e4',10,.168);
+    cyl('metal',x,y+1.902,z,.267,.098,dark,10,.054);
+    cyl('metal',x,y+1.985,z,.042,.058,dark,8);
+    walls.push([x-.056,z,x+.056,z]);
+  }
   // Bronze-brown capping and a shallow faceted rail above the canopy.
   const h=e.base+6.2;
   beam(0,h-.12,.949,6.93,.164,1.883,pale);

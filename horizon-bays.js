@@ -1,4 +1,4 @@
-// West elevation above the existing porch of 3座. Four chamfered
+// West elevation above the existing porch of 2座 and 3座. Four chamfered
 // windows flank two recessed balconies on each residential floor.
 import {wingElevation} from './horizon-seven.js';
 import {threeFace} from './horizon-three-plan.js';
@@ -6,8 +6,10 @@ const white='#f0f0ec',lip='#e5e5df',trim='#425553',glass='#b3d3cc';
 const corners=[[-1.332,0],[-.957,.796],[.957,.796],[1.332,0]];
 const down=[0,-1,0],up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const stacks=[-9.053,-5.359,5.359,9.053];
-const base=22.95;
+
 export function bayFront(name,p,i){
+  if(name==='2座')return i===9&&p.length===12&&p[9][0]===1273.6&&p[9][1]===297.4&&
+    p[10][0]===1269&&p[10][1]===318.9&&p[11][0]===1280.1&&p[11][1]===321.2;
   return name==='3座'&&i===9&&p.length===12&&p[9][0]===1265.8&&p[9][1]===332.7&&!!threeFace(p,10);
 }
 
@@ -44,7 +46,7 @@ export function bayWall(W,p,lo,top,compact){
   }
 }
 
-function baySills(W,p){
+function baySills(W,p,base,two){
   const {L,pt,panel,plain,window}=wingElevation(W,p,9,base),middle=L/2;
   for(const offset of stacks){
     const u=middle+offset;
@@ -69,6 +71,18 @@ function baySills(W,p){
       panel(u-.971,u+.971,h+.59,h+.653,.839,trim);
     }
   }
+  if(two){
+    // Two outside window cages on the south pair, one storey apart.
+    for(const [i,h]of [[2,12.4],[3,9.3]]){
+      const u=middle+stacks[i],l=u-.957,r=u+.957;
+      for(const y of [h+.689,h+1.452,h+2.716])panel(l,r,y,y+.041,.867,trim);
+      for(let k=0;k<=10;k++){
+        const a=l+k*(r-l)/10;
+        panel(a-.013,a+.013,h+.663,h+2.745,.863,'#8d9791');
+      }
+    }
+    return;
+  }
   // The narrow casement on the north end is visibly ajar.
   const u=middle+stacks[0]-1.332;
   for(const [y,Y,c,m]of [[6.861,6.921,trim,plain],[6.921,8.521,'#729795',window],[8.521,8.579,trim,plain]])
@@ -76,7 +90,7 @@ function baySills(W,p){
   panel(u-.347,u-.286,6.861,8.579,1.09,trim,plain,1.064);
 }
 
-function balconies(W,p){
+function balconies(W,p,base,two){
   const {x,z,L,pt,n,panel,flat,plain,window}=wingElevation(W,p,9,base);
   const mid=L/2,l=mid-3.496,r=mid+3.496;
   // The bottom balcony and its side rails are part of the lobby canopy.
@@ -110,7 +124,7 @@ function balconies(W,p){
         }
       }
       // Fine vertical protection on some of the stacked balconies.
-      if((j===3&&s<0)||(j===5&&s>0)||j===6){
+      if(two?j===(s<0?4:7):(j===3&&s<0)||(j===5&&s>0)||j===6){
         W.buf('rail',x,z).quad(pt(a,y+.975,1.877),pt(b,y+.975,1.877),pt(b,Y-.241,1.877),pt(a,Y-.241,1.877),n,
           [[0,.11],[3,.11],[3,.89],[0,.89]],W.lin('#a4aca6'));
       }
@@ -118,10 +132,11 @@ function balconies(W,p){
   }
   // Short drying bars under the soffit with a few hanging garments.
   for(const s of [-1,1]){
-    const u=mid+s*1.913,y=s<0?9.3:6.2;
+    const u=mid+s*1.913,y=s<0?9.3:two?12.4:6.2;
     panel(u-1.18,u+1.18,y+2.443,y+2.486,1.377,trim);
     for(const a of [-1.067,1.067])panel(u+a-.015,u+a+.015,y+2.439,y+2.882,1.38,trim);
-    const colours=s<0?['#e4dcc3','#846575','#e3e2da','#677881']:['#88a7b4','#b2a5b1','#dedfd9'];
+    const colours=s<0?['#e4dcc3','#846575','#e3e2da','#677881']:
+      two?['#dedfd9','#9e9996','#595552','#ecd461']:['#88a7b4','#b2a5b1','#dedfd9'];
     for(const [i,c]of colours.entries()){
       const a=u-1.078+.517*i;
       panel(a,a+.437,y+1.281+(i%3)*.188,y+2.468,1.413,c,plain,1.408+.037*(i%2));
@@ -129,11 +144,33 @@ function balconies(W,p){
   }
 }
 
-export function westBalconies(W){
-  const b=W.D.buildings[1149];
-  if(b?.[1]!==17)return;
-  const p=W.pts(b[4]);
+// Planters break the lower rail of 2座. A smaller pot is visible by
+// the central divider three storeys higher. The yellow cloth hangs
+// behind the glass on the south half.
+function planters(W,p,base){
+  const {pt,L,panel,a,b}=wingElevation(W,p,9,base);
+  const mid=L*.5,angle=Math.atan2(-b,a);
+  const put=(m,u,y,d,w,h,l,c)=>W.box(m,...pt(mid+u,y,d),w,h,l,c,angle);
+  for(const [u,y,H]of [[-2.84,6.2,1.42],[-1.62,6.2,.991],[.96,6.2,1.19],
+    [2.963,6.2,1.351],[.749,15.5,1.47]]){
+    put('plain',u,y+.049,1.398,.529,.37,.453,'#966348');
+    put('plain',u,y+.382,1.398,.558,.077,.498,'#b28168');
+    put('plain',u,y+.455,1.398,.031,H-.488,.031,'#524033');
+    for(const s of [-1,1]){
+      put('hedge',u+.155*s,y+H-.227,1.583+s*.16,.401,.241,.422,[1.77,1.89,.666]);
+      put('hedge',u+.369*s,y+H-.351,1.681+s*.176,.213,.198,.211,[2.11,2.4,.971]);
+    }
+  }
+  panel(mid+.72,mid+2.003,10.023,11.761,1.442,'#e3d993');
+  panel(mid-2.711,mid-.272,19.761,21.128,1.508,'#bf9385');
+}
+
+export function westBalconies(W,id=1149){
+  const b=W.D.buildings[id],two=id===1150;
+  if(b?.[1]!==17||b[3]!==(two?'2座':'3座'))return;
+  const p=W.pts(b[4]),base=two?24.41:22.95;
   if(!bayFront(b[3],p,9))return;
-  baySills(W,p);
-  balconies(W,p);
+  baySills(W,p,base,two);
+  balconies(W,p,base,two);
+  if(two)planters(W,p,base);
 }

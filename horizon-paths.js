@@ -136,6 +136,7 @@ export function northPaths(W){
     shadeGarden(W,plants,discPole);
     threeGarden(W,plants);
     westBalconies(W);
+    westBalconies(W,1150);
   }
   return plants;
 }

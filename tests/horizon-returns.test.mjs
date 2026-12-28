@@ -34,9 +34,9 @@ function check(a,b,c,d,n){
     assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,b,c,d,n].join());
 }
 
-test('only the paired street fronts and garden returns of 3 and 5–13 replace stock tower walls',()=>{
+test('only the paired street fronts and garden returns of 2, 3 and 5–13 replace stock tower walls',()=>{
   const fitted=entries.filter(t=>t.p.some((_,i)=>returnFace(t.name,t.p,i)));
-  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','3座','6座','7座','5座']);
+  assert.deepEqual(fitted.map(t=>t.name),['9座','8座','10座','12座','11座','13座','3座','2座','6座','7座','5座']);
   // The paired street fronts and both sides of 7 have separate
   // footprint checks in horizon-pair and horizon-seven.
   for(const [j,t] of fitted.slice(2,6).entries()){
@@ -105,6 +105,11 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.equal(cells,mobile?20:0);
       assert.equal(bays,mobile?15:170);
       assert.equal(tris,mobile?60:1436);
+    }else if(name==='2座'&&returnFace(name,p,9)==='balconies'){
+      assert.equal(crowns,1);
+      assert.equal(cells,mobile?13:0);
+      assert.equal(bays,mobile?12:130);
+      assert.equal(tris,mobile?30:984);
     }else if(garage||court){
       const joint=court?2:0;
       assert.equal(crowns,garage?5:court*2);

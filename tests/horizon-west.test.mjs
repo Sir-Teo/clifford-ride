@@ -77,7 +77,7 @@ test('six doors and their fanlights sit between two white piers and above the ap
   }
   assert.equal(glass.length,12);
   assert.equal(fixtures.length,6);
-  assert.equal(scooters.length,4);
+  assert.equal(scooters.length,7);
   assert.ok(triangles<8500,triangles);
   for(const {x,z} of [...items,...scooters]){inside(x,z);assert.ok(W.roadGap(x,z)>.41)}
   for(const [x,z,X,Z] of walls)for(let j=0;j<=20;j++){

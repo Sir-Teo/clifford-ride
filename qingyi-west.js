@@ -20,6 +20,7 @@ export function westPlan(D){
   const items=D.items.map(t=>{
     const [x,z,k,a]=t;
     if(x< -4690||x> -4560||z<420||z>833)return t;
+    if(k===0&&x===-4674&&z===826)return [x,802,k,a];
     if((k===0||k===1)&&moves.has(x))return [...moves.get(x),k,a];
     if(k!==2)return t;
     if(z===815&&x> -4640)return [x+79,790,k,a];
