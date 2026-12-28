@@ -107,3 +107,42 @@ test('iOS transfer growth caps spare room even when a batch crosses 64K vertices
     assert.equal(nextCapacity(n,n*2,true),n*2);
   }
 });
+
+test('one flush can reuse scratch arrays without aliasing finished geometry',async()=>{
+  const {workArray}=await import('../static-storage.js');
+  const {weldStatic}=await import('../static-vertices.js');
+  const {staticRange}=await import('../static-range.js');
+  const work=[];
+  const make=n=>{
+    const b=new W.Buf();
+    for(let i=0;i<n;i++)b.quad(...points.map(([x,y,z])=>[x+i%67,y,z+Math.floor(i/67)]),normal,unit,rgb);
+    const geo=b.geo();
+    weldStatic(geo,true,work);
+    staticRange(new T.Mesh(geo,new T.MeshStandardMaterial()),'white',work);
+    return geo;
+  };
+  const a=make(2600),expected=a.index.array.slice(),mapping=work[4],order=work[2];
+  const b=make(1700);
+  assert.equal(work[2],order);
+  assert.equal(work[4],mapping);
+  assert.notEqual(b.index.array.buffer,order.buffer);
+  workArray(work,Uint16Array,expected.length).fill(0);
+  assert.deepEqual(a.index.array,expected);
+  assert(b.index.array.some(i=>i>0));
+});
+
+test('uploaded private buffers are discarded immediately without detaching a neighbour',()=>{
+  const b=new W.Buf();
+  for(let i=0;i<1200;i++)emit(b);
+  const attr=b.geo().attributes.position;
+  const saved=attr.array.buffer;
+  attr.onUploadCallback();
+  assert.equal(attr.count,4800);
+  assert.equal(attr.array.length,0);
+  if(saved.transferToFixedLength)assert.equal(saved.byteLength,0);
+  const shared=new Uint16Array(16384);
+  shared.fill(77);
+  attr.array=shared.subarray(0,8192);
+  attr.onUploadCallback();
+  assert.equal(shared.at(-1),77);
+});

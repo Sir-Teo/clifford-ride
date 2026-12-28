@@ -24,7 +24,13 @@ export function nextCapacity(current,required,tight=false){
 }
 
 export function dropUploadedArray(){
-  this.array=new this.array.constructor(0);
+  // These immutable attributes own their buffers. Relinquish large
+  // allocations immediately while flying over new streets. Smaller arrays
+  // and browsers without transfer support follow the usual GC path.
+  const a=this.array;
+  if(!a.byteOffset&&a.byteLength>=16384&&a.byteLength===a.buffer.byteLength&&a.buffer.transferToFixedLength)
+    a.buffer.transferToFixedLength(0);
+  this.array=new a.constructor(0);
 }
 
 // These attributes are owned by a completed, unshared batch. Pack in
@@ -63,4 +69,19 @@ export function compactAttributes(geometry,tints){
   for(let i=0,j=0;i<a.length;i+=4)
     for(let c=0;c<3;c++)b[j++]=Math.round(Math.sqrt(a[i+c]/65535)*255);
   geometry.setAttribute('color',packed(b,3*color.count,3));
+}
+
+
+// A single flush processes thousands of cells sequentially. Vertex
+// welding ends before sorting starts, so both can borrow the same space.
+// The caller owns the workspace and lets it go after the final batch.
+export function workArray(work,Type,length){
+  if(!work)return new Type(length);
+  const key=Type.BYTES_PER_ELEMENT;
+  let array=work[key];
+  if(!array||array.length<length){
+    const capacity=Math.max(length,array?2*array.length:4096);
+    work[key]=array=new Type(capacity);
+  }
+  return array.subarray(0,length);
 }

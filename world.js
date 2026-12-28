@@ -1414,8 +1414,8 @@ let lightStorage=false,tightStorage=false;
 // real-valued colour. Their shared unit cube must stay untouched.
 const shortTint=m=>lightStorage&&m.vertexColors&&
   (m===mats.plain||m===mats.metal||m===mats.white||m===mats.hedge||m===mats.pave);
-const packBatch=(g,m)=>{
-  weldStatic(g,m===mats.kerb||m===mats.pave);
+const packBatch=(g,m,work)=>{
+  weldStatic(g,m===mats.kerb||m===mats.pave,work);
   // wornPaint reads position.xz for grain and the material for its
   // tint. The UV and colour streams have no consumers on this pass.
   if(m===mats.paint&&!m.vertexColors){
@@ -1460,6 +1460,8 @@ function prepareBatch(material){
   return !solid;
 }
 export function flush(scene){
+  const work=[];
+  const pack=lightStorage?(g,m)=>packBatch(g,m,work):null;
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','flatpaint','road','lane','hupanRoad','pave',
     'paint','iron','laneIron','crack']);
@@ -1471,15 +1473,15 @@ export function flush(scene){
       const {min,max}=m.geometry.boundingBox;
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
-    if(lightStorage)packBatch(m.geometry,material);
+    pack?.(m.geometry,material);
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;
-    staticRange(m,b.m);
+    staticRange(m,b.m,work);
     m.matrixAutoUpdate=false;
     scene.add(m);
   }
   cells.clear();
-  details?.flush(scene,mats,prepareBatch,lightStorage?packBatch:null);
+  details?.flush(scene,mats,prepareBatch,pack);
 }
 // ---------- water
 export const waters=[];export let waterMat;

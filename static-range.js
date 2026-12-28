@@ -1,7 +1,7 @@
 // Keep each large static mesh in a single draw. Cluster opaque triangle indices
 // spatially, then trim both invisible ends independently for each render pass.
 import * as T from './lib/three.module.min.js';
-import {dropUploadedArray} from './static-storage.js';
+import {dropUploadedArray,workArray} from './static-storage.js';
 import {collectWalls,wallView,hidden} from './wall-view.js';
 const identity=new T.Matrix4(),matrix=new T.Matrix4(),local=new T.Frustum();
 const world=new T.Frustum();
@@ -10,11 +10,11 @@ let lastFrame,lastCamera,lastView;
 // Neighbouring cells usually stay close in the index buffer.
 const split = [0,1,4,5,16,17,20,21,64,65,68,69,80,81,84,85];
 
-function partition(geometry) {
+function partition(geometry,work) {
   const index = geometry.index.array, points = geometry.attributes.position.array;
   const {min,max} = geometry.boundingBox;
   const sx = 15.999 / (max.x - min.x || 1), sz = 15.999 / (max.z - min.z || 1);
-  const ids = new Uint8Array(index.length/3), counts = new Uint32Array(256);
+  const ids = workArray(work,Uint8Array,index.length/3), counts = new Uint32Array(256);
   const bounds = [];
   for (let i=0; i<index.length; i+=3) {
     const a=index[i]*3;
@@ -40,7 +40,7 @@ function partition(geometry) {
     ranges.push({bin,start:end,end:end+count,box:bounds[bin].expandByScalar(.01)});
     end+=count;
   }
-  const sorted=new index.constructor(index.length);
+  const sorted=workArray(work,index.constructor,index.length);
   for(let i=0;i<index.length;i+=3){
     const bin=ids[i/3], p=counts[bin];
     sorted[p]=index[i]; sorted[p+1]=index[i+1]; sorted[p+2]=index[i+2];
@@ -50,7 +50,7 @@ function partition(geometry) {
   return ranges;
 }
 
-export function staticRange(mesh,name) {
+export function staticRange(mesh,name,work) {
   collectWalls(mesh,name);
   const {geometry,material}=mesh;
   const count=geometry.index.count;
@@ -58,7 +58,7 @@ export function staticRange(mesh,name) {
   // below 2k triangles, or where blending depends on primitive order.
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
-  const parts=material.transparent || count<6000?null:partition(geometry);
+  const parts=material.transparent || count<6000?null:partition(geometry,work);
   bindRange(mesh,bounds,parts,count);
 }
 

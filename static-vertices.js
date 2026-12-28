@@ -3,18 +3,18 @@
 // bit-identical position, normal, UV, colour AND opaque material ID.
 // A collision in the small lookup table simply loses a possible match.
 import {BufferAttribute} from './lib/three.module.min.js';
-import {compactAttributes,resizeStorage} from './static-storage.js';
+import {compactAttributes,resizeStorage,workArray} from './static-storage.js';
 
 const slots=new Int32Array(8192);
 const words=a=>new Uint32Array(a.array.buffer,0,a.array.byteLength/4);
 
-export function weldStatic(g,mixed=false){
+export function weldStatic(g,mixed=false,work){
   const {position:p,normal:n,uv:u,color:c}=g.attributes,count=p.count;
   if(count<128)return;
   // Only called on a finished world.Buf, after clipping the tunnels
   // and before reducing the precision of tints or atlas coordinates.
   const P=words(p),N=words(n),C=words(c),U=u&&words(u),I=g.index.array;
-  const remap=new Uint32Array(count);
+  const remap=workArray(work,Uint32Array,count);
   const mask=count>2048?8191:2047;
   slots.fill(-1,0,mask+1);
   let out=0;
