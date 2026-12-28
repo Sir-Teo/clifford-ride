@@ -10,10 +10,10 @@ const tile='#f4f3ed',seal='#bdbaaf',aluminium='#e5e5e1',pipe='#d8d5ca',iron='#62
 const pitch=2.96,steel='#aaa99f';
 const bays=new Set([4,9,15,24,30,36]);
 
-// U points west towards the parking, V north. Two narrow stacks come
+// U points out to the parking on either street. Two narrow stacks come
 // forward from the cheeks, preserving the gap down the centre and
 // leaving the last metre of each side clear for the condenser shelves.
-function utility({block,windowBay,quad,walls},s){
+export function utility({block,windowBay,quad,walls},s){
   const a=s.width/2,c=a-s.cut,h=s.well,inset=h-.822;
   const back=c+.325,front=a-1.244,mid=(back+front)/2,w=front-back;
   for(const d of [-1,1]){
@@ -36,7 +36,7 @@ function utility({block,windowBay,quad,walls},s){
       block(mid,y+2.396,(edge+z)/2,w+.13,.079,.954,seal);
     }
   }
-  if(s.index===4||s.index===9||s.index===15){
+  if(s.index===3||s.index===4||s.index===9||s.index===15){
     for(let j=0;j<5;j++){
       if(s.index===9&&j===2)continue;
       fan(block,quad,c,pitch*j+2.582,s.index===15?.419:-.141);
@@ -106,15 +106,15 @@ function awning({block,quad},s){
   }
 }
 
-// Three views place the vented canopy in the garden at 三街. Fit
+// The 二街 and 三街 garden canopies stand on opposite sides. Fit
 // it between the existing return and the back of the apartment.
-function shade({block,quad,walls,ground},s){
-  const x=-s.width/2+.075,X=-s.bow-.17;
+export function shade({block,quad,walls,ground},s,side=-1,y=-.786){
+  const x=side*(s.width/2-.075),X=side*(s.bow+.17);
   const z=-s.depth/2-6.35,Z=-s.depth/2-2.12;
-  const u=(x+X)/2,v=(z+Z)/2,y=-.786;
+  const u=(x+X)/2,v=(z+Z)/2,w=Math.abs(X-x);
   const base=Math.min(...[x,X].flatMap(a=>[z,Z].map(b=>ground(...yuePoint(s,a,b)))))-s.base-.344;
-  block(u,base,v,X-x,y-base-.062,Z-z,'#ded7c9');
-  block(u,y-.062,v,X-x+.032,.062,Z-z+.032,'#a69b87');
+  block(u,base,v,w,y-base-.062,Z-z,'#ded7c9');
+  block(u,y-.062,v,w+.032,.062,Z-z+.032,'#a69b87');
   // Finish the last side of the existing private return.
   block(X,y,v,.133,.802,Z-z,tile);
   block(X,y+.802,v,.159,.093,Z-z,seal);
@@ -146,7 +146,7 @@ function shade({block,quad,walls,ground},s){
   }
   fabric(1.976,1.763,0,.533,.452,.484,12);
   for(const a of [-1,1])for(const b of [-1,1])
-    block(u+a*.542,roof+.442,v+b*.461,.046,.222,.046,iron,'metal');
+    block(u+a*.542,roof+.442,v+b*.461,.046,.154,.046,iron,'metal');
   fabric(.763,.655,.566,.045,.045,.734,6);
   block(u,roof+.715,v,.096,.107,.096,iron,'metal');
 }

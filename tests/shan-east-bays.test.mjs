@@ -36,7 +36,7 @@ const gap=(x,z)=>Math.min(...full.walls.map(e=>seg(x,z,e.slice(0,2),e.slice(2))[
 test('The sixteen east fronts include three traced apartments with no previous source record',()=>{
   const all=draw(shanSites,true);
   const changed=all.blocks.filter((b,i)=>b!==roofs[i]).map(b=>match(b).s);
-  assert.equal(changed.length,38);
+  assert.equal(changed.length,44);
   assert.deepEqual(changed.filter(s=>s.x> -1190),sites);
   assert.deepEqual(sites.map(s=>s.source),[null,5431,5432,5433,5437,5438,5443,5444,
     null,null,5456,5457,5462,5463,5466,5467]);

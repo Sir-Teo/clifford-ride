@@ -29,7 +29,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
   // Spring Garden has a sixth full-width storey below the setback.
   // Several top-floor loggias stay open beneath the roof pergola.
   const roof=levels*fh,open=levels===6&&!s.glazed,balconies=open?6:5;
-  const split=entry===sign,H=sign>0?s.reachFront:s.reachBack,b=depth/2;
+  const split=entry===sign||s.northDoor,H=sign>0?s.reachFront:s.reachBack,b=depth/2;
   const arc=x=>H-1.39*(x/w)**2;
   const p=(x,y,d)=>[sign*x,y,sign*(b+d)];
   const box=(x,y,d,W,h,D,c,m='plain')=>block(...p(x,y,d),W,h,D,c,m);

@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {seg,roadIndex} from '../navigation.js';
+import {zebraCrossings} from '../tactile.js';
+import {edgeVerge,gardenWall} from '../qianse-edge.js';
+import {cascadeFloor,cascadeGarden,cascadeVerge} from '../qianse-cascade.js';
+
+W.setData(data);W.prepRoads();
+const estate=W.pts(W.D.estate[0]),{nearRoad}=roadIndex(W.roads);
+const walls=[],boxes=[],beams=[],posts=[],cells={},noop=()=>{};
+const site={...W,walls,box:(...b)=>boxes.push(b),V:(...p)=>p,beam:(...b)=>beams.push(b),
+  buf:m=>cells[m]??=new W.Buf(),cyl:(...c)=>posts.push(c),solid(x,z,w,d){
+    const u=x-w/2,v=x+w/2,a=z-d/2,b=z+d/2;
+    walls.push([u,a,v,a],[v,a,v,b],[v,b,u,b],[u,b,u,a]);
+  }};
+const plants=cascadeGarden(site);
+const items=W.D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+edgeVerge(items);
+const before=items.map(t=>({...t}));
+cascadeVerge(items);
+const rockWalls=walls.slice(),apronCount=cells.pave.nv;
+// The west wall and its lamp and bin frame the entrance to the court.
+gardenWall({...site,box:noop,beam:noop,cyl:noop,ball:noop,buf:m=>cells[m]??=new W.Buf(),
+  mats:{parkTiles:true}});
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,a+' vs '+b);
+const clearance=(x,z)=>Math.min(...walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]));
+
+test('the cascade stays more than 500 m inside the estate and opens onto the existing zebra',()=>{
+  for(const [x,z,X,Z] of rockWalls)for(const p of [[x,z],[X,Z]]){
+    assert.ok(W.inside(estate,...p));
+    assert.ok(estate.every((a,i)=>seg(...p,a,estate[(i+1)%estate.length])[0]>500));
+    assert.ok(nearRoad(...p).e>3);
+  }
+  const r=W.roads[580];
+  assert.ok(zebraCrossings(W.roads).get(r).includes(103.85));
+  const [x,z]=W.at(r,103.85);
+  assert.equal(cascadeFloor(x+5.59,z),undefined);
+  for(const v of [z-.69,z,z+.69]){
+    for(let u=x;u<111.8;u+=.05)assert.ok(clearance(u,v)>.65);
+    const approach=cascadeFloor(103.37,v);
+    assert.ok(approach-W.ground(103.37,v)>.19&&approach-W.ground(103.37,v)<.23);
+  }
+  for(const [i,t] of items.entries()){
+    const p=before[i];
+    if(t.k>2||p.x<107||p.x>128.9||p.z< -17.4||p.z>5.2)assert.deepEqual(t,p);
+    else if(p.z>=-12&&p.k===2)close(t.y,29.32);
+  }
+});
+
+test('the upper stair, side rail and eight deeper courses line up, with no unguarded drop',()=>{
+  const treads=boxes.filter(([m,,,,w])=>m==='pave'&&Math.abs(w-.347)<1e-6);
+  assert.equal(treads.length,24);
+  let h=26.64;
+  for(const [i,[,x,b,,w,H]] of treads.entries()){
+    h+=.175;
+    close(b+H,h);
+    for(const z of [-5.81,-5.12,-4.43])for(const u of [x-.49*w,x,x+.49*w]){
+      close(cascadeFloor(u,z),h);
+      assert.ok(clearance(u,z)>.59);
+      assert.ok(h-W.ground(u,z)>.2);
+    }
+    const [u,v,X,Z]=rockWalls[i];
+    close(u,x-w*.5);close(X,x+w*.5);
+    assert.ok(Z<v&&Z>=-8.081);
+  }
+  close(h,30.84);
+  assert.equal(boxes.filter(([m,,,,w,,d])=>m==='plain'&&Math.abs(w-1.041)<1e-6&&d===8.48).length,8);
+  assert.equal(cascadeFloor(118,1),undefined);
+  for(const [x,z] of [[116.89,0],[125.218,0],[126.5,-16.9],[127,4.7],[128.04,-7]])close(clearance(x,z),0);
+  for(let z=-15.57;z<=3.57;z+=.08)for(const x of [126.71,127.09,127.47]){
+    close(cascadeFloor(x,z),h);
+    assert.ok(clearance(x,z)>.5);
+  }
+  assert.equal(cascadeFloor(129,-5),undefined);
+});
+
+test('fine paving follows the wheel surface, and trees, chain posts and screen leave the paths open',()=>{
+  // Check the centre of each sloped tile, skipping the foundation faces.
+  const q=cells.pave;
+  let tiles=0;
+  for(let i=0;i<apronCount;i+=4){
+    const [x,h,z]=q.P.subarray(i*3,i*3+3);
+    const [X,H,Z]=q.P.subarray(i*3+6,i*3+9);
+    if(X===x||Z===z)continue;
+    close(cascadeFloor((x+X)/2,(z+Z)/2),(h+H)/2);
+    tiles++;
+  }
+  assert.equal(tiles,18);
+  for(const [x,z,X,Z,w] of [[108.45,-21.19,108.45,-8.43,.69],[111.55,-19.15,111.55,8.1,.46],
+    [111.57,-5.12,116.88,-5.12,.69],[115.12,1.09,115.12,-4.95,.44]]){
+    for(let i=0;i<=100;i++)for(const d of [-w,0,w]){
+      const u=x+(X-x)*i/100+(X===x?d:0),v=z+(Z-z)*i/100+(Z===z?d:0);
+      assert.ok(clearance(u,v)>.44,[u,v].join());
+      assert.ok(cascadeFloor(u,v)>W.ground(u,v)+.019);
+      for(const t of plants)if(!t.k)assert.ok(Math.hypot(u-t.x,v-t.z)>.98);
+    }
+  }
+  assert.equal(posts.filter(([m,,,,r])=>m==='plain'&&r===.117).length,7);
+  assert.equal(beams.filter(([m,,,w])=>m==='metal'&&w===.018).length,36);
+  assert.equal(boxes.filter(([m])=>m==='foyer').length,1);
+  for(const q of Object.values(cells))assert.ok(q.P.every(Number.isFinite)&&q.nv>0);
+});

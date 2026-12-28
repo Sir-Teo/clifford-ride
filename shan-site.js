@@ -76,12 +76,23 @@ export const shanSites=Object.entries(rows).flatMap(([row,values])=>values.map(
 )).map((unit,index)=>{
   const {bearing,type}=unit,t=bearing*Math.PI/180,fx=-Math.sin(t),fz=Math.cos(t);
   const [width,depth,projection,cut]=sizes[type],small=type==='S';
-  const core={...unit,index,width,depth,cut,fx,fz,seed:40561+109*index};
+  const core={...unit,northDoor:unit.row==='w1',index,width,depth,cut,fx,fz,seed:40561+109*index};
   const approach=link(core);
   const reach=side=>small?(approach.entry===side?3.45:2.66):projection;
   return bowedOutline({...core,...approach,levels:6,glazed:(index*17+3)%7<4,
     reachFront:reach(1),reachBack:reach(-1),bow:small?5.35:5.82,well:small?1.15:1.77});
 });
+
+// Keep the original palm reservation during automatic garden generation.
+// Releasing the old slot changes the seeded distribution on later rows.
+export function northPalm(items,original=false){
+  const from=original?-12184:-12141;
+  const i=items?.findIndex(([x,z,k,s])=>x===from&&z===-219&&k===1&&s===100);
+  if(!(i>=0))return items;
+  const out=items.slice();
+  out[i]=[original?-12141:-12184,...items[i].slice(1)];
+  return out;
+}
 
 const spineRoads=[12,13,15,22];
 export function shanModel(data){
@@ -99,7 +110,7 @@ export function shanModel(data){
   buildings.push(...ancillary);
   const notice=[3,1,1,'',noticeRing.flat().map(n=>n*10),0];
   buildings.push(notice);
-  return {...data,shan:{sites:shanSites,notice,service:ancillary[0],removed:new Set(prior),buildings}};
+  return {...data,items:northPalm(data.items),shan:{sites:shanSites,notice,service:ancillary[0],removed:new Set(prior),buildings}};
 }
 
 export const shanWaterLevel=ground=>ground(-1173.65,168.15)+.38;

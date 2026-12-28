@@ -1,5 +1,6 @@
 // Long apartment faces along the residential promenades, 山泉居.
 // See docs/shan-fronts.md for source photographs and limits on placement.
+import {northHome} from './shan-north-doors.js';
 import {southWindows} from './shan-casements.js';
 import {guardMaterial} from './yue-crescent.js';
 import {hupanEnv} from './hupan-kit.js';
@@ -110,7 +111,7 @@ function beds({block,quad,ground,walls},s,sign){
 // Follow the compact shell's eight chords. Stop the handrails at
 // the first enclosed floor below the sunshade, as on the full model.
 function balconies({quad,point,buf,rng},s,sign,compact){
-  const split=s.entry===sign,w=s.bow,reach=sign>0?s.reachFront:s.reachBack;
+  const split=s.entry===sign||s.northDoor,w=s.bow,reach=sign>0?s.reachFront:s.reachBack;
   const front=x=>s.depth/2+reach-1.39*(x/w)**2;
   const p=(x,y,d)=>[sign*x,y,sign*d];
   const panel=(x,X,d,D,y,Y,c,m='white',uv)=>
@@ -182,6 +183,7 @@ export function shanFront(local,s,compact=false){
     garden(local,s);
   }
   if(s.row.startsWith('e'))eastApartments(local,s,compact);
+  else if(s.row==='w1'||s.row==='w2')northHome(local,s,compact);
   else if(s.row>='w6')southWindows(local,s,compact);
   for(const sign of [-1,1]){
     balconies(local,s,sign,compact);

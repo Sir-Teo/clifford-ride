@@ -1,3 +1,4 @@
+import {ridgePlants,ridgeBlocked,ridgeLift,makeRidge} from './shan-ninth.js';
 import {groveBlocked,groveLift} from './shan-grove-plan.js';
 import {grovePlants,makeGrove} from './shan-grove.js';
 import {makeStar,starShade} from './shan-star.js';
@@ -35,6 +36,7 @@ export function courtBanks(){
     for(const d of [-1,1])plants.push({x:x+d*1.48,z:z+.75,k:2,s:1.18,c:[1.23,1.31,.78]});
   }
   grovePlants(plants);
+  ridgePlants(plants);
   starShade(plants);
   seventhShade(plants);
   return plants;
@@ -46,7 +48,7 @@ const benches=[-1292,-1199];
 const kerb=z=>Math.max(-1176.45,-1175.68-(z-160.5)*1.1/6.5);
 
 export function shanCourtBlocked({x,z,k,s=1}){
-  if(groveBlocked({x,z,k,s})||southBlocked(x,z,k,s))return true;
+  if(ridgeBlocked({x,z,k,s})||groveBlocked({x,z,k,s})||southBlocked(x,z,k,s))return true;
   if(x< -1345||x> -1169||z<97||z>277)return false;
   // Keep mature crowns over the paving, but leave the walk clear at
   // trunk height. Do not cut through to parking on the outer drive.
@@ -147,7 +149,7 @@ function crossing({at,quad,bar,box,walls}){
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z,ground){
   if(x<-1302&&x>=-1324&&z>109&&z<132&&Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
-  const grove=groveLift(x,z,ground);
+  const grove=ridgeLift(x,z,ground)||groveLift(x,z,ground);
   if(grove)return grove;
   const south=southLift(x,z);
   if(south)return south;
@@ -168,6 +170,7 @@ export function makeShanCourt(env,sites){
   const apron=(x,z)=>k.at(x+Math.max(0,x+1180)/3.55*(kerb(z)+1176.45),z);
   walk({...k,at:apron},[-1310,163],[-1176.45,163],5);
   makeGrove(k);
+  makeRidge(k);
   walk(k,[-1313,107.55],[-1313,111],3.5);
   walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
   makeStar(k);

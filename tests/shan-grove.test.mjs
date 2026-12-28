@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {seg} from '../navigation.js';
-import {bank,deckY,groveLift,groveBlocked,strips,turn} from '../shan-grove-plan.js';
+import {bank,deckY,groveLift,groveBlocked,strips,turn,eighthTurn} from '../shan-grove-plan.js';
 import {circle,outer} from '../shan-star-plan.js';
 import {grovePlants} from '../shan-grove.js';
 import {courtBanks,makeShanCourt} from '../shan-court.js';
@@ -67,7 +67,7 @@ test('the rendered bends, walls and trees leave the cycling lines clear within b
     }
   }
   let count=0;
-  for(const {m,q,normal} of faces)if(m==='shanWeave'&&q[0][0]< -1287&&q[0][2]>166){
+  for(const {m,q,normal} of faces)if(m==='shanWeave'&&q[0][0]< -1287&&q[0][2]>166&&q[0][2]<eighthTurn[3]){
     assert.ok(normal[1]>.95);
     for(const [x,y,z] of q){
       local(x,z);

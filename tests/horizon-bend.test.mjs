@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import raw from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import {buildLobby,lobbyIndex} from '../tower-entry.js';
+import {parkLift} from '../horizon-parking.js';
 import {shoreEntries,onShoreWalk} from '../shore-towers.js';
 import {horizonPortico,horizonGarden,horizonLift} from '../horizon-west.js';
 import {northLobby,lobbyTerrace} from '../horizon-bend.js';
@@ -100,6 +101,15 @@ test('doors, seating, palms and herb beds are on the garden side of the kerb',()
   }
   assert.equal(glass.length,12);
   assert.equal(scooters.length,3);
+  for(const {x,z,s} of scooters){
+    const c=Math.cos(s),a=Math.sin(s);
+    for(const u of [-.412,.412])for(const v of [-.972,.972]){
+      const X=x+c*u+a*v,Z=z-a*u+c*v;
+      inside(X,Z);
+      assert.equal(parkLift(X,Z,W.ground),0);
+      assert.ok(!towers.some(t=>W.inside(t.p,X,Z)));
+    }
+  }
   assert.ok(tris<11000,tris);
   for(const {x,z} of [...items,...scooters]){inside(x,z);assert.ok(W.roadGap(x,z)>.9)}
   for(const [x,z,X,Z] of walls)for(let j=0;j<=20;j++){

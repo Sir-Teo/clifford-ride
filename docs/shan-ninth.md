@@ -1,0 +1,17 @@
+# 山泉居 · From 八街 over the hill to 九街
+
+Leave [the turning square](../index.html#survey/-1314.5/264.1/163/5/81/2.3) heading south. The [twin paving strips](../index.html#survey/-1307.3/285/161/4/85/2.28) climb past the apartments. The open channel runs along the uphill bank, with a short slab crossing and [a red hydrant](../index.html#survey/-1301.8/301/162/7/82/2.35). The path curves left and passes a low roof before [meeting 九街](../index.html#survey/-1254.6/354/71/-5/84/2.41).
+
+## Reading the route
+
+The Baidu views at [八街](https://map.baidu.com/@12615232.0,2611096.33,19z#panoid=09004800011705031034252789B&panotype=street&heading=254) and [九街](https://map.baidu.com/@12615232.05,2610988.56,19z#panoid=09004800011705031034468229B&panotype=street&heading=261) locate the two turns from the residential road. See [the street survey](shan-west.md) for the hanging signs and street names. The rear connection is hidden from both cameras.
+
+* The [earlier overhead image](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227769/427163), [adjoining tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227769/427164) and [southern strip](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227770/427164) show a pale track bending southeast below the end of the row of four. The low rectangular roof stays on the inside of the bend.
+* In the [oblique view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227769/427163) the straight stretch is visible, then tree cover hides the bend. A [second season](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227769/427163) shows palms and broadleaf crowns on the inside of the turn.
+* The 2024 ride's public preview stills at [14:07](https://www.youtube.com/watch?v=-MLejVGgVt0&t=847s), [14:17](https://www.youtube.com/watch?v=-MLejVGgVt0&t=857s) and [14:37](https://www.youtube.com/watch?v=-MLejVGgVt0&t=877s) show the strips, shade, open drain, red hydrant and small square panel. At [14:47](https://www.youtube.com/watch?v=-MLejVGgVt0&t=887s) the rider is between apartment rows. The [description and transcript](https://www.ciaonihon.com/338534/) place this part of the ride in 山泉居. The white building to the rider's **right** cannot be matched securely to a roof here. It is omitted. No video, sound or imagery is bundled.
+
+## Estimates and checks
+
+The [122.72 m route](../shan-ninth.js) fits between the two existing walks. Its centre through the canopy is uncertain by several metres. The width tapers from 4 m at the [八街 turn](shan-eighth.md) to 3.2 m. Heights come from the game terrain. The raised outer edge reduces the cross-slope on the main bend from roughly 24% to 1.5%. The last part opens out to the existing 8.9% cross-slope on 九街. The descent is still steep. The planting, drain section, slab count and stations of the fittings are visual estimates.
+
+The [tests](../tests/shan-ninth.test.mjs) compare the two triangles in every paving strip to the bicycle's surface. They check the path, fittings and tree crowns against both the 山泉居 and 祈福新邨 boundaries. The complete line including a 2.7 m buffer fits inside both. The buffer has about 0.30 m to spare in 山泉居 and 6.47 m in the estate.

@@ -29,6 +29,7 @@ import {yiyunStreet} from './yiyun-street.js';
 import {northClear,northLift} from './yihu-north-plan.js';
 import {yihuNorth} from './yihu-north.js';
 import {xiaofengStreet} from './xiaofeng-street.js';
+import {northPaths} from './horizon-paths.js';
 import {northBank} from './horizon-bank.js';
 import {parkingGround} from './horizon-north.js';
 import {parkClears,parkLift as tianhuParkingLift} from './horizon-parking.js';
@@ -114,6 +115,7 @@ import {lakeviewPassage,passageLift} from './lakeview-passage.js';
 import {lakeviewEast} from './lakeview-east.js';
 import {lakeviewAccess} from './lakeview-parking.js';
 import {fuyinMart,martAccess,martGround} from './fuyin-mart.js';
+import {cascadeFloor,cascadeGarden,cascadeVerge} from './qianse-cascade.js';
 import {sunFloor,sunGarden,sunPlants} from './qianse-sun.js';
 import {playFloor,playTerrace} from './qianse-play.js';
 import {gardenWall,edgeVerge} from './qianse-edge.js';
@@ -845,7 +847,7 @@ if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
 if(D.tianhuPark){
   const site=compactSite(S);
-  eastGarden.push(...parkVerge(site),...westCourt(site),...northBank(site));
+  eastGarden.push(...parkVerge(site),...westCourt(site),...northBank(site),...northPaths(site));
 }
 if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
@@ -858,6 +860,7 @@ courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
 playPlants.push(...sunGarden(compactSite(S)));
+if(atShade)playPlants.push(...cascadeGarden(compactSite(S)));
 if(!compact)luyiVerge(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip,undefined,compact);
@@ -882,7 +885,7 @@ const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
@@ -900,7 +903,7 @@ const surf=(x,z)=>{
   if(D.breezeKerb){const h=loopLift(x,z);if(h)return ground(x,z)+h}
   if(D.clubKerb){const h=clubLift(x,z);if(h)return ground(x,z)+h}
   if(D.tianhuPark){
-    const h=tianhuParkingLift(x,z);if(h)return parkingBed(x,z)+h;
+    const h=tianhuParkingLift(x,z,ground);if(h)return parkingBed(x,z)+h;
     const y=driveFloor(x,z,ground)??arbourFloor(x,z,ground);
     if(y!=null)return y;
   }
@@ -972,7 +975,7 @@ const surf=(x,z)=>{
     if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
   }
   if(D.west&&onWestGate(x,z))return ground(x,z)+westGateHeight;
-  const play=playFloor(x,z)??(atShade?sunFloor(x,z):undefined);
+  const play=playFloor(x,z)??(atShade?sunFloor(x,z)??cascadeFloor(x,z):undefined);
   if(play!=null)return play;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
   return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
@@ -1139,7 +1142,7 @@ martVerge(items);
 martAccess(items);
 courtVerge(items);
 edgeVerge(items);
-if(atShade)sunPlants(items,ground);
+if(atShade){sunPlants(items,ground);cascadeVerge(items)}
 items.push(...playPlants,...wenxing.plants);
 if(bank)lakePlants(items,ground,lakeLevel,bank,W.roads,lake);
 items.push(...walkItems);

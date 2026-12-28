@@ -10,7 +10,8 @@ import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {ancillaryBlocked} from './shan-ancillary.js';
 import {shanBays,shanReplaced,shanParkingLift} from './shan-parking.js';
 import {shanApproachLift} from './shan-approach.js';
-import {shanWalks} from './shan-site.js';
+import {northDoorLift} from './shan-north-doors.js';
+import {shanWalks,northPalm} from './shan-site.js';
 import {shanCourtBlocked,courtLift} from './shan-court.js';
 import {shanParkBlocked,shanParkLift} from './shan-park.js';
 
@@ -23,12 +24,20 @@ const spring={
 };
 export const shanBlocked=(t,sites)=>yueBlocked(t,sites,spring);
 export function shanGardens(sites,roads,items){
-  const beds=yueGardens(sites,roads,items,spring);
+  const beds=yueGardens(sites,roads,northPalm(items,true),spring);
   // Two of the automatic shrubs sat on the new white corner walls.
   // Move their roots to the inside of the garden, preserving instance
   // order and the random sequence for the remaining blocks.
   for(const t of beds){
+    // Keep the two north doors and the 二街 garden canopy clear.
+    if(t.k===0&&t.x> -1237.1&&t.x< -1236.9&&t.z> -22&&t.z< -21.8)t.x=-1234.06;
     if(t.k!==2)continue;
+    if(t.x> -1242&&t.x< -1239&&t.z> -19.4&&t.z< -19){
+      const west=t.x< -1240;
+      t.x=west?-1242.51:-1241.69;
+      t.z=west?-20.66:-22.15;
+    }
+    if(t.x> -1207&&t.x< -1203&&t.z>27.4&&t.z<28)t.z-=4.29;
     if(t.x> -1203&&t.x< -1202&&t.z>250&&t.z<251)t.x-=.63;
     if(t.x> -1201&&t.x< -1200&&t.z>341&&t.z<343)t.x-=1.16;
     // Four plants beside the 三街 shade now face the outer rail.
@@ -64,5 +73,5 @@ export function shanLift(x,z,sites,ground){
     if(Math.abs(z-w.z)>width+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }
-  return courtLift(x,z,ground)||(ground?northLift(x,z,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
+  return courtLift(x,z,ground)||(ground?northLift(x,z,ground)||northDoorLift(x,z,sites,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
 }

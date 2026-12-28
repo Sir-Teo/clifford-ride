@@ -56,7 +56,7 @@ function shell({block,quad,rng},s){
   }
 }
 
-function porch({block,quad,windowBay},s,h){
+export function porch({block,quad,windowBay},s,h){
   const {entry:t,depth,sill}=s,b=depth/2;
   const put=(x,y,z,w,H,d,c,m)=>block(t*x,y+h,t*z,w,H,d,c,m);
   const panel=(x,y,z,w,H,c,m='metal')=>{

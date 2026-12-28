@@ -207,14 +207,14 @@ export function horizonLift(e,x,z){
 export function horizonGarden(W,e,items,scooters){
   const {ground,box,cyl,walls}=W,{plan,beam}=local(e,box),n=parseInt(e.name);
   for(const s of [-1,1]){
-    const [x,z]=plan(s*5.878,n===2?3.14:1.98);
+    const [x,z]=plan(s*(n===13?6.563:5.878),n===2?3.14:n===13?1.74:1.98);
     items.push({x,z,k:1,s:.704+.027*(n%4),stretch:.876+.039*s,azimuth:s+n});
     if((s<0&&n===2)||(s>0&&n===1)){
       const [X,Z]=plan(s*6.964,n===1?2.87:4.13);
       items.push({x:X,z:Z,k:1,s:.603,stretch:1.14,azimuth:1.32});
     }
     for(let i=0;i<4;i++){
-      const [X,Z]=plan((5.04+.76*i)*s,n===2?2.42:1.13);
+      const [X,Z]=plan(((n===13?6.61:5.04)+.76*i)*s,n===2?2.42:1.13);
       items.push({x:X,z:Z,k:2,s:.686+.056*i,c:[.44,.69,.25]});
     }
     if(n===2){
@@ -222,7 +222,7 @@ export function horizonGarden(W,e,items,scooters){
       scooters.push({x,z,k:5,s:Math.atan2(-e.dz,e.dx)-s*.25,lift:.069,c:s<0?[.085,.032,.03]:[.062,.077,.098]});
     }
   }
-  const [x,z]=plan(n===3?-5.36:n===13?6.87:5.36,n===2?5.42:n===13?1.82:2.915);
+  const [x,z]=plan(n===3?-5.36:n===13?7.47:5.36,n===2?5.42:n===13?1.82:2.915);
   const y=ground(x,z),dark='#302d26';
   cyl('metal',x,y-.109,z,.043,1.885,dark,8);
   cyl('metal',x,y-.064,z,.105,.151,dark,8,.075);

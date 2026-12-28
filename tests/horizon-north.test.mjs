@@ -41,7 +41,11 @@ test('the uphill row only applies to the surveyed 241 and stays inside both limi
       inside(a,b);
       assert.ok(Math.hypot(s-d,T-t)<1e-6);
       if(t<=2.3||t>=5.89)assert.equal(bed(a,b),ground(a,b));
-      if(t<=0||t>=5.89)assert.equal(parkLift(a,b),0);
+      if(t<0){
+        assert.ok(parkCut(a,b,241));
+        const h=parkLift(a,b,ground);
+        assert.ok(h>.067&&h<=.211);
+      }else if(t===0||t>=5.89)assert.equal(parkLift(a,b),0);
       else assert.equal(parkLift(a,b),.139);
       if(t===2.32)assert.ok(cut(a,b,r,.1)&&!parkCut(a,b,240));
       if(t===4.87)drop=Math.max(drop,ground(a,b)-bed(a,b));

@@ -2,7 +2,7 @@
 // level. The upper bay is either enclosed or a recessed roof terrace.
 import {wallSeed} from './architecture.js';
 
-const rows=new Set(['w3','w4','w5','w6','w7','w8','w9','e1','e2','e3','e4','e5','e6','e7','e8']);
+const rows=new Set(['w1','w2','court','w3','w4','w5','w6','w7','w8','w9','e1','e2','e3','e4','e5','e6','e7','e8']);
 export const hasShanFront=s=>rows.has(s.row);
 
 const deck=17.76,pitch=2.96;
@@ -45,7 +45,7 @@ export function shanTerrace(local,s){
 
 function arcade({block,quad,windowBay},s,sign,face,core,h){
   const {bow:w,entry,glazed,seed}=s;
-  const a=s.width/2,b=s.depth/2,split=sign===entry;
+  const a=s.width/2,b=s.depth/2,split=sign===entry||s.northDoor;
   const reach=sign>0?s.reachFront:s.reachBack;
   const arc=x=>b+reach-1.39*(x/w)**2;
   const end=arc(w),jamb=1.59;

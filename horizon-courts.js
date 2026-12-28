@@ -117,7 +117,7 @@ export function towerCourt(W,e,items,scooters){
     for(const d of [-2.42,-1.51,-.6])seat(18.84,d,.628,true);
     plant(12.39,1.925,0,.788);
     for(let i=0;i<7;i++)plant(16.92+i*.461,1.835,2,.57);
-    for(const s of [-1,1])scooter(s*4.717,1.737,.19*s);
+    for(const s of [-1,1])scooter(s*5.046,1.359,1.36*s);
   }else if(n===12){
     for(let j=0;j<4;j++)seat(13.411+j*1.202,4.16,.974);
     plant(13.269,8.973,1,.885);

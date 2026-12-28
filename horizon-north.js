@@ -8,8 +8,8 @@ const axis=[[1485.5,339.6],[1484.3,329.1],[1480.6,319.3],[1474.8,310.5],
 const frame=kerbFrame(axis,-522.198026458845);
 export const northPoint=(s,t)=>frame.point(s,-t);
 export function northStation(x,z){
-  if(x<1339||x>1480||z<221||z>315)return;
-  const p=frame.station(x,z,-6,5);
+  if(x<1324||x>1487||z<217||z>330)return;
+  const p=frame.station(x,z,-6,28);
   if(p)return [p[0],-p[1]];
 }
 export function northFit(p){
@@ -27,7 +27,36 @@ const cars=[
   [black,1],[white,0]
 ];
 export const northPlaces=cars.flatMap((car,i)=>car?[[marks[i]+2.925,...car,3.76]]:[]);
-export const north={frame,point:northPoint,rows:[[start,end,marks]]};
+// Kerb cuts meet the four porticos, the gardens of 11–13, the
+// stone roundel and two wide paths with five bollards apiece.
+export const spurs=[584,704.46],half=2.98,depth=25.6;
+const mouth=s=>[s-half,s+half];
+export const northGaps=[[538.24,546.31],mouth(spurs[0]),[605.95,613.53],
+  [627.848,629.904],[643.901,651.237],[663.472,665.661],[668.765,671.211],
+  [676.792,684.37],[695.056,697.075],mouth(spurs[1])];
+export const north={frame,point:northPoint,rows:[[start,end,marks]],
+  gaps:northGaps,walkStart:536.37,walkEnd:712.14,inner:-3.378};
+export const passage=(s,d)=>northPoint(s,-d);
+export function pathBank(s,d){
+  if(d<1.87||d>depth+.76)return false;
+  if(d<11&&s>707.46&&s<712.51)return true;
+  return spurs.some(a=>Math.abs(s-a)<half+1.02);
+}
+export function passageHeight(s,d,ground){
+  // Carry the slope along the kerb into the turn. Bridge the steep
+  // grass bank and meet the unmodified ground at the garden end.
+  const a=ground(...passage(s,3.09))+.119;
+  if(d<=3.6){
+    const lip=ground(...passage(s,2.256))+.135;
+    return lip+(a-lip)*(d-2.256)/1.344;
+  }
+  const b=ground(...passage(s,depth))+.089;
+  return Math.max(a+(b-a)*(d-3.6)/(depth-3.6),ground(...passage(s,d))+.052);
+}
+export function passageFloor(s,d,ground){
+  if(d>=2.256&&d<=depth&&spurs.some(a=>Math.abs(s-a)<=half))
+    return passageHeight(s,d,ground);
+}
 
 // Only the uphill strip is cut out. Placing the six cuts at exact
 // road mitres leaves the heightfield and the road's crossfall intact.

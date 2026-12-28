@@ -2,7 +2,7 @@
 // south gate. Both shoulders use the mapped road station and measure
 // offsets towards the garden fence. See docs/horizon-parking.md.
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
-import {northFit,northPlaces,north,northStation,northFloor} from './horizon-north.js';
+import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -68,13 +68,17 @@ export const westGaps=[[110.86,118.39],[122.31,124.44],[140.46,148.12],[176.76,1
 const south={frame,point:parkPoint,rows:parallelRows,gaps:parkGaps,walkStart:259.36,walkEnd:357.36};
 const west={frame:westFrame,point:westPoint,rows:westRows,gaps:westGaps,walkStart:80.27,walkEnd:207.21};
 const profile=s=>s<222?west:s>500?north:south;
-const station=(x,z)=>z<325&&x>1338?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
+const station=(x,z)=>z<330&&x>1324?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
 
-export function parkLift(x,z){
+export function parkLift(x,z,ground){
   const p=station(x,z);
   if(!p)return 0;
-  const [s,t]=p,{rows,gaps,walkStart,walkEnd}=profile(s);
-  if(gaps&&t<=-2.256&&t>=-3.586&&s>=walkStart&&s<=walkEnd){
+  const [s,t]=p,{rows,gaps,walkStart,walkEnd,inner=-3.586}=profile(s);
+  if(ground&&s>500&&t<0){
+    const y=passageFloor(s,-t,ground);
+    if(y!=null)return y-ground(x,z);
+  }
+  if(gaps&&t<=-2.256&&t>=inner&&s>=walkStart&&s<=walkEnd){
     if(s>=breakStart&&s<=breakEnd)return 0;
     if(gaps.some(([a,b])=>s>=a&&s<=b))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
     return t>=-2.474?.211:.191;
@@ -96,6 +100,7 @@ export function parkClears({x,z,k}){
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
+  if(s>500&&pathBank(s,-t))return true;
   if(t<0)return walkStart!=null&&t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
   return t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
 }
@@ -124,11 +129,11 @@ export function parkSurface(W){
   strips(W,west);
   strips(W,north);
 }
-function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
+function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
   const parkPoint=(s,t)=>frame.point(s,-t);
   const pt=(s,t,h)=>{
     const [x,z]=parkPoint(s,t);
-    const y=frame===north.frame?northFloor(ground,s,t):ground(x,z);
+    const y=frame===north.frame&&t>0?northFloor(ground,s,t):ground(x,z);
     return [x,y+h,z];
   };
   // Break the mesh at each bend, sharing the same mitre on both sides.
@@ -136,7 +141,7 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
     const joins=frame.spans.filter(v=>v.s>a+.001&&v.s<b-.001).map(v=>v.s);
     const material=buf(m,...parkPoint((a+b)/2,t));
     for(const stop of [...joins,b]){
-      const count=Math.ceil((stop-a)/.62);
+      const count=Math.ceil((stop-a)/(m==='pave'?.36:.62));
       const point=(j,f)=>pt(a+(stop-a)*j/count,t+(T-t)*f,h+(H-h)*f);
       for(let i=0;i<count;i++){
         const q=[point(i,0),point(i,1),point(i+1,1),point(i+1,0)];
@@ -176,17 +181,19 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
       walk(breakEnd,b);
       return;
     }
-    ribbon(a,b,-3.586,-3.022,.191,.191,'lane',[.505,.412,.344]);
-    ribbon(a,b,-3.022,-2.474,.191,.191,'lane',[.543,.459,.379]);
+    const m=frame===north.frame?'pave':'lane';
+    ribbon(a,b,inner,-3.022,.191,.191,m,m==='pave'?[.319,.373,.442]:[.505,.412,.344]);
+    ribbon(a,b,-3.022,-2.474,.191,.191,m,m==='pave'?[.339,.405,.466]:[.543,.459,.379]);
     ribbon(a,b,-2.474,-2.256,.211,.211,'plain',rim);
     edge(a,b,-2.256,.211);
-    edge(a,b,-3.586,.191);
+    edge(a,b,inner,.191);
   }
   if(!gaps)return;
   let s=walkStart;
   for(const [a,b] of gaps){
     walk(s,a);
-    ribbon(a,b,-2.563,-2.256,.067,.138,'plain',[.337,.351,.36]);
+    if(frame!==north.frame||!spurs.some(s=>Math.abs(s-(a+b)/2)<.1))
+      ribbon(a,b,-2.563,-2.256,.067,.138,'plain',[.337,.351,.36]);
     s=b;
   }
   walk(s,walkEnd);

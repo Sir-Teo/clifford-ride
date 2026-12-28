@@ -64,6 +64,8 @@ Ride south past [the pale seats on the grove walk](shan-grove.md), then look at 
 
 At 山泉居 follow [the yellow walk to 八街](shan-eighth.md), or turn east for [the glazed apartment corners and small gardens](shan-east-bays.md). Check the [three-arch terrace in 千色园](qianse-slide.md) and [parking above 天湖居 13座](horizon-north.md).
 
+Follow [the climb from 八街 to 九街](shan-ninth.md) and visit [the rear entrances beside 二街](shan-north-doors.md). In the eastern gardens, check [the rock cascade opposite 绿怡三街](qianse-cascade.md) and [the two paths to 天湖居 10–13座](horizon-paths.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

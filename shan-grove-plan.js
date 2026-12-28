@@ -18,7 +18,7 @@ export const groveLines=[
   [[eighthTurn[2],264],[-1305,264]]
 ];
 
-function sections(line,width){
+export function sections(line,width){
   const dirs=line.slice(1).map(([x,z],i)=>{
     const u=x-line[i][0],v=z-line[i][1],l=Math.hypot(u,v);
     return [-v/l,u/l,l];

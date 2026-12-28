@@ -21,3 +21,5 @@ The [present aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_
 The [parking model](../shan-parking.js) keeps 125 spaces and 101 cars. The 30 newly textured pads and 26 cars bring the grass-block totals to 111 and 88. The remaining 14 spaces are on the southern return. Each tyre model uses the same triangles as the rider. The [bank](../shan-utility.js) also follows the mesh under the bicycle and tree roots. The elevation grid stays unchanged.
 
 [Geometry checks](../tests/shan-north.test.mjs) cover both the estate and district polygons, surface winding, kerb openings and clearances. [Parking checks](../tests/shan-pavers.test.mjs) sample 30,303 points. Browser rides in both graphics modes traversed the bend, the full 二街 connection and the narrow rear link in both directions 0.65 m to the right, with moving traffic paused and parked vehicles in place. All twelve runs completed on the initial line.
+
+See the [northern stairs and 二街 gardens](shan-north-doors.md) for the two apartment connections to the rear walk.

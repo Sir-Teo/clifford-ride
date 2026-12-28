@@ -16,8 +16,8 @@ const estate=W.pts(data.estate[0]),district=W.pts(data.zones[4][3]);
 const sources=[5439,5440,5441,5442,5445,5446,5447,5449,5450,5451,
   5452,5453,5454,5455,5458,5459,5460,5461,5464,5465,5468,5469];
 const fitted=shanSites.filter(s=>sources.includes(s.source)).map(s=>fitYue(s,W.ground));
-// Exercise the west group independently of the sixteen eastern homes.
-const west=shanSites.filter(s=>!s.row.startsWith('e'));
+// Northern and court entries are covered by shan-north-doors.test.mjs.
+const west=shanSites.filter(s=>sources.includes(s.source));
 const match=towerIndex(W.D),blocks=roofs.slice();
 function context(){
   const mesh={},parts=[],walls=[];

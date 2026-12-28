@@ -159,12 +159,12 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
     }
   }
   const buf=m=>({quad(a,b,c,d,n){
-    if(a[2]<325&&a[0]>1338)north++;else if(a[2]<385)west++;else south++;
+    if(a[2]<330&&a[0]>1324)north++;else if(a[2]<385)west++;else south++;
     for(const [x,y,z] of [a,b,c,d]){
       inside(x,z);
       assert.ok(Number.isFinite(y)&&n.every(Number.isFinite));
     }
-    if(m==='lane'){
+    if(m==='lane'||m==='pave'){
       const [x,y,z]=a.map((v,i)=>(v+b[i]+c[i]+d[i])/4);
       assert.ok(Math.abs(y-bed(x,z)-parkLift(x,z))<.025);
     }
@@ -187,7 +187,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
     if(k===5)corners(x,z,.8,1.9,s,clear);
   }
   assert.ok(south>1000&&south<1900,south);
-  assert.ok(north>1300&&north<2100,north);
+  assert.ok(north>2100&&north<3000,north);
   assert.ok(west>2000&&west<3600,west);
 });
 
