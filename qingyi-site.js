@@ -1,3 +1,4 @@
+import {eastArm} from './qingyi-east.js';
 // The three dark, flush-sided decks east of 青怡路. The export assigns the
 // district's five floors by default. See docs/qingyi-low.md for parallax.
 export const lowOutlines=[
@@ -34,7 +35,7 @@ export function qingyiLanes(roads=[]){
   // The eastern arm of 六街 already exists. Keep its mapped alignment
   // separate from the west arm and never draw paving across the island.
   const east=roads.find(r=>r.n==='青怡六街');
-  if(east)lanes.push({street:east.n,path:east.p,width:east.w,roadIndex:east.i});
+  if(east)lanes.push({street:east.n,path:eastArm(east)?east.p.slice(4,6):east.p,width:east.w,roadIndex:east.i});
   return lanes;
 }
 

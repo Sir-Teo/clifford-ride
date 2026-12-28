@@ -1,3 +1,4 @@
+import {eastArmLift} from '../qingyi-east.js';
 import {qiNorthLift} from '../qingyi-north.js';
 import {secondLift} from '../qingyi-second.js';
 import {entryApron} from '../qingyi-entry.js';
@@ -72,6 +73,9 @@ test('all 80 rubber strips and 140 painted tables clear side streets, gutters an
         // The dropped area at the gate carries the end of the strip.
         const [west,east,north,south]=gardenAprons[0];
         assert.ok(p[0]>west&&p[0]<east&&p[1]>north-.61&&p[1]<south-.47);
+      }else if(r.i===78){
+        assert.equal(eastArmLift(...p),.13);
+        assert.ok(p[1]>=-254.8+.6&&p[1]<=-243.78-.6);
       }else if(r.i===573||r.i===77){
         assert.equal((r.i===77?qiNorthLift:secondLift)(...p),.13);
         assert.ok(Math.abs(v)<=3.82-.6);

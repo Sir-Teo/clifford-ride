@@ -1,0 +1,21 @@
+# Through the garden north of 康怡三街
+
+Nine more residential blocks share their roof, garden and entrance positions in the compact and full scenes. From the west they are 992, 963, 964, 990, 986, 987, 985, 988 and 989. The [low rectangular building](kangyi-ends.md) to their west remains unchanged. From 康怡三街, turn north into one of the three long paths opposite the [previous row](kangyi-third.md). At each door the two balcony stacks extend over the private gardens on either side.
+
+## Where the paths point
+
+The OpenStreetMap ways in this row use even numbers on 康怡三街. For example, [western 992](https://www.openstreetmap.org/way/1427835459) is tagged 22 and the two at the east, [988](https://www.openstreetmap.org/way/1427835455) and [989](https://www.openstreetmap.org/way/1427835456), have 6 and 2. Across the garden the corresponding tags are odd, including [19](https://www.openstreetmap.org/way/1427835428) and [3](https://www.openstreetmap.org/way/1427835432). The numbered street in the export is road 490. The closer lane north of the buildings, road 489, has no name there.
+
+The [older western aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227774/427176), [central tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227774/427178) and [eastern tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227774/427179) show pale paths under the trees between the rows. Check the three recessed pairs against the [current western](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227774/427176) and [current eastern roofs](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227774/427179). Their 2.2–2.3 m wide stair slots face south. The 3.9 m setbacks, paired balconies and end glazing agree with the [representative oblique photograph](https://image3.kfangcdn.com/prod/garden/a5321c36fe0f477ba7d025b9715e571f.jpg-f800x600w).
+
+That combination supports the three entrances opening into the garden. Their exact paths are estimates. The game extends each 1.88 m strip straight to the existing road 490, around 20–21 m including the recessed section. A continuous route through the canopy cannot be traced confidently. It does not add a new through road. The six other plans lack that identifying recess, so they retain approaches on 489. None is assigned a visible address or a new street name.
+
+## What the street cameras show
+
+At the east end of 989 compare the May 2017 view [from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030950047889B&from=PC), the [other half of that view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705030950047889B&from=PC) and the view [from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030950076659B&from=PC). The cameras are outside the district, approximately 22.5 m apart. They show the white projecting end piers, recessed service windows, vertical pipes, external condenser shelves, a low dark rail and clipped foliage in front of pale posts. The model fits the lower stacks to the 5.3 m wide recess and repeats the pattern above the canopy. Which upper levels have equipment remains uncertain. The two interior returns by 青怡路 use the end-wall treatment established [across the lane](kangyi-third.md).
+
+## Clearance checks
+
+All nine paths now have kerb openings. The field of view and ground tests include the end pockets, gateposts, planting, both sides of the eastern fence and the map outlines. Two existing trees and six shrubs move locally to preserve the garden strips. The canopy pass also checks the longer paths before placing extra trunks. Building and road indices, grade, parking and the ride lines stay fixed.
+
+Run `node --test tests/kangyi-north.test.mjs tests/kangyi-third.test.mjs tests/diewu-*.test.mjs`. Regenerate the map for the tree positions. The [street tests](../tests/kangyi-north.test.mjs) check placement within 祈福新邨 and the combined district, both rendering modes and uninterrupted access between each threshold and the street.

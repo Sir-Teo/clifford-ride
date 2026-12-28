@@ -58,7 +58,7 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573],W.roads[224],W.roads[68],W.roads[77]])
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6],W.roads[573],W.roads[224],W.roads[68],W.roads[77],W.roads[78]])
 for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
@@ -124,6 +124,7 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   else if(road.i===15)assert.deepEqual(stations,[[117.6,1],[118.5,1]]);
   else if(road.i===599)assert.deepEqual(stations,[[22.5,-1],[67.5,-1],[145.5,-1],[58.5,1]]);
   else if(road.i===68)assert.deepEqual(stations,[[136.5,-1],[28.5,1]]);
+  else if(road.i===78)assert.deepEqual(stations,[[25.5,-1],[76.5,-1],[106.5,1]]);
   else if(road.i===573||road.i===77)assert.deepEqual(stations,[[19.5,-1],[58.5,-1],[97.5,-1],[136.5,-1],[175.5,-1]]);
   else if(road.i===6)assert.deepEqual(stations.filter(([d])=>d>=240&&d<380),
     [-1,1].flatMap(side=>qingyiInlets[side].map(d=>[d,side])));

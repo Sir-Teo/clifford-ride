@@ -12,9 +12,9 @@ The design borrows the gate details for the doorway, including moving the lanter
 
 ## How an entrance fits
 
-1. [The site lookup](../diewu-site.js) supplies the walls facing the nearest suitable lane. Where two wings face that lane, the planner considers both. It leaves the corner bays of long walls free for projecting windows.
-2. [The planner](../diewu-doors.js) checks a 2.7 m wide strip against wall segments, including returns on the building itself. It samples distances to road edges and stops paving short of the kerb. The path can extend up to 4.5 m. The score favours positions near the middle of the wall with level ground and few obstacles.
-3. The raised threshold sits at the building's floor level where possible. At 90 downhill entrances the threshold sits lower, leaving the remaining level change inside. One to three steps lead up from a path that follows the terrain. The canopy, lamps and gate follow the threshold.
+1. [The site lookup](../diewu-site.js) supplies the walls facing the nearest suitable lane. Where two wings face that lane, the planner considers both. On [six recessed fronts by 康怡三街](kangyi-north.md), the central slot takes precedence. It leaves the corner bays of long walls free for projecting windows.
+2. [The planner](../diewu-doors.js) checks a 2.7 m wide strip against wall segments, including returns on the building itself. It samples distances to road edges and stops paving short of the kerb. The default path extends up to 4.5 m. Where the porch sits inside a 2.2–2.3 m slot, the tested width is 2.08 m. Individually fitted paths reach the kerb, including three roughly 20 m garden paths. The score favours positions near the middle of the wall with level ground and few obstacles.
+3. The raised threshold sits at the building's floor level where possible. At 84 downhill entrances the threshold sits lower, leaving the remaining level change inside. One to three steps lead up from a path that follows the terrain. The canopy, lamps and gate follow the threshold.
 4. In this export the entrance filter flags 4 generated trees, 76 shrubs and 6 parked cars for omission. All street lamps remain. Other game filters may already exclude some objects. No map records change.
 
 Run `node --test tests/diewu-doors.test.mjs tests/diewu-site.test.mjs`. The checks cover all 156 approaches, sampled clearances to roads, walls and ponds, step heights, mesh orientation and two deliberately obstructed walls. The doors and approaches use fewer than 33,000 triangles in the existing material batches, with no new textures.

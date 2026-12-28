@@ -24,7 +24,7 @@ export function arbourFloor(x,z,ground){
   const u=(z-Z)*cx-(x-X)*cz,r=(x-X)*cx+(z-Z)*cz;
   const radius=Math.hypot(x-X,z-Z);
   if(radius<=5.236)return level(radius,ground);
-  if(r<=D+.152&&r>4.7&&Math.abs(u)<=(r>=D-1.32?1.711:1.113))return level(r,ground);
+  if(r<=D+.152&&r>4.7&&Math.abs(u)<=(r>=D-1.157?1.711:1.113))return level(r,ground);
 }
 
 export function westCourt(W){
@@ -37,7 +37,7 @@ export function westCourt(W){
   const pt=(r,u,h)=>{const [x,z]=walkway(r,u);return [x,h,z]};
   // Two low risers from the approach and three darker treads under
   // the front arch. The raised flower bed supports the return path.
-  for(const [s,t,w] of [[4.92,6.164,1.113],[6.164,6.46,1.113],[6.46,D-1.32,1.113],[D-1.32,D+.152,1.711]]){
+  for(const [s,t,w] of [[4.92,6.164,1.113],[6.164,6.46,1.113],[6.46,D-1.157,1.113],[D-1.157,D+.152,1.711]]){
     const y=level((s+t)/2,ground);
     if(s>5.23)paved([pt(s,-w,y),pt(s,w,y),pt(s,w,level(s-.01,ground)),pt(s,-w,level(s-.01,ground))],rim,[cx,0,cz]);
     paved([pt(s,-w,y-.005),pt(s,w,y-.005),pt(t,w,y-.005),pt(t,-w,y-.005)],s===6.164?rim:quartz);
@@ -115,7 +115,7 @@ export function westCourt(W){
     const [x,z]=point(5.633,direction+a);
     items.push({x,z,k:2,s:1.189,c:[.382,.716,.328]});
   }
-  for(const [s,t] of [[84.02,-5.78],[97.03,-5.611],[102.12,-6.774]]){
+  for(const [s,t] of [[84.02,-5.78],[97.03,-5.611],[101.03,-4.728]]){
     const [x,z]=pos(s,t);
     items.push({x,z,k:0,s:.953,azimuth:s,stretch:.991,crown:0});
   }
@@ -131,6 +131,7 @@ export function westCourt(W){
   }
   for(let j=0;j<14;j++){
     const k=j<7?-1:1,r=5.364+(j%7)*.397;
+    if(k<0&&r>5.77)continue;
     const [x,z]=walkway(r,k*(1.578+.157*Math.cos(j)));
     items.push({x,z,k:2,s:1.197,c:[.41,.72,.292]});
   }

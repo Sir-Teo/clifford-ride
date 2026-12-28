@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {eastArmLift,sixthBends} from '../qingyi-east.js';
 import {qiNorthPlan,qiNorthLift,qiNorthTables} from '../qingyi-north.js';
 import {roadIndex,seg,blocksTravelLane} from '../navigation.js';
 import {qingyiBayBlocked} from '../qingyi-lanes.js';
@@ -27,7 +28,8 @@ test('the northern apron retains the road and its internal residential links',()
     assert.ok(W.inside(estate,x,z));
     for(const [j,a] of estate.entries())assert.ok(seg(x,z,a,estate[(j+1)%estate.length])[0]>150);
   }
-  for(const i of [77,78])assert.deepEqual(roads[i].p,W.pts(data.roads[i][5]));
+  assert.deepEqual(roads[77].p,W.pts(data.roads[77][5]));
+  assert.deepEqual(roads[78].p,W.pts(data.roads[78][5]).toSpliced(1,0,...sixthBends));
   assert.equal(qiNorthPlan(D),D);
   const source={...D,qiNorth:null,items:data.items,bays:data.bays};
   const wrong={...source,roads:data.roads.with(77,data.roads[78])};
@@ -43,7 +45,7 @@ test('the northern apron retains the road and its internal residential links',()
 test('north and east approach markings match the road with 60 cm to spare',()=>{
   const tables=speedHumps(roads,roadH,[]).filter(t=>t.r===r||t.r===roads[78]);
   const lift=humpField(tables),cut=W.kerbCuts(D.bays);
-  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.count]),[[77,13.5,10],[77,109.5,10],[77,211.5,10],[78,16.5,8]]);
+  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.count]),[[77,13.5,10],[77,109.5,10],[77,211.5,10],[78,16.5,16]]);
   for(const t of tables){
     assert.ok(!qiNorthTables(roads,[[t.x,t.z,2.75]]).some(s=>s.r===t.r&&s.d===t.d));
     for(const s of [-1,1]){
@@ -53,7 +55,11 @@ test('north and east approach markings match the road with 60 cm to spare',()=>{
       if(t.r===r){
         for(const h of [-.94,0,.94])assert.equal(qiNorthLift(...t.point(h,v)),.13);
         assert.ok(cut(...point(t.d,2.83*s),r,-.05));
-      }else assert.ok(t.r.w/2-t.half>=.6);
+      }else{
+        for(const h of [-.94,0,.94])assert.equal(eastArmLift(...t.point(h,v)),.13);
+        const z=t.point(0,v)[1];
+        assert.ok(z>=-254.8+.6&&z<=-243.78-.6);
+      }
     }
   }
   for(const d of [48.51,123.95,199.4])for(const s of [-1,1])for(let v=4;v<10;v+=.5)

@@ -43,9 +43,13 @@ test('original 六街 parking pairs retain their slots, street openings and surr
     const [X,Z,k,A]=d.items[j];
     assert.deepEqual([X,Z,k],[x,z,4]);
     assert.ok(Math.abs(Math.cos((A-a)/100))>.999);
-    const c=Math.cos(A/100),s=Math.sin(A/100);
+    // The full model fits these same survey pairs into the two
+    // perpendicular rows. Check the final pose against the final road.
+    const [U,V,,B]=W.D.items.find(([u,v,k])=>k===4&&[...W.D.qingyiBays].some(b=>
+      W.D.parkingMouth.get(b)===old&&b[0]===u&&b[1]===v));
+    const c=Math.cos(B/100),s=Math.sin(B/100);
     for(const u of [-2.6,2.6])for(const v of [-1.2,1.2]){
-      const p=x/10+u*s+v*c,q=z/10+u*c-v*s;
+      const p=U/10+u*s+v*c,q=V/10+u*c-v*s;
       check(p,q);
       assert.ok(W.roadGap(p,q)>0);
     }

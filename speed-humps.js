@@ -249,9 +249,9 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const shift=strip.apronWidth?0:strip.d%3-1.5;
   const sample=roadCell((u,v)=>point(u-shift,v-offset),strip.apronWidth??r.w,(x,z)=>ground(x,z)+height,
     !strip.apronWidth&&broadRibbon(r,compact)&&!apronBand);
-  const wing=strip.shoulder&&shoulderCell(strip,ground,height);
+  const wing=strip.shoulder&&shoulderCell({...strip,point:(u,v)=>point(u,v-offset)},ground,height);
   const vertex=(u,v,h)=>{
-    if(wing&&Math.abs(v)>r.w/2)return wing(u,v,h);
+    if(wing&&Math.abs(v+offset)>r.w/2)return wing(u,v+offset,h);
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+freightLift(x,z)+h,z];

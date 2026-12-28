@@ -58,7 +58,7 @@ test('each frontage faces its mapped lane, including curved and unnamed approach
         assert.equal(site.dx,dx);
         assert.equal(site.dz,dz);
       }
-      if(site.inset&&i===23)assert.ok(w>2.19&&w<2.31);
+      if(site.inset&&(i===23||i===0))assert.ok(w>2.19&&w<2.31);
       else assert.ok(w>=6-1e-8&&w<29);
       // Cast a perpendicular ray towards the selected lane. Verify that
       // the wall centre actually faces it within the width of one street row.
@@ -77,7 +77,7 @@ test('each frontage faces its mapped lane, including curved and unnamed approach
       assert.ok(rayHit,`block ${index}, wall ${i}, lane ${roadIndex}`);
     }
   }
-  assert.equal(counts.get(null),63);
+  assert.equal(counts.get(null),60);
   assert.equal(counts.get('康怡径'),4);
   assert.equal(counts.get('蝶舞七街'),8);
   assert.equal(counts.get('蝶舞十街'),18);

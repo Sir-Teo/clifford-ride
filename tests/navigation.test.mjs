@@ -5,6 +5,7 @@ import {courtPath} from '../diewu-court.js';
 import test from 'node:test';
 import {bridgeWalk} from '../haiqing-bridge-plan.js';
 import {eastLane} from '../haiqing-lane-plan.js';
+import {sixthBends} from '../qingyi-east.js';
 import {sixthLine} from '../haiqing-sixth-plan.js';
 import {channelWalk} from '../haiqing-channel-plan.js';
 import {circleWalk} from '../haiqing-circle-plan.js';
@@ -85,6 +86,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // Preserve both junctions when following the walk between rear gardens.
     if(i===498)expected.splice(1,0,...westernLane(raw).slice(1,-1));
     if(i===480)expected.splice(1,0,...courtPath);
+    if(i===78)expected.splice(1,0,...sixthBends);
     if(i===460)expected.splice(1,0,...sixthLine.slice(1,-1));
     if(i===462)expected.splice(1,0,...eastLane.slice(1,-1));
     if(i===464)expected.splice(1,0,...bridgeWalk.slice(1,-1));

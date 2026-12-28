@@ -189,31 +189,17 @@ export function horizonPortico(W,e){
   }
   const toe=e.south?e.depth:step;
   walls.push([...plan(-3.34,toe),...plan(3.34,toe)]);
-  if(e.stair){
-    paving(W,e,pt,e.stair,2.235);
-    // The southern corner has a second flight down from the colonnade.
-    // Keep its landing separate from the main entrance and kerb.
-    const u=8.71,d=2.31,base=at(u,d),span=e.y+.297-base;
-    const count=Math.ceil(span/.16);
-    for(let j=0;j<count;j++){
-      const end=d-.247*j;
-      beam(u,base-.58,end/2-.04,1.89,.58+span*(j+1)/count,end+.08,'#bda789');
-      beam(u,base+span*(j+1)/count-.015,end/2,1.926,.036,end+.033,pale);
-    }
-    walls.push([...plan(u-.95,d),...plan(u+.95,d)]);
-  }
 }
 
 // A dark edging course follows the paving. The curb cuts across the
 // forecourt at a different angle at each tower.
 export function horizonLift(e,x,z){
   const u=(x-e.x)*e.dx+(z-e.z)*e.dz;
-  const side=!!e.stair&&Math.abs(u-8.71)<=.95;
-  if(!side&&Math.abs(u)>3.64)return 0;
+  if(Math.abs(u)>3.64)return 0;
   const d=(z-e.z)*e.dx-(x-e.x)*e.dz;
-  if(d<(side?2.235:1.798))return 0;
-  const outline=side?e.stair:e.outline;
-  const k=side?(u-8.71)/.475+2:u/.455+8,i=Math.min(outline.length-2,Math.max(0,Math.floor(k)));
+  if(d<1.798)return 0;
+  const outline=e.outline;
+  const k=u/.455+8,i=Math.min(outline.length-2,Math.max(0,Math.floor(k)));
   const a=outline[i][1],b=outline[i+1][1];
   return d<=a+(b-a)*(k-i)?.065:0;
 }

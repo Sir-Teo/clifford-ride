@@ -1,3 +1,4 @@
+import {gardenReach,eastGarden} from './kangyi-north.js';
 import {southTenth,fittedCourt} from './diewu-south.js';
 import {kangyiPorch} from './kangyi-porch.js';
 
@@ -52,10 +53,10 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
-    const extend=t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
-    const radius=t.cuiyi?14:6;
+    const extend=t.diewu?.northRow||t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
+    const radius=sitePlan.garden?24:t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
-    const edges=sitePlan.inset?[23]:sitePlan.frontEdges||[sitePlan.frontEdge];
+    const edges=sitePlan.inset&&!sitePlan.garden?[23]:sitePlan.frontEdges||[sitePlan.frontEdge];
     let best=null;
     for(const edge of edges){
       const [X,Z]=p[edge],[U,V]=p[(edge+1)%p.length],L=Math.hypot(U-X,V-Z);
@@ -74,7 +75,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         if(width<(entry.inset?2.19:2.65)||walls.some(q=>obstructed(q.p,entry,half,2.45)))continue;
         // Sampling the approach in 0.6 m intervals leaves room for
         // the canopy even at a bend in the kerb.
-        let gap=99;
+        let gap=sitePlan.garden?gardenReach(x,z):99;
         for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
         if(gap<(t.cuiyi?1.85:1.92))continue;
         let depth=t.cuiyi?Math.min(12,gap-.22,t.cuiyi.faces.find(f=>f.edge===edge).gap-.12):Math.min(4.5,gap-.53);
@@ -133,16 +134,17 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
     }
     // Keep the setback of the original iron fence when lengthening
     // only the last 35 cm of pavement up to the opening in the kerb.
-    if(best&&t.diewu?.third)best.gardenDepth=best.depth-.35;
+    if(best&&(t.diewu?.third||t.diewu?.northRow))best.gardenDepth=best.depth-.35;
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
   }
   return ({x,z,k})=>clear.has(itemKey(x,z,k));
 }
 
-export function diewuDoors(tops,{ground,box,buf}){
+export function diewuDoors(tops,{ground,box,buf,walls}){
   for(const {p,diewu,walkup:entry,lo} of tops){
     if(!diewu||!entry)continue;
+    if(diewu.northRow===989&&walls)eastGarden({ground,box,buf,walls});
     const a=p[entry.edge],b=p[(entry.edge+1)%p.length];
     if(kangyiCentre(diewu,Math.hypot(b[0]-a[0],b[1]-a[1]),entry.bay)){
       kangyiPorch(entry,lo,{ground,box,buf});

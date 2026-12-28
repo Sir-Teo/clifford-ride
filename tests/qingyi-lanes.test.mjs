@@ -83,7 +83,7 @@ test('private lanes retain the original road graph and clear conflicting bays an
   const bays=data.bays.filter(([x,z,s])=>qingyiBayBlocked(x/10,z/10,s/100));
   assert.equal(bays.length,9);
   const cleared=data.items.filter(([x,z,k])=>blocked({x:x/10,z:z/10,k}));
-  assert.deepEqual([0,1,2,3,4].map(k=>cleared.filter(o=>o[2]===k).length),[79,14,124,0,12]);
+  assert.deepEqual([0,1,2,3,4].map(k=>cleared.filter(o=>o[2]===k).length),[79,14,123,0,12]);
   assert.ok(!blocked({x:0,z:0,k:4}));
   const count=quads.length;
   const empty=qingyiPaths([],env);

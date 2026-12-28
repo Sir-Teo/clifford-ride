@@ -1,3 +1,5 @@
+import {sixthRow,sixthGallery} from './qingyi-eight.js';
+import {atTwelve,twelveWing,twelveWash,galleryInset} from './qingyi-twelve.js';
 import {firstAddress,firstGarden} from './qingyi-first.js';
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
@@ -12,6 +14,7 @@ import {dryingRack} from './diewu-elevation.js';
 
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
+  const twelve=atTwelve(p,qingyi);
   const pocket=cuiyi?serviceCourt(p):undefined,first=firstAddress(qingyi);
   return p.map(([x,z],i)=>{
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
@@ -29,6 +32,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
+      if(twelve&&(i>=11||principal&&(q===0||q===count-1)))return 'solid';
       if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
       if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
@@ -51,7 +55,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,twelve,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -108,7 +112,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
   };
   // Paired horizontal profiles at the cornice. The ground and top courses
   // continue around the outside, stopping at the party walls.
-  if(L>2){
+  if(plan.twelve&&(plan.principal||plan.edge>=11)){
+    twelveWing(plan.edge,{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,fits});
+    if(!plan.principal)return;
+  }else if(L>2){
     course(0,L,roof-.22,roof-.035,.24,trim);
     if(full||plan.blank){
       course(0,L,roof-.46,roof-.34,.16,stone);
@@ -155,6 +162,14 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
     }
     return;
   }
+  const rowNumber=qing&&plan.principal&&sixthRow(bi,a,b);
+  if(rowNumber){
+    for(const side of [-1,1]){
+      const l=side<0?.08:L-w*2,r=side<0?w*2:L-.08;
+      course(l,r,hi+3*floor-.132,hi+3*floor+.064,.225,trim,true);
+      course(l,r,hi+3*floor-.287,hi+3*floor-.203,.138,stone,true);
+    }
+  }
   const glass=buf('foyer',cx,cz),paired=plan.crown==='pair';
   for(let j=0;j<plan.cells.length;j++){
     const cell=plan.cells[j],l=j*w,r=l+w,m=l+w/2;
@@ -197,7 +212,9 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       }
     }
     if(cell!=='balcony'||plan.curve||plan.gallery)continue; // one continuous gallery in firstRear
-    const left=paired&&j>0?l-.437:l+.15,right=paired&&j===0?r+.437:r-.15;
+    const inset=rowNumber||plan.twelve&&plan.principal;
+    const left=inset&&j>plan.sideDoor?L/2+galleryInset:paired&&j>0?l-.437:l+.15,
+      right=inset&&j<plan.sideDoor?L/2-galleryInset:paired&&j===0?r+.437:r-.15;
     const W=right-left,depth=row?1.07:1.26;
     const R=buf(row?'foyer':qing?'flowerRail':'crossRail',cx,cz);
     const rng0=rng(791*bi+53*j+Math.floor(Math.abs(a[1])*10));
@@ -223,6 +240,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
     const count=row?1:5;
     const pt=(k,y,o=0)=>P(left+W*k/count,y,depth+o-(row?0:.49*(2*k/count-1)**2));
     for(let f=1;f<=plan.floors;f++){
+      if(plan.twelve&&plan.principal&&f===plan.floors)break; // continuous square roof beam
       const y=hi+floor*f,Y=y+(row&&f<plan.floors?.53:.07),H=y+1.01;
       for(let k=0;k<count;k++){
         const A=pt(k,y-.19),B=pt(k+1,y-.19),s=left+W*k/count,t=s+W/count;
@@ -247,6 +265,16 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         continue;
       }
       if(plan.court&&bi===905&&j===plan.sideDoor+1&&f===3) courtTowels(buf('white',cx,cz),pt,y);
+      if(rowNumber){
+        sixthGallery({row:rowNumber,west:j<plan.sideDoor,P,pt,n,left,right,y,f,Q,
+          metal:buf('metal',cx,cz),cloth:buf('cloth',cx,cz),linen:buf('white',cx,cz),leaf:buf('hedge',cx,cz)});
+        continue;
+      }
+      if(plan.twelve&&plan.principal){
+        if(f!==plan.floors)twelveWash({P,n,metal:buf('metal',cx,cz),cloth:buf('cloth',cx,cz),linen:buf('white',cx,cz),
+          left,right,y,f,west:j<plan.sideDoor});
+        continue;
+      }
       if(f===plan.floors||rng0()>.36)continue;
       const x=P(left,y),z=P(right,y),d=depth*.72;
       dryingRack(buf('metal',cx,cz),x[0],x[2],z[0],z[2],y+2.31,n,d);

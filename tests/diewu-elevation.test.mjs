@@ -88,9 +88,9 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
         assert.ok(Number.isInteger(seed));
       }},i);
       assert.equal(panels,w.cells.filter(c=>c==='window'||c==='balcony').length*2);
-      const start=w.utility?total():0;
+      const start=w.utility||w.pocket?total():0;
       walkupTrim(w,detail);
-      if(w.utility)service+=total()-start;
+      if(w.utility||w.pocket)service+=total()-start;
     }
     if(site.roadIndex===485)eighth+=total()-before;
   }
@@ -104,7 +104,7 @@ test('six occupied levels with no atlas doors, all 66 northern blocks have a but
   }
   // Separate the ten new 八街 courts and end grilles from the original rows.
   assert.ok(triangles-eighth-service<79000);
-  assert.ok(service>0&&service<1300,service);
+  assert.ok(service>2600&&service<2750,service);
   assert.ok(eighth<10650,eighth+' triangles on 八街');
   assert.ok(triangles-service<89650,triangles+' triangles');
 });

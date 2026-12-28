@@ -9,7 +9,7 @@ const bend=[mouth,...[[-5.227,12.243],[-2.644,10.741],[.245,10.609],[2.35,10.943
   [-2.109,1.148],[-3.483,-1.896]].map(q=>courtPoint(...q)),exit];
 
 // Shared centre lines and section normals for the mesh and rider.
-function strip(points,half,road=false){
+export function gardenRows(points){
   const rows=[];
   const extra=(p,q)=>p.map((x,i)=>x*2-q[i]);
   for(let j=0;j<points.length-1;j++){
@@ -26,6 +26,10 @@ function strip(points,half,road=false){
       rows.push({p,u:-t[1]/l,v:t[0]/l,s:last?last.s+Math.hypot(p[0]-last.p[0],p[1]-last.p[1]):0});
     }
   }
+  return rows;
+}
+function strip(points,half,road=false){
+  const rows=gardenRows(points);
   if(road){
     const begin=rows[0],end=rows.at(-1);
     begin.u=-.1/Math.hypot(16.2,.1);begin.v=-162*begin.u;
@@ -54,12 +58,16 @@ export const trails=[fernWalk,northArm,southArm,stepArm];
 const side=([a,b],[c,d],x,z)=>(x-a)*(d-b)-(z-b)*(c-a);
 export function fernLift(x,z){
   if(x<1260||x>1278||z<318||z>336)return 0;
-  for(const {rows}of trails){
+  return gardenLift(trails,x,z);
+}
+export function gardenLift(paths,x,z,level){
+  for(const {rows}of paths){
     for(let j=1;j<rows.length;j++){
       const A=rows[j-1],B=rows[j];
       if(Math.abs(A.p[0]-x)>1.43||Math.abs(A.p[1]-z)>1.43)continue;
       const l=side(A.left,A.right,x,z),r=side(B.right,B.left,x,z);
       if(l< -1e-6||r< -1e-6||side(A.right,B.right,x,z)< -1e-6||side(B.left,A.left,x,z)< -1e-6)continue;
+      if(level)return level(A)+(level(B)-level(A))*l/(l+r);
       return A.h+(B.h-A.h)*l/(l+r);
     }
   }

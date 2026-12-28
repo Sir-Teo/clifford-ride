@@ -1,3 +1,5 @@
+import {sixthRow} from '../qingyi-eight.js';
+import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Texture} from '../lib/three.module.min.js';
@@ -69,7 +71,14 @@ test('Compact approaches reserve the same paths as full and leave all moved cars
     if(t.x< -267||t.x> -190||t.z< -262||t.z> -237)continue;
     if(full(t))assert.ok(atQingyiDoor(t));
   }
-  assert.ok(local.length&&local.every(t=>t.k===2));
+  // The fitted verge now clears all six doors. Recheck the former
+  // obstruction on its original survey before checking the fitted cars.
+  assert.deepEqual(local,[]);
+  const original=site();
+  original.D={...W.D,items:data.items};
+  compactQingyi(original,roofs);
+  assert.ok(atQingyiDoor({x:-226.4,z:-238.8,k:2}));
+  compactQingyi(site(),roofs);
   for(const [X,Z] of W.D.qingyiBays){
     const car={x:X/10,z:Z/10,k:4};
     assert.ok(!atQingyiDoor(car)&&!full(car));
@@ -108,4 +117,36 @@ test('Full and compact stair and rail detail share the same positions and stay o
   assert.equal(full.mesh.walkupIron.nv,6*2*4);
   assert.ok(Object.values(full.mesh).reduce((n,b)=>n+b.ni/3,0)<6000);
   checkPositions(full);
+});
+
+test('only the two south-facing 六街 entrances have the double canopy and fitted loads',()=>{
+  const s=site();
+  compactQingyi(s,roofs);
+  const zone=W.pts(data.zones[6][3]);
+  const picked=[];
+  for(const t of s.tops){
+    for(const plan of qingluPlan(t.p,t)){
+      const a=t.p[plan.edge],b=t.p[(plan.edge+1)%t.p.length];
+      const row=sixthRow(t.bi,a,b);
+      if(!row)continue;
+      assert.equal(t.qingyi.address,'六街'+row+'栋');
+      assert.ok(plan.principal);
+      assert.equal(sixthRow(t.bi,b,a),undefined);
+      picked.push(t.bi);
+      const side=site();
+      qingluTrim(plan,{a,b,top:t.top-1,hi:t.lo,par:1,
+        trim:[1,1,1],tint:[1,1,1],bi:t.bi,cx:0,cz:0,Q:side.buf('plain'),
+        buf:side.buf,rng:W.rng,fits:side.fits});
+      const {hedge,cloth,white}=side.mesh;
+      assert.ok(cloth.nv>0);
+      assert.equal(hedge.nv,row===8?5*13*4:0);
+      assert.equal(white.nv,row===8?(5*37+6+24)*4:0);
+      for(const mesh of Object.values(side.mesh))for(let i=0;i<mesh.nv*3;i+=3){
+        const [x,y,z]=mesh.P.subarray(i,i+3);
+        assert.ok(W.inside(estate,x,z)&&W.inside(zone,x,z));
+        assert.ok(y>=t.lo-.01&&y<=t.top+.01);
+      }
+    }
+  }
+  assert.deepEqual(picked,[419,420]);
 });

@@ -1,3 +1,4 @@
+import {eastArmLane} from './qingyi-east.js';
 import {onEntry,entryLane} from './qingyi-entry.js';
 import {canReverse} from './road-direction.js';
 // People on foot and electric scooters. Everyone is one shared figure, posed and coloured on the graphics card.
@@ -222,7 +223,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!o.rider&&W.tunnel&&o.r.i===188&&o.d<414&&o.dir<0)o.dir=1;
       if(junction&&!o.rider&&!o.chat&&!o.cross&&
         (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
-      const lane=onEntry(o.r)&&entryLane(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
+      const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
+      const lane=split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}

@@ -1,3 +1,4 @@
+import {atTwelve,twelvePorch,galleryInset} from './qingyi-twelve.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
 // Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街 and three on 七街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
@@ -182,7 +183,8 @@ export {details as qingyiTrim};
 // Full and compact share this second pass. The stair is the local origin.
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,
 // stepped balcony edges and condensers beside the stair at several levels.
-function details({buf,box,fits,mats,night},{walkup:e,lo}){
+function details(W,{walkup:e,lo,p,qingyi}){
+  const {buf,box,fits,mats,night}=W,twelve=atTwelve(p,qingyi);
   const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
   const n=[nx,0,nz],P=(u,y,d)=>[x+dx*u+nx*d,y,z+dz*u+nz*d];
   const plate=buf('metal',x,z),Q=buf('plain',x,z);
@@ -221,16 +223,26 @@ function details({buf,box,fits,mats,night},{walkup:e,lo}){
     for(const h of [.23,1.94])strip(mid-.362,mid+.362,e.y+h,e.y+h+.032,.212,dark);
     for(const u of [mid-.172,mid+.172])diamond(u,e.y+1.11,.212,.042,.059);
   }
+  if(twelve)twelvePorch(W,{P,n,e,lo,angle});
   const start=lo+3.18,height=(lo+15.5-.34-start)/4;
   for(let f=0;f<4;f++){
     const y=start+height*f;
     for(const q of [.25,.75])strip(-.53,.53,y+q*height,y+q*height+.038,.146,dark);
     // One projected upper hopper vent per landing.
     const a=y+height*.75,b=y+height-.05;
-    plate.quad(P(-.51,a,.21),P(.51,a,.21),P(.51,b,.145),P(-.51,b,.145),
-      [nx,.09,nz],uv,[.095,.149,.155]);
-    strip(-.53,.53,a-.021,a+.046,.214,dark);
+    const lip=twelve?.55:.21;
+    const sash=twelve?buf('white',x,z):plate;
+    sash.quad(P(-.51,a,lip),P(.51,a,lip),P(.51,b,.145),P(-.51,b,.145),
+      twelve?[nx*.865,.502,nz*.865]:[nx,.09,nz],uv,twelve?[.042,.07,.069]:[.095,.149,.155]);
+    strip(-.53,.53,a-.021,a+.046,lip+.004,dark);
     for(const sign of [-1,1]){
+      if(twelve){
+        fits.push([3,...P(sign*5.775,lo+3.1*(f+1)+2.07,.556),angle-sign*Math.PI/2,1,1,[.865,.859,.81]]);
+        const v=sign*.504;
+        plate.quad(P(v-.018,a,lip+.003),P(v+.018,a,lip+.003),P(v+.018,b,.149),
+          P(v-.018,b,.149),[nx*.865,.502,nz*.865],uv,dark);
+        continue;
+      }
       // The rear bracket lands on the rendered wall beside the narrow stair
       // glass. The unit stays inside the gap between it and the balcony.
       const u=sign*(w*.5-.43),h=lo+3.1*(f+1)+2.15;
@@ -241,13 +253,14 @@ function details({buf,box,fits,mats,night},{walkup:e,lo}){
   for(const sign of [-1,1]){
     // Match the five chords used by qingluTrim, including its 15 cm
     // side inset, to avoid straight fascia pieces clipping the curve.
-    const span=w-.3,u=k=>sign*w+span*(k/5-.5);
+    const outside=1.5*w-.15,span=twelve?outside-galleryInset:w-.3;
+    const u=k=>sign*(twelve?(outside+galleryInset)/2:w)+span*(k/5-.5);
     const depth=k=>1.26-.49*(2*k/5-1)**2;
     for(let k=0;k<5;k++){
       const a=u(k),b=u(k+1),d=depth(k),D=depth(k+1);
       const l=Math.hypot(b-a,D-d),s=(d-D)/l,t=(b-a)/l;
       const N=[dx*s+nx*t,0,dz*s+nz*t];
-      for(let f=1;f<=5;f++){
+      for(let f=1;f<=(twelve?4:5);f++){
         const y=lo+f*3.1;
         Q.quad(P(a,y-.21,d+.052),P(b,y-.21,D+.052),P(b,y-.122,D+.052),P(a,y-.122,d+.052),N,uv,trim);
         Q.quad(P(a,y-.21,d-.025),P(b,y-.21,D-.025),P(b,y-.21,D+.052),P(a,y-.21,d+.052),

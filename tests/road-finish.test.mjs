@@ -88,12 +88,17 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
     const walk=r.c>=8?walkU(r.w*10):0;
     let last=-1;
     for(let i=first;i<b.nv;i+=n+1){
-      const d=b.U[2*i];
+      // The colour channel and UV origin follow the full slab between
+      // the tapers. The graph still follows the clear half by the booth.
+      const distance=b.U[2*i+1];
+      const t=r.i===78?Math.max(0,Math.min(1,(distance-2)/13,(96-distance)/15)):0;
+      const d=b.U[2*i]-1.715*t;
       if(Math.abs(d-walk+r.w/2)>.0003||b.U[2*i+1]<=last)break;
       last=b.U[2*i+1];
       for(let c=0;c<=n;c++){
         const k=i+c,[x,y,z]=b.P.subarray(3*k,3*k+3);
-        assert.ok(Math.abs(b.U[2*k]-walk+r.w/2-c*r.w/n)<.0003,label);
+        assert.ok(Math.abs(b.U[2*k]-walk-1.715*t+r.w/2-c*r.w/n)<.0003,label);
+        if(r.i===78)assert.equal(b.C[4*k+3]>>4,Math.round((5.5+t*5.55)*20));
         assert.equal(b.U[2*k+1],last);
         assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(r.c))<.001,label);
         if(walk)assert.equal(b.C[4*k+3],65535);

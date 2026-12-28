@@ -1,3 +1,4 @@
+import {eastArmFind} from './qingyi-east.js';
 import {entryApron} from './qingyi-entry.js';
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
@@ -310,7 +311,11 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   const put=(s,i,x,y,z,ry)=>{
     // Reserve the original slot to preserve the sequence of later finds.
     used.push([x,z]);
-    if(s[0]==='egret'){
+    const verge=W.D.eastArm&&eastArmFind(s[0],x,z);
+    if(verge){
+      [x,z]=verge;
+      y=ground(x,z);
+    }else if(s[0]==='egret'){
       [x,z]=egretHome(x,z);
       y=ground(x,z);
     }else if(W.D.qiEntry&&s[0]==='kumquat'&&entryApron(x,z)){

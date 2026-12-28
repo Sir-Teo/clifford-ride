@@ -1,3 +1,4 @@
+import {eastPocket} from './kangyi-north.js';
 import {thirdServices} from './kangyi-third.js';
 import {endWindows} from './diewu-bay.js';
 import {southTenth,pairedSouth,wideSouth,fittedCourt,offsetRear} from './diewu-south.js';
@@ -37,11 +38,13 @@ export function walkupPlan(p,site,door){
     const wing=end&&Math.min(max-s,s-min)<(site.shape==='twin'?3.55:.65)&&L>=4.15;
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
     const centre=long&&kangyiCentre(site,L,sideDoor);
+    const slot=site.garden?site.frontEdge:23;
+    const pocket=site.northRow===989&&[4,6,7,8,10].includes(i)?i:0;
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
       if(centre&&Math.abs(q-sideDoor)===1)return 'loggia';
-      if(service||wing||L<2.35||site.inset&&(i===0||i===22))return 'solid';
-      if(site.inset&&i===21)return q?'balcony':'bay';
+      if(service||pocket||wing||L<2.35||site.inset&&(i===(slot+1)%24||i===(slot+23)%24))return 'solid';
+      if(site.inset&&i===(slot+22)%24)return q?'balcony':'bay';
       if(paired&&(q===1||q===4))return 'bay';
       if(long&&(q===0||q===count-1))return 'bay';
       // A paired stack at the centre in the wider plans. Short wings
@@ -52,10 +55,11 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    const utility=site.third===997&&i===2||site.third===994&&i===8;
-    const fenced=site.inset&&(i===1||i===21)||
-      site.third===997&&(i===0||i===4)||site.third===994&&(i===6||i===10);
-    return {fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
+    const east=site.third===997||site.northRow===990;
+    const utility=east&&i===2||site.third===994&&i===8||site.northRow===986&&i===9;
+    const fenced=site.inset&&(i===(slot+2)%24||i===(slot+22)%24)||
+      east&&(i===0||i===4)||site.third===994&&(i===6||i===10)||site.northRow===986&&(i===7||i===11);
+    return {pocket,fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
       pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing||service===105||service===109),sideDoor};
   });
 }
@@ -78,6 +82,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   const w=L/plan.cells.length,roof=top+par;
   if(plan.long&&plan.north&&bi&&(plan.west===bi||plan.south===bi||tenthRow(a,b)===bi))
     tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
+  if(plan.pocket)eastPocket(plan.pocket,L,hi,{face,band,trim});
   if(plan.utility)thirdServices(L,hi,{band,face,trim});
   if(plan.service)endWindows(plan.service,L,hi,{band,face,trim});
   if(plan.wing){

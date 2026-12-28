@@ -20,7 +20,7 @@ export function kangyiCanopy({D,tops,roads,roadGap,rng,ground},items){
     const dx=(X-a)/length,dz=(Z-b)/length;
     if(dx<.98)continue;
     const local=near.filter(t=>Math.abs(t.z-b)<15);
-    const row=blocks.filter(t=>t.p.some(([x,z])=>Math.abs(z-b)<20));
+    const row=blocks.filter(t=>road.i===490&&t.diewu.garden||t.p.some(([x,z])=>Math.abs(z-b)<20));
     const random=rng(170261+road.i);
     const add=(x,z,width=1)=>{
       if(x< -448||x> -165||roadGap(x,z)<.81)return;
@@ -30,7 +30,7 @@ export function kangyiCanopy({D,tops,roads,roadGap,rng,ground},items){
       for(const {p,walkup:e} of row){
         if(e){
           const u=x-e.x,v=z-e.z,d=u*e.nx+v*e.nz;
-          if(d>0&&d<13&&Math.abs(u*e.dx+v*e.dz)<2.18)return;
+          if(d>0&&d<Math.max(13,e.depth+.6)&&Math.abs(u*e.dx+v*e.dz)<2.18)return;
         }
         gap=Math.min(gap,clearance(p,x,z));
       }

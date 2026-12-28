@@ -1,3 +1,4 @@
+import {eastArmLift} from './qingyi-east.js';
 import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
 import {qiWestLift} from './qingyi-west.js';
@@ -1054,6 +1055,7 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.eastArm&&eastArmLift(x,z))continue;
       if(W.D.qiNorth&&qiNorthLift(x,z))continue;
       if(W.D.qiRim&&rimLift(x,z))continue;
       if(W.D.qiWest&&qiWestLift(x,z))continue;
@@ -1301,7 +1303,7 @@ export function makeLandmarks(scene){
     mats.lobbyGlass.emissiveMap=tx(hall);
     mats.lobbyGlass.emissiveIntensity=0;
     night.push([mats.lobbyGlass,.68]);
-    diewuDoors(tops,{ground,box,buf});
+    diewuDoors(tops,{ground,box,buf,walls:W.walls});
     makeDquDoors(tops);
     luyiDoors(tops,{ground,box,buf});
     const qingyi=tops.filter(t=>t.qingyi);

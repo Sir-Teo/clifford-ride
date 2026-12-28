@@ -117,15 +117,15 @@ export function entryPaving({buf,ground,lin}){
 
 // Adjacent half stalls share each kerb profile. Keep distinct vertices
 // at the hard corners to preserve the normals of the cap and both faces.
-export function parkingKerb(mesh,at,x0,x1,steps,side,colour){
+export function parkingKerb(mesh,at,x0,x1,steps,side,colour,edge=outer){
   let prev;
   for(let i=0;i<=steps;i++){
     const x=x0+(x1-x0)*i/steps;
     const vertex=([u,y,z],n)=>mesh.v(u,y,z,...n,u*.31,z*.31,...colour);
-    const inner=at(x,outer,.256),back=at(x,outer+.16,.256);
+    const inner=at(x,edge,.256),back=at(x,edge+.16,.256);
     const a=[0,0,-side],b=[0,0,side];
-    const row=[vertex(at(x,outer,.145),a),vertex(inner,a),vertex(inner,up),
-      vertex(back,up),vertex(back,b),vertex(at(x,outer+.16,-.04),b)];
+    const row=[vertex(at(x,edge,.145),a),vertex(inner,a),vertex(inner,up),
+      vertex(back,up),vertex(back,b),vertex(at(x,edge+.16,-.04),b)];
     if(prev)for(let j=0;j<6;j+=2){
       const k=side>0?j+1:j,l=side>0?j:j+1;
       mesh.tri(prev[k],row[k],row[l],prev[k],row[l],prev[l]);

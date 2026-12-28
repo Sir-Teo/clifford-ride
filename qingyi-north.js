@@ -4,6 +4,8 @@ import {rackAxles} from './qingyi-flatbed.js';
 import {streetCastings} from './street-castings.js';
 import {grassBlock} from './shan-pavers.js';
 import {axialLift,axialPaving} from './qingyi-second.js';
+import {eastArm} from './qingyi-east.js';
+import {at} from './road-surface.js';
 const x0=-314.7,z0=-277.3,n=Math.hypot(.8,225.4),tx=-.8/n,tz=-225.4/n;
 const xy=(u,v)=>[x0+u*tx-v*tz,z0+u*tz+v*tx];
 const north=r=>r?.i===77&&r.n==='青怡路'&&r.w===5.5&&r.c===7&&
@@ -204,8 +206,7 @@ export function qiNorthLift(x,z){
   return seventhFlare(x,z)||axialLift(a*tx+b*tz,b*tx-a*tz,plan);
 }
 
-// The north arm has fitted shoulders. Keep the eastern bands within
-// the original narrower surveyed lane beside the parallel garden wall.
+// Both arms have fitted shoulders on a complete survey.
 export function qiNorthTables(roads,crossings){
   const out=[];
   const table=(r,d,half,count,shoulder)=>{
@@ -215,6 +216,12 @@ export function qiNorthTables(roads,crossings){
       out.push({x,z,d,r,tx,tz,half,count,point,table:true,shoulder});
   };
   if(north(roads[77]))for(const d of [13.5,109.5,211.5])table(roads[77],d,3.2,10,3.82);
-  if(sixth(roads[78]))table(roads[78],16.5,2.14,8);
+  if(eastArm(roads[78])){
+    const r=roads[78],d=16.5,offset=-1.9,half=4.64;
+    // Centre the symmetric teeth on a representable mesh coordinate.
+    const [X,z0]=at(r,d),x=Math.fround(X),z=z0+offset,point=(u,v)=>[x+u,z+v];
+    if(crossings.every(([u,v,R])=>Math.hypot(x-u,z-v)>half+R+2))
+      out.push({x,z,d,r,tx:1,tz:0,half,count:16,point,table:true,offset,shoulder:7.25});
+  }else if(sixth(roads[78]))table(roads[78],16.5,2.14,8);
   return out;
 }

@@ -4,7 +4,7 @@ const centre=-248.36,back=-184.17,nose=-171.03;
 const cream='#ebe8de',light='#faf8ef',stone='#cdc4b4',dark='#343534',gold='#d9a141';
 const top=[0,1,0];
 
-function forecourt({buf,ground,drawDrain}){
+function forecourt({D,buf,ground,drawDrain}){
   const lane=buf('lane',-177,-251),kerb=buf('kerb',-177,-251);
   const point=(x,z,lift=.108)=>[x,ground(x,z)+lift,z];
   // Ease in from the through lane. The final edge meets the apron at
@@ -14,6 +14,7 @@ function forecourt({buf,ground,drawDrain}){
   for(const [x,z] of [[-193.5,-246.13],[-192.1,-247.02],[-190.8,-248.61],
     [-189.6,-251.3],[-188,-253.85],[-186,-255],[-184,-255],[-182,-255],
     [-180,-255],[-178,-255],[-176,-255],[-174,-255],[-172,-255],[-170,-255],[-168,-255]]){
+    if(D.eastArm&&x< -186)continue; // new flared shoulder reaches this edge
     const next=row(x,z);
     if(last){
       for(let j=1;j<next.length;j++){

@@ -1,3 +1,4 @@
+import {flagClear,flagLift} from './horizon-flagstone-plan.js';
 // Inside Tianhu, each shoulder follows 祈福天湖一街 with positive
 // offsets towards the outer kerb. See docs/horizon-parking.md.
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
@@ -76,7 +77,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z)||fernLift(x,z);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z)||fernLift(x,z)||flagLift(x,z,ground);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
@@ -95,6 +96,8 @@ export function parkLift(x,z,ground){
     if(s>=breakStart&&s<=breakEnd)return 0;
     if(gaps.some(([a,b])=>s>=a&&s<=b)){
       if(t>=-2.563)return .067+.071*(2.563+t)/.307;
+      if(gaps===westGaps&&s>=westGaps[1][0]&&s<=westGaps[1][1])
+        return t>=-2.982?.067+.11*(-t-2.563)/.419:.177+.014*(-t-2.982)/.604;
       return gaps===verge.gaps?.067+.124*(-t-2.563)/.815:0;
     }
     return t>=-2.474?.211:.191;
@@ -113,7 +116,7 @@ export function parkCut(x,z,i){
 }
 export function parkClears({x,z,k}){
   if(k>2)return false;
-  if(fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
+  if(flagClear(x,z)||fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
   // The walk opposite the eastern bays is cleared by onShoreWalk.
   if(clearedStation(x,z)!=null)return true;
   const p=parkingStation(x,z);
@@ -228,6 +231,11 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
     walk(s,a);
     if(frame!==north.frame||!spurs.some(s=>Math.abs(s-(a+b)/2)<.1))
       ribbon(a,b,-2.563,-2.256,.067,.138,'plain',[.337,.351,.36]);
+    // Fill the taper left by the oblique grey steps at 1座.
+    if(gaps===westGaps&&a===westGaps[1][0]){
+      ribbon(a,b,-3.586,-2.982,.191,.177,'plain',[.376,.339,.302]);
+      ribbon(a,b,-2.982,-2.563,.177,.067,'plain',[.376,.339,.302]);
+    }
     s=b;
   }
   walk(s,walkEnd);

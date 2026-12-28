@@ -1,6 +1,7 @@
 // Only the nine residential outlines south of 康怡三街. The last east
 // footprint is the short grille building, handled by kangyi-ends.js.
 // The two corners and vertex count use the oriented, metre-scale ring.
+import {northCourt} from './kangyi-north.js';
 const row=[
   [961,24,-441.7,658.2,-439.5,658.2],[962,24,-418.4,657.8,-416.1,657.8],
   [998,20,-380.6,669.7,-403.2,670],[991,20,-348.4,669.4,-376.5,669.7],
@@ -25,9 +26,9 @@ export function thirdThreshold(p,edge){
 export function gardenFront(p,e){
   const {x,z,nx,nz,bay,width,depth,edge}=e;
   if(e.inset){
-    const gap=z-p[1][1];
+    const gap=Math.abs(z-p[(edge+2)%24][1]);
     return {...e,x:x+gap*nx,z:z+gap*nz,depth:depth-gap,
-      sides:[p[21][0]-x-.26,x-p[2][0]-.26]};
+      sides:[Math.abs(p[(edge+22)%24][0]-x)-.26,Math.abs(x-p[(edge+3)%24][0])-.26]};
   }
   const l=(bay+.5)*width,a=p[edge],b=p[(edge+1)%p.length];
   return {...e,sides:[l-.25,Math.hypot(b[0]-a[0],b[1]-a[1])-l-.25]};
@@ -62,9 +63,10 @@ export const kangyiOpening=(x,z)=>z>649.64&&z<652.36&&gates.some(g=>Math.abs(x-g
 // renderers. The west and east rows face each other across 青怡路.
 export function serviceFront(p){
   if(p.length!==12)return;
-  const sign=thirdHome(490,p)===997?1:thirdHome(490,p)===994?-1:0;
+  const id=thirdHome(490,p)||northCourt(489,p);
+  const sign=id===997||id===990?1:id===994||id===986?-1:0;
   if(!sign)return;
-  const [a,b]=sign>0?[p[0],p[5]]:[p[6],p[11]],z=(a[1]+b[1])/2;
+  const [a,b]=sign>0?[p[0],p[5]]:id===986?[p[7],p[0]]:[p[6],p[11]],z=(a[1]+b[1])/2;
   const x=(a[0]+b[0])/2,w=Math.abs(a[1]-b[1])/2-.19;
   return {x,z,dx:0,dz:-sign,nx:sign,nz:0,sides:[w,w],width:w,bay:0,depth:2.49};
 }

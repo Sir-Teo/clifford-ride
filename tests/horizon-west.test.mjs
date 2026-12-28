@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import {buildLobby,lobbyIndex} from '../tower-entry.js';
+import {parkLift} from '../horizon-parking.js';
 import {shoreEntries} from '../shore-towers.js';
 import {horizonWest,horizonPortico,horizonGarden,horizonLift} from '../horizon-west.js';
 
@@ -92,7 +93,9 @@ test('stone paving follows all three oblique kerbs and the ride surface ends wit
     assert.equal(e.outline.length,17);
     if(e.name==='1座'){
       assert.equal(e.stair.length,5);
-      assert.equal(horizonLift(e,...point(e,8.71,5.5)),.065);
+      // The separate flight is now part of the planted north/south walks.
+      assert.equal(horizonLift(e,...point(e,8.71,5.5)),0);
+      assert.ok(parkLift(...point(e,8.71,4.5),W.ground)>.4);
       assert.equal(horizonLift(e,...point(e,8.71,6.99)),0);
     }
     for(const [u,d] of e.outline){
