@@ -10,7 +10,7 @@ import {compactQingyi,atQingyiDoor,qingyiDoorDetail} from '../qingyi-fronts.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]);
-const roofs=all.filter(t=>t.p.some(([,z])=>z>20));
+const roofs=all.filter(t=>t.p.some(([,z])=>z>49));
 
 function site(){
   const mesh={},boxes=[],text=[];
@@ -22,21 +22,22 @@ function site(){
 const first=[298,300,301,302,327,329,330,332,333];
 const east=roofs.filter(t=>t.p.some(([x])=>x> -310));
 
-test('一街 replaces exactly nine surveyed five-floor roofs and shares the 六街 plate sheet',()=>{
+test('一街 keeps the nine southern five-floor roofs and shares the 六街 plate sheet',()=>{
   const s=site();
   compactQingyi(s,all);
   const ids=[...first,369,370,371,372,398,399,400,408,409,411,413,415,416,419,420,440,
-    292,293,294,295,296,297,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,
-    320,321,322,323,324,325,326,336,337,339,340,341,343,344,345,346,347,348,349,350,
-    353,354,355,356,357,358,359,360,361,362,363,364,365,366,367,368,375,379,
-    387,388,389,390,391,392,394,395,396,397,401,402,403,404,405,406,
-    407,410,412,414,417,418,421,422,423,424,425,426,427,428,429,430,
-    431,432,433,434,435,436,437,438,439,441,442,443,444,445,446,447,
-    448,449,450,451,452];
+    292,293,294,295,296,297,299,303,304,305,306,307,308,309,310,311,312,
+    313,314,315,316,317,318,319,320,321,322,323,324,325,326,328,331,334,
+    335,336,337,339,340,341,343,344,345,346,347,348,349,350,353,354,355,
+    356,357,358,359,360,361,362,363,364,365,366,367,368,375,376,377,378,
+    379,380,381,382,383,384,385,386,387,388,389,390,391,392,393,394,395,
+    396,397,401,402,403,404,405,406,407,410,412,414,417,418,421,422,423,
+    424,425,426,427,428,429,430,431,432,433,434,435,436,437,438,439,441,
+    442,443,444,445,446,447,448,449,450,451,452,453,454,455,456];
   assert.deepEqual(s.tops.map(t=>t.bi),ids);
   assert.deepEqual(s.text,ids.flatMap(bi=>['祈福青怡'+data.buildings[bi][3].replace(/\d+栋$/,''),data.buildings[bi][3].match(/\d+/)[0]]));
   const sheet=s.mats.qingyiNumber.map.image;
-  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[1024,576,548]);
+  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[1024,640,636]);
   const plans=s.tops.slice(0,first.length);
   for(const t of plans){
     assert.deepEqual(t.p,W.pts(data.buildings[t.bi][4]));

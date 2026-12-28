@@ -35,14 +35,17 @@ function members(batch,striped=false){
   };
 }
 
-export function latticeFrame(W,x,z){
-  frame(W,members(W.buf('metal',x,z),true),z,x);
+export function latticeFrame(W,x,z,rise=0,bands=1){
+  return frame(W,members(W.buf('metal',x,z),true),z,x,rise,bands);
 }
 
-function frame({box,ground,walls},rod,z,x=median(z)){
+function frame({box,ground,walls},rod,z,x=median(z),rise=0,painted=1){
   const y=ground(x,z);
   const ridge=[[0,2.14],[3,1.98],[6.1,1.8],[9.2,1.62],[12.3,1.38],[15.4,1.18],
     [18.5,1.12],[21.6,1.05],[24.7,.98],[27.8,.9],[30.9,.81],[34,.67]];
+  // The south pair bridges a crest in the terrain grid. Keep the
+  // striped feet and arm spacing unchanged, extend the panels between.
+  if(rise)for(const p of ridge)p[0]+=rise*Math.max(0,Math.min(1,(p[0]-3)/12.4));
   const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
   const at=(i,j)=>{
     const [h,r]=ridge[i],[u,v]=corners[j%4];
@@ -59,16 +62,16 @@ function frame({box,ground,walls},rod,z,x=median(z)){
     }
     for(let i=1;i<ridge.length;i++){
       const p=at(i-1,j),q=at(i,j),r=at(i-1,j+1),s=at(i,j+1);
-      const bands=i===1?5:0;
+      const bands=i<=painted?5:0;
       rod(p,q,.096,.13,bands);
-      rod(q,s,.063,.127,i===1?1:0);
+      rod(q,s,.063,.127,bands?1:0);
       rod(p,s,.047,.106,bands);
       rod(r,q,.047,.102,bands);
     }
   }
   const ends=[];
   for(const side of [-1,1])for(let i=0;i<6;i++){
-    const h=y+15.4+i*3.1;
+    const h=y+rise+15.4+i*3.1;
     const tip=[x+side*(4.09-.15*i),h,z];
     for(const j of side<0?[1,2]:[0,3]){
       const a=at(i+5,j);
@@ -86,7 +89,7 @@ function frame({box,ground,walls},rod,z,x=median(z)){
 // A wire falls below a pixel at the far end of the block. A mipmapped
 // coverage strip keeps it from breaking into dots against the sky. Winding
 // faces down, so front-face shadow maps ignore the transparent margin.
-function wireBatch({mats,buf}){
+function wireBatch({mats,buf},x,z){
   if(!mats.fuyiWire){
     const data=new Uint8Array(32*4);
     for(let i=0;i<32;i++)data.set([255,255,255,i>=14&&i<18?245:0],4*i);
@@ -96,15 +99,18 @@ function wireBatch({mats,buf}){
     mats.fuyiWire=new MeshStandardMaterial({map,color:0x404340,roughness:.81,
       side:DoubleSide,shadowSide:FrontSide,transparent:true,depthWrite:false});
   }
-  return buf('fuyiWire',-487,-690);
+  return buf('fuyiWire',x,z);
 }
 
 function span(W,rod){
-  const wires=wireBatch(W);
-  const edge=([x,y,z],d)=>[x+d,y,z];
   const towers=stations.map(z=>frame(W,rod,z));
-  for(let k=1;k<towers.length;k++)for(let i=0;i<towers[k].length;i++){
-    const north=towers[k-1],south=towers[k];
+  for(let k=1;k<towers.length;k++)wireSpan(W,towers[k-1],towers[k],-487,-690);
+}
+
+export function wireSpan(W,north,south,x0,z0){
+  const wires=wireBatch(W,x0,z0);
+  const edge=([x,y,z],d)=>[x+d,y,z];
+  for(let i=0;i<north.length;i++){
     const [x,y,z]=north[i],[X,Y,Z]=south[i];
     let a=north[i];
     for(let j=1;j<=24;j++){

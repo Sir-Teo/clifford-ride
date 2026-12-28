@@ -22,8 +22,9 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const offset=(i+20-tenth)%20,service=offset<5?offset:undefined;
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
-    // The wide elevation is edge 0 even when the stair faces the other way.
-    const shoulders=!!start&&i===0,wingEdge=start&&i>=start&&i<start+5?11+i-start:undefined;
+    // The wide elevation is edge 0 except on the rotated 一街10栋 ring.
+    const shoulders=start!==undefined&&i===(start===0?15:0);
+    const wingEdge=i>=start&&i<start+5?11+i-start:undefined;
     const firstBack=first&&firstGarden(x,z,X,Z);
     const gallery=firstBack&&qingyi.cx< -320;
     const pair=firstBack&&p.length===16&&i===0;
@@ -122,7 +123,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
     return;
   }
   if(plan.wingEdge||plan.shoulders||plan.twelve&&(plan.principal||plan.edge>=11)){
-    twelveWing(plan.wingEdge??plan.edge,{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,
+    twelveWing(plan.wingEdge??(plan.shoulders?0:plan.edge),{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,
       fits,pair:plan.twelve?undefined:bi});
     if(!plan.principal&&!plan.shoulders)return;
   }else if(L>2){

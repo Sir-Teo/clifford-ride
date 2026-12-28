@@ -24,9 +24,11 @@ function point(B,i){return Array.from(B.P.subarray(3*i,3*i+3))}
 const s=site();
 compactQingyi(s,adjacent);
 test('only the two ends beside the 十街 parking row get the special recesses',()=>{
-  assert.deepEqual(s.tops.map(t=>t.bi),[375,379]);
-  assert.deepEqual(s.text,['祈福青怡十街','10','祈福青怡十街','12']);
-  for(const t of s.tops){
+  assert.deepEqual(s.tops.map(t=>t.bi),[375,376,379,382]);
+  const selected=s.tops.filter(t=>tenthStart(t.p,t.qingyi)!==undefined);
+  assert.deepEqual(selected.map(t=>t.bi),[375,379]);
+  assert.deepEqual(s.text,['祈福青怡十街','10','祈福青怡十街','8','祈福青怡十街','12','祈福青怡十街','16']);
+  for(const t of selected){
     assert.equal(t.walkup.edge,15);
     assert.equal(tenthStart(t.p,t.qingyi),t.bi===375?8:18);
     assert.ok(t.p.every(([x,z])=>W.inside(estate,x,z)));

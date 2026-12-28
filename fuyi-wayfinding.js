@@ -44,14 +44,27 @@ export function crossingFurniture({sign,box,cyl,ground,solid}){
         {draw:arrow(n,face),streetPlate:true,pixelsPerMetre:162,glow:.048});
     }
   }
-  const x=-501.02,z=233.39,y=ground(x,z);
+  stopBoard({cyl,ground,box,sign,solid},-501.02,233.39);
+  const post=markers({box,cyl,ground,solid});
+  for(let j=-2;j<=2;j++)post(-484.54+j*1.826,226.63);
+  for(const d of [226.27,236.37])post(-498.36,d);
+  for(let j=0;j<10;j++){
+    const x=-497.86,z=226.75+j*1.016;
+    box('plain',x,ground(x,z)+.162,z,1.66,.006,.093,'#caa557',-.671);
+  }
+}
+
+export function stopBoard({cyl,ground,box,sign,solid},x,z){
+  const y=ground(x,z);
   cyl('metal',x,y-.04,z,.021,1.98,'#888578',8);
   box('metal',x,y+1.498,z,.039,.491,.622,'#858479');
   sign('',x+.021,y+1.746,z,Math.PI/2,.619,.486,{draw:stop,streetPlate:true,glow:.048});
   solid(x,z,.114,.114);
+}
 
+export function markers({box,cyl,ground,solid}){
   const dark='#2d2b28',gold='#d39e39';
-  function post(x,z){
+  return function post(x,z){
     const y=ground(x,z)+.148;
     box('metal',x,y,z,.322,.135,.322,dark);
     for(const s of [-1,1]){
@@ -60,11 +73,5 @@ export function crossingFurniture({sign,box,cyl,ground,solid}){
     }
     for(let k=0;k<6;k++)cyl('metal',x,y+.135+.128*k,z,.044,.128,k%2?dark:gold,8);
     solid(x,z,.322,.322);
-  }
-  for(let j=-2;j<=2;j++)post(-484.54+j*1.826,226.63);
-  for(const d of [226.27,236.37])post(-498.36,d);
-  for(let j=0;j<10;j++){
-    const x=-497.86,z=226.75+j*1.016;
-    box('plain',x,ground(x,z)+.162,z,1.66,.006,.093,'#caa557',-.671);
-  }
+  };
 }

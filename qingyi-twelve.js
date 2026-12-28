@@ -16,6 +16,7 @@ export function atTwelve(p,site){
 // doorway side and *all* offsets from it. Keep the photographed 12栋 fit
 // separate from these estimates. See docs/qingyi-wings.md.
 const pairs=new Map([
+  ['一街10栋',[-3592,352,15,0]],['十街15栋',[-4559,-5239,8,11]],
   // Three flanks along 青怡路 and both east ends facing the kettle.
   ['五街9栋',[-3029,-1454,8]],['五街16栋',[-3438,-1829,0]],['五街11栋',[-3444,-1443,8]],
   ['六街7栋',[-3729,-2202,8]],['六街10栋',[-3728,-2611,0]],
@@ -35,7 +36,10 @@ const pairs=new Map([
 export function wingStart(p,site){
   if(site?.shape!=='notched'||p?.length!==16)return;
   const row=pairs.get(site.address);
-  if(!row||site.frontEdge!==row[2]||p[0][0]!==row[0]/10||p[0][1]!==row[1]/10)return;
+  if(!row||site.frontEdge!==row[2])return;
+  // 一街10栋 starts at the SE corner, one corner after the usual SW.
+  if(row[2]===15)p=[p[15],...p.slice(0,15)];
+  if(p[0][0]!==row[0]/10||p[0][1]!==row[1]/10)return;
   // Resolve the small rotation of the long wall at 五街11栋 before
   // comparing its corners in the same 20 cm tolerance as the other ends.
   const a=Math.atan2(p[1][1]-p[0][1],p[1][0]-p[0][0])-

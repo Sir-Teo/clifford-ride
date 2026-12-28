@@ -14,7 +14,7 @@ async function check(){
     b.type==='building'&&district(b.x,b.z)==='青怡居');
   assert.equal(homes.length,166);
   const garden=all.filter(b=>b.approach);
-  assert.equal(garden.length,90);
+  assert.equal(garden.length,160);
   const starts=[...homes,...garden].map(b=>{
     const [u,v]=b.approach||[b.x,b.z];
     const {x,z,h}=ridePoint(map.mapRoads,u,v,b.entrance,b.turnAround);

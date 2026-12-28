@@ -1063,6 +1063,10 @@ function streets(compact=false){
       if(W.D.qiNorth&&qiNorthLift(x,z))continue;
       if(W.D.qiRim&&rimLift(x,z))continue;
       if(W.D.qiWest&&qiWestLift(x,z))continue;
+      // The signed opening and hooded bin replace a random bench
+      // on the median and a generic bin pair at the corner.
+      if(W.D.fuyiCourt&&(x> -488&&x< -480&&z>341&&z<363||
+        x> -502&&x< -494&&z>357&&z<366))continue;
       if(W.D.qiSecond&&secondLift(x,z))continue;
       if(W.D.qiCircle&&qiCircleBay(x,z))continue;
       if(W.D.qiVerge&&vergeBay(x,z))continue;

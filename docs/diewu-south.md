@@ -4,7 +4,7 @@ The stair entrances of ten six-storey sections face the path on the north. Their
 
 ## Roof and street evidence
 
-The numbers below are indices in the building export. There is no surveyed correspondence to street addresses.
+The numbers below are indices in the building export. The [map address table](kangyi-map.md) now links those indices to the OpenStreetMap address tags. Individual signs remain unconfirmed.
 
 | West to east | Visible evidence and interpretation |
 | --- | --- |

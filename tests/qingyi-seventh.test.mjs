@@ -4,7 +4,7 @@ import {Texture} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import all from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
-import {hasSeventhFinish} from '../qingyi-courts.js';
+import {hasCourtFinish} from '../qingyi-courts.js';
 import {planDiewuDoors} from '../diewu-doors.js';
 import {wingStart} from '../qingyi-twelve.js';
 import {qingyiLanes,qingyiSite} from '../qingyi-site.js';
@@ -160,9 +160,9 @@ test('the four 七街 colour patches follow both roof datums and avoid service r
   qingyiDoorDetail(full,s.tops);
   assert.deepEqual(s.tops.map(t=>t.bi),ids);
   for(const {bi,p,qingyi} of s.tops){
-    assert.ok(hasSeventhFinish(bi,p,qingyi,W.inside));
-    assert.ok(!hasSeventhFinish(bi,p.with(0,[-320,-401]),qingyi,W.inside));
-    assert.ok(!hasSeventhFinish(bi,p,{...qingyi,address:'七街9栋'},W.inside));
+    assert.ok(hasCourtFinish(bi,p,qingyi,W.inside));
+    assert.ok(!hasCourtFinish(bi,p.with(0,[-320,-401]),qingyi,W.inside));
+    assert.ok(!hasCourtFinish(bi,p,{...qingyi,address:'七街9栋'},W.inside));
   }
   const bands=(mesh,offset)=>{
     const {P,nv}=mesh.plain,spans=[];

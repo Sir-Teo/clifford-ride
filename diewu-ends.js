@@ -114,8 +114,17 @@ function shell(W,id,{p,lo,top}){
   p.forEach((a,i)=>face(a,p[(i+1)%p.length]));
 }
 
+// The short southern pads end in the garden. Route from the longer
+// north path to its own lane, including the unnamed lane north of 三街.
+export function endApproach(id){
+  if(!endIds.includes(id))return;
+  const [x]=gate(id);
+  if(id===966)return {x,z:610.95,road:489};
+  if(id===993)return {x,z:649.77,road:490};
+  return {x,z:id===1063?273.47:274.93,road:484};
+}
 function approach({ground,buf},id){
-  const [x,z]=gate(id),east=id===1063;
+  const {x,z:start}=endApproach(id),z=gate(id)[1],east=id===1063;
   const Q=buf('pave',x,z);
   function pad(x0,x1,z0,z1){
     const point=(a,b)=>[a,ground(a,b)+.057,b],steps=Math.ceil(z1-z0);
@@ -128,12 +137,12 @@ function approach({ground,buf},id){
   if(id===966||id===993){
     const [u,v]=id===966?[-437.246,629.546]:[-174.646,668.646];
     pad(u-1.19,u+1.19,v-.1,v+1.74);
-    pad(x-1.26,x+1.26,id===966?610.95:649.77,z+.09);
+    pad(x-1.26,x+1.26,start,z+.09);
     return;
   }
   const [u,v]=east?[-176.77,294.48]:[-438.42,296.48];
   pad(u-1.19,u+1.19,v-.12,v+1.74);
-  pad(x-1.26,x+1.26,east?273.47:274.93,east?278.24:z+.09);
+  pad(x-1.26,x+1.26,start,east?278.24:z+.09);
   if(east)for(let i=0;i<6;i++)pad(-185.4+i*2.1,-183.3+i*2.1,278.24,281.7);
 }
 

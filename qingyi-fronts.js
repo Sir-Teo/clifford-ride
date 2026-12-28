@@ -1,6 +1,7 @@
 import {addTenthEnds,tenthBack} from './qingyi-tenth-ends.js';
-import {addCourtRings,courtReturn,longHood,seventhFinish} from './qingyi-courts.js';
+import {addCourtRings,courtReturn,longHood,courtFinish} from './qingyi-courts.js';
 import {atTwelve,wingStart,twelvePorch,galleryInset} from './qingyi-twelve.js';
+import {hillsideBase} from './hillside-base.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
 // Gate, circle and interior 青怡居 housing, including the western courts.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
@@ -55,14 +56,14 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
        W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
        W.D.qiNorth&&x> -462&&z> -358&&z< -292||
        W.D.qiTurn&&x> -462&&z> -512&&z< -368||
-       W.D.qiTenth&&x> -355&&x< -275&&z> -584&&z< -549||
+       W.D.qiTenth&&x> -462&&z> -584&&z< -518||
        W.D.qiSecond&&x> -462&&z> -282&&z<6)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
   const items=W.D.items;
   const porch=planDiewuDoors(nearby,{...W,items});
-  // Keep the individually fitted rows together on the atlas. Seven private
+  // Keep the individually fitted rows together on the atlas. Nine private
   // courts share this same sheet, materials and door batches.
   const plans=nearby.filter(o=>o.walkup&&!o.court);
   for(const t of nearby)if(t.court&&t.walkup)plans.push(t);
@@ -123,12 +124,15 @@ export function compactWalkupShell(W,t,roofBuilder){
     const P=(s,y,d=0)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d],n=[-dz,0,dx];
     const panel=(M,l,r,y,Y,d,c,id,shade)=>M.quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),n,
       M===Q?[[0,0],[(r-l)/3,0],[(r-l)/3,(Y-y)/3],[0,(Y-y)/3]]:uv,c,id,shade);
-    if(t.tenth&&i>=3&&i<=7){
+    if(t.tenth&&i>=t.tenth[0]&&i<=t.tenth[1]){
       tenthBack({Q,buf,lin,ground},t,i,{cx,cz,L,P,n});
       continue;
     }
     const low=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2))-.4;
     panel(Q,0,L,low,hi,0,stone);
+    // Follow the landing below the first full floor at 十街's eastern end.
+    if(t.qingyi?.street==='青怡十街'&&plan.principal&&hi-t.walkup.y>1.25)
+      hillsideBase({buf,lin,ground},{a,b,hi,elevation:plan,stone});
     if(t.court&&!plan.principal&&!plan.shoulders&&!plan.wingEdge&&plan.service===undefined){
       courtReturn({Q,buf,cx,cz,P,L,n,tint,trim,top,hi,i,bi,plan});
       continue;
@@ -210,8 +214,8 @@ export {details as qingyiTrim};
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,
 // stepped balcony edges and condensers beside the stair at several levels.
 function details(W,{walkup:e,lo,p,qingyi,top},bi,court,compact=false){
-  const {buf,box,fits,mats,night}=W,pair=wingStart(p,qingyi);
-  const wide=atTwelve(p,qingyi)||pair&&e.edge===0;
+  const {buf,box,fits,mats,night}=W,pair=wingStart(p,qingyi)!==undefined;
+  const wide=atTwelve(p,qingyi)||pair&&(e.edge===0||e.edge===15);
   const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
   const n=[nx,0,nz],P=(u,y,d)=>[x+dx*u+nx*d,y,z+dz*u+nz*d];
   const plate=buf('metal',x,z),Q=buf('plain',x,z);
@@ -288,7 +292,7 @@ function details(W,{walkup:e,lo,p,qingyi,top},bi,court,compact=false){
   // Omit the separate per-picket finials and balcony underside beads.
   if(court){
     // Full roofs sit 95 cm below the parapet. Compact lids are flush.
-    seventhFinish(W,Q,bi,p,qingyi,top+(compact?.027:-.923));
+    courtFinish(W,Q,bi,p,qingyi,top+(compact?.027:-.923));
     if(qingyi.shape==='long')longHood({Q,box,P,n,e,angle,lo,diamond});
     return;
   }

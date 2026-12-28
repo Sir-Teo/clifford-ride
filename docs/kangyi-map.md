@@ -1,24 +1,31 @@
-# Finding the garden entrances at 康怡居
+# Finding the garden entrances at 康怡居 and 蝶舞轩
 
 [Open the map](../index.html#explore/-288.6/621.3/4.2) and search for **康怡三街12栋**, **康怡居三街12号** or **Kangyi 3-12**. The pin stays on the house. The bike starts beside the fitted garden path on the parallel lane. **Kangyi 2-26** and **Diewu 7-11** demonstrate two entrances on named streets.
 
 ## Address evidence
 
-The game uses the outlines from the [building ledger](footprint-sources.md). The original export omitted house numbers on these 90 homes. [The map builder](../tools/pages/kangyi.mjs) joins the street and house number tags from [OpenStreetMap changeset 171611383](https://www.openstreetmap.org/changeset/171611383) to the same source ways. These are map records. Independent checks of every doorplate and stair position remain open.
+The game uses the outlines from the [building ledger](footprint-sources.md). The original export omitted house numbers on these 160 buildings. [The map builder](../tools/pages/kangyi.mjs) joins the street and house number tags from [OpenStreetMap changeset 171611383](https://www.openstreetmap.org/changeset/171611383) to the same source ways. These are map records. Independent checks of every doorplate and stair position remain open.
 
 | Address street | Buildings | Example source |
 | --- | ---: | --- |
 | 康怡一街 | 16 | [7](https://www.openstreetmap.org/way/1427835417) |
 | 康怡二街 | 20 | [26](https://www.openstreetmap.org/way/1427835466) |
-| 康怡三街 | 18 | [12](https://www.openstreetmap.org/way/1427835453) |
+| 康怡三街 | 20 | [12](https://www.openstreetmap.org/way/1427835453) |
 | 康怡五街 | 18 | [19](https://www.openstreetmap.org/way/1427835438) |
 | 康怡六街 | 6 | [1](https://www.openstreetmap.org/way/1427835491) |
 | 康怡径 | 4 | [2](https://www.openstreetmap.org/way/1427835497) |
-| 蝶舞七街 | 8 | [11](https://www.openstreetmap.org/way/1427835501) |
+| 蝶舞七街 | 18 | [11](https://www.openstreetmap.org/way/1427835501) |
+| 蝶舞八街 | 20 | [2](https://www.openstreetmap.org/way/1427835530) |
+| 蝶舞九街 | 20 | [20](https://www.openstreetmap.org/way/1427835576) |
+| 蝶舞十街 | 18 | [2](https://www.openstreetmap.org/way/1427835569) |
 
-All 90 rings lie inside the estate and the mapped 康怡居 area. The eight on 蝶舞七街 retain that address despite the zone line. The game's six-floor estimate follows the [ground photographs and aerial comparison](kangyi-evidence.md). Some source ways list four floors. Search marks the model height as approximate.
+All 160 outlines are inside the estate and the map polygon labelled 康怡居. The address tags use 蝶舞 on 76 of them. The street names take precedence over the broad district label. The six-floor estimate for the 156 residential models follows the [ground photographs and aerial comparison](kangyi-evidence.md). Some source ways list four floors. Search marks the model height as approximate.
 
 [The two sixth-street rows](../index.html#explore/-420/479/4.9) contain one unresolved duplication. The [southern block](https://www.openstreetmap.org/way/1427835492) and the [northern block](https://www.openstreetmap.org/way/1427835495) both carry 6 in the source. **Kangyi 6-6** lists both. Select **Kangyi 6-6 North** or **康怡六街6栋（南排）** to distinguish them. These qualifiers describe their relative position. Neither is part of the posted address.
+
+## Four exceptions with louvres
+
+The map identifies [康怡三街1栋 and 26栋](kangyi-ends.md) and [蝶舞八街2栋 and 26栋](diewu-ends.md). Their use remains uncertain. These four buildings have lower roofs and four bands of grilles. The entrances use the north path to the closest lane. Only a small landing is visible on the south side. Search for **Diewu 8-2** to see the [east building](../index.html#explore/-181.7/288/4.6) or **康怡三街26号** for the [west building](../index.html#explore/-442.2/623.2/4.6).
 
 ## How the bike finds the right side
 

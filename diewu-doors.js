@@ -1,3 +1,4 @@
+import {kangyiGardenId} from './diewu-site.js';
 import {slotReach} from './kangyi-slots.js';
 import {gardenReach,eastGarden} from './kangyi-north.js';
 import {southTenth,fittedCourt} from './diewu-south.js';
@@ -54,7 +55,8 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
-    const extend=t.diewu?.slotRow||t.diewu?.firstRow||t.diewu?.northRow||t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
+    const gardenId=kangyiGardenId(t.diewu);
+    const extend=gardenId||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
     const radius=sitePlan.garden?24:t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
     const edges=sitePlan.inset&&!sitePlan.garden?[sitePlan.firstRow?0:23]:sitePlan.frontEdges||[sitePlan.frontEdge];
@@ -66,6 +68,8 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
       // Keep the outer cells available for corner window stacks.
       const margin=L>9?1:0;
       for(let bay=margin;bay<count-margin;bay++){
+        const porch=t.diewu?.porch;
+        if(porch&&(porch.edge!==edge||porch.bay!==bay))continue;
         const s=(bay+.5)*width,x=X+dx*s,z=Z+dz*s;
         const at=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
         const entry={edge,bay,x,z,width,dx,dz,nx,nz};
@@ -146,7 +150,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
     }
     // Keep the setback of the original iron fence when lengthening
     // only the last 35 cm of pavement up to the opening in the kerb.
-    if(best&&(t.diewu?.slotRow||t.diewu?.third||t.diewu?.northRow||t.diewu?.firstRow))best.gardenDepth=best.depth-.35;
+    if(best&&gardenId)best.gardenDepth=best.depth-.35;
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
   }

@@ -26,3 +26,5 @@ The lower floors behind the palms, the sill and tray dimensions, the continuatio
 All new fittings sit inside the district as well as 祈福新邨. The entire original footprint of 10栋 is more than 206 m inside the estate. Its northernmost metre extends past the district outline but remains behind the fence. The compact version retains the ordinary wall panels there. The 12栋 footprint is over 159 m inside the estate and wholly inside 青怡居.
 
 The [building checks](../tests/qingyi-tenth-ends.test.mjs) verify the two rings, the five connected faces of each recess, the separate window and condenser positions, the roof joins and the single-room window texture. Three riding lines per entrance connect the passage to the doorway in both directions.
+
+See [the remaining 15 entrances on 十街](qingyi-outer.md), including the exposed west end.

@@ -82,7 +82,9 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
       ['康怡居三街12号','Kangyi 3rd St · 12',-290.415,606.4],
       ['Kangyi 6-6 North','Kangyi 6-6 North',-421.6,441.045],
       ['康怡六街6栋（南排）','Kangyi 6-6 South',-425.684,483.143],
-      ['Diewu 7-11','Diewu 7th St · 11',-387.183,403.604]
+      ['Diewu 7-11','Diewu 7th St · 11',-387.183,403.604],
+      ['蝶舞八街2栋','Diewu 8th St · 2',-183.322,269.55],
+      ['蝶舞轩九街20号','Diewu 9th St · 20',-389.5,185.422]
     ]){
       await p.fill('#mapSearch',name);
       await p.keyboard.press('Enter');

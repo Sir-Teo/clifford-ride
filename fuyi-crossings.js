@@ -8,10 +8,11 @@ export function schoolTurn(roads){
 }
 
 export const courtStripes=[[649,976.94],[224,735.702]];
+export const exitStripes=[[649,1231.64],[224,481.002]];
 export const middleStripes=[[649,1103.54],[224,609.1]];
 // Flush shoulders. Neither end of this crossing lands on the
 // raised pavement used by generic walkers and warning tiles.
-export const middleStripe=(road,d)=>middleStripes.some(([i,s])=>i===road.i&&d===s);
+export const middleStripe=(road,d)=>[...middleStripes,...exitStripes].some(([i,s])=>i===road.i&&d===s);
 export function courtRoads(roads){
   return schoolTurn(roads)&&roads[649].p[14]?.join()==='-492.9,115.7'&&
     northTurn(roads[224])&&roads[461]?.p[0]?.join()==='-492.9,115.7';
@@ -28,11 +29,16 @@ export function fuyiSouth(roads){
 export function fuyiCrossings(roads,crossings){
   if(!fuyiSouth(roads))return;
   if(courtRoads(roads)){
-    // A westbound arrow occupies the mouth of the gate drive. The
-    // photographed pair of crossings is on the main carriageways.
+    // Both short drives carry an outward-pointing arrow. The
+    // paired crossings continue across the main carriageways.
     const drive=roads[461],sites=crossings.get(drive);
-    if(sites?.[0]===9.7)crossings.set(drive,sites.slice(1));
-    for(const [i,d] of [...courtStripes,...middleStripes]){
+    const exit=drive.p.slice(-3).join()==='-505.8,354.7,-492.2,353.3,-476.2,354.7';
+    if(sites?.[0]===9.7){
+      const keep=sites.slice(1).filter(d=>!exit||d!==drive.len-9.7);
+      if(keep.length)crossings.set(drive,keep);
+      else crossings.delete(drive);
+    }
+    for(const [i,d] of [...courtStripes,...middleStripes,...(exit?exitStripes:[])]){
       const r=roads[i];
       crossings.set(r,[...crossings.get(r)??[],d]);
     }

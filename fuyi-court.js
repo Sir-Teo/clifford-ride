@@ -1,38 +1,43 @@
 // South of 绿怡南路. The later overheads show two rows at right angles
 // to the old parallel spaces. Keep the masonry box around the mast.
 // See docs/fuyi-court.md and docs/fuyi-wayfinding.md for dates and qualifications.
+import {streetCastings} from './street-castings.js';
 import {at} from './road-surface.js';
 
 const median=z=>-484.89+(z-100)*.0028;
-export const courtTower=[median(153),153];
+export const courtTower=[median(153),153],exitTower=[median(380),380];
 // One character per bay. Dots mark gaps in occupancy, not a route.
 // The clear space at the north end meets the school zebra.
 const blocks=[
   [113.15,'wbwws.wwsdw.w','ww.d..s..w.ww'],
   [159.18,'swbw.swww.sdwww.w','.s.wd..sw.w...b.s'],
   [204.19,'ww..w.s','wds..ww'],
-  [239.15,'w.s.wwb.w.d.www.s.bww..wwwsd..w.swdw..','..w..sw.d.w.s.ww.b.dww.s.ws..swdw.w..d']
+  [239.15,'w.s.wwb.w.d.www.s.bww..wwwsd..w.swdw..','..w..sw.d.w.s.ww.b.dww.s.ws..swdw.w..d'],
+  [366.95,'s.w','w.s'],
+  [386.2,'w...ds','s.w.d.']
 ];
 const tones={w:[.72,.71,.662],s:[.324,.346,.34],b:[.064,.119,.224],d:[.034,.036,.041]};
 const pitch=2.61;
-const shoulders=[[649,996,1212],[224,498,729]];
+const shoulders=[[649,996,1212],[224,498,729],[649,1233,1278],[224,435,480]];
 const western=z=>-492.9+Math.max(0,z-115.7)*.7/237.6;
 const eastern=z=>-476.9+(z-90.2)*.7/264.5;
 const left=[[129.1,'w'],[135.3,'s'],[141.5,'d'],[147.7,'w'],[160.1,'d'],[172.5,'s'],[178.7,'s'],[184.9,'d'],[197.3,'w'],
   [205.8,'s'],[216.7,'w'],[244.4,'s'],[250.6,'b'],[256.8,'w'],[269.2,'d'],[275.4,'w'],
-  [281.6,'w'],[294,'s'],[300.2,'s'],[312.6,'b'],[318.8,'w'],[331.2,'s']];
+  [281.6,'w'],[294,'s'],[300.2,'s'],[312.6,'b'],[318.8,'w'],[331.2,'s'],[388.2,'s'],[395.8,'d']];
 const right=[[117.2,'s'],[123.4,'w'],[129.6,'d'],[142,'w'],[166.8,'s'],
   [213.2,'w'],[219.4,'d'],[247.7,'w'],[253.9,'d'],[260.1,'w'],[266.3,'s'],[278.7,'w'],
-  [284.9,'d'],[291.1,'w'],[297.3,'b'],[303.5,'s'],[322.1,'w'],[328.3,'s'],[334.5,'w']];
+  [284.9,'d'],[291.1,'w'],[297.3,'b'],[303.5,'s'],[322.1,'w'],[328.3,'s'],[334.5,'w'],[369.4,'w'],[388.9,'s']];
 const lamps=new Map([
   [1029,[-4876,1094]],[1669,[-4875,1571]],[1836,[-4819,1576]],
   [1349,[-4994,1349]],[1989,[-4992,1989]],[1196,[-4819,1095]],[1515,[-4703,1515]],
   [2155,[-4701,2155]],[2795,[-4699,2795]],[2629,[-4990,2629]],[3269,[-4988,3269]],
-  [2309,[-4873,2241]],[2476,[-4816,2483]],[2949,[-4871,2953]],[3116,[-4815,3109]]
+  [2309,[-4873,2241]],[2476,[-4816,2483]],[2949,[-4871,2953]],[3116,[-4815,3109]],
+  [3589,[-4870,3632]],[3909,[-4987,3909]]
 ]);
 
 export function courtPlan(D){
-  if(!D.fuyiSchool||D.fuyiCourt||D.roads[461]?.[5]?.slice(0,4).join()!=='-4929,1157,-5116,1175')return D;
+  if(!D.fuyiSchool||D.fuyiCourt||D.roads[461]?.[5]?.slice(0,4).join()!=='-4929,1157,-5116,1175'||
+    D.roads[461][5].slice(-6).join()!=='-5058,3547,-4922,3533,-4762,3547')return D;
   const paint=new Map(D.qiBays.paint),cars=[],line=[];
   function car(x,z,angle,colour,i){
     const t=[Math.round(x*10),Math.round(z*10),4,angle];
@@ -58,8 +63,8 @@ export function courtPlan(D){
     // Clearing the spurious gate zebra would expose an old car on its
     // approach. Use the template here without consuming a paint draw.
     if(k===4&&x===-5080&&z===1199)return cars[n++];
-    if(z<970||z>3425||x< -5050||x> -4670)return t;
-    if(k===4&&((x>=-4891&&x<=-4886)||(x>=-4731&&x<=-4726))){
+    if(z<970||z>4052||x< -5050||x> -4670)return t;
+    if(k===4&&((x>=-4891&&x<=-4885)||(x>=-4731&&x<=-4726))){
       const q=cars[n++];paint.get(q).samplePaint=true;
       return q;
     }
@@ -67,6 +72,11 @@ export function courtPlan(D){
     // Keep the mature outer trees. Move planted templates from the
     // former wide median to the green banks either side of the road.
     if(k<3){
+      // Preserve the mature banks, clearing the kiosk's projecting
+      // lid and the signed footway on the west side of the exit.
+      if(x===-5024&&z===3479)return [-5041,3469,k,a];
+      if(x===-5010&&z===3481)return [-5011,3465,k,a];
+      if(x===-4981&&z===3602)return [-5012,3629,k,a];
       if(x> -4890&&x< -4800){
         if(k<2)return [-4669,z,k,a];
         // Keep all three hedge strips off the one-way mouth at 461.
@@ -79,7 +89,7 @@ export function courtPlan(D){
     }
     return t;
   });
-  if(n!==35)return D;
+  if(n!==37)return D;
   items.push(...cars.slice(n));
   return {...D,items,qiBays:{...D.qiBays,paint},fuyiCourt:{cars,line}};
 }
@@ -95,16 +105,17 @@ export function courtBeds({box,ground}){
 }
 
 export function courtCut(r,x,z){
-  return z>108&&z<341&&(r.i===649&&x> -489||r.i===224&&x< -480);
+  if(r.i===461&&x> -497.1&&z>344)return true;
+  return z>108&&z<405&&(z<349||z>359)&&(r.i===649&&x> -489||r.i===224&&x< -480);
 }
 export function courtStep(i,d){
   for(const [id,a,b] of shoulders)if(i===id&&d>a&&d<b)return 1.64*Math.min(1,(d-a)/3,(b-d)/3);
   return 0;
 }
 export function courtLift(x,z){
-  if(z<106||z>343||x< -501||x> -466)return 0;
+  if(z<106||z>406||x< -501||x> -466)return 0;
   const v=x-median(z);
-  if(Math.abs(v)<3.35&&z>=107&&z<=342)return .148;
+  if(Math.abs(v)<3.35&&z>=107&&z<=405)return .148;
   const o=v<0?western(z)-x:x-eastern(z);
   if(o<4.69)return 0;
   const step=v<0?courtStep(649,873.04+z):courtStep(224,839.6-z);
@@ -113,7 +124,7 @@ export function courtLift(x,z){
   return 0;
 }
 
-export function courtPaving({ground,buf,lin},r){
+export function courtPaving({ground,buf,lin,mats},r,surface){
   const up=[0,1,0],stone=lin('#b9b7ac'),white=lin('#e8e3d8');
   const p=(x,z,h)=>[x,ground(x,z)+h,z];
   const slab=(b,pts,c)=>b.quad(...pts,up,pts.map(([x,,z])=>[x*.31,z*.31]),c);
@@ -127,6 +138,10 @@ export function courtPaving({ground,buf,lin},r){
       corner(d+3,4.7+courtStep(id,d+3)),corner(d+3,4.67)],stone);
   }
   if(r.i!==649)return;
+  // The covers form a triangle in the western carriageway. The
+  // smaller grate is at the corner of the 461 turn.
+  if(surface)streetCastings(r,surface,buf,[[1221.09,4.26]],mats.laneIron?
+    [[1217.85,2.96],[1219.67,-.96],[1223.05,1.33]]:[]);
   const point=(v,z,h)=>p(median(z)+v,z,h);
   function bar(v,V,z){
     const B=buf('plain',median(z)+v,z),q=(x,d)=>point(x,z+d,.168);
@@ -137,13 +152,13 @@ export function courtPaving({ground,buf,lin},r){
   }
   // Continue the crossing across the flat median, up to the last
   // stripe painted on each carriageway. Leave the 2017 posts north.
-  const stripe=buf('plain',median(230.5),230.5);
-  for(let j=-3;j<=3;j++){
+  for(const z of [230.5,358.6])for(let j=-3;j<=3;j++){
+    const stripe=buf('plain',median(z),z);
     const a=j*.95-.225,b=j*.95+.225;
-    slab(stripe,[point(a,232.1,.162),point(b,232.1,.162),point(b,228.9,.162),point(a,228.9,.162)],lin('#c7c3b9'));
+    slab(stripe,[point(a,z+1.6,.162),point(b,z+1.6,.162),point(b,z-1.6,.162),point(a,z-1.6,.162)],lin('#c7c3b9'));
   }
-  for(let i=0;i<119;i++){
-    const z=107+1.98*i,Z=Math.min(342,z+1.98),B=buf('lane',median(z),z);
+  for(let z=107;z<405;z+=1.98){
+    const Z=Math.min(405,z+1.98),B=buf('lane',median(z),z);
     for(const v of [-3.35,0])slab(B,[point(v,Z,.148),point(v+3.35,Z,.148),
       point(v+3.35,z,.148),point(v,z,.148)],stone);
   }

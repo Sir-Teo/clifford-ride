@@ -1,17 +1,19 @@
 import {crossingFurniture} from './fuyi-wayfinding.js';
-import {courtTower,courtBeds} from './fuyi-court.js';
-import {latticeFrame} from './fuyi-fittings.js';
+import {exitFurniture} from './fuyi-span.js';
+import {courtTower,exitTower,courtBeds} from './fuyi-court.js';
+import {latticeFrame,wireSpan} from './fuyi-fittings.js';
 import {trafficDisc} from './garden-traffic.js';
 
 // The concrete surround is visible below the alternating bands of the
 // tower. Reuse the tapered frame from farther north on this same road.
-function mast(W){
-  const {box,solid,ground}=W,[x,z]=courtTower,y=ground(x,z);
-  latticeFrame(W,x,z);
+function mast(W,[x,z]){
+  const {box,solid,ground}=W,y=ground(x,z);
+  const south=z===exitTower[1];
+  const tips=latticeFrame(W,x,z,4.2,south?2:1);
   for(const s of [-1,1]){
     const a=x+s*2.81,b=z+s*3.14;
-    box('plain',a,y-.11,z,.141,1.08,6.4,'#756f62');
-    box('plain',x,y-.11,b,5.56,1.08,.143,'#817b6f');
+    box('plain',a,y-.48,z,.141,1.45,6.4,'#756f62');
+    box('plain',x,y-.48,b,5.56,1.45,.143,'#817b6f');
     box('plain',a,y+.97,z,.163,.04,6.43,'#aa9e88');
     box('plain',x,y+.97,b,5.6,.04,.16,'#aa9e88');
     for(const u of [-2,-1,0,1,2])box('metal',a+s*.07,y+.383,z+u,.024,.053,.062,'#444641');
@@ -24,10 +26,24 @@ function mast(W){
   solid(x,z,5.79,6.46);
   // The green trace in the recent aerials broadens around the mast.
   for(const d of [-4.8,4.52]){
-    box('hedge',x,y+.07,z+d,4.73,.546,2.28,[.62,.78,.35]);
-    for(const t of [-1,1])box('hedge',x+t*1.31,y+.49,z+d,.974,.703,.972,[.31,.51,.23]);
+    const h=ground(x,z+d);
+    box('hedge',x,h-.066,z+d,4.73,.682,2.28,[.62,.78,.35]);
+    for(const t of [-1,1])box('hedge',x+t*1.31,h+.49,z+d,.974,.703,.972,[.31,.51,.23]);
     solid(x,z+d,4.73,2.28);
   }
+  if(south){
+    // The two pairs of small plates on the lower diagonal braces
+    // differ in colour. Individual identifiers are unreadable.
+    for(const s of [-1,1])for(const t of [-1,1]){
+      const colour=s<0?(t<0?'#b6922f':'#982e32'):(t<0?'#34538c':'#2e6759');
+      const a=x+t*.87,b=z+s*2.039;
+      box('white',a,y+4.934,b,.631,.636,.039,'#d6d6bf');
+      box('metal',a,y+4.953,b+.022*s,.598,.596,.012,colour);
+      for(const h of [4.98,5.63])box('metal',a,y+h,b,.061,.132,.106,'#62665e');
+      for(const q of [-1,1])box('metal',a+q*.25,y+5.486,b+s*.029,.018,.713,.016,'#6b675d');
+    }
+  }
+  return tips;
 }
 
 function booth({box,ground,cyl,solid}){
@@ -58,7 +74,8 @@ function booth({box,ground,cyl,solid}){
 }
 
 export function courtFurniture(W){
-  mast(W);
+  wireSpan(W,mast(W,courtTower),mast(W,exitTower),-484,265);
+  exitFurniture(W);
   courtBeds(W);
   booth(W);
   crossingFurniture(W);

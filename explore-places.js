@@ -117,7 +117,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     // The way's addr:street identifies the home. The extra road index
     // is often a different, unnamed lane on the entrance side.
     const garden=Number.isInteger(access)&&roads[access]&&
-      zh.match(/^(康怡径|康怡[一二三五六]街|蝶舞七街)(\d+)栋(?:（([南北])排）)?$/);
+      zh.match(/^(康怡径|康怡[一二三五六]街|蝶舞[七八九十]街)(\d+)栋(?:（([南北])排）)?$/);
     if(garden){
       const [,row,num,side]=garden,en=streetName(row);
       const base=en+' · Block '+num;
