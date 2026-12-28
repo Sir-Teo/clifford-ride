@@ -1,10 +1,38 @@
 # Ride performance on GitHub Pages
 
-## What changed
+## Safari startup and riding
+
+The default page now opens a searchable Qifu map. Panning, zooming, route planning and **2D ride** load no WebGL world, models or surface textures. **Ride here**, **3D ride** and the aerial **3D** control load compact graphics at the selected location. Switching between the map and 3D replaces the current history entry. If a killed tab retains session storage, it can reopen on the map near the last checkpoint. When WebGL is unavailable a ride launched from the map continues in 2D.
+
+The 3D builder packs repeated vertices, uses smaller storage for eligible material attributes and releases arrays after GPU upload. On iOS it limits spare capacity as buffers grow. The renderer skips occluded geometry, shares shader programs, coalesces resize events and leaves the drawing buffer alone when only the viewpoint changes. Compact mode retains the existing 800,000 pixel ceiling and adapts resolution while riding.
+
+### WebKit measurements
+
+These are the median process peaks from three fresh starts per case with local Pages bundles at `1d408ee` and `31f5c46`. Each run used macOS Playwright 1.66.1 WebKit with an iPhone 14 profile, reduced motion and external fonts blocked. The test renders the first frame and pauses the animation loop. The first row compares the two default landing pages. The other rows open the same compact 3D scenes.
+
+| Start | WebContent before | WebContent after | GPU before | GPU after |
+| --- | ---: | ---: | ---: | ---: |
+| Default page, aerial view to free map | 1,871 MB | 80 MB | 1,062 MB | 242 MB |
+| No. 2 gate, `#no2` | 1,838 MB | 1,106 MB | 871 MB | 787 MB |
+| 千色园 ride, `#parkride` | 1,887 MB | 1,102 MB | 688 MB | 626 MB |
+
+The macOS `footprint` utility reports each process's high-water mark independently. The peaks can occur at different times and should not be added. Desktop WebKit cannot reproduce iOS memory pressure, a physical device's thermal behaviour or Safari's tab termination policy. For the lowest memory use, ride in 2D.
+
+Serve the two packed versions at the respective local addresses. Run the measurement alone on macOS with Playwright WebKit installed. The optional baseline can be omitted for a single build. For the interaction checks, serve the current build at the same address.
+
+```sh
+export RIDE_URL=http://127.0.0.1:8796/
+BASELINE_URL=http://127.0.0.1:8797/ node tests/webkit-startup.cjs
+WEBKIT=1 RIDE_CHECK=1 node tests/explorer.cjs
+WEBKIT=1 node tests/device.cjs
+node tests/tablet.cjs
+```
+
+## Earlier Pages optimizations
 
 The Pages build packs the survey's integer coordinates, item types, headings and scales into separate byte columns. It checks every row after decoding. Coordinate differences wrap at 16 bits, preserving jumps between opposite ends of the map. Standalone and source builds still use the original JSON.
 
-The WebGL-free map uses its own snapshot. A build step runs the same terrain grading, road preparation and building replacements as the source build. Only the outlines, map decoration, roads, stops, water and elevation data ship to this page. A regression test compares every road, outline and elevation sample on all 342 directed routes. The map player moves a marker. All 3D riding uses manual controls.
+The WebGL-free map uses its own snapshot. A build step runs the same terrain grading, road preparation and building replacements as the source build. Only the outlines, map decoration, roads, stops, water and elevation data ship to this page. A regression test compares every road, outline and elevation sample on all 342 directed routes. Route playback moves a marker. Manual controls are available in 2D and 3D.
 
 ## Size of the files requested at startup
 
