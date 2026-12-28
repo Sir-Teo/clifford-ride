@@ -1,3 +1,4 @@
+import {westWalks} from './shan-west-plan.js';
 // The short tiled walks use the existing ribbed sheet as paving, rotated
 // along the run. Adjacent triangles share both vertices at each landing.
 import {shanWalks} from './shan-site.js';
@@ -99,6 +100,7 @@ export function towerWalk({s,kind},R,{ground,lin}){
 export function springWalks({buf,ground,lin}){
   const stone=lin('#d7bb99');
   for(const w of shanWalks){
+    if(westWalks[w.up])continue; // Both modes draw the western approaches in shan-west.
     const at=(u,t)=>{
       const z=w.z+u;
       return [w.kerb(z)*(1-t)+w.x*t,z];

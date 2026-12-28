@@ -1,3 +1,4 @@
+import {canReverse} from './road-direction.js';
 // Shared by the offline audit and the in-game planner. Edge lengths are in metres. A stop splits its street
 // at its projected position, so a landing does not have to be a junction.
 export const key=([x,z])=>Math.round(x*10)+','+Math.round(z*10);
@@ -21,7 +22,7 @@ export function buildGraph(roads,stops,directed,details){
     for(let i=1;i<chain.length;i++){
       const [d0,a]=chain[i-1],[d1,b]=chain[i];
       link(a,b,r,d0,d1);
-      if(!directed || !r.one)link(b,a,r,d1,d0);
+      if(!directed || canReverse(r,d1))link(b,a,r,d1,d0);
     }
   }
   return graph;

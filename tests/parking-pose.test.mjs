@@ -104,7 +104,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   const carsHere=data.items.filter(t=>t[2]===4).map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
     !W.tunnel.clear(t.x,t.z)&&!cross.some(([x,z,r])=>Math.hypot(x-t.x,z-t.z)<r+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
   const scene=new T.Scene();
-  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
   const surface=(x,z)=>{
     let y=0,p=0;
@@ -161,7 +161,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The unadjusted template beside the College Road crossing is also
   // excluded here. clearTableParking fits it along the same kerb at runtime.
   assert.ok(!carsHere.some(t=>t.x===252.4&&t.z===93));
-  assert.equal(carsHere.length,fitted?7503:7513);
+  assert.equal(carsHere.length,fitted?7502:7512);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

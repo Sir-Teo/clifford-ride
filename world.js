@@ -1,3 +1,4 @@
+import {forkLids} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
 import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
 import {upperCut} from './east-approach.js';
@@ -156,6 +157,7 @@ import {breezeCut} from './breeze-junction.js';
 import {breezeMap,poolLevel,breezeLevel} from './breeze-pools.js';
 import {basinGrid,basinMesh,breezeGrid,refine} from './yiyun-basin.js';
 import {breezeModel} from './breeze-site.js';
+import {horizonGrade,bendMesh} from './horizon-grade.js';
 import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
@@ -170,6 +172,7 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
+import {gardenGates,collegeApron} from './college-road.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
@@ -219,6 +222,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=aquModel(D,grid);
   D=equModel(D,grid);
   D=shoreModel(D,terr,box,grid);
+  if(D.shore?.north)terr.bend=horizonGrade(grid,pts(D.roads[241][5]));
   D=breezeModel(D,terr,box);
   D=yuxianModel(D,terr,box);
   D=dynamicGarden(D);
@@ -764,10 +768,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -783,7 +787,8 @@ export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campu
   }
   if(edge||patches.length)edgeMesh(edge||{rows:[]},nx,nz,p,uv,idx);
   for(const patch of patches){
-    basinMesh(patch,bounds,nx,p,uv,idx,first,extra);
+    if(patch.mesh)patch.mesh(p,uv,idx,first,extra);
+    else basinMesh(patch,bounds,nx,p,uv,idx,first,extra);
     first+=patch.vertices;
     extra+=patch.indices;
   }
@@ -870,6 +875,11 @@ export function prepRoads(overlay=junctions){
     const raw=pts(i===576&&D.cuiyiEast?path576(line):
       (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line):
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line):line);
+    // The fence between 十三街 and 学院路 is continuous. End the
+    // drive at the service road's existing node in both planner and game.
+    if(i===632&&r[4]==='绿怡花园十三街'&&r[1]===5.5&&raw.join()==='138.8,-305.1,221.4,-305.4,239.8,-305.5'&&
+       D.roads[635]?.[5].join()==='2228,891,2204,-5753'&&D.roads[192]?.[5].join()==='2404,-5903,2383,3699')
+      raw.pop();
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
@@ -883,6 +893,9 @@ export function prepRoads(overlay=junctions){
     const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
     roads.push({i,c:walk||court?9:r[0],w:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
+  // Both red discs face the pool at the northern fork. Beyond that
+  // point the western side of the loop carries traffic in both directions.
+  if(D.shan)roads[15].inboundEnd=roads[15].L[6];
   if(tunnel)for(const i of [267,291]){
     roads[i].ramp=true;
     roads[i].s=0;
@@ -961,6 +974,7 @@ function ribbon(m,r,cols,yo,uv,shut){
     }
   }
   const field=(surface||path)&&!r.ramp?{grid,x0:box[0],z0:box[2],step:terr.step}:null;
+  if(field&&r.i===241&&terr.bend)field.fine={grid,...terr.bend.field};
   if(field)clearCrests(batch,start,field);
   return {batch,first,stations,cols,field};
 }
@@ -970,7 +984,9 @@ export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
+  const gates=gardenGates(roads);
   const shut=(x,z,r,g)=>{
+    if(gates&&r.i===192&&collegeApron(x,z))return true;
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
@@ -1032,12 +1048,18 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   // The surveyed kerbs from 倚云居 to 半山会所 are on an unnamed
   // section of the west loop, just beyond the radial detail limit.
   const hillside=D?.clubKerb&&yiyunRoad(r);
-  if(!hillside&&(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4))))return;
+  const fork=D?.shan&&(r.i===12||r.i===15);
+  if(!fork&&!hillside&&(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4))))return;
   const span=broadRibbon(r,compact)?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
   function* locations(side){
+    if(fork){
+      if(r.i===12&&side>0)yield 37.5;
+      if(r.i===15&&side>0)yield 118.5;
+      return;
+    }
     for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
       if(!hillside||d>=561.45&&d<=790)yield d;
     }
@@ -1051,7 +1073,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   for(const side of [-1,1])for(const d of locations(side)){
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
-    if(!hillside&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
+    if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const X=x-nx*r.w/2,Z=z-nz*r.w/2;
     // Check the whole kerb span, including the parking cut on either end.
     if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
@@ -1061,7 +1083,15 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const a=height(-1.5,0),b=height(1.5,0);
     const slope=(height(-side*1.5,span)-(side>0?a:b))/span;
     const point=(u,v)=>[X+tx*u+nx*v,(a+b)/2+(b-a)*u/3+slope*v+RY[r.c]+.011,Z+tz*u+nz*v];
-    emit(buf('kerb',x,z),point,d,side);
+    // The paired grates in 山泉居 are under a metre apart. Bias them
+    // towards the wide end of the outer triangle to keep both on it.
+    const batch=buf('kerb',x,z);
+    if(fork){
+      for(const offset of [-.45,.45]){
+        const u=offset-.45*side;
+        emit(batch,(a,b)=>point(u+a,b),d+u,side);
+      }
+    }else emit(batch,point,d,side);
   }
 }
 
@@ -1238,6 +1268,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
         [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
+    if(D.shan)forkLids(r,surface,buf);
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});
     if(D.yihuEast&&r.i===19)eastYihuMarks(surface,{buf,lin});
     if(D.yihuService&&r.i===19)yihuMarks(surface,{buf,lin});

@@ -137,6 +137,6 @@ export function snapshot(){
       mingwang:!!D.mingwang,oldYard:!!D.oldYard},
     pins:mapPlaces(D,world.roads),layout,footprints:mapFootprints(world),
     roads:world.roads.map(({L,len,...road})=>road),
-    box,cause:D.cause,terrain:{nx,nz,step,h,grades,edge}
+    box,cause:D.cause,terrain:{nx,nz,step,h,grades,edge,bend:!!world.terr.bend}
   };
 }

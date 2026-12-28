@@ -83,7 +83,8 @@ export function towerCourt(W,e,items,scooters){
     retained(u,a,U,a,[e.dz,0,-e.dx]);
   }
   wall(l,a,r,a);wall(l,a,l,b-.27);wall(r,a,r,b-.27);
-  const count=Math.ceil((Math.max(...edge)-b)/.45);
+  // Subdivide the metre-scale bend at the top of each return.
+  const count=Math.ceil((Math.max(...edge)-b)/.3);
   for(let j=0;j<count;j++)for(let i=0;i<4;i++){
     const p=(k,J)=>{const u=m-.86+.43*k;return cap(u,b+(limit(e.court,u)-b)*J/count)};
     quad([p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)],i===0||i===3?'#a19785':'#cbbba0');
@@ -128,11 +129,11 @@ export function towerCourt(W,e,items,scooters){
     const U=21.836,D=8.302;
     // A ribbon leads between the tree and 13座 to the garden walk.
     function path(i,j){
-      const u=U-.96+.48*i,d=4.43+(walkEnd(e.court,u)-4.43)*j/24;
+      const u=U-.96+.24*i,d=4.43+(walkEnd(e.court,u)-4.43)*j/44;
       return point(u,at(u,d)+.044,d);
     }
-    for(let i=0;i<4;i++)for(let j=0;j<24;j++){
-      const color=i===0||i===3?'#baa98f':'#cfbda2';
+    for(let i=0;i<8;i++)for(let j=0;j<44;j++){
+      const color=i<2||i>=6?'#baa98f':'#cfbda2';
       quad([path(i,j),path(i+1,j),path(i+1,j+1),path(i,j+1)],color);
     }
     function p(k,rad){

@@ -17,7 +17,7 @@ const sites=[
   // On the eastern carriageway the surveyed table in luyi-tables.js
   // replaces the old generic rubber strip near z=5.
   [7,'',[...north,5]],[8,'祈福大道',north],
-  [192,'学院路',[-405,-245,-165,-128,20]],
+  [192,'学院路',[-245,-165,-128,20]],
   [224,'福怡路',fuyi],[649,'福怡路',fuyi]
 ];
 

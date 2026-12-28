@@ -9,5 +9,12 @@ export function collegeGap(r,d,length){
   // The open intersection spans the side drive, too. Stop both lines
   // before the painted triangles and resume after the far teeth.
   return r.i===4&&d+length>306.4&&d<350.6&&southRoad(r)||
-    r.i===192&&d+length>657.4&&d<695.6&&collegeRoad(r);
+    r.i===192&&(d+length>657.4&&d<695.6||d+length>183.46&&d<185.54)&&collegeRoad(r);
 }
+
+// Confirm both sides of the service road before drawing the gates.
+// See docs/college-gates.md for the through-fence link on 十三街.
+export const gardenGates=roads=>collegeRoad(roads[192])&&roads[192].p[1]?.join()==='240,-395.8'&&
+  roads[192].p[2]?.join()==='239.8,-305.5'&&roads[630]?.p[1]?.join()==='221.1,-395.8'&&
+  roads[632]?.p.at(-1).join()==='221.4,-305.4'&&roads[635]?.p[12]?.join()==='221.4,-305.4';
+export const collegeApron=(x,z)=>x>=245.16&&x<=267&&z>=-315&&z<=-302.5;

@@ -45,7 +45,7 @@ function ribbonStart(batch,r){
 }
 
 for(const compact of [true,false])test('the '+(compact?'compact':'full')+' street mesh retains widths, distances, levels and opaque path colours',()=>{
-  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
+  for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial({vertexColors:true});
   W.makeRoads(undefined,compact);
   let paths=0,main=0,custom=0;
   for(const r of W.roads){

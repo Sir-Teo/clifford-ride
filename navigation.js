@@ -1,3 +1,4 @@
+import {canReverse} from './road-direction.js';
 // Pure map queries shared by the browser and the offline route audit.
 import {at, clamp} from './road-surface.js';
 
@@ -202,7 +203,7 @@ export function roadIndex(roads) {
     if(!best) return null;
     const r=best.r,d=clamp(best.at,4,r.len-4);
     const [X,Z,tx,tz]=at(r,d);
-    const reverse=!r.one && (h!=null ? tx*Math.sin(h)-tz*Math.cos(h)<0 : d>r.len/2);
+    const reverse=canReverse(r,d) && (h!=null ? tx*Math.sin(h)-tz*Math.cos(h)<0 : d>r.len/2);
     const dir=reverse?-1:1, offset=r.w*.2*dir;
     return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir)};
   }

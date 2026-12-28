@@ -1,3 +1,5 @@
+import {westWalks} from './shan-west-plan.js';
+import {makeShanWest} from './shan-west.js';
 import {makeNotices} from './shan-notices.js';
 // Spring Garden · 山泉居
 import {makeShanAncillary} from './shan-ancillary.js';
@@ -54,6 +56,6 @@ export function makeShan(env,records){
     shanTerrace(bowedBlock(env,s),s);
   }
   makeShanAncillary(env);
-  for(const w of shanWalks)promenade(env,w);
-  return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites)];
+  for(const w of shanWalks)if(!westWalks[w.up])promenade(env,w);
+  return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites),...makeShanWest(env,sites)];
 }

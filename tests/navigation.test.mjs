@@ -24,7 +24,10 @@ test('junctions preserve the original node order and endpoints before the garden
     assert.deepEqual(after.slice(-2),before.slice(-2));
     let j=0;
     for(const [k,[x,z]] of path.entries()){
-      if(k)assert(W.roads[i].L[k]>W.roads[i].L[k-1]);
+      if(i===632&&k===2){
+        assert.deepEqual([x,z],[239.8,-305.5]);
+        assert.deepEqual(W.roads[i].p.at(-1),[221.4,-305.4]);
+      }else if(k)assert(W.roads[i].L[k]>W.roads[i].L[k-1]);
       if(x===before[j]/10 && z===before[j+1]/10)j+=2;
     }
     assert.equal(j,before.length);
@@ -51,6 +54,8 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
       uses.set(key,(uses.get(key)??0)+1);
       return moved.get(key);
     });
+    // 十三街 ends behind the continuous fence beside 学院路.
+    if(i===632)assert.deepEqual(expected.pop(),[239.8,-305.5]);
     // The approach leaves the old chord at the start of the angled
     // parking and meets the adjacent node on the same roundabout.
     if(i===7){

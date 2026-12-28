@@ -49,7 +49,7 @@ test('reject a missing pavement, a bend and an encroaching side road',()=>{
   }
 });
 
-test('mapped sites retain real road keys, clear pavement and both 学院路 crossings',()=>{
+test('mapped sites retain real road keys, clear pavement and three 学院路 crossings',()=>{
   const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
   W.setData(data);
   W.prepRoads();
@@ -70,13 +70,13 @@ test('mapped sites retain real road keys, clear pavement and both 学院路 cros
   clearSchoolRoofs(items);
   clearMedianLamps(items);
   const found=crossingSites(W.roads,blocked,things(items),roadH);
-  assert.equal(cross.length,259);
+  assert.equal(cross.length,260);
   for(const [i,d] of [[8,144.5],[580,36.85],[580,103.85],[580,614.4]]){
     assert.ok(painted.get(W.roads[i]).includes(d));
     assert.ok(!found.get(W.roads[i])?.includes(d));
   }
   assert(!found.has(W.roads[761]));
-  assert.equal([...found.values()].flat().length,138);
+  assert.equal([...found.values()].flat().length,139);
   assert.ok(found.get(W.roads[20]).includes(503.7));
   assert.ok(found.get(W.roads[20]).includes(724.5));
   assert.ok(found.get(W.roads[20]).includes(923.78));
@@ -89,7 +89,7 @@ test('mapped sites retain real road keys, clear pavement and both 学院路 cros
     assert.ok(found.get(r)?.some(d=>Math.abs(W.at(r,d)[0]-656.85)<.001));
   }
   assert.deepEqual(found.get(W.roads[621]),[9.5,68.4,166.2]);
-  assert.deepEqual(found.get(W.roads[192]),[10.5,W.roads[192].len-10.5]);
+  assert.deepEqual(found.get(W.roads[192]),[10.5,291.5,W.roads[192].len-10.5]);
   const cut=W.kerbCuts(data.bays);
   for(const [r,ds] of found)for(const d of ds){
     assert(painted.get(r).includes(d));

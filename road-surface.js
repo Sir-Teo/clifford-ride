@@ -45,7 +45,8 @@ export function grid(x,z){
   const a=H[o],d=H[o+1],b=H[o+g.nx],c=H[o+g.nx+1];
   const edge=g.edge;
   if(edge&&i===edge.i&&j>=edge.j&&j<edge.j+edge.rows.length)return edgeHeight(edge,j-edge.j,u,v,d,c);
-  return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
+  const y=u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
+  return terr.bend&&terr.bend.field.contains(x,z)?y+terr.bend.offset(x,z):y;
 }
 export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
 export function at(r,d){d=clamp(d,0,r.len);let k=1;while(k<r.L.length-1&&r.L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=r.L[k]-r.L[k-1]||1,t=(d-r.L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}

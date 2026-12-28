@@ -50,12 +50,16 @@ for(const [key,{r,dir,trips,spans}] of coverage){
   const length=union(spans);
   assert(length<=r.len+1e-6);
   if(trips.size){count++;involved.add(r.i)}
-  total+=r.len;
+  // Isolated trials can still check the physical width in reverse.
+  // Only the legally available part contributes to directed coverage.
+  const available=r.len-(dir<0?r.inboundEnd??0:0);
+  assert(spans.every(([a])=>a>=r.len-available-1e-6));
+  total+=available;
   planned+=length;
   tested+=t.length;
   const issue=!t.arrived || t.off>0 || t.gap>=8 || t.resets>0 || t.jump>1;
   if(issue)issues++;
-  rows.push([r.i,r.n,r.c,r.w,!!r.one,dir,r.len.toFixed(2),trips.size,length.toFixed(2),t.length.toFixed(2),
+  rows.push([r.i,r.n,r.c,r.w,!!r.one,dir,available.toFixed(2),trips.size,length.toFixed(2),t.length.toFixed(2),
     t.arrived,t.off,t.resets,t.jump.toFixed(3),t.gap.toFixed(2),t.longestStopSeconds.toFixed(2),issue]);
 }
 const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');

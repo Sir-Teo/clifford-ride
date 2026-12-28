@@ -200,7 +200,8 @@ function choose(i,move=true){
     game('Forward',current.pose);game('Reverse',[x,z,b>0?b-180:b+180,t,f,a]);
     datum('Length',fmt(current.length)+' m');
     datum('Width',current.w+' m');
-    datum('Direction',current.one?'One way':'Both ways');
+    datum('Direction',current.inboundEnd?
+      'First '+Math.round(current.inboundEnd)+' m inbound only, then both ways':current.one?'One way':'Both ways');
     datum('Marked for rides',current.ride?'Yes':'No');
     datum('Samples near cameras',fmt(current.hits)+' / '+fmt(current.count));
   }else{

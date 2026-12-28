@@ -20,7 +20,10 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     W.streetDrains(r,shut,(batch,point,d,side)=>{
       assert.equal(batch.m,'kerb');
       assert.ok(d>16 && d<r.len-16);
-      if(last[side])assert.ok(d-last[side]>=39);
+      if(last[side]){
+        if(r.i===12||r.i===15)assert.ok(Math.abs(d-last[side]-.9)<1e-7);
+        else assert.ok(d-last[side]>=39);
+      }
       last[side]=d;
       for(const u of [-.425,.425])for(const v of [.04,.59]){
         const [x,,z]=point(u,v);
@@ -45,8 +48,8 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20]])
-for(const compact of [false,true])test((road.n||'半山会所')+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15]])
+for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
   try{
@@ -90,11 +93,14 @@ for(const compact of [false,true])test((road.n||'半山会所')+' inlets stay on
       area+=face;
     }
     assert.ok(Math.abs(area-.85*.55)<.0002);
+    if(road.i===12||road.i===15)return; // the pair is offset from the cell centre
     for(const u of [-1.5,1.5]){
       const [x,y,z]=point(u,0);
       assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.011)<1e-5);
     }
   },compact);
   if(road.i===20)assert.deepEqual(stations,[[907.5,-1],[961.5,-1],[1012.5,-1],[565.5,1],[604.5,1],[760.5,1],[1015.5,1]]);
+  else if(road.i===12)assert.deepEqual(stations,[[36.6,1],[37.5,1]]);
+  else if(road.i===15)assert.deepEqual(stations,[[117.6,1],[118.5,1]]);
   else assert.equal(sides.size,2);
 });

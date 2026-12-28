@@ -37,6 +37,7 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
       for(const s of trip.segments){
         assert.ok(cruiseRoad(s.r));
         if(s.r.one)assert.equal(s.dir,1);
+        if(s.dir<0)assert.ok(s.d-(s.to-s.from)>=(s.r.inboundEnd??0)-1e-6);
         near(s.from,previous);
         assert.ok(s.to>s.from);
         const [x,z]=W.at(s.r,s.d);
@@ -55,9 +56,9 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
     }
   }
   assert.equal(count,380);
-  // The two fitted lanes and garden walks change 63 route lengths.
+  // Fourteen trips use the longer drive around the 十三街 fence.
   // Keep the 38 trips involving 千色园 separate from the original set.
-  near(garden,50984,1);
+  near(garden,51352,1);
   near(total-garden,575347,1);
 });
 

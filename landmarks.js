@@ -1,3 +1,4 @@
+import {forkSigns} from './shan-forks.js';
 import {springCut} from './spring-lane.js';
 import {innerCut} from './funing-inner-plan.js';
 import {funingGardenCut} from './funing-garden-grade.js';
@@ -155,6 +156,7 @@ import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {gardenGates} from './college-road.js';
 import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
 import {xueyuanPlanter} from './xueyuan-planter.js';
@@ -484,7 +486,11 @@ function gymFront(){
 function cliffordSchool(site,sports){
   academyEntrance(site,schoolGatehouses);
   const {north,south,depth}=schoolGatehouses;
-  fence([[250.5,-402],[250.5,north-depth/2]]);
+  // The concertina gate and two short returns join these runs.
+  if(gardenGates(W.roads)){
+    fence([[250.5,-402],[250.5,-321]]);
+    fence([[250.5,north-depth/2],[250.5,-296]]);
+  }else fence([[250.5,-402],[250.5,north-depth/2]]);
   fence([[250.5,south+depth/2],[250.5,68]]);
   let northEnd=-592;
   for(const [a,b] of garageOpenings){
@@ -946,6 +952,7 @@ function occupiesHujingVerge(road,x,z){
 function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
   const verges={ground,box,buf,lin,sign,cyl,solid};
+  if(W.D.shan)forkSigns({...verges,walls});
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.hujing)lakeviewVerge(verges);
   if(xueyuanSite(RD[192])){
@@ -965,6 +972,9 @@ function streets(compact=false){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
       const station=W.D.hujing&&q.i===4&&Math.abs(d-190.36)<.04?195.4:d;
       const a=W.at(q,station),o=(r()<.5?-1:1)*q.w*.24;
+      // Keep the seeded sequence, replacing only the two random covers
+      // nearest the photographed groups on the 山泉居 branches.
+      if(W.D.shan&&(q.i===12&&d<30||q.i===22&&d>240))continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }
     // cracks, sealed repairs, tar patches and oil spots

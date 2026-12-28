@@ -69,6 +69,9 @@ const {pathToFileURL}=require('node:url');
     }
     await page.fill('#search','1064');
     assert.equal(await page.locator('#results button').count(),0);
+    await page.fill('#search','15');
+    await page.press('#search','Enter');
+    assert.match(await page.textContent('#data'),/First 49 m inbound only, then both ways/);
     await page.fill('#search','622');
     await page.press('#search','Enter');
     assert.match(await page.textContent('#name'),/湖景路/);

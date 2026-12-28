@@ -22,9 +22,9 @@ const roofs=load('compact');
 W.setData(load('world'));
 W.prepRoads();
 
-const roads=W.roads.map(({n,p,i,w,c,one},index)=>{
+const roads=W.roads.map(({n,p,i,w,c,one,inboundEnd},index)=>{
   if(i!==index)throw Error('Lost road order at '+index);
-  return {n,p,w,c,one:!!one,ride:!!rideable(W.roads[i]),cruise:!!cruiseRoad(W.roads[i])};
+  return {n,p,w,c,one:!!one,inboundEnd,ride:!!rideable(W.roads[i]),cruise:!!cruiseRoad(W.roads[i])};
 });
 const {x,z,length:l,depth:d}=martSite;
 const lo=W.ground(x,z)+.43;

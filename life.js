@@ -1,3 +1,4 @@
+import {canReverse} from './road-direction.js';
 // People on foot and electric scooters. Everyone is one shared figure, posed and coloured on the graphics card.
 import * as T from './lib/three.module.min.js';
 import {stationWalk,isTerminal} from './transport-site.js';
@@ -131,7 +132,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(inJunction(X,Z,1.35))continue;
         o.side=walkSide(road,X)||o.side;
       }
-      o.r=road;o.d=d;o.dir=o.r.one&&o.rider?1:r()<.5?1:-1;o.x=null;o.out=0;
+      o.r=road;o.d=d;o.dir=o.rider&&!canReverse(road,d)?1:r()<.5?1:-1;o.x=null;o.out=0;
       return true;
     }
     o.r=null;

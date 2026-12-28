@@ -1,3 +1,4 @@
+import {makeShanWest} from './shan-west.js';
 import {makeNotices} from './shan-notices.js';
 // Compact streets retain the entrance, sports field and landscape builders
 // used by the survey. Register their roof rings locally so the generic shells
@@ -157,7 +158,8 @@ export function compactGrounds(site){
   }
   if(D.huoli2)eastGate(e);
   if(D.crescent)items.push(...makeCrescent(e));
-  if(D.shan)items.push(...makeNotices(e),...makeShanPark(e,D.shan.sites),...makeShanCourt(e,D.shan.sites));
+  if(D.shan)items.push(...makeNotices(e),...makeShanPark(e,D.shan.sites),...makeShanCourt(e,D.shan.sites),
+    ...makeShanWest(e,D.shan.sites,true));
   if(D.haiqing)items.push(...makeHaiqingPark(e,D.haiqing.sites));
   if(D.yue)items.push(...makeYuePark(e,D.yue.sites));
   if(D.breeze){

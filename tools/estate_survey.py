@@ -261,9 +261,9 @@ def export(folder, source_folder):
                  n=t.get('name', ''), f=t['floors'], inside=roof_in[i])
     write_rows(folder/'roads.csv',
                ['id', 'name', 'length_m', 'width_m', 'class', 'one_way', 'rideable',
-                'points', 'near_reviewed_camera', 'panoramas_14m', 'inside_qifu'],
+                'points', 'near_reviewed_camera', 'panoramas_14m', 'inbound_only_m', 'inside_qifu'],
                [[i, t['n'], t['length'], t['w'], t['c'], t['one'], t['ride'],
-                 t['count'], t['hits'], len(t['near']), t['inside']] for i, t in enumerate(roads)])
+                 t['count'], t['hits'], len(t['near']), round(t.get('inboundEnd', 0), 2), t['inside']] for i, t in enumerate(roads)])
     write_rows(folder/'roofs.csv',
                ['id', 'name', 'levels', 'top_m', 'base_m', 'source_intersections',
                 'sightline_road', 'panoramas_45m', 'inside_qifu'],

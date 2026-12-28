@@ -82,7 +82,7 @@ for(const compact of [true,false])test('continuous '+(compact?'compact':'full')+
       }
     }
   }
-  for(const k of ['road','lane','kerb','pave','paint','plain'])W.mats[k]=new T.MeshBasicMaterial();
+  for(const k of ['road','lane','kerb','pave','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   const scene=new T.Scene();
   W.makeRoads([],compact);
   W.flush(scene);

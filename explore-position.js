@@ -1,3 +1,4 @@
+import {canReverse} from './road-direction.js';
 // Coordinates are metres east and south of the same origin as the ride.
 // Never feed untrusted URL numbers directly to the road index or renderer.
 import {clamp,at} from './road-surface.js';
@@ -57,6 +58,6 @@ export function ridePoint(roads,x,z,selected){
   if(!chosen)return selected?ridePoint(roads,x,z):null;
   const {r,d}=chosen;
   const [X,Z,tx,tz]=at(r,clamp(d,4,r.len-4));
-  const dir=!r.one&&d>r.len/2?-1:1, offset=r.w*.2*dir;
+  const dir=canReverse(r,d)&&d>r.len/2?-1:1, offset=r.w*.2*dir;
   return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir),r};
 }

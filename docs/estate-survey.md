@@ -1,6 +1,6 @@
 # Street and building index
 
-The [local estate index](../dist/estate/index.html) links the source map, the game geometry and the standalone ride. The generated files stay on the local machine. Open a layer, enter a record number or name, then choose **Street view** or **Overhead**. The road layer offers the two camera directions independently of whether riding that way is legal. The game itself still applies its usual ride rules.
+The [local estate index](../dist/estate/index.html) links the source map, the game geometry and the standalone ride. The generated files stay on the local machine. Open a layer, enter a record number or name, then choose **Street view** or **Overhead**. For a street where only the opening stretch is one way, the road CSV gives that distance in metres in `inbound_only_m`. The road layer offers the two camera directions independently of whether riding that way is legal. The game itself still applies its usual ride rules.
 
 ## Inside 祈福新邨
 
@@ -49,6 +49,8 @@ Follow [the crossing between 山泉居 and 毓秀小学](spring-approach.md) pas
 Turn into [either 山泉居 gate](shan-gates.md) for the iron leaves and curved green roofs. Across the street, [the school drive and playing fields](yuxiu-evidence.md) share the approach with [祈福半山幼儿园](hilltop.md). On the east side of the estate, compare [the paired doors on 天湖居 1–3座](horizon-west.md).
 
 Follow [the curve past the 山泉居 notice boards](shan-notices.md) to the western entrance of [祈福半山幼儿园](hilltop.md). In the middle of the estate, compare [the crossings at 学院路](college-road.md). At 天湖居, walk up to [11–13座](horizon-bend.md).
+
+At [the forks in 山泉居](shan-forks.md), follow the blue arrows towards [二街, 八街 and 九街](shan-west.md). Compare the [school driveway and wall along 学院路](college-gates.md) with the [regraded bend in 天湖居](horizon-grade.md).
 
 ## Whole map coverage
 

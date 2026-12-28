@@ -1,3 +1,6 @@
+import {canReverse} from './road-direction.js';
+import {collegeGates,gatePlant} from './college-gates.js';
+import {collegeApron} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
@@ -815,6 +818,7 @@ if(D.yihuLink)eastGarden.push(...yihuLink(compactSite(S),compact));
 if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
 const college=collegeCorner(compactSite(S));
+const gardenEntry=collegeGates(compactSite(S));
 if(D.springLane)springStreet(compactSite(S));
 if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
@@ -860,6 +864,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
   if(college&&collegePad(x,z))return ground(x,z)+.103;
   if(D.springLane){const h=springLift(x,z);if(h)return ground(x,z)+h}
   if(D.breezeKerb){const h=loopLift(x,z);if(h)return ground(x,z)+h}
@@ -1030,6 +1035,7 @@ for(let i=0;i<D.items.length;i++){
   }
   clearTableParking(t);
   if(college)collegeVerge(t);
+  if(gardenEntry&&gatePlant(t))continue;
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;
@@ -1395,7 +1401,7 @@ for(const f of veh)if(!f.bus){
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
-function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
+function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 const laneOffset=(r,z,o)=>r===schoolRoad?carriageOffset(z,o):W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;

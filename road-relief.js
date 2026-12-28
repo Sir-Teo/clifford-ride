@@ -135,8 +135,10 @@ function stitch(B,first,end,oldCount,joins){
 export function clearCrests(B,first,field,paint=0){
   const height=.035+paint,end=B.ni,oldCount=B.nv,joins=new Map();
   for(let i=first;i<end;i+=3){
-    if(hidden(B.P,3*B.I[i],3*B.I[i+1],3*B.I[i+2],field,height,paint))
-      repair(B,i,field,height,joins);
+    const a=3*B.I[i],x=B.P[a],z=B.P[a+2];
+    const f=field.fine?.contains(x,z)?field.fine:field;
+    if(hidden(B.P,a,3*B.I[i+1],3*B.I[i+2],f,height,paint))
+      repair(B,i,f,height,joins);
   }
   if(joins.size)stitch(B,first,end,oldCount,joins);
 }
