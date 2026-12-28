@@ -1,5 +1,5 @@
 import {villaRoad} from './fuyi-verge.js';
-import {schoolTurn,courtRoads,boardRoads} from './fuyi-crossings.js';
+import {schoolTurn,courtRoads,boardRoads,byThirdStreet} from './fuyi-crossings.js';
 import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
@@ -120,7 +120,8 @@ export function speedHumps(roads,roadH,crossings){
   const court=courtRoads(roads),board=boardRoads(roads);
   for(const [enabled,r,d,half=4] of [[schoolTurn(roads),market,943.5],[court,roads[224],727.5],
     [court,market,1084.5],[court,market,1210.5],[court,market,1276.5],[court,roads[224],598.5],
-    [board,market,1351.5],[board,roads[224],304.5],[villa,market,1450.5,4.05],[villa,market,1480.5,4.05]]){
+    [board,market,1351.5],[board,roads[224],304.5],[villa,market,1450.5,4.05],[villa,market,1480.5,4.05],
+    [byThirdStreet(roads),roads[224],205.5,4.05]]){
     if(!enabled)continue;
     const [x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];

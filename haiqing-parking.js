@@ -17,6 +17,9 @@ const stalls=[
 const spaces=[[-7834,1885,157],[-7833,1948,157],[-6305,1959,157],[-6304,2019,157],[-6307,1818,157]];
 // Two rows of hedge and the closest trunks are moved behind the parking.
 const plants=[
+  // These two trunks stand beyond the stone returns. The 457 views
+  // expose the service windows between the parked cars.
+  [-7840,1671,-7751,1561],[-7838,2135,-7781,2298],
   [-6314,1642,-6354,1638],[-6314,1663,-6372,1638],[-6314,1686,-6389,1638],
   [-7840,1726,-7787,1860],[-6301,1749,-6354,1860],[-7839,1794,-7727,1866],
   [-6300,1828,-6368,1956],[-7839,1869,-7785,1986],[-7809,1960,-7755,1988],

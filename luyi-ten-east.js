@@ -34,7 +34,7 @@ function cage(W,{point,yaw,k,n,rail},e){
   }
 }
 
-function rooms(W,bay){
+export function projectingRoom(W,bay){
   const {x,side,base,outerDoor,wing:e,length:L}=bay;
   const outer={x:e.x,e,side,base};
   const frame=tenthFrame(W,outer),{wall,light,pane,rail,point,yaw}=frame;
@@ -63,6 +63,12 @@ function rooms(W,bay){
         const [X,Y,Z]=point(u,h+2.438,.156);
         W.fits.push([3,X,Y,Z,yaw,1,1,[.793,.786,.759]]);
       }else{
+        if(bay.curtain&&j<3){
+          for(let k=0;k<14;k++){
+            const left=a+k*(b-a)/14;
+            rail(left,left+.093,y,H,.164,k%2?[.012,.067,.061]:[.027,.115,.105]);
+          }
+        }
         const u=a+(i===1?.614:b-a-.614);
         rail(u-.031,u+.031,y,H,.191,[.055,.051,.043]);
         rail(i===1?a:u,i===1?u:b,y+.764,y+.82,.186,[.061,.056,.048]);
@@ -92,7 +98,7 @@ function rooms(W,bay){
 
 export function eastRooms(W,bay){
   const frame=galleryRooms(W,bay);
-  if(!bay.keep)rooms(W,bay);
+  if(!bay.keep)projectingRoom(W,bay);
   const {side,x}=bay,{point,yaw}=frame;
   if(x===80.1&&side<0)lanterns(W,frame);
   if(x===80.1||x===51.55){

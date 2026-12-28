@@ -53,7 +53,7 @@ test('the four shelter feet, hydrant and both sign faces remain inside the resid
   }
   const south=D.fuyiCourt.cars.filter(t=>t[1]>4052&&t[1]<5430);
   assert.equal(south.length,61);
-  assert.equal(D.fuyiCourt.line.filter(t=>t[1]>4052).length,15);
+  assert.equal(D.fuyiCourt.line.filter(t=>t[1]>4052&&t[1]<5430).length,15);
   const obsolete={...D,fuyiCourt:null,roads:D.roads.with(476,[7,5.5,0,1,'',[0,0]])};
   assert.equal(courtPlan(obsolete),obsolete);
 });

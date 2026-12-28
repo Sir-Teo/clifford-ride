@@ -13,6 +13,12 @@ Ride north from [the side booth](../index.html#survey/-1070/575/103/3/69/1.81) o
 
 The [kerb plan](../club-parking.js) has seven rows, 30 slots and 29 parked cars. The two 11.66 m waiting boxes, alternating kerbside obstructions, lamp positions, grates, vehicle choices and dimensions are reconstructions. The photos give no present-day timetable or parking permissions. See also [the other club wings](crescent-club.md).
 
+## Behind the uphill shelter
+
+[Follow the walk](../index.html#survey/-1078/527.4/155/-9/72/1.94) behind the arch from the crossing to [the uphill turn](../index.html#survey/-1079/554/66/-5/65/2.12). The [Baidu close-up](<https://map.baidu.com/@12615356.81,2610772.89,19z#panoid=09004800011705031025212759B&panotype=street&heading=90&pitch=-5>) separates the small round-footed blue board from [the glazed notice case and grey bin](../index.html#survey/-1084/531/104/-8/57/2.17). The red paving through the shelter stays open. The [view uphill from the zebra](<https://map.baidu.com/@12615352.53,2610786.52,19z#panoid=09004800011705031025233499B&panotype=street&heading=165&pitch=-8>) shows the clipped bushes beside the striped rail. Compare the later approach in the [2023 line 1 ride](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=210).
+
+The [walk](../club-waiting.js) follows the bank for about 41 m with a 4.16 m landing at the zebra. Its widths, turn towards the shops, shrub and pin spacing and rail stripes are estimates. The blue board repeats the wording legible across the street. The small notices are represented by blocks of colour.
+
 ## Checks
 
 Run `node --test tests/club-street.test.mjs tests/crescent-club.test.mjs tests/drains.test.mjs`. The checks cover estate containment, the open approach to the booth, the parked models, the [path to the pool](yiyun-pools.md), crossing landings, sign orientation and road contact on the slope.

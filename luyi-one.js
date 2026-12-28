@@ -1,3 +1,4 @@
+import {firstLawn,bendPlant} from './luyi-first-east.js';
 // 绿怡一街 and the paired entrances on 绿怡南路. See docs/luyi-one.md.
 import {cuiyiHydrant} from './cuiyi-east.js';
 import {firstStreet,southSeams as seams,southStair} from './luyi-streets.js';
@@ -35,7 +36,8 @@ const places=new Map([[-55.1,-57.17],[-49.3,-46.73],[-27.2,-22.3],[-28.6,-31.8],
   [-4.3,-.71],[14.1,11.66],[19.2,21.2],[53.8,56.1],[79.6,75.85],[80.6,84.4]]);
 // Carry the planting with the fitted frontage, leaving the outer gates
 // and the gap between the east and middle blocks clear.
-export function firstGardenPlant(t){
+export function firstGardenPlant(t,bend=false){
+  if(bend&&bendPlant(t))return;
   const {x,z,k}=t;
   // The canopy, paved entrance and parked car at the western bend.
   if(k===0&&x===-109.5&&z===35.8){t.x=-115.7;t.z=28.5}
@@ -135,6 +137,7 @@ export function firstGardens(W,rows){
   if(courts.length!==30)return [];
   courtShoulder(W,first);
   cuiyiHydrant(W,-53.34,81.54);
+  firstLawn(W);
   const items=rowGardens(W,courts);
   for(const c of courts){
     if(c.scale)stair(W,c);

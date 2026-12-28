@@ -2,15 +2,15 @@
 export const sixteenPole=[92.08,-490.34];
 const dark='#252b2e',paper='#eaebe2',green='#185247';
 const font='"Songti SC","Noto Serif SC","PingFang SC",serif';
-function enamel(g,w,h,number){
+function enamel(g,w,h,number,caption){
   g.scale(w/240,h/160);
   g.fillStyle=green;
-  if(number==='绿怡南路'||number==='青怡南路'||number==='学院路'){
+  if(caption||number==='绿怡南路'||number==='青怡南路'||number==='学院路'){
     if(number==='学院路')g.fillStyle='#255b58';
     g.fillRect(8,8,224,144);
     g.fillStyle=paper;
     g.font='bold 46px '+font;g.fillText(number,120,63,207);
-    g.font='bold 23px Georgia,serif';g.fillText(number==='学院路'?'COLLEGE ROAD':number==='青怡南路'?'QINGYI NANLU':'LÜYI NANLU',120,119,195);
+    g.font='bold 23px Georgia,serif';g.fillText(caption||(number==='学院路'?'COLLEGE ROAD':number==='青怡南路'?'QINGYI NANLU':'LÜYI NANLU'),120,119,195);
     return;
   }
   // Both numbered 青怡 plaques read GREENARY, including the second A.
@@ -44,7 +44,7 @@ function triangle(g,w,h){
   g.fillStyle=dark;g.font='bold 31px '+font;g.fillText('让',50,32);
 }
 
-export function meadowsSign({ground,cyl,box,buf,lin,solid,sign},[x,z],a,number){
+export function meadowsSign({ground,cyl,box,buf,lin,solid,sign},[x,z],a,number,caption){
   if(!sign)return;
   const y=ground(x,z),s=Math.sin(a),c=Math.cos(a);
   const sixth=number==='青怡六街',qing=sixth||number==='青怡七街';
@@ -57,7 +57,7 @@ export function meadowsSign({ground,cyl,box,buf,lin,solid,sign},[x,z],a,number){
   const width=qing?.921:.87,height=qing?.515:.58;
   box('metal',...p(.525,3.17-height),width,height,.043,'#6b7876',a);
   const face=side=>sign('',...p(.525,3.17-height/2,.024*side),side>0?a:a+Math.PI,width,height,
-    {bg:paper,streetPlate:true,day:.04,glow:.2,pixelsPerMetre:274,draw:(g,w,h)=>enamel(g,w,h,number)});
+    {bg:paper,streetPlate:true,day:.04,glow:.2,pixelsPerMetre:274,draw:(g,w,h)=>enamel(g,w,h,number,caption)});
   face(1);
   if(qing){
     face(-1);

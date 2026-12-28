@@ -1,6 +1,7 @@
 // 海晴居 west rows. The narrow side faces of the buildings beside 457
 // carry two service stacks between the taller white wings. See the
 // matching camera positions in docs/haiqing-service.md.
+import {westCourt} from './haiqing-end-gardens.js';
 import {palmEntry} from './haiqing-palm-plan.js';
 import {byBridge} from './haiqing-bridge-plan.js';
 import {channelSide,exposedEnd} from './haiqing-channel-plan.js';
@@ -35,14 +36,15 @@ export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)
 // The party-facing utility wells retain the simple inset treatment.
 const east=[5,16,27,40],west=[0,13,24,37];
 export function haiqingService({block,quad,windowBay,point,fits},s,end){
-  const exposed=s.dir===end&&(sixth(s)&&s.index===63||uphill(s)&&s.index===51)||
+  const wave=s.dir!==end&&westCourt(s);
+  const exposed=wave||s.dir===end&&(sixth(s)&&s.index===63||uphill(s)&&s.index===51)||
     s.dir!==end&&(byCircle(s)&&(s.index===21||s.index===33)||exposedEnd(s)||southeast(s)&&s.index===70);
   if(!exposed&&(!westHaiqing(s)||!(s.dir===end?east:west).includes(s.index)))return false;
   const a=s.width/2,b=s.depth/2,c=a-2.1,w=1.9;
   const yaw=Math.atan2(end*s.fz,-end*s.fx);
   // The larger kitchen window changes sides between the two
   // photographed ends. Treat the reverse faces as estimates.
-  const flip=([24,27].includes(s.index)?-1:1)*(end===s.dir?1:-1);
+  const flip=wave?1:([24,27].includes(s.index)?-1:1)*(end===s.dir?1:-1);
   const pale='#ecece5',cream='#e0dfd6',cap='#b2afa1',steel='#8e908a';
   const box=(v,V,y,Y,u,U,col,mat='plain')=>
     block(end*(u+U)/2,y,(v+V)/2,U-u,Y-y,V-v,col,mat);
@@ -76,7 +78,8 @@ export function haiqingService({block,quad,windowBay,point,fits},s,end){
     }
     for(let i=0;i<6;i++){
       const h=.81+i*2.95;
-      box(k*1.715-.17,k*1.715+.17,h,h+.043,c-.004,c+.154,steel,'metal');
+      if(wave)panel(k*1.715-.17,k*1.715+.17,h,h+.043,c+.154,steel);
+      else box(k*1.715-.17,k*1.715+.17,h,h+.043,c-.004,c+.154,steel,'metal');
     }
     // Wrap the return above the second floor. The ledge is marked by
     // a dark drip course and lighter stone below it.
@@ -137,6 +140,7 @@ export function haiqingService({block,quad,windowBay,point,fits},s,end){
         if(id%4)fits.push([3,...point(u,h+.35,Z-k*.01),Math.atan2(-k*s.fx,-k*s.fz),1,1,[.88,.85,.79]]);
       }
 
+      if(wave&&k===flip&&j<2)continue;
       const q=k*(b-1.222),level=y+1.793;
       if(id%12){
         ac(a,q,level,id%4===1);

@@ -1,3 +1,4 @@
+import {firstBend,eastPlate,southPlate} from './luyi-first-east.js';
 import {qiRoad,qiPole} from './qingyi-south.js';
 // Guangzhou street plates. See docs/street-signs.md for sources and scope.
 import * as T from './lib/three.module.min.js';
@@ -63,10 +64,14 @@ export function bladeAxis(tx,tz){
 }
 
 export function signSites(roads,index,streetName=r=>r.n){
-  const sites=[];
+  const sites=[],bend=firstBend(roads);
   for(const r of roads){
     if(!r.n||r.c<=2||r.c>=8||r.len<=30)continue;
     if(cuiyiSouthProfile(r.i)?.fitted(r))continue; // surveyed traffic posts on both ends
+    if(bend&&(r.i===4||r.i===580)){
+      const [x,z]=r.i===4?southPlate:eastPlate;
+      sites.push({x,z,name:streetName(r,x),angle:r.i===4?-.066:1.79,eastWest:r.i===4,meadows:true});
+    }
     const plate=firstPlate(r);
     if(plate){
       const [x,z]=plate;
@@ -80,7 +85,7 @@ export function signSites(roads,index,streetName=r=>r.n){
       continue;
     }
     for(const end of [false,true]){
-      if(plate&&!end)continue;
+      if(!end&&(plate||bend&&r.i===580))continue;
       // Only the no-entry disc stands on the shaded west verge.
       if(r.i===597&&!end&&isFifteenStreet(r))continue;
       placement: for(const d of [7,10,14,19]){

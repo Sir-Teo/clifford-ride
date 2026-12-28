@@ -20,7 +20,7 @@ const {D,roads}=W,{cars,line}=D.fuyiCourt;
 const {roadH}=roadIndex(roads),estate=W.pts(data.estate[0]);
 const marks=zebraCrossings(roads),cross=[];
 for(const [r,ds] of marks)for(const d of ds)cross.push([...W.at(r,d).slice(0,2),r.w/2]);
-const inside=(x,z)=>assert.ok(x>=-545&&x<=-433&&z>=95&&(z<=420||x>=-524&&z<=546||x>=-506&&x<=-459&&z<=623)&&W.inside(estate,x,z),[x,z].join());
+const inside=(x,z)=>assert.ok(x>=-545&&x<=-433&&z>=95&&(z<=420||x>=-524&&z<=546||x>=-506&&x<=-459&&z<=658)&&W.inside(estate,x,z),[x,z].join());
 
 test('the mast, entrance, approach, plants and full parking footprint stay inside the estate',()=>{
   for(const x of [-545,-433])for(const z of [95,420]){
@@ -31,13 +31,17 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
     inside(x,z);
     for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>283);
   }
+  for(const x of [-506,-459])for(const z of [615,658]){
+    inside(x,z);
+    for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>248);
+  }
   assert.equal(courtPlan(D),D);
   assert.equal(courtPlan(data),data);
   assert.ok(courtRoads(roads));
   const previous=new Set(cars);
   for(const t of D.items){
-    if(t[0]/10< -514||t[0]/10> -460||t[1]/10<97||t[1]/10>620.4)continue;
-    if(t[1]>5430&&(t[0]< -4890||t[0]> -4680))continue;
+    if(t[0]/10< -514||t[0]/10> -460||t[1]/10<97||t[1]/10>654)continue;
+    if(t[1]>5430&&(t[0]< -4890||t[0]> -4680)&&!previous.has(t))continue;
     const [x,z,k]=t;
     for(const a of [-1,1])inside(x/10+a*3,z/10+a*(k<=2?2:1));
     previous.delete(t);
@@ -56,7 +60,7 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
   assert.ok(batch.nv>1200);
   for(let i=0;i<batch.nv;i++)inside(batch.P[3*i],batch.P[3*i+2]);
   assert.ok(walls.some(([x,z])=>Math.hypot(x-courtTower[0],z-courtTower[1])<3.2));
-  for(const [id,a,b] of [[224,219,742],[649,970,1494],[461,0,14]])
+  for(const [id,a,b] of [[224,185,742],[649,970,1527],[461,0,14]])
     for(let d=a;d<=b;d+=.25){
       const [x,z]=W.at(roads[id],d);
       for(const w of walls)assert.ok(seg(x,z,w.slice(0,2),w.slice(2))[0]>4);
@@ -65,8 +69,8 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
 
 test('both rows and kerbside pockets clear the bus lane without parking avoidance',()=>{
   const blocked=obstructedParking(D.items),things=spatialHash(8);
-  assert.equal(line.length,60);
-  assert.equal(cars.length,229);
+  assert.equal(line.length,63);
+  assert.equal(cars.length,240);
   for(const t of cars){
     const [X,Z,,a]=t,x=X/10,z=Z/10,s=a/100;
     assert.ok(!blocked(X,Z)&&!blocksTravelLane(x,z,roadH,s));
@@ -80,7 +84,7 @@ test('both rows and kerbside pockets clear the bus lane without parking avoidanc
     things.put(x-3,z-3,x+3,z+3,{x,z,s,k:4});
   }
   const dodge=parkedAvoidance(things,x=>x);
-  for(const [id,a,b] of [[224,219,742],[649,970,1494]]){
+  for(const [id,a,b] of [[224,185,742],[649,970,1527]]){
     for(let d=a;d<=b;d+=.125){
       const [X,Z,u,v,x,z]=laneTarget({r:roads[id],d,dir:1,plan:{}});
       assert.deepEqual(dodge(X,Z,u,v,x,z,2.4),[X,Z]);

@@ -106,3 +106,32 @@ test('shuttle boards face the correct lane and the raised walk reaches both zebr
   assert.ok(hump?.table&&hump.half===3.54&&hump.count===12);
   for(const a of [-.94,.94])for(const b of [-3.54,3.54])open(...hump.point(a,b),.12);
 });
+
+test('the boarding area, rear walk and crossing landing are connected on the club slope',()=>{
+  for(let d=692.45;d<732.84;d+=.088)for(const dt of [-.542,0,.542]){
+    const [x,z]=at(d,11.293+dt);
+    open(x,z,.326);
+    check(x,z);
+    assert.equal(clubLift(x,z),.171);
+  }
+  for(const [d,a,b] of [[693.17,10.44,20.57],[716.59,5.76,11.6],[724.5,5.73,11.58]]){
+    for(let t=a;t<b;t+=.088)for(const dt of [-.55,0,.55]){
+      const [x,z]=at(d+dt,t);
+      check(x,z);
+      open(x,z,.33);
+      const h=clubLift(x,z);
+      assert.ok(h>=.171&&h<=.26);
+      if(d===724.5&&t<6.1)assert.equal(h,.26);
+    }
+  }
+  const {P,nv}=mesh.pave;
+  let matched=0;
+  for(let i=0;i<nv;i++){
+    const x=P[i*3],z=P[i*3+2],[d,t]=clubStation(x,z)??[];
+    if(t>10.35&&t<12.23&&d>692.28&&d<732.95){
+      assert.ok(Math.abs(P[i*3+1]-ground(x,z)-clubLift(x,z))<.00008);
+      matched++;
+    }
+  }
+  assert.ok(matched>500);
+});

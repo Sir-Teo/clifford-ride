@@ -1,5 +1,6 @@
 // May 2017 approach to 半山会所. See docs/club-street.md.
 import {paveRows} from './parking-surface.js';
+import {waitingGarden} from './club-waiting.js';
 import {pitch,yiyunPoint as clubPoint} from './yiyun-parking.js';
 import {rows,stops,entrances,bays} from './club-parking.js';
 const pos=clubPoint;
@@ -51,8 +52,26 @@ export function stopBay(W,kit,start,end,s,kind='bus',pos=clubPoint){
     solid(0,0,.562,.562);
     points.push(W.V(...at(0,0,h+.357)));
   }
-  for(let i=1;i<points.length;i++)W.beam('metal',points[i-1],points[i],.035,.035,dark);
+  for(let i=1;i<points.length;i++){
+    const A=points[i-1],B=points[i];
+    if(club&&s>0){
+      const at=j=>A.clone().lerp(B,j/11);
+      for(let j=0;j<11;j++)W.beam('metal',at(j),at(j+1),.047,.047,j%2?yellow:dark);
+    }else W.beam('metal',A,B,.035,.035,dark);
+  }
   if(kind==='clear')return;
+  if(club&&s===1&&!fire){
+    const {a:angle,block,solid,at,floor}=basis(W,713.535,4.952);
+    const y=floor(0,0);
+    W.cyl('metal',...at(0,0,y),.284,.061,chalk,16);
+    W.cyl('metal',...at(0,0,y+.06),.139,.046,chalk,12);
+    W.cyl('metal',...at(0,0,y+.081),.03,1.025,chalk,9);
+    block(0,0,y+.62,.598,.502,.044,chalk);
+    W.sign(['邨巴通道','请勿泊车'],...at(0,-.027,y+.871),angle+Math.PI,.59,.493,
+      {streetPlate:true,bg:'#265c9d',fg:'#fffcf0',fill:.856,glow:.09});
+    solid(0,0,.495,.498);
+    return;
+  }
   const {a:angle,block,solid,at,floor}=basis(W,(a+b)/2,s*4.967,pos),y=floor(0,0);
   if(fire){
     block(0,0,y,.55,.086,.51,chalk);
@@ -95,6 +114,7 @@ export function shelter(W,d=716.58,pos=clubPoint){
     for(const u of [-2.216,-.732,.732,2.216])block(u,b,y-.063,.079,.109,l+.018,chalk,'metal',r);
   }
   for(const b of [-1.237,1.237])block(0,b,top-.113,4.514,.134,.074,chalk);
+  if(pos===clubPoint)return;
   block(0,.231,top-2.346,3.429,.116,.442,'#dad5cb');
   for(const u of [-1.38,1.38]){
     const h=floor(u,.231);
@@ -204,6 +224,7 @@ export function clubStreet(W){
   }
   kit.covers([[675.57,2.67],[690.54,-2.17],[714.82,1.13],[746.2,-2.49],[749.8,-2.274],
     [752.41,2.21],[767.31,-1.48],[783.42,1.98]],[716.69,769.52]);
+  waitingGarden(W,kit,basis);
   shelter(W);westBins(W);sideBooth(W);courtBeds(W,kit);
   const items=[];
   const shrub=(d,t,s)=>{
@@ -212,12 +233,11 @@ export function clubStreet(W){
   };
   for(const [a,b,s] of bays){
     for(let d=a+.32;d<b;d+=.812){
-      if(s>0&&d>728&&d<750||s<0&&d>732&&d<785)continue;
+      if(s>0&&d<750||s<0&&d>732&&d<785)continue;
       shrub(d,10.424*s,.79+.101*Math.cos(2.7*d));
     }
   }
-  for(const [a,b,t] of [[703.6,721.28,11.62],[713.8,720.7,12.62],[744,747.86,-10.15],[751.14,757.1,-10.14],
-    [708.9,713.64,7.76],[719.32,720.3,8.31],[765.3,771.7,-12.49]]){
+  for(const [a,b,t] of [[744,747.86,-10.15],[751.14,757.1,-10.14],[765.3,771.7,-12.49]]){
     for(let d=a;d<b;d+=.743)shrub(d,t,.8);
   }
   for(const d of [712.4,719.21,726.39,733.47,746.86,754.1,761.23,768.24,775.63,782.67]){

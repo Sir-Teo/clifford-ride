@@ -1,3 +1,4 @@
+import {villaRoad} from './fuyi-verge.js';
 import {northTurn,northZebra} from './fuyi-turn.js';
 // West of the island the two zebras meet at the school gate corner.
 export const westStripe=189,schoolStripe=949.74;
@@ -10,14 +11,23 @@ export function schoolTurn(roads){
 export const courtStripes=[[649,976.94],[224,735.702]];
 export const exitStripes=[[649,1231.64],[224,481.002]];
 export const boardStripes=[[649,1400.84],[224,311.802]];
+export const thirdStripe=210.702;
+export function byThirdStreet(roads){
+  const r=roads[224],s=roads[490];
+  return boardRoads(roads)&&villaRoad(roads[649])&&r?.w===9.4&&r.one===1&&
+    r.p.slice(0,2).join()==='-474.9,839.6,-475.8,523.2'&&
+    s?.n==='康怡三街'&&s.p[0]?.join()==='-453.1,649.2';
+}
 export function boardRoads(roads){
   return courtRoads(roads)&&roads[476]?.p?.slice(0,2).join()==='-475.8,498.3,-491.8,498.4'&&
     roads[477]?.p?.slice(-2).join()==='-491.8,523.2,-475.8,523.2';
 }
 export const middleStripes=[[649,1103.54],[224,609.1]];
-// Flush shoulders. Neither end of this crossing lands on the
-// raised pavement used by generic walkers and warning tiles.
-export const middleStripe=(road,d)=>[...middleStripes,...exitStripes,...boardStripes].some(([i,s])=>i===road.i&&d===s);
+// The median is flush. Only the eastern landing at Third Street
+// carries a raised pavement for the warning tiles.
+export const middleStripe=(road,d,side=0)=>
+  road.i===224&&d===thirdStripe&&side!==1||
+  [...middleStripes,...exitStripes,...boardStripes].some(([i,s])=>i===road.i&&d===s);
 export function courtRoads(roads){
   return schoolTurn(roads)&&roads[649].p[14]?.join()==='-492.9,115.7'&&
     northTurn(roads[224])&&roads[461]?.p[0]?.join()==='-492.9,115.7';
@@ -43,7 +53,8 @@ export function fuyiCrossings(roads,crossings){
       if(keep.length)crossings.set(drive,keep);
       else crossings.delete(drive);
     }
-    for(const [i,d] of [...courtStripes,...middleStripes,...(exit?exitStripes:[]),...(boardRoads(roads)?boardStripes:[])]){
+    for(const [i,d] of [...courtStripes,...middleStripes,...(exit?exitStripes:[]),...(boardRoads(roads)?boardStripes:[]),
+      ...(byThirdStreet(roads)?[[224,thirdStripe]]:[])]){
       const r=roads[i];
       crossings.set(r,[...crossings.get(r)??[],d]);
     }

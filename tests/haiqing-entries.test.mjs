@@ -42,11 +42,12 @@ for(const [drives,n,limit,maxBoxes] of [[[459,468],11,90200,2970],[[469],8,66000
     assert.equal(tops.length,n);
     assert.ok(tops.every(t=>drives.includes(t.haiqing.lane.i)));
     // The outside corner of 470 adds a three-sided iron fence on each patio.
-    assert.equal(walls.length,20*n+(drives.includes(470)?6:0));
+    // Two rear gardens and the retaining bank at the parking.
+    assert.equal(walls.length,20*n+(drives.includes(470)?6:drives.includes(469)?12:0));
     assert.equal(night.length,1);
     assert.ok(cells.kyLight.nv>0&&cells.dquPane.nv>0);
     assert.equal(cells.tile.nv,n*20*4);
-    assert.equal(cells.walkupIron.nv,n*2*5*7*4+(drives.includes(470)?16:0));
+    assert.equal(cells.walkupIron.nv,n*2*5*7*4+(drives.includes(470)?16:drives.includes(469)?24:0));
     const [first]=picked;
     const changed=structuredClone(first);
     changed.p[0][0]+=.01;
@@ -89,7 +90,7 @@ test('projecting leaves clear the lower lights and every AC lands on a bracket',
   }
 });
 
-test('fifteen exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
+test('seventeen exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
   const detailed=[];
   for(const s of W.D.haiqing.sites)for(const end of [-1,1]){
     const fits=[],windows=[],shelves=[];
@@ -108,7 +109,8 @@ test('fifteen exposed end walls have six pairs of kitchen windows and supported 
     for(let i=0;i<12;i+=2){
       const [wide,narrow]=front.slice(i,i+2);
       assert.ok(wide[3]>narrow[3]&&wide[2]*narrow[2]<0);
-      if(s.index===16||s.index===27)assert.equal(Math.sign(wide[2]),s.index===16?-1:1);
+      if([16,17,27,28].includes(s.index))assert.equal(Math.sign(wide[2]),s.index===27?1:-1);
+      if(s.index===17||s.index===28)assert.equal(end,-s.dir);
     }
     assert.ok(fits.length>=12);
     assert.equal(shelves.filter(q=>q[3]).length,6);
@@ -119,5 +121,5 @@ test('fifteen exposed end walls have six pairs of kitchen windows and supported 
         Math.abs(z-(inward?Math.sign(z)*.204:0)-v)<.001));
     }
   }
-  assert.deepEqual(detailed,[0,5,13,16,21,24,27,33,37,40,46,51,57,63,70]);
+  assert.deepEqual(detailed,[0,5,13,16,17,21,24,27,28,33,37,40,46,51,57,63,70]);
 });

@@ -48,7 +48,7 @@ test('469 only relocates existing 海晴居 vehicles and planting inside the est
     }
   }
   assert.equal(shrubs,36);
-  assert.equal(trees,10);
+  assert.equal(trees,12);
   for(const changed of [{...source,roads:data.roads.with(469,data.roads[468])},
     {...source,items:data.items.filter(([x,z])=>x!==-7251||z!==2036)}]){
     const g=new Set();

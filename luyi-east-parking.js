@@ -29,6 +29,9 @@ export function luyiEastParking(D){
   const items=D.items.map(row=>{
     const [x,z,k,a]=row;
     if(k===4&&a===23&&(x===1057&&z===627||x===1071&&z===688))return [x+1,z,k,a];
+    // The lantern north of South Road stands close to the corner
+    // hydrant. Keep its head over 580, outside the two parallel cars.
+    if(k===3&&a===23&&x===1069&&z===747)return [1076,793,k,a];
     return eastItem(row);
   });
   return {...D,items:items.concat(cars),luyiEastCars:cars};

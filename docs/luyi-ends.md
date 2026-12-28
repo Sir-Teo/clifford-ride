@@ -4,7 +4,7 @@ Face the [open pair at 十街](../index.html#survey/100.5/-205/270/18/81/2.31), 
 
 ## Street evidence
 
-The westward view lies between columns 3 and 4 at level 4 on this Baidu run of 3 May 2017. Each row below follows two houses across the enclosed rear gap, from south to north. Numbers refer to source building records. The [street and aerial registration](luyi-east-axis.md) describes the adjustment to 580. The same sixteen end edges, roof records, door positions and side streets remain in use.
+The westward view lies between columns 3 and 4 at level 4 on this Baidu run of 3 May 2017. Each row below follows two houses across the enclosed rear gap, from south to north. Numbers refer to source building records. The [street and aerial registration](luyi-east-axis.md) describes the adjustment to 580. The same sixteen end edges, roof records, door positions and side streets remain in use. The [two lawns at First](luyi-first-east.md) add the four matching end walls south of Second, bringing the total to twenty.
 
 | Records | Baidu panels | Evidence |
 | --- | --- | --- |

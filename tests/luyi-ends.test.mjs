@@ -20,9 +20,9 @@ const check=([x,y,z])=>{
   for(const p of polys)assert.ok(W.inside(p,x,z));
 };
 
-test('sixteen matching end walls replace only the avenue windows, in both profiles',()=>{
+test('twenty matching end walls replace only the avenue windows, in both profiles',()=>{
   assert.deepEqual(homes.map(t=>t.eastEnd.id),
-    [528,532,553,555,601,613,632,644,653,672,693,712,733,752,777,806]);
+    [492,496,500,504,528,532,553,555,601,613,632,644,653,672,693,712,733,752,777,806]);
   let n=0;
   for(const [roof,t] of compact.houses){
     if(!t.eastEnd)continue;
@@ -35,12 +35,16 @@ test('sixteen matching end walls replace only the avenue windows, in both profil
     assert.equal(rowWall(t,i,12),null);
     assert.ok(rowWall({...t,eastEnd:null},i,12));
     const plan=qingluPlan(roof.p,{luyi:t});
-    assert.equal(plan.filter(q=>q.endWall).length,1);
+    assert.equal(plan.filter(q=>q.endWall).length,id===496?2:1);
+    if(id===496){
+      assert.equal(rowWall(t,2,1),null);
+      assert.ok(plan[2].cells.every(c=>c==='solid'));
+    }
     assert.ok(plan[i].endWall&&plan[i].cells.every(c=>c==='solid'));
     assert.ok(plan[t.door.edge].cells.includes('stair'));
     n++;
   }
-  assert.equal(n,16);
+  assert.equal(n,20);
   const roads=W.D.roads.slice();
   roads[580]=data.roads[579];
   assert.ok(![...luyiSiteIndex({...W.D,roads},W).values()].some(t=>t.eastEnd));
@@ -51,10 +55,10 @@ test('sixteen matching end walls replace only the avenue windows, in both profil
   assert.ok(!luyiSiteIndex({...W.D,buildings},W).get(b)?.eastEnd);
 });
 
-test('64 individually lit rooms, paired red discs, open leaves and eight solid screens stay on the site',()=>{
-  const lights=new Set(),screens=[];
+test('80 end windows, 14 corner lights, paired red discs, open leaves and ten solid screens stay on the site',()=>{
+  const lights=new Set(),screens=[],fits=[];
   let faces=0,boxes=0,red=0,oblique=0;
-  eastEnds({ground:W.ground,buf:m=>({quad(a,b,c,d,n,uv,tint,id){
+  eastEnds({ground:W.ground,fits,buf:m=>({quad(a,b,c,d,n,uv,tint,id){
     for(const p of [a,b,c,d])check(p);
     const [x,y,z]=b.map((v,j)=>v-a[j]),[X,Y,Z]=c.map((v,j)=>v-a[j]);
     assert.ok((y*Z-z*Y)*n[0]+(z*X-x*Z)*n[1]+(x*Y-y*X)*n[2]>0,[m,a,b,c].join());
@@ -63,7 +67,7 @@ test('64 individually lit rooms, paired red discs, open leaves and eight solid s
       lights.add(id);
     }
     if(tint[0]===.579)red++;
-    if(Math.abs(n[2])>.55)oblique++;
+    if(Math.abs(n[2])>.55&&Math.abs(n[2])<.7)oblique++;
     faces++;
   }}),box(m,x,y,z,w,h,d,t,a){
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
@@ -71,8 +75,14 @@ test('64 individually lit rooms, paired red discs, open leaves and eight solid s
     if(m==='hedge')assert.ok(y<W.ground(x,z)&&y+h>W.ground(x,z)+.5);
     boxes++;
   },solid:(...b)=>screens.push(b)},homes);
-  assert.deepEqual([lights.size,red,oblique,screens.length],[64,18,40,8]);
-  assert.ok(faces*4+boxes*24<13000,[faces,boxes].join());
+  assert.deepEqual([lights.size,red,oblique,screens.length],[94,18,40,10]);
+  assert.equal(fits.length,6);
+  for(const [k,x,y,z] of fits){
+    assert.equal(k,3);
+    check([x,y,z]);
+    assert.ok(x>87.9&&x<95.1&&z>74&&z<74.3);
+  }
+  assert.ok(faces*4+boxes*24<16000,[faces,boxes].join());
   for(const [x,z,w,d,a] of screens){
     assert.ok(w>4.39&&w<4.71);
     assert.ok(homes.every(({door:e})=>Math.abs(e.z-z)>w/2+3));

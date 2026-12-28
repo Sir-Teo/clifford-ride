@@ -1,3 +1,4 @@
+import {thirdStreet} from './fuyi-third.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
 import {villaCourtGarden,villaCourtLift} from './kornville-court.js';
@@ -892,6 +893,7 @@ if(D.kornvilleEntry){
   if(D.kornvilleEntry.innerCars)villaCourtGarden(site);
   if(D.fuyiVerge){
     villaRoots(site);
+    thirdStreet(site);
     streetArrow(site,-497.08,557.8,5,'康怡','KANGYI');
   }
   northGarden(site);
@@ -1244,7 +1246,7 @@ for(let i=0;i<D.items.length;i++){
   if(D.aqu&&D.bqu&&k<=2&&x>=6070&&x<=6360&&z>=-5340&&z<=-4960)continue;
   letterVerge(t,W.roads[288]);
   firstPlant(t);
-  if(D.luyiNine)firstGardenPlant(t);
+  if(D.luyiNine)firstGardenPlant(t,!!D.luyiEastCars);
   if(keepItem(t))items.push(t);
 }
 if(D.cqu&&D.bqu)fuhuaTrees(W,items);
@@ -1360,6 +1362,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   if(t.samplePaint)for(let j=0;j<t.samplePaint;j++)rv();
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
+  if(t.bendShrub)col.setRGB(.911,1.161,.723);
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)
     col.setRGB(1.48,.98,.89);
   col.toArray(o.c,i*3);

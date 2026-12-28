@@ -188,7 +188,10 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Four inside the private I/J turning court behind the side gate.
   // Nine stalls around the northern bend replace fifteen along path 470.
   // Nineteen transverse stalls replace six templates by the 福怡路 pylon.
-  assert.equal(carsHere.length,fitted?7834:7501);
+  // The 224 zebra clears two original cars at the eastern kerb.
+  // Six templates here now occupy eleven marked places.
+  assert.ok(!carsHere.some(t=>t.x===-471.8&&t.z===625.6||t.x===-471.7&&t.z===631.8));
+  assert.equal(carsHere.length,fitted?7839:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

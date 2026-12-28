@@ -120,6 +120,8 @@ function frontWalk(e,rings,items,roadGap){
 // the same service alley. Both original corners must still be present.
 // [source record, numbered street, south x,z, north x,z] in decimetres.
 const ends=[
+  [[496,4,951,740,951,672],[492,585,952,627,951,558]],
+  [[504,585,942,408,941,339],[500,588,942,294,942,225]],
   [[528,588,942,80,942,11],[532,586,942,-34,942,-103]],
   [[553,586,943,-251,942,-320],[555,587,943,-365,943,-434]],
   [[601,587,940,-580,940,-649],[613,591,940,-694,940,-763]],
@@ -132,11 +134,15 @@ const ends=[
 function eastPlans(data,plans){
   if(!eastSurvey(data))return;
   for(const pair of ends)for(const [side,[id,road,x,z,X,Z]] of pair.entries()){
+    if(id<=504&&(data.roads[585]?.[5]?.join()!=='-1015,582,1061,485'||
+      data.roads[4]?.[4]!=='绿怡南路'||data.roads[4][5][2]!==1154))continue;
     const b=data.buildings[id],plan=plans.get(b),i=3-side;
     if(plan?.roadIndex!==road||plan.edges.length!==6||plan.edges[i].kind!=='side'||
       !plan.edges[i].exposed.every(Boolean)||!plan.door||plan.door.nz*(1-2*side)<.99||
       b[4].slice(2*i,2*i+4).join()!==[x,z,X,Z].join())continue;
     plan.eastEnd={id,i,x:x/10,z:z/10,X:X/10,Z:Z/10,partner:pair[1-side][0]};
+    if(id===496&&plan.door.edge===0&&plan.edges[2].kind==='front'&&
+      b[4][4]===879&&b[4][5]===741)plan.eastEnd.front=2;
   }
 }
 

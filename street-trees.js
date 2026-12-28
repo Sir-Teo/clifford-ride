@@ -268,8 +268,8 @@ export function barkGrain(canvas,rng){
 
 // The first 54 m of 祈福天湖一街 runs south-west from the north circle.
 // The same low fans flank the entry island and the vestibule.
-export function horizonPalm({x,z,horizonEntry,hupanPlanter}){
-  if(horizonEntry)return true;
+export function horizonPalm({x,z,horizonEntry,hupanPlanter,fanBed}){
+  if(horizonEntry||fanBed)return true;
   if(hupanPlanter&&x>159&&x<170&&z>355&&z<855&&Math.floor(z*.31)%3===1)return true;
   const along=(1296.1-x)*.92+(z-196.8)*.392;
   const across=(1296.1-x)*-.392+(z-196.8)*.92;

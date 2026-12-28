@@ -1,5 +1,6 @@
-// 绿怡东路, Second to Eleventh. All dimensions follow the original
-// end edges, including the 10 cm taper in three of the wings.
+// 绿怡东路, South Road to Eleventh. All dimensions follow the original
+// end edges, including the 10 cm taper in the projecting wings.
+import {projectingRoom} from './luyi-ten-east.js';
 import {wallSeed} from './architecture.js';
 import {apartmentGlass} from './kangyi-walk.js';
 
@@ -53,7 +54,7 @@ function endFace(W,{base,eastEnd,edges}){
     box('plain',...point(corner,h+.492,.096),1.502,.093,.201,'#bdb8ab',yaw);
     const seed=wallSeed(id,580,f),glass=buf(apartmentGlass(W,seed),x,z);
     const open=vents.get(id)?.[f]||0;
-    const shade=open?[.017,.031,.028]:id===806?[.071,.19,.165]:tints[seed%4];
+    const shade=id===504&&!f?[.479,.508,.497]:open?[.017,.031,.028]:id===806?[.071,.19,.165]:tints[seed%4];
     strip(a-.058,b+.058,y-.046,Y+.039,.072,iron);
     strip(a,b,y,Y,.092,shade,glass,seed);
     strip(a,b,H,Y-.56,.119,iron);
@@ -68,7 +69,7 @@ function endFace(W,{base,eastEnd,edges}){
 
     // Pale grilles one floor above the open leaves on Ninth, and a
     // darker ground-floor screen. Six glazed transom lights remain.
-    if(id===733&&(f===2||f===0)||!f&&[613,632,777].includes(id)){
+    if(id===733&&(f===2||f===0)||!f&&[500,613,632,777].includes(id)){
       const c=f?light:iron;
       for(let j=1;j<6;j++){
         const u=a+(b-a)*j/6;
@@ -116,6 +117,13 @@ export function eastEnds(W,rows){
   for(const t of rows)if(t?.eastEnd)ends.set(t.eastEnd.id,t);
   for(const t of ends.values()){
     endFace(W,t);
+    // The last bay of 南路 has the same pair of end shelves as 十街.
+    // Its south opening is seen in full from the yellow road strip.
+    if(t.eastEnd.front!==undefined){
+      const {dx,dz,length}=t.edges[t.eastEnd.front],{x,z}=t.eastEnd;
+      const wing={x:x-length*dx,z:z-length*dz,dx,dz,nx:-dz,nz:dx};
+      projectingRoom(W,{side:1,wing,length,base:t.base,curtain:true});
+    }
     if(t.eastEnd.i!==3)continue;
     const neighbour=ends.get(t.eastEnd.partner);
     if(neighbour)screen(W,t,neighbour);

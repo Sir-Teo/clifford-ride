@@ -12,7 +12,7 @@ import {parkingHeights} from '../parking-pose.js';
 
 W.setData(data);
 W.prepRoads();
-const {D,roads}=W,cars=D.fuyiCourt.cars.filter(t=>t[1]>5430);
+const {D,roads}=W,cars=D.fuyiCourt.cars.filter(t=>t[1]>5430&&t[1]<6190);
 const [x,z]=villaTower,walls=[],boxes=[],posts=[],batches={};
 courtFurniture({...W,mats:{},walls,cyl(){},sign(){},buf:k=>batches[k]??=new W.Buf(),
   box:(...b)=>{if(b[3]>550)boxes.push(b)},solid:(a,b,w,d)=>{if(b>550)posts.push([a,b,w,d])}});

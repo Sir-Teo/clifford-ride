@@ -114,7 +114,7 @@ export function zebraCrossings(roads){
 // Fit ten 300 mm tiles entirely on a raised pavement. Reject curved spans,
 // interrupted kerbs and slopes where the tiles would clip or float.
 export function warningStrip(road,d,side,cut,blocked){
-  if(middleStripe(road,d)||!road.s||road.c<3||Math.hypot(...at(road,road.len/2).slice(0,2))>1900)return;
+  if(middleStripe(road,d,side)||!road.s||road.c<3||Math.hypot(...at(road,road.len/2).slice(0,2))>1900)return;
   const [x,z,tx,tz]=at(road,d),h=road.w/2;
   const point=(u,v)=>[x+tx*u-tz*side*(h+v),z+tz*u+tx*side*(h+v)];
   const step=road.len/Math.round(road.len/1.5);

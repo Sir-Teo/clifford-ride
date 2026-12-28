@@ -1,6 +1,7 @@
 // 海晴居. Low, broken planting beds in front of the canted windows.
 // Existing street planting remains in place. Only fill gaps where the
 // back garden has room between the projecting bays and the next path.
+import {westCourt,gardenDepth} from './haiqing-end-gardens.js';
 import {D,rng} from './world.js';
 import {channelGround,channelWall} from './haiqing-channel-plan.js';
 import {gardenWall} from './haiqing-circle-plan.js';
@@ -52,6 +53,9 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
     const avoid=(l,r,b,t)=>Math.hypot(Math.max(l-x,x-r,0),Math.max(b-z,z-t,0));
     radius=Math.min(radius,avoid(-771,-662,92,134),avoid(-667,-513,92,116),
       avoid(-735,-683,158,195));
+    // The grass bank returns alongside the first stall near section 17.
+    if(x< -775&&x> -787&&z>157&&z<175)
+      radius=Math.min(radius,avoid(-783.46,-777.63,160.54,171.51));
     for(const s of lots.get(x,z)){
       const dx=x-s.x,dz=z-s.z;
       const u=Math.abs(dx*s.fz-dz*s.fx),v=dx*s.fx+dz*s.fz,b=s.depth/2;
@@ -70,12 +74,14 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
   }
 
   for(const s of sites){
+    // These two roofs have enclosed, raised terraces above the grass.
+    const offset=westCourt(s)?gardenDepth(s)-.5:0;
     const r=rng(s.seed+709),pick=palette=>palette[Math.floor(r()*palette.length)];
     const a=s.width/2,b=s.depth/2;
-    const point=(u,d)=>[s.x+u*s.fz-(b+d)*s.fx,s.z-u*s.fx-(b+d)*s.fz];
+    const point=(u,d)=>[s.x+u*s.fz-(b+d+offset)*s.fx,s.z-u*s.fx-(b+d+offset)*s.fz];
     // Give the tree first choice of the wider gaps towards an outside
     // corner. Use the whole rotating crown, including middle LOD cards.
-    if(r()<.69){
+    if(r()<.69&&!offset){
       let best=0,spot;
       for(let j=0;j<12;j++){
         const q=point((r()<.5?-1:1)*(a-1.12-r()*3.35),2.65+r()*3.34);

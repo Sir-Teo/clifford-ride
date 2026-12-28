@@ -19,12 +19,13 @@ export function paveRows(W,position,courtRows,spacing){
     }
   }
   // Fold exposed slab edges into the bank. Each end has its own grade.
-  function edge(a,b,c,e){
+  function edge(a,b,c,e,top){
     const n=Math.ceil(Math.hypot(c-a,e-b)/.58);
     const B=buf('plain',...position((a+c)/2,(b+e)/2));
     const at=(i,h)=>point(a+(c-a)*i/n,b+(e-b)*i/n,h);
+    const rim=j=>at(j,top?top(a+(c-a)*j/n,b+(e-b)*j/n):.17);
     for(let i=0;i<n;i++){
-      const p=at(i,.17),q=at(i+1,.17),L=Math.hypot(p[0]-q[0],p[2]-q[2]);
+      const p=rim(i),q=rim(i+1),L=Math.hypot(p[0]-q[0],p[2]-q[2]);
       const normal=[(q[2]-p[2])/L,0,(p[0]-q[0])/L];
       const u=at(i,-.136),v=at(i+1,-.136);
       B.quad(u,p,q,v,normal,uv,[.239,.22,.192]);

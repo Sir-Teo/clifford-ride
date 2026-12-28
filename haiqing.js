@@ -1,5 +1,6 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {westCourt,endGarden} from './haiqing-end-gardens.js';
 import {bendEntry} from './haiqing-bend-plan.js';
 import {waveEntry} from './haiqing-parking.js';
 import {poolSteps} from './haiqing-pool-plan.js';
@@ -31,7 +32,7 @@ function structure(local,s){
   for(const [i,[u,v]] of outline.entries()){
     const [U,V]=outline[(i+1)%outline.length],w=Math.hypot(u-U,v-V);
     const face=(y,h,c,m)=>quad(m,[[u,y,v],[U,y,V],[U,h,V],[u,h,v]],c,uv(w/3,(h-y)/3));
-    if(westHaiqing(s)||uphill(s)||gardenEntry(s)||channelSide(s))face(foundation,.12,'#dddcd4','plain');
+    if(westHaiqing(s)||uphill(s)||gardenEntry(s)||channelSide(s)||westCourt(s))face(foundation,.12,'#dddcd4','plain');
     else face(foundation,.12,'#bdb7ab','pave');
     face(.12,17.7,w<3||v===door&&V===door?'#dfdfd7':wall,'plain');
   }
@@ -139,6 +140,7 @@ function residence(env,s){
   else if(!gardenEntry(s))walk(local,s);
   const rear=gardenWall(s)||channelWall(s);
   if(rear)gardenRail(local,s,rear);
+  endGarden(local,s);
   haiqingBalconies(local,s);
   haiqingRoof(local,s);
 }
