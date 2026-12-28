@@ -14,8 +14,12 @@ export function resizeStorage(a,length){
 
 // There are over a thousand live cells while the estate is being built.
 // Grow the small ones quickly, but bound slack in the larger cells.
-export function nextCapacity(current,required){
-  const step=current<2048?current:Math.ceil(current/1024)*192;
+// On iOS, prefer smaller transferable allocations over spare capacity in
+// every live batch. On the copy fallback, slower growth would keep many
+// more superseded arrays alive until the next garbage collection.
+export function nextCapacity(current,required,tight=false){
+  const stride=tight&&ArrayBuffer.prototype.transferToFixedLength?32:192;
+  const step=current<2048?current:Math.ceil(current/1024)*stride;
   return Math.max(required,current+step);
 }
 

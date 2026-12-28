@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
-import {compactAttributes,resizeStorage} from '../static-storage.js';
+import {compactAttributes,resizeStorage,nextCapacity} from '../static-storage.js';
 import {closeDetails} from '../detail.js';
 
 const points=[[9,3,5],[11,3,5],[11,5,5],[9,5,5]],normal=[0,0,1];
@@ -96,4 +96,14 @@ test('static trim releases its CPU copies after upload and still supports revisi
   camera.position.set(5,0,10);
   d.update(camera,88);
   assert(mesh.visible&&mesh.boundingBox.containsPoint(new T.Vector3(5,3,5)));
+});
+
+test('iOS transfer growth caps spare room even when a batch crosses 64K vertices',()=>{
+  for(const n of [2048,8193,65534,65536,69820,123456]){
+    const cap=nextCapacity(n,n+4,true);
+    assert.ok(cap>=n+4);
+    if(ArrayBuffer.prototype.transferToFixedLength)assert.ok(cap<=n*1.05);
+    else assert.equal(cap,nextCapacity(n,n+4));
+    assert.equal(nextCapacity(n,n*2,true),n*2);
+  }
 });

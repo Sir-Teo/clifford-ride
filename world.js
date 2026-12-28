@@ -246,14 +246,14 @@ export class Buf{
   }
   room(k){
     if(this.nv+k<=this.cap)return;
-    const c=this.cap=nextCapacity(this.cap,this.nv+k);
+    const c=this.cap=nextCapacity(this.cap,this.nv+k,tightStorage);
     this.P=resizeStorage(this.P,c*3);
     this.N=resizeStorage(this.N,c*4);
     if(this.U)this.U=resizeStorage(this.U,c*2);
     this.C=resizeStorage(this.C,c*4);
   }
   indexRoom(n,wide){
-    if(this.ni+n>this.ci)this.ci=nextCapacity(this.ci,this.ni+n);
+    if(this.ni+n>this.ci)this.ci=nextCapacity(this.ci,this.ni+n,tightStorage);
     if(wide&&this.I.BYTES_PER_ELEMENT===2){
       const a=new Uint32Array(this.ci);
       a.set(this.I);
@@ -526,9 +526,10 @@ function shopfront(list){
   const m=new T.MeshStandardMaterial({map:fixedMap(c,true),emissiveMap:fixedMap(ec,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
 // The single-building view needs the same materials without the full
 // estate's high-resolution tower, shop and villa facade sheets.
-export function makeMaterials({singleBuilding=false,compact=false}={}){
+export function makeMaterials({singleBuilding=false,compact=false,tight=false}={}){
+  tightStorage=tight;
   lightStorage=compact;
-  details=singleBuilding?null:closeDetails();
+  details=singleBuilding?null:closeDetails(tight);
   dquPlantMaterial({mats,tex,cv,rng});
   if(!compact){
     if(D?.mingwang)towerWindows({cv,tex,mats,night,rng});
@@ -1397,7 +1398,7 @@ export function makeBuildings(){
     }
   })
 }
-let lightStorage=false;
+let lightStorage=false,tightStorage=false;
 // Only the basic opaque finishes have a three-channel compact tint.
 // Repeated instances of these materials use a separate transform and
 // real-valued colour. Their shared unit cube must stay untouched.

@@ -18,7 +18,7 @@ export function trimPanel(a,b,c,d){
   return Math.max(w,h)<16 && w*h<.25;
 }
 
-export function closeDetails(){
+export function closeDetails(tight=false){
   const tiles=new Map(),visible=[];
   const unit=new T.BoxGeometry();
   unit.setAttribute('color',new T.BufferAttribute(new Float32Array(24*3).fill(1),3));
@@ -39,7 +39,7 @@ export function closeDetails(){
   function box(name,x,y,z,w,h,d,rgb,ry,rx,rz){
     const t=tile(name,x,z),i=t.count++;
     if(!t.matrices || i*16===t.matrices.length){
-      const n=i?nextCapacity(i,i+1):32;
+      const n=i?nextCapacity(i,i+1,tight):32;
       t.matrices=i?resizeStorage(t.matrices,n*16):new Float32Array(n*16);
       t.colors=i?resizeStorage(t.colors,n*3):new Float32Array(n*3);
     }

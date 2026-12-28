@@ -586,7 +586,7 @@ function setRain(on){
 // Start optional downloads while the procedural world is being built.
 // Retain the no-download fleet for data saver and graphics recovery.
 const vehicles=loadCars(compact,!navigator.connection?.saveData&&hdr&&!graphics.interrupted,streetGlass);
-await step(62);W.makeMaterials({compact});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrainTiles(terrain));
+await step(62);W.makeMaterials({compact,tight:graphics.mobileSafari});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrainTiles(terrain));
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
 await step(74);W.prepRoads();
