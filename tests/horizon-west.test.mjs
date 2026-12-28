@@ -12,7 +12,7 @@ W.prepRoads();
 const district=W.pts(data.zones[14][3]),estate=W.pts(data.estate[0]);
 const inside=(x,z)=>assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),[x,z].join());
 const towers=shoreEntries({...W,compact:true,tops:[],towerTops:structuredClone(compact)})
-  .filter(t=>t.lobby.horizon).sort((a,b)=>a.lobby.z-b.lobby.z);
+  .filter(t=>t.lobby.horizon&&!t.lobby.north).sort((a,b)=>a.lobby.z-b.lobby.z);
 const point=(e,u,d)=>[e.x+u*e.dx-d*e.dz,e.z+u*e.dz+d*e.dx];
 
 test('only the west faces of 天湖居 1, 2 and 3 have a two-door colonnade in both profiles',()=>{

@@ -1,3 +1,4 @@
+import {noticeClear,noticeLift} from './shan-notices.js';
 // Spring Garden has parallel alleys between pairs of apartment rows
 // and a larger pedestrian court between the two broad western rows.
 import {yueGardens,yueBlocked} from './yue-gardens.js';
@@ -10,7 +11,7 @@ import {shanParkBlocked,shanParkLift} from './shan-park.js';
 
 const spring={
   outside:(x,z)=>x< -1365||x> -1108||z< -65||z>410,
-  park:t=>shanCourtBlocked(t)||shanParkBlocked(t)||ancillaryBlocked(t)||shanReplaced(t),
+  park:t=>noticeClear(t)||shanCourtBlocked(t)||shanParkBlocked(t)||ancillaryBlocked(t)||shanReplaced(t),
   bays:shanBays,
   wooded:true,
   lines:shanWalks
@@ -24,5 +25,5 @@ export function shanLift(x,z,sites,ground){
     if(Math.abs(z-w.z)>w.width/2+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }
-  return courtLift(x,z)||(ground?shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
+  return courtLift(x,z)||(ground?noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
 }

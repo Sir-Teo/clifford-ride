@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {courtOutline,courtClears,towerCourt} from './horizon-courts.js';
 import {horizonPortico,horizonApron,horizonGarden} from './horizon-west.js';
 import {yihuBase} from './yihu-base.js';
 import {oneTower} from './yihu-one.js';
@@ -12,6 +13,7 @@ let clear=spatialHash(8);
 export function onShoreWalk(x,z){
   return clear.get(x,z).some(e=>{
     const u=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(z-e.z)*e.dx-(x-e.x)*e.dz;
+    if(e.court&&courtClears(e,u,d))return true;
     if(e.stair&&Math.abs(u-8.71)<1.55&&d>0&&d<6.8)return true;
     if(e.horizon)return d>0&&Math.abs(u)<5.98&&d<Math.max(3.7,e.apron+1.8);
     return d>0&&d<e.apron+.14&&Math.abs(u)<1.54;
@@ -51,9 +53,11 @@ export function shoreEntries({D,roads,ground,pts,inside,tops,towerTops,compact})
     }
     if(e.horizon){
       e.outline=horizonApron(e,roads);
+      if(e.north)e.court=courtOutline(e,roads[241]);
       if(e.name==='1座')e.stair=horizonApron(e,roads,true);
       const [x,z]=front(e,0,e.apron);
-      clear.put(Math.min(x,e.x)-12,Math.min(z,e.z)-12,Math.max(x,e.x)+12,Math.max(z,e.z)+12,e);
+      const r=e.north?30:12;
+      clear.put(Math.min(x,e.x)-r,Math.min(z,e.z)-r,Math.max(x,e.x)+r,Math.max(z,e.z)+r,e);
       continue;
     }
     const [x,z]=front(e,0,e.apron);
@@ -160,6 +164,7 @@ export function shoreLobbies(env,items,scooters=[],forecourts=[]){
       if(e.horizon){
         horizonPortico(env,e);
         horizonGarden(env,e,items,scooters);
+        if(e.court)towerCourt(env,e,items,scooters);
         forecourts.push(e);
       }
       else oneTower(env,tower,items);

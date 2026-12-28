@@ -448,12 +448,13 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
       assert.ok(Math.abs(t.tx*u+t.tz*v)>3.65||Math.abs(t.tx*v-t.tz*u)>t.half+1.2);
     }
   }
-  // The D区 plan now moves the 25th car together with its row, before
+  // The D区 plan moves one car together with its row, before
   // the loader applies the other local changes.
   const east=cars.find(t=>t.x===1233.7&&t.z===37.4);
   assert.ok(east&&!cars.some(t=>t.x===1184.6&&t.z===37.2));
   shifted.push(east);
-  assert.equal(shifted.length,25);
+  assert.ok(shifted.some(t=>t.x===271&&t.z===93)&&shifted.some(t=>t.x===234.5&&t.z===57.5));
+  assert.equal(shifted.length,27);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });

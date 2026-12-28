@@ -1,3 +1,4 @@
+import {courtLift} from './horizon-courts.js';
 import {horizonLift} from './horizon-west.js';
 import {shoreLobbies} from './shore-towers.js';
 import {lakeLift,makeLakeCourts} from './lake-courts.js';
@@ -25,8 +26,14 @@ export function makeShore(env,{sites,atrium}){
   items.push(...shoreGardens(env,sites,paths));
   items.push(...makeLakeCourts(env));
   return {items,scooters,lift(x,z){
-    if(x>1244&&x<1274&&z>266&&z<350)
-      for(const e of forecourts)if(horizonLift(e,x,z))return .065;
+    if(x>1244&&x<1274&&z>266&&z<350||x>1339&&x<1432&&z>231&&z<298)
+      for(const e of forecourts){
+        if(horizonLift(e,x,z))return .065;
+        if(e.court){
+          const h=courtLift(e,x,z,ground);
+          if(h)return h;
+        }
+      }
     return Math.max(paths.lift(x,z),lakeLift(x,z,ground));
   }};
 }

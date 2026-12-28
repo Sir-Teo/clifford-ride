@@ -4,6 +4,8 @@
 
 **44 apartment blocks** stand west of the athletics track. The original [layout](../tools/layout.py) represented 40. The revised count agrees with [Fang](https://www.fang.com/xiaoqu/gz-2811284310/), [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599346.html) and [Xingfuli](https://m.xflapp.com/xiaoqu/gz-6587274990830223629.html). The number of homes remains uncertain. Lianjia and [Fang’s neighbourhood guide](https://m.fang.com/xiaoqu/strategy/gz/2811284310.html) list 1,056 homes, while Fang’s main page lists 1,204.
 
+An additional [low building behind the notice boards](shan-notices.md) stands beside the curved drive between the two gates.
+
 ## Following the rows
 
 The count comes from repeated stepped roof outlines in [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) at zoom 19, columns 427162–427167 and rows 227764–227771. The capture date is unknown. The [entrance pool and curved drive](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227767/427166) separate the northern and southern pairs on the east side. No public preview from [Andy’s aerials](bilibili-references.md) could be matched confidently to this group.

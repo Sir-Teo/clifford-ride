@@ -1,3 +1,4 @@
+import {noticeRing} from './shan-notices.js';
 // 山泉居. Index each pair by the centre of its straight roof core.
 // See docs/shanquan-evidence.md for alignment and floor estimates.
 import {sceneBuildings} from './hupan-site.js';
@@ -90,7 +91,9 @@ export function shanModel(data){
   for(const s of shanSites)
     buildings[s.source??buildings.length]=[1,7,1,'',s.p.flat().map(n=>n*10),2];
   for(const s of shanAncillary)buildings.push([3,1,1,'',s.p.flat().map(n=>n*10),0]);
-  return {...data,shan:{sites:shanSites,removed:new Set(prior),buildings}};
+  const notice=[3,1,1,'',noticeRing.flat().map(n=>n*10),0];
+  buildings.push(notice);
+  return {...data,shan:{sites:shanSites,notice,removed:new Set(prior),buildings}};
 }
 
 export const shanWaterLevel=ground=>ground(-1173.65,168.15)+.38;

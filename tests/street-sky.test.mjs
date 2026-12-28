@@ -18,7 +18,7 @@ function pixel({data,width,height},x,z){
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
   test(profile+' covers every assembled wall including the last 30 site roofs',()=>{
-    assert.equal(roofs.length,5388);
+    assert.equal(roofs.length,5389);
     const field=streetSky(compact);
     field.add(roofs.slice(0,roofs.length-30));
     field.add(roofs,roofs.length-30);

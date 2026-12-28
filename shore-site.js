@@ -1,5 +1,6 @@
 // The numbered tower footprints already follow the ground positions.
 // Only the unnumbered entrance building needs a replacement here.
+import {lobbyTerrace} from './horizon-bend.js';
 import {lowBlocks} from './yihu-plan.js';
 import {lakeBasin,lakeClub} from './lake-courts.js';
 import {sceneBuildings} from './hupan-site.js';
@@ -17,6 +18,7 @@ export function shoreModel(data,terrain,box,ground){
   const source=sceneBuildings(data);
   if(!source.includes(old))return data;
   lakeBasin(terrain,box);
+  const north=lobbyTerrace(terrain,box);
   const sites=lowBlocks.map(s=>({...s,seed:505+s.index,base:ground(s.x,s.z)+.16}));
   const p=[];
   for(let i=0;i<old[4].length;i+=2)p.push([old[4][i]/10,old[4][i+1]/10]);
@@ -25,5 +27,5 @@ export function shoreModel(data,terrain,box,ground){
   const append=(k,n,ring)=>buildings.push(record(k,n,ring.flat().map(v=>10*v)));
   for(const s of sites)append(1,5,s.p);
   append(5,2,lakeClub);
-  return {...data,shore:{source,old,atrium,sites,buildings}};
+  return {...data,shore:{source,old,atrium,sites,buildings,north}};
 }

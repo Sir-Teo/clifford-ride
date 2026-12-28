@@ -1125,7 +1125,7 @@ export function makeLandmarks(scene){
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.haiqing.sites):[];
   yuePlants=W.D.yue?makeYue({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.yue.sites):[];
-  shanPlants=W.D.shan?makeShan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
+  shanPlants=W.D.shan?makeShan({ground,sign,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.shan.sites):[];
   hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,roomLight:W.roomLight,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];

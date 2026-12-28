@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import {forecourt} from './yuxiu-grade.js';
 import {wallSeed} from './architecture.js';
+import {hilltopGate,roundel,twinShelf,stairReturn} from './hilltop-front.js';
 
 const name='祈福半山幼儿园',rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 const main=[[-1006,88],[-1006,103],[-968,103],[-968,98],[-958,98],
@@ -18,22 +19,29 @@ export function hilltopModel(data){
   return {...data,hilltop:{plan}};
 }
 
-const entry=forecourt+1.01,upper=28.15;
+const entry=forecourt+.15,upper=28.15;
 const slabs=[
   [-1010,17,-984,37,23.3],[-1010,39,-982,56,26.65],
   [-1006,69,-984,88,entry],[-1010,88,-1006,103,entry],
-  [-1010,103,-958,112,entry],[-968,98,-958,103,entry],
+  [-1013,103,-958,112,entry],[-968,98,-958,103,entry],
   [-958,105,-941,112,entry],[-942,80,-941,105,entry],
-  [-983,72,-958,78,28.12],[-958,72,-941,80,27.2]
+  [-983,72,-958,78,entry],[-958,72,-941,80,27.2]
 ];
-const beds=[[-1004.8,110.5,-971,111.58],[-966,110.5,-943,111.58],
+const beds=[[-1004.8,107.65,-971,108.73],[-966,107.65,-943,108.73],
   [-1009.7,89,-1008.7,103],[-957,73,-943,74.8]];
 const courts=[rect(-1009,18,-985,36),rect(-1009,40,-983,55)];
 const trees=[[-1013,17],[-1014,26],[-1013,37],[-1014,47],[-1012,55],[-1010,64],
   [-1011,77],[-1014,88],[-1015,96],[-980,23],[-976,34],[-978,48],[-976,60],
   [-968,67],[-956,66],[-946,66],[-937,73],[-935,82],[-936,92],[-935,102]]
   .map(([x,z],i)=>({x,z,k:0,s:.96+.13*(i%4)}));
-const approach=rect(-1009.6,112,-1005.8,114.94);
+// The saplings behind the fence stand between the window bays.
+// Specify all three appearance controls to preserve seeded variations
+// for trees and vehicles elsewhere.
+for(const [i,x] of [-1001.16,-991.76,-977.46,-965.28].entries())
+  trees.push({x,z:105.5,k:0,s:.64+.03*(i%2),stretch:1.09,azimuth:1.9*i,c:[.83,1.04,.75]});
+// Keep the flared apron on the preschool side of the diagonal lane.
+const edge=x=>114.95+16.95/104.5*Math.min(0,x+1010);
+const approach=[[-1013,112],[-1013,edge(-1013)-.001],[-1010,114.949],[-1005.001,114.949],[-1005.001,112]];
 export const hilltopMap={decks:[...slabs.map(p=>rect(...p)),approach],
   beds:beds.map(p=>rect(...p)),courts,trees};
 
@@ -41,15 +49,13 @@ export function hilltopBlocked({x,z}){
   return (x>=-1016&&x<=-975&&z>=13&&z<64)||
     (x>=-1017&&x<=-933&&z>=64&&z<=Math.min(116,97.5+.17*(x+1114)));
 }
-const stepY=[.15,.30,.45,.60,.73,.85].map(d=>entry-d);
 export function hilltopLift(x,z,ground){
-  if(x< -1010||x> -941||z<17||z>114.94)return 0;
+  if(x< -1013||x> -941||z<17||z>114.95)return 0;
   for(const [a,b,c,d,y] of slabs)if(x>=a&&x<=c&&z>=b&&z<=d)return y-ground(x,z);
-  if(z>112&&x>=-1009.6&&x<=-1005.8){
-    const i=Math.floor((z-112)/.33);
-    if(i<stepY.length)return stepY[i]-ground(x,z);
-    const w=(114.94-z)/(114.94-112-.33*stepY.length);
-    return .095+Math.max(0,stepY.at(-1)-.105-ground(x,z))*w;
+  if(z>112&&x>=-1005&&z<=112.05)return entry-ground(x,z);
+  if(z>112&&x<-1005&&z<=edge(x)){
+    const t=(z-112)/(edge(x)-112);
+    return (entry-ground(x,z))*(1-t)+.105*t;
   }
   return 0;
 }
@@ -68,7 +74,16 @@ function elevation(e,a,b){
     e.buf(key,x,z).quad(pos(left,y,t),pos(right,y,t),pos(right,y+h,t),pos(left,y+h,t),
       [-dz,0,dx],key==='rail'?uv(l*.88,1):id===undefined?uv(l*.42,h*.42):pane,e.lin(c),id);
   }
-  return {w,pos,panel,slab};
+  // Circular reliefs on the wall share the ordinary solid-colour batch.
+  function disk(u,y,t,r,c,n=14){
+    const b=e.buf('plain',x,z),start=b.nv,colour=e.lin(c);
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n;
+      b.v(...pos(u+r*Math.cos(a),y+r*Math.sin(a),t),-dz,0,dx,0,0,...colour);
+      if(i>=2)b.tri(start,start+i-1,start+i);
+    }
+  }
+  return {w,pos,panel,slab,disk};
 }
 
 function frame(f,u,y,w,c,id,ac,door=false){
@@ -86,6 +101,7 @@ function frame(f,u,y,w,c,id,ac,door=false){
   if(door)return;
   slab(u,base-.074,.095,w+.09,.071,.25,trim);
   if(!ac)return;
+  if(ac===2)return twinShelf(f,u,y);
   // Off-white condensers suspended on paired angles in the photograph.
   slab(u+.32,y-.058,.243,.93,.581,.404,'#d4d3c9','metal');
   panel(u+.23,y,.451,.629,.46,'#465256');
@@ -121,9 +137,16 @@ function block(e,record,index){
     }
     if(!index&&i===0){
       for(let j=0;j<3;j++)frame(f,4.2,base+j*pitch,1.85,colours[(j+1)%4],wallSeed(8500,i,j));
+      for(const [j,c] of [[1,'#c6ae75'],[2,'#61816b']])
+        panel(4.2,base+j*pitch-.65,.047,1.85,1.41,c);
       const z=98.25;
+      roundel(f,z-a[1],base+10.28);
       e.sign(name,-1006.075,base+8.69,z,-Math.PI/2,7.6,1.15,{fg:ink,fill:.91});
       e.sign('CLIFFORD HILLTOP KINDERGARTEN',-1006.073,base+7.68,z,-Math.PI/2,7.56,.54,{fg:ink,fill:.9});
+      continue;
+    }
+    if(!index&&(i===4||i===5)){
+      stairReturn(f,i,base,pitch);
       continue;
     }
     if(w<4)continue;
@@ -131,15 +154,22 @@ function block(e,record,index){
     for(let k=0;k<n;k++){
       const u=(k+.5)*w/n;
       if(frontage&&k===2){
-        for(const level of [1,2])panel(u,base+level*pitch+1.88,.018,2.51,.54,'#6a7778');
+        for(const level of [1,2]){
+          const y=base+level*pitch+1.88;
+          panel(u,y,.018,2.51,.54,'#485256');
+          for(let j=0;j<4;j++)panel(u-.78+j*.52,y,.035,.061,.54,trim);
+          slab(u+.71,y-.047,.11,1.1,.099,.33,white);
+        }
         continue;
       }
       for(let h=0;h<floors;h++){
         // The uphill shelter floor sits above the return's lower sill.
         if(index&&i===1)continue;
         const door=!h&&((frontage&&k===0)||(!index&&i===3));
-        frame(f,u,base+h*pitch,Math.min(3.41,w/n-1.18),h?colours[(h+k)%4]:trim,
-          wallSeed(8500+index,i,k*4+h),h&&w>8&&k%3!==1,door);
+        const c=frontage?colours[(k+(h===2?0:3))%4]:colours[(h+k)%4];
+        const ac=frontage?2:w>8&&k%3!==1?1:0;
+        frame(f,u,base+h*pitch,Math.min(3.41,w/n-1.18),h?c:trim,
+          wallSeed(8500+index,i,k*4+h),h&&ac,door);
       }
     }
   }
@@ -162,23 +192,25 @@ function yards(e){
   for(const [i,[x,z,X,Z,y]] of slabs.entries()){
     const low=Math.min(...rect(x,z,X,Z).map(a=>e.ground(...a)))-1.24;
     box('plain',(x+X)/2,low,(z+Z)/2,X-x,y-low-.166,Z-z,stone);
-    box('pave',(x+X)/2,y-.166,(z+Z)/2,X-x,.166,Z-z,i<2?'#aa987b':'#cec6b0');
+    if(y===entry)box('plain',(x+X)/2,y-.166,(z+Z)/2,X-x,.166,Z-z,'#c3bfb6');
+    else box('pave',(x+X)/2,y-.166,(z+Z)/2,X-x,.166,Z-z,i<2?'#aa987b':'#cec6b0');
     if(i<2){
       for(const [a,b,c,d] of [[x,z,x,Z],[x,z,X,z],[X,z,X,Z],[x,Z,X,Z]])
         fence(e,a,b,c,d,y,1.78);
     }
   }
-  fence(e,-1009.9,88,-1009.9,111.91,entry,1.69);
+  fence(e,-1009.9,88,-1009.9,103.1,entry,1.69);
+  fence(e,-1012.9,103.1,-1009.9,103.1,entry,1.69);
   fence(e,-1009.9,88,-1006.1,88,entry);
   fence(e,-985,69,-984,69,entry);
-  fence(e,-1005.45,111.91,-941,111.91,entry,1.69);
+  fence(e,-1005.45,107.41,-941,107.41,entry,1.69);
   fence(e,-941,111.91,-941,80,entry);
   fence(e,-984,69,-984,78,entry);
   fence(e,-1006,69,-1006,88,entry);
-  fence(e,-983,72,-958,72,28.12);
+  fence(e,-983,72,-958,72,entry);
   fence(e,-958,72,-941,72,27.2);
-  fence(e,-983,72,-983,78,28.12);
-  fence(e,-958,72,-958,78,28.12);
+  fence(e,-983,72,-983,78,entry);
+  fence(e,-958,72,-958,78,entry);
   fence(e,-941,72,-941,80,27.2);
   // Curved shade above the west court, sprung from the outer pair
   // of long beams. The pale roof, not the supports, is visible overhead.
@@ -210,35 +242,30 @@ function yards(e){
 }
 
 function path(e){
-  const left=-1009.6,right=-1005.8;
-  stepY.forEach((y,i)=>{
-    e.box('pave',-1007.7,entry-1.85,112+(i+.5)*.33,3.8,y-entry+1.85,.33,'#d5cec1');
-    e.box('plain',-1007.7,y,112+(i+.91)*.33,3.8,.009,.06,white);
-  });
-  const vert=(x,z)=>[x,e.ground(x,z)+hilltopLift(x,z,e.ground),z];
-  const p=e.buf('pave',left,114);
-  for(let i=0;i<4;i++){
-    const a=113.98+i*.24,b=a+.24;
-    p.quad(vert(left,a),vert(left,b),vert(right,b),vert(right,a),[0,1,0],uv(.16,1.9),e.lin('#d5cec1'));
+  const p=e.buf('plain',-1010,114);
+  const at=(x,t)=>{
+    const z=112+t*(edge(x)-112);
+    return [x,entry*(1-t)+(e.ground(x,z)+.105)*t,z];
+  };
+  for(const [x,X] of [[-1013,-1010],[-1010,-1005]]){
+    p.quad(at(x,0),at(x,1),at(X,1),at(X,0),[0,1,0],uv(1.42,(X-x)*.5),e.lin('#c2beb5'));
   }
-  for(const x of [left,right]){
-    for(const k of [0,2,4,6])e.box('metal',x,entry-.16-.145*k,112+.33*k,.064,1.08,.064,iron);
-    e.box('metal',x,entry+.468,112.99,.07,.07,2.17,iron,0,.411);
-    e.walls.push([x,112,x,114]);
-  }
+  e.box('plain',-973,entry-.158,112.025,64,.158,.05,'#c3bfb6');
+  hilltopGate(e,entry,elevation);
 }
 export function makeHilltop(e,site){
   site.plan.forEach((b,i)=>block(e,b,i));
   yards(e);
   path(e);
-  const plants=trees.map(t=>({...t}));
+  const plants=trees.map(t=>t.z===105.5?{...t,lift:entry-e.ground(t.x,t.z)}:{...t});
   for(const [i,[x,z,X,Z]] of beds.entries()){
     const y=i===3?27.2:entry,n=Math.ceil(Math.max(X-x,Z-z)/.74);
     e.box('plain',(x+X)/2,y,(z+Z)/2,X-x,.31,Z-z,'#968568');
     e.walls.push([x,z,X,Z]);
+    if(i<=1)e.box('hedge',(x+X)/2,y+.31,Z-.28,X-x,.39,.64,[.82,1,.71]);
     for(let k=0;k<n;k++){
-      const t=(k+.5)/n,u=i===2?(x+X)/2:x+(X-x)*t,v=i===2?z+(Z-z)*t:(z+Z)/2;
-      plants.push({x:u,z:v,k:2,s:.72+.06*(k%3),lift:y+.31-e.ground(u,v)});
+      const t=(k+.5)/n,u=i===2?(x+X)/2:x+(X-x)*t,v=i===2?z+(Z-z)*t:i<=1?z+.23:(z+Z)/2;
+      plants.push({x:u,z:v,k:2,s:(i<=1?.47:.72)+.06*(k%3),lift:y+.31-e.ground(u,v)});
     }
   }
   return plants;

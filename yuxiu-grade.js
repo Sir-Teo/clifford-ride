@@ -21,7 +21,11 @@ export function schoolDriveGrade(terrain,box){
       H[at(x,128)]=mix(26.67,y,(x+1054)/36);
     }
     H[at(x,92)]=x< -1018?y+.065:Math.min(H[at(x,92)],forecourt+.06);
-    if(x>=-1030){
+    // The preschool opens directly off the lane. Keep the grade
+    // below its lower landing and the covered yard behind the sign.
+    if(x>=-1018){
+      for(const z of [68,80])H[at(x,z)]=Math.min(H[at(x,z)],forecourt+.06);
+    }else if(x===-1030){
       H[at(x,80)]=Math.min(H[at(x,80)],27.71);
       H[at(x,68)]=Math.min(H[at(x,68)],27.77);
     }

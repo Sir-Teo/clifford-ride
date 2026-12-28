@@ -1,3 +1,4 @@
+import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
 import {funingMart} from './funing-mart.js';
@@ -813,6 +814,7 @@ const eastGarden=D.yihuEast?yihuEast(compactSite(S),compact):[];
 if(D.yihuLink)eastGarden.push(...yihuLink(compactSite(S),compact));
 if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
+const college=collegeCorner(compactSite(S));
 if(D.springLane)springStreet(compactSite(S));
 if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
@@ -858,6 +860,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(college&&collegePad(x,z))return ground(x,z)+.103;
   if(D.springLane){const h=springLift(x,z);if(h)return ground(x,z)+h}
   if(D.breezeKerb){const h=loopLift(x,z);if(h)return ground(x,z)+h}
   if(D.clubKerb){const h=clubLift(x,z);if(h)return ground(x,z)+h}
@@ -1026,6 +1029,7 @@ for(let i=0;i<D.items.length;i++){
     if(x===5792&&z===-6063){t.x=575.6;t.z=-605.9}
   }
   clearTableParking(t);
+  if(college)collegeVerge(t);
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;

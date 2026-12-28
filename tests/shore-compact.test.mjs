@@ -51,7 +51,10 @@ test('compact doors match the existing 14 and 12 tower groups and connect to the
     assert.ok(hit.e>=0&&hit.e<1,JSON.stringify([e.name,hit.e]));
     assert.ok(!tops.some(t=>W.inside(t.p,x,z)));
   }
-  assert.ok(towers.some(t=>t.lobby.apron>18));
+  const twelve=towers.find(t=>t.lobby.north&&t.name==='12座').lobby;
+  assert.equal(twelve.edge,9);
+  assert.ok(Math.abs(twelve.apron-6.95)<.02);
+  assert.ok(towers.some(t=>t.lobby.apron>15.9));
   assert.equal(batches.shorePlate.nv,24*4);
   assert.equal(batches.shoreGlass.nv,14*8);
 });

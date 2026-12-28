@@ -1,3 +1,4 @@
+import {northLobby} from './horizon-bend.js';
 import {horizonDoors,horizonWest} from './horizon-west.js';
 import {northTower} from './yihu-north-plan.js';
 import {riseTower} from './yihu-rise-plan.js';
@@ -45,6 +46,7 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
     const turn=yihuRise&&riseTower(bi);
     const east=yihuEast&&eastTower(bi);
     const last=yihuNorth&&northTower(bi);
+    const bend=shore?.north&&b[1]===17?northLobby(b[3],p,bi):-1;
     let best=null;
     for(let i=0;i<p.length;i++){
       if((one||pair||turn&&bi===1132||last&&bi!==1129)&&i!==0)continue;
@@ -76,11 +78,12 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
       const low=Math.min(...levels),high=Math.max(...levels);
       const y=Math.min(base,high+.12);
       if(high>y-.015)continue;
-      const score=street+7*(high-low)+3*(base-y)-Math.min(14,L)*.4;
+      const score=(i===bend?-100:0)+street+7*(high-low)+3*(base-y)-Math.min(14,L)*.4;
       if(!best||score<best.score)best={...entry,y,base,low,score};
     }
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
+      if(bend===best.edge)best.horizon=best.north=true;
       if(shore&&best.edge===9&&b[1]===17&&horizonWest(b[3],p))best.horizon=true;
       if(one)best.yihuOne=true;
       if(east||turn||last)best.yihuDrive=bi;

@@ -1,3 +1,4 @@
+import {makeNotices} from './shan-notices.js';
 // Spring Garden · 山泉居
 import {makeShanAncillary} from './shan-ancillary.js';
 import {fitYue} from './yue-site.js';
@@ -54,5 +55,5 @@ export function makeShan(env,records){
   }
   makeShanAncillary(env);
   for(const w of shanWalks)promenade(env,w);
-  return [...makeShanPark(env,sites),...makeShanCourt(env,sites)];
+  return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites)];
 }

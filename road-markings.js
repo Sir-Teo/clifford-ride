@@ -1,3 +1,4 @@
+import {southRoad,collegeGap,collegeStripe} from './college-road.js';
 import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
@@ -74,6 +75,7 @@ export function laneMarks(r,crossings=[],school=false){
       // The private drive behind 16座 joins the brick circle.
       if(r.i===5&&r.n==='环湖南路'&&r.p.at(-5)?.[0]===621.6&&d+length>578.4&&d<593.1)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      if(collegeGap(r,d,length))continue;
       if(r.i===20&&springRoad(r)&&(d<1034.54&&d+length>1032.46||d<1124&&d+length>1056))continue;
       if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
@@ -103,7 +105,7 @@ export function laneMarks(r,crossings=[],school=false){
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
     if(d===1102.5&&springRoad(r))continue;
-    if(luyiStripe(r,d))continue; // neither approach shows a transverse stop line
+    if(luyiStripe(r,d)||d===collegeStripe&&southRoad(r))continue; // neither approach shows a transverse stop line
     // A mid-block zebra is approached along the direction of travel,
     // even when it falls on the first half of a one-way street.
     const interior=d>crossings[0]&&d<crossings.at(-1);

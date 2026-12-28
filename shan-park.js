@@ -2,6 +2,7 @@
 // follow the overhead plan and Fang's 2011/2020 views. The terrace heights,
 // individual column bays and gate fittings are estimates, in world metres.
 import * as T from './lib/three.module.min.js';
+import {curveClear,curveLift,makeCurve} from './shan-curve.js';
 import {makeGates,gateClear,gateLift} from './shan-gates.js';
 import {shanWaterLevel} from './shan-site.js';
 
@@ -33,7 +34,7 @@ export function shanBanks(){
 }
 
 export function shanParkBlocked({x,z,k,s=1}){
-  if(gateClear({x,z,k,s}))return true;
+  if(gateClear({x,z,k,s})||curveClear({x,z,k,s}))return true;
   const d=k===4?2.7:k===0||k===1?Math.min(4.5,3*s):.6;
   return (x<X+7.5+d&&Math.hypot(Math.min(0,x-X),z-Z)<31+d)||
     (x>-1138-d&&x<-1124+d&&z>190-d&&z<204+d)||
@@ -112,9 +113,10 @@ function drains({surface},deck){
 const deckHeight=(grade,y,r)=>Math.max(grade+.155,y-.11-Math.max(0,r-16)*.026);
 
 export function shanParkLift(x,z,ground){
-  if(x<X-30||x>X+6||Math.abs(z-Z)>30)return gateLift(x,z);
+  if(x<X-30||x>X+6||Math.abs(z-Z)>30)return gateLift(x,z)||curveLift(x,z);
   const r=Math.hypot(Math.min(0,x-X),z-Z);
-  if(r>30||x<X&&r<14.35)return 0;
+  if(r>30)return gateLift(x,z)||curveLift(x,z);
+  if(x<X&&r<14.35)return 0;
   const grade=ground(x,z);
   return deckHeight(grade,shanWaterLevel(ground),r)-grade;
 }
@@ -289,6 +291,7 @@ export function makeShanPark(env,sites){
   colonnade(e,deck);
   marker(e,plants);
   makeGates(e,plants);
+  plants.push(...makeCurve(e));
   bollards(e);
   return plants;
 }

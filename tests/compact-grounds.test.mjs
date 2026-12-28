@@ -59,7 +59,7 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // share their site-specific models between graphics modes.
     // The uphill court now includes the entrance and the two school wings.
     // Both 祈福半山幼儿园 wings have real windows and an entrance.
-    assert.equal(roofs.length-blocks.length,531);
+    assert.equal(roofs.length-blocks.length,532);
     for(const b of W.D.hilltop.plan){
       const ring=W.pts(b[4]);
       assert.equal(roofs.filter(t=>t.p.join()===ring.join()).length,1);

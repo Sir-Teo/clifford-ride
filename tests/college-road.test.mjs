@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import * as T from '../lib/three.module.min.js';
+import {seg,roadIndex} from '../navigation.js';
+import {zebraCrossings,warningStrip} from '../tactile.js';
+import {speedHumps,humpField} from '../speed-humps.js';
+import {laneMarks} from '../road-markings.js';
+import {clearTableParking} from '../luyi-tables.js';
+import {collegeCorner,collegePad,collegeVerge} from '../college-corner.js';
+import {southRoad,collegeRoad,collegeStripe} from '../college-road.js';
+
+W.setData(data);W.prepRoads();
+const {D,roads,ground}=W,main=roads[4],north=roads[192],estate=W.pts(D.estate[0]);
+const marks=zebraCrossings(roads),points=[];
+for(const [r,ds] of marks)for(const d of ds)points.push([...W.at(r,d).slice(0,2),r.w/2]);
+const tables=speedHumps(roads,roadIndex(roads).roadH,points),bump=humpField(tables);
+const inside=(x,z)=>W.inside(estate,x,z)&&Math.min(...estate.map((p,i)=>seg(x,z,p,estate[(i+1)%estate.length])[0]))>320;
+test('both roads meet at the interior junction, with a single zebra on the east arm',()=>{
+  assert.ok(southRoad(main)&&collegeRoad(north));
+  assert.deepEqual(main.p[3],north.p[5]);
+  assert.ok(inside(...main.p[3]));
+  assert.deepEqual(marks.get(main).filter(d=>d>295&&d<359),[340.1]);
+  assert.ok(!zebraCrossings(roads.with(192,{...north,w:10})).get(main).includes(collegeStripe));
+  assert.equal(collegeCorner({roads:roads.with(635,null)}),false);
+  for(const k of [-1,1])assert.ok(warningStrip(main,collegeStripe,k,W.kerbCuts(D.bays),()=>false));
+});
+
+test('the four table centres, both wheel tracks and the open centre are free of crossing paint',()=>{
+  for(const [road,lo,hi] of [[main,307.5,349.5],[north,658.5,694.5]]){
+    const near=tables.filter(t=>t.r===road&&t.d>lo-12&&t.d<hi+12);
+    assert.deepEqual(near.map(t=>t.d),[lo,hi]);
+    for(const t of near){
+      assert.ok(t.table&&inside(t.x,t.z));
+      for(const u of [-1.8,1.8])assert.ok(bump(...t.point(0,u))>.04);
+    }
+    for(const school of [true,false])for(const [a,b] of laneMarks(road,marks.get(road),school))
+      assert.ok(b<lo-.94||a>hi+.94);
+  }
+  const cars=D.items.filter(t=>t[2]===4).map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  for(const t of cars)clearTableParking(t);
+  assert.ok(cars.some(t=>t.x===271&&t.z===93)&&cars.some(t=>t.x===234.5&&t.z===57.5));
+  assert.ok(!cars.some(t=>t.x>245&&t.x<260&&Math.abs(t.z-89)<5));
+});
+
+function build(){
+  const lines=[],posts=[],labels=[],boxes=[],materials=new Map();
+  const site={roads,ground,lin:W.lin,V:(...p)=>new T.Vector3(...p),at:(...p)=>p,
+    put:(m,g,p)=>boxes.push(p),beam(){},ball(){},cyl:(m,...p)=>boxes.push(p),box:(m,...p)=>boxes.push(p),
+    solid:(...p)=>posts.push(p),sign:(...p)=>labels.push(p),buf(m,x,z){
+      if(m==='plain'&&x===251&&z===93)return {quad(...p){lines.push(p.slice(0,4))}};
+      if(!materials.has(m))materials.set(m,new W.Buf());
+      return materials.get(m);
+    }};
+  assert.ok(collegeCorner(site));
+  return {lines,posts,labels,boxes};
+}
+test('the gate, sign brackets and edge posts preserve the side drive and both walking approaches',()=>{
+  const {posts,labels,boxes}=build();
+  assert.equal(labels.length,4);
+  for(const [x,y,z] of boxes)assert.ok(inside(x,z)&&Number.isFinite(y));
+  for(const [x,z,w,d] of posts){
+    const radius=Math.hypot(w,d)/2;
+    assert.ok(inside(x,z)&&W.roadGap(x,z)>-.72);
+    assert.ok(x+radius<246.45||x-radius>250.53);
+    if(z<84)assert.ok(Math.abs(x-222.8)-radius>2.6);
+  }
+  assert.ok(collegePad(226.8,78.4)&&!collegePad(224.8,78.4));
+  const words=[];
+  for(const [,x,y,z,a,w,h,opts] of labels)
+    opts.draw(new Proxy({fillText:t=>words.push(t)},{get:(g,k)=>g[k]??(()=>{})}),w*240,h*240);
+  assert.equal(words.filter(s=>s==='COLLEGE ROAD').length,2);
+  assert.equal(words.filter(s=>s==='学院路').length,2);
+  for(const row of [[231.4,81.6],[231.1,96.6]]){
+    const tree={x:row[0],z:row[1],k:0};collegeVerge(tree);
+    assert.ok(inside(tree.x,tree.z)&&W.roadGap(tree.x,tree.z)>2.2);
+  }
+});
+
+test('yellow hatching remains above the sloping road and short of the zebra and table',()=>{
+  const {lines}=build();
+  assert.equal(lines.length,48);
+  W.makeRoads(D.bays);
+  const {P,I,ni}=W.buf('lane',...main.p[0]),faces=[];
+  for(let i=0;i<ni;i+=3){
+    if(P[3*I[i]]<245||P[3*I[i]]>262)continue;
+    faces.push([0,1,2].map(j=>new T.Vector3().fromArray(P,3*I[i+j])));
+  }
+  const ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0)),q=new T.Vector3();
+  for(const rect of lines)for(const [x,y,z] of rect){
+    assert.ok(x>250.1&&x<256.92&&inside(x,z));
+    ray.origin.set(x,y,z);
+    assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,q)&&y-q.y<.034));
+  }
+});

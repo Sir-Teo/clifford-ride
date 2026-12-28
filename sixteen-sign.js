@@ -5,11 +5,12 @@ const font='"Songti SC","Noto Serif SC","PingFang SC",serif';
 function enamel(g,w,h,number){
   g.scale(w/240,h/160);
   g.fillStyle=green;
-  if(number==='绿怡南路'){
+  if(number==='绿怡南路'||number==='学院路'){
+    if(number==='学院路')g.fillStyle='#255b58';
     g.fillRect(8,8,224,144);
     g.fillStyle=paper;
     g.font='bold 46px '+font;g.fillText(number,120,63,207);
-    g.font='bold 23px Georgia,serif';g.fillText('LÜYI NANLU',120,119,195);
+    g.font='bold 23px Georgia,serif';g.fillText(number==='学院路'?'COLLEGE ROAD':'LÜYI NANLU',120,119,195);
     return;
   }
   g.fillRect(8,8,97,144);
@@ -31,19 +32,19 @@ function triangle(g,w,h){
 
 export function meadowsSign({ground,cyl,box,buf,lin,solid,sign},[x,z],a,number){
   if(!sign)return;
-  const y=ground(x,z),s=Math.sin(a),c=Math.cos(a);
+  const y=ground(x,z),s=Math.sin(a),c=Math.cos(a),post=number==='学院路'?'#377d70':dark;
   const p=(u,h,d=0)=>[x+c*u+s*d,y+h,z-s*u+c*d];
-  cyl('metal',x,y-.12,z,.049,3.66,dark,10);
+  cyl('metal',x,y-.12,z,.049,3.66,post,10);
   solid(x,z,.102,.102);
-  box('metal',...p(.5,3.288),1.025,.041,.048,dark,a);
-  for(const u of [.159,.894])box('metal',...p(u,3.165),.026,.133,.026,dark,a);
+  box('metal',...p(.5,3.288),1.025,.041,.048,post,a);
+  for(const u of [.159,.894])box('metal',...p(u,3.165),.026,.133,.026,post,a);
   box('metal',...p(.525,2.59),.87,.58,.043,'#6b7876',a);
   sign('',...p(.525,2.88,.024),a,.87,.58,{bg:paper,streetPlate:true,day:.04,glow:.2,
     pixelsPerMetre:274,draw:(g,w,h)=>enamel(g,w,h,number)});
 
   // Three coils and the taper back down to the cantilever. Both sides
   // of the iron are visible through the gap above the hanging plate.
-  const iron=buf('metal',x,z),col=lin(dark),uv=[[0,0],[0,1],[1,1],[1,0]];
+  const iron=buf('metal',x,z),col=lin(post),uv=[[0,0],[0,1],[1,1],[1,0]];
   function strip(u,v,U,V){
     const d=.006/Math.hypot(U-u,V-v),l=(v-V)*d,h=(U-u)*d;
     const q=[p(u-l,v-h),p(U-l,V-h),p(U+l,V+h),p(u+l,v+h)];

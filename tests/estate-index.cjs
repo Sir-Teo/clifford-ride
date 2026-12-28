@@ -23,12 +23,12 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5388,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5389,true,true,true,true]);
     assert.equal(await page.inputValue('#scope'),'inside');
-    assert.match(await page.textContent('#stat'),/^4,642 scene roofs$/);
+    assert.match(await page.textContent('#stat'),/^4,643 scene roofs$/);
     assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
-    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4642]);
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4643]);
     assert.equal(inside[0][622],true);
     assert.equal(inside[0][1064],false);
     // 祈福天湖路 leaves the estate between two in-bound vertices.

@@ -830,7 +830,7 @@ export function makeTerrain(compact=false){
   }
   for(const rd of D.roads){if(rd[0]>7)continue;const a=rd[0]===7?gardenRoad(pts(rd[5])):pts(rd[5]);x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.strokeStyle='rgba(70,72,52,.45)';x.lineWidth=(rd[1]+(rd[2]?6:2.5))*s;x.stroke()}
   const sites=siteBuildings(D);
-  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
+  x.strokeStyle='#8a857a';x.lineWidth=16*s;for(const b of sites)if(b!==D.shan?.notice&&b!==metroSite.underground && (b[0]===3||b[0]===6||b[0]===4)){path(pts(b[4]));x.stroke()}
   x.shadowColor='rgba(25,28,16,.9)';x.shadowBlur=7;for(const b of sites){if(b===metroSite.underground||replacedGardenBuilding(b))continue;path(pts(b[4]));x.fillStyle='#8d897c';x.fill()}for(const {p} of gardenFootprints){path(p);x.fill()}x.shadowBlur=0;
   grassMask(c,x);
   function* streets(){

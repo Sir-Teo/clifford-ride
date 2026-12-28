@@ -1,6 +1,6 @@
 # Riding over the rubber strips and painted tables
 
-On 祈福大道, 学院路 and 福怡路, look for alternating black and yellow modules across the street. At 18 km/h the front and rear tyre sounds should be about 0.3 seconds apart when riding straight across. Sound follows the game's mute control. The browser's reduced motion preference disables the added camera lift and pitch. The bike itself still moves.
+On 祈福大道, [学院路](college-road.md) and 福怡路, look for alternating black and yellow modules across the street. At 18 km/h the front and rear tyre sounds should be about 0.3 seconds apart when riding straight across. Sound follows the game's mute control. The browser's reduced motion preference disables the added camera lift and pitch. The bike itself still moves.
 
 On [福宁路](funing-road.md), the [northbound ride](../index.html#serenity) crosses a narrow striped row 5.7 m from the start. The 7.2 m span and 38 bands are estimates based on the two May 2017 panoramas. The strip reaches both lanes and leaves 65 cm free at each kerb.
 

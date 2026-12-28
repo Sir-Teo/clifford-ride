@@ -1,3 +1,4 @@
+import {noticeRing} from '../shan-notices.js';
 import {springGrade} from '../spring-grade.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,7 +36,7 @@ test('山泉居 protects source records, prior districts and unrecognised geomet
   }
   assert.deepEqual(shan.removed,new Set(W.D.buildings.slice(5430,5470)));
   const scene=shan.buildings;
-  assert.equal(scene.length,mapped.length+4+shanAncillary.length);
+  assert.equal(scene.length,mapped.length+4+shanAncillary.length+1);
   for(const [i,b] of mapped.entries())if(!shan.removed.has(b))assert.equal(scene[i],b);
   const old=sites.map(s=>s.source).filter(n=>n!==null);
   assert.deepEqual(old.toSorted((a,b)=>a-b),Array.from({length:40},(_,i)=>5430+i));
@@ -204,8 +205,9 @@ test('three level basins fill the D inside the entrance drive and clear parked c
 test('two rectangular roofs on the western slope remain separate from the apartment census',()=>{
   const scene=shan.buildings;
   assert.equal(shanAncillary.length,2);
+  assert.deepEqual(scene.at(-1),[3,1,1,'',noticeRing.flat().map(n=>n*10),0]);
   for(const [j,s] of shanAncillary.entries()){
-    assert.deepEqual(scene.at(j-2),[3,1,1,'',s.p.flat().map(n=>n*10),0]);
+    assert.deepEqual(scene.at(j-3),[3,1,1,'',s.p.flat().map(n=>n*10),0]);
     for(let i=0;i<4;i++){
       const a=s.p[i],b=s.p[(i+1)%4];
       for(const other of sites)assert.ok(clearance(a,b,other.p)>5);

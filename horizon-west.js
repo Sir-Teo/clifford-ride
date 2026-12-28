@@ -73,20 +73,21 @@ function transom(e,beam,detail){
 // outer piers have brown stone boots and much lighter tiled shafts.
 function porch(e,beam,at){
   const y=e.y+.327,H=e.base+6.2,lintel=y+4.493;
-  beam(0,lintel,1.622,8.378,.438,3.285,pale);
+  const back=e.name==='13座'?.61:0;
+  beam(0,lintel,1.622-back/2,8.378,.438,3.285-back,pale);
   for(let j=0;j<4;j++){
-    const d=3.28+j*.098;
+    const d=3.28+j*.098-back;
     beam(0,lintel+.142+j*.176,d*.5,8.41+j*.126,.136,d,j===3?'#c0bdb3':'#e2e3df');
     beam(0,lintel+.28+j*.176,d*.5-.04,8.37+j*.126,.043,d-.052,'#958c7b');
   }
   for(const s of [-1,1]){
-    const m=3.665*s,d=2.702,base=at(m,d)-.42;
+    const m=3.665*s,d=2.702-back,base=at(m,d)-.42;
     beam(m,base,d,1.011,y+.972-base,.818,'#9c7050');
     for(const j of [0,1])beam(m,y+.382*j+.181,d,1.017,.019,.825,'#765d4a');
     beam(m,y+.956,d,1.118,.135,.916,'#b59979');
     beam(m,y+1.089,d,.967,lintel-y-1.089,.71,pale);
     for(let j=0;j<5;j++)beam(m,y+1.114+j*.74,d,.979,.019,.721,'#9e9889');
-    beam(m,lintel,1.421,.963,.419,2.885,pale);
+    beam(m,lintel,1.421-back/2,.963,.419,2.885-back,pale);
   }
   beam(0,lintel+.729,.693,6.43,H-lintel-.729,1.406,'#e0e0da');
   for(const m of [-2.54,0,2.54])beam(m,lintel-.028,1.281,.239,.033,.235,'#eeddbc','shoreLens');
@@ -127,7 +128,9 @@ export function horizonApron(e,roads,side=false){
   const path=roads[241],{plan}=local(e);
   const outline=Array.from({length:side?5:17},(_,j)=>{
     const u=side?8.71+(j-2)*.475:(j-8)*.455;
-    let lo=1.5,hi=16;
+    // For 13 the far side of the road is under 9 m from the door.
+    // Start the upper bound within the lane to find the near kerb.
+    let lo=1.5,hi=e.name==='13座'?6:16;
     for(let i=0;i<15;i++){
       const d=(lo+hi)/2,p=plan(u,d);
       if(path.p.some((q,k)=>k&&segmentDistance(...p,q,path.p[k-1])<path.w*.5+.124))hi=d;
@@ -163,9 +166,9 @@ export function horizonPortico(W,e){
   transom(e,beam,buf('metal',e.x,e.z));
   paving(W,e,pt,e.outline,1.798);
   for(const s of [-1,1]){
-    const m=s*3.666;
-    walls.push([...plan(m-.52,3.15),...plan(m+.52,3.15)]);
-    for(const u of [m-.52,m+.52])walls.push([...plan(u,3.15),...plan(u,2.234)]);
+    const m=s*3.666,shift=e.name==='13座'?.61:0;
+    walls.push([...plan(m-.52,3.15-shift),...plan(m+.52,3.15-shift)]);
+    for(const u of [m-.52,m+.52])walls.push([...plan(u,3.15-shift),...plan(u,2.234-shift)]);
   }
   walls.push([...plan(-3.34,step),...plan(3.34,step)]);
   if(e.stair){
@@ -203,7 +206,7 @@ export function horizonGarden(W,e,items,scooters){
   const {ground,box,cyl,walls}=W,{plan,beam}=local(e,box),n=parseInt(e.name);
   for(const s of [-1,1]){
     const [x,z]=plan(s*5.878,n===2?3.14:1.98);
-    items.push({x,z,k:1,s:.704+.027*n,stretch:.876+.039*s,azimuth:s+n});
+    items.push({x,z,k:1,s:.704+.027*(n%4),stretch:.876+.039*s,azimuth:s+n});
     if((s<0&&n===2)||(s>0&&n===1)){
       const [X,Z]=plan(s*6.964,n===1?2.87:4.13);
       items.push({x:X,z:Z,k:1,s:.603,stretch:1.14,azimuth:1.32});
@@ -217,7 +220,7 @@ export function horizonGarden(W,e,items,scooters){
       scooters.push({x,z,k:5,s:Math.atan2(-e.dz,e.dx)-s*.25,lift:.069,c:s<0?[.085,.032,.03]:[.062,.077,.098]});
     }
   }
-  const [x,z]=plan(n===3?-5.36:5.36,n===2?5.42:2.915);
+  const [x,z]=plan(n===3?-5.36:n===13?6.87:5.36,n===2?5.42:n===13?1.82:2.915);
   const y=ground(x,z),dark='#302d26';
   cyl('metal',x,y-.109,z,.043,1.885,dark,8);
   cyl('metal',x,y-.064,z,.105,.151,dark,8,.075);

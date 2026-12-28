@@ -158,7 +158,10 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The crossing at 迎风阁 removes two parallel templates in the raw
   // export. The fitted street has 31 perpendicular cars in place of nine.
   // The 山泉居 zebra also clears a former parallel car in the raw export.
-  assert.equal(carsHere.length,fitted?7504:7514);
+  // The unadjusted template beside the College Road crossing is also
+  // excluded here. clearTableParking fits it along the same kerb at runtime.
+  assert.ok(!carsHere.some(t=>t.x===252.4&&t.z===93));
+  assert.equal(carsHere.length,fitted?7503:7513);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);
