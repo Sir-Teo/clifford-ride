@@ -55,9 +55,9 @@ test('low entrances line up with the kerb, paired pots leave a clear walk',()=>{
   const B=new W.Buf(),walls=[],boxes=[];
   const plants=shoreGardens({...W,walls,buf:()=>B,
     box:(m,x,y,z,w,h,d)=>boxes.push([x,y,z,w,h,d]),cyl:()=>{},ball:()=>{}},shore.sites,paths);
-  assert.equal(paths.walks.length,16);
-  assert.equal(boxes.length,90);
-  assert.equal(walls.length,120);
+  assert.equal(paths.walks.length,15);
+  assert.equal(boxes.length,84);
+  assert.equal(walls.length,112);
   assert.ok(plants.length>400);
   assert.ok(B.P.subarray(0,3*B.nv).every(Number.isFinite));
   for(const w of paths.walks){

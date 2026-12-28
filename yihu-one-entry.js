@@ -9,7 +9,8 @@ export function oneDoor(e,box,buf,uv){
   // Three broad treads and a darker threshold under the recessed doors.
   for(let i=0;i<3;i++){
     const d=1.98-i*.33;
-    b('plain',0,-.54,d/2,6.56,.54+i*.105,d,i===2?'#ae9582':'#837261');
+    const rise=e.yihuDrive>=1135?1.022:.54;
+    b('plain',0,-rise,d/2,6.56,rise+i*.105,d,i===2?'#ae9582':'#837261');
     b('metal',0,i*.105-.041,d,6.56,.032,.039,'#634e40');
   }
   b('plain',0,.216,.711,2.63,.018,.936,'#762e25');
@@ -22,12 +23,14 @@ export function oneDoor(e,box,buf,uv){
   }
   b('metal',0,2.684,.096,6.04,.102,.143,'#ab8d5f');
   b('metal',0,.21,.115,.046,2.53,.082,'#584634');
-  if(e.yihuDrive===1126||e.yihuDrive===1128){
-    // The individual wing letter is on the tiled return right of the door.
-    const d=inset+.066;
-    b('metal',6.52,2.047,d-.036,.533,.533,.054,'#928571');
-    buf('blockNumber',x,z).quad(p(6.276,2.07,d),p(6.764,2.07,d),
-      p(6.764,2.558,d),p(6.276,2.558,d),[-dz,0,dx],uv.get('倚湖湾'+parseInt(name)),[1,1,1]);
+  // Only the number on the outside island is legible at 8 and 9.
+  if(e.yihuDrive===1136||e.yihuDrive===1137)return;
+  if(e.yihuDrive===1126||e.yihuDrive===1128||e.yihuDrive===1135){
+    // The C at 7 is on the other side from A and B at 5 and 6.
+    const d=inset+.066,u=e.yihuDrive===1135?-6.52:6.52;
+    b('metal',u,2.047,d-.036,.533,.533,.054,'#928571');
+    buf('blockNumber',x,z).quad(p(u-.244,2.07,d),p(u+.244,2.07,d),
+      p(u+.244,2.558,d),p(u-.244,2.558,d),[-dz,0,dx],uv.get('倚湖湾'+parseInt(name)),[1,1,1]);
     return;
   }
   b('metal',-3.718,1.748,2.06,.477,.477,.034,'#706b59');

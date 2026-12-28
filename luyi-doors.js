@@ -1,6 +1,7 @@
 // 绿怡居 street entrances, based on the Jiwu views in docs/luyi-site.md.
 // All offsets refer to the threshold of one clockwise wall bay.
 import {tenthCourt} from './luyi-courts.js';
+import {nineCourt} from './luyi-nine.js';
 
 export function luyiDoors(tops,{ground,box,buf}){
   const uv=[[0,0],[1,0],[1,1],[0,1]],stone='#e8e5da';
@@ -9,8 +10,9 @@ export function luyiDoors(tops,{ground,box,buf}){
     if(!e||t.luyi.type!=='row')continue;
     const {x,z,dx,dz,nx,nz,depth,run,grade,y,low,steps}=e;
     const doorPoint=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
-    const gate=tenthCourt(t.luyi,ground);
-    const point=gate?.north?(s,h,d)=>[gate.x+dx*s+nx*(d-front),gate.y+h,gate.z+dz*s+nz*(d-front)]:doorPoint;
+    const gate=tenthCourt(t.luyi,ground)||nineCourt(t.luyi,ground);
+    const outside=gate?.north||gate?.moved;
+    const point=outside?(s,h,d)=>[gate.x+dx*s+nx*(d-front),gate.y+h,gate.z+dz*s+nz*(d-front)]:doorPoint;
     const angle=Math.atan2(-dz,dx),n=[nx,0,nz],front=run-.05;
     const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w,H,D,c,angle);
     const door=(s,h,d,w,H,D,c,m='plain')=>box(m,...doorPoint(s,h,d),w,H,D,c,angle);
@@ -24,7 +26,7 @@ export function luyiDoors(tops,{ground,box,buf}){
     door(0,0,.06,1.55,2.12,.13,'#37524c','lobbyGlass');
     door(0,0,.142,.06,2.12,.055,'#302e2a','metal');
     for(const side of [-1,1]){
-      const base=gate?.north?-.36:low-y-.08;
+      const base=outside?-.36:low-y-.08;
       block(side*.91,base,front/2,.39,2.87-base,front,stone);
       block(side*.91,1.97,front/2,.46,.1,front+.05,'#f1eee4');
       door(side*.11,.86,.172,.038,.45,.105,'#ac9063','metal');
@@ -56,7 +58,7 @@ export function luyiDoors(tops,{ground,box,buf}){
       plain.tri(k,k+1,k+2);
     }
     const pad=buf('pave',x,z),count=Math.ceil((depth-run)/1.1);
-    const path=e.walk||Array.from({length:count+1},(_,i)=>
+    const path=gate?.path||e.walk||Array.from({length:count+1},(_,i)=>
       [0,run-.08+(depth-run+.08)*i/count,.94]);
     const foot=([s,d,w],side)=>{
       const q=doorPoint(s+side*w,0,d);

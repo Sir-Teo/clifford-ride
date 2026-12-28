@@ -1,0 +1,172 @@
+// East end of 倚湖湾, photographed from 倚湖路 and the 8/9 drive.
+import {frontage,bins} from './yihu-service.js';
+import {eastBrick,booth} from './yihu-junction.js';
+import {yards,lots,eastEdge,sevenRoof} from './yihu-east-plan.js';
+import {crest} from './yihu-one-garden.js';
+import {blooms} from './yihu-pair-garden.js';
+import {speedDisc,chain,patch} from './yihu-drive-garden.js';
+import {globe} from './lakeside-verge.js';
+
+const uv=[[0,0],[1,0],[1,1],[0,1]],lane=[.388,.362,.337];
+const iron='#282929',black=[.026,.019,.024],gold=[.848,.476,.026];
+function paving(W){
+  const {buf,ground}=W;
+  for(const [a,b,start] of yards){
+    const B=buf('lane',a,start),cols=Math.ceil(b-a),rows=Math.ceil(eastEdge(a)-start);
+    const p=(i,j)=>{
+      const x=a+(b-a)*i/cols,z=start+(eastEdge(x)-start)*j/rows;
+      return [x,ground(x,z)+.12,z];
+    };
+    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+      const q=[p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j)];
+      B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.65,z*.65]),lane);
+    }
+  }
+  for(const [a,b,c,d] of lots){
+    const x=(a+b)/2,z=(c+d)/2;
+    patch(W,x,z,b-a,d-c,[.314,.299,.224]);
+    // Perforated blocks stop just short of the drain at the lane edge.
+    if(a===504.03&&c<890)continue;
+    const B=buf('plain',x,z);
+    for(let j=0;c+j*.353<d-.36;j++)for(let i=0;a+i*.349<b-.414;i++){
+      const u=a+.174+i*.349+(j%2)*.082,v=c+.2+j*.353;
+      const point=(s,t)=>[u+s,ground(u+s,v+t)+.126,v+t];
+      B.quad(point(-.127,0),point(0,.121),point(.127,0),point(0,-.121),[0,1,0],uv,
+        (i+3*j)%4?[.113,.122,.042]:[.148,.113,.072]);
+    }
+  }
+  eastBrick(W);
+}
+
+function shrubs(items,x,X,z,size=.94){
+  const count=Math.ceil((X-x)/.59);
+  for(let j=0;j<count;j++){
+    const u=x+(X-x)*(j+.5)/count;
+    items.push({k:2,x:u,z:z+.066*Math.sin(u*12),lift:.117,s:size*(1+.064*Math.sin(j*17)),
+      c:j%3?[.716,.902,.29]:[.914,.913,.245]});
+  }
+}
+function palms(W,items,x,z,width,depth,n){
+  const {ground,box,walls,cyl}=W;
+  // The garden wall and tree wells follow the hill. Keep the number
+  // panel level at the centre between the two palms.
+  for(let i=0;i<28;i++){
+    const t=(i+.5)/14-1,w=width/28,u=x+t*width/2,d=depth*Math.sqrt(1-t**6);
+    const y=ground(u,z);
+    box('plain',u,y+.041,z,w+.006,.162,d,'#938679');
+    box('hedge',u,y+.199,z,w+.01,.344,d*.91,n===9?'#49672b':'#708235');
+    box('hedge',u,y+.201,z+d*.312,w+.02,.216,.324*d,n===9?'#769748':'#bed550');
+    for(const s of [-1,1])walls.push([u-w/2,z+s*d/2,u+w/2,z+s*d/2]);
+  }
+  crest(W,x,z+.141,n);
+  for(const s of [-1,1]){
+    items.push({x:x+s*width*.381,z:z-.107,k:1,s:n===7?.914:1.013,azimuth:s,stretch:1.054,lift:.17});
+    const u=x+s*2.054,v=z+.26,y=ground(u,v);
+    cyl('metal',u,y+.311,v,.076,.331,iron,9);
+    cyl('shoreLens',u,y+.637,v,.073,.079,'#f7edbc',9);
+    cyl('metal',u,y+.714,v,.087,.047,iron,9);
+  }
+}
+
+function eastDoors(W,items){
+  const {ground,box,cyl,solid}=W;
+  palms(W,items,415.55,916.245,6.48,1.038,7);
+  palms(W,items,469.75,914.427,10.14,1.605,8);
+  palms(W,items,533.1,915.793,8.641,1.487,9);
+  for(const [x,z] of [[430.061,914.847],[455.722,915.438],[484.961,913.839],
+    [511.28,909.56],[546.836,914.891]])globe(W,x,z);
+  for(const [x,z] of [[430.047,915.768],[457.574,915.839],[482.167,916.051]])blooms(W,x,z);
+  // Narrow red hydrant peeking out of the bed east of 7.
+  const x=429.595,z=914.735,y=ground(x,z);
+  cyl('metal',x,y+.106,z,.082,.523,'#b92319',10);
+  box('metal',x,y+.424,z,.364,.115,.121,'#b02923');
+  cyl('metal',x,y+.612,z,.111,.081,'#d52e25',10,.039);
+  solid(x,z,.2,.2);
+  // Five scooters in alternating directions at 8 and two small groups
+  // behind the dark wall openings to either side of 9.
+  for(const [i,c] of [black,gold,black,gold,[.046,.067,.324]].entries())
+    items.push({x:467.02+i*1.354,z:916.23+.081*Math.cos(i*4),k:5,s:[-.32,3.26,-.12,3.42,-.71][i],c});
+  for(const [a,z] of [[519.276,914.367],[544.193,914.098]])for(let j=0;j<3;j++)
+    items.push({x:a+j*1.08,z:z+.12*j,k:5,s:.321-.176*j,c:j?black:[.348,.042,.044]});
+  for(const [a,b,z] of [[430.48,431.584,914.472],[433.15,434.196,914.566],
+    [436.053,437.633,914.421],[439.357,445.72,914.468],[448.917,450.383,914.509],
+    [452.693,453.451,914.417],[455.303,457.615,914.462],[459.2,464.84,911.606],
+    [475.1,481.024,911.13],[520.17,528.61,913.393],[537.223,545.33,912.782]])
+    shrubs(items,a,b,z);
+  // Linked weighted feet along the tiled building and the 9座 island.
+  for(const [a,b,z,n] of [[431.38,455.549,916.534,9],[523.109,542.772,916.892,7]]){
+    for(let i=0;i<n;i++)chain(W,a+(b-a)*i/n,a+(b-a)*(i+1)/n,z,true,true);
+  }
+  for(const [x,z] of [[431.91,913.872],[456.056,913.724],[523.483,913.697],[542.01,913.014]])
+    items.push({k:0,x,z,s:.562,crown:0,lift:.084});
+}
+
+function alley(W,items){
+  const {ground,box,cyl,solid,walls}=W;
+  speedDisc(W,504.635,914.912);
+  globe(W,497.83,902.75);
+  globe(W,505.285,902.17);
+  globe(W,506.521,915.413);
+  // The tall black-framed noticeboards stand back from the brick end.
+  for(const x of [493.54,496.14]){
+    const z=875.866,y=ground(x,z);
+    for(const s of [-1,1])box('metal',x+s*.811,y-.145,z,.072,2.11,.071,iron);
+    box('metal',x,y+.825,z,1.949,1.058,.105,'#154639');
+    box('plain',x,y+.917,z-.068,1.784,.876,.056,'#aebfbe');
+    for(let i=0;i<4;i++)box('plain',x-.64+.415*i,y+1.043,z-.114,.345,.585,.045,i===0?'#86aba8':'#e5dbbd');
+    box('metal',x,y+1.889,z,2.091,.127,.568,'#214635');
+    walls.push([x-.947,z,x+.947,z]);
+  }
+  // Keep the ropes at the west edge of the through lane, clear of both
+  // bicycle tracks. The chain ends at the opening to the parking courts.
+  const B=W.buf('metal',499,887),x=498.301;
+  for(let i=0;i<=7;i++){
+    const z=876.681+3.262*i,y=ground(x,z);
+    box('plain',x,y+.041,z,.266,.074,.276,'#45423e');
+    for(let k=0;k<6;k++)cyl('metal',x,y+.113+k*.108,z,.053,.112,k%2?iron:'#e8ac2c',8);
+    solid(x,z,.189,.198);
+    if(!i)continue;
+    const p=(t,h)=>{
+      const a=z-3.262*t;
+      return [x,ground(x,a)+.693-.472*t*(1-t)+h,a];
+    };
+    for(let j=0;j<10;j++){
+      const q=[p(j/10,0),p((j+1)/10,0),p((j+1)/10,.031),p(j/10,.031)];
+      B.quad(...q,[1,0,0],uv,j%2?[.756,.658,.567]:[.617,.108,.072]);
+      B.quad(...q.reverse(),[-1,0,0],uv,[.718,.664,.607]);
+    }
+    walls.push([x,z,x,z-3.262]);
+  }
+  for(const x of [497.446,507.933])for(let i=0;i<18;i++)
+    items.push({k:2,x,z:878.23+i*1.275,s:1.17,c:i%3?[.451,.684,.225]:[.437,.175,.184]});
+  // Small glazed guard booth across 倚湖路, in front of the trees.
+  booth(W,505.671,924.796);
+  for(const [a,b] of [[502.64,504.48],[506.764,508.503]])
+    shrubs(items,a,b,924.213,1.168);
+  for(const x of [503.618,520.426,525.67,532.363,545.14,434.74,442.86,449.233])
+    items.push({k:0,x,z:930.413,s:.961,crown:1});
+  for(const [a,n] of [[430,9],[508.5,14]]){
+    const z=a<500?923.096:923.203;
+    for(let i=0;i<=n;i++){
+      const x=a+i*2.8,y=ground(x,z)+.121;
+      for(let j=0;j<6;j++)cyl('metal',x,y+j*.116,z,.047,.118,j%2?'#d4a735':iron,8);
+      cyl('metal',x,y+.688,z,.054,.04,'#c8c6b2',8);
+      solid(x,z,.104,.104);
+    }
+    for(const u of [a+1.4,a+7*2.8+1.4]){
+      const y=ground(u,928.172)+.122;
+      cyl('plain',u,y,928.172,.369,.018,'#c99f3f',16);
+      cyl('metal',u,y+.016,928.172,.303,.014,iron,16);
+    }
+  }
+}
+
+export function yihuEast(W,compact){
+  const items=[];
+  frontage(W,sevenRoof(W.ground),false,compact,true);
+  paving(W);
+  bins(W,true);
+  eastDoors(W,items);
+  alley(W,items);
+  return items;
+}

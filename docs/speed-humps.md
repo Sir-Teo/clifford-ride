@@ -13,9 +13,9 @@ The original game marked 41 approximate locations. Some straight rows had drifte
 - [China's national standards portal](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=A699784788C2F344E05397BE0A0A8F18) identifies GA/T 487-2020, 橡胶减速丘. [The published draft, section 4](https://hbba.sacinfo.org.cn/portal/download/d86cd9e81e7bc64a469bb15c4008cd85f5c0fc2b270410422259b0fe113ba0fa#page=5) describes alternating colours, curved or trapezoidal profiles and recessed bolt holes.
 - [A Guangxi procurement example](https://www.qianlima.com/bid-636538998.html) gives 500 × 350 × 50 mm modules. Those dimensions informed the scale of the model. It uses narrow seams, a segmented curved profile and dark mounting marks.
 
-The game retains the locations as artistic estimates. A [street photograph](bqu-evidence.md) shows a strip near the 福临十一街 sign. A [second photograph](aqu-evidence.md) shows one on 福祥八街. A third short row sits west of the gate on [绿怡花园十八街](garden-lane.md) and another crosses the southbound lane at the [main entrance](gate-approach.md). The current mesh and wheel tests cover 69 rubber strips and 114 painted tables.
+The game retains the locations as artistic estimates. A [street photograph](bqu-evidence.md) shows a strip near the 福临十一街 sign. A [second photograph](aqu-evidence.md) shows one on 福祥八街. A third short row sits west of the gate on [绿怡花园十八街](garden-lane.md) and another crosses the southbound lane at the [main entrance](gate-approach.md). The current mesh and wheel tests cover 70 rubber strips and 114 painted tables.
 
-At [倚湖湾](yihu-service.md) eight half-metre rubber sections cross the lane by the silver car. The short white centre marks resume beyond the strip. At the [绿怡居 garden walk](cuiyi-walk.md) there is a painted table on 祈福大道 and a rubber strip on 十二街.
+At [倚湖湾](yihu-service.md) eight half-metre rubber sections cross the lane by the silver car. The short white centre marks resume beyond the strip. [The drive between 8座 and 9座](yihu-east.md) has a second eight-module strip at 43.5 m just before the red brick. At the [绿怡居 garden walk](cuiyi-walk.md) there is a painted table on 祈福大道 and a rubber strip on 十二街.
 
 ## 绿怡十五街 and the 月明轩 shuttle stop
 

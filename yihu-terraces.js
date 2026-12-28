@@ -1,5 +1,6 @@
 // The frontage at the bases of 25 and 32 in Fang's Phase II photographs.
-// The photos do not tie either number to a mapped outline.
+// The Baidu views identify the entrance sequence. See docs/yihu-stairs.md.
+import {gardenSteps} from './yihu-plan.js';
 import {hupanEnv} from './hupan-kit.js';
 import {yihuFrontage} from './yihu-frontage.js';
 import {yihuDoors} from './yihu-low.js';
@@ -50,7 +51,7 @@ function lanterns({point,cyl},x,v){
 export function yihuTerraces(env,s,items){
   const c=Math.cos(s.a),t=Math.sin(s.a);
   const doors=yihuDoors(s,env.ground),frontage=yihuFrontage(env,s,doors,items);
-  for(const [i,{u,v,base}] of doors.entries()){
+  for(const [i,{u,v,base,number}] of doors.entries()){
     const seed=3*s.index+i;
     const e=hupanEnv(env,{x:s.x+c*u,z:s.z+t*u,base,seed,fx:-t,fz:c});
     const {block,quad}=e;
@@ -64,21 +65,30 @@ export function yihuTerraces(env,s,items){
     block(0,2.483,v-.806,.258,.008,.258,'#f8eacc','shoreLens');
     block(.967,1.05,v-.153,.135,.39,.037,'#a29a88','metal');
     for(const h of [1.093,1.275])block(.967,h,v-.177,.108,.105,.021,'#373936','metal');
+    if(number===32){
+      // A single exposed condenser stands on the left end of the canopy.
+      block(.856,2.757,v-.448,.82,.604,.368,'#e0ddce');
+      const ring=(i,r)=>[.933+r*Math.cos(i*Math.PI/6),3.068+r*Math.sin(i*Math.PI/6),v-.645];
+      for(let j=0;j<12;j++)quad('metal',[ring(j,.067),ring(j+1,.067),ring(j+1,.246),ring(j,.246)],'#716f65');
+      block(.428,2.873,v-.449,.068,.061,.792,'#c9c4b6');
+    }
     for(const k of [-1,1]){
-      const x=k*2.754,d=v-.682;
+      const x=k*2.754,d=v-.682,steps=gardenSteps(number,k);
+      const midRail=steps?k*2.179:x,halfRail=steps?.67:1.253;
       // Small projecting rail in front of the ground-floor glass.
       const [X,,Z]=e.point(x,0,d);
       const rise=Math.max(.34,base-env.ground(X,Z)+.28);
       block(x,.015-rise,v-.35,2.634,rise,.759,'#c7aa91');
-      block(x,1.084,d,2.53,.039,.046,rail,'metal');
-      for(const dx of [-1.253,0,1.253])block(x+dx,.012,d,.033,1.093,.039,rail,'metal');
-      for(const dx of [-1.25,1.25])block(x+dx,1.083,v-.356,.034,.038,.686,rail,'metal');
-      for(const h of [.189,.432,.682,.933])block(x,h,d,2.508,.019,.019,rail,'metal');
+      block(midRail,1.084,d,halfRail*2,.039,.046,rail,'metal');
+      for(const dx of [-halfRail,0,halfRail])block(midRail+dx,.012,d,.033,1.093,.039,rail,'metal');
+      for(const dx of [-halfRail,halfRail])block(midRail+dx,1.083,v-.356,.034,.038,.686,rail,'metal');
+      for(const h of [.189,.432,.682,.933])block(midRail,h,d,halfRail*2,.019,.019,rail,'metal');
       // Dark internal bars behind the smaller pair of street windows.
       const mid=k*.34*s.w/doors.length;
       quad('rail',[[mid+.804,.815,v-.082],[mid-.804,.815,v-.082],[mid-.804,2.286,v-.082],
         [mid+.804,2.286,v-.082]],'#757570',[[0,0],[1.34,0],[1.34,1],[0,1]]);
-      washing(e,x,v-1.034,2.509,seed,(seed+k)%3===0);
+      const rack=number===24||number===25?k===-1:!steps&&(seed+k)%3===0;
+      washing(e,x,v-1.034,2.509,seed,rack);
       if(k===1&&seed%9===0)lanterns(e,x,v);
       else washing(e,x,v-1.081,5.535,seed+3,(seed-k)%4===0);
       washing(e,x,v-1.078,8.56,seed+5,(seed+2*k)%4===1);

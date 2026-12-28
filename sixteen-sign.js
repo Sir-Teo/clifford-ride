@@ -1,15 +1,15 @@
-// East approach to 绿怡十六街. See docs/street-signs.md.
+// Green street numbers on the 绿怡东路 approaches. See docs/street-signs.md.
 export const sixteenPole=[92.08,-490.34];
 const dark='#252b2e',paper='#eaebe2',green='#185247';
 const font='"Songti SC","Noto Serif SC","PingFang SC",serif';
-function enamel(g,w,h){
+function enamel(g,w,h,number){
   g.scale(w/240,h/160);
   g.fillStyle=green;
   g.fillRect(8,8,97,144);
   g.fillRect(110,8,122,144);
   g.fillStyle=paper;
   g.font='bold 33px '+font;g.fillText('绿怡',57,61,84);
-  g.font='bold 87px Georgia,serif';g.fillText('16',171,60,100);
+  g.font='bold 87px Georgia,serif';g.fillText(number,171,60,100);
   g.font='bold 19px Georgia,serif';g.fillText('MEADOWS',57,121,87);
   g.fillText('STREET',156,121,72);
   g.font='bold 19px '+font;g.fillText('街',209,121);
@@ -22,9 +22,9 @@ function triangle(g,w,h){
   g.fillStyle=dark;g.font='bold 31px '+font;g.fillText('让',50,32);
 }
 
-export function sixteenSign({ground,cyl,box,buf,lin,solid,sign}){
+export function meadowsSign({ground,cyl,box,buf,lin,solid,sign},[x,z],a,number){
   if(!sign)return;
-  const [x,z]=sixteenPole,y=ground(x,z),a=-2.08,s=Math.sin(a),c=Math.cos(a);
+  const y=ground(x,z),s=Math.sin(a),c=Math.cos(a);
   const p=(u,h,d=0)=>[x+c*u+s*d,y+h,z-s*u+c*d];
   cyl('metal',x,y-.12,z,.049,3.66,dark,10);
   solid(x,z,.102,.102);
@@ -32,7 +32,7 @@ export function sixteenSign({ground,cyl,box,buf,lin,solid,sign}){
   for(const u of [.159,.894])box('metal',...p(u,3.165),.026,.133,.026,dark,a);
   box('metal',...p(.525,2.59),.87,.58,.043,'#6b7876',a);
   sign('',...p(.525,2.88,.024),a,.87,.58,{bg:paper,streetPlate:true,day:.04,glow:.2,
-    pixelsPerMetre:274,draw:enamel});
+    pixelsPerMetre:274,draw:(g,w,h)=>enamel(g,w,h,number)});
 
   // Three coils and the taper back down to the cantilever. Both sides
   // of the iron are visible through the gap above the hanging plate.
@@ -55,7 +55,13 @@ export function sixteenSign({ground,cyl,box,buf,lin,solid,sign}){
   strip(.449,3.445,.496,3.406);
   strip(.621,3.466,.789,3.373);
   strip(.789,3.373,.979,3.326);
+}
 
+export function sixteenSign(W){
+  const {ground,cyl,solid,buf,lin,sign}=W;
+  if(!sign)return;
+  meadowsSign(W,sixteenPole,-2.08,'16');
+  const [x,z]=sixteenPole,iron=buf('metal',x,z);
   // The yield plate stands on its own post closer to the intersection.
   const X=x+.56,Z=z-.12,Y=ground(X,Z),b=-1.04,l=Math.cos(b),m=Math.sin(b);
   cyl('metal',X,Y-.12,Z,.04,2.74,dark,10);

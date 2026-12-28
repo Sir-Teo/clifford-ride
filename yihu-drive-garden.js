@@ -83,8 +83,8 @@ function drop(W,t,items){
 }
 
 // Low green post and enamel speed disc. All lettering is geometry.
-function corner({box,buf,ground,cyl,ball,walls}){
-  const x=231.476,z=913.625,y=ground(x,z),h=y+2.071;
+export function speedDisc({buf,ground,cyl,walls},x,z){
+  const y=ground(x,z),h=y+2.071;
   cyl('metal',x,y-.11,z,.045,2.241,'#398661',9);
   walls.push([x-.065,z,x+.065,z]);
   const B=buf('white',x,z);
@@ -93,6 +93,11 @@ function corner({box,buf,ground,cyl,ball,walls}){
     for(let i=1;i<23;i+=2)B.quad(p(0),p(i),p(i+1),p(i+2),[0,0,1],uv,c);
   }
   for(const n of [2,0])digit(B,n,(u,v)=>[x+(n?-.095:.095)+u*.259,h+v*.259,z+.078],[.023,.024,.022]);
+}
+
+function corner(W){
+  speedDisc(W,231.476,913.625);
+  const {box,ground,cyl,ball,walls}=W;
   const X=232.66,Z=914.63,Y=ground(X,Z);
   walls.push([X-.116,Z,X+.116,Z]);
   cyl('metal',X,Y-.12,Z,.102,.631,iron,9,.074);

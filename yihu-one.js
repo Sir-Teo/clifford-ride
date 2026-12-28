@@ -1,4 +1,4 @@
-// South and service elevations of 1–6座. The north side, high-level crown
+// South and service elevations of 1–9座. The north side, high-level crown
 // and both outer end walls retain the lake model. See docs/yihu-one.md.
 import {wallSeed} from './architecture.js';
 import {oneGarden} from './yihu-one-garden.js';
@@ -45,11 +45,14 @@ function wall(W,t,i){
 }
 
 function balconies(W,t){
-  const {l,face,panel,flat,screen,block,point}=wall(W,t,0);
+  const {l,face,panel,flat,screen,block,point}=wall(W,t,t.lobby.edge);
   const c=l/2,inset=doorInset(t.lobby),bi=t.lobby.yihuDrive||1124;
-  const pair=bi===1126||bi===1128;
+  const east=bi>=1135,pair=bi===1126||bi===1128||east;
+  // Both ends of the longer front extend past the curved side bays.
+  // The road drops over two metres along 8座. Close the uphill gap to
+  // the tower datum independently from the level canopy and stairs.
   const floor=t.lobby.yihuDrive?t.lobby.y+.104-t.lo:0;
-  const bottom=pair?Math.min(floor-.98,-1.4):-1.4;
+  const bottom=east?Math.min(floor-2.17,-2.3):pair?Math.min(floor-.98,-1.4):-1.4;
   // The two banks share a tall centre rib. Keep their ledge and top
   // guard continuous around the bend, including above the canopy.
   const left=c-4.12,right=c+4.12;
@@ -57,7 +60,7 @@ function balconies(W,t){
   panel(right,l,bottom,6.2,0,stone,'shoreStone');
   panel(left,right,5.42,6.2,0,stone,'shoreStone');
   panel(left,right,bottom,5.42,-inset,[.135,.112,.087]);
-  panel(c-2.96,c+2.96,2.781+floor,4.86,.037-inset,glass,'foyer');
+  panel(c-2.96,c+2.96,2.781+floor,4.86+(east?floor:0),.037-inset,glass,'foyer');
   if(inset){
     flat(left,right,5.42,0,0,-inset,shade,false);
     face(left,left,0,-inset,bottom,5.42,stone,'shoreStone');
@@ -69,12 +72,20 @@ function balconies(W,t){
     const louvre=c+side*7.525;
     const left=side<0?0:c+.133,right=side<0?c-.133:l;
     // Double-height recess beneath the rounded end windows.
-    const start=side<0?.62:l-3.45;
-    for(const [a,b] of [[.08,3.64],[3.97,5.98]]){
+    const start=side<0?.62:east?l-6.37:l-3.45;
+    if(east){
+      for(const v of [start+.09,start+3.32]){
+        if(bi===1135&&side<0&&v>3)continue;
+        panel(v,v+2.426,bottom,3.55,.028,[.131,.109,.085]);
+        panel(v+.17,v+2.256,bottom,3.347,.051,[.063,.055,.044]);
+        panel(v,v+2.426,3.981,5.584,.023,[.135,.114,.093]);
+      }
+    }
+    if(!east)for(const [a,b] of [[.08,3.64],[3.97,5.98]]){
       panel(start,start+2.83,a,b,.04,[.117,.103,.085]);
       panel(start+.28,start+2.55,a,b-.24,.058,[.052,.048,.043]);
     }
-    panel(start,start+2.83,.14,1.154,.116,iron,'rail',uv(3,1));
+    if(!east)panel(start,start+2.83,.14,1.154,.116,iron,'rail',uv(3,1));
     const arch=side<0?c-5.97:c+.132;
     const factor=s=>1.48+.538*(1-((s-c-side*3.046)/2.92)**2);
     for(let j=2;j<30;j++){
@@ -139,37 +150,40 @@ function balconies(W,t){
     face(q,q,side<0?0:factor(q),side<0?factor(q):0,92.72,93.03,white);
   }
   // A low fan of translucent panels, edged with white ribs.
+  const drop=east?floor:0;
   for(let j=0;j<10;j++){
     const a=c-5.1+j*1.02,b=a+1.02;
-    const depth=s=>2.15+1.23*(1-((s-c)/5.1)**2);
+    // Set the visor back on the two shallow approaches. The palm
+    // trunks stand in front of the edge, clear of the metal ribs.
+    const depth=s=>(bi===1135?.376:bi===1137?.719:1)*(2.15+1.23*(1-((s-c)/5.1)**2));
     const L=depth(a),R=depth(b);
-    face(a,b,L,R,4.45,4.574,white);
-    flat(a,b,4.45,L,R,0,[.536,.557,.53],false);
-    flat(a,b,4.574,L,R,0,[.61,.67,.668]);
-    block('metal',a,4.4,L/2,.094,.222,L+.161,white);
-    if(j===9)block('metal',b,4.4,R/2,.094,.222,R+.161,white);
+    face(a,b,L,R,4.45+drop,4.574+drop,white);
+    flat(a,b,4.45+drop,L,R,0,[.536,.557,.53],false);
+    flat(a,b,4.574+drop,L,R,0,[.61,.67,.668]);
+    block('metal',a,4.4+drop,L/2,.094,.222,L+.161,white);
+    if(j===9)block('metal',b,4.4+drop,R/2,.094,.222,R+.161,white);
   }
   if(pair){
     // Recessed amber coffers in the lobby, behind the white fan.
-    block('plain',c,4.293,.618-inset/2,6.472,.161,1.46+inset,shade);
+    block('plain',c,4.293+drop,(bi===1135?.442:.618)-inset/2,6.472,.161,(bi===1135?1.103:1.46)+inset,shade);
     for(const d of [.297,.861])for(const side of [-1,1]){
-      block('shoreLens',c+1.407*side,4.262,d,2.218,.053,.112,'#ffd49d');
+      block('shoreLens',c+1.407*side,4.262+drop,d,2.218,.053,.112,'#ffd49d');
     }
   }
   for(const s of [-1,1]){
     const base=pair?bottom:-1.13;
-    block('plain',c+s*3.718,base,.997-inset,1.062,4.484-base,2.082,'#dbd2c5');
-    for(let j=-1;j<7;j++)panel(c+s*3.718-.525,c+s*3.718+.525,j*.634,j*.634+.016,2.044-inset,sill);
-    block('plain',c+s*4.426,base,.135,.38,4.536-base,.32,shade);
-    if(pair){
+    block('plain',c+s*3.718,base,.997-inset,1.062,4.484+drop-base,2.082,'#dbd2c5');
+    for(let j=-1;j<7;j++)panel(c+s*3.718-.525,c+s*3.718+.525,j*.634+drop,j*.634+.016+drop,2.044-inset,sill);
+    block('plain',c+s*4.426,base,.135,.38,4.536+drop-base,.32,shade);
+    if(pair&&bi!==1137){
       const u=c+s*3.718,d=2.056-inset,foot=floor+.39;
       // Two sculpted piers. Alternating volutes suggest the carved
       // vine panels without allocating a unique facade texture.
-      panel(u-.469,u+.469,foot,4.33,d,[.526,.391,.246]);
-      panel(u-.434,u+.434,foot+.031,4.298,d+.005,[.809,.66,.47]);
+      panel(u-.469,u+.469,foot,4.33+drop,d,[.526,.391,.246]);
+      panel(u-.434,u+.434,foot+.031,4.298+drop,d+.005,[.809,.66,.47]);
       const B=W.buf('plain',t.lobby.x,t.lobby.z);
       for(let j=0;j<6;j++){
-        const y=foot+(4.298-foot)*(j+.5)/6,flip=s*(j%2?-1:1);
+        const y=foot+(4.298+drop-foot)*(j+.5)/6,flip=s*(j%2?-1:1);
         function P(i,r,h){
           const a=i*.52,radius=.357-.017*i+r;
           return point(u+flip*radius*Math.cos(a),y+radius*Math.sin(a),d+h);
@@ -245,6 +259,7 @@ function service(W,t){
 
 export function oneTower(W,t,items){
   balconies(W,t);
+  if(t.lobby.yihuDrive>=1135)return;
   service(W,t);
   if(t.lobby.yihuOne)oneGarden(W,items);
   else if(t.lobby.yihuDrive===1126||t.lobby.yihuDrive===1128)pairGarden(W,t,items);

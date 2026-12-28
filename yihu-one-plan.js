@@ -1,7 +1,9 @@
+import {eastTower} from './yihu-east-plan.js';
 import {pairCut,pairPlan} from './yihu-pair-plan.js';
 import {driveCut,drivePlan} from './yihu-drive-plan.js';
 // The first tower at the bend of 倚湖路. See docs/yihu-one.md.
 export function yihuOneWall(i,bi=1124){
+  if(eastTower(bi))return i===13;
   if(bi===1125||bi===1128)return i===0||i>=2&&i<=6;
   if(bi===1127)return i===0||i>=21&&i<=25;
   return (bi===1124||bi===1126)&&(i===0||i>=20&&i<=24);

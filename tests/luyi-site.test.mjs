@@ -9,7 +9,7 @@ import sources from '../docs/footprint-sources.json' with {type:'json'};
 
 W.setData(d);
 W.prepRoads();
-const index=luyiSiteIndex(d,W);
+const index=luyiSiteIndex(W.D,W);
 const rings=d.buildings.map(b=>W.pts(b[4]));
 const targets=sources.osm.filter(([i,,,,,,zone])=>zone===34&&[6,8].includes(rings[i].length));
 
@@ -56,14 +56,14 @@ test('door bays clear the kerbs and adjacent outlines, including shared side wal
     doors.push(e);
   }
   assert.equal(party,582);
-  assert.equal(rear,36);
-  const removed=d.items.filter(([X,Z,k])=>index.blocksItem(firstPlant({x:X/10,z:Z/10,k})));
-  assert.deepEqual(removed.map(t=>t[2]),[2,2,2,2,2,2]);
+  assert.equal(rear,23);
+  const removed=W.D.items.filter(([X,Z,k])=>index.blocksItem(firstPlant({x:X/10,z:Z/10,k})));
+  assert.deepEqual(removed.map(t=>t[2]),[2,2,2,2,2]);
 });
 
 test('the longer front walks meet the kerb between existing trees and shrubs',()=>{
   const walks=[];
-  const items=d.items.filter(([x,z])=>x>-1300&&x<1100&&z>-2600&&z<900)
+  const items=W.D.items.filter(([x,z])=>x>-1300&&x<1100&&z>-2600&&z<900)
     .map(([x,z,k])=>firstPlant({x:x/10,z:z/10,k})).filter(o=>!index.blocksItem(o));
   for(const s of index.values()){
     const e=s.door;
@@ -90,5 +90,5 @@ test('the longer front walks meet the kerb between existing trees and shrubs',()
     }
     walks.push(...line);
   }
-  assert.equal([...index.values()].filter(s=>s.door.walk).length,197);
+  assert.equal([...index.values()].filter(s=>s.door.walk).length,215);
 });

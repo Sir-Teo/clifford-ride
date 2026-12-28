@@ -1,3 +1,4 @@
+import {gardenSteps} from './yihu-plan.js';
 // 倚湖路 · the garden strip between the seven low blocks and the road.
 // The 2019 photographs of 25 and the 2020 view of 32 show a chest-high
 // planting layer behind a much lower clipped border at the kerb.
@@ -64,7 +65,7 @@ function verge({roads,buf,lin,ground},s){
   }
 }
 
-function planting(e,items,u,v,seed,base){
+function planting(e,items,u,v,seed,base,number){
   const {point,cyl,ground}=e;
   const p=(x,z)=>{
     const [X,,Z]=point(x,0,z);
@@ -77,6 +78,7 @@ function planting(e,items,u,v,seed,base){
   for(const side of [-1,1]){
     for(let i=0;i<13;i++){
       const x0=side*(1.7+(u-2)*i/12);
+      if(gardenSteps(number,side)&&Math.abs(x0-side*3.559)<.897)continue;
       const [x,y,z]=p(x0,v-2.95-.07*Math.sin(i+seed));
       leaf(x,y-.12,z,.71+.08*Math.cos(i*2.13),.98,i%4?green:shade,i);
     }
@@ -98,13 +100,45 @@ function planting(e,items,u,v,seed,base){
   }
 }
 
-function tiledFront(e,v,seed,half){
+// Short private garden steps alongside the shared stair. The narrower
+// window, handrail and gap in the hedge follow the same jamb line.
+function privateDoor(e,k,v,base,number){
+  const {block,quad,point,ground}=e;
+  const x=k*3.559,colour=number===31?'#c4b8a6':'#655142';
+  block(x,.333,v-.066,1.041,1.993,.144,'#514536','metal');
+  block(x,.347,v-.15,.934,1.926,.047,colour);
+  for(const y of [.451,1.023,1.927])block(x,y,v-.181,.792,.04,.047,'#998675','metal');
+  block(x-k*.357,1.201,v-.225,.049,.197,.075,'#dba369','metal');
+  if(number===31||number===24){
+    quad('rail',[[x+.427,.441,v-.212],[x-.427,.441,v-.212],[x-.427,2.183,v-.212],[x+.427,2.183,v-.212]],
+      '#877963',[[0,0],[.82,0],[.82,1],[0,1]]);
+  }
+  const [X,,Z]=point(x,0,v-1.82),low=ground(X,Z)+.055-base;
+  const count=Math.max(3,Math.ceil((.341-low)/.178));
+  for(let i=0;i<count;i++){
+    const depth=1.816-i*.988/(count-1),h=(.341-low)*(i+1)/count;
+    block(x,low-.285,v-depth/2,1.12,h+.285,depth,'#b38f72');
+    block(x,low+h-.027,v-depth/2,1.127,.037,depth+.017,'#dbc0a3','pave');
+  }
+  // Timber-coloured path to the yellow kerb line. Stop short of the road.
+  const P=(s,d)=>{
+    const [u,,w]=point(x+s,0,v-d);
+    return [x+s,ground(u,w)+.061-base,v-d];
+  };
+  for(let j=0;j<4;j++){
+    const a=1.763+.478*j,b=a+.476;
+    quad('pave',[P(.558,a),P(.558,b),P(-.558,b),P(-.558,a)],'#c3ab8e');
+  }
+}
+
+function tiledFront(e,v,seed,half,number,base){
   const {block,quad}=e;
   const ivory='#eae5dc',rim='#c6bdb0',metal='#776d60';
   for(const side of [-1,1]){
-    const x=side*2.754;
+    const x=side*2.754,steps=gardenSteps(number,side);
+    if(steps)privateDoor(e,side,v,base,number);
     // Continuous tiled pier at the end of the ground-floor loggia.
-    block(side*4.327,-.36,v-.291,.368,3.219,.605,ivory);
+    block(side*4.327,-.36,v-.291,.368,3.219,.605,ivory,'schoolTile');
     block(side*4.327,.021,v-.303,.392,.143,.624,rim);
     block(x,2.388,v-.092,2.922,.371,.188,ivory);
     // A tiled drip over the narrow window breaks up the tan wall.
@@ -117,15 +151,14 @@ function tiledFront(e,v,seed,half){
     for(let j=1;j<=3;j++){
       const h=j*3.03;
       block(x,h-.055,v-.891,3.557,.137,1.84,ivory);
-      block(x,h-.341,v-1.669,3.466,.134,.179,ivory);
+      block(x,h-.341,v-1.669,3.466,.134,.179,ivory,'schoolTile');
       block(x,h-.334,v-1.723,3.47,.024,.086,rim);
     }
-    for(const h of [.091,.941]){
-      block(x,h,v-.688,2.509,.031,.042,metal,'metal');
-    }
+    const centre=steps?side*2.179:x,span=steps?.67:1.224;
+    for(const h of [.091,.941])block(centre,h,v-.688,2*span,.031,.042,metal,'metal');
     if((seed+side)%3!==0){
-      quad('yihuBalustrade',[[x+1.224,.127,v-.715],[x-1.224,.127,v-.715],
-        [x-1.224,.939,v-.715],[x+1.224,.939,v-.715]],'#b1b9aa');
+      quad('yihuBalustrade',[[centre+span,.127,v-.715],[centre-span,.127,v-.715],
+        [centre-span,.939,v-.715],[centre+span,.939,v-.715]],'#b1b9aa');
     }
   }
   for(let j=1;j<=3;j++){
@@ -146,7 +179,7 @@ export function yihuFrontage(env,s,doors,items){
   verge(env,s);
   const half=s.w/doors.length/2;
   return (e,d,seed)=>{
-    planting(e,items,half,d.v,seed,d.base);
-    tiledFront(e,d.v,seed,half);
+    planting(e,items,half,d.v,seed,d.base,d.number);
+    tiledFront(e,d.v,seed,half,d.number,d.base);
   };
 }

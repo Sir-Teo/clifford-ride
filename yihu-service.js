@@ -8,8 +8,9 @@ const tile='#edece4',iron='#433f38',reveal='#282621',bronze='#645e51';
 const stones=['#c6ae8e','#d0b697','#ead8b9','#d9c6a0','#bda98d','#d2b893'];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
-function frontage(W,roof,south,compact){
-  const [[a,z0],,[b,z1]]=roof.p,base=roof.lo+.72,h=roof.top-base;
+export function frontage(W,roof,south,compact,seven=false){
+  const [[a,z0],,[b,z1]]=roof.p,datum=roof.lo+(seven?1.72:.72),h=roof.top-datum;
+  let base=datum;
   const s=south?-1:1,z=south?z0:z1,mid=(a+b)/2,depth=z1-z0,len=b-a;
   W.tops.push(roof);
   for(const [i,q] of roof.p.entries())W.walls.push([...q,...roof.p[(i+1)%4]]);
@@ -78,7 +79,32 @@ function frontage(W,roof,south,compact){
     blades(x,y,w,H,Math.round(H*9));
     if(south)part(x,y,.013,.032,H,.041,bronze);
   }
-  if(!south){
+  if(seven){
+    // The seven-bay variant has a broad stone panel with two vents
+    // between the left-hand pairs and a narrow leaf beside the bins.
+    for(const [i,x] of [431.791,435.064,438.183,447.035,449.086,451.213,454.158].entries()){
+      base=W.ground(x,z)+.25;
+      door(x,i===4?1.12:1.93,i);
+      if(i<2||i>4){
+        box(x,3.143,.19,2.411,.155,.942);
+        box(x,3.298,-.123,2.411,h-3.298-(base-datum),.234);
+      }
+      base=datum;
+    }
+    for(const [x,w] of [[430.398,.636],[433.414,1.153],[436.63,1.068],
+      [450.015,.355],[452.691,.894],[455.386,.427]]){
+      box(x,-1.45,-.131,w,h+1.445,.295);
+      if(w>.75)box(x,-1.37,.029,.388,h+1.343,.047,'#d4ba98','plain');
+    }
+    box(443.535,3.551,.093,13.443,.162,.762);
+    box(443.535,3.714,-.115,13.443,h-3.714,.256);
+    for(let j=0;j<12;j++)for(let k=0;k<15;k++)
+      box(439.465+k*.439,-.478+j*.335,-.162,.434,.331,.151,stones[(j*7+k*5)%6],'plain');
+    for(const x of [440.178,444.961])vent(x,.964,2.014,1.048);
+    for(const [x,w] of [[444.626,9.19],[448.301,.473],[449.872,.485]])
+      box(x,-1.41,-.201,w,4.947,.081,'#d9c4a2','plain');
+    box(mid,h-.176,-.413,len,.174,.816);
+  }else if(!south){
     // Six short visors and a single long one. Buff masonry continues
     // above the piers between them as small vertical inlays.
     for(const [i,x] of [319.16,322.085,325.02,328.97,331.88,333.64,336.02,339.02,342.05].entries()){
@@ -125,10 +151,11 @@ function frontage(W,roof,south,compact){
   }
 }
 
-function bins({box,ground,solid}){
-  for(const [i,x] of [336.012,336.644,337.273].entries()){
-    const z=916.52+.057*i,H=ground(x,z)+.119,h=i===2?.731:.898;
-    const col=i===1?'#2c3137':'#174f98';
+export function bins({box,ground,solid},seven=false){
+  const row=seven?[446.331,446.966,447.606]:[336.012,336.644,337.273];
+  for(const [i,x] of row.entries()){
+    const z=(seven?914.953:916.52)+.057*i,H=ground(x,z)+.119,h=!seven&&i===2?.731:.898;
+    const col=i===(seven?2:1)?'#2c3137':'#174f98';
     box('plain',x,H+.082,z,.46,h-.103,.522,col);
     box('plain',x,H+h-.15,z,.523,.136,.562,col);
     box('plain',x,H+h-.016,z,.541,.067,.597,col);

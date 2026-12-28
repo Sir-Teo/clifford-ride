@@ -1,31 +1,18 @@
 // The narrower running lanes of 绿怡十二街 and 十三街 leave parking along
 // the south gardens. Original junctions stay on 祈福大道 and 绿怡东路.
 import {courtDetails} from './cuiyi-south-details.js';
-import {courtShoulder} from './cuiyi-shoulder.js';
+import {courtShoulder,courtProfile} from './cuiyi-shoulder.js';
 import {courtSigns} from './cuiyi-signs.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
 
-function profile(i,name,line,north,south,owners,width){
-  const before=[...line.slice(0,2),...line.slice(-2)].join(),key=line.map(x=>x/10).join();
-  const fitted=r=>r?.n===name&&r.w===4.6&&r.p?.join()===key;
-  const axis=x=>{
-    let j=2;
-    while(j<line.length-2&&x*10>line[j])j+=2;
-    return (line[j-1]+(line[j+1]-line[j-1])*(x*10-line[j-2])/(line[j]-line[j-2]))/10;
-  };
-  const left=-116,right=90;
-  const edge=x=>Math.min(6.47-(6.47-width)*Math.min(1,Math.max(0,(x+14)/10)),
-    2.34+Math.min(x-left,right-x)*1.12);
-  return {i,name,line,before,fitted,north,south,owners,edge,axis,left,right};
-}
-const twelve=profile(595,'绿怡十二街',
+const twelve=courtProfile(595,'绿怡十二街',
   [-1296,-3073,-1240,-3073,-1190,-3081,-1105,-3116,-1073,-3123,-1048,-3125,-140,-3125,
     -40,-3114,840,-3114,862,-3112,881,-3106,931,-3081,954,-3071,972,-3065,988,-3065],
   [-100.15,-72.45,-44.2,-15.9,15.25,47.35,79.4],[-101.4,-73.7,-45.45,-17.15,14.05,46.1,78.15],
   [[70,819],[71,817],[72,816],[73,818],[74,821],[75,820],[76,815],
     [77,826],[78,824],[79,823],[80,825],[81,828],[82,827],[83,822]],5.37);
-const thirteen=profile(596,'绿怡十三街',
+const thirteen=courtProfile(596,'绿怡十三街',
   [-1298,-3691,-1240,-3691,-1194,-3698,-1116,-3730,-1080,-3738,-1055,-3740,-140,-3740,
     -40,-3731,840,-3731,863,-3728,885,-3721,930,-3699,953,-3689,972,-3683,990,-3683],
   [-101.6,-73.85,-45.7,-17.35,13.8,45.9,77.9],[-101.9,-74.25,-45.95,-17.7,13.5,45.55,77.6],

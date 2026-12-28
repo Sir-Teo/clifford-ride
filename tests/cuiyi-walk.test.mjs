@@ -7,6 +7,7 @@ import {cruiseRoad,mapPlaces,roadIndex,roadLift} from '../navigation.js';
 import {routePlanner} from '../routing.js';
 import {cuiyiSouthProfile} from '../cuiyi-south.js';
 import {courtSigns} from '../cuiyi-signs.js';
+import {nineProfile} from '../luyi-nine.js';
 import {signSites} from '../street-signs.js';
 import {luyiTables} from '../luyi-tables.js';
 import {humpField} from '../speed-humps.js';
@@ -15,31 +16,42 @@ W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]),r=W.roads[578],{roadH}=roadIndex(W.roads);
 
-test('the walk retains both ends and all 380 planned trips stay connected without using it',()=>{
+for(const id of [577,578,579])test('garden walk '+id+' keeps its junctions and excludes motor traffic',()=>{
+  const r=W.roads[id],p=W.pts(data.roads[id][5]);
   assert.deepEqual([r.c,r.w,r.one],[9,1.8,0]);
-  assert.ok(!cruiseRoad(r)&&r.len>229&&r.len<230);
-  const p=W.pts(data.roads[578][5]),len=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
+  assert.ok(!cruiseRoad(r)&&r.len>229&&r.len<234);
   assert.deepEqual([r.p[0],r.p.at(-1)],p);
-  for(const [j,i] of [8,580].entries())assert.ok(W.roads[i].p.some(q=>q.join()===p[j].join()));
-  const old=W.roads.with(578,{...r,p,c:7,w:4.6,L:[0,len],len});
-  const places=mapPlaces(W.D,W.roads);
-  const plans=[old,W.roads].map(q=>routePlanner(q,places,roadIndex(q)));
-  assert.equal(places.length,20);
-  const detours=[];
-  for(const i of places.keys())for(const j of places.keys())if(i!==j){
-    const [a,b]=plans.map(plan=>plan(i,j));
-    assert.ok(a&&b);
-    if(a.segments.some(s=>s.r.i===578)){
-      detours.push([i,j]);
-      assert.ok(b.length>=a.length&&b.length-a.length<.3);
-      assert.ok(b.segments.some(s=>s.r.i===579));
-    }else assert.equal(a.length,b.length);
-    assert.ok(b.segments.every(s=>s.r!==r));
+  for(const [j,i] of [8,580].entries()){
+    const [x,z]=p[j];
+    assert.ok(Math.abs(W.roadGap(x,z)+W.roads[i].w/2)<.008);
+    if(id!==577)assert.ok(W.roads[i].p.some(q=>q.join()===p[j].join()));
   }
-  assert.deepEqual(detours,[[13,3],[14,3]]);
-  const stale={...data,roads:data.roads.with(578,data.roads[579])};
+  const stale={...data,roads:data.roads.with(id,data.roads[576])};
   assert.equal(cuiyiWalkSite(stale),stale);
   assert.equal(cuiyiWalkSite(W.D),W.D);
+});
+
+test('all 380 trips stay connected after excluding both garden shortcuts from Cruise',()=>{
+  const places=mapPlaces(W.D,W.roads),plan=routePlanner(W.roads,places,roadIndex(W.roads));
+  assert.equal(places.length,20);
+  for(const [id,delta] of [[578,.80418],[579,.50509]]){
+    const p=W.pts(data.roads[id][5]),len=Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]);
+    const old=W.roads.with(id,{...W.roads[id],p,c:7,w:4.6,L:[0,len],len});
+    const previous=routePlanner(old,places,roadIndex(old)),detours=[];
+    for(const i of places.keys())for(const j of places.keys())if(i!==j){
+      const a=previous(i,j),b=plan(i,j);
+      assert.ok(a&&b);
+      if(a.segments.some(s=>s.r.i===id)){
+        detours.push([i,j]);
+        assert.ok(Math.abs(b.length-a.length-delta)<.00001);
+        const through=b.segments.find(s=>s.r.i===597);
+        assert.equal(through.r.n,'绿怡十五街');
+        assert.equal(through.dir,-1);
+      }else assert.equal(a.length,b.length);
+      assert.ok(b.segments.every(s=>![577,578,579].includes(s.r.i)));
+    }
+    assert.deepEqual(detours,[[13,3],[14,3]]);
+  }
 });
 
 function site(){
@@ -60,17 +72,21 @@ for(const compact of [true,false])test('pavilion, scooter and planting leave bot
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
   }
   for(const [,x,y,z] of s.boxes)assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-  const plants=W.D.items.filter(([x,z,k])=>k<3&&x> -1300&&x<1000&&z>=-3450&&z<=-3320);
+  const plants=W.D.items.filter(([x,z,k])=>k<3&&x> -1300&&x<1000&&z>=-4100&&z<=-2700);
   const shut=W.kerbCuts([]);
   for(const dir of [-1,1]){
     assert.ok(shut(-124.37,-338.5+dir*.65,W.roads[8],-.05));
     assert.ok(shut(94.4,-339.45+dir*.65,W.roads[580],-.05));
     assert.ok(!cuiyiWalkCut(-135,-338.5,8)&&!cuiyiWalkCut(103.45,-339.45,580));
+    for(const id of [577,578,579])checkLine(W.roads[id],dir);
+  }
+  function checkLine(r,dir){
     let last=.15;
     for(let d=0;d<r.len;d+=.1){
       const [a,b,u,v]=W.at(r,d),x=a-dir*v*.65,z=b+dir*u*.65;
       assert.ok(W.inside(estate,x,z));
-      const lift=cuiyiWalkLift(x,z)||roadLift(roadH,x,z,W.roadY);
+      const opening=cuiyiWalkLift(x,z),lift=opening||roadLift(roadH,x,z,W.roadY);
+      if(opening)assert.ok(shut(x,z,W.roads[x<0?8:580],-.05));
       assert.ok(lift>.085&&Math.abs(lift-last)<.021,[d,x,z,last,lift].join());
       last=lift;
       for(const [X,Z] of plants)assert.ok((X/10-x)**2+(Z/10-z)**2>1);
@@ -103,6 +119,36 @@ test('east and west traffic posts alternate sides with the photographed signs on
     const words=[];
     limit[7].draw(new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})}),128,128);
     assert.deepEqual(words,['20']);
+  }
+});
+
+test('Ninth and Eleventh have ironwork number plates and east-facing no-entry discs',()=>{
+  for(const [id,n] of [[592,'9'],[594,'11']]){
+    const road=W.roads[id],f=nineProfile(id),s=site();
+    assert.ok(f.fitted(road));
+    const sites=signSites([road],roadH);
+    assert.equal(sites.length,1);
+    assert.equal(sites[0].meadows,true);
+    assert.equal(signSites([{...road,p:road.p.with(3,[0,-205])}],roadH).length,2);
+    courtSigns(s,f);
+    assert.equal(s.posts.length,3);
+    assert.equal(s.signs.length,3);
+    const [[X,Z],[west,wz],[east,ez]]=s.posts;
+    assert.deepEqual([X,Z],[sites[0].x,sites[0].z]);
+    assert.ok(X>90&&Z>f.axis(X)&&west< -110&&wz>f.axis(west)&&east>90&&ez<f.axis(east));
+    for(const [x,z] of s.posts)assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>.52);
+    const [number,arrow,limit]=s.signs;
+    assert.ok(Math.sin(number[4])>.9&&Math.sin(arrow[4])===-1&&arrow[2]>limit[2]+.7);
+    const bars=s.boxes.filter(q=>q[7]==='#fffaf1');
+    assert.equal(bars.length,1);
+    assert.equal(Math.sin(bars[0][8]),1);
+    const words=[],colors=[];
+    const g=new Proxy({fillText:t=>words.push(t),fillRect(){colors.push(this.fillStyle)}},
+      {get:(o,k)=>o[k]??(()=>{})});
+    number[7].draw(g,240,160);
+    assert.deepEqual(colors,['#185247','#185247']);
+    limit[7].draw(g,128,128);
+    assert.deepEqual(words,['绿怡',n,'MEADOWS','STREET','街','20']);
   }
 });
 

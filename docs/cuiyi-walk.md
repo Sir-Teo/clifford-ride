@@ -1,14 +1,36 @@
-# Garden walk between 绿怡十二街 and 绿怡十三街
+# Three garden walks between 祈福大道 and 绿怡东路
 
-## A path between the lawns
+Every walk lies inside the main 祈福新邨 polygon. The [model](../cuiyi-walk.js) keeps the original ends and follows the pale garden paths visible between the rows of homes. The 1.8 m width, exact curves below the canopy and short landings serving the east stairwells are estimates. The three paired entrances north of each walk remain accessible. Lowered slabs at both ends share a height profile with the bicycle wheels.
+
+| Walk | Between | Length | Closest estate boundary | View |
+| --- | --- | ---: | ---: | --- |
+| 577 | 十三街 and 十五街 | 232.69 m | 381.47 m | [East](../index.html#survey/97/-402/270/-3/50/2.15) |
+| 578 | 十二街 and 十三街 | 229.58 m | 394.10 m | [West](../index.html#survey/-131/-338.3/88/1/53/2.3) |
+| 579 | 十一街 and 十二街 | 233.80 m | 415.71 m | [East](../index.html#survey/98/-280/272/-4/65/2.3) |
+
+## 577 between 十三街 and 十五街
+
+The map skips the number 14. This unnamed walk was already a footway. The [western](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227759/427181), [middle](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227759/427182) and [eastern](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227759/427183) Esri Wayback tiles show a straight landing between bends near the centre and a pronounced S near the east. The west [left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030945518279B&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030945518279B&from=PC) views show the brick path between two low red-leaf beds. The [east view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030938567839B&from=PC) shows a curve past a tree and a similar border. These Baidu views date to 3 May 2017.
+
+## 578 between 十二街 and 十三街
 
 Baidu’s [west approach](https://map.baidu.com/@12616390.71,2611719.59,19z#panoid=09004800011705030945423109B&panotype=street&heading=90&pitch=-6&l=19&tn=B_NORMAL_MAP) on 3 May 2017 shows a [narrow tiled entrance and red hydrant](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800011705030945423109B&from=PC) with [a curved burgundy border](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800011705030945423109B&from=PC). The walk bends around a small pavilion south of the path. The [roof](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030945423109B&from=PC) recurs in views from the [north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030945443239B&from=PC) and [south](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030945410619B&from=PC). Its position near (−99, −336) is an estimate from those sightlines. The hipped tiles, four timber posts and low rear seat interpret the partly obscured structure.
 
 The same day’s [east approach](https://map.baidu.com/@12616639.72,2611724.00,19z#panoid=09004800011705030938467079B&panotype=street&heading=270&pitch=-7&l=19&tn=B_NORMAL_MAP) shows a [scooter under a blue canopy](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030938467079B&from=PC) and [low service covers and a garden lamp](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030938467079B&from=PC). A [second view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030938453669B&from=PC) helps locate the scooter south of the opening. It is a period detail. Its present position is unknown.
 
-The [Esri Wayback west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427181), [central](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427182) and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427183) tiles show the corridor between matching rows of homes. Trees hide much of the middle. The [model](../cuiyi-walk.js) estimates a 1.8 m wide walk with shallow bends, open at both ends. The path keeps the original road 578 junctions on 祈福大道 and 绿怡东路. Three north-side home entrances remain accessible. The revised line lies entirely within the main estate boundary.
+The [Esri Wayback west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427181), [central](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427182) and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227760/427183) tiles show the corridor between matching rows of homes. Trees hide much of the middle. The pavilion and the parked scooter leave the path open in both directions.
 
-The original straight 4.6 m service road becomes a garden walk of about 230 m. Manual riding remains possible. Lowered slabs at each end share one height profile with the bicycle wheels. Cruise and passing traffic stay on the surrounding streets. With the revised 十二街 and 十三街 held fixed, diverting Cruise from 578 to 579 adds 0.299 m to the trips from Tiled-roof homes and Kangyi homes to Main gate. The other 378 ordered pairs of destinations retain their distances.
+## 579 between 十一街 and 十二街
+
+Baidu’s [3 May 2017 west approach](https://map.baidu.com/@12616391.57,2611657.29,19z#panoid=09004800011705030945342059B&panotype=street&heading=90&pitch=-7&l=19&tn=B_NORMAL_MAP) shows a [blue bin and side path](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030945342059B&from=PC), [small pale boards](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030945342059B&from=PC) and a [red hydrant to the south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030945342059B&from=PC). At the [east opening](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030938363079B&from=PC) a pale path turns around the lawn next to another board and a short spur. The small lettering is unreadable, so the plaques stay blank. The bends follow [west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427181), [central](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427182) and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427183) aerial views with some interpolation under the trees.
+
+The parking beside 577 and 579 needs a wider survey. The cameras near (−132.65, −401.85) and (−131.03, −279.64) show angled cars along the east edge of 祈福大道. Those near (97.25, −396.62) and (98.08, −279.76) show parallel cars along 绿怡东路. Fitting the full rows requires measuring the paved strips beyond the path entrances. The model currently leaves those entrances clear.
+
+## Navigation and ride checks
+
+The original straight 4.6 m service lines at 578 and 579 become garden paths. Manual riding remains possible. Cruise and passing traffic use the surrounding streets. All 380 ordered trips retain a route. With adjacent streets held fixed, restoring either former shortcut would affect just two trips, from Tiled-roof homes and Kangyi homes to Main gate. They now follow [绿怡十五街](cuiyi-fifteen.md) west from 绿怡东路, adding 0.505 m compared with 579 or 0.804 m compared with 578.
+
+Two runs per walk in both graphics modes cleared every entrance. Sampling at 10 cm intervals along both sides of each centreline gave a maximum ground slope of 4.6%, crossfall under 3.7% and changes in paving height under 2 cm between samples. These values describe the scene terrain.
 
 ## Traffic signs
 

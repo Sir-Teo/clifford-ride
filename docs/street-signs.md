@@ -2,11 +2,22 @@
 
 The [street signs](../street-signs.js) use Guangzhou’s blue ground and white lettering on both east–west and north–south streets. [Nansha District Civil Affairs](https://www.gzns.gov.cn/zfxxgkml/gzsnsqmzj/zwdt/content/post_11027135.html) explains the citywide sign guidance. Its [photographs](https://www.gzns.gov.cn/img/1/1697/1697577/11027135.png) show Chinese names, a second line in uppercase pinyin and a compass point in Chinese and Latin letters at either end. These are examples from another Guangzhou district. The placement, dimensions, colour values and post profiles in Panyu are illustrative.
 
-Of 436 street-name sites, 435 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
+Of 434 street-name sites, 431 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
 
 Both faces now read the same 336 × 104 pixels. The back swaps two 30 × 72 patches around the compass labels. The street name, pinyin, rim, dividers and each letter remain upright. For every ten distinct blue plates, the renderer allocates 1,397,760 fewer bytes of canvas space with the same lettering resolution. The test covers every pixel of each face and checks that the labels change sides exactly once.
 
-On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of the exported sites, 406 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of the exported sites, 404 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+
+## 绿怡九街 and 绿怡十一街
+
+From 绿怡东路 the May 2017 Baidu views show a dark green plate with a white number on the left and a no-entry disc on the right. Looking east from 祈福大道, the blue straight-ahead arrow stands above a red-ringed 20.
+
+| Street | Green number on south verge | Red disc on north verge | West post |
+| --- | --- | --- | --- |
+| 绿怡九街 | [9](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030938197689B&from=PC) | [Red with white bar](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030938197689B&from=PC) | [Arrow](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030956437539B&from=PC) and [20](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030956437539B&from=PC) |
+| 绿怡十一街 | [11](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030938313789B&from=PC) | [Faded red with triangular backing](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030938313789B&from=PC) | [Arrow and 20](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800011705030945269159B&from=PC) |
+
+The [hanging plates](../sixteen-sign.js) use the same bilingual layout and iron curls as the clearer Sixteenth Street view. The shared dimensions, exact orientation and lettering of the lower line are estimates. The three signs on each street replace the two generic blue markers only when the street geometry matches. No raised strip is clearly visible across either lane in these approaches. Historical signs alone do not establish present traffic rules.
 
 ## 绿怡十二街 and 绿怡十三街
 

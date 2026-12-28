@@ -114,6 +114,27 @@ export function yihuMarks(surface,{buf,lin}){
   for(let i=first;i<edge.nv;i++)edge.C.set(ochre,i*4);
 }
 
+export function eastYihuMarks(surface,{buf,lin}){
+  const dash=buf('paint',471,920);
+  for(const [a,b] of [[451.1,495],[513.8,609]])
+    for(let d=a;d+1.48<b;d+=4.57)paintRect(dash,surface,d,d+1.48,-.064,.064);
+  // The two opposed arrows just outside 7 and 9 follow the road mesh,
+  // including at the small change of heading opposite the ninth island.
+  for(const [d,sign] of [[580.36,1],[472.1,-1]]){
+    const v=sign*1.31;
+    paintRect(dash,surface,d-1.079,d+1.079,v-.091,v+.091);
+    for(let i=0;i<24;i++){
+      const u=d+sign*(1.078+i*.034),w=.443*(1-i/24);
+      paintRect(dash,surface,sign>0?u:u-.034,sign>0?u+.034:u,v-w,v+w);
+    }
+  }
+  const edge=buf('plain',471,922),first=edge.nv;
+  for(const [a,b] of [[513.21,550.61],[576.4,612.6]])
+    paintRect(edge,surface,a,b,-2.48,-2.36);
+  const yellow=lin('#d7a742').map(t=>t*32768);
+  for(let i=first;i<edge.nv;i++)edge.C.set(yellow,i*4);
+}
+
 export function paintLanes(buf,r,surface,crossings,school){
   for(const [a,b,l,h] of laneMarks(r,crossings,school)){
     const [x,z]=at(r,a);

@@ -1,6 +1,6 @@
 import {horizonBed,horizonPlants} from './tianhu-entry.js';
 import {onShoreWalk} from './shore-towers.js';
-import {lowBlocks} from './yihu-plan.js';
+import {lowBlocks,gardenSteps} from './yihu-plan.js';
 import {yihuDoors} from './yihu-low.js';
 import {seg,spatialHash} from './navigation.js';
 
@@ -110,8 +110,10 @@ export function shoreGardens(env,sites,paths){
   for(const s of sites){
     const r=rng(s.seed),c=Math.cos(s.a),t=Math.sin(s.a);
     const doors=yihuDoors(s,ground);
+    if(s.index===1)plants.push({x:218.171,z:924.712,k:1,s:.49,stretch:.73,azimuth:.968});
     for(let u=-s.w/2+.67;u<s.w/2-.32;u+=.78){
-      if(doors.some(p=>Math.abs(p.u-u)<1.99))continue;
+      if(doors.some(p=>Math.abs(p.u-u)<1.99||
+        gardenSteps(p.number,Math.sign(u-p.u))&&Math.abs(Math.abs(u-p.u)-3.559)<.982))continue;
       const v=-s.d/2-1.18-.12*r(),x=s.x+c*u-t*v,z=s.z+t*u+c*v;
       const k=r();
       plants.push({x,z,k:2,s:.47+.18*r(),c:k<.07?[2.82,.68,.41]:[.98,1.24,.71]});

@@ -127,6 +127,7 @@ import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
 import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
+import {nineGarden} from './luyi-nine.js';
 import {cuiyiSouthGarden} from './cuiyi-south.js';
 import {fifteenGarden} from './cuiyi-fifteen.js';
 import {sixteenGarden} from './cuiyi-sixteen.js';
@@ -905,6 +906,7 @@ function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||
 // railings between white piers, with a hedge outside, round the ground floor gardens of the later blocks
 function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.add((X/10>>2)+','+(Z/10>>2));const cars=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(car.has(((x>>2)+i)+','+((z>>2)+j)))return true;return false};
   for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){
+    if(W.D.luyiNine&&nineGarden(x0,z0,x1,z1))continue;
     if(fifteenGarden(x0,z0,x1,z1)||W.D.cuiyiSouth&&cuiyiSouthGarden(x0,z0,x1,z1))continue;
     if(sixteenGarden(x0,z0,x1,z1))continue;
     const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;

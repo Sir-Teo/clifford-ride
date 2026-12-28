@@ -363,6 +363,9 @@ const path=require('node:path');
         ['breezeBridge',[-1105,35,516],[-1120,32,520],false],
         ['breezeNorth',[-1022,75,203],[-1034,74,253],false],
         ['shoreHouses',[181,19,919.3],[176,21.5,927],false],
+        ['yihuSeven',[415,22.14,922],[415.6,23.5,914],false],
+        ['yihuEight',[470,20.44,922],[469.75,21.3,910],false],
+        ['yihuNine',[532,15.2,921],[533.1,16.3,912],false],
         ['shoreLane',[502,20,920],[486,21.8,925],false],
         ['shoreEntrance',[1309,33,200],[1307,35,214],false],
         ['shoreAtrium',[1301,38,262],[1307,33,238],false],
@@ -431,6 +434,9 @@ const path=require('node:path');
         frames[name]=renderer.domElement.toDataURL().split(',')[1];
       }
       const entries=W.tops.filter(t=>t.lobby);
+      const islandOnly=entries.filter(t=>t.lobby.yihuDrive===1136||t.lobby.yihuDrive===1137);
+      if(islandOnly.map(t=>t.name).sort().join()!=='8座,9座'||islandOnly.some(t=>t.lobby.edge!==13))
+        throw new Error('Wrong 倚湖湾 island entrances');
       const m=entries.filter(t=>t.lobby.mingwang);
       if(m.length!==1||m[0].name!=='5座'||Math.abs(m[0].lobby.z+632.7)>.001)
         throw new Error('Unaligned Mingwang entrance');
@@ -458,7 +464,9 @@ const path=require('node:path');
     assert.equal(stats.plinth,24);
     assert.equal(stats.projecting,24);
     assert.equal(stats.solariums,12);
-    assert.equal(stats.signs,95);
+    // The marker on each of 8 and 9 is modelled in the garden. Neither
+    // carries an extra blockNumber texture on the glass doors.
+    assert.equal(stats.signs,stats.lobbies-2);
     assert.equal(stats.aligned,3254-49-948-780-574-585-318);
     assert.equal(stats.upstairs,0);
     assert.ok(stats.above>1 && stats.above<1.5);

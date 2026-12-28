@@ -136,6 +136,14 @@ export function speedHumps(roads,roadH,crossings){
     if(Math.hypot(x-332.7,z-919.9)<.05&&crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
       strips.push({x,z,tx,tz,half,count:8,point,r:alley,d});
   }
+  // The gold and black row directly before the brick return by 9座.
+  const east=roads[623];
+  if(D.yihuEast&&east?.w===5.5&&east.p.join()==='501.3,870.2,501.3,920'){
+    const d=43.5,half=2,[x,z,tx,tz]=at(east,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:8,point,r:east,d});
+  }
   strips.push(...gateTables(roads,crossings));
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   strips.push(...luyiTables(roads,crossings));

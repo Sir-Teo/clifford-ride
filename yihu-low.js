@@ -2,6 +2,7 @@
 // +u east, +v south. Each stair and its two flanking flats share a datum.
 import {wallSeed} from './architecture.js';
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {gardenSteps} from './yihu-plan.js';
 import {hupanEnv} from './hupan-kit.js';
 
 const tile='#efece5',shadow='#c6c2ba',steel='#474742',rail='#625849',rim='#a59f94';
@@ -10,9 +11,9 @@ const pane=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const tints=[[.038,.069,.068],[.052,.086,.087],[.064,.102,.101],[.042,.090,.083]];
 
 export function yihuDoors(s,ground){
-  // 37 m bars have paired stairs. The longer bar has room for a third.
-  const n=Math.round(s.w/18),c=Math.cos(s.a),t=Math.sin(s.a),v=-s.d/2;
-  return Array.from({length:n},(_,i)=>{
+  // The long block has a wide window bay and a palm between 23 and 24.
+  const n=s.numbers.length,c=Math.cos(s.a),t=Math.sin(s.a),v=-s.d/2;
+  return s.numbers.map((number,i)=>{
     const u=s.w*((i+.5)/n-.5),x=s.x+c*u-t*v,z=s.z+t*u+c*v;
     // The two eastern lobbies sit on a cross-slope. Keep the full
     // threshold above the highest corner of the small landing.
@@ -20,7 +21,7 @@ export function yihuDoors(s,ground){
     for(const side of [-.97,.97])for(const step of [0,1.43]){
       base=Math.max(base,ground(x+c*side+t*step,z+t*side-c*step)+.132);
     }
-    return {u,v,x,z,base};
+    return {u,v,x,z,base,number};
   });
 }
 
@@ -46,24 +47,53 @@ function windowAt(e,u,v,y,w,h,m,id,dir=-1){
   rect(-a-.036,a+.036,-.058,0,.062,rim);
 }
 
-// The two piers step up to wider white tile caps below the entrance
-// canopy. No fabricated number plate on these unnamed stairs.
-function lobby(e,v){
+// One strip of raised brass numerals serves all fourteen portals. The
+// brown shadow and top highlight stay on the same mip chain as the face.
+function brass({mats,cv,tx,night,compact}){
+  if(!mats||mats.yihuBrass||!cv)return;
+  const width=compact?14:32,[c,g]=cv(width*10,width*1.5);
+  g.scale(width/32,width/32);
+  g.font='bold 39px Georgia, "Times New Roman", serif';
+  g.textAlign='center';g.textBaseline='middle';
+  for(let i=0;i<10;i++){
+    const x=i*32+16;
+    g.fillStyle='#281707';g.fillText(i,x+1,27,26);
+    g.fillStyle='#a37739';g.fillText(i,x+1,25,26);
+    g.fillStyle='#ffe2a5';g.fillText(i,x,23,26);
+    g.fillStyle='#f1bd68';g.fillText(i,x,24,26);
+  }
+  const map=tx(c);
+  const m=mats.yihuBrass=new MeshStandardMaterial({map,alphaTest:.35,metalness:.15,roughness:.41,
+    emissiveMap:map,emissive:0xffd9a2,emissiveIntensity:0});
+  night.push([m,.69]);
+}
+
+function lobby(e,v,number){
   const {block}=e;
   block(0,0,v-.056,2.3,2.56,.115,'#292722','metal');
+  block(0,2.073,v-.129,2.32,.481,.086,'#373533','metal');
+  block(0,2.063,v-.142,1.83,.027,.087,'#958875','metal');
+  for(const [i,d] of [...String(number)].entries()){
+    const u=.246-i*.246,l=(Number(d)*32+1)/320,r=l+30/320;
+    // Faces north. The reader's left is east on this side of 倚湖路.
+    strip(e,u,v-.185,u-.246,v-.185,2.111,2.495,'#ffffff','yihuBrass',
+      [[l,.01],[r,.01],[r,.99],[l,.99]]);
+  }
   for(const k of [-1,1]){
     const x=1.181*k;
-    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.16,'#9e7067',
+    strip(e,k*.444+.421,v-.123,k*.444-.421,v-.123,.056,2.063,'#9e7067',
       e.compact&&e.mats?.shoreGlass?'shoreGlass':'lobbyGlass');
     block(k*.077,.86,v-.179,.032,.57,.072,'#b8a784','metal');
-    block(x,0,v-.54,.353,1.9,.83,tile);
+    block(x,0,v-.54,.353,1.9,.83,tile,'schoolTile');
+    block(x,2.01,v-.54,.104,.561,.104,'#988f76','metal');
     for(const h of [.21,1.59,1.86])block(x,h,v-.54,.415,.097,.89,shadow);
-    block(x,1.956,v-.54,.47,.084,.954,tile);
+    block(x,1.956,v-.54,.47,.084,.954,tile,'schoolTile');
     block(k*1.43,0,v-.177,.083,2.55,.087,shadow);
   }
   block(-.985,1.11,v-.144,.132,.291,.036,'#8d9391','metal');
   block(-.985,1.27,v-.167,.089,.081,.017,'#20342f','metal');
-  block(0,2.57,v-.706,2.95,.151,1.435,tile);
+  block(0,2.57,v-.706,2.95,.151,1.435,tile,'schoolTile');
+  block(0,2.717,v-.711,3.008,.036,1.462,'#cec8b9');
   block(0,2.53,v-.805,.28,.04,.28,'#f8f2d8','white');
   block(0,0,v-.705,1.99,.024,1.415,'#4a413b');
   block(0,.023,v-.705,1.64,.012,1.14,'#c6ac94','pave');
@@ -179,6 +209,7 @@ export function yihuLow(env,s){
     env.mats.yihuBalustrade=new MeshStandardMaterial({vertexColors:true,transparent:true,
       opacity:.39,roughness:.19,metalness:.14,depthWrite:false,side:DoubleSide,forceSinglePass:true});
   }
+  brass(env);
   const doors=yihuDoors(s,env.ground),w=s.w/doors.length;
   const foot=Math.min(...s.p.map(p=>env.ground(...p)),...doors.map(d=>d.base))-.62;
   for(const [i,door] of doors.entries()){
@@ -187,7 +218,7 @@ export function yihuLow(env,s){
     const {block}=e;
     block(0,foot-base,0,w,pitch+base-foot,-2*v,'#c5a589');
     block(0,pitch,0,w,deck-pitch-.19,-2*v,tile);
-    lobby(e,v);
+    lobby(e,v,door.number);
     terrace(e,w,v,seed);
     // A pair of slim downpipes flanks the stair and drains the trellis deck.
     for(const k of [-1,1]){
@@ -202,11 +233,13 @@ export function yihuLow(env,s){
       windowAt(e,0,-v,y+1.24,1.15,1.19,2,wallSeed(seed,76+j),1);
       for(const k of [-1,1]){
         const id=wallSeed(seed,j,k+1),x=k*2.754,bay=k*(w*.34);
-        windowAt(e,x,v,y+(j?.096:.25),2.74,j?2.36:2.08,3,id);
+        if(!j&&gardenSteps(door.number,k))windowAt(e,k*2.182,v,.391,1.479,1.914,2,id);
+        else windowAt(e,x,v,y+(j?.096:.25),2.74,j?2.36:2.08,3,id);
         windowAt(e,k*2.78,-v,y+.771,2.82,1.68,3,wallSeed(seed,20+j,k),1);
         windowAt(e,bay,-v,y+.681,2.32,1.79,3,wallSeed(seed,30+j,k),1);
         if(!j){
           windowAt(e,bay,v,.76,1.65,1.58,2,wallSeed(seed,40,k));
+          if(w>22)windowAt(e,k*10.928,v,.673,2.332,1.706,3,wallSeed(seed,41,k));
           continue;
         }
         balcony(e,x,v,y,3.49,id);
@@ -215,7 +248,14 @@ export function yihuLow(env,s){
         block(m,y,v-.248,width,.37,.497,tile);
         block(m,y+.37,v-.248,width,2.27,.497,steel,'metal');
         block(m,y+2.64,v-.248,width,.39,.497,tile);
-        windowAt(e,m,v-.497,y+.409,width-.071,2.18,4,wallSeed(seed,j+10,k));
+        if(w>22){
+          // The longer block shows two banks of lights separated by
+          // a broad strip of white tile, with louvres above the palm.
+          block(m,y+.363,v-.477,.344,2.287,.166,tile,'schoolTile');
+          for(const s of [-1,1])windowAt(e,m+s*(width+.286)/4,v-.497,y+.409,
+            width/2-.205,2.18,3,wallSeed(seed,j+10,k+s));
+          if(k===(i?-1:1))screen(e,k*(w/2-.357),v-.45,y,.608);
+        }else windowAt(e,m,v-.497,y+.409,width-.071,2.18,4,wallSeed(seed,j+10,k));
         for(const t of [-1,1])
           windowAt(e,m+t*width/2,v-.245,y+.409,.42,2.18,1,wallSeed(seed,j+10,k),2*t);
         if(id%4===0)

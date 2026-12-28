@@ -154,8 +154,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
     assert.ok(!carsHere.some(t=>t.x===x&&t.z===z),'parking clear at both 福怡路 crossings');
   // The colonnade crossings also exclude the two bays on the south kerb.
   for(const x of [1157.5,1182.3])assert.ok(!carsHere.some(t=>t.x===x&&t.z>85&&t.z<86));
-  // Three more old parking positions flank the new 月明轩 crossing.
-  assert.equal(carsHere.length,fitted?7326:7521);
+  // Three positions cleared at 月明轩. Eleven more around 倚湖湾 7–9.
+  assert.equal(carsHere.length,fitted?7337:7521);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

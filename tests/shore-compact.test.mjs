@@ -50,8 +50,8 @@ test('compact doors match the existing 14 and 12 tower groups and connect to the
     assert.ok(!tops.some(t=>W.inside(t.p,x,z)));
   }
   assert.ok(towers.some(t=>t.lobby.apron>18));
-  assert.equal(batches.shorePlate.nv,26*4);
-  assert.equal(batches.shoreGlass.nv,15*8);
+  assert.equal(batches.shorePlate.nv,24*4);
+  assert.equal(batches.shoreGlass.nv,14*8);
 });
 
 test('compact courtyard glass and numbers use small sheets with finite coordinates',()=>{

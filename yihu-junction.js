@@ -51,12 +51,17 @@ export function yihuVerge({x,z,k}){
 }
 const apron=[[219.8,250.6,865.6,874.6],[233.1,242.1,854.7,865.6],[225.15,230.65,874.6,879.4]];
 const north=[[376.94,391.77,865.7,874.7],[381.25,386.75,874.7,877.4]];
+const eastBricks=[[492.76,509.14,865.71,874.686],[498.55,504.05,874.686,876.091],
+  [493.56,509.31,917.23,922.758],[498.55,504.05,915.64,917.23]];
+export const eastBrick=site=>layBrick(site,eastBricks);
 const south=[[377.06,390.99,917.15,922.65],[381.25,386.75,915.1,917.15]];
 export function pairBrick(site){
   layBrick(site,north);
   layBrick(site,south);
 }
 export function yihuBrickLift(x,z){
+  if(x>=492.76&&x<=509.31&&z>865&&z<923&&eastBricks.some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b))
+    return yihuBrickHeight(x,z);
   if(x>=376.94&&x<=391.77){
     if(z<865.7||z>922.65)return 0;
     return (z<900?north:south).some(([l,r,a,b])=>x>=l&&x<=r&&z>=a&&z<=b)?yihuBrickHeight(x,z):0;
@@ -87,7 +92,7 @@ export function layBrick({ground,buf,mats,rng},rects=apron){
 
 
 // The cream booth stands on the park side, inside the palm border.
-function booth({ground,box,solid},x,z){
+export function booth({ground,box,solid},x,z){
   const y=ground(x,z);
   const part=(u,v,h,w,d,H,c,m='plain')=>box(m,x+u,y+h,z+v,w,H,d,c);
   part(0,0,-.24,1.71,1.63,.37,'#978e83');

@@ -4,7 +4,7 @@ Open [Map ride](https://teozeng.dev/clifford-ride/?quality=map) and select two o
 
 The plan covers the nearest rideable stop at each end. A building’s door can be on a different street. For example, the metro stop takes the rider to a nearby lane. [Shiguanglu’s three entrances](shiguanglu.md) have their own mapped locations. For 千色园 (Qianse Garden), the planner uses the lane east of the plaza. In 3D, **Places → Qianse Garden** starts the bike on the [garden path](../index.html#parkride) near the rabbit and tortoise.
 
-The [southbound approach on 祈福大道](avenue-approach.md) now joins the next existing node west on the roundabout. All 380 ordered routes were checked for legal direction, continuity and shortest distance. The 342 routes between the original 19 stops total about 575.184 km with this correction. The 38 routes involving 千色园 total about 50.974 km.
+The [southbound approach on 祈福大道](avenue-approach.md) now joins the next existing node west on the roundabout. All 380 ordered routes were checked for legal direction, continuity and shortest distance. The 342 routes between the original 19 stops total about 575.347 km after fitting [绿怡九街 and 十一街](luyi-nine.md) and the [walks](cuiyi-walk.md). The 38 routes involving 千色园 total about 50.984 km.
 
 ## What to try first
 
@@ -29,7 +29,7 @@ The travel direction follows the local game data. Access permissions, real traff
 
 ## Current route coverage
 
-The planner connects all 20 stops. The **380 routes** total **626.185 km**, counting shared stretches on every trip. The 38 trips to or from 千色园 account for 50.974 km. The routes use 93 of 891 eligible roads. Counting overlapping stretches only once in each direction gives 47.832 km across 145 road directions, or 13.3% of the available 360.039 km. These numbers describe the routes the planner can calculate. The traffic runs below cover an earlier build.
+The planner connects all 20 stops. The **380 routes** total **626.331 km**, counting shared stretches on every trip. The 38 trips to or from 千色园 account for 50.984 km. The routes use 93 of 888 eligible roads. Counting overlapping stretches only once in each direction gives 47.844 km across 145 road directions, or 13.3% of the available 358.816 km. These numbers describe the routes the planner can calculate. The traffic runs below cover an earlier build.
 
 ## Historical coverage and faults in the former guided build
 

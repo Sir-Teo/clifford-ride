@@ -228,8 +228,9 @@ export function globe(W,x,z){
 
 // Short strips of concrete under the unmarked parallel spaces. The dark
 // opening at the end of 7座 still has room between the two groups of cars.
-function northVerge({ground,buf}){
+function northVerge({ground,buf,D}){
   for(const x of north){
+    if(D?.yihuEast&&x>375)continue;
     const z=x<370?917:917.2;
     for(const d of [-2.74,0]){
       const q=[[x+d,z-1.23],[x+d,z+.48],[x+d+2.76,z+.48],[x+d+2.76,z-1.23]];

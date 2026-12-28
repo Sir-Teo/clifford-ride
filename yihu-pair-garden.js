@@ -44,7 +44,7 @@ function island(W,t,items,six){
   }
   blooms(W,315.02,915.75);
 }
-function blooms({ground,box,ball,walls},x,z){
+export function blooms({ground,box,ball,walls},x,z){
   const y=ground(x,z)+.108;
   box('plain',x,y,z,.697,.786,.69,'#934938');
   box('plain',x,y+.759,z,.772,.083,.753,'#a85a42');

@@ -1,3 +1,4 @@
+import {eastTower} from './yihu-east-plan.js';
 // Inferred entrances. Building numbers and footprints are from the map.
 // All coordinates use the clockwise rings produced by makeBuildings.
 import {oneDoor} from './yihu-one-entry.js';
@@ -16,7 +17,7 @@ function crosses({x,z,dx,dz,half,depth},a,b,pad=0){
   return Math.abs(u*(t-v)-(v-(h+l)/2)*(s-u))<=w*Math.abs(t-v)+(h-l)/2*Math.abs(s-u);
 }
 
-export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside,ground}){
+export function lobbyIndex({buildings,water,yihuOne,yihuDrive,yihuEast},roads,{pts,inside,ground}){
   const structures=buildings.map(b=>bounds(pts(b[4])));
   const pond=water.map(([,r])=>bounds(pts(r)));
   const mall=structures[buildings.findIndex(b=>b[0]===3&&b[3]==='祈福缤纷世界')];
@@ -38,9 +39,10 @@ export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside
     // The A and B entrances of 5 and 6 both face 倚湖路. The shorter
     // walk east from 6 goes to a blind end wall on the scooter alley.
     const pair=yihuDrive?.pair&&(bi===1126||bi===1128);
+    const east=yihuEast&&eastTower(bi);
     let best=null;
     for(let i=0;i<p.length;i++){
-      if((one||pair)&&i!==0)continue;
+      if((one||pair)&&i!==0||east&&i!==13)continue;
       const [x0,z0]=p[i],[x1,z1]=p[(i+1)%p.length],L=Math.hypot(x1-x0,z1-z0);
       if(L<4.7)continue;
       const dx=(x1-x0)/L,dz=(z1-z0)/L,x=(x0+x1)/2,z=(z0+z1)/2;
@@ -74,6 +76,7 @@ export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
       if(one)best.yihuOne=true;
+      if(east)best.yihuDrive=bi;
       if(yihuDrive&&best.edge===0&&(pair||bi===1125||bi===1127))best.yihuDrive=bi;
       best.apron=best.depth;
       if(deck===null)for(let d=best.depth+.1;d<5.5;d+=.1){
@@ -103,11 +106,11 @@ export function lobbyPlates(names,g){
     const l=(x+5)/1024,r=(x+251)/1024,t=1-(y+5)/2048,b=1-(y+123)/2048;
     uv.set(name,[[l,b],[r,b],[r,t],[l,t]]);
   }
-  // Pack the five glass plaques into the two spare cells on the
+  // Pack the six glass plaques into the two spare cells on the
   // compact atlas. The 5 and 6 numerals appear only on garden markers.
   const idx=uv.size;
   g.font='bold 62px Georgia,serif';
-  for(const [i,label] of [1,2,3,'A','B'].entries()){
+  for(const [i,label] of [1,2,3,'A','B','C'].entries()){
     const cell=idx+Math.floor(i/3),x=cell%4*256+5+83*(i%3),y=Math.floor(cell/4)*128+24;
     g.fillStyle='#acc2b7';g.fillRect(x,y,80,80);
     g.fillStyle='#172222';g.fillText(label,x+40,y+42,67);

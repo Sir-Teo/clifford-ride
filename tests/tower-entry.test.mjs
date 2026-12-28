@@ -57,8 +57,8 @@ test('entrances sit outside numbered blocks, on the correct level and clear of t
 test('every plate samples its own upright cell and faces away from the lobby',()=>{
   const names=towers.map(t=>t.name).filter(Boolean);
   const uv=lobbyPlates(names,{fillRect(){},strokeRect(){},fillText(){}});
-  assert.equal(uv.size,41);
-  assert.equal(new Set([...uv.values()].map(cell=>JSON.stringify(cell))).size,41);
+  assert.equal(uv.size,42);
+  assert.equal(new Set([...uv.values()].map(cell=>JSON.stringify(cell))).size,42);
   for(const {lobby:e} of towers){
     if(!e)continue;
     let count=0;
@@ -74,11 +74,11 @@ test('every plate samples its own upright cell and faces away from the lobby',()
       assert.deepEqual(cell,uv.get(e.yihuDrive||e.yihuOne?'倚湖湾'+parseInt(e.name):e.name));
       assert.ok(cell.flat().every(v=>v>0&&v<1));
       assert.ok(cell[1][0]>cell[0][0]&&cell[2][1]>cell[1][1]);
-      const letter=e.yihuDrive===1126||e.yihuDrive===1128;
+      const letter=e.yihuDrive===1126||e.yihuDrive===1128||e.yihuDrive===1135;
       assert.ok((a[0]-e.x)*n[0]+(a[2]-e.z)*n[2]>(letter?.06:e.yihuDrive?.29:2));
-      if(letter)assert.ok(a[0]>e.x+6.2);
+      if(letter)assert.ok(e.yihuDrive===1135?a[0]<e.x-6.2:a[0]>e.x+6.2);
     }}),uv,W.ground);
-    assert.equal(count,1);
+    assert.equal(count,[1136,1137].includes(e.yihuDrive)?0:1);
   }
 });
 

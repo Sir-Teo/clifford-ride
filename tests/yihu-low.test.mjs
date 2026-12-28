@@ -21,7 +21,7 @@ const blocks=lowBlocks.map(s=>{
 
 test('Yihu low-rise stairs face the lane and step with the terrain',()=>{
   assert.equal(blocks.length,7);
-  assert.equal(blocks.reduce((n,b)=>n+b.doors.length,0),15);
+  assert.equal(blocks.reduce((n,b)=>n+b.doors.length,0),14);
   for(const {site:s,doors,boxes,local} of blocks){
     for(const d of doors){
       const [u,v]=local(d.x,d.z);

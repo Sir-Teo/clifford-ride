@@ -33,7 +33,7 @@ test('Yihu clear panels, lanterns and planting agree across rendering profiles',
   for(const {batches,mats} of [high,low]){
     const m=mats.yihuBalustrade;
     assert.ok(m.transparent&&!m.depthWrite&&m.opacity>0&&m.opacity<.5);
-    assert.ok(batches.yihuBalustrade.nv>=15*6*3*4);
+    assert.ok(batches.yihuBalustrade.nv>=14*6*3*4);
     for(const q of Object.values(batches)){
       assert.ok(q.P.subarray(0,3*q.nv).every(Number.isFinite));
       assert.ok(q.I.subarray(0,q.ni).every(i=>i<q.nv));
@@ -41,7 +41,7 @@ test('Yihu clear panels, lanterns and planting agree across rendering profiles',
   }
 });
 
-test('the garden strip clears the road and the fifteen intercom approaches',()=>{
+test('the garden strip clears the road and the fourteen intercom approaches',()=>{
   const {items}=draw(true);
   const doors=sites.flatMap(s=>yihuDoors(s,W.ground).map(d=>({...d,a:s.a})));
   assert.ok(items.length>400);

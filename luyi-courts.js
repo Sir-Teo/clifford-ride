@@ -94,12 +94,17 @@ function canopy(site,c,a,b,mint){
 }
 
 export function tenthGardens(site,plans){
-  const {ground,box,solid,mats}=site;
+  const {ground}=site;
   const courts=Array.from(plans,t=>tenthCourt(t,ground)).filter(Boolean).sort((a,b)=>a.x-b.x);
   if(!courts.length)return [];
-  mats.courtScreen=new MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.15,
-    side:DoubleSide,transparent:true,depthWrite:false,opacity:.67});
   tenthShoulder(site,courts);
+  return rowGardens(site,courts,true);
+}
+
+export function rowGardens(site,courts,tenth=false){
+  const {box,solid,mats}=site;
+  mats.courtScreen??=new MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.15,
+    side:DoubleSide,transparent:true,depthWrite:false,opacity:.67});
   const plants=[];
   for(const [i,c] of courts.entries()){
     const {left,right,x,y,z,north,e}=c;
@@ -112,7 +117,7 @@ export function tenthGardens(site,plans){
     const end=Math.min(right-.032,(row[j+1]?.x??Infinity)-1.115);
     screen(site,c,start,a,i,plants);
     screen(site,c,b,end,i,plants);
-    if(north&&((x>79||x<-93||x>20&&x<33)||i%5===1)){
+    if(tenth&&north&&((x>79||x<-93||x>20&&x<33)||i%5===1)){
       const [l,r]=a-left>right-b?[start,a]:[b,end];
       canopy(site,c,l+.15,r-.15,x>79);
     }
@@ -126,7 +131,7 @@ export function tenthGardens(site,plans){
       box('metal',X,y+1.355,f,.106,.049,.106,soot);
     }
   }
-  if(courts.some(c=>c.north&&Math.abs(c.right-93.7)<.01))
+  if(tenth&&courts.some(c=>c.north&&Math.abs(c.right-93.7)<.01))
     directionDiscs(site,93.08,-216.32,1.29);
   return plants;
 }

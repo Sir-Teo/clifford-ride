@@ -92,26 +92,10 @@ function bicycle({ground,buf,box,solid}){
 }
 
 export function courtDetails(W,s,cars){
-  const {box,ground,cyl,solid}=W,twelfth=s.i===595;
+  const {box,ground,solid}=W,twelfth=s.i===595;
   const covers=twelfth?[[91.25,-1.39],[90.45,.621],[-121.14,-.55],[-119.54,.756]]:
     [[91.84,-1.66],[92.14,.794],[-118.41,.15]];
-  for(const [x,u] of covers){
-    const z=s.axis(x)+u,y=ground(x,z);
-    cyl('plain',x,y+.114,z,.422,.024,'#898778',16);
-    cyl('metal',x,y+.138,z,.36,.014,'#494847',16);
-    for(let j=-3;j<=3;j++)
-      box('metal',x,y+.152,z+j*.08,2*Math.sqrt(.093-j*j*.0064),.006,.012,'#68685e');
-  }
-  for(const x of twelfth?[-118.7,-118.01,59.82]:[-118.4,62.92]){
-    const z=s.axis(x)-3.31,y=ground(x,z);
-    const c=x===-118.01?'#303838':x===62.92?'#356153':'#295492';
-    box('white',x,y+.139,z,.574,.783,.528,c);
-    box('white',x,y+.891,z,.631,.044,.584,c);
-    box('white',x,y+.936,z,.648,.036,.596,c,0,.044);
-    box('white',x,y+.436,z+.266,.127,.156,.014,'#d4d3bf');
-    for(const v of [-1,1])box('metal',x+v*.224,y-.021,z-.146,.082,.212,.209,'#242724');
-    solid(x,z,.62,.55);
-  }
+  courtServices(W,s,covers,twelfth?[-118.7,-118.01,59.82]:[-118.4,62.92]);
   if(twelfth){
     bicycle(W);
   }else{
@@ -121,5 +105,25 @@ export function courtDetails(W,s,cars){
       box('plain',x,y-.077,z+d*.732,.435,.483,.208,'#bdbaae');
     box('plain',x,y+.406,z,.511,.109,2.144,'#dfdbcd');
     solid(x,z,.53,2.144);
+  }
+}
+
+export function courtServices({ground,box,cyl,solid},s,covers,bins){
+  for(const [x,u] of covers){
+    const z=s.axis(x)+u,y=ground(x,z);
+    cyl('plain',x,y+.114,z,.422,.024,'#898778',16);
+    cyl('metal',x,y+.138,z,.36,.014,'#494847',16);
+    for(let j=-3;j<=3;j++)
+      box('metal',x,y+.152,z+j*.08,2*Math.sqrt(.093-j*j*.0064),.006,.012,'#68685e');
+  }
+  for(const x of bins){
+    const z=s.axis(x)-3.31,y=ground(x,z);
+    const c=x===-118.01?'#303838':x===62.92?'#356153':'#295492';
+    box('white',x,y+.139,z,.574,.783,.528,c);
+    box('white',x,y+.891,z,.631,.044,.584,c);
+    box('white',x,y+.936,z,.648,.036,.596,c,0,.044);
+    box('white',x,y+.436,z+.266,.127,.156,.014,'#d4d3bf');
+    for(const v of [-1,1])box('metal',x+v*.224,y-.021,z-.146,.082,.212,.209,'#242724');
+    solid(x,z,.62,.55);
   }
 }

@@ -1,3 +1,17 @@
+export function courtProfile(i,name,line,north,south,owners,width){
+  const before=[...line.slice(0,2),...line.slice(-2)].join(),key=line.map(x=>x/10).join();
+  const fitted=r=>r?.n===name&&r.w===4.6&&r.p?.join()===key;
+  const axis=x=>{
+    let j=2;
+    while(j<line.length-2&&x*10>line[j])j+=2;
+    return (line[j-1]+(line[j+1]-line[j-1])*(x*10-line[j-2])/(line[j]-line[j-2]))/10;
+  };
+  const left=-116,right=90;
+  const edge=x=>Math.min(6.47-(6.47-width)*Math.min(1,Math.max(0,(x+14)/10)),
+    2.34+Math.min(x-left,right-x)*1.12);
+  return {i,name,line,before,fitted,north,south,owners,edge,axis,left,right};
+}
+
 // One parking strip outside the 4.6 m travel lane. The north row along
 // Fifteenth faces the opposite way from Twelfth, Thirteenth and Sixteenth.
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];

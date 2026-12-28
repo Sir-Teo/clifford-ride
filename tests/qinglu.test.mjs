@@ -8,6 +8,7 @@ import {qingyiSite} from '../qingyi-site.js';
 import {planDiewuDoors} from '../diewu-doors.js';
 import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
 import {gardenLook} from '../garden-lane.js';
+import {luyiNineSite} from '../luyi-nine.js';
 import {qingluCanopy} from '../qinglu-canopy.js';
 import {qingyiPlates,qingluDoors} from '../qinglu-doors.js';
 import {walkupPanels} from '../diewu-elevation.js';
@@ -169,7 +170,7 @@ test('each tiled roof strip closes on both ends, even at stepped party walls',()
 });
 
 test('the infill trees shade the paired rows without closing any of the approaches',()=>{
-  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
+  const items=luyiNineSite(data).items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
     .filter(t=>!blocked(t)&&!rows.blocksItem(t));
   const before=items.map(t=>[t.x,t.z,t.k,t.s]);
   assert.deepEqual(qingluCanopy({tops:[],roads,roadGap,rng:W.rng},items),[]);

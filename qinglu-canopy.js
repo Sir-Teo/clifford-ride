@@ -31,11 +31,14 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
       if(t.x<l-9||t.x>r+9||t.z<a-10||t.z>b+10)continue;
       gap=Math.min(gap,clearance(p,t.x,t.z));
     }
-    if(gap<3.85||gap>8.6||roadGap(t.x,t.z)<.68)continue;
+    // The north verges on Ninth and Eleventh are tightly planted. Give
+    // these trunks a taller crown without broadening it against the homes.
+    const slim=t.x<85&&(t.z< -185&&t.z> -188||t.z< -252&&t.z> -254);
+    if(gap<(slim?2.7:3.85)||gap>8.6||roadGap(t.x,t.z)<(slim?.51:.68))continue;
     const age=.5+.5*Math.sin(t.x*3.787+t.z*6.169);
-    const broad=gap>5.8&&age>.42;
+    const broad=!slim&&gap>5.8&&age>.42;
     t.crown=broad?0:1;
-    t.s=Math.max(t.s,Math.min(gap/(broad?4.84:4.04),1.04+.38*age));
+    if(!slim)t.s=Math.max(t.s,Math.min(gap/(broad?4.84:4.04),1.04+.38*age));
     t.growth=1.095+.13*age;
   }
   const added=[];
@@ -52,6 +55,7 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
       for(let s=4+random()*4;s<len-3;s+=4+random()*2){
         const first=random()>.5?1:-1;
         for(const side of [first,-first]){
+          if(side>0&&road.p.length>2&&(road.n==='绿怡九街'||road.n==='绿怡十一街'))continue;
           const d=side*(road.w/2+.92+random()*.59);
           const x=x0+u*s-v*d,z=z0+v*s+u*d;
           if(x< -111||x>93||roadGap(x,z)<.9)continue;
