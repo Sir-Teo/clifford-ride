@@ -115,6 +115,7 @@ import {lakeviewPassage,passageLift} from './lakeview-passage.js';
 import {lakeviewEast} from './lakeview-east.js';
 import {lakeviewAccess} from './lakeview-parking.js';
 import {fuyinMart,martAccess,martGround} from './fuyin-mart.js';
+import {gardenCrossings,gardenSteps} from './qianse-crossings.js';
 import {cascadeFloor,cascadeGarden,cascadeVerge} from './qianse-cascade.js';
 import {sunFloor,sunGarden,sunPlants} from './qianse-sun.js';
 import {playFloor,playTerrace} from './qianse-play.js';
@@ -860,7 +861,7 @@ courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
 playPlants.push(...sunGarden(compactSite(S)));
-if(atShade)playPlants.push(...cascadeGarden(compactSite(S)));
+if(atShade)playPlants.push(...cascadeGarden(compactSite(S)),...gardenCrossings(compactSite(S)));
 if(!compact)luyiVerge(W);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip,undefined,compact);
@@ -975,7 +976,7 @@ const surf=(x,z)=>{
     if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
   }
   if(D.west&&onWestGate(x,z))return ground(x,z)+westGateHeight;
-  const play=playFloor(x,z)??(atShade?sunFloor(x,z)??cascadeFloor(x,z):undefined);
+  const play=playFloor(x,z)??(atShade?sunFloor(x,z)??cascadeFloor(x,z)??gardenSteps(x,z,ground):undefined);
   if(play!=null)return play;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
   return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,

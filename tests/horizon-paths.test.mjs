@@ -65,7 +65,7 @@ function features(){
     return [-1,1].flatMap(u=>[-1,1].map(v=>[x+.5*(w*c*u+l*s*v),z+.5*(l*c*v-w*s*u)]));
   }
   const plants=northPaths({
-    ground,walls,lin:W.lin,V:(...a)=>new T.Vector3(...a),
+    ground,walls,rng:W.rng,lin:W.lin,V:(...a)=>new T.Vector3(...a),
     box(m,x,y,z,w,h,l,c,a){for(const q of corners(x,z,w,l,a))inside(...q)},
     cyl(m,x,y,z,r,h){
       if(r===.036&&h>.7)posts.push([x,z,y+.046]);

@@ -74,9 +74,9 @@ test('Garden walls, trellis, lamp posts and six apartment ends clear the public-
     }
   }
   for(const t of full.plants){
-    const r=t.s*(t.k===2?1:6.25);
+    const r=t.k===5?1.17:t.s*(t.k===2?1:6.25);
     for(const x of [t.x-r,t.x+r])for(const z of [t.z-r,t.z+r])check(x,z);
-    assert.ok(t.c&&Number.isFinite(t.azimuth));
+    assert.ok(t.c&&Number.isFinite(t.k===5?t.s:t.azimuth));
     if(!t.k)assert.ok(Number.isFinite(t.stretch));
   }
 });

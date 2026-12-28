@@ -2,6 +2,7 @@
 // south gate. Both shoulders use the mapped road station and measure
 // offsets towards the garden fence. See docs/horizon-parking.md.
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
+import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {kerbFrame} from './kerb-frame.js';
 
@@ -77,6 +78,8 @@ export function parkLift(x,z,ground){
   if(ground&&s>500&&t<0){
     const y=passageFloor(s,-t,ground);
     if(y!=null)return y-ground(x,z);
+    const q=circleLift(x,z,s,-t,ground);
+    if(q)return q;
   }
   if(gaps&&t<=-2.256&&t>=inner&&s>=walkStart&&s<=walkEnd){
     if(s>=breakStart&&s<=breakEnd)return 0;
@@ -100,7 +103,7 @@ export function parkClears({x,z,k}){
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
-  if(s>500&&pathBank(s,-t))return true;
+  if(s>500&&(pathBank(s,-t)||circleClear(s,-t)))return true;
   if(t<0)return walkStart!=null&&t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
   return t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
 }

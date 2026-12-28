@@ -2,8 +2,7 @@ import {compactShanFronts} from './shan-fronts.js';
 import {makeShanSteps} from './shan-steps.js';
 import {makeShanFifth} from './shan-fifth.js';
 import {makeShanNorth} from './shan-north.js';
-import {makeShanUtility} from './shan-utility.js';
-import {shanAncillary} from './shan-ancillary.js';
+import {makeShanAncillary} from './shan-ancillary.js';
 import {makeShanSouth} from './shan-south.js';
 import {makeShanEast} from './shan-east.js';
 import {makeShanWest} from './shan-west.js';
@@ -166,7 +165,7 @@ export function compactGrounds(site){
   }
   if(D.huoli2)eastGate(e);
   if(D.crescent)items.push(...makeCrescent(e));
-  if(D.shan)makeShanUtility(e,shanAncillary[0]);
+  if(D.shan)items.push(...makeShanAncillary(e));
   if(D.shan)items.push(...makeNotices(e),...makeShanPark(e,D.shan.sites),...makeShanCourt(e,D.shan.sites),
     ...makeShanSteps(e),...makeShanFifth(e,D.shan.sites,true),...makeShanSouth(e,D.shan.sites,true),...makeShanNorth(e),...makeShanWest(e,D.shan.sites,true),...makeShanEast(e,D.shan.sites,true));
   if(D.haiqing)items.push(...makeHaiqingPark(e,D.haiqing.sites));

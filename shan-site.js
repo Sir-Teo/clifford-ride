@@ -69,7 +69,10 @@ function link(s){
     }
     return entry*(target-s.z+s.fx*u)/s.fz;
   }
-  return {edge,entry,reach:edge(0),walkHeight:s.row==='w3'?.15:.16};
+  // On 九街 the ground falls nearly half a metre across one door.
+  // Start twisting into the walk earlier, particularly downhill from w9.
+  const apron=s.row==='w8'?2.5:s.row==='w9'?4.25:undefined;
+  return {edge,entry,apron,reach:edge(0),walkHeight:s.row==='w3'?.15:.16};
 }
 export const shanSites=Object.entries(rows).flatMap(([row,values])=>values.map(
   ([u,v,bearing,type,source])=>({row,x:-1379+.274918*u,z:-79+.27351*v,bearing,type,source})
@@ -110,7 +113,7 @@ export function shanModel(data){
   buildings.push(...ancillary);
   const notice=[3,1,1,'',noticeRing.flat().map(n=>n*10),0];
   buildings.push(notice);
-  return {...data,items:northPalm(data.items),shan:{sites:shanSites,notice,service:ancillary[0],removed:new Set(prior),buildings}};
+  return {...data,items:northPalm(data.items),shan:{sites:shanSites,notice,service:ancillary[0],low:ancillary[1],removed:new Set(prior),buildings}};
 }
 
 export const shanWaterLevel=ground=>ground(-1173.65,168.15)+.38;

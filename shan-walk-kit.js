@@ -76,8 +76,15 @@ export function mouth(env,w,walks,mat){
   // through the photographed posts in either direction.
   for(const d of [-span,-1.25,1.25,span]){
     const z=w.z+d,y=ground(x,z);
-    box('metal',x,y+.114,z,.083,.87,.083,'#c1c1ba',.266);
-    box('metal',x,y+.969,z,.097,.052,.097,steel,.266);
+    // The inner south post at 九街 leans into the opening in both
+    // street views. Keep its base and the through line in place.
+    if(w.up==='w8'&&d===1.25){
+      box('metal',x,y+.114,z-.116,.083,.902,.083,'#c1c1ba',0,-.26);
+      box('metal',x,y+.966,z-.229,.097,.052,.097,steel,0,-.26);
+    }else{
+      box('metal',x,y+.114,z,.083,.87,.083,'#c1c1ba',.266);
+      box('metal',x,y+.969,z,.097,.052,.097,steel,.266);
+    }
     walls.push([x-.055,z,x+.055,z]);
   }
 }

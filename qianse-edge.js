@@ -4,13 +4,13 @@ import {roads,ground} from './world.js';
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 
 export const sections=[
-  [-573.92,-565.53],[-563,-417.8],[-417.8,-411.3,1.68],[-411.3,-372.3],
+  [-573.92,-565.53],[-563,-417.8],[-417.8,-410.06,1.68],[-410.06,-372.3],
   [-372.3,-365.5,1.62],[-365.5,-338.46],[-334,-295.17],
   [-280.64,-269.43],[-244.92,-168.55],[-157.28,-15.1],
   [-8.81,20.2],[20.2,39.03]
 ];
 const clusters=[-492.4,-418.56,-399.2,-376.8,-332.5,-171.4,-156.31,-80.98,-8.34,28.63];
-const bins=[-412.1,-363.52,-169.73,-152.87,-8.25];
+const bins=[-409.17,-363.52,-169.73,-152.87,-8.25];
 
 export function eastKerb(z){
   // Interpolate the road centre using the actual 绿怡东路 vertices.
@@ -33,9 +33,12 @@ export function edgeVerge(items){
     if(x===111.5&&z===42.5){t.x=112.15;t.z=46.91;continue}
     if(x===109.5&&z===-330.8){t.x=114.41;t.z=-329.06;continue}
     if(x===111.9&&z===32.6){t.x=117.65;t.z=32.54;continue}
+    if(x===106.1&&z===-406.5){t.z=-405.2;continue}
+    if(x===107.2&&z===-408.9){t.x=108.87;continue}
+    if(x===118.9&&z===-160.6){t.x=121.15;t.z=-159.8;continue}
     const offset=x-eastKerb(z);
     if(offset<-.3||offset>3.14)continue;
-    if((z>-417.98&&z<-411.2)||(z>-372.6&&z<-365.3)){
+    if((z>-417.98&&z<-410.02)||(z>-372.6&&z<-365.3)){
       if(offset<2.48)t.x+=2.42;
     }else if(z>-168.55&&z<-157.28||z>-15.1&&z<-8.81){
       t.z=(z<-100?-169.16:-15.88)-Math.abs(z*.36%4);
@@ -141,9 +144,10 @@ export function gardenWall(W){
       run(eastKerb(z)+off,z,eastKerb(end)+off,end);
     }
     if(off){
-      for(const z of [a,b])run(eastKerb(z),z,eastKerb(z)+off,z,false);
+      // The south return at Fifteenth opens onto a short stair.
+      for(const z of [a,b])if(z!==-410.06)run(eastKerb(z),z,eastKerb(z)+off,z,false);
       const mid=(a+b)/2,x=eastKerb(mid)+off/2;
-      box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
+      if(a!==-417.8)box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
     }
   }
   for(const z of clusters)gardenLantern(W,z);
@@ -177,7 +181,7 @@ function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V}){
     box('hedge',x-.46,base-.17,outside-1.39*s,1.2,.648,3.68,[.83,.96,.65]);
   }
   const pave=buf('pave',x,z);
-  for(let i=0;i<9;i++)for(let j=0;j<8;j++){
+  for(let i=0;i<12;i++)for(let j=0;j<8;j++){
     const u=103.86+i*1.56,v=z-4+j,a=i<3&&Math.abs(j-3.5)>1.9;
     if(a)continue;
     const pts=[[u,v],[u+1.56,v],[u+1.56,v+1],[u,v+1]].map(([X,Z])=>[X,ground(X,Z)+.104,Z]);
@@ -186,12 +190,15 @@ function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V}){
   }
   // Raised planter and a continuous circular sitting edge around
   // the mature tree centred at (112,-162.9).
-  const y=ground(112,z);
-  cyl('plain',112,y-.12,z,1.83,.53,'#857669',32);
-  cyl('plain',112,y+.41,z,1.945,.166,'#bdac98',32);
-  cyl('hedge',112,y+.577,z,1.394,.46,[.85,1,.71],24,1.26);
-  const pt=a=>[112+1.925*Math.sin(a),z+1.925*Math.cos(a)];
-  for(let i=0;i<20;i++)walls.push([...pt(i*Math.PI/10),...pt((i+1)*Math.PI/10)]);
+  // A second ring is visible behind the first from both sides of the zebra.
+  for(const u of [112,118.5]){
+    const y=ground(u,z);
+    cyl('plain',u,y-.12,z,1.83,.53,'#857669',32);
+    cyl('plain',u,y+.41,z,1.945,.166,'#bdac98',32);
+    cyl('hedge',u,y+.577,z,1.394,.46,[.85,1,.71],24,1.26);
+    const pt=a=>[u+1.925*Math.sin(a),z+1.925*Math.cos(a)];
+    for(let i=0;i<20;i++)walls.push([...pt(i*Math.PI/10),...pt((i+1)*Math.PI/10)]);
+  }
 }
 
 function shelter({box,solid,ground}){

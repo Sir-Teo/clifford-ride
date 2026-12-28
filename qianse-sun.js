@@ -175,9 +175,17 @@ function family(g,w,h){
   }
 }
 
+export function familySign({ground,cyl,solid,sign},z,angle){
+  const x=eastKerb(z)-.055,y=ground(x,z);
+  cyl('metal',x,y-.05,z,.04,2.37,'#48827c',9);
+  solid(x,z,.091,.091);
+  sign('',x+.045*Math.sin(angle),y+2.191,z+.045*Math.cos(angle),angle,.614,.614,
+    {draw:family,pixelsPerMetre:185,streetPlate:true,glow:.10});
+}
+
 export function sunGarden(W){
   if(!W.D?.equ||!southRow(W.roads))return [];
-  const {ground,box,sign,cyl,solid}=W;
+  const {ground,box,solid}=W;
   for(const [a,b,t,d] of [[39.03,42.706,.813,.998],[45.493,48.5,.813,1.16],[48.5,64.2,.813,1.16],
     [64.2,Z-half,2.17,1.58],[Z+half,73.83,2.17,1.58],[73.83,77.78,.85,1.16]])
     plantedWall(W,a,b,t,d);
@@ -189,10 +197,7 @@ export function sunGarden(W){
     solid(121.18,z,6.17,2.884);
   }
   gardenLantern(W,70.55);
-  const z=72.14,x=eastKerb(z)-.055,y=ground(x,z);
-  cyl('metal',x,y-.05,z,.04,2.37,'#48827c',9);
-  solid(x,z,.091,.091);
-  sign('',x-.041,y+2.191,z+.018,-1.14,.614,.614,{draw:family,pixelsPerMetre:185,streetPlate:true,glow:.10});
+  familySign(W,72.14,-1.14);
   const items=[];
   for(const side of [-1,1]){
     for(let i=0;i<3;i++)items.push({x:119.35+1.41*i,z:Z+side*(3.37-.273*i),

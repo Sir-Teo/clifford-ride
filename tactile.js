@@ -110,6 +110,9 @@ export function warningStrip(road,d,side,cut,blocked){
     const p=point(i*.3,.45);
     if(cut(...p,road,.4)||blocked(...p))return;
   }
+  // The back corners at the lattice on 绿怡东路 reach an overhanging
+  // facade even with the strip centre line clear.
+  for(const u of [-1.5,1.5])for(const v of [.3,.6])if(blocked(...point(u,v)))return;
   const vertex=(u,v)=>{
     const [X,Z]=point(u,v);
     return [X,plane(u,v)+roadY(road.c)+.12,Z];

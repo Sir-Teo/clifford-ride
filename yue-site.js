@@ -181,7 +181,7 @@ export function yueApproach(s,ground){
   const level=v=>Math.max(grade(-width,v),grade(0,v),grade(width,v));
   const y0=Math.min(.04,Math.max(level(b),level(sill),level((sill+b)/2))+.045);
   const edge=u=>s.edge(u*t)+(s.walkHeight===undefined?.025:0);
-  const end=Math.min(...[-width,0,width].map(edge))-.65;
+  const end=Math.min(...[-width,0,width].map(edge))-(s.apron??.65);
   const n=Math.max(1,Math.ceil((end-sill)/2.3)),rise=level(end)+.014-y0;
   let v=sill,h=y0;
   const flights=[];

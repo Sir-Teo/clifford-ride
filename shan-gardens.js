@@ -7,6 +7,7 @@ import {noticeClear,noticeLift} from './shan-notices.js';
 // and a larger pedestrian court between the two broad western rows.
 import {yuePoint} from './yue-site.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
+import {landingLift} from './shan-landing.js';
 import {ancillaryBlocked} from './shan-ancillary.js';
 import {shanBays,shanReplaced,shanParkingLift} from './shan-parking.js';
 import {shanApproachLift} from './shan-approach.js';
@@ -73,5 +74,5 @@ export function shanLift(x,z,sites,ground){
     if(Math.abs(z-w.z)>width+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }
-  return courtLift(x,z,ground)||(ground?northLift(x,z,ground)||northDoorLift(x,z,sites,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
+  return landingLift(x,z,ground)||courtLift(x,z,ground)||(ground?northLift(x,z,ground)||northDoorLift(x,z,sites,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
 }

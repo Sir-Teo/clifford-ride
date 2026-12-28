@@ -12,7 +12,7 @@ import {yueLoop} from './yue-stop.js';
 // the nearest complete road cell clear of junctions and lane dashes.
 const sites=[
   [580,'绿怡东路',9,[
-    [658.5,99.76,-567],[448.5,98.96,-357],[253.5,98.25,-162],[49.5,103.87,41.08]]],
+    [658.5,99.76,-567],[448.5,98.96,-357],[250.9,98.24,-159.40],[49.5,103.87,41.08]]],
   // Narrow band at the rear of the silver MPV on First.
   [585,'绿怡一街',4.6,[[199,95.73,48.59]],18],
   // Enter Third from the east and Second from the avenue.
@@ -125,7 +125,7 @@ export function luyiTables(roads,crossings){
       // lane. At the east lake junction 4 m centre spacing leaves
       // 4 - .94 - 1.60 = 1.46 m clear between the painted edges.
       if(crossings.some(([a,b,R])=>{
-        if((yue||id===622&&d===763.5||id===6||id===4||id===48||id===705||id===620)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
+        if((yue||id===622&&d===763.5||id===6||id===4||id===48||id===705||id===620||id===580&&d===250.9)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
           return Math.abs((a-x)*tx+(b-z)*tz)<(id===620?4:4.1);
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;

@@ -46,7 +46,7 @@ test('all 79 rubber strips and 128 painted tables clear side streets, gutters an
   assert.ok(Math.abs(corner.x-619)<2);
   for(const {x,z,r,point,half,table,offset,tx,tz,d} of strips){
     const yue=r.i===20&&(d===511.5||d===649.5||d===736.5||d===910.5||d===1033.5||d===1084.5||d<300);
-    if(table&&(yue||r.i===7||r.i===8||r.i===622||r.i===4||r.i===48||r.i===705||r.i===620)){
+    if(table&&(yue||r.i===7||r.i===8||r.i===622||r.i===4||r.i===48||r.i===705||r.i===620||r.i===580&&d===250.9)){
       // Same lane. The width-based exclusion radius overlaps the
       // nearest zebra even when the painted rectangles are separate.
       for(const [X,Z,R] of crossings)if(Math.hypot(x-X,z-Z)<=half+R+2){

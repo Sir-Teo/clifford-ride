@@ -1,3 +1,4 @@
+import {ninthVerge} from './shan-ninth-verge.js';
 import {square} from './shan-eighth-plan.js';
 // West of Spring Garden's two internal spines. See docs/shan-west.md.
 import {shanWalks} from './shan-site.js';
@@ -48,5 +49,5 @@ export function makeShanWest(env,sites,compact=false){
   }
   lantern(env,-1201.95,21.24);
   lantern(env,-1199.19,345.15);
-  return walkShade();
+  return [...walkShade(),...ninthVerge(env)];
 }

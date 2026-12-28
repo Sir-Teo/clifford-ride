@@ -66,6 +66,8 @@ At 山泉居 follow [the yellow walk to 八街](shan-eighth.md), or turn east fo
 
 Follow [the climb from 八街 to 九街](shan-ninth.md) and visit [the rear entrances beside 二街](shan-north-doors.md). In the eastern gardens, check [the rock cascade opposite 绿怡三街](qianse-cascade.md) and [the two paths to 天湖居 10–13座](horizon-paths.md).
 
+On [九街 in 山泉居](shan-ninth-street.md), turn uphill for [the low building on the bend](shan-landing.md). In 天湖居, look for [the stone circle and bench near 10座](horizon-roundel.md). In the central gardens, check [three more crossings on 绿怡东路](luyi-east-parking.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

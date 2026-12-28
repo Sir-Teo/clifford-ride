@@ -12,6 +12,6 @@ The Baidu views at [八街](https://map.baidu.com/@12615232.0,2611096.33,19z#pan
 
 ## Estimates and checks
 
-The [122.72 m route](../shan-ninth.js) fits between the two existing walks. Its centre through the canopy is uncertain by several metres. The width tapers from 4 m at the [八街 turn](shan-eighth.md) to 3.2 m. Heights come from the game terrain. The raised outer edge reduces the cross-slope on the main bend from roughly 24% to 1.5%. The last part opens out to the existing 8.9% cross-slope on 九街. The descent is still steep. The planting, drain section, slab count and stations of the fittings are visual estimates.
+The [122.72 m route](../shan-ninth.js) fits between the two existing walks. Its centre through the canopy is uncertain by several metres. The width tapers from 4 m at the [八街 turn](shan-eighth.md) to 3.2 m. Heights come from the game terrain. The raised outer edge reduces the cross-slope on the main bend from roughly 24% to 1.5%. The last part opens out to meet the [regraded 九街 path](shan-ninth-street.md) at about 8.6% cross-slope. The descent is still steep. The planting, drain section, slab count and stations of the fittings are visual estimates.
 
 The [tests](../tests/shan-ninth.test.mjs) compare the two triangles in every paving strip to the bicycle's surface. They check the path, fittings and tree crowns against both the 山泉居 and 祈福新邨 boundaries. The complete line including a 2.7 m buffer fits inside both. The buffer has about 0.30 m to spare in 山泉居 and 6.47 m in the estate.

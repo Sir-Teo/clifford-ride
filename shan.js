@@ -22,7 +22,7 @@ export function makeShan(env,records){
     shanTerrace(local,s);
     shanFront(local,s);
   }
-  makeShanAncillary(env);
+  const landing=makeShanAncillary(env);
   return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites),
-    ...makeShanSteps(env),...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanNorth(env),...makeShanWest(env,sites),...makeShanEast(env,sites)];
+    ...makeShanSteps(env),...makeShanFifth(env,sites),...makeShanSouth(env,sites),...makeShanNorth(env),...makeShanWest(env,sites),...makeShanEast(env,sites),...landing];
 }

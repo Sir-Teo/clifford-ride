@@ -80,7 +80,7 @@ export function laneMarks(r,crossings=[],school=false){
       if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
-      if(d+length>18&&d<200&&eastRows(r))continue;
+      if(d+length>18&&d<633&&eastRows(r))continue;
       // Leave the painted table opposite the garden walk unstriped.
       if(r.i===8&&d===376&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
         r.p.some(([x,z])=>x===-129.7&&z===-338.2))continue;

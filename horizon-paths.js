@@ -1,5 +1,6 @@
 // On either side of the two garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
+import {roundelGarden} from './horizon-roundel.js';
 import {passage as p,spurs,half,depth,passageHeight} from './horizon-north.js';
 import {noEntry} from './garden-traffic.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
@@ -93,11 +94,12 @@ export function northPaths(W){
   hedge(708.32,5.975,711.88,5.975);
   hedge(708.32,5.975,708.32,10.12);
   hedge(711.88,5.975,711.88,8.21);
-  for(const [s,d,h] of [[560.72,4.696,.825],[574.32,4.9,.936],
+  for(const [s,d,h] of [[574.32,4.9,.936],
     [589.779,4.496,.98],[600.616,4.56,.935],[616.829,4.459,.843],
     [636.157,4.721,.99],[657.547,5.205,.884],[698.996,5.49,.92]]){
     const [x,z]=p(s,d);
     plants.push({x,z,k:0,s:h,azimuth:2*s});
   }
+  roundelGarden(W,plants);
   return plants;
 }
