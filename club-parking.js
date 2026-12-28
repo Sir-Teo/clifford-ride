@@ -1,6 +1,7 @@
 // The two shuttle bays outside 半山会所 use the same road frame as
 // the preceding 倚云居 parking. Positive offsets face the shops.
 import {pitch,loopStation,loopFleet,yiyunPoint as pos} from './yiyun-parking.js';
+import {inCourt,boothWalk} from './club-court.js';
 import {waitingLift} from './club-waiting.js';
 const white=[.864,.856,.817],black=[.018,.021,.028],grey=[.115,.121,.124],
   silver=[.52,.521,.51],red=[.229,.021,.023],blue=[.019,.057,.128],pearl=[.608,.54,.418];
@@ -19,7 +20,7 @@ export const bays=rows.map(([d,s,t])=>[d,d+pitch*t.length,s]);
 export const entrances=[[672.59,676.74,1,21.83]];
 const pieces=[...bays.map(([a,b,s])=>[a,b,s,9.594]),...stops.map(([a,b,s])=>[a,b,s,9.3]),...entrances];
 export function clubStation(x,z){
-  if(x< -1118||x> -1041||z<453||z>586)return;
+  if(x< -1118||x> -1041||z<453||z>597)return;
   return loopStation(x,z,-25,16);
 }
 function paved(d,t){
@@ -27,7 +28,14 @@ function paved(d,t){
 }
 export function clubLift(x,z){
   const p=clubStation(x,z);
-  if(p&&p[1]>0){const h=waitingLift(...p);if(h)return h}
+  if(p&&p[1]>0){
+    const [d,t]=p;
+    if(boothWalk(d,t))return .171;
+    if(d>=678.69&&d<=681.942&&t>=10.15&&t<=15.54)return .222;
+    if(d>670&&d<679&&inCourt(d,t))return .171;
+    const h=waitingLift(d,t);
+    if(h)return h;
+  }
   if(p&&p[0]>=730&&p[0]<=785&&p[1]>=-11.84&&p[1]<=-10.78)return .112;
   return p&&Math.abs(p[1])>=3.76&&paved(...p) ? .171 : 0;
 }

@@ -31,8 +31,8 @@ export const slots=[
   // unobstructed. The east row begins beyond the last landing.
   [606.98,1,[[white],[white,1],null,null,[blue],[white],[black],[grey,2]]],
   [632.15,1,[[black,2],[white],[silver],[white],[red],[silver]]],
-  [651.14,1,[[grey,2],[black],[black,2],[silver],[grey,2],[white],[black,4]]],
-  [677.11,1,[[white],[black,2],[blue],[silver,4],[red],[grey],[white,2],[black,2]]]
+  [651.14,1,[[grey,2],[black],[black,2],[silver],[grey,2],[white],[white]]],
+  [677.11,1,[[blue],[black,2],[white],[silver,4],[red],[grey],[white,2],[black,2]]]
 ];
 export const pitch=2.91;
 export const shoulders=slots.map(([a,s,places])=>[a,a+pitch*places.length,s]);

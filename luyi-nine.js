@@ -1,3 +1,4 @@
+import {westEnds} from './luyi-west.js';
 import {eastEnds} from './luyi-ends.js';
 // 绿怡二街 to 十一街, except 十街. Fifth has the parking on the north.
 // Eleventh has a row of five-storey walk-ups on the north side.
@@ -10,7 +11,7 @@ import {courtShoulder} from './cuiyi-shoulder.js';
 import {eastProfile as courtProfile} from './luyi-east-axis.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
-import {rowGardens} from './luyi-courts.js';
+import {rowGardens,tenthCourt} from './luyi-courts.js';
 import {courtSigns} from './cuiyi-signs.js';
 
 const two=courtProfile(588,'绿怡二街',
@@ -162,6 +163,7 @@ export function luyiNine(W,compact,plans){
   }
   items.push(...firstGardens(W,rows));
   eastEnds(W,rows);
+  items.push(...westEnds(W,rows,t=>nineCourt(t,W.ground)??tenthCourt(t,W.ground)));
   return items;
 }
 
@@ -183,7 +185,7 @@ export function nineCourt(l,ground){
   else if(s===eleven&&!north&&x>80)depth=3.25;
   else if(s===five)depth=north?x>53&&x<60?3.18:e.run-.05:x>85?1.35:2.26;
   const z=e.z+e.nz*depth,y=north||moved?ground(x,z)+.056:e.y;
-  const c={north,moved,left:cx-span/2,right:cx+span/2,e,x,z,y,base:l.base};
+  const c={west:l.westEnd,north,moved,left:cx-span/2,right:cx+span/2,e,x,z,y,base:l.base};
   if((s===two||s===three||s===five||s===six)&&c.right>93){
     c.roomEdge=c.right;
     c.right=s===three?91.92:s===two?92.16:92.57;

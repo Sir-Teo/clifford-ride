@@ -1,5 +1,6 @@
 import {thirdStreet} from './fuyi-third.js';
 import {fifthStops} from './fuyi-fifth.js';
+import {medianGap} from './fuyi-open.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
 import {villaCourtGarden,villaCourtLift} from './kornville-court.js';
@@ -896,6 +897,7 @@ if(D.kornvilleEntry){
     villaRoots(site);
     thirdStreet(site);
     fifthStops(site);
+    medianGap(site);
     streetArrow(site,-497.08,557.8,5,'康怡','KANGYI');
   }
   northGarden(site);

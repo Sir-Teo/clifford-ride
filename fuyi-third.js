@@ -5,12 +5,19 @@ import {kornvillePanel} from './kangyi-stone.js';
 import {border} from './huoli-greens.js';
 
 export function thirdStreet(W){
-  const {V,beam,box,cyl,solid,ground}=W;
   streetArrow(W,-500.08,646.63,3,'康怡','KANGYI');
 
+  medianLamp(W,-483.4,633.37);
+  // Continue from the last pier by the private I/J gate. The next
+  // lane is farther south. Keep the opening behind the red car free.
+  for(let i=1;i<=8;i++)kornvillePanel(W,-502.74,610.91+i*4,0,4);
+  border(W,[[-502.01,610.96],[-502.01,642.87]],.86,.378);
+}
+
+export function medianLamp({V,beam,box,cyl,solid,ground},x,z){
   // The two tiers of thin bars and box fastened to the median pole
   // appear in both directions. One feeder enclosure faces the exit.
-  const x=-483.4,z=633.37,y=ground(x,z)+.148;
+  const y=ground(x,z)+.148;
   cyl('metal',x,y,z,.137,.53,'#9e9c89',9);
   cyl('metal',x,y+.48,z,.073,7.39,'#bcbbb0',10);
   const p=(d,h)=>V(x+d,y+h,z);
@@ -25,9 +32,4 @@ export function thirdStreet(W){
   box('metal',x,y+3.598,z+.209,.433,.079,.297,'#aaaa9f');
   box('metal',x+.141,y+3.24,z+.358,.037,.12,.018,'#45443c');
   solid(x,z,.296,.296);
-
-  // Continue from the last pier by the private I/J gate. The next
-  // lane is farther south. Keep the opening behind the red car free.
-  for(let i=1;i<=8;i++)kornvillePanel(W,-502.74,610.91+i*4,0,4);
-  border(W,[[-502.01,610.96],[-502.01,642.87]],.86,.378);
 }

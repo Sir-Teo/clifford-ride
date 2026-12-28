@@ -54,7 +54,6 @@ function bulletin({ground,box,solid}){
 }
 
 export function fifthStops(W){
-  const {box,ground,cyl,solid}=W;
   shelter(W);
   bulletin(W);
   border(W,[[-466.54,650.71],[-466.54,657.74]],.58,.57);
@@ -72,7 +71,11 @@ export function fifthStops(W){
 
   // Clipped tree centres recur on either side of the noticeboard in
   // successive views. Keep the trunks between the opposing bumpers.
-  for(const z of [651.19,658.98,666.86]){
+  clippedColumns(W,[651.19,658.98,666.86]);
+}
+
+export function clippedColumns({box,cyl,ground,solid},stations){
+  for(const z of stations){
     const x=-484.89+(z-100)*.0028,y=ground(x,z)+.148;
     cyl('metal',x,y,z,.072,.974,'#685844',7,.04);
     cyl('hedge',x,y+.493,z,.318,.375,[.64,.81,.493],10,.578);

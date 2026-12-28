@@ -1,3 +1,4 @@
+import {westPlans} from './luyi-west-plan.js';
 import {southPlans} from './luyi-south-plan.js';
 import {eastSurvey} from './luyi-east-axis.js';
 import {firstPlant} from './luyi-streets.js';
@@ -229,6 +230,7 @@ export function luyiSiteIndex(data,{ground,roadGap}){
     plan.frontEdge=best&&edges[best.edge].kind==='front'?best.edge:frontEdge;
     plans.set(record,plan);
   }
+  westPlans(data,plans);
   eastPlans(data,plans);
   southPlans(data,plans);
   return plans;

@@ -1,3 +1,4 @@
+import {westWall} from './luyi-west-plan.js';
 import {southWall} from './luyi-south-plan.js';
 import {sevenEnd,sevenRecess} from './qingyi-seven-end.js';
 import {northFront,northWing} from './cuiyi-seventeen-north.js';
@@ -44,7 +45,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const gallery=firstBack&&qingyi.cx< -320;
     const pair=firstBack&&p.length===16&&i===0;
     const curve=first&&p.length===25&&i>=22&&firstGarden(...p[21],...p[22]);
-    const tenFront=!!tenthBay(luyi,i),southFront=southWall(luyi,i),endWall=luyi?.eastEnd?.i===i||luyi?.eastEnd?.front===i;
+    const tenFront=!!tenthBay(luyi,i),southFront=southWall(luyi,i),endWall=westWall(luyi,i)||luyi?.eastEnd?.i===i||luyi?.eastEnd?.front===i;
     const side=luyi?.edges[i],count=gallery?(length>30?8:6):pair?6:side?.count??entranceBays(length,true);
     const wing=cuiyi&&p.length===16?northWing(north,i)??seventeenWing(south,i)??casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;

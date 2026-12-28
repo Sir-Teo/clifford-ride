@@ -44,11 +44,15 @@ for(const [drives,n,limit,maxBoxes] of [[[459,468],11,90200,2970],[[469],8,66000
     // The outside corner of 470 adds a three-sided iron fence on each patio.
     // 469 keeps its rear gardens and bank, plus four front enclosures.
     // The 20 bows add five panels each to its six back and 12 front rails.
-    assert.equal(walls.length,20*n+(drives.includes(470)?6:drives.includes(469)?24:0));
+    // On 468 the two entry patios and one screened porch add nine
+    // edges. Only the patios and ten front bows use ironwork.
+    const extra=drives.includes(470)?6:drives.includes(469)?24:9;
+    assert.equal(walls.length,20*n+extra);
     assert.equal(night.length,1);
     assert.ok(cells.kyLight.nv>0&&cells.dquPane.nv>0);
     assert.equal(cells.tile.nv,n*20*4);
-    assert.equal(cells.walkupIron.nv,n*2*5*7*4+(drives.includes(470)?16:drives.includes(469)?(6+12+20*5)*4:0));
+    const rails=drives.includes(470)?4:drives.includes(469)?6+12+20*5:6+10*5;
+    assert.equal(cells.walkupIron.nv,(n*2*5*7+rails)*4);
     const [first]=picked;
     const changed=structuredClone(first);
     changed.p[0][0]+=.01;
@@ -91,7 +95,7 @@ test('projecting leaves clear the lower lights and every AC lands on a bracket',
   }
 });
 
-test('seventeen exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
+test('seventeen shared service walls have six pairs of kitchen windows and supported condensers',()=>{
   const detailed=[];
   for(const s of W.D.haiqing.sites)for(const end of [-1,1]){
     const fits=[],windows=[],shelves=[];

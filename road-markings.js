@@ -92,8 +92,8 @@ export function laneMarks(r,crossings=[],school=false){
       if((d+length>342||d+length>181&&d<219&&crossings.includes(westStripe))&&qiRoad(r))continue;
       if((r.i===649&&d+length>966&&d<1417||r.i===224&&d+length>293&&d<742)&&
         courtStripes.some(([i,z])=>i===r.i&&crossings.includes(z)))continue;
-      if(r.i===649&&d+length>1417&&d<1548&&villaRoad(r))continue;
-      if(r.i===224&&d+length>164.6&&d<293&&r.p[1]?.join()==='-475.8,523.2')continue;
+      if(r.i===649&&d+length>1417&&d<1621&&villaRoad(r))continue;
+      if(r.i===224&&d+length>91.33&&d<293&&r.p[1]?.join()==='-475.8,523.2')continue;
       if(r.i===649&&d+length>936&&d<966&&r.p[13]?.join()==='-492.9,88.9')continue;
       if(d+length>18&&d<633&&eastRows(r))continue;
       // No lane dividers from the crossing north of 青怡六街

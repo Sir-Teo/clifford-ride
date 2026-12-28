@@ -135,3 +135,27 @@ test('the boarding area, rear walk and crossing landing are connected on the clu
   }
   assert.ok(matched>500);
 });
+
+test('the one-way club drive opens beyond the parking line between two stone gateposts',()=>{
+  const isOpen=(d,t,clearance)=>{
+    const [x,z]=at(d,t);
+    check(x,z);open(x,z,clearance);
+    assert.equal(clubLift(x,z),.171);
+    for(const tree of plants)assert.ok(Math.hypot(tree.x-x,tree.z-z)>clearance+.25);
+  };
+  for(let t=3.87;t<21.79;t+=.12)for(const d of [673.024,674.57,675.86])isOpen(d,t,.415);
+  for(let d=650.62;d<674.61;d+=.09)for(const t of [11.058,11.53,11.98])isOpen(d,t,.317);
+  for(let t=13.66;t<18;t+=.063)isOpen(672.164,t,.301);
+  for(const p of [[672.46,17.1],[677.97,17.1]])isOpen(...p,.39);
+  assert.ok(!clubLift(...at(671.57,8))&&!clubLift(...at(678.19,8)));
+  const piers=parts.filter(([, , ,w,h])=>w===1.022&&h===.071);
+  assert.equal(piers.length,2);
+  const [[x,,z],[X,,Z]]=piers;
+  const span=Math.hypot(x-X,z-Z);
+  assert.ok(span>8.1&&span<8.7,span);
+  const arrow=parts.find(([, , ,w,h])=>w===.041&&h===2.818);
+  const [d,t]=clubStation(arrow[0],arrow[2]);
+  assert.ok(d<672.59&&t>10&&t<11);
+  const booth=parts.find(([, , ,w,h])=>w===1.788&&h===1.314);
+  assert.ok(clubStation(booth[0],booth[2])[0]>678.69);
+});

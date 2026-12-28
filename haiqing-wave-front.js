@@ -1,6 +1,7 @@
-// The first pair on garden walk 469, seen from the west approach.
+// The entrances on garden walks 468 and 469, seen from the west approach.
 // These are section indices, not street numbers. V faces the path.
 import {wallSeed} from './architecture.js';
+import {fourth} from './haiqing-fourth.js';
 import {westCourt} from './haiqing-end-gardens.js';
 import {frondBed} from './haiqing-fronds.js';
 
@@ -10,7 +11,8 @@ const tints=[[.046,.114,.123],[.056,.102,.094],[.071,.14,.145]];
 const uv=l=>[[0,0],[l,0],[l,1],[0,1]];
 
 export function waveFront(local,s){
-  if(!westCourt(s))return;
+  const large=fourth(s);
+  if(!westCourt(s)&&!large)return;
   const {quad,block,windowBay,buf,rng,ground}=local,b=s.depth/2;
   const strip=(m,[x,z],[X,Z],y,Y,c,u,id)=>quad(m,[[x,y,z],[X,y,Z],[X,Y,Z],[x,Y,z]],c,u,id);
   const clear=(a,b,h,H)=>{
@@ -18,8 +20,8 @@ export function waveFront(local,s){
     strip('metal',a,b,H-.023,H+.03,rail);
   };
   for(const side of [-1,1]){
-    const west=side===-s.dir,x=side*4.109;
-    bevel(side*7.138,side<0?23:24);
+    const west=side===-s.dir,x=side*(large?5.014:4.109);
+    bevel(side*(large?8.194:7.138),side<0?23:24);
     for(let i=0;i<6;i++){
       const y=i*2.95;
       windowBay(x,y+.085,b,2.476,2.307,3,i===2?'#767978':'#bfc5bd');
@@ -35,8 +37,9 @@ export function waveFront(local,s){
       line(x,11.234,['#c2ab98','#a93c44','#747e80']);
       line(x,2.34,['#b94942','#dfb74d','#62747c','#cdba9f']);
     }
-    court(local,s,side,clear);
+    court(local,s,side,clear,large,x);
   }
+  if(large)return;
   const plant=frondBed(buf('dquFoliage',s.x,s.z),ground,rng(s.seed+707));
   if(s.index===17)plant(-778.431,182.341,2.77,.847);
   else plant(-777.825,202.563,1.362,.736);
@@ -100,11 +103,15 @@ export function waveFront(local,s){
 
 // Solid garden walls flank the existing flight on the south side and
 // the gently sloping approach on the north. Keep the railing off both.
-function court({quad,point,walls,ground,block},s,side,clear){
+function court({quad,point,walls,ground,block},s,side,clear,large,x){
   const b=s.depth/2,g=b+3.47;
   const floor=(u,v)=>{const [x,y,z]=point(u,0,v);return ground(x,z)-y};
-  const inner=side*1.642,outer=side*7.648;
-  const top=s.index===17?.053:-.113,h=top+.271;
+  const inner=side*1.642,outer=side*(large?10.524:7.648);
+  const top=large?-.614:s.index===17?.053:-.113,h=top+.271;
+  if(large)for(let i=0;i<4;i++){
+    const level=.081-i*.174;
+    block(x,top,b+.156+i*.309,2.716,level-top,.312,shade);
+  }
   const ring=[[side*(s.half+.104),b],[inner,g],[outer,g],[side*(s.width/2-.253),b]];
   const deck=ring.map(([u,v])=>[u,top,v]);
   quad('plain',side>0?deck:deck.reverse(),'#c8bdac');

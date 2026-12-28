@@ -2,6 +2,7 @@
 // occupy the recess, with a pair of canted windows on each outer wing.
 // Keep the recess depth and the pitches of the two apartments independent
 // of the direction the block faces on the estate plan.
+import {fourth} from './haiqing-fourth.js';
 import {detailedHaiqing} from './haiqing-service.js';
 import {wallSeed} from './architecture.js';
 
@@ -14,7 +15,8 @@ const uv=(w,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 export function haiqingBalconies(env,site){
   const {block,quad,point,windowBay,rng,fits}=env;
   const {width,depth,half,fx,fz,seed,foundation}=site;
-  const drive=detailedHaiqing(site),court=site.lane?.i===469&&site.lane.c===9;
+  const drive=detailedHaiqing(site),corner=fourth(site);
+  const court=site.lane?.c===9&&(site.lane.i===469||site.lane.i===468);
   const b=depth/2,a=width/2,back=-1.68,fh=2.95;
   // d is the projection beyond the back wall of the outer wings.
   const P=(x,y,d)=>[x,y,-b-d];
@@ -75,13 +77,14 @@ export function haiqingBalconies(env,site){
   // from the condensers, with the two canted windows closer together.
   const wide=span>8.5,slot=span-2*w-1.12;
   for(const side of [-1,1]){
-    bay(side*(wide?a-offset-w-.38:half+offset),w,side<0?10:12);
+    if(!corner)bay(side*(wide?a-offset-w-.38:half+offset),w,side<0?10:12);
     bay(side*(a-offset),w,side<0?11:13);
     // ACs are near-field instances. The mounting rails of the shared
     // model meet the wall at d=0, even on the two skewed rows.
-    const x=side*(wide?half+slot-.45:(a+half)/2);
+    const x=side*(corner?half+.818:wide?half+slot-.45:(a+half)/2);
     for(let j=0;j<6;j++){
-      if(wide){
+      if(corner)windowBay(side*6.118,j*fh+.781,-b,1.631,1.463,2,'#d4d7d1',-1);
+      else if(wide){
         const W=slot-1.26;
         windowBay(side*(half+.18+W/2),j*fh+1.083,-b,W,1.33,W<1.4?2:3,'#d2d5d0',-1);
       }
@@ -124,7 +127,7 @@ export function haiqingBalconies(env,site){
         quad('metal',[P(l,h,d-.03),P(r,h,D-.03),P(r,h,D+.01),P(l,h,d+.01)],steel);
       }
     };
-    // On the 469 row one rectangle and two bow panels preserve all
+    // On 468 and 469 one rectangle and two bow panels preserve all
     // seven perimeter points. Carry the upper deck through to the drip
     // instead of drawing six narrow strips above the slab.
     if(court)for(const top of [true,false]){

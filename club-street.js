@@ -1,5 +1,6 @@
 // May 2017 approach to 半山会所. See docs/club-street.md.
 import {paveRows} from './parking-surface.js';
+import {clubCourt} from './club-court.js';
 import {waitingGarden} from './club-waiting.js';
 import {pitch,yiyunPoint as clubPoint} from './yiyun-parking.js';
 import {rows,stops,entrances,bays} from './club-parking.js';
@@ -135,36 +136,6 @@ function westBins(W){
   }
 }
 
-function sideBooth(W){
-  // The small cream booth, blue one-way arrow and orange barrier
-  // housing are visible over the shoulder in the northbound panorama.
-  const {block,solid,floor,at,a}=basis(W,677.97,12.48),y=floor(0,0);
-  block(0,0,y-1.341,2.322,1.404,2.281,'#a59c85','plain');
-  block(0,0,y-.021,1.956,.922,1.927,'#c4b596','plain');
-  block(0,0,y+.89,1.867,1.248,1.822,'#354746','plain');
-  for(const s of [-1,1]){
-    for(const u of [-.904,0,.904]){
-      block(u,.925*s,y+.821,.079,1.405,.084,'#e5d6b5');
-      block(.937*s,u,y+.821,.09,1.405,.08,'#e5d6b5');
-    }
-    for(const h of [.252,.457,.813]){
-      block(0,.972*s,y+h,1.945,.044,.059,'#e7dabb');
-      block(.987*s,0,y+h,.059,.044,1.945,'#e7dabb');
-    }
-  }
-  block(0,0,y+2.12,1.98,.253,1.945,'#d1c6ae');
-  block(0,0,y+2.36,2.292,.157,2.221,'#ede0bc');
-  solid(0,0,2.322,2.281);
-  const h=floor(-.712,-1.791);
-  block(-.712,-1.791,h-.266,.362,1.287,.419,'#c37832');
-  solid(-.712,-1.791,.36,.42);
-  const H=floor(-1.442,-2.159);
-  W.cyl('metal',...at(-1.442,-2.159,H-.17),.038,2.43,'#495755',9);
-  solid(-1.442,-2.159,.086,.086);
-  W.sign('↑',...at(-1.442,-2.226,H+2.259),a+Math.PI,.538,.654,
-    {streetPlate:true,bg:'#265282',fg:'#f5f5df',fill:.91,glow:.09});
-}
-
 // Two clipped rows flank the narrow path. Open the same gap in both
 // for the link between the shuttle bay and the pool bridge.
 function courtBeds(W,kit){
@@ -219,14 +190,14 @@ export function clubStreet(W){
   for(const stop of stops)stopBay(W,kit,...stop);
   for(const [a,b,s,w] of entrances){
     kit.strip(a,b,Math.min(s*3.76,s*w),Math.max(s*3.76,s*w),.171,'lane',[.311,.27,.248]);
-    kit.edge(a,s*3.77,a,s*w);
-    kit.edge(b,s*w,b,s*3.77);
+    kit.edge(a,s*3.77,a,9.85);
+    kit.edge(b,9.85,b,s*3.77);
   }
-  kit.covers([[675.57,2.67],[690.54,-2.17],[714.82,1.13],[746.2,-2.49],[749.8,-2.274],
+  kit.covers([[675.57,2.67],[673.43,11.38],[690.54,-2.17],[714.82,1.13],[746.2,-2.49],[749.8,-2.274],
     [752.41,2.21],[767.31,-1.48],[783.42,1.98]],[716.69,769.52]);
   waitingGarden(W,kit,basis);
-  shelter(W);westBins(W);sideBooth(W);courtBeds(W,kit);
   const items=[];
+  shelter(W);westBins(W);clubCourt(W,kit,basis,items);courtBeds(W,kit);
   const shrub=(d,t,s)=>{
     const [x,z]=pos(d,t);
     items.push({x,z,k:2,c:[.511,.723,.191],s});

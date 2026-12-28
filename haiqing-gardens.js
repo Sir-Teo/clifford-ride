@@ -1,6 +1,7 @@
 // 海晴居. Low, broken planting beds in front of the canted windows.
 // Existing street planting remains in place. Only fill gaps where the
 // back garden has room between the projecting bays and the next path.
+import {fourth} from './haiqing-fourth.js';
 import {westCourt,gardenDepth} from './haiqing-end-gardens.js';
 import {D,rng} from './world.js';
 import {channelGround,channelWall} from './haiqing-channel-plan.js';
@@ -78,7 +79,12 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
     const offset=westCourt(s)?gardenDepth(s)-.5:0;
     const r=rng(s.seed+709),pick=palette=>palette[Math.floor(r()*palette.length)];
     const a=s.width/2,b=s.depth/2;
-    const point=(u,d)=>[s.x+u*s.fz-(b+d+offset)*s.fx,s.z-u*s.fx-(b+d+offset)*s.fz];
+    // The short screened porch on the fourth row ends at the party wall.
+    const screen=fourth(s);
+    const point=(u,d)=>{
+      const v=b+d+(screen&&u>0?3.166:offset);
+      return [s.x+u*s.fz-v*s.fx,s.z-u*s.fx-v*s.fz];
+    };
     // Give the tree first choice of the wider gaps towards an outside
     // corner. Use the whole rotating crown, including middle LOD cards.
     if(r()<.69&&!offset){

@@ -17,7 +17,7 @@ export function tenthCourt(l,ground){
   const z=road(x)+(north?-3.52:6.44);
   const end=road(x)+(north?-2.21:tenth.edge(x)-.12);
   const left=x-span,right=Math.min(x+span,north?93.7:91.68);
-  const c={left,right,north,x,z,y:ground(x,z)+.056,e,base,short:true,
+  const c={west:l.westEnd,left,right,north,x,z,y:ground(x,z)+.056,e,base,short:true,
     scale:1.19,partner:cx>x,moved:true,end};
   if(north&&x===-74.8)c.screen='#316442';
   return c;
@@ -50,8 +50,9 @@ function screen(site,c,a,b,order,plants){
       lin(frost[order%frost.length]));
     skirt(u,.7,0,.018,H-.68,.029,soot,'metal');
     if(i%2===0&&length>2.3){
-      const X=u+.49*step;
-      plants.push({x:X,z:z-side*.46,k:2,s:1.02+.27*((order+i)%3),c:[.33,.56,.25]});
+      const corner=c.west&&a<c.x&&i===0;
+      const X=u+.49*step+(corner?.147:0),s=corner?.75:1.02+.27*((order+i)%3);
+      plants.push({x:X,z:z-side*.46,k:2,s,c:[.33,.56,.25]});
     }
   }
   // White masonry piers with projecting capstones and recessed joints.
@@ -63,8 +64,9 @@ function screen(site,c,a,b,order,plants){
   if(north&&length>1.25){
     skirt(mid,-.084,.32,length-.06,.303,.365,[.56,.72,.31],'hedge');
     // Joint of the short return against the side boundaries.
-    // The bamboo return of 496 already meets its own corner pier.
-    if(c.south?.id===495&&a>c.x)return;
+    // The bamboo return of 496 and the west avenue screens supply
+    // their own corner piers and returns.
+    if(c.south?.id===495&&a>c.x||c.west&&a<c.x)return;
     const q=a<c.x?a+.082:b-.082;
     const depth=Math.min(4.12,c.z-c.e.z-.89);
     box('plain',q,h-.23,z-depth/2-.09,.16,.944,depth,white);

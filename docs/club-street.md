@@ -19,6 +19,14 @@ The [kerb plan](../club-parking.js) has seven rows, 30 slots and 29 parked cars.
 
 The [walk](../club-waiting.js) follows the bank for about 41 m with a 4.16 m landing at the zebra. Its widths, turn towards the shops, shrub and pin spacing and rail stripes are estimates. The blue board repeats the wording legible across the street. The small notices are represented by blocks of colour.
 
+## Where the drive opens out
+
+[Approach the side gate](../index.html#survey/-1070/575/71/-5/67/2.21), [look between the posts](../index.html#survey/-1062/575/53/-3/66/1.73) and [look back down the drive](../index.html#survey/-1052/569/270/-8/65/2.13). The gate and the path beside the iron fence are on the residential side of the main checkpoint. The envelope from x −1095 to −1037 and z 535 to 597 m is over 82 m inside the estate boundary.
+
+* [Looking north](<https://map.baidu.com/@12615374.73,2610725.04,19z#panoid=09004800011705031025142109B&panotype=street&heading=56&pitch=-6>) and [from the bend](<https://map.baidu.com/@12615379,2610714.77,19z#panoid=09004800011705031025123859B&panotype=street&heading=83&pitch=-3>) show the shaded path between parked cars and a low hedge against iron railings. The [roadside detail](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031025155429B&from=PC) shows the pair of drain covers and a white car by the clipped shrub.
+* The [booth detail](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705031025155429B&from=PC) shows a small parasol and lantern above the pale window frames. [One tile to the right](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705031025155429B&from=PC) puts the blue arrow beside a tree. [Looking south](<https://map.baidu.com/@12615367.03,2610745.61,19z#panoid=09004800011705031025173659B&panotype=street&heading=83&pitch=-6>) separates the vertical arm, yellow control box and short rail. These views are from 3 May 2017.
+* The [model](../club-court.js) uses a 4.15 m mouth behind the parking bays. The pavement widens to 8.16 m inside. Oblique views give different apparent pier spacings. Road width, fence divisions, small objects, post sizes, plants and car choices are fitted estimates. The gate arm is raised in game. Current access arrangements are unknown.
+
 ## Checks
 
 Run `node --test tests/club-street.test.mjs tests/crescent-club.test.mjs tests/drains.test.mjs`. The checks cover estate containment, the open approach to the booth, the parked models, the [path to the pool](yiyun-pools.md), crossing landings, sign orientation and road contact on the slope.

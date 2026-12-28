@@ -56,7 +56,7 @@ test('both 5号站 boarding points, projections and all posts stay off the carri
 });
 
 test('the two boarding zones retain a walking line by the lamps and through the open shelter',()=>{
-  const cars=D.fuyiCourt.cars.filter(t=>t[1]>6500);
+  const cars=D.fuyiCourt.cars.filter(t=>t[1]>6500&&t[1]<6750);
   assert.equal(cars.length,7);
   assert.equal(cars.filter(t=>Math.abs(t[3])===157).length,5);
   assert.deepEqual(cars.filter(t=>D.qiBays.paint.get(t).samplePaint),[[-4704,6649,4,314]]);
@@ -77,7 +77,7 @@ for(const compact of [true,false])test('lane joints and stop approaches carry bo
   const X=[],Z=[],heights=[],scene=new T.Scene();
   for(const k of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);W.flush(scene);
-  for(const [id,a,b] of [[649,1500.2,1547.8],[224,164.8,198.1]]){
+  for(const [id,a,b] of [[649,1500.2,1547.8],[224,164.8,198.1],[224,108.2,161.8],[649,1546.8,1580.1],[649,1593.7,1611.1]]){
     for(let d=a;d<=b;d+=.17){
       const [x,z,u,v]=W.at(roads[id],d),step=courtStep(id,d);
       for(const side of [1,-1])for(const j of [-.02,.025,.12,.67]){

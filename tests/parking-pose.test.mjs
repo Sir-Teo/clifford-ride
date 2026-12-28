@@ -192,7 +192,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Six templates here now occupy eleven marked places.
   assert.ok(!carsHere.some(t=>t.x===-471.8&&t.z===625.6||t.x===-471.7&&t.z===631.8));
   // The paired 5号站 bays reuse one east-side car and add six.
-  assert.equal(carsHere.length,fitted?7845:7499);
+  // Eleven templates around the next opening now occupy thirty bays.
+  assert.equal(carsHere.length,fitted?7864:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

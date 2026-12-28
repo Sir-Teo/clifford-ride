@@ -2,6 +2,8 @@
 
 Face the [open pair at 十街](../index.html#survey/100.5/-205/270/18/81/2.31), turn towards [the paper decorations](../index.html#survey/100.5/-106/270/18/81/2.31) and look [over a rear screen](../index.html#survey/100.5/-199.3/270/11/76/2.35). The courtyard side carries broad casements and condenser shelves. On the short end facing the avenue the windows gather near the street corner, leaving more than half the tiled wall blank. The mirrored arrangement and the rows of drainpipes help distinguish the narrow screened intervals from the open residential streets.
 
+The [west ends](luyi-west.md) opposite 祈福大道 have shorter projecting walls and recessed garden corners.
+
 ## Street evidence
 
 The westward view lies between columns 3 and 4 at level 4 on this Baidu run of 3 May 2017. Each row below follows two houses across the enclosed rear gap, from south to north. Numbers refer to source building records. The [street and aerial registration](luyi-east-axis.md) describes the adjustment to 580. The same sixteen end edges, roof records, door positions and side streets remain in use. The [two lawns at First](luyi-first-east.md) add the four matching end walls south of Second, bringing the total to twenty.
