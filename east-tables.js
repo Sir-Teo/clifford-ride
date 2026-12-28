@@ -1,5 +1,6 @@
 // May 2017. The broad central lanes have painted opposing teeth.
-// The narrower 5.5 m residential streets have slim diagonal bands.
+// Residential streets have slim diagonal bands. The optional fifth
+// field gives the number of modules where the street width differs.
 // Positions follow the current road mesh, in the same units and order
 // as luyi-tables.js. See docs/east-tables.md for the camera register.
 export const eastTables=[
@@ -16,7 +17,12 @@ export const eastTables=[
   [258,'福华十七街',5.5,[[457.5,873,-4.45]]],
   [709,'福华十八街',5.5,[
     [436.5,852.1,36.52],[451.5,867.1,36.47],[772.5,1188.1,35.45],[835.5,1251.1,35.29]]],
-  [683,'福华二十五街',5.5,[[13.5,430,297.57],[73.5,490,297.43]]]
+  [683,'福华二十五街',5.5,[[13.5,430,297.57],[73.5,490,297.43]]],
+  [5,'环湖南路',9,[[274.5,395.9,870.2],[328.5,449.9,870.2],
+    [568.5,622.79,752.25],[598.5,618.53,722.75]]],
+  [620,'环湖北路',9,[[13.5,599.15,693.68]]],
+  [687,'祈福天湖路',7.6,[[103.5,1327.26,76.72],[163.5,1363.99,30.17],[259.5,1349.3,-49.44]],34],
+  [241,'祈福天湖一街',4.6,[[118.5,1254.9,280.34],[715.5,1342.29,223.28]],18]
 ];
 
 export function eastTableParking(t){
@@ -25,4 +31,5 @@ export function eastTableParking(t){
   if(t.x===1182.3&&t.z===85.4){t.x=1219.5;t.z=85.28}
   if(t.x===1244.3&&t.z===85.2){t.x=1262.9;t.z=85.16}
   if(t.x===1184.6&&t.z===37.2){t.x=1233.7;t.z=37}
+  if(t.x===600.3&&t.z===689.9){t.x=594.59;t.z=682.65;t.s=-2.4743}
 }

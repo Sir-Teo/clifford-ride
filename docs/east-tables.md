@@ -65,3 +65,22 @@ Six additional broad tables and fifteen much thinner transverse bands follow the
 The broad approaches meet at a four-way junction opposite a white colonnade. The west and east arms now have crossings too. The [第十九街 1158.6, 87.3](https://map.baidu.com/@12617793.43,2611260.66,19z#panoid=09004800121705021656292809B&panotype=street) and [福宁路 1171.2, 65.7](https://map.baidu.com/@12617807.04,2611283.97,19z#panoid=09004800121705021721257879B&panotype=street) views show white bars across the road, separate from the yellow teeth, looking respectively towards the north corner and along the colonnade. The south crossing moves 75 cm closer to the junction so that the crest and white bars remain separate.
 
 Fit checks sample both profiles on the four arms of 福宁路 and along 第十九街. The placement test covers all 21 additions, including the more distant residential streets. The approach from the north is set a few metres back from the observed position to clear a painted centre dash. Four parked cars were shifted along their existing kerbs to leave the bands visible. These are dated observations, with no claim that the fittings remain in place today.
+
+## Lakefront and Tianhu
+
+Another five broad painted crests mark the approaches around the east and south of 祈福湖. At [x440 beside the parked cars](https://map.baidu.com/@12617011.96,2610407.4,19z#panoid=09004800121705021557526789B&panotype=street) the red and blue cars also appear in the reverse view at x449. That pair supports a single crest. Five narrower strips appear on the way to and around 天湖居. The three darker diagonal bands on the approach road are wider across the lane than those in the driveways. Module counts are estimates.
+
+| Game road | Baidu camera, east and south | Crest centre |
+| --- | --- | --- |
+| 5 环湖南路 | [环湖南路 393.4, 876.1](https://map.baidu.com/@12616961.66,2610407.9,19z#panoid=09004800121705021557426629B&panotype=street) | 395.90, 870.20 |
+| 5 环湖南路 | [环湖南路 449.1, 876.7](https://map.baidu.com/@12617022.17,2610407.33,19z#panoid=09004800121705021557546699B&panotype=street) | 449.90, 870.20 |
+| 5 环湖南路 | [环湖北路 623.9, 751.0](https://map.baidu.com/@12617212.15,2610543.17,19z#panoid=09004800121705021601207119B&panotype=street) | 622.79, 752.25 |
+| 5 环湖南路 | [环湖北路 617.6, 721.4](https://map.baidu.com/@12617205.31,2610575.14,19z#panoid=09004800121705021603247009B&panotype=street) | 618.53, 722.75 |
+| 620 环湖北路 | [环湖北路 602.7, 704.6](https://map.baidu.com/@12617189.1,2610593.33,19z#panoid=09004800121705021551591499B&panotype=street) | 599.15, 693.68 |
+| 687 祈福天湖路 | [福祥路 1327.0, 80.7](https://map.baidu.com/@12617976.41,2611267.81,19z#panoid=09004800121705021704254429B&panotype=street) | 1327.26, 76.72 |
+| 687 祈福天湖路 | [福祥路 1365.3, 28.0](https://map.baidu.com/@12618018.07,2611324.72,19z#panoid=09004800121705021722362329B&panotype=street) | 1363.99, 30.17 |
+| 687 祈福天湖路 | [福祥路 1350.3, -48.8](https://map.baidu.com/@12618001.83,2611407.79,19z#panoid=09004800121705021647112799B&panotype=street) | 1349.30, -49.44 |
+| 241 祈福天湖一街 | [Unnamed 1253.5, 281.6](https://map.baidu.com/@12617896.51,2611050.64,19z#panoid=09004800121705021658323239B&panotype=street) | 1254.90, 280.34 |
+| 241 祈福天湖一街 | [Unnamed 1342.7, 223.2](https://map.baidu.com/@12617993.48,2611113.75,19z#panoid=09004800121705021703272919B&panotype=street) | 1342.29, 223.28 |
+
+Baidu places the name change on the lake road farther south than the game. Near the bend at x603 the model uses a straight section northwest of the viewpoint so that the crest, gutter mitre and centre dash stay separate. The nearest crossing is four metres away measured along the lane, leaving 1.46 m between edges. One additional parked vehicle moves to a free position on that same curved kerb. All ten additions pass road-height, overlap and lift checks in `tests/speed-humps.test.mjs`.

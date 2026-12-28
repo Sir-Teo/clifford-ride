@@ -43,7 +43,7 @@ const sites=[
 
 export function luyiTables(roads,crossings){
   const out=[];
-  for(const [id,name,width,stations] of sites){
+  for(const [id,name,width,stations,modules] of sites){
     const r=roads[id];
     if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8||id===17||id===18))continue;
     const marks=laneMarks(r);
@@ -55,17 +55,18 @@ export function luyiTables(roads,crossings){
       const [x,z,tx,tz]=at(r,d);
       if(Math.hypot(x-X,z-Z)>.085)continue;
       if(marks.some(([a,b])=>a<d+.96&&b>d-.96))continue;
-      // The 福怡路 junction pair and north 湖景路 table adjoin a
-      // zebra. Compare their extents along the lane in that case.
+      // Where tables adjoin a zebra, compare rectangles along the
+      // lane. At the east lake junction 4 m centre spacing leaves
+      // 4 - .94 - 1.60 = 1.46 m clear between the painted edges.
       if(crossings.some(([a,b,R])=>{
-        if((id===622&&d===763.5||id===6||id===4||id===48||id===705)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
-          return Math.abs((a-x)*tx+(b-z)*tz)<4.1;
+        if((id===622&&d===763.5||id===6||id===4||id===48||id===705||id===620)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
+          return Math.abs((a-x)*tx+(b-z)*tz)<(id===620?4:4.1);
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
-      const band=width===5.5||id===593||id===6&&d===184.5;
+      const band=!!modules||width===5.5||id===593||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?(id===6?36:22):id===48&&z<0?11:id===5?12:Math.round(half*3.36)});
+        count:band?(modules??(id===6?36:22)):id===48&&z<0?11:id===5?12:Math.round(half*3.36)});
     }
   }
   return out;
