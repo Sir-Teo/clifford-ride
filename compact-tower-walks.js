@@ -39,39 +39,60 @@ function ribbon(R,ground,at,half,length,rise,c){
 // The bicycle follows a continuous slope between the full model's stair
 // nosings. Match it directly here. Drop the outer faces into the hillside
 // and collapse intermediate stations that lie on the same straight line.
-function springEntrance(site,R,ground,lin){
+function steppedEntrance(site,R,ground,lin){
   const s=fitYue(site,ground);
   const {flights,width,y0,edge,grade}=yueApproach(s,ground);
-  const tile=lin('#c5bcae'),side=lin('#5d5146');
-  const add=(v,y,end=false)=>{
-    const i=R.nv;
+  const tile=lin('#c5bcae'),side=lin('#5d5146'),rows=[];
+  function landing(v,y,end=false){
+    const k=R.nv;
     for(const u of [-width,width]){
       const d=end?edge(u):v,h=s.base+(end?grade(u,d):y);
       const [x,z]=yuePoint(s,s.entry*u,s.entry*d);
       R.v(x,h,z,0,1,0,u/8,d/3,...tile);
-      R.v(x,ground(x,z)-.1,z,0,1,0,u/8,d/3,...side);
     }
-    if(v===s.sill)return;
-    R.tri(i-4,i-2,i+2,i-4,i+2,i);
-    for(const j of [i,i+2])R.tri(j-4,j-3,j+1,j-4,j+1,j);
-  };
-  add(s.sill,y0);
+    if(rows.length)R.tri(k-2,k-1,k+1,k-2,k+1,k);
+    rows.push(k);
+  }
+  landing(s.sill,y0);
   flights.forEach(({V,Y,dy},j)=>{
     if(flights[j+1]&&Math.abs(flights[j+1].dy-dy)<.0001)return;
-    add(V,Y);
+    landing(V,Y);
   });
-  add(0,0,true);
+  landing(0,0,true);
+  // Each side is one vertical plane. A single buried lower edge joins
+  // all its landings. Put the rear corner below every tread's extended
+  // slope so even convex changes of grade keep the same winding.
+  for(const offset of [0,1]){
+    const pos=rows.map(k=>{
+      const i=(k+offset)*3;
+      return [R.P[i],R.P[i+1],R.P[i+2]];
+    });
+    const [x,y,z]=pos[0],[X,Y,Z]=pos.at(-1);
+    let floor=Math.min(y,Y)-.35,run=0;
+    for(let j=1;j<pos.length;j++){
+      const [a,b,c]=pos[j-1],[d,e,f]=pos[j];
+      const span=Math.hypot(d-a,f-c);
+      floor=Math.min(floor,b-run*(e-b)/span-.25,ground(a,c)-.35);
+      run+=span;
+    }
+    floor=Math.min(floor,ground(X,Z)-.35);
+    const first=R.nv,u=offset?width/8:-width/8;
+    R.v(x,floor,z,0,1,0,u,s.sill/3,...side);
+    R.v(X,floor,Z,0,1,0,u,(s.sill+run)/3,...side);
+    const face=(a,b,c)=>offset?R.tri(a,c,b):R.tri(a,b,c);
+    for(let j=1;j<rows.length;j++)face(rows[j-1]+offset,first,rows[j]+offset);
+    face(rows.at(-1)+offset,first,first+1);
+  }
   return s.base+y0;
 }
 
 export function towerWalk({s,kind},R,{ground,lin}){
   if(kind==='xiaofeng')return; // Courtyard paths supplied by makeXiaofengGrounds.
-  if(kind==='shan')return springEntrance(s,R,ground,lin);
-  const hai=kind==='haiqing',t=hai?1:s.entry;
-  const start=(hai?s.depth/2-2.92:s.sill)-.16;
-  const end=u=>hai?s.reach+u*s.lane.slope:s.edge(u*t);
-  const at=(u,f)=>yuePoint(s,t*u,t*(start+f*(end(u)-start)));
-  ribbon(R,ground,at,1.2,s.reach-start,.105,lin(hai?'#d6c6ab':'#d3c6b0'));
+  if(kind==='shan'||kind==='yue')return steppedEntrance(s,R,ground,lin);
+  const start=s.depth/2-3.08;
+  const end=u=>s.reach+u*s.lane.slope;
+  const at=(u,f)=>yuePoint(s,u,start+f*(end(u)-start));
+  ribbon(R,ground,at,1.2,s.reach-start,.105,lin('#d6c6ab'));
   return ground(...at(0,0))+.105;
 }
 

@@ -40,15 +40,20 @@ function facade(p,seams,roads){
   // access in parts of the estate, so this is a modelling choice.
   faces.sort((a,b)=>Number(!a.street)-Number(!b.street)||a.gap-b.gap);
   if(!faces.length)return null;
-  // Three eastern pairs have a working path entrance and an independently
+  // Three eastern pairs on each street have a path entrance and a
   // photographed street entrance. Keep the path as their primary approach.
-  const streetFace=faces.find(f=>f.roadIndex===598&&f.dz===0&&f.dx<0&&
-    [14.15,46.2,78.25].some(x=>Math.abs((p[f.edge][0]+p[(f.edge+1)%p.length][0])/2-x)<.02));
-  const other=streetFace&&faces.find(f=>f.roadIndex===576);
+  const streetFace=faces.find(f=>{
+    if(f.dz!==0||f.dx>=0||f.roadIndex!==598&&f.roadIndex!==597)return false;
+    const centers=f.roadIndex===598?[14.15,46.2,78.25]:[13.4,45.45,77.5];
+    const mid=(p[f.edge][0]+p[(f.edge+1)%p.length][0])/2;
+    return centers.some(x=>Math.abs(mid-x)<.02);
+  });
+  const other=streetFace&&faces.find(f=>f.roadIndex===(streetFace.roadIndex===598?576:577));
   if(other)faces.unshift(...faces.splice(faces.indexOf(other),1));
   const {edge,roadIndex,street,dx,dz,width}=faces[0];
   return {group:'cuiyi',frontEdge:edge,frontEdges:[...new Set(faces.map(f=>f.edge))],
-    street,roadIndex,dx,dz,width,seams,faces,...(other?{sixteenEdge:streetFace.edge}:{})};
+    street,roadIndex,dx,dz,width,seams,faces,...(other?{
+      [streetFace.roadIndex===598?'sixteenEdge':'fifteenEdge']:streetFace.edge}:{})};
 }
 
 export function cuiyiIndex(buildings,roads){

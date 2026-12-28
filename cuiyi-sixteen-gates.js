@@ -40,15 +40,15 @@ function plinth({buf,lin},x,y,X,Y,z){
   const q=[p(0,.327,-.091),p(0,.327,.091),p(1,.327,.091),p(1,.327,-.091)];
   stone.quad(...(s>0?q:q.reverse()),[0,1,0],uv,top);
 }
-function gates(W,{p,walkup:e},axis,edge){
+function gates(W,{p,walkup:e},axis,edge,fifteen){
   const {ground,box,walls,buf}=W;
   const {x,y,z,nz}=e;
-  const a=axis(x),front=nz>0?a-2.3:a+edge(x);
+  const a=axis(x),parking=fifteen?nz>0:nz<0,front=a-nz*(parking?edge(x):2.3);
   const depth=Math.abs(z-front),offset=Math.min(2.12,depth-.96);
   const mid=z+nz*offset;
   const near=Math.min(...p.map(q=>q[0])),far=Math.max(...p.map(q=>q[0]));
-  const screen=nz>0&&x< -8||nz<0&&x>34&&x<55;
-  for(const [j,t] of (numbers.get(signX(x))||[]).entries()){
+  const screen=!fifteen&&(nz>0&&x< -8||nz<0&&x>34&&x<55);
+  if(!fifteen)for(const [j,t] of (numbers.get(signX(x))||[]).entries()){
     if(nz>0)digits(W,x+(j?1.165:-1.165),y+2.637,z+1.463,t,.13,'#312b27');
   }
   const iron=buf('walkupIron',x,z),tint=[.036,.034,.027];
@@ -68,7 +68,7 @@ function gates(W,{p,walkup:e},axis,edge){
       const row=[[x0,y0+.29,mid],[X,Y+.29,mid],[X,Y+1.52,mid],[x0,y0+1.52,mid]];
       iron.quad(...(side*nz>0?row:row.reverse()),[0,0,nz],[[0,0],[l/.988,0],[l/.988,1],[0,1]],tint);
       walls.push([x0,mid,X,mid]);
-      if(depth-offset>1.22||x> -22&&x< -13)
+      if(depth-offset>1.22||!fifteen&&x> -22&&x< -13)
         box('hedge',m,ground(m,mid+nz*.322)-.085,mid+nz*.322,l,.51,.415,[.56,.65,.49]);
     }
   }
@@ -96,12 +96,16 @@ function gates(W,{p,walkup:e},axis,edge){
 }
 
 export function sixteenEntrances(W,axis,edge){
-  const homes=W.tops.filter(t=>t.walkup&&t.cuiyi?.roadIndex===598);
+  return courtEntrances(W,axis,edge,598);
+}
+
+export function courtEntrances(W,axis,edge,road){
+  const homes=W.tops.filter(t=>t.walkup&&t.cuiyi?.roadIndex===road);
   const links=[];
   for(const t of W.tops){
-    const site=t.cuiyi,i=site?.sixteenEdge;
+    const site=t.cuiyi,i=road===597?site?.fifteenEdge:site?.sixteenEdge;
     if(i==null)continue;
-    const face=site.faces.find(f=>f.edge===i&&f.roadIndex===598);
+    const face=site.faces.find(f=>f.edge===i&&f.roadIndex===road);
     if(face)links.push({p:t.p,lo:t.lo,cuiyi:{...site,...face,frontEdge:i,frontEdges:[i]}});
   }
   if(links.length){
@@ -109,6 +113,6 @@ export function sixteenEntrances(W,axis,edge){
     qingluDoors(links,W);
   }
   const entries=homes.concat(links.filter(t=>t.walkup));
-  for(const t of entries)gates(W,t,axis,edge);
+  for(const t of entries)gates(W,t,axis,edge,road===597);
   return entries;
 }

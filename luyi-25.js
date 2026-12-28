@@ -63,6 +63,29 @@ export function luyi25({ground,box,buf,lin,sign,solid},p){
         for(const h of [.8,2.22])panel(0,y+h,.06,1.56,.057,iron);
       }
     }
+    if(nx<-.99){
+      // The west wall above the burgundy border has a metal grille,
+      // a cantilevered rainshelf, and horizontal bars on the small windows.
+      const sill=ground(a-.22,z)-lo+.08;
+      block(0,sill-.21,.1,2.79,3.12,.23,'#dcdcd1');
+      panel(0,sill,.232,2.08,2.68,'#394340');
+      block(0,sill,.261,.068,2.68,.065,'#a9ada9','metal');
+      for(const side of [-1,1]){
+        block(side*1.062,sill,.255,.097,2.74,.113,'#a7aca5','metal');
+        panel(side*.531,sill+.48,.246,.99,.61,'#959992','metal');
+        block(side*.115,sill+.93,.324,.038,.37,.06,'#bbbeb7','metal');
+      }
+      for(let j=0;j<=16;j++)panel(0,sill+.156*j,.264,2.09,.044,'#929994','metal');
+      block(0,sill+2.73,.56,3.36,.165,1.17,'#e4e4d7');
+      block(0,sill+2.895,1.137,3.38,.052,.083,'#918d7c');
+      for(let f=0;f<4;f++)for(const k of [-.39,-.197,.197,.39]){
+        for(let j=0;j<8;j++)panel(L*k,f*pitch+.89+j*.209,.083,2.18,.043,iron);
+      }
+      for(const side of [-1,1])for(let j=0;j<4;j++){
+        const X=a-2.41,Z=z+side*(2.3+1.94*j);
+        box('hedge',X,ground(X,Z)-.11,Z,1.17,.69,2.04,[.97,.267,.387]);
+      }
+    }
     if(!front)continue;
     for(const side of [-1,1]){
       block(side*.91,3,.09,.26,roof-3,.2,ivory);
@@ -87,7 +110,8 @@ export function luyi25({ground,box,buf,lin,sign,solid},p){
     }
     const path=buf('pave',x,z),at=(s,t)=>[x+s,ground(x+s,b+t)+.065,b+t];
     for(let j=0;j<8;j++){
-      const h=(7.44-end)/8,t=end+j*h;
+      // The newly fitted parking strip turns around the last step.
+      const h=(3.28-end)/8,t=end+j*h;
       path.quad(at(-.95,t),at(-.95,t+h),at(.95,t+h),at(.95,t),[0,1,0],uv,lin('#ddd5c7'));
     }
   }

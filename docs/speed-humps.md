@@ -8,12 +8,18 @@ On [福宁路](funing-road.md), the [northbound ride](../index.html#serenity) cr
 
 The original game marked 41 approximate locations. Some straight rows had drifted away from the curved streets. On the western carriageway near local z = 5 m, the old row centre sat 7.4 m off the centre of a 7.6 m-wide road. The clipping rule left only a few modules.
 
-[The placement pass](../speed-humps.js) locates each row on its road, turns it across the local direction of travel and fits whole half-metre modules. It keeps 60 cm or more free on each side for drains and moves rows clear of joining streets and crossing paint. Each strip sits in a straight three-metre section. Heights follow the same triangle diagonal as the road mesh. The 733 modules add 29,320 triangles in the existing kerb batches. They share the street lighting material.
+[The placement pass](../speed-humps.js) locates each row on its road, turns it across the local direction of travel and fits whole modules. The original rows use half-metre modules with at least 60 cm free on each side for drains. The narrower diagonal bands have a different pitch. Each strip sits in a straight three-metre section. Heights follow the same triangle diagonal as the road mesh. The 1,343 rubber modules add 53,720 triangles in the existing kerb batches. They share the street lighting material.
 
 - [China's national standards portal](https://std.samr.gov.cn/hb/search/stdHBDetailed?id=A699784788C2F344E05397BE0A0A8F18) identifies GA/T 487-2020, 橡胶减速丘. [The published draft, section 4](https://hbba.sacinfo.org.cn/portal/download/d86cd9e81e7bc64a469bb15c4008cd85f5c0fc2b270410422259b0fe113ba0fa#page=5) describes alternating colours, curved or trapezoidal profiles and recessed bolt holes.
 - [A Guangxi procurement example](https://www.qianlima.com/bid-636538998.html) gives 500 × 350 × 50 mm modules. Those dimensions informed the scale of the model. It uses narrow seams, a segmented curved profile and dark mounting marks.
 
-The game retains the locations as artistic estimates. A [street photograph](bqu-evidence.md) shows a strip near the 福临十一街 sign. A [second photograph](aqu-evidence.md) shows one on 福祥八街. A third short row sits west of the gate on [绿怡花园十八街](garden-lane.md) and another crosses the southbound lane at the [main entrance](gate-approach.md), bringing the total to 45. The offsets and lengths are estimates.
+The game retains the locations as artistic estimates. A [street photograph](bqu-evidence.md) shows a strip near the 福临十一街 sign. A [second photograph](aqu-evidence.md) shows one on 福祥八街. A third short row sits west of the gate on [绿怡花园十八街](garden-lane.md) and another crosses the southbound lane at the [main entrance](gate-approach.md). The current mesh and wheel tests cover 67 rubber strips and 113 painted tables.
+
+## 绿怡十五街 and the 月明轩 shuttle stop
+
+The [view west along 十五街](https://map.baidu.com/@12616639.68,2611824.72,19z#panoid=09004800011705030939028679B&panotype=street&heading=270&pitch=-6&l=19&tn=B_NORMAL_MAP) on 3 May 2017 shows diagonal bands between the parked red car and the east junction. The [gate sightline](cuiyi-fifteen.md) suggests a position near x 86. The model places the crest at x 85.7, just inside the last complete straight section before the bend. Its 18 modules span 3.2 m and leave 70 cm clear at either side. The renderer samples the road at its actual mesh boundaries even though the strip is off centre within that section.
+
+At 月明轩 the [shelter side](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800011705031024529859B&from=PC) and [far kerb](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031024529859B&from=PC) of the same day's survey show two opposing rows of yellow triangles across both lanes. The shuttle stop layout places the crest 27.1 m before the split entrance on road 20, with 5.26 m between the table and the nearest zebra edge. The model estimates 12 teeth per slope, a 7.08 m span and a 26 cm gutter at each end. Both sites use the game's 5 cm crest. The photos establish patterns and relative placement, leaving dimensions and height uncertain.
 
 ## The painted table on 绿怡南路
 

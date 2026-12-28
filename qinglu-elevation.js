@@ -10,7 +10,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   return p.map(([x,z],i)=>{
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
-    const second=cuiyi?.sixteenEdge===i;
+    const second=cuiyi?.sixteenEdge===i||cuiyi?.fifteenEdge===i;
     const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
     const principal=sideDoor>=0,wide=Math.abs(X-x)>9&&Math.abs(Z-z)<.18*length;
     const rear=!principal&&(wide||side?.kind==='rear');

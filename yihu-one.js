@@ -1,10 +1,12 @@
-// South and service elevations of 1座. The north side, high-level crown
+// South and service elevations of 1–3座. The north side, high-level crown
 // and both outer end walls retain the lake model. See docs/yihu-one.md.
 import {wallSeed} from './architecture.js';
 import {oneGarden} from './yihu-one-garden.js';
+import {driveGarden} from './yihu-drive-garden.js';
+import {doorInset} from './yihu-one-entry.js';
 
 const white=[.84,.842,.814],sill=[.59,.574,.512],shade=[.364,.34,.298];
-const iron=[.104,.097,.081],glass=[.106,.141,.148],stone=[.974,.911,.862];
+const railGlass=[.656,.623,.579],iron=[.104,.097,.081],glass=[.106,.141,.148],stone=[.974,.911,.862];
 const uv=(w=1,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 const up=[0,1,0],down=[0,-1,0];
 
@@ -43,12 +45,20 @@ function wall(W,t,i){
 
 function balconies(W,t){
   const {l,face,panel,flat,screen,block}=wall(W,t,0);
-  const c=l/2;
+  const c=l/2,inset=doorInset(t.lobby),bi=t.lobby.yihuDrive||1124;
   // The two banks share a tall centre rib. Keep their ledge and top
   // guard continuous around the bend, including above the canopy.
-  panel(0,l,-1.4,6.2,0,stone,'shoreStone');
-  panel(c-4.13,c+4.13,-.35,5.42,.012,[.135,.112,.087]);
-  panel(c-2.96,c+2.96,2.79,4.86,.037,glass,'foyer');
+  const left=c-4.12,right=c+4.12;
+  panel(0,left,-1.4,6.2,0,stone,'shoreStone');
+  panel(right,l,-1.4,6.2,0,stone,'shoreStone');
+  panel(left,right,5.42,6.2,0,stone,'shoreStone');
+  panel(left,right,-1.38,5.42,-inset,[.135,.112,.087]);
+  panel(c-2.96,c+2.96,2.781+(inset?t.lobby.y+.104-t.lo:0),4.86,.037-inset,glass,'foyer');
+  if(inset){
+    flat(left,right,5.42,0,0,-inset,shade,false);
+    face(left,left,0,-inset,-1.38,5.42,stone,'shoreStone');
+    face(right,right,-inset,0,-1.38,5.42,stone,'shoreStone');
+  }
   block('plain',c,6.08,1.082,.265,88.32,2.19,white);
   for(const side of [-1,1]){
     const centre=c+side*10.224;
@@ -64,26 +74,35 @@ function balconies(W,t){
     const arch=side<0?c-5.97:c+.132;
     const factor=s=>1.48+.538*(1-((s-c-side*3.046)/2.92)**2);
     for(let j=2;j<30;j++){
-      const y=3.1*j,id=wallSeed(1124,side+1,j),detail=!W.compact||j<6;
+      const y=3.1*j,id=wallSeed(bi,side+1,j),detail=!W.compact||j<6;
       panel(left,right,y,y+3.1,0,j<4?stone:white,j<4?'shoreStone':'plain');
       screen(arch+.187,arch+5.625,y,.033,id);
-      const n=detail?5:3;
-      const light=(j+side*5)%8===0;
+      // Four glass lights, split by dark stanchions under a metal cap.
+      const n=4;
       for(let k=0;k<n;k++){
         const a=arch+5.84*k/n,b=arch+5.84*(k+1)/n,L=factor(a),R=factor(b);
         face(a,b,L,R,y-.24,y+.091,white);
         flat(a,b,y-.24,L,R,0,shade,false);
         flat(a,b,y+.091,L,R,0,sill);
-        face(a,b,L-.046,R-.046,y+.092,y+1.035,light?glass:iron,
-          light?'foyer':'rail',uv(6/n,.96));
-        face(a,b,L-.038,R-.038,y+1.03,y+1.082,sill,'metal');
+        face(a,b,L-.046,R-.046,y+.092,y+1.035,railGlass,'foyer',uv());
+        face(a,a+.064,L-.029,L-.029+(R-L)*.064/(b-a),y+.091,y+1.034,iron,'metal');
+        face(a,b,L-.038,R-.038,y+1.03,y+1.082,iron,'metal');
       }
       const q=c+side*5.97,D=factor(q);
       const back=side<0?0:D;
       face(q,q,back,D-back,y-.24,y+.091,white);
-      face(q,q,back,D-back,y+.091,y+1.063,iron,'rail');
+      face(q,q,back,D-back,y+.091,y+1.063,railGlass,'foyer',uv());
       screen(louvre-1.286,louvre+1.286,y,.027,id+2);
       panel(louvre-1.36,louvre+1.36,y+.367,y+.489,.133,white);
+      if(j<4){
+        // The lower balcony skirting continues to each curved end bay.
+        const a=louvre-1.52,b=louvre+1.52;
+        panel(a,b,y-.24,y+.091,.43,white);
+        flat(a,b,y-.24,.43,.43,0,shade,false);
+        flat(a,b,y+.091,.43,.43,0,white);
+        for(let k=0;k<4;k++)panel(a,b,y+.21+k*.26,y+.245+k*.26,.389,sill,'metal');
+        for(const s of [a,louvre,b])panel(s,s+.047,y+.091,y+1.034,.4,iron,'metal');
+      }
       // Rounded six-light corner bay with white tiled spandrels.
       const steps=detail?6:4;
       for(let k=0;k<steps;k++){
@@ -127,18 +146,21 @@ function balconies(W,t){
     if(j===9)block('metal',b,4.4,R/2,.094,.222,R+.161,white);
   }
   for(const s of [-1,1]){
-    block('plain',c+s*3.718,-.53,.997,1.062,5.014,2.082,'#dbd2c5');
-    for(let j=0;j<7;j++)panel(c+s*3.718-.525,c+s*3.718+.525,j*.634,j*.634+.016,2.044,sill);
-    block('plain',c+s*4.426,-.37,.281,.38,4.906,.61,shade);
+    block('plain',c+s*3.718,-1.13,.997-inset,1.062,5.614,2.082,'#dbd2c5');
+    for(let j=-1;j<7;j++)panel(c+s*3.718-.525,c+s*3.718+.525,j*.634,j*.634+.016,2.044-inset,sill);
+    block('plain',c+s*4.426,-1.13,.135,.38,5.666,.32,shade);
   }
 }
 
 function service(W,t){
   // Narrow lightwell and stair behind the drainpipes, framed by
   // solid tiled ends. Vent bands match the stacked landing windows.
-  for(const i of [1,20,21,22,23,24,25]){
+  const bi=t.lobby.yihuDrive||1124,mirror=bi===1125;
+  const edge=mirror?6:t.p.length-6;
+  for(const j of [-1,0,1,2,3,4,5]){
+    const i=j===-1?1:j===5?t.p.length-1:edge+(mirror?-j:j);
     const {l,panel,face,flat,screen,block,shell}=wall(W,t,i);
-    if(i===1||i===25){
+    if(j===-1||j===5){
       const mid=i===1?l*.67:l*.33;
       panel(mid-1.441,mid+1.441,-.18,4.96,.056,[.137,.112,.099]);
       panel(mid-1.22,mid+1.22,-.15,4.675,.067,[.071,.053,.042]);
@@ -146,13 +168,15 @@ function service(W,t){
       continue;
     }
     shell();
-    if(i===21||i===24)continue;
+    if(j===1||j===4)continue;
+    const stack=i===edge;
+    const span=(a,b)=>mirror?[l-b,l-a]:[a,b];
     for(let j=0;j<30;j++){
-      const y=j*3.1,id=wallSeed(1124,i,j);
-      if(i===20){
-        screen(.668,1.594,y,.039,id);
-        screen(2.346,5.968,y,.041,id+1);
-        const a=2.113,b=l-.274,D=.802;
+      const y=j*3.1,id=wallSeed(bi,i,j);
+      if(stack){
+        screen(...span(.668,1.594),y,.039,id);
+        screen(...span(2.346,5.968),y,.041,id+1);
+        const [a,b]=span(2.113,l-.274),D=.802;
         if(j){
           flat(a,b,y-.19,D,D,0,sill,false);
           flat(a,b,y+.036,D,D);
@@ -168,13 +192,14 @@ function service(W,t){
         panel(.015,l-.015,y+.088,y+.279,.087,white);
       }
     }
-    if(i===20)for(const a of [.216,.413,l-.127])
-      block('plain',a,-.36,.118,.127,93.77,.144,'#d6d0c1');
+    if(stack)for(const a of [.216,.413,l-.127])
+      block('plain',mirror?l-a:a,-.36,.118,.127,93.77,.144,'#d6d0c1');
   }
 }
 
 export function oneTower(W,t,items){
   balconies(W,t);
   service(W,t);
-  oneGarden(W,items);
+  if(t.lobby.yihuOne)oneGarden(W,items);
+  else driveGarden(W,t,items);
 }

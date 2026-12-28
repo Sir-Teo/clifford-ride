@@ -2,11 +2,17 @@
 
 The [street signs](../street-signs.js) use Guangzhou’s blue ground and white lettering on both east–west and north–south streets. [Nansha District Civil Affairs](https://www.gzns.gov.cn/zfxxgkml/gzsnsqmzj/zwdt/content/post_11027135.html) explains the citywide sign guidance. Its [photographs](https://www.gzns.gov.cn/img/1/1697/1697577/11027135.png) show Chinese names, a second line in uppercase pinyin and a compass point in Chinese and Latin letters at either end. These are examples from another Guangzhou district. The placement, dimensions, colour values and post profiles in Panyu are illustrative.
 
-Of 441 street-name sites, 440 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
+Of 440 street-name sites, 439 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
 
 Both faces now read the same 336 × 104 pixels. The back swaps two 30 × 72 patches around the compass labels. The street name, pinyin, rim, dividers and each letter remain upright. For every ten distinct blue plates, the renderer allocates 1,397,760 fewer bytes of canvas space with the same lettering resolution. The test covers every pixel of each face and checks that the labels change sides exactly once.
 
-On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of the exported sites, 411 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of the exported sites, 410 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+
+## 绿怡十五街 at 祈福大道
+
+The [view into the street](https://map.baidu.com/@12616388.94,2611824.08,19z#panoid=09004800011705030945569089B&panotype=street&heading=98&pitch=-8&l=19&tn=B_NORMAL_MAP) and [closer frame](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030945557379B&from=PC) from 3 May 2017 show a red disc with a single white bar facing 祈福大道. A slim post stands between the parked cars and the blue bin on the south verge. The [model](../fifteen-signs.js) replaces the inferred blue plate here. It shares the metal disc geometry used at 福祥十街, with a plain reverse and two mounting straps.
+
+The position (−120, −427.9), diameter of 78 cm and centre height of 2.38 m are estimates. The photograph establishes the historical sign face. It cannot settle current bicycle access or traffic direction. Route connections stay as mapped. The east end of [十五街](cuiyi-fifteen.md) keeps the standard game marker because the lettering there could not be confirmed.
 
 ## 绿怡十六街 at 绿怡东路
 

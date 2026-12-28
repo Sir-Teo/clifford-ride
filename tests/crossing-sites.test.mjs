@@ -70,9 +70,10 @@ test('mapped sites retain real road keys, clear pavement and both 学院路 cros
   clearSchoolRoofs(items);
   clearMedianLamps(items);
   const found=crossingSites(W.roads,blocked,things(items),roadH);
-  assert.equal(cross.length,249);
+  assert.equal(cross.length,250);
   assert(!found.has(W.roads[761]));
-  assert.equal([...found.values()].flat().length,133);
+  assert.equal([...found.values()].flat().length,134);
+  assert.ok(found.get(W.roads[20]).includes(503.7));
   assert.equal(found.size,92);
   assert.ok(found.get(W.roads[341]).includes(31.5));
   assert.ok(found.get(W.roads[294]).includes(21.5));

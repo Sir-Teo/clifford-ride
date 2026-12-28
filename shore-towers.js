@@ -146,7 +146,7 @@ export function shoreLobbies(env,items){
   const letters=compact&&compactLetters(env,entries);
   for(const tower of entries){
     const e=tower.lobby;
-    if(e.yihuOne){
+    if(e.yihuOne||e.yihuDrive){
       oneTower(env,tower,items);
       if(compact)buildLobby(e,(m,...args)=>box(m==='lobbyGlass'?'shoreGlass':m,...args),
         (m,...args)=>buf(m==='blockNumber'?'shorePlate':m,...args),letters,ground);

@@ -24,6 +24,8 @@ The later passes include [the garden walk behind 海晴居](haiqing-walk.md), [d
 
 On 倚湖路, follow [the tiled building at the bend](yihu-bend.md) to [the entrance of 倚湖湾 1座](yihu-one.md). Further north, [绿怡十六街](cuiyi-sixteen.md) has fourteen detailed entrances and a [revised western approach](cuiyi-grade.md).
 
+Compare [the next two lobbies at 倚湖湾](yihu-drive.md), [the parking and new gates at 绿怡十五街](cuiyi-fifteen.md) and [the 月明轩 stop](yue-stop.md), then ride through [the hillside gardens](yue-grade.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

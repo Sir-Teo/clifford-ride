@@ -1,5 +1,6 @@
 // 福祥八街 and 福祥十街. The sign at Eighth Street faces north,
 // the plate at Tenth faces south. (x,z) anchors the newer blue post.
+import {noEntry} from './garden-traffic.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 import {aquVerge,palmSeat} from './aqu-verges.js';
 const font='"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif';
@@ -61,24 +62,6 @@ function limit(g,w,h){
     g.beginPath();g.arc(50,50,r,0,2*Math.PI);g.fillStyle=color;g.fill();
   }
   text(g,'20',50,53,52,'#222321','sans-serif');
-}
-
-// Vertical disc with an unpainted metal back, rolled edge and a
-// reflective stripe. It remains visible when approached from behind.
-function noEntry({buf,lin,box},x,y,z){
-  const b=buf('metal',x,z),rim=lin('#afb5b0'),red=lin('#e34237'),r=.39;
-  const front=b.v(x,y,z+.014,0,0,1,0,0,...red);
-  const rear=b.v(x,y,z-.014,0,0,-1,0,0,...rim);
-  for(let i=0;i<=32;i++){
-    const a=Math.PI*i/16,c=Math.cos(a),s=Math.sin(a),X=x+r*c,Y=y+r*s;
-    const j=b.v(X,Y,z+.014,0,0,1,0,0,...red);
-    b.v(X,Y,z-.014,0,0,-1,0,0,...rim);
-    b.v(X,Y,z+.014,c,s,0,0,0,...rim);
-    b.v(X,Y,z-.014,c,s,0,0,0,...rim);
-    if(i)b.tri(front,j-4,j,rear,j+1,j-3,j-2,j-1,j+3,j-2,j+3,j+2);
-  }
-  box('white',x,y-.066,z+.016,.623,.132,.004,'#fffaf1');
-  for(const h of [-.25,.25])box('metal',x,y+h,z+.018,.016,.016,.009,'#714f42');
 }
 
 function globe({ball,buf,lin,mats,night},x,y,z){

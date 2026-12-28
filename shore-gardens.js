@@ -10,6 +10,9 @@ export function lowBlocked({x,z,k,s}){
   if(k>2)return false;
   if(k===2&&(x>138&&x<165&&z>909.6&&z<917.2||
     x>131.3&&x<137.2&&z>902&&z<911.6))return true;
+  if(k===2&&(x>187&&x<211&&z>912.66&&z<917.2||
+    x>245&&x<269&&z>913.3&&z<917.2||
+    x>211&&x<245&&z>908&&z<916.9||x>219&&x<236&&z>894&&z<=908))return true;
   if(horizonBed(x,z))return true;
   if(((x>105&&x<750&&z>670&&z<926)||(x>1235&&x<1500&&z>205&&z<480))&&onShoreWalk(x,z))return true;
   if(x>1303&&x<1312&&z>208&&z<213.5)return true;

@@ -61,3 +61,24 @@ export function streetFrame(box,x,y,z){
     metal(s*.556,.25,.057,.013,.013,.005,'#abb7be');
   }
 }
+
+// Vertical disc with an unpainted metal back, rolled edge and a
+// reflective stripe. It remains visible when approached from behind.
+export function noEntry({buf,lin,box},x,y,z,turn=0){
+  const b=buf('metal',x,z),rim=lin('#afb5b0'),red=lin('#e34237'),r=.39;
+  const u=Math.cos(turn),v=Math.sin(turn);
+  const p=(w,h,d)=>[x+u*w+v*d,y+h,z-v*w+u*d];
+  const front=b.v(...p(0,0,.014),v,0,u,0,0,...red);
+  const rear=b.v(...p(0,0,-.014),-v,0,-u,0,0,...rim);
+  for(let i=0;i<=32;i++){
+    const a=Math.PI*i/16,c=Math.cos(a),s=Math.sin(a);
+    const f=p(r*c,r*s,.014),q=p(r*c,r*s,-.014);
+    const j=b.v(...f,v,0,u,0,0,...red);
+    b.v(...q,-v,0,-u,0,0,...rim);
+    b.v(...f,c*u,s,-c*v,0,0,...rim);
+    b.v(...q,c*u,s,-c*v,0,0,...rim);
+    if(i)b.tri(front,j-4,j,rear,j+1,j-3,j-2,j-1,j+3,j-2,j+3,j+2);
+  }
+  box('white',...p(0,-.066,.016),.623,.132,.004,'#fffaf1',turn);
+  for(const h of [-.25,.25])box('metal',...p(0,h,.018),.016,.016,.009,'#714f42',turn);
+}

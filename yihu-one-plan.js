@@ -1,6 +1,11 @@
+import {driveCut,drivePlan} from './yihu-drive-plan.js';
 // The first tower at the bend of 倚湖路. See docs/yihu-one.md.
-export const yihuOneWall=i=>i===0||i>=20&&i<=24;
-export const yihuOneCut=(x,z,i)=>i===19&&(x>138.2&&x<145.75&&z>912&&z<916.8||
+export function yihuOneWall(i,bi=1124){
+  if(bi===1125)return i===0||i>=2&&i<=6;
+  if(bi===1127)return i===0||i>=21&&i<=25;
+  return bi===1124&&(i===0||i>=20&&i<=24);
+}
+export const yihuOneCut=(x,z,i)=>driveCut(x,z,i)||i===19&&(x>138.2&&x<145.75&&z>912&&z<916.8||
   x>157.1&&x<164.7&&z>915&&z<918.6||x>132.5&&x<135.95&&z>907&&z<914);
 export function yihuOnePlan(D){
   if(!D.shore||D.yihuOne||D.buildings[1124]?.[3]!=='1座'||D.buildings[1124][4][0]!==1397)return D;
@@ -20,5 +25,5 @@ export function yihuOnePlan(D){
     if(t[2]===1&&t[0]===1474&&t[1]===9155)return [1559,9156,1,88];
     return t;
   });
-  return {...D,items,bays,yihuOne:{cars}};
+  return drivePlan({...D,items,bays,yihuOne:{cars}});
 }

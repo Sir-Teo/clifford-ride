@@ -1,4 +1,4 @@
-// Rider contact on the 44 short walks between the apartment thresholds
+// Rider contact on the apartment walks at 山泉居 and 月明轩, from thresholds
 // and the public paths. Share the terrain fit and landings with yueWalk.
 import {spatialHash} from './navigation.js';
 import {fitYue,yueApproach,yuePoint} from './yue-site.js';

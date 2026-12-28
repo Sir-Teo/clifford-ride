@@ -200,7 +200,10 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const apronBand=r.i===628&&r.n==='绿怡花园十八街';
   const diagonal=apronBand||strip.diagonal;
   const height=strip.apron?gateSurface:roadY(r.c);
-  const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,broadRibbon(r,compact)&&!apronBand);
+  // The 绿怡十五街 strip sits near the end of its three-metre cell.
+  // Keep the road triangles anchored to the grid even off centre.
+  const shift=strip.d%3-1.5;
+  const sample=roadCell((u,v)=>point(u-shift,v-offset),r.w,(x,z)=>ground(x,z)+height,broadRibbon(r,compact)&&!apronBand);
   const vertex=(u,v,h)=>{
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);
@@ -210,7 +213,7 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+.124+h,z];
     }
-    return sample(u,v+offset,h);
+    return sample(u+shift,v+offset,h);
   };
   if(strip.table)return paintTable(strip,batch,vertex);
   // The short rubber hump at the gate has diagonal bands. Keep its

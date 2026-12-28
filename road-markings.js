@@ -1,6 +1,7 @@
 // Paint in the road mesh's own frame. UVs run across the lane and along
 // the centreline in metres. This keeps the paint on the underlying triangle
 // even at a crest where the compact mesh spans the entire road width.
+import {yueLoop} from './yue-stop.js';
 import {clearCrests} from './road-relief.js';
 import {at} from './road-surface.js';
 
@@ -64,6 +65,7 @@ export function laneMarks(r,crossings=[],school=false){
       // The lake's west side and the brick junction under the towers
       // are undivided. The white dashes resume by the southern taxi bay.
       if(r.i===621&&r.n==='环湖西路'||r.i===5&&r.n==='环湖南路'&&d>94&&d<136)continue;
+      if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
       let a=d,b=Math.min(d+length,end);
       for(const z of crossings){
         if(b<=z-3.25||a>=z+3.25)continue;

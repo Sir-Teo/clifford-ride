@@ -1,5 +1,6 @@
 // Warning tiles at the ends of the existing pedestrian crossings.
 import * as T from './lib/three.module.min.js';
+import {yueLoop,yueCrossing} from './yue-stop.js';
 import {fuyiCrossings} from './fuyi-crossings.js';
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
@@ -58,6 +59,9 @@ export function zebraCrossings(roads){
     crossings.set(avenue,[...ds,mid-7.65,mid+7.65].sort((a,b)=>a-b));
     crossings.set(south,[9.25,...(crossings.get(south)??[]).slice(1)]);
   }
+  const westLoop=roads[20];
+  if(yueLoop(westLoop)&&roads.some(r=>r.p[0]?.join()==='-996.1,692'&&r.w===3.75))
+    crossings.set(westLoop,[...crossings.get(westLoop)||[],yueCrossing].sort((a,b)=>a-b));
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);

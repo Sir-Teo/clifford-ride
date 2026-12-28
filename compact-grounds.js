@@ -32,6 +32,7 @@ import {pearlFountain} from './kangyi-fountain.js';
 import {SphereGeometry} from './lib/three.module.min.js';
 import {compactKangyi} from './kangyi-compact.js';
 import {compactSeventeen} from './cuiyi-seventeen.js';
+import {compactFifteen} from './cuiyi-fifteen.js';
 import {compactSixteen} from './cuiyi-sixteen.js';
 import {compactCuiyiEast} from './cuiyi-east.js';
 import {compactDquCourts} from './dqu-street.js';
@@ -128,6 +129,7 @@ export function compactGrounds(site){
   compactHaiqing(e,site.tops);
   compactDquCourts(e,site.tops);
   compactCuiyiEast(e,site.tops);
+  compactFifteen(e,site.tops);
   compactSixteen(e,site.tops);
   compactSeventeen(e,site.tops);
   if(D.kangyi){

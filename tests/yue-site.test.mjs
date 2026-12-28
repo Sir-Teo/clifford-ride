@@ -1,3 +1,4 @@
+import {beforeLaneFit} from './yue-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -8,6 +9,7 @@ import {buildGraph,distances,key} from '../route-graph.js';
 import {fitYue,yueModel,yuePoint,yueApproach,yueTerraces} from '../yue-site.js';
 import {yueDrives,yueFountain,yueTour,yueTourStart,yueTourEnd,yueWidths,yueAnchor} from '../yue-roads.js';
 
+const earlier=beforeLaneFit(W,data);
 W.setData(data);
 W.prepRoads();
 const {yue}=W.D,{sites}=yue;
@@ -157,7 +159,7 @@ test('foundations bracket the terrain along every façade and terraces spare the
   for(let i=0;i<H.length;i++){
     if(H[i]===Math.fround(h[i]/20))continue;
     changed++;
-    assert.equal(W.terr.H[i],H[i]);
+    assert.equal(earlier[i],H[i]);
     const x=W.box[0]+(i%nx)*step,z=W.box[2]+Math.floor(i/nx)*step;
     for(let j=1;j<publicRoad.p.length;j++){
       const d=seg(x,z,publicRoad.p[j-1],publicRoad.p[j])[0];

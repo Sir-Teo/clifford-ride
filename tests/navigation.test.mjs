@@ -65,6 +65,9 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // The centre of 绿怡一街 runs between the four-storey rows.
     if(i===585)expected.splice(1,0,[-97.5,57.7],[-93.8,56.7],[-83.6,51.4],[-80,50],[-76,49.4],
       [-71.1,49.2],[-41.3,49],[49,48.9],[93.9,48.6]);
+    // The north parking strip leaves a narrow south garden at the east end.
+    if(i===597)expected.splice(1,0,[-124.5,-430.6],[-116,-431.1],[-14,-431.1],[-4,-431.8],
+      [88.2,-431.8],[90.3,-431.6],[92.9,-430.9],[95.8,-430],[97.4,-429.7]);
     // Leave space for the photographed angled bays on the south side.
     if(i===598)expected.splice(1,0,[-125,-493.6],[-121,-494.2],[-111,-497.6],[-107,-498.4],
       [-104.5,-498.6],[-36.3,-498.6],[-23.2,-498.2],[-11.9,-498.2],[-4.2,-497.4],[78.4,-497.4],

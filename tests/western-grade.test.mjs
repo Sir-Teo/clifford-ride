@@ -1,3 +1,4 @@
+import {beforeLaneFit} from './yue-surface.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -10,6 +11,7 @@ const reference=(800+1900)/12*392+(-802+2350)/12;
 W.setData({...data,terrain:{...data.terrain,h:data.terrain.h.with(reference,1023)}});
 const before=W.terr.H.slice();
 before[reference]=51.2;
+const earlier=beforeLaneFit(W,data);
 W.setData(data);
 W.prepRoads();
 const current=W.terr.H,roads=W.roads.slice();
@@ -17,12 +19,12 @@ const current=W.terr.H,roads=W.roads.slice();
 test('the western bench protects the previous terrace passes and the rest of the estate',()=>{
   let count=0;
   for(let k=0;k<current.length;k++){
-    if(current[k]===before[k])continue;
+    if(earlier[k]===before[k])continue;
     count++;
     assert.equal(before[k],Math.fround(data.terrain.h[k]/20));
     const x=W.box[0]+k%392*12,z=W.box[2]+Math.floor(k/392)*12;
     assert.ok(x>=-1090&&x<=-646&&z>=572&&z<=860);
-    assert.ok(Math.abs(current[k]-before[k])<12);
+    assert.ok(Math.abs(earlier[k]-before[k])<12);
   }
   assert.equal(count,147);
   assert.equal(data.terrain.h[reference],1024);

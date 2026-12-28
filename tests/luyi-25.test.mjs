@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {fifteenAxis,fifteenEdge} from '../cuiyi-fifteen.js';
 import {luyi25} from '../luyi-25.js';
 
 W.setData(data);
@@ -56,7 +57,17 @@ test('South door opens between piers, level treads connect to a graded path stop
   for(let i=0;i<path.nv;i++){
     const [a,h,b]=path.P.subarray(3*i,3*i+3);
     assert.ok(Math.abs(h-W.ground(a,b)-.065)<1e-4);
-    minGap=Math.min(minGap,W.roadGap(a,b));
+    minGap=Math.min(minGap,fifteenAxis(a)-fifteenEdge(a)-b);
   }
   assert.ok(minGap>.04&&minGap<.12);
+});
+
+test('the west grille sits under the rainshelf with an opening through the planted border',()=>{
+  const bars=parts.find(([m,x,,z,w,h])=>m==='metal'&&x< -108.8&&z===-449.55&&w===.068&&h===2.68);
+  const rain=parts.find(([,x,,z,w])=>x< -109&&z===-449.55&&w===3.36);
+  assert.ok(bars&&rain);
+  assert.ok(rain[2]>bars[2]+bars[5]&&rain[1]<bars[1]);
+  const shrubs=parts.filter(([m])=>m==='hedge');
+  assert.equal(shrubs.length,8);
+  for(const [,x,,z,,,d] of shrubs)assert.ok(x<rain[1]&&Math.abs(z-rain[3])-d/2>1.15);
 });

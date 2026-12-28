@@ -16,7 +16,7 @@ function crosses({x,z,dx,dz,half,depth},a,b,pad=0){
   return Math.abs(u*(t-v)-(v-(h+l)/2)*(s-u))<=w*Math.abs(t-v)+(h-l)/2*Math.abs(s-u);
 }
 
-export function lobbyIndex({buildings,water,yihuOne},roads,{pts,inside,ground}){
+export function lobbyIndex({buildings,water,yihuOne,yihuDrive},roads,{pts,inside,ground}){
   const structures=buildings.map(b=>bounds(pts(b[4])));
   const pond=water.map(([,r])=>bounds(pts(r)));
   const mall=structures[buildings.findIndex(b=>b[0]===3&&b[3]==='祈福缤纷世界')];
@@ -71,6 +71,7 @@ export function lobbyIndex({buildings,water,yihuOne},roads,{pts,inside,ground}){
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
       if(one)best.yihuOne=true;
+      if(yihuDrive&&best.edge===0&&(bi===1125||bi===1127))best.yihuDrive=bi;
       best.apron=best.depth;
       if(deck===null)for(let d=best.depth+.1;d<5.5;d+=.1){
         const shape={...best,depth:d,half:1.36};
@@ -99,11 +100,22 @@ export function lobbyPlates(names,g){
     const l=(x+5)/1024,r=(x+251)/1024,t=1-(y+5)/2048,b=1-(y+123)/2048;
     uv.set(name,[[l,b],[r,b],[r,t],[l,t]]);
   }
+  // A single spare 256×128 cell fits the three small, pale glass
+  // numerals on the stone piers without enlarging either atlas.
+  const idx=uv.size,y=Math.floor(idx/4)*128+24;
+  g.font='bold 62px Georgia,serif';
+  for(let i=0;i<3;i++){
+    const x=idx%4*256+5+83*i;
+    g.fillStyle='#acc2b7';g.fillRect(x,y,80,80);
+    g.fillStyle='#172222';g.fillText(i+1,x+40,y+42,67);
+    const l=(x+4)/1024,r=(x+76)/1024,t=1-(y+4)/2048,b=1-(y+76)/2048;
+    uv.set('倚湖湾'+(i+1),[[l,b],[r,b],[r,t],[l,t]]);
+  }
   return uv;
 }
 
 export function buildLobby(entry,box,buf,uv,ground){
-  if(entry.yihuOne)return oneDoor(entry,box,buf,uv,ground);
+  if(entry.yihuOne||entry.yihuDrive)return oneDoor(entry,box,buf,uv,ground);
   const {x,z,dx,dz,half,depth,length,y,name,low,base}=entry;
   const point=(s,h,d)=>[x+dx*s-dz*d,y+h,z+dz*s+dx*d];
   const angle=Math.atan2(-dz,dx);

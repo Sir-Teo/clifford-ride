@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {towerIndex,towerWall} from '../compact-towers.js';
 import {towerWalk,springWalks} from '../compact-tower-walks.js';
+import {shanApproachLift} from '../shan-approach.js';
 import {shanLift} from '../shan-gardens.js';
 import data from '../data/world.json' with {type:'json'};
 import rings from '../data/compact.json' with {type:'json'};
@@ -88,15 +89,17 @@ test('apartment paths meet the entrances and follow the hillside without cutting
     const {uv}=towerWall(row,t,i,1,217,bottom,y);
     const f=(y-bottom)/(t.top-bottom);
     assert.ok(Math.abs(uv[0][1]*(1-f)+uv[3][1]*f)<1e-6);
-    if(row.kind==='shan'){
+    if(row.kind==='shan'||row.kind==='yue'){
       const x=row.s.x+row.s.fx*row.s.entry*(row.s.sill+.001);
       const z=row.s.z+row.s.fz*row.s.entry*(row.s.sill+.001);
-      assert.ok(Math.abs(W.ground(x,z)+shanLift(x,z,W.D.shan.sites,W.ground)-y)<.005);
+      const lift=row.kind==='shan'?shanLift(x,z,W.D.shan.sites,W.ground):
+        shanApproachLift(x,z,W.D.yue.sites,W.ground);
+      assert.ok(Math.abs(W.ground(x,z)+lift-y)<.005);
     }
     check(b);
   }
   const walks=new W.Buf();
   springWalks({...W,buf:()=>walks});
   check(walks);
-  assert.ok(vertices<1900,vertices);
+  assert.ok(vertices<1900,String(vertices));
 });

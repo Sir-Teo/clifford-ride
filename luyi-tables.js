@@ -1,6 +1,7 @@
 import {eastTables,eastTableParking} from './east-tables.js';
 import {at} from './road-surface.js';
 import {laneMarks} from './road-markings.js';
+import {yueLoop} from './yue-stop.js';
 
 // May 2017 estate streets and December 2022 at the two sides of
 // the 祈福名都 driveway on road 20. Each row specifies
@@ -32,7 +33,8 @@ const sites=[
   [18,'祈福大道',10.6,[[112.5,-150.38,245.75],[193.5,-152.45,326.71],[331.5,-151.96,464.71],
     [535.5,-151.21,668.71],[685.5,-150.58,818.71]]],
   [647,'湖景一街',8.5,[[304.5,-187.20,849.53],[448.5,-331.20,849.67]]],
-  [20,'',7.6,[[1573.5,-856.89,-100.37],[1798.5,-642.09,-129.02],[1843.5,-597.09,-129.19]]],
+  [20,'',7.6,[[511.5,-977.49,711.71],[1573.5,-856.89,-100.37],
+    [1798.5,-642.09,-129.02],[1843.5,-597.09,-129.19]]],
   [5,'环湖南路',9,[[28.5,149.9,870.1],[88.5,209.9,870.1],[139.5,260.9,870.12]]],
   [6,'绿怡南路',10,[[193.5,-519.31,89.19],[184.5,-528.31,89.29]]],
   [192,'学院路',11,[[649.5,238.97,59.20],[688.5,238.88,98.2],[754.5,238.73,164.2],
@@ -49,6 +51,9 @@ const sites=[
   [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],
   // The red saloon is immediately east of the transverse strip.
   [598,'绿怡十六街',4.6,[[169.5,38.46,-497.4]],18],
+  // Looking west from 绿怡东路. Keep the strip beyond the red saloon,
+  // inside the last complete straight cell before the bend at 218.23.
+  [597,'绿怡十五街',4.6,[[215.72,85.69,-431.80]],18],
   // The two legs of the 康怡径 bend, plus the outbound (north) arm
   // from the fountain. The south arm remains unmarked.
   [85,'青怡路',5.5,[[268.5,-306.28,543.06]]],
@@ -70,8 +75,12 @@ export function luyiTables(roads,crossings){
     const marks=laneMarks(r);
     // On the west parking aisle the angled bays project inside the
     // mapped road width. Leave room for bumpers beside the first crest.
-    const half=id===48?3.5:id===18?3:width/2-.7;
     for(const [d,X,Z] of stations){
+      // The painted triangles beside the 月明轩 shelter reach the edge
+      // of both lanes, much closer to the kerbs than the other tables.
+      const yue=id===20&&d===511.5;
+      if(yue&&!yueLoop(r))continue;
+      const half=yue?3.54:id===48?3.5:id===18?3:width/2-.7;
       if(d+1.5>r.len||r.L.some(a=>Math.abs(a-d)<1.5))continue;
       const [x,z,tx,tz]=at(r,d);
       if(Math.hypot(x-X,z-Z)>.085)continue;
@@ -80,7 +89,7 @@ export function luyiTables(roads,crossings){
       // lane. At the east lake junction 4 m centre spacing leaves
       // 4 - .94 - 1.60 = 1.46 m clear between the painted edges.
       if(crossings.some(([a,b,R])=>{
-        if((id===622&&d===763.5||id===6||id===4||id===48||id===705||id===620)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
+        if((yue||id===622&&d===763.5||id===6||id===4||id===48||id===705||id===620)&&R===width/2&&Math.abs((a-x)*tz-(b-z)*tx)<.01)
           return Math.abs((a-x)*tx+(b-z)*tz)<(id===620?4:4.1);
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;

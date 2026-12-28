@@ -3,9 +3,24 @@
 const up=[0,1,0],grey=[.339,.316,.283],border=[.212,.188,.157];
 const white=[.853,.839,.812],pale=[.642,.613,.565];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-function crest({box,ground,buf},x,z){
-  // Rounded parapet on the garden marker, a stepped surround and a
-  // small inset bronze rosette. Its motif is not legible in the photo.
+// Raised numerals on the inset bronze plates. The numeral at 3座 is
+// unobstructed. The other two follow the same lettering convention.
+const strokes=[
+  [[0,.48],[.22,.393],[.292,.183],[.292,-.189],[.214,-.394],[0,-.48],[-.214,-.394],[-.292,-.189],[-.292,.183],[-.22,.393],[0,.48]],
+  [[-.205,.273],[.04,.458],[.04,-.447],[-.215,-.447],[.276,-.447]],
+  [[-.285,.251],[-.197,.417],[.04,.478],[.236,.389],[.281,.186],[.216,.009],[-.283,-.448],[.301,-.448]],
+  [[-.269,.286],[-.166,.436],[.106,.464],[.251,.34],[.231,.134],[.044,.011],[-.092,.011],[.044,.011],[.258,-.096],[.284,-.28],[.154,-.436],[-.111,-.452],[-.272,-.31]]
+];
+export function digit(batch,n,point,colour){
+  const line=strokes[n];
+  for(let i=1;i<line.length;i++){
+    const [x,y]=line[i-1],[u,v]=line[i],len=Math.hypot(u-x,v-y);
+    const a=(u-x)/len,b=(v-y)/len,w=.061;
+    const p=(d,t)=>point(x+a*d-b*t,y+b*d+a*t);
+    batch.quad(p(-.018,-w),p(len+.018,-w),p(len+.018,w),p(-.018,w),[0,0,1],uv,colour);
+  }
+}
+export function crest({box,ground,buf},x,z,n=1){
   const y=ground(x,z),B=buf('plain',x,z);
   const face=(s,h,d)=>[x+s,y+h,z+d];
   const trim=(w,h,d,col)=>{
@@ -32,8 +47,9 @@ function crest({box,ground,buf},x,z){
   for(let j=0;j<12;j++){
     const a=j*Math.PI/6;
     rosette.quad(ray(a-.19,.047),ray(a-.093,.179),ray(a+.093,.179),ray(a+.19,.047),
-      [0,0,1],uv,[.724,.483,.182]);
+      [0,0,1],uv,[.326,.254,.172]);
   }
+  digit(rosette,n,(u,v)=>face(.329*u,.87+.329*v,.246),[.965,.537,.151]);
 }
 
 export function oneGarden(W,items){

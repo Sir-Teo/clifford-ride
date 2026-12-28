@@ -6,6 +6,7 @@ import * as W from '../world.js';
 import {roadIndex,seg} from '../navigation.js';
 import {bladeAxis,bladeGeometry,paintBlade,pinyin,signSites,streetSigns} from '../street-signs.js';
 import {cuiyiSixteen} from '../cuiyi-sixteen.js';
+import {cuiyiFifteen} from '../cuiyi-fifteen.js';
 
 test('blades track either travel direction with east or south on the front right',()=>{
   for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.8,.6],[-.6,-.8]]){
@@ -76,14 +77,45 @@ test('posts include both ends of 湖景路 and stay off the carriageway',()=>{
   W.prepRoads();
   const {roadH}=roadIndex(W.roads);
   const sites=signSites(W.roads,roadH);
-  assert.equal(sites.length,441);
+  assert.equal(sites.length,440);
   assert.equal(sites.filter(s=>s.name==='湖景路').length,2);
   const names=new Set(signSites(W.roads,roadH,fuxiangName).map(s=>s.name));
   for(const n of ['福祥八街','福祥十街','福华十一街'])assert.ok(names.has(n),n);
-  console.log('Plates with pinyin',sites.filter(s=>pinyin(s.name)).length);
+  assert.equal(sites.filter(s=>pinyin(s.name)).length,410);
   for(const {x,z,name} of sites){
     assert(W.roads.some(r=>r.n===name));
     for(const [a,b,q] of roadH.get(x,z))if(q.c<8)assert(seg(x,z,a,b)[0]>=q.w/2+.5);
+  }
+});
+
+test('十五街 keeps one east name plate and shows the red disc to traffic from 祈福大道',()=>{
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const {roadH}=roadIndex(W.roads),r=W.roads[597],ring=W.pts(W.D.estate[0]);
+  const sites=signSites([r],roadH);
+  assert.equal(sites.length,1);
+  assert.ok(sites[0].x>90&&!sites[0].meadows);
+  assert.equal(signSites([{...r,p:r.p.with(4,[0,-432])}],roadH).length,2);
+  for(const compact of [true,false]){
+    const metal=new W.Buf(),posts=[],bars=[];
+    cuiyiFifteen({...W,tops:[],cyl(){},drawDrain(){},buf:()=>metal,
+      solid(x,z){if(x< -119)posts.push([x,z])},
+      box(m,x,y,z,w,h,d,c,a){if(c==='#fffaf1')bars.push({x,y,z,w,h,a})}},compact);
+    assert.deepEqual(posts,[[-120,-427.9]]);
+    const [[x,z]]=posts;
+    assert.ok(W.inside(ring,x,z)&&W.roadGap(x,z)>.65);
+    assert.equal(bars.length,1);
+    const bar=bars[0];
+    assert.ok(bar.x<x&&bar.z===z&&bar.w>.6&&bar.h>.12&&Math.sin(bar.a)===-1);
+    assert.ok(bar.y-W.ground(x,z)>2.25);
+    let red=0;
+    for(let i=0;i<metal.nv;i++){
+      if(metal.C[4*i]<4*metal.C[4*i+1]||metal.P[3*i]>-120)continue;
+      assert.equal(metal.N[4*i],-127);
+      assert.ok(metal.P[3*i]>bar.x&&metal.P[3*i+1]>W.ground(x,z)+1.98);
+      red++;
+    }
+    assert.ok(red>=32);
   }
 });
 
