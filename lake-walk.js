@@ -8,6 +8,7 @@ import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {westLights} from './lake-lighting.js';
 import {sailApproach,sailFloor,clearSailWalk} from './lake-sails.js';
 import {seg,spatialHash} from './navigation.js';
+import {clearLakePaths} from './lake-path-trees.js';
 
 const smooth=T.MathUtils.smoothstep;
 const line=new T.CatmullRomCurve3([
@@ -183,7 +184,7 @@ function plantBank({buf,ground,mats,rng},level,bounds){
   }
 }
 
-export function lakePlants(items,ground,level,bounds){
+export function lakePlants(items,ground,level,bounds,roads){
   approachPlants(items,ground,(x,z)=>lakeFloor(x,z,ground,level));
   // Move existing trees out of the paving, keeping their colours and
   // random sequence elsewhere in the estate.
@@ -198,6 +199,7 @@ export function lakePlants(items,ground,level,bounds){
       if(!near(x,z-d,1.03)){t.z=z-d;break}
     }
   }
+  if(roads)clearLakePaths(items,roads,ground);
   for(const t of items)if(t.k<3&&t.y==null&&t.x>250&&t.x<310&&t.z>701&&t.z<800){
     const [a,b]=bounds.get(Math.floor(t.z));
     if(t.x>a&&t.x<b)t.y=bankFloor(t.x,t.z,ground,level)-.085;

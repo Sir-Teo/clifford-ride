@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {lakeAccess,southLakeEntry} from '../lake-access.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
+
+W.setData(data);
+W.prepRoads();
+const {roadH}=roadIndex(W.roads);
+const solids=[],items=[],lenses=[],meshes={};
+const buf=m=>meshes[m]??=new W.Buf();
+const mats={lakePave:{},lakeStone:{},lakeDownlight:{}};
+// The south shelters share these batches with the western lookout.
+for(const name of ['lakePave','lakeStone'])buf(name).v(283,19,770,0,1,0,0,0,1,1,1);
+lakeAccess({ground:W.ground,lin:W.lin,items,mats,buf,V:(...v)=>new T.Vector3(...v),
+  solid:(...v)=>solids.push(v),cyl(){},beam(){},at:(...p)=>p,put:(m,g,p)=>lenses.push([m,...p]),
+  box:(m,x,y,z,w,h,d)=>{
+    assert.ok(Math.min(w,h,d)>0&&Number.isFinite(x+y+z));
+    buf(m).v(x,y,z,0,1,0,0,0,1,1,1);
+  }});
+for(const [x,z,k,s] of data.items){
+  if(x<3190||x>3400||z<8590||z>8680)continue;
+  const t={x:x/10,z:z/10,k,s:s/100};
+  southLakeEntry(t);
+  if(k===4||k===3)items.push(t);
+}
+for(const {k,x,z} of items)solids.push(k===4?[x,z,2.4,5.2]:[x,z,.24,.24]);
+
+test('both paths clear the piers, seats, lamps and cars, including the turn under the gable',()=>{
+  function clear(x,z,half){
+    for(const [X,Z,w,d] of solids)
+      assert.ok(Math.abs(x-X)>w/2+half||Math.abs(z-Z)>d/2+half,[x,z,X,Z].join());
+  }
+  for(const [id,length] of [[718,65],[713,32]]){
+    for(let d=0;d<=length;d+=.1){
+      const [x,z]=W.at(W.roads[id],d);
+      clear(x,z,1);
+    }
+  }
+  for(let z=822.8;z>815;z-=.1)clear(329.9,z,1.28);
+  for(let x=329.7;x<354;x+=.1)clear(x,835.55,1.28);
+});
+
+test('two nose-out parking positions leave the street and palm beds clear',()=>{
+  const cars=items.filter(t=>t.k===4);
+  assert.equal(cars.length,2);
+  assert.ok(cars.some(t=>t.x<329)&&cars.some(t=>t.x>329));
+  for(const {x,z,s} of cars){
+    assert.equal(s,0);
+    assert.ok(!blocksTravelLane(x,z,roadH,s));
+    assert.ok(W.roadGap(x,z)>2.6);
+    for(const [u,v,k] of data.items){
+      if(k>3||Math.abs(u/10-x)>5||Math.abs(v/10-z)>6)continue;
+      const t={x:u/10,z:v/10,k};
+      southLakeEntry(t);
+      assert.ok(Math.abs(x-t.x)>1.4||Math.abs(z-t.z)>2.67);
+    }
+  }
+});
+
+test('the five-globe standard and two path lights illuminate only the new vertices',()=>{
+  assert.equal(lenses.length,7);
+  assert.ok(lenses.every(([m,x,y,z])=>m==='lakeDownlight'&&y>W.ground(x,z)+3));
+  const g=meshes.lakePave;
+  for(const batch of [g,meshes.lakeStone]){
+    assert.equal(batch.C[3],65535);
+    const light=batch.C.slice(4,batch.nv*4).filter((v,i)=>i%4===3);
+    assert.ok(light.some(v=>v>1000)&&light.some(v=>v<350));
+  }
+  for(let i=1;i<g.nv;i++){
+    const [x,y,z]=g.P.slice(i*3,i*3+3),h=y-W.ground(x,z);
+    assert.ok(h>.11&&h<.16);
+    if(z<827)assert.ok(h>.13);
+  }
+});

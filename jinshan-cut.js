@@ -57,3 +57,29 @@ export function mergeGrade(data,{H,nx,step},bounds){
     }
   }
 }
+
+// 金山大道西 runs on the reservoir embankment. In the source height
+// grid the water and the lower motorway are averaged into this road.
+// Fit only the shelf carrying the local lanes. Fade into the old grade
+// on approach and leave the motorway's separate alignment in place.
+export function reservoirShelf(data,{H,nx,step},bounds){
+  const path=data.roads[239]?.[5];
+  if(step!==12||nx!==392||bounds[0]!==-2350||bounds[2]!==-1900||
+    path?.join()!=='8002,-17569,8220,-17964,8497,-18440,8659,-18678,8832,-18884,8953,-19000')return;
+  for(let j=0;j<13;j++){
+    const z=bounds[2]+j*step;
+    let k=2;
+    while(k+2<path.length&&path[k+1]/10>z)k+=2;
+    const dx=(path[k]-path[k-2])*.1,dz=(path[k+1]-path[k-1])*.1;
+    const u=path[k-2]/10+dx*(z-path[k-1]/10)/dz;
+    const rise=clamp((-z-1756.9)/42);
+    for(let i=Math.floor((u-bounds[0])/step)-3;i<=(u-bounds[0])/step+3;i++){
+      const across=(bounds[0]+i*step-u)*Math.abs(dz)/Math.hypot(dx,dz);
+      const weight=clamp((23-Math.abs(across))/8);
+      if(!weight)continue;
+      const target=7.19-.16*rise+.003*Math.max(0,-z-1806)-.012*across;
+      const index=j*nx+i;
+      H[index]=mix(H[index],target,weight*clamp((-z-1744)/15));
+    }
+  }
+}

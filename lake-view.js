@@ -110,9 +110,8 @@ function westLawn({items,box},level){
       box('hedge',i,level+.37,end(i)+1.77,4.57,h,2.46,'#899379',yaw);
     }
   }
-  // Keep the small hip roofs beside the promenade clear of trunks.
-  const southZ=(x,z)=>Math.abs(x-437.5)<4?Math.min(z,814.9):
-    Math.abs(x-329)<4.6?Math.min(z,813.9):z;
+  // Keep the small roofs and the narrow path behind them clear of trunks.
+  const southZ=(x,z)=>Math.abs(x-437.5)<4?Math.min(z,814.9):z;
   // Keep the line of sight between the two close trees. The far row
   // screens the tower bases but leaves the two shelters open.
   items.push({x:410.1,z:817.71,k:0,s:1.86,stretch:.84,crown:0,c:[.51,.61,.52]},
@@ -139,15 +138,18 @@ function westLawn({items,box},level){
     items.push({x,z,k:0,s:1.41+.42*Math.sin(1.7*j),stretch:.92,
       azimuth:j*2.4,crown:0,c:[.42,.49,.4]});
   }
+  const southBeds={1:[328.3,811.56],2:[335.96,815.39],25:[503.5,820],
+    28:[525.4,818.35],30:[540,819.4]};
   for(let j=0;j<32;j++){
-    const x=321+j*7.3;
+    const [x,z]=southBeds[j]??[321+j*7.3,818+Math.sin(j*2.1)*3];
     if(Math.abs(x-384)<11)continue;
-    items.push({x,z:southZ(x,818+Math.sin(j*2.1)*3),k:0,s:1.72+.31*Math.cos(j*.7),growth:1.09,c:[.43,.59,.53]});
+    items.push({x,z:southZ(x,z),k:0,s:1.72+.31*Math.cos(j*.7),growth:1.09,c:[.43,.59,.53]});
   }
+  const eastBeds={9:[581.73,742.74],13:[580.53,768.16]};
   for(let j=0;j<19;j++){
-    const z=690+j*5.86;
+    const [x,z]=eastBeds[j]??[j>=16?579:585+Math.sin(j*1.3)*5,690+j*5.86];
     if(z>784)continue;
-    items.push({x:z>782?579:585+Math.sin(j*1.3)*5,z,k:0,s:1.93+.41*Math.cos(j*1.51),growth:1.14,c:[.47,.62,.56]});
+    items.push({x,z,k:0,s:1.93+.41*Math.cos(j*1.51),growth:1.14,c:[.47,.62,.56]});
   }
 }
 

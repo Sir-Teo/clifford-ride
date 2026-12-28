@@ -204,15 +204,18 @@ export function yihuJunction(site){
     }
   }
   const green=['#666e37','#76763e','#49582d'];
-  for(let j=0;j<=27;j++){
-    const x=244.82+j*.93,z=861.64-.015*j*j;
-    const y=ground(x,z);
-    box('plain',x,y-.08,z,1,.197,1.012,'#968c78');
-    box('hedge',x,y+.11,z,1.04,.43,1.014,green[j%3]);
+  // Keep both arms of the palm border but break the kerb and hedge
+  // at the path to the circular garden. Set the blocks on the tangent.
+  for(let j=0;j<28;j++){
+    const step=j<12?10.52/12:11.1/16,t=j<12?(j+.5)*step:15.9+(j-11.5)*step;
+    const x=244.82+t*.93,z=861.64-.015*t*t;
+    const y=ground(x,z),length=step*Math.hypot(.93,.03*t),yaw=Math.atan2(.03*t,.93);
+    box('plain',x,y-.08,z,length+.024,.197,1.012,'#968c78',yaw);
+    box('hedge',x,y+.11,z,length+.06,.43,1.014,green[j%3],yaw);
     items.push({x,z:z+.07,k:2,s:.77,azimuth:j,c:j%3?[1.06,1.26,.72]:[1.24,.51,.34]});
   }
   for(const x of [249.3,256.8,266.4]){
-    const z=859.16-.014*(x-244.82)**2;
+    const z=859.16-.014*(x-244.82)**2-(x===256.8?.7:0);
     items.push({x,z,k:1,s:1.17,azimuth:x,stretch:1.2});
     solid(x,z,.27,.27);
   }

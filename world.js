@@ -126,9 +126,14 @@ import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
 import {sealedRepair,asphaltPatch,streetFinish,streetTints,walkU,walkWear,roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
+import {lakeWall,isLakeClimb} from './lake-climb.js';
+import {pathBends} from './path-bends.js';
+import {clearCrests} from './road-relief.js';
+import {causewayBanks} from './causeway-banks.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
-import {mergeGrade} from './jinshan-cut.js';
+import {jinshanBank} from './jinshan-bank.js';
+import {mergeGrade,reservoirShelf} from './jinshan-cut.js';
 import {hongfuRoute} from './hongfu-route.js';
 import {cutRamps,overCut} from './hongfu-cut.js';
 export let D, box, terr, metroSite, tunnel;
@@ -138,7 +143,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(north))))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
-  setSurface(terr,box,d.cause);
+  setSurface(terr,box,d.cause,pts(d.roads?.[713]?.[5]||[]));
   approachGrade(D,terr,box);
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(D.shan)shanBasin(terr,box,grid);
@@ -185,6 +190,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
+  reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   tunnel=hongfuRoute(D,ground);
 }
@@ -786,8 +792,9 @@ const medianEdge=(r,x,side,d)=>D.mingwang&&r.i===437&&side>0&&d>r.len-21||side<0
   r.i===188&&d>27.5&&d<376.5));
 function ribbon(m,r,cols,yo,uv,shut){
   const stations=ribbonStations(r,0,r.len),surface=m==='road'||m==='lane';
-  const batch=buf(m,...r.p[0]),first=batch.nv;
+  const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
   const path=!surface&&r.c>=8;
+  const bends=path&&pathBends(r,stations);
   const walk=path?walkU(Math.round(10*r.w)):shut?walkU(r.c===7?1:0):0;
   for(const d of stations){
     const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));
@@ -803,8 +810,11 @@ function ribbon(m,r,cols,yo,uv,shut){
       if(onGateApron(x,z)||shut(x,z,r,.9)||shut(x-tx*1.55,z-tz*1.55,r,.9)||
         shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
     }
+    const bend=bends&&bends.get(d);
     for(const [o,c,drop=0] of cols){
-      const x=q[0]-tz*o*mi,z=q[1]+tx*o*mi;
+      const fraction=.5+o/r.w;
+      const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*o*mi;
+      const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*o*mi;
       const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?o:x*uv;
       const i=batch.v(x,ground(x,z)+(y===yo?y-drop:y),z,0,1,0,u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
@@ -814,7 +824,9 @@ function ribbon(m,r,cols,yo,uv,shut){
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
   }
-  return {batch,first,stations,cols};
+  const field=(surface||path)&&!r.ramp?{grid,x0:box[0],z0:box[2],step:terr.step}:null;
+  if(field)clearCrests(batch,start,field);
+  return {batch,first,stations,cols,field};
 }
 function disc(m,x,z,R,yo,uv,c){const b=buf(m,x,z),k=b.v(x,ground(x,z)+yo,z,0,1,0,x*uv,z*uv,...c);for(let i=0;i<=12;i++){const a=i/12*Math.PI*2,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R;b.v(X,ground(X,Z)+yo,Z,0,1,0,X*uv,Z*uv,...c);if(i)b.tri(k,k+i,k+i+1)}}
 // raised kerbs, and the pavement behind them, left open where another street or a parking bay comes in
@@ -823,6 +835,8 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    // The two legs of the reservoir hairpin share the same road ID.
+    if(r.i===163&&x>=-2020.5&&x<=-2013&&z>1477&&z<1485.8)return true;
     // The west entrance crosses both edges of the access lane and
     // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
     if(D?.hospitalNorth&&roundDriveKerb(r.i,x,z))return true;
@@ -932,7 +946,7 @@ function kerbs(bays,compact){
   for(const r of roads){
     if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
     const h=r.w/2,y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
-    if(r.ramp)continue;
+    if(r.ramp||r.i===239&&r.n==='金山大道西')continue;
     streetDrains(r,shut,drawDrain,compact);
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
@@ -986,7 +1000,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668],[-1840,-6781],[-1841,-6953]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};
@@ -998,9 +1012,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   const crossings=zebraCrossings(roads);
   const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
   const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));
-  // shoulders and stone banks of the causeways
-  for(const c of cause)for(let i=1;i<c.p.length;i++){const E=j=>{const u=c.p[Math.max(0,j-1)],v=c.p[Math.min(c.p.length-1,j+1)],L=Math.hypot(v[0]-u[0],v[1]-u[1])||1;return[-(v[1]-u[1])/L,(v[0]-u[0])/L]},a=c.p[i-1],b=c.p[i],m=E(i-1),n=E(i),q=(p,e,o,y)=>[p[0]+e[0]*o,p[2]+y,p[1]+e[1]*o],w=c.w,B=buf('kerb',a[0],a[1]),k=.9+.12*Math.sin(i*2.7),S=[[0,0],[1.5,0],[1.5,1],[0,1]];
-    B.quad(q(a,m,-w,-.02),q(a,m,w,-.02),q(b,n,w,-.02),q(b,n,-w,-.02),[0,1,0],S,[.34*k,.32*k,.27*k]);for(const s of[-1,1]){const P=[q(a,m,s*w,-.02),q(a,m,s*(w+2.6),-3.6),q(b,n,s*(w+2.6),-3.6),q(b,n,s*w,-.02)];B.quad(...(s>0?P:P.reverse()),[m[0]*s*.8,.6,m[1]*s*.8],S,[.3*k,.29*k,.25*k])}}
+  causewayBanks(cause,buf,grid);
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays)paveBay(bay,gradedBays.has(bay),ground,buf);
@@ -1014,6 +1026,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
+    if(r.i===713&&isLakeClimb(r.p))lakeWall({buf,grid,lin,walls},surface);
+    if(r.i===239&&r.n==='金山大道西'&&jinshanBank({roads,buf,ground,lin,walls,at,roadY,mats,tunnel},r,surface))continue;
     if(r.s&&compact){
       // Turn down both sides of the pavement. This meets walking height
       // at lamp posts and keeps a visible riser on streets with no 3D kerb.

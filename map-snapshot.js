@@ -4,7 +4,7 @@ export function restoreMap({D,roads,walks=[],footprints,layout,terrain,box,cause
   const {h,grades,...grid}=terrain;
   grid.H=Float32Array.from(h,v=>v/20);
   for(let i=0;i<grades.length;i+=2)grid.H[grades[i]]=grades[i+1];
-  setSurface(grid,box,cause);
+  setSurface(grid,box,cause,roads[713]?.p);
   // Keep the exact road vertices. Distances are cheap to reconstruct locally.
   const mapRoads=roads.concat(walks);
   for(const r of mapRoads){

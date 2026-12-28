@@ -3,6 +3,7 @@ import {laneTarget} from './junction-path.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {fountainPaving} from './lake-fountain.js';
 import {yihuCorner,yihuVerge,yihuBrickLift} from './yihu-junction.js';
+import {southLakeEntry} from './lake-access.js';
 import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
@@ -842,6 +843,7 @@ for(let i=0;i<D.items.length;i++){
   const row=D.items[i],x=row[0],z=row[1],k=row[2],s=row[3];
   if(k===4&&occupiedByPost(x,z))continue;
   const t={x:x/10,z:z/10,k,s:s/100};
+  if(bank)southLakeEntry(t);
   if(D.academy&&k===3&&x===4039&&z===-5904){t.x=406.95;t.z=-590.49}
   if(W.tunnel&&k===3){
     if(x===5152&&z===-6059){t.x=510.6;t.z=-605.52}
@@ -904,7 +906,7 @@ martAccess(items);
 courtVerge(items);
 edgeVerge(items);
 items.push(...playPlants,...wenxing.plants);
-if(bank)lakePlants(items,ground,lakeLevel,bank);
+if(bank)lakePlants(items,ground,lakeLevel,bank,W.roads);
 items.push(...walkItems);
 clearMedianLamps(items);
 performance.mark('I-list');

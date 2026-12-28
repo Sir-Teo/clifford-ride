@@ -16,7 +16,7 @@ export function footprint(geometry){
 // Before the first render the packed street batches still have CPU arrays.
 // Index the contact points, then visit each street triangle once. This also
 // catches raised parking pads and gaps in the kerb under marked bays.
-export function parkingHeights(X,Z,scene,mats,ground){
+export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
   const n=X.length,Y=new Float64Array(n),next=new Int32Array(n);
   if(!n)return Y;
   const size=6;
@@ -58,7 +58,7 @@ export function parkingHeights(X,Z,scene,mats,ground){
           if(u<0||v<0||u+v>1)continue;
           const y=p[a+1]+u*(p[b+1]-p[a+1])+v*(p[c+1]-p[a+1]);
           // Some unrelated structures also use the paving material.
-          if(y>Y[i]&&y-base[i]<.5)Y[i]=y;
+          if(y>Y[i]&&y-base[i]<maxRise)Y[i]=y;
         }
       }
     }

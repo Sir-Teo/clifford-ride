@@ -1,17 +1,38 @@
 // Pure road and elevation queries shared by the game and the map-only build.
 import {edgeHeight} from './terrain-edge.js';
+import {reservoirGrade} from './reservoir-grade.js';
+import {lakeClimb} from './lake-climb.js';
 
-let terr,box;
+let terr,box,climb;
 export let cause=[];
-export function setSurface(terrain,bounds,causeways){
+export function setSurface(terrain,bounds,causeways,path){
+  climb=lakeClimb(path);
   terr=terrain;
   box=bounds;
   // Low causeways carry streets over water above the coarse ground grid.
-  cause=(causeways||[]).map(([w,p])=>({w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w}));
+  cause=(causeways||[]).map(([w,p])=>{
+    const bank=reservoirGrade({w,p});
+    if(bank)return {w,p,bank,x0:-2120,x1:-1500,z0:1310,z1:1590};
+    return {w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w};
+  });
 }
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export function ground(x,z){
-  let y=grid(x,z);for(const c of cause)if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1)for(let i=1;i<c.p.length;i++){const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz,t=((x-a[0])*dx+(z-a[1])*dz)/L;if(t<-.15||t>1.15)continue;const k=clamp(t,0,1);if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k)}return y}
+  let y=grid(x,z);
+  if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y);
+  for(const c of cause){
+    if(x<=c.x0||x>=c.x1||z<=c.z0||z>=c.z1)continue;
+    if(c.bank){y=Math.max(y,c.bank.height(x,z));continue}
+    for(let i=1;i<c.p.length;i++){
+      const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;
+      const t=((x-a[0])*dx+(z-a[1])*dz)/L;
+      if(t<-.15||t>1.15)continue;
+      const k=clamp(t,0,1);
+      if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k);
+    }
+  }
+  return y;
+}
 export function grid(x,z){
   const g=terr,fx=clamp((x-box[0])/g.step,0,g.nx-1.001),fz=clamp((z-box[2])/g.step,0,g.nz-1.001),i=fx|0,j=fz|0,u=fx-i,v=fz-j,H=g.H,o=j*g.nx+i;
   const a=H[o],d=H[o+1],b=H[o+g.nx],c=H[o+g.nx+1];

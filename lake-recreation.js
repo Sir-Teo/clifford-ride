@@ -1,19 +1,21 @@
 // Traced clearing outlines in tools/places.py, including the island hole
 // in the exported water polygon. Dimensions of the fittings are estimates.
 import {fountainCourt} from './lake-fountain.js';
+import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
 import {northShore} from './lake-north.js';
 import {beach} from './lake-island.js';
 export {beachWidth} from './lake-island.js';
 import {lakePlaza} from './lake-plaza.js';
 import {lakeMarina} from './lake-marina.js';
+import {segmentDistance} from './navigation.js';
 
 const ivory='#f5ecd8',stone='#ad9778',wood='#885532';
 // Hip-roofed buildings around the existing clearings. Keep the windows
 // narrower than their bays on the two small buildings by the promenade.
 function buildings({inBld,roadGap,ground,box,solid,hip}){
   for(const [x,z,w,d,yaw] of [[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13,.1],
-    [329,820,7,7.5,0],[437.5,819.5,6,6,0],[525,477,10,7,0]]){
+    [437.5,819.5,6,6,0],[525,477,10,7,0]]){
     if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;
     const y=ground(x,z),c=Math.cos(yaw),s=Math.sin(yaw);
     const part=(u,v,h,W,D,H,t,m='plain')=>box(m,x+u*c+v*s,y+h,z-u*s+v*c,W,H,D,t,yaw);
@@ -55,13 +57,14 @@ export function lakeRecreation(site,level){
   fountainCourt(site,level);
   northShore(site,level);
   southShore(site,slab);
+  lakeAccess(site);
 }
 
 // Carry the promenade on a level retaining wall. The 12 m terrain grid
 // projects into the water below the two banks before the bend at z=729.
 // Pass just outside those ridges, then rejoin the traced edge. The wall
 // ends before the doorway of the red shelter.
-export function promenadeRail({ground,beam,V,box,buf,lin},a,b,level){
+export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level){
   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;
   const n=Math.ceil(L/2.1),bank=buf('hedge',x,z),y=level+.61;
   function point(t){
@@ -69,10 +72,27 @@ export function promenadeRail({ground,beam,V,box,buf,lin},a,b,level){
     return V(x+t*dx-3.6*k,y,Z+2.85*k);
   }
   const at=(q,h)=>V(q.x,q.y+h,q.z);
+  // Near the marina the path is only 2.6 m from the coping. Narrow the
+  // planted slope there, leaving an unbroken margin by the paving.
+  const walk=roads?.[713];
+  function width(q){
+    let w=5.2;
+    if(walk)for(let j=1;j<walk.p.length;j++){
+      const d=segmentDistance(q.x,q.z,walk.p[j-1],walk.p[j]);
+      // Allow for the 20 cm transition onto the graded shoulder.
+      w=Math.min(w,d-walk.w*.5-.42);
+    }
+    return Math.max(.41,w);
+  }
   const terrain=(q,d)=>{
     const u=q.x+d*nx,v=q.z+d*nz,g=ground(u,v)+.041;
     return [u,Math.max(g,level+.51-.093*d),v];
   };
+  const row=q=>{
+    const scale=(width(q)-.28)/4.92;
+    return [.28,1.77,3.5,5.2].map(d=>terrain(q,.28+(d-.28)*scale));
+  };
+  let left=row(point(0));
   for(let i=0;i<n;i++){
     const A=point(i/n),B=point((i+1)/n);
     if(Math.hypot(A.x-562,A.z-795)<6.54)break;
@@ -81,9 +101,11 @@ export function promenadeRail({ground,beam,V,box,buf,lin},a,b,level){
     beam('plain',at(A,-.46),at(B,-.46),.73,.95,stone);
     beam('plain',at(A,.031),at(B,.031),.79,.082,'#d4c9ad');
     for(const h of [.43,.88])beam('white',at(A,h),at(B,h),.083,.082,ivory);
-    for(const [l,r] of [[.28,1.77],[1.77,3.5],[3.5,5.2]]){
-      const q=[terrain(B,l),terrain(B,r),terrain(A,r),terrain(A,l)];
+    const right=row(B);
+    for(let j=0;j<3;j++){
+      const q=[right[j],right[j+1],left[j+1],left[j]];
       bank.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.9,z*.9]),lin('#87956c'));
     }
+    left=right;
   }
 }

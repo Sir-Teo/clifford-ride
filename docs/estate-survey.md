@@ -16,6 +16,7 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 
 ## Checking the road and facade pass
 
+- [Road relief and lake access](road-relief.md) describes the terrain checks on all 1,115 lines, the eleven tight bends, the two reservoir approaches and the climb through the trees beside 祈福湖.
 - [Street finishes](road-wear.md#street-and-footway-finishes-across-the-map) covers 1,115 prepared lines, including 176 path ribbons. Surface wear is representative. Road alignment, legal direction and collision geometry are unchanged.
 - [Windows and sills](facade-detail.md) describes which window sheets and glass materials changed. A building can use several finishes. The number of materials that touch a roof cannot be summed to count buildings.
 - [青怡路](qingyi-circle.md) records two turning circles, the kettle fountain, radial parking and the apartment ends. Local photos and overheads fill a gap in the panorama survey. [View the kettle](../index.html#survey/-291/-238.2/280/7/47/1.75).

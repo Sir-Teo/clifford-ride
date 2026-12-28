@@ -103,7 +103,7 @@ test('actual parked fleet settles on generated street and bay surfaces',()=>{
   const carsHere=data.items.filter(t=>t[2]===4).map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
     !W.tunnel.clear(t.x,t.z)&&!cross.some(([x,z,r])=>Math.hypot(x-t.x,z-t.z)<r+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
   const scene=new T.Scene();
-  for(const key of ['road','lane','pave','kerb','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
   const surface=(x,z)=>{
     let y=0,p=0;

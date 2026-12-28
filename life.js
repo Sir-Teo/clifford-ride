@@ -110,6 +110,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Gate residents animate but their feet stay on the same static paving.
   // Cache only the nearby transforms, renewing them with the local set.
   const gateMatrices=[];
+  // Scooter candidates share the placement pool with pedestrians, but
+  // only scooters can travel between the two reservoir barriers.
+  const footRoute=q=>walk(q)&&!q.bankBarrier;
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const terminal=isTerminal(W.D?.buildings?.[38]);
   const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
@@ -121,7 +124,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const a=near[r()*near.length|0];
       if(!a)break;
       const [X,Z,road,d]=a;
-      if(o.rider?!roll(road):o.chat&&!road.s)continue;
+      if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
       if(!o.rider&&W.tunnel&&road.i===188&&d<415)continue;
       if(Math.hypot(X-x,Z-z)<min)continue;
       if(junction&&!o.rider){
@@ -205,7 +208,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(o.v>signalLimit)o.v=signalLimit;
         const step=o.v*dt;
         const crossing=!o.rider&&zebras.update(o,dt,step,veh,all,bike);
-        if(!crossing&&!advance(o,step,o.rider?roll:walk,r)){
+        if(!crossing&&!advance(o,step,o.rider?roll:footRoute,r)){
           zebras.release(o);
           o.r=null;o.x=null;continue;
         }

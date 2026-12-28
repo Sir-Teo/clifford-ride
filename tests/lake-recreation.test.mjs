@@ -64,7 +64,15 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
   const full=draw(false),compact=draw(true);
   for(const k of ['houses','poles','posts','feet','walls'])assert.deepEqual(compact[k],full[k]);
   assert.ok(compact.pixels<64000&&compact.pixels<full.pixels*.42);
-  assert.equal(full.houses.length,6);
+  // Five enclosed buildings remain. The two open shelters by the south
+  // court have their own pitched tile meshes with a clear path below.
+  assert.equal(full.houses.length,5);
+  for(const {buffers:{tile}} of [compact,full]){
+    for(const [x,z] of [[329.9,818.3],[336.95,835.55]]){
+      assert.ok(tile.P.slice(0,tile.nv*3).some((v,j)=>j%3===0&&Math.abs(v-x)<.01&&
+        Math.abs(tile.P[j+2]-z)<4&&tile.P[j+1]>W.ground(x,z)+5));
+    }
+  }
   assert.equal(full.feet.length,68);
   for(const s of dockRows)for(const t of dockFingers)for(const sign of [-1,1]){
     const [x,z]=pierPoint(s+sign*4.44,t);

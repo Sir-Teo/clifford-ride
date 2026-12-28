@@ -1,0 +1,184 @@
+// South court and the two red roofs visible from 环湖南路. See
+// docs/lake-access.md for the May 2017 views and the limits of the fit.
+import {bakeGardenLight} from './garden-lighting.js';
+import {SphereGeometry} from './lib/three.module.min.js';
+
+const entry=329.3,westBay=325.73,eastBay=332.87;
+const cream='#f3dcab',ochre='#d2ac76',foot='#9b7454',terra='#ac5235',iron='#353634';
+
+// Keep the surveyed car and street lamp. The parking spaces here are
+// nose-out and the roadway light stands beside the palm at the end.
+export function southLakeEntry(t){
+  const {x,z,k}=t;
+  if(z<859.8||z>867||x<323.8||x>335)return;
+  if(k===4&&x===329.1&&z===866.7){t.x=westBay;t.z=862.85;t.s=0}
+  if(k===3&&x===329.4&&z===865.1)t.x=323.12;
+  if(k<3)t.x=x<entry?323.48-(x-323.8)*.63:335.12+(335-x)*.63;
+}
+
+// The near saddle roof is open below a cream triangular gable. The long
+// shelter has a hipped end and a ridge parallel to the sand court.
+function roof({box,beam,V,buf,lin},x,y,z,w,d,h,hip){
+  const tile=buf('tile',x,z),plaster=buf('plain',x,z);
+  const a=w/2,b=d/2,r=b-hip;
+  const point=(u,v,H=0)=>[x+u,y+H,z+v];
+  const sloping=(p,q)=>beam('plain',V(...p),V(...q),.144,.132,terra);
+  const face=(mesh,p,n,col)=>{
+    const first=mesh.nv;
+    const l=Math.hypot(...n),N=n.map(v=>v/l);
+    for(const [u,Y,v] of p)mesh.v(u,Y,v,...N,(n[0]?v:u)/2.25,(Y-y)*1.16,...col);
+    mesh.tri(first,first+1,first+2);
+    if(p.length===4)mesh.tri(first,first+2,first+3);
+  };
+  for(const s of [-1,1]){
+    const L=point(-a,s*b),R=point(a,s*b),tip=point(0,s*r,h);
+    face(tile,[point(s*a,-s*b),point(0,-s*r,h),point(0,s*r,h),point(s*a,s*b)],[s*h,a,0],[.94,.9,.84]);
+    const end=s===1?[L,R,tip]:[R,L,tip];
+    if(hip)face(tile,end,[0,hip,s*h],[.91,.87,.81]);
+    else face(plaster,end,[0,0,s],lin(cream));
+    for(const e of [L,R])sloping(e,tip);
+    box('plain',x+s*(a-.08),y-.18,z,.16,.18,d,ochre);
+    box('plain',x,y-.18,z+s*(b-.08),w,.18,.16,cream);
+  }
+  sloping(point(0,-r,h+.036),point(0,r,h+.036));
+  box('plain',x,y-.19,z,w-.26,.145,d-.26,'#b6925d');
+}
+
+function shelters(site,lights){
+  const {ground,solid,box,cyl,mats}=site;
+  const lens=mats.lakeDownlight?'lakeDownlight':'white';
+  for(const court of [false,true]){
+    const x=court?336.95:329.9,z=court?835.55:818.3;
+    const dx=court?2.18:2.76,dz=court?4.19:2.44;
+    const eave=ground(x,z)+3.52;
+    roof(site,x,eave,z,court?6.41:7.96,court?10.38:7.43,court?1.54:1.56,court?2.98:0);
+    for(const s of [-1,1]){
+      const X=x+s*dx;
+      box('plain',X,eave-.526,z,.467,.338,dz*2+.46,cream);
+      box('plain',x,eave-.531,z+s*dz,dx*2+.46,.34,.467,cream);
+      for(const v of court?[-dz,-1.93,1.93,dz]:[-dz,dz]){
+        const Z=z+v,y=ground(X,Z)+.114;
+        box('plain',X,y-.195,Z,.699,.378,.699,foot);
+        box('plain',X,y+.183,Z,.637,.12,.637,ochre);
+        box('plain',X,y+.303,Z,.527,.082,.527,cream);
+        box('plain',X,y+.385,Z,.436,eave-y-1.073,.436,cream);
+        box('plain',X,eave-.688,Z,.554,.074,.554,ochre);
+        box('plain',X,eave-.614,Z,.663,.088,.663,cream);
+        solid(X,Z,.70,.70);
+      }
+      // The raised sitting edges leave a clear crossing to the sand.
+      const seat=(x,z,w,d)=>{
+        const y=ground(x,z);
+        box('plain',x,y-.047,z,w,.538,d,ochre);
+        box('plain',x,y+.491,z,w+.058,.075,d+.058,foot);
+        solid(x,z,w+.058,d+.058);
+      };
+      if(court){
+        seat(x,z+s*dz,dx*2-.64,.495);
+        for(const j of [-1,1])seat(X,z+j*3.055,.495,1.552);
+      }else seat(X,z,.514,dz*2-.64);
+      cyl('metal',x,eave-.264,z+s*1.35,.193,.081,iron,12);
+      cyl(lens,x,eave-.28,z+s*1.35,.157,.018,'#ffefca',12);
+      lights.push([x,eave-.34,z+s*1.35]);
+    }
+  }
+}
+
+// The pale flagstones meet the original footpath, including the straight
+// ride from the western branch through the side shelter towards the net.
+function paving({ground},stone){
+  // Carry the north landing above the 718 bend, including its crown
+  // where the branches meet, then blend into the level approach.
+  const y=z=>.114+.022*Math.max(0,Math.min(1,(830-z)/3))+
+    .04*Math.max(0,Math.min(1,(z-862)/3.64));
+  const point=(x,z)=>[x,ground(x,z)+y(z),z];
+  function course(x,X,z,Z,col){
+    const p=[point(x,z),point(x,Z),point(X,Z),point(X,z)];
+    stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),col);
+  }
+  const edge=[.42,.29,.19],sand=[.86,.76,.58];
+  function terrace(x,X,z,Z){
+    const xs=[x,x+.276,X-.276,X];
+    for(let i=1;i<xs.length;i++){
+      for(let a=z;a<Z;a+=1.27)course(xs[i-1],xs[i],a,Math.min(a+1.27,Z),i===2?sand:edge);
+    }
+  }
+  terrace(326.44,333.36,815.21,823.93);
+  terrace(334.08,339.82,830.8,840.3);
+  // Follow the 70 cm drift of path 718 between the roof and the street.
+  const centre=z=>329.2+.7*(870.2-z)/47.4;
+  const cols=[-1.22,-.944,.944,1.22];
+  for(const [start,stop] of [[823.93,834.37],[834.37,836.73],[836.73,865.65]]){
+    for(let z=start;z<stop;z+=1.19){
+      const Z=Math.min(stop,z+1.19),arm=start===834.37;
+      const row=u=>cols.map(o=>point(centre(u)+o,u));
+      const a=row(z),b=row(Z);
+      for(let i=0;i<3;i++){
+        const p=[a[i],b[i],b[i+1],a[i+1]];
+        stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),i===1||arm&&i===2?sand:edge);
+      }
+    }
+  }
+  for(const [z,Z,c] of [[834.37,834.64,edge],[834.64,836.46,sand],[836.46,836.73,edge]]){
+    const p=[point(centre(z)+1.22,z),point(centre(Z)+1.22,Z),point(334.08,Z),point(334.08,z)];
+    stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),c);
+  }
+}
+
+function entrance({box,cyl,solid,beam,V,mats,put,at,ground,items},lights){
+  const glass=new SphereGeometry(.167,10,7),lens=mats.lakeDownlight?'lakeDownlight':'white';
+  function lamp(x,z,arms){
+    const y=ground(x,z),top=y+(arms?4.51:2.97);
+    cyl('metal',x,y-.09,z,.158,.56,iron,10,.111);
+    cyl('metal',x,y+.47,z,.079,top-y-.47,iron,10,.054);
+    solid(x,z,.31,.31);
+    lights.push([x,top,z]);
+    const bulb=(X,h,Z)=>{
+      cyl('metal',X,h-.12,Z,.066,.126,iron,8,.11);
+      put(lens,glass,at(X,h+.136,Z),'#ffedc8');
+    };
+    bulb(x,top,z);
+    if(arms)for(const s of [-1,1])for(const t of [-1,1]){
+      const u=.433*s,v=.433*t;
+      beam('metal',V(x,top-.47,z),V(x+u*.73,top-.38,z+v*.73),.051,.052,iron);
+      beam('metal',V(x+u*.73,top-.38,z+v*.73),V(x+u,top-.179,z+v),.051,.052,iron);
+      bulb(x+u,top-.15,z+v);
+    }
+  }
+  lamp(335.68,861.35,true);
+  lamp(332.03,846.01,false);
+  lamp(327.43,832.15,false);
+  for(const x of [westBay,eastBay]){
+    const y=ground(x,862.86);
+    // The line of pale dots and clipped palm beds come
+    // from the parked-car side of the 2017 panorama.
+    box('pave',x,y-.065,862.86,2.87,.215,5.40,'#9b9e80');
+    for(const s of [-1,1])for(let i=0;i<10;i++)
+      box('white',x+s*1.346,y+.15,860.43+.542*i,.112,.009,.105,'#f3eee1');
+    box('hedge',x,y-.064,859.72,3.07,.821,.91,'#93a958');
+    const u=x+Math.sign(x-entry)*2.06;
+    box('hedge',u,y-.056,862.25,1.21,.764,4.67,'#8c9e53');
+    box('plain',u,y-.105,864.65,1.32,.44,.181,'#b6b19b');
+    for(let j=0;j<3;j++)
+      box('plain',u,y+.17+j*.134,865.24,.515,.134,.36,j===1?'#332e2b':'#e0ae32');
+    solid(u,865.24,.51,.36);
+  }
+  if(items)items.push({x:eastBay,z:862.85,s:0,k:4,c:[.12,.145,.17]});
+}
+
+export function lakeAccess(site){
+  const {buf,mats}=site,lights=[];
+  // The lake renderer already prepares a lit finish for the west path.
+  // Bake only the new vertices so the earlier lookout keeps its lamps.
+  const live=mats.lakePave&&mats.lakeStone;
+  const flags=buf(live?'lakePave':'pave',330,835);
+  const stone=live&&buf('lakeStone',330,835),first=flags.nv,base=stone&&stone.nv;
+  const box=(m,...p)=>site.box(m==='plain'?'lakeStone':m,...p);
+  shelters(live?{...site,box}:site,lights);
+  paving(site,flags);
+  entrance(site,lights);
+  if(live)for(const [mesh,start] of [[flags,first],[stone,base]]){
+    bakeGardenLight({P:mesh.P.subarray(start*3),N:mesh.N.subarray(start*4),
+      C:mesh.C.subarray(start*4),nv:mesh.nv-start},lights);
+  }
+}

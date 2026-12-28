@@ -1,6 +1,7 @@
 // Paint in the road mesh's own frame. UVs run across the lane and along
 // the centreline in metres. This keeps the paint on the underlying triangle
 // even at a crest where the compact mesh spans the entire road width.
+import {clearCrests} from './road-relief.js';
 import {at} from './road-surface.js';
 
 // Intersect one rectangle with the diagonal of a cell, then emit two fans
@@ -28,8 +29,8 @@ function panel(target,source,a,stride,t,T,v,V){
     for(let i=2;i<side.length;i++)target.tri(side[0],side[i-1],side[i]);
 }
 
-export function paintRect(target,{batch,first,stations,cols},a,b,l,r){
-  const n=cols.length;
+export function paintRect(target,{batch,first,stations,cols,field},a,b,l,r){
+  const n=cols.length,start=target.ni;
   let low=0,high=stations.length-1;
   while(high-low>1){
     const i=(low+high)>>1;
@@ -46,6 +47,7 @@ export function paintRect(target,{batch,first,stations,cols},a,b,l,r){
       if(V-v>1e-6)panel(target,batch.P,(first+i*n+j)*3,n,t,T,v,V);
     }
   }
+  if(field)clearCrests(target,start,field,.009);
 }
 
 // Each zebra has its own 3.2 m painted footprint. End the dashes before

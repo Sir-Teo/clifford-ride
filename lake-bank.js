@@ -14,23 +14,36 @@ export function farBank(site,level){
   // gold-panel tower. The upper outline dips towards the rotunda.
   for(const [x,z,s,h] of [
     [421,815,2.24,1.01],[430,820,2.71,.97],[447,818,2.42,.99],
-    [457,821,2.33,.93],[397,817,1.47,.78],[411,815,1.81,.83],
-    [529,819,1.69,.99],[545,810,1.77,1.12],[573,808,2.48,1.04],
+    [454.84,820.64,2.33,.93],[397,817,1.47,.78],[411,815,1.81,.83],
+    [529,818.1,1.69,.99],[545,810,1.77,1.12],[573,808,2.48,1.04],
     [583,801,1.95,1.09],[597,784,2.32,1.03],[591,766,2.34,1.11],
     [589,719,2.15,.98],[575,738,1.89,.92],[596.7,789.6,2.11,1.07]
   ])tree(x,z,s,h);
 
-  // Sloping grass beneath the tower row, set back from the low stone
-  // edge and rail. Vary both height and distance from the shore.
-  for(let i=0;i<14;i++){
-    const z=714+4*i;
-    tree(569+(z-714)*.298,z,1.06+.18*Math.cos(i*1.21),.53,deep);
+  // At the narrow eastern bend the lower row crosses to the inland
+  // bank. Fit each trunk between the rail, the paving and its neighbours.
+  const lower=[[570.08,713.28],[567.67,718],[569.58,722],[571.5,726],
+    [573.41,730],[574.96,734],[576.15,738],[577.34,742],[578,746],
+    [578.65,750],[582.72,754],[583.88,758],[583.3,762],[584.5,766]];
+  for(const [i,[x,z]] of lower.entries()){
+    tree(x,z,1.06+.18*Math.cos(i*1.21),.53,deep);
   }
+  // Stagger the two denser rows on either side of the path. The crowns
+  // still overlap when viewed from the opposite bank.
+  const bend=[
+    [574.61,722.8,576.24,724.55],[576.56,726.76,572.68,728.51],
+    [578.48,730.72,579.07,732.47],[575.85,735.22,576.23,736.43],
+    [581.65,738.64,581.33,740.39],[577.57,744.04,582.58,744.35],
+    [582.31,746.56,582.69,748.31],[583.05,750.52,578.69,752.27],
+    [578.3,754.48,582.35,756.23],[582.17,758.44,582.99,760.19],
+    [581.5,762.4,581.09,765.05]
+  ];
   for(let i=0;i<24;i++){
     const z=703+3.96*i;
     const x=z>783?577:z>741?581:570+(z-703)*.255;
-    tree(x+1.3*Math.sin(i*3.67),z,1.36+.37*Math.cos(i*1.88),.67,i%4?dark:olive,i%2);
-    tree(x+2*Math.cos(i*2.7),z+1.75,.94+.23*Math.sin(i*1.31),.47,deep);
+    const [u,v,U,V]=bend[i-5]??[x+1.3*Math.sin(i*3.67),z,x+2*Math.cos(i*2.7),z+1.75];
+    tree(u,v,1.36+.37*Math.cos(i*1.88),.67,i%4?dark:olive,i%2);
+    tree(U,V,.94+.23*Math.sin(i*1.31),.47,deep);
   }
   for(let i=0;i<8;i++){
     const z=712+4*i;
@@ -39,17 +52,18 @@ export function farBank(site,level){
   // Screen the rear of the arcade. Keep open water below its ten arches.
   for(const [x,z] of [[570,797],[571,804],[567,805],[563,806],[558,806],[553,807],[548,808]]){
     tree(x,z,1.69,.74);
-    tree(x+.78,z+1.5,.91,.54,deep,1);
+    tree(x===553?551.62:x+.78,z+1.5,.91,.54,deep,1);
   }
   // A dark band of leaf cover remains visible below the trunks behind
   // the shelter and the boats.
+  const thicket={0:[581.62,760.7],1:[585.04,762.59],2:[583.6,767.18],6:[576.26,785.72]};
   for(let i=0;i<11;i++){
-    const z=758+i*4.59,x=z>783?575:580;
+    const [x,z]=thicket[i]??[i>=6?575:580,758+i*4.59];
     tree(x,z,1.19+.19*Math.sin(i*3.8),.44,deep);
   }
   // Keep the view open along the southern approach to the twin peaks.
-  for(const [x,z] of [[372,815],[374.7,812.9],[374.9,817.2],[376.7,822.7],
-    [394.1,815.8],[392.84,818.1],[391.5,822.7],[396.1,816.3]])tree(x,z,.92,.56,deep);
+  for(const [x,z] of [[372,815],[374.7,812.9],[374.9,817.2],[376.7,825.04],
+    [394.1,815.8],[392.84,818.1],[391.5,825.04],[396.1,816.3]])tree(x,z,.92,.56,deep);
   // Greenery along the south bank, including the thicket which screens
   // most of the second peak and continues down to the water's edge.
   for(let i=0;i<25;i++){
