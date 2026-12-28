@@ -21,6 +21,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {street599,seventeenCut} from './cuiyi-seventeen.js';
 import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
 import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
 import {lakeviewParking} from './lakeview-parking.js';
@@ -30,7 +31,9 @@ import {qingyiSixthPlan} from './qingyi-sixth-plan.js';
 import {diewuParking} from './diewu-parking.js';
 import {hallCut} from './haiqing-hall-plan.js';
 import {clubhouseBands} from './haiqing-drive.js';
+import {haiqingWestParking,haiqingWestPavers} from './haiqing-west-parking.js';
 import {haiqingParking,haiqingAprons} from './haiqing-parking.js';
+import {haiqingGrade} from './haiqing-grade.js';
 import {kangyiParking} from './kangyi-parking.js';
 import {logisticsSite,logisticsTop} from './logistics-shed.js';
 import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
@@ -144,7 +147,7 @@ import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
 import {sealedRepair,asphaltPatch,streetFinish,streetTints,walkU,walkWear,roadProfile,roadWear,wornPaint,kerbWear,kerbstone,inlet,stormLid} from './road-wear.js';
-import {lakeWall,isLakeClimb} from './lake-climb.js';
+import {lakeWall,isLakeClimb,landingWalk} from './lake-climb.js';
 import {pathBends} from './path-bends.js';
 import {clearCrests} from './road-relief.js';
 import {causewayBanks} from './causeway-banks.js';
@@ -205,6 +208,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   }
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
+  haiqingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
   D=diewuParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
@@ -214,6 +218,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=avenueApproach(D);
   D=kangyiParking(D,gradedBays);
   D=haiqingParking(D,gradedBays);
+  D=haiqingWestParking(D,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
@@ -769,12 +774,12 @@ export function prepRoads(overlay=junctions){
   roads.length = 0;
   D.roads.forEach((r, i) => {
     const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
-    const raw=pts(i===576&&D.cuiyiEast?path576(line):line);
+    const raw=pts(i===576&&D.cuiyiEast?path576(line):i===599?street599(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
-    const p = r[0]===7 ? gardenRoad(raw) : raw;
+    const p = r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw;
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
@@ -813,7 +818,10 @@ function ribbonStations(r,a,b){
   if(r.i===191)for(let d=147;d<163;d++)if(d>a&&d<b)st.add(d);
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
   // End the handrail at the lookout return, clear of the open bay.
-  if(r.i===713&&isLakeClimb(r.p)&&a<358.6&&b>358.6)st.add(358.6);
+  if(r.i===713&&isLakeClimb(r.p)){
+    const lip=r.L[10]-.96;
+    if(a<lip&&b>lip)st.add(lip);
+  }
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
 // On 鸿福路 the two inner edges face a retaining wall and planting beds.
@@ -869,6 +877,7 @@ export function kerbCuts(bays){
   const shut=(x,z,r,g)=>{
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
     if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
+    if(seventeenCut(x,z,r.i))return true;
     if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.avenueApproach&&avenueCut(x,z,r.i))return true;
@@ -1060,6 +1069,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const bay of bays){
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
+    if(D.haiqingWestPavers?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,[m,finish]=streetFinish(r);

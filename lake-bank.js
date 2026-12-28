@@ -56,7 +56,7 @@ export function farBank(site,level){
   }
   // A dark band of leaf cover remains visible below the trunks behind
   // the shelter and the boats.
-  const thicket={0:[581.62,760.7],1:[585.04,762.59],2:[583.6,767.18],6:[576.26,785.72]};
+  const thicket={0:[581.62,760.7],1:[585.04,762.59],2:[583.6,767.18],6:[577.88,785.72]};
   for(let i=0;i<11;i++){
     const [x,z]=thicket[i]??[i>=6?575:580,758+i*4.59];
     tree(x,z,1.19+.19*Math.sin(i*3.8),.44,deep);

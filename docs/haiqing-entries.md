@@ -4,7 +4,7 @@
 
 ## The eight homes on drive 469
 
-In the [six-row plan](haiqing-evidence.md), the entrance paths of four sections in row B and four in row C meet the same drive. Both graphics modes now use the shaped roof edges, stepped entrances, projecting bay windows and curved balcony slabs for those eight sections. The compact renderer matches the exact ordered footprint, floor count and elevation of each [survey record](../data/compact.json). It retains the original map and collision outlines. The other 66 sections keep their previous models.
+In the [six-row plan](haiqing-evidence.md), the entrance paths of four sections in row B and four in row C meet the same drive. Both graphics modes now use the shaped roof edges, stepped entrances, projecting bay windows and curved balcony slabs for those eight sections. The compact renderer matches the exact ordered footprint, floor count and elevation of each [survey record](../data/compact.json). It retains the original map and collision outlines. The same treatment extends to [18 sections west of drive 457](haiqing-service.md).
 
 Compare the [seventh exterior photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/72d05466-1861-4ad9-86f0-842d655aa36c/1400x1050.jpg?t=1) in [Fang's gallery](https://gz.esf.fang.com/loupan/2811070441/photo/) with [the eighth](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/af55f1f9-a418-4d34-8dcb-7036ddf1d4fd/1400x1050.jpg?t=1). In the first, two condensers sit one above the other on stone brackets beside a narrow window. In the second, a single row of brackets fits between two angled bays. Some of the narrow side casements pivot outwards between fixed upper and lower lights. The pale ledges continue around the corners.
 

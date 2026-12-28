@@ -72,6 +72,22 @@ node --test tests/survey-camera.test.mjs
 node tests/estate-index.cjs
 ```
 
+### Ride checks inside the estate
+
+The [western 海晴居 slope](haiqing-bank.md), [绿怡十七街 entrances](cuiyi-seventeen.md) and [landing at 祈福湖](lake-plaza.md#passing-the-corner-column) were checked from the saddle. The [bike check](../tools/estate-rides.cjs) can repeat this across the local index. Start the source game server, rebuild the index and run the following from the project root with Playwright and a local Chromium installation.
+
+```sh
+export RIDE_URL=http://127.0.0.1:8792/
+QUALITY=compact node tools/estate-rides.cjs > dist/estate/rides-compact.json
+QUALITY=full node tools/estate-rides.cjs > dist/estate/rides-full.json
+```
+
+Use `SELECT='^(457|470|599|713)$'` for a smaller set. The checker compares every selected line to the local index before reporting. It loads the actual collision geometry, switches off moving traffic and steers along the right-hand side using the bike's movement routine. It checks one direction at a time, including reverse runs on one-way lines for clearance only. Each run starts and finishes about a metre inside the end of the line. This test does not exercise every turn into another street.
+
+The first complete run after adjusting the boat landing finished 542 of 556 directions on the initial line in each graphics mode. For the other 14, the checker tried again using the same lateral adjustment as map placement. All 14 completed in both modes. These include the two lanes separated by the booth on 学院路. The JSON retains the first stopping position, nearby objects and the retry separately so a successful detour still flags the original obstruction.
+
+The separate [map approach rides](map-approaches.md) leave traffic running. Fleet placement and turns use their own random sequence, starting at the traffic state of build `0a7884a` in each mode. Adding a hedge or changing a parked car can no longer change which moving car enters a distant junction.
+
 ### Render the previews
 
 With the game available from an HTTP server at the project root, run the following after generating the index. Supply the same optional references directory in both index builds. The second build checks the identities and camera poses of all the rendered files and enables the preview controls. It leaves source records without a matching roof unillustrated.

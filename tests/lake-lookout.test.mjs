@@ -20,7 +20,7 @@ test('the lookout terrace clears the sloping bank and returns to the paved heigh
   }
   assert.ok(samples>9300);
   const r=W.roads[713];
-  for(let d=349;d<358.5;d+=.07){
+  for(let d=r.L[10]-10.56;d<r.L[10]-1.06;d+=.07){
     const [x,z,u,v]=W.at(r,d),a=x+v*1.01,b=z-u*1.01;
     assert.ok(Math.abs(lookoutFloor(a,b)-W.ground(a,b)-W.roadY(r.c))<.025);
     assert.equal(lookoutFloor(x,z),undefined);

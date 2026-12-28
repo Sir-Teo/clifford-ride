@@ -35,6 +35,7 @@ import {fitSunShadow} from './daylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.js';
 import {atKangyiDoor} from './kangyi-compact.js';
+import {cuiyiSeventeen,seventeenLift,atSeventeenDoor} from './cuiyi-seventeen.js';
 import {atCuiyiDoor,cuiyiEast,cuiyiEastLift} from './cuiyi-east.js';
 import {atQingyiDoor,qingyiDoorDetail} from './qingyi-fronts.js';
 import {qifuCrossing,crossingLift} from './qifu-crossing.js';
@@ -179,6 +180,8 @@ import {courtHeight} from './hujing-courts.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {shanBays,shanCars} from './shan-parking.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
+import {haiqingBank,haiqingCanopy} from './haiqing-bank.js';
+import {haiqingWestDrive} from './haiqing-west-drive.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
@@ -712,6 +715,7 @@ if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
 diewuCorners(compactSite(S),compact);
 if(D.cuiyiEast)cuiyiEast(compactSite(S),compact);
+walkItems.push(...cuiyiSeventeen(compactSite(S),compact));
 if(!compact)qingyiDoorDetail(compactSite(S),W.tops);
 const kangyiFront=kangyiStreets(compactSite(S),compact);
 const wenxing=wenxingHotel(compactSite(S));
@@ -729,7 +733,11 @@ qifuCrossing(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
-if(D.haiqing)haiqingHall(compactSite(S),compact);
+if(D.haiqing){
+  haiqingHall(compactSite(S),compact);
+  haiqingBank(W);
+}
+if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
 laneSky.add(W.tops,extraRoofs);
 PO.setStreetSky(laneSky.finish());
 courtEntrance(compactSite(S));
@@ -761,6 +769,7 @@ const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||f
 const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(D.haiqing){const h=hallLift(x,z);if(h)return ground(x,z)+h}
+  const streetLift=seventeenLift(x,z);if(streetLift)return ground(x,z)+streetLift;
   if(D.cuiyiEast){const h=cuiyiEastLift(x,z);if(h)return ground(x,z)+h}
   if(D.lakeviewPassage){const h=passageLift(x,z);if(h)return ground(x,z)+h}
   if(D.qifuTurn){const h=crossingLift(x,z);if(h)return ground(x,z)+h}
@@ -880,7 +889,7 @@ function keepItem(t){
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
   !(D.breeze&&(atBreezeCorner(t)||inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
-  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !luyi?.blocksItem(t) && !(compact&&(atKangyiDoor(t)||atDiewuDoor(t)||atQingyiDoor(t)||atCuiyiDoor(t))) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
+  !(D.shore&&(lakeBlocked(t)||lowBlocked(t))) && !(D.equ&&equBlocked(t)) && !(D.aqu&&aquBlocked(t)) && !(D.bqu&&bquBlocked(t)) && !(D.cqu&&cquBlocked(t)) && !(D.hujing&&hujingBlocked(t)) && !(D.shan&&shanBlocked(t,D.shan.sites)) && !(D.yue&&yueBlocked(t,D.yue.sites)) && !(D.haiqing&&haiqingBlocked(t)) && !(D.kangyi&&oldKangyiPlant(t)) && !(D.hupan&&oldHupanPlant(t)) && !gardenBlocked(t) && !blocksSchoolGarage(t) && !blocksSchoolCanopy(t) && !blocksDquPath(t) && !blocksQingyiPath(t) && !W.blocksWalkup(t) && !luyi?.blocksItem(t) && !(compact&&(atKangyiDoor(t)||atDiewuDoor(t)||atQingyiDoor(t)||atCuiyiDoor(t)||atSeventeenDoor(t))) && !(plaza&&onPlaza(t)) && !(mall&&(blocksWonderlandDoors(t)||blocksWonderlandSouth(t)||blocksWonderlandWest(t)||inFuhuaVerge(t,W.roads[245]))) &&
   !(hotel && hotelApproach(t)) && !inInfill(t) && (t.k!==4 || (!nearCrossing(t) &&
     !blocksTravelLane(t.x,t.z,roadH,t.s)));
 }
@@ -965,6 +974,7 @@ items.push(...kangyiCanopy(W,items));
 if(D.hujing)items.push(...hujingNorthPlants());
 parkStreetTrees(items,westParkItems);
 items.push(...westParkItems);
+if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
@@ -1192,6 +1202,9 @@ function bucket(x,z,mode,altitude){
   }
 }
 // traffic
+// Start the traffic stream at its pre-western-Haiqing state (0a7884a).
+// A new shrub or parked car must not reshuffle the fleet across Qifu.
+const trafficRandom=rng(compact?856992914:763005169);
 const NV=compact?10:reduced?14:26,veh=[];
 // The compact fleet shares one body. Keep the eight sound variants and
 // per-vehicle paint, lamp and wheel attributes in a single instanced draw.
@@ -1235,8 +1248,8 @@ if(compact)while(lampSizes.length<8)lampSizes.push(lampSizes[0]);
 for(let id=0;id<NV+4;id++){
   const bus=id>=NV,k=bus?(id-NV)&1:id&7;
   const batch=bus?k:id%bodies.length,i=bus?(id-NV)>>1:Math.floor(id/bodies.length);
-  veh.push({bus,i,k,batch,r:null,v:0,sp:bus?7:6+rv()*4,h:0});
-  if(!bus)vcar[batch].setColorAt(i,col.set(CAR[rv()*8|0]));
+  veh.push({bus,i,k,batch,r:null,v:0,sp:bus?7:6+trafficRandom()*4,h:0});
+  if(!bus)vcar[batch].setColorAt(i,col.set(CAR[trafficRandom()*8|0]));
 }
 // Use the same green-plate column as carPaint, including repeated instances.
 for(const f of veh)if(!f.bus){
@@ -1244,11 +1257,11 @@ for(const f of veh)if(!f.bus){
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
-function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
+function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 const laneOffset=(r,z,o)=>r===schoolRoad?carriageOffset(z,o):W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
-    let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,rv)),waitingForWalker=false;
+    let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,trafficRandom)),waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
     if(f.x!=null){
       const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
@@ -1268,7 +1281,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     f.braking=waitingForWalker || lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
     const lamp=m.geometry.attributes.brake,signal=f.braking>0?1:0;
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
-    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,rv)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
+    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,trafficRandom)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const turn=m.geometry.attributes.turn,flash=turnFlash(f,dt);
     f.flash=flash;
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}

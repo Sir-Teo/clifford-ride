@@ -13,3 +13,9 @@ The pale paving follows the terrain and rises to meet the entire 12.35 m landing
 ## Checks
 
 Run `node --test tests/lake-plaza.test.mjs tests/lake-recreation.test.mjs tests/lake-view.test.mjs`. The checks cover both routes around the pool, landing height, clearance from the two neighbouring buildings and lake outline, and the join with the ring road pavement. The eye-level comparison is from (587.45, 820.45), looking northwest at 315° with a 50° vertical field of view and a 5° downward tilt.
+
+## Passing the corner column
+
+The [overhead view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427190) shows a clear strip across the head of the pool, parallel to the face of the square roof. In the game the old route of path 713 grazed the outer corner plinth on the southwest-bound approach. The adjusted route uses the same plaza and passes between the plinths and the reflecting pool. [Look along the corrected line](https://teozeng.dev/clifford-ride/#survey/571.45/796/225/-6/69/1.85).
+
+The [two fitted points](../lake-climb.js) specify a riding line within the paving. The column bases, arches and pool have kept their original dimensions. Two nearby trees moved clear of the new line. The [pedestal test](../tests/lake-landing.test.mjs) checks lateral positions across the path against all twelve solid bases. The moving bicycle check also rides the complete walk in each direction.

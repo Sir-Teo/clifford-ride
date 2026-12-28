@@ -59,6 +59,13 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // 绿怡东路. The long straight section still meets 祈福大道.
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],[78,-461.3]);
+    // The traffic line passes north of the photo row without moving
+    // either end of 绿怡十七街.
+    if(i===599)expected.splice(1,0,[-70.8,-555.3],[-68.7,-555.5],[-66.1,-556.1],
+      [-64,-556.2],[-33.6,-556.1],[-29.4,-556.7],[-23.7,-558.1],[-20.8,-558.4],
+      [-5,-558.4],[-1.3,-557.8],[4.8,-555.5],[7.7,-554.9]);
+    // The northbound approach passes around the landing's corner post.
+    if(i===713)expected.splice(4,2,[559.4,808.5],[571.2,796.8]);
     // The Funing Road apron begins at the last mapped point. Check
     // every original point and all four driveway samples independently.
     if(i===705)expected.push([1171,226],[1170.1,240.8],[1168.4,253.1],[1167.8,267.2]);

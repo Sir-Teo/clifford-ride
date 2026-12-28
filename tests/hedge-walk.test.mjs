@@ -49,7 +49,10 @@ test('hedge collisions stay outside the path and roadway',()=>{
   assert.equal(trees.filter(t=>offset(t.x,t.z)<-3).length,5);
   assert.ok(trees.every(({x,z})=>W.roadGap(x,z)>.8));
   assert.ok(hedgeBlocked({x:-50,z:-558.35,k:0}));
-  assert.ok(!hedgeBlocked({x:-20,z:-558.21,k:0}));
+  // The bay east of the photo row relocates this verge behind the kerb.
+  assert.ok(hedgeBlocked({x:-20,z:-558.21,k:0}));
+  assert.ok(!hedgeBlocked({x:-20,z:-562.21,k:0}));
+  assert.ok(!hedgeBlocked({x:10,z:-558.21,k:0}));
 });
 
 test('pavers and plant meshes fit the batch budget and the globes flank the gate',()=>{

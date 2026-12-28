@@ -5,6 +5,8 @@ import {oppositeGate,uphillFurniture} from './hedge-walk-furniture.js';
 import {silverTrim} from './hedge-walk-car.js';
 import {nearTree,walkTree} from './hedge-walk-tree.js';
 import {hedgeSprays} from './hedge-walk-sprays.js';
+import {courtBlocked} from './cuiyi-parking.js';
+import {hasSeventeen} from './cuiyi-seventeen.js';
 import * as T from './lib/three.module.min.js';
 
 const start=-69.45,offset=3.592;
@@ -19,6 +21,7 @@ export function hedgeLook(hash,ground){
 }
 
 export function hedgeBlocked({x,z,k}){
+  if(courtBlocked(x,z,k))return true;
   // Rebuild this row below with the lower canopies framing the gap
   // of pale sky over the parked cars. Keep all trees past the bend.
   if(k===0&&x>=start&&x<start+39&&Math.abs(z-axis(x)+3.16)<.23)return true;
@@ -116,8 +119,7 @@ function wornFlags(m){
 
 const up=[0,1,0];
 function matches(roads){
-  const r=roads[599];
-  return r?.n==='绿怡十七街'&&r.w===4.6&&r.p.join()==='-84,-555.3,99.7,-554.6';
+  return hasSeventeen(roads);
 }
 
 function bracketLights(ground){
@@ -284,20 +286,20 @@ export function hedgeWalk(W){
         .028+random()*.047,.35+random()*2.4,col);
     }
   }
-  for(const [i,d] of [nearTree[0],11.41,14.9,18.44,23.4,29.42,35.88].entries()){
+  for(const [i,d] of [nearTree[0],11.41,14.9,18.44,20.17,29.42,35.88].entries()){
     const [x,z]=point(d+(i===0?.098:0),i===0?nearTree[1]-.291:5.09);
     items.push({x,z,k:0,s:i===0?.737:.772+.047*(i%3),crown:i%2?0:1,azimuth:2.17+i*2.53,
       lift:i===0?2.75:.055,stretch:i===0?.941:.927+.053*(i%3),c:[.4,.442,.378]});
   }
   for(const [d,s,stretch,crown] of [[6,.61,.89,1],[13.95,.821,1.08,1],
     [28.2,.53,.851,1],[34.4,.72,.94,0],[38,.61,.96,1]]){
-    const [x,z]=point(d,-3.21);
+    const [x,z]=point(d,d===38?-4.62:-4.25);
     items.push({x,z,k:0,s,stretch,crown,azimuth:d*1.96,c:[.61,.64,.58]});
   }
   // Photo 2 shows a swept headlamp and low silver roof in front of
   // a dark car. The next pair show their rear windows up the hill.
   for(const [d,parkModel,c] of [[4.97,2,[.232,.222,.211]],[10.1,7,[.028,.026,.031]],
-    [15.49,5,[.029,.032,.036]],[22.61,2,[.065,.062,.064]],[30.4,0,[.56,.59,.62]]]){
+    [15.49,5,[.029,.032,.036]],[28.37,2,[.065,.062,.064]],[34.03,0,[.56,.59,.62]]]){
     const [x,z]=point(d,1.36);
     items.push({x,z,k:4,parkModel,c,s:(d<15?-1:1)*Math.PI/2-.004});
   }

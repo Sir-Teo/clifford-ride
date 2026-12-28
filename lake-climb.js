@@ -8,10 +8,23 @@ const east=[[-795,18.45],[-786,18.75],[-769,19.86],[-736,22.78],
   [-707,23.96],[-694,24.13],[-670,24.13],[-647,23.8],[-626,23.8],[-612,24.36],[-605,23.57]];
 
 export const isLakeClimb=p=>p?.length===16&&p[0].join()==='329.9,822.8'&&
-  p[5].join()==='569.6,795.7'&&p[15].join()==='535.5,601.2';
+  p[15].join()==='535.5,601.2'&&
+  (p[4].join()==='557.1,808'&&p[5].join()==='569.6,795.7'||
+   p[4].join()==='559.4,808.5'&&p[5].join()==='571.2,796.8');
+
+// Pass along the pale strip between the landing threshold and the
+// reflecting pool. The original chord cuts through the corner plinth.
+export function landingWalk(points){
+  if(!isLakeClimb(points)||points[4][0]!==557.1)return points;
+  const p=points.slice();
+  p[4]=[559.4,808.5];
+  p[5]=[571.2,796.8];
+  return p;
+}
 
 export function lakeClimb(points){
   if(!isLakeClimb(points))return;
+  points=landingWalk(points);
   return (x,z,y)=>{
     // Hold the level stretch behind the landing while the same 12 m
     // cells slope down to the water. Blend back beyond the kerbs.

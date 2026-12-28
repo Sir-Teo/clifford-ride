@@ -23,33 +23,37 @@ export function cuiyiEastSite(D){
 
 let blocked=()=>false;
 export const atCuiyiDoor=t=>blocked(t);
-const owners=[50,853,869,891];
 export function compactCuiyiEast(W,tops){
-  blocked=()=>false;
-  if(!W.D.cuiyiEast||!W.D.estate?.[0]||!owners.every(i=>W.D.buildings?.[i]))return;
+  blocked=W.D.cuiyiEast?compactCuiyiPairs(W,tops,[[50,891],[853,869]],[35,115,-520,-410]):()=>false;
+}
+export function compactCuiyiPairs(W,tops,pairs,[left,right,north,south]){
+  const owners=pairs.flat();
+  if(!W.D.estate?.[0]||!owners.every(i=>W.D.buildings?.[i]))return ()=>false;
   const blocks=owners.map(i=>W.D.buildings[i]),estate=W.pts(W.D.estate[0]);
   const index=cuiyiIndex(blocks,W.roads),allowed=new Map();
-  for(const i of [0,1]){
+  for(let i=0;i<owners.length;i+=2){
     const pair=index.get(blocks[i]);
-    if(pair?.members[1]!==3-i||!pair.p.every(([x,z])=>W.inside(estate,x,z)))continue;
+    if(pair?.members[1]!==i+1||!pair.p.every(([x,z])=>W.inside(estate,x,z)))continue;
     allowed.set(pair.p.join(),{bi:owners[i],cuiyi:pair.site});
   }
   const nearby=[];
   for(const {p,lo,top,st,floors} of tops){
-    if(!p.some(([x,z])=>x>35&&x<115&&z> -520&&z< -410))continue;
+    if(!p.some(([x,z])=>x>left&&x<right&&z>north&&z<south))continue;
     const home=st===0&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...home});
   }
-  blocked=planDiewuDoors(nearby,{...W,items:W.D.items});
+  const porch=planDiewuDoors(nearby,{...W,items:W.D.items});
   const plans=nearby.filter(o=>o.walkup);
   for(const t of plans){
     const {p}=t;
     W.tops.push(t);
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     compactWalkupShell(W,t,cuiyiRoof);
-    compactWalkupGarden(W,t);
+    // The south gardens stop at the hedge walk and its staggered beds.
+    if(t.cuiyi.roadIndex!==599||t.walkup.nz>0||t.walkup.x> -30)compactWalkupGarden(W,t);
   }
   qingluDoors(plans,W);
+  return porch;
 }
 
 // Concrete cover slabs along the west kerb. Both ends meet the raised

@@ -1,6 +1,9 @@
 // 海晴居. The broad flat decks have a narrow cap of red tile that
 // steps around the bays. See docs/haiqing-evidence.md for the side view.
-export function haiqingRoof({block,quad,windowBay,point,fits,rng,lin},site){
+import {haiqingService} from './haiqing-service.js';
+
+export function haiqingRoof(env,site){
+  const {block,quad,windowBay,point,fits,rng,lin}=env;
   const {width,depth,half:h,seed,fx,fz}=site;
   const a=width/2,b=depth/2,c=a-2.1,w=1.9,back=1.68-b,front=b-2.92;
   const rand=rng(seed+376),grey=lin('#918c82'),trim=lin('#f5f1e6');
@@ -64,6 +67,7 @@ export function haiqingRoof({block,quad,windowBay,point,fits,rng,lin},site){
   // Condensers use the same instanced model as the other walk-ups.
   // Their brackets sit on cantilevered concrete shelves on each wing.
   for(const s of [-1,1]){
+    if(haiqingService(env,site,s))continue;
     const yaw=Math.atan2(s*fz,-s*fx);
     const side=(v,V,y,Y,d,col,mat='white')=>{
       const u=s*(a+d);

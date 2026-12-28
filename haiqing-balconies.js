@@ -2,6 +2,7 @@
 // occupy the recess, with a pair of canted windows on each outer wing.
 // Keep the recess depth and the pitches of the two apartments independent
 // of the direction the block faces on the estate plan.
+import {detailedHaiqing} from './haiqing-service.js';
 import {wallSeed} from './architecture.js';
 
 const glassUV=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
@@ -13,7 +14,7 @@ const uv=(w,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 export function haiqingBalconies(env,site){
   const {block,quad,point,windowBay,rng,fits}=env;
   const {width,depth,half,fx,fz,seed,foundation}=site;
-  const drive=site.lane?.i===469;
+  const drive=detailedHaiqing(site);
   const b=depth/2,a=width/2,back=-1.68,fh=2.95;
   // d is the projection beyond the back wall of the outer wings.
   const P=(x,y,d)=>[x,y,-b-d];

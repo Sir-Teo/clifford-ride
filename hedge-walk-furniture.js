@@ -1,7 +1,7 @@
 // Across the parked row in Photo 2 the tiled ridge ends in a pale
 // gable above an arch. Keep both roof slopes and a real opening at eye level.
 export function oppositeGate({box,ground,solid},point){
-  const [x,z]=point(23.25,-3.78),y=ground(x,z);
+  const [x,z]=point(23.25,-4.23),y=ground(x,z);
   const stone='#d9cfc1',lip='#e9ddce',shadow='#887e72',iron='#47463f';
   for(const s of [-1,1]){
     const a=x+s*1.38;
@@ -51,7 +51,7 @@ export function uphillFurniture({buf,ground,cyl,box,mats},point){
       b.v(x+dx,y+2.17+h*r,z+u*r,-1,0,0,0,0,...col);
     b.tri(k,k+2,k+1);
   }
-  const [a,c]=point(38.2,-2.71),h=ground(a,c);
+  const [a,c]=point(38.2,-3.63),h=ground(a,c);
   cyl('metal',a,h-.05,c,.067,4.69,'#b9b8ab',9,.039);
   cyl('metal',a,h-.05,c,.099,.53,'#636459',9);
   box('metal',a,h+4.69,c+.58,.07,.071,1.22,'#c3c4bd',0,-.18);

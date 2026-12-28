@@ -1,5 +1,6 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
+import {courtStair,courtLandings,courtTowels} from './cuiyi-stairs.js';
 import {lvyiEave} from './lvyi-roofs.js';
 import {entranceBays} from './diewu-doors.js';
 import {dryingRack} from './diewu-elevation.js';
@@ -26,7 +27,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const cols=cells.map((c,q)=>c==='balcony'?2:luyi&&side.kind!=='side'?0:
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
-    return {cells,cols,pediment,tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,pediment,court:principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -126,6 +127,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
   for(let j=0;j<plan.cells.length;j++){
     const cell=plan.cells[j],l=j*w,r=l+w,m=l+w/2;
     if(cell==='solid')continue;
+    if(cell==='stair'&&plan.court){
+      courtLandings({Q,rail:buf('crossRail',cx,cz),P,course,panel,hi,top,m});
+      continue;
+    }
     if(cell==='stair'){
       const base=hi+(row?3.72:3.18),end=top-.34;
       const d=qing?.53:row?.45:.64;
@@ -187,6 +192,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         Q.quad(P(s,y-.19),pt(k,y-.19),pt(k,Y),P(s,Y),N,uv(),trim);
         if(f<plan.floors)R.quad(P(s,Y),pt(k,Y,-.038),pt(k,H,-.038),P(s,H),N,uv(),row?[.39,.53,.53]:[.9,.9,.9]);
       }
+      if(plan.court&&bi===905&&j===plan.sideDoor+1&&f===3) courtTowels(buf('white',cx,cz),pt,y);
       if(f===plan.floors||rng0()>.36)continue;
       const x=P(left,y),z=P(right,y),d=depth*.72;
       dryingRack(buf('metal',cx,cz),x[0],x[2],z[0],z[2],y+2.31,n,d);

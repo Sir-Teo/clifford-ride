@@ -1,3 +1,5 @@
+import {courtStair,courtCanopy} from './cuiyi-stairs.js';
+
 // One atlas for mapped Qingyi addresses. The portal render uses no generated
 // building numbers. The street prefix is the estate name on local signs.
 export function qingyiPlates(entries,g){
@@ -49,6 +51,8 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     block(0,2.92,.71,3.08,.13,1.55,white);
     if(qingyi){
       front('qingyiNumber',0,2.578,1.467,.33,.33,[1,1,1],plates.get(qingyi.address));
+    }else if(courtStair(cuiyi,e)){
+      courtCanopy({buf,x,z,pt,block,n,dx,dz});
     }else{
       buf('tile',x,z).quad(pt(-1.56,3.05,1.49),pt(1.56,3.05,1.49),pt(1.33,3.68,.02),pt(-1.33,3.68,.02),
         [nx*.394,.919,nz*.394],[[0,0],[1.6,0],[1.6,.76],[0,.76]],[1,.83,.7]);

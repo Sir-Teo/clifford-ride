@@ -31,6 +31,7 @@ import {kangyiFrontages} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {SphereGeometry} from './lib/three.module.min.js';
 import {compactKangyi} from './kangyi-compact.js';
+import {compactSeventeen} from './cuiyi-seventeen.js';
 import {compactCuiyiEast} from './cuiyi-east.js';
 import {compactHaiqing} from './haiqing.js';
 import {compactQingyi} from './qingyi-fronts.js';
@@ -124,6 +125,7 @@ export function compactGrounds(site){
   compactQingyi(e,site.tops);
   compactHaiqing(e,site.tops);
   compactCuiyiEast(e,site.tops);
+  compactSeventeen(e,site.tops);
   if(D.kangyi){
     const globe=new SphereGeometry(1,7,4);
     const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);

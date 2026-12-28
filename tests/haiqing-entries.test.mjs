@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
 import {compactHaiqing} from '../haiqing.js';
 import {haiqingBalconies} from '../haiqing-balconies.js';
+import {haiqingService,detailedHaiqing} from '../haiqing-service.js';
 import {remainingBlocks} from '../compact-grounds.js';
 import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
@@ -11,7 +12,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]);
-const sites=W.D.haiqing.sites.filter(s=>s.lane.i===469);
+const sites=W.D.haiqing.sites.filter(detailedHaiqing);
 
 function build(tops=roofs){
   const cells={},boxes=[],pane=new T.MeshStandardMaterial();
@@ -21,36 +22,48 @@ function build(tops=roofs){
   return {...e,cells,boxes};
 }
 
-test('only eight matching six-storey 海晴居 shells on 469 use the detailed compact entry',()=>{
-  const {tops,walls,boxes,cells,fits,night}=build();
-  assert.deepEqual(tops.map(t=>t.haiqing.index),[17,18,19,20,28,29,31,32]);
-  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-8);
-  assert.ok(tops.every(t=>t.haiqing.lane.i===469));
-  assert.equal(walls.length,160);
-  assert.equal(night.length,1);
-  assert.ok(cells.kyLight.nv>0&&cells.dquPane.nv>0);
-  assert.equal(cells.tile.nv,8*20*4);
-  assert.equal(cells.walkupIron.nv,8*2*5*7*4);
-  const [first]=roofs.filter(r=>remainingBlocks([r],tops).length===0);
-  const changed=structuredClone(first);
-  changed.p[0][0]+=.01;
-  assert.equal(build([changed,{...first,lo:first.lo-.1},{...first,floors:7}]).tops.length,0);
-  let vertices=0;
-  for(const {P,nv,U} of Object.values(cells)){
-    vertices+=nv;
-    assert.ok(P.subarray(0,3*nv).every(Number.isFinite));
-    assert.ok(U.subarray(0,2*nv).every(Number.isFinite));
-    for(let i=0;i<nv;i++)assert.ok(W.inside(estate,P[3*i],P[3*i+2]));
-  }
-  assert.ok(vertices<66000);
-  assert.ok(boxes.length<2100);
-  for(const [,x,,z,w,h,d,,yaw] of boxes){
-    assert.ok(w>0&&h>0&&d>0);
-    for(const i of [-.5,.5])for(const j of [-.5,.5])
-      assert.ok(W.inside(estate,x+i*w*Math.cos(yaw)+j*d*Math.sin(yaw),z+j*d*Math.cos(yaw)-i*w*Math.sin(yaw)));
-  }
-  for(const [kind,x,,z] of fits)assert.ok(kind===3&&W.inside(estate,x,z)&&W.roadGap(x,z)>.5);
+test('only the 26 matching 海晴居 roofs on drives 469–472 use the physical geometry',()=>{
+  const {tops}=build();
+  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-26);
+  assert.deepEqual(tops.filter(t=>t.haiqing.lane.i===469).map(t=>t.haiqing.index),[17,18,19,20,28,29,31,32]);
+  assert.deepEqual(tops.filter(t=>t.haiqing.lane.i!==469).map(t=>t.haiqing.index),
+    [0,1,2,3,4,5,13,14,15,16,24,25,26,27,37,38,39,40]);
 });
+
+for(const [drives,n,limit,maxBoxes] of [[[469],8,66000,2100],[[470,471,472],18,151000,5300]]){
+  test('all 海晴居 details on '+drives.join(', ')+' stay in the estate and off the road',()=>{
+    const selected=sites.filter(s=>drives.includes(s.lane.i));
+    const untouched=new Set(remainingBlocks(roofs,selected));
+    const picked=roofs.filter(r=>!untouched.has(r));
+    const {tops,walls,boxes,cells,fits,night}=build(picked);
+    assert.equal(tops.length,n);
+    assert.ok(tops.every(t=>drives.includes(t.haiqing.lane.i)));
+    assert.equal(walls.length,20*n);
+    assert.equal(night.length,1);
+    assert.ok(cells.kyLight.nv>0&&cells.dquPane.nv>0);
+    assert.equal(cells.tile.nv,n*20*4);
+    assert.equal(cells.walkupIron.nv,n*2*5*7*4);
+    const [first]=picked;
+    const changed=structuredClone(first);
+    changed.p[0][0]+=.01;
+    assert.equal(build([changed,{...first,lo:first.lo-.1},{...first,floors:7}]).tops.length,0);
+    let vertices=0;
+    for(const {P,nv,U} of Object.values(cells)){
+      vertices+=nv;
+      assert.ok(P.subarray(0,3*nv).every(Number.isFinite));
+      assert.ok(U.subarray(0,2*nv).every(Number.isFinite));
+      for(let i=0;i<nv;i++)assert.ok(W.inside(estate,P[3*i],P[3*i+2]));
+    }
+    assert.ok(vertices<limit);
+    assert.ok(boxes.length<maxBoxes);
+    for(const [,x,,z,w,h,d,,yaw] of boxes){
+      assert.ok(w>0&&h>0&&d>0);
+      for(const i of [-.5,.5])for(const j of [-.5,.5])
+        assert.ok(W.inside(estate,x+i*w*Math.cos(yaw)+j*d*Math.sin(yaw),z+j*d*Math.cos(yaw)-i*w*Math.sin(yaw)));
+    }
+    for(const [kind,x,,z] of fits)assert.ok(kind===3&&W.inside(estate,x,z)&&W.roadGap(x,z)>.5);
+  });
+}
 
 test('projecting leaves clear the lower lights and every AC lands on a bracket',()=>{
   for(const s of sites){
@@ -70,4 +83,37 @@ test('projecting leaves clear the lower lights and every AC lands on a bracket',
     for(const [,u,y] of fits)
       assert.ok(shelves.some(([x,h])=>Math.abs(x-u)<.001&&Math.abs(y-h-.35)<.001));
   }
+});
+
+test('eight exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
+  const detailed=[];
+  for(const s of W.D.haiqing.sites)for(const end of [-1,1]){
+    const fits=[],windows=[],shelves=[];
+    const drawn=haiqingService({
+      fits,point:(...p)=>p,quad(){},
+      windowBay:(...args)=>windows.push(args),
+      block(x,y,z,w,h,d){
+        if(Math.abs(h-.089)<.001&&Math.abs(Math.max(w,d)-.99)<.001)shelves.push([x,y+h,z,w>d]);
+      }
+    },{...s,foundation:-2},end);
+    if(!drawn)continue;
+    detailed.push(s.index);
+    const front=windows.filter(q=>q[7]===2*end);
+    assert.equal(front.length,12);
+    assert.equal(windows.filter(q=>Math.abs(q[7])===1).length,12);
+    for(let i=0;i<12;i+=2){
+      const [wide,narrow]=front.slice(i,i+2);
+      assert.ok(wide[3]>narrow[3]&&wide[2]*narrow[2]<0);
+      if(s.index===16||s.index===27)assert.equal(Math.sign(wide[2]),s.index===16?-1:1);
+    }
+    assert.ok(fits.length>=12);
+    assert.equal(shelves.filter(q=>q[3]).length,6);
+    for(const [,x,y,z] of fits){
+      assert.ok(y+.2975<17.63);
+      assert.ok(shelves.some(([u,h,v,inward])=>
+        Math.abs(x+(inward?0:end*.204)-u)<.001&&Math.abs(y-h-.35)<.001&&
+        Math.abs(z-(inward?Math.sign(z)*.204:0)-v)<.001));
+    }
+  }
+  assert.deepEqual(detailed,[0,5,13,16,24,27,37,40]);
 });

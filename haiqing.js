@@ -1,5 +1,6 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {detailedHaiqing,westHaiqing} from './haiqing-service.js';
 import {fitHaiqing} from './haiqing-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {haiqingBalconies} from './haiqing-balconies.js';
@@ -18,7 +19,8 @@ function structure({quad,block,windowBay,rng},s){
   for(const [i,[u,v]] of outline.entries()){
     const [U,V]=outline[(i+1)%outline.length],w=Math.hypot(u-U,v-V);
     const face=(y,h,c,m)=>quad(m,[[u,y,v],[U,y,V],[U,h,V],[u,h,v]],c,uv(w/3,(h-y)/3));
-    face(foundation,.12,'#bdb7ab','pave');
+    if(westHaiqing(s))face(foundation,.12,'#dddcd4','plain');
+    else face(foundation,.12,'#bdb7ab','pave');
     face(.12,17.7,w<3||v===door&&V===door?'#dfdfd7':wall,'plain');
   }
   const span=a-half;
@@ -125,7 +127,7 @@ function residence(env,s){
   haiqingRoof(local,s);
 }
 
-// Only the homes facing drive 469 use their physical bays, loggias,
+// The homes on drives 469–472 use their physical bays, loggias,
 // entry steps and tiled roof in the reduced model. Match the ordered
 // centimetre rings so we cannot hide a different compact shell.
 export function compactHaiqing(env,tops){
@@ -135,7 +137,7 @@ export function compactHaiqing(env,tops){
   const key=p=>p.flat().map(n=>Math.round(n*100)).join(',');
   const rings=new Map();
   for(const s of D.haiqing.sites){
-    if(s.lane.i!==469||!s.p.every(q=>inside(estate,...q)))continue;
+    if(!detailedHaiqing(s)||!s.p.every(q=>inside(estate,...q)))continue;
     rings.set(key(s.p),fitHaiqing(s,ground));
   }
   // Compact glass has no room atlas. Use the existing lit pane batch

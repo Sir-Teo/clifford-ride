@@ -42,6 +42,11 @@ const sites=[
   [621,'环湖西路',9,[[229.5,237.98,599.4],[298.5,237.88,668.4],
     [388.5,237.76,758.4],[478.5,237.63,848.4]]],
   [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]],
+  // 海晴居 west drive, opposite the retaining wall at section 16.
+  [457,'',7.6,[[79.5,-790.39,160.92]]],
+  // Narrow diagonal strips to the east of the stepped court and just
+  // before the approach to 绿怡东路.
+  [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],
   ...eastTables,
   // The two approaches to 绿怡南路 have different profiles. The
   // northern strip by the mart matches the three farther north.
@@ -75,7 +80,7 @@ export function luyiTables(roads,crossings){
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
       const band=!!modules||width===5.5||id===593||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?(modules??(id===6?36:22)):id===48&&z<0?11:id===5?12:Math.round(half*3.36)});
+        count:band?(modules??(id===6?36:22)):(id===48&&z<0||id===457)?11:id===5?12:Math.round(half*3.36)});
     }
   }
   return out;

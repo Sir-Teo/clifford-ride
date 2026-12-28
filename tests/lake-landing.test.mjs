@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
 import {Buf} from '../world.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {onLakePlaza} from '../lake-plaza.js';
+import {landingWalk} from '../lake-climb.js';
 import {landing,landingLights} from '../lake-landing.js';
 import {pierPoint,pierAxis,pierTop,pierStation,onPier} from '../lake-pier.js';
 
@@ -65,4 +69,38 @@ test('square tile hips share the jetty axes and a downlight sits behind each of 
     near(distances[0],distances[1]);
     assert.ok(distances[0]>1.5&&distances[0]<2.2);
   }
+});
+
+test('path 713 passes between the reflecting pool and all twelve landing plinths',()=>{
+  W.setData(data);
+  W.prepRoads();
+  const walk=W.roads[713],{solids}=pavilion(),estate=W.pts(data.estate[0]);
+  assert.equal(landingWalk(walk.p),walk.p);
+  const old=W.pts(data.roads[713][5]);
+  assert.deepEqual(landingWalk(old),walk.p);
+  assert.deepEqual(old[5],[569.6,795.7]);
+  const other=old.slice(1);
+  assert.equal(landingWalk(other),other);
+  let count=0;
+  for(let d=walk.L[4];d<walk.L[6];d+=.07){
+    const [x,z,u,v]=W.at(walk,d);
+    for(const t of [-1,-.52,0,.52,1]){
+      const X=x-v*t,Z=z+u*t;
+      assert.ok(W.inside(estate,X,Z));
+      if(onLakePlaza(X,Z)){
+        const southeast=(X+Z-1357)*Math.SQRT1_2;
+        const northeast=(X-Z+233)*Math.SQRT1_2;
+        if(Math.abs(northeast)<5){
+          assert.ok(southeast>6.22&&southeast<9.6);
+          count++;
+        }
+      }
+      for(const [a,b,w,l,yaw] of solids){
+        const dx=X-a,dz=Z-b,c=Math.cos(yaw),s=Math.sin(yaw);
+        const dist=Math.hypot(Math.max(Math.abs(dx*c-dz*s)-w/2,0),Math.max(Math.abs(dx*s+dz*c)-l/2,0));
+        assert.ok(dist>.61,'steering clearance at '+[X,Z]);
+      }
+    }
+  }
+  assert.ok(count>640);
 });
