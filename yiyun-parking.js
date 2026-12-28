@@ -9,7 +9,10 @@ export const yiyunRoad=r=>r?.i===20&&r.c===5&&r.s&&r.w===7.6&&r.p[15]?.join()===
 export const yiyunPoint=(d,t)=>frame.point(d,-t);
 export function yiyunStation(x,z){
   if(x< -1116||x> -1000||z<540||z>685)return;
-  const p=frame.station(x,z,-14,54);
+  return loopStation(x,z,-14,54);
+}
+export function loopStation(x,z,lo,hi){
+  const p=frame.station(x,z,lo,hi);
   if(p)return [p[0],-p[1]];
 }
 
@@ -28,7 +31,7 @@ export const slots=[
   // unobstructed. The east row begins beyond the last landing.
   [606.98,1,[[white],[white,1],null,null,[blue],[white],[black],[grey,2]]],
   [632.15,1,[[black,2],[white],[silver],[white],[red],[silver]]],
-  [651.14,1,[[grey,2],[black],[black,2],[silver],null,[white],[black,4],[grey,2]]],
+  [651.14,1,[[grey,2],[black],[black,2],[silver],[grey,2],[white],[black,4]]],
   [677.11,1,[[white],[black,2],[blue],[silver,4],[red],[grey],[white,2],[black,2]]]
 ];
 export const pitch=2.91;
@@ -37,7 +40,7 @@ export const shoulders=slots.map(([a,s,places])=>[a,a+pitch*places.length,s]);
 // edge parallel with the upper tower rather than extending the gate axis.
 export const driveCentre=t=>613+.00775*Math.max(0,-t-29)**2;
 export const aprons=[[607.74,619.65,-11,-3.76],[608.78,617.34,-26,-11],[609.61,616.56,-50,-26],
-  [660.2,671.31,-9.64,-3.76],[662.32,669.21,-14.42,-9.64],[672.56,676.78,10.71,3.76]];
+  [660.2,671.31,-9.64,-3.76],[662.32,669.21,-14.42,-9.64]];
 function width(d,t){
   const s=Math.sign(t);
   if(t< -26)d-=driveCentre(t)-613;
@@ -72,16 +75,7 @@ export function yiyunPlan(D){
     D.roads[20][5].slice(32,52).join()!==axis.flat().map(x=>Math.round(10*x)).join())return D;
   const original=D.items.filter(([x,z,k])=>k===4&&z>5580&&z<6400&&old.includes(x));
   if(original.length!==old.length)return D;
-  const cars=[],paint=new Map();
-  for(const [d,s,places] of slots)for(const [i,place] of places.entries()){
-    if(!place)continue;
-    const a=d+(i+.5)*pitch,[x,z]=yiyunPoint(a,s*6.788);
-    const [u,v]=yiyunPoint(a+.1,s*6.788);
-    const angle=Math.atan2(z-v,u-x)+(s<0?Math.PI:0)+(place[2]?Math.PI:0);
-    const car=[Math.round(x*10),Math.round(z*10),4,Math.round(100*angle)];
-    cars.push(car);
-    paint.set(car,{yiyunBay:true,parkModel:place[1]||0,c:place[0]});
-  }
+  const {cars,paint}=loopFleet(slots,'yiyunBay');
   const replace=new Map(original.map((t,i)=>[t,cars[i]]));
   const lamps=new Map([[-10293,[594.54,-4.82]],[-10389,[631.21,4.74]],[-10632,[648.34,-4.78]],[-10702,[701.74,4.77]]]);
   for(const t of D.items)if(t[2]===3&&t[1]>5500&&t[1]<6700&&lamps.has(t[0])){
@@ -91,4 +85,18 @@ export function yiyunPlan(D){
   const items=D.items.filter(([x,z,k])=>k>1||!yiyunClear({x:x/10,z:z/10,k}))
     .map(t=>replace.get(t)??t).concat(cars.slice(old.length));
   return {...D,items,yiyunCourt:{cars,paint}};
+}
+
+export function loopFleet(rows,flag){
+  const cars=[],paint=new Map();
+  for(const [d,s,places] of rows)for(const [i,place] of places.entries()){
+    if(!place)continue;
+    const a=d+(i+.5)*pitch,[x,z]=yiyunPoint(a,s*6.788);
+    const [u,v]=yiyunPoint(a+.1,s*6.788);
+    const angle=Math.atan2(z-v,u-x)+(s<0?Math.PI:0)+(place[2]?Math.PI:0);
+    const car=[Math.round(x*10),Math.round(z*10),4,Math.round(100*angle)];
+    cars.push(car);
+    paint.set(car,{[flag]:true,parkModel:place[1]||0,c:place[0]});
+  }
+  return {cars,paint};
 }

@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {clubPlan,clubStation,clubLift,clubCut,bays,stops,entrances} from '../club-parking.js';
+import {clubStreet} from '../club-street.js';
+import {yiyunPoint as at} from '../yiyun-parking.js';
+import {breezePools,breezeLift} from '../breeze-pools.js';
+import {crescentBlocked} from '../crescent-club.js';
+import {zebraCrossings} from '../tactile.js';
+import {speedHumps} from '../speed-humps.js';
+import {obstructedParking} from '../parking-clearance.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
+
+W.setData(data);
+W.prepRoads();
+const {D,roads,ground}=W,r=roads[20],{roadH}=roadIndex(roads);
+const estate=W.pts(D.estate[0]),cars=D.clubKerb.cars;
+const solids=[],parts=[],mesh={},signs=[];
+const plants=clubStreet({...W,buf:m=>mesh[m]??=new W.Buf(),
+  box:(m,x,y,z,w,h,d)=>parts.push([x,y,z,w,h,d]),
+  cyl:(m,x,y,z,r,h)=>parts.push([x,y,z,r,h,r]),
+  sign:(...args)=>signs.push(args),solid:(...p)=>solids.push(p),
+  V:(...p)=>new T.Vector3(...p),beam:(m,a,b)=>parts.push([a.x,a.y,a.z,.035,.035,a.distanceTo(b)])});
+function check(x,z){
+  assert.ok(W.inside(estate,x,z),[x,z].join());
+  assert.ok(!breezePools.some(p=>W.inside(p,x,z)));
+}
+function open(x,z,pad,except){
+  for(const q of cars.concat(D.yiyunCourt.cars)){
+    if(q===except)continue;
+    const [X,Z,,A]=q,c=Math.cos(A/100),s=Math.sin(A/100),u=x-X/10,v=z-Z/10;
+    assert.ok(Math.abs(u*c-v*s)>1.12+pad||Math.abs(u*s+v*c)>2.52+pad,[X,Z,x,z].join());
+  }
+  for(const [X,Z,w,d,a] of solids){
+    const c=Math.cos(a),s=Math.sin(a),u=x-X,v=z-Z;
+    assert.ok(Math.abs(u*c-v*s)>w/2+pad||Math.abs(u*s+v*c)>d/2+pad,[X,Z,x,z].join());
+  }
+}
+
+test('both shuttle boxes, the cream booth and the pool walk stay on the estate side',()=>{
+  assert.equal(clubPlan(D),D);
+  const stale={...D,clubKerb:null};
+  assert.equal(clubPlan(stale),stale);
+  for(const [a,b,s] of [...bays,...stops,...entrances])for(let d=a+.01;d<b;d+=.1){
+    const p=at(d,s*5.2),[u,t]=clubStation(...p);
+    check(...p);
+    assert.ok(Math.abs(u-d)<1e-6&&Math.abs(t-s*5.2)<1e-6);
+    assert.ok(clubCut(...p,20)&&!clubCut(...p,14));
+    assert.equal(clubLift(...p),.171);
+    assert.equal(clubLift(...at(d,s*2.8)),0);
+  }
+  for(const row of parts){
+    const [x,,z,w,h,d]=row;
+    check(x,z);
+    assert.ok(row.every(Number.isFinite)&&Math.min(w,h,d)>0);
+  }
+  for(const b of Object.values(mesh)){
+    assert.ok(b.I.slice(0,b.ni).every(i=>i<b.nv));
+    for(let i=0;i<b.nv*3;i+=3){
+      check(b.P[i],b.P[i+2]);
+      assert.ok(Number.isFinite(b.P[i+1]));
+    }
+  }
+});
+
+test('all models fit the marked spaces and avoid the pool stair and the adjacent gate',()=>{
+  const blocked=obstructedParking(D.items);
+  assert.equal(cars.length,29);
+  for(const q of cars){
+    const [x,z,,a]=q,c=Math.cos(a/100),s=Math.sin(a/100);
+    assert.ok(!blocked(...q)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
+    assert.ok(!crescentBlocked({x:x/10,z:z/10,k:4,...D.clubKerb.paint.get(q)}));
+    for(const v of [-2.54,0,2.54])for(const u of [-1.137,0,1.137]){
+      const X=x/10+u*c+v*s,Z=z/10-u*s+v*c;
+      check(X,Z);open(X,Z,0,q);
+      assert.ok(W.roadGap(X,Z)>.19);
+      assert.equal(clubLift(X,Z),.171);
+      assert.ok(!D.crescent.plan.some(b=>W.inside(W.pts(b[4]),X,Z)));
+      assert.equal(breezeLift(X,Z,ground),0);
+    }
+  }
+  for(const {x,z} of plants){check(x,z);open(x,z,.19)}
+  for(let t=4;t<21.8;t+=.125)for(const d of [673.63,674.41,675.33]){
+    const p=at(d,t);
+    open(...p,.42);assert.equal(clubLift(...p),.171);
+  }
+});
+
+test('shuttle boards face the correct lane and the raised walk reaches both zebra ends',()=>{
+  assert.deepEqual(signs.slice(0,2).map(t=>t[0]),Array(2).fill(['邨巴通道','请勿泊车']));
+  for(const [i,[a,b]] of stops.entries()){
+    const [X,Z]=at((a+b)/2,0),[,x,,z,yaw]=signs[i];
+    assert.ok((X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw)>4.81);
+  }
+  const marks=zebraCrossings(roads);
+  assert.ok(marks.get(r).includes(724.5));
+  const stale={...r,p:r.p.with(22,[-1088.8,526.7])};
+  assert.ok(!zebraCrossings(roads.with(20,stale)).get(stale).includes(724.5));
+  for(let d=722.5;d<=726.5;d+=.1)for(const t of [-5.07,5.07]){
+    const p=at(d,t);
+    open(...p,.45);assert.ok(!clubCut(...p,20));
+  }
+  const hump=speedHumps(roads,roadH,[]).find(t=>t.r===r&&t.d===736.5);
+  assert.ok(hump?.table&&hump.half===3.54&&hump.count===12);
+  for(const a of [-.94,.94])for(const b of [-3.54,3.54])open(...hump.point(a,b),.12);
+});

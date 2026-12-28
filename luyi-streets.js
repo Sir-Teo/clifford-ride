@@ -27,6 +27,13 @@ export function firstPlant(t){
   return t;
 }
 
+// These twelve survey outlines share six stairs facing 绿怡南路.
+export const southSeams=[-51.4,-27.2,-5,17.2,52.3,80.8];
+export function southStair(l){
+  if(l?.roadIndex===4&&l.street==='绿怡南路')
+    return southSeams.find(x=>Math.abs(Math.abs(x-l.cx)-l.span/2)<.15);
+}
+
 export const tenthAxis=x=>-213.4+(x+129.2)*.8/227.6;
 // The south pour narrows against the last two garden walls.
 const edge=x=>3.21-.24*Math.min(1,Math.max(0,(x-37)/33));

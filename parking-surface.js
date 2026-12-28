@@ -18,10 +18,24 @@ export function paveRows(W,position,courtRows,spacing){
       B.quad(...q,up,q.map(([x,,z])=>[x*.643,z*.643]),tone);
     }
   }
+  // Fold exposed slab edges into the bank. Each end has its own grade.
+  function edge(a,b,c,e){
+    const n=Math.ceil(Math.hypot(c-a,e-b)/.58);
+    const B=buf('plain',...position((a+c)/2,(b+e)/2));
+    const at=(i,h)=>point(a+(c-a)*i/n,b+(e-b)*i/n,h);
+    for(let i=0;i<n;i++){
+      const p=at(i,.17),q=at(i+1,.17),L=Math.hypot(p[0]-q[0],p[2]-q[2]);
+      const normal=[(q[2]-p[2])/L,0,(p[0]-q[0])/L];
+      const u=at(i,-.136),v=at(i+1,-.136);
+      B.quad(u,p,q,v,normal,uv,[.239,.22,.192]);
+      B.quad(v,q,p,u,normal.map(k=>-k),uv,[.239,.22,.192]);
+    }
+  }
   const pave=(a,b,c,e)=>strip(a,b,c,e,.171,'lane',[.353,.326,.314]);
   for(const [a,s,slots] of courtRows){
     const b=a+slots.length*spacing;
     pave(a,b,Math.min(3.76*s,9.594*s),Math.max(3.76*s,9.594*s));
+    for(const d of [a,b])edge(d,s*3.77,d,s*9.594);
     const start=s>0?9.52:-9.718;
     strip(a,b,start,start+.198,.278,'plain',[.461,.436,.387]);
     for(let j=0;j<Math.ceil(b-a);j++){
@@ -55,5 +69,5 @@ export function paveRows(W,position,courtRows,spacing){
       }
     }
   }
-  return {point,strip,covers};
+  return {point,strip,covers,edge};
 }

@@ -68,7 +68,14 @@ test('The south shop roof follows the Esri footprint across the site of the form
   const south=tops[2];
   assert.equal(south.floors,1);
   assert.ok(W.inside(south.p,-1065,516.8));
-  assert.ok(south.top<35&&tops[1].top>40);
+  assert.ok(south.top>37.5&&south.top<38&&tops[1].top>40);
+  const heights=Array.from(mesh.plain.P.slice(0,mesh.plain.nv*3));
+  for(const [j,[x,z]] of south.p.entries()){
+    const target=j<2?33.77:37.06;
+    assert.ok(heights.some((X,i)=>i%3===0&&Math.abs(X-x)<.001&&
+      Math.abs(heights[i+1]-target)<.001&&Math.abs(heights[i+2]-z)<.001));
+  }
+  assert.ok(signs.some(([s])=>s==='品味生活')&&signs.some(([s])=>s==='新鲜 · 丰富'));
   assert.ok(signs.some(([s])=>s==='焖喜  Cook Well'));
   assert.ok(signs.some(([s])=>s==='你我他'));
   assert.ok(mesh.clubPosters.nv>=80);

@@ -21,12 +21,12 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 73 rubber strips and 119 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,192);
+test('all 75 rubber strips and 120 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,195);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
-  assert.equal(strips.filter(s=>s.table).length,119);
+  assert.equal(strips.filter(s=>s.table).length,120);
   const table=strips.find(s=>s.table&&s.r===W.roads[4]&&s.d===193.5);
   assert.equal(table.r,W.roads[4]);
   close(table.x,101.9,.002);
@@ -45,7 +45,7 @@ test('all 73 rubber strips and 119 painted tables clear side streets, gutters an
   assert.equal(corner.count,8);
   assert.ok(Math.abs(corner.x-619)<2);
   for(const {x,z,r,point,half,table,offset,tx,tz,d} of strips){
-    const yue=r.i===20&&(d===511.5||d===649.5||d<300);
+    const yue=r.i===20&&(d===511.5||d===649.5||d===736.5||d<300);
     if(table&&(yue||r.i===7||r.i===8||r.i===622||r.i===4||r.i===48||r.i===705||r.i===620)){
       // Same lane. The width-based exclusion radius overlaps the
       // nearest zebra even when the painted rectangles are separate.
@@ -249,7 +249,7 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
 });
 
 test('two impacts even at sprint speed, oblique angles, in reverse and at 20 Hz',()=>{
-  for(const s of [strips.find(s=>s.r.i===192&&s.d===184.5),...strips.filter(s=>s.table||s.apron||[586,588,595,597].includes(s.r.i))])
+  for(const s of [strips.find(s=>s.r.i===192&&s.d===184.5),...strips.filter(s=>s.table||s.apron||[585,586,588,595,597].includes(s.r.i))])
   for(const dt of [.05,.016])for(const speed of [1.2,5.6,11.5,-1.2])for(const angle of [0,.41]){
     const h=Math.atan2(s.tx,-s.tz)+angle;
     const hits=[],response=wheelResponse(lift,()=>hits.push(distance));
@@ -327,7 +327,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const {luyiTables}=await import('../luyi-tables.js');
   const {laneMarks}=await import('../road-markings.js');
   const all=luyiTables(W.roads,crossings);
-  assert.equal(all.length,135);
+  assert.equal(all.length,137);
   assert.deepEqual(all.filter(t=>t.r.i===4&&t.x>350).map(t=>Math.round(t.x)),[402,423,588,612,843,867,1158,1182,1242,1308]);
   assert.deepEqual(all.filter(t=>t.r.i===698).map(t=>Math.round(t.z)),[70,-95,-344]);
   assert.deepEqual(all.filter(t=>t.r.i===48).map(t=>Math.round(t.x)),[1062,1100,1127,1128,1116,1112,1136,1170,1170]);
@@ -335,6 +335,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   const stations=(id,axis='z')=>all.filter(t=>t.r.i===id).map(t=>Math.round(t[axis]));
   assert.deepEqual(stations(8),[-392,-336,-200,-71,7]);
   assert.deepEqual(strips.filter(s=>s.r.i===8&&s.z>0).map(s=>[s.d,s.table]),[[34.5,true]]);
+  assert.deepEqual(stations(585,'x'),[96]);
   assert.deepEqual(stations(586,'x'),[81]);
   assert.deepEqual(stations(588,'x'),[-115]);
   assert.deepEqual(stations(595,'x'),[82]);
@@ -348,7 +349,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(621),[599,668,758,848]);
   assert.deepEqual(stations(17),[167,287,365,506,728]);
   assert.deepEqual(stations(18),[246,327,465,669,819]);
-  assert.deepEqual(stations(20,'x'),[-668,-706,-749,-977,-1056,-857,-642,-597]);
+  assert.deepEqual(stations(20,'x'),[-668,-706,-749,-977,-1056,-1091,-857,-642,-597]);
   assert.deepEqual(stations(85),[543]);
   assert.deepEqual(stations(253),[555]);
   assert.deepEqual(stations(618,'x'),[-290]);
@@ -359,7 +360,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(599,'x'),[1,88]);
   assert.deepEqual(stations(647,'x'),[-187,-331]);
   assert.ok(strips.filter(s=>[17,18].includes(s.r.i)).every(s=>s.table));
-  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[18,18,18,18,22,36,18,18,18,18,18,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
+  assert.deepEqual(all.filter(t=>!t.table).map(t=>t.count),[18,18,18,18,18,22,36,18,18,18,18,18,...Array(16).fill(22),34,34,34,18,18,38,38,38,38]);
   const band=all.find(t=>!t.table&&t.r.i===593);
   assert.equal(band.r.n,'绿怡十街');
   assert.equal(band.diagonal,true);
@@ -490,7 +491,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,104);
+  assert.equal(rows.length,105);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);

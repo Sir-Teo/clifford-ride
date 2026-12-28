@@ -74,9 +74,9 @@ export function lakeTerraces(d,g,box){
   }
 }
 export function lakesideBlocked({x,z,k,schoolVerge}){
-  // The two parallel spaces beside 15座 lie outside the school fence but
+  // The parallel spaces beside 15座 and the guard booth lie outside the school fence but
   // inside this coarse envelope. Only their fitted rows carry this flag.
-  if(k===4&&schoolVerge&&x>709&&x<714&&z>744&&z<753)return false;
+  if(k===4&&schoolVerge&&x>705&&x<714&&z>738&&z<753)return false;
   // The generated spaces on the south lip of upper 倚湖街 extend
   // over the steep drop to the teaching wing. Keep the kerb intact.
   if(k===4&&z>641&&z<644&&x>698&&x<770)return true;

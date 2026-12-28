@@ -45,8 +45,8 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const compact of [false,true])test('inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
-  const road=W.roads.find(r=>r.n==='学院路'&&r.len>100);
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20]])
+for(const compact of [false,true])test((road.n||'半山会所')+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
   try{
@@ -69,8 +69,9 @@ for(const compact of [false,true])test('inlets stay on the '+(compact?'compact':
     }
     assert.fail('No road triangle beneath grate');
   }
-  const sides=new Set();
+  const sides=new Set(),stations=[];
   W.streetDrains(road,shut,(_,point,d,side)=>{
+    stations.push([d,side]);
     for(const u of [-.425,.425])for(const v of [.04,.59]){
       const [x,y,z]=point(u,v);
       assert.ok(Math.abs(y-pavement(x,z)-.011)<.0001);
@@ -94,5 +95,6 @@ for(const compact of [false,true])test('inlets stay on the '+(compact?'compact':
       assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.011)<1e-5);
     }
   },compact);
-  assert.equal(sides.size,2);
+  if(road.i===20)assert.deepEqual(stations,[[565.5,1],[604.5,1],[760.5,1]]);
+  else assert.equal(sides.size,2);
 });

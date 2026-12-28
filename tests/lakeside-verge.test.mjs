@@ -18,7 +18,7 @@ const cars=D.items.filter(t=>t[2]===4);
 
 test('the kindergarten and 7座 parking rows leave a continuous riding lane',()=>{
   assert.equal(yihuBend(D,new Set()),D);
-  assert.equal(D.yihuBend.size,9);
+  assert.equal(D.yihuBend.size,11);
   assert.equal(D.yihuParallel.length,5);
   const row=[...D.yihuBend].map(([a,b,h])=>{
     const car=cars.find(([x,z])=>x===a&&z===b);

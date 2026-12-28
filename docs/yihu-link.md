@@ -1,0 +1,31 @@
+# The private drive behind 倚湖湾 16座
+
+From the [brick crossing on the lake road](../index.html#survey/622/733/95/3/71/1.94), head uphill past the green notice cases and a red-rimmed mirror. Follow the [bend by the white minivan](../index.html#survey/659/742/92/8/74/1.81) to the [fork at the kindergarten](../index.html#survey/694/735/249/-6/74/1.88). Across the fork a small white booth carries the red number [56](../index.html#survey/700/738/30/2/70/1.81). Its open door faces the black and yellow strip on the [approach from 15座](../index.html#survey/703/743/330/1/76/1.81).
+
+## Two camera passes on 2 May 2017
+
+The first Baidu sequence follows 倚湖路. The second goes through the fork, along the side of 16座 and out to the lake. Views of the same parked vehicles, signs and lamps from both sides establish which branches meet.
+
+| Views | Features used |
+| --- | --- |
+| [Approach](https://map.baidu.com/@12617293.91,2610552.62,19z#panoid=09004800121705021552312359B&panotype=street), [side window](https://map.baidu.com/@12617286.23,2610556.77,19z#panoid=09004800121705021552289789B&panotype=street), [reverse view](https://map.baidu.com/@12617281.15,2610558.51,19z#panoid=09004800121705021602482509B&panotype=street) | Cream booth with a shallow hipped roof, red 56, side window and hinged door. A white hatchback stands beside it. A striped rubber hump crosses the lane. The opposite corner has a mirror, litter bin and school warning. |
+| [School road](https://map.baidu.com/@12617281.15,2610562.8,19z#panoid=09004800121705021552271179B&panotype=street), [near the gate](https://map.baidu.com/@12617276.86,2610576.0,19z#panoid=09004800121705021552242369B&panotype=street) | The school warning reads 学校路段 and 减速慢行. The no-entry disc is on the school side. The black SUV and silver saloon face away from the [kindergarten entrance](lakeside-kindergarten.md). The game sets the SUV back from the opening. Historical signage is shown without assuming present access restrictions. |
+| [Approach to the bend](https://map.baidu.com/@12617274.32,2610553.13,19z#panoid=09004800121705021602452749B&panotype=street), [white piers](https://map.baidu.com/@12617263.23,2610550.87,19z#panoid=09004800121705021602419009B&panotype=street), [silver posts](https://map.baidu.com/@12617252.16,2610547.58,19z#panoid=09004800121705021601366639B&panotype=street) | A white arrow beside the dark MPV, an amber globe lamp, pale gateposts and rounded shrubs. Small posts separate a white minivan from the walk. A red car stands beside low chains supported by yellow and black posts. |
+| [Hydrant](https://map.baidu.com/@12617245.19,2610553.22,19z#panoid=09004800121705021601326719B&panotype=street), [driveway](https://map.baidu.com/@12617236.84,2610556.26,19z#panoid=09004800121705021601306979B&panotype=street) and [mirror](https://map.baidu.com/@12617227.92,2610559.34,19z#panoid=09004800121705021601287069B&panotype=street) | A red hydrant among shrubs. The mirror stands on the apartment side. A separate descending garage ramp across the road has white retaining walls and a pair of drains. The model keeps a short apron and the drains. The descent, tunnel and garage need further survey. |
+| [Mouth of the drive](https://map.baidu.com/@12617218.17,2610560.89,19z#panoid=09004800121705021601262359B&panotype=street), [south approach](https://map.baidu.com/@12617211.27,2610553.26,19z#panoid=09004800121705021601231629B&panotype=street) and [north approach](https://map.baidu.com/@12617213.84,2610562.78,19z#panoid=09004800121705021603202849B&panotype=street) | Two green cases below a white hood. Three cars occupy the apartment side. Red brick paving continues across the main road between the two existing humps. The Baidu camera label is 环湖北路. The game's road 5 here retains its mapped name 环湖南路. |
+
+## Fit, grade and clearance
+
+The [drive](../yihu-link-plan.js) follows the eight unnamed cameras from the second sequence. Its centre line runs about 80 m between the existing roads. Near 15座 the raw camera trace comes within 0.51 m of the tower. The fitted centre line passes up to 5.1 m north of the recorded points so there is room for a 6 m carriageway and planting. A clear 5 m corridor remains more than 65 m inside the outer 祈福新邨 boundary. The [paving, parking and fixtures](../yihu-link.js) also lie within the 倚湖湾 district. Both roads retain their original routing. This driveway is rideable as a private connection without adding a road to the navigation graph.
+
+The drive climbs from about 22.8 to 30.6 m in the game. Twelve terrain samples smooth the sharp rise behind 15座. Measured over 2 m intervals on the centre line, the steepest grade drops from 27.2% to 15.8%. The highest foundation points under both towers and the school gate position stay fixed. Elevations, exact bends, setbacks, sign sizes, notice contents, vehicle colours and plant placements are estimates. The mirror surfaces use a fixed tint.
+
+The nine older parking pads ran past the fork in a continuous row. They are replaced by five spaces on 倚湖路 and six on the drive. [Tests](../tests/yihu-link.test.mjs) check the kerb openings, 2.4 × 5.2 m vehicle envelopes, school access, surface heights, paint, both terrain profiles and the booth geometry. In both compact and full, bike tests with moving traffic paused covered the private drive in both directions, turns to and from each end and both directions on roads 5 and 19.
+
+```sh
+node --test tests/yihu-link.test.mjs tests/lakeside-verge.test.mjs tests/parking-grade.test.mjs tests/speed-humps.test.mjs
+SELECT='^(5|19)$' QUALITY=compact node tools/estate-rides.cjs
+SELECT='^(5|19)$' QUALITY=full node tools/estate-rides.cjs
+```
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

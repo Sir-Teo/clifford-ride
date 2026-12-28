@@ -36,6 +36,8 @@ At [晓峰园](xiaofeng-street.md), check the climb past the entrance booth. Com
 
 Follow [the side drive by booth 129](yiyun-street.md) into 倚云居, then compare [绿怡二街 and 三街](luyi-three.md) with [the last three 倚湖湾 entrances](yihu-north.md).
 
+Ride downhill to [the two shuttle bays beside 半山会所](club-street.md), visit [the six garden gates on 绿怡南路](luyi-one.md) and [the shelter at 绿怡一街](luyi-first-stop.md), then take [the private drive behind 倚湖湾 16座](yihu-link.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

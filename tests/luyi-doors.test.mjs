@@ -7,15 +7,16 @@ import d from '../data/world.json' with {type:'json'};
 
 W.setData(d);
 W.prepRoads();
-test('each compact entrance has a tiled gable, fanlight and terrain-following approach',()=>{
+test('348 terrace doors have 342 gables, fanlights and terrain-following approaches',()=>{
   const tops=[...luyiSiteIndex(d,W).values()].map(luyi=>({luyi}));
   tops.push({}, {luyi:{type:'pair',door:{}}});
   const boxes=[],faces=[],vertices=[],triangles=[];
   const buf=m=>({get nv(){return vertices.length},quad:(...args)=>faces.push([m,...args]),
     v:(...args)=>vertices.push(args),tri:(...args)=>triangles.push(args)});
   luyiDoors(tops,{ground:W.ground,box:(...args)=>boxes.push(args),buf});
-  assert.equal(faces.filter(([m])=>m==='tile').length,348*2);
-  assert.equal(faces.filter(([m])=>m==='lobbyGlass').length,348*4);
+  assert.equal(boxes.filter(([m])=>m==='lobbyGlass').length,348);
+  assert.equal(faces.filter(([m])=>m==='tile').length,342*2);
+  assert.equal(faces.filter(([m])=>m==='lobbyGlass').length,342*4);
   for(const [,x,y,z,w,h,d,,angle] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite)&&w>0&&h>0&&d>0);
     for(const s of [-w/2,w/2])for(const t of [-d/2,d/2])

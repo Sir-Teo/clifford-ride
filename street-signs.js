@@ -8,6 +8,7 @@ import {cuiyiSouthProfile} from './cuiyi-south.js';
 import {sixteenPole} from './sixteen-sign.js';
 import {nineProfile} from './luyi-nine.js';
 import {courtPoles} from './cuiyi-signs.js';
+import {firstPlate} from './luyi-first-stop.js';
 
 // Only supply readings for recognised names. In particular, never turn a
 // route code or the contents of an OSM annotation into a guessed street name.
@@ -63,6 +64,12 @@ export function signSites(roads,index,streetName=r=>r.n){
   for(const r of roads){
     if(!r.n||r.c<=2||r.c>=8||r.len<=30)continue;
     if(cuiyiSouthProfile(r.i)?.fitted(r))continue; // surveyed traffic posts on both ends
+    const plate=firstPlate(r);
+    if(plate){
+      const [x,z]=plate;
+      sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});
+      if(r.i===585)continue;
+    }
     const court=nineProfile(r.i);
     if(court?.fitted(r)){
       for(const [x,z] of courtPoles(court))
@@ -70,6 +77,7 @@ export function signSites(roads,index,streetName=r=>r.n){
       continue;
     }
     for(const end of [false,true]){
+      if(plate&&!end)continue;
       // Only the no-entry disc stands on the shaded west verge.
       if(r.i===597&&!end&&isFifteenStreet(r))continue;
       placement: for(const d of [7,10,14,19]){

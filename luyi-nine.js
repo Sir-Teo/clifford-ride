@@ -1,5 +1,6 @@
 // 绿怡二街 to 十一街, except 十街. Fifth has the parking on the north.
 // Eleventh has a row of five-storey walk-ups on the north side.
+import {firstCut,firstGarden,firstGardens,firstLift} from './luyi-one.js';
 import {threeDetails,thirdLift} from './luyi-three.js';
 import {sixDetails} from './luyi-six.js';
 import {sevenDetails} from './luyi-seven.js';
@@ -97,7 +98,8 @@ export function luyiNineSite(D){
   return {...D,luyiNine:true,items};
 }
 export function nineLift(x,z){
-  if(x< -116||x>90||z< -251||z>24)return 0;
+  if(z>24)return firstLift(x,z);
+  if(x< -116||x>90||z< -251)return 0;
   if(x<=-111&&z>=-15&&z<=16){
     const h=thirdLift(x,z,two,three);
     if(h)return h;
@@ -107,11 +109,13 @@ export function nineLift(x,z){
   return u>=2.24&&u<=s.edge(x)?.13:0;
 }
 export function nineCut(x,z,i){
+  if(i===4||i===585)return firstCut(x,z,i);
   const s=nineProfile(i);
   return !!s&&x>=s.left&&x<=s.right&&
     ((s===two&&x<=-111)||(s===five?z<s.axis(x):z>s.axis(x))||(s===five?s.south:s.north).some(X=>Math.abs(x-X)<1.23));
 }
 export function nineGarden(x,z,X,Z){
+  if(z>40)return firstGarden(x,z,X,Z);
   return Math.min(x,X)>=-114&&Math.max(x,X)<=95&&Math.abs(z-Z)<.4&&
     (z>=-258.4&&z<=-255.2||z>=-241.6&&z<=-239.4||z>=-192.1&&z<=-189.2||z>=-175.4&&z<=-173.1||
      z>=-157.1&&z<=-155.9||z>=-142.4&&z<=-139.9||z>=-125.9&&z<=-123.3||z>=-110&&z<=-106.1||
@@ -138,7 +142,7 @@ export function luyiNine(W,compact,plans){
       s===three?[-106,-76,-44,-20.4,13.73,36.97,67.23,84.62]:
       [-109,-76.98,-53.57,-8.58,30.73,51.75,83.11];
     // Leave the five-metre west drive open across both rows of kerbs.
-    const south=s===three?[-115,-113.5,-112,...s.south]:s===five?null:s.south;
+    const south=s===two?[-114.5,-113,...s.south]:s===three?[-115,-113.5,-112,...s.south]:s===five?null:s.south;
     courtShoulder(W,{...s,south,drains});
     courtSigns(W,s);
     const arches=rows.filter(t=>t?.roadIndex===s.i).map(t=>nineCourt(t,W.ground))
@@ -153,6 +157,7 @@ export function luyiNine(W,compact,plans){
       nineDetails(W,s,arches);
     }
   }
+  items.push(...firstGardens(W,rows));
   return items;
 }
 

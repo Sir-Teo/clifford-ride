@@ -1,5 +1,5 @@
 // 半山会所. Heights in absolute metres retain the existing hillside.
-import {clubShops} from './crescent-shops.js';
+import {clubShops,shopRoof,shopRise} from './crescent-shops.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 
 const PI=Math.PI,seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)),
@@ -44,7 +44,8 @@ export function crescentModel(data){
   return {...data,crescent:{plan:roofs.map((p,i)=>[5,[2,3,1][i],1,i===1?'半山会所':'',p.flat().map(x=>Math.round(10*x)),2])}};
 }
 export const crescentCuts=[[-10924,4978],[-10912,5028]];
-export function crescentBlocked({x,z,k,yiyunBay}){
+export function crescentBlocked({x,z,k,yiyunBay,clubBay}){
+  if(k===4&&clubBay)return false;
   // Three marked spaces across the street-side edge of the old
   // rectangular reservation, south of the low club wing.
   if(k===4&&yiyunBay&&x< -1069&&z>551)return false;
@@ -79,7 +80,7 @@ function edges(p,f,close=true){
 }
 function surface(W,p,h,color,mat='plain'){
   const B=W.buf(mat,...p[0]),c=W.lin(color),isY=typeof h==='function';
-  const ids=p.map(([x,z])=>B.v(x,isY?h(x,z):h,z,...up,x*.33,z*.33,...c));
+  const ids=p.map(([x,z],i)=>B.v(x,isY?h(x,z,i):h,z,...up,x*.33,z*.33,...c));
   for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))B.tri(ids[c],ids[b],ids[a]);
 }
 function span(W,a,b,y,h,d,color,mat='plain'){
@@ -135,15 +136,26 @@ function facade(W,a,b,y,Y,tall){
   span(W,a,b,Y-.35,.36,.4,chalk);
 }
 function structure(W,p,i){
-  const lo=[28.14,27.18,25.84][i],roof=[36.44,39.63,33.77][i],top=[40.21,42.14,34.76][i];
+  const lo=[28.14,27.18,25.84][i],roof=[36.44,39.63,shopRoof][i],top=[40.21,42.14,shopRoof+shopRise+.57][i];
   edges(p,(a,b,j)=>{
     W.walls.push([...a,...b]);
     if(i===2||i===0&&j>=13&&j<25||i===1&&j===25)return;
     facade(W,i===0?b:a,i===0?a:b,lo,roof,i===1&&j<9);
   });
-  surface(W,p,roof,i===2?'#797770':brick);
-  rim(W,p,roof,.49,.2,wall);
-  rim(W,p,roof+.49,.08,.28,chalk);
+  if(i===2){
+    const corners=p.map((_,j)=>roof+(j<2?0:shopRise));
+    surface(W,p,(x,z,j)=>corners[j],'#797770');
+    edges(p,([x,z],[X,Z],j)=>{
+      const y=corners[j],Y=corners[(j+1)%4],a=Math.atan2(z-Z,X-x);
+      const tilt=Math.atan2(Y-y,Math.hypot(X-x,Z-z));
+      for(const [h,H,d,c] of [[-.062,.552,.202,wall],[.49,.08,.28,chalk]])
+        W.box('plain',(x+X)/2,(y+Y)/2+h,(z+Z)/2,Math.hypot(X-x,Z-z,Y-y)+.042,H,d,c,a,0,tilt);
+    });
+  }else{
+    surface(W,p,roof,brick);
+    rim(W,p,roof,.49,.2,wall);
+    rim(W,p,roof+.49,.08,.28,chalk);
+  }
   W.tops.push({crescent:true,st:5,p,lo,top,floors:[2,3,1][i],name:i===1?'半山会所':''});
 }
 function roofscape(W){

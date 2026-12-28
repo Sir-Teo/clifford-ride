@@ -5,6 +5,7 @@ import {meadowsSign} from './sixteen-sign.js';
 
 export function courtPoles(s){
   switch(s.i){
+    case 585:return [[-87.5,61.05]];
     case 586:return [[-120,-10.8]];
     case 587:return [[91.8,-45.55]];
     // On Second, a second board faces the avenue beside the cabinet.
@@ -16,15 +17,15 @@ export function courtPoles(s){
 }
 
 export function courtSigns(W,s){
-  if(!s?.axis)return;
-  const number={586:'3',587:'5',588:'2',589:'7',590:'8',591:'6',592:'9',594:'11'}[s.i];
-  const westExit=[586,590,591,595].includes(s.i);
+  if(!s?.axis&&s?.i!==585)return;
+  const number={585:'1',586:'3',587:'5',588:'2',589:'7',590:'8',591:'6',592:'9',594:'11'}[s.i];
+  const westExit=[585,586,590,591,595].includes(s.i);
   if(number)for(const p of courtPoles(s))meadowsSign(W,p,p[0]<0?-1.96:1.96,number);
   for(const dir of [-1,1]){
-    const x=dir>0?91:-118;
+    const x=s.i===585?(dir>0?97.28:-88.3):(dir>0?91:-118);
     const gap=s.i===586||s.i===588?(dir>0?3.9:3.6):
       s.i===590||s.i===591?3.45:s.i===587&&dir>0?3.8:3.18;
-    const z=s.axis(x)-dir*gap,y=W.ground(x,z);
+    const z=s.i===585?(dir>0?45.1:59.6):s.axis(x)-dir*gap,y=W.ground(x,z);
     const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=dir*Math.PI/2;
     for(const side of [-1,1])
       W.cyl('metal',x,y-.1,z+side*.073,.031,2.61,'#263432',9);

@@ -42,6 +42,36 @@ function menu({slab,W,p},u,y,d,id,w=1.09,h=1.55){
   printPane(W,p,u,y+.04,d+.057,w,h-.04,id%6);
 }
 
+// The continuous fascia in views 09004800011705031025199679B and
+// 09004800011705031025212759B is above both window heads. The street
+// climbs five metres along the wall. Estimate a shallow fall towards
+// the low entrance while keeping the original eight step levels.
+export const shopRoof=33.77,shopRise=3.29;
+function display(side,u,y,w,h,n,blue){
+  const {slab,text}=side;
+  slab(u,y-.06,.128,w+.14,h+.12,.18,iron);
+  slab(u,y,.235,w,h,.061,blue?'#195490':'#882c2d','plain');
+  // The wrapping spans multiple panes. Suggest the skyline, packages
+  // and reflection strips without making up discounts or tiny type.
+  const l=u-w/2;
+  for(let i=0;i<11;i++){
+    const H=h*(.184+.42*((i*13)%7)/7);
+    const x=l+w*(.361+.057*i);
+    slab(x,y+h*.146,.277,w*.049,H,.024,
+      (blue?['#7993af','#95aaba','#376282']:['#906050','#b0a391','#473f45'])[i%3]);
+    slab(x,y+h*.146+H,.28,w*.05,.039,.024,'#b9bbb5');
+    for(let j=1;j<5;j++)slab(x,y+h*.142+H*j/5,.292,w*.037,.023,.008,'#c6c4ac');
+  }
+  if(blue)text('新鲜 · 丰富',l+w*.233,y+.464*h,.299,w*.38,h*.169,'#eec49a',{glow:.06});
+  else text('品味生活',l+w*.18,y+.394*h,.299,w*.247,h*.125,'#eee2ca',{glow:.06});
+  for(let i=0;i<n;i++){
+    const x=l+w*(i+.5)/n;
+    slab(x,y+h*.837,.306,w/n*.556,.017,.012,'#d9d8c9','white');
+    slab(x-.19,y+h*.703,.308,w/n*.24,.012,.012,'#c3beb4');
+  }
+  for(let i=0;i<=n;i++)slab(l+w*i/n,y,.351,.045,h,.051,silver,'metal');
+  for(const t of [0,.211,.792,1])slab(u,y+h*t,.366,w+.065,.044,.058,silver,'metal');
+}
 function retail(W,bar){
   const f=frame(W,bar[0],bar[1]),{slab,text,L,glass,wall,p}=f;
   const base=28.51;
@@ -80,27 +110,46 @@ function retail(W,bar){
   }
   // A single-storey service elevation along the rising road.
   const side=frame(W,bar[3],bar[0]);
-  side.slab(side.L/2,25.78,-.056,side.L,7.94,.135,white);
-  side.slab(side.L/2,32.71,.14,side.L+.08,.97,.38,plaster);
-  for(const v of [1.2,9.2,16.1,24.7,32.17])side.slab(v,26.8,.13,.22,6.12,.24,white);
-  side.glass(6.2,31.12,4.43,1.48,5);
-  side.glass(19.84,29.72,7.59,2.93,8);
-  for(let j=0;j<5;j++)menu(side,side.L-1.62-j*1.53,29.54,.164,j+1,1.13,1.86);
-  for(const u of [11.2,14.15])menu(side,u,30.71,.164,3,2.01,1.34);
+  const rise=u=>shopRise*(1-u/side.L);
+  display(side,5.257,33.591,7.324,2.536,8,true);
+  display(side,20.274,31.572,7.59,2.435,8,false);
+  for(let j=0;j<5;j++)menu(side,side.L-1.62-j*1.53,30.247,.16,j+1,1.13,1.86);
+  for(const [u,i]of [[11.1,3],[14.02,0]])menu(side,u,33.042,.16,i,2.15,1.39);
+  for(const v of [1.2,9.2,16.1,24.7,32.17]){
+    side.slab(v,26.8,.117,.22,6.12+rise(v),.24,white);
+    if(v>1.2){
+      const h=32.28+rise(v);
+      side.slab(v,h,.279,.1,.272,.141,iron,'metal');
+      side.slab(v,h+.016,.347,.06,.148,.041,'#efdaa1','white');
+    }
+  }
   for(let i=0;i<14;i++){
     const u=1.25+i*2.31,[x,,z]=side.p(u,0,1.25),y=W.ground(x,z);
-    for(let j=0;j<2;j++)side.slab(u,y-.35,1.05+j*1.17,2.325,1.61-j*.48,1.21,[.59,.69,.52],'hedge');
+    for(let j=0;j<2;j++)side.slab(u,y-.35,1.05+j*1.17,2.325,1.16-j*.33,1.21,[.59,.69,.52],'hedge');
   }
   side.wall(.1,32.9,2.84);
-  for(const [a,b]of [[bar[1],bar[2]],[bar[2],bar[3]]]){
+  // The rear and street-side walls close up to the same four roof
+  // corners. Box depth is measured along the horizontal wall normal.
+  for(const [a,b,H,Y] of [[bar[1],bar[2],0,shopRise],[bar[2],bar[3],shopRise,shopRise],
+    [bar[3],bar[0],shopRise,0]]){
     const f=frame(W,a,b);
-    f.slab(f.L/2,25.84,-.07,f.L,7.88,.15,plaster);
-    f.slab(f.L/2,32.64,.13,f.L,1.06,.36,white);
+    f.slab(f.L/2,25.78,-.075,f.L,7.91+Math.min(H,Y),.15,white);
+    const ang=Math.atan2(a[1]-b[1],b[0]-a[0]);
+    const tilt=Math.atan2(Y-H,f.L),l=Math.hypot(f.L,Y-H);
+    if(Y!==H){
+      const [A,,B]=f.p(f.L/2,0,.009);
+      W.box('plain',A,29.79+(H+Y)/2,B,l+.44,4.008,.103,plaster,ang,0,tilt);
+    }
+    const [X,,Z]=f.p(f.L/2,0,.115);
+    W.box('plain',X,33.41+(H+Y)/2,Z,l+.09,.455,.314,white,ang,0,tilt);
   }
-  // Roof plant, set back from the low parapet.
+  // Keep the five plant housings seated on the sloping roof, with
+  // level lids and separate dark grille fins facing the road.
   for(let j=0;j<5;j++){
-    side.slab(4.1+4.15*j,33.77,-5.52,1.64,.84,1.28,'#a4a9a7');
-    side.slab(4.1+4.15*j,34.61,-5.52,1.72,.066,1.35,white,'metal');
+    const u=4.1+4.15*j,y=shopRoof+rise(u);
+    side.slab(u,y-.17,-5.52,1.64,1.01,1.28,'#a4a9a7');
+    side.slab(u,y+.84,-5.52,1.72,.066,1.35,white,'metal');
+    for(let i=0;i<7;i++)side.slab(u,y+.2+i*.069,-4.862,1.417,.031,.042,'#666b68','metal');
   }
   return [12.59,13.57,14.56,15.61].map((u,i)=>{
     const [x,,z]=p(u,0,3.33+.26*Math.sin(i));return {x,z,k:5,s:.32+i*.05};

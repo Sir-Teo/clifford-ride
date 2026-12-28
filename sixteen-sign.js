@@ -5,6 +5,13 @@ const font='"Songti SC","Noto Serif SC","PingFang SC",serif';
 function enamel(g,w,h,number){
   g.scale(w/240,h/160);
   g.fillStyle=green;
+  if(number==='绿怡南路'){
+    g.fillRect(8,8,224,144);
+    g.fillStyle=paper;
+    g.font='bold 46px '+font;g.fillText(number,120,63,207);
+    g.font='bold 23px Georgia,serif';g.fillText('LÜYI NANLU',120,119,195);
+    return;
+  }
   g.fillRect(8,8,97,144);
   g.fillRect(110,8,122,144);
   g.fillStyle=paper;

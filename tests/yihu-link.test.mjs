@@ -1,0 +1,130 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import raw from '../data/world.json' with {type:'json'};
+import {blocksTravelLane,roadIndex,segmentDistance} from '../navigation.js';
+import {lakesideMap,teachingWing,lakesideBlocked,gatePoint} from '../lakeside-site.js';
+import {speedHumps,humpField} from '../speed-humps.js';
+import {laneMarks} from '../road-markings.js';
+import {obstructedParking} from '../parking-clearance.js';
+import {linkLift,linkPlan,linkGrade,linkCut,drive,lower,upper,kiosk} from '../yihu-link-plan.js';
+import {yihuLink} from '../yihu-link.js';
+
+W.setData(raw);W.prepRoads();
+const {ground,roads,D}=W,{roadH}=roadIndex(roads);
+const estate=W.pts(D.estate[0]),zone=W.pts(D.zones.find(t=>t[0]==='祈福新邨倚湖湾')[3]);
+const sites=[W.pts(D.buildings[1129][4]),W.pts(D.buildings[1130][4]),teachingWing,...lakesideMap.decks];
+const cars=D.yihuLink.cars.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+function inside(x,z){
+  assert.ok(W.inside(estate,x,z)&&W.inside(zone,x,z),[x,z].join());
+  assert.ok(sites.every(p=>!W.inside(p,x,z)),'overlapping site '+[x,z].join());
+}
+function clear(x,z,m=0,except){
+  inside(x,z);
+  for(const q of cars)if(q!==except){
+    const u=x-q.x,v=z-q.z,c=Math.cos(q.s),s=Math.sin(q.s);
+    assert.ok(Math.abs(u*c-v*s)>1.2+m||Math.abs(u*s+v*c)>2.6+m,[x,z,q.x,q.z].join());
+  }
+}
+
+test('the private drive joins the two existing roads without changing the routing graph',()=>{
+  assert.equal(roads.length,1115);
+  assert.deepEqual(roads[19].p.slice(0,10),W.pts(raw.roads[19][5]).slice(0,10));
+  assert.deepEqual(roads[5].p.slice(-10),W.pts(raw.roads[5][5]).slice(-10));
+  assert.equal(linkPlan(D),D);
+  const stale={...D,yihuLink:null};
+  assert.equal(linkPlan(stale),stale);
+  const cut=W.kerbCuts(D.bays);
+  for(const [frame,id,a,b,d] of [[lower,5,-5,3,-4.58],[upper,19,127.5,138.3,2.83]]){
+    for(let s=a;s<=b;s+=.12){
+      const p=frame.point(s,d);
+      assert.ok(linkCut(...p,id)&&cut(...p,roads[id],.2));
+      assert.ok(!linkCut(...p,id+1));
+      assert.ok(linkLift(...p)>0);
+    }
+  }
+  assert.equal(linkCut(...lower.point(0,4.58),5),false);
+  for(const [a,b] of laneMarks(roads[5]))assert.ok(a>593||b<578.4);
+  for(let s=0;s<80;s+=.25)for(const d of [-2.5,-.65,0,.65,2.5]){
+    const [x,z]=drive.point(s,d);clear(x,z,.1);
+    assert.ok(linkLift(x,z)>.12||W.roadGap(x,z)<0);
+    for(let i=0;i<estate.length;i++)assert.ok(segmentDistance(x,z,estate[i],estate[(i+1)%estate.length])>65);
+  }
+});
+
+test('the terrain edit preserves both tower datums and stays within twelve interior vertices',()=>{
+  const {H,step,nx}=W.terr,copy={...W.terr,H:H.slice()};
+  for(const [i,h] of [23.75,24.3,25.45,26.9,22.9,23.4,24.5,25.925,22.15,22.65,23.7,25.05].entries()){
+    const x=638+i%4*step,z=728+Math.floor(i/4)*step;
+    for(const a of [-step,step])for(const b of [-step,step])assert.ok(W.inside(estate,x+a,z+b));
+    copy.H[(z-W.box[2])/step*nx+(x-W.box[0])/step]=h;
+  }
+  const original=copy.H.slice();
+  linkGrade({},copy,W.box);
+  assert.deepEqual(original,copy.H);
+  linkGrade(D,copy,W.box);
+  assert.deepEqual(copy.H,H);
+  assert.equal(H.filter((h,i)=>h!==original[i]).length,12);
+  for(const [i,h] of [29.592,30.406].entries())
+    assert.ok(Math.abs(Math.max(...sites[i].map(q=>ground(...q)))-h)<.001);
+  for(let s=0;s<80;s+=.125){
+    const h=(u,v)=>ground(...drive.point(s+u,v));
+    assert.ok(Math.abs(h(1,0)-h(-1,0))/2<.159);
+    assert.ok(Math.abs(h(0,2.75)-h(0,-2.75))/5.5<.073);
+  }
+});
+
+test('all eleven parked vehicles clear the through lane, gates and one another',()=>{
+  const blocked=obstructedParking(D.items);
+  assert.equal(cars.length,11);
+  for(const [i,q] of cars.entries()){
+    const row=D.yihuLink.cars[i],paint=D.yihuDrive.paint.get(row),{x,z,s}=q;
+    assert.ok(paint&&D.items.includes(row)&&!blocked(row[0],row[1]));
+    assert.ok(!blocksTravelLane(x,z,roadH,s)&&!lakesideBlocked({...q,...paint}));
+    for(const u of [-1.2,0,1.2])for(const v of [-2.6,0,2.6]){
+      const a=x+u*Math.cos(s)+v*Math.sin(s),b=z-u*Math.sin(s)+v*Math.cos(s);
+      clear(a,b,.07,q);
+      assert.ok(linkLift(a,b)>=.12&&W.roadGap(a,b)>.2);
+    }
+  }
+  for(const [x,z] of D.bays)assert.ok(!cars.some(t=>t.x===x/10&&t.z===z/10));
+  const hump=speedHumps(roads,roadH,[]).find(t=>t.r.i===19&&t.d===127.5);
+  assert.ok(hump&&hump.count===8&&!hump.table);
+  for(let v=-1.9;v<2;v+=.25)clear(...hump.point(0,v),.45);
+  assert.equal(humpField([hump])(hump.x,hump.z),.05);
+  assert.ok(!speedHumps(roads,roadH,[[hump.x,hump.z,3]]).some(t=>t.r.i===19&&t.d===127.5));
+});
+
+for(const compact of [true,false])test('booth 56, mirrors, chains and planting leave the junction open, compact='+compact,()=>{
+  let digits=0,boards=0;
+  const walls=[],solids=[];
+  const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
+  const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
+    solid:(x,z,w,d,a=0)=>{
+      solids.push([x,z,w,d]);
+      for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
+        clear(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
+    },box:(m,x,y,z,w,h,d,c,a=0)=>{
+      assert.ok(Number.isFinite(y)&&w>0&&h>0&&d>0);
+      for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
+        inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
+    },buf:m=>({quad(a,b,c,d,n,uv,col){
+      if(col[0]===.399)digits++;
+      assert.ok(uv.flat().every(Number.isFinite));
+      for(const [x,y,z] of [a,b,c,d])part(m,x,y,z);
+      const u=b.map((v,i)=>v-a[i]),v=c.map((w,i)=>w-a[i]);
+      const norm=u.map((_,i)=>u[(i+1)%3]*v[(i+2)%3]-u[(i+2)%3]*v[(i+1)%3]);
+      assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
+    }})};
+  const items=yihuLink(site,compact);
+  assert.ok(digits>20&&boards===1&&walls.length===9);
+  assert.ok(solids.some(([x,z,w])=>x===kiosk[0]&&z===kiosk[1]&&w===1.628));
+  for(const {x,z} of items)clear(x,z,.17);
+  for(const pt of [t=>drive.point(t*80,0),t=>gatePoint(0,t*8)]){
+    for(let t=0;t<=1;t+=.005){
+      const [x,z]=pt(t);
+      for(const [a,b,w,d] of solids)assert.ok(Math.hypot(a-x,b-z)>Math.max(w,d)/2+1.2);
+      for(const [a,b,A,B] of walls)assert.ok(segmentDistance(x,z,[a,b],[A,B])>1.2);
+    }
+  }
+});

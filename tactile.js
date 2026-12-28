@@ -1,3 +1,4 @@
+import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
 // Warning tiles at the ends of the existing pedestrian crossings.
 import * as T from './lib/three.module.min.js';
@@ -65,6 +66,8 @@ export function zebraCrossings(roads){
   if(yueLoop(westLoop)&&roads.some(r=>r.p[0]?.join()==='-996.1,692'&&r.w===3.75))
     crossings.set(westLoop,[...crossings.get(westLoop)||[],yueCrossing].sort((a,b)=>a-b));
   if(xiaofengRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],124.1].sort((a,b)=>a-b));
+  // South of the club steps, where the shelter bay ends.
+  if(yiyunRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],724.5].sort((a,b)=>a-b));
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);

@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {roadIndex,roadLift} from '../navigation.js';
+import {firstPlate,firstStop,firstStopLift,firstStopCut} from '../luyi-first-stop.js';
+import {firstPlant} from '../luyi-streets.js';
+import {firstGardenPlant} from '../luyi-one.js';
+import {nineLift} from '../luyi-nine.js';
+import {signSites} from '../street-signs.js';
+
+W.setData(data);
+W.prepRoads();
+const {roads}=W,{roadH}=roadIndex(roads),estate=W.pts(data.estate[0]);
+const boxes=[],posts=[],signs=[],mesh={};
+const site={...W,buf:m=>mesh[m]??=new W.Buf(),box:(...a)=>boxes.push(a),
+  cyl:(...a)=>boxes.push(a),solid:(...a)=>posts.push(a),sign:(...a)=>signs.push(a)};
+const pair=firstStop(site),cut=W.kerbCuts([]);
+
+test('only the surveyed ends get green plates and the First Street entrance carries the 20 sign',()=>{
+  const [south,first]=[roads[4],roads[585]];
+  const sites=signSites([south,first],roadH);
+  assert.deepEqual(sites.map(s=>[s.name,s.meadows]),[['绿怡南路',true],['绿怡南路',false],['绿怡一街',true]]);
+  assert.equal(signs.length,4);
+  const words=[];
+  const g=new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})});
+  for(const s of signs)s.at(-1).draw(g,240,160);
+  assert.deepEqual(words,['绿怡','1','MEADOWS','STREET','街','20','绿怡南路','LÜYI NANLU']);
+  assert.deepEqual(signs.slice(1,3).map(a=>[a[3],a.at(-1).draw.name]),[[45.1,'straightAhead'],[45.1,'speed20']]);
+  assert.ok(posts.some(([x,z])=>x===-88.3&&z===59.6));
+  const changed={...first,p:first.p.with(2,[-90,57])};
+  assert.equal(firstPlate(changed),undefined);
+  assert.deepEqual(firstStop({...site,roads:roads.with(585,changed)}),[]);
+  assert.equal(firstPlate({...south,n:'祈福大道'}),undefined);
+});
+
+test('the arch, five notices, landing and three weighted posts sit inside the estate',()=>{
+  for(const B of Object.values(mesh))for(let i=0;i<B.nv;i++){
+    const [x,y,z]=B.P.subarray(3*i,3*i+3);
+    assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
+  }
+  for(const [,x,y,z] of boxes)assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
+  assert.equal(boxes.filter(a=>a[0]==='plain'&&a[6]===.009).length,5);
+  assert.equal(posts.filter(a=>a[2]===.134).length,4);
+  const bollards=posts.filter(a=>a[2]===.369);
+  assert.equal(bollards.length,3);
+  for(const [x,z] of bollards)for(const u of [-.2,.2])for(const v of [-.2,.2])
+    assert.equal(firstStopLift(x+u,z+v),.121);
+  for(const [X,Z,k] of W.D.items)if(X>=-1190&&X<=-1070&&Z>220&&Z<385&&k<3){
+    const t=firstPlant({x:X/10,z:Z/10,k});
+    firstGardenPlant(t);
+    assert.equal(firstStopLift(t.x,t.z),0);
+  }
+});
+
+test('two riding lines connect Second Street to the roundabout between the bollards',()=>{
+  for(const side of [-1,1]){
+    assert.ok(cut(-113.5+.63*side,21,roads[588],.5));
+    assert.ok(cut(-112.62+.63*side,37,roads[119],.5));
+    assert.ok(!firstStopCut(-116,37,119));
+    let last=.13;
+    const points=[[-113.5,20.25],[-113.5,22.6],[-110.73,27.6],[-110.73,32],[-112.62,36.8],[-112.62,40]];
+    for(let i=1;i<points.length;i++)for(let j=0;j<60;j++){
+      const [x0,z0]=points[i-1],[x1,z1]=points[i];
+      const x=x0+(x1-x0)*j/60+side*.63,z=z0+(z1-z0)*j/60;
+      const lift=firstStopLift(x,z)||nineLift(x,z)||roadLift(roadH,x,z,W.roadY);
+      assert.ok(Math.abs(lift-last)<.012&&lift>=.12&&lift<=.15,[x,z,last,lift].join());
+      last=lift;
+      for(const [a,b,w,d] of posts)assert.ok(Math.abs(a-x)>.42+w/2||Math.abs(b-z)>.42+d/2);
+    }
+  }
+});
+
+test('the two apron cars keep the bends and entrance clear with all eight wheels on concrete',()=>{
+  assert.deepEqual(pair.map(q=>q.parkModel),[0,4]);
+  for(const q of pair){
+    const c=Math.cos(q.s),s=Math.sin(q.s);
+    assert.ok(W.roadGap(q.x,q.z)>1.7);
+    for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+      const x=q.x+c*u+s*v,z=q.z-s*u+c*v;
+      assert.equal(firstStopLift(x,z),.13);
+      assert.ok(W.roadGap(x,z)>.8&&W.inside(estate,x,z));
+      assert.ok(cut(x,z,roads[585],.5));
+    }
+    for(let d=0;d<25;d+=.1){
+      const [x,z]=W.at(roads[585],d);
+      assert.ok(Math.hypot(x-q.x,z-q.z)>3.96);
+    }
+  }
+});

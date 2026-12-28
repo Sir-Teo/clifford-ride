@@ -1,6 +1,6 @@
 # Worn zebra crossings
 
-Of 253 crossings, 251 use 3.20 × 0.45 m bars at a 0.95 m pitch. The [shorter bars at two garden approaches](luyi-stops.md) use the same spacing. Together they make 2,123 stripes. The [tactile strips](tactile.md) use the same crossing list.
+Of 256 crossings, 252 use 3.20 × 0.45 m bars at a 0.95 m pitch. The [shorter bars at four garden approaches](luyi-stops.md) use the same spacing. Together they make 2,149 stripes. The [tactile strips](tactile.md) use the same crossing list.
 
 Guangzhou’s [urban traffic facilities guide, page 79](https://jtj.gz.gov.cn/attachment/7/7350/7350875/8914124.pdf#page=79) recommends reflective thermoplastic road markings. A [local project description, page 18](https://sthjj.gz.gov.cn/attachment/7/7875/7875156/9104826.pdf#page=18) specifies solid white crossing bars. These inform the paint appearance. Stripe wear, lane tracks and crossing locations are illustrative. The renderer uses ordinary rough surface lighting without simulating retroreflective beads.
 
@@ -10,7 +10,7 @@ Guangzhou’s [urban traffic facilities guide, page 79](https://jtj.gz.gov.cn/at
 
 One 512 × 512 texture contains eight different samples of worn paint. A local seed changes their order and orientation at each crossing. The atlas leaves holes through which the underlying pavement shows, concentrated at edges. Darker lengthwise streaks and broad tyre tracks break up the surface. The paint shares the street lighting and receives shadows.
 
-A single spatially sorted mesh holds 17,458 triangles, replacing 4,044 triangles in the general paint batches. It adds at most one draw per view and casts no shadows. No traffic or collision geometry changes.
+A single spatially sorted mesh holds 17,720 triangles. It adds at most one draw per view and casts no shadows. No traffic or collision geometry changes.
 
 ## Verification
 
@@ -19,4 +19,4 @@ node --test tests/zebra-paint.test.mjs tests/tactile.test.mjs tests/street-light
 CHROMIUM_PATH=/usr/bin/chromium node tests/street-lighting.cjs
 ```
 
-The Node check casts vertical rays through 17,452 painted triangle centres on the current map, omitting tiny slivers below 1 mm². All samples hit asphalt at the intended offset within 0.01 mm. Reconstructing the former two-triangle bars at those same points puts 81 samples below the supporting asphalt. This measures the generated geometry, independent of camera position, occlusion and depth-buffer precision.
+The Node check casts vertical rays through 17,714 painted triangle centres on the current map, omitting tiny slivers below 1 mm². All samples hit asphalt at the intended offset within 0.01 mm. Reconstructing the former two-triangle bars at those same points puts 82 samples below the supporting asphalt. This measures the generated geometry, independent of camera position, occlusion and depth-buffer precision.

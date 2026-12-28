@@ -10,7 +10,7 @@ The [绿怡居 street photograph](https://image1.ljcdn.com/hdic-resblock/6177de2
 
 ## Placement and rendering
 
-[The road builder](../world.js) checks each kerb every 39 m on named streets with pavements at least 6.4 m across the roadway and on 4.6–5.5 m residential lanes. The two sides of the residential lanes start 9 m apart. The builder skips bends, junctions, parking cuts, the main gate apron and the separately modelled 18th Street. It limits inlets to 1.2 km from the map centre. The default road-only fixture produces 2,095 inlets in compact and 2,101 in full. Actual counts vary with the selected parking bays.
+[The road builder](../world.js) checks each kerb every 39 m on named streets with pavements at least 6.4 m across the roadway and on 4.6–5.5 m residential lanes. The two sides of the residential lanes start 9 m apart. The builder skips bends, junctions, parking cuts, the main gate apron and the separately modelled 18th Street. The general pass stops at 1.2 km from the map centre. On the unnamed west loop it also covers the surveyed section from 倚云居 to [半山会所](club-street.md). Three locations along the east kerb clear the driveways and shuttle bays in both modes. Actual counts vary with the selected parking bays.
 
 Each grate follows one road triangle with an 11 mm rendering offset. [The shader](../road-wear.js) resolves the transverse openings, central spine and mortar collar on a single quad in the existing kerb batch. Both modes use this treatment. The round lids use a generated colour and normal map for their raised grid, two lifting slots and stamped centre. These changes leave tyre contact and drainage physics unchanged.
 

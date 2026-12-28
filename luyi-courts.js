@@ -109,7 +109,7 @@ export function rowGardens(site,courts,tenth=false){
   const plants=[];
   for(const [i,c] of courts.entries()){
     const {left,right,x,y,z,north,e}=c;
-    const a=x-1.092,b=x+1.092;
+    const k=c.scale||1,a=x-1.092*k,b=x+1.092*k;
     // Two walks turn around trees almost on the plot line. Trim the
     // neighbour's coping where a jamb projects across that shared edge.
     const row=courts.filter(q=>q.north===north);
@@ -123,13 +123,13 @@ export function rowGardens(site,courts,tenth=false){
       canopy(site,c,l+.15,r-.15,x>79);
     }
     for(const side of [-1,1]){
-      const X=x+side*.91,Z=z-e.nz*(e.run-.05)/2;
-      solid(X,Z,.37,e.run-.05);
+      const X=x+side*.91*k,Z=z-e.nz*(e.run-.05)*k/2;
+      solid(X,Z,.37*k,(e.run-.05)*k);
       const f=z+.29*e.nz;
-      box('metal',X,y+1.64,z+.12*e.nz,.039,.049,.252,soot);
-      box('metal',X,y+1.575,f,.119,.058,.119,soot);
-      box('white',X,y+1.393,f,.093,.18,.093,'#e6d8b7');
-      box('metal',X,y+1.355,f,.106,.049,.106,soot);
+      box('metal',X,y+1.64*k,z+.12*e.nz,.039,.049*k,.32,soot);
+      box('metal',X,y+1.575*k,f,.119,.067*k,.119,soot);
+      box('white',X,y+1.393*k,f,.093,.183*k,.093,'#e6d8b7');
+      box('metal',X,y+1.355*k,f,.106,.049*k,.106,soot);
     }
   }
   if(tenth&&courts.some(c=>c.north&&Math.abs(c.right-93.7)<.01))

@@ -73,7 +73,7 @@ export function offYihuVerge({x,z,k,s}){
 
 const dark='#2c2925',ochre='#e0ae3c',pale='#edebe4',green='#274733';
 export const warning=['学校路段','减速慢行'];
-function schoolSign(g,w,h){
+export function schoolSign(g,w,h){
   g.save();g.scale(w/100,h/100);
   g.fillStyle='#242728';g.fillRect(0,0,100,100);
   g.fillStyle=pale;g.fillRect(2,2,96,96);

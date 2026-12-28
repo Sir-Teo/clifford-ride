@@ -146,6 +146,12 @@ export function speedHumps(roads,roadH,crossings){
     if(crossings.every(([a,b,R])=>Math.hypot(x-a,z-b)>R+half+2))
       strips.push({x,z,tx,tz,half,count:8,point,r:east,d});
   }
+  if(D.yihuLink&&roads[19]?.n==='倚湖路'){
+    const d=127.5,r=roads[19],[x,z,tx,tz]=at(r,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(!crossings.some(([X,Z,R])=>Math.hypot(x-X,z-Z)<R+4))
+      strips.push({x,z,tx,tz,half:2,count:8,point,r,d});
+  }
   strips.push(...gateTables(roads,crossings));
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   strips.push(...luyiTables(roads,crossings));

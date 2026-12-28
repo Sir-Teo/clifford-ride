@@ -1,3 +1,4 @@
+import {clubCut} from './club-parking.js';
 import {yiyunCut} from './yiyun-parking.js';
 import {benchCut} from './xiaofeng-parking.js';
 import {releasePaint} from './static-paint.js';
@@ -129,7 +130,7 @@ import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
 import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
-import {nineGarden} from './luyi-nine.js';
+import {nineGarden,nineCut} from './luyi-nine.js';
 import {cuiyiSouthGarden} from './cuiyi-south.js';
 import {fifteenGarden} from './cuiyi-fifteen.js';
 import {sixteenGarden} from './cuiyi-sixteen.js';
@@ -984,7 +985,9 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      if(W.D.clubKerb&&clubCut(x,z,q.i))continue;
       if(W.D.yiyunCourt&&yiyunCut(x,z,q.i)||W.D.xiaofengCourt&&benchCut(x,z,q.i))continue;
+      if(W.D.luyiNine&&q.i===4&&nineCut(x,z,q.i))continue;
       if(W.D.cuiyiWalk&&cuiyiWalkCut(x,z,q.i))continue;
       if(W.tunnel&&q.i===188&&d>=28&&d<479)continue;
       if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;

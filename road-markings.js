@@ -69,8 +69,10 @@ export function laneMarks(r,crossings=[],school=false){
       // The lake's west side and the brick junction under the towers
       // are undivided. The white dashes resume by the southern taxi bay.
       if(r.i===621&&r.n==='环湖西路'||r.i===5&&r.n==='环湖南路'&&d>94&&d<136)continue;
+      // The private drive behind 16座 joins the brick circle.
+      if(r.i===5&&r.n==='环湖南路'&&r.p.at(-5)?.[0]===621.6&&d+length>578.4&&d<593.1)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
-      if(r.i===20&&d<650.54&&d+length>648.46&&yiyunRoad(r))continue;
+      if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
       if(d+length>18&&d<200&&eastRows(r))continue;
       // Leave the painted table opposite the garden walk unstriped.

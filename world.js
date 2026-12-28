@@ -1,4 +1,7 @@
-import {yiyunPlan,yiyunCut} from './yiyun-parking.js';
+import {clubPlan,clubCut} from './club-parking.js';
+import {linkPlan,linkGrade,linkCut} from './yihu-link-plan.js';
+import {firstStopCut} from './luyi-first-stop.js';
+import {yiyunPlan,yiyunCut,yiyunRoad} from './yiyun-parking.js';
 import {northPlan,northCut} from './yihu-north-plan.js';
 import {benchPlan,benchCut} from './xiaofeng-parking.js';
 import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
@@ -263,13 +266,15 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=shopPlan(D);
   D=utilityPlan(D);
   D=northPlan(D);
+  D=linkPlan(D);
   D=benchPlan(D);
-  D=yiyunPlan(D);
+  D=clubPlan(yiyunPlan(D));
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   yueGrade(D,terr,box);
   xiaofengGrade(D,terr,box);
   northGrade(D,terr,box);
+  linkGrade(D,terr,box);
   yiyunGrade(D,terr,box);
   mergeGrade(D,terr,box);
   reservoirShelf(D,terr,box);
@@ -931,8 +936,10 @@ export function kerbCuts(bays){
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
+    if(D?.clubKerb&&clubCut(x,z,r.i))return true;
     if(D?.yiyunCourt&&yiyunCut(x,z,r.i))return true;
     if(D?.xiaofengCourt&&benchCut(x,z,r.i))return true;
+    if(D?.yihuLink&&linkCut(x,z,r.i))return true;
     if(D?.yihuNorth&&northCut(x,z,r.i))return true;
     if(D?.yihuUtility&&utilityCut(x,z,r.i))return true;
     if(D?.yihuShops&&shopCut(x,z,r.i))return true;
@@ -943,7 +950,7 @@ export function kerbCuts(bays){
     if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
     if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
-    if(D?.luyiNine&&nineCut(x,z,r.i))return true;
+    if(D?.luyiNine&&(firstStopCut(x,z,r.i)||nineCut(x,z,r.i)))return true;
     if(D?.cuiyiSouth&&cuiyiSouthCut(x,z,r.i))return true;
     if(D?.cuiyiWalk&&cuiyiWalkCut(x,z,r.i))return true;
     if(fifteenCut(x,z,r.i)||sixteenCut(x,z,r.i)||seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
@@ -978,7 +985,10 @@ export function drawDrain(batch,point){
 
 export function streetDrains(r,shut,emit=drawDrain,compact=false){
   const residential=r.c===7&&r.w>=4.6&&r.w<=5.5&&r.n!=='绿怡花园十八街';
-  if(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4)))return;
+  // The surveyed kerbs from 倚云居 to 半山会所 are on an unnamed
+  // section of the west loop, just beyond the radial detail limit.
+  const hillside=D?.clubKerb&&yiyunRoad(r);
+  if(!hillside&&(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4))))return;
   const span=broadRibbon(r,compact)?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
@@ -986,7 +996,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   for(const side of [-1,1])for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
-    if(Math.hypot(x,z)>1200||onGateApron(x,z))continue; // Keep close detail in the estate core.
+    if(hillside?d<561.45||d>790:Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const X=x-nx*r.w/2,Z=z-nz*r.w/2;
     // Check the whole kerb span, including the parking cut on either end.
     if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;

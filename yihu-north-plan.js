@@ -13,7 +13,8 @@ export const northTower=bi=>bi>=1129&&bi<=1131;
 const axis=[[723,871],[730.2,857.4],[734.9,842.6],[736.9,827.3],[736.1,811.9],
   [732.6,796.8],[726.5,782.6],[682.3,707],[677.7,699.4],[671.6,693.1],
   [664.2,688.3],[655.9,685.2],[647.2,684.1],[638.4,685],[630,687.7],[608.2,703.7]];
-const {point:northPoint,span,spans,station}=kerbFrame(axis,Math.hypot(7.2,13.6));
+export const northFrame=kerbFrame(axis,Math.hypot(7.2,13.6));
+const {point:northPoint,span,spans,station}=northFrame;
 export {northPoint};
 
 export const mews=[[.356,14.01,-8.49],[16.45,28.05,8.49],[15.58,59.99,-8.49],

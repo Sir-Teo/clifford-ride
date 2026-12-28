@@ -91,9 +91,9 @@ for(const compact of [true,false])test((compact?'compact':'full')+' louvred leav
 });
 
 test('the centre dashes skip the rubber strip and the yellow edge stops at the van access',()=>{
-  const strip=speedHumps(roads,roadH,[]).find(t=>t.r===r);
+  const strip=speedHumps(roads,roadH,[]).find(t=>t.r===r&&t.d===673.5);
   assert.equal(strip.count,8);
-  assert.ok(!speedHumps(roads,roadH,[[strip.x,strip.z,3]]).some(t=>t.r===r));
+  assert.ok(!speedHumps(roads,roadH,[[strip.x,strip.z,3]]).some(t=>t.r===r&&t.d===strip.d));
   const batch=new W.Buf(),cols=[[-2.75],[0],[2.75]],stations=[],cells={};
   for(let d=630;d<=717;d+=3){
     const [x,z]=W.at(r,d);

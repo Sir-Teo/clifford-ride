@@ -1,12 +1,13 @@
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
 import {courtStair,courtLandings,courtTowels} from './cuiyi-stairs.js';
+import {southStair} from './luyi-streets.js';
 import {lvyiEave} from './lvyi-roofs.js';
 import {entranceBays} from './diewu-doors.js';
 import {dryingRack} from './diewu-elevation.js';
 
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
-  const entrance=luyi?.door||walkup;
+  const entrance=luyi?.door||walkup,stair=southStair(luyi);
   return p.map(([x,z],i)=>{
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
@@ -19,6 +20,14 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       if(sideDoor===q)return 'stair';
       if(length<2||blank||(side&&!side.exposed[q]))return 'solid';
       if(side){
+        if(stair!==undefined&&side.kind==='front'){
+          // The slatted balcony sits on the outer wing, clear of the
+          // central glazing and the condensers on the shared stair.
+          const outer=luyi.cx<stair?0:count-1;
+          const u=x+q*(X-x)/count,v=x+(q+1)*(X-x)/count;
+          return q===outer&&side.projects[q]&&Math.min(Math.abs(u-stair),Math.abs(v-stair))>2.51?
+            'balcony':'window';
+        }
         if(side.projects[q]&&length/count>2.3&&
           (side.kind==='front'&&q===(sideDoor===0?1:0)||rear&&count>=2&&q===count-1))return 'balcony';
       }else if(principal&&Math.abs(q-sideDoor)===1||
