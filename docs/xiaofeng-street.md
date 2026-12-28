@@ -1,0 +1,22 @@
+# 晓峰园 and the climb towards 月明轩
+
+Start at [the crossing](../index.html#survey/-615/849/280/7/66/1.75), look across at [the glazed booth](../index.html#survey/-631/847/176/3/72/1.81) and ride past [the first speed table](../index.html#survey/-665/844/280/3/65/1.8). The five high-rise buildings are covered in [the tower notes](xiaofeng.md).
+
+## Location and evidence
+
+[Gaode](https://www.amap.com/place/B00140I2UQ) and [Fang](https://www.fang.com/xiaoqu/gz-2811513394/) both place 晓峰园 in 祈福新邨. In the game, the complete arc and the new surfaces, parking, planting and terrain cells lie within the estate boundary. The camera sequence follows the curved road past the tower drive. It does not establish an official street name.
+
+| Baidu view from 3 May 2017 | What to look for |
+| --- | --- |
+| [Facing the white bars](https://map.baidu.com/@12615865.65,2610439.16,19z#panoid=09004800011705031023472839B&panotype=street&heading=273&pitch=-5) and [the drive between the towers](https://map.baidu.com/@12615848.0,2610440.44,19z#panoid=09004800011705031023502469B&panotype=street&heading=177&pitch=-6) | Broken centre marking, zebra immediately downhill of the entrance, rust-coloured paving, clipped planting, blue circular sign, short black and yellow posts. |
+| [Looking past a green and white hatchback](https://map.baidu.com/@12615828.94,2610442.73,19z#panoid=09004800011705031023532499B&panotype=street&heading=276&pitch=-7) and [first painted table](https://map.baidu.com/@12615809.07,2610444.73,19z#panoid=09004800011705031023567279B&panotype=street&heading=276&pitch=-16) | Cars face across the road on both sides. A light SUV stands next to the opposed yellow triangles. |
+| [Second table](https://map.baidu.com/@12615776.72,2610449.92,19z#panoid=09004800011705031024020729B&panotype=street&heading=287&pitch=-10) and [looking back](https://map.baidu.com/@12615760.68,2610453.12,19z#panoid=09004800011705031024052769B&panotype=street&heading=104&pitch=-7) | A white van on the tower side and white cars opposite identify a different set of triangles. |
+| [Third table and bins](https://map.baidu.com/@12615729.09,2610461.8,19z#panoid=09004800011705031024106509B&panotype=street&heading=296&pitch=-10) and [reverse view](https://map.baidu.com/@12615706.88,2610469.46,19z#panoid=09004800011705031024145469B&panotype=street&heading=112&pitch=-7) | Blue and dark bins beside two posts, a grey saloon by the ridge, a small white crossover opposite. |
+
+## Geometry and limits
+
+The 12 m terrain grid tilted the entire carriageway near the first tower bank. A least-squares fit on 43 grid heights balances the original profile, changes in gradient, opposite kerb heights and the drive behind the booth. The new surface leaves the earlier tower foundations and 月明轩 hillside lane in place. Elevations are estimates. Over the first 225 m, the maximum cross slope falls from 25.1% to 3.2%. At the steeper edge a two-metre sample fell from 39.9% to 16.4%. The ride still climbs more than 20 m.
+
+The three 7.08 m painted tables are centred at 172.5, 211.5 and 256.5 m along road 20. The white zebra is at 124.1 m. Bike contact follows the raised surfaces. The measured clearance for a walking character requires continuous pavement on both sides, so the game leaves this crossing unoccupied at the driveway. The 40 parked cars, empty spaces, grate positions, foliage and lamp spacing approximate the image sequence. Parked vehicles represent a single visit. The camera positions, curb ends and turning angles were fitted to the road model.
+
+[Tests](../tests/xiaofeng-street.test.mjs) cover the grade, bay corners, through lane, crossing, tables, road joints and the full support of every changed terrain vertex.

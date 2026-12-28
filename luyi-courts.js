@@ -69,7 +69,7 @@ function screen(site,c,a,b,order,plants){
   }
 }
 
-function canopy(site,c,a,b,mint){
+export function canopy(site,c,a,b,mint){
   const {box,buf,lin,ground}=site,W=b-a;
   if(W<1.75)return;
   const mid=(a+b)/2,front=c.z+.015;

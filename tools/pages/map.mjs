@@ -108,6 +108,7 @@ export function snapshot(){
   floorsByRoof.push(1,1); // the two low roofs between 5座 and 6座
   floorsByRoof.push(1); // tiled building between 7座 and 8座
   floorsByRoof.push(3,1); // 绿怡居 service block and the 倚湖路 shop row
+  floorsByRoof.push(2,2,2); // three service buildings east of 12座
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

@@ -1,6 +1,6 @@
 # Worn zebra crossings
 
-Of 252 crossings, 250 use 3.20 × 0.45 m bars at a 0.95 m pitch. The [shorter bars at two garden approaches](luyi-stops.md) use the same spacing. Together they make 2,115 stripes. The [tactile strips](tactile.md) use the same crossing list.
+Of 253 crossings, 251 use 3.20 × 0.45 m bars at a 0.95 m pitch. The [shorter bars at two garden approaches](luyi-stops.md) use the same spacing. Together they make 2,123 stripes. The [tactile strips](tactile.md) use the same crossing list.
 
 Guangzhou’s [urban traffic facilities guide, page 79](https://jtj.gz.gov.cn/attachment/7/7350/7350875/8914124.pdf#page=79) recommends reflective thermoplastic road markings. A [local project description, page 18](https://sthjj.gz.gov.cn/attachment/7/7875/7875156/9104826.pdf#page=18) specifies solid white crossing bars. These inform the paint appearance. Stripe wear, lane tracks and crossing locations are illustrative. The renderer uses ordinary rough surface lighting without simulating retroreflective beads.
 

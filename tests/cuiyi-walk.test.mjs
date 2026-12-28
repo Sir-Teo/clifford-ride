@@ -69,6 +69,10 @@ for(const compact of [true,false])test('pavilion, scooter and planting leave bot
   assert.equal(bike.k,5);
   assert.ok(s.mesh.tile.nv>=128&&s.mesh.white.nv>=300);
   assert.equal(s.posts.filter(([x,z])=>x< -95&&x> -102&&z< -334).length,5);
+  for(const [x,z] of [[-120.85,-74.86],[-116.9,-72.6]]){
+    assert.ok(s.posts.some(([a,b])=>a===x&&b===z));
+    assert.ok(W.roadGap(x,z)>2.5);
+  }
   for(const m of Object.values(s.mesh))for(let i=0;i<m.nv;i++){
     const [x,y,z]=m.P.subarray(3*i,3*i+3);
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
@@ -127,8 +131,8 @@ test('east and west traffic posts alternate sides with the photographed signs on
   }
 });
 
-test('Seventh, Ninth and Eleventh have ironwork number plates and east-facing no-entry discs',()=>{
-  for(const [id,n] of [[589,'7'],[592,'9'],[594,'11']]){
+test('Fifth, Seventh, Ninth and Eleventh have ironwork number plates and east-facing no-entry discs',()=>{
+  for(const [id,n] of [[587,'5'],[589,'7'],[592,'9'],[594,'11']]){
     const road=W.roads[id],f=nineProfile(id),s=site();
     assert.ok(f.fitted(road));
     const sites=signSites([road],roadH);
@@ -157,8 +161,9 @@ test('Seventh, Ninth and Eleventh have ironwork number plates and east-facing no
   }
 });
 
-test('the west Eighth Street exit faces the avenue, the east arrow precedes the striped hump',()=>{
-  const road=W.roads[590],f=nineProfile(590),s=site();
+for(const [id,n,x] of [[590,'8',80.88],[591,'6',80.34]])
+test('the west exit of '+n+' faces the avenue, the east arrow precedes the striped hump',()=>{
+  const road=W.roads[id],f=nineProfile(id),s=site();
   assert.ok(f.fitted(road));
   const sites=signSites([road],roadH);
   assert.equal(sites.length,1);
@@ -172,13 +177,13 @@ test('the west Eighth Street exit faces the avenue, the east arrow precedes the 
   assert.equal(s.signs.length,3);
   const [number,...east]=s.signs,words=[];
   number[7].draw(new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})}),240,160);
-  assert.deepEqual(words,['绿怡','8','MEADOWS','STREET','街']);
+  assert.deepEqual(words,['绿怡',n,'MEADOWS','STREET','街']);
   assert.ok(Math.sin(number[4])<-.9);
   for(const [,x,,z,a] of east)assert.ok(x>90&&z<f.axis(x)&&Math.sin(a)===1);
   const strips=luyiTables(W.roads,[]),lift=humpField(strips);
   const strip=strips.find(t=>t.r===road);
   assert.equal(strip.count,18);
-  assert.ok(strip.diagonal&&Math.abs(strip.x-80.88)<.01&&strip.d+1.5<road.L[5]);
+  assert.ok(strip.diagonal&&Math.abs(strip.x-x)<.01&&strip.d+1.5<road.L[5]);
   for(const dir of [-1,1]){
     assert.equal(lift(...strip.point(0,dir*1.59)),.05);
     assert.equal(lift(...strip.point(0,dir*1.61)),0);

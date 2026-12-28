@@ -1,4 +1,4 @@
-import {beforeLaneFit} from './yue-surface.mjs';
+import {westernGrade} from '../western-grade.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -11,8 +11,11 @@ const reference=(800+1900)/12*392+(-802+2350)/12;
 W.setData({...data,terrain:{...data.terrain,h:data.terrain.h.with(reference,1023)}});
 const before=W.terr.H.slice();
 before[reference]=51.2;
-const earlier=beforeLaneFit(W,data);
 W.setData(data);
+// Isolate the original cut from the later 月明轩 and 晓峰园 grades.
+const earlier=before.slice(),previous=W.terr.H;
+W.terr.H=earlier;
+try{westernGrade(W.D,W.terr,W.box)}finally{W.terr.H=previous}
 W.prepRoads();
 const current=W.terr.H,roads=W.roads.slice();
 

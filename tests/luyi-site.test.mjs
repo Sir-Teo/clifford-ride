@@ -58,7 +58,7 @@ test('door bays clear the kerbs and adjacent outlines, including shared side wal
   assert.equal(party,582);
   assert.equal(rear,10);
   const removed=W.D.items.filter(([X,Z,k])=>index.blocksItem(firstPlant({x:X/10,z:Z/10,k})));
-  assert.deepEqual(removed.map(t=>t[2]),[2,2]);
+  assert.deepEqual(removed,[]);
 });
 
 test('the longer front walks meet the kerb between existing trees and shrubs',()=>{
@@ -90,5 +90,5 @@ test('the longer front walks meet the kerb between existing trees and shrubs',()
     }
     walks.push(...line);
   }
-  assert.equal([...index.values()].filter(s=>s.door.walk).length,205);
+  assert.equal([...index.values()].filter(s=>s.door.walk).length,231);
 });

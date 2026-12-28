@@ -3,15 +3,17 @@ import {straightAhead,speed20} from './aqu-corner.js';
 import {noEntry} from './garden-traffic.js';
 import {meadowsSign} from './sixteen-sign.js';
 
-export const courtPole=s=>s.i===590?[-119.6,-143.1]:[92,s.axis(92)+3.44];
+export const courtPole=s=>s.i===587?[91.8,-45.55]:s.i===591?[-120,-77.8]:
+  s.i===590?[-119.6,-143.1]:[92,s.axis(92)+3.44];
 
 export function courtSigns(W,s){
   if(!s?.axis)return;
-  const number={589:'7',590:'8',592:'9',594:'11'}[s.i];
-  if(number)meadowsSign(W,courtPole(s),s.i===590?-1.96:1.96,number);
-  const westExit=s.i===590||s.i===595;
+  const number={587:'5',589:'7',590:'8',591:'6',592:'9',594:'11'}[s.i];
+  const westExit=s.i===590||s.i===591||s.i===595;
+  if(number)meadowsSign(W,courtPole(s),westExit?-1.96:1.96,number);
   for(const dir of [-1,1]){
-    const x=dir>0?91:-118,z=s.axis(x)-dir*(s.i===590?3.45:3.18),y=W.ground(x,z);
+    const x=dir>0?91:-118,gap=s.i===590||s.i===591?3.45:s.i===587&&dir>0?3.8:3.18;
+    const z=s.axis(x)-dir*gap,y=W.ground(x,z);
     const metal=W.buf('metal',x,z),silver=W.lin('#a9adab'),turn=dir*Math.PI/2;
     for(const side of [-1,1])
       W.cyl('metal',x,y-.1,z+side*.073,.031,2.61,'#263432',9);

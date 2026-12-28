@@ -1,5 +1,7 @@
 // Small roadside shelters at the west end of garden path 576 and beside
 // 绿怡七街. See docs/luyi-stops.md for the two views of each structure.
+import {cuiyiHydrant} from './cuiyi-east.js';
+
 const steel='#b4babc',trim='#757f83',uv=[[0,0],[1,0],[1,1],[0,1]];
 
 function shelter({ground,box,solid,cyl,lin,buf},x,z){
@@ -82,4 +84,12 @@ export function luyiStops(W){
   shelter(W,-123.69,-458.62);
   shelter(W,-122.34,-100.25);
   booth(W);
+  // The low slab bench on the lawn is visible behind the red hydrant
+  // from the avenue, across Sixth Street from the booth.
+  cuiyiHydrant(W,-120.85,-74.86,-1);
+  const x=-116.9,z=-72.6,y=W.ground(x,z);
+  for(const d of [-1,1])
+    W.box('plain',x,y-.17,z+d*.704,.42,.57,.219,'#877b67');
+  W.box('plain',x,y+.4,z,.545,.087,2.1,'#c6b99f');
+  W.solid(x,z,.545,2.1);
 }

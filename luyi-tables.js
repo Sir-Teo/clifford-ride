@@ -1,3 +1,4 @@
+import {xiaofengRoad} from './xiaofeng-parking.js';
 import {eastTables,eastTableParking} from './east-tables.js';
 import {at} from './road-surface.js';
 import {laneMarks} from './road-markings.js';
@@ -11,6 +12,8 @@ const sites=[
     [658.5,99.76,-567],[448.5,98.96,-357],[253.5,98.25,-162],[49.5,103.87,41.08]]],
   // Narrow striped band before the black saloon in the east view of 八街.
   [590,'绿怡八街',4.6,[[210.5,80.88,-150.69]],18],
+  // Across Sixth, just inland of the silver car on the south side.
+  [591,'绿怡六街',4.6,[[209.5,80.34,-85.29]],18],
   [593,'绿怡十街',4.6,[[214.5,85.3,-212.65]]],
   [4,'绿怡南路',10,[[28.5,-63.1,89.03],[304.5,212.90,89.11],[349.5,257.90,89.09],
     [493.5,401.90,89.01],[514.5,422.90,88.99],[679.5,587.90,88.82],[703.5,611.90,88.59],
@@ -35,7 +38,9 @@ const sites=[
   [18,'祈福大道',10.6,[[112.5,-150.38,245.75],[193.5,-152.45,326.71],[331.5,-151.96,464.71],
     [535.5,-151.21,668.71],[685.5,-150.58,818.71]]],
   [647,'湖景一街',8.5,[[304.5,-187.20,849.53],[448.5,-331.20,849.67]]],
-  [20,'',7.6,[[511.5,-977.49,711.71],[1573.5,-856.89,-100.37],
+  // Three distinct painted ridges between 晓峰园 and 月明轩.
+  [20,'',7.6,[[172.5,-668.09,843.44],[211.5,-706.17,835.14],[256.5,-748.86,821.00],
+    [511.5,-977.49,711.71],[1573.5,-856.89,-100.37],
     [1798.5,-642.09,-129.02],[1843.5,-597.09,-129.19]]],
   [5,'环湖南路',9,[[28.5,149.9,870.1],[88.5,209.9,870.1],[139.5,260.9,870.12]]],
   [6,'绿怡南路',10,[[193.5,-519.31,89.19],[184.5,-528.31,89.29]]],
@@ -84,7 +89,8 @@ export function luyiTables(roads,crossings){
       // of both lanes, much closer to the kerbs than the other tables.
       const yue=id===20&&d===511.5;
       if(yue&&!yueLoop(r))continue;
-      const half=yue?3.54:id===48?3.5:id===18?3:width/2-.7;
+      if(id===20&&d<300&&(!xiaofengRoad(r)||!yueLoop(r)))continue;
+      const half=yue||id===20&&d<300?3.54:id===48?3.5:id===18?3:width/2-.7;
       if(d+1.5>r.len||r.L.some(a=>Math.abs(a-d)<1.5))continue;
       const [x,z,tx,tz]=at(r,d);
       if(Math.hypot(x-X,z-Z)>.085)continue;

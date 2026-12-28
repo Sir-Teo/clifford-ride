@@ -1,7 +1,12 @@
+import {xiaofengStreet} from './xiaofeng-street.js';
+import {benchLift,benchClear} from './xiaofeng-parking.js';
+import {utilityClear,utilityLift} from './yihu-utility-plan.js';
+import {yihuUtility} from './yihu-utility.js';
 import {shopClear,shopLift} from './yihu-shops-plan.js';
 import {yihuShops} from './yihu-shops.js';
 import {turnLenses} from './indicators.js';
 import {laneTarget} from './junction-path.js';
+import {eastParkingShift} from './luyi-east-parking.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {fountainPaving} from './lake-fountain.js';
 import {riseClear,riseLift} from './yihu-rise-plan.js';
@@ -645,7 +650,7 @@ const yueLift=(x,z)=>D.yue&&x> -1080&&x< -480&&z>490&&z<865?
   apartmentApproachLift(x,z,D.yue.sites,ground):0;
 const atYihuCorner=yihuCorner(W.roads),westBend=atBend(D);
 const onPrivateGround=t=>
-  (D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
+  (D.yihuUtility&&utilityClear(t))||(D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
   W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
   blocksMetroBParking(t)||hedgeBlocked(t)||
@@ -664,7 +669,8 @@ const onPrivateGround=t=>
   (D.eastCourt&&eastCourtBlocked(t))||
   (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t))||
   (D.hospitalNorth&&(hospitalBlocked(t)||southCourtBlocked(t)||hospitalWestBlocked(t)||junctionBlocked(t)))||
-  (D.xiaofeng&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
+  (D.xiaofengCourt&&benchClear(t))||
+  (D.xiaofeng&&!t.xiaofengBay&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
   (D.yuxiu&&atYuxiu(t))||(D.mingjia&&(mingjiaBlocked(t)||yaofuBlocked(t,W.roads[567])))||
@@ -778,6 +784,8 @@ if(westBend){
 }
 if(D.yihuService)walkItems.push(...yihuService(compactSite(S),compact));
 const eastGarden=D.yihuEast?yihuEast(compactSite(S),compact):[];
+if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
+if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
 if(D.haiqingWestBays)haiqingWestDrive(compactSite(S),compact);
@@ -814,6 +822,8 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(D.xiaofengCourt&&benchLift(x,z))return ground(x,z)+.171;
+  if(D.yihuUtility){const h=utilityLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuShops){const h=shopLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuRise){const h=riseLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
@@ -954,6 +964,7 @@ for(let i=0;i<D.items.length;i++){
   const t={x:x/10,z:z/10,k,s:s/100};
   if(row===D.yihuOne?.cars[0])Object.assign(t,{parkModel:0,c:[.506,.51,.483]});
   if(row===D.yihuOne?.cars[1])Object.assign(t,{parkModel:0,c:[.021,.035,.082]});
+  if(k===4&&D.xiaofengCourt)Object.assign(t,D.xiaofengCourt.paint.get(row));
   if(k===4&&D.yihuDrive)Object.assign(t,D.yihuDrive.paint.get(row));
   if(bank)southLakeEntry(t);
   if(D.academy&&k===3&&x===4039&&z===-5904){t.x=406.95;t.z=-590.49}
@@ -1355,7 +1366,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
-    const [X,Z]=dodge(lx,lz,tx,tz,cx,cz,f.bus?2.4:2.05);
+    const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):0;
+    const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05);
     const k=f.x==null?1:1-Math.exp(-dt*5);
     f.x=k===1?X:f.x+(X-f.x)*k;
     f.z=k===1?Z:f.z+(Z-f.z)*k;

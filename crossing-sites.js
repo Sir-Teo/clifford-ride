@@ -9,6 +9,8 @@ function usable(road,d,blocked,things,roadH,bays){
   // The north post of the Seven Street shelter and the dropped slabs
   // at walk 575 interrupt the two metres of raised pavement used below.
   if(luyiStripe(road,d))return false;
+  // The south end of the 晓峰园 crossing opens onto the drive itself.
+  if(road.i===20&&d===124.1)return false;
   const [x,z,tx,tz]=at(road,d),h=road.w/2,end=h+1.25;
   const step=road.len/Math.round(road.len/1.5);
   const first=Math.floor((d-2)/step),last=Math.ceil((d+2)/step);

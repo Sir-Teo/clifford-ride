@@ -36,8 +36,9 @@ export function sevenDetails(W,s,arches){
   }
   for(const g of arches){
     if(g.right<93)continue;
-    endGarden(W,g,seven);
-    if(!g.north)southWing(W,g,seven);
+    const wall=seven?(g.north?-123.9:-109.8):g.north?-156.94:-142.2;
+    endGarden(W,g,wall,!seven);
+    if(!g.north)southWing(W,g,wall);
   }
   const covers=seven?[[91.28,-.364],[-120.37,.139]]:[[91.21,-1.37],[90.85,.84],[-120.42,.95]];
   courtServices(W,s,covers,seven?[-118.7,-118.01,-72.7]:[-118.7,-118.01]);
@@ -45,9 +46,8 @@ export function sevenDetails(W,s,arches){
 }
 // White terminal piers and low hedges turn through the side gardens
 // at 绿怡东路. Set each return against its own stepped wall.
-function endGarden({ground,box,cyl,solid},g,seven){
+export function endGarden({ground,box,cyl,solid},g,wallZ,pots){
   const side=g.north?1:-1,right=g.right,f=g.z+side*.064;
-  const wallZ=seven?(g.north?-123.9:-109.8):g.north?-156.94:-142.2;
   const d=Math.abs(wallZ-f),mid=right-1.272,y=ground(mid,f);
   box('plain',mid,y-.186,f,2.51,1.787,.304,'#eeeade');
   box('plain',right-.174,y-.19,f-side*d*.5,.313,1.787,d,'#e8e6dc');
@@ -62,7 +62,7 @@ function endGarden({ground,box,cyl,solid},g,seven){
     box('hedge',x,ground(x,z)-.061,z,.56,.681,.501,[.43,.594,.296],a);
   }
   box('hedge',right+.252,y-.112,f-side*d*.5,.433,.652,d,[.39,.57,.25]);
-  if(seven)return;
+  if(!pots)return;
   for(let j=0;j<4;j++){
     const u=mid-.811+.536*j,v=f-.36*side;
     cyl('plain',u,y+1.002,v,.172,.312,'#44392a',8);
@@ -74,8 +74,8 @@ function endGarden({ground,box,cyl,solid},g,seven){
   }
 }
 
-function southWing(W,g,seven){
-  const {box,fits}=W,z=seven?-109.8:-142.2,X=g.right-1.786;
+export function southWing(W,g,z,paired=false){
+  const {box,fits}=W,X=(g.roomEdge??g.right)-1.786;
   const post='#343a33';
   for(let i=1;i<=3;i++){
     const y=g.base+i*3.1;
@@ -92,8 +92,10 @@ function southWing(W,g,seven){
     for(const dx of [-1.57,-.878,.878,1.57])
       box('metal',X+dx,y+.238,z-.427,.053,2.251,.072,post);
     for(const h of [.234,2.417])box('metal',X,y+h,z-.42,3.197,.073,.073,post);
-    box('plain',X-1.88,y+1.952,z-.281,.971,.133,.602,'#b7b4a8');
-    fits.push([3,X-1.88,y+2.355,z-.205,Math.PI,1,1,[.804,.813,.766]]);
+    for(const u of paired?[X-1.88,X+1.291]:[X-1.88]){
+      box('plain',u,y+1.952,z-.281,.971,.133,.602,'#b7b4a8');
+      fits.push([3,u,y+2.355,z-.205,Math.PI,1,1,[.804,.813,.766]]);
+    }
   }
 }
 

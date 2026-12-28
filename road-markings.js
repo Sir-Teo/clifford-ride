@@ -1,7 +1,9 @@
+import {xiaofengRoad} from './xiaofeng-parking.js';
 // Paint in the road mesh's own frame. UVs run across the lane and along
 // the centreline in metres. This keeps the paint on the underlying triangle
 // even at a crest where the compact mesh spans the entire road width.
 import {luyiStripe} from './luyi-crossings.js';
+import {eastRows,eastDividers} from './luyi-east-parking.js';
 import {yueLoop} from './yue-stop.js';
 import {clearCrests} from './road-relief.js';
 import {at} from './road-surface.js';
@@ -67,6 +69,8 @@ export function laneMarks(r,crossings=[],school=false){
       // are undivided. The white dashes resume by the southern taxi bay.
       if(r.i===621&&r.n==='环湖西路'||r.i===5&&r.n==='环湖南路'&&d>94&&d<136)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
+      if(d+length>115&&d<200&&eastRows(r))continue;
       // Leave the painted table opposite the garden walk unstriped.
       if(r.i===8&&d===376&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
         r.p.some(([x,z])=>x===-129.7&&z===-338.2))continue;
@@ -138,6 +142,10 @@ export function eastYihuMarks(surface,{buf,lin}){
 }
 
 export function paintLanes(buf,r,surface,crossings,school){
+  if(eastRows(r))eastDividers((d,side)=>{
+    const [x,z]=at(r,d),v=side*3.413;
+    paintRect(buf('paint',x,z),surface,d-.047,d+.047,v-.995,v+.995);
+  });
   for(const [a,b,l,h] of laneMarks(r,crossings,school)){
     const [x,z]=at(r,a);
     paintRect(buf('paint',x,z),surface,a,b,l,h);

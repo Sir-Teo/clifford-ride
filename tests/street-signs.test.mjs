@@ -77,11 +77,11 @@ test('posts include both ends of 湖景路 and stay off the carriageway',()=>{
   W.prepRoads();
   const {roadH}=roadIndex(W.roads);
   const sites=signSites(W.roads,roadH);
-  assert.equal(sites.length,432);
+  assert.equal(sites.length,430);
   assert.equal(sites.filter(s=>s.name==='湖景路').length,2);
   const names=new Set(signSites(W.roads,roadH,fuxiangName).map(s=>s.name));
   for(const n of ['福祥八街','福祥十街','福华十一街'])assert.ok(names.has(n),n);
-  assert.equal(sites.filter(s=>pinyin(s.name)).length,402);
+  assert.equal(sites.filter(s=>pinyin(s.name)).length,400);
   for(const {x,z,name} of sites){
     assert(W.roads.some(r=>r.n===name));
     for(const [a,b,q] of roadH.get(x,z))if(q.c<8)assert(seg(x,z,a,b)[0]>=q.w/2+.5);

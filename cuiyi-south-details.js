@@ -108,7 +108,7 @@ export function courtDetails(W,s,cars){
   }
 }
 
-export function courtServices({ground,box,cyl,solid},s,covers,bins){
+export function courtServices({ground,box,cyl,solid},s,covers,bins,side=-1){
   for(const [x,u] of covers){
     const z=s.axis(x)+u,y=ground(x,z);
     cyl('plain',x,y+.114,z,.422,.024,'#898778',16);
@@ -117,13 +117,13 @@ export function courtServices({ground,box,cyl,solid},s,covers,bins){
       box('metal',x,y+.152,z+j*.08,2*Math.sqrt(.093-j*j*.0064),.006,.012,'#68685e');
   }
   for(const x of bins){
-    const z=s.axis(x)-3.31,y=ground(x,z);
+    const z=s.axis(x)+side*3.31,y=ground(x,z);
     const c=x===-118.01?'#303838':x===62.92?'#356153':'#295492';
     box('white',x,y+.139,z,.574,.783,.528,c);
     box('white',x,y+.891,z,.631,.044,.584,c);
     box('white',x,y+.936,z,.648,.036,.596,c,0,.044);
-    box('white',x,y+.436,z+.266,.127,.156,.014,'#d4d3bf');
-    for(const v of [-1,1])box('metal',x+v*.224,y-.021,z-.146,.082,.212,.209,'#242724');
+    box('white',x,y+.436,z-side*.266,.127,.156,.014,'#d4d3bf');
+    for(const v of [-1,1])box('metal',x+v*.224,y-.021,z+side*.146,.082,.212,.209,'#242724');
     solid(x,z,.62,.55);
   }
 }

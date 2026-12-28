@@ -78,18 +78,19 @@ export function nineDetails(W,s,arches){
   courtServices(W,s,eleven?[[91.38,-1.35],[-120.03,.354]]:[[91.44,-1.54],[-119.42,.47]],bins);
 }
 
-export function apronLinks(W,s,arches){
+export function apronLinks(W,s,arches,north=false){
   // A short, flush connection follows the parking apron through each
   // opening. Its outer edge follows the local taper at the last house.
   const color=W.lin('#bcb3a0');
   for(const g of arches){
-    if(g.north)continue;
+    if(g.north!==north)continue;
+    const sign=north?-1:1;
     const p=(side,d,h)=>{
-      const x=g.x+.764*side,z=s.axis(x)+s.edge(x)+d;
+      const x=g.x+.764*side*sign,z=s.axis(x)+sign*(s.edge(x)+d);
       return [x,W.ground(x,z)+h,z];
     };
     const slab=W.buf('kerb',g.x,g.z);
-    slab.quad(p(-1,-.055,.135),p(-1,.471,.056),p(1,.471,.056),p(1,-.055,.135),[0,.989,.148],
+    slab.quad(p(-1,-.055,.135),p(-1,.471,.056),p(1,.471,.056),p(1,-.055,.135),[0,.989,.148*sign],
       [[0,0],[0,1],[1,1],[1,0]],color);
   }
 }

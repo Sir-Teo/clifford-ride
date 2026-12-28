@@ -62,7 +62,7 @@ test('the louvred building has one three-level roof and four collision edges ins
   assert.equal(roof.p,luyiServiceRing);
   for(const [x,z] of roof.p){
     assert.ok(W.inside(estate,x,z)&&W.inside(outline,x,z));
-    assert.ok(W.roadGap(x,z)>7.9);
+    assert.ok(W.roadGap(x,z)>(z===-91.95?5.04:7.9));
     const h=W.ground(x,z);
     assert.ok(h>=roof.lo&&roof.top-h>9.5&&roof.top-h<11.5);
   }
@@ -91,7 +91,10 @@ test('the six recessed doors on Seventh clear the projecting rooms on both sides
   }
 });
 
-for(const i of [589,590,592,594]){
+const estates=W.pts(data.zones.find(t=>t[0]==='祈福新邨绿怡居')[3]);
+for(const [i,houses,south,carsExpected] of [[587,38,16,23],[589,32,12,22],[590,40,20,22],
+  [591,34,22,21],[592,40,20,16],[594,20,20,18]]){
+  const side=i===587?-1:1;
   const s=nineProfile(i),road=W.roads[i];
   const plans=Array.from(rows.values()).filter(t=>t.roadIndex===i);
   const gates=plans.map(l=>nineCourt(l,W.ground));
@@ -102,18 +105,19 @@ for(const i of [589,590,592,594]){
       const [x,z]=W.at(road,d);
       assert.ok(Math.abs(s.axis(x)-z)<1e-6&&W.inside(estate,x,z));
     }
-    assert.equal(plans.length,i===589?32:i===594?20:40);
+    assert.equal(plans.length,houses);
     assert.deepEqual(gates,Array.from(compactRows.houses.values()).filter(t=>t.roadIndex===i).map(l=>nineCourt(l,W.ground)));
-    assert.equal(gates.filter(t=>!t.north).length,i===589?12:20);
+    assert.equal(gates.filter(t=>!t.north).length,south);
     for(const [b,plan] of rows)if(plan.roadIndex===i){
       assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estate,x,z)));
+      if(i===587||i===591)assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estates,x,z)));
       assert.equal(plan.edges[plan.door.edge].kind,'front');
     }
     for(const {north,x,z,e,path} of gates){
       assert.ok(nineGarden(x-1,e.z,x+1,e.z)&&nineCut(x,e.z,i));
       assert.ok((north?s.north:s.south).some(u=>Math.abs(x-u)<.06));
       assert.ok(W.roadGap(x,z)>.8);
-      if(!north)assert.ok(nineLift(x,e.z-path.at(-1)[1])>.12);
+      if(north===(side<0))assert.ok(nineLift(x,e.z-side*path.at(-1)[1])>.12,[x,e.z].join());
       for(const [X,Z,w,d] of compact.solids)
         if(Math.abs(z-Z)<d/2+.075)assert.ok(Math.abs(x-X)-w/2>.65,[x,z,X,Z,w].join());
     }
@@ -125,10 +129,18 @@ for(const i of [589,590,592,594]){
   });
   test(s.name+' supports all tyres and clears gate openings and the two riding lines',()=>{
     const cars=items.filter(t=>t.k===4&&Math.abs(t.z-s.axis(t.x))<8);
-    assert.equal(cars.length,i<592?22:i===592?16:18);
-    assert.equal(cars.at(-1).parkModel,i===589?2:0);
+    assert.equal(cars.length,carsExpected);
+    assert.equal(cars.at(-1).parkModel,i===589||i===587?2:0);
     if(i>=592)assert.ok(cars.at(-1).c[0]>.27);
-    else assert.ok(cars.at(-1).c[0]<.18);
+    else if(i===587){
+      assert.ok(cars.at(-1).c[0]>.9&&cars.at(-1).c[1]>.6);
+      assert.ok(cars.at(-3).c[0]>.27&&cars.at(-3).c[1]<.03);
+    }else if(i===591){
+      assert.ok(cars.at(-1).c[0]>.4&&cars.at(-1).x>84);
+      const scooters=items.filter(t=>t.k===5&&Math.abs(t.z-s.axis(t.x))<8);
+      assert.equal(scooters.length,3);
+      for(const t of scooters)assert.equal(nineLift(t.x,t.z),W.roadY(7));
+    }else assert.ok(cars.at(-1).c[0]<.18);
     if(i===590){
       assert.ok(cars.every(q=>q.s<0&&q.x<77));
       assert.ok(cars.every(q=>80.88-q.x>4.5));
@@ -136,14 +148,14 @@ for(const i of [589,590,592,594]){
     const frames=cars.map(({x,z,s})=>({x,z,c:Math.cos(s),sn:Math.sin(s)}));
     for(const a of frames){
       const {x,z,sn,c}=a;
-      assert.ok(nineCut(x,s.axis(x)+2.38,i));
+      assert.ok(nineCut(x,s.axis(x)+side*2.38,i));
       for(const j of [-1,1])for(const k of [-1,1]){
         const X=x+j*c*1.2+k*sn*2.6,Z=z-j*sn*1.2+k*c*2.6;
-        assert.ok(W.inside(estate,X,Z)&&Z-s.axis(X)>.84,[x,z,X,Z].join());
-        for(const door of gates)if(!door.north)
+        assert.ok(W.inside(estate,X,Z)&&side*(Z-s.axis(X))>.84,[x,z,X,Z].join());
+        for(const door of gates)if(door.north===(side<0))
           assert.ok(Math.abs(door.x-X)>1.05,[x,X,door.x].join());
         const u=x+j*c*.87+k*sn*1.59,v=z-j*sn*.87+k*c*1.59;
-        if(v-s.axis(u)>2.29)assert.equal(nineLift(u,v),W.roadY(7),[u,v,x,z].join());
+        if(side*(v-s.axis(u))>2.29)assert.equal(nineLift(u,v),W.roadY(7),[u,v,x,z].join());
       }
       for(const b of frames){
         if(b===a)break;
