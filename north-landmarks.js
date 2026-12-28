@@ -25,7 +25,7 @@ export function northernSite(W){
   };
   const patch=(a,b,c,d,px,...rest)=>W.patch(a,b,c,d,Math.min(px,5,465/Math.max(c-a,d-b)),...rest);
   const sign=(text,x,y,z,ry,w,h,o)=>W.sign(text,x,y,z,ry,w,h,
-    {...o,pixelsPerMetre:Math.min(55,416/Math.max(w,h),Math.sqrt(68000/(w*h)))});
+    {...o,pixelsPerMetre:Math.min(o?.streetPlate?155:55,416/Math.max(w,h),Math.sqrt(68000/(w*h)))});
   const cyl=(m,x,y,z,r,h,t,n=14,R=r)=>W.cyl(m,x,y,z,r,h,t,Math.min(n,r<.33?6:10),R);
   // Close trim uses the shared unit cube. Preserve the far silhouette
   // of long extrusions and the columns supporting the open sheds.

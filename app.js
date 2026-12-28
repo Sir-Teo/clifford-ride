@@ -177,6 +177,7 @@ import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
 import {inJunction,junctionLevel,blocksFuhuaJunction} from './fuhua-junction.js';
 import {fuhuaLighting} from './fuhua-light.js';
+import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
 import {streetLighting} from './street-lighting.js';
 import {makeFinds} from './finds.js';
@@ -717,6 +718,7 @@ const courtPaving=(x,z)=>formerApron(x,z)||
   (D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
   (D.huoli&&(gateLift(x,z)>0||(x>=25&&x<=45&&z>=-738&&z<=-666&&huoliMap.spans.some(p=>W.inside(p,x,z)))));
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
+const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const lakePath=(x,z)=>villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z);
 const surf=(x,z)=>{
@@ -761,7 +763,7 @@ const surf=(x,z)=>{
   const play=playFloor(x,z);
   if(play!=null)return play;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
-  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),D.shan?shanLift(x,z,D.shan.sites,ground):0,
+  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),fuhuaLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
     wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),
@@ -850,6 +852,7 @@ for(let i=0;i<D.items.length;i++){
   letterVerge(t,W.roads[288]);
   if(keepItem(t))items.push(t);
 }
+if(D.cqu&&D.bqu)fuhuaTrees(W,items);
 const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 if(D.hujing)hujingMedian(items);
 gardenCanopy(items);

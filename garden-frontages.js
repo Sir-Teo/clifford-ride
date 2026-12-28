@@ -1,5 +1,6 @@
 // 绿怡花园十八街. The two facing rows share their party walls. Individual
 // gate finishes and planting are illustrative, with no inferred house numbers.
+import {scrollGate} from './garden-iron.js';
 import {dquPlants} from './dqu-plants.js';
 import {SphereGeometry} from './lib/three.module.min.js';
 
@@ -25,9 +26,11 @@ const globe=new SphereGeometry(.137,12,7);
 export function pierGlobe(buf,x,y,z){
   const b=buf('gateGlobe',x,z),base=b.nv;
   const {position:p,normal:n}=globe.attributes;
-  for(let i=0;i<p.count;i++)
+  for(let i=0;i<p.count;i++){
+    const light=1-.26*Math.pow(Math.max(0,-n.getY(i)),4);
     b.v(x+p.getX(i),y+p.getY(i),z+p.getZ(i),
-      n.getX(i),n.getY(i),n.getZ(i),0,0,1,.94,.78);
+      n.getX(i),n.getY(i),n.getZ(i),0,0,light,.965*light,.888*light);
+  }
   const ids=globe.index.array;
   for(let i=0;i<ids.length;i+=3)b.tri(base+ids[i],base+ids[i+1],base+ids[i+2]);
 }
@@ -199,7 +202,7 @@ export function gardenFrontage(env,v,wall){
   const depth=Math.abs(edge-z),door=x+front*v.plan.mirror*(v.plan.jamb-1.18)/2;
   const y=ground(gate,edge),pier=arched?.55:.36+.05*style;
   const high=1.49+r()*.24,low=.75+r()*.34;
-  const body=high-.31,cap=style===0?.025:style===1?.23:.11;
+  const body=high-.31,cap=style===0?.025:.11;
 
   // At the west end a line of established shrubs borders the lots. Follow
   // the seam between lots farther east, stepping around two mature trunks.
@@ -284,39 +287,49 @@ export function gardenFrontage(env,v,wall){
 
     // Pair of framed iron leaves. The high point is at the closing stile.
     const m=gate+side*half/2;
-    const rise=u=>body+(arched?.151*(1+Math.cos(Math.PI*u/half)):cap*(1-u/half));
-    for(const u of [.043,half-.043])
-      metal(gate+side*u,.137,0,.058,rise(u)-.113,.065);
     for(const h of [.145,.298])metal(m,h,0,half-.074,.044,.063);
-    if(arched){
-      // Two parallel curved rails follow the rising pickets. Join short
-      // lengths inside each other to hide gaps in the crown at grazing angles.
-      for(let i=0;i<7;i++){
-        const a=.043+(half-.086)*i/7,b=.043+(half-.086)*(i+1)/7;
-        const tilt=side*Math.atan2(rise(b)-rise(a),b-a);
-        for(const h of [0,-.151])
-          metal(gate+side*(a+b)/2,(rise(a)+rise(b))/2+h,0,
-            Math.hypot(b-a,rise(b)-rise(a))+.006,.031,.053,iron,tilt);
-      }
+    if(style===1){
+      scrollGate({buf,metal,front,side,gate,edge,y,half,body,gilt:v.style===3});
     }else{
-      metal(m,body-.188,0,half-.074,.044,.063);
-      metal(m,body+cap*.5,0,Math.hypot(half-.074,cap),.046,.064,
-        iron,-side*Math.atan2(cap,half));
-    }
-    const count=Math.round(half/.123);
-    for(let i=1;i<count;i++){
-      const u=half*i/count,X=gate+side*u;
-      if(style===2){
-        metal(X,.21,0,half/count-.014,body-.37,.026,'#725145');
-        metal(X,body-.175,0,.022,rise(u)-body+.18,.024);
+      const rise=u=>body+(arched?.151*(1+Math.cos(Math.PI*u/half)):cap*(1-u/half));
+      for(const u of [.043,half-.043])
+        metal(gate+side*u,.137,0,.058,rise(u)-.113,.065);
+      if(arched){
+        // Two parallel curved rails follow the rising pickets. Join short
+        // lengths inside each other to hide gaps in the crown at grazing angles.
+        for(let i=0;i<7;i++){
+          const a=.043+(half-.086)*i/7,b=.043+(half-.086)*(i+1)/7;
+          const tilt=side*Math.atan2(rise(b)-rise(a),b-a);
+          for(const h of [0,-.151])
+            metal(gate+side*(a+b)/2,(rise(a)+rise(b))/2+h,0,
+              Math.hypot(b-a,rise(b)-rise(a))+.006,.031,.053,iron,tilt);
+        }
       }else{
-        metal(X,.185,0,.024,rise(u)-(arched?.073:.142),.026);
-        if(i%2===1&&style===1)metal(X,rise(u)+.029,0,.041,.067,.041,brass);
+        metal(m,body-.188,0,half-.074,.044,.063);
+        metal(m,body+cap*.5,0,Math.hypot(half-.074,cap),.046,.064,
+          iron,-side*Math.atan2(cap,half));
+      }
+      const count=Math.round(half/.123);
+      for(let i=1;i<count;i++){
+        const u=half*i/count,X=gate+side*u;
+        if(style===2){
+          metal(X,.21,0,half/count-.014,body-.37,.026,'#725145');
+          metal(X,body-.175,0,.022,rise(u)-body+.18,.024);
+        }else{
+          metal(X,.185,0,.024,rise(u)-(arched?.073:.142),.026);
+        }
+      }
+      if(style===3){
+        const h=body-.54,w=half-.19;
+        metal(m,.34+h*.5,.031,Math.hypot(w,h),.044,.027,iron,side*Math.atan2(h,w));
       }
     }
-    if(style===3){
-      const h=body-.54,w=half-.19;
-      metal(m,.34+h*.5,.031,Math.hypot(w,h),.044,.027,iron,side*Math.atan2(h,w));
+    // Each strap spans the gap from the moving stile to a pin on the
+    // inner cheek of the pier. Keep the latch inside the paired stiles.
+    for(const h of [.408,body-.236]){
+      metal(gate+side*(half-.011),h-.026,.037,.151,.052,.023);
+      metal(gate+side*(half-.014),h-.071,.042,.035,.142,.039,'#49473c');
+      metal(gate+side*(half-.064),h-.009,.052,.018,.018,.014,brass);
     }
     metal(gate+side*.108,.789,.054,.038,.283,.062,brass);
     metal(gate+side*.107,.72,.034,.105,.411,.028);

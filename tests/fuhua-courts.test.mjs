@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {roadIndex} from '../navigation.js';
+import {cquBlocked,cquTrees} from '../cqu-parking.js';
+import {bquBlocked,bquTrees} from '../bqu-parking.js';
+import {northernSite} from '../north-landmarks.js';
+import {fuhuaCourts,fuhuaFronts,fuhuaTrees,fuhuaWalk} from '../fuhua-courts.js';
+
+W.setData(data);
+W.prepRoads();
+const {nearRoad}=roadIndex(W.roads);
+const rows=fuhuaCourts(W),lift=fuhuaWalk(W);
+
+test('福华路 skips the two short C rows and stops at the open lawn on the east',()=>{
+  assert.deepEqual(rows.filter(r=>r.side<0).map(r=>r.n),[2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20,21]);
+  assert.deepEqual(rows.filter(r=>r.side>0).map(r=>r.n),[1,2,3,4,5,6,7,8,9,10,11]);
+  for(const {side,a,b,axis,north,south} of rows){
+    assert.equal(north.side,-1);
+    assert.equal(south.side,1);
+    for(let z=a;z<b;z+=.2){
+      assert.equal(lift(axis(z)+side*6.82,z),.26);
+      assert.equal(lift(axis(z)+side*4,z),0);
+    }
+  }
+  for(const [x,z] of W.roads[230].p)for(const d of [-7,7])assert.equal(lift(x+d,z),0);
+  const moved={D:W.D,roads:W.roads.with(230,{...W.roads[230],p:W.roads[230].p.slice(1)})};
+  assert.deepEqual(fuhuaCourts(moved),[]);
+  assert.equal(fuhuaWalk(moved)(595.8,-22),0);
+  assert.deepEqual(fuhuaCourts({roads:W.roads,D:{}}),[]);
+});
+
+test('the privet follows the grade, with space for the original lamps and trees at the street mouths',()=>{
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!cquBlocked(t)&&!bquBlocked(t));
+  const lights=items.filter(t=>t.k===3),cars=items.filter(t=>t.k===4);
+  fuhuaTrees(W,items);
+  assert.deepEqual(items.filter(t=>t.k===3),lights);
+  assert.deepEqual(items.filter(t=>t.k===4),cars);
+  const trunks=items.filter(t=>t.stretch);
+  assert.equal(trunks.length,126);
+  const others=[...items.filter(t=>t.k<=1&&!t.stretch),...bquTrees(),...cquTrees()]
+    .filter(t=>t.x>588&&t.x<614);
+  for(const t of trunks){
+    const d=p=>Math.hypot(p.x-t.x,p.z-t.z);
+    const {r,e}=nearRoad(t.x,t.z);
+    assert.equal(r.i,230);
+    assert.ok(Math.abs(e-.56)<.001);
+    assert.ok(trunks.every(p=>p===t||d(p)>4.3));
+    assert.ok(others.every(p=>d(p)>3.75));
+    assert.ok(lights.every(p=>d(p)>1.5));
+  }
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' · C gable fittings sit on their shelves and the corner remains open',()=>{
+  const walls=[],fits=[],boxes=[],signs=[],bufs={};
+  const site={...W,details:null,walls,fits,buf:k=>bufs[k]??=new W.Buf(),
+    box:(...p)=>boxes.push(p),sign:(...p)=>signs.push(p),cyl(){}};
+  fuhuaFronts(compact?northernSite(site):site);
+  assert.equal(walls.length,123);
+  for(const [x,z,X,Z] of walls)for(let j=0;j<=60;j++){
+    const {e}=nearRoad(x+(X-x)*j/60,z+(Z-z)*j/60);
+    assert.ok(e>.3);
+  }
+  const {P,nv}=bufs.hedge;
+  for(let i=0;i<nv*3;i+=3){
+    const h=P[i+1]-W.ground(P[i],P[i+2]);
+    assert.ok(h>.119&&h<.75);
+  }
+  assert.equal(fits.length,29);
+  for(const [k,x,y,z,angle] of fits){
+    assert.equal(k,3);
+    assert.equal(angle,Math.PI/2);
+    assert.ok(boxes.some(([,X,Y,Z,,h])=>Z===z&&Math.abs(X-x-.238)<.001&&Math.abs(Y+h-y+.35)<.001));
+  }
+  assert.equal(signs.length,2);
+  assert.ok(signs.every(s=>s[4]===Math.PI&&s[7].streetPlate));
+  if(compact)assert.ok(signs.every(s=>s[7].pixelsPerMetre>=150));
+});

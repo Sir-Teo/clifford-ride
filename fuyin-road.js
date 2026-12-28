@@ -1,0 +1,154 @@
+// 福荫路. The C区 terraces end in pairs on the east side of the road.
+// Opposite 二十三街 the path behind the bus stop belongs to 翠湖居.
+// See docs/fuyin-road.md for the street views and fitting assumptions.
+import {clippedHedge} from './street-hedge.js';
+
+const stone='#d0cbc0',ivory='#efede6',iron='#35413d';
+const hedge=[.71,1.02,.71];
+
+function tree(items,x,z,s,tall,crown){
+  items.push({x,z,k:0,crown,s,stretch:tall/s,azimuth:z*.67,
+    c:[.83,.97,.76],lift:.10});
+}
+
+// The trough below each pair of gables follows the foot of the walls.
+// Short segments keep the top above grade on the climb to 十三街.
+function bed(W,x,a,b,w,h){
+  clippedHedge(W,()=>x,a,b,w,h,hedge);
+}
+
+function endWalls(W,items){
+  const {box,fits,ground}=W;
+  for(const s of W.D.cqu.sites){
+    if(!s.first||s.group!==0)continue;
+    const [x,z]=s.p[0],d=s.side;
+    // A separate branch pipe turns in towards the casement. The
+    // existing end window occupies v=3.17..4.29 in both renderers.
+    const Z=z+d*3.73,pipe=Z+d*.84,y=ground(x,pipe);
+    const occupied=(s.n*7+(d>0?2:0))%5;
+    box('metal',x-.091,y,pipe,.056,s.base+3.12*s.floors-y,.055,'#bbb7a9');
+    for(let i=0;i<s.floors;i++){
+      const sill=s.base+2.565+3.12*i;
+      box('metal',x-.061,sill-.09,pipe,.139,.054,.086,'#908d83');
+      box('plain',x-.22,sill,Z,.48,.086,1.23,stone);
+      if(i)box('plain',x-.01,s.base+3.12*i,z+d*5.42,.032,.024,10.84,'#afa999');
+      if(i===s.floors-1||!((occupied+i*2)%4))continue;
+      fits.push([3,x-.009,sill+.441,Z,-Math.PI/2,1,1,
+        occupied===1?[.65,.65,.61]:[.82,.82,.78]]);
+      box('metal',x-.091,sill+.18,Z+d*.61,.058,.05,.49,'#aaa698');
+    }
+    if(d>0)continue;
+    const mid=z+1.6;
+    bed(W,x-.74,mid-12.56,mid+12.56,1.38,.60);
+    W.walls.push([x-1.16,mid-12.54,x-1.16,mid+12.54]);
+    for(const k of [-1,0,1]){
+      const t=mid+k*8.32+.43*Math.sin(s.n*7.3+k);
+      // Two pre-existing trees stand beside the first and second rows.
+      if(Math.abs(t+548.9)<3||Math.abs(t+507.1)<3)continue;
+      tree(items,x-1.29,t,.56+.064*Math.sin(t),.99+.124*Math.sin(t*.89),1);
+    }
+  }
+}
+
+// Painted corners, narrow raised lips and a square seat around each
+// support. The roof cheeks reuse the clay texture of the nearby houses.
+function canopy({box,buf,lin,solid,ground},x,z,y){
+  const a=1.365,rise=.68,h=y+2.73,roof=buf('tile',x,z);
+  const foot=ground(x,z)+.27;
+  box('plain',x,foot-.56,z,1.12,.91,1.12,stone);
+  box('plain',x,foot+.35,z,1.31,.11,1.31,ivory);
+  box('plain',x,foot+.46,z,.41,y+1.79-foot,.41,ivory);
+  solid(x,z,1.31,1.31);
+  box('plain',x,y+2.21,z,.59,.17,.59,stone);
+  box('plain',x,y+2.35,z,2*a,.34,2*a,ivory);
+  box('plain',x,y+2.685,z,2*a+.11,.053,2*a,'#b8af9f');
+  const v=(i,b,p)=>{
+    const angle=i*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+    return [x+c*b-s*p,h+rise*(1-b/a),z+s*b+c*p];
+  };
+  const length=Math.hypot(a,rise);
+  for(let i=0;i<4;i++){
+    const t=i*Math.PI/2,n=[Math.cos(t)*rise/length,a/length,Math.sin(t)*rise/length];
+    roof.quad(v(i,a,a),v(i,a,-a),v(i,.021,-.021),v(i,.021,.021),n,
+      [[0,0],[1.77,0],[.9,.99],[.87,.99]],lin('#c69d92'));
+    box('plain',x+Math.cos(t+Math.PI/4)*a/Math.SQRT2,h+rise*.5-.016,
+      z+Math.sin(t+Math.PI/4)*a/Math.SQRT2,.073,.081,Math.hypot(a,a,rise),
+      '#9a624e',Math.PI/4-t,Math.atan2(rise,a*Math.SQRT2));
+  }
+}
+
+function notices({ground,box,solid},x,z,i){
+  const y=ground(x,z),w=1.56;
+  for(const dz of [-.717,.717])box('metal',x,y-.13,z+dz,.044,1.97,.045,'#94938b');
+  box('metal',x,y+.74,z,.069,1.11,w,'#bbb9ac');
+  box('plain',x+.044,y+.794,z,.031,1.014,w-.1,'#777e79');
+  solid(x,z,.12,w);
+  const paper=['#e2ded1','#bfced7','#dbd5c7','#dfdfa7','#b0b5b2','#e6dfc6'];
+  for(let j=0;j<8;j++){
+    const zz=z+((j%4)-1.5)*.34,Y=y+.835+Math.floor(j/4)*.46;
+    box('plain',x+.068,Y,zz,.022,.426,.327,paper[(i+5*j)%paper.length]);
+    box('plain',x+.082,Y+.314,zz,.009,.036,.236,j%3?'#748586':'#ad6051');
+    if((i+j)%5===0)continue;
+    for(let k=0;k<4;k++)
+      box('plain',x+.082,Y+.069+k*.055,zz,.009,.013,.188+k*.014,'#93928b');
+  }
+}
+
+function curbside(W,items){
+  const {ground,buf,box,lin,solid,walls}=W;
+  // The old west tree row is removed by the E district model. Keep the
+  // two access gaps and both existing paths behind the new line clear.
+  for(const z of [102,109,116,124,132,140,146,154,162,171,182,190,198,207,215,
+    229,234,245,252.7,264.1,271.4,278.5,286.1]){
+    const x=z>228&&z<253?405.85:z>260?409.66:409.46+.18*Math.cos(z);
+    tree(items,x,z,.87+.098*Math.cos(z),1.12+.108*Math.sin(z),z>260?1:0);
+  }
+  for(const [a,b] of [[131,173.4],[179,218.4],[227,256.5]]){
+    const n=Math.ceil((b-a)/3.5),x=407.53;
+    for(let i=0;i<n;i++){
+      const p=a+(b-a)*i/n,q=a+(b-a)*(i+1)/n;
+      const point=(z,h)=>[x,ground(x,z)+h,z];
+      buf('rail',x,p).quad(point(q,.06),point(p,.06),point(p,1.68),point(q,1.68),
+        [1,0,0],[[0,0],[2,0],[2,1],[0,1]],lin(iron));
+      box('metal',x,ground(x,p)-.09,p,.086,1.85,.088,iron);
+      if(i===n-1)box('metal',x,ground(x,q)-.09,q,.086,1.85,.088,iron);
+      if(i%3===1)box('hedge',x+.42,ground(x,p)+.34,p,.76,1.38,2.17,hedge);
+    }
+    bed(W,x+.47,a,b,1.06,.63);
+    walls.push([x,a,x,b]);
+  }
+  bed(W,409.84,227,235.46,1.46,.61);
+  bed(W,409.84,252.38,255.94,1.46,.63);
+  for(let i=0;i<3;i++)notices(W,409.78,230.11+1.79*i,i);
+
+  // Extend the pavement back to the hedge, following the crossfall.
+  const strip=buf('pave',409,242);
+  const point=(x,z)=>[x,ground(x,z)+.27,z];
+  for(let i=0;i<20;i++){
+    const a=235.46+i*.846,b=a+.846;
+    const p=[point(408.53,a),point(408.53,b),point(410.22,b),point(410.22,a)];
+    strip.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.76,z*.76]),[.83,.81,.78]);
+  }
+  const x=409.86,z=243.45,y=ground(x,z)+.273;
+  for(let k=-2;k<=2;k++)canopy(W,x,z+2.73*k,y);
+  for(const [i,c] of ['#962e36','#3c4c42','#1a4e91'].entries()){
+    const X=409.83+.08*Math.sin(i*4),Z=250.74+i*.613,Y=ground(X,Z)+.27;
+    box('metal',X,Y,Z,.413,.061,.412,'#353837');
+    box('plain',X,Y+.06,Z,.48,.794,.47,c);
+    box('plain',X,Y+.854,Z,.542,.053,.527,c);
+    box('plain',X,Y+.907,Z,.482,.037,.412,c);
+    box('plain',X+.249,Y+.721,Z,.032,.085,.287,'#24292b');
+    box('plain',X+.242,Y+.497,Z,.024,.139,.123,'#d5d1b8');
+    for(const k of [-1,1])box('plain',X+.242,Y+.426+k*.023,Z,.024,.013,.178,ivory);
+    solid(X,Z,.48,.47);
+  }
+}
+
+export function fuyinRoad(W){
+  const r=W.roads[9],items=[];
+  if(r?.n!=='福荫路'||r.w!==8.5||r.p[3]?.[1]!==256.3||
+     r.p[22]?.[0]!==413.7||!W.D?.cqu)return items;
+  endWalls(W,items);
+  if(W.D.equ)curbside(W,items);
+  return items;
+}

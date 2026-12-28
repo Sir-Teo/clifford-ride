@@ -130,7 +130,9 @@ export function gardenGate({x,z,dx,dz,width=9.4,ground,box,buf,lin,night,mats,wa
     tube([[u,h,d],...pts],t,c,16);
   }
   if(!mats.gateGlobe){
-    mats.gateGlobe=new T.MeshStandardMaterial({color:0xffcc55,roughness:.64,emissive:0xffbd5b,emissiveIntensity:0});
+    // Use the opal vertex tints by day. A yellow base colour used to
+    // override the glass on every garden lamp, even before dusk.
+    mats.gateGlobe=new T.MeshStandardMaterial({vertexColors:true,roughness:.54,emissive:0xffbd5b,emissiveIntensity:0});
     night.push([mats.gateGlobe,2.8,0]);
   }
   // Stone between the 61 mm tiled court and 123 mm outside apron.

@@ -120,6 +120,8 @@ Under **Photo views → Villa streets**, compare the [福祥八街 signs](index.
 
 In **Places → Photo views**, choose [Food Street gate 6](index.html#foodsix), [Mingwang’s glass bridge](index.html#wonderlandii) or the [stone elephants](index.html#stonepair). For a ride between the roofs, start at the [old terminal](index.html#shelters) or the [vehicle yard](index.html#depotlane). The [Huoli promenade](index.html#huoliwalk) leads to a winding bridge.
 
+Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on [福华路](docs/fuhua-courts.md) and [the five roofs of the bus stop](index.html#survey/415.9/260/312/-2/55/1.75) on [福荫路](docs/fuyin-road.md). Across the school grounds, look up at the [open casements in 绿怡花园](docs/garden-casements.md) or visit [the restaurants along 鸿福路](docs/wonderland-dining.md).
+
 Open the [street and building index](docs/estate-survey.md) for the local review of 1,115 roads and 5,370 roof groups. The [western commercial lanes](docs/west-park.md) use 14 roof groups traced from aerial images and street views.
 
 For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [297 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [bike tracks from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and ride north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.

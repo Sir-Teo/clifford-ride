@@ -15,7 +15,7 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,match
   const joint=matchPitch?[tip[0],level,court-wingRun]:elbow;
 
   // L-shaped soffit and flush clay fascia, split across the inside corner.
-  for(const [x,z,Z] of [[left,rear,court],[jamb,court,front]]){
+  if(block)for(const [x,z,Z] of [[left,rear,court],[jamb,court,front]]){
     const u=(x+right)/2,v=(z+Z)/2;
     block(u,h-.135,v,right-x,.086,Z-z,'#f7f6ef','white');
     block(u,h-.049,v,right-x,.049,Z-z,'#994634','white');
@@ -47,7 +47,10 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,match
   slope(rearRun,E,F,west,elbow,...fold);
   slope(rearRun,F,A,west);
   // Cap convex joints only. E to joint is the draining valley.
-  ridge(A,west);ridge(B,elbow);ridge(C,tip);ridge(D,tip);ridge(F,west);
-  ridge(west,elbow);ridge(joint,tip);
-  if(matchPitch)ridge(elbow,joint);
+  if(ridge){
+    ridge(A,west);ridge(B,elbow);ridge(C,tip);ridge(D,tip);ridge(F,west);
+    ridge(west,elbow);ridge(joint,tip);
+    if(matchPitch)ridge(elbow,joint);
+  }
+  return [A,B,C,D,E,F];
 }

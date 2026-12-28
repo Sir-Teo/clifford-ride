@@ -4,6 +4,7 @@ import {foodStreet,courtPlants,foodShops} from './wonderland-food.js';
 import {gateSix,stopShelter,parkingReader} from './wonderland-stop.js';
 import {dropoff,wonderPark} from './wonderland-dropoff.js';
 import {eastRestaurants,deliveryBays} from './wonderland-delivery.js';
+import {diningRow} from './wonderland-dining.js';
 import {retailMaterials} from './wonderland-window.js';
 
 const brick='#a95441',red='#9b4838',cream='#e2c79e',ink='#252b2d',steel='#49565a',
@@ -279,7 +280,7 @@ function elevation(F,a,b,top,kind,n){
 
 const kerb=x=>x<275?-604-Math.max(0,275-x)*.31:(x<299.2?-604-(x-275)*3.5/24.2:
   x<335.6?-607.5-(x-299.2)*6.6/36.4:-614.1-(x-335.6)*1.9/262.8);
-function promenade({ground,buf,lin,cyl,solid,plants}){
+function promenade({ground,buf,lin,cyl,solid,plants,box}){
   const up=[0,1,0],items=[];
   const stone=lin('#e9dfce'),inlay=lin('#9f9387'),ash=lin('#bbb3a6');
   const point=(x,f)=>{
@@ -298,22 +299,35 @@ function promenade({ground,buf,lin,cyl,solid,plants}){
     buf('kerb',x,lip(x)).quad(...q,up,q.map(([a,,b])=>[a*.36,b*.36]),ash);
   }
   const stops=[255.5,261.4,268.3,307.9,317,327.6,465.2,470,485,563.8];
+  const stoneFlags=[[0,.21,ash],[.21,.237,inlay],[.237,.4,stone],[.4,.58,stone],
+    [.58,.75,stone],[.75,.78,inlay],[.78,1,ash]];
+  // The pavement continues underneath the palm beds. Carry its grey
+  // inlay along the vehicle edge, then a separate band of asphalt.
+  const grey=lin('#bcc5cd'),slate=lin('#6a7783'),lane=lin('#585656');
+  const dropoffFlags=[[0,.21,grey],[.21,.237,slate],[.237,.55,grey],[.55,.58,slate],
+    [.58,.75,lane],[.75,.9,lane],[.9,1,lane]];
   for(let k=1;k<stops.length;k++)for(let x=stops[k-1];x<stops[k];x+=1.5){
     const end=Math.min(x+1.5,stops[k]),pave=buf('pave',x,edge(x));
-    for(const [a,b,c] of [[0,.21,ash],[.21,.237,inlay],[.237,.4,stone],[.4,.58,stone],
-      [.58,.75,stone],[.75,.78,inlay],[.78,1,ash]]){
+    for(const [a,b,c] of stops[k]===465.2?dropoffFlags:stoneFlags){
       const q=[point(x,a),point(x,b),point(end,b),point(end,a)];
-      const ramp=stops[k]===317||stops[k]===485,queue=stops[k]===465.2&&a>=.4;
-      const tone=ramp?lin('#777571'):queue?lin('#585656'):x<346?c.map(u=>u*.66):c;
+      const ramp=stops[k]===317||stops[k]===485,queue=c===lane;
+      const tone=ramp?lin('#777571'):!queue&&x<346?c.map(u=>u*.66):c;
       const shadow=t=>Math.min(1,.16+1.77*t);
       const surface=queue?buf('lane',x,edge(x)):pave;
       surface.quad(...q,up,q.map(([u,,v])=>[u*.45,v*.45]),tone,undefined,
         ramp?[shadow(a),shadow(b),shadow(b),shadow(a)]:undefined);
     }
   }
-  for(const [x,s] of [[347.7,.73],[376,.86],[389,.71],[412.6,.86],[423.1,.76],[448.7,.92],[463,.72],[492.4,.91]]){
+  for(const [x,s] of [[347.7,.73],[376,.86],[389,.89],[399.69,.94],[412.6,.91],[425.8,.88],[448.7,.92],[463,.72],[492.4,.91]]){
     const z=kerb(x)-5.83,y=ground(x,z)+.09;
     items.push({x,z,k:1,s,crown:1,azimuth:x*1.42,c:[.94,1,.93]});
+    if(x>=389&&x<427){
+      // Low, square stone beds and clipped edges along the restaurant row.
+      box('plain',x,y-.137,z,1.43,.324,1.43,'#8c8174',0);
+      box('hedge',x,y+.187,z,1.34,.32,1.34,[1.54,1.38,.73],0);
+      solid(x,z,1.43,1.43);
+      continue;
+    }
     cyl('plain',x,y-.155,z,.75,.48,'#a99d8a',16,.86);
     cyl('plain',x,y+.325,z,.88,.08,'#e3d8be',16);
     cyl('plain',x,y+.405,z,.79,.022,'#4c4035',16);
@@ -330,9 +344,6 @@ function promenade({ground,buf,lin,cyl,solid,plants}){
 // tenants go into SHOPS. The evergreen panel fits inside a single reveal.
 const banners={
   317:['娱 乐',ivory],356:['时  装','#e4d6bd'],
-  384.1:['串城缘   BBQ',ivory],
-  391:['时 装   ·   FASHION',ivory],399:['北院   果木烤鸭',ivory],
-  415:['Domino’s   达美乐比萨',ivory],427:['粤  菜   ·   点  心','#f7d69d'],
   434.5:['轻 食   ·   咖 啡',ivory],442:['时  装',ivory],
   455:['COFFEE',ivory]
 };
@@ -367,7 +378,7 @@ export function wonderlandSouth({top},env){
   const groups=[
     [276.4,288,'red',2],[288,293,'pier',1],[293,308,'fins',1],
     [317,330,'stone',2],[330,346,'red',4],[346,350,'stone',1],
-    [356,363,'stone',1],[374,391,'stone',3],[391,399,'red',1],
+    [356,363,'stone',1],[374,384.1,'stone',2],
     [399,415,'stone',3],[415,427,'stone',2],[427,442,'red',2],
     [442,455,'stone',2],[455,470,'stone',3],[470,485,'fins',1],
     [485,499,'stone',2],[499,515,'red',3],[515,536,'stone',4],
@@ -387,16 +398,16 @@ export function wonderlandSouth({top},env){
   const gaps=[276.4,283.6,289.4,293,300.5,308,317,323.8,330,337,346,350,356,363,
     368.5,374,384.1,391,399,407,415,421,427,434.5,442,450,455,463,470,477.5,485,490,
     499,507,515,522,530,536,542,551,556,563.8];
-  const rooms=[6,7,5,3,6,4,2,7,6,2,3,4,5,0,1,7,6,5,7,1,2,5,7,0,5,6,7,3,5,0,1,6,5,7,4,0,5,7,3,6,5];
+  const rooms=[6,7,5,3,6,4,2,7,6,2,3,4,5,0,1,7,2,4,7,7,1,3,0,0,5,6,7,3,5,0,1,6,5,7,4,0,5,7,3,6,5];
   const bands=[ink,'#503833','#704436','#414337','#383537'];
   for(let j=1;j<gaps.length;j++){
     const a=gaps[j-1],b=gaps[j];
     if(a>=293&&a<317||a>=363&&a<374||a>=470&&a<485)continue;
     const c=(a+b)/2,span=b-a,w=Math.min(span-.59,6.3);
-    const restaurant=a>=515&&a<551;
+    const restaurant=a>=515&&a<551,dining=a>=384.1&&a<434.5;
     const g=door(a+.21,b-.21,restaurant?j%4:rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
     const head=g+3.92,over=a===350,cap=over?31.08:a>=499?33.27:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':a===399?'#ae3027':a===415?ink:restaurant?'#332a23':bands[j%5],'metal');
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
@@ -421,9 +432,7 @@ export function wonderlandSouth({top},env){
       block(323.27,324.19,g+.29,4.98,1.366,.074,'#47342c','metal');
       for(let i=0;i<9;i++)block(323.3,324.16,g+.9+.14*i,.069,1.41,.042,bronze,'metal');
     }
-    if(a===399){
-      for(const x of [399.53,406.47])block(x-.47,x+.47,g-.2,cap-g+.2,.811,.68,'#9d3027');
-    }
+    if(dining)continue;
     if(banners[a]){
       const [name,col]=banners[a];
       const width=a===317?3.95:Math.min(span*.72,5.06);
@@ -437,6 +446,7 @@ export function wonderlandSouth({top},env){
     const s=awnings.find(x=>x>=a&&x<b);
     if(s)shade(env,F,s,a===317?4.31:w,33.62,32.38,1.17,j%3?'#4f4041':copper,13);
   }
+  diningRow(F,env,top);
   eastRestaurants(F,env);
   foodShops(F,env);
   shade(env,F,279.39,5.12,34.23,33.08,1.36,'#403d3c',13);

@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {roadIndex} from '../navigation.js';
+import {cquBlocked,cquTrees,cquCars} from '../cqu-parking.js';
+import {equBlocked,equCars} from '../equ-parking.js';
+import {equGardens} from '../equ-gardens.js';
+import {equPaths} from '../equ-paths.js';
+import {northernSite} from '../north-landmarks.js';
+import {fuyinRoad} from '../fuyin-road.js';
+
+W.setData(data);
+W.prepRoads();
+const {nearRoad}=roadIndex(W.roads);
+const {sites}=W.D.equ,paths=equPaths(sites,W.ground,W.roads);
+const cars=equCars(sites,W.ground,W.roads,paths);
+const old=data.items.map(([X,Z,k])=>({x:X/10,z:Z/10,k})).filter(t=>!equBlocked(t)&&!cquBlocked(t));
+const others=[...old,...cquTrees(),...cquCars(),...cars,...equGardens(sites,W.ground,W.roads,cars,paths)]
+  .filter(t=>t.x>395&&t.x<430&&t.k!==2);
+
+function build(compact){
+  const boxes=[],solids=[],walls=[],fits=[],buffers={};
+  const site={...W,details:null,walls,fits,box:(...p)=>boxes.push(p),
+    solid:(...p)=>solids.push(p),buf:m=>buffers[m]??=new W.Buf()};
+  const trees=fuyinRoad(compact?northernSite(site):site);
+  return {trees,boxes,solids,walls,fits,buffers};
+}
+
+for(const mode of ['compact','full']){
+  const {trees,boxes,solids,walls,fits,buffers}=build(mode==='compact');
+  test(mode+' · 福荫路 keeps all 21 blocks and the 翠湖居 paths accessible',()=>{
+    assert.equal(walls.filter(([x])=>x>415).length,21);
+    assert.equal(walls.filter(([x])=>x<415).length,3);
+    for(const [x,z,X,Z] of walls)for(let i=0;i<=100;i++){
+      const u=x+(X-x)*i/100,v=z+(Z-z)*i/100;
+      assert.ok(nearRoad(u,v).e>2.1);
+      assert.ok(paths.clear(u,v,.31));
+    }
+    assert.equal(trees.length,85);
+    for(const t of trees){
+      const {x,z}=t;
+      assert.ok(nearRoad(x,z).e>2);
+      assert.ok(paths.clear(x,z,.6));
+      assert.ok(trees.every(p=>p===t||Math.hypot(p.x-x,p.z-z)>4.8));
+      assert.ok(others.every(p=>Math.hypot(p.x-x,p.z-z)>(p.k<2?3:p.k===4?2.9:1)));
+    }
+  });
+
+  test(mode+' · west-facing condensers land on the hoods above the C区 end windows',()=>{
+    const sites=W.D.cqu.sites.filter(s=>s.first&&s.group===0);
+    const shelves=boxes.filter(([m,,,,w,h,d])=>m==='plain'&&w===.48&&h===.086&&d===1.23);
+    assert.equal(shelves.length,sites.reduce((n,s)=>n+s.floors,0));
+    assert.equal(fits.length,57);
+    for(const [k,x,y,z,ry] of fits){
+      assert.equal(k,3);
+      assert.equal(ry,-Math.PI/2);
+      const site=sites.find(s=>Math.abs(s.p[0][1]+s.side*3.73-z)<.001);
+      assert.ok(site&&Math.abs(site.p[0][0]-x-.009)<.001);
+      assert.ok(y<site.base+3.12*site.floors);
+      assert.ok(shelves.some(([,X,Y,Z])=>Math.abs(x-X)<.22&&Z===z&&Math.abs(y-Y-.441)<.001));
+    }
+  });
+
+  test(mode+' · five separate hips shelter the bench slabs above a continuous, sloping walk',()=>{
+    const seats=solids.filter(([,,w])=>w===1.31);
+    assert.equal(seats.length,5);
+    assert.equal(buffers.tile.nv,5*4*4);
+    assert.equal(solids.length,11);
+    for(const [x,z,w,d] of solids){
+      assert.ok(nearRoad(x+w/2,z).e>1.48);
+      assert.ok(paths.clear(x,z,Math.max(w,d)/2));
+    }
+    for(const [x,z] of seats){
+      const top=boxes.find(([,X,,Z,w])=>x===X&&z===Z&&w===1.31);
+      assert.ok(Math.abs(top[2]+top[5]-W.ground(x,z)-.73)<.001);
+    }
+    const {P,nv}=buffers.pave;
+    for(let i=0;i<nv*3;i+=3)assert.ok(Math.abs(P[i+1]-W.ground(P[i],P[i+2])-.27)<.001);
+    assert.equal(nv,80);
+  });
+}
+
+test('a shifted 福荫路 or missing terraces disable the fit',()=>{
+  assert.deepEqual(fuyinRoad({roads:[]}),[]);
+  assert.deepEqual(fuyinRoad({roads:W.roads,D:{}}),[]);
+  const roads=W.roads.with(9,{...W.roads[9],p:W.roads[9].p.slice(1)});
+  assert.deepEqual(fuyinRoad({roads,D:W.D}),[]);
+});

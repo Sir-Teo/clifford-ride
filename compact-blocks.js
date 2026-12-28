@@ -15,6 +15,7 @@ import {towerWalk,springWalks} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
 import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
+import {compactGardenVilla} from './garden-compact.js';
 import {tileRepair} from './cqu-roofs.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
 import {showroomShell} from './showrooms.js';
@@ -296,6 +297,10 @@ export function compactBlocks(tops,env){
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
     const skyline=compactWonderland(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground);
     if(row)frontage(row,t,B,R,env);
+    if(row?.kind==='garden'&&!site.quarters){
+      compactGardenVilla(site,t,B,R,env);
+      continue;
+    }
     // Both Lake View and Haojing have straight casements. The home
     // sheet still supplies their gates, garden walls and garages.
     const gallery=row?.kind==='hupan';

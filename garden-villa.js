@@ -3,6 +3,7 @@ import {gardenCollector} from './garden-block.js';
 import {gardenRowRoof} from './garden-row-roof.js';
 import {gardenVeranda} from './garden-verandas.js';
 import {gardenPorch} from './garden-porch.js';
+import {gardenCasement,bayCurtains} from './garden-casements.js';
 import {gardenNo2} from './garden-no2.js';
 import {junctionWindow,westSunroom} from './garden-junction-glass.js';
 import {junctionTerraces} from './garden-junction-villas.js';
@@ -151,7 +152,7 @@ function condenser({metal,block,paint,stone,dark,lin,u,d,y,edge}){
 
 // Detached courtyard house. Local +u is to the right from the garden and
 // +v faces the garden. Heights are measured from the entry landing.
-export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan,mats,cv,tx}){
+export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan,mats,cv,tx,compact}){
   const street=plan??(feature?villaPlan(11):null);
   const junction=plan&&(style===4||style===5);
   const design=street??rowPlan;
@@ -179,7 +180,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   // Each panel has recessed glazing. Stop the wall at the jambs so the
   // overhanging head and the exposed sill cast real shadows in the reveal.
   let opening=0;
-  function wall(A,B,y,Y,sill,head,light,split,wide=false){
+  function wall(A,B,y,Y,sill,head,light,split,wide=false,leaf=null){
     const [u,v]=A,U=B[0]-u,V=B[1]-v,L=Math.hypot(U,V),s=U/L,t=V/L;
     const point=(i,h,d)=>P(u+i*s-d*t,h,v+i*t+d*s);
     const put=(i,j,h,H,d,D,c,m='plain')=>box(m,...point((i+j)/2,h,(d+D)/2),
@@ -205,8 +206,14 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     if(junction&&v===B[1]&&((style===5&&v===b&&sill>6)||(v===f&&wide&&sill>3&&sill<4))){
       junctionWindow({style,point,inset,lin,buf,x,z,N:N(-t,0,s),l,q,sill,head,split});
     }
-    const cross=head-(wide?.417:.305);
-    put(l,q,cross-.019,cross+.019,inset+.007,inset+.049,aluminium,'metal');
+    const vent=leaf==='vent',cross=head-(wide?.417:.305);
+    if(!vent)put(l,q,cross-.019,cross+.019,inset+.007,inset+.049,aluminium,'metal');
+    if(leaf){
+      const normal=(i,j,d)=>N(i*s-d*t,j,i*t+d*s);
+      const options={point,normal,buf,lin,x,z,l,q,split,sill,head,inset,seed:seed+Math.round(y/fh)*7};
+      if(leaf!=='fixed')gardenCasement({...options,vent});
+      if(!vent&&compact)bayCurtains({...options,open:leaf==='open'});
+    }
     if(wide){
       for(const side of [-1,1]){
         const mid=(q+l)/2+side*.08;
@@ -269,7 +276,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
             // Blank side wall above the small red-tiled service door.
             block(-a+.105,y,(stops[i]+stops[i+1])/2,.21,H-y,span);
           }else{
-            wall([-a,stops[i]],[-a,stops[i+1]],y,H,y+1.433,y+2.051,[1.359,1.998],1);
+            wall([-a,stops[i]],[-a,stops[i+1]],y,H,y+1.433,y+2.051,[1.359,1.998],1,false,'vent');
           }
           continue;
         }
@@ -296,7 +303,11 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
     const bayHead=shaded?y+2.399:Math.min(head,H-.29);
     const setBack=shaded?.683:rowPlan?[.26,.455,.17,.365][rowPlan.rear]:design?.variant%3===0?.32:.118;
     const baySill=shaded?y+.593:design?.variant%4===1&&j>0?y+.46:sill;
-    wall([k,b],[a,b],y,H,baySill,bayHead,[shaded?setBack:.31,a-k-setBack],design?.lights??4);
+    // Keep the two filmed bays and their blinds unaltered. Other houses
+    // have either one hinged end light above ground or all leaves shut.
+    const openFloor=seed%5<2?1:seed%5===2?2:-1;
+    const leaf=design&&!junction?(j===openFloor?'open':'fixed'):null;
+    wall([k,b],[a,b],y,H,baySill,bayHead,[shaded?setBack:.31,a-k-setBack],design?.lights??4,false,leaf);
     wall([a,b],[a,f],y,H,baySill,bayHead,[setBack,1.885],2);
     if(design&&!shaded){
       // A projecting sill and painted pilasters frame the wraparound window.
@@ -307,7 +318,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
         for(const u of [k+.12,a-setBack/2])
           block(u,y,b+.047,u>a-.4?setBack*.94:.22,H-y-.084,.107,trim,'white');
       }
-      if(j===2||design.variant%2===1)
+      if(j<2&&design.variant%2===1)
         block((a+k)/2,H-.194,b+.047,a-k+.173,.096,.132,trim,'white');
     }
     block(k+.105,y,(b+f)/2,.21,H-y,b-f);
@@ -422,19 +433,22 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   if(design&&!feature){
     // Actual depth at the eaves is visible from the street. Narrow shadow
     // bands wrap the projecting room and continue along the return walls.
-    for(const [h,d,w,c] of [[high-.34,.14,.082,grey],[high-.24,.22,.14,white]]){
+    for(const [h,d,w,c] of [[high-.34,.14,.082,grey],[high-.24,.22,.14,white],
+      [high-.1,.325,.062,white]]){
       // The cap follows the return through the terrace, leaving the sky
       // above the outdoor room completely clear on the open houses.
-      block((k-a)/2,h,.4+d/2,a+k+.07,w,d,c,'white');
+      // The outer and inside corners meet edge-to-edge. Taking the
+      // horizontal strip across the inside return would double its top.
+      block((k-a)/2-d,h,.4+d/2,a+k,w,d,c,'white');
       block(k-d/2,h,(.4+b)/2,d,w,b-.4,c,'white');
       for(const side of [-1,1]){
         const v=side===1?b:.4;
         block(side*(a+d/2),h,(v-b)/2,d,w,b+v,c,'white');
       }
-      if(rowPlan){
-        block(0,h,-b-d/2,2*(a+d),w,d,c,'white');
+      block(0,h,-b-d/2,2*(a+d),w,d,c,'white');
+      // The corner villa has its own deeper stepped cap over the blind.
+      if(style!==5)
         block((a+k)/2,h,b+d/2,a-k+2*d,w,d,c,'white');
-      }
     }
   }
   if(rowPlan){

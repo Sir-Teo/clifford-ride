@@ -1,0 +1,13 @@
+# Opening the windows on 绿怡花园
+
+[Look across 十八街](../index.html#survey/160.2/-520.6/172/9/51/1.7) for the curved black gate and frosted globes. The [58 / Anjuke gallery](https://mfang.58.com/gz/xinfang/xq100452648/) mixes villa photographs and views of the surrounding apartments. In the [two-gate photograph](https://pic1.ajkimg.com/display/ajk/409cc93be8de6e28d0d2be244be9e948/800x600.jpg), the darker left crest and lighter right one both have curled ends. The [ironwork](../garden-iron.js) follows these examples on two of the eleven neighbouring entrances. The styles and their locations are illustrative. The [garden elevation](https://pic1.ajkimg.com/display/ajk/434f0a7a2211b281f83d9c6718334c10/800x600.jpg) shows pale opal globes above the tiled piers. Daylight now uses the tint of each glass surface. The evening light retains its warmer colour.
+
+Look above the left gate in the two-gate photograph for a green casement swinging out beside the corner pier. The garden elevation shows a smaller light tipped out on the neighbouring side wall. The [model](../garden-casements.js) uses 63 side-hung leaves in projecting bays and 12 top-hung vents on the eastern ends. Five of the casements are on 十八街 in both modes. The rest appear on the full models. The positions, angles, catches, curtains and framing are estimates. The two houses across from the filmed corner retain their [custom windows](garden-pan-architecture.md).
+
+## Compact roofs
+
+[Look down towards 九街](../index.html#survey/169/-121/0/-69/64/43). In [Andy’s aerial at 00:40](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=40) and [the return at 01:50](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=110), the long room faces the same way on opposite sides of the road. The [roof comparison](garden-terraces.md) records the interpretation of the pale and dark patches in the overhead imagery.
+
+The [compact model](../garden-compact.js) now follows the six slopes of all 96 detached roofs outside 十八街. It steps the upper wall back, turns the entrance towards its gate and leaves 37 recesses open. The other 59 have a light, blue-grey or clay-coloured cover. Compact combines the parapet and terrace floor in a single surface except on 九街, where the projecting rail is modelled separately. The covers join the soffit in compact mode. Full detail retains the lower attachment points, posts, glass enclosures and roof fittings.
+
+The compact building fixture with all districts loaded uses 349,977 vertices, up 694 across the 96 houses. The roof, gate and glazing use existing materials. Run `node --test tests/garden-*.test.mjs tests/compact-{blocks,frontages}.test.mjs` to check the casements, trim, gate clearances, roof outlines and geometry budget.

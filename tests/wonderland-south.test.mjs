@@ -199,3 +199,40 @@ test('the restaurants stand behind white delivery bays, with a clear approach fr
     assert.ok(offset>depth&&offset<depth+.03,'letters must clear the fascia');
   }
 });
+
+test('east of stop 1/2/3 the canopy and the stepped red front span separate bays',()=>{
+  const names=['串城缘   BBQ','北院   果木烤鸭','肉工所','砦串居酒屋',"Domino's  达美乐比萨"];
+  const positions=names.map(name=>signs.find(([s])=>s===name));
+  for(const [i,[,x,,z,,w]] of positions.entries()){
+    assert.ok(x>384&&x<434.5&&(!i||positions[i-1][1]<x));
+    const [a,b,d]=[[384.1,391,1.234],[403.28,410.72,1.58],[415,421,1.258],
+      [421.38,424.26,1.42],[427,434.5,1.385]][i];
+    assert.ok(x-w/2>a&&x+w/2<b);
+    assert.ok(z+622+(x-268.3)*2.9/295.5>d,'letters clear their backing');
+  }
+  const glass=quads.find(([m,A,B,C])=>m==='metal'&&A[0]>391&&B[0]<399&&B[0]-A[0]>7&&C[1]-B[1]>2);
+  assert.ok(glass&&glass[1][2]-glass[4][2]>1.35&&glass[5][1]>.45);
+  const menus=solids.filter(([x,,,d])=>x>384&&x<415&&d===.38);
+  assert.equal(menus.length,4);
+  const panes=quads.filter(([m,A,B])=>m==='streetWindow'&&A[0]>384&&B[0]<415);
+  assert.equal(panes.length,4);
+  for(const [x,,w] of menus)for(const [,A,B] of panes)
+    assert.ok(Math.abs(x-(A[0]+B[0])/2)>w/2+.93,'menu clears both door leaves');
+});
+
+test('the four square palm beds sit on grey paving outside the asphalt queue',()=>{
+  const hedges=boxes.filter(([m,x])=>m==='hedge'&&x>=388&&x<427);
+  assert.equal(hedges.length,4);
+  for(const [,x,y,z,w,,d] of hedges){
+    const leaf=items.find(t=>t.x===x&&t.z===z&&t.k===1);
+    assert.ok(leaf&&w===d&&y>W.ground(x,z)+.2);
+    const bed=solids.find(([u,v])=>u===x&&v===z);
+    assert.ok(bed&&bed[2]>w&&bed[3]>d);
+    for(const u of [x-bed[2]/2,x+bed[2]/2]){
+      const paving=quads.filter(([m,A,,,D])=>m==='pave'&&u>=A[0]&&u<=D[0]);
+      const road=quads.filter(([m,A,,,D])=>m==='lane'&&u>=A[0]&&u<=D[0]);
+      const end=Math.max(...paving.map(([,,B])=>B[2]));
+      assert.ok(z+bed[3]/2<end&&Math.abs(end-Math.min(...road.map(([,A])=>A[2])))<1e-5);
+    }
+  }
+});

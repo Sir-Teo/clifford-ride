@@ -1,0 +1,18 @@
+# 福荫路 · The C区 gables and the 翠湖居 bus stop
+
+[Look north past the shelters](../index.html#survey/415.9/260/312/-2/55/1.75), [stand opposite the bins](../index.html#survey/416.3/250/275/-1/62/1.75) or [look up under the window hoods](../index.html#survey/414.7/-161/113/18/68/1.75). The [southbound approach](../index.html#survey/416.3/226/200/-3/62/1.75) shows the three noticeboards.
+
+## Street views from 2 May 2017
+
+* [Looking towards 福华二十三街](https://map.baidu.com/@12616986.16,2611074.96,19z#panoid=09004800121705021607503859B&panotype=street&heading=305&pitch=0&l=19&tn=B_NORMAL_MAP), the near kerb turns past black railings into a row of red hip roofs. A bus hides the far end. The [next panorama](https://map.baidu.com/@12616986.16,2611084.06,19z#panoid=09004800121705021607522159B&panotype=street&heading=283&pitch=0&l=19&tn=B_NORMAL_MAP) resolves the three bins, white tiled piers, square seats and projecting lips. [Farther north](https://map.baidu.com/@12616986.15,2611103.78,19z#panoid=09004800121705021607557219B&panotype=street&heading=267&pitch=0&l=19&tn=B_NORMAL_MAP) three glazed noticeboards rise above the low planting next to a gap in the trees.
+* [The corner beside Ninth Street](https://map.baidu.com/@12616983.3,2611667.41,19z#panoid=09004800121705021609437439B&panotype=street&heading=66&pitch=4&l=19&tn=B_NORMAL_MAP) shows compressor boxes fixed above the little windows. [The next clear end wall](https://map.baidu.com/@12616984.21,2611570.42,19z#panoid=09004800121705021609264409B&panotype=street&heading=105&pitch=10&l=19&tn=B_NORMAL_MAP) shows short projecting hoods, pipe turns, white tiles and a clipped green strip along the building base. [Beside the school gate](https://map.baidu.com/@12616984.22,2611524.11,19z#panoid=09004800121705021609194969B&panotype=street&heading=90&pitch=12&l=19&tn=B_NORMAL_MAP), horizontal lines cross the wall between storeys. [South of 绿怡南路](https://map.baidu.com/@12616986.1,2611193.83,19z#panoid=09004800121705021608127029B&panotype=street&heading=104&pitch=0&l=19&tn=B_NORMAL_MAP), taller trees rise from the hedge. Across the road a second line of trees partly obscures the iron railing.
+
+## Fit and limits
+
+The [model](../fuyin-road.js) follows 42 end walls in 21 pairs from the northern two-storey terraces to the last pair by 二十五街. Each hood sits over the existing window. The separate drainpipes remain at the corners. The 57 condenser locations and the sizes and spacing of the 85 added trees are estimates. The camera coverage does not establish the fittings at every address.
+
+Five 2.73 m roof sections occupy the west verge north of 二十三街. Their number and spacing are estimates where the bus obscures the roof. The fascia stays level, while the bench seats follow the slope separately. The papers on the boards and small markings on the bins are illustrative. The game retains its existing traffic and parking. The bus in the photographs provided a scale reference. The historical views do not establish current stops or services.
+
+The [shop near Nineteenth Street](https://map.baidu.com/@12616985.21,2611282.06,19z#panoid=09004800121705021608407789B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP) is a separate site. This panorama shows a low white fascia, deep green awning and marked parking bays on the west side just north of the intersection. This stretch and the gated drive opposite the school remain approximate.
+
+Run `node --test tests/fuyin-road.test.mjs tests/cqu-avenue.test.mjs`. The tests sample both sides of the road, including the distance to crossing streets, existing trunks and the entrance paths of 翠湖居. Rider-height checks used both graphics modes, looking north and south at the stop and east at the gables.
