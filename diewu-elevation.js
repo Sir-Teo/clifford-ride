@@ -1,4 +1,5 @@
 import {eastPocket} from './kangyi-north.js';
+import {southernTrim} from './kangyi-southern.js';
 import {thirdServices} from './kangyi-third.js';
 import {endWindows} from './diewu-bay.js';
 import {southTenth,pairedSouth,wideSouth,fittedCourt,offsetRear} from './diewu-south.js';
@@ -38,7 +39,7 @@ export function walkupPlan(p,site,door){
     const wing=end&&Math.min(max-s,s-min)<(site.shape==='twin'?3.55:.65)&&L>=4.15;
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
     const centre=long&&kangyiCentre(site,L,sideDoor);
-    const slot=site.garden?site.frontEdge:23;
+    const slot=site.firstRow?0:site.garden?site.frontEdge:23;
     const pocket=site.northRow===989&&[4,6,7,8,10].includes(i)?i:0;
     const cells=Array.from({length:count},(_,q)=>{
       if(q===sideDoor)return 'stair';
@@ -57,9 +58,10 @@ export function walkupPlan(p,site,door){
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
     const east=site.third===997||site.northRow===990;
     const utility=east&&i===2||site.third===994&&i===8||site.northRow===986&&i===9;
-    const fenced=site.inset&&(i===(slot+2)%24||i===(slot+22)%24)||
+    const southern=site.firstRow&&[10,12,14].includes(i)?i:0;
+    const fenced=southern===12||site.inset&&(i===(slot+2)%24||i===(slot+22)%24)||
       east&&(i===0||i===4)||site.third===994&&(i===6||i===10)||site.northRow===986&&(i===7||i===11);
-    return {pocket,fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
+    return {southern,pocket,fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
       pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing||service===105||service===109),sideDoor};
   });
 }
@@ -82,6 +84,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   const w=L/plan.cells.length,roof=top+par;
   if(plan.long&&plan.north&&bi&&(plan.west===bi||plan.south===bi||tenthRow(a,b)===bi))
     tenthGarden(bi,{P,Q,n,trim,w,hi,count:plan.cells.length});
+  if(plan.southern)southernTrim(plan.southern,bi,L,hi,{band,face,trim});
   if(plan.pocket)eastPocket(plan.pocket,L,hi,{face,band,trim});
   if(plan.utility)thirdServices(L,hi,{band,face,trim});
   if(plan.service)endWindows(plan.service,L,hi,{band,face,trim});

@@ -1,6 +1,6 @@
-import {atTwelve,twelvePorch,galleryInset} from './qingyi-twelve.js';
+import {atTwelve,wingStart,twelvePorch,galleryInset} from './qingyi-twelve.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街, three on 七街 and four on 八街.
+// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街, three on 七街, four on 八街 and one on 九街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -25,11 +25,13 @@ function frontageRings({D,inside,pts,roads}){
   const west=D.qiRim?[369,408]:[];
   const seventh=D.qiNorth?[398,400,413]:[];
   const eighth=D.qiTurn?[399,411,415,440]:[];
-  for(const bi of D.qiBays?[...homes,...firstBlocks,...west,...seventh,...eighth]:homes){
+  const ninth=D.qiTurn?[416]:[];
+  for(const bi of D.qiBays?[...homes,...firstBlocks,...west,...seventh,...eighth,...ninth]:homes){
     const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
     if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)||
       west.includes(bi)&&qingyi.street==='青怡六街'||
-      seventh.includes(bi)&&qingyi.street==='青怡七街'||eighth.includes(bi)&&qingyi.street==='青怡八街'))continue;
+      seventh.includes(bi)&&qingyi.street==='青怡七街'||eighth.includes(bi)&&qingyi.street==='青怡八街'||
+      ninth.includes(bi)&&qingyi.street==='青怡九街'))continue;
     const p=pts(b[4]);
     if(!p.every(([x,z])=>inside(estate,x,z)))continue;
     const address={qingyi,bi};
@@ -48,7 +50,8 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
     if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89||
        W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
        W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296||
-       W.D.qiTurn&&x> -351&&x< -279&&z> -431&&z< -372)))continue;
+       W.D.qiTurn&&x> -351&&x< -279&&z> -431&&z< -372||
+       W.D.qiTurn&&x> -307&&x< -280&&z> -469&&z< -447)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
@@ -67,7 +70,7 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
   qingluDoors(plans,{...W,plates:compactPlates(W,plans)});
   for(const t of plans){
     if(firstAddress(t.qingyi))firstRear(W,t);
-    else details(W,t);
+    else details(W,t,t.bi);
     compactWalkupGarden(W,t);
   }
 }
@@ -143,10 +146,12 @@ export function compactWalkupShell(W,t,roofBuilder){
 
 export function qingyiDoorDetail(W,tops){
   const allowed=frontageRings(W);
-  for(const t of tops)if(t.walkup&&t.qingyi&&
-    allowed.get(t.p.join())?.qingyi.address===t.qingyi.address){
+  for(const t of tops){
+    if(!t.walkup||!t.qingyi)continue;
+    const saved=allowed.get(t.p.join());
+    if(!saved||saved.qingyi.address!==t.qingyi.address)continue;
     if(firstAddress(t.qingyi))firstRear(W,t);
-    else details(W,t);
+    else details(W,t,saved.bi);
   }
 }
 
@@ -186,8 +191,9 @@ export {details as qingyiTrim};
 // Full and compact share this second pass. The stair is the local origin.
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,
 // stepped balcony edges and condensers beside the stair at several levels.
-function details(W,{walkup:e,lo,p,qingyi}){
-  const {buf,box,fits,mats,night}=W,twelve=atTwelve(p,qingyi);
+function details(W,{walkup:e,lo,p,qingyi},bi){
+  const {buf,box,fits,mats,night}=W,pair=wingStart(p,qingyi);
+  const wide=atTwelve(p,qingyi)||pair&&e.edge===0;
   const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
   const n=[nx,0,nz],P=(u,y,d)=>[x+dx*u+nx*d,y,z+dz*u+nz*d];
   const plate=buf('metal',x,z),Q=buf('plain',x,z);
@@ -226,20 +232,27 @@ function details(W,{walkup:e,lo,p,qingyi}){
     for(const h of [.23,1.94])strip(mid-.362,mid+.362,e.y+h,e.y+h+.032,.212,dark);
     for(const u of [mid-.172,mid+.172])diamond(u,e.y+1.11,.212,.042,.059);
   }
-  if(twelve)twelvePorch(W,{P,n,e,lo,angle});
+  if(wide||pair)twelvePorch(W,{P,n,e,lo,angle,bi,short:!wide});
+  if(pair&&!wide){
+    // On the south row the two shoulders stand on the garden elevation,
+    // opposite the entrance. A new datum avoids mirroring the door itself.
+    const [[x,z],[X,Z]]=p,L=Math.hypot(X-x,Z-z),dx=(X-x)/L,dz=(Z-z)/L;
+    const B=(u,y,d)=>[(x+X)/2+dx*u-dz*d,y,(z+Z)/2+dz*u+dx*d];
+    twelvePorch(W,{P:B,n:[-dz,0,dx],e:{x,z,dx,dz},lo,angle:Math.atan2(-dz,dx),bi,back:true});
+  }
   const start=lo+3.18,height=(lo+15.5-.34-start)/4;
   for(let f=0;f<4;f++){
     const y=start+height*f;
     for(const q of [.25,.75])strip(-.53,.53,y+q*height,y+q*height+.038,.146,dark);
     // One projected upper hopper vent per landing.
     const a=y+height*.75,b=y+height-.05;
-    const lip=twelve?.55:.21;
-    const sash=twelve?buf('white',x,z):plate;
+    const lip=wide?.55:.21;
+    const sash=wide?buf('white',x,z):plate;
     sash.quad(P(-.51,a,lip),P(.51,a,lip),P(.51,b,.145),P(-.51,b,.145),
-      twelve?[nx*.865,.502,nz*.865]:[nx,.09,nz],uv,twelve?[.042,.07,.069]:[.095,.149,.155]);
+      wide?[nx*.865,.502,nz*.865]:[nx,.09,nz],uv,wide?[.042,.07,.069]:[.095,.149,.155]);
     strip(-.53,.53,a-.021,a+.046,lip+.004,dark);
     for(const sign of [-1,1]){
-      if(twelve){
+      if(wide){
         fits.push([3,...P(sign*5.775,lo+3.1*(f+1)+2.07,.556),angle-sign*Math.PI/2,1,1,[.865,.859,.81]]);
         const v=sign*.504;
         plate.quad(P(v-.018,a,lip+.003),P(v+.018,a,lip+.003),P(v+.018,b,.149),
@@ -256,14 +269,14 @@ function details(W,{walkup:e,lo,p,qingyi}){
   for(const sign of [-1,1]){
     // Match the five chords used by qingluTrim, including its 15 cm
     // side inset, to avoid straight fascia pieces clipping the curve.
-    const outside=1.5*w-.15,span=twelve?outside-galleryInset:w-.3;
-    const u=k=>sign*(twelve?(outside+galleryInset)/2:w)+span*(k/5-.5);
+    const outside=1.5*w-.15,span=wide?outside-galleryInset:w-.3;
+    const u=k=>sign*(wide?(outside+galleryInset)/2:w)+span*(k/5-.5);
     const depth=k=>1.26-.49*(2*k/5-1)**2;
     for(let k=0;k<5;k++){
       const a=u(k),b=u(k+1),d=depth(k),D=depth(k+1);
       const l=Math.hypot(b-a,D-d),s=(d-D)/l,t=(b-a)/l;
       const N=[dx*s+nx*t,0,dz*s+nz*t];
-      for(let f=1;f<=(twelve?4:5);f++){
+      for(let f=1;f<=(wide?4:5);f++){
         const y=lo+f*3.1;
         Q.quad(P(a,y-.21,d+.052),P(b,y-.21,D+.052),P(b,y-.122,D+.052),P(a,y-.122,d+.052),N,uv,trim);
         Q.quad(P(a,y-.21,d-.025),P(b,y-.21,D-.025),P(b,y-.21,D+.052),P(a,y-.21,d+.052),

@@ -1,5 +1,5 @@
 import {sixthRow,sixthGallery} from './qingyi-eight.js';
-import {atTwelve,twelveWing,twelveWash,galleryInset} from './qingyi-twelve.js';
+import {atTwelve,wingStart,twelveWing,twelveWash,galleryInset} from './qingyi-twelve.js';
 import {firstAddress,firstGarden} from './qingyi-first.js';
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
@@ -14,11 +14,13 @@ import {dryingRack} from './diewu-elevation.js';
 
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
-  const twelve=atTwelve(p,qingyi);
+  const twelve=atTwelve(p,qingyi),start=wingStart(p,qingyi);
   const pocket=cuiyi?serviceCourt(p):undefined,first=firstAddress(qingyi);
   return p.map(([x,z],i)=>{
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
+    // The wide elevation is edge 0 even when the stair faces the other way.
+    const shoulders=!!start&&i===0,wingEdge=start&&i>=start&&i<start+5?11+i-start:undefined;
     const firstBack=first&&firstGarden(x,z,X,Z);
     const gallery=firstBack&&qingyi.cx< -320;
     const pair=firstBack&&p.length===16&&i===0;
@@ -32,7 +34,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(twelve&&(i>=11||principal&&(q===0||q===count-1)))return 'solid';
+      if(wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
       if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
       if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
@@ -55,7 +57,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,twelve,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,twelve,shoulders,wingEdge,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -112,9 +114,10 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
   };
   // Paired horizontal profiles at the cornice. The ground and top courses
   // continue around the outside, stopping at the party walls.
-  if(plan.twelve&&(plan.principal||plan.edge>=11)){
-    twelveWing(plan.edge,{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,fits});
-    if(!plan.principal)return;
+  if(plan.wingEdge||plan.shoulders||plan.twelve&&(plan.principal||plan.edge>=11)){
+    twelveWing(plan.wingEdge??plan.edge,{L,P,dx,dz,n,Q,metal:buf('metal',cx,cz),course,panel,hi,roof,
+      fits,pair:plan.twelve?undefined:bi});
+    if(!plan.principal&&!plan.shoulders)return;
   }else if(L>2){
     course(0,L,roof-.22,roof-.035,.24,trim);
     if(full||plan.blank){
@@ -212,7 +215,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
       }
     }
     if(cell!=='balcony'||plan.curve||plan.gallery)continue; // one continuous gallery in firstRear
-    const inset=rowNumber||plan.twelve&&plan.principal;
+    const inset=rowNumber||(plan.twelve||plan.shoulders)&&plan.principal;
     const left=inset&&j>plan.sideDoor?L/2+galleryInset:paired&&j>0?l-.437:l+.15,
       right=inset&&j<plan.sideDoor?L/2-galleryInset:paired&&j===0?r+.437:r-.15;
     const W=right-left,depth=row?1.07:1.26;
@@ -240,7 +243,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
     const count=row?1:5;
     const pt=(k,y,o=0)=>P(left+W*k/count,y,depth+o-(row?0:.49*(2*k/count-1)**2));
     for(let f=1;f<=plan.floors;f++){
-      if(plan.twelve&&plan.principal&&f===plan.floors)break; // continuous square roof beam
+      if((plan.twelve&&plan.principal||plan.shoulders)&&f===plan.floors)break; // continuous square roof beam
       const y=hi+floor*f,Y=y+(row&&f<plan.floors?.53:.07),H=y+1.01;
       for(let k=0;k<count;k++){
         const A=pt(k,y-.19),B=pt(k+1,y-.19),s=left+W*k/count,t=s+W/count;

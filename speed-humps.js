@@ -1,3 +1,4 @@
+import {schoolTurn} from './fuyi-crossings.js';
 import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
@@ -29,6 +30,7 @@ export function speedHumps(roads,roadH,crossings){
     const r=roads[id];
     if(!r || r.n!==name || r.c!==5)continue;
     for(const z0 of targets){
+      if(id===649&&z0===67&&schoolTurn(roads))continue;
       const k=r.p.findIndex((p,i)=>i && (p[1]-z0)*(r.p[i-1][1]-z0)<=0 && p[1]!==r.p[i-1][1]);
       if(k<1)continue;
       const d0=r.L[k-1]+(r.L[k]-r.L[k-1])*(z0-r.p[k-1][1])/(r.p[k][1]-r.p[k-1][1]);
@@ -107,6 +109,14 @@ export function speedHumps(roads,roadH,crossings){
       crossings.every(([X,Z,R])=>Math.hypot(x-X,z-Z)>R+half+2)&&
       roadH.get(x,z).every(([a,b,q])=>q===market||q.c>8||seg(x,z,a,b)[0]>q.w/2+half+2))
       strips.push({x,z,tx,tz,half,count:13,point,r:market,d,table:true});
+  }
+  // Southbound, immediately before the zebra by the school fence.
+  if(schoolTurn(roads)){
+    const r=market,d=943.5,half=4,[x,z,tx,tz]=at(r,d);
+    const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+    if(crossings.every(([X,Z,R])=>R===r.w/2&&Math.abs((X-x)*tz-(Z-z)*tx)<.01?
+      Math.abs((X-x)*tx+(Z-z)*tz)>4.1:Math.hypot(x-X,z-Z)>R+half+2))
+      strips.push({x,z,tx,tz,half,count:12,point,r,d,table:true,centred:true});
   }
   // Both May 2017 views have opposing rows of yellow triangles. Keep
   // the tables between lane dashes, beyond the junction or zebra.

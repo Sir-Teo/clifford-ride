@@ -42,3 +42,18 @@ export function gatePlan(D){
   });
   return count===moves.length?{...D,kangyiFirst:true,items}:D;
 }
+
+// Measured stair slots facing 康怡一街. The first two are square to
+// the drive. The last back wall is skewed within its parallel returns.
+const slots=[
+  [951,-421.7,820.2,-423.9,820.2,-429.8,832.1],
+  [952,-400.8,819.9,-403,819.9,-408.9,831.8],
+  [950,-379.3,819.6,-381.6,819.7,-387.5,831.6]
+];
+export function firstRowHome(i,p){
+  if(i!==494||p.length!==24)return;
+  return slots.find(([,x,z,a,b,u,v])=>p[0][0]===x&&p[0][1]===z&&
+    p[1][0]===a&&p[1][1]===b&&p[12][0]===u&&p[12][1]===v)?.[0];
+}
+export const firstOpening=(x,z)=>z>813.23&&z<814.52&&
+  slots.some(([,a,,b])=>Math.abs(x-(a+b)/2)<1.3);

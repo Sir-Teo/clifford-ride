@@ -293,8 +293,8 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       for(const p of buildings){
         const a=X(p.x),b=Z(p.z);
         if(a<7||a>w-7||b<13||b>h-13)continue;
-        const dw=width(p.zh)/2+4;
-        if(reserve(a-dw,b-10,a+dw,b+10,p))label(p.zh,'#655f58',a,b);
+        const name=p.short?.[lang]||p.zh,dw=width(name)/2+4;
+        if(reserve(a-dw,b-10,a+dw,b+10,p))label(name,'#655f58',a,b);
       }
     }
     if(!dragging&&start){

@@ -22,6 +22,7 @@ import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {dquSiteIndex} from '../../dqu-site.js';
+import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
 import {louvredEnd} from '../../diewu-site.js';
 import {threeStoreyD} from '../../dqu-courts.js';
@@ -153,6 +154,7 @@ export function snapshot(){
   if(D.haiqingWalk)walks.push(...walkLinks());
   walks.push(walk(parkBranch,1.62,'千色园'));
   if(D.shan)walks.push(...springPaths(D.shan,world.ground));
+  if(D.qiTurn)walks.push(...qingyiWalks());
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

@@ -1,4 +1,5 @@
 import {vergeBay} from '../qingyi-verge.js';
+import {schoolLift} from '../fuyi-school.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -41,7 +42,11 @@ test('every bracket points over the road, including both sides of Clifford Avenu
     }
     assert(over.e<pavement(x,z).e-.2);
     const X=x+offset*Math.cos(s),Z=z-offset*Math.sin(s);
-    if(over.r.i===6&&vergeBay(lens.x,lens.z)){
+    if(x===-510&&z===76.8){
+      assert.equal(schoolLift(x,z),.26);
+      assert.equal(schoolLift(lens.x,lens.z),.147);
+      assert.equal(schoolLift(X,Z),.147);
+    }else if(over.r.i===6&&vergeBay(lens.x,lens.z)){
       // The two lamp bases stand in the planting behind the new bays.
       // Both the baked light and model lens must overhang the parking.
       assert(!vergeBay(x,z)&&vergeBay(X,Z));

@@ -25,11 +25,11 @@ const east=roofs.filter(t=>t.p.some(([x])=>x> -310));
 test('一街 replaces exactly nine surveyed five-floor roofs and shares the 六街 plate sheet',()=>{
   const s=site();
   compactQingyi(s,all);
-  const ids=[...first,369,370,371,372,398,399,400,408,409,411,413,415,419,420,440];
+  const ids=[...first,369,370,371,372,398,399,400,408,409,411,413,415,416,419,420,440];
   assert.deepEqual(s.tops.map(t=>t.bi),ids);
   assert.deepEqual(s.text,ids.flatMap(bi=>['祈福青怡'+data.buildings[bi][3].replace(/\d+栋$/,''),data.buildings[bi][3].match(/\d+/)[0]]));
   const sheet=s.mats.qingyiNumber.map.image;
-  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[768,128,96]);
+  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[832,128,100]);
   const plans=s.tops.slice(0,first.length);
   for(const t of plans){
     assert.deepEqual(t.p,W.pts(data.buildings[t.bi][4]));

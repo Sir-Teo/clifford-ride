@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {seg,roadIndex,blocksTravelLane} from '../navigation.js';
+import {speedHumps,humpField} from '../speed-humps.js';
+import {zebraCrossings,warningStrip} from '../tactile.js';
+import {laneMarks} from '../road-markings.js';
+import {parkingHeights} from '../parking-pose.js';
+import {schoolStripe,westStripe} from '../fuyi-crossings.js';
+import {schoolFurniture,schoolPlan,schoolLift} from '../fuyi-school.js';
+
+W.setData(data);
+W.prepRoads();
+const {D,roads}=W,{roadH}=roadIndex(roads),estate=W.pts(data.estate[0]);
+const west=roads[6],south=roads[649],marks=zebraCrossings(roads),crossings=[];
+for(const [r,ds] of marks)for(const d of ds)crossings.push([...W.at(r,d).slice(0,2),r.w/2]);
+const cut=W.kerbCuts(D.bays);
+
+test('the school corner and both traffic approaches are inside 祈福新邨',()=>{
+  for(const x of [-535,-440])for(const z of [28,143]){
+    assert.ok(W.inside(estate,x,z));
+    for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>338);
+  }
+  assert.equal(schoolPlan(D),D);
+  assert.equal(schoolPlan(data),data);
+  assert.equal(D.fuyiSchool.cars.length,6);
+  const strip=W.at(south,schoolStripe);
+  assert.ok(Math.abs(strip[1]-W.at(roads[224],762.9)[1])<.002);
+  for(const [r,d] of [[west,westStripe],[south,schoolStripe]]){
+    assert.ok(marks.get(r).includes(d));
+    assert.ok(!laneMarks(r,marks.get(r)).some(([a,b])=>a<d+1.6&&b>d-1.6));
+  }
+  for(const s of [-1,1])assert.ok(warningStrip(west,westStripe,s,cut,()=>false));
+  const stale=roads.with(649,{...south,one:0});
+  assert.ok(!zebraCrossings(stale).get(west).includes(westStripe));
+  assert.ok(!zebraCrossings(stale).get(stale[649])?.includes(schoolStripe));
+});
+
+test('the crossing sits between the two west ridges, just downstream of the southbound table',()=>{
+  const all=speedHumps(roads,roadH,crossings),lift=humpField(all);
+  for(const [r,d,table,stripe] of [[west,184.5,false,westStripe],[west,193.5,true,westStripe],[south,943.5,true,schoolStripe]]){
+    const t=all.find(s=>s.r===r&&s.d===d);
+    assert.equal(!!t.table,table);
+    assert.ok(Math.abs(d-stripe)>4.1);
+    for(const v of [-3.88,-2,0,2,3.88]){
+      assert.ok(Math.abs(lift(...t.point(0,v))-.05)<.0001);
+      for(const u of [-1,1,stripe-d])assert.equal(lift(...t.point(u,v)),0);
+    }
+  }
+  assert.equal(lift(...W.at(south,940.5)),0);
+  assert.ok(!speedHumps(roads,roadH,[[...W.at(south,943.5).slice(0,2),4.7]]).some(s=>s.r===south&&s.d===943.5));
+});
+
+test('parked cars, green signposts, camera mast and lamp stay outside the moving lanes',()=>{
+  const signs=[],posts=[],texts=[];
+  schoolFurniture({...W,buf:()=>new W.Buf(),sign:(...p)=>signs.push(p),solid:(...p)=>posts.push(p),
+    box(){},cyl(){},V:(...p)=>p,beam(){}});
+  assert.equal(signs.length,3);
+  assert.equal(posts.length,3);
+  for(const [x,z] of posts)assert.equal(schoolLift(x,z),.26);
+  signs[2].at(-1).draw({fillRect(){},fillText:t=>texts.push(t)},160,138);
+  assert.deepEqual(texts,['学校路段','车辆慢行']);
+  assert.ok(signs[0][2]<signs[1][2]);
+  const cars=D.fuyiSchool.cars;
+  for(const t of cars){
+    const [X,Z,,angle]=t,x=X/10,z=Z/10;
+    assert.ok(D.qiBays.paint.has(t));
+    assert.ok(!blocksTravelLane(x,z,roadH,angle/100));
+    assert.ok(crossings.every(([u,v,h])=>Math.hypot(x-u,z-v)>h+4.6));
+    for(const [a,b] of posts)assert.ok(Math.hypot(a-x,b-z)>3.25);
+    for(const p of cars)if(p!==t)assert.ok(Math.hypot(p[0]-X,p[1]-Z)>=29);
+  }
+  for(const [x,z,k] of D.items)if(k<4)assert.notEqual(schoolLift(x/10,z/10),.147);
+});
+
+for(const compact of [true,false])test('all tyres, six lid decals and full grate conform to the road in '+(compact?'compact':'full'),()=>{
+  const X=[],Z=[],scene=new T.Scene();
+  for(const [x,z,,s] of D.fuyiSchool.cars)for(const u of [-.93,.93])for(const v of [-1.65,1.65]){
+    X.push(.1*x+u*Math.cos(s/100)+v*Math.sin(s/100));
+    Z.push(.1*z-u*Math.sin(s/100)+v*Math.cos(s/100));
+  }
+  for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
+  W.makeRoads([],compact);W.flush(scene);
+  const Y=parkingHeights(X,Z,scene,W.mats,W.ground);
+  for(const [i,y] of Y.entries()){
+    assert.equal(schoolLift(X[i],Z[i]),.147);
+    assert.ok(Math.abs(y-W.ground(X[i],Z[i])-.147)<.016);
+  }
+  const [a,b,tx,tz]=W.at(west,194.995);
+  let lids=0,grate=0;
+  for(const {geometry:g,material:m} of scene.children){
+    if(m!==W.mats.kerb&&m!==W.mats.laneIron)continue;
+    const p=g.attributes.position;
+    for(let i=0;i<g.index.count;i+=3){
+      const j=g.index.getX(i),x=p.getX(j),z=p.getZ(j);
+      if(z<84||z>95||x< -519||x> -498)continue;
+      if(m===W.mats.kerb&&(Math.abs((x-a)*tx+(z-b)*tz)>.426||Math.abs((z-b)*tx-(x-a)*tz)>4.951))continue;
+      assert.ok(Math.abs(p.getY(j)-W.ground(x,z)-.15)<.035);
+      const u=g.index.getX(i+1),v=g.index.getX(i+2);
+      const area=Math.abs((p.getX(u)-x)*(p.getZ(v)-z)-(p.getZ(u)-z)*(p.getX(v)-x))/2;
+      if(m===W.mats.kerb)grate+=area;
+      else lids+=area;
+    }
+  }
+  assert.ok(Math.abs(lids-6*.92**2)<.002,lids);
+  assert.ok(Math.abs(grate-18*.85*.55)<.002,grate);
+});

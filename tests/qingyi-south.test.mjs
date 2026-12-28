@@ -54,7 +54,7 @@ test('both banks leave the lanes clear, including the bumper of the red saloon',
 
 test('the two camera positions match a raised triangle strip and an accessible zebra',()=>{
   const marks=zebraCrossings(roads),walk=marks.get(r),cross=[];
-  assert.deepEqual(walk,[10,247.95,388.15,504.25]);
+  assert.deepEqual(walk,[10,189,247.95,388.15,504.25]);
   for(const [road,ds] of marks)for(const d of ds)cross.push([...W.at(road,d).slice(0,2),road.w/2]);
   const things=spatialHash(8);
   for(const [X,Z,k,a] of D.items){

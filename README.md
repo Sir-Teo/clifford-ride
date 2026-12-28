@@ -126,6 +126,8 @@ Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on 
 
 [Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the [Sixth Street gate](docs/qingyi-sixth.md). Follow [the black and yellow dividers](docs/qingyi-east.md) towards the kettle fountain, then turn north past [七街12栋](docs/qingyi-twelve.md) to [the planted turning circle](docs/qingyi-turn.md).
 
+[Find a 青怡居 address](https://teozeng.dev/clifford-ride/#explore/-292.47/-325.95/4.1) by searching for **青怡七街12栋** or **Qingyi 7-12**. The map includes all 166 addresses and the [nine private passages](docs/qingyi-lanes.md). Select a building and choose **2D ride** or **3D ride** to start on its street.
+
 [Look through the fence at 康怡一街](https://teozeng.dev/clifford-ride/#survey/-452.045/824.801/88.85/9.681/68/2.37). The [grilles on the small building](docs/kangyi-first.md) were lined up from two street views.
 
 [Ride the western 海晴居 drive](https://teozeng.dev/clifford-ride/#survey/-786.7/155.5/177/0/68/1.72), [inspect the 绿怡十七街 entrances](docs/cuiyi-seventeen.md) or [check the route around the boat landing](docs/lake-plaza.md#passing-the-corner-column).

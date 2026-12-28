@@ -76,6 +76,21 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
+    // 六街 is divided by the kettle island. A western address must
+    // start on the private path west of the fountain.
+    for(const [name,label,x,z] of [
+      ['Qingyi 6-12','Qingyi 6th Street · Block 12',-386.145,-248.12],
+      ['青怡六街8栋','Qingyi 6th Street · Block 8',-253.1,-246.5],
+      ['青怡七街12栋','Qingyi 7th Street · Block 12',-292.471,-325.952]
+    ]){
+      await p.fill('#mapSearch',name);
+      await p.keyboard.press('Enter');
+      assert.equal(await p.textContent('#locName'),label);
+      await p.tap('#mapCycle');
+      await p.waitForSelector('#bikeAim');
+      assert(Math.abs(+pos()[1]-x)<.03&&Math.abs(+pos()[2]-z)<.03);
+      await p.tap('#mapCycle');await moved();
+    }
     await p.fill('#mapSearch','山泉居三街');
     const third=p.locator('#matches button');
     assert.equal(await third.count(),2);

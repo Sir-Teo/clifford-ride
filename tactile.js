@@ -10,7 +10,7 @@ import {xiaofengRoad} from './xiaofeng-parking.js';
 import * as T from './lib/three.module.min.js';
 import {yueLoop,yueCrossing} from './yue-stop.js';
 import {luyiCrossings} from './luyi-crossings.js';
-import {fuyiCrossings} from './fuyi-crossings.js';
+import {fuyiCrossings,schoolTurn,schoolStripe,westStripe} from './fuyi-crossings.js';
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
@@ -102,6 +102,11 @@ export function zebraCrossings(roads){
   if(qiRoad(qi)&&arm?.length===2){
     arm[1]=qiZebra;
     if(qi.p[5]?.join()==='-313.3,89.5')arm.splice(1,0,westZebra,jointZebra);
+    if(schoolTurn(roads)){
+      arm.splice(1,0,westStripe);
+      const r=roads[649];
+      crossings.set(r,[...crossings.get(r)??[],schoolStripe].sort((a,b)=>a-b));
+    }
   }
   return crossings;
 }

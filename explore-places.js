@@ -62,24 +62,30 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     add({zh,x,z,alias:name,type:'zone',pr:4});
   }
   const street=new Map();
+  const qingyi=new Map(mapRoads.filter(r=>r.qingyi).map(r=>[r.n,r]));
+  const district=qingyi.size?districtNames(D.zones):null;
+  const addresses=new Map();
   for(const r of roads)if(r.n&&(!street.has(r.n)||street.get(r.n).len<r.len))street.set(r.n,r);
   for(const [zh,r] of street){
     const [x,z]=at(r,r.len/2);
-    add({zh,en:streetName(zh),x,z,type:'street',r});
+    const east=qingyi.has(zh);
+    add({zh:zh+(east?'（东）':''),en:streetName(zh)+(east?' · East':''),x,z,type:'street',r,
+      alias:east?'青怡居'+zh.slice(2):undefined});
   }
   // Several oval signs carry the same number on the two sides of
   // Spring Garden. Keep each approach searchable at its own position.
   const walks=mapRoads.filter(r=>r.foot&&r.n);
   for(const r of walks){
     const [x,z]=at(r,r.len/2),en=streetName(r.n);
-    const pair=walks.find(t=>t!==r&&t.n===r.n);
+    const pair=r.qingyi?street.get(r.n):walks.find(t=>t!==r&&t.n===r.n);
     let suffix='',side='';
     if(pair){
       const west=x<at(pair,pair.len/2)[0];
       suffix=west?'（西）':'（东）';
       side=west?' · West':' · East';
     }
-    add({zh:r.n+suffix,en:en+side,x,z,type:'street',r,alias:'Shanquan '+en.slice('Spring Garden '.length)});
+    const alias=r.qingyi?'青怡居'+r.n.slice(2):'Shanquan '+en.slice('Spring Garden '.length);
+    add({zh:r.n+suffix,en:en+side,x,z,type:'street',r,alias});
   }
   for(const [,,entries] of districts)for(const [id,en,zh] of entries){
     const start='#'+id,p=rideStart(start);
@@ -91,6 +97,23 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     // The villa faces 18th Street. Its side lane happens to be closer.
     const entrance=villa?street.get('绿怡花园十八街'):mart?street.get('福荫路'):undefined;
     const building={zh,en,x,z,floors,id,entrance,type:'building'};
+    // Other districts reuse these short addresses. Resolve only Qingyi
+    // rows, including the west arm that stops at the kettle fountain.
+    const match=district&&zh.match(/^([一二三五六七八九十]街)(\d+)栋$/);
+    if(match&&district(x,z)==='青怡居'){
+      const [,row,num]=match,n='青怡'+row,walk=qingyi.get(n);
+      if(walk){
+        building.entrance=x>walk.p.at(-1)[0]&&street.has(n)?street.get(n):walk;
+        building.zh='青怡'+zh;
+        building.en=streetName(n)+' · Block '+num;
+        const code='Qingyi '+digits(row[0])+'-'+num;
+        building.alias='青怡居'+zh+' '+code;
+        building.short={zh,en:streetName(n).slice(7).replace(' Street',' St')+' · '+num};
+        // A short number can also prefix 10, 11, 12, etc. Keep partial
+        // results available while giving the chosen address first place.
+        for(const text of [building.en,code])addresses.set(normalize(text),building);
+      }
+    }
     if(zh==='海晴居会所'){
       building.en='Watermark Clubhouse';
       building.alias='Haiqing Clubhouse';
@@ -119,7 +142,9 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   function search(query){
     const key=normalize(query);
     if(!key)return labels.slice(0,7);
+    const address=addresses.get(key);
     return all.filter(p=>p.key.includes(key)).sort((a,b)=>
+      Number(b===address)-Number(a===address)||
       Number(b.photo===key&&cameras.get(key)===b)-Number(a.photo===key&&cameras.get(key)===a)||
       rank(a)-rank(b)||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);

@@ -16,7 +16,7 @@ W.prepRoads();
 const {shan}=W.D;
 const guide=springMap(shan,W.ground),paths=springPaths(shan,W.ground);
 const map=restoreMap(structuredClone(baked)),{nearRoad}=roadIndex(map.mapRoads);
-const walks=map.mapRoads.filter(r=>r.foot);
+const walks=map.mapRoads.filter(r=>r.foot&&!r.qingyi);
 const limits=[raw.estate[0],raw.zones[4][3]].map(W.pts);
 const floor=(x,z)=>shanLift(x,z,shan.sites,W.ground);
 const road=roadIndex(map.roads);
@@ -31,7 +31,7 @@ test('Spring Garden walks are baked only for the map rider and both boundaries c
   assert.deepEqual(springPaths(null),[]);
   assert.equal(springMap(null),null);
   assert.equal(guide.start(0,0),undefined);
-  assert.deepEqual(paths,baked.walks.filter(p=>p.foot));
+  assert.deepEqual(paths,baked.walks.filter(p=>p.foot&&!p.qingyi));
   assert.equal(paths.length,64);
   assert.equal(map.roads.some(r=>r.foot),false);
   assert.equal(walks.filter(r=>r.spur).length,46);
@@ -83,7 +83,7 @@ test('map and 3D landings agree on all through walks and avoid the poles at the 
 
 test('bilingual search separates repeated east and west plate numbers and starts the map bike',()=>{
   const places=catalogue(map,baked.pins);
-  const named=places.all.filter(p=>p.r?.foot);
+  const named=places.all.filter(p=>p.r?.foot&&!p.r.qingyi);
   assert.equal(named.length,12);
   for(const text of ['山泉居三街','Shanquan 3','Spring Garden 3rd Street','山泉居九街','Shanquan 9','Spring Garden 9th Street']){
     const rows=places.search(text).filter(p=>p.type==='street');

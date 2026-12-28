@@ -24,4 +24,10 @@ Both modes draw the same nine strips, 2,244.06 m end to end. The enclosing recta
 
 The [passage checks](../tests/qingyi-seventh.test.mjs) compare triangle coordinates and indices, sample either side of each drainage strip and test the kerb at every junction. Local rides used five starting lines spaced 0.485 m apart in each direction on every passage, with moving traffic paused.
 
+## Finding an entrance
+
+In [Explore](../index.html#explore/-292.47/-325.95/4.1), search for **青怡七街12栋**, **Qingyi 7th Street · Block 12** or **Qingyi 7-12**. The pin stays on the roof while the bicycle starts on 七街. At [六街](../index.html#explore/-314.4/-243/2.8), the fountain separates the short western passage from the mapped eastern drive. Search for **Qingyi 6-12** to start west of the fountain or **Qingyi 6-8** to start east of it. The handrail and balcony estimates are covered in [the western windows](qingyi-west-homes.md), [street ends on 七街 to 九街](qingyi-wings.md) and [east gate](qingyi-east.md) notes.
+
+The numbered rows follow the 166 addresses in the original map. Search uses the 青怡居 boundary to distinguish short addresses shared with other districts. The [map checks](../tests/qingyi-map.test.mjs) exercise every address, all nine centre lines in both directions, the handlebar map and the two sides of 六街. This adds local paths to Explore while keeping them out of the shuttle and trip networks.
+
 Run `node --test tests/qingyi-site.test.mjs tests/qingyi-lanes.test.mjs tests/qingyi-low.test.mjs` to compare the site selection with the full ledger, trace the 163 walk-up approaches and three low doorways and check paving clearance, parking conflicts and road graph preservation.

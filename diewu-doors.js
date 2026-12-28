@@ -53,10 +53,10 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
-    const extend=t.diewu?.northRow||t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
+    const extend=t.diewu?.firstRow||t.diewu?.northRow||t.diewu?.third||fittedCourt(t.diewu?.roadIndex,p)||t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
     const radius=sitePlan.garden?24:t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
-    const edges=sitePlan.inset&&!sitePlan.garden?[23]:sitePlan.frontEdges||[sitePlan.frontEdge];
+    const edges=sitePlan.inset&&!sitePlan.garden?[sitePlan.firstRow?0:23]:sitePlan.frontEdges||[sitePlan.frontEdge];
     let best=null;
     for(const edge of edges){
       const [X,Z]=p[edge],[U,V]=p[(edge+1)%p.length],L=Math.hypot(U-X,V-Z);
@@ -71,7 +71,9 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         // The 2.2–2.3 m stair slots have a narrower, inset porch.
         // The outside wings stay clear of the entire 1.88 m path.
         if(sitePlan.inset)entry.inset=true;
-        const half=entry.inset?1.04:1.35;
+        // The easternmost 2.30 m recess on 康怡一街 is slightly
+        // skewed. Check the full 1.88 m walk plus 1 cm on either side.
+        const half=sitePlan.firstRow===950?.95:entry.inset?1.04:1.35;
         if(width<(entry.inset?2.19:2.65)||walls.some(q=>obstructed(q.p,entry,half,2.45)))continue;
         // Sampling the approach in 0.6 m intervals leaves room for
         // the canopy even at a bend in the kerb.
@@ -134,7 +136,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
     }
     // Keep the setback of the original iron fence when lengthening
     // only the last 35 cm of pavement up to the opening in the kerb.
-    if(best&&(t.diewu?.third||t.diewu?.northRow))best.gardenDepth=best.depth-.35;
+    if(best&&(t.diewu?.third||t.diewu?.northRow||t.diewu?.firstRow))best.gardenDepth=best.depth-.35;
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
   }

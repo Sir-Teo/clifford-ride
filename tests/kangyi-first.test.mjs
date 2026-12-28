@@ -15,7 +15,7 @@ W.prepRoads();
 const {D,ground,roads}=W,cells={},boxes=[],posts=[];
 const district=W.pts(D.zones[7][3]),estate=W.pts(D.estate[0]);
 const inside=(x,z)=>assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),x+','+z);
-const env={...W,tops:[],walls:[],box:(...v)=>boxes.push(v),cyl:(...v)=>posts.push(v),
+const env={...W,tops:[],walls:[],ball:(_,x,y,z,r)=>inside(x+r,z+r),box:(...v)=>boxes.push(v),cyl:(...v)=>posts.push(v),
   buf:m=>cells[m]??=new W.Buf()};
 kangyiFirst(env);
 const clearance=(x,z)=>Math.min(...env.walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]));
@@ -71,10 +71,12 @@ test('Mapped selection is unique, has no fabricated label or pin and lands on th
 
 test('Cabinet, gate piers, hedge, coping, grille stacks and shadow geometry remain within both boundaries',()=>{
   assert.deepEqual(Object.keys(cells).sort(),['metal','pave','tile']);
-  assert.ok(cells.metal.nv>4300&&cells.metal.nv<5200);
+  // The continuation beside 950–952 shares the grille batch.
+  const gateMetal=Array.from(cells.metal.P.subarray(0,cells.metal.nv*3)).filter((x,i)=>i%3===0&&x<-433.39);
+  assert.ok(gateMetal.length>4300&&gateMetal.length<5200);
   assert.equal(cells.tile.nv,16);
   assert.equal(posts.length,6);
-  assert.ok(boxes.length<720);
+  assert.ok(boxes.filter(([,x])=>x<=-433.39).length<720);
   for(const {P,nv,I,ni} of Object.values(cells)){
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
     for(let i=0;i<nv;i++){

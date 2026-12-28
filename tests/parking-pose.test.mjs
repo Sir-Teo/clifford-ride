@@ -167,7 +167,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The garden pass removes the other twelve along with the bay pads.
   // 祈福天湖一街 adds 12 south, 22 west, 17 east and 19 north of the garden.
   // The 海晴居 verge car by 463 now clears the lane on 458.
-  assert.equal(carsHere.length,fitted?7720:7508);
+  // The school zebras clear two raw templates. The fitted corner
+  // reuses both in its diagonal row and adds the west-facing saloon.
+  assert.equal(carsHere.length,fitted?7721:7506);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

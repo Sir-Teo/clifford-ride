@@ -1,6 +1,7 @@
 // Zone 7, crossroads and the curved path around 康怡居. Coordinates are
 // decimetres from the pinned export. Map data © OpenStreetMap contributors,
 // ODbL. See docs/footprint-sources.md and docs/floor-review.md.
+import {firstRowHome} from './kangyi-first-plan.js';
 import {northCourt,gardenStair} from './kangyi-north.js';
 import {thirdHome,thirdThreshold} from './kangyi-third.js';
 const boundary=[-2071,1009,-4639,1019,-4607,8428,-1660,8415,-1689,1511,-1771,1464,-1911,1341,-2014,1186];
@@ -110,8 +111,9 @@ export function diewuSite(building){
   if(garden)return {northRow,inset:true,garden:true,cx:cx/p.length,cz:cz/p.length,
     side:'south',group:'kangyi',shape,frontEdge:garden.edge,frontEdges:[garden.edge],
     dx:1,dz:0,width:garden.width,roadIndex:490,street:'康怡三街'};
-  const third=thirdHome(roadIndex,p),inset=!!third&&thirdThreshold(p,23);
-  if(inset)frontEdges.push(23);
-  return {northRow,third,inset,cx:cx/p.length,cz:cz/p.length,side:north?'north':'south',
+  const firstRow=firstRowHome(roadIndex,p),third=thirdHome(roadIndex,p);
+  const inset=!!firstRow||!!third&&thirdThreshold(p,23);
+  if(inset)frontEdges.push(firstRow?0:23);
+  return {firstRow,northRow,third,inset,cx:cx/p.length,cz:cz/p.length,side:north?'north':'south',
     group:north?'diewu':'kangyi',shape,frontEdge,frontEdges,dx,dz,width,roadIndex,street};
 }

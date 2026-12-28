@@ -11,12 +11,35 @@ const passages=privateLanes.map(({path,width})=>strip(...path,width));
 
 // The same strip extents drive both bicycle suspension and pavement.
 // Include the ends of the outer drainage bands on the sloping rows.
-export function qingyiPassage(x,z){
-  if(x< -455.03||x> -176.97||z>48||z< -556)return false;
-  return passages.some(p=>{
+export function qingyiPassageAt(x,z){
+  if(x< -455.03||x> -176.97||z>48||z< -556)return;
+  const i=passages.findIndex(p=>{
     const a=x-p.x,b=z-p.z,u=a*p.dx+b*p.dz;
     return u>=0&&u<=p.length&&Math.abs(b*p.dx-a*p.dz)<=p.h;
   });
+  return privateLanes[i];
+}
+export const qingyiPassage=(x,z)=>!!qingyiPassageAt(x,z);
+
+// The map bike and minimap share the nine centre lines with the paving.
+// Keep the eastern arm of 六街 in the normal road layer, including its gate.
+export function qingyiWalks(){
+  return privateLanes.map(({street,width,path})=>({
+    n:street,w:width,p:path.map(p=>[...p]),c:8,foot:true,qingyi:true
+  }));
+}
+
+export function drawQingyi(ctx,x,z){
+  if(x< -625||x> -7||z< -726||z>218)return;
+  ctx.strokeStyle='#dfc6a5';
+  ctx.lineCap='butt';
+  for(const {path:[[a,b],[A,B]],width} of privateLanes){
+    if(x<a-170||x>A+170||z<B-170||z>b+170)continue;
+    ctx.beginPath();
+    ctx.moveTo(a,b);ctx.lineTo(A,B);
+    ctx.lineWidth=width;
+    ctx.stroke();
+  }
 }
 
 // Project the same car/bay envelope used for the approach and parking meshes.

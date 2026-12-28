@@ -119,7 +119,7 @@ export function compactWalkup(W,{p,lo,top:lip},bi,plans,parapet){
       // Three facets read as a curved edge even obliquely down the street.
       const rail=buf('walkupIron',cx,cz);
       if(detailed){
-        curvedRail(Q,rail,P,mid,width,lo,trim,sill,tenth&&(plan.west||plan.south||i===11));
+        curvedRail(Q,rail,P,mid,width,lo,trim,sill,plan.southern===12||tenth&&(plan.west||plan.south||i===11));
         continue;
       }
       for(let f=1;f<6;f++)for(let k=0;k<3;k++){

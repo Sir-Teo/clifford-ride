@@ -1,3 +1,4 @@
+import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
 import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
 import {eastArmPlan,eastArmDash,eastArmPaving,eastArmWear,sixthBends} from './qingyi-east.js';
@@ -66,7 +67,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
-import {gatePlan,gateOpening} from './kangyi-first-plan.js';
+import {gatePlan,gateOpening,firstOpening} from './kangyi-first-plan.js';
 import {cornerPlan,cornerCut} from './haiqing-corner-plan.js';
 import {annexPlan,annexCut} from './haiqing-annex-plan.js';
 import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
@@ -332,6 +333,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=qiNorthPlan(rimPlan(turnParking(westPlan(D))));
   D=qiTurnPlan(D);
   D=eastArmPlan(D,gradedBays);
+  D=schoolPlan(D);
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -1110,6 +1112,7 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.fuyiSchool&&schoolCut(r,x,z,g))return true;
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
     if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
     if(D?.eastArm&&(r.i===78&&x< -187||r.i===68&&x> -279&&z> -251&&z< -242))return true;
@@ -1139,7 +1142,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
-    if(D?.kangyiFirst&&r.i===494&&gateOpening(x,z))return true;
+    if(D?.kangyiFirst&&r.i===494&&(gateOpening(x,z)||firstOpening(x,z)))return true;
     if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
     if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
     if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
@@ -1219,6 +1222,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       if(D?.eighthStreet&&side>0&&(r.i===483||r.i===485)&&(d===184.5||d===223.5))yield d-3;
       // Keep the two eastern drains together, beyond the new garden opening.
       else if(D?.kangyiEnds&&r.i===490&&side>0&&d>=223.5)yield d+3;
+      // One station west to leave the first stair on 康怡一街 open.
+      else if(D?.kangyiFirst&&r.i===494&&side>0&&d===28.5)yield d-3;
       else if(qingyi&&side<0&&d===253.5)yield* [244.5,256.5];
       else if(qingyi&&side<0&&d===331.5)yield 316.5;
       else if(!hillside||d>=561.45&&d<=790)yield d;
@@ -1504,6 +1509,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
+    if(D.fuyiSchool&&r.i===6)schoolPaving({ground,buf,lin,mats},r,surface);
     if(D.qiWest&&qiRoad(r))turnPaving({ground,buf,lin});
     if(D.qiWest&&qiRoad(r))westPaving({ground,buf,lin});
     if(D.qiVerge&&qiRoad(r)){
@@ -1843,7 +1849,7 @@ export function makeBuildings(){
         const hw=Math.min(3,L*.3),ph=1.5,y=top+par-.05,P=(s,h,d)=>[a[0]+dx/L*(L/2+s)+n[0]*d,y+h,a[1]+dz/L*(L/2+s)+n[2]*d],T1=buf('tile',cx,cz),k=Q.nv;for(const[s,h]of[[-hw,0],[hw,0],[0,ph]]){const q=P(s,h,.12);Q.v(q[0],q[1],q[2],n[0],0,n[2],s/3,h/3,...tint)}Q.tri(k,k+1,k+2);
         for(const s of[-1,1]){const sl=Math.hypot(hw,ph),N=[dx/L*s*ph/sl,hw/sl,dz/L*s*ph/sl],uv=[[0,0],[1.6,0],[1.6,1],[0,1]],q=[P(s*(hw+.25),-.1,.32),P(0,ph+.08,.32),P(0,ph+.08,-1.6),P(s*(hw+.25),-.1,-1.6)];T1.quad(...q,N,uv,[1,.9,.84]);Q.quad(P(s*(hw+.25),-.32,.32),P(0,ph-.16,.32),P(0,ph+.08,.32),P(s*(hw+.25),-.1,.32),n,[[0,0],[1,0],[1,.1],[0,.1]],trim)}}
       // ground floor gardens of the later blocks, open at the doors
-      if(elevation?.kangyiCentre||(diewu?.third||diewu?.northRow)&&walkup?.edge===i)kangyiVerge(walkup,{front:elevation?.kangyiCentre?null:p,ground,roadGap,indoors,items:D.items,blocked,buf,walls,rng});
+      if(elevation?.kangyiCentre||(diewu?.third||diewu?.northRow||diewu?.firstRow)&&walkup?.edge===i)kangyiVerge(walkup,{front:elevation?.kangyiCentre?null:p,ground,roadGap,indoors,items:D.items,blocked,buf,walls,rng});
       else if(!elevation?.fenced&&!(D.ninthVerge&&diewu&&fittedCourt(diewu.roadIndex,p)===bi)&&(!district||elevation.principal||elevation.wide)&&sty==='mid'&&F<9&&L>6&&/青怡居|绿怡居|康怡居|海晴居|山泉居|倚云居|迎风阁/.test(lk[7])){
         const w=L/nb;
         let s=0;

@@ -108,6 +108,8 @@ From [the stair behind the 山泉居 fan palm](shan-court-windows.md), compare [
 
 On 青怡六街, compare [the folding blue sign and balconies](qingyi-east.md) with [the recessed corner on 七街](qingyi-twelve.md). Ride along [the nine private passages](qingyi-lanes.md) or continue to [the northern turning circle](qingyi-turn.md). See the [garden doors on 康怡三街](kangyi-north.md), [the small building on 康怡一街](kangyi-first.md) and [the two wings flanking the 天湖居 garage](horizon-ramp-wings.md).
 
+At the school side of [福怡路 and 绿怡南路](fuyi-school.md), check the 20 sign, slot drain, yellow strips and two crossings. In 青怡居, find [the red-edged walk at 二街18栋](qingyi-west-homes.md) and [six recessed end walls](qingyi-wings.md). In 康怡居, compare the [three homes on 一街](kangyi-southern.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

@@ -1,4 +1,12 @@
 import {northTurn,northZebra} from './fuyi-turn.js';
+// West of the island the two zebras meet at the school gate corner.
+export const westStripe=189,schoolStripe=949.74;
+export function schoolTurn(roads){
+  const r=roads[6],s=roads[649];
+  return r?.n==='绿怡南路'&&r.w===10&&r.p[2]?.join()==='-492.9,88.9'&&
+    s?.n==='福怡路'&&s.one===1&&s.w===9.4&&s.p[13]?.join()==='-492.9,88.9';
+}
+
 // Survey anchors for the paired median openings south of 鸿福路.
 export function fuyiSouth(roads){
   const east=roads?.[224],west=roads?.[649];

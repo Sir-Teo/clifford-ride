@@ -12,14 +12,31 @@ export function atTwelve(p,site){
     p.every(([x,z],i)=>x===corners[2*i]/10&&z===corners[2*i+1]/10);
 }
 
+// Additional mirrored pairs along 青怡路. Check the SW corner in decimetres,
+// doorway side and *all* offsets from it. Keep the photographed 12栋 fit
+// separate from these estimates. See docs/qingyi-wings.md.
+const pairs=new Map([
+  ['七街16栋',[-3457,-3370,0]],['七街11栋',[-3450,-2991,8]],
+  ['八街16栋',[-3456,-4126,0]],['八街9栋',[-3031,-3740,8]],
+  ['八街12栋',[-3028,-4126,0]],['九街9栋',[-3035,-4498,8]]
+]);
+export function wingStart(p,site){
+  if(site?.shape!=='notched'||p?.length!==16)return;
+  const row=pairs.get(site.address);
+  if(!row||site.frontEdge!==row[2]||p[0][0]!==row[0]/10||p[0][1]!==row[1]/10)return;
+  const fits=p.every((v,i)=>v.every((a,k)=>
+    Math.abs(Math.round(10*a)-row[k]-corners[2*i+k]+corners[k])<=2));
+  if(fits)return row[0]< -3200?1:11;
+}
+
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const paneUV=[[0,0],[.25,0],[.25,.25],[0,.25]];
 const trim=[.89,.87,.81],stone=[.65,.63,.595],shade=[.45,.447,.42],dark=[.048,.056,.061];
 const glass=[.102,.164,.158];
 
-// Face of each wing is blank. Indoor services turn into the deep western
-// cut rather than appearing in silhouette against the road.
-export function twelveWing(i,{L,P,dx,dz,n,Q,metal,course,panel,hi,roof,fits}){
+// Both end piers are blank. The service bays turn into the cut between
+// them. Number the five faces in the same order as the west end of 12栋.
+export function twelveWing(i,{L,P,dx,dz,n,Q,metal,course,panel,hi,roof,fits,pair}){
   const front=i===0,outer=i===11||i===15;
   const c=front?1.21:outer?.37:.244;
   const flare=(s,t,d,D,y,Y)=>{
@@ -50,7 +67,10 @@ export function twelveWing(i,{L,P,dx,dz,n,Q,metal,course,panel,hi,roof,fits}){
   if(front){
     for(const sign of [-1,1]){
       const u=L*.5+sign*7.748;
-      for(let f=0;f<5;f++)pocket(u,hi+f*3.1+1.42,.036,f===4||sign>0&&f===1);
+      for(let f=0;f<5;f++){
+        const empty=pair?(pair+f+(sign>0?2:0))%4===0:f===4||sign>0&&f===1;
+        pocket(u,hi+f*3.1+1.42,.036,empty);
+      }
     }
     return;
   }
@@ -73,7 +93,8 @@ export function twelveWing(i,{L,P,dx,dz,n,Q,metal,course,panel,hi,roof,fits}){
   for(let f=0;f<5;f++){
     const y=hi+3.1*f;
     course(pipe-.075,pipe+.075,y+.54,y+.61,.146,stone,true);
-    pocket(u,y+1.87,.032,i===12?f===2||f===4:f===1);
+    const empty=pair?(pair+i+f)%4===1:i===12?f===2||f===4:f===1;
+    pocket(u,y+1.87,.032,empty);
   }
   // Low infill beneath the grille behind the corner palm.
   panel(metal,u-.48,u+.48,hi-.23,hi+1.24,.025,[.09,.17,.145]);
@@ -107,7 +128,7 @@ export function twelveWash({P,n,metal,cloth,linen,left,right,y,f,west}){
 
 // The inner edge of each bowed railing approaches the narrow stair.
 export const galleryInset=1.047;
-export function twelvePorch(W,{P,n,e,lo,angle}){
+export function twelvePorch(W,{P,n,e,lo,angle,bi=413,back=false,short=false}){
   const {buf,box}=W,Q=buf('plain',e.x,e.z),M=buf('metal',e.x,e.z);
   const panel=(m,u,w,y,h,d,c,id)=>m.quad(P(u-w/2,y,d),P(u+w/2,y,d),
     P(u+w/2,y+h,d),P(u-w/2,y+h,d),n,id===undefined?uv:paneUV,c,id);
@@ -122,20 +143,24 @@ export function twelvePorch(W,{P,n,e,lo,angle}){
         [sign*e.dx,0,sign*e.dz],uv,stone);
     }
   };
-  // A wide square hood and its two stepped capitals clear the existing
-  // number tile below. Keep the original stairs, lights and door hardware.
-  for(const side of [-1,1]){
-    const u=side*1.165;
-    block(u,.73,e.y+2.287,.586,.063,1.437,'#cdc9bb');
-    block(u,.734,e.y+2.445,.695,.066,1.493);
-    block(u,.733,e.y+2.514,.763,.095,1.54);
+  if(!back){
+    // A wide square hood and its two stepped capitals clear the existing
+    // number tile below. Keep the original stairs, lights and door hardware.
+    for(const side of [-1,1]){
+      const u=side*1.165;
+      block(u,.73,e.y+2.287,.586,.063,1.437,'#cdc9bb');
+      block(u,.734,e.y+2.445,.695,.066,1.493);
+      block(u,.733,e.y+2.514,.763,.095,1.54);
+    }
+    block(0,.716,e.y+2.827,3.44,.089,1.592,'#d4d0c2');
+    block(0,.847,e.y+2.953,3.816,.136,1.795);
+    beam(0,3.579,e.y+2.884,.074,1.532,1.739);
+    // Flared head capping the narrow run of stair lights.
+    for(const [h,w,d] of [[14.32,1.94,.37],[14.78,2.02,.41],[15.05,2.21,.48]])
+      block(0,d/2,lo+h,w,.116,d);
+
+    if(short)return;
   }
-  block(0,.716,e.y+2.827,3.44,.089,1.592,'#d4d0c2');
-  block(0,.847,e.y+2.953,3.816,.136,1.795);
-  beam(0,3.579,e.y+2.884,.074,1.532,1.739);
-  // Flared head capping the narrow run of stair lights.
-  for(const [h,w,d] of [[14.32,1.94,.37],[14.78,2.02,.41],[15.05,2.21,.48]])
-    block(0,d/2,lo+h,w,.116,d);
 
   for(const side of [-1,1]){
     const west=side===-1;
@@ -149,11 +174,11 @@ export function twelvePorch(W,{P,n,e,lo,angle}){
       block(u,(depth+.264)/2,Y+.058,wall+.11,.089,depth+.264);
       for(const sign of [-1,1])block(u+sign*(wall/2-.066),depth+.05,Y+.15,.117,lo+15.235-Y,.112);
       for(let f=0;f<5;f++){
-        const y=lo+f*3.1+.748,h=1.584,id=wallSeed(413,0,12+2*f+j+(west?0:32));
+        const y=lo+f*3.1+.748,h=1.584,id=wallSeed(bi,0,12+2*f+j+(west?0:32));
         panel(Q,u,width+.108,y-.06,h+.119,depth+.01,shade);
         panel(buf(apartmentGlass(W,id),e.x,e.z),u,width,y,h,depth+.023,glass,id);
         panel(M,u,.046,y,h,depth+.036,dark);
-        if(west&&f>=3){
+        if(bi===413&&west&&f>=3){
           for(let k=0;k<10;k++)panel(M,u+(k-4.5)*width/10,.019,y,h,depth+.068,stone);
           for(const h0 of [.415,1.04])panel(M,u,width,y+h0,.024,depth+.07,stone);
         }
@@ -162,11 +187,12 @@ export function twelvePorch(W,{P,n,e,lo,angle}){
     // The porch pair is set inside a deep square frame. Small transverse
     // AC brackets attach to its inward faces, clear of the balcony glass.
     block(side*5.929,.556,lo-1.33,.293,16.85,1.145);
-    for(let f=1;f<=4;f++){
+    if(!back)for(let f=1;f<=4;f++){
       const y=lo+3.1*f+2.07;
       block(side*5.574,.556,y-.428,.482,.072,.917,'#ccc7b9');
     }
   }
+  if(bi!==413)return;
   block(-7.565,.716,lo+2.927,4.66,.135,1.46,'#b8b7a9');
   block(-7.565,1.426,lo+2.898,4.71,.171,.107,'#8e8b7e');
 }
