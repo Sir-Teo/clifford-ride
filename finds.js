@@ -6,6 +6,7 @@ import {onLakePlaza} from './lake-plaza.js';
 import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
+import {namedStreets,discoveryReach} from './discovery-roads.js';
 import {merge} from './models.js';
 import {withinRoadDistance} from './navigation.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
@@ -210,11 +211,48 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
   const WQ=new Map();for(const w of W.walls)for(let i=Math.floor((Math.min(w[0],w[2])-9)/32);i<=Math.floor((Math.max(w[0],w[2])+9)/32);i++)for(let j=Math.floor((Math.min(w[1],w[3])-9)/32);j<=Math.floor((Math.max(w[1],w[3])+9)/32);j++){const k=i*8192+j;WQ.has(k)?WQ.get(k).push(w):WQ.set(k,[w])}
-  const bays=W.D.bays.map(b=>[b[0]/10,b[1]/10]),free=(x,z)=>{
-    if(gardenDriveway(x,z))return false;
-    let near=false;for(const b of bays)if(Math.abs(b[0]-x)<3.6&&Math.abs(b[1]-z)<3.6)return false;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((Math.round(x)+i)*8192+Math.round(z)+j))return false;for(const[a,b,c,d]of WQ.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){if(Math.min(a,c)-9>x||Math.max(a,c)+9<x||Math.min(b,d)-9>z||Math.max(b,d)+9<z)continue;const X=c-a,Z=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));if(Math.hypot(x-a-X*t,z-b-Z*t)<1.05)return false;if(!near&&Math.hypot(x-a-X*t,z-b-Z*t)<9)near=true}return near&&!LM.inBld(x,z)},
-    // a rider a few metres before or after must have a clear line to it: no shrub, trunk or parked car between
-    seen=(x,z,px,pz,tx,tz)=>[-6,6].every(d=>{const X=px+tx*d,Z=pz+tz*d,l=Math.hypot(x-X,z-Z);for(let t=1.2;t<l-.7;t+=.6){const a=Math.round(X+(x-X)*t/l),b=Math.round(Z+(z-Z)*t/l);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((a+i)*8192+b+j))return false}return true}),open=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((Math.round(x)+i)*8192+Math.round(z)+j))return false;return!LM.inBld(x,z)};
+  const cell=(x,z)=>Math.floor(x/32)*8192+Math.floor(z/32);
+  const bays=new Map();
+  for(const b of W.D.bays){
+    const x=b[0]/10,z=b[1]/10;
+    for(let i=Math.floor((x-3.6)/32);i<=Math.floor((x+3.6)/32);i++)
+      for(let j=Math.floor((z-3.6)/32);j<=Math.floor((z+3.6)/32);j++){
+        const key=i*8192+j;
+        if(!bays.has(key))bays.set(key,[]);
+        bays.get(key).push(x,z);
+      }
+  }
+  function occupied(x,z){
+    const a=Math.round(x),b=Math.round(z);
+    for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(busy.has((a+i)*8192+b+j))return true;
+    return false;
+  }
+  function free(x,z){
+    if(gardenDriveway(x,z)||occupied(x,z))return false;
+    const k=cell(x,z),walls=WQ.get(k),parked=bays.get(k);
+    if(!walls)return false;
+    if(parked)for(let i=0;i<parked.length;i+=2)
+      if(Math.abs(parked[i]-x)<3.6&&Math.abs(parked[i+1]-z)<3.6)return false;
+    let near=false;
+    for(let i=0;i<walls.length;i++){
+      const w=walls[i],a=w[0],b=w[1],c=w[2],d=w[3];
+      if(Math.min(a,c)-9>x||Math.max(a,c)+9<x||Math.min(b,d)-9>z||Math.max(b,d)+9<z)continue;
+      const X=c-a,Z=d-b,t=Math.max(0,Math.min(1,((x-a)*X+(z-b)*Z)/(X*X+Z*Z||1)));
+      const distance=Math.hypot(x-a-X*t,z-b-Z*t);
+      if(distance<1.05)return false;
+      if(distance<9)near=true;
+    }
+    return near&&!LM.inBld(x,z);
+  }
+  // A rider on either approach needs an unobstructed view.
+  function seen(x,z,px,pz,tx,tz){
+    for(let d=-6;d<=6;d+=12){
+      const X=px+tx*d,Z=pz+tz*d,l=Math.hypot(x-X,z-Z);
+      for(let t=1.2;t<l-.7;t+=.6)if(occupied(X+(x-X)*t/l,Z+(z-Z)*t/l))return false;
+    }
+    return true;
+  }
+  const open=(x,z)=>!occupied(x,z)&&!LM.inBld(x,z);
   const RD=W.roads.filter(q=>q.c>=5&&q.c<=7&&q.n&&q.len>50&&Math.abs(q.p[0][0])<1350&&Math.abs(q.p[0][1])<1050),lake=W.waters.map(w=>w.o).sort((a,b)=>Math.min(...a.map(p=>Math.hypot(p[0]-340,p[1]-553)))-Math.min(...b.map(p=>Math.hypot(p[0]-340,p[1]-553))))[0];
   const shore=[];for(const q of W.roads)if(rideable(q))for(let d=0;d<q.len;d+=4){const a=W.at(q,d);if(a[0]>210&&a[0]<650&&a[1]>340&&a[1]<880)shore.push([a[0],a[1],q.w/2,a[2],a[3],q.s])}
   const shops=W.tops.filter(t=>t.shop).map(t=>[t.p.reduce((a,q)=>a+q[0],0)/t.p.length,t.p.reduce((a,q)=>a+q[1],0)/t.p.length]),schools=W.D.pois.filter(p=>p[4]==='school'||p[4]==='kindergarten').map(p=>[p[2],p[3]]),near=(L,x,z,d)=>{for(const p of L){const X=p[0]-x,Z=p[1]-z;if(X*X+Z*Z<d*d)return true}return false};
@@ -333,9 +371,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
     let n=0;for(const b of sceneBuildings(W.D))if(W.inside(o,b[4][0]/10,b[4][1]/10))n++;list.push({id:'z'+z[0],t:1,x:z[1],z:z[2],o,en:[z[0],(YR(z[0])?`A property site lists homes here as built in ${YR(z[0])}. `:'')+(HM(z[0])?`It counts ${HM(z[0])[1].toLocaleString('en')} homes in ${HM(z[0])[2].toLocaleString('en')} buildings.`:n>1?`${n} buildings stand here on this map.`:'A neighbourhood on the real map.')],zh:[z[0],(YR(z[0])?`房产网站标注建于${YR(z[0])}年。`:'')+(HM(z[0])?`共${HM(z[0])[1]}户，${HM(z[0])[2]}栋。`:n>1?`这张地图上，这里有${n}栋建筑。`:'真实地图上的片区。')]})}
   performance.mark('F-places');
   // every named street, measured on the map
-  const ST=new Map();for(const q of W.roads){if(!rideable(q)||!q.n)continue;let s=ST.get(q.n);if(!s)ST.set(q.n,s={n:q.n,len:0,lo:1e9,hi:-1e9,b:0,P:[]});const n=Math.max(1,Math.round(q.len/6)),m=s.P.length;for(let i=0;i<n;i++){const a=W.at(q,(i+.5)*q.len/n),y=ground(a[0],a[1]);s.lo=Math.min(s.lo,y);s.hi=Math.max(s.hi,y);
-      // the other half of a divided road runs alongside, and is not extra length
-      let twin=false;for(let k=0;k<m&&!twin;k++){const p=s.P[k],dx=p[0]-a[0],dz=p[1]-a[1];twin=dx*dx+dz*dz<3600&&Math.abs(p[2]*a[2]+p[3]*a[3])>.9&&Math.abs(dx*a[2]+dz*a[3])<4}if(!twin)s.len+=q.len/n;s.P.push(a)}}
+  const ST=namedStreets(W,rideable,ground);
   performance.mark('F-streets');
   for(const b of sceneBuildings(W.D)){let x=0,z=0;const g=b[4];for(let i=0;i<g.length;i+=2){x+=g[i];z+=g[i+1]}const n=nearRoad(x/g.length/5,z/g.length/5,q=>rideable(q)&&!!q.n);if(n&&n.e<16)ST.get(n.r.n).b++}
   performance.mark('F-face');
@@ -345,7 +381,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,card,note}){
   for(const e of EVENTS)list.push({id:e[0],t:2,en:[e[1],e[2]],zh:[e[3],e[4]]});
   performance.mark('F-names');
   // every place can be found from the nearest street, even when a wall or a lawn lies between
-  {const P=[];for(const q of W.roads)if(rideable(q))for(let d=0;d<=q.len;d+=5)P.push(W.at(q,d));for(const l of list){if(l.t>1)continue;let m=1e9,xa=1e9,xb=-1e9,za=1e9,zb=-1e9;for(const p of l.o||[]){xa=Math.min(xa,p[0]);xb=Math.max(xb,p[0]);za=Math.min(za,p[1]);zb=Math.max(zb,p[1])}for(const a of P){if(l.o&&a[0]>=xa&&a[0]<=xb&&a[1]>=za&&a[1]<=zb&&W.inside(l.o,a[0],a[1])){m=-1;break}const d=(a[0]-l.x)**2+(a[1]-l.z)**2;if(d<m)m=d}if(m<0)continue;const d=Math.sqrt(m);if(l.o)l.R=d+14;else if(d>l.R-1.5)l.R=d+(l.t?14:2.5)}}
+  discoveryReach(W,rideable,list);
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,rings=0,off=0,clock=0;
   const all=new Set(list.map(l=>l.id));for(const g of got)if(!all.has(g))got.delete(g);
