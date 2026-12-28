@@ -1,0 +1,20 @@
+# 康怡雅园 · pool behind the southern gate rail
+
+[Look through the rail from 5号站](../index.html#survey/-493/531/270/-2/60/2.42), [ride the eastbound gate drive](../index.html#survey/-511/523/178/-4/60/2.19), [look back from the row H turning head](../index.html#survey/-518/536/40/-3/64/2.1) or [compare the outline from above](../index.html#survey/-511/531/0/-89/63/13).
+
+The court sits south of the [one-way garden drive](kangyi-stone.md) and west of the bus stop on 福怡路. All additions and relocated planting fit inside x −533 to −496, z 520 to 550 m. That box is more than 357 m inside 祈福新邨. The separate villa district polygon stops near x −508 and misses the eastern lobe of the pool. The photographs show the pool on the villa side of the iron handrail, with the stop, footway and internal boulevard on the other side. The [2017 neighbourhood description](https://www.sohu.com/a/193641579_692817) also records a separate pool for 康怡雅园.
+
+## How the photographs fit
+
+* The [3 May 2017 view from the boulevard](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031015130029B&from=PC) shows a dark blue curved basin, pale paving, blue bin and white piers with diamond railings. The [reverse view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015116449B&from=PC) shows the coping and the grey screened enclosure at the shaded end. [The adjacent view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031015116449B&from=PC) locates the red hydrant and trees. [Looking north along the return fence](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031015148949B&from=PC) helps place the lower planting and bins.
+* The [2025 Esri Wayback tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227772/427175) shows a pale lip around a dark kidney shape, an apron widening eastwards, and dense vegetation covering the western tip. The [2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227772/427175) and [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227772/427175) releases differ in image registration by several metres. The estimate of about 11–12 m by 6–7 m uses the visible lip and local scale, with the exit, stop, tree and eastern house of row H as anchors.
+
+## Fit and estimates
+
+The 60-point model waterline spans 11.15 × 6.31 m and encloses 50.18 m². The pale coping adds 23 cm on each side. Both the game surface and the map draw from the same centimetre-rounded points. The curve at the west end is an estimate under the tree canopy. The level water and its colour are an interpretation of the blue lining. Neither the fill level nor present-day use can be established from the photographs.
+
+The earlier estimated straight rail moves 53 cm north to z 526.49 and its four palms move 69 cm north to z 526.92, keeping the waterline at the aerial scale. The rail still joins the original cabin approach at the bend. Five matching panels turn south at the bus stop. The paved court has a clipped southwest corner, leaving at least 43 cm between the raised edge and the travel surface of lane 1102, including the turning head. The gate controls, driveway centre lines, house approaches and grades stay fixed. Pier pitch, basin depth below the lip, raised deck height, exact bin and planting positions and the screened enclosure's hidden sides are estimates. Its function is unknown.
+
+## Checks
+
+After regenerating the map, run `node --test tests/kornville-pool.test.mjs tests/kangyi-stone.test.mjs tests/fuyi-court.test.mjs tests/map-snapshot.test.mjs`. The checks compare the water mesh with the saved map, test the hole in the paving and terrain clearance, and sample solid edges against the travel lanes. The local ride trial covered both directions at 0 and ±0.69 m on 476, 477 and 1102, plus the adjacent sections of 224 and 649, in both graphics modes.

@@ -93,9 +93,9 @@ export function laneMarks(r,crossings=[],school=false){
         courtStripes.some(([i,z])=>i===r.i&&crossings.includes(z)))continue;
       if(r.i===649&&d+length>936&&d<966&&r.p[13]?.join()==='-492.9,88.9')continue;
       if(d+length>18&&d<633&&eastRows(r))continue;
-      // No lane dividers on the boarding apron from the garden
-      // path to 绿怡十二街. Keep the dashes on the next block.
-      if(r.i===8&&d>=316&&d<=346&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
+      // No lane dividers from the crossing north of 青怡六街
+      // to 绿怡十二街. Keep the dashes on the next block.
+      if(r.i===8&&d>=296&&d<=346&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&
         r.p.some(([x,z])=>x===-129.6&&z===-307.3))continue;
       // Leave the painted table opposite the garden walk unstriped.
       if(r.i===8&&d===376&&r.n==='祈福大道'&&r.w===10.6&&r.one===1&&

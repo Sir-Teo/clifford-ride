@@ -1,5 +1,7 @@
 # 绿怡十六街 · road 598
 
+[The western six pairs](cuiyi-sixteen-west.md) include two distinct wing profiles, screened balconies and the covered terrace at 25.
+
 [Approach the eastern gates](../index.html#survey/39/-497.5/90/0/68/2.35) or [look back toward the scooter parking](../index.html#survey/-25/-498.9/126/-7/65/2.35). The street, both lines of houses and the new details fall within the first 祈福新邨 boundary. The original line was more than 376 m from its edge.
 
 ## Fitting the two sides

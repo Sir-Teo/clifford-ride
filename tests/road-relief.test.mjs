@@ -95,9 +95,10 @@ for(const compact of [true,false])test('continuous '+(compact?'compact':'full')+
     const [j,rows,cols]=ranges[r.i];
     for(let i=j;i<j+rows*cols;i++){
       const x=X[i],z=Z[i];
-      // Above the western climb both street meshes use the subdivided
-      // surface. The original 12 m grid no longer exists on this patch.
-      const floor=(r.i===12||r.i===13)&&x< -1290&&z>40&&z<118?W.ground(x,z):grid(x,z);
+      // The western climb and 海晴六街 use the visible subdivided mesh.
+      // The original 12 m triangles are removed beneath those paths.
+      const fine=(r.i===12||r.i===13)&&x< -1290&&z>40&&z<118||r.i===460&&W.terr.sixth;
+      const floor=fine?W.ground(x,z):grid(x,z);
       if(Y[i]>floor+.001)continue;
       // The tunnel builder subtracts these precise polygons before
       // rendering the separated ramps and carriageways.

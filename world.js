@@ -3,6 +3,7 @@ import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
+import {sixthGrade} from './haiqing-sixth-grade.js';
 import {porchGrid} from './cuiyi-porch-plan.js';
 import {qingyiGrade} from './qingyi-grade.js';
 import {hasCourtFinish} from './qingyi-courts.js';
@@ -393,6 +394,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   warehouseGrade(D,terr,box);
   terr.qingyi=qingyiGrade(grid,D);
   terr.porches=porchGrid(grid,D);
+  terr.sixth=sixthGrade(grid,D);
   if(D.shan){
     starLanding(terr,box);
     terr.star=starGrade(grid);
@@ -867,10 +869,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches,sixth},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),sixth,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -1100,6 +1102,10 @@ function ribbon(m,r,cols,yo,uv,shut){
   }
   const field=(surface||path)&&!r.ramp?{grid,x0:box[0],z0:box[2],step:terr.step}:null;
   if(field&&r.i===241&&terr.bend)field.fine={grid,...terr.bend.field};
+  if(field&&r.i===460&&terr.sixth)field.fine={
+    grid:ground,x0:-886,z0:296,step:1.5,
+    contains:(x,z)=>x> -886&&x< -790&&z>296&&z<320
+  };
   if(field&&terr.star&&(r.i===13||r.i===12))field.fine={
     grid:ground,x0:-1330,z0:44,step:1.5,
     contains:(x,z)=>x< -1290&&x> -1324&&z>40&&z<118
@@ -1557,7 +1563,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     }
     if(D.qiJunction&&qiRoad(r))junctionPaving({ground,buf,lin});
     if(D.qiEntry&&qiRoad(r))entryParking({ground,buf,lin});
-    if(D.qifuTurn&&r.i===7)crossingMarks(r,surface,{buf,lin});
+    if(D.qifuTurn&&(r.i===7||r.i===8))crossingMarks(r,surface,{buf,lin});
     if(D.haiqing&&r.i===455)clubhouseBands({buf,lin},surface);
     if(D.hujing&&r.i===622&&r.n==='湖景路')lakeviewParking(r,{buf,lin},surface);
     if(D.warehouse&&freightRoad(r))freightMarks({buf,lin},surface);

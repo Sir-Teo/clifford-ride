@@ -5,7 +5,7 @@ import {markers} from './fuyi-wayfinding.js';
 
 const left=-5661,right=-5020;
 const row=([x,z])=>x>=left&&x<=right&&z>=4954&&z<=5202;
-const trees=new Map([[5103,[-5053,5308]],[5175,[-5030,5302]],[5020,[-5028,4912]],[5021,[-5074,4906]]]);
+const trees=new Map([[5103,[-5018,5332]],[5175,[-5049,5394]],[5020,[-5028,4912]],[5021,[-5074,4906]]]);
 export function kornvillePlan(D,graded){
   if(!D.fuyiCourt||!D.kangyi||D.kornvilleEntry||
     D.roads[476]?.[5]?.join()!=='-4758,4983,-5155,4984,-5191,4990,-5331,5055,-5747,5055'||
@@ -13,7 +13,7 @@ export function kornvillePlan(D,graded){
   const old=D.bays.filter(row);
   if(old.length!==19)return D;
   const bay=[-5525,5204,157],car=[bay[0],bay[1],4,bay[2]];
-  let n=0,shrubs=0;
+  let n=0,shrubs=0,edge=0;
   const items=[];
   for(const t of D.items){
     const [x,z,k,a]=t;
@@ -31,9 +31,20 @@ export function kornvillePlan(D,graded){
       if(k===0&&trees.has(z)){items.push([...trees.get(z),k,a]);continue;}
       if(k===2){
         const u=shrubs++;
-        items.push([-5002-u%7*12,u<7?4927:5291,k,a]);
+        items.push(u<7?[-5002-u*12,4927,k,a]:[-5036-(u-7)*11,5378,k,a]);
         continue;
       }
+    }
+    // Keep the court clear without changing planted counts or
+    // seeded colours further down the avenue.
+    if(k===2&&x> -5080&&x<=-5000&&z>5270&&z<5354){
+      const i=edge++;
+      items.push([-5076+i%4*11,5395+Math.floor(i/4)*17,k,a]);
+      continue;
+    }
+    if(k===0&&x===-5007&&z>=5308&&z<=5436){
+      items.push([z===5308?-5018:-5037,z,k,a]);
+      continue;
     }
     items.push(t);
   }
@@ -49,7 +60,7 @@ export function kornvillePlan(D,graded){
 export function kornvillePalms(){
   return [[-510.9,506.48],[-510.6,514.84],[-516.3,507.2],[-516.04,514.51],
     [-519.62,510.9],[-503.2,493.5],[-508.3,493.5],[-513.2,493.5],[-518.63,493.93],
-    [-503.72,527.61],[-508.27,527.61],[-513.58,527.61],[-518.34,527.61]]
+    [-503.72,526.92],[-508.27,526.92],[-513.58,526.92],[-518.34,526.92]]
     .map(([x,z],i)=>({x,z,k:1,s:i<5?1.12:.86,stretch:1.08+.126*Math.sin(i*5),azimuth:i*1.34,c:[.91,.955,.797]}));
 }
 
@@ -169,25 +180,32 @@ function cabin(W){
   }
 }
 
-function railing({ground,box,solid},z,s){
-  const stone='#d9d8cd',iron='#29332f';
+// Both the drive and the short return beside the pool have
+// a stepped stone base and two iron lozenges in each panel.
+export const southRail=526.49;
+export function kornvillePanel({ground,box,solid},x,v,dx,dz){
+  const stone='#d9d8cd',iron='#29332f',y=ground(x,v);
+  box('white',x,y-.16,v,.482,2.31,.446,stone);
+  box('white',x,y+2.12,v,.587,.139,.565,'#eae8df');
+  box('white',x,y+2.259,v,.505,.081,.481,'#bfbdb3');
+  const a=x-dx/2,b=v-dz/2,h=ground(a,b),turn=Math.atan2(-dz,dx);
+  const L=Math.hypot(dx,dz),c=Math.cos(turn),r=Math.sin(turn);
+  const panel=(k,u,l,w,H,d,col,tilt=0)=>box(k,a+c*u,h+l,b-r*u,w,H,d,col,turn,0,tilt);
+  panel('white',0,-.183,L,.601,.271,'#b9b8b0');
+  for(const t of [.49,1.029,1.84,1.936])panel('metal',0,t,L,.042,.05,iron);
+  for(let i=-9;i<=9;i++)panel('metal',i*L/22,.403,.027,1.583,.033,iron);
+  for(const q of [-1.024,1.024])for(const t of [-1,1])for(const side of [-1,1])
+    panel('metal',q+t*.16,1.232+side*.174,.478,.036,.031,iron,-side*t*.81);
+  solid(a,b,L,.455,turn);
+}
+
+function railing(W,z,s){
   // Five straight panels turn into three along the splay.
   for(let j=0;j<8;j++){
     const dx=j<5?4.142:3.7727,dz=j<5?0:(z-510.95-9.47*s)/3;
     const x=-500.91-4.142*Math.min(5,j)-Math.max(0,j-5)*dx;
-    const v=z-Math.max(0,j-5)*dz,y=ground(x,v);
-    box('white',x,y-.16,v,.482,2.31,.446,stone);
-    box('white',x,y+2.12,v,.587,.139,.565,'#eae8df');
-    box('white',x,y+2.259,v,.505,.081,.481,'#bfbdb3');
-    const a=x-dx/2,b=v-dz/2,h=ground(a,b),turn=Math.atan2(-dz,dx);
-    const L=Math.hypot(dx,dz),c=Math.cos(turn),r=Math.sin(turn);
-    const panel=(k,u,l,w,H,d,col,tilt=0)=>box(k,a+c*u,h+l,b-r*u,w,H,d,col,turn,0,tilt);
-    panel('white',0,-.183,L,.601,.271,'#b9b8b0');
-    for(const t of [.49,1.029,1.84,1.936])panel('metal',0,t,L,.042,.05,iron);
-    for(let i=-9;i<=9;i++)panel('metal',i*L/22,.403,.027,1.583,.033,iron);
-    for(const q of [-1.024,1.024])for(const t of [-1,1])for(const side of [-1,1])
-      panel('metal',q+t*.16,1.232+side*.174,.478,.036,.031,iron,-side*t*.81);
-    solid(a,b,L,.455,turn);
+    const v=z-Math.max(0,j-5)*dz;
+    kornvillePanel(W,x,v,dx,dz);
   }
 }
 
@@ -206,7 +224,7 @@ export function kornvilleGarden(W){
       box('white',...at(0,-.271,.021),.095,.467,.01,'#efeddf',Math.PI/2);
       for(const k of [-1,1])box('white',...at(k*.084,.06,.021),.094,.269,.01,'#efeddf',Math.PI/2,0,k*.75);
     }
-    railing(W,s>0?527.02:494.64,s);
+    railing(W,s>0?southRail:494.64,s);
     for(const a of [-500.64,-505.27,-509.17,-517.2])post(a,s>0?525.49:496.14);
   }
 }

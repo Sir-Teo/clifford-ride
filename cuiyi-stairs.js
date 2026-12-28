@@ -76,6 +76,10 @@ export function courtCanopy({buf,x,z,pt,block,n,dx,dz}){
   }
   block(0,3.96,.158,2.12,.084,.301,'#ccc1ac');
   block(0,4.044,.158,2.16,.057,.34,'#ede8dd');
+  courtLanterns(block);
+}
+
+export function courtLanterns(block){
   // The wall lamps have a narrow foot and a tapered dark top.
   for(const s of [-1,1]){
     block(s*1.165,1.883,1.45,.105,.069,.14,'#212526','metal');

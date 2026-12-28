@@ -1,5 +1,6 @@
+import {sixteenFront,sixteenCap} from './cuiyi-sixteen-west.js';
 import {porchEntry} from './cuiyi-porch.js';
-import {courtStair,courtCanopy} from './cuiyi-stairs.js';
+import {courtStair,courtCanopy,courtLanterns} from './cuiyi-stairs.js';
 
 // One atlas for mapped Qingyi addresses. The portal render uses no generated
 // building numbers. The street prefix is the estate name on local signs.
@@ -23,7 +24,7 @@ export function qingyiPlates(entries,g,columns=16){
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export function qingluDoors(tops,{ground,box,buf,plates}){
-  for(const {qingyi,cuiyi,walkup:e,lo} of tops){
+  for(const {p,qingyi,cuiyi,walkup:e,lo} of tops){
     if(!e||!qingyi&&!cuiyi)continue;
     const {x,y,z,dx,dz,nx,nz,depth,grade,low,steps}=e;
     const angle=Math.atan2(-dz,dx),n=[nx,0,nz];
@@ -53,10 +54,15 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     }
     block(0,2.57,.72,2.98,.34,1.47,stone);
     block(0,2.92,.71,3.08,.13,1.55,white);
+    const west=sixteenFront(p,cuiyi,e);
     if(qingyi){
       front('qingyiNumber',0,2.578,1.467,.33,.33,[1,1,1],plates.get(qingyi.address));
     }else if(courtStair(cuiyi,e)){
-      courtCanopy({buf,x,z,pt,block,n,dx,dz});
+      const cap={buf,x,z,pt,block,n,dx,dz};
+      if(west){
+        sixteenCap(cap);
+        courtLanterns(block);
+      }else courtCanopy(cap);
     }else{
       buf('tile',x,z).quad(pt(-1.56,3.05,1.49),pt(1.56,3.05,1.49),pt(1.33,3.68,.02),pt(-1.33,3.68,.02),
         [nx*.394,.919,nz*.394],[[0,0],[1.6,0],[1.6,.76],[0,.76]],[1,.83,.7]);
@@ -67,7 +73,9 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     }
     // A high foundation on the downhill side exposes a glazed landing
     // between the entrance and the first full storey.
-    if(rise>1.03){
+    if(west&&rise>1.03){
+      front('plain',0,3.67,.122,1.925,rise-.39,[.028,.03,.028]);
+    }else if(rise>1.03){
       const h=qingyi?3.15:3.71;
       front('foyer',0,h,.122,1.12,rise+3-h,[.44,.49,.47]);
       block(0,rise+3,.15,1.5,.105,.31,white);

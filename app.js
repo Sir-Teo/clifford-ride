@@ -1,4 +1,5 @@
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
+import {kornvillePool} from './kornville-pool.js';
 import {kornvilleGarden,kornvillePalms} from './kangyi-stone.js';
 import {courtFurniture} from './fuyi-mast.js';
 import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
@@ -864,7 +865,11 @@ if(D.funingMart)walkItems.push(...funingMart({...compactSite(S),compact}));
 qingyiSixth(compactSite(S));
 if(D.eastArm)eastArmDrums(compactSite(S));
 if(D.fuyiCourt)courtFurniture(compactSite(S));
-if(D.kornvilleEntry)kornvilleGarden(compactSite(S));
+if(D.kornvilleEntry){
+  const site=compactSite(S);
+  kornvilleGarden(site);
+  kornvillePool(site);
+}
 if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
 if(D.qiJunction)junctionGate(compactSite(S));

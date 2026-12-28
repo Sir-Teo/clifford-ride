@@ -1,0 +1,26 @@
+# 翠怡居 · the western homes on 绿怡十六街
+
+Look [south across the angled parking](../index.html#survey/-101/-495.1/180/14/70/1.79), [north at the covered patio](../index.html#survey/-93.4/-498.35/0/14/79/1.9) or [across to the longer front](../index.html#survey/-54/-497.6/179/11/69/1.79). Each entrance serves two halves of a five-storey walk-up. The IDs below refer to the source building records. The existing [number and threshold survey](cuiyi-porches.md) identifies 27, 25 and 21 on this part of the street.
+
+## Evidence on the ground
+
+The Baidu run of 3 May 2017 travels east. The two openings on either side of the road, the parking row to the south and the gaps between gardens establish the sequence. There is a systematic shift in the raw positions. Cameras at X −109.16, −82.49 and −55.81 face pairs centred near X −101, −73 and −45 in the game. The [Esri Wayback image](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427181) and [adjacent eastern tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427182) show the stepped and wide roof outlines separated by strips of green. The frontages follow the existing plan coordinates. No road, height or footprint has moved.
+
+| Source halves | Side and visible detail |
+|---|---|
+| 55 + 870 | South. [A fine screen and laundry](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030940413929B&from=PC) cover the left bowed balcony. The [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030940413929B&from=PC) continues the sloping pink cap. |
+| 49 + 872 | North. [Layered cornices on the hood](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030940413929B&from=PC) and [paired diamonds on the iron fence](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705030940413929B&from=PC). [A silver frame and clear cover](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030940442939B&from=PC) span the small terrace east of 25. |
+| 871 + 874 | South. [Tile rows and the stair opening](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030940488009B&from=PC), then [green garden screens under the windows](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030940513349B&from=PC). |
+| 48 + 892 | North. The camera in the first gap shows a [round ornament over a tall window](https://mapsv0.bdimg.com/?qt=pdata&pos=1_3&z=4&sid=09004800011705030940467569B&from=PC) and a [recessed air conditioner](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030940467569B&from=PC). A [second angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_8&z=5&sid=09004800011705030940513349B&from=PC) shows the divided window and projecting frame on the opposite end. |
+| 54 + 890 | South. [Stair relief, hanging clothes and one side of the tiled cover](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800011705030940567889B&from=PC). [The corner and narrow garden railings](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030940592709B&from=PC) face the parking row. |
+| 47 + 896 | North. The trees leave [part of the second storey and an inset fan](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030940592709B&from=PC) visible alongside a deep window. The [view back through the side path](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705030941023119B&from=PC) confirms the gap. |
+
+The [avenue elevations](cuiyi-west.md) continue round the west side of 49 + 872 and 55 + 870. The first pair has a clear sequence of four unequal lights. On the second pair branches obscure much of the elevation, so its inner glazing follows the matching recessed plan.
+
+## Interpretation and checks
+
+Three entrance fronts span about 12.6 m between the stepped wings. Their outer windows lie about 1.1 m back. The three longer fronts span 23.1–23.2 m. Their outer windows have projecting frames, with a second narrower light beside the stack of units. The exact widths, vent occupancy behind leaves, tile pitch, slight bow of the lip and fabric colours are estimates. The model repeats the clearest diamond pattern on all six terraces. The canopy geometry uses a common five-row grid with varying tile colours. The short silver canopy follows the visible return at 25 and ends inside the fence, away from the tree. Clothing and equipment depict a possible arrangement at the time of the survey. Indistinct numerals on the southern entrances are omitted.
+
+The [tests](../tests/cuiyi-sixteen-west.test.mjs) match the full and compact plans. They check the six selected pairs, 90 individually lit panes, 31 front and wing air conditioners, garden cover, screen and clearance above the original doors. All six building rings are at least 357 m inside the estate and over 3.6 m inside zone 34. The street and garden tests still cover the original walls, parking and thresholds. Local rides in both graphics modes covered both directions through all six approaches, road 598, path 576 and the neighbouring avenue with moving traffic disabled.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The imagery remains with the respective providers.

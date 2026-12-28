@@ -6,6 +6,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 import {seg} from '../navigation.js';
 import {cuiyiIndex} from '../cuiyi-site.js';
 import {compactNine} from '../luyi-nine.js';
+import {compactSixteen} from '../cuiyi-sixteen.js';
 import {compactFifteen} from '../cuiyi-fifteen.js';
 import {compactCuiyiSouth} from '../cuiyi-south.js';
 import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
@@ -16,7 +17,7 @@ W.prepRoads();
 const estate=W.pts(data.estate[0]),zone=W.pts(data.zones[34][3]);
 const distance=(x,z,p)=>Math.min(...p.map((a,j)=>seg(x,z,a,p[(j+1)%p.length])[0]));
 const pairs=cuiyiIndex(data.buildings,W.roads);
-const sites=[[90,808],[83,822],[76,815],[69,831],[62,830],[857,865]];
+const sites=[[90,808],[83,822],[76,815],[69,831],[62,830],[857,865],[55,870],[49,872]];
 
 function model(){
   const mesh={};
@@ -27,13 +28,14 @@ const compact=model();
 compactNine(compact,roofs);
 compactCuiyiSouth(compact,roofs);
 compactFifteen(compact,roofs);
+compactSixteen(compact,roofs);
 
-test('Only the six avenue recesses from Eleventh through Fifteenth match, in both polygons',()=>{
+test('Only the eight avenue recesses from Eleventh through Sixteenth match, in both polygons',()=>{
   const matched=[...new Set(pairs.values())].filter(t=>westCourt(t.p)!==undefined);
   assert.deepEqual(matched.map(t=>t.members).sort((a,b)=>b[0]-a[0]),sites.toSorted((a,b)=>b[0]-a[0]));
-  for(const {p,site} of matched){
+  for(const {p,site,members:[bi]} of matched){
     for(const [x,z] of p){
-      assert.ok(W.inside(estate,x,z)&&distance(x,z,estate)>396);
+      assert.ok(W.inside(estate,x,z)&&distance(x,z,estate)>(bi===55?386:bi===49?357:396));
       assert.ok(W.inside(zone,x,z)&&distance(x,z,zone)>2.4);
     }
     const i=westCourt(p);
@@ -99,6 +101,10 @@ for(const [bi,other] of sites)test('The compact and full condensers land on thei
 test('Every new triangle faces outward, stays inside both boundaries and clears the paths and street entrances',()=>{
   let triangles=0;
   for(const [bi] of sites){
+    if(bi===55){
+      assert.ok(triangles<9200,triangles+" triangles");
+      triangles=0;
+    }
     const {s,t:{walkup:e,lo,top}}=frontage(bi);
     assert.deepEqual(e.hits,[]);
     for(const {P,N,I,nv,ni} of Object.values(s.mesh)){
@@ -119,5 +125,5 @@ test('Every new triangle faces outward, stays inside both boundaries and clears 
       }
     }
   }
-  assert.ok(triangles<9200,triangles+" triangles");
+  assert.ok(triangles<3100,triangles+" triangles for Sixteenth");
 });

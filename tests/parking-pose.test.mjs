@@ -178,7 +178,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   for(const [x,z] of [[-488.1,531.2],[-472,532.6]])assert.ok(!carsHere.some(t=>t.x===x&&t.z===z));
   // The detached villa entrance has one parallel saloon in place
   // of 19 oblique templates astride its two one-way drives.
-  assert.equal(carsHere.length,fitted?7869:7501);
+  // The additional northern walk beside 青怡六街 clears 17 templates.
+  assert.equal(carsHere.length,fitted?7852:7501);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

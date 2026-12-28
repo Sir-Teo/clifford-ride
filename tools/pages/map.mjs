@@ -5,6 +5,7 @@ import {entryRoof} from '../../qingyi-entry.js';
 import * as world from '../../world.js';
 import {centre,square} from '../../shan-eighth-plan.js';
 import {circle,outer} from '../../shan-star-plan.js';
+import {kornvillePoolRing} from '../../kornville-pool.js';
 import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
@@ -59,6 +60,7 @@ function sitePlans(){
   const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.kornvilleEntry)add('pool',kornvillePoolRing);
   if(world.D.shan){
     const [x,z,X,Z]=square;
     add('court',[[x,z],[X,z],[X,Z],[x,Z]]);
@@ -167,6 +169,6 @@ export function snapshot(){
       mingwang:!!D.mingwang,oldYard:!!D.oldYard},
     pins:mapPlaces(D,world.roads),layout,footprints:mapFootprints(world),
     roads:world.roads.map(({L,len,...road})=>road),
-    box,cause:D.cause,terrain:{nx,nz,step,h,grades,edge,bend:!!world.terr.bend,star:!!world.terr.star,eighth:!!world.terr.eighth,ninth:!!world.terr.ninth,third:!!world.terr.third,qingyi:!!world.terr.qingyi,porches:!!world.terr.porches}
+    box,cause:D.cause,terrain:{nx,nz,step,h,grades,edge,bend:!!world.terr.bend,star:!!world.terr.star,eighth:!!world.terr.eighth,ninth:!!world.terr.ninth,third:!!world.terr.third,qingyi:!!world.terr.qingyi,porches:!!world.terr.porches,sixth:!!world.terr.sixth}
   };
 }
