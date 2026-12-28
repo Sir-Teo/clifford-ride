@@ -16,8 +16,8 @@ These six Baidu panoramas date from **4 November 2019**. The shop names and disp
 
 ## Fit and checks
 
-[The four guarded elevations](../zhongfu-market.js) follow the unchanged outlines of 1705, 1706, 1708 and 1712. The 1708 north end partly overlaps 1705, so its three coincident faces get a backing layer. The rest of its long boundary retains its other shops. The upper window bands are an interpretation within the mapped roof heights. The bay counts, signs, interiors, pillar sizes, night colours and scooter positions are estimates. All artwork is drawn in the game.
+[The guarded northern elevations](../zhongfu-market.js) follow the unchanged outlines of 1705, 1706 and 1712. The overlapping 1708 outline is preserved in the source data. Its separate western gallery and the services on 1709 face the [open parking deck](zhongfu-deck.md). The upper window bands are an interpretation within the mapped roof heights. The bay counts, signs, interiors, pillar sizes, night colours and scooter positions are estimates. All artwork is drawn in the game.
 
-[The court](../zhongfu-square.js) follows local ground plus 89 mm. Its parked rows and four palms leave the delivery aisle clear. [Tests](../tests/zhongfu-market.test.mjs) check the four outline matches against the full and compact maps, the window sheets, canopy geometry, and clearance to vehicle footprints and fixed obstacles.
+[The court](../zhongfu-square.js) follows local ground plus 89 mm. Its parked rows and four palms leave the delivery aisle clear. [Tests](../tests/zhongfu-market.test.mjs) check the three northern outlines and service lane against the full and compact maps, the window sheets, canopy geometry, and clearance to vehicle footprints and fixed obstacles.
 
 A browser check in both graphics modes drove west from (−549.66, −733.15) for 54 m, east from (−604, −732.3) for 64 m, and south from (−550.3, −768.7) for 33 m. The eastern pair of bollards is offset slightly to let a rider clear both the row and the parked scooters.

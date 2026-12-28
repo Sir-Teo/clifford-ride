@@ -85,6 +85,7 @@ export function compactGrounds(site){
   const e=reducedSite(site),{D,mats}=e,items=[];
   mats.lobbyGlass??=mats.foyer;
   mats.shop??=mats.foyer;
+  if(D.zhongfu)e.tops.push({p:e.pts(D.zhongfu.garage[4])});
   if(D.hospitalNorth)e.tops.push(...compactHospitalShells(site));
   if(D.shore)e.tops.push(...shoreRings(site));
   if(D.cultureClub)items.push(...makeCultureClub(e,D.cultureClub));

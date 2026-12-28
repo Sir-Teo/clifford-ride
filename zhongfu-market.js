@@ -1,6 +1,7 @@
 // 4 November 2019, the northern apron of 钟福广场. The same guard selects
 // the edges in the assembled world and on the compact map. Retain the
 // walls of the surveyed footprints and the covered walk beside 1712.
+import {deckEdge} from './zhongfu-site.js';
 import {square} from './zhongfu-square.js';
 
 const sites=[
@@ -21,6 +22,7 @@ function siteId(D,p){
   }
 }
 export function zhongfuWall(D,p,i){
+  if(deckEdge(D,p,i))return true;
   const id=siteId(D,p);
   return !!id&&sites.some(([n,edges])=>n===id&&edges.includes(i));
 }

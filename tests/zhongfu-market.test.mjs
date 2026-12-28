@@ -14,8 +14,8 @@ const site={...W,tops:roofs,buf:m=>meshes[m]??=new W.Buf(),box:(...q)=>boxes.pus
   cyl:(...q)=>drums.push(q),solid:(...q)=>solids.push(q)};
 const items=makeZhongfu(site);
 
-test('only the four registered outlines lose default shopfronts and the long shared block keeps its south face',()=>{
-  const edges={1705:[6,7,8],1706:[0,3,4],1708:[13,14,15],1712:[0]};
+test('the northern shops and western service lane lose only the registered default fronts',()=>{
+  const edges={1705:[6,7,8],1706:[0,3,4],1709:[0],1712:[0]};
   const matches=p=>p.map((q,i)=>i).filter(i=>zhongfuWall(D,p,i));
   const targets=roofs.filter(t=>matches(t.p).length);
   assert.equal(targets.length,4);

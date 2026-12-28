@@ -50,6 +50,7 @@ import {huoliProfile,huoliEnd} from './huoli-fronts.js';
 import {dynamicGarden} from './huoli-site.js';
 import {banshanProfile,banshanEnd} from './banshan-fronts.js';
 import {hospitalCourtPart} from './hospital-court.js';
+import {zhongfuSite} from './zhongfu-site.js';
 import {zhongfuWall} from './zhongfu-market.js';
 import {fuyiPart} from './fuyi.js';
 import {schoolApproach,xueyuanSite} from './school-approach.js';
@@ -169,7 +170,10 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   if(hash(569)===-38922380&&[5787,5788].every(i=>huoli2Profile(i,D.buildings[i],D.zones[37]?.[0])))
     D={...D,huoli2:true};
   D=eastWorksModel(mingwangModel(oldYardModel(individualSites(D,terr,box,pts))));
-  if([1710,1713].every(i=>fuyiPart(i,D.buildings[i])))D={...D,fuyi:true};
+  if([1710,1713].every(i=>fuyiPart(i,D.buildings[i]))){
+    D={...D,fuyi:true};
+    D.zhongfu=zhongfuSite(D);
+  }
   xueyuanGrade(D,terr,box);
   gradedBays=parkingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
@@ -981,6 +985,14 @@ export function makeBuildings(){
     const pair=pairs.get(D.buildings[bi]),luyi=rows.get(D.buildings[bi]);
     if(pair&&pair.owner!==D.buildings[bi])return;
     let p=pair?.p||pts(ring);let A=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];A+=a[0]*b[1]-b[0]*a[1]}if(A>0)p=p.reverse();A=Math.abs(A/2);
+    if(D.zhongfu?.old===D.buildings[bi])p=D.zhongfu.west;
+    if(D.zhongfu?.garage===D.buildings[bi]){
+      // The deck and courts sit above a drive-through car park. Only
+      // the individually placed columns and stairs are solid below it.
+      const lo=floorRange(p).hi;
+      tops.push({p,lo,top:lo+9.4,st,name,shop:true,floors:2});
+      return;
+    }
     if(bi===36&&wenxingSource(D.buildings[bi])){
       tops.push(wenxingRoof(p,ground));
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);

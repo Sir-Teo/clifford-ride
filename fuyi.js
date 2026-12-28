@@ -5,6 +5,8 @@ import {fuyiShelter,fuyiApron,fuyiLanding} from './fuyi-shelter.js';
 import {fuyiFittings,underFuyiFrame} from './fuyi-fittings.js';
 import {retailMaterials} from './wonderland-window.js';
 import {makeZhongfu} from './zhongfu-market.js';
+import {zhongfuDeck} from './zhongfu-deck.js';
+import {deckLift} from './zhongfu-site.js';
 import {squareLift} from './zhongfu-square.js';
 import {parkingShade} from './garden-concrete.js';
 
@@ -35,7 +37,7 @@ export function fuyiBlocked({x,z,k}){
   return k<3&&(squareLift(x,z)>0||underFuyiFrame(x,z)||fuyiApron(x,z)||inFuyiMedian(x,z)||z>=-771&&z<=-457&&x>=-510&&x<=edge(z)+.75);
 }
 export function fuyiLift(x,z){
-  if(x< -517)return squareLift(x,z);
+  if(x< -517)return squareLift(x,z)||deckLift(x,z);
   if(fuyiApron(x,z)||fuyiLanding(x,z))return .23;
   if(x< -509||x> -501||z< -769.5||z> -458)return 0;
   return x<=edge(z)&&x>=front(z)-.09 ? .23 : 0;
@@ -952,5 +954,5 @@ export function makeFuyi(W){
   fuyiFittings(W);
   fuyiSouthBeds(W);
   fuyiShelter(W);
-  return [...planting(W),...bikes,...makeZhongfu(W)];
+  return [...planting(W),...bikes,...makeZhongfu(W),...zhongfuDeck(W)];
 }

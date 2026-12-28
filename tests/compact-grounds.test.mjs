@@ -55,7 +55,12 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const glow=W.mats.clubLobbyGlass;
     assert.ok(glow!==W.mats.foyer&&W.night.some(([m,a])=>m===glow&&a>0));
     assert.equal(glow.emissiveMap.image.width,64);
-    assert.equal(roofs.length-blocks.length,331);
+    assert.equal(roofs.length-blocks.length,332);
+    // The market deck keeps a map roof but has open parking below it.
+    const garage=W.pts(W.D.zhongfu.garage[4]);
+    assert.ok(roofs.some(t=>t.p.join()===garage.join()));
+    assert.ok(!blocks.some(t=>t.p.join()===garage.join()));
+    assert.ok(blocks.some(t=>t.p.join()===W.D.zhongfu.west.join()));
     const pit=W.pts(W.D.hongfu[4]);
     const pitRing=t=>JSON.stringify(t.p)===JSON.stringify(pit);
     assert.equal(W.tops.filter(pitRing).length,1);
