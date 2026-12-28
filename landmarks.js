@@ -1,3 +1,5 @@
+import {yiyunCut} from './yiyun-parking.js';
+import {benchCut} from './xiaofeng-parking.js';
 import {releasePaint} from './static-paint.js';
 import {metroApproach} from './metro-b-approach.js';
 import {crossingCut} from './qifu-crossing.js';
@@ -982,6 +984,7 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      if(W.D.yiyunCourt&&yiyunCut(x,z,q.i)||W.D.xiaofengCourt&&benchCut(x,z,q.i))continue;
       if(W.D.cuiyiWalk&&cuiyiWalkCut(x,z,q.i))continue;
       if(W.tunnel&&q.i===188&&d>=28&&d<479)continue;
       if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;

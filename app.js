@@ -1,3 +1,7 @@
+import {yiyunClear,yiyunLift} from './yiyun-parking.js';
+import {yiyunStreet} from './yiyun-street.js';
+import {northClear,northLift} from './yihu-north-plan.js';
+import {yihuNorth} from './yihu-north.js';
 import {xiaofengStreet} from './xiaofeng-street.js';
 import {benchLift,benchClear} from './xiaofeng-parking.js';
 import {utilityClear,utilityLift} from './yihu-utility-plan.js';
@@ -650,7 +654,7 @@ const yueLift=(x,z)=>D.yue&&x> -1080&&x< -480&&z>490&&z<865?
   apartmentApproachLift(x,z,D.yue.sites,ground):0;
 const atYihuCorner=yihuCorner(W.roads),westBend=atBend(D);
 const onPrivateGround=t=>
-  (D.yihuUtility&&utilityClear(t))||(D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
+  (D.yihuNorth&&northClear(t))||(D.yihuUtility&&utilityClear(t))||(D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
   W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
   blocksMetroBParking(t)||hedgeBlocked(t)||
@@ -669,7 +673,7 @@ const onPrivateGround=t=>
   (D.eastCourt&&eastCourtBlocked(t))||
   (D.vehicleYard&&vehicleYardBlocked(t))||(D.lakeStreet&&lakeStreetBlocked(t))||
   (D.hospitalNorth&&(hospitalBlocked(t)||southCourtBlocked(t)||hospitalWestBlocked(t)||junctionBlocked(t)))||
-  (D.xiaofengCourt&&benchClear(t))||
+  (D.yiyunCourt&&yiyunClear(t))||(D.xiaofengCourt&&benchClear(t))||
   (D.xiaofeng&&!t.xiaofengBay&&xiaofengBlocked(t))||(D.west&&westBlocked(t))||
   (D.estatesSchool&&estatesBlocked(t))||(D.cultureClub&&cultureClubBlocked(t))||
   (D.hilltop&&hilltopBlocked(t))||
@@ -784,7 +788,9 @@ if(westBend){
 }
 if(D.yihuService)walkItems.push(...yihuService(compactSite(S),compact));
 const eastGarden=D.yihuEast?yihuEast(compactSite(S),compact):[];
+if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
+if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
 if(D.yihuShops)eastGarden.push(...yihuShops(compactSite(S),compact));
 if(D.yihuRise)eastGarden.push(...yihuRise(compactSite(S),compact));
@@ -817,12 +823,15 @@ const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
-const lakePath=(x,z)=>westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
+const lakePath=(x,z)=>D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
+  westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(D.yiyunCourt&&yiyunLift(x,z))return ground(x,z)+.171;
   if(D.xiaofengCourt&&benchLift(x,z))return ground(x,z)+.171;
+  if(D.yihuNorth){const h=northLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuUtility){const h=utilityLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuShops){const h=shopLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuRise){const h=riseLift(x,z);if(h)return ground(x,z)+h}
@@ -964,6 +973,7 @@ for(let i=0;i<D.items.length;i++){
   const t={x:x/10,z:z/10,k,s:s/100};
   if(row===D.yihuOne?.cars[0])Object.assign(t,{parkModel:0,c:[.506,.51,.483]});
   if(row===D.yihuOne?.cars[1])Object.assign(t,{parkModel:0,c:[.021,.035,.082]});
+  if(k===4&&D.yiyunCourt)Object.assign(t,D.yiyunCourt.paint.get(row));
   if(k===4&&D.xiaofengCourt)Object.assign(t,D.xiaofengCourt.paint.get(row));
   if(k===4&&D.yihuDrive)Object.assign(t,D.yihuDrive.paint.get(row));
   if(bank)southLakeEntry(t);

@@ -208,6 +208,12 @@ export function egretHome(x,z){
   return [x,z];
 }
 
+// The tangerine trays used to sit in the grass beside Second. Keep
+// their seeded discovery on the lawn west of the new connecting drive.
+export function trayHome(x,z){
+  return x>=-116&&x<=-111&&z>10.6&&z<14.3?[-117.26,12.51]:[x,z];
+}
+
 // The twin sails walk now connects the street to the terrace. Move only
 // the fishing set that used to sit among the entrance columns. Its rod
 // faces north through the gap between posts, clear of the riding line.
@@ -279,6 +285,9 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
     if(s[0]==='egret'){
       [x,z]=egretHome(x,z);
       y=ground(x,z);
+    }else if(W.D.luyiNine&&s[0]==='peel'){
+      const [u,v]=trayHome(x,z);
+      if(x!==u){x=u;z=v;y=ground(x,z)}
     }
     const m=new T.Mesh(empty,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;m.visible=false;
     const w=s[0]==='egret'?[1,-1].map(q=>{const g=new T.Mesh(WG[q]||(WG[q]=wing(q)),mat);g.position.set(q*.05,.68,0);g.visible=false;m.add(g);return g}):null;list.push({id:'s'+s[0]+s[1],k:s[0],w,home:[x,y,z,ry],fly:0,wait:r()*3,t:0,x,z,R:s[0]==='egret'||s[0]==='fish'?11:8.5,m,en:[s[1],s[2]],zh:[s[3],s[4]]});props.push(list[list.length-1])};

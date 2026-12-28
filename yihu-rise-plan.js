@@ -1,34 +1,15 @@
+import {kerbFrame} from './kerb-frame.js';
 // The inside of the rising bend on 倚湖路. See docs/yihu-rise.md.
 // s runs east from the vertex at x532.9, d runs towards the towers.
 // The fitted pavers, tyres and dropped kerbs all use the same offsets.
 export const riseTower=bi=>bi>=1132&&bi<=1134;
 const axis=[[532.9,920],[564.6,919.1],[596.2,917.2],[627.7,914.3],[659.2,910.5],
   [674.4,907.4],[688.8,901.7],[702,893.6],[713.5,883.2],[723,871],[730.2,857.4],[734.9,842.6]];
-let length=0;
-const spans=axis.slice(1).map(([X,Z],i)=>{
-  const [x,z]=axis[i],l=Math.hypot(X-x,Z-z),s=length;
-  length+=l;
-  return {x,z,s,l,u:(X-x)/l,v:(Z-z)/l};
-});
-// A shared mitre at each road vertex prevents cracks on the tight turn.
-const mitre=(a,b)=>(a.u*b.v-a.v*b.u)/(1+a.u*b.u+a.v*b.v);
-for(const [i,r] of spans.entries()){
-  r.a=-mitre(spans[i-1]||r,r);
-  r.b=mitre(r,spans[i+1]||r);
-}
-const span=s=>spans.find(r=>s<=r.s+r.l)||spans.at(-1);
-export function risePoint(s,d){
-  const r=span(s),q=s-r.s,t=q+d*(r.a*(1-q/r.l)+r.b*q/r.l);
-  return [r.x+t*r.u+d*r.v,r.z+t*r.v-d*r.u];
-}
+const {point:risePoint,span,spans,station:project}=kerbFrame(axis);
+export {risePoint};
 function station(x,z){
   if(x<560||x>734||z<852||z>925)return;
-  for(const r of spans){
-    const X=x-r.x,Z=z-r.z,d=X*r.v-Z*r.u;
-    if(d<-.2||d>15)continue;
-    const q=X*r.u+Z*r.v,t=(q-d*r.a)/(r.l+d*(r.b-r.a));
-    if(t>=0&&t<=1)return [r.s+r.l*t,d];
-  }
+  return project(x,z,-.2,15);
 }
 
 export const riseLots=[[29.6,39.16],[72.4,96.23],[129.26,138.97],[157.86,177.29],[206.24,218.78]];

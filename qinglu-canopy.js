@@ -34,7 +34,8 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
     // The narrow verges from Fifth to Eleventh are tightly planted. Give
     // these trunks a taller crown without broadening it against the homes.
     const slim=t.x<85&&(t.z< -185&&t.z> -188||t.z< -252&&t.z> -254||
-      t.z< -152&&t.z> -154||t.z< -119&&t.z> -122||t.z< -87&&t.z> -89||t.z< -45&&t.z> -47);
+      t.z< -152&&t.z> -154||t.z< -119&&t.z> -122||t.z< -87&&t.z> -89||t.z< -45&&t.z> -47||
+      t.z< -21.6&&t.z> -22.6||t.z>10.8&&t.z<11.9);
     if(gap<(slim?2.7:3.85)||gap>8.6||roadGap(t.x,t.z)<(slim?.51:.68))continue;
     const age=.5+.5*Math.sin(t.x*3.787+t.z*6.169);
     const broad=!slim&&gap>5.8&&age>.42;
@@ -56,7 +57,7 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
       for(let s=4+random()*4;s<len-3;s+=4+random()*2){
         const first=random()>.5?1:-1;
         for(const side of [first,-first]){
-          if(road.p.length>2&&(side<0?road.n==='绿怡五街':/^绿怡([六七八九]|十一)街$/.test(road.n)))continue;
+          if(road.p.length>2&&(side<0?road.n==='绿怡五街':/^绿怡([二三六七八九]|十一)街$/.test(road.n)))continue;
           const d=side*(road.w/2+.92+random()*.59);
           const x=x0+u*s-v*d,z=z0+v*s+u*d;
           if(x< -111||x>93||roadGap(x,z)<.9)continue;
@@ -85,6 +86,16 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
           break;
         }
       }
+    }
+  }
+  // The aerial shows a second line of mature crowns in the large
+  // setback south of the west end of Second, behind the parked row.
+  if(roads[588]?.n==='绿怡二街'&&roads[588].p.length>2){
+    for(const x of [-93.8,-84.5,-75.4,-66.8]){
+      const z=22.39;
+      if(roadGap(x,z)<2||local.some(t=>t.k<2&&Math.hypot(t.x-x,t.z-z)<6.25))continue;
+      const tree={x,z,k:0,s:1.163,crown:0,azimuth:x*.31,stretch:1.172,c:[.627,.762,.531]};
+      local.push(tree);added.push(tree);
     }
   }
   return added;

@@ -20,6 +20,7 @@ test('the compact 绿怡居 match requires the ordered footprint and floor count
 test('one door per plan, aligned with the pitched entry, with no glazing on party walls',()=>{
   let count=0;
   for(const [t,plan] of houses){
+    assert.equal(plan.edges[plan.door.edge].kind,'front');
     let doors=0;
     for(const [i,side] of plan.edges.entries()){
       const face=rowWall(plan,i,77);

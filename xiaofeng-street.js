@@ -1,62 +1,16 @@
+import {paveRows} from './parking-surface.js';
 // 晓峰园 frontage, viewed from the southern loop. See docs/xiaofeng-street.md.
 import {benchPoint,bays,courtRows,spacing} from './xiaofeng-parking.js';
-const up=[0,1,0],ivory=[.88,.85,.768],uv=[[0,0],[1,0],[1,1],[0,1]];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
 const iron='#292b2b';
 function parking(W){
-  const {ground,buf}=W;
-  const point=(d,t,h)=>{
-    const [x,z]=benchPoint(d,t);
-    return [x,ground(x,z)+h,z];
-  };
-  // Both shoulders share the road's mitres. A separate back edge closes
-  // the pavement against the hillside, including the triangular islands.
-  function strip(a,b,c,e,h,mat,tone){
-    const steps=Math.ceil((b-a)/.56),cols=Math.ceil((e-c)/.59);
-    const B=buf(mat,...benchPoint((a+b)/2,(c+e)/2));
-    const p=(i,j)=>point(a+(b-a)*i/steps,c+(e-c)*j/cols,h);
-    for(let j=0;j<cols;j++)for(let i=0;i<steps;i++){
-      const q=[p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j)];
-      B.quad(...q,up,q.map(([x,,z])=>[x*.643,z*.643]),tone);
-    }
-  }
-  const pave=(a,b,c,e)=>strip(a,b,c,e,.171,'lane',[.353,.326,.314]);
-  for(const [a,b,s] of bays){
-    pave(a,b,Math.min(3.76*s,9.594*s),Math.max(3.76*s,9.594*s));
-    const start=s>0?9.52:-9.718;
-    strip(a,b,start,start+.198,.278,'plain',[.461,.436,.387]);
-    for(let j=0;j<Math.ceil(b-a);j++){
-      const d=a+(j+.5)*(b-a)/Math.ceil(b-a),[x,z]=benchPoint(d,s*9.624);
-      const [X,Z]=benchPoint(d+.1,s*9.624);
-      W.box('plain',x,ground(x,z)-.131,z,1.056,.396,.182,'#afa394',Math.atan2(z-Z,X-x));
-    }
-  }
-  for(const [a,s,cars] of courtRows){
-    for(let j=0;j<=cars.length;j++){
-      const d=a+j*spacing+(j?j===cars.length?-.057:0:.057);
-      const c=s>0?4.092:-9.447;
-      strip(d-.047,d+.047,c,c+5.355,.187,'plain',ivory);
-    }
-  }
+  const {strip,covers}=paveRows(W,benchPoint,courtRows,spacing);
   // Red-brown forecourt linking the existing glazed booth to the road.
   strip(118.45,140.08,-9.38,-3.761,.171,'lane',[.301,.192,.151]);
   // Drains and round inspection lids at the crossing and opposite row.
-  for(const [d,t] of [[119.2,2.72],[123.39,-3.13],[130.21,3.34],[153.72,2.76],[194.67,-3.099],
-    [226.07,1.52],[230.42,-1.29],[235.68,1.147],[247.29,2.951]]){
-    const [x,z]=benchPoint(d,t),B=buf('metal',x,z);
-    for(const [r,h,c] of [[.408,.177,'#736f64'],[.364,.184,'#282b2a'],[.34,.191,'#55514b']]){
-      const q=j=>point(d+Math.cos(j*Math.PI/9)*r,t+Math.sin(j*Math.PI/9)*r,h);
-      const centre=point(d,t,h);
-      for(let j=0;j<18;j+=2)B.quad(centre,q(j+2),q(j+1),q(j),up,uv,W.lin(c));
-    }
-    for(let j=-2;j<=2;j++)strip(d-.233,d+.233,t+.098*j-.017,t+.098*j+.017,.195,'metal',[.041,.039,.033]);
-  }
-  for(const d of [122.176,158.237,218.11,245.71]){
-    strip(d-.362,d+.362,-3.743,-3.253,.174,'metal',[.052,.054,.056]);
-    for(let j=-5;j<=5;j++){
-      const a=d+.062*j;
-      strip(a-.019,a+.019,-3.701,-3.289,.183,'metal',[.223,.219,.186]);
-    }
-  }
+  covers([[119.2,2.72],[123.39,-3.13],[130.21,3.34],[153.72,2.76],[194.67,-3.099],
+    [226.07,1.52],[230.42,-1.29],[235.68,1.147],[247.29,2.951]],
+    [122.176,158.237,218.11,245.71]);
 }
 
 function entrance(W,items){

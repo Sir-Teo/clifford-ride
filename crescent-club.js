@@ -44,7 +44,10 @@ export function crescentModel(data){
   return {...data,crescent:{plan:roofs.map((p,i)=>[5,[2,3,1][i],1,i===1?'半山会所':'',p.flat().map(x=>Math.round(10*x)),2])}};
 }
 export const crescentCuts=[[-10924,4978],[-10912,5028]];
-export function crescentBlocked({x,z,k}){
+export function crescentBlocked({x,z,k,yiyunBay}){
+  // Three marked spaces across the street-side edge of the old
+  // rectangular reservation, south of the low club wing.
+  if(k===4&&yiyunBay&&x< -1069&&z>551)return false;
   // The source has parallel cars across the entrance. Keep the next car south.
   if(k===3&&x===-1090.5&&z===503.3)return true;
   if(k===4&&x>=-1095&&x<=-1090&&z>=494&&z<=505)return true;

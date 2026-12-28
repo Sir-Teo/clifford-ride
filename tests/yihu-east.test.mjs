@@ -48,9 +48,11 @@ test('three south-facing tower entries and a separate single-storey roof in å€šæ
     }
     assert.ok(e.y>ground(e.x,e.z)&&e.y<t.lo);
   }
-  assert.deepEqual(mapFootprints(W).at(-6),sevenRing);
-  assert.deepEqual(map.footprints.at(-6),sevenRing);
-  assert.equal(map.D.floorsByRoof.at(-6),1);
+  const index=mapFootprints(W).indexOf(sevenRing);
+  assert.ok(index>=0);
+  assert.deepEqual(mapFootprints(W)[index],sevenRing);
+  assert.deepEqual(map.footprints[index],sevenRing);
+  assert.equal(map.D.floorsByRoof[index],1);
   for(const [i,[x,z]] of sevenRing.entries()){
     const [X,Z]=sevenRing[(i+1)%4];
     for(let j=0;j<=128;j++){

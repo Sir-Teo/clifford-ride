@@ -1,37 +1,44 @@
 // Parallel spaces on the concrete itself, without a lowered pavement.
-// Stations on 绿怡东路 run north. Leave both turning mouths open, and
-// stagger the occupied edges so two estate buses can pass between rows.
+// Keep the west edge clear where the residential walls reach the kerb.
+// The last two existing cars, south of First, are on the opposite side.
 const pitch=6.2;
-const south={x:94.3,z:-27,side:-1},middle={x:94.4,z:-57.8,side:-1},north={x:101.4,z:-99,side:1};
-const groups=[south,middle,north];
+const groups=[[101.1,4.9],[101.2,-27],[101.3,-57.8],[101.4,-99]];
 export const eastRows=r=>r.i===580&&r.n==='绿怡东路'&&r.w===9&&!r.one&&
-  r.p[3]?.join()==='97.7,-12.7'&&r.p[6]?.join()==='98.1,-113.2';
+  r.p[1]?.join()==='106.1,48.5'&&r.p[3]?.join()==='97.7,-12.7'&&r.p[6]?.join()==='98.1,-113.2';
 
 export function luyiEastParking(D){
   const r=D.roads?.[580];
   if(D.luyiEastCars||!D.items||r?.[4]!=='绿怡东路'||r[1]!==9||r[3]||
     r[5]?.join()!=='1154,892,1061,485,976,202,999,-5975')return D;
   const cars=[];
-  for(const {x,z,side} of groups){
+  for(const [x,z] of groups){
     for(const centre of [z,z-pitch])
-      cars.push([x*10,Math.round(centre*10),4,side>0?314:0]);
+      cars.push([x*10,Math.round(centre*10),4,314]);
   }
-  return {...D,items:D.items.concat(cars),luyiEastCars:cars};
+  // Bring the two southbound cars' outer mirrors inside the kerb.
+  const items=D.items.map(row=>{
+    const [x,z,k,a]=row;
+    if(k===4&&a===23&&(x===1057&&z===627||x===1071&&z===688))return [x+1,z,k,a];
+    return row;
+  });
+  return {...D,items:items.concat(cars),luyiEastCars:cars};
 }
 
 export function eastDividers(draw){
-  // On this straight z = 91.5 - station to within 2 mm.
-  for(const {z} of groups)for(const side of [-1,1]){
-    // Only short white cross-strokes are visible, not outlined boxes.
-    for(let j=0;j<=2;j++)draw(91.5-z+pitch*(j-.5),side);
+  // On this straight z = 91.5 - station to within 2 mm. The two curved
+  // sections use distances along the road. All marks end before the kerb.
+  const pair=(d,side)=>{for(let j=0;j<=2;j++)draw(d+pitch*(j-.5),side)};
+  for(const side of [-1,1]){
+    pair(21.7,side);
+    pair(55.8,side);
   }
+  for(const [,z] of groups)pair(91.5-z,1);
 }
 
-// Pull in *before* the usual short-range avoidance probe reaches the
-// first bumper. Hold the lane across the Fifth Street gap. Allow 2.6 m
-// of parked body, 5.3 m of bus and a margin for steering lag.
+// Pull in before the usual short-range avoidance probe reaches a bumper.
+// Allow 2.6 m of parked body, 5.3 m of bus and a margin for steering lag.
 export function eastParkingShift(z,dir,bus){
-  const gap=dir>0?Math.max(z-north.z,north.z-pitch-z):Math.max(z-south.z,middle.z-pitch-z);
+  const gap=dir>0?Math.max(z-groups[0][1],groups.at(-1)[1]-pitch-z):Math.max(z-68.8,62.7-z);
   if(gap>=14)return 0;
   const t=Math.min(1,(14-gap)/5);
   return (bus?1.18:.84)*t*t*(3-2*t);

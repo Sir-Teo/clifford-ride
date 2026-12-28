@@ -1,33 +1,17 @@
+import {kerbFrame} from './kerb-frame.js';
 // Road coordinates on the arc past 晓峰园. Positive t is towards 月明轩.
 // Use joint bisectors at the vertices for both the spaces and their kerbs.
 const path=[[-495.9,849.8],[-605.2,848.9],[-623.1,848.4],[-641,847.1],[-658.9,845],
   [-676.6,842],[-694.2,838.3],[-711.6,833.7],[-728.7,828.4],[-745.6,822.3],[-904.9,758.6]];
 export const xiaofengRoad=r=>r?.i===20&&r.c===5&&r.s&&r.w===7.6&&r.p[1]?.join()==='-605.2,848.9'&&
   r.p[9]?.join()==='-745.6,822.3';
-const spans=[];
-let length=0;
-for(const [i,[x,z]] of path.slice(0,-1).entries()){
-  const [X,Z]=path[i+1],l=Math.hypot(X-x,Z-z),u=(X-x)/l,v=(Z-z)/l;
-  const prev=spans.at(-1),a=prev?(prev.u*v-prev.v*u)/(1+prev.u*u+prev.v*v):0;
-  if(prev)prev.b=-a;
-  spans.push({x,z,l,u,v,d:length,a,b:0});
-  length+=l;
-}
-export function benchPoint(d,t){
-  const r=spans.find(s=>d<=s.d+s.l),j=(d-r.d)/r.l;
-  const along=d-r.d+t*(r.a*(1-j)+r.b*j);
-  return [r.x+along*r.u-t*r.v,r.z+along*r.v+t*r.u];
-}
+const frame=kerbFrame(path);
+export const benchPoint=(d,t)=>frame.point(d,-t);
 export function benchStation(x,z){
   if(x< -766||x> -594||z<804||z>862)return;
-  for(const {x:a,z:b,l,u,v,a:p,b:q,d} of spans){
-    const dx=x-a,dz=z-b,t=dz*u-dx*v;
-    if(Math.abs(t)>12.55)continue;
-    const j=(dx*u+dz*v-t*p)/(l+t*(q-p));
-    if(j>=0&&j<=1)return [d+j*l,t];
-  }
+  const p=frame.station(x,z,-12.55,12.55);
+  if(p)return [p[0],-p[1]];
 }
-
 // Directions and paint follow the May 2017 panoramas. A gap between
 // two groups is a path or a planting bed, a null within a row is a vacancy.
 const silver=[.51,.5,.481],white=[.868,.864,.826],black=[.026,.024,.03],blue=[.021,.047,.126],

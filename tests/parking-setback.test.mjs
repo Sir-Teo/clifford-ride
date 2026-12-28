@@ -55,7 +55,8 @@ test('Yuxian and lakeside parking keeps the original kerb cuts and clears the la
       for(let i=0;i<p.length;i++)assert.ok(seg(x,z,p[i],p[(i+1)%p.length])[0]>5.8);
     }
   }
-  assert.deepEqual(counts,{19:7,624:8,707:12,708:3});
+  // Seven former mouths on 倚湖路 are now part of the fitted 13–15 courts.
+  assert.deepEqual(counts,{624:8,707:12,708:3});
 });
 
 test('D district crossfall is distinct from longitudinal grade and preserves entrances',()=>{

@@ -1,3 +1,5 @@
+import {yiyunPlan,yiyunCut} from './yiyun-parking.js';
+import {northPlan,northCut} from './yihu-north-plan.js';
 import {benchPlan,benchCut} from './xiaofeng-parking.js';
 import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
 import {luyiEastParking} from './luyi-east-parking.js';
@@ -166,6 +168,8 @@ import {yueLoop,yueHatch,yueParking,yueThroat} from './yue-stop.js';
 import {yueGrade} from './yue-grade.js';
 import {westernGrade} from './western-grade.js';
 import {xiaofengGrade} from './xiaofeng-grade.js';
+import {northGrade} from './yihu-north-grade.js';
+import {yiyunGrade} from './yiyun-grade.js';
 import {bquAprons} from './bqu-gardens.js';
 import {cquAprons} from './cqu-gardens.js';
 import {hujingAprons} from './hujing-gardens.js';
@@ -258,11 +262,15 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=risePlan(D);
   D=shopPlan(D);
   D=utilityPlan(D);
+  D=northPlan(D);
   D=benchPlan(D);
+  D=yiyunPlan(D);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   yueGrade(D,terr,box);
   xiaofengGrade(D,terr,box);
+  northGrade(D,terr,box);
+  yiyunGrade(D,terr,box);
   mergeGrade(D,terr,box);
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
@@ -817,7 +825,7 @@ export function prepRoads(overlay=junctions){
   D.roads.forEach((r, i) => {
     const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
     const raw=pts(i===576&&D.cuiyiEast?path576(line):
-      (i===587||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line):
+      (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line):
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
@@ -923,7 +931,9 @@ export function kerbCuts(bays){
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
+    if(D?.yiyunCourt&&yiyunCut(x,z,r.i))return true;
     if(D?.xiaofengCourt&&benchCut(x,z,r.i))return true;
+    if(D?.yihuNorth&&northCut(x,z,r.i))return true;
     if(D?.yihuUtility&&utilityCut(x,z,r.i))return true;
     if(D?.yihuShops&&shopCut(x,z,r.i))return true;
     if(D?.yihuRise&&riseCut(x,z,r.i))return true;

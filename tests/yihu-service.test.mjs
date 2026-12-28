@@ -20,9 +20,11 @@ function check(x,z){
 }
 test('both additional roofs remain in 祈福新邨 and 倚湖湾 between the existing apartment rows',()=>{
   const existing=[1126,1128].map(i=>W.pts(D.buildings[i][4])).concat(lowBlocks.map(t=>t.p));
-  assert.deepEqual(mapFootprints(W).slice(-8,-6),serviceRings);
-  assert.deepEqual(map.footprints.slice(-8,-6),serviceRings);
-  assert.deepEqual(map.D.floorsByRoof.slice(-8,-6),[1,1]);
+  const index=mapFootprints(W).indexOf(serviceRings[0]);
+  assert.ok(index>=0);
+  assert.deepEqual(mapFootprints(W).slice(index,index+2),serviceRings);
+  assert.deepEqual(map.footprints.slice(index,index+2),serviceRings);
+  assert.deepEqual(map.D.floorsByRoof.slice(index,index+2),[1,1]);
   for(const {p,name} of serviceRoofs(ground)){
     assert.equal(name,'');
     for(const [i,[x,z]] of p.entries()){

@@ -11,10 +11,12 @@ W.setData(data);
 W.prepRoads();
 const r=W.roads[580],estate=W.pts(data.estate[0]);
 const district=W.pts(data.zones.find(z=>z[0]==='祈福新邨绿怡居')[3]);
-const cars=W.D.luyiEastCars.map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100}));
+const cars=W.D.items.filter(([x,z,k])=>k===4&&x>930&&x<1200&&z> -1100&&z<800)
+  .map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100,w:1.01,l:2.52}));
 
-test('parallel cars fit the kerbs on 绿怡东路, clear of both turning mouths and the footway',()=>{
-  assert.equal(cars.length,6);
+test('parallel cars fit the kerbs on 绿怡东路, clear of the turning mouths and the footway',()=>{
+  assert.equal(cars.length,10);
+  assert.equal(W.D.luyiEastCars.length,8);
   assert.ok(W.D.luyiEastCars.every(c=>W.D.items.includes(c)));
   assert.ok(eastRows(r)&&!eastRows({...r,w:8}));
   assert.equal(luyiEastParking(W.D),W.D);
@@ -34,11 +36,11 @@ test('parallel cars fit the kerbs on 绿怡东路, clear of both turning mouths 
   }
 });
 
-test('each side has six marked spaces with transverse ends on the concrete',()=>{
-  assert.ok(!laneMarks(r).some(([a,b])=>a<200&&b>115));
-  assert.ok(laneMarks({...r,i:-1}).some(([a,b])=>a<200&&b>115));
+test('sixteen marked spaces leave the western house fronts open',()=>{
+  assert.ok(!laneMarks(r).some(([a,b])=>a<200&&b>18));
+  assert.ok(laneMarks({...r,i:-1}).some(([a,b])=>a<200&&b>18));
   for(const cols of [[[-4.5],[4.5]],[[-4.5],[0],[4.5]]]){
-    const batch=new W.Buf(),paint=new W.Buf(),stations=[115,200];
+    const batch=new W.Buf(),paint=new W.Buf(),stations=[18,200];
     for(const d of stations)for(const [x] of cols)batch.v(x,0,d,0,1,0,x,d,1,1,1);
     paintLanes(()=>paint,r,{batch,first:0,stations,cols},[]);
     const ends=[new Set(),new Set()];
@@ -47,37 +49,49 @@ test('each side has six marked spaces with transverse ends on the concrete',()=>
       assert.ok(Math.abs(x)>2.4&&Math.abs(x)<4.42&&Math.abs(y-.009)<.00001);
       ends[+(x>0)].add(Math.round(d*10)/10);
     }
-    assert.deepEqual(ends[0],ends[1]);
-    assert.equal(ends[0].size,9);
-    for(const {z} of cars)for(const edge of [-3.1,3.1])
-      assert.ok(ends[0].has(Math.round((91.5-z+edge)*10)/10));
+    assert.equal(ends[0].size,6);
+    assert.equal(ends[1].size,18);
+    for(const d of ends[0])assert.ok(d<66&&ends[1].has(d));
+    for(const {z,s} of cars)if(s===3.14)for(const edge of [-3.1,3.1])
+      assert.ok(ends[1].has(Math.round((91.5-z+edge)*10)/10));
   }
 });
+
+// Signed gap on the best separating axis of the two oriented bodies.
+function clearance(a,b){
+  const x=a.x-b.x,z=a.z-b.z,u=Math.abs(Math.cos(a.s-b.s)),v=Math.abs(Math.sin(a.s-b.s));
+  const gap=(p,q)=>Math.max(Math.abs(x*Math.cos(p.s)-z*Math.sin(p.s))-p.w-q.w*u-q.l*v,
+    Math.abs(x*Math.sin(p.s)+z*Math.cos(p.s))-p.l-q.l*u-q.w*v);
+  return Math.max(gap(a,b),gap(b,a));
+}
 
 test('opposing buses pass without meeting parked cars, including the steering lag at both ends',()=>{
   const things=spatialHash(8);
   for(const c of cars)things.put(c.x-1.5,c.z-1.5,c.x+1.5,c.z+1.5,c);
   const dodge=parkedAvoidance(things,x=>x);
-  function drive(dir,bus){
-    const steps=[],dt=1/30,k=1-Math.exp(-5*dt),speed=bus?7:10;
-    let x,z;
-    for(let d=dir>0?89:220;d>=89&&d<=220;d+=dir*dt*speed){
+  function drive(dir,bus,speed){
+    const steps=[],dt=1/30,k=1-Math.exp(-5*dt);
+    let x,z,s;
+    for(let d=dir>0?0:220;d>=0&&d<=220;d+=dir*dt*speed){
       const [lx,lz,u,v,cx,cz]=laneTarget({r,d,dir,plan:{}});
       const shift=eastParkingShift(cz,dir,bus);
-      if(cz< -120||cz> -13)assert.equal(shift,0);
+      if(cz< -120||cz>83)assert.equal(shift,0);
       const [X,Z]=dodge(lx+v*shift,lz-u*shift,u,v,cx,cz,bus?2.4:2.05);
       x??=X;z??=Z;
-      assert.ok(Math.abs(k*(X-x))<.08);
+      assert.ok(Math.abs(k*((X-x)*v-(Z-z)*u))<.08);
       x+=k*(X-x);z+=k*(Z-z);
-      for(const c of cars)if(Math.abs(z-c.z)<(bus?7.94:5.21))
-        assert.ok(Math.abs(x-c.x)>(bus?2.37:2.06));
-      steps.push([x,z]);
+      const target=Math.atan2(u,v);
+      s??=target;
+      s+=k*Math.atan2(Math.sin(target-s),Math.cos(target-s));
+      const body={x,z,s,w:bus?1.25:1.01,l:bus?5.3:2.5};
+      for(const c of cars)if(Math.abs(z-c.z)<10)assert.ok(clearance(body,c)>(bus?.14:.06));
+      steps.push(body);
     }
     return steps;
   }
-  for(const bus of [true,false]){
-    const north=drive(1,bus),south=drive(-1,bus);
-    for(const [x,z] of north)for(const [X,Z] of south)if(Math.abs(z-Z)<10.7)
-      assert.ok(x-X>2.84);
+  for(const [bus,speed] of [[true,7],[true,3],[false,10]]){
+    const north=drive(1,bus,speed),south=drive(-1,bus,speed);
+    for(const a of north)for(const b of south)if(Math.abs(a.z-b.z)<12)
+      assert.ok(clearance(a,b)>.38);
   }
 });

@@ -69,7 +69,12 @@ test('the linked carriageways keep their climb without tipping into the lake',()
 });
 
 test('upper Yihu excludes each unsupported generated car together with its bay',()=>{
-  const unsupported=([x,z,k])=>lakesideBlocked({x:x/10,z:z/10,k});
+  // Carry through the same fitted parking metadata as the ride. The two
+  // 15座 verge cars have measured clearances outside the kindergarten.
+  const unsupported=row=>{
+    const [x,z,k]=row;
+    return lakesideBlocked({x:x/10,z:z/10,k,...W.D.yihuDrive.paint.get(row)});
+  };
   const bays=W.D.bays.map(([x,z])=>[x,z,4]).filter(unsupported);
   const cars=W.D.items.filter(t=>t[2]===4&&unsupported(t)).map(t=>t.slice(0,3));
   assert.equal(bays.length,9);

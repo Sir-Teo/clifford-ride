@@ -161,7 +161,7 @@ test('Fifth, Seventh, Ninth and Eleventh have ironwork number plates and east-fa
   }
 });
 
-for(const [id,n,x] of [[590,'8',80.88],[591,'6',80.34]])
+for(const [id,n,x] of [[586,'3',81.21],[590,'8',80.88],[591,'6',80.34]])
 test('the west exit of '+n+' faces the avenue, the east arrow precedes the striped hump',()=>{
   const road=W.roads[id],f=nineProfile(id),s=site();
   assert.ok(f.fitted(road));
@@ -184,6 +184,36 @@ test('the west exit of '+n+' faces the avenue, the east arrow precedes the strip
   const strip=strips.find(t=>t.r===road);
   assert.equal(strip.count,18);
   assert.ok(strip.diagonal&&Math.abs(strip.x-x)<.01&&strip.d+1.5<road.L[5]);
+  for(const dir of [-1,1]){
+    assert.equal(lift(...strip.point(0,dir*1.59)),.05);
+    assert.equal(lift(...strip.point(0,dir*1.61)),0);
+  }
+});
+
+test('Second Street has two green 2 signs and a striped hump on the west approach',()=>{
+  const road=W.roads[588],f=nineProfile(588),s=site();
+  assert.ok(f.fitted(road));
+  const sites=signSites([road],roadH);
+  assert.equal(sites.length,2);
+  assert.ok(sites.every(t=>t.meadows));
+  courtSigns(s,f);
+  assert.equal(s.posts.length,4);
+  assert.deepEqual(s.posts.slice(0,2).map(q=>q.slice(0,2)),sites.map(t=>[t.x,t.z]));
+  for(const [x,z] of s.posts)assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>.52);
+  assert.equal(s.signs.length,4);
+  for(const plate of s.signs.slice(0,2)){
+    const words=[];
+    plate[7].draw(new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})}),240,160);
+    assert.deepEqual(words,['绿怡','2','MEADOWS','STREET','街']);
+    assert.equal(Math.sign(Math.sin(plate[4])),Math.sign(plate[1]));
+  }
+  for(const [,x,,z,a] of s.signs.slice(2))assert.ok(x< -110&&z>f.axis(x)&&Math.sin(a)===-1);
+  const [bar]=s.boxes.filter(q=>q[7]==='#fffaf1');
+  assert.ok(bar[1]>90&&Math.sin(bar[8])===1);
+  const strip=luyiTables(W.roads,[]).find(t=>t.r===road);
+  assert.ok(strip.diagonal&&strip.count===18&&Math.abs(strip.x+115.18)<.01);
+  assert.ok(strip.d>road.L[2]+1.5&&strip.d<road.L[3]-1.5);
+  const lift=humpField([strip]);
   for(const dir of [-1,1]){
     assert.equal(lift(...strip.point(0,dir*1.59)),.05);
     assert.equal(lift(...strip.point(0,dir*1.61)),0);

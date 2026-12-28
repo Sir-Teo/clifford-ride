@@ -1,0 +1,37 @@
+# The last three entrances on 倚湖路
+
+Ride over the [brick crossing](../index.html#survey/732/849/350/2/68/1.66) beyond [12座](yihu-rise.md). The palms mark [13座](../index.html#survey/735/807/274/7/70/1.86) on the left. On the right a [fourth service building](../index.html#survey/727/783/31/7/73/1.81) stands between the parked cars and the hillside. Two slimmer planting islands mark [15座](../index.html#survey/710/756/243/7/70/1.89) and [16座](../index.html#survey/669/691/214/7/72/1.86) as the road bends left past the kindergarten.
+
+## What the photographs show
+
+The Baidu panoramas from 2 May 2017 establish the numbering, the directions the doors face and the street furniture visible on the day.
+
+| View along the road | Details visible |
+| --- | --- |
+| [Crossing](https://map.baidu.com/@12617327.12,2610439.61,19z#panoid=09004800121705021552556949B&panotype=street), [next opening](https://map.baidu.com/@12617328.02,2610447.33,19z#panoid=09004800121705021552542119B&panotype=street), [parking row](https://map.baidu.com/@12617328.87,2610457.95,19z#panoid=09004800121705021552522409B&panotype=street) | Three silver posts beside the brick paving. Cars stand perpendicular to the road over grass pavers. A small teal covered tricycle sits on the residential side. |
+| [13 approach](https://map.baidu.com/@12617329.71,2610469.36,19z#panoid=09004800121705021552502089B&panotype=street), [front](https://map.baidu.com/@12617327.14,2610483.0,19z#panoid=09004800121705021552476879B&panotype=street), [return](https://map.baidu.com/@12617325.42,2610490.75,19z#panoid=09004800121705021552461969B&panotype=street) | A number on the left entrance pier, a broad visor, palms, a stepped white marker in a low bright hedge and a dark green covered cart. Scooters occupy the space between the trees. White cars park parallel to the kerb. |
+| [South wall](https://map.baidu.com/@12617320.31,2610503.75,19z#panoid=09004800121705021552436649B&panotype=street), [southwest corner](https://map.baidu.com/@12617317.77,2610511.23,19z#panoid=09004800121705021552422339B&panotype=street), [west wall](https://map.baidu.com/@12617314.38,2610521.2,19z#panoid=09004800121705021552402119B&panotype=street) | Three bays on the short wall and five on the long wall. Each face has a pair of doors carrying a yellow notice. Tall metal grilles sit between pale stone uprights. There are two tiers of openings and a short railing at the north end. |
+| [15 approach](https://map.baidu.com/@12617311.8,2610530.59,19z#panoid=09004800121705021552382159B&panotype=street), [front](https://map.baidu.com/@12617308.39,2610538.96,19z#panoid=09004800121705021552362919B&panotype=street), [path](https://map.baidu.com/@12617302.44,2610547.39,19z#panoid=09004800121705021552337149B&panotype=street) | Red and white flexible bollards, a gold 15 in silver-green foliage, the number repeated at the entrance, and a paved opening by a scooter. Parallel parking opposite. |
+| [Lake side](https://map.baidu.com/@12617293.91,2610552.62,19z#panoid=09004800121705021552312359B&panotype=street), [school side](https://map.baidu.com/@12617286.23,2610556.77,19z#panoid=09004800121705021552289789B&panotype=street) | An access lane, a small light-coloured booth and a striped hump are visible between 15 and 16. These openings remain clear. The precise lane trace, booth footprint and position of the hump still need a separate survey. |
+| [16 approach](https://map.baidu.com/@12617270.04,2610593.85,19z#panoid=09004800121705021552200479B&panotype=street), [front](https://map.baidu.com/@12617259.82,2610601.62,19z#panoid=09004800121705021552172659B&panotype=street) | A narrow planted island beneath palms, a stepped white marker, a plaque and the number on the left pier. The red vehicle and purple cover seen close to the lane are omitted to preserve clearance. |
+| [Turn](https://map.baidu.com/@12617251.3,2610605.97,19z#panoid=09004800121705021552152179B&panotype=street), [first group](https://map.baidu.com/@12617242.77,2610608.75,19z#panoid=09004800121705021552132969B&panotype=street), [second group](https://map.baidu.com/@12617233.41,2610609.0,19z#panoid=09004800121705021552112849B&panotype=street) | Cars perpendicular to the outer kerb in two groups and parallel to the inner kerb along the descending bend. |
+
+## How the ground plan fits
+
+The entrance faces use the existing 30-storey tower rings. Each lies inside both 祈福新邨 and its 倚湖湾 district, at least 39 m from the estate boundary. The street photos support the entrance treatment. The upper floors, balcony spacing, canopy depths, sign dimensions, colours and individual plant positions are estimates. The lobby numbers share the existing texture sheet.
+
+The service roof straddles the edge between two Esri tiles ([west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427192), [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427193)). Compare the [2018](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11334/19/227776/427192) and [2023](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/19/227776/427192) imagery releases. Its apparent bounds are roughly x 726.4–735.9 and z 758–775.6 game metres. The [fitted ring](../yihu-north-plan.js) moves 2.1 m east and pulls the southern edge 0.3 m north to accommodate the path. It clears the road by 2.66 m and lies at least 25.15 m inside the estate polygon. The northeast corner extends 5.41 m beyond the narrower 倚湖湾 district boundary. Both boundaries are unchanged. The two visible tiers are represented as two storeys. The exact height, hidden elevations and use are uncertain, as with the [three lower buildings](yihu-utility.md).
+
+The [parking plan](../yihu-north-plan.js) replaces 22 generated cars and 21 generic spaces. It uses seven perpendicular groups totalling 37 vehicles and ten parallel spaces, plus seven scooters and two covered tricycles. Positions follow the visible groups, adjusted to clear the live road, walks and entrances. Vehicle models, counts where obscured and paint are estimates. Two parallel spaces near 15 lie outside the actual kindergarten yard within a coarse planting exclusion. Only these fitted cars receive an exception.
+
+The [bank above 16](../yihu-north-grade.js) uses twelve adjusted terrain heights. The fitted surface reduces the maximum crossfall from about 18% to 3.4% or less over metres 10–60 of road 19, leaving the tower's upper foundation level unchanged. This is a terrain estimate. Every adjusted sample and its surrounding triangles lie inside the estate.
+
+[Regression tests](../tests/yihu-north.test.mjs) check the boundary, map, terrain, oriented 2.4 × 5.2 m vehicle envelopes, visor ribs and planted islands in both graphics profiles. Road 19 passed in both directions in compact and full.
+
+```sh
+node --test tests/yihu-north.test.mjs tests/xueyuan-south.test.mjs tests/yihu-rise.test.mjs
+SELECT='^19$' QUALITY=compact node tools/estate-rides.cjs
+SELECT='^19$' QUALITY=full node tools/estate-rides.cjs
+```
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

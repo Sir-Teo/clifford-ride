@@ -32,8 +32,8 @@ function parking(W){
 
 // Covered three-wheeler below the blue sign. Pitch the canopy and wheels
 // together instead of burying the front tyre at the high end of the grade.
-function trike(W){
-  const [x,z]=at(196.55,4.328),a=2.48,c=Math.cos(a),s=Math.sin(a);
+export function trike(W,[x,z]=at(196.55,4.328),a=2.48,cover){
+  const c=Math.cos(a),s=Math.sin(a);
   const h=(u,v)=>W.ground(x+u*c+v*s,z-u*s+v*c)+.124;
   const y=h(0,0),grade=(h(0,.857)-h(0,-.857))/1.714,pitch=-Math.atan(grade);
   const pos=(u,v,H)=>[x+u*c+(v+H*Math.sin(pitch))*s,y+H+v*grade,z-u*s+(v+H*Math.sin(pitch))*c];
@@ -48,9 +48,14 @@ function trike(W){
   box(0,.189,1.216,.701,.043,.036,iron);
   box(0,.371,1.075,.039,.396,.174,'#544e3f');
   box(0,.591,1.393,1.128,.106,.036,'#514739');
-  box(0,-.124,1.943,1.348,2.05,.158,'#c6bca4');
-  box(0,-.111,2.095,.818,1.242,.074,'#b4aa90');
+  box(0,-.124,1.943,1.348,2.05,.158,cover||'#c6bca4');
+  box(0,-.111,2.095,.818,1.242,.074,cover||'#b4aa90');
+  if(cover){
+    box(0,-1.05,.604,1.112,.041,1.35,cover);
+    box(0,-1.074,1.288,.94,.012,.539,'#7f9189');
+  }
   for(const t of [-1,1]){
+    if(cover)box(t*.56,-.77,.894,.043,.573,1.058,cover);
     for(const v of [-1.021,.61])box(.546*t,v,.499,.045,.042,1.476,iron);
     box(.391*t,-.111,2.167,.021,1.287,.025,'#463d2e');
     box(.474*t,-1.18,.672,.142,.036,.103,'#b22c16');

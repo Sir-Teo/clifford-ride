@@ -1,0 +1,137 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {yiyunGrade} from '../yiyun-grade.js';
+import {yiyunStreet} from '../yiyun-street.js';
+import {driveCentre,yiyunPlan,yiyunPoint as pos,yiyunStation as station,yiyunCut,yiyunLift,shoulders} from '../yiyun-parking.js';
+import {yueStopCars} from '../yue-stop.js';
+import {crescentBlocked} from '../crescent-club.js';
+import {obstructedParking} from '../parking-clearance.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
+import {speedHumps} from '../speed-humps.js';
+import {westernGardens} from '../western-gardens.js';
+
+// Alter just the original road cell before the club shoulder. This
+// leaves the earlier pool and apartment cuts intact for comparison.
+const k=(560+1900)/12*392+(-1078+2350)/12,h=data.terrain.h;
+W.setData({...data,terrain:{...data.terrain,h:h.with(k,h[k]+1)}});
+const before=W.terr.H.slice();
+before[k]=Math.fround(h[k]/20);
+W.setData(data);W.prepRoads();
+const {D,roads,ground,terr}=W,current=terr.H;
+const r=roads[20],estate=W.pts(D.estate[0]),cars=D.yiyunCourt.cars,{roadH}=roadIndex(roads);
+function check(x,z){
+  assert.ok(W.inside(estate,x,z),[x,z].join());
+}
+function clear(x,z,pad=0,ignore){
+  for(const row of cars)if(row!==ignore){
+    const [X,Z,,a]=row,u=x-X/10,v=z-Z/10,c=Math.cos(a/100),s=Math.sin(a/100);
+    assert.ok(Math.abs(u*c-v*s)>1.12+pad||Math.abs(u*s+v*c)>2.52+pad,[X,Z,x,z].join());
+  }
+}
+
+function grades(H){
+  terr.H=H;
+  try{
+    let cross=0,along=0,drive=0;
+    for(let d=620;d<746;d+=.125){
+      const [x,z,u,v]=W.at(r,d);
+      const at=(p,t)=>ground(x+p*u-t*v,z+p*v+t*u);
+      cross=Math.max(cross,Math.abs(at(0,3.8)-at(0,-3.8))/7.6);
+      for(const t of [-3.8,0,3.8])along=Math.max(along,Math.abs(at(1,t)-at(-1,t))/2);
+    }
+    for(let t=-49;t<=-5;t+=.125){
+      const at=n=>ground(...pos(driveCentre(t+n),t+n));
+      drive=Math.max(drive,Math.abs(at(1)-at(-1))/2);
+    }
+    return {along,cross,drive};
+  }finally{terr.H=current}
+}
+
+test('倚云居 grade fixes both the roadway and gate without crossing the estate edge',()=>{
+  const H=before.slice(),grid={...terr,H};
+  yiyunGrade({...D,buildings:[]},grid,W.box);
+  assert.deepEqual(H,before);
+  yiyunGrade(D,grid,W.box);
+  assert.deepEqual(H,current);
+  let changed=0;
+  for(let i=0;i<H.length;i++)if(before[i]!==H[i]){
+    changed++;
+    const x=-2350+i%392*12,z=-1900+Math.floor(i/392)*12;
+    assert.ok(z>=524&&z<=668&&x>=-1102&&x<=-1006);
+    for(let t=-12;t<=12;t++)for(const s of [-12,12]){check(x+t,z+s);check(x+s,z+t)}
+  }
+  assert.equal(changed,67);
+  const old=grades(before),now=grades(current);
+  assert.ok(old.cross>.11&&old.along>.245&&old.drive>.3);
+  assert.ok(now.cross<.031&&now.along<.174&&now.drive<.172,JSON.stringify(now));
+});
+
+test('the opposed triangles reach both gutter lines and follow the surveyed road only',()=>{
+  const matches=roads=>speedHumps(roads,roadH,[]).filter(t=>t.r.i===20&&t.d===649.5);
+  assert.equal(matches(roads.with(20,{...r,p:r.p.with(17,[-1059,594.3])})).length,0);
+  const [t]=matches(roads);
+  assert.ok(t.table&&t.centred&&t.half===3.54&&t.count===12);
+  for(const u of [-.94,.94])for(const v of [-3.54,3.54]){
+    const p=t.point(u,v);check(...p);clear(...p);
+  }
+});
+
+test('marked spaces respect the 月明轩 row, the club corner and the entire moving lane',()=>{
+  assert.equal(yiyunPlan(D),D);
+  assert.equal(cars.length,47);
+  const blocked=obstructedParking(D.items);
+  for(const [a,b,s] of shoulders)for(let d=a+.01;d<b;d+=.112){
+    assert.ok(yiyunCut(...pos(d,3.82*s),20));
+    assert.equal(yiyunLift(...pos(d,6.17*s)),.171);
+    assert.equal(yiyunLift(...pos(d,2.75*s)),0);
+    const [u,v]=station(...pos(d,6.1*s));
+    assert.ok(Math.hypot(u-d,v-6.1*s)<1e-7);
+  }
+  for(const {x,z} of yueStopCars())clear(x,z,1.34);
+  for(const car of cars){
+    const [x,z,,a]=car,c=Math.cos(a/100),s=Math.sin(a/100);
+    assert.ok(!blocked(...car)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
+    assert.ok(!crescentBlocked({x:x/10,z:z/10,k:4,...D.yiyunCourt.paint.get(car)}));
+    for(const v of [-2.54,0,2.54])for(const u of [-1.137,1.137]){
+      const X=x/10+u*c+v*s,Z=z/10-u*s+v*c;
+      check(X,Z);clear(X,Z,0,car);
+      assert.ok(W.roadGap(X,Z)>.19);
+      assert.ok(!D.crescent.plan.some(b=>W.inside(W.pts(b[4]),X,Z)));
+      assert.equal(yiyunLift(X,Z),.171);
+    }
+  }
+});
+
+test('only the upper of the two gates admits a rider and the blue board faces the road',()=>{
+  const B={},signs=[],solids=[],part=(m,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
+  const plants=yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),box:part,cyl:part,
+    V:(...p)=>new T.Vector3(...p),beam:(m,a,b)=>{check(a.x,a.z);check(b.x,b.z)},
+    solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.max(w,d)/2);solids.push([...station(x,z),w,d])},
+    sign:(...t)=>signs.push(t)});
+  for(const {x,z} of plants)check(x,z);
+  for(const {x,z} of plants.concat(westernGardens(D,roads,D.items,W.rng))){
+    clear(x,z,.198);
+    const q=station(x,z);
+    if(q&&q[1]<-4&&q[1]>-50)assert.ok(Math.abs(q[0]-driveCentre(q[1]))>2.4);
+  }
+  for(let t=-49.99;t<=-3.77;t+=.071)for(const u of [-1,0,1]){
+    const d=driveCentre(t)+u;
+    const [x,z]=pos(d,t);check(x,z);
+    assert.equal(yiyunLift(x,z),.171);
+    assert.ok(!solids.some(([a,b,w,h])=>Math.abs(d-a)<w/2+.42&&Math.abs(t-b)<h/2+.42));
+  }
+  assert.equal(solids.filter(([a,b,w])=>a>662&&a<670&&b< -13&&w>3).length,2);
+  assert.equal(plants.filter(t=>t.k===5).length,11);
+  assert.equal(signs[0][0],'129');
+  const [text,x,,z,angle]=signs[1];
+  assert.deepEqual(text,['消防通道','禁止停车']);
+  const [a,b]=pos(665.75,0);
+  assert.ok((a-x)*Math.sin(angle)+(b-z)*Math.cos(angle)>4.28);
+  for(const b of Object.values(B)){
+    assert.ok(b.I.slice(0,b.ni).every(j=>j<b.nv));
+    for(let j=0;j<b.nv*3;j+=3){check(b.P[j],b.P[j+2]);assert.ok(Number.isFinite(b.P[j+1]))}
+  }
+});

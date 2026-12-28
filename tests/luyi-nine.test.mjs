@@ -3,6 +3,7 @@ import test from 'node:test';
 import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
+import {trayHome} from '../finds.js';
 import {luyiServiceRoof,luyiServiceRing} from '../luyi-seven-plan.js';
 import {compactLuyi} from '../luyi-compact.js';
 import {luyiSiteIndex} from '../luyi-site.js';
@@ -92,7 +93,8 @@ test('the six recessed doors on Seventh clear the projecting rooms on both sides
 });
 
 const estates=W.pts(data.zones.find(t=>t[0]==='祈福新邨绿怡居')[3]);
-for(const [i,houses,south,carsExpected] of [[587,38,16,23],[589,32,12,22],[590,40,20,22],
+for(const [i,houses,south,carsExpected] of [[586,36,20,20],[588,32,12,23],
+  [587,38,16,23],[589,32,12,22],[590,40,20,22],
   [591,34,22,21],[592,40,20,16],[594,20,20,18]]){
   const side=i===587?-1:1;
   const s=nineProfile(i),road=W.roads[i];
@@ -110,7 +112,7 @@ for(const [i,houses,south,carsExpected] of [[587,38,16,23],[589,32,12,22],[590,4
     assert.equal(gates.filter(t=>!t.north).length,south);
     for(const [b,plan] of rows)if(plan.roadIndex===i){
       assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estate,x,z)));
-      if(i===587||i===591)assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estates,x,z)));
+      if(i<=588||i===591)assert.ok(W.pts(b[4]).every(([x,z])=>W.inside(estates,x,z)));
       assert.equal(plan.edges[plan.door.edge].kind,'front');
     }
     for(const {north,x,z,e,path} of gates){
@@ -130,8 +132,14 @@ for(const [i,houses,south,carsExpected] of [[587,38,16,23],[589,32,12,22],[590,4
   test(s.name+' supports all tyres and clears gate openings and the two riding lines',()=>{
     const cars=items.filter(t=>t.k===4&&Math.abs(t.z-s.axis(t.x))<8);
     assert.equal(cars.length,carsExpected);
-    assert.equal(cars.at(-1).parkModel,i===589||i===587?2:0);
-    if(i>=592)assert.ok(cars.at(-1).c[0]>.27);
+    assert.equal(cars.at(-1).parkModel,i===589||i===587||i===588?2:0);
+    if(i===588){
+      assert.ok(cars.at(-1).c[2]>.4&&cars.at(-1).c[0]<.02);
+      assert.ok(cars.every(q=>q.s>0));
+    }else if(i===586){
+      assert.ok(cars.at(-1).c[0]<.03&&cars.at(-1).x>84);
+      assert.ok(cars.every(q=>q.s<0));
+    }else if(i>=592)assert.ok(cars.at(-1).c[0]>.27);
     else if(i===587){
       assert.ok(cars.at(-1).c[0]>.9&&cars.at(-1).c[1]>.6);
       assert.ok(cars.at(-3).c[0]>.27&&cars.at(-3).c[1]<.03);
@@ -166,3 +174,36 @@ for(const [i,houses,south,carsExpected] of [[587,38,16,23],[589,32,12,22],[590,4
     }
   });
 }
+
+test('the private drive clears the cabinet, both kerbs and a continuous riding line',()=>{
+  const two=nineProfile(588),three=nineProfile(586);
+  const cars=items.filter(t=>t.k===4&&t.x< -111&&Math.abs(t.z)<7);
+  assert.deepEqual(cars.map(t=>t.parkModel),[6,0]);
+  const x=-114.51,a=three.axis(x)+2.32,b=two.axis(x)-2.31;
+  assert.ok(nineCut(x,a,586)&&nineCut(x,b,588));
+  for(let z=a;z<=b;z+=.0625){
+    assert.ok(W.inside(estate,x,z));
+    assert.ok(nineLift(x,z)>=.114);
+    for(const [u,v,w,d] of compact.solids)
+      assert.ok(Math.abs(u-x)>w/2+.65||Math.abs(v-z)>d/2+.65);
+    for(const [X,Z,k] of W.D.items)if(k<4)assert.ok(Math.hypot(x-X/10,z-Z/10)>1);
+    for(const t of cars)assert.ok(t.x-x>2.18);
+  }
+  for(const t of cars){
+    for(const dx of [-.92,.92])for(const dz of [-1.57,1.57])
+      assert.equal(nineLift(t.x+dx,t.z+dz),.114);
+  }
+  assert.equal(nineLift(-110.92,4),0);
+  for(const {boxes,solids} of [compact,full]){
+    assert.equal(solids.filter(([u,v])=>Math.abs(u+107.8)<2.4&&Math.abs(v-8.16)<2.1).length,4);
+    assert.ok(boxes.some(([,u,,v,w,h])=>u===-107.8&&v===8.16&&w>2.5&&h>2.6));
+  }
+});
+
+test('the tangerine trays stay discoverable on the lawn beside Second',()=>{
+  const [x,z]=trayHome(-113.21719771233153,12.51023473344663);
+  assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>1.1);
+  assert.ok(x+.85< -116&&nineLift(x,z)===0);
+  assert.ok(Math.abs(nineProfile(588).axis(x)-z)<8.5);
+  for(const [u,v] of [[-115,20],[-120,13],[8,-12]])assert.deepEqual(trayHome(u,v),[u,v]);
+});

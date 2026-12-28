@@ -1,0 +1,94 @@
+// The upper 倚云居 gate and the second, closed fire entrance. Road
+// distances increase northwards. Negative t is on the tower side.
+import {kerbFrame} from './kerb-frame.js';
+const axis=[[-1009.6,673.6],[-1058.9,594.3],[-1066.1,581.4],[-1072.7,568.1],[-1078.7,554.6],
+  [-1084,540.7],[-1088.7,526.7],[-1092.8,512.4],[-1101.1,477.7],[-1105.6,457.2]];
+const frame=kerbFrame(axis,-561.4482736291372);
+export const yiyunRoad=r=>r?.i===20&&r.c===5&&r.s&&r.w===7.6&&r.p[15]?.join()==='-996.1,692'&&
+  axis.every((q,i)=>r.p[16+i]?.join()===q.join());
+export const yiyunPoint=(d,t)=>frame.point(d,-t);
+export function yiyunStation(x,z){
+  if(x< -1116||x> -1000||z<540||z>685)return;
+  const p=frame.station(x,z,-14,54);
+  if(p)return [p[0],-p[1]];
+}
+
+const white=[.868,.864,.826],silver=[.51,.508,.49],grey=[.111,.114,.127],black=[.026,.024,.03],
+  blue=[.021,.064,.249],red=[.407,.013,.024],sand=[.551,.467,.364];
+// The panorama sequence shows the breaks in each line and a pale
+// covered car south of the table. Empty white-lined spaces are null.
+export const slots=[
+  [583.712,-1,[[silver],[grey],[white],null]],
+  [596.1,-1,[[white,2],[white],[sand],[white]]],
+  [620.1,-1,[[grey,2],[silver,4],null,null,[white],[red,2],[black],[silver,2],[grey]]],
+  [651.47,-1,[null,null,null]],
+  [672.76,-1,[[silver]]],
+  [684.83,-1,[null,[white],[grey],[white,2],[black],[white,1],null]],
+  // Leave the 月明轩 stair landings and bowed ground-floor wings
+  // unobstructed. The east row begins beyond the last landing.
+  [606.98,1,[[white],[white,1],null,null,[blue],[white],[black],[grey,2]]],
+  [632.15,1,[[black,2],[white],[silver],[white],[red],[silver]]],
+  [651.14,1,[[grey,2],[black],[black,2],[silver],null,[white],[black,4],[grey,2]]],
+  [677.11,1,[[white],[black,2],[blue],[silver,4],[red],[grey],[white,2],[black,2]]]
+];
+export const pitch=2.91;
+export const shoulders=slots.map(([a,s,places])=>[a,a+pitch*places.length,s]);
+// The panorama track curves north beyond booth 129. Keep the inner
+// edge parallel with the upper tower rather than extending the gate axis.
+export const driveCentre=t=>613+.00775*Math.max(0,-t-29)**2;
+export const aprons=[[607.74,619.65,-11,-3.76],[608.78,617.34,-26,-11],[609.61,616.56,-50,-26],
+  [660.2,671.31,-9.64,-3.76],[662.32,669.21,-14.42,-9.64],[672.56,676.78,10.71,3.76]];
+function width(d,t){
+  const s=Math.sign(t);
+  if(t< -26)d-=driveCentre(t)-613;
+  let w=0;
+  for(const [a,b,side] of shoulders)if(s===side&&d>=a&&d<=b)w=9.594;
+  for(const [a,b,t] of aprons)if(Math.sign(t)===s&&d>=a&&d<=b)w=Math.max(w,Math.abs(t));
+  return w;
+}
+export function yiyunLift(x,z){
+  const p=yiyunStation(x,z);
+  if(!p)return 0;
+  const [d,t]=p;
+  return Math.abs(t)>=3.76&&Math.abs(t)<=width(d,t) ? .171 : 0;
+}
+export function yiyunCut(x,z,i){
+  if(i!==20)return false;
+  const p=yiyunStation(x,z);
+  return !!p&&Math.abs(p[1])>3.4&&Math.abs(p[1])<6.22&&width(p[0],p[1])>0;
+}
+export function yiyunClear({x,z,k}){
+  if(k>2)return false;
+  const p=yiyunStation(x,z);
+  if(!p)return false;
+  const [d,t]=p;
+  return d>574.23&&d<706.05&&Math.abs(t)<10.91||t<0&&
+    (d>606&&d<621&&t> -51.3||d>659&&d<671.8&&t> -15.95);
+}
+
+const old=[-10299,-10332,-10397,-10463,-10496,-10528,-10561,-10591,-10621,-10650,-10704,-10729];
+export function yiyunPlan(D){
+  if(!D.breeze||!D.crescent||D.yiyunCourt||D.roads[20]?.[1]!==7.6||
+    D.roads[20][5].slice(32,52).join()!==axis.flat().map(x=>Math.round(10*x)).join())return D;
+  const original=D.items.filter(([x,z,k])=>k===4&&z>5580&&z<6400&&old.includes(x));
+  if(original.length!==old.length)return D;
+  const cars=[],paint=new Map();
+  for(const [d,s,places] of slots)for(const [i,place] of places.entries()){
+    if(!place)continue;
+    const a=d+(i+.5)*pitch,[x,z]=yiyunPoint(a,s*6.788);
+    const [u,v]=yiyunPoint(a+.1,s*6.788);
+    const angle=Math.atan2(z-v,u-x)+(s<0?Math.PI:0)+(place[2]?Math.PI:0);
+    const car=[Math.round(x*10),Math.round(z*10),4,Math.round(100*angle)];
+    cars.push(car);
+    paint.set(car,{yiyunBay:true,parkModel:place[1]||0,c:place[0]});
+  }
+  const replace=new Map(original.map((t,i)=>[t,cars[i]]));
+  const lamps=new Map([[-10293,[594.54,-4.82]],[-10389,[631.21,4.74]],[-10632,[648.34,-4.78]],[-10702,[701.74,4.77]]]);
+  for(const t of D.items)if(t[2]===3&&t[1]>5500&&t[1]<6700&&lamps.has(t[0])){
+    const [x,z]=yiyunPoint(...lamps.get(t[0]));
+    replace.set(t,[Math.round(10*x),Math.round(10*z),3,t[3]]);
+  }
+  const items=D.items.filter(([x,z,k])=>k>1||!yiyunClear({x:x/10,z:z/10,k}))
+    .map(t=>replace.get(t)??t).concat(cars.slice(old.length));
+  return {...D,items,yiyunCourt:{cars,paint}};
+}

@@ -29,12 +29,12 @@ test('all and only the compact 绿怡居 rows match without claiming terrace yar
 });
 
 test('door bays clear the kerbs and adjacent outlines, including shared side walls',()=>{
-  let rear=0,party=0;
+  let party=0;
   const doors=[];
   for(const [i] of targets){
     const {door:e,edges}=index.get(d.buildings[i]);
     assert.ok(e&&edges[e.edge].exposed[e.bay]);
-    if(edges[e.edge].kind==='rear')rear++;
+    assert.equal(edges[e.edge].kind,'front', 'front door of source building '+i);
     assert.ok(e.y>e.grade && (e.y-e.grade)/e.steps<=.17);
     assert.ok(e.run>=.74 && e.depth>=e.run && e.steps<=3);
     const neighbours=rings.filter(r=>r.some(([x,z])=>Math.abs(e.x-x)<18&&Math.abs(e.z-z)<18));
@@ -56,7 +56,6 @@ test('door bays clear the kerbs and adjacent outlines, including shared side wal
     doors.push(e);
   }
   assert.equal(party,582);
-  assert.equal(rear,10);
   const removed=W.D.items.filter(([X,Z,k])=>index.blocksItem(firstPlant({x:X/10,z:Z/10,k})));
   assert.deepEqual(removed,[]);
 });
@@ -90,5 +89,5 @@ test('the longer front walks meet the kerb between existing trees and shrubs',()
     }
     walks.push(...line);
   }
-  assert.equal([...index.values()].filter(s=>s.door.walk).length,231);
+  assert.equal([...index.values()].filter(s=>s.door.walk).length,238);
 });

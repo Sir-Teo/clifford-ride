@@ -1,3 +1,4 @@
+import {northRing} from './yihu-north-plan.js';
 import {utilityRings} from './yihu-utility-plan.js';
 import {luyiServiceRing} from './luyi-seven-plan.js';
 import {shopRing} from './yihu-shops-plan.js';
@@ -26,7 +27,7 @@ export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
     const plans=mapPlans(world);
-    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings]);
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings,northRing]);
   }
   // compact.json rounds many villas to centimetres. Draw the original group
   // once, including the two detailed rows already present in the 3D world.

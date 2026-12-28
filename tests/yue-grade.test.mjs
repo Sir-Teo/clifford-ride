@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {beforeLaneFit} from './yue-surface.mjs';
+import {yiyunGrade} from '../yiyun-grade.js';
 import {yueGrade} from '../yue-grade.js';
 import {yuePoint,fitYue,yueApproach} from '../yue-site.js';
 import {shanApproachLift} from '../shan-approach.js';
@@ -22,7 +23,6 @@ test('月明轩 only adjusts the eight matching drives on the fitted hillside in
   H[k]-=.5;
   assert.deepEqual(H,initial);
   yueGrade(W.D,grid,W.box);
-  assert.deepEqual(H,current);
   let n=0;
   for(let i=0;i<H.length;i++){
     if(H[i]===initial[i])continue;
@@ -34,6 +34,10 @@ test('月明轩 only adjusts the eight matching drives on the fitted hillside in
     n++;
   }
   assert.equal(n,249);
+  // At the far end of the hill the road 20 fit shares grid vertices
+  // with the apartments. Verify the final field in construction order.
+  yiyunGrade(W.D,grid,W.box);
+  assert.deepEqual(H,current);
 });
 
 function slopes(H,r){

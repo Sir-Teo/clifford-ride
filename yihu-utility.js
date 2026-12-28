@@ -4,7 +4,7 @@ import {utilityRoofs} from './yihu-utility-plan.js';
 import {utilityCourt} from './yihu-utility-court.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]],tile='#eeeae0',dark='#403d38';
-function building(W,roof,index,compact){
+export function serviceHouse(W,roof,index,compact){
   const {p,lo,top}=roof;
   const [[a,b],,[A,B]]=p,x=(a+A)/2,z=(b+B)/2;
   const len=i=>Math.hypot(p[(i+1)%4][0]-p[i][0],p[(i+1)%4][1]-p[i][1]);
@@ -51,7 +51,7 @@ function building(W,roof,index,compact){
       const latch=s+(pair?0:.357*w);
       metal(latch,level+1.16,-.025,.326,.052,.157,white?'#b1aea8':dark);
       metal(latch+.069,level+1.072,.053,.061,.131,.053,'#78613a');
-      if(index===1){
+      if(index===1||index===3){
         // Yellow warning, thin red notice and small identification plate.
         // No legible room number in the panorama.
         metal(s-.313,level+h*.471,-.068,.504,.387,.018,'#e4a220');
@@ -60,20 +60,21 @@ function building(W,roof,index,compact){
         metal(s,belt-.253,.014,.425,.174,.034,'#676051');
       }else if(!white)box(s,level+h,.174,w+.472,.158,.831);
     }
-    // Only the west and north sides can be read from the road.
-    if(i===1||i===2){
+    // The fourth house presents its south and west faces on the next turn.
+    if(i===2||i===(index===3?3:1)){
       stone(L/2,lo,L,height);
       continue;
     }
     const upper=(s,w)=>{
       for(const y of [belt+.55,belt+2.364])vent(s,y,w,.886,-.032);
     };
-    if(index===1){
+    if(index===1||index===3){
       // Six west bays with two double doors. The four north bays all
       // contain paired vents. Both elevations return around the corner.
-      const n=i===0?6:4,w=L/n;
+      const n=index===3?(i===0?5:3):i===0?6:4,w=L/n;
       for(let j=0;j<n;j++){
-        const s=(j+.5)*w,opening=i===0&&(j===1||j===4),width=opening?1.888:1.765;
+        const opening=index===3?j===1:i===0&&(j===1||j===4);
+        const s=(j+.5)*w,width=opening?1.888:1.765;
         const [x,,z]=at(s,0,.17),y=W.ground(x,z);
         stone(s,belt-.465,width,.465);
         for(const sign of [-1,1])stone(s+sign*(w+width)/4,lo,(w-width)/2,height);
@@ -82,8 +83,13 @@ function building(W,roof,index,compact){
           vent(s,y+.479,.938,.935);
           vent(s,belt-1.523,.938,.954);
         }
-        upper(s,.989);
-        if(i===0&&(j===0||j===3||j===5)){
+        if(index===3&&i===0&&!j){
+          // The uphill end is open over a short bronze rail.
+          metal(s,belt+.4,-.028,1.944,3.12,.068,'#383633');
+          for(let k=0;k<5;k++)metal(s,belt+.41+k*.183,.034,1.944,.051,.041,'#806347');
+          for(const side of [-1,1])metal(s+side*.748,belt+.409,.052,.043,.811,.049,dark);
+        }else upper(s,.989);
+        if(index===1&&i===0&&(j===0||j===3||j===5)){
           metal(s,belt+1.001,.018,.159,.223,.19,dark);
           W.ball('schoolLamp',...at(s,belt+1.138,.159),.117,'#fff6d2');
         }
@@ -121,6 +127,6 @@ function building(W,roof,index,compact){
   }
 }
 export function yihuUtility(W,compact){
-  utilityRoofs(W.ground).forEach((t,i)=>building(W,t,i,compact));
+  utilityRoofs(W.ground).forEach((t,i)=>serviceHouse(W,t,i,compact));
   return utilityCourt(W);
 }

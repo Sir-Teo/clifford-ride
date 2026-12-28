@@ -29,7 +29,7 @@ The travel direction follows the local game data. Access permissions, real traff
 
 ## Current route coverage
 
-The planner connects all 20 stops. The **380 routes** total **626.331 km**, counting shared stretches on every trip. The 38 trips to or from 千色园 account for 50.984 km. The routes use 93 of 887 eligible roads. Counting overlapping stretches only once in each direction gives 47.844 km across 145 road directions, or 13.3% of the available 358.458 km. These numbers describe the routes the planner can calculate. The traffic runs below cover an earlier build.
+The planner connects all 20 stops. The **380 routes** total **626.331 km**, counting shared stretches on every trip. The 38 trips to or from 千色园 account for 50.984 km. The routes use 93 of 887 eligible roads. Counting overlapping stretches only once in each direction gives 47.844 km across 145 road directions, or 13.3% of the available 358.468 km. These numbers describe the routes the planner can calculate. The traffic runs below cover an earlier build.
 
 ## Historical coverage and faults in the former guided build
 

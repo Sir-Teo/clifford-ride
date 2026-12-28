@@ -1,3 +1,4 @@
+import {yiyunClear} from './yiyun-parking.js';
 // The uphill bank opposite 月明轩. Distances follow public road 20 from
 // east to west. The planting palette follows the neighbouring garden
 // photographs. Individual plants and groups are illustrative.
@@ -93,6 +94,7 @@ export function westernGardens(data,roads,items,rng){
     walls.put(l-10,t-10,r+10,u+10,{l,r,t,u});
   }
   return plants.filter(({x,z,k,s})=>{
+    if(data.yiyunCourt&&yiyunClear({x,z,k}))return false;
     const gap=2.8+s*(k===0?6.25:k===1?3.11:1);
     return !walls.get(x,z).some(({l,r,t,u})=>x>l-gap&&x<r+gap&&z>t-gap&&z<u+gap);
   });

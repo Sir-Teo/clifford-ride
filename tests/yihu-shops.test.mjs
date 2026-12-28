@@ -28,9 +28,11 @@ test('the May 2017 shop terrace fits entirely within 倚湖湾 and is selectable
   assert.equal(shopPlan(D),D);
   const stale={...D,yihuShops:null,yihuRise:null};
   assert.equal(shopPlan(stale),stale);
-  assert.deepEqual(mapFootprints(W).at(-4),shopRing);
-  assert.deepEqual(map.footprints.at(-4),shopRing);
-  assert.equal(map.D.floorsByRoof.at(-4),1);
+  const index=mapFootprints(W).indexOf(shopRing);
+  assert.ok(index>=0);
+  assert.deepEqual(mapFootprints(W)[index],shopRing);
+  assert.deepEqual(map.footprints[index],shopRing);
+  assert.equal(map.D.floorsByRoof[index],1);
   for(const [i,[x,z]] of shopRing.entries()){
     const [X,Z]=shopRing[(i+1)%4];
     for(let j=0;j<=140;j++){

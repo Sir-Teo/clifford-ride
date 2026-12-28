@@ -1,9 +1,10 @@
-// South and service elevations of 1–12座. The north side, high-level crown
+// Street and service elevations of 1–16座. The lake side, high-level crown
 // and both outer end walls retain the lake model. See docs/yihu-one.md.
 import {wallSeed} from './architecture.js';
 import {oneGarden} from './yihu-one-garden.js';
 import {driveGarden} from './yihu-drive-garden.js';
 import {pairGarden} from './yihu-pair-garden.js';
+import {northTower} from './yihu-north-plan.js';
 import {riseTower} from './yihu-rise-plan.js';
 import {doorInset} from './yihu-one-entry.js';
 
@@ -48,7 +49,7 @@ function wall(W,t,i){
 function balconies(W,t){
   const {l,face,panel,flat,screen,block,point}=wall(W,t,t.lobby.edge);
   const c=l/2,inset=doorInset(t.lobby),bi=t.lobby.yihuDrive||1124;
-  const rise=riseTower(bi),east=bi>=1132,pair=bi===1126||bi===1128||east;
+  const rise=riseTower(bi)||northTower(bi),east=bi>=1129,pair=bi===1126||bi===1128||east;
   // Both ends of the longer front extend past the curved side bays.
   // The road drops over two metres along 8座. Close the uphill gap to
   // the tower datum independently from the level canopy and stairs.
@@ -81,7 +82,7 @@ function balconies(W,t){
     const start=side<0?.62:east?l-6.37:l-3.45;
     if(east){
       for(const v of [start+.09,start+3.32]){
-        if(bi===1135&&side<0&&v>3||bi===1132&&Math.abs(v+1.213-c)<5.55)continue;
+        if(bi===1135&&side<0&&v>3||rise&&l<24&&Math.abs(v+1.213-c)<5.55)continue;
         panel(v,v+2.426,bottom,3.55,.028,[.131,.109,.085]);
         panel(v+.17,v+2.256,bottom,3.347,.051,[.063,.055,.044]);
         panel(v,v+2.426,3.981,5.584,.023,[.135,.114,.093]);
@@ -159,9 +160,9 @@ function balconies(W,t){
   const drop=east?floor:0;
   for(let j=0;j<10;j++){
     const a=c-5.1+j*1.02,b=a+1.02;
-    // Set the visor back on the two shallow approaches. The palm
+    // Set the visor back on the shallow approaches. The palm
     // trunks stand in front of the edge, clear of the metal ribs.
-    const depth=s=>(bi===1135?.376:bi===1137?.719:1)*(2.15+1.23*(1-((s-c)/5.1)**2));
+    const depth=s=>(bi===1135?.376:bi===1137?.719:bi===1130?.738:bi===1129?.714:1)*(2.15+1.23*(1-((s-c)/5.1)**2));
     const L=depth(a),R=depth(b);
     face(a,b,L,R,4.45+drop,4.574+drop,white);
     flat(a,b,4.45+drop,L,R,0,[.536,.557,.53],false);
@@ -265,7 +266,7 @@ function service(W,t){
 
 export function oneTower(W,t,items){
   balconies(W,t);
-  if(t.lobby.yihuDrive>=1132)return;
+  if(t.lobby.yihuDrive>=1129)return;
   service(W,t);
   if(t.lobby.yihuOne)oneGarden(W,items);
   else if(t.lobby.yihuDrive===1126||t.lobby.yihuDrive===1128)pairGarden(W,t,items);
