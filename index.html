@@ -65,6 +65,13 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #street{font-size:22px;font-weight:700;line-height:1.2}#zone{font-size:15px}
 #tools{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));display:flex;gap:8px}
 #tools button{min-width:46px;height:46px;padding:0 13px;border-radius:23px;font-size:15px}
+#airAim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:17px;height:17px;border-radius:50%;border:3px solid white;box-shadow:0 1px 6px #14231ecc,inset 0 0 3px #14231eaa;background:#ee673db3}
+#airTools{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;gap:1px;border-radius:22px;box-shadow:0 2px 9px #14231e44;overflow:hidden}
+#airTools button{width:46px;height:46px;display:grid;place-content:center;font-size:24px;line-height:1;background:#152e28e8}
+#airTools button:hover,#airTools button:focus-visible{background:#135546;outline-offset:-3px}
+#airTools svg{width:26px;height:26px}
+#airTools #airTilt{font-size:14px}
+@media(max-height:460px){#airTools{grid-auto-flow:column}}
 #tools #bExplore{background:#135546ee}
 #tools #bRideHere{background:#ee673d;color:#142d26;font-weight:600}
 #tools button:hover,#tools button[aria-pressed=true]{background:var(--hot)}
@@ -305,6 +312,13 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 <div id="head" hidden><h2>祈福新村</h2><p id="sub"></p></div>
 <div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div>
 </div></div>
+<div id="airAim" aria-hidden="true" hidden></div>
+<div id="airTools" hidden>
+  <button id="airNorth"><svg aria-hidden="true" viewBox="0 0 28 28"><path fill="#ff754e" d="M14 0 21 15 14 12 7 15Z"/><path fill="white" d="M14 28 7 15 14 12 21 15Z"/></svg></button>
+  <button id="airTilt"></button>
+  <button id="airIn">+</button>
+  <button id="airOut">−</button>
+</div>
 <div id="tools" hidden>
 <button id="bExplore"></button><button id="bRideHere" hidden></button><button id="bMap"></button><button id="bPlaces"></button>
 <button id="bBell"></button>

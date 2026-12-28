@@ -205,6 +205,7 @@ import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {instanceView} from './instance-view.js';
 import {terrainTiles} from './static-range.js';
+import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
@@ -348,6 +349,7 @@ try {
   throw Object.assign(new Error('Could not load the map',{cause:error}),{rideStage:'map'});
 }
 const mapTarget=parsePosition(location.hash,D.box);
+const browse3D=mapTarget?.d!=null||mapTarget?.h!=null;
 const entry=mapTarget||rideStart(location.hash);
 if(entry)checkpoint(entry.x,entry.z);
 const step=async p=>{
@@ -1396,9 +1398,38 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput(
 cvs.addEventListener('pointerdown',e=>{audio();cvs.focus({preventScroll:true});cvs.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=ptr.size>1?99:0;if(mode==='ride'&&e.pointerType==='touch'&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';$('stick').firstChild.style.transform=''}});
 cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(mode==='ride'){if(joy?.id===e.pointerId){joy.a=clamp((e.clientX-joy.x)/55,-1,1);joy.b=clamp((joy.y-e.clientY)/55,-1,1);$('stick').firstChild.style.transform=`translate(${joy.a*45}px,${-joy.b*45}px)`}else{look.x=clamp(look.x-dx*.0042,-2.6,2.6);look.y=clamp(look.y-dy*.0032,-.75,.8);look.t=1.6}}
-  else if(mode==='air'&&!fly){if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch&&d>0)zoomAir(pinch/d);pinch=d;if(!atGarden)pan(dx/2,dy/2)}else if(atGarden){if(moved>5)lookGarden(dx,dy)}else if(e.buttons===2||e.shiftKey){goal.yaw-=dx*.005;goal.p=clamp(goal.p+dy*.004,Math.min(.22,sitePreset?.p??.22),1.45)}else if(moved>5)pan(dx,dy)}});
+  else if(mode==='air'&&!fly){
+    if(ptr.size===1&&!atGarden&&(e.buttons===2||e.shiftKey)){
+      goal.yaw-=dx*.005;
+      goal.p=clamp(goal.p+dy*.004,browse3D?.45:Math.min(.22,sitePreset?.p??.22),browse3D?1.53:1.45);
+      if(browse3D)tiltLabel();
+    }else if(browse3D&&!atGarden&&!stopHash){
+      if(moved>5&&ptr.size<=2){
+        const other=ptr.size===2?[...ptr.values()].find(q=>q!==p):null;
+        gestureAir(goal,[p[0]-dx,p[1]-dy],p,other,airScreen(),D.box);
+      }
+    }else if(ptr.size===2){
+      const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+      if(pinch&&d>0)zoomAir(pinch/d);
+      pinch=d;
+      if(!atGarden)pan(dx/2,dy/2);
+    }else if(atGarden){if(moved>5)lookGarden(dx,dy)}
+    else if(moved>5)pan(dx,dy);
+  }
+});
+function airScreen(){
+  return {w:innerWidth,h:innerHeight,k:2*Math.tan(cam.fov*Math.PI/360)/(innerHeight*cam.zoom)};
+}
 const up=e=>{const was=ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}if(was&&e.type==='pointerup'&&mode==='air'&&!fly&&moved<=5&&e.button===0)pick(e.clientX,e.clientY)};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('lostpointercapture',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
-cvs.addEventListener('wheel',e=>{e.preventDefault();if(mode==='air')zoomAir(Math.exp(clamp(e.deltaY,-120,120)*.0016))},{passive:false});
+cvs.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(mode!=='air'||fly)return;
+  const factor=Math.exp(clamp(e.deltaY,-120,120)*.0016);
+  if(browse3D&&!atGarden&&!stopHash){
+    const anchor=[e.clientX,e.clientY];
+    moveAir(goal,anchor,anchor,factor,0,airScreen(),D.box);
+  }else zoomAir(factor);
+},{passive:false});
 function zoomAir(factor){
   if(atGarden)gardenZoom=clamp(gardenZoom/factor,.77,4);
   else goal.d=clamp(goal.d*factor,viewMin(),4200);
@@ -1410,7 +1441,22 @@ function lookGarden(dx,dy){
   goal.p=clamp(goal.p-dy*k,-1.32,1.34);
 }
 function pan(dx,dy){const k=goal.d*.0014,c=Math.cos(goal.yaw),s=Math.sin(goal.yaw);goal.x=clamp(goal.x-(dx*c+dy*s)*k,-2300,2300);goal.z=clamp(goal.z+(dx*s-dy*c)*k,-1850,1800)}
-const ray=new T.Raycaster();function pick(x,y){ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);const o=ray.ray.origin,d=ray.ray.direction;if(d.y>-.02)return;let t=0;for(let i=0;i<400;i++){const h=o.y+d.y*t-ground(o.x+d.x*t,o.z+d.z*t);if(h<.5)break;t+=Math.max(.5,h*.6)}land(o.x+d.x*t,o.z+d.z*t)}
+const ray=new T.Raycaster();
+function pick(x,y){
+  ray.setFromCamera(new T.Vector2(x/innerWidth*2-1,1-y/innerHeight*2),cam);
+  const o=ray.ray.origin,d=ray.ray.direction;
+  if(d.y>-.02)return;
+  let t=0;
+  for(let i=0;i<400&&t<cam.far;i++){
+    const X=o.x+d.x*t,Z=o.z+d.z*t,h=o.y+d.y*t-ground(X,Z);
+    if(h<.5){
+      if(browse3D&&!atGarden&&!stopHash)centreAir(goal,X,Z,D.box);
+      else land(X,Z);
+      return;
+    }
+    t+=Math.max(.5,h*.6);
+  }
+}
 // ---------- moves between map and street
 function land(x,z,h){
   const start=parkPaving(x,z)||lakePath(x,z)?{x,z,h:h??Math.PI}:landing(x,z,h);
@@ -1613,9 +1659,14 @@ function bookmark(hash){
   else if(location.protocol==='file:')location.replace(hash||'#');
   else location.hash=hash;
 }
-const menu=mapControls($,pins,({x,z,zh,hash})=>{
+const menu=mapControls($,pins,({x,z,zh,hash},source)=>{
   if(fly || mode!=='air')return;
   audio();
+  if(browse3D&&source==='label'&&!atGarden&&!stopHash){
+    centreAir(goal,x,z,D.box);
+    goal.d=Math.min(goal.d,255);
+    return;
+  }
   const target=hash||pinStarts[zh]||'';
   if(target){
     placeBike(rideStart(target));
@@ -1628,9 +1679,16 @@ const menu=mapControls($,pins,({x,z,zh,hash})=>{
     setTime(time);
   }
 });
-function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
+function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=Math.max(245,sitePreset.d*1.14));$('pins').hidden=!show;if(!show)return;const used=[[0,0,Math.min(520,innerWidth*.6),110],[innerWidth-480,0,480,innerWidth<410&&placed?118:74]];
+  if(browse3D){
+    used.push([innerWidth/2-12,innerHeight/2-12,24,24]);
+    used.push(innerHeight<=460?[innerWidth-210,innerHeight-74,210,74]:[innerWidth-70,innerHeight-215,70,215]);
+  }
+  for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
+  $('airTools').hidden=$('airAim').hidden=!browse3D||!air||!!fly||garden;
+  if(!$('airTools').hidden)tiltLabel();
   $('gardenStop').hidden=!garden;
   panUI();
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
@@ -1650,7 +1708,19 @@ function mapPosition(){
   return [clamp(x,D.box[0],D.box[1]),clamp(z,D.box[2],D.box[3])];
 }
 $('bExplore').onclick=()=>moveTo('explore',...mapPosition(),mapZoom);
-$('bRideHere').onclick=()=>{if(!fly&&mode==='air')land(lk.x,lk.z)};
+$('bRideHere').onclick=()=>{
+  const point=browse3D?goal:lk;
+  if(!fly&&mode==='air')land(point.x,point.z);
+};
+let compassAngle;
+const compass=$('airNorth').firstElementChild;
+$('airNorth').onclick=()=>{goal.yaw=northYaw(goal.yaw)};
+function tiltLabel(){
+  $('airTilt').textContent=goal.p>1.4?(lang==='zh'?'倾斜':'Tilt'):(lang==='zh'?'俯视':'Top');
+}
+$('airTilt').onclick=()=>{goal.p=goal.p>1.4?.73:1.53;tiltLabel()};
+$('airIn').onclick=()=>zoomAir(1/1.6);
+$('airOut').onclick=()=>zoomAir(1.6);
 $('mapMode').onclick=()=>location.replace(qualityURL('map'));
 $('quality').onclick=()=>{
   const target=qualityURL(compact?'full':'compact');
@@ -1658,19 +1728,23 @@ $('quality').onclick=()=>{
   else location.replace(target);
 };
 function words(){
+  for(const [id,en,zh] of [['airNorth','Face north','朝北'],['airIn','Zoom in','放大'],['airOut','Zoom out','缩小']]){
+    $(id).title=lang==='zh'?zh:en;
+    $(id).setAttribute('aria-label',$(id).title);
+  }
   $('mapMode').textContent=lang==='zh'?'地图骑行':'Map ride';
   $('quality').hidden=graphics.mobileSafari||!hdr||maxSize<4096;
   $('quality').textContent=compact
     ?(lang==='zh'?'切换至高清版（需更多内存）':'Reload in full detail (high memory)')
     :(lang==='zh'?'切换至轻量版':'Reload in compact mode');
-  book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=L('sub');$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
+  book0();document.documentElement.lang=lang==='zh'?'zh-CN':'en';$('sub').textContent=browse3D?(lang==='zh'?'轻触定位，双指缩放或旋转':'Tap to centre. Pinch or twist to explore.'):L('sub');$('bRain').textContent=L('rain');$('bTime').textContent=L('time')[time];$('bBell').textContent=L('bell');$('bLang').textContent=L('lang');$('bPause').textContent=L('pause');$('pT').textContent='祈福新村';$('resume').textContent=L('resume');$('sound').textContent=L(snd?'on':'off');$('about').textContent=L('about');$('keys').replaceChildren(...L('keys').flatMap(([a,b])=>{const t=document.createElement('dt'),d=document.createElement('dd');t.textContent=a;d.textContent=b;return[t,d]}));ui()}
 let paused=false;
 function pauseWorld(v) {
   paused=v;
   if(v)AC?.suspend();
   else if(AC)AC.resume();
   else if(mode==='ride')audio();
-  for(const id of ['view','tools','pins','gardenStop'])$(id).inert=v;
+  for(const id of ['view','tools','pins','gardenStop','airTools'])$(id).inert=v;
   resetInput();
 }
 function pause(v){pauseWorld(v);$('pause').hidden=!v;v?$('resume').focus():cvs.focus({preventScroll:true})}
@@ -1850,6 +1924,10 @@ function tick(dt,elapsed=dt){
     cam.updateProjectionMatrix();
   }
   for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;
+  if(browse3D&&mode==='air'&&!fly&&(compassAngle==null||Math.abs(compassAngle-lk.yaw)>.0001)){
+    compassAngle=lk.yaw;
+    compass.style.transform='rotate('+compassAngle+'rad)';
+  }
   if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?rideCam(P1,Q1):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){hud()}}}
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}

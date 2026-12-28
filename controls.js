@@ -28,7 +28,7 @@ export function mapControls($, pins, choose) {
   }
   for(const p of pins) {
     p.b=document.createElement('button');
-    p.b.onclick=()=>choose(p);
+    p.b.onclick=()=>choose(p,'label');
     $('pins').append(p.b);
     p.row=document.createElement('button');
     p.row.onclick=()=>pick(p);
