@@ -6,6 +6,7 @@ export {westApproach} from './lake-approach.js';
 import {approachHeight,approachPlants,approachPaving,paveApproach} from './lake-approach.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {westLights} from './lake-lighting.js';
+import {sailApproach,sailFloor,clearSailWalk} from './lake-sails.js';
 import {seg,spatialHash} from './navigation.js';
 
 const smooth=T.MathUtils.smoothstep;
@@ -32,7 +33,7 @@ function near(x,z,pad){
   }
   return false;
 }
-export const lakePaving=(x,z)=>near(x,z,0);
+export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z);
 
 // The original straight footpath is read from the survey, including the
 // bend near the crossing. Leave a flush connection to its eastern edge.
@@ -76,6 +77,7 @@ const grade=(x,z,g,level)=>{
   return g+lawnRise(x,z)+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
 };
 export function lakeFloor(x,z,ground,level){
+  if(sailApproach(x,z))return sailFloor(x,z,ground,level);
   const crest=.034*smooth(z,739,743)*(1-smooth(z,754,761))*smooth(x,275.5,277.5);
   const joins=.159*(1-smooth(x,244.45,247.4))-.018*smooth(z,831.2,834.1);
   const g=ground(x,z);
@@ -186,6 +188,7 @@ export function lakePlants(items,ground,level,bounds){
   // Move existing trees out of the paving, keeping their colours and
   // random sequence elsewhere in the estate.
   for(const t of items){
+    clearSailWalk(t);
     if(t.k>3||!near(t.x,t.z,.92))continue;
     const x=t.x,z=t.z;
     for(let d=1;d<=15;d++){

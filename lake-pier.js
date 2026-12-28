@@ -10,6 +10,9 @@ export const dockFingers=[-17.8,-12.18,-6.7,4.4,9.75,15.51];
 // Only the continuous upper deck carries the bike. The low pontoons
 // and the individual fingers are below the riding surface.
 export function onPier(x,z,pad=0){
+  // The twin sails stand on a second, rail-enclosed upper platform.
+  // Behind its waterline the rising stone walk takes over.
+  if(x>=376.35-pad&&x<=391.65+pad&&z>=798.7-pad&&z<=807.25+pad)return true;
   if(x<521-pad||x>573+pad||z<753-pad||z>806+pad)return false;
   const [s,t]=pierStation(x,z);
   return s>=-14-pad&&s<=pierTip+pad&&(

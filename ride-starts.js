@@ -3,6 +3,7 @@
 const starts={
   '#northbank':[413.55,377.8,3.06],
   '#southcourt':[329.7,835.55,Math.PI/2],
+  '#sailwalk':[384,864.28,0],
   '#westbank':[243.85,762.61,1.710],
   '#lakeplaza':[584.63,823.28,-Math.PI/4],
   '#lakepier':[568.02,801.21,-Math.PI/4],
@@ -202,6 +203,7 @@ export const districts=[
   ['Around the lake','环湖骑行',[
     ['northbank','Clifford Lake · North entrance','祈福湖 · 北岸入口'],
     ['southcourt','Clifford Lake · South court','祈福湖 · 南岸球场'],
+    ['sailwalk','Clifford Lake · Twin sails walk','祈福湖 · 双帆亭步道'],
     ['westbank','Clifford Lake · West entrance','祈福湖 · 西岸入口'],
     ['lakeplaza','Clifford Lake · Reflecting pool','祈福湖 · 水池广场'],
     ['lakepier','Clifford Lake · Jetty','祈福湖 · 游船码头'],

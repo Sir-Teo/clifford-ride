@@ -37,3 +37,13 @@ Start [at the west fan](../index.html#westfan), [look across the lake](../index.
 From [the plaza](../index.html#lakeplaza), steer along either side of the [pool](lake-plaza.md) and line up with the centre arch. Starting [on the ramp](../index.html#lakepier) puts the bike on that line. Hold W until the rail stops the bike, then S to reverse.
 
 Run `node --test tests/lake*.test.mjs` for geometry, lights and clearances. Run `node tests/lake-pier.cjs` with Playwright and the local server for the ride, rail stops and reverse in both graphics settings. `RIDE_URL` can also point to the standalone file.
+
+## The twin sails walk
+
+[Start beside 环湖南路](../index.html#sailwalk) opposite the end of road 331. Pedal north through the paired columns. The path passes a crossing beside the sand court, widens into a forecourt under the trees and descends to the rail. [The view from the lake](../index.html#sails) returns to this ride.
+
+The May 2017 Baidu views from [the junction](https://map.baidu.com/@12616951.83,2610407.48,19z#panoid=09004800121705021557401509B&panotype=street&heading=0&pitch=0), [the west](https://map.baidu.com/@12616942.88,2610407.61,19z#panoid=09004800121705021557381989B&panotype=street&heading=34&pitch=0) and [the east](https://map.baidu.com/@12616961.66,2610407.9,19z#panoid=09004800121705021557426629B&panotype=street&heading=326&pitch=0) show an open paved entrance with tall pale columns, broad capitals, a blue bin and palms behind clipped planting. The path continues under the trees. Esri World Imagery shows [the white canopy](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427188) and [the path east of the court](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188). [Photo 1](lake-view.md) shows the lower stone courses and repeated light piers beneath two uneven peaks.
+
+The [model](../lake-sails.js) keeps both peak positions. The rail and paving rise with the bank behind the masts. This keeps the rear part of the terrace clear of the terrain. The upper deck sits 79 cm above water and meets the walk at z = 807.25. The width under the trees, individual columns, spreaders, flagstones, railing details, grades and evening lighting are estimates. The ride is a game route. The photographs do not establish access rules or present-day conditions.
+
+Run `node --test tests/lake-sails.test.mjs tests/lake-view.test.mjs tests/lake-bank.test.mjs` for the ride line, entrance, water boundary, materials and fit to the photo. In both graphics modes a straight ride reached (384, 799.845) after 64.44 m and stopped at the rail.

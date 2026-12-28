@@ -14,7 +14,10 @@ const [h,edge]=data.water.find(w=>w[3]==='祈福湖'),level=h/100;
 function draw(compact){
   const batches={},items=[],walls=[],noop=()=>{};
   const site={...W,compact,walls,items,mats:{},V:(...p)=>new Vector3(...p),
-    buf:m=>batches[m]??=new W.Buf(),box:noop,cyl:noop,beam:noop,solid:noop};
+    // Match the 500 m batch boundary between the twin sails walk
+    // and the landing plaza. Both share the same paving material.
+    buf:(m,x)=>batches[m==='pave'&&x<500?'sailWalk':m]??=new W.Buf(),
+    box:noop,cyl:noop,beam:noop,solid:noop};
   lakePromenade(site,level);
   lakePlaza(site,level);
   return {batches,items,walls};

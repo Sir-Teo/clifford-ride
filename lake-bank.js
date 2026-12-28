@@ -47,7 +47,9 @@ export function farBank(site,level){
     const z=758+i*4.59,x=z>783?575:580;
     tree(x,z,1.19+.19*Math.sin(i*3.8),.44,deep);
   }
-  for(let i=0;i<8;i++)tree(372+i*3.44,814.44+.7*Math.cos(i),.92,.56,deep);
+  // Keep the view open along the southern approach to the twin peaks.
+  for(const [x,z] of [[372,815],[374.7,812.9],[374.9,817.2],[376.7,822.7],
+    [394.1,815.8],[392.84,818.1],[391.5,822.7],[396.1,816.3]])tree(x,z,.92,.56,deep);
   // Greenery along the south bank, including the thicket which screens
   // most of the second peak and continues down to the water's edge.
   for(let i=0;i<25;i++){
@@ -60,7 +62,7 @@ export function farBank(site,level){
     tree(x+.38,z-.94,.82+.21*Math.sin(i),.68,deep,1);
   }
   for(const [x,z,s,h] of [[374.48,808.48,1.22,.9],[374.73,808.14,.85,.56],
-    [372.42,807.71,1.03,.57],[378,814.8,1.13,.94],[385.43,815.5,1.27,.85],
+    [372.42,807.71,1.03,.57],[374.1,814.9,1.13,.94],[395.22,818.36,1.27,.85],
     [393.3,812,1.31,.68],[395,814,.97,.66],[398,812,.74,.62]
   ])tree(x,z,s,h);
 

@@ -3,6 +3,7 @@ import * as T from './lib/three.module.min.js';
 import {gardenDriveway} from './garden-lane.js';
 import {approachPaving} from './lake-approach.js';
 import {onLakePlaza} from './lake-plaza.js';
+import {pierTop} from './lake-pier.js';
 import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
@@ -207,6 +208,19 @@ export function egretHome(x,z){
   return [x,z];
 }
 
+// The twin sails walk now connects the street to the terrace. Move only
+// the fishing set that used to sit among the entrance columns. Its rod
+// faces north through the gap between posts, clear of the riding line.
+export function placeTerraceTackle(props,level){
+  const set=props.find(p=>p.k==='fish'&&Math.abs(p.x-385.4)<.5&&Math.abs(p.z-860.32)<.5);
+  if(!set||!Number.isFinite(level))return;
+  const x=387.54,y=level+pierTop+.003,z=800.82;
+  set.x=x;set.z=z;
+  set.home=[x,y,z,PI];
+  set.m.position.set(x,y,z);
+  set.m.rotation.y=PI;
+}
+
 export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
@@ -382,6 +396,9 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   performance.mark('F-names');
   // every place can be found from the nearest street, even when a wall or a lawn lies between
   discoveryReach(W,rideable,list);
+  // Keep the seeded slots, saved IDs and discovery radii. Computing the
+  // street radius at the deck would award the find 70 m away at the gate.
+  placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,rings=0,off=0,clock=0;
   const all=new Set(list.map(l=>l.id));for(const g of got)if(!all.has(g))got.delete(g);

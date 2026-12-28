@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Object3D,Vector3} from '../lib/three.module.min.js';
+import {placeTerraceTackle} from '../finds.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {lakeViews} from '../photo-views.js';
+import {rideStart} from '../ride-starts.js';
+import {lakeFloor,lakePaving} from '../lake-walk.js';
+import {onPier,pierTop} from '../lake-pier.js';
+import {sailApproach,sailFloor,sailPromenade,sailRail,clearSailWalk} from '../lake-sails.js';
+
+W.setData(data);W.prepRoads();
+const [h,p]=data.water.find(w=>w[3]==='祈福湖'),level=h/100,lake=W.pts(p);
+function build(compact){
+  const meshes={},solids=[],posts=[],items=[];
+  const site={compact,ground:W.ground,mats:{lakeStone:{}},items,
+    buf:m=>meshes[m]??=new W.Buf(),solid:(...row)=>solids.push(row),
+    V:(...pos)=>new Vector3(...pos),box(){},beam(){},cyl:(...args)=>posts.push(args)};
+  sailPromenade(site,level);
+  sailRail(site,level);
+  return {meshes,solids,posts,items};
+}
+
+test('the twin sails walk starts on the north sidewalk, clears the columns and stops before open water',()=>{
+  const start=rideStart('#sailwalk');
+  assert.equal(lakeViews['#sails'][2],'#sailwalk');
+  assert.deepEqual(start,{x:384,z:864.28,h:0});
+  const {solids,posts,items}=build(true);
+  assert.equal(posts.filter(([,x,y,z,r,height])=>height>3).length,8);
+  assert.equal(solids.filter(([x,z])=>z>858).length,5);
+  const rail=solids.find(([x,z,w])=>z<800&&w>14);
+  assert.ok(rail);
+  const stop=rail[1]+rail[3]/2+.6;
+  assert.ok(Math.abs(start.z-stop-64.435)<.001);
+  for(const [x,z,k] of data.items)if(x>3690&&x<3990&&z>7980&&z<8650){
+    const t={x:x/10,z:z/10,k};
+    clearSailWalk(t);
+    items.push(t);
+  }
+  for(const t of items)assert.ok(!sailApproach(t.x,t.z),JSON.stringify(t));
+  for(const x of [383.35,384,384.65]){
+    let last;
+    for(let z=863.68;z>=stop;z-=.025){
+      assert.ok(solids.every(([u,v,w,d])=>Math.abs(x-u)>=w/2+.6||Math.abs(z-v)>=d/2+.6));
+      assert.ok(onPier(x,z)||lakePaving(x,z));
+      if(W.inside(lake,x,z))assert.ok(onPier(x,z));
+      const ground=W.ground(x,z);
+      const y=onPier(x,z)?level+pierTop:lakeFloor(x,z,W.ground,level);
+      if(last==null)assert.ok(Math.abs(y-ground-.26)<.001);
+      else assert.ok(Math.abs(y-last)<.025*.18,'slope at '+z);
+      assert.ok(y>ground+.08);
+      last=y;
+    }
+  }
+  for(const x of [376,392,540])assert.equal(onPier(x,803),false);
+  assert.equal(onPier(384,798.65),false);
+  assert.equal(onPier(384,807.26),false);
+});
+
+test('both graphics levels keep the new deck above the slope using two existing materials',()=>{
+  const a=build(false),b=build(true);
+  assert.deepEqual(a.solids,b.solids);
+  assert.deepEqual(a.posts,b.posts);
+  assert.deepEqual(Object.keys(b.meshes),['lakeStone','pave']);
+  let triangles=0;
+  for(const [key,mesh] of Object.entries(b.meshes)){
+    triangles+=mesh.ni/3;
+    assert.equal(a.meshes[key].ni,mesh.ni);
+    for(let i=0;i<mesh.nv;i++){
+      const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
+      assert.ok(Number.isFinite(x+y+z));
+      if(mesh.N[4*i+1]<124)continue;
+      const h=sailFloor(x,z,W.ground,level);
+      assert.ok(y>W.ground(x,z)+.074,'terrain intrusion at '+[x,z]);
+      assert.ok(Math.abs(y-h)<.01,'floor mismatch at '+[x,z]);
+    }
+  }
+  assert.ok(triangles<2400);
+});
+
+test('only the fishing set at the entrance moves, keeping its identity and reach',()=>{
+  const prop=(k,name,x,z)=>({id:'s'+k+name,k,x,z,R:12.431,wait:.273,
+    home:[x,0,z,0],m:new Object3D()});
+  const gear=prop('fish','The big one',385.399965847,860.319417064);
+  const others=[prop('fish','No bites',543.11,361.08),prop('fish','Quiet business',469.4,860.33),
+    prop('egret','Standing order',385.4,860.32)];
+  const props=[...others,gear],before=JSON.stringify(others);
+  placeTerraceTackle(props,level);
+  assert.equal(JSON.stringify(others),before);
+  assert.deepEqual([gear.id,gear.R,gear.wait],['sfishThe big one',12.431,.273]);
+  const [x,y,z,heading]=gear.home;
+  assert.deepEqual([x,z],[gear.x,gear.z]);
+  assert.deepEqual(gear.m.position.toArray(),[x,y,z]);
+  assert.equal(gear.m.rotation.y,heading);
+  assert.ok(onPier(x,z)&&Math.abs(y-level-pierTop)<.004);
+  assert.ok(x-384>3&&Math.hypot(x-384,z-799.845)<gear.R);
+  assert.ok(Math.hypot(x-384,z-864.28)>gear.R);
+  // At the front rail the upper section of the rod clears the crossbar.
+  const v=z-799.065,rod=1+.35*(v-1.5)/.8;
+  assert.ok(rod>.76&&v>1.5&&v<2.3&&heading===Math.PI);
+});

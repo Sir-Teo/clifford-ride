@@ -1,6 +1,7 @@
 // Photo 1, western lawn looking towards the boat landing and 倚湖湾.
 // The seven gold panels in the photo give the bearing and focal length.
 import {lawnTrees,nearHedge} from './lake-planting.js';
+import {sailPromenade,sailRail,sailFloor} from './lake-sails.js';
 import {landing} from './lake-landing.js';
 import {lightShelters,sailMasts} from './lake-lighting.js';
 import {clearLandingTrees} from './lake-plaza.js';
@@ -20,8 +21,20 @@ export function lakeLook(hash,ground){
 const ivory='#f5ebd4',stone='#ae9a80',tau=Math.PI*2;
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
+const seam=(sailMasts[0][1]+sailMasts[1][1])*.5;
+// Shared by the surface mesh and the two roof outlines on the vector map.
+export function sailRim(u,v,level,a){
+  const side=v<seam?-1:1,span=side<0?4.62:3.88;
+  const dx=4.94*Math.cos(a),dz=Math.sin(a),inner=side*dz<0;
+  const Z=v+(inner?4.22:span)*dz;
+  const shared=side*(Z-seam)<0;
+  const h=shared?.62*(1-(dx/3.87)**2):.068*Math.cos(12*a);
+  return [u+dx,level+4.02+h,shared?seam:Z];
+}
+
 // Two fabric peaks over the water, following the existing platform.
-function shade({box,cyl,solid,buf,mats},level){
+function shade(site,level){
+  const {box,cyl,solid,buf,mats,V,beam,ground}=site;
   const x=384,z=806.175,y=level+.62;
   // The platform's north corner lines up with the last break in the
   // planting. A darker water course sits below the warm stone coping.
@@ -34,20 +47,17 @@ function shade({box,cyl,solid,buf,mats},level){
   const cloth=buf('lakeCloth',x,z);
   // The two masts have unequal heights. Their panels share a single
   // saddle, with both edges meeting on exactly the same folded seam.
-  const seam=(sailMasts[0][1]+sailMasts[1][1])*.5;
   for(const [u,v,H] of sailMasts){
-    const side=v<seam?-1:1,span=side<0?4.62:3.88;
     const summit=level+H;
+    const base=sailFloor(u,v,ground,level);
     cyl('white',u,y+.14,v,.134,summit-y-.14,ivory,10);
+    cyl('plain',u,base-.13,v,.218,.421,'#7b6c53',12,.183);
+    cyl('plain',u,base+.291,v,.189,.062,'#d2bd9e',12);
+    cyl('plain',u,level+3.865,v,.198,.135,'#968368',12);
+    cyl('plain',u,level+3.635,v,.203,.101,'#907858',12);
     cyl('metal',u,summit-.034,v,.159,.112,'#a79875',10,.068);
     solid(u,v,.4,.4);
-    const rim=a=>{
-      const dx=4.94*Math.cos(a),dz=Math.sin(a),inner=side*dz<0;
-      const Z=v+(inner?4.22:span)*dz;
-      const shared=side*(Z-seam)<0;
-      const h=shared?.62*(1-(dx/3.87)**2):.068*Math.cos(12*a);
-      return [u+dx,level+4.02+h,shared?seam:Z];
-    };
+    const rim=a=>sailRim(u,v,level,a);
     const point=([X,Y,Z],t,j)=>{
       const fold=.057*Math.cos(j*Math.PI*.5)*Math.sin(t*Math.PI);
       return [u+(X-u)*t,Y+(summit-Y)*(1-t)**1.89+fold,v+(Z-v)*t];
@@ -63,22 +73,21 @@ function shade({box,cyl,solid,buf,mats},level){
         const tone=.88+.065*Math.cos((j+.5)*Math.PI*.5);
         cloth.quad(a,b,c,d,n.map(v=>v/L),uv,[tone,tone*.965,tone*.86]);
       }
+      // Metal spreaders below the fabric hold the long unsupported hem.
+      // Leave an open centre beneath the shared valley.
+      if(j%6===0&&A[2]!==seam){
+        beam('plain',V(u,level+3.73,v),V(A[0],A[1]-.127,A[2]),.047,.061,'#b4a78e');
+        const [X,Y,Z]=point(A,.52,j);
+        beam('plain',V(u,level+3.73,v),V(X,Y-.034,Z),.038,.046,'#b4a78e');
+      }
       if(A[2]===seam&&B[2]===seam)continue;
       const dx=B[0]-A[0],dz=B[2]-A[2],L=Math.hypot(dx,dz);
       cloth.quad(A,B,[B[0],B[1]-.126,B[2]],[A[0],A[1]-.126,A[2]],
         [dz/L,0,-dx/L],uv,[.53,.49,.392]);
     }
   }
-  for(const [a,b,w,d] of [[x-7.3,z,.12,14.22],[x+7.3,z,.12,14.22],[x,z-7.11,14.6,.12]]){
-    const count=Math.round(Math.max(w,d)/1.75);
-    for(let k=d>w?1:0;k<=count;k++){
-      const u=a+(k/count-.5)*(d>w?0:w),v=b+(k/count-.5)*(d>w?d:0);
-      box('plain',u,y+.12,v,.319,.862,.319,'#c5ae97');
-      box('plain',u,y+.982,v,.36,.071,.36,stone);
-    }
-    for(const h of [.396,.795])box('plain',a,y+h,b,w,.105,d,'#745549');
-    solid(a,b,w+.24,d+.24);
-  }
+  sailPromenade(site,level);
+  sailRail(site,level);
 }
 
 function westLawn({items,box},level){
