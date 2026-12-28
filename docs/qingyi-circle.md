@@ -10,7 +10,7 @@ A [2013 neighbourhood guide](https://www.gzmama.com/thread-3687017-1-1.html) des
 
 [Esri’s central tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427178) and its [western neighbour](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427177) resolve the turquoise pool and the parking ring. At this latitude a pixel is about 0.275 m. Across both tiles, the outside of the pale rim spans about 110 pixels and the grass inside the parked cars about 172 pixels. The rim centre falls about four metres north of the mapped road centre. The [model](../qingyi-circle.js) fits a 30.06 m rim concentrically inside road 68 so the parking and openings remain clear of the carriageway. The water is horizontal even though the road falls towards the southeast.
 
-The [northern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227757/427178) at road 90 also has cars parked nose-in around a much smaller group of trees. The [southern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427178) has more canopy and already has parking. Its geometry is unchanged.
+The [northern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227757/427178) at road 90 also has cars parked nose-in around a much smaller group of trees. The [southern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427178) has more canopy. The [later parking pass](qingyi-ring.md) identifies both the inner stalls and the short northwest row there.
 
 ## Apartment ends and limits
 

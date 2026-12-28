@@ -17,9 +17,10 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const firstBack=first&&firstGarden(x,z,X,Z);
+    const gallery=firstBack&&qingyi.cx< -320;
     const pair=firstBack&&p.length===16&&i===0;
     const curve=first&&p.length===25&&i>=22&&firstGarden(...p[21],...p[22]);
-    const side=luyi?.edges[i],count=pair?6:side?.count??entranceBays(length,true);
+    const side=luyi?.edges[i],count=gallery?(length>30?8:6):pair?6:side?.count??entranceBays(length,true);
     const wing=cuiyi&&p.length===16?casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;
     const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
@@ -28,6 +29,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
+      if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
       if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
       if(side){
@@ -49,7 +51,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,curve,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,curve,gallery,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -194,7 +196,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         for(let k=0;k<12;k++)Q.quad(D(k,.222,.2),D(k,.3,.2),D(k+1,.3,.2),D(k+1,.222,.2),n,uv(),k<6?stone:trim);
       }
     }
-    if(cell!=='balcony'||plan.curve)continue; // one continuous gallery in firstRear
+    if(cell!=='balcony'||plan.curve||plan.gallery)continue; // one continuous gallery in firstRear
     const left=paired&&j>0?l-.437:l+.15,right=paired&&j===0?r+.437:r-.15;
     const W=right-left,depth=row?1.07:1.26;
     const R=buf(row?'foyer':qing?'flowerRail':'crossRail',cx,cz);

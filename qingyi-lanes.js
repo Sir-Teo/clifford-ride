@@ -72,11 +72,13 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
   const blocks=tops.filter(t=>t.qingyi&&t.walkup);
   if(!blocks.length)return ()=>false;
   const lanes=qingyiLanes(roads),strips=approachesOnly?[]:[...passages];
-  // Continue only the eastern portion of 一街 in compact mode, clipped
-  // at the mapped 青怡路 spine. Keep the exact slope of the full walk.
+  // 一街 reaches the west garden behind all nine southern entrances.
+  // Retain the short strip for isolated models of just the east group.
   if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡一街')){
-    const {path:[[x,z],end],width}=lanes[0],start=-312;
-    strips.push(strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
+    const {path:[[x,z],end],width}=lanes[0];
+    const west=blocks.some(t=>t.qingyi.street==='青怡一街'&&t.qingyi.cx< -320);
+    const start=west?x:-312;
+    strips.push(west?passages[0]:strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
   }
   for(const s of strips)surface(s,false,ground,roadGap,buf);
   for(const {qingyi,walkup} of blocks){

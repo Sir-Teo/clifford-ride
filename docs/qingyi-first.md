@@ -21,3 +21,5 @@ The [survey](footprint-sources.md) supplies 一街1栋, 3栋, 5栋 and 7栋, ind
 Twelve short segments span the three existing corner chords. The gallery follows their midline and has a common centre pier. Its timber posts reach the local ground. The shape between chords, rail and finial spacing, locations of individual plants, sizes of the air conditioner ledges, exact bay repeats and 4.15–4.37 m garden depths are estimates. The four surveyed roof outlines and all five floors are retained. Both modes have the same garden collision edges. Openings remain between the buildings.
 
 The compact scene now draws the same four entrances, extending 一街 from 青怡路 to the last approach along its existing estimated slope. There is no change to the public routing graph or parking. [Focused checks](../tests/qingyi-first.test.mjs) verify the outlines, numbers, approach and ground contacts, gallery, condensers and garden boundaries. All 24 browser checks on the adjacent part of road 6 and the circle passed on the first attempt across both graphics modes with traffic disabled.
+
+Continue west to [一街9栋 through 17栋](qingyi-balconies.md). The compact path now connects all nine entrance walks.

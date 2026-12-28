@@ -24,8 +24,23 @@ const middle=[
 ];
 export const middleHomes=middle.map(t=>t[0]);
 export const middleCourt=p=>match(p,middle);
-export const pairedSouth=id=>id===1086||id===1087||id===1081||id===1084||id===1085||id===1088;
-export const wideSouth=id=>id===1108||id===1109||id===1078;
+const ninth=[
+  [1072,-441.8,241.4,-450.2,253.2],[1082,-407.3,237.7,-429.9,253.3],
+  [1083,-380.8,237.7,-403.4,253.3],[1091,-348.7,237.5,-376.9,253.2],
+  [1090,-324,237.6,-345,253.3],[1077,-279.4,236.4,-300.4,252],
+  [1076,-247.6,236.7,-275.7,252.3],[1074,-220.7,236.4,-243.3,252.1],
+  [1075,-195,236.6,-216,252.3],[1073,-181.1,240.2,-189.5,252]
+];
+export const ninthHomes=ninth.map(t=>t[0]);
+export const ninthCourt=p=>match(p,ninth);
+const deep=[1086,1087,1081,1084,1085,1088,1082,1083,1074];
+export const pairedSouth=id=>deep.includes(id);
+const broad=[1108,1109,1078,1091,1076];
+export const wideSouth=id=>broad.includes(id);
+export function fittedCourt(index,p){
+  if(index===482)return middleCourt(p);
+  if(index===483)return ninthCourt(p);
+}
 
 // The original export generated an equipment box in the centre. The
 // aerials show open grey roofs and two adjoining light-coloured halves.

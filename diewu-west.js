@@ -1,3 +1,5 @@
+import {wideSouth} from './diewu-south.js';
+
 // The four rear elevations between the planted strip and 青怡路.
 // See docs/diewu-west.md. Match both endpoints in the original winding.
 const ends=[[1106,-412.8,106.1,-427.2,106],[1079,-383.4,107.2,-406.1,107.1],
@@ -37,7 +39,7 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
       }
     }
   }
-  if(id===1105||id===1108||id===1109||id===1078){
+  if(id===1105||wideSouth(id)){
     // Broad rectangular aprons under the paired windows. Only 1105
     // has direct evidence of an enclosed garden and an open terrace.
     for(let f=0;f<6;f++){

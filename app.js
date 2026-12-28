@@ -1,3 +1,4 @@
+import {qiCircleBay} from './qingyi-ring.js';
 import {vergeBay} from './qingyi-verge.js';
 import {junctionLift,junctionGate,blueMoped} from './qingyi-junction.js';
 import {entryApron,entryBay} from './qingyi-entry.js';
@@ -922,7 +923,7 @@ const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
@@ -932,6 +933,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(D.qiCircle&&qiCircleBay(x,z))return ground(x,z)+.143;
   if(D.qiVerge&&vergeBay(x,z)||D.qiBays&&qiBay(x,z)||D.qiEntry&&entryBay(x,z))return ground(x,z)+.146;
   if(D.qiJunction&&junctionLift(x,z))return ground(x,z)+junctionLift(x,z);
   if(D.qiEntry&&entryApron(x,z))return ground(x,z)+.13;

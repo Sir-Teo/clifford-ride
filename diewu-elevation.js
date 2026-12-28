@@ -1,5 +1,5 @@
 import {endWindows} from './diewu-bay.js';
-import {southTenth,pairedSouth,wideSouth,middleCourt} from './diewu-south.js';
+import {southTenth,pairedSouth,wideSouth,fittedCourt} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow,tenthGarden} from './diewu-ten.js';
 import {kangyiCentre} from './diewu-doors.js';
@@ -18,7 +18,7 @@ export function walkupPlan(p,site,door){
   const axis=sides.reduce((a,b)=>a.length>b.length?a:b);
   const along=([x,z])=>x*axis.dx+z*axis.dz;
   const xs=p.map(along),min=Math.min(...xs),max=Math.max(...xs);
-  const north=site.side==='north',middle=site.roadIndex===482&&middleCourt(p);
+  const north=site.side==='north',middle=fittedCourt(site.roadIndex,p);
   return sides.map(({i,length:L,x,z,dx,dz})=>{
     // The two south faces beside the pools have a pair of windows
     // under the little gable, then two swept stacks at the centre.
@@ -26,7 +26,8 @@ export function walkupPlan(p,site,door){
       (Math.abs(x+338)<.15?-1:Math.abs(x+287.85)<.15?1:0);
     const west=site.roadIndex===481&&westTenth(p[i],p[(i+1)%p.length]);
     const south=i===p.length/2&&(middle||site.roadIndex===481&&southTenth(p));
-    const service=middle===1092&&(i===7||i===9||i===11)?i:0;
+    const service=middle===1092&&(i===7||i===9||i===11)||
+      middle===1073&&(i===15||i===17)?i:0;
     const paired=west===1079||west===1080||pairedSouth(south);
     const count=paired?6:basin?8:Math.max(1,Math.round(L/3.4));
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;

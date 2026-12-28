@@ -4,7 +4,7 @@ import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {diewuSite} from './diewu-site.js';
 import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
-import {southTenth,southernHomes,tenthDeck,middleHomes,middleCourt,walkupDeck} from './diewu-south.js';
+import {southTenth,southernHomes,tenthDeck,ninthHomes,middleHomes,middleCourt,fittedCourt,walkupDeck} from './diewu-south.js';
 import {westTenth} from './diewu-west.js';
 import {tenthRow} from './diewu-ten.js';
 import {walkupPlan,walkupTrim,balconyKey} from './diewu-elevation.js';
@@ -15,7 +15,8 @@ import {apartmentGlass} from './kangyi-walk.js';
 const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
 const north=[1101,1102,1103,1104];
 const west=[1079,1080,1105,1106];
-const mouths=[...middleHomes,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1063,1073,1102];
+const courts=[...middleHomes,...ninthHomes];
+const mouths=[...courts,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1063,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
@@ -38,7 +39,7 @@ export function compactDiewu(W,tops){
       !p.some((a,i)=>westTenth(a,p[(i+1)%p.length])===bi)))continue;
     if(southernHomes.includes(bi)&&(diewu.roadIndex!==481||southTenth(p)!==bi||
       !p.every(([x,z])=>inside(zone,x,z))))continue;
-    if(middleHomes.includes(bi)&&(diewu.roadIndex!==482||middleCourt(p)!==bi||
+    if(courts.includes(bi)&&(fittedCourt(diewu.roadIndex,p)!==bi||
       !p.every(([x,z])=>inside(zone,x,z))))continue;
     const o=outlines.get(p.join())||outlines.get(p.reverse().join());
     if(!o||o.t.st!==1||o.t.floors!==6||Math.abs(o.t.top-o.lo-19.6)>.02)continue;
@@ -51,7 +52,7 @@ export function compactDiewu(W,tops){
     W.tops.push({p});
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     draw(W,t,bi,walkupPlan(p,diewu,walkup));
-    if(diewu.roadIndex===486||north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||middleHomes.includes(bi))rails(W,p,walkup);
+    if(diewu.roadIndex===486||north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||courts.includes(bi))rails(W,p,walkup);
   }
   diewuDoors(nearby,W);
 }
@@ -62,10 +63,10 @@ const panes=[[.13,.23,.2],[.22,.31,.29],[.093,.154,.16]];
 
 function draw(W,{p,lo,top:lip},bi,plans){
   const {buf,lin,ground}=W,[cx,cz]=p[0],top=lip-1,Q=buf('plain',cx,cz);
-  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||middleHomes.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
+  const tenth=north.includes(bi)||west.includes(bi)||southernHomes.includes(bi)||courts.includes(bi),detailed=inner.includes(bi)||bi===1051||tenth;
   const trim=lin('#f8f6ee'),tint=lin('#eae7df'),sill=lin('#b8b1a5');
   const start=Q.nv,roof=lin('#bcb8ad');
-  if(middleHomes.includes(bi))walkupDeck(p,Q,lip,bi);
+  if(courts.includes(bi))walkupDeck(p,Q,lip,bi);
   else if(!tenthDeck(bi,p,Q,lip)){
     for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
     for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))Q.tri(start+a,start+b,start+c);
@@ -206,7 +207,7 @@ export function diewuCorners(W,compact=false){
   if(W.D?.ninthVerge&&middleCourt(W.pts(W.D.buildings[1092][4]))===1092){
     // The generic full fence skips whole panels when a car is nearby.
     // Both modes can use the exact line behind the fitted parking pads.
-    if(!compact)for(const t of W.tops)if(t.walkup&&t.diewu?.roadIndex===482&&middleCourt(t.p))
+    if(!compact)for(const t of W.tops)if(t.walkup&&t.diewu&&fittedCourt(t.diewu.roadIndex,t.p))
       rails(W,t.p,t.walkup);
     gardenRail(W,-171.61,209.68,190.6,false);
     for(const [x,z,a] of [[-173.29,190.6,-1],[-173.41,209.68,1]]){
@@ -228,6 +229,23 @@ export function diewuCorners(W,compact=false){
       }
     }
     W.solid(-170.72,198.1,1.15,23);
+  }
+  if(W.D?.ninthJunction&&fittedCourt(483,W.pts(W.D.buildings[1073][4]))===1073){
+    gardenRail(W,-171.69,253.81,235.08,false);
+    // A second dark guard returns along the shallow lower terrace.
+    const x=-172.79,lo=248.05,hi=250.65,y=W.ground(x,(lo+hi)/2);
+    W.box('plain',x,y-.23,(lo+hi)/2,.33,1.33,hi-lo,'#d1ccbc');
+    W.box('plain',x,y+1.1,(lo+hi)/2,.432,.118,hi-lo+.11,'#dedbd2');
+    W.buf('walkupIron',x,lo).quad([x,y+1.19,hi],[x,y+1.19,lo],[x,y+2.24,lo],[x,y+2.24,hi],
+      [1,0,0],[[0,0],[2,0],[2,1],[0,1]],iron);
+    W.walls.push([x,lo,x,hi]);
+    for(let i=0;i<23;i++){
+      if(i===15||i===16)continue; // retain the tree at Z 251.1
+      const z=235.5+i,X=-170.79+Math.sin(z*.5)*.16;
+      W.box('hedge',X,W.ground(X,z)-.108,z,1.052,i<18?.456:.552,1.01,i<18?'#64854e':'#9d355f');
+    }
+    W.solid(-170.79,242.5,1.052,15);
+    W.solid(-170.79,255,1.052,6);
   }
   if(W.roads[485]?.n==='蝶舞八街'&&W.roads[485].p.at(-1)[0]===-152.5){
     gardenRail(W,-162.63,310.91,297.1,true);

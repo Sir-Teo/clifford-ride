@@ -89,6 +89,10 @@ export function signSites(roads,index,streetName=r=>r.n){
         for(const side of [1,-1]){
           const offset=(r.w/2+1)*side;
           let x=cx-tz*offset,z=cz+tx*offset;
+          // Keep the west blade beside the new approach, out of the gate.
+          if(!end&&r.i===483&&r.n==='蝶舞九街'&&r.p[0]?.join()==='-455.5,228.4'){
+            x=-451.48;z=232.13;
+          }
           // 十六街 has its bracket behind the two traffic discs, clear of booth 28.
           if(!end&&r.i===630&&r.n==='绿怡花园十六街'&&r.p[1]?.join()==='221.1,-395.8'){
             x=217.34;z=-399.76;

@@ -1,6 +1,8 @@
-// Tianhu 5–13, the paired street fronts and garden returns. The
+// Tianhu 3 and 5–13, the paired street fronts and garden returns. The
 // photographed first storeys and assumed upper repeats share a datum.
 // See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md, horizon-pergola.md and horizon-pair.md.
+import {threeFace} from './horizon-three-plan.js';
+import {threeWall} from './horizon-three.js';
 import {fiveFace} from './horizon-five-plan.js';
 import {brickFace,brickY} from './horizon-brick.js';
 import {meetingFace,plazaY} from './horizon-meeting.js';
@@ -15,6 +17,7 @@ const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
+  if(name==='3座')return threeFace(p,i);
   if(name==='5座'&&i<6)return fiveFace(p,i);
   if(name==='5座'||name==='6座'&&i<9)return brickFace(name,p,i);
   if(name==='6座'||name==='7座'&&i<6)return meetingFace(name,p,i);
@@ -50,6 +53,10 @@ const unit=[[0,0],[1,0],[1,1],[0,1]];
 export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const face=returnFace(name,p,i);
   if(!face)return false;
+  if(name==='3座'){
+    threeWall({buf,lin,ground},p,i,base,top,compact);
+    return true;
+  }
   if(face==='common'){
     // Each pair shares one exact reversed edge. Use the higher parapet.
     if(name==='5座'||name==='6座'&&i===12){

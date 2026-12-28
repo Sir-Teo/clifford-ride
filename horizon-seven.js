@@ -13,8 +13,8 @@ const westOpenings=[[1.317,.456],[4.097,1.274],[6.976,1.228]];
 const openings=[[1.144,1.508],[3.015,.352],[4.372,1.046],[6.881,1.289]];
 // The front arcade and angled bays stand 6.2 m above the shared base.
 export const sevenDatum=19.05;
-function elevation({buf,lin},p,i,base,flip){
-  const [x,z]=p[i],[X,Z]=p[i+1],L=Math.hypot(X-x,Z-z),a=(X-x)/L,b=(Z-z)/L;
+export function wingElevation({buf,lin},p,i,base,flip){
+  const [x,z]=p[i],[X,Z]=p[(i+1)%p.length],L=Math.hypot(X-x,Z-z),a=(X-x)/L,b=(Z-z)/L;
   // Reverse the station on the opposite wing. Keep outward normals
   // and texture coordinates in ring order on either face.
   const u0=u=>flip?L-u:u;
@@ -38,7 +38,7 @@ function elevation({buf,lin},p,i,base,flip){
 // The arcade continues around the corner. A single vertical row of
 // narrow openings breaks the flat white wall facing the garden at 8.
 export function sevenWall(W,p,i,base,top,compact,part=i,flip=false){
-  const {x,z,L,pt,normal,window,panel,flat,orient}=elevation(W,p,i,base,flip);
+  const {x,z,L,pt,normal,window,panel,flat,orient}=wingElevation(W,p,i,base,flip);
   const high=top-base,crown=high-7.6,first=5*3.1;
   const sill=Math.min(W.ground(x,z),W.ground(...p[i+1]))-base-.44;
   if(part===7){
@@ -104,7 +104,7 @@ export function sevenDetail(W,p){
 
 export function wingDetail(W,p,i,base,part,flip,{opening,pipes=[2.254,2.459],projecting}={}){
   const {lin,box,fits}=W;
-  const {L,a,b,pt,panel,plain,window,flat,n,orient}=elevation(W,p,i,base,flip);
+  const {L,a,b,pt,panel,plain,window,flat,n,orient}=wingElevation(W,p,i,base,flip);
   const angle=Math.atan2(-b,a),beam=(u,y,d,w,h,l,c,m='plain')=>box(m,...pt(u,y,d),w,h,l,c,angle);
   const ac=(u,h,d)=>{
     beam(u,h-.428,d+.257,1.145,.122,.553,belt);

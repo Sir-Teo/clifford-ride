@@ -19,7 +19,20 @@ export function endWindows(edge,L,hi,{band,face,trim}){
     band(x,x+.61,y,y+.459,.368,light);
     for(let j=0;j<7;j++)face(x+.045,x+.511,y+.059+.052*j,y+.084+.052*j,.376,shade);
   }
-  if(edge===9){
+  if(edge===17){
+    // The broader cut-out of 1073 carries windows either side of a
+    // condenser shelf. Two pale downpipes follow the east return.
+    for(const u of [L-.61,L-.43,1.91])band(u-.049,u+.049,hi-.36,hi+18.67,.183,shade);
+    for(let f=0;f<6;f++){
+      const y=hi+3.1*f;
+      window(1.083,y+.756,1.194,1.528,panes[(f+2)%3],f<3);
+      window(L-1.65,y+.873,1.223,1.54,panes[(f+1)%3],f<3);
+      if(f<3)condenser(2.19,y+1.34);
+    }
+  }else if(edge===15){
+    condenser(.956,hi+2.73);
+    for(let f=0;f<4;f++)face(.06,L-.067,hi+f*4.65,hi+f*4.65+.027,.014,shade);
+  }else if(edge===9){
     // Two narrow columns tucked in the central recess. Keep a service
     // riser between the grilles and one near the south return.
     for(const u of [.055,L*.49])band(u-.039,u+.039,hi-.26,hi+18.67,.301,shade);

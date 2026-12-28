@@ -1,3 +1,4 @@
+import {qiCircleBay} from './qingyi-ring.js';
 import {vergeBay} from './qingyi-verge.js';
 import {junctionLift} from './qingyi-junction.js';
 import {entryApron,entryBay} from './qingyi-entry.js';
@@ -1045,6 +1046,7 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.qiCircle&&qiCircleBay(x,z))continue;
       if(W.D.qiVerge&&vergeBay(x,z))continue;
       if(W.D.qiJunction&&junctionLift(x,z))continue;
       if(W.D.qiEntry&&(entryApron(x,z)||entryBay(x,z)))continue;

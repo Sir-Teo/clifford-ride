@@ -1,5 +1,5 @@
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// The six blocks between the 青怡路 circle and 六街 gate and four on 一街.
+// The six blocks between the 青怡路 circle and 六街 gate and nine on 一街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -39,7 +39,7 @@ export function compactQingyi(W,tops){
   if(!allowed.size)return;
   const nearby=[];
   for(const {p,lo,top,st,floors} of tops){
-    if(!p.some(([x,z])=>x> -318&&x< -165&&(z> -310&&z< -186||z>19&&z<89)))continue;
+    if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }

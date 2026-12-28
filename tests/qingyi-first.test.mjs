@@ -19,17 +19,18 @@ function site(){
     cv:(w,h)=>[{width:w/4,height:h/4},context],tx:canvas=>new Texture(canvas),
     buf:m=>mesh[m]??=new W.Buf(),box:(...p)=>boxes.push(p)};
 }
-const first=[298,300,301,302];
+const first=[298,300,301,302,327,329,330,332,333];
+const east=roofs.filter(t=>t.p.some(([x])=>x> -310));
 
-test('一街 replaces exactly four surveyed five-floor roofs and shares the 六街 plate sheet',()=>{
+test('一街 replaces exactly nine surveyed five-floor roofs and shares the 六街 plate sheet',()=>{
   const s=site();
   compactQingyi(s,all);
   const ids=[...first,370,371,372,409,419,420];
   assert.deepEqual(s.tops.map(t=>t.bi),ids);
-  assert.deepEqual(s.text,ids.flatMap((bi,i)=>[i<4?'祈福青怡一街':'祈福青怡六街',data.buildings[bi][3].match(/\d+/)[0]]));
+  assert.deepEqual(s.text,ids.flatMap((bi,i)=>[i<first.length?'祈福青怡一街':'祈福青怡六街',data.buildings[bi][3].match(/\d+/)[0]]));
   const sheet=s.mats.qingyiNumber.map.image;
-  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[640,64,40]);
-  const plans=s.tops.slice(0,4);
+  assert.deepEqual([sheet.width,sheet.height,s.mesh.qingyiNumber.nv],[960,64,60]);
+  const plans=s.tops.slice(0,first.length);
   for(const t of plans){
     assert.deepEqual(t.p,W.pts(data.buildings[t.bi][4]));
     assert.equal(t.walkup.edge,t.qingyi.frontEdge);
@@ -41,14 +42,14 @@ test('一街 replaces exactly four surveyed five-floor roofs and shares the 六�
   assert.equal(changed.tops.length,0);
 });
 
-test('The lane reaches all four north porches. The new details stay inside the residential block',()=>{
+test('The lane reaches all nine north porches. The new details stay inside the residential block',()=>{
   const s=site();
   compactQingyi(s,roofs);
   const seen=new Set();
   for(const b of Object.values(s.mesh))for(let i=0;i<b.nv*3;i+=3){
     const [x,y,z]=b.P.subarray(i,i+3);
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-    assert.ok(x> -313&&x< -198&&z>36&&z<81);
+    assert.ok(x> -457&&x< -198&&z>36&&z<81);
     if(b!==s.mesh.lane&&b!==s.mesh.pave)continue;
     const h=y-W.ground(x,z);
     assert.ok([.05,.055,.088].some(v=>Math.abs(h-v)<.001));
@@ -56,7 +57,7 @@ test('The lane reaches all four north porches. The new details stay inside the r
       if(Math.abs(e.x-x)<1.1&&Math.abs(e.z+e.nz*e.depth-z)<.1)seen.add(bi);
     }
   }
-  assert.deepEqual([...seen],first);
+  assert.deepEqual([...seen].sort((a,b)=>a-b),first);
   for(const w of [...s.boxes,...s.fits]){
     const [,x,y,z]=w;
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
@@ -64,13 +65,17 @@ test('The lane reaches all four north porches. The new details stay inside the r
   const clear=W.D.items.filter(([x,z,k])=>x< -1980&&x> -3130&&z>360&&z<810&&
     atQingyiDoor({x:x/10,z:z/10,k}));
   assert.ok(clear.length&&clear.every(([, ,k])=>k===0||k===2));
-  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<14500);
-  assert.ok(s.fits.length<660);
+  const original=site();
+  compactQingyi(original,east);
+  assert.ok(Object.values(original.mesh).reduce((n,b)=>n+b.ni/3,0)<14500);
+  assert.ok(original.fits.length<660);
+  assert.ok(Object.values(s.mesh).reduce((n,b)=>n+b.ni/3,0)<34000);
+  assert.ok(s.fits.length<1600,s.fits.length.toString());
 });
 
 test('The bowed corner, three paired rear stacks and their gardens share their positions in both modes',()=>{
   const s=site(),full=site();
-  compactQingyi(s,roofs);
+  compactQingyi(s,east);
   qingyiDoorDetail(full,s.tops);
   const arc=qingluPlan(s.tops[0].p,s.tops[0]);
   assert.deepEqual(arc.filter(p=>p.curve).map(p=>p.edge),[22,23,24]);
@@ -97,4 +102,56 @@ test('The bowed corner, three paired rear stacks and their gardens share their p
   const stale=site();
   qingyiDoorDetail(stale,s.tops.map(t=>({...t,p:t.p.slice(1)})));
   assert.equal(stale.walls.length,0);
+});
+
+test('The five western galleries share their spans, screens and drying rails in both modes',async()=>{
+  const {firstRear}=await import('../qingyi-first.js');
+  const {entryApron}=await import('../qingyi-entry.js');
+  const model=site();
+  compactQingyi(model,roofs);
+  const west=model.tops.filter(t=>t.qingyi.cx< -320);
+  assert.deepEqual(west.map(t=>t.bi),[327,329,330,332,333]);
+  const lane=model.mesh.lane;
+  for(let j=0;j<=237;j++){
+    const x=-455+j,z=45-j*2.5/237;
+    let gap=Infinity;
+    for(let k=0;k<lane.nv;k++)gap=Math.min(gap,Math.hypot(lane.P[k*3]-x,lane.P[k*3+2]-z));
+    assert.ok(gap<1.06,[x,z,gap].join());
+  }
+  const full=site();
+  qingyiDoorDetail(full,west);
+  assert.equal(full.walls.length,5);
+  for(const t of west){
+    const plan=qingluPlan(t.p,t).filter(p=>p.gallery);
+    assert.equal(plan.length,1);
+    const {edge,cells}=plan[0],mid=cells.length/2;
+    assert.deepEqual(cells.flatMap((c,i)=>c==='balcony'?[i]:[]),[mid-1,mid]);
+    const [x,z]=t.p[edge],[X,Z]=t.p[(edge+1)%t.p.length],width=Math.hypot(X-x,Z-z);
+    const sample=site(),faces=[];
+    const quad=W.Buf.prototype.quad;
+    sample.buf('plain').quad=function(...args){
+      const [a,b,c,d,n]=args;
+      if(n[1]===-1&&Math.abs(a[1]-t.lo-2.885)<.001)faces.push([a,b,c,d]);
+      quad.apply(this,args);
+    };
+    firstRear(sample,t);
+    assert.equal(faces.length,10);
+    const depth=([u,,v])=>((v-z)*(X-x)-(u-x)*(Z-z))/width;
+    for(const [a,b,c,d] of faces){
+      assert.ok(depth(a)<-.09&&depth(b)<-.09);
+      assert.ok(depth(c)>1&&depth(d)>1);
+    }
+    assert.equal(sample.mesh.flowerRail.nv,10*4*4);
+    assert.ok(sample.mesh.cloth.nv>=6*8);
+    const [line]=sample.walls;
+    assert.ok(model.walls.some(w=>w.every((v,i)=>v===line[i])));
+    for(const [,u,y,v,w,h,d,,angle=0] of sample.boxes){
+      assert.ok(Number.isFinite(y)&&h>0&&w>0&&d>0);
+      for(const a of [-w/2,w/2])for(const b of [-d/2,d/2]){
+        const X=u+a*Math.cos(angle)+b*Math.sin(angle),Z=v-a*Math.sin(angle)+b*Math.cos(angle);
+        assert.ok(W.inside(estate,X,Z)&&W.roadGap(X,Z)>3.5);
+        assert.ok(!entryApron(X,Z));
+      }
+    }
+  }
 });
