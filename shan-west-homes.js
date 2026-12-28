@@ -1,6 +1,8 @@
 // Street-facing ends of apartment blocks in 山泉居. Shared white
 // garden walls, rainwater pipes and service cabinets. The full model
 // already has a recessed utility stack and individual condensers.
+import {hasShanFront} from './shan-fronts.js';
+import {dquPlants} from './dqu-plants.js';
 import {hupanEnv} from './hupan-kit.js';
 import {fitYue,yuePoint} from './yue-site.js';
 
@@ -11,12 +13,14 @@ const pitch=2.96;
 // on the lower windows. The outer tile cheeks have no regular windows.
 function service({block,quad,windowBay},s,straight){
   const a=s.width/2,b=s.depth/2,c=a-s.cut,h=s.well;
+  // For the stepped roofs match the full six-storey side parapet.
+  const stepped=hasShanFront(s),cap=stepped?pitch*s.levels+.32:21.33;
   const end=(l,r,lo,hi,c)=>quad('plain',[[a+.023,lo,r],[a+.023,lo,l],
     [a+.023,hi,l],[a+.023,hi,r]],c);
   for(const side of [-1,1]){
     const l=side>0?h:-b,r=side>0?b:-h;
-    end(l,r,.12,21.48,brick);
-    block(a+.097,s.foundation,side*(h+(b-h)*.36),.17,21.54-s.foundation,.19,'#e5d9cc');
+    end(l,r,.12,stepped?cap+.015:21.48,brick);
+    block(a+.097,s.foundation,side*(h+(b-h)*.36),.17,cap+(stepped?.50:.21)-s.foundation,.19,'#e5d9cc');
     // Thin horizontal tile joints. Flat faces avoid the broken shadow
     // cast by a row of protruding strips on the blank wall.
     for(let j=1;j<=6;j++){
@@ -24,7 +28,7 @@ function service({block,quad,windowBay},s,straight){
       const hi=j*pitch+.019,lo=hi-.034,d=a+.039;
       quad('white',[[d,lo,r],[d,lo,l],[d,hi,l],[d,hi,r]],'#c6c5ba');
     }
-    block(a-.042,21.33,(l+r)/2,.28,.175,r-l+.064,cream);
+    block(a-.042,cap,(l+r)/2,.28,stepped?.08:.175,r-l+.064,cream);
   }
   for(let i=0;i<6;i++){
     const y=i*pitch;
@@ -38,7 +42,13 @@ function service({block,quad,windowBay},s,straight){
       const z=d*(h-.344);
       block(a-.55,y+1.81,z,.96,.607,.494,'#dedbd0','metal');
       block(a-.566,y+1.88,z-d*.252,.726,.465,.03,dark,'metal');
-      for(let j=0;j<6;j++)block(a-.566,y+1.91+.073*j,z-d*.282,.727,.021,.029,steel,'metal');
+      // The narrow grille on each condenser needs only its front face.
+      for(let j=0;j<6;j++){
+        const y0=y+1.91+.073*j;
+        if(!stepped){block(a-.566,y0,z-d*.282,.727,.021,.029,steel,'metal');continue}
+        const at=(q,h)=>[a-.566-d*q,y0+h,z-d*.285];
+        quad('metal',[at(-.363,0),at(.363,0),at(.363,.021),at(-.363,.021)],steel);
+      }
       for(const k of [-1,1])block(a-.55+k*.33,y+1.74,z,.048,.07,.62,slate,'metal');
     }
   }
@@ -117,25 +127,37 @@ function screen({block,quad},u,b,y){
 }
 
 // Diagonal openwork below the light canopy at the north corner of 九街.
-function veranda({block,box,point},s,u,b,end,y){
+function veranda({block,box,point,ground},s,u,b,end,y){
   const v=end-.38,length=v-b;
+  // The private patio runs back to the room beneath the lattice.
+  // Both banks of posts land on its sides even on the cross slope.
+  const lo=Math.min(...[u-.12,u-3.27].flatMap(x=>[b,v].map(z=>ground(...yuePoint(s,x,z))-s.base)))-.32;
+  block(u-1.69,lo,(v+b)/2,3.14,y-lo-.125,length,'#d4cfc1');
+  block(u-1.69,y-.125,(v+b)/2,3.19,.125,length+.106,cream);
   for(let i=0;i<3;i++){
     const d=b+.17+(length-.32)*i/2;
-    block(u-.17,y,d,.111,1.69,.108,brick);
-    block(u-3.03,y,d,.111,1.69,.108,brick);
+    block(u-.17,y,d,.111,2.34,.108,brick);
+    block(u-3.03,y,d,.111,2.34,.108,brick);
   }
-  for(const x of [u-.17,u-3.03])block(x,y+1.64,(v+b)/2,.16,.134,length+.08,cream);
-  for(let i=0;i<10;i++)block(u-1.6,y+1.77,b+i*length/9,3.32,.082,.175,brick);
-  for(const h of [0,.84])block(u-.08,y+h,(b+v)/2,.097,.071,length,cream);
-  // Clip both diagonal runs to the rails. Pitch is measured along V.
-  const n=Math.ceil(length/.23),step=length/n;
-  for(let i=0;i<n+3;i++){
-    const l=Math.max(0,i-3)*step,r=Math.min(i+1,n)*step,h=.84*(r-l)/(4*step);
-    const middle=.84*((r+l)/(2*step)-i+3)/4;
-    for(const d of [-1,1]){
-      const cy=y+.42+d*(middle-.42);
-      box('metal',...point(u-.064,cy-.023,b+(r+l)/2),.047,.046,Math.hypot(h,r-l),brick,
-        Math.atan2(s.fx,s.fz),-d*Math.atan2(h,r-l));
+  for(const x of [u-.17,u-3.03])block(x,y+2.31,(v+b)/2,.16,.134,length+.08,cream);
+  for(let i=0;i<10;i++)block(u-1.6,y+2.44,b+i*length/9,3.32,.082,.175,brick);
+  const cut=b+length*.55;
+  for(const [start,stop,height] of [[b,cut,.84],[cut,v,.59]]){
+    for(const h of [0,height])block(u-.08,y+h,(start+stop)/2,.097,.071,stop-start,cream);
+    lattice(start,stop-start,height);
+  }
+  block(u-.076,y,cut,.086,.93,.073,brick);
+  function lattice(b,length,height){
+    // Clip both diagonal runs to the rails. Pitch is measured along V.
+    const n=Math.ceil(length/.23),step=length/n;
+    for(let i=0;i<n+3;i++){
+      const l=Math.max(0,i-3)*step,r=Math.min(i+1,n)*step,h=height*(r-l)/(4*step);
+      const middle=height*((r+l)/(2*step)-i+3)/4;
+      for(const d of [-1,1]){
+        const cy=y+height/2+d*(middle-height/2);
+        box('metal',...point(u-.064,cy-.023,b+(r+l)/2),.047,.046,Math.hypot(h,r-l),brick,
+          Math.atan2(s.fx,s.fz),-d*Math.atan2(h,r-l));
+      }
     }
   }
 }
@@ -164,7 +186,14 @@ function garden(local,s){
   local.quad('walkupIron',[[l,y-1,v],[a,y-1,v],[a,y-.06,v],[l,y-.06,v]],dark,
     [[0,0],[w,0],[w,1],[0,1]]);
   walls.push([...corner(end),...yuePoint(s,l,v)]);
-  if(s.index===35)screen(local,a,b,y+.17);
+  if(s.index===35){
+    screen(local,a,b,y+.17);
+    // A pair of pots on the tiled wall, beyond the grille on 八街.
+    for(const [i,v] of [3.48,4.43].entries())
+      dquPlants({...local,s:0,y:y+.168,d:0,w:.875,
+        point:(u,h,d)=>local.point(a+d,h,-b-v-u),dx:-s.fx,dz:-s.fz,
+        x:s.x,z:s.z,seed:s.seed+733*i});
+  }
   if(s.index===39)veranda(local,s,a,b,end,y+.17);
 }
 

@@ -1,5 +1,6 @@
-// Long apartment faces along 五街 and the stepped garden, 山泉居.
+// Long apartment faces along the western promenades, 山泉居.
 // See docs/shan-fronts.md for source photographs and limits on placement.
+import {southWindows} from './shan-casements.js';
 import {guardMaterial} from './yue-crescent.js';
 import {hupanEnv} from './hupan-kit.js';
 import {fitYue,yueApproach,yuePoint} from './yue-site.js';
@@ -8,7 +9,8 @@ import {dquPlants} from './dqu-plants.js';
 
 const pitch=2.96,deck=pitch*6;
 const chalk='#f3f1e8',rim='#bebdb6',metal='#e1e1db',stone='#b8b1a2';
-const selected=s=>s.row==='w3'||s.row==='w4'||s.row==='w5';
+const rows=new Set(['w3','w4','w5','w6','w7','w8','w9']);
+export const hasShanFront=s=>rows.has(s.row);
 const railUV=w=>[[0,0],[w,0],[w,1],[0,1]];
 
 // Match the three chords of the compact corner windows. Above the sixth
@@ -70,7 +72,7 @@ function entrance({ground,block,quad},s){
 
 // Keep every plan segment of the detailed gardens, including their
 // individual uphill steps. Gaps at the common stair stay fully open.
-export const shanWalls=s=>selected(s)?garden:undefined;
+export const shanWalls=s=>hasShanFront(s)?garden:undefined;
 function garden(local,s){
   for(const sign of [-1,1])beds(local,s,sign);
 }
@@ -172,7 +174,7 @@ function lowerShade({quad},s,side,sign,compact){
 }
 
 export function shanFront(local,s,compact=false){
-  if(!selected(s))return;
+  if(!hasShanFront(s))return;
   if(compact){
     guardMaterial(local);
     shanTerrace(local,s);
@@ -180,6 +182,7 @@ export function shanFront(local,s,compact=false){
     entrance(local,s);
     garden(local,s);
   }
+  if(s.row>='w6')southWindows(local,s,compact);
   for(const sign of [-1,1]){
     balconies(local,s,sign,compact);
     if((s.index+sign)%3===0)lowerShade(local,s,s.index%2?1:-1,sign,compact);
@@ -190,7 +193,7 @@ export function shanFront(local,s,compact=false){
 // roof table intact for navigation, reflections and the building index.
 export function compactShanFronts(env,blocks){
   const key=t=>t.p.flat().map(n=>Math.round(n*100)).join();
-  const sites=new Map(env.D.shan.sites.filter(selected).map(s=>[key(s),s]));
+  const sites=new Map(env.D.shan.sites.filter(hasShanFront).map(s=>[key(s),s]));
   for(let i=0;i<blocks.length;i++){
     const t=blocks[i];
     if(t.st!==1||t.floors!==7||t.p?.length!==46||Math.abs(t.top-t.lo-21.48)>.011)continue;

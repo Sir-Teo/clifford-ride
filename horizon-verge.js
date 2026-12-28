@@ -9,7 +9,7 @@ function yaw(s,t,pos){
   return Math.atan2(z-Z,X-x);
 }
 
-function fittings({solid,cyl,ground,box,beam,V},pos,lamps,bins){
+export function fittings({solid,cyl,ground,box,beam,V},pos,lamps,bins){
   const line=(p,q,w,c)=>beam('metal',V(...p),V(...q),w,w,c);
   for(const [s,t] of lamps){
     const [x,z]=pos(s,t),y=ground(x,z),[X,Z]=pos(s+.364,t);

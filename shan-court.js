@@ -1,3 +1,5 @@
+import {groveBlocked,groveLift} from './shan-grove-plan.js';
+import {grovePlants,makeGrove} from './shan-grove.js';
 import {makeStar,starShade} from './shan-star.js';
 import {circle,outer,bend,courtX} from './shan-star-plan.js';
 import {southBlocked,southLift} from './shan-south-plan.js';
@@ -28,10 +30,11 @@ export function courtBanks(){
       c:i%3?[1.32,1.48,.72]:[2.68,.75,1.07]});
   }
   for(const [x,z] of [[-1273,150.2],[-1256.8,149.7],[-1235.2,149.3],[-1220,150.2],
-    [-1293,156.1],[-1198,155.9],[-1302,169.5],[-1232,169.8]]){
+    [-1293,156.1],[-1198,155.9],[-1232,169.8]]){
     plants.push({x,z,k:1,s:.86});
     for(const d of [-1,1])plants.push({x:x+d*1.48,z:z+.75,k:2,s:1.18,c:[1.23,1.31,.78]});
   }
+  grovePlants(plants);
   starShade(plants);
   seventhShade(plants);
   return plants;
@@ -43,15 +46,14 @@ const benches=[-1292,-1199];
 const kerb=z=>Math.max(-1176.45,-1175.68-(z-160.5)*1.1/6.5);
 
 export function shanCourtBlocked({x,z,k,s=1}){
-  if(southBlocked(x,z,k,s))return true;
-  if(x< -1345||x> -1169||z<97||z>183)return false;
+  if(groveBlocked({x,z,k,s})||southBlocked(x,z,k,s))return true;
+  if(x< -1345||x> -1169||z<97||z>230)return false;
   // Keep mature crowns over the paving, but leave the walk clear at
   // trunk height. Do not cut through to parking on the outer drive.
   const m=k===4?3.4:k===2?s:k===0||k===1?.46*s:.42;
   if(Math.hypot(x-circle[0],z-circle[1])<outer+.16+m||
     (z>=110-m&&z<=131+m&&x>=-1333.2-m&&x<=-1323+m)||
     (z>107-m&&z<114&&Math.abs(x-circle[0])<2+m)||
-    (z>128-m&&z<161+m&&Math.abs(x+1308)<2.25+m)||
     (z>160.5-m&&z<165.5+m&&x> -1310-m&&x<kerb(Math.max(z,160.5))+m)||
     (z>151-m&&z<161&&x> -1277-m&&x< -1214+m)||
     (Math.abs(z-159.7)<.34+m&&benches.some(a=>Math.abs(x-a)<1.25+m))||
@@ -143,7 +145,10 @@ function crossing({at,quad,bar,box,walls}){
 }
 
 // Keep the rider on the same elevation as the visible promenade.
-export function courtLift(x,z){
+export function courtLift(x,z,ground){
+  if(x<-1302&&x>=-1324&&z>109&&z<132&&Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
+  const grove=groveLift(x,z,ground);
+  if(grove)return grove;
   const south=southLift(x,z);
   if(south)return south;
   if(x< -1333||x> -1175.6||z<107||z>166)return 0;
@@ -151,9 +156,7 @@ export function courtLift(x,z){
     const t=(z-151.5)/9;
     return .16+2.72*t*(1-t);
   }
-  if(Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
   if(z>=160.5&&z<=165.5&&x>=-1310&&x<=kerb(z)||
-    z>=128&&z<=160.5&&Math.abs(x+1308)<=2||
     z>=107.55&&z<=111&&Math.abs(x+1313)<=1.75||
     z>=126&&z<=140&&Math.abs(x-courtX-bend(z))<=1.37)return .16;
   return 0;
@@ -164,7 +167,7 @@ export function makeShanCourt(env,sites){
   const k=kit(env);
   const apron=(x,z)=>k.at(x+Math.max(0,x+1180)/3.55*(kerb(z)+1176.45),z);
   walk({...k,at:apron},[-1310,163],[-1176.45,163],5);
-  walk(k,[-1308,128],[-1308,160.5],4);
+  makeGrove(k);
   walk(k,[-1313,107.55],[-1313,111],3.5);
   walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
   makeStar(k);

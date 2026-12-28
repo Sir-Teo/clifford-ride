@@ -208,6 +208,7 @@ export {clamp,ground,pts,at};
 import {jinshanBank} from './jinshan-bank.js';
 import {mergeGrade,reservoirShelf} from './jinshan-cut.js';
 import {hongfuRoute} from './hongfu-route.js';
+import {driveCut} from './horizon-drive.js';
 import {garageRing} from './yihu-garage-plan.js';
 import {cutRamps,overCut} from './hongfu-cut.js';
 export let D, box, terr, metroSite, tunnel;
@@ -818,7 +819,7 @@ export function shadeRoots(terrain,items){
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
-  if(tunnel||D.yihuLink)cutRamps(g,tunnel,D.yihuLink&&garageRing);
+  if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut);
   if(compact)compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);

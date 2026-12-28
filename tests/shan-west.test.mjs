@@ -8,7 +8,8 @@ import {westWidth,westWalks} from '../shan-west-plan.js';
 import {shanSites,shanWalks} from '../shan-site.js';
 import {shanGardens,shanBlocked,shanLift} from '../shan-gardens.js';
 import {shanBays} from '../shan-parking.js';
-import {yuePoint} from '../yue-site.js';
+import {endHome} from '../shan-west-homes.js';
+import {fitYue,yuePoint} from '../yue-site.js';
 
 W.setData(data);
 W.prepRoads();
@@ -19,7 +20,7 @@ const gap=(p,[x,z,X,Z])=>seg(...p,[x,z],[X,Z])[0];
 function render(compact){
   const mesh={},walls=[],parts=[],words=[],sheets=[];
   const g=new Proxy({fillText:s=>words.push(s)},{get:(t,k)=>t[k]??(()=>{})});
-  const build={ground:W.ground,mats:{shanWeave:true},lin:W.lin,
+  const build={rng:W.rng,ground:W.ground,mats:{shanWeave:true},lin:W.lin,
     walls,box:(...a)=>parts.push(a),buf:k=>mesh[k]??=new W.Buf(),
     cv:(w,h)=>{sheets.push([w,h]);return [{},g]},tx:()=>null};
   const plants=makeShanWest(build,W.D.shan.sites,compact);
@@ -128,4 +129,58 @@ test('The woven paths and borders stay above every break in the existing grade',
     }
   }
   assert.ok(count>850);
+});
+
+test('Stepped front parapets follow the sixth slab, including the earlier pair beside 五街 and 七街',()=>{
+  const district=W.pts(data.zones[4][3]);
+  for(const index of [14,23,29,35,39,43]){
+    const s=fitYue(shanSites[index],W.ground);
+    const parts=[],mesh={};
+    endHome({ground:W.ground,lin:W.lin,rng:W.rng,walls:[],
+      box:(...q)=>parts.push(q),buf:k=>mesh[k]??=new W.Buf()},s,true);
+    const check=(x,y,z)=>{
+      assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),[x,z].join());
+      assert.ok(y<=s.base+17.76+.821,[index,y-s.base].join());
+    };
+    for(const b of Object.values(mesh))for(let i=0;i<b.nv;i++)
+      check(...b.P.subarray(i*3,i*3+3));
+    for(const [,x,y,z,w,h,d,,t=0,p=0] of parts){
+      for(const i of [-w/2,w/2])for(const j of [-h/2,h/2])for(const k of [-d/2,d/2]){
+        const v=j*Math.sin(p)+k*Math.cos(p);
+        check(x+i*Math.cos(t)+v*Math.sin(t),y+h/2+j*Math.cos(p)-k*Math.sin(p),z-i*Math.sin(t)+v*Math.cos(t));
+      }
+    }
+    const coping=parts.filter(([,x,y,z,w,h])=>w===.28&&h===.08);
+    assert.equal(coping.length,2);
+    assert.ok(coping.every(p=>Math.abs(p[2]-s.base-18.08)<1e-8));
+    if(index===35)assert.ok(mesh.dquFoliage.nv>=336);
+    if(index!==39)continue;
+    const posts=parts.filter(p=>p[4]===.111&&p[6]===.108);
+    assert.equal(posts.length,6);
+    const slab=parts.find(p=>p[4]===3.19&&p[5]===.125);
+    assert.ok(posts.every(p=>p[2]===slab[2]+slab[5]));
+    const diagonals=parts.filter(p=>p[4]===.047&&p[5]===.046);
+    const falls=new Set(diagonals.map(p=>Math.abs(p[9]).toFixed(4)));
+    assert.equal(falls.size,2);
+  }
+});
+
+test('The two patios face ten re-sited shrubs clear of the new foundations',()=>{
+  const beds=shanGardens(shanSites,W.roads,W.D.items);
+  for(const [i,n] of [[29,3],[39,7]]){
+    const s=shanSites[i];
+    for(const t of beds){
+      if(t.k!==2)continue;
+      const x=t.x-s.x,z=t.z-s.z,u=x*s.fz-z*s.fx,v=x*s.fx+z*s.fz;
+      if(u<1.75||u>(i===29?5.82:10.97)||v<=s.depth/2)continue;
+      assert.ok(v>s.sill+1.57);
+    }
+    for(let j=0;j<n;j++){
+      const [x,z]=yuePoint(s,4.33+1.28*j,14.14+.15*Math.sin(j*2.9));
+      const plant=beds.find(t=>t.x===x&&t.z===z&&t.k===2);
+      assert.ok(plant&&beds.every(t=>t===plant||Math.hypot(t.x-x,t.z-z)>1.15));
+      for(const dx of [-plant.s,plant.s])for(const dz of [-plant.s,plant.s])
+        assert.ok(W.inside(estate,x+dx,z+dz)&&W.inside(W.pts(data.zones[4][3]),x+dx,z+dz));
+    }
+  }
 });

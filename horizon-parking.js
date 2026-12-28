@@ -1,6 +1,7 @@
 // Inside Tianhu alongside 1 to 3, then 5 and 6 on the way to the
 // south gate. Both shoulders use the mapped road station and measure
 // offsets towards the garden fence. See docs/horizon-parking.md.
+import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -73,6 +74,7 @@ export function parkLift(x,z){
   if(!p)return 0;
   const [s,t]=p,{rows,gaps,walkStart,walkEnd}=profile(s);
   if(t<=-2.256&&t>=-3.586&&s>=walkStart&&s<=walkEnd){
+    if(s>=breakStart&&s<=breakEnd)return 0;
     if(gaps.some(([a,b])=>s>=a&&s<=b))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
     return t>=-2.474?.211:.191;
   }
@@ -89,6 +91,7 @@ export function parkCut(x,z,i){
 }
 export function parkClears({x,z,k}){
   if(k>2)return false;
+  if(westCourtClear(x,z))return true;
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
@@ -165,6 +168,11 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
     }
   }
   function walk(a,b){
+    if(a<breakStart&&b>breakEnd){
+      walk(a,breakStart);
+      walk(breakEnd,b);
+      return;
+    }
     ribbon(a,b,-3.586,-3.022,.191,.191,'lane',[.505,.412,.344]);
     ribbon(a,b,-3.022,-2.474,.191,.191,'lane',[.543,.459,.379]);
     ribbon(a,b,-2.474,-2.256,.211,.211,'plain',rim);

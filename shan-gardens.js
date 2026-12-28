@@ -5,6 +5,7 @@ import {westWalks,westWidth} from './shan-west-plan.js';
 import {noticeClear,noticeLift} from './shan-notices.js';
 // Spring Garden has parallel alleys between pairs of apartment rows
 // and a larger pedestrian court between the two broad western rows.
+import {yuePoint} from './yue-site.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
 import {ancillaryBlocked} from './shan-ancillary.js';
 import {shanBays,shanReplaced,shanParkingLift} from './shan-parking.js';
@@ -35,6 +36,20 @@ export function shanGardens(sites,roads,items){
     if(t.x> -1180&&t.x< -1179&&t.z>63&&t.z<64)t.x+=1.03;
     if(t.x> -1175&&t.x< -1174&&t.z>342&&t.z<343)t.x+=1.12;
   }
+  // Continue the two outer shrub lines around the ends of the private
+  // terraces. Only move the roots that the new patio slabs would bury.
+  for(const [index,span] of [[29,5.98],[39,10.97]]){
+    const s=sites[index];
+    if(!s||s.source!==(index===29?5455:5465))continue;
+    const under=beds.filter(t=>{
+      if(t.k!==2)return false;
+      const x=t.x-s.x,z=t.z-s.z,u=x*s.fz-z*s.fx,v=x*s.fx+z*s.fz;
+      return u>2.44&&u<span&&v>s.depth/2&&v<s.sill+1.57;
+    });
+    under.sort((a,b)=>a.x-b.x).forEach((t,j)=>{
+      [t.x,t.z]=yuePoint(s,4.33+1.28*j,14.14+.15*Math.sin(j*2.9));
+    });
+  }
   return beds;
 }
 
@@ -46,5 +61,5 @@ export function shanLift(x,z,sites,ground){
     if(Math.abs(z-w.z)>width+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }
-  return courtLift(x,z)||(ground?northLift(x,z,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
+  return courtLift(x,z,ground)||(ground?northLift(x,z,ground)||shanParkingLift(x,z,ground)||noticeLift(x,z,ground)||shanParkLift(x,z,ground)||shanApproachLift(x,z,sites,ground):0);
 }

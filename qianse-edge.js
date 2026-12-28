@@ -70,7 +70,7 @@ function glazedTiles({cv,tx,mats,rng}){
   mats.parkTiles=new MeshStandardMaterial({map,side:DoubleSide,roughness:.83,vertexColors:true});
 }
 
-function lantern({ground,box,cyl,ball,solid},z){
+export function gardenLantern({ground,box,cyl,ball,solid},z){
   const x=eastKerb(z)-.32,y=ground(x,z)+.19,iron='#28312b';
   cyl('metal',x,y-.12,z,.073,2.91,iron,10,.044);
   cyl('metal',x,y-.058,z,.127,.21,'#6b6453',12,.108);
@@ -146,7 +146,7 @@ export function gardenWall(W){
       box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
     }
   }
-  for(const z of clusters)lantern(W,z);
+  for(const z of clusters)gardenLantern(W,z);
   for(const z of bins)refuse(W,z);
   latticeEntrance(W);
   shelter(W);

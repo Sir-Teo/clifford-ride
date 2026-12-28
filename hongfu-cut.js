@@ -54,11 +54,11 @@ function subtract(poly,sides){
 
 export const overCut=(x,X,z,Z)=>x<770&&X>374&&z< -598&&Z> -1504;
 
-export function cutRamps(g,route,garage){
-  // One terrain pass for the two disjoint sites. Batches of road
+export function cutRamps(g,route,...garages){
+  // One terrain pass for the disjoint sites. Batches of road
   // geometry receive only the original Hongfu ramp cuts.
-  const cuts=route?(route.cuts??=openings(route)):[],site=garage&&opening(garage);
-  const localCut=site&&[site],idx=g.index.array,P=g.attributes.position.array;
+  const cuts=route?(route.cuts??=openings(route)):[];
+  const localCut=garages.filter(Boolean).map(opening),idx=g.index.array,P=g.attributes.position.array;
   const attrs=Object.entries(g.attributes),extra=[],added=[];
   const vertex=i=>{
     const point=[];
@@ -71,7 +71,11 @@ export function cutRamps(g,route,garage){
     const x=Math.min(P[a],P[b],P[c]),X=Math.max(P[a],P[b],P[c]);
     const z=Math.min(P[a+2],P[b+2],P[c+2]),Z=Math.max(P[a+2],P[b+2],P[c+2]);
     let fragments;
-    const local=site&&x<site.X&&X>site.x&&z<site.Z&&Z>site.z;
+    let local=false;
+    for(let j=0;j<localCut.length;j++){
+      const site=localCut[j];
+      if(x<site.X&&X>site.x&&z<site.Z&&Z>site.z){local=true;break}
+    }
     if(local||overCut(x,X,z,Z)){
       for(const cut of local?localCut:cuts){
         if(x>=cut.X||X<=cut.x||z>=cut.Z||Z<=cut.z)continue;
