@@ -30,7 +30,7 @@ test('all and only the 160 mapped zone 7 blocks match across the full export',()
   assert.equal(sites.filter(s=>s.cz<130&&s.group==='diewu').length,8);
   for(const [key,n] of Object.entries({rect:0,twin:45,notched:43,deep:41,wide:27}))
     assert.equal(sites.filter(s=>s.shape===key).length,n);
-  assert.equal(sites.filter(s=>s.frontEdges.length===2&&s.shape==='twin').length,25);
+  assert.equal(sites.filter(s=>s.frontEdges.length===2&&s.shape==='twin').length,22);
 });
 
 test('each frontage faces its mapped lane, including curved and unnamed approaches',()=>{

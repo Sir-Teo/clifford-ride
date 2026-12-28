@@ -71,7 +71,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         // The 2.2–2.3 m stair slots have a narrower, inset porch.
         // The outside wings stay clear of the entire 1.88 m path.
         if(sitePlan.inset)entry.inset=true;
-        // The easternmost 2.30 m recess on 康怡一街 is slightly
+        // The 2.30 m recess at the last west block is slightly
         // skewed. Check the full 1.88 m walk plus 1 cm on either side.
         const half=sitePlan.firstRow===950?.95:entry.inset?1.04:1.35;
         if(width<(entry.inset?2.19:2.65)||walls.some(q=>obstructed(q.p,entry,half,2.45)))continue;

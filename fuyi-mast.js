@@ -1,0 +1,79 @@
+import {courtTower,courtBeds} from './fuyi-court.js';
+import {latticeFrame} from './fuyi-fittings.js';
+import {trafficDisc} from './garden-traffic.js';
+
+// The concrete surround is visible below the alternating bands of the
+// tower. Reuse the tapered frame from farther north on this same road.
+function mast(W){
+  const {box,solid,ground}=W,[x,z]=courtTower,y=ground(x,z);
+  latticeFrame(W,x,z);
+  for(const s of [-1,1]){
+    const a=x+s*2.81,b=z+s*3.14;
+    box('plain',a,y-.11,z,.141,1.08,6.4,'#756f62');
+    box('plain',x,y-.11,b,5.56,1.08,.143,'#817b6f');
+    box('plain',a,y+.97,z,.163,.04,6.43,'#aa9e88');
+    box('plain',x,y+.97,b,5.6,.04,.16,'#aa9e88');
+    for(const u of [-2,-1,0,1,2])box('metal',a+s*.07,y+.383,z+u,.024,.053,.062,'#444641');
+    for(const end of [-1,1]){
+      const v=x+s*2.14,w=z+end*2.14;
+      box('white',v,y+.05,w,.767,1.12,.767,'#e3dbcc');
+      box('metal',v,y+1.17,w,.68,.174,.68,'#94383c');
+    }
+  }
+  solid(x,z,5.79,6.46);
+  // The green trace in the recent aerials broadens around the mast.
+  for(const d of [-4.8,4.52]){
+    box('hedge',x,y+.07,z+d,4.73,.546,2.28,[.62,.78,.35]);
+    for(const t of [-1,1])box('hedge',x+t*1.31,y+.49,z+d,.974,.703,.972,[.31,.51,.23]);
+    solid(x,z+d,4.73,2.28);
+  }
+}
+
+function booth({box,ground,cyl,solid}){
+  // Viewed from the east the shutter is drawn back to the left of
+  // the entrance. A fire extinguisher sits just inside the sill.
+  const x=-503.29,z=109.82,y=ground(x,z)+.195,ivory='#e8e3db';
+  const panel=(u,h,v,w,H,d,c=ivory,key='white')=>box(key,x+u,y+h,z+v,w,H,d,c);
+  panel(0,-.19,0,1.94,.267,1.77,'#a39985','plain');
+  panel(0,2.28,0,1.98,.137,1.8,'#b8b2a6','plain');
+  panel(0,2.42,0,1.85,.092,1.68);
+  for(const end of [-1,1]){
+    panel(.856*end,0,0,.065,.959,1.51);
+    panel(.856*end,.956,0,.044,1.29,1.5,'#545e59','metal');
+    for(const v of [-.752,0,.752])panel(.856*end,0,v,.082,2.29,.077);
+    for(const h of [.948,2.176])panel(.856*end,h,0,.083,.08,1.52);
+    panel(.453*end,0,-.736,.79,2.28,.054);
+  }
+  panel(-.04,0,-.71,.078,2.28,.083);
+  panel(-.627,0,.735,.43,2.24,.08);
+  panel(-.8,0,.883,.661,2.152,.052);
+  panel(-.8,.93,.913,.46,.958,.014,'#575955','metal');
+  panel(.544,0,.775,.62,.936,.072);
+  panel(.544,.94,.761,.61,1.22,.039,'#64716f','metal');
+  for(const u of [.202,.552,.849])panel(u,.86,.8,.055,1.43,.047);
+  cyl('metal',x+.059,y+.074,z+.487,.092,.43,'#b93631',8);
+  panel(.047,.503,.482,.134,.06,.05,'#393939','metal');
+  solid(x,z,2.14,1.81);
+}
+
+export function courtFurniture(W){
+  mast(W);
+  courtBeds(W);
+  booth(W);
+  const {box,cyl,ground,solid,sign}=W;
+  const x=-499.76,z=122.94,y=ground(x,z)+.17;
+  cyl('metal',x,y-.18,z,.048,2.69,'#328865',9);
+  solid(x,z,.139,.139);
+  const at=trafficDisc(W,x,y+2.27,z-.074,Math.PI,.378,'#255db0');
+  box('white',...at(0,-.219,.022),.095,.421,.008,'#f1eee8');
+  for(const s of [-1,1])box('white',...at(s*.075,.05,.024),.078,.213,.009,'#f1eee8',Math.PI,0,s*.755);
+  const a=-501.52,b=122.77,h=ground(a,b);
+  cyl('metal',a,h-.06,b,.04,2.25,'#757d76',8);
+  box('metal',a,h+1.91,b,.65,.655,.051,'#918f88',1.76);
+  sign('P',a+.034,h+2.24,b-.006,1.76,.644,.644,{bg:'#184477',fg:'#fffcf1',streetPlate:true});
+  solid(a,b,.13,.13);
+  // Thin westbound arrow on the turn into the one-way court.
+  const X=-500.52,Z=116.43,Y=ground(X,Z);
+  box('white',X,Y+.164,Z,1.61,.009,.224,'#e2dfce',.096);
+  for(const s of [-1,1])box('white',X-.519,Y+.165,Z+.05+s*.191,.653,.009,.195,'#e2dfce',.096-s*.659);
+}

@@ -7,6 +7,12 @@ export function schoolTurn(roads){
     s?.n==='福怡路'&&s.one===1&&s.w===9.4&&s.p[13]?.join()==='-492.9,88.9';
 }
 
+export const courtStripes=[[649,976.94],[224,735.702]];
+export function courtRoads(roads){
+  return schoolTurn(roads)&&roads[649].p[14]?.join()==='-492.9,115.7'&&
+    northTurn(roads[224])&&roads[461]?.p[0]?.join()==='-492.9,115.7';
+}
+
 // Survey anchors for the paired median openings south of 鸿福路.
 export function fuyiSouth(roads){
   const east=roads?.[224],west=roads?.[649];
@@ -17,6 +23,16 @@ export function fuyiSouth(roads){
 
 export function fuyiCrossings(roads,crossings){
   if(!fuyiSouth(roads))return;
+  if(courtRoads(roads)){
+    // A westbound arrow occupies the mouth of the gate drive. The
+    // photographed pair of crossings is on the main carriageways.
+    const drive=roads[461],sites=crossings.get(drive);
+    if(sites?.[0]===9.7)crossings.set(drive,sites.slice(1));
+    for(const [i,d] of courtStripes){
+      const r=roads[i];
+      crossings.set(r,[...crossings.get(r)??[],d]);
+    }
+  }
   for(const [road,i] of [[roads[224],5],[roads[649],11]]){
     const ds=[...(crossings.get(road)??[])];
     if(northTurn(road)&&roads[6]?.p[3]?.join()==='-476.9,90.2')ds.push(northZebra);

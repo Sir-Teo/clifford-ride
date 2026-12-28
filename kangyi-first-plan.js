@@ -43,17 +43,22 @@ export function gatePlan(D){
   return count===moves.length?{...D,kangyiFirst:true,items}:D;
 }
 
-// Measured stair slots facing 康怡一街. The first two are square to
-// the drive. The last back wall is skewed within its parallel returns.
+// Stair slots facing 康怡一街. Open only the matching side of the
+// kerb. The eastern end of the street is 2.3 m farther north.
 const slots=[
   [951,-421.7,820.2,-423.9,820.2,-429.8,832.1],
   [952,-400.8,819.9,-403,819.9,-408.9,831.8],
-  [950,-379.3,819.6,-381.6,819.7,-387.5,831.6]
+  [950,-379.3,819.6,-381.6,819.7,-387.5,831.6],
+  [954,-221.5,819,-223.8,819.1,-229.7,831],
+  [955,-200.6,818.7,-202.9,818.8,-208.8,830.7],
+  [953,-179.1,818.5,-181.4,818.5,-187.3,830.5]
 ];
 export function firstRowHome(i,p){
   if(i!==494||p.length!==24)return;
   return slots.find(([,x,z,a,b,u,v])=>p[0][0]===x&&p[0][1]===z&&
     p[1][0]===a&&p[1][1]===b&&p[12][0]===u&&p[12][1]===v)?.[0];
 }
-export const firstOpening=(x,z)=>z>813.23&&z<814.52&&
-  slots.some(([,a,,b])=>Math.abs(x-(a+b)/2)<1.3);
+export function firstOpening(x,z){
+  const d=z-(812-(x+452.1)*2.3/301.5);
+  return d>1.77&&d<2.91&&slots.some(([,a,,b])=>Math.abs(x-(a+b)/2)<1.3);
+}

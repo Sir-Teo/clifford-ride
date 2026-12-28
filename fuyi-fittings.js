@@ -7,10 +7,17 @@ const stations=[-747.6,-531.5,-318.6];
 const median=z=>-487.05+(z+694)*.0026;
 export const underFuyiFrame=(x,z)=>Math.abs(x-median(z))<3&&stations.some((t,i)=>i>0&&Math.abs(z-t)<5.6);
 
-function members(batch){
+function members(batch,striped=false){
   // Three-sided rods with radial normals. Use the common batch directly
   // so long thin members remain visible beyond the shop trim distance.
-  return function rod(a,b,r,tone){
+  return function rod(a,b,r,tone,band=0){
+    if(striped&&band){
+      const p=t=>a.map((u,j)=>u+t*(b[j]-u));
+      for(let i=0;i<band;i++)
+        rod(p(i/band),p((i+1)/band),r,i%2?[.66,.625,.573]:[.248,.044,.051]);
+      return;
+    }
+    const rgb=Array.isArray(tone)?tone:[tone*.92,tone,tone*1.04];
     const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy,dz);
     const h=Math.hypot(dx,dz),u=h?dz/h:1,v=h?-dx/h:0;
     const k=batch.nv;
@@ -18,7 +25,7 @@ function members(batch){
       const c=Math.cos(i*2*Math.PI/3),s=Math.sin(i*2*Math.PI/3);
       const X=u*c+dy*v*s/l,Y=(dz*u-dx*v)*s/l,Z=v*c-dy*u*s/l;
       for(const [x,y,z] of [a,b]){
-        batch.v(x+r*X,y+r*Y,z+r*Z,X,Y,Z,0,0,tone*.92,tone,tone*1.04);
+        batch.v(x+r*X,y+r*Y,z+r*Z,X,Y,Z,0,0,...rgb);
       }
     }
     for(let i=0;i<6;i+=2){
@@ -28,8 +35,12 @@ function members(batch){
   };
 }
 
-function frame({box,ground,walls},rod,z){
-  const x=median(z),y=ground(x,z);
+export function latticeFrame(W,x,z){
+  frame(W,members(W.buf('metal',x,z),true),z,x);
+}
+
+function frame({box,ground,walls},rod,z,x=median(z)){
+  const y=ground(x,z);
   const ridge=[[0,2.14],[3,1.98],[6.1,1.8],[9.2,1.62],[12.3,1.38],[15.4,1.18],
     [18.5,1.12],[21.6,1.05],[24.7,.98],[27.8,.9],[30.9,.81],[34,.67]];
   const corners=[[1,1],[-1,1],[-1,-1],[1,-1]];
@@ -48,10 +59,11 @@ function frame({box,ground,walls},rod,z){
     }
     for(let i=1;i<ridge.length;i++){
       const p=at(i-1,j),q=at(i,j),r=at(i-1,j+1),s=at(i,j+1);
-      rod(p,q,.096,.13);
-      rod(q,s,.063,.127);
-      rod(p,s,.047,.106);
-      rod(r,q,.047,.102);
+      const bands=i===1?5:0;
+      rod(p,q,.096,.13,bands);
+      rod(q,s,.063,.127,i===1?1:0);
+      rod(p,s,.047,.106,bands);
+      rod(r,q,.047,.102,bands);
     }
   }
   const ends=[];

@@ -1,6 +1,6 @@
 // South elevations seen from the May panoramas. The two outer air
-// conditioning returns and the rail in front of 950–952 are modelled
-// independently of the three inset stairs on the opposite side.
+// conditioning returns and garden rails at both ends of the street
+// are modelled independently of the stairs on the opposite side.
 import {firstRowHome} from './kangyi-first-plan.js';
 
 const iron=[.035,.042,.041],grey=[.323,.323,.294];
@@ -75,7 +75,8 @@ export function southernTrim(i,bi,L,hi,{band,face,trim}){
   }
 }
 
-export function southernRail({D,pts,box,ball,buf,ground,walls}){
+export function southernRail(W){
+  const {D,pts,box,ball,ground}=W;
   if(!D.kangyiFirst||![951,952,950].every(i=>D.buildings[i]&&firstRowHome(494,pts(D.buildings[i][4]))===i))return;
   // Meet the last gate pier. Sloping cap and lower plinth follow the
   // terrain while each post stays vertical. Stop at the break before
@@ -94,19 +95,36 @@ export function southernRail({D,pts,box,ball,buf,ground,walls}){
     const z=835.08-(x+433.39)*.011;
     return [x,ground(x,z)+.68,z];
   };
-  for(let i=1;i<posts.length;i++){
-    const [a,b,c]=pier(posts[i-1]),[x,y,z]=pier(posts[i]);
-    const L=Math.hypot(x-a,z-c),tan=(y-b)/L,ang=Math.atan2(c-z,x-a);
-    const cream='#e4e3d6',stone='#c8c3b4';
+  southernPanels(W,posts.map(pier));
+}
+
+// Both court boundaries share the same post profile. In the western
+// court the drive supplies the first pier. In the east the final post
+// already belongs to the fence on the avenue.
+export function southernPanels({box,buf,ground,walls},posts,east=false){
+  const cream='#e4e3d6',stone='#c8c3b4';
+  function pier(x,y,z){
     box('plain',x,y-.929,z,.389,1.248,.389,stone);
     box('plain',x,y+.265,z,.314,1.402,.314,cream);
     box('plain',x,y+1.609,z,.407,.096,.407,stone);
     box('plain',x,y+1.707,z,.456,.084,.456,cream);
     box('metal',x,y+1.791,z,.395,.048,.395,'#635f55');
+  }
+  if(east)pier(...posts[0]);
+  for(let i=1;i<posts.length;i++){
+    const [a,b,c]=posts[i-1],[x,y,z]=posts[i];
+    if(!east||i<posts.length-1)pier(x,y,z);
+    const L=Math.hypot(x-a,z-c),tan=(y-b)/L,ang=Math.atan2(c-z,x-a);
     const run=(h,H,d,col)=>box('plain',(x+a)/2,(y+b)/2+h,(z+c)/2,
       (L-.308)*Math.hypot(1,tan),H,d,col,ang,0,Math.atan(tan));
     run(-1.035,1.084,.228,cream);
     run(.049,.086,.301,stone);
+    const screen=east&&i<=2;
+    if(screen){
+      const u=(x+a)/2+(z-c)*.067/L,v=(z+c)/2-(x-a)*.067/L;
+      box('metal',u,(y+b)/2+.139,v,(L-.298)*Math.hypot(1,tan),1.237,.02,
+        i===1?'#087263':'#095e56',ang,0,Math.atan(tan));
+    }
     const m=buf('metal',x,z),n=Math.round((L-.31)/.18);
     const point=(s,t)=>[a+(x-a)*s/L,b+(y-b)*s/L+t,c+(z-c)*s/L];
     const grille=(l,r,h,H)=>m.quad(point(l,h),point(r,h),point(r,H),point(l,H),
@@ -115,11 +133,17 @@ export function southernRail({D,pts,box,ball,buf,ground,walls}){
     for(let j=0;j<n;j++){
       const u=.155+(L-.31)*(j+.5)/n;
       grille(u-.014,u+.014,.125,1.543);
-      if(j%4===2)grille(u-.037,u+.037,.704,.773);
+      if(j%4===2){
+        if(screen){
+          const [X,Y,Z]=point(u,.716);
+          box('metal',X,Y,Z+.028,.076,.076,.037,'#ae8d41',ang,0,.785);
+        }else grille(u-.037,u+.037,.704,.773);
+      }
     }
     walls.push([a,c,x,z]);
+    if(L<1.4)continue;
     for(let j=0;j<5;j++){
-      const u=a+(x-a)*(j+.5)/5,v=c+(z-c)*(j+.5)/5+.53;
+      const u=a+(x-a)*(j+.5)/5-(z-c)*.53/L,v=c+(z-c)*(j+.5)/5+(x-a)*.53/L;
       box('hedge',u,ground(u,v)-.168,v,L*.201,.646+.063*((i+j)%3),.663,'#587343',ang);
     }
   }

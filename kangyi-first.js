@@ -1,5 +1,6 @@
 // South end of the internal drive. No gate leaf crosses the lane.
 // The cabinet and pickets are distinct from the taller louvred roof.
+import {easternRail} from './kangyi-screens.js';
 import {southernRail} from './kangyi-southern.js';
 import {hupanEnv} from './hupan-kit.js';
 import {gateRing,gateRoof,west,east,north,south,entry} from './kangyi-first-plan.js';
@@ -167,5 +168,6 @@ export function kangyiFirst(W){
   building(W,gateRoof(W.ground));
   ironwork(W);
   southernRail(W);
+  easternRail(W);
   cabinet(W);
 }

@@ -1,6 +1,7 @@
 // Only the nine residential outlines south of 康怡三街. The last east
 // footprint is the short grille building, handled by kangyi-ends.js.
 // The two corners and vertex count use the oriented, metre-scale ring.
+import {firstRowHome} from './kangyi-first-plan.js';
 import {northCourt} from './kangyi-north.js';
 const row=[
   [961,24,-441.7,658.2,-439.5,658.2],[962,24,-418.4,657.8,-416.1,657.8],
@@ -26,6 +27,15 @@ export function thirdThreshold(p,edge){
 export function gardenFront(p,e){
   const {x,z,nx,nz,bay,width,depth,edge}=e;
   if(e.inset){
+    // At the eastern end of First Street the short diagonal sill
+    // differs from the 14 m line between the projecting wings. Keep
+    // the gate centred on the path, then follow the outer wall.
+    if(edge===0&&firstRowHome(494,p)>=953){
+      const u=p[3][0]-p[22][0],v=p[3][1]-p[22][1],L=Math.hypot(u,v);
+      const gap=((p[2][1]+p[23][1])/2-z)/nz,X=x+gap*nx;
+      return {...e,x:X,z:z+gap*nz,dx:u/L,dz:v/L,nx:-v/L,nz:u/L,depth:depth-gap,
+        sides:[p[22][0]-X-.26,X-p[3][0]-.26],probe:1.62};
+    }
     const gap=Math.abs(z-p[(edge+2)%24][1]);
     return {...e,x:x+gap*nx,z:z+gap*nz,depth:depth-gap,
       sides:[Math.abs(p[(edge+22)%24][0]-x)-.26,Math.abs(x-p[(edge+3)%24][0])-.26]};

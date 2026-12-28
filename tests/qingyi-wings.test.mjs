@@ -24,9 +24,9 @@ function site(){
 const compact=site();
 compactQingyi(compact,all.filter(t=>rings.some(p=>p.join()===t.p.join())));
 
-test('only the six identified pairs match, all behind the gate and wholly inside 青怡居',()=>{
+test('six northern pairs and the five 青怡路 court ends match inside 青怡居',()=>{
   const picked=data.buildings.flatMap((b,i)=>wingStart(W.pts(b[4]),qingyiSite(b,W.roads))?[i]:[]);
-  assert.deepEqual(picked,ids);
+  assert.deepEqual(picked,[310,313,317,336,345,...ids]);
   assert.deepEqual(compact.tops.map(t=>t.bi),ids);
   assert.deepEqual(compact.text,['祈福青怡七街','16','祈福青怡八街','16','祈福青怡七街','11',
     '祈福青怡八街','9','祈福青怡八街','12','祈福青怡九街','9']);

@@ -1,4 +1,4 @@
-// Restore the two housing rows by 康怡三街 and the west end of 康怡一街.
+// Restore the two housing rows by 康怡三街 and both ends of 康怡一街.
 // Let the same door planner handle changes to the terrain or a new tree.
 // A different footprint or floor count keeps its generic shell.
 import {diewuSite} from './diewu-site.js';

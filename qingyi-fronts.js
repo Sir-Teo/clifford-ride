@@ -1,6 +1,7 @@
+import {addCourtRings,courtReturn,longHood} from './qingyi-courts.js';
 import {atTwelve,wingStart,twelvePorch,galleryInset} from './qingyi-twelve.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街, three on 七街, four on 八街 and one on 九街.
+// Gate, circle and interior 青怡居 housing, including the two courts.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -38,6 +39,7 @@ function frontageRings({D,inside,pts,roads}){
     allowed.set(p.join(),address);
     allowed.set(p.reverse().join(),address);
   }
+  if(D.qiBays)addCourtRings({D,inside,pts,roads},allowed);
   return allowed;
 }
 
@@ -51,14 +53,20 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
        W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
        W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296||
        W.D.qiTurn&&x> -351&&x< -279&&z> -431&&z< -372||
-       W.D.qiTurn&&x> -307&&x< -280&&z> -469&&z< -447)))continue;
+       W.D.qiTurn&&x> -307&&x< -280&&z> -469&&z< -447||
+       W.D.qiSecond&&x> -462&&z> -130&&z<6)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
   const items=W.D.items;
   const porch=planDiewuDoors(nearby,{...W,items});
-  const plans=nearby.filter(o=>o.walkup);
+  // Keep the earlier rows together on the atlas. The two new groups
+  // share this same sheet, materials and door batches.
+  const plans=nearby.filter(o=>o.walkup&&!o.court);
+  for(const t of nearby)if(t.court&&t.walkup)plans.push(t);
   if(!plans.length)return;
+  // Standalone grounds flush before compactBlocks installs the tower atlas.
+  if(plans.some(t=>t.court))W.mats.compactTower??=W.mats.dquPane;
   const path=qingyiPaths(plans,{...W,items,approachesOnly:!allPassages});
   blocked=t=>porch(t)||path(t);
   for(const t of plans){
@@ -70,7 +78,7 @@ export function compactQingyi(W,tops,{allPassages=false}={}){
   qingluDoors(plans,{...W,plates:compactPlates(W,plans)});
   for(const t of plans){
     if(firstAddress(t.qingyi))firstRear(W,t);
-    else details(W,t,t.bi);
+    else details(W,t,t.bi,t.court);
     compactWalkupGarden(W,t);
   }
 }
@@ -110,11 +118,15 @@ export function compactWalkupShell(W,t,roofBuilder){
   for(const [i,plan] of qingluPlan(p,t).entries()){
     const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
-    const P=(s,y,d)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d],n=[-dz,0,dx];
+    const P=(s,y,d=0)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d],n=[-dz,0,dx];
     const panel=(M,l,r,y,Y,d,c,id,shade)=>M.quad(P(l,y,d),P(r,y,d),P(r,Y,d),P(l,Y,d),n,
       M===Q?[[0,0],[(r-l)/3,0],[(r-l)/3,(Y-y)/3],[0,(Y-y)/3]]:uv,c,id,shade);
     const low=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2))-.4;
     panel(Q,0,L,low,hi,0,stone);
+    if(t.court&&!plan.principal&&!plan.shoulders&&!plan.wingEdge){
+      courtReturn({Q,buf,cx,cz,P,L,n,tint,trim,top,hi,i,bi,plan});
+      continue;
+    }
     panel(Q,0,L,hi,lip,0,tint,undefined,[.69,.69,1,1]);
     qingluTrim(plan,{a,b,top,hi,par:1,trim,tint,Q,buf,cx,cz,bi,fits,rng,env:W});
     const w=L/plan.cells.length;
@@ -151,7 +163,7 @@ export function qingyiDoorDetail(W,tops){
     const saved=allowed.get(t.p.join());
     if(!saved||saved.qingyi.address!==t.qingyi.address)continue;
     if(firstAddress(t.qingyi))firstRear(W,t);
-    else details(W,t,saved.bi);
+    else details(W,t,saved.bi,saved.court);
   }
 }
 
@@ -191,7 +203,7 @@ export {details as qingyiTrim};
 // Full and compact share this second pass. The stair is the local origin.
 // Frame 5 in the Fang gallery shows the same rail studs, split glazing,
 // stepped balcony edges and condensers beside the stair at several levels.
-function details(W,{walkup:e,lo,p,qingyi},bi){
+function details(W,{walkup:e,lo,p,qingyi},bi,court){
   const {buf,box,fits,mats,night}=W,pair=wingStart(p,qingyi);
   const wide=atTwelve(p,qingyi)||pair&&e.edge===0;
   const {x,z,dx,dz,nx,nz,width:w}=e,angle=Math.atan2(-dz,dx);
@@ -265,6 +277,12 @@ function details(W,{walkup:e,lo,p,qingyi},bi){
       fits.push([3,...P(u,h,.017),angle,1,1,[.865,.859,.81]]);
       strip(u-.4,u+.4,h-.355,h-.315,.377,[.43,.45,.42]);
     }
+  }
+  // These entrances keep their bowed rails, gold handles and lit jambs.
+  // Omit the separate per-picket finials and balcony underside beads.
+  if(court){
+    if(qingyi.shape==='long')longHood({Q,box,P,n,e,angle,lo,diamond});
+    return;
   }
   for(const sign of [-1,1]){
     // Match the five chords used by qingluTrim, including its 15 cm

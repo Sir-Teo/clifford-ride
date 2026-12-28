@@ -75,7 +75,7 @@ test('Cabinet, gate piers, hedge, coping, grille stacks and shadow geometry rema
   const gateMetal=Array.from(cells.metal.P.subarray(0,cells.metal.nv*3)).filter((x,i)=>i%3===0&&x<-433.39);
   assert.ok(gateMetal.length>4300&&gateMetal.length<5200);
   assert.equal(cells.tile.nv,16);
-  assert.equal(posts.length,6);
+  assert.equal(posts.filter(([,x])=>x<-433.39).length,6);
   assert.ok(boxes.filter(([,x])=>x<=-433.39).length<720);
   for(const {P,nv,I,ni} of Object.values(cells)){
     assert.ok(I.subarray(0,ni).every(i=>i<nv));

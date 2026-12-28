@@ -45,7 +45,7 @@ export function kangyiVerge(entry,{front:wall,ground,roadGap,indoors,items,block
 
   for(const side of [-1,1]){
     let limit=entry.sides?entry.sides[side<0?0:1]:end;
-    while(limit>start+1&&roadGap(...at(entry.sides?side*limit:limit,1.95))<.46)limit-=.5;
+    while(limit>start+1&&roadGap(...at(entry.sides?side*limit:limit,entry.probe??1.95))<.46)limit-=.5;
     if(limit<=start+1)continue;
     const count=Math.max(1,Math.round((limit-start)/3.12)),step=(limit-start)/count;
     const obstacles=clearances.filter(([s,,w])=>s*side+w>=start-.28&&s*side-w<=limit+.28);

@@ -16,6 +16,10 @@ export function atTwelve(p,site){
 // doorway side and *all* offsets from it. Keep the photographed 12栋 fit
 // separate from these estimates. See docs/qingyi-wings.md.
 const pairs=new Map([
+  // End walls facing 青怡路 at the two lower courts.
+  ['二街12栋',[-3017,-326,0]],['三街9栋',[-3020,-698,8]],
+  ['三街12栋',[-3017,-1082,0]],['三街16栋',[-3447,-1075,0]],
+  ['三街11栋',[-3430,-703,8]],
   ['七街16栋',[-3457,-3370,0]],['七街11栋',[-3450,-2991,8]],
   ['八街16栋',[-3456,-4126,0]],['八街9栋',[-3031,-3740,8]],
   ['八街12栋',[-3028,-4126,0]],['九街9栋',[-3035,-4498,8]]

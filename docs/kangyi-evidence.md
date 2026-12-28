@@ -32,4 +32,4 @@ At [康怡三街](../index.html#kangyi), the [compact pass](../kangyi-compact.js
 
 One generated shrub would block a gate. Both profiles leave the opening clear. The [checks](../tests/kangyi-compact.test.mjs) cover the building matches, reservations and triangle budget. A change to an outline or storey count leaves the standard shell in place.
 
-The [three homes at the west end of 康怡一街](kangyi-southern.md) bring the compact total to 21 residential outlines inside 康怡居. Their stepped ends meet the southern garden rail beside [the smaller grille building](kangyi-first.md).
+The [three homes at the west end of 康怡一街](kangyi-southern.md) meet the southern garden rail beside [the smaller grille building](kangyi-first.md). The [three eastern homes](kangyi-screens.md) bring the compact total to 24 residential outlines inside 康怡居.

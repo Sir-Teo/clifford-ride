@@ -1,3 +1,5 @@
+import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
+import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
 import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
@@ -331,9 +333,9 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=luyiEastParking(D);
   D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
   D=qiNorthPlan(rimPlan(turnParking(westPlan(D))));
-  D=qiTurnPlan(D);
+  D=qiTenthPlan(qiTurnPlan(D));
   D=eastArmPlan(D,gradedBays);
-  D=schoolPlan(D);
+  D=courtPlan(schoolPlan(D));
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -1040,6 +1042,9 @@ const medianEdge=(r,x,side,d)=>D.mingwang&&r.i===437&&side>0&&d>r.len-21||side<0
   D.mingwang&&(r.i===11||r.i===568)&&x>=697&&x<=789||tunnel&&(
   (r.i===11||r.i===568)&&x>348&&x<580||
   r.i===188&&d>27.5&&d<376.5));
+function outerStep(i,d){
+  return (i===224&&D?.qiWest?.parallel?parkingStep(d):0)||(D?.fuyiCourt?courtStep(i,d):0);
+}
 function ribbon(m,r,cols,yo,uv,shut){
   const base=ribbonStations(r,0,r.len),stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
@@ -1062,7 +1067,7 @@ function ribbon(m,r,cols,yo,uv,shut){
         shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
       if(D.qiWest)y=turnLevel(r.i,d,o)??y;
     }
-    const bend=bends&&bends.get(d),extra=shut&&r.i===224&&D.qiWest?.parallel?parkingStep(d):0;
+    const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
     for(const [o,c,drop=0] of cols){
       const fraction=.5+o/r.w;
       const offset=o>0?o+extra:o;
@@ -1112,11 +1117,13 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.fuyiCourt&&courtCut(r,x,z))return true;
     if(D?.fuyiSchool&&schoolCut(r,x,z,g))return true;
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
     if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
     if(D?.eastArm&&(r.i===78&&x< -187||r.i===68&&x> -279&&z> -251&&z< -242))return true;
-    if(D?.qiTurn&&(r.i===92||r.i===574)&&qingyiPassage(x,z))return true;
+    if(D?.qiTenth&&r.i===92&&qiTenthCut(z))return true;
+    if(D?.qiTurn&&r.i===574&&qingyiPassage(x,z))return true;
     if(D?.qiTurn&&r.i===90&&qiTurnCut(x,z))return true;
     if(D?.qiNorth&&r.i===77&&qiNorthCut(x,z))return true;
     if(D?.qiRim&&r.i===68&&rimCut(x,z))return true;
@@ -1239,7 +1246,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
-    const apron=D?.qiWest?.parallel&&r.i===224&&side>0?parkingStep(d):0;
+    const apron=side>0?outerStep(r.i,d):0;
     const X=x-nx*(r.w/2+apron),Z=z-nz*(r.w/2+apron);
     if(qingyi&&D.qiVerge&&vergeInlet(ground,buf('kerb',x,z),emit,d,side))continue;
     // The kerb cut along 青怡路 opens the shoulder to the parking
@@ -1248,7 +1255,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const second=D?.qiSecond&&r.i===573&&side<0&&secondLift(X-nx*.01,Z-nz*.01)===.13;
     const north=D?.qiNorth&&r.i===77&&side<0&&qiNorthCut(x,z);
     const east=D?.eastArm&&r.i===78&&side<0;
-    if(east||north||second&&secondLift(x-nx*3.81,z-nz*3.81)===.13){
+    const tenth=D?.qiTenth&&r.i===92&&side<0&&d===19.5;
+    if(east||north||tenth||second&&secondLift(x-nx*3.81,z-nz*3.81)===.13){
       const point=(u,v)=>[x+tx*u+nx*v,z+tz*u+nz*v];
       const shoulder=east?7.25:3.82;
       const cell=shoulderCell({point,shoulder,r},ground,RY[r.c]);
@@ -1258,7 +1266,9 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     // The narrow taper can only seat a grate on the original ribbon.
     const rim=D?.qiRim&&r.i===68&&(side<0?d===136.5:d===28.5);
     const turn=D?.qiTurn&&r.i===90&&side===1&&d===67.5;
-    if(!second&&!rim&&!turn&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    // Keep the slots below the perpendicular bays in the road edge.
+    const court=D?.fuyiCourt&&courtCut(r,X,Z);
+    if(!second&&!rim&&!turn&&!court&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
     // Reconstruct the outer triangle in ribbon() so even a sloping inlet
     // sits just above the tarmac where the terrain grid changes gradient.
     const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
@@ -1373,7 +1383,7 @@ function kerbs(bays,compact){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
-        const extra=D.qiWest?.parallel&&r.i===224&&s>0?parkingStep(d):0;
+        const extra=s>0?outerStep(r.i,d):0;
         const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
         const driveway=(terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
@@ -1462,6 +1472,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];
     });
     if(D.eastArm&&r.i===78)eastArmPaving({ground,buf,lin},r);
+    if(D.qiTenth&&r.i===92)qiTenthPaving({ground,buf,lin});
     if(D.qiTurn&&r.i===90)qiTurnPaving({ground,buf,lin});
     if(D.qiNorth&&r.i===77)qiNorthPaving({ground,buf,lin,mats});
     if(D.qiRim&&r.i===68)rimPaving({ground,buf,lin});
@@ -1509,6 +1520,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
+    if(D.fuyiCourt&&(r.i===224||r.i===649))courtPaving({ground,buf,lin},r);
     if(D.fuyiSchool&&r.i===6)schoolPaving({ground,buf,lin,mats},r,surface);
     if(D.qiWest&&qiRoad(r))turnPaving({ground,buf,lin});
     if(D.qiWest&&qiRoad(r))westPaving({ground,buf,lin});

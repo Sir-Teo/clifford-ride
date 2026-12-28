@@ -1,4 +1,5 @@
 import {vergeBay} from '../qingyi-verge.js';
+import {courtLift} from '../fuyi-court.js';
 import {schoolLift} from '../fuyi-school.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,7 +43,10 @@ test('every bracket points over the road, including both sides of Clifford Avenu
     }
     assert(over.e<pavement(x,z).e-.2);
     const X=x+offset*Math.cos(s),Z=z-offset*Math.sin(s);
-    if(x===-510&&z===76.8){
+    if(over.r.n==='福怡路'&&courtLift(x,z)===.26){
+      assert.equal(courtLift(lens.x,lens.z),.148);
+      assert.equal(courtLift(X,Z),.148);
+    }else if(x===-510&&z===76.8){
       assert.equal(schoolLift(x,z),.26);
       assert.equal(schoolLift(lens.x,lens.z),.147);
       assert.equal(schoolLift(X,Z),.147);

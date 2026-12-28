@@ -1,4 +1,4 @@
-import {schoolTurn} from './fuyi-crossings.js';
+import {schoolTurn,courtRoads} from './fuyi-crossings.js';
 import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
@@ -110,9 +110,11 @@ export function speedHumps(roads,roadH,crossings){
       roadH.get(x,z).every(([a,b,q])=>q===market||q.c>8||seg(x,z,a,b)[0]>q.w/2+half+2))
       strips.push({x,z,tx,tz,half,count:13,point,r:market,d,table:true});
   }
-  // Southbound, immediately before the zebra by the school fence.
-  if(schoolTurn(roads)){
-    const r=market,d=943.5,half=4,[x,z,tx,tz]=at(r,d);
+  // Near the school corner the lane and zebra rectangles stay
+  // separate even though their outer bounding circles intersect.
+  for(const [enabled,r,d] of [[schoolTurn(roads),market,943.5],[courtRoads(roads),roads[224],727.5]]){
+    if(!enabled)continue;
+    const half=4,[x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     if(crossings.every(([X,Z,R])=>R===r.w/2&&Math.abs((X-x)*tz-(Z-z)*tx)<.01?
       Math.abs((X-x)*tx+(Z-z)*tz)>4.1:Math.hypot(x-X,z-Z)>R+half+2))
