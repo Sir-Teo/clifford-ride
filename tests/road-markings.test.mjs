@@ -30,7 +30,12 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
   }
   // The open turn off 鸿福路 at the Mingwang works fence is unmarked.
   assert.equal(crossings.get(W.roads[437]).length,1);
-  assert.equal(bars,159);
+  const east=W.roads[4],mid=east.L[7],stops=crossings.get(east);
+  for(const d of [mid-7.65,mid+7.65]){
+    assert.ok(stops.includes(d));
+    assert.ok(laneMarks(east,stops).some(([a,b,l,h])=>h-l>.15&&Math.abs(a-d)<4));
+  }
+  assert.equal(bars,161);
   for(const r of [W.roads[333],W.roads[724]]){
     const ds=crossings.get(r);
     assert.ok(laneMarks(r,ds).some(([a,b,l,h])=>a>ds[1]-3.2&&b<ds[1]-2.6&&l<0&&h>0));
