@@ -66,7 +66,7 @@ test('trace pad seams to the near side of the correct sidewalk or service kerb',
     if(street==='绿怡南路')south++;
     built++;
   }
-  assert.deepEqual([built,south,angled,parked],[226,54,22,36]);
+  assert.deepEqual([built,south,angled,parked],[227,54,22,35]);
 });
 
 // Test all separating axes from both polygons in world space.

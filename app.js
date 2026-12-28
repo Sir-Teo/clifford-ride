@@ -1,3 +1,5 @@
+import {funingMart} from './funing-mart.js';
+import {funingMartClear,funingMartLift,funingPave} from './funing-mart-plan.js';
 import {upperApron,upperClear} from './east-approach.js';
 import {cornerLift as loopLift,vergeClear} from './breeze-kerb.js';
 import {breezeStreet} from './breeze-street.js';
@@ -7,6 +9,7 @@ import {garageFloor,onGarage} from './yihu-garage-plan.js';
 import {linkLift,linkClear} from './yihu-link-plan.js';
 import {yihuLink} from './yihu-link.js';
 import {firstGardenPlant} from './luyi-one.js';
+import {funingGarden,funingGardenLift} from './funing-garden.js';
 import {firstStop,firstStopLift} from './luyi-first-stop.js';
 import {yiyunClear,yiyunLift} from './yiyun-parking.js';
 import {yiyunStreet} from './yiyun-street.js';
@@ -664,6 +667,7 @@ const yueLift=(x,z)=>D.yue&&x> -1080&&x< -480&&z>490&&z<865?
   apartmentApproachLift(x,z,D.yue.sites,ground):0;
 const atYihuCorner=yihuCorner(W.roads),westBend=atBend(D);
 const onPrivateGround=t=>
+  (D.funingMart&&funingMartClear(t))||
   (D.yihuLink&&linkClear(t))||(D.yihuNorth&&northClear(t))||(D.yihuUtility&&utilityClear(t))||(D.yihuShops&&shopClear(t))||(D.yihuRise&&riseClear(t))||(D.yihuEast&&eastClear(t))||(D.yihuService&&serviceClear(t))||(atYihuCorner&&yihuVerge(t))||(westBend&&bendClear(t))||
   W.tunnel&&(jinshanVergeAt(t.x,t.z)||W.tunnel.motorway?.inside(t.x,t.z)||jinshanScreenAt(t.x,t.z,W.roads[188]))||
   (W.tunnel?.clear(t.x,t.z)&&!(t.k===3&&t.x>485&&t.z> -615))||
@@ -764,6 +768,7 @@ zhongyunVerge(compactSite(S));
 diewuCorners(compactSite(S),compact);
 if(D.cuiyiEast)cuiyiEast(compactSite(S),compact);
 if(D.dquCourts)dquStreet(compactSite(S));
+if(D.funingGarden)walkItems.push(...funingGarden(compactSite(S)));
 if(D.cuiyiWalk)walkItems.push(...cuiyiWalk(compactSite(S),compact));
 if(D.luyiNine)walkItems.push(...firstStop(compactSite(S)));
 if(D.luyiNine)walkItems.push(...luyiNine(compactSite(S),compact,luyi?luyi.houses.values():W.tops.map(t=>t.luyi)));
@@ -783,6 +788,7 @@ logisticsShed(compactSite(S),compact);
 westCheckpoint(compactSite(S));
 const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 fuyinMart({...compactSite(S),compact});
+if(D.funingMart)walkItems.push(...funingMart({...compactSite(S),compact}));
 qingyiSixth(compactSite(S));
 qifuCrossing(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
@@ -837,11 +843,12 @@ const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
-const lakePath=(x,z)=>D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
+  if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
@@ -863,6 +870,7 @@ const surf=(x,z)=>{
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
   if(D.haiqing){const h=hallLift(x,z);if(h)return ground(x,z)+h}
+  if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z);if(h)return ground(x,z)+h}
   if(D.luyiNine){const h=firstStopLift(x,z)||nineLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiSouth){const h=cuiyiSouthLift(x,z);if(h)return ground(x,z)+h}

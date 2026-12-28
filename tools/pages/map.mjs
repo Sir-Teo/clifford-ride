@@ -16,7 +16,7 @@ import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {dquSiteIndex} from '../../dqu-site.js';
-import {archCourt} from '../../dqu-courts.js';
+import {threeStoreyD} from '../../dqu-courts.js';
 import {mapPlaces} from '../../navigation.js';
 import {landmarkGroups,landmarkLook} from '../../photo-views.js';
 import {mapEye} from '../../explore-photos.js';
@@ -82,7 +82,7 @@ export function snapshot(){
   for(let i=0;i<H.length;i++)if(H[i]!==Math.fround(h[i]/20))grades.push(i,H[i]);
   const buildings=[],floorsByRoof=[],plans=mapPlans(world);
   const courts=new Set();
-  for(const [building,site] of dquSiteIndex(D,world))if(archCourt(site))courts.add(building);
+  for(const [building,site] of dquSiteIndex(D,world))if(threeStoreyD(site))courts.add(building);
   for(const [id,building] of plans.entries()){
     const [,levels,,name,ring]=building,floors=courts.has(building)?3:levels;
     floorsByRoof.push(floors);
@@ -110,6 +110,7 @@ export function snapshot(){
   floorsByRoof.push(3,1); // 绿怡居 service block and the 倚湖路 shop row
   floorsByRoof.push(2,2,2); // three service buildings east of 12座
   floorsByRoof.push(2); // opposite the bend between 13座 and 15座
+  if(D.funingMart)floorsByRoof.push(1); // west of 福宁路 at 18th Street
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

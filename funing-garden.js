@@ -1,0 +1,168 @@
+// Playground between 福华十七街 and 福华十八街, and the paved strips
+// opposite. See docs/funing-garden.md for triangulation and estimates.
+import {funingGardenCut} from './funing-garden-grade.js';
+
+const pi=Math.PI,up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
+const blue='#293e83',orange='#f5ac23',red='#d62f27',ivory='#f3dfb5';
+// West edge follows both segments of 48 at its measured half width.
+const edge=z=>z<=35.5?1173.85+(z+5.4)/409:1173.95+(z-35.5)/461;
+const sand=(x,z)=>Math.hypot((x-1149.4)/5.58,(z-6.86)/4.6);
+export function funingGardenLift(x,z){
+  if(x>1173.8&&x<=1176.98&&funingGardenCut(x,z,48)&&x>=edge(z))return x<1176.26?.151:.222;
+  if(x>1143&&x<1156&&z>2&&z<12&&sand(x,z)<1.025)return .068;
+  return 0;
+}
+
+function shoulders({buf,ground,lin}){
+  const B=buf('lane',1175,16),grey=lin('#b0aca6'),K=buf('pave',1176,20),slab=lin('#b9bbaa');
+  for(const [start,end] of [[0,26.5],[42,67.7]]){
+    const n=Math.ceil((end-start)/.8);
+    const P=(x,z,h)=>[x,ground(x,z)+h,z];
+    for(let i=0;i<n;i++){
+      const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;
+      const tex=[[0,a/3],[0,b/3],[.8,b/3],[.8,a/3]];
+      const road=z=>P(edge(z)-.048,z,.143),lip=(z,h)=>P(1176.26,z,h);
+      B.quad(road(a),road(b),lip(b,.159),lip(a,.159),up,tex,grey);
+      K.quad(lip(a,.156),lip(b,.156),lip(b,.222),lip(a,.222),[-1,0,0],tex,grey);
+      K.quad(lip(a,.222),lip(b,.222),P(1176.98,b,.222),P(1176.98,a,.222),up,tex,slab);
+      K.quad(P(1176.98,a,.222),P(1176.98,b,.222),P(1176.98,b,-.01),P(1176.98,a,-.01),[1,0,0],tex,grey);
+    }
+    for(const z of [start,end]){
+      const sign=z===start?-1:1;
+      for(const [x,X,h] of [[edge(z)-.048,1176.26,.159],[1176.26,1176.98,.222]]){
+        const [a,b]=sign===1?[x,X]:[X,x];
+        K.quad(P(a,z,-.01),P(b,z,-.01),P(b,z,h),P(a,z,h),[0,0,sign],uv,grey);
+      }
+    }
+  }
+}
+
+// Moulded chute winding around a red centre post. The two high side
+// walls follow the same radius as the floor, with a gold belt outside.
+function spiral({buf,lin,cyl,box},x,y,z){
+  const B=buf('plain',x,z),c=lin(red),trim=lin(orange);
+  cyl('plain',x,y-.18,z,.121,1.49,red,10);
+  for(const t of [-.626,.626])box('plain',x-.046,y+(t<0?1.176:.065),z+t,.245,.076,.51,red);
+  box('plain',x,y+.025,z-.6,.16,1.18,1.21,red);
+  const point=(i,r,h)=>{
+    const a=pi*i/18;
+    return [x-Math.sin(a)*r,y+1.26-1.13*i/18+h,z-Math.cos(a)*r];
+  };
+  for(let i=0;i<18;i++){
+    const p=(r,h)=>point(i,r,h),q=(r,h)=>point(i+1,r,h);
+    B.quad(p(.37,0),p(.88,0),q(.88,0),q(.37,0),up,uv,c);
+    B.quad(p(.37,-.055),q(.37,-.055),q(.88,-.055),p(.88,-.055),[0,-1,0],uv,c);
+    for(const side of [1,-1]){
+      const r=side===1?.88:.37,a=(i+.5)*pi/18,d=[-side*Math.sin(a),0,-side*Math.cos(a)];
+      const S=side===1?q:p,T=side===1?p:q;
+      B.quad(T(r,-.055),S(r,-.055),S(r,.19),T(r,.19),d,uv,trim);
+      B.quad(T(r,.19),S(r,.19),S(r,.28),T(r,.28),d,uv,c);
+      const inner=r-side*.037;
+      B.quad(S(inner,0),T(inner,0),T(inner,.28),S(inner,.28),d.map(v=>-v),uv,c);
+      B.quad(S(inner,.28),T(inner,.28),T(r,.28),S(r,.28),up,uv,c);
+    }
+  }
+}
+
+// The pitch descends to the street. Keep each post down to the sand
+// while the decks and the handrails above them remain level.
+function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
+  const x=1149.4,z=6.86,y=ground(x,z)+.068;
+  const B=buf('plain',x,z),sandColour=lin('#dcc79f'),rim=lin('#a99c7c');
+  const p=(i,r,h)=>{
+    const a=i*pi/16,X=x+5.58*r*Math.cos(a),Z=z+4.6*r*Math.sin(a);
+    return [X,ground(X,Z)+h,Z];
+  };
+  for(let i=0;i<32;i++){
+    for(let j=0;j<5;j++){
+      const a=j/5,b=(j+1)/5;
+      B.quad(p(i,a,.067),p(i+1,a,.067),p(i+1,b,.067),p(i,b,.067),up,uv,sandColour);
+    }
+    B.quad(p(i,1,.067),p(i+1,1,.067),p(i+1,1.024,.103),p(i,1.024,.103),up,uv,rim);
+    B.quad(p(i,1.024,.103),p(i+1,1.024,.103),p(i+1,1.024,-.02),p(i,1.024,-.02),
+      [Math.cos(i*pi/16),0,Math.sin(i*pi/16)],uv,rim);
+  }
+  const bar=(a,b,w=.031,c=orange)=>beam('metal',V(x+a[0],y+a[1],z+a[2]),V(x+b[0],y+b[1],z+b[2]),w,w,c);
+  const panel=(u,v,w,X,Y,Z,c)=>box('plain',x+u,y+v,z+w,X,Y,Z,c);
+  for(const u of [-1.44,-.58,.47,1.31])for(const t of [-.45,.45]){
+    const h=ground(x+u,z+t);
+    cyl('metal',x+u,h,z+t,.039,y+2.18-h,blue,7);
+  }
+  panel(-.06,1.178,0,2.83,.1,.96,orange);
+  for(let i=0;i<4;i++)panel(-.02,.16+.26*i,-.47,1,.046,.15,blue);
+  for(const t of [-.46,.46]){
+    for(let i=0;i<=6;i++)bar([-1.43+.139*i,1.28,t],[-1.43+.139*i,2.13,t]);
+    bar([-1.48,2.13,t],[-.52,2.13,t],.054);
+    for(let i=0;i<4;i++)bar([1.31,1.32+.24*i,t],[2.61,.09+.24*i,t]);
+    bar([2.61,.02,t],[2.61,.84,t]);
+    bar([1.32,1.12,t],[2.61,-.05,t],.073,blue);
+  }
+  for(let i=0;i<6;i++)panel(1.42+.207*i,1.04-.194*i,0,.22,.052,.86,orange);
+  // Blue hood, two-colour relief and climbing coil on the north face.
+  panel(-.05,1.28,-.46,1,.94,.064,ivory);
+  panel(-.05,1.28,-.5,1,.118,.039,'#669b40');
+  panel(-.05,2.16,0,1.08,.18,1.1,orange);
+  for(const t of [-.55,.55]){
+    ball('plain',x+1.04*t,y+2.18,z-.46,.13,blue);
+    panel(t,1.38,-.49,.116,.79,.14,red);
+  }
+  ball('plain',x-.05,y+2.275,z-.36,.496,red,.57);
+  panel(.06,1.4,-.516,.056,.466,.026,'#714336');
+  for(const u of [-.22,0,.22])bar([.06,1.87,-.53],[.06+u,1.76+Math.abs(u),-.54],.074,'#5b9931');
+  bar([.91,.025,-.893],[.91,2.22,-.893],.046);
+  const coil=i=>[.91+.223*Math.cos(i*pi/6),.134+i*.0185,-.893+.223*Math.sin(i*pi/6)];
+  for(let i=0;i<60;i++)bar(coil(i),coil(i+1),.034);
+  spiral({buf,lin,cyl,box},x-1.44,y,z+.626);
+  solid(x+.13,z+.02,5.02,1.1);
+  solid(x-1.55,z+.77,1.38,1.54);
+  solid(x+.91,z-.9,.47,.46);
+}
+
+function cycad({ground,solid,cyl,buf,lin},x,z,h){
+  const y=ground(x,z),B=buf('plain',x,z);
+  cyl('plain',x,y-.06,z,.168,h+.06,'#66503b',9,.23);
+  solid(x,z,.32,.32);
+  for(let i=0;i<27;i++){
+    const a=i*2.4,c=Math.cos(a),s=Math.sin(a),l=.95+.13*Math.sin(i*2.1),v=(i%5)*.114;
+    const colour=lin(['#365326','#547530','#6c8138'][i%3]);
+    const point=(d,t,w)=>[x+l*(d*c-w*s),y+h+t,z+l*(d*s+w*c)];
+    const base=point(.04,-.01,0),tip=point(1,v-.3,0);
+    const a1=point(.36,v+.164,.094),a2=point(.36,v+.164,-.094);
+    const b1=point(.8,v+.086,.076),b2=point(.8,v+.086,-.076);
+    B.quad(base,a1,b1,b2,up,uv,colour);B.quad(base,b2,a2,a2,up,uv,colour);
+    B.quad(b2,b1,tip,tip,up,uv,colour);
+  }
+}
+
+export function funingGarden(W){
+  const {box,ground,cyl,ball,solid}=W;
+  shoulders(W);
+  play(W);
+  for(const [x,z,a] of [[1162.81,18.76,pi/2],[1154.08,1.09,0],[1142.9,1.6,.24],[1155.16,30,0]]){
+    const y=ground(x,z)+.483;
+    box('plain',x,y-.108,z,2.04,.108,.59,'#d6cfbd',a);
+    for(const d of [-.714,.714]){
+      const X=x+d*Math.cos(a),Z=z-d*Math.sin(a),b=ground(X,Z)-.05;
+      box('plain',X,b,Z,.166,y-.108-b,.46,'#9d9283',a);
+    }
+    solid(x,z,2.04,.59,a);
+  }
+  for(const [x,z] of [[1158.93,-.51],[1159.08,7.01],[1148.04,30.22]]){
+    const y=ground(x,z),iron='#384441';
+    cyl('metal',x,y-.05,z,.072,.56,iron,8);
+    cyl('metal',x,y+.51,z,.036,2.22,iron,8);
+    cyl('metal',x,y+2.72,z,.069,.12,iron,8,.149);
+    ball('white',x,y+2.988,z,.185,'#e6e9d9');
+    solid(x,z,.16,.16);
+  }
+  for(const [x,z,h] of [[1160.64,8.64,.94],[1157.21,8.66,.68],[1160.58,26.24,.92],[1157.07,26.36,.75]])cycad(W,x,z,h);
+  const items=[];
+  for(let i=0;i<55;i++){
+    const t=2*pi*i/55;
+    items.push({x:1150.78+6.25*Math.cos(t),z:18.62+5.76*Math.sin(t),k:2,s:.88+.06*Math.cos(1.3*i),
+      c:[1.76,.058,.36],azimuth:t,stretch:1.1});
+  }
+  for(const [x,z,s] of [[1149.6,17,.99],[1150.9,18.87,1.15],[1152.38,16.87,.88]])
+    items.push({x,z,s,k:1,azimuth:(x-z)*1.81,stretch:1,c:[.81,.94,.68]});
+  return items;
+}

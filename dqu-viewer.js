@@ -4,7 +4,8 @@ import {drawingRatio} from './graphics.js';
 import * as T from './lib/three.module.min.js';
 import * as W from './world.js';
 import {fetchAsset} from './loading.js';
-import {archCourt} from './dqu-courts.js';
+import {funingCourt} from './dqu-funing.js';
+import {archCourt,threeStoreyD} from './dqu-courts.js';
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding} from './dqu-elevation.js';
 import {makeDquDoors} from './landmarks.js';
@@ -78,7 +79,7 @@ function lighting(i){
   request();
 }
 function compose(){
-  const {door,base,span}=site,w=door.width,arches=archCourt(site);
+  const {door,base,span}=site,w=door.width,three=threeStoreyD(site);
   const e=site.edges.find(e=>e.kind==='side');
   const hand=e?Math.sign(-e.dz*door.dx+e.dx*door.dz):1;
   azimuth=[.45*hand,.09,-.34,.68,Math.PI+.36][view];
@@ -87,19 +88,19 @@ function compose(){
   const tan=Math.tan(cam.fov*Math.PI/360);
   if(view===1||view===2){
     const gate=view===1;
-    focus.copy(gate?anchor(0,door.y+1.62,door.gardenDepth?.98:.6):anchor(door.dx>0?w:-w,base+(arches?5.19:7.53),.42));
+    focus.copy(gate?anchor(0,door.y+1.62,door.gardenDepth?.98:.6):anchor(door.dx>0?w:-w,base+(three?5.19:7.53),.42));
     const size=gate?Math.max(5,6.4/cam.aspect):Math.max(5.6,6.5/cam.aspect);
     distance=size*.5/tan+(gate?1:.8);
   }else{
-    focus.copy(anchor(0,base+(view===3?(arches?8.7:10.95):4.68),-3.55));
+    focus.copy(anchor(0,base+(view===3?(three?8.7:10.95):4.68),-3.55));
     // Fit the actual section between the controls, accounting for
     // perspective and the depth of the garden at the near corners.
     const half=span/2;
     const points=[];
     for(const sign of [-1,1]){
       for(const d of [-11.2,4.1])for(const y of [bottom-base,0])points.push(anchor(sign*(half+.64),base+y,d));
-      for(const d of [-10.7,1.28])points.push(anchor(sign*half,base+(arches?10.03:13.13),d));
-      if(!arches)for(const d of [-8.6,-.6])points.push(anchor(sign*2.45,base+14.92,d));
+      for(const d of [-10.7,1.28])points.push(anchor(sign*half,base+(three?10.03:13.13),d));
+      if(!three)for(const d of [-8.6,-.6])points.push(anchor(sign*2.45,base+14.92,d));
     }
     const yaw=azimuth+Math.atan2(door.nx,door.nz);
     const axis=new T.Vector3(Math.sin(yaw)*Math.cos(elevation),Math.sin(elevation),Math.cos(yaw)*Math.cos(elevation));
@@ -194,11 +195,12 @@ function choose(i){
   makeDquDoors([{dqu:site}],[]);
   W.flush(group);mountFits(fits);
   byId('street').textContent=(street||'South edge')+' · '+(index+1)+' / '+plans.length;
-  const facts=[['Frontage',span.toFixed(1)+' m'],['Storeys',archCourt(site)?'3':'4'],['Entrance steps',door.steps],
+  const facts=[['Frontage',span.toFixed(1)+' m'],['Storeys',threeStoreyD(site)?'3':'4'],['Entrance steps',door.steps],
     ['Garden wall',archCourt(site)?'Iron railings':door.gardenDepth?'Frosted glass':'Open approach']];
   byId('facts').innerHTML=facts.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');
   byId('details').textContent=label(site)+' · '+facts.map(p=>p.join(' ')).join(' · ');
-  byId('sources').textContent=archCourt(site)?'May 2017 street views show paired arches below an upper terrace. The roof heights and finishes are estimates.':
+  byId('sources').textContent=funingCourt(site)?'The May 2017 views by 福宁路 show projecting box balconies and narrow stair windows. Heights and finishes are estimates.':
+    archCourt(site)?'May 2017 street views show paired arches below an upper terrace. The roof heights and finishes are estimates.':
     site.estimate?'This section is estimated from the roof line. Its exact entrance and address are unknown.':
     site.fallback?'The entrance faces open ground. No facing street appears on the map.':
     members.length>1?'These paired outlines share a modelled entrance. The original map retains both records.':'The entrance serves a single mapped outline.';

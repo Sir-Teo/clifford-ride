@@ -119,16 +119,18 @@ const path=require('node:path');
       if(hupan.length!==78||hupan.filter(t=>t.hupan.pool).length!==46)
         throw new Error('Hupan villa count or pools missing');
       const dqu=W.tops.filter(t=>t.dqu);
-      const {archCourt}=await import('./dqu-courts.js');
+      const {archCourt,threeStoreyD}=await import('./dqu-courts.js');
       if(dqu.filter(t=>archCourt(t.dqu)&&t.floors===3).length!==20)
         throw new Error('Missing three-storey arches by 福临路');
+      if(dqu.filter(t=>threeStoreyD(t.dqu)&&t.floors===3).length!==28)
+        throw new Error('Missing three-storey sections by 福宁路');
       if(!W.mats.dquEntry.map||!W.mats.dquFoliage.map)throw new Error('Missing D materials');
       const panes=scene.children.filter(m=>m.material===W.mats.dquPane)
         .reduce((n,m)=>n+m.geometry.index.count/6,0);
       const conflicts=[];
       for(const t of [...walkups,...qingyi,...cuiyi,...luyi,...dqu]){
         const entry=t.walkup||t.luyi?.door||t.dqu?.door;
-        if(!entry||t.floors!==(t.diewu?6:t.dqu&&archCourt(t.dqu)?3:t.luyi||t.dqu?4:5))throw new Error('Missing residential entrance or floor');
+        if(!entry||t.floors!==(t.diewu?6:t.dqu&&threeStoreyD(t.dqu)?3:t.luyi||t.dqu?4:5))throw new Error('Missing residential entrance or floor');
         const {x,z,dx,dz,nx,nz,depth}=entry;
         // Check the full generated collision set, including garden railings.
         // The D paths fit between the actual portico jambs. Leave 5 mm

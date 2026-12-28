@@ -8,7 +8,7 @@ The existing street meshes include raised parking bays and breaks in the kerb. W
 
 ## Map check
 
-Run `node --test tests/parking-pose.test.mjs`. The test loads the map, applies the game's junction corrections and clearance filters, builds the street and bay geometry and reconstructs both packed models for each make. It checks 7,522 cars and 30,088 tyre positions per level of detail. The baseline is the previous level orientation at the centre surface height.
+Run `node --test tests/parking-pose.test.mjs`. The test loads the map, applies the game's junction corrections and clearance filters, builds the street and bay geometry and reconstructs both packed models for each make. The current run checks 7,504 cars on the fitted streets and 7,515 on the original layout. The original run used 7,522 cars and 30,088 tyre positions per level of detail. The baseline is the previous level orientation at the centre surface height.
 
 The original run below gives absolute vertical separation between each tyre tread centre and the surface beneath it. The test measures the bottoms of the indexed tyres after transformation, independently of the average track width used to fit the car.
 

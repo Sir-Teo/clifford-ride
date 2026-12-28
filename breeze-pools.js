@@ -1,6 +1,7 @@
 // 迎风阁 and 倚云居 garden courts. First contour is the existing mapped
 // water area (world.areas[143]). Other shores, steps and relative levels
 // are estimates from overhead imagery and photographs of the gardens.
+import {landing} from './breeze-landing.js';
 import * as T from './lib/three.module.min.js';
 
 const tau=Math.PI*2,clamp=t=>Math.max(0,Math.min(1,t));
@@ -37,7 +38,8 @@ export const breezePools=[
 // Only displace the submerged grid and its immediate rim. Retain terrain
 // triangles under the two ring roads and the existing tower plinths.
 export const poolLevel=27.37;
-const levels=[31.62,poolLevel,poolLevel,31.62],spanY=poolLevel+.39;
+export const breezeLevel=29.77;
+const levels=[breezeLevel,poolLevel,poolLevel,breezeLevel],spanY=poolLevel+.39;
 const cut=[
   [296,-1090,-1066,31],[308,-1090,-1018,31],[320,-1090,-994,31],
   [332,-1090,-994,31],[344,-1090,-994,31],[356,-1090,-994,31],[368,-1090,-994,31],
@@ -84,6 +86,8 @@ const outline=(p,w,d)=>[p(-w,-d),p(w,-d),p(w,d),p(-w,d)];
 const circle=(x,z,r,n=40)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(tau*i/n),z+r*Math.sin(tau*i/n)]);
 const neck=outline(frame(-1084.4,335.5,-.05),7.2,2.89);
 const plaza=outline(frame(-1091.4,335.5,0),3.9,9.2);
+const borders=[[326.3,332.45],[336.75,344.7]].map(([a,b])=>
+  outline(frame(-1096.19,(a+b)/2,0),.89,(b-a)/2));
 const island=circle(-1070.3,335,9.28);
 const southern=circle(-1105.3,562.5,5.25);
 const half=1.78,shift=.55;
@@ -94,7 +98,7 @@ const gazebos=[
   {p:frame(-1120.7,532,-.075),a:-.075,dir:-1,i:2}
 ];
 const flags=[
-  [island,neck,plaza], [bridge], [southern,bridge], []
+  [island,neck,plaza,...borders], [bridge], [southern,bridge], []
 ];
 for(const g of gazebos){
   const {p,dir}=g;
@@ -137,7 +141,7 @@ const tracks=[
   ...walk,
   westStair(promenade[5],crossing(-10.74,0),1.12,spanY,4),
   [[-1103.09,508.95],crossing(10.74,0),1.13,spanY],
-  [[-1111,335.5],[-1095.15,335.5],2,32.025],
+  [[-1103.92,334.6],[-1095.17,334.6],1.91,breezeLevel+.39],
   westStair(promenade[6],gazebos[1].p(-9.35,0),1.5,levels[2]+.405,3),
   ...stepping.slice(1).map((b,i)=>[stepping[i],b,.71,null,0,true])
 ];
@@ -153,7 +157,12 @@ export function breezeLift(x,z,ground){
   let y=g;
   for(const [i,p] of flags.entries()){
     if(on(decks[i],x,z))y=Math.max(y,deckY(i,x,z));
-    if(p.some(q=>on(q,x,z)))y=Math.max(y,on(bridge,x,z)?spanY:levels[i]+.405);
+    if(p.some(q=>on(q,x,z))){
+      const top=i!==0?levels[i]+.405:
+        on(island,x,z)?breezeLevel+.405:on(neck,x,z)?breezeLevel+.397:
+          on(plaza,x,z)?breezeLevel+.39:breezeLevel+.383;
+      y=Math.max(y,on(bridge,x,z)?spanY:top);
+    }
   }
   for(const line of tracks){
     const [a,b,w]=line,d=distance(a,b);
@@ -204,6 +213,20 @@ for(const [i,point] of paving.entries())for(const side of [1,-1]){
       if(plants.some(p=>p.k!==2&&Math.hypot(p.x-x,p.z-z)<4.84))continue;
       plants.push({x,z,k:i%3===1?0:1,s:.86+.15*Math.cos(i),stretch:1.09,azimuth:i});
     }else plants.push({x,z,k:2,s:1.18+.191*Math.sin(i+j),azimuth:j,c:i%3?[.86,1.34,.68]:[1.12,1.59,.5]});
+  }
+}
+// Burgundy and lime rows behind the bus shelter, with a clear path
+// across the beds from the zebra and two irregular lines of palms.
+for(const [a,b] of [[318.2,331.38],[337.89,350.18]]){
+  for(let i=0;i<18;i++){
+    const z=a+(i+.5)*(b-a)/18;
+    for(const [x,c] of [[-1101.86,[.95,.42,.44]],[-1100.62,[1.13,1.43,.51]]]){
+      if(!besidePath(x,z,.95)&&!paved(0,x,z,1))plants.push({x,z,k:2,s:1.26+.1*Math.sin(i),c,azimuth:i});
+    }
+    if(i%6===2){
+      const x=-1099.23+Math.sin(i*3);
+      plants.push({x,z,k:1,s:.95+.08*Math.sin(i),stretch:1.04,azimuth:i});
+    }
   }
 }
 export const breezePlants=()=>plants;
@@ -389,16 +412,16 @@ function treeCourt(e,i){
   const west=i===0,r=west?island:southern,c=west?[-1070.3,335]:[-1105.3,562.5];
   const [x,z]=c,R=west?9.28:5.25,h=levels[i]+.405;
   if(west)for(const [n,q] of [plaza,neck].entries()){
-    flat(q,h-.015+n*.007,red);
-    for(let k=0;k<4;k++)skirt(q[k],q[(k+1)%4],h-.015+n*.007,h-.015+n*.007,29.9,ash);
+    flat(q,h-.015+n*.007,'#cba6a0');
+    for(let k=0;k<4;k++)skirt(q[k],q[(k+1)%4],h-.015+n*.007,h-.015+n*.007,levels[i]-.61,ash);
   }
-  flat(r,h,west?'#d7bcb1':'#d2c8b7');
+  flat(r,h,west?'#d6ccc7':'#d2c8b7');
+  if(west)landing(e,x,z,h,R);
   for(let j=0;j<40;j++){
     const a=r[j],b=r[(j+1)%40];
     skirt(a,b,h,h,levels[i]-.82,ash);
     bar(a,b,h+.015,.15,.045,cream);
-    if(j%2)continue;
-    if(west?j===18||j===20:j>=36||j<6)continue;
+    if(west||j%2||j>=36||j<6)continue;
     chain(a,r[(j+2)%40],h,h,4,false);
   }
   const motif=(u,v,rad,start,end,n=24)=>{
@@ -411,7 +434,7 @@ function treeCourt(e,i){
   motif(0,0,R-.49,0,tau,48);
   if(west)for(let j=0;j<4;j++){
     const t=tau*j/4;
-    motif(Math.cos(t)*4.14,Math.sin(t)*4.14,4.13,t-1.57,t+1.57,16);
+    motif(Math.cos(t)*4.14,Math.sin(t)*4.14,4.13,t-2.52,t+2.52,26);
   }
   const radius=west?2.62:1.61;
   cyl('white',x,h,z,radius,.46,'#8e7969',28);

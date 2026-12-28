@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {dquBuilding} from '../dqu-elevation.js';
-import {archCourt} from '../dqu-courts.js';
+import {threeStoreyD} from '../dqu-courts.js';
 import {dquSiteIndex} from '../dqu-site.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -25,7 +25,7 @@ test('windows are inside the wall, with a stable room per opening and no glass o
   for(const t of plans){
     const {bins}=model(t);
     const glass=bins.get('dquPane');
-    const floors=archCourt(t)?3:4,levels=Array(floors).fill(0);
+    const floors=threeStoreyD(t)?3:4,levels=Array(floors).fill(0);
     const count=t.edges[t.frontEdge].count+t.edges.find(e=>e.kind==='rear').count;
     for(let j=0;j<glass.nv;j+=4){
       const x=glass.P[j*3],z=glass.P[j*3+2],y=glass.P[j*3+1]-t.base;
@@ -46,7 +46,7 @@ test('windows are inside the wall, with a stable room per opening and no glass o
     }
     assert.deepEqual(levels,Array(floors).fill(count-1));
   }
-  assert.equal(panes,8904);
+  assert.equal(panes,8832);
 });
 
 test('D meshes have finite, bounded geometry and supported stair heads on every terrace',()=>{

@@ -1,3 +1,4 @@
+import {funingCourt,funingGarden} from './dqu-funing.js';
 import {archCourt} from './dqu-courts.js';
 import * as T from './lib/three.module.min.js';
 
@@ -104,7 +105,7 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
     night.push([mats.dquEntry,1.48,0]);
   }
   for(const {dqu} of entries){
-    const e=dqu.door,iron=archCourt(dqu);
+    const e=dqu.door,iron=archCourt(dqu),funing=funingCourt(dqu),id=dqu.members[0];
     const {x,z,dx,dz,nx,nz,y,steps,run,width,bay,grade,depth,low,gardenDepth}=e;
     const angle=Math.atan2(-dz,dx),normal=[nx,0,nz],detail=buf('dquEntry',x,z);
     const at=(s,d)=>[x+s*dx+d*nx,z+s*dz+d*nz];
@@ -178,6 +179,15 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
       detail.quad(...p,[0,1,0],path,white);
     }
     if(!gardenDepth)continue;
+    if(funing){
+      // Carry pilaster mouldings to the stair strip above a lower gate.
+      const high=dqu.base-y;
+      if(high>.02){
+        block(0,2.96,.126,span,high+.15,.24,ivory);
+        for(const s of [-.64,.64])block(s,2.963,.24,.114,high+.138,.115,stone);
+      }
+      funingGarden(id,high,block);
+    }
     const length=dqu.edges[e.edge].length,offset=width*(bay+.5);
     for(const side of [-1,1]){
       const end=(side===1?length-offset:offset)-.12,start=post+.18;
@@ -197,7 +207,12 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
         block(u,h+.726,line,w,.12,.247,stone);
         face(u,h+.73,line+.133,w,.111,cell(120,0,380,28),tint);
         const grey=.93-.035*((variation+j)%5);
-        if(iron){
+        if(funing&&(id===1325||id===1335&&side>0||id===1344&&side<0)){
+          // Transparent garden screens leave views through to the inner
+          // grille. Only the slender edge joints catch direct light.
+          block(u,h+1.676,line,w,.019,.019,'#707469','metal');
+          block(u,h+.825,line,.012,.85,.015,'#868981','metal');
+        }else if(iron){
           const count=Math.max(1,Math.round(w/1.09));
           for(let q=0;q<count;q++){
             const a=u-w/2+q*w/count,b=a+w/count;

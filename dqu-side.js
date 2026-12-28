@@ -1,6 +1,8 @@
+import {funingVents} from './dqu-funing.js';
+
 // Exposed service gables. The joint lines, pipe offsets, dark vents and paired
 // condenser ledges follow the Sixteenth Street view in docs/dqu-site.md.
-export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4){
+export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false){
   if(edge.kind!=='side')return;
   const {x,z,dx,dz,length:L}=edge,n=[-dz,0,dx],up=[0,1,0],down=[0,-1,0];
   const point=(u,y,d=0)=>[x+dx*u-dz*d,y,z+dz*u+dx*d];
@@ -65,6 +67,7 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4){
     const [X,Y,Z]=point(s,y+.35,.012);
     fits.push([3,X,Y,Z,Math.atan2(-dz,dx),1,1,r()<.4?[.74,.72,.63]:[.91,.9,.86]]);
   }
+  if(funing)return funingVents(bi,L,base,{face,shelf,wash,condenser,plaster,metal,glass,point,n,lo});
   const A=L*.443,B=L*.587;
   for(let f=0;f<floors;f++){
     const y=base+f*3.1;

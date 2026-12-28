@@ -1,3 +1,5 @@
+import {funingCourt,funingTrees} from './dqu-funing.js';
+
 // Western end of 第十七街 and 第十八街. The first unbroken runs
 // east of 福临路 have paired round-headed bays and red entrance caps.
 const north17=[1382,1380,1378,1374,1376],south17=[1463,1462,1461,1464,1460];
@@ -10,6 +12,7 @@ export function archCourt(plan){
   return false;
 }
 
+export const threeStoreyD=plan=>archCourt(plan)||funingCourt(plan);
 export const courtLine=(i,x)=>i===258?-4.4-(x-857.8)/311.8:36.5-(x-857.9)/311.8;
 export const dquApron=(x,z,i)=>x>864.9&&x<941.7&&
   (i===258&&z<courtLine(i,x)||i===709&&z>courtLine(i,x))||
@@ -41,9 +44,9 @@ export function dquCourts(D){
     const [x,z,k,a]=row,p=stall.get(x);
     if(k===0&&z>=-83&&z<=-81&&north.has(x))return [north.get(x),-84,k,a];
     if(k===0&&z>=400&&z<=402&&south.has(x))return [south.get(x),403,k,a];
-    // Carry over the relocation from eastTableParking at the hump.
+    // Clear the existing hump and the photographed gate of 1340.
     if(k===4&&a===157&&east.has(x)&&z>=367&&z<=372){
-      const X=x===11846?12337:x;
+      const X=x===11846?12337:x===12011?12043:x;
       const q=[X,Math.round(eastLine(X/10)*10)+21,k,a];
       parallel.push(q);
       return q;
@@ -59,5 +62,6 @@ export function dquCourts(D){
   // The former planted verge becomes a paved parking shoulder here.
   const verge=items.filter(([x,z,k])=>k!==2||x<8640||x>9350||
     !cars.some(([X,Z])=>Math.abs(x-X)<36&&Math.abs(z-Z)<27));
+  funingTrees(D,verge);
   return {...D,items:verge,bays,dquCourts:{cars,parallel}};
 }

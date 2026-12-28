@@ -1,6 +1,6 @@
 # East-side entrances on 第十九街 and 第二十街
 
-Both buildings in [east-portals.js](../east-portals.js) are interpretations of the May 2017 Baidu street traverse. They anchor to the two existing road intersections. Dimensions, materials, the setback from each corner and the condition of the businesses today remain uncertain.
+The two gates in [east-portals.js](../east-portals.js) and the [shop at 福宁路](funing-mart.md) follow the May 2017 Baidu street traverse. Dimensions, materials and setbacks remain estimates.
 
 ## The gate south of 福临路
 
@@ -12,9 +12,7 @@ The photograph shows a screen across the central opening. The game keeps the met
 
 The [west approach](https://map.baidu.com/@12617793.43,2611260.66,19z#panoid=09004800121705021656292809B&panotype=street) shows an open line of square piers, an elevated corner fascia and dark and blue bins by the road. [Facing west from 福宁路](https://map.baidu.com/@12617807.04,2611283.97,19z#panoid=09004800121705021721257879B&panotype=street), a clipped hedge and a line of short cycads run beside a flight of steps to the shops. [From the east](https://map.baidu.com/@12617813.88,2611260,19z#panoid=09004800121705021656332219B&panotype=street) the blue panel sits under a short raised return above the crossing.
 
-The L-shaped arcade in both detail settings fits the corner clear of the existing homes. Its glazing, shelf stock, cornice depth and plant heights are estimates. Coloured blocks mark the sign location because the text is indistinct. See the [crossing and speed table register](east-tables.md) for the separate pavement observations.
-
-For comparison use x858 z87 facing south, x1153 z82 facing north, and x1169 z62 facing west. The two profiles were inspected in a browser. Run `node --test tests/east-portals.test.mjs` to check road clearance, setback from existing buildings, overhead clearance and the local replacement of planting.
+The [shop and its open arcade](funing-mart.md) now have a separate plan. Higher-resolution imagery resolves the lettering and shows a narrow lane between the shop and the cycads. Compare from x 1153 z 82 facing north and x 1169 z 62 facing west. Run `node --test tests/east-portals.test.mjs tests/funing-mart.test.mjs` to check both gateways and the shop.
 
 ## The open gate on 第二十街
 

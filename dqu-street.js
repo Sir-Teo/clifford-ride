@@ -1,10 +1,11 @@
-// The first five entrances on both sides of each D区 street, east of 福临路.
+// The D区 courts at 福临路 and both pairs of end sections at 福宁路.
 import {dquSiteIndex} from './dqu-site.js';
 import {dquBuilding} from './dqu-elevation.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {apartmentGlass} from './kangyi-walk.js';
-import {archCourt,courtLine,eastLine} from './dqu-courts.js';
+import {funingWalls} from './dqu-funing.js';
+import {threeStoreyD,courtLine,eastLine} from './dqu-courts.js';
 
 let blocked=()=>false;
 export const atDquCourt=t=>blocked(t);
@@ -16,7 +17,7 @@ export function compactDquCourts(W,tops){
   const rings=new Map(tops.filter(t=>t.st===0&&t.flat&&t.floors===3&&t.p.length===4).map(t=>[t.p.join(),t]));
   const chosen=[];
   for(const dqu of plans.values()){
-    if(!archCourt(dqu))continue;
+    if(!threeStoreyD(dqu))continue;
     const {p,base,members:[bi],cx,cz}=dqu,t=rings.get(p.join());
     if(!t||Math.abs(t.lo-base)>.006||Math.abs(t.top-base-10.03)>.006||
        !p.every(q=>inside(estate,...q)))continue;
@@ -33,7 +34,8 @@ export function compactDquCourts(W,tops){
   W.tops.push(...chosen);
   dquDoors(chosen,W);
   const path=dquWalks(chosen,{...W,items:D.items,bays:D.bays});
-  blocked=t=>t.x>860&&t.x<934&&t.z> -26&&t.z<58&&(path(t)||plans.blocksItem(t));
+  blocked=t=>(t.x>860&&t.x<934&&t.z> -26&&t.z<58||
+    t.x>1175&&t.x<1208&&t.z> -7&&t.z<78)&&(path(t)||plans.blocksItem(t));
 }
 
 const plates=[
@@ -88,6 +90,7 @@ function parking(W,lo,hi,line,s,width){
   }
 }
 export function dquStreet(W){
+  funingWalls(W);
   const {buf,ground,drawDrain}=W;
   for(const row of plates)corner(W,row);
   // Stop the concrete between neighbouring groups at the existing

@@ -15,7 +15,7 @@ const site={...W,box:(...a)=>boxes.push(a),cyl:(...a)=>trunks.push(a),
   solid:(...a)=>walls.push(a),buf:()=>batch};
 eastPortals(site);
 
-test('the new corner plinth and wing walls remain off all travel lanes',()=>{
+test('the two gateways and wing walls remain off all travel lanes',()=>{
   assert(walls.length>=12);
   for(const [x,z,w,d] of walls)for(const s of [-1,1])for(const t of [-1,1]){
     const a=x+s*w/2,b=z+t*d/2;
@@ -28,16 +28,17 @@ test('the new corner plinth and wing walls remain off all travel lanes',()=>{
     assert(y-W.ground(858.14,z+d/2)>4,'soffit over uphill traffic');
 });
 
-test('a stale plan is ignored and the palm verge has no trees through its roof',()=>{
+test('a stale plan is ignored and the Funing shop is no longer duplicated by the gateways',()=>{
   const fail=()=>assert.fail('stale road');
   eastPortals({...site,roads:[],box:fail,solid:fail});
   assert(!eastPortalBlocked({x:1149.2,z:64.7,k:4}));
   assert(!eastPortalBlocked({x:1140.2,z:76.1,k:3}));
-  assert(eastPortalBlocked({x:1149.2,z:64.7,k:0}));
+  assert(!eastPortalBlocked({x:1149.2,z:64.7,k:0}));
   assert(eastPortalBlocked({x:851.4,z:105.9,k:0}));
   assert(!eastPortalBlocked({x:1162.9,z:44.8,k:0}));
-  assert.equal(trunks.filter(([,,,,,h])=>h>1).length,5);
-  assert(batch.nv>2000&&batch.nv<3500);
+  assert.equal(trunks.length,0);
+  assert(!boxes.some(([,x])=>x>1134&&x<1166));
+  assert.equal(batch.nv,8);
   assert(Array.from(batch.P.subarray(0,3*batch.nv)).every(Number.isFinite));
   assert(boxes.filter(([,x])=>x<1200).length<400);
 });

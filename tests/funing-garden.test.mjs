@@ -1,0 +1,121 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import * as T from '../lib/three.module.min.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
+import {parkingHeights} from '../parking-pose.js';
+import {speedHumps,humpField,wheelResponse} from '../speed-humps.js';
+import {zebraCrossings} from '../tactile.js';
+import {funingGarden,funingGardenLift} from '../funing-garden.js';
+import {funingGardenCut,funingGardenPlan} from '../funing-garden-grade.js';
+
+const ref=(20+1900)/12*392+(1178+2350)/12;
+W.setData({...data,terrain:{...data.terrain,h:data.terrain.h.with(ref,530)}});
+const old=W.terr.H;
+old[ref]=531/20;
+assert.ok(!W.D.funingGarden);
+W.setData(data);W.prepRoads();
+const {D,ground}=W,roads=W.roads.slice(),{roadH}=roadIndex(roads),ring=W.pts(D.estate[0]);
+const cross=[];
+for(const [r,marks] of zebraCrossings(roads))
+  for(const d of marks)cross.push([...W.at(r,d).slice(0,2),r.w/2]);
+const cars=D.items.filter(([x,z,k])=>k===4&&x>=11750&&x<=11753&&z>0&&z<678);
+
+test('the entire support of the twelve edited vertices is within Clifford Estates',()=>{
+  assert.ok(D.funingGarden);
+  let changes=0,lo=0,hi=0;
+  for(let i=0;i<old.length;i++){
+    const delta=W.terr.H[i]-old[i];
+    if(!delta)continue;
+    const x=i%392*12-2350,z=Math.floor(i/392)*12-1900;
+    assert.ok(x>=1154&&x<=1214&&(z===8||z===20));
+    for(let j=-12;j<=12;j++)for(let k=-12;k<=12;k++)
+      assert.ok(W.inside(ring,x+j,z+k));
+    lo=Math.min(lo,delta);hi=Math.max(hi,delta);changes++;
+  }
+  assert.equal(changes,12);assert.ok(lo> -1.12&&hi<.71);
+  const stale={...D,roads:D.roads.with(48,null)};
+  assert.equal(funingGardenPlan(stale,W.terr,W.box),stale);
+  for(const [i,b] of D.buildings.entries()){
+    const p=W.pts(b[4]);
+    if(!p.some(([x,z])=>x>=1142&&x<=1226&&z>=-4&&z<=32))continue;
+    const ys=p.map(([x,z])=>ground(x,z));
+    assert.ok(Math.max(...ys)-Math.min(...ys)<2,'corner spread at '+i);
+  }
+});
+
+function grades(i,start,end){
+  const r=roads[i];let slope=0,cross=0;
+  for(let d=start;d<end-2;d+=.25){
+    const p=(a,v)=>{const [x,z,u,w]=W.at(r,a);return [x-w*v,z+u*v]};
+    cross=Math.max(cross,Math.abs(ground(...p(d,-r.w/2))-ground(...p(d,r.w/2)))/r.w);
+    for(const v of [-r.w/2,0,r.w/2]){
+      const a=p(d,v),b=p(d+2,v);
+      slope=Math.max(slope,Math.abs(ground(...b)-ground(...a))/Math.hypot(b[0]-a[0],b[1]-a[1]));
+    }
+  }
+  return {slope,cross};
+}
+test('the east and west edges descend together from 17th to 18th',()=>{
+  const current=W.terr.H;
+  try{
+    W.terr.H=old;
+    assert.ok(grades(48,602,664).slope>.228);
+  }finally{W.terr.H=current}
+  const g=grades(48,602,664);
+  assert.ok(g.slope<.107&&g.cross<.026);
+  for(const [i,start,end] of [[708,0,60],[709,700,810]]){
+    const g=grades(i,start,end);
+    assert.ok(g.slope<.06&&g.cross<.035);
+  }
+});
+
+test('both side streets have two separate wheel contacts, in either direction',()=>{
+  const strips=speedHumps(roads,roadH,cross).filter(s=>[258,709].includes(s.r.i)&&s.x>1156&&s.x<1162);
+  const lift=humpField(strips);
+  assert.equal(strips.length,2);
+  for(const s of strips){
+    assert.ok(!s.table&&s.count===22);
+    for(const dir of [-1,1]){
+      const hits=[],wheel=wheelResponse(lift,()=>hits.push(d));
+      const h=Math.atan2(s.tx,-s.tz);
+      let d=-3;
+      for(;d<4;d+=.575)wheel({x:s.x+dir*d*s.tx,z:s.z+dir*d*s.tz,h},.05);
+      assert.equal(hits.length,2);
+    }
+  }
+});
+
+for(const compact of [true,false])test('garden furniture and east shoulder support in '+(compact?'compact':'full'),()=>{
+  const walls=[];
+  for(const key of ['road','lane','kerb','pave','plain','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  try{
+    W.roads.splice(0,W.roads.length,roads[48]);
+    W.makeRoads([],compact);
+    const check=(_,x,y,z)=>assert.ok(Number.isFinite(y)&&W.inside(ring,x,z));
+    const plants=funingGarden({...W,box:check,cyl:check,ball:check,beam:()=>{},V:()=>{},
+      solid:(...args)=>walls.push(args)});
+    assert.ok(plants.every(t=>W.inside(ring,t.x,t.z)&&t.x<1160));
+    assert.ok(walls.every(([x,z,w,d])=>W.inside(ring,x,z)&&x+Math.max(w,d)/2<1163.97&&z<32));
+    assert.equal(walls.filter(([x,z,w,d])=>w===2.04&&d===.59).length,4);
+    assert.ok(funingGardenLift(1149.4,6.86)>0);
+    assert.equal(funingGardenLift(1169.7,17),0);
+    assert.equal(funingGardenLift(1175,35.5),0);
+    const scene=new T.Scene();W.flush(scene);
+    const X=[],Z=[];
+    assert.equal(cars.length,4);
+    for(const [X0,Z0,,a] of cars){
+      const x=X0/10,z=Z0/10;
+      assert.ok(W.inside(ring,x,z)&&funingGardenCut(x,z,48));
+      assert.ok(!blocksTravelLane(x,z,roadH,a/100));
+      assert.ok(cross.every(([u,v,h])=>Math.hypot(x-u,z-v)>h+4.6));
+      for(const dx of [-.85,.85])for(const dz of [-1.5,1.65]){X.push(x+dx);Z.push(z+dz)}
+    }
+    const y=parkingHeights(X,Z,scene,W.mats,ground);
+    for(let i=0;i<X.length;i++){
+      const lift=funingGardenLift(X[i],Z[i]);
+      assert.ok(lift>.14&&Math.abs(y[i]-ground(X[i],Z[i])-lift)<.014);
+    }
+  }finally{W.roads.splice(0,W.roads.length,...roads)}
+});

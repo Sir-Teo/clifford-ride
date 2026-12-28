@@ -1,6 +1,7 @@
 // Street elevations for 祈福新邨D区. See docs/dqu-model.md for evidence,
 // placement assumptions and the range of terrace treatments.
 import {wallSeed} from './architecture.js';
+import {funingCourt,funingGrille,funingLaundry} from './dqu-funing.js';
 import {archCourt} from './dqu-courts.js';
 import {archWing,archEntrance} from './dqu-arches.js';
 import {dquSide} from './dqu-side.js';
@@ -117,11 +118,11 @@ function laundry(f,a,b,y,d,r){
 
 // The top terraces step back from the balcony face. A steel outrigger
 // projects over them. Both edges of the polycarbonate sheet are supported.
-function shade(f,a,b,y,d,r){
+function shade(f,a,b,y,d,r,funing){
   const {beam,point,emit,n}=f;
   const h=y+2.84;
   const red=r()<.12;
-  const tint=red?[.47,.099,.039]:r()<.6?[.58,.63,.56]:[.22,.29,.29];
+  const tint=funing?[.657,.681,.652]:red?[.47,.099,.039]:r()<.6?[.58,.63,.56]:[.22,.29,.29];
   const sheet=(s,H)=>point(s,h-H*.105,H);
   emit('white',sheet(a,0),sheet(b,0),sheet(b,d),sheet(a,d),[n[0]*.105,.994,n[2]*.105],tint,uv());
   beam(a,b,h-d*.105-.068,h-d*.105+.018,d-.052,d+.018,steel,'metal');
@@ -137,7 +138,7 @@ function shade(f,a,b,y,d,r){
 function balcony(f,e,options){
   const {a,b,y,d,r,seed,top,doShade,buf}=options;
   const {pane,beam,side,point}=f;
-  const guard=top?.57:.91,w=b-a;
+  const guard=top&&!options.funing?.57:.91,w=b-a;
   beam(a,b,y-.11,y+.035,0,d,white);
   // Cast spandrel, drip lip, dark return beneath the coping and handrail.
   pane(a,b,y+.019,y+guard,d,white,'dquTrim',stain(r,w));
@@ -156,7 +157,7 @@ function balcony(f,e,options){
     beam(s-.017,s+.017,rail-.038,rail,0,d-.064,steel,'metal');
     beam(s-.018,s+.018,y+guard+.045,rail-.038,d-.11,d-.068,steel,'metal');
   }
-  const screened=!top&&seed%11===0;
+  const screened=!options.funing&&!top&&seed%11===0;
   if(screened){
     // Infilled loggias still retain the original spandrel and slab.
     const high=y+2.985;
@@ -174,9 +175,10 @@ function balcony(f,e,options){
   }else if(seed%3===0){
     pane(a+.06,b-.06,y+guard+.046,rail-.03,d-.077,[.7,.72,.68],'foyer',uv(2,1));
   }
-  if(top&&doShade)shade(f,a,b,y,d+.2,r);
-  if(!screened&&!top&&r()<.31)laundry(f,a+.12,b-.12,y,d-.29,r);
-  if(!screened&&seed%4===1){
+  if(top&&doShade)shade(f,a,b,y,d+.2,r,options.funing);
+  if(!options.funing&&!screened&&!top&&r()<.31)laundry(f,a+.12,b-.12,y,d-.29,r);
+  if(options.red)funingLaundry(f,a+.12,b-.12,y);
+  if(!screened&&!options.red&&(options.planter||seed%4===1)){
     const span=Math.min(w-.35,.75+r()*.85);
     dquPlants({s:a+.17+span/2+(w-.34-span)*r(),y:y+guard+.046,d:d-.066,w:span,
       point,buf,x:e.x,z:e.z,dx:e.dx,dz:e.dz,rng:options.rng,seed});
@@ -188,7 +190,7 @@ function elevation(e,site,env,edge){
   const f=face(e,env),{pane,beam,point}=f,front=e.kind==='front';
   const r=rng(4906+bi*613+edge),weather=stain(r,L);
   const c=site.tint;
-  const floors=site.court?3:4,mid=(count-1)/2,cap=base+floors*3.1;
+  const floors=site.floors,mid=(count-1)/2,cap=base+floors*3.1;
   pane(0,L,lo,base,0,soffit);
   for(let j=0;j<count;j++){
     const a=w*j,b=w*(j+1);
@@ -197,33 +199,60 @@ function elevation(e,site,env,edge){
     // the returns of the projecting arch bays.
     const narrow=site.court&&front&&outer;
     const s=(a+b)*.5+(narrow?.463*Math.sign(j-mid):0);
-    const d=e.projectDepth[j],stack=front&&!door&&!outer&&d>=1.25;
+    const funing=site.funing&&front,d=e.projectDepth[j];
+    const stack=front&&!door&&(funing?outer:!outer)&&d>=1.25;
     for(let k=0;k<floors;k++){
       const y=base+3.1*k,Y=y+3.1,seed=wallSeed(bi,edge,j*4+k);
       if(!e.exposed[j]||door&&!k){pane(a,b,y,Y,0,c);continue}
       const top=k===floors-1,wide=stack||!front&&j===mid;
-      const socket=narrow?.506:door?.38:wide?Math.min(1.45,w*.406):w*.30;
+      const socket=narrow?.506:door?.38:wide?Math.min(1.45,w*.406):funing?w*.45:w*.30;
       const tall=door&&site.continuous;
-      const sill=y+(door?(tall?.045:.58):wide?.17:.81);
-      const head=y+(door?(tall?3.055:2.46):wide?2.61:2.49);
+      const sill=y+(door?(tall?.045:.58):wide?.17:funing?.68:.81);
+      const head=y+(door?(tall?3.055:2.46):wide?2.61:funing?2.11:2.49);
       opening(f,{a,b,y,Y,l:s-socket,h:s+socket,head,sill,c,r,seed,wide,stair:door});
       if(door){
         for(const sign of [-1,1]){
           const pos=s+sign*(socket+.26);
           pane(pos-.023,pos+.023,y,Y,.01,soffit,'white');
+          if(funing){
+            beam(pos-.057,pos+.057,y,Y,0,.128,c);
+            if(top)beam(pos-.072,pos+.072,Y-.137,Y-.06,0,.206,white);
+          }
         }
+      }else if(funing&&stack&&!k&&((bi===1325&&j===4)||(bi===1333&&j===0))){
+        beam(a+.081,b-.081,lo,y,0,1.148,soffit);
+        funingGrille(f,a+.096,b-.096,y);
+      }else if(funing&&stack&&!k&&bi===1334&&j===4){
+        // Glass garden canopy and clothes under it facing Eighteenth.
+        f.flat(a,b,y+2.746,0,1.856,[.395,.453,.43],true,'foyer');
+        for(const t of [a,a+w*.5,b])beam(t-.024,t+.024,y+2.668,y+2.753,0,1.875,steel,'metal');
+        beam(a,b,y+2.668,y+2.753,1.835,1.889,steel,'metal');
+        laundry(f,a+.116,b-.116,y-.031,1.53,r);
       }else if(stack&&k&&site.court){
         if(k===1)archWing(f,e,site,bi,Math.sign(j-mid));
         if(top&&seed%3===1)laundry(f,s-.94,s+.94,y,.619,r);
       }else if(stack&&k){
-        const depth=top?.87:1.235;
-        balcony(f,e,{a:a+.049,b:b-.049,y,d:depth,r,seed,top,doShade:site.cover[j<mid?0:1],buf,rng});
+        const depth=top&&!funing?.87:1.235;
+        balcony(f,e,{a:a+.049,b:b-.049,y,d:depth,r,seed,top,doShade:site.cover[j<mid?0:1],buf,rng,funing,
+          red:funing&&bi===1325&&j===4&&k===1,
+          planter:funing&&(bi===1335||bi===1330||bi===1325&&(j===0||top))});
       }else if(!stack&&d>.25){
         beam(s-socket-.057,s+socket+.057,sill-.073,sill,0,.155,white,'dquTrim',stain(r,socket*2));
         const fitting=(type,u,Y,width,height,colour)=>{
           const [x,h,z]=point(u,Y,.019);
           fits.push([type,x,h,z,Math.atan2(-dz,dx),width,height,colour]);
         };
+        if(funing){
+          // Short transom and wide glazing next to the stair slot. The
+          // condensers sit on its upper return, not below the window.
+          pane(s-.247,s+.247,head+.285,head+.595,.014,bronze,'metal');
+          pane(s-.21,s+.21,head+.323,head+.557,.022,ash,'foyer');
+          const left=s+Math.sign(mid-j)*.786;
+          if(k||bi===1335)fitting(3,left,head+.451,1,1,[.746,.755,.712]);
+          if(bi===1325&&j===1&&k===1||bi===1335&&j===3&&k===1)
+            fitting(3,2*s-left,head+.451,1,1,[.861,.839,.771]);
+          continue;
+        }
         if(!wide&&seed%9<2&&d>.43)fitting(seed%2?1:2,s,(sill+head)/2,socket*2,head-sill,steel);
         if(!wide&&seed%5<2&&d>.45)fitting(3,s+(narrow?0:j%2?-.32:.32),y+.418,1,1,[.81,.8,.73]);
       }
@@ -243,12 +272,12 @@ function elevation(e,site,env,edge){
 
 function rooftop(site,env){
   const {p,cx,cz,edges,frontEdge,base,door}=site,{buf,bi,rng}=env;
-  const roof=buf('pave',cx,cz),h=base+(site.court?9.3:12.4);
+  const roof=buf('pave',cx,cz),h=base+site.floors*3.1;
   // These outlines are convex, including the single clipped street corner.
   const k=roof.nv;
   for(const [x,z] of p)roof.v(x,h,z,0,1,0,x*.33,z*.33,.66,.637,.588);
   for(let i=2;i<p.length;i++)roof.tri(k,k+i-1,k+i);
-  if(site.court)return;
+  if(site.floors===3)return;
   const e=edges[frontEdge],f=face(e,env),{beam,pane}=f;
   const r=rng(bi*29),d=-4-r()*1.32,s=e.length/2+(r()-.5)*.68;
   // A flat stair head and shadow line above its door. Keep both plan
@@ -296,11 +325,11 @@ function rooftop(site,env){
 
 export function dquBuilding(plan,env){
   const {bi,lo,base,rng}=env,r=rng(bi*235+8);
-  const court=archCourt(plan),cap=base+(court?9.3:12.4);
-  const site={...plan,court,tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
-    continuous:plan.street==='绿怡南路'||r()<.45,cover:[r()<.66,r()<.67]};
+  const court=archCourt(plan),funing=funingCourt(plan),floors=court||funing?3:4,cap=base+3.1*floors;
+  const site={...plan,court,funing,floors,tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
+    continuous:funing||plan.street==='绿怡南路'||r()<.45,cover:funing?[true,true]:[r()<.66,r()<.67]};
   for(const [i,e] of site.edges.entries()){
-    if(e.kind==='side')dquSide(e,env,court?3:4);
+    if(e.kind==='side')dquSide(e,env,floors,funing);
     else if(e.kind==='party'){
       const f=face(e,env);
       f.pane(0,e.length,lo,cap,0,site.tint);

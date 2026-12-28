@@ -20,7 +20,7 @@ The [site selection](../dqu-courts.js) covers five sections on either side of ea
 
 The converted camera tracks fall about 2–5 m south of the ride centrelines. [Street furniture and paving](../dqu-street.js) follow the mapped kerbs. The [existing rubber strips](east-tables.md) stay in place. The historical signs are visual details and cycling remains possible both ways.
 
-The model retains 15 cars at the western entrances, eight on 十七街 and seven on 十八街. It replaces a conflicting marked bay with unmarked paving and moves 21 trunks into gaps in the rows. Shrubs clear the paved shoulders. On 十八街 farther east, 18 parallel cars along the south kerb move out of the riding line. One changes position along the road to clear a hump. The spacing, stall angles, tree wells and occupancy are estimates.
+The model retains 15 cars at the western entrances, eight on 十七街 and seven on 十八街. It replaces a conflicting marked bay with unmarked paving and moves 21 trunks into gaps in the rows. Shrubs clear the paved shoulders. On 十八街 farther east, 18 parallel cars along the south kerb move out of the riding line. One changes position along the road to clear a hump. Another moves east to open [the approach to 1340](dqu-funing.md). The spacing, stall angles, tree wells and occupancy are estimates.
 
 ## Checks
 
