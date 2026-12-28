@@ -1,5 +1,7 @@
 // Two very different corners of 第十九街 in the May 2017 traverse.
 // Geometry and placement estimates are in docs/east-portals.md.
+import {twentiethGate} from './east-twentieth-gate.js';
+
 const white='#f3f2ed',stone='#d6d5ce',lead='#6a7071',dark='#434744';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -168,4 +170,5 @@ export function eastPortals(site){
   if(site.roads[4]?.p[6]?.join()!=='858.1,82.6'||site.roads[4].p[7]?.join()!=='1169.8,81.6')return;
   gateway(site);
   arcade(site);
+  twentiethGate(site);
 }

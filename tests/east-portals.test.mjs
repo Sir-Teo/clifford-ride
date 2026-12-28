@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
 import {eastPortalBlocked,eastPortals} from '../east-portals.js';
+import {twentiethGate} from '../east-twentieth-gate.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
 W.setData(data);
@@ -38,5 +39,35 @@ test('a stale plan is ignored and the palm verge has no trees through its roof',
   assert.equal(trunks.filter(([,,,,,h])=>h>1).length,5);
   assert(batch.nv>2000&&batch.nv<3500);
   assert(Array.from(batch.P.subarray(0,3*batch.nv)).every(Number.isFinite));
-  assert(boxes.length<400);
+  assert(boxes.filter(([,x])=>x<1200).length<400);
+});
+
+test('the open leaves at 第二十街 sit outside the full carriageway, after the rubber strip',()=>{
+  const gate=boxes.filter(([,x])=>x>1300);
+  const road=W.roads[707],z=road.p.at(-1)[1];
+  assert(gate.length>0&&gate.length<125);
+  const fail=()=>assert.fail('changed site');
+  twentiethGate({...site,roads:W.roads.with(707,{...road,w:7}),box:fail,solid:fail});
+  for(const [,x,,Z,w,,d] of gate){
+    assert(Math.abs(Z-z)-d/2>road.w/2+.09);
+    assert(x-w/2>1301.95);
+  }
+  const leaves=walls.filter(([x,,w])=>x>1300&&w>2.9);
+  assert.equal(leaves.length,2);
+  for(const [x,Z,w] of leaves){
+    const parts=gate.filter(([,,,k])=>Math.abs(k-Z)<.07);
+    const base=parts.find(([,X,,,width])=>X===x&&width===w);
+    for(const end of [x-w/2,x+w/2])assert(base[2]>W.ground(end,Z)+.2);
+    // Each corner of a brass diamond joins two bars. Mirroring one
+    // slope would instead leave an X with four disconnected ends.
+    const ends=new Map();
+    for(const [,X,y,,width,h,,colour,,,a] of parts)if(colour==='#ca9c4e'){
+      for(const side of [-1,1]){
+        const run=side*(width-.012)/2;
+        const key=[X+run*Math.cos(a),y+h/2+run*Math.sin(a)].map(k=>k.toFixed(4)).join();
+        ends.set(key,(ends.get(key)??0)+1);
+      }
+    }
+    assert.deepEqual([...ends.values()],Array(8).fill(2));
+  }
 });
