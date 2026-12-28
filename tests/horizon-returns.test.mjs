@@ -71,7 +71,7 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.ok(uv.flat().every(Number.isFinite)&&rgb.every(Number.isFinite));
       for(const [x,y,z] of [a,b,c,d]){
         assert.ok(y<=top+1e-5);
-        const narrow=name==='3座'&&edge===10?[13.44,4.62]:name==='5座'&&edge===5?[12.70,4.97]:name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
+        const narrow=name==='3座'&&edge===9?[5,4.16]:name==='3座'&&edge===10?[13.44,4.62]:name==='5座'&&edge===5?[12.70,4.97]:name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
           name==='10座'&&edge===8?[5.14,4.03]:name==='13座'?(edge===10?[3.17,2.20]:[3.58,2.64]):[5,5];
         assert.ok(W.roadGap(x,z)>narrow[y<lo+4?0:1]);
       }
@@ -101,10 +101,10 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.equal(ok,!!returnFace(name,p,i));
     }
     if(name==='3座'&&returnFace(name,p,10)==='arcade'){
-      assert.equal(crowns,3);
-      assert.equal(cells,mobile?7:0);
-      assert.equal(bays,mobile?3:40);
-      assert.equal(tris,mobile?30:452);
+      assert.equal(crowns,4);
+      assert.equal(cells,mobile?20:0);
+      assert.equal(bays,mobile?15:170);
+      assert.equal(tris,mobile?60:1436);
     }else if(garage||court){
       const joint=court?2:0;
       assert.equal(crowns,garage?5:court*2);

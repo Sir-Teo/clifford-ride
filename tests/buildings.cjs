@@ -461,7 +461,7 @@ const path=require('node:path');
     assert.equal(stats.luyi,348);
     assert.equal(stats.cuiyi,74);
     assert.equal(stats.crowns,5);
-    assert.equal(stats.walkups,160);
+    assert.equal(stats.walkups,158);
     assert.equal(stats.lobbies,95);
     assert.equal(stats.plinth,24);
     assert.equal(stats.projecting,24);

@@ -1,3 +1,4 @@
+import {westZebra} from './qingyi-west.js';
 import {jointZebra} from './qingyi-junction.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
 import {southRoad,collegeGap,collegeStripe} from './college-road.js';
@@ -110,7 +111,7 @@ export function laneMarks(r,crossings=[],school=false){
       marks.push([a,b,offset-.065,offset+.065]);
 
   if(r.c>=3&&!custom.has(r.i))for(const d of crossings){
-    if((d===qiZebra||d===jointZebra)&&qiRoad(r))continue;
+    if((d===qiZebra||d===jointZebra||d===westZebra)&&qiRoad(r))continue;
     if(d===1102.5&&springRoad(r))continue;
     if(luyiStripe(r,d)||d===collegeStripe&&southRoad(r))continue; // neither approach shows a transverse stop line
     // A mid-block zebra is approached along the direction of travel,

@@ -148,7 +148,9 @@ export function horizonApron(e,roads,side=false){
 
 // Tile surface follows the grade right to the dark band against the kerb.
 function paving(W,e,pt,outline,start){
-  const {ground,buf,lin}=W,tile=buf('plain',e.x,e.z);
+  // The wheel solver samples the paving mesh under the parked pair.
+  const {ground,buf,lin}=W,west=e.name==='3座'&&e.x===1263.55&&e.z===343.45;
+  const tile=buf(west?'pave':'plain',e.x,e.z);
   const rows=Math.ceil((Math.max(...outline.map(p=>p[1]))-start)/.69)+2;
   const q=([u,d],j)=>{
     const v=j===rows?d:start+(d-.222-start)*j/(rows-1),p=pt(u,0,v);
@@ -159,7 +161,8 @@ function paving(W,e,pt,outline,start){
     const a=outline[k-1],b=outline[k];
     const edge=(outline.length===17&&(k===1||k===16))||j===rows-1;
     const p=[q(a,j),q(b,j),q(b,j+1),q(a,j+1)];
-    tile.quad(...p,[0,1,0],p.map(([x,,z])=>[(x+z)*.45,(x-z)*.45]),lin(edge?'#505557':(k+j)%3?'#e2cbb1':'#dbc1a6'));
+    const colour=west&&!edge?[1.52,1.574,1.685]:lin(edge?'#505557':(k+j)%3?'#e2cbb1':'#dbc1a6');
+    tile.quad(...p,[0,1,0],p.map(([x,,z])=>[(x+z)*.45,(x-z)*.45]),colour);
   }
 }
 
@@ -220,6 +223,11 @@ export function horizonGarden(W,e,items,scooters){
     for(let i=0;i<4;i++){
       const [X,Z]=plan(((n===13?6.61:5.04)+.76*i)*s,n===2?2.42:1.13);
       items.push({x:X,z:Z,k:2,s:.686+.056*i,c:[.44,.69,.25]});
+    }
+    if(n===3&&e.x===1263.55&&e.z===343.45){
+      // Both machines point south along the foot of the stairs.
+      const [x,z]=plan(1.975*s,2.438);
+      scooters.push({x,z,k:5,s:Math.atan2(e.dx,e.dz)+s*.035,c:s<0?[.023,.125,.177]:[.701,.117,.046]});
     }
     if(n===2){
       const [x,z]=plan(2.553*s,3.899);

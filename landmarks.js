@@ -1,3 +1,5 @@
+import {qiWestLift} from './qingyi-west.js';
+import {secondLift} from './qingyi-second.js';
 import {qiCircleBay} from './qingyi-ring.js';
 import {vergeBay} from './qingyi-verge.js';
 import {junctionLift} from './qingyi-junction.js';
@@ -161,6 +163,7 @@ import {luyiDoors} from './luyi-doors.js';
 import {qingyiPaths} from './qingyi-lanes.js';
 import {qingyiCircle} from './qingyi-circle.js';
 import {qingluDoors,qingyiPlates} from './qinglu-doors.js';
+import {diewuEnds} from './diewu-ends.js';
 import {diewuDoors} from './diewu-doors.js';
 import {buildDeck} from './wonderland-deck.js';
 import {wonderlandSouth} from './wonderland-south.js';
@@ -1046,6 +1049,8 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.qiWest&&qiWestLift(x,z))continue;
+      if(W.D.qiSecond&&secondLift(x,z))continue;
       if(W.D.qiCircle&&qiCircleBay(x,z))continue;
       if(W.D.qiVerge&&vergeBay(x,z))continue;
       if(W.D.qiJunction&&junctionLift(x,z))continue;
@@ -1171,6 +1176,7 @@ export function compactLandmarks(scene){
 }
 export function makeLandmarks(scene){
   S=scene;
+  diewuEnds(compactSite(scene));
   makeGarden();
   hupanPlants=W.D.hupan?makeHupan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     roads:W.roads,roadGap,waterMat:W.waterMat},W.D.hupan.sites):[];

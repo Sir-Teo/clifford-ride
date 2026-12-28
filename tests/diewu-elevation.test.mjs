@@ -62,7 +62,7 @@ test('the projected windows and balcony stacks stay clear of the wings and adjoi
   assert.ok(probes>10000);
 });
 
-test('six occupied levels with no atlas doors, all 68 northern blocks have a butterfly on a blank wall',()=>{
+test('six occupied levels with no atlas doors, all 66 northern blocks have a butterfly on a blank wall',()=>{
   const materials=new Map(),buf=name=>{
     if(!materials.has(name))materials.set(name,new Buf());
     return materials.get(name);
@@ -90,8 +90,8 @@ test('six occupied levels with no atlas doors, all 68 northern blocks have a but
       walkupTrim(w,detail);
     }
   }
-  assert.deepEqual([stairs,butterflies,pediments],[160,233,83]);
-  assert.equal(buf('foyer').nv,160*5*4);
+  assert.deepEqual([stairs,butterflies,pediments],[158,229,83]);
+  assert.equal(buf('foyer').nv,158*5*4);
   let triangles=0;
   for(const [name,b] of materials){
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite),name);

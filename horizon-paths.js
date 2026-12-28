@@ -1,6 +1,7 @@
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {westBalconies} from './horizon-bays.js';
 import {threeGarden} from './horizon-three.js';
 import {shadeGarden} from './horizon-shade.js';
 import {limeGarden} from './horizon-lime.js';
@@ -134,6 +135,7 @@ export function northPaths(W){
     plants.push(...limeGarden(W,steelPost));
     shadeGarden(W,plants,discPole);
     threeGarden(W,plants);
+    westBalconies(W);
   }
   return plants;
 }

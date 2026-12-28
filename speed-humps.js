@@ -1,3 +1,4 @@
+import {secondTable,shoulderCell} from './qingyi-second.js';
 import {entryTable} from './qingyi-entry.js';
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
@@ -167,6 +168,8 @@ export function speedHumps(roads,roadH,crossings){
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   const entry=entryTable(roads[479],crossings);
   if(entry)strips.push(entry);
+  const second=D.qiSecond&&secondTable(roads[573],crossings);
+  if(second)strips.push(second);
   strips.push(...luyiTables(roads,crossings));
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
@@ -242,7 +245,9 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const shift=strip.apronWidth?0:strip.d%3-1.5;
   const sample=roadCell((u,v)=>point(u-shift,v-offset),strip.apronWidth??r.w,(x,z)=>ground(x,z)+height,
     !strip.apronWidth&&broadRibbon(r,compact)&&!apronBand);
+  const wing=strip.shoulder&&shoulderCell(strip,ground,height);
   const vertex=(u,v,h)=>{
+    if(wing&&Math.abs(v)>r.w/2)return wing(u,v,h);
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+freightLift(x,z)+h,z];

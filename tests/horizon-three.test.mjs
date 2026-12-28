@@ -20,13 +20,13 @@ const t=shoreEntries({...W,compact:true,tops:[],towerTops:structuredClone(compac
 function inside(x,z){
   assert.ok(W.inside(estate,x,z)&&W.inside(zone,x,z),[x,z].join());
 }
-test('only three garden faces on 3座 change, inside the two boundaries on the same lobby datum',()=>{
+test('the three garden faces and balcony front on 3座 stay inside the two boundaries on the same lobby datum',()=>{
   assert.deepEqual(t.p,p);
   assert.deepEqual([t.name,t.floors,t.lo,t.top,t.lobby.edge],['3座',17,22.95,77.05,9]);
   const e=lobbyIndex(D,W.roads,W)(1149,p,t.lo);
   assert.equal(e.base,t.lo);
   assert.equal(e.edge,t.lobby.edge);
-  assert.deepEqual(p.map((_,i)=>returnFace(t.name,p,i)).filter(Boolean),['slit','arcade','screen']);
+  assert.deepEqual(p.map((_,i)=>returnFace(t.name,p,i)).filter(Boolean),['slit','balconies','arcade','screen']);
   for(const [i,[x,z]]of p.entries()){
     const [X,Z]=p[(i+1)%p.length];
     for(let j=0;j<=100;j++)inside(x+(X-x)*j/100,z+(Z-z)*j/100);

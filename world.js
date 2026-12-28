@@ -1,3 +1,5 @@
+import {westPlan,westPaving} from './qingyi-west.js';
+import {secondPaving,secondPlan,secondLift,shoulderCell} from './qingyi-second.js';
 import {qiCirclePlan,qiCirclePaving,qiCircleBay} from './qingyi-ring.js';
 import {vergeCut,vergePlan,vergePaving,vergeInlet,vergeRoots} from './qingyi-verge.js';
 import {junctionPlan,junctionCut,junctionPaving} from './qingyi-junction.js';
@@ -111,7 +113,8 @@ import {cuiyiIndex} from './cuiyi-site.js';
 import {lvyiRoof,levelLvyiRoofs} from './lvyi-roofs.js';
 import {luyiSiteIndex} from './luyi-site.js';
 import {qingluPlan,qingluTrim,ironPattern} from './qinglu-elevation.js';
-import {diewuSite} from './diewu-site.js';
+import {diewuSite,louvredEnd} from './diewu-site.js';
+import {endRoof,endPlanting} from './diewu-ends.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim,balconyKey,walkupPanels,walkupIron,dryingRack} from './diewu-elevation.js';
 import {staticRange} from './static-range.js';
@@ -305,12 +308,14 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=southRowParking(D,gradedBays);
   D=ninthVerge(D,gradedBays);
   D=ninthJunction(D,gradedBays);
+  D=endPlanting(D);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
   D=cuiyiWalkSite(D);
   D=luyiNineSite(D);
   D=luyiEastParking(D);
-  D=qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D)))));
+  D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
+  D=westPlan(D);
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -1079,6 +1084,8 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
+    if(D?.qiSecond&&r.i===573&&z<2.6&&z> -61.95)return true;
     if(D?.qiCircle&&r.i===574&&qiCircleBay(x,z))return true;
     if(D?.qiVerge&&r.i===6&&vergeCut(x,z))return true;
     if(D?.qiJunction&&junctionCut(r.i,x,z))return true;
@@ -1185,8 +1192,18 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const X=x-nx*r.w/2,Z=z-nz*r.w/2;
     if(qingyi&&D.qiVerge&&vergeInlet(ground,buf('kerb',x,z),emit,d,side))continue;
-    // Check the whole kerb span, including the parking cut on either end.
-    if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    // The kerb cut along 青怡路 opens the shoulder to the parking
+    // row. Keep the west inlets on the new edge and match the two
+    // triangles of the paving rather than projecting along the terrain.
+    const second=D?.qiSecond&&r.i===573&&side<0&&secondLift(X-nx*.01,Z-nz*.01)===.13;
+    if(second&&secondLift(x-nx*3.81,z-nz*3.81)===.13){
+      const point=(u,v)=>[x+tx*u+nx*v,z+tz*u+nz*v];
+      const cell=shoulderCell({point,shoulder:3.82,r},ground,RY[r.c]);
+      emit(buf('kerb',x,z),(u,v)=>cell(u,v-3.82,.011),d,side);
+      continue;
+    }
+    // The narrow taper can only seat a grate on the original ribbon.
+    if(!second&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
     // Reconstruct the outer triangle in ribbon() so even a sloping inlet
     // sits just above the tarmac where the terrain grid changes gradient.
     const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
@@ -1367,6 +1384,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
+    if(D.qiSecond&&r.i===573)secondPaving({ground,buf,lin});
     if(D.qiCircle&&r.i===574)qiCirclePaving({ground,buf,lin});
     if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
@@ -1408,6 +1426,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
+    if(D.qiWest&&qiRoad(r))westPaving({ground,buf,lin});
     if(D.qiVerge&&qiRoad(r)){
       vergePaving({ground,buf,lin});
       vergeRoots({ground,buf,lin,rng},D.qiVerge.roots);
@@ -1480,6 +1499,13 @@ export function makeBuildings(){
     if(D.serviceHall===D.buildings[bi]||D.luyi25===D.buildings[bi]||D.hongfu===D.buildings[bi])return;
     if(D.yuxian?.old===D.buildings[bi]||D.shore?.old===D.buildings[bi]||metroSite.replaced.has(D.buildings[bi])||D.equ?.removed.has(D.buildings[bi])||D.aqu?.removed.has(D.buildings[bi])||D.bqu?.removed.has(D.buildings[bi])||D.cqu?.removed.has(D.buildings[bi])||D.hujing?.removed.has(D.buildings[bi])||D.shan?.removed.has(D.buildings[bi])||D.yue?.removed.has(D.buildings[bi])||D.haiqing?.removed.has(D.buildings[bi])||D.kangyi?.removed.has(D.buildings[bi])||D.hupan?.removed.has(D.buildings[bi])||replacedGardenBuilding(D.buildings[bi]))return;
     if(dHomes.skipped.has(D.buildings[bi]))return;
+    const end=louvredEnd(D.buildings[bi]);
+    if(end){
+      const p=pts(ring);
+      tops.push(endRoof(end,p,ground));
+      for(const [i,a] of p.entries())walls.push([...a,...p[(i+1)%p.length]]);
+      return;
+    }
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){
       const {p,members,base}=dqu,three=threeStoreyD(dqu);

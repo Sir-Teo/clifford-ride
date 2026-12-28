@@ -16,7 +16,7 @@ const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
 const north=[1101,1102,1103,1104];
 const west=[1079,1080,1105,1106];
 const courts=[...middleHomes,...ninthHomes];
-const mouths=[...courts,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1063,1102];
+const mouths=[...courts,...southernHomes,...west,1101,1103,1104,...inner,1042,1051,1055,1056,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
