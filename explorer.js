@@ -8,6 +8,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   const {roads,box,D}=world,canvas=$('view'),search=$('mapSearch'),matches=$('matches');
   const places=catalogue(world,pins),district=districtNames(D.zones);
   const painter=mapPainter(canvas,world,places);
+  window.addEventListener('pagehide',painter.release);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)painter.release()});
   const t=(en,zh)=>lang()==='zh'?zh:en;
   const home=()=>({x:185,z:91,s:Math.max(.21,Math.min(innerWidth/975,innerHeight/1990))});
   const minimum=()=>Math.min(innerWidth/(box[1]-box[0]),innerHeight/(box[3]-box[2]))*.88;
@@ -30,6 +32,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     }
   }catch{}
   function open3D(hash){
+    painter.release();
     const target=new URL(location.href);
     if(!mapRecovery||target.searchParams.get('quality')!=='compact')return visitScene(hash);
     // A file tab can reject the recovery map's replaceState. It still
@@ -54,11 +57,15 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     open3D(selected.photo);
   };
   const pointers=new Map();
-  let beforeRide;
+  let beforeRide,rolling=false;
   const cycle=cycleControls($,world,lookup,t,(rider,store)=>{
+    const changed=view.x!==rider.x||view.z!==rider.z;
     view.x=rider.x;view.z=rider.z;
     if(store)save();
-    draw();
+    // A turn at rest only rotates the DOM marker. Paint one exact frame
+    // after coasting stops, then leave the canvas alone.
+    if(changed||rolling)draw();
+    rolling=rider.v>0;
   });
   function toggleCycle(position){
     if(cycle.rider){
@@ -87,7 +94,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(drawId)return;
     drawId=requestAnimationFrame(()=>{
       drawId=0;
-      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer,cycle.rider?.trail);
+      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer||rolling,cycle.rider?.trail);
     });
   }
   function save(){
@@ -129,10 +136,12 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     view=next;
     let m=1;
     for(const size of [1,2,5,10,20,50,100,200,500,1000])if(size*view.s<=90)m=size;
-    $('mapScale').style.width=(m*view.s)+'px';
-    $('mapScale').textContent=m+t(' m',' 米');
-    $('mapIn').disabled=view.s>=14;
-    $('mapOut').disabled=view.s<=(cycle.rider?1.5:minimum())+1e-6;
+    const scale=$('mapScale'),text=m+t(' m',' 米');
+    if(scale.textContent!==text)scale.textContent=text;
+    scale.style.width=(m*view.s)+'px';
+    const atMax=view.s>=14,atMin=view.s<=(cycle.rider?1.5:minimum())+1e-6;
+    if($('mapIn').disabled!==atMax)$('mapIn').disabled=atMax;
+    if($('mapOut').disabled!==atMin)$('mapOut').disabled=atMin;
     clearTimeout(settleTimer);
     settleTimer=pointers.size?0:setTimeout(settle,140);
     draw();

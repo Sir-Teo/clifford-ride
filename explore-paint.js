@@ -38,6 +38,14 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const paths=mapRoads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
+  // Group the survey by column so a street-level redraw only visits
+  // nearby trees. Retain both shade assignments from the original order.
+  const columns=new Map();
+  for(let i=0;i<D.trees.length;i+=2){
+    const k=Math.floor(D.trees[i]/96);
+    if(!columns.has(k))columns.set(k,[[],[]]);
+    columns.get(k)[(i/2)%2].push(i);
+  }
   const buildings=places.all.filter(p=>p.type==='building');
   const named=new Map(buildings.map(p=>[p.id,p]));
   const hits=[],widths=new Map();
@@ -59,16 +67,17 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   function hit(x,y){
     return hits.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4];
   }
-  function paint(view,lang,selected,start,dragging,trail){
-    const {x,z,s}=view,w=canvas.clientWidth,h=canvas.clientHeight;
-    if(!w||!h)return;
-    const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2500000/(w*h)));
-    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
-    if(canvas.width!==cw)canvas.width=cw;
-    if(canvas.height!==ch)canvas.height=ch;
-    const cx=w/2,cy=h/2,X=a=>cx+(a-x)*s,Z=b=>cy+(b-z)*s;
-    const left=x-(cx+10)/s,top=z-(cy+10)/s,right=x+(cx+10)/s,bottom=z+(cy+10)/s;
+  function bounds({x,z,s},w,h){
+    // Keep complete crowns at each edge, even at the closest zoom.
+    const margin=Math.max(10/s,7),dx=w/(2*s)+margin,dz=h/(2*s)+margin;
+    const left=x-dx,right=x+dx,top=z-dz,bottom=z+dz;
     const visible=a=>a.r>=left&&a.l<=right&&a.t<=bottom&&a.b>=top;
+    return {left,right,top,bottom,visible,active:paths.filter(a=>visible(a)&&(a.road.c<=7||s>.42))};
+  }
+  function terrain(g,view,w,h,ratio,selected){
+    const {x,z,s}=view;
+    const cx=w/2,cy=h/2,X=a=>cx+(a-x)*s,Z=b=>cy+(b-z)*s;
+    const {left,right,top,bottom,visible,active}=bounds(view,w,h);
     g.setTransform(ratio,0,0,ratio,0,0);
     g.fillStyle='#e8ebe6';g.fillRect(0,0,w,h);
     g.save();
@@ -80,6 +89,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     g.fillStyle='#f5f2e8';for(const a of zones)if(visible(a))g.fill(a.path);
     for(const a of areas)if(visible(a)){g.fillStyle=a.color;g.fill(a.path)}
     for(const [kind,u,v,a,b] of D.sport){
+      if(a+3<left||u-3>right||b+3<top||v-3>bottom)continue;
       const track=kind==='track';
       g.beginPath();g.roundRect(u,v,a-u,b-v,track?Math.min(a-u,b-v)/2:2);
       g.fillStyle=track?'#a3ce9d':kind==='blue'?'#8bbfd8':'#9acbbe';g.fill();
@@ -87,18 +97,22 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     }
     g.fillStyle='#93d4e1';g.strokeStyle='#6fbfce';g.lineWidth=1.3/s;
     for(const a of water)if(visible(a)){g.fill(a.path,'evenodd');g.stroke(a.path)}
-    for(const [u,v,a,b] of D.pools)g.fillRect(u,v,a-u,b-v);
+    for(const [u,v,a,b] of D.pools)if(a>=left&&u<=right&&b>=top&&v<=bottom)g.fillRect(u,v,a-u,b-v);
     // Use actual survey locations. Build one canopy path per shade, without
     // a texture atlas or a canvas covering the entire 4.7 km estate.
     if(s>.27){
       const trees=D.trees;
       for(let j=0;j<2;j++){
         g.fillStyle=j?'#78b47b49':'#87bc7d55';g.beginPath();
-        for(let i=j*2;i<trees.length;i+=4){
-          const a=trees[i],b=trees[i+1];
-          if(a<left||a>right||b<top||b>bottom)continue;
-          const radius=4+((a^b)&3);
-          g.moveTo(a+radius,b);g.arc(a,b,radius,0,Math.PI*2);
+        for(let c=Math.floor(left/96);c<=Math.floor(right/96);c++){
+          const col=columns.get(c)?.[j];
+          if(!col)continue;
+          for(let k=0;k<col.length;k++){
+            const i=col[k],a=trees[i],b=trees[i+1];
+            if(a<left||a>right||b<top||b>bottom)continue;
+            const radius=4+((a^b)&3);
+            g.moveTo(a+radius,b);g.arc(a,b,radius,0,Math.PI*2);
+          }
         }
         g.fill();
       }
@@ -116,7 +130,6 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.fillStyle='#ec916a';g.strokeStyle='#a84924';g.lineWidth=1.7/s;
       g.fill(roof.path);g.stroke(roof.path);
     }
-    const active=paths.filter(a=>visible(a)&&(a.road.c<=7||s>.42));
     for(const edge of [true,false]){
       for(const {path,road:r} of active){
         const trail=r.c>=9,major=r.c<=3;
@@ -129,6 +142,61 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         if(trail)g.setLineDash([]);
       }
     }
+    g.restore();
+    return active;
+  }
+  // During a pan keep one screen of streets plus a small gutter. Labels,
+  // hit targets and the rider's trail remain live at every position.
+  let sheet,releaseTimer,lastScale,cacheAvailable=true;
+  function release(){
+    if(!sheet)return;
+    clearTimeout(releaseTimer);
+    sheet.canvas.width=sheet.canvas.height=0;
+    sheet=null;
+  }
+  function paint(view,lang,selected,start,dragging,trail){
+    const {x,z,s}=view,w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2500000/(w*h)));
+    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+    if(canvas.width!==cw)canvas.width=cw;
+    if(canvas.height!==ch)canvas.height=ch;
+    const cx=w/2,cy=h/2,X=a=>cx+(a-x)*s,Z=b=>cy+(b-z)*s;
+    // Limit the extra margin to 0.5 MP even on very wide displays.
+    const pad=Math.min(88,Math.floor(245000/(cw+ch+176)));
+    // At address scale only a few roofs are visible. Redrawing them is
+    // cheaper than copying a whole screen, especially on a moving bike.
+    const moving=cacheAvailable&&dragging&&!selected&&lastScale===s&&s<3.25;
+    lastScale=s;
+    if(sheet&&(sheet.w!==w||sheet.h!==h||sheet.ratio!==ratio||!dragging))release();
+    if(moving&&!sheet){
+      const layer=document.createElement('canvas');
+      layer.width=cw+pad*2;layer.height=ch+pad*2;
+      const context=layer.getContext('2d',{alpha:false});
+      if(context)sheet={canvas:layer,context,w,h,ratio};
+      else cacheAvailable=false;
+    }
+    let active;
+    if(moving&&sheet){
+      let dx=Math.round((sheet.x-x)*s*ratio),dz=Math.round((sheet.z-z)*s*ratio);
+      if(sheet.s!==s||Math.abs(dx)>pad||Math.abs(dz)>pad){
+        terrain(sheet.context,view,w+2*pad/ratio,h+2*pad/ratio,ratio);
+        sheet.x=x;sheet.z=z;sheet.s=s;
+        dx=dz=0;
+      }
+      // Whole backing pixels prevent resampling the streets. At rest the
+      // vectors are painted directly at the exact subpixel position.
+      g.resetTransform();
+      g.drawImage(sheet.canvas,dx-pad,dz-pad);
+      g.setTransform(ratio,0,0,ratio,0,0);
+      clearTimeout(releaseTimer);
+      releaseTimer=setTimeout(release,420);
+      active=bounds(view,w,h).active;
+    }else active=terrain(g,view,w,h,ratio,selected);
+    g.save();
+    g.translate(X(0),Z(0));g.scale(s,s);
+    g.beginPath();g.rect(box[0],box[2],box[1]-box[0],box[3]-box[2]);g.clip();
+    g.lineCap=g.lineJoin='round';
     if(trail?.length){
       g.beginPath();
       for(const a of trail)g.lineTo(a[0],a[1]);
@@ -204,7 +272,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     if(s>=3.25){
       g.font='500 12px '+font;
       for(const p of buildings){
-        const a=X(p.x),b=Z(p.z),dw=width(p.zh)/2+4;
+        const a=X(p.x),b=Z(p.z);
+        if(a<7||a>w-7||b<13||b>h-13)continue;
+        const dw=width(p.zh)/2+4;
         if(reserve(a-dw,b-10,a+dw,b+10,p))label(p.zh,'#655f58',a,b);
       }
     }
@@ -222,5 +292,5 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.restore();
     }
   }
-  return {paint,hit,roofAt};
+  return {paint,hit,roofAt,release};
 }

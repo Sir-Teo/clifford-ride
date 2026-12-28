@@ -43,7 +43,9 @@ export function cycleControls($,world,lookup,t,follow){
       if(rider.trail.length>145)rider.trail.shift();
     }
     stats();
-    const moving=keys.size||drag||rider.v>0;
+    // Holding a brake or returning the stick to neutral needs no more
+    // animation frames after the bike stops. New input calls wake().
+    const moving=rider.v>0||turn||drag?.power||forward>0;
     follow(rider,now>=saveAt||!moving);
     if(now>=saveAt)saveAt=now+1500;
     if(moving)frame=requestAnimationFrame(step);
@@ -73,7 +75,10 @@ export function cycleControls($,world,lookup,t,follow){
     const k=e.key.toLowerCase();
     if(e.altKey||e.ctrlKey||e.metaKey||!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
     e.preventDefault();
-    if(e.type==='keyup')keys.delete(k);
+    if(e.type==='keyup'){
+      // Releasing one of two opposing controls can resume a stopped bike.
+      if(keys.delete(k)&&keys.size)wake();
+    }
     else{hint.hidden=true;keys.add(k);wake()}
   }
   function reset(){

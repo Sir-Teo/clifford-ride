@@ -27,13 +27,43 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await p.tap('#mapIn');await moved();
     assert.ok(+pos()[3]>+home[3]);
     await p.tap('#recenter');await moved();assert.deepEqual(pos(),home);
+    // Observe the existing display canvas. A steady pan reuses one small
+    // backing, and a stationary bike only needs its DOM arrow to rotate.
+    await p.evaluate(()=>{
+      const g=document.getElementById('view').getContext('2d');
+      const copy=g.drawImage,fill=g.fillRect;
+      const motion=window.motion={layers:new Set(),copies:0,area:0,draws:0};
+      g.drawImage=function(layer,...args){
+        motion.layers.add(layer);
+        motion.area=Math.max(motion.area,layer.width*layer.height);
+        motion.copies++;
+        return copy.call(this,layer,...args);
+      };
+      g.fillRect=function(...args){motion.draws++;return fill.apply(this,args)};
+    });
     const drag=async()=>{
       await p.mouse.move(200,350);
-      await p.mouse.down();await p.mouse.move(175,375,{steps:4});
+      await p.mouse.down();await p.mouse.move(188,362,{steps:2});
+      await p.waitForFunction(()=>motion.copies>0);
+      await p.mouse.move(175,375,{steps:2});
+      await p.waitForFunction(()=>motion.copies>1);
       await p.mouse.up();await moved();
     };
     await drag();
+    assert.equal(await p.evaluate(()=>motion.layers.size),1);
+    assert.ok(await p.evaluate(()=>motion.area<=3000000&&[...motion.layers].every(a=>!a.width&&!a.height)));
     assert.ok(+pos()[1]>+home[1]&&+pos()[2]<+home[2]);
+    // Changing scale should repaint vectors without another backing.
+    await p.evaluate(async()=>{
+      const view=document.getElementById('view');
+      for(let i=0;i<6;i++){
+        view.dispatchEvent(new WheelEvent('wheel',{clientX:160,clientY:315,deltaY:-20,cancelable:true}));
+        await new Promise(requestAnimationFrame);
+      }
+    });
+    await moved();
+    assert.ok(+pos()[3]>+home[3]);
+    assert.equal(await p.evaluate(()=>motion.layers.size),1);
     await p.tap('#exploreLang');
     assert.equal(await p.textContent('#rideHere span'),'从这里骑');
     await p.fill('#mapSearch','千色园');
@@ -51,6 +81,10 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await p.waitForSelector('#bikeAim');
     assert.equal(await p.textContent('#rideHere span'),'3D ride');
     assert.equal(await p.isVisible('#mapAim'),false);
+    await moved();
+    const before=await p.evaluate(()=>[motion.copies,motion.draws]);
+    await p.keyboard.down('ArrowRight');await moved();await p.keyboard.up('ArrowRight');
+    assert.deepEqual(await p.evaluate(()=>[motion.copies,motion.draws]),before);
     await p.tap('#mapCycle');await moved();
     assert.deepEqual(pos(),here);
     await p.tap('#mapCycle');
