@@ -26,11 +26,13 @@ export function spatialHash(size) {
         }
       }
     },
-    get(x,z) {
+    // Repeated read-only lookups may supply a shared empty result. Keep
+    // returning a fresh, mutable array for callers that stage candidates.
+    get(x,z,empty) {
       const i=Math.floor(x/size),j=Math.floor(z/size);
       const page=pages[Math.floor(i/16)+32]?.[Math.floor(j/16)+32];
       const slot=(i&15)*16+(j&15),head=page?.[slot];
-      if(typeof head!=='number')return head||[];
+      if(typeof head!=='number')return head||empty||[];
       // Fill backwards so narrow-lane and corner collisions retain the
       // original survey order. Subsequent reads reuse the exact-size array.
       let n=0;
@@ -42,11 +44,65 @@ export function spatialHash(size) {
   };
 }
 
-export function seg(x,z,a,b) {
+export function segmentDistance(x,z,a,b,out) {
   const dx=b[0]-a[0], dz=b[1]-a[1], lengthSq=dx*dx+dz*dz || 1;
   const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/lengthSq,0,1);
   const X=a[0]+dx*t, Z=a[1]+dz*t;
-  return [Math.hypot(x-X,z-Z),X,Z,t];
+  if(out){out[1]=X;out[2]=Z;out[3]=t}
+  return Math.hypot(x-X,z-Z);
+}
+
+export function seg(x,z,a,b){
+  const out=[0,0,0,0];
+  out[0]=segmentDistance(x,z,a,b,out);
+  return out;
+}
+
+const none=[];
+export function roadLift(roadH,x,z,height){
+  // Collision cells include a 22 m search margin. Most segments have
+  // neither asphalt nor pavement beneath this wheel. Test their extent
+  // before projecting, keeping the precise distance at every kerb.
+  let deck=0,walk=0;
+  const cell=roadH.get(x,z,none);
+  for(let i=0;i<cell.length;i++){
+    const q=cell[i],a=q[0],b=q[1],r=q[2],half=r.w/2,reach=half+2.101;
+    if(x<Math.min(a[0],b[0])-reach||x>Math.max(a[0],b[0])+reach||
+       z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
+    const d=segmentDistance(x,z,a,b);
+    if(d<half)deck=Math.max(deck,height(r.c));
+    else if(r.s&&d<half+2.1)walk=Math.max(walk,height(r.c)+.11);
+  }
+  return deck||walk;
+}
+
+// Test parked vehicles once in insertion order, even if the car straddles
+// two cells. A deflection changes where the next probe is made. Callers
+// immediately destructure the scratch point before the next query.
+export function parkedAvoidance(things,gateLane){
+  const seen=[],point=[0,0];
+  return function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){
+    if(tz>.99)X=gateLane(X,Z);
+    let n=0;
+    for(let a=-4;a<=4;a+=4){
+      const cell=things.get(X+tx*a,Z+tz*a,none);
+      for(let i=0;i<cell.length;i++){
+        const t=cell[i];
+        if(t.k!==4)continue;
+        let j=0;
+        while(j<n&&seen[j]!==t)j++;
+        if(j<n)continue;
+        seen[n++]=t;
+        const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;
+        if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){
+          const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;
+          X+=e*c;Z-=e*s;
+        }
+      }
+    }
+    point[0]=X;point[1]=Z;
+    return point;
+  };
 }
 
 export const rideable = r => r.c>=3 && r.c<=8;

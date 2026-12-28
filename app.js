@@ -204,7 +204,7 @@ import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
-import {instanceView} from './instance-view.js';
+import {instanceView,streetVisibility} from './instance-view.js';
 import {terrainTiles} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {photoStops} from './explore-photos.js';
@@ -212,7 +212,7 @@ import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
+import {spatialHash,seg,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -756,7 +756,8 @@ const surf=(x,z)=>{
   if(D.west&&onWestGate(x,z))return ground(x,z)+westGateHeight;
   const play=playFloor(x,z);
   if(play!=null)return play;
-  if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;let y=0,p=0;for(const[a,c,r]of roadH.get(x,z)){const d=seg(x,z,a,c)[0];if(d<r.w/2)y=Math.max(y,W.roadY(r.c));else if(r.s&&d<r.w/2+2.1)p=Math.max(p,W.roadY(r.c)+.11)}return ground(x,z)+Math.max(y||p,D.shan?shanLift(x,z,D.shan.sites,ground):0,
+  if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
+  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
     wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),
@@ -946,14 +947,14 @@ for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGarden
 for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
-function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=seg(x,z,a,b)[0]-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
+function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=segmentDistance(x,z,a,b)-R0.w/2,o=s-(R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     if(D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
-  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-seg(x,z,a,b)[0])||99);if(d>.55||r()<d||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
+  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
   // and drift into heaps against it here and there
-  const near=roadH.get(i*4+2,j*4+2);for(const[a,b,R0]of near){if(Math.abs(seg(i*4+2,j*4+2,a,b)[0]-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&seg(x,z,p,q)[0]<R1.w/2+.1){ok=false;break}if(!ok)continue;
+  const near=roadH.get(i*4+2,j*4+2);for(const[a,b,R0]of near){if(Math.abs(segmentDistance(i*4+2,j*4+2,a,b)-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&segmentDistance(x,z,p,q)<R1.w/2+.1){ok=false;break}if(!ok)continue;
     mx.compose(v0.set(x,surf(x,z)+.012+r()*.02,z),q0.setFromEuler(e0.set((r()-.5)*.8,r()*6.28,(r()-.5)*.8)),v1.setScalar(1+r()*1.1)).toArray(l,l.length);const k=r();lc.push(...(k<.4?[.3,.17,.045]:k<.75?[.5,.33,.06]:k<.9?[.16,.09,.035]:[.2,.24,.05]))}}
   c={g:Float32Array.from(g),gc:Float32Array.from(gc),l:Float32Array.from(l),lc:Float32Array.from(lc)};gCells.set(k,c);if(gCells.size>(compact?220:900))gCells.delete(gCells.keys().next().value);return c}
 let gx=1e9,gz=1e9;function doTurf(x,z){if(Math.hypot(x-gx,z-gz)<2)return;gx=x;gz=z;let a=0,b=0;const R0=Math.ceil(GR/4),ci=Math.floor(x/4),cj=Math.floor(z/4),L0=[];for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){const d=Math.hypot((ci+i+.5)*4-x,(cj+j+.5)*4-z);if(d<GR)L0.push([d,ci+i,cj+j])}L0.sort((p,q)=>p[0]-q[0]);
@@ -989,16 +990,14 @@ const canopyTiles=[];
 by[0]=null;
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
 const treeView=new T.Frustum(),viewProjection=new T.Matrix4();
+const streetView=streetVisibility(layers,[...canopyTiles,distantPalms]);
 // The scene callback runs after the camera matrices update but before
 // Three uploads the instance buffers. Also runs on stationary free look.
 S.onBeforeRender=(_renderer,_scene,camera)=>{
   if(bm!=='ride')return;
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  for(const canopy of canopyTiles)canopy.cull(treeView);
-  distantPalms.cull(treeView);
   sun.shadow.updateMatrices(sun);
-  const shadow=sun.shadow.getFrustum();
-  for(const layer of layers)layer.instances.draw(treeView,shadow);
+  streetView.update(treeView,sun.shadow.getFrustum());
 };
 layer(by[2],TM.shrub,0,110*q,1,5000);
 layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);
@@ -1088,6 +1087,8 @@ function bucket(x,z,mode,altitude){
   if(!fresh&&eye===treeEye)return;
   if(eye!==treeEye){treeEye=eye;shK=''}
   if(fresh){
+    // Reselecting distance bands changes the rows, even at the same pose.
+    streetView.reset();
     bx=x;bz=z;bm=mode;
     for(const {car,body} of localCars)
       body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
@@ -1180,10 +1181,7 @@ for(const f of veh)if(!f.bus){
   const g=vcar[f.batch].geometry;
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
 }
-// shifts a lane point sideways so whoever follows it passes parked cars, on the side of the road centre
-function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){
-  if(tz>.99)X=gateLane(X,Z);
-  const seen=new Set();for(const a of[-4,0,4])for(const t of thingH.get(X+tx*a,Z+tz*a))if(t.k===4&&!seen.has(t)){seen.add(t);const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;X+=e*c;Z-=e*s}}return[X,Z]}
+const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[rv()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=rv()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=r.one||rv()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 const laneOffset=(r,z,o)=>r===schoolRoad?carriageOffset(z,o):W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
@@ -1232,7 +1230,9 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     rollWheels(wheelMesh,f.i,metres,f.steer);
     f.axles=wheelMesh.userData.axles;
     const {rise,pitch,bank}=movingPose(f.x,f.z,dx,dz,f.axles,ground,lift);
-    m.setMatrixAt(f.i,mx.compose(v0.set(f.x,y+rise,f.z),q0.setFromEuler(new T.Euler(-pitch,f.h,bank,'YXZ')),v1.setScalar(1)))
+    q0.setFromEuler(carAngles.set(-pitch,f.h,bank,'YXZ'));
+    mx.compose(v0.set(f.x,y+rise,f.z),q0,v1.setScalar(1));
+    m.instanceMatrix.array.set(mx.elements,16*f.i);
   }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
 const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
@@ -1540,7 +1540,8 @@ function placeRig(){
   B.root.position.y=bump.rise;
   B.root.rotation.x=bump.pitch;
 }
-function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matrixWorld);if(!calm)P.y+=bump.rise*.55;Q.setFromEuler(new T.Euler(bike.p*.7-.165+look.y+(calm?0:bump.pitch*.18),-bike.h+look.x,-bike.lean*.45,'YXZ'))}
+const rideAngles=new T.Euler();
+function rideCam(P,Q){rig.updateMatrixWorld();P.copy(eye).applyMatrix4(rig.matrixWorld);if(!calm)P.y+=bump.rise*.55;Q.setFromEuler(rideAngles.set(bike.p*.7-.165+look.y+(calm?0:bump.pitch*.18),-bike.h+look.x,-bike.lean*.45,'YXZ'))}
 function airCam(P,Q){
   // At a photo location, keep the eye on its landing or in the lane.
   // Rotating about the target or dollying would pass through the house.

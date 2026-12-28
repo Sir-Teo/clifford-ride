@@ -5,6 +5,43 @@ import * as T from './lib/three.module.min.js';
 
 const transform=new T.Matrix4(),world=new T.Sphere();
 
+// Match Three's sphere test on the packed band directly. Leave the planes
+// in double precision so a grazing crown or a lamp post cannot flicker.
+function inView(planes,x,y,z,cut){
+  for(let k=0;k<6;k++){
+    const p=planes[k],n=p.normal;
+    if(n.x*x+n.y*y+n.z*z+p.constant<cut)return false;
+  }
+  return true;
+}
+
+// The renderer mutates the same frusta in place. Compare the six planes,
+// including translation, rather than relying on camera or light identity.
+function changed(previous,current){
+  for(let i=0;i<6;i++){
+    if(!previous.planes[i].equals(current.planes[i])){
+      previous.copy(current);
+      return true;
+    }
+  }
+  return false;
+}
+
+export function streetVisibility(layers,tiles){
+  const camera=new T.Frustum(),sun=new T.Frustum();
+  let fresh=true;
+  return {
+    reset(){fresh=true},
+    update(view,shadow){
+      const moved=changed(camera,view)||fresh,lit=changed(sun,shadow)||fresh;
+      if(!moved&&!lit)return;
+      if(moved)for(const tile of tiles)tile.cull(view);
+      for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow);
+      fresh=false;
+    }
+  };
+}
+
 export function instanceView(source,meshes,limit,cast){
   const shape=new T.Box3();
   for(const m of meshes){
@@ -39,10 +76,9 @@ export function instanceView(source,meshes,limit,cast){
     visible=0;
     for(let j=0;j<size;j++){
       if(view){
-        world.center.fromArray(spheres,j*4);
-        world.radius=spheres[j*4+3];
-        if(!view.intersectsSphere(world)){
-          if(cast&&shadow.intersectsSphere(world))order[--back]=rows[j];
+        const k=j*4,x=spheres[k],y=spheres[k+1],z=spheres[k+2],cut=-spheres[k+3];
+        if(!inView(view.planes,x,y,z,cut)){
+          if(cast&&inView(shadow.planes,x,y,z,cut))order[--back]=rows[j];
           continue;
         }
       }

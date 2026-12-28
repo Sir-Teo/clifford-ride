@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import {streetVisibility,instanceView} from '../instance-view.js';
+import {roadIndex,roadLift,spatialHash,parkedAvoidance} from '../navigation.js';
+import {makeLife} from '../life.js';
+
+test('a stationary street reculls only after a band, camera or shadow change',()=>{
+  const v=new T.Frustum(),s=new T.Frustum(),calls=[];
+  const layer=cast=>({cast,instances:{draw(){calls.push(cast?'both':'eye')}}});
+  const visibility=streetVisibility([layer(true),layer(false)],[{cull(){calls.push('tile')}}]);
+  const check=expected=>{
+    visibility.update(v,s);
+    assert.deepEqual(calls,expected);
+    calls.length=0;
+  };
+  const all=['tile','both','eye'];
+  check(all);
+  check([]);
+  s.planes[2].constant+=.1;
+  check(['both']);
+  v.planes[3].normal.y+=1e-12;
+  check(all);
+  check([]);
+  visibility.reset();
+  check(all);
+});
+
+test('packed spheres match independent Three frusta through a full turn in both passes',()=>{
+  const N=128,shape=new T.BoxGeometry(4,10,4);
+  const mesh=new T.InstancedMesh(shape,new T.MeshBasicMaterial(),N);
+  mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3*N),3);
+  const m=new Float32Array(16*N),c=new Float32Array(3*N);
+  const layer=instanceView({m,c},[mesh],N,true);
+  const spheres=[],radius=Math.fround(shape.boundingBox.clone().expandByScalar(.095)
+    .getBoundingSphere(new T.Sphere()).radius+.01);
+  for(let i=0;i<N;i++){
+    new T.Matrix4().makeTranslation(113*Math.cos(3*i),4*i%19,139*Math.sin(i)).toArray(m,i*16);
+    c[3*i]=i;
+    spheres.push(new T.Sphere(new T.Vector3().fromArray(m,16*i+12),radius));
+    layer.add(i);
+  }
+  const eye=new T.PerspectiveCamera(51,1.8,.1,140);
+  const sun=new T.OrthographicCamera(-65,65,65,-65,1,420);
+  const frustum=cam=>{
+    cam.updateMatrixWorld();
+    return new T.Frustum().setFromProjectionMatrix(new T.Matrix4()
+      .multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+  };
+  for(let j=0;j<48;j++){
+    eye.rotation.y=j*Math.PI/24;
+    sun.position.set(j-24,200,60);
+    sun.lookAt(0,0,0);
+    const a=frustum(eye),b=frustum(sun),front=[],back=[];
+    spheres.forEach((p,i)=>{
+      if(a.intersectsSphere(p))front.push(i);
+      else if(b.intersectsSphere(p))back.push(i);
+    });
+    const rows=()=>Array.from({length:mesh.count},(_,k)=>mesh.instanceColor.getX(k));
+    layer.draw(a,b);
+    assert.deepEqual(rows(),front.concat(back));
+    mesh.onBeforeRender();
+    assert.deepEqual(rows(),front);
+    mesh.onAfterRender();
+  }
+});
+
+test('road lift preserves kerb thresholds, endpoint clamps and deck priority',()=>{
+  const roads=[
+    {w:6,c:5,s:1,p:[[-10,0],[0,0],[10,0]]},
+    {w:4,c:4,s:0,p:[[0,-7],[0,6]]},
+    {w:3,c:7,s:1,p:[[10,0],[10,0],[14,4]]}
+  ];
+  const {roadH}=roadIndex(roads);
+  const y=c=>c/100;
+  for(let x=-16;x<=20;x+=.25)for(const z of [-5.1,-5.099,-3,-2.999,0,2.999,3,5.099,5.1,6,9]){
+    let deck=0,walk=0;
+    for(const [a,b,r] of roadH.get(x,z)){
+      const u=b[0]-a[0],v=b[1]-a[1];
+      const t=Math.min(1,Math.max(0,((x-a[0])*u+(z-a[1])*v)/(u*u+v*v||1)));
+      const d=Math.hypot(x-(a[0]+t*u),z-(a[1]+t*v));
+      if(d<r.w/2)deck=Math.max(deck,y(r.c));
+      else if(r.s&&d<r.w/2+2.1)walk=Math.max(walk,y(r.c)+.11);
+    }
+    assert.equal(roadLift(roadH,x,z,y),deck||walk);
+  }
+});
+
+test('traffic queries follow the deflected lane and deduplicate parked cars per actor',()=>{
+  const things=spatialHash(8),dodge=parkedAvoidance(things,x=>x+.25);
+  // The first probe shifts the lane into a new column containing the
+  // second car. The next pair would push twice if the first car repeated.
+  for(const [x,z] of [[7.5,0],[10.5,0],[7.35,16],[8.6,14]]){
+    things.put(x-1.5,z-1.5,x+1.5,z+1.5,{x,z,k:4,s:0});
+  }
+  for(let i=0;i<10;i++){
+    assert.deepEqual(dodge(7,0,0,1,8,0,2),[8.5,0]);
+    assert.deepEqual(dodge(7,16,0,1,8,16,1),[7.6,16]);
+    assert.deepEqual(dodge(7,50,0,1,8,50,2),[7.25,50]);
+  }
+});
+
+test('gate figures keep their height across detail switches and resample on a new street',()=>{
+  let samples=0;
+  const geometry=new T.BufferGeometry(),material=new T.MeshBasicMaterial();
+  const life=makeLife({S:new T.Scene(),W:{roads:[],at(){}},veh:[],
+    surf:(x,z)=>{samples++;return z+2},blocked:()=>false,
+    scoot:{scoot:[geometry],scootM:material},gates:[[0,4,.1,'talk',3],[0,174,1,'talk',4]]});
+  life.people.length=0;
+  const lod=[0,1].map(()=>({m:new T.InstancedMesh(geometry,material,1),
+    iF:new T.InstancedBufferAttribute(new Float32Array(3),3)}));
+  life.dress({who:[{lod}],dur:{talk:3},clips:{talk:[0,24]}});
+  for(const [z,index,height] of [[0,0,6],[-18,1,6],[0,0,6],[170,0,176]]){
+    life.update(.05,0,z,true,99);
+    assert.equal(lod[index].m.count,1);
+    assert.equal(lod[index].m.instanceMatrix.array[13],height);
+  }
+  assert.equal(samples,2);
+});

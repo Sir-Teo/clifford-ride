@@ -107,6 +107,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       o.hair=kc(HR[i%HR.length]);
     }
   }
+  // Gate residents animate but their feet stay on the same static paving.
+  // Cache only the nearby transforms, renewing them with the local set.
+  const gateMatrices=[];
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const terminal=isTerminal(W.D?.buildings?.[38]);
   const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
@@ -173,7 +176,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // crowd still walks, yields and participates in traffic outside the view.
       bounds.radius=3+3/Math.max(.1,sunDirection.y);
     }
-    if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
+    if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gateMatrices.length=0;gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
     const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
@@ -240,7 +243,14 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         X-=a[3]*shift;Z+=a[2]*shift;
       }
       if(o.x==null){o.x=X;o.z=Z;if(!o.chat)o.h=Math.atan2(tx,tz)}
-      if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){const dx=o.x-u.x,dz=o.z-u.z,d=dx*dx+dz*dz;if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}}
+      // Most pairs are streets apart. Keep the sequential pushes for
+      // neighbours within sqrt(.5) metres, including across a hash edge.
+      if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){
+        const dx=o.x-u.x;
+        if(Math.abs(dx)>.71)continue;
+        const dz=o.z-u.z,d=dx*dx+dz*dz;
+        if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}
+      }
       // step aside for the rider
       if(!o.rider){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);o.out=(o.out||0)+((d<7&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);if(d<.7){o.x+=dx/(d||1)*(.7-d);o.z+=dz/(d||1)*(.7-d)}}
       const px=o.x,pz=o.z,k=o.chat?0:1-Math.exp(-dt*(o.rider?4:2.6)),lx=X-o.x,lz=Z-o.z,lag=Math.hypot(lx,lz),cap=(o.rider?8:2)*dt,f=lag?Math.min(k,cap/lag):0;o.x+=lx*f;o.z+=lz*f;if(!o.rider&&blocked(o.x,o.z)){const e=Math.min(1,dt*3);o.x+=(a[0]-o.x)*e;o.z+=(a[1]-o.z)*e;o.wall=1}if(lag>9){zebras.release(o);o.r=null;o.x=null;continue}
@@ -265,14 +275,14 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.travel=(o.travel||0)+travel;
         alignScooter(o,dt,o.h-oldHeading,travel,axles,ground,lift,p0,q0,angle);
         if(!visible)continue;
-        bikes.setMatrixAt(sc,mx.compose(p0,q0,s0.setScalar(1)));
+        bikes.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(1)).elements,16*sc);
         bikes.setColorAt(sc,o.paint);
         ids?.setX(sc,o.i-NP);
         setBrake(sc,o.braking>0);
         spin(sc,o.travel);
         p0.add(offset.set(0,fit?.y??-.05,fit?.z??-.24).applyQuaternion(q0));
         offset.copy(fit?.helmet??head).multiplyScalar(size).applyQuaternion(q0).add(p0);
-        helmets.setMatrixAt(sc,mx.compose(offset,q0,s0.setScalar(size)));
+        helmets.instanceMatrix.array.set(mx.compose(offset,q0,s0.setScalar(size)).elements,16*sc);
         helmets.setColorAt(sc,o.shell);
         sc++;
       }
@@ -282,14 +292,30 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(n>=l.iF.count)continue;
         const [from,to,blend,sole=0]=frame(o,o.am);
         p0.y-=sole*size;
-        l.m.setMatrixAt(n,mx.compose(p0,q0,s0.setScalar(size)));
+        l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
         l.iF.setXYZ(n,from,to,blend);
         l.m.count=n+1;
         continue;
       }
-      K.m.setMatrixAt(c,mx.compose(p0,q0,s0.setScalar(o.s)));K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,...o.top);K.iBot.setXYZ(c,...o.bot);K.iHair.setXYZ(c,...o.hair)}
+      K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
+      K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])}
     // neighbours at their gates; they stay where they are, and fewer are out at night
-    if(folk)for(const g of gs){const D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length],l=w.lod[D<(touch?9:20)?0:1],k=l.m.count;if(k>=l.iF.count)continue;const[s0_,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);p0.set(g[0],surf(g[0],g[1]),g[1]);q0.setFromAxisAngle(UP,g[2]);l.m.setMatrixAt(k,mx.compose(p0,q0,s0.setScalar(.935+(g[4]%5)*.01)));l.iF.setXYZ(k,s0_+f,s0_+f+1,u-f);l.m.count=k+1}
+    if(folk)for(let j=0;j<gs.length;j++){
+      const g=gs[j],D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
+      if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;
+      const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length];
+      const l=w.lod[D<(touch?9:20)?0:1],k=l.m.count;
+      if(k>=l.iF.count)continue;
+      const [start,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);
+      if(!gateMatrices[j]){
+        p0.set(g[0],surf(g[0],g[1]),g[1]);
+        q0.setFromAxisAngle(UP,g[2]);
+        gateMatrices[j]=new Float32Array(mx.compose(p0,q0,s0.setScalar(.935+(g[4]%5)*.01)).elements);
+      }
+      l.m.instanceMatrix.array.set(gateMatrices[j],16*k);
+      l.iF.setXYZ(k,start+f,start+f+1,u-f);
+      l.m.count=k+1;
+    }
     if(folk)for(const w of folk.who)for(const l of w.lod){l.m.instanceMatrix.needsUpdate=true;l.iF.needsUpdate=true}
     kinds.forEach((k,i)=>{k.m.count=folk?0:cnt[i];k.m.instanceMatrix.needsUpdate=true;for(const a of['iA','iTop','iBot','iHair'])k[a].needsUpdate=true});
     for(const mesh of fleet){

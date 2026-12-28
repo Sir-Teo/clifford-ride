@@ -237,13 +237,13 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
 // A rounded tyre starts rising before its contact patch reaches the rubber.
 // Keep the same footprint for motion and sound, including angled crossings.
 export function humpField(strips){
-  const index=spatialHash(8);
+  const index=spatialHash(8),empty=[];
   for(const s of strips){
     const r=s.half+1;
     index.put(s.x-r,s.z-r,s.x+r,s.z+r,s);
   }
   return function lift(x,z){
-    for(const s of index.get(x,z)){
+    for(const s of index.get(x,z,empty)){
       const dx=x-s.x,dz=z-s.z,u=dx*s.tx+dz*s.tz;
       if(Math.abs(u)>=(s.table?run:.255) || Math.abs(dz*s.tx-dx*s.tz)>s.half)continue;
       if(s.table)return tableHeight(u);
