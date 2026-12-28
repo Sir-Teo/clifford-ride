@@ -1,3 +1,4 @@
+import {mingduArcade} from './mingdu-arcade.js';
 // 祈福名都 / Clifford Landmark. Local metres. The retail infill occupies
 // gaps between the projecting southern lobbies, off the bicycle carriageway.
 const cx=-612.4;
@@ -28,10 +29,12 @@ export function mingduGateLift(x,z){
   return z>=-147?.115:0;
 }
 export function mingduGatePlants(){
-  return [[-818,-140],[-791,-139],[-762,-139.3],[-736,-139],[-707,-139.4],
-    [-673,-139],[-652,-139.4],[-623.28,-146.2],[-623.14,-152.3],[-601.62,-151.6],[-601.6,-145.93],
-    [-582,-139.4],[-561,-139],[-534,-139]].map(([x,z],i)=>i<7||i>10?{x,z,k:1,s:.77+i%3*.09}:
-      {x,z,k:0,s:i%2?.97:.91,crown:i%2,stretch:1.23,azimuth:i*.7,c:[.75,.91,.68]}).concat(
+  return [[-623.28,-146.2],[-623.14,-152.3],[-601.62,-151.6],[-601.6,-145.93],
+    [-582,-139.4],[-561,-139],[-534,-139]].map(([x,z],index)=>{
+    const i=index+7;
+    return i>10?{x,z,k:1,s:.77+i%3*.09}:
+      {x,z,k:0,s:i%2?.97:.91,crown:i%2,stretch:1.23,azimuth:i*.7,c:[.75,.91,.68]};
+  }).concat(
     // The guard-room tree grows out of the clipped island. The next
     // two rows start behind the lintel and stop at the cross drive.
     [{x:cx-.48,z:-162.54,k:0,s:.55,lift:.29,crown:1,stretch:1.04,azimuth:.4,c:[.92,1.18,.72],island:true}],
@@ -41,9 +44,13 @@ export function mingduGatePlants(){
     }))));
 }
 export function mingduGateCars(){
-  return [[-808,0],[-799,4],[-752,2],[-744,1],[-726,6],[-714,0],[-699,1],[-665,5],[-630,0],[-592,0],[-539,2]]
+  return [[-808,0],[-799,4],[-779,5],[-772,2],[-761,0],[-752,2],[-744,1],[-726,6],[-733,0],[-699,1],[-683,1],[-673,4],[-665,5],[-630,0],[-592,0],[-539,2]]
     .map(([x,parkModel])=>x===-630?{x,z:-137,k:4,parkModel,s:-1.63,c:[.018,.021,.024]}:
-      {x,z:-137,k:4,parkModel,s:Math.PI/2});
+      x< -640?{x,z:-138.32,k:4,parkModel,s:(x%2?Math.PI:0)-.2}:
+      {x,z:-137,k:4,parkModel,s:Math.PI/2})
+    .concat(Array.from({length:9},(_,i)=>({
+      x:-716.18+i*1.025,z:-136.85+.23*Math.sin(i*5),k:5,s:3.25+.33*Math.sin(3.4*i)
+    })));
 }
 
 // Gold leaf on the two stepped lintels. The top facets catch the light,
@@ -60,14 +67,15 @@ function lettering(g,w,h){
 const granite='#544f49',charcoal='#353634',cream='#f6f2e5',brass='#bd934d';
 function shoppingStreet({box,ground,solid,buf,lin}){
   let id=0;
-  // Step down the hillside in short runs. The shop atlas supplies illustrative
-  // interiors and categories only. No present-day tenant is assigned a unit.
+  // Step down the hillside in short runs. The western infill sits behind
+  // a recessed arcade. Leave the eastern shop atlas in place.
   for(const [l,r,n,s,count] of wings){
     const portal=r===-624.9||l===-600;
     const x=(l+r)/2,z=(s+n)/2,y=ground(x,s)+.12,w=r-l,d=s-n,b=w/count;
     box('plain',x,y-1.6,z,w,9,d,granite);
     solid(x,z,w,d);
     box('white',x,y+7.4,z,w+.1,.16,d+.16,'#a69987');
+    if(r<=-624.9)continue;
     box('metal',x,y+3.96,s+1,w,.13,2.2,'#5d6262');
     box('metal',x,y+3.83,s+2.1,w,.29,.12,charcoal);
     box('plain',x,y+6.99,s+.06,w,.095,.21,'#928777');
@@ -132,9 +140,9 @@ function paving({ground,buf,lin}){
     }
   }
   for(const [[l],[r]] of tracks){
-    strip(l,r,-147.35,-141,'#d8cab5');
+    strip(l,r,-147.35,-141,l< -620?'#ad7464':'#d8cab5');
     strip(l,r,-141,-140.68,'#846d60');
-    strip(l,r,-140.68,-134,'#c6b6a6');
+    strip(l,r,-140.68,-134,l< -620?'#ae7466':'#c6b6a6');
   }
   strip(cx-7.2,cx+7.2,-192,-184.7,'#c3b9a6');
   for(const s of [-1,1]){
@@ -175,6 +183,7 @@ function hedge(buf,x,z,end,bottom,width,height,phase){
 export function makeMingduGate(env){
   const {box,ground,solid,sign,cyl,buf}=env;
   shoppingStreet(env);
+  mingduArcade(env);
   paving(env);
   const base=ground(cx,-170)+.115;
   const slab=(u,y,z,w,h,d,c,mat='plain')=>box(mat,cx+u,base+y,z,w,h,d,c);

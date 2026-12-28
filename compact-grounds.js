@@ -123,7 +123,7 @@ export function compactGrounds(site){
     pearlFountain(e);
   }
   if(D.mingdu){
-    makeMingduGate(e);
+    makeMingduGate({...e,cv:site.cv,compact:true});
     items.push(...makeMingduCourt(e));
   }
   if(D.huoli){
