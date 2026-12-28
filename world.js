@@ -1,3 +1,4 @@
+import {starCut,starParking} from './shan-star-parking.js';
 import {qiRoad,qiParking,qiBay,qiPaving} from './qingyi-south.js';
 import {sideCut as shanSideCut} from './shan-side-plan.js';
 import {westPlates} from './haiqing-plates.js';
@@ -73,6 +74,7 @@ import {lakeviewParking} from './lakeview-parking.js';
 import {qifuCrossingPlan,crossingCut,crossingMarks} from './qifu-crossing.js';
 import {avenueApproach,avenueCut} from './avenue-approach.js';
 import {qingyiSixthPlan} from './qingyi-sixth-plan.js';
+import {tenthCourt,courtPath} from './diewu-court.js';
 import {diewuParking} from './diewu-parking.js';
 import {hallCut} from './haiqing-hall-plan.js';
 import {clubhouseBands} from './haiqing-drive.js';
@@ -292,6 +294,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=funingGardenPlan(D,terr,box);
   D=innerFuningPlan(D);
   D=diewuParking(D,gradedBays);
+  D=tenthCourt(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
   D=cuiyiWalkSite(D);
@@ -821,7 +824,7 @@ export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])
 export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -935,6 +938,7 @@ export function prepRoads(overlay=junctions){
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
+    if(i===480&&D.tenthCourt)raw.splice(1,0,...courtPath.map(p=>p.slice()));
     const sixth=i===460&&D.haiqingSixth;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
@@ -1104,7 +1108,7 @@ export function kerbCuts(bays){
     if(D?.west&&r.i===20&&onWestGate(x,z))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
-    if(D?.shan&&r.i===13&&(shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;
+    if(D?.shan&&r.i===13&&(starCut(x,z)||shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;
     if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
     for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<h+g)return true}return false};
   return shut;
@@ -1318,7 +1322,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const parallel=D.palmWalk?.parallel.has(bay);
     const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
       !parallel&&D.palmWalk?.bays.has(bay);
-    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,parallel?1.18:small?1.398:1.75);
+    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
@@ -1358,7 +1362,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
     }
     if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);
     if(D.shan)forkLids(r,surface,buf);
-    if(D.shan&&r.i===13)spineRoad(r,surface,buf,lin);
+    if(D.shan&&r.i===13){
+      spineRoad(r,surface,buf,lin);
+      starParking({ground,buf,lin});
+    }
     if(D.shan&&r.i===22){
       southHatches(surface,buf,lin);
       ninthRoad(r,surface,buf,lin);

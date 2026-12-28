@@ -46,7 +46,7 @@ export function southPaths(e,r){
   if(e.south===5){
     strip(-9.586,-7.93,0,undefined,true);
     strip(-14.328,-9.586,1.088,2.518,true);
-    strip(-14.328,-12.898,-5.221,1.088,true);
+    strip(-14.328,-12.898,-8.685,1.088,true);
   }
   if(e.south===7){
     strip(7.939,9.612,0);
@@ -68,6 +68,7 @@ function end(p,u){
   return p.edge[i]+(p.edge[i+1]-p.edge[i])*(k-i);
 }
 export function southClears(e,u,d){
+  if(e.south===5&&u> -20.69&&u< -10.44&&d> -11.3&&d<4.341)return true;
   return e.paths.some(p=>u>=p.a-.84&&u<=p.b+.84&&d>p.d-.5&&d<=end(p,u)+.41);
 }
 export function southLift(e,x,z){
@@ -154,19 +155,19 @@ export function southCourt(W,e,items,scooters){
     const steps=Math.ceil((Math.max(...p.edge)-p.d)/.77),cols=p.edge.length-1;
     // Course along each edge of the brick paths in the 5–6 court.
     // Stop it at the three outlets, keeping the original kerb grade.
-    if(p.brick&&p.a>0){
-      const cross=p.a===9.612;
+    if(p.brick){
+      const cross=p.a===9.612,link=p.b===-9.586;
       const grid=(a,b,n,extra)=>[...Array.from({length:n+1},(_,j)=>a+(b-a)*j/n),...extra].sort((x,y)=>x-y);
       const [l,L,r,R]=outlets;
-      const U=grid(p.a,p.b,cols,cross?[...outlets,18.041,19.604]:[p.a+.116,p.b-.116]);
-      const F=grid(0,1,steps,cross?[.116/1.54,1-.116/1.54]:[]);
+      const U=grid(p.a,p.b,cols,cross?[...outlets,18.041,19.604]:link?[-12.898]:[p.a+.116,p.b-.116]);
+      const F=grid(0,1,steps,cross?[.116/1.54,1-.116/1.54]:link?[.116/1.43,1-.116/1.43]:[]);
       const pt=(u,f)=>{
         const d=p.d+(end(p,u)-p.d)*f;
         return P(u,at(u,d)+.067,d);
       };
       for(let i=1;i<U.length;i++)for(let j=1;j<F.length;j++){
         const u=U[i-1],v=U[i],f=F[j-1],g=F[j];
-        const border=cross?j===1&&(v<=l||u>=L&&v<=r||u>=R)||
+        const border=link?j===F.length-1||j===1&&u>=-12.898:cross?j===1&&(v<=l||u>=L&&v<=r||u>=R)||
           j===F.length-1&&(v<=18.041||u>=19.604):i===1||i===U.length-1;
         const pts=[pt(u,f),pt(u,g),pt(v,g),pt(v,f)];
         tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),
@@ -180,7 +181,7 @@ export function southCourt(W,e,items,scooters){
     }
     for(let i=0;i<cols;i++)for(let j=0;j<steps;j++){
       const pts=[vertex(i,j),vertex(i+1,j),vertex(i+1,j+1),vertex(i,j+1)];
-      const c=p.brick?((i+j)%2?'#af6054':'#bc7062'):(i+j)%3?'#c7bfa8':'#b6b29d';
+      const c=(i+j)%3?'#c7bfa8':'#b6b29d';
       tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),lin(c));
     }
   }
@@ -208,7 +209,7 @@ export function southCourt(W,e,items,scooters){
   }
   if(n===5){
     scooter(2.285,2.912,-.821,[.71,.121,.09]);
-    plant(-13.816,3.14,0,.83);
+    plant(-13.67,3.14,0,.83);
     for(let i=0;i<6;i++)plant(-13.72+i*.651,3.132,2,.774);
   }else if(n===7){
     plant(-5.917,6.524,0,.912);

@@ -113,7 +113,8 @@ function arcade(e,beam){
       beam(s*.369,y+.036+j*1.024,.011,.72,.012,.023,'#9d8d75');
     }
     beam(s*3.266,base,.046,.436,y+.173-base,.126,'#87674c');
-    for(let j=0;j<4;j++)beam(s*8.676,y+1.078+j*.209,-2.483,1.258,.076,.093,'#4d5447');
+    // The 5座 west opening has a diagonal grille in horizon-five.js.
+    if(e.south!==5||s>0)for(let j=0;j<4;j++)beam(s*8.676,y+1.078+j*.209,-2.483,1.258,.076,.093,'#4d5447');
   }
   beam(0,cap-.714,.064,e.length+.017,.688,.127,pale);
   const count=e.south?3:4,rise=e.south===6?.095:e.south?.124:.141;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Texture} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
-import roofs from '../data/compact.json' with {type:'json'};
+import all from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {qingyiPaths} from '../qingyi-lanes.js';
 import {compactQingyi,atQingyiDoor,qingyiDoorDetail} from '../qingyi-fronts.js';
@@ -11,6 +11,9 @@ W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]);
 const blocks=[370,371,372,409,419,420];
+// Isolate 六街 here so the existing geometry limits stay specific to its
+// six blocks. The combined number atlas is tested in qingyi-first.
+const roofs=all.filter(t=>t.p.some(([,z])=>z< -180));
 
 function site(){
   const mesh={},boxes=[],text=[];

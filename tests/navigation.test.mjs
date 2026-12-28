@@ -1,3 +1,4 @@
+import {courtPath} from '../diewu-court.js';
 // Road-network regressions run directly against the same data and landing
 // selection as the game. No renderer, network access or external packages.
 import test from 'node:test';
@@ -77,6 +78,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],...west576.slice(1).reverse());
     // Preserve both junctions when following the walk between rear gardens.
+    if(i===480)expected.splice(1,0,...courtPath);
     if(i===460)expected.splice(1,0,...sixthLine.slice(1,-1));
     if(i===462)expected.splice(1,0,...eastLane.slice(1,-1));
     if(i===464)expected.splice(1,0,...bridgeWalk.slice(1,-1));

@@ -71,9 +71,13 @@ function surface(s,walk,ground,roadGap,buf){
 export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOnly=false}){
   const blocks=tops.filter(t=>t.qingyi&&t.walkup);
   if(!blocks.length)return ()=>false;
-  // The compact 六街 façades only need their six links to the mapped
-  // street. Do not draw the other private passages or reserve their props.
   const lanes=qingyiLanes(roads),strips=approachesOnly?[]:[...passages];
+  // Continue only the eastern portion of 一街 in compact mode, clipped
+  // at the mapped 青怡路 spine. Keep the exact slope of the full walk.
+  if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡一街')){
+    const {path:[[x,z],end],width}=lanes[0],start=-312;
+    strips.push(strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
+  }
   for(const s of strips)surface(s,false,ground,roadGap,buf);
   for(const {qingyi,walkup} of blocks){
     const lane=lanes.find(l=>l.street===qingyi.street&&l.roadIndex===qingyi.roadIndex);

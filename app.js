@@ -1,3 +1,4 @@
+import {starCars} from './shan-star-parking.js';
 import {qiCorner,qiBay} from './qingyi-south.js';
 import {climbCars,climbShade} from './shan-climb-parking.js';
 import {canReverse} from './road-direction.js';
@@ -1210,7 +1211,7 @@ if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
-if(D.shan)items.push(...climbCars(W.roads[13]));
+if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.

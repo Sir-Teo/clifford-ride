@@ -34,7 +34,8 @@ test('The four 蝶舞 lanes and all moved parking stay inside 祈福新邨',()=>
     counts.set(id,counts.get(id)+1);
     if(A===262){
       assert.equal(z,Z-27);
-      assert.ok(x>X&&x<=X+15);
+      if(bay===W.D.tenthCourt?.diagonal)assert.deepEqual([X,Z,x],[-3232,1394,-3267]);
+      else assert.ok(x>X&&x<=X+15);
     }
     const car=items.find(([u,v,k])=>x===u&&z===v&&k===4);
     const a=car[3]/100;

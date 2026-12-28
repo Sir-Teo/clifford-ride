@@ -34,5 +34,8 @@ export function starGrade(grid){
     return climbHeight(x,z,bed+Math.max(0,path)*(target-bed));
   },[104]);
   star.climb=climbGrade(grid);
+  // The west edge of the climb and the north edge of the star share
+  // their new corner at (-1318,104) with this single 12 m cell.
+  star.parking=refine(grid,-1330,92,9,9,climbHeight,[104],[-1318]);
   return star;
 }

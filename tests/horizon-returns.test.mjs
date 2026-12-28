@@ -64,14 +64,14 @@ test('only the paired street fronts and garden returns of 5–13 replace stock t
 for(const mobile of [false,true])test('both window families meet the crown, compact='+mobile,()=>{
   for(const {p,name,lo,top} of entries.filter(t=>t.floors===17&&!t.lobby.east?.shift)){
     const court=name==='6座'&&returnFace(name,p,10)==='court'?2:name==='5座'&&returnFace(name,p,7)==='court'?1:0;
-    const garage=name==='7座'&&returnFace(name,p,7)==='arcade';
+    const garage=name==='7座'&&returnFace(name,p,7)==='arcade'||name==='5座'&&returnFace(name,p,5)==='arcade';
     let edge,tris=0,crowns=0,louvres=0,bays=0,cells=0,masks=0;
     const buf=m=>({quad(a,b,c,d,n,uv,rgb,id){
       check(a,b,c,d,n);
       assert.ok(uv.flat().every(Number.isFinite)&&rgb.every(Number.isFinite));
       for(const [x,y,z] of [a,b,c,d]){
         assert.ok(y<=top+1e-5);
-        const narrow=name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
+        const narrow=name==='5座'&&edge===5?[12.70,4.97]:name==='6座'&&edge===8?[12.52,4.78]:name==='5座'&&edge===7?[12.59,4.84]:
           name==='10座'&&edge===8?[5.14,4.03]:name==='13座'?(edge===10?[3.17,2.20]:[3.58,2.64]):[5,5];
         assert.ok(W.roadGap(x,z)>narrow[y<lo+4?0:1]);
       }

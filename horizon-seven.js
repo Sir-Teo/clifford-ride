@@ -9,6 +9,7 @@ const up=[0,1,0],down=[0,-1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const tile='#f5f5f2',belt='#e1e1dc',iron='#445451',soffit='#babbb5',glass='#a1bdb6';
 const bay=[[3.061,0],[3.518,.612],[5.148,.612],[5.606,0]];
 const slot=3.063,pier=7.677;
+const westOpenings=[[1.317,.456],[4.097,1.274],[6.976,1.228]];
 const openings=[[1.144,1.508],[3.015,.352],[4.372,1.046],[6.881,1.289]];
 // The front arcade and angled bays stand 6.2 m above the shared base.
 export const sevenDatum=19.05;
@@ -98,10 +99,10 @@ export function sevenWall(W,p,i,base,top,compact,part=i,flip=false){
 // devices. Draw the framing, louvres and stepped ledge in the same
 // batches as the stone portico. The condensers use the fitting mesh.
 export function sevenDetail(W,p){
-  for(const i of [7,8,9])wingDetail(W,p,i,sevenDatum,i,false,i===8);
+  for(const i of [7,8,9])wingDetail(W,p,i,sevenDatum,i,false,{opening:i===8});
 }
 
-export function wingDetail(W,p,i,base,part,flip,opening=false){
+export function wingDetail(W,p,i,base,part,flip,{opening,pipes=[2.254,2.459],projecting}={}){
   const {lin,box,fits}=W;
   const {L,a,b,pt,panel,plain,window,flat,n,orient}=elevation(W,p,i,base,flip);
   const angle=Math.atan2(-b,a),beam=(u,y,d,w,h,l,c,m='plain')=>box(m,...pt(u,y,d),w,h,l,c,angle);
@@ -158,14 +159,18 @@ export function wingDetail(W,p,i,base,part,flip,opening=false){
     panel(pier+.266,L-.2,3.938,4.017,.138,iron);
   }else if(part===8){
     if(opening)panel(5.235,7.105,-.896,.147,.04,'#363b39');
-    for(const u of [2.254,2.459]){
+    for(const u of pipes){
       beam(u,-1.884,.123,.09,17.452,.093,belt);
       for(const y of [1.021,4.106,7.217,10.302,13.441])beam(u,y,.123,.122,.045,.117,'#b2b0a7');
     }
     for(let j=1;j<5;j++){
       const h=j===1?2.097:j*3.1;
-      for(const [u,w] of openings)sash(u,w,h,w<.45);
-      const l=5.11,r=6.061,y=h+.721;
+      for(const [u,w] of projecting?westOpenings:openings)sash(u,w,h,w<.46);
+      const l=projecting?4.923:5.11,r=projecting?6.252:6.061,y=h+.721;
+      if(projecting){
+        for(const u of [l-.037,r+.037])beam(u,y-.082,.195,.077,1.787,.361,belt);
+        for(const h of [y-.082,y+1.623])beam((r+l)/2,h,.195,r-l+.153,.082,.361,belt);
+      }
       panel(l,r,y,y+1.623,.109,iron);
       for(let k=0;k<14;k++){
         const Y=y+.021+.113*k;

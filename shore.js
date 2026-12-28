@@ -29,7 +29,7 @@ export function makeShore(env,{sites,atrium}){
   items.push(...makeLakeCourts(env));
   return {items,scooters,lift(x,z){
     if(x>1244&&x<1274&&z>266&&z<350||x>1339&&x<1432&&z>231&&z<298||
-      x>1418&&x<1486&&z>304&&z<425||x>1280&&x<1394&&z>393&&z<450)
+      x>1418&&x<1486&&z>304&&z<425||x>1280&&x<1394&&z>388&&z<450)
       for(const e of forecourts){
         if(e.east){
           const h=eastLift(e,x,z,ground);

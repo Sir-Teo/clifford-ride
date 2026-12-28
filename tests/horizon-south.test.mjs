@@ -96,7 +96,7 @@ test('three risers and two sets of double doors below paired balconies and four 
         const [x,y,z]=t[0].map((v,i)=>(v+t[1][i]+t[2][i])/3);
         const lift=horizonLift(e,x,z)||southLift(e,x,z);
         assert.ok(onShoreWalk(x,z));
-        assert.ok(x>1280&&x<1394&&z>393&&z<450);
+        assert.ok(x>1280&&x<1394&&z>388&&z<450);
         assert.ok(!towers.some(t=>W.inside(t.p,x,z)),[x,z].join());
         assert.ok(lift>0&&Math.abs(y-W.ground(x,z)-lift)<.024,[x,z,y,lift].join());
         walks++;

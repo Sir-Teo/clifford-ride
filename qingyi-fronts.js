@@ -1,5 +1,6 @@
-// The six mapped blocks between the 青怡路 circle and the 六街 gate.
-// See docs/qingyi-fronts.md for the two photographic references.
+import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
+// The six blocks between the 青怡路 circle and 六街 gate and four on 一街.
+// See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {apartmentGlass} from './kangyi-walk.js';
@@ -20,9 +21,9 @@ function frontageRings({D,inside,pts,roads}){
   const allowed=new Map();
   if(!D.estate?.[0]||roads[78]?.n!=='青怡六街')return allowed;
   const estate=pts(D.estate[0]);
-  for(const bi of homes){
+  for(const bi of D.qiBays?[...homes,...firstBlocks]:homes){
     const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
-    if(qingyi?.roadIndex!==78)continue;
+    if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)))continue;
     const p=pts(b[4]);
     if(!p.every(([x,z])=>inside(estate,x,z)))continue;
     const address={qingyi,bi};
@@ -38,7 +39,7 @@ export function compactQingyi(W,tops){
   if(!allowed.size)return;
   const nearby=[];
   for(const {p,lo,top,st,floors} of tops){
-    if(!p.some(([x,z])=>x> -302&&x< -165&&z> -310&&z< -186))continue;
+    if(!p.some(([x,z])=>x> -318&&x< -165&&(z> -310&&z< -186||z>19&&z<89)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
@@ -55,7 +56,11 @@ export function compactQingyi(W,tops){
     compactWalkupShell(W,t);
   }
   qingluDoors(plans,{...W,plates:plates(W,plans)});
-  for(const t of plans){details(W,t);compactWalkupGarden(W,t)}
+  for(const t of plans){
+    if(firstAddress(t.qingyi))firstRear(W,t);
+    else details(W,t);
+    compactWalkupGarden(W,t);
+  }
 }
 
 // Crop the shared 16×16 address layout to a single short row. The reduced
@@ -102,8 +107,9 @@ export function compactWalkupShell(W,t,roofBuilder){
     const w=L/plan.cells.length;
     for(const [j,type] of plan.cells.entries()){
       if(type==='solid'||type==='stair')continue;
-      const balcony=type==='balcony',mid=(j+.5)*w;
-      const width=balcony?w*.72:Math.min(1.85,w*.54);
+      const balcony=type==='balcony',back=plan.firstBack&&!balcony;
+      const mid=(j+(back?109/256:.5))*w;
+      const width=balcony?w*.72:back?w*130/256:Math.min(1.85,w*.54);
       const l=mid-width/2,r=mid+width/2;
       for(let f=0;f<5;f++){
         const id=wallSeed(bi,i,j+64*f),y=hi+f*3.1;
@@ -117,7 +123,8 @@ export function compactWalkupShell(W,t,roofBuilder){
         if((f<2&&id%3===0)||id%13===0)
           fit(id%2?1:2,mid,(sill+head)/2,width,head-sill,[.54,.56,.54]);
         // Keep each condenser on its own wall, including inside the notches.
-        if(w-width>1.86)
+        if(back)fit(3,(j+215/256)*w,y+97/256*3.1,1,1,[.84,.84,.79]);
+        else if(w-width>1.86)
           fit(3,r+.49,sill+.27,1,1,[.84,.84,.79]);
       }
     }
@@ -126,8 +133,11 @@ export function compactWalkupShell(W,t,roofBuilder){
 
 export function qingyiDoorDetail(W,tops){
   const allowed=frontageRings(W);
-  for(const t of tops)if(t.walkup&&t.qingyi?.roadIndex===78&&
-    allowed.get(t.p.join())?.qingyi.address===t.qingyi.address)details(W,t);
+  for(const t of tops)if(t.walkup&&t.qingyi&&
+    allowed.get(t.p.join())?.qingyi.address===t.qingyi.address){
+    if(firstAddress(t.qingyi))firstRear(W,t);
+    else details(W,t);
+  }
 }
 
 

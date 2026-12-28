@@ -4,6 +4,7 @@ import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {fiveCut,fiveLift} from './horizon-five-plan.js';
 import {brickLift} from './horizon-brick.js';
 import {courtLift} from './horizon-meeting.js';
 import {exitFit,exitClear,exitTree,exitLift,exitCut} from './horizon-south-drive.js';
@@ -71,7 +72,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
@@ -99,7 +100,7 @@ export function parkLift(x,z,ground){
 }
 export function parkCut(x,z,i){
   if(i!==241)return false;
-  if(hallCut(x,z)||eightCut(x,z)||exitCut(x,z))return true;
+  if(hallCut(x,z)||eightCut(x,z)||exitCut(x,z)||fiveCut(x,z))return true;
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);

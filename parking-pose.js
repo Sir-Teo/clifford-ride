@@ -92,6 +92,10 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
   const Y=parkingHeights(X,Z,scene,mats,ground);
   for(let i=0;i<count;i++){
     const j=i*16,k=offset+2*i,t=scooters.m,span=frontZ-rearZ;
+    // A sheltered scooter can stand on a raised slab, beyond the
+    // street surface scan. Still compensate for the rear tyre offset.
+    const deck=scooters.a[i]?.deckY;
+    if(deck!=null)Y[k]=Y[k+1]=deck;
     const slope=(Y[k]-Y[k+1])/span;
     const pitch=Math.atan(slope)+Math.atan(rearY/span);
     const c=Math.cos(pitch),s=Math.sin(pitch);

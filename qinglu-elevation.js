@@ -1,3 +1,4 @@
+import {firstAddress,firstGarden} from './qingyi-first.js';
 // The three low-rise sections on either side of the main gate.
 // See docs/qinglu-evidence.md for photographs and limits of the estimates.
 import {casementWing,casements} from './cuiyi-casements.js';
@@ -11,11 +12,14 @@ import {dryingRack} from './diewu-elevation.js';
 
 export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   const entrance=luyi?.door||walkup,stair=southStair(luyi)??tenthStair(luyi);
-  const pocket=cuiyi?serviceCourt(p):undefined;
+  const pocket=cuiyi?serviceCourt(p):undefined,first=firstAddress(qingyi);
   return p.map(([x,z],i)=>{
     const flank=i>=pocket&&i<pocket+5?i-pocket:undefined;
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
-    const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
+    const firstBack=first&&firstGarden(x,z,X,Z);
+    const pair=firstBack&&p.length===16&&i===0;
+    const curve=first&&p.length===25&&i>=22&&firstGarden(...p[21],...p[22]);
+    const side=luyi?.edges[i],count=pair?6:side?.count??entranceBays(length,true);
     const wing=cuiyi&&p.length===16?casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;
     const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
@@ -24,6 +28,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
+      if(curve||pair&&(q===2||q===3))return 'balcony';
       if(wing||flank!==undefined||length<2||blank||(side&&!side.exposed[q]))return 'solid';
       if(side){
         if(stair!==undefined&&side.kind==='front'){
@@ -44,7 +49,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,curve,firstBack,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -172,6 +177,12 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         course(x-.12,x+.12,base-.13,top+.06,.26,trim,true);
       }
     }else if(cell==='window'&&full){
+      // Follow the fan centres on the mid-rise atlas and keep the shelf
+      // under the steel rails on both the street and the compact shell.
+      if(plan.firstBack)for(let f=0;f<5;f++){
+        const x=l+w*215/256,y=hi+(f+97/256)*floor-.35;
+        course(x-.48,x+.48,y-.082,y,.448,stone,true);
+      }
       if(!row){
         const x=l+.12;
         course(x-.1,x+.1,hi+2*floor,top+.12,.15,trim,true);
@@ -183,7 +194,7 @@ export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rn
         for(let k=0;k<12;k++)Q.quad(D(k,.222,.2),D(k,.3,.2),D(k+1,.3,.2),D(k+1,.222,.2),n,uv(),k<6?stone:trim);
       }
     }
-    if(cell!=='balcony')continue;
+    if(cell!=='balcony'||plan.curve)continue; // one continuous gallery in firstRear
     const left=paired&&j>0?l-.437:l+.15,right=paired&&j===0?r+.437:r-.15;
     const W=right-left,depth=row?1.07:1.26;
     const R=buf(row?'foyer':qing?'flowerRail':'crossRail',cx,cz);

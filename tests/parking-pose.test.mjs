@@ -338,10 +338,11 @@ test('Two silver covers clear every indexed roof, window and mirror vertex on bo
 });
 
 for(const compact of [true,false])test('Climb parking keeps all four tyres on the sloping concrete, compact='+compact,async()=>{
+  const {starCars}=await import('../shan-star-parking.js');
   const {climbCars}=await import('../shan-climb-parking.js');
   W.setData(read('data/world'));
   W.prepRoads();
-  const scene=new T.Scene(),items=climbCars(W.roads[13]);
+  const scene=new T.Scene(),items=climbCars(W.roads[13]).concat(starCars());
   for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);W.flush(scene);
   const group=instances(items,W.ground);
@@ -353,7 +354,7 @@ for(const compact of [true,false])test('Climb parking keeps all four tyres on th
       for(const t of treadCentres(model))tyres.push(t.applyMatrix4(pose));
   }
   const y=parkingHeights(tyres.map(t=>t.x),tyres.map(t=>t.z),scene,W.mats,W.ground);
-  assert.equal(tyres.length,32);
+  assert.equal(tyres.length,48);
   for(const [i,p] of tyres.entries()){
     assert.ok(y[i]>W.ground(p.x,p.z)+.085,[i,p.x,p.z,y[i]].join());
     assert.ok(Math.abs(p.y-y[i])<.02,[i,p.x,p.z,p.y-y[i]].join());

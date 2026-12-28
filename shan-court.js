@@ -1,3 +1,4 @@
+import {parkingLift,starClear,starFence} from './shan-star-parking.js';
 import {starPalm,circlePlanting} from './shan-star-palm.js';
 import {starBank,starBankLift,bankPlants} from './shan-star-bank.js';
 import {links} from './shan-chain.js';
@@ -48,6 +49,7 @@ const benches=[-1292,-1199];
 const kerb=z=>Math.max(-1176.45,-1175.68-(z-160.5)*1.1/6.5);
 
 export function shanCourtBlocked({x,z,k,s=1}){
+  if(starClear(x,z))return true;
   if(ridgeBlocked({x,z,k,s})||groveBlocked({x,z,k,s})||southBlocked(x,z,k,s))return true;
   if(x< -1345||x> -1169||z<97||z>277)return false;
   // Keep mature crowns over the paving, but leave the walk clear at
@@ -149,7 +151,7 @@ function crossing({at,quad,bar,box,walls}){
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z,ground){
   if(x<-1302&&x>=-1324&&z>109&&z<132&&Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
-  const apron=entryLift(x,z)||starBankLift(x,z,ground);
+  const apron=entryLift(x,z)||parkingLift(x,z)||starBankLift(x,z,ground);
   if(apron)return apron;
   const grove=ridgeLift(x,z,ground)||groveLift(x,z,ground);
   if(grove)return grove;
@@ -177,6 +179,7 @@ export function makeShanCourt(env,sites){
   makeStar(k);
   starBank(k);
   starPalm(k);
+  starFence(k);
   brook(k);
   crossing(k);
   seventhMarker(k);
