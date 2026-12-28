@@ -1,4 +1,7 @@
+import {releasePaint} from './static-paint.js';
 import {closeDetails,trimPanel} from './detail.js';
+import {compactAttributes,dropUploadedArray,nextCapacity,resizeStorage} from './static-storage.js';
+import {compactTerrain,weldStatic} from './static-vertices.js';
 import {jinfuModel,jinfuGround} from './jinfu-plan.js';
 import {yuzhengModel} from './yuzheng-site.js';
 import {kangyiLoggias} from './kangyi-loggias.js';
@@ -215,17 +218,56 @@ export async function loadTextures(small,compact=false) {
 function photo(name,k,mix=1,con=1){const c0=IM[name],n=c0.width,[c,g]=cv(n);g.drawImage(c0,0,0);const d=g.getImageData(0,0,n,n),a=d.data;let m=[0,0,0];for(let i=0;i<a.length;i+=64)for(let j=0;j<3;j++)m[j]+=a[i+j];m=m.map(v=>v/(a.length/64));const L=(m[0]+m[1]+m[2])/3;
   for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){const v=l+(a[i+j]-l)*mix;a[i+j]=((v-L)*con+L)/L*k}}g.putImageData(d,0,0);return c}
 export const photoTex=(...a)=>tex(photo(...a),true);
-function normalFrom(c,k){const w=c.width,h=c.height,s=c.getContext('2d').getImageData(0,0,w,h).data,[o,g]=cv(w,h),im=g.createImageData(w,h),a=im.data,L=new Uint8Array(w*h),K=k/255;
-  for(let i=0;i<L.length;i++)L[i]=s[i*4];
+// The height field occupies one channel. After copying it, write the
+// normals into that same pixel array. Single-purpose height canvases can
+// also become the output canvas, preserving the original colour map.
+function normalFrom(c,k,reuse=false){
+  const w=c.width,h=c.height,source=c.getContext('2d'),im=source.getImageData(0,0,w,h);
+  const [o,g]=reuse?[c,source]:cv(w,h),a=im.data,L=new Uint8Array(w*h),K=k/255;
+  for(let i=0;i<L.length;i++)L[i]=a[i*4];
   for(let y=0;y<h;y++){const r=y*w,u=(y?y-1:h-1)*w,d=(y<h-1?y+1:0)*w;for(let x=0;x<w;x++){const dx=(L[r+(x?x-1:w-1)]-L[r+(x<w-1?x+1:0)])*K,dy=(L[d+x]-L[u+x])*K,l=127.5/Math.sqrt(dx*dx+dy*dy+1),i=(r+x)*4;a[i]=dx*l+127.5;a[i+1]=dy*l+127.5;a[i+2]=l+127.5;a[i+3]=255}}
-  g.putImageData(im,0,0);return tex(o,false)}
+  g.putImageData(im,0,0);
+  return fixedMap(o,false);
+}
+function fixedMap(canvas,srgb){
+  const t=tex(canvas,srgb);
+  t.onUpdate=releasePaint;
+  return t;
+}
 // ---------- growable mesh buffers
-// written straight into packed arrays, in the small formats the graphics card gets; they double when full
-const more=(a,n)=>{const b=new a.constructor(n);b.set(a);return b};
-export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this.P=new Float32Array(768);this.N=new Int8Array(1024);this.U=new Float32Array(512);this.C=new Uint16Array(1024);this.I=new Uint32Array(512)}
-  room(k){if(this.nv+k<=this.cap)return;while(this.nv+k>this.cap)this.cap*=2;const c=this.cap;this.P=more(this.P,c*3);this.N=more(this.N,c*4);this.U=more(this.U,c*2);this.C=more(this.C,c*4)}
-  v(x,y,z,nx,ny,nz,u,v,r,g,b){this.room(1);const k=this.nv++,i=k*3,j=k*4,{P,N,U,C}=this;P[i]=x;P[i+1]=y;P[i+2]=z;N[j]=Math.round(nx*127);N[j+1]=Math.round(ny*127);N[j+2]=Math.round(nz*127);U[k*2]=u;U[k*2+1]=v;C[j]=Math.min(65535,r*32768);C[j+1]=Math.min(65535,g*32768);C[j+2]=Math.min(65535,b*32768);C[j+3]=65535;return k}
-  tri(...t){if(this.ni+t.length>this.ci){while(this.ni+t.length>this.ci)this.ci*=2;this.I=more(this.I,this.ci)}for(let i=0;i<t.length;i++)this.I[this.ni++]=t[i]}
+// Use 16-bit staging indices until a cell actually exceeds their range.
+// The generic constructor retains UVs for tools and custom shaders.
+export class Buf{
+  constructor(useUV=true){
+    this.nv=0;this.ni=0;this.cap=64;this.ci=128;
+    this.P=new Float32Array(192);this.N=new Int8Array(256);
+    this.U=useUV?new Float32Array(128):null;
+    this.C=new Uint16Array(256);this.I=new Uint16Array(128);
+  }
+  room(k){
+    if(this.nv+k<=this.cap)return;
+    const c=this.cap=nextCapacity(this.cap,this.nv+k);
+    this.P=resizeStorage(this.P,c*3);
+    this.N=resizeStorage(this.N,c*4);
+    if(this.U)this.U=resizeStorage(this.U,c*2);
+    this.C=resizeStorage(this.C,c*4);
+  }
+  indexRoom(n,wide){
+    if(this.ni+n>this.ci)this.ci=nextCapacity(this.ci,this.ni+n);
+    if(wide&&this.I.BYTES_PER_ELEMENT===2){
+      const a=new Uint32Array(this.ci);
+      a.set(this.I);
+      this.I=a;
+    }else if(this.I.length<this.ci)this.I=resizeStorage(this.I,this.ci);
+  }
+  v(x,y,z,nx,ny,nz,u,v,r,g,b){this.room(1);const k=this.nv++,i=k*3,j=k*4,{P,N,U,C}=this;P[i]=x;P[i+1]=y;P[i+2]=z;N[j]=Math.round(nx*127);N[j+1]=Math.round(ny*127);N[j+2]=Math.round(nz*127);if(U){U[k*2]=u;U[k*2+1]=v}C[j]=Math.min(65535,r*32768);C[j+1]=Math.min(65535,g*32768);C[j+2]=Math.min(65535,b*32768);C[j+3]=65535;return k}
+  tri(...t){
+    // A caller can also submit a triangle before filling its vertices.
+    let wide=false;
+    if(this.I.BYTES_PER_ELEMENT===2)for(let i=0;i<t.length;i++)if(t[i]>=65535){wide=true;break}
+    if(wide||this.ni+t.length>this.ci)this.indexRoom(t.length,wide);
+    for(let i=0;i<t.length;i++)this.I[this.ni++]=t[i];
+  }
   quad(a,b,c,d,n,uv,col,seed,shade){this.room(4);const k=this.nv,x=n[0],y=n[1],z=n[2],r=col[0],g=col[1],l=col[2];this.v(a[0],a[1],a[2],x,y,z,uv[0][0],uv[0][1],r,g,l);this.v(b[0],b[1],b[2],x,y,z,uv[1][0],uv[1][1],r,g,l);this.v(c[0],c[1],c[2],x,y,z,uv[2][0],uv[2][1],r,g,l);this.v(d[0],d[1],d[2],x,y,z,uv[3][0],uv[3][1],r,g,l);
     // Baked corner occlusion is independent of the room ID and daylight.
     if(shade)for(let i=0;i<4;i++){
@@ -234,29 +276,32 @@ export class Buf{constructor(){this.nv=0;this.ni=0;this.cap=256;this.ci=512;this
     }
     // Opaque facades carry a constant wall ID in the otherwise unused alpha channel.
     if(seed!==undefined)for(let i=k;i<k+4;i++)this.C[i*4+3]=seed;
-    if(this.ni+6>this.ci){this.ci*=2;this.I=more(this.I,this.ci)}const I=this.I,q=this.ni;I[q]=I[q+3]=k;I[q+1]=k+1;I[q+2]=I[q+4]=k+2;I[q+5]=k+3;this.ni+=6}
+    if(this.ni+6>this.ci||this.nv>=65536&&this.I.BYTES_PER_ELEMENT===2)
+      this.indexRoom(6,this.nv>=65536);
+    const I=this.I,q=this.ni;I[q]=I[q+3]=k;I[q+1]=k+1;I[q+2]=I[q+4]=k+2;I[q+5]=k+3;this.ni+=6}
   // make every triangle's winding agree with its stored normal
   orient(){const{P:p,N:n,I:i}=this;for(let k=0;k<this.ni;k+=3){const a=i[k]*3,b=i[k+1]*3,c=i[k+2]*3,m=i[k]*4,x1=p[b]-p[a],y1=p[b+1]-p[a+1],z1=p[b+2]-p[a+2],x2=p[c]-p[a],y2=p[c+1]-p[a+1],z2=p[c+2]-p[a+2];
     if((y1*z2-z1*y2)*n[m]+(z1*x2-x1*z2)*n[m+1]+(x1*y2-y1*x2)*n[m+2]<0){const t=i[k+1];i[k+1]=i[k+2];i[k+2]=t}}}
   // the copies in memory go once the graphics card has them
   geo(useUV=true){
     this.orient();
-    // Unseen cells can stay on the CPU for an entire ride. Release large
-    // unused tails of the doubling buffers, without copying near-full arrays.
-    const packed=(a,size)=>a.length-size>4096&&size<a.length*.8?a.slice(0,size):a.subarray(0,size);
+    // Most cells stay on the CPU until they enter the camera frustum.
+    // Trim the long unused tails before transferring them to Three.
+    const packed=(a,size)=>a.byteLength-size*a.BYTES_PER_ELEMENT>=2048?
+      resizeStorage(a,size):a.subarray(0,size);
     const g=new T.BufferGeometry(),n=this.nv;
     const attribute=(key,a,s,normalized)=>g.setAttribute(key,new T.BufferAttribute(packed(a,n*s),s,normalized));
     attribute('position',this.P,3);
     attribute('normal',this.N,4,true);
-    if(useUV)attribute('uv',this.U,2);
+    if(useUV&&this.U)attribute('uv',this.U,2);
     attribute('color',this.C,4,true);
-    g.setIndex(new T.BufferAttribute(n<65536?new Uint16Array(this.I.subarray(0,this.ni)):packed(this.I,this.ni),1));{const P=this.P,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}const free=function(){this.array=new this.array.constructor(0)};for(const a of[...Object.values(g.attributes),g.index])a.onUpload(free);this.P=this.N=this.U=this.C=this.I=null;return g}}
+    g.setIndex(new T.BufferAttribute(packed(this.I,this.ni),1));{const P=g.attributes.position.array,L=[1e9,1e9,1e9],M=[-1e9,-1e9,-1e9];for(let i=0;i<n*3;i+=3)for(let k=0;k<3;k++){const v=P[i+k];if(v<L[k])L[k]=v;if(v>M[k])M[k]=v}g.boundingBox=new T.Box3(new T.Vector3(...L),new T.Vector3(...M));const c=L.map((v,k)=>(v+M[k])/2);let R=0;for(let i=0;i<n*3;i+=3){const x=P[i]-c[0],y=P[i+1]-c[1],z=P[i+2]-c[2],d=x*x+y*y+z*z;if(d>R)R=d}g.boundingSphere=new T.Sphere(new T.Vector3(...c),Math.sqrt(R))}for(const a of[...Object.values(g.attributes),g.index])a.onUpload(dropUploadedArray);this.P=this.N=this.U=this.C=this.I=null;return g}}
 const CH=500,cells=new Map();
 export let details=null;
 const trimMaterials=new Set(['plain','white','metal']);
 class BuildingBatch extends Buf{
   quad(a,b,c,d,n,uv,col,seed,shade){
-    const batch=trimPanel(a,b,c,d)?details.batch(this.m,a[0],a[2],Buf):this;
+    const batch=trimPanel(a,b,c,d)?details.batch(this.m,a[0],a[2],Buf,!!this.U):this;
     Buf.prototype.quad.call(batch,a,b,c,d,n,uv,col,seed,shade);
   }
 }
@@ -264,7 +309,10 @@ export function buf(m,x,z){
   const k=m+'|'+Math.floor(x/CH)+'|'+Math.floor(z/CH);
   let b=cells.get(k);
   if(!b){
-    b=details&&trimMaterials.has(m)?new BuildingBatch():new Buf();
+    // Only these two built-in materials are guaranteed to be solid
+    // during construction. Other batches may acquire a shader or map.
+    const useUV=!(m==='white'||m==='metal')||!solidColour(mats[m]);
+    b=details&&trimMaterials.has(m)?new BuildingBatch(useUV):new Buf(useUV);
     b.m=m;
     cells.set(k,b);
   }
@@ -311,9 +359,30 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
 const LITE=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,ALSO=LITE?{}:{old:['old','old2','old3'],mid:['mid','mid2']};
 const PLASTER={};
 function facade(kind){
-  const home=['old2','old3','mid2','villa','apt','tower','village','old','mid','hi','bay','city'].includes(kind),S=1024,Q=2048,r=rng(kind.length*97+kind.charCodeAt(0)*31),[c,g]=cv(Q),[hc,hg]=cv(Q),[rc,rg]=cv(S),[ec,eg]=cv(S),B=256;g.scale(2,2);hg.scale(2,2);
-  // the plaster grain is drawn once per ground colour and shared
-  const gc=kind==='glass'?'#5f7f93':kind==='school'||kind==='hosp'?'#f8f7f3':'#f1ede4';if(!PLASTER[gc]){const[b,h]=cv(Q);h.scale(2,2);h.fillStyle=gc;h.fillRect(0,0,S,S);blotch(h,S,r,60,.05);noise(h,Q,Q,15,r);noise(h,Q,Q,8,r,5);PLASTER[gc]=b}g.drawImage(PLASTER[gc],0,0,S,S);
+  const home=['old2','old3','mid2','villa','apt','tower','village','old','mid','hi','bay','city'].includes(kind);
+  // Keep the 256-unit drawing grid and build each channel at the size
+  // it will have in WebGL. In particular, avoid retaining a separate
+  // 2048² height field and extra full-size lighting masks for each facade.
+  const S=1024,B=256,Q=LITE?1024:1536,r=rng(kind.length*97+kind.charCodeAt(0)*31);
+  const [c,g]=cv(Q),[hc,hg]=cv(S),[rc,rg]=cv(S/2),[ec,eg]=cv(S/2);
+  g.scale(Q/S,Q/S);
+  rg.scale(.5,.5);
+  eg.scale(.5,.5);
+  const gc=kind==='glass'?'#5f7f93':kind==='school'||kind==='hosp'?'#f8f7f3':'#f1ede4';
+  if(!PLASTER[gc]){
+    const [b,h]=cv(Q);
+    h.scale(Q/S,Q/S);
+    h.fillStyle=gc;
+    h.fillRect(0,0,S,S);
+    blotch(h,S,r,60,.05);
+    noise(h,Q,Q,15,r);
+    noise(h,Q,Q,8,r,5);
+    // The drawing seed also positions windows and their 3D fittings.
+    // Keep the two original noise passes' advance of one draw per row.
+    for(let i=Q+Math.ceil(Q/5);i<2048+Math.ceil(2048/5);i++)r();
+    PLASTER[gc]=b;
+  }
+  g.drawImage(PLASTER[gc],0,0,S,S);
   hg.fillStyle='#909090';hg.fillRect(0,0,S,S);rg.fillStyle='rgb(0,225,0)';rg.fillRect(0,0,S,S);eg.fillStyle='#000';eg.fillRect(0,0,S,S);
   if(!['villa','indus','school','hosp','glass','mid','mid2','bay'].includes(kind)){g.strokeStyle='rgba(70,60,50,.10)';g.lineWidth=1;for(let i=0;i<S;i+=16){g.beginPath();g.moveTo(0,i+.5);g.lineTo(S,i+.5);g.stroke()}for(let i=0;i<S;i+=32){g.beginPath();g.moveTo(i+.5,0);g.lineTo(i+.5,S);g.stroke()}}
   for(let i=0;i<26;i++){const x=r()*S,y=r()*S,h=60+r()*200,q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,'rgba(80,72,58,.13)');q.addColorStop(1,'rgba(80,72,58,0)');g.fillStyle=q;g.fillRect(x,y,4+r()*14,h)}
@@ -401,8 +470,15 @@ function facade(kind){
     }else if(kind==='retail'){win(x+8,y+30,240,196,3,'#7c8588')
     }else{g.fillStyle='rgba(90,110,125,.16)';for(let k=0;k<B;k+=16)g.fillRect(x+k,y,7,B);if(j%2===0)win(x+24,y+70,208,80,4,'#9aa4a8')}
   }
-  const half=(s,n=512)=>{const[o,k]=cv(n);k.drawImage(s,0,0,n,n);return o};
-  const RM=tex(half(rc));const m=new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(half(hc,1024),3.2),roughnessMap:RM,metalnessMap:RM,metalness:1,emissiveMap:tex(half(ec),true),emissive:0xffffff,emissiveIntensity:0,vertexColors:true,roughness:1,envMapIntensity:1});night.push([m,kind==='bay'?.75:1.5]);const ms=/^(old|apt|village)/.test(kind)?2:1;m.shareKey='fac'+(kind==='bay'?2:home?1:0)+ms;return rooms(weather(m,ms),home,kind==='bay')}
+  const RM=fixedMap(rc,false);
+  const m=new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(hc,3.2,true),
+    roughnessMap:RM,metalnessMap:RM,metalness:1,emissiveMap:fixedMap(ec,true),emissive:0xffffff,
+    emissiveIntensity:0,vertexColors:true,roughness:1,envMapIntensity:1});
+  night.push([m,kind==='bay'?.75:1.5]);
+  const ms=/^(old|apt|village)/.test(kind)?2:1;
+  m.shareKey='fac'+(kind==='bay'?2:home?1:0)+ms;
+  return rooms(weather(m,ms),home,kind==='bay');
+}
 // tenants named in a 2017 trade listing and later restaurant pages for the mall by the traffic centre; which unit each one has is made up
 const MALL=[[['肯德基','#b8141c',4],['汉堡王','#7a3418',4],['乐凯撒','#1f1f1f',4],['九龙冰室','#0f6b5a',4],['湘阁里辣','#a8261e',4],['越茗苑','#3f6b45',5],['表妹靓点','#c8561c',4],['德庄火锅','#8f1c18',4],['太二酸菜鱼','#202020',4],['大龙燚火锅','#a81f1c',4],['凤小馆','#2f5f52',5],['一龙拉面','#b3401c',4],['北方家宴','#7a4a2a',4],['客家班','#5f4632',5],['哈佬超市','#1f8a4a',0],['喜茶','#3a3a38',7]],
  [['本宫的茶','#8a3a5a',7],['猫屎咖啡','#4a3426',7],['水果捞','#d8702b',1],['芭克闪冰','#3a8fb8',5],['面包好礼','#a8703a',5],['名创优品','#c8202c',0],['华为','#b8202a',6],['三星','#1f3f8f',6],['VIVO','#2f5fc8',6],['乐高','#c8221c',0],['六福珠宝','#8f1f2a',6],['美特斯邦威','#2a3f6f',3],['哥弟','#3f3a38',3],['国医馆','#6a4a2a',2],['果C益佰','#4f9a3a',1],['力果','#5a5f62',0]],
@@ -447,10 +523,11 @@ function shopfront(list){
     g.restore();
     g.fillStyle=k;g.fillRect(x+4,8,248,64);g.fillStyle='#fff';g.font=`700 ${n.length>3?38:42}px "Noto Sans SC","PingFang SC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,x+128,42);
     eg.drawImage(c,x+4,8,248,64,x+4,8,248,64);eg.drawImage(c,x+10,78,236,178,x+10,78,236,178);eg.globalAlpha=.3;eg.fillStyle='#ffc983';eg.fillRect(x+10,78,236,178);eg.globalAlpha=1});
-  const m=new T.MeshStandardMaterial({map:tex(c,true),emissiveMap:tex(ec,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
+  const m=new T.MeshStandardMaterial({map:fixedMap(c,true),emissiveMap:fixedMap(ec,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
 // The single-building view needs the same materials without the full
 // estate's high-resolution tower, shop and villa facade sheets.
 export function makeMaterials({singleBuilding=false,compact=false}={}){
+  lightStorage=compact;
   details=singleBuilding?null:closeDetails();
   dquPlantMaterial({mats,tex,cv,rng});
   if(!compact){
@@ -468,13 +545,13 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
         roughness:.8,side:T.DoubleSide}),2);
     }
     if(!singleBuilding){
-      for(const k of[...new Set(['old','mid',...Object.values(ALSO).flat()]),'hi','bay','city','villa','apt','tower','village','civic','retail','indus','school','hosp','glass'])mats[k]=facade(k);mats.shop=shopfront();mats.mall0=shopfront(MALL[0]);mats.mall1=shopfront(MALL[1]);mats.mall2=shopfront(MALL[2]);mats.mall3=shopfront(MALL[3]);for(const k in PLASTER){PLASTER[k].width=1;delete PLASTER[k]}
+      for(const k of[...new Set(['old','mid',...Object.values(ALSO).flat()]),'hi','bay','city','villa','apt','tower','village','civic','retail','indus','school','hosp','glass'])mats[k]=facade(k);mats.shop=shopfront();mats.mall0=shopfront(MALL[0]);mats.mall1=shopfront(MALL[1]);mats.mall2=shopfront(MALL[2]);mats.mall3=shopfront(MALL[3]);for(const k in PLASTER){PLASTER[k].width=PLASTER[k].height=1;delete PLASTER[k]}
     }
   }else{
     mats.glass=mats.dquPane=new T.MeshStandardMaterial({vertexColors:true,roughness:.23,metalness:.42});
   }
   const r=rng(3);
-  const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(photo(k,128,0,1),nk),vertexColors:true,roughness:.92,...o}),wall)};
+  const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(photo(k,128,0,1),nk,true),vertexColors:true,roughness:.92,...o}),wall)};
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
   kerbWear(mats.kerb);
@@ -513,7 +590,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
     g.fillStyle='#e9e6dc';g.fillRect(0,256,1024,256);for(let i=0;i<16;i++)for(let j=0;j<4;j++){const x=i*64,y=256+j*64,k=`hsl(${158+q()*10},${34+q()*10}%,${32+q()*9}%)`;g.fillStyle=k;g.fillRect(x+2,y+2,60,60);g.fillStyle='#121715';hg.fillStyle='#d0d0d0';hg.fillRect(x+2,y+2,60,60);hg.fillStyle='#101010';for(const[a,b]of[[32,17],[32,47],[17,32],[47,32]]){for(const[m,f]of[[g,'#121715'],[hg,'#101010']]){m.fillStyle=f;m.beginPath();m.ellipse(x+a,y+b,a===32?8:12,a===32?12:8,0,0,7);m.fill()}}g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=2;g.strokeRect(x+4,y+4,56,56)}
     g.fillStyle='#241a12';g.fillRect(0,512,1024,256);for(let j=0;j<8;j++){for(let i=0;i<4;i++){g.fillStyle=`hsl(${23+q()*6},${36+q()*10}%,${31+q()*10}%)`;g.fillRect(i*256+1,512+j*32+3,254,25)}hg.fillStyle='#c0c0c0';hg.fillRect(0,512+j*32+3,1024,25);for(let k=0;k<26;k++){g.fillStyle='rgba(30,16,8,.18)';g.fillRect(q()*1024,512+j*32+4+q()*22,40+q()*120,1.4)}}for(let i=0;i<4;i++){g.fillStyle='#2f2a26';g.fillRect(i*256,512,12,256);hg.fillStyle='#fff';hg.fillRect(i*256,512,12,256)}
     for(let i=0;i<4;i++){const l=g.createLinearGradient(i*256,768,i*256+256,1024);l.addColorStop(0,'#8fa8a1');l.addColorStop(.5,'#7f9a93');l.addColorStop(1,'#93aba4');g.fillStyle=l;g.fillRect(i*256,768,256,256);g.fillStyle='#d3d7d6';g.fillRect(i*256,768,14,256);hg.fillStyle='#e0e0e0';hg.fillRect(i*256,768,14,256);g.fillStyle='rgba(40,60,54,.35)';g.fillRect(i*256+14,768,5,256)}g.fillStyle='#d3d7d6';g.fillRect(0,768,1024,14);
-    mats.fence=weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(hc,2.4),vertexColors:true,roughness:.7,side:T.DoubleSide}),0)}
+    mats.fence=weather(new T.MeshStandardMaterial({map:tex(c,true),normalMap:normalFrom(hc,2.4,true),vertexColors:true,roughness:.7,side:T.DoubleSide}),0)}
   // small things on a gate: 48 number plates, couplets, the good-luck character, a letterbox, a steel and a timber gate leaf
   if(!compact){const[c,g]=cv(1024),F='"Noto Sans SC","PingFang SC",sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=0;i<48;i++){const x=i%8*128,y=(i>>3)*128;g.fillStyle='#e9eef2';g.fillRect(x,y,128,128);g.fillStyle='#174f9e';g.fillRect(x+5,y+5,118,118);g.fillStyle='#fff';g.font='700 66px '+F;g.fillText(i+1,x+64,y+68)}
     ['出入平安','万事如意','四季安康','花开富贵'].forEach((t,i)=>{const x=i*64;g.fillStyle='#b3201b';g.fillRect(x,768,64,256);g.strokeStyle='#e0aa3c';g.lineWidth=3;g.strokeRect(x+5,773,54,246);g.fillStyle='#f0c24e';g.font='700 42px '+F;[...t].forEach((k,j)=>g.fillText(k,x+32,806+j*61))});
@@ -539,7 +616,7 @@ export function makeMaterials({singleBuilding=false,compact=false}={}){
   mats.paint=wornPaint(new T.MeshStandardMaterial({color:0xb8b5aa,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),mats.road.map);
 }
 // ---------- terrain
-let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(GW,GH);g.drawImage(c,0,0,GW,GH);const d=g.getImageData(0,0,GW,GH).data;GM=new Uint8Array(GW*GH);for(let i=0;i<GM.length;i++)GM[i]=d[i*4+1]>d[i*4]*1.04&&d[i*4+1]>d[i*4+2]*1.35?1:0}
+let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(GW,GH);g.drawImage(c,0,0,GW,GH);const d=g.getImageData(0,0,GW,GH).data;o.width=o.height=1;GM=new Uint8Array(GW*GH);for(let i=0;i<GM.length;i++)GM[i]=d[i*4+1]>d[i*4]*1.04&&d[i*4+1]>d[i*4+2]*1.35?1:0}
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
@@ -568,12 +645,14 @@ export function terrainGeometry({nx:cols,nz:rows,step,H,edge},bounds){
 export function shadeRoots(terrain,items){
   const {map}=terrain.material;
   plantShade(map.image,box,items);
+  map.onUpdate=releasePaint;
   map.needsUpdate=true;
 }
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
   if(tunnel)cutRamps(g,tunnel);
+  if(compact)compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
   const path=a=>{x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.closePath()};
@@ -1318,8 +1397,57 @@ export function makeBuildings(){
     }
   })
 }
-// tints are stored at half scale, so they can go above 1
-function dbl(m){if(m.dbl||!m.vertexColors)return;m.dbl=1;const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_COLOR_ALPHA\nvColor.rgb*=65535./32768.;\n#endif')};const k=m.shareKey||m.uuid;m.customProgramCacheKey=()=>k}
+let lightStorage=false;
+// Only the basic opaque finishes have a three-channel compact tint.
+// Repeated instances of these materials use a separate transform and
+// real-valued colour. Their shared unit cube must stay untouched.
+const shortTint=m=>lightStorage&&m.vertexColors&&
+  (m===mats.plain||m===mats.metal||m===mats.white||m===mats.hedge||m===mats.pave);
+const packBatch=(g,m)=>{
+  weldStatic(g,m===mats.kerb||m===mats.pave);
+  // wornPaint reads position.xz for grain and the material for its
+  // tint. The UV and colour streams have no consumers on this pass.
+  if(m===mats.paint&&!m.vertexColors){
+    g.deleteAttribute('color');
+    g.deleteAttribute('uv');
+    return;
+  }
+  compactAttributes(g,shortTint(m));
+};
+function dbl(m){
+  if(m.dbl||!m.vertexColors)return;
+  m.dbl=1;
+  const f=m.onBeforeCompile,short=shortTint(m);
+  m.onBeforeCompile=s=>{
+    f(s);
+    s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+#ifdef USE_COLOR_ALPHA
+  vColor.rgb*=65535./32768.;
+${short?'#elif defined(USE_COLOR) && !defined(USE_INSTANCING)\n  vColor.rgb*=vColor.rgb*(65535./32768.);':''}
+#endif`);
+  };
+  // Three already keys the base shader by maps, light counts, defines,
+  // etc. Two stock materials with this same tint decoder can share a
+  // program. Preserve opt-in family keys and isolate arbitrary closures.
+  const standard=f===T.Material.prototype.onBeforeCompile&&
+    m.customProgramCacheKey===T.Material.prototype.customProgramCacheKey;
+  const k=m.shareKey||(standard?'packed-vc':m.uuid);
+  m.customProgramCacheKey=()=>short?k+'-rgb8':k;
+}
+// Remember the original shader before the RGB scale wrapper is installed.
+// The same material can span many static cells and smaller trim tiles.
+const solids=new WeakMap();
+function solidColour(material){
+  return material?.isMeshStandardMaterial&&
+    (material.onBeforeCompile===T.Material.prototype.onBeforeCompile||solids.get(material)===material.onBeforeCompile)&&
+    !Object.values(material).some(v=>v?.isTexture);
+}
+function prepareBatch(material){
+  const solid=solidColour(material);
+  dbl(material);
+  if(solid)solids.set(material,material.onBeforeCompile);
+  return !solid;
+}
 export function flush(scene){
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','flatpaint','road','lane','hupanRoad','pave',
@@ -1327,31 +1455,27 @@ export function flush(scene){
   for(const b of cells.values()){
     if(!b.ni)continue;
     const material=mats[b.m];
-    dbl(material);
-    // Plain solid colours do not sample a texture. Custom shaders and
-    // materials with any texture slots keep their original UV data.
-    const solid=material.isMeshStandardMaterial&&material.onBeforeCompile===T.Material.prototype.onBeforeCompile&&
-      !Object.values(material).some(v=>v?.isTexture);
-    const m=new T.Mesh(b.geo(!solid),material);
+    const m=new T.Mesh(b.geo(prepareBatch(material)),material);
     if(tunnel&&['pave','kerb','paint','lane','road','iron','crack'].includes(b.m)){
       const {min,max}=m.geometry.boundingBox;
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
+    if(lightStorage)packBatch(m.geometry,material);
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;
-    staticRange(m);
+    staticRange(m,b.m);
     m.matrixAutoUpdate=false;
     scene.add(m);
   }
   cells.clear();
-  details?.flush(scene,mats,dbl);
+  details?.flush(scene,mats,prepareBatch,lightStorage?packBatch:null);
 }
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene,trees=D.items){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
-  waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
+  waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5,true),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
   for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
     const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}

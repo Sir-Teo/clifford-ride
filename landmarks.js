@@ -1,3 +1,4 @@
+import {releasePaint} from './static-paint.js';
 import {metroApproach} from './metro-b-approach.js';
 import {compactStreets} from './compact-streets.js';
 import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
@@ -202,9 +203,36 @@ const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
 // words on a wall. o: fg, bg (none = letters only), glow at night, serif, draw
-function sign(text,x,y,z,ry,w,h,o={}){const k=Math.min(o.pixelsPerMetre??110,2000/w),[c,g]=cv(Math.round(w*k),Math.round(h*k));if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height)}g.textAlign='center';g.textBaseline='middle';const L=[].concat(text),n=L.length;L.forEach((t,i)=>{let s=c.height/n*(o.fill||.74);const f=()=>g.font=`${o.weight||700} ${s}px ${o.serif?'Georgia,"Songti SC",serif':FONT}`;f();const m=g.measureText(t).width;if(m>c.width*.95){s*=c.width*.95/m;f()}
+function paintSign(text,w,h,o,density){
+  const k=Math.min(o.pixelsPerMetre??110,2000/w,density);
+  const [c,g]=cv(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));
+  if(o.bg){g.fillStyle=o.bg;g.fillRect(0,0,c.width,c.height)}g.textAlign='center';g.textBaseline='middle';const L=[].concat(text),n=L.length;L.forEach((t,i)=>{let s=c.height/n*(o.fill||.74);const f=()=>g.font=`${o.weight||700} ${s}px ${o.serif?'Georgia,"Songti SC",serif':FONT}`;f();const m=g.measureText(t).width;if(m>c.width*.95){s*=c.width*.95/m;f()}
     if(Array.isArray(o.fg)){let X=c.width/2-g.measureText(t).width/2;g.textAlign='left';[...t].forEach((ch,j)=>{g.fillStyle=o.fg[j%o.fg.length];g.fillText(ch,X,c.height*(i+.53)/n);X+=g.measureText(ch).width});g.textAlign='center'}else{if(!o.bg){g.fillStyle='rgba(0,0,0,.35)';g.fillText(t,c.width/2+k*.03,c.height*(i+.53)/n+k*.03)}g.fillStyle=o.fg||'#222';g.fillText(t,c.width/2,c.height*(i+.53)/n)}});
-  o.draw?.(g,c.width,c.height);const t=tx(c),m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
+  o.draw?.(g,c.width,c.height);
+  return c;
+}
+function sign(text,x,y,z,ry,w,h,o={}){
+  // The same texture supplies the backing and the light at night. Wait for
+  // the first visible frame, then keep only its GPU copy for the ride.
+  const t=new T.Texture();
+  t.colorSpace=T.SRGBColorSpace;
+  t.anisotropy=8;
+  const m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+  // A wall sign across town is often just a few pixels. Upload a small
+  // copy for the skyline, replacing it once as the rider approaches.
+  m.onBeforeRender=(_renderer,_scene,camera)=>{
+    const p=camera.position;
+    const distant=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2>175**2;
+    if(t.image){
+      if(distant)return;
+      t.dispose();
+    }
+    t.image=paintSign(text,w,h,o,distant?14:Infinity);
+    t.needsUpdate=true;
+    t.onUpdate=releasePaint;
+    if(!distant)delete m.onBeforeRender;
+  };
+  night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}
 export const roadGap=W.roadGap;
@@ -217,7 +245,21 @@ let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle
 // a painted patch of ground: px pixels per metre
 // where painted ground is hard underfoot, so that no grass comes up through it; a small copy of each picture is kept
 const PAVED=[];export const paved=(x,z)=>{for(const p of PAVED){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4,[r,g,b,a]=[p.d[i],p.d[i+1],p.d[i+2],p.d[i+3]];if(a>100&&!(g>r*1.1&&b<g*.66))return true}return false};
-function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){const w=x1-x0,d=z1-z0,[c,g]=cv(Math.round(w*px),Math.round(d*px));g.scale(px,px);draw(g,w,d);{const W1=Math.ceil(w*2),H1=Math.ceil(d*2),k=document.createElement('canvas');k.width=W1;k.height=H1;const q=k.getContext('2d',{willReadFrequently:true});q.drawImage(c,0,0,W1,H1);PAVED.push({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data})}const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));if(cutGrass)lawn(m.material);m.receiveShadow=true;S.add(m);return m}
+function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){
+  const w=x1-x0,d=z1-z0,[c,g]=cv(Math.round(w*px),Math.round(d*px));
+  g.scale(px,px);
+  draw(g,w,d);
+  {
+    const W1=Math.ceil(w*2),H1=Math.ceil(d*2),[k,q]=cv(W1,H1);
+    q.drawImage(c,0,0,W1,H1);
+    PAVED.push({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
+    k.width=k.height=1;
+  }
+  const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  // The small paving mask above is all the ride needs after upload.
+  m.material.map.onUpdate=releasePaint;
+  if(cutGrass)lawn(m.material);m.receiveShadow=true;S.add(m);return m}
+
 // painted lawns give way to the real grass below them
 const lawn=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(1.12,1.3,diffuseColor.g/max(diffuseColor.r,1e-3))*(1.-smoothstep(.36,.46,diffuseColor.b/max(diffuseColor.g,1e-3)));')};m.customProgramCacheKey=()=>'patch'};
 const speck=(g,w,d,n,a)=>{const r=rng(w*31+d);for(let i=0;i<n;i++){g.fillStyle=r()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(r()*w,r()*d,.15+r()*.5,.15+r()*.5)}};

@@ -74,8 +74,14 @@ export function brakeLamps(material,mask,indicator='0.'){
 }
 
 // only white parts take the paint colour; lights, glass, plates and trim keep their own. moving ones light up at night
-export function tintPaint(m,moving){const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>'tint'+!!moving+m.type+m.uuid;
+export function tintPaint(m,moving){
+  const f=m.onBeforeCompile;
+  // Keep bodies with custom wheel cutouts separate from stock paint.
+  const stock=f===T.Material.prototype.onBeforeCompile&&
+    m.customProgramCacheKey===T.Material.prototype.customProgramCacheKey;
+  const key='tint'+!!moving+m.type+(stock?'':m.uuid);
+  m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>key;
   return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.',
     '(vColor.r>.4 && vColor.g<.02 && vColor.b<.02 || vColor.b>.97 && vColor.r<.8) ? smoothstep(-.007,.007,vLamps.z) : 0.'):m}
 function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.scale(S/256,S/256);draw(g);
@@ -358,7 +364,7 @@ import {busSide,busEnds,busWheel,busTrim,busGlass} from './bus-detail.js';
 // a city bus (red 312) or the estate's own white and teal bus, painted on one sheet
 export function busModel(city,compact=false){
   const W0=1.25,L=5.3,Y0=.42,Y1=3.02,ring=[[-W0,Y0],[-W0,2.55],[-W0+.06,2.8],[-W0+.22,Y1-.06],[-W0+.5,Y1],[0,Y1+.05],[W0-.5,Y1],[W0-.22,Y1-.06],[W0-.06,2.8],[W0,2.55],[W0,Y0]],zs=[[-L,.93],[-L+.12,.985],[-L+.35,1],[L-.55,1],[L-.2,.985],[L,.9]];
-  const c=document.createElement('canvas');c.width=compact?1024:2048;c.height=compact?512:1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';if(compact)g.scale(.5,.5);g.fillStyle=body;g.fillRect(0,0,2048,1024);
+  const c=document.createElement('canvas');c.width=compact?768:2048;c.height=compact?384:1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';if(compact)g.scale(.375,.375);g.fillStyle=body;g.fillRect(0,0,2048,1024);
   // side: 0..2048 x 0..512, one metre = 193 px along, 197 up
   const gl=(x,y,w,h)=>{const q=g.createLinearGradient(x,y,x+w*.3,y+h);q.addColorStop(0,'#46565e');q.addColorStop(.5,'#1a2226');q.addColorStop(1,'#0c1012');g.fillStyle=q;g.fillRect(x,y,w,h)};
   // +Z is forward. The kerb side (-X) gets the full top row. Use the

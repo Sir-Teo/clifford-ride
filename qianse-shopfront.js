@@ -2,9 +2,11 @@
 // May 2017 panoramas. All lettering and product silhouettes are redrawn.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 
-export function martFinish({mats,cv,tx,rng,night,buf,lin},X,Y,Z){
+export function martFinish({mats,cv,tx,rng,night,buf,lin,compact},X,Y,Z){
   if(!mats.martFront){
-    const [canvas,g]=cv(1024,1024),r=rng(136874);
+    const size=compact?768:1024;
+    const [canvas,g]=cv(size,size),r=rng(136874);
+    if(compact)g.scale(.75,.75);
     const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
     const label=(s,x,y,font,c)=>{
       g.fillStyle=c;g.font=font;g.textBaseline='middle';g.textAlign='center';g.fillText(s,x,y);

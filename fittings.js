@@ -139,10 +139,12 @@ export function fittingModels(){
 
 // Guangzhou passenger cars. Every fictional serial deliberately includes
 // I or O. Keep 4 × 16 cells and top-down rows in sync with assets.js.
-export function plateSheet(){
+export function plateSheet(compact=false){
   const c=document.createElement('canvas');
-  c.width=c.height=1024;
+  c.width=c.height=compact?640:1024;
   const g=c.getContext('2d');
+  // Keep 160 × 40 texels per compact plate with the same 4 × 16 UV grid.
+  if(compact)g.scale(.625,.625);
   let seed=9;
   const random=()=> (seed=seed*16807%2147483647)/2147483647;
   const pick=chars=>chars[Math.floor(random()*chars.length)];

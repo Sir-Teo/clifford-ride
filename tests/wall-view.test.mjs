@@ -1,0 +1,93 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import {staticRange,terrainTiles} from '../static-range.js';
+import {hidden,wallView} from '../wall-view.js';
+
+function wall({type='plain',material={},reverse=false,tilt=0}={}){
+  const g=new T.BufferGeometry(),x=4,z=-5;
+  const p=[-x,-3,z,x,-3,z,x,3,z,-x+tilt,3,z];
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  g.setIndex(reverse?[0,2,1,0,3,2]:[0,1,2,0,2,3]);
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial(material));
+  staticRange(mesh,type);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(96,1,.12,300);
+  scene.add(mesh);
+  const r={info:{render:{frame:1}}};
+  function view(){
+    r.info.render.frame++;
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    return wallView(r,scene,camera)??[];
+  }
+  return {mesh,scene,camera,r,view};
+}
+
+const volume=(x,y,z,size=1)=>new T.Box3().setFromCenterAndSize(
+  new T.Vector3(x,y,z),new T.Vector3(size,size,size));
+test('a real opaque rectangle screens only entirely concealed bounds',()=>{
+  const {mesh,view,camera}=wall();
+  const a=view();
+  assert.ok(hidden(volume(0,0,-10),a));
+  for(const p of [[0,0,-2],[0,0,-5],[7.5,0,-10],[-7.5,0,-10],[0,-5.6,-10],[0,5.6,-10]])
+    assert.equal(hidden(volume(...p),a),false);
+  assert.ok(hidden(volume(11,0,-20),a));
+  camera.position.x=-7;
+  assert.equal(hidden(volume(-4,0,-10),view()),false);
+  camera.position.x=0;
+  mesh.visible=false;
+  assert.equal(view().length,0);
+  mesh.visible=true;mesh.position.x=1;
+  assert.equal(view().length,0);
+});
+
+test('cutouts, sloping corners, backfaces and clipped panels cannot hide the view',()=>{
+  for(const options of [{tilt:.1},{reverse:true},{type:'cloth'},{material:{alphaTest:.4}},
+    {material:{depthWrite:false}},{material:{transparent:true}}])assert.equal(wall(options).view().length,0);
+  assert.ok(wall({reverse:true,material:{side:T.DoubleSide}}).view().length);
+  const {camera,view}=wall();
+  camera.position.z=-4.88;
+  assert.equal(view().length,0);
+});
+
+test('a hidden batch retains independent shadow ranges and is restored as the eye moves',()=>{
+  const {r,scene,camera,view}=wall(),g=new T.PlaneGeometry(1,1,36,36).translate(0,0,-20);
+  const mesh=new T.Mesh(g,new T.MeshStandardMaterial());
+  g.computeBoundingBox();
+  staticRange(mesh);
+  scene.add(mesh);
+  view();
+  mesh.onBeforeRender(r,scene,camera);
+  assert.equal(g.drawRange.count,0);
+  const light=new T.OrthographicCamera(-10,10,10,-10,1,100);
+  light.updateMatrixWorld();
+  mesh.onBeforeShadow(r,mesh,camera,light);
+  assert.equal(g.drawRange.count,g.index.count);
+  camera.position.x=12;
+  view();
+  mesh.onBeforeRender(r,scene,camera);
+  assert.equal(g.drawRange.count,g.index.count);
+});
+
+test('shared ground tiles can be revisited after releasing every uploaded CPU attribute',()=>{
+  const ground=new T.PlaneGeometry(200,180,100,90).rotateX(-Math.PI/2);
+  const tiles=terrainTiles(new T.Mesh(ground,new T.MeshStandardMaterial()));
+  const camera=new T.PerspectiveCamera(48,1,.12,220);
+  camera.position.set(0,3,75);
+  function draw(yaw){
+    camera.rotation.y=yaw;
+    camera.updateMatrixWorld();
+    return tiles.children.map(tile=>{
+      tile.onBeforeRender(null,null,camera);
+      return {...tile.geometry.drawRange};
+    });
+  }
+  const ranges=draw(0);
+  assert.ok(ranges.some(q=>q.count>0));
+  for(const a of [...Object.values(ground.attributes),ground.index]){
+    a.onUploadCallback();
+    assert.equal(a.array.length,0);
+  }
+  assert.notDeepEqual(draw(Math.PI),ranges);
+  assert.deepEqual(draw(0),ranges);
+});

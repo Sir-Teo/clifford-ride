@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import * as W from '../world.js';
+import {compactAttributes,resizeStorage} from '../static-storage.js';
+import {closeDetails} from '../detail.js';
+
+const points=[[9,3,5],[11,3,5],[11,5,5],[9,5,5]],normal=[0,0,1];
+const unit=[[0,0],[1,0],[1,1],[0,1]],rgb=[.008,.65,1.78];
+const emit=(b,uv=unit,id)=>b.quad(...points,normal,uv,rgb,id);
+
+test('large batch growth bounds slack and preserves indices beyond 65535 and bounds after shrink',()=>{
+  const b=new W.Buf();
+  for(let i=0;i<20001;i++)emit(b);
+  assert(b.cap<1.23*b.nv&&b.ci<1.23*b.ni);
+  assert(b.I instanceof Uint32Array);
+  const g=b.geo();
+  assert.deepEqual([...g.index.array.slice(-6)],[80000,80001,80002,80000,80002,80003]);
+  assert.deepEqual(g.boundingBox.min.toArray(),[9,3,5]);
+  assert.deepEqual(g.boundingBox.max.toArray(),[11,5,5]);
+  assert(Math.abs(g.boundingSphere.radius-Math.SQRT2)<1e-8);
+  assert.equal(g.attributes.position.array.buffer.byteLength,80004*12);
+  const c=new W.Buf();
+  c.tri(0,1,66000);
+  assert.equal(c.I[2],66000);
+});
+
+test('copy fallback copies only the live view and keeps adjacent records intact',()=>{
+  const a=new Uint16Array([0,1,2,3,4]);
+  const enlarged=resizeStorage(a.subarray(1,4),5);
+  assert.deepEqual([...enlarged],[1,2,3,0,0]);
+  assert.deepEqual([...resizeStorage(a.subarray(1),2)],[1,2]);
+  assert.deepEqual([...a],[0,1,2,3,4]);
+});
+
+test('only unit atlas coordinates are reduced and no alpha codes are rounded',()=>{
+  const one=(u,id)=>{
+    const b=new W.Buf();
+    emit(b,[[u,0],...unit.slice(1)],id);
+    const g=b.geo();
+    compactAttributes(g,true);
+    return g;
+  };
+  const g=one(0),{uv,color}=g.attributes;
+  assert(g.index.array instanceof Uint16Array);
+  assert(uv.array instanceof Uint8Array);
+  assert.equal(uv.getY(3),1);
+  assert.equal(color.itemSize,3);
+  assert.equal(color.array.byteLength,12);
+  for(const [i,t] of rgb.entries())
+    assert(Math.abs(Math.sqrt(t*32768/65535)-color.array[i]/255)<.0021);
+  const atlas=one(.31459,62123).attributes;
+  assert(atlas.uv.array instanceof Uint16Array);
+  assert(Math.abs(atlas.uv.getX(0)-.31459)<.000008);
+  assert.equal(atlas.color.itemSize,4);
+  assert.equal(atlas.color.array[3],62123);
+  assert(one(0,0).attributes.color.array instanceof Uint16Array);
+  for(const x of [-.2,1.3,820.1])assert(one(x).attributes.uv.array instanceof Float32Array);
+  color.onUploadCallback();
+  assert.equal(color.array.byteLength,0);
+  assert.equal(color.count,4);
+});
+
+test('uniform solid meshes omit UVs even on repeated material use while custom shaders keep them',()=>{
+  const scene=new T.Scene();
+  W.mats.white=new T.MeshStandardMaterial({vertexColors:true});
+  W.mats.customTest=W.mats.white.clone();
+  W.mats.customTest.onBeforeCompile=shader=>{shader.vertexShader+='\n// uv'};
+  W.mats.mappedTest=W.mats.white.clone();
+  W.mats.mappedTest.normalMap=new T.Texture();
+  for(const k of ['white','customTest','mappedTest'])for(const x of [0,512]){
+    const b=W.buf(k,x,0);
+    assert.equal(!!b.U,k!=='white');
+    emit(b);
+  }
+  W.flush(scene);
+  assert.equal(scene.children.length,6);
+  for(const m of scene.children)
+    assert.equal(!!m.geometry.attributes.uv,m.material!==W.mats.white);
+});
+
+test('static trim releases its CPU copies after upload and still supports revisiting',()=>{
+  const d=closeDetails(),scene=new T.Scene(),camera=new T.PerspectiveCamera(56,1,1,1000);
+  for(let i=0;i<2401;i++)d.box('metal',5,2,5,.2,2,.1,[1,.5,.25],.1,.2,.3);
+  d.flush(scene,{metal:new T.MeshStandardMaterial()});
+  const [mesh]=scene.children;
+  for(const a of [mesh.instanceMatrix,mesh.instanceColor]){
+    assert.equal(a.array.buffer.byteLength,2401*a.itemSize*4);
+    a.onUploadCallback();
+    assert.equal(a.array.byteLength,0);
+    assert.equal(a.count,2401);
+  }
+  camera.position.set(5,0,500);
+  d.update(camera,88);
+  assert(!mesh.visible);
+  camera.position.set(5,0,10);
+  d.update(camera,88);
+  assert(mesh.visible&&mesh.boundingBox.containsPoint(new T.Vector3(5,3,5)));
+});

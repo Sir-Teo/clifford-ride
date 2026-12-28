@@ -1,8 +1,11 @@
 // Keep each large static mesh in a single draw. Cluster opaque triangle indices
 // spatially, then trim both invisible ends independently for each render pass.
 import * as T from './lib/three.module.min.js';
-
-const matrix = new T.Matrix4(), frustum = new T.Frustum();
+import {dropUploadedArray} from './static-storage.js';
+import {collectWalls,wallView,hidden} from './wall-view.js';
+const identity=new T.Matrix4(),matrix=new T.Matrix4(),local=new T.Frustum();
+const world=new T.Frustum();
+let lastFrame,lastCamera,lastView;
 // Spreading the four bits of each axis produces a 16 × 16 Morton grid.
 // Neighbouring cells usually stay close in the index buffer.
 const split = [0,1,4,5,16,17,20,21,64,65,68,69,80,81,84,85];
@@ -47,7 +50,8 @@ function partition(geometry) {
   return ranges;
 }
 
-export function staticRange(mesh) {
+export function staticRange(mesh,name) {
+  collectWalls(mesh,name);
   const {geometry,material}=mesh;
   const count=geometry.index.count;
   // Small fixtures keep Three's default sphere test. Skip the index sort
@@ -83,25 +87,41 @@ export function terrainTiles(mesh){
     bindRange(child,tile.boundingBox,parts);
     group.add(child);
   }
+  // All tiles refer to the same immutable attributes. The bounds and
+  // ranges above are independent of the CPU arrays from now on.
+  for(const a of [...Object.values(geometry.attributes),geometry.index])a.onUpload(dropUploadedArray);
   return group;
 }
 
 function bindRange(mesh,bounds,parts,count){
   const {geometry}=mesh;
-  function select(camera) {
-    // Work in mesh space. The camera can rotate without a distance update.
+  function select(frustum,view) {
     // Buf releases vertex data after upload, so use only precomputed boxes.
-    matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
-    frustum.setFromProjectionMatrix(matrix);
-    if(!frustum.intersectsBox(bounds))return geometry.setDrawRange(0,0);
+    if(!frustum.intersectsBox(bounds)||view&&hidden(bounds,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
     // Leave invisible bins between the first and last hit in the same draw.
     let a=0,b=parts.length-1;
-    while(a<=b && !frustum.intersectsBox(parts[a].box))a++;
+    while(a<=b && (!frustum.intersectsBox(parts[a].box)||view&&hidden(parts[a].box,view)))a++;
     if(a>b)return geometry.setDrawRange(0,0);
-    while(a<b && !frustum.intersectsBox(parts[b].box))b--;
+    while(a<b && (!frustum.intersectsBox(parts[b].box)||view&&hidden(parts[b].box,view)))b--;
     geometry.setDrawRange(parts[a].start,parts[b].end-parts[a].start);
   }
-  mesh.onBeforeRender=(_,scene,camera)=>select(camera);
-  mesh.onBeforeShadow=(_,object,view,camera)=>select(camera);
+  // Almost all streets are already in world coordinates. Build the
+  // six frustum planes once per camera pass, including shadow passes.
+  function draw(renderer,scene,camera){
+    const frame=renderer?.info?.render?.frame;
+    if(frame===undefined||!mesh.matrixWorld.equals(identity)){
+      matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+      return select(local.setFromProjectionMatrix(matrix));
+    }
+    if(camera!==lastCamera||frame!==lastFrame){
+      lastCamera=camera;lastFrame=frame;
+      world.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      const view=scene&&wallView(renderer,scene,camera);
+      lastView=view?.length?view:undefined;
+    }
+    select(world,lastView);
+  }
+  mesh.onBeforeRender=draw;
+  mesh.onBeforeShadow=(r,object,view,camera)=>draw(r,null,camera);
 }

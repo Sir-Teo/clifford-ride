@@ -1,6 +1,7 @@
 // Construction batches for close architectural trim. Keep whole boxes together
 // and use conservative world bounds, so a long railing can't vanish at a tile edge.
 import * as T from './lib/three.module.min.js';
+import {dropUploadedArray,nextCapacity,resizeStorage} from './static-storage.js';
 
 export function trimBox(w,h,d){
   // The largest face of the box fits in one square metre. Exclude long beams.
@@ -30,19 +31,17 @@ export function closeDetails(){
     }
     return t;
   }
-  function batch(name,x,z,Buffer){
+  function batch(name,x,z,Buffer,useUV=true){
     const t=tile(name,x,z);
-    return t.panels??=new Buffer();
+    return t.panels??=new Buffer(useUV);
   }
   const transform=new T.Matrix4(),angles=new T.Euler(),scale=new T.Vector3();
   function box(name,x,y,z,w,h,d,rgb,ry,rx,rz){
     const t=tile(name,x,z),i=t.count++;
     if(!t.matrices || i*16===t.matrices.length){
-      const matrices=new Float32Array(Math.max(32,i*2)*16);
-      const colors=new Float32Array(Math.max(32,i*2)*3);
-      if(i){matrices.set(t.matrices);colors.set(t.colors)}
-      t.matrices=matrices;
-      t.colors=colors;
+      const n=i?nextCapacity(i,i+1):32;
+      t.matrices=i?resizeStorage(t.matrices,n*16):new Float32Array(n*16);
+      t.colors=i?resizeStorage(t.colors,n*3):new Float32Array(n*3);
     }
     transform.makeRotationFromEuler(angles.set(rx,ry,rz,'YXZ'))
       .scale(scale.set(w,h,d)).setPosition(x,y+h/2,z).toArray(t.matrices,i*16);
@@ -54,20 +53,26 @@ export function closeDetails(){
     visible.push({m,bounds});
     scene.add(m);
   }
-  function flush(scene,materials,prepare){
+  function flush(scene,materials,prepare,pack){
     for(const t of tiles.values()){
       const material=materials[t.name];
       if(t.panels){
-        prepare(material);
-        const geo=t.panels.geo();
+        const geo=t.panels.geo(prepare(material));
+        pack?.(geo,material);
         add(scene,new T.Mesh(geo,material),geo.boundingBox);
       }
       if(t.count){
-        const mesh=new T.InstancedMesh(unit,material,t.count);
-        mesh.instanceMatrix.array.set(t.matrices.subarray(0,t.count*16));
-        mesh.instanceColor=new T.InstancedBufferAttribute(t.colors.slice(0,t.count*3),3);
+        // Hand over the static transforms directly. Only the precomputed
+        // bounds are used after drawing, including on a return visit.
+        const mesh=new T.InstancedMesh(unit,material,0);
+        mesh.count=t.count;
+        mesh.instanceMatrix=new T.InstancedBufferAttribute(resizeStorage(t.matrices,t.count*16),16);
+        mesh.instanceColor=new T.InstancedBufferAttribute(resizeStorage(t.colors,t.count*3),3);
+        t.matrices=t.colors=null;
         mesh.computeBoundingBox();
         mesh.boundingSphere=mesh.boundingBox.getBoundingSphere(new T.Sphere());
+        mesh.instanceMatrix.onUpload(dropUploadedArray);
+        mesh.instanceColor.onUpload(dropUploadedArray);
         add(scene,mesh,mesh.boundingBox);
       }
     }
