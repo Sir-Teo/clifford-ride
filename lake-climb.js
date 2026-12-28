@@ -13,6 +13,17 @@ export const isLakeClimb=p=>p?.length===16&&p[0].join()==='329.9,822.8'&&
 export function lakeClimb(points){
   if(!isLakeClimb(points))return;
   return (x,z,y)=>{
+    // Hold the level stretch behind the landing while the same 12 m
+    // cells slope down to the water. Blend back beyond the kerbs.
+    if(y<18.45&&x>548&&z>792&&z<814){
+      let d=1.86;
+      for(let i=4;i<=6;i++){
+        const [a,b]=points[i-1],dx=points[i][0]-a,dz=points[i][1]-b;
+        const t=Math.min(1,Math.max(0,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz)));
+        d=Math.min(d,Math.hypot(x-a-t*dx,z-b-t*dz));
+      }
+      y+=(18.45-y)*Math.min(1,(1.86-d)/.61);
+    }
     const along=z>800,t=along?x:-z,levels=along?south:east;
     if(t<levels[0][0]||t>levels.at(-1)[0])return y;
     let k=along?1:6;

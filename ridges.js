@@ -142,7 +142,12 @@ export function distantRidges(scene,sky){
         float km=length(eye.xz)*.001;
         // Mist in valleys and at the map edge. Fade before the far
         // clipping plane, and into the existing fog on the high overview.
-        float visibility=smoothstep(9.,52.,at.y)*smoothstep(.45,1.6,km)
+        // At street level keep the haze continuous along a sightline.
+        // A low, close saddle can mask the foot of a much higher hill.
+        // Sample both at the same reference distance above the skirt.
+        float rise=at.y-9.;
+        float valley=mix(rise*1.96/max(.22,km),rise,smoothstep(11.,42.,cameraPosition.y));
+        float visibility=smoothstep(0.,43.,valley)*smoothstep(.12,.52,km)
             *(1.-smoothstep(7.95,8.92,km))*(1.-smoothstep(140.,380.,cameraPosition.y));
         float sun=max(0.,dot(normalize(slope),lightDir));
         vec3 forest=vec3(.027,.046,.042)+vec3(.04,.055,.034)*sun;

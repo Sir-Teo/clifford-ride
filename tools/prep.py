@@ -323,12 +323,13 @@ def scatter(p,per,ks,smin=.8,smax=1.4,cap=9999):
         for _t in range(6):
             x,z=random.uniform(a,c),random.uniform(b,d)
             if p.contains(Point(x,z)):tree(x,z,random.choice(ks),random.uniform(smin,smax),2);break
-# a planted edge right round the lake and its island
-for ring_,off in((PL.LAKE.exterior,2.4),(PL.LAKE.interiors[0],2)):
-    l=Polygon(ring_).buffer(off if ring_ is PL.LAKE.exterior else -off).exterior
+# Dry land is outside the main ring and inside the island ring. Shapely
+# may return a new object on each access to .exterior, so carry the signs.
+for ring_,off,hedge in((PL.LAKE.exterior,2.4,.9),(PL.LAKE.interiors[0],-2,-.9)):
+    l=Polygon(ring_).buffer(off).exterior
     for x,z,a,d in walk(l,4.6,0,1):
         if not PL.BEACH.buffer(4).contains(Point(x,z)):tree(x,z,0,random.uniform(.75,1.25),2)
-    l=Polygon(ring_).buffer(.9 if ring_ is PL.LAKE.exterior else -.9).exterior
+    l=Polygon(ring_).buffer(hedge).exterior
     for x,z,a,d in walk(l,1.7,0,.5):
         p=Point(x,z)
         if random.random()<.75 and not PL.BEACH.buffer(4).contains(p) and not any(o.contains(p) for o in PL.OPEN):items.append((x,z,2,random.uniform(.8,1.5)))

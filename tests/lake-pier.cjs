@@ -87,8 +87,33 @@ async function cross(browser,quality){
     assert.ok(Math.abs(x-stop)<.08&&Math.abs(z-z0)<.1,'south bank stop '+[x,z,v]);
     assert.ok(Math.abs(v)<.01,'south bank speed '+v);
   }
+  // Cross the narrow joint from path 713 and pass between the columns.
+  const {lookoutPoint}=await import('../lake-lookout.js');
+  for(const [a,b] of [[6.43,.25],[.25,6.43]]){
+    const [x,z]=lookoutPoint(a,0),[X,Z]=lookoutPoint(b,0);
+    await page.evaluate(start=>{
+      Object.assign(ride.bike,start);
+      for(let i=0;i<18;i++)ride.tick(.05);
+    },{x,z,h:Math.atan2(X-x,z-Z),v:0});
+    await page.keyboard.down('w');
+    const [distance,step,error]=await page.evaluate(([X,Z])=>{
+      const {bike,R}=ride;
+      let step=0,distance=Infinity;
+      for(let i=0;i<100&&distance>.22;i++){
+        const y=bike.y;
+        ride.tick(.05);
+        step=Math.max(step,Math.abs(y-bike.y));
+        distance=Math.hypot(bike.x-X,bike.z-Z);
+      }
+      ride.render();
+      return [distance,step,R.getContext().getError()];
+    },[X,Z]);
+    await page.keyboard.up('w');
+    assert.equal(error,0);
+    assert.ok(distance<=.22&&step<.025,'lookout crossing '+[a,b,distance,step]);
+  }
   assert.deepEqual(errors,[]);
-  console.log(quality,wet?'rain at night':'daylight','arch, deck, end stop, reverse, side rail, net and circular garden passed');
+  console.log(quality,wet?'rain at night':'daylight','arch, deck, end stop, reverse, side rail, net, garden and east lookout passed');
   await page.close();
 }
 (async()=>{

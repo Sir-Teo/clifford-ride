@@ -96,7 +96,7 @@ test('the hedge, kerb blocks and palms leave a through route to the circular gar
 test('the grass between the eastern guardrail and path ends before the paving',()=>{
   const grass=new W.Buf(),site={...W,V,buf:()=>grass,box:noop,beam:noop};
   for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
-    promenadeRail(site,a,lake[i+1],level);
+    promenadeRail(site,a,lake[i+1],level,lake);
   assert.ok(grass.nv>400);
   // Sample through each face as well as at the ends of each row.
   for(let i=0;i<grass.ni;i+=3){

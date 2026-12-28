@@ -20,12 +20,14 @@ export function onPier(x,z,pad=0){
     Math.abs(t-pierAxis)<=(s<3.76+pad?3.32:2.5)+pad);
 }
 
-// Two 12 m grid nodes inside the lake carry the same height as the
-// lawn. Lowering only those nodes places the waterline just outside the
-// flared end of the landing, at about 3.3 m along the pier.
+// The coarse grid gives these nodes inside the lake the same height
+// as the lawn. Lower the deep pair under the pier and feather the five
+// near the landing so water reaches the foot of the retaining wall.
 export function pierBed(data,{H,nx,step},bounds){
   const lake=data.water?.find(w=>w[3]==='祈福湖');
   if(lake?.[0]!==1831||step!==12||nx!==392||bounds[0]!==-2350||bounds[2]!==-1900)return;
-  const indices=[[554,776],[542,788]].map(([x,z])=>(x-bounds[0])/step+(z-bounds[2])/step*nx);
-  if(indices.every(i=>Math.abs(H[i]-18.45)<.005))for(const i of indices)H[i]=16;
+  const bed=[[554,776,16],[542,788,16],[566,776,17.64],[566,788,18.22],
+    [554,788,18.03],[554,800,18.24],[542,800,18.14]];
+  const indices=bed.map(([x,z])=>(x-bounds[0])/step+(z-bounds[2])/step*nx);
+  if(indices.every(i=>Math.abs(H[i]-18.45)<.005))indices.forEach((i,j)=>H[i]=bed[j][2]);
 }

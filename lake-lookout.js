@@ -1,0 +1,162 @@
+// East bank of 祈福湖. The small red roof and pale terrace recur in
+// five aerials. Local v follows the southeast leg of walk 713. The
+// roof section, fittings and structure below the canopy are estimates.
+import {bakeGardenLight} from './garden-lighting.js';
+
+const X=550.2,Z=697.8,L=Math.hypot(10.3,13.9),c=13.9/L,s=10.3/L;
+const step=Math.PI/4,turn=Math.atan2(s,c);
+export const lookoutPoint=(u,v)=>[X+c*u+s*v,Z-s*u+c*v];
+// Row ends sit on the 24 cm wide coping just outside the main path.
+const join=14.3*c-8.5*s-1.12;
+const edge=[[-4,-1.66,1.66],[-1.66,-4,4],[-1,-4,join],[1.66,-4,join],
+  [4,-1.66,join],[5.8,.14,join],[8.7,.14,join],[10.9,.14,4.18],[11.7,.94,3.38]];
+const grade=v=>24.217-.0105*v;
+
+export function lookoutFloor(x,z,margin=0){
+  if(x<541||x>564||z<689||z>712)return;
+  const u=(x-X)*c-(z-Z)*s,v=(x-X)*s+(z-Z)*c;
+  if(v<edge[0][0]-margin||v>edge.at(-1)[0]+margin)return;
+  let i=1;
+  while(i<edge.length-1&&edge[i][0]<v)i++;
+  const [a,l,r]=edge[i-1],[b,nextL,nextR]=edge[i],t=Math.min(1,Math.max(0,(v-a)/(b-a)));
+  // The tyre crosses the coping before reaching the path mesh.
+  const coping=r===join&&nextR===join?.12:0;
+  if(u>=l+t*(nextL-l)-margin&&u<=r+t*(nextR-r)+coping+margin)return grade(v);
+}
+
+function landing({buf,lin,ground,walls,beam,box,V}){
+  const flags=buf('pave',X,Z),stone=buf('plain',X,Z),rim=lin('#cfb890');
+  const uv=[[0,0],[0,1],[1,1],[1,0]],up=[0,1,0];
+  const colours=['#a49178','#90836b','#99866a','#897b62','#a79780'].map(lin);
+  const p=(u,v,h=0)=>{
+    const [x,z]=lookoutPoint(u,v);
+    return [x,grade(v)+h,z];
+  };
+  const point=([u,v],h=0)=>V(...p(u,v,h));
+  // Only one side is open to the walk. Return the handrail round both
+  // chamfered corners of the short lookout at the end of the paving.
+  function side(a,b){
+    const from=point(a),to=point(b),d=from.distanceTo(to);
+    const n=[(to.z-from.z)/d,0,(from.x-to.x)/d];
+    walls.push([from.x,from.z,to.x,to.z]);
+    const count=Math.ceil(d/1.7);
+    // The crag below the high side is nearly six metres deep. Break
+    // the face into staggered courses and darken the joints and toe.
+    let drop=.2;
+    for(let i=0;i<count;i++){
+      const at=j=>from.clone().lerp(to,j/count);
+      const A=at(i),B=at(i+1);
+      const low=q=>[q.x,Math.min(q.y-.3,ground(q.x,q.z)-.87),q.z];
+      drop=Math.max(drop,A.y-low(A)[1],B.y-low(B)[1]);
+      stone.quad(A.toArray(),B.toArray(),low(B),low(A),n,uv,lin('#514637'),undefined,[.84,.84,.31,.31]);
+      box('white',A.x,A.y,A.z,.135,.91,.135,'#ede0c6',turn);
+      box('plain',A.x,A.y+.88,A.z,.17,.08,.17,'#b19b7b',turn);
+    }
+    const block=(u,h)=>{
+      const q=from.clone().lerp(to,u/d);
+      return [q.x+n[0]*.024,q.y-h,q.z+n[2]*.024];
+    };
+    const shade=h=>Math.max(.31,.92-.095*h);
+    for(let j=0;j*.37+.15<drop;j++){
+      const h=.15+j*.37,H=h+.352;
+      const span=d/Math.ceil(d/.86);
+      for(let k=0;k<Math.ceil(d/.86)+(j%2);k++){
+        const u=(k-.5*(j%2))*span,l=Math.max(0,u)+.009,r=Math.min(d,u+span)-.009;
+        stone.quad(block(l,h),block(r,h),block(r,H),block(l,H),n,uv,colours[(j*3+k)%5],
+          undefined,[shade(h),shade(h),shade(H),shade(H)]);
+      }
+    }
+    for(const [h,w,H,k] of [[-.07,.27,.18,'#d6c0a0'],[.35,.066,.072,'#eddcc3'],
+      [.59,.058,.06,'#eddcc3'],[.89,.113,.095,'#79513b']])
+      beam('plain',point(a,h),point(b,h),w,H,k);
+  }
+  for(let i=1;i<edge.length;i++){
+    const [a,l,r]=edge[i-1],[b,L,R]=edge[i];
+    const q=[[l,a],[L,b],[R,b],[r,a]];
+    for(let j=0;j<5;j++){
+      const row=i=>[[l+i*(r-l)/5,a],[L+i*(R-L)/5,b]];
+      const tile=[...row(j),...row(j+1).reverse()];
+      flags.quad(...tile.map(t=>p(...t)),up,tile.map(([u,v])=>[u*.39,v*.39]),lin('#dfcaa8'));
+    }
+    for(const t of [0,1]){
+      const A=l+(r-l)*t,B=L+(R-L)*t,off=t?-.16:.16;
+      stone.quad(p(A,a,.009),p(B,b,.009),p(B+off,b,.009),p(A+off,a,.009),up,uv,rim);
+    }
+    if(i===1)side(q[0],q[3]);
+    side(q[1],q[0]);
+    if(r!==join||R!==join)side(q[3],q[2]);
+    if(i===edge.length-1)side(q[2],q[1]);
+  }
+  const [x,z]=lookoutPoint(join,-1);
+  box('white',x,grade(-1),z,.135,.94,.135,'#ede0c6',turn);
+  // Two concentric stone borders are flush with the fall of the terrace.
+  for(let i=0;i<32;i++){
+    const at=(j,r)=>p(r*Math.cos(step*j/4),r*Math.sin(step*j/4),.012);
+    for(const [r,R,col] of [[.68,.81,'#a37451'],[2.25,2.31,'#936953'],[2.31,2.46,'#cead86']])
+      stone.quad(at(i,r),at(i+1,r),at(i+1,R),at(i,R),up,uv,lin(col));
+  }
+}
+
+function shelter(site,lamps){
+  const {cyl,beam,solid,V,buf,lin,compact}=site;
+  landing(site);
+  const eave=grade(0)+3.12,wood='#774432',cream='#f4e2bd',base='#be966d';
+  const point=(i,r,h=0)=>{
+    const a=(i+.5)*step,[x,z]=lookoutPoint(r*Math.cos(a),r*Math.sin(a));
+    return V(x,eave+h,z);
+  };
+  const skin=buf('plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const tile=['#b05136','#b95739','#c26242','#ab4b32'].map(lin);
+  const courses=compact?5:10;
+  const height=r=>.22+1.67*(1-r/3.62)**1.48;
+  for(let i=0;i<8;i++){
+    const {x,z}=point(i,2.74),y=lookoutFloor(x,z);
+    solid(x,z,.49,.49,turn);
+    cyl('plain',x,y-.02,z,.32,.17,base,8);
+    cyl('white',x,y+.15,z,.28,.24,cream,8,.21);
+    cyl('white',x,y+.39,z,.186,eave-.77-y,cream,12,.151);
+    cyl('plain',x,eave-.38,z,.203,.21,base,8,.301);
+    cyl('white',x,eave-.17,z,.32,.2,cream,8);
+    for(const dir of [-1,1])
+      beam('plain',point(i,2.74,-.73),point(i+dir*.32,2.56,-.1),.115,.144,wood);
+    beam('plain',point(i,2.74),point(i+1,2.74),.34,.256,wood);
+    const lamp=point(i+.5,2.53,-.144);
+    lamps.push(lamp.toArray());
+    cyl('metal',lamp.x,lamp.y-.025,lamp.z,.132,.051,'#73583d',12);
+    cyl(site.mats?.lakeDownlight?'lakeDownlight':'white',lamp.x,lamp.y-.044,lamp.z,.11,.023,'#ffecd3',12);
+    beam('plain',point(i,.16),point(i,3.52),.123,.16,wood);
+    beam('plain',point(i,3.58,.131),point(i+1,3.58,.131),.117,.183,'#823e2a');
+    const a=(i+1)*step-turn,nx=Math.cos(a),nz=Math.sin(a);
+    skin.quad(point(i,.08,.09).toArray(),point(i+1,.08,.09).toArray(),
+      point(i+1,3.58,.09).toArray(),point(i,3.58,.09).toArray(),[0,-1,0],uv,lin('#ae7953'));
+    for(let j=0;j<courses;j++){
+      const r=.21+3.41*j/courses,R=.21+3.41*(j+1)/courses;
+      const f=(height(r)-height(R))/((R-r)*Math.cos(step/2)),k=1/Math.hypot(f,1);
+      const P=(i,r,h=0)=>point(i,r,h+height(r)).toArray();
+      skin.quad(P(i,r,-.041),P(i+1,r,-.041),P(i+1,R),P(i,R),[nx*f*k,k,nz*f*k],uv,tile[(i+3*j)%4]);
+      skin.quad(P(i,R),P(i+1,R),P(i+1,R,-.042),P(i,R,-.042),[nx,0,nz],uv,lin('#873e2b'));
+    }
+    // Raised hip caps follow the sweep of the eaves.
+    for(let j=0;j<5;j++){
+      const r=.21+3.41*j/5,R=.21+3.41*(j+1)/5;
+      beam('plain',point(i,r,height(r)+.046),point(i,R,height(R)+.046),.114,.109,'#cf7652');
+    }
+  }
+  cyl('plain',X,eave+.015,Z,.275,.17,wood,12);
+  cyl('plain',X,eave+1.68,Z,.32,.25,'#a3482d',12,.17);
+  cyl('plain',X,eave+1.91,Z,.145,.34,'#8b402d',12,.038);
+}
+
+export function lakeLookout(site){
+  const lights=[],names={white:'lakeIvory',plain:'lakeStone',pave:'lakePave'};
+  if(!Object.values(names).every(m=>site.mats?.[m]))return shelter(site,lights);
+  // All three finishes share a 500 m cell with the boat landing.
+  // Bake only this structure, leaving the landing's illumination intact.
+  const ranges=Object.values(names).map(m=>{
+    const batch=site.buf(m,X,Z);
+    return [batch,batch.nv];
+  });
+  const local=fn=>(m,...args)=>fn(names[m]??m,...args);
+  shelter({...site,box:local(site.box),cyl:local(site.cyl),beam:local(site.beam),buf:local(site.buf)},lights);
+  for(const [batch,start] of ranges)bakeGardenLight(batch,lights,start);
+}

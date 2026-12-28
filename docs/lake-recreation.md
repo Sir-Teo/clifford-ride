@@ -28,7 +28,9 @@ The [west tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Image
 | Finger centres across both walks | −17.80, −12.18, −6.70, 4.40, 9.75, 15.51 |
 | Ends of each finger | 4.6 either side of each walk |
 
-Two height samples underneath the deck held grass above water. Lowering them brings water to the end of the flared neck. The aerial shows open berths where the old model placed 24 boats. The three low pedal boats, cleats, lines, deck grain, post caps and lights in [the marina](../lake-marina.js) are illustrative. The hulls extend 24 cm below the water. Only the main upper deck is open to the rider. The narrower floating sections sit 30 cm lower.
+Two height samples underneath the deck held grass above water. Lowering them brings water to the end of the flared neck. Five more samples inside the lake, between the deck and the [white railing](../index.html#survey/557.2/786.4/51/-10/65/4.6), carried the lawn up to 14 m past the wall. The [bed adjustment](../lake-pier.js) brings the water back to the stonework and the [level path](../lake-climb.js) stays at its previous height. Adjacent strips of grass now share a common edge around the bends. The coping and square footings at the turns are estimates.
+
+The aerial shows open berths where the old model placed 24 boats. The three low pedal boats, cleats, lines, deck grain, post caps and lights in [the marina](../lake-marina.js) are illustrative. The hulls extend 24 cm below the water. Only the main upper deck is open to the rider. The narrower floating sections sit 30 cm lower.
 
 ## Compare the banks
 

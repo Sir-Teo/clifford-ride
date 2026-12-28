@@ -7,6 +7,9 @@ export function obstructedParking(rows){
   const spaces=spatialHash(6),excluded=new Set();
   for(const [x,z,k,a] of rows){
     if(k!==4)continue;
+    // The generated diagonal bay on the lake causeway puts the nose
+    // over the bank and the tail across the approach from path 713.
+    if(x===5431&&z===6033&&a===67){excluded.add(x+','+z);continue}
     const car={x,z,s:Math.sin(a/100),c:Math.cos(a/100)};
     spaces.put(x/10-3,z/10-3,x/10+3,z/10+3,car);
   }

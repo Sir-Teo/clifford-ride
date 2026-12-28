@@ -1,8 +1,8 @@
 // Bake low garden lighting in world space. Only use on dedicated opaque Buf
 // batches, where the fourth colour component is free (no window/room IDs).
-export function bakeGardenLight(batch,sources){
+export function bakeGardenLight(batch,sources,first=0){
   const {P,N,C,nv}=batch;
-  for(let i=0;i<nv;i++){
+  for(let i=first;i<nv;i++){
     const p=3*i,n=4*i;
     let light=0;
     // Visit every source for every vertex without unpacking an iterator per pair.

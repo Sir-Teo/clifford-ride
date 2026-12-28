@@ -15,7 +15,7 @@ const roads=W.roads.slice();
 const spans=[[173,1122,roads[173].len],[145,0,roads[145].len],[163,370,446],[163,862,955]];
 
 test('the west road, east dam and both sides of each fork share a continuous grade',()=>{
-  assert.equal(cause.filter(c=>c.bank).length,1);
+  assert.deepEqual(cause.filter(c=>c.bank).map(c=>c.p.length),[187,16,15]);
   for(const [id,d] of [[173,roads[173].len],[145,0]]){
     const [x,z]=W.at(roads[id],d);
     assert.ok(roads[163].p.some(([X,Z])=>x===X&&z===Z));
@@ -34,8 +34,8 @@ test('the west road, east dam and both sides of each fork share a continuous gra
   }
 });
 
-test('the stone and grass bank is closed down to the underlying terrain',()=>{
-  const site=cause.find(c=>c.bank),b=new W.Buf();
+for(const site of cause.filter(c=>c.bank))test('the bank at x='+site.p[0][0]+' closes down to the underlying terrain',()=>{
+  const b=new W.Buf();
   causewayBanks([site],()=>b,grid);
   // The compact kerb budget also includes the rest of the estate.
   // Leave room for those streets and retain detail at the bank edges.

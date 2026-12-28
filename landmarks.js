@@ -851,7 +851,7 @@ function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false){
     const a=E[i],b=E[(i+1)%E.length];
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)continue;
     beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');
-    if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin,roads:W.roads},a,b,lv);
+    if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin,roads:W.roads},a,b,lv,E);
   }
 }
 // small shapes used thousands of times: made once, then copied into the shared buffers

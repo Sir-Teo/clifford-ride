@@ -1,6 +1,7 @@
 // Pure road and elevation queries shared by the game and the map-only build.
 import {edgeHeight} from './terrain-edge.js';
 import {reservoirGrade} from './reservoir-grade.js';
+import {crossingGrade} from './crossing-grade.js';
 import {lakeClimb} from './lake-climb.js';
 
 let terr,box,climb;
@@ -13,6 +14,8 @@ export function setSurface(terrain,bounds,causeways,path){
   cause=(causeways||[]).map(([w,p])=>{
     const bank=reservoirGrade({w,p});
     if(bank)return {w,p,bank,x0:-2120,x1:-1500,z0:1310,z1:1590};
+    const crossing=crossingGrade(w,p);
+    if(crossing)return {w,p,...crossing};
     return {w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w};
   });
 }

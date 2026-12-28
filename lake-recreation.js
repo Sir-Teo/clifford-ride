@@ -1,6 +1,7 @@
 // Traced clearing outlines in tools/places.py, including the island hole
 // in the exported water polygon. Dimensions of the fittings are estimates.
 import {fountainCourt} from './lake-fountain.js';
+import {lakeLookout} from './lake-lookout.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
 import {northShore} from './lake-north.js';
@@ -58,18 +59,20 @@ export function lakeRecreation(site,level){
   northShore(site,level);
   southShore(site,slab);
   lakeAccess(site);
+  lakeLookout(site);
 }
 
 // Carry the promenade on a level retaining wall. The 12 m terrain grid
-// projects into the water below the two banks before the bend at z=729.
-// Pass just outside those ridges, then rejoin the traced edge. The wall
-// ends before the doorway of the red shelter.
-export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level){
+// projects into the water below the two banks before the bend at z=729
+// and again at z=747. Pass just outside those ridges, then rejoin the
+// traced edge. The wall ends before the doorway of the red shelter.
+export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore){
   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;
   const n=Math.ceil(L/2.1),bank=buf('hedge',x,z),y=level+.61;
   function point(t){
     const Z=z+t*dz,k=Math.max(0,Math.min(1,(Z-703)/4,(746-Z)/16));
-    return V(x+t*dx-3.6*k,y,Z+2.85*k);
+    const bend=Math.max(0,Math.min(1,(Z-742)/4,(753-Z)/3));
+    return V(x+t*dx-3.6*k-1.76*bend,y,Z+2.85*k);
   }
   const at=(q,h)=>V(q.x,q.y+h,q.z);
   // Near the marina the path is only 2.6 m from the coping. Narrow the
@@ -84,24 +87,42 @@ export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level){
     }
     return Math.max(.41,w);
   }
-  const terrain=(q,d)=>{
-    const u=q.x+d*nx,v=q.z+d*nz,g=ground(u,v)+.041;
-    return [u,Math.max(g,level+.51-.093*d),v];
-  };
-  const row=q=>{
+  // Both strips at a corner must use exactly the same line inland.
+  // Otherwise the last two strips leave a triangular gap at the bend.
+  const start=shore?.indexOf(a)??-1;
+  const row=(q,i)=>{
+    let X=nx,Z=nz;
+    if(start>0&&start+2<shore.length&&(i===0||i===n)){
+      const j=start+(i===0?0:1),p=shore[j-1],r=shore[j+1];
+      const len=Math.hypot(r[0]-p[0],r[1]-p[1]);
+      X=(r[1]-p[1])/len;Z=(p[0]-r[0])/len;
+    }
     const scale=(width(q)-.28)/4.92;
-    return [.28,1.77,3.5,5.2].map(d=>terrain(q,.28+(d-.28)*scale));
+    return [.28,1.77,3.5,5.2].map(t=>{
+      const d=.28+(t-.28)*scale,u=q.x+d*X,v=q.z+d*Z;
+      // The old stone edging continues behind the dogleg. The narrow
+      // terrace covers the coping until it rejoins the higher slope.
+      const turn=Math.max(0,Math.min(1,(q.z-703)/3,(748-q.z)/4));
+      return [u,Math.max(ground(u,v)+.041,level+.52-(.093-.089*turn)*d),v];
+    });
   };
-  let left=row(point(0));
+  let left=row(point(0),0);
   for(let i=0;i<n;i++){
     const A=point(i/n),B=point((i+1)/n);
     if(Math.hypot(A.x-562,A.z-795)<6.54)break;
     box('white',A.x,y-.065,A.z,.14,1.005,.14,ivory);
     if(Math.hypot(B.x-562,B.z-795)<6.54)break;
+    // A square footing closes the wedge between two straight courses.
+    const prev=i&&point((i-1)/n);
+    if(!prev||Math.abs((A.x-prev.x)*(B.z-A.z)-(A.z-prev.z)*(B.x-A.x))>.025){
+      const angle=Math.atan2(B.x-A.x,B.z-A.z);
+      box('plain',A.x,level-.35,A.z,.826,.99,.826,stone,angle);
+      box('plain',A.x,y+.012,A.z,.889,.105,.889,'#d4c9ad',angle);
+    }
     beam('plain',at(A,-.46),at(B,-.46),.73,.95,stone);
     beam('plain',at(A,.031),at(B,.031),.79,.082,'#d4c9ad');
     for(const h of [.43,.88])beam('white',at(A,h),at(B,h),.083,.082,ivory);
-    const right=row(B);
+    const right=row(B,i+1);
     for(let j=0;j<3;j++){
       const q=[right[j],right[j+1],left[j+1],left[j]];
       bank.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.9,z*.9]),lin('#87956c'));

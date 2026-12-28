@@ -15,7 +15,8 @@ test('the four original hospital footprints keep their source records and share 
   assert.deepEqual(data.buildings.slice(918,922).map(b=>b[1]),[8,19,18,4]);
   const hospital=campusModel(data).buildings;
   assert.equal(hospital.length,data.buildings.length+2);
-  assert.equal(buildings.length,hospital.length+HUOLI_COUNT+SOUTH_D_COUNT);
+  assert.equal(buildings.length,hospital.length+HUOLI_COUNT+SOUTH_D_COUNT+1);
+  assert.equal(buildings.at(-1),W.D.warehouse[2]);
   assert.deepEqual(buildings.slice(918,922).map(b=>[b[1],b[6].height]),
     [[5,24.5],[25,99.9],[19,78],[4,20]]);
   const [court,strip]=buildings.slice(data.buildings.length);

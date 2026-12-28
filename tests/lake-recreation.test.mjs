@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import {dockRows,dockFingers,pierStation,pierPoint,onPier,pierTip,pierAxis} from '../lake-pier.js';
 import {berths,hull} from '../lake-marina.js';
 import {lakeRecreation,promenadeRail,beachWidth} from '../lake-recreation.js';
+import {grid} from '../road-surface.js';
 
 W.setData(data);W.prepRoads();
 const [height,ring,holes]=W.D.water.find(q=>q[3]==='祈福湖');
@@ -57,7 +58,7 @@ function draw(compact){
     }};
   lakeRecreation(site,level);
   for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
-    promenadeRail(site,a,lake[i+1],level);
+    promenadeRail(site,a,lake[i+1],level,lake);
   return {buffers,houses,poles,posts,feet,walls,pixels,night:site.night};
 }
 test('both settings keep the same waterline, shelters, dock piles and crossings',()=>{
@@ -155,4 +156,53 @@ test('the mapped upper deck reaches the end rail and clears the water beneath th
   }
   assert.ok(walls.some(([a,b,c,d])=>[pierStation(a,b),pierStation(c,d)]
     .every(([s,t])=>Math.abs(s-(pierTip-.13))<.001&&Math.abs(t-pierAxis)>2)));
+});
+
+test('water reaches each wall section on the bend and both sides share the same planted edge',()=>{
+  const turf=new W.Buf(),walls=[];
+  const site={...W,V:(...p)=>new Vector3(...p),buf:()=>turf,box:()=>{},
+    beam:(m,a,b,width,h)=>{if(h===.95)walls.push([a,b,width])}};
+  for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
+    promenadeRail(site,a,lake[i+1],level,lake);
+  assert.ok(walls.length>48&&walls.at(-1)[1].z>787);
+  const point=i=>Array.from(turf.P.subarray(i*3,i*3+3));
+  for(const [i,[a,b,width]] of walls.entries()){
+    if(i){
+      assert.ok(a.distanceTo(walls[i-1][1])<1e-8);
+      for(const j of [0,4,8]){
+        const k=12*i+j;
+        assert.deepEqual(point(k+3),point(k-12));
+        assert.deepEqual(point(k+2),point(k-11));
+      }
+    }
+    const dx=b.x-a.x,dz=b.z-a.z,r=width*.5/Math.hypot(dx,dz);
+    for(let j=0;j<=50;j++){
+      const x=a.x+j*dx/50-r*dz,z=a.z+j*dz/50+r*dx;
+      if(z>715)assert.ok(grid(x,z)<level,[x,z].join());
+    }
+  }
+  for(let i=0;i<turf.ni;i+=3){
+    const [a,b,c]=Array.from(turf.I.subarray(i,i+3),point);
+    assert.ok((b[2]-a[2])*(c[0]-a[0])>(b[0]-a[0])*(c[2]-a[2]));
+  }
+});
+
+test('the new pier bed stays below the landing without lowering the ride on 713',()=>{
+  const walk=W.roads[713];
+  for(const [x,z] of [[566,776],[566,788],[554,788],[554,800],[542,800]]){
+    assert.ok(W.inside(lake,x,z)&&grid(x,z)<level);
+  }
+  let landing=0;
+  for(let d=0;d<walk.len;d+=.1){
+    const [x,z,u,v]=W.at(walk,d);
+    for(const t of [-1,-.5,0,.5,1]){
+      const X=x-v*t,Z=z+u*t,g=W.ground(X,Z);
+      assert.ok(g>=18.4499,[d,t,g].join());
+      if(X>551&&X<569&&Z>796&&Z<811){
+        assert.ok(Math.abs(g-18.45)<.001);
+        landing++;
+      }
+    }
+  }
+  assert.ok(landing>850);
 });

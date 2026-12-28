@@ -178,7 +178,6 @@ export function lakeAccess(site){
   paving(site,flags);
   entrance(site,lights);
   if(live)for(const [mesh,start] of [[flags,first],[stone,base]]){
-    bakeGardenLight({P:mesh.P.subarray(start*3),N:mesh.N.subarray(start*4),
-      C:mesh.C.subarray(start*4),nv:mesh.nv-start},lights);
+    bakeGardenLight(mesh,lights,start);
   }
 }

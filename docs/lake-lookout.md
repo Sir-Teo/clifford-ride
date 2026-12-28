@@ -1,0 +1,23 @@
+# The small red roof on the east bank of 祈福湖
+
+[Look back from the terrace](../index.html#survey/559/700.7/286/0/62/1.7) or [look out from under the eaves](../index.html#survey/550.2/697.8/221/-7/70/5.21). The path continues [up to the northern crossing](crossing-grade.md). The open pavilion sits on the high bank above the lower railing.
+
+## Finding the roof
+
+All five Esri World Imagery Wayback releases show a red roof with a pale rim, just inside the tree line on the eastern bend. A pale surface extends southeast from it. The old [south bank shelters](lake-access.md) and [north bank pavilion](lake-north.md) stand in other clearings.
+
+| Wayback tile at zoom 19 | Capture date at this site | Ground resolution |
+| --- | --- | --- |
+| [239](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227775/427190) | [1 April 2017](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2018_r16/MapServer/4/query?geometry=113.328368%2C22.958899&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.46 m |
+| [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227775/427190) | [4 March 2019](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2020_r16/MapServer/4/query?geometry=113.328368%2C22.958899&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.31 m |
+| [45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227775/427190) | Unconfirmed | — |
+| [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227775/427190) | [6 April 2022](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2025_r12/MapServer/4/query?geometry=113.328368%2C22.958899&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.50 m |
+| [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227775/427190) | [2 April 2025](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?geometry=113.328368%2C22.958899&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json) | 0.50 m |
+
+In the latest tile the roof is close to pixel (102, 51), measured from the top left. That projects to (550.2, 697.8) in game metres. Roof centres move several metres between images. Tree cover, relief, parallax and registration limit the precision. The 2019 and 2025 views suggest a polygonal roof, roughly seven metres across. I used eight bays and a shallow sweep to the eaves. The photographs do not resolve the number of sides, columns, lights, paving, wall, exact approach or public access. Those details are estimates.
+
+## Fitting the terrace
+
+The [model](../lake-lookout.js) follows the fall along path 713. The pavement and the wheel height share the same cross sections. The outer coping meets the path and the handrail returns at station 358.6 m, leaving the entry bay clear. The coarse terrain falls almost six metres below the terrace on its lake side. The masonry fills that difference. Downlights use the existing lakeside materials and affect only the new vertices.
+
+Run `node --test tests/lake-lookout.test.mjs` for the floor, ground, roof supports and lights. With the game served locally, `node tests/lake-pier.cjs` pedals through the opening both ways in compact rain at night and full daylight.

@@ -44,3 +44,9 @@ python3 -B tools/outer_heights.py /tmp/qifu-cover data/outer-heights.js
 The grid ends in a one-sample skirt at 9 m above the elevation datum. The slopes turn with the sun and lose contrast as rain increases. At high map altitudes the mesh disappears completely. It shares one draw call and does not cast shadows into the playable district.
 
 In the 1280 × 960 southward school view, the summit projects to about (914, 454). This checks the alignment between the DEM and camera. It does not verify an exact flight position. Run `node --test tests/ridges.test.mjs tests/xueyuan-grade.test.mjs` to check the mesh, the projection and the references around the track.
+
+## Behind the divider on 金山大道西
+
+[Look northeast from the roadway](../index.html#survey/813/-1780/37/0/15/2.1). With the camera 9.2 m above the elevation datum, a saddle 1.06 km away hides the base of the next slope, 3.18 km away. Applying haze separately by absolute elevation made the nearer saddle almost sky-coloured and cut a sharp line under the taller hill. For low viewpoints the haze now uses the angle above the 9 m skirt, scaled to a reference distance of 1.96 km. It blends back to height-based haze between 11 and 42 m of camera elevation. These are rendering choices. All 12,574 terrain samples retain their original heights.
+
+With the source tree served locally, `node tests/ridges.cjs` renders the actual hill shader in clear weather and rain, then measures contrast across the overlap and down to the base.

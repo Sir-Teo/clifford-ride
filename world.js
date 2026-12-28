@@ -17,6 +17,7 @@ import {mingwangModel,crownHeights} from './mingwang-site.js';
 import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
 import {showroomShell} from './showrooms.js';
+import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js';
 import {onWestGate} from './west-checkpoint-apron.js';
 import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
@@ -140,7 +141,8 @@ export let D, box, terr, metroSite, tunnel;
 let gradedBays;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
   const north=huoliModel(suitesModel(officeModel(campus)));
-  D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(southDModel(north))))));
+  const east=warehouseSite(southDModel(north));
+  D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(east)))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   setSurface(terr,box,d.cause,pts(d.roads?.[713]?.[5]||[]));
@@ -782,6 +784,8 @@ function ribbonStations(r,a,b){
   // sculpture pool. Sample the shoulder and the bend more closely.
   if(r.i===191)for(let d=147;d<163;d++)if(d>a&&d<b)st.add(d);
   if(r.i===20)for(let d=147;d<156;d+=.5)if(d>a&&d<b)st.add(d);
+  // End the handrail at the lookout return, clear of the open bay.
+  if(r.i===713&&isLakeClimb(r.p)&&a<358.6&&b>358.6)st.add(358.6);
   return [...st].sort((p,q)=>p-q).filter((v,i,A)=>!i||v-A[i-1]>.05);
 }
 // On 鸿福路 the two inner edges face a retaining wall and planting beds.
@@ -835,6 +839,9 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    if(D?.warehouse&&r.i===1064&&warehouseKerb(x,z))return true;
+    // The lakeside walk arrives at the south kerb of the causeway.
+    if(r.i===717&&z>603&&z<606&&Math.abs(x-536)<1.8)return true;
     // The two legs of the reservoir hairpin share the same road ID.
     if(r.i===163&&x>=-2020.5&&x<=-2013&&z>1477&&z<1485.8)return true;
     // The west entrance crosses both edges of the access lane and
@@ -1197,7 +1204,7 @@ export function makeBuildings(){
     const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=!cuiyi&&!luyi&&rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:(luyi?.par??1),
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
-    if(showroomShell(tops.at(-1),D)){
+    if(showroomShell(tops.at(-1),D)||warehouseShell(tops.at(-1),D)){
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
       return;
     }
