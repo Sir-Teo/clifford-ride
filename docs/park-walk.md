@@ -28,6 +28,10 @@ Run `node --test tests/park-walk.test.mjs` to check mesh indices, pigments, grou
 
 At dusk, eleven ribbed bollards along the original walk and five along the northern bend cast warm pools. Two small recessed lamps pick out the figures. The lamp positions, spotlights and night colours are artistic estimates. The [lighting pass](../garden-lighting.js) uses the direction each surface faces and its distance from the fittings. It stores a light level in the unused colour channel on the garden meshes. Daylight, dusk and night share the same geometry without adding live lights.
 
+## Surface detail and map
+
+The turtle and rabbit sit in shaded recesses with worn paint around the shell and face, based on Photos 4 and 5. The drain follows the curve of the brick walk. The exact bend behind the vegetation and the distribution of wear are estimates. The map uses the same curved court edges and the two sculpture pad centres as the model. The coloured ovals mark the sculptures at street zoom.
+
 ## Recording the garden ride
 
 The standalone 16-second take in [ride-footage.cjs](../tools/ride-footage.cjs) follows the approach to the clearing between the two sculptures. The camera turns right to the tortoise and then left to the rabbit. The rider coasts from about 9.5 km/h to 4 km/h. The recording uses the live 3D scene with a scripted line through it. It adds the game's original morning bird ambience during encoding. The established tour and its chapter offsets stay unchanged.

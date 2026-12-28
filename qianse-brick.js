@@ -3,7 +3,7 @@
 // projected back to the terrain. The return through the grove is inferred.
 import * as T from './lib/three.module.min.js';
 import {seg} from './navigation.js';
-import {fallenLeaf} from './park-paving.js';
+import {fallenLeaf,brickUV,grateUV} from './park-paving.js';
 const X=120,Z=-336;
 const controls=[
   [-2.4,.33],[0,.03],[2.94,-.31],[4.69,-.54],[6.35,-.69],
@@ -35,6 +35,7 @@ export function brickPaving(x,z){
   if(d<=39){
     if(u>=side(d,-1)-.09&&u<=side(d,1)+.27)return true;
     if(d>=stride(59)&&d<=stride(73)&&u>=side(d,1)&&u<3.19)return true;
+    if(d>stride(55)&&d<stride(77)&&u>=side(d,1)&&u<side(d,1)+.615)return true;
     if(d>=stride(79)&&d<=stride(93)&&u<=side(d,-1)&&u> -6.15)return true;
   }
   if(u> -7.45&&d<38)return false;
@@ -96,17 +97,32 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
       .079*Math.cos(x*4.8-z*2.2)+.063*Math.sin(z*8.6+x*2.6)+
       .10*Math.sin(x*2.7-z*2.8)+.045*Math.sin(13*x+11*z);
     const q=[a,b,c,d];
-    flat(stone,q,color,q.map(shade));
+    stone.quad(...q,up,brickUV,lin(color),undefined,q.map(shade));
   }
-  const rust=rng(4713);
+
+  function grate(edge,a,b,course,span=1){
+    flat(stone,[edge(a,0,.097),edge(b,0,.097),edge(b,.083,.097),edge(a,.083,.097)],'#a8a89a');
+    // The dark drain lies below the path and curves up into a blind
+    // end just before each drive. Continuous flanges carry rusted
+    // grates with a broader transverse joint every four brick rows.
+    const strip=(l,r,h,H,c)=>flat(iron,[edge(a,l,h),edge(a,r,H),edge(b,r,H),edge(b,l,h)],c);
+    strip(.08,.283,.073,.073,'#342725');
+    strip(.079,.087,.097,.077,'#5e4e42');
+    strip(.085,.103,.088,.088,'#795748');
+    strip(.262,.282,.088,.088,'#795748');
+    strip(.279,.287,.077,.094,'#725440');
+    stone.quad(edge(a,.101,.087),edge(a,.265,.087),edge(b,.265,.087),edge(b,.101,.087),
+      up,grateUV(course,span),lin('#957260'));
+    flat(stone,[edge(a,.28,.093),edge(a,.36,.093),edge(b,.36,.093),edge(b,.28,.093)],'#968578');
+  }
   for(let i=0;i<270;i++){
     const a=stride(i),b=stride(i+1);
     flat(bed,[row(a,-1,.092),row(b,-1,.092),row(b,1,.092),row(a,1,.092)],'#80796d');
     const n=12;
     for(let j=0;j<n;j++){
-      const l=j*2/n-1+.004,r=(j+1)*2/n-1-.004;
+      const l=j*2/n-1,r=(j+1)*2/n-1;
       const paint=(j===2||j===3||j===8||j===9)&&i%4===j%4?'#969f8c':clay[Math.floor(random()*6)];
-      joint(row(a+.002,l),row(b-.002,l),row(b-.002,r),row(a+.002,r),paint);
+      joint(row(a,l),row(b,l),row(b,r),row(a,r),paint);
     }
     for(const sign of [-1,1]){
       const edge=(d,o,h)=>p(side(d,sign)+sign*o,d,h);
@@ -116,36 +132,27 @@ export function brickWalk({ground,buf,lin,rng,walls},sources){
         const end=left?-6.15:3.19;
         const t=(d,j,h)=>p(side(d,sign)+(end-side(d,sign))*j/21,d,h);
         flat(bed,[t(a,0,.083),t(a,21,.083),t(b,21,.083),t(b,0,.083)],'#786657');
-        for(let j=0;j<21;j++)joint(t(a+.003,j+.018),t(a+.003,j+.98),t(b-.003,j+.98),t(b-.003,j+.018),clay[(i+j*3)%6]);
+        for(let j=0;j<21;j++)joint(t(a,j),t(a,j+1),t(b,j+1),t(b,j),clay[(i+j*3)%6]);
         continue;
       }
-      flat(stone,[edge(a,0,.097),edge(b,0,.097),edge(b,.083,.097),edge(a,.083,.097)],'#a8a89a');
-      if(left)continue;
-      // The dark drain lies below the path and curves up into a blind
-      // end just before each drive. Continuous flanges carry rusted
-      // grates with a broader transverse joint every four brick rows.
-      const strip=(l,r,h,H,c)=>flat(iron,[edge(a,l,h),edge(a,r,H),edge(b,r,H),edge(b,l,h)],c);
-      strip(.08,.283,.073,.073,'#342725');
-      strip(.079,.087,.097,.077,'#5e4e42');
-      strip(.085,.103,.088,.088,'#795748');
-      strip(.262,.282,.088,.088,'#795748');
-      strip(.279,.287,.077,.094,'#725440');
-      for(let j=0;j<6;j++){
-        const d=a+(b-a)*j/6,join=i%4===0&&!j,t=d+(join?.024:.014);
-        const metal=join?'#997968':['#806152','#755648','#856550','#93735f'][Math.floor(4*rust())];
-        flat(iron,[edge(d,.101,.087),edge(d,.265,.087),edge(t,.265,.087),edge(t,.101,.087)],metal);
-      }
-      flat(stone,[edge(a,.28,.093),edge(a,.36,.093),edge(b,.36,.093),edge(b,.28,.093)],'#968578');
+      if(left)flat(stone,[edge(a,0,.097),edge(b,0,.097),edge(b,.083,.097),edge(a,.083,.097)],'#a8a89a');
+      else if(i<55||i>=77)grate(edge,a,b,i);
     }
   }
-  // The first run of the drain has a small rounded lip at the corner of
-  // the entrance. Keep its raised outside edge entirely over the verge.
-  for(const i of [59,73]){
-    const sideSign=i===59?1:-1,d=stride(i),l=side(d,1)+.181;
-    const q=(j,r)=>p(l+.22-r*Math.cos(j*Math.PI/16),
-      d+sideSign*(-.22+r*Math.sin(j*Math.PI/16)),.105);
-    for(let j=0;j<8;j++)
-      flat(iron,[q(j,.205),q(j,.24),q(j+1,.24),q(j+1,.205)],'#634938');
+  // Curve the channel under both lips of the side path. The inner rail
+  // follows a tighter arc than the outer rail, keeping the gap constant.
+  for(const [first,dir] of [[55,1],[77,-1]]){
+    const d0=stride(first),radius=stride(4)-stride(0);
+    const bend=(a,o,h)=>{
+      const d=d0+dir*(radius-o)*Math.sin(a);
+      return p(side(d,1)+radius-(radius-o)*Math.cos(a),d,h);
+    };
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/32,b=(i+1)*Math.PI/32;
+      const join=t=>p(side(d0+dir*radius*Math.sin(t),1),d0+dir*radius*Math.sin(t));
+      flat(stone,[join(a),bend(a,0,.097),bend(b,0,.097),join(b)],clay[i%6]);
+      grate(bend,a,b,i/4,.25);
+    }
   }
   for(let i=1;i<turn.length;i++){
     const tile=(k,w)=>{
@@ -307,7 +314,7 @@ function furniture({p,bed,iron,buf,lin,rng,walls,sources}){
   }
   for(const sign of [-1,1])for(let j=0;j<70;j++){
     const d=1.91+j*.165;
-    if(sign>0?d>6.49&&d<8.96:d>9.62&&d<12.09)continue;
+    if(sign>0?d>6.32&&d<9.11:d>9.62&&d<12.09)continue;
     for(let i=0;i<(d<6.5?7:5);i++){
       const a=d+.11*rand(),u=side(a,sign)+sign*((sign>0?.454:.18)+i*(d<6.5?.175:.215)+rand()*.132);
       if(Math.hypot(u-1.21,a-2.84)<.446)continue;

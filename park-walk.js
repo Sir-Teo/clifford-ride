@@ -7,8 +7,8 @@ import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {parkBackdrop} from './park-backdrop.js';
 import {gardenShoot} from './garden-plants.js';
 import {parkVerge} from './park-verge.js';
-import {parkAggregate,parkFinish,fallenLeaf} from './park-paving.js';
-import {animals,tortoise,rabbit} from './park-animals.js';
+import {parkAggregate,parkFinish,fallenLeaf,flagUV} from './park-paving.js';
+import {animals,tortoise,rabbit,castContact} from './park-animals.js';
 import * as T from './lib/three.module.min.js';
 
 // Face south along the garden. Forward d increases world z, while
@@ -33,6 +33,9 @@ function warped(d,offset){
   return old-(1.18*drift+sweep(d))*correction;
 }
 const edgeOffset=(d,side)=>warped(d,side*span(d,side));
+export function parkCourtEdge(d,side){
+  return [X-bend(d)-edgeOffset(d,side),Z+d];
+}
 const within=(x,z,pad)=>{
   const d=z-Z,u=X-x-bend(d);
   return d>=begin&&d<=end&&u>=edgeOffset(d,-1)-pad&&u<=edgeOffset(d,1)+pad;
@@ -193,7 +196,7 @@ export function parkWalk(W){
     mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
     mats.walkIron=mats.metal.clone();
     const texture=parkAggregate(rng);
-    parkFinish(mats.parkStone,texture);
+    parkFinish(mats.parkStone,texture,true);
     parkFinish(mats.walkPlaster,texture);
   }
   const floor=(d,u,h=.095)=>[X-u,ground(X-u,Z+d)+h,Z+d];
@@ -224,7 +227,7 @@ export function parkWalk(W){
       const v=a+gap,w=b-joint;
       const p=[clip(v,left+seam,h),clip(v,right-seam,h),clip(w,right-seam,h),clip(w,left+seam,h)];
       const mesh=buf('parkStone',p[0][0],p[0][2]);
-      mesh.quad(...p,up,p.map(([x,,z])=>[x*1.4,z*1.4]),lin(c),undefined,p.map(shade));
+      mesh.quad(...p,up,court?flagUV[i%2]:p.map(([x,,z])=>[x*1.4,z*1.4]),lin(c),undefined,p.map(shade));
     };
     // Unlike the jointless centre strip, the grey flags form a square
     // grid. Trim the edge stones against the bend instead of stretching
@@ -248,7 +251,7 @@ export function parkWalk(W){
       const l=f(j),r=f(j+1);
       if(l>=Math.max(span(a,1),span(b,1))||r<=-Math.max(span(a,-1),span(b,-1)))continue;
       const paving=(d,l)=>flag(d,l,.083);
-      part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],'#504a42');
+      part('walkPlaster',[paving(a,l),paving(a,r),paving(b,r),paving(b,l)],court?'#6c6758':'#504a42');
       if(court){
         if(j>=10&&j<14){
           const p=[flag(a,l,.099),flag(a,r,.099),flag(b,r,.099),flag(b,l,.099)];
@@ -309,7 +312,8 @@ export function parkWalk(W){
       }
     }
   }
-  const disc=(u,d,w,l)=>{
+  const disc=(model,w,l)=>{
+    const {u,d}=model;
     const mesh=buf('walkPlaster',X-u,Z+d);
     // In Photo 4 the green pad follows two overlapping lobes. Extend the
     // same mesh around the brow and front toes, avoiding coincident faces.
@@ -326,15 +330,12 @@ export function parkWalk(W){
       };
       const p=[v(i,j),v(i+1,j),v(i+1,j+1),v(i,j+1)];
       const shadow=p.map(q=>{
-        const dx=q[2]-Z-d,dz=X-q[0]-u;
-        const dist=u>0?Math.min(Math.hypot(dx,dz)-1.93,Math.hypot(dx+1.53,dz+1.01)-.71):
-          Math.hypot((dx-dz)*.53,(dx+dz)*.71)-1;
-        return shade(q)*(.26+.74*T.MathUtils.smoothstep(dist,-.09,.62));
+        return shade(q)*castContact(model,X-q[0]-u,q[2]-Z-d);
       });
-      mesh.quad(...p,up,uv,lin(j===9?'#78947a':'#89a989'),undefined,shadow);
+      mesh.quad(...p,up,uv,lin(j===9?'#778a73':'#809680'),undefined,shadow);
     }
   };
-  disc(tortoise.u,tortoise.d,2.44,2.94);disc(rabbit.u,rabbit.d,1.61,1.85);
+  disc(tortoise,2.44,2.94);disc(rabbit,1.61,1.85);
   // Small recessed spotlights sit flush with the front lip of each pad.
   // Offset them to one side so the faces still have a shaded cheek.
   for(const [u,d] of [[1.31,.06],[-2.93,2.39]]){

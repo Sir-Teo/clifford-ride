@@ -10,6 +10,29 @@ const V=(...p)=>new T.Vector3(...p);
 export const tortoise={u:3.19,d:2.57,turn:-.60,ratio:1.21};
 export const rabbit={u:-3.89,d:3.59,turn:.69,ratio:.93};
 
+// Contact bands on the green bases. Measure on the local casting axes so
+// that the damp shadow reaches around the feet as well as the cheeks.
+export function castContact(model,u,d){
+  const c=Math.cos(model.turn),s=Math.sin(model.turn);
+  const x=(u*c+d*s)/model.ratio,z=(u*s-d*c)/model.ratio;
+  const side=x<0?-1:1,reach=(a,b,w,l)=>Math.hypot((x-a)/w,(z-b)/l);
+  let gap;
+  if(model===tortoise){
+    gap=Math.min((reach(0,0,1.48,1.54)-1)*1.5,(reach(0,1.51,.574,.617)-1)*.6);
+    const rear=x>0?.16:0;
+    for(const sign of [-1,1]){
+      const foot=reach(side*1.32,.996*sign-rear,.469,.419);
+      const toes=reach(side*1.37,1.33*sign-rear,.378,.205);
+      gap=Math.min(gap,(foot-1)*.44,(toes-1)*.23);
+    }
+  }else{
+    gap=Math.min((reach(0,-.29,.884,1.302)-1)*.92,(reach(0,.818,.66,.76)-1)*.68,
+      (reach(side*.697,-.78,.336,.532)-1)*.39,
+      (reach(side*.607,.657,.224,.445)-1)*.31);
+  }
+  return .095+.54*T.MathUtils.smoothstep(gap,-.04,.217)+.365*T.MathUtils.smoothstep(gap,.04,.61);
+}
+
 // Curved horizontal bands with a staggered hexagon pattern. Project the
 // paint in plan, so the top closes without a pinched equirectangular seam.
 export function shellPaint(size,random){
@@ -72,7 +95,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
     // Surface wear should continue over UV seams and the separate castings.
     for(const m of [mat,mats.scutes])m.onBeforeCompile=s=>{
       s.vertexShader=s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 castPoint;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ncastPoint=position;');
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ncastPoint=position-vec3(120.,26.,-304.);');
       s.fragmentShader=s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 castPoint;
         float chips(vec2 p){
@@ -86,7 +109,9 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         float dirt=chips(p*4.)*.5+chips(p*19.)*.3+chips(p*78.)*.2;
         float streak=chips(vec2((castPoint.x+.38*castPoint.z)*57.,castPoint.y*4.2));
         float flake=chips(p*142.)*.37+chips(p*31.)*.31+chips(p*7.)*.32;
-        diffuseColor.rgb*=(.69+.67*dirt)*(.92+.16*streak);
+        float run=chips(castPoint.xz*17.+vec2(3.2,4.)*castPoint.y);
+        diffuseColor.rgb*=(.62+.76*dirt)*(.91+.18*streak);
+        diffuseColor.rgb*=mix(vec3(1.), vec3(.58,.53,.46),smoothstep(.56,.87,.53*run+.47*dirt));
         // Wear cuts through the face paint as well as the shell texture.
         float exposed=smoothstep(.755,.866,flake)*smoothstep(.06,.19,diffuseColor.g);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.51,.45),.91*exposed);`);
@@ -126,13 +151,18 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         // forward orange panels, just to the right of the brow.
         const a=shell?.5+k*(.96377*px-.26673*pz):uv.getX(i);
         const v=shell?.5-k*(.96377*pz+.26673*px):uv.getY(i);
-        const weather=.89+.05*Math.sin(p.x*16+p.z*11)+.075*random();
-        const shade=weather*(.59+.41*T.MathUtils.smoothstep(p.y-y,.01,.36));
-        const moisture=1-T.MathUtils.smoothstep(p.y-y,.04,.24+.07*Math.cos(p.z*22+p.x*13));
-        const undercoat=g>.16&&!shell?.14*moisture:0;
+        // Damp concrete darkens at the local ground line, especially
+        // where the neck and the four feet sit below the projecting shell.
+        const h=(p.y-ground(p.x,p.z)-.13)/ratio;
+        const wet=.165+.07*Math.cos(p.z*22+p.x*13)+.04*Math.sin(p.z*59-p.x*31);
+        const dry=T.MathUtils.smoothstep(h,-.03,wet);
+        const weather=.84+.084*Math.sin(p.x*16+p.z*11)+.105*random();
+        const overhang=finish==='skirt'?1-.69*T.MathUtils.smoothstep(h,.38,.66):1;
+        const shade=weather*(.21+.51*dry+.28*T.MathUtils.smoothstep(h,.01,.43))*overhang;
+        const undercoat=g>.16&&!shell?.039*(1-dry):0;
         // Fading on the upper face and the exposed right cheek. The
         // darker band at ground level still follows the actual pad.
-        const worn=finish==='brow'&&px>.2?.56*px*px:0;
+        const worn=finish==='brow'&&px>.2?1.03*px*px*dry:0;
         b.v(p.x,p.y,p.z,n.x,n.y,n.z,a,v,r*shade+undercoat+worn,
           g*shade+undercoat*.37+worn*.86,blue*shade+worn*.46);
       }
@@ -147,30 +177,30 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
       const curve=new T.CatmullRomCurve3(points.map(a=>V(...a)));
       mesh(new T.TubeGeometry(curve,16,r,7,false),[0,0,0],[1,1,1],c);
     }
-    function casting(x,z,w,h,d,c){
+    function casting(x,z,w,h,d,c,finish=''){
       // Near-vertical skirts ground the castings. Smooth the outline
       // into an arched top instead of clipping an ellipsoid at its waist.
-      const shape=[[1,-.44],[1,.08],[.976,.4],[.87,.69],[.67,.86],[.38,.97],[0,1]];
-      mesh(new T.LatheGeometry(shape.map(a=>new T.Vector2(...a)),22),[x,0,z],[w,h,d],c);
+      const shape=[[1,-.44],[1,.014],[1,.18],[.976,.4],[.87,.69],[.67,.86],[.38,.97],[0,1]];
+      mesh(new T.LatheGeometry(shape.map(a=>new T.Vector2(...a)),22),[x,0,z],[w,h,d],c,0,finish);
     }
     draw({oval,mesh,stroke,casting});
   }
   place(tortoise,[[-1.44,-1.4],[1.44,-1.4],[1.56,1.03],[.66,1.5],[.52,2.06],[-.52,2.06],[-.66,1.5],[-1.56,1.03]],
     ({oval,mesh,stroke,casting})=>{
-      const teal='#14af8e',deep='#067862';
+      const teal='#0da986',deep='#036955';
       for(const i of [-1,1])for(const j of [-1,1]){
         const rear=i>0?.16:0;
         casting(i*1.32,j*.996-rear,.469,.407,.419,teal);
         for(let k=-1;k<=1;k++)casting(i*(1.37+k*.224),j*1.33-rear,.151,.332,.195,'#379f89');
       }
-      casting(0,0,1.482,.98,1.538,deep);
+      casting(0,0,1.482,.98,1.538,deep,'skirt');
       const dome=new T.SphereGeometry(1,64,30,0,TAU,0,Math.PI*.49);
       mesh(dome,[0,.71,0],[1.47,1.05,1.53],'#faf3ee',0,'shell');
       oval(0,.72,0,1.53,.095,1.61,'#643732');
       oval(0,.763,0,1.534,.069,1.614,teal);
       // The rounded brow overhangs a flared cheek. Bring both eyes and
       // the frown along with the upper casting, leaving the base seated.
-      const neck=[[.573,-.24],[.574,.12],[.591,.48],[.636,.704],[.638,.741],[.565,.801],
+      const neck=[[.573,-.24],[.573,.01],[.574,.096],[.578,.19],[.591,.48],[.636,.704],[.638,.741],[.565,.801],
         [.427,.861],[.367,.908],[.263,.974],[.153,1.006],[0,1.018]];
       const face=new T.LatheGeometry(neck.map(a=>new T.Vector2(...a)),48);
       mesh(face,[0,0,1.51],[1,1,1.07],teal,0,'brow');
@@ -190,7 +220,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
     });
   place(rabbit,[[-.85,-1.39],[.85,-1.39],[.94,.62],[.58,1.49],[-.58,1.49],[-.94,.62]],
     ({oval,stroke,casting})=>{
-      const ivory='#eee7d9',ochre='#e4893a',sienna='#853c34';
+      const ivory='#e4ddcc',ochre='#de8a3f',sienna='#853c34';
       casting(0,-.29,.884,.782,1.302,ivory);
       oval(0,.16,.818,.674,.557,.79,ivory);
       oval(0,.36,-1.54,.26,.255,.26,'#efe9d8');
@@ -199,16 +229,16 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         casting(.729*s,-.78,.321,.429,.493,ivory);
         casting(.607*s,.657,.224,.352,.445,ivory);
         oval(.317*s,.922,.54,.151,.57,.135,ivory,-s*.271);
-        oval(.326*s,.978,.617,.093,.386,.083,ochre,-s*.271);
+        oval(.331*s,.996,.606,.087,.331,.078,ochre,-s*.271);
         oval(.412*s,.474,1.25,.081,.072,.067,'#eddec6');
         oval(.412*s,.474,1.267,.058,.05,.058,sienna);
         oval(.18*s,.124,1.481,.283,.244,.147,ivory);
-        stroke([[0,.224,1.616],[.073*s,.153,1.633],[.188*s,.091,1.63]],.014,sienna);
+        stroke([[0,.211,1.616],[.049*s,.158,1.633],[.132*s,.124,1.63]],.014,sienna);
       }
-      stroke([[0,.224,1.615],[0,.32,1.61],[0,.37,1.57]],.014,sienna);
+      stroke([[0,.211,1.615],[0,.273,1.61],[0,.323,1.593]],.014,sienna);
       for(const k of [-1,1]){
-        stroke([[0,.327,1.619],[.069*k,.369,1.59],[.135*k,.39,1.54]],.014,sienna);
-        oval(.13*k,.393,1.54,.028,.026,.032,'#342421');
+        stroke([[0,.316,1.608],[.054*k,.349,1.59],[.111*k,.381,1.556]],.014,sienna);
+        oval(.112*k,.383,1.553,.028,.026,.032,'#342421');
       }
     });
 }

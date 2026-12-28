@@ -1,5 +1,6 @@
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {parkBoughs} from '../qianse-boughs.js';
+import {castContact,tortoise,rabbit} from '../park-animals.js';
 import {parkAggregate} from '../park-paving.js';
 import {northRoute} from '../qianse-brick.js';
 import test from 'node:test';
@@ -286,4 +287,60 @@ test('the forked trees keep the approach, north loop and gate clear in both prof
     assert.ok(trunks>100&&twigs>150);
     assert.ok(faces<(compact?9000:13000));
   }
+});
+
+test('the pad darkens around the turned head, front toes and rabbit feet',()=>{
+  function light(model,x,z){
+    const s=model.ratio*Math.sin(model.turn),c=model.ratio*Math.cos(model.turn);
+    return castContact(model,c*x+s*z,s*x-c*z);
+  }
+  for(const [model,front] of [[tortoise,2.06],[rabbit,1.49]]){
+    const row=[0,.18,.39,.76].map(d=>light(model,0,front+d));
+    assert.ok(row[0]<.12&&row[3]>.95);
+    assert.ok(row.every((sample,i)=>!i||sample>row[i-1]));
+  }
+  for(const side of [-1,1]){
+    assert.ok(light(tortoise,side*1.66,side>0?1.17:1.33)<.15);
+    assert.ok(light(rabbit,side*.697,-.78)<.15);
+    assert.ok(light(rabbit,side*.607,.657)<.15);
+    assert.ok(light(tortoise,side*2.42,1.17)>.8);
+  }
+});
+
+test('four brick courses share a filtered panel of 24 slats, including the wide end bar',()=>{
+  const {data,width,height}=parkAggregate(W.rng).image,slats=[];
+  let open=true;
+  for(let y=0;y<height;y++){
+    const value=data[4*y*width+3];
+    assert.equal(data[4*(y*width+width-1)+3],value);
+    if(value&&open)slats.push(0);
+    if(value)slats[slats.length-1]++;
+    open=value===0;
+  }
+  assert.equal(slats.length,24);
+  assert.ok(slats.slice(1).every(width=>width>=5&&width<slats[0]));
+});
+
+test('recessed grate turns through a quarter circle at both ends of the side entrance',()=>{
+  const b=batches.parkStone;
+  let flags=0,bricks=0,straight=0,curved=0,returns=0;
+  for(let i=0;i<b.nv;i+=4){
+    const u=b.U[2*i];
+    if(u===-6){flags++;continue}
+    if(u===-2){bricks++;continue}
+    if(u!==-4)continue;
+    const [x,y,z]=b.P.subarray(3*i,3*i+3);
+    assert.ok(Math.abs(y-W.ground(x,z)-.087)<.0001);
+    const span=b.U[2*(i+3)+1]-b.U[i*2+1];
+    if(span===.25){straight++;continue}
+    assert.equal(span,.0625);
+    curved++;
+    assert.ok(z< -341.9&&z> -345.5);
+    const dz=Math.abs(b.P[3*i+5]-z);
+    if(dz>.156)returns++;
+  }
+  assert.ok(flags>1000&&bricks>4000);
+  assert.equal(straight,248);
+  assert.equal(curved,32);
+  assert.ok(returns>=4);
 });
