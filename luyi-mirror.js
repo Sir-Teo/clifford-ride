@@ -6,15 +6,11 @@ import {MeshStandardMaterial,RepeatWrapping,Vector3} from './lib/three.module.mi
 let corner;
 export function setLuyiReflection(image){corner=image}
 
-export function luyiMirror({ground,buf,box,lin,tx,mats,roomLight}){
-  const x=108.6,z=96.5,y=ground(x,z),radius=.76;
-  const orange='#ca4b2d',green='#32613a';
-  const centre=new Vector3(x,y+2.38,z);
-  const axis=new Vector3(.58,-.096,-.809).normalize();
-  const right=new Vector3(-axis.z,0,axis.x).normalize();
-  const up=right.clone().cross(axis);
+const polished=()=>new MeshStandardMaterial({color:0xe5e7e7,metalness:.95,roughness:.087});
+export function luyiMirror(W){
+  const {tx,mats,roomLight}=W;
   const map=corner?tx(corner):null;
-  const mirror=new MeshStandardMaterial({color:0xe5e7e7,metalness:.95,roughness:.087});
+  const mirror=polished();
   mats.luyiMirror=mirror;
   if(map){
     map.wrapS=RepeatWrapping;
@@ -31,9 +27,24 @@ export function luyiMirror({ground,buf,box,lin,tx,mats,roomLight}){
         `);
     };
   }
+  trafficMirror(W,108.6,96.5,.58,-.809,'luyiMirror','#ca4b2d','#32613a','#934535',true);
+}
+
+// The second mirror faces the other way. The baked panorama above is
+// only valid for the first location. Use the common sky at the other.
+export function shadeMirror(W,x,z){
+  W.mats.shadeMirror??=polished();
+  trafficMirror(W,x,z,-.943,-.33,'shadeMirror','#cbcac7','#283631','#55605c',false);
+}
+
+function trafficMirror({ground,buf,lin,box},x,z,dx,dz,key,rim,green,back,hasHood){
+  const y=ground(x,z),radius=.76,centre=new Vector3(x,y+2.38,z);
+  const axis=new Vector3(dx,-.096,dz).normalize();
+  const right=new Vector3(-axis.z,0,axis.x).normalize();
+  const up=right.clone().cross(axis);
   // A spherical segment rather than a flat disc so the view wraps
   // around the corner as the bike passes the sign.
-  const glass=buf('luyiMirror',x,z),N=48,depth=.386;
+  const glass=buf(key,x,z),N=48,depth=.386;
   const radial=(r,a)=>right.clone().multiplyScalar(r*Math.cos(a)).addScaledVector(up,r*Math.sin(a));
   const point=(r,a,d)=>radial(r,a).addScaledVector(axis,d).add(centre).toArray();
   const start=glass.nv;
@@ -56,12 +67,12 @@ export function luyiMirror({ground,buf,box,lin,tx,mats,roomLight}){
       const normal=radial(d-e,mid).addScaledVector(axis,s-r).normalize();
       frame.quad(point(r,a,d),point(r,b,d),point(s,b,end),point(s,a,e),normal.toArray(),uv,lin(color));
     }
-    ring(.378,.403,.014,.012,orange);
-    ring(.403,.403,.012,-.051,orange);
-    ring(.403,.08,-.051,-.131,'#934535');
-    if(i>=2&&i<=21){
+    ring(.378,.403,.014,.012,rim);
+    ring(.403,.403,.012,-.051,rim);
+    ring(.403,.08,-.051,-.131,back);
+    if(hasHood&&i>=2&&i<=21){
       const hood=k=>.014+.137*Math.sin((k-2)*Math.PI/20);
-      ring(.403,.405,0,hood(i),orange,hood(i+1));
+      ring(.403,.405,0,hood(i),rim,hood(i+1));
     }
   }
   const X=x-axis.x*.178,Z=z-axis.z*.178;

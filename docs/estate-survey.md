@@ -58,6 +58,8 @@ At the north fork in 山泉居 compare [the grass-block parking bays](shan-paver
 
 On the short 山泉居 diagonal, look for [the five steps and blue tipper](shan-steps.md), then continue around the school to [the tall service hall and west paths](shan-north.md). In the east of the estate, compare [the four 翠湖居 crossings](cuihu-gates.md) and [the cart beside 天湖居](horizon-parking.md).
 
+Along [the apartment fronts on 五街 and 七街](shan-fronts.md), follow the westward walk to [the star plaza](shan-star.md). Compare [the shaded verge on 绿怡南路](luyi-shade.md) with [the western parking shoulder in 天湖居](horizon-fence.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

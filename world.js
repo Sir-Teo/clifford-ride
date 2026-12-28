@@ -1,3 +1,4 @@
+import {starGrade,starLanding} from './shan-star-plan.js';
 import {stepCut} from './shan-steps-plan.js';
 import {fifthPaving} from './shan-fifth.js';
 import {fifthLine} from './shan-fifth-plan.js';
@@ -16,7 +17,7 @@ import {yiyunPlan,yiyunCut,yiyunRoad} from './yiyun-parking.js';
 import {northPlan,northCut} from './yihu-north-plan.js';
 import {benchPlan,benchCut} from './xiaofeng-parking.js';
 import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
-import {luyiEastParking} from './luyi-east-parking.js';
+import {luyiEastParking,southRow,shadeApron} from './luyi-east-parking.js';
 import {shopPlan,shopCut} from './yihu-shops-plan.js';
 import {releaseSurfaceCopies} from './texture-copies.js';
 import {releasePaint} from './static-paint.js';
@@ -309,6 +310,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
+  if(D.shan){starLanding(terr,box);terr.star=starGrade(grid)}
   if(D.yuxiu?.school)schoolTerrain(terr,grid);
   else if(D.springApproach){
     // Uncover the school pavement beside the raised athletic field.
@@ -776,10 +778,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -993,11 +995,13 @@ export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
+  const shade=D?.equ&&southRow(roads);
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
     if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
     if(D?.shan&&r.i===22&&southOpening(x,z))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
+    if(shade&&r.i===4&&shadeApron(x,z))return true;
     if(dorm&&r.i===4&&dormApron(x,z))return true;
     if(front&&r.i===192&&schoolParking(x,z))return true;
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;

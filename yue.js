@@ -159,12 +159,12 @@ function gardens({ground,block,quad,walls},s){
 
 // Both estates share a recessed stair, paired loggias and bowed end
 // windows. Their floor counts, roof profiles and stairs differ.
-export function bowedBlock(env,s){
+export function bowedBlock(env,s,drawGardens=gardens){
   const {p}=s,local=hupanEnv(env,s);
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   shell(local,s);
   yueWalk(local,s);
-  gardens(local,s);
+  drawGardens(local,s);
   yueCrescents(local,s);
   yueWings(local,s);
   return local;

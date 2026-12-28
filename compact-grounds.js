@@ -1,3 +1,4 @@
+import {compactShanFronts} from './shan-fronts.js';
 import {makeShanSteps} from './shan-steps.js';
 import {makeShanFifth} from './shan-fifth.js';
 import {makeShanNorth} from './shan-north.js';
@@ -175,6 +176,7 @@ export function compactGrounds(site){
     breezeSigns(e);
   }
   const blocks=remainingBlocks(site.tops,e.tops);
+  if(D.shan)compactShanFronts(e,blocks);
   if(D.waterClub){
     // Flag only the local shell, retaining its collision and map records.
     for(const [i,t] of blocks.entries()){

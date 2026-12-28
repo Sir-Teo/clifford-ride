@@ -11,11 +11,15 @@ const tinted=[[.057,.147,.137],[.052,.132,.128],[.073,.158,.15],[.062,.147,.15]]
 const cotton=['#eeeeea','#e6c5a8','#536277','#538096','#b84b58','#686084','#a2c5d0'];
 const fh=2.96;
 
-export function yueCrescents(local,s){
+export function guardMaterial(local){
   // A single material for the lightly smoked panels. The posts, rails
   // and slab edges remain opaque so that the skyline stays sharp.
   local.mats.yueGuard??=new MeshStandardMaterial({transparent:true,opacity:.39,
     depthWrite:false,side:DoubleSide,roughness:.2,metalness:.15,vertexColors:true});
+}
+
+export function yueCrescents(local,s){
+  guardMaterial(local);
   elevation(local,s,1);
   elevation(local,s,-1);
 }

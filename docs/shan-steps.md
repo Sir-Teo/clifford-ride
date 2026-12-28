@@ -1,6 +1,6 @@
 # 山泉居 · Five steps on the diagonal
 
-Take the [blue two-way sign](../index.html#survey/-1172.05/129.93/310/-5/94/2.3) towards 五街. A short [flight of steps](../index.html#survey/-1176.27/125.42/205/-5/76/1.8) is on the left. The [tipper](../index.html#survey/-1175.79/124.64/12/-4/75/2.08) faces back towards the pool. All three views are inside the residential gates.
+Take the [blue two-way sign](../index.html#survey/-1172.05/129.93/310/-5/81/2.3) towards 五街. A short [flight of steps](../index.html#survey/-1176.27/125.42/205/-5/76/1.8) is on the left. The [tipper](../index.html#survey/-1175.79/124.64/12/-4/75/2.08) faces back towards the pool. All three views are inside the residential gates.
 
 ## Visible on 3 May 2017
 

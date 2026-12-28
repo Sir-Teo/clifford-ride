@@ -1,6 +1,8 @@
 import {canReverse} from './road-direction.js';
 import {collegeGates,gatePlant} from './college-gates.js';
 import {academyFront,schoolPlant} from './academy-front.js';
+import {shadeLift,southRow} from './luyi-east-parking.js';
+import {shadeGarden,shadeVerge} from './luyi-shade.js';
 import {cuihuGates,cuihuTraffic,cuihuFit,cuihuVerge} from './cuihu-gates.js';
 import {dormGate,dormPlant} from './dorm-gate.js';
 import {schoolParking,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
@@ -829,6 +831,8 @@ const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge)eastGarden.push(...academyFront(compactSite(S)));
 const atDormGate=D.academy&&dormFront(W.roads);
 if(atDormGate)eastGarden.push(...dormGate(compactSite(S)));
+const atShade=D.equ&&southRow(W.roads);
+if(atShade)eastGarden.push(...shadeGarden(compactSite(S)));
 const atCuihu=D.equ&&cuihuFit(W.roads);
 if(atCuihu)eastGarden.push(...cuihuGates(compactSite(S)));
 if(D.springLane)springStreet(compactSite(S));
@@ -868,7 +872,7 @@ const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
-const lakePath=(x,z)=>D.tianhuPark&&tianhuParkingLift(x,z)>0||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&tianhuParkingLift(x,z)>0||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
@@ -877,6 +881,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(atShade){const h=shadeLift(x,z);if(h)return ground(x,z)+h}
   if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
   if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
   if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
@@ -1053,6 +1058,7 @@ for(let i=0;i<D.items.length;i++){
   clearTableParking(t);
   if(college)collegeVerge(t);
   if(gardenEntry&&gatePlant(t))continue;
+  if(atShade&&shadeVerge(t))continue;
   if(atCuihu&&cuihuVerge(t))continue;
   if(atDormGate&&dormPlant(t))continue;
   if(atSchoolVerge&&schoolPlant(t))continue;

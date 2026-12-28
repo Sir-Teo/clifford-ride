@@ -1,3 +1,4 @@
+import {shanFront,shanWalls} from './shan-fronts.js';
 import {makeShanSteps} from './shan-steps.js';
 import {makeShanFifth} from './shan-fifth.js';
 import {makeShanNorth} from './shan-north.js';
@@ -17,7 +18,9 @@ export function makeShan(env,records){
   const sites=records.map(s=>fitYue(s,env.ground));
   for(const s of sites){
     env.tops.push({shan:s,p:s.p,st:1,name:'',floors:7,lo:s.base,top:s.base+21.48});
-    shanTerrace(bowedBlock(env,s),s);
+    const local=bowedBlock(env,s,shanWalls(s));
+    shanTerrace(local,s);
+    shanFront(local,s);
   }
   makeShanAncillary(env);
   return [...makeNotices(env),...makeShanPark(env,sites),...makeShanCourt(env,sites),

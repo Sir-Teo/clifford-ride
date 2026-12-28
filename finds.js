@@ -231,13 +231,27 @@ export function placeTerraceTackle(props,level){
 // discovery and align its mat to the lawn, clear of the steps.
 export function placeGardenMelons(props,ground){
   const tray=props.find(p=>p.k==='melon'&&Math.abs(p.x-1334.15)<.3&&Math.abs(p.z-419.62)<.3);
-  if(!tray)return;
-  const x=1330.6,z=418.35,y=ground(x,z)+.002,yaw=Math.atan2(-7.5,20.8);
+  if(tray)gardenHome(tray,ground,1330.6,418.35,Math.atan2(-7.5,20.8));
+}
+
+// Keep the dog clear of the raised pavement beside 3座 and the two
+// drying trays on grass beside 2座. Seeded positions vary by profile.
+export function placeWestFinds(props,ground){
+  for(const p of props){
+    if(p.k==='dog'&&Math.hypot(p.x-1258.325,p.z-347.502)<.24)
+      gardenHome(p,ground,1259,347.62,-1.927);
+    if(p.k==='peel'&&Math.hypot(p.x-1261.542,p.z-304.899)<.24)
+      gardenHome(p,ground,1262.4,300.5,-1.484);
+  }
+}
+
+function gardenHome(prop,ground,x,z,yaw){
+  const y=ground(x,z)+.002;
   const slope=(u,v)=>Math.atan(ground(x+u/2,z+v/2)-ground(x-u/2,z-v/2));
   const c=Math.cos(yaw),s=Math.sin(yaw);
-  tray.x=x;tray.z=z;tray.home=[x,y,z,yaw];
-  tray.m.position.set(x,y,z);
-  tray.m.rotation.set(-slope(s,c),yaw,slope(c,-s),'YXZ');
+  prop.x=x;prop.z=z;prop.home=[x,y,z,yaw];
+  prop.m.position.set(x,y,z);
+  prop.m.rotation.set(-slope(s,c),yaw,slope(c,-s),'YXZ');
 }
 
 export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
@@ -421,6 +435,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   // Keep the seeded slots, saved IDs and discovery radii. Computing the
   // street radius at the deck would award the find 70 m away at the gate.
   if(W.D.shore?.north)placeGardenMelons(props,ground);
+  if(W.D.tianhuPark)placeWestFinds(props,ground);
   placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,rings=0,off=0,clock=0;

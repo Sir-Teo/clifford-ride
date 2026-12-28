@@ -22,6 +22,7 @@ export function setSurface(terrain,bounds,causeways,path){
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export function ground(x,z){
   let y=grid(x,z);
+  if(terr.star&&x> -1330&&x< -1294&&z>104&&z<152)y+=terr.star.offset(x,z);
   if(terr.forecourt&&x> -946&&x< -934&&z>104&&z<128)y+=terr.forecourt.offset(x,z);
   if(terr.campus&&x> -1114&&x< -934&&z>128&&z<224)y+=terr.campus.offset(x,z);
   if(terr.breeze&&x> -1102&&x< -982&&z>284&&z<392)y+=terr.breeze.offset(x,z);

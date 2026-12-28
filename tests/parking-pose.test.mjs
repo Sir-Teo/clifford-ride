@@ -164,7 +164,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The re-aligned 五街 centreline excludes three templates here.
   // The garden pass removes the other twelve along with the bay pads.
   // Twelve more parked cars along the south side of 祈福天湖一街.
-  assert.equal(carsHere.length,fitted?7511:7509);
+  assert.equal(carsHere.length,fitted?7533:7509);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

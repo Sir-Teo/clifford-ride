@@ -1,6 +1,6 @@
-// Inside Tianhu, alongside 5 and 6 on the way to the south gate.
-// Stations increase eastwards. The three parallel rows are separated by
-// planted islands with small park lights. See docs/horizon-parking.md.
+// Inside Tianhu alongside 1 to 3, then 5 and 6 on the way to the
+// south gate. Both shoulders use the mapped road station and measure
+// offsets towards the garden fence. See docs/horizon-parking.md.
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -27,58 +27,100 @@ const places=[
   [295.57,silver,0],[301.11,[.92,.618,.012],4],[306.86,black,1],[313.96,black,1]
 ];
 
-export function parkLift(x,z){
-  const p=parkStation(x,z);
-  if(!p)return 0;
-  const [s,t]=p;
-  if(t<0&&s>=259.36&&s<=357.36&&t<=-2.256&&t>=-3.586){
-    if(inGap(s))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
-    return t>=-2.474?.211:.191;
-  }
-  if(t>=2.265&&t<5.094&&parallelRows.some(([a,b])=>s>=a&&s<=b))return .139;
-  return 0;
-}
-export function parkCut(x,z,i){
-  if(i!==241)return false;
-  const p=parkStation(x,z);
-  if(!p)return false;
-  const [s,t]=p;
-  if(t<0)return t>=-2.75&&s>=259.14&&s<=357.54;
-  return t>1.96&&t<2.75&&parallelRows.some(([a,b])=>s>=a&&s<=b);
-}
-export function parkClears({x,z,k}){
-  if(k>2)return false;
-  const p=parkStation(x,z);
-  if(!p)return false;
-  const [s,t]=p;
-  if(t<0)return t<=-1.8&&t>=-3.924&&s>=258.97&&s<=357.64;
-  return t>1.92&&t<5.89&&s>234.89&&s<317.42;
-}
-
-export function southParking(D){
-  const r=D.roads[241];
-  if(!D.shore?.north||D.tianhuPark||r?.[4]!=='祈福天湖一街'||r[1]!==4.6||
-    r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join())return D;
-  const paint=new Map();
-  const cars=places.map(([s,c,parkModel])=>{
-    const [x,z]=parkPoint(s,3.72),[u,v]=parkPoint(s+2.3,3.72),[a,b]=parkPoint(s-2.3,3.72);
-    const yaw=Math.atan2(u-a,v-b);
-    const row=[Math.round(10*x),Math.round(10*z),4,Math.round(yaw*100)];
-    paint.set(row,{parkModel,c});
-    return row;
-  });
-  const items=D.items.filter(([x,z,k])=>k>1||!parkClears({x:x/10,z:z/10,k})).concat(cars);
-  return {...D,items,tianhuPark:{cars,paint}};
-}
-
 // Kerb openings for the three halls and eight smaller paths. Stations
 // come from the near edge of each paving strip in horizon-south.js.
 export const parkGaps=[[260.918,262.764],[266.885,274.369],[278.505,280.342],
   [288.618,290.369],[299.079,300.932],[304.957,312.41],[316.424,318.22],
   [326.611,328.383],[337.241,339.125],[343.356,350.953],[355.159,357.062]];
-const inGap=s=>parkGaps.some(([a,b])=>s>=a&&s<=b);
 
-export function parkSurface({ground,buf}){
+// The southbound run starts after the entrance bend and finishes before
+// the driveway to the parking court. See docs/horizon-fence.md.
+const westRoute=[[1241.4,233.1],[1241.9,238.5],[1249.5,258.7],[1253.8,274.3],
+  [1256.7,290.2],[1258.1,306.3],[1258,322.5],[1256.5,338.6],[1254.2,350],
+  [1254.3,361.6],[1256.8,372.9],[1261.5,383.5]];
+const westFrame=kerbFrame(westRoute,-69.17744766243432);
+export const westPoint=(s,t)=>westFrame.point(s,-t);
+export function westStation(x,z){
+  if(x<1235||x>1266||z<235||z>384)return;
+  const p=westFrame.station(x,z,-6.1,5);
+  if(p)return [p[0],-p[1]];
+}
+
+const charcoal=[.071,.077,.088],blue=[.036,.063,.112],gold=[.896,.624,.018];
+export const westRows=[
+  [76.05,81.89,[76.05,81.89]],
+  [83.56,156.88,[83.56,89.12,94.66,100.31,105.92,111.78,117.37,123,128.72,134.41,140.02,145.71,151.38,156.88]],
+  [158.12,174.36,[158.12,163.48,168.98,174.36]],
+  [175.99,217.47,[175.99,181.27,186.67,191.95,196.74,201.03,206.65,212.11,217.47]]
+];
+// Allow two cars 7 cm more room across the inside of a bend.
+const westPlaces=[
+  [79.01,silver,0],[86.34,black,1],[91.88,silver,0],[97.46,white,0],
+  [103.12,charcoal,0],[108.85,gold,4],[114.56,black,1,3.79],[120.17,blue,0],
+  [125.85,white,1],[131.56,silver,0],[137.18,[.225,.237,.241],0],[142.87,white,2],
+  [154.16,black,0],[160.82,black,1,3.79],[166.22,silver,0],[171.67,charcoal,0],
+  [178.65,silver,1],[183.98,silver,2],[189.28,black,3],
+  [203.84,blue,0],[209.37,white,0],[214.77,[.461,.428,.354],0]
+];
+export const westGaps=[[110.86,118.39],[122.31,124.44],[140.46,148.12],[176.76,184.34]];
+const south={frame,point:parkPoint,rows:parallelRows,gaps:parkGaps,walkStart:259.36,walkEnd:357.36};
+const west={frame:westFrame,point:westPoint,rows:westRows,gaps:westGaps,walkStart:80.27,walkEnd:207.21};
+const profile=s=>s<222?west:south;
+const station=(x,z)=>z<385?westStation(x,z):parkStation(x,z);
+
+export function parkLift(x,z){
+  const p=station(x,z);
+  if(!p)return 0;
+  const [s,t]=p,{rows,gaps,walkStart,walkEnd}=profile(s);
+  if(t<=-2.256&&t>=-3.586&&s>=walkStart&&s<=walkEnd){
+    if(gaps.some(([a,b])=>s>=a&&s<=b))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
+    return t>=-2.474?.211:.191;
+  }
+  if(t>=2.265&&t<5.094&&rows.some(([a,b])=>s>=a&&s<=b))return .139;
+  return 0;
+}
+export function parkCut(x,z,i){
+  if(i!==241)return false;
+  const p=station(x,z);
+  if(!p)return false;
+  const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
+  if(t<0)return t>=-2.75&&s>=walkStart-.22&&s<=walkEnd+.18;
+  return t>1.96&&t<2.75&&rows.some(([a,b])=>s>=a&&s<=b);
+}
+export function parkClears({x,z,k}){
+  if(k>2)return false;
+  const p=station(x,z);
+  if(!p)return false;
+  const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
+  if(t<0)return t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
+  return t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
+}
+
+export function southParking(D){
+  const r=D.roads[241];
+  if(!D.shore?.north||D.tianhuPark||r?.[4]!=='祈福天湖一街'||r[1]!==4.6||
+    r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
+    r[5].slice(10,34).join()!==westRoute.flat().map(v=>Math.round(v*10)).join())return D;
+  const paint=new Map();
+  function vehicle([s,c,parkModel,t=3.72]){
+    const {point}=profile(s);
+    const [x,z]=point(s,t),[u,v]=point(s+2.3,t),[a,b]=point(s-2.3,t);
+    const yaw=Math.atan2(u-a,v-b);
+    const row=[Math.round(10*x),Math.round(10*z),4,Math.round(yaw*100)];
+    paint.set(row,{parkModel,c});
+    return row;
+  }
+  const cars=places.map(vehicle),westCars=westPlaces.map(vehicle);
+  const items=D.items.filter(([x,z,k])=>k>1||!parkClears({x:x/10,z:z/10,k})).concat(cars,westCars);
+  return {...D,items,tianhuPark:{cars,westCars,paint}};
+}
+
+export function parkSurface(W){
+  strips(W,south);
+  strips(W,west);
+}
+function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
+  const parkPoint=(s,t)=>frame.point(s,-t);
   const pt=(s,t,h)=>{
     const [x,z]=parkPoint(s,t);
     return [x,ground(x,z)+h,z];
@@ -109,7 +151,7 @@ export function parkSurface({ground,buf}){
     }
   };
   const rim=[.532,.501,.447],stall=[.745,.721,.66];
-  for(const [a,b,cuts] of parallelRows){
+  for(const [a,b,cuts] of rows){
     const cols=[2.265,2.934,3.665,4.398,5.094];
     for(let i=1;i<cols.length;i++)
       ribbon(a,b,cols[i-1],cols[i],.139,.139,'lane',[.421,.414,.412]);
@@ -129,11 +171,11 @@ export function parkSurface({ground,buf}){
     edge(a,b,-2.256,.211);
     edge(a,b,-3.586,.191);
   }
-  let s=259.36;
-  for(const [a,b] of parkGaps){
+  let s=walkStart;
+  for(const [a,b] of gaps){
     walk(s,a);
     ribbon(a,b,-2.563,-2.256,.067,.138,'plain',[.337,.351,.36]);
     s=b;
   }
-  walk(s,357.36);
+  walk(s,walkEnd);
 }

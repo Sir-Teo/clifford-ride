@@ -43,3 +43,9 @@ export function eastParkingShift(z,dir,bus){
   const t=Math.min(1,(14-gap)/5);
   return (bus?1.18:.84)*t*t*(3-2*t);
 }
+
+// The shaded parking strip east of the junction with 绿怡东路.
+export const southRow=roads=>eastRows(roads[580]??{})&&roads[4]?.n==='绿怡南路'&&roads[4].w===10&&
+  roads[4].p[2]?.join()==='222.8,89.1'&&roads[636]?.n==='绿怡花园一街'&&roads[636].p[0]?.join()==='140.2,71.9';
+export const shadeApron=(x,z)=>x>=121&&x<=217.8&&z>=80.34&&z<=84.28;
+export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1&&z<80.34?.117:0;

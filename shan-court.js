@@ -1,3 +1,5 @@
+import {makeStar,starShade} from './shan-star.js';
+import {circle,outer,bend,courtX} from './shan-star-plan.js';
 import {southBlocked,southLift} from './shan-south-plan.js';
 // 山泉居. The western star court and the planted walk follow the aerial.
 // The number and shapes of the shallow stepped pools are estimates from
@@ -5,7 +7,7 @@ import {southBlocked,southLift} from './shan-south-plan.js';
 import * as T from './lib/three.module.min.js';
 import {seventhMaterials,seventhShade,seventhMarker,shellBack} from './shan-seventh.js';
 
-const circle=[-1313,120.7],bridgeX=-1246.764442,courtX=-1330.29125;
+const bridgeX=-1246.764442;
 const ivory='#eeeae2',stone='#b4ab9a',iron='#41433f',tau=2*Math.PI;
 // Cross sections at weirs [east, north bank, south bank].
 const reaches=[[-1276,154.6,158.5],[-1270,152.8,159.7],[-1263,152.2,159.7],
@@ -30,6 +32,7 @@ export function courtBanks(){
     plants.push({x,z,k:1,s:.86});
     for(const d of [-1,1])plants.push({x:x+d*1.48,z:z+.75,k:2,s:1.18,c:[1.23,1.31,.78]});
   }
+  starShade(plants);
   seventhShade(plants);
   return plants;
 }
@@ -45,13 +48,14 @@ export function shanCourtBlocked({x,z,k,s=1}){
   // Keep mature crowns over the paving, but leave the walk clear at
   // trunk height. Do not cut through to parking on the outer drive.
   const m=k===4?3.4:k===2?s:k===0||k===1?.46*s:.42;
-  if(Math.hypot(x-circle[0],z-circle[1])<10.86+m||
+  if(Math.hypot(x-circle[0],z-circle[1])<outer+.16+m||
+    (z>=110-m&&z<=131+m&&x>=-1333.2-m&&x<=-1323+m)||
     (z>107-m&&z<114&&Math.abs(x-circle[0])<2+m)||
     (z>128-m&&z<161+m&&Math.abs(x+1308)<2.25+m)||
     (z>160.5-m&&z<165.5+m&&x> -1310-m&&x<kerb(Math.max(z,160.5))+m)||
     (z>151-m&&z<161&&x> -1277-m&&x< -1214+m)||
     (Math.abs(z-159.7)<.34+m&&benches.some(a=>Math.abs(x-a)<1.25+m))||
-    (z>125-m&&z<140+m&&Math.abs(x-courtX-Math.max(0,138-z)*.97)<2+m))return true;
+    (z>125-m&&z<140+m&&Math.abs(x-courtX-bend(z))<2+m))return true;
   return banks.some(p=>Math.hypot(x-p.x,z-p.z)<m+p.s*(p.k===0?3.8:p.k===1?2.2:1));
 }
 
@@ -91,13 +95,13 @@ function kit(env){
 // Narrow pale edges and transverse bands break up the brown block paving.
 // The second coordinate of each cross-section follows the ground exactly,
 // including on the slope rising to the single apartment above the circle.
-function walk({at,quad,mats},from,to,width,offset=.16){
+function walk({at,quad,mats},from,to,width,offset=.16,spacing=2){
   const [x,z]=from,dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
   const n=Math.max(1,Math.round(len/6)),a=width/2;
   const pt=(t,u)=>at(x+(dx*t-dz*u)/len,z+(dz*t+dx*u)/len,offset);
   for(let j=0;j<n;j++){
     const d=j*len/n,e=(j+1)*len/n;
-    const steps=Math.ceil((e-d)/2);
+    const steps=Math.ceil((e-d)/spacing);
     for(let i=0;i<=steps;i++){
       const l=i?d+.34+(e-d-.34)*(i-1)/steps:d,r=d+.34+(e-d-.34)*i/steps;
       for(const [u,v,border] of [[-a,.39-a,true],[.39-a,a-.39,false],[a-.39,a,true]]){
@@ -109,33 +113,6 @@ function walk({at,quad,mats},from,to,width,offset=.16){
         const A=pt(l,a*side),B=pt(r,a*side),foot=([x,y,z])=>[x,y-.35,z];
         quad('white',[A,B,foot(B),foot(A)],stone,[-dz*side/len,0,dx*side/len]);
       }
-    }
-  }
-}
-
-function star({at,quad,bar,walls}){
-  const [x,z]=circle;
-  const point=(r,t,h=.19)=>at(x+r*Math.cos(t),z+r*Math.sin(t),h);
-  // Alternating dark and light wedges form the points of the inlaid
-  // compass. Subdivide rings to keep them close to the hillside.
-  const n=64;
-  for(let j=0;j<n;j++){
-    const a=j*tau/n,b=(j+1)*tau/n;
-    const radius=i=>[8.95,6.7,5.45,6.7][i%4];
-    const path=i=>[2.16,2.45,3.95,5.4,radius(i),9.06,9.3,10.38,10.7];
-    const colours=['#866e58','#f7ead3','#eed3b3','#534e43',
-      j%4<2?'#dac09c':'#faf0d9','#977854','#f7e7d1','#ae9583'];
-    const l=path(j),r=path(j+1);
-    for(let i=0;i<colours.length;i++)
-      quad('pave',[point(l[i],a),point(r[i],b),point(r[i+1],b),point(l[i+1],a)],colours[i]);
-    const A=point(2.16,a,.34),B=point(2.16,b,.34);
-    bar(A,B,.27,.37,stone);
-    bar(point(2.16,a,.55),point(2.16,b,.55),.32,.078,ivory);
-    const p=point(10.7,a),q=point(10.7,b);
-    quad('white',[p,q,point(10.7,b,-.1),point(10.7,a,-.1)],stone,[Math.cos(a),0,Math.sin(a)]);
-    if(j%8===0){
-      const C=point(2.16,a+tau/8);
-      walls.push([A[0],A[2],C[0],C[2]]);
     }
   }
 }
@@ -165,7 +142,6 @@ function crossing({at,quad,bar,box,walls}){
   }
 }
 
-const bend=z=>Math.max(0,138-z)*.97;
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z){
   const south=southLift(x,z);
@@ -175,7 +151,7 @@ export function courtLift(x,z){
     const t=(z-151.5)/9;
     return .16+2.72*t*(1-t);
   }
-  if(Math.hypot(x-circle[0],z-circle[1])<=10.7)return .19;
+  if(Math.hypot(x-circle[0],z-circle[1])<=outer)return .19;
   if(z>=160.5&&z<=165.5&&x>=-1310&&x<=kerb(z)||
     z>=128&&z<=160.5&&Math.abs(x+1308)<=2||
     z>=107.55&&z<=111&&Math.abs(x+1313)<=1.75||
@@ -190,8 +166,8 @@ export function makeShanCourt(env,sites){
   walk({...k,at:apron},[-1310,163],[-1176.45,163],5);
   walk(k,[-1308,128],[-1308,160.5],4);
   walk(k,[-1313,107.55],[-1313,111],3.5);
-  walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74);
-  star(k);
+  walk({...k,at:(x,z)=>k.at(x+bend(z),z)},[courtX,140],[courtX,126],2.74,.16,.46);
+  makeStar(k);
   brook(k);
   crossing(k);
   seventhMarker(k);
