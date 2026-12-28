@@ -1,3 +1,4 @@
+import {qiTurnLift} from './qingyi-turn.js';
 import {eastArmLift} from './qingyi-east.js';
 import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
@@ -1056,6 +1057,7 @@ function streets(compact=false){
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
       if(W.D.eastArm&&eastArmLift(x,z))continue;
+      if(W.D.qiTurn&&qiTurnLift(x,z))continue;
       if(W.D.qiNorth&&qiNorthLift(x,z))continue;
       if(W.D.qiRim&&rimLift(x,z))continue;
       if(W.D.qiWest&&qiWestLift(x,z))continue;

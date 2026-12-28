@@ -82,7 +82,7 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
         masks++;
       }
       if(m==='compactTower'){
-        assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=(garage||court||returnFace(name,p,edge)==='vent'?3:1)&&v>=5&&v<=20));
+        assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=(garage||court||['vent','rampScreen'].includes(returnFace(name,p,edge))?3:1)&&v>=5&&v<=20));
         if((id&15)===11)bays++;
         else assert.equal(id&15,13);
         cells++;
@@ -106,10 +106,10 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.equal(bays,mobile?18:200);
       assert.equal(tris,mobile?78:1720);
     }else if((name==='1座'||name==='2座')&&returnFace(name,p,9)==='balconies'){
-      assert.equal(crowns,3);
-      assert.equal(cells,mobile?18:0);
-      assert.equal(bays,mobile?15:160);
-      assert.equal(tris,mobile?48:1268);
+      assert.equal(crowns,6);
+      assert.equal(cells,mobile?24:0);
+      assert.equal(bays,mobile?18:190);
+      assert.equal(tris,mobile?72:1604);
     }else if(garage||court){
       const joint=court?2:0;
       assert.equal(crowns,garage?5:court*2);

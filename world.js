@@ -1,3 +1,5 @@
+import {qingyiPassage} from './qingyi-lanes.js';
+import {qiTurnPlan,qiTurnCut,qiTurnPaving} from './qingyi-turn.js';
 import {eastArmPlan,eastArmDash,eastArmPaving,eastArmWear,sixthBends} from './qingyi-east.js';
 import {qingyiLowRoof} from './qingyi-low.js';
 import {qiNorthPlan,qiNorthCut,qiNorthPaving,qiNorthIron} from './qingyi-north.js';
@@ -64,6 +66,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {gatePlan,gateOpening} from './kangyi-first-plan.js';
 import {cornerPlan,cornerCut} from './haiqing-corner-plan.js';
 import {annexPlan,annexCut} from './haiqing-annex-plan.js';
 import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
@@ -327,6 +330,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=luyiEastParking(D);
   D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
   D=qiNorthPlan(rimPlan(turnParking(westPlan(D))));
+  D=qiTurnPlan(D);
   D=eastArmPlan(D,gradedBays);
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
@@ -347,6 +351,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=channelPlan(D,gradedBays);
   D=annexPlan(D);
   D=cornerPlan(D);
+  D=gatePlan(D);
   D=sixthPlan(D,haiqingApproach);
   D=eastLanePlan(D,haiqingApproach,gradedBays);
   D=bridgePlan(D,haiqingApproach,gradedBays);
@@ -1108,6 +1113,8 @@ export function kerbCuts(bays){
     if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
     if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
     if(D?.eastArm&&(r.i===78&&x< -187||r.i===68&&x> -279&&z> -251&&z< -242))return true;
+    if(D?.qiTurn&&(r.i===92||r.i===574)&&qingyiPassage(x,z))return true;
+    if(D?.qiTurn&&r.i===90&&qiTurnCut(x,z))return true;
     if(D?.qiNorth&&r.i===77&&qiNorthCut(x,z))return true;
     if(D?.qiRim&&r.i===68&&rimCut(x,z))return true;
     if(D?.qiSecond&&r.i===573&&z<2.6&&z> -201.45)return true;
@@ -1132,6 +1139,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.kangyiFirst&&r.i===494&&gateOpening(x,z))return true;
     if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
     if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
     if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
@@ -1244,7 +1252,8 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     }
     // The narrow taper can only seat a grate on the original ribbon.
     const rim=D?.qiRim&&r.i===68&&(side<0?d===136.5:d===28.5);
-    if(!second&&!rim&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    const turn=D?.qiTurn&&r.i===90&&side===1&&d===67.5;
+    if(!second&&!rim&&!turn&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
     // Reconstruct the outer triangle in ribbon() so even a sloping inlet
     // sits just above the tarmac where the terrain grid changes gradient.
     const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
@@ -1448,6 +1457,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];
     });
     if(D.eastArm&&r.i===78)eastArmPaving({ground,buf,lin},r);
+    if(D.qiTurn&&r.i===90)qiTurnPaving({ground,buf,lin});
     if(D.qiNorth&&r.i===77)qiNorthPaving({ground,buf,lin,mats});
     if(D.qiRim&&r.i===68)rimPaving({ground,buf,lin});
     if(D.qiSecond&&r.i===573)secondPaving({ground,buf,lin});

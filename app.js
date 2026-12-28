@@ -1,5 +1,6 @@
+import {qiTurnLift} from './qingyi-turn.js';
 import {eastArmLift,eastArmDrums,eastArmPalms} from './qingyi-east.js';
-import {lowPassage} from './qingyi-lanes.js';
+import {qingyiPassage} from './qingyi-lanes.js';
 import {lowPad} from './qingyi-low.js';
 import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
@@ -276,6 +277,7 @@ import {palmMouth,palmLift} from './haiqing-palm.js';
 import {bridgeMouth,bridgeLift as channelApproachLift} from './haiqing-bridge.js';
 import {eastMouth,apronLift as eastApronLift} from './haiqing-lane.js';
 import {sixthMouth} from './haiqing-sixth.js';
+import {kangyiFirst} from './kangyi-first.js';
 import {haiqingCorner} from './haiqing-corner.js';
 import {cornerLift as haiqingCornerLift} from './haiqing-corner-plan.js';
 import {haiqingAnnex} from './haiqing-annex.js';
@@ -862,6 +864,7 @@ if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
 if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
 if(D.haiqingCorner)walkItems.push(...haiqingCorner(compactSite(S)));
+if(D.kangyiFirst)kangyiFirst(compactSite(S));
 if(D.haiqing){
   haiqingHall(compactSite(S),compact);
   haiqingBank(W);
@@ -936,7 +939,7 @@ const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(lowPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.qiTurn&&qiTurnLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
@@ -949,11 +952,12 @@ const surf=(x,z)=>{
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
   if(D.eastArm){const h=eastArmLift(x,z);if(h)return ground(x,z)+h}
+  if(D.qiTurn){const h=qiTurnLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiNorth){const h=qiNorthLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiRim){const h=rimLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiWest){const h=qiWestLift(x,z)||turnLift(x,z)||parallelLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiSecond){const h=secondLift(x,z);if(h)return ground(x,z)+h}
-  if(D.qiNorth&&lowPassage(x,z)&&W.roadGap(x,z)>.2)return ground(x,z)+.088;
+  if(D.qiNorth&&qingyiPassage(x,z)&&W.roadGap(x,z)>.2)return ground(x,z)+.088;
   if(D.qiNorth&&lowPad(x,z))return ground(x,z)+.056;
   if(D.qiCircle&&qiCircleBay(x,z))return ground(x,z)+.143;
   if(D.qiVerge&&vergeBay(x,z)||D.qiBays&&qiBay(x,z)||D.qiEntry&&entryBay(x,z))return ground(x,z)+.146;

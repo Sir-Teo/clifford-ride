@@ -1,3 +1,4 @@
+import {rampWalkLift} from './horizon-ramp-walk.js';
 import {flagClear,flagLift} from './horizon-flagstone-plan.js';
 // Inside Tianhu, each shoulder follows 祈福天湖一街 with positive
 // offsets towards the outer kerb. See docs/horizon-parking.md.
@@ -77,7 +78,7 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
-  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z)||fernLift(x,z)||flagLift(x,z,ground);
+  const hall=hallLift(x,z)||eightLift(x,z)||exitLift(x,z)||courtLift(x,z)||brickLift(x,z)||fiveLift(x,z)||limeLift(x,z)||shadeLift(x,z,ground)||threeLift(x,z)||fernLift(x,z)||flagLift(x,z,ground)||rampWalkLift(x,z);
   if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
@@ -116,7 +117,8 @@ export function parkCut(x,z,i){
 }
 export function parkClears({x,z,k}){
   if(k>2)return false;
-  if(flagClear(x,z)||fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
+  if(rampWalkLift(x,z)||flagClear(x,z)||fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||
+    westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;
   // The walk opposite the eastern bays is cleared by onShoreWalk.
   if(clearedStation(x,z)!=null)return true;
   const p=parkingStation(x,z);

@@ -21,8 +21,8 @@ export function recessFace(name,p,i){
 
 // The compact white window cells cover the high repeats only. Model
 // the lower windows, blades and piers once for both graphics profiles.
-export function recessWall(W,p,i,lo,top,compact){
-  const rev=i<9,side=i===10||i===8,base=side||p[9][0]===1256.8?lo:datum;
+export function recessWall(W,p,i,lo,top,compact,garage=false){
+  const rev=i<9,side=i===10||i===8,base=garage||side||p[9][0]===1256.8?lo:datum;
   const {x,z,pt,L,panel,orient,normal,flat,plain,window}=wingElevation(W,p,i,base,rev);
   const high=top-base,crown=high-7.6,start=15.5,step=(crown-start)/10;
   const sill=Math.min(W.ground(x,z),W.ground(...p[(i+1)%p.length]))-base-.52;
@@ -62,8 +62,7 @@ export function recessWall(W,p,i,lo,top,compact){
   }
 }
 
-function arcade(W,p,rev,base=rev?22.95:24.41){
-  const floor=base===27.59?-.209:-.017;
+function arcade(W,p,rev,base=rev?22.95:24.41,floor=base===27.59?-.209:-.017){
   const {pt,panel,flat,window,plain,a,b,L}=wingElevation(W,p,rev?8:10,base,rev);
   const yaw=Math.atan2(-b,a);
   const block=(u,y,d,w,h,D,c,m='plain')=>W.box(m,...pt(u,y,d),w,h,D,c,yaw);
@@ -115,7 +114,7 @@ function arcade(W,p,rev,base=rev?22.95:24.41){
 
 // Rows of projecting louvres flank a pair of narrow windows. The
 // mouldings line up between the two towers despite the sloping lawn.
-function screen(W,p,rev,top,base=datum){
+function screen(W,p,rev,top,base=datum,garage=false){
   const {pt,panel,window,plain,a,b,L,n,orient}=wingElevation(W,p,rev?7:11,base,rev);
   const block=(u,y,d,w,h,D,c)=>W.box('plain',...pt(u,y,d),w,h,D,c,Math.atan2(-b,a));
   const vent=(l,r,y,h,D)=>{
@@ -135,7 +134,7 @@ function screen(W,p,rev,top,base=datum){
   }
   block(L/2,4.694,.042,L,.12,.157,slab);
   block(L/2,6.033,.069,L,.127,.194,slab);
-  vent(.991,4.376,-1.492,1.181,.153);
+  if(!garage)vent(.991,4.376,-1.492,1.181,.153);
   for(let j=0;j<10;j++){
     const h=15.5+j*(top-base-7.6-15.5)/10;
     panel(1.073,2.566,h+.617,h+2.522,.429,'#aaaba2');
@@ -188,4 +187,10 @@ export function recessArcades(W){
   if(!recessFace(b[3],p,8))return;
   arcade(W,p,true,27.59);
   screen(W,p,true,81.69,27.59);
+}
+
+// The same pair of casements and projecting screen face the parking ramp.
+export function rampCorner(W,p,rev,base,floor){
+  arcade(W,p,rev,base,floor);
+  screen(W,p,rev,base+54.1,base,true);
 }

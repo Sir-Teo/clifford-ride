@@ -60,11 +60,11 @@ export function fernLift(x,z){
   if(x<1260||x>1278||z<318||z>336)return 0;
   return gardenLift(trails,x,z);
 }
-export function gardenLift(paths,x,z,level){
+export function gardenLift(paths,x,z,level,reach=1.43){
   for(const {rows}of paths){
     for(let j=1;j<rows.length;j++){
       const A=rows[j-1],B=rows[j];
-      if(Math.abs(A.p[0]-x)>1.43||Math.abs(A.p[1]-z)>1.43)continue;
+      if(Math.abs(A.p[0]-x)>reach||Math.abs(A.p[1]-z)>reach)continue;
       const l=side(A.left,A.right,x,z),r=side(B.right,B.left,x,z);
       if(l< -1e-6||r< -1e-6||side(A.right,B.right,x,z)< -1e-6||side(B.left,A.left,x,z)< -1e-6)continue;
       if(level)return level(A)+(level(B)-level(A))*l/(l+r);

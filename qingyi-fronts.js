@@ -1,6 +1,6 @@
 import {atTwelve,twelvePorch,galleryInset} from './qingyi-twelve.js';
 import {firstBlocks,firstAddress,firstRear} from './qingyi-first.js';
-// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街 and three on 七街.
+// Eight blocks around the 青怡路 circle and 六街 gate, nine on 一街, three on 七街 and four on 八街.
 // See docs/qingyi-fronts.md and docs/qingyi-first.md.
 import {ShapeUtils,Vector2,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
@@ -24,10 +24,12 @@ function frontageRings({D,inside,pts,roads}){
   const estate=pts(D.estate[0]);
   const west=D.qiRim?[369,408]:[];
   const seventh=D.qiNorth?[398,400,413]:[];
-  for(const bi of D.qiBays?[...homes,...firstBlocks,...west,...seventh]:homes){
+  const eighth=D.qiTurn?[399,411,415,440]:[];
+  for(const bi of D.qiBays?[...homes,...firstBlocks,...west,...seventh,...eighth]:homes){
     const b=D.buildings[bi],qingyi=qingyiSite(b,roads);
     if(!qingyi||!(qingyi.roadIndex===78||firstAddress(qingyi)||
-      west.includes(bi)&&qingyi.street==='青怡六街'||seventh.includes(bi)&&qingyi.street==='青怡七街'))continue;
+      west.includes(bi)&&qingyi.street==='青怡六街'||
+      seventh.includes(bi)&&qingyi.street==='青怡七街'||eighth.includes(bi)&&qingyi.street==='青怡八街'))continue;
     const p=pts(b[4]);
     if(!p.every(([x,z])=>inside(estate,x,z)))continue;
     const address={qingyi,bi};
@@ -37,7 +39,7 @@ function frontageRings({D,inside,pts,roads}){
   return allowed;
 }
 
-export function compactQingyi(W,tops){
+export function compactQingyi(W,tops,{allPassages=false}={}){
   blocked=()=>false;
   const allowed=frontageRings(W);
   if(!allowed.size)return;
@@ -45,7 +47,8 @@ export function compactQingyi(W,tops){
   for(const {p,lo,top,st,floors} of tops){
     if(!p.some(([x,z])=>x< -165&&(x> -318&&z> -310&&z< -186||x> -462&&z>19&&z<89||
        W.D.qiRim&&x> -380&&x< -348&&z> -280&&z< -218||
-       W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296)))continue;
+       W.D.qiNorth&&x> -349&&x< -279&&z> -355&&z< -296||
+       W.D.qiTurn&&x> -351&&x< -279&&z> -431&&z< -372)))continue;
     const b=st===1&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
     nearby.push({p,lo,top,...b});
   }
@@ -53,7 +56,7 @@ export function compactQingyi(W,tops){
   const porch=planDiewuDoors(nearby,{...W,items});
   const plans=nearby.filter(o=>o.walkup);
   if(!plans.length)return;
-  const path=qingyiPaths(plans,{...W,items,approachesOnly:true});
+  const path=qingyiPaths(plans,{...W,items,approachesOnly:!allPassages});
   blocked=t=>porch(t)||path(t);
   for(const t of plans){
     const {p}=t;

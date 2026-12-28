@@ -10,6 +10,8 @@ The cameras do not register precisely to the map. The road tangent and sightline
 
 ## The ramp
 
+The [two wings beside the ramp](horizon-ramp-wings.md) frame the opening. A short walk branches off the footway north of the drain.
+
 The [approach beside 1座](https://map.baidu.com/@12617898.2,2611044.25,19z#panoid=09004800121705021658337669B&panotype=street&heading=136) shows the white P with a left arrow, hydrant, pale parapets and railing. [Across the road](https://map.baidu.com/@12617899.93,2611034.24,19z#panoid=09004800121705021658363039B&panotype=street&heading=92) the transverse grate lies just before the ramp. The [reverse view from 2座](https://map.baidu.com/@12617900.78,2611025.27,19z#panoid=09004800121705021658382579B&panotype=street&heading=44) shows the angled chevrons, clipped hedge and round access cover. The circular signs and centre plate above the opening are too small to read reliably. The model leaves their wording unspecified.
 
 The driveway opens across the walk from stations 127.66 to 136.54 m. The fit uses a 6.13 m running width and 21.6 m from grate to lintel, with a 3.70 m drop. The ramp eases at both ends and loses the street crossfall on approach to the portal. These dimensions fit the photographed proportions and space between the two mapped tower rings. No interior layout or route beyond the first lintel is assumed. The terrain mesh has a local opening, so the grass and bike tyres follow different surfaces here. The original ground grid and both tower bases stay intact.

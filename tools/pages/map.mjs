@@ -132,6 +132,7 @@ export function snapshot(){
   if(D.funingMart)floorsByRoof.push(1); // west of 福宁路 at 18th Street
   if(D.haiqingAnnex)floorsByRoof.push(2); // white building west of 457 in 海晴居
   if(D.haiqingCorner)floorsByRoof.push(2); // estimated from the louvred roof on 459
+  if(D.kangyiFirst)floorsByRoof.push(4); // estimated from four tiers beside 康怡一街
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

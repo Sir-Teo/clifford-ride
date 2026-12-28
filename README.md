@@ -124,13 +124,15 @@ Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on 
 
 [Ride along 湖景路](https://teozeng.dev/clifford-ride/#survey/115.75/134/109/6/65/1.79) past the [two stepped entrances](docs/lakeview-east.md), look up at the [湖景居 roof edges](docs/hujing-aprons.md) and visit the gates of [蝶舞](docs/diewu-corners.md) and [康怡居](docs/kangyi-streets.md).
 
-[Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the new [Sixth Street gate](docs/qingyi-sixth.md). Look back at [the crossing on 祈福大道](docs/qifu-crossing.md) or continue to the [six apartment buildings](docs/qingyi-fronts.md).
+[Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the [Sixth Street gate](docs/qingyi-sixth.md). Follow [the black and yellow dividers](docs/qingyi-east.md) towards the kettle fountain, then turn north past [七街12栋](docs/qingyi-twelve.md) to [the planted turning circle](docs/qingyi-turn.md).
+
+[Look through the fence at 康怡一街](https://teozeng.dev/clifford-ride/#survey/-452.045/824.801/88.85/9.681/68/2.37). The [grilles on the small building](docs/kangyi-first.md) were lined up from two street views.
 
 [Ride the western 海晴居 drive](https://teozeng.dev/clifford-ride/#survey/-786.7/155.5/177/0/68/1.72), [inspect the 绿怡十七街 entrances](docs/cuiyi-seventeen.md) or [check the route around the boat landing](docs/lake-plaza.md#passing-the-corner-column).
 
-The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,642 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,388 roof groups.
+The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,646 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,392 roof groups.
 
-For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [297 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [bike tracks from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and ride north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.
+For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [299 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [bike tracks from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and ride north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.
 
 The [street review](docs/street-review.md) tracks 67 street starts, 32 routes through gardens, schools, yards and lakeside paths and 20 route stops. Use `#fuhuaride` for the [traffic lights on 福华路](docs/fuhua-junction.md) west of the club. Compare the [hospital entrance](https://teozeng.dev/clifford-ride/#hospitalgate), [terminal boarding bays](https://teozeng.dev/clifford-ride/#boarding), [clubhouse clock](https://teozeng.dev/clifford-ride/#clubclock) and [school crossing](https://teozeng.dev/clifford-ride/#xueyuannorth) in either 3D mode. From the [club start](https://teozeng.dev/clifford-ride/#club), ride about 64 m south and look left.
 

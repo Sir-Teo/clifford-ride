@@ -145,7 +145,7 @@ export function compactGrounds(site){
   compactDiewu(e,site.tops);
   diewuEnds(e,site.tops);
   qingyiLows(e,site.tops);
-  compactQingyi(e,site.tops);
+  compactQingyi(e,site.tops,{allPassages:true});
   compactHaiqing(e,site.tops);
   compactDquCourts(e,site.tops);
   compactCuiyiEast(e,site.tops);

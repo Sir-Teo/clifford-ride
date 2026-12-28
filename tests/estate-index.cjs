@@ -23,12 +23,18 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5391,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5392,true,true,true,true]);
     assert.equal(await page.inputValue('#scope'),'inside');
-    assert.match(await page.textContent('#stat'),/^4,645 scene roofs$/);
+    assert.match(await page.textContent('#stat'),/^4,646 scene roofs$/);
     assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
-    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4645]);
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4646]);
+    const gate=await page.evaluate(()=>{
+      const g=site.b.find(t=>t.p[0][0]===-445.4&&t.p[0][1]===818.35);
+      return [g.inside,g.matches.length,g.road,...g.pose];
+    });
+    assert.deepEqual(gate.slice(0,3),[true,0,498]);
+    assert.ok(Math.abs(gate[3]+452)<.4&&gate[4]>818&&gate[4]<831&&Math.abs(gate[5]-90)<5);
     assert.equal(inside[0][622],true);
     assert.equal(inside[0][1064],false);
     // 祈福天湖路 leaves the estate between two in-bound vertices.

@@ -1,3 +1,4 @@
+import {rampGarden} from './horizon-ramp-wings.js';
 import {flagstones} from './horizon-flagstone.js';
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
@@ -146,6 +147,7 @@ export function northPaths(W){
     fernGarden(W,plants);
     firstDetails(W);
     flagstones(W,plants);
+    rampGarden(W,plants);
   }
   return plants;
 }

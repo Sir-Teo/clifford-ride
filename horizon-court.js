@@ -136,6 +136,6 @@ export function westCourt(W){
     items.push({x,z,k:2,s:1.197,c:[.41,.72,.292]});
   }
   cuiyiHydrant(W,...pos(86.2,-4.728));
-  fittings(W,pos,[[85.35,-4.136],[98.23,-4.332],[126.86,-4.173]],[]);
+  fittings(W,pos,[[85.35,-4.136],[98.23,-4.332],[127.26,-4.314]],[]);
   return items;
 }

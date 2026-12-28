@@ -16,4 +16,12 @@ The export includes the 青怡路 spine, its traffic circles and the eastern arm
 
 [The path renderer](../qingyi-lanes.js) gives these passages worn asphalt with flush concrete strips. The estimated 4.6 m overall width follows the local service-road convention. Each 1.88 m tiled footpath continues the two edges of the entrance pad to its passage. The mesh follows the terrain more closely at abrupt grade changes. Props and bay markings conflicting with the strips are filtered at render time. The inferred geometry adds no routes, junctions or access rights. Exact entrances, surfacing and street widths still need on-site verification.
 
+## Comparing the two graphics modes
+
+[East along 二街](../index.html#survey/-449/-22/89/-4/56/1.9) · [The 八街 crossing](../index.html#survey/-315/-401/90/0/64/2.22) · [West along 十街](../index.html#survey/-312/-551/278/-4/66/2.19)
+
+Both modes draw the same nine strips, 2,244.06 m end to end. The enclosing rectangle from (−456, −557) to (−175, 49) lies over 51 m inside the estate. On each passage the bike follows the paving 88 mm above the underlying terrain. The main road wins where the surfaces meet. There are openings in the kerb on both sides of 十街 and at the south end of the circle on 一街. Only the detailed fronts get a tiled footpath in compact mode.
+
+The [passage checks](../tests/qingyi-seventh.test.mjs) compare triangle coordinates and indices, sample either side of each drainage strip and test the kerb at every junction. Local rides used five starting lines spaced 0.485 m apart in each direction on every passage, with moving traffic paused.
+
 Run `node --test tests/qingyi-site.test.mjs tests/qingyi-lanes.test.mjs tests/qingyi-low.test.mjs` to compare the site selection with the full ledger, trace the 163 walk-up approaches and three low doorways and check paving clearance, parking conflicts and road graph preservation.

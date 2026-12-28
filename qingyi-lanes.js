@@ -9,13 +9,11 @@ function strip([x,z],[u,v],width){
 const privateLanes=qingyiLanes();
 const passages=privateLanes.map(({path,width})=>strip(...path,width));
 
-// The three passages alongside the low rooms are continuous from the
-// west boundary to the angled east wings. Match the private walk in both
-// modes, including the seam where the 青怡路 parking aprons stop.
-const lowLinks=passages.filter((_,i)=>['青怡五街','青怡七街','青怡九街'].includes(privateLanes[i].street));
-export function lowPassage(x,z){
-  if(x< -455.02||x> -176.98||z> -168||z< -481)return false;
-  return lowLinks.some(p=>{
+// The same strip extents drive both bicycle suspension and pavement.
+// Include the ends of the outer drainage bands on the sloping rows.
+export function qingyiPassage(x,z){
+  if(x< -455.03||x> -176.97||z>48||z< -556)return false;
+  return passages.some(p=>{
     const a=x-p.x,b=z-p.z,u=a*p.dx+b*p.dz;
     return u>=0&&u<=p.length&&Math.abs(b*p.dx-a*p.dz)<=p.h;
   });
@@ -100,7 +98,10 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
     const start=west?x:-312;
     strips.push(west?passages[0]:strip([start,z+(end[1]-z)*(start-x)/(end[0]-x)],end,width));
   }
-  if(approachesOnly&&blocks.some(t=>t.qingyi.street==='青怡七街'))strips.push(...lowLinks);
+  if(approachesOnly)for(const [i,l] of privateLanes.entries()){
+    if(i===0||l.street==='青怡六街')continue;
+    if(blocks.some(t=>t.qingyi.street===l.street))strips.push(passages[i]);
+  }
   for(const s of strips)surface(s,false,ground,roadGap,buf);
   for(const {qingyi,walkup} of blocks){
     const lane=lanes.find(l=>l.street===qingyi.street&&l.roadIndex===qingyi.roadIndex);

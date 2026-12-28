@@ -1,3 +1,4 @@
+import {gateRing} from './kangyi-first-plan.js';
 import {cornerRing} from './haiqing-corner-plan.js';
 import {annexRing} from './haiqing-annex-plan.js';
 import {funingRing} from './funing-mart-plan.js';
@@ -30,7 +31,7 @@ export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
     const plans=mapPlans(world);
-    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings,northRing],world.D.funingMart?[funingRing]:[],world.D.haiqingAnnex?[annexRing]:[],world.D.haiqingCorner?[cornerRing]:[]);
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings,northRing],world.D.funingMart?[funingRing]:[],world.D.haiqingAnnex?[annexRing]:[],world.D.haiqingCorner?[cornerRing]:[],world.D.kangyiFirst?[gateRing]:[]);
   }
   // compact.json rounds many villas to centimetres. Draw the original group
   // once, including the two detailed rows already present in the 3D world.
