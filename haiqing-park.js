@@ -4,6 +4,7 @@
 import * as T from './lib/three.module.min.js';
 
 import {gardenWater,conchBank} from './haiqing-water.js';
+import {haiqingFountain} from './haiqing-fountain.js';
 
 const tau=Math.PI*2;
 const cream='#e6d8bc',sand='#b69c7c',stone='#a38b77',iron='#303737';
@@ -97,7 +98,8 @@ function gardenKit(env){
   return {...env,area,face,rail,level,basin,mesh,bead,rim};
 }
 
-function fountain({basin,area,rim,mesh,ground,bead,face},plants){
+function fountain(kit,plants){
+  const {area,rim,mesh,ground,face}=kit;
   const x=-706,z=148.3,h=ground(x,z);
   // The parked cars straddle the inside edge of the circular drive.
   // Continue a paved apron under the inner wheels, matching road grade.
@@ -106,31 +108,22 @@ function fountain({basin,area,rim,mesh,ground,bead,face},plants){
   const apron=circle(x,z,10.88,48);
   for(const [i,p] of island.entries())face('pave',down(p),down(pair(island,i)),
     down(pair(apron,i)),down(apron[i]),[0,1,0],'#af9d88');
-  area('pave',island,h+.29,'#c9b7a6');
+  area('pave',island,h+.29,'#e9dfcc');
   rim(island,h+.29,stone,true);
-  for(const [r,y,c] of [[5.75,.4,cream],[5.49,.47,'#677741']]){
-    const ring=circle(x,z,r);
-    area('plain',ring,h+y,c);
-    rim(ring,h+y,c);
-  }
-  basin(ringWater,h+.74);
-  for(let i=0;i<38;i++){
-    const a=i*tau/38,X=x+Math.cos(a)*4.88,Z=z+Math.sin(a)*4.88;
-    plants.push({x:X,z:Z,k:2,s:.96,c:i%3?[.97,1.23,.74]:[1.4,1.42,.86]});
-  }
-  mesh('plain',new T.CylinderGeometry(.79,1.03,.54,28),x,h+.91,z,cream);
-  for(const [r,t,y,c] of [[.955,.075,.805,stone],[.886,.087,1.13,sand],[.84,.068,1.2,cream],[.51,.068,1.244,stone]]){
-    mesh('plain',new T.CylinderGeometry(r,r+.027,t,28),x,h+y,z,c);
-  }
-  bead(x,h+1.42,z,'#e7ede7',.47,.47,.47);
+  // The circular coping is continuous where the other pools have
+  // straight kerbs. Keep its original water plane and collision ring.
+  area('haiqingRound',ringWater,h+.74,'#387687');
+  rim(ringWater,h+.88,sand,true);
+  haiqingFountain(kit,h+.74,plants);
+  // Clear the raised coping and retain the original splash radius.
   const splash=new T.TubeGeometry(new T.QuadraticBezierCurve3(
-    new T.Vector3(.74,.42,0),new T.Vector3(2.1,2.33,0),new T.Vector3(3.02,-.05,0)),12,.028,5);
-  const nozzle=new T.CylinderGeometry(.045,.066,.195,7).rotateZ(-.65);
+    new T.Vector3(.81,.42,0),new T.Vector3(2.06,2.39,0),new T.Vector3(3.006,-.025,0)),28,.013,5);
+  const nozzle=new T.CylinderGeometry(.031,.043,.238,7).rotateZ(-.49);
   const spray=new T.SphereGeometry(1,6,4);
   for(let i=0;i<14;i++){
     const angle=tau*i/14,dx=Math.cos(angle),dz=-Math.sin(angle);
     mesh('haiqingJets',splash,x,h+.74,z,'#badfe9',[1,1,1],angle);
-    mesh('metal',nozzle,x+.818*dx,h+1.276,z+.818*dz,'#927552',[1,1,1],angle);
+    mesh('metal',nozzle,x+.82*dx,h+1.165,z+.82*dz,'#927552',[1,1,1],angle);
     for(let j=0;j<5;j++){
       const a=j*2.4+i,r=.133*Math.sin(j*4.2+i);
       mesh('haiqingJets',spray,x+2.986*dx+Math.sin(a)*r,h+.75,z+2.986*dz+Math.cos(a)*r,
@@ -292,45 +285,6 @@ function gate({cv,tx,mats,night,face,ground,box,walls},plants){
   }
 }
 
-// Only the curving pale roof edge is legible from above. Treat the
-// structure as an open shelter. The seats and posts are inferred.
-function shelter({ground,face,box,walls,rail,area,mesh}){
-  const X=-729,Z=181.6,y=ground(X,Z)+3.59;
-  const pt=(i,r)=>[X+r*Math.sin(i*Math.PI/48),Z-r*Math.cos(i*Math.PI/48)];
-  const at=([x,z],y)=>[x,y,z];
-  const ring=[];
-  for(let i=0;i<=24;i++)ring.push(pt(i,16.7));
-  for(let i=24;i>=0;i--)ring.push(pt(i,8.1));
-  area('plain',ring,y,'#9f6a52');
-  area('white',ring,y-.27,'#f3ebdb');
-  for(const [i,a] of ring.entries()){
-    const b=pair(ring,i),dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
-    face('plain',at(a,y-.27),at(b,y-.27),at(b,y),at(a,y),[dz/l,0,-dx/l],sand);
-    rail('white',a,b,y-.06,.29,.23,cream);
-  }
-  for(let i=1;i<=23;i+=5.5){
-    for(const r of [8.95,15.92]){
-      const [x,z]=pt(i,r),h=ground(x,z);
-      box('plain',x,h-.3,z,.45,y-h+.04,.45,'#eadfcc');
-      box('plain',x,h-.2,z,.59,.79,.59,stone);
-      box('white',x,y-.52,z,.63,.25,.63,cream);
-      walls.push([x-.29,z,x+.29,z]);
-    }
-    if(i===23)continue;
-    const [x,z]=pt(i+2.75,15.1),h=ground(x,z),turn=-(i+2.75)*Math.PI/48;
-    for(const s of [-1,1])box('plain',x+s*Math.cos(turn),h-.24,z-s*Math.sin(turn),.25,.67,.58,stone,turn);
-    box('plain',x,h+.43,z,2.76,.12,.59,cream,turn);
-  }
-  // Keep the planter outside the inner colonnade, with a clear gap for
-  // walkers between the cap and the column bases.
-  const x=-726.3,z=178.3,h=ground(x,z);
-  mesh('plain',new T.CylinderGeometry(3.18,3.18,.89,32),x,h+.23,z,sand);
-  mesh('plain',new T.CylinderGeometry(3.29,3.29,.16,32),x,h+.71,z,cream);
-  const planter=circle(x,z,3.23,20);
-  planter.forEach((a,i)=>walls.push([...a,...pair(planter,i)]));
-  return {x,z,s:1.27,k:1};
-}
-
 function waves({ground,face}){
   // The pale ribbons read as paving from above. Drape the bands in
   // metre-wide strips, with no underlying slab to poke through a slope.
@@ -356,7 +310,6 @@ export function makeHaiqingPark(env,sites){
   fountain(kit,plants);
   pools(kit,plants);
   gate(kit,plants);
-  plants.push(shelter(kit));
   waves(kit);
   return plants;
 }

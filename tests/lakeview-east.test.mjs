@@ -26,7 +26,7 @@ test('the whole width of 湖景路 is in 祈福新邨 and both searches reach th
   }
   const map=restoreMap(structuredClone(baked)),names=catalogue(map,baked.pins);
   for(const name of ['湖景路','Hujing Road'])assert.equal(names.search(name)[0].r.i,road.i);
-  assert.deepEqual(map.footprints.slice(-2),eastRoofs(W.ground).map(r=>r.p));
+  assert.deepEqual(map.footprints.slice(-3,-1),eastRoofs(W.ground).map(r=>r.p));
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' entrances, hedge and rail stay inside and leave footpaths open',()=>{

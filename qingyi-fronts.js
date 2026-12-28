@@ -52,10 +52,10 @@ export function compactQingyi(W,tops){
     const {p}=t;
     W.tops.push(t);
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
-    shell(W,t);
+    compactWalkupShell(W,t);
   }
   qingluDoors(plans,{...W,plates:plates(W,plans)});
-  for(const t of plans){details(W,t);garden(W,t)}
+  for(const t of plans){details(W,t);compactWalkupGarden(W,t)}
 }
 
 // Crop the shared 16×16 address layout to a single short row. The reduced
@@ -77,14 +77,18 @@ function plates({cv,tx,mats,night},plans){
 }
 
 const pane=[[.075,.128,.125],[.18,.24,.215],[.088,.136,.157],[.17,.205,.21]];
-function shell(W,t){
+// The neighbouring 翠怡居 pairs use the same windows and recessed wings
+// but supply their own stepped deck and pediments instead of this flat roof.
+export function compactWalkupShell(W,t,roofBuilder){
   const {lin,buf,ground,fits,rng}=W,{bi,p,lo:hi,top:lip}=t,[cx,cz]=p[0];
   const top=lip-1,Q=buf('plain',cx,cz),tint=lin('#eae8e2'),trim=lin('#fbfaf5');
   const stone=lin('#c2bcad'),roof=lin('#bdbbb4'),frame=lin('#6a7470');
-  const start=Q.nv;
-  for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
-  for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))
-    Q.tri(start+a,start+b,start+c);
+  if(!roofBuilder?.({bi,p,site:t.cuiyi,Q,top,par:1,lin,buf,cx,cz})){
+    const start=Q.nv;
+    for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
+    for(const [a,b,c] of ShapeUtils.triangulateShape(p.map(q=>new Vector2(...q)),[]))
+      Q.tri(start+a,start+b,start+c);
+  }
   for(const [i,plan] of qingluPlan(p,t).entries()){
     const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
     const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
@@ -128,8 +132,8 @@ export function qingyiDoorDetail(W,tops){
 
 
 // The original higher-detail front already has a garden fence. Recreate
-// just the entrance-side sections on the six replacement compact shells.
-function garden({ground,box,buf,walls},{p,walkup:e}){
+// just the entrance-side sections on the replacement compact shells.
+export function compactWalkupGarden({ground,box,buf,walls},{p,walkup:e}){
   const {x,z,dx,dz,nx,nz,edge}=e,angle=Math.atan2(-dz,dx);
   const point=(u,d)=>[x+dx*u+nx*d,z+dz*u+nz*d];
   const rail=buf('walkupIron',x,z);

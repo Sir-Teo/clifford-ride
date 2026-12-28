@@ -5,6 +5,7 @@ import {hupanEnv} from './hupan-kit.js';
 import {haiqingBalconies} from './haiqing-balconies.js';
 import {haiqingRoof} from './haiqing-roof.js';
 import {makeHaiqingPark} from './haiqing-park.js';
+import {apartmentGlass} from './kangyi-walk.js';
 
 const chalk='#ecebe3',pale='#d1d1c9',iron='#3c4441',granite='#b2a899';
 const uv=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
@@ -114,16 +115,45 @@ function walk({block,quad,point,ground},s){
   }
 }
 
+function residence(env,s){
+  const {p,base}=s,local=hupanEnv(env,s);
+  env.tops.push({haiqing:s,p,st:1,name:'',floors:6,lo:base,top:base+19.71});
+  p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
+  structure(local,s);
+  walk(local,s);
+  haiqingBalconies(local,s);
+  haiqingRoof(local,s);
+}
+
+// Only the homes facing drive 469 use their physical bays, loggias,
+// entry steps and tiled roof in the reduced model. Match the ordered
+// centimetre rings so we cannot hide a different compact shell.
+export function compactHaiqing(env,tops){
+  const {D,inside,pts,ground,buf}=env;
+  if(!D.haiqing||!D.estate?.[0])return;
+  const estate=pts(D.estate[0]);
+  const key=p=>p.flat().map(n=>Math.round(n*100)).join(',');
+  const rings=new Map();
+  for(const s of D.haiqing.sites){
+    if(s.lane.i!==469||!s.p.every(q=>inside(estate,...q)))continue;
+    rings.set(key(s.p),fitHaiqing(s,ground));
+  }
+  // Compact glass has no room atlas. Use the existing lit pane batch
+  // with the same ID on all three facets of each canted window.
+  for(const t of tops){
+    if(t.st!==1||t.floors!==6||t.p.length!==20)continue;
+    const k=key(t.p),s=rings.get(k);
+    if(!s||Math.abs(t.lo-s.base)>.006||Math.abs(t.top-s.base-19.71)>.006)continue;
+    rings.delete(k);
+    const glass={quad(a,b,c,d,n,uv,tint,id){
+      buf(apartmentGlass(env,id),s.x,s.z).quad(a,b,c,d,n,uv,tint,id);
+    }};
+    residence({...env,buf:(m,x,z)=>m==='dquPane'?glass:buf(m,x,z)},s);
+  }
+}
+
 export function makeHaiqing(env,records){
   const sites=records.map(s=>fitHaiqing(s,env.ground));
-  for(const s of sites){
-    const {p,base}=s,local=hupanEnv(env,s);
-    env.tops.push({haiqing:s,p,st:1,name:'',floors:6,lo:base,top:base+19.71});
-    p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
-    structure(local,s);
-    walk(local,s);
-    haiqingBalconies(local,s);
-    haiqingRoof(local,s);
-  }
+  for(const s of sites)residence(env,s);
   return makeHaiqingPark(env,sites);
 }

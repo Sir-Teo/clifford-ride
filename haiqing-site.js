@@ -125,7 +125,7 @@ export function haiqingCars(){
     const a=(i+.5)*2*Math.PI/19;
     return {x:-706+9.99*Math.sin(a),z:148.3+9.99*Math.cos(a),
       k:4,parkModel:[4,2,0,1,7][i%5],s:a+(i%3?Math.PI:0)};
-  }).filter((_,i)=>i!==2&&i!==9);
+  }).filter((_,i)=>i!==16&&i!==17);
 }
 
 export const haiqingDrive=458;

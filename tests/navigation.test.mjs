@@ -55,6 +55,10 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
       expected.push([-153.8+6.5*38.4/284.2,-205],[-153.1,-200],[-154.4,-187],
         [-155.2,-176],[-155.4,-168],[-155.4,15],[-155.6,26],W.roads[119].p[2]);
     }
+    // The 翠怡居 walk turns north around a planted bed as it reaches
+    // 绿怡东路. The long straight section still meets 祈福大道.
+    if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
+      [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],[78,-461.3]);
     // The Funing Road apron begins at the last mapped point. Check
     // every original point and all four driveway samples independently.
     if(i===705)expected.push([1171,226],[1170.1,240.8],[1168.4,253.1],[1167.8,267.2]);

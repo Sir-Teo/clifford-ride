@@ -77,6 +77,11 @@ export function catalogue({D,roads,box},pins){
     // The villa faces 18th Street. Its side lane happens to be closer.
     const entrance=villa?street.get('绿怡花园十八街'):mart?street.get('福荫路'):undefined;
     const building={zh,en,x,z,floors,id,entrance,type:'building'};
+    if(zh==='海晴居会所'){
+      building.en='Watermark Clubhouse';
+      building.alias='Haiqing Clubhouse';
+      building.entrance=roads[455];
+    }
     if(villa){
       building.photo='#no2';
       building.start='#turn18';

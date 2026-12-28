@@ -1,3 +1,4 @@
+import {hallRing} from './haiqing-hall-plan.js';
 import {westParkRings} from './west-park-plan.js';
 import {eastPlans} from './lakeview-east-plan.js';
 import {fuyinRing} from './fuyin-mart-plan.js';
@@ -19,7 +20,7 @@ export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
     const plans=mapPlans(world);
-    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p));
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing]);
   }
   // compact.json rounds many villas to centimetres. Draw the original group
   // once, including the two detailed rows already present in the 3D world.

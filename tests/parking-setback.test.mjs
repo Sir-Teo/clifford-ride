@@ -12,8 +12,8 @@ import {parkingHeights,poseParkedCars} from '../parking-pose.js';
 W.setData(data);
 W.prepRoads();
 const {roadH}=roadIndex(W.roads),roads=W.roads.slice();
-// The 蝶舞, 青怡居 and 康怡居 side streets have dedicated clearance tests.
-const bays=[...W.D.parkingMouth.keys()].filter(b=>!W.D.diewuBays.has(b)&&!W.D.kangyiBays.has(b)&&!W.D.qingyiBays?.has(b));
+// The 蝶舞, 青怡居, 海晴居 and 康怡居 side streets have dedicated clearance tests.
+const bays=[...W.D.parkingMouth.keys()].filter(b=>!W.D.diewuBays.has(b)&&!W.D.kangyiBays.has(b)&&!W.D.qingyiBays?.has(b)&&!W.D.haiqingBays?.has(b));
 const cars=W.D.items.filter(r=>r[2]===4);
 
 test('a changed road or mismatched terrain skips its estimated parking overlay',()=>{

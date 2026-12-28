@@ -21,11 +21,16 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
+import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
 import {lakeviewParking} from './lakeview-parking.js';
 import {qifuCrossingPlan,crossingCut,crossingMarks} from './qifu-crossing.js';
 import {avenueApproach,avenueCut} from './avenue-approach.js';
 import {qingyiSixthPlan} from './qingyi-sixth-plan.js';
 import {diewuParking} from './diewu-parking.js';
+import {hallCut} from './haiqing-hall-plan.js';
+import {clubhouseBands} from './haiqing-drive.js';
+import {haiqingParking,haiqingAprons} from './haiqing-parking.js';
 import {kangyiParking} from './kangyi-parking.js';
 import {logisticsSite,logisticsTop} from './logistics-shed.js';
 import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
@@ -203,9 +208,12 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=setbackParking(D,terr,box,gradedBays);
   D=diewuParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
+  D=cuiyiEastSite(D);
+  D=lakeviewPassagePlan(D);
   D=qifuCrossingPlan(D,gradedBays);
   D=avenueApproach(D);
   D=kangyiParking(D,gradedBays);
+  D=haiqingParking(D,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
@@ -760,7 +768,8 @@ export function prepRoads(overlay=junctions){
   if (!compatible) console.warn('Junction data needs rebuilding. Using original roads.');
   roads.length = 0;
   D.roads.forEach((r, i) => {
-    const raw = pts(compatible ? overlay.get(i)?.[1] ?? r[5] : r[5]);
+    const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
+    const raw=pts(i===576&&D.cuiyiEast?path576(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
@@ -858,6 +867,9 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    if(D?.haiqing&&hallCut(x,z,r.i))return true;
+    if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
+    if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.avenueApproach&&avenueCut(x,z,r.i))return true;
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;
@@ -1045,7 +1057,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
   causewayBanks(cause,buf,grid);
   // paved median of the avenue and the parking bays in front of the terraces
   for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
-  for(const bay of bays)paveBay(bay,gradedBays.has(bay),ground,buf);
+  for(const bay of bays){
+    const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
+    if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
+  }
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,[m,finish]=streetFinish(r);
     const c=tints[finish];
@@ -1074,6 +1089,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     }
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qifuTurn&&r.i===7)crossingMarks(r,surface,{buf,lin});
+    if(D.haiqing&&r.i===455)clubhouseBands({buf,lin},surface);
     if(D.hujing&&r.i===622&&r.n==='湖景路')lakeviewParking(r,{buf,lin},surface);
     if(D.warehouse&&freightRoad(r))freightMarks({buf,lin},surface);
     if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){

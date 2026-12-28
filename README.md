@@ -64,7 +64,7 @@ On [九街](index.html#ride9), ride east between the rows of detached villas on 
 
 [Ride through 康怡雅园](https://teozeng.dev/clifford-ride/#kornville) along the 479-metre perimeter lane. Follow the curve past the orange tile roofs and garden gates, or steer into the side lanes to find the fountain. [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) and [see how the 222 homes were placed](docs/kangyi-villas-evidence.md).
 
-[Ride through 海晴居](https://teozeng.dev/clifford-ride/#haiqing) along the eastern drive. Ride 217 metres past the six-storey apartments, then turn west towards the fountain. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [check the evidence for the 74 buildings](docs/haiqing-evidence.md).
+[Ride through 海晴居](https://teozeng.dev/clifford-ride/#haiqing) along the eastern drive. Ride 217 metres past the six-storey apartments, then turn west towards the fountain. [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [check the evidence for the 74 residential sections](docs/haiqing-evidence.md). [Face the clubhouse](https://teozeng.dev/clifford-ride/#survey/-710/157.6/219/14/66/1.74) and [compare the historical views](docs/haiqing-hall.md).
 
 [Ride through 月明轩](https://teozeng.dev/clifford-ride/#yueming) along a 307-metre curve through the hillside apartments. Start by the fountain and look across both sides of the lane. [Compare the nine rows](https://teozeng.dev/clifford-ride/layout.html#yueming) and [see the imagery, façade photos and limits of the reconstruction](docs/yueming-evidence.md).
 
@@ -126,7 +126,7 @@ Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on 
 
 [Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the new [Sixth Street gate](docs/qingyi-sixth.md). Look back at [the crossing on 祈福大道](docs/qifu-crossing.md) or continue to the [six apartment buildings](docs/qingyi-fronts.md).
 
-The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,630 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,376 roof groups.
+The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,631 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,377 roof groups.
 
 For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [297 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [bike tracks from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and ride north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.
 

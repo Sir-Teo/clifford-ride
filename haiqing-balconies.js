@@ -13,12 +13,26 @@ const uv=(w,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 export function haiqingBalconies(env,site){
   const {block,quad,point,windowBay,rng,fits}=env;
   const {width,depth,half,fx,fz,seed,foundation}=site;
+  const drive=site.lane?.i===469;
   const b=depth/2,a=width/2,back=-1.68,fh=2.95;
   // d is the projection beyond the back wall of the outer wings.
   const P=(x,y,d)=>[x,y,-b-d];
   const box=(x,y,d,w,h,D,c,m='white')=>block(x,y,-b-d,w,h,D,c,m);
   const band=(m,l,r,d,D,y,Y,c,tex,id)=>
     quad(m,[P(r,y,D),P(l,y,d),P(l,Y,d),P(r,Y,D)],c,tex,id);
+
+  // Fang exterior 8. Only the middle light of one bevel swings out.
+  // The two transoms and the fixed lights above and below stay in place.
+  function leaf(l,r,d,D,y,Y,id){
+    const dx=r-l,dz=D-d,s=dz>0?1:-1,angle=s*(.48+(id%5)*.056);
+    const u=s>0?l:r,v=(s>0?d:D)+.055;
+    const U=dx*Math.cos(angle)-dz*Math.sin(angle),V=dx*Math.sin(angle)+dz*Math.cos(angle);
+    const strip=(a,b,h,H,c)=>band('white',u+a*U,u+b*U,v+a*V,v+b*V,h,H,c);
+    const a=s>0?0:-1,b=a+1;
+    strip(a,b,y,y+.038,linen);strip(a,b,Y-.038,Y,linen);
+    strip(a,a+.063,y+.038,Y-.038,linen);strip(b-.063,b,y+.038,Y-.038,linen);
+    strip(a+.063,b-.063,y+.038,Y-.038,id%2?'#84a6ac':'#88a9a4');
+  }
 
   // The stone infill continues vertically between successive sets of
   // lights. Fold all three faces around the same corners and keep a
@@ -34,11 +48,21 @@ export function haiqingBalconies(env,site){
       for(let f=0;f<6;f++){
         const id=wallSeed(seed,k,f),y=f*fh+.51,Y=y+1.974;
         band('metal',l,r,d+.011,D+.011,y,Y,'#d7d7cd');
+        const open=drive&&f>0&&id%5<2&&i===(id%2?0:2);
+        if(open)leaf(l+p,r-p,d+q,D-q,y+.365,Y-.379,id);
         band('dquPane',l+p,r-p,d+q+.027,D-q+.027,y+.055,Y-.052,
-          tints[id%4],glassUV,id);
+          open?[.018,.042,.038]:tints[id%4],glassUV,id);
         for(const h of [y+.328,Y-.379])
           band('metal',l,r,d+.049,D+.049,h,h+.037,'#d8d8ce');
         band('plain',l,r,d+.063,D+.063,y-.082,y+.008,'#ada99f');
+        if(drive){
+          // The upper drip and the underside of the sill return around
+          // both corners. Close the gap back to the rendered wall.
+          band('plain',l,r,d+.078,D+.078,Y-.008,Y+.092,'#c9c6ba');
+          for(const [h,t] of [[y-.082,.063],[Y-.008,.078]]){
+            quad('plain',[P(l,h,d),P(r,h,D),P(r,h,D+t),P(l,h,d+t)].reverse(),soffit);
+          }
+        }
       }
     }
     const cap=y=>[P(L,y,0),P(R,y,0),P(R-t,y,.452),P(L+t,y,.452)];
@@ -60,8 +84,15 @@ export function haiqingBalconies(env,site){
         const W=slot-1.26;
         windowBay(side*(half+.18+W/2),j*fh+1.083,-b,W,1.33,W<1.4?2:3,'#d2d5d0',-1);
       }
-      if(wallSeed(seed,16+side,j)%9)
-        fits.push([3,...point(x,fh*j+.77,-b-.01),Math.atan2(-fx,-fz),1,1,[.87,.86,.81]]);
+      const id=wallSeed(seed,16+side,j);
+      // The longer paired plan has stacked condensers beside the utility
+      // light in Fang exterior 7. Retain some empty stone brackets.
+      for(let n=0;n<(drive&&wide?2:1);n++){
+        const h=fh*j+.77+n*.91;
+        if(drive)box(x,h-.446,.209,.96,.096,.426,'#b8b5ab','plain');
+        if(n?id%3===0:id%9===0)continue;
+        fits.push([3,...point(x,h,-b-.01),Math.atan2(-fx,-fz),1,1,[.87,.86,.81]]);
+      }
     }
   }
 

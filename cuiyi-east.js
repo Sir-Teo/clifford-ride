@@ -1,0 +1,180 @@
+// 翠怡居. The west-side garden path between 绿怡十五街 and 十六街.
+import {cuiyiIndex} from './cuiyi-site.js';
+import {cuiyiRoof} from './cuiyi-roofs.js';
+import {planDiewuDoors} from './diewu-doors.js';
+import {qingluDoors} from './qinglu-doors.js';
+import {compactWalkupShell,compactWalkupGarden} from './qingyi-fronts.js';
+
+const before='994,-4612,-1302,-4620';
+const turn=[994,-4665,930,-4665,912,-4664,894,-4659,878,-4652,860,-4642,842,-4632,823,-4623,803,-4617,780,-4613,-1302,-4620];
+export const path576=B=>B.join()===before?turn:B;
+export function cuiyiEastSite(D){
+  if(D.cuiyiEast||D.roads?.[576]?.[5]?.join()!==before||D.roads[580]?.[4]!=='绿怡东路'||!D.items)return D;
+  const moves=new Map([
+    ['959,-4634,4',[959,-4704]],['912,-4660,2',[886,-4636]]
+  ]);
+  const items=D.items.map(t=>{
+    if(t[0]<900||t[0]>980||t[1]< -4680||t[1]> -4620)return t;
+    const pos=moves.get(t.slice(0,3).join());
+    return pos?[...pos,...t.slice(2)]:t;
+  });
+  return {...D,cuiyiEast:true,items};
+}
+
+let blocked=()=>false;
+export const atCuiyiDoor=t=>blocked(t);
+const owners=[50,853,869,891];
+export function compactCuiyiEast(W,tops){
+  blocked=()=>false;
+  if(!W.D.cuiyiEast||!W.D.estate?.[0]||!owners.every(i=>W.D.buildings?.[i]))return;
+  const blocks=owners.map(i=>W.D.buildings[i]),estate=W.pts(W.D.estate[0]);
+  const index=cuiyiIndex(blocks,W.roads),allowed=new Map();
+  for(const i of [0,1]){
+    const pair=index.get(blocks[i]);
+    if(pair?.members[1]!==3-i||!pair.p.every(([x,z])=>W.inside(estate,x,z)))continue;
+    allowed.set(pair.p.join(),{bi:owners[i],cuiyi:pair.site});
+  }
+  const nearby=[];
+  for(const {p,lo,top,st,floors} of tops){
+    if(!p.some(([x,z])=>x>35&&x<115&&z> -520&&z< -410))continue;
+    const home=st===0&&floors===5&&Math.abs(top-lo-16.5)<.02&&allowed.get(p.join());
+    nearby.push({p,lo,top,...home});
+  }
+  blocked=planDiewuDoors(nearby,{...W,items:W.D.items});
+  const plans=nearby.filter(o=>o.walkup);
+  for(const t of plans){
+    const {p}=t;
+    W.tops.push(t);
+    for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
+    compactWalkupShell(W,t,cuiyiRoof);
+    compactWalkupGarden(W,t);
+  }
+  qingluDoors(plans,W);
+}
+
+// Concrete cover slabs along the west kerb. Both ends meet the raised
+// pavement and the shallow channel across the walk follows the ride surface.
+export const cuiyiEastCut=(x,z,i)=>i===580&&x<97&&z> -472&&z< -455;
+const edge=z=>99.2-(z+429.7)*.3/62.9-4.5;
+const width=2.16;
+function profile(u,z){
+  const rise=Math.min(1,Math.max(0,(Math.abs(z+466.5)-1.12)/1.62));
+  const lip=Math.max(0,Math.min(1,(-471-z)/2),Math.min(1,(z+456)/2));
+  return (.107+.052*u/width)*(1-rise)+(.176+.106*lip)*rise;
+}
+export function cuiyiEastLift(x,z){
+  if(z< -475||z> -452||x<92||x>95)return 0;
+  const u=x-edge(z)+width;
+  return u>=0&&u<=width+.024?profile(u,z):0;
+}
+const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
+function slabs({buf,ground,lin}){
+  const Q=buf('plain',94,-466),dark=lin('#797568'),light=lin('#968f82');
+  const p=(u,z,dy=0)=>{
+    const x=edge(z)-width+u;
+    return [x,ground(x,z)+profile(u,z)+dy,z];
+  };
+  const count=31;
+  for(let i=0;i<count;i++){
+    const a=-475+i*23/count,b=a+23/count;
+    const shade=i%3===0?lin('#9f988a'):light;
+    for(const [l,r,c] of [[a,a+.024,dark],[a+.024,b,shade]]){
+      Q.quad(p(0,l),p(0,r),p(width+.024,r),p(width+.024,l),up,uv,c);
+    }
+    for(const s of [0,width+.024]){
+      Q.quad(p(s,a),p(s,b),p(s,b,-.31),p(s,a,-.31),[s?1:-1,0,0],uv,dark);
+    }
+  }
+  // White end strokes only. Leave the inset between the bays unpainted.
+  for(const z of [-473.1,-467.9,-460,-454.45]){
+    const x=edge(z)+.055;
+    const mark=(d,h)=>[x+d,ground(x+d,z+h)+.162,z+h];
+    Q.quad(mark(0,0),mark(0,.105),mark(1.96,.105),mark(1.96,0),up,uv,lin('#ece9e1'));
+  }
+}
+
+// The five paired concrete shelves enclose the condensers already mounted
+// by qingluTrim. Tie the pipe clips to the same riser and storey spacing.
+function wings({tops,box,cyl}){
+  for(const [x,z,length] of [[91.5,-473.7,5.5],[91.1,-450,5.4]]){
+    const t=tops.find(t=>t.p.some(([X,Z])=>X===x&&Z===z));
+    if(!t||Math.abs(t.top-t.lo-16.5)>.02)continue;
+    const mid=z-length*.33;
+    cyl('plain',x+.114,t.lo,mid-.563,.063,15.5,'#ded9ca',7);
+    for(let f=0;f<5;f++){
+      const y=t.lo+(f+.63)*3.1;
+      box('plain',x+.284,y+.69,mid,.57,.092,1.08,'#c9c5b8');
+      box('plain',x+.55,y-.092,mid,.034,.11,1.08,'#a49d89');
+      box('plain',x+.016,y+.046,z-length*.5,.036,.019,length,'#b0ad9f');
+      cyl('metal',x+.114,y+.92,mid-.563,.075,.047,'#aaa395',7);
+    }
+    box('plain',x+.058,t.lo,z-.165,.152,6.15,.32,'#f1ede2');
+    box('plain',x+.063,t.lo+5.78,z-.165,.21,.097,.43,'#d6d0c1');
+  }
+}
+
+export function cuiyiEast(W,compact){
+  slabs(W);
+  wings(W);
+  gardens(W,compact);
+}
+
+// Round over the hedge shoulders and wrap the two corners either side
+// of the entrance, leaving the feeder walk from the north stair open.
+function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
+  const hedge=buf('hedge',90,-465),leaves=buf('white',90,-465),rand=rng(576);
+  function row(points,tint,height){
+    const c=lin(tint);
+    let last;
+    for(let i=0;i<points.length;i++){
+      const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(i+1,points.length-1)];
+      const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,nz=(b[0]-a[0])/len;
+      const p=(d,h)=>[x+nx*d,ground(x,z)+h,z+nz*d];
+      const top=height+.05*rand();
+      const profile=[p(-.32,-.04),p(-.39,top-.14),p(-.27,top),p(.27,top),p(.39,top-.14),p(.32,-.04)];
+      if(last){
+        const w=Math.hypot(x-a[0],z-a[1])/1.14;
+        for(let j=0;j<5;j++){
+          const u=Math.sin((j-2)*Math.PI/4),v=Math.cos((j-2)*Math.PI/4);
+          hedge.quad(last[j],last[j+1],profile[j+1],profile[j],[nx*u,v,nz*u],
+            [[0,j/3],[0,(j+1)/3],[w,(j+1)/3],[w,j/3]],c,undefined,
+            j===0?[.4,.8,.8,.4]:j===4?[.8,.4,.4,.8]:[.9,1,1,.9]);
+        }
+      }
+      last=profile;
+    }
+  }
+  row([[92.06,-451],[92.06,-454],[92.06,-456.4],[92.06,-459],[92.06,-462],
+    [92.06,-463.8],[91.8,-464.47],[91.19,-464.75],[90.1,-464.55],[88.4,-463.7],
+    [86.4,-462.55],[84.6,-461.55],[82.4,-460.55],[80,-460.05]],'#cdd59e',.66);
+  row([[80,-463.15],[82,-463.9],[84,-464.87],[85.8,-465.86],[87.55,-466.85],
+    [89.4,-467.43],[91,-467.9],[91.81,-468.3],[92.04,-469.3],[92.04,-472],[92.04,-475]],'#d0e3bd',.66);
+  row([[91.2,-457.8],[91.2,-459.2],[91.2,-461],[90.8,-462.8],[89.8,-463.36],
+    [88,-462.8],[86.3,-461.8],[84.2,-460.7]],'#e7eaaf',.9);
+  // Burgundy rosettes among the lower pale ground cover.
+  for(const [x,z,h,r,n,colors] of [
+    [88,-460.9,1.24,1.8,15,['#6a253a','#8a3344','#a83f61','#be5774']],
+    [90.5,-458.75,.91,1.3,15,['#abc383','#b3c37c','#eddfc4','#d4d68a']],
+    [87.4,-467.7,.93,1,9,['#88ab67','#829f62','#d5c174','#89945e']]
+  ]){
+    const palette=colors.map(lin);
+    for(let i=0;i<n;i++){
+      const a=x+(rand()-.5)*2*r,b=z+(rand()-.5)*r,y=ground(a,b);
+      for(let k=0;k<(compact?8:12);k++){
+        const angle=rand()*Math.PI*2,c=Math.cos(angle),s=Math.sin(angle);
+        const p=(u,v,d)=>[a+u*c-v*s,y+d*h,b+u*s+v*c];
+        const w=.06+rand()*.075,l=.27+rand()*.42,g=.85+rand()*.32;
+        leaves.quad(p(0,0,.12),p(l*.56,w,g*.86),p(l,0,g),p(l*.56,-w,g*.86),
+          [-c*.8,.6,-s*.8],uv,palette[k%4],undefined,[.38,.72,1,.84]);
+      }
+    }
+  }
+  // A red hydrant sits just outside the south wing, facing the parking row.
+  const x=92.48,z=-455.9,y=ground(x,z),red='#bb2923';
+  for(const [base,r,h,R] of [[0,.14,.18,.14],[.18,.087,.59,.087],[.3,.115,.04,.115],
+    [.71,.131,.055,.131],[.765,.119,.1,.047],[.865,.039,.046,.039]])
+    cyl('metal',x,y+base,z,r,h,red,9,R);
+  box('metal',x+.106,y+.427,z,.161,.133,.136,red);
+  box('metal',x+.19,y+.448,z,.042,.088,.088,'#e86346');
+  solid(x,z,.29,.24);
+}

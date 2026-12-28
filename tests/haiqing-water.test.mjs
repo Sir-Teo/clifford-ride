@@ -47,3 +47,49 @@ test('every fountain arc touches water and wavelets follow the same clock as the
     assert.ok(!s.vertexShader.includes('\\n')&&!s.fragmentShader.includes('\\n'));
   }
 });
+
+test('the raised basin clears the arcs and the clipped beds stay inside the island',()=>{
+  const mats={},mesh={},night=[],noop=()=>{};
+  const plants=makeHaiqingPark({ground:W.ground,lin:W.lin,night,box:noop,walls:[],mats,
+    buf:k=>mesh[k]??=new W.Buf(),tx:()=>null,
+    cv:()=>[{},new Proxy({},{get:()=>noop})]},W.D.haiqing.sites);
+  const estate=W.pts(data.estate[0]),Y=mesh.haiqingRound.P[1];
+  const radius=(x,z)=>Math.hypot(x+706,z-148.3);
+  const points=b=>Array.from({length:b.nv},(_,i)=>Array.from(b.P.subarray(i*3,i*3+3)));
+  assert.ok(Math.abs(Y-W.ground(-706,148.3)-.74)<1e-5);
+  const water=points(mesh.haiqingWater).filter(([x,,z])=>radius(x,z)<4);
+  for(const [r,y] of [[2.465,.339],[.515,1.388]]){
+    const rim=water.filter(([x,,z])=>Math.abs(radius(x,z)-r)<.001);
+    assert.ok(rim.length>=32&&rim.every(([,v])=>Math.abs(v-Y-y)<.001));
+  }
+  const bronze=points(mesh.haiqingBronze);
+  assert.ok(bronze.length>1000);
+  assert.ok(bronze.every(([x,y,z])=>radius(x,z)<1&&y>Y+.34&&y<Y+1.45));
+  assert.ok(night.some(([m,a])=>m===mats.haiqingBronze&&a>0&&a<.2));
+  const hedge=points(mesh.hedge).filter(([x,,z])=>radius(x,z)<6.86);
+  assert.ok(hedge.length>1000);
+  for(const [x,y,z] of hedge){
+    const r=radius(x,z);
+    assert.ok(W.inside(estate,x,z)&&r>=4.1&&r<6.2&&y<Y+.03);
+  }
+  const shrubs=plants.filter(p=>radius(p.x,p.z)<6.86);
+  assert.equal(shrubs.length,38);
+  for(const {k,x,z,s} of shrubs){
+    const r=radius(x,z);
+    assert.ok(k===2&&r-s>4.5&&r+s<5.78);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>s);
+  }
+  // Sample the actual stream triangles as they clear the pale rim.
+  const b=mesh.haiqingJets,cloud=points(b);
+  let above=0;
+  for(let i=0;i<b.ni;i+=3){
+    const [a,c,d]=Array.from(b.I.subarray(i,i+3),j=>cloud[j]);
+    for(const q of [a,c,d,a.map((v,j)=>(v+c[j]+d[j])/3)]){
+      const r=radius(q[0],q[2]);
+      if(r<2.45||r>2.73)continue;
+      above++;
+      assert.ok(q[1]-Y>.53);
+    }
+  }
+  assert.ok(above>140);
+});

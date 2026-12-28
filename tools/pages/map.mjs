@@ -9,6 +9,7 @@ import {sailMasts} from '../../lake-lighting.js';
 import {pierPoint,pierAxis,pierTip} from '../../lake-pier.js';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
+import {hallName,doorPoint} from '../../haiqing-hall-plan.js';
 import {eastPlans} from '../../lakeview-east-plan.js';
 import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
@@ -95,6 +96,8 @@ export function snapshot(){
   buildings.push(['福荫路 · 便利店',(west+east)/2,(north+south)/2,1,floorsByRoof.length]);
   floorsByRoof.push(1);
   for(const t of eastPlans)floorsByRoof.push(t.floors);
+  buildings.push([hallName,...doorPoint(0,14.5),3,floorsByRoof.length]);
+  floorsByRoof.push(3);
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

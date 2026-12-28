@@ -95,4 +95,5 @@ export function paveBay([X,Z,A],graded,ground,buf){
     buf('paint',x,z).quad(point(2.5,v-.05,lift),point(2.5,v+.05,lift),
       point(-2.3,v+.05,lift),point(-2.3,v-.05,lift),normal,[[0,0],[1,0],[1,1],[0,1]],[1,1,1]);
   }
+  return Q;
 }

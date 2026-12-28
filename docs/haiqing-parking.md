@@ -1,0 +1,7 @@
+# 海晴居 · parking either side of the wave court
+
+Road 469 is the 186.52 m internal drive between the [B and C apartment rows](haiqing-evidence.md). In [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227768/427172) the wave paving lies immediately south of the fountain garden. The [west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227768/427171) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227768/427173) tiles show parking on nearby drives. Trees obscure most of 469. I found no street-level imagery resolving its stalls.
+
+The parking layout is an estimate. The game export has 17 oblique pads and 18 cars, one unpaired at (−725.1, 203.6). Several straddled the 5.5 m lane or overlapped an entrance. The two straight arms now each take nine cars at about 6.2 m from the centreline. The angle follows the original pads. Every car has a graded slab and a short paved approach that widens along the dropped kerb. Two trunks and 25 shrubs move to adjacent gaps. All four turns and the court approaches remain open.
+
+The [parking tests](../tests/haiqing-parking.test.mjs) check the estate boundary, clearances at the eight entrances, the parked collision boxes, kerb cuts, tyre contacts and paved approaches. In browser runs with moving traffic disabled, both profiles loaded all 18 parked cars. The bike traversed the whole drive both ways with a 0.69 m right offset tapered to the centre through the four tight bends.
