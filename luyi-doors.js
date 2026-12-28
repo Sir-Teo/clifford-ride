@@ -1,27 +1,33 @@
 // 绿怡居 street entrances, based on the Jiwu views in docs/luyi-site.md.
 // All offsets refer to the threshold of one clockwise wall bay.
+import {tenthCourt} from './luyi-courts.js';
+
 export function luyiDoors(tops,{ground,box,buf}){
   const uv=[[0,0],[1,0],[1,1],[0,1]],stone='#e8e5da';
   for(const t of tops){
     const e=t.luyi?.door;
     if(!e||t.luyi.type!=='row')continue;
     const {x,z,dx,dz,nx,nz,depth,run,grade,y,low,steps}=e;
-    const point=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
+    const doorPoint=(s,h,d)=>[x+dx*s+nx*d,y+h,z+dz*s+nz*d];
+    const gate=tenthCourt(t.luyi,ground);
+    const point=gate?.north?(s,h,d)=>[gate.x+dx*s+nx*(d-front),gate.y+h,gate.z+dz*s+nz*(d-front)]:doorPoint;
     const angle=Math.atan2(-dz,dx),n=[nx,0,nz],front=run-.05;
     const block=(s,h,d,w,H,D,c,m='plain')=>box(m,...point(s,h,d),w,H,D,c,angle);
+    const door=(s,h,d,w,H,D,c,m='plain')=>box(m,...doorPoint(s,h,d),w,H,D,c,angle);
     const plain=buf('plain',x,z),glass=buf('lobbyGlass',x,z);
     const pale=[.84,.82,.76],shade=[.42,.39,.34],green=[.18,.33,.31];
     for(let i=0;i<steps;i++){
       const d=run-.26*i,h=grade+(y-grade)*(i+1)/steps;
-      block(0,low-y-.16,d/2,2.17,h-low+.16,d,i===steps-1?stone:'#a69c8d');
+      door(0,low-y-.16,d/2,2.17,h-low+.16,d,i===steps-1?stone:'#a69c8d');
     }
     // Deep square piers to either side of a recessed glazed door.
-    block(0,0,.06,1.55,2.12,.13,'#37524c','lobbyGlass');
-    block(0,0,.142,.06,2.12,.055,'#302e2a','metal');
+    door(0,0,.06,1.55,2.12,.13,'#37524c','lobbyGlass');
+    door(0,0,.142,.06,2.12,.055,'#302e2a','metal');
     for(const side of [-1,1]){
-      block(side*.91,low-y-.08,front/2,.39,y-low+2.95,front,stone);
+      const base=gate?.north?-.36:low-y-.08;
+      block(side*.91,base,front/2,.39,2.87-base,front,stone);
       block(side*.91,1.97,front/2,.46,.1,front+.05,'#f1eee4');
-      block(side*.11,.86,.172,.038,.45,.105,'#ac9063','metal');
+      door(side*.11,.86,.172,.038,.45,.105,'#ac9063','metal');
     }
     block(0,2.01,front/2,1.46,.15,front,stone);
     block(0,2.16,front/2-.08,1.46,.72,front-.16,'#d0cabb');
@@ -53,7 +59,7 @@ export function luyiDoors(tops,{ground,box,buf}){
     const path=e.walk||Array.from({length:count+1},(_,i)=>
       [0,run-.08+(depth-run+.08)*i/count,.94]);
     const foot=([s,d,w],side)=>{
-      const q=point(s+side*w,0,d);
+      const q=doorPoint(s+side*w,0,d);
       q[1]=ground(q[0],q[2])+.055;
       return q;
     };

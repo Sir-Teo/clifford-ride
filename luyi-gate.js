@@ -168,7 +168,17 @@ export function luyiGate(W){
 
 // The blue straight-ahead disk above a weathered 20 at 十七街.
 function seventeenth({box,ground,cyl,sign,solid,buf,lin}){
-  const x=94.29,z=-557.84,y=ground(x,z)+.19,a=.87;
+  directionDiscs({ground,cyl,sign,solid,buf,lin},94.29,-557.84,.87);
+  // Retaining pier and the low hedge visible around the blind corner.
+  const u=93.41,v=-559.53,t=ground(u,v);
+  box('plain',u,t-.113,v,.594,1.793,.604,ivory);
+  box('plain',u,t+1.677,v,.711,.117,.719,'#c7c4aa');
+  box('hedge',u,t-.06,v-1.497,.677,.723,2.414,[.83,.94,.72]);
+  solid(u,v-1.197,.676,3.127);
+}
+
+export function directionDiscs({ground,cyl,sign,solid,buf,lin},x,z,a){
+  const y=ground(x,z)+.19;
   const nx=Math.sin(a),nz=Math.cos(a);
   cyl('metal',x,y-.14,z,.041,2.87,ink,8);
   cyl('metal',x,y-.12,z,.084,.209,shade,8);
@@ -197,10 +207,4 @@ function seventeenth({box,ground,cyl,sign,solid,buf,lin}){
       }
     }});
   }
-  // Retaining pier and the low hedge visible around the blind corner.
-  const u=93.41,v=-559.53,t=ground(u,v);
-  box('plain',u,t-.113,v,.594,1.793,.604,ivory);
-  box('plain',u,t+1.677,v,.711,.117,.719,'#c7c4aa');
-  box('hedge',u,t-.06,v-1.497,.677,.723,2.414,[.83,.94,.72]);
-  solid(u,v-1.197,.676,3.127);
 }

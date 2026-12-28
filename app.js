@@ -18,6 +18,7 @@ import {blocksMetroBParking} from './metro-b-approach.js';
 import {isVehicleShed} from './north-landmarks.js';
 import {compactGrounds} from './compact-grounds.js';
 import {compactLuyi} from './luyi-compact.js';
+import {tenthGardens,tenthTrees,tenthLane} from './luyi-courts.js';
 import {luyiDoors} from './luyi-doors.js';
 import {compactBlocks} from './compact-blocks.js';
 import {jinfuBlocked} from './jinfu-plan.js';
@@ -661,6 +662,7 @@ if(schoolRoad)clippedHedges(W);
 qiansePlaza(W);
 qianseMart(compactSite(S));
 luyiGate(compactSite(S));
+const tenthPlants=tenthGardens(compactSite(S),luyi?luyi.houses.values():W.tops.map(t=>t.luyi));
 if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
 const wenxing=wenxingHotel(compactSite(S));
@@ -808,6 +810,7 @@ const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=
 if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
+if(tenthPlants.length){tenthTrees(items);items.push(...tenthPlants)}
 items.push(...gateTrees(),...jinshanPlants);
 if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
@@ -836,6 +839,7 @@ if(D.haiqing)items.push(...haiqingCars(),...haiqingGardens(D.haiqing.sites,W.roa
 if(D.hupan)items.push(...hupanCars(D.hupan.sites));
 for(const[x,z,y,s,c]of PLANTS)items.push({x,z,k:2,s:s/.85,y,c,a:1});
 items.push(...vergeCars);
+if(tenthPlants.length)items.push(...tenthLane());
 clearSchoolRoofs(items);
 circlePlants(items);
 if(D.hospitalNorth)avenuePlants(items);
