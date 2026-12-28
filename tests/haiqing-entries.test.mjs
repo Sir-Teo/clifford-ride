@@ -22,13 +22,13 @@ function build(tops=roofs){
   return {...e,cells,boxes};
 }
 
-test('only the 63 matching 海晴居 roofs beside the garden and drives 457–459, 462, 464, 466 and 469–472 use the physical geometry',()=>{
+test('only the 69 matching 海晴居 roofs beside the garden and drives 457–460, 462, 464, 466 and 469–473 use the physical geometry',()=>{
   const {tops}=build();
-  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-63);
+  assert.equal(remainingBlocks(roofs,tops).length,roofs.length-69);
   assert.deepEqual(tops.filter(t=>t.haiqing.lane.i===469).map(t=>t.haiqing.index),[17,18,19,20,28,29,31,32]);
   assert.deepEqual(tops.filter(t=>[468,459].includes(t.haiqing.lane.i)).map(t=>t.haiqing.index),
     [41,42,43,44,45,52,53,54,55,56,64,65,66,67,68,69]);
-  assert.deepEqual(tops.filter(t=>t.haiqing.lane.i>=470).map(t=>t.haiqing.index),
+  assert.deepEqual(tops.filter(t=>[470,471,472].includes(t.haiqing.lane.i)).map(t=>t.haiqing.index),
     [0,1,2,3,4,5,13,14,15,16,24,25,26,27,37,38,39,40]);
 });
 
@@ -88,7 +88,7 @@ test('projecting leaves clear the lower lights and every AC lands on a bracket',
   }
 });
 
-test('ten exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
+test('fourteen exposed end walls have six pairs of kitchen windows and supported condensers',()=>{
   const detailed=[];
   for(const s of W.D.haiqing.sites)for(const end of [-1,1]){
     const fits=[],windows=[],shelves=[];
@@ -118,5 +118,5 @@ test('ten exposed end walls have six pairs of kitchen windows and supported cond
         Math.abs(z-(inward?Math.sign(z)*.204:0)-v)<.001));
     }
   }
-  assert.deepEqual(detailed,[0,5,13,16,21,24,27,33,37,40,46,57]);
+  assert.deepEqual(detailed,[0,5,13,16,21,24,27,33,37,40,46,51,57,63]);
 });

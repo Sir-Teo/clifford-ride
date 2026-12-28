@@ -1,0 +1,18 @@
+# Southwest 海晴居 approaches
+
+[Sixth Street garden](../index.html#survey/-790/305/225/9/68/2.23) · [From the gate](../index.html#survey/-805.91/316.3/181/12/77/1.8) · [Upper lane](../index.html#survey/-823.5/272.4/177/16/62/1.81)
+
+The two western rows at the bottom of the 海晴居 plan now use their physical apartment shells in compact mode as well. Sections 49–51 on road 473 and 61–63 on 460 are internal survey indices. Their original twenty-corner rings, six floors and roof heights are unchanged. The two eastern ends have the deeper service recesses, pipes, opening windows, condenser shelves and screen grilles used elsewhere on drive 457.
+
+## What is visible
+
+* [Baidu, 3 May 2017, looking southwest](https://map.baidu.com/@12615675.12,2611034.68,19z#panoid=09004800011705031000432759B&panotype=street&heading=225&pitch=3) looks straight at the open garden by the 六街 sign. The end apartment has a pair of canted bays, a stack of condensers between them, projecting balconies, a dark railing above a pale wall and a lantern on a square gate pier. The short flight in front of the opening appears to have two shallow steps.
+* [One camera to the southeast](https://map.baidu.com/@12615680.27,2611028.09,19z#panoid=09004800011705031000455009B&panotype=street&heading=225&pitch=3) shows the bowed slabs and ironwork in profile. [Looking west](https://map.baidu.com/@12615680.27,2611028.09,19z#panoid=09004800011705031000455009B&panotype=street&heading=270&pitch=3) separates this row from the [low roof](haiqing-annex.md) and resolves the exposed service wall behind that roof. [Looking back from 459](https://map.baidu.com/@12615687.94,2611022.02,19z#panoid=09004800011705031000487379B&panotype=street&heading=270&pitch=3) confirms the repeated tiled canopy, recessed central door, garden edge and hanging lanterns.
+* [The upper lane](https://map.baidu.com/@12615671.71,2611071.72,19z#panoid=09004800011705031000328079B&panotype=street&heading=270&pitch=3) is partly concealed by mature trees. The upper row retains its estimated recessed entrances without the extra Six Street gardens.
+* The two triples of roofs can be traced across the [west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427170) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427171) aerial tiles. The [older west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227769/427170) and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227769/427171) tiles corroborate the alignment.
+
+## What is fitted
+
+The street photos resolve the east end of the Six Street row. Similar details at the other doors, exact balcony depths, vegetation and the covered portions of the stairs are estimates. The existing terrain climbs both towards the west and across the buildings. The greatest difference between the road and an uphill building corner is over six metres. The two outer risers are separated from the main flights by an open landing. Inside the garden the lower vestibule, split stairs, railings, sloped patios and retaining cheeks take up the remaining rise. The matching railings on 473 are a fit to the game slope.
+
+The riding surface interpolates each flight between its tread elevations. Both lanes keep their original centrelines, widths and end points in this building pass. The tests sample the entire walk at five offsets, check every landing and both kerb joins, and verify that even the projected glass, end fittings and railings stay inside 海晴居 and 祈福新邨. Run `node --test tests/haiqing-slope.test.mjs tests/haiqing-entries.test.mjs`.

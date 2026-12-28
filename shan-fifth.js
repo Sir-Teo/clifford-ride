@@ -7,7 +7,10 @@ import {paintRect} from './road-markings.js';
 import {roadBrush} from './road-brush.js';
 import {fifthZ} from './shan-fifth-plan.js';
 import {endHome} from './shan-west-homes.js';
-import {hanger,ovals,wheelie} from './shan-walk-kit.js';
+import {utility} from './shan-east-bays.js';
+import {fitYue} from './yue-site.js';
+import {hupanEnv} from './hupan-kit.js';
+import {hanger,ovals,wheelie,lantern} from './shan-walk-kit.js';
 
 function tile(){
   const w=264,h=288,pixels=new Uint8Array(w*h*4);
@@ -89,6 +92,9 @@ const title={fifth:{number:'五',street:'5TH STREET',side:1,bold:true}};
 export function makeShanFifth(e,sites,compact=false){
   if(!sites?.length)return [];
   endHome(e,sites[14],compact);
+  const home=fitYue(sites[14],e.ground);
+  utility(hupanEnv(e,home),home);
+  lantern(e,-1200.43,80.62);
   const {box,walls,ground}=e;
   ovals(e,title,'shanFifthPlate');
   // The east-facing plate catches direct sun at the top of the hill.
@@ -115,6 +121,10 @@ export function makeShanFifth(e,sites,compact=false){
     walls.push([x-.105,z,x+.105,z]);
   }
   const plants=[];
+  // Low shrubs fill the strip between the parked cars and the three lights.
+  for(let j=-5;j<=5;j++)plants.push({x:-1199.33+.135*Math.sin(j*1.73),
+    z:home.z+j*.664,k:2,s:.752+.051*Math.cos(3.18*j),
+    azimuth:j*1.93,c:j%3?[.96,1.23,.59]:[1.24,1.45,.79]});
   for(const [i,x] of [-1205.58,-1206.83,-1218.55,-1219.97,-1221.19,-1222.56,-1231.66,
     -1232.85,-1234.07,-1252.9,-1254.11,-1275.14,-1276.42,-1277.67,-1283.35,-1284.59].entries()){
     const bearing=Math.atan(fifthZ(x+.5)-fifthZ(x-.5));

@@ -1,3 +1,4 @@
+import {underFrame} from './qianse-frames.js';
 import {onOutlet,onShadePad,outlet} from './qianse-playcourt.js';
 import {parkBoughs} from './qianse-boughs.js';
 import {brickLook,brickPaving,brickPlants,brickWalk,northRoute} from './qianse-brick.js';
@@ -51,9 +52,12 @@ const link=(points,n)=>new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(
 const turn=136;
 const approach=link([path(begin),[115.85,-531.42],[118.92,-539.61],[119.48,-546.1],
   [119.4,-559.28],[118.83,-562.53],[117.02,-564.07],[112,-564.265],[105.99,-564.265]],78);
-const middle=link([path(end),[115.29,-475.58],[117.68,-469.61],[118.74,-461.07],
-  [117.25,-437.36],[117.89,-420.17],[117.07,-409.52],[118.2,-396.87],
-  [117.73,-382.43],northRoute[turn]],158);
+// The two long roof ridges lie on the old inferred centreline. Keep
+// the link east of the roofs and ease back onto the photographed loop.
+const middle=link([path(end),[115.29,-475.58],[117.68,-469.61],[118.92,-461.07],
+  [118.53,-448.25],[123.36,-435.93],[123.68,-428.6],[123.27,-416.73],
+  [123.83,-405.26],[123.96,-395.15],[123.32,-390.46],[117.98,-380.91],
+  [117.12,-377.57],northRoute[turn]],158);
 const branch=link([northRoute[0],[110.77,-334.96],[112.32,-334.37],[116.37,-334.46],
   [118.86,-334.47],northRoute.at(-1)],25);
 const plaza=link([northRoute.at(-1),[120.75,-331.36],[120.49,-312.85],[120.17,-300],
@@ -74,12 +78,12 @@ for(const line of links)for(let i=1;i<line.length;i++){
   }
 }
 function onLink(x,z,pad){
-  if(x<105.9||x>124||z< -567||z> -272.9)return false;
+  if(x<105.9||x>128||z< -567||z> -272.9)return false;
   const band=bands.get(Math.floor(z/4));
   if(band)for(const [a,b] of band)if(seg(x,z,a,b)[0]<1.06+pad)return true;
   return false;
 }
-export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||brickPaving(x,z)||
+export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||underFrame(x,z)||brickPaving(x,z)||
   (z< -493&&z> -497&&onOutlet(x,z));
 export const parkLift=(x,z)=>.097+(z< -560?.163*(1-T.MathUtils.smoothstep(x,106.58,109.8)):0)+
   .009*T.MathUtils.smoothstep(z,-274.5,-273.5);

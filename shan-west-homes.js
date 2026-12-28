@@ -32,8 +32,11 @@ function service({block,quad,windowBay},s,straight){
   }
   for(let i=0;i<6;i++){
     const y=i*pitch;
-    windowBay(c+.061,y+.83,0,h*1.28,1.58,3,cream,2);
-    if(i<2)for(let k=0;k<6;k++)block(c+.158,y+.93+.249*k,0,.044,.024,h*1.3,slate,'metal');
+    // The 五街 end has a staggered pair with its own bars and sills.
+    if(s.source!==5442){
+      windowBay(c+.061,y+.83,0,h*1.28,1.58,3,cream,2);
+      if(i<2)for(let k=0;k<6;k++)block(c+.158,y+.93+.249*k,0,.044,.024,h*1.3,slate,'metal');
+    }
     for(const d of [-1,1]){
       const u=a-s.cut*.64,v=d*(h-.046);
       windowBay(u,y+1,v,1.22,1.32,2,cream,-d);

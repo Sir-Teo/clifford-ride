@@ -12,6 +12,7 @@ import {westPoint,westStation,westGaps,parkPoint,parkStation,parkCut,parkLift,pa
 import {placeWestFinds} from '../finds.js';
 import {horizonLift} from '../horizon-west.js';
 import {northPoint,northStation,parkingGround} from '../horizon-north.js';
+import {eastPoint,eastStation} from '../horizon-east-bays.js';
 import {parkVerge,chains} from '../horizon-verge.js';
 
 W.setData(raw);
@@ -74,19 +75,21 @@ test('the surveyed west shoulder fits both boundaries and follows road 241 at ev
   }
 });
 
-const bothRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars,...D.tianhuPark.northCars];
-test('all 53 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
-  const {cars,paint,westCars,northCars}=D.tianhuPark,blocked=obstructedParking(D.items),cut=W.kerbCuts([]);
+const allRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars,...D.tianhuPark.northCars,...D.tianhuPark.eastCars];
+test('all 70 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
+  const {cars,paint,westCars,northCars,eastCars}=D.tianhuPark,blocked=obstructedParking(D.items),cut=W.kerbCuts([]);
   assert.equal(cars.length,12);
   assert.equal(westCars.length,22);
   assert.equal(northCars.length,19);
-  assert.equal(paint.size,53);
-  for(const car of bothRows){
+  assert.equal(eastCars.length,17);
+  assert.equal(paint.size,70);
+  for(const car of allRows){
     const [x,z,k,a]=car;
     assert.ok(k===4&&D.items.includes(car)&&paint.has(car));
     assert.ok(!blocked(x,z)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
     const [point,station]=cars.includes(car)?[parkPoint,parkStation]:
-      westCars.includes(car)?[westPoint,westStation]:[northPoint,northStation];
+      westCars.includes(car)?[westPoint,westStation]:
+      eastCars.includes(car)?[eastPoint,eastStation]:[northPoint,northStation];
     const [s]=station(x/10,z/10);
     assert.ok(cut(...point(s,2.32),r,.1));
     corners(x/10,z/10,2.262,5.06,a/100,(x,z)=>{
@@ -94,7 +97,7 @@ test('all 53 parallel cars, including their mirrors, fit the shoulder with the k
       assert.ok(W.roadGap(x,z)>.22);
       assert.equal(parkLift(x,z),.139);
       assert.ok(parkClears({x,z,k:0}));
-      for(const row of bothRows){
+      for(const row of allRows){
         if(row===car)continue;
         const [X,Z,,a]=row,u=x-X/10,v=z-Z/10,c=Math.cos(a/100),s=Math.sin(a/100);
         assert.ok(Math.abs(u*c-v*s)>1.12||Math.abs(u*s+v*c)>2.52,[X,Z,x,z].join());
@@ -153,13 +156,13 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
   function clear(x,z){
     inside(x,z);
     assert.ok(W.roadGap(x,z)>.19);
-    for(const [X,Z,,a] of bothRows){
+    for(const [X,Z,,a] of allRows){
       const u=x-X/10,v=z-Z/10,c=Math.cos(a/100),s=Math.sin(a/100);
       assert.ok(Math.abs(u*c-v*s)>1.12||Math.abs(u*s+v*c)>2.52,[X,Z,x,z].join());
     }
   }
   const buf=m=>({quad(a,b,c,d,n){
-    if(a[2]<330&&a[0]>1324)north++;else if(a[0]>1468)east++;else if(a[2]<385)west++;else south++;
+    if(a[2]<330&&a[0]>1324)north++;else if(a[0]>1400)east++;else if(a[2]<385)west++;else south++;
     for(const [x,y,z] of [a,b,c,d]){
       inside(x,z);
       assert.ok(Number.isFinite(y)&&n.every(Number.isFinite));
@@ -179,7 +182,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
       corners(x,z,w,l,a,clear);
     }
   });
-  assert.equal(obstacles,23+36+2+5+4);
+  assert.equal(obstacles,23+36+2+5+4+2+23);
   assert.equal(items.filter(t=>t.k===5).length,2);
   assert.ok(items.filter(t=>t.k===2).length>215);
   for(const {x,z,k,s} of items){
@@ -188,7 +191,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
   }
   assert.ok(south>1000&&south<1900,south);
   assert.ok(north>2100&&north<3000,north);
-  assert.ok(east>260&&east<500,String(east));
+  assert.ok(east>2200&&east<2340,String(east));
   assert.ok(west>2000&&west<3600,west);
 });
 

@@ -2,7 +2,8 @@
 // Tianhu entrances. All positions are in road 241's kerb frame.
 import {parkPoint as pos,westPoint} from './horizon-parking.js';
 import {cart,shuttle} from './horizon-carts.js';
-import {westFence} from './horizon-fence.js';
+import {eastVerge} from './horizon-east-bays.js';
+import {westFence,eastFence} from './horizon-fence.js';
 const iron='#292924',amber='#dca523';
 function yaw(s,t,pos){
   const [x,z]=pos(s,t),[X,Z]=pos(s+.05,t);
@@ -73,5 +74,7 @@ export function parkVerge(W){
   shuttle(W,westPoint,194.21,false);
   shuttle(W,westPoint,198.99,true);
   westFence(W,items);
+  eastVerge(W,items);
+  eastFence(W);
   return items;
 }

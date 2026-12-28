@@ -41,7 +41,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const detailInk={court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
-    pool:'#93d4e1',roundel:'#f6ecd6',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
+    pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:!['deck','court','pool'].includes(kind)}));
   function drawPlans(g,s,visible,above){
     if(s<.9)return;

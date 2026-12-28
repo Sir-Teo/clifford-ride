@@ -3,6 +3,7 @@
 // matching camera positions in docs/haiqing-service.md.
 import {channelSide,exposedEnd} from './haiqing-channel-plan.js';
 import {byCircle} from './haiqing-circle-plan.js';
+import {sixth,uphill} from './haiqing-slope.js';
 import {wallSeed} from './architecture.js';
 
 const rows=new Map([
@@ -22,14 +23,15 @@ export function southEntryApron(x,z,sites){
 }
 export const northEntry=s=>s.row==='A'&&(s.index===6&&s.lane?.i===457||
   s.index===7&&s.lane?.i===458||s.index>=8&&s.index<=12&&s.lane?.i===466);
-export const gardenEntry=s=>southEntry(s)||northEntry(s);
-export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||gardenEntry(s)||byCircle(s)||channelSide(s);
+export const gardenEntry=s=>southEntry(s)||northEntry(s)||sixth(s);
+export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s)||gardenEntry(s)||uphill(s)||byCircle(s)||channelSide(s);
 
 // Only the outer ends are exposed enough to resolve these details.
 // The party-facing utility wells retain the simple inset treatment.
 const east=[5,16,27,40],west=[0,13,24,37];
 export function haiqingService({block,quad,windowBay,point,fits},s,end){
-  const exposed=s.dir!==end&&(byCircle(s)&&(s.index===21||s.index===33)||exposedEnd(s));
+  const exposed=s.dir===end&&(sixth(s)&&s.index===63||uphill(s)&&s.index===51)||
+    s.dir!==end&&(byCircle(s)&&(s.index===21||s.index===33)||exposedEnd(s));
   if(!exposed&&(!westHaiqing(s)||!(s.dir===end?east:west).includes(s.index)))return false;
   const a=s.width/2,b=s.depth/2,c=a-2.1,w=1.9;
   const yaw=Math.atan2(end*s.fz,-end*s.fx);

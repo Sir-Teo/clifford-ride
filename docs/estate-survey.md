@@ -78,6 +78,8 @@ Ride [western 三街](shan-third.md) from the yellow hatchback to the two empty 
 
 From [二街 in 山泉居](shan-spine.md), follow the teeth and posts to the shaded windscreen. In 海晴居 the [south set of teeth and five covers](haiqing-west.md#south-end-of-the-drive) sit beside a [two-storey building](haiqing-annex.md). At 天湖居 the [pergola and hedges](horizon-pergola.md) fill the gap between 9座 and 10座. At [千色园](luyi-gate.md), the tube and open slides follow the view through the arches.
 
+Look up at the [split service windows in 山泉居](shan-service-end.md) and the [garden end of 六街 in 海晴居](haiqing-slope.md). In 天湖居, [follow the tree line opposite 8座 and 9座](horizon-east-bays.md). At 千色园, the [three garden shelters](qianse-frames.md) stand along the winding brick path.
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

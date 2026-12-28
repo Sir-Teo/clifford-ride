@@ -42,7 +42,13 @@ north(73.2,'513-0-0');
 stalls.at(-1).colour=[.56,.57,.6];
 north(105.67,'2');
 stalls.at(-1).colour=[.98,.703,.015];
-north(115.7,'2--6-1');
+// Looking west from the drive, the red hatch, dark saloon and
+// silver MPV sit in front of the twin service bays. Keep the original
+// paint draws on the occupied stalls when adding two new cars.
+north(115.7,'2030-1');
+for(const [i,colour] of [[6,[.46,.022,.019]],[5,[.032,.043,.06]],[4,[.526,.547,.591]],
+  [3,[.721,.773,.784]],[1,[.874,.873,.852]]])
+  Object.assign(stalls.at(-i),{colour,samplePaint:i!==4&&i!==5});
 // Park on the outside of the bend alongside the school grounds.
 const top=(d,p)=>row(-1239.3,-38.6,-1190.2,-37.7,-1,d,p,true);
 top(4.2,'652-1');
@@ -123,12 +129,11 @@ export function shanParkingLift(x,z,ground){
 }
 
 export function shanCars(){
-  return stalls.flatMap(({x,z,angle,model,colour,sunshade,backOut},i)=>{
+  return stalls.flatMap(({x,z,angle,model,colour,sunshade,backOut,samplePaint},i)=>{
     if(model===null)return [];
     const car={x,z,k:4,s:angle+(!backOut&&(colour||i%5<2)?Math.PI:0),parkModel:model};
     if(colour)car.c=colour;
-    // The two existing stalls still draw their original colour samples.
-    if(sunshade||backOut)car.samplePaint=true;
+    if(sunshade||backOut||samplePaint)car.samplePaint=true;
     if(sunshade)car.sunshade=true;
     return [car];
   });

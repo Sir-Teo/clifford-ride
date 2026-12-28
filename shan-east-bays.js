@@ -13,7 +13,7 @@ const bays=new Set([4,9,15,24,30,36]);
 // U points out to the parking on either street. Two narrow stacks come
 // forward from the cheeks, preserving the gap down the centre and
 // leaving the last metre of each side clear for the condenser shelves.
-export function utility({block,windowBay,quad,walls},s){
+export function utility({block,windowBay,quad,walls,ground},s){
   const a=s.width/2,c=a-s.cut,h=s.well,inset=h-.822;
   const back=c+.325,front=a-1.244,mid=(back+front)/2,w=front-back;
   for(const d of [-1,1]){
@@ -43,16 +43,52 @@ export function utility({block,windowBay,quad,walls},s){
       if(s.index===15&&j!==3)fan(block,quad,c,pitch*j+3.059,-.411);
     }
   }
+  if(s.source===5442)fifthEnd({block,quad,ground,windowBay},s,c,front);
   // Vertical guards over the two lowest rear windows. The projected
   // bays leave both the bars and the pipes visible from the parking.
+  const reach=s.source===5442?.203:.143;
   for(let j=0;j<2;j++){
     const y=pitch*j+.852;
     for(let i=-6;i<=6;i++){
       const z=i*.164;
-      quad('metal',[[c+.143,y,z+.014],[c+.143,y,z-.014],
-        [c+.143,y+1.53,z-.014],[c+.143,y+1.53,z+.014]],iron);
+      quad('metal',[[c+reach,y,z+.014],[c+reach,y,z-.014],
+        [c+reach,y+1.53,z-.014],[c+reach,y+1.53,z+.014]],iron);
     }
-    for(const h of [.164,1.28])block(c+.169,y+h,0,.046,.033,2.079,iron,'metal');
+    for(const h of [.164,1.28])block(c+reach+.026,y+h,0,.046,.033,2.079,iron,'metal');
+  }
+}
+
+// The end of the 五街 row opposite the 三街 gardens. At the back of
+// the slot two separate windows sit a little out of level. Keep the
+// lower condensers above the bars, with room beneath for a narrow box.
+function fifthEnd({block,quad,ground,windowBay},s,c,front){
+  for(let i=0;i<6;i++){
+    const y=i*pitch;
+    for(const d of [-1,1]){
+      block(c+.071,y,d*.469,.108,2.96,.938,tile);
+      windowBay(c+.127,y+.801+(d>0?.166:0),d*.469,.856,1.53,2,aluminium,2);
+    }
+  }
+  for(const [i,d] of [[0,-1],[0,1],[1,-1],[1,1],[2,1],[3,-1],[3,1],[4,-1]])
+    fan(block,quad,c+.128,pitch*i+(d>0?2.736:2.471),d*.443);
+  const y=ground(...yuePoint(s,c+.32,.41))-s.base;
+  const iron='#595146',bronze='#75634d';
+  block(c+.242,y+.588,.421,.276,.745,.784,iron,'metal');
+  block(c+.394,y+.627,.421,.047,.665,.72,bronze,'metal');
+  block(c+.43,y+.756,.421,.028,.191,.516,'#2675a0','metal');
+  for(const z of [.246,.613,-.476]){
+    const top=z<0?.853:1.048;
+    block(c+.26,y-.261,z,.073,top+.261,.074,bronze,'metal');
+    block(c+.26,y+.368,z,.099,.062,.102,iron,'metal');
+  }
+  block(c+.26,y+.815,-.224,.071,.069,.579,bronze,'metal');
+  // The right-hand leaves swing outwards into the side of the slot.
+  for(const i of [1,2]){
+    const base=i*pitch+.88,span=.342,H=1.055;
+    const at=(r,h)=>[front+.066+r*.8,base+h,-s.well+.074+r*.6];
+    for(const r of [0,span])block(...at(r,0),.036,H,.035,aluminium,'metal');
+    for(const h of [0,H-.037])block(...at(span/2,h),span,.037,.036,aluminium,'metal',-Math.atan2(.6,.8));
+    quad('yueGuard',[at(0,0),at(span,0),at(span,H),at(0,H)],'#99bdb5');
   }
 }
 

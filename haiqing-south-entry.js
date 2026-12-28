@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {slopeLevels,slopeRails,slopeGarden,sixth,uphill} from './haiqing-slope.js';
 import {fitHaiqing} from './haiqing-site.js';
 import {gardenEntry,northEntry} from './haiqing-service.js';
 
@@ -14,6 +15,7 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(sixth(s)||uphill(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
   // North entrances have a nearly level garden. The short flight
   // sits just inside the opening below the tiled lintel.
@@ -44,19 +46,20 @@ export function entryLevels(s,ground){
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
   if(!(x>=-783&&x<=-648&&z>=315.15&&z<=335||
+    x>=-879&&x<=-803&&z>=274&&z<=335||
     x>=-763&&x<=-525&&z>=125&&z<=144)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(gardenEntry).map(q=>{
+    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
     plans.set(sites,cache={ground,entries});
   }
   for(const {s,door,flights,stops,toe,low} of cache.entries){
-    if(Math.abs(x-s.x)>1.52)continue;
+    if(Math.abs(x-s.x)>1.79)continue;
     const u=(x-s.x)*s.fz-(z-s.z)*s.fx,v=(x-s.x)*s.fx+(z-s.z)*s.fz;
-    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach)continue;
+    if(Math.abs(u)>1.270001||v<door-1e-6||v>s.reach+.05)continue;
     const level=h=>Math.max(0,s.base+h-ground(x,z));
     for(const [l,r,h,H] of flights)
       if(v<=r&&r>l)return level(h+(H-h)*(v-l)/(r-l));
@@ -176,6 +179,9 @@ function forecourt(local,s,plan){
 export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
-  forecourt(local,s,plan);
+  if(sixth(s)||uphill(s)){
+    slopeRails(local,s,plan);
+    if(sixth(s))slopeGarden(local,s,plan,post);
+  }else forecourt(local,s,plan);
   return plan;
 }

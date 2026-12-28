@@ -1,10 +1,10 @@
-// Inside Tianhu alongside 1 to 3, then 5 and 6 on the way to the
-// south gate. Both shoulders use the mapped road station and measure
-// offsets towards the garden fence. See docs/horizon-parking.md.
+// Inside Tianhu, each shoulder follows 祈福天湖一街 with positive
+// offsets towards the outer kerb. See docs/horizon-parking.md.
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {east,eastPlaces,eastStation,eastTree,clearedStation} from './horizon-east-bays.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -69,12 +69,12 @@ const westPlaces=[
 export const westGaps=[[110.86,118.39],[122.31,124.44],[140.46,148.12],[176.76,184.34]];
 const south={frame,point:parkPoint,rows:parallelRows,gaps:parkGaps,walkStart:259.36,walkEnd:357.36};
 const west={frame:westFrame,point:westPoint,rows:westRows,gaps:westGaps,walkStart:80.27,walkEnd:207.21};
-const profile=s=>s<222?west:s>=536.37?north:s>485?verge:south;
+const profile=s=>s<222?west:s>=536.37?north:s>400?east:south;
 const parkingStation=(x,z)=>z<330&&x>1324?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
 function station(x,z){
   const q=vergeStation(x,z);
   if(q)return [q[0],-q[1]];
-  return parkingStation(x,z);
+  return eastStation(x,z)||parkingStation(x,z);
 }
 
 export function parkLift(x,z,ground){
@@ -113,8 +113,8 @@ export function parkCut(x,z,i){
 export function parkClears({x,z,k}){
   if(k>2)return false;
   if(westCourtClear(x,z))return true;
-  // The new walk has no parking row. Its planting clearance belongs
-  // to onShoreWalk, preserving the street item order used by vehicles.
+  // The walk opposite the eastern bays is cleared by onShoreWalk.
+  if(clearedStation(x,z)!=null)return true;
   const p=parkingStation(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
@@ -138,23 +138,25 @@ export function southParking(D){
     return row;
   }
   const cars=places.map(vehicle),westCars=westPlaces.map(vehicle),northCars=northPlaces.map(vehicle);
-  const items=[];
+  const eastCars=eastPlaces.map(vehicle),items=[];
   for(const row of D.items){
     const [x,z,k]=row;
+    const trunk=k<=1&&eastTree(x/10,z/10);
+    if(trunk){items.push(trunk);continue}
     // Move this trunk to the grass beside the short walk at 11座.
     // Keep the row so subsequent parked-car seeds do not change.
     if(k===0&&x===14399&&z===2990)items.push([14376,2981,k,row[3]]);
     else if(k>1||!parkClears({x:x/10,z:z/10,k}))items.push(row);
   }
-  items.push(...cars,...westCars,...northCars);
-  return {...D,items,tianhuPark:{cars,westCars,northCars,paint}};
+  items.push(...cars,...westCars,...northCars,...eastCars);
+  return {...D,items,tianhuPark:{cars,westCars,northCars,eastCars,paint}};
 }
 
 export function parkSurface(W){
   strips(W,south);
   strips(W,west);
   strips(W,north);
-  strips(W,verge);
+  strips(W,east);
 }
 function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
   const parkPoint=(s,t)=>frame.point(s,-t);

@@ -6,6 +6,7 @@ import {circle,outer} from '../../shan-star-plan.js';
 import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
+import {frameRings} from '../../qianse-frames.js';
 import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
 import {sailSections} from '../../lake-sails.js';
@@ -83,6 +84,7 @@ function sitePlans(){
     add('pad',oval(x,z,w,d));
     add(model===tortoise?'tortoise':'rabbit',oval(x,z,w*.59,d*.6));
   }
+  for(const ring of frameRings)add('shelter',ring);
   return details;
 }
 

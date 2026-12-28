@@ -4,6 +4,7 @@ import {dquPlants} from './dqu-plants.js';
 import {wallSeed} from './architecture.js';
 import {northEntry} from './haiqing-service.js';
 import {address,gardenScreen} from './haiqing-north.js';
+import {sixth} from './haiqing-slope.js';
 import {gardenGate} from './haiqing-south-entry.js';
 
 const paint='#efeee7',trim='#d1cec3',rim='#bbb5a7',alloy='#d6d6cd',iron='#423d36';
@@ -23,6 +24,12 @@ function doorway({block,quad,windowBay},s,{door:v,sill:h}){
   }
   block(1.842,h+1.18,v+.102,.211,.394,.182,iron,'metal');
   block(1.842,h+1.325,v+.212,.146,.071,.045,'#68918c','white');
+  if(sixth(s)){
+    // A transom above the sunken vestibule keeps the door leaves at
+    // the normal height on these high foundations.
+    for(let i=-1;i<=1;i++)block(i*1.069,h+2.381,v+.141,1.019,lintel-h-2.476,.055,'#576561','foyer');
+    block(0,h+2.298,v+.191,3.344,.092,.071,alloy,'metal');
+  }
   // A circular ornament within a two-bar iron transom.
   address(quad,s,lintel);
   const at=(x,y)=>[x,lintel-.258+y,b+.281];
@@ -139,16 +146,27 @@ export function gardenFront(local,s){
   doorway(local,s,plan);
   const {block,windowBay}=local;
   const a=s.width/2,b=s.depth/2,span=a-s.half,north=northEntry(s);
-  const paired=north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
+  const paired=sixth(s)||north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
   for(const t of [-1,1]){
     const x=t*(s.half+w*.5+.214);
     const lower=plan.terrace+.105;
     balcony(local,s,t,x,w,lower);
     if(paired){
-      for(const f of [.602,.851])chamfer(local,s,t,s.half+span*f,span*.2);
+      if(sixth(s))for(const f of [.578,.893])chamfer(local,s,t,s.half+span*f,span*.185);
+      else for(const f of [.602,.851])chamfer(local,s,t,s.half+span*f,span*.2);
     }else if(north&&s.index===7){
       chamfer(local,s,t,a-1.386,2.385);
     }else chamfer(local,s,t,s.half+w*1.358+.224,w*.611);
+    if(sixth(s)){
+      // Condensers fill the narrow wall between the two canted stacks.
+      const u=t*(s.half+span*.7355);
+      for(let j=1;j<6;j++){
+        const h=j*2.95+1.781;
+        block(u,h-.081,b+.218,.976,.081,.448,rim);
+        if((s.index+j+t)%7)local.fits.push([3,...local.point(u,h+.35,b+.01),
+          Math.atan2(s.fx,s.fz),1,1,[.873,.867,.805]]);
+      }
+    }
     if(north)gardenScreen(local,s,t,x,w,plan);
     for(let i=0;i<6;i++){
       const y=i*2.95;

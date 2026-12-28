@@ -1,6 +1,7 @@
-// The west shoulder of 祈福天湖一街 from the portico of 1座 to the
-// two parked shuttles. The wire supports turn back towards the road.
+// Wire fences beside the eastern and western shoulders of 祈福天湖一街.
+// The angled supports turn back towards the road.
 import {westPoint} from './horizon-parking.js';
+import {eastPoint} from './horizon-east-bays.js';
 
 function covers({buf,ground}){
   const top=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -17,21 +18,18 @@ function covers({buf,ground}){
     for(const u of [-.49,.49])plate(u-.027,-.156,.054,.312,.165,[.042,.047,.049]);
   }
 }
-export function westFence(W,items){
-  const {box,ground,buf,solid,beam,V}=W;
-  covers(W);
+function wireRun({box,ground,buf,solid,beam,V},point,start,end,t,n,post='#7f8175',arm='#979587'){
   const pos=(d,t,h)=>{
-    const [x,z]=westPoint(d,t);
+    const [x,z]=point(d,t);
     return [x,ground(x,z)+h,z];
   };
   const line=(p,q,w,c)=>beam('metal',V(...p),V(...q),w,w,c);
   // Keep the angle brackets distinct from the long wire runs. Each
   // wire is one double-sided strip to avoid many tiny cylinders.
-  const start=94.23,end=186.44,t=5.77,n=36;
   for(let i=0;i<=n;i++){
     const s=start+(end-start)*i/n,[x,y,z]=pos(s,t,-.14);
-    box('metal',x,y,z,.052,1.896,.052,'#7f8175');
-    line(pos(s,t,1.733),pos(s,t-.246,2.109),.043,'#979587');
+    box('metal',x,y,z,.052,1.896,.052,post);
+    line(pos(s,t,1.733),pos(s,t-.246,2.109),.043,arm);
     if(i===n)break;
     const d=start+(end-start)*(i+1)/n,[X,,Z]=pos(d,t,0);
     const length=Math.hypot(X-x,Z-z),a=Math.atan2(z-Z,X-x);
@@ -47,6 +45,13 @@ export function westFence(W,items){
       wire(pos(u,t,.24),pos(u,t,1.731),pos(u+.011,t,1.731),pos(u+.011,t,.24));
     }
   }
+}
+export function eastFence(W){
+  wireRun(W,eastPoint,411.25,484.65,5.676,23,'#30433d','#414c44');
+}
+export function westFence(W,items){
+  covers(W);
+  wireRun(W,westPoint,94.23,186.44,5.77,36);
   for(let s=77;s<191;s+=.751){
     if(Math.abs(s-157.47)<1.1||Math.abs(s-175.16)<1.36||Math.abs(s-119.05)<.67)continue;
     const [x,z]=westPoint(s,5.489);

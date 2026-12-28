@@ -8,7 +8,7 @@ import {makeShanFifth} from '../shan-fifth.js';
 import {fifthLine,fifthClear,fifthZ} from '../shan-fifth-plan.js';
 import {shanSites} from '../shan-site.js';
 import {shanBlocked,shanGardens} from '../shan-gardens.js';
-import {shanShade} from '../shan-parking.js';
+import {shanCars,shanShade} from '../shan-parking.js';
 import {yuePoint} from '../yue-site.js';
 
 W.setData(data);W.prepRoads();
@@ -105,5 +105,38 @@ test('The brick and grass strips follow both generated meshes and keep the light
     }
     assert.ok(b.ni-start>220&&north>50&&south>50);
     assert.equal(W.mats.shanFifth.map.image.data.length,264*288*4);
+  }
+});
+
+test('Two glazed stacks frame the split service windows, staggered condensers and cabinet in both views',()=>{
+  const site=shanSites[14],a=site.x+site.width/2,c=a-site.cut;
+  assert.equal(site.source,5442);
+  for(const compact of [true,false]){
+    const {boxes,walls,plants,mesh}=render(compact);
+    const stacks=boxes.filter(([,x,,,w,h,d])=>x>c&&x<a&&d===.822&&h>17);
+    assert.equal(stacks.length,2);
+    for(const [,x,y,z,w,h,d] of stacks){
+      assert.ok(Math.abs(z-site.z)-d/2>.94&&x+w/2<a-1.2&&x-w/2>c+.32);
+      for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2])inside(x+dx,z+dz);
+      assert.ok(walls.some(([X,Z,U,V])=>Math.abs(X-x-w/2)<1e-6&&Math.abs(V-Z)>.82));
+    }
+    const units=boxes.filter(([,x,,,w,h])=>w===.384&&h===.532&&x>c&&x<c+.5);
+    assert.equal(units.length,8);
+    for(const [,x,y,z] of units)assert.ok(Math.abs(z-site.z)+.361<.94);
+    assert.ok(Math.abs(units[0][2]-units[1][2])>.25);
+    assert.equal(mesh.yueGuard.nv,8);
+    const [plate]=boxes.filter(([,x,,,w,h,d])=>x>c&&w===.028&&h===.191&&d===.516);
+    const [,x,y,z]=plate;
+    assert.ok(z>site.z&&x<c+.5&&Math.abs(y-W.ground(x,z)-.756)<.05);
+    assert.equal(boxes.filter(([m,x,,,w])=>m==='white'&&x===-1200.43&&w===.194).length,3);
+    const row=shanCars().filter(t=>Math.abs(t.x+1195)<1&&t.z>76&&t.z<97);
+    assert.deepEqual(row.map(t=>t.parkModel),[2,0,3,0,1]);
+    assert.equal(row.filter(t=>t.samplePaint).length,3);
+    const shrubs=plants.filter(t=>t.k===2&&Math.abs(t.z-site.z)<4);
+    assert.equal(shrubs.length,11);
+    for(const t of row){
+      assert.ok(Math.sin(t.s)>.99);
+      for(const p of shrubs)assert.ok(t.x-2.6>p.x+p.s);
+    }
   }
 });
