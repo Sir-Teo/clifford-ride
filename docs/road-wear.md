@@ -33,8 +33,8 @@ The prepared map has 1,115 centre lines, totalling 252.2 km including the surrou
 | Surface | Lines | Treatment |
 | --- | ---: | --- |
 | Asphalt | 217 | 40 motorway, trunk and primary sections use a cooler grey. 177 avenue and connecting sections have a lighter base. Both show long, offset paving runs and faint seams. |
-| Concrete | 722 | 303 general streets, 413 service streets, 学院路, four 福怡路 sections and the separately modelled 18th Street. Narrow service lanes have a single pair of worn tyre paths. Slab changes, transverse brush marks and darker broken lips fade into the distance. |
-| Paths | 176 | 23 cycleways, 118 footways, 16 paths, seven stair lines and 12 tracks use five tints. Narrow edging courses turn with the route. Steps retain their mapped slope. |
+| Concrete | 721 | 303 general streets, 412 service streets, 学院路, four 福怡路 sections and the separately modelled 18th Street. Narrow service lanes have a single pair of worn tyre paths. Slab changes, transverse brush marks and darker broken lips fade into the distance. |
+| Paths | 177 | 23 cycleways, 119 footways, 16 paths, seven stair lines and 12 tracks use five tints. Narrow edging courses turn with the route. Steps retain their mapped slope. |
 
 ### What the images support
 

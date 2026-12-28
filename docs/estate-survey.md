@@ -20,6 +20,8 @@ At [青怡六街](qifu-crossing.md) compare the [guardhouse](qingyi-sixth.md) an
 
 Inside those groups, compare the [clubhouse and roundabout](haiqing-hall.md), [gold fish and residential entrances](haiqing-entries.md), [parking along the wave court](haiqing-parking.md), [east path at 翠怡居](cuiyi-east.md) and [lakeside passage](lakeview-passage.md).
 
+The later passes include [the garden walk behind 海晴居](haiqing-walk.md), [details at two kindergarten gates on 倚湖路](lakeside-kindergarten.md#two-gates-beside-the-bend), [the four 康怡居 approaches](kangyi-side-parking.md), [the three 绿怡 streets](luyi-streets.md) and [the D区 entrances on 十七街 and 十八街](dqu-courts.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.
@@ -30,7 +32,7 @@ The review covered 19,493 distinct Baidu panorama previews from the survey area,
 | Scene roofs | 5,377 | 4,294 | 1,083 |
 | Source footprints | 5,785 | 4,219 | 1,566 |
 
-The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,145 roof groups and overhead views for the other 232. The two-dimensional map has a separate set of 5,518 selectable outlines, including individual units and shop fronts that can share a roof.
+The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,147 roof groups and overhead views for the other 230. The two-dimensional map has a separate set of 5,518 selectable outlines, including individual units and shop fronts that can share a roof.
 
 ## Checking the road and facade pass
 
@@ -38,7 +40,7 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 - [The logistics entrance](freight-gate.md) connects the [loading bays](loading-fronts.md), [C building and shed](logistics-shed.md) and [roof parking](warehouse-west.md). The [yard profile](warehouse-grade.md) records the changes to the hill and checks the neighbouring roads.
 - [The east bank lookout](lake-lookout.md), [shore planting](lake-view.md) and [causeway approaches](crossing-grade.md) follow the walk from the boat landing to 环湖北路.
 - [Road relief and lake access](road-relief.md) describes the terrain checks on all 1,115 lines, the eleven tight bends, the two reservoir approaches and the climb through the trees beside 祈福湖.
-- [Street finishes](road-wear.md#street-and-footway-finishes-across-the-map) covers 1,115 prepared lines, including 176 path ribbons. Surface wear is representative. Road alignment, legal direction and collision geometry are unchanged.
+- [Street finishes](road-wear.md#street-and-footway-finishes-across-the-map) covers 1,115 prepared lines, including 177 path ribbons. Surface wear is representative. Road alignment, legal direction and collision geometry are unchanged.
 - [Windows and sills](facade-detail.md) describes which window sheets and glass materials changed. A building can use several finishes. The number of materials that touch a roof cannot be summed to count buildings.
 - [青怡路](qingyi-circle.md) records two turning circles, the kettle fountain, radial parking and the apartment ends. Local photos and overheads fill a gap in the panorama survey. [View the kettle](../index.html#survey/-291/-238.2/280/7/47/1.75).
 - [The terrace walkthrough](bilibili-references.md#terraced-houses) shows why the arched openings have deep reveals, a solid parapet and an adjacent service recess. [View a compact terrace row](../index.html?quality=compact#survey/1014.309/-127.3/171.071/11/59/2.37).
@@ -85,6 +87,8 @@ QUALITY=full node tools/estate-rides.cjs > dist/estate/rides-full.json
 Use `SELECT='^(457|470|599|713)$'` for a smaller set. The checker compares every selected line to the local index before reporting. It loads the actual collision geometry, switches off moving traffic and steers along the right-hand side using the bike's movement routine. It checks one direction at a time, including reverse runs on one-way lines for clearance only. Each run starts and finishes about a metre inside the end of the line. This test does not exercise every turn into another street.
 
 The first complete run after adjusting the boat landing finished 542 of 556 directions on the initial line in each graphics mode. For the other 14, the checker tried again using the same lateral adjustment as map placement. All 14 completed in both modes. These include the two lanes separated by the booth on 学院路. The JSON retains the first stopping position, nearby objects and the retry separately so a successful detour still flags the original obstruction.
+
+After the garden and parking corrections, 553 of 556 directions cleared the first line in each mode. The remaining three completed on a second line. The booth divides both directions of 学院路 (192). The other obstruction lies on the hospital drive (610). The game boundary includes that drive, but its use as a public residential road has not been established. It stayed unchanged.
 
 The separate [map approach rides](map-approaches.md) leave traffic running. Fleet placement and turns use their own random sequence, starting at the traffic state of build `0a7884a` in each mode. Adding a hedge or changing a parked car can no longer change which moving car enters a distant junction.
 

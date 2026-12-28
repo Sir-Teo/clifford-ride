@@ -1,6 +1,7 @@
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
 import * as world from '../../world.js';
+import {walkLinks} from '../../haiqing-walk.js';
 import {parkRoute,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
 import {sailSections} from '../../lake-sails.js';
@@ -14,6 +15,8 @@ import {eastPlans} from '../../lakeview-east-plan.js';
 import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
+import {dquSiteIndex} from '../../dqu-site.js';
+import {archCourt} from '../../dqu-courts.js';
 import {mapPlaces} from '../../navigation.js';
 import {landmarkGroups,landmarkLook} from '../../photo-views.js';
 import {mapEye} from '../../explore-photos.js';
@@ -78,7 +81,10 @@ export function snapshot(){
   const h=D.terrain.h, grades=[];
   for(let i=0;i<H.length;i++)if(H[i]!==Math.fround(h[i]/20))grades.push(i,H[i]);
   const buildings=[],floorsByRoof=[],plans=mapPlans(world);
-  for(const [id,[,floors,,name,ring]] of plans.entries()){
+  const courts=new Set();
+  for(const [building,site] of dquSiteIndex(D,world))if(archCourt(site))courts.add(building);
+  for(const [id,building] of plans.entries()){
+    const [,levels,,name,ring]=building,floors=courts.has(building)?3:levels;
     floorsByRoof.push(floors);
     if(!name)continue;
     const half=ring.length/2;
@@ -115,6 +121,7 @@ export function snapshot(){
   // Paths have rounded ends. Keep the bike inside the north railing
   // and carry the south end across the kerb to the South Lake Road lane.
   walks.push({n:'双帆亭步道',w:3,c:8,p:[[384,869.8],[384,801.345]]});
+  if(D.haiqingWalk)walks.push(...walkLinks());
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

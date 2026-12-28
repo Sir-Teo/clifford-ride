@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {firstPlant} from '../luyi-streets.js';
 import {luyiSiteIndex} from '../luyi-site.js';
 import {terraceDoorIndex} from '../terrace-doors.js';
 import d from '../data/world.json' with {type:'json'};
@@ -55,15 +56,15 @@ test('door bays clear the kerbs and adjacent outlines, including shared side wal
     doors.push(e);
   }
   assert.equal(party,582);
-  assert.equal(rear,43);
-  const removed=d.items.filter(([X,Z,k])=>index.blocksItem({x:X/10,z:Z/10,k}));
+  assert.equal(rear,36);
+  const removed=d.items.filter(([X,Z,k])=>index.blocksItem(firstPlant({x:X/10,z:Z/10,k})));
   assert.deepEqual(removed.map(t=>t[2]),[2,2,2,2,2,2]);
 });
 
 test('the longer front walks meet the kerb between existing trees and shrubs',()=>{
   const walks=[];
   const items=d.items.filter(([x,z])=>x>-1300&&x<1100&&z>-2600&&z<900)
-    .map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(o=>!index.blocksItem(o));
+    .map(([x,z,k])=>firstPlant({x:x/10,z:z/10,k})).filter(o=>!index.blocksItem(o));
   for(const s of index.values()){
     const e=s.door;
     if(!e.walk)continue;
@@ -89,5 +90,5 @@ test('the longer front walks meet the kerb between existing trees and shrubs',()
     }
     walks.push(...line);
   }
-  assert.equal([...index.values()].filter(s=>s.door.walk).length,187);
+  assert.equal([...index.values()].filter(s=>s.door.walk).length,197);
 });

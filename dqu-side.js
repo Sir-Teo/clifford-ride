@@ -1,10 +1,10 @@
 // Exposed service gables. The joint lines, pipe offsets, dark vents and paired
 // condenser ledges follow the Sixteenth Street view in docs/dqu-site.md.
-export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin}){
+export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4){
   if(edge.kind!=='side')return;
   const {x,z,dx,dz,length:L}=edge,n=[-dz,0,dx],up=[0,1,0],down=[0,-1,0];
   const point=(u,y,d=0)=>[x+dx*u-dz*d,y,z+dz*u+dx*d];
-  const r=rng(bi*197+(dz>0?13:47)),roof=base+12.4,cap=base+13.13;
+  const r=rng(bi*197+(dz>0?13:47)),roof=base+3.1*floors,cap=roof+.73;
   const at=m=>buf(m,x+dx*L/2,z+dz*L/2);
   const plaster=at('plain'),metal=at('metal'),glass=at('foyer'),white=at('white');
   const wall=lin(r()<.5?'#eeeae1':'#e9e8e0'),slab=lin('#b8b6a8'),dirty=lin('#7b796d');
@@ -39,7 +39,7 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin}){
   plaster.quad(point(0,cap),point(L,cap),point(L,cap-.009,-.18),point(0,cap-.009,-.18),
     up,uv,slab);
   face(plaster,0,L,cap-.065,cap,.018,slab);
-  for(let f=0;f<4;f++){
+  for(let f=0;f<floors;f++){
     const y=base+.94+3.1*f;
     face(plaster,0,L,y,y+.022,.016,dirty);
   }
@@ -66,7 +66,7 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin}){
     fits.push([3,X,Y,Z,Math.atan2(-dz,dx),1,1,r()<.4?[.74,.72,.63]:[.91,.9,.86]]);
   }
   const A=L*.443,B=L*.587;
-  for(let f=0;f<4;f++){
+  for(let f=0;f<floors;f++){
     const y=base+f*3.1;
     // Rain marks fan out under the ledge before fading into the plaster.
     const foot=Math.max(lo+.13,y-1.08-r()*.5);
@@ -95,8 +95,8 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin}){
     shelf(L*.127,base+2.02,1.62,.055,.46);
   }
   if(r()<.7){
-    vent(L*.855,base+10.29,1.34,1.15);
-    shelf(L*.855,base+10.29,1.36,.12,.26);
+    vent(L*.855,roof-2.11,1.34,1.15);
+    shelf(L*.855,roof-2.11,1.36,.12,.26);
   }
 
   // Hexagonal pipe with two mitred turns into the service valve.
@@ -118,7 +118,7 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin}){
   const lid=bends.at(-1);
   metal.quad(lid[3],lid[2],lid[1],lid[0],up,uv,light);
   metal.quad(lid[0],lid[5],lid[4],lid[3],up,uv,light);
-  for(const h of [base+.93,base+3.8,base+7,base+10.2,roof+.34]){
+  for(const h of [base+.93,base+3.8,base+7,...(floors>3?[base+10.2]:[]),roof+.34]){
     face(metal,s-.078,s+.078,h,h+.05,.154,steel);
     face(metal,s-.135,s-.04,h,h+.05,.047,steel);
   }

@@ -163,6 +163,7 @@ import {gateRoundabout} from './gate-roundabout.js';
 import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
+import {diewuPools} from './diewu-pools.js';
 const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W,PI=Math.PI,C=c=>typeof c==='string'?lin(c):c;
 let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3();
 const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
@@ -279,7 +280,6 @@ function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0
 // white picket fence with rounded heads
 function picket(P){for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(L/.34),ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(roadGap(x,z)<.5||inBld(x,z))continue;const y=ground(x,z);box('plain',x,y-.1,z,.15,1.02,.05,WH,ry);box('plain',x,y+.92,z,.09,.07,.05,WH,ry);for(const h of[.25,.7])box('plain',x,y+h,z,.36,.08,.04,WH,ry)}walls.push([...a,...b])}}
 const SPH=new T.SphereGeometry(1,14,9),blob=(x,y,z,s,c,ry=0,rz=0)=>put('plain',SPH,at(x,y,z,ry,0,rz,s),c);
-const butterfly=(x,z,ry,c)=>{const y=ground(x,z),q=Math.cos(ry),t=Math.sin(ry);cyl('plain',x,y-.3,z,.42,1.1,'#d9c3a0',12);blob(x,y+1.2,z,[.42,.42,.42],WH);for(const s of[-1,1]){blob(x+q*s*.44,y+2.08,z-t*s*.44,[.5,.3,.05],c,ry,s*.75);blob(x+q*s*.32,y+1.68,z-t*s*.32,[.32,.22,.05],[c[0]*.8,c[1]*.9,c[2]],ry,-s*.45)}blob(x,y+1.8,z,[.06,.36,.06],DK,ry);solid(x,z,.9,.9)};
 // pools, channel and ornaments of the garden zones: outlines from aerial pictures, looks from photographs
 function gardens(){
   if(!W.D.haiqing){
@@ -295,11 +295,8 @@ function gardens(){
   patch(-211,492,-175,517,10,(g,w,h)=>{g.beginPath();g.roundRect(.3,.3,w-.6,h-.6,5);g.fillStyle='#d2ab93';g.fill();g.clip();g.strokeStyle='rgba(120,80,60,.35)';g.lineWidth=.05;for(let i=0;i<w;i+=.8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke()}for(let i=0;i<h;i+=.8){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,h,5000,.05)});
   {const y=pond([[-206,497],[-198,498.5],[-190,497],[-181,497],[-180,503],[-187,508],[-192,513],[-199,511],[-204,504]],{c:'#ddc6ae'});for(let i=0;i<9;i++)blob(-196+i*1.1,y+.2,497.4+Math.sin(i*2)*.35,[.8,.5+.2*(i%3),.6],[.62,.47,.34],i);for(let i=0;i<4;i++){const x=-207.5,z=500+i*2.3,g=ground(x,z);box('white',x,g+.35,z,1.3,.07,.55,WH);box('white',x-.6,g+.4,z,.07,.6,.55,WH,0,0,.3)}}
   picket([[-211.5,491.5],[-174.5,491.5],[-174.5,517.5],[-211.5,517.5],[-211.5,491.5]]);
-  // 蝶舞轩: two small basins, butterflies on globes and a stone screen
-  for(const[a,b,s]of[[-324.6,-319.2,-1],[-306.8,-301.4,1]]){pond([[a,384],[b,384],[b,397.5],[a,397.5]],{sharp:1,c:'#d8c6a4'});const e=s<0?b+.9:a-.9;for(let i=0;i<3;i++)butterfly(e,386.5+i*5.4,s*.35,[[.93,.72,.3],[.35,.62,.8],[.9,.55,.6]][(i+(s>0))%3]);
-    // Keep both stone screens and their collision faces north of 蝶舞七街.
-    const x=(a+b)/2,z=398.5,y=ground(x,z);for(const k of[-2.4,0,2.4]){box('plain',x+k,y-.4,z,.6,4,.6,'#d9c8a6')}box('plain',x,y+3.5,z,6,.45,.9,'#e2d3b4');for(const k of[-1.2,1.2]){box('metal',x+k,y+.2,z,1.7,3.2,.06,'#6d6353');for(let j=0;j<4;j++)put('metal',new T.TorusGeometry(.22+.16*j,.025,5,20),at(x+k,y+2,z+.05),'#b8a06a')}solid(x,z,6,.9);
-    const w=y+.1;cyl('white',x,w-.2,392,.28,1,WH,12);cyl('white',x,w+.8,392,.3,.45,WH,20,1.05)}}
+  diewuPools({ground,pond,box,cyl,put,at,solid});
+}
 // round fountain: rim, water, stacked bowls and spray
 let spray;function fountain(x,z,R,tiers=3){const y=ground(x,z)+.1;put('plain',new T.TorusGeometry(R,.32,8,40).rotateX(PI/2),at(x,y+.38,z),'#ddd6c8');put('plain',new T.CylinderGeometry(R,R,.7,40,1,true),at(x,y+.1,z),'#cfc7b7');const g=new T.CircleGeometry(R-.1,40).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*R/4,u.getY(i)*R/4);water(g,x,y+.32,z);for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI;walls.push([x+Math.cos(a)*R,z+Math.sin(a)*R,x+Math.cos(b)*R,z+Math.sin(b)*R])}
   let h=y+.3;for(let i=0;i<tiers;i++){const r=R*(.42-.12*i);cyl('plain',x,h,z,.32-.06*i,1.05,'#e3dccd',12);h+=1;cyl('plain',x,h,z,r*.45,.32,'#e9e2d4',24,r)}
@@ -1041,6 +1038,7 @@ export function compactSite(scene){
 // courtyard with the lighter renderer. Other roofs come from compact.json.
 export function compactLandmarks(scene){
   S=scene;
+  diewuPools({ground,pond,box,cyl,put,at,solid},true);
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,
     {...o,pixelsPerMetre:(o?.gateNotice||o?.streetPlate)?155:Math.min(44,800/w)});
   makeGarden(true);

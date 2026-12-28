@@ -15,7 +15,7 @@ const raw=Float32Array.from(data.terrain.h,h=>h/20),H=raw.slice();
 const bays=[...parkingGrade(W.D,{...W.terr,H},W.box)];
 
 test('hill parking corrections stay local and reject different street and terrain data',()=>{
-  assert.equal(bays.length,59);
+  assert.equal(bays.length,60);
   assert.equal(H.filter((h,i)=>h!==raw[i]).length,194);
   const other=raw.slice(),terrain={...W.terr,H:other};
   const roads=data.roads.map(r=>[...r.slice(0,5),r[5].concat(1)]);

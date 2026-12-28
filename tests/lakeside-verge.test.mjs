@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as W from '../world.js';
+import {Vector3} from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import {gatePoint} from '../lakeside-site.js';
+import {sidePoint,lakesideVerge,sideLot,yihuBend} from '../lakeside-verge.js';
+import {segmentDistance} from '../navigation.js';
+
+W.setData(data);
+W.prepRoads();
+const {D,roads}=W,estate=W.pts(D.estate[0]);
+const boxes=[],walls=[],solids=[],signs=[],balls=[],mesh={userData:{}};
+const items=lakesideVerge({...W,walls,V:(...a)=>new Vector3(...a),buf:()=>new W.Buf(),
+  solid:(...p)=>solids.push(p),sign:(...p)=>signs.push(p),box:(...p)=>boxes.push(p),
+  ball:(...p)=>balls.push(p),beam(){},patch:()=>mesh,cyl(){}});
+const cars=D.items.filter(t=>t[2]===4);
+
+test('the kindergarten and 7座 parking rows leave a continuous riding lane',()=>{
+  assert.equal(yihuBend(D,new Set()),D);
+  assert.equal(D.yihuBend.size,9);
+  assert.equal(D.yihuParallel.length,5);
+  const row=[...D.yihuBend].map(([a,b,h])=>{
+    const car=cars.find(([x,z])=>x===a&&z===b);
+    assert.ok(Math.abs(Math.sin((car[3]-h)/100))<.01);
+    return car;
+  });
+  for(const [X,Z,,A] of [...row,...D.yihuParallel]){
+    const a=A/100;
+    for(const i of [-1,0,1])for(const j of [-1,1]){
+      const x=X/10+2.49*i*Math.sin(a)+j*Math.cos(a),z=Z/10+2.49*i*Math.cos(a)-j*Math.sin(a);
+      assert.ok(W.inside(estate,x,z));
+      assert.ok(W.roadGap(x,z)>-1.13,[X,Z,x,z].join());
+      for(const b of D.buildings.slice(1124,1132))assert.ok(!W.inside(W.pts(b[4]),x,z));
+    }
+  }
+});
+
+test('the west bend by 1座 is free of generated cars and bay paint',()=>{
+  for(const [x,z] of [...cars,...D.bays])
+    assert.ok(x<1234||x>1343||z<8802||z>9103);
+  assert.equal(signs.filter(s=>s[1]<130).length,2);
+  assert.equal(balls.length,9);
+  for(const [x,z] of solids)assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>0,[x,z].join());
+  for(const [,x,y,z,w,h,d] of boxes)assert.ok(W.inside(estate,x,z)&&Number.isFinite(y)&&w*h*d>0);
+});
+
+test('both gates and the fenced scooter entrance have a clear centre, including the kerbs',()=>{
+  const cut=W.kerbCuts(D.bays);
+  for(const [fn,u,begin,end] of [[gatePoint,0,0,7.5],[sidePoint,0,0,10],[sidePoint,-7.93,0,14]]){
+    let crossed=false;
+    for(let t=begin;t<end;t+=.1){
+      const [x,z]=fn(u,t);
+      for(const [a,b,w,d] of solids)assert.ok(Math.hypot(x-a,z-b)>Math.min(w,d)/2+.7);
+      for(const [a,b,c,d] of walls)assert.ok(segmentDistance(x,z,[a,b],[c,d])>.8);
+      if(Math.abs(W.roadGap(x,z))<.1){
+        assert.ok(cut(x,z,roads[19],.01),[x,z].join());
+        crossed=true;
+      }
+    }
+    assert.ok(crossed);
+  }
+});
+
+test('all 15 scooters fit their paved court and the two-way gate stays open',()=>{
+  assert.equal(items.length,15);
+  for(const {x,z,k} of items){
+    assert.equal(k,5);
+    assert.ok(sideLot(x,z)&&mesh.userData.parkingSurface(x,z));
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>2);
+    for(const [a,b,c,d] of walls)assert.ok(segmentDistance(x,z,[a,b],[c,d])>.84);
+    assert.ok(Math.hypot(x-sidePoint(-7.93,11)[0],z-sidePoint(-7.93,11)[1])>3);
+  }
+});

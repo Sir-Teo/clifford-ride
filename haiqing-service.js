@@ -9,7 +9,9 @@ const rows=new Map([
   [472,[37,38,39,40]]
 ]);
 export const westHaiqing=s=>!!rows.get(s.lane?.i)?.includes(s.index);
-export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s);
+export const byGardenWalk=s=>s.lane?.i===468&&s.index>=41&&s.index<=45||
+  s.lane?.i===459&&s.index>=52&&s.index<=56;
+export const detailedHaiqing=s=>s.lane?.i===469||westHaiqing(s)||byGardenWalk(s);
 
 // Only the outer ends are exposed enough to resolve these details.
 // The party-facing utility wells retain the simple inset treatment.

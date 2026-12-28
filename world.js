@@ -21,6 +21,9 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
+import {firstStreet,tenthCut} from './luyi-streets.js';
+import {dquCourts,dquApron,archCourt} from './dqu-courts.js';
 import {street599,seventeenCut} from './cuiyi-seventeen.js';
 import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
 import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
@@ -34,6 +37,7 @@ import {clubhouseBands} from './haiqing-drive.js';
 import {haiqingWestParking,haiqingWestPavers} from './haiqing-west-parking.js';
 import {haiqingParking,haiqingAprons} from './haiqing-parking.js';
 import {haiqingGrade} from './haiqing-grade.js';
+import {kangyiSideParking} from './kangyi-side-parking.js';
 import {kangyiParking} from './kangyi-parking.js';
 import {logisticsSite,logisticsTop} from './logistics-shed.js';
 import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
@@ -97,6 +101,7 @@ import {hospitalSite} from './hospital-courts.js';
 import {vehicleYardModel} from './vehicle-yard.js';
 import {lakeStreetModel} from './lake-street.js';
 import {xiaofengModel,xiaofengTerraces} from './xiaofeng-site.js';
+import {sideCut,yihuBend} from './lakeside-verge.js';
 import {lakesideModel,lakeTerraces} from './lakeside-site.js';
 import {eastCourtModel} from './east-court.js';
 import {crescentModel,crescentCuts} from './crescent-club.js';
@@ -217,8 +222,12 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=qifuCrossingPlan(D,gradedBays);
   D=avenueApproach(D);
   D=kangyiParking(D,gradedBays);
+  D=kangyiSideParking(D,gradedBays);
   D=haiqingParking(D,gradedBays);
   D=haiqingWestParking(D,gradedBays);
+  D=dquCourts(D);
+  D=haiqingWalk(D,gradedBays);
+  D=yihuBend(D,gradedBays);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
@@ -774,18 +783,19 @@ export function prepRoads(overlay=junctions){
   roads.length = 0;
   D.roads.forEach((r, i) => {
     const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
-    const raw=pts(i===576&&D.cuiyiEast?path576(line):i===599?street599(line):line);
+    const raw=pts(i===576&&D.cuiyiEast?path576(line):i===599?street599(line):i===585?firstStreet(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
       raw.push(...D.yuxian.apron);
-    const p = r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw;
+    const walk=i===467&&D.haiqingWalk;
+    const p = walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw;
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
     }
     const n=D.hujing&&i===622&&!r[4]&&r[5].join()==='1214,8701,1173,8493,1154,892'?'湖景路':r[4];
-    roads.push({i,c:r[0],w:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
+    roads.push({i,c:walk?9:r[0],w:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
   });
   if(tunnel)for(const i of [267,291]){
     roads[i].ramp=true;
@@ -875,9 +885,12 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
     if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
-    if(seventeenCut(x,z,r.i))return true;
+    if(seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
+    if(D.dquCourts&&dquApron(x,z,r.i))return true;
     if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.avenueApproach&&avenueCut(x,z,r.i))return true;
@@ -1051,7 +1064,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.lakeside?[[6886,7122]]:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668],[-1840,-6781],[-1841,-6953]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};
@@ -1070,6 +1083,12 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(D.haiqingWestPavers?.has(bay))haiqingWestPavers(bay,corners,buf,mats);
+  }
+  if(D.haiqingWalk)for(const link of walkLinks()){
+    const L=[0],p=link.p;
+    for(let j=1;j<p.length;j++)L.push(L[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));
+    const h=link.w/2;
+    ribbon('pave',{...link,L,len:L.at(-1)},[[-h,tints.foot],[h,tints.foot]],.084,.4);
   }
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,[m,finish]=streetFinish(r);
@@ -1166,8 +1185,8 @@ export function makeBuildings(){
     if(dHomes.skipped.has(D.buildings[bi]))return;
     const dqu=dHomes.get(D.buildings[bi]);
     if(dqu){
-      const {p,members,base}=dqu;
-      tops.push({p,members,st,name,floors:4,lo:base,top:base+13.13,dqu});
+      const {p,members,base}=dqu,arches=archCourt(dqu);
+      tops.push({p,members,st,name,floors:arches?3:4,lo:base,top:base+(arches?10.03:13.13),dqu});
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
       dquBuilding(dqu,{bi,lo:floorRange(p).lo,base,buf,fits,rng,lin});
       return;

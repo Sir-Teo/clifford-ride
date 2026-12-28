@@ -1,3 +1,4 @@
+import {firstPlant} from './luyi-streets.js';
 // Compact rows of 绿怡居. See docs/luyi-site.md. Coordinates in the export
 // are decimetres. All plans use metres and the clockwise order of makeBuildings.
 // Map data © OpenStreetMap contributors, ODbL.
@@ -126,7 +127,7 @@ export function luyiSiteIndex(data,{ground,roadGap}){
   for(const item of data.items||[]){
     const x=item[0]/10,z=item[1]/10;
     if(x<district.l-6||x>district.r+6||z<district.a-6||z>district.b+6)continue;
-    items.push({x,z,k:item[2]});
+    items.push(firstPlant({x,z,k:item[2]}));
   }
   for(const home of rings){
     const {p,l,r,a,b,record}=home;

@@ -64,7 +64,7 @@ test('the full door and garden assemblies clear neighbouring entrances, streets 
     if(gardenDepth)gardens++;
   }
   assert.equal(groups.length,265);
-  assert.equal(gardens,248);
+  assert.equal(gardens,249);
   let triangles=count*12;
   for(const b of Object.values(cells)){
     triangles+=b.ni/3;

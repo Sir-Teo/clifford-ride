@@ -1,6 +1,7 @@
 // Road-network regressions run directly against the same data and landing
 // selection as the game. No renderer, network access or external packages.
 import test from 'node:test';
+import {gardenWalk} from '../haiqing-walk.js';
 import {roadFollower} from '../follower.js';
 import {key,buildGraph,distances} from '../tools/route_graph.mjs';
 import assert from 'node:assert/strict';
@@ -59,6 +60,11 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // 绿怡东路. The long straight section still meets 祈福大道.
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],[78,-461.3]);
+    // Preserve both junctions when following the walk between rear gardens.
+    if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));
+    // The centre of 绿怡一街 runs between the four-storey rows.
+    if(i===585)expected.splice(1,0,[-97.5,57.7],[-93.8,56.7],[-83.6,51.4],[-80,50],[-76,49.4],
+      [-71.1,49.2],[-41.3,49],[49,48.9],[93.9,48.6]);
     // The traffic line passes north of the photo row without moving
     // either end of 绿怡十七街.
     if(i===599)expected.splice(1,0,[-70.8,-555.3],[-68.7,-555.5],[-66.1,-556.1],

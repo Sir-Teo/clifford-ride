@@ -1,6 +1,8 @@
 // Street elevations for 祈福新邨D区. See docs/dqu-model.md for evidence,
 // placement assumptions and the range of terrace treatments.
 import {wallSeed} from './architecture.js';
+import {archCourt} from './dqu-courts.js';
+import {archWing,archEntrance} from './dqu-arches.js';
 import {dquSide} from './dqu-side.js';
 import {dquPlants} from './dqu-plants.js';
 
@@ -186,17 +188,21 @@ function elevation(e,site,env,edge){
   const f=face(e,env),{pane,beam,point}=f,front=e.kind==='front';
   const r=rng(4906+bi*613+edge),weather=stain(r,L);
   const c=site.tint;
-  const mid=(count-1)/2,cap=base+12.4;
+  const floors=site.court?3:4,mid=(count-1)/2,cap=base+floors*3.1;
   pane(0,L,lo,base,0,soffit);
   for(let j=0;j<count;j++){
-    const a=w*j,b=w*(j+1),s=(a+b)*.5;
+    const a=w*j,b=w*(j+1);
     const door=front&&j===site.door.bay,outer=Math.abs(j-mid)===2;
+    // Leave the pair of utility windows and their AC shelves outside
+    // the returns of the projecting arch bays.
+    const narrow=site.court&&front&&outer;
+    const s=(a+b)*.5+(narrow?.463*Math.sign(j-mid):0);
     const d=e.projectDepth[j],stack=front&&!door&&!outer&&d>=1.25;
-    for(let k=0;k<4;k++){
+    for(let k=0;k<floors;k++){
       const y=base+3.1*k,Y=y+3.1,seed=wallSeed(bi,edge,j*4+k);
       if(!e.exposed[j]||door&&!k){pane(a,b,y,Y,0,c);continue}
-      const top=k===3,wide=stack||!front&&j===mid;
-      const socket=door?.38:wide?Math.min(1.45,w*.406):w*.30;
+      const top=k===floors-1,wide=stack||!front&&j===mid;
+      const socket=narrow?.506:door?.38:wide?Math.min(1.45,w*.406):w*.30;
       const tall=door&&site.continuous;
       const sill=y+(door?(tall?.045:.58):wide?.17:.81);
       const head=y+(door?(tall?3.055:2.46):wide?2.61:2.49);
@@ -206,6 +212,9 @@ function elevation(e,site,env,edge){
           const pos=s+sign*(socket+.26);
           pane(pos-.023,pos+.023,y,Y,.01,soffit,'white');
         }
+      }else if(stack&&k&&site.court){
+        if(k===1)archWing(f,e,site,bi,Math.sign(j-mid));
+        if(top&&seed%3===1)laundry(f,s-.94,s+.94,y,.619,r);
       }else if(stack&&k){
         const depth=top?.87:1.235;
         balcony(f,e,{a:a+.049,b:b-.049,y,d:depth,r,seed,top,doShade:site.cover[j<mid?0:1],buf,rng});
@@ -216,15 +225,16 @@ function elevation(e,site,env,edge){
           fits.push([type,x,h,z,Math.atan2(-dz,dx),width,height,colour]);
         };
         if(!wide&&seed%9<2&&d>.43)fitting(seed%2?1:2,s,(sill+head)/2,socket*2,head-sill,steel);
-        if(!wide&&seed%5<2&&d>.45)fitting(3,s+(j%2?-.32:.32),y+.418,1,1,[.81,.8,.73]);
+        if(!wide&&seed%5<2&&d>.45)fitting(3,s+(narrow?0:j%2?-.32:.32),y+.418,1,1,[.81,.8,.73]);
       }
     }
-    if(stack&&!site.cover[j<mid?0:1]){
+    if(stack&&!site.court&&!site.cover[j<mid?0:1]){
       beam(a+.03,b-.03,cap-.13,cap+.045,0,1.013,white,'dquTrim',stain(r,w));
     }
     if(stack||door)continue;
-    if(d>.23)for(let k=1;k<4;k++)pane(a,b,base+k*3.1-.022,base+k*3.1,.012,soffit,'white');
+    if(d>.23)for(let k=1;k<floors;k++)pane(a,b,base+k*3.1-.022,base+k*3.1,.012,soffit,'white');
   }
+  if(site.court&&front)archEntrance(f,site);
   // Recessed stair slit and the two returns at the head of the wall.
   const limit=Math.min(...e.projectDepth);
   beam(0,L,cap,cap+.63,-.18,.001,c,'dquTrim',weather);
@@ -233,11 +243,12 @@ function elevation(e,site,env,edge){
 
 function rooftop(site,env){
   const {p,cx,cz,edges,frontEdge,base,door}=site,{buf,bi,rng}=env;
-  const roof=buf('pave',cx,cz),h=base+12.4;
+  const roof=buf('pave',cx,cz),h=base+(site.court?9.3:12.4);
   // These outlines are convex, including the single clipped street corner.
   const k=roof.nv;
   for(const [x,z] of p)roof.v(x,h,z,0,1,0,x*.33,z*.33,.66,.637,.588);
   for(let i=2;i<p.length;i++)roof.tri(k,k+i-1,k+i);
+  if(site.court)return;
   const e=edges[frontEdge],f=face(e,env),{beam,pane}=f;
   const r=rng(bi*29),d=-4-r()*1.32,s=e.length/2+(r()-.5)*.68;
   // A flat stair head and shadow line above its door. Keep both plan
@@ -285,14 +296,15 @@ function rooftop(site,env){
 
 export function dquBuilding(plan,env){
   const {bi,lo,base,rng}=env,r=rng(bi*235+8);
-  const site={...plan,tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
+  const court=archCourt(plan),cap=base+(court?9.3:12.4);
+  const site={...plan,court,tint:[[.805,.797,.761],[.78,.762,.714],[.82,.817,.788]][r()*3|0],
     continuous:plan.street==='绿怡南路'||r()<.45,cover:[r()<.66,r()<.67]};
   for(const [i,e] of site.edges.entries()){
-    if(e.kind==='side')dquSide(e,env);
+    if(e.kind==='side')dquSide(e,env,court?3:4);
     else if(e.kind==='party'){
       const f=face(e,env);
-      f.pane(0,e.length,lo,base+12.4,0,site.tint);
-      f.beam(0,e.length,base+12.4,base+13.13,-.18,0,site.tint);
+      f.pane(0,e.length,lo,cap,0,site.tint);
+      f.beam(0,e.length,cap,cap+.73,-.18,0,site.tint);
     }else elevation(e,site,env,i);
   }
   rooftop(site,env);

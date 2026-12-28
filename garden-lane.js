@@ -86,10 +86,10 @@ export const streetCars=[
     axles:{front:1.4365,rear:-1.4365,half:.814}},
   {...westbound(214.237,6,[.014,.06,.046],.005,1.178),vehicle:'green4x4',
     halfLength:2.86,axles:{front:1.742,rear:-1.418,half:.873}},
-  westbound(200.23,0,[.28,.29,.31],-.021,1.058),
+  westbound(200.23,0,[.28,.29,.31],.004,.885),
   westbound(193.94,2,[.032,.036,.041],.023,1.026),
   westbound(188.39,4,[.16,.155,.152],-.019),
-  westbound(182.63,1,[.31,.015,.014],.017,1.05),
+  westbound(182.63,1,[.31,.015,.014],.005,.884),
   westbound(171.66,0,[.39,.44,.48],.008),
   // The rear of the saloon at the beginning of the pan faces the turn.
   {x:217.18,z:-514.19,k:4,parkModel:0,c:[.88,.89,.87],s:.012,

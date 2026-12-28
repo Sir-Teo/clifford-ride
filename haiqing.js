@@ -127,7 +127,7 @@ function residence(env,s){
   haiqingRoof(local,s);
 }
 
-// The homes on drives 469–472 use their physical bays, loggias,
+// The homes by the garden walk and drives 469–472 use their physical bays, loggias,
 // entry steps and tiled roof in the reduced model. Match the ordered
 // centimetre rings so we cannot hide a different compact shell.
 export function compactHaiqing(env,tops){

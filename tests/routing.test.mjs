@@ -57,8 +57,9 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
   assert.equal(count,380);
   // The 38 trips involving the garden keep their distances. The new
   // southbound approach joins the roundabout one node farther west.
+  // The bend in 绿怡一街 adds about three metres across the remaining rides.
   near(garden,50974,1);
-  near(total-garden,575184,1);
+  near(total-garden,575187,1);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

@@ -1,6 +1,6 @@
 # D区 frontages and exposed end walls
 
-The [source ledger](footprint-sources.md) places 300 unnamed four-storey apartment outlines in D区, zone 13. The export contains 299 rectangles and one clipped corner at building 1274. The four-storey height is a district estimate. The [photo review](dqu-evidence.md) describes evidence for the floor count and shared entrances.
+The [source ledger](footprint-sources.md) places 300 unnamed four-storey apartment outlines in D区, zone 13. The export contains 299 rectangles and one clipped corner at building 1274. The four-storey height is a district estimate. The [20 sections by 福临路](dqu-courts.md) have three visible levels in the May 2017 panoramas. The [photo review](dqu-evidence.md) describes evidence for the floor count and shared entrances.
 
 ## Matching entrances to the map
 
@@ -25,7 +25,7 @@ The two southernmost pairs face open ground beyond 福华二十一街. Their str
 
 - A centred entrance divides the front into three or five bays. Each wall is checked against neighbouring footprints and the road surface. A clipped corner at 1274 limits the last front projection and the first end-wall hood.
 - The ground floor sits 25 cm above the highest perimeter sample taken at intervals up to 2 m. Each 1.23–1.37 m approach has one to three steps. Thresholds can sit below the main floor on slopes. The model assumes any remaining rise occurs inside.
-- The garden setbacks account for lamp posts, parking bays and parked cars. Of 265 frontages, 248 fit a fence. The scenery filter clears conflicting vegetation from the doors, fences and returns. It leaves all parked cars and lamp posts in place.
+- The garden setbacks account for lamp posts, parking bays and parked cars. Of 265 frontages, 249 fit a fence. The scenery filter clears conflicting vegetation from the doors, fences and returns. This check follows the parking adjustments on 十七街 and 十八街 and leaves lamp posts in place.
 - [End-wall details](../dqu-side.js) follow [Jiwu’s Sixteenth Street photograph](https://img13.jiwu.com/xqablum/20/201910/039/394882_m.jpg). The rendering repeats the thin horizontal joints, offset service pipe, concrete condenser ledges and runoff stains only on the 130 exposed ends. Exact window locations and air conditioner placements are inferred. The other 400 full-height shared edges and the short clipped corner have no end-wall fittings.
 
 Run `node --test tests/dqu-site.test.mjs tests/dqu-doors.test.mjs` to check source coverage, paired outlines, entrance positions, garden clearances, scene objects and gable geometry.
@@ -34,6 +34,6 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Garden paths in the ride
 
-[The path renderer](../dqu-walks.js) continues 223 entrance pads to the edge of the facing sidewalk or service-road kerb. These include all 54 approaches on 绿怡南路. Twenty-five paths turn at an angle within the width of the frontage to avoid obstructions or preserve planting. The paving follows the terrain 55 mm above the ground and meets the outer face of the raised street edge. The paths are visual estimates and add no navigation links.
+[The path renderer](../dqu-walks.js) continues 226 entrance pads to the edge of the facing sidewalk or service-road kerb. These include all 54 approaches on 绿怡南路. Twenty-two paths turn at an angle within the width of the frontage to avoid obstructions or preserve planting. The paving follows the terrain 55 mm above the ground and meets the outer face of the raised street edge. The paths are visual estimates and add no navigation links.
 
-At 1292 the original pad already reaches the sidewalk. At 39 more entrances no tested alignment cleared parked cars and marked bays, so the pads end inside the garden area. The two unnamed southern approaches have no mapped road to connect to. The [geometry tests](../tests/dqu-walks.test.mjs) trace the joins to the actual doorway mesh, check each extension against nearby footprints, props and parking rectangles, and verify that the blocked entrances would connect if parking were absent. The standalone study uses its own plinth and omits these paths.
+At 1292 the original pad already reaches the sidewalk. At 36 more entrances no tested alignment cleared parked cars and marked bays, so the pads end inside the garden area. The two unnamed southern approaches have no mapped road to connect to. The [geometry tests](../tests/dqu-walks.test.mjs) trace the joins to the actual doorway mesh, check each extension against nearby footprints, props and parking rectangles, and verify that the blocked entrances would connect if parking were absent. The standalone study uses its own plinth and omits these paths.

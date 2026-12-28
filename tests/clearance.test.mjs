@@ -49,8 +49,10 @@ test('angled parking near sharp bends is screened for both cars and paint',()=>{
   assert.equal(cars.length,16);
   assert(!cars.some(([x,z])=>x> -1680&&x< -1340&&z> -2782&&z<410));
   assert.equal(bays.length,4);
-  for(const index of [1490,1492,18662,23228])assert(cars.includes(W.D.items[index]));
-  assert(bays.includes(W.D.bays[1106]));
+  // Identify by position, independent of earlier planting and parking changes.
+  for(const [X,Z] of [[-2018,-8428],[-1854,-8266],[-9154,-1072],[-15491,13231]])
+    assert(cars.some(([x,z])=>x===X&&z===Z));
+  assert(bays.some(([x,z])=>x===-1854&&z===-8266));
 });
 
 test('exactly retraced streets require passing the pivot before returning',()=>{

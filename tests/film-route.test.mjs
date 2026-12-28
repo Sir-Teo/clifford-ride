@@ -103,10 +103,23 @@ test('Haiqing looks up at the flats, then coasts to a stop facing the fountain',
   assert.equal(watermark[1],4.5*24);
   for(const shot of [haiqing,watermark]){
     const east=shot===haiqing,sign=east?1:-1;
-    const [start,end]=W.roads[east?467:haiqingDrive].p.slice(-2);
+    const road=W.roads[east?467:haiqingDrive],p=road.p;
+    const gap=(x,z)=>Math.min(...p.slice(1).map((q,j)=>seg(x,z,p[j],q)[0]));
     for(let i=0;i<shot[1];i++){
       const a=pose(shot,i),b=pose(shot,i+1);
-      assert.ok(seg(a.x,a.z,start,end)[0]<1e-6);
+      if(east){
+        // The 2.4 m paved walk winds between the two apartment rows.
+        // The bike rounds each join and the camera looks farther left.
+        assert.ok(gap(a.x,a.z)<.16);
+        for(const d of [-1.12,1.12])
+          assert.ok(gap(a.x+d*Math.sin(a.h),a.z-d*Math.cos(a.h))<road.w/2-.8);
+        const yaw=(b.h-a.h)*24,gaze=yaw-(b.pan-a.pan)*24;
+        assert.ok(gaze<0&&gaze>-.19);
+        assert.ok(Math.abs(yaw-a.v*Math.tan(a.st)/1.12)<1e-9);
+        assert.ok(Math.abs(a.v*yaw-9.81*Math.tan(a.lean))<1e-9);
+        const tangent=Math.atan2(b.x-a.x,a.z-b.z);
+        assert.ok(Math.abs(tangent-(a.h+b.h)/2)<1e-9);
+      }else assert.ok(seg(a.x,a.z,...p.slice(-2))[0]<1e-6);
       assert.ok(sign*(b.x-a.x)>0);
       assert.ok(sign*(b.pan-a.pan)>=0&&Math.abs(b.pan-a.pan)*24<.19);
       assert.ok(sign*(b.tilt-a.tilt)>=0&&Math.abs(b.tilt-a.tilt)*24<.04);
@@ -120,6 +133,11 @@ test('Haiqing looks up at the flats, then coasts to a stop facing the fountain',
   }
   const flats=pose(haiqing,haiqing[1]-1),stop=pose(watermark,watermark[1]);
   assert.ok(flats.pan>1.08&&flats.tilt>.4);
+  // Intersect the last sightline with the projecting garden facade.
+  const outline=W.pts(W.D.buildings[5406][4]);
+  const z=Math.max(...outline.map(p=>p[1]));
+  const x=flats.x+(flats.z-z)*Math.tan(flats.h-flats.pan);
+  assert.ok(W.inside(outline,x,z-.01)&&!W.inside(outline,x,z+.01));
   assert.equal(stop.v,0);
   const fountain=Math.atan2(-706-stop.x,stop.z-148.3);
   assert.ok(Math.abs(stop.h-stop.pan-fountain)<Math.PI/180);

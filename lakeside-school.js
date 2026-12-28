@@ -82,12 +82,36 @@ function entrance(W,f){
   box(u,base,1.82,2.62,.087,1.18,'#543d39');
   for(const a of [-1.21,1.21])box(u+a,base+2.879,5.77,.226,.057,.226,'#fff2c7','schoolLamp');
 }
+// Street end beside the scooter yard. The vertical pipe separates
+// narrow and wide barred casements, both in yellow projecting frames.
+function streetEnd({box,face,w}){
+  const gold='#e7b930';
+  box(w/2,base,.008,w,3.38,.049,'#b0afa2','schoolTile');
+  for(const a of [.48,2.23,3.91,5.54,6.52])
+    face(a,base+1.61,.036,.66,.94,'#bb685c');
+  box(3.59,base,.103,.074,pitch*3,.083,'#bdbdb4','metal');
+  for(let k=0;k<3;k++){
+    const y=base+pitch*k+.83;
+    for(const [a,d,n] of [[2.54,1.03,2],[5.27,1.83,3]]){
+      lights({box,face},a,y,d,2.03,wallSeed(22016+2,k,n));
+      for(const s of [-1,1]){
+        box(a+s*(d/2+.083),y-.15,.165,.166,2.33,.326,gold,'schoolTile');
+        box(a,y+1.015+s*1.09-.075,.165,d+.16,.15,.328,gold,'schoolTile');
+      }
+      for(let j=1;j<n*5;j++)face(a+d*(j/(n*5)-.5),y,.201,.024,.89,paleBar);
+      box(a,y+.86,.207,d,.048,.061,paleBar,'metal');
+    }
+  }
+}
+const paleBar='#f1efe9';
+
 function wall(W,j){
   const p=plan[j],q=plan[(j+1)%plan.length],f=facade(W,p,q),{w,box,face}=f;
   W.walls.push([...p,...q]);
   face(w/2,base-2.6,0,w,2.6,'#9fa59c');
   if(j!==10)face(w/2,base,0,w,roof-base,white);
   if(j===10)entrance(W,f);
+  else if(j===2)streetEnd(f);
   else{
     const end=j===8||j===12,court=j>=3&&j<15;
     for(let k=0;k<3;k++){

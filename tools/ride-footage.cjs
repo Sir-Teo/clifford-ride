@@ -28,9 +28,9 @@ const haojing=['haojing',288,164.46,478.1,-.000768,2.50,.53,-.53,.145,0];
 // drive around the shell fountain. The bike follows the arc itself.
 const kornville=['kornville',180,-653.3,425.6531,Math.atan2(62.7,.6),2.38,.17,-.66,.162,0];
 const pearl=['pearl',108,-593.35+19.45*Math.cos(.35),511+19.45*Math.sin(.35),.35,2.38,.91,1.59,.048,0];
-// 海晴居. Follow the slight fall in the centreline on road 467, then
+// 海晴居. Round the western bend of the garden walk on 467, then
 // cut to the last westbound segment of road 458 facing the fountain.
-const haiqing=['haiqing',180,-766,277-23.8*.5/167.6,Math.atan2(167.6,.5),2.28,.285,1.085,.235,0];
+const haiqing=['haiqing',180,-752,278.39,Math.PI/2+.311,2.28,.645,1.085,.235,0];
 const watermark=['watermark',108,-676.3,147.1-36.3*.8/52.4,Math.atan2(-52.4,.8),2.28,.345,.116,.161,0];
 // 月明轩. Travel west along the bend, looking up to the right at
 // the glazed upper floors. The original take sampled every second frame.
@@ -107,6 +107,13 @@ function pose(shot,frame){
     if(name==='pearl'){
       const a=h-distance/19.45;
       return {x:-593.35+19.45*Math.cos(a),z:511+19.45*Math.sin(a),h:a,v,pan,tilt};
+    }
+    if(name==='haiqing'){
+      // A 26 m radius fits the paved bend without snapping the camera
+      // at each survey point. Match steering and lean to the turn.
+      const r=26,a=h-distance/r;
+      return {x:x+r*(Math.cos(a)-Math.cos(h)),z:z+r*(Math.sin(a)-Math.sin(h)),h:a,v,pan,tilt,
+        st:-Math.atan(1.12/r),lean:-Math.atan(v*v/(9.81*r))};
     }
   }
   if(name==='street'||name==='garden'){

@@ -3,6 +3,7 @@
 // back garden has room between the projecting bays and the next path.
 import {D,rng} from './world.js';
 import {roadIndex,spatialHash} from './navigation.js';
+import {walkClearance} from './haiqing-walk.js';
 import {haiqingBlocked} from './haiqing-site.js';
 
 const greens=[[.86,1.18,.98],[1.14,1.33,.84],[1.49,1.51,.74],
@@ -56,6 +57,7 @@ export function haiqingGardens(sites,roads,items,bays=D?.bays??[]){
       radius=Math.min(radius,building,walk);
     }
     for(const p of occupied.get(x,z))radius=Math.min(radius,Math.hypot(p.x-x,p.z-z)-p.r);
+    if(D?.haiqingWalk&&radius>0&&walkClearance(x,z,radius))return 0;
     return radius-.08;
   }
 

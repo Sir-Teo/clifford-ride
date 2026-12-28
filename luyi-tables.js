@@ -47,6 +47,11 @@ const sites=[
   // Narrow diagonal strips to the east of the stepped court and just
   // before the approach to 绿怡东路.
   [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],
+  // The two legs of the 康怡径 bend, plus the outbound (north) arm
+  // from the fountain. The south arm remains unmarked.
+  [85,'青怡路',5.5,[[268.5,-306.28,543.06]]],
+  [253,'康怡径',5.5,[[28.5,-338.13,555.19]]],
+  [618,'',4.6,[[28.5,-290,478.85]]],
   ...eastTables,
   // The two approaches to 绿怡南路 have different profiles. The
   // northern strip by the mart matches the three farther north.
@@ -59,7 +64,7 @@ export function luyiTables(roads,crossings){
   const out=[];
   for(const [id,name,width,stations,modules] of sites){
     const r=roads[id];
-    if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8||id===17||id===18))continue;
+    if(r?.n!==name||r.w!==width||Boolean(r.one)!==(id===7||id===8||id===17||id===18||id===618))continue;
     const marks=laneMarks(r);
     // On the west parking aisle the angled bays project inside the
     // mapped road width. Leave room for bumpers beside the first crest.
@@ -78,7 +83,7 @@ export function luyiTables(roads,crossings){
         return Math.hypot(a-x,b-z)<=R+half+2;
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
-      const band=!!modules||width===5.5||id===593||id===6&&d===184.5;
+      const band=!!modules||width===5.5&&id!==85&&id!==253||id===593||id===6&&d===184.5;
       out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
         count:band?(modules??(id===6?36:22)):(id===48&&z<0||id===457)?11:id===5?12:Math.round(half*3.36)});
     }

@@ -33,6 +33,7 @@ import {SphereGeometry} from './lib/three.module.min.js';
 import {compactKangyi} from './kangyi-compact.js';
 import {compactSeventeen} from './cuiyi-seventeen.js';
 import {compactCuiyiEast} from './cuiyi-east.js';
+import {compactDquCourts} from './dqu-street.js';
 import {compactHaiqing} from './haiqing.js';
 import {compactQingyi} from './qingyi-fronts.js';
 import {compactDiewu} from './diewu-corners.js';
@@ -124,6 +125,7 @@ export function compactGrounds(site){
   compactDiewu(e,site.tops);
   compactQingyi(e,site.tops);
   compactHaiqing(e,site.tops);
+  compactDquCourts(e,site.tops);
   compactCuiyiEast(e,site.tops);
   compactSeventeen(e,site.tops);
   if(D.kangyi){

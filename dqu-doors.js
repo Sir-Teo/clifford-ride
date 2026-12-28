@@ -1,3 +1,4 @@
+import {archCourt} from './dqu-courts.js';
 import * as T from './lib/three.module.min.js';
 
 // The two photographs and plan assumptions are in docs/dqu-doors.md.
@@ -103,7 +104,7 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
     night.push([mats.dquEntry,1.48,0]);
   }
   for(const {dqu} of entries){
-    const e=dqu.door;
+    const e=dqu.door,iron=archCourt(dqu);
     const {x,z,dx,dz,nx,nz,y,steps,run,width,bay,grade,depth,low,gardenDepth}=e;
     const angle=Math.atan2(-dz,dx),normal=[nx,0,nz],detail=buf('dquEntry',x,z);
     const at=(s,d)=>[x+s*dx+d*nx,z+s*dz+d*nz];
@@ -196,8 +197,19 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
         block(u,h+.726,line,w,.12,.247,stone);
         face(u,h+.73,line+.133,w,.111,cell(120,0,380,28),tint);
         const grey=.93-.035*((variation+j)%5);
-        block(u,h+.82,line,w,.89,.044,'#617b77','foyer');
-        face(u,h+.836,line+.035,w,.86,pane,[grey,grey,grey]);
+        if(iron){
+          const count=Math.max(1,Math.round(w/1.09));
+          for(let q=0;q<count;q++){
+            const a=u-w/2+q*w/count,b=a+w/count;
+            buf('walkupIron',x,z).quad(pt(a,h+.82,line),pt(b,h+.82,line),
+              pt(b,h+1.77,line),pt(a,h+1.77,line),normal,
+              [[0,0],[1,0],[1,1],[0,1]],[.034,.025,.024]);
+          }
+          block(u,h+1.726,line,w,.043,.047,black,'metal');
+        }else{
+          block(u,h+.82,line,w,.89,.044,'#617b77','foyer');
+          face(u,h+.836,line+.035,w,.86,pane,[grey,grey,grey]);
+        }
         block(u+side*(w/2-.076),lower,line,.184,h+1.83-lower,.24,ivory);
         const hedge=.52+.037*((variation+j)%4);
         block(u,lower,front+.235,w-.009,h+hedge-lower,.425,[.46,.52,.37],'hedge');

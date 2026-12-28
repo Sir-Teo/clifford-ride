@@ -2,8 +2,8 @@
 // Walks can bend to miss a street tree. Fit each gate to its own walk.
 import {DoubleSide,MeshStandardMaterial} from './lib/three.module.min.js';
 import {directionDiscs} from './luyi-gate.js';
+import {tenthAxis as road,tenthShoulder} from './luyi-streets.js';
 
-const road=x=>-213.4+(x+129.2)*.8/227.6;
 export function tenthCourt(l,ground){
   if(l?.roadIndex!==593||l.street!=='绿怡十街'||l.type!=='row')return;
   const {door:e,span,cx}=l,north=e.nz>0;
@@ -99,6 +99,7 @@ export function tenthGardens(site,plans){
   if(!courts.length)return [];
   mats.courtScreen=new MeshStandardMaterial({vertexColors:true,roughness:.41,metalness:.15,
     side:DoubleSide,transparent:true,depthWrite:false,opacity:.67});
+  tenthShoulder(site,courts);
   const plants=[];
   for(const [i,c] of courts.entries()){
     const {left,right,x,y,z,north,e}=c;
@@ -149,7 +150,7 @@ export function tenthLane(){
     [10.4,0,silver,-1],[30.6,0,white,1],[36.4,1,ink,-1],
     [65.6,0,silver,-1],[78.35,0,ink,-1]
   ];
-  const items=cars.map(([x,parkModel,c,s],i)=>({x,z:road(x)+1.516,k:4,
+  const items=cars.map(([x,parkModel,c,s],i)=>({x,z:road(x)+(x< -110?2.135:x>60?1.97:2.026),k:4,
     s:s*Math.PI/2-.00351+(i%3-1)*.012,parkModel,c}));
   for(const [x,s,c] of [[-84.1,.89,ink],[-8.8,1.18,ink],[-9.81,1.11,[.083,.092,.112]],
     [-32.8,1.4,silver],[74.82,1.07,[.47,.039,.061]]]){
