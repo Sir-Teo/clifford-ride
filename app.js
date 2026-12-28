@@ -113,6 +113,7 @@ import {terminalBuses,terminalForecourt} from './transport-site.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
 import {onWestGate,westGateHeight,clearWestGate} from './west-checkpoint-apron.js';
+import {westPark,parkStreetTrees} from './west-park.js';
 import {westCheckpoint} from './west-checkpoint.js';
 import {estatesBlocked,estatesLift} from './estates-school.js';
 import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
@@ -690,6 +691,7 @@ zhongyunVerge(compactSite(S));
 const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
 westCheckpoint(compactSite(S));
+const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 courtEntrance(compactSite(S));
 gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
@@ -769,7 +771,7 @@ const surf=(x,z)=>{
     D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
     hospitalDatum?Math.max(courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
-    D.west?westLift(x,z,W.ground):0,
+    D.west?westLift(x,z,W.ground):0,westParkLift(x,z),
     D.estatesSchool?estatesLift(x,z,W.ground):0,
     D.cultureClub?cultureClubLift(x,z,W.ground):0,
     D.hilltop?hilltopLift(x,z,W.ground):0,
@@ -901,6 +903,8 @@ clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
 if(D.hujing)items.push(...hujingNorthPlants());
+parkStreetTrees(items,westParkItems);
+items.push(...westParkItems);
 W.shadeRoots(terrain,items);
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.

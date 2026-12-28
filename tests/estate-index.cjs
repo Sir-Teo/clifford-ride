@@ -21,7 +21,7 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5356,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5370,true,true,true,true]);
     if(process.env.RIDE_PROOF)await page.screenshot({path:resolve(process.env.RIDE_PROOF,'desktop.png')});
     await page.selectOption('#group','s');
     await page.selectOption('#focus','different');

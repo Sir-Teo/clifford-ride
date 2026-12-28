@@ -1,3 +1,4 @@
+import {westParkRings} from './west-park-plan.js';
 import {villas,replacedGardenBuilding} from './garden-lane.js';
 import {shopRings,courtRings} from './mingwang-site.js';
 import {platformRings,gallery,galleryWidth} from './oldyard-site.js';
@@ -16,7 +17,7 @@ export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
     const plans=mapPlans(world);
-    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops);
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings());
   }
   // compact.json rounds many villas to centimetres. Draw the original group
   // once, including the two detailed rows already present in the 3D world.

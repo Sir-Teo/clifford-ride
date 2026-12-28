@@ -3,6 +3,7 @@
 import * as world from '../../world.js';
 import {parkRoute} from '../../park-walk.js';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
+import {westParkPlan} from '../../west-park-plan.js';
 import {villas} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {mapPlaces} from '../../navigation.js';
@@ -26,6 +27,8 @@ export function snapshot(){
     if(v.feature)buildings.push(['绿怡花园十八街2号',v.x,v.z,3,floorsByRoof.length]);
     floorsByRoof.push(v.feature?3:null);
   }
+  for(const shop of D.mingdu?.shops??[])floorsByRoof.push(null);
+  for(const row of westParkPlan)floorsByRoof.push(3);
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();
