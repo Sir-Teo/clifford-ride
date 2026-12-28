@@ -1,3 +1,4 @@
+import {seventeenFront} from './cuiyi-seventeen-front.js';
 import {sixteenHood,sixteenCap} from './cuiyi-sixteen-west.js';
 import {porchEntry} from './cuiyi-porch.js';
 import {courtStair,courtCanopy,courtLanterns} from './cuiyi-stairs.js';
@@ -35,7 +36,7 @@ export function qingluDoors(tops,{ground,box,buf,plates}){
     const stone='#dfd9c9',white='#f6f2e7',dark='#273732';
     const rise=lo-y;
     block(0,low-y-.15,.055,2.84,rise+y-low+3.23,.12,stone);
-    const tiled=sixteenHood(p,cuiyi,e);
+    const tiled=sixteenHood(p,cuiyi,e)||!!seventeenFront(p,cuiyi,e);
     if(e.sill||tiled)porchEntry({buf,e,pt,front,block});
     else{
       block(0,0,.135,1.92,2.53,.1,'#354841','lobbyGlass');

@@ -1,6 +1,6 @@
 # 海晴居 · western parking and lane dividers
 
-The western arm of the [海晴居 internal drive](haiqing-evidence.md) runs from the fountain garden past rows B through E. The four westbound residential spurs and this drive lie inside the first 祈福新邨 estate polygon. All five centrelines are over 190 m from the nearest estate boundary at their vertices.
+The western arm of the [海晴居 internal drive](haiqing-evidence.md) runs from the fountain garden past rows B through E. The four westbound residential connections and this drive lie inside the first 祈福新邨 estate polygon. All five centrelines are over 190 m from the nearest estate boundary at their vertices.
 
 ## What the imagery supports
 
@@ -15,13 +15,13 @@ The [Esri north tile](https://server.arcgisonline.com/ArcGIS/rest/services/World
 
 | Game road | Parked cars | Placement |
 | --- | ---: | --- |
-| 457 | 34 | Both sides of the long drive and around its northern bend |
+| 457 | 40 | Both sides of the long drive and around its northern bend |
 | 470 | 15 | Opposite gaps between row A and row B entrances |
-| 471 | 13 | Along the row C drive |
+| 471 | 0 | [Garden path to row C](haiqing-orchard.md) |
 | 472 | 14 | Beside row D |
 | 478 | 19 | Parallel on the northern stretch, perpendicular around the short return |
 
-We retained the 72 original vehicles, added 23 to reflect the visible rows on 457 and shifted low shrubs around the fitted pads. The imagery does not establish the exact stall count, angles under the canopy, occupied positions or grade. The game keeps the last 16 m or more at each uphill end free. Three lengths of cord stop short of the staggered junctions to allow turns. Their precise lengths and post spacing are estimates.
+The first layout increased the 72 original vehicles to 95. Removing the parked row from 471 and fitting six of those vehicles on 457 leaves 88. The four additional vehicles at the [upper garden](haiqing-upper.md) are counted separately. The imagery does not establish the exact stall count, angles under the canopy, occupied positions or grade. The game keeps the last 16 m or more at each uphill end free. Three lengths of cord stop short of the staggered junctions to allow turns. Their precise lengths and post spacing are estimates.
 
 ## 绿怡十七街
 

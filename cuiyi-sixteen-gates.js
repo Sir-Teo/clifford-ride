@@ -1,3 +1,4 @@
+import {seventeenFront,seventeenWing,seventeenRail} from './cuiyi-seventeen-front.js';
 import {eastPatio,pebbleGarden} from './cuiyi-sixteen-terraces.js';
 import {sixteenFront,sixteenShade} from './cuiyi-sixteen-west.js';
 import {porchNumber} from './cuiyi-porch.js';
@@ -36,7 +37,7 @@ function gates(W,{p,cuiyi,lo,walkup:e},axis,edge,road){
   if(road===598)for(const [j,t] of (numbers.get(signX(x))||[]).entries()){
     if(nz>0)porchNumber(buf,e,j,t);
   }
-  const west=sixteenFront(p,cuiyi,e);
+  const west=sixteenFront(p,cuiyi,e),south=road===599&&seventeenFront(p,cuiyi,e);
   if(west?.owner===49)sixteenShade(W,lo,mid);
   const iron=buf('walkupIron',x,z),tint=[.036,.034,.027];
   for(const side of [-1,1]){
@@ -72,8 +73,10 @@ function gates(W,{p,cuiyi,lo,walkup:e},axis,edge,road){
         box('white',m,(Y+y0)*.5+.28,mid-nz*.057,l,1.17,.018,green?'#23553e':x>0?'#294d86':x< -82?'#a6b6b2':'#235950');
       }
       const row=[[x0,y0+.29,mid],[X,Y+.29,mid],[X,Y+1.52,mid],[x0,y0+1.52,mid]];
-      if(wing||west)diamondRail(W,x0,y0,X,Y,mid,nz,gold);
+      const fence=seventeenWing(south,i);
+      if(wing||west||fence)diamondRail(W,x0,y0,X,Y,mid,nz,gold);
       else iron.quad(...(side*nz>0?row:row.reverse()),[0,0,nz],[[0,0],[l/.988,0],[l/.988,1],[0,1]],tint);
+      if(fence&&(fence!=='sw901'||j===1))seventeenRail(W,fence,x0,X,mid);
       walls.push([x0,mid,X,mid]);
       if(depth-offset>1.22||road===598&&x> -22&&x< -13&&side<0)
         box('hedge',m,ground(m,mid+nz*.322)-.085,mid+nz*.322,l,.51,.415,[.56,.65,.49]);

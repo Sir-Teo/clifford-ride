@@ -3,7 +3,7 @@
 import {northRail,kornvillePanel} from './kangyi-stone.js';
 import {border} from './huoli-greens.js';
 
-function broadLeaves({buf,ground},x,z,i){
+export function broadLeaves({buf,ground},x,z,i){
   const leaves=buf('plain',x,z),y=ground(x,z);
   for(let j=0;j<6;j++){
     const a=2.4*j+i,c=Math.cos(a),s=Math.sin(a),H=1.217+.5*Math.cos(8*a);
@@ -23,6 +23,7 @@ function broadLeaves({buf,ground},x,z,i){
   }
 }
 
+export const northEnd=[-500.91-2*.922,northRail-14*4.157];
 export function northGarden(W){
   // Return from the rounded gate corner, then follow the bank.
   for(let i=1;i<=14;i++){

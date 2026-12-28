@@ -136,5 +136,12 @@ export function kangyiTrees(sites,lanes){
     const [x,z]=gardenPoint(s,s.fz>=0?side:-side,(random()-.5)*s.depth*.55);
     tree(x,z,0,.39);
   }
+  // Move the tree on the closed drive after filling the rest of the
+  // gardens. Keep the same number and order of trees and crown colours.
+  if(lanes[1094]?.p.at(-1)?.join()==='-514.2,425.1')for(const t of plants){
+    if(t.k!==0||t.x<=-513||t.x>=-505||Math.abs(t.z-425.1)>2.25)continue;
+    t.z=429.31;
+    t.s=Math.min(t.s,.842,room(t.x,t.z).crown/6.25);
+  }
   return plants;
 }

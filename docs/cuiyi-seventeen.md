@@ -1,6 +1,6 @@
 # 绿怡十七街 · west and east courts
 
-Road 599 ends at 绿怡东路 to the east. The estate survey covers the original road, the adjusted route and all twelve adjacent five-storey blocks inside the first 祈福新邨 polygon. The old line comes no closer than 327 m to its boundary. The housing type follows the [翠怡居 evidence](qinglu-evidence.md). Each end has six street entrances. The IDs in the table are model records. No apartment numbers are inferred.
+Road 599 ends at 绿怡东路 to the east. The estate survey covers the original road, the adjusted route and all twelve adjacent five-storey blocks inside the first 祈福新邨 polygon. The old line comes no closer than 327 m to its boundary. The housing type follows the [翠怡居 evidence](qinglu-evidence.md). Each end has six street entrances. See the [six southern fronts](cuiyi-seventeen-front.md) for the windows, railings and tiled canopies. The IDs in the table are model records. No apartment numbers are inferred.
 
 | Portion of the street | North roof and source pair | South roof and source pair |
 | --- | --- | --- |

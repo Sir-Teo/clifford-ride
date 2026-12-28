@@ -155,9 +155,9 @@ export function sixteenCap({buf,x,z,pt,block,n,dx,dz}){
 
 // In the southwest pair the fine grille reaches the soffit on the
 // left balcony, in front of the ordinary diamond balustrade.
-export function sixteenRack({M,C,P,pt,y,left,right,n,bi,first,f,floor}){
+export function sixteenRack({M,C,P,pt,y,left,right,n,bi,first,f,floor,rack}){
   if(f===5)return;
-  const screened=bi===55&&first&&f<=2;
+  const screened=bi===55&&first&&f<=2||rack==='D';
   if(screened){
     for(let k=0;k<5;k++){
       const bar=(u,Y)=>pt(k+u,Y,.033);
@@ -170,8 +170,8 @@ export function sixteenRack({M,C,P,pt,y,left,right,n,bi,first,f,floor}){
     }
   }
   const layout=bi===55?['3210431','2150301']:bi===49?['112','301522']:bi===54?['2410330','']:bi===46?['3021','41']:bi===53?['344512','1']:['',''];
-  const line=layout[first?0:1];
-  if(!line||f!==1)return;
+  const line=rack??layout[first?0:1];
+  if(rack==='D'||!line||f!==1)return;
   const shades=[[.445,.109,.118],[.821,.804,.756],[.227,.165,.361],[.088,.142,.28],[.176,.41,.187],[.552,.181,.328]];
   const l=left+.405,r=right-.405,h=y+2.37;
   M.quad(P(l,h,.712),P(r,h,.712),P(r,h+.024,.712),P(l,h+.024,.712),n,uv,frame);

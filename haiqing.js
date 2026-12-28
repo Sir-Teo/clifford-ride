@@ -1,5 +1,6 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {orchardStairs} from './haiqing-orchard-plan.js';
 import {channelWall,channelSide} from './haiqing-channel-plan.js';
 import {gardenRail} from './haiqing-circle.js';
 import {gardenWall} from './haiqing-circle-plan.js';
@@ -130,7 +131,7 @@ function residence(env,s){
   env.tops.push({haiqing:s,p,st:1,name:'',floors:6,lo:base,top:base+19.71});
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   structure(local,s);
-  if(uphill(s)||byPool(s))gardenGate(local,s);
+  if(orchardStairs(s)||uphill(s)||byPool(s))gardenGate(local,s);
   else if(!gardenEntry(s))walk(local,s);
   const rear=gardenWall(s)||channelWall(s);
   if(rear)gardenRail(local,s,rear);

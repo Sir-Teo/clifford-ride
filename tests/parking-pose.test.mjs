@@ -181,7 +181,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The additional northern walk beside 青怡六街 clears 17 templates.
   // Two bays hidden by poles are empty in the restored palm row.
   // Four cars on 457 replace eleven unsupported templates along 473.
-  assert.equal(carsHere.length,fitted?7843:7501);
+  // Six occupied spaces on 457 replace thirteen templates on 471.
+  assert.equal(carsHere.length,fitted?7836:7501);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

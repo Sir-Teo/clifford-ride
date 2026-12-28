@@ -159,6 +159,16 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
   // reverse on opposite sides of the back gardens.
   const east=i===97&&site.row==='D'?1:i===111&&site.row==='E'?-1:0;
   if(east)endTerrace(east,a,b,{box,glass,face,guard,trim,stone,sill,iron});
+  if(i===77&&site.row==='C'){
+    // Paired side window and gutter visible behind the closed gate.
+    // Only the short clay eyebrow repeats on this smaller house.
+    glass(-a,.82,.607,1.477,1.447,2,-2);
+    sideCap(-1,a,box,face,stone,-.526);
+    box(-a-.196,2.768,.015,.084,.077,3.196,sill);
+    box(-a-.196,2.754,-1.553,.406,.081,.083,sill);
+    box(-a-.163,foundation,1.61,.088,2.85-foundation,.088,sill);
+    for(const y of [.5,1.76,2.63])box(-a-.135,y,1.61,.151,.087,.136,trim);
+  }
   // Garden elevations and service flanks. Keep the tall side walls
   // largely unbroken apart from stair lights, pipes and AC brackets.
   for(let j=0;j<3;j++){
@@ -196,15 +206,7 @@ function endTerrace(e,a,b,{box,glass,face,guard,trim,stone,sill,iron}){
     side(.73,3.153,v,.093,.998,.096,iron,'metal');
   }
   if(e>0)casement(6.855,.038,.811,1.43,2);
-  // Hipped tile cap over the smaller side opening.
-  const pt=(x,v,y)=>[e*(a+x),y,v];
-  const A=pt(0,-3.44,2.919),B=pt(.754,-3.44,2.919),C=pt(.754,-.873,2.919),D=pt(0,-.873,2.919);
-  const p=pt(0,-2.799,3.304),q=pt(0,-1.51,3.304);
-  const cap=(P,uv)=>face(e>0?P:P.toReversed(),[1.07,.74,.608],'tile',e>0?uv:uv.toReversed());
-  side(.349,2.784,-2.156,.724,.145,2.506,stone);
-  cap([B,p,q,C],[[.03,0],[.284,.34],[.796,.34],[1.05,0]]);
-  cap([A,p,B,A],[[0,0],[0,.31],[.299,0],[0,0]]);
-  cap([C,q,D,C],[[.299,0],[0,.31],[0,0],[.299,0]]);
+  sideCap(e,a,box,face,stone);
   if(e>0)return;
 
   // The pale sheet spans the back windows. Its estimated wall
@@ -221,4 +223,16 @@ function endTerrace(e,a,b,{box,glass,face,guard,trim,stone,sill,iron}){
       face([top(X,0),top(X,0,-.108),top(X,1,-.329),top(X,1)],sill);
     }
   }
+}
+
+// Hipped tile cap over the smaller side opening.
+function sideCap(e,a,box,face,stone,shift=0){
+  const pt=(x,v,y)=>[e*(a+x),y,v+shift];
+  const A=pt(0,-3.44,2.919),B=pt(.754,-3.44,2.919),C=pt(.754,-.873,2.919),D=pt(0,-.873,2.919);
+  const p=pt(0,-2.799,3.304),q=pt(0,-1.51,3.304);
+  const cap=(P,uv)=>face(e>0?P:P.toReversed(),[1.07,.74,.608],'tile',e>0?uv:uv.toReversed());
+  box(e*(a+.349),2.784,-2.156+shift,.724,.145,2.506,stone);
+  cap([B,p,q,C],[[.03,0],[.284,.34],[.796,.34],[1.05,0]]);
+  cap([A,p,B,A],[[0,0],[0,.31],[.299,0],[0,0]]);
+  cap([C,q,D,C],[[.299,0],[0,.31],[0,0],[.299,0]]);
 }

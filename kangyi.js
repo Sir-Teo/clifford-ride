@@ -73,6 +73,19 @@ function court(local,s){
       }
       face(...c,y,l,h,r,'#f2ebd9');
     }
+    if(s.row==='C'&&s.index===77&&u>0){
+      // The near garden of the smaller end home has fine, pale bars
+      // over its existing side wall. Follow the two sloping sections.
+      const v0=b+.058,v1=end-.015;
+      for(let j=0;j<=26;j++){
+        const v=v0+(v1-v0)*j/26;
+        block(u,grade(u,v)+.683,v,.032,.639,.034,'#9cafa4','metal');
+      }
+      for(const h of [.847,1.24]){
+        const y=grade(u,v0)+h,Y=grade(u,v1)+h;
+        quad('metal',[[u,y,v0],[u,Y,v1],[u,Y+.039,v1],[u,y+.039,v0]],'#82918b');
+      }
+    }
     walls.push([...at(u,start),...at(u,end)]);
   }
 }

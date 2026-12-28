@@ -9,6 +9,7 @@ import {sixthBends} from '../qingyi-east.js';
 import {sixthLine} from '../haiqing-sixth-plan.js';
 import {channelWalk} from '../haiqing-channel-plan.js';
 import {circleWalk} from '../haiqing-circle-plan.js';
+import {orchardLine} from '../haiqing-orchard-plan.js';
 import {upperLine} from '../haiqing-upper-plan.js';
 import {gardenWalk} from '../haiqing-walk.js';
 import {gardens} from '../cuiyi-walk.js';
@@ -93,6 +94,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     if(i===464)expected.splice(1,0,...bridgeWalk.slice(1,-1));
     if(i===463)expected.splice(1,0,...channelWalk.slice(1,-1));
     if(i===465)expected.splice(1,0,...circleWalk.slice(1,-1));
+    if(i===471)expected.splice(1,0,...orchardLine.slice(1,-1));
     if(i===473)expected.splice(1,0,...upperLine.slice(1,-1));
     if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));
     if(gardens[i])expected.splice(1,0,...gardens[i].slice(1,-1));

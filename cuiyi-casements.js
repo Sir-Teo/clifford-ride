@@ -1,4 +1,4 @@
-// Three pairs of opposing blocks on 绿怡十六街.
+// Windows on 绿怡十六街 and 绿怡十七街.
 // Read each wall from its outside corner towards the entrance.
 import {wallSeed} from './architecture.js';
 import {apartmentGlass} from './kangyi-walk.js';
@@ -19,7 +19,9 @@ export const casementWing=(a,b)=>edges.get(a+','+b);
 // The camera at the northeast corner also sees a raised condenser.
 const stacks={
   nw44:'FBFFBBFBSF',ne44:'BFFFBFFBSB',sw51:'BBFFSSFBBS',se51:'BBFFSBFBSB',
-  nw43:'BFFFBFFSBS',ne43:'BSFFBBFFBS',sw50:'BBBBSSFBSS',se50:'SSFFBBFFBS'
+  nw43:'BFFFBFFSBS',ne43:'BSFFBBFFBS',sw50:'BBBBSSFBSS',se50:'SSFFBBFFBS',
+  sw901:'BBBBFFBBSS',se901:'BBFFFBFBSB',sw903:'FFBBSSBBFB',se903:'BFFFFBFBSB',
+  sw900:'FFFBBBSFSF',se900:'FFFBBSFBSS'
 };
 
 const umber=[.062,.052,.043],bronze=[.113,.1,.082],dark=[.031,.034,.028],
@@ -116,6 +118,13 @@ export function casements({wing,edge},{P,L,Q,metal,hi,roof,course,panel,buf,cx,c
     if(bank){
       for(const [j,u] of [3.927,6.05].entries()){
         const c=bank[2*f+j];
+        const twin=!f&&(wing==='se900'&&!j||wing==='se903'&&j);
+        if(twin){
+          // Two units on a common support in the east court. Keep the
+          // gap beside the divider clear of both the box and its fan.
+          for(const side of [-1,1])vent(u+side*.485,base+2.388,wing==='se903'&&side===-1?'box':'fan');
+          continue;
+        }
         if(wing==='ne43'&&!f&&!j){
           vent(u,base+2.039,'box');
           vent(u,base+2.691,'fan');

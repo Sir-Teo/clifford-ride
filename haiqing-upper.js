@@ -16,21 +16,23 @@ export function upperLift(x,z){
 // Grey outer setts and two narrow charcoal courses beside the brick.
 // Share the herringbone texture with the lake. Continuous world UVs
 // keep the bond aligned through the short jog at the mouth.
-export function upperPaving({buf,ground,mats,rng,lin}){
+export function upperPaving(W){
+  brickCourse(W,upperLine,upperAxis,span,start,[-799.34,-799.51,-809.55,-814.86]);
+}
+export function brickCourse({buf,ground,mats,rng,lin},line,axis,width,x0,caps){
   mats.yihuBond??=herringbone(rng);
   const pale=lin('#dbccba'),dark=lin('#82786d'),red=[1.38,.885,.902];
-  const caps=[-799.34,-799.51,-809.55,-814.86];
-  const stations=[start,...upperLine.slice(1).map(p=>p[0]),...caps].sort((a,b)=>b-a);
+  const stations=[x0,...line.slice(1).map(p=>p[0]),...caps].sort((a,b)=>b-a);
   const row=x=>{
-    const h=span(x),z=upperAxis(x);
+    const h=width(x),z=axis(x);
     return [-h,.062-h,.237-h,0,h-.237,h-.062,h].map(t=>[x,ground(x,z+t)+height,z+t]);
   };
-  let a=row(start);
+  let a=row(x0);
   for(let i=1;i<stations.length;i++){
     const l=stations[i-1],r=stations[i],n=Math.ceil((l-r)/1.38);
     for(let j=1;j<=n;j++){
-      const x=l+j/n*(r-l),z=upperAxis(x),b=row(x);
-      const slab=l<=caps[0]&&r>=caps[1]||l<=caps[2]&&r>=caps[3];
+      const x=l+j/n*(r-l),z=axis(x),b=row(x);
+      const slab=caps.some((u,k)=>k%2===0&&l<=u&&r>=caps[k+1]);
       for(let k=0;k<6;k++){
         const q=[a[k],b[k],b[k+1],a[k+1]],brick=!slab&&(k===2||k===3);
         const uv=q.map(([u,,v])=>brick?[(u+v+500)*.211,(u-v+1070)*.211]:[u*.74,v*.74]);
@@ -107,7 +109,7 @@ export function upperGarden(W,compact){
   for(let i=0;i<5;i++)
     cyl('plain',x,y+.06+i*.125,z,.153-.022*i,.125,i%2?'#f2f1eb':'#213870',8,.131-.022*i);
   walls.push([x,z-.132,x,z+.132]);
-  box('pave',-800.83,ground(-800.83,274.09)-.034,274.09,.89,.326,.83,'#bcad98',.31);
+  box('pave',-800.83,ground(-800.83,274.09)-.034,274.09,.89,.166,.83,'#bcad98',.31);
   wheelie({...W,ground:(a,b)=>ground(a,b)+height},-800.83,274.09,'blue',1,-.29);
   return beds;
 }

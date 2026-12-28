@@ -1,9 +1,11 @@
-// The six projecting fronts across 十六街. End points in the order of
+// Projecting fronts on 十六街 and the south side of 十七街. End points in the order of
 // the joined ring, independent of which door leads to a garden path.
 const crowns=new Map([
   ['8.3,-502.1,20.6,-502.1','pair'],['40.4,-502.1,52.7,-502.1','pair'],
   ['72.4,-501.9,84.7,-501.9','pair'],['84.4,-490.2,72.1,-490.2','pair'],
-  ['52.4,-490.1,40,-490.1','pair'],['20.3,-490.1,8,-490.1','arch']
+  ['52.4,-490.1,40,-490.1','pair'],['20.3,-490.1,8,-490.1','arch'],
+  ['20.2,-550.6,7.8,-550.6','pair'],['52.2,-550.6,39.9,-550.6','pair'],
+  ['84.7,-550.1,72.3,-550.1','pair']
 ]);
 export const sixteenCrown=(a,b)=>crowns.get(a+','+b);
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0],down=[0,-1,0];

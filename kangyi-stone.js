@@ -22,6 +22,14 @@ export function kornvillePlan(D,graded){
       if(n++===0)items.push(car);
       continue;
     }
+    // The plain grass and stepping slabs between the black double
+    // gate and the public footway are clear in both street views.
+    if(k===0&&x===-5006&&z===4243){items.push([-5010,4214,k,a]);continue;}
+    if(k===0&&x===-5073&&z===4230){items.push([x,4212,k,a]);continue;}
+    if(k===2&&x===-5017&&z>=4227&&z<=4270){
+      items.push([-5034,z===4227?4204:z===4246?4174:4289,k,a]);
+      continue;
+    }
     // This original tree is already culled from the new villa
     // planting, but still participates in the source bay check.
     if(k===0&&x===-5528&&z===5201){items.push([x,5235,k,a]);continue;}
@@ -183,11 +191,15 @@ function cabin(W){
 // Both the drive and the short return beside the pool have
 // a stepped stone base and two iron lozenges in each panel.
 export const northRail=494.64,southRail=526.49;
-export function kornvillePanel({ground,box,solid},x,v,dx,dz){
-  const stone='#d9d8cd',iron='#29332f',y=ground(x,v);
+export function kornvillePier({ground,box},x,v){
+  const stone='#d9d8cd',y=ground(x,v);
   box('white',x,y-.16,v,.482,2.31,.446,stone);
   box('white',x,y+2.12,v,.587,.139,.565,'#eae8df');
   box('white',x,y+2.259,v,.505,.081,.481,'#bfbdb3');
+}
+export function kornvillePanel({ground,box,solid},x,v,dx,dz){
+  const iron='#29332f';
+  kornvillePier({ground,box},x,v);
   const a=x-dx/2,b=v-dz/2,h=ground(a,b),turn=Math.atan2(-dz,dx);
   const L=Math.hypot(dx,dz),c=Math.cos(turn),r=Math.sin(turn);
   const panel=(k,u,l,w,H,d,col,tilt=0)=>box(k,a+c*u,h+l,b-r*u,w,H,d,col,turn,0,tilt);

@@ -100,7 +100,7 @@ test('the roof mesh spans the inset area exactly, without degenerate faces or du
   assert.ok(count<=18500,String(count));
 });
 
-test('only the six matched projections on 十六街 depart from the regular straight profile',()=>{
+test('only the nine matched projections on 十六街 and 十七街 depart from the regular straight profile',()=>{
   const estate=W.pts(W.D.estate[0]),found=[];
   for(const {members:[i],p,site} of pairs){
     const {edge,crown}=cuiyiRoofPlan(i,p,site),walls=qingluPlan(p,{cuiyi:site});
@@ -111,11 +111,12 @@ test('only the six matched projections on 十六街 depart from the regular stra
     assert.equal(sixteenCrown([a[0]+.1,a[1]],b),undefined);
     assert.equal(sixteenCrown(b,a),undefined);
     for(const [x,z] of p){
-      assert.ok(z> -521&&z< -470&&W.inside(estate,x,z));
-      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>382));
+      const south17=[900,901,903].includes(i);
+      assert.ok((south17?z> -551&&z< -530:z> -521&&z< -470)&&W.inside(estate,x,z));
+      assert.ok(estate.every((a,j)=>seg(x,z,a,estate[(j+1)%estate.length])[0]>(south17?352:382)));
     }
   }
-  assert.deepEqual(found.sort(([a],[b])=>a-b),[[43,'pair'],[44,'pair'],[45,'pair'],[50,'pair'],[51,'pair'],[52,'arch']]);
+  assert.deepEqual(found.sort(([a],[b])=>a-b),[[43,'pair'],[44,'pair'],[45,'pair'],[50,'pair'],[51,'pair'],[52,'arch'],[900,'pair'],[901,'pair'],[903,'pair']]);
 });
 
 test('the arched stair and paired mouldings appear at the same height on the six compact shells',()=>{

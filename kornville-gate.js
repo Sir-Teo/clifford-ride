@@ -1,0 +1,85 @@
+// Closed garden entrance on the C/D lane at 康怡雅园. The pavement
+// on the boulevard is separated from the inside drive by grass and
+// nine individual stones. See docs/kornville-gate.md.
+import {kornvillePanel,kornvillePier} from './kangyi-stone.js';
+import {northEnd,broadLeaves} from './kornville-north.js';
+import {border} from './huoli-greens.js';
+
+const X=-504.32,Z=425.1,gate=2.52,first=-514.19,last=-500.54;
+const slot=(last-X)/9;
+const apron=x=>.144-Math.max(0,x+512)*.0134;
+export function sideGateLift(x,z){
+  if(x<first||x>last||Math.abs(z-Z)>1.91)return 0;
+  if(x<=X)return apron(x);
+  if(Math.abs((x-X)%slot-slot/2)<.164&&Math.abs(z-Z+.713)<.311)return .036;
+  const r=Math.hypot(x+501.056,z-Z-.173);
+  if(r<.352)return r<.311?.04:.034;
+  return 0;
+}
+
+function drive({buf,lin,ground,box,cyl}){
+  const b=buf('pave',X,Z),stone=lin('#afa79b'),edge=lin('#c3beac');
+  const slab=(x,v,h=0)=>[x,ground(x,Z+v)+apron(x)-h,Z+v];
+  const panel=(q,n,c)=>b.quad(...q,n,q.map(([u,,v])=>[u*.38,v*.38]),c);
+  for(const [a,r] of [[first,-512],[-512,-509.45],[-509.45,-506.88],[-506.88,X]]){
+    for(const s of [-1,1]){
+      const v=1.91*s;
+      panel([slab(a,0),slab(r,0),slab(r,v),slab(a,v)],[0,1,0],stone);
+      panel([slab(a,v),slab(r,v),slab(r,v,.242),slab(a,v,.242)],[0,0,s],edge);
+    }
+  }
+  for(let i=0;i<9;i++){
+    const x=X+(i+.5)*slot,z=Z-.713;
+    box('plain',x,ground(x,z)-.064,z,.328,.1,.622,i%3?'#aea697':'#b7b09d');
+  }
+  const x=-501.056,z=Z+.173,y=ground(x,z);
+  cyl('metal',x,y-.061,z,.352,.095,'#71685b',20);
+  cyl('metal',x,y+.034,z,.311,.006,'#524c45',20);
+  for(const s of [-1,1])box('metal',x,y+.04,z+s*.207,.103,.009,.033,'#312e28');
+}
+
+function ironwork({box,solid,ground}){
+  const base=ground(X,Z)+apron(X)+.035,rail='#2d2c30',brass='#a99066',width=gate-.23;
+  const part=(z,y,w,h,x=0,d=.057,c=rail,tilt=0)=>box('metal',X+x,base+y,Z+z,d,h,w,c,0,tilt);
+  const stroke=(z,y,v,h,r,x=0,c=rail)=>part((z+v)/2,(y+h)/2,Math.hypot(v-z,h-y),r,x,.041,c,Math.atan2(y-h,v-z));
+  // The top rises to the centre seam. Keep the black middle
+  // plates and short inset frame on the northern half.
+  const arch=z=>1.892+.225*Math.cos(z*Math.PI/(width*2));
+  for(const s of [-1,1]){
+    for(const z of [.048,width-.061])part(s*z,.047,.077,arch(z)-.016,.002,.084);
+    for(const y of [.034,.218,1.589,1.738])part(s*width/2,y,width-.073,.042);
+    part(s*.313,.888,.604,.601,.044,.045);
+    for(let i=0;i<16;i++){
+      const a=s*width*i/16,b=s*width*(i+1)/16,z=(a+b)/2;
+      part(z,.073,.023,arch(z)-.072);
+      stroke(a,arch(a),b,arch(b),.052);
+      if(i%2===0)for(const k of [-1,1]){
+        const C=b+k*.087;
+        stroke(b,1.582,C,1.678,.021,.02);
+        stroke(C,1.678,b,1.776,.021,.02);
+      }
+    }
+    for(const side of [-1,1])for(let i=0;i<8;i++){
+      const tip=t=>[s*1.561+side*(.066+.081*Math.sin(t*.72)),1.138-.116*Math.cos(t*.72)];
+      stroke(...tip(i),...tip(i+1),.023,.039,brass);
+    }
+  }
+  part(-1.141,.121,.065,1.764,.046,.049);
+  part(-1.679,1.337,1.069,.359,.046,.044);
+  part(-1.243,1.031,.192,.03,.088,.051,brass);
+  solid(X,Z,.168,2*gate);
+}
+
+export function sideGate(W){
+  const [x,z]=northEnd,dx=(X-x)/2,dz=(Z+gate-z)/2;
+  for(let i=1;i<=2;i++)kornvillePanel(W,x+dx*i,z+dz*i,dx,dz);
+  for(let j=0;j<5;j++)kornvillePanel(W,X,Z-gate-4.103*j,0,4.103);
+  kornvillePier(W,X,Z-gate-5*4.103);
+  drive(W);
+  ironwork(W);
+  border(W,[[-502.64,435.81],[-503.31,428.09]],.826,.43);
+  border(W,[[-503.53,422.07],[-503.49,402.36]],.952,.448);
+  border(W,[[-502.87,407.04],[-502.87,402.71]],.845,.547,[1.18,.286,.424]);
+  for(let i=0;i<4;i++)broadLeaves(W,-503.4+i*.174,428.91+i*1.914,i);
+  for(let i=0;i<9;i++)broadLeaves(W,-503.637,421.822-i*2.314,i+4);
+}
