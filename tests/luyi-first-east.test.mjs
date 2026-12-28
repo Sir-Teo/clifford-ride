@@ -44,9 +44,9 @@ const local=D.items.filter(([x,z,k])=>x>=935&&x<=1076&&z>200&&z<=820&&k<=4)
 test('the two enamel street names and speed signs face their own approaches inside the lawn',()=>{
   assert.ok(firstBend(roads)&&!firstBend(roads.with(580,roads[585])));
   firstLawn({roads:roads.with(585,roads[588])});
-  assert.equal(posts.length,7);
+  assert.equal(posts.length,6);
   assert.equal(signs.length,4);
-  assert.ok(touched>48&&mesh.nv>=44);
+  assert.ok(touched>45&&mesh.nv>=44);
   const words=[],g=new Proxy({fillText:t=>words.push(t)},{get:(o,k)=>o[k]??(()=>{})});
   for(const s of signs)s.draw(g,240,160);
   assert.deepEqual(words,['绿怡东路','MEADOWS EAST','绿怡南路','MEADOWS SOUTH','20','20']);

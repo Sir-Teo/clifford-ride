@@ -1,3 +1,4 @@
+import {southPlans} from './luyi-south-plan.js';
 import {eastSurvey} from './luyi-east-axis.js';
 import {firstPlant} from './luyi-streets.js';
 // Compact rows of 绿怡居. See docs/luyi-site.md. Coordinates in the export
@@ -229,5 +230,6 @@ export function luyiSiteIndex(data,{ground,roadGap}){
     plans.set(record,plan);
   }
   eastPlans(data,plans);
+  southPlans(data,plans);
   return plans;
 }

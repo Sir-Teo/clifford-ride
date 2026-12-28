@@ -1,3 +1,4 @@
+import {southRooms,southLintel,southCover} from './luyi-south.js';
 import {firstLawn,bendPlant} from './luyi-first-east.js';
 // 绿怡一街 and the paired entrances on 绿怡南路. See docs/luyi-one.md.
 import {cuiyiHydrant} from './cuiyi-east.js';
@@ -84,7 +85,7 @@ export function firstCourt(l,ground){
     const z=x< -40?78.2:78.9;
     // The two retained front doors share the gate on the party line.
     return {x,z,north:true,y:ground(x,z)+.056,scale:1.32,partner:cx>x,
-      left:x-span,right:x+span,e,base:l.base};
+      left:x-span,right:x+span,e,base:l.base,south:l.south};
   }
   if(l.roadIndex!==585||l.street!==first.name)return;
   const north=e.nz>0,x=e.x;
@@ -117,7 +118,9 @@ export function pairWalk(pad,c,ground){
     if(!c.partner)rect(x-.769,x+.769,turn,c.end);
     return;
   }
-  const turn=c.z-2.78;
+  // Place the street edge of each branch behind both gable piers,
+  // whose backs lie 1.742 m inland from the gate line.
+  const turn=c.z-3.091;
   path(e.x-.803,e.x+.803,e.z+e.run-.105,turn);
   path(...(c.partner?[x+.862,e.x+.803]:[e.x-.803,x-.862]),turn,turn+1.32);
   if(!c.partner)path(x-.862,x+.862,turn,road(x)-4.95);
@@ -139,6 +142,10 @@ export function firstGardens(W,rows){
   cuiyiHydrant(W,-53.34,81.54);
   firstLawn(W);
   const items=rowGardens(W,courts);
+  for(const l of rows)if(l?.south){
+    southRooms(W,l);
+    if(l.south.id===487)southCover(W);
+  }
   for(const c of courts){
     if(c.scale)stair(W,c);
     else if(c.right>93){
@@ -162,17 +169,19 @@ export function firstGardens(W,rows){
   return items;
 }
 
-function stair({box,fits,ground},g){
+function stair(W,g){
+  const {box,fits,ground}=W;
   const {x,z}=g,wall=x< -40?73.93:74.56,h=g.base;
-  // A continuous dark strip in a pair of white reveals, just behind
-  // the pitched gateway. Repeated condensers face the stair landings.
+  // Carry the reveals back to the measured wall. On the three stepped
+  // pairs a fixed 88 cm deep stair left a gap behind the entrance.
   const trim='#e8e5d8',metal='#34372f';
-  box('plain',x,h-.21,wall,3.19,12.74,.88,trim);
+  const back=g.south?Math.min(wall-.44,g.south.e.z-.049):wall-.44;
+  box('plain',x,h-.21,(wall+.44+back)/2,3.19,12.74,wall+.44-back,trim);
   box('lobbyGlass',x,h+.05,wall+.486,1.302,11.93,.115,'#27413e');
   for(const s of [-1,1]){
     box('plain',x+s*.966,h-.11,wall+.53,.62,12.63,.263,trim);
     box('metal',x+s*.628,h+.12,wall+.56,.046,11.91,.06,metal);
-    for(let j=1;j<=3;j++){
+    if(!g.south)for(let j=1;j<=3;j++){
       const u=x+1.985*s,y=h+j*3.1+.762;
       box('plain',u,y-.111,wall+.175,1.05,.111,.707,'#c7c3b3');
       fits.push([3,u,y+.344,wall+.133,0,1,1,[.813,.824,.771]]);
@@ -181,6 +190,7 @@ function stair({box,fits,ground},g){
   for(let j=1;j<8;j++)
     box('metal',x,h+j*1.496,wall+.564,1.262,.071,.07,metal);
   box('plain',x,h+12.344,wall+.15,3.46,.302,1.144,'#f6f2e9');
+  if(g.south)southLintel(W,x,h,wall);
   // Keystone and the raised bands following the edges of the pediment.
   const y=g.y;
   box('plain',x,y+3.59,z+.057,.283,.422,.159,'#f6f2e9');

@@ -63,6 +63,8 @@ function screen(site,c,a,b,order,plants){
   if(north&&length>1.25){
     skirt(mid,-.084,.32,length-.06,.303,.365,[.56,.72,.31],'hedge');
     // Joint of the short return against the side boundaries.
+    // The bamboo return of 496 already meets its own corner pier.
+    if(c.south?.id===495&&a>c.x)return;
     const q=a<c.x?a+.082:b-.082;
     const depth=Math.min(4.12,c.z-c.e.z-.89);
     box('plain',q,h-.23,z-depth/2-.09,.16,.944,depth,white);
@@ -130,7 +132,9 @@ export function rowGardens(site,courts,tenth=false){
     const {left,right,x,y,z,north,e}=c;
     const k=c.scale||1,a=x-1.092*k,b=x+1.092*k;
     // Leave an opening if a jamb extends across the next plot.
-    const row=courts.filter(q=>q.north===north);
+    // South Road and First Street both have north-row gardens. A
+    // house on a different street cannot cut this plot in half.
+    const row=courts.filter(q=>q.north===north&&!!q.scale===!!c.scale);
     const j=row.indexOf(c);
     const start=Math.max(left+.032,(row[j-1]?.x??-Infinity)+1.115);
     const end=Math.min(right-.032,(row[j+1]?.x??Infinity)-1.115);

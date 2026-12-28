@@ -1,3 +1,4 @@
+import {southWall} from '../luyi-south-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -29,7 +30,7 @@ test('one door per plan, aligned with the pitched entry, with no glazing on part
       if(side.kind==='party'){
         assert.equal(face,null);count++;
       }
-      if(tenthBay(plan,i)){
+      if(tenthBay(plan,i)||southWall(plan,i)){
         assert.equal(face,null);
         if(i!==plan.door.edge)continue;
         const {x,z,nx,nz}=plan.door;

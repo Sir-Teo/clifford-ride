@@ -1,3 +1,4 @@
+import {southWall} from './luyi-south-plan.js';
 import {sevenEnd,sevenRecess} from './qingyi-seven-end.js';
 import {northFront,northWing} from './cuiyi-seventeen-north.js';
 import {seventeenFront,seventeenWing,seventeenRacks,terraceLine} from './cuiyi-seventeen-front.js';
@@ -43,7 +44,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const gallery=firstBack&&qingyi.cx< -320;
     const pair=firstBack&&p.length===16&&i===0;
     const curve=first&&p.length===25&&i>=22&&firstGarden(...p[21],...p[22]);
-    const tenFront=!!tenthBay(luyi,i),endWall=luyi?.eastEnd?.i===i||luyi?.eastEnd?.front===i;
+    const tenFront=!!tenthBay(luyi,i),southFront=southWall(luyi,i),endWall=luyi?.eastEnd?.i===i||luyi?.eastEnd?.front===i;
     const side=luyi?.edges[i],count=gallery?(length>30?8:6):pair?6:side?.count??entranceBays(length,true);
     const wing=cuiyi&&p.length===16?northWing(north,i)??seventeenWing(south,i)??casementWing(p[i],p[(i+1)%p.length]):undefined;
     const second=cuiyi?.courtEdge===i;
@@ -53,7 +54,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
     const cells=Array.from({length:count},(_,q)=>{
       if(sideDoor===q)return 'stair';
-      if(tenFront||endWall||seven||service!==undefined||wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
+      if(tenFront||southFront||endWall||seven||service!==undefined||wingEdge||twelve&&i>=11||(shoulders||twelve&&principal)&&(q===0||q===count-1))return 'solid';
       if(courtWing!==undefined&&(courtWing!==0||Math.abs(q-sideDoor)>1))return 'solid';
       if(gallery)return q===count/2-1||q===count/2?'balcony':'window';
       if(curve||pair&&(q===2||q===3))return 'balcony';
@@ -77,7 +78,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
     const crown=pediment?sixteenCrown(p[i],p[(i+1)%p.length]):undefined;
-    return {cells,cols,tenFront,endWall,fenced:!!north?.project&&i===north.i,courtWing,riseFront:ei===0||i===south?.i||i===north?.i,service,seven,twelve,shoulders,wingEdge,curve,gallery,firstBack,westCourt:westCourtSide,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,tenFront,southFront,endWall,fenced:!!north?.project&&i===north.i,courtWing,riseFront:ei===0||i===south?.i||i===north?.i,service,seven,twelve,shoulders,wingEdge,curve,gallery,firstBack,westCourt:westCourtSide,flank,pediment,crown,wing,edge:i,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }
@@ -115,7 +116,7 @@ const uv=(w=1,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 const iron=[.032,.036,.035],stone=[.7,.67,.61],shadow=[.34,.30,.27];
 const up=[0,1,0],down=[0,-1,0];
 export function qingluTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi,fits,rng,env={}}){
-  if(plan.party||plan.tenFront||plan.endWall)return;
+  if(plan.party||plan.tenFront||plan.southFront||plan.endWall)return;
   const qing=plan.family==='qingyi',row=plan.family==='luyi',cui=!qing&&!row;
   const L=Math.hypot(b[0]-a[0],b[1]-a[1]),dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L;
   const n=[-dz,0,dx],P=(s,y,d=0)=>[a[0]+dx*s-dz*d,y,a[1]+dz*s+dx*d];

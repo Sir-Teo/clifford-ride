@@ -1,4 +1,5 @@
 // 半山会所. Heights in absolute metres retain the existing hillside.
+import {returnLift} from './crescent-door.js';
 import {clubShops,shopRoof,shopRise} from './crescent-shops.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 
@@ -64,7 +65,8 @@ function inside(p,x,z){
   return hit;
 }
 export function crescentLift(x,z,ground){
-  if(x< -1094||x> -1004||z<442||z>522)return 0;
+  if(z>522)return returnLift(x,z,ground);
+  if(x< -1094||x> -1004||z<442)return 0;
   if(inside(drive,x,z))return .127;
   if(inside(entry,x,z))return .09;
   const u=.7*(x+1033)+.714*(z-463),v=.7*(z-463)-.714*(x+1033);

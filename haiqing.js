@@ -1,5 +1,6 @@
 // Six-storey blocks of 海晴居. All visible and collision geometry uses
 // the same local axes, even where the entrances swap sides of a row.
+import {waveFront} from './haiqing-wave-front.js';
 import {westCourt,endGarden} from './haiqing-end-gardens.js';
 import {bendEntry} from './haiqing-bend-plan.js';
 import {waveEntry} from './haiqing-parking.js';
@@ -37,6 +38,8 @@ function structure(local,s){
     face(.12,17.7,w<3||v===door&&V===door?'#dfdfd7':wall,'plain');
   }
   if(gardenEntry(s))return gardenFront(local,s);
+  const court=westCourt(s);
+  if(court)waveFront(local,s);
   const span=a-half;
   // Stair lights are halfway between the apartments. The sheltered
   // threshold and the utility windows are estimates from the plan.
@@ -47,18 +50,20 @@ function structure(local,s){
       block(0,y+.1,door+.12,2.47,.09,.29,chalk);
     }
     for(const side of [-1,1]){
-      const bay=side*(half+span*.7),w=Math.min(2.68,span*.39);
       const frame=rand()<.2?'#788481':'#d1d4ca';
-      block(bay,y+.48,b+.123,w+.28,2.05,.26,pale);
-      windowBay(bay,y+.55,b+.258,w,1.91,3,frame);
-      block(bay,y+2.51,b+.19,w+.45,.106,.42,chalk);
-      windowBay(side*(half+span*.215),y+.87,b,span*.25,1.48,2,frame);
-      if(f<2||rand()<.11){
-        const L=bay-w/2-.05,R=bay+w/2+.05;
-        quad('crossRail',[[L,y+.54,b+.384],[R,y+.54,b+.384],
-          [R,y+1.28,b+.384],[L,y+1.28,b+.384]],iron,uv(w,1));
+      if(!court){
+        const bay=side*(half+span*.7),w=Math.min(2.68,span*.39);
+        block(bay,y+.48,b+.123,w+.28,2.05,.26,pale);
+        windowBay(bay,y+.55,b+.258,w,1.91,3,frame);
+        block(bay,y+2.51,b+.19,w+.45,.106,.42,chalk);
+        windowBay(side*(half+span*.215),y+.87,b,span*.25,1.48,2,frame);
+        if(f<2||rand()<.11){
+          const L=bay-w/2-.05,R=bay+w/2+.05;
+          quad('crossRail',[[L,y+.54,b+.384],[R,y+.54,b+.384],
+            [R,y+1.28,b+.384],[L,y+1.28,b+.384]],iron,uv(w,1));
+        }
+        if(span>8)windowBay(side*(half+span*.417),y+1.16,b,.81,1.12,1,frame);
       }
-      if(span>8)windowBay(side*(half+span*.417),y+1.16,b,.81,1.12,1,frame);
       windowBay(side*half,y+.98,door+1.35,1.1,1.37,2,frame,-2*side);
     }
   }

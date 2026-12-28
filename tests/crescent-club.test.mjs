@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {clubLift} from '../club-parking.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {crescentModel,crescentMap,crescentLift,crescentBlocked,makeCrescent} from '../crescent-club.js';
@@ -160,5 +161,58 @@ test('the two clipped tiers follow the hillside at a constant height',()=>{
     const j=i*3,x=P[j],z=P[j+2];
     const h=P[j+1]-W.ground(x,z);
     assert.ok(h>-.21&&h<1.025&&W.roadGap(x,z)>3);
+  }
+});
+
+const L=Math.hypot(18,7);
+const side=(u,d)=>[-1044+(-18*u+7*d)/L,544+(7*u+18*d)/L];
+const sideLocal=(x,z)=>[(-18*(x+1044)+7*(z-544))/L,(7*(x+1044)+18*(z-544))/L];
+const sideLift=(x,z)=>Math.max(clubLift(x,z),crescentLift(x,z,W.ground));
+
+test('the uphill treads meet raised tiles all the way around the end of the boarding walk',()=>{
+  const steps=boxes.filter(([m,x,y,z])=>m==='plain'&&y===32.37&&Math.abs(sideLocal(x,z)[0]-10.35)<1e-5);
+  assert.equal(steps.length,5);
+  const estate=W.pts(D.estate[0]);
+  for(const [i,[,x,y,z,w,h,d]] of steps.entries()){
+    assert.ok(Math.abs(sideLocal(x,z)[1]-d/2)<1e-6);
+    for(const s of [-1,1])assert.ok(W.inside(estate,...side(10.35+s*w/2,d)));
+    if(i){
+      assert.ok(Math.abs(steps[i-1][5]-h-.13)<.0001);
+      assert.ok(d>steps[i-1][6]+.28&&w>steps[i-1][4]+.51);
+    }
+  }
+  const [,,y,,w,h,d]=steps.at(-1);
+  for(let j=0;j<=720;j++){
+    const u=10.35+w*(j/720-.5),[x,z]=side(u,d+.019);
+    const riser=y+h-W.ground(x,z)-sideLift(x,z);
+    assert.ok(riser>.07&&riser<.2,[u,riser].join());
+  }
+  for(const t of [2.1,2.52,2.95]){
+    let last;
+    for(let u=2;u<19;u+=.023){
+      const [x,z]=side(u,t),lift=sideLift(x,z),now=W.ground(x,z)+lift;
+      assert.ok(lift>=.171&&W.inside(estate,x,z));
+      if(last)assert.ok(Math.abs(now-last)<.005);
+      last=now;
+    }
+  }
+});
+
+test('the paired doors sit behind an open reveal under the uphill canopy',()=>{
+  const byDoor=boxes.filter(([,x,,z])=>{
+    const [u,d]=sideLocal(x,z);
+    return u>13&&u<15.55&&Math.abs(d)<1.53;
+  });
+  const glass=byDoor.filter(([m])=>m==='foyer');
+  assert.equal(glass.length,2);
+  const soffit=byDoor.find(([m,,,,w])=>m==='metal'&&Math.abs(w-5.76)<1e-5);
+  assert.ok(soffit&&soffit[2]-34.235>2.2);
+  for(const [,x,y,z,,h] of glass){
+    assert.ok(sideLocal(x,z)[1]<-.8&&y+h<soffit[2]);
+  }
+  for(const [,x,y,z,w,h,d] of boxes){
+    const [u,t]=sideLocal(x,z);
+    if(y>=36.43||y+h<=34.24||Math.abs(t)>.3)continue;
+    assert.ok(Math.abs(u-14.26)>w/2+.73||d>2);
   }
 });

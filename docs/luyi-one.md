@@ -4,16 +4,16 @@
 
 ## Which homes share a gate
 
-The south edge of 绿怡居 has twelve four-storey outlines along road 4. Six successive white gables appear in the May 2017 Baidu panoramas. Each stands on the line of a dark glazed stair between two homes. The [entrance model](../luyi-one.js) keeps all twelve inner doors. Two paths behind each gate meet at the central approach. The gate openings are about 1.89 m wide, with paired wall lights, a fanlight and a small keystone. Each gate sits at the join between two survey roofs.
+The south edge of 绿怡居 has twelve four-storey outlines along road 4. Six successive white gables appear in the May 2017 Baidu panoramas. Each stands on the line of a dark glazed stair between two homes. The [entrance model](../luyi-one.js) keeps all twelve inner doors. Two paths behind each gate meet at the central approach. The gate openings are about 1.89 m wide, with paired wall lights, a fanlight and a small keystone. Each gate sits at the join between two survey roofs. The [upper floors and garden turns](luyi-south.md) follow the stepped and straight walls on either side of those stairs.
 
-| Survey roofs | View from 绿怡南路 | Estimated x from imagery | Model x | Visible details |
+| World building indices | View from 绿怡南路 | Estimated x from imagery | Model x | Visible details |
 |---|---|---:|---:|---|
-| 451 and 454 | [West end](https://map.baidu.com/@12616470.13,2611258.59,19z#panoid=09004800011705030952467759B&panotype=street&heading=20&pitch=4&l=19&tn=B_NORMAL_MAP) | −54 | −51.4 | Red hydrant, green blind |
-| 475 and 479 | [Striped blind](https://map.baidu.com/@12616496.73,2611259.01,19z#panoid=09004800011705030952508069B&panotype=street&heading=16&pitch=6&l=19&tn=B_NORMAL_MAP) | −31 | −27.2 | Green and white stripes, white car |
-| 477 and 481 | [Central stair](https://map.baidu.com/@12616519.33,2611258.81,19z#panoid=09004800011705030952534109B&panotype=street&heading=22&pitch=8&l=19&tn=B_NORMAL_MAP) | −8 | −5.0 | Tall stair glazing flanked by air conditioners |
-| 480 and 473 | [East of the central stair](https://map.baidu.com/@12616542.16,2611258.84,19z#panoid=09004800011705030952558999B&panotype=street&heading=27&pitch=6&l=19&tn=B_NORMAL_MAP) | 13 | 17.2 | Scooter, clipped hedge, yellow hatchback |
-| 483 and 488 | [East block](https://map.baidu.com/@12616582.85,2611258.95,19z#panoid=09004800011705030953003579B&panotype=street&heading=16&pitch=6&l=19&tn=B_NORMAL_MAP) | 49 | 52.3 | Low wall, blue saloon |
-| 489 and 490 | [Corner](https://map.baidu.com/@12616615.69,2611258.67,19z#panoid=09004800011705030953053109B&panotype=street&heading=12&pitch=6&l=19&tn=B_NORMAL_MAP) | 78 | 80.8 | Long brown blind, red and dark saloons |
+| 457 and 460 | [West end](https://map.baidu.com/@12616470.13,2611258.59,19z#panoid=09004800011705030952467759B&panotype=street&heading=20&pitch=4&l=19&tn=B_NORMAL_MAP) | −54 | −51.4 | Red hydrant, green blind |
+| 481 and 485 | [Striped blind](https://map.baidu.com/@12616496.73,2611259.01,19z#panoid=09004800011705030952508069B&panotype=street&heading=16&pitch=6&l=19&tn=B_NORMAL_MAP) | −31 | −27.2 | Green and white stripes, white car |
+| 483 and 487 | [Central stair](https://map.baidu.com/@12616519.33,2611258.81,19z#panoid=09004800011705030952534109B&panotype=street&heading=22&pitch=8&l=19&tn=B_NORMAL_MAP) | −8 | −5.0 | Tall stair glazing flanked by air conditioners |
+| 486 and 479 | [East of the central stair](https://map.baidu.com/@12616542.16,2611258.84,19z#panoid=09004800011705030952558999B&panotype=street&heading=27&pitch=6&l=19&tn=B_NORMAL_MAP) | 13 | 17.2 | Scooter, clipped hedge, yellow hatchback |
+| 489 and 494 | [East block](https://map.baidu.com/@12616582.85,2611258.95,19z#panoid=09004800011705030953003579B&panotype=street&heading=16&pitch=6&l=19&tn=B_NORMAL_MAP) | 49 | 52.3 | Low wall, blue saloon |
+| 495 and 496 | [Corner](https://map.baidu.com/@12616615.69,2611258.67,19z#panoid=09004800011705030953053109B&panotype=street&heading=12&pitch=6&l=19&tn=B_NORMAL_MAP) | 78 | 80.8 | Long brown blind, red and dark saloons |
 
 Bearings to the arches from adjacent cameras give approximate positions in metres. The six intersections lie about 3 m west of the roof joins. The model follows those joins and estimates the screen line at z 78.2 to 78.9 m. Gate dimensions, gate depth, plant positions and the two paths behind each gate are estimates. No building numbers were inferred. All twelve outlines lie inside both 祈福新邨 and the 绿怡居 district. The first 196 m of the avenue lie outside the housing district but at least 505 m inside the estate.
 

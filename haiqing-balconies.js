@@ -14,7 +14,7 @@ const uv=(w,h=1)=>[[0,0],[w,0],[w,h],[0,h]];
 export function haiqingBalconies(env,site){
   const {block,quad,point,windowBay,rng,fits}=env;
   const {width,depth,half,fx,fz,seed,foundation}=site;
-  const drive=detailedHaiqing(site);
+  const drive=detailedHaiqing(site),court=site.lane?.i===469&&site.lane.c===9;
   const b=depth/2,a=width/2,back=-1.68,fh=2.95;
   // d is the projection beyond the back wall of the outer wings.
   const P=(x,y,d)=>[x,y,-b-d];
@@ -124,19 +124,32 @@ export function haiqingBalconies(env,site){
         quad('metal',[P(l,h,d-.03),P(r,h,D-.03),P(r,h,D+.01),P(l,h,d+.01)],steel);
       }
     };
+    // On the 469 row one rectangle and two bow panels preserve all
+    // seven perimeter points. Carry the upper deck through to the drip
+    // instead of drawing six narrow strips above the slab.
+    if(court)for(const top of [true,false]){
+      const h=top?y+.077:y-.212,out=top?.018:0;
+      const at=i=>P(line[i][0],h,line[i][1]+out),mid=P(u,h,.266+out);
+      for(const p of [[P(L,h,back),P(R,h,back),at(6),at(0)],
+        [at(1),mid,at(3),at(2)],[mid,at(5),at(4),at(3)]]){
+        quad('plain',top?p:p.reverse(),top?'#cebfaa':soffit);
+      }
+    }
     for(let j=0;j<line.length-1;j++){
       const [l,d]=line[j],[r,D]=line[j+1];
-      const slab=h=>[P(l,h,back),P(r,h,back),P(r,h,D),P(l,h,d)];
-      quad('plain',slab(y),'#cebfaa',uv((r-l)/2,.93));
-      quad('plain',slab(y-.212).reverse(),soffit,uv((r-l)/2,.93));
+      if(!court){
+        const slab=h=>[P(l,h,back),P(r,h,back),P(r,h,D),P(l,h,d)];
+        quad('plain',slab(y),'#cebfaa',uv((r-l)/2,.93));
+        quad('plain',slab(y-.212).reverse(),soffit,uv((r-l)/2,.93));
+        const h=y+.077;
+        quad('white',[P(l,h,d-.077),P(r,h,D-.077),P(r,h,D+.018),P(l,h,d+.018)],linen);
+      }
       band('white',l,r,d,D,y-.212,y+.068,linen);
       band('white',l,r,d+.018,D+.018,y+.003,y+.077,'#f9f8f2');
-      const h=y+.077;
-      quad('white',[P(l,h,d-.077),P(r,h,D-.077),P(r,h,D+.018),P(l,h,d+.018)],linen);
       rail(l,r,d-.049,D-.049);
     }
     const edge=sign<0?L:R;
-    band('white',edge,edge,sign<0?0:.266,sign<0?.266:0,y-.212,y+.068,linen);
+    band('white',edge,edge,sign<0?0:.266,sign<0?.266:0,y-.212,y+(court?.077:.068),linen);
     rail(edge,edge,sign<0?0:.217,sign<0?.217:0);
     if(f===5&&r()<.39)awning(u,half-.21,y);
 

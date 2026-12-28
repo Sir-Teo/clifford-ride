@@ -89,10 +89,6 @@ export function firstLawn(W){
   // The amber blind ends against a white pier. A lower return meets
   // the tiled room on 496. Keep the eave clear of the covered walk.
   const y=ground(94.91,78.9);
-  box('plain',91.23,y-.169,78.838,7.334,1.472,.174,'#eae8de');
-  box('plain',91.23,y+1.293,78.838,7.383,.125,.235,'#d3d2c7');
-  box('metal',91.23,y+1.403,78.867,7.296,.202,.054,'#755436');
-  W.solid(91.23,78.838,7.334,.174);
   box('plain',94.921,y-.14,76.46,.214,1.408,4.879,'#eae8de');
   box('plain',94.921,y+1.26,76.46,.256,.086,4.879,'#c7c6bb');
   box('plain',94.921,y-.142,78.847,.327,3.23,.33,'#f1efe3');

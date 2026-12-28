@@ -43,7 +43,7 @@ test('First and South retain 36 homes, six shared arches and 24 individual gates
   assert.deepEqual(low.boxes,full.boxes);
   assert.equal(full.gates.length,36);
   assert.equal(portals.length,30);
-  assert.equal(full.fits.length,39);
+  assert.equal(full.fits.length,41);
   for(const x of seams){
     const pair=full.gates.filter(t=>t.x===x);
     assert.equal(pair.length,2);
@@ -84,7 +84,16 @@ test('the upper balconies clear the central stair and condenser shelves',()=>{
       }
     }
   }
-  assert.ok(count>=10);
+  // All generic front railings are superseded on these twelve homes.
+  // Check all 36 fitted handrails against the same stair clearance.
+  assert.equal(count,0);
+  const rails=full.boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&w>3&&h===.089);
+  assert.equal(rails.length,36);
+  for(const [,x,,z,w] of rails){
+    const gate=portals.filter(t=>t.scale).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
+    const half=gate.x===-51.4?1.595:2.5;
+    assert.ok(Math.abs(x-gate.x)-w/2>half&&z<gate.z-1.6,[x,z,w].join());
+  }
 });
 
 test('the fitted gardens give all entrances a clear opening to the kerb',()=>{

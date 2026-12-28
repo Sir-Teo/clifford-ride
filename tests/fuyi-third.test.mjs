@@ -48,7 +48,7 @@ test('the two-faced pointer, lit median and west row leave a clear through path'
   assert.ok(walls.some(([x,z])=>Math.abs(x+500.53)<.001&&z===646.63));
   assert.ok(walls.some(([x,z])=>x===-483.4&&z===633.37));
   assert.equal(boxes.filter(([k,x,y,z,w])=>k==='white'&&z===633.37&&w===.462).length,2);
-  const cars=D.fuyiCourt.cars.filter(t=>t[1]>6190);
+  const cars=D.fuyiCourt.cars.filter(t=>t[1]>6190&&t[1]<6500);
   assert.equal(cars.length,11);
   assert.equal(cars.filter(t=>D.qiBays.paint.get(t).samplePaint).length,6);
   assert.deepEqual(cars.slice(-3).map(t=>[t[0],t[1],t[3]]),

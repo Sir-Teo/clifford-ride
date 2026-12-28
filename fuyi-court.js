@@ -8,7 +8,7 @@ import {at} from './road-surface.js';
 
 const median=z=>-484.89+(z-100)*.0028;
 export const courtTower=[median(153),153],exitTower=[median(380),380],villaTower=[median(586),586];
-const medianEnd=654;
+const medianEnd=675;
 // At the two villa drives the southbound road runs straight along
 // x = -491.8 before easing east. Keep 2 cm on its actual asphalt,
 // covering the thin strip of lowered sidewalk at the joint.
@@ -30,21 +30,35 @@ const blocks=[
   [542.88,'w.ds...d..s...','w..s...bdw.s..'],
   [592.35,'wd.....swb','w...s..w..'],
   [618.45,'..w','...'],
-  [634.25,'dwsws.','..w..s']
+  [634.25,'dwsws.','..w..s'],
+  [649.91,'..d.....w','.w..d..w.']
 ];
 const tones={r:[.467,.022,.014],w:[.72,.71,.662],s:[.324,.346,.34],b:[.064,.119,.224],d:[.034,.036,.041]};
 const pitch=2.61;
-const shoulders=[[649,996,1212],[224,498,729],[649,1233,1365],[224,294,480],[649,1398,1419],[649,1503,1527]];
+const stopBays=[[649,1503,1545],[224,168,195]];
+const shoulders=[[649,996,1212],[224,498,729],[649,1233,1365],[224,294,480],[649,1398,1419],...stopBays];
+
+// Full kerbs divide the total road length into nearly 1.5 m spans.
+// Snap the four corners to the exact 3 m paving stations. Otherwise
+// the pavement falls short at one end and covers the bay at the other.
+export function stopKerbs(r,n){
+  if(r.n!=='福怡路')return;
+  const bay=stopBays.find(([id])=>id===r.i);
+  if(!bay)return;
+  const [,a,b]=bay,ds=Array.from({length:n+1},(_,j)=>r.len*j/n);
+  for(const d of [a,a+3,b-3,b])ds[Math.round(n*d/r.len)]=d;
+  return ds;
+}
 const western=z=>z>620?-491.8+(z-523.2)*.9/316.5:-492.9+Math.max(0,z-115.7)*.7/237.6;
-const eastern=z=>-476.9+(z-90.2)*.7/264.5;
+const eastern=z=>z>620?-474.9+(z-839.6)*.9/316.4:-476.9+(z-90.2)*.7/264.5;
 const left=[[129.1,'w'],[135.3,'s'],[141.5,'d'],[147.7,'w'],[160.1,'d'],[172.5,'s'],[178.7,'s'],[184.9,'d'],[197.3,'w'],
   [205.8,'s'],[216.7,'w'],[244.4,'s'],[250.6,'b'],[256.8,'w'],[269.2,'d'],[275.4,'w'],
   [281.6,'w'],[294,'s'],[300.2,'s'],[312.6,'b'],[318.8,'w'],[331.2,'s'],[388.2,'s'],[395.8,'d'],
-  [411.8,'w'],[430.4,'s'],[448.9,'d'],[455.1,'w'],[461.3,'s'],[467.5,'d'],[484.7,'w'],[636.05,'s'],[642.25,'d'],[648.45,'r']];
+  [411.8,'w'],[430.4,'s'],[448.9,'d'],[455.1,'w'],[461.3,'s'],[467.5,'d'],[484.7,'w'],[636.05,'s'],[642.25,'d'],[648.45,'r'],[663.65,'w']];
 const right=[[117.2,'s'],[123.4,'w'],[129.6,'d'],[142,'w'],[166.8,'s'],
   [213.2,'w'],[219.4,'d'],[247.7,'w'],[253.9,'d'],[260.1,'w'],[266.3,'s'],[278.7,'w'],
   [284.9,'d'],[291.1,'w'],[297.3,'b'],[303.5,'s'],[322.1,'w'],[328.3,'s'],[334.5,'w'],[369.4,'w'],[388.9,'s'],
-  [412.4,'w'],[431.0,'s'],[449.6,'w'],[455.8,'d'],[462,'s'],[474.4,'w'],[486.8,'s'],[540.1,'s']];
+  [412.4,'w'],[431.0,'s'],[449.6,'w'],[455.8,'d'],[462,'s'],[474.4,'w'],[486.8,'s'],[540.1,'s'],[664.85,'s']];
 const lamps=new Map([
   [1029,[-4876,1094]],[1669,[-4875,1571]],[1836,[-4819,1576]],
   [1349,[-4994,1349]],[1989,[-4992,1989]],[1196,[-4819,1095]],[1515,[-4703,1515]],
@@ -70,12 +84,12 @@ export function courtPlan(D){
   }
   // Add the southern rows after the original roster to keep model
   // and colour assignments north of the 403 m table unchanged.
-  let villa,third;
-  for(const section of [0,1,2,3]){
+  let villa,third,stopCar;
+  for(const section of [0,1,2,3,4]){
     if(section===3)third=cars.length;
     if(section===2)villa=cars.length;
     for(const [start,...sides] of blocks)for(const s of [-1,1]){
-      if((start>618?3:start>542?2:start>405?1:0)!==section)continue;
+      if((start>649?4:start>618?3:start>542?2:start>405?1:0)!==section)continue;
       const row=sides[+(s>0)];
       for(let j=0;j<row.length;j++){
         if(row[j]==='.')continue;
@@ -84,9 +98,10 @@ export function courtPlan(D){
       }
     }
     for(const [s,slots] of [[-1,left],[1,right]])for(const [z,c] of slots){
-      if((z>620?3:z>405?1:0)!==section)continue;
+      if((z>650?4:z>620?3:z>405?1:0)!==section)continue;
       const x=(s<0?western:eastern)(z)+s*5.04;
       const t=car(x,z,s<0?0:314,c,cars.length);
+      if(s>0&&z===664.85)stopCar=t;
       if(z>620)paint.get(t).parkModel=c==='d'?1:0;
       line.push(t);
     }
@@ -98,13 +113,26 @@ export function courtPlan(D){
     // approach. Use the template here without consuming a paint draw.
     if(k===4&&x===-5080&&z===1199)return cars[n++];
     if(k===1&&x===-5028&&z===6365)return [-5051,z,k,a];
+    // Fit the two stop approaches. Keep each vegetation draw, clear
+    // the noticeboard and leave room for the low clipped columns.
+    if(z>=6500&&z<=6750){
+      if(k===4&&x===-4717&&z===6628){
+        paint.get(stopCar).samplePaint=true;
+        return stopCar;
+      }
+      if(k===3&&x===-4701&&z===6635)return [-4687,6596,k,a];
+      if(k<3&&x>=-4682&&x<=-4670&&z<6700)return [k===2?-4643:-4657,z,k,a];
+      if(k<3&&x>=-4840&&x<=-4820)return [k===2?-5017:-5051,z,k,a];
+      if(k<3&&x===-5008&&z===6527)return [x,6515,k,a];
+      if(k<3&&x>=-5000&&x<=-4980&&z>6540)return [k===2?-5014:-5009,z,k,a];
+    }
     if(z>6204&&z<=6540){
       if(k===4&&x>=-4878&&x<=-4717){
         const q=cars[third+reused++];paint.get(q).samplePaint=true;
         return q;
       }
       if(k===3&&x===-4806&&z===6316)return [-4701,z,k,314];
-      if(k===3&&x===-4966&&z===6469)return [-4968,6293,k,0];
+      if(k===3&&x===-4966&&z===6469)return [-4984,6573,k,0];
       if(k<3&&x> -5001&&x< -4980&&z>6300)
         return k===2?[-5016,z,k,a]:[-5008,z===6456?6440:z,k,a];
     }
@@ -150,8 +178,8 @@ export function courtPlan(D){
     }
     return t;
   });
-  if(n!==49||used!==6||reused!==6)return D;
-  items.push(...cars.slice(n,villa),...cars.slice(villa+used,third),...cars.slice(third+reused));
+  if(n!==49||used!==6||reused!==6||!paint.get(stopCar).samplePaint)return D;
+  items.push(...cars.slice(n,villa),...cars.slice(villa+used,third),...cars.slice(third+reused).filter(t=>t!==stopCar));
   return {...D,items,qiBays:{...D.qiBays,paint},fuyiCourt:{cars,line}};
 }
 
@@ -235,7 +263,7 @@ export function courtPaving({ground,buf,lin,mats},r,surface){
   }
   for(const [start,row] of blocks)for(let j=0;j<=row.length;j++)
     for(const s of [-1,1]){
-      if((start===542.88||start===618.45)&&!j)continue;
+      if((start===542.88||start===618.45||start===649.91)&&!j)continue;
       const z=start+j*pitch;
       if((s<0?[211.46,337.46,478.46,577.46,607.46]:[241.1,421.1,535.1,601.1,634.1]).every(h=>Math.abs(h-z)>1.22))bar(s*.28,s*5.22,z);
     }

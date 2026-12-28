@@ -3,7 +3,7 @@ import {villaCourtPlan,villaCourtFloor} from './kornville-court.js';
 import {fitKornvilleLane,laneWidth} from './kornville-lane.js';
 import {terracePlan} from './kornville-terrace.js';
 import {kornvillePlan} from './kangyi-stone.js';
-import {courtPlan,courtCut,courtStep,courtPaving} from './fuyi-court.js';
+import {courtPlan,courtCut,courtStep,courtPaving,stopKerbs} from './fuyi-court.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
@@ -1451,7 +1451,8 @@ function kerbs(bays,compact){
     const base=compact&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
-      const cuts=garden?gardenKerbSamples(r,s,compact):stations;
+      const cuts=garden?gardenKerbSamples(r,s,compact):stations??
+        (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;

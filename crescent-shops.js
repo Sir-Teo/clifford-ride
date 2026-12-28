@@ -1,5 +1,6 @@
 // 半山会所 · public-facing elevations. May 2017 Baidu panoramas, see
 // docs/crescent-club.md. u follows the traced wall, d is positive outside.
+import {uphillEntrance} from './crescent-door.js';
 import {shopPrint,printPane} from './crescent-print.js';
 const white='#e8e7df',plaster='#d0cfc8',silver='#b5bcbb',iron='#394247',
   red='#912a29',wine='#662525',blue='#15527d',green='#476963',pi=Math.PI;
@@ -228,7 +229,8 @@ function retail(W,bar){
   for(const [a,b,H,Y] of [[bar[1],bar[2],0,shopRise],[bar[2],bar[3],shopRise,shopRise],
     [bar[3],bar[0],shopRise,0]]){
     const f=frame(W,a,b);
-    f.slab(f.L/2,25.78,-.075,f.L,7.91+Math.min(H,Y),.15,white);
+    if(a===bar[2])uphillEntrance(f);
+    else f.slab(f.L/2,25.78,-.075,f.L,7.91+Math.min(H,Y),.15,white);
     const ang=Math.atan2(a[1]-b[1],b[0]-a[0]);
     const tilt=Math.atan2(Y-H,f.L),l=Math.hypot(f.L,Y-H);
     if(Y!==H){
