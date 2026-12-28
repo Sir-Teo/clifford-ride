@@ -1894,20 +1894,37 @@ function gardenFraming(){
     (gardenHash==='#street18'?4*clamp((cam.aspect-.85)/.72,0,1):0);
   cam.fov=gardenHash==='#no2'?clamp(2*Math.atan(.42/cam.aspect)*180/Math.PI,wide,87):wide;
 }
+let bufferWidth=0,bufferHeight=0,bufferRatio=0,resizeTimer;
 function size(){
+  clearTimeout(resizeTimer);
   if(graphicsLost||innerWidth<1||innerHeight<1)return;
   const ratio=drawingRatio(innerWidth,innerHeight,devicePixelRatio,compact,maxSize)*resolution.scale;
-  R.setDrawingBufferSize(innerWidth,innerHeight,ratio);
+  // A change of viewpoint can alter the lens without changing the canvas.
+  // Reassigning even an identical canvas.width clears its drawing buffer.
+  if(innerWidth!==bufferWidth||innerHeight!==bufferHeight||ratio!==bufferRatio){
+    R.setDrawingBufferSize(innerWidth,innerHeight,ratio);
+    PO.size();
+    bufferWidth=innerWidth;
+    bufferHeight=innerHeight;
+    bufferRatio=ratio;
+  }
   cam.aspect=innerWidth/innerHeight;
   // Keep both ends of a wide landmark visible when rotating a phone.
   if(sitePreset?.minHorizontalFov){
     const span=Math.tan(sitePreset.minHorizontalFov*Math.PI/360);
     cam.fov=clamp(2*Math.atan(span/cam.aspect)*180/Math.PI,sitePreset.fov,94);
   }
-  gardenFraming();cam.updateProjectionMatrix();PO.size();
+  gardenFraming();cam.updateProjectionMatrix();
   for(const p of pins)p.w=p.h=undefined;
 }
-addEventListener('resize',size);
+addEventListener('resize',()=>{
+  if(!graphics.mobileSafari)return size();
+  // Safari may send many intermediate viewport sizes during rotation,
+  // toolbar animation or iPad split-view resizing. Resize the whole chain
+  // once, when settled, keeping the previous frame available in the meantime.
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(size,110);
+});
 let shK='',shadowAge=0;
 function light(x,z,y,r,far){
   const shadow=sun.shadow;
