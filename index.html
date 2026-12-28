@@ -228,7 +228,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #mapScale{display:block;text-align:center;border:solid currentColor;border-width:0 1.5px 1.5px;line-height:1.3}
 #explorer #mapPhoto{position:fixed;left:50%;top:50%;transform:translate(-50%,-108px);min-height:42px;box-shadow:0 2px 8px #254c3f40;background:#183c37;color:white;font-size:14px;white-space:nowrap;border:2px solid white;border-radius:24px;padding:0 14px}
 #explorer #mapPhoto:hover{background:#246457}
-#explorer.cycling #mapPhoto{display:none}
+#explorer.cycling #mapPhoto,body[data-map-recovery="no-webgl"] #explorer :is(#mapAir,#mapPhoto,#rideHere){display:none}
+#explorer #mapNotice{position:fixed;left:50%;width:max-content;max-width:calc(100vw - var(--left) - var(--right));transform:translateX(-50%);bottom:calc(var(--bottom) + 122px);background:#173f37;color:white;padding:9px 15px;font-size:14px;text-align:center;pointer-events:none}
+@media(max-width:870px){#explorer #mapNotice{max-width:calc(100vw - 130px)}}
 #bikeAim{position:fixed;pointer-events:none;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;filter:drop-shadow(0 1px 2px #25494155)}
 #explorer.cycling :is(.searchBox,#mapPlan,#mapAim,#mapAir){display:none}
 #explorer.cycling .mapActions{top:var(--top)}
@@ -314,6 +316,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
     <button id="mapOut"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
   </div>
   <svg id="bikeAim" viewBox="0 0 44 44" aria-hidden="true" hidden><circle cx="22" cy="22" r="19" fill="#196757" fill-opacity=".22"/><path d="M22 3 36 37 22 31 8 37Z" fill="#0b685d" stroke="white" stroke-linejoin="round" stroke-width="3"/></svg>
+  <div id="mapNotice" role="status" hidden></div>
   <div id="bikeHint" class="panel" hidden></div>
   <div id="bikeStick" hidden><div></div></div>
   <button id="mapPhoto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span></span></button>
@@ -475,22 +478,34 @@ async function start(){
     sessionStorage.removeItem('clifford-ride-active');
   }catch{}
   const explore=preference==='explore'||(!preference&&(!location.hash||location.hash.startsWith('#explore/')));
-  if(last&&!explore&&preference!=='map'){
+  const mapEntry=/^#(bike|air)\//.test(location.hash);
+  const loadMap=()=>import('./map-ride.js');
+  function recover(position,reason){
     // A normal navigation fires pagehide and clears the checkpoint. A killed
     // web process can restore to a map without starting another GPU session.
     const target=new URL(location.href);
     target.searchParams.set('quality','explore');
-    target.hash=last;
+    target.hash=position;
+    // File tabs may reject history.replaceState. Also pass the original
+    // checkpoint directly to the local map for those tabs.
+    document.body.dataset.mapRecovery=reason;
+    document.body.dataset.mapPosition=position;
     try{history.replaceState(null,'',target.href)}catch{}
   }
+  if(!explore&&preference!=='map'&&(last||interrupted&&mapEntry))
+    recover(last||location.hash,'interrupted');
   if(explore||last||preference==='map'||interrupted||(!preference&&navigator.deviceMemory<=2)){
     if(explore||last)screen.querySelector('[data-mode="explore"]').hidden=true;
     screen.querySelector('[data-mode="map"]').hidden=true;
-    return import('./map-ride.js');
+    return loadMap();
   }
   // Probe on the real canvas. Three.js will reuse this WebGL context.
   const canvas=document.getElementById('view');
   if(!canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'high-performance'})){
+    if(mapEntry){
+      recover(location.hash,'no-webgl');
+      return loadMap();
+    }
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
   return import('./app.js');

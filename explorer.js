@@ -12,8 +12,13 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   const home=()=>({x:185,z:91,s:Math.max(.21,Math.min(innerWidth/975,innerHeight/1990))});
   const minimum=()=>Math.min(innerWidth/(box[1]-box[0]),innerHeight/(box[3]-box[2]))*.88;
   const center=[0,0];
-  const restored=parsePosition(location.hash,box);
+  const {mapRecovery,mapPosition}=document.body.dataset;
+  const restored=parsePosition(mapPosition||location.hash,box);
   let view=restored?.s?restored:home(),selected=null,start,drawId=0,settleTimer=0;
+  if(mapRecovery&&restored&&!restored.s){
+    const {x,z,d}=restored;
+    view={x,z,s:d?Math.max(minimum(),Math.min(14,innerHeight*.73/d)):4};
+  }
   const saved=places.all[history.state?.place];
   if(saved&&Math.hypot(saved.x-view.x,saved.z-view.z)<.001)selected=saved;
   try{
@@ -37,7 +42,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(store)save();
     draw();
   });
-  function toggleCycle(){
+  function toggleCycle(position){
     if(cycle.rider){
       const moved=cycle.rider.dist>.01;
       cycle.stop();
@@ -48,7 +53,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       settle();
       closeSearch();
       if(!start)return;
-      const rider=cycle.start(start);
+      const rider=cycle.start(position||start);
       if(!rider)return;
       beforeRide={view,selected,start};
       view={x:rider.x,z:rider.z,s:Math.max(view.s,6)};
@@ -57,7 +62,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     }
     move();settle();
   }
-  $('mapCycle').onclick=toggleCycle;
+  $('mapCycle').onclick=()=>toggleCycle();
   canvas.classList.add('mapView');
   $('explorer').hidden=false;
   function draw(){
@@ -170,6 +175,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   $('exploreLang').onclick=toggle;
   $('mapPlan').onclick=plan;
   function depart(ride){
+    if(mapRecovery==='no-webgl')return toggleCycle();
     settle();
     try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
     if(ride){
@@ -274,5 +280,16 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     move();settle();
   }
   update();
+  if(mapRecovery){
+    const unavailable=mapRecovery==='no-webgl';
+    if(unavailable&&restored?.h!=null)toggleCycle(restored);
+    const notice=$('mapNotice');
+    notice.textContent=unavailable?t('3D unavailable. You can ride on this map.','三维暂不可用，可在地图上骑行。'):
+      t('3D was interrupted. Try 2D ride to stay on the map.','三维已中断，选择地图骑行可以继续。');
+    notice.hidden=false;
+    const dismiss=()=>{notice.hidden=true};
+    setTimeout(dismiss,5200);
+    document.addEventListener('pointerdown',dismiss,{once:true});
+  }
   return {update};
 }

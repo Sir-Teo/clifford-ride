@@ -9,7 +9,7 @@ export function startMap(world,pins){
   ensureRoundRect();
   const $=id=>document.getElementById(id);
   const pref=new URLSearchParams(location.search).get('quality');
-  const explore=pref==='explore'||!pref&&(!location.hash||location.hash.startsWith('#explore/'));
+  const explore=!!document.body.dataset.mapRecovery||pref==='explore'||!pref&&(!location.hash||location.hash.startsWith('#explore/'));
   let lang='en';
   try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
   const labels={

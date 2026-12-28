@@ -89,6 +89,19 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await p.goto(root+'?quality=compact#no2');await ready();
     assert.deepEqual(pos(),['explore','82.000','-188.000','2.40000']);
     assert(!requests.some(u=>u.includes('/app.js')));
+    assert.equal(await p.isVisible('#mapNotice'),true);
+    if(!process.env.RIDE_CHECK&&!process.env.WEBKIT){
+      await p.fill('#mapSearch','Qianse');
+      await p.keyboard.press('Enter');
+      await p.tap('#rideHere');await p.waitForSelector('#bikeAim');
+      assert.match(await p.textContent('#mapNotice'),/3D unavailable/);
+      assert(Math.abs(+pos()[1]-120.48)<.1);
+      assert.equal(await p.isVisible('#rideHere'),false);
+      await p.tap('#mapCycle');
+      await p.keyboard.press('r');
+      assert.equal(await p.isVisible('#bikeAim'),true);
+      assert(!requests.some(u=>u.includes('/app.js')));
+    }
     if(process.env.RIDE_CHECK){
       await p.fill('#mapSearch','#terrace');
       await p.keyboard.press('Enter');await moved();
