@@ -1,3 +1,5 @@
+import {entryApron,entryBay} from './qingyi-entry.js';
+import {entryBooth} from './qingyi-booth.js';
 import {starCars} from './shan-star-parking.js';
 import {qiCorner,qiBay} from './qingyi-south.js';
 import {climbCars,climbShade} from './shan-climb-parking.js';
@@ -836,6 +838,7 @@ const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 fuyinMart({...compactSite(S),compact});
 if(D.funingMart)walkItems.push(...funingMart({...compactSite(S),compact}));
 qingyiSixth(compactSite(S));
+if(D.qiEntry)entryBooth(compactSite(S));
 qifuCrossing(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
@@ -916,7 +919,7 @@ const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBed=D.tianhuPark?parkingGround(ground):ground;
-const lakePath=(x,z)=>D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
@@ -926,7 +929,8 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
-  if(D.qiBays&&qiBay(x,z))return ground(x,z)+.146;
+  if(D.qiBays&&qiBay(x,z)||D.qiEntry&&entryBay(x,z))return ground(x,z)+.146;
+  if(D.qiEntry&&entryApron(x,z))return ground(x,z)+.13;
   if(atShade){const h=shadeLift(x,z);if(h)return ground(x,z)+h}
   if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
   if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;

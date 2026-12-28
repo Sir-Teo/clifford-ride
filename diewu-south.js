@@ -1,0 +1,91 @@
+// Southern row on 蝶舞十街, matched by the first and rear wall starts.
+// The door remains on the north side, with the paired stacks behind.
+import {ShapeUtils,Vector2} from './lib/three.module.min.js';
+const sites=[
+  [1107,-442.3,153.7,-450.6,165.5],[1086,-407.4,149.9,-430.1,165.5],
+  [1087,-380.9,149.9,-403.6,165.5],[1108,-349.9,150,-378.1,165.7],
+  [1097,-324.7,149.9,-345.7,165.6],[1098,-280.2,150.3,-301.2,165.9],
+  [1081,-253.9,150.5,-276.6,166.1],[1096,-228.9,150.5,-249.9,166.1],
+  [1100,-214.6,153.4,-223.1,165.1],[1099,-191.7,154,-200.1,165.8]
+];
+export const southernHomes=sites.map(t=>t[0]);
+export function southTenth(p){
+  const a=p[0],b=p[p.length/2];
+  return b&&sites.find(([,x,z,X,Z])=>a[0]===x&&a[1]===z&&b[0]===X&&b[1]===Z)?.[0];
+}
+export const pairedSouth=id=>id===1086||id===1087||id===1081;
+
+// The original export generated an equipment box in the centre. The
+// aerials show open grey roofs and two adjoining light-coloured halves.
+export function tenthDeck(id,p,Q,lip){
+  if(southTenth(p)!==id)return false;
+  const rim=[.692,.665,.599],inner=[.326,.307,.278],base=[.245,.227,.204];
+  const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0],floor=lip-.265;
+  const normals=p.map(([x,z],i)=>{
+    const [X,Z]=p[(i+1)%p.length],L=Math.hypot(X-x,Z-z);
+    return [(Z-z)/L,(x-X)/L];
+  });
+  const inset=p.map(([x,z],i)=>{
+    const [a,b]=normals.at(i-1),[c,d]=normals[i],w=.198/(1+a*c+b*d);
+    return [x+w*(a+c),z+w*(b+d)];
+  });
+  const at=([x,z],h)=>[x,h,z];
+  for(const [i,a] of p.entries()){
+    const j=(i+1)%p.length,A=inset[i],B=inset[j],[x,z]=normals[i];
+    Q.quad(at(a,lip),at(p[j],lip),at(B,lip),at(A,lip),up,uv,rim);
+    Q.quad(at(B,floor),at(A,floor),at(A,lip),at(B,lip),[x,0,z],uv,inner);
+  }
+  // Cut triangles at the change of finish. The boundary runs across
+  // the narrow waist of the plan, leaving both side recesses open.
+  const split=id===1087?157.63:id===1108?157.81:null;
+  const clip=(ring,sign)=>{
+    const out=[];
+    for(const [i,a] of ring.entries()){
+      const b=ring[(i+1)%ring.length],l=sign*(a[1]-split),r=sign*(b[1]-split);
+      if(l<=0)out.push(a);
+      if(l*r<0)out.push([a[0]+(b[0]-a[0])*l/(l-r),split]);
+    }
+    return out;
+  };
+  const paint=(ring,c)=>{
+    if(ring.length<3)return;
+    const k=Q.nv;
+    for(const [x,z] of ring)Q.v(x,floor,z,0,1,0,x/4,z/4,...c);
+    for(let i=1;i+1<ring.length;i++)Q.tri(k,k+i+1,k+i);
+  };
+  for(const triangle of ShapeUtils.triangulateShape(inset.map(q=>new Vector2(...q)),[])){
+    const ring=triangle.map(i=>inset[i]);
+    if(!split)paint(ring,base);
+    else{
+      const side=id===1087?1:-1;
+      paint(clip(ring,side),[.807,.767,.679]);
+      paint(clip(ring,-side),base);
+    }
+  }
+  return true;
+}
+
+// Five cars on 青怡路 south of the junction. Group three near the
+// tree break and leave space for the existing palm and the cross walk.
+export function southRowParking(D,graded){
+  if(!D.tenthCourt||D.tenthSouth||D.roads[482]?.[5]?.join()!=='-4558,1847,-1752,1831')return D;
+  const move=new Map(),bays=new Set();
+  for(const [x,z,a,Z] of [[-3160,1510,-209,1510],[-3159,1565,-209,1565],
+    [-3159,1619,105,1632],[-3159,1673,-209,1663],[-3159,1729,105,1694]]){
+    const car=D.items.find(t=>t[0]===x&&t[1]===z&&t[2]===4&&t[3]===a);
+    const old=D.bays.find(t=>t[0]===x&&t[1]===z&&t[2]===-208);
+    if(!car||!old)return D;
+    const bay=[-3186,Z,-157];
+    move.set(car,[-3186,Z,4,Math.sign(a)*157,...car.slice(4)]);
+    move.set(old,bay);
+    bays.add(bay);
+  }
+  for(const [z,Z] of [[1649,1609],[1693,1732]]){
+    const t=D.items.find(t=>t[0]===-3171&&t[1]===z&&t[2]===2);
+    if(!t)return D;
+    move.set(t,[t[0],Z,...t.slice(2)]);
+  }
+  for(const bay of bays)graded.add(bay);
+  const next=t=>move.get(t)??t;
+  return {...D,tenthSouth:bays,bays:D.bays.map(next),items:D.items.map(next)};
+}

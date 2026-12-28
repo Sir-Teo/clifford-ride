@@ -1,3 +1,4 @@
+import {entryPlan,entryLine,entryCut,onEntry,entryPaving,entryParking} from './qingyi-entry.js';
 import {starCut,starParking} from './shan-star-parking.js';
 import {qiRoad,qiParking,qiBay,qiPaving} from './qingyi-south.js';
 import {sideCut as shanSideCut} from './shan-side-plan.js';
@@ -74,6 +75,7 @@ import {lakeviewParking} from './lakeview-parking.js';
 import {qifuCrossingPlan,crossingCut,crossingMarks} from './qifu-crossing.js';
 import {avenueApproach,avenueCut} from './avenue-approach.js';
 import {qingyiSixthPlan} from './qingyi-sixth-plan.js';
+import {southRowParking,tenthDeck} from './diewu-south.js';
 import {tenthCourt,courtPath} from './diewu-court.js';
 import {diewuParking} from './diewu-parking.js';
 import {hallCut} from './haiqing-hall-plan.js';
@@ -295,12 +297,13 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=innerFuningPlan(D);
   D=diewuParking(D,gradedBays);
   D=tenthCourt(D,gradedBays);
+  D=southRowParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
   D=cuiyiWalkSite(D);
   D=luyiNineSite(D);
   D=luyiEastParking(D);
-  D=qiParking(D);
+  D=entryPlan(qiParking(D));
   D=cuiyiSouthSite(D);
   D=cuiyiFifteenSite(D);
   D=cuiyiSixteenSite(D);
@@ -942,7 +945,8 @@ export function prepRoads(overlay=junctions){
     const sixth=i===460&&D.haiqingSixth;
     const walk=i===467&&D.haiqingWalk,court=D.cuiyiWalk&&gardens[i];
     const round=i===465&&D.eastGardenBays,channel=i===463&&D.channelBays;
-    const p = i===464&&D.bridgeWalk?bridgeWalk:i===462&&D.eastLane?eastLane:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
+    const p = i===479&&D.qiEntry?entryLine():
+      i===464&&D.bridgeWalk?bridgeWalk:i===462&&D.eastLane?eastLane:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
     const L = [0];
     for(let k=1;k<p.length;k++){
       L.push(L[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));
@@ -1064,6 +1068,7 @@ export function kerbCuts(bays){
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
     if(D?.eastCourt&&upperCut(x,z,r.i))return true;
     if(D?.springLane&&springCut(x,z,r.i))return true;
+    if(D?.qiEntry&&entryCut(r.i,x,z))return true;
     if(D?.qiBays&&r.i===6&&qiBay(x,z))return true;
     if(D?.tianhuPark&&parkCut(x,z,r.i))return true;
     if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
@@ -1127,6 +1132,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   // section of the west loop, just beyond the radial detail limit.
   const hillside=D?.clubKerb&&yiyunRoad(r);
   const fork=D?.shan&&(r.i===12||r.i===15);
+  const qingyi=D?.qiEntry&&qiRoad(r);
   if(!fork&&!hillside&&(!r.n||(!residential&&(!r.s||r.c<3||r.c>6||r.w<6.4))))return;
   const span=broadRibbon(r,compact)?r.w:r.w/Math.ceil(r.w/2.6);
   // Use the centre of a straight three-metre road ribbon segment. The
@@ -1146,7 +1152,11 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       return;
     }
     for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
-      if(!hillside||d>=561.45&&d<=790)yield d;
+      // Two double grates flank the side walk. The single inlet by
+      // the exposed roots is farther west than the regular interval.
+      if(qingyi&&side<0&&d===253.5)yield* [244.5,256.5];
+      else if(qingyi&&side<0&&d===331.5)yield 316.5;
+      else if(!hillside||d>=561.45&&d<=790)yield d;
     }
     // Short breaks between the perpendicular bays on the 山泉居 side.
     if(D?.breezeKerb&&r.i===20){
@@ -1168,10 +1178,10 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const a=height(-1.5,0),b=height(1.5,0);
     const slope=(height(-side*1.5,span)-(side>0?a:b))/span;
     const point=(u,v)=>[X+tx*u+nx*v,(a+b)/2+(b-a)*u/3+slope*v+RY[r.c]+.011,Z+tz*u+nz*v];
-    // The paired grates in 山泉居 are under a metre apart. Bias them
+    // The paired grates are under a metre apart. Bias them
     // towards the wide end of the outer triangle to keep both on it.
     const batch=buf('kerb',x,z);
-    if(fork){
+    if(fork||qingyi&&(side<0?(d===244.5||d===256.5):d===370.5)){
       for(const offset of [-.45,.45]){
         const u=offset-.45*side;
         emit(batch,(a,b)=>point(u+a,b),d+u,side);
@@ -1322,7 +1332,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const parallel=D.palmWalk?.parallel.has(bay);
     const small=D.eastLane?.bays.has(bay)&&bay[1]>3000||D.bridgeWalk?.bays.has(bay)||
       !parallel&&D.palmWalk?.bays.has(bay);
-    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75);
+    const half=D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75;
+    const corners=paveBay(bay,gradedBays.has(bay),ground,buf,half);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
@@ -1339,6 +1350,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
     let surface;
+    if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){const q=at(r,d);disc(m,q[0],q[1],h,y-.002,main?.21:.4,c)}
@@ -1378,6 +1390,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
+    if(D.qiEntry&&qiRoad(r))entryParking({ground,buf,lin});
     if(D.qifuTurn&&r.i===7)crossingMarks(r,surface,{buf,lin});
     if(D.haiqing&&r.i===455)clubhouseBands({buf,lin},surface);
     if(D.hujing&&r.i===622&&r.n==='湖景路')lakeviewParking(r,{buf,lin},surface);
@@ -1755,6 +1768,7 @@ export function makeBuildings(){
     }
     // scooters stand outside shops and by the doors of flats
     if(!district&&(shop||st===1||st===2)&&Math.hypot(cx,cz)<1500){let e=null;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!e||L>e[2])e=[a,b,L]}const[a,b,L]=e,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,n=Math.min(shop?9:5,L/2.4|0),s0=1+r()*(L-n*.85-2);if(L>8&&r()<(shop?.9:.4)&&!lobby&&!walkup)for(let i=0;i<n;i++)if(r()<.75)stands.push([a[0]+ux*(s0+i*.8)-uz*1.7,a[1]+uz*(s0+i*.8)+ux*1.7,Math.atan2(-uz,ux)+PI2(r)])}
+    if(diewu?.roadIndex===481&&tenthDeck(bi,p,Q,top+par))return;
     if(diewu?.side==='south'&&kangyiParapet({p,top,hi,par,trim,tint,buf,cx,cz,bi,elevations}))return;
     if(cuiyi&&cuiyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:cuiyi}))return;
     if(luyi&&lvyiRoof({bi,p,top,par,Q,buf,lin,cx,cz,site:luyi}))return;

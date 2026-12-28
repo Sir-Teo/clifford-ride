@@ -10,6 +10,10 @@ W.prepRoads();
 const {roadH,nearRoad}=roadIndex(W.roads);
 const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
 const shut=W.kerbCuts(bays);
+const qingyiInlets={
+  [-1]:[244.5,245.4,256.5,257.4,292.5,316.5],
+  1:[292.5,331.5,369.6,370.5]
+};
 
 test('street inlets clear intersecting roads and marked bays on both kerbs',()=>{
   let count=0,triangles=0;
@@ -21,7 +25,13 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
       assert.equal(batch.m,'kerb');
       assert.ok(d>16 && d<r.len-16);
       if(last[side]){
+        // The photographed inlets on 绿怡南路 are checked against
+        // their individual stations below, including the three pairs.
         if(r.i===12||r.i===15)assert.ok(Math.abs(d-last[side]-.9)<1e-7);
+        else if(r.i===6&&d>=240&&d<380){
+          const order=qingyiInlets[side],i=order.indexOf(d);
+          assert.ok(i>0?order[i-1]===last[side]:d-last[side]>=39);
+        }
         else assert.ok(d-last[side]>=39);
       }
       last[side]=d;
@@ -48,7 +58,7 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
 });
 
-for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599]])
+for(const road of [W.roads.find(r=>r.n==='学院路'&&r.len>100), W.roads[20],W.roads[12],W.roads[15],W.roads[599],W.roads[6]])
 for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on the '+(compact?'compact':'full')+' road plane',()=>{
   // Isolate the actual road surface in its own batch for height checks.
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
@@ -103,5 +113,7 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   else if(road.i===12)assert.deepEqual(stations,[[36.6,1],[37.5,1]]);
   else if(road.i===15)assert.deepEqual(stations,[[117.6,1],[118.5,1]]);
   else if(road.i===599)assert.deepEqual(stations,[[22.5,-1],[67.5,-1],[145.5,-1],[58.5,1]]);
+  else if(road.i===6)assert.deepEqual(stations.filter(([d])=>d>=240&&d<380),
+    [-1,1].flatMap(side=>qingyiInlets[side].map(d=>[d,side])));
   else assert.equal(sides.size,2);
 });

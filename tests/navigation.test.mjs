@@ -75,6 +75,9 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     }
     // The 翠怡居 walk turns north around a planted bed as it reaches
     // 绿怡东路. The western beds curve back towards 祈福大道.
+    // Guide the rider around the west side of the 青怡居 island.
+    if(i===479)expected.splice(1,0,[-313.8,86.1],[-314.9,82.7],[-316.2,79.3],[-316.8,76.4],
+      [-317,73.5],[-317,65],[-316.55,61.8],[-315.25,59.1],[-313.95,56.4],[-313.5,53.8]);
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],...west576.slice(1).reverse());
     // Preserve both junctions when following the walk between rear gardens.

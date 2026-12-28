@@ -1,3 +1,4 @@
+import {courtFace} from './shan-court-windows.js';
 // 山泉居. Six tiers of corner windows stop below the central seventh
 // level. The upper bay is either enclosed or a recessed roof terrace.
 import {wallSeed} from './architecture.js';
@@ -100,9 +101,10 @@ function arcade({block,quad,windowBay},s,sign,face,core,h){
     for(let i=0;i<n;i++)stops.push(l+i*(r-l)/n);
   }
   if(split){
-    run(-w,-jamb,4);
+    const lights=courtFace(s,sign)?3:4;
+    run(-w,-jamb,lights);
     run(-jamb,jamb,3);
-    run(jamb,w,4);
+    run(jamb,w,lights);
   }else run(-w,w,12);
   stops.push(w);
   for(let i=0;i<stops.length-1;i++){

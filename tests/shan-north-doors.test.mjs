@@ -160,3 +160,44 @@ test('The existing public paths stay open, including the old southern doors and 
   const w=shanWalks.find(w=>w.up==='w1');
   for(let x=w.x;x<w.kerb(w.z);x+=.1)assert.ok(gap(x,w.z)>3);
 });
+
+test('The court apartment has three lights per upper bay and laundry on the east fifth-floor balcony',async()=>{
+  const {courtFace,courtWindows}=await import('../shan-court-windows.js');
+  const {shanTerrace}=await import('../shan-terrace.js');
+  const {yueCrescents}=await import('../yue-crescent.js');
+  const s=fitted.find(s=>s.source===5448);
+  assert.deepEqual(shanSites.filter(t=>courtFace(t,-1)).map(t=>t.source),[5448]);
+  assert.ok(!courtFace(s,1));
+  for(const compact of [true,false]){
+    const panels=[];
+    const local={quad:(m,q,c)=>panels.push({m,q,c}),block(){},windowBay(){},mats:{},rng:W.rng};
+    courtWindows(local,s,compact);
+    const wash=panels.filter(t=>t.m==='cloth');
+    assert.equal(wash.length,10);
+    assert.equal(new Set(wash.map(t=>t.c)).size,5);
+    for(const {q} of wash)for(const [u,y,v] of q){
+      assert.ok(u>2.8&&u<5.39&&y>4*2.96+1&&y<5*2.96-.2);
+      const delta=-v-s.depth/2-s.reachBack+1.39*(u/s.bow)**2;
+      assert.ok(compact?delta>.12&&delta<.25:delta>-.51&&delta<-.38);
+    }
+    if(!compact)yueCrescents(local,s);
+    shanTerrace(local,s);
+    const glass=panels.filter(t=>t.m==='dquPane'&&t.q[0][2]<-9);
+    for(const j of [5,6]){
+      const level=glass.filter(t=>Math.abs(t.q[0][1]-j*2.96)<.08);
+      assert.equal(level.length,6);
+      for(const side of [-1,1]){
+        const bays=level.filter(t=>t.q[0][0]*side>0);
+        assert.equal(bays.length,3);
+        for(const {q} of bays){
+          assert.ok(Math.abs(q[0][0]-q[1][0]-(s.bow-1.59)/3)<1e-6);
+          for(const [u,,v] of q){
+            assert.ok(side*u>=1.59-1e-6);
+            const [x,z]=yuePoint(s,u,v);
+            assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z));
+          }
+        }
+      }
+    }
+  }
+});

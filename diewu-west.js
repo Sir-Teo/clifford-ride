@@ -37,9 +37,9 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
       }
     }
   }
-  if(id===1105){
-    // Broad rectangular aprons under the paired windows. The east
-    // garden is glazed in. The other garden retains an open terrace.
+  if(id===1105||id===1108){
+    // Broad rectangular aprons under the paired windows. Only 1105
+    // has direct evidence of an enclosed garden and an open terrace.
     for(let f=0;f<6;f++){
       const y=3.1*f;
       for(const u of [-w,3*w]){
@@ -48,6 +48,7 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
         slab(u+.142,u+2*w-.112,y+.449,y+.541,.009,.199,stile);
       }
     }
+    if(id===1108)return;
     porch(w-.169,2*w-.056,5,stile,[.294,.194,.106]);
     for(let j=0;j<8;j++)slab(w-.192,2*w-.037,.321+j*.269,.347+j*.269,1.317,1.351,pale);
     pots(2.197*w,2);
@@ -86,7 +87,7 @@ export function westGallery(id,{p,w,front,slab,quad,n,up,down,trim,stile,shade,t
     linen(2.14*w,2.527*w,3,[[.713,.68,.785],[.879,.816,.903]]);
     linen(2.532*w,2.83*w,3,[[.89,.898,.857],[.615,.723,.748],[.818,.854,.814]]);
     pots(1.289*w,3);
-  }else{
+  }else if(id===1079){
     pots(1.25*w,1);
     pots(2.155*w,2);
     pots(2.274*w,4);

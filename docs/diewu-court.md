@@ -18,4 +18,4 @@ The path length increases from 54.80 to 56.72 m. The game and the baked map both
 
 Run `node --test tests/diewu-*.test.mjs tests/parking-pose.test.mjs tests/map-snapshot.test.mjs`. The court checks cover both the estate and zone 7, the retained garden rails, all four vehicles, pad heights and the width of the walk. The move is skipped if a matching car, planting or reference bay is missing.
 
-In each graphics mode, rides with fixed vehicles in place and moving traffic suppressed covered 480, 481 and the adjacent portion of 85 in both directions. The maximum departure from the 65 cm offset on the walk was 25 cm at the bends, with no retry. The test of 青怡路 also extended south of 十街, where the next existing diagonal was outside this pass.
+In each graphics mode, rides with fixed vehicles in place and moving traffic suppressed covered 480, 481 and the adjacent portion of 85 in both directions. The maximum departure from the 65 cm offset on the walk was 25 cm at the bends, with no retry. For the next five spaces south of the intersection see [the southern row of 十街](diewu-south.md).

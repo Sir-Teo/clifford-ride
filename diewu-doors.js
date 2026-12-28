@@ -1,3 +1,4 @@
+import {southTenth} from './diewu-south.js';
 import {kangyiPorch} from './kangyi-porch.js';
 
 // Entrance positions are estimates. See docs/diewu-doors.md.
@@ -51,6 +52,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
   }
   for(const t of blocks){
     const {p,lo}=t,sitePlan=t.diewu||t.qingyi||t.cuiyi,centered=!t.diewu,{l,r,a,b}=bounds(p);
+    const extend=t.diewu?.roadIndex===486||(t.diewu?.roadIndex===481&&southTenth(p));
     const radius=t.cuiyi?14:6;
     const walls=rings.filter(q=>q.l<r+radius&&q.r>l-radius&&q.a<b+radius&&q.b>a-radius);
     const edges=sitePlan.frontEdges||[sitePlan.frontEdge];
@@ -72,7 +74,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
         if(gap<(t.cuiyi?1.85:1.92))continue;
         let depth=t.cuiyi?Math.min(12,gap-.22,t.cuiyi.faces.find(f=>f.edge===edge).gap-.12):Math.min(4.5,gap-.53);
-        if(t.diewu?.roadIndex===486)depth=gap-.18;
+        if(extend)depth=gap-.18;
         while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;
 
         const hits=[];
@@ -106,6 +108,19 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         const score=penalty+Math.abs(s-L/2)*(centered?26:.47)+(centered&&edge!==sitePlan.frontEdge?40:0)+4*(high-low)+Math.max(0,lo-y)+.06*gap;
         if(!best||score<best.score)best={...entry,y,steps,low,grade,depth,hits,score};
       }
+    }
+    // The last stair meets the bend obliquely. Fit the two corners of
+    // the narrow pavement separately after the gate has been selected.
+    if(best&&extend===1099){
+      const {x,z,dx,dz,nx,nz,depth}=best;
+      best.ends=[-.94,.94].map(u=>{
+        let d=depth,limit=depth+1.5;
+        for(let j=0;j<8;j++){
+          const m=(d+limit)/2;
+          if(roadGap(x+u*dx+m*nx,z+u*dz+m*nz)>.18)d=m;else limit=m;
+        }
+        return d;
+      });
     }
     t.walkup=best;
     if(best)for(const key of best.hits)clear.add(key);
@@ -162,9 +177,10 @@ export function diewuDoors(tops,{ground,box,buf}){
       const D=1.37-.28*i,h=grade+(y-grade)*(i+1)/steps;
       box('plain',x+nx*D/2,low-.18,z+nz*D/2,2.17,h-low+.18,D,i===steps-1?trim:stone,angle);
     }
-    const pad=buf('pave',x,z),n=Math.ceil((depth-1.25)/.75);
+    const pad=buf('pave',x,z),n=Math.ceil(((entry.ends?Math.max(...entry.ends):depth)-1.25)/.75);
     const foot=(u,j)=>{
-      const p=point(u*.94,0,1.25+(depth-1.25)*j/n);
+      const d=entry.ends?.[u>0?1:0]??depth;
+      const p=point(u*.94,0,1.25+(d-1.25)*j/n);
       p[1]=ground(p[0],p[2])+.055;
       return p;
     };

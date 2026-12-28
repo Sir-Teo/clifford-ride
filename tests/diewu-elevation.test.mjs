@@ -90,7 +90,7 @@ test('six occupied levels with no atlas doors, all 68 northern blocks have a but
       walkupTrim(w,detail);
     }
   }
-  assert.deepEqual([stairs,butterflies,pediments],[160,236,97]);
+  assert.deepEqual([stairs,butterflies,pediments],[160,236,93]);
   assert.equal(buf('foyer').nv,160*5*4);
   let triangles=0;
   for(const [name,b] of materials){

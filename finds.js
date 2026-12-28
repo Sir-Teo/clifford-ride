@@ -1,3 +1,4 @@
+import {entryApron} from './qingyi-entry.js';
 // Things to find while riding: real places, small street scenes and things that happen. Scenes and their words are made up.
 import * as T from './lib/three.module.min.js';
 import {gardenDriveway} from './garden-lane.js';
@@ -312,6 +313,9 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
     if(s[0]==='egret'){
       [x,z]=egretHome(x,z);
       y=ground(x,z);
+    }else if(W.D.qiEntry&&s[0]==='kumquat'&&entryApron(x,z)){
+      // Retain the seeded find beside the threshold, clear of the table.
+      x=-321.14;z=53.5;y=ground(x,z);
     }else if(W.D.luyiNine&&s[0]==='peel'){
       const [u,v]=trayHome(x,z);
       if(x!==u){x=u;z=v;y=ground(x,z)}

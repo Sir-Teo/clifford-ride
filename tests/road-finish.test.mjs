@@ -55,6 +55,33 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
       custom++;
       continue;
     }
+    if(r.i===479){
+      // This apron replaces a constant-width ribbon. Check the real
+      // section widths and every concrete vertex, right into the circle.
+      let start=-1;
+      for(let i=0;i<b.nv;i++)if(Math.abs(b.P[i*3]+316.25)<.001&&Math.abs(b.P[i*3+2]-39.1)<.001){
+        start=i-3;break;
+      }
+      assert.ok(start>=0);
+      const widths=[5.5,7.4,10.52,13,13,13,13,13+2*.46*2/6,13+2*.46*4/6,
+        ...Array(9).fill(13.92),14.10,14.46,15.78];
+      let last=39.1;
+      for(const [i,width] of widths.entries()){
+        const row=start+20*i,z=b.P[(row+3)*3+2];
+        assert.ok(Math.abs(z-last)<.001);
+        for(let j=0;j<20;j++){
+          const [X,Y,Z]=b.P.subarray((row+j)*3,(row+j)*3+3);
+          assert.ok(Math.abs(Y-W.ground(X,Z)-W.roadY(r.c))<.001);
+          if(j%4>=2)assert.ok(Math.abs(X+313.5-width*((Math.floor(j/4)+3-j%4)/5-.5))<.001);
+        }
+        last=b.P[row*3+2];
+        assert.ok(last>z);
+      }
+      assert.ok(Math.abs(last-84.58)<.001);
+      assert.ok(Math.abs(b.P[(start+20*widths.length-3)*3]+304.5)<.001);
+      custom++;
+      continue;
+    }
     const first=ribbonStart(b,r),label=r.i+' '+r.n;
     assert.ok(first>=0,'missing '+label);
     const n=W.broadRibbon(r,compact)?1:Math.ceil(r.w/(r.i===191?1.3:2.6));
@@ -76,7 +103,7 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
     assert.ok(Math.abs(last-r.len)<=.051,label+' end '+last+' / '+r.len);
     if(walk)paths++;else main++;
   }
-  assert.deepEqual({paths,main,custom},{paths:185,main:929,custom:1});
+  assert.deepEqual({paths,main,custom},{paths:185,main:928,custom:2});
   W.flush(new T.Scene());
 });
 

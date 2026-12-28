@@ -1,3 +1,4 @@
+import {entryTable} from './qingyi-entry.js';
 // The original estate art specified approximate locations along north/south
 // streets. Resolve those against the current centre lines before drawing.
 import {D,at,buf,ground,lin,roadY,broadRibbon} from './world.js';
@@ -164,6 +165,8 @@ export function speedHumps(roads,roadH,crossings){
   }
   strips.push(...gateTables(roads,crossings));
   if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
+  const entry=entryTable(roads[479],crossings);
+  if(entry)strips.push(entry);
   strips.push(...luyiTables(roads,crossings));
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
@@ -236,8 +239,9 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const height=strip.apron?gateSurface:roadY(r.c);
   // The 绿怡十五街 strip sits near the end of its three-metre cell.
   // Keep the road triangles anchored to the grid even off centre.
-  const shift=strip.d%3-1.5;
-  const sample=roadCell((u,v)=>point(u-shift,v-offset),r.w,(x,z)=>ground(x,z)+height,broadRibbon(r,compact)&&!apronBand);
+  const shift=strip.apronWidth?0:strip.d%3-1.5;
+  const sample=roadCell((u,v)=>point(u-shift,v-offset),strip.apronWidth??r.w,(x,z)=>ground(x,z)+height,
+    !strip.apronWidth&&broadRibbon(r,compact)&&!apronBand);
   const vertex=(u,v,h)=>{
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);

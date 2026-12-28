@@ -1,3 +1,4 @@
+import {courtWindows} from './shan-court-windows.js';
 import {starWing,starWindows} from './shan-star-wing.js';
 // Long apartment faces along the residential promenades, 山泉居.
 // See docs/shan-fronts.md for source photographs and limits on placement.
@@ -187,6 +188,7 @@ export function shanFront(local,s,compact=false){
     entrance(local,s);
     garden(local,s);
   }
+  courtWindows(local,s,compact);
   if(starWing(s))starWindows(local,s,compact);
   else if(s.row.startsWith('e'))eastApartments(local,s,compact);
   else if(s.row==='w1'||s.row==='w2')northHome(local,s,compact);

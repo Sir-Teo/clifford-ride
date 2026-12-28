@@ -1,3 +1,4 @@
+import {courtFace} from './shan-court-windows.js';
 // 月明轩. The shared landings interrupt the two glazed upper floors on
 // the entrance face. On the other face the same curve runs continuously
 // across both apartments. Each face uses its own outward local basis.
@@ -30,6 +31,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
   // Several top-floor loggias stay open beneath the roof pergola.
   const roof=levels*fh,open=levels===6&&!s.glazed,balconies=open?6:5;
   const split=entry===sign||s.northDoor,H=sign>0?s.reachFront:s.reachBack,b=depth/2;
+  const court=courtFace(s,sign);
   const arc=x=>H-1.39*(x/w)**2;
   const p=(x,y,d)=>[sign*x,y,sign*(b+d)];
   const box=(x,y,d,W,h,D,c,m='plain')=>block(...p(x,y,d),W,h,D,c,m);
@@ -63,7 +65,7 @@ function elevation({block,quad,windowBay,rng},s,sign){
       const r=rng(seed*37+j*723+side*73+sign*391);
       // A slim ceiling track and two hangers carry the laundry. The
       // outer wing is shallower, so keep the rack towards the inside.
-      if(j&&r()<.46)rack(x-side*.21,y,recess+.83,Math.min(2.56,width-.92),r);
+      if(j&&r()<.46&&!(court&&side<0&&j===4))rack(x-side*.21,y,recess+.83,Math.min(2.56,width-.92),r);
       if(r()<(j?.33:.66))planter(x+side*width*.231,y,recess+.49,r);
     }
   }
@@ -80,7 +82,8 @@ function elevation({block,quad,windowBay,rng},s,sign){
     for(let j=0;j<n;j++)stops.push(l+(r-l)*j/n);
   }
   if(split){
-    section(-w,-jamb,4);section(-jamb,jamb,3);section(jamb,w,4);
+    const lights=court?3:4;
+    section(-w,-jamb,lights);section(-jamb,jamb,3);section(jamb,w,lights);
   }else section(-w,w,12);
   stops.push(w);
 

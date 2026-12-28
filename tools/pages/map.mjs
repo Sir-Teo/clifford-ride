@@ -1,3 +1,4 @@
+import {entryRoof} from '../../qingyi-entry.js';
 // Bake only what the WebGL-free planner draws or queries. Run after grading
 // the terrain, adjusting streets and replacing surveyed building footprints.
 import * as world from '../../world.js';
@@ -85,6 +86,7 @@ function sitePlans(){
     add(model===tortoise?'tortoise':'rabbit',oval(x,z,w*.59,d*.6));
   }
   for(const ring of frameRings)add('shelter',ring);
+  if(world.D.qiEntry)add('gate',entryRoof);
   return details;
 }
 

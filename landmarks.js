@@ -1,3 +1,4 @@
+import {entryApron,entryBay} from './qingyi-entry.js';
 import {firstGarden} from './qingyi-first.js';
 import {qiBay} from './qingyi-south.js';
 import {starConifer} from './shan-star-wing.js';
@@ -1042,6 +1043,7 @@ function streets(compact=false){
       // Keep the west wicket and the bays at the sports grounds clear.
       if(q.i===192&&W.D.equ&&z>99&&z<282)continue; // paired bins at the actual entrances
       if(q.i===6&&W.D.qiBays&&qiBay(x,z))continue;
+      if(W.D.qiEntry&&(entryApron(x,z)||entryBay(x,z)))continue;
       if(q.i===4&&W.D.equ&&southRow(RD)&&shadeApron(x,z))continue;
       if(q.i===4&&W.D.academy&&dormFront(RD)&&dormApron(x,z))continue;
       if(q.i===192&&schoolVerge(RD)&&(schoolParking(x,z)||x<234&&z> -130&&z< -126))continue;

@@ -1,6 +1,7 @@
 // On either side of the garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
 import {trail,rise,half as gardenHalf} from './horizon-eight-path.js';
+import {limeGarden} from './horizon-lime.js';
 import {fiveGarden} from './horizon-five.js';
 import {brickGarden} from './horizon-brick-garden.js';
 import {sideCourt} from './horizon-side-court.js';
@@ -30,7 +31,7 @@ function sign(W,s,point=p){
   noEntry(W,...pt(-.516,2.482,.047),turn);
 }
 
-function steelPost({solid,cyl},x,y,z){
+export function steelPost({solid,cyl},x,y,z){
   solid(x,z,.072,.072);
   cyl('metal',x,y-.046,z,.036,.767,steel,8);
   cyl('metal',x,y+.714,z,.036,.026,'#848780',8,.027);
@@ -123,6 +124,7 @@ export function northPaths(W){
     sideCourt(W,plants);
     brickGarden(W,plants);
     fiveGarden(W,plants);
+    plants.push(...limeGarden(W,steelPost));
   }
   return plants;
 }

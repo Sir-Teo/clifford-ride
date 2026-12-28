@@ -100,6 +100,8 @@ Look through [the fan palm at the star plaza](shan-star-palm.md) and compare [th
 
 Compare [the newer parking on the approach to 五街](shan-star-parking.md), [the walk around three parked cars beside 青怡路](diewu-court.md), [the first four fronts on 青怡一街](qingyi-first.md) and [the court at 天湖居 5座](horizon-five.md).
 
+From [the stair behind the 山泉居 fan palm](shan-court-windows.md), compare [the 青怡居 gate and kerb inlets](qingyi-entry.md), [the southern 蝶舞十街 gardens](diewu-south.md) and [the diagonal approach to 天湖居 5座](horizon-lime.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

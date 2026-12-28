@@ -56,10 +56,10 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
     }
   }
   assert.equal(count,380);
-  // Fourteen trips use the longer drive around the 十三街 fence.
+  // The 青怡居 booth adds 1.18 m per trip to or from 康怡居.
   // Keep the 38 trips involving 千色园 separate from the original set.
-  near(garden,51352,1);
-  near(total-garden,575347,1);
+  near(garden,51355,1);
+  near(total-garden,575390,1);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{
