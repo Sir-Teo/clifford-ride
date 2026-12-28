@@ -3,16 +3,22 @@ import {roadIndex} from './navigation.js';
 import {routePlanner} from './routing.js';
 import {plannerUI} from './plan-ui.js';
 
+import {startExplorer} from './explorer.js';
+
 export function startMap(world,pins){
   ensureRoundRect();
   const $=id=>document.getElementById(id);
+  const pref=new URLSearchParams(location.search).get('quality');
+  const explore=pref==='explore'||!pref&&(!location.hash||location.hash.startsWith('#explore/'));
   let lang='en';
   try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
   const labels={
     en:['Map ride','Play route','Pause','Resume','Replay','Return to 3D','中文'],
     zh:['地图骑行','播放路线','暂停','继续','重播','返回三维骑行','English']
   };
-  const plan=routePlanner(world.roads,pins,roadIndex(world.roads));
+  // Only build the route graph if someone opens the planner.
+  let routes;
+  const plan=(i,j)=>(routes??=routePlanner(world.roads,pins,roadIndex(world.roads)))(i,j);
   const dialog=$('planner'),slider=$('scrub'),play=$('rideTrip');
   const language=document.createElement('button');
   language.id='mapLang';
@@ -20,7 +26,15 @@ export function startMap(world,pins){
   dialog.classList.add('mapRide');
   // The planner stays open in this mode, including on browsers without showModal.
   const openMap=plannerUI($,world,pins,()=>lang,plan);
+  let explorer;
+  function dismiss(){
+    stop();
+    dialog.removeAttribute('open');
+    $('explorer').removeAttribute('aria-hidden');
+    $('view').focus({preventScroll:true});
+  }
   $('closePlan').onclick=()=>{
+    if(explore)return dismiss();
     const target=new URL(location.href);
     target.searchParams.set('quality','compact');
     if(target.href===location.href)location.reload();
@@ -41,16 +55,20 @@ export function startMap(world,pins){
     document.documentElement.lang=lang;
     openMap();
     $('planTitle').textContent=words[0];
-    $('closePlan').textContent=words[5];
-    $('closePlan').setAttribute('aria-label',words[5]);
+    const close=explore?(lang==='zh'?'返回地图':'Back to map'):words[5];
+    $('closePlan').textContent=close;
+    $('closePlan').setAttribute('aria-label',close);
     language.textContent=words[6];
     stop();
   }
-  language.onclick=()=>{
+  function toggle(){
     lang=lang==='en'?'zh':'en';
     try{localStorage.setItem('ride-lang',lang)}catch{}
-    localize();
-  };
+    document.documentElement.lang=lang;
+    explorer?.update();
+    if(dialog.open)localize();
+  }
+  language.onclick=toggle;
   play.onclick=()=>{
     if(timer)return stop();
     if(+slider.value===+slider.max)slider.value=0;
@@ -66,6 +84,14 @@ export function startMap(world,pins){
   dialog.addEventListener('change',stop);
   $('swapTrip').addEventListener('click',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  localize();
+  if(explore){
+    document.documentElement.lang=lang;
+    explorer=startExplorer($,world,pins,()=>lang,toggle,()=>{
+      $('explorer').setAttribute('aria-hidden','true');
+      localize();
+      $('closePlan').focus();
+    });
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open)dismiss()});
+  }else localize();
   $('load').remove();
 }

@@ -19,7 +19,7 @@ async function profile(browser,mobile) {
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.route('https://fonts.googleapis.com/**',r=>r.abort());
-  await page.goto(process.env.RIDE_URL || 'http://127.0.0.1:8791/');
+  await page.goto(new URL('#overview',process.env.RIDE_URL || 'http://127.0.0.1:8791/').href);
   await page.waitForFunction(()=>window.ride && !document.getElementById('load'),null,{timeout:180000});
   // The optional crowd is dressed after boot. Wait for the actual animated
   // meshes, including the two desktop models with prefixed filenames.

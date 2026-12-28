@@ -205,6 +205,7 @@ import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
 import {instanceView} from './instance-view.js';
 import {terrainTiles} from './static-range.js';
+import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {mapControls} from './controls.js';
@@ -276,6 +277,18 @@ try {
   throw Object.assign(new Error('WebGL 2 unavailable',{cause:error}),{rideStage:'webgl'});
 }
 const graphics=graphicsProfile(R,touch),{compact,hdr,maxSize}=graphics;
+const activeKey='clifford-ride-active';
+let mapZoom=1.2;
+try{
+  const last=Number(sessionStorage.getItem('clifford-map-zoom'));
+  if(last>=.05&&last<=14)mapZoom=last;
+}catch{}
+function checkpoint(x,z){
+  try{sessionStorage.setItem(activeKey,viewHash('explore',x,z,mapZoom))}catch{}
+}
+addEventListener('pagehide',()=>{
+  try{sessionStorage.removeItem(activeKey)}catch{}
+});
 const reduced=touch||compact;
 // The west-lit afternoon views have a much thinner cloud deck than the
 // morning ride. Load just one daytime hemisphere, also used for reflections.
@@ -334,6 +347,9 @@ try {
 } catch (error) {
   throw Object.assign(new Error('Could not load the map',{cause:error}),{rideStage:'map'});
 }
+const mapTarget=parsePosition(location.hash,D.box);
+const entry=mapTarget||rideStart(location.hash);
+if(entry)checkpoint(entry.x,entry.z);
 const step=async p=>{
   checkGraphics();
   performance.mark('s'+p);
@@ -663,7 +679,7 @@ parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
 qiansePlaza(W);
-qianseMart(compactSite(S));
+qianseMart({...compactSite(S),compact});
 luyiGate(compactSite(S));
 const tenthPlants=tenthGardens(compactSite(S),luyi?luyi.houses.values():W.tops.map(t=>t.luyi));
 if(W.D.suitesSite)silverGarden(compactSite(S));
@@ -1229,11 +1245,11 @@ const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
 const siteLook=hash=>surveyLook(hash,ground,D.box)||photoLook(hash,ground)||landmarkLook(hash,ground,W.metroSite,W.tunnel)||(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
-let sitePreset=siteLook(location.hash);
+let sitePreset=mapTarget?.d?mapTarget:siteLook(location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
   if(atGarden)return sitePreset?.minD??6;
-  if(!sitePreset)return 120;
+  if(!sitePreset)return 36;
   return sitePreset.minD??(sitePreset.d<=35||location.hash==='#frog'?6:35);
 };
 const lk={...(sitePreset||(atGarden?gardenView:overview))},goal={...lk};let fly=null;
@@ -1625,16 +1641,25 @@ function ui(){
   viewpoints.setAttribute('aria-label',lang==='zh'?'切换视角 · 位置为估计':'Viewpoint · Approximate site');
   for(const option of viewpoints.options)option.textContent=(stopViews[option.value]||photoOptions[option.value])[lang==='zh'?1:0];
   if(atGarden||stopHash)viewpoints.value=stopHash||gardenHash;
-  menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):L('map');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
-$('mapMode').onclick=()=>location.assign(qualityURL('map'));
+  $('bExplore').textContent=lang==='zh'?'地图':'Map';
+  $('bRideHere').textContent=lang==='zh'?'骑行':'Ride';
+  $('bRideHere').hidden=!air||!!fly||garden;
+  menu.update(lang,air&&!fly);$('tools').hidden=false;$('head').hidden=!air||!!fly||garden;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;$('bBell').hidden=air;$('bBook').hidden=air&&!placed}
+function mapPosition(){
+  const {x,z}=mode==='ride'||fly?.to==='ride'?bike:lk;
+  return [clamp(x,D.box[0],D.box[1]),clamp(z,D.box[2],D.box[3])];
+}
+$('bExplore').onclick=()=>moveTo('explore',...mapPosition(),mapZoom);
+$('bRideHere').onclick=()=>{if(!fly&&mode==='air')land(lk.x,lk.z)};
+$('mapMode').onclick=()=>location.replace(qualityURL('map'));
 $('quality').onclick=()=>{
   const target=qualityURL(compact?'full':'compact');
   if(target===location.href)location.reload();
-  else location.assign(target);
+  else location.replace(target);
 };
 function words(){
   $('mapMode').textContent=lang==='zh'?'地图骑行':'Map ride';
-  $('quality').hidden=!hdr||maxSize<4096;
+  $('quality').hidden=graphics.mobileSafari||!hdr||maxSize<4096;
   $('quality').textContent=compact
     ?(lang==='zh'?'切换至高清版（需更多内存）':'Reload in full detail (high memory)')
     :(lang==='zh'?'切换至轻量版':'Reload in compact mode');
@@ -1783,6 +1808,7 @@ function light(x,z,y,r,far){
   sun.target.position.set(x,y,z);
   sun.position.set(x,y,z).addScaledVector(sdir,far/2);
 }
+let nextCheckpoint=0;
 const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();
 function frame(){
   if(graphicsLost)return;
@@ -1791,6 +1817,10 @@ function frame(){
   if(paused||document.hidden||$('places').open){
     resolution.reset();
     return;
+  }
+  if(clock.elapsedTime>=nextCheckpoint){
+    checkpoint(...mapPosition());
+    nextCheckpoint=clock.elapsedTime+2;
   }
   if(resolution.sample(raw))size();
   PO.out.filterGlints.value=compact&&resolution.filter;
@@ -1819,7 +1849,7 @@ function tick(dt,elapsed=dt){
     cam.zoom=Math.abs(cam.zoom-gardenZoom)<.0001?gardenZoom:cam.zoom+(gardenZoom-cam.zoom)*k;
     cam.updateProjectionMatrix();
   }
-  for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;if(mode==='air'&&!fly&&!ptr.size&&!placed&&!calm&&!atGarden&&!sitePreset)goal.yaw+=dt*.012;
+  for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;
   if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?rideCam(P1,Q1):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){hud()}}}
   else{mode==='ride'?rideCam(cam.position,cam.quaternion):airCam(cam.position,cam.quaternion)}
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
@@ -2001,6 +2031,6 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:bike.x,z
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  const start=rideStart(location.hash);
+  const start=mapTarget?.h!=null?mapTarget:rideStart(location.hash);
   await begin(start?{...safeStart(start),ride:true,time:initialTime}:hot?.data);
 }

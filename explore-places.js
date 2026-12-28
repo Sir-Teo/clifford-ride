@@ -1,0 +1,100 @@
+import {at,pts} from './road-surface.js';
+import {districts,rideStart} from './ride-starts.js';
+
+const streets={
+  祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
+  鸿福路:'Hongfu Road',福宁路:'Funing Road',福怡路:'Fuyi Road',福华路:'Fuhua Road',福临路:'Fulin Road',
+  学院路:'Xueyuan Road',学艺路:'Xueyi Road',绿怡东路:'Lüyi East Road',耀福街:'Yaofu Street',
+  环湖南路:'South Lake Road',环湖北路:'North Lake Road',环湖西路:'West Lake Road',湖景径:'Lakeview Path',
+  毓秀东路:'Yuxiu East Road',毓秀西路:'Yuxiu West Road',金山大道西:'Jinshan Avenue West',
+  新光快速路:'Xinguang Expressway',广台高速:'Guangtai Expressway',祈福天湖路:'Tianhu Road'
+};
+const prefixes={绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
+  康怡:'Kangyi',青怡:'Qingyi',翠湖:'Cuihu',天湖:'Tianhu',倚湖湾:'Yihuwan'};
+function digits(s){
+  return s.replace(/[一二三四五六七八九十]+/g,v=>{
+    const n=x=>'〇一二三四五六七八九'.indexOf(x);
+    if(v.length===1&&v!=='十')return n(v);
+    const t=v.split('十');
+    return t.length===2?10*(n(t[0])||1)+n(t[1]):v;
+  });
+}
+export function streetName(n){
+  if(streets[n])return streets[n];
+  const m=digits(n).match(/^(.+?)(\d+)(街|路)$/);
+  if(!m||!prefixes[m[1]])return n;
+  const k=+m[2],suffix=k%100>=11&&k%100<=13?'th':['th','st','nd','rd'][k%10]||'th';
+  return prefixes[m[1]]+' '+k+suffix+(m[3]==='街'?' Street':' Road');
+}
+const normalize=s=>digits(s.toLowerCase().normalize('NFD')).replace(/新邨/g,'新村')
+  .replace(/[\s.·\u0300-\u036f]/g,'').replace(/(\d+)(st|nd|rd|th)/g,'$1');
+const pinStarts={'千色园':'#parkride','祈福湖':'#lakewalk','祈福大道正门':'#maingate','市广路站':'#metrob',
+  '祈福水上世界':'#club','祈福名都':'#mingduentry','绿怡花园十八街':'#ride18'};
+function icon(n,type){
+  if(/医院/.test(n))return 'hospital';
+  if(/学校|幼儿园|中学|小学/.test(n))return 'school';
+  if(/千色园|公园|山$/.test(n))return 'park';
+  if(/祈福湖|水上世界/.test(n))return 'lake';
+  if(/路站|交通中心/.test(n))return 'metro';
+  if(/缤纷世界|市场/.test(n))return 'market';
+  return type;
+}
+export function catalogue({D,roads,box},pins){
+  const all=[],seen=new Set();
+  function add(p){
+    if(!p.zh||p.x<box[0]||p.x>box[1]||p.z<box[2]||p.z>box[3])return;
+    const id=p.zh+'|'+p.x+'|'+p.z;
+    if(seen.has(id))return;
+    seen.add(id);
+    p.en||=p.zh;
+    p.key=normalize(p.en+' '+p.zh+' '+(p.alias||''));
+    p.start||=pinStarts[p.zh];
+    p.icon=icon(p.zh,p.type);
+    all.push(p);
+  }
+  for(const p of pins)add({...p,type:'poi',pr:p.zh==='千色园'?-1:p.pr});
+  for(const [zh,en,x,z] of D.pois)add({zh,en,x,z,type:'poi',pr:3});
+  for(const [name,x,z,ring] of D.zones){
+    const zh=name.replace(/^祈福新[村邨]/,'');
+    add({zh,x,z,alias:name,type:'zone',pr:4});
+  }
+  const street=new Map();
+  for(const r of roads)if(r.n&&(!street.has(r.n)||street.get(r.n).len<r.len))street.set(r.n,r);
+  for(const [zh,r] of street){
+    const [x,z]=at(r,r.len/2);
+    add({zh,en:streetName(zh),x,z,type:'street',r});
+  }
+  for(const [,,entries] of districts)for(const [id,en,zh] of entries){
+    const start='#'+id,p=rideStart(start);
+    if(p)add({zh,en,x:p.x,z:p.z,type:'ride',start});
+  }
+  for(const [zh,x,z,floors,id] of D.buildings){
+    const en=zh==='绿怡花园十八街2号'?'No. 2 · Lüyi 18th Street':undefined;
+    // The villa faces 18th Street. Its side lane happens to be closer.
+    const entrance=en?street.get('绿怡花园十八街'):undefined;
+    add({zh,en,x,z,floors,id,entrance,type:'building'});
+  }
+  const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
+  function search(query){
+    const key=normalize(query);
+    if(!key)return labels.slice(0,7);
+    return all.filter(p=>p.key.includes(key)).sort((a,b)=>
+      Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);
+  }
+  return {search,labels,all};
+}
+
+export function districtNames(zones){
+  const rings=zones.map(([n,,,r])=>[n,pts(r)]);
+  return (x,z)=>{
+    for(const [n,ring] of rings){
+      let inside=false;
+      for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+        const [a,b]=ring[i],[c,d]=ring[j];
+        if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+      }
+      if(inside)return n.replace(/^祈福新[村邨]/,'');
+    }
+    return '';
+  };
+}

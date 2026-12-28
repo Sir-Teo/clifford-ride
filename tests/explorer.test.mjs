@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {catalogue,districtNames,streetName} from '../explore-places.js';
+import {parsePosition,ridePoint,transformView,viewHash} from '../explore-position.js';
+import {restoreMap} from '../map-snapshot.js';
+import {compactMode} from '../graphics.js';
+import {rideable} from '../navigation.js';
+import {rideStart} from '../ride-starts.js';
+import data from '../data/map.json' with {type:'json'};
+
+const world=restoreMap(data),{box,roads}=world;
+const places=catalogue(world,data.pins);
+test('free map has searchable districts, real streets and numbered buildings',()=>{
+  for(const query of ['千色园','qianse garden','Tortoise']){
+    const p=places.search(query)[0];
+    assert.equal(p.start,'#parkride');
+    assert.equal(rideStart(p.start).z,-329.7);
+  }
+  for(const query of ['绿怡花园十八街','绿怡花园18街','luyi 18','Lüyi 18th Street']){
+    const p=places.search(query)[0];
+    assert.equal(p.start,'#ride18');
+  }
+  assert.equal(streetName('湖景二十三街'),'Hujing 23rd Street');
+  assert.equal(streetName('未知路'),'未知路');
+  const no2=places.search('no. 2')[0];
+  assert.equal(no2.entrance.n,'绿怡花园十八街');
+  assert.equal(no2.floors,3);
+  assert(data.footprints[no2.id].length>=4);
+  assert.ok(ridePoint(roads,no2.x,no2.z,no2.entrance).z<-519);
+  const building=places.search('五街12栋').find(p=>p.type==='building');
+  assert.ok(building.floors>0);
+  assert.ok(districtNames(data.D.zones)(building.x,building.z));
+});
+test('all selectable positions lead to a finite start inside the game',()=>{
+  for(const p of places.all){
+    const start=rideStart(p.start)||ridePoint(roads,p.x,p.z,p.entrance||p.r);
+    const {x,z,h,r}=start;
+    if(r)assert.ok(rideable(r));
+    assert.ok(parsePosition(viewHash('bike',x,z,h),box),p.zh);
+  }
+});
+test('ride starts honor road direction and keep away from the endpoints',()=>{
+  const r={p:[[0,0],[0,100]],c:7,w:5,L:[0,100],len:100,one:1};
+  const far={...r,p:[[0,0],[0,10]],len:10};
+  const highway={...r,c:1};
+  assert.equal(ridePoint([far,highway],5,3),null);
+  const start=ridePoint([r],0,99);
+  assert.deepEqual([start.x,start.z,start.h],[-1,96,Math.PI]);
+  const reverse=ridePoint([{...r,one:0}],0,99);
+  assert.deepEqual([reverse.x,reverse.z],[1,96]);
+});
+test('pinch and pointer zoom preserve the world point even at the scale limit',()=>{
+  const view={x:6,z:55,s:.42},a=[44,62],b=[47,72];
+  for(const factor of [.001,1,2,150]){
+    const next=transformView(view,a,b,factor,.16,box);
+    assert.ok(next.s>=.16&&next.s<=14);
+    assert.ok(Math.abs(next.x+b[0]/next.s-view.x-a[0]/view.s)<1e-8);
+    assert.ok(Math.abs(next.z+b[1]/next.s-view.z-a[1]/view.s)<1e-8);
+  }
+  assert.equal(transformView(view,[0,0],[5000,0],1,.16,box).x,box[0]);
+});
+test('map links stay bounded and graphics stay compact on desktop-mode iPad',()=>{
+  for(const hash of ['#bike/NaN/7/0','#air//0/0','#explore/4/0/Infinity','#bike/44444/0/0','#air/1/2/3/4'])
+    assert.equal(parsePosition(hash,box),null);
+  assert.equal(parsePosition('#explore/1/2/90',box).s,14);
+  assert.equal(parsePosition('#air/1/2/0',box).d,60);
+  for(const agent of ['iPhone','iPad','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'])
+    assert.ok(compactMode({agent,requested:'full',touches:5,hdr:true,maxTexture:16384}));
+});

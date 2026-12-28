@@ -1,0 +1,218 @@
+import {at,pts} from './road-surface.js';
+import {streetName} from './explore-places.js';
+
+const symbols={
+  hospital:['#c44b53','M0 -5V5M-5 0H5'],
+  park:['#318960','M0 -6L-4 0H-2L-5 3H5L2 0H4ZM0 3V6'],
+  lake:['#247fa6','M-6 -2q2 -2 4 0t4 0t4 0M-6 2q2 -2 4 0t4 0t4 0'],
+  school:['#8662ad','M-6 -1L0 -5L6 -1L0 2ZM-4 1V4Q0 7 4 4V1'],
+  market:['#b86a35','M-5 -2H5L6 5H-6ZM-2 0V-3a2 2 0 0 1 4 0V0'],
+  metro:['#3864ad','M-5 4V-4L0 2L5 -4V4'],
+  poi:['#386863','M-4 5V-5L5 -2L-4 1'],
+  zone:['#637979','M-4 5V-4H2V5M2 0H5V5M-1 -2V-1M-1 2V3']
+};
+function shape(p,closed=true){
+  const path=new Path2D();
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  for(const [x,z] of p){
+    path.lineTo(x,z);
+    if(x<l)l=x;if(x>r)r=x;if(z<t)t=z;if(z>b)b=z;
+  }
+  if(closed)path.closePath();
+  return {l,r,t,b,path};
+}
+const palette=['#b1d6ae','#d8e6bf','#98ceb1','#e8b9a1','#8dcedd','#e4dfd2','#e9dcc7'];
+const font='Outfit,"PingFang SC","Noto Sans SC",sans-serif';
+
+export function mapPainter(canvas,{D,roads,footprints,box},places){
+  const g=canvas.getContext('2d',{alpha:false});
+  const icons=Object.fromEntries(Object.entries(symbols).map(([key,[color,path]])=>[key,[color,new Path2D(path)]]));
+  const zones=D.zones.map(([,,,r])=>shape(pts(r)));
+  const greens=D.estate.map(r=>shape(pts(r)));
+  const areas=D.areas.map(([k,r])=>({...shape(pts(r)),color:palette[k]}));
+  const water=D.water.map(([,ring,holes])=>{
+    const a=shape(pts(ring));
+    for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
+    return a;
+  });
+  const paths=roads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
+    .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
+  const blocks=footprints.map(p=>shape(p));
+  const buildings=places.all.filter(p=>p.type==='building');
+  const named=new Map(buildings.map(p=>[p.id,p]));
+  const hits=[],widths=new Map();
+  // Every roof has its own polygon. The model has numbers for some
+  // entrances only, so never infer an address from a drawing order.
+  function roofAt(x,z){
+    g.save();
+    g.resetTransform();
+    let result;
+    for(let id=blocks.length-1;id>=0;id--){
+      const b=blocks[id];
+      if(x<b.l||x>b.r||z<b.t||z>b.b||!g.isPointInPath(b.path,x,z))continue;
+      result=named.get(id)||{x,z,type:'building',id,zh:'建筑',en:'Building',floors:D.floorsByRoof[id]};
+      break;
+    }
+    g.restore();
+    return result;
+  }
+  function hit(x,y){
+    return hits.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4];
+  }
+  function paint(view,lang,selected,start,dragging){
+    const {x,z,s}=view,w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2500000/(w*h)));
+    const cw=Math.round(w*ratio),ch=Math.round(h*ratio);
+    if(canvas.width!==cw)canvas.width=cw;
+    if(canvas.height!==ch)canvas.height=ch;
+    const cx=w/2,cy=h/2,X=a=>cx+(a-x)*s,Z=b=>cy+(b-z)*s;
+    const left=x-(cx+10)/s,top=z-(cy+10)/s,right=x+(cx+10)/s,bottom=z+(cy+10)/s;
+    const visible=a=>a.r>=left&&a.l<=right&&a.t<=bottom&&a.b>=top;
+    g.setTransform(ratio,0,0,ratio,0,0);
+    g.fillStyle='#e8ebe6';g.fillRect(0,0,w,h);
+    g.save();
+    g.translate(X(0),Z(0));g.scale(s,s);
+    g.beginPath();g.rect(box[0],box[2],box[1]-box[0],box[3]-box[2]);g.clip();
+    g.lineCap=g.lineJoin='round';
+    g.fillStyle='#eeeae0';g.fillRect(box[0],box[2],box[1]-box[0],box[3]-box[2]);
+    g.fillStyle='#e2ebd6';for(const a of greens)g.fill(a.path);
+    g.fillStyle='#f5f2e8';for(const a of zones)if(visible(a))g.fill(a.path);
+    for(const a of areas)if(visible(a)){g.fillStyle=a.color;g.fill(a.path)}
+    for(const [kind,u,v,a,b] of D.sport){
+      const track=kind==='track';
+      g.beginPath();g.roundRect(u,v,a-u,b-v,track?Math.min(a-u,b-v)/2:2);
+      g.fillStyle=track?'#a3ce9d':kind==='blue'?'#8bbfd8':'#9acbbe';g.fill();
+      g.strokeStyle=track?'#e2a285':'#fffdf2';g.lineWidth=track?6:1;g.stroke();
+    }
+    g.fillStyle='#93d4e1';g.strokeStyle='#6fbfce';g.lineWidth=1.3/s;
+    for(const a of water)if(visible(a)){g.fill(a.path,'evenodd');g.stroke(a.path)}
+    for(const [u,v,a,b] of D.pools)g.fillRect(u,v,a-u,b-v);
+    // Use actual survey locations. Build one canopy path per shade, without
+    // a texture atlas or a canvas covering the entire 4.7 km estate.
+    if(s>.27){
+      const trees=D.trees;
+      for(let j=0;j<2;j++){
+        g.fillStyle=j?'#78b47b49':'#87bc7d55';g.beginPath();
+        for(let i=j*2;i<trees.length;i+=4){
+          const a=trees[i],b=trees[i+1];
+          if(a<left||a>right||b<top||b>bottom)continue;
+          const radius=4+((a^b)&3);
+          g.moveTo(a+radius,b);g.arc(a,b,radius,0,Math.PI*2);
+        }
+        g.fill();
+      }
+    }
+    if(s>.18){
+      const shown=blocks.filter(visible);
+      g.save();g.translate(.65,Math.min(1.8,2/s));g.fillStyle='#c5c1b5';
+      for(const a of shown)g.fill(a.path);
+      g.restore();
+      g.fillStyle='#e2ddd2';g.strokeStyle='#c8c2b5';g.lineWidth=.8/s;
+      for(const a of shown){g.fill(a.path);if(s>.85)g.stroke(a.path)}
+    }
+    if(selected?.type==='building'){
+      const roof=blocks[selected.id];
+      g.fillStyle='#ec916a';g.strokeStyle='#a84924';g.lineWidth=1.7/s;
+      g.fill(roof.path);g.stroke(roof.path);
+    }
+    const active=paths.filter(a=>visible(a)&&(a.road.c<=7||s>.42));
+    for(const edge of [true,false]){
+      for(const {path,road:r} of active){
+        const trail=r.c>=9,major=r.c<=3;
+        if(edge&&trail)continue;
+        const wide=Math.max(r.w*s,major?5:r.c<=5?3.4:r.c<8?1.75:1);
+        g.strokeStyle=edge?(major?'#d7ae66':'#cbc9bb'):major?'#ffdf94':trail?'#ad9782':'#fffefa';
+        g.lineWidth=(wide+(edge?1.55:0))/s;
+        if(trail)g.setLineDash([3/s,4/s]);
+        g.stroke(path);
+        if(trail)g.setLineDash([]);
+      }
+    }
+    if(selected?.r){
+      g.strokeStyle='#198672';g.lineWidth=Math.max(3/s,selected.r.w*.52);
+      g.stroke(paths.find(a=>a.road===selected.r).path);
+    }
+    g.restore();
+    g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
+    hits.length=0;
+    const occupied=[[cx-21,cy-46,cx+21,cy+16]];
+    for(const selector of ['.mapCredit','.mapZoom','.mapActions','.mapDock','.searchBox']){
+      const {left,top,right,bottom}=document.querySelector('#explorer '+selector).getBoundingClientRect();
+      occupied.push([left-2,top-2,right+2,bottom+2]);
+    }
+    if(!dragging&&start){
+      const a=X(start.x),b=Z(start.z);
+      occupied.push([a-12,b-12,a+12,b+12]);
+    }
+    function reserve(l,t,r,b,p){
+      if(l<3||r>w-3||t<3||b>h-3||
+        occupied.some(a=>a[2]>=l&&a[0]<=r&&a[3]>=t&&a[1]<=b))return false;
+      const rect=[l,t,r,b,p];occupied.push(rect);if(p)hits.push(rect);
+      return true;
+    }
+    function width(word){
+      const key=g.font+word;
+      if(!widths.has(key))widths.set(key,g.measureText(word).width);
+      return widths.get(key);
+    }
+    function label(word,color,u,v,stroke=3){
+      g.lineWidth=stroke;g.strokeStyle='#fffef8f5';g.fillStyle=color;
+      g.strokeText(word,u,v);g.fillText(word,u,v);
+    }
+    for(const p of places.labels){
+      if(p===selected||s<([.10,.23,.36,.7,.58][Math.max(0,p.pr)]))continue;
+      const a=X(p.x),b=Z(p.z);
+      if(a<0||a>w||b<0||b>h)continue;
+      const word=p[lang],zone=p.type==='zone';
+      g.font='600 '+(zone?13:p.pr<=0?15:13)+'px '+font;
+      const dw=width(word)/2+5;
+      if(!reserve(a-dw,b-(zone?13:16),a+dw,b+(zone?13:34),p))continue;
+      if(zone){label(word,'#62756b',a,b);continue}
+      const [color,icon]=icons[p.icon];
+      g.save();g.translate(a,b);g.beginPath();g.arc(0,0,11,0,Math.PI*2);
+      g.fillStyle=color;g.fill();g.lineWidth=2;g.strokeStyle='white';g.stroke();
+      g.lineWidth=p.icon==='hospital'?3:1.65;g.stroke(icon);g.restore();
+      label(word,color,a,b+22,3.8);
+    }
+    if(s>.20){
+      const used=new Set();
+      g.font='500 12px '+font;
+      for(let i=active.length-1;i>=0;i--){
+        const {road:r,name}=active[i];
+        if(!r.n||used.has(r.n)||r.c>=7&&s<1.25||r.c>=5&&s<.45)continue;
+        const word=lang==='zh'?r.n:name,dw=width(word)/2+5;
+        if(r.len*s<dw*2)continue;
+        for(const fraction of [.5,.25,.75,.1,.9]){
+          const d=r.len*fraction,[u,v,tx,tz]=at(r,d),a=X(u),b=Z(v);
+          const dx=Math.abs(tx)*dw+7,dy=Math.abs(tz)*dw+7;
+          if(!reserve(a-dx,b-dy,a+dx,b+dy))continue;
+          g.save();g.translate(a,b);g.rotate(Math.atan2(tz,tx)+(tx<0?Math.PI:0));
+          label(word,'#586762',0,.6);g.restore();
+          used.add(r.n);break;
+        }
+      }
+    }
+    if(s>=3.25){
+      g.font='500 12px '+font;
+      for(const p of buildings){
+        const a=X(p.x),b=Z(p.z),dw=width(p.zh)/2+4;
+        if(reserve(a-dw,b-10,a+dw,b+10,p))label(p.zh,'#655f58',a,b);
+      }
+    }
+    if(!dragging&&start){
+      const a=X(start.x),b=Z(start.z);
+      if(Math.hypot(cx-a,cy-b)<13)return;
+      g.save();
+      {
+        g.beginPath();g.moveTo(cx,cy);g.lineTo(a,b);
+        g.strokeStyle='#0e544a';g.lineWidth=2;g.setLineDash([2,5]);g.stroke();g.setLineDash([]);
+      }
+      g.translate(a,b);g.rotate(start.h);
+      g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(0,5);g.lineTo(-7,8);g.closePath();
+      g.fillStyle='#146a60';g.strokeStyle='white';g.lineWidth=3.5;g.stroke();g.fill();
+      g.restore();
+    }
+  }
+  return {paint,hit,roofAt};
+}

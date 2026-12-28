@@ -1,0 +1,223 @@
+import {catalogue,districtNames,streetName} from './explore-places.js';
+import {mapPainter} from './explore-paint.js';
+import {moveTo,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
+import {rideStart} from './ride-starts.js';
+
+export function startExplorer($,world,pins,lang,toggle,plan){
+  const {roads,box,D}=world,canvas=$('view'),search=$('mapSearch'),matches=$('matches');
+  const places=catalogue(world,pins),district=districtNames(D.zones);
+  const painter=mapPainter(canvas,world,places);
+  const t=(en,zh)=>lang()==='zh'?zh:en;
+  const home=()=>({x:185,z:91,s:Math.max(.21,Math.min(innerWidth/975,innerHeight/1990))});
+  const minimum=()=>Math.min(innerWidth/(box[1]-box[0]),innerHeight/(box[3]-box[2]))*.88;
+  const center=[0,0];
+  const restored=parsePosition(location.hash,box);
+  let view=restored?.s?restored:home(),selected=null,start,drawId=0,settleTimer=0;
+  const saved=places.all[history.state?.place];
+  if(saved&&Math.hypot(saved.x-view.x,saved.z-view.z)<.001)selected=saved;
+  const pointers=new Map();
+  canvas.classList.add('mapView');
+  $('explorer').hidden=false;
+  function draw(){
+    if(drawId)return;
+    drawId=requestAnimationFrame(()=>{
+      drawId=0;
+      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer);
+    });
+  }
+  function save(){
+    if(location.protocol==='file:')return;
+    try{
+      history.replaceState({place:selected?places.all.indexOf(selected):-1},'',viewHash('explore',view.x,view.z,view.s));
+    }catch{}
+  }
+  function describe(){
+    const {x,z}=view;
+    const nearby=district(x,z),road=start?.r?.n||'';
+    const name=lang()==='en'?streetName(road):road;
+    const title=selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
+    const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
+    const detail=distance>8?t('Ride starts '+distance+' m away','骑行起点距此 '+distance+' 米'):
+      t('Panyu, Guangzhou','广州 · 番禺');
+    $('locName').textContent=title;
+    $('locName').title=title;
+    const floors=selected?.floors;
+    const note=floors?floors+t(floors===1?' floor':' floors',' 层'):null;
+    const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
+    $('locDetail').textContent=note?[note,distance>8?distance+t(' m to bike',' 米至起点'):area].filter(Boolean).join(' · '):
+      [area,detail].filter(Boolean).join(' · ');
+  }
+  function settle(){
+    clearTimeout(settleTimer);settleTimer=0;
+    start=rideStart(selected?.start)||ridePoint(roads,view.x,view.z,selected?.entrance||selected?.r);
+    $('rideHere').disabled=!start;
+    describe();save();draw();
+  }
+  function move(from=center,to=center,factor=1){
+    const next=transformView(view,from,to,factor,minimum(),box);
+    if(Math.abs(next.x-view.x)+Math.abs(next.z-view.z)>.001)selected=null;
+    view=next;
+    let m=1;
+    for(const size of [1,2,5,10,20,50,100,200,500,1000])if(size*view.s<=90)m=size;
+    $('mapScale').style.width=(m*view.s)+'px';
+    $('mapScale').textContent=m+t(' m',' 米');
+    $('mapIn').disabled=view.s>=14;
+    $('mapOut').disabled=view.s<=minimum()+1e-6;
+    clearTimeout(settleTimer);
+    settleTimer=pointers.size?0:setTimeout(settle,140);
+    draw();
+  }
+  function closeSearch(){
+    matches.hidden=true;
+    search.blur();
+  }
+  function choose(p){
+    closeSearch();search.value='';
+    selected=p;
+    const zoom=p.type==='building'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
+    view={x:p.x,z:p.z,s:Math.max(view.s,zoom)};
+    move();settle();
+  }
+  function results(){
+    const items=places.search(search.value);
+    matches.replaceChildren();
+    for(const p of items){
+      const button=document.createElement('button'),small=document.createElement('small');
+      const primary=p[lang()],other=p[lang()==='zh'?'en':'zh'];
+      button.textContent=primary;
+      small.textContent=primary!==other?other:district(p.x,p.z);
+      button.append(small);button.onclick=()=>choose(p);
+      matches.append(button);
+    }
+    if(!items.length){
+      const empty=document.createElement('p');
+      empty.textContent=t('No matching places','未找到地点');matches.append(empty);
+    }
+    matches.hidden=false;
+  }
+  $('locate').onsubmit=e=>{
+    e.preventDefault();
+    if(matches.hidden)results();
+    else matches.querySelector('button')?.click();
+  };
+  search.oninput=search.onfocus=results;
+  search.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();matches.querySelector('button')?.focus()}
+  };
+  matches.onkeydown=e=>{
+    if(!['ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    const p=e.target;
+    if(e.key==='ArrowDown')p.nextElementSibling?.focus();
+    else (p.previousElementSibling||search).focus();
+  };
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.searchBox'))closeSearch();
+  });
+  $('mapIn').onclick=()=>move(center,center,1.65);
+  $('mapOut').onclick=()=>move(center,center,1/1.65);
+  $('mapHome').onclick=$('recenter').onclick=()=>{
+    selected=null;view=home();search.value='';closeSearch();move();settle();
+  };
+  $('exploreLang').onclick=toggle;
+  $('mapPlan').onclick=plan;
+  function depart(ride){
+    settle();
+    try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
+    if(ride){
+      if(start)moveTo('bike',start.x,start.z,start.h);
+    }else moveTo('air',view.x,view.z,innerHeight*.73/view.s);
+  }
+  $('rideHere').onclick=()=>depart(true);
+  $('mapAir').onclick=()=>depart(false);
+  const point=e=>[e.clientX-canvas.clientWidth/2,e.clientY-canvas.clientHeight/2];
+  const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const middle=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  let dragged=false,origin,lastTap;
+  canvas.onpointerdown=e=>{
+    if(e.button!==0||pointers.size>=2)return;
+    canvas.focus({preventScroll:true});
+    canvas.setPointerCapture(e.pointerId);
+    origin=point(e);
+    pointers.set(e.pointerId,origin);
+    dragged=pointers.size>1;
+    canvas.classList.add('panning');
+  };
+  canvas.onpointermove=e=>{
+    const prev=pointers.get(e.pointerId);
+    if(!prev)return;
+    const next=point(e);
+    if(!dragged&&gap(origin,next)<4)return;
+    dragged=true;
+    pointers.set(e.pointerId,next);
+    if(pointers.size<2)move(prev,next);
+    else{
+      const other=Array.from(pointers.values()).find(p=>p!==next);
+      move(middle(prev,other),middle(next,other),Math.max(4,gap(next,other))/Math.max(4,gap(prev,other)));
+    }
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    if(!pointers.delete(e.pointerId)||pointers.size)return;
+    canvas.classList.remove('panning');
+    if(!dragged&&e.type==='pointerup'){
+      const p=point(e),now=performance.now();
+      const hit=painter.hit(e.clientX,e.clientY)||
+        (view.s>=1.3&&painter.roofAt(view.x+p[0]/view.s,view.z+p[1]/view.s));
+      if(lastTap&&now-lastTap.time<320&&gap(p,lastTap.p)<22){
+        lastTap=null;move(center,center,2);
+      }else{
+        lastTap={time:now,p};
+        if(hit)return choose(hit);
+        selected=null;move(p,center);
+      }
+    }else lastTap=null;
+    settle();
+  };
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode?16:1)*(e.ctrlKey ? .012 : .0025);
+    const p=point(e);
+    move(p,p,Math.exp(Math.min(1,Math.max(-1,-delta))));
+  },{passive:false});
+  window.addEventListener('keydown',e=>{
+    if($('planner').open||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape'){closeSearch();canvas.focus();return}
+    if(e.target===search||matches.contains(e.target))return;
+    const step=e.shiftKey?180:68;
+    const arrow={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+    if(arrow){e.preventDefault();move(arrow,center)}
+    else if(e.key==='+'||e.key==='=')$('mapIn').click();
+    else if(e.key==='-')$('mapOut').click();
+    else if(e.key==='Home')$('recenter').click();
+    else if(e.key==='/'){e.preventDefault();search.focus()}
+    else if(e.key.toLowerCase()==='r')depart(true);
+  });
+  window.addEventListener('hashchange',()=>{
+    const dest=parsePosition(location.hash,box);
+    if(!dest?.s)return;
+    view=dest;selected=null;closeSearch();search.value='';
+    move();settle();
+  });
+  window.addEventListener('resize',()=>move());
+  document.fonts?.ready.then(draw);
+  function update(){
+    search.placeholder=t('Search streets & places','搜索街道和地点');
+    $('mapHome').querySelector('b').textContent=t('Qifu','祈福');
+    $('rideHere').querySelector('span').textContent=t('Ride here','从这里骑');
+    $('mapPlan').querySelector('span').textContent=t('Route','路线');
+    $('exploreLang').textContent=t('中文','English');
+    for(const [id,title] of Object.entries({
+      mapHome:t('Clifford Estates · Reset map','祈福新邨 · 重置地图'),
+      recenter:t('North up · Reset map','正北朝上 · 重置地图'),
+      mapFind:t('Search','搜索'),mapSearch:search.placeholder,mapIn:t('Zoom in','放大'),mapOut:t('Zoom out','缩小'),
+      mapAir:t('Explore in 3D','三维浏览'),view:t('Drag to explore Qifu. Tap a place, then Ride here.','拖动地图，点选地点后即可骑行。')
+    })){
+      $(id).setAttribute('aria-label',title);
+      if(id!=='view')$(id).title=title;
+    }
+    if(!matches.hidden)results();
+    move();settle();
+  }
+  update();
+  return {update};
+}

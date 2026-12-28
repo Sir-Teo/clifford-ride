@@ -150,7 +150,7 @@ async function capture([name,out,only]){
       let seed=34;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    await page.goto(process.env.RIDE_URL||'http://127.0.0.1:8791/');
+    await page.goto(new URL('#overview',process.env.RIDE_URL||'http://127.0.0.1:8791/').href);
     await page.waitForFunction(()=>document.querySelector('#load.failed')||
       (window.ride&&!document.getElementById('load')));
     if(await page.locator('#load').count())throw Error('Game did not load');

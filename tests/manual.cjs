@@ -43,10 +43,11 @@ async function test() {
     };
     if(singleFile){
       await page.evaluate(hold);
+      await page.evaluate(()=>location.hash='overview');
       await page.setContent(require('node:fs').readFileSync(singleFile,'utf8'),{timeout:120000});
     }else{
       await page.addInitScript(hold);
-      await page.goto(process.env.RIDE_URL || 'http://127.0.0.1:8791/');
+      await page.goto(new URL('#overview',process.env.RIDE_URL || 'http://127.0.0.1:8791/').href);
     }
     await page.waitForFunction(() => !document.getElementById('load') ||
       document.getElementById('load').classList.contains('failed'),null,{timeout:180000});

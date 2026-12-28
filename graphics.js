@@ -1,7 +1,11 @@
 // Decide before generating any textures or geometry. A paired mouse changes
 // pointer:coarse on a tablet without changing the device's memory budget.
+export const appleTouch=(agent,touches)=>/iP(ad|hone|od)/i.test(agent)||(/Macintosh/i.test(agent)&&touches>1);
+
 export function compactMode({requested,interrupted,saveData,coarse,touches,mobile,agent='',memory,cores,maxTexture,hdr}){
   if(interrupted||!hdr||maxTexture<4096)return true;
+  // iPadOS can request a desktop site, where the UA reports Macintosh.
+  if(appleTouch(agent,touches))return true;
   if(requested==='full')return false;
   // Full detail can take several GB across the renderer and GPU processes.
   // Some browsers cap reported memory at 8 GB. Keep full detail opt-in there.
@@ -42,7 +46,8 @@ export function graphicsProfile(renderer,coarse){
   addEventListener('pagehide',clear);
   const samples=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>
     gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)?.includes(n)))||0;
-  return {compact,hdr,maxSize,samples,clear,interrupted};
+  const mobileSafari=appleTouch(navigator.userAgent,navigator.maxTouchPoints);
+  return {compact,hdr,maxSize,samples,clear,interrupted,mobileSafari};
 }
 
 export function qualityURL(mode){

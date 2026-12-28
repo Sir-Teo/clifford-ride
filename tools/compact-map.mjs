@@ -2,6 +2,7 @@
 // Export the actual assembled roof outlines, including replacements, joined
 // houses and added districts that cannot be read straight out of world.json.
 import {readFileSync,writeFileSync} from 'node:fs';
+import {snapshot} from './pages/map.mjs';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
 import {makeLandmarks} from '../landmarks.js';
@@ -29,6 +30,11 @@ for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key
 const scene=new T.Scene();
 W.setData(JSON.parse(readFileSync(world,'utf8')));
 W.prepRoads();
+const mapFile=new URL('../data/map.json',import.meta.url);
+const mapJson=JSON.stringify(snapshot());
+if(process.argv.includes('--check')){
+  if(readFileSync(mapFile,'utf8')!==mapJson)throw new Error('Run node tools/compact-map.mjs to refresh data/map.json');
+}else writeFileSync(mapFile,mapJson);
 W.makeMaterials();
 W.makeBuildings();
 W.makeWater(scene);

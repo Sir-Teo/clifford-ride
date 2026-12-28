@@ -7,11 +7,15 @@ import {siteBuildings} from './hupan-site.js';
 // The route planner opens after landmark generation. At that point the
 // runtime footprints include courtyard villas and merged walk-up blocks.
 // Metro entrances have dedicated geometry, so keep their surface outlines.
+export function mapPlans(world){
+  return siteBuildings(world.D).filter(b=>
+    b!==world.metroSite?.underground&&!replacedGardenBuilding(b));
+}
+
 export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
-    const plans=siteBuildings(world.D).filter(b=>
-      b!==world.metroSite?.underground&&!replacedGardenBuilding(b));
+    const plans=mapPlans(world);
     return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops);
   }
   // compact.json rounds many villas to centimetres. Draw the original group

@@ -58,6 +58,8 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('clifford-ride-compact-pending')),null);
     await page.addInitScript(()=>Object.defineProperty(navigator,'deviceMemory',{value:2}));
     await page.goto(url);
+    await page.waitForSelector('#rideHere');
+    await page.locator('#mapPlan').tap();
     await page.waitForSelector('#planner[open]');
     assert(!requests.some(r=>/\/(models|tex)\/|\/app\.js/.test(r)));
     assert.deepEqual(errors,[]);

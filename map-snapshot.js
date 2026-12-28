@@ -12,5 +12,5 @@ export function restoreMap({D,roads,footprints,layout,terrain,box,cause}){
       L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
     r.len=L[L.length-1];
   }
-  return {D,roads,footprints,layout,pts};
+  return {D,box,roads,footprints,layout,pts};
 }

@@ -1,0 +1,93 @@
+// Serve the project, then run with WEBKIT=1 or CHROMIUM_PATH=... . The first
+// pass also works with WebGL disabled. Set RIDE_CHECK=1 for actual GPU boots.
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
+(async()=>{
+  const browser=process.env.WEBKIT?await webkit.launch():await chromium.launch({
+    executablePath:process.env.CHROMIUM_PATH,args:process.env.RIDE_CHECK?[]:['--disable-webgl']});
+  try{
+    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,
+      hasTouch:true,deviceScaleFactor:3,reducedMotion:'reduce'});
+    p.setDefaultTimeout(100000);
+    const errors=[],requests=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('request',r=>requests.push(r.url()));
+    await p.route('https://fonts.googleapis.com/**',r=>r.abort());
+    const pos=()=>new URL(p.url()).hash.slice(1).split('/');
+    const ready=()=>p.waitForSelector('#load',{state:'detached'});
+    const moved=()=>p.waitForTimeout(320);
+    await p.goto(root);
+    await ready();
+    const home=pos();
+    assert.equal(home[0],'explore');
+    await p.keyboard.press('ArrowRight');
+    await moved();
+    assert.ok(+pos()[1]>+home[1]);
+    await p.tap('#mapIn');await moved();
+    assert.ok(+pos()[3]>+home[3]);
+    await p.tap('#recenter');await moved();assert.deepEqual(pos(),home);
+    const drag=async()=>{
+      await p.mouse.move(200,350);
+      await p.mouse.down();await p.mouse.move(175,375,{steps:4});
+      await p.mouse.up();await moved();
+    };
+    await drag();
+    assert.ok(+pos()[1]>+home[1]&&+pos()[2]<+home[2]);
+    await p.tap('#exploreLang');
+    assert.equal(await p.textContent('#rideHere span'),'从这里骑');
+    await p.fill('#mapSearch','千色园');
+    await p.locator('#matches button').first().tap();
+    assert.equal(await p.textContent('#locName'),'千色园');
+    await p.tap('#mapPlan');
+    assert.equal(await p.locator('#tripFrom option').count(),20);
+    await p.tap('#closePlan');
+    await p.tap('#exploreLang');
+    await p.fill('#mapSearch','Luyi 18');
+    await p.keyboard.press('Enter');
+    assert.equal(await p.textContent('#locName'),'Lüyi 18th Street');
+    const here=pos();
+    for(const [width,height] of [[320,568],[844,390],[390,844]]){
+      await p.setViewportSize({width,height});await moved();
+      assert.equal(await p.evaluate(()=>[...document.querySelectorAll('#explorer .panel')]
+        .every(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight})),true);
+    }
+    await p.reload();await ready();
+    assert.deepEqual(pos(),here);
+    assert.equal(await p.textContent('#locName'),'Lüyi 18th Street');
+    await p.fill('#mapSearch','No. 2');
+    await p.keyboard.press('Enter');await moved();
+    assert.match(await p.textContent('#locDetail'),/3 floors/);
+    await p.evaluate(()=>location.hash='explore/157/-519/3.5');
+    await moved();
+    assert.equal(pos()[3],'3.50000');
+    assert(!requests.some(u=>/world\.json|\/app\.js|three\.module|\/tex\/|\/models\//.test(u)));
+    // Simulate the next launch of a WebKit tab whose process was killed.
+    await p.evaluate(()=>sessionStorage.setItem('clifford-ride-active','#explore/82/-188/2.4'));
+    await p.goto(root+'?quality=compact#no2');await ready();
+    assert.deepEqual(pos(),['explore','82.000','-188.000','2.40000']);
+    assert(!requests.some(u=>u.includes('/app.js')));
+    if(process.env.RIDE_CHECK){
+      await p.fill('#mapSearch','Qianse');
+      await p.keyboard.press('Enter');await moved();
+      const zoom=pos()[3];
+      await p.tap('#rideHere');
+      await p.waitForSelector('#bExplore');await ready();
+      const [mode,x,z,quality]=await p.evaluate(()=>[ride.mode,ride.bike.x,ride.bike.z,ride.quality]);
+      assert.deepEqual([mode,quality],['ride','compact']);
+      assert(Math.abs(x-120.48)<.1&&Math.abs(z+329.7)<.1);
+      await p.tap('#bExplore');
+      await p.waitForSelector('#rideHere');
+      const [tag,X,Z,S]=pos();
+      assert.equal(tag,'explore');
+      assert(Math.abs(X-x)<.1&&Math.abs(Z-z)<.1);
+      assert.equal(S,zoom);
+      await p.tap('#mapAir');await p.waitForSelector('#bRideHere');await ready();
+      assert.equal(await p.evaluate(()=>ride.mode),'air');
+      await p.tap('#bRideHere');await p.waitForFunction(()=>ride.mode==='ride');
+      assert.equal(await p.evaluate(()=>ride.R.getContext().getError()),0);
+    }
+    assert.deepEqual(errors,[]);
+    console.log('Free map, search, planner, recovery and controls passed');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
