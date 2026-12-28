@@ -1,0 +1,20 @@
+# 海晴居 · the garden at the northwest bend
+
+[From the outside of the turn](../index.html#survey/-788.5/150.3/295/-6/58/2.46) · [Gate behind the cone](../index.html#survey/-793.81/146.6/340/-1/60/1.82) · [Pass the scooters](../index.html#survey/-799/144/276/-8/68/1.83) · [Look back downhill](../index.html#survey/-846/143.2/85/-7/66/1.79)
+
+The six northern entrances and four opposite share a winding walk west of the turn on [drive 457](haiqing-west.md). Line 470 ends inside the western tree belt. All ten footprints, the path and the approach to the fork lie inside 海晴居 and the estate. The road numbers and row letters identify [survey records](haiqing-evidence.md).
+
+## Street views on 3 May 2017
+
+* [Coming from the fountain](https://map.baidu.com/@12615683.60,2611201.21,19z#panoid=09004800011705030959402849B&panotype=street&heading=291&pitch=-6), look for the [curving pair of concrete strips](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030959402849B&from=PC) in the grass blocks. [A dark MPV](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030959402849B&from=PC) backs onto the opening. A pale lamp and [two grilles](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030959402849B&from=PC) stand at the end of that row by the short approach to 478.
+* [From the bend itself](https://map.baidu.com/@12615677.64,2611196.34,19z#panoid=09004800011705030959422709B&panotype=street&heading=308&pitch=-7), two red cars and a dark blue saloon face the turn. The [blue and black bins, scooter row and steel post](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030959422709B&from=PC) line the left side of the path. On the [other side](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030959422709B&from=PC), a navy and white cone stands beside the second post. Its markings are too small to read. A short side walk rises to pale square piers, steps and an iron fence. The game assigns this gate to the eastern end of row A by its position behind the parking. The photograph does not resolve a house number.
+
+## Shape and limits of the reconstruction
+
+Follow the walk below the six small roofs on the [western](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227767/427169), [centre](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227767/427170) and [eastern](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227767/427171) Wayback tiles. Compare [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227767/427170). The curve is easier to follow in the earlier image. The canopy hides details near both ends.
+
+The fitted length is 122.62 m. The 3 m path keeps both original endpoints and can be ridden manually. Both concrete strips and the planted edges follow the existing terrain. The game softens the bend near the western crest to keep the peak sampled slope below 15%. The width, continuation of the paving, stair counts and details behind the trees are estimates. The original 5.5 m line remains available to the [terrain checks](haiqing-bank.md).
+
+Fifteen parked vehicles formerly occupied the interior. Nine now face the two arms of the fork. The colours by the turn follow the photographs where visible. The exact occupancy, seven scooters, plantings, lamp dimensions and furniture spacing are illustrative. A narrow paving joint at the fifth northern approach follows a change of slope to keep both sides flush.
+
+The [tests](../tests/haiqing-bend.test.mjs) check the survey and map, both boundaries, stair heights, posts and wheel contact. Browser rides in both graphics modes crossed all ten door approaches, the full walk and both turns in each direction. On 457 a cord divides the road south of the opening. The central test run on that approach steers around it. The other runs stay 0.65 m to either side.

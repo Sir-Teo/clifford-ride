@@ -35,7 +35,7 @@ export function orchardPlan(D,approach,graded){
     post:[-7945,1934,1923]});
 }
 
-// Both garden drives reuse parts of the same west parking row. Keep
+// Three garden walks reuse parts of the same west parking row. Keep
 // D.roads intact for the grade signature. The live roads, stair levels
 // and map are prepared from the fitted points and widths.
 export function fitWestPath(D,approach,graded,plan){
@@ -46,7 +46,9 @@ export function fitWestPath(D,approach,graded,plan){
   const roads=D.roads.slice();
   roads[i]=[c,width,0,0,'',line.flat().map(n=>Math.round(n*1000)/100)];
   const sites=D.haiqing.sites.map(s=>s.lane.i===i?approach(s,roads):s);
-  if(![first,first+1,first+2,first+3].every(i=>sites[i]&&stairs(sites[i])&&Math.abs(sites[i].reach-D.haiqing.sites[i].reach)<.006))return D;
+  const entries=plan.entries??[first,first+1,first+2,first+3];
+  if(!entries.every(j=>sites[j]&&stairs(sites[j])&&
+    Math.abs(sites[j].reach-D.haiqing.sites[j].reach)<(plan.entries?4:.006)))return D;
   const paint=new Map(),bays=new Set(),rows=[];
   for(const [x,z,a,parkModel,c] of parking){
     const row=[x,z,4,a],pad=[x,z,157];
@@ -64,7 +66,7 @@ export function fitWestPath(D,approach,graded,plan){
       continue;
     }
     if(post&&k===3&&x===post[0]&&z===post[1]){items.push([x,post[2],k,t[3]]);continue}
-    const q=k<3&&x>=-8082&&x<=-7950&&z>=1771&&z<=2469&&plants.find(([u,v])=>x===u&&z===v);
+    const q=k<3&&x>=-9080&&x<=-7840&&z>=1280&&z<=2469&&plants.find(([u,v])=>x===u&&z===v);
     items.push(q?[q[2],q[3],k,q[4]??t[3]]:t);
   }
   const west=[...D.haiqingWestBays].filter(t=>!inLane(t)).concat([...bays]);

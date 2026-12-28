@@ -1,3 +1,4 @@
+import {villaMargins,villaPaved} from './fuyi-verge.js';
 import {laneWidth} from './kornville-lane.js';
 import {canReverse} from './road-direction.js';
 // Pure map queries shared by the browser and the offline route audit.
@@ -68,13 +69,14 @@ export function roadLift(roadH,x,z,height){
   let deck=0,walk=0;
   const cell=roadH.get(x,z,none);
   for(let i=0;i<cell.length;i++){
-    const q=cell[i],a=q[0],b=q[1],r=q[2],reach=r.w/2+2.101;
+    const q=cell[i],a=q[0],b=q[1],r=q[2],villa=r.i===649&&x< -496&&villaMargins(r,z);
+    const reach=r.w/2+(villa?3.401:2.101);
     if(x<Math.min(a[0],b[0])-reach||x>Math.max(a[0],b[0])+reach||
        z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
     const d=segmentDistance(x,z,a,b,r.widths?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
     if(d<half)deck=Math.max(deck,height(r.c));
-    else if(r.s&&d<half+2.1)walk=Math.max(walk,height(r.c)+.11);
+    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1))walk=Math.max(walk,height(r.c)+.11);
   }
   return deck||walk;
 }

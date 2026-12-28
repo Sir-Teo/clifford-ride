@@ -1,11 +1,14 @@
 // 千色园 at the crossing opposite 绿怡三街. See docs/qianse-cascade.md.
 const y=26.64,foot=116.89,pitch=.347,rise=.175,top=foot+24*pitch,deck=y+24*rise;
 const rail=t=>-6.47-1.61*t*t;
-const apron=[[103.37,107.12,-14.85,-9.21],[107.12,112.6,-21.5,8.6],
+const apron=[[106.19,107.12,-14.85,-9.21],[107.12,112.6,-21.5,8.6],
   [112.6,foot,-6.47,4.7]];
-const level=(x,z)=>y-.282*Math.max(0,(107.12-x)/3.75,(-15-z)/6.5,(z-4.7)/3.9*.46);
+// Keep the crossfall planar on each tile. The east slope ends on
+// the second joint of the main apron, clear of both stair approaches.
+const level=(x,z)=>y-Math.max(0,.22*(-15-z)/6.5,.115*(z-4.7)/3.9)-
+  .215*Math.max(0,(109.86-x)/3.67);
 export function cascadeFloor(x,z){
-  if(x<103.37||x>128.55||z< -21.5||z>8.6)return;
+  if(x<106.19||x>128.55||z< -21.5||z>8.6)return;
   if(x>=top&&z>=-16.9&&z<=4.7)return deck;
   if(x>=foot&&z>=-8.08&&z<=4.7){
     const t=(x-foot)/pitch;
@@ -204,9 +207,9 @@ function furniture({box,cyl,solid,beam,V,ground}){
   }
   solid(113.945,z,.716,.094);
   // A shorter framed bin and a three-lantern pole on the island.
-  box('plain',107.05,ground(107.05,-6.3),-6.3,.571,.89,.498,'#283e36');
-  cyl('metal',107.05,y+.525,-6.3,.395,.24,iron,8,.094);
-  solid(107.05,-6.3,.591,.552);
+  box('plain',108.38,ground(108.38,-6.3),-6.3,.571,.89,.498,'#283e36');
+  cyl('metal',108.38,y+.525,-6.3,.395,.24,iron,8,.094);
+  solid(108.38,-6.3,.591,.552);
   const x=109.46,Z=-2.83;
   cyl('metal',x,y-.11,Z,.071,2.717,iron,10,.054);
   cyl('metal',x,y-.02,Z,.146,.272,iron,10,.085);
@@ -224,7 +227,7 @@ function furniture({box,cyl,solid,beam,V,ground}){
 
 export function cascadeGarden(W){
   approach(W);flights(W);rockery(W);furniture(W);
-  return [[106.28,-17.02,1,1.58],[109.39,-6.86,0,1.56],[113.36,-19.26,0,1.44],
+  return [[107.19,-17.02,1,1.58],[109.39,-6.86,0,1.56],[113.36,-19.26,0,1.44],
     [117.36,-16,0,1.31,y+3.33],[124.18,-15.92,0,1.61,y+3.33],
     [118.7,5.45,0,1.73],[126.53,5.27,0,1.59],[130.57,-11.23,0,1.67],
     [130.78,-3.12,0,1.48],[116.08,2.64,1,1.13],[110.04,-1.77,1,1.12]]

@@ -62,3 +62,36 @@ test('Pool ripple, broken spray and wet cobbles use the ride clock without repla
     assert.ok(night.some(([material,intensity])=>material===mats[m]&&intensity>0));
   assert.ok(Object.values(batches).reduce((sum,b)=>sum+b.ni,0)/3<21500);
 });
+
+test('月明轩 name wall, camera and red disk stand on the shelter side, across from the lockers',()=>{
+  // Face into the gate from the loop. Use the lane directions rather
+  // than the sign transform to distinguish the two sides.
+  const gate=W.roads[W.D.yue.start+2],out=W.roads[W.D.yue.start+7];
+  const [[x,z],,[X,Z]]=gate.p,L=Math.hypot(X-x,Z-z);
+  const inward=(x1,z1)=>((x1-x)*(X-x)+(z1-z)*(Z-z))/L;
+  const side=(x1,z1)=>((z1-z)*(X-x)-(x1-x)*(Z-z))/L;
+  const gap=(a,b,r)=>Math.min(...r.p.map(([x,z])=>Math.hypot(a-x,b-z)));
+  const stone=boxes.find(([m,,,,w])=>m==='pave'&&w===1.203);
+  const [,a,,b]=stone;
+  const lockers=boxes.filter(([m,,,,,,d,c])=>m==='metal'&&d===.079&&c==='#a4b653');
+  assert.equal(lockers.length,39);
+  assert.ok(lockers.every(([,a,,b])=>side(a,b)<0&&gap(a,b,out)<gap(a,b,gate)));
+  const disk=boxes.find(([m,,,,,,,c])=>m==='white'&&c==='#faf7ed');
+  const camera=boxes.find(([m,,,,w,,,c])=>m==='metal'&&w===.164&&c==='#404e4d');
+  assert.ok(stone&&disk&&camera);
+  for(const [,x,,z] of [stone,disk,camera]){
+    assert.ok(side(x,z)>0&&gap(x,z,gate)<gap(x,z,out));
+    assert.ok(W.inside(W.pts(W.D.estate[0]),x,z));
+  }
+  assert.ok(inward(disk[1],disk[3])<inward(a,b)&&inward(a,b)<inward(camera[1],camera[3]));
+  assert.ok(side(disk[1],disk[3])<side(a,b));
+  // Both skins of the lettering must be on the stone face. The first
+  // four vertices face approaching riders and read from their left.
+  const {P,N}=batches.yueSign;
+  for(let i=0;i<8;i++){
+    const j=3*i;
+    assert.ok(Math.hypot(P[j]-a,P[j+2]-b)<.42);
+    assert.ok((i<4?-1:1)*(N[i*4]*(X-x)+N[i*4+2]*(Z-z))>.9*127*L);
+  }
+  assert.ok(side(P[0],P[2])<side(P[3],P[5]));
+});

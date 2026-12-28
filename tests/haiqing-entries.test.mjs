@@ -41,11 +41,12 @@ for(const [drives,n,limit,maxBoxes] of [[[459,468],11,90200,2970],[[469],8,66000
     const {tops,walls,boxes,cells,fits,night}=build(picked);
     assert.equal(tops.length,n);
     assert.ok(tops.every(t=>drives.includes(t.haiqing.lane.i)));
-    assert.equal(walls.length,20*n);
+    // The outside corner of 470 adds a three-sided iron fence on each patio.
+    assert.equal(walls.length,20*n+(drives.includes(470)?6:0));
     assert.equal(night.length,1);
     assert.ok(cells.kyLight.nv>0&&cells.dquPane.nv>0);
     assert.equal(cells.tile.nv,n*20*4);
-    assert.equal(cells.walkupIron.nv,n*2*5*7*4);
+    assert.equal(cells.walkupIron.nv,n*2*5*7*4+(drives.includes(470)?16:0));
     const [first]=picked;
     const changed=structuredClone(first);
     changed.p[0][0]+=.01;

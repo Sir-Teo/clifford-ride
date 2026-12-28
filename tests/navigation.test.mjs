@@ -9,6 +9,7 @@ import {sixthBends} from '../qingyi-east.js';
 import {sixthLine} from '../haiqing-sixth-plan.js';
 import {channelWalk} from '../haiqing-channel-plan.js';
 import {circleWalk} from '../haiqing-circle-plan.js';
+import {bendLine} from '../haiqing-bend-plan.js';
 import {twinLine} from '../haiqing-twin-plan.js';
 import {orchardLine} from '../haiqing-orchard-plan.js';
 import {upperLine} from '../haiqing-upper-plan.js';
@@ -48,10 +49,12 @@ test('junctions preserve the original node order and endpoints before the garden
   }
 });
 
-test('six shared garden junctions and the avenue approach match the fitted network',()=>{
+test('fifteen shared garden junctions and the avenue approach match the fitted network',()=>{
   const moved=new Map([
     ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
     ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
+    ...[[97.6,20.2],[97.7,-12.7],[97.8,-46.9],[97.9,-80.3],[98.1,-113.2],[98.2,-144.7],
+      [98.3,-179.7],[98.4,-212.6],[98.6,-243.5]].map(([x,z])=>[[x,z].join(),[z===-243.5?100:100.5,z]]),
     ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[220.9,-460.4]]
   ]);
   const uses=new Map();
@@ -84,6 +87,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     // Guide the rider around the west side of the 青怡居 island.
     if(i===479)expected.splice(1,0,[-313.8,86.1],[-314.9,82.7],[-316.2,79.3],[-316.8,76.4],
       [-317,73.5],[-317,65],[-316.55,61.8],[-315.25,59.1],[-313.95,56.4],[-313.5,53.8]);
+    if(i===580)expected.splice(11,0,[98.65,-253.5]);
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],...west576.slice(1).reverse());
     // Preserve both junctions when following the walk between rear gardens.
@@ -96,6 +100,7 @@ test('six shared garden junctions and the avenue approach match the fitted netwo
     if(i===463)expected.splice(1,0,...channelWalk.slice(1,-1));
     if(i===465)expected.splice(1,0,...circleWalk.slice(1,-1));
     if(i===472)expected.splice(1,0,...twinLine.slice(1,-1));
+    if(i===470)expected.splice(1,1,...bendLine.slice(1,-1));
     if(i===471)expected.splice(1,0,...orchardLine.slice(1,-1));
     if(i===473)expected.splice(1,0,...upperLine.slice(1,-1));
     if(i===467)expected.splice(1,0,...gardenWalk.slice(1,-1));

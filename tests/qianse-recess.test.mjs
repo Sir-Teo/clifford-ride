@@ -67,7 +67,7 @@ test('the closed rear wall, pink flags, iron cover and low plaque follow the rec
 });
 
 test('the zebra reaches clear paving and the footway continues behind the post and bin',()=>{
-  const r=W.roads[580],d=614.4;
+  const r=W.roads[580],d=613.79;
   assert.ok(zebraCrossings(W.roads).get(r).includes(d));
   const [,z]=W.at(r,d);
   for(const dz of [-.588,0,.588])for(let x=95.51;x<=106.33;x+=.052)assert.ok(distance(x,z+dz)>.84);

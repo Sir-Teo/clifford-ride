@@ -1,6 +1,6 @@
 // The green arrows face both directions on the west verge, pointing
-// across the median toward the two numbered streets of 蝶舞轩.
-function arrow(n,face){
+// across the median toward the numbered streets.
+function arrow(n,face,title,subtitle){
   return (g,w,h)=>{
     g.save();
     g.scale(w,h);
@@ -16,9 +16,9 @@ function arrow(n,face){
     g.fillRect(-.339,.614,.678,.025);
     g.font='bold .447px sans-serif';
     g.textAlign='center';g.textBaseline='middle';
-    g.fillText('蝶舞 '+n,0,.36,.656);
+    g.fillText(title+' '+n,0,.36,.656);
     g.font='bold .186px sans-serif';
-    g.fillText('BUTTERFLY',0,.813,.619);
+    g.fillText(subtitle,0,.813,.619);
     g.restore();
   };
 }
@@ -33,17 +33,20 @@ function stop(g,w,h){
   g.fillRect(.081*w,.674*h,.838*w,.018*h);
 }
 
-export function crossingFurniture({sign,box,cyl,ground,solid}){
-  for(const [x,z,n] of [[-499.42,222.8,9],[-499.1,315.8,8]]){
-    const y=ground(x,z);
-    cyl('metal',x-.45,y+.15,z,.042,2.56,'#40624c',9);
-    solid(x-.45,z,.13,.13);
-    for(const signY of [2.19,2.68])box('metal',x-.104,y+signY,z,1.077,.043,.066,'#416250');
-    for(const face of [1,-1]){
-      sign('',x,y+2.45,z+.049*face,face>0?0:Math.PI,1.341,.652,
-        {draw:arrow(n,face),streetPlate:true,pixelsPerMetre:162,glow:.048});
-    }
+export function streetArrow({sign,box,cyl,ground,solid},x,z,n,title,subtitle){
+  const y=ground(x,z);
+  cyl('metal',x-.45,y+.15,z,.042,2.56,'#40624c',9);
+  solid(x-.45,z,.13,.13);
+  for(const signY of [2.19,2.68])box('metal',x-.104,y+signY,z,1.077,.043,.066,'#416250');
+  for(const face of [1,-1]){
+    sign('',x,y+2.45,z+.049*face,face>0?0:Math.PI,1.341,.652,
+      {draw:arrow(n,face,title,subtitle),streetPlate:true,pixelsPerMetre:162,glow:.048});
   }
+}
+
+export function crossingFurniture(W){
+  const {sign,box,cyl,ground,solid}=W;
+  for(const [x,z,n] of [[-499.42,222.8,9],[-499.1,315.8,8]])streetArrow(W,x,z,n,'蝶舞','BUTTERFLY');
   stopBoard({cyl,ground,box,sign,solid},-501.02,233.39);
   const post=markers({box,cyl,ground,solid});
   for(let j=-2;j<=2;j++)post(-484.54+j*1.826,226.63);

@@ -15,7 +15,7 @@ The [previous parking correction](parking-pose.md) levelled the crossfall of 绿
 | Game drive | Steepest sampled grade before | After |
 | --- | ---: | ---: |
 | 478 | 49.2% | 14.8% |
-| 470 | 50.1% | 14.8% |
+| [470](haiqing-bend.md) | 50.2% | 14.9% |
 | 471 | 41.7% | 14.8% |
 | 472 | 41.6% | 14.9% |
 

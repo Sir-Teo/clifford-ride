@@ -1,5 +1,5 @@
 // Details seen at the 月明轩 splitter, Fang album image 2/73.
-// Positive u points to the name wall. Positive v points into the estate.
+// Negative u points to the name wall. Positive v points into the estate.
 // Preserve both one-way lane centre lines.
 import * as T from './lib/three.module.min.js';
 import {yueFringe} from './yue-banks.js';
@@ -67,8 +67,7 @@ export function gateDetails(e,{block,wall,h,grade,point,angle},plants){
     wall(u-.24,v,u+.24,v);
   }
   for(const s of [-1,1]){
-    for(const a of s===1?[6.597,12.612]:[6.63,9.94,13.25])pier(a*s);
-    if(s===1)continue;
+    for(const a of [6.63,9.94,13.25])pier(a*s);
     for(let j=0;j<40;j++){
       const u=s*(6.8+j*.159),v=2.18;
       block('metal',u,grade(u,v)-.18,v,.049,2.813,.061,'#233331');
@@ -80,24 +79,72 @@ export function gateDetails(e,{block,wall,h,grade,point,angle},plants){
     }
     wall(s*6.63,2.18,s*13.25,2.18);
   }
-  const y=grade(-8.97,1.37);
-  block('metal',-8.97,y-.55,1.37,3.39,2.896,.808,'#4c6051');
+  const y=grade(8.97,1.37);
+  block('metal',8.97,y-.55,1.37,3.39,2.896,.808,'#4c6051');
   for(let i=0;i<6;i++)for(let j=0;j<7;j++){
-    const u=-10.33+i*.544;
+    const u=7.61+i*.544;
     block('metal',u,y+.109+.315*j,.947,.513,.288,.079,i===3&&j>2&&j<6?'#424947':'#a4b653');
     block('metal',u+.151,y+.245+.315*j,.902,.076,.023,.029,silver);
   }
-  wall(-10.67,.92,-7.26,.92);
+  wall(7.26,.92,10.67,.92);
   // A small camera sits above the closest pier, clear of traffic.
-  const base=grade(6.597,2.18);
-  block('metal',6.63,base+3.26,2.18,.062,1.11,.062,silver);
-  box('white',6.63,base+4.312,2.018,.201,.169,.411,cream,-.36);
-  box('metal',6.63,base+4.224,1.806,.164,.116,.046,iron,-.36);
-  const [x,z]=point(7.83,-3.37),Y=ground(x,z);
+  const base=grade(-6.63,2.18);
+  block('metal',-6.63,base+3.26,2.18,.062,1.11,.062,silver);
+  box('white',-6.63,base+4.312,2.018,.201,.169,.411,cream,-.36);
+  box('metal',-6.63,base+4.224,1.806,.164,.116,.046,iron,-.36);
+  const [x,z]=point(-12.317,-6.627),Y=ground(x,z);
   mesh('metal',new T.CylinderGeometry(.314,.26,.787,12),x,Y+.362,z,'#636d6a');
   mesh('metal',new T.CylinderGeometry(.123,.388,.21,12),x,Y+.859,z,'#67787a');
-  block('metal',7.83,Y+.524,-3.66,.296,.157,.061,'#242725');
-  wall(7.62,-3.37,8.04,-3.37);
+  block('metal',-12.317,Y+.524,-6.917,.296,.157,.061,'#242725');
+  wall(-12.527,-6.627,-12.107,-6.627);
+
+  // The guard rail and raised arm stand on the locker side. Leave
+  // a continuous riding line through both lanes.
+  const cabinet=grade(1.671,2.83);
+  block('plain',1.671,cabinet-.126,2.83,.36,1.153,.511,'#bf9353');
+  block('metal',1.671,cabinet+1.017,2.83,.386,.083,.538,'#8b6c4b');
+  block('metal',1.671,cabinet+.874,2.562,.212,.127,.044,'#4d5b51');
+  for(let j=0;j<9;j++)block('metal',1.71,cabinet+1.079+j*.403,2.83,.108,.405,.082,
+    j===1||j===7?'#b45440':'#e5e4d9');
+  wall(1.519,2.83,1.837,2.83);
+  const y0=grade(6.78,.389);
+  for(const v of [-.496,.991])block('metal',6.78,y0-.419,v,.066,1.316,.065,'#edbd46');
+  for(let i=0;i<5;i++)block('metal',6.78,y0+.852,-.324+i*.295,.074,.072,.31,i%2?'#333e3f':'#e5bb54');
+  for(let j=0;j<9;j++){
+    const u=-7.26-j*.516;
+    yueFringe(e,...point(u,-5.34-.076*Math.cos(j)),j,.593,.758,true);
+    if(j%2===0)yueFringe(e,...point(u,-5.84-.086*Math.sin(j)),j+17,.643,.527,true);
+  }
+
+  // Continue from the two outer road kerbs. Taper the last stones into
+  // the pavement above road 20, following the turn at each grass bank.
+  for(const line of [
+    [[-5.89,.56],[-5.868,-1.137],[-5.79,-2.665],[-5.713,-4.193],[-5.693,-5.34],
+      [-5.747,-5.858],[-5.862,-6.21],[-6.112,-6.475],[-6.55,-6.596]],
+    [[5.894,1.65],[5.914,.092],[5.684,-1.736],[5.454,-3.253],[5.225,-4.771],
+      [5.224,-5.147],[5.32,-5.482],[5.505,-5.703],[5.85,-5.818]]
+  ]){
+    for(let j=1;j<line.length;j++){
+      const [u,v]=line[j-1],[U,V]=line[j];
+      const y=grade(u,v),Y=grade(U,V),l=Math.hypot(u-U,v-V);
+      const [x,z]=point((u+U)/2,(v+V)/2);
+      e.box('plain',x,(y+Y)/2-.112,z,.168,.382,Math.hypot(l,y-Y)+.021,
+        '#bdbab0',angle+Math.atan2(u-U,v-V),-Math.atan2(y-Y,l));
+    }
+  }
+
+  // Behind the turn the straight street paving ends early. Cast the
+  // small fillet just below the asphalt so no earth shows at the joint.
+  for(const line of [
+    [[-5.07,-5.37],[-5.707,-5.375],[-6.609,-6.949],[-4.933,-6.961]],
+    [[4.796,-4.762],[4.35,-6.211],[5.919,-6.065],[5.222,-4.75]]
+  ]){
+    const corners=line.reverse().map(([u,v])=>{
+      const [x,z]=point(u,v);
+      return [x,ground(x,z)+.144,z];
+    });
+    e.panel('lane',corners,[0,1,0],'#c7c2b8',corners.map(([x,,z])=>[x*.21,z*.21]));
+  }
 
   // Separate converging pale kerbs from the two low red and green bands.
   for(const s of [-1,1]){
@@ -107,22 +154,24 @@ export function gateDetails(e,{block,wall,h,grade,point,angle},plants){
       if(v>.35&&v<3.86)continue;
       for(const [f,w,h,c]of [[1,.292,.281,'#738942'],[.704,.414,.497,'#713a31']]){
         const y=grade(u*f,v);
-        block('hedge',u*f,y-.14,v,w,h+.14,.646,c);
+        block('hedge',u*f,y-.14,v,w,h+.191,.646,c);
       }
       if(j%2===0)yueFringe(e,...point(u*.731,v),j,.314,.611,true);
     }
+    // Return the edging between the narrow splitter and the wider kiosk plinth.
+    block('plain',s*1.283,grade(s*1.283,-1.6)-.232,-1.6,.426,.459,.148,'#ded4b9');
     for(let i=0;i<10;i++){
       const u=s*(6.94+i*.52),v=-.543+.25*Math.sin(i);
-      yueFringe(e,...point(u,v),u,.724,.97,s===1);
-      yueFringe(e,...point(u,v-1.054),u*3,.641,.534,false);
-      if(s===1){
+      yueFringe(e,...point(u,v),u,.724,s===1?.678:.965,s===1);
+      yueFringe(e,...point(u,v-1.054),u*3,.622,.442,false);
+      if(s===-1){
         yueFringe(e,...point(u,2.91),u,.725,.943,true);
         yueFringe(e,...point(u,3.79),u*2,.693,.529,false);
       }
     }
   }
   for(const [u,v,s] of [[7.36,-2.26,1.14],[10.13,3.38,1.22],[12.63,-1.23,1.05],
-    [-7.62,-1.18,1.06],[-12.74,-1.77,1.17],[-8.13,5.88,.94],[-9.32,10.83,.92],[9.71,8.67,1.07]]){
+    [-7.372,-3.44,1.09],[-11.83,-4.01,1.074],[-12.74,-1.77,1.17],[-8.13,5.88,.94],[-9.32,10.83,.92],[9.71,8.67,1.07]]){
     const [x,z]=point(u,v);
     plants.push({x,z,s,k:0,crown:0,stretch:1.04});
   }

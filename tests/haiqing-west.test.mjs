@@ -26,13 +26,13 @@ test('west parking only replaces the original 海晴居 rows and leaves 469 inta
   assert.equal(haiqingWestParking(fitted,graded),fitted);
   assert.deepEqual(graded,fitted.haiqingWestBays);
   assert.equal(graded.size,95);
-  assert.deepEqual([...graded].filter(([,z])=>z!==1818&&z!==1930&&(z<2254||z>2370)),
-    bays.filter(t=>!D.orchard.bays.has(t)&&!D.twin.bays.has(t)));
+  assert.deepEqual([...graded].filter(([x,z])=>(x> -8063||z<1366||z>1484)&&z!==1818&&z!==1930&&(z<2254||z>2370)),
+    bays.filter(t=>!D.bendCourt.bays.has(t)&&!D.orchard.bays.has(t)&&!D.twin.bays.has(t)));
   assert.equal(fitted.items.length,source.items.length+23);
   assert.equal(fitted.bays.length,source.bays.length+45);
   assert.equal(fitted.haiqingWestPavers.size,38);
-  assert.equal(cars.length,80);
-  assert.equal(bays.length,80);
+  assert.equal(cars.length,74);
+  assert.equal(bays.length,74);
   assert.equal(fitted.roads[469],source.roads[469]);
   assert.ok([...D.haiqingBays].every(b=>D.bays.includes(b)&&!D.haiqingWestBays.has(b)));
   let shrubs=0,moved=0;
@@ -58,7 +58,7 @@ test('west parking only replaces the original 海晴居 rows and leaves 469 inta
   }
 });
 
-test('the 80 remaining stalls clear the carriageways, trees, eighteen entrances and western approaches',()=>{
+test('the 74 remaining stalls clear the carriageways, trees, eighteen entrances and western approaches',()=>{
   const blocked=obstructedParking(D.items),cut=W.kerbCuts(bays),counts={};
   const plants=D.items.filter(t=>t[2]<4&&t[0]>=-9200&&t[0]<=-7210&&t[1]>900&&t[1]<=3070&&active(t));
   const sites=D.haiqing.sites.filter(s=>[470,471,472].includes(s.lane.i));
@@ -67,7 +67,7 @@ test('the 80 remaining stalls clear the carriageways, trees, eighteen entrances 
     const [X,Z,A]=bay;
     const car=cars.find(t=>t[0]===X&&t[1]===Z);
     const x=X/10,z=Z/10,a=car[3]/100;
-    assert.ok(active(car)&&Math.abs(Math.cos(a-A/100))>.999);
+    assert.ok(active(car)&&Math.abs(Math.cos(a-A/100))>.999,[X,Z].join());
     assert.ok(!blocked(X,Z)&&!blocksTravelLane(x,z,roadH,a));
     const {r,x:u,z:v,d}=nearRoad(x,z,r=>r.c<8);
     counts[r.i]=(counts[r.i]||0)+1;
@@ -75,9 +75,9 @@ test('the 80 remaining stalls clear the carriageways, trees, eighteen entrances 
       for(const [p,q] of r.p)if(p< -880)assert.ok(Math.hypot(x-p,z-q)>=16);
     }
     const c=(x-u)/d,s=(z-v)/d;
-    const half=D.orchard.narrow.has(bay)||D.twin.narrow.has(bay)?1.398:1.75;
+    const half=D.bendCourt.narrow.has(bay)||D.orchard.narrow.has(bay)||D.twin.narrow.has(bay)?1.398:1.75;
     for(const offset of [.15-half,0,half-.15]){
-      assert.ok(cut(u+c*r.w/2-offset*s,v+s*r.w/2+offset*c,r,0));
+      assert.ok(cut(u+c*r.w/2-offset*s,v+s*r.w/2+offset*c,r,0),[X,Z,offset].join());
     }
     for(const [u,v,k,s] of plants){
       const dx=Math.max(0,Math.abs(X-u)-(A?29:half*10)),dz=Math.max(0,Math.abs(Z-v)-(A?half*10:29));
@@ -95,7 +95,7 @@ test('the 80 remaining stalls clear the carriageways, trees, eighteen entrances 
       }
     }
   }
-  assert.deepEqual(counts,{457:46,470:15,478:19});
+  assert.deepEqual(counts,{457:51,478:23});
 });
 
 for(const compact of [true,false])test('all west tyre contacts and cord endpoints in '+(compact?'compact':'full'),()=>{

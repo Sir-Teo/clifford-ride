@@ -19,7 +19,7 @@ Only the clearly readable numeral is shown on these four gates. The balconies, s
 
 Both modes follow the 1.8–1.9 m step in each outline from the entrance to its outer room. The [wall fit](../luyi-ten-frame.js) starts at the original door, which can be on either part of the frontage. The [elevation](../luyi-ten-east.js) adds 24 balconies behind low glass rails, 165 groups of individually lit openings and one additional clear drying canopy. Six outer wings now have the alternating broad and narrow casements shown above.
 
-The two outer rooms nearest 绿怡东路 keep their previous treatment. Record 752 reaches x 94.4, about 0.53 m beyond the modelled kerb at its southern end. Record 806 sits about 0.27 m back from that kerb. These are discrepancies in the existing fit along road 580. No centreline, footprint, parking or road surface changed in this pass.
+The two outer rooms nearest 绿怡东路 keep their previous treatment. Record 752 originally projected about 0.53 m beyond the kerb. The [street correction](luyi-east-axis.md) leaves a gap of at least 1.60 m at 752 and 2.02 m at 806 without moving either footprint.
 
 [The tests](../tests/luyi-ten-east.test.mjs) check both rendering modes, the estate and 绿怡居 boundaries, the retained corner treatments, doors and vehicle clearances. Both modes completed the entire lane and the four gate approaches in both directions with the parked vehicles in place.
 

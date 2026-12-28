@@ -189,28 +189,32 @@ function booth(e,plants){
       plants.push({x,z,k:2,s:.73,c:[1.15,1.43,.71]});
     }
   }
-  for(const v of [-3.72,-2.03,-.48,4.68,6.29,8.03]){
+  for(const v of [-3.48,-1.842,-.208,4.68,6.29,8.03]){
     const [x,z]=gate(0,v);
-    mesh('hedge',new T.SphereGeometry(.72,11,7),x,ground(x,z)+.76,z,'#b4d89f');
+    mesh('hedge',new T.SphereGeometry(.647,11,7),x,ground(x,z)+.789,z,'#c4de85');
   }
   wall(-1.19,-4.56,-1.19,9.3);
   wall(1.19,-4.56,1.19,9.3);
 
-  const U=9.6,V=1.4,Y=Math.max(grade(6.8,V),grade(12.4,V))+.12;
-  block('plain',U,Y-1.9,V,5.7,2.06,.85,stone);
-  block('white',U,Y+.098,V,5.76,.096,.927,cream);
-  block('pave',U-1.75,Y+.16,V,1.96,2.75,.45,'#ded7be');
-  block('plain',U,Y+2.91,V,5.62,.18,.56,cream);
-  block('plain',U+2.62,Y+.16,V,.29,2.75,.49,cream);
-  for(let j=0;j<19;j++){
-    const y=(j+.5)*2.75/19,t=y/2.75*2-1,w=.15+.92*(1-Math.sqrt(1-t*t));
-    block('plain',U-.78+w/2,Y+.16+y-.073,V,w,.148,.45,'#ded7be');
-    block('metal',U+.85,Y+.16+y,V-.04,3.43,.032,.09,ink);
+  // Looking in from road 20, decreasing u runs to the right. The
+  // inscription is on the left end of the wall, beside the crescent.
+  const U=-9.765,V=-4.73,Y=Math.max(grade(U-1.56,V),grade(U+1.56,V))+.109;
+  block('plain',U,Y-1.23,V,3.381,1.39,.523,stone);
+  block('white',U,Y+.121,V,3.417,.083,.548,cream);
+  const label=U+1.037;
+  block('pave',label,Y+.2,V,1.203,1.934,.365,'#ded7be');
+  block('plain',U,Y+2.122,V,3.334,.111,.437,cream);
+  block('plain',U-1.598,Y+.2,V,.141,1.923,.382,cream);
+  for(let j=0;j<24;j++){
+    const q=(j+.5)/24,t=q*2-1,w=.117+.794*(1-Math.sqrt(1-t*t));
+    block('plain',U+.443-w/2,Y+.192+q*1.929-.041,V,w,.085,.365,'#ded7be');
   }
-  wall(U-2.78,V,U+2.78,V);
+  for(let j=0;j<13;j++)
+    block('metal',U-.59,Y+.264+j*.148,V,1.95,.037,.09,ink);
+  wall(U-1.657,V,U+1.657,V);
   for(const side of [-1,1]){
-    block('metal',U-.82,Y+.213,V+.266*side,.058,2.648,.058,'#a78456');
-    for(const h of [.229,2.853])block('metal',U,Y+h,V+.267*side,5.21,.036,.041,'#bc9464');
+    block('metal',U+.461,Y+.209,V+.189*side,.027,1.911,.032,'#ac925c');
+    for(const h of [.221,2.083])block('metal',U,Y+h,V+.19*side,3.208,.027,.026,'#ad8e59');
   }
   const [c,g]=cv(256,640);
   g.fillStyle='#422d22';g.font='bold 160px "Noto Serif CJK SC","Songti SC",serif';
@@ -221,24 +225,24 @@ function booth(e,plants){
   night.push([mats.yueSign,.48]);
   const pt=(u,v,y)=>{const [x,z]=gate(u,v);return [x,y,z]};
   for(const d of [-1,1]){
-    const corner=(a,b)=>pt(U-1.75+a*d,V+.236*d,Y+b);
-    panel('yueSign',[corner(-.53,.22),corner(.53,.22),corner(.53,2.83),corner(-.53,2.83)],
+    const corner=(a,b)=>pt(label+a*d,V+.188*d,Y+b);
+    panel('yueSign',[corner(-.363,.318),corner(.363,.318),corner(.363,2.027),corner(-.363,2.027)],
       [si*d,0,co*d],'#ffffff');
   }
-  for(const u of [-1.34,1.34,6.52]){
+  for(const u of [-1.34,1.34,-6.52]){
     const v=5.21,y=grade(u,v);
     for(let j=0;j<6;j++)block('metal',u,y-.215+.195*j,v,.138,.196,.138,j%2?'#ffc72b':ink);
     wall(u-.08,v,u+.08,v);
   }
   gateDetails(e,{block,wall,h,grade,point:gate,angle},plants);
-  const P=6.318,H=grade(P,.664);
-  block('metal',P,H-.25,.664,.082,2.66,.082,silver);
-  const [x,z]=gate(P,.564);
+  const P=-6.792,B=-5.461,H=grade(P,B);
+  block('metal',P,H-.25,B,.082,2.66,.082,silver);
+  const [x,z]=gate(P,B-.1);
   mesh('metal',new T.CylinderGeometry(.39,.39,.07,32).rotateX(Math.PI/2),x,H+2.33,z,'#b72e25',angle);
-  block('white',P,H+2.26,.522,.56,.13,.025,'#faf7ed');
-  // Galvanised reverse and fastening bands face the outbound queue.
+  block('white',P,H+2.26,B-.142,.56,.13,.025,'#faf7ed');
+  // Galvanised reverse and fastening bands face the kiosk.
   mesh('metal',new T.CylinderGeometry(.393,.393,.035,32).rotateX(Math.PI/2),x+si*.038,H+2.33,z+co*.038,'#848b88',angle);
-  for(const h of [2.134,2.429])block('metal',P,H+h,.662,.612,.037,.1,silver);
+  for(const h of [2.134,2.429])block('metal',P,H+h,B-.002,.612,.037,.1,silver);
 }
 
 export function makeYuePark(env,sites){

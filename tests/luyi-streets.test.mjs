@@ -55,7 +55,7 @@ test('十街 parking strip supports the outside tyres and avoids every archway',
   assert.equal(cells.lane.ni,24*(tenth.right-tenth.left)*2);
   assert.deepEqual(tenthLine(data.roads[593][5]),tenth.line);
   assert.equal(tenthLine(tenth.line),tenth.line);
-  assert.deepEqual([r.p[0],r.p.at(-1)],W.pts(data.roads[593][5]));
+  assert.deepEqual([r.p[0],r.p.at(-1)],W.pts(data.roads[593][5].with(-2,1005)));
   for(let d=0;d<=r.len;d+=.2){
     const [x,z,tx,tz]=W.at(r,d);
     assert.ok(Math.abs(tenthAxis(x)-z)<1e-6);

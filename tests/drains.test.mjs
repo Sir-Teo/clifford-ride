@@ -28,6 +28,9 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
         // The photographed inlets on 绿怡南路 are checked against
         // their individual stations below, including the three pairs.
         if(r.i===12||r.i===15)assert.ok(Math.abs(d-last[side]-.9)<1e-7);
+        else if(r.i===649&&side===1&&(d===1455.6||d===1456.5)){
+          assert.equal(last[side],d===1455.6?1423.5:1455.6);
+        }
         else if(r.i===6&&d>=240&&d<380){
           const order=qingyiInlets[side],i=order.indexOf(d);
           assert.ok(i>0?order[i-1]===last[side]:d-last[side]>=39);
@@ -61,7 +64,14 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d>=317&&d<383)avenue.push([d,side]);
   });
   assert.deepEqual(avenue,[[331.5,1],[370.5,1]]);
-  assert.equal(count,1998);
+  // The corrected 绿怡东路 junction leaves room for the next inlet on
+  // the adjoining lane. The 福怡路 gate has a pair in place of a single.
+  const east=[];
+  W.streetDrains(W.roads[588],shut,(_,point,d,side)=>{
+    if(d>210&&side===-1)east.push(d);
+  });
+  assert.deepEqual(east,[214.5]);
+  assert.equal(count,2000);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));

@@ -1,6 +1,7 @@
 // 绿怡一街 runs through the garden gap. Fit the road between both rows of
 // four-storey houses, keeping the original junctions and carriageway width.
-import {courtProfile,courtShoulder} from './cuiyi-shoulder.js';
+import {courtShoulder} from './cuiyi-shoulder.js';
+import {eastProfile as courtProfile} from './luyi-east-axis.js';
 
 const old='-1015,582,1061,485';
 const line=[-1015,582,-975,577,-938,567,-836,514,-800,500,-760,494,-711,492,
@@ -40,7 +41,7 @@ export const tenth=courtProfile(593,'绿怡十街',
   [-103.6,-89.2,-74.8,-60.4,-46,-23.6,-1.4,20.8,50.8,79.4],
   [-102.9,-88.5,-74.1,-59.7,-45.3,-22.9,-.7,21.5,51.55,80.1],[],5.92,5.74);
 export const tenthAxis=tenth.axis,isTenthStreet=tenth.fitted;
-export const tenthLine=B=>B.join()===tenth.before?tenth.line:B;
+export const tenthLine=(B,east=true)=>B.join()===tenth.before?(east?tenth.line:tenth.survey):B;
 // One stair per pair of shallow outlines. The kerb bends back to
 // the mapped junctions at the two ends of the block.
 export function tenthStair(l){

@@ -1,3 +1,4 @@
+import {villaRoad} from './fuyi-verge.js';
 import {schoolTurn,courtRoads,boardRoads} from './fuyi-crossings.js';
 import {qiNorthTables} from './qingyi-north.js';
 import {secondTable,shoulderCell} from './qingyi-second.js';
@@ -27,12 +28,13 @@ const sites=[
 ];
 
 export function speedHumps(roads,roadH,crossings){
-  const strips=[];
+  const strips=[],villa=villaRoad(roads[649])&&boardRoads(roads);
   for(const [id,name,targets] of sites){
     const r=roads[id];
     if(!r || r.n!==name || r.c!==5)continue;
     for(const z0 of targets){
       if((z0===240||id===649&&z0===420)&&courtRoads(roads))continue;
+      if(id===649&&z0===600&&villa)continue;
       if(id===649&&z0===67&&schoolTurn(roads))continue;
       const k=r.p.findIndex((p,i)=>i && (p[1]-z0)*(r.p[i-1][1]-z0)<=0 && p[1]!==r.p[i-1][1]);
       if(k<1)continue;
@@ -116,11 +118,11 @@ export function speedHumps(roads,roadH,crossings){
   // Near the school corner the lane and zebra rectangles stay
   // separate even though their outer bounding circles intersect.
   const court=courtRoads(roads),board=boardRoads(roads);
-  for(const [enabled,r,d] of [[schoolTurn(roads),market,943.5],[court,roads[224],727.5],
+  for(const [enabled,r,d,half=4] of [[schoolTurn(roads),market,943.5],[court,roads[224],727.5],
     [court,market,1084.5],[court,market,1210.5],[court,market,1276.5],[court,roads[224],598.5],
-    [board,market,1351.5],[board,roads[224],304.5]]){
+    [board,market,1351.5],[board,roads[224],304.5],[villa,market,1450.5,4.05],[villa,market,1480.5,4.05]]){
     if(!enabled)continue;
-    const half=4,[x,z,tx,tz]=at(r,d);
+    const [x,z,tx,tz]=at(r,d);
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     if(crossings.every(([X,Z,R])=>R===r.w/2&&Math.abs((X-x)*tz-(Z-z)*tx)<.01?
       Math.abs((X-x)*tx+(Z-z)*tz)>4.1:Math.hypot(x-X,z-Z)>R+half+2))

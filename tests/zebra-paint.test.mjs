@@ -32,7 +32,7 @@ test('each painted bar keeps its surveyed length and 0.45 m width',()=>{
   for(const [road,ds] of marks)for(const d of ds){
     const [x,z,tx,tz]=W.at(road,d),first=batch.nv;
     const amber=road.i===8&&d===144.5;
-    const half=amber?.76:road.i===580&&d===614.4?.97:road.i===580&&([36.85,103.85,255.26,330.6,502.75].includes(d))?.9:1.6;
+    const half=amber?.76:road.i===580&&d===613.79?.97:road.i===580&&([36.85,103.15,254.56,329.58,502.14].includes(d))?.9:1.6;
     paintCrossing(batch,road,d);
     const bars=[];
     for(let o=-road.w/2+.55;o<road.w/2-.3;o+=.95)bars.push({o,min:Infinity,max:-Infinity});

@@ -14,8 +14,8 @@ const square=[[0,0],[1,0],[1,1],[0,1]];
 // The eastern row has the same paired strips running in the opposite
 // direction. It has one wider stone margin and a single scooter flare.
 export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},lane=460){
-  const twin=lane===472,palm=lane===466,bridge=lane===464,east=lane!==460&&!twin;
-  const [X,Z]=twin?[-798,231]:palm?[-614,144]:bridge?[-611,226]:east?[-611,312]:[-795,305];
+  const bend=lane===470,twin=lane===472,palm=lane===466,bridge=lane===464,east=lane!==460&&!twin&&!bend;
+  const [X,Z]=bend?[-844,143]:twin?[-798,231]:palm?[-614,144]:bridge?[-611,226]:east?[-611,312]:[-795,305];
   const n=cols.length,rock=buf('pave',X,Z);
   const lawn=mats.haiqingLawn&&buf('haiqingLawn',X,Z);
   const row=(i,u)=>{
@@ -29,10 +29,10 @@ export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},la
   const tint=lin('#c3c3bc'),tone=lin('#c9b9a2');
   const span=[-2.026,-1.455,-.395,.395,1.455,bridge?2.96:east?2.49:2.026];
   const entries=twin?[-811.89,-838.01,-864.13,-889.98]:[-806.13,-835.55,-863.98];
-  const pads=twin?[[1,15,23]]:palm?[[1,18,27]]:bridge?[[-1,12,19]]:east?[[-1,21,27]]:[[1,11,20],[-1,17.3,19]];
+  const pads=bend?[]:twin?[[1,15,23]]:palm?[[1,18,27]]:bridge?[[-1,12,19]]:east?[[-1,21,27]]:[[1,11,20],[-1,17.3,19]];
   for(let i=1;i<stations.length;i++){
     const s=stations[i-1],e=stations[i];
-    if(twin?s<3.99:east?s<(palm?16:9)||e>stations.at(-1)-4.7:s<5.8)continue;
+    if(bend?e>stations.at(-1)-3.78:twin?s<3.99:east?s<(palm?16:9)||e>stations.at(-1)-4.7:s<5.8)continue;
     for(const [side,l,r] of pads){
       if(s<l||s>=r)continue;
       const a=(palm?2.49:2.026)*side,b=4.19*side;
@@ -45,7 +45,7 @@ export function sixthPaving({batch,first,stations,cols},{buf,mats,lin,ground},la
       // On the west row keep private paths clear of the pavers.
       const a=span[j-1],b=span[j],gap=j===1;
       const A=row(i-1,a),B=row(i,a),C=row(i,b),D=row(i-1,b);
-      if(!east&&gap&&entries.some(x=>A[0]>x-1.37&&B[0]<x+1.37))continue;
+      if(!bend&&!east&&gap&&entries.some(x=>A[0]>x-1.37&&B[0]<x+1.37))continue;
       const grass=j%2===1&&(!east||j!==5),quad=[A,B,C,D],uv=[[a,s],[a,e],[b,e],[b,s]];
       rock.quad(...quad,[0,1,0],uv.map(([x,z])=>[x*.722,z*.722]),grass?tone:tint);
       if(grass&&lawn){

@@ -73,7 +73,7 @@ test('the booth, parasol, bicycle and scooter stay behind the through footway',(
   assert.ok(boxes.some(([m,x,,z,,,d,c])=>x===104.95&&z===-268.97&&d===1.46&&c==='#efe2bc'));
   assert.ok(stems.some(([,x,,z,,h])=>x===104.94&&z===-275.39&&h>2.4));
   for(let z=-274.37;z<=-266.17;z+=.056)assert.ok(distance(103.879,z)>.36);
-  for(let z=-243.67;z<=-235.46;z+=.06)assert.ok(distance(104.2,z)>.89);
+  for(let z=-243.67;z<=-235.46;z+=.06)assert.ok(distance(104.94,z)>.89);
   for(const [,a,b] of beams){
     for(const [x,h,z] of [a,b]){
       const y=gardenSteps(x,z,W.ground);

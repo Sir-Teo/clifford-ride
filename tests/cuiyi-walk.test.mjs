@@ -248,7 +248,7 @@ test('the fork on 575 leaves the main walk clear and both sites retain real thre
   cuiyiWalk(s,true);
   assert.ok(s.posts.some(([x,z])=>x===85&&z===-526.2));
   const crosses=zebraCrossings(W.roads);
-  for(const [i,d] of [[8,144.5],[580,614.4]]){
+  for(const [i,d] of [[8,144.5],[580,613.79]]){
     const q=W.roads[i],[x,z,u,v]=W.at(q,d);
     assert.ok(crosses.get(q).includes(d)&&W.inside(estate,x,z));
     const stale={...q,w:q.w+1};

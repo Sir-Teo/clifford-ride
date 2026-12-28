@@ -13,8 +13,8 @@ const sites=[
     [107.46,-269.75],[107.12,-267.49],[106.73,-264.31]
   ]},
   {x:112.33,z:-239.03,r:2.79,deck:28.29,edge:[
-    [105.99,-249.29],[106.24,-246.01],[105.97,-244.34],[105.79,-240.32],
-    [105.88,-238.74],[106.39,-237.19],[107.07,-236.11],[108.26,-235.17],
+    [106.12,-249.29],[106.55,-246.01],[106.54,-244.34],[106.54,-240.32],
+    [106.58,-238.74],[106.78,-237.19],[107.07,-236.11],[108.26,-235.17],
     [109.69,-234.64],[113.09,-234.61],[115.49,-235.79],[116.27,-237.9],
     [116.14,-240.68],[114.27,-242.25],[111.02,-243.64],[109.06,-245.51],
     [106.73,-249.29]
@@ -100,7 +100,7 @@ function terrace({buf,box,walls,ground},{x,z,edge,deck}){
   for(const [a,b] of edge)rim.v(a,deck,b,0,1,0,a*.38,b*.38,1.21,1.12,.93);
   for(const [a,b,c] of triangles)rim.tri(base+a,base+b,base+c);
   // Close the earlier low boundary against the two rounded plinths.
-  const [a,b]=north?[104.78,-277.44]:[104.67,-234.69],[c,d]=edge[7];
+  const [a,b]=north?[104.78,-277.44]:[106.23,-234.69],[c,d]=edge[7];
   const h=ground(a,b);
   box('plain',(a+c)/2,h-.11,(b+d)/2,.25,1.43,Math.hypot(a-c,b-d)+.09,'#b3ac95',Math.atan2(c-a,d-b));
   walls.push([a,b,c,d]);
@@ -192,7 +192,7 @@ function booth({box,cyl,solid,ground,buf,lin}){
 }
 
 function cycle({beam,box,cyl,solid,ground,V}){
-  const x=105.447,z=-239.98,h=ground(x,z)+.251;
+  const x=106.09,z=-239.98,h=ground(x,z)+.251;
   const red='#bf3c24',black='#272626',silver='#d3d4c9';
   const point=([u,v,w=0])=>V(x+v*.059+w,h+v,z+u);
   const rod=(p,q,w,c)=>beam('metal',point(p),point(q),w,w,c);
@@ -220,7 +220,7 @@ function cycle({beam,box,cyl,solid,ground,V}){
   }
   solid(x+.053,z,.448,1.64);
   // A small hood on a silver post is visible in the south palm bed.
-  const px=105.27,pz=-244.29,b=ground(px,pz);
+  const px=105.91,pz=-244.29,b=ground(px,pz);
   cyl('metal',px,b-.09,pz,.034,3.56,'#8d9286',8);
   box('metal',px-.061,b+3.39,pz,.164,.104,.205,'#4a4b40');
   box('white',px-.148,b+3.407,pz,.019,.063,.123,'#f4dfbd');
@@ -233,7 +233,7 @@ export function mushroomGarden(W){
   booth(W);cycle(W);
 }
 
-const widening=[[105.09,106.89,-276.76,-267.65],[105.09,106.09,-242.43,-237.66]];
+const widening=[[105.09,106.89,-276.76,-267.65],[105.74,106.62,-242.43,-237.66]];
 export function courtRecess(x,z){
   return widening.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d);
 }
@@ -279,16 +279,16 @@ export function mushroomPlants(items,ground){
       t.x=108.96;t.z=-277.24+(t.z+276.1)*.224;t.s=.66;t.y=sites[0].deck-.09;
     }
     if(t.k===2&&t.x===106.6){
-      t.x=106.67;t.z=-244.31+(t.z+244.8)*.78;t.s=.59;t.y=sites[1].deck-.08;
+      t.x=106.86;t.z=-244.31+(t.z+244.8)*.78;t.s=.59;t.y=sites[1].deck-.08;
     }
     if(t.k===1&&t.x>=105.4&&t.x<=107&&Math.abs(t.z+256.8)<10){
-      t.x-=.87;t.s*=.81;t.growth=1.34;
+      t.x-=t.z< -256?.87:t.x>106.5?.72:.39;t.s*=.81;t.growth=1.34;
     }
   }
   // Explicit transforms keep the instance random sequence unchanged.
   for(const [x,z,s,a] of [[105.53,-266.86,.47,1.17],[105.62,-267.46,.65,2.62],
-    [105.13,-245.03,.46,.64],[105.52,-243.63,.72,1.08],[105.45,-242.88,.54,1.81],
-    [106.74,-235.84,.79,.32],[105.97,-236.74,.64,1.91]]){
+    [105.46,-245.03,.46,.64],[106.06,-243.63,.72,1.08],[106.08,-242.88,.54,1.81],
+    [106.74,-235.84,.79,.32],[106.34,-236.74,.64,1.91]]){
     items.push({x,z,k:1,s,azimuth:a,stretch:1.04,c:[.94,.96,.76]},
       {x,z,k:2,s:.64,azimuth:a,stretch:.81,c:[.81,1,.74]});
   }

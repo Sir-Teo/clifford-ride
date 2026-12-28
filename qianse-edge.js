@@ -24,7 +24,7 @@ export function eastKerb(z){
     const b=knots[i];
     if(b[1]<=z){
       const a=knots[i-1];
-      return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+6.08+.267*Math.max(0,Math.min(1,(z-16)/4.2));
+      return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+6.08+(.12+.147*Math.max(0,Math.min(1,(z-42.7)/5.8)))*Math.max(0,Math.min(1,(z-16)/4.2));
     }
   }
 }
@@ -195,10 +195,10 @@ function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V}){
     box('hedge',x-.46,base-.17,outside-1.39*s,1.2,.648,3.68,[.83,.96,.65]);
   }
   const pave=buf('pave',x,z);
-  for(let i=0;i<12;i++)for(let j=0;j<8;j++){
-    const u=103.86+i*1.56,v=z-4+j,a=i<3&&Math.abs(j-3.5)>1.9;
+  for(let i=0;i<11;i++)for(let j=0;j<8;j++){
+    const u=106.17+i*1.49,v=z-4+j,a=i<2&&Math.abs(j-3.5)>1.9;
     if(a)continue;
-    const pts=[[u,v],[u+1.56,v],[u+1.56,v+1],[u,v+1]].map(([X,Z])=>[X,ground(X,Z)+.104,Z]);
+    const pts=[[u,v],[u+1.49,v],[u+1.49,v+1],[u,v+1]].map(([X,Z])=>[X,ground(X,Z)+.104,Z]);
     pave.quad(...pts,[0,1,0],pts.map(([X,,Z])=>[.343*X,.343*Z]),
       j===0||j===7?[.79,.62,.55]:[1.35,1.08,.93]);
   }

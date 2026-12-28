@@ -52,8 +52,8 @@ test('thirty-two marked spaces leave the western house fronts open',()=>{
     assert.equal(ends[0].size,6);
     assert.equal(ends[1].size,36);
     for(const d of ends[0])assert.ok(d<66&&ends[1].has(d));
-    for(const {z,s} of cars)if(s===3.14)for(const edge of [-3.1,3.1])
-      assert.ok(ends[1].has(Math.round((91.5-z+edge)*10)/10));
+    for(const {z,s} of cars)if(s===3.14||s===3.16)for(const edge of [-3.1,3.1])
+      assert.ok(ends[1].has(Math.round((90.8-z+edge)*10)/10));
   }
 });
 
@@ -75,7 +75,8 @@ test('opposing buses pass without meeting parked cars, including the steering la
     for(let d=dir>0?0:346;d>=0&&d<=346;d+=dir*dt*speed){
       const [lx,lz,u,v,cx,cz]=laneTarget({r,d,dir,plan:{}});
       const shift=eastParkingShift(cz,dir,bus);
-      if(cz< -244||cz>83)assert.equal(shift,0);
+      if(cz< -263||cz>83)assert.equal(shift,0);
+      if(cz< -244)assert.ok(shift<=0&&shift>=-.21&&(!shift||bus&&dir<0));
       const [X,Z]=dodge(lx+v*shift,lz-u*shift,u,v,cx,cz,bus?2.4:2.05);
       x??=X;z??=Z;
       assert.ok(Math.abs(k*((X-x)*v-(Z-z)*u))<.08);

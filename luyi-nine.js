@@ -5,7 +5,8 @@ import {threeDetails,thirdLift} from './luyi-three.js';
 import {sixDetails} from './luyi-six.js';
 import {sevenDetails} from './luyi-seven.js';
 import {nineDetails,apronLinks} from './luyi-nine-details.js';
-import {courtProfile,courtShoulder} from './cuiyi-shoulder.js';
+import {courtShoulder} from './cuiyi-shoulder.js';
+import {eastProfile as courtProfile} from './luyi-east-axis.js';
 import {compactCuiyiPairs} from './cuiyi-east.js';
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
 import {rowGardens} from './luyi-courts.js';
@@ -51,9 +52,9 @@ const streets=[nine,eleven,seven,eight,five,six,two,three];
 const fifthSouth=new Set([-962,-823,-685,-526,-366,-229,-97,27,565,698,818]);
 const byRoad=new Map(streets.map(s=>[s.i,s]));
 export const nineProfile=i=>byRoad.get(i)??null;
-export function nineLine(i,line){
+export function nineLine(i,line,east=true){
   const s=nineProfile(i);
-  return s&&line.join()===s.before?s.line:line;
+  return s&&line.join()===s.before?(east?s.line:s.survey):line;
 }
 export function luyiNineSite(D){
   if(D.luyiNine||!D.items||streets.some(({i,name,before})=>

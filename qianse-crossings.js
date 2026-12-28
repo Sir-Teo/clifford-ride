@@ -13,7 +13,7 @@ export function gardenSteps(x,z,ground){
   if(z< -480)return onShadePad(x,z)?ground(x,z)+shadeDeck:undefined;
   if(x<104.89||x>122.58||z< -417.8||z> -158.9)return;
   if(courtRecess(x,z))return ground(x,z)+.251;
-  if(z>=-166.9&&(x>=108.54||Math.abs(z+162.9)<=2))
+  if(z>=-166.9&&x>=106.17&&(x>=109.15||Math.abs(z+162.9)<=2))
     return ground(x,z)+.104;
   if(x<left||x>right||z>end)return;
   if(z<begin)return base+.026*(z-begin);
@@ -41,7 +41,7 @@ function stair({box,buf,walls,solid}){
 // A small white frame and low, blue deck immediately south of the
 // lattice. Keep the handlebar and both wheels off the carriageway.
 function balanceBike({box,ground,beam,V,solid}){
-  const x=103.81,z=-160.76,h=ground(x,z)+.26;
+  const x=106.02,z=-160.76,h=ground(x,z)+.26;
   const blue='#4087ae',white='#e4e6de',black='#272a2a';
   const rod=(a,b,w,c)=>beam('metal',V(x+a[2],h+a[1],z+a[0]),V(x+b[2],h+b[1],z+b[0]),w,w,c);
   for(const c of [-.35,.35]){
@@ -70,7 +70,7 @@ function latticeNotices({box,cyl,solid}){
   box('metal',x,h+1.309,z,.052,.425,.662,'#254771');
   for(let j=0;j<4;j++)box('metal',x-.028,h+1.38+j*.084,z,.011,.016,.495-j*.023,'#728aa2');
   solid(x,z,.09,.59);
-  for(const u of [105.86,106.14]){
+  for(const u of [107.35,107.63]){
     for(let i=0;i<5;i++)box('metal',u,25.191+i*.116,-161.139,.12,.116,.139,i%2?'#e8e7df':'#313f61');
     solid(u,-161.139,.128,.142);
   }
@@ -80,6 +80,6 @@ export function gardenCrossings(W){
   stair(W);balanceBike(W);latticeNotices(W);
   familySign(W,-226.95,-1.34);
   gardenLantern(W,-231.41);northRecess(W);
-  return [{x:118.5,z:-162.9,k:0,s:1.26},{x:106.57,z:-165.83,k:1,s:.74},
-    {x:106.51,z:-159.72,k:1,s:.71}];
+  return [{x:118.5,z:-162.9,k:0,s:1.26},{x:108.01,z:-165.83,k:1,s:.74},
+    {x:107.95,z:-159.72,k:1,s:.71}];
 }

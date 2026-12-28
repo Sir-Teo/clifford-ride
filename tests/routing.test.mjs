@@ -59,8 +59,9 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
   // The shared junction on 绿怡南路 shortens 40 trips through 青怡路.
   // Keep the 38 trips involving 千色园 separate from the original set.
   // The 青怡六街 bend adds 1.688 m to two garden routes and 30 others.
-  near(garden,50145.703,.001);
-  near(total-garden,555059.846,.001);
+  // Recentring 绿怡东路 changes 59 distances, preserving every road sequence.
+  near(garden,50145.885,.001);
+  near(total-garden,555090.542,.001);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

@@ -30,8 +30,8 @@ test('paint retains street endpoints, skips the two tunnel ramps and adds both o
 test('one batch of tiled strips stays entirely on the pavement beside zebra crossings',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const {position:p,uv}=mesh.geometry.attributes;
-  assert.equal(p.count/4,255);
-  assert.equal(mesh.geometry.index.count/3,510);
+  assert.equal(p.count/4,256);
+  assert.equal(mesh.geometry.index.count/3,512);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
   for(let i=0;i<p.count;i+=4){

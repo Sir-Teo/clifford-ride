@@ -24,7 +24,7 @@ const close=(a,b,t=.00001)=>assert.ok(Math.abs(a-b)<t,a+' vs '+b);
 
 test('three short crossings stay clear of the parked templates and the residential roof corner',()=>{
   const estate=W.pts(W.D.estate[0]);
-  for(const d of [255.26,330.6,502.75]){
+  for(const d of [254.56,329.58,502.14]){
     assert.ok(cross.get(road).includes(d));
     assert.equal(luyiStripe(road,d),1.8);
     assert.equal(luyiStripe({...road,p:[]},d),0);
@@ -36,19 +36,19 @@ test('three short crossings stay clear of the parked templates and the residenti
   const roofs=data.buildings.map(b=>W.pts(b[4]));
   const blocked=(x,z)=>roofs.some(p=>W.inside(p,x,z));
   const cut=W.kerbCuts(data.bays);
-  const covered=warningStrip(road,255.26,-1,cut,()=>false);
-  assert.ok(covered.some(([x,,z])=>blocked(x,z)));
-  assert.equal(warningStrip(road,255.26,-1,cut,blocked),undefined);
-  assert.ok(warningStrip(road,255.26,1,cut,blocked));
+  const covered=warningStrip(road,254.56,-1,cut,()=>false);
+  assert.ok(covered.every(([x,,z])=>!blocked(x,z)));
+  assert.deepEqual(warningStrip(road,254.56,-1,cut,blocked),covered);
+  assert.ok(warningStrip(road,254.56,1,cut,blocked));
 });
 
 test('the two painted rows sit south of the lattice zebra and both wheels cross them in each direction',()=>{
   const strips=speedHumps(W.roads,roadH,centres),lift=humpField(strips);
-  const table=strips.find(t=>t.r===road&&t.d===250.9);
+  const table=strips.find(t=>t.r===road&&t.d===250.2);
   assert.ok(table.table&&table.centred);
   close(table.z,-159.4,.01);
-  assert.ok(255.26-.90-table.d-.94>2.51);
-  close(lift(...W.at(road,255.26)),0);
+  assert.ok(254.56-.90-table.d-.94>2.51);
+  close(lift(...W.at(road,254.56)),0);
   for(const dir of [-1,1]){
     let s=-3;
     const hits=[],ride=wheelResponse(lift,()=>hits.push(s));
@@ -65,7 +65,7 @@ test('the lattice, second ring and small bike leave the entry and both seats acc
   assert.equal(plants.filter(t=>t.k===0&&t.x===118.5&&t.z===-162.9).length,1);
   assert.equal(signs[0].at(-1).draw.name,'family');
   assert.equal(signs[0][3],-226.95+Math.cos(-1.34)*.045);
-  const [u,v,w,d]=solids.find(p=>p[0]===103.81);
+  const [u,v,w,d]=solids.find(p=>p[0]===106.02);
   assert.ok(nearRoad(u-w/2,v+d/2).e>.8);
   for(const dz of [-.69,0,.69])for(let x=98;x<109.38;x+=.1)
     assert.ok(clearance(x,-163.76+dz)>.5,[x,dz].join());

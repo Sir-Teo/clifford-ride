@@ -1,6 +1,8 @@
 // South of 绿怡南路. The later overheads show two rows at right angles
 // to the old parallel spaces. Keep the masonry box around the mast.
 // See docs/fuyi-court.md, docs/fuyi-wayfinding.md and docs/fuyi-board.md.
+import {paintRect} from './road-markings.js';
+import {villaRoad} from './fuyi-verge.js';
 import {streetCastings} from './street-castings.js';
 import {at} from './road-surface.js';
 
@@ -164,6 +166,13 @@ export function courtPaving({ground,buf,lin,mats},r,surface){
   // smaller grate is at the corner of the 461 turn.
   if(surface)streetCastings(r,surface,buf,[[1221.09,4.26]],mats.laneIron?
     [[1217.85,2.96],[1219.67,-.96],[1223.05,1.33]]:[]);
+  if(surface&&villaRoad(r)){
+    // Two kerb ticks bracket the second table. The last fits between
+    // drains on either side of a joint in the concrete.
+    for(const d of [1474.24,1485.24])paintRect(buf('paint',...at(r,d)),surface,d-.053,d+.053,3.1,4.68);
+    streetCastings(r,surface,buf,[[1484.69,4.38],[1485.79,4.38]],
+      mats.laneIron?[[1458.34,2.45],[1478.35,.12]]:[]);
+  }
   const point=(v,z,h)=>p(median(z)+v,z,h);
   function bar(v,V,z){
     const B=buf('plain',median(z)+v,z),q=(x,d)=>point(x,z+d,.168);

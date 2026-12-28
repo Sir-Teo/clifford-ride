@@ -186,7 +186,7 @@ export function familySign({ground,cyl,solid,sign},z,angle){
 export function sunGarden(W){
   if(!W.D?.equ||!southRow(W.roads))return [];
   const {ground,box,solid}=W;
-  for(const [a,b,t,d] of [[39.03,42.706,.813,.998],[45.493,48.5,.813,1.16],[48.5,64.2,.813,1.16],
+  for(const [a,b,t,d] of [[39.03,42.706,.813,.38],[45.493,48.5,.813,1.16],[48.5,64.2,.813,1.16],
     [64.2,Z-half,2.17,1.58],[Z+half,73.83,2.17,1.58],[73.83,77.78,.85,1.16]])
     plantedWall(W,a,b,t,d);
   stairs(W);alphabet(W);

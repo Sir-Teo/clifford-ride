@@ -1,5 +1,6 @@
 // Enclosed gardens along 459 and the north row. V points towards the
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
+import {bendEntry,bendTerrace} from './haiqing-bend-plan.js';
 import {waveEntry} from './haiqing-parking.js';
 import {poolSteps} from './haiqing-pool-plan.js';
 import {twinStairs} from './haiqing-twin-plan.js';
@@ -65,6 +66,27 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(bendEntry(s)&&s.index===4){
+    // The ground mesh changes slope about half a metre to the left of
+    // the doorway. Put the inner paving joint on that diagonal so the
+    // last triangle reaches the path across its full width.
+    const plan=slopeLevels(s,floor),u=-.51,v=s.reach+s.lane.slope*u+.039;
+    plan.stops[2]=[u,floor(u,v)+.106,v];
+    return plan;
+  }
+  if(bendTerrace(s)){
+    // The iron fence on the outside of the bend ends before the first
+    // parked bay. Four short risers share the fall from its doorway.
+    const gate=b+1.4,landing=door+1.22,toe=gate+.984;
+    const porch=-.161,low=-.635;
+    const flights=[[door,landing,0,0,0],[landing,landing+.328,0,porch,1],
+      [landing+.328,gate,porch,porch,0],[gate,toe,porch,low,3]];
+    const stops=[-1.27,-1.1,0,1.1,1.27].map(u=>{
+      const v=s.reach+u*s.lane.slope+.039;
+      return [u,floor(u,v)+.106,v];
+    });
+    return {gate,door,toe,sill:0,porch,low,terrace:porch,flights,stops,floor};
+  }
   if(palmEntry(s))return palmLevels(s,floor);
   if(byBridge(s))return s.row==='D'?laneLevels(s,floor):eastLevels(s,floor);
   if(laneNorth(s))return laneLevels(s,floor);
@@ -78,7 +100,7 @@ export function entryLevels(s,ground){
     });
     return {door,flights:[[door,end,0,0,0]],toe:end,low:0,stops,floor};
   }
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s))return slopeLevels(s,floor);
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||bendEntry(s)||poolSteps(s)||waveEntry(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
   // North entrances have a nearly level garden. The short flight
   // sits just inside the opening below the tiled lintel.
@@ -115,12 +137,13 @@ export function gardenEntryLift(x,z,sites,ground){
     x>=-609&&x<=-524.5&&z>=296&&z<=333||
     x>=-783&&x<=-648&&z>=315.15&&z<=335||
     x>=-892&&x<=-809&&z>=233&&z<=249||
+    x>=-905&&x<=-794&&z>=123&&z<=161||
     x>=-901&&x<=-809&&z>=189&&z<=209||
     x>=-879&&x<=-803&&z>=274&&z<=335||
     x>=-763&&x<=-525&&z>=125&&z<=162)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s)||byPool(s)).map(q=>{
+    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||bendEntry(s)||poolSteps(s)||waveEntry(s)||byPool(s)).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
@@ -261,7 +284,7 @@ function forecourt(local,s,plan){
     line(start,g,edge,g,1.043);
     line(edge,g,edge,b,1.043);
     // A low hedge follows the path between the two private patios.
-    const startV=b+(northEntry(s) ? .316 : 2.06),endV=g-.43;
+    const startV=b+(northEntry(s)||bendTerrace(s) ? .316 : 2.06),endV=g-.43;
     const lo=Math.min(floor(center,startV),floor(center,endV))-.36;
     block(center,lo,(startV+endV)/2,.598,y+.372-lo,endV-startV,[1.11,1.19,.89],'hedge');
     // Keep patio slabs behind the posts, leaving both stair flights open.
@@ -286,8 +309,9 @@ function forecourt(local,s,plan){
 export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
+  if(bendTerrace(s)){forecourt(local,s,plan);return plan}
   if(byPool(s)||waveEntry(s)&&s.row==='B')return plan;
-  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||poolSteps(s)||waveEntry(s)){
+  if(sixth(s)||uphill(s)||orchardStairs(s)||twinStairs(s)||bendEntry(s)||poolSteps(s)||waveEntry(s)){
     slopeRails(local,s,plan);
     if(sixth(s))slopeGarden(local,s,plan,post);
   }else{

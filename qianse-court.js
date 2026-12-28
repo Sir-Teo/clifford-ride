@@ -1,5 +1,6 @@
 // 千色园, May 2017. The seven shafts follow the west arc of the
 // medallion. The stepped seats face them on the opposite side.
+import {eastKerb} from './qianse-edge.js';
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 
 const X=120,Z=-256.8,R=12.25;
@@ -37,7 +38,7 @@ export function courtVerge(items){
   items.push(...palms.map(t=>({...t})),
     {x:133.55,z:Z+.21,k:0,s:1.48,crown:1},
     {x:105.24,z:Z+5.83,k:5,s:1.74,c:[.23,.027,.021]},
-    {x:104.26,z:Z+10.7,k:5,s:2.9,c:[.06,.16,.18]});
+    {x:105.23,z:Z+10.7,k:5,s:2.9,c:[.06,.16,.18]});
 }
 
 // Repeated light plaster with an uneven, rain-darkened drip edge.
@@ -178,7 +179,7 @@ function courtApron({ground,buf,lin,box}){
   for(let i=-4;i<=5;i++){
     const n=i*b,m=(i-1)*b;
     const az=Z+a*Math.sin(m),bz=Z+a*Math.sin(n);
-    const edge=v=>[98.6+(v+243.5)*(-.1/33)+4.68,v];
+    const edge=v=>[eastKerb(v)-1.34,v];
     const row=([x,z],h)=>[x,ground(x,z)+h,z];
     const u=row(edge(az),.198),v=row(edge(bz),.198);
     const q=[u,v,row(position(a-.07,n),.127),row(position(a-.07,m),.127)];

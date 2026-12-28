@@ -34,13 +34,13 @@ test('the cascade stays more than 500 m inside the estate and opens onto the exi
     assert.ok(nearRoad(...p).e>3);
   }
   const r=W.roads[580];
-  assert.ok(zebraCrossings(W.roads).get(r).includes(103.85));
-  const [x,z]=W.at(r,103.85);
+  assert.ok(zebraCrossings(W.roads).get(r).includes(103.15));
+  const [x,z]=W.at(r,103.15);
   assert.equal(cascadeFloor(x+5.59,z),undefined);
   for(const v of [z-.69,z,z+.69]){
     for(let u=x;u<111.8;u+=.05)assert.ok(clearance(u,v)>.65);
-    const approach=cascadeFloor(103.37,v);
-    assert.ok(approach-W.ground(103.37,v)>.19&&approach-W.ground(103.37,v)<.23);
+    const approach=cascadeFloor(106.19,v);
+    assert.ok(approach-W.ground(106.19,v)>.19&&approach-W.ground(106.19,v)<.23);
   }
   for(const [i,t] of items.entries()){
     const p=before[i];
@@ -87,7 +87,7 @@ test('fine paving follows the wheel surface, and trees, chain posts and screen l
     close(cascadeFloor((x+X)/2,(z+Z)/2),(h+H)/2);
     tiles++;
   }
-  assert.equal(tiles,18);
+  assert.equal(tiles,16);
   for(const [x,z,X,Z,w] of [[108.45,-21.19,108.45,-8.43,.69],[111.55,-19.15,111.55,8.1,.46],
     [111.57,-5.12,116.88,-5.12,.69],[115.12,1.09,115.12,-4.95,.44]]){
     for(let i=0;i<=100;i++)for(const d of [-w,0,w]){
