@@ -14,7 +14,7 @@ breezeSigns({
   box:(material,x,y,z,w,h,d,colour,a)=>boxes.push({x,y,z,w,h,d,a})
 });
 
-test('the two signed faces address the 14/20 junction and use both photographed names',()=>{
+test('the two signed faces address their respective junctions and use both photographed names',()=>{
   assert.equal(signs.length,2);
   const seen=[];
   for(const {x,y,z,a,w,h,o} of signs){
@@ -25,7 +25,7 @@ test('the two signed faces address the 14/20 junction and use both photographed 
     const m=breezeMonuments.find(b=>b.a===a);
     assert.ok(m&&labels.join('').includes(m.english));
     assert.ok(y-W.ground(x,z)>.9);
-    const facing=Math.atan2(-1109.4-x,436.6-z);
+    const facing=m.oval?Math.atan2(-1116.7-x,381.9-z):Math.atan2(-1109.4-x,436.6-z);
     assert.ok(Math.cos(a-facing)>.92);
   }
   assert.deepEqual(seen,['迎风阁','倚云居']);
@@ -65,9 +65,18 @@ test('the collision rings enclose the stone, gilt relief and fence without block
 });
 
 test('the arriving rider can see the oval sign through the trees on the inner verge',()=>{
-  const trunk={x:-1116.5,z:431.9,k:0};
+  const trunk={x:-1126.1,z:386,k:0};
   assert.ok(inSignView(trunk));
   assert.ok(!inSignView({...trunk,k:4}));
-  assert.ok(!inSignView({...trunk,x:-1114}));
-  assert.ok(!inSignView({...trunk,z:428}));
+  assert.ok(!inSignView({...trunk,x:-1129}));
+  assert.ok(!inSignView({...trunk,z:381}));
+});
+
+test('the oval sits beside the road 22 booth in both panorama views',()=>{
+  const {x,z}=breezeMonuments[1];
+  assert.ok(Math.hypot(x+1130.21,z-387.18)<3);
+  for(const [X,Z,h] of [[-1119.15,379.68,235.873],[-1125.44,378.33,208.349]]){
+    const yaw=Math.atan2(x-X,Z-z);
+    assert.ok(Math.cos(yaw-h*Math.PI/180)>Math.cos(10*Math.PI/180));
+  }
 });

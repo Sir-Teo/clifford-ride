@@ -377,7 +377,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#moonpond':return eye(-922,683.1,38.6,343,10,18,58);
     case '#breezepalms':return eye(-1112.6,436,31.683,42,2,13,49);
     case '#breezebooth':return eye(-1109,435.25,31.64,90,2.5,15,46);
-    case '#rainbowoval':return eye(-1116.85,436.22,31.52425,282,-5,3.5,55);
+    case '#rainbowoval':return eye(-1126.35,386.32,32.2,223,-6,5,52);
     case '#rainbowgate':return eye(-1109,432,31.663,236,-5,11,47);
     case '#breezeroad':return eye(-1114,412,32.4267,173,3,21,53);
     case '#crescentsteps':return eye(-1093,515,29.12,82,7,16,45);

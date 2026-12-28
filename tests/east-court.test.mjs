@@ -8,20 +8,20 @@ W.setData(data);
 W.prepRoads();
 const mesh={},tops=[],walls=[],solids=[],parts=[],goals=[];
 const plants=makeEastCourt({...W,walls,tops,buf:m=>mesh[m]??=new W.Buf(),box:(...q)=>parts.push(q),
-  cyl(){},solid:(...q)=>solids.push(q),schoolGoal:(...q)=>goals.push(q)});
+  cyl(){},sign(){},solid:(...q)=>solids.push(q),schoolGoal:(...q)=>goals.push(q)});
 test('the uphill court is additive, unnamed and guarded against a future survey',()=>{
   const d=eastCourtModel(data),plan=d.eastCourt.plan;
   assert.equal(eastCourtModel(d),d);
   assert.equal(d.buildings,data.buildings);
   assert.equal(plan.length,1);
-  assert.deepEqual(plan[0].slice(0,4),[5,4,1,'']);
+  assert.deepEqual(plan[0].slice(0,4),[5,3,1,'']);
   assert.equal(d.pois,data.pois);
   assert.deepEqual(W.D.eastCourt.plan,plan);
   for(const raw of [{...data,roads:[]},{...data,estate:[]},{...data,areas:[]},
     {...data,buildings:[...data.buildings,...plan]}])assert.equal(eastCourtModel(raw),raw);
   assert.deepEqual(makeEastCourt({D:{}}),[]);
   assert.equal(tops.length,1);
-  assert.ok(tops[0].eastCourt&&tops[0].name===''&&tops[0].floors===4);
+  assert.ok(tops[0].eastCourt&&tops[0].name===''&&tops[0].floors===3);
   assert.deepEqual(tops[0].p,W.pts(plan[0][4]));
   assert.equal(eastCourtMap.pools.length,0);
 });
@@ -55,7 +55,7 @@ test('doors under the blue canopy, pitch and planted beds have usable clearances
     assert.ok(!W.inside(p,x,z)&&!W.inside(pitch,x,z));
     assert.ok(x+w/2<781||x-w/2>784||z-d/2>=660,[x,z,w,d].join());
   }
-  for(const t of plants){
+  for(const t of plants.filter(t=>t.k<3)){
     assert.ok(!W.inside(p,t.x,t.z)&&!W.inside(pitch,t.x,t.z));
     assert.ok(eastCourtMap.beds.some(b=>W.inside(b,t.x,t.z)));
   }

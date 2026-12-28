@@ -18,7 +18,7 @@ Follow the classroom windows to [the splash pool](../index.html#splashpool). The
 
 ## Reconstruction choices
 
-The inner façade faces west into the elbow of the building. Its placement, the arrangement of play equipment, the track's position along the north roof, window spacing, signs, planting, pool dimensions and exact gate position are estimates. The school photographs establish the features but give no measured plan. The neighbouring light roof has no confirmed occupant.
+The inner façade faces west into the elbow of the building. Its placement, the arrangement of play equipment, the track's position along the north roof, window spacing, signs, planting, pool dimensions and exact gate position are estimates. The school photographs establish the features but give no measured plan. The [neighbouring pale roof](east-court.md) is a likely match for 祈福智慧幼儿园. Its footprint remains unconfirmed.
 
 The underlying elevation grid samples the hill every 12 metres. It would bury part of the building. [The terrain adjustment](../lakeside-site.js) sets the lower terrace at 31.32 m and the upper court at 59.4 m, tapering at the edges. The steep wooded strip and its barriers approximate the transition. Both heights are game values. The source survey and school marker remain unchanged.
 

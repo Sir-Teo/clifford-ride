@@ -1,5 +1,6 @@
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
+import {walkAxis} from './academy-drive-grade.js';
 const outlines=[
   [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
   [5773,4,543855610],[5774,3,2040528362],[5775,4,-750229160],
@@ -59,7 +60,10 @@ export function academyModel(d){
   buildings[5775][1]=6;
   buildings[5775][5]=2;
   const pools=d.pools.map(p=>p[0]===346&&p[1]===-262?[345.8,-261,370.8,-211]:p);
-  return {...d,buildings,pools,academy:{old,pools:d.pools}};
+  const [lanes,pitch]=d.sport?.slice(5,7)??[];
+  const west=lanes?.join()==='tennis,257.5,-286,272.5,-202'&&
+    pitch?.join()==='courts,256,-120,270,-53'?new Set([lanes,pitch]):null;
+  return {...d,buildings,pools,academy:{old,pools:d.pools,west}};
 }
 
 export function academyWall(id,a,b){
@@ -90,8 +94,9 @@ export const academyMap={
   pools:[],trees:poolTrees,beds:[],courts:[]
 };
 
-export function academyBlocked({x,z,k}){
+export function academyBlocked({x,z,k},west){
   if(k>2||x<253||x>400||z< -400||z>64)return false;
+  if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
   return (x>345&&x<379&&z> -199.3&&z< -183.9)||
     (x>340.9&&x<390&&z> -269&&z< -200)||
     (x>263&&x<336&&z< -350)||(x>271&&x<335&&z>=-350&&z< -307)||
@@ -99,7 +104,20 @@ export function academyBlocked({x,z,k}){
     (x>258&&x<307&&z> -12&&z<60)||(x>344&&x<392&&z>26&&z<60);
 }
 
-export function academyLift(x,z,g,base,poolWingBase){
+// A level top above the sloping western verge. The footway next to
+// Lower Elementary meets the turf before the base of the arcade.
+export const upperWestY=33.183,lowerWestY=33.589;
+export function westWalkLift(x,z,g){
+  const v=(z+125)/5;
+  return .059*(1-v)+(lowerWestY-g(x,z))*v;
+}
+export function academyLift(x,z,g,base,poolWingBase,west){
+  if(x>=246.8&&x<=264&&Math.abs(z-walkAxis(x))<=1.74)return x<254.16?.122:.116;
+  if(west&&x>=256&&x<=278){
+    if(x>=257.5&&x<=272.5&&z>=-286&&z<=-202)return upperWestY-g(x,z);
+    if(z>=-120&&z<=-53)return lowerWestY-g(x,z);
+    if(x>=271&&z>=-125&&z< -120)return westWalkLift(x,z,g);
+  }
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);

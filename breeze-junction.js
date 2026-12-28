@@ -173,8 +173,7 @@ function garden(e){
     items.push({x,z,k:side>0?1:0,s:.86+.16*Math.sin(3*i+.46),stretch:1.04,
       azimuth:i*1.67,c:[.89,.95,.83]});
   }
-  // Deep green strap-leaf beds flank the oval. The lower edge remains
-  // below the English line when viewed over the fire lane.
+  // Low strap-leaf beds at the north end of the fire lane.
   for(const s of [-1,1]){
     for(let i=0;i<13;i++){
       const x=-1119.84-.38*Math.sin(i*3.82),z=435.64+s*(1.53+(s>0?.118:.169)*i);
@@ -190,8 +189,7 @@ function garden(e){
     }
     solid(-1122.02,441.88+s*6.97,.075,6.69);
   }
-  // Upper loop of the western fire gate. The oval tablet is retained on
-  // the verge from the earlier Fang photo. Its offset is an estimate.
+  // Upper loop of the western fire gate.
   for(const side of [-1,1]){
     const x=-1122.02,z=441.88+side*3.33,y=ground(x,z);
     box('plain',x,y-.26,z,.62,2.8,.62,'#cbb8a5');

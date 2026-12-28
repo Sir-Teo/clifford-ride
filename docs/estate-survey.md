@@ -40,6 +40,8 @@ Ride downhill to [the two shuttle bays beside 半山会所](club-street.md), vis
 
 Walk between the hedges to [the low garden bridge in 倚云居](yiyun-pools.md). Compare [绿怡十街 and its twenty garden gates](luyi-ten.md) with [both of its junctions](luyi-tenth-stop.md), then descend [the ramp beside 倚湖湾 16座](yihu-garage.md).
 
+Look for [the oval stone beside the two booths](breeze-street.md), ride through [the school entrance on 学院路](academy-entrance.md) to [the west classrooms and pitches](academy-west.md), then visit [the upper courtyard on 倚湖街](east-court.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

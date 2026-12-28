@@ -25,7 +25,7 @@ test('the new grades leave the villa lots, northern deck, lake and both school s
   assert.deepEqual(H,before);
   assert.equal(data.terrain.h[school],632);
   assert.equal(data.terrain.h[lake],541);
-  let schoolPoints=0,lakePoints=0;
+  let schoolPoints=0,drivePoints=0,lakePoints=0;
   for(let i=0;i<H.length;i++){
     const delta=current[i]-before[i];
     if(!delta)continue;
@@ -33,6 +33,10 @@ test('the new grades leave the villa lots, northern deck, lake and both school s
     if(x>=230&&x<=254&&z>=-340&&z<=68){
       schoolPoints++;
       assert.ok(Math.abs(delta)<3.5);
+    }else if(x===266&&z>=-184&&z<=-112||x===278&&(z===-172||z===-136)){
+      // The paired bends of the school drop-off share the street blend.
+      drivePoints++;
+      assert.ok(delta>=-1.3&&delta<0);
     }else{
       lakePoints++;
       assert.ok(x>=530&&x<=794&&z>=392&&z<=692);
@@ -41,6 +45,7 @@ test('the new grades leave the villa lots, northern deck, lake and both school s
       assert.ok(delta>=-5.04&&delta<4.01);
     }
   }
+  assert.equal(drivePoints,9);
   assert.ok(schoolPoints>=90&&lakePoints>=130);
 });
 

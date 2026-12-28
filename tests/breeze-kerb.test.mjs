@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {breezeKerb,breezeRoad,station,corner,cornerLift,kerbCut,bays,boxes,landings,gardenGates} from '../breeze-kerb.js';
+import {breezeStreet} from '../breeze-street.js';
+import {breezePools} from '../breeze-pools.js';
+import {blocksBreezeSign} from '../breeze-signs.js';
+import {zebraCrossings} from '../tactile.js';
+import {speedHumps} from '../speed-humps.js';
+import {obstructedParking} from '../parking-clearance.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
+
+W.setData(data);
+W.prepRoads();
+const {D,roads}=W,r=roads[20],{roadH}=roadIndex(roads);
+const estate=W.pts(D.estate[0]),cars=D.breezeKerb.cars;
+const solids=[],parts=[],mesh={},signs=[];
+const plants=breezeStreet({...W,buf:m=>mesh[m]??=new W.Buf(),
+  box:(m,x,y,z,w,h,d)=>parts.push([x,y,z,w,h,d]),
+  cyl:(m,x,y,z,r,h)=>parts.push([x,y,z,r,h,r]),
+  sign:(...args)=>signs.push(args),solid:(...p)=>solids.push(p),
+  V:(...p)=>new T.Vector3(...p),beam:(m,a,b)=>parts.push([a.x,a.y,a.z,.035,.035,a.distanceTo(b)])});
+function check(x,z){
+  assert.ok(W.inside(estate,x,z),[x,z].join());
+  assert.ok(!breezePools.some(p=>W.inside(p,x,z)));
+}
+function open(x,z,pad,except){
+  for(const q of cars){
+    if(q===except)continue;
+    const [X,Z,,A]=q,c=Math.cos(A/100),s=Math.sin(A/100),u=x-X/10,v=z-Z/10;
+    assert.ok(Math.abs(u*c-v*s)>1.12+pad||Math.abs(u*s+v*c)>2.52+pad,[X,Z,x,z].join());
+  }
+  for(const [X,Z,w,d,a] of solids){
+    const c=Math.cos(a),s=Math.sin(a),u=x-X,v=z-Z;
+    assert.ok(Math.abs(u*c-v*s)>w/2+pad||Math.abs(u*s+v*c)>d/2+pad,[X,Z,x,z].join());
+  }
+}
+
+
+test('the 迎风阁 stop, street furniture and both paired entrances stay inside Qifu',()=>{
+  assert.equal(breezeKerb(D),D);
+  const stale={...D,breezeKerb:null,roads:D.roads.with(22,D.roads[20])};
+  assert.equal(breezeKerb(stale),stale);
+  assert.ok(breezeRoad(r)&&!breezeRoad({...r,p:r.p.with(29,[0,0])}));
+  for(const [a,b,s] of [...bays,...boxes,...landings])for(let d=a+.01;d<b;d+=.1){
+    const p=corner(d,s*6.33),[u,t]=station(...p);
+    check(...p);
+    assert.ok(Math.abs(u-d)<1e-6&&Math.abs(t-s*6.33)<1e-6);
+    assert.ok(!kerbCut(...p,22));
+    assert.equal(cornerLift(...p),.171);
+    assert.equal(cornerLift(...corner(d,s*2.8)),0);
+  }
+  for(const row of parts){
+    const [x,,z,w,h,d]=row;
+    check(x,z);
+    assert.ok(row.every(Number.isFinite)&&Math.min(w,h,d)>0);
+  }
+  for(const b of Object.values(mesh)){
+    assert.ok(b.I.slice(0,b.ni).every(i=>i<b.nv));
+    for(let i=0;i<b.nv*3;i+=3){
+      check(b.P[i],b.P[i+2]);
+      assert.ok(Number.isFinite(b.P[i+1]));
+    }
+  }
+  for(const [x,z,w,d,a] of solids)for(const u of [-w/2,0,w/2])for(const v of [-d/2,0,d/2]){
+    const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);
+    check(X,Z);
+    assert.ok(!blocksBreezeSign(X,Z,.07),[X,Z].join());
+    assert.ok(!W.inside(W.pts(D.buildings[1115][4]),X,Z));
+  }
+});
+
+test('31 parking poses clear the kerbs, streetlamps, gate leaves and shelter',()=>{
+  const blocked=obstructedParking(D.items);
+  assert.equal(cars.length,31);
+  for(const q of cars){
+    const [x,z,,a]=q,c=Math.cos(a/100),s=Math.sin(a/100);
+    assert.ok(!blocked(...q)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
+    for(const v of [-2.54,0,2.54])for(const u of [-1.137,0,1.137]){
+      const X=x/10+u*c+v*s,Z=z/10-u*s+v*c;
+      check(X,Z);open(X,Z,0,q);
+      assert.ok(W.roadGap(X,Z)>.19);
+      assert.equal(cornerLift(X,Z),.171);
+    }
+  }
+  const lamps=D.items.filter(([x,z,k])=>k===3&&x>-11320&&x<-11030&&z>2430&&z<3800);
+  assert.equal(lamps.length,5);
+  for(const [x,z] of lamps)open(x/10,z/10,.2);
+  for(const {x,z} of plants){check(x,z);open(x,z,.15)}
+});
+
+test('two-way access between the booths and all four bicycle gaps at both garden gates',()=>{
+  for(let t=-24;t<=-4;t+=.125)for(const d of [-.95,0,.95])open(...corner(d,t),.46);
+  for(const centre of gardenGates)for(let t=10;t<25.7;t+=.125)for(const gap of [-2.42,-.81,.81,2.42]){
+    const p=corner(centre+gap,t);
+    open(...p,.47);
+    assert.equal(cornerLift(...p),.124);
+  }
+  for(const d of [14.99,59.8])for(const s of [-1,1]){
+    const [x,z]=corner(d+s*1.5,-17.83);
+    assert.ok(solids.some(([X,Z,w])=>Math.hypot(X-x,Z-z)<.01&&w>2.9));
+  }
+});
+
+test('keep-clear notices face traffic and the two zebra landings stay open',()=>{
+  const list=signs.map(s=>s[0]);
+  assert.equal(list.filter(a=>a[0]==='消防通道').length,4);
+  assert.equal(list.filter(a=>a[0]==='邨巴通道').length,1);
+  assert.equal(signs.filter(s=>s[7]?.draw).length,2);
+  for(const [label,x,,z,yaw] of signs)if(label){
+    const [X,Z]=corner(station(x,z)[0],0);
+    assert.ok((X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw)>4.81);
+  }
+  assert.ok(zebraCrossings(roads).get(r).includes(923.78));
+  for(let d=45.3;d<=49.13;d+=.1)for(const t of [-5.07,5.07]){
+    const p=corner(d,t);
+    open(...p,.45);
+    assert.ok(!kerbCut(...p,20));
+    assert.equal(cornerLift(...p),0);
+  }
+  const hump=speedHumps(roads,roadH,[]).find(t=>t.r===r&&t.d===910.5);
+  assert.ok(hump?.table&&hump.half===3.54&&hump.count===12);
+  for(const a of [-.94,.94])for(const b of [-3.54,3.54])open(...hump.point(a,b),.12);
+});

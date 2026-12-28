@@ -1,3 +1,4 @@
+import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
 // Warning tiles at the ends of the existing pedestrian crossings.
@@ -68,6 +69,7 @@ export function zebraCrossings(roads){
   if(xiaofengRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],124.1].sort((a,b)=>a-b));
   // South of the club steps, where the shelter bay ends.
   if(yiyunRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],724.5].sort((a,b)=>a-b));
+  if(breezeRoad(westLoop))crossings.set(westLoop,[...crossings.get(westLoop)||[],923.78].sort((a,b)=>a-b));
   zhongyunCrossings(roads,crossings);
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);

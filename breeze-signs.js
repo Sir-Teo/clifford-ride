@@ -1,19 +1,19 @@
-// The two Fang entrance photographs give the tablets and ironwork but no
-// chainage. Use open verges on the approaches to the 14/20 junction.
+// Fang shows the lettering and ironwork. The May 2017 panoramas place
+// the rectangular tablet at road 14 and the oval at road 22.
 // The dimensions below cover both the tablets and their short fence returns.
 // a is Three's Y rotation, +local Z faces the approaching rider.
 export const breezeMonuments=[
   {x:-1101.75,z:426.56,a:-.89,w:4.32,d:1.78,name:'迎风阁',english:'THE BREEZE'},
-  {x:-1119.25,z:435.64,a:1.68,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true}
+  {x:-1129.7,z:389.86,a:2.34,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true}
 ];
 
-// Preserve the sight line from the southbound lane. A trunk on the
-// inner verge would otherwise hide the oval sign at the final stop.
+// Preserve the sight line from the southbound lane through the
+// planted wedge in front of the south booth at road 22.
 export function inSignView({x,z,k}){
-  return k<=2&&x>-1119&&x<-1113&&z>428&&z<435.5&&Math.abs(x+.68*(z-432)+1116.5)<1.8;
+  return k<=2&&x>-1130&&x<-1120&&z>381&&z<390&&Math.abs(x+.96*(z-386)+1126.1)<1.69;
 }
 export function blocksBreezeSign(x,z,padding=0){
-  if(Math.abs(x+1110)>13+padding||Math.abs(z-431)>8+padding)return false;
+  if(Math.abs(x+1116)>17+padding||Math.abs(z-408)>22+padding)return false;
   return breezeMonuments.some(m=>{
     const dx=x-m.x,dz=z-m.z,c=Math.cos(m.a),s=Math.sin(m.a);
     const u=Math.max(0,Math.abs(c*dx-s*dz)-m.w/2);

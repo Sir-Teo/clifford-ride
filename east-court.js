@@ -1,6 +1,8 @@
-// The light roof at the end of 倚湖街. No inferred occupant or signage.
+// The light roof at the end of 倚湖街. Keep the site itself unlabelled.
 // See docs/east-court.md for roof traces, site grading and uncertainties.
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
+import {teachingGarden} from './east-garden.js';
+import {makeUpperApproach} from './east-approach.js';
 import {wallSeed} from './architecture.js';
 
 const rect=(a,b,c,d)=>[[a,b],[a,d],[c,d],[c,b]];
@@ -22,17 +24,17 @@ export function eastCourtModel(data){
     }
     if(x<8560&&X>7750&&z<7160&&Z>6500)return data;
   }
-  const record=[5,4,1,'',outline.flat().map(n=>Math.round(10*n)),2];
+  const record=[5,3,1,'',outline.flat().map(n=>Math.round(10*n)),2];
   return {...data,eastCourt:{plan:[record]}};
 }
 const plots=[[778,643.4,787,650],[775,650,856,709],[775,709,807,716],[807,709,841,712]];
 const beds=[[775.3,652,777,693],[775.3,700,777,715],[779,713.8,788,715.6],
   [791,650.2,803,651.6],[816,650.2,835,652.2],[847.6,650.2,855.8,652.2],
-  [854.5,684,856,709],[849,699,851,707],[818,682.4,822,684],
+  [854.5,684,856,709],[817,685,821.4,686.4],
   [834,685,838,686.5],[810,710,827,711.6]];
 const trees=[[776.2,656],[776.2,663],[776.2,675],[776.2,683],[776.2,689],[776.2,704],
   [776.2,711],[782,714.6],[800,650.9],[819,651.2],[830,651.2],[849,651.2],[854,651.2],
-  [855.2,686],[855.2,700],[855.2,708],[850,703],[814,710.8],[823,710.8]]
+  [855.2,686],[855.2,700],[855.2,708],[814,710.8],[823,710.8]]
   .map(([x,z],i)=>({x,z,k:i%6===1?1:0,s:.74+.059*(i%4),lift:.45}));
 export const eastCourtMap={decks:plots.map(a=>rect(...a)),beds:beds.map(a=>rect(...a)),
   courts:[rect(814,692,839,706)],pools:[],trees};
@@ -45,8 +47,8 @@ export function eastCourtLift(x,z,ground){
   return plots.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d) ? .12 : 0;
 }
 
-const white='#f4f1e7',light='#d3d9d7',iron='#425755',slate='#707e84',ochre='#ddba60';
-const base=59.52,step=3.63,roof=base+4*step,glass=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
+const white='#f4f1e7',light='#d3d9d7',iron='#425755',slate='#707e84',blue='#81bad5';
+const base=59.52,step=3.63,roof=base+3*step,glass=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
 const uv=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
 function wall(e,[x,z],[X,Z]){
   const w=Math.hypot(X-x,Z-z),dx=(X-x)/w,dz=(Z-z)/w,yaw=Math.atan2(-dz,dx);
@@ -71,55 +73,75 @@ function opening(f,u,y,w,id,door,accent){
     for(const t of [-.125,.125])slab(u+t,y+.74,.13,.046,.65,.07,light,'metal');
   }else{
     slab(u,b-.12,.13,w+.28,.117,.32,accent);
-    if(accent===ochre)for(const t of [-1,1])slab(u+t*(w/2+.08),b,.111,.144,h,.29,accent);
+    panel(u,b+.631,.086,w,.041,white);
   }
 }
 function sides(e,j,a){
   const b=outline[(j+1)%outline.length],f=wall(e,a,b),{w,slab,panel}=f;
   e.walls.push([...a,...b]);
   panel(w/2,base-1,0,w,1,'#a8a193');
-  panel(w/2,base,0,w,roof-base,white);
-  slab(w/2,roof,-.117,w,.68,.232,light);
-  slab(w/2,roof+.68,-.117,w+.044,.079,.33,white);
+  const gallery=j>=8&&j<=17;
+  panel(w/2,base,0,w,roof-base,gallery?'#c2c7c8':white);
+  if(!gallery){
+    slab(w/2,roof,-.117,w,.68,.232,white);
+    slab(w/2,roof+.68,-.117,w+.044,.139,.33,blue);
+  }
   if(w<2.4)return;
   const count=Math.max(1,Math.round(w/4.48)),spacing=w/count;
-  const gallery=j===13||j===21||j===22;
-  for(let h=0;h<4;h++){
+  for(let h=0;h<3;h++){
     const y=base+h*step;
-    slab(w/2,y+step-.25,.056,w,.19,.17,light);
-    panel(w/2,y+step-.39,.016,w,.078,slate);
+    slab(w/2,y+step-.25,.056,w,.19,.17,white);
     for(let k=0;k<count;k++){
       const id=wallSeed(9026,j,4*k+h),u=(k+.5)*spacing;
       const door=!h&&((j===24&&k===1)||(j===13&&k===1)||(j===18&&k===0)||
         (j===2&&k===1)||(j===3&&k===1)||(j===22&&k===1));
-      if(w<3.3)continue;
-      const accent=h>0&&(j===9||j===15||j===7||j===24)?ochre:white;
-      opening(f,u,y,Math.min(door?3.42:3.62,spacing-.85),id,door,accent);
-    }
-    if(gallery&&h){
-      // Cantilevered circulation, open at the rail and shaded below.
-      const d=j===13?1.56:1.17;
-      slab(w/2,y-.13,d/2,w-.26,.18,d,light);
-      slab(w/2,y-.13,d,w-.26,.23,.113,white);
-      panel(w/2,y+.06,d-.053,w-.42,1.06,iron,'rail');
-      slab(w/2,y+1.11,d-.053,w-.38,.06,.08,iron,'metal');
-      for(let k=0;k<=count;k++)slab(.22+k*(w-.44)/count,y,d-.05,.105,1.12,.105,light);
-      for(const t of [.18,w-.18]){
-        slab(t,y+.02,d/2,.08,1.1,d,light);
-        slab(t,y+1.12,d/2,.11,.08,d,iron,'metal');
-      }
+      if(w<3.3||j===7)continue;
+      if(j===6&&k===count-1)opening(f,u,y,1.81,id,false,white);
+      else opening(f,u,y,Math.min(door?3.42:3.62,spacing-.85),id,door,white);
     }
   }
-  if(w<3.3)return;
+  if(w<3.3||gallery)return;
   for(let k=1;k<count;k++){
     const u=k*spacing;
     slab(u,base,.103,.32,roof-base,.25,white);
-    if((k+j)%3||gallery)continue;
+    if((k+j)%3)continue;
     const [x,,z]=f.P(u,base,.316);
     e.cyl('metal',x,base,z,.072,roof-base+.34,light,10);
-    for(let h=0;h<4;h++)slab(u,base+.26+h*step,.26,.19,.063,.22,slate,'metal');
+    for(let h=0;h<3;h++)slab(u,base+.26+h*step,.26,.19,.063,.22,slate,'metal');
   }
 }
+
+// Two continuous open galleries with solid parapets in front of
+// the stepped inner wall. The projecting stair has one higher window.
+function galleries(e){
+  const run=(a,b,n,depth,sharedEnd=false)=>{
+    const {w,slab,P}=wall(e,a,b);
+    for(let h=1;h<=3;h++){
+      const y=base+h*step;
+      slab(w/2,y-.247,-depth/2,w,.247,depth,'#d9d6ca');
+      slab(w/2,y,-.095,w,h===3?.83:1.23,.196,white);
+      slab(w/2,y+(h===3?.83:1.23),-.088,w,.111,.24,h===3?blue:white);
+      for(let k=0;k<n;k++){
+        slab((k+.5)*w/n,y-.311,-.828,1.292,.067,.162,'#fffbed');
+        slab((k+.5)*w/n,y-.284,-1.467,w/n,.041,.063,light,'metal');
+      }
+    }
+    for(let k=0;k<=n-(sharedEnd?1:0);k++){
+      const u=k*w/n;
+      slab(u,base,.019,.372,roof-base+.952,.421,blue);
+      slab(u,base,.025,.416,.239,.47,'#5f9cb9');
+      const [x,,z]=P(u,base,.019);
+      e.solid(x,z,.401,.44);
+    }
+  };
+  run([799.98,683.94],[854.09,683.94],9,7.896);
+  run([799.98,689.41],[799.98,683.94],1,2.16,true);
+  const f=wall(e,[809.7,694.04],[809.7,689.5]);
+  f.panel(2.27,roof+.538,.017,1.81,1.379,'#82969a','dquPane',403);
+  for(const u of [1.354,1.944,2.552,3.194])f.panel(u,roof+.539,.026,.051,1.41,white);
+  f.panel(2.27,roof+1.557,.028,1.86,.051,white);
+}
+
 function roofscape(e){
   const b=e.buf('plain',800,670),start=b.nv;
   for(const [x,z] of outline)b.v(x,roof,z,0,1,0,x/4,z/4,...e.lin('#b1ab9c'));
@@ -136,6 +158,8 @@ function roofscape(e){
     e.box('metal',x,roof+.59,z+d/2,2.46,1.29,.14,iron);
     for(let k=0;k<8;k++)e.box('metal',x,roof+.64+.16*k,z+d/2+.1,2.53,.063,.09,light);
   }
+  e.box('plain',807.28,roof,691.77,4.84,2.578,4.54,white);
+  e.box('plain',807.28,roof+2.578,691.77,4.94,.172,4.64,light);
   // Cluster along the parapet visible above the long roof.
   const {slab}=wall(e,outline[21],outline[22]);
   for(let i=0;i<14;i++){
@@ -152,19 +176,22 @@ function shelters(e){
   // carries each span. The cantilever on the south returns to the west wall.
   for(const [x,z,X,Z,n,colour] of [
     [780,652.1,802.5,659.7,4,'#526891'],[813,654.1,843.9,661.36,6,'#a8b4ac'],
-    [798.4,678.3,810.4,688.8,2,'#72969a'],[789,703.25,804.7,715.3,3,'#b3bfba'],
+    [798.4,684.18,810.4,688.8,2,'#849369'],[789,703.25,804.7,715.3,3,'#b3bfba'],
     [789,698.3,794.6,703.25,1,'#b3bfba']]){
-    const roofY=base+4.27,d=Z-z,w=X-x,zz=(z+Z)/2;
+    const roofY=base+(z===684.18?3.43:4.27),d=Z-z,w=X-x,zz=(z+Z)/2;
     e.box('metal',(x+X)/2,roofY,zz,w,.103,d,colour);
     const teeth=Math.round(w/.61);
     for(let i=0;i<=teeth;i++)
       e.box('metal',x+i*w/teeth,roofY+.102,zz,.042,.055,d,i%9===0?light:colour);
+    if(z===652.1)for(let j=0;j<8;j++)
+      e.box('metal',783.76+j*1.19,roofY+.138,zz,1.09,.093,d,'#934467');
     for(const v of [z+.25,Z-.25])e.box('metal',(x+X)/2,roofY-.21,v,w,.28,.19,light);
     for(let i=0;i<=n;i++){
       const u=x+.32+i*(w-.64)/n;
       for(const v of [z+.28,Z-.28]){
         if(z===698.3&&v>Z-.5)continue;
-        e.box('metal',u,base,v,.168,4.11,.168,white);
+        if(x===780&&i===0&&v<656)continue;
+        e.box('metal',u,base,v,.168,roofY-base-.16,.168,white);
         e.box('plain',u,base,v,.37,.45,.37,light);
         e.solid(u,v,.37,.37);
       }
@@ -175,9 +202,24 @@ function shelters(e){
         .077,.079,Math.hypot(step,.61),white,0,(k%2?1:-1)*Math.atan2(.61,step));
     }
   }
+  // A small square roof is visible on the west corner of the entrance
+  // canopy. The simple windowed enclosure below it is an estimate.
+  const centre=779.397,depth=654.937;
+  e.box('plain',centre,base,depth,2.896,.887,3.096,white);
+  e.box('metal',centre,base+.887,depth,2.817,1.543,3.014,'#547073');
+  e.box('plain',centre,base+2.43,depth,2.896,1.383,3.096,white);
+  e.box('plain',centre,base+3.813,depth,3.413,.286,3.513,'#f0eee6');
+  e.box('plain',centre,base+4.099,depth,2.964,.416,3.212,light);
+  e.box('plain',centre,base+4.515,depth,3.413,.126,3.513,'#e5e3da');
+  for(const u of [-1.416,1.416])for(const v of [-1.506,1.506])
+    e.box('plain',centre+u,base+.883,depth+v,.161,1.558,.167,blue);
+  for(const u of [-.467,.467])e.box('plain',centre+u,base+.883,depth-1.511,.043,1.558,.039,white);
+  for(const h of [.887,2.014,2.425])e.box('plain',centre,base+h,depth-1.519,2.816,.067,.094,white);
+  e.solid(centre,depth,2.899,3.109);
+
   // Short timber frames east of the striped playing surface.
-  for(const [x,z,d] of [[841.8,692,9.6],[850.1,692,4.6]]){
-    for(const a of [x,x+2.35,x+4.7]){
+  for(const [x,z,d] of [[841.8,692,9.6],[849.53,692,4.6]]){
+    for(const a of [x,x+4.7]){
       for(let b=z;b<=z+d;b+=d/2){
         e.box('plain',a,base,b,.153,3.15,.153,'#a57e56');
         e.solid(a,b,.15,.15);
@@ -255,9 +297,11 @@ function grounds(e){
 export function makeEastCourt(W){
   if(!W.D.eastCourt)return [];
   outline.forEach((a,j)=>sides(W,j,a));
+  galleries(W);
   roofscape(W);
   shelters(W);
   pitch(W);
-  W.tops.push({p:outline,st:5,name:'',floors:4,lo:base,top:roof+2.807,eastCourt:true});
-  return grounds(W);
+  teachingGarden(W,base);
+  W.tops.push({p:outline,st:5,name:'',floors:3,lo:base,top:roof+2.807,eastCourt:true});
+  return grounds(W).concat(makeUpperApproach(W));
 }

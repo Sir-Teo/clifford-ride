@@ -55,8 +55,10 @@ export function xueyuanSouth(data,{nx,nz,step,H,h},bounds){
     const crest=[37.12,39.03,41.13,43.39,45.66,47.93,50.2,52.47,54.74,57.01,59.4,59.4,59.4];
     for(const [j,y] of crest.entries()){
       const x=650+step*j;
-      H[key(x,632)]=y+(x>770?0:.14);
-      H[key(x,644)]=y;
+      // Spread the last rise over six more cells and ease into the
+      // turning head without moving either occupied terrace.
+      H[key(x,632)]=x===770?59.21:y+(x>770?0:.14);
+      H[key(x,644)]=y+(x>686&&x<770?(j-3)*.018:0);
       if(x<=686)H[key(x,656)]=y-.42;
     }
   }

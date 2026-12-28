@@ -4,7 +4,7 @@ On 祈福大道, 学院路 and 福怡路, look for alternating black and yellow 
 
 On [福宁路](funing-road.md), the [northbound ride](../index.html#serenity) crosses a narrow striped row 5.7 m from the start. The 7.2 m span and 38 bands are estimates based on the two May 2017 panoramas. The strip reaches both lanes and leaves 65 cm free at each kerb.
 
-The [晓峰园 approach](xiaofeng-street.md) has three sets of opposed yellow triangles. They follow the bend, past the tower entrance and the white crossing. Another set stands beside the [倚云居 fire gate](yiyun-street.md). The current estate model has 120 painted tables and 75 rubber strips.
+The [晓峰园 approach](xiaofeng-street.md) has three sets of opposed yellow triangles. They follow the bend, past the tower entrance and the white crossing. Another set stands beside the [倚云居 fire gate](yiyun-street.md). Another precedes the [迎风阁 crossing](breeze-street.md). The current estate model has 121 painted tables and 75 rubber strips.
 
 ## Shape and placement
 

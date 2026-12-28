@@ -22,6 +22,7 @@ import {makeYuzhengResidence} from './yuzheng-residence.js';
 import {makeYuzhengForecourt} from './yuzheng-forecourt.js';
 import {makeJinfu} from './jinfu.js';
 import {makeLakeStreet} from './lake-street.js';
+import {makeEastCourt} from './east-court.js';
 import {makeLakeside} from './lakeside-school.js';
 import {makeXiaofengGrounds} from './xiaofeng-site.js';
 import {hongfuSite} from './hongfu-site.js';
@@ -114,6 +115,7 @@ export function compactGrounds(site){
     makeYuzhengSports(e);
   }
   if(D.lakeside)items.push(...makeLakeside(e));
+  if(D.eastCourt)items.push(...makeEastCourt({...e,compact:true}));
   if(D.lakeStreet)items.push(...makeLakeStreet(e));
   if(D.xiaofeng)items.push(...makeXiaofengGrounds(e));
   if(D.eastWorks)makeEastWorks(e);

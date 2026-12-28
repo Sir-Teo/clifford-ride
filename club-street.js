@@ -1,10 +1,11 @@
 // May 2017 approach to 半山会所. See docs/club-street.md.
 import {paveRows} from './parking-surface.js';
-import {pitch,yiyunPoint as pos} from './yiyun-parking.js';
+import {pitch,yiyunPoint as clubPoint} from './yiyun-parking.js';
 import {rows,stops,entrances,bays} from './club-parking.js';
+const pos=clubPoint;
 
 const chalk='#eeede8',yellow='#e2a62a',dark='#26292a';
-function basis(W,d,t){
+export function basis(W,d,t,pos=clubPoint){
   const [x,z]=pos(d,t),[u,v]=pos(d+.1,t),a=Math.atan2(z-v,u-x);
   const c=Math.cos(a),s=Math.sin(a),location=(l,b)=>[x+l*c+b*s,z-l*s+b*c];
   const at=(l,b,h)=>{
@@ -17,13 +18,16 @@ function basis(W,d,t){
   return {a,at,floor,block,solid};
 }
 
-function stopBay(W,kit,start,end,s){
+export function stopBay(W,kit,start,end,s,kind='bus',pos=clubPoint){
+  const club=pos===clubPoint,fire=kind==='fire';
   const {strip,point}=kit;
   const slab=(a,b,c,e,h,tone)=>strip(a,b,Math.min(c*s,e*s),Math.max(c*s,e*s),h,'plain',tone);
   strip(start,end,Math.min(s*3.76,s*9.3),Math.max(s*3.76,s*9.3),.171,'lane',[.344,.326,.299]);
   slab(start,end,6.648,9.3,.177,[.309,.25,.219]);
-  kit.edge(start,3.77*s,start,9.3*s);
-  kit.edge(end,9.3*s,end,3.77*s);
+  if(club){
+    kit.edge(start,3.77*s,start,9.3*s);
+    kit.edge(end,9.3*s,end,3.77*s);
+  }
   kit.edge(start,9.3*s,end,9.3*s);
   const amber=W.lin('#e7a92c'),B=W.buf('plain',...pos(start,5*s));
   const a=start+.17,b=end-.17,space=(b-a)/4;
@@ -40,26 +44,30 @@ function stopBay(W,kit,start,end,s){
     }
   }
   const points=[];
-  for(const d of [a+.48,(a+b)/2,b-.48]){
-    const {block,solid,at,floor}=basis(W,d,s*4.61),h=floor(0,0);
+  for(const d of club?[a+.48,(a+b)/2,b-.48]:[a+.48,b-.48]){
+    const {block,solid,at,floor}=basis(W,d,s*4.61,pos),h=floor(0,0);
     block(0,0,h,.56,.103,.56,dark);
     for(let j=0;j<4;j++)block(0,0,h+.103+j*.129,.418,.131,.418,j%2?yellow:dark);
     solid(0,0,.562,.562);
     points.push(W.V(...at(0,0,h+.357)));
   }
-  for(let i=1;i<3;i++)W.beam('metal',points[i-1],points[i],.035,.035,dark);
-  const {a:angle,block,solid,at,floor}=basis(W,(a+b)/2,s*4.967),y=floor(0,0);
-  for(const u of [-.424,.424])block(u,0,y-.074,.048,1.236,.071,chalk);
+  for(let i=1;i<points.length;i++)W.beam('metal',points[i-1],points[i],.035,.035,dark);
+  if(kind==='clear')return;
+  const {a:angle,block,solid,at,floor}=basis(W,(a+b)/2,s*4.967,pos),y=floor(0,0);
+  if(fire){
+    block(0,0,y,.55,.086,.51,chalk);
+    block(0,0,y,.052,1.16,.052,chalk);
+  }else for(const u of [-.424,.424])block(u,0,y-.074,.048,1.236,.071,chalk);
   block(0,0,y+.646,.916,.62,.061,chalk);
-  W.sign(['邨巴通道','请勿泊车'],...at(0,-s*.037,y+.956),angle+(s>0?Math.PI:0),.897,.604,
+  W.sign(fire?['消防通道','禁止停车']:['邨巴通道','请勿泊车'],...at(0,-s*.037,y+.956),angle+(s>0?Math.PI:0),.897,.604,
     {streetPlate:true,bg:'#265c9d',fg:'#fffcf0',fill:.82,glow:.09});
   solid(0,0,.946,.13);
 }
 
 // Slim white columns on separate footings follow the bank. The crest
 // of the translucent green canopy stays level above the four posts.
-function shelter(W){
-  const {floor,block,solid}=basis(W,716.58,8.09),top=floor(0,0)+2.795;
+export function shelter(W,d=716.58,pos=clubPoint){
+  const {floor,block,solid}=basis(W,d,8.09,pos),top=floor(0,0)+2.795;
   for(const k of [-1,1]){
     const u=k*1.94;
     for(const b of [-.546,.546]){

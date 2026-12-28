@@ -95,6 +95,6 @@ for(const compact of [false,true])test((road.n||'半山会所')+' inlets stay on
       assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.011)<1e-5);
     }
   },compact);
-  if(road.i===20)assert.deepEqual(stations,[[565.5,1],[604.5,1],[760.5,1]]);
+  if(road.i===20)assert.deepEqual(stations,[[907.5,-1],[961.5,-1],[565.5,1],[604.5,1],[760.5,1]]);
   else assert.equal(sides.size,2);
 });

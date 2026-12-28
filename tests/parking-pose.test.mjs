@@ -155,7 +155,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // The colonnade crossings also exclude the two bays on the south kerb.
   for(const x of [1157.5,1182.3])assert.ok(!carsHere.some(t=>t.x===x&&t.z>85&&t.z<86));
   // Three positions cleared at 月明轩. Eleven more around 倚湖湾 7–9.
-  assert.equal(carsHere.length,fitted?7481:7517);
+  // The crossing at 迎风阁 removes two parallel templates in the raw
+  // export. The fitted street has 31 perpendicular cars in place of nine.
+  assert.equal(carsHere.length,fitted?7503:7515);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

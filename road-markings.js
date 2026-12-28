@@ -1,3 +1,4 @@
+import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
 import {xiaofengRoad} from './xiaofeng-parking.js';
 // Paint in the road mesh's own frame. UVs run across the lane and along
@@ -72,6 +73,7 @@ export function laneMarks(r,crossings=[],school=false){
       // The private drive behind 16座 joins the brick circle.
       if(r.i===5&&r.n==='环湖南路'&&r.p.at(-5)?.[0]===621.6&&d+length>578.4&&d<593.1)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;
       if(r.i===20&&[649.5,736.5].some(x=>d<x+1.04&&d+length>x-1.04)&&yiyunRoad(r))continue;
       if(xiaofengRoad(r)&&[172.5,211.5,256.5].some(x=>d<x+1.04&&d+length>x-1.04))continue;
       if(d+length>18&&d<200&&eastRows(r))continue;

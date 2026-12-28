@@ -1,3 +1,4 @@
+import {kerbCut} from './breeze-kerb.js';
 import {clubCut} from './club-parking.js';
 import {yiyunCut} from './yiyun-parking.js';
 import {benchCut} from './xiaofeng-parking.js';
@@ -41,6 +42,8 @@ import {makeOfficeLink} from './office-link.js';
 import {makeOfficeGardens} from './office-gardens.js';
 import {makeAcademyTheatre} from './academy-theatre.js';
 import {makeAcademyHall} from './academy-hall.js';
+import {academyWest} from './academy-west.js';
+import {academyEntrance} from './academy-entrance.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
 import {makeDormFacades} from './academy-dorms.js';
 import {makeDormCourt} from './dorm-court.js';
@@ -475,20 +478,9 @@ function gymFront(){
   solid(x,z-.88,f.L,1.76);
 }
 
-function cliffordSchool(site,sports){const x=251.5,z0=-157,y=ground(x,z0);
-  // gate: a wide open pediment on paired columns
-  for(const o of[-18,-10.8,-3.8,3.8,10.8,18])for(const p of[-.55,.55]){cyl('white',x,y-.3,z0+o+p,.3,4.1,WH,16);box('white',x,y-.3,z0+o+p,.8,.75,.8,WH);box('white',x,y+3.6,z0+o+p,.75,.2,.75,WH);solid(x,z0+o+p,.8,.8)}
-  box('white',x,y+3.8,z0,2.2,1.25,40,WH);box('white',x,y+5.05,z0,2.8,.22,41,WH);for(const s of[-1,1]){beam('white',V(x,y+5.3,z0+s*20.4),V(x,y+9.4,z0),1.9,.75,WH);beam('white',V(x,y+5.75,z0+s*20.8),V(x,y+9.85,z0-s*.2),2.6,.2,[.88,.88,.86])}for(const o of[-6.5,0,6.5])box('white',x,y+5.2,z0+o,.6,3.9-Math.abs(o)*.2,.6,WH);
-  for(const s of[-1,1]){const ry=s*PI/2,X=x+s*1.13;sign('祈福英语实验学校',X,y+4.42,z0-s*8.2,ry,11.5,1.05,{fg:'#23282a',glow:.4});sign('CLIFFORD SCHOOL',X,y+4.42,z0+s*8.2,ry,11,1,{fg:'#23282a',serif:true,glow:.4});sign('',X+s*.02,y+4.45,z0,ry,1.9,1.9,{draw:(g,w)=>{const c=w/2;g.fillStyle='#1d3f8f';for(let i=0;i<12;i++){g.beginPath();g.arc(c+Math.cos(i*PI/6)*c*.72,c+Math.sin(i*PI/6)*c*.72,c*.22,0,7);g.fill()}g.beginPath();g.arc(c,c,c*.76,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(c,c,c*.55,0,7);g.fill();g.fillStyle='#1d3f8f';g.font=`700 ${w*.42}px Georgia,serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('C',c,c*1.04)}})}
-  fence([[x,z0-18],[x,z0-11]]);fence([[x,z0+11],[x,z0+18]]);for(const o of[-5.6,5.6]){ball('plain',x-3.2,ground(x-3.2,z0+o)+1,z0+o,1.05,'#2c4a1c')}
-  const {x:boothX,north,south,width,depth}=schoolGatehouses;
-  for(const z of [north,south]){
-    const g=ground(boothX,z);
-    box('white',boothX,g-.3,z,width,3.6,depth,WH);
-    box('glass',boothX,g+1,z,4.46,1.4,3.4,[.8,.95,1]);
-    box('white',boothX,g+3.3,z,6,.28,6.6,WH);
-    solid(boothX,z,width,depth);
-  }
+function cliffordSchool(site,sports){
+  academyEntrance(site,schoolGatehouses);
+  const {north,south,depth}=schoolGatehouses;
   fence([[250.5,-402],[250.5,north-depth/2]]);
   fence([[250.5,south+depth/2],[250.5,68]]);
   let northEnd=-592;
@@ -511,6 +503,7 @@ function cliffordSchool(site,sports){const x=251.5,z0=-157,y=ground(x,z0);
       makeDormFacades(site,t);
     }
     lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site),...makeDormCourt(site));
+    academyWest(site);
   }else{
   // cross plaza, drop-off, curved colonnades
   patch(254,-181,331,-127,10,(g,w,d)=>{const X=53,Y=27;g.fillStyle='#c9b99c';g.beginPath();g.arc(X,Y,23.5,0,7);g.fill();g.fillRect(24,Y-4,30,8);g.fillStyle='#7f8a8c';g.beginPath();g.ellipse(13,Y,14,24,0,0,7);g.fill();g.fillStyle='#4e7434';g.beginPath();g.ellipse(15,Y,3.4,12,0,0,7);g.fill();g.fillStyle='#58803a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(X,Y);g.arc(X,Y,19,i*PI/2+.16,(i+1)*PI/2-.16);g.fill()}g.fillStyle='#d8c9ab';g.beginPath();g.arc(X,Y,5.2,0,7);g.fill();g.fillStyle='#5d8a35';g.beginPath();g.arc(X,Y,3,0,7);g.fill();g.strokeStyle='rgba(90,75,55,.25)';g.lineWidth=.05;for(let i=0;i<w;i+=1.2){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}g.globalCompositeOperation='source-atop';speck(g,w,d,7000,.05)});
@@ -985,6 +978,7 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      if(W.D.breezeKerb&&kerbCut(x,z,q.i))continue;
       if(W.D.clubKerb&&clubCut(x,z,q.i))continue;
       if(W.D.yiyunCourt&&yiyunCut(x,z,q.i)||W.D.xiaofengCourt&&benchCut(x,z,q.i))continue;
       if(W.D.luyiNine&&q.i===4&&nineCut(x,z,q.i))continue;
@@ -1106,7 +1100,9 @@ export function compactLandmarks(scene){
     const campus={...compactSite(scene),compact:true,sign:smallSign};
     const lower=tops.find(t=>t.academy===767);
     if(lower)makeLowerCourt(campus,lower);
+    academyEntrance(campus,schoolGatehouses);
     lakeItems.push(...makeAcademyPlaza(campus));
+    academyWest(campus);
   }
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
 }
@@ -1202,7 +1198,7 @@ export function makeLandmarks(scene){
   }
   const sports=makeSchoolSports(site,W.D);
   for(const record of W.D.sport){
-    if(sports.has(record))continue;
+    if(sports.has(record)||W.D.academy?.west?.has(record))continue;
     const [k,a,b,c,d]=record;
     if(W.D.estatesSchool&&((k==='track'&&a===-597&&b===-110&&c===-505&&d===60)||
       (k==='dark'&&a===-643&&b===2&&c===-597&&d===62)))continue;

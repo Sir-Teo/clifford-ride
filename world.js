@@ -1,3 +1,6 @@
+import {upperCut} from './east-approach.js';
+import {breezeKerb,kerbCut} from './breeze-kerb.js';
+import {academyDriveGrade} from './academy-drive-grade.js';
 import {clubPlan,clubCut} from './club-parking.js';
 import {linkPlan,linkGrade,linkCut} from './yihu-link-plan.js';
 import {firstStopCut} from './luyi-first-stop.js';
@@ -271,8 +274,9 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=northPlan(D);
   D=linkPlan(D);
   D=benchPlan(D);
-  D=clubPlan(yiyunPlan(D));
+  D=breezeKerb(clubPlan(yiyunPlan(D)));
   xueyuanSouth(D,terr,box);
+  academyDriveGrade(D,terr,box);
   westernGrade(D,terr,box);
   yueGrade(D,terr,box);
   xiaofengGrade(D,terr,box);
@@ -941,6 +945,8 @@ export function kerbCuts(bays){
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
+    if(D?.eastCourt&&upperCut(x,z,r.i))return true;
+    if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
     if(D?.clubKerb&&clubCut(x,z,r.i))return true;
     if(D?.yiyunCourt&&yiyunCut(x,z,r.i))return true;
     if(D?.xiaofengCourt&&benchCut(x,z,r.i))return true;
@@ -998,10 +1004,17 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
   // Use the centre of a straight three-metre road ribbon segment. The
   // outside 59 cm of the inlet must lie on a single road triangle.
   if(span*1.075/3<=.59)return;
-  for(const side of [-1,1])for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
+  function* locations(side){
+    for(let d=residential&&side===1?28.5:19.5;d<r.len-16;d+=39){
+      if(!hillside||d>=561.45&&d<=790)yield d;
+    }
+    // Short breaks between the perpendicular bays on the 山泉居 side.
+    if(D?.breezeKerb&&r.i===20&&side===-1)yield* [907.5,961.5];
+  }
+  for(const side of [-1,1])for(const d of locations(side)){
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
-    if(hillside?d<561.45||d>790:Math.hypot(x,z)>1200||onGateApron(x,z))continue;
+    if(!hillside&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const X=x-nx*r.w/2,Z=z-nz*r.w/2;
     // Check the whole kerb span, including the parking cut on either end.
     if([-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;

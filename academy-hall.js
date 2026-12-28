@@ -273,12 +273,13 @@ function recreation(W,t){
     {fg:'#303745',fill:.8,glow:.52});
 }
 
-function classrooms(W,t){
+export function upperClassrooms(W,t,westOnly=false){
   const height=t.top-t.lo,step=(height-1)/t.floors;
   // Long window walls alternate with solid stair bays every ten metres.
-  for(const s of [-1,1])for(let i=0;i<8;i++){
+  for(const s of westOnly?[-1]:[-1,1])for(let i=0;i<8;i++){
     const x=s<0?277.2:335.4,z=-269+i*10;
     const {block,window}=facade(W,x,t.lo,z,s*Math.PI/2);
+    if(westOnly)block(0,-.54,.019,6,height+.51,.052,white);
     for(let j=0;j<t.floors;j++){
       const y=j*step;
       if(j)block(0,y-.62,.1,5.26,1.5,.19,teal);
@@ -366,7 +367,7 @@ function poolWing(W,t){
 
 export function makeAcademyHall(W){
   const top=i=>W.tops.find(t=>t.academy===i);
-  hall(W,top(5773));recreation(W,top(5774));classrooms(W,top(5776));
+  hall(W,top(5773));recreation(W,top(5774));upperClassrooms(W,top(5776));
   // Pale rectangular cap on the small wing beside the spectator stand.
   poolWing(W,top(5778));
   const h=top(5778)?.top;

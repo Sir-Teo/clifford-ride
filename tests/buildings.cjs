@@ -358,7 +358,7 @@ const path=require('node:path');
         ['breezeFrame',[-999,140,346],[-1008,116,262],false],
         ['breezeCourt',[-1045,114,406],[-1041,28,322],false],
         ['breezeSign',[-1107.5,W.ground(-1107.5,431)+1.7,431],[-1101.75,W.ground(-1101.75,426)+1,426.56],false],
-        ['breezeRainbow',[-1112,W.ground(-1112,437)+1.7,437],[-1119,W.ground(-1119,436)+1,436],false],
+        ['breezeRainbow',[-1124,W.ground(-1124,384)+1.7,384],[-1129.7,W.ground(-1129.7,389.86)+1,389.86],false],
         ['breezePool',[-1060,87,552],[-1123,31,511],false],
         ['breezeBridge',[-1105,35,516],[-1120,32,520],false],
         ['breezeNorth',[-1022,75,203],[-1034,74,253],false],

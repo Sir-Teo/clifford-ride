@@ -91,6 +91,6 @@ The table gives peak crossfall in the game, sampled every 25 cm along each secti
 | 倚湖街, 624 from 0 to 311 m | 22.57% | 3.14% |
 | Island access, 717 from 0 to 64 m | 13.95% | 6.03% |
 
-The street elevations are estimates. Compared with the previous game terrain, the largest change at the school is a 3.15 m cut. The eastern shore has up to 5.03 m of cut and 4.00 m of fill at individual grid points. The water, island and both occupied school terraces retain their earlier heights. The short island approach still climbs at up to 22.7% and the uphill branch at up to 19.9%. The terrain between the two school sites drops sharply.
+The street elevations are estimates. Compared with the previous game terrain, the largest change at the school is a 3.15 m cut. The eastern shore has up to 5.03 m of cut and 4.00 m of fill at individual grid points. The water, island and both occupied school terraces retain their earlier heights. The short island approach still climbs at up to 22.7% and the uphill branch at up to 19.1%. A [further pass on the turning head](east-court.md) spread the final rise over six more grid cells and reinstated four parallel cars on the wide uphill shoulder. The terrain between the two school sites drops sharply.
 
 Run `node --test tests/xueyuan-south.test.mjs tests/parking-grade.test.mjs tests/garden-row-frontage.test.mjs` to check the ground limits, road surfaces, parking, tyre support and villa steps. Inspect the shore facing north from (565, 621) and the upper court facing east from (757, 640).

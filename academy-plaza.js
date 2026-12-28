@@ -12,7 +12,7 @@ export function academyPlazaBlocked({x,z,k,s=1}){
     (x>=327-r&&x<=342&&z>=-166-r&&z<=-142+r);
 }
 
-function courtyard({patch,ground,cyl,rng,compact}){
+function courtyard({patch,ground,cyl,rng,compact,roads}){
   const rnd=rng(5777);
   // The approach road (409) sits 13 cm above the terrain. Cover the
   // narrow paths at 9 cm but leave the motor surface and its kerbs clear.
@@ -20,7 +20,12 @@ function courtyard({patch,ground,cyl,rng,compact}){
     const x=X-254,z=Z+190,disc=(u,v,r,c)=>{
       g.beginPath();g.arc(u,v,r,0,PI*2);g.fillStyle=c;g.fill();
     };
-    g.fillStyle='#888985';g.beginPath();g.ellipse(13,36,13.7,24,0,0,PI*2);g.fill();
+    g.save();g.beginPath();g.ellipse(13,36,13.7,24,0,0,PI*2);g.clip();
+    g.fillStyle='#9a9991';g.fillRect(0,11,27,50);
+    g.fillStyle='#635c5147';
+    for(let x=1;x<=27;x+=3.2)g.fillRect(x,11,.058,50);
+    for(let z=12;z<=60;z+=3.6)g.fillRect(0,z,27,.058);
+    g.restore();
     g.fillStyle='#627e41';g.beginPath();g.ellipse(14,35,3.7,12,0,0,PI*2);g.fill();
     g.save();g.translate(x,z);
     g.beginPath();g.arc(0,0,24.6,0,2*PI);g.moveTo(-27,-34);
@@ -60,6 +65,13 @@ function courtyard({patch,ground,cyl,rng,compact}){
       g.fillStyle=i%2?'#47312712':'#fff9e51a';g.fillRect(rnd()*66-31,rnd()*67-38,.085,.064);
     }
     g.restore();
+    // The courtyard and lane use different triangle spacings. At the
+    // bends the court can otherwise break through the sloping drive.
+    const lane=roads[409];
+    g.save();g.globalCompositeOperation='destination-out';g.strokeStyle='#000';
+    g.lineWidth=lane.w;g.lineJoin='round';g.beginPath();
+    lane.p.forEach(([x,z],i)=>i?g.lineTo(x-254,z+190):g.moveTo(x-254,z+190));
+    g.stroke();g.restore();
   },.116);
   jointLines(mesh);
   const y=ground(X,Z);

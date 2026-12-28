@@ -87,12 +87,12 @@ export function yiyunPlan(D){
   return {...D,items,yiyunCourt:{cars,paint}};
 }
 
-export function loopFleet(rows,flag){
+export function loopFleet(rows,flag,pos=yiyunPoint){
   const cars=[],paint=new Map();
   for(const [d,s,places] of rows)for(const [i,place] of places.entries()){
     if(!place)continue;
-    const a=d+(i+.5)*pitch,[x,z]=yiyunPoint(a,s*6.788);
-    const [u,v]=yiyunPoint(a+.1,s*6.788);
+    const a=d+(i+.5)*pitch,[x,z]=pos(a,s*6.788);
+    const [u,v]=pos(a+.1,s*6.788);
     const angle=Math.atan2(z-v,u-x)+(s<0?Math.PI:0)+(place[2]?Math.PI:0);
     const car=[Math.round(x*10),Math.round(z*10),4,Math.round(100*angle)];
     cars.push(car);

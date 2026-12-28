@@ -10,7 +10,7 @@ Open **Places** and choose a stop from the first tab. Distances are cumulative b
 |---:|---|---:|---:|---|
 | 0 | Clifford Avenue | 17 | 52.7 | Ride north along the avenue, keeping the palm median to the left. This pin marks the road itself. |
 | 1 | [Clifford Hospital](hospital.md) | 613 | 135.4 | Head east from the curved entrance and turn right to the near rim of the four-lobed fountain. |
-| 2 | [Clifford School](academy.md) | 192 | 55.0 | Turn left through the central bay of the white gate. Ease right onto the walk facing the circular lawn and Administration. |
+| 2 | [Clifford School](academy.md) | 192 | 53.8 | Steer between the two clipped hedges and through the central bay of the white gate. Follow the walk facing the circular lawn and Administration. |
 | 3 | [Main gate](gate-approach.md) | 8 | 59.3 | Ride south through the gateway onto the palm-lined avenue. |
 | 4 | [Clifford Lake](lake-walk.md) | 621 | 35.9 | Follow the bank to the **right**, then turn left between the white columns of the west lookout. Riding straight reaches the water. |
 | 5 | [Lakeview homes](hujing-evidence.md) | 667 | 40.7 | Ride west on 湖景十二街 and turn right to a garden gate. |

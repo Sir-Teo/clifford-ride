@@ -35,7 +35,7 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
     assert.ok(stops.includes(d));
     assert.ok(laneMarks(east,stops).some(([a,b,l,h])=>h-l>.15&&Math.abs(a-d)<4));
   }
-  assert.equal(bars,162);
+  assert.equal(bars,163);
   for(const r of [W.roads[333],W.roads[724]]){
     const ds=crossings.get(r);
     assert.ok(laneMarks(r,ds).some(([a,b,l,h])=>a>ds[1]-3.2&&b<ds[1]-2.6&&l<0&&h>0));
