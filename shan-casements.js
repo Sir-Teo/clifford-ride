@@ -22,7 +22,7 @@ function returnPanel(s,compact,side){
   });
 }
 
-function casement({block,quad},s,compact,side,floor){
+export function casement({block,quad},s,compact,side,floor){
   const [[x,z],[X,Z]]=returnPanel(s,compact,side);
   const len=Math.hypot(X-x,Z-z),u=(X-x)/len,v=(Z-z)/len;
   const hand=side*s.entry,span=Math.min(.558,len-.108),angle=.89*hand;

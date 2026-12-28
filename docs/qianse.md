@@ -22,4 +22,4 @@ The [west wall](../qianse-edge.js) follows road 580. Two recesses interrupt the 
 
 Compare the game views of the [scooter bay](../index.html#survey/98.7/-368/91/-2/65/2.42) and [lattice](../index.html#survey/98.7/-162/90/0/64/2.42).
 
-The [southern play terrace](../index.html#survey/103.2/36/93/2/58/2.42) follows the [view at the first street bend](https://map.baidu.com/@12616648.47,2611314.84,19z#panoid=09004800011705030937382229B&panotype=street&heading=90&pitch=0&l=19&tn=B_NORMAL_MAP). A lower green arch and taller cream arch share a paved landing. A separate staircase with metal rails rises to the north of the small seat, with a yellow bin at its foot. The spring, exact stair count and return at the top are inferred.
+The [southern play terrace](../index.html#survey/107.65/45.25/84/4/62/2.32) has a low stone seat under a tall cream arch, with a smaller green arch on either side. A yellow bin stands at the foot of the stair to the north. The [three camera views and position estimates](qianse-slide.md) document the slide, climbing frame, landing and planted edge. The exact stair count, upper return and the rocker spring are inferred.

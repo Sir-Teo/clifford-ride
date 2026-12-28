@@ -112,7 +112,10 @@ test('entrances reach their promenade, the angled road kerb or the central garde
     for(const u of [-1.37,0,1.37]){
       const v=s.edge(u),a=yuePoint(s,u,s.entry*s.sill),b=yuePoint(s,u,s.entry*v);
       assert.ok(v>s.sill+.65,label(s));
-      if(walk)near(seg(...b,...walk.p)[0],walk.width/2);
+      if(s.source===5458){
+        near(b[1],268.8);
+        assert.ok(b[0]>=-1297.68&&b[0]<=-1288.08);
+      }else if(walk)near(seg(...b,...walk.p)[0],walk.width/2);
       else if(s.row==='w3')near(W.roadGap(...b),0,.03);
       else near(b[1],s.row==='w5'?165.5:s.row==='court'?140:s.source===5446?151.5:160.5);
       for(const other of sites)if(s!==other&&Math.hypot(s.x-other.x,s.z-other.z)<v+23)

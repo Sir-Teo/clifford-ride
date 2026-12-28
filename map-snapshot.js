@@ -1,12 +1,14 @@
+import {eighthGrade} from './shan-eighth-plan.js';
 import {starGrade} from './shan-star-plan.js';
 import {horizonGrade} from './horizon-grade.js';
 import {pts,setSurface,grid as height} from './road-surface.js';
 
 export function restoreMap({D,roads,walks=[],footprints,layout,terrain,box,cause}){
-  const {h,grades,bend,star,...grid}=terrain;
+  const {h,grades,bend,star,eighth,...grid}=terrain;
   grid.H=Float32Array.from(h,v=>v/20);
   for(let i=0;i<grades.length;i+=2)grid.H[grades[i]]=grades[i+1];
   setSurface(grid,box,cause,roads[713]?.p);
+  if(eighth)grid.eighth=eighthGrade(height);
   if(star)grid.star=starGrade(height);
   if(bend)grid.bend=horizonGrade(height,roads[241].p);
   // Keep the exact road vertices. Distances are cheap to reconstruct locally.

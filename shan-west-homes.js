@@ -1,7 +1,7 @@
 // Street-facing ends of apartment blocks in 山泉居. Shared white
 // garden walls, rainwater pipes and service cabinets. The full model
 // already has a recessed utility stack and individual condensers.
-import {hasShanFront} from './shan-fronts.js';
+import {hasShanFront} from './shan-terrace.js';
 import {dquPlants} from './dqu-plants.js';
 import {hupanEnv} from './hupan-kit.js';
 import {fitYue,yuePoint} from './yue-site.js';

@@ -2,6 +2,9 @@
 // level. The upper bay is either enclosed or a recessed roof terrace.
 import {wallSeed} from './architecture.js';
 
+const rows=new Set(['w3','w4','w5','w6','w7','w8','w9','e1','e2','e3','e4','e5','e6','e7','e8']);
+export const hasShanFront=s=>rows.has(s.row);
+
 const deck=17.76,pitch=2.96;
 const render='#f3f0e9',coping='#d3cfc4',slab='#b3aea3',aluminium='#d7d9d4';
 const shade='#858781',iron='#585f5a',pale='#e6e4db';

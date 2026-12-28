@@ -11,6 +11,7 @@ import {obstructedParking} from '../parking-clearance.js';
 import {westPoint,westStation,westGaps,parkPoint,parkStation,parkCut,parkLift,parkClears,parkSurface,parkGaps,southParking} from '../horizon-parking.js';
 import {placeWestFinds} from '../finds.js';
 import {horizonLift} from '../horizon-west.js';
+import {northPoint,northStation,parkingGround} from '../horizon-north.js';
 import {parkVerge,chains} from '../horizon-verge.js';
 
 W.setData(raw);
@@ -73,17 +74,19 @@ test('the surveyed west shoulder fits both boundaries and follows road 241 at ev
   }
 });
 
-const bothRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars];
-test('all 34 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
-  const {cars,paint,westCars}=D.tianhuPark,blocked=obstructedParking(D.items),cut=W.kerbCuts([]);
+const bothRows=[...D.tianhuPark.cars,...D.tianhuPark.westCars,...D.tianhuPark.northCars];
+test('all 53 parallel cars, including their mirrors, fit the shoulder with the kerb removed',()=>{
+  const {cars,paint,westCars,northCars}=D.tianhuPark,blocked=obstructedParking(D.items),cut=W.kerbCuts([]);
   assert.equal(cars.length,12);
   assert.equal(westCars.length,22);
-  assert.equal(paint.size,34);
+  assert.equal(northCars.length,19);
+  assert.equal(paint.size,53);
   for(const car of bothRows){
     const [x,z,k,a]=car;
     assert.ok(k===4&&D.items.includes(car)&&paint.has(car));
     assert.ok(!blocked(x,z)&&!blocksTravelLane(x/10,z/10,roadH,a/100));
-    const [point,station]=cars.includes(car)?[parkPoint,parkStation]:[westPoint,westStation];
+    const [point,station]=cars.includes(car)?[parkPoint,parkStation]:
+      westCars.includes(car)?[westPoint,westStation]:[northPoint,northStation];
     const [s]=station(x/10,z/10);
     assert.ok(cut(...point(s,2.32),r,.1));
     corners(x/10,z/10,2.262,5.06,a/100,(x,z)=>{
@@ -145,7 +148,8 @@ test('the lowered walk reaches all three lobbies and eight garden paths without 
 });
 
 test('the paved triangles, cart, lanterns and garden edge stay off the riding lane and within Tianhu',()=>{
-  let south=0,west=0,obstacles=0;
+  const bed=parkingGround(W.ground);
+  let south=0,west=0,north=0,obstacles=0;
   function clear(x,z){
     inside(x,z);
     assert.ok(W.roadGap(x,z)>.19);
@@ -155,14 +159,14 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
     }
   }
   const buf=m=>({quad(a,b,c,d,n){
-    if(a[2]<385)west++;else south++;
+    if(a[2]<325&&a[0]>1338)north++;else if(a[2]<385)west++;else south++;
     for(const [x,y,z] of [a,b,c,d]){
       inside(x,z);
       assert.ok(Number.isFinite(y)&&n.every(Number.isFinite));
     }
     if(m==='lane'){
       const [x,y,z]=a.map((v,i)=>(v+b[i]+c[i]+d[i])/4);
-      assert.ok(Math.abs(y-W.ground(x,z)-parkLift(x,z))<.025);
+      assert.ok(Math.abs(y-bed(x,z)-parkLift(x,z))<.025);
     }
   }});
   parkSurface({buf,ground:W.ground});
@@ -183,6 +187,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
     if(k===5)corners(x,z,.8,1.9,s,clear);
   }
   assert.ok(south>1000&&south<1900,south);
+  assert.ok(north>1300&&north<2100,north);
   assert.ok(west>2000&&west<3600,west);
 });
 

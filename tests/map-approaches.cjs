@@ -13,7 +13,9 @@ const paths=[
   [4,[278,741],[279,746],[276,765.7],[279,768.35],[283,768.35]],
   [5,[-38,511.4],[-41,508.7]],
   [6,[727,782.4],[733.1,796.7],[736.2,811],[736.9,827],[735.5,831]],
-  [7,[1396,269.6],[1390,269],[1381,262.5],[1319,197.8],[1309,197],[1307,206]],
+  // The old U-turn aimed through the uphill row of parked cars. Use
+  // the downhill side to set up a walking-speed turn in the road.
+  [7,[1402.16,277.99],[1402.09,274.56],[1396.41,272.58],[1390.67,269.78],[1381,262.5],[1319,197.8],[1309,197],[1307,206]],
   [8,[305,-607.7],[300.5,-609],[300.2,-616]],
   [9,[941,-291.2],[937,-294]],
   [10,[-688,-119],[-688,-60],[-699,-51],[-703,-40],[-699,-30],[-689,-24]],
@@ -102,6 +104,7 @@ async function review(browser,quality){
         // Allow for residual steering as the handlebars spring back.
         const err=angle-v*Math.tan(st)*.14/1.12;
         let speed=Math.min(4,Math.abs(angle)>.31?1.8:4,d<6?2.25:4);
+        if(i===7&&stage<3)speed=Math.min(speed,.87);
         if(last)speed=Math.min(speed,d<.45?0:Math.sqrt(7*(d-.25)));
         keys((speed>v+.04?'w':speed<v-.18?'s':'')+(err>.012?'d':err<-.012?'a':''));
         tick(.05);driven+=Math.hypot(b.x-x,b.z-z);

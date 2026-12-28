@@ -31,6 +31,9 @@ export function shanGardens(sites,roads,items){
     if(t.k!==2)continue;
     if(t.x> -1203&&t.x< -1202&&t.z>250&&t.z<251)t.x-=.63;
     if(t.x> -1201&&t.x< -1200&&t.z>341&&t.z<343)t.x-=1.16;
+    // Four plants beside the 三街 shade now face the outer rail.
+    if(t.x> -1179.6&&t.x< -1175&&t.z>44.8&&t.z<45.4)t.z-=4.18;
+    if(t.x> -1174.35&&t.x< -1174.05&&t.z>42.9&&t.z<43.5)t.z-=2.34;
     // Three east corner hedges wrap onto the inside of the tiled returns.
     if(t.x> -1177&&t.x< -1176&&t.z> -29&&t.z< -27)t.x+=.93;
     if(t.x> -1180&&t.x< -1179&&t.z>63&&t.z<64)t.x+=1.03;

@@ -2,6 +2,7 @@
 // south gate. Both shoulders use the mapped road station and measure
 // offsets towards the garden fence. See docs/horizon-parking.md.
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
+import {northFit,northPlaces,north,northStation,northFloor} from './horizon-north.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -66,14 +67,14 @@ const westPlaces=[
 export const westGaps=[[110.86,118.39],[122.31,124.44],[140.46,148.12],[176.76,184.34]];
 const south={frame,point:parkPoint,rows:parallelRows,gaps:parkGaps,walkStart:259.36,walkEnd:357.36};
 const west={frame:westFrame,point:westPoint,rows:westRows,gaps:westGaps,walkStart:80.27,walkEnd:207.21};
-const profile=s=>s<222?west:south;
-const station=(x,z)=>z<385?westStation(x,z):parkStation(x,z);
+const profile=s=>s<222?west:s>500?north:south;
+const station=(x,z)=>z<325&&x>1338?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
 
 export function parkLift(x,z){
   const p=station(x,z);
   if(!p)return 0;
   const [s,t]=p,{rows,gaps,walkStart,walkEnd}=profile(s);
-  if(t<=-2.256&&t>=-3.586&&s>=walkStart&&s<=walkEnd){
+  if(gaps&&t<=-2.256&&t>=-3.586&&s>=walkStart&&s<=walkEnd){
     if(s>=breakStart&&s<=breakEnd)return 0;
     if(gaps.some(([a,b])=>s>=a&&s<=b))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
     return t>=-2.474?.211:.191;
@@ -86,7 +87,7 @@ export function parkCut(x,z,i){
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
-  if(t<0)return t>=-2.75&&s>=walkStart-.22&&s<=walkEnd+.18;
+  if(t<0)return walkStart!=null&&t>=-2.75&&s>=walkStart-.22&&s<=walkEnd+.18;
   return t>1.96&&t<2.75&&rows.some(([a,b])=>s>=a&&s<=b);
 }
 export function parkClears({x,z,k}){
@@ -95,14 +96,14 @@ export function parkClears({x,z,k}){
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
-  if(t<0)return t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
+  if(t<0)return walkStart!=null&&t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
   return t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
 }
 
 export function southParking(D){
   const r=D.roads[241];
   if(!D.shore?.north||D.tianhuPark||r?.[4]!=='祈福天湖一街'||r[1]!==4.6||
-    r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
+    !northFit(r[5])||r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
     r[5].slice(10,34).join()!==westRoute.flat().map(v=>Math.round(v*10)).join())return D;
   const paint=new Map();
   function vehicle([s,c,parkModel,t=3.72]){
@@ -113,20 +114,22 @@ export function southParking(D){
     paint.set(row,{parkModel,c});
     return row;
   }
-  const cars=places.map(vehicle),westCars=westPlaces.map(vehicle);
-  const items=D.items.filter(([x,z,k])=>k>1||!parkClears({x:x/10,z:z/10,k})).concat(cars,westCars);
-  return {...D,items,tianhuPark:{cars,westCars,paint}};
+  const cars=places.map(vehicle),westCars=westPlaces.map(vehicle),northCars=northPlaces.map(vehicle);
+  const items=D.items.filter(([x,z,k])=>k>1||!parkClears({x:x/10,z:z/10,k})).concat(cars,westCars,northCars);
+  return {...D,items,tianhuPark:{cars,westCars,northCars,paint}};
 }
 
 export function parkSurface(W){
   strips(W,south);
   strips(W,west);
+  strips(W,north);
 }
 function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
   const parkPoint=(s,t)=>frame.point(s,-t);
   const pt=(s,t,h)=>{
     const [x,z]=parkPoint(s,t);
-    return [x,ground(x,z)+h,z];
+    const y=frame===north.frame?northFloor(ground,s,t):ground(x,z);
+    return [x,y+h,z];
   };
   // Break the mesh at each bend, sharing the same mitre on both sides.
   function ribbon(a,b,t,T,h,H,m,c){
@@ -179,6 +182,7 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd}){
     edge(a,b,-2.256,.211);
     edge(a,b,-3.586,.191);
   }
+  if(!gaps)return;
   let s=walkStart;
   for(const [a,b] of gaps){
     walk(s,a);

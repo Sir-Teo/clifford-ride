@@ -8,6 +8,7 @@ import {zebraCrossings} from '../tactile.js';
 import {yuxiuCars} from '../yuxiu-parking.js';
 import {parking} from '../yuxiu-drive.js';
 import {carLow,parkedCarSilhouette} from '../models.js';
+import {parkingGround} from '../horizon-north.js';
 import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../'+name+'.json',import.meta.url)));
@@ -106,6 +107,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   const scene=new T.Scene();
   for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
+  const bed=fitted?parkingGround(W.ground):W.ground;
   const surface=(x,z)=>{
     let y=0,p=0;
     for(const [a,b,r] of roadH.get(x,z)){
@@ -117,7 +119,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   };
   const o=instances(carsHere,surface),original=o.m.slice();
   const start=performance.now();
-  poseParkedCars(o,cars,scene,W.mats,W.ground);
+  poseParkedCars(o,cars,scene,W.mats,bed);
   const elapsed=performance.now()-start;
   const far=treadCentres(parkedCarSilhouette());
   assert(far.every(point=>Math.abs(point.y)<1e-6));
@@ -137,7 +139,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
         X.push(p.x);Y.push(p.y);Z.push(p.z);
       }
     }
-    const H=parkingHeights(X,Z,scene,W.mats,W.ground);
+    const H=parkingHeights(X,Z,scene,W.mats,bed);
     const errors=[[],[],[]];
     Y.forEach((y,i)=>errors[Math.floor(i/4)%3].push(Math.abs(y-H[i])));
     return errors.map(gaps=>{
@@ -163,8 +165,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   assert.ok(!carsHere.some(t=>t.x===252.4&&t.z===93));
   // The re-aligned 五街 centreline excludes three templates here.
   // The garden pass removes the other twelve along with the bay pads.
-  // Twelve more parked cars along the south side of 祈福天湖一街.
-  assert.equal(carsHere.length,fitted?7533:7509);
+  // 祈福天湖一街 adds 12 south, 22 west and 19 north of the garden.
+  assert.equal(carsHere.length,fitted?7552:7509);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

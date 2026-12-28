@@ -15,7 +15,7 @@ Open **Places** and choose a stop from the first tab. Distances are cumulative b
 | 4 | [Clifford Lake](lake-walk.md) | 621 | 35.9 | Follow the bank to the **right**, then turn left between the white columns of the west lookout. Riding straight reaches the water. |
 | 5 | [Lakeview homes](hujing-evidence.md) | 667 | 40.7 | Ride west on 湖景十二街 and turn right to a garden gate. |
 | 6 | [Lakeside towers](yihu-road.md) | 19 | 62.9 | Follow the 倚湖路 bend along the residential row. Keep clear of the van on the right. The test ends on the street beside the parking bays. |
-| 7 | [Hilltop towers](tianhu.md) | 241 | 133.6 | Turn around on 天湖一街, head northwest and turn south into the drive facing the glass doors. Check the Tianhu label at the north entrance. |
+| 7 | [Hilltop towers](tianhu.md) | 241 | 148.7 | Turn at walking speed on the roadway beside the [north parking row](horizon-north.md), head northwest and turn south into the drive facing the glass doors. Check the Tianhu label at the north entrance. |
 | 8 | [Mall and towers](wonderland-food.md) | 568 | 126.2 | Pass under the footbridge, go west to the gap in the stone bollards and turn right toward the 72街 doors. |
 | 9 | [Zone A villas](aqu-evidence.md) | 703 | 51.6 | Follow 福祥九街 west and turn right to a gated front garden. |
 | 10 | [Clifford Estates School](estates-school.md) | 20 | 120.0 | Turn south off 晋福路. Pass the circular garden on its west side to reach the General Building forecourt. |

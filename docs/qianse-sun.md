@@ -2,7 +2,7 @@
 
 [View from the street](../index.html#survey/110.84/67.16/98/8/59/2.32) · [Look up the steps](../index.html#survey/115.5/68.31/90/7/70/2.32) · [Upper landing](../index.html#survey/118.25/68.38/90/9/72/2.4)
 
-Follow 绿怡东路 south from the [playhouse pair](qianse.md) past the zebra. The higher tiled bed and the black five-globe lamp frame a second play installation. The staircase and terrace sit on the east side of the road opposite 绿怡一街, behind the estate entrances and more than 400 m from the surveyed boundary. The palm and mirror at the [绿怡南路 junction](luyi-shade.md) are just beyond the last planter.
+Follow 绿怡东路 south from the [three play arches](qianse-slide.md) past the zebra. The higher tiled bed and the black five-globe lamp frame a second play installation. The staircase and terrace sit on the east side of the road opposite 绿怡一街, behind the estate entrances and more than 400 m from the surveyed boundary. The palm and mirror at the [绿怡南路 junction](luyi-shade.md) are just beyond the last planter.
 
 ## Evidence
 

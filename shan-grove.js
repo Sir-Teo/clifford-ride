@@ -1,4 +1,5 @@
-import {bank,deckY,strips,turn} from './shan-grove-plan.js';
+import {eighthPanel,eighthShade} from './shan-eighth.js';
+import {bank,deckY,strips,turn,eighthTurn} from './shan-grove-plan.js';
 
 const slate='#a7a7a1',sand='#dbc39d',brass='#bb9c74',edge='#baae9b';
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -36,8 +37,7 @@ function path({at,quad,mats},p,grey){
     }
   }
 }
-function landing({at,quad}){
-  const [x,z,X,Z]=turn;
+function landing({at,quad},[x,z,X,Z]){
   for(let j=0;j<5;j++)for(let i=0;i<5;i++){
     const point=(u,v)=>at(lerp(x,X,(i+u)/5),lerp(z,Z,(j+v)/5));
     quad('pave',[point(0,0),point(0,1),point(1,1),point(1,0)],i===2||j===2?brass:'#d7c5a6');
@@ -83,6 +83,7 @@ function steps({at,box,quad,walls}){
 }
 
 export function grovePlants(list){
+  eighthShade(list);
   for(const [j,[x,z]] of [[-1300.8,168.5],[-1298.63,172],[-1300.74,176.8]].entries())
     list.push({x,z,s:1.06+.1*j,k:1,y:deckY+.008,azimuth:.65*j,stretch:1.05,c:[1,.99,.88]});
   for(let i=0;i<10;i++)list.push({x:-1297.04,z:166.79+i*1.32,k:2,s:.78+.08*Math.sin(i*5),
@@ -101,7 +102,9 @@ export function grovePlants(list){
 }
 
 export function makeGrove(k){
-  strips.forEach((p,i)=>path(k,p,i===2));
-  landing(k);
+  strips.forEach((p,i)=>path(k,p,i===2||i===4));
+  landing(k,turn);
+  landing(k,eighthTurn);
+  eighthPanel(k);
   steps(k);
 }

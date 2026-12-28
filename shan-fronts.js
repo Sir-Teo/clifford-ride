@@ -1,16 +1,15 @@
-// Long apartment faces along the western promenades, 山泉居.
+// Long apartment faces along the residential promenades, 山泉居.
 // See docs/shan-fronts.md for source photographs and limits on placement.
 import {southWindows} from './shan-casements.js';
 import {guardMaterial} from './yue-crescent.js';
 import {hupanEnv} from './hupan-kit.js';
 import {fitYue,yueApproach,yuePoint} from './yue-site.js';
-import {shanTerrace} from './shan-terrace.js';
+import {eastApartments} from './shan-east-bays.js';
+import {shanTerrace,hasShanFront} from './shan-terrace.js';
 import {dquPlants} from './dqu-plants.js';
 
 const pitch=2.96,deck=pitch*6;
 const chalk='#f3f1e8',rim='#bebdb6',metal='#e1e1db',stone='#b8b1a2';
-const rows=new Set(['w3','w4','w5','w6','w7','w8','w9']);
-export const hasShanFront=s=>rows.has(s.row);
 const railUV=w=>[[0,0],[w,0],[w,1],[0,1]];
 
 // Match the three chords of the compact corner windows. Above the sixth
@@ -182,7 +181,8 @@ export function shanFront(local,s,compact=false){
     entrance(local,s);
     garden(local,s);
   }
-  if(s.row>='w6')southWindows(local,s,compact);
+  if(s.row.startsWith('e'))eastApartments(local,s,compact);
+  else if(s.row>='w6')southWindows(local,s,compact);
   for(const sign of [-1,1]){
     balconies(local,s,sign,compact);
     if((s.index+sign)%3===0)lowerShade(local,s,s.index%2?1:-1,sign,compact);

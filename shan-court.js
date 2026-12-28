@@ -47,7 +47,7 @@ const kerb=z=>Math.max(-1176.45,-1175.68-(z-160.5)*1.1/6.5);
 
 export function shanCourtBlocked({x,z,k,s=1}){
   if(groveBlocked({x,z,k,s})||southBlocked(x,z,k,s))return true;
-  if(x< -1345||x> -1169||z<97||z>230)return false;
+  if(x< -1345||x> -1169||z<97||z>277)return false;
   // Keep mature crowns over the paving, but leave the walk clear at
   // trunk height. Do not cut through to parking on the outer drive.
   const m=k===4?3.4:k===2?s:k===0||k===1?.46*s:.42;

@@ -178,7 +178,7 @@ function family(g,w,h){
 export function sunGarden(W){
   if(!W.D?.equ||!southRow(W.roads))return [];
   const {ground,box,sign,cyl,solid}=W;
-  for(const [a,b,t,d] of [[42.39,48.5,.813,1.16],[48.5,64.2,.813,1.16],
+  for(const [a,b,t,d] of [[39.03,42.706,.813,.998],[45.493,48.5,.813,1.16],[48.5,64.2,.813,1.16],
     [64.2,Z-half,2.17,1.58],[Z+half,73.83,2.17,1.58],[73.83,77.78,.85,1.16]])
     plantedWall(W,a,b,t,d);
   stairs(W);alphabet(W);
@@ -198,7 +198,7 @@ export function sunGarden(W){
     for(let i=0;i<3;i++)items.push({x:119.35+1.41*i,z:Z+side*(3.37-.273*i),
       y:28.161,k:2,s:1.07+.15*i,c:[.59,.74,.61]});
   }
-  for(const Z of [44.8,48.1,53.1,59.6,62.78,65.64,71.64,75.61]){
+  for(const Z of [47.58,51.09,54.61,59.6,62.78,65.64,71.64,75.61]){
     const X=eastKerb(Z)+1.16;
     items.push({x:X,z:Z,y:ground(X,Z)+(Z>64&&Z<74?2.04:.72),k:1,s:.76+.057*Math.sin(Z)});
   }
@@ -208,6 +208,14 @@ export function sunGarden(W){
 export function sunPlants(items,ground){
   for(const t of items){
     if(t.k>2||t.z<42.39||t.z>77.79||t.x<110||t.x>125)continue;
+    // The lateral view places the play frame here on the higher court.
+    if(t.k===0&&t.z<52){
+      if(t.z===42.5){t.x=128.43;t.z=36.74}
+      else if(t.z===43.5){t.x=123.19;t.z=36.55}
+      else {t.x=t.x<115?118.67:123.62;t.z=54.51}
+      continue;
+    }
+    if(t.k===2&&t.z<45.49)t.z=42.17;
     const x=eastKerb(t.z);
     if(t.k===2){
       if(t.z>Z-half&&t.z<Z+half)t.z=66.16;

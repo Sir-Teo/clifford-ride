@@ -23,3 +23,5 @@ Six street-facing apartment ends share the [service details](../shan-west-homes.
 The [parking layout](../shan-parking.js) adds 43 perpendicular bays with 32 cars among the gaps. The photographs establish the direction and grouping. Precise spacing, occupancy, models, facing and paint are estimates. The parking groups now share the [grass blocks and white inserts](shan-pavers.md) visible between the cars.
 
 The real paths curve in places. The game uses straight 3.2 m corridors between the buildings, with edges flared to meet the kerbs. Four steel posts per walk leave two riding lines through each mouth. Their counts and spacing are approximate. Both profiles use the same slope, fan, entrance levels and collision segments. The present terrain reaches about 13% along 八街. The photographs do not verify that grade. Test rides followed the five walks and six apartment links both ways at 0.65 m right of centre in each graphics mode.
+
+See the [east-facing walks and apartment fronts](shan-east-bays.md) for the extra service frontage south of 五街, the glazed corners in the wider recesses and the private shade behind 三街.

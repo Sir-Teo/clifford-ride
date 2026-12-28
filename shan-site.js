@@ -1,3 +1,4 @@
+import {square} from './shan-eighth-plan.js';
 import {fifthZ} from './shan-fifth-plan.js';
 import {noticeRing} from './shan-notices.js';
 // 山泉居. Index each pair by the centre of its straight roof core.
@@ -57,7 +58,8 @@ function link(s){
   const line=shanWalks.find(w=>[w.up,w.down].includes(s.row));
   const bridge=s.source===5446;
   const entry=line?(s.row===line.up?1:-1):['w5','court'].includes(s.row)?-1:1;
-  const target=line?line.z-entry*line.width/2:
+  // The short south entrance meets the square, before the narrow path.
+  const target=s.source===5458?square[3]:line?line.z-entry*line.width/2:
     s.row==='w5'?165.5:s.row==='court'?140:bridge?151.5:160.5;
   function edge(u){
     if(s.row==='w3'){

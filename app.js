@@ -29,6 +29,8 @@ import {yiyunStreet} from './yiyun-street.js';
 import {northClear,northLift} from './yihu-north-plan.js';
 import {yihuNorth} from './yihu-north.js';
 import {xiaofengStreet} from './xiaofeng-street.js';
+import {northBank} from './horizon-bank.js';
+import {parkingGround} from './horizon-north.js';
 import {parkClears,parkLift as tianhuParkingLift} from './horizon-parking.js';
 import {driveFloor,onDrive} from './horizon-drive.js';
 import {westCourt,arbourFloor} from './horizon-court.js';
@@ -843,7 +845,7 @@ if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
 if(D.tianhuPark){
   const site=compactSite(S);
-  eastGarden.push(...parkVerge(site),...westCourt(site));
+  eastGarden.push(...parkVerge(site),...westCourt(site),...northBank(site));
 }
 if(D.yiyunCourt)eastGarden.push(...yiyunStreet(compactSite(S)));
 if(D.xiaofengCourt)eastGarden.push(...xiaofengStreet(compactSite(S)));
@@ -879,6 +881,7 @@ const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
+const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
@@ -897,7 +900,7 @@ const surf=(x,z)=>{
   if(D.breezeKerb){const h=loopLift(x,z);if(h)return ground(x,z)+h}
   if(D.clubKerb){const h=clubLift(x,z);if(h)return ground(x,z)+h}
   if(D.tianhuPark){
-    const h=tianhuParkingLift(x,z);if(h)return ground(x,z)+h;
+    const h=tianhuParkingLift(x,z);if(h)return parkingBed(x,z)+h;
     const y=driveFloor(x,z,ground)??arbourFloor(x,z,ground);
     if(y!=null)return y;
   }
@@ -1276,7 +1279,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,ground,CARS.trim?by[5]:null);
+  poseParkedCars(o,CARS.cars,S,W.mats,parkingBed,CARS.trim?by[5]:null);
   layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
   // Custom vehicles use the measured wheel planes through the close
   // and middle ranges. Only the overhead/distant layer is shared.

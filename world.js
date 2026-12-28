@@ -1,3 +1,4 @@
+import {eighthGrade} from './shan-eighth-plan.js';
 import {starGrade,starLanding} from './shan-star-plan.js';
 import {stepCut} from './shan-steps-plan.js';
 import {fifthPaving} from './shan-fifth.js';
@@ -208,6 +209,7 @@ export {clamp,ground,pts,at};
 import {jinshanBank} from './jinshan-bank.js';
 import {mergeGrade,reservoirShelf} from './jinshan-cut.js';
 import {hongfuRoute} from './hongfu-route.js';
+import {northCuts} from './horizon-north.js';
 import {driveCut} from './horizon-drive.js';
 import {garageRing} from './yihu-garage-plan.js';
 import {cutRamps,overCut} from './hongfu-cut.js';
@@ -311,7 +313,11 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
-  if(D.shan){starLanding(terr,box);terr.star=starGrade(grid)}
+  if(D.shan){
+    starLanding(terr,box);
+    terr.star=starGrade(grid);
+    terr.eighth=eighthGrade(grid);
+  }
   if(D.yuxiu?.school)schoolTerrain(terr,grid);
   else if(D.springApproach){
     // Uncover the school pavement beside the raised athletic field.
@@ -779,10 +785,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -819,7 +825,7 @@ export function shadeRoots(terrain,items){
 export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
-  if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut);
+  if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut,...(D.tianhuPark?northCuts:[]));
   if(compact)compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);

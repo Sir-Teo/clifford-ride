@@ -1,32 +1,74 @@
 // The south end of 千色园, beside the bend into 绿怡一街. The play
 // surface is level above the footway. The connecting steps face west.
 import {playhouses} from './luyi-playhouses.js';
-const x0=111.62,x1=120.28,z0=32.86,z1=42.39,y=26.794;
-const rise=.167,tread=.342,entry=40.75;
+import {playSlide} from './qianse-slide.js';
+const x0=111.62,x1=120.28,z0=32.86,z1=51.94,y=26.794;
+const east=127.67,turn=41.06,corner=45.477;
+const west=z=>x0+Math.max(0,z-corner)*.377;
+const rise=.167,tread=.342,entry=44.1;
 export function playFloor(x,z){
-  if(x>x1||z>z1)return;
+  if(x>(z<turn?x1:east)||z>z1)return;
   if(z<z0){
     if(z>=27.86&&z<29.607&&x>=112.1925&&x<=118.8)return y+2.018;
     if(x>=112.1925&&x<=114.1475&&z>=29.607)
       return y+.208+.181*Math.min(10,Math.floor((32.973-z)/.306));
     return;
   }
-  if(x>=x0)return y;
+  if(x>=west(z))return y;
   if(x<x0-3*tread||Math.abs(z-entry)>1.377)return;
   return y-rise*Math.ceil((x0-x)/tread);
 }
-export function playTerrace({box,solid,cyl,ball,beam,V,ground,walls,buf,lin}){
-  const site={box,solid,buf,lin};
+export function playTerrace(W){
+  const {box,solid,cyl,ball,beam,V,ground,walls,buf}=W;
   const cream='#dfd8c2',metal='#868579',grey='#a2947d';
-  box('pave',(x0+x1)/2,y-1,(z0+z1)/2,x1-x0,1,z1-z0,[1.26,1.13,1.01]);
-  playhouses(site,114.913,y,37.948,-Math.PI/2);
+  box('pave',(x0+x1)/2,y-1,(z0+turn)/2,x1-x0,1,turn-z0,[1.26,1.13,1.01]);
+  box('pave',(x0+east)/2,y-.955,(corner+turn)/2,east-x0,.955,corner-turn,[1.26,1.13,1.01]);
+  // Follow the outside of the planted return to the zebra.
+  const court=buf('pave',119,48),point=z=>[west(z),y,z],uv=[[0,0],[0,1],[1,1],[1,0]];
+  const P=[point(corner),point(z1),[east,y,z1],[east,y,corner]];
+  court.quad(...P,[0,1,0],P.map(([x,,z])=>[x*.204,z*.204]),[1.24,1.13,1.01]);
+  for(let i=0;i<3;i++){
+    const [x,,z]=P[i],[X,,Z]=P[i+1],d=Math.hypot(X-x,Z-z);
+    const strip=i===0?buf('parkTiles',x,z):court;
+    const tile=[[0,0],[d*.374,0],[d*.374,1],[0,1]];
+    strip.quad([x,y-1,z],[X,y-1,Z],P[i+1],P[i],[(z-Z)/d,0,(X-x)/d],tile,[.97,.95,.91]);
+  }
+  // The rounded light paving edge is visible below the bin in the
+  // side views. Keep the approach flush, including the sides of the seat.
+  const trim=buf('plain',117.25,44.8);
+  for(let i=0;i<24;i++){
+    const at=(j,d)=>{
+      const a=Math.PI*(j/24-.5);
+      return [119.12-(3.86+d)*Math.cos(a),y+.009,44.8+(4.35+d)*Math.sin(a)];
+    };
+    trim.quad(at(i,0),at(i,.11),at(i+1,.11),at(i+1,0),[0,1,0],uv,[.426,.359,.29]);
+  }
+  // Leave the rise at the top of the approach paved like the two
+  // visible risers, including the lip where the level terrace begins.
+  box('plain',x0,y-.174,entry,.036,.176,2.754,cream);
+  playhouses(W,117.25,y,43.75,-Math.PI/2,true);
+  playSlide(W);
+  // The middle portal shelters a low stone seat. The green bays
+  // either side are open, with six square flags along the front.
+  box('plain',117.25,y+.384,44.8,.486,.113,1.41,'#d4c8b2');
+  for(const z of [44.303,45.297])box('plain',117.25,y,z,.338,.388,.176,'#ad9e89');
+  solid(117.25,44.8,.49,1.41);
+  for(let i=0;i<6;i++)box('plain',115.733,y,43.779+.407*i,.564,.022,.386,'#c7bba1');
+  // Yellow three-panel board beside the blue litter bin. The face is
+  // overexposed and carries no readable lettering in these views.
+  for(const z of [48.94,49.98])cyl('metal',116.17,y,z,.028,1.961,'#45514b',8);
+  for(let i=0;i<3;i++){
+    box('metal',116.17,y+.45+i*.503,49.46,.067,.477,1.032,'#54605a');
+    box('plain',116.13,y+.485+i*.503,49.46,.027,.411,.948,'#edce6b');
+  }
+  solid(116.17,49.46,.09,1.112);
   for(let i=1;i<=3;i++){
     const x=x0-(i-.5)*tread;
     box('plain',x,y-.967,entry,tread,.967-i*rise,2.754,cream);
     box('plain',x-.14,y-i*rise,entry,.067,.013,2.749,grey);
   }
   // Keep the planting beds distinct from the path through the arches.
-  walls.push([x0,z0,x0,entry-1.36],[x0,entry+1.36,x0,z1],[114.1475,z0,x1,z0]);
+  walls.push([x0,z0,x0,entry-1.377],[x0,corner,west(z1),z1],[114.1475,z0,x1,z0]);
   for(const [z,h] of [[z0+.23,2.9],[z0+.4,2.67]]){
     box('plain',117.21,y-.22,z,6.14,h,.32,'#9a9686');
   }
@@ -51,7 +93,12 @@ export function playTerrace({box,solid,cyl,ball,beam,V,ground,walls,buf,lin}){
   box('hedge',116.39,y+2.018,27.914,5.44,.892,.67,[.82,.87,.57]);
   walls.push([112.19,27.86,118.8,27.86],[118.8,27.86,118.8,29.607],
     [118.8,29.607,114.14,29.607],[112.19,27.86,112.19,29.607],
-    [x1,z0,x1,z1],[x0,z1,x1,z1]);
+    [x1,z0,x1,turn],[x1,turn,east,turn],[east,turn,east,z1],[west(z1),z1,east,z1]);
+  // A visible border follows the low edge, including the return
+  // behind the climbing frame. Leave a clear run beyond the chute.
+  for(const [x,z,w,d] of [[x1,37,.22,8.26],[123.975,turn,7.39,.22],
+    [east,46.50,.22,10.88],[120.86,z1,13.62,.22]])
+    box('hedge',x,y-.26,z,w,.747,d,[.62,.87,.68]);
   for(const z of [27.89,29.56]){
     for(let i=0;i<(z<28?6:4);i++)cyl('metal',118.74-i*1.29,y+2.018,z,.032,1.013,metal,8);
     for(const h of [2.39,2.71,3.014])
@@ -69,17 +116,17 @@ export function playTerrace({box,solid,cyl,ball,beam,V,ground,walls,buf,lin}){
   for(const s of [-1,1])ball('metal',x+s*.148,y+1,z-.552,.026,'#202327');
   box('metal',x,y+.824,z-.288,.539,.049,.047,'#433e3a');
   solid(x,z-.12,.56,1.147);
-  for(const [x,z,colour] of [[111.79,33.18,'#cb942d'],[112.35,42.01,'#295089']]){
+  for(const [x,z,colour] of [[111.79,33.18,'#cb942d'],[116.77,48.41,'#295089']]){
     cyl('white',x,y,z,.194,.59,colour);
     cyl('white',x,y+.59,z,.17,.145,'#222b28');
     cyl('white',x,y+.735,z,.267,.152,colour,12,.085);
     solid(x,z,.43,.43);
   }
-  const palmX=108.961,palmZ=38.82;
+  const palmX=111.453,palmZ=42.36;
   for(let i=0;i<4;i++){
     const z=33.65+i*1.446;
     box('hedge',110.66,ground(110.66,z)-.21,z,1.946,.86,1.45,[.82,1,.74]);
   }
-  return [{k:1,x:palmX,z:palmZ,s:1.16},{k:1,x:116.78,z:41.737,s:.89,y},
-    {k:2,x:palmX+.32,z:palmZ-.72,y:ground(palmX,palmZ)+.19,s:.93,c:[.76,1.1,.76]}];
+  return [{k:1,x:palmX,z:palmZ,s:1.06,y},{k:1,x:110.82,z:36.87,s:.89,y},
+    {k:2,x:palmX+.32,z:palmZ-.72,y,s:.93,c:[.76,1.1,.76]}];
 }
