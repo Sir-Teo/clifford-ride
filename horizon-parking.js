@@ -4,6 +4,7 @@
 import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
+import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
 import {kerbFrame} from './kerb-frame.js';
 
 const axis=[[1261.5,383.5],[1268.3,393],[1276.9,400.9],[1286.9,406.9],[1336.8,424.3],
@@ -68,10 +69,19 @@ const westPlaces=[
 export const westGaps=[[110.86,118.39],[122.31,124.44],[140.46,148.12],[176.76,184.34]];
 const south={frame,point:parkPoint,rows:parallelRows,gaps:parkGaps,walkStart:259.36,walkEnd:357.36};
 const west={frame:westFrame,point:westPoint,rows:westRows,gaps:westGaps,walkStart:80.27,walkEnd:207.21};
-const profile=s=>s<222?west:s>500?north:south;
-const station=(x,z)=>z<330&&x>1324?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
+const profile=s=>s<222?west:s>=536.37?north:s>485?verge:south;
+const parkingStation=(x,z)=>z<330&&x>1324?northStation(x,z):z<385?westStation(x,z):parkStation(x,z);
+function station(x,z){
+  const q=vergeStation(x,z);
+  if(q)return [q[0],-q[1]];
+  return parkingStation(x,z);
+}
 
 export function parkLift(x,z,ground){
+  if(ground&&x>1455&&x<1483&&z>335&&z<367){
+    const h=pergolaLift(x,z,ground);
+    if(h)return h;
+  }
   const p=station(x,z);
   if(!p)return 0;
   const [s,t]=p,{rows,gaps,walkStart,walkEnd,inner=-3.586}=profile(s);
@@ -83,7 +93,10 @@ export function parkLift(x,z,ground){
   }
   if(gaps&&t<=-2.256&&t>=inner&&s>=walkStart&&s<=walkEnd){
     if(s>=breakStart&&s<=breakEnd)return 0;
-    if(gaps.some(([a,b])=>s>=a&&s<=b))return t>=-2.563?.067+.071*(2.563+t)/.307:0;
+    if(gaps.some(([a,b])=>s>=a&&s<=b)){
+      if(t>=-2.563)return .067+.071*(2.563+t)/.307;
+      return gaps===verge.gaps?.067+.124*(-t-2.563)/.815:0;
+    }
     return t>=-2.474?.211:.191;
   }
   if(t>=2.265&&t<5.094&&rows.some(([a,b])=>s>=a&&s<=b))return .139;
@@ -100,18 +113,20 @@ export function parkCut(x,z,i){
 export function parkClears({x,z,k}){
   if(k>2)return false;
   if(westCourtClear(x,z))return true;
-  const p=station(x,z);
+  // The new walk has no parking row. Its planting clearance belongs
+  // to onShoreWalk, preserving the street item order used by vehicles.
+  const p=parkingStation(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
   if(s>500&&(pathBank(s,-t)||circleClear(s,-t)))return true;
   if(t<0)return walkStart!=null&&t<=-1.8&&t>=-3.924&&s>=walkStart-.39&&s<=walkEnd+.28;
-  return t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
+  return rows.length>0&&t>1.92&&t<5.89&&s>rows[0][0]-.63&&s<rows.at(-1)[1]+.7;
 }
 
 export function southParking(D){
   const r=D.roads[241];
   if(!D.shore?.north||D.tianhuPark||r?.[4]!=='祈福天湖一街'||r[1]!==4.6||
-    !northFit(r[5])||r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
+    !pergolaFit(r[5])||!northFit(r[5])||r[5].slice(32,48).join()!==axis.flat().map(v=>Math.round(v*10)).join()||
     r[5].slice(10,34).join()!==westRoute.flat().map(v=>Math.round(v*10)).join())return D;
   const paint=new Map();
   function vehicle([s,c,parkModel,t=3.72]){
@@ -139,6 +154,7 @@ export function parkSurface(W){
   strips(W,south);
   strips(W,west);
   strips(W,north);
+  strips(W,verge);
 }
 function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
   const parkPoint=(s,t)=>frame.point(s,-t);
@@ -192,7 +208,7 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
       walk(breakEnd,b);
       return;
     }
-    const m=frame===north.frame?'pave':'lane';
+    const m=frame===north.frame||frame===verge.frame?'pave':'lane';
     ribbon(a,b,inner,-3.022,.191,.191,m,m==='pave'?[.319,.373,.442]:[.505,.412,.344]);
     ribbon(a,b,-3.022,-2.474,.191,.191,m,m==='pave'?[.339,.405,.466]:[.543,.459,.379]);
     ribbon(a,b,-2.474,-2.256,.211,.211,'plain',rim);

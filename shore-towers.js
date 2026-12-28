@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {parterreClear} from './horizon-pergola-plan.js';
 import {atriumGarden} from './horizon-thirteen.js';
 import {forkGarden} from './horizon-fork.js';
 import {joinedCourt} from './horizon-join.js';
@@ -19,7 +20,7 @@ export function onShoreWalk(x,z){
   return clear.get(x,z).some(e=>{
     const u=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(z-e.z)*e.dx-(x-e.x)*e.dz;
     if(e.south&&southClears(e,u,d))return true;
-    if(e.east&&eastClears(e,u,d))return true;
+    if(e.east&&(eastClears(e,u,d)||e.stones&&parterreClear(x,z)))return true;
     if(e.court&&courtClears(e,u,d))return true;
     if(e.stair&&Math.abs(u-8.71)<1.55&&d>0&&d<6.8)return true;
     if(e.horizon)return d>0&&Math.abs(u)<5.98&&d<Math.max(3.7,e.apron+1.8);
@@ -64,7 +65,7 @@ export function shoreEntries({D,roads,ground,pts,inside,tops,towerTops,compact})
       if(e.north)e.court=courtOutline(e,roads[241]);
       if(e.name==='1座')e.stair=horizonApron(e,roads,true);
       const [x,z]=front(e,0,e.apron);
-      const r=e.north||e.east||e.south?30:12;
+      const r=e.stones?46:e.north||e.east||e.south?30:12;
       clear.put(Math.min(x,e.x)-r,Math.min(z,e.z)-r,Math.max(x,e.x)+r,Math.max(z,e.z)+r,e);
       continue;
     }

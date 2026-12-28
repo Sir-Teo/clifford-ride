@@ -1,5 +1,6 @@
 // On either side of the two garden paths, the residential frontages
 // turn back from the road. Dimensions fitted to the May 2017 views.
+import {pergolaGarden} from './horizon-pergola.js';
 import {near,far} from './horizon-thirteen.js';
 import {serviceWalk} from './horizon-service.js';
 import {roundelGarden} from './horizon-roundel.js';
@@ -106,5 +107,6 @@ export function northPaths(W){
   }
   roundelGarden(W,plants);
   serviceWalk(W,plants);
+  if(W.D?.tianhuPark)pergolaGarden(W,plants);
   return plants;
 }

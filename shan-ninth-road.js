@@ -1,9 +1,8 @@
 // 山泉居九街. Register each of the two mouths separately to its own path.
 // The camera track drifts relative to the building ends around this bend.
 import {at} from './road-surface.js';
-import {streetCastings} from './shan-forks.js';
+import {streetCastings,inspectionHatch} from './street-castings.js';
 import {roadBrush} from './road-brush.js';
-import {paintRect} from './road-markings.js';
 
 export const ninthLids=[
   [63.46,-1.19],[80.75,-.95],[97.91,-1.04],
@@ -14,28 +13,11 @@ export const ninthGrates=[
 ].flatMap(([d,side])=>[-.46,.46].map(u=>[d+u,2.435*side]));
 const mouths=[[92.88,-1],[120.38,1]];
 
-// Three nested plates leave a narrow dark reveal under the lip. Each
-// one is cut to the road triangles before the lifting slots are inset.
-function hatch(b,surface,lin,d,o){
-  function plate(h,w,colour,y,u=0,v=0){
-    const first=b.nv,tint=lin(colour).map(k=>Math.round(k*32768));
-    paintRect(b,surface,d+u-h,d+u+h,o+v-w,o+v+w);
-    for(let i=first;i<b.nv;i++){
-      b.P[i*3+1]+=y;
-      b.C.set(tint,i*4);
-    }
-  }
-  plate(.516,.366,'#827e76',0);
-  plate(.475,.325,'#403f3e',.002);
-  plate(.449,.302,'#696660',.004);
-  for(const s of [-1,1])plate(.021,.053,'#302f2f',.006,s*.385);
-}
-
 export function ninthRoad(r,surface,buf,lin){
   streetCastings(r,surface,buf,ninthGrates,ninthLids);
   const b=buf('plain',-1191,349);
-  hatch(b,surface,lin,98.32,1.75);
-  hatch(b,surface,lin,120.18,1.05);
+  inspectionHatch(b,surface,lin,98.32,1.75);
+  inspectionHatch(b,surface,lin,120.18,1.05);
   const line=roadBrush(surface,b,lin('#e0ac39'));
   for(const [d,s] of mouths){
     const a=d-2.34,c=d+2.34,l=1.56*s,h=2.67*s;

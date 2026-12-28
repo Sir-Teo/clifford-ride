@@ -1,3 +1,4 @@
+import {spinePosts} from './shan-spine.js';
 import {bendCabinet} from './shan-bend.js';
 import {ninthStops} from './shan-ninth-road.js';
 import {forkSigns} from './shan-forks.js';
@@ -968,6 +969,7 @@ function streets(compact=false){
   if(W.D.shan){
     forkSigns({...verges,walls});
     ninthStops({...verges,walls},RD[22]);
+    spinePosts({...verges,walls},RD[13]);
     bendCabinet({...verges,walls});
   }
   if(W.D.fireStation)stationVerge(verges);
@@ -1008,6 +1010,8 @@ function streets(compact=false){
       const bench=r()<.55;
       if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
+      // The west bench on 457 crosses the walk from the south porch.
+      if(q.i===457&&W.D.haiqingAnnex&&x< -793&&z>292&&z<298)continue;
       // A generated pair of bins lands on the perpendicular row at 171.4.
       if(q.i===458&&W.D.channelBays&&x> -620&&z>229&&z<300)continue;
       if(q.i===458&&W.D.eastGardenBays&&x> -620&&z>157&&z<218)continue;

@@ -1,0 +1,56 @@
+// North drive inside 山泉居. Positive offsets are east on the northbound
+// ribbon. Register the western and eastern openings independently.
+import {at} from './road-surface.js';
+import {streetCastings,inspectionHatch} from './street-castings.js';
+import {roadBrush} from './road-brush.js';
+
+export const spineLids=[
+  [36.84,-.94],[54.98,-.86],[57.03,-1.66],[74.32,-1.34],[77.43,.11],
+  [87.8,-.94],[96.82,-1.33],[108.04,-1.06],[116.2,-.74],[118.38,-1.83],
+  [135.08,-1.07],[137.19,-.41]
+];
+export const spinePanels=[
+  [44.42,1.61],[46.33,.56],[69.34,1.65],[71.12,.61],[90.7,.48],
+  [91.88,1.53],[119.28,1.56],[120.89,.48],[134.11,1.08]
+];
+export const spineGrates=[
+  [53.85,-1],[56.1,1],[67.85,-1],[75.27,1],[91.64,1],[93.16,-1],
+  [133.23,-1],[135.27,1]
+].flatMap(([d,sign])=>[-.46,.46].map(t=>[d+t,2.435*sign]));
+
+// Each pair of black and yellow posts stands in a painted rectangle.
+// The second pair of diagonals is visible in the wider western box.
+const boxes=[[30.72,1,2.77],[93.2,-1,2.34],[119,1,2.19],[133.19,-1,1.63]];
+export function spineRoad(r,surface,buf,lin){
+  streetCastings(r,surface,buf,spineGrates,spineLids);
+  for(const [d,t] of spinePanels){
+    const [x,z]=at(r,d);
+    inspectionHatch(buf('plain',x,z),surface,lin,d,t);
+  }
+  for(const [d,s,w] of boxes){
+    const [x,z]=at(r,d),line=roadBrush(surface,buf('plain',x,z),lin('#d4a23c'));
+    // Leave the outer gutter visible under the west cross.
+    const a=d-w,b=d+w,l=1.36*s,h=(s>0?2.64:2.076)*s;
+    for(const t of [l,h])line(a,t,b,t);
+    for(const f of [a,b])line(f,l,f,h);
+    if(d===93.2){
+      line(a,l,d,h);line(d,h,b,l);
+      line(a,h,d,l);line(d,l,b,h);
+    }else{
+      line(a,h,b,l);line(a,l,b,h);
+    }
+  }
+}
+
+export function spinePosts({box,ground,walls,cyl},r){
+  for(const [d,side,w] of boxes.slice(0,3))for(const t of [-1,1]){
+    const [a,b,u,v]=at(r,d+t*(w-.36)),o=2.52*side;
+    const x=a-v*o,z=b+u*o,y=ground(x,z),ink='#2d2b29',gold='#dea427';
+    box('plain',x,y+.067,z,.342,.17,.338,ink,.24);
+    box('metal',x,y+.132,z,.352,.09,.115,gold,.24);
+    cyl('metal',x,y+.227,z,.084,.094,gold,10);
+    for(let j=0;j<4;j++)cyl('metal',x,y+.32+j*.151,z,.05,.153,j%2?ink:gold,10);
+    cyl('metal',x,y+.912,z,.061,.028,ink,10);
+    walls.push([x-.107,z,x+.107,z]);
+  }
+}

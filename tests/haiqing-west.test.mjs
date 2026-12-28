@@ -95,7 +95,7 @@ test('the 95 stalls clear the carriageways, trees, eighteen entrances and wester
 
 for(const compact of [true,false])test('all west tyre contacts and cord endpoints in '+(compact?'compact':'full'),()=>{
   const scene=new T.Scene(),walls=[];
-  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.roads.splice(0,W.roads.length,...[457,469,470,471,472,478].map(i=>roads[i]));
   try{W.makeRoads(bays,compact);W.flush(scene)}
   finally{W.roads.splice(0,W.roads.length,...roads)}
@@ -132,7 +132,7 @@ for(const compact of [true,false])test('all west tyre contacts and cord endpoint
 
 test('photographed striped ridges clear junctions and lift both sides of each drive',()=>{
   const tables=luyiTables(roads,[]).filter(t=>t.r.i===457||t.r.i===599);
-  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.table]),[[457,79.5,true],[599,85.5,false],[599,172.5,false]]);
+  assert.deepEqual(tables.map(t=>[t.r.i,t.d,t.table]),[[457,79.5,true],[457,205.5,true],[599,85.5,false],[599,172.5,false]]);
   const lift=humpField(tables);
   for(const t of tables)for(const lateral of [-.69,.69]){
     for(const d of [-1.2,0,1.2]){

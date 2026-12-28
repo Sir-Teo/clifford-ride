@@ -245,6 +245,7 @@ import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {bendPlanting} from './shan-bend.js';
+import {sunshade} from './shan-sunshade.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
@@ -254,6 +255,8 @@ import {channelGround} from './haiqing-channel-plan.js';
 import {roundGarden,gardenPaving} from './haiqing-circle.js';
 import {passageFloor} from './haiqing-walk.js';
 import {haiqingWestDrive} from './haiqing-west-drive.js';
+import {haiqingAnnex} from './haiqing-annex.js';
+import {annexLift} from './haiqing-annex-plan.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
 import {gardenEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
@@ -827,6 +830,7 @@ qifuCrossing(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
+if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
 if(D.haiqing){
   haiqingHall(compactSite(S),compact);
   haiqingBank(W);
@@ -899,7 +903,7 @@ const parkingBed=D.tianhuPark?parkingGround(ground):ground;
 const lakePath=(x,z)=>atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
-  westBend&&bendLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
+  westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
   // The parking entry and school turning head replace the raised kerb.
@@ -932,6 +936,7 @@ const surf=(x,z)=>{
   if(D.yihuService&&serviceLift(x,z))return ground(x,z)+.12;
   if(westBend){const h=bendLift(x,z);if(h)return ground(x,z)+h}
   if(D.yihuBend&&sideLot(x,z))return ground(x,z)+.153;
+  if(D.haiqingAnnex){const a=annexLift(x,z);if(a)return ground(x,z)+a}
   if(D.channelBays){const y=porticoHeight(x,z,ground);if(y!=null)return y}
   if(D.eastGardenBays&&gardenPaving(x,z))return ground(x,z)+.146;
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
@@ -1201,6 +1206,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
   mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
     v1.set(s,s*(t.crownPose?.stretch??stretch),s)).toArray(o.m,i*16);
+  if(t.samplePaint)rv(); // Preserve the other parked paint choices.
   if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)
@@ -1296,6 +1302,14 @@ function overheadCars(cars,x,z,limit,radiusSq){
 {
   const o=by[4];
   poseParkedCars(o,CARS.cars,S,W.mats,parkingBed,CARS.trim?by[5]:null);
+  // This drape fits the detailed hatchback only. Leave the flat proxy
+  // uncovered on devices that did not load the vehicle pack.
+  const shade=D.shan&&CARS.cars[2][0].attributes.kind?o.a.findIndex(t=>t.sunshade):-1;
+  if(shade>=0){
+    const body=sunshade();
+    body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*shade);
+    body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car:o.a[shade],body});
+  }
   layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
   // Custom vehicles use the measured wheel planes through the close
   // and middle ranges. Only the overhead/distant layer is shared.

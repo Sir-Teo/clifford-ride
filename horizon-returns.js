@@ -1,17 +1,18 @@
 // Tianhu 10–13, the two sides of the path and the shared court. The
 // photographed first storeys and assumed upper repeats share a datum.
-// See docs/horizon-returns.md, horizon-join.md, horizon-fork.md and horizon-thirteen.md.
+// See docs/horizon-returns.md, horizon-join.md, horizon-fork.md horizon-thirteen.md and horizon-pergola.md.
 import {northLobby} from './horizon-bend.js';
 import {eastLobby} from './horizon-east.js';
 
-const ten={10:'hall',11:'service',0:'grille',1:'slot'};
+const ten={6:'grille',7:'service',8:'hall',10:'hall',11:'service',0:'grille',1:'slot'};
 const eleven={5:'hall',4:'grille',3:'slot'};
 const joined={7:'hall',8:'grille',9:'joint'};
 const twelve={6:'joint',7:'grille',8:'hall',10:'hall',11:'grille',12:'slot'};
 const thirteen={0:'slot',6:'slot',7:'grille',8:'hall',10:'hall',11:'grille'};
 export function returnFace(name,p,i){
   if(name==='10座'&&ten[i]&&eastLobby(name,p)?.edge===9&&
-    p[11][0]===1457&&p[11][1]===320.3&&p[0][0]===1454.6&&p[0][1]===315.9&&
+    p[6][0]===1459.8&&p[6][1]===349.2&&p[7][0]===1469.6&&p[7][1]===344.1&&
+    p[8][0]===1467.3&&p[8][1]===339.7&&p[11][0]===1457&&p[11][1]===320.3&&p[0][0]===1454.6&&p[0][1]===315.9&&
     p[1][0]===1444.9&&p[1][1]===321&&p[2][0]===1448.6&&p[2][1]===328)return ten[i];
   if(name==='11座'&&eleven[i]&&northLobby(name,p)===6&&
     p[3][0]===1432.1&&p[3][1]===318.1&&p[4][0]===1434.7&&p[4][1]===312.1&&
@@ -52,7 +53,7 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   const room=(a,b,c,d,normal,l,r,rows,code)=>{
     tower.quad(a,b,c,d,normal,[[l,5],[r,5],[r,5+rows],[l,5+rows]],[1.804,1.924,1.977],i*240+code);
   };
-  const first=name==='10座',opensLeft=first||mirror;
+  const first=name==='10座',patio=first&&i>=6&&i<=8,opensLeft=first?!patio:mirror;
   const sill=Math.min(ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-base-rise-.47;
   function pane(l,r,y,Y,d,c,m=wall,tiles=1){
     m.quad(point(l,y,d),point(r,y,d),point(r,Y,d),point(l,Y,d),n,
@@ -85,7 +86,8 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
     block(u-.17,u+.17,crown,high-1,0,.24,plaster);
   }
   for(const [y,h,d] of [[crown-.18,.34,.51],[high-1.05,.5,.68],[high-.27,.27,.97]]){
-    if(compact&&d===.68)continue;
+    // At this height only the outermost moulding reads in compact view.
+    if(compact&&d!==.97)continue;
     block(-d*.98,L+d*.98,y,y+h,0,d,plaster,false);
   }
 
@@ -93,7 +95,12 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   // of the columns, the enclosing pier and the floor belong to the hall.
   if(face==='hall'){
     const c=first?2.437:5.49-rise;
-    pane(first?2.111:mirror?2.48:0,opensLeft?L:L-2.48,sill,c,0,plaster);
+    pane(opensLeft?(first?2.111:2.48):0,opensLeft?L:L-(first?2.111:2.48),sill,c,0,plaster);
+    if(patio){
+      const h=18.217-base;
+      pane(L-2.13,L,sill,h,.022,plaster);
+      block(L-2.185,L+.07,h-.153,h,.023,.151,putty);
+    }
     if(!first){
       // Carry the side of the platform down to the sloping garden.
       const edge=mirror?0:L-2.5;
@@ -143,10 +150,12 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   }
   function screen(u,y,j){
     const l=u-.749,r=u+.749,Y=y+1.72;
-    block(l,r,y,Y,0,.494,putty,!compact||j===0);
-    pane(l+.066,r-.066,y+.079,Y-.079,.502,'#4c5350');
+    // Share the square framing on the second grille with the wall.
+    // Only the lower opening projects in the small-screen version.
+    if(!compact||!j)block(l,r,y,Y,0,.494,putty);
+    pane(l+.066,r-.066,y+.079,Y-.079,compact&&j?.094:.502,'#4c5350');
     if(compact&&j){
-      bars(l+.07,r-.07,y+.08,Y-.08,.533,'#ece9e0',11);
+      bars(l+.07,r-.07,y+.08,Y-.08,.12,'#ece9e0',11);
       return;
     }
     // Keep the projecting lower vanes. Share the remaining rows on the
@@ -182,7 +191,7 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
   }
   if(face==='grille'){
     const at=u=>mirror?L-u:u;
-    const u=first?7.31:short?2.508:at(3.14);
+    const u=patio?L-3.16:first?7.31:short?2.508:at(3.14);
     function vent(a,y,w=1.75){
       block(a-w/2,a+w/2,y,y+1.358,0,.083,iron);
       if(compact)bars(a-w/2+.035,a+w/2-.035,y+.051,y+1.31,.104,'#d4d5ca',12);
@@ -200,6 +209,9 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
         block(a-1.245,a+1.245,-.621,-.51,0,.17,putty);
       }
       if(mirror)block(L-.157,L+.146,sill,crown-.21,0,.232,'#a4a4a0');
+    }else if(patio){
+      vent(L-1.132,-3.409,1.781);
+      vent(L-3.439,-3.409,1.782);
     }else if(west){
       // Shallow low-level louvres behind the clipped privet.
       for(const u of [1.152,3.761])vent(u,-1.088,1.879);
@@ -235,20 +247,27 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
         window(1.505,.271,h+.491,1.524,j,true);
         window(3.956,1.105,h+.491,1.524,j);
       }else for(const k of [-1,1])window(u+k*1.427,short?1.006:1.261,h+.487,1.518,j);
-      window(first?3.224:short?at(.229):at(5.991),short?.256:.362,h+.59,1.402,j,true);
-      if(first)window(1.59,2.028,h+.466,1.539,j);
+      window(patio?L-5.817:first?3.224:short?at(.229):at(5.991),short?.256:.362,h+.59,1.402,j,true);
+      if(first)window(patio?2.382:1.59,2.028,h+.466,1.539,j);
     }
     if(compact){
       const a=u-.723,b=u+.723;
       room(point(a,6.2,.139),point(b,6.2,.139),point(b,crown,.139),point(a,crown,.139),n,.347,.653,13,13);
     }
-    pipes(first?4.204:west?1.098:short?4.748:at(6.899));
+    pipes(patio?L-.267:first?4.204:west?1.098:short?4.748:at(6.899));
   }
   if(face==='service'){
+    if(patio){
+      const h=15.359-base,a=2.482;
+      pane(a-.687,a+.687,h,h+2.22,.051,'#262522');
+      for(const u of [a-.712,a+.712])block(u-.046,u+.046,h,h+2.22,0,.139,iron);
+      block(a-.791,a+.791,h+2.209,h+2.303,0,.15,shadow);
+      if(!compact)pane(a-.576,a-.514,h+.957,h+1.01,.074,'#b1ac98');
+    }
     for(let j=0;j<levels;j++){
       const h=3.1*j;
       window(2.59,2.105,h+.49,1.535,j);
-      window(.612,.373,h+.609,1.281,j,true);
+      window(patio?4.305:.612,.373,h+.609,1.281,j,true);
     }
   }
   if(face==='hall'){
@@ -292,8 +311,8 @@ export function gardenReturn({buf,lin,ground},name,p,i,base,top,compact=false){
       window(at(9.352),2.21,h+.47,1.58,j);
       if(j===0)continue;
       const b=at(6.94);
-      block(b-.552,b+.552,h+.466,h+1.144,0,.384,'#dcdad4');
-      pane(b-.468,b+.456,h+.561,h+1.044,.396,shadow);
+      if(!compact)block(b-.552,b+.552,h+.466,h+1.144,0,.384,'#dcdad4');
+      pane(b-.468,b+.456,h+.561,h+1.044,compact?.057:.396,shadow);
       if(!compact&&j<4)for(let n=0;n<6;n++)pane(b-.423,b+.413,h+.573+.078*n,h+.614+.078*n,.414,putty);
     }
     pipes(at(8.012));

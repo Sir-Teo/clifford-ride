@@ -71,8 +71,8 @@ const sites=[
   [621,'环湖西路',9,[[229.5,237.98,599.4],[298.5,237.88,668.4],
     [388.5,237.76,758.4],[478.5,237.63,848.4]]],
   [620,'环湖北路',9,[[619.5,263.26,369.96],[493.5,389.26,370.24],[409.5,473.26,370.41]]],
-  // 海晴居 west drive, opposite the retaining wall at section 16.
-  [457,'',7.6,[[79.5,-790.39,160.92]]],
+  // 海晴居 west drive, opposite section 16 and by the south approach.
+  [457,'',7.6,[[79.5,-790.39,160.92],[205.5,-789.72,286.92]]],
   // Narrow diagonal strips to the east of the stepped court and just
   // before the approach to 绿怡东路.
   [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],

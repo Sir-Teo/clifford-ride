@@ -118,7 +118,7 @@ function edge(env,strip){
   chain(env,channel.slice(4,18).map(([x,z])=>[x,z-.121]));
 }
 
-function streetlamp({ground,beam,V,cyl,walls,canopyLamps},x,z){
+export function streetlamp({ground,beam,V,cyl,walls,canopyLamps},x,z){
   const g=ground(x,z),p=(d,y)=>V(x,g+y,z+d);
   cyl('metal',x,g-.1,z,.104,.59,iron,10,.075);
   cyl('metal',x,g+.488,z,.067,1.81,iron,9,.049);

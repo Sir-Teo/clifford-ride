@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import base from '../data/world.json' with {type:'json'};
 import {parkRoute} from '../park-walk.js';
 import {gardenWall,sections,edgeVerge,eastKerb} from '../qianse-edge.js';
+import {northRecess} from '../qianse-recess.js';
 import {seg} from '../navigation.js';
 
 W.setData(base);
@@ -47,4 +48,13 @@ test('both scooters sit within the recessed bay with wheels above street level',
   }
   assert.ok(bikes[1].z-bikes[0].z>2.2);
   assert.equal(items.filter(t=>t.x===112&&t.z===-162.9&&t.k===0).length,1);
+});
+
+test('the play frame and recess share one five-globe lamp beside the cabinets',()=>{
+  const all=globes.slice();
+  northRecess({...W,buf:()=>new W.Buf(),box:noop,cyl:noop,solid:noop,
+    sign:noop,ball:(...p)=>all.push(p)});
+  const lamps=all.filter(([,,,z])=>z> -562&&z< -525);
+  assert.equal(lamps.length,5);
+  assert.ok(lamps.every(([m,,,z])=>m==='martPearl'&&Math.abs(z+537.18)<.5));
 });

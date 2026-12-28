@@ -1,5 +1,6 @@
 // North barrier and entrance to 千色园, May 2017. Both through arms
 // are shown raised to keep the two moving lanes and the bike route open.
+import {northPlayFrame} from './qianse-slides.js';
 import {playhouses} from './luyi-playhouses.js';
 
 const zinc='#a9acab',shade='#616663',ivory='#ecebe0',ink='#212828',red='#a62c33',amber='#e4b334';
@@ -19,7 +20,7 @@ export function gateVerge(items,r){
       if(t.z> -563){t.x=108.13;if(t.z< -545.5)t.y=25.27}
       else t.x=109.94;
     }else if(t.z> -563){
-      t.x=t.z< -555||t.z> -546?108.36:116.66;
+      t.x=t.z< -555||t.z> -546?108.36:109.67;
       if(t.z< -545.5)t.y=25.13;
     }else{
       t.x=t.z===-575.3?110.28:108.94;
@@ -164,6 +165,7 @@ export function luyiGate(W){
   cabin(W);
   seventeenth(W);
   playground(W);
+  northPlayFrame(W);
 }
 
 // The blue straight-ahead disk above a weathered 20 at 十七街.

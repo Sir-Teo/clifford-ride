@@ -80,7 +80,7 @@ test('the entire drive, both court approaches and the eight entry walks clear th
 });
 
 for(const compact of [true,false])test('469 tyres and aprons meet the graded paving in '+(compact?'compact':'full'),()=>{
-  for(const key of ['road','lane','pave','kerb','paint','plain'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   const scene=new T.Scene();
   W.roads.splice(0,W.roads.length,...[457,458,469].map(id=>roads[id]));
   try{W.makeRoads(bays,compact);W.flush(scene)}

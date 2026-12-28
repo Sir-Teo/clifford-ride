@@ -43,7 +43,7 @@ test('only the garden sides and shared joint of 10–13 replace stock tower wall
     assert.equal(lobby.edge,full(ids[j],p,lo).edge);
     const plan=p.map((_,i)=>returnFace(name,p,i));
     assert.deepEqual(plan.filter(Boolean),[
-      ['grille','slot','hall','service'],['joint','grille','hall','hall','grille','slot'],
+      ['grille','slot','grille','service','hall','hall','service'],['joint','grille','hall','hall','grille','slot'],
       ['slot','grille','hall','hall','grille','joint'],['slot','slot','grille','hall','hall','grille']
     ][j]);
     assert.equal(plan[lobby.edge],undefined);
@@ -67,8 +67,8 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.ok(uv.flat().every(Number.isFinite)&&rgb.every(Number.isFinite));
       for(const [x,y,z] of [a,b,c,d]){
         assert.ok(y<=top+1e-5);
-        const narrow=edge===10?[3.17,2.20]:[3.58,2.64];
-        assert.ok(W.roadGap(x,z)>(name==='13座'?narrow[y<lo+4?0:1]:5));
+        const narrow=name==='10座'&&edge===8?[5.14,4.03]:name==='13座'?(edge===10?[3.17,2.20]:[3.58,2.64]):[5,5];
+        assert.ok(W.roadGap(x,z)>narrow[y<lo+4?0:1]);
       }
       if(m==='rail'){
         assert.ok(mobile&&uv.every(([u,v])=>u>=0&&u<=2&&v>.12&&v<.88));
@@ -96,13 +96,14 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       assert.equal(ok,!!returnFace(name,p,i));
     }
     if(['10座','11座','12座','13座'].includes(name)){
-      const groups=name==='10座'?1:2;
-      assert.equal(crowns,name==='10座'?4:name==='13座'?6:5);
+      const groups=2;
+      assert.equal(crowns,name==='10座'?7:name==='13座'?6:5);
       assert.equal(louvres,(mobile?3:48)*groups);
       if(mobile){
-        assert.equal(masks,{'10座':2,'11座':11,'12座':11,'13座':11}[name]);
-        assert.equal(cells,name==='10座'?13:name==='13座'?21:19);
-        assert.ok(bays===groups*3&&tris<=220*groups);
+        assert.equal(masks,{'10座':6,'11座':11,'12座':11,'13座':11}[name]);
+        assert.equal(cells,name==='10座'?25:name==='13座'?21:19);
+        assert.equal(bays,groups*3);
+        assert.ok(tris<=220*groups,String(tris));
       }else assert.ok(bays>=36*groups&&tris<2700*groups);
     }else assert.equal(tris,0);
   }

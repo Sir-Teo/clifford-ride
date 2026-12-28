@@ -1,3 +1,5 @@
+import {westPlates} from './haiqing-plates.js';
+import {spineRoad} from './shan-spine.js';
 import {thirdGrade,thirdOpening} from './shan-third-plan.js';
 import {ninthGrade} from './shan-ninth-grade.js';
 import {eighthGrade} from './shan-eighth-plan.js';
@@ -48,6 +50,7 @@ import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js'
 import {warehouseGrade} from './warehouse-grade.js';
 import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
 import {kangyiParkingCut} from './kangyi-streets.js';
+import {annexPlan,annexCut} from './haiqing-annex-plan.js';
 import {channelPlan,channelWalk} from './haiqing-channel-plan.js';
 import {circlePlan,circleWalk} from './haiqing-circle-plan.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
@@ -300,6 +303,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=haiqingWalk(D,gradedBays);
   D=circlePlan(D,gradedBays);
   D=channelPlan(D,gradedBays);
+  D=annexPlan(D);
   D=yihuBend(D,gradedBays);
   D=yihuOnePlan(D);
   D=eastTowerPlan(servicePlan(D));
@@ -1046,6 +1050,7 @@ export function kerbCuts(bays){
     if(D?.yihuService&&serviceCut(x,z,r.i))return true;
     if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
+    if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
     if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
     if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
@@ -1311,7 +1316,9 @@ export function makeRoads(bays=D.bays||[],compact=false){
         [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
+    if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);
     if(D.shan)forkLids(r,surface,buf);
+    if(D.shan&&r.i===13)spineRoad(r,surface,buf,lin);
     if(D.shan&&r.i===22){
       southHatches(surface,buf,lin);
       ninthRoad(r,surface,buf,lin);

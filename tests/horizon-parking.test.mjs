@@ -149,7 +149,7 @@ test('the lowered walk reaches all three lobbies and eight garden paths without 
 
 test('the paved triangles, cart, lanterns and garden edge stay off the riding lane and within Tianhu',()=>{
   const bed=parkingGround(W.ground);
-  let south=0,west=0,north=0,obstacles=0;
+  let south=0,west=0,north=0,east=0,obstacles=0;
   function clear(x,z){
     inside(x,z);
     assert.ok(W.roadGap(x,z)>.19);
@@ -159,7 +159,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
     }
   }
   const buf=m=>({quad(a,b,c,d,n){
-    if(a[2]<330&&a[0]>1324)north++;else if(a[2]<385)west++;else south++;
+    if(a[2]<330&&a[0]>1324)north++;else if(a[0]>1468)east++;else if(a[2]<385)west++;else south++;
     for(const [x,y,z] of [a,b,c,d]){
       inside(x,z);
       assert.ok(Number.isFinite(y)&&n.every(Number.isFinite));
@@ -188,6 +188,7 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
   }
   assert.ok(south>1000&&south<1900,south);
   assert.ok(north>2100&&north<3000,north);
+  assert.ok(east>260&&east<500,String(east));
   assert.ok(west>2000&&west<3600,west);
 });
 

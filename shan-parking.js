@@ -81,7 +81,12 @@ const east=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,-1,d,p,true);
 east(5.8,'1-24');
 east(33.25,'20');
 east(63.67,'4');
-east(79.2,'035-2176');
+east(79.2,'03512076');
+// A second yellow car faces the first across the spine. Here the blue
+// cover ends at the base of the windscreen, above the yellow bonnet.
+stalls.at(-5).colour=[.84,.83,.81];
+Object.assign(stalls.at(-4),{colour:[.976,.73,.027],sunshade:true});
+Object.assign(stalls.at(-3),{colour:[.023,.027,.031],backOut:true});
 east(122,'11');
 const lower=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,-1,d,p,true);
 lower(29.6,'15-44203-');
@@ -118,10 +123,13 @@ export function shanParkingLift(x,z,ground){
 }
 
 export function shanCars(){
-  return stalls.flatMap(({x,z,angle,model,colour},i)=>{
+  return stalls.flatMap(({x,z,angle,model,colour,sunshade,backOut},i)=>{
     if(model===null)return [];
-    const car={x,z,k:4,s:angle+(colour||i%5<2?Math.PI:0),parkModel:model};
+    const car={x,z,k:4,s:angle+(!backOut&&(colour||i%5<2)?Math.PI:0),parkModel:model};
     if(colour)car.c=colour;
+    // The two existing stalls still draw their original colour samples.
+    if(sunshade||backOut)car.samplePaint=true;
+    if(sunshade)car.sunshade=true;
     return [car];
   });
 }

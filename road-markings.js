@@ -75,6 +75,9 @@ export function laneMarks(r,crossings=[],school=false){
       // The private drive behind 16座 joins the brick circle.
       if(r.i===5&&r.n==='环湖南路'&&r.p.at(-5)?.[0]===621.6&&d+length>578.4&&d<593.1)continue;
       if(r.i===20&&d<514&&d+length>509&&yueLoop(r))continue;
+      // On the west drive through 海晴居 the centre stripe breaks
+      // at the yellow teeth, just before the lifting panels.
+      if(r.i===457&&r.w===7.6&&r.p[10]?.[1]===277&&d<206.55&&d+length>204.45)continue;
       if(collegeGap(r,d,length))continue;
       if(r.i===20&&springRoad(r)&&(d<1034.54&&d+length>1032.46||d<1124&&d+length>1056))continue;
       if(r.i===20&&d<911.54&&d+length>909.46&&breezeRoad(r))continue;

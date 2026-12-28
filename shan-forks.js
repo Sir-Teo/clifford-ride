@@ -3,9 +3,7 @@ import {roadBrush} from './road-brush.js';
 // At the north fork the two red discs face back into the development.
 import {noEntry} from './garden-traffic.js';
 import {straightAhead} from './aqu-corner.js';
-import {paintRect} from './road-markings.js';
-import {at} from './road-surface.js';
-import {inlet} from './road-wear.js';
+import {streetCastings} from './street-castings.js';
 
 export const poles=[
   [-1159.42,131.83,-.97,'closed'],[-1155.37,142.93,-.97,'closed'],
@@ -65,30 +63,6 @@ export function forkLids(r,surface,buf){
   // the five steps to their actual road triangles before mapping slots.
   const pair=r.i===22?[235.12,236.04]:r.i===12?[18.36,19.28]:[];
   streetCastings(r,surface,buf,pair.map(d=>[d,-2.435]),covers[r.i]);
-}
-
-export function streetCastings(r,surface,buf,grates,lids){
-  for(const [d,o] of grates){
-    const [x,z,tx,tz]=at(r,d);
-    const b=buf('kerb',x,z),first=b.nv;
-    paintRect(b,surface,d-.425,d+.425,o-.275,o+.275);
-    for(let i=first;i<b.nv;i++){
-      const u=b.P[3*i]-x,v=b.P[3*i+2]-z;
-      b.U[i*2]=u*tx+v*tz;
-      b.U[i*2+1]=v*tx-u*tz-o;
-      b.C[i*4+3]=inlet;
-    }
-  }
-  for(const [d,o] of lids){
-    const [x,z,tx,tz]=at(r,d);
-    const b=buf('laneIron',x,z),first=b.nv;
-    paintRect(b,surface,d-.46,d+.46,o-.46,o+.46);
-    for(let i=first;i<b.nv;i++){
-      const u=b.P[3*i]-x,v=b.P[3*i+2]-z;
-      b.U[i*2]=.5+(u*tx+v*tz)/.92;
-      b.U[i*2+1]=.5+(v*tx-u*tz-o)/.92;
-    }
-  }
 }
 
 // Keep-clear boxes sit just inside the kerb at the two western walks.
