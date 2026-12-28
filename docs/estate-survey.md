@@ -52,6 +52,8 @@ Follow [the curve past the 山泉居 notice boards](shan-notices.md) to the west
 
 At [the forks in 山泉居](shan-forks.md), follow the blue arrows towards [二街, 八街 and 九街](shan-west.md). Compare the [school driveway and wall along 学院路](college-gates.md) with the [regraded bend in 天湖居](horizon-grade.md).
 
+Inside 山泉居, ride [the five east walks](shan-east.md) and look for [the three oval street plates around the south bend](shan-south.md). Along 学院路, compare [the school crossing and the white gate](academy-front.md). On 祈福天湖一街, look up at [the paired halls of 天湖居 8–10座](horizon-east.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

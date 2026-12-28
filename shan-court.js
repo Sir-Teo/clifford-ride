@@ -1,3 +1,4 @@
+import {southBlocked,southLift} from './shan-south-plan.js';
 // 山泉居. The western star court and the planted walk follow the aerial.
 // The number and shapes of the shallow stepped pools are estimates from
 // street photographs. The long axis falls east, towards the gate drive.
@@ -39,6 +40,7 @@ const benches=[-1292,-1199];
 const kerb=z=>Math.max(-1176.45,-1175.68-(z-160.5)*1.1/6.5);
 
 export function shanCourtBlocked({x,z,k,s=1}){
+  if(southBlocked(x,z,k,s))return true;
   if(x< -1345||x> -1169||z<97||z>183)return false;
   // Keep mature crowns over the paving, but leave the walk clear at
   // trunk height. Do not cut through to parking on the outer drive.
@@ -166,6 +168,8 @@ function crossing({at,quad,bar,box,walls}){
 const bend=z=>Math.max(0,138-z)*.97;
 // Keep the rider on the same elevation as the visible promenade.
 export function courtLift(x,z){
+  const south=southLift(x,z);
+  if(south)return south;
   if(x< -1333||x> -1175.6||z<107||z>166)return 0;
   if(Math.abs(x-bridgeX)<=1.37&&z>=151.5&&z<=160.5){
     const t=(z-151.5)/9;

@@ -1,0 +1,130 @@
+// The villa fence, wicket opposite Clifford School and the two shoulders
+// beside the sports fields. See docs/academy-front.md for source tiles.
+import {wireHedge,discs} from './college-gates.js';
+import {schoolParking,schoolVerge} from './college-road.js';
+import {clippedHedge} from './street-hedge.js';
+import {noEntry} from './garden-traffic.js';
+
+const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
+const paint={
+  pearl:[.96,.96,.91],silver:[.57,.59,.61],ink:[.021,.027,.036],ruby:[.326,.055,.047],
+  rose:[.71,.288,.32],ash:[.182,.194,.211]
+};
+// Pairs of stalls interleaved with the beds in the 2017 views. Positive
+// indices face into the school, negative ones face the road. Zero is vacant.
+const courts=[
+  {lo:-265,hi:-197,pairs:[
+    [-260.1,-1,'silver',0],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'silver',0],
+    [-230.1,1,'ash',4,'pearl'],[-219.5,0,null,-1,'ink'],[-210.3,1,'pearl',-2,'silver'],
+    [-201.5,3,'silver',0]]},
+  {lo:-107,hi:-50,pairs:[
+    [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
+    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',1,'pearl']]}
+];
+const bedWidth=2.86;
+// Relocate the surveyed trees from the wheel tracks into the dividers.
+// The new clipped hedges replace only shrubs on the two paved shoulders.
+export function schoolPlant(t){
+  if(t.k!==0&&t.k!==2)return false;
+  if(!schoolParking(t.x,t.z))return false;
+  if(t.k===2)return true;
+  const {pairs,lo,hi}=courts.find(r=>t.z>=r.lo&&t.z<=r.hi);
+  const slot=pairs.find(([z])=>Math.abs(z-t.z)<bedWidth+.51);
+  if(slot){
+    const z=slot[0]+(slot[0]>t.z?-1:1)*(bedWidth+.88);
+    if(z<lo+.55||z>hi-.55||t.x>251.13)t.x=254.04;
+    else t.z=z;
+  }
+  return false;
+}
+
+function court(W,{lo,hi,pairs},cars){
+  const {ground,buf,lin,fence,solid}=W;
+  const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#d1cfca'),stone=lin('#dbd9bc');
+  const point=(x,z)=>[x,ground(x,z)+.143,z];
+  // One continuous walking strip at the rear of the spaces and a
+  // narrow concrete entrance strip between the blocks and the asphalt.
+  function pave(B,x,X,z,Z,c,scale){
+    const uv=[[x,z],[x,Z],[X,Z],[X,z]].map(([a,b])=>[a*scale,b*scale]);
+    B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
+  }
+  fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
+  let prev=lo;
+  for(const [z,a,A,b,B] of [...pairs,[hi+bedWidth]]){
+    const end=z-bedWidth;
+    if(end-prev>1){
+      const x=249.1;
+      clippedHedge(W,()=>x,prev+.08,end-.08,4.93,.62,[.73,.97,.58]);
+      solid(x,(prev+end)/2,4.91,end-prev-.16);
+    }
+    const last=Math.min(hi,z+bedWidth);
+    for(let v=prev;v<last;v+=1.24){
+      const V=Math.min(last,v+1.24);
+      pave(P,244.58,246.575,v,V,grey,.41);
+      pave(P,251.64,253.25,v,V,grey,.41);
+    }
+    if(last===hi)break;
+    for(let j=0;j<4;j++)for(let k=0;k<4;k++){
+      const x=246.575+j*1.26625,v=end+k*1.43;
+      pave(G,x,x+1.26625,v,v+1.43,stone,1.38);
+    }
+    for(const [dir,c,d] of [[a,A,-1.43],[b,B,1.43]]){
+      if(!dir)continue;
+      cars.push({x:249.1,z:z+d,k:4,s:Math.sign(dir)*Math.PI/2,parkModel:Math.abs(dir)-1,c:paint[c]});
+    }
+    prev=last;
+  }
+}
+
+function wicket(W){
+  const {ground,box,solid,buf,lin}=W;
+  const x=231.52,z=-128.4,y=ground(x,z)+.092;
+  const bar=(h,v,w,H,L,c=ivory)=>box('metal',x,y+h,z+v,w,H,L,c);
+  for(const d of [-1,1]){
+    bar(-.15,.661*d,.091,2.328,.059);
+    bar(.02,.578*d,.051,2.048,.064);
+  }
+  for(const h of [.019,.287,.566,2.012])bar(h,0,.051,.083,1.145);
+  bar(2.12,0,.095,.059,1.365);
+  bar(.646,0,.051,.304,1.139);
+  bar(.949,.362,.051,1.063,.421);
+  bar(.963,.553,.091,.238,.056,steel);
+  W.ball('metal',x+.067,y+1.046,z+.554,.045,steel);
+  const mesh=buf(W.mats?.clubMesh?'clubMesh':'rail',x,z);
+  mesh.quad([x,y,z-.57],[x,y,z+.57],[x,y+2.026,z+.57],[x,y+2.026,z-.57],
+    [1,0,0],[[0,0],[3,0],[3,5],[0,5]],lin(steel));
+  solid(x,z,.116,1.364);
+}
+
+function garden(W){
+  wireHedge(W,231.52,-289.2,-129.1);
+  wicket(W);
+  wireHedge(W,231.52,-127.7,65.4);
+  // Higher islands of clipped foliage alternate with exposed wire.
+  for(let z=-280;z<62;z+=6.54){
+    if(Math.abs(z+128.4)<3)continue;
+    const r=.537+.065*Math.cos(z);
+    clippedHedge(W,()=>231.68,z-r,z+r,.962,1.14+r,[.6,.82,.52],.55);
+  }
+  // The signed ends face the service lane inside the fence. They
+  // identify the photographed approaches without changing routing.
+  for(const [i,go] of [[629,false],[637,true],[639,false],[638,true],[641,false],[640,true],[643,false],[642,true]]){
+    const [x,z]=W.roads[i].p.find(([X])=>X>220);
+    for(const s of i===642||i===643?[-1,1]:[-1]){
+      const a=x-4.51,b=z+s*3.34;
+      if(go){discs(W,a,b);continue}
+      const h=W.ground(a,b);
+      W.cyl('metal',a,h-.07,b,.04,2.37,green,8);
+      noEntry(W,a+.064,h+2.023,b,Math.PI/2);
+      W.solid(a,b,.094,.094);
+    }
+  }
+}
+
+export function academyFront(W){
+  const cars=[];
+  if(!schoolVerge(W.roads))return cars;
+  garden(W);
+  for(const c of courts)court(W,c,cars);
+  return cars;
+}

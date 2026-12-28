@@ -156,7 +156,7 @@ import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
-import {gardenGates} from './college-road.js';
+import {schoolVerge,schoolParking,gardenGates} from './college-road.js';
 import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
 import {xueyuanPlanter} from './xueyuan-planter.js';
@@ -489,9 +489,15 @@ function cliffordSchool(site,sports){
   // The concertina gate and two short returns join these runs.
   if(gardenGates(W.roads)){
     fence([[250.5,-402],[250.5,-321]]);
-    fence([[250.5,north-depth/2],[250.5,-296]]);
+    if(schoolVerge(W.roads)){
+      fence([[250.5,north-depth/2],[250.5,-197]]);
+      fence([[250.5,-265],[250.5,-296]]);
+    }else fence([[250.5,north-depth/2],[250.5,-296]]);
   }else fence([[250.5,-402],[250.5,north-depth/2]]);
-  fence([[250.5,south+depth/2],[250.5,68]]);
+  if(schoolVerge(W.roads)){
+    fence([[250.5,south+depth/2],[250.5,-107]]);
+    fence([[250.5,68],[250.5,-50]]);
+  }else fence([[250.5,south+depth/2],[250.5,68]]);
   let northEnd=-592;
   for(const [a,b] of garageOpenings){
     fence([[250.5,northEnd],[250.5,a]],2.4);
@@ -1006,6 +1012,8 @@ function streets(compact=false){
       if(q.i===332&&x<222&&z> -792&&z< -781&&tops.some(t=>t.huoliAnnex))continue;
       if((q.i===722||q.i===724)&&terminalForecourt({x,z,k:2}))continue;
       if(q.i===439&&x>761&&z< -936)continue;
+      // Keep the west wicket and the bays at the sports grounds clear.
+      if(q.i===192&&schoolVerge(RD)&&(schoolParking(x,z)||x<234&&z> -130&&z< -126))continue;
       if(bench){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}
       else{[['#2f6e9e',-.27],['#3f4346',.27]].forEach(([c,u])=>{const p=L(u,0);box('metal',p[0],g+.12,p[1],.46,.78,.4,c,ry);box('metal',p[0],g+.9,p[1],.5,.06,.44,'#25292b',ry);const f=L(u,.205);box('metal',f[0],g+.7,f[1],.3,.1,.02,'#0c0e0f',ry)});for(const u of[-.5,.5]){const p=L(u,0);box('metal',p[0],g,p[1],.05,1.1,.05,'#6f7679',ry)}walls.push([...L(-.5,.2),...L(.5,.2)])}}}}
 export function makeDquDoors(homes,segments=walls){

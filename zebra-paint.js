@@ -53,6 +53,7 @@ function clip(poly,axis,bound,sign){
 }
 
 export function paintCrossing(batch,road,d,bed){
+  const red=zhongyunRed(road,d);
   const localLength=luyiStripe(road,d),length=localLength||3.2;
   const yellow=localLength&&road.i===8;
   const [x,z,tx,tz]=at(road,d),half=road.w/2,radius=half+length/2;
@@ -73,7 +74,16 @@ export function paintCrossing(batch,road,d,bed){
     const a=3*I[i],b=3*I[i+1],c=3*I[i+2];
     if(Math.max(P[a],P[b],P[c])<x-radius||Math.min(P[a],P[b],P[c])>x+radius||
        Math.max(P[a+2],P[b+2],P[c+2])<z-radius||Math.min(P[a+2],P[b+2],P[c+2])>z+radius)continue;
-    const strip=clip(clip([local(a),local(b),local(c)],0,-length/2,1),0,length/2,-1);
+    // A flat ribbon cell is already one plane. Clip its outline once
+    // when opposing edges agree in all three coordinates to within
+    // 0.01 mm. Retain both triangles on bends and changes of grade.
+    const cell=[local(a),local(b),local(c)];
+    if(!red&&i+5<ni&&I[i+3]===I[i]&&I[i+4]===I[i+2]&&b+3===c&&I[i+5]===I[i]+1&&
+        [0,1,2].every(j=>Math.abs(P[a+j]-P[b+j]+P[c+j]-P[a+3+j])<1e-5)){
+      cell.push(local(a+3));
+      i+=3;
+    }
+    const strip=clip(clip(cell,0,-length/2,1),0,length/2,-1);
     if(strip.length<3)continue;
     // The faded red ground beneath the two white zebras follows the
     // same clipped road faces. Reuse the existing worn concrete batch.

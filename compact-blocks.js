@@ -4,6 +4,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {eastLobby} from './horizon-east.js';
 import {northLobby} from './horizon-bend.js';
 import {horizonWest} from './horizon-west.js';
 import {compactYihu} from './lake-towers.js';
@@ -13,7 +14,7 @@ import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {casement,sill,condenserFace} from './facade-detail.js';
-import {towerWalk,springWalks} from './compact-tower-walks.js';
+import {towerWalk} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
 import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
@@ -266,7 +267,6 @@ export function compactBlocks(tops,env){
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
   mats.compactRoof=roofMaterial();
-  let shan=false;
   for(const t of tops){
     if(t.fuyi||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D)||showroomShell(t,D)||
         warehouseShell(t,D)||loadingShell(t,D)||warehouseWestShell(t,D)||logisticsShell(t,D))continue;
@@ -301,7 +301,6 @@ export function compactBlocks(tops,env){
     const gallery=row?.kind==='hupan';
     const facade=gallery||lake?buf('compactTower',cx,cz):B;
     const threshold=stack&&towerWalk(stack,R,env);
-    if(stack?.kind==='shan')shan=true;
     let y;
     const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
     const setback=t.terrace&&(row?.kind==='aqu'||row?.kind==='bqu');
@@ -337,7 +336,7 @@ export function compactBlocks(tops,env){
       if(L<.001)continue;
       const n=[-sign*dz/L,0,sign*dx/L];
       const portico=st===2&&floors===17&&D?.shore&&
-        (i===9&&horizonWest(t.name,p)||D.shore.north&&i===northLobby(t.name,p));
+        (i===9&&horizonWest(t.name,p)||D.shore.north&&(i===northLobby(t.name,p)||i===eastLobby(t.name,p)?.edge));
       const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
       if(house){
         const face=rowWall(house,i,seed);
@@ -410,5 +409,4 @@ export function compactBlocks(tops,env){
       if(st===2&&floors>10)fins(R,x,z,dx/L,dz/L,n,finsCount,L,bottom,y);
     }
   }
-  if(shan)springWalks(env);
 }

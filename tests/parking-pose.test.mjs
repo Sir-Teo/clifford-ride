@@ -238,3 +238,31 @@ test('roof spaces keep their level parking surface above the graded truck yard',
     assert.ok(Math.abs(o.m[45]-grade(a[2].x,a[2].z))<1e-5);
   }
 });
+
+test('both LODs of the school cars rest on grass blocks with space for walkers on both sides',async()=>{
+  const {academyFront}=await import('../academy-front.js');
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const pavers=new W.Buf(),other=new W.Buf(),noop=()=>{};
+  const items=academyFront({...W,V:(...p)=>new T.Vector3(...p),at:noop,solid:noop,fence:noop,sign:noop,
+    put:noop,box:noop,cyl:noop,ball:noop,beam:noop,buf:m=>m==='westPaver'?pavers:other});
+  assert.equal(items.length,19);
+  const group=instances(items,W.ground),scene=new T.Scene(),mats={westPaver:new T.MeshBasicMaterial()};
+  scene.add(new T.Mesh(pavers.geo(),mats.westPaver));
+  poseParkedCars(group,cars,scene,mats,W.ground);
+  let worst=0;
+  for(const [i,{parkModel}] of items.entries()){
+    const pose=new T.Matrix4().fromArray(group.m,16*i);
+    for(const model of cars[parkModel]){
+      for(const p of treadCentres(model)){
+        const {x,y,z}=p.applyMatrix4(pose);
+        const [h]=parkingHeights([x],[z],scene,mats,W.ground);
+        assert.ok(h-W.ground(x,z)>.129);
+        worst=Math.max(worst,Math.abs(h-y));
+      }
+      const bounds=new T.Box3().setFromBufferAttribute(model.attributes.position).applyMatrix4(pose);
+      assert.ok(bounds.min.x>246.45&&bounds.max.x<251.8);
+    }
+  }
+  assert.ok(worst<.021,'largest wheel gap '+worst);
+});

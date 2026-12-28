@@ -1,3 +1,5 @@
+import {makeShanSouth} from './shan-south.js';
+import {makeShanEast} from './shan-east.js';
 import {makeShanWest} from './shan-west.js';
 import {makeNotices} from './shan-notices.js';
 // Compact streets retain the entrance, sports field and landscape builders
@@ -159,7 +161,7 @@ export function compactGrounds(site){
   if(D.huoli2)eastGate(e);
   if(D.crescent)items.push(...makeCrescent(e));
   if(D.shan)items.push(...makeNotices(e),...makeShanPark(e,D.shan.sites),...makeShanCourt(e,D.shan.sites),
-    ...makeShanWest(e,D.shan.sites,true));
+    ...makeShanSouth(e,D.shan.sites,true),...makeShanWest(e,D.shan.sites,true),...makeShanEast(e,D.shan.sites,true));
   if(D.haiqing)items.push(...makeHaiqingPark(e,D.haiqing.sites));
   if(D.yue)items.push(...makeYuePark(e,D.yue.sites));
   if(D.breeze){

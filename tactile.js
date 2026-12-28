@@ -1,4 +1,4 @@
-import {gardenGates,southRoad,collegeRoad,collegeStripe} from './college-road.js';
+import {schoolVerge,gardenGates,southRoad,collegeRoad,collegeStripe} from './college-road.js';
 import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
@@ -70,6 +70,7 @@ export function zebraCrossings(roads){
   const school=roads[192];
   if(gardenGates(roads))
     crossings.set(school,[...crossings.get(school)??[],291.5].sort((a,b)=>a-b));
+  if(schoolVerge(roads))crossings.set(school,[...crossings.get(school)??[],468.5].sort((a,b)=>a-b));
   const westLoop=roads[20];
   if(yueLoop(westLoop)&&roads.some(r=>r.p[0]?.join()==='-996.1,692'&&r.w===3.75))
     crossings.set(westLoop,[...crossings.get(westLoop)||[],yueCrossing].sort((a,b)=>a-b));

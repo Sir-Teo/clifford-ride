@@ -1,4 +1,4 @@
-// Street-facing ends of six apartment blocks in 山泉居. Shared white
+// Street-facing ends of apartment blocks in 山泉居. Shared white
 // garden walls, rainwater pipes and service cabinets. The full model
 // already has a recessed utility stack and individual condensers.
 import {hupanEnv} from './hupan-kit.js';
@@ -111,8 +111,12 @@ function garden(local,s){
   if(s.index===39)veranda(local,s,a,b,end,y+.17);
 }
 
-export function westHome(env,site,compact){
-  const s=fitYue(site,env.ground),local=hupanEnv(env,s);
+export function endHome(env,site,compact,east=false){
+  const fit=fitYue(site,env.ground);
+  // Turn both local axes together so the opposite end faces the road
+  // and the entry-side garden stays on the same side of the building.
+  const s=east?{...fit,fx:-fit.fx,fz:-fit.fz,entry:-fit.entry}:fit;
+  const local=hupanEnv(env,s);
   if(compact)service(local,s);
   // Cream tiles run down to the ground beside the parked cars.
   const a=s.width/2+.029,b=s.depth/2;
@@ -122,4 +126,6 @@ export function westHome(env,site,compact){
   }
   meter(local,s);
   garden(local,s);
+  // The cross paths pass the private returns opposite the main entrances.
+  if(s.index===23||s.index===24||east&&(s.index===4||s.index===9))garden(local,{...s,entry:-s.entry});
 }

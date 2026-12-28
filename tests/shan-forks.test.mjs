@@ -74,7 +74,7 @@ test('five signs face their approaches and clear the lane and parked cars',()=>{
   }
 });
 
-test('the nine drain covers stay on the top face of the rendered fork triangles',()=>{
+test('the nine drain covers and two keep-clear boxes stay on the top face of the rendered fork triangles',()=>{
   const r=W.roads,points=[];
   for(const [id,list] of Object.entries(covers))for(const [d,o] of list){
     const [x,z,a,b]=W.at(r[id],d);
@@ -85,15 +85,16 @@ test('the nine drain covers stay on the top face of the rendered fork triangles'
     const {ni,I,P}=batch,res=[];
     for(let j=start;j<ni;j+=3){
       const x=P[I[j]*3],z=P[I[j]*3+2];
-      if(x< -1191||x> -1144||z<109||z>218)continue;
+      if(x< -1196||x> -1144||z<109||z>224)continue;
       res.push([0,1,2].map(k=>new T.Vector3().fromArray(P,3*I[j+k])));
     }
     return res;
   };
   const lids=new Set(points.map(p=>W.buf('laneIron',...p)));
   const lanes=new Set([12,15,22].map(i=>W.buf('lane',...r[i].p[0])));
+  const paint=W.buf('plain',-1189,211);
   for(const compact of [false,true]){
-    const start=new Map([...lids,...lanes].map(b=>[b,b.ni]));
+    const start=new Map([...lids,...lanes,paint].map(b=>[b,b.ni]));
     W.makeRoads([],compact);
     const pavement=[...lanes].flatMap(b=>triangles(b,start.get(b)));
     const checked=new Set();
@@ -109,5 +110,17 @@ test('the nine drain covers stay on the top face of the rendered fork triangles'
       assert.ok(y-h>.002&&y-h<.012,[compact,i,x,z,y-h].join());
     }
     assert.equal(checked.size,9);
+    const boxes=[0,0];
+    for(const p of triangles(paint,start.get(paint))){
+      new T.Triangle(...p).getMidpoint(ray.origin);
+      const {x,y,z}=ray.origin;
+      if(x> -1183||z<205||z>223)continue;
+      boxes[Number(z>214)]++;
+      ray.origin.y+=1;
+      let h=-Infinity;
+      for(const t of pavement)if(ray.intersectTriangle(...t,false,hit))h=Math.max(h,hit.y);
+      assert.ok(y-h>.004&&y-h<.02,[compact,x,z,y-h].join());
+    }
+    assert.ok(boxes.every(n=>n>=64),boxes.join());
   }
 });

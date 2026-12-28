@@ -1,3 +1,4 @@
+import {roadBrush} from './road-brush.js';
 // 山泉居. Both residential branches are signed for two-way traffic.
 // At the north fork the two red discs face back into the development.
 import {noEntry} from './garden-traffic.js';
@@ -82,5 +83,17 @@ export function forkLids(r,surface,buf){
       b.U[i*2]=.5+(u*tx+v*tz)/.92;
       b.U[i*2+1]=.5+(v*tx-u*tz-o)/.92;
     }
+  }
+}
+
+// Keep-clear boxes sit just inside the kerb at the two western walks.
+// Keep a clear gap to the paired gullies on the intervening curve.
+export function southHatches(surface,buf,lin){
+  const line=roadBrush(surface,buf('plain',-1189,211),lin('#d9ac44'));
+  for(const [a,b] of [[227.87,233.06],[241.59,245.32]]){
+    const l=-2.48,h=-1.08;
+    for(const v of [l,h])line(a,v,b,v);
+    for(const d of [a,b])line(d,l,d,h);
+    line(a,l,b,h);line(a,h,b,l);
   }
 }

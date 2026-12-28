@@ -1,6 +1,7 @@
 import {canReverse} from './road-direction.js';
 import {collegeGates,gatePlant} from './college-gates.js';
-import {collegeApron} from './college-road.js';
+import {academyFront,schoolPlant} from './academy-front.js';
+import {schoolParking,schoolVerge,collegeApron} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
@@ -819,6 +820,8 @@ if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
 const college=collegeCorner(compactSite(S));
 const gardenEntry=collegeGates(compactSite(S));
+const atSchoolVerge=schoolVerge(W.roads);
+if(atSchoolVerge)eastGarden.push(...academyFront(compactSite(S)));
 if(D.springLane)springStreet(compactSite(S));
 if(D.breezeKerb)eastGarden.push(...breezeStreet(compactSite(S)));
 if(D.clubKerb)eastGarden.push(...clubStreet(compactSite(S)));
@@ -864,6 +867,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
+  if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
   if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
   if(college&&collegePad(x,z))return ground(x,z)+.103;
   if(D.springLane){const h=springLift(x,z);if(h)return ground(x,z)+h}
@@ -970,7 +974,7 @@ const surf=(x,z)=>{
     D.mingdu?Math.max(mingduGateLift(x,z),mingduLift(x,z,W.ground)):0,
     D.huoli?Math.max(gateLift(x,z),huoliLift(x,z,W.ground)):0,
     D.breeze?breezeLift(x,z,W.ground):0,
-    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1450&&z>195&&z<395))?shoreGround.lift(x,z):0,
+    shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<425))?shoreGround.lift(x,z):0,
     equGround&&x>120&&x<550&&z>90&&z<369?equGround.lift(x,z):0,
     D.aqu&&x>619&&x<1164&&z> -580&&z< -43?aquLift(x,z,D.aqu.sites,ground):0,
     D.bqu&&x>607&&x<852&&z> -373&&z<85?bquLift(x,z,D.bqu.sites,ground):0,
@@ -1036,6 +1040,7 @@ for(let i=0;i<D.items.length;i++){
   clearTableParking(t);
   if(college)collegeVerge(t);
   if(gardenEntry&&gatePlant(t))continue;
+  if(atSchoolVerge&&schoolPlant(t))continue;
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;

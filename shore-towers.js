@@ -1,6 +1,7 @@
 // Apartment entrances under the tower banks. See docs/shore-evidence.md.
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {eastOutline,eastHall,eastClears} from './horizon-east.js';
 import {courtOutline,courtClears,towerCourt} from './horizon-courts.js';
 import {horizonPortico,horizonApron,horizonGarden} from './horizon-west.js';
 import {yihuBase} from './yihu-base.js';
@@ -13,6 +14,7 @@ let clear=spatialHash(8);
 export function onShoreWalk(x,z){
   return clear.get(x,z).some(e=>{
     const u=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(z-e.z)*e.dx-(x-e.x)*e.dz;
+    if(e.east&&eastClears(e,u,d))return true;
     if(e.court&&courtClears(e,u,d))return true;
     if(e.stair&&Math.abs(u-8.71)<1.55&&d>0&&d<6.8)return true;
     if(e.horizon)return d>0&&Math.abs(u)<5.98&&d<Math.max(3.7,e.apron+1.8);
@@ -52,11 +54,11 @@ export function shoreEntries({D,roads,ground,pts,inside,tops,towerTops,compact})
       if(d<20)e.apron=e.apron>5.4?d:Math.min(d,e.apron);
     }
     if(e.horizon){
-      e.outline=horizonApron(e,roads);
+      e.outline=e.east?eastOutline(e,roads[241]):horizonApron(e,roads);
       if(e.north)e.court=courtOutline(e,roads[241]);
       if(e.name==='1座')e.stair=horizonApron(e,roads,true);
       const [x,z]=front(e,0,e.apron);
-      const r=e.north?30:12;
+      const r=e.north||e.east?30:12;
       clear.put(Math.min(x,e.x)-r,Math.min(z,e.z)-r,Math.max(x,e.x)+r,Math.max(z,e.z)+r,e);
       continue;
     }
@@ -161,13 +163,13 @@ export function shoreLobbies(env,items,scooters=[],forecourts=[]){
   for(const tower of entries){
     const e=tower.lobby;
     if(e.horizon||e.yihuOne||e.yihuDrive){
-      if(e.horizon){
+      if(e.east)eastHall(env,e,items,scooters);
+      else if(e.horizon){
         horizonPortico(env,e);
         horizonGarden(env,e,items,scooters);
         if(e.court)towerCourt(env,e,items,scooters);
-        forecourts.push(e);
-      }
-      else oneTower(env,tower,items);
+      }else oneTower(env,tower,items);
+      if(e.horizon)forecourts.push(e);
       if(compact)buildLobby(e,(m,...args)=>box(m==='lobbyGlass'?'shoreGlass':m,...args),
         (m,...args)=>buf(m==='blockNumber'?'shorePlate':m,...args),letters,ground);
       continue;

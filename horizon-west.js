@@ -28,7 +28,7 @@ function local(e,box){
 // The dark fanlight is above each separate set of double doors. Use the
 // existing number sheet at the pier between them. No new address labels.
 export function horizonDoors(e,box,buf,letters){
-  const {x,z,dx,dz,name}=e,{pt,beam}=local(e,box),y=e.y+.327;
+  const {x,z,dx,dz,name}=e,{pt,beam}=local(e,box),y=e.sill??e.y+.327;
   for(const s of [-1,1]){
     const m=1.883*s;
     for(const hand of [-1,1]){
@@ -51,8 +51,8 @@ export function horizonDoors(e,box,buf,letters){
     pt(.311,y+2.343,.13),pt(-.311,y+2.343,.13),[-dz,0,dx],letters.get(name),[1,1,1]);
 }
 
-function transom(e,beam,detail){
-  const y=e.y+.327,mid=y+3.386;
+export function transom(e,beam,detail){
+  const y=e.sill??e.y+.327,mid=y+3.386;
   for(const side of [-1,1]){
     const x=1.883*side;
     beam(x,y+2.61,.064,2.24,1.55,.083,'#44585a','foyer');

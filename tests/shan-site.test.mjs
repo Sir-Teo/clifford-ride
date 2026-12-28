@@ -85,8 +85,8 @@ function clearance(a,b,p){
   return d;
 }
 
-test('each footprint clears other blocks, original lanes and the seven promenades',()=>{
-  assert.equal(shanWalks.length,7);
+test('each footprint clears other blocks, original lanes and the eight promenades',()=>{
+  assert.equal(shanWalks.length,8);
   for(const s of sites){
     for(const other of sites.slice(0,s.index)){
       if(Math.hypot(s.x-other.x,s.z-other.z)>42)continue;

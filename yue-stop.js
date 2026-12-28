@@ -1,3 +1,4 @@
+import {roadBrush} from './road-brush.js';
 // 月明轩 shuttle stop on the estate loop. Distances run northwest from
 // the centre of the split drive. See docs/yue-stop.md for registration.
 import {at} from './road-surface.js';
@@ -90,25 +91,8 @@ export function yueAprons({ground,buf,lin}){
   }
 }
 
-// Take the 3D point directly from the two triangles spanning this
-// station. The cross-hatching must follow both the climb and the camber.
-export function yueHatch({buf,lin},r,{cols,batch,first,stations}){
-  const n=cols.length,B=buf('plain',-982,704),tint=lin('#e9af32');
-  const sample=(s,t)=>{
-    const d=r.L[15]+s,i=stations.findIndex(x=>x>d)-1,j=cols.findIndex(c=>c[0]>t)-1;
-    const a=(d-stations[i])/(stations[i+1]-stations[i]),b=(t-cols[j][0])/(cols[j+1][0]-cols[j][0]);
-    const k=(first+i*n+j)*3,P=batch.P;
-    const at=q=>(1-Math.max(a,b))*P[k+q]+Math.min(a,b)*P[k+q+(n+1)*3]+
-      (a>b?(a-b)*P[k+q+n*3]:(b-a)*P[k+q+3]);
-    return [at(0),at(1)+.012,at(2)];
-  };
-  const line=(a,b,c,d)=>{
-    const n=Math.ceil(Math.hypot(c-a,d-b)*2),u=(d-b)*.045/(n/2),v=(a-c)*.045/(n/2);
-    for(let j=0;j<n;j++){
-      const p=(i,k)=>sample(a+(c-a)*i/n+u*k,b+(d-b)*i/n+v*k);
-      B.quad(p(j,-1),p(j+1,-1),p(j+1,1),p(j,1),[0,1,0],[[0,0],[1,0],[1,1],[0,1]],tint);
-    }
-  };
+export function yueHatch({buf,lin},r,surface){
+  const line=roadBrush(surface,buf('plain',-982,704),lin('#e9af32'),r.L[15]);
   const s=-25.11,l=1.57,h=3.64;
   for(const v of [l,h])line(s,v,s+14,v);
   for(let j=0;j<6;j++){

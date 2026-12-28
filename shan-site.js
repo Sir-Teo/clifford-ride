@@ -28,7 +28,7 @@ const rows={
   w9:[[514,1680,-4,'B',5468],[609,1675,-4,'B',5469]],
 };
 
-// Seven short east–west promenades meet the existing spine roads. The
+// Eight short east–west promenades meet the existing spine roads. The
 // western garden has its own shared walk and bridge between w4 and w5.
 // The gaps between roofs fix the corridors better than the tree-covered
 // ends, where the branches and entry orientations have been inferred.
@@ -43,7 +43,10 @@ const gardens=[
   ['e5','e6',245,-1136,south],
   ['w6','w7',264,-1305,south],
   ['e7','e8',329.5,-1136,south],
-  ['w8','w9',357,-1244,south]
+  ['w8','w9',357,-1244,south],
+  // This second walk between e2 and e3 is on the garden sides. Keep
+  // the existing door approaches to e1 and e4 as their primary routes.
+  ['e2','e3',33.25,-1137,north]
 ];
 export const shanWalks=gardens.map(([up,down,z,x,road])=>{
   const dir=x>-1190?1:-1;

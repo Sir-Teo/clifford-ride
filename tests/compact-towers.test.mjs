@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {towerIndex,towerWall} from '../compact-towers.js';
-import {towerWalk,springWalks} from '../compact-tower-walks.js';
+import {towerWalk} from '../compact-tower-walks.js';
 import {shanApproachLift} from '../shan-approach.js';
 import {shanLift} from '../shan-gardens.js';
 import data from '../data/world.json' with {type:'json'};
@@ -98,8 +98,6 @@ test('apartment paths meet the entrances and follow the hillside without cutting
     }
     check(b);
   }
-  const walks=new W.Buf();
-  springWalks({...W,buf:()=>walks});
-  check(walks);
+  // The eight garden promenades use the shared shan-west and shan-east surface tests.
   assert.ok(vertices<1900,String(vertices));
 });

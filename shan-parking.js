@@ -1,5 +1,5 @@
 // 山泉居. Perpendicular parking follows the outer school boundary,
-// west sides of the two spines and both sides of the southern return.
+// both sides of the two spines and both sides of the southern return.
 // The runs and gaps follow visible groups of cars in the overhead view.
 // Occupancy, facing and model assignments are illustrative.
 import {seg} from './navigation.js';
@@ -56,6 +56,19 @@ end(-1,5.5,'610');
 end(-1,23.7,'253');
 end(1,5.5,'4-125');
 end(1,26.1,'021');
+
+// East-facing groups. Break at each oval, the tree beds and the
+// projecting end of the second block. Keep older model rotations stable.
+const east=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,-1,d,p);
+east(5.8,'1-24');
+east(33.25,'20');
+east(63.67,'4');
+east(79.2,'035-2176');
+east(122,'11');
+const lower=(d,p)=>row(-1191.1,223.8,-1191.5,365.9,-1,d,p);
+lower(29.6,'15-44203-');
+lower(69.8,'6--510-23');
+lower(114.4,'05---20-');
 
 export function shanBays(){
   return stalls.map(({x,z,angle})=>[x*10,z*10,angle*100]);

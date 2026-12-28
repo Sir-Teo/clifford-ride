@@ -1,4 +1,5 @@
-import {forkLids} from './shan-forks.js';
+import {southOpening} from './shan-south-plan.js';
+import {forkLids,southHatches} from './shan-forks.js';
 import {springLane,springCut} from './spring-lane.js';
 import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
 import {upperCut} from './east-approach.js';
@@ -172,7 +173,7 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {gardenGates,collegeApron} from './college-road.js';
+import {gardenGates,collegeApron,schoolParking,schoolVerge} from './college-road.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
@@ -984,9 +985,11 @@ export function kerbCuts(bays){
   const M=new Map(),cell=(x,z)=>Math.floor(x/16)*8192+Math.floor(z/16),add=(x0,z0,x1,z1,v)=>{for(let i=Math.floor(x0/16);i<=Math.floor(x1/16);i++)for(let j=Math.floor(z0/16);j<=Math.floor(z1/16);j++){const k=i*8192+j;M.has(k)?M.get(k).push(v):M.set(k,[v])}};
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
-  const gates=gardenGates(roads);
+  const gates=gardenGates(roads),front=schoolVerge(roads);
   const shut=(x,z,r,g)=>{
+    if(D?.shan&&r.i===22&&southOpening(x,z))return true;
     if(gates&&r.i===192&&collegeApron(x,z))return true;
+    if(front&&r.i===192&&schoolParking(x,z))return true;
     if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
     if(D?.yihuBend&&bendCut(x,z,r.i))return true;
     if(D?.yihuEast&&eastCut(x,z,r.i))return true;
@@ -1269,6 +1272,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.shan)forkLids(r,surface,buf);
+    if(D.shan&&r.i===22)southHatches(surface,buf,lin);
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});
     if(D.yihuEast&&r.i===19)eastYihuMarks(surface,{buf,lin});
     if(D.yihuService&&r.i===19)yihuMarks(surface,{buf,lin});

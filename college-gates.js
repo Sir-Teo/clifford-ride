@@ -20,7 +20,7 @@ export function gatePlant(t){
     t.x>=227&&t.x<233.8&&t.z>-402&&t.z< -398.1;
 }
 
-function discs(W,x,z){
+export function discs(W,x,z){
   const y=W.ground(x,z);
   W.cyl('metal',x,y-.07,z,.043,2.84,green,9);
   W.solid(x,z,.097,.097);
@@ -99,20 +99,24 @@ function sixteen(W){
 }
 
 // The former through line is a continuous hedge and green wire fence.
-function gardenFence(W){
-  const {ground,cyl,beam,V,sign,solid,buf,box}=W;
-  const x=231.52,Z=-321.2;
+export function wireHedge(W,x,Z,end){
+  const {ground,cyl,beam,V,solid,buf}=W;
+  const count=Math.round((end-Z)/2),span=(end-Z)/count;
   const c=W.lin('#53785c'),B=buf(W.mats?.clubMesh?'clubMesh':'rail',x,Z);
-  clippedHedge(W,()=>232.03,Z,-289.2,.956,.726,row);
-  for(let i=0;i<=16;i++){
-    const z=Z+2*i,y=ground(x,z),h=ground(x,z+2);
+  clippedHedge(W,()=>x+.51,Z,end,.956,.726,row);
+  for(let i=0;i<=count;i++){
+    const z=Z+span*i,y=ground(x,z),h=ground(x,z+span);
     cyl('metal',x,y-.11,z,.043,2.14,green,7);
-    if(i===16)break;
-    beam('metal',V(x,y+1.95,z),V(x,h+1.95,z+2),.04,.053,green);
-    B.quad([x,y+.4,z],[x,h+.4,z+2],[x,h+1.95,z+2],[x,y+1.95,z],[1,0,0],
+    if(i===count)break;
+    beam('metal',V(x,y+1.95,z),V(x,h+1.95,z+span),.04,.053,green);
+    B.quad([x,y+.4,z],[x,h+.4,z+span],[x,h+1.95,z+span],[x,y+1.95,z],[1,0,0],
       [[0,0],[7,0],[7,5.4],[0,5.4]],c);
   }
-  solid(231.79,-305.2,1.397,32);
+  solid(Math.round((x+.27)*100)/100,(Z+end)/2,1.397,end-Z);
+}
+function gardenFence(W){
+  const {ground,sign,box,cyl}=W;
+  wireHedge(W,231.52,-321.2,-289.2);
   discs(W,217.88,-308.51);
   const X=232.18,z=-318.69,y=ground(X,z);
   cyl('metal',X,y-.03,z,.059,3.15,green,9);

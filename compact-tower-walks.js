@@ -1,7 +1,5 @@
-import {westWalks} from './shan-west-plan.js';
 // The short tiled walks use the existing ribbed sheet as paving, rotated
 // along the run. Adjacent triangles share both vertices at each landing.
-import {shanWalks} from './shan-site.js';
 import {yuePoint,fitYue,yueApproach} from './yue-site.js';
 
 function ribbon(R,ground,at,half,length,rise,c){
@@ -95,17 +93,4 @@ export function towerWalk({s,kind},R,{ground,lin}){
   const at=(u,f)=>yuePoint(s,u,start+f*(end(u)-start));
   ribbon(R,ground,at,1.2,s.reach-start,.105,lin('#d6c6ab'));
   return ground(...at(0,0))+.105;
-}
-
-export function springWalks({buf,ground,lin}){
-  const stone=lin('#d7bb99');
-  for(const w of shanWalks){
-    if(westWalks[w.up])continue; // Both modes draw the western approaches in shan-west.
-    const at=(u,t)=>{
-      const z=w.z+u;
-      return [w.kerb(z)*(1-t)+w.x*t,z];
-    };
-    ribbon(buf('compactRoof',w.x,w.z),ground,at,w.width/2,
-      Math.abs(w.x-w.kerb(w.z)),.16,stone);
-  }
 }
