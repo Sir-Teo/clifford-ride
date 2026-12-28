@@ -1,5 +1,6 @@
 import {at,pts} from './road-surface.js';
 import {districts,rideStart} from './ride-starts.js';
+import {photoStops} from './explore-photos.js';
 
 const streets={
   祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
@@ -30,6 +31,7 @@ const normalize=s=>digits(s.toLowerCase().normalize('NFD')).replace(/新邨/g,'�
   .replace(/[\s.·\u0300-\u036f]/g,'').replace(/(\d+)(st|nd|rd|th)/g,'$1');
 const pinStarts={'千色园':'#parkride','祈福湖':'#lakewalk','祈福大道正门':'#maingate','市广路站':'#metrob',
   '祈福水上世界':'#club','祈福名都':'#mingduentry','绿怡花园十八街':'#ride18'};
+const nearbyPhoto={'#parkride':'#tortoise','#lakewalk':'#lakeview','#ride18':'#pan18','#turn18':'#pan18'};
 function icon(n,type){
   if(/医院/.test(n))return 'hospital';
   if(/学校|幼儿园|中学|小学/.test(n))return 'school';
@@ -49,7 +51,8 @@ export function catalogue({D,roads,box},pins){
     p.en||=p.zh;
     p.key=normalize(p.en+' '+p.zh+' '+(p.alias||''));
     p.start||=pinStarts[p.zh];
-    p.icon=icon(p.zh,p.type);
+    p.photo||=nearbyPhoto[p.start];
+    p.icon=icon(p.zh,p.type==='photo'?'poi':p.type);
     all.push(p);
   }
   for(const p of pins)add({...p,type:'poi',pr:p.zh==='千色园'?-1:p.pr});
@@ -72,13 +75,24 @@ export function catalogue({D,roads,box},pins){
     const en=zh==='绿怡花园十八街2号'?'No. 2 · Lüyi 18th Street':undefined;
     // The villa faces 18th Street. Its side lane happens to be closer.
     const entrance=en?street.get('绿怡花园十八街'):undefined;
-    add({zh,en,x,z,floors,id,entrance,type:'building'});
+    const building={zh,en,x,z,floors,id,entrance,type:'building'};
+    if(en){
+      building.photo='#no2';
+      building.start='#turn18';
+    }
+    add(building);
+  }
+  // Preserve the original address and district matches ahead of related
+  // views. For a balcony, the nearest lane may be across the next block.
+  for(const p of photoStops){
+    add({...p,type:'photo',entrance:street.get(p.road),alias:p.alias+' '+p.photo+' photos photo views 照片 实景视角'});
   }
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){
     const key=normalize(query);
     if(!key)return labels.slice(0,7);
     return all.filter(p=>p.key.includes(key)).sort((a,b)=>
+      Number(a.type==='photo')-Number(b.type==='photo')||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);
   }
   return {search,labels,all};
