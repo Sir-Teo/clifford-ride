@@ -18,6 +18,11 @@ import {cutMingwang} from './mingwang-terrace.js';
 import {oldYardModel} from './oldyard-site.js';
 import {showroomShell} from './showrooms.js';
 import {warehouseSite,warehouseShell,warehouseKerb} from './warehouse-fronts.js';
+import {warehouseGrade} from './warehouse-grade.js';
+import {warehouseWestSite,warehouseWestShell} from './warehouse-west.js';
+import {logisticsSite,logisticsTop} from './logistics-shed.js';
+import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
+import {loadingSite,loadingTop} from './loading-fronts.js';
 import {onWestGate} from './west-checkpoint-apron.js';
 import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
@@ -141,7 +146,7 @@ export let D, box, terr, metroSite, tunnel;
 let gradedBays;
 export function setData(d){metroSite=stationSite(d.buildings);const campus=academyModel(campusLayout(campusModel(d)));
   const north=huoliModel(suitesModel(officeModel(campus)));
-  const east=warehouseSite(southDModel(north));
+  const east=warehouseWestSite(loadingSite(warehouseSite(logisticsSite(southDModel(north)))));
   D=shanModel(yueModel(haiqingModel(kangyiModel(hupanModel(east)))));
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
@@ -194,6 +199,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   mergeGrade(D,terr,box);
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
+  warehouseGrade(D,terr,box);
   tunnel=hongfuRoute(D,ground);
 }
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -839,7 +845,7 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
-    if(D?.warehouse&&r.i===1064&&warehouseKerb(x,z))return true;
+    if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;
     // The lakeside walk arrives at the south kerb of the causeway.
     if(r.i===717&&z>603&&z<606&&Math.abs(x-536)<1.8)return true;
     // The two legs of the reservoir hairpin share the same road ID.
@@ -1050,6 +1056,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
+    if(D.warehouse&&freightRoad(r))freightMarks({buf,lin},surface);
     if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
       const school=r.i===192&&xueyuanSite(r);
       if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
@@ -1204,7 +1211,9 @@ export function makeBuildings(){
     const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=!cuiyi&&!luyi&&rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:(luyi?.par??1),
       B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
-    if(showroomShell(tops.at(-1),D)||warehouseShell(tops.at(-1),D)){
+    const hall=loadingTop(tops.at(-1),D,ground)||logisticsTop(tops.at(-1),D,ground);
+    if(hall)Object.assign(tops.at(-1),hall);
+    if(hall||showroomShell(tops.at(-1),D)||warehouseShell(tops.at(-1),D)||warehouseWestShell(tops.at(-1),D)){
       for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
       return;
     }

@@ -6,10 +6,17 @@ import * as T from '../lib/three.module.min.js';
 import {parkingHeights} from '../parking-pose.js';
 import {fitAqu,aquSites} from '../aqu-site.js';
 
+// Compare the Funing pass in isolation. The later loading yard pass
+// blends into its eastern edge, so a disabled Funing pass alone is no
+// longer the source DEM there. Restore the complete scene below.
+const yard=(1226+2350)/12+(-592+1900)/12*392;
+const base={...data,terrain:{...data.terrain,h:data.terrain.h.with(yard,487)}};
 const reference=(1130+2350)/12+(-280+1900)/12*392;
-W.setData({...data,terrain:{...data.terrain,h:data.terrain.h.with(reference,0)}});
+W.setData({...data,terrain:{...data.terrain,h:base.terrain.h.with(reference,0)}});
 const before=W.terr.H;
 before[reference]=935/20;
+W.setData(base);
+const isolated=W.terr.H;
 W.setData(data);
 W.prepRoads();
 const current=W.terr.H,roads=W.roads.slice();
@@ -17,13 +24,13 @@ const current=W.terr.H,roads=W.roads.slice();
 test('Funing is local to the eastern slope and runs before the A terraces are fitted',()=>{
   assert.equal(data.terrain.h[reference],935);
   let n=0;
-  for(let i=0;i<current.length;i++){
-    if(current[i]===before[i])continue;
+  for(let i=0;i<isolated.length;i++){
+    if(isolated[i]===before[i])continue;
     const x=i%392*12-2350,z=Math.floor(i/392)*12-1900;
     const tunnel=x>=962&&x<=1118&&z>=-652&&z<=-496;
     assert.ok(tunnel||x>=770&&x<=1286&&z>=-580&&z<=-28);
     assert.equal(before[i],Math.fround(data.terrain.h[i]/20));
-    assert.ok(Math.abs(current[i]-before[i])<11);
+    assert.ok(Math.abs(isolated[i]-before[i])<11);
     n++;
   }
   assert.equal(n,618);

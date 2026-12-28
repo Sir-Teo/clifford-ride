@@ -442,7 +442,7 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9+36+1); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Zhongchuanghui, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9+36+3); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Zhongchuanghui, inspection hut and car park, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,166);

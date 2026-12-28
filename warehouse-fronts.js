@@ -1,4 +1,5 @@
 import {warehouseGlazing} from './warehouse-glazing.js';
+import {clearFreightGate} from './freight-gate.js';
 // Road 1064, east of the car showrooms. In local coordinates s runs
 // northeast up the road and v points into the yard on its right.
 const old=[
@@ -31,7 +32,7 @@ export function warehouseSite(data){
   buildings[5360]=plan[0];
   buildings[5361]=plan[1];
   buildings.push(plan[2]);
-  const items=data.items.filter(t=>!onSite(t));
+  const items=data.items.filter(t=>!onSite(t)&&!clearFreightGate(t));
   return {...data,buildings,items,warehouse:plan};
 }
 

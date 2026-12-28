@@ -147,7 +147,9 @@ export function showrooms(W){
   for(const t of matching){
     const f=wall(W,t,3),depth=Math.hypot(t.p[2][0]-t.p[3][0],t.p[2][1]-t.p[3][1]);
     const west=t.st===4,base=t.lo-5;
-    f.block(f.l/2,base,-depth/2,f.l,t.top-base,depth,west?'#868f98':'#c6c5be','plain');
+    // Stop the body inside the metal cap. A 2 mm separation between the
+    // broad top faces produced alternating strips from the aerial camera.
+    f.block(f.l/2,base,-depth/2,f.l,t.top-base-.155,depth,west?'#868f98':'#c6c5be','plain');
     f.block(f.l/2,t.top-.181,-depth/2,f.l+.12,.183,depth+.12,west?'#ded7c4':'#8b7d6b');
     for(let i=0;i<3;i++)workshop(wall(W,t,i),west,i===1?0:i?2:1);
     if(west)whiteHall(f);else blackHall(f);

@@ -5,6 +5,7 @@ import {fuyiTables} from './fuyi-tables.js';
 import {hospitalTables} from './hospital-tables.js';
 import {luyiTables} from './luyi-tables.js';
 import {gateTables} from './gate-tables.js';
+import {freightBands,freightLift} from './freight-gate.js';
 import {gateSurface} from './gate-approach.js';
 import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
@@ -128,6 +129,7 @@ export function speedHumps(roads,roadH,crossings){
       strips.push({x,z,tx,tz,half,count:7,point,r:school,d,offset,table:true});
   }
   strips.push(...gateTables(roads,crossings));
+  if(D.warehouse)strips.push(...freightBands(roads[1064],crossings,at));
   strips.push(...luyiTables(roads,crossings));
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
@@ -200,6 +202,10 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
   const height=strip.apron?gateSurface:roadY(r.c);
   const sample=roadCell((u,v)=>point(u,v-offset),r.w,(x,z)=>ground(x,z)+height,broadRibbon(r,compact)&&!apronBand);
   const vertex=(u,v,h)=>{
+    if(strip.freight&&Math.abs(v+offset)>r.w/2){
+      const [x,z]=point(u,v);
+      return [x,ground(x,z)+freightLift(x,z)+h,z];
+    }
     if(apronBand&&v+offset>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+.124+h,z];

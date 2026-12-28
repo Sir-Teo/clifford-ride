@@ -90,3 +90,14 @@ test('gatehouse, pylon and canopy supports leave parked cars clear',()=>{
   assert(W.roadGap(t.x,t.z)>6);
   assert(Math.hypot(t.x-1194.8,t.z+799.9)>20);
 });
+
+test('both showroom bodies end within the metal cap and clear its visible upper face',()=>{
+  const {boxes}=site();
+  const bodies=boxes.filter(([m,,,,w,,d])=>m==='plain'&&w>40&&d>40);
+  assert.equal(bodies.length,2);
+  for(const [,x,y,z,w,h,d] of bodies){
+    const cap=boxes.find(([m,X,,Z,W,,D])=>m==='metal'&&x===X&&z===Z&&W>w&&D>d);
+    assert.ok(cap);
+    assert.ok(y+h>cap[2]&&y+h<cap[2]+cap[5]-.14);
+  }
+});

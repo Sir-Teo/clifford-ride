@@ -214,3 +214,19 @@ test('Yuxiu cars sit across the sloping grass blocks and ignore the cut-out corn
   assert.ok(roll>.07,roll);
   assert.ok(largest<.04,largest);
 });
+
+test('roof spaces keep their level parking surface above the graded truck yard',()=>{
+  const grade=(x,z)=>17.2-.063*x+.033*z;
+  const a=[{x:1,z:3,s:.483,deckY:32.26},{x:-3,z:1,s:-1.22,deckY:32.26},
+    {x:9,z:5,s:.483}];
+  for(const models of [cars,Array(8).fill([carLow().g])]){
+    const o=instances(a,grade),before=o.m.slice();
+    poseParkedCars(o,models,new T.Scene(),{},grade);
+    for(let i=0;i<2;i++){
+      before[16*i+13]=a[i].deckY;
+      assert.deepEqual(o.m.slice(16*i,16*i+16),before.slice(16*i,16*i+16));
+    }
+    assert.notDeepEqual(o.m.slice(32),before.slice(32));
+    assert.ok(Math.abs(o.m[45]-grade(a[2].x,a[2].z))<1e-5);
+  }
+});

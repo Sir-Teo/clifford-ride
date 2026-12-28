@@ -8,6 +8,7 @@ import {pourDrives} from '../garden-concrete.js';
 import {gardenAprons,streetCars,fenceCars} from '../garden-lane.js';
 import {roadIndex} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
+import {freightLift,freightGate} from '../freight-gate.js';
 import {speedHumps,drawHump,humpField,wheelResponse,steerBar} from '../speed-humps.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
@@ -19,8 +20,8 @@ for(const [r,marks] of zebraCrossings(W.roads)){
 const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 60 rubber strips and 108 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,168);
+test('all 63 rubber strips and 108 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,171);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
@@ -66,6 +67,9 @@ test('all 60 rubber strips and 108 painted tables clear side streets, gutters an
         // The dropped area at the gate carries the end of the strip.
         const [west,east,north,south]=gardenAprons[0];
         assert.ok(p[0]>west&&p[0]<east&&p[1]>north-.61&&p[1]<south-.47);
+      }else if(r.i===1064&&offset&&road.e>-.6){
+        assert.ok(Math.abs(offset)===2.13&&road.e<1.8);
+        assert.equal(freightLift(...p),.115);
       }else assert.ok(road.e<=-.59999);
       assert.ok(!other||other.e>0);
     }
@@ -142,6 +146,10 @@ for(const compact of [false,true])test('rubber crowns and both painted slopes fo
       const paint=table&&W.buf('paint',table.x,table.z),paintStart=paint?.ni;
       W.makeRoads([],compact);
       if(table)checkLaneDashes(table,paint,paintStart);
+      if(r.i===1064){
+        const noop=()=>{};
+        freightGate({...W,roads:all,buf:m=>m==='lane'?road:new W.Buf(),V:noop,box:noop,solid:noop,sign:noop,beam:noop,cyl:noop,walls:[]},compact);
+      }
       if(r.i===628)pourDrives(road,W.ground,W.rng(182),gardenAprons,streetCars.at(-1),fenceCars);
       for(const s of strips.filter(s=>s.r===r)){
         const base=s.apron?new W.Buf():road;

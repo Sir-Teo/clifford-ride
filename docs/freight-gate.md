@@ -1,0 +1,20 @@
+# The 曙光物流 entrance on road 1064
+
+Ride from [the blue booth](../index.html#survey/1190.11/-570.15/26/6/60/2) towards the [back of the sign](../index.html#survey/1199.22/-580.07/27/9/64/2). From [the other side of the entrance](../index.html#survey/1205.35/-599.42/212/8/72/2) the four red letters face the road and the [dispatch halls](loading-fronts.md) appear under the beam.
+
+## What the street views show
+
+The references for this entrance are from Baidu on 4 November 2019. The [later storefront views](warehouse-fronts.md) farther north are from a separate run in December 2022. Neither establishes present-day access, tenants or signs.
+
+- [Looking out of the yard](https://map.baidu.com/@12617826.74,2611978.54,19z#panoid=09004800121911041707020448V&panotype=street&heading=28&pitch=-5) shows the blue kiosk, raised orange mechanism, yellow turn arrows and exclusion line, cones, a pole lamp and the white tiled [C building](logistics-shed.md).
+- [Below the back of the lettering](https://map.baidu.com/@12617831.34,2611987.57,19z#panoid=09004800121911041706593258V&panotype=street&heading=28&pitch=7) the steel frames and backs of the characters are visible over 上海郑明物流华南基地. The posts have vertical blue lettering. [Looking back to the booth](https://map.baidu.com/@12617836.41,2611996.5,19z#panoid=09004800121911041706537558V&panotype=street&heading=208&pitch=-6) shows a second black and yellow strip, offset across the other half of the drive.
+- [The road side of the arch](https://map.baidu.com/@12617841.5,2612005.19,19z#panoid=09004800121911041706519868V&panotype=street&heading=208&pitch=8) has the red 曙光物流 letters and a smaller 唯捷城配 panel. The posts carry red writing, partly obscured by foliage. The game uses a visual reading of the visible text and omits the phone number. [The next view](https://map.baidu.com/@12617847.47,2612017.23,19z#panoid=09004800121911041706500638V&panotype=street&heading=205&pitch=-4) shows the concrete retaining walls, round drains, horizontal steel rails and shrubs.
+- [Past the third strip](https://map.baidu.com/@12617875.51,2612065.58,19z#panoid=09004800121911041706423568V&panotype=street&heading=32&pitch=-13) the yellow road paint is faint. Compare [the transverse bars](https://map.baidu.com/@12617880.6,2612075.5,19z#panoid=09004800121911041706407788V&panotype=street&heading=209&pitch=-19) and [the swept turn marking](https://map.baidu.com/@12617885.76,2612084.74,19z#panoid=09004800121911041706396218V&panotype=street&heading=63&pitch=-15) at the blue steel workshop.
+
+## Fitting and checking the ride
+
+[The entrance model](../freight-gate.js) measures distances northeast from (1196.5, −578.1) along road 1064. The two panorama tracks have a lateral offset, so the placement uses building corners, doors and the sequence of views. Estimated positions in the game are 1.5 and 10.5 m for the two offset checks, 15.25 m for the arch and 88.5 m for the third check. Each strip has 14 alternating modules and a 5 cm wheel rise. The kiosk, islands, posts and walls have collision boundaries. Both arms are raised and a cone moves to the edge to leave a continuous ride through the centre. The lighting, surface wear, wall heights, post spacing and vegetation are estimates.
+
+The apron sits 115 mm above the [regraded terrain](warehouse-grade.md), between the 85 mm yard concrete and the 130 mm lane. The [opposite parking structure](warehouse-west.md) has a separate level surface for the vehicles on its roof. The [façade textures](../facade-paint.js) paint only when visible, with quarter-size images at a distance. The near version replaces those images within 250 m. The drawing canvases are released after upload.
+
+Use `node --test tests/{freight-gate,speed-humps,parking-pose,warehouse-fronts,warehouse-west,warehouse-grade,loading-fronts,logistics-shed}.test.mjs` for the joins, moving wheel contacts, portal, lettering, lights, roof parking and thresholds. In Chrome the bike followed the centreline for about 239 m in each direction in both graphics modes. The automatic steering run checked free passage. The separate wheel tests cross both offset strips on their respective sides.

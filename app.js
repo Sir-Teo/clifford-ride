@@ -88,6 +88,10 @@ import {wenxingLift} from './wenxing-court.js';
 import {serviceTree,showroomLift} from './showroom-court.js';
 import {showrooms} from './showrooms.js';
 import {warehouseFronts,warehouseLift} from './warehouse-fronts.js';
+import {loadingFronts,loadingLift} from './loading-fronts.js';
+import {warehouseWest,warehouseWestLift} from './warehouse-west.js';
+import {logisticsShed} from './logistics-shed.js';
+import {freightGate,freightLift} from './freight-gate.js';
 import {wenxingHotel} from './wenxing.js';
 import {zhongyunTrees,zhongyunVerge} from './zhongyun-verge.js';
 import {poolVerge,silverGarden} from './wonderland-island.js';
@@ -698,6 +702,10 @@ zhongyunVerge(compactSite(S));
 const wenxing=wenxingHotel(compactSite(S));
 const showCourts=showrooms(compactSite(S));
 const warehouseCourt=warehouseFronts(compactSite(S),compact);
+const loadingYard=loadingFronts(compactSite(S),compact);
+const westDeck=warehouseWest(compactSite(S),compact);
+freightGate(compactSite(S),compact);
+logisticsShed(compactSite(S),compact);
 westCheckpoint(compactSite(S));
 const {items:westParkItems,lift:westParkLift}=westPark(compactSite(S));
 fuyinMart({...compactSite(S),compact});
@@ -718,7 +726,9 @@ const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 // Keep the rider on the same concrete, paving and ramps as the tyres.
 // Only the mapped footbridge spans are hard surfaces over the pools.
 const formerApron=(x,z)=>D.oldYard&&x>=239&&x<=396&&z>=-997&&z<=-891&&yardApronBlocked({x,z,k:0});
-const courtPaving=(x,z)=>formerApron(x,z)||warehouseLift(x,z,warehouseCourt)>0||
+const yardLift=(x,z)=>D.warehouse?Math.max(warehouseLift(x,z,warehouseCourt),
+  warehouseWestLift(x,z,westDeck),freightLift(x,z),loadingLift(x,z,loadingYard)):0;
+const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
   (D.fireStation&&(streetEdgeLift(x,z)>0||fireStationLift(x,z,ground)>0))||(D.shan&&shanLift(x,z,D.shan.sites,ground)>0)||(D.yuxiu&&yuxiuLift(x,z)>0)||
   (D.estatesSchool&&estatesLift(x,z,ground)>0)||(D.mingdu&&(mingduGateLift(x,z)>0||mingduLift(x,z,ground)>0))||
   (D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
@@ -776,7 +786,7 @@ const surf=(x,z)=>{
   return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),fuhuaLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
-    wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),warehouseLift(x,z,warehouseCourt),
+    wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),yardLift(x,z),
     hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
     D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase),dormLift(x,z,ground),dormCourtLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
@@ -928,6 +938,7 @@ if(D.hujing)items.push(...hujingNorthPlants());
 parkStreetTrees(items,westParkItems);
 items.push(...westParkItems);
 W.shadeRoots(terrain,items);
+items.push(...westDeck.cars);
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
@@ -943,7 +954,7 @@ wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');
 by.forEach((o,k)=>o.a.forEach((t,i)=>{
   const s=k===2?t.s*.85:k<3?t.s:1;
-  const y=t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
+  const y=t.deckY??t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
   // Fit surveyed silhouettes after drawing the usual variation, keeping
   // the seeded placements on the rest of the map unchanged.
   const ang=k<3?(t.azimuth??rv()*6.28):t.s;
@@ -955,7 +966,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)
     col.setRGB(1.48,.98,.89);
   col.toArray(o.c,i*3);
-  if(k!==2)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
+  if(k!==2&&t.deckY==null)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(compact),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
 const LM=litterModels(),GN=compact?1600:touch?5000:16000,LN=compact?900:touch?3000:14000,GR=compact?10:touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}

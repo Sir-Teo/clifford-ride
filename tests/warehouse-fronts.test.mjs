@@ -106,7 +106,11 @@ test('both profiles share the gate, screens, building numbers, entrance signs an
   assert.deepEqual(lite.signs,full.signs);
   assert.ok(full.boxes.length>lite.boxes.length);
   for(const {batches,boxes,beams,signs,stops,night,mats} of [lite,full]){
-    assert.deepEqual(mats.warehouseGlass.map,{width:512,height:384});
+    const glass=mats.warehouseGlass;
+    assert.equal(glass.map.image,null);
+    glass.onBeforeRender(null,null,{position:{x:1260,y:21,z:-638}});
+    assert.deepEqual(glass.map.image,{width:512,height:384});
+    assert.deepEqual(glass.emissiveMap.image,{width:256,height:192});
     assert.equal(night[0][0],mats.warehouseGlass);
     assert.ok(night[0][1]>night[0][2]);
     assert.equal(boxes.filter(b=>b[4]===.093&&b[5]===2.17).length,2*2*2*12);

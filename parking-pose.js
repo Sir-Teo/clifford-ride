@@ -104,6 +104,9 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
   }
   for(let i=0;i<a.length;i++){
     const {front,rear,half}=a[i].axles??models[parkedModel(a[i],i)],j=i*16,k=i*4;
+    // A flat parking deck can stand several floors above the highest
+    // ground contact. Keep its translation and yaw on all vehicle LODs.
+    if(a[i].deckY!=null){m[j+13]=a[i].deckY;continue}
     const fl=Y[k],fr=Y[k+1],rl=Y[k+2],rr=Y[k+3];
     // Least-squares support plane at the four tread centres. Resolve its
     // normal and the car's forward direction into a rigid right-handed basis.
