@@ -6,7 +6,7 @@ import {gardenWall} from './haiqing-circle-plan.js';
 import {uphill} from './haiqing-slope.js';
 import {gardenGate} from './haiqing-south-entry.js';
 import {gardenFront} from './haiqing-south-front.js';
-import {detailedHaiqing,westHaiqing,gardenEntry} from './haiqing-service.js';
+import {detailedHaiqing,westHaiqing,gardenEntry,byPool} from './haiqing-service.js';
 import {fitHaiqing} from './haiqing-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {haiqingBalconies} from './haiqing-balconies.js';
@@ -130,7 +130,7 @@ function residence(env,s){
   env.tops.push({haiqing:s,p,st:1,name:'',floors:6,lo:base,top:base+19.71});
   p.forEach((a,i)=>env.walls.push([...a,...p[(i+1)%p.length]]));
   structure(local,s);
-  if(uphill(s))gardenGate(local,s);
+  if(uphill(s)||byPool(s))gardenGate(local,s);
   else if(!gardenEntry(s))walk(local,s);
   const rear=gardenWall(s)||channelWall(s);
   if(rear)gardenRail(local,s,rear);
@@ -138,9 +138,8 @@ function residence(env,s){
   haiqingRoof(local,s);
 }
 
-// The homes by the garden walk and drives 457–460, 462, 464, 466, 469–473 use their physical bays, loggias,
-// entry steps and tiled roof in the reduced model. Match the ordered
-// centimetre rings so we cannot hide a different compact shell.
+// All 74 homes use the physical bays, loggias, walks and tiled roofs.
+// Require an ordered centimetre match to the right compact shell.
 export function compactHaiqing(env,tops){
   const {D,inside,pts,ground,buf}=env;
   if(!D.haiqing||!D.estate?.[0])return;

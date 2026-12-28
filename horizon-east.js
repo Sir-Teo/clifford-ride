@@ -2,6 +2,7 @@
 // of the shared recess. The separate northern tower has a stone
 // flight and two grass paths. See docs/horizon-east.md.
 import {segmentDistance} from './navigation.js';
+import {herringbone} from './yihu-junction.js';
 import {transom} from './horizon-west.js';
 
 // One continuous upper sill across the shared scooter recess.
@@ -20,6 +21,7 @@ export function eastLobby(name,p,id){
 const front=(e,u,d)=>[e.x+u*e.dx-d*e.dz,e.z+u*e.dz+d*e.dx];
 const columns=[0,.074,.49,1.195,1.691,2.355,2.452,3.5,3.644];
 const cuts=[...columns.slice(1).reverse().map(x=>-x),...columns];
+const porch=cuts.flatMap(u=>u===.49?[u,.597]:u===-.49?[-.597,u]:[u]);
 const dark='#414143',ivory='#e4d7be',rose='#af8670',tile='#eeeae3',iron='#454843';
 export function eastOutline(e,r){
   const kerb=u=>{
@@ -38,8 +40,12 @@ export function eastOutline(e,r){
   if(e.east.shift){
     const sign=Math.sign(e.east.shift),end=e.length/2-Math.abs(e.east.shift);
     e.walks=[
-      {a:-27.34,b:-3.644,d:1.927,cross:false},
-      {a:5.32,b:7.291,d:-1.8,cross:true}
+      {a:sign<0?-27.428:-27.34,b:-3.644,d:1.927},
+      {a:3.644,b:5.32,d:1.927},
+      {a:5.32,b:7.291,d:-1.8,cross:true},
+      // The two footprint edges differ by 0.12°. Meet across their
+      // 4–7 mm divergence at the back of the shared brick strip.
+      {a:7.291,b:end+.00355,d:1.927}
     ];
     for(const p of e.walks){
       const n=Math.ceil((p.b-p.a)/.56);
@@ -47,32 +53,44 @@ export function eastOutline(e,r){
     }
     e.end=end;
   }
-  return cuts.map(u=>[u,kerb(u)]);
+  return (e.east.shift?porch:cuts).map(u=>[u,kerb(u)]);
 }
 
 const start=e=>e.east.shift?0:1.811;
 function edge(e,u){
   let j=1;
-  while(j<cuts.length-1&&u>cuts[j])j++;
+  while(j<e.outline.length-1&&u>e.outline[j][0])j++;
   const a=e.outline[j-1],b=e.outline[j];
   return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0]);
+}
+// The two sloped scooter walks start at the recess floor and meet
+// the raised brick strip. Ease its ends down beside the ivory margins.
+function brickRise(v,d){
+  const t=Math.min(1,Math.max(0,(d+.171)/2.098));
+  const side=Math.min(1,Math.max(0,(Math.abs(v)-3.644)/.88));
+  return .065+.073*t+.053*t*side;
 }
 function top(e,u,d,ground){
   const t=(d-start(e))/(edge(e,u)-start(e)),g=ground(...front(e,u,d));
   const sill=e.sill-(e.east.shift?.008:.367);
-  const foot=ground(...front(e,u,edge(e,u)))+.066;
+  const foot=ground(...front(e,u,edge(e,u)))+(e.east.shift?.146:.066);
   const h=Math.max(g+.057,sill+(foot-sill)*t);
   // Match the width of the side path exactly across the ivory border.
-  const out=-u*Math.sign(e.east.shift);
-  return out>3.5?h+(g+.065-h)*(out-3.5)/.144:h;
+  const out=Math.abs(u);
+  return e.east.shift&&out>3.5?h+(g+brickRise(3.644,d)-h)*(out-3.5)/.144:h;
 }
+const plates8=[-12.84,-13.411],plates9=[11.869];
 export function eastLift(e,x,z,ground){
   const u=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(z-e.z)*e.dx-(x-e.x)*e.dz;
+  if(e.walks&&Math.abs(d-1.575)<=.274)for(const a of e.east.shift>0?plates8:plates9){
+    const r=Math.max(Math.abs(u-a),Math.abs(d-1.575));
+    if(r<=.274)return r<=.225?.068:.056;
+  }
   if(e.walks)for(const p of e.walks){
     const t=u*Math.sign(e.east.shift);
     if(t<p.a||t>p.b||d<p.d)continue;
     const k=(t-p.a)/(p.b-p.a)*(p.edge.length-1),i=Math.min(p.edge.length-2,Math.floor(k));
-    if(d<p.edge[i]+(p.edge[i+1]-p.edge[i])*(k-i))return .065;
+    if(d<p.edge[i]+(p.edge[i+1]-p.edge[i])*(k-i))return brickRise(t,d);
   }
   if(e.stones)for(const strip of e.stones){
     if(Math.abs(u-strip.u)>.447)continue;
@@ -95,31 +113,56 @@ function flanks(W,e,point,wall,beam){
   const {ground,buf,lin,cyl}=W,batch=buf('plain',e.x,e.z),s=Math.sign(e.east.shift);
   const at=(u,d)=>ground(...front(e,u,d));
   const uv=p=>p.map(([x,,z])=>[x,z]);
+  if(W.mats&&W.rng)W.mats.yihuBond??=herringbone(W.rng);
+  const brick=buf('yihuBond',e.x,e.z);
   for(const p of e.walks){
     const rows=p.cross?18:4;
     function q(i,j){
       const u=s*(p.a+(p.b-p.a)*i/(p.edge.length-1)),d=p.d+j*(p.edge[i]-p.d)/rows;
-      return point(u,at(u,d)+.065,d);
+      return point(u,at(u,d)+brickRise(u,d),d);
     }
     for(let i=1;i<p.edge.length;i++)for(let j=1;j<=rows;j++){
       const a=[q(i-1,j-1),q(i,j-1),q(i,j),q(i-1,j)];
-      const c=(i+j)%3===1?'#928179':'#867772';
-      batch.quad(...a,[0,1,0],uv(a),lin(c));
+      if(s>0)a.reverse();
+      const t=.863+.038*Math.sin(i*1.54+j*.73);
+      brick.quad(...a,[0,1,0],a.map(([x,,z])=>[(x-1445)*.296,(z-396)*.296]),[t,t*1.23,t*1.39]);
     }
   }
-  const d=2.53,out=-s;
+  const d=2.632,out=-s;
+  // Slip the two concrete service covers into the outer hedge at
+  // 8座 and the single cover in front of the tree at 9座.
+  for(const u of s>0?plates8:plates9){
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    for(const [w,h,c] of [[.274,.056,'#a49c8c'],[.225,.068,'#766f60']]){
+      const plate=corners.map(([a,b])=>{
+        const v=u+w*a,k=1.575+b*w;
+        return point(v,at(v,k)+h,k);
+      });
+      batch.quad(...plate,[0,1,0],uv(plate),lin(c));
+    }
+  }
+  if(s<0)for(const u of [9.221,11.377]){
+    // Two clipped crowns standing clear of the lower hedge.
+    const [x,z]=front(e,u,1.213),y=ground(x,z);
+    cyl('plain',x,y-.062,z,.044,.796,'#745842',6);
+    cyl('hedge',x,y+.639,z,.298,.188,'#8c945a',9,.457);
+    cyl('hedge',x,y+.827,z,.457,.158,'#acb87a',9,.329);
+    cyl('hedge',x,y+.985,z,.329,.068,'#bcc58d',9,.154);
+  }
   const post=u=>{
-    const [x,z]=front(e,u,d),h=at(u,d)+.066;
+    const [x,z]=front(e,u,d),h=at(u,d)+.191;
     beam(u,h,d,.267,.076,.243,'#635c4f');
     for(let i=0;i<5;i++)cyl('metal',x,h+.076+i*.129,z,.041,.129,i%2?'#edb845':'#333132',7);
     cyl('metal',x,h+.718,z,.049,.046,'#282b2b',7);
   };
-  for(let j=0;j<4;j++)post(out*(16.25+j*3.51));
-  for(let j=0;j<3;j++){
-    const a=out*(16.25+j*3.51),b=a+out*3.51;
+  // The three feet on either flank have unequal intervals.
+  const feet=s>0?[8.58,13.92,22.72]:[9.67,16.32,22.346];
+  for(const v of feet)post(out*v);
+  for(let j=1;j<feet.length;j++){
+    const a=out*feet[j-1],b=out*feet[j];
     wall(a,d,b,d);
     const p=(i,h)=>{
-      const t=i/14,y=at(a,d)*(1-t)+at(b,d)*t+.679-.779*t*(1-t);
+      const t=i/14,y=at(a+(b-a)*t,d)+.804-.986*t*(1-t);
       return point(a+(b-a)*t,y+h,d);
     };
     for(let i=0;i<14;i++){
@@ -135,18 +178,20 @@ function paving(W,e,point,wall){
   const {ground,buf,lin}=W,batch=buf('plain',e.x,e.z),flat=!!e.east.shift;
   const rows=flat?12:17,first=start(e);
   function sample(i,j){
-    const u=cuts[i],end=e.outline[i][1];
-    const d=j===rows?end:first+(end-first-.125)*j/(rows-1);
+    const [u,end]=e.outline[i];
+    const d=flat?(j<3?j*.201:j===3?.492:j<=rows-3?.492+(end-1.172)*(j-3)/(rows-6):
+      j===rows-2?end-.58:j===rows-1?end-.29:end):
+      j===rows?end:first+(end-first-.125)*j/(rows-1);
     return point(u,top(e,u,d,ground),d);
   }
   function facet(points,c,n=[0,1,0]){
     batch.quad(...points,n,points.map(([x,,z])=>[x*.68,z*.68]),lin(c));
   }
-  for(let i=1;i<cuts.length;i++)for(let j=1;j<=rows;j++){
-    const side=Math.min(i,cuts.length-i);
+  for(let i=1;i<e.outline.length;i++)for(let j=1;j<=rows;j++){
+    const side=Math.min(i,e.outline.length-i);
     const line=side===1||j===rows;
     const trim=side===2||j===rows-1||j<3;
-    const colour=flat?(line?dark:trim?ivory:side===3||j===3||j===rows-2?'#434347':(i+j)%2?'#736e68':'#75716b'):
+    const colour=flat?(side===1?dark:trim||j===rows?ivory:side===3||j===3||j===rows-2?'#434347':(i+j)%2?'#736e68':'#75716b'):
       (line?'#465257':(i+j)%2?'#dabfa9':'#e3c8b1');
     const a=sample(i-1,j-1),b=sample(i,j-1),c=sample(i,j),d=sample(i-1,j);
     facet([a,b,c,d],colour);
@@ -290,11 +335,18 @@ export function eastHall(W,e,items,scooters){
       beam(u,y+2.688,.918,2.664,.052,.038,iron,'metal');
     }
     for(const h of [3.37,5.92])beam(-s*11.65,base+h,.128,9.102,.191,.374,'#dad8cf');
-    for(let i=0;i<24;i++)plant(-s*(5.857+i*.901),1.123,2,.796+.069*Math.sin(i));
-    for(const u of [6.04,12.9,24.92])plant(-s*u,1.73,0,.85);
+    for(let i=0;i<24;i++){
+      const t=5.857+i*.901,nearCap=t>11.018&&t<13.677;
+      const red=s>0&&t>17.8&&t<24.9&&i%3!==2;
+      plant(-s*t,nearCap?.755:1.085,2,.796+.069*Math.sin(i),
+        red?[.452,.075,.081]:s<0?[.388,.565,.176]:null);
+    }
+    for(const u of [6.04,14.37,24.92])plant(-s*u,1.533,0,.85);
     for(let i=0;i<3;i++)plant(s*(3.99+.467*i),.961,2,.661,[.24,.45,.21]);
     if(s<0)plant(-8.239,1.473,0,.878);
-    const [x,z]=plan(s>0?4.317:-4.521,2.128);
+    for(let j=0;j<2;j++)plant(s*(7.682+.593*j),1.194,2,.69,[.186,.33,.14]);
+    if(s>0)for(const v of [4.115,4.732])plant(v,1.578,2,.573,[.417,.572,.376]);
+    const [x,z]=plan(s>0?4.317:-4.521,1.633);
     scooters.push({k:5,x,z,s:yaw+s*.386,c:s>0?[.19,.024,.036]:[.032,.076,.131]});
   }else{
     // A deeper solid canopy at 10座, with three pale nosings.

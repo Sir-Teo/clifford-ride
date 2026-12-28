@@ -4,6 +4,7 @@ import {breakStart,breakEnd,westCourtClear} from './horizon-drive.js';
 import {circleClear,circleLift} from './horizon-roundel.js';
 import {northFit,northPlaces,north,northStation,northFloor,pathBank,passageFloor,spurs} from './horizon-north.js';
 import {verge,vergeStation,pergolaFit,pergolaLift} from './horizon-pergola-plan.js';
+import {hallCut,hallLift,hallKerbs} from './horizon-east-verge.js';
 import {east,eastPlaces,eastStation,eastTree,clearedStation} from './horizon-east-bays.js';
 import {kerbFrame} from './kerb-frame.js';
 
@@ -78,6 +79,8 @@ function station(x,z){
 }
 
 export function parkLift(x,z,ground){
+  const hall=hallLift(x,z);
+  if(hall)return hall;
   if(ground&&x>1455&&x<1483&&z>335&&z<367){
     const h=pergolaLift(x,z,ground);
     if(h)return h;
@@ -104,6 +107,7 @@ export function parkLift(x,z,ground){
 }
 export function parkCut(x,z,i){
   if(i!==241)return false;
+  if(hallCut(x,z))return true;
   const p=station(x,z);
   if(!p)return false;
   const [s,t]=p,{rows,walkStart,walkEnd}=profile(s);
@@ -157,6 +161,7 @@ export function parkSurface(W){
   strips(W,west);
   strips(W,north);
   strips(W,east);
+  hallKerbs(W);
 }
 function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
   const parkPoint=(s,t)=>frame.point(s,-t);

@@ -10,7 +10,7 @@ Look at the [yellow box from the drive](../index.html#survey/-1276.9/-3.85/221/-
 
 ## Estimates and checks
 
-The new road details occupy metres 217 to 279 of drive 13. A 9 m buffer clears the game estate boundary by 54 m and the district boundary by 5.6 m. The drive and garden are on the residential side of the school fence. The school-side parking in the photographs still needs separate alignment with the school grounds.
+The new road details occupy metres 217 to 279 of drive 13. A 9 m buffer clears the game estate boundary by 54 m and the district boundary by 5.6 m. The drive and garden are on the residential side of the school fence. The [second row of parked cars](shan-fence.md) follows the newer alignment of the fence.
 
 Bearings and ground angles locate the fittings relative to the walk. The [painted rectangle and posts](../shan-spine.js) follow the kerb around the corner. The [speed table](../speed-humps.js) uses two rows of 14 teeth centred at 256.5 m. Dimensions, the faded part of the repeat, six road lids, seven inlet positions, the paint colours and car choices are estimates. The raised brick path has a separate lid. The [silver cloth](../shan-sunshade.js) uses the local tyre frame of the fitted hatchback and is omitted on the simplified fallback car.
 

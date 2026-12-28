@@ -138,15 +138,14 @@ export function cuiyiEast(W,compact){
 
 // Round over the hedge shoulders and wrap the two corners either side
 // of the entrance, leaving the feeder walk from the north stair open.
-function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
-  const hedge=buf('hedge',90,-465),leaves=buf('white',90,-465),rand=rng(576);
-  function row(points,tint,height){
-    const c=lin(tint);
+export function clippedRows({ground,buf,lin},rand){
+  return function row(points,tint,height,width=.39){
+    const c=lin(tint),hedge=buf('hedge',...points[0]);
     let last;
     for(let i=0;i<points.length;i++){
       const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(i+1,points.length-1)];
       const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,nz=(b[0]-a[0])/len;
-      const p=(d,h)=>[x+nx*d,ground(x,z)+h,z+nz*d];
+      const p=(d,h)=>[x+nx*d*width/.39,ground(x,z)+h,z+nz*d*width/.39];
       const top=height+.05*rand();
       const profile=[p(-.32,-.04),p(-.39,top-.14),p(-.27,top),p(.27,top),p(.39,top-.14),p(.32,-.04)];
       if(last){
@@ -158,9 +157,17 @@ function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
             j===0?[.4,.8,.8,.4]:j===4?[.8,.4,.4,.8]:[.9,1,1,.9]);
         }
       }
+      if(!last||i===points.length-1){
+        const k=last?1:-1,n=[nz*k,0,-nx*k];
+        for(let j=0;j<2;j++)hedge.quad(profile[j],profile[j+1],profile[4-j],profile[5-j],n,uv,c);
+      }
       last=profile;
     }
-  }
+  };
+}
+
+function gardens({ground,buf,lin,rng,box,cyl,solid},compact){
+  const leaves=buf('white',90,-465),rand=rng(576),row=clippedRows({ground,buf,lin},rand);
   row([[92.06,-451],[92.06,-454],[92.06,-456.4],[92.06,-459],[92.06,-462],
     [92.06,-463.8],[91.8,-464.47],[91.19,-464.75],[90.1,-464.55],[88.4,-463.7],
     [86.4,-462.55],[84.6,-461.55],[82.4,-460.55],[80,-460.05]],'#cdd59e',.66);

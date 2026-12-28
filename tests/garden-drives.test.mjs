@@ -143,7 +143,7 @@ test('Western 二街 keeps the two removable posts to the sides of the three fix
 test('The silver cover follows the parked hatchback between the white off-roader and SUV',async()=>{
   const {silverCover}=await import('../shan-sunshade.js');
   const {shanCars}=await import('../shan-parking.js');
-  const cars=shanCars(),covered=cars.filter(t=>t.silverCover);
+  const cars=shanCars(),covered=cars.filter(t=>t.silverCover==='orange');
   assert.equal(covered.length,1);
   const [t]=covered,i=cars.indexOf(t);
   assert.deepEqual(cars.slice(i-1,i+2).map(t=>t.parkModel),[6,2,1]);

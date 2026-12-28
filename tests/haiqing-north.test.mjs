@@ -5,7 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import {fitHaiqing,haiqingBlocked} from '../haiqing-site.js';
 import {entryLevels,gardenEntryLift} from '../haiqing-south-entry.js';
 import {northEntry} from '../haiqing-service.js';
-import {address,northPlants} from '../haiqing-north.js';
+import {address,gardenPlants} from '../haiqing-north.js';
 import {compactHaiqing} from '../haiqing.js';
 import {haiqingPools} from '../haiqing-park.js';
 import {seg} from '../navigation.js';
@@ -94,7 +94,7 @@ test('only the two numbered lintels and their distinct inner flights match the c
   }
 });
 
-test('the north gardens do not overlap other plots and the fourteen relocated shrubs leave the walks clear',()=>{
+test('the north gardens do not overlap other plots and fourteen northern and two eastern shrubs leave the walks clear',()=>{
   for(const s of sites){
     const {gate}=entryLevels(fitHaiqing(s,ground),ground);
     // Include the fence and every gate walk to the road in a single
@@ -107,10 +107,10 @@ test('the north gardens do not overlap other plots and the fourteen relocated sh
         proj.every(([,v])=>v>s.reach+.19)||proj.every(([,v])=>v< -b));
     }
   }
-  const plants=northPlants(data.items),moved=plants.filter((t,i)=>t!==data.items[i]);
-  assert.equal(moved.length,14);
+  const plants=gardenPlants(data.items),moved=plants.filter((t,i)=>t!==data.items[i]);
+  assert.equal(moved.length,16);
   assert.equal(plants.length,data.items.length);
-  assert.deepEqual(northPlants(plants),plants);
+  assert.deepEqual(gardenPlants(plants),plants);
   for(const [i,t] of plants.entries())if(t!==data.items[i]){
     assert.equal(t[2],2);
     assert.deepEqual(t.slice(2),data.items[i].slice(2));

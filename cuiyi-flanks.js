@@ -3,6 +3,8 @@
 const ends=[
   // X, outer south edge, two returns, outer north edge, inset X
   [90.8,-410.8,-416.3,-420.4,-425.9,85.5],
+  [90.9,-349.3,-354.8,-359,-364.4,85.6],
+  [92.7,-317.6,-323.1,-327.2,-332.7,87.4],
   [91.2,-378.9,-384.4,-388.6,-394,85.9],
 ];
 
@@ -32,7 +34,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
     }
   };
   if(edge===0||edge===4){
-    const u=dir>0?L-2.19:2.19,r=u+.895*dir;
+    const south=a[1]>-370,u=dir>0?L-2.19:2.19,r=u+(south?.64:.895)*dir;
     stack(r,.063,.129);
     for(let f=0;f<5;f++){
       const above=edge===0&&f===1&&a[1]===-378.9;
@@ -47,7 +49,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
       // Two north wings have dark box units on the second floor.
       // On the opposite wing at Thirteenth the compressor sits on
       // the hood instead and two exposed lines cross the empty niche.
-      if(edge===4&&f===1){
+      if(edge===4&&!south&&f===1||a[1]===-317.6&&f===0){
         course(u-.3,u+.3,y,y+.395,.44,pipe,true);
         panel(metal,u-.268,u+.268,y+.05,y+.369,.448,dark);
         for(let k=0;k<5;k++)panel(metal,u-.248,u+.248,y+.082+.06*k,y+.097+.06*k,.452,iron);
@@ -78,6 +80,15 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   // outwards on some floors. Measure from the open end on both sides.
   const s=u=>dir>0?u:L-u;
   for(const p of [.48,1.81,2.08,4.52])stack(s(p),p===.48?.031:.057,.087);
+  // Meter branches and elbows in the notch opposite Twelfth's walk.
+  if(a[1]===-359||a[1]===-327.2){
+    for(const h of [.122,.33,.538]){
+      const u=s(.421);
+      course(u-.192,u+.073,hi+h,hi+h+.092,.131,grime,true);
+      course(u-.061,u+.046,hi+h-.028,hi+h+.119,.189,iron,true);
+      panel(metal,u-.045,u+.03,hi+h,hi+h+.082,.193,[.19,.282,.25]);
+    }
+  }
   for(let f=0;f<5;f++){
     const y=hi+(f+.243)*floor;
     for(const u of [s(1.093),s(3.81)]){
@@ -85,17 +96,20 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
       panel(metal,u-.309,u+.309,y+.028,y+1.811,.029,dark);
       course(u-.41,u+.41,y-.092,y,.175,cap,true);
       course(u-.412,u+.412,y+1.88,y+1.965,.194,stone,true);
-      const open=u===s(1.093)&&(f===0||f===2||f===3);
-      const a=u-.29,b=a+(open?.28:.58),d=open?.565:.062;
+      const tilt=f===0&&edge===1&&a[1]>-370&&u===s(1.093);
+      const open=!tilt&&u===s(1.093)&&(f===0||f===2||f===3);
+      const left=u-.29,right=left+(open?.28:.58),d=open?.565:.062;
       const normal=open?[n[0]*.486-t[0]*.874,0,n[2]*.486-t[2]*.874]:n;
-      const pt=(q,h)=>P(a+(b-a)*q,y+h,.062+(d-.062)*q);
+      const pt=(q,h)=>P(left+(right-left)*q,y+h,.062+(d-.062)*q);
       const pane=(l,r,y,Y,c)=>metal.quad(pt(l,y),pt(r,y),pt(r,Y),pt(l,Y),normal,uv,c);
+      if(tilt)metal.quad(P(left,y+.476,.338),P(right,y+.476,.338),P(right,y+1.112,.062),P(left,y+1.112,.062),
+        [.917*n[0],.398,.917*n[2]],uv,[.067,.136,.124]);
       pane(.062,.938,.094,1.112,open?[.129,.245,.219]:[.076,.136,.119]);
       pane(0,.062,.094,1.112,dark);
       pane(.938,1,.094,1.112,dark);
       pane(0,1,.049,.094,dark);
       pane(0,1,1.112,1.17,dark);
-      panel(metal,a,a+.58,y+1.17,y+1.78,.062,[.056,.094,.089]);
+      panel(metal,left,left+.58,y+1.17,y+1.78,.062,[.056,.094,.089]);
       course(u-.537,u-.432,y+1.553,y+1.756,.237,grime,true);
     }
     // Short offset branches into the soil stack, clips and couplings.

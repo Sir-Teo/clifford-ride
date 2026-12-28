@@ -287,7 +287,7 @@ function checkPads(items,pavers,mat,inside){
   assert.ok(worst<.021,'largest wheel gap '+worst);
 }
 
-test('both LODs of all 95 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
+test('both LODs of all 110 山泉居 cars stand on the grass blocks along the internal drives',async()=>{
   const {shanCars,shanBays}=await import('../shan-parking.js');
   const {paveShanBay}=await import('../shan-pavers.js');
   W.setData(read('data/world'));
@@ -296,7 +296,7 @@ test('both LODs of all 95 山泉居 cars stand on the grass blocks along the int
   const buf=k=>k==='shanPaver'?pavers:walls;
   const pads=shanBays().filter(b=>paveShanBay(b,W.ground,buf,mats));
   const items=shanCars().filter(t=>pads.some(([x,z])=>x===t.x*10&&z===t.z*10));
-  assert.equal(items.length,95);
+  assert.equal(items.length,110);
   const group=instances(items,W.ground);
   scene.add(new T.Mesh(pavers.geo(),mats.shanPaver));
   poseParkedCars(group,cars,scene,mats,W.ground);
@@ -309,4 +309,30 @@ test('both LODs of all 95 山泉居 cars stand on the grass blocks along the int
   const y=parkingHeights(tyres.map(t=>t.x),tyres.map(t=>t.z),scene,mats,W.ground);
   const max=Math.max(...tyres.map((t,i)=>Math.abs(t.y-y[i])));
   assert.ok(max<.02,'largest wheel gap '+max);
+});
+
+test('Two silver covers clear every indexed roof, window and mirror vertex on both car meshes',async()=>{
+  const {silverCover,saloonSheet}=await import('../shan-sunshade.js');
+  const {shanCars}=await import('../shan-parking.js');
+  const painted=shanCars().filter(t=>t.silverCover);
+  assert.deepEqual(painted.map(t=>[t.silverCover,t.parkModel]),[['orange',2],['lime',2],['glass',0]]);
+  const origin=new T.Vector3(),down=new T.Vector3(0,-1,0),ray=new T.Raycaster();
+  for(const [id,cover] of [[2,silverCover(W,'lime')],[0,saloonSheet()]]){
+    const mat=cover.material;
+    cover.material=new T.MeshBasicMaterial({side:T.DoubleSide});
+    for(const g of cars[id]){
+      let checks=0;
+      for(const i of new Set(g.index.array)){
+        const {x,y,z}=origin.fromBufferAttribute(g.attributes.position,i);
+        if(id===2?y<.68:y<.85||z< -1.695||z>1.2)continue;
+        ray.set(origin.set(x,2,z),down);
+        const h=ray.intersectObject(cover)[0]?.point.y;
+        assert.ok(h>y+.003,[id,x,y,z,h].join());
+        checks++;
+      }
+      assert.ok(checks>100);
+    }
+    cover.geometry.dispose();cover.material.dispose();
+    if(id===0)mat.dispose();
+  }
 });

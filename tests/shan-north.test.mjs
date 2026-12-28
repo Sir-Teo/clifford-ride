@@ -74,7 +74,7 @@ test('The whole hall, paths, crowns, fittings and thirty grass bays stay in both
       assert.ok(dot>0,[a,b,c,P[a],P[a+2],dot].join());
     }
   }
-  assert.deepEqual([stalls.length,cars.length],[128,108]);
+  assert.deepEqual([stalls.length,cars.length],[146,123]);
 });
 
 test('Kerb openings, inside corner and all three riding lines remain clear of obstructions',()=>{

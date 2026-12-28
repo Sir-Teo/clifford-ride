@@ -37,18 +37,25 @@ export function gradeYuzhengSite({nx,nz,step,H},box){
   }
 }
 
-// Remove stock vegetation from the two campuses, keeping the verges of
-// the existing through roads. Road 13 passes the outer gate on a diagonal.
+// Frontage behind the parking in the 2025 aerial. The paved school
+// yard ends farther west. Keep the apron and both end points fixed.
+export const schoolVerge=[[-1266,-19.42],[-1274.26,-19.42],[-1289.94,-5.83],
+  [-1306.04,14.94],[-1314.55,31.63],[-1319.7,41.8],[-1319.23,63.5],
+  [-1318.94,75.46],[-1330,75.46]];
+
+// Remove stock vegetation behind the fence but preserve the drive.
 export function onWestCampus({x,z}){
   if(x>=-1403&&x<=-1343&&z>=-63.59&&z< -61.5)return true;
   if(x< -1463||x> -1247||z< -61.5||z>78)return false;
-  if(z< -5){
-    const east=-1282.2+(1.6-z)*42.9/40.2-4.22;
-    return x<east&&x>=-1463;
+  if(z<=schoolVerge[0][1])return x< -1282.2+(1.6-z)*42.9/40.2-4.22;
+  if(z>=-5&&x<(z<16?-1386:-1376))return false;
+  for(let i=2;i<schoolVerge.length-1;i++){
+    const [X,Z]=schoolVerge[i];
+    if(z>Z)continue;
+    const [a,b]=schoolVerge[i-1];
+    return x<=a+(X-a)*(z-b)/(Z-b);
   }
-  if(z<16)return x>=-1386&&x<=-1286.68-z*.81;
-  if(z<44)return x>=-1376&&x<=-1291.7-z*.53;
-  return z<76&&x>=-1376&&x<=-1316.2-Math.min(4,(z-44)*.207);
+  return false;
 }
 
 // Restrict the cut for the sports terrace to the original road alignment.

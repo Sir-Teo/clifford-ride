@@ -61,7 +61,7 @@ row(-1239.3,-38.6,-1282.2,1.6,-1,28,'614-2736',true);
 // hatchback faces out on the far side, one stall before a white SUV.
 Object.assign(stalls.at(-1),{colour:[.862,.867,.837],samplePaint:true});
 row(-1282.2,1.6,-1298.4,22,-1,5.63,'210271',true);
-Object.assign(stalls.at(-6),{colour:[.117,.13,.143],silverCover:true,samplePaint:true});
+Object.assign(stalls.at(-6),{colour:[.117,.13,.143],silverCover:'orange',samplePaint:true});
 stalls.at(-5).colour=[.824,.857,.858];
 Object.assign(stalls.at(-1),{colour:[.804,.827,.836],backOut:true});
 // The vented west face is on a planted bank. Park beyond its southern end.
@@ -116,6 +116,25 @@ bend(-1189,374.6,-1186,378.1,1,2,[.029,.119,.307]);
 bend(-1190.9,370.4,-1189,374.6,1,2,[.027,.026,.031]);
 bend(-1189,374.6,-1186,378.1,-1,0,[.026,.027,.029]);
 
+// Opposite the western 二街 path the bays run against the school
+// fence. End each strip before the change of tangent. The cover with
+// lime mirror tabs and the orange saloon face the carriageway.
+function fenceRow(x,z,X,Z,start,pattern,tones){
+  row(x,z,X,Z,1,start,pattern,true);
+  for(const bay of stalls.slice(-pattern.length))bay.split=true;
+  const palette={w:[.82,.84,.83],b:[.028,.031,.037],s:[.54,.542,.549],
+    g:[.39,.366,.282],o:[.68,.153,.043]};
+  for(const [i,k] of [...tones].entries())if(k!=='-'){
+    const bay=stalls.at(i-tones.length);
+    bay.colour=palette[k];
+    if(k==='s'&&bay.model===2)bay.silverCover='lime';
+  }
+}
+fenceRow(-1239.3,-38.6,-1282.2,1.6,40.88,'0-110','w-wbs');
+fenceRow(-1282.2,1.6,-1298.4,22,3.14,'3020-11','sgss-ww');
+fenceRow(-1298.4,22,-1310.7,45.6,3.11,'01-010','ob-bbs');
+stalls.at(-3).silverCover='glass';
+
 export function shanBays(){
   return stalls.map(t=>{
     const bay=[t.x*10,t.z*10,t.angle*100];
@@ -125,7 +144,7 @@ export function shanBays(){
 }
 
 export function shanParkingLift(x,z,ground){
-  if(x< -1314||x> -1174||z< -48||z>385||(z>98&&z<231))return 0;
+  if(x< -1317||x> -1174||z< -48||z>385||(z>98&&z<231))return 0;
   for(const t of stalls){
     if(!t.turf||Math.abs(z-t.z)>3.4||Math.abs(x-t.x)>3.4)continue;
     const dx=x-t.x,dz=z-t.z,u=t.nx*dx+t.nz*dz,v=t.nz*dx-t.nx*dz;
@@ -141,7 +160,7 @@ export function shanCars(){
     if(colour)car.c=colour;
     if(sunshade||backOut||samplePaint)car.samplePaint=true;
     if(sunshade)car.sunshade=true;
-    if(silverCover)car.silverCover=true;
+    if(silverCover)car.silverCover=silverCover;
     return [car];
   });
 }

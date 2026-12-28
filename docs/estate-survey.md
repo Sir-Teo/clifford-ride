@@ -82,6 +82,8 @@ Look up at the [split service windows in 山泉居](shan-service-end.md) and the
 
 The [western entrance to 二街 in 山泉居](shan-second-west.md) has two rows of yellow teeth and a covered hatchback. Look for the [stone dishes on 海晴六街](haiqing-sixth.md), the [service courts off 绿怡东路](cuiyi-flanks.md) and the [joined upper walls of 天湖居 8座 and 9座](horizon-pair.md).
 
+The [western row along the fence](shan-fence.md) completes the two sides of the bend at 二街. The [southeast gates and pool block](haiqing-east-entries.md) bring all 74 海晴居 apartment outlines into both graphics modes. Explore the [walk past 8座 and 9座](horizon-east-verge.md) and the [east ends of the next residential pairs](cuiyi-flanks.md).
+
 ## Whole map coverage
 
 The review covered 19,493 distinct Baidu panorama previews from the survey area, using contact sheets and selected larger perspective views. This count covers the collected camera IDs. It does not establish complete coverage of Baidu, every direction, or the current state of each property.

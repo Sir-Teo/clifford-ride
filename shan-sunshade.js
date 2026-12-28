@@ -40,10 +40,11 @@ export function sunshade(){
 
 // Reuse the measured hatchback sections in the vehicle frame. The
 // car's own matrix supplies the parking slope and suspension height.
-export function silverCover({Buf,mats}){
+export function silverCover({Buf,mats},trim){
+  const tape=trim==='lime'?[.491,.938,.046]:[.918,.19,.048];
   const b=new Buf();
   carCover({buf:()=>b,ground:()=>-.13},{x:0,z:0,s:0});
-  // The canvas gathers around each mirror. Two short orange tapes
+  // The canvas gathers around each mirror. Two short reflective tapes
   // help the ends stand out under the tree canopy.
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const side of [-1,1]){
@@ -55,9 +56,57 @@ export function silverCover({Buf,mats}){
         const h=[-.31,-.095,.095,.31,1][i];
         const n=[side*Math.sin(Math.PI*u),a*.5,-Math.cos(Math.PI*u)],l=Math.hypot(...n);
         b.quad(at(u,a),at(v,a),at(v,h),at(u,h),n.map(t=>t/l),uv,
-          i%2?[.918,.19,.048]:[.208,.223,.252]);
+          i%2?tape:[.208,.223,.252]);
       }
     }
   }
   return new Mesh(b.geo(false),mats.white);
+}
+
+// Silver sheet across the glass of the black saloon. Samples along
+// parked model 0 run from rear glass to bonnet. The last rib reaches
+// over the mirrors, leaving the door bottoms and both bumpers exposed.
+export function saloonSheet(){
+  const profiles=[
+    [-1.71,1.057,1.046,1.04,1.026,.965],
+    [-1.49,1.165,1.142,1.122,1.102,1.012],
+    [-1.27,1.404,1.399,1.374,1.258,1.058],
+    [-1.08,1.506,1.481,1.458,1.257,1.059],
+    [-.61,1.511,1.479,1.437,1.265,1.065],
+    [-.26,1.51,1.481,1.437,1.275,1.092],
+    [.12,1.502,1.48,1.433,1.281,1.085],
+    [.47,1.343,1.319,1.299,1.264,1.072],
+    [.74,1.218,1.188,1.168,1.153,1.059],
+    [1.04,1.062,1.033,1.029,1.014,.999],
+    [1.22,1.023,1.019,1.008,.998,.988]
+  ];
+  const positions=[],colours=[],indices=[],cols=37;
+  for(let i=0;i<=40;i++){
+    const k=Math.min(9,Math.floor(i/4)),t=i/4-k;
+    const [z,...heights]=profiles[k].map((a,j)=>a+(profiles[k+1][j]-a)*t);
+    const flare=Math.max(0,Math.min(1,1.42-Math.abs(z-.609)*3.77));
+    heights[4]=heights[4]*(1-flare)+1.184*flare;
+    heights.push(.964+.196*flare,.846+.041*flare);
+    const widths=[0,.45,.6,.681,.773+.074*flare,.804+.193*flare,.845+.199*flare];
+    for(let j=0;j<cols;j++){
+      const v=(j-18)/18,s=Math.abs(v),r=s*6,m=Math.min(5,Math.floor(r));
+      const fold=Math.cos(i*1.738+v*12.1)*Math.sin(i*1.61+v*15);
+      const read=a=>a[m]+(a[m+1]-a[m])*(r-m);
+      positions.push(Math.sign(v)*(read(widths)+s*.008*fold),
+        read(heights)+.012*fold,z+.012*Math.sin(5*j+i*.19));
+      const h=s===1?.39:.789+.147*fold;
+      if(s>.924&&flare>.73)colours.push(.54,.942,.049);
+      else colours.push(h*.968,h,h*1.015);
+      if(i&&j){
+        const b=i*cols+j,a=b-cols;
+        indices.push(a-1,b-1,b,a-1,b,a);
+      }
+    }
+  }
+  const geo=new BufferGeometry();
+  geo.setAttribute('position',new Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new Float32BufferAttribute(colours,3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return new Mesh(geo,new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.23}));
 }

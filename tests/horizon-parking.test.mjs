@@ -191,7 +191,8 @@ test('the paved triangles, cart, lanterns and garden edge stay off the riding la
   }
   assert.ok(south>1000&&south<1900,south);
   assert.ok(north>2100&&north<3000,north);
-  assert.ok(east>2200&&east<2340,String(east));
+  // Includes both raised edges and the rounded returns at 8座/9座.
+  assert.equal(east,2644);
   assert.ok(west>2000&&west<3600,west);
 });
 

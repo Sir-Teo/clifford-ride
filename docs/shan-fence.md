@@ -1,0 +1,18 @@
+# 山泉居 · Parking along the inside of the western bend
+
+[Approach from the corner](../index.html#survey/-1266.1/-13.8/234/-3/80/2.3), [look across the two rows](../index.html#survey/-1286.1/6.68/264/-4/75/1.8) or [turn back down the slope](../index.html#survey/-1309.38/42.75/343/-5/58/2.39). The new bays sit on the residential side of the railings. The school entrance stays clear.
+
+## Which parts survived the construction
+
+The older Baidu views are dated 3 May 2017. The [Education Bureau](https://jyj.gz.gov.cn/zt/sntsjzdb/gqsdy/content/post_7031844.html) dates the opening of 毓正小学 to September 2019. In the old street views the far side of the parked row was wooded. The [earlier overhead](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227764/427164) shows the school under construction. Compare the [more oblique image](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227765/427164) with the [later north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227764/427164), [middle](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427164) and [southwest](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427163) tiles. The row follows the outside of the driveway around the curve, between the wall and the travel lane. The [school survey](yuzheng-evidence.md) records the imagery dates and limitations.
+
+## Details drawn from the street
+
+* [Near 二街](https://map.baidu.com/@12615136.25,2611377.99,19z#panoid=09004800011705031029568139B&panotype=street&heading=244&pitch=-9) there are cars on both sides. The [reverse view](https://map.baidu.com/@12615124.32,2611362.46,19z#panoid=09004800011705031030022899B&panotype=street&heading=353&pitch=-6) shows a full cover with bright yellow-green mirror tabs opposite the one with orange bands.
+* [From the utility building](https://map.baidu.com/@12615114.9,2611349,19z#panoid=09004800011705031030058069B&panotype=street&heading=302&pitch=-6) the red hydrant is visible behind the parking strip. There is a dark SUV by an orange saloon. [From farther up](https://map.baidu.com/@12615108.09,2611338.71,19z#panoid=09004800011705031030083379B&panotype=street&heading=328&pitch=-7), a different reflective sheet leaves the black car's bonnet visible. [The side view](https://map.baidu.com/@12615103.85,2611330.54,19z#panoid=09004800011705031030103179B&panotype=street&heading=18&pitch=-5) shows its lower edge running along the glass.
+
+## Fit
+
+The road, terrain grid, apron, buildings and both ends of the fence are unchanged. The revised intermediate fence points clear the district edge by more than 3.9 m. All 18 paving rectangles are more than 6 m inside 山泉居 and 67 m inside the estate. Stall count, spacing, vehicle choices, hydrant position, cloth folds and planting are estimates. The older photographs inform the 15 parked vehicles and furnishings. They cannot establish current occupancy.
+
+Each [grass-block pad](../shan-pavers.js) has a seam halfway along its length. The two slabs follow the hillside with continuous texture coordinates. [Geometry tests](../tests/shan-fence.test.mjs) check the verge, row ends, planting, entrances, paving and classroom outlines. [Tyre and cloth tests](../tests/parking-pose.test.mjs) use both detail levels of the car models, including their mirrors.

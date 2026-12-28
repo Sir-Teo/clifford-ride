@@ -1,6 +1,7 @@
 // Garden walks in 祈福新邨. See docs/cuiyi-walk.md.
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {luyiStops} from './luyi-stops.js';
-import {cuiyiHydrant,west576} from './cuiyi-east.js';
+import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
 // Both junctions stay fixed. Between them, follow the visible pale tiles
 // in the aerial survey and keep long landings for the paired entrances.
@@ -57,6 +58,8 @@ export function cuiyiWalkSite(D){
     // The westward photographs at the recess show low clipped planting
     // in front of the service pipes, with no trunk across the opening.
     if(X===922&&Z===-4186&&k===0)return [862,-4052,k,47];
+    // Move the tree from the utility covers to the northern grass bed.
+    if(X===919&&Z===-3418&&k===0)return [901,-3441,k,44];
     if(X===-1209&&Z===-985)return [-1182,-987,k,t[3]];
     if(X===-1225&&Z===-4595)return [-1203,-4573,k,t[3]];
     const i=Math.abs(Z+5250)<77?575:Math.abs(Z+4630)<68?576:Math.abs(Z+4020)<73?577:Math.abs(Z+3385)<=65?578:Math.abs(Z+2780)<65?579:0;
@@ -195,10 +198,7 @@ function borders({buf,ground,rng,lin},compact){
     [90.4,-405.7,86.4,-404.9,.43,'#7d3347'],
     [86.4,-404.9,81.6,-404.8,.37,'#7b3341'],
     [82.3,-277.1,87.2,-278.4,.4,'#803045'],
-    [87.2,-278.4,90.2,-278.8,.34,'#889b4b'],
-    [91.84,-425.46,91.84,-410.7,.4,'#739643'],
-    [92.23,-394.21,92.23,-388.92,.36,'#648245'],
-    [92.23,-384.38,92.23,-379.27,.38,'#749646']]){
+    [87.2,-278.4,90.2,-278.8,.34,'#889b4b']]){
     const leaves=buf('white',x,z);
     const L=Math.hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L;
     const n=Math.ceil(L*(compact?4:7)),tint=lin(col);
@@ -216,26 +216,82 @@ function borders({buf,ground,rng,lin},compact){
   }
 }
 
-// The wheeled canopy is parked across the pavement, on the south
-// side of the east opening. The rider can pass to its north.
-function scooter({box,ground,buf,lin}){
+// A parked scooter with the blue rain cover, seen rear-on from
+// 绿怡东路. Keep the moving clearance north of the existing footprint.
+function scooter({box,ground,buf,lin,mats,solid}){
   const x=93.46,z=-337.51,y=ground(x,z)+cuiyiWalkLift(x,z);
-  const hood=buf('white',x,z),blue=lin('#5684b3'),trim=lin('#c7d886');
-  for(const side of [-1,1])
-    box('metal',x+.39,y+.87,z+side*.316,.024,.963,.024,'#626b71');
-  function arch(t){
-    const a=t*Math.PI;
-    return [x+.87*Math.cos(a),y+1.22+.737*Math.sin(a)];
+  const shell=buf('white',x,z),blue=lin('#6694cf'),trim=lin('#d4df81'),black=lin('#24272a');
+  mats.scooterScreen??=new MeshStandardMaterial({vertexColors:true,transparent:true,
+    opacity:.34,roughness:.24,metalness:.12,depthWrite:false,side:DoubleSide});
+  const vinyl=buf('scooterScreen',x,z),clear=lin('#a7bdc9');
+  // Each hoop runs across the scooter. Round the bottom of the apron
+  // on the side with the warning triangle and taper the piping to fit.
+  function hoop(u,h,w){
+    return (d,drop=0)=>[x+u,y+h-drop,z+w*d];
   }
-  for(let i=0;i<12;i++){
-    const [a,h]=arch(i/12),[b,H]=arch((i+1)/12);
-    const n=(i+.5)*Math.PI/12;
-    for(const [u,v,col] of [[-.412,-.384,trim],[-.384,.384,blue],[.384,.412,trim]]){
-      const q=[[a,h,z+u],[a,h,z+v],[b,H,z+v],[b,H,z+u]];
-      for(const d of [1,-1])hood.quad(...(d>0?q:q.reverse()),[d*Math.cos(n),d*Math.sin(n),0],uv,col);
+  const arc=[[.782,.908,.041],[.813,.942,.196],[.845,1.025,.289],
+    [.864,1.141,.36],[.864,1.246,.383],[.837,1.469,.397],[.774,1.656,.4],
+    [.66,1.815,.4],[.495,1.903,.4],[.261,1.942,.4],[0,1.948,.4],
+    [-.233,1.924,.4],[-.44,1.871,.4],[-.611,1.756,.4],[-.726,1.588,.4],
+    [-.803,1.375,.4],[-.84,1.13,.392]];
+  for(let j=1;j<arc.length;j++){
+    const a=arc[j-1],b=arc[j],A=hoop(...a),B=hoop(...b),dx=b[0]-a[0],dy=b[1]-a[1];
+    const L=Math.hypot(dx,dy),n=[dy/L,-dx/L,0],screen=j===5||j===6||j>=14;
+    for(const [s,t] of [[-1,-.947],[-.947,.947],[.947,1]]){
+      const edge=t-s<.1;
+      (screen&&!edge?vinyl:shell).quad(A(s),A(t),B(t),B(s),n,uv,edge?trim:screen?clear:blue);
     }
   }
-  return {x,z,k:5,s:Math.PI/2,c:[.02,.096,.164]};
+  const badge=(d,h)=>[x+.8645+.12*(h-.1),y+.993+h,z+d];
+  const P=[badge(-.062,0),badge(.062,0),badge(0,.129)],centre=badge(0,.044);
+  for(let j=0;j<3;j++){
+    const a=P[j],b=P[(j+1)%3],inner=q=>q.map((u,i)=>u*.61+centre[i]*.39);
+    shell.quad(a,b,inner(b),inner(a),[1,-.12,0],uv,[.96,.83,.035]);
+  }
+  box('metal',x+.56,y+.215,z,.31,.212,.626,'#22252b');
+  box('metal',x+.48,y+.535,z,.187,.438,.638,'#252830');
+  box('metal',x+.47,y+.873,z,.071,.257,.524,'#292e37');
+  for(const side of [-1,1]){
+    for(const [u,h,H] of [[.495,.676,1.903],[-.44,.91,1.871]]){
+      box('metal',x+u,y+h,z+side*.39,.019,H-h,.019,'#616671');
+      box('metal',x+u,y+h,z+side*.196,.024,.024,.4,'#4e525c');
+    }
+    box('metal',x+.721,y+.38,z+side*.27,.031,.047,.081,'#ab4823');
+    // Two small outboard wheels flank the existing scooter drive wheel.
+    const X=x+.56,Z=z+side*.283,Y=ground(X,Z)+cuiyiWalkLift(X,Z)+.206;
+    const at=(a,d,r)=>[X+r*Math.cos(a),Y+r*Math.sin(a),Z+d*side];
+    for(let j=0;j<14;j++){
+      const a=Math.PI*j/7,b=Math.PI*(j+1)/7,n=[Math.cos((a+b)/2),Math.sin((a+b)/2),0];
+      shell.quad(at(a,-.045,.206),at(b,-.045,.206),at(b,.045,.206),at(a,.045,.206),n,uv,black);
+      for(const d of [-.045,.045]){
+        const normal=[0,0,side*Math.sign(d)];
+        shell.quad(at(a,d,.206),at(b,d,.206),at(b,d,.116),at(a,d,.116),normal,uv,black);
+        shell.quad(at(a,d,.116),at(b,d,.116),at(b,d,.028),at(a,d,.028),normal,uv,[.298,.305,.3]);
+      }
+    }
+  }
+  solid(x,z,1.73,.8);
+  return {x,z,k:5,s:-Math.PI/2,c:[.02,.096,.164]};
+}
+
+// The low, clipped strips frame the service windows but leave access to
+// the valves. A deeper shrub bed turns along the south side of the path.
+function serviceBeds(W){
+  const row=clippedRows(W,W.rng(578));
+  for(const [x,a,b,h,w] of [[91.84,-425.46,-410.7,.4,.36],
+    [92.23,-394.21,-388.92,.36,.31],[92.23,-384.38,-379.27,.38,.31],
+    [91.61,-364.2,-359.59,.4,.31],[91.67,-354.4,-350.29,.34,.32],
+    [93.01,-332.25,-327.62,.53,.26],[93.01,-322.52,-317.68,.51,.26]]){
+    const n=Math.ceil((b-a)/1.6);
+    row(Array.from({length:n+1},(_,j)=>[x,a+(b-a)*j/n]),'#e4ebbc',h,w);
+  }
+  const bed=[[92.16,-333.16],[92.16,-335.4],[92.05,-336.31],[91.51,-336.81],
+    [90.07,-337.14],[87.6,-337.37],[85.64,-337.46],[83.82,-337.19],[82.51,-336.82]];
+  row(bed,'#bac491',.89);
+  for(let i=1;i<bed.length;i++){
+    const [x,z]=bed[i-1],[X,Z]=bed[i];
+    W.solid((x+X)/2,(z+Z)/2,Math.hypot(X-x,Z-z),.65,Math.atan2(z-Z,X-x));
+  }
 }
 
 function eastVerge({ground,box,cyl}){
@@ -339,6 +395,7 @@ export function cuiyiWalk(W,compact){
   cuiyiHydrant(W,-121.54,-340.04,-1);
   lamp(W,-111.7,-336.71);
   lamp(W,83.9,-342.42);
+  serviceBeds(W);
   eastVerge(W);
   twelfthGarden(W);
   bambooBed(W);

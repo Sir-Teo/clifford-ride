@@ -245,7 +245,7 @@ import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {bendPlanting} from './shan-bend.js';
-import {sunshade,silverCover} from './shan-sunshade.js';
+import {sunshade,silverCover,saloonSheet} from './shan-sunshade.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
 import {yueGardens,yueBlocked} from './yue-gardens.js';
@@ -1304,11 +1304,11 @@ function overheadCars(cars,x,z,limit,radiusSq){
 {
   const o=by[4];
   poseParkedCars(o,CARS.cars,S,W.mats,parkingBed,CARS.trim?by[5]:null);
-  // Both fitted covers use the detailed hatchback profile. Leave
-  // the simpler proxy uncovered when the vehicle pack is unavailable.
+  // The fitted covers follow two different body profiles. Leave the
+  // fallback proxies bare when the detailed vehicle pack is unavailable.
   if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){
     if(!car.sunshade&&!car.silverCover)continue;
-    const body=car.sunshade?sunshade():silverCover(W);
+    const body=car.sunshade?sunshade():car.parkModel===0?saloonSheet():silverCover(W,car.silverCover);
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }

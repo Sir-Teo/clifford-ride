@@ -37,9 +37,15 @@ const beds=new Map([
   [-6429,[1396,1413]],[-6407,[1396,1413]],[-6368,[1402,1412]],
   [-5463,[1314,1343,-5427]],[-5191,[1318,1348]]
 ]);
-export function northPlants(items){
+export function gardenPlants(items){
   return items?.map(t=>{
     if(t[2]!==2)return t;
+    // The eastern return of the final garden on 462 used to have
+    // two of the side hedge centres in the new raised patio.
+    if(t[0]===-5202){
+      if(t[1]===3246)return [-5219,3215,...t.slice(2)];
+      if(t[1]===3264)return [-5235,3215,...t.slice(2)];
+    }
     const bed=beds.get(t[0]);
     if(!bed||t[1]!==bed[0])return t;
     return [bed[2]??t[0],bed[1],...t.slice(2)];

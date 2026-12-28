@@ -2,8 +2,9 @@
 // side as well as the recessed loggias overlooking the channels.
 import {dquPlants} from './dqu-plants.js';
 import {wallSeed} from './architecture.js';
-import {northEntry} from './haiqing-service.js';
+import {northEntry,southeast} from './haiqing-service.js';
 import {address,gardenScreen} from './haiqing-north.js';
+import {frondBed} from './haiqing-fronds.js';
 import {sixth} from './haiqing-slope.js';
 import {gardenGate} from './haiqing-south-entry.js';
 
@@ -104,6 +105,15 @@ function balcony(local,s,side,x,w,level){
         at(r,H,R+d),at(l,H,L+d)],c,tex);
       band(y-.191,y,.017,paint);
       band(y-.034,y+.025,.042,trim);
+      if(southeast(s)){
+        // Two narrow projecting mouldings and the shadow groove seen
+        // against the sky from the lower end of the drive.
+        band(y-.178,y-.128,.046,paint);
+        band(y-.127,y-.098,.023,'#918c82');
+        band(y-.097,y-.066,.041,trim);
+        const h=y-.178;
+        quad('white',[at(l,h,L+.017),at(r,h,R+.017),at(r,h,R+.046),at(l,h,L+.046)],trim);
+      }
       for(const h of [y-.191,y]){
         const q=[at(l,h,b),at(r,h,b),at(r,h,R+.017),at(l,h,L+.017)];
         quad('white',h===y?q.reverse():q,h===y?rim:trim);
@@ -122,6 +132,7 @@ function balcony(local,s,side,x,w,level){
       panel(y+.994,y+1.046,iron,'metal');
       block(x+t*w/2,y,front(t)-.058,.061,1.053,.071,iron,'metal');
     }
+    if(southeast(s))block(x,y-.229,b+.704,.327,.039,.195,'#ede4c7','white');
     if(i===1){
       const d=front(0)-.31;
       dquPlants({s:0,y:y+.01,d,w:w*.64,point:(u,h,v)=>point(x+u,h,v),
@@ -146,18 +157,20 @@ export function gardenFront(local,s){
   doorway(local,s,plan);
   const {block,windowBay}=local;
   const a=s.width/2,b=s.depth/2,span=a-s.half,north=northEntry(s);
-  const paired=sixth(s)||north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
+  const twins=sixth(s)||southeast(s)&&s.type!=='S';
+  const paired=twins||north&&(s.index===6||s.index===8),w=span*(paired ? .428 : .487);
+  if(southeast(s))eastBeds(local,s,plan.gate);
   for(const t of [-1,1]){
     const x=t*(s.half+w*.5+.214);
     const lower=plan.terrace+.105;
     balcony(local,s,t,x,w,lower);
     if(paired){
-      if(sixth(s))for(const f of [.578,.893])chamfer(local,s,t,s.half+span*f,span*.185);
+      if(twins)for(const f of [.578,.893])chamfer(local,s,t,s.half+span*f,span*.185);
       else for(const f of [.602,.851])chamfer(local,s,t,s.half+span*f,span*.2);
     }else if(north&&s.index===7){
       chamfer(local,s,t,a-1.386,2.385);
     }else chamfer(local,s,t,s.half+w*1.358+.224,w*.611);
-    if(sixth(s)){
+    if(twins){
       // Condensers fill the narrow wall between the two canted stacks.
       const u=t*(s.half+span*.7355);
       for(let j=1;j<6;j++){
@@ -195,6 +208,19 @@ export function gardenFront(local,s){
       for(const side of [-1,1])block(x+side*w*.467,plan.porch,z,.098,h-plan.porch,.094,wood);
       for(let j=0;j<7;j++)block(x+w*(j/6-.5),h,b+1.386,.067,.091,2.837,wood);
       block(x,h-.145,z,w+.205,.164,.098,wood);
+    }
+  }
+}
+
+// Low planting at the outside of the iron fence. Leave a gap for
+// the gate lanterns and the grey crossing strip between the piers.
+function eastBeds({buf,ground,rng,point},s,gate){
+  const r=rng(s.seed+346),plant=frondBed(buf('dquFoliage',s.x,s.z),ground,r);
+  for(const side of [-1,1]){
+    const n=Math.floor((s.width/2-3)/1.13);
+    for(let j=0;j<n;j++){
+      const [x,,z]=point(side*(2.83+j*1.13),0,gate+1.02+.28*r());
+      plant(x,z,.48+.33*r(),.695);
     }
   }
 }

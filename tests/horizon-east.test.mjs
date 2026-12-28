@@ -68,7 +68,7 @@ test('both porch styles, stairs, glass panes and stone strips clear the road',()
         assert.ok(Number.isFinite(y));
       }
       if(m==='blockNumber')assert.equal(uv,letters.get(e.name));
-      if(m!=='plain'||N[1]!==1)return;
+      if((m!=='plain'&&m!=='yihuBond')||N[1]!==1)return;
       for(const t of [[a,b,c],[c,d,a]]){
         const [x,y,z]=t[0].map((v,i)=>(v+t[1][i]+t[2][i])/3);
         assert.ok(x>1418&&x<1486&&z>304&&z<425);
@@ -105,7 +105,7 @@ test('both porch styles, stairs, glass panes and stone strips clear the road',()
       }
     }
   }
-  assert.deepEqual([panes,lights,steps,posts],[12,24,3,8]);
+  assert.deepEqual([panes,lights,steps,posts],[12,24,3,6]);
   assert.ok(tris<11500&&paths>2200&&walks>90,[tris,paths,walks].join());
   assert.equal(scooters.length,6);
   for(const {x,z} of [...items,...scooters]){

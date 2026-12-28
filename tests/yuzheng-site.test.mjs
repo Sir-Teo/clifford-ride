@@ -80,9 +80,9 @@ test('the ride looks into the inside of the bend and settles before arrival',()=
 test('road 13 parking stands across from the teaching entrance',async()=>{
   const {shanBays}=await import('../shan-parking.js');
   // Three bays beyond the utility bank straddle the new 三街 opening.
-  // Keep checking all 22 against the school and entrance ramp.
+  // Keep checking all 40 against the school and entrance ramp.
   const south=shanBays().filter(([x,z])=>x< -12400&&z<680);
-  assert.equal(south.length,22);
+  assert.equal(south.length,40);
   assert.equal(south.filter(([,z])=>z>500&&z<570).length,2);
   assert.equal(south.filter(([,z])=>z>640).length,1);
   for(const [x,z,s] of south)for(const l of [-2.9,2.9])for(const w of [-1.75,1.75]){

@@ -34,16 +34,16 @@ function finish(){
   return new MeshStandardMaterial({map,vertexColors:true,roughness:.94});
 }
 
-// Preserve the application's three-number bay format. Only the 13 and
+// Preserve the application's three-number bay format. Only the road 13 and
 // 22 rows explicitly registered by shanBays can receive this material.
 const registry=new WeakMap();
 export function markShanBay(bay,slot){
   registry.set(bay,slot);
 }
-const point=({x,z,nx,nz},u,v,ground)=>{
+const point=({x,z,nx,nz,split},u,v,ground)=>{
   const a=x+u*nx+v*nz,b=z+u*nz-v*nx;
   // The steep diagonals bridge a shallow terrain dip at the foot of the bank.
-  return [a,ground(a,b)+(x< -1278&&z<65?.066:.084),b];
+  return [a,ground(a,b)+(split||x< -1278&&z<65?.066:.084),b];
 };
 
 export function paveShanBay(bay,ground,buf,mats){
@@ -52,13 +52,7 @@ export function paveShanBay(bay,ground,buf,mats){
   mats.shanPaver??=finish();
   const {x,z,nx,nz}=t;
   const at=(u,v)=>point(t,u,v,ground);
-  const p=[at(2.9,-1.75),at(2.9,1.75),at(-2.9,1.75),at(-2.9,-1.75)];
-  const [a,b,c,d]=p.map(q=>q[1]);
-  const du=(a+b-c-d)/11.6,dv=(b+c-a-d)/7,h=Math.hypot(du,dv,1);
-  const normal=[(-nx*du-nz*dv)/h,1/h,(-nz*du+nx*dv)/h];
   const tone=.87+.053*Math.cos(x*17+z*.46);
-  buf('shanPaver',x,z).quad(...p,normal,[[0,1],[1,1],[1,0],[0,0]],
-    [tone,tone,tone],undefined,[.84,.84,1,1]);
   // The low concrete rim is exposed at the backs and row ends. Only
   // these faces need skirts. The front ends underneath the driveway.
   const edge=(a,b)=>{
@@ -66,18 +60,33 @@ export function paveShanBay(bay,ground,buf,mats){
     buf('plain',x,z).quad(a,b,down(b),down(a),[-v/r,0,u/r],
       [[0,0],[1,0],[1,1],[0,1]],[.36,.32,.26]);
   };
-  edge(p[0],p[1]);
-  if(t.left)edge(p[3],p[0]);
-  if(t.right)edge(p[1],p[2]);
+  // On the school bend a single 5.8 m diagonal bridges a hollow
+  // under one row and cuts into a crest under the next. Make two
+  // shorter slabs with a common UV and height at the centre.
+  function slab(l,r){
+    const p=[at(r,-1.75),at(r,1.75),at(l,1.75),at(l,-1.75)];
+    const [a,b,c,d]=p.map(q=>q[1]);
+    const du=(a+b-c-d)/(2*(r-l)),dv=(b+c-a-d)/7,h=Math.hypot(du,dv,1);
+    const normal=[(-nx*du-nz*dv)/h,1/h,(-nz*du+nx*dv)/h];
+    const L=l/5.8+.5,R=r/5.8+.5,rear=.84+(1-R)*.16,front=.84+(1-L)*.16;
+    buf('shanPaver',x,z).quad(...p,normal,[[0,R],[1,R],[1,L],[0,L]],
+      [tone,tone,tone],undefined,[rear,rear,front,front]);
+    if(r===2.9)edge(p[0],p[1]);
+    if(t.left)edge(p[3],p[0]);
+    if(t.right)edge(p[1],p[2]);
+  }
+  if(t.split){slab(-2.9,0);slab(0,2.9)}
+  else slab(-2.9,2.9);
   return true;
 }
 
 // The Buf.quad diagonal connects the rear left and front right of each
 // pad. Give a bike crossing an empty bay the same support as the tyres.
 export function padHeight(t,u,v,ground){
-  const r=.5+u/5.8,s=.5+v/3.5;
+  const l=t.split&&u>=0?0:-2.9,h=t.split&&u<0?0:2.9;
+  const r=(u-l)/(h-l),s=.5+v/3.5;
   const y=(a,b)=>point(t,a,b,ground)[1];
-  const a=y(2.9,-1.75),c=y(-2.9,1.75);
-  return r+s>1?a*(1-s)+c*(1-r)+y(2.9,1.75)*(r+s-1):
-    a*r+c*s+y(-2.9,-1.75)*(1-r-s);
+  const a=y(h,-1.75),c=y(l,1.75);
+  return r+s>1?a*(1-s)+c*(1-r)+y(h,1.75)*(r+s-1):
+    a*r+c*s+y(l,-1.75)*(1-r-s);
 }

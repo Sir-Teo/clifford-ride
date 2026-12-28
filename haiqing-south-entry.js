@@ -2,10 +2,26 @@
 // kerb. See docs/haiqing-south-entry.md and docs/haiqing-north.md.
 import {slopeLevels,slopeRails,slopeGarden,sixth,uphill} from './haiqing-slope.js';
 import {fitHaiqing} from './haiqing-site.js';
-import {gardenEntry,northEntry} from './haiqing-service.js';
+import {gardenEntry,northEntry,southeast,byPool} from './haiqing-service.js';
 
 const white='#f0efe8',cap='#c6c1b4',dark='#4c4642';
 const axes=(s,u,v)=>[s.x+u*s.fz+v*s.fx,s.z-u*s.fx+v*s.fz];
+
+// On the far side of the southern bend the street sits uphill from
+// the garden. Keep the sill fixed, with a continuous stone walk to
+// the gate and a separate crossfall from there to the lane. The pool
+// block has no visible gate. It keeps a short drop below the canopy.
+function eastLevels(s,floor){
+  const b=s.depth/2,a=s.width/2,door=b-2.92,l=door+1.22;
+  const pool=byPool(s),gate=pool?l+.62:b+4.75;
+  const porch=pool?-.316:Math.max(floor(-a,gate),floor(a,gate),floor(0,gate))+.17;
+  const flights=[[door,l,0,0,0],[l,gate,0,porch,pool?2:0]];
+  const stops=[-1.27,-1.1,0,1.1,1.27].map(u=>{
+    const v=s.reach+u*s.lane.slope+.019;
+    return [u,floor(u,v)+.151,v];
+  });
+  return {gate,door,toe:gate,sill:0,porch,low:porch,terrace:porch,flights,stops,floor};
+}
 
 // A short flight outside the gate is visible in several panoramas.
 // Absorb any additional difference to the high side of the building
@@ -15,6 +31,7 @@ export function entryLevels(s,ground){
   const gate=north?b+(s.index<8?2.067:s.index===8?4.25:4.68):
     s.reach-(s.index===64?7.16:5.99);
   const floor=(u,v)=>ground(...axes(s,u,v))-s.base;
+  if(southeast(s)||byPool(s))return eastLevels(s,floor);
   if(sixth(s)||uphill(s))return slopeLevels(s,floor);
   const max=v=>Math.max(floor(-1.27,v),floor(1.27,v),floor(0,v));
   // North entrances have a nearly level garden. The short flight
@@ -45,12 +62,14 @@ export function entryLevels(s,ground){
 
 const plans=new WeakMap();
 export function gardenEntryLift(x,z,sites,ground){
-  if(!(x>=-783&&x<=-648&&z>=315.15&&z<=335||
+  if(!(x>=-700&&x<=-696&&z>=222&&z<=234||
+    x>=-609&&x<=-525&&z>=314&&z<=333||
+    x>=-783&&x<=-648&&z>=315.15&&z<=335||
     x>=-879&&x<=-803&&z>=274&&z<=335||
     x>=-763&&x<=-525&&z>=125&&z<=144)||!sites?.length)return 0;
   let cache=plans.get(sites);
   if(cache?.ground!==ground){
-    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)).map(q=>{
+    const entries=sites.filter(s=>gardenEntry(s)||uphill(s)||byPool(s)).map(q=>{
       const s=fitHaiqing(q,ground);
       return {s,...entryLevels(s,ground)};
     });
@@ -130,6 +149,22 @@ function post({block,quad},x,g,y,base){
   block(x,y+1.707,g+.43,.043,.079,.044,dark,'metal');
 }
 
+// The corner piers and gateposts have a cream inset panel on the
+// plinth and grooves flanking the lantern in the view from the bend.
+function relief({quad,block},x,v,y){
+  const panel=(a,b,h,H,d,c)=>{
+    const p=(u,t)=>[x+u,y+t,v+d];
+    quad('plain',[p(a,h),p(b,h),p(b,H),p(a,H)],c);
+  };
+  panel(-.324,.324,-.047,.382,.334,white);
+  panel(-.203,.203,-.048,.302,.336,'#989587');
+  panel(-.183,.183,-.048,.279,.338,'#d1cdbd');
+  for(const d of [-.193,.193]){
+    panel(d-.022,d+.022,.538,2.067,.28,'#aaa69a');
+    block(x+d,y+.564,v+.284,.028,1.479,.027,white);
+  }
+}
+
 function forecourt(local,s,plan){
   const {block,quad,walls}=local;
   const {gate:g,porch:y,floor,terrace}=plan,a=s.width/2-.29,b=s.depth/2;
@@ -137,6 +172,18 @@ function forecourt(local,s,plan){
     const center=side*1.724;
     post(local,center,g,y,Math.min(floor(center,g)-.28,y-.38));
     const edge=side*a,start=side*1.394;
+    if(southeast(s)){
+      relief(local,center,g,y);
+      // A lower square pier closes the exposed far corner above
+      // the side path. Keep it inside the original frontage limits.
+      if(side===1&&s.index===70){
+        const x=edge-.178,lo=floor(x,g)-.24;
+        block(x,lo,g,.578,y+.359-lo,.567,cap);
+        block(x,y+.352,g,.5,.923,.5,white);
+        block(x,y+1.275,g,.605,.085,.587,cap);
+        block(x,y+1.36,g,.661,.079,.646,white);
+      }
+    }
     const line=(u,v,U,V,high)=>{
       const base=northEntry(s)?Math.max(y,terrace-.16):y;
       const L=Math.hypot(u-U,v-V),bottom=Math.min(y-.41,floor(u,v)-.39,floor(U,V)-.39);
@@ -179,6 +226,7 @@ function forecourt(local,s,plan){
 export function gardenGate(local,s){
   const plan=entryLevels(s,local.ground);
   paving(local,s,plan);
+  if(byPool(s))return plan;
   if(sixth(s)||uphill(s)){
     slopeRails(local,s,plan);
     if(sixth(s))slopeGarden(local,s,plan,post);

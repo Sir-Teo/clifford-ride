@@ -1,11 +1,11 @@
 // Keep the grass strip between the white school compound and the road.
 // Tree positions and the retaining edge hidden under the canopy are inferred.
+import {cuiyiHydrant} from './cuiyi-east.js';
+import {schoolVerge as roadside} from './yuzheng-site.js';
 import {schoolFacade} from './yuzheng-school.js';
 
 const chalk='#dbdbcd',rim='#aaadab';
 const north=[[-1342.5,-55],[-1342.5,-59],[-1284,-59],[-1266,-53.46]];
-const roadside=[[-1266,-19.42],[-1285,-1.92],[-1301,17.55],
-  [-1315,44.79],[-1319.23,63.5],[-1318.94,75.46],[-1330,75.46]];
 export function makeYuzhengVerge(env){
   const {ground,rng}=env,r=rng(182718);
   const trees=[];
@@ -21,10 +21,10 @@ export function makeYuzhengVerge(env){
         const h=.58+r()*.089;
         f.block(0,f.length,-.32,h,-.115,.115,chalk,'plain',true);
         f.block(-.015,f.length+.015,h,h+.056,-.132,.132,rim,'plain',true);
-        if(chain!==roadside||i===chain.length-1)continue;
+        if(chain!==roadside||i===1||i===chain.length-1)continue;
         const [u,v]=p(j+.51),dx=(X-x)/(f.length*n),dz=(Z-z)/(f.length*n);
         const dx1=u-dz*1.48,dz1=v+dx*1.48;
-        if(j%2===0&&i>1||i===1&&j===2){
+        if(j%2===0){
           const tree={x:dx1,z:dz1,k:0,crown:r()<.4?0:1,s:.62+r()*.24,
             azimuth:r()*6.28,c:[.82+r()*.26,.91+r()*.19,.76+r()*.32]};
           // Keep a lower break between the two groups of roadside trees.
@@ -40,6 +40,12 @@ export function makeYuzhengVerge(env){
       }
     }
   }
+  // The red hydrant behind the orange saloon is outside the fence.
+  // Keep a clear patch around its base between the grass and paving.
+  cuiyiHydrant(env,-1302.49,12.37);
+  for(const [x,z] of [[-1301.52,11.34],[-1301.94,11.77],[-1303.12,13.16],
+    [-1303.55,13.59],[-1303.95,14.1],[-1304.37,14.61],[-1304.79,15.23]])
+    trees.push({x,z,k:2,s:.52,azimuth:z*1.63,c:[.73,1.06,.62]});
   // Close the short end where the entrance pad meets a flight of steps.
   const a=[-1266,-19.42],b=[-1266,-25.29];
   const f=schoolFacade(env,a,b,12.53);
