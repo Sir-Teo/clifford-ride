@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import {qingluPlan,qingluTrim} from '../qinglu-elevation.js';
+import {clearance,qingluCanopy} from '../qinglu-canopy.js';
+import {roadIndex,roadLift} from '../navigation.js';
+import {steppingX,steppingLift,steppingWalks} from '../cuiyi-stepping.js';
 import {casementWing} from '../cuiyi-casements.js';
 import {cuiyiIndex} from '../cuiyi-site.js';
 import * as W from '../world.js';
@@ -163,5 +166,65 @@ test('the bench and trellis stay behind four returned terrace walls in full and 
       assert.equal(ends.length,2);
       assert.ok(ends.every(([u])=>Math.abs(u-x)>1.5));
     }
+  }
+});
+
+test('the two ribbons of stepping stones meet the paths, lane and angled parking without a wheel drop',()=>{
+  const {roadH}=roadIndex(W.roads);
+  const walk=site();
+  steppingWalks(walk);
+  const vertices=walk.mesh.plain;
+  // Each stone has a top and four risers. Its corners track the ground
+  // with a 3 mm draw allowance over the existing path and apron.
+  assert.equal(vertices.nv,20*(46+57));
+  for(let i=0;i<vertices.nv;i+=20){
+    const [a,,b]=vertices.P.subarray(i*3,i*3+3);
+    assert.ok(W.inside(estate,a,b)&&clearance(estate,a,b)===0);
+    for(let j=i;j<i+4;j++){
+      const [x,y,z]=vertices.P.subarray(j*3,j*3+3);
+      assert.ok(Math.abs(Math.abs(x-steppingX(z))-.371)<.011);
+      const height=sixteenLift(steppingX(z),z)||roadLift(roadH,steppingX(z),z,W.roadY);
+      assert.ok(Math.abs(y-W.ground(x,z)-height-.003)<.00006,[x,y,z,height].join());
+    }
+  }
+  let previous;
+  for(let i=0;i<=3109;i++){
+    const z=-524+i*.02,x=steppingX(z),lift=sixteenLift(x,z)||roadLift(roadH,x,z,W.roadY);
+    assert.ok(lift>=.036&&lift<.131);
+    const y=W.ground(x,z)+lift;
+    if(i)assert.ok(Math.abs(previous-y)<.02*.084);
+    previous=y;
+    for(const t of cars)if(t.k===4&&Math.abs(t.x-x)<5){
+      const dx=x-t.x,dz=z-t.z,c=Math.cos(t.s),s=Math.sin(t.s);
+      const d=Math.hypot(Math.max(0,Math.abs(s*dx+c*dz)-2.6),Math.max(0,Math.abs(c*dx-s*dz)-1.2));
+      assert.ok(d>.92);
+    }
+    for(const [u,v,w,h] of compact.solids)
+      assert.ok(Math.hypot(Math.max(0,Math.abs(x-u)-w/2),Math.max(0,Math.abs(z-v)-h/2))>.68);
+  }
+  assert.ok(sixteenCut(62,-499.75,598)&&!sixteenCut(61,-499.75,598));
+  assert.equal(steppingLift(62.04,-497.4),0);
+  assert.equal(steppingLift(62.04,-494.1),0);
+});
+
+test('blue play frame, exit and slim tree recesses clear the walls and both garden walks',()=>{
+  const trees=qingluCanopy({...W,tops:[]},[]);
+  assert.equal(trees.length,3);
+  const paired=qingluCanopy({...W,tops:compact.tops},cars);
+  for(const t of trees){
+    assert.ok(paired.some(q=>q.x===t.x&&q.z===t.z&&q.s===t.s));
+    assert.ok(Math.abs(steppingX(t.z)-t.x)>1.47);
+    assert.ok(roofs.every(({p})=>clearance(p,t.x,t.z)>4.03*t.s));
+  }
+  assert.ok(paired.every(t=>t.z< -496||t.z> -492||Math.abs(t.x-62)>1.5));
+  for(const q of [compact,full]){
+    const frame=q.solids.filter(([x,z])=>z===-466.62);
+    assert.equal(frame.length,3);
+    assert.equal(q.boxes.filter(([,x,,z,w])=>x===59.45&&z===-466.62&&w===1.595).length,1);
+    for(const [x,z,w,d] of frame)for(const s of [-1,1])for(const k of [-1,1]){
+      const u=x+s*w/2,v=z+k*d/2;
+      assert.ok(W.roadGap(u,v)>2&&steppingLift(u,v)===.069);
+    }
+    for(let z=-468.38;z<=-464.86;z+=.05)assert.ok(steppingX(z)-.38>61.98);
   }
 });

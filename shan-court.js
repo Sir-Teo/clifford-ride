@@ -2,7 +2,7 @@ import {ridgePlants,ridgeBlocked,ridgeLift,makeRidge} from './shan-ninth.js';
 import {groveBlocked,groveLift} from './shan-grove-plan.js';
 import {grovePlants,makeGrove} from './shan-grove.js';
 import {entryLift,starEntry} from './shan-star-entry.js';
-import {makeStar,starShade} from './shan-star.js';
+import {makeStar,starShade,starBorder} from './shan-star.js';
 import {circle,outer,bend,courtX} from './shan-star-plan.js';
 import {southBlocked,southLift} from './shan-south-plan.js';
 // 山泉居. The western star court and the planted walk follow the aerial.
@@ -24,7 +24,7 @@ export function courtPools(){
   });
 }
 
-export function courtBanks(){
+function mainPlanting(){
   const plants=[{x:circle[0],z:circle[1],k:1,s:1.18}];
   for(let i=0;i<10;i++){
     const t=tau*i/10;
@@ -42,7 +42,8 @@ export function courtBanks(){
   seventhShade(plants);
   return plants;
 }
-const banks=courtBanks();
+const banks=mainPlanting();
+export const courtBanks=()=>[...mainPlanting(),...starBorder()];
 const benches=[-1292,-1199];
 // Follow road 15's western kerb through its shallow bend. Only the
 // entrance apron reaches this far east, and stops at the road surface.

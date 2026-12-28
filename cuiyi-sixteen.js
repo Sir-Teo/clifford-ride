@@ -1,4 +1,5 @@
 // 绿怡十六街 and the paired five-storey blocks. See docs/cuiyi-sixteen.md.
+import {steppingLift,steppingWalks} from './cuiyi-stepping.js';
 import {sixteenEntrances} from './cuiyi-sixteen-gates.js';
 import {sixteenSign} from './sixteen-sign.js';
 import {courtShoulder} from './cuiyi-shoulder.js';
@@ -24,6 +25,7 @@ export function cuiyiSixteenSite(D){
   // keep a short gap for the service covers at the two hydrants.
   const items=D.items.map(t=>{
     const [X,Z,k]=t;
+    if(X===622&&Z===-4889&&k===2)return [611,-4889,k,t[3]];
     if(X===922&&Z===-4964&&k===2)return [922,-4983,k,t[3]];
     if(X< -1120||X>915||Z< -5010||Z> -4880||k!==0&&k!==2)return t;
     if(X===913&&Z===-4964)return [909,-4998,k,t[3]];
@@ -52,7 +54,7 @@ export function compactSixteen(W,tops){
   if(fitted(W.roads[598]))sixteenEntrances(W,sixteenAxis,edge);
 }
 
-const south=[-101.3,-73.6,-45.35,-17.05,14.15,46.2,78.25];
+const south=[-101.3,-73.6,-45.35,-17.05,14.15,46.2,62.04,78.25];
 const left=-115,right=87;
 function edge(x){
   const bay=6.36-.98*Math.min(1,Math.max(0,(x+22)/18));
@@ -60,9 +62,10 @@ function edge(x){
 }
 export function sixteenCut(x,z,i){
   return i===598&&x>=left&&x<=right&&
-    (z>sixteenAxis(x)||gates.some(X=>Math.abs(x-X)<1.2));
+    (z>sixteenAxis(x)||Math.abs(x-62.04)<.51||gates.some(X=>Math.abs(x-X)<1.2));
 }
 export function sixteenLift(x,z){
+  if(x>=55&&x<64){const h=steppingLift(x,z);if(h)return h}
   if(x<left||x>right||z< -502||z> -489)return 0;
   const u=z-sixteenAxis(x);
   return u>=2.24&&u<=edge(x)?.13:0;
@@ -84,7 +87,7 @@ function parking(){
     [-56.18,2,[.84,.59,.028]],[-52.06,1,black],[-40.47,0,grey],[-36.4,0,white],[-32.26,3,grey],
     [-28.01,0,grey],[-11.36,0,white],[-4.62,1,[.083,.016,.032]],[2.28,0,[.09,.017,.038]],
     [8.52,1,white],[19.91,1,white],[26.6,0,[.19,.117,.113]],[33.8,0,grey],
-    [41.93,0,[.51,.016,.015]],[52.23,2,grey],[58.77,1,white],[65.26,0,grey],[71.67,0,white],
+    [41.93,0,[.51,.016,.015]],[52.23,2,grey],[58.24,1,white],[65.82,0,grey],[71.67,0,white],
     [82.95,1,grey]
   ].map(([x,parkModel,c],i)=>{
     const west=x< -22;
@@ -103,6 +106,7 @@ export function cuiyiSixteen(W,compact){
   sixteenSign(W);
   courtShoulder(W,{left,right,axis:sixteenAxis,edge,south,drains:[-97.8,-62.32,-22.9,17.47,56.06,80.57]});
   details(W);
+  steppingWalks(W);
   return parking();
 }
 
@@ -117,7 +121,7 @@ function details(W){
     cyl('metal',x,y+.145,z,.353,.013,'#565249',18);
     for(let i=-3;i<=3;i++)box('metal',x,y+.158,z+i*.075,2*Math.sqrt(.092-i*i*.0056),.004,.01,'#777467');
   }
-  for(const x of [-89.54,-88.93,-23.88,-23.24,26.06,26.7,61.92]){
+  for(const x of [-89.54,-88.93,-23.88,-23.24,26.06,26.7,61.02]){
     const z=sixteenAxis(x)-2.79,y=ground(x,z);
     const color=x< -80||x>50?'#292d2e':x===26.7?'#38644a':'#355e82';
     box('white',x,y+.085,z,.494,.771,.503,color);

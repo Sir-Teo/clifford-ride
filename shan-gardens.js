@@ -31,6 +31,10 @@ export function shanGardens(sites,roads,items){
   // Move their roots to the inside of the garden, preserving instance
   // order and the random sequence for the remaining blocks.
   for(const t of beds){
+    // Open the surveyed line of sight to the tall conifer and west wall.
+    if(t.k===0&&Math.hypot(t.x+1298.555,t.z-118.287)<.01){
+      t.x=-1292.42;t.z=114.07;
+    }
     // Keep the two north doors and the 二街 garden canopy clear.
     if(t.k===0&&t.x> -1237.1&&t.x< -1236.9&&t.z> -22&&t.z< -21.8)t.x=-1234.06;
     if(t.k!==2)continue;

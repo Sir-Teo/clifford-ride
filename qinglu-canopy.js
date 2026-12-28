@@ -12,7 +12,7 @@ export function clearance(p,x,z){
   return inside?0:best;
 }
 
-export function qingluCanopy({tops,roads,roadGap,rng},items){
+export function qingluCanopy({D,tops,roads,roadGap,rng},items){
   const blocks=[];
   for(const t of tops){
     if(!t.luyi&&!t.cuiyi)continue;
@@ -20,7 +20,8 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
     blocks.push({p:t.p,entry:t.luyi?.door??t.walkup,l:Math.min(...xs),r:Math.max(...xs),
       a:Math.min(...zs),b:Math.max(...zs)});
   }
-  if(!blocks.length)return [];
+  // Compact grounds may have released their temporary walkup records.
+  if(!blocks.length)return D?.sixteen&&D.cuiyiWalk?steppingTrees(roads,[]):[];
   const local=items.filter(t=>t.x>=-130&&t.x<=105&&t.z>=-579&&t.z<74);
   // The mapped crowns on the older lanes reach the second and third
   // storeys. Keep small trees in the tight rear courts. At frontages
@@ -97,6 +98,21 @@ export function qingluCanopy({tops,roads,roadGap,rng},items){
       if(roadGap(x,z)<2||local.some(t=>t.k<2&&Math.hypot(t.x-x,t.z-z)<6.25))continue;
       const tree={x,z,k:0,s:1.163,crown:0,azimuth:x*.31,stretch:1.172,c:[.627,.762,.531]};
       local.push(tree);added.push(tree);
+    }
+  }
+  return steppingTrees(roads,added);
+}
+
+function steppingTrees(roads,added){
+  // The Sixteenth Street photograph shows a trunk in the side garden.
+  // Keep the infill random sequence intact, then move its guess off
+  // the parking slab. Slim crowns fit the recesses between end wings.
+  if(roads[598]?.n==='绿怡十六街'&&roads[598].p?.[10]?.join()==='78.4,-497.4'){
+    const tree=added.find(t=>t.x>60&&t.x<63&&t.z> -496&&t.z< -492);
+    for(const [x,z,s,stretch] of [[60.28,-481.13,.432,1.72],[63.68,-510.83,.503,1.81],[64.93,-467.4,.9,1.225]]){
+      const t={x,z,k:0,s,stretch,crown:1,azimuth:x*.47,c:[.83,.94,.712]};
+      if(tree&&x<61)Object.assign(tree,t);
+      else added.push(t);
     }
   }
   return added;

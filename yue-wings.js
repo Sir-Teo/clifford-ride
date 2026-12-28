@@ -1,3 +1,4 @@
+import {starWing} from './shan-star-wing.js';
 // 月明轩. Curved glass at the four corners, with open shades over the
 // upper bays. The door and the larger glazed crescent belong to the core.
 import {wallSeed} from './architecture.js';
@@ -85,6 +86,7 @@ export function yueWings({quad,block,point,fits,lin},s){
 
     // The wider blocks have one or two additional rectangular windows
     // between this stack and the wall of the main loggia.
+    if(side<0&&face<0&&starWing(s))return;
     const left=bow+.22,right=a-.419-2*half-.185;
     const columns=large?2:small?0:1;
     for(let j=0;j<columns;j++){
@@ -103,6 +105,7 @@ export function yueWings({quad,block,point,fits,lin},s){
       // court and the blank part of the gable, continuing above the roof.
       const blade=face*(well+(b-well)*.36);
       block(side*(a+.067),foundation,blade,.134,roof+.82-foundation,.206,'#e3cfba');
+      if(side<0&&face>0&&starWing(s))continue;
       const inner=face*well;
       const P=(u,y,d)=>[side*(a-cut*.64)-face*u,y,inner-face*d];
       for(let f=0;f<levels;f++){

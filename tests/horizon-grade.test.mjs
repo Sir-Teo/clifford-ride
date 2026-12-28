@@ -42,16 +42,16 @@ test('the 4.6 m carriageway loses its steep side slope without flattening the de
     const s=road.len-d;
     if(road===r&&s>22&&s<194)continue;
     const [x,z,u,v]=W.at(road,d);
-    for(const n of [-road.w/2,0,road.w/2])assert.equal(b.offset(x-n*v,z+n*u),0);
+    for(const n of [-road.w/2,0,road.w/2])assert.equal(b.north.offset(x-n*v,z+n*u),0);
   }
 });
 
-test('all changed triangles are inside both boundaries and share the riding height',()=>{
+test('all changed north bend triangles are inside both boundaries and share the riding height',()=>{
   const geom=W.terrainGeometry(W.terr,W.box),p=geom.attributes.position,idx=geom.index.array;
-  const patch=bendMesh(b,grid,W.box,W.terr.nx+1);
+  const {north:patch,south}=bendMesh(b,grid,W.box,W.terr.nx+1);
   assert.ok(patch.vertices<3000&&patch.indices/3<5300);
   const {garden,breeze,campus,forecourt}=W.terr;
-  const last=p.count-1-garden.vertices-breeze.vertices-campus.vertices-forecourt.vertices;
+  const last=p.count-1-south.vertices-garden.vertices-breeze.vertices-campus.vertices-forecourt.vertices;
   const first=last-patch.vertices;
   let changed=0,faces=0;
   for(let i=0;i<idx.length;i+=3){

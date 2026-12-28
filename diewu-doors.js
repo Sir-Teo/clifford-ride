@@ -72,6 +72,7 @@ export function planDiewuDoors(tops,{ground,roadGap,items=[]}){
         for(let j=-2;j<=2;j++)gap=Math.min(gap,roadGap(...at(j*.6,0)));
         if(gap<(t.cuiyi?1.85:1.92))continue;
         let depth=t.cuiyi?Math.min(12,gap-.22,t.cuiyi.faces.find(f=>f.edge===edge).gap-.12):Math.min(4.5,gap-.53);
+        if(t.diewu?.roadIndex===486)depth=gap-.18;
         while(depth>2.45&&walls.some(q=>obstructed(q.p,entry,1.35,depth)))depth-=.25;
 
         const hits=[];

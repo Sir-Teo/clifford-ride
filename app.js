@@ -101,7 +101,7 @@ import {atQingyiDoor,qingyiDoorDetail} from './qingyi-fronts.js';
 import {qifuCrossing,crossingLift} from './qifu-crossing.js';
 import {avenueStreet,avenueLift} from './avenue-approach.js';
 import {qingyiSixth} from './qingyi-sixth.js';
-import {atDiewuDoor,diewuCorners} from './diewu-corners.js';
+import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
 import {outerDistricts} from './outer-districts.js';
 import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
@@ -808,6 +808,7 @@ const tenthPlants=tenthGardens(compactSite(S),luyi?luyi.houses.values():W.tops.m
 if(W.D.suitesSite)silverGarden(compactSite(S));
 zhongyunVerge(compactSite(S));
 diewuCorners(compactSite(S),compact);
+walkItems.push(...diewuPalms(D));
 if(D.cuiyiEast)cuiyiEast(compactSite(S),compact);
 if(D.dquCourts)dquStreet(compactSite(S));
 if(D.innerFuning)walkItems.push(...innerFuning(compactSite(S)));

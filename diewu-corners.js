@@ -7,7 +7,10 @@ import {planDiewuDoors,diewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim} from './diewu-elevation.js';
 import {apartmentGlass} from './kangyi-walk.js';
 
-const mouths=[1042,1051,1055,1056,1063,1073,1092,1099,1100,1102];
+// The ten entrances on the inner lane behind 蝶舞七街 include 1051,
+// already in the corner set. Keep the other nine on the same planner.
+const inner=[1037,1038,1039,1040,1041,1047,1048,1049,1050];
+const mouths=[...inner,1042,1051,1055,1056,1063,1073,1092,1099,1100,1102];
 let blocked=()=>false;
 export const atDiewuDoor=t=>blocked(t);
 
@@ -15,14 +18,15 @@ export function compactDiewu(W,tops){
   blocked=()=>false;
   const {D,pts,ground,inside,roadGap}=W;
   if(!D.estate?.[0]||W.roads[485]?.n!=='蝶舞八街')return;
-  const estate=pts(D.estate[0]);
+  const estate=pts(D.estate[0]),zone=pts(D.zones?.[7]?.[3]??[]);
   const outlines=new Map();
-  for(const t of tops)if(t.p.some(([x,z])=>x> -290&&x< -125&&z>65&&z<455))
+  for(const t of tops)if(t.p.some(([x,z])=>x> -485&&x< -125&&z>65&&z<455))
     outlines.set(t.p.join(),{p:t.p,lo:t.lo,t});
   for(const bi of mouths){
     const b=D.buildings[bi],diewu=diewuSite(b);
     if(!diewu)continue;
     const p=pts(b[4]);
+    if(inner.includes(bi)&&(diewu.roadIndex!==486||!p.every(([x,z])=>inside(zone,x,z))))continue;
     const o=outlines.get(p.join())||outlines.get(p.reverse().join());
     if(!o||o.t.st!==1||o.t.floors!==6||Math.abs(o.t.top-o.lo-19.6)>.02)continue;
     if(p.every(([x,z])=>inside(estate,x,z)))Object.assign(o,{diewu,bi});
@@ -34,6 +38,7 @@ export function compactDiewu(W,tops){
     W.tops.push({p});
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     draw(W,t,bi,walkupPlan(p,diewu,walkup));
+    if(diewu.roadIndex===486)rails(W,p,walkup);
   }
   diewuDoors(nearby,W);
 }
@@ -44,6 +49,7 @@ const panes=[[.13,.23,.2],[.22,.31,.29],[.093,.154,.16]];
 
 function draw(W,{p,lo,top:lip},bi,plans){
   const {buf,lin,ground}=W,[cx,cz]=p[0],top=lip-1,Q=buf('plain',cx,cz);
+  const detailed=inner.includes(bi)||bi===1051;
   const trim=lin('#f8f6ee'),tint=lin('#eae7df'),sill=lin('#b8b1a5');
   const start=Q.nv,roof=lin('#bcb8ad');
   for(const [x,z] of p)Q.v(x,lip,z,0,1,0,x*.25,z*.25,...roof);
@@ -77,6 +83,13 @@ function draw(W,{p,lo,top:lip},bi,plans){
           face(buf(stair?'foyer':apartmentGlass(W,id),cx,cz),l,r,bottom,head,d+.019,
             panes[id%3],D+.019,id,[.65,.72,1,.88]);
           if(d!==D)continue;
+          if(detailed&&!stair&&!balcony&&W.fits){
+            // Close-only stone surrounds, iron cages and exposed condensers.
+            const fit=(type,h,w,H,col)=>W.fits.push([type,...P(mid,h,d+.024),Math.atan2(-dz,dx),w,H,col]);
+            fit(0,(bottom+head)/2,r-l,head-bottom,[.846,.835,.786]);
+            if(id%7===0)fit(id%3?1:2,(bottom+head)/2,r-l,head-bottom,[.71,.71,.69]);
+            if(f&&((plan.basin&&bay)||id%5===0))fit(3,y+.268,1,.84,[.861,.861,.824]);
+          }
           face(Q,mid-.028,mid+.028,bottom,head,d+.036,sill);
           face(Q,l,r,head-.36,head-.31,d+.041,sill);
           face(Q,l,r,bottom-.09,bottom,d+.067,trim);
@@ -86,6 +99,10 @@ function draw(W,{p,lo,top:lip},bi,plans){
       if(!balcony)continue;
       // Three facets read as a curved edge even obliquely down the street.
       const rail=buf('walkupIron',cx,cz);
+      if(detailed){
+        curvedRail(Q,rail,P,mid,width,lo,trim,sill);
+        continue;
+      }
       for(let f=1;f<6;f++)for(let k=0;k<3;k++){
         const y=lo+f*3.1,l=mid+width*(k-1.5)*.31,r=l+width*.31;
         const d=k===0?.31:.86,D=k===2?.31:.86;
@@ -178,4 +195,71 @@ export function diewuCorners(W){
     gardenRail(W,-165.93,219.6,236.9,false);
     benches(W);
   }
+}
+
+// Paired scalloped balconies with closed undersides, short returns
+// and an inset black guard. No extra material or atlas in compact.
+function curvedRail(Q,M,P,mid,w,lo,trim,shade){
+  const panel=(B,a,b,y,h,c)=>{
+    const x=b[0]-a[0],z=b[2]-a[2],l=Math.hypot(x,z);
+    const raise=(p,v)=>[p[0],v,p[2]];
+    B.quad(raise(a,y),raise(b,y),raise(b,h),raise(a,h),[-z/l,0,x/l],
+      [[0,0],[l,0],[l,1],[0,1]],c);
+  };
+  for(let f=1;f<6;f++){
+    const y=lo+f*3.1,h=y+.064;
+    for(let i=0;i<5;i++){
+      const u=mid+w*.482*(i*.4-1),v=u+w*.1928;
+      const d=[.427,.93,1.153,1.153,.93,.427];
+      const a=P(u,y,d[i]),b=P(v,y,d[i+1]);
+      panel(Q,a,b,y-.201,h,trim);
+      Q.quad(P(u,h),P(u,h,d[i]),P(v,h,d[i+1]),P(v,h),[0,1,0],uv,trim);
+      Q.quad(P(u,y-.201),P(v,y-.201),P(v,y-.201,d[i+1]),P(u,y-.201,d[i]),[0,-1,0],uv,shade);
+      panel(M,P(u,y,d[i]-.04),P(v,y,d[i+1]-.04),h,h+1.021,iron);
+    }
+    for(const sign of [-1,1]){
+      const u=mid+sign*w*.482;
+      panel(Q,P(u,h,sign<0?0:.427),P(u,h,sign<0?.427:0),y-.201,h,trim);
+      panel(M,P(u,h,sign<0?0:.387),P(u,h,sign<0?.387:0),h,h+1.021,iron);
+    }
+  }
+}
+
+// Match the full renderer's garden line at 1.70 m from the wall.
+// End the plinth either side of the approach to each stair.
+function rails({ground,box,buf,walls},p,gate){
+  for(const [i,a] of p.entries()){
+    const b=p[(i+1)%p.length],L=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(L<6||Math.abs(a[1]-b[1])>.45)continue;
+    const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
+    const pt=u=>[a[0]+dx*u-dz*1.7,a[1]+dz*u+dx*1.7];
+    const center=(gate.bay+.5)*gate.width;
+    const segments=gate.edge===i?[[0,center-1.67],[center+1.67,L]]:[[0,L]];
+    for(const [l,r] of segments){
+      const count=Math.ceil((r-l)/3.61);
+      if(r-l<1.75)continue;
+      walls.push([...pt(l),...pt(r)]);
+      for(let j=0;j<=count;j++){
+        const u=l+j*(r-l)/count,[x,z]=pt(u),g=ground(x,z);
+        const high=(j===0&&l>0||j===count&&r<L),h=high?2.032:1.63,w=high?.432:.343;
+        box('plain',x,g-.24,z,w,h+.24,w,'#e5dfcf',angle);
+        box('plain',x,g+h,z,w+.119,.118,w+.119,'#d1cabb',angle);
+        if(!j)continue;
+        const v=u-(r-l)/count,[X,Z]=pt(v),G=ground(X,Z),bottom=Math.min(g,G)-.258;
+        box('plain',(x+X)/2,bottom,(z+Z)/2,u-v,(g+G)*.5-bottom+.32,.192,'#c6bcab',angle);
+        buf('walkupIron',x,z).quad([X,G+.274,Z],[x,g+.274,z],[x,g+1.52,z],[X,G+1.52,Z],
+          [-dz,0,dx],[[0,0],[u-v,0],[u-v,1],[0,1]],iron);
+      }
+    }
+  }
+}
+
+// Shorter feather palms before the corner windows, taller trunks to
+// either side of the cut stone screens. Keep 85 and its parking clear.
+export function diewuPalms(D){
+  if(!D.diewuBays||D.roads[486]?.[5]?.join()!=='-4547,3596,-1740,3580'||
+    ![1037,1048].every(i=>diewuSite(D.buildings[i])?.roadIndex===486))return [];
+  return [[-331.28,386.03,.95],[-326.04,385.67,.82],[-320.78,381.63,1.04],
+    [-317.61,379.02,1.15],[-302.17,382.71,1.11],[-299.43,384.97,1.06],
+    [-295.59,386.83,.92]].map(([x,z,s])=>({k:1,x,z,s}));
 }

@@ -1,13 +1,15 @@
+import {kerbFrame} from './kerb-frame.js';
+
 // Short section of 祈福天湖一街 behind the entrance booth. Positive
 // offsets go uphill. Chainage runs from the roundabout towards 10座.
 // See docs/horizon-grade.md for the fit and uncertainty.
 // Along-road distance, inferred height and longitudinal slope.
-const control=[
+const north=[
   [24,30.46,0],[45,30.30,-.02],[66,29.45,-.036],
   [88,28.55,-.052],[104,27.99,-.017],[116,27.81,-.03],
   [132,26.94,-.064],[148,25.68,-.093],[165,23.71,-.124],[192,19.86,-.15]
 ];
-function grade(d){
+function grade(control,d){
   let i=1;
   while(i<control.length-1&&d>control[i][0])i++;
   const [a,h,r]=control[i-1],[b,H,R]=control[i],t=(d-a)/(b-a),s=1-t;
@@ -32,9 +34,54 @@ function sections(p){
   return s;
 }
 
-const x0=1322,z0=200,nx=169,nz=121;
-const field={x0,z0,step:1,contains:(x,z)=>x>x0&&x<x0+nx-1&&z>z0&&z<z0+nz-1};
-export function horizonGrade(grid,road){
+// The private side of the bend between 6座 and 7座. Keep the taper
+// clear of the last parking space and the mouth of the 242 gate road.
+// See docs/horizon-south-grade.md.
+const south=[
+  [318,19.49,.021],[327,19.70,.022],[339,19.946,.016],
+  [350,20.137,.022],[358,20.303,.014],[363,20.345,-.005]
+];
+const top={x0:1322,z0:200,nx:169,nz:121},bottom={x0:1322,z0:416,nx:73,nz:49};
+function gridPatch({x0,z0,nx,nz},delta){
+  const contains=(x,z)=>x>x0&&x<x0+nx-1&&z>z0&&z<z0+nz-1;
+  function offset(x,z){
+    const X=x-x0,Z=z-z0,i=Math.floor(X),j=Math.floor(Z);
+    if(i<0||i>=nx-1||j<0||j>=nz-1)return 0;
+    const u=X-i,v=Z-j,k=j*nx+i;
+    const a=delta[k],b=delta[k+nx],c=delta[k+1+nx],d=delta[k+1];
+    return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
+  }
+  return {contains,delta,offset,x0,z0,nx,nz};
+}
+
+function southGrade(grid,road){
+  const {nx,nz,x0,z0}=bottom,delta=new Float32Array(nx*nz);
+  if(road.slice(20,25).flat().join()!=='1336.8,424.3,1343.3,427.3,1379.4,448.2,1384.9,450.1,1390.6,450.5')
+    return gridPatch(bottom,delta);
+  const frame=kerbFrame(road.slice(20,25),-311.3256726272201);
+  // Keep the rubber strip on one plane across its full three-metre
+  // road cell. The local tangent continues just past the mitred edge.
+  const [X,Z]=frame.point(358.5,0),{u,v}=frame.span(358.5);
+  for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){
+    const x=x0+i,z=z0+j,p=frame.station(x,z,-4.59,6.86);
+    if(!p)continue;
+    const [s,n]=p;
+    // The last metre cell must remain within the residential boundary.
+    // On the tower side the grade eases back into the planted approach.
+    const bank=4.59-.763*ramp((s-354)/8);
+    const verge=ramp(Math.min((n+bank)/(bank-3.715),(6.86-n)/3.138));
+    if(!verge||s<=318.414||s>=361.92)continue;
+    const mix=ramp(Math.min((s-318.414)/11.4,(361.92-s)/12.5));
+    const a=(x-X)*u+(z-Z)*v,b=(x-X)*v-(z-Z)*u;
+    const atTable=ramp(Math.min((a+6.45)/3.52,(361.92-s)/1.11));
+    const h=grid(x,z),table=20.522+.0775*a-.12*b;
+    delta[j*nx+i]=verge*((1-atTable)*(grade(south,s)-.028*n-h)*mix+atTable*(table-h));
+  }
+  return gridPatch(bottom,delta);
+}
+
+function northGrade(grid,road){
+  const {x0,z0,nx,nz}=top;
   const chain=sections(road),start=3.74,end=4.42;
   const delta=new Float32Array(nx*nz);
   for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){
@@ -49,26 +96,29 @@ export function horizonGrade(grid,road){
       // must return to the unmodified hill inside 天湖居.
       const edge=Math.min(6.08,5.12+Math.max(0,Math.abs(s-68)-14)*.24);
       const mix=ramp(Math.min((end-n)/(end-start),(s-24)/11,(192-s)/21,(edge+n)/(edge-3.78)));
-      delta[j*nx+i]=(grade(s)+.009*n-grid(x,z))*mix;
+      delta[j*nx+i]=(grade(north,s)+.009*n-grid(x,z))*mix;
       break;
     }
   }
-  function offset(x,z){
-    const X=x-x0,Z=z-z0,i=Math.floor(X),j=Math.floor(Z);
-    if(i<0||i>=nx-1||j<0||j>=nz-1)return 0;
-    const u=X-i,v=Z-j,k=j*nx+i;
-    const a=delta[k],b=delta[k+nx],c=delta[k+1+nx],d=delta[k+1];
-    return u+v<=1?a+u*(d-a)+v*(b-a):c+(1-u)*(b-c)+(1-v)*(d-c);
-  }
-  return {field,delta,offset};
+  return gridPatch(top,delta);
+}
+
+export function horizonGrade(grid,road){
+  const a=northGrade(grid,road),b=southGrade(grid,road);
+  // Both grids follow the integer lattice. Keep the original 12 m
+  // cells in the empty area between the two surveyed road sections.
+  return {
+    north:a,south:b,
+    field:{x0:a.x0,z0:a.z0,step:1,contains:(x,z)=>a.contains(x,z)||b.contains(x,z)},
+    offset:(x,z)=>(z<bottom.z0?a:b).offset(x,z)
+  };
 }
 
 // Divide a 12 m DEM triangle first into 3 m faces and only then into
 // metre faces where the road needs it. The outer faces stay on their
 // original plane. Keep the first index triplet at its old address since
 // other terrain cuts refer to that slot directly.
-export function bendMesh(field,grid,bounds,cols){
-  const {delta}=field;
+function refinedMesh({delta,x0,z0,nx,nz},grid,bounds,cols){
   const cells=[],tri=[],vertices=[],ids=new Map();
   function active(i,j,k,s){
     for(let v=0;v<=k;v++)for(let u=0;u<=k-v;u++)
@@ -116,4 +166,13 @@ export function bendMesh(field,grid,bounds,cols){
     }
   }
   return {mesh,vertices:vertices.length/3,indices:tri.length-3*cells.length};
+}
+
+export function bendMesh(bend,grid,bounds,cols){
+  const a=refinedMesh(bend.north,grid,bounds,cols),b=refinedMesh(bend.south,grid,bounds,cols);
+  return {vertices:a.vertices+b.vertices,indices:a.indices+b.indices,north:a,south:b,
+    mesh(p,uv,idx,first,k){
+      a.mesh(p,uv,idx,first,k);
+      b.mesh(p,uv,idx,first+a.vertices,k+a.indices);
+    }};
 }

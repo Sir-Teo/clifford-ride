@@ -1,3 +1,4 @@
+import {starWing,starWindows} from './shan-star-wing.js';
 // Long apartment faces along the residential promenades, 山泉居.
 // See docs/shan-fronts.md for source photographs and limits on placement.
 import {northHome} from './shan-north-doors.js';
@@ -87,7 +88,11 @@ function beds({block,quad,ground,walls},s,sign){
     const a=grade(-w/2),b=grade(w/2),y=Math.max(a,b)+.932,bottom=Math.min(a,b)-.18;
     const ends=[-w/2,w/2].flatMap(q=>yuePoint(s,sign*(u+q),sign*d));
     walls.push(ends);
-    block(...p(0,bottom,d),w,y-bottom,.211,'#e7e4db');
+    // The wall top is inside the coping and its foot is underground.
+    // Keep both ends visible where adjoining panels step down the hill.
+    const l=-w/2,r=w/2,f=d+.1055,rear=d-.1055;
+    for(const [a,z,A,Z] of [[l,f,r,f],[r,f,r,rear],[r,rear,l,rear],[l,rear,l,f]])
+      quad('plain',[p(a,bottom,z),p(A,bottom,Z),p(A,y,Z),p(a,y,z)],'#e7e4db');
     block(...p(0,y-.055,d),w,.081,.262,'#c5beaf');
     quad('walkupIron',[p(-w/2,y,d),p(w/2,y,d),p(w/2,y+.53,d),p(-w/2,y+.53,d)],chalk,railUV(w));
     block(...p(0,y+.53,d),w,.038,.066,metal,'metal');
@@ -182,7 +187,8 @@ export function shanFront(local,s,compact=false){
     entrance(local,s);
     garden(local,s);
   }
-  if(s.row.startsWith('e'))eastApartments(local,s,compact);
+  if(starWing(s))starWindows(local,s,compact);
+  else if(s.row.startsWith('e'))eastApartments(local,s,compact);
   else if(s.row==='w1'||s.row==='w2')northHome(local,s,compact);
   else if(s.row>='w6')southWindows(local,s,compact);
   for(const sign of [-1,1]){

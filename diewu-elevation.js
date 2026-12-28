@@ -16,7 +16,11 @@ export function walkupPlan(p,site,door){
   const xs=p.map(along),min=Math.min(...xs),max=Math.max(...xs);
   const north=site.side==='north';
   return sides.map(({i,length:L,x,z,dx,dz})=>{
-    const count=Math.max(1,Math.round(L/3.4));
+    // The two south faces beside the pools have a pair of windows
+    // under the little gable, then two swept stacks at the centre.
+    const basin=site.roadIndex===486&&z>381.5&&z<382&&dx>.99&&
+      (Math.abs(x+338)<.15?-1:Math.abs(x+287.85)<.15?1:0);
+    const count=basin?8:Math.max(1,Math.round(L/3.4));
     const s=along([x,z]),end=Math.abs(dx*axis.dx+dz*axis.dz)<.25;
     const wing=end&&Math.min(max-s,s-min)<(site.shape==='twin'?3.55:.65)&&L>=4.15;
     const long=!end&&L>13,sideDoor=door?.edge===i?door.bay:-1;
@@ -34,7 +38,7 @@ export function walkupPlan(p,site,door){
     });
     // Textured windows use rows 1–3 of the mid atlas (no printed doors).
     const cols=cells.map((kind,q)=>kind==='balcony'?2:kind==='stair'?1:q%2?3:1);
-    return {cells,cols,long,wing,north,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
+    return {cells,cols,long,wing,basin,north,kangyiCentre:centre,emblem:north&&wing&&sideDoor<0,
       pediment:north&&long&&L>19,cap:north&&(long||wing),sideDoor};
   });
 }
@@ -109,7 +113,7 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   }
   if(plan.pediment){
     // Raised triangular front with a double moulding and a small diamond.
-    const center=1.92*w,half=Math.min(3.36,w*.96),y=roof-.1,h=1.83;
+    const center=(plan.basin<0?6.02:plan.basin?1.98:1.92)*w,half=Math.min(3.36,w*.96),y=roof-.1,h=1.83;
     const tri=(offset,d,c)=>{
       const k=Q.nv;
       for(const [s,H] of [[-half+offset,0],[half-offset,0],[0,h*(1-offset/half)]])
@@ -120,6 +124,21 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
     const X=(u,v)=>P(center+u,y+.68+v,.46);
     Q.quad(X(0,-.32),X(.44,0),X(0,.32),X(-.44,0),n,uv(),gold);
     band(center-half-.15,center+half+.15,y-.22,y,.52,trim);
+    if(plan.basin){
+      // Dentils, square end blocks and the fine raised bars either
+      // side of the central diamond. Both gables look into the court.
+      for(let i=-4;i<=4;i++){
+        const x=center+i*half*.174;
+        band(x-.078,x+.078,y+.08,y+.26,.47,trim);
+      }
+      for(const s of [-1,1]){
+        const u=center+s*half;
+        band(u-.213,u+.213,y-.162,y+.209,.568,trim);
+        band(u-.262,u+.262,y+.198,y+.29,.607,accent);
+        const l=center+s*.384,r=center+s*1.124;
+        face(Math.min(l,r),Math.max(l,r),y+.647,y+.71,.457,shade);
+      }
+    }
     const tile=buf('tile',cx,cz),sl=Math.hypot(half,h);
     for(const s of [-1,1]){
       const e=center+s*half,foot=P(e,y,.48),ridge=P(center,y+h,.48);
@@ -135,7 +154,10 @@ export function walkupTrim(plan,{a,b,top,hi,par,trim,tint,Q,buf,cx,cz,bi}){
   if(plan.emblem){
     // Painted relief high on the blank flank. Mirror the two halves of
     // the original drawing so the wings share their outline at any angle.
-    const m=buf('white',cx,cz),x=L/2,y=top-(bi%3===0?4.16:2.55);
+    const m=buf('white',cx,cz),x=L/2;
+    const near=bi===1037&&n[0]>.99||bi===1048&&n[0]<-.99;
+    const high=a[1]+b[1]>752;
+    const y=top-(near?(bi===1037?(high?4.63:2.71):(high?1.88:6.42)):bi%3===0?4.16:2.55);
     const c=[[.12,.22,.48],[.52,.13,.15],[.29,.13,.41]][bi%3];
     const petal=(s,pts,d,color)=>{
       const k=m.nv;

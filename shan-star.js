@@ -7,7 +7,7 @@ export function starShade(plants){
   for(const [x,z,s] of [
     [-1324.55,121.8,1.38],[-1324.3,114.5,1.21],[-1320.6,132.75,1.22],
     [-1314.3,132.84,1.31],[-1313,140,.91],[-1322.1,143.83,.85],
-    [-1301.6,130.45,1.1],[-1299.1,135.27,1.29],[-1297,124.1,1.15],
+    [-1301.6,130.45,1.1],[-1299.1,135.27,1.29],[-1298.11,129.84,.87],
     [-1319.15,111.08,.92]
   ])plants.push({x,z,s,k:0});
   for(const a of [7,28,33,38,44,95,104,111,114,119,142,199,224,237,241]){
@@ -15,6 +15,21 @@ export function starShade(plants){
     plants.push({x:circle[0]+11.66*Math.cos(t),z:circle[1]+11.66*Math.sin(t),k:2,
       s:.75+.13*Math.sin(a),c:a%4?[.96,1.08,.83]:[1.52,.8,.6]});
   }
+}
+
+// Add the low border after choosing the existing apartment gardens.
+// The shared canopy exclusion would otherwise displace three established
+// plants by the north-facing walls and change the rest of this row.
+export function starBorder(){
+  const plants=[];
+  // Low palm and the row of clipped shrubs north of the conifer.
+  plants.push({x:-1295.53,z:119.13,s:.54,k:1,stretch:.97,azimuth:1.14,c:[.89,1.06,.85]});
+  for(let i=0;i<16;i++){
+    const a=.52+i*.109;
+    plants.push({x:-1294.12-5.31*Math.sin(a),z:122.42-5.12*Math.cos(a),k:2,
+      s:.68+.07*Math.sin(2.41*i),stretch:.97,azimuth:2.22*i,c:[.77,1.26,.71]});
+  }
+  return plants;
 }
 
 export function makeStar(k){

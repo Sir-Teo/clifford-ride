@@ -1,3 +1,4 @@
+import {starConifer} from './shan-star-wing.js';
 import {climbVerge} from './shan-climb-parking.js';
 import {spinePosts} from './shan-spine.js';
 import {bendCabinet} from './shan-bend.js';
@@ -972,6 +973,7 @@ function streets(compact=false){
     ninthStops({...verges,walls},RD[22]);
     spinePosts({...verges,walls},RD[13]);
     climbVerge({...verges,walls},RD[13]);
+    if(W.D.shan.sites[17]?.source===5445)starConifer({...verges,walls,compact,rng});
     bendCabinet({...verges,walls});
   }
   if(W.D.fireStation)stationVerge(verges);
