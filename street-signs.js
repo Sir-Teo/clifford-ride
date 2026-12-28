@@ -2,6 +2,8 @@
 import * as T from './lib/three.module.min.js';
 import {at,ground} from './world.js';
 import {seg} from './navigation.js';
+import {isSixteenStreet} from './cuiyi-sixteen.js';
+import {sixteenPole} from './sixteen-sign.js';
 
 // Only supply readings for recognised names. In particular, never turn a
 // route code or the contents of an OSM annotation into a guessed street name.
@@ -67,10 +69,13 @@ export function signSites(roads,index,streetName=r=>r.n){
           if(r.i===78&&end&&r.n==='青怡六街'&&r.p.at(-1).join()==='-129.3,-244.3'){
             x=-138.15;z=-235.48;
           }
+          // The eastern post is part of the photographed iron bracket.
+          const meadows=r.i===598&&end&&isSixteenStreet(r);
+          if(meadows)[x,z]=sixteenPole;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
           if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))
-            sites.push({x,z,name,...bladeAxis(tx,tz)});
+            sites.push({x,z,name,meadows,...bladeAxis(tx,tz)});
           break placement;
         }
       }
@@ -81,51 +86,75 @@ export function signSites(roads,index,streetName=r=>r.n){
 
 export function paintBlade(name,eastWest){
   const canvas=document.createElement('canvas');
-  canvas.width=336;canvas.height=208;
+  canvas.width=336;canvas.height=104;
   const ctx=canvas.getContext('2d'),reading=pinyin(name);
   const font='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
   const ends=eastWest?['西W','东E']:['北N','南S'];
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const back of [0,1]){
-    ctx.fillStyle='#d1d8da';ctx.fillRect(0,0,336,104);
-    ctx.fillStyle='#fff';ctx.fillRect(2,2,332,100);
-    const blue=ctx.createLinearGradient(0,0,0,104);
-    blue.addColorStop(0,'#1262ad');blue.addColorStop(1,'#034796');
-    ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(5,5,326,94,6);ctx.fill();
-    ctx.fillStyle='#fff';
-    for(const side of [0,1]){
-      const [zh,letter]=ends[back^side],x=side?313:23;
-      ctx.font='600 23px '+font;ctx.fillText(zh,x,37);
-      ctx.font='bold 20px sans-serif';ctx.fillText(letter,x,73);
-      ctx.fillRect(side?293:41,17,2,70);
-    }
-    const size=Math.min(reading?51:62,234/name.length);
-    ctx.font='700 '+size+'px '+font;
-    const spacing=Math.min(69,239/name.length);
-    if(/[0-9]/.test(name))ctx.fillText(name,168,54,236);
-    else [...name].forEach((ch,i)=>ctx.fillText(ch,168+(i-(name.length-1)/2)*spacing,reading?42:56,spacing));
-    if(reading){
-      ctx.font='bold 19px sans-serif';ctx.fillText(reading,168,81,236);
-    }
-    ctx.translate(0,104);
+  ctx.fillStyle='#d1d8da';ctx.fillRect(0,0,336,104);
+  ctx.fillStyle='#fff';ctx.fillRect(2,2,332,100);
+  const blue=ctx.createLinearGradient(0,0,0,104);
+  blue.addColorStop(0,'#1262ad');blue.addColorStop(1,'#034796');
+  ctx.fillStyle=blue;ctx.beginPath();ctx.roundRect(5,5,326,94,6);ctx.fill();
+  ctx.fillStyle='#fff';
+  for(const side of [0,1]){
+    const [zh,letter]=ends[side],x=side?313:23;
+    ctx.font='600 23px '+font;ctx.fillText(zh,x,37);
+    ctx.font='bold 20px sans-serif';ctx.fillText(letter,x,73);
+    ctx.fillRect(side?293:41,17,2,70);
+  }
+  const size=Math.min(reading?51:62,234/name.length);
+  ctx.font='700 '+size+'px '+font;
+  const spacing=Math.min(69,239/name.length);
+  if(/[0-9]/.test(name))ctx.fillText(name,168,54,236);
+  else [...name].forEach((ch,i)=>ctx.fillText(ch,168+(i-(name.length-1)/2)*spacing,reading?42:56,spacing));
+  if(reading){
+    ctx.font='bold 19px sans-serif';ctx.fillText(reading,168,81,236);
   }
   return canvas;
 }
 
 export function bladeGeometry(){
-  const box=new T.BoxGeometry(1.75,.54,.046);
-  const {uv,normal}=box.attributes;
-  for(let i=0;i<uv.count;i++){
-    // Two separately lettered faces. The narrow metal rim samples the edge.
-    const nz=normal.getZ(i);
-    if(!nz)uv.setXY(i,.002,.002);
-    else uv.setY(i,(uv.getY(i)+(nz>0?1:0))/2);
+  // Both faces use the same upright name. On the reverse, exchange
+  // only the two compass labels. Keep the border and dividers in place.
+  const positions=[],uv=[],indices=[];
+  function vertex(x,y,face,u=x,v=y){
+    positions.push((x/336-.5)*1.75,(y/104-.5)*.54,face*.023);
+    uv.push(u/336,v/104);
   }
-  return box;
+  function quad(){
+    const i=positions.length/3;
+    indices.push(i,i+1,i+2,i,i+2,i+3);
+  }
+  function panel(face,l,r,b,t,shift=0){
+    quad();
+    for(const [x,y] of [[l,b],[r,b],[r,t],[l,t]])
+      vertex(face>0?x:336-x,y,face,x+shift,y);
+  }
+  panel(1,0,336,0,104);
+  panel(-1,0,336,0,16);
+  panel(-1,0,336,88,104);
+  panel(-1,0,8,16,88);
+  panel(-1,8,38,16,88,290);
+  panel(-1,38,298,16,88);
+  panel(-1,298,328,16,88,-290);
+  panel(-1,328,336,16,88);
+  const rim=[[0,0],[336,0],[336,104],[0,104]];
+  for(let i=0;i<4;i++){
+    quad();
+    const a=rim[i],b=rim[(i+1)%4];
+    for(const [p,f] of [[a,1],[a,-1],[b,-1],[b,1]])vertex(...p,f,.5,.5);
+  }
+  const blade=new T.BufferGeometry();
+  blade.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  blade.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  blade.setIndex(indices);
+  blade.computeVertexNormals();
+  return blade;
 }
 
 export function streetSigns(scene,roads,index,streetName,compact=false){
-  const sites=signSites(roads,index,streetName),materials=new Map(),blade=bladeGeometry();
+  const sites=signSites(roads,index,streetName).filter(s=>!s.meadows),materials=new Map(),blade=bladeGeometry();
   const group=new T.Group(),matrix=new T.Matrix4();
   // A flared foot, two collars and a tapered post in one shared profile.
   const profile=[[.092,0],[.092,.07],[.067,.09],[.055,.42],[.062,.43],[.062,.47],

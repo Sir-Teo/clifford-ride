@@ -24,6 +24,8 @@ import {kangyiParkingCut} from './kangyi-streets.js';
 import {gardenWalk,haiqingWalk,walkCut,walkLinks} from './haiqing-walk.js';
 import {firstStreet,tenthCut} from './luyi-streets.js';
 import {dquCourts,dquApron,archCourt} from './dqu-courts.js';
+import {cuiyiGrade} from './cuiyi-grade.js';
+import {street598,sixteenCut,cuiyiSixteenSite} from './cuiyi-sixteen.js';
 import {street599,seventeenCut} from './cuiyi-seventeen.js';
 import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
 import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
@@ -101,6 +103,8 @@ import {hospitalSite} from './hospital-courts.js';
 import {vehicleYardModel} from './vehicle-yard.js';
 import {lakeStreetModel} from './lake-street.js';
 import {xiaofengModel,xiaofengTerraces} from './xiaofeng-site.js';
+import {bendCut} from './yihu-bend-plan.js';
+import {yihuOnePlan,yihuOneCut,yihuOneWall} from './yihu-one-plan.js';
 import {sideCut,yihuBend} from './lakeside-verge.js';
 import {lakesideModel,lakeTerraces} from './lakeside-site.js';
 import {eastCourtModel} from './east-court.js';
@@ -218,6 +222,8 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=diewuParking(D,gradedBays);
   D=qingyiSixthPlan(D,gradedBays);
   D=cuiyiEastSite(D);
+  D=cuiyiSixteenSite(D);
+  cuiyiGrade(D,terr,box);
   D=lakeviewPassagePlan(D);
   D=qifuCrossingPlan(D,gradedBays);
   D=avenueApproach(D);
@@ -228,6 +234,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=dquCourts(D);
   D=haiqingWalk(D,gradedBays);
   D=yihuBend(D,gradedBays);
+  D=yihuOnePlan(D);
   xueyuanSouth(D,terr,box);
   westernGrade(D,terr,box);
   mergeGrade(D,terr,box);
@@ -783,7 +790,7 @@ export function prepRoads(overlay=junctions){
   roads.length = 0;
   D.roads.forEach((r, i) => {
     const line=compatible ? overlay.get(i)?.[1] ?? r[5] : r[5];
-    const raw=pts(i===576&&D.cuiyiEast?path576(line):i===599?street599(line):i===585?firstStreet(line):line);
+    const raw=pts(i===576&&D.cuiyiEast?path576(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):line);
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
@@ -885,11 +892,13 @@ export function kerbCuts(bays){
   for(const r of roads)if(r.c<=8)for(let k=1;k<r.p.length;k++){const a=r.p[k-1],b=r.p[k],m=r.w/2+1;add(Math.min(a[0],b[0])-m,Math.min(a[1],b[1])-m,Math.max(a[0],b[0])+m,Math.max(a[1],b[1])+m,[a,b,r.w/2,r])}
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shut=(x,z,r,g)=>{
+    if(D?.yihuBend&&bendCut(x,z,r.i))return true;
+    if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
     if(D?.lakeside&&sideCut(x,z,r.i))return true;
     if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
     if(D?.haiqing&&hallCut(x,z,r.i))return true;
     if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
-    if(seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
+    if(sixteenCut(x,z,r.i)||seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
     if(D.dquCourts&&dquApron(x,z,r.i))return true;
     if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
@@ -1291,6 +1300,7 @@ export function makeBuildings(){
       }
       const seed=wallSeed(bi,i),n=[-dz/L,0,dx/L],W=(m,y0,y1,u0,u1,v0,v1,c)=>m.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c,m===B?seed:undefined);
       const elevation=elevations?.[i];
+      if(lobby?.yihuOne&&yihuOneWall(i))continue;
       // The hospital elevations and east service wing carry their own bands, arches and eaves.
       const hospitalFace=D.hospitalNorth&&((bi===921&&i!==14)||bi===920||
         (bi===919&&(i===0||i===4||i===8||i===9||i>=16)));

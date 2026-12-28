@@ -1,5 +1,6 @@
 // Inferred entrances. Building numbers and footprints are from the map.
 // All coordinates use the clockwise rings produced by makeBuildings.
+import {oneDoor} from './yihu-one-entry.js';
 function bounds(p){
   const xs=p.map(a=>a[0]),zs=p.map(a=>a[1]);
   return {p,left:Math.min(...xs),right:Math.max(...xs),north:Math.min(...zs),south:Math.max(...zs)};
@@ -15,7 +16,7 @@ function crosses({x,z,dx,dz,half,depth},a,b,pad=0){
   return Math.abs(u*(t-v)-(v-(h+l)/2)*(s-u))<=w*Math.abs(t-v)+(h-l)/2*Math.abs(s-u);
 }
 
-export function lobbyIndex({buildings,water},roads,{pts,inside,ground}){
+export function lobbyIndex({buildings,water,yihuOne},roads,{pts,inside,ground}){
   const structures=buildings.map(b=>bounds(pts(b[4])));
   const pond=water.map(([,r])=>bounds(pts(r)));
   const mall=structures[buildings.findIndex(b=>b[0]===3&&b[3]==='祈福缤纷世界')];
@@ -31,8 +32,12 @@ export function lobbyIndex({buildings,water},roads,{pts,inside,ground}){
     const near=gap=>r=>r.right>left-gap&&r.left<right+gap&&r.south>north-gap&&r.north<south+gap;
     const rings=structures.filter(near(6)).concat(pond.filter(near(6)));
     const paths=streets.filter(near(65));
+    // A photographed lobby on the south side of 1座. The nearer west
+    // kerb follows a solid sandstone end wall without a street door.
+    const one=bi===1124&&yihuOne&&p[0][0]===139.7&&p[1][0]===163;
     let best=null;
     for(let i=0;i<p.length;i++){
+      if(one&&i!==0)continue;
       const [x0,z0]=p[i],[x1,z1]=p[(i+1)%p.length],L=Math.hypot(x1-x0,z1-z0);
       if(L<4.7)continue;
       const dx=(x1-x0)/L,dz=(z1-z0)/L,x=(x0+x1)/2,z=(z0+z1)/2;
@@ -65,6 +70,7 @@ export function lobbyIndex({buildings,water},roads,{pts,inside,ground}){
     }
     // A short paved landing. Stop at the first obstacle or road kerb.
     if(best){
+      if(one)best.yihuOne=true;
       best.apron=best.depth;
       if(deck===null)for(let d=best.depth+.1;d<5.5;d+=.1){
         const shape={...best,depth:d,half:1.36};
@@ -97,6 +103,7 @@ export function lobbyPlates(names,g){
 }
 
 export function buildLobby(entry,box,buf,uv,ground){
+  if(entry.yihuOne)return oneDoor(entry,box,buf,uv,ground);
   const {x,z,dx,dz,half,depth,length,y,name,low,base}=entry;
   const point=(s,h,d)=>[x+dx*s-dz*d,y+h,z+dz*s+dx*d];
   const angle=Math.atan2(-dz,dx);

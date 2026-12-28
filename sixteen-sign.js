@@ -1,0 +1,69 @@
+// East approach to 绿怡十六街. See docs/street-signs.md.
+export const sixteenPole=[92.08,-490.34];
+const dark='#252b2e',paper='#eaebe2',green='#185247';
+const font='"Songti SC","Noto Serif SC","PingFang SC",serif';
+function enamel(g,w,h){
+  g.scale(w/240,h/160);
+  g.fillStyle=green;
+  g.fillRect(8,8,97,144);
+  g.fillRect(110,8,122,144);
+  g.fillStyle=paper;
+  g.font='bold 33px '+font;g.fillText('绿怡',57,61,84);
+  g.font='bold 87px Georgia,serif';g.fillText('16',171,60,100);
+  g.font='bold 19px Georgia,serif';g.fillText('MEADOWS',57,121,87);
+  g.fillText('STREET',156,121,72);
+  g.font='bold 19px '+font;g.fillText('街',209,121);
+}
+function triangle(g,w,h){
+  g.scale(w/100,h/88);
+  g.beginPath();g.moveTo(6,5);g.lineTo(94,5);g.lineTo(50,82);
+  g.closePath();g.fillStyle=paper;g.fill();
+  g.lineJoin='round';g.lineWidth=8;g.strokeStyle='#ad302b';g.stroke();
+  g.fillStyle=dark;g.font='bold 31px '+font;g.fillText('让',50,32);
+}
+
+export function sixteenSign({ground,cyl,box,buf,lin,solid,sign}){
+  if(!sign)return;
+  const [x,z]=sixteenPole,y=ground(x,z),a=-2.08,s=Math.sin(a),c=Math.cos(a);
+  const p=(u,h,d=0)=>[x+c*u+s*d,y+h,z-s*u+c*d];
+  cyl('metal',x,y-.12,z,.049,3.66,dark,10);
+  solid(x,z,.102,.102);
+  box('metal',...p(.5,3.288),1.025,.041,.048,dark,a);
+  for(const u of [.159,.894])box('metal',...p(u,3.165),.026,.133,.026,dark,a);
+  box('metal',...p(.525,2.59),.87,.58,.043,'#6b7876',a);
+  sign('',...p(.525,2.88,.024),a,.87,.58,{bg:paper,streetPlate:true,day:.04,glow:.2,
+    pixelsPerMetre:274,draw:enamel});
+
+  // Three coils and the taper back down to the cantilever. Both sides
+  // of the iron are visible through the gap above the hanging plate.
+  const iron=buf('metal',x,z),col=lin(dark),uv=[[0,0],[0,1],[1,1],[1,0]];
+  function strip(u,v,U,V){
+    const d=.006/Math.hypot(U-u,V-v),l=(v-V)*d,h=(U-u)*d;
+    const q=[p(u-l,v-h),p(U-l,V-h),p(U+l,V+h),p(u+l,v+h)];
+    iron.quad(...q,[s,0,c],uv,col);
+    iron.quad(...q.reverse(),[-s,0,-c],uv,col);
+  }
+  for(const [u,v,r] of [[.257,3.449,.052],[.369,3.445,.08],[.577,3.402,.082]]){
+    const arc=j=>{
+      const a=j*.306,t=r*(1-j*.039);
+      return [u+t*Math.cos(a),v+t*Math.sin(a)];
+    };
+    strip(...arc(0),u+r,3.325);
+    for(let j=0;j<21;j++)strip(...arc(j),...arc(j+1));
+  }
+  strip(.04,3.326,.21,3.452);
+  strip(.449,3.445,.496,3.406);
+  strip(.621,3.466,.789,3.373);
+  strip(.789,3.373,.979,3.326);
+
+  // The yield plate stands on its own post closer to the intersection.
+  const X=x+.56,Z=z-.12,Y=ground(X,Z),b=-1.04,l=Math.cos(b),m=Math.sin(b);
+  cyl('metal',X,Y-.12,Z,.04,2.74,dark,10);
+  solid(X,Z,.086,.086);
+  const back=lin('#9b9990');
+  for(const [u,v] of [[-.36,.318],[.36,.318],[0,-.316]])
+    iron.v(X+l*u+m*.046,Y+2.36+v,Z-m*u+l*.046,-m,0,-l,0,0,...back);
+  iron.tri(iron.nv-3,iron.nv-2,iron.nv-1);
+  sign('',X+m*.05,Y+2.36,Z+l*.05,b,.8,.704,{streetPlate:true,day:.045,glow:.18,
+    pixelsPerMetre:175,draw:triangle});
+}

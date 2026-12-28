@@ -232,7 +232,9 @@ export function laundryFront({tops,box,buf,beam,V,lin,items,mats}){
   // The left dip in the roof reveals a second line of trees. The roots
   // sit in the planting strips either side of the next row of walk-ups.
   for(const [x,z,s,stretch,azimuth,crown] of [
-    [-62.6,-499.35,1.31,2.185,2.87,1],[-58.8,-511,1.27,2.085,.17,0]
+    // Keep the left crown on its original camera ray above 十六街.
+    // Its trunk now sits in the garden behind the north verge.
+    [-63.657,-502.2,1.409,2.026,2.87,1],[-58.8,-511,1.27,2.085,.17,0]
   ])items.push({x,z,k:0,s,stretch,azimuth,crown,c:[.68,.81,.74]});
   laundryFoliage(buf('gardenSpray',x,z),x,Y,z);
 }

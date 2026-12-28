@@ -60,7 +60,20 @@ test('the camera and its bike use the same side of each block and the establishe
       assert.ok(p.approximate);
       const hedge=p.photo==='#hedgewalk';
       assert.equal(start.r.n,hedge?'绿怡十七街':'绿怡十六街');
-      assert.ok(Math.sin(start.h)>.99&&distance<(hedge?3:31));
+      assert.ok(Math.sin(start.h)>.99);
+      if(hedge)assert.ok(distance<3);
+      else{
+        // The laundry camera stays south of the block. The bike belongs
+        // outside its north entrance, on the eastbound side of the fitted
+        // 十六街 carriageway. Keep it out of the oblique parking strip.
+        assert.equal(start.r,world.roads[598]);
+        assert.ok(Math.abs(start.x-p.x)<.001&&Math.abs(start.x+45.35)<3.3);
+        assert.ok(Math.abs(start.z-(-498.6+.2*start.r.w))<.001);
+        assert.ok(start.z< -488.5&&p.z> -473.2&&distance<36.1);
+        const n=nearRoad(start.x,start.z,rideable);
+        assert.equal(n.r,start.r);
+        assert.ok(n.e< -1.35);
+      }
     }else if(p.photo==='#lakeview'){
       assert.equal(p.start,'#lakewalk');
       assert.ok(distance<5);

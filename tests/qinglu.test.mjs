@@ -62,7 +62,7 @@ test('74 shared walls close 148 records, leaving the shallow rows and outlier un
   }
 });
 
-test('all 588 plans have one stair, matching level and independent window lighting',()=>{
+test('all 588 plans have a primary stair, matching level and independent window lighting',()=>{
   assert.equal(sites.length,588);
   const mats=new Map(),buf=m=>{
     if(!mats.has(m))mats.set(m,new W.Buf());
@@ -73,7 +73,7 @@ test('all 588 plans have one stair, matching level and independent window lighti
     const {luyi,p,lo}=t,door=luyi?.door||t.walkup,F=luyi?4:5;
     assert.ok(door,'door at '+t.i);
     const walls=qingluPlan(p,t);
-    assert.equal(walls.flatMap(w=>w.cells).filter(k=>k==='stair').length,1);
+    assert.equal(walls.flatMap(w=>w.cells).filter(k=>k==='stair').length,[50,51,52].includes(t.i)?2:1);
     assert.equal(walls[door.edge].cells[door.bay],'stair');
     if(!luyi){
       assert.equal(walls[door.edge].cells.filter(k=>k==='balcony').length,2);

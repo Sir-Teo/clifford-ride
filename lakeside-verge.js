@@ -248,6 +248,7 @@ function westVerge(W){
   for(const side of [-1,1]){
     for(let j=0;j<23;j++){
       if(side===1&&j>17)break;
+      if(side<0&&(j===11||j===12||j>=19))continue;
       const [x,z,a]=atEnd(11.4+1.73*j,side*3.62);
       const h=ground(x,z);
       box('hedge',x,h-.145,z,side>0?1.65:2.04,.74+.054*Math.sin(j*3),1.06,[.65,.75,.56],a);

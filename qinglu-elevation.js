@@ -10,7 +10,8 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
   return p.map(([x,z],i)=>{
     const [X,Z]=p[(i+1)%p.length],length=Math.hypot(X-x,Z-z);
     const side=luyi?.edges[i],count=side?.count??entranceBays(length,true);
-    const sideDoor=i===entrance?.edge?entrance.bay:-1;
+    const second=cuiyi?.sixteenEdge===i;
+    const sideDoor=second?(count-1)/2:i===entrance?.edge?entrance.bay:-1;
     const principal=sideDoor>=0,wide=Math.abs(X-x)>9&&Math.abs(Z-z)<.18*length;
     const rear=!principal&&(wide||side?.kind==='rear');
     const blank=side?.kind==='party'||(!luyi&&Math.abs(X-x)<.25*length&&length>3);
@@ -27,7 +28,7 @@ export function qingluPlan(p,{qingyi,cuiyi,luyi,walkup}){
     const cols=cells.map((c,q)=>c==='balcony'?2:luyi&&side.kind!=='side'?0:
       cuiyi&&(q===0||q===count-1)?0:q%2?3:1);
     const pediment=!!cuiyi&&p.length===16&&cuiyi.seams.includes(i)&&length<14;
-    return {cells,cols,pediment,court:principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
+    return {cells,cols,pediment,court:second||principal&&courtStair(cuiyi,walkup),tile:!!luyi&&lvyiEave(p,i),sideDoor,principal,wide,rear,blank,party:side?.kind==='party',
       family:luyi?'luyi':qingyi?'qingyi':'cuiyi',floors:luyi?4:5};
   });
 }

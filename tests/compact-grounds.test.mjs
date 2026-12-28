@@ -55,9 +55,9 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     const glow=W.mats.clubLobbyGlass;
     assert.ok(glow!==W.mats.foyer&&W.night.some(([m,a])=>m===glow&&a>0));
     assert.equal(glow.emissiveMap.image.width,64);
-    // Ten Diewu, six Qingyi, 36 Haiqing, eight Cuiyi and 20 D区 buildings
+    // Ten Diewu, six Qingyi, 36 Haiqing, 21 Cuiyi and 20 D区 buildings
     // share their site-specific models between graphics modes.
-    assert.equal(roofs.length-blocks.length,412);
+    assert.equal(roofs.length-blocks.length,425);
     // The market deck keeps a map roof but has open parking below it.
     const garage=W.pts(W.D.zhongfu.garage[4]);
     assert.ok(roofs.some(t=>t.p.join()===garage.join()));

@@ -1,3 +1,4 @@
+import {trafficSymbols} from './garden-traffic.js';
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 
 // Static garden panorama captured from the sliding windows. It contains
@@ -5,14 +6,22 @@ import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 let courtImage;
 export function setGardenReflection(image){courtImage=image}
 
-// These two bands occupy the same coordinates on the source sheet
-// and the two destination canvases. Keep the lettering legible even on
-// devices without CJK fonts. The drawing code doubles as the fallback.
-let lettering;
-export function setGardenLettering(image){lettering=image}
+// Upload the finished enamel directly. The much smaller paper strip
+// still gets composited under the weathering on the ceramic sheet.
+let plates,papers;
+export function setGardenPlates(image){plates=image}
+export function setGardenPapers(image){papers=image}
 
+export function gardenPlateImage(cv){
+  if(plates)return plates;
+  const [canvas,g]=cv(1024,1024);
+  paintPlates(g);
+  trafficSymbols(g);
+  return canvas;
+}
+
+// Also used by tools/garden-lettering.cjs and when the image is missing.
 export function paintPlates(g){
-  if(lettering)return g.drawImage(lettering,0,0,1024,512,0,0,1024,512);
   g.fillStyle='#1769a1';g.fillRect(0,0,1024,224);
   g.strokeStyle='#f3f4ed';g.lineWidth=7;g.strokeRect(6,6,1012,212);
   g.fillStyle='white';g.textAlign='center';g.textBaseline='middle';
@@ -38,7 +47,7 @@ export function paintPlates(g){
 }
 
 export function paintPapers(g){
-  if(lettering)return g.drawImage(lettering,0,512,1024,512,0,512,1024,512);
+  if(papers)return g.drawImage(papers,0,520);
   // The left line is legible in the photograph. The right and lintel
   // use a matching traditional spring greeting where foliage hides them.
   const gold='#ffe39e';

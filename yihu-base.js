@@ -29,7 +29,7 @@ export function yihuBase({lin,buf,ground,compact},t){
       // The broad return is stone up to the change in cladding. Leave
       // the smaller rear slot and its landing untouched at ground level.
       const low=i===t.lobby.edge?hi+3.14:bottom;
-      const cap=hi+3.1*(l>8?7:3);
+      const cap=hi+3.1*(t.lobby.yihuOne?4:l>8?7:3);
       wall(-.029,l+.029,low,cap,.024,beige,stone);
       wall(0,l,cap-.126,cap,.056,light);
       continue;

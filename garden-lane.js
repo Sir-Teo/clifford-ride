@@ -1,7 +1,7 @@
 import {pourDrives,pourScooterPad,scooterPad} from './garden-concrete.js';
 import {streetPan,panFov} from './garden-pan.js';
 import {scooterWheel,carrier} from './garden-scooter.js';
-import {streetEnamel,trafficPole,streetFrame} from './garden-traffic.js';
+import {trafficPole,streetFrame} from './garden-traffic.js';
 import {streetCorner,signBase,grating,scooterHat} from './garden-corner.js';
 import {laneTrees} from './luyi-laneway.js';
 import {luyiVergeCuts} from './luyi-verge.js';
@@ -10,7 +10,7 @@ import {canopyMesh} from './canopy-ends.js';
 import {gateStone,gardenPaving} from './garden-paving.js';
 import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrapping,
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
-import {paintPlates} from './garden-no2-finish.js';
+import {gardenPlateImage} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
 import {gardenPlants,streetPlants,streetCrowns,banyanPots,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
@@ -561,26 +561,7 @@ export function gardenBlocked({x,z,k}){
 }
 
 function signs({mats,night,cv,tx,box,buf,ground,lin}){
-  const [c,g]=cv(1024,1024);
-  paintPlates(g);
-  g.textAlign='center';g.textBaseline='middle';
-  // Both uprights at the turn carry an arrow and a speed limit.
-  function disk(x,r,color){
-    g.fillStyle=color;g.beginPath();g.arc(x,768,r,0,Math.PI*2);g.fill();
-  }
-  streetEnamel(g);
-  disk(256,240,'#004bbc');
-  // Draw a road arrow directly. The Unicode arrow can be substituted by
-  // a square emoji, hiding the blue disc on phones and Linux browsers.
-  g.fillStyle='#eef5ed';g.fillRect(229,639,54,317);
-  for(let i=0;i<145;i++){
-    const a=Math.floor(Math.min(i,86)*1.04),v=Math.floor(Math.max(0,i-86)*1.48);
-    g.fillRect(255-a,587+i,a-v+1,1);
-    g.fillRect(256+v,587+i,a-v+1,1);
-  }
-  disk(768,240,'#e00029');disk(768,196,'#f4f5ed');
-  g.fillStyle='#121c20';g.font='bold 292px sans-serif';g.fillText('20',768,782,264);
-  const map=tx(c);
+  const map=tx(gardenPlateImage(cv));
   mats.gardenSign=new MeshStandardMaterial({map,vertexColors:true,alphaTest:.4,roughness:.96,envMapIntensity:.28,
     emissive:0xffffff,emissiveMap:map,emissiveIntensity:.06});
   night.push([mats.gardenSign,.37,.06]);

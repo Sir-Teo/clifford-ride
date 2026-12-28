@@ -13,6 +13,26 @@ export function streetEnamel(g){
   g.clearRect(0,512,1024,224);
 }
 
+export function trafficSymbols(g){
+  g.textAlign='center';g.textBaseline='middle';
+  // Both uprights at the turn carry an arrow and a speed limit.
+  function disk(x,r,color){
+    g.fillStyle=color;g.beginPath();g.arc(x,768,r,0,Math.PI*2);g.fill();
+  }
+  streetEnamel(g);
+  disk(256,240,'#004bbc');
+  // Draw a road arrow directly. The Unicode arrow can be substituted by
+  // a square emoji, hiding the blue disc on phones and Linux browsers.
+  g.fillStyle='#eef5ed';g.fillRect(229,639,54,317);
+  for(let i=0;i<145;i++){
+    const a=Math.floor(Math.min(i,86)*1.04),v=Math.floor(Math.max(0,i-86)*1.48);
+    g.fillRect(255-a,587+i,a-v+1,1);
+    g.fillRect(256+v,587+i,a-v+1,1);
+  }
+  disk(768,240,'#e00029');disk(768,196,'#f4f5ed');
+  g.fillStyle='#121c20';g.font='bold 292px sans-serif';g.fillText('20',768,782,264);
+}
+
 // Keep the cylindrical shaft behind the roundels. A short widened sleeve
 // and the painted seam at the foot soften the transition into the grass.
 export function trafficPole(buf,lin,x,h,z,top,green){

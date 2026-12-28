@@ -50,7 +50,9 @@ export function compactCuiyiPairs(W,tops,pairs,[left,right,north,south]){
     for(const [i,a] of p.entries())W.walls.push([...a,...p[(i+1)%p.length]]);
     compactWalkupShell(W,t,cuiyiRoof);
     // The south gardens stop at the hedge walk and its staggered beds.
-    if(t.cuiyi.roadIndex!==599||t.walkup.nz>0||t.walkup.x> -30)compactWalkupGarden(W,t);
+    // 十六街 draws the white piers and garden screens at measured setbacks.
+    if(t.cuiyi.roadIndex!==598&&(t.cuiyi.roadIndex!==599||t.walkup.nz>0||t.walkup.x> -30))
+      compactWalkupGarden(W,t);
   }
   qingluDoors(plans,W);
   return porch;

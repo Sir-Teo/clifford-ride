@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex,seg} from '../navigation.js';
-import {bladeAxis,bladeGeometry,pinyin,signSites,streetSigns} from '../street-signs.js';
+import {bladeAxis,bladeGeometry,paintBlade,pinyin,signSites,streetSigns} from '../street-signs.js';
+import {cuiyiSixteen} from '../cuiyi-sixteen.js';
 
 test('blades track either travel direction with east or south on the front right',()=>{
   for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.8,.6],[-.6,-.8]]){
@@ -16,13 +17,43 @@ test('blades track either travel direction with east or south on the front right
   }
 });
 
-test('front and back sample distinct rows of upright lettering',()=>{
+test('both faces cover every pixel once, with upright names and opposite compass labels',()=>{
   const {normal,uv,position}=bladeGeometry().attributes;
-  for(let i=0;i<uv.count;i++){
-    const face=normal.getZ(i);
-    if(!face)continue;
-    assert.equal(uv.getY(i),(position.getY(i)>0?.5:0)+(face>0?.5:0));
-    assert.equal(uv.getX(i),position.getX(i)*face>0?1:0);
+  for(const face of [1,-1]){
+    const pixels=new Uint8Array(336*104);
+    for(let i=0;i<uv.count;i+=4){
+      if(normal.getZ(i)!==face)continue;
+      const x=j=>Math.round(336*(.5+face*position.getX(j)/1.75));
+      const y=j=>Math.round(104*(.5+position.getY(j)/.54));
+      const shift=Math.round(336*uv.getX(i))-x(i);
+      for(let j=i;j<i+4;j++){
+        assert.ok(Math.abs(336*uv.getX(j)-x(j)-shift)<.0001);
+        assert.ok(Math.abs(104*uv.getY(j)-y(j))<.0001);
+      }
+      for(let t=y(i);t<y(i+2);t++)for(let u=x(i);u<x(i+2);u++){
+        const compass=face<0&&t>=16&&t<88;
+        const dx=compass&&u>=8&&u<38?290:compass&&u>=298&&u<328?-290:0;
+        assert.equal(shift,dx);
+        pixels[t*336+u]++;
+      }
+    }
+    assert.ok(pixels.every(n=>n===1));
+  }
+});
+
+test('each name and its pinyin are painted once on a single full-resolution face',t=>{
+  const saved=globalThis.document,words=[];
+  t.after(()=>{if(saved===undefined)delete globalThis.document;else globalThis.document=saved});
+  const noop=()=>{},ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop}),
+    fillText:(s,x,y)=>words.push([s,x,y])},{get:(v,k)=>v[k]??noop});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  for(const east of [true,false]){
+    words.length=0;
+    const c=paintBlade('青怡路',east);
+    assert.deepEqual([c.width,c.height],[336,104]);
+    assert.deepEqual(words.slice(0,4),[[east?'西':'北',23,37],[east?'W':'N',23,73],
+      [east?'东':'南',313,37],[east?'E':'S',313,73]]);
+    assert.deepEqual(words.slice(4).map(w=>w[0]),['青','怡','路','QINGYI LU']);
   }
 });
 
@@ -53,6 +84,39 @@ test('posts include both ends of 湖景路 and stay off the carriageway',()=>{
   for(const {x,z,name} of sites){
     assert(W.roads.some(r=>r.n===name));
     for(const [a,b,q] of roadH.get(x,z))if(q.c<8)assert(seg(x,z,a,b)[0]>=q.w/2+.5);
+  }
+});
+
+test('the green MEADOWS 16 sign and yield replace only the east blue marker',()=>{
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const {roadH}=roadIndex(W.roads),r=W.roads[598],ring=W.pts(W.D.estate[0]);
+  const sites=signSites([r],roadH),east=sites.find(s=>s.meadows);
+  assert.equal(sites.length,2);
+  assert.ok(east.x>90&&sites.some(s=>s.x< -100&&!s.meadows));
+  assert.ok(!signSites([{...r,i:597}],roadH).some(s=>s.meadows));
+  for(const compact of [true,false]){
+    let group,poles;
+    streetSigns({add(g,p){group=g;poles=p}},[r],roadH,undefined,compact)(east.x,east.z);
+    assert.equal(group.children.length,0);
+    assert.equal(poles.count,0);
+    const metal=new W.Buf(),posts=[],drawings=[];
+    cuiyiSixteen({...W,tops:[],box(){},cyl(){},drawDrain(){},buf:()=>metal,
+      solid(x,z){if(x>90)posts.push([x,z])},
+      sign(t,x,y,z,a,w,h,o){if(x>90)drawings.push({x,y,z,a,w,h,o})}},compact);
+    assert.equal(posts.length,2);
+    assert.deepEqual(posts[0],[east.x,east.z]);
+    for(const [x,z] of posts)assert.ok(W.inside(ring,x,z)&&W.roadGap(x,z)>.65);
+    assert.equal(drawings.length,2);
+    const words=[],panels=[];
+    const g=new Proxy({fillText(s){words.push(s)},fillRect(){panels.push(this.fillStyle)}},
+      {get:(obj,k)=>obj[k]??(()=>{})});
+    for(const {x,y,z,a,w,h,o} of drawings){
+      assert.ok(Math.sin(a)<-.8&&y-h/2>W.ground(x,z)+1.9);
+      o.draw(g,w*o.pixelsPerMetre,h*o.pixelsPerMetre);
+    }
+    assert.deepEqual(panels,['#185247','#185247']);
+    assert.deepEqual(words,['绿怡','16','MEADOWS','STREET','街','让']);
   }
 });
 

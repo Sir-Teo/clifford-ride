@@ -1,0 +1,136 @@
+// Short, unmarked drive behind the palm island. Distances are fitted to
+// the ride's bend, not the (south-shifted) panorama camera tracks.
+const up=[0,1,0],grey=[.339,.316,.283],border=[.212,.188,.157];
+const white=[.853,.839,.812],pale=[.642,.613,.565];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+function crest({box,ground,buf},x,z){
+  // Rounded parapet on the garden marker, a stepped surround and a
+  // small inset bronze rosette. Its motif is not legible in the photo.
+  const y=ground(x,z),B=buf('plain',x,z);
+  const face=(s,h,d)=>[x+s,y+h,z+d];
+  const trim=(w,h,d,col)=>{
+    const top=s=>h-.21*(s/w)**2;
+    for(let j=-6;j<6;j++){
+      const a=w*j/6,b=w*(j+1)/6,L=top(a),R=top(b);
+      B.quad(face(a,.52,d),face(b,.52,d),face(b,R,d),face(a,L,d),[0,0,1],uv,col);
+      B.quad(face(b,.52,-d),face(a,.52,-d),face(a,L,-d),face(b,R,-d),[0,0,-1],uv,pale);
+      B.quad(face(a,L,-d),face(a,L,d),face(b,R,d),face(b,R,-d),up,uv,white);
+      B.quad(face(a,L-.061,d+.031),face(b,R-.061,d+.031),face(b,R+.016,d+.031),
+        face(a,L+.016,d+.031),[0,0,1],uv,white);
+    }
+  };
+  box('plain',x,y-.11,z,3.31,1.193,.271,white);
+  for(const s of [-1,1]){
+    box('plain',x+s*1.311,y+1.061,z,.839,.079,.36,pale);
+    box('plain',x+s*.952,y+.57,z,.081,.773,.349,white);
+    box('plain',x+s*.555,y+.7,z+.192,.056,.467,.086,white);
+  }
+  trim(.975,1.55,.167,white);trim(.564,1.278,.194,pale);
+  box('metal',x,y+.661,z+.201,.432,.423,.052,'#473929');
+  const rosette=buf('metal',x,z);
+  const ray=(a,r)=>face(r*Math.cos(a),.87+r*Math.sin(a),.232);
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/6;
+    rosette.quad(ray(a-.19,.047),ray(a-.093,.179),ray(a+.093,.179),ray(a+.19,.047),
+      [0,0,1],uv,[.724,.483,.182]);
+  }
+}
+
+export function oneGarden(W,items){
+  const {ground,box,buf,walls,cyl}=W;
+  const pave=buf('lane',149,912),soil=buf('hedge',151,915);
+  // North margin of the 5.5 m lane through the bend, with a small lap
+  // under its edge to leave no turf seam at either end of the drop-off.
+  const kerb=x=>Math.min(917.16,916.13+(x-142.9)*.15,
+    912.292+(x-135.5)*3.4/7.4,911.766+(x-135.5)*5.2/6.2);
+  const near=x=>Math.max(910.005,910.22+(139.85-x)*1.42,910.1+(x-162.1)*1.48);
+  function pad(points,col,h=.119){
+    const q=points.map(([x,z])=>[x,ground(x,z)+h,z]);
+    pave.quad(...q,up,points.map(([x,z])=>[x*.63,z*.63]),col);
+  }
+  for(let i=0;i<66;i++){
+    const a=138.05+i*.4,b=a+.4;
+    const A=near(a),B=near(b),C=kerb(a),D=kerb(b);
+    const line=(u,v)=>[[a,u],[b,v]];
+    const rows=[line(A,B),line(A+.23,B+.23),line(C-.24,D-.24),line(C,D)];
+    for(let j=1;j<rows.length;j++)
+      pad([rows[j-1][0],...rows[j],rows[j-1][1]],j===2?grey:border);
+  }
+  // The bed is widest opposite the doors. A clipped yellow-green edge
+  // stands in front of a taller dark hedge with return kerbs at both ends.
+  const radius=5.295;
+  const bed=(x,r,h)=>{
+    const a=(x-151.4)/radius,t=Math.sqrt(Math.max(0,1-a**6));
+    const z=915.538+.188*a+r*t;
+    return [x,ground(x,z)+h,z];
+  };
+  const rows=[[-.924,.069],[-.924,.228],[-.843,.228],[-.822,.534],[-.369,.624],
+    [.328,.64],[.414,.435],[.846,.412],[.876,.224],[.923,.224],[.923,.077]];
+  const colours=[border,border,[.528,.622,.39],[.619,.706,.428],[.653,.783,.449],
+    [.749,.798,.415],[1.19,1.011,.438],[1.035,.962,.385],border,border];
+  for(let j=0;j<20;j++){
+    const a=151.4-radius*Math.cos(j*Math.PI/20),b=151.4-radius*Math.cos((j+1)*Math.PI/20);
+    const left=rows.map(q=>bed(a,...q)),right=rows.map(q=>bed(b,...q));
+    for(let i=0;i<10;i++){
+      const q=[left[i],left[i+1],right[i+1],right[i]];
+      const d=rows[i+1][0]-rows[i][0],h=rows[i+1][1]-rows[i][1],s=Math.hypot(d,h);
+      (i<=1||i>=8?pave:soil).quad(...q,[0,d/s,-h/s],
+        [[a*.5,i*.26],[a*.5,(i+1)*.26],[b*.5,(i+1)*.26],[b*.5,i*.26]],colours[i]);
+    }
+    for(const i of [0,10])walls.push([left[i][0],left[i][2],right[i][0],right[i][2]]);
+  }
+  crest(W,151.4,915.842);
+  for(const [x,z] of [[138.17,912.14],[139.15,911.38],[139.18,910.52],
+      [164.64,911.51],[165.27,912.8],[165.43,913.87]])
+    items.push({k:2,x,z,s:.953,c:[.616,.784,.508]});
+  // A second lower strip of dense shrubs lines the stone wall on the west.
+  for(let j=0;j<10;j++){
+    const x=127.02+j*.327,z=892.603+j*.953;
+    items.push({k:2,x,z,s:1.154,c:j%3?[.615,.783,.449]:[.905,.826,.463]});
+  }
+  const chain=buf('metal',151,916);
+  for(let j=0;j<3;j++){
+    const x=148.16+j*3.63,z=[916.471,916.668,916.745][j];
+    const y=ground(x,z)+.11;
+    box('metal',x,y,z,.201,.061,.223,'#5e513f');
+    for(let i=0;i<4;i++)cyl('metal',x,y+.05+i*.158,z,.046,.16,i%2?'#352e26':'#d8a335',8);
+    walls.push([x-.065,z,x+.065,z]);
+    if(j===2)break;
+    function p(k,h){
+      const X=x+k*3.63/16,Z=z+(j?.077:.197)*k/16;
+      return [X,ground(X,Z)+.693-.118*Math.sin(Math.PI*k/16)+h,Z];
+    }
+    for(let i=0;i<16;i++)chain.quad(p(i,0),p(i+1,0),p(i+1,.025),p(i,.025),
+      [0,0,1],uv,i%4<2?white:[.62,.078,.043]);
+  }
+  // The descending passage disappears into vegetation in the reference.
+  // Keep the mouth above grade and model the tiled cheeks and white rails.
+  const ramp=(s,d)=>[134.975+.978*s-.207*d,909.669-.207*s-.978*d];
+  const mouth=s=>{
+    const [x]=ramp(s,0);
+    return [x,kerb(x)];
+  };
+  pad([mouth(-.978),mouth(.978),ramp(.978,0),ramp(-.978,0)],grey);
+  for(let j=0;j<14;j++){
+    const a=j*.49,b=a+.49;
+    pad([ramp(-.978,a),ramp(.978,a),ramp(.978,b),ramp(-.978,b)],j===3?border:grey,.096);
+  }
+  const beam=(s,d,w,D,h,H,m,c)=>{
+    const [x,z]=ramp(s,d);
+    box(m,x,ground(x,z)+h,z,w,H,D,c,.209);
+  };
+  for(let j=-13;j<=13;j++)beam(j*.07,.492,.046,.235,.102,.021,'metal','#392f29');
+  for(const s of [-.912,.912]){
+    walls.push([...ramp(s,.981),...ramp(s,6.346)]);
+    for(let i=0;i<5;i++){
+      const d=1.517+i*1.073;
+      beam(s,d,.127,1.076,-.13,.704-.065*i,'plain',white);
+      for(const h of [.741,1.09])beam(s,d,.047,1.115,h,.044,'metal',white);
+    }
+    for(let i=0;i<=5;i++)beam(s,.981+i*1.073,.051,.053,.227,.889,'metal',white);
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++)beam(s*1.537,1.12+i*1.164,1.07,1.17,-.094,.705,'hedge',
+      i%3?[.612,.738,.417]:[.719,.382,.476]);
+  }
+}

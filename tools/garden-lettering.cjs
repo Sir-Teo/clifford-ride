@@ -10,9 +10,9 @@ async function bake(){
     const page=await browser.newPage();
     await page.route('**/lettering.html',r=>r.fulfill({contentType:'text/html',body:'<canvas width="1024" height="1024"></canvas>'}));
     await page.goto(new URL('lettering.html',process.argv[2]||'http://localhost:8000/').href);
-    const sheet=await page.evaluate(async()=>{
-      const {paintPlates,paintPapers}=await import('./garden-no2-finish.js');
-      const canvas=document.querySelector('canvas'),g=canvas.getContext('2d');
+    const sheets=await page.evaluate(async()=>{
+      const {gardenPlateImage,paintPapers}=await import('./garden-no2-finish.js');
+      const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{willReadFrequently:true});
       // Compare two square ideographs with different strokes. Fallback
       // boxes are identical and would spoil every copy of the sheet.
       for(const family of ['Noto Sans CJK SC','Noto Serif CJK SC']){
@@ -25,11 +25,18 @@ async function bake(){
         if(sample('街')===sample('福'))throw Error('Missing '+family);
       }
       g.clearRect(0,0,1024,1024);
-      paintPlates(g);
+      // Enamel, plates, speed limit and arrow are ready for direct upload.
+      gardenPlateImage(()=>[canvas,g]);
+      const plates=canvas.toDataURL().split(',')[1];
+      // The papers share their destination with generated porcelain.
+      canvas.width=688;
+      canvas.height=504;
+      g.translate(0,-520);
       paintPapers(g);
-      return canvas.toDataURL().split(',')[1];
+      return {plates,papers:canvas.toDataURL().split(',')[1]};
     });
-    writeFileSync(resolve(__dirname,'../tex/garden-lettering.png'),Buffer.from(sheet,'base64'));
+    for(const [name,png] of Object.entries(sheets))
+      writeFileSync(resolve(__dirname,'../tex/garden-'+name+'.png'),Buffer.from(png,'base64'));
   }finally{await browser.close()}
 }
 bake().catch(e=>{console.error(e);process.exitCode=1});

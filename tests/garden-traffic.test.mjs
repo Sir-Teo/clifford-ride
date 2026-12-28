@@ -1,11 +1,39 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {gardenCar,plateUV} from '../garden-cars.js';
 import {gardenScooters,streetCars} from '../garden-lane.js';
 import {scooterPad} from '../garden-concrete.js';
 import {scooterWheel,carrier} from '../garden-scooter.js';
 import {streetEnamel,trafficPole} from '../garden-traffic.js';
+import {gardenPlateImage,paintPapers,setGardenPlates,setGardenPapers} from '../garden-no2-finish.js';
+
+test('18th Street uploads its plate sheet directly and places the red papers independently',t=>{
+  const image=name=>{
+    const b=readFileSync(new URL('../tex/garden-'+name+'.png',import.meta.url));
+    assert.equal(b.toString('ascii',12,16),'IHDR');
+    return {width:b.readUInt32BE(16),height:b.readUInt32BE(20)};
+  };
+  const plates=image('plates'),papers=image('papers');
+  assert.deepEqual(plates,{width:1024,height:1024});
+  assert.deepEqual(papers,{width:688,height:504});
+  t.after(()=>{setGardenPlates(null);setGardenPapers(null)});
+  const text=[],copies=[];
+  const g=new Proxy({fillText:s=>text.push(s),drawImage:(...p)=>copies.push(p)},
+    {get:(a,k)=>k in a?a[k]:()=>{}});
+  setGardenPlates(plates);
+  assert.equal(gardenPlateImage(()=>assert.fail('redundant plate canvas')),plates);
+  paintPapers(g);
+  assert.ok(text.includes('福'));
+  setGardenPlates(null);
+  setGardenPapers(papers);
+  paintPapers(g);
+  assert.deepEqual(copies,[[papers,0,520]]);
+  const fallback=gardenPlateImage((width,height)=>[{width,height},g]);
+  assert.deepEqual(fallback,plates);
+  assert.ok(text.includes('绿怡花园十八街')&&text.includes('20'));
+});
 
 test('the saloon and both G9 ends stay in fictional tiles and read left to right',()=>{
   for(const [model,green] of [['saloon',false],['green4x4',true]]){

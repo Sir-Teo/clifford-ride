@@ -1,6 +1,7 @@
-// Six paired entrances at the west end of 绿怡十七街. Their stepped
+// Paired entrances along 绿怡十六街 and west 绿怡十七街. Their stepped
 // canopies and central stucco relief are visible across the parking row.
 export function courtStair(site,e){
+  if(site?.roadIndex===598&&site.street==='绿怡十六街'&&e)return true;
   return site?.roadIndex===599&&site.street==='绿怡十七街'&&e&&
     [[-72.35,-565],[-73.35,-549.2],[-45.5,-549],[-46.2,-565.1],[-17.85,-565.3],[-17.2,-548.9]].some(
       ([x,z])=>Math.abs(e.x-x)<.015&&Math.abs(e.z-z)<.015);

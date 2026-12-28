@@ -126,6 +126,7 @@ import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
 import {garageOpenings,schoolDeckHeight,schoolGarage,schoolCanopy} from './school-garage.js';
+import {sixteenGarden} from './cuiyi-sixteen.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {luyiDoors} from './luyi-doors.js';
@@ -900,7 +901,9 @@ function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||
   if(pt)for(const[o,q]of[[-1,q0],[1,q1]])if(q>1)for(let j=0,n=1+r()*3|0;j<n;j++){const X=(o<0?gx:gx+gw)+o*(.3+j*.34),Z=z+s*(.38+(j%2)*.2),e=.17+r()*.12,Y=g(X,Z);if(roadGap(X,Z)<.35)continue;stamp('plain',POT,X,Y+e*.7,Z,e,['#a5583a','#8c4a32','#d9d5ca','#3f5f6a'][r()*4|0]);PLANTS.push([X,Z,Y+e*1.1,e*(2.2+r()*1.4),r()<.3?[4.8,.5,1.6]:r()<.2?[4.6,2.6,.4]:[.9+r()*.4,1.1+r()*.4,.8]])}})}
 // railings between white piers, with a hedge outside, round the ground floor gardens of the later blocks
 function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.add((X/10>>2)+','+(Z/10>>2));const cars=(x,z)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(car.has(((x>>2)+i)+','+((z>>2)+j)))return true;return false};
-  for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
+  for(const[x0,z0,x1,z1,nx,nz,walkup,leftGate,rightGate,thirdStreet]of W.fronts){
+    if(sixteenGarden(x0,z0,x1,z1))continue;
+    const L=Math.hypot(x1-x0,z1-z0),ux=(x1-x0)/L,uz=(z1-z0)/L,ry=Math.atan2(-uz,ux),n=Math.max(1,Math.round(L/2.6)),r=rng(Math.round(x0*7+z0*13));let open=true;
     for(let i=0;i<n;i++){const l=L/n,P=(t,o)=>[x0+ux*t+nx*o,z0+uz*t+nz*o],a=P(i*l,1.7),b=P((i+1)*l,1.7),m=P((i+.5)*l,1.7),h=P((i+.5)*l,2.15);
       const G=roadGap(m[0],m[1]);if(hedgeBlocked({x:m[0],z:m[1],k:2})||G<1||(i===0&&roadGap(a[0],a[1])<1)||(i===n-1&&roadGap(b[0],b[1])<1)||inBld(m[0]+nx*.7,m[1]+nz*.7)||cars(m[0],m[1])){open=true;continue}
       const ya=ground(a[0],a[1]),yb=ground(b[0],b[1]);if(Math.abs(ya-yb)>.8){open=true;continue}

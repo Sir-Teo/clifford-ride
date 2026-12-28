@@ -47,6 +47,8 @@ const sites=[
   // Narrow diagonal strips to the east of the stepped court and just
   // before the approach to 绿怡东路.
   [599,'绿怡十七街',4.6,[[85.5,.99,-556.94],[172.5,87.66,-554.64]],18],
+  // The red saloon is immediately east of the transverse strip.
+  [598,'绿怡十六街',4.6,[[169.5,38.46,-497.4]],18],
   // The two legs of the 康怡径 bend, plus the outbound (north) arm
   // from the fountain. The south arm remains unmarked.
   [85,'青怡路',5.5,[[268.5,-306.28,543.06]]],

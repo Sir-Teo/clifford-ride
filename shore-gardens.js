@@ -8,6 +8,8 @@ import {seg,spatialHash} from './navigation.js';
 // towards 倚湖路. Keep the existing shade trees in the gaps between rows.
 export function lowBlocked({x,z,k,s}){
   if(k>2)return false;
+  if(k===2&&(x>138&&x<165&&z>909.6&&z<917.2||
+    x>131.3&&x<137.2&&z>902&&z<911.6))return true;
   if(horizonBed(x,z))return true;
   if(((x>105&&x<750&&z>670&&z<926)||(x>1235&&x<1500&&z>205&&z<480))&&onShoreWalk(x,z))return true;
   if(x>1303&&x<1312&&z>208&&z<213.5)return true;

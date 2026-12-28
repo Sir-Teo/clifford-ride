@@ -2,6 +2,7 @@
 // Use the same surveyed rings and inferred entrance edge in both profiles.
 import {DoubleSide,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 import {yihuBase} from './yihu-base.js';
+import {oneTower} from './yihu-one.js';
 import {lobbyIndex,lobbyPlates,lobbyLight,buildLobby} from './tower-entry.js';
 import {roadIndex,spatialHash} from './navigation.js';
 
@@ -143,7 +144,14 @@ export function shoreLobbies(env,items){
   stone(env);
   for(const t of entries)yihuBase(env,t);
   const letters=compact&&compactLetters(env,entries);
-  for(const {lobby:e} of entries){
+  for(const tower of entries){
+    const e=tower.lobby;
+    if(e.yihuOne){
+      oneTower(env,tower,items);
+      if(compact)buildLobby(e,(m,...args)=>box(m==='lobbyGlass'?'shoreGlass':m,...args),
+        (m,...args)=>buf(m==='blockNumber'?'shorePlate':m,...args),letters,ground);
+      continue;
+    }
     // Compact's existing tower fins project 36 cm. The stone face and
     // glazing must clear them, while the stair still ends at the same spot.
     const offset=compact?.394:0,[x,z]=front(e,0,offset);
