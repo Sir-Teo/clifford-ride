@@ -5,6 +5,10 @@ import {Mesh,MeshBasicMaterial,CanvasTexture,PlaneGeometry,SRGBColorSpace} from 
 import {makeSchoolRoom} from './school-room.js';
 import {schoolRooms} from './school-tour.js';
 import {walkLevels,roomFloor} from './school-walk.js';
+import {secondaryExit} from './school-secondary.js';
+import {scienceExit} from './school-science.js';
+import {diningExit} from './school-dining.js';
+import {labExit} from './school-optics.js';
 import {calligraphyExit} from './school-calligraphy.js';
 import {roboticsWayBack} from './school-robotics.js';
 import {computersWayBack} from './school-computers.js';
@@ -153,6 +157,10 @@ function wayBack(id,{x,y,z}){
     }
   }
   if(id==='theatre'&&y>.01)return Math.abs(x)>.24?[0,13.67]:[0,8.11];
+  if(id==='secondary')return secondaryExit(x,z);
+  if(id==='science')return scienceExit(x,z);
+  if(id==='lab')return labExit(x,z);
+  if(id==='dining')return diningExit(x,z);
   if(id==='calligraphy')return calligraphyExit(x,z);
   if(id==='robotics')return roboticsWayBack({x,z});
   if(id==='computers')return computersWayBack({x,z});

@@ -9,7 +9,7 @@ export const labViews=[
   [-.39,1.6,1.38,177,-8,68],
   [.12,1.33,6.41,107,-21,47]
 ];
-const slate='#374750',oak='#d2b586',teal='#338688',rim='#a6b3b2';
+const slate='#126953',oak='#d2b586',teal='#338688',rim='#a6b3b2';
 const spectrum=['#d6423b','#fa8c37','#f8cd4d','#55adb1','#4581bc','#9857aa'];
 function illustrations(W){
   W.art('optics',1024,384,g=>{
@@ -44,8 +44,61 @@ function illustrations(W){
     for(let i=0;i<5;i++)g.fillText((i+1)+'      '+(10+i*2)+'      '+(22+i*4),39,114+i*24);
   });
 }
+// The 00:57 close-up shows pale bent arms with a blue-grey stripe,
+// black stages and tilted eyepieces. Only the near bench carries them.
+function microscope(W,x,z){
+  const dark='#202326',blue='#a4b8d1',base=.895;
+  const block=(a,h,d,w,l,t,c=pearl)=>W.box('plain',x+a,base+h,z+d,w,l,t,c);
+  const ring=(h,r,l,c,q=r)=>W.cyl('plain',x,base+h,z,r,l,c,12,q);
+  const pin=(a,h,d,b,k,t,r,c)=>{
+    const B=W.buf('plain'),col=W.lin(c),p=W.V(x+a,base+h,z+d),v=W.V(b,k,t);
+    const n=v.clone().normalize(),u=W.V(0,0,1).cross(n);
+    if(!u.lengthSq())u.set(1,0,0);
+    u.normalize();
+    const w=n.clone().cross(u),start=B.nv;
+    for(let i=0;i<10;i++){
+      const angle=i*pi/5,N=u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(w,Math.sin(angle));
+      const end=p.clone().addScaledVector(N,r);
+      B.v(...end.toArray(),...N.toArray(),0,0,...col);
+      end.add(v);
+      B.v(...end.toArray(),...N.toArray(),0,0,...col);
+      B.v(...end.toArray(),...n.toArray(),0,0,...col);
+    }
+    for(let i=0;i<10;i++){
+      const A=start+i*3,C=start+(i+1)%10*3;
+      B.tri(A,C,A+1,C,C+1,A+1);
+      if(i>0&&i<9)B.tri(start+2,A+2,C+2);
+    }
+  };
+  block(.025,0,0,.235,.015,.153,dark);
+  block(.025,.014,0,.231,.042,.151);
+  block(.11,.054,0,.048,.266,.058);
+  block(.135,.055,0,.007,.265,.055,blue);
+  block(.059,.282,0,.142,.038,.058);
+  block(.079,.32,0,.116,.005,.055,blue);
+  pin(.11,.136,.021,0,0,.047,.026,dark);
+  pin(.11,.136,.068,0,0,.003,.013,steel);
+  ring(.056,.024,.026,dark,.019);
+  block(.009,.138,0,.162,.019,.131,dark);
+  block(0,.157,0,.05,.003,.1,'#a4cec6');
+  for(const s of [-1,1])block(.016*s,.16,0,.006,.004,.086,steel);
+  ring(.181,.014,.05,steel);
+  ring(.174,.013,.019,ink);
+  for(const s of [-1,1]){
+    pin(.018*s,.244,0,.022*s,-.039,0,.013,steel);
+    pin(.04*s,.205,0,.005*s,-.009,0,.012,dark);
+  }
+  ring(.23,.044,.021,dark,.038);
+  ring(.25,.036,.04,pearl,.045);
+  ring(.29,.049,.012,trim);
+  ring(.302,.047,.024,pearl,.04);
+  ring(.326,.04,.017,pearl,.023);
+  pin(0,.316,0,-.112,.072,.04,.017,dark);
+  pin(-.105,.383,.037,-.02,.013,.007,.019,ink);
+}
+
 export function makeLab(W){
-  const {block:b,shadow}=roomShell(W,10,11,3.76);
+  const {block:b,shadow}=roomShell(W,9.6,11,3.76,{doorway:{z:3.46,width:1.66,height:2.46}});
   illustrations(W);
   b(0,1.06,.065,5.34,2.08,.115,trim);
   W.panel('optics',0,1.13,.132,5.12,1.92);
@@ -61,17 +114,18 @@ export function makeLab(W){
         b(x+s*.311,y,10.282,.547,.028,.076,steel);
         for(let k=-1;k<=1;k++){
           const X=x+s*.311+k*.158,h=.131+.046*((k+j+3)%4);
-          W.cyl('plain',X,y+.028,10.208,.058,h,'#aac8c8',8);
-          W.cyl('plain',X,y+.028+h,10.208,.046,.034,teal,8);
-          b(X,y+.078,10.152,.077,.061,.013,pearl);
+          W.cyl('plain',X,y+.028,10.208,.058,h,'#aac8c8',8,.051,0);
+          W.cyl('plain',X,y+.028+h,10.208,.052,.034,teal,8,.052,2);
+          W.panel('plain',X,y+.078,10.149,.077,.061,pi,pearl);
         }
       }
       b(x+s*.062,.721,10.28,.025,.194,.078,ink);
     }
   }
   for(const x of [-2.23,2.23])for(let j=0;j<3;j++){
-    const z=2.23+j*2.86;
+    const z=j?2.23+j*2.86:2.05;
     shadow(x,z,3.44,1.34);
+    b(x,0,z,2.78,.084,.819,'#325051');
     b(x,.08,z,2.91,.738,.91,'#387d80');
     b(x,.811,z,3.17,.084,1.031,slate);
     for(let i=-1;i<=1;i++){
@@ -81,21 +135,30 @@ export function makeLab(W){
       b(X,.653,z+.517,.195,.024,.049,steel);
       const Z=z+.892;
       shadow(X,Z,.61,.61);
-      for(const a of [-1,1])for(const d of [-1,1])b(X+a*.15,.008,Z+d*.15,.031,.54,.031,steel);
+      for(const a of [-1,1])for(const d of [-1,1])b(X+a*.15,.262,Z+d*.15,.031,.031,.556,steel,0,pi/2,0,true);
       W.cyl('plain',X,.535,Z,.232,.056,oak,16);
       b(X,.167,Z+.151,.32,.033,.036,rim);
+    }
+    if(!j&&x<0){
+      for(let i=-1;i<=1;i++){
+        const X=x+i*.954;
+        microscope(W,X,z+.089);
+        W.plane('lens',X+.307,.896,z+.11,.23,.339);
+        b(X+.453,.897,z+.116,.012,.012,.187,spectrum[i+2]);
+      }
+      continue;
     }
     // A ruled optical rail with light box, lens carrier and a screen.
     b(x,.897,z-.104,2.47,.061,.119,steel);
     for(const d of [-1,1])b(x+d,.893,z-.104,.155,.041,.253,ink);
-    for(let i=0;i<61;i++)b(x+(i-30)*.04,.959,z-.076,.004,.003,i%5?.031:.078,pearl);
+    for(let i=0;i<61;i++)W.plane('plain',x+(i-30)*.04,.96,z-.089,.004,i%5?.031:.078,pearl);
     for(const X of [x-1,x-.21+j*.142,x+1.03]){
       b(X,.943,z-.104,.158,.065,.146,ink);
       W.cyl('metal',X,1.008,z-.104,.018,.236,rim,8);
       b(X+.06,.964,z-.012,.023,.023,.063,teal);
     }
     b(x-1,1.112,z-.104,.326,.221,.235,'#557885');
-    for(let i=0;i<6;i++)b(x-1.11+i*.039,1.201,z+.016,.017,.088,.012,ink);
+    for(let i=0;i<6;i++)W.panel('plain',x-1.11+i*.039,1.201,z+.016,.017,.088,0,ink);
     b(x-.828,1.162,z-.104,.045,.117,.109,pearl);
     b(x+1.03,1.069,z-.104,.034,.35,.418,pearl);
     const X=x-.21+j*.142;
@@ -107,8 +170,26 @@ export function makeLab(W){
     b(x+.79,.899,z+.226,.013,.014,.202,spectrum[j]);
   }
   for(let i=0;i<5;i++){
-    const z=3.18+i*1.44;
-    b(-4.946,1.042,z,.096,1.49,1.33,teal);
-    W.panel('lens',-4.892,1.151,z,.834,1.251,pi/2);
+    const z=i?3.78+i*1.24:1.536;
+    b(-4.746,1.042,z,.096,1.49,1.157,teal);
+    W.panel('lens',-4.692,1.151,z,.834,1.251,pi/2);
   }
+}
+
+export function labExit(x,z){
+  // Come out from between the stools, then cross in the open strip
+  // between benches. The front cross aisle leads straight to the door.
+  const a=Math.abs(x);
+  if(z>=3.46&&z<3.94)return;
+  if(z>=3.94&&z<4.34)return [x,3.72];
+  if(z<.84)return x< -4.35?[-4.21,z]:[x,1.08];
+  if(a>1&&a<3.5&&z>1.23&&z<1.43)return [x,1.08];
+  if(a>1&&a<3.5&&z>7.1&&z<7.3)return [x,6.76];
+  if(z<1.25||z>9.37||z>6.49&&z<7.13){
+    if(x< -4.36)return [-4.2,z];
+    if(a>.2&&a<4.09)return [0,z];
+  }
+  if(a>1.1&&a<3.33)return [x,z<3.46?3.67:z<7.13?6.72:9.56];
+  const lane=a<2?0:x<0?-4.195:4.165;
+  return Math.abs(x-lane)>.083?[lane,z]:[x,3.72];
 }

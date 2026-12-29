@@ -252,11 +252,18 @@ const walk=2.2,sprint=5.4;
       b.h=Math.PI/2;move('w',2.25);
       const steps=[[0,-3,0],[0,3.77,0],[6.73,3.77,1.8],[6.73,6.23,1.8],[0,6.23,3.6],[0,9.04,3.6]];
       walkHigh(steps);
-      b.h=Math.PI;
-      room('secondary','high');
+      // The four rooms off the opposite gallery keep the same camera,
+      // second-floor height and street address on both sides of the sill.
       walkHigh([[0,14.91,3.6]]);
-      b.h=Math.PI/2;
-      room('dining','high');
+      for(const [id,u,d] of [['secondary',-6.32,22.02],['science',-6.67,6.59],
+        ['lab',-17.1,8.53],['dining',-18.82,35.56]]){
+        walkHigh([[u,14.91,3.6],[u,d,3.6]]);
+        if(ride.interior!==id)throw Error('Missing study room '+[id,ride.interior]);
+        visited.push(id);render();
+        if(R.getContext().getError())throw Error(id+' render');
+        walkHigh([[u,14.91,3.6]]);
+        if(ride.interior!=='high')throw Error('Gallery return '+id);
+      }
       walkHigh([[0,14.91,3.6],[4.23,14.91,3.6]]);
       if(ride.interior!=='ca')throw Error('CA door');
       visited.push('ca');
@@ -503,7 +510,8 @@ const walk=2.2,sprint=5.4;
       reading(0,-6.91);reading(0,1.5,'out');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,27);
+    assert.equal(visits.length,29);
+    for(const id of ['lab','science','secondary','dining','ca'])assert.ok(visits.includes(id),id);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

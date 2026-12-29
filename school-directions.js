@@ -41,6 +41,18 @@ export function directions(room,body,zh){
       if(x>10.6)return zh?'尽头左转 · 书法教室':'Turn left at the end · Calligraphy';
     }
   }
+  if(room?.id==='high'&&!room.stairs){
+    if(!room.studies&&x> -2.42&&z< -3.6){
+      if(s<-.59)return z< -5.92&&z> -7.92?(zh?'前方 · 科创长廊':'Ahead · Science gallery'):
+        (zh?'左转 · 科创长廊':'Left · Science gallery');
+      if(c>.68&&x<.72)return x<-.72?(zh?'左侧 · 科创长廊':'Left · Science gallery'):
+        (zh?'左侧科创长廊 · 右侧中美班':'Gallery left · CA right');
+    }
+    if(room.studies&&s>.59)return zh?'前方 · 楼梯和 CA 课室':'Ahead · Stairs and CA classroom';
+    if(room.studies&&s<-.59&&x> -15.6)return x> -8.76?
+      (zh?'左侧课室 · 右侧科学实验室':'Classroom left · Science right'):
+      (zh?'左侧餐厅 · 右侧物理实验室':'Dining left · Optics right');
+  }
   if(room?.hallway){
     if(s>.56&&x> -1.4)return zh?'前方 · 春季音乐会':'Ahead · Spring concert';
     if(s<-.56&&x<1.4)return zh?'前方 · 四楼羽毛球馆楼梯':'Ahead · Stairs to badminton on 4F';

@@ -31,7 +31,7 @@ The [International Building stairs](school-stairs.md) are part of the walking ro
 
 ## Inside the school
 
-The 41 numbered links below open the in-game camera. Select the timestamp to compare the film in a separate tab. Use the chevrons to change shots. Press **P** or close the camera to walk from the room entrance. If you opened the camera while exploring, you resume in the same aisle.
+The 43 numbered links below open the in-game camera. Select the timestamp to compare the film in a separate tab. Use the chevrons to change shots. Press **P** or close the camera to walk from the room entrance. If you opened the camera while exploring, you resume in the same aisle.
 
 | In the game | Compare with the film |
 | --- | --- |
@@ -43,6 +43,7 @@ The 41 numbered links below open the in-game camera. Select the timestamp to com
 | [Dance studio](school-dance.md) | Face the [mirror](https://teozeng.dev/clifford-ride/#school/dance/1) at [08:10](https://www.bilibili.com/video/BV1w4411K7jb/?t=490). Look back at the [curtains](https://teozeng.dev/clifford-ride/#school/dance/2), follow the [window barre](https://teozeng.dev/clifford-ride/#school/dance/3), then inspect the [glass](https://teozeng.dev/clifford-ride/#school/dance/4) and [doorway](https://teozeng.dev/clifford-ride/#school/dance/6). |
 | [Sports day dining hall](school-dining.md#sports-day-dining-hall) | Compare [the window table](https://teozeng.dev/clifford-ride/#school/dining/1) with [03:42](https://www.bilibili.com/video/BV1CJ41127ms/?t=222). The other views show the [chairs](https://teozeng.dev/clifford-ride/#school/dining/2), [lunch tray](https://teozeng.dev/clifford-ride/#school/dining/3) and [water taps](https://teozeng.dev/clifford-ride/#school/dining/4). The [cafeteria](school-dining.md) follows a separate photograph. |
 | [Art studio](school-studios.md#the-art-studio-in-the-graduation-film) | Compare [the room](https://teozeng.dev/clifford-ride/#school/art/1) from the opposite end with [01:40](https://www.bilibili.com/video/BV1w4411K7jb/?t=100). Look for the [drawing tablet](https://teozeng.dev/clifford-ride/#school/art/2), [paint trays](https://teozeng.dev/clifford-ride/#school/art/6) and [easels](https://teozeng.dev/clifford-ride/#school/art/7). |
+| [Science portal](https://teozeng.dev/clifford-ride/#school/science/12) and [medal case](https://teozeng.dev/clifford-ride/#school/science/13) | Follow the hexagonal trim and glass leaves at [02:07](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=127) to the ribbons and medals at [02:11](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=131). |
 | [Robotics exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5) | Compare the raised bicycle platform with [00:33](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=33) in the 2026 film. |
 
 The indoor links point to the shots that informed the furnishings. The lobby doors, room dimensions and equipment positions are estimates. The [walking guide](school-tour.md) explains how to reach each room in the game.

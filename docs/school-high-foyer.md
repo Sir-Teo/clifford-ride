@@ -1,6 +1,6 @@
 # From 小广场 to the CA classroom
 
-[Stand on 小广场 facing 中学](https://teozeng.dev/clifford-ride/#campus/high). Go straight between the two narrow piers. Inside the glass entrance, turn right at the blue classroom sign. Climb towards the tall window, turn left around the end of the dividing wall and take the return flight. At the top, turn right into the corridor. Follow the handrail past the two bags and tall plant. The open turquoise door leads into the [CA classroom](school-ca.md).
+[Stand on 小广场 facing 中学](https://teozeng.dev/clifford-ride/#campus/high). Go straight between the two narrow piers. Inside the glass entrance, turn right at the blue classroom sign. Climb towards the tall window, turn left around the end of the dividing wall and take the return flight. At the top, turn right into the corridor. Follow the handrail past the two bags and tall plant. Turn left for the [project tables and four open rooms](secondary-gallery.md). On the right, the open turquoise door leads into the [CA classroom](school-ca.md).
 
 On the way out, turn left at the green exit sign. Look for the low green plate at the foot of the stairs. From the lobby you can see the International Building across the square. Cross to [Room 105](https://teozeng.dev/clifford-ride/#campus/international) or turn left towards 5号门 and the [two-sided school warning](west-warning.md) on 学院路.
 
@@ -25,4 +25,4 @@ The film does not establish that these scenes share a hallway. The [model](../sc
 
 ## Checks
 
-The [stair model](../secondary-stair.js) shares the exterior coordinates with the [corridor](../school-teaching-walk.js). The corridor and classroom load at the threshold. The landing hides the exterior behind the central wall. The [entry tests](../tests/school-entries.test.mjs) compare the height underfoot with all 22 tread surfaces, check both directions and verify all four side-room returns. The [browser walk](../tests/campus-walk.cjs) starts at booth 28, crosses at Gate 5, visits 105, crosses the square, climbs to the CA desks and comes back down.
+The [stair model](../secondary-stair.js) shares the exterior coordinates with the [corridor](../school-teaching-walk.js). The corridor and classroom load at the threshold. The landing hides the exterior behind the central wall. The [entry tests](../tests/school-entries.test.mjs) compare the height underfoot with all 22 tread surfaces, check both directions and verify all four side-room returns. The [browser walk](../tests/campus-walk.cjs) starts at booth 28, crosses at Gate 5, visits 105, crosses the square, climbs to the gallery, visits all five rooms and comes back down.

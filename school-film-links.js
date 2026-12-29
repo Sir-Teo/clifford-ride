@@ -32,6 +32,7 @@ export const roomFilms={
   dance:{1:[grad,490],2:[grad,461],3:[grad,474],4:[grad,454],6:[grad,490]},
   dining:{1:[sport,222],2:[sport,243],3:[sport,226],4:[sport,282]},
   art:{1:[grad,100],2:[grad,183],6:[grad,821],7:[grad,550]},
+  science:{12:['BV1n3XeBtEWA',127],13:['BV1n3XeBtEWA',131]},
   robotics:{5:['BV1n3XeBtEWA',33]}
 };
 export function setFilmSource(link,source,zh){

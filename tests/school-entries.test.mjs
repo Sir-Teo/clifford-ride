@@ -312,25 +312,28 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
   const arrival=hall.arrival();
   assert.equal(hall.location(arrival).id,'ca');
   assert.equal(hall.pass(arrival.x,arrival.z),true);
-  // Four other subjects return to the landing outside their own door.
+  // Each 2F doorway stays in the same scene and works both ways.
   for(const d of foyerDoors('high').filter(d=>d.id!=='ca')){
-    const at=doorstep(d,.49),p={x:highX-at.x,z:highZ+8-at.z,y:base+3.6,
-      h:d.h+Math.PI,dx:-Math.sin(d.h),dz:Math.cos(d.h)};
-    assert.equal(hall.pass(p.x,p.z),true,d.id);
-    controller.advance(p);
-    const {id,room,marker,exit,body}=controller.state;
-    assert.equal(id,d.id);
-    Object.assign(body,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
-    assert.equal(controller.advance(p),p);
-    assert.equal(controller.state,null);
-    const back=doorstep(d);
-    assert.equal(p.x,highX-back.x);
-    assert.equal(p.z,highZ+8-back.z);
-    assert.equal(p.y,base+3.6);
-    assert.ok(Math.cos(p.h-d.h)>.999);
-    assert.equal(avatar.root.parent,scene);
-    assert.equal(marker.mat.material.map.image.width,0);
-    assert.equal(room.floors.length,0);
+    const start=hall.arrival(null,0,d.id);
+    hall.update(start.x,start.z,start.y+1.6,0,0);
+    assert.equal(hall.location(start)?.id,d.id);
+    assert.equal(hall.pass(start.x,start.z),true,d.id+' arrival');
+    for(const direction of [-1,1])for(let i=0;i<=82;i++){
+      const gap=(i-41)*.025*direction,at=doorstep(d,gap);
+      const p={x:highX-at.x,z:highZ+8-at.z,y:base+3.6,
+        h:d.h+Math.PI,dx:-Math.sin(d.h),dz:Math.cos(d.h)};
+      hall.update(p.x,p.z,p.y+1.6,0,0);
+      assert.equal(hall.pass(p.x,p.z),true,d.id+' '+gap);
+      assert.equal(hall.pass(p.x,p.z,p.y+1.6),true,d.id+' lens '+gap);
+      if(i!==41)assert.equal(hall.location(p)?.id,gap>0?'high':d.id,d.id+' '+gap);
+      const copy={...p};
+      assert.equal(controller.advance(p),undefined);
+      assert.deepEqual(p,copy);
+      assert.ok(!controller.state);
+      assert.equal(avatar.root.parent,scene);
+    }
+    assert.equal(hall.pass(highX-d.x,highZ+8-d.z,base+6.11),false);
+    for(const s of [-1,1])assert.equal(hall.pass(highX-d.x+s*.883,highZ+8-d.z),false);
     assert.equal(scene.getObjectByName(name),group);
   }
   hall.update(0,0,35,0,0);

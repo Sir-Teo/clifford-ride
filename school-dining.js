@@ -24,6 +24,25 @@ const standX=-7.302,standZ=9.499,bandX=5.127,bandZ=15.427,bottleX=5.061,bottleZ=
 // aisles open and leave a cross aisle by the middle pair of columns.
 const seatZ=(z,i)=>z+(i-4)*.72;
 const cupZ=(z,i)=>z+(i-1.5)*1.64;
+// Use the open gaps between runs before turning towards the door.
+export function diningExit(x,z){
+  const a=Math.abs(x);
+  if(a<.49)return;
+  // Clear the pillar tips and the serving counter before crossing.
+  if(a<1.96&&a>1.45){
+    if(z>=1.17&&z<1.44)return [x,.73];
+    if(z>9.4&&z<9.68)return [x,8.86];
+    if(z>16.26&&z<16.52)return [x,17.41];
+  }
+  if(z>16.52)return [0,z>17.92?z:17.41];
+  if(z<1.17)return z<.36?[x,.73]:[0,.73];
+  if(z>8.2&&z<9.4)return [0,x< -7?z:8.86];
+  if(a<1.96)return [0,z];
+  const aisle=a<4.83?Math.sign(x)*3.65:x<0?-6.21:6.44;
+  if(Math.abs(x-aisle)>.104)return [aisle,z];
+  return [x,z<8.24?8.86:17.41];
+}
+
 function finishes({art,compact,plane}){
   function pool(g,x,y,w,h,c){
     g.save();g.translate(x,y);g.scale(w,h);
@@ -117,8 +136,9 @@ function chairs({mats,buf,beam,V,lin}){
         if(k&&j)shell.tri(h-6,h-5,h,h-6,h,h-1);
       }
     }
+    // Each leg runs into the floor and the underside of the seat.
     for(const a of sides)for(const b of sides)
-      beam('metal',point(.19*a,.016,.169*b),point(.133*a,.423,.145*b),.021,.022,dark);
+      beam('metal',point(.19*a,-.003,.169*b),point(.128*a,.392,.145*b),.021,.022,dark,true);
     beam('metal',point(0,.39,-.171),point(0,.39,.171),.285,.038,dark);
   }
   let index=0;
@@ -171,9 +191,11 @@ function tables(W){
 
 // Original illustrations for the indistinct food posters. One atlas also
 // holds the framed column messages and the unbranded red milk carton.
-function notices({art,box,panel}){
+function notices({art,box,panel,compact}){
   const captions=['珍惜粮食','文明用餐','节约用水','保持整洁'];
-  art('notices',1024,768,g=>{
+  const replies=['按需取餐','安静有序','点滴珍贵','餐后清理'];
+  art('notices',compact?512:768,compact?384:576,(g,w,h)=>{
+    g.scale(w/1024,h/768);
     g.fillStyle='#fff9ea';g.fillRect(0,0,1024,768);
     const dot=(x,y,r,c)=>{
       g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*pi);g.fill();
@@ -216,10 +238,15 @@ function notices({art,box,panel}){
       const x=i*192;
       g.fillStyle='#4c8966';g.fillRect(x+6,396,180,360);
       g.fillStyle='#fbf3dc';g.fillRect(x+10,400,172,352);
-      g.fillStyle='#2d7962';g.font='bold 65px serif';
-      for(let k=0;k<t.length;k++)g.fillText(t[k],x+96,489+k*73);
+      // Paired green vertical lines in a narrow pale mount at 04:03.
+      g.fillStyle='#2d7962';g.font='bold 49px serif';
+      for(let k=0;k<t.length;k++)g.fillText(t[k],x+129,495+k*59);
+      for(let k=0;k<t.length;k++)g.fillText(replies[i][k],x+64,495+k*59);
       g.fillStyle='#ae503a';g.fillRect(x+141,703,20,20);
     }
+    // The refocus at 03:46 reveals a narrow print panel on the side of
+    // each carton. Keep both paper faces in the same atlas cell.
+    g.save();g.translate(384,0);g.scale(.5,1);
     g.fillStyle='#cf3934';g.fillRect(768,384,256,384);
     g.fillStyle='#fffdf7';
     g.beginPath();g.moveTo(768,384);g.lineTo(1024,384);g.lineTo(1024,449);
@@ -227,6 +254,13 @@ function notices({art,box,panel}){
     g.font='bold 66px sans-serif';g.fillText('牛奶',896,621);
     g.font='bold 35px sans-serif';g.fillText('MILK',896,672);
     g.fillRect(831,707,130,4);
+    g.restore();
+    g.fillStyle='#62818a';g.fillRect(912,415,59,9);
+    for(let i=0;i<10;i++){
+      g.fillRect(912,443+i*19,46+i%3*6,6);
+      g.fillRect(981,443+i*19,25,6);
+    }
+    for(let i=0;i<12;i++)g.fillRect(922+7*i,666,2+(i*7%4),46);
   });
   const image=(x,y,z,w,h,a,i)=>{
     const c=Math.cos(a),s=Math.sin(a),u=i<2?.5*i:(i-2)*.1875,v=i<2?.5:0,U=u+(i<2?.5:.1875);
@@ -378,12 +412,18 @@ function service({box,beam,V,cyl}){
       beam('metal',V(x+s*.432,.875,z+u),V(x+s*.287,1.403,z+u),.031,.03,frame);
     m(x,1.392,z,.696,.046,3.369,'#b5c2c8');
     for(const s of sides)m(x,1.127,z+1.634*s,.646,.449,.027,'#9a9e9e');
-    for(let j=0;j<7;j++)cyl('plain',x,1.443+j*.027,z-.84+i,.143,.037,ivory,10,.163);
+    for(let j=0;j<7;j++)cyl('plain',x,1.439+j*.027,z-.84+i,.143,.037,ivory,10,.163,2);
     for(let j=0;j<9;j++)m(x,.88+j*.024,z+(i?-1.891:1.891),.4,.018,.297,steel);
   }
   for(const z of [1.34,7.732,12.64,17.45]){
     box('plain',-7.442,0,z,.591,3.42,.542,ivory);
     box('plain',-7.442,0,z,.617,.127,.56,frame);
+  }
+  // The two dark frames just below the high windows recur at 04:03
+  // and 04:44. Only the upright rails and one crossbar are clear.
+  for(const z of [1.95,2.54]){
+    for(const s of sides)m(-7.607,0,z+s*.213,.044,1.896,.037,dark);
+    m(-7.607,1.761,z,.041,.043,.42,dark);
   }
 }
 
@@ -412,8 +452,8 @@ function meal({box,cyl,buf,lin,panel},x,z,milk){
   }
   for(let j=0;j<3;j++){
     const u=x-.087,Z=z+.046+j*.05;
-    cyl('plain',u,.799,Z,.023,.031,'#d87d25',10,.026);
-    cyl('plain',u,.83,Z,.024,.009,'#ffc053',10,.014);
+    cyl('plain',u,.799,Z,.023,.031,'#d87d25',10,.026,2);
+    cyl('plain',u,.83,Z,.024,.009,'#ffc053',10,.014,2);
     for(const s of sides)box('plain',u+.019*s,.803+.008*j,z-.052-.054*j,.04,.022,.068,
       s<0?'#759135':'#4d792c',s*.47,j*.14,s*.23);
   }
@@ -422,12 +462,16 @@ function meal({box,cyl,buf,lin,panel},x,z,milk){
   box('plain',X,.775,Z,.074,.113,.075,ivory);
   const red=lin('#d93736');
   for(const s of sides){
-    panel('notices',X+s*.038,.776,Z,.074,.112,s*pi/2,'#ffffff',[[.75,0],[1,0],[1,.5],[.75,.5]]);
+    panel('notices',X+s*.038,.776,Z,.074,.112,s*pi/2,'#ffffff',[[.75,0],[.875,0],[.875,.5],[.75,.5]]);
+    panel('notices',X,.776,Z+s*.038,.074,.112,s<0?pi:0,'#ffffff',[[.875,0],[1,0],[1,.5],[.875,.5]]);
     const p=(u,y,v)=>[X+s*u,y,Z+v];
     buf('plain').quad(p(.037,.888,-.037),p(.037,.888,.037),p(.004,.919,.037),p(.004,.919,-.037),
       [s*.685,.729,0],uv,red);
     buf('plain').quad(p(-.037,.888,.037*s),p(.037,.888,.037*s),p(.004,.919,.037*s),p(-.004,.919,.037*s),
       [0,0,s],uv,lin('#ede3cd'),undefined,[.91,.91,.65,.65]);
+    for(const j of [-.019,0,.019])buf('plain').quad(
+      p(.026,.9,j-.005),p(.026,.9,j+.005),p(.019,.907,j+.005),p(.019,.907,j-.005),
+      [s*.685,.729,0],uv,lin(ivory));
   }
   box('plain',X,.916,Z,.008,.017,.074,ivory);
 }
@@ -436,15 +480,26 @@ function meal({box,cyl,buf,lin,panel},x,z,milk){
 function shell({box,beam,panel,V}){
   const b=(...p)=>box('plain',...p);
   b(0,3.42,9.25,15.74,.12,18.75,'#fff7e7');
+  b(0,0,-.07,15.78,3.42,.14,ivory);
+  b(0,0,.017,15.5,.12,.041,frame);
+  // Pale lower wall behind the serving line. Narrow joints continue
+  // around the water station and up to the base of the posters.
+  for(let i=0;i<23;i++)
+    panel('plain',-7.742,.12,(i+.5)*18.5/23,.8,1.243,pi/2,i%2?'#e4e4df':'#e4e5e2');
+  panel('plain',-7.741,1.355,9.25,18.5,.018,pi/2,'#c1c5c2');
+  // Leave an actual 1.76 m opening into the second-floor corridor.
+  // Both door leaves and the sill belong to the hall.
+  b(0,2.46,18.57,1.76,.96,.14,ivory);
   for(const s of sides){
     b(s*7.82,0,9.25,.14,3.42,18.5,ivory);
-    b(0,0,9.25+9.32*s,15.78,3.42,.14,ivory);
+    b(s*4.385,0,18.57,7.01,3.42,.14,ivory);
     b(s*7.737,0,9.25,.041,.12,18.5,frame);
-    b(0,0,9.25+9.233*s,15.5,.12,.041,frame);
+    b(s*4.315,0,18.483,6.87,.12,.041,frame);
   }
   // The lower leaves tip away from the windowsill on two slim stays.
   for(const [i,z] of bays.entries()){
     panel('daylight',7.727,.82,z,2.96,2.472,-pi/2);
+    b(7.561,3.259,z,.354,.062,3.014,'#6e777a');
     b(7.627,.76,z,.241,.073,3.052,'#e8ded0');
     for(let j=-2;j<=2;j++)b(7.676,.8,z+j*.74,.09,2.494,.044,frame);
     for(const y of [.807,1.624,2.428,3.272])b(7.671,y,z,.094,.045,2.988,frame);
@@ -462,10 +517,12 @@ function shell({box,beam,panel,V}){
     panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,'#c2c0b4');
     for(const k of [-1,0,1])b(-7.663,2.16,z+k*1.315,.11,.893,.045,frame);
     for(const y of [2.155,3.015])b(-7.67,y,z,.117,.041,2.682,frame);
+    panel('plain',-7.665,2.901,z,2.63,.043,pi/2,frame);
     if(i===4)continue;
     b(7.538,0,z+1.85,.424,3.42,.57,ivory);
     b(7.49,3.165,z+1.85,.521,.255,.66,'#eeece3');
     b(7.301,0,z+1.63,.042,3.4,.041,'#b7b7af');
+    for(const y of [.97,2.17,3.01])b(7.293,y,z+1.63,.071,.024,.103,steel);
   }
   for(const x of [-5.72,-2.96,0,2.96,5.72])for(let j=0;j<7;j++){
     const z=1.432+j*2.593;
@@ -474,12 +531,6 @@ function shell({box,beam,panel,V}){
     for(const s of sides)box('glow',x+s*.133,3.363,z,.119,.018,1.102,'#fffdf8');
   }
   for(const s of sides){
-    const x=.557*s;
-    b(x,0,18.419,1.115,2.786,.151,frame);
-    panel('daylight',x,.156,18.328,1.018,2.552,pi,'#d3dfdf');
-    box('metal',s*.126,.91,18.255,.04,.509,.056,dark);
-    b(x,1.6,18.31,1.054,.078,.05,frame);
-    b(x,2.236,18.31,1.054,.052,.05,frame);
     for(const z of columnStations){
       b(s*1.117,0,z,.587,3.42,.576,ivory);
       b(s*1.117,0,z,.609,.123,.593,frame);

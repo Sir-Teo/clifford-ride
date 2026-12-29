@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {makeSchoolRoom} from '../school-room.js';
 import {highFoyer} from '../school-high-foyer.js';
 import {secondaryWing} from '../school-ca-link.js';
-import {foyerDoors,doorstep,entering} from '../school-entries.js';
 
 for(const compact of [true,false]){
   test('Secondary corridor trim fits three existing materials, compact='+compact,()=>{
@@ -30,25 +29,16 @@ for(const compact of [true,false]){
     try{room=makeSchoolRoom(secondaryWing,compact)}
     finally{if(previous)globalThis.document=previous;else delete globalThis.document}
     try{
-      const [floor]=room.floors,doors=foyerDoors('high');
+      const [floor]=room.floors;
       for(const [x,z] of [[1.746,-5.159],[1.866,-4.562],[1.889,-1.565],[1.992,-5.727]])
         assert.equal(floor.safe(x,z),false);
       for(let i=0;i<=173;i++)for(const x of [-.62,0,.62])
         assert.ok(floor.safe(x,-.67-.05*i),String(i));
       for(const z of [-6.77,-6.91,-7.05])for(let i=0;i<=60;i++)
         assert.ok(floor.safe(i*.05,z),'CA approach '+i);
-      for(const d of doors){
-        if(d.id==='ca')continue; // The aperture above replaces the door trigger.
-        const {h}=d,dx=Math.sin(h),dz=-Math.cos(h);
-        const p=doorstep(d,d.x?Math.abs(d.x):1.5);
-        for(let i=0;i<48;i++){
-          if(entering(doors,{...p,dx,dz}))break;
-          floor.move(p,dx*.05,dz*.05);
-        }
-        assert.equal(entering(doors,{...p,dx,dz}),d,d.id);
-        const back=doorstep(d);
-        assert.ok(floor.safe(back.x,back.z));
-      }
+      // The science gallery now opens directly opposite CA.
+      for(let i=0;i<=40;i++)for(const z of [-6.77,-6.91,-7.05])
+        assert.ok(floor.safe(-i*.05,z),'east gallery '+i);
     }finally{room.dispose()}
   });
 }

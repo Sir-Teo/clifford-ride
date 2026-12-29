@@ -9,15 +9,15 @@ export const secondaryViews=[
 
 // Both the reading gallery and the festival show these independent T feet,
 // dark end caps, pale wood edges, open shelf and matching steel chair.
-export function studySet(W,shadow,x,z,{seat=.56,desk=true,chair=true}={}){
+export function studySet(W,shadow,x,z,{seat=.56,width=.695,desk=true,chair=true}={}){
   const p=(...args)=>W.box('plain',...args),frame='#bec0b8',edge='#ac8561';
   const leg=(z,w,d,h)=>{
     for(const s of [-1,1]){
       const X=x+s*w;
       shadow(X,z,.065,d,.56);
-      p(X,.01,z,.045,.039,d,frame);
+      p(X,.01,z,.045,.039,d,frame,0,0,0,true);
       for(const a of [-1,1])p(X,.002,z+a*d/2,.05,.052,.046,ink);
-      p(X,.049,z,.036,h-.049,.051,frame);
+      p(X,(h-.002)/2,z,.036,.051,h-.049,frame,0,pi/2,0,true);
     }
   };
   if(desk){
@@ -25,10 +25,10 @@ export function studySet(W,shadow,x,z,{seat=.56,desk=true,chair=true}={}){
     leg(z,.252,.475,.64);
     p(x,.388,z-.033,.488,.023,.026,frame);
     p(x,.594,z,.616,.121,.403,'#c0c2bc');
-    p(x,.603,z+.201,.554,.109,.01,'#444641');
+    W.panel('plain',x,.603,z+.206,.554,.109,0,'#444641');
     p(x,.596,z+.191,.612,.014,.05,steel);
-    p(x,.714,z,.689,.009,.455,'#8e9289');
-    p(x,.723,z,.695,.028,.46,'#edeeee');
+    p(x,.714,z,width-.006,.009,.455,'#8e9289');
+    p(x,.723,z,width,.028,.46,'#edeeee');
   }
   if(!chair)return;
   z+=seat;
@@ -42,7 +42,7 @@ export function studySet(W,shadow,x,z,{seat=.56,desk=true,chair=true}={}){
   p(x,.644,z+.202,.396,.176,.022,edge,0,.114);
   p(x,.644,z+.2,.398,.177,.019,trim,0,.114);
   p(x,.648,z+.213,.391,.168,.004,trim,0,.114);
-  for(const s of [-1,1])p(x+.15*s,.755,z+.233,.012,.012,.006,steel);
+  for(const s of [-1,1])W.panel('plain',x+.15*s,.755,z+.233,.012,.012,0,steel);
 }
 
 // A pleated curtain beside the windows, or behind the side cupboard.
@@ -101,8 +101,8 @@ function openDay(W,p,shadow){
       const y=.927+k*.106,u=v+.007*Math.sin(j*3+k);
       p(x,y,u,.353,.099,.303,k%2?'#33b641':'#39b23a');
       p(x,y+.084,u,.379,.022,.321,'#5ccb45');
-      p(x-.184,y+.039,u,.014,.048,.137,'#197c60');
-      p(x-.195,y+.046,u,.014,.032,.096,'#4193c5');
+      W.panel('plain',x-.178,y+.039,u,.137,.048,-pi/2,'#197c60');
+      W.panel('plain',x-.18,y+.046,u,.096,.032,-pi/2,'#4193c5');
     }
   }
   // Small plastic visitor stools. A narrow top flares to the rubber
@@ -114,7 +114,7 @@ function openDay(W,p,shadow){
     p(x,.454,z,.031,.002,.02,'#194070');
     for(const s of [-1,1]){
       for(const t of [-1,1]){
-        W.beam('plain',W.V(x+s*.153,.008,z+t*.152),W.V(x+s*.124,.429,z+t*.124),.064,.061,blue);
+        W.beam('plain',W.V(x+s*.153,.008,z+t*.152),W.V(x+s*.124,.429,z+t*.124),.064,.061,blue,true);
         p(x+s*.153,.004,z+t*.152,.067,.015,.063,'#173b81');
       }
       for(const h of [.054,.226,.371]){
@@ -127,15 +127,15 @@ function openDay(W,p,shadow){
   for(const [i,u] of [-2.956,-2.43,-1.904,-1.378,.42,.96,1.5,2.04].entries())stool(u,9.276,i);
   for(let i=0;i<2;i++)stool(4.386,3.124+.473*i,i);
   // A potted plant stands behind the seats in the parent row.
-  shadow(-3.638,9.298,.435,.411,.5);
-  W.cyl('plain',-3.638,.005,9.298,.112,.279,'#955434',12,.166);
-  W.cyl('plain',-3.638,.284,9.298,.17,.042,'#bb7745',12);
-  W.cyl('plain',-3.638,.327,9.298,.147,.006,'#635046',12);
-  W.cyl('plain',-3.638,.321,9.298,.019,1.037,'#5e6632',7,.005);
+  shadow(-3.562,9.298,.435,.411,.5);
+  W.cyl('plain',-3.562,.005,9.298,.112,.279,'#955434',12,.166);
+  W.cyl('plain',-3.562,.284,9.298,.17,.042,'#bb7745',12);
+  W.cyl('plain',-3.562,.327,9.298,.147,.006,'#635046',12);
+  W.cyl('plain',-3.562,.321,9.298,.019,1.037,'#5e6632',7,.005);
   for(let j=0;j<26;j++){
     const a=j*2.4,h=.681+j*.027,r=.068+.042*Math.cos(j);
-    const x=-3.638+r*Math.cos(a),z=9.298-r*Math.sin(a);
-    W.beam('plain',W.V(-3.638,h-.117,9.298),W.V(x,h,z),.007,.007,'#556937');
+    const x=-3.562+r*Math.cos(a),z=9.298-r*Math.sin(a);
+    W.beam('plain',W.V(-3.562,h-.117,9.298),W.V(x,h,z),.007,.007,'#556937',true);
     const c=['#396447','#37613f','#52794b'][j%3];
     p(x+.049*Math.cos(a),h+.017,z-.049*Math.sin(a),.128,.008,.061,c,a,0,.29);
     p(x+.146*Math.cos(a),h+.005,z-.146*Math.sin(a),.103,.008,.048,c,a,0,-.64);
@@ -188,7 +188,7 @@ function openDay(W,p,shadow){
   }
   return (x,z,s,variant)=>{
     const dark=variant?'#415f62':'#162338',edge=variant?'#94b6b0':'#d9a838';
-    const X=x+s*.405;
+    const X=x+s*.389;
     shadow(X,z,.193,.283,.37);
     // A folded webbing handle loops over the hook beneath the desktop.
     p(x+s*.336,.651,z,.089,.013,.032,steel);
@@ -216,7 +216,7 @@ function openDay(W,p,shadow){
 
 export function makeSecondary(W){
   const {box,art,panel,plane}=W;
-  const {block:p,shadow}=roomShell(W,9.6,9.6,3.72);
+  const {block:p,shadow}=roomShell(W,9.6,9.6,3.72,{doorway:{z:1.51,width:1.66,height:2.46}});
   const backpack=openDay(W,p,shadow);
   const navy='#244381';
   blueCurtain(W,4.443,.73,.65);
@@ -250,7 +250,7 @@ export function makeSecondary(W){
       for(let k=0;k<5;k++){
         const X=x+(k-2)*.06;
         p(X,y,9.214,.053,.312,.261,j<4?'#ae354a':paint[(j+k)%8]);
-        p(X,y+.085,9.08,.036,.149,.01,pearl);
+        panel('plain',X,y+.085,9.082,.036,.149,pi,pearl);
       }
       p(x,y-.024,9.21,.35,.024,.29,trim);
     }
@@ -258,27 +258,46 @@ export function makeSecondary(W){
 
   // Screen, exposed projector cage and suspended A/C above the book reports.
   // Desk with dark cable ports and a small pile of marking sheets.
-  shadow(-1.9,1.05,1.67,.69);
-  p(-1.9,.031,1.05,1.62,.817,.643,'#d6c4ab');
-  p(-1.9,.848,1.05,1.711,.041,.725,'#e8dcc7');
-  p(-1.9,.07,.721,1.561,.651,.029,'#797169');
+  const front=.809;
+  shadow(-1.9,front,1.67,.69);
+  p(-1.9,.031,front,1.62,.817,.643,'#d6c4ab');
+  p(-1.9,.848,front,1.711,.041,.725,'#e8dcc7');
+  p(-1.9,.07,front-.329,1.561,.651,.029,'#797169');
   for(const x of [-2.47,-1.34]){
-    W.cyl('metal',x,.889,1.215,.036,.004,ink);
-    p(x,.89,.981,.222,.02,.272,navy);
-    for(let i=0;i<4;i++)p(x,.911+i*.004,.995,.217,.004,.266,pearl,.024*(i-2));
+    W.cyl('metal',x,.889,front+.165,.036,.004,ink,10,.036,2);
+    p(x,.89,front-.069,.222,.02,.272,navy);
+    for(let i=0;i<4;i++)p(x,.911+i*.004,front-.055,.217,.004,.266,pearl,.024*(i-2));
   }
-  p(-1.802,.89,1.14,.1,.032,.11,'#a54138');
-  p(-1.92,.891,.975,.22,.009,.011,navy,.13);
+  p(-1.802,.89,front+.09,.1,.032,.11,'#a54138');
+  p(-1.92,.891,front-.075,.22,.009,.011,navy,.13);
   p(0,.906,.035,5.08,1.44,.067,'#316058');
-  // The open day photos show a dark speaker above the end of the
-  // board and silver tracks above and below the sliding leaves.
-  for(const side of [-1,1]){
-    box('metal',0,side===1?2.34:.876,.069,5.132,.045,.056,steel);
-    p(side*2.53,.889,.072,.029,1.475,.042,ink);
-    p(side*2.422,2.424,.124,.287,.354,.2,'#1e2228');
-    for(let j=0;j<8;j++)p(side*2.422,2.479+j*.032,.225,.236,.009,.005,'#31363c');
-    p(side*2.422,2.78,.028,.014,.741,.015,steel);
+  // Two sliding leaves and their brass rails flank the teaching screen.
+  // The right eraser is blue, the one on the left is red (CA 01:02).
+  const brass='#b39a6a';
+  for(const s of [-1,1]){
+    box('metal',0,s===1?2.34:.876,.069,5.132,.05,.083,brass);
+    p(0,s===1?2.33:.922,.112,5.132,.009,.017,ink);
+    p(s*2.53,.889,.074,.029,1.475,.042,brass);
+    p(s*1.914,.927,.103,.82,1.398,.047,'#325f55');
+    for(const x of [1.497,2.326])box('metal',s*x,.923,.135,.027,1.406,.028,brass);
+    p(s*1.497,1.514,.157,.016,.103,.02,ink);
+    p(s*1.497,1.534,.171,.009,.065,.012,steel);
+    p(s*2.418,2.104,.096,.086,.171,.057,ink);
+    p(s*2.418,2.111,.128,.081,.155,.026,s>0?'#4890ca':'#c35156');
+    p(s*2.422,2.424,.124,.287,.354,.2,'#1e2228');
+    for(let j=0;j<8;j++)panel('plain',s*2.422,2.479+j*.032,.226,.236,.009,0,'#31363c');
+    p(s*2.422,2.78,.028,.014,.741,.015,steel);
   }
+  // A shallow tan supply basket and a small green bottle on the desk
+  // in the Grade 8 open class. Keep the aisle clear in front of it.
+  p(-1.884,.891,.696,.405,.015,.211,trim);
+  for(const s of [-1,1]){
+    p(-1.884+s*.196,.903,.696,.012,.084,.211,'#ccb689');
+    for(let j=0;j<5;j++)p(-1.884,.905+j*.018,.696+s*.099,.39,.011,.011,'#ceba95');
+    for(let j=-4;j<=4;j++)p(-1.884+j*.043,.905,.696+s*.099,.007,.082,.011,'#ceba95');
+  }
+  W.cyl('plain',-1.57,.89,.691,.032,.151,'#99c857',10,.029,0);
+  W.cyl('plain',-1.57,1.041,.691,.03,.03,trim,10,.02,2);
   p(0,2.398,.164,3.06,.116,.141,steel);
   p(0,.925,.151,2.94,1.484,.028,ink);
   art('lesson',640,320,(g,w,h)=>{
@@ -296,19 +315,19 @@ export function makeSecondary(W){
   p(0,2.88,3.34,.483,.167,.363,'#545960');
   p(-.131,2.93,3.143,.102,.088,.075,'#101a2a');
   p(-.131,2.946,3.101,.061,.059,.018,'#637990');
-  for(let i=0;i<11;i++)p(-.17+i*.034,2.923,3.531,.018,.074,.026,ink);
+  for(let i=0;i<11;i++)panel('plain',-.17+i*.034,2.923,3.531,.018,.074,0,ink);
   p(0,3.296,6.4,1.21,.424,.97,trim);
   for(let j=0;j<12;j++)p(0,3.27,6.039+j*.066,1.04,.035,.042,steel);
   // A second, higher rail across the window carries the display cards.
   for(let j=0;j<6;j++){
     const z=2.18+.969*j;
     p(4.553,2.542,z,.034,.463,.32,pearl);
-    p(4.532,2.886,z,.012,.066,.238,paint[j]);
-    for(let i=0;i<4;i++)p(4.532,2.61+.063*i,z,.01,.03,.167+.024*((j+i)%3),paint[(j+3)%8]);
+    panel('plain',4.534,2.886,z,.238,.066,-pi/2,paint[j]);
+    for(let i=0;i<4;i++)panel('plain',4.534,2.61+.063*i,z,.167+.024*((j+i)%3),.03,-pi/2,paint[(j+3)%8]);
   }
-  p(-3.777,.025,.278,.608,2.077,.496,'#e4e2d7');
-  p(-3.777,1.745,.536,.509,.282,.022,ink);
-  for(let i=0;i<6;i++)p(-3.777,1.77+i*.044,.562,.491,.022,.036,steel,0,-.4);
+  p(-3.635,.025,.278,.608,2.077,.496,'#e4e2d7');
+  p(-3.635,1.745,.536,.509,.282,.022,ink);
+  for(let i=0;i<6;i++)p(-3.635,1.77+i*.044,.562,.491,.022,.036,steel,0,-.4);
   // Reading folder, handout, pencil case, pen and a few open readers.
   art('pages',384,256,(g,w,h)=>{
     g.fillStyle='#fffbed';g.fillRect(0,0,w,h);
@@ -320,25 +339,27 @@ export function makeSecondary(W){
     }
   });
   for(let row=0;row<5;row++)for(let i=0;i<6;i++){
-    const n=i+6*row,x=(i-2.5)*1.192,z=2.41+1.301*row;
-    studySet(W,shadow,x,z,{seat:.497+.065*Math.cos(n*5)});
+    const n=i+6*row,x=(i-2.5)*1.25,z=2.41+1.301*row;
+    studySet(W,shadow,x,z,{seat:.497+.065*Math.cos(n*5),width:.66});
     // Slim exercise books visible inside the formerly dark cubbies.
     if(n%4!==1)for(let k=0;k<2+n%3;k++){
       const X=x+.072*Math.cos(n*3+k*.28),Z=z+.18+.008*Math.sin(k+n);
       p(X,.611+.021*k,Z,.301,.016,.09,pearl);
-      p(X,.627+.021*k,Z,.304,.004,.094,paint[(n+k)%8]);
+      const c=paint[(n+k)%8];
+      plane('plain',X,.628+.021*k,Z,.304,.094,c);
+      panel('plain',X,.625+.021*k,Z+.046,.304,.005,0,c);
     }
     if((i===0&&row!==0)||(i===5&&row!==2))backpack(x,z,i===5?1:-1,n===11||n===18?1:0);
     if([1,6,9,15,17,20,24,27].includes(n)){
-      const X=x+.287,Z=z-.117;
-      W.cyl('plain',X,.752,Z,.039,.181,n%2?'#c4d7b0':'#d4d8da',12);
-      W.cyl('plain',X,.933,Z,.036,.021,steel,12,.026);
-      W.cyl('plain',X,.954,Z,.031,.029,[navy,'#80b743','#a64042'][n%3],12);
-      p(X,.813,Z-.04,.034,.051,.003,paint[n%8]);
+      const X=x+.281,Z=z-.117;
+      W.cyl('plain',X,.752,Z,.039,.181,n%2?'#c4d7b0':'#d4d8da',12,.039,0);
+      W.cyl('plain',X,.933,Z,.036,.021,steel,12,.026,0);
+      W.cyl('plain',X,.954,Z,.031,.029,[navy,'#80b743','#a64042'][n%3],12,.031,2);
+      panel('plain',X,.813,Z-.041,.034,.051,pi,paint[n%8]);
     }
     if(n===2||n===4)continue;
     p(x+.069,.752,z,.278,.031,.33,'#586abc',.065*Math.sin(n));
-    p(x+.171,.783,z+.129,.048,.002,.032,pearl);
+    plane('plain',x+.171,.784,z+.129,.048,.032,pearl);
     p(x-.197,.754,z-.126,.222,.05,.077,paint[(n*5)%8],.2*Math.cos(n));
     p(x-.195,.804,z-.126,.182,.005,.007,ink,.2*Math.cos(n));
     if(n%3!==2){
@@ -347,4 +368,17 @@ export function makeSecondary(W){
       plane('pages',x+.051,.812,z+.029,.343,.221);
     }else p(x-.124,.755,z,.011,.012,.15,ink,.23);
   }
+}
+
+export function secondaryExit(x,z){
+  // Clear the stools in the parent row before turning into a desk aisle.
+  if(x< -4.18&&z>9.12)return [-4.08,z];
+  if(z>8.765)return [x,8.69];
+  if(z>1.85){
+    const aisle=x< -3?-3.933:x>3?3.906:1.25*Math.round(x/1.25)+.01;
+    return Math.abs(x-aisle)>.054?[aisle,z]:[x,1.61];
+  }
+  // Keep the return line between the teaching desk and the first row.
+  if(x< -4.35&&z<.98)return [-4.19,z];
+  if(z<1.48)return x>3.91?[3.55,z]:[x,1.68];
 }

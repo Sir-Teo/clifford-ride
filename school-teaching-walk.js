@@ -1,6 +1,7 @@
 // The two ends of building 5776 face opposite plazas. Keep each
 // furnished classroom in its original metres and turn the entire group.
 import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
+import {secondaryWalk} from './school-secondary-walk.js';
 import {readingWalk} from './school-reading.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeClassroom,classViews} from './school-classroom.js';
@@ -20,13 +21,13 @@ export function teachingWalk(S,ground,compact,layer){
     [X+sign*u,y+h,Z+sign*v,a+(high?180:0),...rest]);
   const doors=foyerDoors(id),body={y:0};
   const place=(id,doors,exit)=>({id,labels:names(id),outer,body,doors,exit});
-  const reading=!high&&readingWalk(X,y,Z,mount,release,place,body);
-  const foyer=place(id,high?doors:[doors[0]],{x:0,z:.34});
+  const branch=(high?secondaryWalk:readingWalk)(X,y,Z,mount,release,place,body);
+  const foyer=place(id,high?[doors.at(-1)]:[doors[0]],{x:0,z:.34});
   const classroom=place(lesson,[],doors.find(d=>d.id===lesson));
   const stair=high&&place(id,[],{x:0,z:hallDepth+.28});
   const [startX,startZ,bearing]=landings[lesson],a=bearing*Math.PI/180;
   function arrival(d,turn=0,room=lesson){
-    if(reading&&room!==lesson)return reading.arrival(room);
+    if(room!==lesson)return branch.arrival(room);
     const p=d?doorstep(d):doorstep({x:startX,z:startZ,h:a},-1.16);
     return {x:X+sign*p.x,y,z:Z+sign*p.z,h:p.h+turn+angle,dx:0,dz:0};
   }
@@ -47,7 +48,7 @@ export function teachingWalk(S,ground,compact,layer){
   function update(x,z,eye=base+1.6,time,rain){
     const range=(x-X)**2+(z-front)**2,t=(z-front)*sign;
     if(!lamps){
-      if(range>39**2||eye>y+12||t< -1&&!inside(x,z))return;
+      if(eye>y+12||(range>39**2||t< -1)&&!inside(x,z))return;
       if(high)landing=mount(secondaryStair,'Secondary stairs · 中学楼梯',base,front,true);
       else space=mount(makeClassroom,'Upper Elementary · 高年级教学楼',y,Z,true);
       lamps=new Group();
@@ -57,14 +58,14 @@ export function teachingWalk(S,ground,compact,layer){
       }
       (landing||space).group.add(lamps);
     }else if(range>54**2||eye>y+24){
-      release(space);release(landing);if(reading)reading.clear();
+      release(space);release(landing);branch.clear();
       space=landing=lamps=null;
       return;
     }
     // The stair core hides the entire upper floor from the plaza.
     // Build the desks only when the walker arrives at the threshold.
-    if(high&&!space&&t<1.5&&Math.abs(X-x)<9)space=mount(secondaryWing,'Secondary · 中学部',y,Z,false);
-    if(reading)reading.update(x-X,t,time,rain);
+    if(high&&!space&&(t<1.5&&Math.abs(X-x)<9||branch.inside(X-x,Z-z)))space=mount(secondaryWing,'Secondary · 中学部',y,Z,false);
+    branch.update((x-X)*sign,(z-Z)*sign,time,rain);
     const visible=eye<y+9&&(inside(x,z)||t> -1&&Math.abs(x-X)<3+Math.max(0,t)*1.6);
     if(landing){
       landing.group.visible=visible;
@@ -83,6 +84,12 @@ export function teachingWalk(S,ground,compact,layer){
         l.position.set(at,2.93,special?t:-5-k*2.8);
         r.position.set(special?u-1:2.8+(u-2.8)*k,2.93,special?t+3:-14.36+k*Math.min(6,t+12));
       }
+      else if(x>X+2.4){
+        const k=Math.min(1,(x-X-2.4)/4);
+        l.position.set(k*(X-x),rise+2.83,-2.78+k*(Z-z-5.22));
+        r.position.set((1-k)*5.14+k*(X-x+1.34),rise+2.83,-5+k*(Z-z-5.12));
+        l.intensity=r.intensity=33;
+      }
       else{
         // Ease between the stair and classroom lights across the landing.
         const k=Math.min(1,Math.max(0,(-t-5)/3.4));
@@ -95,7 +102,8 @@ export function teachingWalk(S,ground,compact,layer){
   }
   function inside(x,z){
     const u=(x-X)*sign,v=(z-Z)*sign;
-    if(!high)return reading.inside(u,v)||v<=.005&&v>=-18.95&&(v> -10.22?Math.abs(u)<2.41:u> -1.49&&u<7.93);
+    if(branch.inside(u,v))return true;
+    if(!high)return v<=.005&&v>=-18.95&&(v> -10.22?Math.abs(u)<2.41:u> -1.49&&u<7.93);
     if(v>hallDepth+.005||v< -15.25)return false;
     if(v>0)return Math.abs(u)<2.41||u>2.3&&u<7.89&&v>.52&&v<5.48;
     return Math.abs(u)<2.41&&v> -10.22||u>=2.4&&u<12.13&&v< -5.42;
@@ -106,7 +114,7 @@ export function teachingWalk(S,ground,compact,layer){
     if(!inside(p.x,p.z))return;
     body.x=(p.x-X)*sign;body.z=(p.z-Z)*sign;body.h=p.h-angle;
     body.dx=p.dx*sign;body.dz=p.dz*sign;
-    if(reading){const branch=reading.location();if(branch)return branch}
+    const local=branch.location();if(local)return local;
     if(high&&body.z>0){
       const [x,z]=stairsBack(body.x,body.z);
       stair.exit.x=x;stair.exit.z=z;
@@ -121,7 +129,7 @@ export function teachingWalk(S,ground,compact,layer){
     return Math.max(0,Math.min(1,(12-t)/10,(5-Math.abs(x-X))*.5));
   }
   function level(x,z){
-    if(inside(x,z))return high&&z<Z?base+stairY(X-x,z-front):y;
+    if(inside(x,z))return high&&z<Z&&x<X+2.41?base+stairY(X-x,z-front):y;
     if(!high&&z>Z&&z<Z+2.45&&Math.abs(x-X)<1.97){
       const base=ground(x,z)+.116;
       if(z>Z+1.52)return base;
@@ -130,9 +138,9 @@ export function teachingWalk(S,ground,compact,layer){
   }
   function pass(x,z,eye){
     const u=(x-X)*sign,v=(z-Z)*sign,camera=eye!=null;
-    if(reading&&lamps&&v<=-5.66&&v> -32.1&&u> -23&&u<24){
+    if(lamps&&(high?(u< -1.91||u<1.95&&v< -10.28)&&u> -27&&v<6.92&&v> -29.3:v<=-5.66&&v> -32.1&&u> -23&&u<24)){
       if(camera&&(eye<y+.09||eye>y+3.14))return false;
-      const ok=reading.pass(u,v,eye);
+      const ok=branch.pass(u,v,eye);
       if(ok!=null)return ok;
     }
     if(!lamps||v>(high?hallDepth:0)+.69||v< -19.24||u< -2.6||u>(high?12.42:8.12))return;
@@ -158,19 +166,20 @@ export function teachingWalk(S,ground,compact,layer){
       if(space)space.group.visible=depth>4.8||x<X-5.6;
       // Looking diagonally through the CA doorway can reveal the far
       // side of the stair wall even after crossing the burgundy jamb.
-      const show=z<Z+.4||view.intersectsBox(top);
+      const downHall=space&&branch.visible(view,X-x,Z-z,space.group);
+      const show=!downHall&&(z<Z+.4||view.intersectsBox(top));
       for(const o of landing.group.children)if(o.isMesh)o.visible=show;
       // The side wall from the entrance to the first step also clips
       // the view from the far end of the stair. Test the outermost
       // sight line to the opposite jamb before drawing the estate.
-      return depth>5||X-x>2.34&&(depth-.56)*3.37<1.99*(X-x+1.03)||!view.intersectsBox(opening);
+      return downHall||depth>5||X-x>2.34&&(depth-.56)*3.37<1.99*(X-x+1.03)||!view.intersectsBox(opening);
     }
-    if(reading.visible(view,x-X,z-Z,space.group)||!view.intersectsBox(opening))return true;
+    if(branch.visible(view,x-X,z-Z,space.group)||!view.intersectsBox(opening))return true;
     return depth>10.68&&Math.abs(x-X)*10.2>.77*depth+1.08*(depth-10.2);
   }
   function restore(){
-    if(landing||reading&&space)for(const o of (landing||space).group.children)if(o.isMesh)o.visible=true;
+    if(landing||space)for(const o of (landing||space).group.children)if(o.isMesh)o.visible=true;
   }
-  return {update,location,arrival,inside,cover,level,pass,shots,branches:reading?.shots,enclosed,restore,layer,
+  return {update,location,arrival,inside,cover,level,pass,shots,branches:branch.shots,enclosed,restore,layer,
     depth:z=>(front-z)*sign};
 }

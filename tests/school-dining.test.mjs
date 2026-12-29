@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {makeDining,diningViews} from '../school-dining.js';
+import {makeDining,diningViews,diningExit} from '../school-dining.js';
 import {walkingStart} from '../school-walk.js';
 
 function build(compact){
@@ -23,9 +23,21 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<=34314);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<32000);
     const atlas=meshes.find(m=>m.material.map?.image.labels?.join('').includes('文明用餐'));
     assert.ok(atlas&&atlas.material.map.image.labels.includes('牛奶'));
+    assert.ok(atlas.material.map.image.labels.join('').includes('按需取餐'));
+    const {width,height}=atlas.material.map.image;
+    assert.ok(width*height<=(compact?512*384:768*576));
+    // Scan across the actual opening, including the strip where the
+    // skirting used to block the walk. The hall owns the door frame.
+    const ray=(x,y)=>new Raycaster(new Vector3(x,y,18.91),new Vector3(0,0,-1),0,.9)
+      .intersectObjects(meshes,false);
+    for(const y of [.07,1.51,2.45]){
+      for(const x of [-.87,0,.87])assert.equal(ray(x,y).length,0);
+      for(const x of [-.89,.89])assert.ok(ray(x,y).length);
+    }
+    assert.ok(ray(0,2.47).length);
 
     // Sightlines in the 852 × 480 frame at 03:42. The near table corner,
     // the first steel cup and a hanging blue fixture fall in distinct rows.
@@ -87,5 +99,19 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
       for(const s of [-1,0,1])assert.ok(!f.safe(x+.58*s,z));
     }
     assert.ok(!f.safe(-7.39,10.72)&&!f.safe(-7,4.32));
+
+    // The door is behind the last pair of columns. Follow each compass
+    // bearing without relying on wall sliding to steer around the chairs.
+    for(const [x,,z] of [...diningViews,[-3.65,0,5],[3.65,0,11],[-6.18,0,14],[6.41,0,4]]){
+      let a=x,b=z;
+      for(let j=0;j<540&&b<18.16;j++){
+        const [u,v]=diningExit(a,b)??[0,18.92];
+        const n=.066/Math.hypot(u-a,v-b);
+        a+=(u-a)*n;b+=(v-b)*n;
+        assert.ok(f.safe(a,b),'dining exit route from '+[x,z]+' at '+[a,b]);
+      }
+      assert.ok(b>=18.16&&Math.abs(a)<.56);
+      assert.equal(diningExit(a,b),undefined);
+    }
   }finally{dispose()}
 });

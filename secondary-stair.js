@@ -39,7 +39,7 @@ export function stairPitch(x,z,h){
 export function stairsBack(x,z){
   const d=hallDepth-z;
   if(d<2.55)return [0,hallDepth+.28];
-  if(d<4.89){
+  if(d<4.52){
     if(x>1.41)return [0,hallDepth-3.77];
     return [0,hallDepth+.28];
   }

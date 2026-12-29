@@ -48,8 +48,7 @@ function satchel({box,plane},x,z,cloth,trim){
 
 // Fold each two-sided blade over its midrib. The stems and pot are the
 // only boxes and cylinders. Keep the CA door's approach clear.
-function broadleaf({box,cyl,buf,lin}){
-  const x=1.746,z=-5.159;
+export function broadleaf({box,cyl,buf,lin},x=1.746,z=-5.159){
   cyl('plain',x,.009,z,.222,.003,'#998e80',10);
   cyl('plain',x,.012,z,.166,.357,'#ac6145',10,.225);
   cyl('plain',x,.345,z,.238,.058,'#d19169',10);

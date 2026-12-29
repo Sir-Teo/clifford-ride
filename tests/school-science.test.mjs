@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {DoubleSide,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeScience,scienceExit,scienceViews} from '../school-science.js';
+import {makeSchoolRoom} from '../school-room.js';
+
+function exhibit(compact){
+  const before=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  try{
+    return makeSchoolRoom(W=>{
+      makeScience(W);
+      // Include a metre of hall floor beyond the rear opening.
+      W.plane('plain',-1.83,.01,6.62,1.7,1);
+    },compact);
+  }finally{if(before)globalThis.document=before;else delete globalThis.document}
+}
+
+for(const compact of [true,false])test('Science Lab passage, medals and exit bearings, compact='+compact,()=>{
+  const room=exhibit(compact);
+  try{
+    const [floor]=room.floors,meshes=room.scene.children.filter(o=>o.isMesh);
+    for(const m of meshes)m.material.side=DoubleSide;
+    for(const d of [-1,1]){
+      const ray=(x,y)=>new Raycaster(new Vector3(x,y,6.2-.44*d),new Vector3(0,0,d))
+        .intersectObjects(meshes,false)[0]?.distance??Infinity;
+      for(const x of [-2.67,-1.83,-.99])for(const y of [.12,1.6,2.39])assert.ok(ray(x,y)>.86);
+      for(const [x,y] of [[-2.71,1.6],[-.95,1.6],[-1.83,2.43]])assert.ok(ray(x,y)<.48);
+    }
+    // The two trailing camera offsets must clear the glass doors and
+    // their pull handles in either direction as well as the outer jambs.
+    for(let z=-1.9;z<6.77;z+=.02){
+      assert.ok(floor.safe(-1.83,z),'walking at '+z);
+      for(const x of [-2.19,-1.47])assert.ok(floor.safe(x,z,true),'camera at '+[x,z]);
+    }
+    assert.equal(scienceViews.length,13);
+    const starts=scienceViews.map(([x,,z])=>{
+      assert.ok(floor.safe(x,z)&&floor.safe(x,z,true),'obstructed view at '+[x,z]);
+      return floor.start(x,z);
+    });
+    // Exercise the bench ends, centre aisle and space behind the bridge.
+    for(const [x,z] of [[-4,-1.12],[-2.56,-3.62],[3.925,-6.194],[1.35,-6.14],[1.35,-1.81],[-3.87,5.65]]){
+      assert.ok(floor.safe(x,z));
+      starts.push({x,z});
+    }
+    for(let {x,z} of starts){
+      for(let i=0;i<600&&z<6.42;i++){
+        const [u,v]=scienceExit(x,z)??[-1.83,6.54],a=Math.atan2(u-x,z-v);
+        x+=.056*Math.sin(a);z-=.056*Math.cos(a);
+        assert.ok(floor.safe(x,z),'blocked at '+[x,z]);
+      }
+      assert.ok(z>=6.42&&Math.abs(x+1.83)<.5,'exit bearing at '+[x,z]);
+    }
+    let medals=0,pixels=0,triangles=0;
+    for(const m of meshes){
+      const image=m.material.map?.image,pos=m.geometry.attributes.position;
+      if(image)pixels+=image.width*image.height;
+      if(image?.width===896&&image.height===480)
+        for(let i=0;i<pos.count;i++)if(Math.abs(pos.getX(i)-4.186)<.0001)medals++;
+      triangles+=m.geometry.index.count/3;
+    }
+    assert.equal(medals,26*4);
+    assert.ok(meshes.length<=14&&pixels<=(compact?2179840:2671360));
+    assert.ok(triangles<=(compact?27300:28000));
+  }finally{room.dispose()}
+});

@@ -5,6 +5,7 @@ import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
 import {readingDoors,hallMouth} from './school-reading-hall.js';
 import {reading,upperFoyer} from './school-upper-foyer.js';
+import {studyDoors} from './school-secondary-hall.js';
 import {highFoyer} from './school-high-foyer.js';
 import {gymDoorZ} from './school-apron.js';
 import {sportsFoyer} from './school-sports-foyer.js';
@@ -19,7 +20,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},
@@ -31,6 +32,7 @@ export const entrances=[
   {id:'cafeteria',x:345.45,z:46,h:east}
 ];
 export function foyerDoors(id){
+  if(id==='high')return [...studyDoors,{id:'ca',x:2.195,z:hallMouth,h:east}];
   if(id==='upper')return [{id:'classroom',x:0,z:-9.89,h:0},...readingDoors];
   return foyers[id].slice(2).map((id,i)=>i?
     {id,x:(i%2?-1:1)*2.195,z:i<=2?-3.13:-6.91,h:i%2?west:east}:
@@ -63,7 +65,7 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
   // Reduce notice lettering first so that the art on tablets, books
   // and classroom walls retains its resolution across the whole wing.
   const scale=doors.some(d=>d.id==='classroom')?(W.compact?.625:.8125):
-    W.compact&&doors.some(d=>d.id==='ca')?.75:1;
+    doors.some(d=>d.id==='ca'||d.id==='dining')?(W.compact?.75:.8125):1;
   art('doorLabels',512*scale,128*count*scale,g=>{
     if(scale!==1)g.scale(scale,scale);
     for(const [i,d] of doors.entries()){
@@ -124,6 +126,13 @@ export function makeFoyer(W,id){
         label:west?[en+' →',zh+' →']:['← '+en,'← '+zh]};
     }
   }
+  if(id==='high'){
+    // The four subject plates are now on the actual door heads.
+    doors.splice(0,4,
+      {id:'science',x:-2.27,z:-3.13,h:west,y:1.61,label:['Science and optics  →','科学实验室 · 物理实验室  →']},
+      {id:'dining',x:-2.27,z:-3.13,h:west,y:1.095,label:['Classroom and dining  →','中学课室 · 餐厅  →']},
+      {id:'secondary',x:0,z:-9.9,h:0,y:1.49,label:['←  2F   /   CA  →','←  科创长廊   /   CA  →']});
+  }
   // The west foyer runs back far enough to keep the studio windows
   // within the surveyed wall. The last rug sits behind the open pair.
   const extra=id==='sports'?3.45:0,mid=-5+extra/2;
@@ -150,7 +159,7 @@ export function makeFoyer(W,id){
     // The CA classroom shares the last bays of the east wall. The
     // studio mirror has its own backing behind the sports hall wall.
     const shared=id==='high'&&s===1,dance=extra&&s===1;
-    const upper=id==='upper';
+    const upper=id==='upper'||id==='high'&&s<0;
     const gap=shared?.58:dance?.742:extra?.895:upper?.878:0,at=extra&&s<0?-3.13:hallMouth;
     if(upper){
       b(x,2.48,at,.12,.85,gap*2,cream);

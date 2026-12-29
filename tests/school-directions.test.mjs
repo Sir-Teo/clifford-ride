@@ -26,15 +26,19 @@ test('both language prompts lead to all 15 real lobby rooms and 15 ground-level 
   }
 });
 
-test('heading selects a door across the lobby, then directs a turn near the side mats',()=>{
-  const room={id:'high',doors:foyerDoors('high')};
+test('Secondary directions distinguish the gallery from the opposite CA classroom',()=>{
+  const room={id:'high',doors:foyerDoors('high').filter(d=>d.id==='ca')};
   const body=Object.freeze({x:0,z:-6.91,h:Math.PI/2});
   assert.equal(directions(room,body,false),'Ahead · CA high school classroom · 2 m');
-  assert.equal(directions(room,{...body,h:-Math.PI/2},true),'前方 · 运动会餐厅 · 2 米');
-  assert.equal(directions(room,{...body,h:0},false),'Ahead · Secondary classroom · 3 m');
-  assert.equal(directions(room,{...body,h:0,x:-1.62},false),'Left · Sports day dining hall');
+  assert.equal(directions(room,{...body,h:-Math.PI/2},true),'前方 · 科创长廊');
+  assert.equal(directions(room,{...body,h:0},false),'Gallery left · CA right');
+  assert.equal(directions(room,{...body,h:0,x:-1.62},false),'Left · Science gallery');
   assert.equal(directions(room,{...body,h:2*Math.PI,x:1.62},true),'右侧 · 中美班教室');
   assert.equal(directions(room,{...body,x:-1.62},false),'Ahead · CA high school classroom · 4 m');
+  const gallery={id:'high',studies:true,doors:foyerDoors('high').slice(0,4)};
+  assert.equal(directions(gallery,{...body,x:-6.32,h:0},false),'Ahead · Secondary classroom · 4 m');
+  assert.equal(directions(gallery,{...body,x:-18.82,h:0},true),'前方 · 运动会餐厅 · 4 米');
+  assert.equal(directions(gallery,{...body,x:-13},false),'Ahead · Stairs and CA classroom');
 });
 
 test('studio entrances face the rotating walker on the gallery side of the doors',()=>{
