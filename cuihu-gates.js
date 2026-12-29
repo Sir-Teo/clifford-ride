@@ -4,6 +4,7 @@
 import {CylinderGeometry} from './lib/three.module.min.js';
 import {collegeRoad} from './college-road.js';
 import {clippedHedge} from './street-hedge.js';
+import {vergeSprays} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
 import {discs} from './college-gates.js';
 
@@ -104,6 +105,7 @@ function verges(W,items){
       const x=s<0?230.774:i===4?245.646:246.018;
       const width=s<0?.73:i===4?.35:.475;
       clippedHedge(W,()=>x,a,b,width,.596,[.628,.897,.446]);
+      vergeSprays(W,x,a,b,width,.596,-s);
       W.solid(x,(a+b)/2,width,b-a);
       for(let z=a+2;z<b-1;z+=6.135)
         items.push({x:x+(s<0?-1.161:.016),z,k:1,s:.89+.096*Math.cos(z),azimuth:z*.23});

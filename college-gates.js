@@ -3,6 +3,7 @@
 import {CylinderGeometry} from './lib/three.module.min.js';
 import {straightAhead,speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
+import {gardenBorder} from './xueyuan-planting.js';
 import {gardenGates} from './college-road.js';
 
 const ivory='#f4f1e5',yellow='#efb50d',red='#b73231',green='#2d5747',steel='#a6aeb0',ink='#263235';
@@ -103,7 +104,7 @@ export function wireHedge(W,x,Z,end){
   const {ground,cyl,beam,V,solid,buf}=W;
   const count=Math.round((end-Z)/2),span=(end-Z)/count;
   const c=W.lin('#53785c'),B=buf(W.mats?.clubMesh?'clubMesh':'rail',x,Z);
-  clippedHedge(W,()=>x+.51,Z,end,.956,.726,row);
+  gardenBorder(W,x,Z,end);
   for(let i=0;i<=count;i++){
     const z=Z+span*i,y=ground(x,z),h=ground(x,z+span);
     cyl('metal',x,y-.11,z,.043,2.14,green,7);

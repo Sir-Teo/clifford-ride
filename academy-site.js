@@ -74,7 +74,7 @@ export function academyWall(id,a,b){
     case 5773:return Math.min(z,Z)<-351;
     case 5774:return z===-327&&Z===-327;
     case 5775:return x===X&&(x===338.5||x===396.5)||z===Z&&(z===-279.5||z===-336);
-    case 5776:return Math.min(x,X)>=296.6&&Math.max(x,X)<=317.6&&
+    case 5776:return Math.max(z,Z)<=-284||Math.min(x,X)>=296.6&&Math.max(x,X)<=317.6&&
       Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||Math.abs(Z-z)>5.9&&
       (Math.max(x,X)<280||Math.min(x,X)>333);
     case 5777:return Math.max(x,X)<=342;
@@ -85,6 +85,11 @@ export function academyWall(id,a,b){
 }
 
 export const academyRect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
+// The forecourt narrows between two planted islands towards the recess
+// on the north side of Upper Elementary. Half-width relative to x=306.75.
+export function approachWidth(z){
+  return z< -309||z> -284?0:Math.min(24.25,3.68+.118*Math.max(0,-z-293)**2);
+}
 export const poolWalls=[[342.2,-265.7,0,3.41,18],[342.2,-204.32,3.52,0,10]];
 export const poolTrees=poolWalls.flatMap(([x,z,dx,dz,n])=>
   Array.from({length:n},(_,i)=>({x:x+(i+.5)*dx-(dz?1.36:0),
@@ -98,6 +103,9 @@ export const academyMap={
 
 export function academyBlocked({x,z,k},west){
   if(k>2||x<253||x>400||z< -400||z>64)return false;
+  const approach=approachWidth(z);
+  if(approach&&Math.abs(x-306.75)<approach+.58)return true;
+  if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
   return (x>345&&x<379&&z> -199.3&&z< -183.9)||
     (x>340.9&&x<390&&z> -269&&z< -200)||
@@ -114,6 +122,9 @@ export function westWalkLift(x,z,g){
   return .059*(1-v)+(lowerWestY-g(x,z))*v;
 }
 export function academyLift(x,z,g,base,poolWingBase,west){
+  if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
+  if(z>=-326&&z<=-289.5&&x>=331&&x<=338.5)return .045;
+  if(x>=345.4&&x<=379&&z> -200.5&&z<=-194)return .071;
   if(x>=246.8&&x<=264&&Math.abs(z-walkAxis(x))<=1.74)return x<254.16?.122:.116;
   if(west&&x>=256&&x<=278){
     if(x>=257.5&&x<=272.5&&z>=-286&&z<=-202)return upperWestY-g(x,z);

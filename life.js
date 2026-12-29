@@ -1,3 +1,4 @@
+import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
 import {onEntry,entryLane} from './qingyi-entry.js';
@@ -74,7 +75,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     return 0;
   };
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
-  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  const campus=W.D?.academy?campusWalkers(W.ground,kc):[];
+  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT+campus.length,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // Moving and parked scooters share a scan, but only moving instances
   // need brake and wheel attributes and a stable plate across draw slots.
   const body=scoot.scoot[0],geometry=new T.BufferGeometry(),moving=scoot.scootM.clone();
@@ -144,7 +146,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const dress=P=>{
     folk=P;
     const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
-    for(const o of all){
+    for(const o of all.concat(campus)){
       const L=o.s<.8&&A[2].length?A[2]:A[o.w];
       o.who=L[(L.k=(L.k||0)+1)%L.length];
       o.gait=walkProfile(o.who.step,P.clips.walk[1]);
@@ -167,6 +169,23 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):run('walk',o.gone);
   };
+  // The grounds share draw calls, animated models and shadow casters
+  // with the existing crowd, without entering the road traffic pool.
+  function drawPerson(o,cnt,size,x,z){
+      const K=kinds[o.w],c=cnt[o.w]++;
+      if(folk){
+        const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
+        if(n>=l.iF.count)return;
+        const [from,to,blend,sole=0]=frame(o,o.am);
+        p0.y-=sole*size;
+        l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
+        l.iF.setXYZ(n,from,to,blend);
+        l.m.count=n+1;
+        return;
+      }
+      K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
+      K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])
+  }
   return{people:all,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
@@ -305,19 +324,33 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         helmets.setColorAt(sc,o.shell);
         sc++;
       }
-      const K=kinds[o.w],c=cnt[o.w]++;
-      if(folk){
-        const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
-        if(n>=l.iF.count)continue;
-        const [from,to,blend,sole=0]=frame(o,o.am);
-        p0.y-=sole*size;
-        l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
-        l.iF.setXYZ(n,from,to,blend);
-        l.m.count=n+1;
-        continue;
+      drawPerson(o,cnt,size,x,z);
+    }
+    if(x>161&&x<470&&z> -684&&z<13)for(const o of campus){
+      const path=o.path;
+      if(night&&o.i%3||water>.5&&path.deck)continue;
+      positionOnPath(path,time.value,o);
+      const D=Math.hypot(x-o.x,z-o.z);
+      if(D>(compact?65:98))continue;
+      const y=path.deck?o.deck:surf(o.x,o.z);
+      if(view){
+        bounds.center.set(o.x,y+1,o.z);
+        if(!view.intersectsSphere(bounds))continue;
       }
-      K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
-      K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])}
+      // Ease towards the inside of the lane when passing the player.
+      const side=(x-o.x)*Math.cos(o.h)-(z-o.z)*Math.sin(o.h);
+      const avoid=Math.max(0,Math.min(1,(2-D)/1.15));
+      if(!avoid)o.side=0;
+      else if(!o.side)o.side=side>0?-1:1;
+      const offset=avoid*(o.side||0)*(path.r<1?.4:.68);
+      p0.set(o.x+offset*Math.cos(o.h),y,o.z-offset*Math.sin(o.h));
+      q0.setFromAxisAngle(UP,o.h);
+      const travel=time.value*path.speed;
+      o.ph=travel/o.s*4.6+o.i;
+      o.am=1;
+      if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
+      drawPerson(o,cnt,folk?o.S:o.s,x,z);
+    }
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(folk)for(let j=0;j<gs.length;j++){
       const g=gs[j],D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);

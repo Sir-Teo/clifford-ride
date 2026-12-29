@@ -66,7 +66,7 @@ import {makeOfficeFountain} from './office-fountain.js';
 import {makeOfficeLink} from './office-link.js';
 import {makeOfficeGardens} from './office-gardens.js';
 import {makeAcademyTheatre} from './academy-theatre.js';
-import {makeAcademyHall} from './academy-hall.js';
+import {makeAcademyHall,academyBlock} from './academy-hall.js';
 import {academyWest} from './academy-west.js';
 import {academyEntrance} from './academy-entrance.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
@@ -510,7 +510,27 @@ function gymFront(){
   solid(x,z-.88,f.L,1.76);
 }
 
+// Both profiles use the same theatre outline and the same three-step
+// entrances to the oval. Dormitory bays reference numbered survey edges.
+// Restore that winding after checking the exported ring in compact mode.
+function schoolGarden(site){
+  const block=i=>tops.find(t=>t.academy===i);
+  const theatre=block(5777);
+  if(theatre)makeAcademyTheatre(site,theatre);
+  for(const i of [765,766]){
+    let t=block(i);
+    if(!t)continue;
+    if(site.compact){
+      if(!academyBlock(t,W.D))continue;
+      t={...t,p:W.pts(W.D.buildings[i][4])};
+    }
+    if(!site.compact||site.mats.tile)makeDormRoofs(site,t);
+    makeDormFacades(site,t);
+  }
+}
+
 function cliffordSchool(site,sports){
+  site={...site,canopyLamps};
   academyEntrance(site,schoolGatehouses);
   const {north,south,depth}=schoolGatehouses;
   // The concertina gate and two short returns join these runs.
@@ -547,12 +567,7 @@ function cliffordSchool(site,sports){
     makeInternationalWing(site,block(5775));
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
-    makeAcademyTheatre(site,block(5777));
-    for(const i of [765,766]){
-      const t=block(i);
-      makeDormRoofs(site,t);
-      makeDormFacades(site,t);
-    }
+    schoolGarden(site);
     lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site),...makeDormCourt(site));
     academyWest(site);
   }else{
@@ -1203,6 +1218,7 @@ export function compactLandmarks(scene){
     const lower=tops.find(t=>t.academy===767);
     if(lower)makeLowerCourt(campus,lower);
     academyEntrance(campus,schoolGatehouses);
+    schoolGarden(campus);
     lakeItems.push(...makeAcademyPlaza(campus),...makeDormCourt({...campus,patch:school.patch}));
     academyWest(campus);
   }

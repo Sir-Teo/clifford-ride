@@ -1,4 +1,5 @@
 import {poolWalls,poolTrees} from './academy-site.js';
+import {walkingJoints} from './academy-paving.js';
 // The long white strip in the overhead view is an open spectator stand.
 // Its exposed stairs, low end walls and turquoise railings are visible
 // in the two reciprocal pool photographs linked in docs/academy.md.
@@ -216,7 +217,7 @@ function poolEquipment(W,y){
 
 export function makeSchoolPool(W){
   const y=poolY(W.ground);
-  W.patch(341.5,-268.5,389,-200.5,16,(g,w,d)=>{
+  const deck=W.patch(341.5,-268.5,389,-200.5,16,(g,w,d)=>{
     g.fillStyle='#bcb3a7';g.fillRect(0,0,w,d);
     for(const x of [0,4.55,29.1]){
       const breadth=x===0?4.55:x===4.55?24.55:5.05;
@@ -225,9 +226,12 @@ export function makeSchoolPool(W){
         g.fillRect(x,j*2.75,breadth,1.36);
       }
     }
-    g.fillStyle='rgba(87,74,69,.55)';
-    for(let x=0;x<w;x+=.275)g.fillRect(x,0,.023,d);
-    for(let z=0;z<d;z+=.275)g.fillRect(0,z,w,.023);
+    // Soft shade along the base of the stand and each end of the pool.
+    for(let i=0;i<6;i++){
+      g.fillStyle='#5a422417';
+      g.fillRect(33.37-i*.15,11,1.15+i*.15,42);
+      for(const z of [6.66,58.08])g.fillRect(4.07,z-i*.048,25.46,.28+i*.095);
+    }
     g.fillStyle='#7ca3b1';
     g.fillRect(X-341.5-.66,Z+268.5-.634,26.32,51.268);
     for(const x of [3,30.45])for(let z=5.8;z<59;z+=.13){
@@ -237,6 +241,7 @@ export function makeSchoolPool(W){
     // centimetres under the coping to avoid paving over distant lanes.
     g.clearRect(X-341.5-.1,Z+268.5-.1,25.2,50.2);
   },.079);
+  walkingJoints(deck,47.5,68,.275,.275);
   competitionPool(W,y);bleachers(W,y);poolEquipment(W,y);
   for(const [x,z,dx,dz,n]of poolWalls){
     for(let i=0;i<=n;i++){

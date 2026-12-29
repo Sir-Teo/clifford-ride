@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {campusLayout} from '../campus-layout.js';
-import {academyModel,academyWall,academyMap,academyBlocked,academyLift,poolTrees,poolWalls} from '../academy-site.js';
+import {academyModel,academyWall,academyMap,academyBlocked,academyLift,poolTrees,poolWalls,approachWidth} from '../academy-site.js';
+import {walkingJoints} from '../academy-paving.js';
 import {makeAcademyHall,academyBlock} from '../academy-hall.js';
 import {makeSchoolPool} from '../school-pool.js';
 import {ShapeUtils,Vector2} from '../lib/three.module.min.js';
@@ -398,7 +399,7 @@ test('each starting block has a mounted grip and a lane number on both sides',()
 });
 
 test('the school accepts either surveyed winding, retaining altered shells',()=>{
-  for(const i of [5773,5774,5775,5776,5778,5779]){
+  for(const i of [765,766,5773,5774,5775,5776,5778,5779]){
     const t=top(i);
     assert.ok(academyBlock(t,current));
     assert.ok(academyBlock({...t,p:t.p.slice().reverse()},current));
@@ -406,6 +407,40 @@ test('the school accepts either surveyed winding, retaining altered shells',()=>
     assert.ok(!academyBlock({...t,floors:t.floors+1},current));
     assert.ok(!academyBlock(t,before));
   }
+});
+
+test('the north classroom walk narrows between the wings and stays clear of scattered trees',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  const bays=f.planes.filter(([m,a,b,c,d,n])=>m==='foyer'&&n[2]<-.9&&
+    a[2]<-286&&a[2]>-293&&a[0]>279&&a[0]<334);
+  assert.equal(bays.length,60);
+  assert.equal(new Set(bays.map(([,a])=>a[1])).size,6);
+  assert.ok(f.patches.some(([x,z,X,Z,y])=>x===281&&z===-309&&X===331&&Z===-284&&y===.045));
+  for(const z of [-309,-303,-298,-292,-286]){
+    assert.equal(academyLift(306.75,z,W.ground),.045);
+    assert.ok(academyBlocked({x:306.75,z,k:0}));
+  }
+  assert.ok(approachWidth(-305)>approachWidth(-297));
+  assert.equal(academyLift(355.8,-198.6,W.ground),.071);
+});
+
+test('paving shares one program but keeps separate joint dimensions and pre-existing paint',()=>{
+  function surface(staggered,width){
+    const material={customProgramCacheKey:()=> 'paint',onBeforeCompile(shader){shader.uniforms.paint={value:1}}};
+    walkingJoints({material},width,20,.4,.5,staggered);
+    const shader={uniforms:{},fragmentShader:'#include <color_fragment>'};
+    material.onBeforeCompile(shader);
+    assert.equal(shader.uniforms.paint.value,1);
+    assert.match(shader.fragmentShader,/uniform vec3 schoolCourses/);
+    assert.match(shader.fragmentShader,/#include <color_fragment>/);
+    return [material.customProgramCacheKey(),shader.uniforms.schoolCourses.value];
+  }
+  const [key,a]=surface(false,40),[other,b]=surface(true,20);
+  assert.equal(key,other);
+  assert.notEqual(key,'paint');
+  assert.deepEqual(a,[100,40,0]);
+  assert.deepEqual(b,[50,40,.5]);
 });
 
 test('the western ramp rises to the adjacent door and clears two handrails',()=>{

@@ -4,10 +4,28 @@ const X=307.65,Z=-152.45,TAU=Math.PI*2;
 export function clippedLawns({buf,ground,lin}){
   const turf=buf('hedge',X,Z),rim=buf('plain',X,Z);
   const at=([x,z],h)=>[x,ground(x,z)+h,z];
-  const up=[0,1,0],cover=[.47,.77,.52],edge=lin('#bab3a7');
+  const up=[0,1,0],cover=[.69,.82,.43];
+  const edges=['#b1a896','#bdb7a7','#b6afa1','#c2bbad','#b2ada0'].map(c=>lin(c));
+  // Subtle bands of warmer and cooler green, darker along the raised
+  // coping and at the canopy. Use vertex tint, not a second ground map.
+  const green=([x,,z])=>.907+.074*Math.sin(1.32*x+.071*z)+.055*Math.cos(z*1.73+x*.21)
+    +.034*Math.sin(3.88*z+1.776*x);
   // Wrapped turf coordinates avoid a single magnified leaf pattern.
   function fill(p,shade){
-    turf.quad(...p,up,p.map(([x,,z])=>[x*.68,z*.68]),cover,undefined,shade);
+    turf.quad(...p,up,p.map(([x,,z])=>[x*.87,z*.87]),cover,undefined,p.map((v,i)=>green(v)*shade[i]));
+  }
+  function coping(u,v){
+    const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz),n=[-dz/L,0,dx/L];
+    const pieces=Math.max(1,Math.round(L/.93));
+    const q=(t,k,h)=>at([u[0]+dx*t+n[0]*k,u[1]+dz*t+n[2]*k],h);
+    for(let i=0;i<pieces;i++){
+      const a=(i+.009)/pieces,b=(i+.991)/pieces;
+      const col=edges[Math.abs(Math.floor(17*u[0]+9*u[1])+i)%5];
+      for(const [h,H,w,W,N] of [[.08,.251,-.064,-.064,n.map(t=>-t)],[.251,.251,-.064,.064,up],[.251,.08,.064,.064,n]]){
+        rim.quad(q(a,w,h),q(b,w,h),q(b,W,H),q(a,W,H),N,[[0,0],[L,0],[L,.16],[0,.16]],
+          col,undefined,[h<.1?.25:1,h<.1?.25:1,H<.1?.25:1,H<.1?.25:1]);
+      }
+    }
   }
   for(const a of [-1,1])for(const b of [-1,1]){
     for(let j=0;j<24;j++){
@@ -15,23 +33,23 @@ export function clippedLawns({buf,ground,lin}){
         const t=Math.asin(w/r),k=t+i*(Math.PI/2-2*t)/24;
         return [X+a*Math.cos(k)*r,Z+b*Math.sin(k)*r];
       };
-      const bed=i=>[p(i,7.51,3.27),p(i,20.36,3.27)];
-      const l=bed(j),r=bed(j+1);
-      fill([l[0],r[0],r[1],l[1]].map(v=>at(v,.231)),[.96,.96,.71,.71]);
-      for(const [u,v] of [[l[0],r[0]],[l[1],r[1]],...(j?[]:[[l[0],l[1]]]),...(j<23?[]:[[r[0],r[1]]])]){
-        const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz),n=[-dz/L,0,dx/L];
-        const q=(p,k,h)=>at([p[0]+n[0]*k,p[1]+n[2]*k],h);
-        for(const [h,H,w,W,N] of [[.08,.251,-.064,-.064,n.map(t=>-t)],[.251,.251,-.064,.064,up],[.251,.08,.064,.064,n]]){
-          rim.quad(q(u,w,h),q(v,w,h),q(v,W,H),q(u,W,H),N,[[0,0],[L,0],[L,.16],[0,.16]],
-            edge,undefined,[h<.1?.25:1,h<.1?.25:1,H<.1?.25:1,H<.1?.25:1]);
-        }
+      const bed=(i,t)=>p(i,7.51+12.85*t,3.27);
+      const divisions=[0,.022,.13,.25,.375,.5,.625,.75,.87,.978,1];
+      const shade=(i,r)=>(i===0||i===24?.62:1)*(r===0||r===1?.67:1.04-.29*r*r);
+      for(let k=1;k<divisions.length;k++){
+        const l=divisions[k-1],r=divisions[k];
+        const ix=[[j,l],[j+1,l],[j+1,r],[j,r]];
+        fill(ix.map(q=>at(bed(...q),.231)),ix.map(q=>shade(...q)));
       }
+      for(const t of [0,1])coping(bed(j,t),bed(j+1,t));
+      if(!j||j===23){const i=j?24:0;coping(bed(i,0),bed(i,1))}
     }
   }
   const y=ground(X,Z)+.287;
   const pt=(i,r)=>[X+r*Math.cos(TAU*i/80),y,Z+r*Math.sin(TAU*i/80)];
   for(let i=0;i<80;i++){
-    fill([pt(i,.8),pt(i,3.05),pt(i+1,3.05),pt(i+1,.8)],[1,.88,.88,1]);
+    fill([pt(i,.8),pt(i,2.85),pt(i+1,2.85),pt(i+1,.8)],[1,1,1,1]);
+    fill([pt(i,2.85),pt(i,3.05),pt(i+1,3.05),pt(i+1,2.85)],[1,.65,.65,1]);
     if(!(i%2))fill([[X,y,Z],pt(i,.8),pt(i+1,.8),pt(i+2,.8)],[1,1,1,1]);
   }
 }
@@ -105,6 +123,11 @@ export function jointLines(mesh){
       vec2 court=vMapUv*vec2(88.,-65.)+vec2(-53.65,27.45);
       float r=length(court), course=floor((7.09-r)/.217);
       vec2 p=court/.22;
+      bool arrival=court.x< -29.;
+      if(arrival){
+        p=court/vec2(.59,.39);
+        p.x+=.5*mod(floor(p.y),2.);
+      }
       vec2 aa=fwidth(p);
       if(r<7.09){
         p.x=(7.09-r)/.217;
@@ -114,8 +137,8 @@ export function jointLines(mesh){
       vec2 edge=abs(fract(p+.5)-.5);
       vec2 seam=(1.-smoothstep(vec2(.016),vec2(.023)+width*.66,edge))*(1.-smoothstep(vec2(.05),vec2(.72),width));
       float weather=fract(52.982*fract(dot(floor(p),vec2(.06711,.00584))));
-      if(court.x> -29.&&diffuseColor.g<diffuseColor.r)
-        diffuseColor.rgb*=1.-.52*max(seam.x,seam.y)-.085*weather;
+      if(diffuseColor.g<diffuseColor.r)
+        diffuseColor.rgb*=1.-(arrival?.31:.64)*max(seam.x,seam.y)-.112*weather;
     `);
   };
   m.customProgramCacheKey=()=>'academyLawn';

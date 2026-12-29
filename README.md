@@ -4,6 +4,8 @@
 
 [Walk into Clifford School](https://teozeng.dev/clifford-ride/#walkschool). Start on the circular lawn, head up the two steps and walk through the open teal door. The Lower Elementary classroom is part of the outdoor world. **Campus** or **E** opens the [30 outdoor starts](docs/campus-grounds.md) and [21 room scenes](docs/school-tour.md). Try the [track](https://teozeng.dev/clifford-ride/#campus/track), [International Building](https://teozeng.dev/clifford-ride/#campus/international) or [pool](https://teozeng.dev/clifford-ride/#campus/pool). Room assignments and the doorway connection are game design estimates.
 
+[Walk 学院路](https://teozeng.dev/clifford-ride/#xueyuan/hongfu) from 鸿福路 to the lake. Open **Xueyuan Rd** or press **E** for 13 pavement starts. Try [the school gate](https://teozeng.dev/clifford-ride/#xueyuan/facade) or [the covered walk after dark](https://teozeng.dev/clifford-ride/?time=night#campus/arcade). Tap the [camera](docs/campus-art.md) or press **P** to take a picture. The shutter saves a PNG without the player or controls.
+
 Use **W A S D** to move and drag or use the arrow keys to look around. Hold **Shift** or **Space** to run. On a phone, drag on the left to move and on the right to look. Tap **Run** to toggle speed. The camera moves closer when an obstacle would block your view.
 
 Choose **Map** for the [street map](https://teozeng.dev/clifford-ride/?quality=explore). Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks your starting point when the pin is off the road. **3D walk** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.

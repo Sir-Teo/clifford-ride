@@ -29,11 +29,16 @@ function build(draw,compact,id){
   try{return makeSchoolRoom(draw,compact,walkLevels(id))}
   finally{if(before)globalThis.document=before;else delete globalThis.document}
 }
+function lightUniforms(m){
+  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+  m.onBeforeCompile(shader);
+  return shader.uniforms;
+}
 for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
   test(name+' has clear viewpoints, bounded batches and no retained textures, compact='+compact,()=>{
     const {scene,dispose,floors}=build(draw,compact,name);
     const meshes=scene.children.filter(m=>m.isMesh);
-    const resources=new Set(),canvases=new Set();
+    const resources=new Set(),canvases=new Set(),volumes=new Set();
     let triangles=0,pixels=0;
     for(const {geometry:g,material:m} of meshes){
       resources.add(g);resources.add(m);
@@ -42,6 +47,12 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
         if(map.isCanvasTexture)canvases.add(map.image);
         pixels+=map.image.width*map.image.height;
       }
+      if(!m.isMeshBasicMaterial&&!m.transparent){
+        const texture=lightUniforms(m).roomVolume.value;
+        assert.ok(texture.isData3DTexture);
+        resources.add(texture);
+        volumes.add(texture);
+      }
       m.side=DoubleSide;
       triangles+=g.index.count/3;
       const p=g.attributes.position;
@@ -49,6 +60,10 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
       assert.ok(g.index.array.every(i=>i<p.count));
       assert.ok(g.attributes.color.count===p.count);
     }
+    assert.equal(volumes.size,1);
+    const {width,height,depth,data}=volumes.values().next().value.image;
+    assert.equal(data.length,4*width*height*depth);
+    assert.ok(data.byteLength<=(compact?1700000:3400000),data.byteLength);
     assert.ok(meshes.length<=18,meshes.length);
     assert.ok(triangles>2500&&triangles<50000,triangles);
     assert.ok(pixels<(compact?2200000:4200000),pixels);
@@ -168,4 +183,25 @@ test('walking slides along walls and cannot cross a thin upright, a net or an op
   walkBy(floor,q,0,1,1,8);
   assert.ok(Math.abs(Math.hypot(q.x+3,q.z-2)-1.8*.08)<.00001);
   room.dispose();
+});
+
+test('the window casts light across open space and an opaque partition stops it',()=>{
+  function sample(blocked){
+    const room=build(({box,panel,art})=>{
+      box('plain',0,0,0,6,.06,5,'#ffffff');
+      art('daylight',8,8,()=>{},true);
+      panel('daylight',-2.8,.3,0,4,3,Math.PI/2);
+      if(blocked)box('plain',-1,.06,0,.45,3.1,4,'#dddddd');
+    },true);
+    const m=room.scene.children.find(o=>o.isMesh&&!o.material.isMeshBasicMaterial).material;
+    const {roomMin,roomInv,roomVolume}=lightUniforms(m);
+    const {width,height,depth,data}=roomVolume.value.image;
+    const p=new Vector3(.1,.43,-.45).sub(roomMin.value).multiply(roomInv.value)
+      .multiply(new Vector3(width,height,depth)).floor();
+    const beam=data[4*(p.x+width*(p.y+height*p.z))+2];
+    room.dispose();
+    return beam;
+  }
+  assert.ok(sample(false)>100);
+  assert.ok(sample(true)<5);
 });

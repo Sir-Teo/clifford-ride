@@ -2,7 +2,7 @@
 // beside the sports fields. See docs/academy-front.md for source tiles.
 import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
-import {clippedHedge} from './street-hedge.js';
+import {parkingBorder,topiary} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
 
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
@@ -54,7 +54,7 @@ export function schoolPlant(t){
 
 function court(W,{lo,hi,pairs},cars){
   const {ground,buf,lin,fence,solid}=W;
-  const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#d1cfca'),stone=lin('#dbd9bc');
+  const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df'),stone=lin('#dbd9bc');
   const point=(x,z)=>[x,ground(x,z)+.143,z];
   // One continuous walking strip at the rear of the spaces and a
   // narrow concrete entrance strip between the blocks and the asphalt.
@@ -68,7 +68,7 @@ function court(W,{lo,hi,pairs},cars){
     const end=z-bedWidth;
     if(end-prev>1){
       const x=249.1;
-      clippedHedge(W,()=>x,prev+.08,end-.08,4.93,.62,[.73,.97,.58]);
+      parkingBorder(W,x,prev+.08,end-.08);
       solid(x,(prev+end)/2,4.91,end-prev-.16);
     }
     const last=Math.min(hi,z+bedWidth);
@@ -118,7 +118,7 @@ function garden(W){
   for(let z=-280;z<62;z+=6.54){
     if(Math.abs(z+128.4)<3)continue;
     const r=.537+.065*Math.cos(z);
-    clippedHedge(W,()=>231.68,z-r,z+r,.962,1.14+r,[.6,.82,.52],.55);
+    topiary(W,231.81,W.ground(231.81,z)+1.15,z,r);
   }
   // The signed ends face the service lane inside the fence. They
   // identify the photographed approaches without changing routing.

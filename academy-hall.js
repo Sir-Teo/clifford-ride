@@ -1,4 +1,6 @@
 import {recreationApron} from './school-apron.js';
+import {approachWidth} from './academy-site.js';
+import {walkingJoints} from './academy-paving.js';
 import {crest} from './international-wing.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
@@ -313,6 +315,71 @@ function recreation(W,t){
   recreationApron(W,t.lo);
 }
 
+// The upper school's recessed north face is visible from the Recreation
+// Center. The four angled walls follow the outline. Bay divisions and
+// entrance glazing use the language of the south and west facades.
+function teachingForecourt(W,t){
+  const X=306.75;
+  const apron=W.patch(281,-309,331,-284,10,g=>{
+    for(let j=0;j<125;j++){
+      const z=j/5,r=approachWidth(z-309);
+      g.fillStyle='#987f69';g.fillRect(25.75-r,z,r*2,.24);
+      g.fillStyle=j===22||j===23||j===69||j===70?'#aa826d':'#c8b49e';
+      g.fillRect(26.12-r,z,2*r-.74,.24);
+    }
+    for(let j=0;j<6;j++){
+      g.fillStyle='#453e3417';
+      g.fillRect(22.07,24.7-.33*j,7.36,.3+.33*j);
+    }
+  },.045);
+  walkingJoints(apron,50,25,.46,.32,true);
+  const height=t.top-t.lo;
+  for(const [x,z,u,v,count] of [[333.4,-289,323,-288,2],[323,-288,310.5,-291.5,3],
+    [303,-291.5,290,-288,3],[290,-288,280,-289,2]]){
+    const length=Math.hypot(u-x,v-z),step=length/count;
+    const {block,pane}=facade(W,(x+u)/2,t.lo,(z+v)/2,Math.atan2(z-v,u-x));
+    const width=step-.84;
+    for(let i=0;i<count;i++){
+      const a=(i+.5)*step-length/2;
+      block(a-step/2+.119,-.61,.096,.27,height+.65,.273,white);
+      for(let j=0;j<t.floors;j++){
+        const h=3.6*j+.77;
+        if(j)block(a,h-1.41,.087,width,1.38,.138,teal);
+        pane(a,h,width,2.09,.184);
+        block(a,h+1.45,.193,width,.062,.068,sash,'metal');
+        for(const s of [-1,0,1])block(a+width*s*.25,h,.194,.044,2.1,.063,sash,'metal');
+        block(a,h-.091,.135,width+.16,.091,.319,plinth);
+      }
+    }
+    block(0,-.72,.038,length,.81,.114,plinth);
+    block(0,height-.79,.316,length+.22,.212,.794,white);
+  }
+  const y=W.ground(X,-284.1)+.045;
+  const {block,pane}=facade(W,X,y,-284,Math.PI);
+  const H=t.top-y;
+  pane(0,0,6.28,3.46,.152,true);
+  block(0,.113,.167,2.05,2.211,.025,'#425257','metal');
+  for(let j=-3;j<=3;j++)block(1.04*j,0,.19,.079,3.48,.094,grey,'metal');
+  for(const h of [.079,.87,2.38,3.35])block(0,h,.196,6.32,.074,.098,sash,'metal');
+  for(const s of [-1,1]){
+    block(.121*s,.985,.283,.045,.416,.099,ink,'metal');
+    block(2.598*s,.193,.249,.915,1.84,.044,'#6c8588','metal');
+    for(const h of [.162,1.19,2.16])block(2.598*s,h,.29,1.01,.041,.051,sash,'metal');
+    block(3.58*s,-.2,7.399,.42,H+.23,.396,white);
+    block(3.66*s,.03,3.72,.194,.288,7.36,plinth);
+  }
+  for(let j=1;j<t.floors;j++){
+    const h=t.lo-y+j*3.6;
+    block(0,h-.38,3.78,7.51,.321,7.59,stone);
+    block(0,h-.214,7.48,7.43,1.037,.296,white);
+    block(0,h+.794,7.48,7.46,.103,.343,plinth);
+    block(0,h+.897,7.48,7.31,.059,.197,sash,'metal');
+    pane(0,h+.49,5.74,2.32,.165);
+    for(let i=-2;i<=2;i++)block(i*.946,h+.49,.195,.059,2.32,.073,sash,'metal');
+  }
+  block(0,H-.877,3.874,7.92,.254,7.982,white);
+}
+
 export function upperClassrooms(W,t,westOnly=false){
   const height=t.top-t.lo,step=(height-1)/t.floors;
   // Long window walls alternate with solid stair bays every ten metres.
@@ -408,7 +475,7 @@ function poolWing(W,t){
 // A compact export can reverse a surveyed ring. Require matching points
 // and floor count before covering the generic window atlas on that side.
 export function academyBlock(t,D){
-  if(!D?.academy||![5773,5774,5775,5776,5778,5779].includes(t.academy))return false;
+  if(!D?.academy||![765,766,5773,5774,5775,5776,5778,5779].includes(t.academy))return false;
   const b=D.buildings[t.academy],n=t.p.length;
   if(!b||b[1]!==t.floors||b[4].length!==2*n)return false;
   const matches=(j,x,z)=>b[4][j*2]===Math.round(x*100)/10&&b[4][j*2+1]===Math.round(z*100)/10;
@@ -420,7 +487,11 @@ export function makeAcademyHall(W){
   const gym=top(5773),entry=top(5774),wing=top(5778);
   if(gym)hall(W,gym);
   if(entry)recreation(W,entry);
-  if(!W.compact)upperClassrooms(W,top(5776));
+  const upper=top(5776);
+  if(upper){
+    teachingForecourt(W,upper);
+    if(!W.compact)upperClassrooms(W,upper);
+  }
   // Pale rectangular cap on the small wing beside the spectator stand.
   poolWing(W,wing);
   const h=wing?.top;

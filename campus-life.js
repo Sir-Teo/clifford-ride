@@ -1,0 +1,49 @@
+// Paths for ambient walkers only. The oval has metric straights and
+// circular ends, so neither the gait nor the heading jumps at a bend.
+import {schoolDeckHeight} from './school-garage.js';
+const pi=Math.PI;
+function circuit(x,z,straight,r,speed,start,deck=false){
+  const bend=pi*r,half=straight+bend;
+  return {x,z,straight,r,speed,start,deck,half};
+}
+export function campusPaths(){
+  return [
+    // A pair at conversation pace, another walker crossing the plaza.
+    circuit(307.65,-152.45,0,4.3,1.03,8),
+    circuit(307.65,-152.45,0,5.23,1.03*5.23/4.3,9.55),
+    circuit(307.65,-152.45,0,2.46,.93,13),
+    // Stay inside the two rows of columns on the long west arcade.
+    circuit(274.17,-87.2,64,.65,1.31,32),
+    circuit(274.17,-87.2,64,.65,1.31,83),
+    circuit(274.17,-87.2,64,.65,1.31,112),
+    // Different lanes on the raised track. Keep off the goal nets and
+    // leave the main lane in front of the player unobstructed.
+    circuit(305.5,-491.5,80,40.05,1.54,96,true),
+    circuit(305.5,-491.5,80,41.13,1.4,102,true),
+    circuit(305.5,-491.5,80,44.32,1.58,111,true),
+    circuit(305.5,-491.5,80,42.19,1.16,205,true),
+    circuit(305.5,-491.5,80,41.13,1.4,263,true),
+    circuit(305.5,-491.5,80,45.43,1.31,322,true),
+    circuit(305.5,-491.5,80,42.19,1.16,370,true)
+  ];
+}
+
+export function positionOnPath(path,t,out){
+  const {x,z,straight,r,half,speed,start}=path;
+  const d=(t*speed+start)%(2*half),side=d<half?1:-1;
+  const u=d%half,angle=Math.max(0,u-straight)/r;
+  out.x=x-r*Math.cos(angle)*side;
+  out.z=z+side*(Math.min(u,straight)-straight*.5+r*Math.sin(angle));
+  out.h=angle+(side<0?pi:0);
+  return out;
+}
+
+export function campusWalkers(ground,colour){
+  const deck=schoolDeckHeight(ground);
+  const tops=['#f8e6bf','#28787b','#4385af','#f2eee9','#bc5747','#37405a'];
+  return campusPaths().map((path,i)=>({
+    path,deck:deck,i:i+201,w:i%2,s:.92+(i*7%9)*.012,
+    top:colour(tops[i%tops.length]),bot:colour(i%3?'#34425b':'#46454a'),
+    hair:colour('#2d2321'),el:0
+  }));
+}

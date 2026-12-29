@@ -1,0 +1,25 @@
+# 学院路 and Clifford School on foot
+
+On the pavement, open **Xueyuan Rd** or press **E**. On campus the same button reads **Campus**. Pick a still to walk there. The road tab follows 学院路 from north to south. The other tabs put the nearest campus stop and its related rooms first.
+
+| Walk | What to look for |
+| --- | --- |
+| [鸿福路口](https://teozeng.dev/clifford-ride/#xueyuan/hongfu) to [the garage](https://teozeng.dev/clifford-ride/#xueyuan/parked) | Follow the clipped hedge south. Look across the road at the school garage, then back at the white canopy. |
+| [十六街](https://teozeng.dev/clifford-ride/#xueyuan/sixteen) to [the main gate](https://teozeng.dev/clifford-ride/#xueyuan/facade) | From the west pavement the Chinese and English names frame the lawn. From [inside the gate](https://teozeng.dev/clifford-ride/#campus/gate) the west sun falls through the trees. |
+| [The lawn](https://teozeng.dev/clifford-ride/#walkschool) to the classroom | The pale tiles lead up two risers into Lower Elementary. The door is part of the same scene. The [other rooms](school-tour.md) open from the guide. Close a room to return to the same spot. |
+| [Covered walk](https://teozeng.dev/clifford-ride/?time=night#campus/arcade) to the pitches | Five warm lights follow the crossbeams between the columns. Try the [pool](https://teozeng.dev/clifford-ride/#campus/pool) and [track](https://teozeng.dev/clifford-ride/?time=night#campus/track) in cooler light. |
+| [The zebra](https://teozeng.dev/clifford-ride/#xueyuan/crossing) to [the lake approach](https://teozeng.dev/clifford-ride/#xueyuan/lakeside) | The planting changes from hedge and tree beds to palms. Look west from the [翠湖居 junction](https://teozeng.dev/clifford-ride/#xueyuan/cuihu) at the staggered house fronts. |
+
+## Camera
+
+During an outdoor walk, tap the camera icon or press **P**. Drag or use the arrows to aim. Use **+** and **−** or the scroll wheel to change magnification. Tap the time and rain controls or press **T** and **R**. The shutter or **Enter** saves the rendered view as a PNG at the current drawing resolution. The picture stays on the device. **Esc**, **P** or **×** returns to the previous walking direction. Time and weather carry over.
+
+## Evidence and interpretation
+
+The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 13 street starts and 30 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 21 room scenes and their links do not establish a complete floor plan.
+
+The afternoon light, window brightness, lamp colours, windfall and people are artistic choices. The game uses the modeled tree positions for leaf motion and shade. The covered walk and portico lights follow the modeled soffits. A small light map extends warm spill onto paving and cooler light across the athletics deck. No measurements of nighttime illumination were available. The walkers follow the centre paving, covered walk and lanes on the raised track. Their paths and appearance are fictional.
+
+## Checks
+
+The [directory renderer](../tools/campus-gallery.cjs) captures the game with the player hidden. It creates a WebP sheet for each tab, fetched on demand. Run it from the project root with Playwright against the source server after changing a start, room or directory order. The [browser checks](../tests/campus-art.cjs) exercise both pavements, the directory crops, camera export and return from rain at night. The [campus walk](../tests/campus-walk.cjs) goes through the classroom door in both directions. Its long route isolates the walking surface by pausing moving traffic for that check.

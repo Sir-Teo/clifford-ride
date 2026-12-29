@@ -14,15 +14,17 @@ export function followCamera(clear){
     reach=Infinity;
     tilt=0;
   }
-  function follow(body,dt,travel,indoor,look,aspect,zoom){
+  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0){
     const {x,y,z,h}=body;
     if(travel>.0001){
       const delta=Math.atan2(body.dx,-body.dz)-heading;
       const angle=delta-tau*Math.round(delta/tau);
       heading+=angle*(1-Math.exp(-dt*18));
     }
-    const target=indoor?1.34:1.23;
-    const pitch=clamp(look.y-.206,-.89,.67);
+    // Lift the gaze at the school. Keep the eye at walking height, with
+    // the top of the gate and the portico emblems clear of the toolbar.
+    const target=indoor?1.34:1.23+.34*framing;
+    const pitch=clamp(look.y-.206+.15*framing,-.89,.67);
     const length=(indoor?2.35:3.65)*zoom;
     const scale=Math.min(1,aspect);
     const s=Math.sin(h),c=Math.cos(h);

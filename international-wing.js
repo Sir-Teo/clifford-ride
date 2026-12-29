@@ -1,5 +1,6 @@
 // Six-storey court building north of the pool. See docs/international-wing.md.
 // The original shell, courtyard cut and ground datum remain.
+import {walkingJoints} from './academy-paving.js';
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export const crest=(g,w,h)=>{
@@ -7,7 +8,7 @@ export const crest=(g,w,h)=>{
   for(const [r,c] of [[.46,'#365891'],[.404,'#efefdf'],[.34,'#5075a3']]){
     g.fillStyle=c;g.beginPath();g.arc(0,0,w*r,0,Math.PI*2);g.fill();
   }
-  g.fillStyle='#f5f4e7';g.font='bold '+w*.49+'px Georgia';g.fillText('C',0,0);
+  g.fillStyle='#f5f4e7';g.font='bold '+w*.32+'px Georgia';g.fillText('CS',0,0);
   g.fillStyle='#c8a452';g.fillRect(-.45*w,.29*h,.9*w,.08*h);
 };
 
@@ -111,13 +112,28 @@ export function makeInternationalWing(W,t){
         const [X,,Z]=P(v,0,1.11),y=W.ground(X,Z)+.035;
         W.cyl('plain',X,y,Z,.294,.57,'#9d5944',9,.396);
         W.cyl('plain',X,y+.50,Z,.42,.1,'#ae7158',9);
-        W.ball('plain',X,y+1.01,Z,.59,j===1?'#48692e':'#345526',1.04);
+        W.cyl('plain',X,y+.585,Z,.338,.031,'#423b29',9);
+        W.ball('hedge',X,y+1.01,Z,.59,j===1?[.84,1.32,.64]:[.62,1.01,.64],1.04);
         W.solid(X,Z,.8,.8);
       }
     }
     light(0,.115,4.26,2.82,4,.29);
+    // Narrow gridded side lights and darker central leaves beneath the
+    // transom. The entrance photo shows three short panes in each side.
+    panel(0,.131,.331,2.04,2.213,'#374854');
+    block(0,.116,.341,.049,2.214,.052,silver,'metal');
+    for(const u of [-1.615,1.615]){
+      for(const h of [.642,1.208,1.762])block(u,h,.342,.986,.061,.072,white,'metal');
+    }
+    block(0,2.316,.348,4.291,.081,.094,white,'metal');
     for(const a of [-1,1])block(a*.11,.91,.39,.049,.59,.067,'#dad6c3','metal');
     block(0,3.03,1.06,37.32,.24,2.21,shade);
+    for(const a of [-1,1]){
+      block(1.4*a,2.984,1.6,.308,.054,.308,'#686765','metal');
+      block(1.4*a,2.967,1.6,.239,.023,.239,'#fff5d7','white');
+      const [X,Y,Z]=P(1.4*a,2.964,1.6);
+      W.canopyLamps?.push({x:X,z:Z,h:Y-W.ground(X,Z)});
+    }
     block(0,3.25,1.07,37.32,1.36,2.23,white);
     block(0,4.59,1.08,37.49,.15,2.36,shade);
     block(0,3.12,1.14,12.08,1.61,2.33,white);
@@ -145,6 +161,20 @@ export function makeInternationalWing(W,t){
     W.sign(['国 际 楼','INTERNATIONAL'],...P(0,4.24,2.35),yaw,6.55,1.29,
       {fg:'#242b30',serif:true,glow:.3});
     W.sign('',...P(0,5.53,2.35),yaw,1.03,1.03,{draw:crest,glow:.26});
+    if(W.patch){
+      const apron=W.patch(331,-326,338.5,-289.5,11,(g,w,d)=>{
+        g.fillStyle='#c1b29a';g.fillRect(0,0,w,d);
+        for(const i of [0,1]){
+          g.fillStyle='#947959';g.fillRect(0,12.67+i*10.92,w,.286);
+          g.fillStyle='#59453339';g.fillRect(5.35,i?23.92:0,2.15,12.58);
+        }
+        for(let i=0;i<6;i++){
+          g.fillStyle='#392c2313';
+          g.fillRect(4.41-i*.145,13.19,3.12+i*.145,10.13);
+        }
+      },.045);
+      walkingJoints(apron,7.5,36.5,.56,.39,true);
+    }
   }
   // Stair headhouses on the four corner pads of the deck.
   for(const x of [344.25,390.75])for(const z of [-330.25,-285.25]){

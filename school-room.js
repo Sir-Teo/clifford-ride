@@ -1,6 +1,7 @@
 // A single room owns these batches. Nothing here enters the estate's cells,
 // shadow map, collision grid, parked fleet or permanent texture cache.
 import * as T from './lib/three.module.min.js';
+import {roomLighting} from './school-light.js';
 import {walkFloor} from './school-walk.js';
 import {Buf,lin} from './mesh-buffer.js';
 
@@ -13,6 +14,7 @@ const faces=[
   [[2,6,7,3],[0,1,0]], [[0,1,5,4],[0,-1,0]]
 ];
 export function makeSchoolRoom(draw,compact,levels=[0]){
+  const light=roomLighting(),matrix=new T.Matrix4();
   const scene=new T.Scene(),batches=new Map(),textures=new Set();
   scene.background=new T.Color('#e2edf2');
   const mats={
@@ -39,7 +41,8 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     if(!batches.has(m))batches.set(m,new Buf(!!mats[m]?.map,compact));
     return batches.get(m);
   }
-  const colors=new Map();
+  const colors=new Map(),edges={plain:[],metal:[]};
+  const corners=Uint8Array.from({length:48},(_,i)=>uv[i>>1&3][i&1]);
   function color(c){
     if(Array.isArray(c))return c;
     if(!colors.has(c))colors.set(c,lin(c));
@@ -49,6 +52,8 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
   function box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0){
     const b=buf(m),col=color(c),p=[];
     const rotation=ry||rx||rz?new T.Euler(rx,ry,rz,'YXZ'):null;
+    light.box(m,x,y,z,w,h,d,rotation&&matrix.makeRotationFromEuler(rotation));
+    edges[m]?.push(b.nv);
     for(let i=0;i<8;i++){
       const a=V(i&1?w/2:-w/2,i&2?h/2:-h/2,i&4?d/2:-d/2);
       if(rotation)a.applyEuler(rotation);
@@ -65,6 +70,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     box(m,p.x,p.y-h/2,p.z,w,h,l,c,Math.atan2(dir.x,dir.z),-Math.asin(dir.y/l));
   }
   function cyl(m,x,y,z,r,h,c,n=12,r1=r){
+    light.box(m,x,y,z,r+r1,h,r+r1);
     const b=buf(m),col=color(c);
     // Index two rings and the two flat caps separately. Share the cap
     // centres and rim vertices instead of padding every wedge to a quad.
@@ -87,6 +93,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     }
   }
   function panel(m,x,y,z,w,h,yaw=0,tint='#ffffff',coords=uv){
+    light.pane(m,x,y,z,w,h,yaw);
     const s=Math.sin(yaw),c=Math.cos(yaw);
     const p=(u,v)=>[x+c*u,y+v,z-s*u];
     buf(m).quad(p(-w/2,0),p(w/2,0),p(w/2,h),p(-w/2,h),[s,0,c],coords,color(tint));
@@ -110,12 +117,20 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     // Indoor stock Three materials read normalized colours directly.
     for(let i=0;i<b.nv*4;i+=4)for(let k=i;k<i+3;k++)b.C[k]=Math.min(65535,2*b.C[k]);
     const mesh=new T.Mesh(b.geo(!!material.map),material);
+    // A two-byte corner attribute gives casework its narrow edge highlight
+    // without highlighting the triangulation of textiles or curved surfaces.
+    if(edges[m]?.length&&!material.map){
+      const g=mesh.geometry,c=new Uint8Array(2*g.attributes.position.count);
+      for(const i of edges[m])c.set(corners,2*i);
+      g.setAttribute('uv',new T.BufferAttribute(c,2));
+    }
     meshes.push(mesh);
     scene.add(mesh);
   }
+  const volume=light.apply(meshes,compact,mats);
   const floors=levels.map(y=>walkFloor(meshes,y));
   return {scene,floors,dispose(){
-    floors.length=0;
+    floors.length=0;volume?.dispose();
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
     // WebKit can retain the backing store of a detached canvas long after

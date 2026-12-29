@@ -1,5 +1,6 @@
 // Camera pipeline: HDR scene -> ambient occlusion -> sun haze -> bloom -> film tone curve.
 import {shaftMask,sunInFrame} from './morning-light.js';
+import {campusGrade} from './campus-light.js';
 import {streetShade} from './street-sky.js';
 import {lakeMirror} from './lake-mirror.js';
 import {wetReflections} from './wet-reflections.js';
@@ -33,6 +34,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
     ${lakeMirror}
     ${streetShade}
+    ${campusGrade}
     vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     // Resolve single-pixel glints in swaying leaves and railings in
     // compressed luminance. Keep broad boundaries and text edges sharp.
@@ -75,6 +77,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     // retaining the highlights of sunlit glass, lamps and the wet road.
     float shade=streetShadow(z)*(1.-smoothstep(.46,1.72,l));
     c*=1.-vec3(.34,.30,.235)*shade;
+    c=schoolLight(c,z);
     vec3 v=normalize(vec3((u*2.-1.)*tn,-1.));float m=max(dot(v,sv),0.);float d=1.-exp(-min(z,2500.)*hz);c+=glow*(pow(m,5.)*.22+pow(m,24.)*.25+.018)*d;
     #ifndef COMPACT
     c+=texture2D(bl,u).rgb*.05;
@@ -94,7 +97,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),streetSky:null,streetEye:new T.Vector3()});
+    {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   const occlusion=()=>{

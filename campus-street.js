@@ -1,0 +1,27 @@
+// Walkable views along 192 from 鸿福路 to the south end by the lake.
+// Unlike survey photographs these are starting positions in the game.
+// Keep them off both traffic lanes and clear of the divider.
+export const streetStops=[
+  ['hongfu','Hongfu crossing','鸿福路口',233.4,-568,164],
+  ['canopy','Entrance canopy','北侧门廊',234.1,-545,168],
+  ['parked','Garage approach','车库外侧',233.8,-505,169],
+  ['sixteen','16th Street','十六街',246.3,-404,235],
+  ['recreation','Recreation Center','体艺综合楼外',232.9,-353,121],
+  ['schoolwall','School wall','校园围墙',245.9,-244,195],
+  ['facade','Clifford School','祈福英语实验学校',232.9,-155.4,85],
+  ['crossing','Garden crossing','绿怡花园路口',245.9,-114,336],
+  ['verge','Tree walk','林荫步道',233,-33,183],
+  ['luyinan','Lüyi South Road','绿怡南路口',232.65,81,169],
+  ['cuihu','Cuihu gates','翠湖居路口',245.2,176,242],
+  ['palms','Palm avenue','棕榈树下',232,249,188],
+  ['lakeside','Lakeside approach','湖边路口',244.8,345,354]
+].map(([id,en,zh,x,z,a])=>({id,en,zh,x,z,h:a*Math.PI/180}));
+
+export function streetStop(x,z){
+  // At the ramp mouth, keep the garage in the grounds directory.
+  if(x>246.2&&z>=-442&&z<=-420)return;
+  if(z< -592||z>372||Math.abs(x-(239-.0022*z))>10.8)return;
+  let best;
+  for(const s of streetStops)if(!best||Math.abs(s.z-z)<Math.abs(best.z-z))best=s;
+  return best;
+}

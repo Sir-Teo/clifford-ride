@@ -114,13 +114,19 @@ export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sou
   }
   walk.onclick=()=>{
     if(floor)return step(view);
-    // At the back of the classroom and upper gallery the reference
-    // camera is against a wall. Angle along the aisle when in chase view.
-    if(avatar&&view===0){
-      if(room[0]==='classroom')yaw-=40;
-      if(room[0]==='atrium')yaw+=50;
+    // Start inside the clear side aisle, facing the front of the class.
+    // The middle gallery needs a wider angle to fit the rail and the court.
+    let anchor=entrance;
+    if(avatar&&view===0&&entrance){
+      const opening=room[0]==='classroom'?[-3.8,5.4,11,-2,64]:
+        room[0]==='atrium'?[-9.08,-6.64,158,1,73]:null;
+      if(opening&&entrance.floor.safe(opening[0],opening[1])){
+        const [x,z]=opening;
+        anchor={...entrance,x,z};
+        yaw=opening[2];pitch=opening[3];lens=opening[4];
+      }
     }
-    const start=avatar&&entrance?roomStart(entrance,yaw*rad):entrance;
+    const start=avatar&&anchor?roomStart(anchor,yaw*rad):anchor;
     if(!start)return;
     camera.position.set(start.x,start.y,start.z);
     walking(start.floor);

@@ -1,6 +1,7 @@
 // Looking south across the pool from the International wing. The gallery
 // shows two window rows below the pale roof and a short rounded awning.
 // The rear edge follows the change of direction in the theatre wall.
+import {walkingJoints} from './academy-paving.js';
 const ivory='#ebece8',stone='#c8c4bb',frame='#b6bdc1';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const back=x=>x<=361?-184:-185-(x-361)*6/19;
@@ -50,6 +51,13 @@ export function makeAcademyTheatre(W,t){
     for(let k=-2;k<=2;k++)box(x+k*w/4,a,z-.036,.063,h,.09,frame,'metal');
     for(const f of door?[0,.76,1]:[0,.33,.67,1])box(x,a+h*f-.03,z-.046,w,.06,.082,frame,'metal');
     if(!door)box(x,a-.105,z-.04,w+.23,.11,.3,stone);
+    else{
+      for(const s of [-1,1]){
+        box(x+s*.106,a+.771,z-.132,.045,.594,.074,frame,'metal');
+        box(x+s*.46,a+.064,z-.086,.877,.147,.042,'#809091','metal');
+      }
+      box(x,a+.957,z-.059,w,.048,.082,frame,'metal');
+    }
   }
   // Quarter-circle hood with four visible metal ribs and a free path below.
   const a=347.14,c=355.69;
@@ -65,6 +73,33 @@ export function makeAcademyTheatre(W,t){
       const x=a+(c-a)*j/3;
       strip(x-.045,x+.045,.029,'#827a68');
     }
+    for(const [x,s] of [[a,-1],[c,1]]){
+      // The curved sheet turns down a few centimetres at each exposed
+      // end, so its edge has thickness from below the canopy.
+      const lip=[at(x,i,.015),at(x,i+1,.015),at(x,i+1,-.066),at(x,i,-.066)];
+      b.quad(...(s<0?lip:lip.reverse()),[s,0,0],uv,W.lin('#958873'));
+    }
+    const A=at(a,i,-.04),B=at(c,i,-.04),C=at(c,i+1,-.04),D=at(a,i+1,-.04);
+    b.quad(A,D,C,B,n.map(t=>-t),uv,W.lin('#ab9777'));
   }
   box((a+c)/2,2.39,front-1.96,c-a+.12,.095,.082,frame,'metal');
+  for(const sign of [-1,1]){
+    const x=mid-12.52+sign*1.06,z=front-1.2;
+    box(x,3.144,z,.309,.066,.163,frame,'metal');
+    box(x,3.124,z,.249,.026,.127,'#ffefc9','white');
+    W.canopyLamps?.push({x,z,h:y+3.121-W.ground(x,z)});
+  }
+  if(W.patch){
+    // Pale strip between the south rail of the pool and the northern
+    // elevation. Only the western part of this return has a canopy.
+    const path=W.patch(345.4,-200.5,379,front,9,(g,w,d)=>{
+      g.fillStyle='#cebba6';g.fillRect(0,0,w,d);
+      g.fillStyle='#aa9580';g.fillRect(0,.368,w,.266);g.fillRect(0,d-.68,w,.266);
+      for(let i=0;i<7;i++){
+        g.fillStyle='#47362817';g.fillRect(0,d-.098*i-.12,w,.098*i+.12);
+        g.fillStyle='#463a3310';g.fillRect(2.21-.112*i,d-1.57-i*.1,7.49+.224*i,1.57+i*.1);
+      }
+    },.071);
+    walkingJoints(path,33.6,6.5,.54,.36,true);
+  }
 }

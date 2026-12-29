@@ -213,6 +213,7 @@ function shadow(){
 
 export function createWalker(W,ready=()=>true){
   const root=new T.Group(),rig=new T.Group(),body=proxy(),bag=satchel(),shade=shadow();
+  root.name="Walker";
   const bones=Array.from({length:count},()=>new T.Bone());
   const skeleton=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
   const pose=motion(bones,bag);

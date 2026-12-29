@@ -28,8 +28,8 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     else block(h-.018,.002,depth/2,.037,.126,depth,steel);
     block(0,.002,s<0?.018:depth-.018,width,.126,.037,steel);
   }
-  // One painted floor stores all contact shadows. No shadow maps or
-  // transparent meshes are needed for the stacks, desks and chair feet.
+  // The floor carries the narrow contact patches below the stacks,
+  // desks and chair feet. The shared light field adds broad shadows.
   let floor;
   const px=(compact?768:1536)/Math.max(width,depth);
   art('floor',Math.ceil(px*width),Math.ceil(px*depth),(g,w,d)=>{
@@ -49,6 +49,12 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
           for(let k=0;k<5;k++)g.fillRect(x+length*(k%2)*.29,z+step*(k+.37)/6,length*.67,.003);
         }
       }
+    }
+    // Fine scuffs on the sealed finish, with faded patches along the grain.
+    for(let i=0;i<3700;i++){
+      const x=-h+width*(i*97%2539)/2539,z=depth*(i*157%2309)/2309;
+      g.fillStyle=i%2?'#73604712':'#fffdf129';
+      g.fillRect(x,z,planks?.04+i%7*.026:.01+i%5*.007,.006+i%3*.002);
     }
     const grad=g.createLinearGradient(-h,0,h,0);
     for(const [t,c] of [[0,'#625a56aa'],[.07,'#61564826'],[.56,'#ffffff04'],[.92,'#fffde398'],[1,'#594b424c']])
@@ -70,29 +76,53 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     floor.globalAlpha=k;floor.fillStyle='#54483e';
     floor.fillRect(x-w/2,z-d/2,w,d);floor.restore();
   };
-  // Diffuse daylight behind the curtains, with a thicker fold at each
-  // sash. The glass is opaque outside the reconstruction.
-  art('daylight',256,256,(g,w,d)=>{
-    const grad=g.createLinearGradient(0,0,0,d);
-    grad.addColorStop(0,'#bad3eb');grad.addColorStop(.57,'#f5fbfc');
-    grad.addColorStop(.81,'#dfe6c9');grad.addColorStop(1,'#aec4aa');
-    g.fillStyle=grad;g.fillRect(0,0,w,d);
-    for(let i=0;i<145;i++){
-      const n=(Math.sin(i*8)+1)/2;
-      g.fillStyle=i%3?'#f4f7e742':'#83a47e30';
-      g.beginPath();g.arc(i*53%w,d-55*n,8+21*n,0,pi*2);g.fill();
-    }
-    if(shades){
-      for(let i=0;i<w;i++){
-        const v=Math.round(240+12*Math.cos(i*.31)+3*Math.sin(i*.13));
-        g.fillStyle='rgba('+v+','+v+','+(v+3)+',.88)';g.fillRect(i,0,1,d);
+  // Each bay uses a different part of one hazy band of sky and leaves.
+  // Nothing identifiable is inferred about the view from a given floor.
+  const count=Math.max(3,Math.round(depth/2.32)),bay=(depth-.86)/count,win=height-.95-(planks?.8:.36);
+  art('daylight',compact?640:1024,compact?180:280,(g,w,d)=>{
+    g.scale(w/1024,d/256);
+    const grad=g.createLinearGradient(0,0,0,256);
+    grad.addColorStop(0,'#a9cce2');grad.addColorStop(.51,'#f8fcff');
+    grad.addColorStop(.83,'#e6e9cb');grad.addColorStop(1,'#a9bea7');
+    g.fillStyle=grad;g.fillRect(0,0,1024,256);
+    let seed=3701;
+    const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(let layer=0;layer<3;layer++){
+      for(let j=0;j<18;j++){
+        const x=61*j+15*rnd(),y=167+72*rnd()-40*Math.sin(.014*x)+layer*19;
+        const size=15+rnd()*29;
+        g.lineWidth=2.5+2*rnd();g.strokeStyle='#8a90753e';
+        g.beginPath();g.moveTo(x+16,256);g.lineTo(x,y);g.stroke();
+        for(let i=0;i<78;i++){
+          const a=rnd()*pi*2,r=Math.sqrt(rnd())*size;
+          g.fillStyle=['#8ca79423','#66926f2e','#b0c89148','#e5f4c04e'][i%4];
+          g.beginPath();g.arc(x+r*Math.sin(a)*1.56,y+r*Math.cos(a),3+rnd()*13,0,2*pi);g.fill();
+        }
       }
     }
+    g.fillStyle='#f1fafb57';g.fillRect(0,0,1024,256);
+    for(let j=0;j<count;j++){
+      const x=j*1024/count,end=(j+1)*1024/count;
+      const edge=g.createLinearGradient(x,0,end,0);
+      for(const [u,c] of [[0,'#5e77866b'],[.067,'#dbfaff16'],[.47,'#fafbe735'],
+        [.51,'#6b829443'],[.57,'#dbeefb20'],[.9,'#dbeefb20'],[1,'#64809681']])edge.addColorStop(u,c);
+      g.fillStyle=edge;g.fillRect(x,0,end-x,256);
+      g.fillStyle='#475e7232';g.fillRect(x,97,end-x,5);
+      g.fillStyle='#ffffff47';g.fillRect(x+56,19,5,192);
+    }
+    if(shades){
+      for(let i=0;i<1024;i++){
+        const wave=i*.305+.5*Math.sin(i*.13),v=Math.round(235+16*Math.cos(wave)+6*Math.sin(2*wave));
+        g.fillStyle='rgba('+v+','+v+','+(v+4)+',.785)';g.fillRect(i,0,1,256);
+      }
+      g.fillStyle='#baaa9544';g.fillRect(0,1,1024,10);g.fillRect(0,243,1024,6);
+    }
   },true);
-  const count=Math.max(3,Math.round(depth/2.32)),bay=(depth-.86)/count,win=height-.95-(planks?.8:.36);
   for(let j=0;j<count;j++){
     const z=.43+(j+.5)*bay;
-    panel('daylight',h-.052,.95,z,bay-.15,win,-pi/2);
+    panel('daylight',h-.052,.95,z,bay-.15,win,-pi/2,pearl,[
+      [j/count,0],[(j+1)/count,0],[(j+1)/count,1],[j/count,1]
+    ]);
     for(const s of [-1,1]){
       block(h-.105,.88,z+s*(bay/2-.079),.21,win+.19,.14,pearl);
       if(shades){
@@ -102,6 +132,16 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     if(!shades){
       block(h-.12,.95,z,.075,win,.064,steel);
       block(h-.12,.95+win*.61,z,.074,.073,bay,steel);
+      // Dark glazing beads, pale inner channels and two short latches.
+      for(const s of [-1,1]){
+        block(h-.098,.953,z+s*.034,.043,win,.014,'#5e7072');
+        block(h-.096,.95+win*.61+.035+s*.041,z,.044,.012,bay-.165,'#728889');
+        block(h-.158,.943,z+s*(bay*.5-.152),.025,win,.026,'#cad3d3');
+        const u=z+s*.142;
+        box('metal',h-.136,.981,u,.074,.036,.099,ink);
+        box('metal',h-.181,.99,u,.035,.058,.042,steel);
+        box('metal',h-.201,1.026,u+s*.048,.018,.026,.132,trim);
+      }
     }
     block(h-.14,.86,z,.31,.085,bay,trim);
     block(h-.14,.95+win,z,.27,.11,bay,trim);
@@ -110,7 +150,12 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
   for(const x of [-width*.284,0,width*.284]){
     for(let j=0;j<count;j++){
       const z=(j+.5)*depth/count;
-      for(const dz of [-.47,.47])box('metal',x,height-.29,z+dz,.012,.29,.012,steel);
+      for(const s of [-1,1]){
+        box('metal',x,height-.29,z+.47*s,.012,.29,.012,steel);
+        block(x,height-.024,z+.47*s,.071,.024,.061,trim);
+        box('metal',x,height-.37,z+.598*s,.165,.071,.029,steel);
+        block(x+s*.079,height-.354,z,.012,.063,1.218,pearl);
+      }
       block(x,height-.34,z,.163,.054,1.22,trim);
       for(const dx of [-.044,.044])box('glow',x+dx,height-.364,z,.044,.034,1.18,'#ffffff');
     }

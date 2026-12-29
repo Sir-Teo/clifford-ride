@@ -1,5 +1,6 @@
 // Recreation Center below the sports hall. See docs/school-sports.md
 // for the entrance photograph and limits of the ramp fit.
+import {walkingJoints} from './academy-paving.js';
 const west=282.62,flat=294.49,east=297.98,front=-324.45,rear=-326.21;
 const ivory='#eeeae0',shadow='#aeaba0';
 const low=g=>g(west,front)+.052;
@@ -42,7 +43,7 @@ function westRamp(W,base){
 }
 
 export function recreationApron(W,base){
-  W.patch(281,-326,331,-309,8,(g,w,d)=>{
+  const paving=W.patch(281,-326,331,-309,8,(g,w,d)=>{
     g.fillStyle='#aaa59b';g.fillRect(0,0,w,d);
     g.fillStyle='#8d8985';g.fillRect(0,9.02,w,d-9);
     for(let i=0;i<1400;i++){
@@ -52,7 +53,13 @@ export function recreationApron(W,base){
     g.fillStyle='#514a4623';
     for(let i=0;i<w;i+=2.4)g.fillRect(i,0,.037,9);
     for(let j=0;j<9;j+=1.8)g.fillRect(0,j,w,.047);
+    for(let j=0;j<5;j++){
+      g.fillStyle='#44301e19';
+      g.fillRect(16.68-j*.13,0,13.2+j*.26,3.66+j*.131);
+      g.fillRect(32.19-j*.08,1,17.62+j*.11,1.92+j*.141);
+    }
   },.045);
+  walkingJoints(paving,50,17,1.2,.9);
   // Thin stripes remain legible at the lower paving resolution.
   const strip=(a,b,c,d,col)=>{
     const p=(x,z)=>[x,W.ground(x,z)+.067,z];

@@ -1,6 +1,7 @@
 // South garden of Clifford School. The 2025 aerial resolves the oval,
 // curved approach and two retained crowns. Colours and paving are inferred.
 // Keep this a pedestrian surface. The imagery does not establish a sport.
+import {walkingJoints} from './academy-paving.js';
 const X=325,R=13.4,N=40.3,S=51.4,PI=Math.PI;
 const beds=[{z:38.8,s:-1,tree:[324.45,36.42]},{z:50.6,s:1,tree:[325.1,53.16]}];
 const radius=4.82,walkY=.034;
@@ -96,7 +97,7 @@ function paving({patch,rng}){
   const random=rng(765766);
   // This footprint needs 912 × 1176 texels. Use one graded patch for
   // all the walks so their junctions never overlap or flicker.
-  patch(306,19,344,68,24,g=>{
+  const mesh=patch(306,19,344,68,24,g=>{
     g.save();g.translate(-306,-19);
     const walk=()=>{
       const [p,u,v,q,a,b,c]=path;
@@ -133,6 +134,9 @@ function paving({patch,rng}){
     }
     for(const {z,s} of beds){
       g.beginPath();g.arc(X,z,radius,0,PI,s<0);g.closePath();g.fillStyle='#675b48';g.fill();
+      for(let i=1;i<=5;i++){
+        g.lineWidth=i*.163;g.strokeStyle='#40322218';g.stroke();
+      }
     }
     g.beginPath();g.arc(X,N,R-.56,PI,2*PI);g.arc(X,S,R-.56,0,PI);g.closePath();
     g.lineWidth=.135;g.strokeStyle='#bec2a9';g.stroke();
@@ -149,6 +153,7 @@ function paving({patch,rng}){
     }
     g.restore();
   },walkY);
+  walkingJoints(mesh,38,49,.92,.58,true);
 }
 
 // Low segmented granite. Top and side faces follow the local slope.

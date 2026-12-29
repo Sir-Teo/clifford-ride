@@ -8,10 +8,12 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 // One mipmapped atlas keeps the fine safety bars and vent holes from
 // sparkling as the rider passes the west trees. Four room variants, a
 // stair screen, an outdoor condenser, a wall grille and a high-set sash.
-function glazing({cv,tx,mats,night}){
+function glazing({cv,tx,mats,night,compact}){
   if(!cv||!tx||!mats?.white)return 'foyer';
   if(mats.dormGlass)return 'dormGlass';
-  const [c,g]=cv(1024,512);
+  const size=compact?128:256;
+  const [c,g]=cv(size*4,size*2);
+  if(compact)g.scale(.5,.5);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const fan=(r,c)=>{g.beginPath();g.arc(98,128,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
   for(let i=0;i<8;i++){
@@ -69,10 +71,9 @@ function glazing({cv,tx,mats,night}){
   m.map=tx(c);m.map.anisotropy=2;m.roughness=.43;
   if(night){
     // Only the rooms behind a few banks of grilles glow after dusk.
-    const [mask,b]=cv(1024,512);
-    b.fillStyle='black';b.fillRect(0,0,1024,512);
-    b.drawImage(c,0,0,256,256,0,0,256,256);
-    b.drawImage(c,768,0,256,256,768,0,256,256);
+    const [mask,b]=cv(size*4,size*2);
+    b.fillStyle='black';b.fillRect(0,0,size*4,size*2);
+    for(const x of [0,3*size])b.drawImage(c,x,0,size,size,x,0,size,size);
     m.emissiveMap=tx(mask);m.emissive.set('#ffd399');m.emissiveIntensity=0;
     night.push([m,1.16]);
   }
@@ -284,9 +285,15 @@ function entrance(F,{z,reach}){
   }
   box(c,3.12,reach/2,7.91,.247,reach+.29,chalk);
   box(c,3.301,reach+.1,8.04,.132,.225,lintel);
+  box(c,3.093,reach+.04,7.91,.048,.16,sill);
   for(const sign of [-1,1]){
     box(c+sign*half,3.31,reach/2,.156,.183,reach+.26,frame);
     box(c+sign*1.1,3.068,reach-.89,.422,.058,.302,'#d6d2bb');
+    const [x,z]=plan(c+sign*1.1,reach-.89);
+    W.canopyLamps?.push({x,z,h:F.t.lo+3.051-W.ground(x,z)});
+    for(const u of [1.96,3.56])for(const h of [.71,1.33,1.95,2.57]){
+      box(c+sign*u,y+h,reach-.32,.318,.016,.355,'#aea393');
+    }
   }
   panel(c,y,.102,3.39,2.89-y,'#3e4544');
   window(c,y+.057,3.083,2.55,7,.14);

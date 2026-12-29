@@ -302,9 +302,9 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 @media(min-width:650px){
   #roomStick{left:max(35px,var(--ride-left));bottom:max(34px,env(safe-area-inset-bottom))}
 }
-#campus{width:min(610px,94vw);max-height:calc(100dvh - 30px);border:none;padding:20px;border-radius:22px;background:#f6f6ed;color:#173c33;box-shadow:0 18px 70px #07181370}
+#campus{box-sizing:border-box;width:min(854px,96vw);max-height:calc(100dvh - 30px);border:none;padding:20px;border-radius:22px;background:#f6f6ed;color:#173c33;box-shadow:0 18px 70px #07181370}
 #campus[open]{display:flex;flex-direction:column}
-#campus::backdrop{background:#10251fd1}
+#campus::backdrop{background:#10251fba;backdrop-filter:blur(6px)}
 #campus header,#campus nav{display:flex;align-items:center;gap:6px}
 #campus h2{font-size:23px;line-height:1.14;margin:0 auto 0 0}
 #campus button{min-height:44px;padding:0 14px;background:#e2e9dc;color:#25463a;border-radius:24px;font-size:15px}
@@ -312,16 +312,49 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 #campus #campusClose{font-size:24px;width:44px;padding:0}
 #campus nav button[aria-pressed=true]{background:#134d42;color:white}
 #campusCaption{margin:12px 0;font-size:14px;line-height:1.4;color:#355949}
-#campusList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;overflow-y:auto;overscroll-behavior:contain;gap:5px;scrollbar-width:thin;scrollbar-color:#688b79 transparent}
-#campusList button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:66px;padding:10px 13px;line-height:1.17;border-radius:11px;background:#ebeee4;text-align:left;gap:4px}
+#campusList{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;overflow-y:auto;overscroll-behavior:contain;gap:12px;scrollbar-width:thin;scrollbar-color:#688b79 transparent}
+#campusList button{display:flex;min-height:max-content;flex-direction:column;align-items:stretch;min-width:0;padding:0 0 12px;line-height:1.21;border-radius:12px;background:#e6ece2;text-align:left;overflow:hidden;font-size:16px;font-weight:600}
 #campusList .related{background:#fae8bd}
-#campusList small{font-size:12px;color:#476354}
+#campusList .still{flex:none;width:100%;aspect-ratio:16/9;background:#b9cbbc var(--sheet) no-repeat;background-size:500% var(--rows);margin-bottom:11px}
+#campusList span:not(.still),#campusList small{margin-inline:13px}
+#campusList small{color:#476354;margin-top:4px;font-size:13px;font-weight:400}
+#campusList button:hover,#campusList button:focus-visible{background:#134d42;color:#fff}
+#campusList button:is(:hover,:focus-visible) small{color:#dbf0da}
+#campus nav button{white-space:nowrap}
+@media(max-width:640px){
+  #campusList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #campusList span:not(.still),#campusList small{margin-inline:9px}
+  #campus nav button{padding:0 4px;flex:1;font-size:clamp(11px,3.5vw,14px)}
+  #campus nav{gap:3px}
+}
+@media(max-height:490px){
+  #campus{padding:10px 14px;max-height:95dvh}
+  #campusCaption{display:none}
+  #campusList{margin-top:8px}
+  #campus h2{font-size:19px}
+  #campus nav button{min-height:36px}
+}
 #campusButton{background:#174838;min-height:42px;border-radius:22px;padding:0 14px;pointer-events:auto;margin:5px 5px 0 0;font-size:14px}
 @media(max-width:540px){
   #campus{padding:14px}
-  #campusList button{font-size:14px;padding:8px 10px}
+  #campusList button{font-size:14px;padding-bottom:9px}
   #campusButton,#rideSchool{padding:0 10px;font-size:13px;min-height:42px}
 }
+#openLens,#lens button{display:grid;place-items:center;border-radius:50%;height:44px;min-width:44px;pointer-events:auto;color:#fff;background:#102e28e6;padding:0}
+#openLens{position:fixed;right:var(--ride-right);bottom:max(18px,env(safe-area-inset-bottom));border:1px solid #ffffff59;box-shadow:0 3px 12px #1113}
+#openLens svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.85}
+#openLens:hover,#lens button:hover,#lens button[aria-pressed=true]{background:#28795d}
+.takingPhoto :is(#hud,#tools){display:none}
+#lens{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) var(--ride-right) max(18px,env(safe-area-inset-bottom)) var(--ride-left)}
+#lens>div{display:flex;align-items:center;gap:6px}
+#lens button{font-size:22px}
+#lens :is(#lensTime,#lensRain){font-size:14px;border-radius:22px;padding:0 14px}
+#lensClose{margin-left:auto}
+#lens output{width:46px;text-align:center;font-variant-numeric:tabular-nums;color:white;font-weight:600;text-shadow:0 1px 3px #102e28,0 1px 7px black}
+#lens>div:last-child{justify-content:center;gap:9px}
+#lens #shutter{height:62px;width:62px;border:3px solid white;background:#fff;box-shadow:0 0 0 3px #143a32 inset,0 2px 12px #0004;margin-left:18px}
+#lens #shutter:active{background:#8ac6b7}
+@media(max-width:445px){#openLens{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 58px)}}
 </style>
 </head>
 <body>
@@ -331,7 +364,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 <dialog id="campus" aria-labelledby="campusHeading" aria-describedby="campusCaption">
   <header><h2 id="campusHeading"></h2><button type="button" id="campusClose">×</button></header>
   <p id="campusCaption"></p>
-  <nav><button id="grounds"></button><button id="indoors"></button></nav>
+  <nav><button id="grounds"></button><button id="indoors"></button><button id="xueyuan"></button></nav>
   <div id="campusList"></div>
 </dialog>
 </template>
@@ -415,7 +448,13 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   <div class="mapCredit"><span id="mapScale"></span><a href="https://www.openstreetmap.org/copyright" rel="license">© OpenStreetMap</a></div>
 </section>
 <div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div><button type="button" id="campusButton" aria-haspopup="dialog" aria-keyshortcuts="E" hidden></button><button type="button" id="rideSchool" aria-haspopup="dialog" hidden></button>
-</div></div>
+</div>
+<button type="button" id="openLens" aria-keyshortcuts="P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+</div>
+<div id="lens" hidden>
+  <div><button id="lensTime"></button><button id="lensRain"></button><button id="lensClose" aria-keyshortcuts="Escape">×</button></div>
+  <div><button id="lensOut">−</button><output id="lensZoom"></output><button id="lensIn">+</button><button id="shutter" aria-keyshortcuts="Enter"></button></div>
+</div>
 <button id="walkSchool" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h20M4 20V9l8-5 8 5v11M9 20v-6h6v6M12 4V1h5v2h-5"/><circle cx="12" cy="9" r="1.2"/></svg><span></span></button>
 <div id="airAim" aria-hidden="true" hidden></div>
 <div id="airTools" hidden>

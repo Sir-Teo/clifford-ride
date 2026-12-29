@@ -1,6 +1,7 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,jointLines,vineSprig} from './academy-lawn.js';
+import {walkAxis} from './academy-drive-grade.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const adminX=330.14,adminZ=-153.28,adminDepth=342-adminX;
 const planterOffset=5.83,planterInset=2.33;
@@ -43,12 +44,22 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
       g.beginPath();g.arc(u,v,r,0,PI*2);g.fillStyle=c;g.fill();
     };
     g.save();g.beginPath();g.ellipse(13,36,13.7,24,0,0,PI*2);g.clip();
-    g.fillStyle='#9a9991';g.fillRect(0,11,27,50);
+    g.fillStyle='#99968c';g.fillRect(0,11,27,50);
     g.fillStyle='#635c5147';
     for(let x=1;x<=27;x+=3.2)g.fillRect(x,11,.058,50);
     for(let z=12;z<=60;z+=3.6)g.fillRect(0,z,27,.058);
     g.restore();
     g.fillStyle='#627e41';g.beginPath();g.ellipse(14,35,3.7,12,0,0,PI*2);g.fill();
+    // A continuous pedestrian strip between the two halves of the drive.
+    // The outer end picks up the same axis as the portico paving.
+    g.save();g.translate(0,walkAxis(254)+190);g.rotate(Math.atan2(1.95,24.88));
+    for(const [r,c] of [[1.76,'#74604c'],[1.64,'#c3ad91'],[1.42,'#b9ad98']]){
+      g.fillStyle=c;g.fillRect(0,-r,24,2*r);
+    }
+    for(let i=0;i<5;i++){
+      g.fillStyle='#77644d69';g.fillRect(1.71+i*5.21,-1.64,.133,3.28);
+    }
+    g.restore();
     g.save();g.translate(x,z);
     g.beginPath();g.arc(0,0,24.6,0,2*PI);g.moveTo(-27,-34);
     g.rect(-27,-34,54,58);g.rect(-30,-4,64,8);g.rect(-8,-37,16,64);g.clip();
@@ -56,7 +67,7 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
     // Four broad straight walks. Thin dark mortar joints remain visible
     // where the paving changes to concentric courses around the lawn.
     for(let i=-7;i<=7;i++){
-      g.fillStyle='#aa645755';
+      g.fillStyle='#a35d5085';
       g.fillRect(i*5.28,-38,.44,68);
       g.fillRect(-31,i*5.28,66,.44);
     }
@@ -86,6 +97,22 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
     for(let i=0;i<8600;i++){
       g.fillStyle=i%2?'#47312712':'#fff9e51a';g.fillRect(rnd()*66-31,rnd()*67-38,.085,.064);
     }
+    // Shaded mortar at the feet of the stone edging and the gallery.
+    for(const s of [-1,1]){
+      for(const t of [-1,1]){
+        g.save();g.scale(s,t);
+        for(const [w,c] of [[.28,'#66523b45'],[.098,'#44372777']]){
+          g.fillStyle=c;
+          g.fillRect(3.21-w,6.79,w,13.4);g.fillRect(6.79,3.21-w,13.4,w);
+        }
+        for(let j=0;j<=6;j++){
+          const lo=t<0?.4:.44,a=lo+(1.205-lo)*j/6;
+          const x=23.81*Math.cos(a),z=(t<0?23.42:20.96)*Math.sin(a);
+          for(let i=0;i<6;i++)disc(x,z,.29+.092*i,'#37241018');
+        }
+        g.restore();
+      }
+    }
     g.restore();
     // Continue the tiled walk under the full width of the Administration
     // canopy. Both side bays used to expose grass past the lawn texture.
@@ -106,6 +133,24 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
       g.lineTo(u+.79,-1.73);g.lineTo(u+.47,-1.73);g.fill();
     }
     g.restore();
+    // Broad, soft occlusion under each soffit, independent of time of
+    // day or shadow-map quality. Paint on the same surface as the pavers.
+    for(const [x,z,rotation,d] of [[adminX,adminZ,-PI/2,adminDepth],
+      [X,lowerFront,PI,7.06],[X,-174.15,0,13.85]]){
+      g.save();g.translate(x-254,z+190);g.rotate(-rotation);
+      for(let i=0;i<7;i++){
+        g.fillStyle='#362b2512';
+        g.fillRect(-7.82+i*.22,-d,15.64-.44*i,d+.52-.36*i);
+      }
+      for(const s of [-1,1]){
+        for(let k=0;k<5;k++){
+          g.fillStyle='#3528171c';
+          for(const a of [4.44,7.49])g.fillRect(s*a-.67-.096*k,-.52-.123*k,1.34+.192*k,1.04+.246*k);
+          disc(s*(x===adminX?2.39:2.83),x===adminX?0:-1.31,.304+.091*k,'#3c281c1c');
+        }
+      }
+      g.restore();
+    }
     // The courtyard and lane use different triangle spacings. At the
     // bends the court can otherwise break through the sloping drive.
     const lane=roads[409];
@@ -153,6 +198,10 @@ function face(W,x,z,nx,nz,y){
     const [a,t,b]=point(u,h,v);
     W.cyl('plain',a,t,b,r,H,stone,14);
     W.cyl('white',a,t+H-.19,b,r+.046,.19,white,14);
+    if(h<.1){
+      W.cyl('plain',a,W.ground(a,b)+.097,b,r+.051,.124,shade,14);
+      W.cyl('plain',a,W.ground(a,b)+.221,b,r+.045,.071,stone,14,r+.007);
+    }
     if(h<.1)W.solid(a,b,2*r,2*r);
   }
   return {x,z,y,nx,nz,yaw,point,block,pane,pier,shaft};
@@ -237,7 +286,10 @@ function emblem(W,front,h,depth,size,blue=false){
     for(const [scale,col] of [[.95,'#b39852'],[.84,'#304981'],[.61,'#dbbc6c'],[.51,'#416288']]){
       g.fillStyle=blue?(scale===.95||scale===.61?'#bdc8ce':'#33638a'):col;g.beginPath();g.arc(c,c,c*scale,0,2*PI);g.fill();
     }
-    g.fillStyle=blue?'#e9edeb':'#f9db81';g.font='bold '+w*.46+'px Georgia,serif';g.fillText('C',c,c);
+    g.fillStyle=blue?'#e9edeb':'#f9db81';g.font='bold '+w*.319+'px Georgia,serif';g.fillText('CS',c,c);
+    g.beginPath();g.moveTo(w*.074,w*.848);g.quadraticCurveTo(c,w*.717,w*.926,w*.848);
+    g.lineTo(w*.926,w*.946);g.quadraticCurveTo(c,w*.813,w*.074,w*.946);
+    g.fillStyle=blue?'#aabbc7':'#d3ad53';g.fill();
   }});
 }
 
@@ -320,6 +372,53 @@ function lowerLanding({block},depth,clear){
   block(0,head,-depth+.31,3.74,.059,.063,iron,'metal');
 }
 
+// A poster fills each of the two small openings in the lower-school
+// photograph. The subjects are indistinct. Use original kite and valley
+// studies, without people, text or any trace of the source image.
+function schoolPrint(W,F,side,depth){
+  const u=side*5.96,v=-depth+.58;
+  F.block(u,-.31,v-.29,3.87,4.34,.517,'#e3dfd0');
+  F.block(u,1.005,v,3.27,1.961,.123,'#97866e');
+  W.sign('',...F.point(u,1.988,v+.072),F.yaw,3.186,1.878,{
+    bg:'#e1c486',glow:.09,draw(g,w,h){
+      g.scale(w/300,h/180);
+      const polygon=(c,...pts)=>{
+        g.beginPath();for(const pt of pts)g.lineTo(...pt);
+        g.closePath();g.fillStyle=c;g.fill();
+      };
+      g.fillStyle=side<0?'#73acb5':'#e4a676';g.fillRect(0,0,300,180);
+      g.fillStyle='#ffebab';g.beginPath();g.arc(side<0?239:75,49,29,0,2*PI);g.fill();
+      for(let i=0;i<3;i++){
+        const points=[];
+        for(let j=0;j<=24;j++)points.push([12.5*j,97+25*i+19*Math.sin(j*.43+side+i*2)]);
+        polygon(['#c87955','#5c9390','#236364'][i],...points,[300,180],[0,180]);
+      }
+      const x=side<0?91:203;
+      g.lineWidth=2;g.strokeStyle='#ffefcd';g.beginPath();g.moveTo(x,82);
+      g.bezierCurveTo(x+85,138,x-56,159,x+67,189);g.stroke();
+      polygon('#bf3843',[x,12],[x+35,39],[x,87],[x-35,39]);
+      polygon('#ffe990',[x,12],[x,87],[x-35,39]);
+      polygon('#e69245',[x,12],[x+35,39],[x,39]);
+    }
+  });
+}
+
+// The photograph shows round fittings suspended between the pair of
+// columns. Their positions also supply the game's existing light pool.
+function soffit(W,F,depth,clear,admin){
+  const {block,point}=F;
+  for(const u of [-3.63,3.63]){
+    block(u,clear-.218,-depth/2,.233,.226,depth-.55,'#dad4c5');
+  }
+  const rows=admin?[1.4,5.6,9.55]:depth>8?[1.7,6.6,11.5]:[1.7,5.12];
+  for(const t of rows){
+    block(0,clear-.143,-t+.58,7.36,.149,.224,'#d5cebe','white');
+    const [x,y,z]=point(0,clear,-t);
+    W.cyl('metal',x,y-.051,z,.156,.057,'#514c44',10);
+    W.cyl('white',x,y-.062,z,.112,.023,'#ffebbf',10);
+  }
+}
+
 function portal(W,id,x,z,nx,nz,depth){
   const admin=id===5777,base=W.ground(x,z)+.13;
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
@@ -328,6 +427,7 @@ function portal(W,id,x,z,nx,nz,depth){
   // approaches still terminate at the stair or glazed doors.
   block(0,clear,-depth/2,15.8,.29,depth+.68,admin?white:shade);
   block(0,clear+.29,-depth/2,15.92,.12,depth+.76);
+  soffit(W,F,depth,clear,admin);
   for(const side of [-1,1]){
     for(const u of [4.44,7.49])pier(u*side,0,u<5?1.25:1.39,1.02,lintel+.16);
     if(!admin)shaft(2.83*side,-1.31,-.22,4.33,.286);
@@ -338,6 +438,7 @@ function portal(W,id,x,z,nx,nz,depth){
     if(!admin){
       block(5.94*side,4.01,.04,4.12,1.29,1.08,white);
       block(5.94*side,4.39,.56,.72,.73,.19,white);
+      if(id===767)schoolPrint(W,F,side,depth);
     }
   }
   if(id!==767)block(0,-.12,-depth+.104,6.88,clear+.12,.16,'#2a3436','metal');
